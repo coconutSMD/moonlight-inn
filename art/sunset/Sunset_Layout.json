@@ -1,0 +1,323 @@
+{
+  "sceneName": "노을",
+  "hours": {
+    "from": "16:30",
+    "until": "18:30"
+  },
+  "canvasSizePx": [
+    2560,
+    1600
+  ],
+  "logicalCanvasSizePx": [
+    1280,
+    800
+  ],
+  "pixelBlockPx": [
+    2,
+    2
+  ],
+  "placementGridPx": 2,
+  "coordinateOrigin": "top-left",
+  "horizonYPx": 1180,
+  "logicalHorizonY": 590,
+  "projectedGroundHeightPx": 420,
+  "referencePoseTime": "17:30",
+  "sheetOrder": "Two columns by three rows; use the per-cloud atlasRegions rectangles for extraction",
+  "sceneDrawOrder": [
+    "background",
+    "horizonGlow",
+    "sun",
+    "clouds",
+    "ground"
+  ],
+  "background": {
+    "file": "Sunset_Background.png",
+    "positionPx": [
+      0,
+      0
+    ]
+  },
+  "horizonGlow": {
+    "file": "Sunset_Horizon_Glow.png",
+    "positionPx": [
+      0,
+      0
+    ],
+    "optional": true,
+    "referenceOpacity": 1
+  },
+  "afterglow": {
+    "file": "Sunset_Afterglow.png",
+    "positionPx": [
+      0,
+      0
+    ],
+    "optional": true,
+    "drawAfter": "horizonGlow",
+    "referenceOpacity": 0,
+    "exampleOpacity": [
+      {
+        "time": "18:15",
+        "opacity": 0
+      },
+      {
+        "time": "18:30",
+        "opacity": 1
+      },
+      {
+        "time": "18:50",
+        "opacity": 0
+      }
+    ]
+  },
+  "sun": {
+    "file": "Sunset_Sun.png",
+    "sizePx": [
+      192,
+      192
+    ],
+    "pivotPx": [
+      96,
+      96
+    ],
+    "referenceCenterPx": [
+      2032,
+      1014
+    ],
+    "opacitySilhouetteMatches": "Midday_Sun.png",
+    "examplePath": [
+      {
+        "time": "16:30",
+        "centerPx": [
+          1984,
+          760
+        ]
+      },
+      {
+        "time": "17:30",
+        "centerPx": [
+          2032,
+          1014
+        ]
+      },
+      {
+        "time": "18:30",
+        "centerPx": [
+          2080,
+          1270
+        ]
+      }
+    ]
+  },
+  "clouds": {
+    "file": "Sunset_Clouds_Sheet.png",
+    "columns": 2,
+    "rows": 3,
+    "cellSizePx": [
+      768,
+      128
+    ],
+    "pivotPx": [
+      384,
+      64
+    ],
+    "atlasSizePx": [
+      1536,
+      384
+    ],
+    "atlasExtraction": "atlasRegions",
+    "initialPositionsPx": [
+      {
+        "cell": 0,
+        "name": "Upper_Left_Wisp",
+        "center": [
+          528,
+          310
+        ],
+        "png": "Clouds/Sunset_Cloud_01_Upper_Left_Wisp.png",
+        "pngSizePx": [
+          768,
+          192
+        ],
+        "pngPivotPx": [
+          384,
+          96
+        ],
+        "atlasRegions": [
+          {
+            "rectPx": [
+              24,
+              186,
+              660,
+              118
+            ],
+            "offsetPx": [
+              64,
+              36
+            ]
+          }
+        ]
+      },
+      {
+        "cell": 1,
+        "name": "Broad_Peach_Bank",
+        "center": [
+          526,
+          624
+        ],
+        "png": "Clouds/Sunset_Cloud_02_Broad_Peach_Bank.png",
+        "pngSizePx": [
+          992,
+          192
+        ],
+        "pngPivotPx": [
+          496,
+          96
+        ],
+        "atlasRegions": [
+          {
+            "rectPx": [
+              24,
+              6,
+              968,
+              174
+            ],
+            "offsetPx": [
+              12,
+              8
+            ]
+          }
+        ]
+      },
+      {
+        "cell": 2,
+        "name": "Golden_Shelf",
+        "center": [
+          898,
+          748
+        ],
+        "png": "Clouds/Sunset_Cloud_03_Golden_Shelf.png",
+        "pngSizePx": [
+          768,
+          192
+        ],
+        "pngPivotPx": [
+          384,
+          96
+        ],
+        "atlasRegions": [
+          {
+            "rectPx": [
+              1084,
+              64,
+              388,
+              40
+            ],
+            "offsetPx": [
+              190,
+              76
+            ]
+          }
+        ]
+      },
+      {
+        "cell": 3,
+        "name": "Upper_Right_Wisp",
+        "center": [
+          1940,
+          388
+        ],
+        "png": "Clouds/Sunset_Cloud_04_Upper_Right_Wisp.png",
+        "pngSizePx": [
+          768,
+          192
+        ],
+        "pngPivotPx": [
+          384,
+          96
+        ],
+        "atlasRegions": [
+          {
+            "rectPx": [
+              24,
+              308,
+              634,
+              74
+            ],
+            "offsetPx": [
+              66,
+              58
+            ]
+          }
+        ]
+      },
+      {
+        "cell": 4,
+        "name": "Sunset_Bank",
+        "center": [
+          1990,
+          1062
+        ],
+        "png": "Clouds/Sunset_Cloud_05_Sunset_Bank.png",
+        "pngSizePx": [
+          768,
+          192
+        ],
+        "pngPivotPx": [
+          384,
+          96
+        ],
+        "atlasRegions": [
+          {
+            "rectPx": [
+              788,
+              188,
+              700,
+              84
+            ],
+            "offsetPx": [
+              34,
+              54
+            ]
+          }
+        ]
+      },
+      {
+        "cell": 5,
+        "name": "Distant_Low_Shelf",
+        "center": [
+          588,
+          1110
+        ],
+        "png": "Clouds/Sunset_Cloud_06_Distant_Low_Shelf.png",
+        "pngSizePx": [
+          768,
+          192
+        ],
+        "pngPivotPx": [
+          384,
+          96
+        ],
+        "atlasRegions": [
+          {
+            "rectPx": [
+              872,
+              296,
+              582,
+              54
+            ],
+            "offsetPx": [
+              92,
+              68
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "groundPlacement": {
+    "previousHorizonYPx": 1200,
+    "previousLayerOffsetYPx": -20,
+    "extendBottomPx": 20
+  }
+}
