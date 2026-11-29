@@ -63,9 +63,14 @@ textarea{width:100%;background:#0d1327;color:var(--ink);border:1px solid var(--l
 .bar>i{display:block;height:100%;width:0;background:var(--lantern);border-radius:99px;transition:width 1s linear}
 .bar.big{height:10px}
 .bar.xp>i{background:var(--gB)}
-.scene{padding:0;overflow:hidden;position:relative}
-.inn-art{position:absolute;left:50%;bottom:12%;width:38%;transform:translateX(-50%);pointer-events:none}
-.scene svg{display:block;width:100%;height:auto}
+.scene{padding:0;overflow:hidden;position:relative;aspect-ratio:360/170}
+/* Stage = full 1280x800 background; the card shows a band of it with the ground line ~78% down. */
+.stage{position:absolute;left:0;width:100%;top:-20.5%;aspect-ratio:1280/800}
+.stage img{position:absolute;image-rendering:pixelated;pointer-events:none}
+.stage .bg{inset:0;width:100%;height:100%}
+.stage .grass{left:1.484%;width:97.11%;top:67%;height:7.25%}
+.stage .inn-art{left:50%;bottom:24.5%;width:34%;transform:translateX(-50%);image-rendering:auto}
+.scene svg.bld{position:absolute;left:0;top:-5.5%;width:100%;height:100%}
 .guests{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:8px}
 .guest{display:flex;gap:8px;align-items:center;background:var(--panel2);border-radius:12px;padding:8px}
 .guest .av{width:38px;flex:none}
@@ -474,7 +479,7 @@ function importCode(code){
 
 // ===== UI START =====
 // Bump on every published update; matches the GitHub release tag (v + this).
-const GAME_VERSION='1.5';
+const GAME_VERSION='1.6';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function fmt(n){
@@ -561,18 +566,17 @@ function guestLook(g){
 function heroSprite(id,tier){const d=HERO[id];return sprite(d.look,tier==null?tierOf(state.heroes[id].lv):tier,gcol(d.g).indexOf('S')>0?'#ffd75e':'#b890ff');}
 
 /* ---- inn scene ---- */
-// Hand-made inn art per inn level (animated WebP). Levels without art fall back to the drawn building.
+// Scene layers, all in the background's own coordinates (bg.webp is 1280x800 pixel art, ground line ~74%).
+// Hand-made inn art per inn level (animated WebP). Levels without art fall back to the drawn building (bldSVG).
 const INN_ART={1:'inn-1.webp'};
-function innArt(){const a=INN_ART[state.inn];return a?'<img class="inn-art" src="'+a+'" alt="">':'';}
-function sceneSVG(){
+function sceneHTML(){
+  const a=INN_ART[state.inn];
+  return '<div class="stage" role="img" aria-label="밤의 여관"><img class="bg" src="bg.webp" alt=""><img class="grass" src="grass.webp" alt="">'
+    +(a?'<img class="inn-art" src="'+a+'" alt="">':'')+'</div>'+(a?'':bldSVG());
+}
+function bldSVG(){
   const L=state.inn,w=150+Math.min(L,20)*4,fl=1+(L>=6?1:0)+(L>=12?1:0)+(L>=18?1:0),fh=34,x0=(360-w)/2,top=142-fl*fh;
-  let s='<svg viewBox="0 0 360 170" role="img" aria-label="밤의 여관"><defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b1130"/><stop offset="1" stop-color="#2d3166"/></linearGradient><radialGradient id="glow"><stop offset="0" stop-color="#ffb35a" stop-opacity=".9"/><stop offset="1" stop-color="#ffb35a" stop-opacity="0"/></radialGradient></defs>';
-  s+='<rect width="360" height="170" fill="url(#sky)"/>';
-  [[30,20],[70,40],[120,14],[190,30],[240,18],[330,60],[20,70],[160,52]].forEach(p=>{s+='<rect x="'+p[0]+'" y="'+p[1]+'" width="2" height="2" fill="#dfe6ff" opacity=".7"/>';});
-  s+='<circle cx="300" cy="34" r="16" fill="#f3efd8"/><circle cx="307" cy="29" r="14" fill="#1a2152"/>';
-  s+='<path d="M0 138C60 112 110 128 170 118S300 112 360 130V170H0z" fill="#171d40"/>';
-  s+='<rect y="142" width="360" height="28" fill="#0f1530"/>';
-  if(INN_ART[L])return s+'</svg>';
+  let s='<svg class="bld" viewBox="0 0 360 170" aria-hidden="true"><defs><radialGradient id="glow"><stop offset="0" stop-color="#ffb35a" stop-opacity=".9"/><stop offset="1" stop-color="#ffb35a" stop-opacity="0"/></radialGradient></defs>';
   s+='<rect x="'+x0+'" y="'+top+'" width="'+w+'" height="'+(fl*fh)+'" fill="#4a3650"/>';
   for(let f=1;f<fl;f++)s+='<rect x="'+x0+'" y="'+(142-f*fh)+'" width="'+w+'" height="3" fill="#33243c"/>';
   s+='<polygon points="'+(x0-10)+','+top+' '+(180)+','+(top-34)+' '+(x0+w+10)+','+top+'" fill="#2a1f3a"/>';
@@ -616,7 +620,7 @@ function viewInn(){
     const open=t.unlock<=L;
     cod+='<div class="tier-h">'+'★'.repeat(i+1)+' <span class="mut">'+(open?'':'여관 Lv '+t.unlock+'부터')+'</span></div><div class="codex">'+t.list.map(x=>{const n=state.seen[x[0]]||0;return n?'<div class="cx"><b style="font-weight:400">'+esc(x[0])+'</b><span class="mut">'+n+'번 방문</span></div>':'<div class="cx lock"><span>???</span><span class="mut">아직 못 만남</span></div>';}).join('')+'</div>';
   });
-  return '<section class="card scene" id="scene">'+sceneSVG()+innArt()+'</section>'
+  return '<section class="card scene" id="scene">'+sceneHTML()+'</section>'
    +'<section class="card"><div class="row"><h2>손님</h2><span class="mut">방 '+state.guests.length+' / '+roomCap()+' · 손님 팁 ×'+tipMult().toFixed(2)+'</span></div>'+guests+'</section>'
    +'<section class="card"><h2>여관 확장</h2>'+up+'</section>'
    +'<section class="card"><h2>손님 도감</h2>'+cod+'</section>';
