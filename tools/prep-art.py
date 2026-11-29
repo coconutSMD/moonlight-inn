@@ -1,0 +1,178 @@
+# 사용법: python -I tools/prep-art.py --check art   (재료 검사만)
+#        python -I tools/prep-art.py art           (검사 후 img/ 에 게임용 파일 만들고 index.html 의 WORLD DATA 갱신)
+# 사용자 그림은 2배 픽셀(2x2)이라 NEAREST 로 절반 크기(세계 좌표 1px)로 줄여 저장한다.
+# 배치 파일(JSON)에서는 그림 위치·칸 크기·기준점·그리는 순서만 쓴다. 시간·속도·경로 같은 시스템 값은 쓰지 않는다.
+import sys, os, json
+from PIL import Image, ImageChops, ImageStat, ImageFilter
+
+PHASES = ['dawn', 'daybreak', 'morning', 'noon', 'sunset', 'evening', 'night']
+# 사용자 미리보기의 모습을 따르는 레이어 불투명도(스펙 16장, 밤 세트)
+OPACITY = {'night': {'glow': 0.35, 'moonGlow': 0.6, 'clouds': 0.15}}
+GROUND_OFFSET = 10  # 낮 땅 띠의 풀 윗면이 기준보다 20px(2x) 높아서 세계 10px 내린다
+
+errors = []
+def err(msg): errors.append(msg)
+
+def is_2x(im):
+    im = im.convert('RGBA')
+    s = im.resize((im.width // 2, im.height // 2), Image.NEAREST).resize(im.size, Image.NEAREST)
+    m = ImageChops.difference(im, s).convert('L').point(lambda v: 255 if v > 6 else 0)
+    return ImageStat.Stat(m).mean[0] / 255 < 0.001
+
+def half(im):
+    return im.resize((im.width // 2, im.height // 2), Image.NEAREST)
+
+def find_layout(d):
+    for f in os.listdir(d):
+        if f.endswith('_Layout.json'):
+            return os.path.join(d, f)
+    return None
+
+def load_phase(art, pid):
+    """Return list of layer dicts with full-size images and 2x top-left positions."""
+    d = os.path.join(art, pid)
+    lp = find_layout(d) if os.path.isdir(d) else None
+    if not lp:
+        err(f'{d} 에 배치 파일(_Layout.json)이 없어요'); return None
+    L = json.load(open(lp, encoding='utf-8'))
+    def img(rel):
+        p = os.path.join(d, rel)
+        if not os.path.exists(p): err(f'{p} 이 없어요'); return None
+        return Image.open(p).convert('RGBA')
+    def cell(sheet, i):
+        cw, ch = sheet['cellSizePx']; cols = sheet['columns']
+        im = img(sheet['file']); c, r = i % cols, i // cols
+        return im.crop((c * cw, r * ch, c * cw + cw, r * ch + ch)) if im else None
+    out = {'bg': None, 'glow': None, 'afterglow': None, 'moonGlow': None, 'sun': None, 'moon': None, 'stars': [], 'clouds': []}
+    bg = L['background']; out['bg'] = img(bg if isinstance(bg, str) else bg['file'])
+    if isinstance(L.get('horizonGlow'), dict): out['glow'] = img(L['horizonGlow']['file'])
+    if pid == 'sunset' and isinstance(L.get('afterglow'), dict): out['afterglow'] = img(L['afterglow']['file'])
+    if isinstance(L.get('moonGlow'), dict): out['moonGlow'] = img(L['moonGlow']['file'])
+    if 'sheets' in L:  # 새벽 세트 형식
+        S, P = L['sheets'], L['initialPositionsPx']
+        out['moon'] = cell(S['celestial'], 0)
+        for q in P.get('stars', []):
+            sh = S['stars']; out['stars'].append((cell(sh, q['cell']), q['center'], sh['pivotPx']))
+        for q in P.get('clouds', []):
+            sh = S['clouds']; out['clouds'].append((cell(sh, q['cell']), q['center'], sh['pivotPx']))
+    else:
+        if isinstance(L.get('sun'), dict): out['sun'] = img(L['sun']['file'])
+        if isinstance(L.get('moon'), dict): out['moon'] = img(L['moon']['file'])
+        for key in ('stars', 'clouds'):
+            sec = L.get(key)
+            if not isinstance(sec, dict): continue
+            for q in sec.get('initialPositionsPx', []):
+                if 'png' in q: out[key].append((img(q['png']), q['center'], q['pngPivotPx']))
+                else: out[key].append((cell(sec, q['cell']), q['center'], sec['pivotPx']))
+    # 검사
+    if out['bg'] is not None and out['bg'].size != (2560, 1600): err(f'{pid} 배경 크기가 2560x1600 이 아니에요: {out["bg"].size}')
+    for k in ('bg', 'glow', 'afterglow', 'moonGlow', 'sun', 'moon'):
+        if out[k] is not None and not is_2x(out[k]): err(f'{pid} {k} 그림이 2배 픽셀이 아니에요')
+    for k in ('stars', 'clouds'):
+        for i, (im, c, pv) in enumerate(out[k]):
+            if im is not None and not is_2x(im): err(f'{pid} {k}[{i}] 그림이 2배 픽셀이 아니에요')
+    return out
+
+def check_ground(art):
+    gp = os.path.join(art, 'ground', 'Daylight_Ground_2560x1600.png')
+    if not os.path.exists(gp): err(f'{gp} 이 없어요'); return None, None
+    g = Image.open(gp).convert('RGBA')
+    if not is_2x(g): err('땅 띠가 2배 픽셀이 아니에요')
+    wind = []
+    for i in range(1, 25):
+        p = os.path.join(art, 'wind', 'frame_%02d.png' % i)
+        if not os.path.exists(p): err(f'{p} 이 없어요'); continue
+        wind.append(Image.open(p).convert('RGBA'))
+    if wind and ImageChops.difference(wind[0], g).getbbox() is not None:
+        err('바람 풀 1장이 땅 띠와 달라요')
+    return g, wind
+
+def check_tent(art):
+    res = {}
+    for k, f in (('day', 'Tent_Day_Sheet.png'), ('moon', 'Tent_Moonlight_Sheet.png')):
+        p = os.path.join(art, 'tent', f)
+        if not os.path.exists(p): err(f'{p} 이 없어요'); continue
+        im = Image.open(p).convert('RGBA')
+        if im.size != (640, 512 * 12): err(f'{f} 크기가 640x6144 가 아니에요: {im.size}')
+        if not is_2x(im): err(f'{f} 가 2배 픽셀이 아니에요')
+        res[k] = im
+    return res
+
+def save(im, path, lossless=True):
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    if lossless: im.save(path, lossless=True, method=6)
+    else: im.save(path, quality=90, method=6)
+
+def main():
+    args = [a for a in sys.argv[1:] if not a.startswith('--')]
+    check_only = '--check' in sys.argv
+    art = args[0] if args else 'art'
+    phases = {pid: load_phase(art, pid) for pid in PHASES}
+    ground, wind = check_ground(art)
+    tent = check_tent(art)
+    if errors:
+        for e in errors: print('문제:', e)
+        sys.exit(1)
+    print('재료 검사 통과')
+    if check_only: return
+    data = {'phases': {}, 'groundOffset': GROUND_OFFSET}
+    for pid, P in phases.items():
+        op = OPACITY.get(pid, {})
+        base = f'img/sky/{pid}/'
+        e = {'bg': base + 'bg.webp', 'layers': []}
+        save(half(P['bg'].convert('RGB')), base + 'bg.webp', lossless=False)
+        for k, name in (('glow', 'glow'), ('afterglow', 'afterglow')):
+            if P[k] is not None:
+                save(half(P[k]), base + name + '.webp', lossless=False); e[name] = {'src': base + name + '.webp', 'op': op.get('glow', 1) if k == 'glow' else 1}
+        if P['moonGlow'] is not None:
+            save(half(P['moonGlow']), base + 'moonglow.webp'); e['moonGlow'] = {'src': base + 'moonglow.webp', 'w': P['moonGlow'].width // 2, 'h': P['moonGlow'].height // 2, 'op': op.get('moonGlow', 1)}
+        for k in ('sun', 'moon'):
+            if P[k] is not None:
+                save(half(P[k]), base + k + '.webp'); e[k] = {'src': base + k + '.webp', 'w': P[k].width // 2, 'h': P[k].height // 2}
+        for k in ('stars', 'clouds'):
+            items = []
+            for i, (im, c, pv) in enumerate(P[k]):
+                f = base + f'{k[:-1]}-{i + 1}.webp'; save(half(im), f)
+                items.append({'src': f, 'x': (c[0] - pv[0]) // 2, 'y': (c[1] - pv[1]) // 2, 'w': im.width // 2, 'h': im.height // 2})
+            e[k] = items
+            if k == 'clouds': e['cloudOp'] = op.get('clouds', 1)
+        del e['layers']
+        data['phases'][pid] = e
+    # 땅
+    save(half(ground), 'img/ground.webp')
+    # 바람: 움직이는 부분만 남긴 세로 시트(가로는 땅 띠 전체 너비 유지)
+    M = Image.new('L', ground.size, 0)
+    for f in wind:
+        d = ImageChops.difference(f, wind[0]).convert('L').point(lambda v: 255 if v > 0 else 0)
+        M = ImageChops.lighter(M, d)
+    M = M.filter(ImageFilter.MaxFilter(3))
+    top, bot = M.getbbox()[1], M.getbbox()[3]
+    top -= top % 2; bot += bot % 2
+    hh = (bot - top) // 2
+    sheet = Image.new('RGBA', (1280, hh * 24), (0, 0, 0, 0))
+    for i, f in enumerate(wind):
+        part = f.crop((0, top, 2560, bot)); mask = M.crop((0, top, 2560, bot))
+        cut = Image.new('RGBA', part.size, (0, 0, 0, 0)); cut.paste(part, (0, 0), mask)
+        sheet.paste(half(cut), (0, i * hh))
+    save(sheet, 'img/grass-sheet.webp')
+    data['grass'] = {'src': 'img/grass-sheet.webp', 'y': top // 2, 'h': hh, 'frames': 24}
+    # 텐트
+    for k in ('day', 'moon'):
+        save(half(tent[k]), f'img/tent-{k}.webp')
+    data['tent'] = {'day': 'img/tent-day.webp', 'moon': 'img/tent-moon.webp', 'frames': 12, 'w': 320, 'h': 256}
+    # index.html 갱신
+    js = '// ===== WORLD DATA START =====\n// tools/prep-art.py 가 만든 값. 손으로 고치지 말고 도구를 다시 돌린다.\nconst WORLD=' + json.dumps(data, ensure_ascii=False, separators=(',', ':')) + ';\n// ===== WORLD DATA END ====='
+    html = open('index.html', encoding='utf-8').read()
+    a, b = html.find('// ===== WORLD DATA START ====='), html.find('// ===== WORLD DATA END =====')
+    if a < 0 or b < 0:
+        print('index.html 에 WORLD DATA 표시가 없어요. 파일만 만들었어요.')
+    else:
+        html = html[:a] + js + html[b + len('// ===== WORLD DATA END ====='):]
+        open('index.html', 'w', encoding='utf-8').write(html)
+        print('index.html WORLD DATA 갱신')
+    total = sum(os.path.getsize(os.path.join(r, f)) for r, _, fs in os.walk('img') for f in fs)
+    print('img/ 합계', round(total / 1024), 'KB')
+    print('바람 띠: y', top // 2, '높이', hh)
+
+if __name__ == '__main__':
+    main()
