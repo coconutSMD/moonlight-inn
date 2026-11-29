@@ -34,10 +34,10 @@ textarea{width:100%;background:#0d1327;color:var(--ink);border:1px solid var(--l
 :focus-visible{outline:2px solid var(--lantern);outline-offset:2px}
 #app{height:100%;display:flex;flex-direction:column;background:linear-gradient(180deg,#161d38 0,#111729 240px)}
 #top{padding:calc(env(safe-area-inset-top) + 10px) 16px 8px;border-bottom:1px solid var(--line);background:#111729}
-.brandrow{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.brandrow{display:flex;align-items:baseline;gap:8px;white-space:nowrap}
 .brand{font:22px/1.2 var(--display);letter-spacing:.02em}
 .brand::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--lantern);box-shadow:0 0 10px 2px rgba(245,158,75,.6);margin-right:8px}
-.innlv{font:15px var(--display);color:var(--lantern)}
+#app-version{font:15px var(--display);color:var(--lantern)}
 .res{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
 .chip{display:inline-flex;align-items:center;gap:5px;padding:3px 9px 3px 7px;background:var(--panel);border:1px solid var(--line);border-radius:999px;font-size:13px;font-variant-numeric:tabular-nums}
 .chip svg{width:15px;height:15px;flex:none}
@@ -181,16 +181,12 @@ ul.plain li::before{content:"·";color:var(--lantern);margin-right:7px}
 /* Tablets: one header row, pushed down past the iPadOS status-bar blur band. */
 @media (min-width:700px) and (min-height:501px){
   #top{display:flex;align-items:center;gap:16px;padding:calc(env(safe-area-inset-top) + 28px) 24px 12px}
-  .brandrow{display:contents}
-  .brand{order:0}
-  .res{order:1;flex:1;margin-top:0}
-  .innlv{order:2}
+  .res{flex:1;margin-top:0}
   .chip{font-size:14px;padding:4px 11px 4px 8px}
 }
 /* Short screens (phone held sideways): one-line header, slim tab bar. */
 @media (max-height:500px){
   #top{padding-top:calc(env(safe-area-inset-top) + 6px);padding-bottom:6px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
-  .brandrow{gap:10px}
   .brand{font-size:18px}
   .res{margin-top:0}
   #tabs button{flex-direction:row;justify-content:center;gap:6px;min-height:44px;padding:0;font-size:12.5px}
@@ -204,7 +200,7 @@ ul.plain li::before{content:"·";color:var(--lantern);margin-right:7px}
 <div id="world" aria-hidden="true"></div>
 <div id="app">
   <header id="top">
-    <div class="brandrow"><div class="brand">모량여관</div><div class="innlv" id="innlv"></div></div>
+    <div class="brandrow"><div class="brand">모량여관</div><span id="app-version"></span></div>
     <div class="res" id="res"></div>
   </header>
   <main id="view"></main>
@@ -938,7 +934,6 @@ function render(){
 }
 function updateDyn(){
   RES.forEach(k=>{const e=$('#r-'+k);if(e)e.textContent=fmt(state[k]);});
-  $('#innlv').textContent='여관 Lv '+state.inn;
   if(tab==='inn'){
     state.guests.forEach(g=>{const b=document.querySelector('[data-gbar="'+g.id+'"]');if(b)b.style.width=Math.max(0,100*(1-g.left/g.total))+'%';});
     document.querySelectorAll('[data-have]').forEach(e=>{e.textContent=fmt(state[e.dataset.have]);});
@@ -1008,6 +1003,7 @@ function start(){
   let s=null;
   try{const raw=localStorage.getItem(KEY);if(raw)s=parseSave(raw);}catch(e){}
   state=s||newState();ensureParties();
+  $('#app-version').textContent='v'+GAME_VERSION;
   $('#res').innerHTML=RES.map(k=>'<span class="chip" title="'+RES_N[k]+'">'+ICO[k]+'<span id="r-'+k+'">0</span></span>').join('');
   $('#tabs').innerHTML=TABS.map(t=>'<button data-tab="'+t[0]+'" aria-selected="false">'+TABI[t[0]]+'<span>'+t[1]+'</span></button>').join('');
   const away=Date.now()-(state.lastSeen||Date.now());
