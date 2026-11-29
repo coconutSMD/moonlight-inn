@@ -478,6 +478,44 @@ function exportCode(){return btoa(unescape(encodeURIComponent(JSON.stringify(sta
 function importCode(code){
   try{const json=decodeURIComponent(escape(atob(String(code).replace(/\s+/g,''))));const s=parseSave(json);if(!s)return false;state=s;ensureParties();save();return true;}catch(e){return false;}
 }
+/* ---- world: time of day and camera (pure math; screen code applies it) ---- */
+// Phase start times in minutes after midnight. Night runs past midnight to 04:00.
+const PHASES=[{id:'dawn',name:'새벽',start:240},{id:'daybreak',name:'동틀녘',start:360},{id:'morning',name:'아침',start:420},{id:'noon',name:'점심',start:660},{id:'sunset',name:'노을',start:990},{id:'evening',name:'저녁',start:1110},{id:'night',name:'밤',start:1260}];
+const FADE=30, FADE_SHORT=20; // minutes on each side of a boundary; daybreak is only an hour long
+function fadeAt(start){return start===360||start===420?FADE_SHORT:FADE;}
+// Which two phases show at minute m (0-1440) and how far the second has faded in (smoothstep).
+function skyMix(m){
+  const n=PHASES.length;
+  for(let i=0;i<n;i++){
+    const b=PHASES[i].start,f=fadeAt(b),prev=(i+n-1)%n;
+    for(const mm of [m,m+1440,m-1440]){
+      if(mm>b-f&&mm<b+f){const u=(mm-(b-f))/(2*f);return {from:prev,to:i,t:u*u*(3-2*u)};}
+    }
+  }
+  const mm=m<PHASES[0].start?m+1440:m;
+  let k=n-1;for(let i=0;i<n;i++)if(mm>=PHASES[i].start)k=i;
+  return {from:k,to:k,t:0};
+}
+// Sun rises 06:00 east (x=0), peaks 12:15, sets 18:30 west (x=1); moon is the reverse arc.
+const SUN_RISE=360,SUN_SET=1110;
+function arc(m,rise,set){
+  const len=(set-rise+1440)%1440;let d=(m-rise+1440)%1440;
+  if(d>len)return {x:0,y:0,up:false};
+  const x=d/len;return {x,y:Math.sin(Math.PI*x),up:true};
+}
+function celestial(m){return {sun:arc(m,SUN_RISE,SUN_SET),moon:arc(m,SUN_SET,SUN_RISE)};}
+// Camera scale (screen px per world px). Level-1 tent (252 visible world px) is 26% of screen height;
+// in landscape the whole 1280-wide background stays visible; bigger plots pull the camera back.
+function camScale(viewW,viewH,artW,artH,topBarH){
+  let s1=0.26*viewH/252;
+  if(viewW>=viewH)s1=Math.min(s1,viewW/1280);
+  return Math.min(s1,viewW*0.84/artW,(0.60*viewH-topBarH-8)/artH);
+}
+function innArtSize(level){
+  if(level===1)return {w:320,h:256};
+  const fl=1+(level>=6?1:0)+(level>=12?1:0)+(level>=18?1:0);
+  return {w:(150+Math.min(level,20)*4+40)*2.6,h:(34*fl+34)*2.6};
+}
 // ===== LOGIC END =====
 
 // ===== UI START =====
