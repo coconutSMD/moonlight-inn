@@ -1,0 +1,522 @@
+{
+  "sceneName": "저녁",
+  "hours": {
+    "from": "18:30",
+    "until": "21:00"
+  },
+  "canvasSizePx": [
+    2560,
+    1600
+  ],
+  "logicalCanvasSizePx": [
+    1280,
+    800
+  ],
+  "pixelBlockPx": [
+    2,
+    2
+  ],
+  "placementGridPx": 2,
+  "coordinateOrigin": "top-left",
+  "horizonYPx": 1180,
+  "logicalHorizonY": 590,
+  "projectedGroundHeightPx": 420,
+  "referencePoseTime": "19:45",
+  "sheetOrder": "Left to right, then top to bottom; zero-based index",
+  "sceneDrawOrder": [
+    "background",
+    "horizonGlow",
+    "afterglow",
+    "stars",
+    "moon",
+    "clouds",
+    "ground"
+  ],
+  "background": {
+    "file": "Evening_Background.png",
+    "positionPx": [
+      0,
+      0
+    ]
+  },
+  "horizonGlow": {
+    "file": "Evening_Horizon_Glow.png",
+    "positionPx": [
+      0,
+      0
+    ],
+    "optional": true,
+    "referenceOpacity": 1
+  },
+  "afterglow": {
+    "file": "Transition/Sunset_Afterglow.png",
+    "positionPx": [
+      0,
+      0
+    ],
+    "optional": true,
+    "drawAfter": "horizonGlow",
+    "referenceOpacity": 0,
+    "exampleOpacity": [
+      {
+        "time": "18:30",
+        "opacity": 1
+      },
+      {
+        "time": "18:50",
+        "opacity": 0
+      }
+    ]
+  },
+  "sunsetHandoff": {
+    "time": "18:30",
+    "previousSunCenterPx": [
+      2080,
+      1270
+    ]
+  },
+  "moon": {
+    "file": "Evening_Moon.png",
+    "sizePx": [
+      192,
+      192
+    ],
+    "pivotPx": [
+      96,
+      96
+    ],
+    "referenceCenterPx": [
+      762,
+      408
+    ],
+    "examplePath": [
+      {
+        "time": "18:30",
+        "centerPx": [
+          538,
+          620
+        ]
+      },
+      {
+        "time": "19:45",
+        "centerPx": [
+          762,
+          408
+        ]
+      },
+      {
+        "time": "21:00",
+        "centerPx": [
+          986,
+          332
+        ]
+      }
+    ],
+    "exampleOpacity": [
+      {
+        "time": "18:30",
+        "opacity": 0.3
+      },
+      {
+        "time": "19:45",
+        "opacity": 1
+      }
+    ]
+  },
+  "clouds": {
+    "file": "Evening_Clouds_Sheet.png",
+    "columns": 2,
+    "rows": 3,
+    "cellSizePx": [
+      768,
+      128
+    ],
+    "pivotPx": [
+      384,
+      64
+    ],
+    "atlasSizePx": [
+      1536,
+      384
+    ],
+    "atlasExtraction": "atlasRegions",
+    "initialPositionsPx": [
+      {
+        "cell": 0,
+        "name": "Left_Wisp",
+        "center": [
+          426,
+          578
+        ],
+        "png": "Clouds/Evening_Cloud_1_Left_Wisp.png",
+        "pngSizePx": [
+          768,
+          192
+        ],
+        "pngPivotPx": [
+          384,
+          96
+        ],
+        "atlasRegions": [
+          {
+            "rectPx": [
+              0,
+              0,
+              768,
+              128
+            ],
+            "offsetPx": [
+              0,
+              32
+            ]
+          }
+        ]
+      },
+      {
+        "cell": 1,
+        "name": "Right_Dusk_Bank",
+        "center": [
+          1938,
+          776
+        ],
+        "png": "Clouds/Evening_Cloud_2_Right_Dusk_Bank.png",
+        "pngSizePx": [
+          768,
+          192
+        ],
+        "pngPivotPx": [
+          384,
+          96
+        ],
+        "atlasRegions": [
+          {
+            "rectPx": [
+              768,
+              0,
+              768,
+              128
+            ],
+            "offsetPx": [
+              0,
+              32
+            ]
+          }
+        ]
+      },
+      {
+        "cell": 2,
+        "name": "Lower_Left_Shelf",
+        "center": [
+          536,
+          1008
+        ],
+        "png": "Clouds/Evening_Cloud_3_Lower_Left_Shelf.png",
+        "pngSizePx": [
+          768,
+          192
+        ],
+        "pngPivotPx": [
+          384,
+          96
+        ],
+        "atlasRegions": [
+          {
+            "rectPx": [
+              0,
+              128,
+              768,
+              128
+            ],
+            "offsetPx": [
+              0,
+              32
+            ]
+          }
+        ]
+      },
+      {
+        "cell": 3,
+        "name": "Far_Right_Shelf",
+        "center": [
+          2258,
+          1064
+        ],
+        "png": "Clouds/Evening_Cloud_4_Far_Right_Shelf.png",
+        "pngSizePx": [
+          768,
+          192
+        ],
+        "pngPivotPx": [
+          384,
+          96
+        ],
+        "atlasRegions": [
+          {
+            "rectPx": [
+              768,
+              128,
+              768,
+              128
+            ],
+            "offsetPx": [
+              0,
+              32
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "stars": {
+    "file": "Evening_Stars_Sheet.png",
+    "columns": 5,
+    "rows": 3,
+    "cellSizePx": [
+      24,
+      24
+    ],
+    "pivotPx": [
+      12,
+      12
+    ],
+    "atlasSizePx": [
+      120,
+      72
+    ],
+    "atlasExtraction": "atlasRegions",
+    "initialPositionsPx": [
+      {
+        "cell": 0,
+        "name": "Star_1",
+        "center": [
+          346,
+          350
+        ],
+        "png": "Stars/Evening_Star_01.png",
+        "pngSizePx": [
+          24,
+          24
+        ],
+        "pngPivotPx": [
+          12,
+          12
+        ],
+        "atlasRegions": [
+          {
+            "rectPx": [
+              0,
+              0,
+              24,
+              24
+            ],
+            "offsetPx": [
+              0,
+              0
+            ]
+          }
+        ]
+      },
+      {
+        "cell": 1,
+        "name": "Star_2",
+        "center": [
+          564,
+          724
+        ],
+        "png": "Stars/Evening_Star_02.png",
+        "pngSizePx": [
+          24,
+          24
+        ],
+        "pngPivotPx": [
+          12,
+          12
+        ],
+        "atlasRegions": [
+          {
+            "rectPx": [
+              24,
+              0,
+              24,
+              24
+            ],
+            "offsetPx": [
+              0,
+              0
+            ]
+          }
+        ]
+      },
+      {
+        "cell": 2,
+        "name": "Star_3",
+        "center": [
+          1064,
+          382
+        ],
+        "png": "Stars/Evening_Star_03.png",
+        "pngSizePx": [
+          24,
+          24
+        ],
+        "pngPivotPx": [
+          12,
+          12
+        ],
+        "atlasRegions": [
+          {
+            "rectPx": [
+              48,
+              0,
+              24,
+              24
+            ],
+            "offsetPx": [
+              0,
+              0
+            ]
+          }
+        ]
+      },
+      {
+        "cell": 3,
+        "name": "Star_4",
+        "center": [
+          1472,
+          236
+        ],
+        "png": "Stars/Evening_Star_04.png",
+        "pngSizePx": [
+          24,
+          24
+        ],
+        "pngPivotPx": [
+          12,
+          12
+        ],
+        "atlasRegions": [
+          {
+            "rectPx": [
+              72,
+              0,
+              24,
+              24
+            ],
+            "offsetPx": [
+              0,
+              0
+            ]
+          }
+        ]
+      },
+      {
+        "cell": 4,
+        "name": "Star_5",
+        "center": [
+          2002,
+          410
+        ],
+        "png": "Stars/Evening_Star_05.png",
+        "pngSizePx": [
+          24,
+          24
+        ],
+        "pngPivotPx": [
+          12,
+          12
+        ],
+        "atlasRegions": [
+          {
+            "rectPx": [
+              96,
+              0,
+              24,
+              24
+            ],
+            "offsetPx": [
+              0,
+              0
+            ]
+          }
+        ]
+      },
+      {
+        "cell": 5,
+        "name": "Star_6",
+        "center": [
+          2220,
+          660
+        ],
+        "png": "Stars/Evening_Star_06.png",
+        "pngSizePx": [
+          24,
+          24
+        ],
+        "pngPivotPx": [
+          12,
+          12
+        ],
+        "atlasRegions": [
+          {
+            "rectPx": [
+              0,
+              24,
+              24,
+              24
+            ],
+            "offsetPx": [
+              0,
+              0
+            ]
+          }
+        ]
+      },
+      {
+        "cell": 6,
+        "name": "Star_7",
+        "center": [
+          844,
+          912
+        ],
+        "png": "Stars/Evening_Star_07.png",
+        "pngSizePx": [
+          24,
+          24
+        ],
+        "pngPivotPx": [
+          12,
+          12
+        ],
+        "atlasRegions": [
+          {
+            "rectPx": [
+              24,
+              24,
+              24,
+              24
+            ],
+            "offsetPx": [
+              0,
+              0
+            ]
+          }
+        ]
+      }
+    ],
+    "exampleOpacity": [
+      {
+        "time": "18:30",
+        "opacity": 0.08
+      },
+      {
+        "time": "19:45",
+        "opacity": 1
+      }
+    ]
+  },
+  "groundPlacement": {
+    "previousHorizonYPx": 1200,
+    "previousLayerOffsetYPx": -20,
+    "extendBottomPx": 20
+  }
+}
