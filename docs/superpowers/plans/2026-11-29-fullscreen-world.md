@@ -79,22 +79,24 @@
   - `fadeAt(start)` → 분. 360·420이면 20, 아니면 30.
   - `skyMix(minute: number 0–1440)` → `{from: number, to: number, t: number}` (PHASES 인덱스, t는 0–1, 전환 구간 밖이면 `from===to`, `t=0`)
   - `camScale(viewW, viewH, artW, artH, topBarH)` → number. `s1 = 0.36*viewH/347`; 결과 `= min(s1, viewW*0.84/artW, (0.60*viewH - topBarH - 8)/artH)`
+  - `celestial(minute)` → 해·달의 호 위 위치(스펙 17.1). 화면 좌표로 바꾸는 것은 Task 5.
   - `innArtSize(level)` → `{w, h}` 세계 px. 1레벨은 `{w:435,h:347}`. 그림 없는 레벨은 코드 건물: `w=(150+min(level,20)*4+40)*2.6`, `h=(34*층수+34)*2.6` (층수는 지금 `bldSVG`와 같은 규칙: 1 + (L≥6) + (L≥12) + (L≥18)).
 
 - [ ] **Step 1: 실패하는 테스트 작성** — `tools/test-world.js`에 `assert` 로:
   - `skyMix(960)` → `{from:3,to:3,t:0}` (16:00 점심만)
   - `skyMix(990)` → `from:3,to:4,t:0.5`
-  - `skyMix(1005)` → `t:0.75`
+  - `skyMix(1005)` → `t≈0.84375` (u=0.75의 smoothstep)
   - `skyMix(1020)` → `{from:4,to:4,t:0}`
-  - `skyMix(365)` → `from:0,to:1`, `t≈0.625` (20분 경계)
+  - `skyMix(365)` → `from:0,to:1`, `t≈0.6836` (u=0.625, 20분 경계)
   - `skyMix(390)` → `{from:1,to:1,t:0}` (동틀녘만)
-  - `night spans midnight`: `skyMix(1430)` → `{from:6,to:6,t:0}`, `skyMix(10)` → `{from:6,to:6,t:0}`, `skyMix(230)` → `from:6,to:0,t≈0.333`, `skyMix(250)` → `from:6,to:0,t≈0.667`, `skyMix(300)` → `{from:0,to:0,t:0}`
+  - `night spans midnight`: `skyMix(1430)` → `{from:6,to:6,t:0}`, `skyMix(10)` → `{from:6,to:6,t:0}`, `skyMix(230)` → `from:6,to:0,t≈0.2593`, `skyMix(250)` → `from:6,to:0,t≈0.7407`, `skyMix(300)` → `{from:0,to:0,t:0}`
+  - `celestial(minute)` → `{sun:{x,y,up}, moon:{x,y,up}}` (x: 0=동쪽 끝, 1=서쪽 끝, y: 0=지평선, 1=가장 높이, up: 떠 있는지). 해: `celestial(360).sun` = `{x:0,y:0,up:true}`, `celestial(735).sun.x`=0.5·`y`=1, `celestial(1110).sun` = `{x:1,y:0}`, `celestial(1200).sun.up`=false. 달: `celestial(1110).moon.x`=0, `celestial(15).moon` ≈ `{x:0.5,y:1}`, `celestial(360).moon.x`=1, `celestial(720).moon.up`=false. 높이는 `y=sin(πx)`.
   - `camScale(1180,820,435,347,96)` ≈ 0.8507
   - `camScale(390,844,435,347,96)` = `390*0.84/435` (폰 세로는 너비가 제한)
   - 부지가 화면보다 넓으면 물러남: `camScale(1180,820,1600,700,96)` ≈ `1180*0.84/1600` (≈0.6195, 1레벨 0.8507보다 작음)
   - 코드 건물은 부지가 화면 안이라 1레벨 배율 유지: `camScale(1180,820,innArtSize(14).w,innArtSize(14).h,96)` ≈ 0.8507
 - [ ] **Step 2:** `node tools/test-world.js` → 실패("skyMix is not defined").
-- [ ] **Step 3:** 위 함수 구현. `skyMix`는 각 경계 b의 구간 `[b-f, b+f)`에 들면 `t=(m-(b-f))/(2f)`. 240보다 이른 시각(00:00–03:59)은 m+1440으로 보고 밤(1260 시작)에 속한다.
+- [ ] **Step 3:** 위 함수 구현. `skyMix`는 각 경계 b의 구간 `[b-f, b+f)`에 들면 `u=(m-(b-f))/(2f)`, `t=u*u*(3-2u)`(smoothstep). 240보다 이른 시각(00:00–03:59)은 m+1440으로 보고 밤(1260 시작)에 속한다.
 - [ ] **Step 4:** `node tools/test-world.js` → `world OK`. `node tools/sim.js --check`, `node tools/sim.js 8` → 기존과 같은 결과.
 - [ ] **Step 5:** Commit `Add sky mix and camera scale math with tests`.
 
