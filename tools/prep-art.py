@@ -121,6 +121,7 @@ def main():
         base = f'img/sky/{pid}/'
         e = {'bg': base + 'bg.webp', 'layers': []}
         save(half(P['bg'].convert('RGB')), base + 'bg.webp', lossless=False)
+        hb = half(P['bg'].convert('RGB')); e['top'] = '#%02x%02x%02x' % hb.getpixel((640, 0))
         for k, name in (('glow', 'glow'), ('afterglow', 'afterglow')):
             if P[k] is not None:
                 save(half(P[k]), base + name + '.webp', lossless=False); e[name] = {'src': base + name + '.webp', 'op': op.get('glow', 1) if k == 'glow' else 1}
@@ -140,6 +141,8 @@ def main():
         data['phases'][pid] = e
     # 땅
     save(half(ground), 'img/ground.webp')
+    hg = half(ground); data['groundBottom'] = '#%02x%02x%02x' % hg.getpixel((640, 799))[:3]
+    data['soilTop'] = 612 + GROUND_OFFSET  # 풀 덤불이 끝나고 흙이 시작되는 세계 y
     # 바람: 움직이는 부분만 남긴 세로 시트(가로는 땅 띠 전체 너비 유지)
     M = Image.new('L', ground.size, 0)
     for f in wind:
