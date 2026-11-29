@@ -1,0 +1,45 @@
+# 모량여관 — AI 개발 규칙 (Codex·Claude 공통)
+
+이 저장소는 사용자가 Claude(Claude Code)와 Codex를 번갈아 쓰며 함께 개발하는 게임이다.
+자세한 게임 구조와 지난 결정은 **`CLAUDE.md`** 와 **`docs/superpowers/specs/2026-11-29-fullscreen-world-design.md`** 에 있다. 작업 전에 둘 다 읽는다. 이 파일과 `CLAUDE.md`가 다르면 `CLAUDE.md`를 따른다.
+
+## 프로젝트
+- 방치형 여관 게임. 배포: GitHub Pages(`main` 브랜치 → https://coconutsmd.github.io/moonlight-inn/). 친구들이 실제로 플레이 중이라 **main에 들어가면 바로 반영된다.**
+- 기본 기기는 아이패드·갤럭시 탭 **가로** 화면. 아이폰·갤럭시 폰에서도 깨지면 안 된다.
+- 사용자는 코드를 직접 읽지 않는다. 설명과 보고는 **쉬운 한국어**로, 끝나면 무엇이 바뀌었는지 짧게 알린다.
+
+## 절대 규칙
+- 게임 코드는 `index.html` 한 파일. 빌드 도구·외부 스크립트·서비스 워커 추가 금지(업데이트가 새로고침으로 바로 적용되어야 함).
+- 저장 키 `moonlight-inn-v1`과 저장 구조(`state.v === 1`)를 바꾸지 않는다. 새 저장 필드는 `normalize()`에서 기본값을 채운다.
+- `// ===== LOGIC START =====` ~ `LOGIC END` 구역에는 `document`, `window`를 쓰지 않는다(Node에서 시험함).
+- 화면 문구는 짧은 한국어. 버튼 높이 44px 이상, 가로 스크롤 금지, `alert/confirm/prompt` 금지(모달은 `openModal`).
+- `img/` 폴더와 `index.html`의 `// ===== WORLD DATA START/END =====` 구역은 손으로 고치지 않는다. 그림 원본은 `art/`에 두고 `python -I tools/prep-art.py art` 로 만든다.
+- 사용자가 준 그림 재료에서는 **그림·이미지·애니메이션만** 쓴다. 재료 안 JSON의 시간·속도·경로·전환 방식 같은 시스템 값은 따르지 않고 사용자와 대화로 정한다.
+- 시스템(시간대, 섞는 방식, 해·달 경로, 카메라 등)을 바꾸는 결정은 혼자 내리지 말고 사용자에게 제안한 뒤 정한다.
+
+## 함께 작업하는 순서 (충돌 방지)
+1. 시작: `git checkout main` → `git pull`. 다른 작업 브랜치가 남아 있으면 사용자에게 먼저 묻는다.
+2. `docs/작업기록.md`를 읽고 마지막 작업자가 무엇을 했는지 확인한다.
+3. 새 기능·큰 변경은 브랜치에서 한다(Codex는 `codex/…`, Claude는 `claude/…`). 클라우드 작업은 PR로 남긴다.
+4. 끝: 아래 점검을 모두 통과 → 커밋 → `docs/작업기록.md` **맨 위**에 한 줄 추가.
+   형식: `- YYYY-MM-DD 작업자: 바꾼 내용 한 줄 (버전/브랜치)`
+5. **main에 합치기·push·배포는 사용자가 "올려 줘"라고 할 때만** 한다.
+
+## 점검 (코드를 바꿨으면 매번)
+- `node tools/sim.js --check` → `문법 OK`
+- `node tools/sim.js 8` → 여관 Lv 14까지 대략 6~8시간(무작위라 조금씩 다름)
+- `node tools/test-world.js` → `world OK`
+- 그림을 건드렸으면 `python -I tools/prep-art.py --check art` → 재료 검사 통과
+- 화면을 바꿨으면 `python -m http.server 8765`로 열어 1000x750, 1280x800, 844x390, 390x844에서 가로 스크롤 없음 확인. 주소 뒤 `?t=18:10`은 그 시각 하늘, `?t=fast`는 하루를 24분에.
+- 화면을 눈으로 확인할 수 없는 환경(클라우드)이면 그 사실을 PR 설명과 작업기록에 적는다.
+
+## 배포 (사용자가 올려 달라고 할 때만)
+1. `index.html`의 `GAME_VERSION`을 올린다(작은 수정 2.0→2.1, 큰 변화 →3.0).
+2. `CLAUDE.md`의 '지난 버전' 줄에 한 줄 추가.
+3. main에 합치고 `git tag v버전` → `git push origin main v버전`.
+4. `gh release create v버전 --verify-tag --title "v버전" --notes "바뀐 점을 쉬운 한국어로"`
+5. 배포 주소에서 새 `GAME_VERSION`이 뜰 때까지 확인하고 사용자에게 알린다.
+
+## 클라우드 환경 (Codex cloud)
+- 설정 스크립트: `pip install pillow` (Node.js는 기본 제공). 인터넷 접근은 필요 없다.
+- GitHub에 올라간 파일만 볼 수 있다. 새 그림 재료는 먼저 `art/`에 올려야 한다.
