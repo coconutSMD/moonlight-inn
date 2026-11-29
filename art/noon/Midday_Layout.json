@@ -1,0 +1,268 @@
+{
+  "sceneName": "정오",
+  "hours": {
+    "from": "11:00",
+    "until": "16:30"
+  },
+  "canvasSizePx": [
+    2560,
+    1600
+  ],
+  "logicalCanvasSizePx": [
+    1280,
+    800
+  ],
+  "pixelBlockPx": [
+    2,
+    2
+  ],
+  "placementGridPx": 2,
+  "coordinateOrigin": "top-left",
+  "horizonYPx": 1180,
+  "logicalHorizonY": 590,
+  "projectedGroundHeightPx": 420,
+  "referencePoseTime": "12:00",
+  "sheetOrder": "Two columns by three rows; use the per-cloud atlasRegions rectangles for extraction",
+  "sceneDrawOrder": [
+    "background",
+    "horizonGlow",
+    "sun",
+    "clouds",
+    "ground"
+  ],
+  "background": {
+    "file": "Midday_Background.png",
+    "positionPx": [
+      0,
+      0
+    ]
+  },
+  "horizonGlow": {
+    "file": "Midday_Horizon_Glow.png",
+    "positionPx": [
+      0,
+      0
+    ],
+    "optional": true,
+    "referenceOpacity": 1
+  },
+  "sun": {
+    "file": "Midday_Sun.png",
+    "sizePx": [
+      192,
+      192
+    ],
+    "pivotPx": [
+      96,
+      96
+    ],
+    "referenceCenterPx": [
+      1504,
+      318
+    ],
+    "opacitySilhouetteMatches": "Morning_Sun.png",
+    "examplePath": [
+      {
+        "time": "11:00",
+        "centerPx": [
+          858,
+          366
+        ]
+      },
+      {
+        "time": "12:00",
+        "centerPx": [
+          1504,
+          318
+        ]
+      },
+      {
+        "time": "16:30",
+        "centerPx": [
+          1984,
+          760
+        ]
+      }
+    ]
+  },
+  "clouds": {
+    "file": "Midday_Clouds_Sheet.png",
+    "columns": 2,
+    "rows": 3,
+    "cellSizePx": [
+      768,
+      128
+    ],
+    "pivotPx": [
+      384,
+      64
+    ],
+    "atlasSizePx": [
+      1536,
+      384
+    ],
+    "atlasExtraction": "atlasRegions",
+    "initialPositionsPx": [
+      {
+        "cell": 0,
+        "name": "Left_Cumulus",
+        "center": [
+          396,
+          574
+        ],
+        "png": "Clouds/Midday_Cloud_01_Left_Cumulus.png",
+        "pngSizePx": [
+          768,
+          320
+        ],
+        "pngPivotPx": [
+          384,
+          160
+        ],
+        "atlasRegions": [
+          {
+            "rectPx": [
+              32,
+              8,
+              702,
+              302
+            ],
+            "offsetPx": [
+              32,
+              8
+            ]
+          }
+        ]
+      },
+      {
+        "cell": 1,
+        "name": "Left_Low_Shelf",
+        "center": [
+          568,
+          686
+        ],
+        "png": "Clouds/Midday_Cloud_02_Left_Low_Shelf.png",
+        "pngSizePx": [
+          768,
+          192
+        ],
+        "pngPivotPx": [
+          384,
+          96
+        ],
+        "atlasRegions": [
+          {
+            "rectPx": [
+              52,
+              324,
+              388,
+              46
+            ],
+            "offsetPx": [
+              190,
+              72
+            ]
+          }
+        ]
+      },
+      {
+        "cell": 2,
+        "name": "High_Wisp",
+        "center": [
+          1138,
+          206
+        ],
+        "png": "Clouds/Midday_Cloud_03_High_Wisp.png",
+        "pngSizePx": [
+          768,
+          192
+        ],
+        "pngPivotPx": [
+          384,
+          96
+        ],
+        "atlasRegions": [
+          {
+            "rectPx": [
+              788,
+              308,
+              330,
+              46
+            ],
+            "offsetPx": [
+              224,
+              72
+            ]
+          }
+        ]
+      },
+      {
+        "cell": 3,
+        "name": "Right_Cumulus",
+        "center": [
+          2116,
+          732
+        ],
+        "png": "Clouds/Midday_Cloud_04_Right_Cumulus.png",
+        "pngSizePx": [
+          768,
+          272
+        ],
+        "pngPivotPx": [
+          384,
+          136
+        ],
+        "atlasRegions": [
+          {
+            "rectPx": [
+              854,
+              8,
+              596,
+              256
+            ],
+            "offsetPx": [
+              86,
+              8
+            ]
+          }
+        ]
+      },
+      {
+        "cell": 4,
+        "name": "Distant_Puff",
+        "center": [
+          1722,
+          992
+        ],
+        "png": "Clouds/Midday_Cloud_05_Distant_Puff.png",
+        "pngSizePx": [
+          768,
+          192
+        ],
+        "pngPivotPx": [
+          384,
+          96
+        ],
+        "atlasRegions": [
+          {
+            "rectPx": [
+              1190,
+              296,
+              268,
+              72
+            ],
+            "offsetPx": [
+              250,
+              60
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "groundPlacement": {
+    "previousHorizonYPx": 1200,
+    "previousLayerOffsetYPx": -20,
+    "extendBottomPx": 20
+  }
+}
