@@ -87,10 +87,10 @@ def check_ground(art):
         err('바람 풀 1장이 땅 띠와 달라요')
     return g, wind
 
-def check_tent(art):
+def check_tent(directory, files):
     res = {}
-    for k, f in (('day', 'Tent_Day_Sheet.png'), ('moon', 'Tent_Moonlight_Sheet.png')):
-        p = os.path.join(art, 'tent', f)
+    for k, f in files:
+        p = os.path.join(directory, f)
         if not os.path.exists(p): err(f'{p} 이 없어요'); continue
         im = Image.open(p).convert('RGBA')
         if im.size != (640, 512 * 12): err(f'{f} 크기가 640x6144 가 아니에요: {im.size}')
@@ -109,7 +109,12 @@ def main():
     art = args[0] if args else 'art'
     phases = {pid: load_phase(art, pid) for pid in PHASES}
     ground, wind = check_ground(art)
-    tent = check_tent(art)
+    tent = check_tent(os.path.join(art, 'tent'), [('day', 'Tent_Day_Sheet.png'), ('moon', 'Tent_Moonlight_Sheet.png')])
+    level2 = {}
+    for occupancy in ('empty', 'occupied'):
+        files = [(key, f'Tent_Lv2_{lighting}_{occupancy.title()}_Sheet.png')
+                 for key, lighting in [('day', 'Day'), ('moon', 'Moonlight')]]
+        level2[occupancy] = check_tent(os.path.join(art, 'tent-lv2'), files)
     if errors:
         for e in errors: print('문제:', e)
         sys.exit(1)
@@ -163,6 +168,13 @@ def main():
     for k in ('day', 'moon'):
         save(half(tent[k]), f'img/tent-{k}.webp')
     data['tent'] = {'day': 'img/tent-day.webp', 'moon': 'img/tent-moon.webp', 'frames': 12, 'w': 320, 'h': 256}
+    data['tent2'] = {'frames': 12, 'w': 320, 'h': 256}
+    for occupancy, layers in level2.items():
+        paths = {}
+        for key, image in layers.items():
+            paths[key] = f'img/tent-2-{occupancy}-{key}.webp'
+            save(half(image), paths[key])
+        data['tent2'][occupancy] = paths
     # index.html 갱신
     js = '// ===== WORLD DATA START =====\n// tools/prep-art.py 가 만든 값. 손으로 고치지 말고 도구를 다시 돌린다.\nconst WORLD=' + json.dumps(data, ensure_ascii=False, separators=(',', ':')) + ';\n// ===== WORLD DATA END ====='
     html = open('index.html', encoding='utf-8').read()
