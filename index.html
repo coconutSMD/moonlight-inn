@@ -639,6 +639,8 @@ function heroSprite(id,tier){const d=HERO[id];return sprite(d.look,tier==null?ti
 /* ---- world: full-screen scene (sky sets, sun/moon, clouds, ground, wind, inn) ---- */
 // All positions are world pixels (the art's 1280x800 canvas, grass line y=590). #cam scales/moves them to the screen.
 const INN_ART={1:{day:WORLD.tent.day,moon:WORLD.tent.moon,frames:WORLD.tent.frames,w:WORLD.tent.w,h:WORLD.tent.h}};
+const INN_BASE=602;          // world y of the inn art's bottom edge (sits into the turf)
+const FRONT_TURF=[576,600]; // ground-image rows drawn again in front of the inn so grass tips overlap its base
 const PEAK_Y=180;           // world y of the sun/moon at the top of their arc (keeps them below the top bar)
 const XMIN=0,XMAX=1280;     // east (rise) and west (set) x of the arc
 // How dark each phase is (moonlight tent share), and the ground tint color/strength per phase.
@@ -689,9 +691,10 @@ function buildWorld(){
   const soil=mk('div','wide','top:'+(800+off)+'px;height:3000px;background:'+WORLD.groundBottom);
   const grass=mk('div','wide grass','top:'+(WORLD.grass.y+off)+'px;height:'+gh+'px;background-image:url('+WORLD.grass.src+');background-size:1280px '+(gh*WORLD.grass.frames)+'px;--gend:'+(-gh*(WORLD.grass.frames-1))+'px');
   const inn=mk('div','inn');
-  cam.append(skyBg,fxA,cel,fxB,ground,soil,grass,inn);
+  const front=mk('div','wide ground','top:'+(FRONT_TURF[0]+off)+'px;height:'+(FRONT_TURF[1]-FRONT_TURF[0])+'px;background-image:url(img/ground.webp);background-position:0 '+(-FRONT_TURF[0])+'px');
+  cam.append(skyBg,fxA,cel,fxB,ground,soil,grass,inn,front);
   root.appendChild(cam);
-  W={cam,ph,ground,soil,grass,inn,innKey:''};
+  W={cam,ph,ground,soil,grass,inn,front,innKey:''};
   setInnArt();placeCamera(false);applySky(nowMinute());
 }
 function innKey(){return state.inn+(INN_ART[state.inn]?'':'-'+state.guests.length);}
@@ -699,7 +702,7 @@ function setInnArt(){
   if(!W)return;const k=innKey();if(k===W.innKey)return;W.innKey=k;
   const a=INN_ART[state.inn];W.inn.innerHTML='';
   if(a){
-    ['day','moon'].forEach(v=>W.inn.appendChild(mk('div','tent '+v,'left:'+(640-a.w/2)+'px;top:'+(594-a.h)+'px;width:'+a.w+'px;height:'+a.h+'px;background-image:url('+a[v]+');background-size:'+a.w+'px '+(a.h*a.frames)+'px;--tend:'+(-a.h*a.frames)+'px')));
+    ['day','moon'].forEach(v=>W.inn.appendChild(mk('div','tent '+v,'left:'+(640-a.w/2)+'px;top:'+(INN_BASE-a.h)+'px;width:'+a.w+'px;height:'+a.h+'px;background-image:url('+a[v]+');background-size:'+a.w+'px '+(a.h*a.frames)+'px;--tend:'+(-a.h*a.frames)+'px')));
     W.tentMoon=W.inn.querySelector('.tent.moon');
   }else{
     const box=mk('div','bld','left:'+(640-180*2.6)+'px;top:'+(590-142*2.6)+'px;width:'+(360*2.6)+'px;height:'+(170*2.6)+'px');
@@ -743,7 +746,7 @@ function applySky(m){
     dark+=DARK[p.id]*w;const k=TINT[p.id];fb+=k[0]*w;fs+=k[1]*w;fp+=k[2]*w;
   });
   const f='brightness('+fb.toFixed(3)+') saturate('+fs.toFixed(3)+') sepia('+fp.toFixed(3)+')';
-  W.ground.style.filter=W.soil.style.filter=W.grass.style.filter=f;
+  W.ground.style.filter=W.soil.style.filter=W.grass.style.filter=W.front.style.filter=f;
   if(W.tentMoon)W.tentMoon.style.opacity=dark;
   else{const b=W.inn.firstChild;if(b)b.style.filter=f;}
 }
