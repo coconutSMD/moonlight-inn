@@ -463,6 +463,8 @@ function importCode(code){
 // ===== LOGIC END =====
 
 // ===== UI START =====
+// Bump on every published update; matches the GitHub release tag (v + this).
+const GAME_VERSION='1.2';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function fmt(n){
@@ -679,7 +681,8 @@ function viewLog(){
    +'<section class="card"><h2>백업</h2><p class="mut">저장은 이 기기의 브라우저에 자동으로 돼요. 다른 기기로 옮기거나 안전하게 보관하려면 코드를 복사해 두세요.</p>'
    +'<textarea id="code" readonly rows="3" placeholder="아래 버튼을 누르면 코드가 여기에 나와요"></textarea><button class="btn ghost sm" data-act="export">코드 만들기 · 복사</button>'
    +'<textarea id="import" rows="3" placeholder="백업 코드를 여기에 붙여 넣으세요"></textarea><button class="btn ghost sm" data-act="import">코드로 불러오기</button>'
-   +'<button class="btn ghost sm" data-act="reset">처음부터 다시 시작</button></section>';
+   +'<button class="btn ghost sm" data-act="reset">처음부터 다시 시작</button></section>'
+   +'<p class="mut" style="text-align:center">모량여관 버전 '+GAME_VERSION+'</p>';
 }
 const VIEWS={inn:viewInn,quest:viewQuest,hero:viewHero,relic:viewRelic,log:viewLog};
 
