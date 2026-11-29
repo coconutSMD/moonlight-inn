@@ -1,0 +1,820 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>달빛 여관</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="달빛 여관">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#111729">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Jua&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* Night inn: indigo dusk with one lantern-amber accent. Layout: header with resources, scrolling cards, bottom tab bar. */
+  --bg:#111729;--panel:#1a2240;--panel2:#252f58;--line:#34406e;
+  --ink:#eef1fb;--mute:#9aa6cf;--lantern:#f59e4b;--lantern-ink:#2b1607;
+  --good:#6fd29a;--bad:#f07a7a;
+  --gC:#9aa6cf;--gB:#5db4ff;--gA:#b890ff;--gS:#ffd75e;
+  --display:'Jua','Apple SD Gothic Neo','Malgun Gothic',sans-serif;
+  --body:'Gowun Dodum','Apple SD Gothic Neo','Malgun Gothic',sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 var(--body);-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;text-align:inherit}
+textarea{width:100%;background:#0d1327;color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:8px;font:12px/1.4 ui-monospace,Menlo,monospace;resize:vertical}
+:focus-visible{outline:2px solid var(--lantern);outline-offset:2px}
+#app{height:100%;max-width:760px;margin:0 auto;display:flex;flex-direction:column;background:linear-gradient(180deg,#161d38 0,#111729 240px)}
+#top{padding:calc(env(safe-area-inset-top) + 10px) 16px 8px;border-bottom:1px solid var(--line);background:#111729}
+.brandrow{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.brand{font:22px/1.2 var(--display);letter-spacing:.02em}
+.brand::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--lantern);box-shadow:0 0 10px 2px rgba(245,158,75,.6);margin-right:8px}
+.innlv{font:15px var(--display);color:var(--lantern)}
+.res{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.chip{display:inline-flex;align-items:center;gap:5px;padding:3px 9px 3px 7px;background:var(--panel);border:1px solid var(--line);border-radius:999px;font-size:13px;font-variant-numeric:tabular-nums}
+.chip svg{width:15px;height:15px;flex:none}
+#view{flex:1;min-height:0;overflow-y:auto;padding:12px 16px 24px;display:flex;flex-direction:column;gap:12px;-webkit-overflow-scrolling:touch}
+#view>*{flex:none}
+#tabs{display:grid;grid-template-columns:repeat(5,1fr);border-top:1px solid var(--line);background:#0e1426;padding-bottom:env(safe-area-inset-bottom)}
+#tabs button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 0 7px;font-size:11.5px;color:var(--mute);position:relative;min-height:54px}
+#tabs svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+#tabs button[aria-selected=true]{color:var(--lantern)}
+#tabs button[aria-selected=true]::before{content:"";position:absolute;top:0;left:30%;right:30%;height:2px;background:var(--lantern);border-radius:0 0 2px 2px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.card h2{font:18px/1.3 var(--display);font-weight:400}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.wrap{flex-wrap:wrap}
+.mut{color:var(--mute);font-size:13px}
+.good{color:var(--good)}.bad{color:var(--bad)}
+.btn{min-height:44px;padding:0 18px;border-radius:12px;background:var(--lantern);color:var(--lantern-ink);font:16px var(--display);display:inline-flex;align-items:center;justify-content:center;gap:6px;text-align:center}
+.btn.ghost{background:var(--panel2);color:var(--ink)}
+.btn.sm{min-height:38px;padding:0 13px;font-size:14px;border-radius:10px}
+.btn svg{width:18px;height:18px;flex:none}
+.btn:disabled{opacity:.42;cursor:default}
+.bar{height:6px;border-radius:99px;background:#0d1327;overflow:hidden}
+.bar>i{display:block;height:100%;width:0;background:var(--lantern);border-radius:99px;transition:width 1s linear}
+.bar.big{height:10px}
+.bar.xp>i{background:var(--gB)}
+.scene{padding:0;overflow:hidden}
+.scene svg{display:block;width:100%;height:auto}
+.guests{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:8px}
+.guest{display:flex;gap:8px;align-items:center;background:var(--panel2);border-radius:12px;padding:8px}
+.guest .av{width:38px;flex:none}
+.gi{min-width:0;flex:1;display:flex;flex-direction:column;gap:3px}
+.gi b{font-weight:400;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+svg.sp{display:block;width:100%;height:auto;shape-rendering:crispEdges}
+.cost{display:inline-flex;align-items:center;gap:5px;font-size:13px;padding:2px 8px;border-radius:99px;background:#0d1327;font-variant-numeric:tabular-nums}
+.cost svg{width:14px;height:14px}
+.cost.no{color:var(--bad)}.cost.ok{color:var(--good)}
+.cost-row{display:flex;gap:6px;flex-wrap:wrap}
+ul.plain{list-style:none;display:flex;flex-direction:column;gap:3px;font-size:14px}
+ul.plain li::before{content:"·";color:var(--lantern);margin-right:7px}
+.codex{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:6px}
+.cx{background:var(--panel2);border-radius:10px;padding:7px 9px;font-size:13px;display:flex;flex-direction:column;gap:1px}
+.cx.lock{opacity:.5}
+.tier-h{font:14px var(--display);color:var(--lantern);margin-top:4px}
+.members{display:flex;gap:8px;min-height:74px}
+.mem{width:64px;display:flex;flex-direction:column;align-items:center;gap:2px;background:var(--panel2);border-radius:12px;padding:6px 4px;font-size:12px}
+.mem .sp{width:40px}
+.mem.empty{opacity:.35;justify-content:center;border:1px dashed var(--line);background:none}
+.zonebtn{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 12px;background:var(--panel2);border-radius:12px;min-height:46px}
+.zonebtn b{font:16px var(--display);font-weight:400}
+.pill{font-size:12px;padding:1px 8px;border-radius:99px;border:1px solid currentColor;white-space:nowrap}
+.tog{min-height:36px;padding:0 12px;border-radius:99px;background:var(--panel2);font-size:13px;color:var(--mute)}
+.tog[aria-pressed=true]{background:var(--lantern);color:var(--lantern-ink)}
+.result{font-size:13px;color:var(--mute);border-top:1px solid var(--line);padding-top:8px}
+.result b{font-weight:400}
+.odds{display:flex;height:10px;border-radius:99px;overflow:hidden;background:#0d1327}
+.odds i{display:block;height:100%}
+.legend{display:flex;gap:10px;flex-wrap:wrap;font-size:12px;color:var(--mute)}
+.legend span::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--c);margin-right:4px}
+.hgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(108px,1fr));gap:8px}
+.hcard{background:var(--panel);border:1px solid var(--gc);border-radius:14px;padding:8px 6px 9px;display:flex;flex-direction:column;align-items:center;gap:3px;box-shadow:0 0 14px -6px var(--gc);text-align:center;min-height:150px}
+.hcard .sp{width:54px}
+.hcard b{font:15px var(--display);font-weight:400}
+.hcard small{font-size:11.5px;color:var(--mute)}
+.hcard .bar{width:80%}
+.hcard.lock{opacity:.5;box-shadow:none}
+.gbadge{font-size:11px;padding:0 7px;border-radius:99px;color:#141a30;background:var(--gc);font-weight:700}
+.star{color:var(--gS);letter-spacing:-1px;font-size:12px}
+.stat{display:grid;grid-template-columns:44px 1fr 40px;align-items:center;gap:8px;font-size:13px}
+.stat .bar>i{background:var(--gc);transition:none}
+.stat span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.look{display:grid;grid-template-columns:repeat(6,1fr);gap:4px}
+.look div{display:flex;flex-direction:column;align-items:center;font-size:10.5px;color:var(--mute);gap:1px;text-align:center}
+.look .sp{width:100%;max-width:44px}
+.look .off{opacity:.3;filter:grayscale(1)}
+.look .now{color:var(--lantern)}
+.abil{background:var(--panel2);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:2px}
+.abil b{font:16px var(--display);font-weight:400;color:var(--gc)}
+.rgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.relic{background:var(--panel);border:1px solid var(--gc);border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:3px;min-height:104px}
+.relic.lock{opacity:.45;border-style:dashed}
+.relic b{font:15px var(--display);font-weight:400}
+.relic svg{width:28px;height:28px}
+.loglist{list-style:none;display:flex;flex-direction:column}
+.lg{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-top:1px solid var(--line);font-size:13.5px}
+.lg:first-child{border-top:0}
+.lg time{color:var(--mute);font-size:12px;white-space:nowrap}
+.lg.great span,.lg.up span{color:var(--gS)}
+.lg.fail span{color:var(--bad)}
+.lg.relic span{color:var(--gA)}
+.kv{display:grid;grid-template-columns:1fr 1fr;gap:6px 14px;font-size:14px}
+.kv span:nth-child(odd){color:var(--mute)}
+#layer{position:fixed;inset:0;z-index:20;display:flex;align-items:flex-end;justify-content:center}
+#layer[hidden]{display:none}
+.back{position:absolute;inset:0;background:rgba(5,8,18,.7)}
+.sheet{position:relative;width:100%;max-width:760px;max-height:88%;overflow-y:auto;background:var(--panel);border:1px solid var(--line);border-bottom:0;border-radius:20px 20px 0 0;padding:18px 16px calc(16px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:12px}
+.sheet h2{font:20px var(--display);font-weight:400}
+.big-sp{width:120px;margin:0 auto}
+.pick{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:12px;background:var(--panel2);border:1px solid transparent;min-height:56px;width:100%}
+.pick .sp{width:36px;flex:none}
+.pick.on{border-color:var(--lantern)}
+.pick.dis{opacity:.4}
+.pick .gi{flex:1}
+#toast{position:fixed;left:50%;bottom:calc(76px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#0b1020;border:1px solid var(--line);padding:8px 16px;border-radius:99px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .25s;z-index:30;max-width:90%;text-align:center}
+#toast.show{opacity:1}
+/* Phones: keep content clear of notches/rounded corners in landscape. */
+#app{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}
+/* Short screens (phone held sideways): one-line header, slim tab bar. */
+@media (max-height:500px){
+  #top{padding-top:calc(env(safe-area-inset-top) + 6px);padding-bottom:6px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+  .brandrow{gap:10px}
+  .brand{font-size:18px}
+  .res{margin-top:0}
+  #tabs button{flex-direction:row;justify-content:center;gap:6px;min-height:44px;padding:0;font-size:12.5px}
+  #tabs svg{width:20px;height:20px}
+  #toast{bottom:calc(56px + env(safe-area-inset-bottom))}
+}
+@media (prefers-reduced-motion:reduce){.bar>i{transition:none}#toast{transition:none}}
+</style>
+</head>
+<body>
+<div id="app">
+  <header id="top">
+    <div class="brandrow"><div class="brand">달빛 여관</div><div class="innlv" id="innlv"></div></div>
+    <div class="res" id="res"></div>
+  </header>
+  <main id="view"></main>
+  <nav id="tabs" aria-label="메뉴"></nav>
+</div>
+<div id="layer" hidden></div>
+<div id="toast" role="status"></div>
+
+<script>
+(function(){
+'use strict';
+// ===== LOGIC START =====
+const KEY='moonlight-inn-v1', MAX_OFF=6*3600*1000;
+const RES=['gold','food','wood','herb','ore'];
+const RES_N={gold:'골드',food:'식량',wood:'목재',herb:'약초',ore:'광석'};
+const GRADE_N={C:'일반',B:'희귀',A:'영웅',S:'전설'};
+const GORDER={C:0,B:1,A:2,S:3};
+const TIER_AT=[1,5,10,15,20,25];
+const TIER_N=['수수한 옷차림','가죽 장비','강철 갑옷','영웅의 망토','왕관과 후광','신화의 날개'];
+const MAX_INN=20;
+
+const HEROES=[
+ {id:'bori',name:'보리',cls:'견습 전사',g:'C',base:[8,4,2,3],ab:{n:'튼튼한 몸',d:'파티 전투력 +8%',fx:{pw:.08}},look:{skin:'#f0c9a4',hair:'#5b3a22',style:0,outfit:'#b5533c',trim:'#ecd9a0',weapon:'sword',cape:'#8a2f3f'}},
+ {id:'nari',name:'나리',cls:'견습 사냥꾼',g:'C',base:[5,8,3,3],ab:{n:'발자국 읽기',d:'식량 보상 +20%',fx:{food:.2}},look:{skin:'#e6b78d',hair:'#a5622b',style:3,outfit:'#5d8a4f',trim:'#d9e4a5',weapon:'bow',cape:'#2f5a3a'}},
+ {id:'kongi',name:'콩이',cls:'주방 보조',g:'C',base:[3,4,4,8],ab:{n:'붙임성',d:'여관에 머물 때 손님 팁 +15%',fx:{tip:.15}},look:{skin:'#f6d9bd',hair:'#2e2a3a',style:6,outfit:'#d98a4c',trim:'#fff1d0',weapon:'ladle',cape:'#8a4a2a'}},
+ {id:'danpung',name:'단풍',cls:'나무꾼',g:'C',base:[7,5,2,3],ab:{n:'도끼질',d:'목재 보상 +25%',fx:{wood:.25}},look:{skin:'#d9a077',hair:'#7a3f1c',style:5,outfit:'#a24a3a',trim:'#e8d6a0',weapon:'axe',cape:'#6a2a22'}},
+ {id:'harin',name:'하린',cls:'숲의 궁수',g:'B',base:[8,13,5,5],ab:{n:'매의 눈',d:'파티 전투력 +6%, 유물 발견 +1%p',fx:{pw:.06,relic:.01}},look:{skin:'#f3d2b3',hair:'#3d7a5a',style:3,outfit:'#2f7a5f',trim:'#bfe3b0',weapon:'bow',cape:'#1f4d3b'}},
+ {id:'doyun',name:'도윤',cls:'그림자 도적',g:'B',base:[9,12,5,7],ab:{n:'빠른 손',d:'골드 보상 +30%',fx:{gold:.3}},look:{skin:'#e3b58d',hair:'#1f1d2b',style:2,outfit:'#3b3f66',trim:'#9aa4d9',weapon:'dagger',cape:'#252846'}},
+ {id:'seoa',name:'서아',cls:'약초사',g:'B',base:[4,8,12,9],ab:{n:'약초 도감',d:'약초 +40%, 실패해도 보상 +15%p',fx:{herb:.4,failSave:.15}},look:{skin:'#f4d6bd',hair:'#8bbf5a',style:1,outfit:'#e8e4cf',trim:'#7bbf6a',weapon:'herb',cape:'#4a7a3a'}},
+ {id:'musoe',name:'무쇠',cls:'광부',g:'B',base:[13,7,3,4],ab:{n:'곡괭이질',d:'광석 보상 +40%',fx:{ore:.4}},look:{skin:'#c58e63',hair:'#3a2a20',style:4,outfit:'#6f7a8f',trim:'#d9c07a',weapon:'axe',cape:'#3a4256'}},
+ {id:'kai',name:'카이',cls:'성기사',g:'A',base:[20,12,13,12],ab:{n:'수호의 맹세',d:'파티 전투력 +15%, 실패해도 보상 +30%p',fx:{pw:.15,failSave:.3}},look:{skin:'#f1cfae',hair:'#e8d27a',style:0,outfit:'#c9d1e3',trim:'#e7b93e',weapon:'sword',cape:'#2f5aa8'}},
+ {id:'luna',name:'루나',cls:'달빛 마법사',g:'A',base:[10,12,24,12],ab:{n:'별빛 지식',d:'파티 전투력 +10%, 유물 발견 +3%p',fx:{pw:.1,relic:.03}},look:{skin:'#f6dcc8',hair:'#8a7be0',style:1,outfit:'#4a4fa8',trim:'#bfc4ff',weapon:'staff',cape:'#2a2d70'}},
+ {id:'marta',name:'마르타',cls:'대식 요리사',g:'A',base:[10,12,14,26],ab:{n:'푸짐한 한 상',d:'식량 +50%, 여관 팁 +25%',fx:{food:.5,tip:.25}},look:{skin:'#e8bb94',hair:'#7a3a2a',style:6,outfit:'#f1ede2',trim:'#e45f4f',weapon:'ladle',cape:'#a04030'}},
+ {id:'leon',name:'레온',cls:'떠돌이 음유시인',g:'A',base:[8,14,16,28],ab:{n:'매혹의 선율',d:'여관 팁 +50%, 골드 +10%',fx:{tip:.5,gold:.1}},look:{skin:'#f2cfae',hair:'#c1562e',style:3,outfit:'#8c3f7a',trim:'#f3c96b',weapon:'lute',cape:'#5a2250'}},
+ {id:'argen',name:'아르젠',cls:'용의 후예',g:'S',base:[34,26,22,20],ab:{n:'용의 숨결',d:'파티 전투력 +25%, 모든 보상 +10%',fx:{pw:.25,all:.1}},look:{skin:'#e9c3a0',hair:'#e24b3b',style:5,outfit:'#a02f3b',trim:'#ffcf5a',weapon:'sword',cape:'#5a1020'}},
+ {id:'serafin',name:'세라핀',cls:'시간의 마녀',g:'S',base:[18,22,38,26],ab:{n:'되감기',d:'모험 시간 -25%, 유물 발견 +5%p',fx:{time:.25,relic:.05}},look:{skin:'#f5e0cf',hair:'#9fd8ff',style:1,outfit:'#2f4a8f',trim:'#cde8ff',weapon:'staff',cape:'#1b2a5a'}},
+ {id:'barkan',name:'바르칸',cls:'용병왕',g:'S',base:[40,24,18,22],ab:{n:'왕의 위엄',d:'파티 전투력 +30%, 골드 +25%',fx:{pw:.3,gold:.25}},look:{skin:'#c98f63',hair:'#d9d9e6',style:4,outfit:'#40444f',trim:'#d9b24a',weapon:'axe',cape:'#7a1f1f'}},
+ {id:'eilin',name:'에일린',cls:'여관의 정령',g:'S',base:[22,22,30,40],ab:{n:'집이 최고',d:'여관 팁 +100%, 모든 보상 +8%',fx:{tip:1,all:.08}},look:{skin:'#fbe6d0',hair:'#ffd1e8',style:6,outfit:'#fff3d6',trim:'#f5a8c8',weapon:'none',cape:'#c46a9a'}}
+];
+const ZONES=[
+ {id:'forest',name:'속삭이는 숲',unlock:1,danger:10,time:30,w:[.5,.5,0],xp:12,relic:.004,drops:{wood:[6,12],herb:[3,7],food:[4,9],gold:[8,16]},d:'나무와 약초가 자라는 첫 모험지'},
+ {id:'mine',name:'버려진 광산',unlock:3,danger:40,time:50,w:[.7,.3,0],xp:28,relic:.007,drops:{ore:[5,10],gold:[20,40],wood:[2,5],food:[2,5]},d:'광석이 남아 있는 오래된 갱도'},
+ {id:'swamp',name:'안개 늪지',unlock:6,danger:100,time:75,w:[.2,.4,.4],xp:55,relic:.01,drops:{herb:[10,20],food:[8,14],gold:[35,70],ore:[3,6]},d:'희귀한 약초와 수상한 물건이 있는 곳'},
+ {id:'ruins',name:'고대 유적',unlock:10,danger:220,time:110,w:[.2,.3,.5],xp:110,relic:.02,drops:{gold:[90,160],ore:[6,12],herb:[8,14],food:[20,35],wood:[8,14]},d:'수수께끼와 보물이 잠든 폐허'},
+ {id:'dragon',name:'용의 둥지',unlock:14,danger:420,time:160,w:[.5,.2,.3],xp:200,relic:.03,drops:{gold:[250,450],ore:[15,30],food:[50,90],wood:[20,35]},d:'엄청난 보상과 엄청난 위험'}
+];
+const RELICS=[
+ {id:'bell',name:'낡은 놋쇠 종',g:'C',d:'손님이 4% 더 자주 찾아온다',fx:{spawn:.04}},
+ {id:'shoe',name:'행운의 말굽',g:'C',d:'골드 보상 +8%',fx:{gold:.08}},
+ {id:'pot',name:'철제 수프 냄비',g:'C',d:'식량 보상 +15%',fx:{food:.15}},
+ {id:'mug',name:'은빛 맥주잔',g:'B',d:'손님 지불액 +10%',fx:{pay:.1}},
+ {id:'ribbon',name:'숲 요정의 리본',g:'B',d:'약초·목재 보상 +15%',fx:{herb:.15,wood:.15}},
+ {id:'map',name:'여행자의 지도',g:'B',d:'모험 시간 -8%',fx:{time:.08}},
+ {id:'shield',name:'용사의 방패',g:'A',d:'파티 전투력 +10%',fx:{pw:.1}},
+ {id:'key',name:'황금 열쇠',g:'A',d:'손님 지불액 +15%, 광석 +10%',fx:{pay:.15,ore:.1}},
+ {id:'egg',name:'아기 용의 알',g:'A',d:'모든 보상 +8%',fx:{all:.08}},
+ {id:'lamp',name:'별빛 샹들리에',g:'S',d:'손님 방문 15% 증가, 지불액 +20%',fx:{spawn:.15,pay:.2}},
+ {id:'crown',name:'잊힌 왕의 왕관',g:'S',d:'모든 보상 +15%, 파티 전투력 +10%',fx:{all:.15,pw:.1}}
+];
+const GUESTS=[
+ {unlock:1,list:[['떠돌이 농부',8,1],['행상인',10,1],['길 잃은 나그네',7,1]]},
+ {unlock:3,list:[['사냥꾼',18,2],['대장장이',22,2],['순례자',16,2]]},
+ {unlock:5,list:[['상단 상인',45,2],['두루마리 학자',40,2],['떠돌이 악사',38,2]]},
+ {unlock:8,list:[['기사단원',90,3],['연금술사',85,3],['귀족 가문의 사절',110,3]]},
+ {unlock:11,list:[['마탑의 마법사',180,3],['왕국의 장군',210,4],['용기사',240,4]]},
+ {unlock:14,list:[['왕실 사절',400,5],['대현자',380,4],['머나먼 나라의 왕자',500,5]]},
+ {unlock:17,list:[['용왕의 사자',900,6],['전설의 영웅',1000,6]]}
+];
+const GT=[0,1,1,2,3,4,5];
+const HERO={},ZONE={},RELIC={};
+HEROES.forEach(h=>HERO[h.id]=h);ZONES.forEach(z=>ZONE[z.id]=z);RELICS.forEach(r=>RELIC[r.id]=r);
+
+let state=null, SILENT=false;
+const rnd=(a,b)=>a+Math.random()*(b-a);
+const ri=(a,b)=>Math.floor(a+Math.random()*(b-a+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+
+function newParty(m){return {members:m||[],zone:'forest',running:false,end:0,dur:0,auto:true,last:null};}
+function newState(){
+  const s={v:1,t:0,gold:120,food:20,wood:12,herb:0,ore:0,inn:1,
+    heroes:{bori:{lv:1,xp:0,star:1},nari:{lv:1,xp:0,star:1}},
+    parties:[newParty(['bori','nari'])],guests:[],nextGuest:4000,gid:1,relics:[],seen:{},log:[],
+    stats:{adv:0,guests:0,earned:0,pulls:0,great:0},lastSeen:Date.now()};
+  return s;
+}
+const tierOf=lv=>{let t=0;TIER_AT.forEach((l,i)=>{if(lv>=l)t=i;});return t;};
+const heroCap=()=>Math.min(30,6+2*state.inn);
+const need=lv=>Math.round(15+6*Math.pow(lv,1.6));
+const slots=inn=>inn>=8?3:inn>=4?2:1;
+const roomCap=()=>2+state.inn;
+function stat(id,k){const h=state.heroes[id],d=HERO[id];return d.base[k]*(1+0.15*(h.lv-1))*(1+0.1*(h.star-1));}
+function relicFx(k){let s=0;for(const id of state.relics){s+=(RELIC[id].fx[k]||0);}return s;}
+const crewOf=p=>(p.running&&p.crew)?p.crew:p.members;
+function partyFx(p,k,l){l=l||p.members;let s=0;for(const id of l){s+=(HERO[id].ab.fx[k]||0);}return s;}
+function onAdventure(id){return state.parties.some(p=>p.running&&crewOf(p).includes(id));}
+function innHeroes(){return Object.keys(state.heroes).filter(id=>!onAdventure(id));}
+function charmTotal(){return innHeroes().reduce((a,id)=>a+stat(id,3),0);}
+function innFx(k){return innHeroes().reduce((a,id)=>a+(HERO[id].ab.fx[k]||0),0);}
+function tipMult(){return 1+charmTotal()/500+innFx('tip')+relicFx('pay');}
+function spawnInterval(){const base=12000/(1+0.18*(state.inn-1));return Math.max(2200,base*(1-Math.min(0.5,relicFx('spawn')+charmTotal()/1500)));}
+function partyPower(p,z,l){l=l||p.members;let s=0;for(const id of l){s+=stat(id,0)*z.w[0]+stat(id,1)*z.w[1]+stat(id,2)*z.w[2];}return s*(1+partyFx(p,'pw',l)+relicFx('pw'));}
+function ratio(p,zid,l){const z=ZONE[zid||p.zone];return z?partyPower(p,z,l)/z.danger:0;}
+function duration(p){const z=ZONE[p.zone];return z.time*1000*(1-Math.min(0.6,partyFx(p,'time')+relicFx('time')));}
+const bestZone=()=>{let z=ZONES[0];ZONES.forEach(x=>{if(x.unlock<=state.inn)z=x;});return z;};
+
+function log(text,kind,imp){
+  if(SILENT&&!imp)return;
+  state.log.unshift({t:state.t,text:text,kind:kind||'info'});
+  if(state.log.length>80)state.log.length=80;
+}
+function addXp(id,amt){
+  const h=state.heroes[id],cap=heroCap();let up=false;
+  if(h.lv>=cap){h.xp=0;return false;}
+  h.xp+=amt;
+  while(h.lv<cap&&h.xp>=need(h.lv)){
+    h.xp-=need(h.lv);h.lv++;up=true;
+    if(TIER_AT.indexOf(h.lv)>=0)log(HERO[id].name+'의 모습이 바뀌었다! ('+TIER_N[tierOf(h.lv)]+')','up',true);
+  }
+  if(h.lv>=cap)h.xp=0;
+  return up;
+}
+function grantRelic(z){
+  const zi=ZONES.indexOf(z);
+  const pool=RELICS.filter(r=>state.relics.indexOf(r.id)<0);
+  if(!pool.length){const g=500*state.inn;state.gold+=g;log('유물은 모두 모았다. 대신 골드 +'+g,'relic',true);return null;}
+  const ws=pool.map(r=>{const gi=GORDER[r.g];return [1,.5,.18,.05][gi]*(1+Math.max(0,zi)*gi*.6);});
+  let x=Math.random()*ws.reduce((a,b)=>a+b,0),r=pool[0];
+  for(let i=0;i<pool.length;i++){x-=ws[i];if(x<=0){r=pool[i];break;}}
+  state.relics.push(r.id);
+  log('유물 발견: '+r.name+' — '+r.d,'relic',true);
+  return r;
+}
+function finishParty(p,idx){
+  const crew=(p.crew&&p.crew.length)?p.crew.filter(id=>state.heroes[id]):p.members;
+  const z=ZONE[p.zoneRun]||ZONE[p.zone];
+  const r=ratio(p,z.id,crew)*rnd(0.9,1.1);
+  let mult,out;
+  if(r<0.7){out='fail';mult=0.2+Math.min(0.6,partyFx(p,'failSave',crew)+relicFx('failSave'));}
+  else{out=r>=1.6?'great':'ok';mult=Math.min(1.8,0.85+(r-0.7)*0.5);}
+  const got={};
+  for(const k in z.drops){
+    const ab=z.drops[k];
+    const bonus=1+partyFx(p,k,crew)+partyFx(p,'all',crew)+relicFx(k)+relicFx('all');
+    let v=Math.round(ri(ab[0],ab[1])*mult*bonus);
+    if(v<1&&ab[0]>0)v=1;
+    got[k]=v;state[k]+=v;
+  }
+  const xp=Math.round(z.xp*(out==='fail'?0.4:1)*(out==='great'?1.3:1));
+  const ups=[];
+  for(const id of crew){if(addXp(id,xp))ups.push(id);}
+  let relic=null;
+  if(out!=='fail'){
+    const ch=(z.relic+partyFx(p,'relic',crew)+relicFx('relic'))*(out==='great'?1.5:1);
+    if(Math.random()<ch)relic=grantRelic(z);
+  }
+  state.stats.adv++;if(out==='great')state.stats.great++;
+  const txt=RES.filter(k=>got[k]).map(k=>RES_N[k]+' +'+got[k]).join(' · ');
+  const head=out==='fail'?'실패':out==='great'?'대성공':'성공';
+  log('['+z.name+'] 파티 '+(idx+1)+' '+head+' — '+txt,out,false);
+  p.running=false;p.crew=null;
+  p.last={out:out,got:got,relic:relic?relic.name:null,xp:xp,ups:ups,t:state.t};
+}
+function tryStart(p){
+  p.members=p.members.filter(id=>state.heroes[id]);
+  if(!p.members.length)return false;
+  if(p.members.some(id=>onAdventure(id)))return false;
+  let z=ZONE[p.zone];
+  if(!z||z.unlock>state.inn){z=bestZone();p.zone=z.id;}
+  p.crew=p.members.slice();p.zoneRun=p.zone;
+  p.running=true;p.dur=duration(p);p.end=state.t+p.dur;
+  return true;
+}
+function availTiers(){const a=[];GUESTS.forEach((g,i)=>{if(g.unlock<=state.inn)a.push(i);});return a;}
+function spawnGuest(){
+  const tiers=availTiers(),ws=tiers.map(i=>Math.pow(1.6,i));
+  let x=Math.random()*ws.reduce((a,b)=>a+b,0),ti=tiers[0];
+  for(let i=0;i<tiers.length;i++){x-=ws[i];if(x<=0){ti=tiers[i];break;}}
+  const t=pick(GUESTS[ti].list);
+  const g={id:state.gid++,name:t[0],tier:ti,pay:t[1],food:t[2],total:ri(14000,22000),seed:Math.floor(Math.random()*1000000)};
+  g.left=g.total;state.guests.push(g);
+  const first=!state.seen[g.name];
+  state.seen[g.name]=(state.seen[g.name]||0)+1;
+  if(first&&ti>=1)log("새로운 손님 '"+g.name+"'이(가) 여관을 찾아왔다.",'guest',true);
+}
+function serve(g){
+  let pay=g.pay*tipMult();
+  if(state.food>=g.food)state.food-=g.food;else{pay*=0.5;state.food=0;}
+  pay=Math.round(pay);state.gold+=pay;state.stats.earned+=pay;state.stats.guests++;
+  if(g.tier>=2&&Math.random()<0.0008*(g.tier-1)){
+    const fake={fx:0};void fake;
+    grantRelic(ZONES[Math.min(ZONES.length-1,Math.max(0,g.tier-2))]);
+  }else if(g.tier>=1&&Math.random()<0.03){
+    const k=pick(['wood','herb','ore','food']),n=ri(2,4)*(g.tier+1);
+    state[k]+=n;log(g.name+"이(가) 선물을 두고 갔다: "+RES_N[k]+' +'+n,'guest',false);
+  }
+}
+function step(dt){
+  state.t+=dt;
+  state.parties.forEach((p,i)=>{
+    if(p.running&&state.t>=p.end)finishParty(p,i);
+    if(!p.running&&p.auto)tryStart(p);
+  });
+  for(let i=state.guests.length-1;i>=0;i--){
+    const g=state.guests[i];g.left-=dt;
+    if(g.left<=0){state.guests.splice(i,1);serve(g);}
+  }
+  if(state.t>=state.nextGuest){
+    if(state.guests.length<roomCap()){spawnGuest();state.nextGuest=state.t+spawnInterval()*rnd(0.8,1.2);}
+    else state.nextGuest=state.t+1000;
+  }
+}
+function snapshot(){return {gold:state.gold,food:state.food,wood:state.wood,herb:state.herb,ore:state.ore,adv:state.stats.adv,guests:state.stats.guests,relics:state.relics.length,ms:0};}
+function advance(ms,offline){
+  ms=Math.min(ms,MAX_OFF);
+  const before=snapshot();
+  SILENT=!!offline;
+  const stepMs=ms>600000?2000:1000;
+  let left=ms;
+  while(left>0){const d=Math.min(stepMs,left);step(d);left-=d;}
+  SILENT=false;
+  const a=snapshot();
+  return {ms:ms,gold:a.gold-before.gold,food:a.food-before.food,wood:a.wood-before.wood,herb:a.herb-before.herb,ore:a.ore-before.ore,adv:a.adv-before.adv,guests:a.guests-before.guests,relics:a.relics-before.relics};
+}
+function innCost(L){return {gold:Math.round(90*Math.pow(1.75,L-1)),wood:Math.round(8*Math.pow(1.45,L-1)),ore:L>=3?Math.round(5*Math.pow(1.35,L-3)):0};}
+function canUpgrade(){if(state.inn>=MAX_INN)return false;const c=innCost(state.inn);return state.gold>=c.gold&&state.wood>=c.wood&&state.ore>=c.ore;}
+function ensureParties(){while(state.parties.length<slots(state.inn))state.parties.push(newParty([]));}
+function upgradeInn(){
+  if(!canUpgrade())return false;
+  const c=innCost(state.inn);state.gold-=c.gold;state.wood-=c.wood;state.ore-=c.ore;
+  state.inn++;ensureParties();
+  log('여관이 Lv '+state.inn+'로 커졌다!','up',true);
+  return true;
+}
+function recruitCost(){return Math.round(60+35*Math.pow(state.stats.pulls,1.25));}
+function recruitOdds(){
+  const L=state.inn,w={C:Math.max(20,62-L*2.5),B:28+L*0.6,A:8+L*1.2,S:1.5+L*0.35};
+  const s=w.C+w.B+w.A+w.S;for(const k in w)w[k]/=s;return w;
+}
+function recruit(){
+  const cost=recruitCost();
+  if(state.gold<cost)return null;
+  state.gold-=cost;state.stats.pulls++;
+  const od=recruitOdds();let x=Math.random(),g='C';
+  for(const k of ['C','B','A','S']){x-=od[k];if(x<=0){g=k;break;}}
+  const def=pick(HEROES.filter(h=>h.g===g));
+  const own=state.heroes[def.id];
+  if(own){
+    if(own.star<5){own.star++;log(def.name+'의 별이 올랐다 (★'+own.star+')','up',true);return {id:def.id,kind:'star',star:own.star};}
+    const refund=[50,150,500,2000][GORDER[def.g]]*state.inn;state.gold+=refund;
+    return {id:def.id,kind:'max',refund:refund};
+  }
+  let top=1;for(const id in state.heroes)top=Math.max(top,state.heroes[id].lv);
+  const lv=Math.max(1,Math.min(heroCap(),Math.round(top*0.6)));
+  state.heroes[def.id]={lv:lv,xp:0,star:1};
+  log(GRADE_N[def.g]+' 등급 '+def.name+'이(가) 여관에 합류했다!','up',true);
+  return {id:def.id,kind:'new'};
+}
+const contrib=(id,z)=>(stat(id,0)*z.w[0]+stat(id,1)*z.w[1]+stat(id,2)*z.w[2])*(1+(HERO[id].ab.fx.pw||0));
+function autoFill(i){
+  const p=state.parties[i];if(!p)return false;
+  const others={};state.parties.forEach((q,j)=>{if(j!==i)q.members.forEach(id=>{others[id]=1;});});
+  const av=Object.keys(state.heroes).filter(id=>!others[id]);
+  const z0=ZONE[p.zone]||ZONES[0];
+  av.sort((a,b)=>contrib(b,z0)-contrib(a,z0));
+  p.members=av.slice(0,3);
+  let zid=ZONES[0].id;
+  ZONES.forEach(z=>{if(z.unlock<=state.inn&&ratio(p,z.id)>=1.05)zid=z.id;});
+  p.zone=zid;
+  return true;
+}
+function busyElsewhere(i,id){return state.parties.some((q,j)=>j!==i&&q.running&&crewOf(q).indexOf(id)>=0);}
+function setMember(i,id){
+  const p=state.parties[i];if(!p)return false;
+  const k=p.members.indexOf(id);
+  if(k>=0){p.members.splice(k,1);return true;}
+  if(p.members.length>=3||busyElsewhere(i,id))return false;
+  state.parties.forEach((q,j)=>{if(j!==i){const m=q.members.indexOf(id);if(m>=0)q.members.splice(m,1);}});
+  p.members.push(id);return true;
+}
+function normalize(s){
+  RES.forEach(k=>{if(typeof s[k]!=='number'||!isFinite(s[k]))s[k]=0;});
+  s.t=s.t||0;s.inn=Math.max(1,Math.min(MAX_INN,s.inn||1));
+  s.guests=Array.isArray(s.guests)?s.guests:[];s.relics=(s.relics||[]).filter(id=>RELIC[id]);
+  s.seen=s.seen||{};s.log=Array.isArray(s.log)?s.log:[];s.gid=s.gid||1000;s.nextGuest=s.nextGuest||s.t+3000;
+  s.stats=Object.assign({adv:0,guests:0,earned:0,pulls:0,great:0},s.stats||{});
+  for(const id in s.heroes){if(!HERO[id])delete s.heroes[id];else s.heroes[id]=Object.assign({lv:1,xp:0,star:1},s.heroes[id]);}
+  s.parties=(s.parties||[]).map(p=>Object.assign(newParty([]),p));
+  s.parties.forEach(p=>{p.members=p.members.filter(id=>s.heroes[id]);if(p.crew)p.crew=p.crew.filter(id=>s.heroes[id]);if(p.running&&(!p.crew||!p.crew.length))p.crew=p.members.slice();});
+  s.lastSeen=s.lastSeen||Date.now();
+  return s;
+}
+function parseSave(raw){
+  try{const s=typeof raw==='string'?JSON.parse(raw):raw;if(!s||s.v!==1||!s.heroes||!s.parties)return null;return normalize(s);}catch(e){return null;}
+}
+function save(){state.lastSeen=Date.now();try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}}
+function exportCode(){return btoa(unescape(encodeURIComponent(JSON.stringify(state))));}
+function importCode(code){
+  try{const json=decodeURIComponent(escape(atob(String(code).replace(/\s+/g,''))));const s=parseSave(json);if(!s)return false;state=s;ensureParties();save();return true;}catch(e){return false;}
+}
+// ===== LOGIC END =====
+
+// ===== UI START =====
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function fmt(n){
+  n=Math.floor(n);
+  if(n>=1e8)return (n/1e8).toFixed(1).replace(/\.0$/,'')+'억';
+  if(n>=1e5)return Math.floor(n/1e4)+'만';
+  if(n>=1e4)return (n/1e4).toFixed(1).replace(/\.0$/,'')+'만';
+  return n.toLocaleString('ko-KR');
+}
+function secs(ms){const s=Math.max(0,Math.ceil(ms/1000));return s>=60?Math.floor(s/60)+'분 '+(s%60)+'초':s+'초';}
+function ago(ms){const s=Math.floor(ms/1000);if(s<10)return '방금';if(s<60)return s+'초 전';if(s<3600)return Math.floor(s/60)+'분 전';return Math.floor(s/3600)+'시간 전';}
+const gcol=g=>'var(--g'+g+')';
+
+const ICO={
+ gold:'<svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.5" fill="#f2c542"/><circle cx="8" cy="8" r="3.4" fill="none" stroke="#b8860b" stroke-width="1.4"/></svg>',
+ food:'<svg viewBox="0 0 16 16"><path d="M2 8h12a6 6 0 0 1-12 0z" fill="#e8a05a"/><path d="M5 6c0-1.6 1-1.6 1-3.2M9 6c0-1.6 1-1.6 1-3.2" stroke="#f3dcc0" stroke-width="1.2" fill="none"/></svg>',
+ wood:'<svg viewBox="0 0 16 16"><rect x="2" y="4" width="12" height="8" rx="2" fill="#9b6a3c"/><circle cx="12" cy="8" r="2.6" fill="#d6a56a"/></svg>',
+ herb:'<svg viewBox="0 0 16 16"><path d="M3 13C3 6 8 3 14 3c0 6-3 10-9 10z" fill="#6bbf59"/><path d="M4 12L10 6" stroke="#2f7a3b" stroke-width="1.2"/></svg>',
+ ore:'<svg viewBox="0 0 16 16"><path d="M8 1l6 5-3 8H5L2 6z" fill="#7fb7d9"/><path d="M2 6h12M8 1l-2 5 2 8 2-8z" stroke="#d9efff" stroke-width=".8" fill="none"/></svg>'
+};
+const TABI={
+ inn:'<svg viewBox="0 0 20 20"><path d="M3 10l7-6 7 6M5 9v7h10V9M9 16v-4h2v4"/></svg>',
+ quest:'<svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="7"/><path d="M12.6 7.4l-1.6 4-4 1.6 1.6-4z"/></svg>',
+ hero:'<svg viewBox="0 0 20 20"><circle cx="10" cy="7" r="3"/><path d="M4 17c0-4 3-6 6-6s6 2 6 6"/></svg>',
+ relic:'<svg viewBox="0 0 20 20"><path d="M5 4h10l3 4-8 9-8-9z"/><path d="M2 8h16M7 4l3 13M13 4l-3 13"/></svg>',
+ log:'<svg viewBox="0 0 20 20"><path d="M5 3h10v14H5zM8 7h4M8 10h4M8 13h3"/></svg>'
+};
+const TABS=[['inn','여관'],['quest','모험'],['hero','영웅'],['relic','유물'],['log','기록']];
+
+/* ---- pixel sprite: 16x20 grid, gear changes with tier ---- */
+const SIL={skin:'#0d1226',hair:'#0d1226',style:0,outfit:'#0d1226',trim:'#0d1226',weapon:'none',cape:'#0d1226'};
+const WEAP={
+ sword:R=>{R(13,6,1,8,'#d5dcec');R(12,12,3,1,'#c9a227');R(13,13,1,2,'#6a4528');},
+ bow:R=>{R(13,5,1,1,'#8b5a2b');R(14,6,1,1,'#8b5a2b');R(14,7,1,6,'#8b5a2b');R(14,13,1,1,'#8b5a2b');R(13,14,1,1,'#8b5a2b');R(13,7,1,6,'#e8e0c8',.7);},
+ staff:R=>{R(13,3,1,14,'#8b5a2b');R(12,1,3,3,'#7ad7ff');R(13,0,1,1,'#ffffff');},
+ dagger:R=>{R(13,10,1,4,'#d5dcec');R(12,14,3,1,'#c9a227');R(13,15,1,1,'#6a4528');},
+ ladle:R=>{R(13,8,1,8,'#7a7f88');R(12,6,3,3,'#a8adb6');},
+ lute:R=>{R(12,11,3,4,'#b9772f');R(13,12,1,2,'#5a3a1c');R(13,6,1,5,'#8b5a2b');},
+ axe:R=>{R(13,5,1,11,'#8b5a2b');R(11,5,3,3,'#d5dcec');R(11,6,1,1,'#ffffff');},
+ herb:R=>{R(12,12,3,3,'#a9743f');R(12,11,3,1,'#6bbf59');R(13,10,1,1,'#6bbf59');},
+ none:R=>{}
+};
+function sprite(look,tier,aura){
+  let s='';
+  const R=(x,y,w,h,c,o)=>{s+='<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="'+c+'"'+(o?' opacity="'+o+'"':'')+'/>';};
+  const sk=look.skin,hr=look.hair,ou=look.outfit,tr=look.trim;
+  const sil=look===SIL;
+  const steel=sil?SIL.skin:'#b8c2d6',gold=sil?SIL.skin:'#f2c542';
+  if(tier>=4)s+='<ellipse cx="8" cy="11" rx="'+(tier>=5?9:7.5)+'" ry="'+(tier>=5?10:9)+'" fill="'+(aura||'#ffd75e')+'" opacity=".22"/>';
+  if(tier>=5){
+    s+='<polygon points="3,9 -2,3 -1,11 3,14" fill="#fff" opacity=".85"/><polygon points="13,9 18,3 17,11 13,14" fill="#fff" opacity=".85"/>';
+    R(-1,1,1,1,'#fff');R(16,2,1,1,'#fff');R(16,16,1,1,'#fff');R(-1,15,1,1,'#fff');
+  }
+  if(tier>=3)R(2,9,12,9,look.cape||'#7a2e4d');
+  R(5,15,2,3,sil?SIL.skin:'#3b3a55');R(9,15,2,3,sil?SIL.skin:'#3b3a55');
+  R(5,18,2,1,sil?SIL.skin:(tier>=1?'#5a3a22':'#2a2233'));R(9,18,2,1,sil?SIL.skin:(tier>=1?'#5a3a22':'#2a2233'));
+  R(4,9,8,6,ou);R(6,9,4,1,tr);
+  if(tier>=1){R(4,13,8,1,sil?SIL.skin:'#6a4528');R(7,13,2,1,gold);}
+  if(tier>=2){R(3,9,2,2,steel);R(11,9,2,2,steel);R(6,10,4,2,sil?SIL.skin:'#d7deec',.9);}
+  if(tier>=3)R(4,14,8,1,gold);
+  R(3,10,1,4,ou);R(12,10,1,4,ou);R(3,14,1,1,sk);R(12,14,1,1,sk);
+  R(4,2,8,7,sk);
+  if(!sil){R(6,5,1,2,'#2a1f2d');R(9,5,1,2,'#2a1f2d');R(7,7,2,1,'#b3544f');R(5,7,1,1,'#f2a0a0',.55);R(10,7,1,1,'#f2a0a0',.55);}
+  switch(look.style){
+   case 1:R(4,1,8,2,hr);R(3,3,2,7,hr);R(11,3,2,7,hr);break;
+   case 2:R(3,1,10,3,hr);R(3,4,1,4,hr);R(12,4,1,4,hr);break;
+   case 3:R(4,1,8,2,hr);R(4,3,1,2,hr);R(11,3,1,2,hr);R(12,2,2,5,hr);break;
+   case 4:R(4,2,8,1,hr);R(4,3,8,1,tr);break;
+   case 5:R(4,1,8,2,hr);R(5,0,2,1,hr);R(9,0,2,1,hr);R(4,3,1,2,hr);R(11,3,1,2,hr);break;
+   case 6:R(4,1,8,2,hr);R(7,0,2,1,hr);R(4,3,1,2,hr);R(11,3,1,2,hr);break;
+   default:R(4,1,8,2,hr);R(4,3,1,2,hr);R(11,3,1,2,hr);
+  }
+  if(tier>=4){R(4,1,8,1,gold);R(4,0,1,1,gold);R(7,0,2,1,gold);R(11,0,1,1,gold);}
+  if(tier>=1&&!sil){(WEAP[look.weapon]||WEAP.none)(R);}
+  return '<svg class="sp" viewBox="-2 -1 20 22" aria-hidden="true">'+s+'</svg>';
+}
+const SKINS=['#f3d2b3','#e5b48a','#c98f63','#8d5a3b','#f7dcc4'];
+const HAIRS=['#2e2a3a','#5b3a22','#a5622b','#d9d9e6','#7a3f1c','#c1562e','#3d7a5a'];
+const GOUT=['#7a6a4f','#6e7f5a','#8a5a4a','#5a6a8a','#7b4f7a','#4f7a7a','#a0723a'];
+function guestLook(g){
+  const a=g.seed;
+  return {skin:SKINS[a%5],hair:HAIRS[(a>>3)%7],style:(a>>6)%7,outfit:GOUT[g.tier%7],trim:'#e8d6a0',weapon:'none',cape:'#5a2a5a'};
+}
+function heroSprite(id,tier){const d=HERO[id];return sprite(d.look,tier==null?tierOf(state.heroes[id].lv):tier,gcol(d.g).indexOf('S')>0?'#ffd75e':'#b890ff');}
+
+/* ---- inn scene ---- */
+function sceneSVG(){
+  const L=state.inn,w=150+Math.min(L,20)*4,fl=1+(L>=6?1:0)+(L>=12?1:0)+(L>=18?1:0),fh=34,x0=(360-w)/2,top=142-fl*fh;
+  let s='<svg viewBox="0 0 360 170" role="img" aria-label="밤의 여관"><defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b1130"/><stop offset="1" stop-color="#2d3166"/></linearGradient><radialGradient id="glow"><stop offset="0" stop-color="#ffb35a" stop-opacity=".9"/><stop offset="1" stop-color="#ffb35a" stop-opacity="0"/></radialGradient></defs>';
+  s+='<rect width="360" height="170" fill="url(#sky)"/>';
+  [[30,20],[70,40],[120,14],[190,30],[240,18],[330,60],[20,70],[160,52]].forEach(p=>{s+='<rect x="'+p[0]+'" y="'+p[1]+'" width="2" height="2" fill="#dfe6ff" opacity=".7"/>';});
+  s+='<circle cx="300" cy="34" r="16" fill="#f3efd8"/><circle cx="307" cy="29" r="14" fill="#1a2152"/>';
+  s+='<path d="M0 138C60 112 110 128 170 118S300 112 360 130V170H0z" fill="#171d40"/>';
+  s+='<rect y="142" width="360" height="28" fill="#0f1530"/>';
+  s+='<rect x="'+x0+'" y="'+top+'" width="'+w+'" height="'+(fl*fh)+'" fill="#4a3650"/>';
+  for(let f=1;f<fl;f++)s+='<rect x="'+x0+'" y="'+(142-f*fh)+'" width="'+w+'" height="3" fill="#33243c"/>';
+  s+='<polygon points="'+(x0-10)+','+top+' '+(180)+','+(top-34)+' '+(x0+w+10)+','+top+'" fill="#2a1f3a"/>';
+  s+='<polygon points="'+(x0-10)+','+top+' '+(180)+','+(top-34)+' '+(180)+','+(top-30)+' '+(x0-4)+','+top+'" fill="#3a2b4e"/>';
+  s+='<rect x="'+(x0+w-34)+'" y="'+(top-30)+'" width="12" height="22" fill="#33243c"/>';
+  let wi=0;const gN=state.guests.length;
+  for(let f=0;f<fl;f++){
+    const ys=142-(f+1)*fh+9,xs=f===0?[.16,.84]:[.16,.5,.84];
+    xs.forEach(px=>{const lit=wi<gN;s+='<rect x="'+(x0+w*px-9)+'" y="'+ys+'" width="18" height="18" rx="2" fill="'+(lit?'#ffcf70':'#252d5a')+'"/>';
+      if(lit)s+='<circle cx="'+(x0+w*px)+'" cy="'+(ys+9)+'" r="24" fill="url(#glow)" opacity=".5"/>';
+      s+='<rect x="'+(x0+w*px-0.5)+'" y="'+ys+'" width="1" height="18" fill="#4a3650"/>';wi++;});
+  }
+  s+='<path d="M170 142v-22a10 10 0 0 1 20 0v22z" fill="#2a1d2f"/><circle cx="186" cy="132" r="1.4" fill="#f2c542"/>';
+  s+='<circle cx="'+(x0+w+14)+'" cy="124" r="22" fill="url(#glow)"/><rect x="'+(x0+w+13)+'" y="112" width="2" height="22" fill="#33243c"/><rect x="'+(x0+w+9)+'" y="118" width="10" height="9" rx="2" fill="#ffd27a"/>';
+  s+='<text x="180" y="'+(top-9)+'" text-anchor="middle" font-size="12" fill="#f9c27e" style="font-family:var(--display)">달빛 여관</text>';
+  return s+'</svg>';
+}
+
+/* ---- views ---- */
+function guestCard(g){
+  return '<div class="guest" data-gid="'+g.id+'"><div class="av">'+sprite(guestLook(g),GT[g.tier],'#ffd75e')+'</div><div class="gi"><b>'+esc(g.name)+'</b><span class="mut">'+'★'.repeat(g.tier+1)+' · '+fmt(g.pay*tipMult())+'G</span><div class="bar"><i data-gbar="'+g.id+'"></i></div></div></div>';
+}
+function nextBenefits(){
+  const L=state.inn+1,a=['방이 '+(2+L)+'개로 늘어난다','영웅 최대 레벨 '+Math.min(30,6+2*L),'손님이 더 자주 찾아온다'];
+  ZONES.forEach(z=>{if(z.unlock===L)a.push('새 모험지 해금: '+z.name);});
+  if(slots(L)>slots(L-1))a.push('파티 슬롯 +1');
+  GUESTS.forEach(g=>{if(g.unlock===L)a.push('새 손님: '+g.list.map(x=>x[0]).join(', '));});
+  return a;
+}
+function viewInn(){
+  const L=state.inn,max=L>=MAX_INN,c=innCost(L);
+  let up;
+  if(max)up='<p class="mut">여관이 최고 레벨에 도달했어요.</p>';
+  else{
+    const chips=['gold','wood','ore'].filter(k=>c[k]>0).map(k=>'<span class="cost '+(state[k]>=c[k]?'ok':'no')+'" data-need="'+k+'" data-v="'+c[k]+'">'+ICO[k]+'<span data-have="'+k+'">'+fmt(state[k])+'</span>/'+fmt(c[k])+'</span>').join('');
+    up='<div class="cost-row">'+chips+'</div><ul class="plain">'+nextBenefits().map(t=>'<li>'+esc(t)+'</li>').join('')+'</ul><button class="btn" data-act="upgrade"'+(canUpgrade()?'':' disabled')+'>Lv '+(L+1)+'로 확장하기</button>';
+  }
+  const guests=state.guests.length?'<div class="guests">'+state.guests.map(guestCard).join('')+'</div>':'<p class="mut">손님을 기다리는 중이에요…</p>';
+  let cod='';
+  GUESTS.forEach((t,i)=>{
+    const open=t.unlock<=L;
+    cod+='<div class="tier-h">'+'★'.repeat(i+1)+' <span class="mut">'+(open?'':'여관 Lv '+t.unlock+'부터')+'</span></div><div class="codex">'+t.list.map(x=>{const n=state.seen[x[0]]||0;return n?'<div class="cx"><b style="font-weight:400">'+esc(x[0])+'</b><span class="mut">'+n+'번 방문</span></div>':'<div class="cx lock"><span>???</span><span class="mut">아직 못 만남</span></div>';}).join('')+'</div>';
+  });
+  return '<section class="card scene" id="scene">'+sceneSVG()+'</section>'
+   +'<section class="card"><div class="row"><h2>손님</h2><span class="mut">방 '+state.guests.length+' / '+roomCap()+' · 손님 팁 ×'+tipMult().toFixed(2)+'</span></div>'+guests+'</section>'
+   +'<section class="card"><h2>여관 확장</h2>'+up+'</section>'
+   +'<section class="card"><h2>손님 도감</h2>'+cod+'</section>';
+}
+function rlabel(r){
+  if(r<0.7)return {t:'위험',c:'var(--bad)'};
+  if(r<1)return {t:'아슬아슬',c:'var(--lantern)'};
+  if(r<1.6)return {t:'안정',c:'var(--good)'};
+  return {t:'압도적',c:'var(--gS)'};
+}
+function lastText(p){
+  if(!p.last)return '';
+  const l=p.last,got=RES.filter(k=>l.got[k]).map(k=>RES_N[k]+' +'+l.got[k]).join(' · ');
+  const h=l.out==='fail'?'<b class="bad">실패</b>':l.out==='great'?'<b style="color:var(--gS)">대성공</b>':'<b class="good">성공</b>';
+  return '<div class="result">지난 모험 '+h+' · '+got+(l.relic?' · <b style="color:var(--gA)">유물 '+esc(l.relic)+'</b>':'')+' · 경험치 +'+l.xp+(l.ups.length?' · 레벨업 '+l.ups.map(id=>HERO[id].name).join(', '):'')+'</div>';
+}
+function partyCard(p,i){
+  const z=ZONE[p.zone]||ZONES[0],lb=rlabel(ratio(p));
+  const mem=[0,1,2].map(k=>{const id=p.members[k];return id?'<div class="mem">'+heroSprite(id)+'<span>'+HERO[id].name+'</span></div>':'<div class="mem empty"><span class="mut">빈 자리</span></div>';}).join('');
+  return '<section class="card"><div class="row"><h2>파티 '+(i+1)+'</h2><button class="tog" data-act="auto" data-i="'+i+'" aria-pressed="'+(p.auto?'true':'false')+'">자동 반복</button></div>'
+   +'<div class="members">'+mem+'</div>'
+   +'<div class="row wrap"><button class="btn ghost sm" data-act="members" data-i="'+i+'">멤버 고르기</button><button class="btn ghost sm" data-act="fill" data-i="'+i+'">추천 편성</button></div>'
+   +'<button class="zonebtn" data-act="zone" data-i="'+i+'"><span><b>'+z.name+'</b><br><span class="mut">'+z.d+'</span></span><span class="pill" style="color:'+lb.c+'">'+(p.members.length?lb.t:'멤버 없음')+'</span></button>'
+   +'<div class="bar big"><i data-pbar="'+i+'"></i></div><div class="row"><span class="mut" data-ptxt="'+i+'"></span>'
+   +(p.running?'<span class="mut">모험 중</span>':'<button class="btn sm" data-act="go" data-i="'+i+'"'+(p.members.length?'':' disabled')+'>지금 출발</button>')+'</div>'
+   +(p.running?'<div class="mut">편성이나 지역을 바꾸면 다음 출발부터 적용돼요.</div>':'')+lastText(p)+'</section>';
+}
+function viewQuest(){
+  let h=state.parties.map(partyCard).join('');
+  const nextSlot=[4,8].find(l=>l>state.inn);
+  if(nextSlot)h+='<section class="card"><p class="mut">파티 슬롯이 하나 더 열려요 — 여관 Lv '+nextSlot+'</p></section>';
+  return h;
+}
+function heroCard(d){
+  const h=state.heroes[d.id];
+  if(!h)return '<button class="hcard lock" style="--gc:'+gcol(d.g)+'" data-act="hero" data-id="'+d.id+'">'+sprite(SIL,0)+'<b>???</b><span class="gbadge">'+GRADE_N[d.g]+'</span><small>아직 만나지 못함</small></button>';
+  const cap=heroCap(),st=onAdventure(d.id)?'모험 중':'여관';
+  return '<button class="hcard" style="--gc:'+gcol(d.g)+'" data-act="hero" data-id="'+d.id+'">'+heroSprite(d.id)+'<b>'+d.name+'</b><span class="gbadge">'+GRADE_N[d.g]+'</span><span class="star">'+'★'.repeat(h.star)+'</span><small>Lv '+h.lv+(h.lv>=cap?' (MAX)':'')+' · '+st+'</small><div class="bar xp"><i style="width:'+(h.lv>=cap?100:Math.round(100*h.xp/need(h.lv)))+'%;transition:none"></i></div></button>';
+}
+function viewHero(){
+  const cost=recruitCost(),od=recruitOdds();
+  const cols={C:'var(--gC)',B:'var(--gB)',A:'var(--gA)',S:'var(--gS)'};
+  const bar=['C','B','A','S'].map(k=>'<i style="width:'+(od[k]*100)+'%;background:'+cols[k]+'"></i>').join('');
+  const leg=['C','B','A','S'].map(k=>'<span style="--c:'+cols[k]+'">'+GRADE_N[k]+' '+(od[k]*100).toFixed(1)+'%</span>').join('');
+  const owned=HEROES.filter(d=>state.heroes[d.id]).sort((a,b)=>GORDER[b.g]-GORDER[a.g]||state.heroes[b.id].lv-state.heroes[a.id].lv);
+  const un=HEROES.filter(d=>!state.heroes[d.id]).sort((a,b)=>GORDER[b.g]-GORDER[a.g]);
+  return '<section class="card"><div class="row"><h2>영웅 모집</h2><span class="mut">보유 '+owned.length+' / '+HEROES.length+'</span></div><div class="odds">'+bar+'</div><div class="legend">'+leg+'</div><p class="mut">여관이 커질수록 높은 등급이 잘 나와요. 이미 있는 영웅이 나오면 별이 올라 능력치가 10% 늘어요.</p><button class="btn" data-act="recruit"'+(state.gold>=cost?'':' disabled')+'>'+ICO.gold+' '+fmt(cost)+' 골드로 모집</button></section>'
+   +'<div class="hgrid">'+owned.concat(un).map(heroCard).join('')+'</div>';
+}
+function statRow(label,v,g){return '<div class="stat" style="--gc:'+gcol(g)+'"><span>'+label+'</span><div class="bar"><i style="width:'+Math.min(100,v/2)+'%"></i></div><span>'+Math.round(v)+'</span></div>';}
+function heroModal(id){
+  const d=HERO[id],h=state.heroes[id];
+  if(!h){openModal('<div style="--gc:'+gcol(d.g)+'"><div class="big-sp">'+sprite(SIL,0)+'</div></div><h2>???</h2><p class="mut">'+GRADE_N[d.g]+' 등급 영웅이에요. 모집하면 만날 수 있어요.</p>');return;}
+  const cap=heroCap(),t=tierOf(h.lv);
+  let look='';
+  for(let i=0;i<6;i++)look+='<div class="'+(i>t?'off':i===t?'now':'')+'">'+sprite(d.look,i,'#ffd75e')+'<span>Lv '+TIER_AT[i]+'</span></div>';
+  openModal('<div style="--gc:'+gcol(d.g)+';display:flex;flex-direction:column;gap:12px">'
+   +'<div class="big-sp">'+heroSprite(id)+'</div>'
+   +'<div style="text-align:center"><h2>'+d.name+' <span class="gbadge">'+GRADE_N[d.g]+'</span></h2><div class="mut">'+d.cls+' · Lv '+h.lv+' / '+cap+' · <span class="star">'+'★'.repeat(h.star)+'</span></div></div>'
+   +(h.lv>=cap?'<p class="mut" style="text-align:center">여관을 확장하면 더 성장해요.</p>':'<div class="bar xp"><i style="width:'+Math.round(100*h.xp/need(h.lv))+'%;transition:none"></i></div><div class="mut" style="text-align:center">다음 레벨까지 '+(need(h.lv)-h.xp)+' 경험치</div>')
+   +statRow('전투',stat(id,0),d.g)+statRow('탐색',stat(id,1),d.g)+statRow('지혜',stat(id,2),d.g)+statRow('매력',stat(id,3),d.g)
+   +'<div class="abil"><b>'+d.ab.n+'</b><span>'+d.ab.d+'</span></div>'
+   +'<div><div class="mut" style="margin-bottom:6px">외형 단계 — 지금은 「'+TIER_N[t]+'」</div><div class="look">'+look+'</div></div></div>');
+}
+function viewRelic(){
+  const cards=RELICS.map(r=>{const has=state.relics.indexOf(r.id)>=0;
+    const ic='<svg viewBox="0 0 28 28"><path d="M7 6h14l4 6-11 12L3 12z" fill="'+(has?gcol(r.g):'#0d1226')+'" opacity="'+(has?'.9':'1')+'"/><path d="M3 12h22M10 6l4 18M18 6l-4 18" stroke="#111729" stroke-width="1" fill="none" opacity=".5"/></svg>';
+    return '<div class="relic'+(has?'':' lock')+'" style="--gc:'+gcol(r.g)+'">'+ic+'<b>'+(has?r.name:'???')+'</b><span class="mut">'+(has?r.d:GRADE_N[r.g]+' 등급 유물')+'</span></div>';}).join('');
+  return '<section class="card"><div class="row"><h2>유물</h2><span class="mut">'+state.relics.length+' / '+RELICS.length+'</span></div><p class="mut">모험과 귀한 손님에게서 얻는 유물은 가지고만 있어도 여관에 효과가 생겨요. 위험한 지역일수록 좋은 유물이 잘 나와요.</p></section><div class="rgrid">'+cards+'</div>';
+}
+function viewLog(){
+  const st=state.stats;
+  const logs=state.log.length?state.log.map(e=>'<li class="lg '+e.kind+'"><span>'+esc(e.text)+'</span><time>'+ago(state.t-e.t)+'</time></li>').join(''):'<li class="mut">아직 기록이 없어요.</li>';
+  return '<section class="card"><h2>누적 기록</h2><div class="kv"><span>모험 횟수</span><span>'+st.adv+'회 (대성공 '+st.great+')</span><span>방문 손님</span><span>'+st.guests+'명</span><span>손님에게 번 골드</span><span>'+fmt(st.earned)+'</span><span>영웅 모집</span><span>'+st.pulls+'회</span></div></section>'
+   +'<section class="card"><h2>여관 일지</h2><ul class="loglist">'+logs+'</ul></section>'
+   +'<section class="card"><h2>백업</h2><p class="mut">저장은 이 기기의 브라우저에 자동으로 돼요. 다른 기기로 옮기거나 안전하게 보관하려면 코드를 복사해 두세요.</p>'
+   +'<textarea id="code" readonly rows="3" placeholder="아래 버튼을 누르면 코드가 여기에 나와요"></textarea><button class="btn ghost sm" data-act="export">코드 만들기 · 복사</button>'
+   +'<textarea id="import" rows="3" placeholder="백업 코드를 여기에 붙여 넣으세요"></textarea><button class="btn ghost sm" data-act="import">코드로 불러오기</button>'
+   +'<button class="btn ghost sm" data-act="reset">처음부터 다시 시작</button></section>';
+}
+const VIEWS={inn:viewInn,quest:viewQuest,hero:viewHero,relic:viewRelic,log:viewLog};
+
+/* ---- modals ---- */
+function openModal(html){
+  const l=$('#layer');
+  l.innerHTML='<div class="back" data-act="close"></div><div class="sheet" role="dialog" aria-modal="true">'+html+'<button class="btn ghost" data-act="close">닫기</button></div>';
+  l.hidden=false;
+}
+function closeModal(){const l=$('#layer');l.hidden=true;l.innerHTML='';}
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('show');clearTimeout(toast._t);toast._t=setTimeout(()=>e.classList.remove('show'),2200);}
+function membersModal(i){
+  const p=state.parties[i];
+  const list=Object.keys(state.heroes).sort((a,b)=>GORDER[HERO[b].g]-GORDER[HERO[a].g]||state.heroes[b].lv-state.heroes[a].lv).map(id=>{
+    const d=HERO[id],h=state.heroes[id],on=p.members.indexOf(id)>=0,busy=!on&&busyElsewhere(i,id);
+    let where='';
+    state.parties.forEach((q,j)=>{if(j!==i&&q.members.indexOf(id)>=0)where=' · 파티 '+(j+1);});
+    const full=!on&&p.members.length>=3;
+    return '<button class="pick'+(on?' on':'')+((busy||full)?' dis':'')+'" data-act="member" data-i="'+i+'" data-id="'+id+'" style="--gc:'+gcol(d.g)+'">'+heroSprite(id)+'<div class="gi"><b>'+d.name+' <span class="gbadge">'+GRADE_N[d.g]+'</span></b><span class="mut">Lv '+h.lv+' · '+d.ab.n+(busy?' · 모험 중':where)+'</span></div><span>'+(on?'선택됨':'')+'</span></button>';
+  }).join('');
+  openModal('<h2>파티 '+(i+1)+' 멤버 ('+p.members.length+'/3)</h2><div style="display:flex;flex-direction:column;gap:6px">'+list+'</div>');
+}
+function zoneModal(i){
+  const p=state.parties[i];
+  const list=ZONES.map(z=>{
+    const lock=z.unlock>state.inn,lb=rlabel(ratio(p,z.id));
+    const drops=Object.keys(z.drops).map(k=>'<span class="cost">'+ICO[k]+RES_N[k]+'</span>').join('');
+    return '<button class="pick'+(p.zone===z.id?' on':'')+(lock?' dis':'')+'" style="flex-direction:column;align-items:stretch;gap:4px" data-act="zonepick" data-i="'+i+'" data-z="'+z.id+'"><div class="row"><b style="font:16px var(--display);font-weight:400">'+z.name+'</b>'+(lock?'<span class="pill mut">여관 Lv '+z.unlock+'</span>':'<span class="pill" style="color:'+lb.c+'">'+(p.members.length?lb.t:'-')+'</span>')+'</div><span class="mut">'+z.d+' · 약 '+z.time+'초</span><div class="cost-row">'+drops+'</div></button>';
+  }).join('');
+  openModal('<h2>모험지 고르기</h2><div style="display:flex;flex-direction:column;gap:6px">'+list+'</div>');
+}
+function recruitModal(r){
+  const d=HERO[r.id];
+  let head,sub;
+  if(r.kind==='new'){head='새 영웅 합류!';sub=GRADE_N[d.g]+' 등급 · '+d.cls;}
+  else if(r.kind==='star'){head='★'+r.star+' 로 각성!';sub='이미 있는 영웅이라 능력치가 올랐어요.';}
+  else{head='이미 최대 각성';sub='대신 골드 +'+fmt(r.refund)+'를 받았어요.';}
+  openModal('<div style="--gc:'+gcol(d.g)+';display:flex;flex-direction:column;gap:10px;align-items:center;text-align:center"><div class="mut">'+head+'</div><div class="big-sp">'+heroSprite(r.id)+'</div><h2>'+d.name+'</h2><div class="mut">'+sub+'</div><div class="abil" style="width:100%;text-align:left"><b>'+d.ab.n+'</b><span>'+d.ab.d+'</span></div></div>');
+}
+function awayModal(a){
+  const lines=[];
+  RES.forEach(k=>{if(a[k]>0)lines.push('<li>'+RES_N[k]+' +'+fmt(a[k])+'</li>');});
+  openModal('<h2>자리를 비운 동안</h2><p class="mut">'+secs(a.ms)+' 동안 여관이 돌아갔어요.</p><ul class="plain">'+lines.join('')+'<li>모험 '+a.adv+'회 · 손님 '+a.guests+'명'+(a.relics?' · 새 유물 '+a.relics+'개':'')+'</li></ul>');
+}
+
+/* ---- render / tick ---- */
+let tab='inn',lastSig='';
+function sigOf(){
+  if(tab==='inn'){const c=innCost(state.inn);return [state.inn,state.guests.map(g=>g.id).join(','),state.gold>=c.gold,state.wood>=c.wood,state.ore>=c.ore,Object.keys(state.seen).length].join('|');}
+  if(tab==='quest')return state.inn+'|'+state.parties.map(p=>[p.running,p.members.join(','),p.zone,p.auto,p.last?p.last.t:0].join(':')).join('|');
+  if(tab==='hero')return [state.inn,state.gold>=recruitCost(),Object.keys(state.heroes).map(id=>id+state.heroes[id].lv+'.'+state.heroes[id].star+onAdventure(id)).join(',')].join('|');
+  if(tab==='relic')return state.relics.length;
+  return state.log.length+'|'+(state.log[0]?state.log[0].t:0);
+}
+function render(){
+  $('#view').innerHTML=VIEWS[tab]();
+  lastSig=sigOf();
+  document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===tab?'true':'false'));
+  updateDyn();
+}
+function updateDyn(){
+  RES.forEach(k=>{const e=$('#r-'+k);if(e)e.textContent=fmt(state[k]);});
+  $('#innlv').textContent='여관 Lv '+state.inn;
+  if(tab==='inn'){
+    state.guests.forEach(g=>{const b=document.querySelector('[data-gbar="'+g.id+'"]');if(b)b.style.width=Math.max(0,100*(1-g.left/g.total))+'%';});
+    document.querySelectorAll('[data-have]').forEach(e=>{e.textContent=fmt(state[e.dataset.have]);});
+  }
+  if(tab==='quest'){
+    state.parties.forEach((p,i)=>{
+      const b=document.querySelector('[data-pbar="'+i+'"]'),t=document.querySelector('[data-ptxt="'+i+'"]');
+      if(!b||!t)return;
+      if(p.running){b.style.width=Math.min(100,100*(1-(p.end-state.t)/p.dur))+'%';t.textContent='귀환까지 '+secs(p.end-state.t);}
+      else{b.style.width='0%';t.textContent=p.members.length?(p.auto?'곧 출발해요':'대기 중'):'멤버를 골라 주세요';}
+    });
+  }
+}
+function setTab(t){tab=t;render();$('#view').scrollTop=0;}
+let lastTick=Date.now(),ticks=0;
+function tick(){
+  if(!state)return;
+  const now=Date.now(),dt=now-lastTick;lastTick=now;
+  if(dt>20000){const a=advance(dt,true);if(a.gold||a.adv||a.guests)awayModal(a);}
+  else advance(dt,false);
+  const ae=document.activeElement;
+  const typing=ae&&ae.tagName==='TEXTAREA';
+  if(!typing&&sigOf()!==lastSig)render();else updateDyn();
+  if(++ticks%10===0)save();
+}
+function resetGame(){state=newState();ensureParties();save();closeModal();tab='inn';render();toast('새 여관을 열었어요');}
+
+document.addEventListener('click',function(e){
+  const b=e.target.closest('[data-act]');
+  const tb=e.target.closest('#tabs button');
+  if(tb){setTab(tb.dataset.tab);return;}
+  if(!b)return;
+  const act=b.dataset.act,i=+b.dataset.i,id=b.dataset.id;
+  switch(act){
+   case 'close':closeModal();break;
+   case 'upgrade':if(upgradeInn()){toast('여관이 Lv '+state.inn+'가 됐어요!');render();}break;
+   case 'recruit':{const r=recruit();if(r){recruitModal(r);render();}break;}
+   case 'hero':heroModal(id);break;
+   case 'members':membersModal(i);break;
+   case 'member':if(!setMember(i,id))toast('지금은 고를 수 없어요');membersModal(i);render();break;
+   case 'zone':zoneModal(i);break;
+   case 'zonepick':{const z=ZONE[b.dataset.z];if(z.unlock>state.inn){toast('여관 Lv '+z.unlock+'에서 열려요');break;}state.parties[i].zone=z.id;closeModal();render();break;}
+   case 'auto':state.parties[i].auto=!state.parties[i].auto;render();break;
+   case 'fill':autoFill(i);render();break;
+   case 'go':if(!tryStart(state.parties[i]))toast('출발할 수 없어요');render();break;
+   case 'export':{const code=exportCode(),ta=$('#code');ta.value=code;ta.focus();ta.select();
+     try{navigator.clipboard.writeText(code).then(()=>toast('코드를 복사했어요'),()=>toast('코드를 길게 눌러 복사하세요'));}catch(err){toast('코드를 길게 눌러 복사하세요');}break;}
+   case 'import':{const v=$('#import').value;if(!v.trim()){toast('코드를 붙여 넣어 주세요');break;}
+     if(importCode(v)){toast('불러왔어요');render();}else toast('코드가 올바르지 않아요');break;}
+   case 'reset':openModal('<h2>처음부터 다시 시작할까요?</h2><p class="mut">영웅, 유물, 자원이 모두 사라져요. 먼저 백업 코드를 만들어 두면 되돌릴 수 있어요.</p><button class="btn" data-act="resetyes">네, 새로 시작해요</button>');break;
+   case 'resetyes':resetGame();break;
+  }
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal();});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){if(state)save();}else tick();});
+window.addEventListener('pagehide',()=>{if(state)save();});
+
+function start(){
+  let s=null;
+  try{const raw=localStorage.getItem(KEY);if(raw)s=parseSave(raw);}catch(e){}
+  state=s||newState();ensureParties();
+  $('#res').innerHTML=RES.map(k=>'<span class="chip" title="'+RES_N[k]+'">'+ICO[k]+'<span id="r-'+k+'">0</span></span>').join('');
+  $('#tabs').innerHTML=TABS.map(t=>'<button data-tab="'+t[0]+'" aria-selected="false">'+TABI[t[0]]+'<span>'+t[1]+'</span></button>').join('');
+  const away=Date.now()-(state.lastSeen||Date.now());
+  lastTick=Date.now();
+  render();
+  if(away>30000){const a=advance(away,true);render();if(a.gold||a.adv||a.guests)awayModal(a);}
+  setInterval(tick,1000);
+}
+start();
+// ===== UI END =====
+})();
+</script>
+</body>
+</html>
