@@ -110,6 +110,9 @@ def main():
     phases = {pid: load_phase(art, pid) for pid in PHASES}
     ground, wind = check_ground(art)
     tent = check_tent(os.path.join(art, 'tent'), [('day', 'Tent_Day_Sheet.png'), ('moon', 'Tent_Moonlight_Sheet.png')])
+    sign = Image.open(os.path.join(art, 'build-sign', 'wood.png')).convert('RGBA')
+    if sign.size != (212, 148) or not is_2x(sign):
+        err('공사 팻말은 212×148의 2배 픽셀 그림이어야 해요')
     level2 = {}
     for occupancy in ('empty', 'occupied'):
         files = [(key, f'Tent_Lv2_{lighting}_{occupancy.title()}_Sheet.png')
@@ -175,6 +178,7 @@ def main():
             paths[key] = f'img/tent-2-{occupancy}-{key}.webp'
             save(half(image), paths[key])
         data['tent2'][occupancy] = paths
+    save(half(sign), 'img/build-sign.webp')
     # index.html 갱신
     js = '// ===== WORLD DATA START =====\n// tools/prep-art.py 가 만든 값. 손으로 고치지 말고 도구를 다시 돌린다.\nconst WORLD=' + json.dumps(data, ensure_ascii=False, separators=(',', ':')) + ';\n// ===== WORLD DATA END ====='
     html = open('index.html', encoding='utf-8').read()
