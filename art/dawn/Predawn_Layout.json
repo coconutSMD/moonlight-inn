@@ -9,6 +9,32 @@
     1600
   ],
   "coordinateOrigin": "top-left",
+  "logicalCanvasSizePx": [
+    1280,
+    800
+  ],
+  "pixelBlockPx": [
+    2,
+    2
+  ],
+  "placementGridPx": 2,
+  "horizonYPx": 1180,
+  "logicalHorizonY": 590,
+  "projectedGroundHeightPx": 420,
+  "groundPlacement": {
+    "previousHorizonYPx": 1200,
+    "previousLayerOffsetYPx": -20,
+    "extendBottomPx": 20
+  },
+  "realTimeTransitionExample": {
+    "clock": "Asia/Seoul",
+    "from": "05:30",
+    "boundary": "06:00",
+    "until": "06:30",
+    "blend": "smoothstep",
+    "brighterPalette": "daybreak",
+    "continuousSpritePositions": true
+  },
   "sheetOrder": "left to right, then top to bottom; zero-based index",
   "sceneDrawOrder": [
     "background",
@@ -101,105 +127,105 @@
         "cell": 0,
         "center": [
           346,
-          356
+          350
         ]
       },
       {
         "cell": 1,
         "center": [
           564,
-          736
+          724
         ]
       },
       {
         "cell": 2,
         "center": [
           1064,
-          388
+          382
         ]
       },
       {
         "cell": 3,
         "center": [
           1472,
-          240
+          236
         ]
       },
       {
         "cell": 4,
         "center": [
           2002,
-          416
+          410
         ]
       },
       {
         "cell": 5,
         "center": [
           2220,
-          672
+          660
         ]
       },
       {
         "cell": 6,
         "center": [
           844,
-          928
+          912
         ]
       },
       {
         "cell": 7,
         "center": [
           2470,
-          512
+          504
         ]
       },
       {
         "cell": 8,
         "center": [
           1210,
-          784
+          770
         ]
       },
       {
         "cell": 9,
         "center": [
           1712,
-          448
+          440
         ]
       },
       {
         "cell": 10,
         "center": [
           888,
-          272
+          268
         ]
       },
       {
         "cell": 11,
         "center": [
           192,
-          652
+          642
         ]
       },
       {
         "cell": 12,
         "center": [
           1804,
-          928
+          912
         ]
       },
       {
         "cell": 13,
         "center": [
           1436,
-          608
+          598
         ]
       },
       {
         "cell": 14,
         "center": [
           2306,
-          256
+          252
         ]
       }
     ],
@@ -207,8 +233,8 @@
       {
         "cell": 0,
         "center": [
-          1825,
-          610
+          1826,
+          600
         ]
       }
     ],
@@ -217,28 +243,28 @@
         "cell": 0,
         "center": [
           500,
-          630
+          620
         ]
       },
       {
         "cell": 1,
         "center": [
           2094,
-          1031
+          1014
         ]
       },
       {
         "cell": 2,
         "center": [
-          447,
-          1083
+          448,
+          1066
         ]
       },
       {
         "cell": 3,
         "center": [
-          1025,
-          1154
+          1026,
+          1134
         ]
       }
     ],
