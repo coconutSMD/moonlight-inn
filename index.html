@@ -87,6 +87,8 @@ textarea{width:100%;background:#0d1327;color:var(--ink);border:1px solid var(--l
 .build-sign i{position:absolute;left:14px;top:45px;width:78px;height:8px;border:2px solid #412e29;background:#584333;box-shadow:0 1px #aa8057}
 .build-sign b{display:block;height:100%;background:linear-gradient(#ffe1a0 25%,#dba253 25% 75%,#b98044 75%)}
 #world .inn{position:absolute}
+#world .inn.completing>.tent{visibility:hidden}
+.completion-light{position:absolute;left:-56px;top:-72px;width:432px;height:342px;image-rendering:pixelated;pointer-events:none}
 #world .inn>.tent,#world .inn>.bld{inset:0;width:100%;height:100%}
 #world .tent{background-repeat:no-repeat;animation:tent 1.2s steps(12) infinite}
 @keyframes tent{from{background-position-y:0}to{background-position-y:var(--tend)}}
@@ -736,6 +738,109 @@ function setInnArt(){
   }
   applySky(nowMinute());
 }
+// Load the two tent sheets and their lighting variants while the first expansion is underway.
+const completionSheets=new Map();
+function prepareCompletionArt(){
+  if(completionSheets.size)return;
+  for(const art of [WORLD.tent,WORLD.tent2.empty,WORLD.tent2.occupied]){
+    for(const path of [art.day,art.moon]){
+      const image=new Image();image.src=path;completionSheets.set(path,image);
+    }
+  }
+}
+
+function playInnCompletion(){
+  const motion=matchMedia('(prefers-reduced-motion: reduce)');
+  if(tab!=='inn'||document.hidden||motion.matches)return;
+  if([...completionSheets.values()].some(image=>!image.complete||!image.naturalWidth)||!completionSheets.size)return;
+  const canvas=mk('canvas','completion-light');
+  canvas.width=432;canvas.height=342;
+  canvas.setAttribute('aria-hidden','true');
+  const ctx=canvas.getContext('2d');
+  const cloth=canvas.cloneNode(false);
+  const paint=cloth.getContext('2d');
+  if(!ctx||!paint)return;
+  W.inn.appendChild(canvas);
+  W.inn.classList.add('completing');
+  const start=performance.now();
+  const clamp=value=>Math.max(0,Math.min(1,value));
+
+  function tent(art,frame){
+    for(const lighting of ['day','moon']){
+      const sheet=completionSheets.get(art[lighting]);
+      paint.globalAlpha=lighting==='day'?1:Number(W.tentMoon.style.opacity);
+      paint.drawImage(sheet,0,frame*256,320,256,56,72,320,256);
+    }
+    paint.globalAlpha=1;
+  }
+
+  function draw(now){
+    const time=clamp((now-start)/1960);
+    if(time>=1||!canvas.isConnected||state.inn!==2||tab!=='inn'||document.hidden||motion.matches){
+      canvas.remove();W.inn.classList.remove('completing');return;
+    }
+    const progress=clamp((time-.13)/.57);
+    const height=284*progress*progress*(3-2*progress);
+    const radius=170*(.76+.24*clamp(time/.13));
+    const power=clamp(time/.13)*(1-clamp((time-.70)/.27));
+    const crest=317-height;
+    const frame=Math.floor((now-start)/100)%12;
+    ctx.clearRect(0,0,432,342);
+
+    function pillar(front){
+      ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha=power;
+      function ring(y,scale,color,width,blur){
+        ctx.beginPath();ctx.ellipse(216,y,radius*scale,14*scale,0,front?0:Math.PI,front?Math.PI:2*Math.PI);
+        ctx.strokeStyle=color;ctx.lineWidth=width;ctx.shadowColor='#ffaf30';ctx.shadowBlur=blur;ctx.stroke();
+      }
+      ring(317,1,'#ff991d',5,12);ring(317,1,'#fff3b1',2,4);ring(317,.9,'#ffc54f',1.5,2);
+      ctx.shadowBlur=0;
+      for(let i=0;i<68&&height>0;i++){
+        const angle=(i+.5)*Math.PI/68+(front?0:Math.PI);
+        const base=317+14*Math.sin(angle);
+        const noise=Math.sin(i*51.41+Number(front)*22)*4398.4;
+        const seed=noise-Math.floor(noise),length=height*(.34+.66*seed);
+        const light=ctx.createLinearGradient(0,base,0,base-length);
+        light.addColorStop(0,'#ff9d2140');light.addColorStop(.19,'#ffcb5080');
+        light.addColorStop(.82,'#ffe88138');light.addColorStop(1,'#ffdd6500');
+        ctx.fillStyle=light;ctx.globalAlpha=power*(.60+.28*Math.sin(time*11+i));
+        ctx.fillRect(Math.round(216+radius*Math.cos(angle)),base-length,seed>.83?4:2,length);
+      }
+      ctx.globalAlpha=.65*power*Math.sin(Math.PI*clamp((time-.13)/.84));
+      ring(crest,.94,'#ffd876',1.5,5);
+      ctx.restore();
+    }
+
+    // Both sprite masks meet exactly on the front edge of the ascending ring.
+    const boundary=new Path2D();
+    boundary.moveTo(0,crest);boundary.lineTo(216-radius*.94,crest);
+    boundary.ellipse(216,crest,radius*.94,14*.94,0,Math.PI,0,true);
+    boundary.lineTo(432,crest);
+    function drawSide(art,edge){
+      const mask=new Path2D(boundary);mask.lineTo(432,edge);mask.lineTo(0,edge);mask.closePath();
+      paint.save();paint.clip(mask);tent(art,frame);paint.restore();
+    }
+    pillar(false);
+    paint.clearRect(0,0,432,342);
+    if(time<=.13)tent(WORLD.tent,frame);
+    else{
+      const next=W.occupied?WORLD.tent2.occupied:WORLD.tent2.empty;
+      drawSide(WORLD.tent,0);drawSide(next,342);
+      if(progress<1){
+        paint.save();paint.globalCompositeOperation='source-atop';
+        for(const [width,color] of [[28,'#ffd05c30'],[14,'#ffca687a'],[7,'#ffdf9be0'],[3,'#fff0c9']]){
+          paint.lineWidth=width;paint.strokeStyle=color;paint.stroke(boundary);
+        }
+        paint.restore();
+      }
+    }
+    ctx.drawImage(cloth,0,0);
+    pillar(true);
+    requestAnimationFrame(draw);
+  }
+  draw(start);
+}
+
 function placeCamera(animate){
   if(!W)return;
   const vw=innerWidth,vh=innerHeight,tb=$('#tabs').offsetHeight;
@@ -972,6 +1077,7 @@ function updateDyn(){
   if(W){
     W.sign.hidden=!state.buildEnd;
     if(state.buildEnd){
+      prepareCompletionArt();
       const remaining=Math.max(0,state.buildEnd-state.t);
       W.sign.querySelector('small').textContent=Math.ceil(remaining/1000)+'초 남음';
       W.sign.querySelector('b').style.width=(100*(1-remaining/FIRST_BUILD_MS))+'%';
@@ -1028,7 +1134,9 @@ function tick(){
   if(!typing&&sigOf()!==lastSig)render();else updateDyn();
   if(building&&!state.buildEnd){
     if($('#inn-panel-title'))closeModal();
-    render();placeCamera(true);toast('2레벨 여관이 완공됐어요!');save(lastTick);
+    render();placeCamera(true);save(lastTick);
+    if(dt<=20000)playInnCompletion();
+    toast('2레벨 여관이 완공됐어요!');
   }else if(++ticks%10===0)save(lastTick);
 }
 function resetGame(){state=newState();ensureParties();save();closeModal();tab='inn';render();toast('새 여관을 열었어요');}
