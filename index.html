@@ -66,9 +66,12 @@ textarea{width:100%;background:#0d1327;color:var(--ink);border:1px solid var(--l
 .scene{padding:0;overflow:hidden;position:relative;aspect-ratio:360/170}
 /* Stage = full 1280x800 background; the card shows a band of it with the ground line ~78% down. */
 .stage{position:absolute;left:0;width:100%;top:-20.5%;aspect-ratio:1280/800}
-.stage img{position:absolute;image-rendering:pixelated;pointer-events:none}
+.stage img,.stage .grass{position:absolute;image-rendering:pixelated;pointer-events:none}
 .stage .bg{inset:0;width:100%;height:100%}
-.stage .grass{left:1.484%;width:97.11%;top:67%;height:7.25%}
+.stage .grass{left:1.484%;width:97.11%;top:67%;height:7.25%;background:url(grass-sheet.webp) 0 0/100% 2400% no-repeat}
+/* One wind gust = the 24 frames once (still -> sway left to right -> still). Started by gust() in JS. */
+.stage .grass.gust{animation:gust 2.4s steps(24,jump-none) 1}
+@keyframes gust{from{background-position:0 0}to{background-position:0 100%}}
 .stage .inn-art{left:50%;bottom:24.5%;width:34%;transform:translateX(-50%);image-rendering:auto}
 .scene svg.bld{position:absolute;left:0;top:-5.5%;width:100%;height:100%}
 .guests{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:8px}
@@ -479,7 +482,7 @@ function importCode(code){
 
 // ===== UI START =====
 // Bump on every published update; matches the GitHub release tag (v + this).
-const GAME_VERSION='1.6';
+const GAME_VERSION='1.7';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function fmt(n){
@@ -569,9 +572,11 @@ function heroSprite(id,tier){const d=HERO[id];return sprite(d.look,tier==null?ti
 // Scene layers, all in the background's own coordinates (bg.webp is 1280x800 pixel art, ground line ~74%).
 // Hand-made inn art per inn level (animated WebP). Levels without art fall back to the drawn building (bldSVG).
 const INN_ART={1:'inn-1.webp'};
+// What the scene shows; render() keeps the existing scene node while this is unchanged so animations don't restart.
+function sceneKey(){return state.inn+(INN_ART[state.inn]?'':'-'+state.guests.length);}
 function sceneHTML(){
   const a=INN_ART[state.inn];
-  return '<div class="stage" role="img" aria-label="밤의 여관"><img class="bg" src="bg.webp" alt=""><img class="grass" src="grass.webp" alt="">'
+  return '<div class="stage" role="img" aria-label="밤의 여관"><img class="bg" src="bg.webp" alt=""><div class="grass"></div>'
     +(a?'<img class="inn-art" src="'+a+'" alt="">':'')+'</div>'+(a?'':bldSVG());
 }
 function bldSVG(){
@@ -620,7 +625,7 @@ function viewInn(){
     const open=t.unlock<=L;
     cod+='<div class="tier-h">'+'★'.repeat(i+1)+' <span class="mut">'+(open?'':'여관 Lv '+t.unlock+'부터')+'</span></div><div class="codex">'+t.list.map(x=>{const n=state.seen[x[0]]||0;return n?'<div class="cx"><b style="font-weight:400">'+esc(x[0])+'</b><span class="mut">'+n+'번 방문</span></div>':'<div class="cx lock"><span>???</span><span class="mut">아직 못 만남</span></div>';}).join('')+'</div>';
   });
-  return '<section class="card scene" id="scene">'+sceneHTML()+'</section>'
+  return '<section class="card scene" id="scene" data-key="'+sceneKey()+'">'+sceneHTML()+'</section>'
    +'<section class="card"><div class="row"><h2>손님</h2><span class="mut">방 '+state.guests.length+' / '+roomCap()+' · 손님 팁 ×'+tipMult().toFixed(2)+'</span></div>'+guests+'</section>'
    +'<section class="card"><h2>여관 확장</h2>'+up+'</section>'
    +'<section class="card"><h2>손님 도감</h2>'+cod+'</section>';
@@ -756,7 +761,10 @@ function sigOf(){
   return state.log.length+'|'+(state.log[0]?state.log[0].t:0);
 }
 function render(){
+  const old=$('#scene');
   $('#view').innerHTML=VIEWS[tab]();
+  const now=$('#scene');
+  if(old&&now&&old.dataset.key===now.dataset.key)now.replaceWith(old);
   lastSig=sigOf();
   document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===tab?'true':'false'));
   updateDyn();
@@ -776,6 +784,13 @@ function updateDyn(){
       else{b.style.width='0%';t.textContent=p.members.length?(p.auto?'곧 출발해요':'대기 중'):'멤버를 골라 주세요';}
     });
   }
+}
+// Wind: every GUST_EVERY ms the grass plays one gust; it rests on the still first frame in between.
+const GUST_EVERY=7000;
+function gust(){
+  if(document.hidden||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  const g=document.querySelector('.stage .grass');if(!g)return;
+  g.classList.remove('gust');void g.offsetWidth;g.classList.add('gust');
 }
 function setTab(t){tab=t;render();$('#view').scrollTop=0;}
 let lastTick=Date.now(),ticks=0;
@@ -832,6 +847,7 @@ function start(){
   render();
   if(away>30000){const a=advance(away,true);render();if(a.gold||a.adv||a.guests)awayModal(a);}
   setInterval(tick,1000);
+  setInterval(gust,GUST_EVERY);
 }
 start();
 // ===== UI END =====
