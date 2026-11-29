@@ -1,0 +1,156 @@
+{
+  "sceneName": "동틀녘",
+  "hours": {
+    "from": "06:00",
+    "until": "07:00"
+  },
+  "canvasSizePx": [
+    2560,
+    1600
+  ],
+  "logicalCanvasSizePx": [
+    1280,
+    800
+  ],
+  "pixelBlockPx": [
+    2,
+    2
+  ],
+  "placementGridPx": 2,
+  "coordinateOrigin": "top-left",
+  "horizonYPx": 1180,
+  "logicalHorizonY": 590,
+  "projectedGroundHeightPx": 420,
+  "referencePoseTime": "06:30",
+  "sheetOrder": "left to right, then top to bottom; zero-based index",
+  "sceneDrawOrder": [
+    "background",
+    "horizonGlow",
+    "sun",
+    "clouds",
+    "ground"
+  ],
+  "background": {
+    "file": "Daybreak_Background.png",
+    "positionPx": [
+      0,
+      0
+    ]
+  },
+  "horizonGlow": {
+    "file": "Daybreak_Horizon_Glow.png",
+    "positionPx": [
+      0,
+      0
+    ],
+    "optional": true,
+    "referenceOpacity": 1
+  },
+  "sun": {
+    "file": "Daybreak_Sun.png",
+    "sizePx": [
+      192,
+      192
+    ],
+    "pivotPx": [
+      96,
+      96
+    ],
+    "referenceCenterPx": [
+      558,
+      1066
+    ],
+    "sameSpriteAs": "Predawn_Moon_Sun_Sheet.png, cell 1",
+    "examplePath": [
+      {
+        "time": "06:00",
+        "centerPx": [
+          540,
+          1180
+        ]
+      },
+      {
+        "time": "06:30",
+        "centerPx": [
+          558,
+          1066
+        ]
+      },
+      {
+        "time": "07:00",
+        "centerPx": [
+          576,
+          952
+        ]
+      }
+    ]
+  },
+  "clouds": {
+    "file": "Daybreak_Clouds_Sheet.png",
+    "columns": 2,
+    "rows": 3,
+    "cellSizePx": [
+      768,
+      128
+    ],
+    "pivotPx": [
+      384,
+      64
+    ],
+    "initialPositionsPx": [
+      {
+        "cell": 0,
+        "name": "upper_left_wisp",
+        "center": [
+          530,
+          368
+        ]
+      },
+      {
+        "cell": 1,
+        "name": "upper_right_cloud_bank",
+        "center": [
+          1868,
+          456
+        ]
+      },
+      {
+        "cell": 2,
+        "name": "low_left_sun_bank",
+        "center": [
+          450,
+          1066
+        ]
+      },
+      {
+        "cell": 3,
+        "name": "low_left_foreground_bank",
+        "center": [
+          656,
+          1110
+        ]
+      },
+      {
+        "cell": 4,
+        "name": "low_right_wisp",
+        "center": [
+          1866,
+          996
+        ]
+      },
+      {
+        "cell": 5,
+        "name": "far_right_cloud",
+        "center": [
+          2366,
+          1050
+        ]
+      }
+    ]
+  },
+  "groundPlacement": {
+    "previousHorizonYPx": 1200,
+    "previousLayerOffsetYPx": -20,
+    "extendBottomPx": 20
+  }
+}
