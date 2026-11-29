@@ -33,7 +33,7 @@
 - 게임 코드는 `index.html` 하나. 게임에 빌드 도구·외부 스크립트·서비스 워커 금지.
 - 저장 키 `moonlight-inn-v1`, `state.v === 1` 그대로. 새 저장 필드 없음.
 - `LOGIC` 구역(`// ===== LOGIC START =====` ~ `LOGIC END`)에 `document`/`window` 금지.
-- 시간대(분): 새벽 0, 동틀녘 360, 아침 420, 점심 660, 노을 990, 저녁 1110, 밤 1260. 경계 전환은 앞뒤 30분, 단 360·420 경계는 앞뒤 20분.
+- 시간대(분): 새벽 240, 동틀녘 360, 아침 420, 점심 660, 노을 990, 저녁 1110, 밤 1260(자정을 넘어 다음 날 240까지). 경계 전환은 앞뒤 30분, 단 360·420 경계는 앞뒤 20분.
 - 1레벨 천막 높이 = 화면 높이 × 0.36. 풀 윗면 = 화면 높이 × 0.60. 좌우 여백 = 화면 너비 × 0.08씩. 배율 변경 애니메이션 1.5초.
 - 세계 좌표: `bg.webp` 1px = 1. 풀 윗면 y=590, 흙 패널 윗변 y≈612. 천막 세계 크기 435×347.
 - 바람: `GUST_EVERY = 7000`ms, 한 번 2.4초, `steps(24, jump-none)`.
@@ -43,7 +43,7 @@
 
 ## Review Focus
 
-1. **자정 넘어가기**: 23:45와 00:15에 밤→새벽 섞기가 끊기지 않아야 한다 → Task 2 테스트 `wraps midnight`.
+1. **자정 넘어가기**: 밤은 21:00부터 다음 날 04:00까지 이어진다. 23:59와 00:01이 같은 밤 하늘이고, 03:30–04:30에 밤→새벽이 섞여야 한다 → Task 2 테스트 `night spans midnight`.
 2. **오래 꺼 뒀다 다시 켜기**: 몇 시간 뒤 앱으로 돌아오면 바로 지금 시각의 하늘이어야 한다(서서히가 아니라) → Task 5에서 `visibilitychange` 시 즉시 적용, 수동 확인 항목.
 3. **화면 회전·크기 변경**: 아이패드를 돌리거나 분할 화면을 쓰면 카메라가 다시 맞춰져야 하고 가로 스크롤이 없어야 한다 → Task 3 `resize` 처리, Task 6 크기별 확인.
 4. **그림 못 불러옴**: 하늘·땅 파일이 없거나 늦게 오면 화면이 검게 비지 않아야 한다 → Task 3에서 시간대 대표색 바탕과 `bg.webp` 땅 대체, 확인 항목.
@@ -75,7 +75,7 @@
 
 **Interfaces:**
 - Produces:
-  - `PHASES`: `[{id:'dawn',name:'새벽',start:0},{id:'daybreak',name:'동틀녘',start:360},{id:'morning',name:'아침',start:420},{id:'noon',name:'점심',start:660},{id:'sunset',name:'노을',start:990},{id:'evening',name:'저녁',start:1110},{id:'night',name:'밤',start:1260}]`
+  - `PHASES`: `[{id:'dawn',name:'새벽',start:240},{id:'daybreak',name:'동틀녘',start:360},{id:'morning',name:'아침',start:420},{id:'noon',name:'점심',start:660},{id:'sunset',name:'노을',start:990},{id:'evening',name:'저녁',start:1110},{id:'night',name:'밤',start:1260}]`
   - `fadeAt(start)` → 분. 360·420이면 20, 아니면 30.
   - `skyMix(minute: number 0–1440)` → `{from: number, to: number, t: number}` (PHASES 인덱스, t는 0–1, 전환 구간 밖이면 `from===to`, `t=0`)
   - `camScale(viewW, viewH, artW, artH, topBarH)` → number. `s1 = 0.36*viewH/347`; 결과 `= min(s1, viewW*0.84/artW, (0.60*viewH - topBarH - 8)/artH)`
@@ -88,13 +88,13 @@
   - `skyMix(1020)` → `{from:4,to:4,t:0}`
   - `skyMix(365)` → `from:0,to:1`, `t≈0.625` (20분 경계)
   - `skyMix(390)` → `{from:1,to:1,t:0}` (동틀녘만)
-  - `wraps midnight`: `skyMix(1430)` → `from:6,to:0,t≈0.333`, `skyMix(10)` → `from:6,to:0,t≈0.667`
+  - `night spans midnight`: `skyMix(1430)` → `{from:6,to:6,t:0}`, `skyMix(10)` → `{from:6,to:6,t:0}`, `skyMix(230)` → `from:6,to:0,t≈0.333`, `skyMix(250)` → `from:6,to:0,t≈0.667`, `skyMix(300)` → `{from:0,to:0,t:0}`
   - `camScale(1180,820,435,347,96)` ≈ 0.8507
   - `camScale(390,844,435,347,96)` = `390*0.84/435` (폰 세로는 너비가 제한)
   - 부지가 화면보다 넓으면 물러남: `camScale(1180,820,1600,700,96)` ≈ `1180*0.84/1600` (≈0.6195, 1레벨 0.8507보다 작음)
   - 코드 건물은 부지가 화면 안이라 1레벨 배율 유지: `camScale(1180,820,innArtSize(14).w,innArtSize(14).h,96)` ≈ 0.8507
 - [ ] **Step 2:** `node tools/test-world.js` → 실패("skyMix is not defined").
-- [ ] **Step 3:** 위 함수 구현. `skyMix`는 각 경계 b의 구간 `[b-f, b+f)`에 들면 `t=(m-(b-f))/(2f)`, 자정 경계(0/1440)는 m을 ±1440 해서 같은 식.
+- [ ] **Step 3:** 위 함수 구현. `skyMix`는 각 경계 b의 구간 `[b-f, b+f)`에 들면 `t=(m-(b-f))/(2f)`. 240보다 이른 시각(00:00–03:59)은 m+1440으로 보고 밤(1260 시작)에 속한다.
 - [ ] **Step 4:** `node tools/test-world.js` → `world OK`. `node tools/sim.js --check`, `node tools/sim.js 8` → 기존과 같은 결과.
 - [ ] **Step 5:** Commit `Add sky mix and camera scale math with tests`.
 
@@ -143,7 +143,7 @@
 - Produces: `applySky(minute: number)` — 두 하늘 레이어에 `sky-<id>.webp`와 투명도(`b`의 opacity = t)를 넣고, 땅·풀에 시간대 색 보정(`GROUND_TINT[id]`: CSS `filter` 값 문자열, 두 시간대 값을 t로 섞을 수 있도록 `brightness`, `saturate`, `hue-rotate` 세 숫자로 저장)을 적용. `nowMinute()` — `?t=HH:MM`이면 그 값, `?t=fast`면 실제 1초 = 게임 1분, 아니면 기기 현지 시각.
 
 - [ ] **Step 1:** `applySky`, `nowMinute`, `GROUND_TINT` 구현. `start()`에서 한 번, 이후 10초마다(`fast`면 1초마다), `visibilitychange`로 다시 보일 때 즉시 호출. 하늘 레이어 `src`는 바뀔 때만 교체(같으면 그대로 둠).
-- [ ] **Step 2:** 확인: `?t=` 로 03:00, 06:30, 09:00, 14:00, 17:30, 19:45, 22:30(각 시간대 한가운데)과 16:00/16:30/17:00, 05:40/06:00/06:20, 23:30/00:00/00:30에서 스크린샷. 경계 앞뒤가 반반으로 섞이고, 한가운데는 한 장만 보이는지.
+- [ ] **Step 2:** 확인: `?t=` 로 05:00, 06:30, 09:00, 14:00, 17:30, 19:45, 00:30(각 시간대 한가운데)과 16:00/16:30/17:00, 05:40/06:00/06:20, 03:30/04:00/04:30, 23:59/00:01에서 스크린샷. 경계 앞뒤가 반반으로 섞이고, 한가운데는 한 장만 보이는지.
 - [ ] **Step 3:** 확인: `?t=fast`로 2분 동안 보면서 '툭' 바뀌는 순간이 없는지.
 - [ ] **Step 4:** `node tools/sim.js --check`. Commit `Sky follows the device clock with slow fades`.
 
@@ -153,7 +153,7 @@
 - Modify: `index.html`(`GAME_VERSION='2.0'`), `CLAUDE.md`(파일 목록, 장면 구조, 시간대 상수 위치, 그림 준비 도구 사용법, 지난 버전 줄에 v2.0)
 
 - [ ] **Step 1:** `node tools/sim.js --check`, `node tools/sim.js 8`(약 7시간 Lv 14), `node tools/test-world.js` 모두 통과.
-- [ ] **Step 2:** Review Focus 5개를 다시 확인(자정, 복귀, 회전, 그림 없음, 노드 유지).
+- [ ] **Step 2:** Review Focus 5개를 다시 확인(자정을 넘는 밤, 복귀, 회전, 그림 없음, 노드 유지).
 - [ ] **Step 3:** 첫 화면 무게 확인: 첫 화면이 받는 그림 합계를 출력해 사용자에게 알림.
 - [ ] **Step 4:** `CLAUDE.md` 갱신, `GAME_VERSION='2.0'`, commit, `git tag v2.0`, push, `gh release create v2.0` (바뀐 점을 쉬운 한국어로), 실제 주소에서 `GAME_VERSION='2.0'`과 새 그림 파일이 200으로 뜰 때까지 확인.
 - [ ] **Step 5:** 사용자에게 실제 아이패드에서 볼 것(상단 흐림, 시간대, 바람, 확장 시 카메라)을 알려 줌.
