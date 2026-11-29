@@ -1,5 +1,5 @@
 // 사용법: node tools/sim.js --check   (문법 확인)
-//        node tools/sim.js 8          (8시간 자동 플레이 시뮬레이션)
+//        node tools/sim.js 8          (공개판 풍경의 8시간 변화 확인)
 const fs = require('fs');
 const path = require('path');
 
@@ -18,44 +18,20 @@ const a = script.indexOf('// ===== LOGIC START =====');
 const b = script.indexOf('// ===== LOGIC END =====');
 if (a < 0 || b < 0) { console.error('LOGIC 구역 표시를 찾지 못했어요'); process.exit(1); }
 
-const api = new Function(script.slice(a, b) + `;return {
-  get state(){return state}, set state(v){state=v},
-  newState, ensureParties, advance, upgradeInn, canUpgrade, recruit, recruitCost,
-  autoFill, innCost, exportCode, importCode, tipMult, spawnInterval
-};`)();
-
-api.state = api.newState();
-api.ensureParties();
-const s = () => api.state;
-const refill = () => { s().parties.forEach((p, i) => { if (!p.running) api.autoFill(i); }); };
-refill();
-
+const assert = require('node:assert/strict');
+const { skyMix, celestial, PHASES } = new Function(script.slice(a,b) + ';return {skyMix,celestial,PHASES}')();
 const hours = Number(process.argv[2] || 8);
-const H = 3600;
-const rows = [];
-for (let sec = 1; sec <= hours * H; sec++) {
-  api.advance(1000, true);
-  if (sec % 20 === 0) {
-    let acted = true, guard = 0;
-    while (acted && guard++ < 50) {
-      acted = false;
-      if (api.canUpgrade()) { api.upgradeInn(); acted = true; }
-      else if (s().gold > api.recruitCost() * 2.5) { if (api.recruit()) acted = true; }
-    }
-    refill();
-  }
-  if (sec % 1800 === 0) {
-    const st = s();
-    rows.push(
-      (sec / H).toFixed(1) + '시간 | 여관 Lv ' + st.inn +
-      ' | 골드 ' + Math.round(st.gold) + ' | 식량 ' + Math.round(st.food) +
-      ' | 영웅 ' + Object.keys(st.heroes).length +
-      ' | 최고 레벨 ' + Math.max.apply(null, Object.values(st.heroes).map(h => h.lv)) +
-      ' | 유물 ' + st.relics.length + ' | 손님 ' + st.stats.guests
-    );
+assert.ok(Number.isFinite(hours) && hours > 0);
+const seen = new Set();
+for (let elapsed = 0; elapsed <= hours * 60; elapsed++) {
+  const minute = (18 * 60 + elapsed) % 1440;
+  const mix = skyMix(minute);
+  assert.ok(PHASES[mix.from] && PHASES[mix.to] && mix.t >= 0 && mix.t <= 1);
+  seen.add(PHASES[mix.to].name);
+  const {sun, moon} = celestial(minute);
+  assert.ok(sun.up || moon.up);
+  for (const body of [sun, moon]) {
+    assert.ok(body.x >= 0 && body.x <= 1 && body.y >= 0 && body.y <= 1);
   }
 }
-console.log(rows.join('\n'));
-
-const code = api.exportCode();
-console.log('백업 코드 왕복:', api.importCode(code) ? '성공' : '실패');
+console.log(hours + '시간 풍경 확인: ' + [...seen].join(', '));
