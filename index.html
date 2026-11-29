@@ -78,14 +78,18 @@ textarea{width:100%;background:#0d1327;color:var(--ink);border:1px solid var(--l
 #world .grass{background-position:0 0}
 #world .grass.gust{animation:gust 2.4s steps(24,jump-none) 1}
 @keyframes gust{from{background-position-y:0}to{background-position-y:var(--gend)}}
-#world .inn{position:absolute;left:0;top:0}
+#world .inn{position:absolute}
+#world .inn>.tent,#world .inn>.bld{inset:0;width:100%;height:100%}
 #world .tent{background-repeat:no-repeat;animation:tent 1.2s steps(12) infinite}
 @keyframes tent{from{background-position-y:0}to{background-position-y:var(--tend)}}
-#world .bld{position:absolute}
-#world .bld svg{width:100%;height:100%;display:block}
+#world .bld{position:absolute;display:block}
+#world .inn:has(.bld){pointer-events:none}
+#world .bld>*{pointer-events:visiblePainted}
 body.page #world{visibility:hidden}
 /* ---- shell: home shows the world with the soil as the info panel; other tabs are full pages ---- */
 #app{position:relative;z-index:1;background:none}
+body.home #app{pointer-events:none}
+body.home #app>#top,body.home #app>#view,body.home #app>#tabs{pointer-events:auto}
 #top{position:relative;z-index:2;background:rgba(9,12,30,.55);border-bottom:2px solid rgba(255,255,255,.08)}
 body.page #top{background:#18110c;border-bottom:3px solid #6a4528}
 #tabs{position:relative;z-index:2;margin-top:auto;background:#1c140d;border-top:3px solid #6a4528;gap:6px;padding:6px 8px calc(6px + env(safe-area-inset-bottom))}
@@ -197,7 +201,7 @@ ul.plain li::before{content:"·";color:var(--lantern);margin-right:7px}
 </style>
 </head>
 <body>
-<div id="world" aria-hidden="true"></div>
+<div id="world"></div>
 <div id="app">
   <header id="top">
     <div class="brandrow"><div class="brand">모량여관</div><span id="app-version"></span></div>
@@ -685,7 +689,10 @@ function buildWorld(){
   const ground=mk('div','wide ground','top:'+off+'px;height:800px;background-image:url(img/ground.webp)');
   const soil=mk('div','wide','top:'+(800+off)+'px;height:3000px;background:'+WORLD.groundBottom);
   const grass=mk('div','wide grass','top:'+(WORLD.grass.y+off)+'px;height:'+gh+'px;background-image:url('+WORLD.grass.src+');background-size:1280px '+(gh*WORLD.grass.frames)+'px;--gend:'+(-gh*(WORLD.grass.frames-1))+'px');
-  const inn=mk('div','inn');
+  const inn=mk('button','inn');
+  inn.type='button';inn.dataset.act='inn-panel';
+  inn.setAttribute('aria-label','여관 확장');inn.setAttribute('aria-haspopup','dialog');
+  for(const layer of [skyBg,fxA,cel,fxB,ground,soil,grass])layer.setAttribute('aria-hidden','true');
   cam.append(skyBg,fxA,cel,fxB,ground,soil,grass,inn);
   root.appendChild(cam);
   W={cam,ph,ground,soil,grass,inn,innKey:''};
@@ -696,11 +703,12 @@ function setInnArt(){
   if(!W)return;const k=innKey();if(k===W.innKey)return;W.innKey=k;
   const a=INN_ART[state.inn];W.inn.innerHTML='';
   if(a){
-    ['day','moon'].forEach(v=>W.inn.appendChild(mk('div','tent '+v,'left:'+(640-a.w/2)+'px;top:'+(INN_BASE-a.h)+'px;width:'+a.w+'px;height:'+a.h+'px;background-image:url('+a[v]+');background-size:'+a.w+'px '+(a.h*a.frames)+'px;--tend:'+(-a.h*a.frames)+'px')));
+    Object.assign(W.inn.style,{left:(640-a.w/2)+'px',top:(INN_BASE-a.h)+'px',width:a.w+'px',height:a.h+'px'});
+    ['day','moon'].forEach(v=>W.inn.appendChild(mk('span','tent '+v,'background-image:url('+a[v]+');background-size:'+a.w+'px '+(a.h*a.frames)+'px;--tend:'+(-a.h*a.frames)+'px')));
     W.tentMoon=W.inn.querySelector('.tent.moon');
   }else{
-    const box=mk('div','bld','left:'+(640-180*2.6)+'px;top:'+(590-142*2.6)+'px;width:'+(360*2.6)+'px;height:'+(170*2.6)+'px');
-    box.innerHTML=bldSVG();W.inn.appendChild(box);W.tentMoon=null;
+    Object.assign(W.inn.style,{left:(640-180*2.6)+'px',top:(590-142*2.6)+'px',width:(360*2.6)+'px',height:(170*2.6)+'px'});
+    W.inn.innerHTML=bldSVG();W.tentMoon=null;
   }
   applySky(nowMinute());
 }
@@ -776,14 +784,14 @@ function nextBenefits(){
   GUESTS.forEach(g=>{if(g.unlock===L)a.push('새 손님: '+g.list.map(x=>x[0]).join(', '));});
   return a;
 }
+function innUpgradeContent(){
+  const L=state.inn,c=innCost(L);
+  if(L>=MAX_INN)return '<p class="mut">여관이 최고 레벨에 도달했어요.</p>';
+  const chips=['gold','wood','ore'].filter(k=>c[k]>0).map(k=>'<span class="cost '+(state[k]>=c[k]?'ok':'no')+'" data-need="'+k+'" data-v="'+c[k]+'">'+ICO[k]+'<span data-have="'+k+'">'+fmt(state[k])+'</span>/'+fmt(c[k])+'</span>').join('');
+  return '<div class="cost-row">'+chips+'</div><ul class="plain">'+nextBenefits().map(t=>'<li>'+esc(t)+'</li>').join('')+'</ul><button class="btn" data-act="upgrade"'+(canUpgrade()?'':' disabled')+'>Lv '+(L+1)+'로 확장하기</button>';
+}
 function viewInn(){
-  const L=state.inn,max=L>=MAX_INN,c=innCost(L);
-  let up;
-  if(max)up='<p class="mut">여관이 최고 레벨에 도달했어요.</p>';
-  else{
-    const chips=['gold','wood','ore'].filter(k=>c[k]>0).map(k=>'<span class="cost '+(state[k]>=c[k]?'ok':'no')+'" data-need="'+k+'" data-v="'+c[k]+'">'+ICO[k]+'<span data-have="'+k+'">'+fmt(state[k])+'</span>/'+fmt(c[k])+'</span>').join('');
-    up='<div class="cost-row">'+chips+'</div><ul class="plain">'+nextBenefits().map(t=>'<li>'+esc(t)+'</li>').join('')+'</ul><button class="btn" data-act="upgrade"'+(canUpgrade()?'':' disabled')+'>Lv '+(L+1)+'로 확장하기</button>';
-  }
+  const L=state.inn;
   const guests=state.guests.length?'<div class="guests">'+state.guests.map(guestCard).join('')+'</div>':'<p class="mut">손님을 기다리는 중이에요…</p>';
   let cod='';
   GUESTS.forEach((t,i)=>{
@@ -791,7 +799,7 @@ function viewInn(){
     cod+='<div class="tier-h">'+'★'.repeat(i+1)+' <span class="mut">'+(open?'':'여관 Lv '+t.unlock+'부터')+'</span></div><div class="codex">'+t.list.map(x=>{const n=state.seen[x[0]]||0;return n?'<div class="cx"><b style="font-weight:400">'+esc(x[0])+'</b><span class="mut">'+n+'번 방문</span></div>':'<div class="cx lock"><span>???</span><span class="mut">아직 못 만남</span></div>';}).join('')+'</div>';
   });
   return '<section class="card"><div class="row"><h2>손님</h2><span class="mut">방 '+state.guests.length+' / '+roomCap()+' · 손님 팁 ×'+tipMult().toFixed(2)+'</span></div>'+guests+'</section>'
-   +'<section class="card"><h2>여관 확장</h2>'+up+'</section>'
+   +'<section class="card"><h2>여관 확장</h2>'+innUpgradeContent()+'</section>'
    +'<section class="card"><h2>손님 도감</h2>'+cod+'</section>';
 }
 function rlabel(r){
@@ -879,7 +887,10 @@ function openModal(html){
   l.innerHTML='<div class="back" data-act="close"></div><div class="sheet" role="dialog" aria-modal="true">'+html+'<button class="btn ghost" data-act="close">닫기</button></div>';
   l.hidden=false;
 }
-function closeModal(){const l=$('#layer');l.hidden=true;l.innerHTML='';}
+function closeModal(){
+  const l=$('#layer');l.hidden=true;l.innerHTML='';
+  if($('#world').inert){$('#app').inert=false;$('#world').inert=false;W.inn.focus();}
+}
 function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('show');clearTimeout(toast._t);toast._t=setTimeout(()=>e.classList.remove('show'),2200);}
 function membersModal(i){
   const p=state.parties[i];
@@ -936,6 +947,14 @@ function updateDyn(){
   RES.forEach(k=>{const e=$('#r-'+k);if(e)e.textContent=fmt(state[k]);});
   if(tab==='inn'){
     state.guests.forEach(g=>{const b=document.querySelector('[data-gbar="'+g.id+'"]');if(b)b.style.width=Math.max(0,100*(1-g.left/g.total))+'%';});
+    const panelButton=$('#layer [data-act="upgrade"]');
+    if(panelButton){
+      panelButton.disabled=!canUpgrade();
+      $('#layer').querySelectorAll('[data-need]').forEach(chip=>{
+        const enough=state[chip.dataset.need]>=Number(chip.dataset.v);
+        chip.classList.toggle('ok',enough);chip.classList.toggle('no',!enough);
+      });
+    }
     document.querySelectorAll('[data-have]').forEach(e=>{e.textContent=fmt(state[e.dataset.have]);});
   }
   if(tab==='quest'){
@@ -976,7 +995,13 @@ document.addEventListener('click',function(e){
   const act=b.dataset.act,i=+b.dataset.i,id=b.dataset.id;
   switch(act){
    case 'close':closeModal();break;
-   case 'upgrade':if(upgradeInn()){toast('여관이 Lv '+state.inn+'가 됐어요!');render();placeCamera(true);}break;
+   case 'inn-panel':
+    openModal('<h2 id="inn-panel-title">여관 확장 · Lv '+state.inn+'</h2>'+innUpgradeContent());
+    $('#layer .sheet').setAttribute('aria-labelledby','inn-panel-title');
+    $('#app').inert=true;$('#world').inert=true;
+    $('#layer button:not(:disabled)').focus();
+    break;
+   case 'upgrade':if(upgradeInn()){closeModal();toast('여관이 Lv '+state.inn+'가 됐어요!');render();placeCamera(true);}break;
    case 'recruit':{const r=recruit();if(r){recruitModal(r);render();}break;}
    case 'hero':heroModal(id);break;
    case 'members':membersModal(i);break;
