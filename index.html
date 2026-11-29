@@ -79,7 +79,6 @@ textarea{width:100%;background:#0d1327;color:var(--ink);border:1px solid var(--l
 #world .grass.gust{animation:gust 2.4s steps(24,jump-none) 1}
 @keyframes gust{from{background-position-y:0}to{background-position-y:var(--gend)}}
 #world .inn{position:absolute}
-#world .upgrade-spark{position:absolute;top:590px;width:7px;height:7px;background:#ffe9a3;box-shadow:0 0 0 2px #b86b25;pointer-events:none}
 #world .inn>.tent,#world .inn>.bld{inset:0;width:100%;height:100%}
 #world .tent{background-repeat:no-repeat;animation:tent 1.2s steps(12) infinite}
 @keyframes tent{from{background-position-y:0}to{background-position-y:var(--tend)}}
@@ -718,25 +717,6 @@ function setInnArt(){
   }
   applySky(nowMinute());
 }
-function playUpgradeEffect(){
-  if(!W||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
-  const art=innArtSize(state.inn);
-  for(let i=0;i<10;i++){
-    const side=i%2===0?-1:1;
-    const spread=Math.floor(i/2)/4;
-    const spark=mk('span','upgrade-spark');
-    spark.style.left=(640+side*art.w*(0.21+0.27*spread))+'px';
-    spark.setAttribute('aria-hidden','true');
-    W.cam.appendChild(spark);
-    const rise=art.h*(0.28+0.24*(1-spread));
-    const animation=spark.animate([
-      {opacity:0,transform:'translate(0,0)'},
-      {opacity:1,offset:0.2},
-      {opacity:0,transform:'translate('+(side*22)+'px,'+(-rise)+'px)'}
-    ],{duration:700,delay:i*30,easing:'ease-out',fill:'both'});
-    animation.onfinish=()=>spark.remove();
-  }
-}
 function placeCamera(animate){
   if(!W)return;
   const vw=innerWidth,vh=innerHeight,tb=$('#tabs').offsetHeight;
@@ -1035,7 +1015,7 @@ document.addEventListener('click',function(e){
     $('#app').inert=true;$('#world').inert=true;
     $('#layer button:not(:disabled)').focus();
     break;
-   case 'upgrade':if(upgradeInn()){closeModal();toast('여관이 Lv '+state.inn+'가 됐어요!');render();placeCamera(true);playUpgradeEffect();}break;
+   case 'upgrade':if(upgradeInn()){closeModal();toast('여관이 Lv '+state.inn+'가 됐어요!');render();placeCamera(true);}break;
    case 'recruit':{const r=recruit();if(r){recruitModal(r);render();}break;}
    case 'hero':heroModal(id);break;
    case 'members':membersModal(i);break;
