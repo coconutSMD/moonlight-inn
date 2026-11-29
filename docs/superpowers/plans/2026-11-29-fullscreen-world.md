@@ -34,8 +34,8 @@
 - 저장 키 `moonlight-inn-v1`, `state.v === 1` 그대로. 새 저장 필드 없음.
 - `LOGIC` 구역(`// ===== LOGIC START =====` ~ `LOGIC END`)에 `document`/`window` 금지.
 - 시간대(분): 새벽 240, 동틀녘 360, 아침 420, 점심 660, 노을 990, 저녁 1110, 밤 1260(자정을 넘어 다음 날 240까지). 경계 전환은 앞뒤 30분, 단 360·420 경계는 앞뒤 20분.
-- 1레벨 천막 높이 = 화면 높이 × 0.36. 풀 윗면 = 화면 높이 × 0.60. 좌우 여백 = 화면 너비 × 0.08씩. 배율 변경 애니메이션 1.5초.
-- 세계 좌표: `bg.webp` 1px = 1. 풀 윗면 y=590, 흙 패널 윗변 y≈612. 천막 세계 크기 435×347.
+- 1레벨 텐트 높이 = 화면 높이 × 0.26(가로 화면에서는 배율이 `화면너비/1280`을 넘지 않음). 풀 윗면 = 화면 높이 × 0.60. 좌우 여백 = 화면 너비 × 0.08씩. 배율 변경 애니메이션 1.5초.
+- 세계 좌표: `bg.webp` 1px = 1. 풀 윗면 y=590, 흙 패널 윗변 y≈612. 텐트 세계 크기 320×256(시트 한 장), 보이는 높이 252.
 - 바람: `GUST_EVERY = 7000`ms, 한 번 2.4초, `steps(24, jump-none)`.
 - 버튼 44px 이상, `alert/confirm/prompt` 금지, 화면 문구는 짧은 한국어.
 - 버전 `GAME_VERSION = '2.0'`, GitHub 릴리스 `v2.0`.
@@ -78,9 +78,9 @@
   - `PHASES`: `[{id:'dawn',name:'새벽',start:240},{id:'daybreak',name:'동틀녘',start:360},{id:'morning',name:'아침',start:420},{id:'noon',name:'점심',start:660},{id:'sunset',name:'노을',start:990},{id:'evening',name:'저녁',start:1110},{id:'night',name:'밤',start:1260}]`
   - `fadeAt(start)` → 분. 360·420이면 20, 아니면 30.
   - `skyMix(minute: number 0–1440)` → `{from: number, to: number, t: number}` (PHASES 인덱스, t는 0–1, 전환 구간 밖이면 `from===to`, `t=0`)
-  - `camScale(viewW, viewH, artW, artH, topBarH)` → number. `s1 = 0.36*viewH/347`; 결과 `= min(s1, viewW*0.84/artW, (0.60*viewH - topBarH - 8)/artH)`
+  - `camScale(viewW, viewH, artW, artH, topBarH)` → number. `s1 = 0.26*viewH/252`, 가로 화면(viewW≥viewH)이면 `s1 = min(s1, viewW/1280)`; 결과 `= min(s1, viewW*0.84/artW, (0.60*viewH - topBarH - 8)/artH)`
   - `celestial(minute)` → 해·달의 호 위 위치(스펙 17.1). 화면 좌표로 바꾸는 것은 Task 5.
-  - `innArtSize(level)` → `{w, h}` 세계 px. 1레벨은 `{w:435,h:347}`. 그림 없는 레벨은 코드 건물: `w=(150+min(level,20)*4+40)*2.6`, `h=(34*층수+34)*2.6` (층수는 지금 `bldSVG`와 같은 규칙: 1 + (L≥6) + (L≥12) + (L≥18)).
+  - `innArtSize(level)` → `{w, h}` 세계 px. 1레벨은 `{w:320,h:256}`. 그림 없는 레벨은 코드 건물: `w=(150+min(level,20)*4+40)*2.6`, `h=(34*층수+34)*2.6` (층수는 지금 `bldSVG`와 같은 규칙: 1 + (L≥6) + (L≥12) + (L≥18)).
 
 - [ ] **Step 1: 실패하는 테스트 작성** — `tools/test-world.js`에 `assert` 로:
   - `skyMix(960)` → `{from:3,to:3,t:0}` (16:00 점심만)
@@ -91,10 +91,11 @@
   - `skyMix(390)` → `{from:1,to:1,t:0}` (동틀녘만)
   - `night spans midnight`: `skyMix(1430)` → `{from:6,to:6,t:0}`, `skyMix(10)` → `{from:6,to:6,t:0}`, `skyMix(230)` → `from:6,to:0,t≈0.2593`, `skyMix(250)` → `from:6,to:0,t≈0.7407`, `skyMix(300)` → `{from:0,to:0,t:0}`
   - `celestial(minute)` → `{sun:{x,y,up}, moon:{x,y,up}}` (x: 0=동쪽 끝, 1=서쪽 끝, y: 0=지평선, 1=가장 높이, up: 떠 있는지). 해: `celestial(360).sun` = `{x:0,y:0,up:true}`, `celestial(735).sun.x`=0.5·`y`=1, `celestial(1110).sun` = `{x:1,y:0}`, `celestial(1200).sun.up`=false. 달: `celestial(1110).moon.x`=0, `celestial(15).moon` ≈ `{x:0.5,y:1}`, `celestial(360).moon.x`=1, `celestial(720).moon.up`=false. 높이는 `y=sin(πx)`.
-  - `camScale(1180,820,435,347,96)` ≈ 0.8507
-  - `camScale(390,844,435,347,96)` = `390*0.84/435` (폰 세로는 너비가 제한)
-  - 부지가 화면보다 넓으면 물러남: `camScale(1180,820,1600,700,96)` ≈ `1180*0.84/1600` (≈0.6195, 1레벨 0.8507보다 작음)
-  - 코드 건물은 부지가 화면 안이라 1레벨 배율 유지: `camScale(1180,820,innArtSize(14).w,innArtSize(14).h,96)` ≈ 0.8507
+  - `camScale(1180,820,320,256,96)` ≈ 0.8460 (=0.26×820/252)
+  - `camScale(1000,750,320,256,96)` ≈ 0.7738 (=0.26×750/252, 1000/1280=0.78보다 작음)
+  - `camScale(844,390,320,256,96)` ≈ 0.4024 (폰 가로)
+  - 부지가 화면보다 넓으면 물러남: `camScale(1180,820,1600,700,96)` ≈ `1180*0.84/1600` (≈0.6195, 1레벨 0.8460보다 작음)
+  - 코드 건물은 부지가 화면 안이라 1레벨 배율 유지: `camScale(1180,820,innArtSize(14).w,innArtSize(14).h,96)` ≈ 0.8460
 - [ ] **Step 2:** `node tools/test-world.js` → 실패("skyMix is not defined").
 - [ ] **Step 3:** 위 함수 구현. `skyMix`는 각 경계 b의 구간 `[b-f, b+f)`에 들면 `u=(m-(b-f))/(2f)`, `t=u*u*(3-2u)`(smoothstep). 240보다 이른 시각(00:00–03:59)은 m+1440으로 보고 밤(1260 시작)에 속한다.
 - [ ] **Step 4:** `node tools/test-world.js` → `world OK`. `node tools/sim.js --check`, `node tools/sim.js 8` → 기존과 같은 결과.
@@ -111,12 +112,12 @@
   - DOM: `#world > #cam > (.sky.a, .sky.b, .ground, .grass, .inn)`; `#world`는 `#app` 안 맨 뒤 레이어로 한 번만 생성.
   - `buildWorld()` — 처음 한 번 레이어 생성
   - `placeCamera(animate: boolean)` — 화면 크기와 `state.inn`으로 `camScale` 계산, `#cam`에 `transform: translate(x,y) scale(s)` 적용(풀 윗면 y=590이 화면 높이 60%, 가로 가운데). `animate`면 1.5초 전환.
-  - `setInnArt()` — `.inn`에 레벨 그림(`INN_ART[level]`, 값 `{src,w,h}`) 또는 `bldSVG()`를 넣음. 바닥을 y=590(천막은 v1.6처럼 약간 묻히게 y≈604)에 맞춤.
-  - `INN_ART = {1:{src:'inn-1.webp',w:435,h:347}}`
+  - `setInnArt()` — `.inn`에 레벨 그림(`INN_ART[level]`, 값 `{src,w,h}`) 또는 `bldSVG()`를 넣음. 바닥을 y=590에 맞춤(텐트는 4px 정도 풀에 묻히게).
+  - `INN_ART = {1:{day:'tent-day.webp',moon:'tent-moon.webp',frames:12,w:320,h:256}}` (Task 1이 `art/tent/`의 시트를 절반 크기 WebP로 변환)
 
 - [ ] **Step 1:** 기존 `.card.scene`·`sceneHTML`·`sceneKey`와 `render()`의 장면 유지 코드를 지우고, `buildWorld()`/`placeCamera()`/`setInnArt()`로 대체. 하늘 레이어는 세계 좌표에서 아래끝 y=590, 가로 가운데, 바탕색으로 시간대 대표색(하늘 그림 맨 위 줄 평균색)을 깔아 그림 바깥과 로딩 실패를 덮는다. 땅 `.ground`는 `background: url(ground.webp) repeat-x`, 그 아래는 흙 바탕색으로 화면 끝까지. 풀 `.grass`는 Task 1이 출력한 top offset에 `repeat-x`, v1.7의 `gust` 애니메이션과 `gust()` 그대로. 모든 레이어 `image-rendering: pixelated`(여관 그림 제외).
 - [ ] **Step 2:** `window` `resize`·`orientationchange`에서 `placeCamera(false)`. 여관 확장(`upgrade`) 성공 시 `setInnArt()` 후 `placeCamera(true)`.
-- [ ] **Step 3:** 확인: 로컬 서버(`python -m http.server 8765 --bind 127.0.0.1`)를 열고 1180×820에서 천막 높이/화면 높이 ≈ 0.36, 풀 윗면 ≈ 화면 60%, 가로 스크롤 없음(`scrollWidth === innerWidth`). 저장 레벨을 5, 14로 바꿔(로컬 미리보기에서만) 건물이 화면 안에 들어오고 상단 줄에 안 가리는지 확인.
+- [ ] **Step 3:** 확인: 로컬 서버(`python -m http.server 8765 --bind 127.0.0.1`)를 열고 1180×820에서 텐트 높이/화면 높이 ≈ 0.26, 풀 윗면 ≈ 화면 60%, 가로 스크롤 없음(`scrollWidth === innerWidth`). 저장 레벨을 5, 14로 바꿔(로컬 미리보기에서만) 건물이 화면 안에 들어오고 상단 줄에 안 가리는지 확인.
 - [ ] **Step 4:** 확인: 하늘·땅 파일 이름을 잠시 틀리게 해서 대표색과 `bg.webp` 땅으로 대체되는지 확인 후 원복.
 - [ ] **Step 5:** `node tools/sim.js --check`. Commit `Build the persistent world layers and level camera`.
 
