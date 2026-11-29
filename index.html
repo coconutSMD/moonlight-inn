@@ -145,6 +145,15 @@ ul.plain li::before{content:"·";color:var(--lantern);margin-right:7px}
 #toast.show{opacity:1}
 /* Phones: keep content clear of notches/rounded corners in landscape. */
 #app{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}
+/* Tablets: one header row, pushed down past the iPadOS status-bar blur band. */
+@media (min-width:700px) and (min-height:501px){
+  #top{display:flex;align-items:center;gap:16px;padding:calc(env(safe-area-inset-top) + 28px) 24px 12px}
+  .brandrow{display:contents}
+  .brand{order:0}
+  .res{order:1;flex:1;margin-top:0}
+  .innlv{order:2}
+  .chip{font-size:14px;padding:4px 11px 4px 8px}
+}
 /* Short screens (phone held sideways): one-line header, slim tab bar. */
 @media (max-height:500px){
   #top{padding-top:calc(env(safe-area-inset-top) + 6px);padding-bottom:6px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
@@ -465,7 +474,7 @@ function importCode(code){
 
 // ===== UI START =====
 // Bump on every published update; matches the GitHub release tag (v + this).
-const GAME_VERSION='1.4';
+const GAME_VERSION='1.5';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function fmt(n){
