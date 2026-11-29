@@ -43,11 +43,6 @@ textarea{width:100%;background:#0d1327;color:var(--ink);border:1px solid var(--l
 .chip svg{width:15px;height:15px;flex:none}
 #view{flex:1;min-height:0;overflow-y:auto;padding:12px 16px 24px;display:flex;flex-direction:column;gap:12px;-webkit-overflow-scrolling:touch}
 #view>*{flex:none}
-#tabs{display:grid;grid-template-columns:repeat(5,1fr);border-top:1px solid var(--line);background:#0e1426;padding-bottom:env(safe-area-inset-bottom)}
-#tabs button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 0 7px;font-size:11.5px;color:var(--mute);position:relative;min-height:54px}
-#tabs svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
-#tabs button[aria-selected=true]{color:var(--lantern)}
-#tabs button[aria-selected=true]::before{content:"";position:absolute;top:0;left:30%;right:30%;height:2px;background:var(--lantern);border-radius:0 0 2px 2px}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:10px}
 .card h2{font:18px/1.3 var(--display);font-weight:400}
 .row{display:flex;align-items:center;justify-content:space-between;gap:10px}
@@ -105,10 +100,50 @@ body.home #app{pointer-events:none}
 body.home #app>#top,body.home #app>#view,body.home #app>#tabs{pointer-events:auto}
 #top{position:relative;z-index:2;background:rgba(9,12,30,.55);border-bottom:2px solid rgba(255,255,255,.08)}
 body.page #top{background:#18110c;border-bottom:3px solid #6a4528}
-#tabs{position:relative;z-index:2;margin-top:auto;background:#1c140d;border-top:3px solid #6a4528;gap:6px;padding:6px 8px calc(6px + env(safe-area-inset-bottom))}
-#tabs button{background:#3b2a1c;border:3px solid #8a5a32;border-radius:4px;color:#f6e7b0;min-height:50px}
-#tabs button[aria-selected=true]{background:#8a5a32;color:#fff}
-#tabs button[aria-selected=true]::before{display:none}
+/* The center of the wood and brass frames tiles to fit each screen. */
+#tabs{
+  --menu-sprite:48px;
+  position:relative;z-index:2;isolation:isolate;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));flex:none;
+  margin:auto calc(0px - env(safe-area-inset-right)) 0 calc(0px - env(safe-area-inset-left));
+  padding:9px max(16px,env(safe-area-inset-left),env(safe-area-inset-right)) calc(9px + env(safe-area-inset-bottom));
+  background:#382317;
+}
+#tabs::before,#tabs button[aria-current="page"]::before{
+  content:"";position:absolute;inset:0;pointer-events:none;image-rendering:pixelated;
+}
+#tabs::before{z-index:-1;border-image:url(img/menu/frame.webp) 18 24 fill / 18px 24px / 0 repeat}
+#tabs button{
+  position:relative;isolation:isolate;display:flex;align-items:center;justify-content:center;gap:4px;
+  height:54px;min-width:0;padding:0;color:#f7dfb5;font:25px/1.1 SignHeading,sans-serif;
+}
+#tabs button[aria-current="page"]::before{z-index:-1;inset:0 2px;border-image:url(img/menu/selection.webp) 12 fill / 12px / 0 repeat}
+#tabs button+button::after{content:"";position:absolute;left:-1px;top:6px;bottom:6px;width:1px;background:#b5874a;box-shadow:1px 0 #55361d}
+#tabs button:focus-visible{outline:2px solid #fff2b8;outline-offset:-5px}
+#tabs button i,#tabs button span{
+  display:block;flex:none;width:var(--menu-sprite);height:var(--menu-sprite);
+  background-image:url(img/menu/tabs.webp);background-size:500% 300%;background-repeat:no-repeat;
+  background-position-x:var(--menu-x);image-rendering:pixelated;
+}
+#tabs button i{background-position-y:0%}
+#tabs button span{background-position-y:50%;font-size:0}
+#tabs button[aria-current="page"] span{background-position-y:100%}
+@media(max-width:600px){
+  #tabs{--menu-sprite:32px;padding-inline:max(8px,env(safe-area-inset-left),env(safe-area-inset-right))}
+  #tabs button{flex-direction:column;gap:0}
+  #tabs button span{margin-top:-6px}
+}
+@media(max-height:500px){
+  #tabs{--menu-sprite:36px;padding-top:5px;padding-bottom:calc(5px + env(safe-area-inset-bottom))}
+  #tabs button{min-height:44px;height:44px}
+}
+@media(max-width:600px) and (max-height:500px){
+  #tabs{--menu-sprite:28px}
+  #tabs button{height:50px}
+}
+@media(forced-colors:active){
+  #tabs button span{width:auto;height:auto;margin:0;background:none;font:18px SignHeading,sans-serif}
+  #tabs button[aria-current="page"]{outline:2px solid Highlight;outline-offset:-3px}
+}
 body.home #view{position:fixed;left:0;right:0;top:var(--soil-top);bottom:var(--tabs-h);padding:10px 16px 14px;background:linear-gradient(180deg,rgba(28,19,12,0) 0,rgba(28,19,12,.35) 24px)}
 body.home #view .card{background:rgba(24,15,9,.62);border:2px solid #6a4528;border-radius:6px}
 body.home #view .guest,body.home #view .cx{background:rgba(255,236,200,.07)}
@@ -256,8 +291,6 @@ ul.plain li::before{content:"·";color:var(--lantern);margin-right:7px}
   #top{padding-top:calc(env(safe-area-inset-top) + 6px);padding-bottom:6px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
   .brand{font-size:18px}
   .res{margin-top:0}
-  #tabs button{flex-direction:row;justify-content:center;gap:6px;min-height:44px;padding:0;font-size:12.5px}
-  #tabs svg{width:20px;height:20px}
   #toast{bottom:calc(56px + env(safe-area-inset-bottom))}
 }
 @media (prefers-reduced-motion:reduce){.bar>i{transition:none}#toast{transition:none}#world .drift,#world .tent{animation:none}}
@@ -643,14 +676,8 @@ const ICO={
  herb:'<svg viewBox="0 0 16 16"><path d="M3 13C3 6 8 3 14 3c0 6-3 10-9 10z" fill="#6bbf59"/><path d="M4 12L10 6" stroke="#2f7a3b" stroke-width="1.2"/></svg>',
  ore:'<svg viewBox="0 0 16 16"><path d="M8 1l6 5-3 8H5L2 6z" fill="#7fb7d9"/><path d="M2 6h12M8 1l-2 5 2 8 2-8z" stroke="#d9efff" stroke-width=".8" fill="none"/></svg>'
 };
-const TABI={
- inn:'<svg viewBox="0 0 20 20"><path d="M3 10l7-6 7 6M5 9v7h10V9M9 16v-4h2v4"/></svg>',
- quest:'<svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="7"/><path d="M12.6 7.4l-1.6 4-4 1.6 1.6-4z"/></svg>',
- hero:'<svg viewBox="0 0 20 20"><circle cx="10" cy="7" r="3"/><path d="M4 17c0-4 3-6 6-6s6 2 6 6"/></svg>',
- relic:'<svg viewBox="0 0 20 20"><path d="M5 4h10l3 4-8 9-8-9z"/><path d="M2 8h16M7 4l3 13M13 4l-3 13"/></svg>',
- log:'<svg viewBox="0 0 20 20"><path d="M5 3h10v14H5zM8 7h4M8 10h4M8 13h3"/></svg>'
-};
-const TABS=[['inn','여관'],['quest','모험'],['hero','영웅'],['relic','유물'],['log','기록']];
+// Same column order as the pixel-art sheet. Rows are icons, light titles, dark titles.
+const TABS=[['quest','모험'],['hero','영웅'],['inn','여관'],['log','기록'],['settings','설정']];
 
 /* ---- pixel sprite: 16x20 grid, gear changes with tier ---- */
 const SIL={skin:'#0d1226',hair:'#0d1226',style:0,outfit:'#0d1226',trim:'#0d1226',weapon:'none',cape:'#0d1226'};
@@ -1092,13 +1119,16 @@ function viewLog(){
   const logs=state.log.length?state.log.map(e=>'<li class="lg '+e.kind+'"><span>'+esc(e.text)+'</span><time>'+ago(state.t-e.t)+'</time></li>').join(''):'<li class="mut">아직 기록이 없어요.</li>';
   return '<section class="card"><h2>누적 기록</h2><div class="kv"><span>모험 횟수</span><span>'+st.adv+'회 (대성공 '+st.great+')</span><span>방문 손님</span><span>'+st.guests+'명</span><span>손님에게 번 골드</span><span>'+fmt(st.earned)+'</span><span>영웅 모집</span><span>'+st.pulls+'회</span></div></section>'
    +'<section class="card"><h2>여관 일지</h2><ul class="loglist">'+logs+'</ul></section>'
-   +'<section class="card"><h2>백업</h2><p class="mut">저장은 이 기기의 브라우저에 자동으로 돼요. 다른 기기로 옮기거나 안전하게 보관하려면 코드를 복사해 두세요.</p>'
-   +'<textarea id="code" readonly rows="3" placeholder="아래 버튼을 누르면 코드가 여기에 나와요"></textarea><button class="btn ghost sm" data-act="export">코드 만들기 · 복사</button>'
-   +'<textarea id="import" rows="3" placeholder="백업 코드를 여기에 붙여 넣으세요"></textarea><button class="btn ghost sm" data-act="import">코드로 불러오기</button>'
-   +'<button class="btn ghost sm" data-act="reset">처음부터 다시 시작</button></section>'
+   +saveSettings('백업');
+}
+function saveSettings(title){
+  return '<section class="card"><h2>'+title+'</h2><p class="mut">저장은 이 기기의 브라우저에 자동으로 돼요. 다른 기기로 옮기거나 안전하게 보관하려면 코드를 복사해 두세요.</p>'
+   +'<textarea id="code" readonly rows="3" placeholder="아래 버튼을 누르면 코드가 여기에 나와요"></textarea><button class="btn ghost" data-act="export">코드 만들기 · 복사</button>'
+   +'<textarea id="import" rows="3" placeholder="백업 코드를 여기에 붙여 넣으세요"></textarea><button class="btn ghost" data-act="import">코드로 불러오기</button>'
+   +'<button class="btn ghost" data-act="reset">처음부터 다시 시작</button></section>'
    +'<p class="mut" style="text-align:center">모량여관 버전 '+GAME_VERSION+'</p>';
 }
-const VIEWS={inn:viewInn,quest:viewQuest,hero:viewHero,relic:viewRelic,log:viewLog};
+const VIEWS={inn:viewInn,quest:viewQuest,hero:viewHero,relic:viewRelic,log:viewLog,settings:()=>saveSettings('설정')};
 
 /* ---- modals ---- */
 function openModal(html,innDialog=false){
@@ -1155,6 +1185,7 @@ function sigOf(){
   if(tab==='quest')return state.inn+'|'+state.parties.map(p=>[p.running,p.members.join(','),p.zone,p.auto,p.last?p.last.t:0].join(':')).join('|');
   if(tab==='hero')return [state.inn,state.gold>=recruitCost(),Object.keys(state.heroes).map(id=>id+state.heroes[id].lv+'.'+state.heroes[id].star+onAdventure(id)).join(',')].join('|');
   if(tab==='relic')return state.relics.length;
+  if(tab==='settings')return 'settings';
   return state.log.length+'|'+(state.log[0]?state.log[0].t:0);
 }
 function render(){
@@ -1162,7 +1193,7 @@ function render(){
   document.body.classList.toggle('home',tab==='inn');document.body.classList.toggle('page',tab!=='inn');
   setInnArt();
   lastSig=sigOf();
-  document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===tab?'true':'false'));
+  document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-current',b.dataset.tab===tab?'page':'false'));
   updateDyn();
 }
 function updateDyn(){
@@ -1279,7 +1310,9 @@ function start(){
   state=s||newState();ensureParties();
   $('#app-version').textContent='v'+GAME_VERSION;
   $('#res').innerHTML=RES.map(k=>'<span class="chip" title="'+RES_N[k]+'">'+ICO[k]+'<span id="r-'+k+'">0</span></span>').join('');
-  $('#tabs').innerHTML=TABS.map(t=>'<button data-tab="'+t[0]+'" aria-selected="false">'+TABI[t[0]]+'<span>'+t[1]+'</span></button>').join('');
+  $('#tabs').innerHTML=TABS.map(([id,label],column)=>
+    '<button type="button" data-tab="'+id+'" style="--menu-x:'+column*25+'%"><i aria-hidden="true"></i><span>'+label+'</span></button>'
+  ).join('');
   const away=Date.now()-(state.lastSeen||Date.now());
   lastTick=Date.now();
   render();buildWorld();
