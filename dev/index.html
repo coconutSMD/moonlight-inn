@@ -43,11 +43,6 @@ textarea{width:100%;background:#0d1327;color:var(--ink);border:1px solid var(--l
 .chip svg{width:15px;height:15px;flex:none}
 #view{flex:1;min-height:0;overflow-y:auto;padding:12px 16px 24px;display:flex;flex-direction:column;gap:12px;-webkit-overflow-scrolling:touch}
 #view>*{flex:none}
-#tabs{display:grid;grid-template-columns:repeat(5,1fr);border-top:1px solid var(--line);background:#0e1426;padding-bottom:env(safe-area-inset-bottom)}
-#tabs button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 0 7px;font-size:11.5px;color:var(--mute);position:relative;min-height:54px}
-#tabs svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
-#tabs button[aria-selected=true]{color:var(--lantern)}
-#tabs button[aria-selected=true]::before{content:"";position:absolute;top:0;left:30%;right:30%;height:2px;background:var(--lantern);border-radius:0 0 2px 2px}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:10px}
 .card h2{font:18px/1.3 var(--display);font-weight:400}
 .row{display:flex;align-items:center;justify-content:space-between;gap:10px}
@@ -80,6 +75,9 @@ textarea{width:100%;background:#0d1327;color:var(--ink);border:1px solid var(--l
 @keyframes gust{from{background-position-y:0}to{background-position-y:var(--gend)}}
 @font-face{font-family:SignHeading;src:url(fonts/heading.ttf) format('truetype');font-display:swap}
 @font-face{font-family:SignCountdown;src:url(fonts/countdown.ttf) format('truetype');font-display:swap}
+@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-3Light.ttf) format('truetype');font-weight:300;font-display:swap}
+@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-4Regular.ttf) format('truetype');font-weight:400;font-display:swap}
+@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-5Medium.ttf) format('truetype');font-weight:500;font-display:swap}
 .build-sign{position:absolute;left:565px;top:533px;width:106px;height:74px;background:url(img/build-sign.webp) center/contain no-repeat;image-rendering:pixelated;text-align:center;pointer-events:none;text-shadow:1px 1px #412e29}
 .build-sign strong,.build-sign small{position:absolute;left:0;width:100%}
 .build-sign strong{top:5px;color:#fff1c6;font:19px/22px SignHeading,sans-serif}
@@ -87,6 +85,8 @@ textarea{width:100%;background:#0d1327;color:var(--ink);border:1px solid var(--l
 .build-sign i{position:absolute;left:14px;top:45px;width:78px;height:8px;border:2px solid #412e29;background:#584333;box-shadow:0 1px #aa8057}
 .build-sign b{display:block;height:100%;background:linear-gradient(#ffe1a0 25%,#dba253 25% 75%,#b98044 75%)}
 #world .inn{position:absolute}
+#world .inn.completing>.tent{visibility:hidden}
+.completion-light{position:absolute;left:-56px;top:-72px;width:432px;height:342px;image-rendering:pixelated;pointer-events:none}
 #world .inn>.tent,#world .inn>.bld{inset:0;width:100%;height:100%}
 #world .tent{background-repeat:no-repeat;animation:tent 1.2s steps(12) infinite}
 @keyframes tent{from{background-position-y:0}to{background-position-y:var(--tend)}}
@@ -100,10 +100,50 @@ body.home #app{pointer-events:none}
 body.home #app>#top,body.home #app>#view,body.home #app>#tabs{pointer-events:auto}
 #top{position:relative;z-index:2;background:rgba(9,12,30,.55);border-bottom:2px solid rgba(255,255,255,.08)}
 body.page #top{background:#18110c;border-bottom:3px solid #6a4528}
-#tabs{position:relative;z-index:2;margin-top:auto;background:#1c140d;border-top:3px solid #6a4528;gap:6px;padding:6px 8px calc(6px + env(safe-area-inset-bottom))}
-#tabs button{background:#3b2a1c;border:3px solid #8a5a32;border-radius:4px;color:#f6e7b0;min-height:50px}
-#tabs button[aria-selected=true]{background:#8a5a32;color:#fff}
-#tabs button[aria-selected=true]::before{display:none}
+/* The center of the wood and brass frames tiles to fit each screen. */
+#tabs{
+  --menu-sprite:48px;
+  position:relative;z-index:2;isolation:isolate;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));flex:none;
+  margin:auto calc(0px - env(safe-area-inset-right)) 0 calc(0px - env(safe-area-inset-left));
+  padding:9px max(16px,env(safe-area-inset-left),env(safe-area-inset-right)) calc(9px + env(safe-area-inset-bottom));
+  background:#382317;
+}
+#tabs::before,#tabs button[aria-current="page"]::before{
+  content:"";position:absolute;inset:0;pointer-events:none;image-rendering:pixelated;
+}
+#tabs::before{z-index:-1;border-image:url(img/menu/frame.webp) 18 24 fill / 18px 24px / 0 repeat}
+#tabs button{
+  position:relative;isolation:isolate;display:flex;align-items:center;justify-content:center;gap:4px;
+  height:54px;min-width:0;padding:0;color:#f7dfb5;font:25px/1.1 SignHeading,sans-serif;
+}
+#tabs button[aria-current="page"]::before{z-index:-1;inset:0 2px;border-image:url(img/menu/selection.webp) 12 fill / 12px / 0 repeat}
+#tabs button+button::after{content:"";position:absolute;left:-1px;top:6px;bottom:6px;width:1px;background:#b5874a;box-shadow:1px 0 #55361d}
+#tabs button:focus-visible{outline:2px solid #fff2b8;outline-offset:-5px}
+#tabs button i,#tabs button span{
+  display:block;flex:none;width:var(--menu-sprite);height:var(--menu-sprite);
+  background-image:url(img/menu/tabs.webp);background-size:500% 300%;background-repeat:no-repeat;
+  background-position-x:var(--menu-x);image-rendering:pixelated;
+}
+#tabs button i{background-position-y:0%}
+#tabs button span{background-position-y:50%;font-size:0}
+#tabs button[aria-current="page"] span{background-position-y:100%}
+@media(max-width:600px){
+  #tabs{--menu-sprite:32px;padding-inline:max(8px,env(safe-area-inset-left),env(safe-area-inset-right))}
+  #tabs button{flex-direction:column;gap:0}
+  #tabs button span{margin-top:-6px}
+}
+@media(max-height:500px){
+  #tabs{--menu-sprite:36px;padding-top:5px;padding-bottom:calc(5px + env(safe-area-inset-bottom))}
+  #tabs button{min-height:44px;height:44px}
+}
+@media(max-width:600px) and (max-height:500px){
+  #tabs{--menu-sprite:28px}
+  #tabs button{height:50px}
+}
+@media(forced-colors:active){
+  #tabs button span{width:auto;height:auto;margin:0;background:none;font:18px SignHeading,sans-serif}
+  #tabs button[aria-current="page"]{outline:2px solid Highlight;outline-offset:-3px}
+}
 body.home #view{position:fixed;left:0;right:0;top:var(--soil-top);bottom:var(--tabs-h);padding:10px 16px 14px;background:linear-gradient(180deg,rgba(28,19,12,0) 0,rgba(28,19,12,.35) 24px)}
 body.home #view .card{background:rgba(24,15,9,.62);border:2px solid #6a4528;border-radius:6px}
 body.home #view .guest,body.home #view .cx{background:rgba(255,236,200,.07)}
@@ -188,6 +228,56 @@ ul.plain li::before{content:"·";color:var(--lantern);margin-right:7px}
 .pick .gi{flex:1}
 #toast{position:fixed;left:50%;bottom:calc(76px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#0b1020;border:1px solid var(--line);padding:8px 16px;border-radius:99px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .25s;z-index:30;max-width:90%;text-align:center}
 #toast.show{opacity:1}
+/* Building names and headings use the sign lettering. Explanatory copy uses Paperlogy. */
+.brand,.card h2,.sheet h2,.bld text{font-family:SignHeading,sans-serif}
+.mut,.sheet p,.cost,.plain,.result,.legend,.hcard small,.abil>span,.kv,.loglist{font-family:Paperlogy,sans-serif}
+.inn-dialog .inn-facts,.inn-dialog .inn-details,.inn-dialog .inn-bill{font-family:Paperlogy,sans-serif}
+#layer.inn-dialog{align-items:center;padding:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
+.inn-dialog .back{background:rgba(14,14,27,.60)}
+.inn-dialog .sheet{display:block;width:min(100%,760px);max-height:100%;overscroll-behavior:contain;padding:0;border:3px solid #8a623e;border-radius:3px;background:#30241e;color:#fff1d6;box-shadow:0 0 0 2px #36271e,0 5px 0 2px #33251c,0 15px 38px #100e1966}
+.inn-dialog header{display:flex;align-items:center;justify-content:space-between;padding:7px 12px 7px 22px;background:#483126;box-shadow:inset 0 2px #8e6946,inset 0 -2px #241b19}
+.inn-dialog h2{font:30px/1.2 SignHeading,sans-serif;color:#fbe8bb}
+.inn-close{width:44px;height:44px;text-align:center;font:27px/1 sans-serif;color:#ebc995}
+.inn-columns{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:28px;padding:24px 28px 26px}
+.inn-current{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center}
+.inn-portrait{width:160px;aspect-ratio:5/4;flex:none;display:grid;place-items:center;background-size:100% auto;background-repeat:no-repeat;image-rendering:pixelated}
+.inn-portrait svg{width:100%;height:auto}
+.inn-name{font:29px/1.2 SignHeading,sans-serif;color:#fbe8bb}
+.inn-facts{margin-top:4px;color:#dfc9a5;font-size:16px;font-weight:300}
+.inn-next{border-left:1px solid #825e40;padding:3px 0 2px 28px}
+.inn-next h3{font:28px/1.25 SignCountdown,sans-serif;color:#fbe8bb;margin:0 0 12px}
+.inn-details,.inn-bill{font-size:16px}
+.inn-details>div{display:flex;justify-content:space-between;gap:12px;padding:4px 0}
+.inn-details dt,.inn-bill{color:#dfc9a5}
+.inn-details dd{text-align:right}
+.inn-details b{font-weight:500;color:#ffce7b}
+.inn-bill{display:flex;align-items:center;flex-wrap:wrap;gap:6px 14px;border-top:1px solid #684f39;margin:14px 0;padding-top:14px}
+.inn-price{display:inline-flex;gap:4px;align-items:center;color:#fff0d5}
+.inn-price svg{width:16px;height:16px}
+.inn-price.no{color:#ffa898}
+.inn-price:not(.no) small{display:none}
+.inn-start{width:100%;min-height:50px;border:1px solid #f0ca8b;text-align:center;font:25px/1.2 SignHeading,sans-serif;color:#352114;background:#edb46c;box-shadow:inset 0 2px #ffe1a4,inset 0 -3px #aa743e}
+.inn-start:disabled{opacity:.55;cursor:default}
+@media(max-width:649px){
+  .inn-dialog .sheet{max-width:438px}
+  .inn-dialog header{padding:4px 8px 4px 16px}
+  .inn-columns{display:block;padding:14px 16px 16px}
+  .inn-current{flex-direction:row;justify-content:flex-start;gap:14px;text-align:left;padding-bottom:16px}
+  .inn-portrait{width:96px}
+  .inn-name{font-size:26px}
+  .inn-next{border-left:0;border-top:1px solid #825e40;padding:14px 0 0}
+  .inn-facts{font-size:14px}
+}
+@media(min-width:650px) and (max-height:450px){
+  .inn-dialog .sheet{max-width:600px}
+  .inn-dialog header{padding-top:0;padding-bottom:0}
+  .inn-columns{padding:12px 18px;gap:16px}
+  .inn-portrait{width:100px}
+  .inn-next{padding:0 0 0 16px}
+  .inn-next h3,.inn-bill{margin-bottom:6px}
+  .inn-bill{margin-top:6px;padding-top:6px}
+  .inn-details>div{padding:2px 0}
+}
 /* Phones: keep content clear of notches/rounded corners in landscape. */
 #app{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}
 /* Tablets: one header row, pushed down past the iPadOS status-bar blur band. */
@@ -201,8 +291,6 @@ ul.plain li::before{content:"·";color:var(--lantern);margin-right:7px}
   #top{padding-top:calc(env(safe-area-inset-top) + 6px);padding-bottom:6px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
   .brand{font-size:18px}
   .res{margin-top:0}
-  #tabs button{flex-direction:row;justify-content:center;gap:6px;min-height:44px;padding:0;font-size:12.5px}
-  #tabs svg{width:20px;height:20px}
   #toast{bottom:calc(56px + env(safe-area-inset-bottom))}
 }
 @media (prefers-reduced-motion:reduce){.bar>i{transition:none}#toast{transition:none}#world .drift,#world .tent{animation:none}}
@@ -299,10 +387,10 @@ function newState(){
   return s;
 }
 const tierOf=lv=>{let t=0;TIER_AT.forEach((l,i)=>{if(lv>=l)t=i;});return t;};
-const heroCap=()=>Math.min(30,6+2*state.inn);
+const heroCap=(inn=state.inn)=>Math.min(30,6+2*inn);
 const need=lv=>Math.round(15+6*Math.pow(lv,1.6));
 const slots=inn=>inn>=8?3:inn>=4?2:1;
-const roomCap=()=>2+state.inn;
+const roomCap=(inn=state.inn)=>2+inn;
 function stat(id,k){const h=state.heroes[id],d=HERO[id];return d.base[k]*(1+0.15*(h.lv-1))*(1+0.1*(h.star-1));}
 function relicFx(k){let s=0;for(const id of state.relics){s+=(RELIC[id].fx[k]||0);}return s;}
 const crewOf=p=>(p.running&&p.crew)?p.crew:p.members;
@@ -563,7 +651,7 @@ function innArtSize(level){
 // Pages shares localStorage across paths. Keep hosted developer progress separate.
 const storageKey=location.pathname.startsWith('/moonlight-inn/dev/')?'dev:'+KEY:KEY;
 // Bump on every published update; matches the GitHub release tag (v + this).
-const GAME_VERSION='2.2';
+const GAME_VERSION='2.3';
 // ===== WORLD DATA START =====
 // tools/prep-art.py 가 만든 값. 손으로 고치지 말고 도구를 다시 돌린다.
 const WORLD={"phases":{"dawn":{"bg":"img/sky/dawn/bg.webp","top":"#10172e","moon":{"src":"img/sky/dawn/moon.webp","w":96,"h":96},"stars":[{"src":"img/sky/dawn/star-1.webp","x":167,"y":169,"w":12,"h":12},{"src":"img/sky/dawn/star-2.webp","x":276,"y":356,"w":12,"h":12},{"src":"img/sky/dawn/star-3.webp","x":526,"y":185,"w":12,"h":12},{"src":"img/sky/dawn/star-4.webp","x":730,"y":112,"w":12,"h":12},{"src":"img/sky/dawn/star-5.webp","x":995,"y":199,"w":12,"h":12},{"src":"img/sky/dawn/star-6.webp","x":1104,"y":324,"w":12,"h":12},{"src":"img/sky/dawn/star-7.webp","x":416,"y":450,"w":12,"h":12},{"src":"img/sky/dawn/star-8.webp","x":1229,"y":246,"w":12,"h":12},{"src":"img/sky/dawn/star-9.webp","x":599,"y":379,"w":12,"h":12},{"src":"img/sky/dawn/star-10.webp","x":850,"y":214,"w":12,"h":12},{"src":"img/sky/dawn/star-11.webp","x":438,"y":128,"w":12,"h":12},{"src":"img/sky/dawn/star-12.webp","x":90,"y":315,"w":12,"h":12},{"src":"img/sky/dawn/star-13.webp","x":896,"y":450,"w":12,"h":12},{"src":"img/sky/dawn/star-14.webp","x":712,"y":293,"w":12,"h":12},{"src":"img/sky/dawn/star-15.webp","x":1147,"y":120,"w":12,"h":12}],"clouds":[{"src":"img/sky/dawn/cloud-1.webp","x":74,"y":286,"w":352,"h":48},{"src":"img/sky/dawn/cloud-2.webp","x":871,"y":483,"w":352,"h":48},{"src":"img/sky/dawn/cloud-3.webp","x":48,"y":509,"w":352,"h":48},{"src":"img/sky/dawn/cloud-4.webp","x":337,"y":543,"w":352,"h":48}],"cloudOp":1},"daybreak":{"bg":"img/sky/daybreak/bg.webp","top":"#64799f","glow":{"src":"img/sky/daybreak/glow.webp","op":1},"sun":{"src":"img/sky/daybreak/sun.webp","w":96,"h":96},"stars":[],"clouds":[{"src":"img/sky/daybreak/cloud-1.webp","x":73,"y":152,"w":384,"h":64},{"src":"img/sky/daybreak/cloud-2.webp","x":742,"y":196,"w":384,"h":64},{"src":"img/sky/daybreak/cloud-3.webp","x":33,"y":501,"w":384,"h":64},{"src":"img/sky/daybreak/cloud-4.webp","x":136,"y":523,"w":384,"h":64},{"src":"img/sky/daybreak/cloud-5.webp","x":741,"y":466,"w":384,"h":64},{"src":"img/sky/daybreak/cloud-6.webp","x":991,"y":493,"w":384,"h":64}],"cloudOp":1},"morning":{"bg":"img/sky/morning/bg.webp","top":"#67a9d1","glow":{"src":"img/sky/morning/glow.webp","op":1},"sun":{"src":"img/sky/morning/sun.webp","w":96,"h":96},"stars":[],"clouds":[{"src":"img/sky/morning/cloud-1.webp","x":91,"y":80,"w":384,"h":96},{"src":"img/sky/morning/cloud-2.webp","x":-37,"y":391,"w":384,"h":96},{"src":"img/sky/morning/cloud-3.webp","x":688,"y":161,"w":384,"h":96},{"src":"img/sky/morning/cloud-4.webp","x":939,"y":317,"w":384,"h":96},{"src":"img/sky/morning/cloud-5.webp","x":425,"y":456,"w":384,"h":96}],"cloudOp":1},"noon":{"bg":"img/sky/noon/bg.webp","top":"#397fb7","glow":{"src":"img/sky/noon/glow.webp","op":1},"sun":{"src":"img/sky/noon/sun.webp","w":96,"h":96},"stars":[],"clouds":[{"src":"img/sky/noon/cloud-1.webp","x":6,"y":207,"w":384,"h":160},{"src":"img/sky/noon/cloud-2.webp","x":92,"y":295,"w":384,"h":96},{"src":"img/sky/noon/cloud-3.webp","x":377,"y":55,"w":384,"h":96},{"src":"img/sky/noon/cloud-4.webp","x":866,"y":298,"w":384,"h":136},{"src":"img/sky/noon/cloud-5.webp","x":669,"y":448,"w":384,"h":96}],"cloudOp":1},"sunset":{"bg":"img/sky/sunset/bg.webp","top":"#534e87","glow":{"src":"img/sky/sunset/glow.webp","op":1},"afterglow":{"src":"img/sky/sunset/afterglow.webp","op":1},"sun":{"src":"img/sky/sunset/sun.webp","w":96,"h":96},"stars":[],"clouds":[{"src":"img/sky/sunset/cloud-1.webp","x":72,"y":107,"w":384,"h":96},{"src":"img/sky/sunset/cloud-2.webp","x":15,"y":264,"w":496,"h":96},{"src":"img/sky/sunset/cloud-3.webp","x":257,"y":326,"w":384,"h":96},{"src":"img/sky/sunset/cloud-4.webp","x":778,"y":146,"w":384,"h":96},{"src":"img/sky/sunset/cloud-5.webp","x":803,"y":483,"w":384,"h":96},{"src":"img/sky/sunset/cloud-6.webp","x":102,"y":507,"w":384,"h":96}],"cloudOp":1},"evening":{"bg":"img/sky/evening/bg.webp","top":"#28294e","glow":{"src":"img/sky/evening/glow.webp","op":1},"moon":{"src":"img/sky/evening/moon.webp","w":96,"h":96},"stars":[{"src":"img/sky/evening/star-1.webp","x":167,"y":169,"w":12,"h":12},{"src":"img/sky/evening/star-2.webp","x":276,"y":356,"w":12,"h":12},{"src":"img/sky/evening/star-3.webp","x":526,"y":185,"w":12,"h":12},{"src":"img/sky/evening/star-4.webp","x":730,"y":112,"w":12,"h":12},{"src":"img/sky/evening/star-5.webp","x":995,"y":199,"w":12,"h":12},{"src":"img/sky/evening/star-6.webp","x":1104,"y":324,"w":12,"h":12},{"src":"img/sky/evening/star-7.webp","x":416,"y":450,"w":12,"h":12}],"clouds":[{"src":"img/sky/evening/cloud-1.webp","x":21,"y":241,"w":384,"h":96},{"src":"img/sky/evening/cloud-2.webp","x":777,"y":340,"w":384,"h":96},{"src":"img/sky/evening/cloud-3.webp","x":76,"y":456,"w":384,"h":96},{"src":"img/sky/evening/cloud-4.webp","x":937,"y":484,"w":384,"h":96}],"cloudOp":1},"night":{"bg":"img/sky/night/bg.webp","top":"#0b0d2d","glow":{"src":"img/sky/night/glow.webp","op":0.35},"moonGlow":{"src":"img/sky/night/moonglow.webp","w":192,"h":192,"op":0.6},"moon":{"src":"img/sky/night/moon.webp","w":96,"h":96},"stars":[{"src":"img/sky/night/star-1.webp","x":115,"y":157,"w":12,"h":12},{"src":"img/sky/night/star-2.webp","x":502,"y":318,"w":12,"h":12},{"src":"img/sky/night/star-3.webp","x":799,"y":103,"w":12,"h":12},{"src":"img/sky/night/star-4.webp","x":1047,"y":172,"w":12,"h":12},{"src":"img/sky/night/star-5.webp","x":1197,"y":325,"w":12,"h":12}],"clouds":[{"src":"img/sky/night/cloud-1.webp","x":21,"y":241,"w":384,"h":96},{"src":"img/sky/night/cloud-2.webp","x":777,"y":340,"w":384,"h":96},{"src":"img/sky/night/cloud-3.webp","x":76,"y":456,"w":384,"h":96},{"src":"img/sky/night/cloud-4.webp","x":937,"y":484,"w":384,"h":96}],"cloudOp":0.15}},"groundOffset":10,"groundBottom":"#413026","soilTop":622,"grass":{"src":"img/grass-sheet.webp","y":419,"h":156,"frames":24},"tent":{"day":"img/tent-day.webp","moon":"img/tent-moon.webp","frames":12,"w":320,"h":256},"tent2":{"frames":12,"w":320,"h":256,"empty":{"day":"img/tent-2-empty-day.webp","moon":"img/tent-2-empty-moon.webp"},"occupied":{"day":"img/tent-2-occupied-day.webp","moon":"img/tent-2-occupied-moon.webp"}}};
@@ -588,14 +676,8 @@ const ICO={
  herb:'<svg viewBox="0 0 16 16"><path d="M3 13C3 6 8 3 14 3c0 6-3 10-9 10z" fill="#6bbf59"/><path d="M4 12L10 6" stroke="#2f7a3b" stroke-width="1.2"/></svg>',
  ore:'<svg viewBox="0 0 16 16"><path d="M8 1l6 5-3 8H5L2 6z" fill="#7fb7d9"/><path d="M2 6h12M8 1l-2 5 2 8 2-8z" stroke="#d9efff" stroke-width=".8" fill="none"/></svg>'
 };
-const TABI={
- inn:'<svg viewBox="0 0 20 20"><path d="M3 10l7-6 7 6M5 9v7h10V9M9 16v-4h2v4"/></svg>',
- quest:'<svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="7"/><path d="M12.6 7.4l-1.6 4-4 1.6 1.6-4z"/></svg>',
- hero:'<svg viewBox="0 0 20 20"><circle cx="10" cy="7" r="3"/><path d="M4 17c0-4 3-6 6-6s6 2 6 6"/></svg>',
- relic:'<svg viewBox="0 0 20 20"><path d="M5 4h10l3 4-8 9-8-9z"/><path d="M2 8h16M7 4l3 13M13 4l-3 13"/></svg>',
- log:'<svg viewBox="0 0 20 20"><path d="M5 3h10v14H5zM8 7h4M8 10h4M8 13h3"/></svg>'
-};
-const TABS=[['inn','여관'],['quest','모험'],['hero','영웅'],['relic','유물'],['log','기록']];
+// Same column order as the pixel-art sheet. Rows are icons, light titles, dark titles.
+const TABS=[['quest','모험'],['hero','영웅'],['inn','여관'],['log','기록'],['settings','설정']];
 
 /* ---- pixel sprite: 16x20 grid, gear changes with tier ---- */
 const SIL={skin:'#0d1226',hair:'#0d1226',style:0,outfit:'#0d1226',trim:'#0d1226',weapon:'none',cape:'#0d1226'};
@@ -708,7 +790,7 @@ function buildWorld(){
   const grass=mk('div','wide grass','top:'+(WORLD.grass.y+off)+'px;height:'+gh+'px;background-image:url('+WORLD.grass.src+');background-size:1280px '+(gh*WORLD.grass.frames)+'px;--gend:'+(-gh*(WORLD.grass.frames-1))+'px');
   const inn=mk('button','inn');
   inn.type='button';inn.dataset.act='inn-panel';
-  inn.setAttribute('aria-label','여관 확장');inn.setAttribute('aria-haspopup','dialog');
+  inn.setAttribute('aria-label','여관 정보와 업그레이드');inn.setAttribute('aria-haspopup','dialog');
   for(const layer of [skyBg,fxA,cel,fxB,ground,soil,grass])layer.setAttribute('aria-hidden','true');
   cam.append(skyBg,fxA,cel,fxB,ground,soil,grass,inn);
   const sign=mk('div','build-sign');
@@ -736,6 +818,109 @@ function setInnArt(){
   }
   applySky(nowMinute());
 }
+// Load the two tent sheets and their lighting variants while the first expansion is underway.
+const completionSheets=new Map();
+function prepareCompletionArt(){
+  if(completionSheets.size)return;
+  for(const art of [WORLD.tent,WORLD.tent2.empty,WORLD.tent2.occupied]){
+    for(const path of [art.day,art.moon]){
+      const image=new Image();image.src=path;completionSheets.set(path,image);
+    }
+  }
+}
+
+function playInnCompletion(){
+  const motion=matchMedia('(prefers-reduced-motion: reduce)');
+  if(tab!=='inn'||document.hidden||motion.matches)return;
+  if([...completionSheets.values()].some(image=>!image.complete||!image.naturalWidth)||!completionSheets.size)return;
+  const canvas=mk('canvas','completion-light');
+  canvas.width=432;canvas.height=342;
+  canvas.setAttribute('aria-hidden','true');
+  const ctx=canvas.getContext('2d');
+  const cloth=canvas.cloneNode(false);
+  const paint=cloth.getContext('2d');
+  if(!ctx||!paint)return;
+  W.inn.appendChild(canvas);
+  W.inn.classList.add('completing');
+  const start=performance.now();
+  const clamp=value=>Math.max(0,Math.min(1,value));
+
+  function tent(art,frame){
+    for(const lighting of ['day','moon']){
+      const sheet=completionSheets.get(art[lighting]);
+      paint.globalAlpha=lighting==='day'?1:Number(W.tentMoon.style.opacity);
+      paint.drawImage(sheet,0,frame*256,320,256,56,72,320,256);
+    }
+    paint.globalAlpha=1;
+  }
+
+  function draw(now){
+    const time=clamp((now-start)/1960);
+    if(time>=1||!canvas.isConnected||state.inn!==2||tab!=='inn'||document.hidden||motion.matches){
+      canvas.remove();W.inn.classList.remove('completing');return;
+    }
+    const progress=clamp((time-.13)/.57);
+    const height=284*progress*progress*(3-2*progress);
+    const radius=170*(.76+.24*clamp(time/.13));
+    const power=clamp(time/.13)*(1-clamp((time-.70)/.27));
+    const crest=317-height;
+    const frame=Math.floor((now-start)/100)%12;
+    ctx.clearRect(0,0,432,342);
+
+    function pillar(front){
+      ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha=power;
+      function ring(y,scale,color,width,blur){
+        ctx.beginPath();ctx.ellipse(216,y,radius*scale,14*scale,0,front?0:Math.PI,front?Math.PI:2*Math.PI);
+        ctx.strokeStyle=color;ctx.lineWidth=width;ctx.shadowColor='#ffaf30';ctx.shadowBlur=blur;ctx.stroke();
+      }
+      ring(317,1,'#ff991d',5,12);ring(317,1,'#fff3b1',2,4);ring(317,.9,'#ffc54f',1.5,2);
+      ctx.shadowBlur=0;
+      for(let i=0;i<68&&height>0;i++){
+        const angle=(i+.5)*Math.PI/68+(front?0:Math.PI);
+        const base=317+14*Math.sin(angle);
+        const noise=Math.sin(i*51.41+Number(front)*22)*4398.4;
+        const seed=noise-Math.floor(noise),length=height*(.34+.66*seed);
+        const light=ctx.createLinearGradient(0,base,0,base-length);
+        light.addColorStop(0,'#ff9d2140');light.addColorStop(.19,'#ffcb5080');
+        light.addColorStop(.82,'#ffe88138');light.addColorStop(1,'#ffdd6500');
+        ctx.fillStyle=light;ctx.globalAlpha=power*(.60+.28*Math.sin(time*11+i));
+        ctx.fillRect(Math.round(216+radius*Math.cos(angle)),base-length,seed>.83?4:2,length);
+      }
+      ctx.globalAlpha=.65*power*Math.sin(Math.PI*clamp((time-.13)/.84));
+      ring(crest,.94,'#ffd876',1.5,5);
+      ctx.restore();
+    }
+
+    // Both sprite masks meet exactly on the front edge of the ascending ring.
+    const boundary=new Path2D();
+    boundary.moveTo(0,crest);boundary.lineTo(216-radius*.94,crest);
+    boundary.ellipse(216,crest,radius*.94,14*.94,0,Math.PI,0,true);
+    boundary.lineTo(432,crest);
+    function drawSide(art,edge){
+      const mask=new Path2D(boundary);mask.lineTo(432,edge);mask.lineTo(0,edge);mask.closePath();
+      paint.save();paint.clip(mask);tent(art,frame);paint.restore();
+    }
+    pillar(false);
+    paint.clearRect(0,0,432,342);
+    if(time<=.13)tent(WORLD.tent,frame);
+    else{
+      const next=W.occupied?WORLD.tent2.occupied:WORLD.tent2.empty;
+      drawSide(WORLD.tent,0);drawSide(next,342);
+      if(progress<1){
+        paint.save();paint.globalCompositeOperation='source-atop';
+        for(const [width,color] of [[28,'#ffd05c30'],[14,'#ffca687a'],[7,'#ffdf9be0'],[3,'#fff0c9']]){
+          paint.lineWidth=width;paint.strokeStyle=color;paint.stroke(boundary);
+        }
+        paint.restore();
+      }
+    }
+    ctx.drawImage(cloth,0,0);
+    pillar(true);
+    requestAnimationFrame(draw);
+  }
+  draw(start);
+}
+
 function placeCamera(animate){
   if(!W)return;
   const vw=innerWidth,vh=innerHeight,tb=$('#tabs').offsetHeight;
@@ -776,9 +961,9 @@ function applySky(m){
   if(W.tentMoon)W.tentMoon.style.opacity=dark;
   else{const b=W.inn.firstChild;if(b)b.style.filter=f;}
 }
-function bldSVG(){
+function bldSVG(glowId='glow'){
   const L=state.inn,w=150+Math.min(L,20)*4,fl=1+(L>=6?1:0)+(L>=12?1:0)+(L>=18?1:0),fh=34,x0=(360-w)/2,top=142-fl*fh;
-  let s='<svg class="bld" viewBox="0 0 360 170" aria-hidden="true"><defs><radialGradient id="glow"><stop offset="0" stop-color="#ffb35a" stop-opacity=".9"/><stop offset="1" stop-color="#ffb35a" stop-opacity="0"/></radialGradient></defs>';
+  let s='<svg class="bld" viewBox="0 0 360 170" aria-hidden="true"><defs><radialGradient id="'+glowId+'"><stop offset="0" stop-color="#ffb35a" stop-opacity=".9"/><stop offset="1" stop-color="#ffb35a" stop-opacity="0"/></radialGradient></defs>';
   s+='<rect x="'+x0+'" y="'+top+'" width="'+w+'" height="'+(fl*fh)+'" fill="#4a3650"/>';
   for(let f=1;f<fl;f++)s+='<rect x="'+x0+'" y="'+(142-f*fh)+'" width="'+w+'" height="3" fill="#33243c"/>';
   s+='<polygon points="'+(x0-10)+','+top+' '+(180)+','+(top-34)+' '+(x0+w+10)+','+top+'" fill="#2a1f3a"/>';
@@ -788,12 +973,12 @@ function bldSVG(){
   for(let f=0;f<fl;f++){
     const ys=142-(f+1)*fh+9,xs=f===0?[.16,.84]:[.16,.5,.84];
     xs.forEach(px=>{const lit=wi<gN;s+='<rect x="'+(x0+w*px-9)+'" y="'+ys+'" width="18" height="18" rx="2" fill="'+(lit?'#ffcf70':'#252d5a')+'"/>';
-      if(lit)s+='<circle cx="'+(x0+w*px)+'" cy="'+(ys+9)+'" r="24" fill="url(#glow)" opacity=".5"/>';
+      if(lit)s+='<circle cx="'+(x0+w*px)+'" cy="'+(ys+9)+'" r="24" fill="url(#'+glowId+')" opacity=".5"/>';
       s+='<rect x="'+(x0+w*px-0.5)+'" y="'+ys+'" width="1" height="18" fill="#4a3650"/>';wi++;});
   }
   s+='<path d="M170 142v-22a10 10 0 0 1 20 0v22z" fill="#2a1d2f"/><circle cx="186" cy="132" r="1.4" fill="#f2c542"/>';
-  s+='<circle cx="'+(x0+w+14)+'" cy="124" r="22" fill="url(#glow)"/><rect x="'+(x0+w+13)+'" y="112" width="2" height="22" fill="#33243c"/><rect x="'+(x0+w+9)+'" y="118" width="10" height="9" rx="2" fill="#ffd27a"/>';
-  s+='<text x="180" y="'+(top-9)+'" text-anchor="middle" font-size="12" fill="#f9c27e" style="font-family:var(--display)">모량여관</text>';
+  s+='<circle cx="'+(x0+w+14)+'" cy="124" r="22" fill="url(#'+glowId+')"/><rect x="'+(x0+w+13)+'" y="112" width="2" height="22" fill="#33243c"/><rect x="'+(x0+w+9)+'" y="118" width="10" height="9" rx="2" fill="#ffd27a"/>';
+  s+='<text x="180" y="'+(top-9)+'" text-anchor="middle" font-size="12" fill="#f9c27e">모량여관</text>';
   return s+'</svg>';
 }
 
@@ -801,19 +986,55 @@ function bldSVG(){
 function guestCard(g){
   return '<div class="guest" data-gid="'+g.id+'"><div class="av">'+sprite(guestLook(g),GT[g.tier],'#ffd75e')+'</div><div class="gi"><b>'+esc(g.name)+'</b><span class="mut">'+'★'.repeat(g.tier+1)+' · '+fmt(g.pay*tipMult())+'G</span><div class="bar"><i data-gbar="'+g.id+'"></i></div></div></div>';
 }
-function nextBenefits(){
-  const L=state.inn+1,a=['방이 '+(2+L)+'개로 늘어난다','영웅 최대 레벨 '+Math.min(30,6+2*L),'손님이 더 자주 찾아온다'];
-  ZONES.forEach(z=>{if(z.unlock===L)a.push('새 모험지 해금: '+z.name);});
-  if(slots(L)>slots(L-1))a.push('파티 슬롯 +1');
-  GUESTS.forEach(g=>{if(g.unlock===L)a.push('새 손님: '+g.list.map(x=>x[0]).join(', '));});
-  return a;
+function nextUnlocks(L){
+  const unlocks=[];
+  ZONES.forEach(z=>{if(z.unlock===L)unlocks.push('새 모험지 해금: '+z.name);});
+  if(slots(L)>slots(L-1))unlocks.push('파티 슬롯 +1');
+  GUESTS.forEach(g=>{if(g.unlock===L)unlocks.push('새 손님: '+g.list.map(x=>x[0]).join(', '));});
+  return unlocks;
 }
-function innUpgradeContent(){
-  const L=state.inn,c=innCost(L);
+function innUpgradeContent(inDialog=false){
+  const L=state.inn,next=L+1;
   if(state.buildEnd)return '<p class="mut">2레벨 여관을 짓고 있어요.</p>';
   if(L>=MAX_INN)return '<p class="mut">여관이 최고 레벨에 도달했어요.</p>';
-  const chips=['gold','wood','ore'].filter(k=>c[k]>0).map(k=>'<span class="cost '+(state[k]>=c[k]?'ok':'no')+'" data-need="'+k+'" data-v="'+c[k]+'">'+ICO[k]+'<span data-have="'+k+'">'+fmt(state[k])+'</span>/'+fmt(c[k])+'</span>').join('');
-  return '<div class="cost-row">'+chips+'</div><ul class="plain">'+nextBenefits().map(t=>'<li>'+esc(t)+'</li>').join('')+'</ul><button class="btn" data-act="upgrade"'+(canUpgrade()?'':' disabled')+'>Lv '+(L+1)+(L===1?' 공사 시작 · 1분':'로 확장하기')+'</button>';
+  const costs=Object.entries(innCost(L)).filter(([,amount])=>amount>0);
+  const prices=costs.map(([k,amount])=>{
+    const availability=state[k]>=amount?'ok':'no';
+    const have='<span data-have="'+k+'">'+fmt(state[k])+'</span>';
+    const price=inDialog?RES_N[k]+' '+fmt(amount)+' <small>(보유 '+have+')</small>':have+'/'+fmt(amount);
+    return '<span class="'+(inDialog?'inn-price':'cost')+' '+availability+'" data-need="'+k+'" data-v="'+amount+'">'+ICO[k]+price+'</span>';
+  }).join('');
+  const unlocks=nextUnlocks(next);
+  const list=items=>items.length?'<ul class="plain">'+items.map(t=>'<li>'+esc(t)+'</li>').join('')+'</ul>':'';
+  const action=' data-act="upgrade"'+(canUpgrade()?'':' disabled');
+  if(inDialog){
+    return '<dl class="inn-details"><div><dt>객실</dt><dd>'+roomCap()+'개 → <b>'+roomCap(next)+'개</b></dd></div>'
+     +'<div><dt>영웅 최대 레벨</dt><dd>'+heroCap()+(heroCap(next)>heroCap()?' → <b>'+heroCap(next)+'</b>':'')+'</dd></div>'
+     +'<div><dt>손님 방문</dt><dd>더 자주</dd></div></dl>'+list(unlocks)
+     +'<div class="inn-bill">공사 비용 '+prices+'</div><button class="inn-start"'+action+'>'+(L===1?'공사 시작 · '+(FIRST_BUILD_MS/60000)+'분':next+'레벨로 확장하기')+'</button>';
+  }
+  return '<div class="cost-row">'+prices+'</div>'+list(['방이 '+roomCap(next)+'개로 늘어난다','영웅 최대 레벨 '+heroCap(next),'손님이 더 자주 찾아온다',...unlocks])
+   +'<button class="btn"'+action+'>Lv '+next+(L===1?' 공사 시작 · 1분':'로 확장하기')+'</button>';
+}
+function openInnInfo(){
+  const title=state.buildEnd?'공사 중':state.inn>=MAX_INN?'최고 레벨':(state.inn+1)+'레벨 업그레이드';
+  openModal('<header><h2 id="inn-panel-title">여관 정보</h2><button class="inn-close" data-act="close" aria-label="닫기">×</button></header>'
+   +'<div class="inn-columns"><div class="inn-current"><div class="inn-portrait" aria-hidden="true"></div><div>'
+   +'<div class="inn-name">모량여관 · '+state.inn+'레벨</div><div class="inn-facts">객실 '+roomCap()+'개 · 손님 <span id="inn-guests"></span>명<br>영웅 최대 레벨 '+heroCap()+'</div></div></div>'
+   +'<section class="inn-next"><h3>'+title+'</h3>'+innUpgradeContent(true)+'</section></div>',true);
+  $('#app').inert=true;$('#world').inert=true;
+  updateInnPortrait();
+  $('#layer .inn-close').focus();
+}
+function updateInnPortrait(){
+  const count=$('#inn-guests');
+  if(!count||count.textContent===String(state.guests.length))return;
+  count.textContent=state.guests.length;
+  const art=INN_ART[state.inn],portrait=$('#layer .inn-portrait');
+  if(art){
+    const sheets=art.occupied?(state.guests.length?art.occupied:art.empty):art;
+    portrait.style.backgroundImage='url('+sheets.day+')';
+  }else portrait.innerHTML=bldSVG('portrait-glow');
 }
 function viewInn(){
   const L=state.inn;
@@ -898,18 +1119,24 @@ function viewLog(){
   const logs=state.log.length?state.log.map(e=>'<li class="lg '+e.kind+'"><span>'+esc(e.text)+'</span><time>'+ago(state.t-e.t)+'</time></li>').join(''):'<li class="mut">아직 기록이 없어요.</li>';
   return '<section class="card"><h2>누적 기록</h2><div class="kv"><span>모험 횟수</span><span>'+st.adv+'회 (대성공 '+st.great+')</span><span>방문 손님</span><span>'+st.guests+'명</span><span>손님에게 번 골드</span><span>'+fmt(st.earned)+'</span><span>영웅 모집</span><span>'+st.pulls+'회</span></div></section>'
    +'<section class="card"><h2>여관 일지</h2><ul class="loglist">'+logs+'</ul></section>'
-   +'<section class="card"><h2>백업</h2><p class="mut">저장은 이 기기의 브라우저에 자동으로 돼요. 다른 기기로 옮기거나 안전하게 보관하려면 코드를 복사해 두세요.</p>'
-   +'<textarea id="code" readonly rows="3" placeholder="아래 버튼을 누르면 코드가 여기에 나와요"></textarea><button class="btn ghost sm" data-act="export">코드 만들기 · 복사</button>'
-   +'<textarea id="import" rows="3" placeholder="백업 코드를 여기에 붙여 넣으세요"></textarea><button class="btn ghost sm" data-act="import">코드로 불러오기</button>'
-   +'<button class="btn ghost sm" data-act="reset">처음부터 다시 시작</button></section>'
+   +saveSettings('백업');
+}
+function saveSettings(title){
+  return '<section class="card"><h2>'+title+'</h2><p class="mut">저장은 이 기기의 브라우저에 자동으로 돼요. 다른 기기로 옮기거나 안전하게 보관하려면 코드를 복사해 두세요.</p>'
+   +'<textarea id="code" readonly rows="3" placeholder="아래 버튼을 누르면 코드가 여기에 나와요"></textarea><button class="btn ghost" data-act="export">코드 만들기 · 복사</button>'
+   +'<textarea id="import" rows="3" placeholder="백업 코드를 여기에 붙여 넣으세요"></textarea><button class="btn ghost" data-act="import">코드로 불러오기</button>'
+   +'<button class="btn ghost" data-act="reset">처음부터 다시 시작</button></section>'
    +'<p class="mut" style="text-align:center">모량여관 버전 '+GAME_VERSION+'</p>';
 }
-const VIEWS={inn:viewInn,quest:viewQuest,hero:viewHero,relic:viewRelic,log:viewLog};
+const VIEWS={inn:viewInn,quest:viewQuest,hero:viewHero,relic:viewRelic,log:viewLog,settings:()=>saveSettings('설정')};
 
 /* ---- modals ---- */
-function openModal(html){
+function openModal(html,innDialog=false){
   const l=$('#layer');
-  l.innerHTML='<div class="back" data-act="close"></div><div class="sheet" role="dialog" aria-modal="true">'+html+'<button class="btn ghost" data-act="close">닫기</button></div>';
+  l.classList.toggle('inn-dialog',innDialog);
+  const dismiss=innDialog?'':'<button class="btn ghost" data-act="close">닫기</button>';
+  const labelled=innDialog?' aria-labelledby="inn-panel-title"':'';
+  l.innerHTML='<div class="back" data-act="close"></div><div class="sheet" role="dialog" aria-modal="true"'+labelled+'>'+html+dismiss+'</div>';
   l.hidden=false;
 }
 function closeModal(){
@@ -958,6 +1185,7 @@ function sigOf(){
   if(tab==='quest')return state.inn+'|'+state.parties.map(p=>[p.running,p.members.join(','),p.zone,p.auto,p.last?p.last.t:0].join(':')).join('|');
   if(tab==='hero')return [state.inn,state.gold>=recruitCost(),Object.keys(state.heroes).map(id=>id+state.heroes[id].lv+'.'+state.heroes[id].star+onAdventure(id)).join(',')].join('|');
   if(tab==='relic')return state.relics.length;
+  if(tab==='settings')return 'settings';
   return state.log.length+'|'+(state.log[0]?state.log[0].t:0);
 }
 function render(){
@@ -965,13 +1193,14 @@ function render(){
   document.body.classList.toggle('home',tab==='inn');document.body.classList.toggle('page',tab!=='inn');
   setInnArt();
   lastSig=sigOf();
-  document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===tab?'true':'false'));
+  document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-current',b.dataset.tab===tab?'page':'false'));
   updateDyn();
 }
 function updateDyn(){
   if(W){
     W.sign.hidden=!state.buildEnd;
     if(state.buildEnd){
+      prepareCompletionArt();
       const remaining=Math.max(0,state.buildEnd-state.t);
       W.sign.querySelector('small').textContent=Math.ceil(remaining/1000)+'초 남음';
       W.sign.querySelector('b').style.width=(100*(1-remaining/FIRST_BUILD_MS))+'%';
@@ -989,6 +1218,7 @@ function updateDyn(){
   RES.forEach(k=>{const e=$('#r-'+k);if(e)e.textContent=fmt(state[k]);});
   if(tab==='inn'){
     state.guests.forEach(g=>{const b=document.querySelector('[data-gbar="'+g.id+'"]');if(b)b.style.width=Math.max(0,100*(1-g.left/g.total))+'%';});
+    updateInnPortrait();
     const panelButton=$('#layer [data-act="upgrade"]');
     if(panelButton){
       panelButton.disabled=!canUpgrade();
@@ -1028,7 +1258,9 @@ function tick(){
   if(!typing&&sigOf()!==lastSig)render();else updateDyn();
   if(building&&!state.buildEnd){
     if($('#inn-panel-title'))closeModal();
-    render();placeCamera(true);toast('2레벨 여관이 완공됐어요!');save(lastTick);
+    render();placeCamera(true);save(lastTick);
+    if(dt<=20000)playInnCompletion();
+    toast('2레벨 여관이 완공됐어요!');
   }else if(++ticks%10===0)save(lastTick);
 }
 function resetGame(){state=newState();ensureParties();save();closeModal();tab='inn';render();toast('새 여관을 열었어요');}
@@ -1041,12 +1273,7 @@ document.addEventListener('click',function(e){
   const act=b.dataset.act,i=+b.dataset.i,id=b.dataset.id;
   switch(act){
    case 'close':closeModal();break;
-   case 'inn-panel':
-    openModal('<h2 id="inn-panel-title">여관 확장 · Lv '+state.inn+'</h2>'+innUpgradeContent());
-    $('#layer .sheet').setAttribute('aria-labelledby','inn-panel-title');
-    $('#app').inert=true;$('#world').inert=true;
-    $('#layer button:not(:disabled)').focus();
-    break;
+   case 'inn-panel':openInnInfo();break;
    case 'upgrade':
     tick();
     if(upgradeInn()){
@@ -1083,7 +1310,9 @@ function start(){
   state=s||newState();ensureParties();
   $('#app-version').textContent='v'+GAME_VERSION;
   $('#res').innerHTML=RES.map(k=>'<span class="chip" title="'+RES_N[k]+'">'+ICO[k]+'<span id="r-'+k+'">0</span></span>').join('');
-  $('#tabs').innerHTML=TABS.map(t=>'<button data-tab="'+t[0]+'" aria-selected="false">'+TABI[t[0]]+'<span>'+t[1]+'</span></button>').join('');
+  $('#tabs').innerHTML=TABS.map(([id,label],column)=>
+    '<button type="button" data-tab="'+id+'" style="--menu-x:'+column*25+'%"><i aria-hidden="true"></i><span>'+label+'</span></button>'
+  ).join('');
   const away=Date.now()-(state.lastSeen||Date.now());
   lastTick=Date.now();
   render();buildWorld();
