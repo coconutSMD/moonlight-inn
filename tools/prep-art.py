@@ -110,6 +110,9 @@ def main():
     phases = {pid: load_phase(art, pid) for pid in PHASES}
     ground, wind = check_ground(art)
     tent = check_tent(art)
+    notice = Image.open(os.path.join(art, 'notice', 'game-ready.png')).convert('RGBA')
+    if notice.size != (300, 200) or half(notice).resize(notice.size, Image.NEAREST).tobytes() != notice.tobytes():
+        err('게임 준비중 팻말은 300×200 크기의 정확한 2배 픽셀 그림이어야 해요')
     if errors:
         for e in errors: print('문제:', e)
         sys.exit(1)
@@ -163,6 +166,9 @@ def main():
     for k in ('day', 'moon'):
         save(half(tent[k]), f'img/tent-{k}.webp')
     data['tent'] = {'day': 'img/tent-day.webp', 'moon': 'img/tent-moon.webp', 'frames': 12, 'w': 320, 'h': 256}
+    notice = half(notice)
+    save(notice, 'img/ready-notice.webp')
+    data['notice'] = {'src': 'img/ready-notice.webp', 'w': notice.width}
     # index.html 갱신
     js = '// ===== WORLD DATA START =====\n// tools/prep-art.py 가 만든 값. 손으로 고치지 말고 도구를 다시 돌린다.\nconst WORLD=' + json.dumps(data, ensure_ascii=False, separators=(',', ':')) + ';\n// ===== WORLD DATA END ====='
     html = open('index.html', encoding='utf-8').read()
