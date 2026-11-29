@@ -1,0 +1,247 @@
+{
+  "sceneName": "새벽",
+  "hours": {
+    "from": "00:00",
+    "until": "06:00"
+  },
+  "canvasSizePx": [
+    2560,
+    1600
+  ],
+  "coordinateOrigin": "top-left",
+  "sheetOrder": "left to right, then top to bottom; zero-based index",
+  "sceneDrawOrder": [
+    "background",
+    "stars",
+    "celestial",
+    "clouds",
+    "birds"
+  ],
+  "background": "Predawn_Background.png",
+  "sheets": {
+    "celestial": {
+      "file": "Predawn_Moon_Sun_Sheet.png",
+      "columns": 2,
+      "rows": 1,
+      "cellSizePx": [
+        192,
+        192
+      ],
+      "pivotPx": [
+        96,
+        96
+      ],
+      "cells": [
+        "moon",
+        "sun"
+      ]
+    },
+    "stars": {
+      "file": "Predawn_Stars_Sheet.png",
+      "columns": 5,
+      "rows": 3,
+      "cellSizePx": [
+        24,
+        24
+      ],
+      "pivotPx": [
+        12,
+        12
+      ]
+    },
+    "clouds": {
+      "file": "Predawn_Clouds_Sheet.png",
+      "columns": 2,
+      "rows": 2,
+      "cellSizePx": [
+        704,
+        96
+      ],
+      "pivotPx": [
+        352,
+        48
+      ],
+      "cells": [
+        "upper_wisp",
+        "right_cloud_bank",
+        "lower_wisp",
+        "horizon_cloud"
+      ]
+    },
+    "birds": {
+      "file": "Predawn_Bird_Flight_Sheet.png",
+      "columns": 4,
+      "rows": 2,
+      "cellSizePx": [
+        96,
+        96
+      ],
+      "pivotPx": [
+        48,
+        48
+      ],
+      "face": "right",
+      "cycle": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "glideFrame": 6,
+      "demoFrameMs": 80
+    }
+  },
+  "initialPositionsPx": {
+    "stars": [
+      {
+        "cell": 0,
+        "center": [
+          346,
+          356
+        ]
+      },
+      {
+        "cell": 1,
+        "center": [
+          564,
+          736
+        ]
+      },
+      {
+        "cell": 2,
+        "center": [
+          1064,
+          388
+        ]
+      },
+      {
+        "cell": 3,
+        "center": [
+          1472,
+          240
+        ]
+      },
+      {
+        "cell": 4,
+        "center": [
+          2002,
+          416
+        ]
+      },
+      {
+        "cell": 5,
+        "center": [
+          2220,
+          672
+        ]
+      },
+      {
+        "cell": 6,
+        "center": [
+          844,
+          928
+        ]
+      },
+      {
+        "cell": 7,
+        "center": [
+          2470,
+          512
+        ]
+      },
+      {
+        "cell": 8,
+        "center": [
+          1210,
+          784
+        ]
+      },
+      {
+        "cell": 9,
+        "center": [
+          1712,
+          448
+        ]
+      },
+      {
+        "cell": 10,
+        "center": [
+          888,
+          272
+        ]
+      },
+      {
+        "cell": 11,
+        "center": [
+          192,
+          652
+        ]
+      },
+      {
+        "cell": 12,
+        "center": [
+          1804,
+          928
+        ]
+      },
+      {
+        "cell": 13,
+        "center": [
+          1436,
+          608
+        ]
+      },
+      {
+        "cell": 14,
+        "center": [
+          2306,
+          256
+        ]
+      }
+    ],
+    "celestial": [
+      {
+        "cell": 0,
+        "center": [
+          1825,
+          610
+        ]
+      }
+    ],
+    "clouds": [
+      {
+        "cell": 0,
+        "center": [
+          500,
+          630
+        ]
+      },
+      {
+        "cell": 1,
+        "center": [
+          2094,
+          1031
+        ]
+      },
+      {
+        "cell": 2,
+        "center": [
+          447,
+          1083
+        ]
+      },
+      {
+        "cell": 3,
+        "center": [
+          1025,
+          1154
+        ]
+      }
+    ],
+    "birds": []
+  }
+}
