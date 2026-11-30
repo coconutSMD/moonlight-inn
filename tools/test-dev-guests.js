@@ -10,11 +10,17 @@ let roll = 0.5;
 let draws = 0;
 math.random = () => { draws++; return roll; };
 const game = new Function('Math', logic + `
-  return { GUESTS, checkIn, spawnGuest, advance,
+  return { GUESTS, checkIn, spawnGuest, advance, formatStayTime,
     start() { state = newState(); return state; },
     load(raw) { state = parseSave(raw); return state; }
   };`)(math);
 const dodoring = game.GUESTS.find(g => g.id === 'dodoring');
+const minute = 60000, hour = 60 * minute;
+
+for (const [ms, expected] of [[0, '0초'], [1000, '1초'], [59999, '59초'], [minute, '1분'],
+  [2 * minute - 1, '1분'], [2 * minute, '2분'], [hour, '60분'], [12 * hour - 1, '719분']]) {
+  assert.equal(game.formatStayTime(ms), expected);
+}
 
 function finishedOpening(level = 1) {
   const state = game.start();
@@ -43,15 +49,16 @@ assert.equal(game.spawnGuest(), false);
 assert.equal(draws, before);
 assert.equal(single.guests.length, 1);
 const stay = single.guests[0];
+assert.equal(stay.total, 5 * minute);
 assert.equal(stay.total - stay.left, 5000);
 assert.equal(single.seen[dodoring.name], 1);
 
-// Older visits used names. Reload preserves timing and removes duplicate occupants.
-const legacy = { ...stay };
+// An old 18-second visit keeps its five elapsed seconds when the minimum duration changes.
+const legacy = { ...stay, total: 18000, left: 13000 };
 delete legacy.characterId;
 const saved = game.load(JSON.stringify({ ...single, guests: [legacy, stay] }));
 assert.deepEqual(saved.guests, [stay]);
-saved.nextGuest = saved.t + 60000;
+saved.nextGuest = saved.t + stay.left + 1000;
 game.advance(stay.left, true);
 assert.equal(saved.guests.length, 0);
 assert.equal(saved.stats.guests, 1);
@@ -61,6 +68,20 @@ saved.nextGuest = saved.t;
 game.advance(1000, false);
 assert.equal(saved.guests[0].characterId, dodoring.id);
 assert.equal(saved.guests[0].total - saved.guests[0].left, 0);
+
+// A long stay tracks the entire absence, even beyond the six-hour game simulation limit.
+const long = finishedOpening();
+long.nextGuest = Number.MAX_SAFE_INTEGER;
+game.checkIn({ ...dodoring, lodging: { ...dodoring.lodging, stayMs: 13 * hour } });
+assert.equal(long.guests[0].total, 12 * hour);
+game.advance(8 * hour, true);
+assert.equal(long.t, 6 * hour);
+assert.equal(long.guests[0].left, 4 * hour);
+game.advance(4 * hour - 1, true);
+assert.equal(long.guests.length, 1);
+game.advance(1, true);
+assert.equal(long.guests.length, 0);
+assert.equal(long.stats.guests, 1);
 
 const other = { id: 'test-guest', name: '테스트 손님',
   lodging: { ...dodoring.lodging, level: 2, weight: 3, requiresMeeting: false } };
