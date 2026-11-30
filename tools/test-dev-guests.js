@@ -88,7 +88,9 @@ const other = { id: 'test-guest', name: '테스트 손님',
 game.GUESTS.push(other, { ...other, id: 'disabled', lodging: { ...other.lodging, weight: 0 } });
 const common = game.activitiesFor(other.id);
 const dodoringActivities = game.activitiesFor(dodoring.id);
-assert.deepEqual(dodoringActivities.filter(line => !common.includes(line)), ['기사 제목 고민 중', '수첩에 소문 적는 중']);
+assert.deepEqual(dodoringActivities.filter(line => !common.includes(line)), [
+  '기사 제목 고민 중', '수첩에 소문 적는 중', '귀에 꽂은 연필 찾는 중', '명함 모서리 펴는 중', '인터뷰 질문 고르는 중'
+]);
 roll = 0.99;
 const locked = finishedOpening();
 locked.discovered = [];
