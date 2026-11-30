@@ -153,9 +153,12 @@ body.page #view{background:#1f1610}
 body.page #view .card{background:#2a1d13;border:2px solid #6a4528;border-radius:6px}
 body.page #view .hcard,body.page #view .relic{background:#2a1d13}
 .sheet{border:3px solid #8a5a32;border-bottom:0;background:#24180f}
-.guests{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:8px}
-.guest{display:flex;gap:8px;align-items:center;background:var(--panel2);border-radius:12px;padding:8px}
-.guest .av{width:38px;flex:none}
+.guests{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(222px,100%),1fr));gap:8px}
+.guest{display:flex;gap:12px;align-items:center;border:1px solid #765438;border-radius:5px;padding:8px 10px}
+.guest-portrait{flex:none;width:58px;height:58px;image-rendering:pixelated;background:#3a2a20;border:1px solid #795c40;border-radius:4px}
+.guest .gi b{font:18px/1.25 SignHeading,sans-serif;color:#fff0cd}
+.guest .stay-time{font:12px/1.35 Paperlogy,sans-serif;color:#d5c3a9;font-variant-numeric:tabular-nums}
+.guest .activity{font:14px/1.4 Paperlogy,sans-serif;color:#f4dfbb}
 .gi{min-width:0;flex:1;display:flex;flex-direction:column;gap:3px}
 .gi b{font-weight:400;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 svg.sp{display:block;width:100%;height:auto;shape-rendering:crispEdges}
@@ -295,6 +298,15 @@ ul.plain li::before{content:"·";color:var(--lantern);margin-right:7px}
   .res{margin-top:0}
   #toast{bottom:calc(56px + env(safe-area-inset-bottom))}
 }
+@media (min-width:600px) and (max-height:500px){
+  body.home #view{padding-block:4px}
+  .lodging-panel{display:grid;grid-template-columns:90px minmax(0,1fr);align-items:center;gap:8px;padding:4px 8px}
+  .lodging-panel>.row{flex-direction:column;align-items:flex-start;gap:0}
+  .guest{padding:3px 8px;gap:9px}
+  .guest-portrait{width:46px;height:46px}
+  .guest .gi{gap:0}
+  .guest .gi b{font-size:16px}
+}
 @media (prefers-reduced-motion:reduce){.bar>i{transition:none}#toast{transition:none}#world .drift,#world .tent{animation:none}}
 
 .field-guide{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(196px,100%),1fr));gap:16px;align-content:start}
@@ -428,8 +440,11 @@ const RELICS=[
  {id:'crown',name:'잊힌 왕의 왕관',g:'S',d:'모든 보상 +15%, 파티 전투력 +10%',fx:{all:.15,pw:.1}}
 ];
 const GUESTS=[
- {id:'dodoring',name:'도도링',village:'네이처 마을',occupation:'기자'}
+ {id:'dodoring',name:'도도링',village:'네이처 마을',occupation:'기자',
+  lodging:{level:1,weight:1,requiresMeeting:true,tier:0,pay:0,food:0}}
 ];
+const STAY_ACTIVITIES=['양치하는 중','샤워 중','사색에 잠기는 중'];
+const ACTIVITY_MS=5000;
 const DIALOGUE_PAUSE_MS=2000;
 const DODORING_CARD_CUES=[
  {id:'card'},
@@ -450,10 +465,7 @@ const DODORING_CARD_CUES=[
  {id:'enter-tent',walk:true,dir:'right',from:'left',to:'entrance'},
  {id:'fade-at-entrance',pose:'sideWalk',dir:'right',frame:0,at:'entrance',ms:600,fadeMs:480}
 ];
-// Only guests with agreed lodging rules belong in the random visitor pool.
-const GUEST_TIERS=[];
-const lodgingGuestNames=new Set(GUEST_TIERS.flatMap(group=>group.list.map(([name])=>name)));
-const GT=[0,1,1,2,3,4,5];
+const lodgingGuestNames=new Set(GUESTS.filter(g=>g.lodging).map(g=>g.name));
 const HERO=Object.create(null),ZONE={},RELIC={};
 HEROES.forEach(h=>HERO[h.id]=h);ZONES.forEach(z=>ZONE[z.id]=z);RELICS.forEach(r=>RELIC[r.id]=r);
 
@@ -557,19 +569,33 @@ function tryStart(p){
   p.running=true;p.dur=duration(p);p.end=state.t+p.dur;
   return true;
 }
-function availTiers(){const a=[];GUEST_TIERS.forEach((g,i)=>{if(g.unlock<=state.inn&&g.list.length)a.push(i);});return a;}
+function canStay(s,guest){
+  return !s.openingCue&&s.guests.length<roomCap(s.inn)&&guest.lodging?.level<=s.inn
+    &&(!guest.lodging.requiresMeeting||s.discovered.includes(guest.id))
+    &&!s.guests.some(stay=>stay.characterId===guest.id);
+}
+function makeStay(guest,visit){
+  const {tier,pay,food}=guest.lodging;
+  return {...visit,characterId:guest.id,name:guest.name,tier,pay,food};
+}
+function checkIn(guest){
+  if(!canStay(state,guest))return false;
+  const total=ri(14000,22000);
+  state.guests.push(makeStay(guest,{id:state.gid++,total,left:total,seed:ri(0,STAY_ACTIVITIES.length-1)}));
+  const first=!state.seen[guest.name];
+  state.seen[guest.name]=(state.seen[guest.name]||0)+1;
+  if(first&&guest.lodging.tier>=1)log("새로운 손님 '"+guest.name+"'이(가) 여관을 찾아왔다.",'guest',true);
+  return true;
+}
 function spawnGuest(){
-  const tiers=availTiers();
-  if(!tiers.length)return;
-  const ws=tiers.map(i=>Math.pow(1.6,i));
-  let x=Math.random()*ws.reduce((a,b)=>a+b,0),ti=tiers[0];
-  for(let i=0;i<tiers.length;i++){x-=ws[i];if(x<=0){ti=tiers[i];break;}}
-  const t=pick(GUEST_TIERS[ti].list);
-  const g={id:state.gid++,name:t[0],tier:ti,pay:t[1],food:t[2],total:ri(14000,22000),seed:Math.floor(Math.random()*1000000)};
-  g.left=g.total;state.guests.push(g);
-  const first=!state.seen[g.name];
-  state.seen[g.name]=(state.seen[g.name]||0)+1;
-  if(first&&ti>=1)log("새로운 손님 '"+g.name+"'이(가) 여관을 찾아왔다.",'guest',true);
+  const pool=GUESTS.filter(g=>g.lodging?.weight>0&&canStay(state,g));
+  if(!pool.length)return false;
+  let draw=Math.random()*pool.reduce((sum,g)=>sum+g.lodging.weight,0);
+  for(const guest of pool){
+    if(draw<guest.lodging.weight)return checkIn(guest);
+    draw-=guest.lodging.weight;
+  }
+  return false;
 }
 function serve(g){
   let pay=g.pay*tipMult();
@@ -594,9 +620,9 @@ function step(dt){
     const g=state.guests[i];g.left-=dt;
     if(g.left<=0){state.guests.splice(i,1);serve(g);}
   }
-  if(lodgingGuestNames.size&&state.t>=state.nextGuest){
-    if(state.guests.length<roomCap()){spawnGuest();state.nextGuest=state.t+spawnInterval()*rnd(0.8,1.2);}
-    else state.nextGuest=state.t+1000;
+  if(!state.openingCue&&state.t>=state.nextGuest){
+    const arrived=state.guests.length<roomCap()&&spawnGuest();
+    state.nextGuest=state.t+spawnInterval()*(arrived?rnd(0.8,1.2):1);
   }
 }
 function snapshot(){return {gold:state.gold,food:state.food,wood:state.wood,herb:state.herb,ore:state.ore,adv:state.stats.adv,guests:state.stats.guests,relics:state.relics.length,ms:0};}
@@ -689,6 +715,21 @@ function keepJournalEntry(entry){
   const event=/^(.+)의 (?:모습이 바뀌었다!|별이 올랐다) |^\S+ 등급 (.+)이\(가\) 여관에 합류했다!$/.exec(entry.text);
   return !event||HEROES.some(h=>h.name===(event[1]||event[2]));
 }
+function restoreStays(s){
+  const saved=Array.isArray(s.guests)?s.guests:[];
+  s.guests=[];
+  s.gid=Number.isSafeInteger(s.gid)&&s.gid>0?s.gid:1;
+  for(const stay of saved){
+    if(!stay||!Number.isFinite(stay.total)||!Number.isFinite(stay.left)||stay.total<=0||stay.left<=0)continue;
+    // Older saves identified the character by name.
+    const guest=GUESTS.find(g=>stay.characterId?g.id===stay.characterId:g.name===stay.name);
+    if(!guest||!canStay(s,guest))continue;
+    const id=Number.isSafeInteger(stay.id)&&stay.id>0&&!s.guests.some(g=>g.id===stay.id)?stay.id:s.gid;
+    const seed=Number.isSafeInteger(stay.seed)&&stay.seed>=0?stay.seed:0;
+    s.guests.push(makeStay(guest,{id,total:stay.total,left:Math.min(stay.left,stay.total),seed}));
+    s.gid=Math.max(s.gid,id+1);
+  }
+}
 function normalize(s){
   RES.forEach(k=>{if(typeof s[k]!=='number'||!isFinite(s[k]))s[k]=0;});
   s.discovered=GUESTS.filter(g=>Array.isArray(s.discovered)&&s.discovered.includes(g.id)).map(g=>g.id);
@@ -702,11 +743,12 @@ function normalize(s){
   }
   s.t=s.t||0;s.inn=Math.max(1,Math.min(MAX_INN,s.inn||1));
   s.buildEnd=s.inn===1&&Number.isFinite(s.buildEnd)&&s.buildEnd>0?Math.min(s.buildEnd,s.t+FIRST_BUILD_MS):0;
-  s.guests=(Array.isArray(s.guests)?s.guests:[]).filter(g=>g&&GUEST_TIERS[g.tier]?.list.some(([name])=>name===g.name));
+  restoreStays(s);
   s.relics=(s.relics||[]).filter(id=>RELIC[id]);
   s.seen=s.seen||{};
   for(const name of Object.keys(s.seen))if(!lodgingGuestNames.has(name))delete s.seen[name];
-  s.log=Array.isArray(s.log)?s.log.filter(keepJournalEntry):[];s.gid=s.gid||1000;s.nextGuest=s.nextGuest||s.t+3000;
+  s.log=Array.isArray(s.log)?s.log.filter(keepJournalEntry):[];
+  if(!Number.isFinite(s.nextGuest))s.nextGuest=s.t+3000;
   s.stats=Object.assign({adv:0,guests:0,earned:0,pulls:0,great:0},s.stats||{});
   for(const id in s.heroes){if(!HERO[id])delete s.heroes[id];else s.heroes[id]=Object.assign({lv:1,xp:0,star:1},s.heroes[id]);}
   s.parties=(s.parties||[]).map(p=>Object.assign(newParty([]),p));
@@ -790,7 +832,7 @@ function fmt(n){
   if(n>=1e4)return (n/1e4).toFixed(1).replace(/\.0$/,'')+'만';
   return n.toLocaleString('ko-KR');
 }
-function secs(ms){const s=Math.max(0,Math.ceil(ms/1000));return s>=60?Math.floor(s/60)+'분 '+(s%60)+'초':s+'초';}
+function secs(ms,round=Math.ceil){const s=Math.max(0,round(ms/1000));return s>=60?Math.floor(s/60)+'분 '+(s%60)+'초':s+'초';}
 function ago(ms){const s=Math.floor(ms/1000);if(s<10)return '방금';if(s<60)return s+'초 전';if(s<3600)return Math.floor(s/60)+'분 전';return Math.floor(s/3600)+'시간 전';}
 const gcol=g=>'var(--g'+g+')';
 
@@ -850,13 +892,6 @@ function sprite(look,tier,aura){
   if(tier>=4){R(4,1,8,1,gold);R(4,0,1,1,gold);R(7,0,2,1,gold);R(11,0,1,1,gold);}
   if(tier>=1&&!sil){(WEAP[look.weapon]||WEAP.none)(R);}
   return '<svg class="sp" viewBox="-2 -1 20 22" aria-hidden="true">'+s+'</svg>';
-}
-const SKINS=['#f3d2b3','#e5b48a','#c98f63','#8d5a3b','#f7dcc4'];
-const HAIRS=['#2e2a3a','#5b3a22','#a5622b','#d9d9e6','#7a3f1c','#c1562e','#3d7a5a'];
-const GOUT=['#7a6a4f','#6e7f5a','#8a5a4a','#5a6a8a','#7b4f7a','#4f7a7a','#a0723a'];
-function guestLook(g){
-  const a=g.seed;
-  return {skin:SKINS[a%5],hair:HAIRS[(a>>3)%7],style:(a>>6)%7,outfit:GOUT[g.tier%7],trim:'#e8d6a0',weapon:'none',cape:'#5a2a5a'};
 }
 function heroSprite(id,tier){const d=HERO[id];return sprite(d.look,tier==null?tierOf(state.heroes[id].lv):tier,gcol(d.g).indexOf('S')>0?'#ffd75e':'#b890ff');}
 
@@ -1120,13 +1155,18 @@ function bldSVG(glowId='glow'){
 
 /* ---- views ---- */
 function guestCard(g){
-  return '<div class="guest" data-gid="'+g.id+'"><div class="av">'+sprite(guestLook(g),GT[g.tier],'#ffd75e')+'</div><div class="gi"><b>'+esc(g.name)+'</b><span class="mut">'+'★'.repeat(g.tier+1)+' · '+fmt(g.pay*tipMult())+'G</span><div class="bar"><i data-gbar="'+g.id+'"></i></div></div></div>';
+  const art=WORLD.guests[g.characterId],portrait=art?.front||art?.idle;
+  const image=portrait?'<span class="guest-portrait" aria-hidden="true" style="background-image:url('+portrait.src+');background-size:'
+    +portrait.columns*100+'% '+Math.ceil(portrait.frames/portrait.columns)*100+'%"></span>':'';
+  return '<div class="guest" data-gid="'+g.id+'">'+image+'<div class="gi"><b>'+esc(g.name)+'</b>'
+    +'<span class="stay-time">머문 시간 <span></span></span><span class="activity"></span></div></div>';
 }
 function nextUnlocks(L){
   const unlocks=[];
   ZONES.forEach(z=>{if(z.unlock===L)unlocks.push('새 모험지 해금: '+z.name);});
   if(slots(L)>slots(L-1))unlocks.push('파티 슬롯 +1');
-  GUEST_TIERS.forEach(g=>{if(g.unlock===L)unlocks.push('새 손님: '+g.list.map(x=>x[0]).join(', '));});
+  const guests=GUESTS.filter(g=>g.lodging?.level===L);
+  if(guests.length)unlocks.push('새 손님: '+guests.map(g=>g.name).join(', '));
   return unlocks;
 }
 function innUpgradeContent(){
@@ -1170,9 +1210,8 @@ function updateInnPortrait(){
 }
 function viewInn(){
   const guests=state.guests.length?'<div class="guests">'+state.guests.map(guestCard).join('')+'</div>'
-    :lodgingGuestNames.size?'<p class="mut">손님을 기다리는 중이에요…</p>':'';
-  return '<section class="card"><div class="row"><h2>손님</h2><span class="mut">방 '+state.guests.length+' / '+roomCap()+(lodgingGuestNames.size?' · 손님 팁 ×'+tipMult().toFixed(2):'')+'</span></div>'
-   +(guests||'<p class="mut">머무는 손님이 없어요.</p>')+'</section>';
+    :'<p class="mut">머무는 손님이 없어요.</p>';
+  return '<section class="card lodging-panel"><div class="row"><h2>손님</h2><span class="mut">방 '+state.guests.length+' / '+roomCap()+'</span></div>'+guests+'</section>';
 }
 function rlabel(r){
   if(r<0.7)return {t:'위험',c:'var(--bad)'};
@@ -1342,7 +1381,15 @@ function updateDyn(){
   }
   RES.forEach(k=>{const e=$('#r-'+k);if(e)e.textContent=fmt(state[k]);});
   if(tab==='inn'){
-    state.guests.forEach(g=>{const b=document.querySelector('[data-gbar="'+g.id+'"]');if(b)b.style.width=Math.max(0,100*(1-g.left/g.total))+'%';});
+    for(const g of state.guests){
+      const card=$('#view [data-gid="'+g.id+'"]');
+      if(!card)continue;
+      const elapsed=g.total-g.left;
+      card.querySelector('.stay-time span').textContent=secs(elapsed,Math.floor);
+      const activity=STAY_ACTIVITIES[(g.seed+Math.floor(elapsed/ACTIVITY_MS))%STAY_ACTIVITIES.length];
+      const label=card.querySelector('.activity');
+      if(label.textContent!==activity)label.textContent=activity;
+    }
     updateInnPortrait();
     const panelButton=$('#layer [data-act="upgrade"]');
     if(panelButton){
@@ -1590,7 +1637,11 @@ function beginOpening(){
 }
 function endOpening(){
   cancelAnimationFrame(openingFrame);
-  openingActive=false;state.openingCue='';save();
+  tick();
+  openingActive=false;state.openingCue='';
+  checkIn(GUESTS.find(g=>g.id==='dodoring'));
+  state.nextGuest=state.t+spawnInterval();
+  save();
   $('#opening').hidden=true;document.body.classList.remove('in-opening');
   $('#world').inert=false;$('#app').inert=false;
   setTab('inn');placeCamera(false);$('#tabs [aria-current="page"]').focus({preventScroll:true});
@@ -1616,7 +1667,7 @@ function start(){
   const away=Date.now()-(state.lastSeen||Date.now());
   lastTick=Date.now();
   render();buildWorld();
-  if(away>30000||state.buildEnd){
+  if(away>0){
     const a=advance(away,true);render();placeCamera(false);save(lastTick);
     if(!state.openingCue&&away>30000&&(a.gold||a.adv||a.guests))awayModal(a);
   }

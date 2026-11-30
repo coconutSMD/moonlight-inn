@@ -1,0 +1,86 @@
+// Run with node tools/test-dev-guests.js. Extra guests exist only in this test.
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+
+const html = fs.readFileSync(path.join(__dirname, '../dev/index.html'), 'utf8');
+const logic = html.match(/\/\/ ===== LOGIC START =====([\s\S]*?)\/\/ ===== LOGIC END =====/)[1];
+const math = Object.create(Math);
+let roll = 0.5;
+let draws = 0;
+math.random = () => { draws++; return roll; };
+const game = new Function('Math', logic + `
+  return { GUESTS, checkIn, spawnGuest, advance,
+    start() { state = newState(); return state; },
+    load(raw) { state = parseSave(raw); return state; }
+  };`)(math);
+const dodoring = game.GUESTS.find(g => g.id === 'dodoring');
+
+function finishedOpening(level = 1) {
+  const state = game.start();
+  state.inn = level;
+  state.discovered.push(dodoring.id);
+  state.openingCue = '';
+  return state;
+}
+
+const opening = game.start();
+game.advance(60000, true);
+assert.equal(opening.guests.length, 0);
+opening.discovered.push(dodoring.id);
+opening.openingCue = 'card';
+assert.equal(game.checkIn(dodoring), false);
+assert.equal(game.spawnGuest(), false);
+assert.equal(draws, 0);
+
+// A full inn makes no draw, even when the next arrival is due.
+const single = finishedOpening();
+assert.equal(game.checkIn(dodoring), true);
+const before = draws;
+single.nextGuest = 0;
+game.advance(5000, false);
+assert.equal(game.spawnGuest(), false);
+assert.equal(draws, before);
+assert.equal(single.guests.length, 1);
+const stay = single.guests[0];
+assert.equal(stay.total - stay.left, 5000);
+assert.equal(single.seen[dodoring.name], 1);
+
+// Older visits used names. Reload preserves timing and removes duplicate occupants.
+const legacy = { ...stay };
+delete legacy.characterId;
+const saved = game.load(JSON.stringify({ ...single, guests: [legacy, stay] }));
+assert.deepEqual(saved.guests, [stay]);
+saved.nextGuest = saved.t + 60000;
+game.advance(stay.left, true);
+assert.equal(saved.guests.length, 0);
+assert.equal(saved.stats.guests, 1);
+assert.equal(saved.gold, 0);
+assert.equal(saved.food, 20);
+saved.nextGuest = saved.t;
+game.advance(1000, false);
+assert.equal(saved.guests[0].characterId, dodoring.id);
+assert.equal(saved.guests[0].total - saved.guests[0].left, 0);
+
+const other = { id: 'test-guest', name: '테스트 손님',
+  lodging: { ...dodoring.lodging, level: 2, weight: 3, requiresMeeting: false } };
+game.GUESTS.push(other, { ...other, id: 'disabled', lodging: { ...other.lodging, weight: 0 } });
+roll = 0.99;
+const locked = finishedOpening();
+locked.discovered = [];
+assert.equal(game.spawnGuest(), false);
+locked.discovered.push(dodoring.id);
+assert.equal(game.spawnGuest(), true);
+assert.equal(locked.guests[0].characterId, dodoring.id);
+
+// Weights 1 and 3 split the draw at 0.25. An occupied character is excluded.
+for (const [value, expected] of [[0, dodoring], [0.2499, dodoring], [0.25, other], [0.9999, other]]) {
+  roll = value;
+  const two = finishedOpening(2);
+  assert.equal(game.spawnGuest(), true);
+  assert.equal(two.guests[0].characterId, expected.id);
+  assert.equal(game.spawnGuest(), true);
+  assert.deepEqual(new Set(two.guests.map(g => g.characterId)), new Set([dodoring.id, other.id]));
+  assert.equal(game.spawnGuest(), false);
+}
+console.log('개발판 손님 방문 검사 통과');
