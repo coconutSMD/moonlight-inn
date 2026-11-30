@@ -477,10 +477,6 @@ const RELICS=[
  {id:'lamp',name:'별빛 샹들리에',g:'S',d:'손님 방문 15% 증가, 지불액 +20%',fx:{spawn:.15,pay:.2}},
  {id:'crown',name:'잊힌 왕의 왕관',g:'S',d:'모든 보상 +15%, 파티 전투력 +10%',fx:{all:.15,pw:.1}}
 ];
-const GUESTS=[
- {id:'dodoring',name:'도도링',village:'네이처 마을',occupation:'기자',
-  lodging:{level:1,weight:1,requiresMeeting:true,tier:0,pay:0,food:0}}
-];
 const STAY_ACTIVITIES=[
   '샤워 중',
   '짐 정리 중',
@@ -491,7 +487,20 @@ const STAY_ACTIVITIES=[
   '사색에 잠기는 중',
   '생각 중',
   '다음 모험을 구상 중',
-  '영웅이 되는 상상 중'
+  '영웅이 되는 상상 중',
+  '이불 속에서 뒹구는 중',
+  '찻잔에 손 녹이는 중',
+  '풀벌레 소리 듣는 중',
+  '장화 속 돌멩이 빼는 중',
+  '베개 밑에 간식 숨기는 중',
+  '지도 접다가 헤매는 중',
+  '주운 돌에 이름 짓는 중',
+  '여행 일지 쓰는 중'
+];
+const GUESTS=[
+ {id:'dodoring',name:'도도링',village:'네이처 마을',occupation:'기자',
+  stayActivities:[...STAY_ACTIVITIES,'기사 제목 고민 중','수첩에 소문 적는 중'],
+  lodging:{level:1,weight:1,requiresMeeting:true,tier:0,pay:0,food:0}}
 ];
 const ACTIVITY_MS=5000;
 const MIN_STAY_MS=5*60000, MAX_STAY_MS=12*3600000;
@@ -628,6 +637,9 @@ function makeStay(guest,visit){
   const {tier,pay,food}=guest.lodging;
   return {...visit,characterId:guest.id,name:guest.name,tier,pay,food};
 }
+function activitiesFor(characterId){
+  return GUESTS.find(guest=>guest.id===characterId)?.stayActivities??STAY_ACTIVITIES;
+}
 function stayDuration(ms=MIN_STAY_MS){
   return Math.max(MIN_STAY_MS,Math.min(MAX_STAY_MS,ms));
 }
@@ -638,7 +650,8 @@ function formatStayTime(elapsedMs){
 function checkIn(guest){
   if(!canStay(state,guest))return false;
   const total=stayDuration(guest.lodging.stayMs);
-  state.guests.push(makeStay(guest,{id:state.gid++,total,left:total,seed:ri(0,STAY_ACTIVITIES.length-1)}));
+  const seed=ri(0,activitiesFor(guest.id).length-1);
+  state.guests.push(makeStay(guest,{id:state.gid++,total,left:total,seed}));
   const first=!state.seen[guest.name];
   state.seen[guest.name]=(state.seen[guest.name]||0)+1;
   if(first&&guest.lodging.tier>=1)log("새로운 손님 '"+guest.name+"'이(가) 여관을 찾아왔다.",'guest',true);
@@ -1458,7 +1471,8 @@ function updateDyn(){
       const elapsed=g.total-g.left;
       const time=card.querySelector('.stay-value'),text=formatStayTime(elapsed);
       if(time.textContent!==text)time.textContent=text;
-      const activity=STAY_ACTIVITIES[(g.seed+Math.floor(elapsed/ACTIVITY_MS))%STAY_ACTIVITIES.length];
+      const activities=activitiesFor(g.characterId);
+      const activity=activities[(g.seed+Math.floor(elapsed/ACTIVITY_MS))%activities.length];
       const label=card.querySelector('.activity');
       if(label.textContent!==activity)label.textContent=activity;
     }

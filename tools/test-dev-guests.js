@@ -10,7 +10,7 @@ let roll = 0.5;
 let draws = 0;
 math.random = () => { draws++; return roll; };
 const game = new Function('Math', logic + `
-  return { GUESTS, checkIn, spawnGuest, advance, formatStayTime,
+  return { GUESTS, checkIn, spawnGuest, advance, formatStayTime, activitiesFor,
     start() { state = newState(); return state; },
     load(raw) { state = parseSave(raw); return state; }
   };`)(math);
@@ -86,6 +86,9 @@ assert.equal(long.stats.guests, 1);
 const other = { id: 'test-guest', name: '테스트 손님',
   lodging: { ...dodoring.lodging, level: 2, weight: 3, requiresMeeting: false } };
 game.GUESTS.push(other, { ...other, id: 'disabled', lodging: { ...other.lodging, weight: 0 } });
+const common = game.activitiesFor(other.id);
+const dodoringActivities = game.activitiesFor(dodoring.id);
+assert.deepEqual(dodoringActivities.filter(line => !common.includes(line)), ['기사 제목 고민 중', '수첩에 소문 적는 중']);
 roll = 0.99;
 const locked = finishedOpening();
 locked.discovered = [];
@@ -93,6 +96,7 @@ assert.equal(game.spawnGuest(), false);
 locked.discovered.push(dodoring.id);
 assert.equal(game.spawnGuest(), true);
 assert.equal(locked.guests[0].characterId, dodoring.id);
+assert.equal(locked.guests[0].seed, dodoringActivities.length - 1);
 
 // Weights 1 and 3 split the draw at 0.25. An occupied character is excluded.
 for (const [value, expected] of [[0, dodoring], [0.2499, dodoring], [0.25, other], [0.9999, other]]) {
