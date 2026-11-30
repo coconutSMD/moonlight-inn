@@ -18,7 +18,7 @@
 <style>
 :root{
   /* Night inn: indigo dusk with one lantern-amber accent. Layout: header with resources, scrolling cards, bottom tab bar. */
-  --menu-bg:#382317;--panel:#1a2240;--panel2:#252f58;--line:#34406e;
+  --menu-bg:#2a1813;--panel:#1a2240;--panel2:#252f58;--line:#34406e;
   --ink:#eef1fb;--mute:#9aa6cf;--lantern:#f59e4b;--lantern-ink:#2b1607;
   --good:#6fd29a;--bad:#f07a7a;
   --gC:#9aa6cf;--gB:#5db4ff;--gA:#b890ff;--gS:#ffd75e;
@@ -29,11 +29,13 @@
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{height:100%;overflow:hidden;overscroll-behavior:none}
 html{background:var(--menu-bg)}
-body{color:var(--ink);font:15px/1.5 var(--body);-webkit-tap-highlight-color:transparent}
+html:has(body.in-opening){background:var(--soil-edge,#413026)}
+body{position:relative;height:100dvh;color:var(--ink);font:15px/1.5 var(--body);-webkit-tap-highlight-color:transparent}
+/* Home Screen WebKit can report a shorter fixed viewport than the app window. */
+@media(display-mode:standalone){body{min-height:100vh}}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;text-align:inherit}
 textarea{width:100%;background:#0d1327;color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:8px;font:12px/1.4 ui-monospace,Menlo,monospace;resize:vertical}
 :focus-visible{outline:2px solid var(--lantern);outline-offset:2px}
-#app{display:flex;flex-direction:column;background:linear-gradient(180deg,#161d38 0,#111729 240px)}
 #top{padding:calc(env(safe-area-inset-top) + 10px) 16px 8px;border-bottom:1px solid var(--line);background:#111729}
 .brandrow{display:flex;align-items:baseline;gap:8px;white-space:nowrap}
 .brand{font:22px/1.2 var(--display);letter-spacing:.02em}
@@ -42,7 +44,7 @@ textarea{width:100%;background:#0d1327;color:var(--ink);border:1px solid var(--l
 .res{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
 .chip{display:inline-flex;align-items:center;gap:5px;padding:3px 9px 3px 7px;background:var(--panel);border:1px solid var(--line);border-radius:999px;font-size:13px;font-variant-numeric:tabular-nums}
 .chip svg{width:15px;height:15px;flex:none}
-#view{flex:1;min-height:0;overflow-y:auto;padding:12px 16px 24px;display:flex;flex-direction:column;gap:12px;-webkit-overflow-scrolling:touch}
+#view{min-height:0;overflow-y:auto;padding:12px 16px 24px;display:flex;flex-direction:column;gap:12px;-webkit-overflow-scrolling:touch}
 #view>*{flex:none}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:10px}
 .card h2{font:18px/1.3 var(--display);font-weight:400}
@@ -60,7 +62,7 @@ textarea{width:100%;background:#0d1327;color:var(--ink);border:1px solid var(--l
 .bar.big{height:10px}
 .bar.xp>i{background:var(--gB)}
 /* ---- world (full-screen scene). #cam holds everything in world pixels; JS sets its transform. ---- */
-#world{position:fixed;inset:0;overflow:hidden;z-index:0;background:#0b0d2d}
+#world{position:absolute;inset:0;overflow:hidden;z-index:0;background:var(--soil-edge,#0b0d2d)}
 #world .cam{position:absolute;left:0;top:0;width:1280px;height:800px;transform-origin:0 0}
 #world .lay{position:absolute;left:0;top:0;width:1280px;height:800px;z-index:0}
 #world img,#world .wide,#world .tent{position:absolute;image-rendering:pixelated;pointer-events:none}
@@ -96,23 +98,22 @@ textarea{width:100%;background:#0d1327;color:var(--ink);border:1px solid var(--l
 #world .bld>*{pointer-events:visiblePainted}
 body.page #world{visibility:hidden}
 /* ---- shell: home shows the world with the soil as the info panel; other tabs are full pages ---- */
-#app{position:fixed;inset:0;z-index:1;background:none}
-body.home #app{pointer-events:none}
+#app{position:absolute;inset:0;z-index:1;display:grid;grid-template-rows:auto minmax(0,1fr) auto}
+body.home #app{grid-template-rows:var(--soil-top,60%) minmax(0,1fr) auto;pointer-events:none}
 body.home #app>#top,body.home #app>#view,body.home #app>#tabs{pointer-events:auto}
-#top{position:relative;z-index:2;background:rgba(9,12,30,.55);border-bottom:2px solid rgba(255,255,255,.08)}
+#top{position:relative;align-self:start;z-index:2;background:rgba(9,12,30,.55);border-bottom:2px solid rgba(255,255,255,.08)}
 body.page #top{background:#18110c;border-bottom:3px solid #6a4528}
 /* The center of the wood and brass frames tiles to fit each screen. */
 #tabs{
-  --menu-sprite:48px;
-  position:relative;z-index:2;isolation:isolate;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));flex:none;
-  margin:auto calc(0px - env(safe-area-inset-right)) 0 calc(0px - env(safe-area-inset-left));
-  padding:9px max(16px,env(safe-area-inset-left),env(safe-area-inset-right)) calc(9px + env(safe-area-inset-bottom));
+  --menu-sprite:48px;--menu-pad:9px;
+  position:relative;z-index:2;isolation:isolate;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));
+  padding:var(--menu-pad) max(16px,env(safe-area-inset-left),env(safe-area-inset-right)) max(var(--menu-pad),env(safe-area-inset-bottom));
   background:var(--menu-bg);
 }
 #tabs::before,#tabs button[aria-current="page"]::before{
   content:"";position:absolute;inset:0;pointer-events:none;image-rendering:pixelated;
 }
-#tabs::before{z-index:-1;bottom:env(safe-area-inset-bottom,0px);border-image:url(img/menu/frame.webp) 18 24 fill / 18px 24px / 0 repeat}
+#tabs::before{z-index:-1;border-image:url(img/menu/frame.webp) 18 24 fill / 18px 24px / 0 repeat}
 #tabs button{
   position:relative;isolation:isolate;display:flex;align-items:center;justify-content:center;gap:4px;
   height:54px;min-width:0;padding:0;color:#f7dfb5;font:25px/1.1 SignHeading,sans-serif;
@@ -134,7 +135,7 @@ body.page #top{background:#18110c;border-bottom:3px solid #6a4528}
   #tabs button span{margin-top:-6px}
 }
 @media(max-height:500px){
-  #tabs{--menu-sprite:36px;padding-top:5px;padding-bottom:calc(5px + env(safe-area-inset-bottom))}
+  #tabs{--menu-sprite:36px;--menu-pad:5px}
   #tabs button{min-height:44px;height:44px}
 }
 @media(max-width:600px) and (max-height:500px){
@@ -145,7 +146,7 @@ body.page #top{background:#18110c;border-bottom:3px solid #6a4528}
   #tabs button span{width:auto;height:auto;margin:0;background:none;font:18px SignHeading,sans-serif}
   #tabs button[aria-current="page"]{outline:2px solid Highlight;outline-offset:-3px}
 }
-body.home #view{position:fixed;left:0;right:0;top:var(--soil-top);bottom:var(--tabs-h);padding:10px 16px 14px;background:linear-gradient(180deg,rgba(28,19,12,0) 0,rgba(28,19,12,.35) 24px)}
+body.home #view{padding:10px 16px 14px;background:linear-gradient(180deg,rgba(28,19,12,0) 0,rgba(28,19,12,.35) 24px)}
 body.home #view .card{background:rgba(24,15,9,.62);border:2px solid #6a4528;border-radius:6px}
 body.home #view .guest,body.home #view .cx{background:rgba(255,236,200,.07)}
 body.page #view{background:#1f1610}
@@ -216,7 +217,7 @@ ul.plain li::before{content:"·";color:var(--lantern);margin-right:7px}
 .lg.relic span{color:var(--gA)}
 .kv{display:grid;grid-template-columns:1fr 1fr;gap:6px 14px;font-size:14px}
 .kv span:nth-child(odd){color:var(--mute)}
-#layer{position:fixed;inset:0;z-index:20;display:flex;align-items:flex-end;justify-content:center}
+#layer{position:absolute;inset:0;z-index:20;display:flex;align-items:flex-end;justify-content:center}
 #layer[hidden]{display:none}
 .back{position:absolute;inset:0;background:rgba(5,8,18,.7)}
 .sheet{position:relative;width:100%;max-width:760px;max-height:88%;overflow-y:auto;background:var(--panel);border:1px solid var(--line);border-bottom:0;border-radius:20px 20px 0 0;padding:18px 16px calc(16px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:12px}
@@ -227,7 +228,7 @@ ul.plain li::before{content:"·";color:var(--lantern);margin-right:7px}
 .pick.on{border-color:var(--lantern)}
 .pick.dis{opacity:.4}
 .pick .gi{flex:1}
-#toast{position:fixed;left:50%;bottom:calc(76px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#0b1020;border:1px solid var(--line);padding:8px 16px;border-radius:99px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .25s;z-index:30;max-width:90%;text-align:center}
+#toast{position:absolute;left:50%;bottom:calc(76px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#0b1020;border:1px solid var(--line);padding:8px 16px;border-radius:99px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .25s;z-index:30;max-width:90%;text-align:center}
 #toast.show{opacity:1}
 /* Building names and headings use the sign lettering. Explanatory copy uses Paperlogy. */
 .brand,.card h2,.sheet h2,.bld text{font-family:SignHeading,sans-serif}
@@ -280,7 +281,7 @@ ul.plain li::before{content:"·";color:var(--lantern);margin-right:7px}
   .inn-details>div{padding:2px 0}
 }
 /* Phones: keep content clear of notches/rounded corners in landscape. */
-#app{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}
+#top,body.page #view{margin-left:env(safe-area-inset-left);margin-right:env(safe-area-inset-right)}
 /* Tablets: one header row, pushed down past the iPadOS status-bar blur band. */
 @media (min-width:700px) and (min-height:501px){
   #top{display:flex;align-items:center;gap:16px;padding:calc(env(safe-area-inset-top) + 28px) 24px 12px}
@@ -301,7 +302,7 @@ ul.plain li::before{content:"·";color:var(--lantern);margin-right:7px}
 body.in-opening #app,body.in-opening #toast,body.in-opening .build-sign{visibility:hidden}
 body.in-opening #world{visibility:visible}
 #opening[hidden],#opening [hidden]{display:none}
-#opening{position:fixed;inset:0;z-index:8;overflow:hidden;outline:0;touch-action:manipulation}
+#opening{position:absolute;inset:0;z-index:8;overflow:hidden;outline:0;touch-action:manipulation}
 .opening-start{position:absolute;inset:0;width:100%;height:100%;padding:0;touch-action:manipulation}
 .opening-actor{position:absolute;top:var(--actor-floor);left:var(--actor-x);
   width:var(--actor-size);height:var(--actor-size);transform:translate(-50%,-93.75%);
@@ -907,19 +908,18 @@ function buildWorld(){
   });
   const off=WORLD.groundOffset,gh=WORLD.grass.h,terrainVersion='?v='+GAME_VERSION;
   const ground=mk('div','wide ground','top:'+off+'px;height:800px;background-image:url(img/ground.webp'+terrainVersion+')');
-  const soil=mk('div','wide','top:'+(800+off)+'px;height:3000px;background:'+WORLD.groundBottom);
   const grass=mk('div','wide grass','top:'+(WORLD.grass.y+off)+'px;height:'+gh+'px;background-image:url('+WORLD.grass.src+terrainVersion+');background-size:1280px '+(gh*WORLD.grass.frames)+'px;--gend:'+(-gh*(WORLD.grass.frames-1))+'px');
   const inn=mk('button','inn');
   inn.type='button';inn.dataset.act='inn-panel';
   inn.setAttribute('aria-label','여관 정보와 업그레이드');inn.setAttribute('aria-haspopup','dialog');
-  for(const layer of [skyBg,fxA,cel,fxB,ground,soil,grass])layer.setAttribute('aria-hidden','true');
-  cam.append(skyBg,fxA,cel,fxB,ground,soil,grass,inn);
+  for(const layer of [skyBg,fxA,cel,fxB,ground,grass])layer.setAttribute('aria-hidden','true');
+  cam.append(skyBg,fxA,cel,fxB,ground,grass,inn);
   const sign=mk('div','build-sign');
   sign.hidden=true;
   sign.innerHTML='<strong>공사 중</strong><small></small><i aria-hidden="true"><b></b></i>';
   cam.appendChild(sign);
   root.appendChild(cam);
-  W={cam,ph,ground,soil,grass,inn,sign,innKey:''};
+  W={cam,ph,ground,grass,inn,sign,innKey:''};
   setInnArt();placeCamera(false);applySky(nowMinute());
 }
 function innKey(){if(openingActive)return 'opening-tent';return state.inn+(INN_ART[state.inn]?'':'-'+state.guests.length);}
@@ -1045,15 +1045,14 @@ function playInnCompletion(){
 
 function placeCamera(animate){
   if(!W)return;
-  const vw=innerWidth,vh=innerHeight,tb=$('#tabs').offsetHeight;
+  const vw=document.body.clientWidth,vh=document.body.clientHeight;
   const a=openingActive?INN_ART[1]:(INN_ART[state.inn]||innArtSize(state.inn));
   const s=camScale(vw,vh,a.w,a.h,openingActive?0:$('#top').offsetHeight);
-  if(openingActive)placeOpening();
+  if(openingActive)placeOpening(vw,vh);
   const tx=vw/2-640*s,ty=0.60*vh-590*s;
   W.cam.style.transition=animate?'transform 1.5s ease':'none';
   W.cam.style.transform='translate('+tx+'px,'+ty+'px) scale('+s+')';
-  const st=document.documentElement.style;
-  st.setProperty('--soil-top',Math.round(ty+WORLD.soilTop*s)+'px');st.setProperty('--tabs-h',tb+'px');
+  document.documentElement.style.setProperty('--soil-top',Math.round(ty+WORLD.soilTop*s)+'px');
 }
 // Device clock in minutes; ?t=HH:MM pins a time, ?t=fast runs a whole day in 24 minutes (testing only).
 const QT=new URLSearchParams(location.search).get('t'),T0=Date.now();
@@ -1063,6 +1062,15 @@ function nowMinute(){
   const d=new Date();return d.getHours()*60+d.getMinutes()+d.getSeconds()/60;
 }
 function place(e,x,y){e.style.left=(x-parseFloat(e.style.width)/2)+'px';e.style.top=(y-parseFloat(e.style.height)/2)+'px';}
+// Continue the last ground pixel onto the scene and document backgrounds using the CSS filter matrices.
+function soilEdgeColor(brightness, saturation, sepia){
+  const base = WORLD.groundBottom.slice(1).match(/../g).map(hex => parseInt(hex,16) * brightness);
+  const luma = .213 * base[0] + .715 * base[1] + .072 * base[2];
+  const rgb = base.map(channel => luma + (channel - luma) * saturation);
+  const [r,g,b] = rgb;
+  const warm = [.393*r + .769*g + .189*b, .349*r + .686*g + .168*b, .272*r + .534*g + .131*b];
+  return 'rgb(' + rgb.map((channel,i) => Math.round(channel + (warm[i] - channel) * sepia)).join(',') + ')';
+}
 function applySky(m){
   if(!W)return;
   const mx=skyMix(m),wt=i=>i===mx.from&&i===mx.to?1:i===mx.from?1-mx.t:i===mx.to?mx.t:0;
@@ -1080,7 +1088,8 @@ function applySky(m){
     dark+=DARK[p.id]*w;const k=TINT[p.id];fb+=k[0]*w;fs+=k[1]*w;fp+=k[2]*w;
   });
   const f='brightness('+fb.toFixed(3)+') saturate('+fs.toFixed(3)+') sepia('+fp.toFixed(3)+')';
-  W.ground.style.filter=W.soil.style.filter=W.grass.style.filter=f;
+  W.ground.style.filter=W.grass.style.filter=f;
+  document.documentElement.style.setProperty('--soil-edge',soilEdgeColor(fb,fs,fp));
   if(openingActive)$('#opening').style.setProperty('--actor-light',f);
   if(W.tentMoon)W.tentMoon.style.opacity=dark;
   else{const b=W.inn.firstChild;if(b)b.style.filter=f;}
@@ -1429,7 +1438,7 @@ document.addEventListener('visibilitychange',()=>{
   if(!document.hidden)openingFrame=requestAnimationFrame(stepOpening);
 });
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(state)save(lastTick);}else{tick();applySky(nowMinute());}});
-window.addEventListener('resize',()=>placeCamera(false));
+new ResizeObserver(()=>placeCamera(false)).observe(document.body);
 window.addEventListener('pagehide',()=>{if(state)save(lastTick);});
 
 /* Opening cues. Movement and silent beats advance on their own; dialogue waits for the reader. */
@@ -1468,16 +1477,16 @@ const openingArt=WORLD.guests.dodoring;
 const crossingCue=openingCues.findIndex(c=>c.id==='cross');
 const reducedOpeningMotion=matchMedia('(prefers-reduced-motion: reduce)');
 
-function placeOpening(){
-  const s=camScale(innerWidth,innerHeight,320,256,0);
-  const size=Math.max(32,Math.min(innerWidth*.17,120*s));
-  const offset=Math.min(innerWidth/2-size*.56,180*s);
-  const entrance=innerWidth/2,right=entrance+offset,left=entrance-offset;
+function placeOpening(vw,vh){
+  const s=camScale(vw,vh,320,256,0);
+  const size=Math.max(32,Math.min(vw*.17,120*s));
+  const offset=Math.min(vw/2-size*.56,180*s);
+  const entrance=vw/2,right=entrance+offset,left=entrance-offset;
   const stopDistance=size*.12;
-  openingLayout={size,right,left,entrance,edge:innerWidth+size*.6,beforeRight:right+stopDistance,beforeLeft:left+stopDistance};
+  openingLayout={size,right,left,entrance,edge:vw+size*.6,beforeRight:right+stopDistance,beforeLeft:left+stopDistance};
   const el=$('#opening');
   el.style.setProperty('--actor-size',size+'px');
-  el.style.setProperty('--actor-floor',(innerHeight*.60+12*s)+'px');
+  el.style.setProperty('--actor-floor',(vh*.60+12*s)+'px');
   if(openingCues[openingIndex].text)paintOpening();
 }
 function showOpeningFrame(el,art,path,frame){

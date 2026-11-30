@@ -13,8 +13,13 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
 <style>
+html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
+html{background:var(--soil-edge,#413026)}
+body{position:relative;height:100dvh}
+/* Home Screen WebKit can report a shorter fixed viewport than the app window. */
+@media(display-mode:standalone){body{min-height:100vh}}
 /* ---- world (full-screen scene). #cam holds everything in world pixels; JS sets its transform. ---- */
-#world{position:fixed;inset:0;overflow:hidden;z-index:0;background:#0b0d2d}
+#world{position:absolute;inset:0;overflow:hidden;z-index:0;background:var(--soil-edge,#0b0d2d)}
 #world .cam{position:absolute;left:0;top:0;width:1280px;height:800px;transform-origin:0 0}
 #world .lay{position:absolute;left:0;top:0;width:1280px;height:800px;z-index:0}
 #world img,#world .wide,#world .tent{position:absolute;image-rendering:pixelated;pointer-events:none}
@@ -135,7 +140,6 @@ function buildWorld(){
   });
   const off=WORLD.groundOffset,gh=WORLD.grass.h;
   const ground=mk('div','wide ground','top:'+off+'px;height:800px;background-image:url(img/ground.webp)');
-  const soil=mk('div','wide','top:'+(800+off)+'px;height:3000px;background:'+WORLD.groundBottom);
   const grass=mk('div','wide grass','top:'+(WORLD.grass.y+off)+'px;height:'+gh+'px;background-image:url('+WORLD.grass.src+');background-size:1280px '+(gh*WORLD.grass.frames)+'px;--gend:'+(-gh*(WORLD.grass.frames-1))+'px');
   const tent=WORLD.tent,inn=mk('div','inn');
   for(const layer of ['day','moon']){
@@ -151,21 +155,21 @@ function buildWorld(){
   notice.src=WORLD.notice.src;notice.alt='';
   notice.style.top=(INN_BASE-4)+'px';
   inn.appendChild(notice);
-  cam.append(skyBg,fxA,cel,fxB,ground,soil,grass,inn);
+  cam.append(skyBg,fxA,cel,fxB,ground,grass,inn);
   root.appendChild(cam);
-  W={cam,ph,ground,soil,grass,inn,notice,tentMoon:inn.querySelector('.moon')};
+  W={cam,ph,ground,grass,inn,notice,tentMoon:inn.querySelector('.moon')};
 }
 function placeCamera(){
   const {tent,notice}=WORLD;
-  const gap=8,margin=8;
+  const vw=document.body.clientWidth,vh=document.body.clientHeight,gap=8,margin=8;
   // Leave room beside the tent on narrow screens while keeping the sky centered.
-  const s=Math.min(camScale(innerWidth,innerHeight,tent.w,tent.h,0),(innerWidth-2*margin)/(tent.w+gap+notice.w));
+  const s=Math.min(camScale(vw,vh,tent.w,tent.h,0),(vw-2*margin)/(tent.w+gap+notice.w));
   const width=Math.max(notice.w,92/s);
   W.notice.style.left=(640+tent.w/2+gap)+'px';
   W.notice.style.width=width+'px';
-  const overhang=(tent.w/2+gap+width)*s+margin-innerWidth/2;
+  const overhang=(tent.w/2+gap+width)*s+margin-vw/2;
   W.inn.style.transform='translateX('+(-Math.max(0,overhang)/s)+'px)';
-  W.cam.style.transform='translate('+(innerWidth/2-640*s)+'px,'+(innerHeight*0.60-590*s)+'px) scale('+s+')';
+  W.cam.style.transform='translate('+(vw/2-640*s)+'px,'+(vh*0.60-590*s)+'px) scale('+s+')';
 }
 // Device clock in minutes; ?t=HH:MM pins a time, ?t=fast runs a whole day in 24 minutes (testing only).
 const QT=new URLSearchParams(location.search).get('t'),T0=Date.now();
@@ -175,6 +179,15 @@ function nowMinute(){
   const d=new Date();return d.getHours()*60+d.getMinutes()+d.getSeconds()/60;
 }
 function place(e,x,y){e.style.left=(x-parseFloat(e.style.width)/2)+'px';e.style.top=(y-parseFloat(e.style.height)/2)+'px';}
+// Continue the last ground pixel onto the scene and document backgrounds using the CSS filter matrices.
+function soilEdgeColor(brightness, saturation, sepia){
+  const base = WORLD.groundBottom.slice(1).match(/../g).map(hex => parseInt(hex,16) * brightness);
+  const luma = .213 * base[0] + .715 * base[1] + .072 * base[2];
+  const rgb = base.map(channel => luma + (channel - luma) * saturation);
+  const [r,g,b] = rgb;
+  const warm = [.393*r + .769*g + .189*b, .349*r + .686*g + .168*b, .272*r + .534*g + .131*b];
+  return 'rgb(' + rgb.map((channel,i) => Math.round(channel + (warm[i] - channel) * sepia)).join(',') + ')';
+}
 function applySky(m){
   if(!W)return;
   const mx=skyMix(m),wt=i=>i===mx.from&&i===mx.to?1:i===mx.from?1-mx.t:i===mx.to?mx.t:0;
@@ -192,7 +205,8 @@ function applySky(m){
     dark+=DARK[p.id]*w;const k=TINT[p.id];fb+=k[0]*w;fs+=k[1]*w;fp+=k[2]*w;
   });
   const f='brightness('+fb.toFixed(3)+') saturate('+fs.toFixed(3)+') sepia('+fp.toFixed(3)+')';
-  W.ground.style.filter=W.soil.style.filter=W.grass.style.filter=f;
+  W.ground.style.filter=W.grass.style.filter=f;
+  document.documentElement.style.setProperty('--soil-edge',soilEdgeColor(fb,fs,fp));
   W.tentMoon.style.opacity=dark;
   W.notice.style.filter='brightness('+(1-.15*dark)+')';
 }
@@ -214,7 +228,7 @@ buildWorld();
 placeCamera();
 function refreshSky(){applySky(nowMinute());}
 refreshSky();
-window.addEventListener('resize',placeCamera);
+new ResizeObserver(placeCamera).observe(document.body);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshSky();});
 setInterval(refreshSky,QT==='fast'?250:10000);
 setInterval(gust,GUST_EVERY);
