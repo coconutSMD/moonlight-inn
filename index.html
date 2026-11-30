@@ -13,8 +13,13 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
 <style>
+html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
+html{background:var(--soil-edge,#413026)}
+body{position:relative;height:100dvh}
+/* Home Screen WebKit can report a shorter fixed viewport than the app window. */
+@media(display-mode:standalone){body{min-height:100vh}}
 /* ---- world (full-screen scene). #cam holds everything in world pixels; JS sets its transform. ---- */
-#world{position:fixed;inset:0;overflow:hidden;z-index:0;background:#0b0d2d}
+#world{position:absolute;inset:0;overflow:hidden;z-index:0;background:var(--soil-edge,#0b0d2d)}
 #world .cam{position:absolute;left:0;top:0;width:1280px;height:800px;transform-origin:0 0}
 #world .lay{position:absolute;left:0;top:0;width:1280px;height:800px;z-index:0}
 #world img,#world .wide,#world .tent{position:absolute;image-rendering:pixelated;pointer-events:none}
@@ -82,7 +87,7 @@ function innArtSize(level){
 
 // ===== UI START =====
 // Bump on every published update; matches the GitHub release tag (v + this).
-const GAME_VERSION='3.2';
+const GAME_VERSION='3.3';
 // ===== WORLD DATA START =====
 // tools/prep-art.py 가 만든 값. 손으로 고치지 말고 도구를 다시 돌린다.
 const WORLD={"phases":{"dawn":{"bg":"img/sky/dawn/bg.webp","top":"#10172e","moon":{"src":"img/sky/dawn/moon.webp","w":96,"h":96},"stars":[{"src":"img/sky/dawn/star-1.webp","x":167,"y":169,"w":12,"h":12},{"src":"img/sky/dawn/star-2.webp","x":276,"y":356,"w":12,"h":12},{"src":"img/sky/dawn/star-3.webp","x":526,"y":185,"w":12,"h":12},{"src":"img/sky/dawn/star-4.webp","x":730,"y":112,"w":12,"h":12},{"src":"img/sky/dawn/star-5.webp","x":995,"y":199,"w":12,"h":12},{"src":"img/sky/dawn/star-6.webp","x":1104,"y":324,"w":12,"h":12},{"src":"img/sky/dawn/star-7.webp","x":416,"y":450,"w":12,"h":12},{"src":"img/sky/dawn/star-8.webp","x":1229,"y":246,"w":12,"h":12},{"src":"img/sky/dawn/star-9.webp","x":599,"y":379,"w":12,"h":12},{"src":"img/sky/dawn/star-10.webp","x":850,"y":214,"w":12,"h":12},{"src":"img/sky/dawn/star-11.webp","x":438,"y":128,"w":12,"h":12},{"src":"img/sky/dawn/star-12.webp","x":90,"y":315,"w":12,"h":12},{"src":"img/sky/dawn/star-13.webp","x":896,"y":450,"w":12,"h":12},{"src":"img/sky/dawn/star-14.webp","x":712,"y":293,"w":12,"h":12},{"src":"img/sky/dawn/star-15.webp","x":1147,"y":120,"w":12,"h":12}],"clouds":[{"src":"img/sky/dawn/cloud-1.webp","x":74,"y":286,"w":352,"h":48},{"src":"img/sky/dawn/cloud-2.webp","x":871,"y":483,"w":352,"h":48},{"src":"img/sky/dawn/cloud-3.webp","x":48,"y":509,"w":352,"h":48},{"src":"img/sky/dawn/cloud-4.webp","x":337,"y":543,"w":352,"h":48}],"cloudOp":1},"daybreak":{"bg":"img/sky/daybreak/bg.webp","top":"#64799f","glow":{"src":"img/sky/daybreak/glow.webp","op":1},"sun":{"src":"img/sky/daybreak/sun.webp","w":96,"h":96},"stars":[],"clouds":[{"src":"img/sky/daybreak/cloud-1.webp","x":73,"y":152,"w":384,"h":64},{"src":"img/sky/daybreak/cloud-2.webp","x":742,"y":196,"w":384,"h":64},{"src":"img/sky/daybreak/cloud-3.webp","x":33,"y":501,"w":384,"h":64},{"src":"img/sky/daybreak/cloud-4.webp","x":136,"y":523,"w":384,"h":64},{"src":"img/sky/daybreak/cloud-5.webp","x":741,"y":466,"w":384,"h":64},{"src":"img/sky/daybreak/cloud-6.webp","x":991,"y":493,"w":384,"h":64}],"cloudOp":1},"morning":{"bg":"img/sky/morning/bg.webp","top":"#67a9d1","glow":{"src":"img/sky/morning/glow.webp","op":1},"sun":{"src":"img/sky/morning/sun.webp","w":96,"h":96},"stars":[],"clouds":[{"src":"img/sky/morning/cloud-1.webp","x":91,"y":80,"w":384,"h":96},{"src":"img/sky/morning/cloud-2.webp","x":-37,"y":391,"w":384,"h":96},{"src":"img/sky/morning/cloud-3.webp","x":688,"y":161,"w":384,"h":96},{"src":"img/sky/morning/cloud-4.webp","x":939,"y":317,"w":384,"h":96},{"src":"img/sky/morning/cloud-5.webp","x":425,"y":456,"w":384,"h":96}],"cloudOp":1},"noon":{"bg":"img/sky/noon/bg.webp","top":"#397fb7","glow":{"src":"img/sky/noon/glow.webp","op":1},"sun":{"src":"img/sky/noon/sun.webp","w":96,"h":96},"stars":[],"clouds":[{"src":"img/sky/noon/cloud-1.webp","x":6,"y":207,"w":384,"h":160},{"src":"img/sky/noon/cloud-2.webp","x":92,"y":295,"w":384,"h":96},{"src":"img/sky/noon/cloud-3.webp","x":377,"y":55,"w":384,"h":96},{"src":"img/sky/noon/cloud-4.webp","x":866,"y":298,"w":384,"h":136},{"src":"img/sky/noon/cloud-5.webp","x":669,"y":448,"w":384,"h":96}],"cloudOp":1},"sunset":{"bg":"img/sky/sunset/bg.webp","top":"#534e87","glow":{"src":"img/sky/sunset/glow.webp","op":1},"afterglow":{"src":"img/sky/sunset/afterglow.webp","op":1},"sun":{"src":"img/sky/sunset/sun.webp","w":96,"h":96},"stars":[],"clouds":[{"src":"img/sky/sunset/cloud-1.webp","x":72,"y":107,"w":384,"h":96},{"src":"img/sky/sunset/cloud-2.webp","x":15,"y":264,"w":496,"h":96},{"src":"img/sky/sunset/cloud-3.webp","x":257,"y":326,"w":384,"h":96},{"src":"img/sky/sunset/cloud-4.webp","x":778,"y":146,"w":384,"h":96},{"src":"img/sky/sunset/cloud-5.webp","x":803,"y":483,"w":384,"h":96},{"src":"img/sky/sunset/cloud-6.webp","x":102,"y":507,"w":384,"h":96}],"cloudOp":1},"evening":{"bg":"img/sky/evening/bg.webp","top":"#28294e","glow":{"src":"img/sky/evening/glow.webp","op":1},"moon":{"src":"img/sky/evening/moon.webp","w":96,"h":96},"stars":[{"src":"img/sky/evening/star-1.webp","x":167,"y":169,"w":12,"h":12},{"src":"img/sky/evening/star-2.webp","x":276,"y":356,"w":12,"h":12},{"src":"img/sky/evening/star-3.webp","x":526,"y":185,"w":12,"h":12},{"src":"img/sky/evening/star-4.webp","x":730,"y":112,"w":12,"h":12},{"src":"img/sky/evening/star-5.webp","x":995,"y":199,"w":12,"h":12},{"src":"img/sky/evening/star-6.webp","x":1104,"y":324,"w":12,"h":12},{"src":"img/sky/evening/star-7.webp","x":416,"y":450,"w":12,"h":12}],"clouds":[{"src":"img/sky/evening/cloud-1.webp","x":21,"y":241,"w":384,"h":96},{"src":"img/sky/evening/cloud-2.webp","x":777,"y":340,"w":384,"h":96},{"src":"img/sky/evening/cloud-3.webp","x":76,"y":456,"w":384,"h":96},{"src":"img/sky/evening/cloud-4.webp","x":937,"y":484,"w":384,"h":96}],"cloudOp":1},"night":{"bg":"img/sky/night/bg.webp","top":"#0b0d2d","glow":{"src":"img/sky/night/glow.webp","op":0.35},"moonGlow":{"src":"img/sky/night/moonglow.webp","w":192,"h":192,"op":0.6},"moon":{"src":"img/sky/night/moon.webp","w":96,"h":96},"stars":[{"src":"img/sky/night/star-1.webp","x":115,"y":157,"w":12,"h":12},{"src":"img/sky/night/star-2.webp","x":502,"y":318,"w":12,"h":12},{"src":"img/sky/night/star-3.webp","x":799,"y":103,"w":12,"h":12},{"src":"img/sky/night/star-4.webp","x":1047,"y":172,"w":12,"h":12},{"src":"img/sky/night/star-5.webp","x":1197,"y":325,"w":12,"h":12}],"clouds":[{"src":"img/sky/night/cloud-1.webp","x":21,"y":241,"w":384,"h":96},{"src":"img/sky/night/cloud-2.webp","x":777,"y":340,"w":384,"h":96},{"src":"img/sky/night/cloud-3.webp","x":76,"y":456,"w":384,"h":96},{"src":"img/sky/night/cloud-4.webp","x":937,"y":484,"w":384,"h":96}],"cloudOp":0.15}},"groundOffset":10,"groundBottom":"#413026","soilTop":622,"grass":{"src":"img/grass-sheet.webp","y":419,"h":156,"frames":24},"tent":{"day":"img/tent-day.webp","moon":"img/tent-moon.webp","frames":12,"w":320,"h":256},"notice":{"src":"img/ready-notice.webp","w":150}};
@@ -135,7 +140,6 @@ function buildWorld(){
   });
   const off=WORLD.groundOffset,gh=WORLD.grass.h;
   const ground=mk('div','wide ground','top:'+off+'px;height:800px;background-image:url(img/ground.webp)');
-  const soil=mk('div','wide','top:'+(800+off)+'px;height:3000px;background:'+WORLD.groundBottom);
   const grass=mk('div','wide grass','top:'+(WORLD.grass.y+off)+'px;height:'+gh+'px;background-image:url('+WORLD.grass.src+');background-size:1280px '+(gh*WORLD.grass.frames)+'px;--gend:'+(-gh*(WORLD.grass.frames-1))+'px');
   const tent=WORLD.tent,inn=mk('div','inn');
   for(const layer of ['day','moon']){
@@ -151,21 +155,21 @@ function buildWorld(){
   notice.src=WORLD.notice.src;notice.alt='';
   notice.style.top=(INN_BASE-4)+'px';
   inn.appendChild(notice);
-  cam.append(skyBg,fxA,cel,fxB,ground,soil,grass,inn);
+  cam.append(skyBg,fxA,cel,fxB,ground,grass,inn);
   root.appendChild(cam);
-  W={cam,ph,ground,soil,grass,inn,notice,tentMoon:inn.querySelector('.moon')};
+  W={cam,ph,ground,grass,inn,notice,tentMoon:inn.querySelector('.moon')};
 }
 function placeCamera(){
   const {tent,notice}=WORLD;
-  const gap=8,margin=8;
+  const vw=document.body.clientWidth,vh=document.body.clientHeight,gap=8,margin=8;
   // Leave room beside the tent on narrow screens while keeping the sky centered.
-  const s=Math.min(camScale(innerWidth,innerHeight,tent.w,tent.h,0),(innerWidth-2*margin)/(tent.w+gap+notice.w));
+  const s=Math.min(camScale(vw,vh,tent.w,tent.h,0),(vw-2*margin)/(tent.w+gap+notice.w));
   const width=Math.max(notice.w,92/s);
   W.notice.style.left=(640+tent.w/2+gap)+'px';
   W.notice.style.width=width+'px';
-  const overhang=(tent.w/2+gap+width)*s+margin-innerWidth/2;
+  const overhang=(tent.w/2+gap+width)*s+margin-vw/2;
   W.inn.style.transform='translateX('+(-Math.max(0,overhang)/s)+'px)';
-  W.cam.style.transform='translate('+(innerWidth/2-640*s)+'px,'+(innerHeight*0.60-590*s)+'px) scale('+s+')';
+  W.cam.style.transform='translate('+(vw/2-640*s)+'px,'+(vh*0.60-590*s)+'px) scale('+s+')';
 }
 // Device clock in minutes; ?t=HH:MM pins a time, ?t=fast runs a whole day in 24 minutes (testing only).
 const QT=new URLSearchParams(location.search).get('t'),T0=Date.now();
@@ -175,6 +179,15 @@ function nowMinute(){
   const d=new Date();return d.getHours()*60+d.getMinutes()+d.getSeconds()/60;
 }
 function place(e,x,y){e.style.left=(x-parseFloat(e.style.width)/2)+'px';e.style.top=(y-parseFloat(e.style.height)/2)+'px';}
+// Continue the last ground pixel onto the scene and document backgrounds using the CSS filter matrices.
+function soilEdgeColor(brightness, saturation, sepia){
+  const base = WORLD.groundBottom.slice(1).match(/../g).map(hex => parseInt(hex,16) * brightness);
+  const luma = .213 * base[0] + .715 * base[1] + .072 * base[2];
+  const rgb = base.map(channel => luma + (channel - luma) * saturation);
+  const [r,g,b] = rgb;
+  const warm = [.393*r + .769*g + .189*b, .349*r + .686*g + .168*b, .272*r + .534*g + .131*b];
+  return 'rgb(' + rgb.map((channel,i) => Math.round(channel + (warm[i] - channel) * sepia)).join(',') + ')';
+}
 function applySky(m){
   if(!W)return;
   const mx=skyMix(m),wt=i=>i===mx.from&&i===mx.to?1:i===mx.from?1-mx.t:i===mx.to?mx.t:0;
@@ -192,7 +205,8 @@ function applySky(m){
     dark+=DARK[p.id]*w;const k=TINT[p.id];fb+=k[0]*w;fs+=k[1]*w;fp+=k[2]*w;
   });
   const f='brightness('+fb.toFixed(3)+') saturate('+fs.toFixed(3)+') sepia('+fp.toFixed(3)+')';
-  W.ground.style.filter=W.soil.style.filter=W.grass.style.filter=f;
+  W.ground.style.filter=W.grass.style.filter=f;
+  document.documentElement.style.setProperty('--soil-edge',soilEdgeColor(fb,fs,fp));
   W.tentMoon.style.opacity=dark;
   W.notice.style.filter='brightness('+(1-.15*dark)+')';
 }
@@ -214,7 +228,7 @@ buildWorld();
 placeCamera();
 function refreshSky(){applySky(nowMinute());}
 refreshSky();
-window.addEventListener('resize',placeCamera);
+new ResizeObserver(placeCamera).observe(document.body);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshSky();});
 setInterval(refreshSky,QT==='fast'?250:10000);
 setInterval(gust,GUST_EVERY);
