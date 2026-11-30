@@ -1,8 +1,10 @@
 # 사용법: python -I tools/prep-art.py --check art   (재료 검사만)
 #        python -I tools/prep-art.py art           (검사 후 img/ 에 게임용 파일 만들고 index.html 의 WORLD DATA 갱신)
+#        python -I tools/prep-art.py --dev-guests art  (개발판 손님 그림만 갱신)
 # 사용자 그림은 2배 픽셀(2x2)이라 NEAREST 로 절반 크기(세계 좌표 1px)로 줄여 저장한다.
 # 배치 파일(JSON)에서는 그림 위치·칸 크기·기준점·그리는 순서만 쓴다. 시간·속도·경로 같은 시스템 값은 쓰지 않는다.
 import sys, os, json
+from pathlib import Path
 from PIL import Image, ImageChops, ImageStat, ImageFilter
 
 PHASES = ['dawn', 'daybreak', 'morning', 'noon', 'sunset', 'evening', 'night']
@@ -103,10 +105,64 @@ def save(im, path, lossless=True):
     if lossless: im.save(path, lossless=True, method=6)
     else: im.save(path, quality=90, method=6)
 
+def load_dev_guests(art):
+    """Guest sheets keep their original 256px cells for the field guide and the scene."""
+    layouts = (
+        ('front', 1, 1, {'src': 'front'}),
+        ('idle', 4, 12, {'src': 'idle'}),
+        ('blink', 4, 4, {'src': 'blink'}),
+        ('walk', 4, 12, {'left': 'walk-left', 'right': 'walk-right'}),
+        ('sideWalk', 4, 12, {'left': 'side-left', 'right': 'side-right'}),
+        ('arrive', 3, 6, {'left': 'arrive-left', 'right': 'arrive-right'}),
+        ('depart', 3, 6, {'left': 'depart-left', 'right': 'depart-right'}),
+    )
+    guests, images = {}, {}
+    for folder in sorted((Path(art) / 'guests').glob('*/')):
+        guest = {}
+        for motion, columns, frames, files in layouts:
+            sheet = {'w': 256, 'h': 256, 'columns': columns, 'frames': frames}
+            size = (256 * columns, 256 * ((frames + columns - 1) // columns))
+            for direction, stem in files.items():
+                source = folder / (stem + '.png')
+                if not source.is_file():
+                    err(f'{source} 이 없어요')
+                    continue
+                with Image.open(source) as original:
+                    image = original.convert('RGBA')
+                if image.size != size or image.getchannel('A').getextrema() != (0, 255):
+                    err(f'{source} 그림은 {size[0]}×{size[1]}px 투명 시트여야 해요')
+                    continue
+                target = f'img/guests/{folder.name}/{stem}.webp'
+                images[target] = image
+                sheet[direction] = target
+            guest[motion] = sheet
+        guests[folder.name] = guest
+    return guests, images
+
+def write_dev_guests(guests, images):
+    if not guests:
+        return
+    page = Path('dev/index.html')
+    before, data = page.read_text(encoding='utf-8').split('const WORLD=', 1)
+    encoded, after = data.split(';\n// ===== WORLD DATA END =====', 1)
+    world = json.loads(encoded)
+    world['guests'].update(guests)
+    for target, image in images.items():
+        save(image, Path('dev') / target)
+    encoded = json.dumps(world, ensure_ascii=False, separators=(',', ':'))
+    page.write_text(before + 'const WORLD=' + encoded + ';\n// ===== WORLD DATA END =====' + after, encoding='utf-8')
+    print('개발판 손님 그림 갱신:', ', '.join(guests))
+
 def main():
     args = [a for a in sys.argv[1:] if not a.startswith('--')]
     check_only = '--check' in sys.argv
     art = args[0] if args else 'art'
+    guests, guest_images = load_dev_guests(art)
+    if errors:
+        sys.exit('\n'.join(errors))
+    if '--dev-guests' in sys.argv:
+        if not check_only: write_dev_guests(guests, guest_images)
+        return
     phases = {pid: load_phase(art, pid) for pid in PHASES}
     ground, wind = check_ground(art)
     tent = check_tent(art)
@@ -118,6 +174,7 @@ def main():
         sys.exit(1)
     print('재료 검사 통과')
     if check_only: return
+    write_dev_guests(guests, guest_images)
     data = {'phases': {}, 'groundOffset': GROUND_OFFSET}
     for pid, P in phases.items():
         op = OPACITY.get(pid, {})
