@@ -180,17 +180,11 @@ body.page #view .hcard,body.page #view .relic{background:#2a1d13}
   border:1px solid #76583e;border-radius:3px;box-shadow:inset 0 0 0 1px #523d2e;
   background:linear-gradient(105deg,#46352a,#382a22 72%,#34271f);
 }
-.guest-photo{
-  --corner:#805f42 4px,#b69a77 4px 6px,transparent 6px;
-  display:grid;place-items:center;width:100%;aspect-ratio:.90;border:1px solid #846a50;
-  background:linear-gradient(135deg,var(--corner)) top left,linear-gradient(225deg,var(--corner)) top right,
-    linear-gradient(45deg,var(--corner)) bottom left,linear-gradient(315deg,var(--corner)) bottom right,#e9e1d2;
-  background-size:10px 10px;background-repeat:no-repeat;box-shadow:0 1px 2px #160e0b88;
-}
 .guest-portrait{display:block;width:100%;aspect-ratio:1;background-repeat:no-repeat;image-rendering:pixelated}
 .guest-info,.stay-time{display:grid;align-content:center;gap:clamp(3px,.8vh,9px);min-width:0}
-.guest-name{font:clamp(23px,4.4vmin,37px)/1.1 SignHeading,sans-serif;overflow-wrap:anywhere}
-.activity{color:#ebdcc4;font-size:clamp(13px,2.15vmin,17px);line-height:1.35;word-break:keep-all;overflow-wrap:anywhere}
+.guest-info{font-size:clamp(23px,4.4vmin,37px)}
+.guest-name{font:1em/1.1 SignHeading,sans-serif;overflow-wrap:anywhere}
+.activity{color:#ebdcc4;font-size:.65em;line-height:1.35;word-break:keep-all;overflow-wrap:anywhere}
 .stay-time{border-left:1px solid #785b43;padding-left:clamp(8px,1.8vw,22px);font-variant-numeric:tabular-nums}
 .stay-label{font-size:clamp(12px,2vmin,16px);color:#d2b991;white-space:nowrap}
 .stay-value{color:#f5d294;font:500 clamp(21px,3.8vmin,32px)/1.1 Paperlogy,sans-serif}
@@ -343,8 +337,9 @@ ul.plain li::before{content:"·";color:var(--lantern);margin-right:7px}
   body.home #view{padding-block:2px}
   .lodging-panel{--photo:36px;border-width:3px;border-image-width:3px 6px}
   .lodging-header{padding:1px 10px}
-  .lodging-header h2,.guest-name{font-size:17px}
-  .room-count,.activity,.stay-label{font-size:12px}
+  .lodging-header h2{font-size:17px}
+  .guest-info{font-size:20px}
+  .room-count,.stay-label{font-size:12px}
   .guests,.lodging-empty{padding:3px 6px}
   .guest{padding:2px 8px}
   .guest-info,.stay-time{gap:1px}
@@ -1218,9 +1213,9 @@ function bldSVG(glowId='glow'){
 /* ---- views ---- */
 function guestCard(g){
   const art=WORLD.guests[g.characterId],portrait=art?.front||art?.idle;
-  const image=portrait?'<span class="guest-portrait" style="background-image:url('+portrait.src+');background-size:'
-    +portrait.columns*100+'% '+Math.ceil(portrait.frames/portrait.columns)*100+'%"></span>':'';
-  return '<article class="guest" data-gid="'+g.id+'"><div class="guest-photo" aria-hidden="true">'+image+'</div>'
+  const portraitStyle=portrait?'background-image:url('+portrait.src+');background-size:'
+    +portrait.columns*100+'% '+Math.ceil(portrait.frames/portrait.columns)*100+'%':'';
+  return '<article class="guest" data-gid="'+g.id+'"><span class="guest-portrait" aria-hidden="true" style="'+portraitStyle+'"></span>'
     +'<div class="guest-info"><h3 class="guest-name">'+esc(g.name)+'</h3><p class="activity"></p></div>'
     +'<div class="stay-time"><span class="stay-label">'+ICO.clock+'머문 시간</span><span class="stay-value" role="timer"></span></div></article>';
 }
