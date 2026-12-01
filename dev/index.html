@@ -580,6 +580,7 @@ body.page #view.reading{
 /* Opening scene: the scenery stays visible under the dialogue. */
 body.in-opening #app,body.in-opening #toast,body.in-opening .build-sign{visibility:hidden}
 body.in-opening #world{visibility:visible}
+body.in-bami-debut #world .drift,body.in-bami-debut #world .grass,body.in-bami-debut #world .tent{animation-play-state:paused}
 #opening[hidden],#opening [hidden]{display:none}
 #opening{position:absolute;inset:0;z-index:8;overflow:hidden;outline:0;touch-action:manipulation}
 .opening-start{position:absolute;inset:0;width:100%;height:100%;padding:0;touch-action:manipulation}
@@ -592,6 +593,28 @@ body.in-opening #world{visibility:visible}
   width:var(--actor-size);height:var(--actor-size);transform:translate(-50%,-93.75%);
   pointer-events:none;background-repeat:no-repeat;image-rendering:pixelated;filter:var(--actor-light)}
 .opening-actor i{display:block;width:100%;height:100%;background-size:400% 100%;image-rendering:pixelated}
+.opening-handoff{
+  position:absolute;display:flex;align-items:center;gap:6px;width:clamp(110px,17vmin,146px);padding:7px;
+  background:#f2e2be url(img/guestbook/paper.webp);color:#493522;border:1px solid #906d43;
+  box-shadow:inset 0 0 0 2px #f6e8c9,inset 0 0 0 3px #b49970,1px 3px 0 #33221b55;pointer-events:none;
+}
+.opening-handoff img{width:35%;height:auto;image-rendering:pixelated}
+.opening-handoff b,.opening-handoff small{display:block;white-space:nowrap}
+.opening-handoff b{font:clamp(17px,3vmin,23px)/1.25 SignHeading,sans-serif}
+.opening-handoff small{font:11px/1.4 Paperlogy,sans-serif}
+#layer.guest-notice{align-items:center;padding:max(12px,env(safe-area-inset-top)) 12px max(12px,env(safe-area-inset-bottom))}
+.guest-notice .sheet{
+  width:min(402px,100%);max-height:100%;display:grid;gap:14px;padding:20px;border:7px solid #745139;
+  border-image:url(img/menu/frame.webp) 18 24 / 8px / 0 stretch;border-radius:0;
+  background:#f1dfba url(img/guestbook/paper.webp);color:#473021;box-shadow:0 8px 20px #160b0780;
+}
+.guest-notice h2{font:clamp(22px,4.1vmin,29px)/1.25 SignHeading,sans-serif;text-align:center}
+.guest-notice-profile{display:grid;grid-template-columns:minmax(70px,32%) minmax(0,1fr);align-items:center;gap:14px;padding-block:10px;border-block:1px solid #b99d73}
+.guest-notice-profile img{width:100%;height:auto;image-rendering:pixelated}
+.guest-notice-profile h3{font:28px/1.25 SignHeading,sans-serif}
+.guest-notice-profile .book-village{margin:4px 0 8px;font:500 14px/1.4 Paperlogy,sans-serif}
+.guest-notice-profile p{font:14px/1.55 Paperlogy,sans-serif;word-break:keep-all;overflow-wrap:break-word}
+.guest-notice .btn{width:100%;background:#69462c;color:#fff1d2;border:1px solid #996e42;border-radius:2px}
 /* Wood rail and brass nameplates use the navigation artwork at native pixel scale. */
 .opening-speech{
   --portrait:clamp(154px,27vmin,240px);--rail-left:calc(var(--portrait) * .37);
@@ -690,6 +713,7 @@ body.in-opening #world{visibility:visible}
 <section id="opening" aria-label="도도링과의 첫 만남" tabindex="-1" hidden>
   <button type="button" class="opening-start" aria-label="이야기 시작"></button>
   <div class="opening-actor" aria-hidden="true" hidden><i hidden></i></div>
+  <div class="opening-handoff" role="img" aria-label="바미가 건네는 명함" hidden></div>
   <button type="button" class="opening-speech" hidden>
     <span class="opening-portrait" aria-hidden="true"></span>
     <span class="opening-name">도도링</span><span class="opening-line" aria-live="polite" aria-atomic="true"></span><span class="opening-next">다음 ▸</span>
@@ -814,6 +838,37 @@ const F_ADVENTURE_RULES={
 const GUEST_ADVENTURE_RULES={F:F_ADVENTURE_RULES};
 const TASTE_SLOTS=3, MAX_RECENT_TRIPS=3;
 const DIALOGUE_PAUSE_MS=2000;
+const BAMI_CUES=[
+  {id:'walk-in',walk:true,from:'edge',to:'beforeEntrance'},
+  {id:'stop-at-tent',pose:'arrive',dir:'left',from:'beforeEntrance',to:'entrance',ms:540},
+  {id:'notice-tent',at:'entrance',text:'아니 이게 뭐야. 천막이 있잖아?'},
+  {id:'listen',at:'entrance',ms:DIALOGUE_PAUSE_MS},
+  {id:'look-left',at:'entrance',pose:'depart',dir:'left',ms:540},
+  {id:'inspect-around',walk:true,from:'entrance',to:'beforeLeft'},
+  {id:'stop-left',pose:'arrive',dir:'left',from:'beforeLeft',to:'left',ms:540},
+  {id:'inspect-left',at:'left',pose:'walk',dir:'right',frame:0,ms:DIALOGUE_PAUSE_MS},
+  {id:'walk-back',walk:true,dir:'right',from:'left',to:'beforeReturn'},
+  {id:'stop-right',pose:'arrive',dir:'right',from:'beforeReturn',to:'right',ms:600},
+  {id:'look-for-owner',pose:'arrive',dir:'right',frame:5,text:'주인이 없나?'},
+  {id:'wait-for-owner',pose:'arrive',dir:'right',frame:5,ms:DIALOGUE_PAUSE_MS},
+  {id:'face-owner',pose:'arrive',dir:'right',frames:[5,4,3,2],ms:740},
+  {id:'ask-owner',pose:'front',text:'당신이 이 곳의 주인인가?'},
+  {id:'appraise',pose:'front',text:'나쁘지 않은 천막이군'},
+  {id:'turn-to-tent',pose:'depart',dir:'left',ms:620},
+  {id:'study-tent',pose:'depart',dir:'left',frame:5,ms:850},
+  {id:'turn-back-slowly',pose:'depart',dir:'left',frames:[5,4,3,2,1,0],ms:1100},
+  {id:'name',pose:'front',text:'나는 바미라고 하네.'},
+  {id:'trade',pose:'front',text:'네이처마을의 유능한 수리공이지.'},
+  {id:'pause',pose:'front',ms:DIALOGUE_PAUSE_MS},
+  {id:'offer-repair',pose:'front',text:'앞으로 언젠가는 수리가 필요하지 않겠어?'},
+  {id:'hand-card',pose:'front',card:true,ms:1600},
+  {id:'keep-card',pose:'front',card:true,text:'잘 가지고 있으라고'},
+  {id:'equipment',pose:'front',text:'가끔 모험가들의 장비를 고치러 나올 때가 있는데'},
+  {id:'future-visits',pose:'front',text:'그때마다 신세 좀 지겠군.'},
+  {id:'goodbye',pose:'front',text:'그럼 이만'},
+  {id:'turn-to-leave',pose:'depart',dir:'right',ms:540},
+  {id:'leave',walk:true,dir:'right',from:'right',to:'edge'}
+];
 const DODORING_CARD_CUES=[
  {id:'card'},
  {id:'offer-contact',text:'혹시라도 제보하실게 있으시면 언제든지 연락주세요!!',pose:'front'},
@@ -866,7 +921,7 @@ function normalizeGuestLevels(saved,maxLevel=Number.MAX_SAFE_INTEGER){
 }
 function newState(){
   const s={v:1,t:0,gold:0,food:20,wood:12,herb:0,ore:0,inn:1,buildEnd:0,
-    heroes:{},discovered:[],openingCue:'scenery',
+    heroes:{},discovered:[],openingCue:'scenery',bamiCue:'',newGuestNotice:'',
     guestLevels:normalizeGuestLevels(),affinity:normalizeGuestLevels(),evolution:normalizeGuestLevels(),
     guestJournals:guestJournalsFrom(),guestWorld:guestWorldFrom(),
     parties:[newParty()],guests:[],nextGuest:4000,gid:1,relics:[],seen:{},log:[],
@@ -1256,7 +1311,7 @@ function formatTripReport(trip,renderLabel=text=>text){
   return place+' - '+result;
 }
 function canVisit(s,guest){
-  return !s.openingCue&&hasMetGuest(s,guest)&&guest.lodging?.level<=s.inn
+  return !s.openingCue&&!s.bamiCue&&hasMetGuest(s,guest)&&guest.lodging?.level<=s.inn
     &&(!guest.lodging.byInvitation||s.guestWorld.unlocks.includes('guest:'+guest.id))
     &&(guest.lodging.requires||[]).every(key=>s.guestWorld.unlocks.includes(key))
     &&!s.guests.some(stay=>stay.characterId===guest.id);
@@ -1282,6 +1337,17 @@ function completeGuestIntroduction(guest,firstService){
   state.guestWorld.introduced.push(guest.id);
   state.guestWorld.invitations=state.guestWorld.invitations.filter(id=>id!==guest.id);
   if(!firstService||!checkIn(guest,firstService,true))startGuestTrip(guest);
+}
+function awaitsBami(s){return !s.openingCue&&!s.guestWorld.introduced.includes('bami');}
+function scheduleBamiDebut(s){
+  if(s.inn<2||!awaitsBami(s)){s.bamiCue='';return;}
+  if(!BAMI_CUES.some(c=>c.id===s.bamiCue))s.bamiCue=BAMI_CUES[0].id;
+}
+function finishBamiDebut(){
+  if(!state.bamiCue)return;
+  state.bamiCue='';
+  completeGuestIntroduction(GUESTS.find(g=>g.id==='bami'));
+  state.newGuestNotice='bami';
 }
 function checkIn(guest,service=LODGING_SERVICE,firstVisit=false){
   const trip=state.guestJournals[guest.id]?.trip;
@@ -1391,6 +1457,7 @@ function advanceGuests(ms,arrivalDue=false,now=state.t){
   for(;;){
     if(state.buildEnd&&now>=state.buildEnd)finishInnUpgrade();
     finishVisits();
+    if(state.bamiCue)return;
     // At a shared boundary, meet the scheduled visitor before starting an approved extra service.
     if(ms>0||!arrivalDue)fillGuestPlaces();
     if(ms<=0)return;
@@ -1420,7 +1487,7 @@ function step(dt){
   });
   const arrivalDue=!state.openingCue&&state.t>=state.nextGuest;
   advanceGuests(dt,arrivalDue,start);
-  if(arrivalDue){
+  if(arrivalDue&&!state.bamiCue){
     // A newly added or unlocked destination can serve guests who already left the inn.
     if(GUEST_ADVENTURES.length)for(const guest of GUESTS)startGuestTrip(guest);
     const arrived=spawnGuest();
@@ -1432,6 +1499,13 @@ function snapshot(){return {gold:state.gold,food:state.food,wood:state.wood,herb
 function advance(ms,offline){
   const before=snapshot();
   SILENT=!!offline;
+  // The first meeting owns the clock from the instant construction finishes, including offline time.
+  if(state.bamiCue)ms=0;
+  else if(state.buildEnd&&awaitsBami(state)){
+    const untilDebut=Math.max(0,state.buildEnd-state.t);
+    ms=Math.min(ms,untilDebut);
+    if(!untilDebut)finishInnUpgrade();
+  }
   // Existing stays and journeys keep real elapsed time even beyond the inn simulation window.
   if(ms>MAX_OFF){
     const extra=ms-MAX_OFF;
@@ -1451,7 +1525,7 @@ function innCost(L){
   return {gold:Math.round(90*Math.pow(1.75,L-1)),wood:Math.round(8*Math.pow(1.45,L-1)),ore:L>=3?Math.round(5*Math.pow(1.35,L-3)):0};
 }
 const FIRST_BUILD_MS=60000;
-function canUpgrade(){if(state.buildEnd||state.inn>=MAX_INN)return false;const c=innCost(state.inn);return state.gold>=c.gold&&state.wood>=c.wood&&state.ore>=c.ore;}
+function canUpgrade(){if(state.bamiCue||state.buildEnd||state.inn>=MAX_INN)return false;const c=innCost(state.inn);return state.gold>=c.gold&&state.wood>=c.wood&&state.ore>=c.ore;}
 function ensureParties(){while(state.parties.length<slots(state.inn))state.parties.push(newParty([]));}
 function upgradeInn(){
   if(!canUpgrade())return false;
@@ -1463,6 +1537,7 @@ function upgradeInn(){
 function finishInnUpgrade(){
   state.buildEnd=0;state.inn++;ensureParties();
   log('여관이 Lv '+state.inn+'로 커졌다!','up',true);
+  if(state.inn===2)scheduleBamiDebut(state);
 }
 function recruitCost(){return Math.round(60+35*Math.pow(state.stats.pulls,1.25));}
 function recruitOdds(){
@@ -1603,6 +1678,8 @@ function normalize(s){
   }
   s.t=s.t||0;s.inn=Math.max(1,Math.min(MAX_INN,s.inn||1));
   s.buildEnd=s.inn===1&&Number.isFinite(s.buildEnd)&&s.buildEnd>0?Math.min(s.buildEnd,s.t+FIRST_BUILD_MS):0;
+  scheduleBamiDebut(s);
+  if(!GUESTS.some(g=>g.id===s.newGuestNotice&&hasMetGuest(s,g)))s.newGuestNotice='';
   restoreStays(s);
   s.guestWorld.waiting=s.guestWorld.waiting.filter(entry=>{
     const guest=GUESTS.find(g=>g.id===entry.id);
@@ -1832,14 +1909,15 @@ function buildWorld(){
   W={cam,ph,ground,grass,inn,sign,innKey:''};
   setInnArt();placeCamera(false);applySky(nowMinute());
 }
-function innKey(){if(openingActive)return 'opening-tent';return state.inn+(INN_ART[state.inn]?'':'-'+occupiedRooms());}
+function sceneInnLevel(){return openingGuest==='dodoring'?1:openingGuest==='bami'?2:state.inn;}
 function setInnArt(){
-  if(!W)return;const k=innKey();if(k===W.innKey)return;W.innKey=k;
-  const level=openingActive?1:state.inn;
+  if(!W)return;
+  const level=sceneInnLevel(),k=level+(INN_ART[level]?'':'-'+occupiedRooms());
+  if(k===W.innKey)return;W.innKey=k;
   const a=INN_ART[level];W.inn.innerHTML='';
   if(a){
     Object.assign(W.inn.style,{left:(640-a.w/2)+'px',top:(INN_BASE-a.h)+'px',width:a.w+'px',height:a.h+'px'});
-    const occupied=state.inn===2&&occupiedRooms()>0;
+    const occupied=level===2&&occupiedRooms()>0;
     const initial=level===2?(occupied?a.occupied:a.empty):a;
     ['day','moon'].forEach(v=>W.inn.appendChild(mk('span','tent '+v,'background-image:url('+initial[v]+');background-size:'+a.w+'px '+(a.h*a.frames)+'px;--tend:'+(-a.h*a.frames)+'px')));
     W.tentMoon=W.inn.querySelector('.tent.moon');
@@ -1874,6 +1952,7 @@ function playInnCompletion(){
   if(!ctx||!paint)return;
   W.inn.appendChild(canvas);
   W.inn.classList.add('completing');
+  const duringDebut=openingGuest==='bami';
   const start=performance.now();
   const clamp=value=>Math.max(0,Math.min(1,value));
 
@@ -1888,7 +1967,7 @@ function playInnCompletion(){
 
   function draw(now){
     const time=clamp((now-start)/1960);
-    if(time>=1||!canvas.isConnected||state.inn!==2||tab!=='inn'||document.hidden||motion.matches){
+    if(time>=1||!canvas.isConnected||state.inn!==2||tab!=='inn'||document.hidden||motion.matches||(duringDebut&&openingGuest!=='bami')){
       canvas.remove();W.inn.classList.remove('completing');return;
     }
     const progress=clamp((time-.13)/.57);
@@ -1956,9 +2035,9 @@ function playInnCompletion(){
 function placeCamera(animate){
   if(!W)return;
   const vw=document.body.clientWidth,vh=document.body.clientHeight;
-  const a=openingActive?INN_ART[1]:(INN_ART[state.inn]||innArtSize(state.inn));
-  const s=camScale(vw,vh,a.w,a.h,openingActive?0:$('#top').offsetHeight);
-  if(openingActive)placeOpening(vw,vh);
+  const level=sceneInnLevel(),a=INN_ART[level]||innArtSize(level);
+  const s=camScale(vw,vh,a.w,a.h,openingGuest?0:$('#top').offsetHeight);
+  if(openingGuest)placeOpening(vw,vh);
   const tx=vw/2-640*s,ty=0.60*vh-590*s;
   W.cam.style.transition=animate?'transform 1.5s ease':'none';
   W.cam.style.transform='translate('+tx+'px,'+ty+'px) scale('+s+')';
@@ -2000,7 +2079,7 @@ function applySky(m){
   const f='brightness('+fb.toFixed(3)+') saturate('+fs.toFixed(3)+') sepia('+fp.toFixed(3)+')';
   W.ground.style.filter=W.grass.style.filter=f;
   document.documentElement.style.setProperty('--soil-edge',soilEdgeColor(fb,fs,fp));
-  if(openingActive)$('#opening').style.setProperty('--actor-light',f);
+  if(openingGuest)$('#opening').style.setProperty('--actor-light',f);
   if(W.tentMoon)W.tentMoon.style.opacity=dark;
   else{const b=W.inn.firstChild;if(b)b.style.filter=f;}
 }
@@ -2399,13 +2478,29 @@ function openModal(html,innDialog=false){
 }
 function closeModal(){
   const l=$('#layer');l.hidden=true;l.innerHTML='';
+  if(l.classList.contains('guest-notice')){
+    l.classList.remove('guest-notice');state.newGuestNotice='';save(lastTick);
+  }
   if(l.classList.contains('opening-card')){
     l.classList.remove('opening-card');
     $('#opening').append(openingSkip);
-    if(openingActive)nextOpeningCue();
+    if(openingGuest)nextOpeningCue();
     return;
   }
-  if(!openingActive&&$('#world').inert){$('#app').inert=false;$('#world').inert=false;W.inn.focus();}
+  if(!openingGuest&&$('#world').inert){$('#app').inert=false;$('#world').inert=false;W.inn.focus();}
+}
+function showNewGuestNotice(){
+  const guest=GUESTS.find(g=>g.id===state.newGuestNotice);
+  if(!guest)return;
+  openModal('<h2 id="guest-notice-title">새로운 손님이 등장했어요!</h2>'
+    +'<div class="guest-notice-profile">'+bookPortrait(guest,guest.name+' 증명사진')
+    +'<div><h3>'+esc(guest.name)+'</h3>'+bookVillageInfo(guest.village)
+    +'<p>'+esc(guest.guide.intro)+'</p></div></div>');
+  const layer=$('#layer'),button=layer.querySelector('button[data-act="close"]');
+  layer.classList.add('guest-notice');
+  layer.querySelector('.sheet').setAttribute('aria-labelledby','guest-notice-title');
+  $('#app').inert=true;$('#world').inert=true;
+  button.textContent='확인';button.focus({preventScroll:true});
 }
 function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('show');clearTimeout(toast._t);toast._t=setTimeout(()=>e.classList.remove('show'),2200);}
 function membersModal(i){
@@ -2478,7 +2573,7 @@ function updateDyn(){
       W.sign.querySelector('b').style.width=(100*(1-remaining/FIRST_BUILD_MS))+'%';
     }
   }
-  if(W&&!openingActive&&state.inn===2&&W.tentMoon){
+  if(W&&!openingGuest&&state.inn===2&&W.tentMoon){
     const occupied=occupiedRooms()>0;
     if(W.occupied!==occupied){
       const art=occupied?WORLD.tent2.occupied:WORLD.tent2.empty;
@@ -2532,7 +2627,7 @@ function updateDyn(){
 // Wind: every GUST_EVERY ms the grass plays one gust; it rests on the still first frame in between.
 const GUST_EVERY=7000;
 function gust(){
-  if(document.hidden||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  if(document.hidden||openingGuest==='bami'||reducedCharacterMotion.matches)return;
   const g=W&&W.grass;if(!g)return;
   g.classList.remove('gust');void g.offsetWidth;g.classList.add('gust');
 }
@@ -2541,7 +2636,7 @@ function setTab(t){
   book=null;tab=t;render();$('#view').scrollTop=0;
 }
 function showFirstGuestArrival(stay){
-  if(!W||!stay||stay.kind==='service'||openingActive||tab!=='inn'||document.hidden||reducedCharacterMotion.matches)return;
+  if(!W||!stay||stay.kind==='service'||openingGuest||tab!=='inn'||document.hidden||reducedCharacterMotion.matches)return;
   const art=WORLD.guests[stay.characterId];
   if(!art?.sideWalk||!art.arrive)return;
   const dir=stay.id%2===0?'left':'right';
@@ -2556,7 +2651,7 @@ function showFirstGuestArrival(stay){
   const start=performance.now(),walkMs=2400,stopMs=540;
   function draw(now){
     const elapsed=now-start;
-    if(elapsed>=walkMs+stopMs||document.hidden||tab!=='inn'||reducedCharacterMotion.matches||!state.guests.includes(stay)){
+    if(elapsed>=walkMs+stopMs||openingGuest||document.hidden||tab!=='inn'||reducedCharacterMotion.matches||!state.guests.includes(stay)){
       actor.remove();
       return;
     }
@@ -2574,11 +2669,17 @@ let lastTick=Date.now(),ticks=0;
 function tick(){
   if(!state)return;
   const now=Date.now(),dt=now-lastTick;lastTick=now;
+  if(openingGuest==='bami')return;
   const building=state.buildEnd;
   const known=state.discovered.length,queued=state.guestWorld.waiting.length;
   const tripFinishes=Object.values(state.guestJournals).some(({trip})=>trip?.leftMs>0&&trip.leftMs<=dt);
   const away=dt>20000,changes=advance(dt,away);
-  if(away&&!openingActive&&(changes.gold||changes.adv||changes.guests))awayModal(changes);
+  if(state.bamiCue){
+    beginOpening();
+    if(building&&!away)playInnCompletion();
+    return;
+  }
+  if(away&&!openingGuest&&!state.newGuestNotice&&(changes.gold||changes.adv||changes.guests))awayModal(changes);
   if(state.discovered.length>known||state.guestWorld.waiting.length!==queued||changes.guests||changes.adv||tripFinishes){
     save(lastTick);
     if(dt<=20000)for(const id of state.discovered.slice(known)){
@@ -2591,7 +2692,7 @@ function tick(){
   if(building&&!state.buildEnd){
     if($('#inn-panel-title'))closeModal();
     render();placeCamera(true);save(lastTick);
-    if(!openingActive&&dt<=20000)playInnCompletion();
+    if(!openingGuest&&dt<=20000)playInnCompletion();
     toast('2레벨 여관이 완공됐어요!');
   }else if(++ticks%10===0)save(lastTick);
 }
@@ -2599,6 +2700,7 @@ function resetGame(){state=newState();ensureParties();save();closeModal();tab='i
 
 document.addEventListener('click',function(e){
   const b=e.target.closest('[data-act]');
+  if(openingGuest&&!(state.openingCue==='card'&&b?.dataset.act==='close'))return;
   const tb=e.target.closest('#tabs button');
   if(tb){if(!tb.disabled)setTab(tb.dataset.tab);return;}
   if(!b)return;
@@ -2632,13 +2734,18 @@ document.addEventListener('click',function(e){
    case 'export':{const code=exportCode(),ta=$('#code');ta.value=code;ta.focus();ta.select();
      try{navigator.clipboard.writeText(code).then(()=>toast('코드를 복사했어요'),()=>toast('코드를 길게 눌러 복사하세요'));}catch(err){toast('코드를 길게 눌러 복사하세요');}break;}
    case 'import':{const v=$('#import').value;if(!v.trim()){toast('코드를 붙여 넣어 주세요');break;}
-     if(importCode(v)){render();if(state.openingCue)beginOpening();else toast('불러왔어요');}else toast('코드가 올바르지 않아요');break;}
+     if(importCode(v)){
+       lastTick=Date.now();render();
+       if(state.openingCue||state.bamiCue)beginOpening();
+       else if(state.newGuestNotice)showNewGuestNotice();
+       else toast('불러왔어요');
+     }else toast('코드가 올바르지 않아요');break;}
    case 'reset':openModal('<h2>처음부터 다시 시작할까요?</h2><p class="mut">영웅, 유물, 자원이 모두 사라져요. 먼저 백업 코드를 만들어 두면 되돌릴 수 있어요.</p><button class="btn" data-act="resetyes">네, 새로 시작해요</button>');break;
    case 'resetyes':resetGame();break;
   }
 });
 document.addEventListener('keydown',e=>{
-  if(openingActive&&state.openingCue!=='card'){openingInput(e);return;}
+  if(openingGuest&&state.openingCue!=='card'){openingInput(e);return;}
   if(!$('#layer').hidden){if(e.key==='Escape')closeModal();return;}
   if(!book||e.altKey||e.ctrlKey||e.metaKey)return;
   if(e.key==='Escape'){e.preventDefault();closeGuestbook();}
@@ -2665,20 +2772,20 @@ const openingSkip=$('#opening-skip');
 openingSkip.addEventListener('click',endOpening);
 $('#opening').addEventListener('click',openingInput);
 $('#opening').addEventListener('wheel',e=>{
-  if(openingActive&&state.openingCue==='scenery')openingInput(e);
+  if(openingGuest&&state.openingCue==='scenery')openingInput(e);
 },{passive:false});
 document.addEventListener('visibilitychange',()=>{
-  if(!openingActive||state.openingCue==='card')return;
+  if(!openingGuest||state.openingCue==='card')return;
   cancelAnimationFrame(openingFrame);openingLast=null;
   if(!document.hidden)openingFrame=requestAnimationFrame(stepOpening);
 });
-document.addEventListener('visibilitychange',()=>{if(document.hidden){if(state)save(lastTick);}else{tick();applySky(nowMinute());}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){if(state)save(lastTick);}else{tick();updateSkyClock();}});
 new ResizeObserver(()=>placeCamera(false)).observe(document.body);
 window.addEventListener('pagehide',()=>{if(state)save(lastTick);});
 
 /* Opening cues. Movement and silent beats advance on their own; dialogue waits for the reader. */
 const facingTent={pose:'sideWalk',dir:'right',frame:0};
-const openingCues=[
+const DODORING_CUES=[
   {id:'scenery',ms:10000},
   {id:'enter',walk:true,from:'edge',to:'beforeRight'},
   {id:'stop-right',pose:'arrive',dir:'left',from:'beforeRight',to:'right',ms:540},
@@ -2706,11 +2813,12 @@ const openingCues=[
   {id:'business-card',text:'아 제 소개가 늦었네요 저는 네이처마을의 기자 도도링이라고 합니다. 여기 제 명함이요',pose:'front'},
   ...DODORING_CARD_CUES
 ];
-let openingActive=false,openingIndex=0,cueElapsed=0,openingFrame=0,openingLast=null;
+let openingGuest=null,openingIndex=0,cueElapsed=0,openingFrame=0,openingLast=null;
 let openingLayout=null,walkCycles=0,cueDuration=0;
-const openingArt=WORLD.guests.dodoring;
-const crossingCue=openingCues.findIndex(c=>c.id==='cross');
+let openingCues=DODORING_CUES,openingArt=WORLD.guests.dodoring;
+const crossingCue=DODORING_CUES.findIndex(c=>c.id==='cross');
 const reducedCharacterMotion=matchMedia('(prefers-reduced-motion: reduce)');
+function updateSkyClock(){if(openingGuest!=='bami')applySky(nowMinute());}
 
 function placeOpening(vw,vh){
   const s=camScale(vw,vh,320,256,0);
@@ -2718,7 +2826,8 @@ function placeOpening(vw,vh){
   const offset=Math.min(vw/2-size*.56,180*s);
   const entrance=vw/2,right=entrance+offset,left=entrance-offset;
   const stopDistance=size*.12;
-  openingLayout={size,right,left,entrance,edge:vw+size*.6,beforeRight:right+stopDistance,beforeLeft:left+stopDistance};
+  openingLayout={size,right,left,entrance,edge:vw+size*.6,beforeRight:right+stopDistance,beforeLeft:left+stopDistance,
+    beforeEntrance:entrance+stopDistance,beforeReturn:right-stopDistance};
   const el=$('#opening');
   el.style.setProperty('--actor-size',size+'px');
   el.style.setProperty('--actor-floor',(vh*.60+12*s)+'px');
@@ -2739,16 +2848,23 @@ function paintOpening(){
   if(cue.id==='scenery')return;
   const p=cueDuration?Math.min(1,cueElapsed/cueDuration):0;
   const from=openingLayout[cue.from],to=openingLayout[cue.to];
-  const side=openingIndex<crossingCue?'right':'left';
+  const side=openingGuest==='dodoring'&&openingIndex>=crossingCue?'left':'right';
   const fraction=cue.pose==='arrive'?1-(1-p)*(1-p):p;
   const x=cue.from?from+(to-from)*fraction:openingLayout[cue.at||side];
   const sway=cue.ms&&cue.pose==='front'&&!reducedCharacterMotion.matches?Math.round(Math.sin(cueElapsed/400)*1.5):0;
   actor.style.setProperty('--actor-x',(x+sway)+'px');
   actor.style.opacity=cue.fadeMs?Math.min(1,cueDuration*(1-p)/cue.fadeMs):1;
+  if(cue.card){
+    const card=$('#opening .opening-handoff'),size=openingLayout.size;
+    const progress=cue.text||reducedCharacterMotion.matches?1:1-(1-Math.min(1,p*1.45))**2;
+    card.style.left=(x+(openingLayout.entrance-x)*progress)+'px';
+    card.style.top='calc(var(--actor-floor) + '+size*(-.5+.95*progress)+'px)';
+    card.style.transform='translate(-50%, -50%) rotate('+(-9*(1-progress))+'deg) scale('+(.28+.72*progress)+')';
+  }
   const motion=cue.walk?'sideWalk':cue.pose||'idle';
   const art=openingArt[motion],dir=cue.dir||'left';
   let frame=0;
-  if(cue.walk)frame=Math.floor(p*walkCycles*12)%12;
+  if(cue.walk)frame=Math.floor(p*walkCycles*art.frames)%art.frames;
   else if(cue.frame!=null)frame=cue.frame;
   else if(cue.frames)frame=cue.frames[Math.min(cue.frames.length-1,Math.floor(p*cue.frames.length))];
   else if(motion==='idle')frame=Math.floor(cueElapsed/180)%art.frames;
@@ -2760,7 +2876,7 @@ function paintOpening(){
   if(!blink.hidden)showSpriteFrame(blink,openingArt.blink,openingArt.blink.src,blinkTime<2200?1:2);
 }
 function stepOpening(now){
-  if(!openingActive||state.openingCue==='card'||document.hidden)return;
+  if(!openingGuest||state.openingCue==='card'||document.hidden)return;
   if(openingLast!==null)cueElapsed+=Math.min(200,now-openingLast);
   openingLast=now;
   if(cueDuration&&cueElapsed>=cueDuration){nextOpeningCue();return;}
@@ -2772,6 +2888,7 @@ function setOpeningCue(index){
   cancelAnimationFrame(openingFrame);
   openingIndex=index;cueElapsed=0;openingLast=null;
   const cue=openingCues[index],el=$('#opening'),speech=el.querySelector('.opening-speech');
+  el.querySelector('.opening-handoff').hidden=!cue.card;
   if(cue.id==='card'){
     discoverGuest(state,'dodoring');
     state.openingCue=cue.id;save();showOpeningCard();return;
@@ -2787,7 +2904,9 @@ function setOpeningCue(index){
   el.querySelector('.opening-actor').hidden=waiting;
   speech.hidden=!cue.text;
   el.querySelector('.opening-line').textContent=cue.text||'';
-  state.openingCue=cue.id;save();
+  if(openingGuest==='bami')state.bamiCue=cue.id;
+  else state.openingCue=cue.id;
+  save();
   if(cue.text){
     const portrait=openingArt[cue.pose||'front'];
     showSpriteFrame(speech.querySelector('.opening-portrait'),portrait,portrait.src||portrait[cue.dir],cue.frame??0);
@@ -2814,30 +2933,50 @@ function showOpeningCard(){
 }
 function beginOpening(){
   closeModal();
-  openingActive=true;
+  const isBami=!state.openingCue&&Boolean(state.bamiCue);
+  openingGuest=isBami?'bami':'dodoring';
+  openingCues=isBami?BAMI_CUES:DODORING_CUES;openingArt=WORLD.guests[openingGuest];
+  openingIndex=0;
+  const guest=GUESTS.find(g=>g.id===openingGuest),el=$('#opening');
+  el.setAttribute('aria-label',isBami?'바미와의 첫 만남':'도도링과의 첫 만남');
+  el.querySelector('.opening-name').textContent=guest.name;
+  if(isBami)el.querySelector('.opening-handoff').innerHTML=bookPortrait(guest,'')
+    +'<span><b>'+esc(guest.name)+'</b><small>'+esc(guest.village)+'</small></span>';
   document.body.classList.add('in-opening');
+  document.body.classList.toggle('in-bami-debut',isBami);
   $('#app').inert=true;$('#world').inert=true;
   setInnArt();placeCamera(false);
+  el.style.setProperty('--actor-light',W.grass.style.filter);
   for(const a of Object.values(openingArt)){
     for(const path of [a.src,a.left,a.right].filter(Boolean)){const im=new Image();im.src=path;}
   }
-  setOpeningCue(Math.max(0,openingCues.findIndex(c=>c.id===state.openingCue)));
+  const savedCue=isBami?state.bamiCue:state.openingCue;
+  setOpeningCue(Math.max(0,openingCues.findIndex(c=>c.id===savedCue)));
 }
 function endOpening(){
-  if(!openingActive)return;
+  if(!openingGuest)return;
   cancelAnimationFrame(openingFrame);
-  tick();
-  openingActive=false;state.openingCue='';
+  if(openingGuest==='bami'){
+    lastTick=Date.now();
+    finishBamiDebut();
+  }else{
+    tick();state.openingCue='';
+    completeGuestIntroduction(GUESTS.find(g=>g.id==='dodoring'),LODGING_SERVICE);
+    state.nextGuest=state.t+spawnInterval();
+    scheduleBamiDebut(state);
+  }
+  openingGuest=null;
   if(!$('#layer').hidden)closeModal();
-  completeGuestIntroduction(GUESTS.find(g=>g.id==='dodoring'),LODGING_SERVICE);
-  state.nextGuest=state.t+spawnInterval();
   save();
-  $('#opening').hidden=true;document.body.classList.remove('in-opening');
+  $('#opening').hidden=true;document.body.classList.remove('in-opening','in-bami-debut');
   $('#world').inert=false;$('#app').inert=false;
-  setTab('inn');placeCamera(false);$('#tabs [aria-current="page"]').focus({preventScroll:true});
+  setTab('inn');placeCamera(false);updateSkyClock();
+  if(state.bamiCue)beginOpening();
+  else if(state.newGuestNotice)showNewGuestNotice();
+  else $('#tabs [aria-current="page"]').focus({preventScroll:true});
 }
 function openingInput(e){
-  if(!openingActive||state.openingCue==='card'||e.target===openingSkip)return;
+  if(!openingGuest||state.openingCue==='card'||e.target===openingSkip)return;
   const cue=openingCues[openingIndex];
   if(e.type==='keydown'){
     if(e.repeat||e.altKey||e.ctrlKey||e.metaKey||!['Enter',' ','ArrowRight'].includes(e.key))return;
@@ -2859,12 +2998,13 @@ function start(){
   render();buildWorld();
   if(away>0){
     const a=advance(away,true);render();placeCamera(false);save(lastTick);
-    if(!state.openingCue&&away>30000&&(a.gold||a.adv||a.guests))awayModal(a);
+    if(!state.openingCue&&!state.bamiCue&&!state.newGuestNotice&&away>30000&&(a.gold||a.adv||a.guests))awayModal(a);
   }
-  if(state.openingCue)beginOpening();
+  if(state.openingCue||state.bamiCue)beginOpening();
+  else if(state.newGuestNotice)showNewGuestNotice();
   setInterval(tick,1000);
   setInterval(gust,GUST_EVERY);
-  setInterval(()=>applySky(nowMinute()),QT==='fast'?250:10000);
+  setInterval(updateSkyClock,QT==='fast'?250:10000);
 }
 start();
 // ===== UI END =====

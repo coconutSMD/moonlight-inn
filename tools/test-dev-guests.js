@@ -12,7 +12,7 @@ let queuedRolls = [];
 math.random = () => { draws++; return queuedRolls.length ? queuedRolls.shift() : roll; };
 const game = new Function('Math', logic + `
   return { GUESTS, GUEST_ADVENTURES, GUEST_ADVENTURE_RULES, GUEST_VISIT_RANK_WEIGHTS, GUEST_LEVEL_XP, INN_SERVICES, LODGING_SERVICE, formatTripReport,
-    checkIn, spawnGuest, extraServiceChance, completeGuestIntroduction, startGuestTrip, occupiedRooms, upgradeInn, advance, formatElapsedTime, formatTripTime, activitiesFor, stayActivityAt,
+    checkIn, spawnGuest, extraServiceChance, completeGuestIntroduction, startGuestTrip, occupiedRooms, upgradeInn, BAMI_CUES, finishBamiDebut, advance, formatElapsedTime, formatTripTime, activitiesFor, stayActivityAt,
     start() { state = newState(); return state; },
     load(raw) { state = parseSave(raw); return state; }
   };`)(math);
@@ -658,6 +658,7 @@ function hotel(rooms = 2, count = 1) {
   game.INN_SERVICES.splice(0, game.INN_SERVICES.length, ...services);
   const state = quietInn(rooms);
   state.discovered.push(dodoring.id); state.guestWorld.introduced.push(dodoring.id);
+  if (rooms >= 2) game.completeGuestIntroduction(bami);
   return state;
 }
 const load = state => game.load(JSON.stringify(state));
@@ -673,6 +674,77 @@ function dayVisit(state, guest, service, nextRoll) {
   assert.equal(game.checkIn(guest, service), true);
   return state.guests.find(stay => stay.characterId === guest.id);
 }
+
+// The level-two meeting interrupts the real construction deadline online and after a long absence.
+for (const absence of [1, 13 * hour]) {
+  let s = hotel(1);
+  const stay = lodge(s, dodoring);
+  const service = game.INN_SERVICES[0];
+  service.durationMs = 3 * minute;
+  dayVisit(s, third, service, .99);
+  s.gold = 500;
+  assert.ok(game.upgradeInn());
+  game.advance(minute - 1, false);
+  assert.deepEqual([s.inn, s.bamiCue, s.discovered.includes(bami.id)], [1, '', false]);
+  assert.equal(game.advance(absence, absence > 1).ms, 1);
+  assert.deepEqual([s.inn, s.t, s.buildEnd, s.bamiCue, s.newGuestNotice], [2, minute, 0, 'walk-in', '']);
+  assert.deepEqual(s.guests.map(g => g.left), [stay.total - minute, 2 * minute]);
+  const paused = JSON.stringify(s);
+  assert.equal(game.advance(24 * hour, true).ms, 0);
+  assert.equal(JSON.stringify(s), paused);
+  for (const cue of game.BAMI_CUES) {
+    s.bamiCue = cue.id;
+    s = load(s);
+    assert.equal(s.bamiCue, cue.id);
+    assert.equal(s.discovered.includes(bami.id), false);
+    assert.deepEqual(s.guests.map(g => g.left), [stay.total - minute, 2 * minute]);
+    assert.equal(game.advance(minute, false).ms, 0);
+  }
+  game.GUEST_ADVENTURES.push(testEvent);
+  game.finishBamiDebut();
+  assert.deepEqual([s.bamiCue, s.newGuestNotice, s.guests.length, s.seen[bami.name], s.gold], ['', 'bami', 2, undefined, 0]);
+  assert.deepEqual(s.discovered.filter(id => id === bami.id), [bami.id]);
+  assert.deepEqual(s.guestWorld.introduced.filter(id => id === bami.id), [bami.id]);
+  assert.equal(s.guestJournals.bami.trip.id, testEvent.id);
+  s = load(s);
+  assert.equal(s.newGuestNotice, 'bami');
+  game.advance(1000, false);
+  assert.equal(s.guestJournals.bami.trip.leftMs, minute - 1000);
+  s.newGuestNotice = '';
+  game.finishBamiDebut();
+  assert.deepEqual([s.bamiCue, s.newGuestNotice, s.guestJournals.bami.trip.leftMs], ['', '', minute - 1000]);
+  game.GUEST_ADVENTURES.length = 0;
+}
+
+// A checkout due at completion settles once, while a journey that is still underway stays frozen.
+let boundary = hotel(1);
+const stayAtExpansion = lodge(boundary, dodoring);
+stayAtExpansion.left = minute;
+prepareReturn(boundary, third, 3 * minute);
+boundary.guestJournals[third.id].trip.durationMs = 3 * minute;
+boundary.gold = 500;
+assert.ok(game.upgradeInn());
+game.advance(2 * minute, false);
+assert.deepEqual([boundary.gold, boundary.stats.guests, boundary.guests.length, boundary.guestJournals[third.id].trip.leftMs], [90, 1, 0, 2 * minute]);
+boundary = load(boundary);
+game.advance(8 * hour, true);
+assert.equal(boundary.guestJournals[third.id].trip.leftMs, 2 * minute);
+game.finishBamiDebut();
+game.advance(minute, false);
+assert.deepEqual([boundary.gold, boundary.stats.guests, boundary.guestJournals[third.id].trip.leftMs], [90, 1, minute]);
+
+// A former save that has passed the expansion gets the debut once, even if it owned an early card.
+const earlier = hotel(1);
+earlier.discovered.push(bami.id);
+earlier.inn = 3;
+delete earlier.bamiCue;
+delete earlier.newGuestNotice;
+let migrated = load(earlier);
+assert.deepEqual([migrated.bamiCue, migrated.newGuestNotice], ['walk-in', '']);
+game.finishBamiDebut();
+migrated.newGuestNotice = '';
+migrated = load(migrated);
+assert.deepEqual([migrated.bamiCue, migrated.newGuestNotice, migrated.discovered.filter(id=>id===bami.id).length], ['', '', 1]);
 
 // Round the whole room stay once and collect only at checkout, even across reloads.
 const durationRollFor = minutes => (minutes - 180 + .5) / 421;
