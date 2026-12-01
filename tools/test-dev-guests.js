@@ -11,7 +11,7 @@ let draws = 0;
 let queuedRolls = [];
 math.random = () => { draws++; return queuedRolls.length ? queuedRolls.shift() : roll; };
 const game = new Function('Math', logic + `
-  return { GUESTS, GUEST_ADVENTURES, GUEST_ADVENTURE_RULES, GUEST_VISIT_RANK_WEIGHTS, GUEST_LEVEL_XP, INN_SERVICES, LODGING_SERVICE, formatTripReport,
+  return { GUESTS, GUEST_ADVENTURES, GUEST_ADVENTURE_RULES, GUEST_VISIT_RANK_WEIGHTS, GUEST_LEVEL_COSTS, INN_SERVICES, LODGING_SERVICE, formatTripReport,
     checkIn, spawnGuest, extraServiceChance, completeGuestIntroduction, startGuestTrip, occupiedRooms, upgradeInn, BAMI_CUES, finishBamiDebut, advance, formatElapsedTime, formatTripTime, activitiesFor, stayActivityAt,
     start() { state = newState(); return state; },
     load(raw) { state = parseSave(raw); return state; }
@@ -267,13 +267,40 @@ for (const [rarity, gradeRoll, name, lootRolls, expected] of [
   assert.equal(trip.placeName, name);
   queuedRolls = [.99, ...lootRolls];
   game.advance(trip.durationMs, true);
+  assert.deepEqual(state.guestLevels, { dodoring: 2, bami: 1 });
   assert.equal(game.checkIn(dodoring), true);
   const [record] = state.guestJournals.dodoring.recent;
   assert.equal(game.formatTripReport(record), name + '(' + rarity + ') - ' + expected);
 }
+
+// Older saves already hold lifetime XP for each guest. It carries between levels and reloads.
+const veteran = finishedOpening();
+veteran.guestJournals.bami.xp = 200;
+veteran.affinity.dodoring = 5;
+for (const [xp, level] of [[149, 1], [150, 2], [304, 2], [305, 3], [9554, 39], [9555, 40],
+  [22079, 69], [22080, 70], [39104, 99], [39105, 100], [50000, 100]]) {
+  veteran.guestJournals.dodoring.xp = xp;
+  const loaded = game.load(JSON.stringify(veteran));
+  assert.deepEqual(loaded.guestLevels, { dodoring: level, bami: 2 });
+  assert.equal(loaded.evolution.dodoring, 1); // The real guests' heart requirements are still undecided.
+  assert.equal(loaded.guestJournals.dodoring.xp, xp);
+  assert.deepEqual(game.load(JSON.stringify(loaded)).guestLevels, loaded.guestLevels);
+}
+veteran.guestLevels.bami = 105;
+assert.equal(game.load(JSON.stringify(veteran)).guestLevels.bami, 100);
+
+// Exercise the two level gates with test-only heart requirements.
+dodoring.evolutionHearts = [2, 4];
+for (const [xp, hearts, stars] of [[9554, 5, 1], [9555, 1, 1], [9555, 2, 2],
+  [22079, 5, 2], [22080, 3, 2], [22080, 4, 3]]) {
+  veteran.guestJournals.dodoring.xp = xp;
+  veteran.affinity.dodoring = hearts;
+  assert.equal(game.load(JSON.stringify(veteran)).evolution.dodoring, stars);
+}
+delete dodoring.evolutionHearts;
+
 game.GUEST_ADVENTURES.length = 0;
 game.INN_SERVICES.length = 0;
-game.GUEST_LEVEL_XP.length = 0;
 function quietInn(level = 1) {
   const state = finishedOpening(level);
   state.nextGuest = Number.MAX_SAFE_INTEGER;
@@ -488,18 +515,18 @@ game.GUEST_ADVENTURES.length = 0;
 
 // A separate rank exercises custom quest rewards, return gifts and invitations.
 const fixtureRank = 'test-rank';
-const customRule = { chance: 100, minutes: 135, xp: 10, itemRanges: { 일반: [1, 1], 희귀: [2, 2] } };
+game.GUEST_LEVEL_COSTS[fixtureRank] = { first: 300, increase: 10 };
+const customRule = { chance: 100, minutes: 135, xp: 19110, itemRanges: { 일반: [1, 1], 희귀: [2, 2] } };
 game.GUEST_ADVENTURE_RULES[fixtureRank] = { 일반: customRule };
 game.GUEST_VISIT_RANK_WEIGHTS[fixtureRank] = 1;
 for (const guest of [dodoring, bami]) guest.adventureRank = fixtureRank;
 const invitee = { id: 'test-companion', name: '검사용 동료', adventureRank: fixtureRank,
   lodging: { ...bami.lodging, byInvitation: true } };
 game.GUESTS.push(invitee);
-game.GUEST_LEVEL_XP.push(10, 30);
-dodoring.evolutionAt = [{ level: 2, hearts: 2 }, { level: 3, hearts: 4 }];
+dodoring.evolutionHearts = [2, 4];
 const outing = {
   id: 'test-trip', name: '검사용 모험', rank: fixtureRank, placeId: 'test-place', rarity: '일반', durationMs: 2 * hour + 15 * minute,
-  xp: 10, items: { gold: 8, souvenir: 2 },
+  xp: customRule.xp, items: { gold: 8, souvenir: 2 },
   loot: { 일반: [{ id: 'gold', amount: 8 }], 희귀: [{ id: 'souvenir', name: '기념품' }] },
   gifts: [{ item: 'gold', amount: 3, chanceByHeart: [0, 1] }, { item: 'souvenir', amount: 1, chanceByHeart: [0, 1] }],
   onReturn: ['country', 'place', 'guest'].map(kind => ({
@@ -523,7 +550,7 @@ assert.equal(journey.guestJournals.dodoring.xp, 0);
 assert.equal(journey.guestJournals.dodoring.trip.leftMs, 1);
 firstRoom(bami);
 game.advance(1, false);
-assert.equal(journey.guestLevels.dodoring, 2);
+assert.equal(journey.guestLevels.dodoring, 40);
 assert.equal(journey.evolution.dodoring, 1);
 assert.deepEqual(journey.guestJournals.dodoring.items, outing.items);
 assert.deepEqual(journey.guestJournals.dodoring.recent, []);
@@ -542,7 +569,7 @@ roll = 0.5;
 assert.equal(spawnRoom(), true);
 assert.equal(journey.evolution.dodoring, 2);
 assert.deepEqual(journey.guestJournals.dodoring.recent, [{ name: outing.name, durationMs: outing.durationMs, placeId: outing.placeId, rarity: outing.rarity,
-  xp: 10, items: { gold: 8, souvenir: 2 }, itemNames: { souvenir: '기념품' } }]);
+  xp: customRule.xp, items: { gold: 8, souvenir: 2 }, itemNames: { souvenir: '기념품' } }]);
 assert.deepEqual(journey.guestJournals.dodoring.items, { gold: 5, souvenir: 1 });
 assert.equal(journey.gold, roomIncome + 3);
 assert.deepEqual(journey.guestWorld.items, { souvenir: 1 });
@@ -580,8 +607,8 @@ for (let i = 1; i <= 4; i++) {
 }
 assert.deepEqual(frequent.guestJournals.dodoring.recent.map(r => r.name), ['검사용 기록 4', '검사용 기록 3', '검사용 기록 2']);
 assert.ok(frequent.guestJournals.dodoring.recent.every(r => r.durationMs === 8 * hour));
-assert.equal(frequent.guestJournals.dodoring.xp, 40);
-assert.equal(frequent.guestLevels.dodoring, 3);
+assert.equal(frequent.guestJournals.dodoring.xp, 4 * customRule.xp);
+assert.equal(frequent.guestLevels.dodoring, 98);
 assert.equal(frequent.evolution.dodoring, 1);
 frequent.affinity.dodoring = 4;
 game.advance(1000, false);
@@ -603,6 +630,8 @@ assert.deepEqual(frequent.guestWorld.items, {});
 game.GUEST_ADVENTURES.length = 0;
 delete game.GUEST_ADVENTURE_RULES[fixtureRank];
 delete game.GUEST_VISIT_RANK_WEIGHTS[fixtureRank];
+delete game.GUEST_LEVEL_COSTS[fixtureRank];
+delete dodoring.evolutionHearts;
 for (const guest of [dodoring, bami]) guest.adventureRank = 'F';
 
 // A card, an invitation and visits from an old save cannot stand in for the guest's debut.
