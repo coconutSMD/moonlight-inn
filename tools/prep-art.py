@@ -2,6 +2,7 @@
 #        python -I tools/prep-art.py art           (검사 후 img/ 에 게임용 파일 만들고 index.html 의 WORLD DATA 갱신)
 #        python -I tools/prep-art.py --dev-guests art  (개발판 손님 그림만 갱신)
 #        python -I tools/prep-art.py --dev-guestbook art  (개발판 도감 종이, 삽화, 진화 초상화 갱신)
+#        python -I tools/prep-art.py --dev-menu art  (개발판 가방 메뉴 아이콘 갱신)
 # 사용자 그림은 2배 픽셀(2x2)이라 NEAREST 로 절반 크기(세계 좌표 1px)로 줄여 저장한다.
 # 배치 파일(JSON)에서는 그림 위치·칸 크기·기준점·그리는 순서만 쓴다. 시간·속도·경로 같은 시스템 값은 쓰지 않는다.
 import sys, os, json
@@ -177,10 +178,30 @@ def prepare_guestbook(art, check_only):
             world.pop('guestbookPortraits', None)
     write_dev_images(images, set_portraits)
 
+def prepare_bag_icon(art, check_only):
+    source = Path(art) / 'menu' / 'bag.png'
+    with Image.open(source) as original:
+        icon = original.convert('RGBA')
+    # Ignore stray nearly transparent pixels when fitting the sprite inside its menu tile.
+    bounds = icon.getchannel('A').point(lambda value: value if value > 1 else 0).getbbox()
+    if not bounds:
+        sys.exit(f'{source}에 보이는 픽셀이 없어요')
+    if check_only:
+        return
+    icon = icon.crop(bounds)
+    icon.thumbnail((96, 96), Image.Resampling.NEAREST)
+    side = max(icon.size)
+    tile = Image.new('RGBA', (side, side))
+    tile.paste(icon, ((side - icon.width) // 2, (side - icon.height) // 2))
+    save(tile, Path('dev/img/menu/bag.webp'))
+
 def main():
     args = [a for a in sys.argv[1:] if not a.startswith('--')]
     check_only = '--check' in sys.argv
     art = args[0] if args else 'art'
+    if '--dev-menu' in sys.argv:
+        prepare_bag_icon(art, check_only)
+        return
     if '--dev-guestbook' in sys.argv:
         prepare_guestbook(art, check_only)
         return
@@ -201,6 +222,8 @@ def main():
         sys.exit(1)
     if (Path(art) / 'guestbook').is_dir():
         prepare_guestbook(art, check_only)
+    if (Path(art) / 'menu').is_dir():
+        prepare_bag_icon(art, check_only)
     print('재료 검사 통과')
     if check_only: return
     write_dev_guests(guests, guest_images)

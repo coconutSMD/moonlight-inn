@@ -130,6 +130,12 @@ body.page #top{background:#18110c;border-bottom:3px solid #6a4528}
 #tabs button i{background-position-y:0%}
 #tabs button span{background-position-y:50%;font-size:0}
 #tabs button[aria-current="page"] span{background-position-y:100%}
+#tabs button[data-tab="bag"] i{background:url(img/menu/bag.webp) center / 84% 84% no-repeat}
+#tabs button:where([data-tab="bag"]) span{
+  display:grid;place-items:center;background:none;
+  font:500 calc(var(--menu-sprite)*.45)/1 Paperlogy,sans-serif;color:#f7dfb5;
+}
+#tabs button[data-tab="bag"][aria-current="page"] span{color:#392212}
 @media(max-width:600px){
   #tabs{--menu-sprite:32px;padding-inline:max(8px,env(safe-area-inset-left),env(safe-area-inset-right))}
   #tabs button{flex-direction:column;gap:0}
@@ -155,20 +161,26 @@ body.page #view .card{background:#2a1d13;border:2px solid #6a4528;border-radius:
 body.page #view .hcard,body.page #view .relic{background:#2a1d13}
 .sheet{border:3px solid #8a5a32;border-bottom:0;background:#24180f}
 /* A wood and brass register, with a separate line of type for the guest's activity. */
-.lodging-panel{
-  --photo:clamp(54px,min(18vw,11.5vh),112px);
+.lodging-panel{--photo:clamp(54px,min(18vw,11.5vh),112px)}
+.lodging-panel,.bag-panel{
   width:min(100%,clamp(490px,80vh,820px));margin-inline:auto;
   border:6px solid #88613c;border-image:url(img/menu/frame.webp) 16 22 / 6px 8px / 0 repeat;
   background:linear-gradient(155deg,#34271e,#251b16 75%);color:#ffedca;
   box-shadow:0 2px 4px #160e0baa;font-family:Paperlogy,sans-serif;
 }
-.lodging-header{
+.lodging-header,.bag-title{
   position:sticky;top:0;z-index:1;isolation:isolate;display:flex;align-items:center;justify-content:space-between;gap:10px;
   padding:clamp(5px,.9vh,9px) clamp(10px,2.2vw,24px);border-bottom:1px solid #9a7048;background:#3b2419;
 }
-.lodging-header::before{content:"";position:absolute;inset:0;z-index:-1;border-image:url(img/menu/frame.webp) 18 24 fill / 0 / 0 repeat;pointer-events:none}
+.lodging-header::before,.bag-title::before{content:"";position:absolute;inset:0;z-index:-1;border-image:url(img/menu/frame.webp) 18 24 fill / 0 / 0 repeat;pointer-events:none}
 .lodging-header h2,.room-count,.stay-label{display:flex;align-items:center;gap:.45em}
-.lodging-header h2{font:clamp(20px,3.6vmin,31px)/1.15 SignHeading,sans-serif}
+.lodging-header h2,.bag-title{font:clamp(20px,3.6vmin,31px)/1.15 SignHeading,sans-serif}
+.bag-empty{display:grid;justify-items:center;gap:12px;padding:clamp(24px,7vh,64px) 14px;color:#dfcbb0}
+.bag-empty img{width:clamp(48px,10vmin,72px);aspect-ratio:1;object-fit:contain;image-rendering:pixelated}
+.bag-items{list-style:none;padding:0 clamp(12px,3vw,24px)}
+.bag-items li{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;overflow-wrap:anywhere}
+.bag-items li+li{border-top:1px solid #634833}
+.bag-items b{flex:none;color:#efd19b;font-variant-numeric:tabular-nums}
 .room-count{font-size:clamp(13px,2.2vmin,18px);color:#e1c59c;white-space:nowrap}
 .room-count b{margin-left:.18em;color:#fff0d3;font-weight:500;font-variant-numeric:tabular-nums}
 .lodging-panel svg{flex:none;height:1em;width:auto;color:#d5b27b}
@@ -1813,7 +1825,7 @@ const ICO={
  ore:'<svg viewBox="0 0 16 16"><path d="M8 1l6 5-3 8H5L2 6z" fill="#7fb7d9"/><path d="M2 6h12M8 1l-2 5 2 8 2-8z" stroke="#d9efff" stroke-width=".8" fill="none"/></svg>'
 };
 // Same column order as the pixel-art sheet. Rows are icons, light titles, dark titles.
-const TABS=[[null,'???'],['guide','도감'],['inn','여관'],[null,'???'],['settings','설정']];
+const TABS=[['bag','가방'],['guide','도감'],['inn','여관'],[null,'???'],['settings','설정']];
 
 /* ---- pixel sprite: 16x20 grid, gear changes with tier ---- */
 const SIL={skin:'#0d1226',hair:'#0d1226',style:0,outfit:'#0d1226',trim:'#0d1226',weapon:'none',cape:'#0d1226'};
@@ -2240,6 +2252,15 @@ function guestFieldEntry(g,linkToBook=false){
     +(linkToBook?'<button type="button" class="field-open" data-act="book-open" data-id="'+esc(g.id)+'" aria-label="'+esc(g.name)+' 상세 도감 열기"></button>':'')+'</article>';
 }
 function registeredGuests(){return GUESTS.filter(g=>state.discovered.includes(g.id));}
+function viewBag(){
+  const rewards=GUEST_ADVENTURES.flatMap(route=>Object.values(route.loot||{}).flat());
+  const rows=Object.entries(state.guestWorld.items).map(([id,count])=>{
+    const item=rewards.find(candidate=>candidate.id===id);
+    return '<li>'+rewardLabel(item?.name||RES_N[id]||id,id)+'<b>'+count.toLocaleString('ko-KR')+'개</b></li>';
+  });
+  return '<section class="bag-panel" aria-labelledby="bag-title"><h2 class="bag-title" id="bag-title">가방</h2>'
+    +(rows.length?'<ul class="bag-items">'+rows.join('')+'</ul>':'<p class="bag-empty"><img src="img/menu/bag.webp" alt="">가방이 비어 있어요.</p>')+'</section>';
+}
 function viewGuide(){
   const cards=registeredGuests().map(g=>guestFieldEntry(g,Boolean(g.guide)));
   return cards.length?'<section class="field-guide" aria-label="도감">'+cards.join('')+'</section>':'';
@@ -2308,7 +2329,7 @@ function bookVillageInfo(name){
   const seal=village?'<span class="book-village-seal" style="--mark-color:'+village.color+'">'+bookIcon(village.icon)+'</span>':'';
   return '<div class="book-village" role="group" aria-label="출신 마을">'+seal+'<span>'+esc(name)+'</span></div>';
 }
-function bookReportLabel(text,itemId){
+function rewardLabel(text,itemId){
   const label=esc(text);
   if(!itemId)return label;
   const icon=Object.hasOwn(ICO,itemId)?ICO[itemId]:ICO.item;
@@ -2330,7 +2351,7 @@ function bookGuestNotes(guest){
     return '<div><dt>'+label+'</dt>'+cells.join('')+'</div>';
   }
   const tastes='<dl class="book-tastes">'+tasteRow('좋아하는 것',guest.likes)+tasteRow('싫어하는 것',guest.dislikes)+'</dl>';
-  const records=journal.recent.map(trip=>'<li><span>'+formatTripReport(trip,bookReportLabel)+'</span><small>'+formatTripTime(trip.durationMs)+'</small></li>');
+  const records=journal.recent.map(trip=>'<li><span>'+formatTripReport(trip,rewardLabel)+'</span><small>'+formatTripTime(trip.durationMs)+'</small></li>');
   return tastes+'<section class="book-travel"><h3>최근 행적지</h3>'
     +(records.length?'<ol>'+records.join('')+'</ol>':'<p>아직 기록이 없어요.</p>')+'</section>';
 }
@@ -2488,7 +2509,7 @@ function saveSettings(title){
    +'<button class="btn ghost" data-act="reset">처음부터 다시 시작</button></section>'
    +'<p class="mut" style="text-align:center">모량여관 버전 '+GAME_VERSION+'</p>';
 }
-const VIEWS={inn:viewInn,quest:viewQuest,guide:viewGuide,relic:viewRelic,log:viewLog,settings:()=>saveSettings('설정')};
+const VIEWS={bag:viewBag,inn:viewInn,quest:viewQuest,guide:viewGuide,relic:viewRelic,log:viewLog,settings:()=>saveSettings('설정')};
 
 /* ---- modals ---- */
 function openModal(html,innDialog=false){
@@ -2563,6 +2584,7 @@ function awayModal(a){
 /* ---- render / tick ---- */
 let tab='inn',lastSig='';
 function sigOf(){
+  if(tab==='bag')return JSON.stringify(state.guestWorld.items);
   if(tab==='inn'){const c=innCost(state.inn);return [state.inn,occupiedRooms(),state.guests.map(g=>g.id).join(','),state.gold>=c.gold,state.wood>=c.wood,state.ore>=c.ore].join('|');}
   if(tab==='quest')return state.inn+'|'+state.parties.map(p=>[p.running,p.members.join(','),p.zone,p.auto,p.last?p.last.t:0].join(':')).join('|');
   if(tab==='guide'){
