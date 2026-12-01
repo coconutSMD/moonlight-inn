@@ -412,7 +412,7 @@ body.page #view.reading{
 }
 .book-spread:focus{outline:none}
 .book-spread::after{content:"";position:absolute;z-index:1;inset:0 auto 0 calc(50% - 1px);width:2px;background:linear-gradient(90deg,#72502d9c,#b3956680);pointer-events:none}
-.book-page{position:relative;isolation:isolate;min-width:0;display:flex;flex-direction:column}
+.book-page{position:relative;isolation:isolate;container-type:inline-size;min-width:0;display:flex;flex-direction:column}
 .book-page::before{content:"";position:absolute;inset:0;z-index:-1;opacity:.56;background:var(--book-grain);pointer-events:none}
 .book-left{
   overflow:hidden;border-radius:4px 0 0 4px;padding:23px 32px 16px;
@@ -423,11 +423,11 @@ body.page #view.reading{
   background:linear-gradient(90deg,#c8ad80,#e8d2a8 3%,#f1e1bf 8%,#f6e9cc 54%,#f1e0ba 98%,#e8d0a5);
 }
 .book-page-head,.book-runhead{position:relative;padding-bottom:10px;border-bottom:1px solid #a8895c8a}
-.book-page-head{justify-content:space-between}
+.book-page-head{gap:clamp(7px,1.15vw,14px)}
 .book-page-head::after,.book-runhead::after{content:"";position:absolute;right:0;bottom:-2px;width:4px;height:4px;transform:rotate(45deg);background:#b29262}
-.book-folio{gap:8px;color:#795336;font:italic 13px Georgia,serif;letter-spacing:.12em}
+.book-folio{flex:none;gap:8px;color:#795336;font:italic 13px Georgia,serif;letter-spacing:.12em}
 .book-folio b{font-size:21px;font-weight:normal;letter-spacing:.08em}
-.book-stars{gap:3px;color:#aa762f}
+.book-stars{flex:none;margin-inline-start:auto;gap:3px;color:#aa762f}
 .book-stars .book-icon{width:16px;height:16px;stroke-width:1.35}
 .book-stars .filled{fill:#cb8b32}
 .book-botanic{position:absolute;left:-3%;bottom:5%;width:34%;height:35%;object-fit:contain;opacity:.28;transform:rotate(1deg);pointer-events:none}
@@ -456,14 +456,16 @@ body.page #view.reading{
 .book-left .book-folio-foot{margin-top:15px}
 .book-right .book-folio-foot{margin-top:auto;padding-top:12px}
 .book-runhead{gap:8px;color:#705035;font-size:13px;letter-spacing:.07em}
-.book-traits{--seal-size:36px;display:grid;grid-template-columns:fit-content(55%) minmax(0,1fr);align-items:start;gap:clamp(12px,2.2vw,28px);padding-bottom:16px;border-bottom:1px solid #be9e738c}
-.book-intro{display:flex;align-items:center;min-height:var(--seal-size);font:400 clamp(14px,1.2vw,16px)/1.6 var(--book-serif);word-break:keep-all;overflow-wrap:anywhere}
-.book-village{display:flex;align-items:center;gap:9px;font:700 18px/1.45 var(--book-serif);word-break:keep-all;overflow-wrap:anywhere}
+.book-intro{
+  max-inline-size:24em;font:400 18px/1.7 var(--book-serif);font-size:clamp(16px,calc(12px + 2.3cqi),23px);
+  word-break:keep-all;overflow-wrap:anywhere;text-wrap:balance;
+}
+.book-village{display:flex;align-items:center;min-width:0;gap:.4em;font:700 clamp(13px,1.2vw,16px)/1.4 var(--book-serif);word-break:keep-all;overflow-wrap:anywhere}
 .book-village-seal{
-  display:grid;place-items:center;flex:none;width:var(--seal-size);height:var(--seal-size);border:1px solid var(--mark-color);border-radius:50%;
+  display:grid;place-items:center;flex:none;width:1.75em;height:1.75em;border:1px solid var(--mark-color);border-radius:50%;
   color:#fff3d9;background:var(--mark-color);box-shadow:inset 0 0 0 2px #eee0bc;
 }
-.book-village-seal .book-icon{width:22px;height:22px}
+.book-village-seal .book-icon{width:66%;height:66%}
 .book-marks{position:absolute;top:49px;right:1px;width:calc(var(--book-tab-space) + 8px);display:grid;gap:11px}
 .guestbook .book-mark{
   position:relative;isolation:isolate;width:var(--book-tab-space);min-height:52px;gap:7px;padding:0 8px 0 18px;
@@ -515,7 +517,6 @@ body.page #view.reading{
   .book-mast{margin-bottom:10px;padding-bottom:4px}
   .book-spread{min-height:280px}
   .book-left,.book-right{padding-block:12px}
-  .book-traits{padding-bottom:7px}
   .book-portrait{min-height:110px}
   .book-name h2{font-size:32px}
 }
@@ -536,8 +537,7 @@ body.page #view.reading{
   .book-page-head,.book-runhead{padding-bottom:6px}.book-folio b{font-size:17px}
   .book-name h2{font-size:30px}.book-botanic{width:29%;bottom:8%}
   .book-runhead{font-size:12px}
-  .book-traits{--seal-size:29px;gap:8px;padding-bottom:9px;margin-bottom:80px}
-  .book-village{gap:6px;font-size:15px}.book-village-seal .book-icon{width:18px;height:18px}
+  .book-intro{margin-bottom:80px}
   .book-marks{top:37px;right:0;gap:8px}
   .guestbook .book-mark{flex-direction:column;justify-content:center;gap:3px;min-height:62px;padding:6px 1px 6px 5px;font-size:10px}
   .book-mark .book-icon{width:14px;height:14px}.book-mark[aria-pressed=true]{transform:translateX(4px)}
@@ -549,7 +549,10 @@ body.page #view.reading{
 }
 @media(max-width:350px){
   .book-left,.book-right{padding-inline:13px}.book-counter{gap:3px}
-  .book-traits{--seal-size:25px;gap:6px}.book-village{gap:4px;font-size:14px}
+}
+@container(max-width:240px){
+  .book-page-head,.book-folio{gap:4px}
+  .book-stars .book-icon{width:14px;height:14px}
 }
 @media(prefers-reduced-motion:reduce){.book-mark{transition:none}}
 @media(forced-colors:active){.book-rating .filled{fill:CanvasText}.book-mark{border:1px solid ButtonText}}
@@ -1693,13 +1696,13 @@ function bookVillageInfo(name){
 function bookDetailPages(g){
   const stars=state.evolution[g.id],hearts=state.affinity[g.id];
   const left='<div class="book-page-head"><span class="book-folio">Nº <b>'+String(g.number).padStart(3,'0')+'</b></span>'
-    +bookRating('stars','star',stars,MAX_EVOLUTION,'진화 단계 '+stars+'성, 최대 '+MAX_EVOLUTION+'성')+'</div>'
+    +bookVillageInfo(g.village)+bookRating('stars','star',stars,MAX_EVOLUTION,'진화 단계 '+stars+'성, 최대 '+MAX_EVOLUTION+'성')+'</div>'
     +'<img class="book-botanic" src="img/guestbook/oak.webp" alt="" draggable="false">'
     +bookFormSelector(g)
     +'<div class="book-name"><h2>'+esc(g.name)+'</h2>'
     +'<span class="book-level"><span class="book-sr">현재 레벨 </span><span aria-hidden="true">Lv. </span>'+state.guestLevels[g.id]+'</span></div>'
     +bookRating('hearts','heart',hearts,MAX_AFFINITY,'친밀도 하트 '+MAX_AFFINITY+'개 중 '+hearts+'개');
-  const right='<div class="book-traits">'+bookVillageInfo(g.village)+'<p class="book-intro">'+esc(g.guide.intro??'')+'</p></div>';
+  const right='<p class="book-intro">'+esc(g.guide.intro??'')+'</p>';
   return [left,right];
 }
 function bookIndexPages(guests){
