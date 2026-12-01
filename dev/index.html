@@ -176,7 +176,7 @@ body.page #view .hcard,body.page #view .relic{background:#2a1d13}
 .guests{display:grid;gap:8px}
 .lodging-empty{color:#d5c3a9;font-size:14px}
 .guest{
-  display:grid;grid-template-columns:var(--photo) minmax(0,1fr) minmax(0,32%);align-items:center;
+  display:grid;grid-template-columns:var(--photo) minmax(0,1fr) minmax(max-content,32%);align-items:center;
   column-gap:clamp(8px,2.1vw,22px);padding:clamp(5px,1vh,10px) clamp(7px,1.5vw,16px);
   border:1px solid #76583e;border-radius:3px;box-shadow:inset 0 0 0 1px #523d2e;
   background:linear-gradient(105deg,#46352a,#382a22 72%,#34271f);
@@ -190,7 +190,7 @@ body.page #view .hcard,body.page #view .relic{background:#2a1d13}
 .activity-dots::after{content:attr(data-padding);visibility:hidden}
 .stay-time{border-left:1px solid #785b43;padding-left:clamp(8px,1.8vw,22px);font-variant-numeric:tabular-nums}
 .stay-label{font-size:clamp(12px,2vmin,16px);color:#d2b991;white-space:nowrap}
-.stay-value{color:#f5d294;font:500 clamp(21px,3.8vmin,32px)/1.1 Paperlogy,sans-serif}
+.stay-value{color:#f5d294;font:500 clamp(21px,3.8vmin,32px)/1.1 Paperlogy,sans-serif;white-space:nowrap}
 .gi{min-width:0;flex:1;display:flex;flex-direction:column;gap:3px}
 .gi b{font-weight:400;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 svg.sp{display:block;width:100%;height:auto;shape-rendering:crispEdges}
@@ -459,14 +459,18 @@ body.page #view.reading{
 .book-right .book-folio-foot{margin-top:auto;padding-top:12px}
 .book-runhead{gap:8px;color:#705035;font-size:13px;letter-spacing:.07em}
 .book-intro{
-  max-inline-size:24em;font:400 18px/1.7 var(--book-serif);font-size:clamp(16px,calc(12px + 2.3cqi),23px);
-  word-break:keep-all;overflow-wrap:anywhere;text-wrap:balance;
+  font:400 18px/1.6 var(--book-serif);font-size:clamp(16px,calc(12px + 1.8cqi),19px);
+  word-break:keep-all;overflow-wrap:break-word;
 }
-.book-tastes{display:grid;gap:9px;margin:clamp(14px,5cqi,25px) 0 0;padding:13px 0;border-block:1px solid #b59a728c}
-.book-tastes>div{display:grid;grid-template-columns:max-content repeat(3,minmax(0,1fr));align-items:baseline;gap:6px}
+.book-intro p{text-wrap:balance}
+.book-tastes{
+  display:grid;grid-template-columns:max-content repeat(3,minmax(0,1fr));align-items:baseline;gap:8px 4px;
+  margin-top:1em;padding:12px 0;border-block:1px solid #b59a728c;
+}
+.book-tastes>div{display:contents}
 .book-tastes dt,.book-travel h3{color:#62452c;font:700 clamp(14px,3.7cqi,17px)/1.45 var(--book-serif)}
 .book-tastes dd,.book-travel li,.book-travel p{font:400 clamp(13px,3.6cqi,16px)/1.5 var(--book-ui);word-break:keep-all;overflow-wrap:anywhere}
-.book-tastes dd{margin:0;text-align:center}
+.book-tastes dd{margin:0;padding-inline:3px;border-inline-start:1px solid #b59a7259;text-align:center}
 .book-tastes .unknown,.book-travel p{color:#765d43}
 .book-travel{margin:15px 0 7px}.book-travel h3{margin:0 0 7px}
 .book-travel ol{margin:0;padding:0;list-style:none}
@@ -701,7 +705,6 @@ body.in-opening #world{visibility:visible}
   <symbol id="book-icon-star" viewBox="0 0 24 24"><path d="m12 2.5 2.9 6.2 6.8.9-5 4.8 1.3 6.9-6-3.3-6.1 3.3 1.4-6.9-5-4.8 6.8-.9z"/></symbol>
   <symbol id="book-icon-heart" viewBox="0 0 24 24"><path d="M12 20.2 4.4 13C-.8 7.8 5.9.3 12 6.7 18 .3 24.9 7.8 19.7 13z"/></symbol>
   <symbol id="book-icon-leaf" viewBox="0 0 24 24"><path d="M4 16c1.5-8.3 8.2-12 15.9-12-.6 9.6-4.3 16.5-14.1 13.7M3.2 21c3.3-5.3 7.9-9.2 12.7-13.2m-6.7 7 .1-4.1m2.6 1 3.5.1"/></symbol>
-  <symbol id="book-icon-mountain" viewBox="0 0 24 24"><path d="m2 19 7-11 3 4.2 3.5-8L22 19zM6.8 11.8l2.3 2 2-2m2.4-3.6 2 2.1 1.9-1.4"/></symbol>
   <symbol id="book-icon-left" viewBox="0 0 24 24"><path d="m14.7 5-7 7 7 7"/></symbol>
   <symbol id="book-icon-right" viewBox="0 0 24 24"><path d="m9.3 5 7 7-7 7"/></symbol>
 </defs></svg>
@@ -770,7 +773,7 @@ const STAY_ACTIVITIES=[
 ];
 const GUESTS=[
  {id:'dodoring',number:1,name:'도도링',village:'네이처 마을',occupation:'기자',adventureRank:'F',likes:[],dislikes:[],
-  guide:{intro:'용감한 신입기자. 자신감과 열정은 이 숲에서 최강이다.'},
+  guide:{intro:'용감한 신입기자.\n자신감과 열정은 이 숲에서 최강이다.'},
   stayActivities:[
     ...STAY_ACTIVITIES,
     '기사 제목 고민 중',
@@ -781,7 +784,7 @@ const GUESTS=[
   ],
   lodging:{level:1,weight:1,tier:0,food:0}},
  {id:'bami',number:2,name:'바미',village:'네이처 마을',occupation:'정비공',adventureRank:'F',likes:[],dislikes:[],
-  guide:{intro:'다른 누구와는 같이 일하지 못하는 성격이다. 같이 일하던 사람들이 모두 가시에 찔렸기 때문이다.'},
+  guide:{intro:'다른 누구와는 같이 일하지 못하는 성격이다.\n같이 일하던 사람들이 모두 가시에 찔렸기 때문이다.'},
   stayActivities:[...STAY_ACTIVITIES,'렌치 닦는 중','나사 조이는 중','부품 정리 중'],
   lodging:{level:1,weight:1,tier:0,food:0}}
 ];
@@ -1226,11 +1229,14 @@ function welcomeBack(guest){
     log(guest.name+'의 소식 · '+unlock.name,'info',true);
   }
 }
-function formatTripTime(ms){
-  const minutes=Math.floor(ms/60000),hours=Math.floor(minutes/60);
-  if(!hours)return minutes?minutes+'분':'1분 미만';
+function formatElapsedTime(ms){
+  const seconds=Math.max(0,Math.floor(ms/1000));
+  if(seconds<60)return seconds+'초';
+  const minutes=Math.floor(seconds/60),hours=Math.floor(minutes/60);
+  if(!hours)return minutes+'분';
   return hours+'시간'+(minutes%60?' '+minutes%60+'분':'');
 }
+function formatTripTime(ms){return ms<60000?'1분 미만':formatElapsedTime(ms);}
 function formatTripReport(trip,renderLabel=text=>text){
   const place=renderLabel((trip.placeName||trip.name)+(trip.rarity?'('+trip.rarity+')':''));
   if(!trip.items)return place;
@@ -1265,10 +1271,6 @@ function activitiesFor(characterId){
 function stayActivityAt(stay,elapsedMs){
   const activities=activitiesFor(stay.characterId);
   return activities[(stay.seed+Math.floor(elapsedMs/ACTIVITY_MS))%activities.length];
-}
-function formatStayTime(elapsedMs){
-  const seconds=Math.max(0,Math.floor(elapsedMs/1000));
-  return seconds<60?seconds+'초':Math.floor(seconds/60)+'분';
 }
 function discoverGuest(s,id){
   if(!s.discovered.includes(id))s.discovered.push(id);
@@ -1694,7 +1696,11 @@ function fmt(n){
   if(n>=1e4)return (n/1e4).toFixed(1).replace(/\.0$/,'')+'만';
   return n.toLocaleString('ko-KR');
 }
-function secs(ms){const s=Math.max(0,Math.ceil(ms/1000));return s>=60?Math.floor(s/60)+'분 '+(s%60)+'초':s+'초';}
+function secs(ms){
+  const s=Math.max(0,Math.ceil(ms/1000));
+  if(s>=3600)return formatElapsedTime(s*1000);
+  return s>=60?Math.floor(s/60)+'분 '+(s%60)+'초':s+'초';
+}
 function ago(ms){const s=Math.floor(ms/1000);if(s<10)return '방금';if(s<60)return s+'초 전';if(s<3600)return Math.floor(s/60)+'분 전';return Math.floor(s/3600)+'시간 전';}
 const gcol=g=>'var(--g'+g+')';
 
@@ -2047,33 +2053,33 @@ function innUpgradeContent(){
   const unlocks=nextUnlocks(next);
   const list=items=>items.length?'<ul class="plain">'+items.map(t=>'<li>'+esc(t)+'</li>').join('')+'</ul>':'';
   const action=' data-act="upgrade"'+(canUpgrade()?'':' disabled');
+  const hourlyRate=roomRate(L)*60/ROOM_BILLING_MINUTES,nextHourlyRate=roomRate(next)*60/ROOM_BILLING_MINUTES;
   return '<dl class="inn-details"><div><dt>객실</dt><dd>'+roomCap()+'개 → <b>'+roomCap(next)+'개</b></dd></div>'
-   +(roomRate(next)!==roomRate(L)?'<div><dt>'+ROOM_BILLING_MINUTES+'분당 숙박비</dt><dd>'+roomRate(L)+'골드 → <b>'+roomRate(next)+'골드</b></dd></div>':'')
-   +(HEROES.length?'<div><dt>영웅 최대 레벨</dt><dd>'+heroCap()+(heroCap(next)>heroCap()?' → <b>'+heroCap(next)+'</b>':'')+'</dd></div>':'')
-   +(lodgingGuestNames.size?'<div><dt>손님 방문</dt><dd>더 자주</dd></div>':'')+'</dl>'+list(unlocks)
-   +'<div class="inn-bill">공사 비용 '+prices+'</div><button class="inn-start"'+action+'>'+(L===1?'공사 시작 · '+(FIRST_BUILD_MS/60000)+'분':next+'레벨로 확장하기')+'</button>';
+   +(nextHourlyRate>hourlyRate?'<div><dt>시간당 요금 상승</dt><dd>'+hourlyRate+'골드 → <b>'+nextHourlyRate+'골드</b></dd></div>':'')
+   +(HEROES.length?'<div><dt>영웅 최대 레벨</dt><dd>'+heroCap()+(heroCap(next)>heroCap()?' → <b>'+heroCap(next)+'</b>':'')+'</dd></div>':'')+'</dl>'+list(unlocks)
+   +'<div class="inn-bill">공사 비용 '+prices+(L===1?'<span>소요 시간 '+formatElapsedTime(FIRST_BUILD_MS)+'</span>':'')+'</div>'
+   +'<button class="inn-start"'+action+'>업그레이드</button>';
 }
 function openInnInfo(){
   const title=state.buildEnd?'공사 중':state.inn>=MAX_INN?'최고 레벨':(state.inn+1)+'레벨 업그레이드';
   openModal('<header><h2 id="inn-panel-title">여관 정보</h2><button class="inn-close" data-act="close" aria-label="닫기">×</button></header>'
    +'<div class="inn-columns"><div class="inn-current"><div class="inn-portrait" aria-hidden="true"></div><div>'
-   +'<div class="inn-name">모량여관 · '+state.inn+'레벨</div><div class="inn-facts">객실 '+roomCap()+'개 · 손님 <span id="inn-guests"></span>명'
-   +'<br>숙박비 '+ROOM_BILLING_MINUTES+'분당 '+roomRate()+'골드'+(HEROES.length?'<br>영웅 최대 레벨 '+heroCap():'')+'</div></div></div>'
+   +'<div class="inn-name">모량여관 · '+state.inn+'레벨</div><div class="inn-facts">숙박비 '+ROOM_BILLING_MINUTES+'분당 '+roomRate()+'골드'
+   +(HEROES.length?'<br>영웅 최대 레벨 '+heroCap():'')+'</div></div></div>'
    +'<section class="inn-next"><h3>'+title+'</h3>'+innUpgradeContent()+'</section></div>',true);
   $('#app').inert=true;$('#world').inert=true;
   updateInnPortrait();
   $('#layer .inn-close').focus();
 }
 function updateInnPortrait(){
-  const count=$('#inn-guests');
-  if(!count)return;
-  const rooms=occupiedRooms();
-  if(count.textContent===String(state.guests.length)&&count.dataset.rooms===String(rooms))return;
-  count.textContent=state.guests.length;
-  count.dataset.rooms=rooms;
-  const art=INN_ART[state.inn],portrait=$('#layer .inn-portrait');
+  const portrait=$('#layer .inn-portrait');
+  if(!portrait)return;
+  const occupied=occupiedRooms()>0;
+  if(portrait.dataset.occupied===String(occupied))return;
+  portrait.dataset.occupied=String(occupied);
+  const art=INN_ART[state.inn];
   if(art){
-    const sheets=art.occupied?(rooms?art.occupied:art.empty):art;
+    const sheets=art.occupied?(occupied?art.occupied:art.empty):art;
     portrait.style.backgroundImage='url('+sheets.day+')';
   }else portrait.innerHTML=bldSVG('portrait-glow');
 }
@@ -2140,8 +2146,7 @@ function viewGuide(){
 /* Guestbook navigation is local to the guide tab. Discoveries and ratings come from the save. */
 const BOOKMARKS=[
   {id:'all',short:'전체',label:'전체 손님',icon:'book',color:'#845545'},
-  {id:'forest',short:'네이처',label:'네이처 마을',icon:'leaf',color:'#526746'},
-  {id:'burr',short:'밤골',label:'밤골 마을',icon:'mountain',color:'#54656f'}
+  {id:'forest',short:'네이처',label:'네이처 마을',icon:'leaf',color:'#526746'}
 ];
 let book=null;
 function bookGuests(){
@@ -2236,7 +2241,8 @@ function bookDetailPages(g){
     +'<div class="book-name"><h2>'+esc(g.name)+'</h2>'
     +'<span class="book-level"><span class="book-sr">현재 레벨 </span><span aria-hidden="true">Lv. </span>'+state.guestLevels[g.id]+'</span></div>'
     +bookRating('hearts','heart',hearts,MAX_AFFINITY,'친밀도 하트 '+MAX_AFFINITY+'개 중 '+hearts+'개');
-  const right='<p class="book-intro">'+esc(g.guide.intro??'')+'</p>'+bookGuestNotes(g);
+  const intro=(g.guide.intro??'').split('\n').map(line=>'<p>'+esc(line)+'</p>').join('');
+  const right='<div class="book-intro">'+intro+'</div>'+bookGuestNotes(g);
   return [left,right];
 }
 function bookIndexPages(guests){
@@ -2433,7 +2439,7 @@ function recruitModal(r){
 function awayModal(a){
   const lines=[];
   RES.forEach(k=>{if(a[k]>0)lines.push('<li>'+RES_N[k]+' +'+fmt(a[k])+'</li>');});
-  openModal('<h2>자리를 비운 동안</h2><p class="mut">'+secs(a.ms)+' 동안 여관이 돌아갔어요.</p><ul class="plain">'+lines.join('')+'<li>손님 '+a.guests+'명'+(a.adv?' · 모험 소식 '+a.adv+'건':'')+(a.relics?' · 새 유물 '+a.relics+'개':'')+'</li></ul>');
+  openModal('<h2>자리를 비운 동안</h2><p class="mut">'+formatElapsedTime(a.ms)+' 동안 여관이 돌아갔어요.</p><ul class="plain">'+lines.join('')+'<li>손님 '+a.guests+'명'+(a.adv?' · 모험 소식 '+a.adv+'건':'')+(a.relics?' · 새 유물 '+a.relics+'개':'')+'</li></ul>');
 }
 
 /* ---- render / tick ---- */
@@ -2487,7 +2493,7 @@ function updateDyn(){
       const card=$('#view [data-gid="'+g.id+'"]');
       if(!card)continue;
       const elapsed=g.total-g.left;
-      const time=card.querySelector('.stay-value'),text=formatStayTime(elapsed);
+      const time=card.querySelector('.stay-value'),text=formatElapsedTime(elapsed);
       if(time.textContent!==text)time.textContent=text;
       const arriving=W?.cam.querySelector('[data-arriving="'+g.id+'"]');
       const service=g.service&&INN_SERVICES.find(s=>s.id===g.service.id);

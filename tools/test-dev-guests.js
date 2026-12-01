@@ -12,7 +12,7 @@ let queuedRolls = [];
 math.random = () => { draws++; return queuedRolls.length ? queuedRolls.shift() : roll; };
 const game = new Function('Math', logic + `
   return { GUESTS, GUEST_ADVENTURES, GUEST_ADVENTURE_RULES, GUEST_VISIT_RANK_WEIGHTS, GUEST_LEVEL_XP, INN_SERVICES, LODGING_SERVICE, formatTripReport,
-    checkIn, spawnGuest, extraServiceChance, completeGuestIntroduction, startGuestTrip, occupiedRooms, upgradeInn, advance, formatStayTime, formatTripTime, activitiesFor, stayActivityAt,
+    checkIn, spawnGuest, extraServiceChance, completeGuestIntroduction, startGuestTrip, occupiedRooms, upgradeInn, advance, formatElapsedTime, formatTripTime, activitiesFor, stayActivityAt,
     start() { state = newState(); return state; },
     load(raw) { state = parseSave(raw); return state; }
   };`)(math);
@@ -25,8 +25,9 @@ assert.equal(bami.village, '네이처 마을');
 const minute = 60000, hour = 60 * minute;
 
 for (const [ms, expected] of [[0, '0초'], [1000, '1초'], [59999, '59초'], [minute, '1분'],
-  [2 * minute - 1, '1분'], [2 * minute, '2분'], [hour, '60분'], [12 * hour - 1, '719분']]) {
-  assert.equal(game.formatStayTime(ms), expected);
+  [2 * minute - 1, '1분'], [2 * minute, '2분'], [hour - 1, '59분'], [hour, '1시간'], [hour + minute - 1, '1시간'],
+  [hour + minute, '1시간 1분'], [2 * hour, '2시간'], [158 * minute, '2시간 38분'], [12 * hour - 1, '11시간 59분']]) {
+  assert.equal(game.formatElapsedTime(ms), expected);
 }
 
 function finishedOpening(level = 1) {
