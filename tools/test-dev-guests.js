@@ -11,7 +11,7 @@ let draws = 0;
 let queuedRolls = [];
 math.random = () => { draws++; return queuedRolls.length ? queuedRolls.shift() : roll; };
 const game = new Function('Math', logic + `
-  return { GUESTS, GUEST_ADVENTURES, GUEST_ADVENTURE_RULES, GUEST_VISIT_RANK_WEIGHTS, GUEST_LEVEL_XP, INN_SERVICES, LODGING_SERVICE, formatTripReport,
+  return { GUESTS, GUEST_ADVENTURES, GUEST_ADVENTURE_RULES, GUEST_VISIT_RANK_WEIGHTS, GUEST_PREFERENCES, GUEST_LEVEL_XP, INN_SERVICES, LODGING_SERVICE, formatTripReport,
     checkIn, spawnGuest, completeGuestIntroduction, startGuestTrip, occupiedRooms, advance, formatStayTime, formatTripTime, activitiesFor,
     start() { state = newState(); return state; },
     load(raw) { state = parseSave(raw); return state; }
@@ -618,7 +618,8 @@ assert.equal(game.spawnGuest(), true);
 assert.equal(debut.guestJournals.bami.recent.length, 1);
 game.GUEST_ADVENTURES.length = 0;
 
-// With both options open, choose just one. Equal default weights and individual tastes are supported.
+// These coefficients and services are fixtures. A room can use other services after admission.
+Object.assign(game.GUEST_PREFERENCES, { like: 1.5, dislike: .5, roomOnlyChance: .5 });
 const service = { id: 'test-service', name: '검사용 서비스', activity: '서비스 이용 중', capacity: 1,
   durationMs: minute, longMs: 2 * minute, available: s => s.guestWorld.unlocks.includes('service:test-service'),
   like: { useChance: .8, longChance: .8 }, neutral: { useChance: .5, longChance: .5 }, dislike: { useChance: .2, longChance: .05 } };
@@ -629,8 +630,8 @@ dodoring.lodging.companyStay = { like: { chance: 1, durationMs: 3 * minute } };
 bami.lodging.companyStay = { dislike: { chance: 1, durationMs: 2 * minute } };
 bami.lodging.stayMs = 15 * minute;
 for (const [guest, serviceRoll, longRoll, expectedKind, duration] of [
-  [dodoring, .55, .99, 'room', 5 * minute], [dodoring, .56, .79, 'service', 2 * minute],
-  [bami, .8, .99, 'room', 15 * minute], [bami, .84, .1, 'service', minute]
+  [dodoring, .55, .99, 'room', 5 * minute], [dodoring, .56, .79, 'service', 3 * minute],
+  [bami, .8, .99, 'room', 15 * minute], [bami, .84, .1, 'service', minute / 2]
 ]) {
   const state = quietInn();
   prepareReturn(state, guest);
@@ -640,6 +641,7 @@ for (const [guest, serviceRoll, longRoll, expectedKind, duration] of [
   const [stay] = state.guests;
   assert.equal(stay.kind || 'room', expectedKind);
   assert.equal(stay.total, duration);
+  roll = 0; // A lodger can rest through the first opportunity.
   game.advance(5000, false);
   assert.equal(!!stay.service, expectedKind === 'service');
   assert.deepEqual(state.guestJournals[guest.id].known, expectedKind === 'service' ? ['service:test-service'] : []);
@@ -660,7 +662,7 @@ serviceOnly.nextGuest = 0;
 game.advance(1000, false); // The scheduled arrival must also work with all rooms occupied.
 assert.deepEqual(serviceOnly.guests.map(g => g.characterId), [dodoring.id, bami.id]);
 assert.equal(game.occupiedRooms(), 1);
-assert.deepEqual(serviceOnly.guests.map(g => g.total), [8 * minute, minute]);
+assert.deepEqual(serviceOnly.guests.map(g => g.total), [8 * minute, minute / 4]);
 assert.deepEqual(serviceOnly.guestJournals.dodoring.known, ['guest:bami']);
 assert.deepEqual(serviceOnly.guestJournals.bami.known, ['service:test-service', 'guest:dodoring']);
 assert.equal(serviceOnly.guestJournals.bami.recent.length, 1);
@@ -675,7 +677,8 @@ assert.equal(game.spawnGuest(), false);
 assert.equal(draws, beforeFullService);
 afterLoad.nextGuest = Number.MAX_SAFE_INTEGER;
 game.GUEST_ADVENTURES.push(testEvent);
-game.advance(minute - 1234, true);
+roll = 0;
+game.advance(minute / 4 - 1234, true);
 assert.deepEqual(afterLoad.guests.map(g => g.characterId), [dodoring.id]);
 assert.equal(afterLoad.guestJournals.bami.trip.leftMs, minute);
 assert.deepEqual([afterLoad.gold, afterLoad.food, afterLoad.stats.guests], [0, 20, 1]);
@@ -684,3 +687,168 @@ assert.equal(afterLoad.guests[1].service.id, service.id);
 assert.equal(game.occupiedRooms(), 1);
 
 console.log('개발판 첫 등장, 등급별 재방문, 서비스 정원, 모험과 취향 검사 통과');
+
+// Generic services exist only in these tests.
+game.GUEST_ADVENTURES.length = 0;
+game.INN_SERVICES.length = 0;
+const serviceA = { id: 'fixture-a', name: '검사용 A', durationMs: minute, capacity: 1, price: 17 };
+const serviceB = { id: 'fixture-b', name: '검사용 B', durationMs: minute, capacity: 1, price: 23 };
+game.INN_SERVICES.push(serviceA, serviceB);
+function hotel() {
+  for (const guest of [dodoring, bami]) {
+    guest.likes = []; guest.dislikes = [];
+    delete guest.lodging.companyStay;
+    Object.assign(guest.lodging, { stayMs: 20 * minute, pay: 100, food: 2 });
+  }
+  for (const service of [serviceA, serviceB]) {
+    service.available = s => s.guestWorld.unlocks.includes(service.id);
+  }
+  serviceA.price = 17;
+  queuedRolls = []; roll = 0;
+  return quietInn(2);
+}
+function allow(state, ...services) { state.guestWorld.unlocks = services.map(s => s.id); }
+function reload(state) { return game.load(JSON.stringify(state)); }
+
+// A stay and two uses settle as 100 + 17 + 23 once. Saved prices survive catalogue changes.
+let billed = hotel();
+firstRoom(dodoring);
+allow(billed, serviceA);
+roll = .99;
+game.advance(5000, false);
+assert.equal(billed.guests[0].serviceFees, 17);
+assert.equal(game.occupiedRooms(), 1);
+serviceA.price = 90;
+dodoring.lodging.pay = 200;
+allow(billed, serviceB);
+billed = reload(billed);
+game.advance(minute, true);
+assert.deepEqual([billed.guests[0].service.id, billed.guests[0].serviceFees, billed.gold], [serviceB.id, 40, 0]);
+allow(billed);
+billed = reload(billed);
+game.advance(billed.guests[0].left, true);
+assert.deepEqual([billed.gold, billed.stats.earned, billed.food, billed.stats.guests], [140, 140, 18, 1]);
+billed = reload(billed);
+game.advance(1000, false);
+assert.equal(billed.gold, 140);
+
+const repeatUse = hotel();
+firstRoom(dodoring); allow(repeatUse, serviceA); roll = .99;
+game.advance(65000, false);
+assert.equal(repeatUse.guests[0].serviceFees, 34);
+allow(repeatUse); game.advance(repeatUse.guests[0].left, true);
+assert.equal(repeatUse.gold, 134);
+
+let reserved = hotel();
+firstRoom(dodoring); prepareReturn(reserved, bami); allow(reserved, serviceA);
+assert.equal(game.checkIn(bami, serviceA), true);
+const serviceIndex = game.INN_SERVICES.indexOf(serviceA);
+game.INN_SERVICES.splice(serviceIndex, 1);
+reserved = reload(reserved);
+assert.equal(reserved.guests[1].service.id, serviceA.id);
+game.advance(reserved.guests[1].left, true);
+assert.deepEqual([reserved.gold, reserved.stats.earned, reserved.food], [17, 17, 20]);
+game.INN_SERVICES.splice(serviceIndex, 0, serviceA);
+
+// A single optional service competes with resting, even with no other services on offer.
+for (const [taste, decision, use, duration] of [
+  ['likes', .45, true, 90000], ['neutral', .45, false, 0], ['neutral', .6, true, 60000],
+  ['dislikes', .6, false, 0], ['dislikes', .9, true, 30000]
+]) {
+  const state = hotel();
+  if (taste !== 'neutral') dodoring[taste].push('service:' + serviceA.id);
+  firstRoom(dodoring);
+  allow(state, serviceA); roll = decision;
+  game.advance(5000, false);
+  assert.equal(!!state.guests[0].service, use);
+  if (use) assert.equal(state.guests[0].service.until - 5000, duration);
+  assert.equal(state.guestJournals.dodoring.known.includes('service:' + serviceA.id), use && taste !== 'neutral');
+}
+
+// A disliked guest is already here. A service-only visit pays just the service and uses no room.
+for (const [decision, room] of [[.49, true], [.5, false]]) {
+  let state = hotel();
+  bami.dislikes.push('guest:' + dodoring.id);
+  firstRoom(dodoring);
+  prepareReturn(state, bami);
+  allow(state, serviceA);
+  serviceA.available = (_, guest) => guest === bami;
+  queuedRolls = [0, 0, decision];
+  assert.equal(game.spawnGuest(), true);
+  const visit = state.guests[1];
+  assert.deepEqual([visit.company, visit.left, game.occupiedRooms()],
+    room ? ['roomOnly', 10 * minute, 2] : ['lastService', minute / 2, 1]);
+  state = reload(state);
+  roll = .99; game.advance(visit.left, true);
+  assert.deepEqual([state.gold, state.food, state.stats.guests], room ? [100, 18, 1] : [17, 20, 1]);
+}
+
+// Meeting mid-stay may lead to lodging only, one final new service, or finishing the current service.
+for (const mode of ['roomOnly', 'chooseOne', 'inProgress']) {
+  let state = hotel();
+  dodoring.dislikes.push('guest:bami');
+  firstRoom(dodoring);
+  if (mode === 'inProgress') allow(state, serviceA);
+  roll = .99; game.advance(5000, false);
+  game.advance(10000, false);
+  const elapsed = 15000;
+  allow(state, serviceA);
+  roll = mode === 'roomOnly' ? .1 : .9;
+  firstRoom(bami);
+  const stay = state.guests[0];
+  assert.equal(stay.total - stay.left, elapsed);
+  assert.equal(stay.company, mode === 'roomOnly' ? 'roomOnly' : 'lastService');
+  assert.equal(game.occupiedRooms(), mode === 'roomOnly' ? 2 : 1);
+  const remaining = mode === 'roomOnly' ? (20 * minute - elapsed) / 2 : mode === 'inProgress' ? 25000 : 30000;
+  assert.equal(stay.left, remaining);
+  const beforeLoad = JSON.stringify(state.guests);
+  state = reload(state);
+  assert.deepEqual(state.guests, JSON.parse(beforeLoad));
+  assert.equal(state.guests[0].left, remaining);
+  assert.equal(state.guests[0].serviceFees || 0, mode === 'roomOnly' ? 0 : 17);
+  allow(state); game.advance(remaining - 1, true);
+  assert.equal(state.guests[0].characterId, dodoring.id);
+  game.advance(1, false);
+  assert.deepEqual(state.guests.map(g => g.characterId), [bami.id]);
+  assert.equal(state.gold, mode === 'roomOnly' ? 100 : 117);
+}
+
+// A liked guest arriving late extends only remaining time. An unchanged overlap cannot extend it twice.
+let together = hotel();
+dodoring.likes.push('guest:bami');
+firstRoom(dodoring); allow(together, serviceA);
+roll = .99; game.advance(15000, false);
+firstRoom(bami);
+const extended = together.guests[0];
+assert.equal(extended.left, (20 * minute - 15000) * 1.5);
+assert.equal(extended.service.until - 15000, 50000 * 1.5);
+together = reload(reload(together));
+assert.deepEqual(together.guests[0], extended);
+
+for (const withFriend of [false, true]) {
+  const state = hotel();
+  if (withFriend) dodoring.likes.push('guest:bami');
+  firstRoom(dodoring); firstRoom(bami);
+  serviceA.available = (_, guest) => guest === dodoring;
+  roll = .45; game.advance(5000, false);
+  assert.equal(!!state.guests[0].service, withFriend);
+}
+
+// A liked companion also makes otherwise optional services more likely, including a second service on a day visit.
+for (const withFriend of [false, true]) {
+  const state = hotel();
+  if (withFriend) bami.likes.push('guest:dodoring');
+  firstRoom(dodoring); prepareReturn(state, bami);
+  allow(state, serviceA, serviceB);
+  for (const facility of [serviceA, serviceB]) facility.available = (_, guest) => guest === bami;
+  assert.equal(game.checkIn(bami, serviceA), true);
+  roll = .45;
+  game.advance(state.guests[1].left, false);
+  if (withFriend) {
+    assert.equal(state.guests[1].service.id, serviceB.id);
+    assert.deepEqual([state.guests[1].left, state.guests[1].serviceFees, game.occupiedRooms()], [90000, 40, 1]);
+    roll = 0; game.advance(90000, true);
+  }
+  assert.deepEqual([state.gold, state.food, state.stats.guests], [withFriend ? 40 : 17, 20, 1]);
+}
+console.log('개발판 숙박 중 서비스, 동료 선호도와 요금 합산 검사 통과');
