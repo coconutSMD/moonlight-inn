@@ -390,6 +390,14 @@ body.in-opening #world{visibility:visible}
 .opening-speech:focus-visible{outline:0}.opening-speech:focus-visible .opening-next{text-decoration:underline}
 .field-entry{isolation:isolate;position:relative;max-width:240px;margin:0;padding:15px 18px 17px;color:#f8e7c4;text-align:center}
 .field-portrait{display:grid;place-items:center;position:relative;margin:0 0 2px;padding:8px 0 11px}
+.field-evolution{justify-self:start;display:flex;gap:3px;margin-left:8px}
+.evolution-star{
+  position:relative;width:18px;height:18px;background:#866747;
+  clip-path:polygon(50% 0,64% 32%,100% 36%,73% 61%,81% 97%,50% 78%,19% 97%,27% 61%,0 36%,36% 32%);
+}
+.evolution-star::before{content:"";position:absolute;inset:2px;clip-path:inherit;background:#ecd6ad}
+.evolution-star.filled{background:#69461d}
+.evolution-star.filled::before{background:linear-gradient(#ffe48a 38%,#f1af37 38% 69%,#df8e2b 69%)}
 .field-character{width:min(152px,100%);aspect-ratio:1;background-size:400% 300%;image-rendering:pixelated}
 .field-caption{position:relative;margin-top:-10px}
 .field-caption h2{width:88%;margin:0 auto;padding:5px 12px;font-size:25px}
@@ -430,9 +438,9 @@ body.in-opening #world{visibility:visible}
 }
 @media(forced-colors:active){
   .opening-speech,.field-entry,.opening-name,.field-caption h2{background:Canvas;color:CanvasText;outline:1px solid CanvasText}
-  .affinity-heart,.affinity-heart.filled{forced-color-adjust:none;background:CanvasText}
-  .affinity-heart::before{background:Canvas}
-  .affinity-heart.filled::before,.affinity-heart.filled::after{background:CanvasText}
+  .affinity-heart,.affinity-heart.filled,.evolution-star,.evolution-star.filled{forced-color-adjust:none;background:CanvasText}
+  .affinity-heart::before,.evolution-star::before{background:Canvas}
+  .affinity-heart.filled::before,.affinity-heart.filled::after,.evolution-star.filled::before{background:CanvasText}
 }
 </style>
 </head>
@@ -537,6 +545,7 @@ const GUESTS=[
 const ACTIVITY_MS=5000;
 const MIN_STAY_MS=5*60000, MAX_STAY_MS=12*3600000;
 const MAX_AFFINITY=5;
+const MAX_EVOLUTION=3;
 const DIALOGUE_PAUSE_MS=2000;
 const DODORING_CARD_CUES=[
  {id:'card'},
@@ -567,16 +576,17 @@ const ri=(a,b)=>Math.floor(a+Math.random()*(b-a+1));
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 
 function newParty(m){return {members:m||[],zone:'forest',running:false,end:0,dur:0,auto:true,last:null};}
-function normalizeAffinity(saved){
+function normalizeGuestLevels(maxLevel,saved){
   return Object.fromEntries(GUESTS.map(({id})=>{
     const value=saved?.[id];
-    const hearts=Number.isFinite(value)?Math.trunc(value):1;
-    return [id,Math.max(1,Math.min(MAX_AFFINITY,hearts))];
+    const level=Number.isFinite(value)?Math.trunc(value):1;
+    return [id,Math.max(1,Math.min(maxLevel,level))];
   }));
 }
 function newState(){
   const s={v:1,t:0,gold:0,food:20,wood:12,herb:0,ore:0,inn:1,buildEnd:0,
-    heroes:{},discovered:[],affinity:normalizeAffinity(),openingCue:'scenery',
+    heroes:{},discovered:[],openingCue:'scenery',
+    affinity:normalizeGuestLevels(MAX_AFFINITY),evolution:normalizeGuestLevels(MAX_EVOLUTION),
     parties:[newParty()],guests:[],nextGuest:4000,gid:1,relics:[],seen:{},log:[],
     stats:{adv:0,guests:0,earned:0,pulls:0,great:0},lastSeen:Date.now()};
   return s;
@@ -856,7 +866,8 @@ function restoreStays(s){
 function normalize(s){
   RES.forEach(k=>{if(typeof s[k]!=='number'||!isFinite(s[k]))s[k]=0;});
   s.discovered=GUESTS.filter(g=>Array.isArray(s.discovered)&&s.discovered.includes(g.id)).map(g=>g.id);
-  s.affinity=normalizeAffinity(s.affinity);
+  s.affinity=normalizeGuestLevels(MAX_AFFINITY,s.affinity);
+  s.evolution=normalizeGuestLevels(MAX_EVOLUTION,s.evolution);
   // Older saves may still be on the second part of the quiet beat by the tent.
   if(s.openingCue==='turn-front')s.openingCue='quiet';
   const atOrAfterCard=DODORING_CARD_CUES.some(cue=>cue.id===s.openingCue);
@@ -1373,14 +1384,21 @@ function viewQuest(){
   if(nextSlot)h+='<section class="card"><p class="mut">파티 슬롯이 하나 더 열려요 — 여관 Lv '+nextSlot+'</p></section>';
   return h;
 }
+function ratingIcons(iconClass,value,total){
+  return ('<span class="'+iconClass+' filled"></span>').repeat(value)
+    +('<span class="'+iconClass+'"></span>').repeat(total-value);
+}
 function guestFieldEntry(g){
   const idle=WORLD.guests[g.id]?.idle;
-  const art=idle?'<div class="field-portrait" aria-hidden="true"><div class="field-character" style="background-image:url('+idle.src+')"></div></div>':'';
+  const art=idle?'<div class="field-character" aria-hidden="true" style="background-image:url('+idle.src+')"></div>':'';
+  const stars=state.evolution[g.id];
+  const evolution='<div class="field-evolution" role="img" aria-label="진화 단계 '+stars+'성, 최대 '+MAX_EVOLUTION+'성">'
+    +ratingIcons('evolution-star',stars,MAX_EVOLUTION)+'</div>';
   const hearts=state.affinity[g.id];
   const affinity='<div class="field-affinity" role="img" aria-label="친밀도 하트 '+MAX_AFFINITY+'개 중 '+hearts+'개">'
-    +'<span class="affinity-heart filled"></span>'.repeat(hearts)
-    +'<span class="affinity-heart"></span>'.repeat(MAX_AFFINITY-hearts)+'</div>';
-  return '<article class="field-entry">'+art+'<div class="field-caption"><h2>'+esc(g.name)+'</h2>'+affinity+'</div></article>';
+    +ratingIcons('affinity-heart',hearts,MAX_AFFINITY)+'</div>';
+  return '<article class="field-entry" aria-label="'+esc(g.name)+'"><div class="field-portrait">'+evolution+art
+    +'</div><div class="field-caption"><h2>'+esc(g.name)+'</h2>'+affinity+'</div></article>';
 }
 function viewGuide(){
   const cards=GUESTS.filter(g=>state.discovered.includes(g.id)).map(guestFieldEntry);
@@ -1481,7 +1499,7 @@ let tab='inn',lastSig='';
 function sigOf(){
   if(tab==='inn'){const c=innCost(state.inn);return [state.inn,state.guests.map(g=>g.id).join(','),state.gold>=c.gold,state.wood>=c.wood,state.ore>=c.ore].join('|');}
   if(tab==='quest')return state.inn+'|'+state.parties.map(p=>[p.running,p.members.join(','),p.zone,p.auto,p.last?p.last.t:0].join(':')).join('|');
-  if(tab==='guide')return state.discovered.map(id=>id+':'+state.affinity[id]).join('|');
+  if(tab==='guide')return state.discovered.map(id=>[id,state.evolution[id],state.affinity[id]].join(':')).join('|');
   if(tab==='relic')return state.relics.length;
   if(tab==='settings')return 'settings';
   return state.log.length+'|'+(state.log[0]?state.log[0].t:0);

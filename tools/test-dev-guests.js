@@ -35,6 +35,7 @@ function finishedOpening(level = 1) {
 
 const opening = game.start();
 assert.deepEqual(opening.affinity, { dodoring: 1, bami: 1 });
+assert.deepEqual(opening.evolution, { dodoring: 1, bami: 1 });
 game.advance(60000, true);
 assert.equal(opening.guests.length, 0);
 opening.discovered.push(dodoring.id);
@@ -62,9 +63,11 @@ const legacy = { ...stay, total: 18000, left: 13000 };
 delete legacy.characterId;
 const oldSave = { ...single, guests: [legacy, stay] };
 delete oldSave.affinity;
+delete oldSave.evolution;
 const saved = game.load(JSON.stringify(oldSave));
 assert.deepEqual(saved.guests, [stay]);
 assert.deepEqual(saved.affinity, { dodoring: 1, bami: 1 });
+assert.deepEqual(saved.evolution, { dodoring: 1, bami: 1 });
 saved.nextGuest = saved.t + stay.left + 1000;
 game.advance(stay.left, true);
 assert.equal(saved.guests.length, 0);
@@ -113,9 +116,15 @@ assert.equal(draws, beforeFull);
 pair.nextGuest = Number.MAX_SAFE_INTEGER;
 game.advance(minute, false);
 pair.affinity.bami = 5;
+const beforeStars = game.load(JSON.stringify({ ...pair, evolution: undefined }));
+assert.equal(beforeStars.affinity.bami, 5);
+assert.deepEqual(beforeStars.evolution, { dodoring: 1, bami: 1 });
+pair.evolution.dodoring = 3;
+pair.evolution.bami = 2;
 const restored = game.load(JSON.stringify(pair));
 assert.deepEqual(restored.discovered, ['dodoring', 'bami']);
 assert.deepEqual(restored.affinity, { dodoring: 1, bami: 5 });
+assert.deepEqual(restored.evolution, { dodoring: 3, bami: 2 });
 assert.deepEqual(restored.guests, pair.guests);
 assert.equal(restored.guests[1].total - restored.guests[1].left, minute);
 game.advance(4 * minute, true);
@@ -124,9 +133,13 @@ assert.equal(game.checkIn(bami), true);
 assert.equal(restored.seen[bami.name], 2);
 assert.deepEqual(restored.discovered, ['dodoring', 'bami']);
 assert.equal(restored.affinity.bami, 5);
+assert.equal(restored.evolution.bami, 2);
 
-const outsideRange = game.load(JSON.stringify({ ...pair, affinity: { dodoring: -1, bami: 8 } }));
+const outsideRange = game.load(JSON.stringify({
+  ...pair, affinity: { dodoring: -1, bami: 8 }, evolution: { dodoring: 7, bami: 0 }
+}));
 assert.deepEqual(outsideRange.affinity, { dodoring: 1, bami: 5 });
+assert.deepEqual(outsideRange.evolution, { dodoring: 3, bami: 1 });
 
 const other = { id: 'test-guest', name: '테스트 손님',
   lodging: { ...dodoring.lodging, level: 2, weight: 3, requiresMeeting: false } };
