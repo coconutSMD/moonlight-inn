@@ -829,8 +829,8 @@ const LODGING_CHANCE=0.5, MIN_STAY_MINUTES=180, MAX_STAY_MINUTES=600;
 const ROOM_BILLING_MINUTES=10;
 const EXTRA_SERVICE_CHANCES=[0.10,0.05,0.025,0.01,0.001,0.0001];
 const MAX_AFFINITY=5;
-const GUEST_EVOLUTION_LEVELS=[40,70];
-const MAX_EVOLUTION=GUEST_EVOLUTION_LEVELS.length+1;
+const GUEST_EVOLUTION_REQUIREMENTS=[{level:40,hearts:2},{level:70,hearts:4}];
+const MAX_EVOLUTION=GUEST_EVOLUTION_REQUIREMENTS.length+1;
 const MAX_GUEST_LEVEL=100;
 const GUEST_LEVEL_COSTS={F:{first:150,increase:5}};
 const TWIG={id:'twig',name:'나뭇가지'};
@@ -1218,8 +1218,8 @@ function updateGuestGrowth(s,guest){
   s.guestLevels[guest.id]=level;
   let stars=s.evolution[guest.id];
   while(stars<MAX_EVOLUTION){
-    const hearts=guest.evolutionHearts?.[stars-1];
-    if(!countOf(hearts)||level<GUEST_EVOLUTION_LEVELS[stars-1]||s.affinity[guest.id]<hearts)break;
+    const required=GUEST_EVOLUTION_REQUIREMENTS[stars-1];
+    if(level<required.level||s.affinity[guest.id]<required.hearts)break;
     stars++;
   }
   s.evolution[guest.id]=stars;
@@ -1508,7 +1508,8 @@ function advanceGuests(ms,arrivalDue=false,now=state.t,walks){
     }
     for(const guest of GUESTS){
       advanceGuestTrip(guest,dt);
-      if(guest.evolutionHearts?.length&&state.evolution[guest.id]<MAX_EVOLUTION)updateGuestGrowth(state,guest);
+      const nextEvolution=GUEST_EVOLUTION_REQUIREMENTS[state.evolution[guest.id]-1];
+      if(nextEvolution&&state.guestLevels[guest.id]>=nextEvolution.level)updateGuestGrowth(state,guest);
     }
     for(const stay of state.guests){
       if(stay.kind==='service'&&!stay.service)stay.total+=dt;

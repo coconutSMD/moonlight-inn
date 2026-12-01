@@ -276,28 +276,30 @@ for (const [rarity, gradeRoll, name, lootRolls, expected] of [
 // Older saves already hold lifetime XP for each guest. It carries between levels and reloads.
 const veteran = finishedOpening();
 veteran.guestJournals.bami.xp = 200;
-veteran.affinity.dodoring = 5;
 for (const [xp, level] of [[149, 1], [150, 2], [304, 2], [305, 3], [9554, 39], [9555, 40],
   [22079, 69], [22080, 70], [39104, 99], [39105, 100], [50000, 100]]) {
   veteran.guestJournals.dodoring.xp = xp;
   const loaded = game.load(JSON.stringify(veteran));
   assert.deepEqual(loaded.guestLevels, { dodoring: level, bami: 2 });
-  assert.equal(loaded.evolution.dodoring, 1); // The real guests' heart requirements are still undecided.
+  assert.equal(loaded.evolution.dodoring, 1); // One heart keeps the guest at one star, even at level 100.
   assert.equal(loaded.guestJournals.dodoring.xp, xp);
   assert.deepEqual(game.load(JSON.stringify(loaded)).guestLevels, loaded.guestLevels);
 }
 veteran.guestLevels.bami = 105;
 assert.equal(game.load(JSON.stringify(veteran)).guestLevels.bami, 100);
 
-// Exercise the two level gates with test-only heart requirements.
-dodoring.evolutionHearts = [2, 4];
-for (const [xp, hearts, stars] of [[9554, 5, 1], [9555, 1, 1], [9555, 2, 2],
-  [22079, 5, 2], [22080, 3, 2], [22080, 4, 3]]) {
-  veteran.guestJournals.dodoring.xp = xp;
-  veteran.affinity.dodoring = hearts;
-  assert.equal(game.load(JSON.stringify(veteran)).evolution.dodoring, stars);
+// Both guests use the same gates when loading a save made before the heart thresholds existed.
+for (const guest of [dodoring, bami]) {
+  const previous = finishedOpening();
+  for (const [xp, hearts, stars] of [[9554, 5, 1], [9555, 1, 1], [9555, 2, 2], [9555, 5, 2],
+    [22079, 5, 2], [22080, 1, 1], [22080, 3, 2], [22080, 4, 3], [22080, 5, 3]]) {
+    previous.guestJournals[guest.id].xp = xp;
+    previous.affinity[guest.id] = hearts;
+    const loaded = game.load(JSON.stringify(previous));
+    assert.equal(loaded.evolution[guest.id], stars);
+    assert.equal(loaded.affinity[guest.id], hearts);
+  }
 }
-delete dodoring.evolutionHearts;
 
 game.GUEST_ADVENTURES.length = 0;
 game.INN_SERVICES.length = 0;
@@ -523,7 +525,6 @@ for (const guest of [dodoring, bami]) guest.adventureRank = fixtureRank;
 const invitee = { id: 'test-companion', name: '검사용 동료', adventureRank: fixtureRank,
   lodging: { ...bami.lodging, byInvitation: true } };
 game.GUESTS.push(invitee);
-dodoring.evolutionHearts = [2, 4];
 const outing = {
   id: 'test-trip', name: '검사용 모험', rank: fixtureRank, placeId: 'test-place', rarity: '일반', durationMs: 2 * hour + 15 * minute,
   xp: customRule.xp, items: { gold: 8, souvenir: 2 },
@@ -631,7 +632,6 @@ game.GUEST_ADVENTURES.length = 0;
 delete game.GUEST_ADVENTURE_RULES[fixtureRank];
 delete game.GUEST_VISIT_RANK_WEIGHTS[fixtureRank];
 delete game.GUEST_LEVEL_COSTS[fixtureRank];
-delete dodoring.evolutionHearts;
 for (const guest of [dodoring, bami]) guest.adventureRank = 'F';
 
 // A card, an invitation and visits from an old save cannot stand in for the guest's debut.
