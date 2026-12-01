@@ -11,7 +11,7 @@ let draws = 0;
 let queuedRolls = [];
 math.random = () => { draws++; return queuedRolls.length ? queuedRolls.shift() : roll; };
 const game = new Function('Math', logic + `
-  return { GUESTS, GUEST_ADVENTURES, GUEST_LEVEL_XP, INN_SERVICES,
+  return { GUESTS, GUEST_ADVENTURES, GUEST_ADVENTURE_RULES, GUEST_LEVEL_XP, INN_SERVICES, formatTripReport,
     checkIn, spawnGuest, advance, formatStayTime, formatTripTime, activitiesFor,
     start() { state = newState(); return state; },
     load(raw) { state = parseSave(raw); return state; }
@@ -214,7 +214,7 @@ for (const [ms, text] of [[15000, '1분 미만'], [42 * minute, '42분'], [hour,
   assert.equal(game.formatTripTime(ms), text);
 }
 
-// Real departures use region -> shared rarity -> distinct place -> mission, then roll each item grade.
+// Rank selects rarity first. At completion, each grade supplies its own number of independent item draws.
 const tiers = [
   ['일반', 55, 15, 150, {}, { 일반: 2 }],
   ['희귀', 25, 30, 200, {}, { 일반: 3 }],
@@ -225,80 +225,155 @@ const tiers = [
   ['유니크', 0.2, 300, 700, { 일반: 3, 희귀: 1 }, { 일반: 5, 희귀: 2 }],
   ['레전드', 0.05, 480, 1000, { 일반: 4, 희귀: 1 }, { 일반: 6, 희귀: 3, 레어: 1 }]
 ];
+const samples = {
+  일반: { id: 'common-sample', name: '일반 시험품' },
+  희귀: { id: 'rare-sample', name: '희귀 시험품' },
+  레어: { id: 'extra-sample', name: '레어 시험품' }
+};
+const sampleLoot = Object.fromEntries(Object.entries(samples).map(([grade, item]) => [grade, [item]]));
+function expectedItems(counts) {
+  return Object.fromEntries(Object.entries(counts).map(([grade, n]) => [samples[grade].id, n]));
+}
 for (const [rarity] of tiers) {
   game.GUEST_ADVENTURES.push({ id: 'a-' + rarity, name: '검사용 모험 ' + rarity, rank: 'F',
-    regionId: 'a', placeId: 'a-' + rarity, rarity });
+    regionId: 'a', placeId: 'a-' + rarity, rarity, loot: sampleLoot });
 }
 const firstPlace = game.GUEST_ADVENTURES[0];
-const allTiers = { id: 'b-all', name: '검사용 공통 모험', rank: 'F', regionId: 'b', placeId: 'b1' };
+firstPlace.placeWeight = 2;
+const allTiers = { id: 'b-all', name: '검사용 공통 모험', rank: 'F', regionId: 'b', placeId: 'b1', loot: sampleLoot };
 game.GUEST_ADVENTURES.push(
-  { ...firstPlace, id: 'another-mission' }, { ...firstPlace, id: 'another-place', placeId: 'a2' },
-  allTiers, { ...firstPlace, regionId: 'locked', placeId: 'locked1', requires: ['place:locked'] },
-  { ...allTiers, regionId: 'other', rank: 'other', durationMs: minute }
+  { ...firstPlace, id: 'another-mission' }, { ...firstPlace, id: 'another-place', placeId: 'a2', placeWeight: 1 },
+  ...tiers.map(([rarity]) => ({ ...allTiers, rarity })),
+  { ...firstPlace, regionId: 'locked', placeId: 'locked1', requires: ['place:locked'] },
+  { ...allTiers, regionId: 'other', rank: 'other', rarity: '일반' },
+  { ...allTiers, placeId: 'disabled', rarity: '일반', placeWeight: 0 }, { ...allTiers, placeId: 'unassigned' }
 );
 function depart(guest, rolls, state = quietInn()) {
   assert.equal(game.checkIn(guest), true);
   queuedRolls = rolls.slice();
+  const before = draws;
   game.advance(5 * minute, false);
-  queuedRolls = [];
+  assert.equal(draws - before, rolls.length, '퇴실할 때는 모험만 추첨한다');
   return state.guestJournals[guest.id].trip;
 }
 let lower = 0;
 for (const [rarity, chance, minutes, xp, minItems, maxItems] of tiers) {
   const upper = lower + chance;
-  const itemGrades = Object.keys(maxItems);
-  const atA = depart(dodoring, [.499999, lower / 100, 0, 0, ...itemGrades.map(() => 0)]);
-  const atB = depart(bami, [.5, (upper - .000001) / 100, 0, 0, ...itemGrades.map(() => .999999)]);
-  assert.deepEqual([atA.regionId, atA.placeId, atA.rarity, atA.durationMs, atA.xp, atA.items],
-    ['a', 'a-' + rarity, rarity, minutes * minute, xp, minItems]);
-  assert.deepEqual([atB.regionId, atB.placeId, atB.rarity, atB.durationMs, atB.xp, atB.items],
-    ['b', 'b1', rarity, minutes * minute, xp, maxItems]);
+  for (const [guest, gradeRoll, placeRoll, qtyRoll, counts, placeId] of [
+    [dodoring, lower / 100, 0, 0, minItems, 'a-' + rarity],
+    [bami, (upper - .000001) / 100, .999999, .999999, maxItems, 'b1']
+  ]) {
+    const state = quietInn();
+    const trip = depart(guest, [gradeRoll, placeRoll, 0], state);
+    assert.deepEqual([trip.placeId, trip.rarity, trip.durationMs, trip.xp, trip.items],
+      [placeId, rarity, minutes * minute, undefined, undefined]);
+    const before = draws;
+    queuedRolls = Object.keys(maxItems).map(() => qtyRoll);
+    game.advance(trip.durationMs, true);
+    assert.equal(draws - before, Object.keys(maxItems).length + Object.values(counts).reduce((a, b) => a + b, 0));
+    assert.deepEqual([trip.xp, trip.items, state.guestJournals[guest.id].xp], [xp, expectedItems(counts), xp]);
+  }
   lower = upper;
 }
 assert.equal(lower, 100);
-assert.equal(depart(dodoring, [0, 0, .499999, .499999]).id, firstPlace.id);
-assert.equal(depart(dodoring, [0, 0, .499999, .5]).id, 'another-mission');
-assert.equal(depart(dodoring, [0, 0, .5, 0]).id, 'another-place');
-assert.deepEqual(depart(dodoring, [0, 0, 0, 0, .5]).items, { 일반: 1 });
-for (const [rarityRoll, expected] of [[0, 'locked1'], [.55, null]]) {
-  const unlocked = quietInn();
-  unlocked.guestWorld.unlocks.push('place:locked');
-  const trip = depart(bami, [.99, rarityRoll], unlocked);
-  assert.equal(trip?.placeId ?? null, expected); // An unfilled tier cannot silently turn into a common trip.
+// The two missions at one place share that place's weight. The three common places have weights 2:1:1.
+assert.equal(depart(dodoring, [0, .499999, .499999]).id, firstPlace.id);
+assert.equal(depart(dodoring, [0, .499999, .5]).id, 'another-mission');
+assert.equal(depart(dodoring, [0, .5, 0]).id, 'another-place');
+assert.equal(depart(dodoring, [0, .75, 0]).id, allTiers.id);
+const unlocked = quietInn();
+unlocked.guestWorld.unlocks.push('place:locked');
+assert.equal(depart(bami, [0, .999999, 0], unlocked).placeId, 'locked1');
+
+// Each slot chooses from this adventure and item grade. Gold and ordinary items may both repeat.
+firstPlace.placeName = '모험지이름';
+firstPlace.loot = { 일반: [{ id: 'item-a', name: '아이템a', weight: 1 }, { id: 'gold', amount: 70, weight: 3 },
+  { id: 'unused', weight: 0 }, { id: 'gold' }], 희귀: [{ id: 'wrong-grade', name: '희귀 시험품' }] };
+for (const [slotRoll, drops, expected, expectedLine] of [
+  [.999, [.249999, .249999], { 'item-a': 2 }, '아이템a 2개를 획득했다.'],
+  [.999, [.25, .999], { gold: 140 }, '골드 140원을 획득했다.'],
+  [.999, [.25, .249999], { gold: 70, 'item-a': 1 }, '아이템a, 골드 70원을 획득했다.'],
+  [.5, [.249999], { 'item-a': 1 }, '아이템a 1개를 획득했다.'],
+  [0, [], {}, '경험치 150점을 획득했다.']
+]) {
+  const state = quietInn();
+  const trip = depart(dodoring, [0, 0, 0], state);
+  queuedRolls = [slotRoll, ...drops];
+  game.advance(trip.durationMs, false);
+  assert.deepEqual(queuedRolls, []);
+  assert.deepEqual(trip.items, expected);
+  assert.deepEqual(state.guestJournals.dodoring.recent, []);
+  assert.equal(state.gold, 0);
+  assert.equal(game.checkIn(dodoring), true);
+  const record = game.load(JSON.stringify(state)).guestJournals.dodoring.recent[0];
+  assert.deepEqual(record.items, expected);
+  assert.equal(game.formatTripReport(record), '모험지이름(일반) - ' + expectedLine);
 }
 
-// The eight-hour trip spans the offline cap and multiple reloads. Only its owner earns the rolled loot, once.
+// No eligible destination for the rolled rarity. An empty item pool also cannot produce a made-up item.
+const incomplete = { ...firstPlace, loot: {} };
+const originalRoutes = game.GUEST_ADVENTURES.splice(0, game.GUEST_ADVENTURES.length, incomplete);
+assert.equal(depart(bami, [.55]), null);
+const withoutLoot = quietInn();
+const noLoot = depart(bami, [0, 0, 0], withoutLoot);
+queuedRolls = [.99];
+game.advance(noLoot.durationMs, true);
+assert.deepEqual([noLoot.xp, noLoot.items], [150, {}]);
+game.GUEST_ADVENTURES.splice(0, 1, ...originalRoutes);
+
+// Already-departed guests keep their destination and candidate list when a catalogue entry is edited.
+const beforeEdit = quietInn();
+const inFlight = depart(bami, [0, 0, 0], beforeEdit);
+const savedLoot = firstPlace.loot;
+firstPlace.loot = {};
+const afterEdit = game.load(JSON.stringify(beforeEdit));
+queuedRolls = [.999, .999, .999];
+game.advance(inFlight.durationMs, false);
+assert.deepEqual(afterEdit.guestJournals.bami.items, { gold: 140 });
+firstPlace.loot = savedLoot;
+
+// The eight-hour trip spans the offline cap and multiple reloads. Completing and returning are separate.
 let travel = quietInn();
-const legend = depart(dodoring, [.5, .9995, 0, 0, .999999, .5, 0], travel);
-assert.deepEqual(legend.items, { 일반: 6, 희귀: 2 });
+const legend = depart(dodoring, [.9995, .99999, 0], travel);
 travel = game.load(JSON.stringify(travel));
 assert.deepEqual(travel.guestJournals.dodoring.trip, legend);
+const beforeCompletion = draws;
 game.advance(8 * hour - 1, true);
 travel = game.load(JSON.stringify(travel));
+assert.equal(draws, beforeCompletion);
 assert.equal(travel.guestJournals.dodoring.trip.leftMs, 1);
 assert.equal(travel.guestJournals.dodoring.xp, 0);
 assert.deepEqual(travel.guestJournals.dodoring.items, {});
 assert.equal(game.checkIn(dodoring), false);
+queuedRolls = [.99999, .5, 0];
 game.advance(1, true);
+const afterCompletion = draws;
 travel = game.load(JSON.stringify(travel));
 game.advance(minute, false);
+assert.equal(draws, afterCompletion);
 assert.equal(travel.guestJournals.dodoring.xp, 1000);
-assert.deepEqual(travel.guestJournals.dodoring.items, legend.items);
+const legendItems = expectedItems({ 일반: 6, 희귀: 2 });
+assert.deepEqual(travel.guestJournals.dodoring.items, legendItems);
 assert.deepEqual(travel.guestJournals.dodoring.recent, []);
 assert.equal(travel.guestJournals.bami.xp, 0);
 assert.deepEqual(travel.guestWorld.items, {});
 assert.equal(travel.gold, 0);
 assert.equal(game.checkIn(dodoring), true);
 assert.deepEqual(game.load(JSON.stringify(travel)).guestJournals.dodoring.recent,
-  [{ name: allTiers.name, durationMs: 8 * hour, regionId: 'b', placeId: 'b1', rarity: '레전드' }]);
+  [{ name: allTiers.name, durationMs: 8 * hour, regionId: 'b', placeId: 'b1', rarity: '레전드', xp: 1000,
+    items: legendItems, itemNames: { 'common-sample': '일반 시험품', 'rare-sample': '희귀 시험품' } }]);
 
 // A trip from an older save keeps the duration and rewards set when it started.
 for (const metadata of [{}, { placeId: 'b1', rarity: '레전드' }]) {
   const old = quietInn();
   const oldTrip = { id: allTiers.id, name: allTiers.name, durationMs: minute, leftMs: minute, xp: 8, items: { gold: 9 }, ...metadata };
   old.guestJournals.dodoring.trip = oldTrip;
+  const priorRecord = { name: '이전 모험', durationMs: minute, ...metadata };
+  old.guestJournals.dodoring.recent = [priorRecord];
   const loaded = game.load(JSON.stringify(old));
   assert.deepEqual(loaded.guestJournals.dodoring.trip, oldTrip);
+  assert.deepEqual(loaded.guestJournals.dodoring.recent, [priorRecord]);
+  assert.equal(game.formatTripReport(priorRecord), '이전 모험' + (metadata.rarity ? '(레전드)' : ''));
   game.advance(minute, false);
   assert.equal(loaded.guestJournals.dodoring.xp, 8);
   assert.deepEqual(loaded.guestJournals.dodoring.items, { gold: 9 });
@@ -313,6 +388,8 @@ game.GUEST_ADVENTURES.length = 0;
 
 // A separate rank exercises custom quest rewards, return gifts and invitations.
 const fixtureRank = 'test-rank';
+const customRule = { chance: 100, minutes: 135, xp: 10, itemRanges: { 일반: [1, 1], 희귀: [2, 2] } };
+game.GUEST_ADVENTURE_RULES[fixtureRank] = { 일반: customRule };
 for (const guest of [dodoring, bami]) guest.adventureRank = fixtureRank;
 const invitee = { id: 'test-companion', name: '검사용 동료', adventureRank: fixtureRank,
   lodging: { ...bami.lodging, weight: 0, byInvitation: true } };
@@ -322,6 +399,7 @@ dodoring.evolutionAt = [{ level: 2, hearts: 2 }, { level: 3, hearts: 4 }];
 const outing = {
   id: 'test-trip', name: '검사용 모험', rank: fixtureRank, placeId: 'test-place', rarity: '일반', durationMs: 2 * hour + 15 * minute,
   xp: 10, items: { gold: 8, souvenir: 2 },
+  loot: { 일반: [{ id: 'gold', amount: 8 }], 희귀: [{ id: 'souvenir', name: '기념품' }] },
   gifts: [{ item: 'gold', amount: 3, chanceByHeart: [0, 1] }, { item: 'souvenir', amount: 1, chanceByHeart: [0, 1] }],
   onReturn: ['country', 'place', 'guest'].map(kind => ({
     kind, id: kind === 'guest' ? invitee.id : 'test', name: '검사용 소식',
@@ -360,7 +438,8 @@ journey.affinity.dodoring = 2;
 roll = 0.5;
 assert.equal(game.spawnGuest(), true);
 assert.equal(journey.evolution.dodoring, 2);
-assert.deepEqual(journey.guestJournals.dodoring.recent, [{ name: outing.name, durationMs: outing.durationMs, placeId: outing.placeId, rarity: outing.rarity }]);
+assert.deepEqual(journey.guestJournals.dodoring.recent, [{ name: outing.name, durationMs: outing.durationMs, placeId: outing.placeId, rarity: outing.rarity,
+  xp: 10, items: { gold: 8, souvenir: 2 }, itemNames: { souvenir: '기념품' } }]);
 assert.deepEqual(journey.guestJournals.dodoring.items, { gold: 5, souvenir: 1 });
 assert.equal(journey.gold, 3);
 assert.deepEqual(journey.guestWorld.items, { souvenir: 1 });
@@ -382,6 +461,7 @@ assert.equal(game.spawnGuest(), true);
 assert.deepEqual(journey.guests.map(g => g.characterId), [dodoring.id, invitee.id]);
 
 // Four genuine round trips, including an absence longer than the inn's offline simulation cap.
+customRule.minutes = 480;
 const frequent = quietInn();
 for (let i = 1; i <= 4; i++) {
   const route = { ...outing, id: 'loop-' + i, name: '검사용 기록 ' + i, durationMs: 8 * hour };
@@ -400,6 +480,8 @@ game.advance(1000, false);
 assert.equal(frequent.evolution.dodoring, 3);
 assert.deepEqual(frequent.guestJournals.bami.recent, []);
 const previousItems = { ...frequent.guestJournals.dodoring.items };
+customRule.minutes = 1;
+customRule.itemRanges = {};
 game.GUEST_ADVENTURES.splice(0, 1, { ...outing, items: {}, durationMs: minute, onReturn: [],
   gifts: outing.gifts.map(gift => ({ ...gift, chanceByHeart: [1, 1, 1, 1, 1] })) });
 game.advance(6 * minute, false);
@@ -410,6 +492,7 @@ assert.equal(frequent.guestJournals.dodoring.items.gold, previousItems.gold - 3)
 assert.equal(frequent.guestJournals.dodoring.items.souvenir, previousItems.souvenir);
 assert.deepEqual(frequent.guestWorld.items, {});
 game.GUEST_ADVENTURES.length = 0;
+delete game.GUEST_ADVENTURE_RULES[fixtureRank];
 for (const guest of [dodoring, bami]) guest.adventureRank = 'F';
 
 // Seeing a name, a dummy activity or an available service never reveals a taste by itself.

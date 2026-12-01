@@ -778,7 +778,7 @@ const MAX_AFFINITY=5;
 const MAX_EVOLUTION=3;
 // Only approved adventures, services and cumulative XP thresholds (starting at level 2) go here.
 const GUEST_ADVENTURES=[], INN_SERVICES=[], GUEST_LEVEL_XP=[];
-// All regions share these F-rank rules. Item ranges include both endpoints.
+// Rank determines the rarity roll. Item ranges count independent draws at completion.
 const F_ADVENTURE_RULES={
   일반:   {chance:55,   minutes:15,  xp:150,  itemRanges:{일반:[0,2]}},
   희귀:   {chance:25,   minutes:30,  xp:200,  itemRanges:{일반:[0,3]}},
@@ -789,6 +789,7 @@ const F_ADVENTURE_RULES={
   유니크: {chance:0.2,  minutes:300, xp:700,  itemRanges:{일반:[3,5],희귀:[1,2]}},
   레전드: {chance:0.05, minutes:480, xp:1000, itemRanges:{일반:[4,6],희귀:[1,3],레어:[0,1]}}
 };
+const GUEST_ADVENTURE_RULES={F:F_ADVENTURE_RULES};
 const TASTE_SLOTS=3, MAX_RECENT_TRIPS=3;
 const DIALOGUE_PAUSE_MS=2000;
 const DODORING_CARD_CUES=[
@@ -818,6 +819,20 @@ let state=null, SILENT=false;
 const rnd=(a,b)=>a+Math.random()*(b-a);
 const ri=(a,b)=>Math.floor(a+Math.random()*(b-a+1));
 const pick=a=>a[Math.floor(Math.random()*a.length)];
+function pickWeighted(rows,weightOf=row=>row.weight){
+  const weights=rows.map(row=>{
+    const weight=weightOf(row)??1;
+    return Number.isFinite(weight)&&weight>0?weight:0;
+  });
+  const total=weights.reduce((sum,weight)=>sum+weight,0);
+  if(!total)return;
+  const roll=Math.random()*total;
+  let upper=0;
+  for(let i=0;i<rows.length;i++){
+    upper+=weights[i];
+    if(roll<upper)return rows[i];
+  }
+}
 
 function newParty(m){return {members:m||[],zone:'forest',running:false,end:0,dur:0,auto:true,last:null};}
 function normalizeGuestLevels(saved,maxLevel=Number.MAX_SAFE_INTEGER){
@@ -931,21 +946,53 @@ function savedKeys(keys){return Array.isArray(keys)?[...new Set(keys.filter(k=>t
 function validTrip(trip){return typeof trip?.name==='string'&&trip.name.trim()&&countOf(trip.durationMs);}
 function tripRecord(trip){
   const record={name:trip.name,durationMs:trip.durationMs};
-  if(typeof trip.placeId==='string'&&trip.placeId&&Object.hasOwn(F_ADVENTURE_RULES,trip.rarity)){
+  if(typeof trip.placeName==='string'&&trip.placeName.trim())record.placeName=trip.placeName;
+  if(Object.hasOwn(F_ADVENTURE_RULES,trip.rarity))record.rarity=trip.rarity;
+  if(record.rarity&&typeof trip.placeId==='string'&&trip.placeId){
     record.placeId=trip.placeId;
-    record.rarity=trip.rarity;
     if(typeof trip.regionId==='string'&&trip.regionId)record.regionId=trip.regionId;
   }
+  if(trip.items){
+    record.xp=countOf(trip.xp);
+    record.items=itemCounts(trip.items);
+    const names=Object.keys(record.items).filter(id=>typeof trip.itemNames?.[id]==='string'&&trip.itemNames[id].trim());
+    if(names.length)record.itemNames=Object.fromEntries(names.map(id=>[id,trip.itemNames[id]]));
+  }
   return record;
+}
+function lootTableFrom(loot){
+  const table={};
+  for(const [grade,rows] of Object.entries(loot||{})){
+    if(!Object.hasOwn(F_ADVENTURE_RULES,grade)||!Array.isArray(rows))continue;
+    table[grade]=[];
+    for(const row of rows){
+      if(typeof row?.id!=='string'||!row.id.trim()||row.id in Object.prototype)continue;
+      const amount=row.id==='gold'?countOf(row.amount):1;
+      const weight=row.weight??1;
+      if(!amount||!Number.isFinite(weight)||weight<=0)continue;
+      const name=typeof row.name==='string'&&row.name.trim()?row.name:RES_N[row.id]||row.id;
+      table[grade].push({id:row.id,name,amount,weight});
+    }
+  }
+  return table;
+}
+function activeTripFrom(trip){
+  if(!validTrip(trip)||typeof trip.id!=='string'||!Number.isFinite(trip.leftMs))return null;
+  const active={id:trip.id,...tripRecord(trip),leftMs:Math.max(0,Math.min(trip.durationMs,trip.leftMs))};
+  if(active.leftMs>0&&typeof trip.pendingLoot?.rank==='string'){
+    active.pendingLoot={rank:trip.pendingLoot.rank,table:lootTableFrom(trip.pendingLoot.table)};
+  }else if(!active.items){
+    active.xp=countOf(trip.xp);
+    active.items={};
+  }
+  return active;
 }
 function guestJournalsFrom(saved){
   return Object.fromEntries(GUESTS.map(({id})=>{
     const previous=saved?.[id],trip=previous?.trip;
     const recent=Array.isArray(previous?.recent)?previous.recent.filter(validTrip).slice(0,MAX_RECENT_TRIPS).map(tripRecord):[];
     return [id,{xp:countOf(previous?.xp),items:itemCounts(previous?.items),known:savedKeys(previous?.known),recent,
-      trip:validTrip(trip)&&typeof trip.id==='string'&&Number.isFinite(trip.leftMs)?
-        {id:trip.id,...tripRecord(trip),leftMs:Math.max(0,Math.min(trip.durationMs,trip.leftMs)),
-          xp:countOf(trip.xp),items:itemCounts(trip.items)}:null}];
+      trip:activeTripFrom(trip)}];
   }));
 }
 function guestWorldFrom(saved){
@@ -995,46 +1042,64 @@ function updateGuestGrowth(s,guest){
   }
   s.evolution[guest.id]=stars;
 }
-function chooseFAdventure(adventures){
-  const routes=adventures.filter(a=>a.placeId&&(!a.rarity||Object.hasOwn(F_ADVENTURE_RULES,a.rarity)));
-  if(!routes.length)return;
-  const regionOf=a=>a.regionId||a.placeId;
-  const regionId=pick([...new Set(routes.map(regionOf))]);
-  const roll=Math.random()*100;
-  let upper=0;
-  for(const [rarity,rule] of Object.entries(F_ADVENTURE_RULES)){
-    upper+=rule.chance;
-    if(roll>=upper)continue;
-    const matches=routes.filter(a=>regionOf(a)===regionId&&(!a.rarity||a.rarity===rarity));
-    if(!matches.length)return;
-    const placeId=pick([...new Set(matches.map(a=>a.placeId))]);
-    const adventure=pick(matches.filter(a=>a.placeId===placeId));
-    const items={};
-    for(const [itemRarity,[min,max]] of Object.entries(rule.itemRanges))items[itemRarity]=ri(min,max);
-    return {...adventure,rarity,durationMs:rule.minutes*60000,xp:rule.xp,items};
+function chooseGuestAdventure(adventures,rank){
+  const tier=pickWeighted(Object.entries(GUEST_ADVENTURE_RULES[rank]||{}),([,rule])=>rule.chance);
+  if(!tier)return;
+  const [rarity,rule]=tier;
+  const places=new Map();
+  for(const route of adventures){
+    if(!route.placeId||route.rarity!==rarity)continue;
+    const key=JSON.stringify([route.regionId,route.placeId]);
+    if(!places.has(key))places.set(key,{routes:[]});
+    const place=places.get(key);
+    if(route.placeWeight!==undefined)place.weight=route.placeWeight;
+    place.routes.push(route);
   }
+  const place=pickWeighted([...places.values()]);
+  if(!place)return;
+  const route=pick(place.routes);
+  return {id:route.id,name:route.name,placeName:route.placeName,regionId:route.regionId,placeId:route.placeId,
+    rarity,durationMs:rule.minutes*60000,pendingLoot:{rank,table:route.loot}};
 }
 function startGuestTrip(guest){
   if(!GUEST_ADVENTURES.length)return;
-  const available=GUEST_ADVENTURES.filter(a=>((!a.event&&a.rank==='F')||countOf(a.durationMs))&&
-    (a.requires||[]).every(key=>state.guestWorld.unlocks.includes(key)));
-  const events=available.filter(a=>a.event?.(state,guest));
+  const available=GUEST_ADVENTURES.filter(a=>(a.requires||[]).every(key=>state.guestWorld.unlocks.includes(key)));
+  const events=available.filter(a=>countOf(a.durationMs)&&a.event?.(state,guest));
   let adventure;
   if(events.length)adventure=pick(events);
   else{
     const pool=available.filter(route=>!route.event&&guest.adventureRank&&route.rank===guest.adventureRank);
     if(!pool.length)return;
-    adventure=guest.adventureRank==='F'?chooseFAdventure(pool):pick(pool);
+    adventure=chooseGuestAdventure(pool,guest.adventureRank);
   }
   if(!adventure)return;
-  state.guestJournals[guest.id].trip={id:adventure.id,...tripRecord(adventure),leftMs:adventure.durationMs,
-    xp:countOf(adventure.xp),items:itemCounts(adventure.items)};
+  state.guestJournals[guest.id].trip=activeTripFrom({...adventure,leftMs:adventure.durationMs});
+}
+function resolveGuestLoot(trip){
+  const {rank,table}=trip.pendingLoot;
+  const rule=GUEST_ADVENTURE_RULES[rank]?.[trip.rarity];
+  trip.xp=countOf(rule?.xp);
+  trip.items={};
+  const names={};
+  const draws=Object.entries(rule?.itemRanges||{}).map(([grade,[min,max]])=>[grade,ri(min,max)]);
+  for(const [grade,count] of draws){
+    const pool=table[grade];
+    if(!pool?.length)continue;
+    for(let i=0;i<count;i++){
+      const item=pickWeighted(pool);
+      trip.items[item.id]=(trip.items[item.id]||0)+item.amount;
+      if(item.id!=='gold')names[item.id]=item.name;
+    }
+  }
+  if(Object.keys(names).length)trip.itemNames=names;
+  delete trip.pendingLoot;
 }
 function advanceGuestTrip(guest,ms){
   const journal=state.guestJournals[guest.id],trip=journal.trip;
   if(!trip||trip.leftMs<=0)return;
   trip.leftMs=Math.max(0,trip.leftMs-ms);
   if(trip.leftMs>0)return;
+  if(trip.pendingLoot)resolveGuestLoot(trip);
   journal.xp+=trip.xp;
   for(const [id,n] of Object.entries(trip.items))journal.items[id]=(journal.items[id]||0)+n;
   updateGuestGrowth(state,guest);
@@ -1078,6 +1143,23 @@ function formatTripTime(ms){
   const minutes=Math.floor(ms/60000),hours=Math.floor(minutes/60);
   if(!hours)return minutes?minutes+'분':'1분 미만';
   return hours+'시간'+(minutes%60?' '+minutes%60+'분':'');
+}
+function formatTripReport(trip){
+  const place=(trip.placeName||trip.name)+(trip.rarity?'('+trip.rarity+')':'');
+  if(!trip.items)return place;
+  const gold=trip.items.gold||0;
+  const rewards=[];
+  for(const [id,n] of Object.entries(trip.items)){
+    if(id==='gold')continue;
+    const name=trip.itemNames?.[id]||RES_N[id]||(Object.hasOwn(F_ADVENTURE_RULES,id)?id+' 아이템':id);
+    rewards.push(gold&&n===1?name:name+' '+n.toLocaleString('ko-KR')+'개');
+  }
+  if(gold)rewards.push('골드 '+gold.toLocaleString('ko-KR')+'원');
+  let result;
+  if(rewards.length)result=rewards.join(', ')+(gold?'을':'를')+' 획득했다.';
+  else if(trip.xp)result='경험치 '+trip.xp.toLocaleString('ko-KR')+'점을 획득했다.';
+  else result='빈손으로 돌아왔다.';
+  return place+' - '+result;
 }
 function canStay(s,guest){
   return !s.openingCue&&s.guests.length<roomCap(s.inn)&&guest.lodging?.level<=s.inn
@@ -1128,14 +1210,7 @@ function spawnGuest(){
   if(state.openingCue||state.guests.length>=roomCap())return false;
   const pool=GUESTS.filter(g=>g.lodging?.weight>0&&canStay(state,g));
   let arriving=GUESTS.find(g=>state.guestWorld.invitations.includes(g.id)&&canStay(state,g));
-  if(!arriving){
-    if(!pool.length)return false;
-    let draw=Math.random()*pool.reduce((sum,g)=>sum+g.lodging.weight,0);
-    for(const guest of pool){
-      if(draw<guest.lodging.weight){arriving=guest;break;}
-      draw-=guest.lodging.weight;
-    }
-  }
+  if(!arriving)arriving=pickWeighted(pool,guest=>guest.lodging.weight);
   if(!arriving||!checkIn(arriving))return false;
   for(const id of state.guestWorld.invitations.slice()){
     if(state.guests.length>=roomCap())break;
@@ -1937,7 +2012,7 @@ function bookGuestNotes(guest){
     return '<div><dt>'+label+'</dt>'+cells.join('')+'</div>';
   }
   const tastes='<dl class="book-tastes">'+tasteRow('좋아하는 것',guest.likes)+tasteRow('싫어하는 것',guest.dislikes)+'</dl>';
-  const records=journal.recent.map(trip=>'<li><span>'+esc(trip.name)+'</span><small>'+formatTripTime(trip.durationMs)+'</small></li>');
+  const records=journal.recent.map(trip=>'<li><span>'+esc(formatTripReport(trip))+'</span><small>'+formatTripTime(trip.durationMs)+'</small></li>');
   return tastes+'<section class="book-travel"><h3>최근 행적지</h3>'
     +(records.length?'<ol>'+records.join('')+'</ol>':'<p>아직 기록이 없어요.</p>')+'</section>';
 }
@@ -2274,10 +2349,11 @@ function tick(){
   if(!state)return;
   const now=Date.now(),dt=now-lastTick;lastTick=now;
   const building=state.buildEnd;
-  const known=state.discovered.length,departures=state.stats.guests;
-  if(dt>20000){const a=advance(dt,true);if(!openingActive&&(a.gold||a.adv||a.guests))awayModal(a);}
-  else advance(dt,false);
-  if(state.discovered.length>known||state.stats.guests>departures){
+  const known=state.discovered.length;
+  const tripFinishes=Object.values(state.guestJournals).some(({trip})=>trip?.leftMs>0&&trip.leftMs<=dt);
+  const away=dt>20000,changes=advance(dt,away);
+  if(away&&!openingActive&&(changes.gold||changes.adv||changes.guests))awayModal(changes);
+  if(state.discovered.length>known||changes.guests||changes.adv||tripFinishes){
     save(lastTick);
     if(dt<=20000)for(const id of state.discovered.slice(known)){
       showFirstGuestArrival(state.guests.find(guest=>guest.characterId===id));
