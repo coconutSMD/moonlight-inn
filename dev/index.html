@@ -372,7 +372,7 @@ body.page #view.reading{
 .book-symbols,.book-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .book-icon{width:1.1em;height:1.1em;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 .book-mast,.book-brand,.book-index,.book-pager,.book-flip,.book-counter,.book-page-head,.book-folio,.book-rating,
-.book-tagline,.book-affinity,.book-folio-foot,.book-runhead,.book-journal h3,.book-mark,.book-entry{display:flex;align-items:center}
+.book-tagline,.book-affinity,.book-folio-foot,.book-runhead,.book-mark,.book-entry{display:flex;align-items:center}
 .book-mast{
   position:relative;justify-content:space-between;gap:10px;margin-bottom:16px;padding-bottom:10px;
   color:#f0dbb4;border-bottom:1px solid #796142;
@@ -463,25 +463,16 @@ body.page #view.reading{
 .book-left .book-folio-foot{margin-top:15px}
 .book-right .book-folio-foot{margin-top:auto;padding-top:12px}
 .book-runhead{gap:8px;color:#705035;font-size:13px;letter-spacing:.07em}
-.book-traits{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:12px;padding:16px 0;border-bottom:1px solid #be9e738c}
+.book-traits{--seal-size:36px;display:grid;grid-template-columns:fit-content(55%) minmax(0,1fr);gap:clamp(12px,2.2vw,28px);padding:16px 0;border-bottom:1px solid #be9e738c}
 .book-traits dt{margin-bottom:4px;color:#846749;font-size:12px}
 .book-traits dd{font:700 18px/1.45 var(--book-serif)}
+.book-traits .book-intro{display:flex;align-items:center;min-height:var(--seal-size);font:400 clamp(14px,1.2vw,16px)/1.6 var(--book-serif);word-break:keep-all;overflow-wrap:anywhere}
 .book-village{display:flex;align-items:center;gap:9px;word-break:keep-all;overflow-wrap:anywhere}
 .book-village-seal{
-  display:grid;place-items:center;flex:none;width:36px;height:36px;border:1px solid var(--mark-color);border-radius:50%;
+  display:grid;place-items:center;flex:none;width:var(--seal-size);height:var(--seal-size);border:1px solid var(--mark-color);border-radius:50%;
   color:#fff3d9;background:var(--mark-color);box-shadow:inset 0 0 0 2px #eee0bc;
 }
 .book-village-seal .book-icon{width:22px;height:22px}
-.book-journal{margin-top:20px}
-.book-journal h3{gap:10px;color:#4e3522;font:700 23px/1.3 var(--book-serif)}
-.book-journal h3 .book-icon{width:20px;color:#81643f}
-.book-quote{margin:12px 0 6px;color:#865c35;font:700 19px/1.5 var(--book-serif);letter-spacing:-.05em;word-break:keep-all}
-.book-record{font:400 clamp(14px,1.19vw,16px)/1.85 var(--book-serif);letter-spacing:-.035em;word-break:keep-all;overflow-wrap:anywhere}
-.book-activities{margin-top:17px}
-.book-activities h3{margin-bottom:8px;color:#60482f;font:700 16px/1.3 var(--book-serif)}
-.book-activities ul{list-style:none;display:grid;gap:4px}
-.book-activities li{display:flex;align-items:baseline;gap:10px;color:#58422d;font-size:14px}
-.book-activities li::before{content:"";align-self:center;width:4px;height:4px;border:1px solid #9d7848;transform:rotate(45deg);flex:none}
 .book-marks{position:absolute;top:49px;right:1px;width:calc(var(--book-tab-space) + 8px);display:grid;gap:11px}
 .guestbook .book-mark{
   position:relative;isolation:isolate;width:var(--book-tab-space);min-height:52px;gap:7px;padding:0 8px 0 18px;
@@ -527,7 +518,6 @@ body.page #view.reading{
   .guestbook{--book-tab-space:86px;padding:12px 17px 16px}
   .book-left,.book-right{padding-inline:23px}
   .guestbook .book-mark{padding-left:13px;font-size:12px}
-  .book-quote{font-size:17px}
 }
 @media(min-width:681px) and (max-height:500px){
   .guestbook{padding-block:7px 12px}
@@ -536,8 +526,6 @@ body.page #view.reading{
   .book-left,.book-right{padding-block:12px}
   .book-traits{padding-block:7px}
   .book-portrait{min-height:110px}
-  .book-quote,.book-activities,.book-journal{margin-top:8px}
-  .book-record{font-size:14px;line-height:1.55}
   .book-name h2{font-size:32px}.book-affinity{margin-top:8px}
 }
 @media(max-width:680px){
@@ -553,18 +541,14 @@ body.page #view.reading{
   .book-spread::after,.book-left .book-folio-foot{display:none}
   .book-left,.book-right{padding:15px 19px;background:linear-gradient(90deg,#ddc394,#f1dfb9 3%,#f4e5c5 35%,#f2e2bf 94%,#e5cda2)}
   .book-left{padding-bottom:4px;border-radius:4px 4px 0 0}
-  .book-right{padding-top:10px;border-radius:0 0 4px 4px}
+  .book-right{min-height:250px;padding-top:10px;border-radius:0 0 4px 4px}
   .book-portrait{height:151px;min-height:0;flex:none}
   .book-page-head,.book-runhead{padding-bottom:6px}.book-folio b{font-size:17px}
   .book-name h2{font-size:30px}.book-tagline{font-size:11px;margin-top:4px}
   .book-affinity{margin:8px 0 2px}.book-botanic{width:29%;bottom:8%}
   .book-runhead{font-size:12px}
-  .book-traits{grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:8px;padding:9px 0}.book-traits dt{margin-bottom:2px;font-size:11px}.book-traits dd{font-size:15px}
-  .book-village{gap:6px}.book-village-seal{width:29px;height:29px}.book-village-seal .book-icon{width:18px;height:18px}
-  .book-journal{margin-top:10px}.book-journal h3{font-size:18px;gap:7px}.book-journal h3 .book-icon{width:16px}
-  .book-quote{font-size:16px;margin:7px 0 3px}.book-record{font-size:14px;line-height:1.7}
-  .book-activities{margin-top:12px}.book-activities h3{font-size:15px;margin-bottom:5px}
-  .book-activities ul{gap:3px}.book-activities li{font-size:12px}
+  .book-traits{--seal-size:29px;gap:8px;padding:9px 0}.book-traits dt{margin-bottom:2px;font-size:11px}.book-traits dd{font-size:15px}
+  .book-village{gap:6px}.book-village-seal .book-icon{width:18px;height:18px}
   .book-marks{top:37px;right:0;gap:8px}
   .guestbook .book-mark{flex-direction:column;justify-content:center;gap:3px;min-height:62px;padding:6px 1px 6px 5px;font-size:10px}
   .book-mark .book-icon{width:14px;height:14px}.book-mark[aria-pressed=true]{transform:translateX(4px)}
@@ -704,7 +688,6 @@ body.in-opening #world{visibility:visible}
   <symbol id="book-icon-heart" viewBox="0 0 24 24"><path d="M12 20.2 4.4 13C-.8 7.8 5.9.3 12 6.7 18 .3 24.9 7.8 19.7 13z"/></symbol>
   <symbol id="book-icon-leaf" viewBox="0 0 24 24"><path d="M4 16c1.5-8.3 8.2-12 15.9-12-.6 9.6-4.3 16.5-14.1 13.7M3.2 21c3.3-5.3 7.9-9.2 12.7-13.2m-6.7 7 .1-4.1m2.6 1 3.5.1"/></symbol>
   <symbol id="book-icon-mountain" viewBox="0 0 24 24"><path d="m2 19 7-11 3 4.2 3.5-8L22 19zM6.8 11.8l2.3 2 2-2m2.4-3.6 2 2.1 1.9-1.4"/></symbol>
-  <symbol id="book-icon-quill" viewBox="0 0 24 24"><path d="M4 21c2-5 4.6-9.7 11-14M6.4 16.1C8.3 6.1 15 2.7 21.3 2.7c-.8 3.4-2.2 6.2-4.5 8.8l-4 .6 1.1 1.5c-2.1 1.8-4.1 2.5-7.5 2.5M3 21h11"/></symbol>
   <symbol id="book-icon-left" viewBox="0 0 24 24"><path d="m14.7 5-7 7 7 7"/></symbol>
   <symbol id="book-icon-right" viewBox="0 0 24 24"><path d="m9.3 5 7 7-7 7"/></symbol>
 </defs></svg>
@@ -773,9 +756,7 @@ const STAY_ACTIVITIES=[
 ];
 const GUESTS=[
  {id:'dodoring',number:1,name:'도도링',village:'네이처 마을',occupation:'기자',
-  guide:{title:'숲의 기자',quote:'“혹시 미제 사건의 증거물!?”',
-    record:'낯선 텐트를 보고 주위를 살폈다. 여관 주인에게 명함을 건넨 도도링은 이곳의 첫 손님이 되었다.',
-    activities:['기사 제목 고민 중','수첩에 소문 적는 중','명함 모서리 펴는 중']},
+  guide:{title:'숲의 기자',intro:'숲에서 들은 소문을 수첩에 모아요.'},
   stayActivities:[
     ...STAY_ACTIVITIES,
     '기사 제목 고민 중',
@@ -786,9 +767,7 @@ const GUESTS=[
   ],
   lodging:{level:1,weight:1,requiresMeeting:true,tier:0,pay:0,food:0}},
  {id:'bami',number:2,name:'바미',village:'네이처 마을',occupation:'정비공',
-  guide:{title:'밤송이 정비공',quote:'“이 경첩, 소리부터 들어볼게요.”',
-    record:'텐트 앞에서 공구를 내려놓고 한참 귀를 기울였다. 주인이 내준 차를 다 마실 때쯤, 삐걱이던 공구함 뚜껑이 조용해졌다.',
-    activities:['렌치 손잡이 닦는 중','헐거운 고리 살피는 중','공구함 정리 중']},
+  guide:{title:'밤송이 정비공',intro:'삐걱이는 소리가 나면 렌치를 꺼내요.'},
   stayActivities:[...STAY_ACTIVITIES,'렌치 닦는 중','나사 조이는 중','부품 정리 중'],
   lodging:{level:1,weight:1,requiresMeeting:false,tier:0,pay:0,food:0}}
 ];
@@ -1735,9 +1714,8 @@ function bookDetailPages(g){
     +'<p class="book-tagline">'+esc(guide.title)+'</p></div>'
     +'<div class="book-affinity">친밀도'+bookRating('hearts','heart',hearts,MAX_AFFINITY,'친밀도 하트 '+MAX_AFFINITY+'개 중 '+hearts+'개')+'</div>'+bookFolio(folio);
   const right='<div class="book-runhead">'+bookIcon('id')+'손님 정보</div>'
-    +'<dl class="book-traits"><div><dt>직업</dt><dd>'+esc(g.occupation)+'</dd></div><div><dt>출신 마을</dt><dd>'+bookVillageInfo(g.village)+'</dd></div></dl>'
-    +'<section class="book-journal"><h3>'+bookIcon('quill')+'도감 기록</h3><p class="book-quote">'+esc(guide.quote)+'</p><p class="book-record">'+esc(guide.record)+'</p></section>'
-    +'<section class="book-activities"><h3>여관에서 하는 일</h3><ul>'+guide.activities.map(a=>'<li>'+esc(a)+'</li>').join('')+'</ul></section>'+bookFolio(folio+1);
+    +'<dl class="book-traits"><div><dt>출신 마을</dt><dd>'+bookVillageInfo(g.village)+'</dd></div>'
+    +'<div><dt>소개</dt><dd class="book-intro">'+esc(guide.intro??'')+'</dd></div></dl>';
   return [left,right];
 }
 function bookIndexPages(guests){
