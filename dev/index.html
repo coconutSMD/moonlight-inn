@@ -778,8 +778,17 @@ const MAX_AFFINITY=5;
 const MAX_EVOLUTION=3;
 // Only approved adventures, services and cumulative XP thresholds (starting at level 2) go here.
 const GUEST_ADVENTURES=[], INN_SERVICES=[], GUEST_LEVEL_XP=[];
-// Percent per ordinary F-rank trip, shared by all F destinations. Null means undecided.
-const F_ADVENTURE_CHANCES={일반:null,희귀:null,레어:null,고급:null,영웅:null,전설:null,유니크:null,레전드:null};
+// All regions share these F-rank rules. Item ranges include both endpoints.
+const F_ADVENTURE_RULES={
+  일반:   {chance:55,   minutes:15,  xp:150,  itemRanges:{일반:[0,2]}},
+  희귀:   {chance:25,   minutes:30,  xp:200,  itemRanges:{일반:[0,3]}},
+  레어:   {chance:12,   minutes:50,  xp:250,  itemRanges:{일반:[1,3]}},
+  고급:   {chance:5,    minutes:60,  xp:300,  itemRanges:{일반:[1,4]}},
+  영웅:   {chance:2,    minutes:90,  xp:400,  itemRanges:{일반:[2,4]}},
+  전설:   {chance:0.75, minutes:180, xp:500,  itemRanges:{일반:[2,5],희귀:[0,1]}},
+  유니크: {chance:0.2,  minutes:300, xp:700,  itemRanges:{일반:[3,5],희귀:[1,2]}},
+  레전드: {chance:0.05, minutes:480, xp:1000, itemRanges:{일반:[4,6],희귀:[1,3],레어:[0,1]}}
+};
 const TASTE_SLOTS=3, MAX_RECENT_TRIPS=3;
 const DIALOGUE_PAUSE_MS=2000;
 const DODORING_CARD_CUES=[
@@ -922,9 +931,10 @@ function savedKeys(keys){return Array.isArray(keys)?[...new Set(keys.filter(k=>t
 function validTrip(trip){return typeof trip?.name==='string'&&trip.name.trim()&&countOf(trip.durationMs);}
 function tripRecord(trip){
   const record={name:trip.name,durationMs:trip.durationMs};
-  if(typeof trip.placeId==='string'&&trip.placeId&&Object.hasOwn(F_ADVENTURE_CHANCES,trip.rarity)){
+  if(typeof trip.placeId==='string'&&trip.placeId&&Object.hasOwn(F_ADVENTURE_RULES,trip.rarity)){
     record.placeId=trip.placeId;
     record.rarity=trip.rarity;
+    if(typeof trip.regionId==='string'&&trip.regionId)record.regionId=trip.regionId;
   }
   return record;
 }
@@ -986,37 +996,28 @@ function updateGuestGrowth(s,guest){
   s.evolution[guest.id]=stars;
 }
 function chooseFAdventure(adventures){
-  const chances=Object.entries(F_ADVENTURE_CHANCES);
-  if(chances.some(([,p])=>p!==null&&(!Number.isFinite(p)||p<0)))return;
-  const enabled=chances.filter(([,p])=>p>0);
-  const total=enabled.reduce((sum,[,p])=>sum+p,0);
-  if(Math.abs(total-100)>1e-8)return;
-
-  const places=new Map();
-  for(const adventure of adventures){
-    if(!adventure.placeId||(adventure.rarity&&!(F_ADVENTURE_CHANCES[adventure.rarity]>0)))continue;
-    if(!places.has(adventure.placeId))places.set(adventure.placeId,[]);
-    places.get(adventure.placeId).push(adventure);
-  }
-  // A playable place can deliver the shared odds without rerolling a missing rarity.
-  const hasRarity=(a,rarity)=>!a.rarity||a.rarity===rarity;
-  const ready=[...places.values()].filter(rows=>enabled.every(([rarity])=>rows.some(a=>hasRarity(a,rarity))));
-  if(!ready.length)return;
-  const place=pick(ready);
-  const roll=Math.random()*total;
+  const routes=adventures.filter(a=>a.placeId&&(!a.rarity||Object.hasOwn(F_ADVENTURE_RULES,a.rarity)));
+  if(!routes.length)return;
+  const regionOf=a=>a.regionId||a.placeId;
+  const regionId=pick([...new Set(routes.map(regionOf))]);
+  const roll=Math.random()*100;
   let upper=0;
-  for(const [rarity,chance] of enabled){
-    upper+=chance;
-    if(roll<upper){
-      const adventure=pick(place.filter(a=>hasRarity(a,rarity)));
-      const reward=adventure.rewardsByRarity?.[rarity];
-      return {...adventure,rarity,xp:reward?.xp??adventure.xp,items:reward?.items??adventure.items};
-    }
+  for(const [rarity,rule] of Object.entries(F_ADVENTURE_RULES)){
+    upper+=rule.chance;
+    if(roll>=upper)continue;
+    const matches=routes.filter(a=>regionOf(a)===regionId&&(!a.rarity||a.rarity===rarity));
+    if(!matches.length)return;
+    const placeId=pick([...new Set(matches.map(a=>a.placeId))]);
+    const adventure=pick(matches.filter(a=>a.placeId===placeId));
+    const items={};
+    for(const [itemRarity,[min,max]] of Object.entries(rule.itemRanges))items[itemRarity]=ri(min,max);
+    return {...adventure,rarity,durationMs:rule.minutes*60000,xp:rule.xp,items};
   }
 }
 function startGuestTrip(guest){
   if(!GUEST_ADVENTURES.length)return;
-  const available=GUEST_ADVENTURES.filter(a=>countOf(a.durationMs)&&(a.requires||[]).every(key=>state.guestWorld.unlocks.includes(key)));
+  const available=GUEST_ADVENTURES.filter(a=>((!a.event&&a.rank==='F')||countOf(a.durationMs))&&
+    (a.requires||[]).every(key=>state.guestWorld.unlocks.includes(key)));
   const events=available.filter(a=>a.event?.(state,guest));
   let adventure;
   if(events.length)adventure=pick(events);
@@ -1056,8 +1057,8 @@ function offerTripGifts(guest,journal,trip,gifts){
 }
 function welcomeBack(guest){
   const journal=state.guestJournals[guest.id],trip=journal.trip;
-  const adventure=trip&&GUEST_ADVENTURES.find(a=>a.id===trip.id&&(!trip.placeId||
-    (a.placeId===trip.placeId&&(!a.rarity||a.rarity===trip.rarity))));
+  const adventure=trip&&GUEST_ADVENTURES.find(a=>a.id===trip.id&&(!trip.regionId||a.regionId===trip.regionId)&&
+    (!trip.placeId||(a.placeId===trip.placeId&&(!a.rarity||a.rarity===trip.rarity))));
   if(trip){
     journal.trip=null;
     state.stats.adv++;
@@ -2273,10 +2274,10 @@ function tick(){
   if(!state)return;
   const now=Date.now(),dt=now-lastTick;lastTick=now;
   const building=state.buildEnd;
-  const known=state.discovered.length;
+  const known=state.discovered.length,departures=state.stats.guests;
   if(dt>20000){const a=advance(dt,true);if(!openingActive&&(a.gold||a.adv||a.guests))awayModal(a);}
   else advance(dt,false);
-  if(state.discovered.length>known){
+  if(state.discovered.length>known||state.stats.guests>departures){
     save(lastTick);
     if(dt<=20000)for(const id of state.discovered.slice(known)){
       showFirstGuestArrival(state.guests.find(guest=>guest.characterId===id));
