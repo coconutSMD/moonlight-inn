@@ -18,6 +18,8 @@ const dodoring = game.GUESTS.find(g => g.id === 'dodoring');
 const bami = game.GUESTS.find(g => g.id === 'bami');
 assert.equal(dodoring.number, 1);
 assert.equal(bami.number, 2);
+assert.equal(dodoring.village, '네이처 마을');
+assert.equal(bami.village, '네이처 마을');
 const minute = 60000, hour = 60 * minute;
 
 for (const [ms, expected] of [[0, '0초'], [1000, '1초'], [59999, '59초'], [minute, '1분'],

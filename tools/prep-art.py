@@ -1,6 +1,7 @@
 # 사용법: python -I tools/prep-art.py --check art   (재료 검사만)
 #        python -I tools/prep-art.py art           (검사 후 img/ 에 게임용 파일 만들고 index.html 의 WORLD DATA 갱신)
 #        python -I tools/prep-art.py --dev-guests art  (개발판 손님 그림만 갱신)
+#        python -I tools/prep-art.py --dev-guestbook art  (개발판 도감 종이와 삽화 갱신)
 # 사용자 그림은 2배 픽셀(2x2)이라 NEAREST 로 절반 크기(세계 좌표 1px)로 줄여 저장한다.
 # 배치 파일(JSON)에서는 그림 위치·칸 크기·기준점·그리는 순서만 쓴다. 시간·속도·경로 같은 시스템 값은 쓰지 않는다.
 import sys, os, json
@@ -153,10 +154,23 @@ def write_dev_guests(guests, images):
     page.write_text(before + 'const WORLD=' + encoded + ';\n// ===== WORLD DATA END =====' + after, encoding='utf-8')
     print('개발판 손님 그림 갱신:', ', '.join(guests))
 
+def prepare_guestbook(art, check_only):
+    images = {}
+    for name in ('paper', 'oak'):
+        source = Path(art) / 'guestbook' / (name + '.png')
+        with Image.open(source) as image:
+            images[name] = image.convert('RGBA')
+    if not check_only:
+        for name, image in images.items():
+            save(image, Path('dev/img/guestbook') / (name + '.webp'))
+
 def main():
     args = [a for a in sys.argv[1:] if not a.startswith('--')]
     check_only = '--check' in sys.argv
     art = args[0] if args else 'art'
+    if '--dev-guestbook' in sys.argv:
+        prepare_guestbook(art, check_only)
+        return
     guests, guest_images = load_dev_guests(art)
     if errors:
         sys.exit('\n'.join(errors))
@@ -172,6 +186,8 @@ def main():
     if errors:
         for e in errors: print('문제:', e)
         sys.exit(1)
+    if (Path(art) / 'guestbook').is_dir():
+        prepare_guestbook(art, check_only)
     print('재료 검사 통과')
     if check_only: return
     write_dev_guests(guests, guest_images)
