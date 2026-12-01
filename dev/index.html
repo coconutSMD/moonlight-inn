@@ -779,14 +779,15 @@ const GUESTS=[
     '명함 모서리 펴는 중',
     '인터뷰 질문 고르는 중'
   ],
-  lodging:{level:1,weight:1,tier:0,pay:0,food:0}},
+  lodging:{level:1,weight:1,tier:0,food:0}},
  {id:'bami',number:2,name:'바미',village:'네이처 마을',occupation:'정비공',adventureRank:'F',likes:[],dislikes:[],
   guide:{intro:'다른 누구와는 같이 일하지 못하는 성격이다. 같이 일하던 사람들이 모두 가시에 찔렸기 때문이다.'},
   stayActivities:[...STAY_ACTIVITIES,'렌치 닦는 중','나사 조이는 중','부품 정리 중'],
-  lodging:{level:1,weight:1,tier:0,pay:0,food:0}}
+  lodging:{level:1,weight:1,tier:0,food:0}}
 ];
 const ACTIVITY_MS=5*60*1000;
 const LODGING_CHANCE=0.5, MIN_STAY_MINUTES=180, MAX_STAY_MINUTES=600;
+const ROOM_BILLING_MINUTES=10;
 const EXTRA_SERVICE_CHANCES=[0.10,0.05,0.025,0.01,0.001,0.0001];
 const MAX_AFFINITY=5;
 const MAX_EVOLUTION=3;
@@ -874,6 +875,7 @@ const heroCap=(inn=state.inn)=>Math.min(30,6+2*inn);
 const need=lv=>Math.round(15+6*Math.pow(lv,1.6));
 const slots=inn=>inn>=8?3:inn>=4?2:1;
 const roomCap=(inn=state.inn)=>inn<=2?inn:inn+2;
+const roomRate=(inn=state.inn)=>inn>=2?6:5;
 function stat(id,k){const h=state.heroes[id],d=HERO[id];return d.base[k]*(1+0.15*(h.lv-1))*(1+0.1*(h.star-1));}
 function relicFx(k){let s=0;for(const id of state.relics){s+=(RELIC[id].fx[k]||0);}return s;}
 const crewOf=p=>(p.running&&p.crew)?p.crew:p.members;
@@ -1254,8 +1256,8 @@ function canVisit(s,guest){
     &&!s.guests.some(stay=>stay.characterId===guest.id);
 }
 function makeStay(guest,visit){
-  const {tier=0,pay=0,food=0}=guest.lodging;
-  return {...visit,characterId:guest.id,name:guest.name,tier,pay,food};
+  const {tier=0,food=0}=guest.lodging;
+  return {...visit,characterId:guest.id,name:guest.name,tier,food};
 }
 function activitiesFor(characterId){
   return GUESTS.find(guest=>guest.id===characterId)?.stayActivities??STAY_ACTIVITIES;
@@ -1290,7 +1292,8 @@ function checkIn(guest,service=LODGING_SERVICE,firstVisit=false){
   const total=lodging?ri(MIN_STAY_MINUTES,MAX_STAY_MINUTES)*60000:0;
   const seed=ri(0,activitiesFor(guest.id).length-1);
   const stay=makeStay(guest,{id:state.gid++,total,left:total,seed,extraRolls:0,wantsService:false});
-  if(!lodging)stay.kind='service';
+  if(lodging)stay.roomRate=roomRate();
+  else stay.kind='service';
   state.guests.push(stay);
   if(waiting)state.guestWorld.waiting.splice(state.guestWorld.waiting.indexOf(waiting),1);
   for(const resident of state.guests){
@@ -1342,13 +1345,22 @@ function spawnGuest(){
   return admitWaitingGuests();
 }
 function serve(g){
-  const fees=countOf(g.serviceFees);
+  const usedRoom=g.kind!=='service'||g.usedRoom===true;
+  let fees=countOf(g.serviceFees);
+  if(usedRoom){
+    if(g.roomRate!==undefined){
+      const elapsed=g.total-g.left;
+      fees+=Math.ceil(elapsed/(ROOM_BILLING_MINUTES*60000))*g.roomRate;
+    }else{
+      // Stays booked before timed rates keep their original flat charge.
+      const foodFactor=state.food>=g.food?1:0.5;
+      fees+=Math.round(countOf(g.pay)*tipMult()*foodFactor);
+    }
+    state.food=Math.max(0,state.food-g.food);
+  }
   state.gold+=fees;state.stats.earned+=fees;
   state.stats.guests++;
-  if(g.kind==='service'&&!g.usedRoom)return;
-  let pay=g.pay*tipMult();
-  if(state.food>=g.food)state.food-=g.food;else{pay*=0.5;state.food=0;}
-  pay=Math.round(pay);state.gold+=pay;state.stats.earned+=pay;
+  if(!usedRoom)return;
   if(g.tier>=2&&Math.random()<0.0008*(g.tier-1)){
     const fake={fx:0};void fake;
     grantRelic(ZONES[Math.min(ZONES.length-1,Math.max(0,g.tier-2))]);
@@ -1372,12 +1384,15 @@ function fillGuestPlaces(){
     if(stay.wantsService&&!stay.service)startPlannedService(GUESTS.find(guest=>guest.id===stay.characterId),stay);
   }
 }
-function advanceGuests(ms,arrivalDue=false){
-  finishVisits();
-  fillGuestPlaces();
-  // Advance to each checkout or service end so online and offline visits free their seats at the same instant.
-  while(ms>0){
-    let dt=ms;
+function advanceGuests(ms,arrivalDue=false,now=state.t){
+  // Finish construction at its due time so each admission sees the correct room count and rate.
+  for(;;){
+    if(state.buildEnd&&now>=state.buildEnd)finishInnUpgrade();
+    finishVisits();
+    // At a shared boundary, meet the scheduled visitor before starting an approved extra service.
+    if(ms>0||!arrivalDue)fillGuestPlaces();
+    if(ms<=0)return;
+    let dt=state.buildEnd?Math.min(ms,state.buildEnd-now):ms;
     for(const stay of state.guests){
       if(stay.kind!=='service'||stay.service)dt=Math.min(dt,stay.left);
       if(stay.service)dt=Math.min(dt,stay.service.until-(stay.total-stay.left));
@@ -1391,21 +1406,18 @@ function advanceGuests(ms,arrivalDue=false){
       else stay.left-=dt;
       if(stay.service&&stay.total-stay.left>=stay.service.until)delete stay.service;
     }
-    ms-=dt;
-    finishVisits();
-    // At a shared boundary, meet the scheduled visitor before starting an approved extra service.
-    if(ms>0||!arrivalDue)fillGuestPlaces();
+    ms-=dt;now+=dt;
   }
 }
 function step(dt){
+  const start=state.t;
   state.t+=dt;
-  if(state.buildEnd&&state.t>=state.buildEnd)finishInnUpgrade();
   state.parties.forEach((p,i)=>{
     if(p.running&&state.t>=p.end)finishParty(p,i);
     if(!p.running&&p.auto)tryStart(p);
   });
   const arrivalDue=!state.openingCue&&state.t>=state.nextGuest;
-  advanceGuests(dt,arrivalDue);
+  advanceGuests(dt,arrivalDue,start);
   if(arrivalDue){
     // A newly added or unlocked destination can serve guests who already left the inn.
     if(GUEST_ADVENTURES.length)for(const guest of GUESTS)startGuestTrip(guest);
@@ -1420,7 +1432,9 @@ function advance(ms,offline){
   SILENT=!!offline;
   // Existing stays and journeys keep real elapsed time even beyond the inn simulation window.
   if(ms>MAX_OFF){
-    advanceGuests(ms-MAX_OFF);
+    const extra=ms-MAX_OFF;
+    advanceGuests(extra);
+    if(state.buildEnd)state.buildEnd-=extra;
     ms=MAX_OFF;
   }
   const stepMs=ms>600000?2000:1000;
@@ -1533,6 +1547,7 @@ function restoreStays(s){
     for(const key of ['pay','food','tier']){
       if(Number.isSafeInteger(stay[key])&&stay[key]>=0)restored[key]=stay[key];
     }
+    if(!serviceOnly&&Number.isSafeInteger(stay.roomRate)&&stay.roomRate>=0)restored.roomRate=stay.roomRate;
     if(Number.isSafeInteger(stay.extraRolls)&&stay.extraRolls>=0&&typeof stay.wantsService==='boolean'){
       restored.extraRolls=stay.extraRolls;
       restored.wantsService=stay.wantsService;
@@ -2033,6 +2048,7 @@ function innUpgradeContent(){
   const list=items=>items.length?'<ul class="plain">'+items.map(t=>'<li>'+esc(t)+'</li>').join('')+'</ul>':'';
   const action=' data-act="upgrade"'+(canUpgrade()?'':' disabled');
   return '<dl class="inn-details"><div><dt>객실</dt><dd>'+roomCap()+'개 → <b>'+roomCap(next)+'개</b></dd></div>'
+   +(roomRate(next)!==roomRate(L)?'<div><dt>'+ROOM_BILLING_MINUTES+'분당 숙박비</dt><dd>'+roomRate(L)+'골드 → <b>'+roomRate(next)+'골드</b></dd></div>':'')
    +(HEROES.length?'<div><dt>영웅 최대 레벨</dt><dd>'+heroCap()+(heroCap(next)>heroCap()?' → <b>'+heroCap(next)+'</b>':'')+'</dd></div>':'')
    +(lodgingGuestNames.size?'<div><dt>손님 방문</dt><dd>더 자주</dd></div>':'')+'</dl>'+list(unlocks)
    +'<div class="inn-bill">공사 비용 '+prices+'</div><button class="inn-start"'+action+'>'+(L===1?'공사 시작 · '+(FIRST_BUILD_MS/60000)+'분':next+'레벨로 확장하기')+'</button>';
@@ -2041,7 +2057,8 @@ function openInnInfo(){
   const title=state.buildEnd?'공사 중':state.inn>=MAX_INN?'최고 레벨':(state.inn+1)+'레벨 업그레이드';
   openModal('<header><h2 id="inn-panel-title">여관 정보</h2><button class="inn-close" data-act="close" aria-label="닫기">×</button></header>'
    +'<div class="inn-columns"><div class="inn-current"><div class="inn-portrait" aria-hidden="true"></div><div>'
-   +'<div class="inn-name">모량여관 · '+state.inn+'레벨</div><div class="inn-facts">객실 '+roomCap()+'개 · 손님 <span id="inn-guests"></span>명'+(HEROES.length?'<br>영웅 최대 레벨 '+heroCap():'')+'</div></div></div>'
+   +'<div class="inn-name">모량여관 · '+state.inn+'레벨</div><div class="inn-facts">객실 '+roomCap()+'개 · 손님 <span id="inn-guests"></span>명'
+   +'<br>숙박비 '+ROOM_BILLING_MINUTES+'분당 '+roomRate()+'골드'+(HEROES.length?'<br>영웅 최대 레벨 '+heroCap():'')+'</div></div></div>'
    +'<section class="inn-next"><h3>'+title+'</h3>'+innUpgradeContent()+'</section></div>',true);
   $('#app').inert=true;$('#world').inert=true;
   updateInnPortrait();
