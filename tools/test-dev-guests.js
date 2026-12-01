@@ -10,7 +10,8 @@ let roll = 0.5;
 let draws = 0;
 math.random = () => { draws++; return roll; };
 const game = new Function('Math', logic + `
-  return { GUESTS, checkIn, spawnGuest, advance, formatStayTime, activitiesFor,
+  return { GUESTS, GUEST_ADVENTURES, GUEST_LEVEL_XP, INN_SERVICES,
+    checkIn, spawnGuest, advance, formatStayTime, formatTripTime, activitiesFor,
     start() { state = newState(); return state; },
     load(raw) { state = parseSave(raw); return state; }
   };`)(math);
@@ -187,3 +188,168 @@ for (const [value, expected] of [[0, dodoring], [0.2499, dodoring], [0.25, other
   assert.equal(game.spawnGuest(), false);
 }
 console.log('개발판 손님 방문 검사 통과');
+
+// The following catalogues and preferences exist only in this test process.
+game.GUESTS.splice(game.GUESTS.indexOf(other));
+for (const guest of [dodoring, bami]) {
+  assert.equal(guest.adventureRank, 'F');
+  guest.likes = [];
+  guest.dislikes = [];
+}
+game.GUEST_ADVENTURES.length = 0;
+game.INN_SERVICES.length = 0;
+game.GUEST_LEVEL_XP.length = 0;
+function quietInn(level = 1) {
+  const state = finishedOpening(level);
+  state.nextGuest = Number.MAX_SAFE_INTEGER;
+  return state;
+}
+const emptyCatalog = quietInn();
+game.checkIn(dodoring);
+game.advance(5 * minute, false);
+assert.equal(game.checkIn(dodoring), true);
+assert.deepEqual(emptyCatalog.guestJournals.dodoring, { xp: 0, items: {}, known: [], recent: [], trip: null });
+for (const [ms, text] of [[15000, '1분 미만'], [42 * minute, '42분'], [hour, '1시간'], [2 * hour + 15 * minute, '2시간 15분']]) {
+  assert.equal(game.formatTripTime(ms), text);
+}
+
+const invitee = { id: 'test-companion', name: '검사용 동료', adventureRank: 'F',
+  lodging: { ...bami.lodging, weight: 0, byInvitation: true } };
+game.GUESTS.push(invitee);
+game.GUEST_LEVEL_XP.push(10, 30);
+dodoring.evolutionAt = [{ level: 2, hearts: 2 }, { level: 3, hearts: 4 }];
+const outing = {
+  id: 'test-trip', name: '검사용 모험', rank: 'F', durationMs: 2 * hour + 15 * minute,
+  xp: 10, items: { gold: 8, souvenir: 2 },
+  gifts: [{ item: 'gold', amount: 3, chanceByHeart: [0, 1] }, { item: 'souvenir', amount: 1, chanceByHeart: [0, 1] }],
+  onReturn: ['country', 'place', 'guest'].map(kind => ({
+    kind, id: kind === 'guest' ? invitee.id : 'test', name: '검사용 소식',
+    when: (s, guest) => guest.id === dodoring.id && s.affinity[guest.id] >= 2
+  }))
+};
+const lockedTrip = { ...outing, id: 'test-locked', requires: ['place:test'] };
+const eventTrip = { ...outing, id: 'test-event', rank: 'test-other', event: s => s.guestWorld.unlocks.includes('country:test') };
+game.GUEST_ADVENTURES.push(lockedTrip, { ...outing, id: 'wrong-rank', rank: 'test-other' }, eventTrip, outing);
+let journey = quietInn();
+assert.equal(game.checkIn(invitee), false);
+game.checkIn(dodoring);
+game.advance(5 * minute, false);
+assert.equal(journey.guestJournals.dodoring.trip.id, outing.id);
+assert.equal(game.checkIn(dodoring), false);
+game.advance(outing.durationMs - 1, true);
+journey = game.load(JSON.stringify(journey));
+assert.equal(journey.guestJournals.dodoring.xp, 0);
+assert.equal(journey.guestJournals.dodoring.trip.leftMs, 1);
+game.checkIn({ ...bami, lodging: { ...bami.lodging, stayMs: 20 * minute } });
+game.advance(1, false);
+assert.equal(journey.guestLevels.dodoring, 2);
+assert.equal(journey.evolution.dodoring, 1);
+assert.deepEqual(journey.guestJournals.dodoring.items, outing.items);
+assert.deepEqual(journey.guestJournals.dodoring.recent, []);
+assert.equal(game.checkIn(dodoring), false);
+assert.equal(journey.gold, 0);
+game.advance(20 * minute, false);
+const beforeReturn = JSON.stringify(journey);
+assert.equal(game.checkIn(dodoring), true); // The low-affinity return brings no presents or unlocks.
+assert.equal(journey.gold, 0);
+assert.deepEqual(journey.guestWorld.unlocks, []);
+
+journey = game.load(beforeReturn);
+journey.affinity.dodoring = 2;
+roll = 0.5;
+assert.equal(game.spawnGuest(), true);
+assert.equal(journey.evolution.dodoring, 2);
+assert.deepEqual(journey.guestJournals.dodoring.recent, [{ name: outing.name, durationMs: outing.durationMs }]);
+assert.deepEqual(journey.guestJournals.dodoring.items, { gold: 5, souvenir: 1 });
+assert.equal(journey.gold, 3);
+assert.deepEqual(journey.guestWorld.items, { souvenir: 1 });
+assert.deepEqual(journey.guestWorld.unlocks, ['country:test', 'place:test', 'guest:test-companion']);
+assert.deepEqual(journey.guests.map(g => g.characterId), ['dodoring']);
+assert.deepEqual(journey.guestWorld.invitations, [invitee.id]);
+journey = game.load(JSON.stringify(journey));
+assert.equal(game.checkIn(dodoring), false);
+assert.equal(journey.gold, 3);
+game.advance(5 * minute, false);
+assert.equal(journey.guestJournals.dodoring.trip.id, eventTrip.id);
+assert.equal(game.spawnGuest(), true);
+assert.deepEqual(journey.guests.map(g => g.characterId), [invitee.id]);
+assert.deepEqual(journey.guestWorld.invitations, []);
+journey = game.load(beforeReturn);
+journey.inn = 2;
+journey.affinity.dodoring = 2;
+assert.equal(game.spawnGuest(), true);
+assert.deepEqual(journey.guests.map(g => g.characterId), [dodoring.id, invitee.id]);
+
+// Four genuine round trips, including an absence longer than the inn's offline simulation cap.
+const frequent = quietInn();
+for (let i = 1; i <= 4; i++) {
+  const route = { ...outing, id: 'loop-' + i, name: '검사용 기록 ' + i, durationMs: 8 * hour };
+  game.GUEST_ADVENTURES.splice(0, game.GUEST_ADVENTURES.length, route);
+  if (i === 1) game.checkIn(dodoring);
+  game.advance(9 * hour, true);
+  assert.equal(game.checkIn(dodoring), true);
+}
+assert.deepEqual(frequent.guestJournals.dodoring.recent.map(r => r.name), ['검사용 기록 4', '검사용 기록 3', '검사용 기록 2']);
+assert.ok(frequent.guestJournals.dodoring.recent.every(r => r.durationMs === 8 * hour));
+assert.equal(frequent.guestJournals.dodoring.xp, 40);
+assert.equal(frequent.guestLevels.dodoring, 3);
+assert.equal(frequent.evolution.dodoring, 1);
+frequent.affinity.dodoring = 4;
+game.advance(1000, false);
+assert.equal(frequent.evolution.dodoring, 3);
+assert.deepEqual(frequent.guestJournals.bami.recent, []);
+const previousItems = { ...frequent.guestJournals.dodoring.items };
+game.GUEST_ADVENTURES.splice(0, 1, { ...outing, items: {}, durationMs: minute, onReturn: [],
+  gifts: outing.gifts.map(gift => ({ ...gift, chanceByHeart: [1, 1, 1, 1, 1] })) });
+game.advance(6 * minute, false);
+game.checkIn(dodoring);
+assert.equal(frequent.stats.adv, 5);
+assert.equal(frequent.gold, 3);
+assert.equal(frequent.guestJournals.dodoring.items.gold, previousItems.gold - 3);
+assert.equal(frequent.guestJournals.dodoring.items.souvenir, previousItems.souvenir);
+assert.deepEqual(frequent.guestWorld.items, {});
+game.GUEST_ADVENTURES.length = 0;
+
+// Seeing a name, a dummy activity or an available service never reveals a taste by itself.
+const service = { id: 'test-service', name: '검사용 서비스', activity: '서비스 이용 중',
+  durationMs: minute, longMs: 2 * minute, available: s => s.guestWorld.unlocks.includes('service:test-service'),
+  like: { useChance: .8, longChance: .8 }, neutral: { useChance: .5, longChance: .5 }, dislike: { useChance: .2, longChance: .05 } };
+game.INN_SERVICES.push(service);
+dodoring.likes = ['service:test-service', 'guest:bami'];
+bami.dislikes = ['service:test-service', 'guest:dodoring'];
+dodoring.lodging.companyStay = { like: { chance: 1, durationMs: 3 * minute } };
+bami.lodging.companyStay = { dislike: { chance: 1, durationMs: 2 * minute } };
+bami.lodging.stayMs = 15 * minute;
+let guests = quietInn(2);
+roll = .6;
+game.checkIn(dodoring);
+game.advance(5000, false);
+assert.deepEqual(guests.guestJournals.dodoring.known, []);
+guests.guestWorld.unlocks.push('service:test-service');
+game.advance(5000, false);
+assert.deepEqual(guests.guestJournals.dodoring.known, ['service:test-service']);
+assert.equal(guests.guests[0].service.until, 10000 + 2 * minute);
+game.checkIn(bami);
+assert.deepEqual(guests.guestJournals.dodoring.known, ['service:test-service', 'guest:bami']);
+assert.deepEqual(guests.guestJournals.bami.known, ['guest:dodoring']);
+assert.deepEqual(guests.guests.map(g => g.total), [8 * minute, 13 * minute]);
+assert.equal(guests.guests[0].total - guests.guests[0].left, 10000);
+assert.equal(guests.guests[1].service, undefined);
+const snapshotBeforeLoad = JSON.stringify(guests);
+guests = game.load(snapshotBeforeLoad);
+assert.deepEqual(guests.guests, JSON.parse(snapshotBeforeLoad).guests);
+assert.equal(game.checkIn(bami), false);
+roll = .1;
+game.advance(5000, false);
+assert.deepEqual(guests.guestJournals.bami.known, ['guest:dodoring', 'service:test-service']);
+assert.equal(guests.guests[1].service.until, 5000 + minute);
+assert.deepEqual(game.load(JSON.stringify(guests)).guestJournals, guests.guestJournals);
+const contact = quietInn();
+bami.onReturn = [{ kind: 'place', id: 'test-news', name: '검사용 소식', when: s => s.seen[bami.name] >= 2 }];
+game.checkIn(bami);
+assert.deepEqual(contact.guestWorld.unlocks, []);
+game.advance(15 * minute, false);
+game.checkIn(bami);
+assert.deepEqual(contact.guestWorld.unlocks, ['place:test-news']);
+assert.deepEqual(contact.guestJournals.bami.recent, []);
+console.log('개발판 손님 모험, 재방문, 취향 검사 통과');
