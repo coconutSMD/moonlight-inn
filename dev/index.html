@@ -778,6 +778,8 @@ const MAX_AFFINITY=5;
 const MAX_EVOLUTION=3;
 // Only approved adventures, services and cumulative XP thresholds (starting at level 2) go here.
 const GUEST_ADVENTURES=[], INN_SERVICES=[], GUEST_LEVEL_XP=[];
+// Percent per ordinary F-rank trip, shared by all F destinations. Null means undecided.
+const F_ADVENTURE_CHANCES={일반:null,희귀:null,레어:null,고급:null,영웅:null,전설:null,유니크:null,레전드:null};
 const TASTE_SLOTS=3, MAX_RECENT_TRIPS=3;
 const DIALOGUE_PAUSE_MS=2000;
 const DODORING_CARD_CUES=[
@@ -918,14 +920,21 @@ function itemCounts(items){
 }
 function savedKeys(keys){return Array.isArray(keys)?[...new Set(keys.filter(k=>typeof k==='string'&&k))]:[];}
 function validTrip(trip){return typeof trip?.name==='string'&&trip.name.trim()&&countOf(trip.durationMs);}
+function tripRecord(trip){
+  const record={name:trip.name,durationMs:trip.durationMs};
+  if(typeof trip.placeId==='string'&&trip.placeId&&Object.hasOwn(F_ADVENTURE_CHANCES,trip.rarity)){
+    record.placeId=trip.placeId;
+    record.rarity=trip.rarity;
+  }
+  return record;
+}
 function guestJournalsFrom(saved){
   return Object.fromEntries(GUESTS.map(({id})=>{
     const previous=saved?.[id],trip=previous?.trip;
-    const recent=Array.isArray(previous?.recent)?previous.recent.filter(validTrip).slice(0,MAX_RECENT_TRIPS)
-      .map(({name,durationMs})=>({name,durationMs})):[];
+    const recent=Array.isArray(previous?.recent)?previous.recent.filter(validTrip).slice(0,MAX_RECENT_TRIPS).map(tripRecord):[];
     return [id,{xp:countOf(previous?.xp),items:itemCounts(previous?.items),known:savedKeys(previous?.known),recent,
       trip:validTrip(trip)&&typeof trip.id==='string'&&Number.isFinite(trip.leftMs)?
-        {id:trip.id,name:trip.name,durationMs:trip.durationMs,leftMs:Math.max(0,Math.min(trip.durationMs,trip.leftMs)),
+        {id:trip.id,...tripRecord(trip),leftMs:Math.max(0,Math.min(trip.durationMs,trip.leftMs)),
           xp:countOf(trip.xp),items:itemCounts(trip.items)}:null}];
   }));
 }
@@ -976,15 +985,49 @@ function updateGuestGrowth(s,guest){
   }
   s.evolution[guest.id]=stars;
 }
+function chooseFAdventure(adventures){
+  const chances=Object.entries(F_ADVENTURE_CHANCES);
+  if(chances.some(([,p])=>p!==null&&(!Number.isFinite(p)||p<0)))return;
+  const enabled=chances.filter(([,p])=>p>0);
+  const total=enabled.reduce((sum,[,p])=>sum+p,0);
+  if(Math.abs(total-100)>1e-8)return;
+
+  const places=new Map();
+  for(const adventure of adventures){
+    if(!adventure.placeId||(adventure.rarity&&!(F_ADVENTURE_CHANCES[adventure.rarity]>0)))continue;
+    if(!places.has(adventure.placeId))places.set(adventure.placeId,[]);
+    places.get(adventure.placeId).push(adventure);
+  }
+  // A playable place can deliver the shared odds without rerolling a missing rarity.
+  const hasRarity=(a,rarity)=>!a.rarity||a.rarity===rarity;
+  const ready=[...places.values()].filter(rows=>enabled.every(([rarity])=>rows.some(a=>hasRarity(a,rarity))));
+  if(!ready.length)return;
+  const place=pick(ready);
+  const roll=Math.random()*total;
+  let upper=0;
+  for(const [rarity,chance] of enabled){
+    upper+=chance;
+    if(roll<upper){
+      const adventure=pick(place.filter(a=>hasRarity(a,rarity)));
+      const reward=adventure.rewardsByRarity?.[rarity];
+      return {...adventure,rarity,xp:reward?.xp??adventure.xp,items:reward?.items??adventure.items};
+    }
+  }
+}
 function startGuestTrip(guest){
   if(!GUEST_ADVENTURES.length)return;
   const available=GUEST_ADVENTURES.filter(a=>countOf(a.durationMs)&&(a.requires||[]).every(key=>state.guestWorld.unlocks.includes(key)));
   const events=available.filter(a=>a.event?.(state,guest));
-  const pool=events.length?events:available.filter(a=>!a.event&&guest.adventureRank&&a.rank===guest.adventureRank);
-  if(!pool.length)return;
-  const a=pick(pool);
-  state.guestJournals[guest.id].trip={id:a.id,name:a.name,durationMs:a.durationMs,leftMs:a.durationMs,
-    xp:countOf(a.xp),items:itemCounts(a.items)};
+  let adventure;
+  if(events.length)adventure=pick(events);
+  else{
+    const pool=available.filter(route=>!route.event&&guest.adventureRank&&route.rank===guest.adventureRank);
+    if(!pool.length)return;
+    adventure=guest.adventureRank==='F'?chooseFAdventure(pool):pick(pool);
+  }
+  if(!adventure)return;
+  state.guestJournals[guest.id].trip={id:adventure.id,...tripRecord(adventure),leftMs:adventure.durationMs,
+    xp:countOf(adventure.xp),items:itemCounts(adventure.items)};
 }
 function advanceGuestTrip(guest,ms){
   const journal=state.guestJournals[guest.id],trip=journal.trip;
@@ -1013,11 +1056,12 @@ function offerTripGifts(guest,journal,trip,gifts){
 }
 function welcomeBack(guest){
   const journal=state.guestJournals[guest.id],trip=journal.trip;
-  const adventure=trip&&GUEST_ADVENTURES.find(a=>a.id===trip.id);
+  const adventure=trip&&GUEST_ADVENTURES.find(a=>a.id===trip.id&&(!trip.placeId||
+    (a.placeId===trip.placeId&&(!a.rarity||a.rarity===trip.rarity))));
   if(trip){
     journal.trip=null;
     state.stats.adv++;
-    journal.recent.unshift({name:trip.name,durationMs:trip.durationMs});
+    journal.recent.unshift(tripRecord(trip));
     if(journal.recent.length>MAX_RECENT_TRIPS)journal.recent.pop();
     offerTripGifts(guest,journal,trip,adventure?.gifts||[]);
   }
