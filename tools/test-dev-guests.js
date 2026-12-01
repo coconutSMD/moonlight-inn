@@ -34,6 +34,7 @@ function finishedOpening(level = 1) {
 }
 
 const opening = game.start();
+assert.deepEqual(opening.affinity, { dodoring: 1, bami: 1 });
 game.advance(60000, true);
 assert.equal(opening.guests.length, 0);
 opening.discovered.push(dodoring.id);
@@ -59,8 +60,11 @@ assert.equal(single.seen[dodoring.name], 1);
 // An old 18-second visit keeps its five elapsed seconds when the minimum duration changes.
 const legacy = { ...stay, total: 18000, left: 13000 };
 delete legacy.characterId;
-const saved = game.load(JSON.stringify({ ...single, guests: [legacy, stay] }));
+const oldSave = { ...single, guests: [legacy, stay] };
+delete oldSave.affinity;
+const saved = game.load(JSON.stringify(oldSave));
 assert.deepEqual(saved.guests, [stay]);
+assert.deepEqual(saved.affinity, { dodoring: 1, bami: 1 });
 saved.nextGuest = saved.t + stay.left + 1000;
 game.advance(stay.left, true);
 assert.equal(saved.guests.length, 0);
@@ -72,6 +76,7 @@ roll = 0;
 game.advance(1000, false);
 assert.equal(saved.guests[0].characterId, dodoring.id);
 assert.equal(saved.guests[0].total - saved.guests[0].left, 0);
+assert.equal(saved.affinity.dodoring, 1);
 
 // A long stay tracks the entire absence, even beyond the six-hour game simulation limit.
 const long = finishedOpening();
@@ -107,8 +112,10 @@ assert.equal(game.spawnGuest(), false);
 assert.equal(draws, beforeFull);
 pair.nextGuest = Number.MAX_SAFE_INTEGER;
 game.advance(minute, false);
+pair.affinity.bami = 5;
 const restored = game.load(JSON.stringify(pair));
 assert.deepEqual(restored.discovered, ['dodoring', 'bami']);
+assert.deepEqual(restored.affinity, { dodoring: 1, bami: 5 });
 assert.deepEqual(restored.guests, pair.guests);
 assert.equal(restored.guests[1].total - restored.guests[1].left, minute);
 game.advance(4 * minute, true);
@@ -116,6 +123,10 @@ assert.equal(restored.guests.length, 0);
 assert.equal(game.checkIn(bami), true);
 assert.equal(restored.seen[bami.name], 2);
 assert.deepEqual(restored.discovered, ['dodoring', 'bami']);
+assert.equal(restored.affinity.bami, 5);
+
+const outsideRange = game.load(JSON.stringify({ ...pair, affinity: { dodoring: -1, bami: 8 } }));
+assert.deepEqual(outsideRange.affinity, { dodoring: 1, bami: 5 });
 
 const other = { id: 'test-guest', name: '테스트 손님',
   lodging: { ...dodoring.lodging, level: 2, weight: 3, requiresMeeting: false } };
