@@ -186,6 +186,8 @@ body.page #view .hcard,body.page #view .relic{background:#2a1d13}
 .guest-info{font-size:clamp(23px,4.4vmin,37px)}
 .guest-name{font:1em/1.1 SignHeading,sans-serif;overflow-wrap:anywhere}
 .activity{color:#ebdcc4;font-size:.65em;line-height:1.35;word-break:keep-all;overflow-wrap:anywhere}
+.activity-dots{white-space:nowrap}
+.activity-dots::after{content:attr(data-padding);visibility:hidden}
 .stay-time{border-left:1px solid #785b43;padding-left:clamp(8px,1.8vw,22px);font-variant-numeric:tabular-nums}
 .stay-label{font-size:clamp(12px,2vmin,16px);color:#d2b991;white-space:nowrap}
 .stay-value{color:#f5d294;font:500 clamp(21px,3.8vmin,32px)/1.1 Paperlogy,sans-serif}
@@ -783,7 +785,7 @@ const GUESTS=[
   stayActivities:[...STAY_ACTIVITIES,'렌치 닦는 중','나사 조이는 중','부품 정리 중'],
   lodging:{level:1,weight:1,tier:0,pay:0,food:0}}
 ];
-const ACTIVITY_MS=5000;
+const ACTIVITY_MS=5*60*1000;
 const LODGING_CHANCE=0.5, MIN_STAY_MINUTES=180, MAX_STAY_MINUTES=600;
 const EXTRA_SERVICE_CHANCES=[0.10,0.05,0.025,0.01,0.001,0.0001];
 const MAX_AFFINITY=5;
@@ -1257,6 +1259,10 @@ function makeStay(guest,visit){
 }
 function activitiesFor(characterId){
   return GUESTS.find(guest=>guest.id===characterId)?.stayActivities??STAY_ACTIVITIES;
+}
+function stayActivityAt(stay,elapsedMs){
+  const activities=activitiesFor(stay.characterId);
+  return activities[(stay.seed+Math.floor(elapsedMs/ACTIVITY_MS))%activities.length];
 }
 function formatStayTime(elapsedMs){
   const seconds=Math.max(0,Math.floor(elapsedMs/1000));
@@ -2004,7 +2010,8 @@ function guestCard(g){
   const portraitStyle=portrait?'background-image:url('+portrait.src+');background-size:'
     +portrait.columns*100+'% '+Math.ceil(portrait.frames/portrait.columns)*100+'%':'';
   return '<article class="guest" data-gid="'+g.id+'"><span class="guest-portrait" aria-hidden="true" style="'+portraitStyle+'"></span>'
-    +'<div class="guest-info"><h3 class="guest-name">'+esc(g.name)+'</h3><p class="activity"></p></div>'
+    +'<div class="guest-info"><h3 class="guest-name">'+esc(g.name)+'</h3>'
+    +'<p class="activity"><span class="activity-label"></span><span class="activity-dots" aria-hidden="true" data-padding="..">.</span></p></div>'
     +'<div class="stay-time"><span class="stay-label">'+ICO.clock+'머문 시간</span><span class="stay-value" role="timer"></span></div></article>';
 }
 function nextUnlocks(L){
@@ -2465,14 +2472,19 @@ function updateDyn(){
       const elapsed=g.total-g.left;
       const time=card.querySelector('.stay-value'),text=formatStayTime(elapsed);
       if(time.textContent!==text)time.textContent=text;
-      const activities=activitiesFor(g.characterId);
       const arriving=W?.cam.querySelector('[data-arriving="'+g.id+'"]');
       const service=g.service&&INN_SERVICES.find(s=>s.id===g.service.id);
       const inService=g.service&&(service?.activity||(service?.name?service.name+' 이용 중':'서비스 이용 중'));
       const waiting=g.wantsService&&!g.service&&g.kind==='service';
-      const activity=arriving?'입실하는 중':inService||(waiting?'서비스 자리 기다리는 중':activities[(g.seed+Math.floor(elapsed/ACTIVITY_MS))%activities.length]);
-      const label=card.querySelector('.activity');
+      const activity=arriving?'입실하는 중':inService||(waiting?'서비스 자리 기다리는 중':stayActivityAt(g,elapsed));
+      const label=card.querySelector('.activity-label');
       if(label.textContent!==activity)label.textContent=activity;
+      const dots=card.querySelector('.activity-dots');
+      const dotCount=1+Math.floor(elapsed/1000)%3;
+      if(dots.textContent.length!==dotCount){
+        dots.textContent='.'.repeat(dotCount);
+        dots.dataset.padding='.'.repeat(3-dotCount);
+      }
     }
     updateInnPortrait();
     const panelButton=$('#layer [data-act="upgrade"]');

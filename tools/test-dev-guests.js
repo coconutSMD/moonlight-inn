@@ -12,7 +12,7 @@ let queuedRolls = [];
 math.random = () => { draws++; return queuedRolls.length ? queuedRolls.shift() : roll; };
 const game = new Function('Math', logic + `
   return { GUESTS, GUEST_ADVENTURES, GUEST_ADVENTURE_RULES, GUEST_VISIT_RANK_WEIGHTS, GUEST_LEVEL_XP, INN_SERVICES, LODGING_SERVICE, formatTripReport,
-    checkIn, spawnGuest, extraServiceChance, completeGuestIntroduction, startGuestTrip, occupiedRooms, advance, formatStayTime, formatTripTime, activitiesFor,
+    checkIn, spawnGuest, extraServiceChance, completeGuestIntroduction, startGuestTrip, occupiedRooms, advance, formatStayTime, formatTripTime, activitiesFor, stayActivityAt,
     start() { state = newState(); return state; },
     load(raw) { state = parseSave(raw); return state; }
   };`)(math);
@@ -191,6 +191,16 @@ const dodoringActivities = game.activitiesFor(dodoring.id);
 assert.deepEqual(dodoringActivities.filter(line => !common.includes(line)), [
   '기사 제목 고민 중', '수첩에 소문 적는 중', '귀에 꽂은 연필 찾는 중', '명함 모서리 펴는 중', '인터뷰 질문 고르는 중'
 ]);
+for (const guest of [dodoring, bami]) {
+  const activities = game.activitiesFor(guest.id);
+  const stay = { characterId: guest.id, seed: activities.length - 1 };
+  for (const elapsed of [0, 5000, 5 * minute - 1]) {
+    assert.equal(game.stayActivityAt(stay, elapsed), activities[stay.seed]);
+  }
+  assert.equal(game.stayActivityAt(stay, 5 * minute), activities[0]);
+  assert.equal(game.stayActivityAt(stay, 10 * minute - 1), activities[0]);
+  assert.equal(game.stayActivityAt(stay, 10 * minute), activities[1]);
+}
 roll = 0.99;
 const locked = finishedOpening();
 prepareReturn(locked, dodoring);
