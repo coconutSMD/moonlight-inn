@@ -641,7 +641,7 @@ body.in-bami-debut #world .drift,body.in-bami-debut #world .grass,body.in-bami-d
   color:#412617;text-align:center;font:clamp(23px,3.1vmin,30px)/1.1 SignHeading,sans-serif
 }
 .opening-name{position:absolute;left:calc(var(--portrait) * .78);top:-14px;z-index:1;min-width:130px;padding:6px 20px 6px 27px}
-.opening-line{font:400 clamp(16px,2.5vmin,22px)/1.52 Paperlogy,sans-serif;word-break:normal;overflow-wrap:anywhere}
+.opening-line{font:400 clamp(16px,2.5vmin,22px)/1.52 Paperlogy,sans-serif;word-break:break-all;line-break:strict}
 .opening-next{position:absolute;right:31px;bottom:15px;color:#715133;font:15px SignHeading,sans-serif}
 .opening-speech:focus-visible{outline:0}.opening-speech:focus-visible .opening-next{text-decoration:underline}
 .field-entry{isolation:isolate;position:relative;max-width:240px;margin:0;padding:15px 18px 17px;color:#f8e7c4;text-align:center}
@@ -841,7 +841,7 @@ const DIALOGUE_PAUSE_MS=2000;
 const BAMI_CUES=[
   {id:'walk-in',walk:true,from:'edge',to:'beforeEntrance'},
   {id:'stop-at-tent',pose:'arrive',dir:'left',from:'beforeEntrance',to:'entrance',ms:540},
-  {id:'notice-tent',at:'entrance',text:'아니 이게 뭐야. 천막이 있잖아?'},
+  {id:'notice-tent',at:'entrance',text:'아니, 이게 뭐야? 천막이 있잖아?'},
   {id:'listen',at:'entrance',ms:DIALOGUE_PAUSE_MS},
   {id:'look-left',at:'entrance',pose:'depart',dir:'left',ms:540},
   {id:'inspect-around',walk:true,from:'entrance',to:'beforeLeft'},
@@ -852,20 +852,20 @@ const BAMI_CUES=[
   {id:'look-for-owner',pose:'arrive',dir:'right',frame:5,text:'주인이 없나?'},
   {id:'wait-for-owner',pose:'arrive',dir:'right',frame:5,ms:DIALOGUE_PAUSE_MS},
   {id:'face-owner',pose:'arrive',dir:'right',frames:[5,4,3,2],ms:740},
-  {id:'ask-owner',pose:'front',text:'당신이 이 곳의 주인인가?'},
-  {id:'appraise',pose:'front',text:'나쁘지 않은 천막이군'},
+  {id:'ask-owner',pose:'front',text:'당신이 이곳의 주인인가?'},
+  {id:'appraise',pose:'front',text:'나쁘지 않은 천막이군.'},
   {id:'turn-to-tent',pose:'depart',dir:'left',ms:620},
   {id:'study-tent',pose:'depart',dir:'left',frame:5,ms:850},
   {id:'turn-back-slowly',pose:'depart',dir:'left',frames:[5,4,3,2,1,0],ms:1100},
   {id:'name',pose:'front',text:'나는 바미라고 하네.'},
-  {id:'trade',pose:'front',text:'네이처마을의 유능한 수리공이지.'},
+  {id:'trade',pose:'front',text:'네이처 마을의 유능한 수리공이지.'},
   {id:'pause',pose:'front',ms:DIALOGUE_PAUSE_MS},
   {id:'offer-repair',pose:'front',text:'앞으로 언젠가는 수리가 필요하지 않겠어?'},
   {id:'hand-card',pose:'front',card:true,ms:1600},
-  {id:'keep-card',pose:'front',card:true,text:'잘 가지고 있으라고'},
-  {id:'equipment',pose:'front',text:'가끔 모험가들의 장비를 고치러 나올 때가 있는데'},
+  {id:'keep-card',pose:'front',card:true,text:'잘 가지고 있으라고.'},
+  {id:'equipment',pose:'front',text:'가끔 모험가들의 장비를 고치러 나올 때가 있는데,'},
   {id:'future-visits',pose:'front',text:'그때마다 신세 좀 지겠군.'},
-  {id:'goodbye',pose:'front',text:'그럼 이만'},
+  {id:'goodbye',pose:'front',text:'그럼 이만.'},
   {id:'turn-to-leave',pose:'depart',dir:'right',ms:540},
   {id:'leave',walk:true,dir:'right',from:'right',to:'edge'}
 ];
