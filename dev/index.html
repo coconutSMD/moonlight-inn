@@ -460,6 +460,21 @@ body.page #view.reading{
   max-inline-size:24em;font:400 18px/1.7 var(--book-serif);font-size:clamp(16px,calc(12px + 2.3cqi),23px);
   word-break:keep-all;overflow-wrap:anywhere;text-wrap:balance;
 }
+.book-tastes{display:grid;gap:9px;margin:clamp(14px,5cqi,25px) 0 0;padding:13px 0;border-block:1px solid #b59a728c}
+.book-tastes>div{display:grid;grid-template-columns:max-content repeat(3,minmax(0,1fr));align-items:baseline;gap:6px}
+.book-tastes dt,.book-travel h3{color:#62452c;font:700 clamp(14px,3.7cqi,17px)/1.45 var(--book-serif)}
+.book-tastes dd,.book-travel li,.book-travel p{font:400 clamp(13px,3.6cqi,16px)/1.5 var(--book-ui);word-break:keep-all;overflow-wrap:anywhere}
+.book-tastes dd{margin:0;text-align:center}
+.book-tastes .unknown,.book-travel p{color:#765d43}
+.book-travel{margin:15px 0 7px}.book-travel h3{margin:0 0 7px}
+.book-travel ol{margin:0;padding:0;list-style:none}
+.book-travel li{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:baseline;gap:8px;padding:4px 0}
+.book-travel li+li{border-top:1px dotted #bda27a}.book-travel li small{color:#6e5034;font-size:.9em}
+.book-reward{display:inline-flex;align-items:baseline;gap:.2em;max-width:100%}
+.book-reward-icon{align-self:flex-start;flex:none;width:1.2em;height:1.2em;margin-top:.15em}
+.book-reward-icon svg,.book-reward-icon img{display:block;width:100%;height:100%;object-fit:contain}
+.book-reward-icon img{image-rendering:pixelated}
+.book-reward-label{min-width:0}
 .book-village{display:flex;align-items:center;min-width:0;gap:.4em;font:700 clamp(13px,1.2vw,16px)/1.4 var(--book-serif);word-break:keep-all;overflow-wrap:anywhere}
 .book-village-seal{
   display:grid;place-items:center;flex:none;width:1.75em;height:1.75em;border:1px solid var(--mark-color);border-radius:50%;
@@ -537,7 +552,6 @@ body.page #view.reading{
   .book-page-head,.book-runhead{padding-bottom:6px}.book-folio b{font-size:17px}
   .book-name h2{font-size:30px}.book-botanic{width:29%;bottom:8%}
   .book-runhead{font-size:12px}
-  .book-intro{margin-bottom:80px}
   .book-marks{top:37px;right:0;gap:8px}
   .guestbook .book-mark{flex-direction:column;justify-content:center;gap:3px;min-height:62px;padding:6px 1px 6px 5px;font-size:10px}
   .book-mark .book-icon{width:14px;height:14px}.book-mark[aria-pressed=true]{transform:translateX(4px)}
@@ -747,7 +761,7 @@ const STAY_ACTIVITIES=[
   '하품하다 눈물 닦는 중'
 ];
 const GUESTS=[
- {id:'dodoring',number:1,name:'도도링',village:'네이처 마을',occupation:'기자',
+ {id:'dodoring',number:1,name:'도도링',village:'네이처 마을',occupation:'기자',adventureRank:'F',likes:[],dislikes:[],
   guide:{intro:'용감한 신입기자. 자신감과 열정은 이 숲에서 최강이다.'},
   stayActivities:[
     ...STAY_ACTIVITIES,
@@ -757,16 +771,36 @@ const GUESTS=[
     '명함 모서리 펴는 중',
     '인터뷰 질문 고르는 중'
   ],
-  lodging:{level:1,weight:1,requiresMeeting:true,tier:0,pay:0,food:0}},
- {id:'bami',number:2,name:'바미',village:'네이처 마을',occupation:'정비공',
+  lodging:{level:1,weight:1,tier:0,pay:0,food:0}},
+ {id:'bami',number:2,name:'바미',village:'네이처 마을',occupation:'정비공',adventureRank:'F',likes:[],dislikes:[],
   guide:{intro:'다른 누구와는 같이 일하지 못하는 성격이다. 같이 일하던 사람들이 모두 가시에 찔렸기 때문이다.'},
   stayActivities:[...STAY_ACTIVITIES,'렌치 닦는 중','나사 조이는 중','부품 정리 중'],
-  lodging:{level:1,weight:1,requiresMeeting:false,tier:0,pay:0,food:0}}
+  lodging:{level:1,weight:1,tier:0,pay:0,food:0}}
 ];
 const ACTIVITY_MS=5000;
-const MIN_STAY_MS=5*60000, MAX_STAY_MS=12*3600000;
+const LODGING_CHANCE=0.5, MIN_STAY_MINUTES=180, MAX_STAY_MINUTES=600;
+const EXTRA_SERVICE_CHANCES=[0.10,0.05,0.025,0.01,0.001,0.0001];
 const MAX_AFFINITY=5;
 const MAX_EVOLUTION=3;
+// Only approved adventures, services and cumulative XP thresholds (starting at level 2) go here.
+const GUEST_ADVENTURES=[], INN_SERVICES=[], GUEST_LEVEL_XP=[];
+const LODGING_SERVICE={id:'lodging',name:'숙박'};
+const GUEST_VISIT_RANK_WEIGHTS={F:1};
+// Relative service weights and service duration. The room has its own fixed clock.
+const GUEST_PREFERENCES={like:1.5,dislike:0.5,neutral:1};
+// Rank determines the rarity roll. Item ranges count independent draws at completion.
+const F_ADVENTURE_RULES={
+  일반:   {chance:55,   minutes:15,  xp:150,  itemRanges:{일반:[0,2]}},
+  희귀:   {chance:25,   minutes:30,  xp:200,  itemRanges:{일반:[0,3]}},
+  레어:   {chance:12,   minutes:50,  xp:250,  itemRanges:{일반:[1,3]}},
+  고급:   {chance:5,    minutes:60,  xp:300,  itemRanges:{일반:[1,4]}},
+  영웅:   {chance:2,    minutes:90,  xp:400,  itemRanges:{일반:[2,4]}},
+  전설:   {chance:0.75, minutes:180, xp:500,  itemRanges:{일반:[2,5],희귀:[0,1]}},
+  유니크: {chance:0.2,  minutes:300, xp:700,  itemRanges:{일반:[3,5],희귀:[1,2]}},
+  레전드: {chance:0.05, minutes:480, xp:1000, itemRanges:{일반:[4,6],희귀:[1,3],레어:[0,1]}}
+};
+const GUEST_ADVENTURE_RULES={F:F_ADVENTURE_RULES};
+const TASTE_SLOTS=3, MAX_RECENT_TRIPS=3;
 const DIALOGUE_PAUSE_MS=2000;
 const DODORING_CARD_CUES=[
  {id:'card'},
@@ -795,6 +829,20 @@ let state=null, SILENT=false;
 const rnd=(a,b)=>a+Math.random()*(b-a);
 const ri=(a,b)=>Math.floor(a+Math.random()*(b-a+1));
 const pick=a=>a[Math.floor(Math.random()*a.length)];
+function pickWeighted(rows,weightOf=row=>row.weight){
+  const weights=rows.map(row=>{
+    const weight=weightOf(row)??1;
+    return Number.isFinite(weight)&&weight>0?weight:0;
+  });
+  const total=weights.reduce((sum,weight)=>sum+weight,0);
+  if(!total)return;
+  const roll=Math.random()*total;
+  let upper=0;
+  for(let i=0;i<rows.length;i++){
+    upper+=weights[i];
+    if(roll<upper)return rows[i];
+  }
+}
 
 function newParty(m){return {members:m||[],zone:'forest',running:false,end:0,dur:0,auto:true,last:null};}
 function normalizeGuestLevels(saved,maxLevel=Number.MAX_SAFE_INTEGER){
@@ -808,6 +856,7 @@ function newState(){
   const s={v:1,t:0,gold:0,food:20,wood:12,herb:0,ore:0,inn:1,buildEnd:0,
     heroes:{},discovered:[],openingCue:'scenery',
     guestLevels:normalizeGuestLevels(),affinity:normalizeGuestLevels(),evolution:normalizeGuestLevels(),
+    guestJournals:guestJournalsFrom(),guestWorld:guestWorldFrom(),
     parties:[newParty()],guests:[],nextGuest:4000,gid:1,relics:[],seen:{},log:[],
     stats:{adv:0,guests:0,earned:0,pulls:0,great:0},lastSeen:Date.now()};
   return s;
@@ -899,20 +948,309 @@ function tryStart(p){
   p.running=true;p.dur=duration(p);p.end=state.t+p.dur;
   return true;
 }
-function canStay(s,guest){
-  return !s.openingCue&&s.guests.length<roomCap(s.inn)&&guest.lodging?.level<=s.inn
-    &&(!guest.lodging.requiresMeeting||s.discovered.includes(guest.id))
+function countOf(n){return Number.isSafeInteger(n)&&n>0?n:0;}
+function itemCounts(items){
+  return Object.fromEntries(Object.entries(items||{}).filter(([id,n])=>id&&!(id in Object.prototype)&&countOf(n)));
+}
+function savedKeys(keys){return Array.isArray(keys)?[...new Set(keys.filter(k=>typeof k==='string'&&k))]:[];}
+function validTrip(trip){return typeof trip?.name==='string'&&trip.name.trim()&&countOf(trip.durationMs);}
+function tripRecord(trip){
+  const record={name:trip.name,durationMs:trip.durationMs};
+  if(typeof trip.placeName==='string'&&trip.placeName.trim())record.placeName=trip.placeName;
+  if(Object.hasOwn(F_ADVENTURE_RULES,trip.rarity))record.rarity=trip.rarity;
+  if(record.rarity&&typeof trip.placeId==='string'&&trip.placeId){
+    record.placeId=trip.placeId;
+    if(typeof trip.regionId==='string'&&trip.regionId)record.regionId=trip.regionId;
+  }
+  if(trip.items){
+    record.xp=countOf(trip.xp);
+    record.items=itemCounts(trip.items);
+    const names=Object.keys(record.items).filter(id=>typeof trip.itemNames?.[id]==='string'&&trip.itemNames[id].trim());
+    if(names.length)record.itemNames=Object.fromEntries(names.map(id=>[id,trip.itemNames[id]]));
+  }
+  return record;
+}
+function lootTableFrom(loot){
+  const table={};
+  for(const [grade,rows] of Object.entries(loot||{})){
+    if(!Object.hasOwn(F_ADVENTURE_RULES,grade)||!Array.isArray(rows))continue;
+    table[grade]=[];
+    for(const row of rows){
+      if(typeof row?.id!=='string'||!row.id.trim()||row.id in Object.prototype)continue;
+      const amount=row.id==='gold'?countOf(row.amount):1;
+      const weight=row.weight??1;
+      if(!amount||!Number.isFinite(weight)||weight<=0)continue;
+      const name=typeof row.name==='string'&&row.name.trim()?row.name:RES_N[row.id]||row.id;
+      table[grade].push({id:row.id,name,amount,weight});
+    }
+  }
+  return table;
+}
+function activeTripFrom(trip){
+  if(!validTrip(trip)||typeof trip.id!=='string'||!Number.isFinite(trip.leftMs))return null;
+  const active={id:trip.id,...tripRecord(trip),leftMs:Math.max(0,Math.min(trip.durationMs,trip.leftMs))};
+  if(active.leftMs>0&&typeof trip.pendingLoot?.rank==='string'){
+    active.pendingLoot={rank:trip.pendingLoot.rank,table:lootTableFrom(trip.pendingLoot.table)};
+  }else if(!active.items){
+    active.xp=countOf(trip.xp);
+    active.items={};
+  }
+  return active;
+}
+function guestJournalsFrom(saved){
+  return Object.fromEntries(GUESTS.map(({id})=>{
+    const previous=saved?.[id],trip=previous?.trip;
+    const recent=Array.isArray(previous?.recent)?previous.recent.filter(validTrip).slice(0,MAX_RECENT_TRIPS).map(tripRecord):[];
+    const journal={xp:countOf(previous?.xp),items:itemCounts(previous?.items),known:savedKeys(previous?.known),recent,
+      trip:activeTripFrom(trip)};
+    if(!journal.trip&&typeof previous?.departureRarity==='string')journal.departureRarity=previous.departureRarity;
+    return [id,journal];
+  }));
+}
+function guestWorldFrom(saved){
+  const waiting=[];
+  for(const entry of Array.isArray(saved?.waiting)?saved.waiting:[]){
+    if(entry&&(entry.kind==='room'||entry.kind==='service')&&GUESTS.some(g=>g.id===entry.id)&&!waiting.some(row=>row.id===entry.id)){
+      waiting.push({id:entry.id,kind:entry.kind});
+    }
+  }
+  return {waiting,introduced:savedKeys(saved?.introduced),unlocks:savedKeys(saved?.unlocks),invitations:savedKeys(saved?.invitations),items:itemCounts(saved?.items)};
+}
+function hasMetGuest(s,guest){return s.guestWorld.introduced.includes(guest.id)&&s.discovered.includes(guest.id);}
+function occupiedRooms(s=state){return s.guests.filter(stay=>stay.kind!=='service').length;}
+function serviceHasSeat(s,service){
+  const capacity=typeof service.capacity==='function'?service.capacity(s):service.capacity;
+  return s.guests.filter(stay=>stay.left>0&&stay.service?.id===service.id).length<countOf(capacity);
+}
+function preferenceOf(guest,key){
+  if(guest.likes?.includes(key))return 'like';
+  if(guest.dislikes?.includes(key))return 'dislike';
+  return 'neutral';
+}
+function discoverPreference(guest,key,s=state){
+  const taste=preferenceOf(guest,key),known=s.guestJournals[guest.id].known;
+  if(taste!=='neutral'&&!known.includes(key))known.push(key);
+  return taste;
+}
+function companyTaste(s,guest){
+  let result='neutral';
+  for(const other of s.guests){
+    if(other.characterId===guest.id)continue;
+    const taste=preferenceOf(guest,'guest:'+other.characterId);
+    if(taste==='dislike')return taste;
+    if(taste==='like')result=taste;
+  }
+  return result;
+}
+function availableServices(s,guest){
+  return INN_SERVICES.filter(service=>countOf(service.durationMs)&&serviceHasSeat(s,service)
+    &&(!service.available||service.available(s,guest)));
+}
+function pickService(guest,options){
+  return pickWeighted(options,service=>GUEST_PREFERENCES[preferenceOf(guest,'service:'+service.id)]);
+}
+function preferenceDuration(ms,taste){return Math.max(1,Math.round(ms*GUEST_PREFERENCES[taste]));}
+function serviceDuration(guest,service){
+  const taste=preferenceOf(guest,'service:'+service.id);
+  const chance=service[taste]?.longChance??service.neutral?.longChance;
+  const long=countOf(service.longMs)>service.durationMs&&chance>0&&Math.random()<chance;
+  return preferenceDuration(long?service.longMs:service.durationMs,taste);
+}
+function extraServiceChance(step){
+  if(step<EXTRA_SERVICE_CHANCES.length)return EXTRA_SERVICE_CHANCES[step];
+  const last=EXTRA_SERVICE_CHANCES.length-1;
+  return EXTRA_SERVICE_CHANCES[last]*Math.pow(0.1,step-last);
+}
+function decideNextService(guest,stay,previous,s=state){
+  if(stay.company==='roomOnly'||stay.company==='lastService'){stay.wantsService=false;return;}
+  let chance=extraServiceChance(stay.extraRolls);
+  const taste=previous?preferenceOf(guest,'service:'+previous.id):'neutral';
+  if(taste==='dislike')chance*=0.5;
+  if(stay.kind!=='service'){
+    if(taste==='like')chance*=GUEST_PREFERENCES.like;
+    if(companyTaste(s,guest)==='like')chance*=GUEST_PREFERENCES.like;
+  }
+  stay.extraRolls++;
+  stay.wantsService=Math.random()<Math.min(1,chance);
+}
+function beginService(guest,stay,service){
+  const elapsed=stay.total-stay.left;
+  const duration=preferenceDuration(serviceDuration(guest,service),companyTaste(state,guest));
+  if(stay.kind==='service'){stay.left=duration;stay.total=elapsed+duration;}
+  stay.service={id:service.id,until:elapsed+Math.min(duration,stay.left)};
+  discoverPreference(guest,'service:'+service.id);
+  const fee=countOf(service.price);
+  if(fee)stay.serviceFees=(stay.serviceFees||0)+fee;
+  // Save the next decision now. A later meeting can cancel it before another fee is incurred.
+  decideNextService(guest,stay,service);
+}
+function startPlannedService(guest,stay){
+  if(!stay.wantsService||stay.service)return;
+  const next=pickService(guest,availableServices(state,guest));
+  if(next)beginService(guest,stay,next);
+}
+function reactToCompany(guest,stay,s=state){
+  const taste=companyTaste(s,guest);
+  if(taste==='neutral'||stay.company==='roomOnly'||stay.company==='lastService'||(taste==='like'&&stay.company==='like'))return;
+  if(taste==='dislike'){
+    stay.company=stay.kind==='service'?'lastService':'roomOnly';
+    stay.wantsService=false;
+    return;
+  }
+  if(stay.service){
+    const elapsed=stay.total-stay.left;
+    const remaining=preferenceDuration(stay.service.until-elapsed,taste);
+    if(stay.kind==='service'){stay.left=remaining;stay.total=elapsed+remaining;}
+    stay.service.until=elapsed+Math.min(remaining,stay.left);
+  }
+  stay.company='like';
+}
+function updateGuestGrowth(s,guest){
+  const xp=s.guestJournals[guest.id].xp;
+  let level=s.guestLevels[guest.id];
+  while(countOf(GUEST_LEVEL_XP[level-1])&&xp>=GUEST_LEVEL_XP[level-1])level++;
+  s.guestLevels[guest.id]=level;
+  let stars=s.evolution[guest.id];
+  while(stars<MAX_EVOLUTION){
+    const threshold=guest.evolutionAt?.[stars-1];
+    if(!threshold||!(level>=threshold.level&&s.affinity[guest.id]>=threshold.hearts))break;
+    stars++;
+  }
+  s.evolution[guest.id]=stars;
+}
+function chooseGuestAdventure(adventures,rank,journal){
+  const rules=GUEST_ADVENTURE_RULES[rank]||{};
+  const rarity=Object.hasOwn(rules,journal.departureRarity)?journal.departureRarity:pickWeighted(Object.keys(rules),key=>rules[key].chance);
+  if(!rarity)return;
+  const places=new Map();
+  for(const route of adventures){
+    if(!route.placeId||route.rarity!==rarity)continue;
+    const key=JSON.stringify([route.regionId,route.placeId]);
+    if(!places.has(key))places.set(key,{routes:[]});
+    const place=places.get(key);
+    if(route.placeWeight!==undefined)place.weight=route.placeWeight;
+    place.routes.push(route);
+  }
+  const place=pickWeighted([...places.values()]);
+  if(!place){journal.departureRarity=rarity;return;}
+  const route=pick(place.routes);
+  return {id:route.id,name:route.name,placeName:route.placeName,regionId:route.regionId,placeId:route.placeId,
+    rarity,durationMs:rules[rarity].minutes*60000,pendingLoot:{rank,table:route.loot}};
+}
+function startGuestTrip(guest){
+  const journal=state.guestJournals[guest.id];
+  if(!GUEST_ADVENTURES.length||!hasMetGuest(state,guest)||journal.trip||state.guests.some(stay=>stay.characterId===guest.id))return;
+  const available=GUEST_ADVENTURES.filter(a=>(a.requires||[]).every(key=>state.guestWorld.unlocks.includes(key)));
+  const events=available.filter(a=>countOf(a.durationMs)&&a.event?.(state,guest));
+  let adventure;
+  if(events.length)adventure=pick(events);
+  else{
+    const pool=available.filter(route=>!route.event&&guest.adventureRank&&route.rank===guest.adventureRank);
+    if(!pool.length)return;
+    adventure=chooseGuestAdventure(pool,guest.adventureRank,journal);
+  }
+  if(!adventure)return;
+  journal.trip=activeTripFrom({...adventure,leftMs:adventure.durationMs});
+  if(journal.trip)delete journal.departureRarity;
+}
+function resolveGuestLoot(trip){
+  const {rank,table}=trip.pendingLoot;
+  const rule=GUEST_ADVENTURE_RULES[rank]?.[trip.rarity];
+  trip.xp=countOf(rule?.xp);
+  trip.items={};
+  const names={};
+  const draws=Object.entries(rule?.itemRanges||{}).map(([grade,[min,max]])=>[grade,ri(min,max)]);
+  for(const [grade,count] of draws){
+    const pool=table[grade];
+    if(!pool?.length)continue;
+    for(let i=0;i<count;i++){
+      const item=pickWeighted(pool);
+      trip.items[item.id]=(trip.items[item.id]||0)+item.amount;
+      if(item.id!=='gold')names[item.id]=item.name;
+    }
+  }
+  if(Object.keys(names).length)trip.itemNames=names;
+  delete trip.pendingLoot;
+}
+function advanceGuestTrip(guest,ms){
+  const journal=state.guestJournals[guest.id],trip=journal.trip;
+  if(!trip||trip.leftMs<=0||!hasMetGuest(state,guest))return;
+  trip.leftMs=Math.max(0,trip.leftMs-ms);
+  if(trip.leftMs>0)return;
+  if(trip.pendingLoot)resolveGuestLoot(trip);
+  journal.xp+=trip.xp;
+  for(const [id,n] of Object.entries(trip.items))journal.items[id]=(journal.items[id]||0)+n;
+  updateGuestGrowth(state,guest);
+}
+function offerTripGifts(guest,journal,trip,gifts){
+  const remaining={...trip.items};
+  for(const gift of gifts){
+    const owned=journal.items[gift.item]||0;
+    const eligible=gift.item==='gold'?owned:Math.min(owned,remaining[gift.item]||0);
+    const amount=Math.min(eligible,countOf(gift.amount));
+    const chance=gift.chanceByHeart?.[state.affinity[guest.id]-1]||0;
+    if(amount<=0||chance<=0||Math.random()>=chance)continue;
+    journal.items[gift.item]-=amount;
+    if(gift.item!=='gold')remaining[gift.item]-=amount;
+    if(RES.includes(gift.item))state[gift.item]+=amount;
+    else state.guestWorld.items[gift.item]=(state.guestWorld.items[gift.item]||0)+amount;
+    if(gift.item==='gold')state.stats.earned+=amount;
+    log(guest.name+'의 모험 선물 · '+(gift.name||RES_N[gift.item]||gift.item)+' × '+amount,'info',true);
+  }
+}
+function welcomeBack(guest){
+  const journal=state.guestJournals[guest.id],trip=journal.trip;
+  if(trip?.leftMs!==0)return;
+  const adventure=GUEST_ADVENTURES.find(a=>a.id===trip.id&&(!trip.regionId||a.regionId===trip.regionId)&&
+    (!trip.placeId||(a.placeId===trip.placeId&&(!a.rarity||a.rarity===trip.rarity))));
+  journal.trip=null;
+  state.stats.adv++;
+  journal.recent.unshift(tripRecord(trip));
+  if(journal.recent.length>MAX_RECENT_TRIPS)journal.recent.pop();
+  offerTripGifts(guest,journal,trip,adventure?.gifts||[]);
+  for(const unlock of [...(guest.onReturn||[]),...(adventure?.onReturn||[])]){
+    const key=unlock.kind+':'+unlock.id;
+    if(state.guestWorld.unlocks.includes(key)||!unlock.when?.(state,guest,trip))continue;
+    state.guestWorld.unlocks.push(key);
+    if(unlock.kind==='guest'&&!state.guestWorld.introduced.includes(unlock.id)&&!state.guestWorld.invitations.includes(unlock.id))state.guestWorld.invitations.push(unlock.id);
+    log(guest.name+'의 소식 · '+unlock.name,'info',true);
+  }
+}
+function formatTripTime(ms){
+  const minutes=Math.floor(ms/60000),hours=Math.floor(minutes/60);
+  if(!hours)return minutes?minutes+'분':'1분 미만';
+  return hours+'시간'+(minutes%60?' '+minutes%60+'분':'');
+}
+function formatTripReport(trip,renderLabel=text=>text){
+  const place=renderLabel((trip.placeName||trip.name)+(trip.rarity?'('+trip.rarity+')':''));
+  if(!trip.items)return place;
+  const gold=trip.items.gold||0;
+  const rewards=[];
+  for(const [id,n] of Object.entries(trip.items)){
+    if(id==='gold')continue;
+    const name=trip.itemNames?.[id]||RES_N[id]||(Object.hasOwn(F_ADVENTURE_RULES,id)?id+' 아이템':id);
+    const label=gold&&n===1?name:name+' '+n.toLocaleString('ko-KR')+'개';
+    rewards.push(renderLabel(label,id));
+  }
+  if(gold)rewards.push(renderLabel('골드 '+gold.toLocaleString('ko-KR')+'원','gold'));
+  let result;
+  if(rewards.length)result=rewards.join(', ')+(gold?'을':'를')+' 획득했다.';
+  else if(trip.xp)result=renderLabel('경험치 '+trip.xp.toLocaleString('ko-KR')+'점을 획득했다.');
+  else result='빈손으로 돌아왔다.';
+  return place+' - '+result;
+}
+function canVisit(s,guest){
+  return !s.openingCue&&hasMetGuest(s,guest)&&guest.lodging?.level<=s.inn
+    &&(!guest.lodging.byInvitation||s.guestWorld.unlocks.includes('guest:'+guest.id))
+    &&(guest.lodging.requires||[]).every(key=>s.guestWorld.unlocks.includes(key))
     &&!s.guests.some(stay=>stay.characterId===guest.id);
 }
 function makeStay(guest,visit){
-  const {tier,pay,food}=guest.lodging;
+  const {tier=0,pay=0,food=0}=guest.lodging;
   return {...visit,characterId:guest.id,name:guest.name,tier,pay,food};
 }
 function activitiesFor(characterId){
   return GUESTS.find(guest=>guest.id===characterId)?.stayActivities??STAY_ACTIVITIES;
-}
-function stayDuration(ms=MIN_STAY_MS){
-  return Math.max(MIN_STAY_MS,Math.min(MAX_STAY_MS,ms));
 }
 function formatStayTime(elapsedMs){
   const seconds=Math.max(0,Math.floor(elapsedMs/1000));
@@ -921,37 +1259,130 @@ function formatStayTime(elapsedMs){
 function discoverGuest(s,id){
   if(!s.discovered.includes(id))s.discovered.push(id);
 }
-function checkIn(guest){
-  if(!canStay(state,guest))return false;
-  const total=stayDuration(guest.lodging.stayMs);
-  const seed=ri(0,activitiesFor(guest.id).length-1);
-  state.guests.push(makeStay(guest,{id:state.gid++,total,left:total,seed}));
+// Called by the individual first-appearance event after its last scene.
+function completeGuestIntroduction(guest,firstService){
+  if(state.guestWorld.introduced.includes(guest.id))return;
   discoverGuest(state,guest.id);
+  state.guestWorld.introduced.push(guest.id);
+  state.guestWorld.invitations=state.guestWorld.invitations.filter(id=>id!==guest.id);
+  if(!firstService||!checkIn(guest,firstService,true))startGuestTrip(guest);
+}
+function checkIn(guest,service=LODGING_SERVICE,firstVisit=false){
+  const trip=state.guestJournals[guest.id]?.trip;
+  const ready = firstVisit ? !trip : trip?.leftMs===0;
+  if(!ready||!canVisit(state,guest))return false;
+  const lodging=service===LODGING_SERVICE;
+  const waiting=state.guestWorld.waiting.find(entry=>entry.id===guest.id);
+  if(waiting&&waiting.kind!==(lodging?'room':'service'))return false;
+  if(lodging?occupiedRooms()>=roomCap():!availableServices(state,guest).includes(service))return false;
+  const total=lodging?ri(MIN_STAY_MINUTES,MAX_STAY_MINUTES)*60000:0;
+  const seed=ri(0,activitiesFor(guest.id).length-1);
+  const stay=makeStay(guest,{id:state.gid++,total,left:total,seed,extraRolls:0,wantsService:false});
+  if(!lodging)stay.kind='service';
+  state.guests.push(stay);
+  if(waiting)state.guestWorld.waiting.splice(state.guestWorld.waiting.indexOf(waiting),1);
+  for(const resident of state.guests){
+    if(resident===stay)continue;
+    const other=GUESTS.find(g=>g.id===resident.characterId);
+    discoverPreference(guest,'guest:'+other.id);
+    if(discoverPreference(other,'guest:'+guest.id)!=='neutral')reactToCompany(other,resident);
+  }
+  reactToCompany(guest,stay);
   const first=!state.seen[guest.name];
   state.seen[guest.name]=(state.seen[guest.name]||0)+1;
+  updateGuestGrowth(state,guest);
+  if(trip)welcomeBack(guest);
+  if(lodging){
+    discoverPreference(guest,'service:'+LODGING_SERVICE.id);
+    decideNextService(guest,stay);
+    startPlannedService(guest,stay);
+  }else beginService(guest,stay,service);
   if(first&&guest.lodging.tier>=1)log("새로운 손님 '"+guest.name+"'이(가) 여관을 찾아왔다.",'guest',true);
+  finishVisits();
   return true;
 }
-function spawnGuest(){
-  const pool=GUESTS.filter(g=>g.lodging?.weight>0&&canStay(state,g));
-  if(!pool.length)return false;
-  let draw=Math.random()*pool.reduce((sum,g)=>sum+g.lodging.weight,0);
-  for(const guest of pool){
-    if(draw<guest.lodging.weight)return checkIn(guest);
-    draw-=guest.lodging.weight;
+function admitWaitingGuests(){
+  let arrived=false;
+  const waiting=state.guestWorld.waiting;
+  for(const entry of waiting.slice()){
+    const guest=GUESTS.find(g=>g.id===entry.id);
+    if(!canVisit(state,guest)||state.guestJournals[guest.id].trip?.leftMs!==0)continue;
+    const service=entry.kind==='room'?LODGING_SERVICE:pickService(guest,availableServices(state,guest));
+    if(!service||!checkIn(guest,service))continue;
+    arrived=true;
   }
-  return false;
+  return arrived;
+}
+function spawnGuest(){
+  const byRank=new Map(),waiting=state.guestWorld.waiting;
+  for(const guest of GUESTS){
+    const rank=guest.adventureRank;
+    if(!(GUEST_VISIT_RANK_WEIGHTS[rank]>0)||!(guest.lodging?.weight>0))continue;
+    if(state.guestJournals[guest.id]?.trip?.leftMs!==0||!canVisit(state,guest)||waiting.some(row=>row.id===guest.id))continue;
+    if(!byRank.has(rank))byRank.set(rank,[]);
+    byRank.get(rank).push(guest);
+  }
+  const rank=pickWeighted([...byRank.keys()],key=>GUEST_VISIT_RANK_WEIGHTS[key]);
+  if(rank){
+    const guest=pickWeighted(byRank.get(rank),g=>g.lodging.weight);
+    waiting.push({id:guest.id,kind:Math.random()<LODGING_CHANCE?'room':'service'});
+  }
+  return admitWaitingGuests();
 }
 function serve(g){
+  const fees=countOf(g.serviceFees);
+  state.gold+=fees;state.stats.earned+=fees;
+  state.stats.guests++;
+  if(g.kind==='service'&&!g.usedRoom)return;
   let pay=g.pay*tipMult();
   if(state.food>=g.food)state.food-=g.food;else{pay*=0.5;state.food=0;}
-  pay=Math.round(pay);state.gold+=pay;state.stats.earned+=pay;state.stats.guests++;
+  pay=Math.round(pay);state.gold+=pay;state.stats.earned+=pay;
   if(g.tier>=2&&Math.random()<0.0008*(g.tier-1)){
     const fake={fx:0};void fake;
     grantRelic(ZONES[Math.min(ZONES.length-1,Math.max(0,g.tier-2))]);
   }else if(g.tier>=1&&Math.random()<0.03){
     const k=pick(['wood','herb','ore','food']),n=ri(2,4)*(g.tier+1);
     state[k]+=n;log(g.name+"이(가) 선물을 두고 갔다: "+RES_N[k]+' +'+n,'guest',false);
+  }
+}
+function finishVisits(){
+  for(let i=state.guests.length-1;i>=0;i--){
+    const stay=state.guests[i];
+    if(stay.left>0||(stay.kind==='service'&&stay.wantsService))continue;
+    state.guests.splice(i,1);
+    serve(stay);
+    startGuestTrip(GUESTS.find(guest=>guest.id===stay.characterId));
+  }
+}
+function fillGuestPlaces(){
+  if(state.guestWorld.waiting.length)admitWaitingGuests();
+  for(const stay of state.guests){
+    if(stay.wantsService&&!stay.service)startPlannedService(GUESTS.find(guest=>guest.id===stay.characterId),stay);
+  }
+}
+function advanceGuests(ms,arrivalDue=false){
+  finishVisits();
+  fillGuestPlaces();
+  // Advance to each checkout or service end so online and offline visits free their seats at the same instant.
+  while(ms>0){
+    let dt=ms;
+    for(const stay of state.guests){
+      if(stay.kind!=='service'||stay.service)dt=Math.min(dt,stay.left);
+      if(stay.service)dt=Math.min(dt,stay.service.until-(stay.total-stay.left));
+    }
+    for(const guest of GUESTS){
+      advanceGuestTrip(guest,dt);
+      if(guest.evolutionAt?.length&&state.evolution[guest.id]<MAX_EVOLUTION)updateGuestGrowth(state,guest);
+    }
+    for(const stay of state.guests){
+      if(stay.kind==='service'&&!stay.service)stay.total+=dt;
+      else stay.left-=dt;
+      if(stay.service&&stay.total-stay.left>=stay.service.until)delete stay.service;
+    }
+    ms-=dt;
+    finishVisits();
+    // At a shared boundary, meet the scheduled visitor before starting an approved extra service.
+    if(ms>0||!arrivalDue)fillGuestPlaces();
   }
 }
 function step(dt){
@@ -961,25 +1392,25 @@ function step(dt){
     if(p.running&&state.t>=p.end)finishParty(p,i);
     if(!p.running&&p.auto)tryStart(p);
   });
-  for(let i=state.guests.length-1;i>=0;i--){
-    const g=state.guests[i];g.left-=dt;
-    if(g.left<=0){state.guests.splice(i,1);serve(g);}
-  }
-  if(!state.openingCue&&state.t>=state.nextGuest){
-    const arrived=state.guests.length<roomCap()&&spawnGuest();
+  const arrivalDue=!state.openingCue&&state.t>=state.nextGuest;
+  advanceGuests(dt,arrivalDue);
+  if(arrivalDue){
+    // A newly added or unlocked destination can serve guests who already left the inn.
+    if(GUEST_ADVENTURES.length)for(const guest of GUESTS)startGuestTrip(guest);
+    const arrived=spawnGuest();
+    fillGuestPlaces();
     state.nextGuest=state.t+spawnInterval()*(arrived?rnd(0.8,1.2):1);
   }
 }
 function snapshot(){return {gold:state.gold,food:state.food,wood:state.wood,herb:state.herb,ore:state.ore,adv:state.stats.adv,guests:state.stats.guests,relics:state.relics.length,ms:0};}
 function advance(ms,offline){
-  // Guests already in a room also age during the part of an absence outside the simulation window.
-  if(ms>MAX_OFF){
-    const extra=ms-MAX_OFF;
-    for(const guest of state.guests)guest.left=Math.max(0,guest.left-extra);
-    ms=MAX_OFF;
-  }
   const before=snapshot();
   SILENT=!!offline;
+  // Existing stays and journeys keep real elapsed time even beyond the inn simulation window.
+  if(ms>MAX_OFF){
+    advanceGuests(ms-MAX_OFF);
+    ms=MAX_OFF;
+  }
   const stepMs=ms>600000?2000:1000;
   let left=ms;
   while(left>0){const d=Math.min(stepMs,left);step(d);left-=d;}
@@ -1070,18 +1501,54 @@ function restoreStays(s){
   s.guests=[];
   s.gid=Number.isSafeInteger(s.gid)&&s.gid>0?s.gid:1;
   for(const stay of saved){
-    if(!stay||!Number.isFinite(stay.total)||!Number.isFinite(stay.left)||stay.total<=0||stay.left<=0)continue;
+    if(!stay||!Number.isFinite(stay.total)||!Number.isFinite(stay.left)||stay.total<=0||stay.left<0)continue;
     // Older saves identified the character by name.
     const guest=GUESTS.find(g=>stay.characterId?g.id===stay.characterId:g.name===stay.name);
-    if(!guest||!canStay(s,guest))continue;
-    const total=stayDuration(stay.total);
+    if(!guest?.lodging||s.openingCue||s.guestJournals[guest.id].trip||s.guests.some(other=>other.characterId===guest.id))continue;
+    const reservation=stay.service;
+    const hasReservation=typeof reservation?.id==='string'&&reservation.id.length>0&&Number.isFinite(reservation.until);
+    const serviceOnly=stay.kind==='service';
+    // Existing reservations and their bills survive later changes to the service catalogue.
+    const betweenServices=serviceOnly&&!hasReservation&&stay.left===0&&typeof stay.wantsService==='boolean';
+    if(serviceOnly?(!hasReservation&&!betweenServices):occupiedRooms(s)>=roomCap(s.inn))continue;
+    // Keep existing bookings, including pre-update stays of five minutes to twelve hours.
+    const total=!serviceOnly&&stay.extraRolls==null?Math.max(5*60000,Math.min(12*3600000,stay.total)):stay.total;
     const elapsed=Math.max(0,stay.total-stay.left);
-    if(elapsed>=total)continue;
+    if(elapsed>=total&&!betweenServices)continue;
     const id=Number.isSafeInteger(stay.id)&&stay.id>0&&!s.guests.some(g=>g.id===stay.id)?stay.id:s.gid;
     const seed=Number.isSafeInteger(stay.seed)&&stay.seed>=0?stay.seed:0;
-    s.guests.push(makeStay(guest,{id,total,left:total-elapsed,seed}));
-    discoverGuest(s,guest.id);
+    const restored=makeStay(guest,{id,total,left:total-elapsed,seed});
+    for(const key of ['pay','food','tier']){
+      if(Number.isSafeInteger(stay[key])&&stay[key]>=0)restored[key]=stay[key];
+    }
+    if(Number.isSafeInteger(stay.extraRolls)&&stay.extraRolls>=0&&typeof stay.wantsService==='boolean'){
+      restored.extraRolls=stay.extraRolls;
+      restored.wantsService=stay.wantsService;
+    }
+    if(countOf(stay.serviceFees))restored.serviceFees=stay.serviceFees;
+    if(['like','roomOnly','lastService'].includes(stay.company))restored.company=stay.company;
+    if(serviceOnly)restored.kind='service';
+    if(serviceOnly&&stay.usedRoom===true)restored.usedRoom=true;
+    if(hasReservation&&(serviceOnly||reservation.until>elapsed)){
+      restored.service={id:reservation.id,until:serviceOnly?total:Math.min(total,reservation.until)};
+      discoverPreference(guest,'service:'+reservation.id,s);
+    }
+    for(const resident of s.guests){
+      discoverPreference(guest,'guest:'+resident.characterId,s);
+      discoverPreference(GUESTS.find(g=>g.id===resident.characterId),'guest:'+guest.id,s);
+    }
+    s.guests.push(restored);
     s.gid=Math.max(s.gid,id+1);
+  }
+  // A pre-preferences save may already contain an overlapping pair.
+  for(const stay of s.guests){
+    const guest=GUESTS.find(entry=>entry.id===stay.characterId);
+    reactToCompany(guest,stay,s);
+    if(stay.extraRolls==null){
+      stay.extraRolls=0;
+      decideNextService(guest,stay,stay.service,s);
+    }
+    if(stay.company==='roomOnly'||stay.company==='lastService')stay.wantsService=false;
   }
 }
 function normalize(s){
@@ -1090,17 +1557,28 @@ function normalize(s){
   s.guestLevels=normalizeGuestLevels(s.guestLevels);
   s.affinity=normalizeGuestLevels(s.affinity,MAX_AFFINITY);
   s.evolution=normalizeGuestLevels(s.evolution,MAX_EVOLUTION);
+  s.guestJournals=guestJournalsFrom(s.guestJournals);
+  // Only Dodoring had an authored debut in saves made before event completion was tracked.
+  const oldOpeningComplete=!Object.hasOwn(s.guestWorld||{},'introduced')&&s.discovered.includes('dodoring')&&
+    (s.openingCue===''||(s.openingCue==null&&s.seen?.['도도링']>0));
+  s.guestWorld=guestWorldFrom(s.guestWorld);
+  if(oldOpeningComplete)s.guestWorld.introduced.push('dodoring');
+  for(const guest of GUESTS)updateGuestGrowth(s,guest);
   // Older saves may still be on the second part of the quiet beat by the tent.
   if(s.openingCue==='turn-front')s.openingCue='quiet';
   const atOrAfterCard=DODORING_CARD_CUES.some(cue=>cue.id===s.openingCue);
   if(s.discovered.includes('dodoring')){
-    if(!atOrAfterCard)s.openingCue='';
+    if(!atOrAfterCard)s.openingCue=s.guestWorld.introduced.includes('dodoring')?'':'card';
   }else if(typeof s.openingCue!=='string'||!s.openingCue||atOrAfterCard){
     s.openingCue='scenery';
   }
   s.t=s.t||0;s.inn=Math.max(1,Math.min(MAX_INN,s.inn||1));
   s.buildEnd=s.inn===1&&Number.isFinite(s.buildEnd)&&s.buildEnd>0?Math.min(s.buildEnd,s.t+FIRST_BUILD_MS):0;
   restoreStays(s);
+  s.guestWorld.waiting=s.guestWorld.waiting.filter(entry=>{
+    const guest=GUESTS.find(g=>g.id===entry.id);
+    return hasMetGuest(s,guest)&&s.guestJournals[entry.id].trip?.leftMs===0&&!s.guests.some(stay=>stay.characterId===entry.id);
+  });
   s.relics=(s.relics||[]).filter(id=>RELIC[id]);
   s.seen=s.seen||{};
   for(const name of Object.keys(s.seen))if(!lodgingGuestNames.has(name))delete s.seen[name];
@@ -1175,7 +1653,7 @@ function innArtSize(level){
 // Pages shares localStorage across paths. Keep hosted developer progress separate.
 const storageKey=location.pathname.startsWith('/moonlight-inn/dev/')?'dev:'+KEY:KEY;
 // Bump on every published update; matches the GitHub release tag (v + this).
-const GAME_VERSION='2.8';
+const GAME_VERSION='2.9';
 // ===== WORLD DATA START =====
 // tools/prep-art.py 가 만든 값. 손으로 고치지 말고 도구를 다시 돌린다.
 const WORLD={"phases":{"dawn":{"bg":"img/sky/dawn/bg.webp","top":"#10172e","moon":{"src":"img/sky/dawn/moon.webp","w":96,"h":96},"stars":[{"src":"img/sky/dawn/star-1.webp","x":167,"y":169,"w":12,"h":12},{"src":"img/sky/dawn/star-2.webp","x":276,"y":356,"w":12,"h":12},{"src":"img/sky/dawn/star-3.webp","x":526,"y":185,"w":12,"h":12},{"src":"img/sky/dawn/star-4.webp","x":730,"y":112,"w":12,"h":12},{"src":"img/sky/dawn/star-5.webp","x":995,"y":199,"w":12,"h":12},{"src":"img/sky/dawn/star-6.webp","x":1104,"y":324,"w":12,"h":12},{"src":"img/sky/dawn/star-7.webp","x":416,"y":450,"w":12,"h":12},{"src":"img/sky/dawn/star-8.webp","x":1229,"y":246,"w":12,"h":12},{"src":"img/sky/dawn/star-9.webp","x":599,"y":379,"w":12,"h":12},{"src":"img/sky/dawn/star-10.webp","x":850,"y":214,"w":12,"h":12},{"src":"img/sky/dawn/star-11.webp","x":438,"y":128,"w":12,"h":12},{"src":"img/sky/dawn/star-12.webp","x":90,"y":315,"w":12,"h":12},{"src":"img/sky/dawn/star-13.webp","x":896,"y":450,"w":12,"h":12},{"src":"img/sky/dawn/star-14.webp","x":712,"y":293,"w":12,"h":12},{"src":"img/sky/dawn/star-15.webp","x":1147,"y":120,"w":12,"h":12}],"clouds":[{"src":"img/sky/dawn/cloud-1.webp","x":74,"y":286,"w":352,"h":48},{"src":"img/sky/dawn/cloud-2.webp","x":871,"y":483,"w":352,"h":48},{"src":"img/sky/dawn/cloud-3.webp","x":48,"y":509,"w":352,"h":48},{"src":"img/sky/dawn/cloud-4.webp","x":337,"y":543,"w":352,"h":48}],"cloudOp":1},"daybreak":{"bg":"img/sky/daybreak/bg.webp","top":"#64799f","glow":{"src":"img/sky/daybreak/glow.webp","op":1},"sun":{"src":"img/sky/daybreak/sun.webp","w":96,"h":96},"stars":[],"clouds":[{"src":"img/sky/daybreak/cloud-1.webp","x":73,"y":152,"w":384,"h":64},{"src":"img/sky/daybreak/cloud-2.webp","x":742,"y":196,"w":384,"h":64},{"src":"img/sky/daybreak/cloud-3.webp","x":33,"y":501,"w":384,"h":64},{"src":"img/sky/daybreak/cloud-4.webp","x":136,"y":523,"w":384,"h":64},{"src":"img/sky/daybreak/cloud-5.webp","x":741,"y":466,"w":384,"h":64},{"src":"img/sky/daybreak/cloud-6.webp","x":991,"y":493,"w":384,"h":64}],"cloudOp":1},"morning":{"bg":"img/sky/morning/bg.webp","top":"#67a9d1","glow":{"src":"img/sky/morning/glow.webp","op":1},"sun":{"src":"img/sky/morning/sun.webp","w":96,"h":96},"stars":[],"clouds":[{"src":"img/sky/morning/cloud-1.webp","x":91,"y":80,"w":384,"h":96},{"src":"img/sky/morning/cloud-2.webp","x":-37,"y":391,"w":384,"h":96},{"src":"img/sky/morning/cloud-3.webp","x":688,"y":161,"w":384,"h":96},{"src":"img/sky/morning/cloud-4.webp","x":939,"y":317,"w":384,"h":96},{"src":"img/sky/morning/cloud-5.webp","x":425,"y":456,"w":384,"h":96}],"cloudOp":1},"noon":{"bg":"img/sky/noon/bg.webp","top":"#397fb7","glow":{"src":"img/sky/noon/glow.webp","op":1},"sun":{"src":"img/sky/noon/sun.webp","w":96,"h":96},"stars":[],"clouds":[{"src":"img/sky/noon/cloud-1.webp","x":6,"y":207,"w":384,"h":160},{"src":"img/sky/noon/cloud-2.webp","x":92,"y":295,"w":384,"h":96},{"src":"img/sky/noon/cloud-3.webp","x":377,"y":55,"w":384,"h":96},{"src":"img/sky/noon/cloud-4.webp","x":866,"y":298,"w":384,"h":136},{"src":"img/sky/noon/cloud-5.webp","x":669,"y":448,"w":384,"h":96}],"cloudOp":1},"sunset":{"bg":"img/sky/sunset/bg.webp","top":"#534e87","glow":{"src":"img/sky/sunset/glow.webp","op":1},"afterglow":{"src":"img/sky/sunset/afterglow.webp","op":1},"sun":{"src":"img/sky/sunset/sun.webp","w":96,"h":96},"stars":[],"clouds":[{"src":"img/sky/sunset/cloud-1.webp","x":72,"y":107,"w":384,"h":96},{"src":"img/sky/sunset/cloud-2.webp","x":15,"y":264,"w":496,"h":96},{"src":"img/sky/sunset/cloud-3.webp","x":257,"y":326,"w":384,"h":96},{"src":"img/sky/sunset/cloud-4.webp","x":778,"y":146,"w":384,"h":96},{"src":"img/sky/sunset/cloud-5.webp","x":803,"y":483,"w":384,"h":96},{"src":"img/sky/sunset/cloud-6.webp","x":102,"y":507,"w":384,"h":96}],"cloudOp":1},"evening":{"bg":"img/sky/evening/bg.webp","top":"#28294e","glow":{"src":"img/sky/evening/glow.webp","op":1},"moon":{"src":"img/sky/evening/moon.webp","w":96,"h":96},"stars":[{"src":"img/sky/evening/star-1.webp","x":167,"y":169,"w":12,"h":12},{"src":"img/sky/evening/star-2.webp","x":276,"y":356,"w":12,"h":12},{"src":"img/sky/evening/star-3.webp","x":526,"y":185,"w":12,"h":12},{"src":"img/sky/evening/star-4.webp","x":730,"y":112,"w":12,"h":12},{"src":"img/sky/evening/star-5.webp","x":995,"y":199,"w":12,"h":12},{"src":"img/sky/evening/star-6.webp","x":1104,"y":324,"w":12,"h":12},{"src":"img/sky/evening/star-7.webp","x":416,"y":450,"w":12,"h":12}],"clouds":[{"src":"img/sky/evening/cloud-1.webp","x":21,"y":241,"w":384,"h":96},{"src":"img/sky/evening/cloud-2.webp","x":777,"y":340,"w":384,"h":96},{"src":"img/sky/evening/cloud-3.webp","x":76,"y":456,"w":384,"h":96},{"src":"img/sky/evening/cloud-4.webp","x":937,"y":484,"w":384,"h":96}],"cloudOp":1},"night":{"bg":"img/sky/night/bg.webp","top":"#0b0d2d","glow":{"src":"img/sky/night/glow.webp","op":0.35},"moonGlow":{"src":"img/sky/night/moonglow.webp","w":192,"h":192,"op":0.6},"moon":{"src":"img/sky/night/moon.webp","w":96,"h":96},"stars":[{"src":"img/sky/night/star-1.webp","x":115,"y":157,"w":12,"h":12},{"src":"img/sky/night/star-2.webp","x":502,"y":318,"w":12,"h":12},{"src":"img/sky/night/star-3.webp","x":799,"y":103,"w":12,"h":12},{"src":"img/sky/night/star-4.webp","x":1047,"y":172,"w":12,"h":12},{"src":"img/sky/night/star-5.webp","x":1197,"y":325,"w":12,"h":12}],"clouds":[{"src":"img/sky/night/cloud-1.webp","x":21,"y":241,"w":384,"h":96},{"src":"img/sky/night/cloud-2.webp","x":777,"y":340,"w":384,"h":96},{"src":"img/sky/night/cloud-3.webp","x":76,"y":456,"w":384,"h":96},{"src":"img/sky/night/cloud-4.webp","x":937,"y":484,"w":384,"h":96}],"cloudOp":0.15}},"groundOffset":10,"groundBottom":"#413026","soilTop":622,"grass":{"src":"img/grass-sheet.webp","y":420,"h":154,"frames":24},"tent":{"day":"img/tent-day.webp","moon":"img/tent-moon.webp","frames":12,"w":320,"h":256},"tent2":{"frames":12,"w":320,"h":256,"empty":{"day":"img/tent-2-empty-day.webp","moon":"img/tent-2-empty-moon.webp"},"occupied":{"day":"img/tent-2-occupied-day.webp","moon":"img/tent-2-occupied-moon.webp"}},"guests":{"dodoring":{"walk":{"w":256,"h":256,"columns":4,"frames":12,"left":"img/guests/dodoring/walk-left.webp","right":"img/guests/dodoring/walk-right.webp"},"sideWalk":{"w":256,"h":256,"columns":4,"frames":12,"left":"img/guests/dodoring/side-left.webp","right":"img/guests/dodoring/side-right.webp"},"idle":{"w":256,"h":256,"columns":4,"frames":12,"src":"img/guests/dodoring/idle.webp"},"blink":{"w":256,"h":256,"columns":4,"frames":4,"src":"img/guests/dodoring/blink.webp"},"arrive":{"w":256,"h":256,"columns":3,"frames":6,"left":"img/guests/dodoring/arrive-left.webp","right":"img/guests/dodoring/arrive-right.webp"},"depart":{"w":256,"h":256,"columns":3,"frames":6,"left":"img/guests/dodoring/depart-left.webp","right":"img/guests/dodoring/depart-right.webp"},"front":{"w":256,"h":256,"columns":1,"frames":1,"src":"img/guests/dodoring/front.webp"}},"bami":{"front":{"w":256,"h":256,"columns":1,"frames":1,"src":"img/guests/bami/front.webp"},"idle":{"w":256,"h":256,"columns":4,"frames":12,"src":"img/guests/bami/idle.webp"},"blink":{"w":256,"h":256,"columns":4,"frames":4,"src":"img/guests/bami/blink.webp"},"walk":{"w":256,"h":256,"columns":4,"frames":12,"left":"img/guests/bami/walk-left.webp","right":"img/guests/bami/walk-right.webp"},"sideWalk":{"w":256,"h":256,"columns":4,"frames":12,"left":"img/guests/bami/side-left.webp","right":"img/guests/bami/side-right.webp"},"arrive":{"w":256,"h":256,"columns":3,"frames":6,"left":"img/guests/bami/arrive-left.webp","right":"img/guests/bami/arrive-right.webp"},"depart":{"w":256,"h":256,"columns":3,"frames":6,"left":"img/guests/bami/depart-left.webp","right":"img/guests/bami/depart-right.webp"}}}};
@@ -1194,6 +1672,7 @@ function ago(ms){const s=Math.floor(ms/1000);if(s<10)return '방금';if(s<60)ret
 const gcol=g=>'var(--g'+g+')';
 
 const ICO={
+  item:'<svg viewBox="0 0 16 16" shape-rendering="crispEdges"><path fill="#583923" d="M3 2h10v1h1v2h1v8h-1v1H2v-1H1V5h1V3h1z"/><path fill="#bb824a" d="M3 4h10v1h1v3H2V6h1z"/><path fill="#966036" d="M2 9h12v4H2z"/><path fill="#e1b571" d="M4 4h1v4H4zm7 0h1v4h-1zM4 9h1v4H4zm7 0h1v4h-1z"/><path fill="#f6d38b" d="M7 7h2v3H7z"/></svg>',
  key:'<svg viewBox="0 0 16 22" aria-hidden="true" fill="currentColor" shape-rendering="crispEdges"><path fill-rule="evenodd" d="M4 1h8v2h2v7h-2v2H8v3h2v2H8v2h2v2H5v-9H3v-2H1V3h3zm1 4v3h5V5z"/></svg>',
  bed:'<svg viewBox="0 0 24 17" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M2 2v13m0-4h20v4m-1-4V7c0-1.6-1.2-2.5-3-2.5h-6V11"/><rect x="4" y="4.5" width="5" height="3" rx="1.3"/></svg>',
  clock:'<svg viewBox="0 0 18 18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="9" cy="9" r="7"/><path d="M9 4.8V9l3.1 1.8"/></svg>',
@@ -1320,14 +1799,14 @@ function buildWorld(){
   W={cam,ph,ground,grass,inn,sign,innKey:''};
   setInnArt();placeCamera(false);applySky(nowMinute());
 }
-function innKey(){if(openingActive)return 'opening-tent';return state.inn+(INN_ART[state.inn]?'':'-'+state.guests.length);}
+function innKey(){if(openingActive)return 'opening-tent';return state.inn+(INN_ART[state.inn]?'':'-'+occupiedRooms());}
 function setInnArt(){
   if(!W)return;const k=innKey();if(k===W.innKey)return;W.innKey=k;
   const level=openingActive?1:state.inn;
   const a=INN_ART[level];W.inn.innerHTML='';
   if(a){
     Object.assign(W.inn.style,{left:(640-a.w/2)+'px',top:(INN_BASE-a.h)+'px',width:a.w+'px',height:a.h+'px'});
-    const occupied=state.inn===2&&state.guests.length>0;
+    const occupied=state.inn===2&&occupiedRooms()>0;
     const initial=level===2?(occupied?a.occupied:a.empty):a;
     ['day','moon'].forEach(v=>W.inn.appendChild(mk('span','tent '+v,'background-image:url('+initial[v]+');background-size:'+a.w+'px '+(a.h*a.frames)+'px;--tend:'+(-a.h*a.frames)+'px')));
     W.tentMoon=W.inn.querySelector('.tent.moon');
@@ -1500,7 +1979,7 @@ function bldSVG(glowId='glow'){
   s+='<polygon points="'+(x0-10)+','+top+' '+(180)+','+(top-34)+' '+(x0+w+10)+','+top+'" fill="#2a1f3a"/>';
   s+='<polygon points="'+(x0-10)+','+top+' '+(180)+','+(top-34)+' '+(180)+','+(top-30)+' '+(x0-4)+','+top+'" fill="#3a2b4e"/>';
   s+='<rect x="'+(x0+w-34)+'" y="'+(top-30)+'" width="12" height="22" fill="#33243c"/>';
-  let wi=0;const gN=state.guests.length;
+  let wi=0;const gN=occupiedRooms();
   for(let f=0;f<fl;f++){
     const ys=142-(f+1)*fh+9,xs=f===0?[.16,.84]:[.16,.5,.84];
     xs.forEach(px=>{const lit=wi<gN;s+='<rect x="'+(x0+w*px-9)+'" y="'+ys+'" width="18" height="18" rx="2" fill="'+(lit?'#ffcf70':'#252d5a')+'"/>';
@@ -1523,12 +2002,8 @@ function guestCard(g){
     +'<div class="stay-time"><span class="stay-label">'+ICO.clock+'머문 시간</span><span class="stay-value" role="timer"></span></div></article>';
 }
 function nextUnlocks(L){
-  const unlocks=[];
-  ZONES.forEach(z=>{if(z.unlock===L)unlocks.push('새 모험지 해금: '+z.name);});
-  if(slots(L)>slots(L-1))unlocks.push('파티 슬롯 +1');
-  const guests=GUESTS.filter(g=>g.lodging?.level===L);
-  if(guests.length)unlocks.push('새 손님: '+guests.map(g=>g.name).join(', '));
-  return unlocks;
+  const guests=GUESTS.filter(g=>g.lodging?.level===L&&!g.lodging.byInvitation&&!g.lodging.requires?.length);
+  return guests.length?['새 손님 · '+guests.map(g=>g.name).join(', ')]:[];
 }
 function innUpgradeContent(){
   const L=state.inn,next=L+1;
@@ -1561,11 +2036,14 @@ function openInnInfo(){
 }
 function updateInnPortrait(){
   const count=$('#inn-guests');
-  if(!count||count.textContent===String(state.guests.length))return;
+  if(!count)return;
+  const rooms=occupiedRooms();
+  if(count.textContent===String(state.guests.length)&&count.dataset.rooms===String(rooms))return;
   count.textContent=state.guests.length;
+  count.dataset.rooms=rooms;
   const art=INN_ART[state.inn],portrait=$('#layer .inn-portrait');
   if(art){
-    const sheets=art.occupied?(state.guests.length?art.occupied:art.empty):art;
+    const sheets=art.occupied?(rooms?art.occupied:art.empty):art;
     portrait.style.backgroundImage='url('+sheets.day+')';
   }else portrait.innerHTML=bldSVG('portrait-glow');
 }
@@ -1574,7 +2052,7 @@ function viewInn(){
     :'<p class="lodging-empty">머무는 손님이 없어요.</p>';
   return '<section class="lodging-panel" aria-labelledby="lodging-title"><header class="lodging-header">'
     +'<h2 id="lodging-title">'+ICO.key+'손님 현황</h2><p class="room-count">'+ICO.bed+'객실 <b>'
-    +state.guests.length+' / '+roomCap()+'</b></p></header>'+guests+'</section>';
+    +occupiedRooms()+' / '+roomCap()+'</b></p></header>'+guests+'</section>';
 }
 function rlabel(r){
   if(r<0.7)return {t:'위험',c:'var(--bad)'};
@@ -1693,6 +2171,32 @@ function bookVillageInfo(name){
   const seal=village?'<span class="book-village-seal" style="--mark-color:'+village.color+'">'+bookIcon(village.icon)+'</span>':'';
   return '<div class="book-village" role="group" aria-label="출신 마을">'+seal+'<span>'+esc(name)+'</span></div>';
 }
+function bookReportLabel(text,itemId){
+  const label=esc(text);
+  if(!itemId)return label;
+  const icon=Object.hasOwn(ICO,itemId)?ICO[itemId]:ICO.item;
+  return '<span class="book-reward"><span class="book-reward-icon" aria-hidden="true">'+icon+'</span>'
+    +'<span class="book-reward-label">'+label+'</span></span>';
+}
+function bookGuestNotes(guest){
+  const journal=state.guestJournals[guest.id];
+  function tasteRow(label,keys){
+    const cells=Array.from({length:TASTE_SLOTS},(_,i)=>{
+      const key=keys?.[i];
+      if(key&&journal.known.includes(key)){
+        const [kind,id]=key.split(':');
+        const target=(kind==='guest'?GUESTS:[LODGING_SERVICE,...INN_SERVICES]).find(item=>item.id===id);
+        if(target)return '<dd>'+esc(target.name)+'</dd>';
+      }
+      return '<dd class="unknown">???</dd>';
+    });
+    return '<div><dt>'+label+'</dt>'+cells.join('')+'</div>';
+  }
+  const tastes='<dl class="book-tastes">'+tasteRow('좋아하는 것',guest.likes)+tasteRow('싫어하는 것',guest.dislikes)+'</dl>';
+  const records=journal.recent.map(trip=>'<li><span>'+formatTripReport(trip,bookReportLabel)+'</span><small>'+formatTripTime(trip.durationMs)+'</small></li>');
+  return tastes+'<section class="book-travel"><h3>최근 행적지</h3>'
+    +(records.length?'<ol>'+records.join('')+'</ol>':'<p>아직 기록이 없어요.</p>')+'</section>';
+}
 function bookDetailPages(g){
   const stars=state.evolution[g.id],hearts=state.affinity[g.id];
   const left='<div class="book-page-head"><span class="book-folio">Nº <b>'+String(g.number).padStart(3,'0')+'</b></span>'
@@ -1702,7 +2206,7 @@ function bookDetailPages(g){
     +'<div class="book-name"><h2>'+esc(g.name)+'</h2>'
     +'<span class="book-level"><span class="book-sr">현재 레벨 </span><span aria-hidden="true">Lv. </span>'+state.guestLevels[g.id]+'</span></div>'
     +bookRating('hearts','heart',hearts,MAX_AFFINITY,'친밀도 하트 '+MAX_AFFINITY+'개 중 '+hearts+'개');
-  const right='<p class="book-intro">'+esc(g.guide.intro??'')+'</p>';
+  const right='<p class="book-intro">'+esc(g.guide.intro??'')+'</p>'+bookGuestNotes(g);
   return [left,right];
 }
 function bookIndexPages(guests){
@@ -1768,6 +2272,7 @@ function drawBook(direction=0){
     $('#view').scrollTop=0;
     if(previous.length===2)animateBookTurn(spread,previous,direction);
   }
+  lastSig=sigOf();
 }
 function openGuestbook(id){
   if(tab!=='guide'||!registeredGuests().some(g=>g.id===id&&g.guide))return;
@@ -1896,15 +2401,18 @@ function recruitModal(r){
 function awayModal(a){
   const lines=[];
   RES.forEach(k=>{if(a[k]>0)lines.push('<li>'+RES_N[k]+' +'+fmt(a[k])+'</li>');});
-  openModal('<h2>자리를 비운 동안</h2><p class="mut">'+secs(a.ms)+' 동안 여관이 돌아갔어요.</p><ul class="plain">'+lines.join('')+'<li>모험 '+a.adv+'회 · 손님 '+a.guests+'명'+(a.relics?' · 새 유물 '+a.relics+'개':'')+'</li></ul>');
+  openModal('<h2>자리를 비운 동안</h2><p class="mut">'+secs(a.ms)+' 동안 여관이 돌아갔어요.</p><ul class="plain">'+lines.join('')+'<li>손님 '+a.guests+'명'+(a.adv?' · 모험 소식 '+a.adv+'건':'')+(a.relics?' · 새 유물 '+a.relics+'개':'')+'</li></ul>');
 }
 
 /* ---- render / tick ---- */
 let tab='inn',lastSig='';
 function sigOf(){
-  if(tab==='inn'){const c=innCost(state.inn);return [state.inn,state.guests.map(g=>g.id).join(','),state.gold>=c.gold,state.wood>=c.wood,state.ore>=c.ore].join('|');}
+  if(tab==='inn'){const c=innCost(state.inn);return [state.inn,occupiedRooms(),state.guests.map(g=>g.id).join(','),state.gold>=c.gold,state.wood>=c.wood,state.ore>=c.ore].join('|');}
   if(tab==='quest')return state.inn+'|'+state.parties.map(p=>[p.running,p.members.join(','),p.zone,p.auto,p.last?p.last.t:0].join(':')).join('|');
-  if(tab==='guide')return state.discovered.map(id=>[id,state.guestLevels[id],state.evolution[id],state.affinity[id]].join(':')).join('|');
+  if(tab==='guide'){
+    const journal=book&&!book.list?state.guestJournals[book.guestId]:null;
+    return JSON.stringify([state.discovered.map(id=>[id,state.guestLevels[id],state.evolution[id],state.affinity[id]]),journal?.known,journal?.recent]);
+  }
   if(tab==='relic')return state.relics.length;
   if(tab==='settings')return 'settings';
   return state.log.length+'|'+(state.log[0]?state.log[0].t:0);
@@ -1933,7 +2441,7 @@ function updateDyn(){
     }
   }
   if(W&&!openingActive&&state.inn===2&&W.tentMoon){
-    const occupied=state.guests.length>0;
+    const occupied=occupiedRooms()>0;
     if(W.occupied!==occupied){
       const art=occupied?WORLD.tent2.occupied:WORLD.tent2.empty;
       W.inn.querySelector('.day').style.backgroundImage='url('+art.day+')';
@@ -1951,7 +2459,10 @@ function updateDyn(){
       if(time.textContent!==text)time.textContent=text;
       const activities=activitiesFor(g.characterId);
       const arriving=W?.cam.querySelector('[data-arriving="'+g.id+'"]');
-      const activity=arriving?'입실하는 중':activities[(g.seed+Math.floor(elapsed/ACTIVITY_MS))%activities.length];
+      const service=g.service&&INN_SERVICES.find(s=>s.id===g.service.id);
+      const inService=g.service&&(service?.activity||(service?.name?service.name+' 이용 중':'서비스 이용 중'));
+      const waiting=g.wantsService&&!g.service&&g.kind==='service';
+      const activity=arriving?'입실하는 중':inService||(waiting?'서비스 자리 기다리는 중':activities[(g.seed+Math.floor(elapsed/ACTIVITY_MS))%activities.length]);
       const label=card.querySelector('.activity');
       if(label.textContent!==activity)label.textContent=activity;
     }
@@ -1987,7 +2498,7 @@ function setTab(t){
   book=null;tab=t;render();$('#view').scrollTop=0;
 }
 function showFirstGuestArrival(stay){
-  if(!W||!stay||openingActive||tab!=='inn'||document.hidden||reducedCharacterMotion.matches)return;
+  if(!W||!stay||stay.kind==='service'||openingActive||tab!=='inn'||document.hidden||reducedCharacterMotion.matches)return;
   const art=WORLD.guests[stay.characterId];
   if(!art?.sideWalk||!art.arrive)return;
   const dir=stay.id%2===0?'left':'right';
@@ -2021,10 +2532,11 @@ function tick(){
   if(!state)return;
   const now=Date.now(),dt=now-lastTick;lastTick=now;
   const building=state.buildEnd;
-  const known=state.discovered.length;
-  if(dt>20000){const a=advance(dt,true);if(!openingActive&&(a.gold||a.adv||a.guests))awayModal(a);}
-  else advance(dt,false);
-  if(state.discovered.length>known){
+  const known=state.discovered.length,queued=state.guestWorld.waiting.length;
+  const tripFinishes=Object.values(state.guestJournals).some(({trip})=>trip?.leftMs>0&&trip.leftMs<=dt);
+  const away=dt>20000,changes=advance(dt,away);
+  if(away&&!openingActive&&(changes.gold||changes.adv||changes.guests))awayModal(changes);
+  if(state.discovered.length>known||state.guestWorld.waiting.length!==queued||changes.guests||changes.adv||tripFinishes){
     save(lastTick);
     if(dt<=20000)for(const id of state.discovered.slice(known)){
       showFirstGuestArrival(state.guests.find(guest=>guest.characterId===id));
@@ -2267,7 +2779,7 @@ function endOpening(){
   cancelAnimationFrame(openingFrame);
   tick();
   openingActive=false;state.openingCue='';
-  checkIn(GUESTS.find(g=>g.id==='dodoring'));
+  completeGuestIntroduction(GUESTS.find(g=>g.id==='dodoring'),LODGING_SERVICE);
   state.nextGuest=state.t+spawnInterval();
   save();
   $('#opening').hidden=true;document.body.classList.remove('in-opening');
