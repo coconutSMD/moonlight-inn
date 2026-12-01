@@ -88,6 +88,7 @@ textarea{width:100%;background:#0d1327;color:var(--ink);border:1px solid var(--l
 .build-sign i{position:absolute;left:14px;top:45px;width:78px;height:8px;border:2px solid #412e29;background:#584333;box-shadow:0 1px #aa8057}
 .build-sign b{display:block;height:100%;background:linear-gradient(#ffe1a0 25%,#dba253 25% 75%,#b98044 75%)}
 #world .inn{position:absolute}
+.guest-arrival{position:absolute;width:112px;height:112px;transform:translate(-50%,-93.75%);pointer-events:none;background-repeat:no-repeat;image-rendering:pixelated}
 #world .inn.completing>.tent{visibility:hidden}
 .completion-light{position:absolute;left:-56px;top:-72px;width:432px;height:342px;image-rendering:pixelated;pointer-events:none}
 #world .inn>.tent,#world .inn>.bld{inset:0;width:100%;height:100%}
@@ -148,14 +149,46 @@ body.page #top{background:#18110c;border-bottom:3px solid #6a4528}
 }
 body.home #view{padding:10px 16px 14px;background:linear-gradient(180deg,rgba(28,19,12,0) 0,rgba(28,19,12,.35) 24px)}
 body.home #view .card{background:rgba(24,15,9,.62);border:2px solid #6a4528;border-radius:6px}
-body.home #view .guest,body.home #view .cx{background:rgba(255,236,200,.07)}
+body.home #view .cx{background:rgba(255,236,200,.07)}
 body.page #view{background:#1f1610}
 body.page #view .card{background:#2a1d13;border:2px solid #6a4528;border-radius:6px}
 body.page #view .hcard,body.page #view .relic{background:#2a1d13}
 .sheet{border:3px solid #8a5a32;border-bottom:0;background:#24180f}
-.guests{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:8px}
-.guest{display:flex;gap:8px;align-items:center;background:var(--panel2);border-radius:12px;padding:8px}
-.guest .av{width:38px;flex:none}
+/* A wood and brass register, with a separate line of type for the guest's activity. */
+.lodging-panel{
+  --photo:clamp(54px,min(18vw,11.5vh),112px);
+  width:min(100%,clamp(490px,80vh,820px));margin-inline:auto;
+  border:6px solid #88613c;border-image:url(img/menu/frame.webp) 16 22 / 6px 8px / 0 repeat;
+  background:linear-gradient(155deg,#34271e,#251b16 75%);color:#ffedca;
+  box-shadow:0 2px 4px #160e0baa;font-family:Paperlogy,sans-serif;
+}
+.lodging-header{
+  position:sticky;top:0;z-index:1;isolation:isolate;display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:clamp(5px,.9vh,9px) clamp(10px,2.2vw,24px);border-bottom:1px solid #9a7048;background:#3b2419;
+}
+.lodging-header::before{content:"";position:absolute;inset:0;z-index:-1;border-image:url(img/menu/frame.webp) 18 24 fill / 0 / 0 repeat;pointer-events:none}
+.lodging-header h2,.room-count,.stay-label{display:flex;align-items:center;gap:.45em}
+.lodging-header h2{font:clamp(20px,3.6vmin,31px)/1.15 SignHeading,sans-serif}
+.room-count{font-size:clamp(13px,2.2vmin,18px);color:#e1c59c;white-space:nowrap}
+.room-count b{margin-left:.18em;color:#fff0d3;font-weight:500;font-variant-numeric:tabular-nums}
+.lodging-panel svg{flex:none;height:1em;width:auto;color:#d5b27b}
+.guests,.lodging-empty{padding:clamp(7px,1.5vh,15px) clamp(8px,2.2vw,20px)}
+.guests{display:grid;gap:8px}
+.lodging-empty{color:#d5c3a9;font-size:14px}
+.guest{
+  display:grid;grid-template-columns:var(--photo) minmax(0,1fr) minmax(0,32%);align-items:center;
+  column-gap:clamp(8px,2.1vw,22px);padding:clamp(5px,1vh,10px) clamp(7px,1.5vw,16px);
+  border:1px solid #76583e;border-radius:3px;box-shadow:inset 0 0 0 1px #523d2e;
+  background:linear-gradient(105deg,#46352a,#382a22 72%,#34271f);
+}
+.guest-portrait{display:block;width:100%;aspect-ratio:1;background-repeat:no-repeat;image-rendering:pixelated}
+.guest-info,.stay-time{display:grid;align-content:center;gap:clamp(3px,.8vh,9px);min-width:0}
+.guest-info{font-size:clamp(23px,4.4vmin,37px)}
+.guest-name{font:1em/1.1 SignHeading,sans-serif;overflow-wrap:anywhere}
+.activity{color:#ebdcc4;font-size:.65em;line-height:1.35;word-break:keep-all;overflow-wrap:anywhere}
+.stay-time{border-left:1px solid #785b43;padding-left:clamp(8px,1.8vw,22px);font-variant-numeric:tabular-nums}
+.stay-label{font-size:clamp(12px,2vmin,16px);color:#d2b991;white-space:nowrap}
+.stay-value{color:#f5d294;font:500 clamp(21px,3.8vmin,32px)/1.1 Paperlogy,sans-serif}
 .gi{min-width:0;flex:1;display:flex;flex-direction:column;gap:3px}
 .gi b{font-weight:400;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 svg.sp{display:block;width:100%;height:auto;shape-rendering:crispEdges}
@@ -295,9 +328,235 @@ ul.plain li::before{content:"·";color:var(--lantern);margin-right:7px}
   .res{margin-top:0}
   #toast{bottom:calc(56px + env(safe-area-inset-bottom))}
 }
+@media (orientation:portrait) and (max-height:650px){
+  body.home #view{padding-block:4px}
+  .lodging-panel{--photo:clamp(46px,15vw,56px);border-width:4px;border-image-width:4px 6px}
+  .lodging-header{padding-block:3px}
+  .guests,.lodging-empty{padding-block:5px}
+}
+@media (orientation:landscape) and (max-height:500px){
+  body.home #view{padding-block:2px}
+  .lodging-panel{--photo:36px;border-width:3px;border-image-width:3px 6px}
+  .lodging-header{padding:1px 10px}
+  .lodging-header h2{font-size:17px}
+  .guest-info{font-size:20px}
+  .room-count,.stay-label{font-size:12px}
+  .guests,.lodging-empty{padding:3px 6px}
+  .guest{padding:2px 8px}
+  .guest-info,.stay-time{gap:1px}
+  .stay-value{font-size:17px}
+}
 @media (prefers-reduced-motion:reduce){.bar>i{transition:none}#toast{transition:none}#world .drift,#world .tent{animation:none}}
 
 .field-guide{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(196px,100%),1fr));gap:16px;align-content:start}
+.field-open{position:absolute;inset:0;width:100%;height:100%;border-radius:4px}
+.field-open:focus-visible{outline:3px solid #f4c986;outline-offset:2px}
+
+/* Guestbook. The game keeps its own header and navigation around the open book. */
+@font-face{font-family:GuestbookSerif;src:url(fonts/guestbook-serif.woff) format('woff');font-display:swap}
+@font-face{font-family:GuestbookSans;src:url(fonts/guestbook-sans.woff) format('woff');font-display:swap}
+body.page #view.reading{
+  --book-grain:url(img/guestbook/paper.webp);
+  padding:0;background:var(--book-grain),radial-gradient(ellipse at 50% 32%,#4a3829,#2e241c 58%,#1c1713 99%);
+}
+.guestbook{
+  --book-serif:GuestbookSerif,'Nanum Myeongjo',serif;
+  --book-ui:GuestbookSans,Paperlogy,sans-serif;
+  --book-tab-space:104px;
+  width:min(1196px,100%);margin:auto;padding:14px 29px 19px;
+  color:#3d291b;font:400 15px/1.45 var(--book-ui);
+}
+.guestbook button{min-height:44px}
+.guestbook button:focus-visible{outline:3px solid #d69b52;outline-offset:2px}
+.guestbook button:disabled{cursor:default}
+.book-symbols,.book-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.book-icon{width:1.1em;height:1.1em;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.book-mast,.book-brand,.book-index,.book-pager,.book-flip,.book-counter,.book-page-head,.book-folio,.book-rating,
+.book-folio-foot,.book-runhead,.book-mark,.book-entry{display:flex;align-items:center}
+.book-mast{
+  position:relative;justify-content:space-between;gap:10px;margin-bottom:16px;padding-bottom:10px;
+  color:#f0dbb4;border-bottom:1px solid #796142;
+}
+.book-mast::after{content:"";position:absolute;left:0;right:0;bottom:-3px;border-top:1px solid #433222}
+.book-brand{gap:12px}
+.book-brand h1{font:700 27px/1.2 var(--book-serif);letter-spacing:.02em}
+.book-home{
+  display:grid;place-items:center;width:44px;color:#d5b37b;border:1px solid #a48656;border-radius:4px 4px 12px 12px;
+  box-shadow:inset 0 0 0 3px #34271c;background:#453323;
+}
+.book-home .book-icon{width:24px;height:24px}
+.book-index,.book-flip{gap:8px;padding:0 14px;border:1px solid #93754d;border-radius:4px;color:#f2dfbb;font-size:14px}
+.book-index{background:linear-gradient(#4f3d2d,#3a2d22)}
+.book-index:hover,.book-index[aria-pressed=true],.book-home:hover,.book-flip:not(:disabled):hover{background:#594533}
+.book-binding{position:relative;padding-right:var(--book-tab-space)}
+.book-cover{
+  position:relative;isolation:isolate;padding:12px 11px 16px;border:2px solid #26180e;border-radius:10px 14px 13px 8px;
+  background:var(--book-grain),linear-gradient(90deg,#46301f,#745034 6%,#65412b 48.8%,#3d2419 50%,#69462e 51%,#593920);
+  box-shadow:0 0 0 1px #826043,inset 0 0 0 2px #986a42,inset 0 0 0 5px #694328,0 5px 0 #1e140e,0 16px 25px #100a068a;
+}
+.book-cover::before{content:"";position:absolute;inset:6px;border:1px dashed #b28a5b85;border-radius:7px;pointer-events:none}
+.book-corner{
+  position:absolute;z-index:4;width:29px;height:29px;pointer-events:none;
+  background:linear-gradient(145deg,#f7d899,#c69a59 25%,#87613a 50%,#4d3724 54%,#b68c50 65%,#80582e 80%);
+  clip-path:polygon(0 0,100% 0,100% 12%,51% 17%,17% 51%,12% 100%,0 100%);
+}
+.book-corner.tl{top:0;left:0}.book-corner.tr{top:0;right:0;transform:rotate(90deg)}
+.book-corner.bl{bottom:0;left:0;transform:rotate(-90deg)}.book-corner.br{bottom:0;right:0;transform:rotate(180deg)}
+.book-paper{
+  position:relative;border:1px solid #7a5933;border-radius:4px 7px 6px 4px;background:#d7bf91;
+  box-shadow:0 2px #9a7951,0 3px #e7cea1,0 4px #af8c61,0 5px #e5c89a,0 6px #8f6b45;
+}
+.book-spread{
+  position:relative;isolation:isolate;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+  min-height:clamp(430px,calc(100dvh - 330px),620px);border-radius:inherit;perspective:1900px;touch-action:pan-y pinch-zoom;
+}
+.book-spread:focus{outline:none}
+.book-spread::after{content:"";position:absolute;z-index:1;inset:0 auto 0 calc(50% - 1px);width:2px;background:linear-gradient(90deg,#72502d9c,#b3956680);pointer-events:none}
+.book-page{position:relative;isolation:isolate;container-type:inline-size;min-width:0;display:flex;flex-direction:column}
+.book-page::before{content:"";position:absolute;inset:0;z-index:-1;opacity:.56;background:var(--book-grain);pointer-events:none}
+.book-left{
+  overflow:hidden;border-radius:4px 0 0 4px;padding:23px 32px 16px;
+  background:linear-gradient(90deg,#dec798,#f3e4c2 4%,#f3e5c6 38%,#f1e1bd 82%,#e4cca0 95.5%,#cbad7f 99%,#c2a074);
+}
+.book-right{
+  border-radius:0 6px 6px 0;padding:24px 32px 16px 35px;
+  background:linear-gradient(90deg,#c8ad80,#e8d2a8 3%,#f1e1bf 8%,#f6e9cc 54%,#f1e0ba 98%,#e8d0a5);
+}
+.book-page-head,.book-runhead{position:relative;padding-bottom:10px;border-bottom:1px solid #a8895c8a}
+.book-page-head{gap:clamp(7px,1.15vw,14px)}
+.book-page-head::after,.book-runhead::after{content:"";position:absolute;right:0;bottom:-2px;width:4px;height:4px;transform:rotate(45deg);background:#b29262}
+.book-folio{flex:none;gap:8px;color:#795336;font:italic 13px Georgia,serif;letter-spacing:.12em}
+.book-folio b{font-size:21px;font-weight:normal;letter-spacing:.08em}
+.book-stars{flex:none;margin-inline-start:auto;gap:3px;color:#aa762f}
+.book-stars .book-icon{width:16px;height:16px;stroke-width:1.35}
+.book-stars .filled{fill:#cb8b32}
+.book-botanic{position:absolute;left:-3%;bottom:5%;width:34%;height:35%;object-fit:contain;opacity:.28;transform:rotate(1deg);pointer-events:none}
+.book-portrait{position:relative;isolation:isolate;flex:1;min-height:150px;display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center}
+.book-portrait::before{content:"";position:absolute;inset:12% 8% 3%;border-radius:50%;background:radial-gradient(closest-side,#fff1cf80,transparent)}
+.book-form-arrow{position:relative;display:grid;place-items:center;width:44px;height:44px;color:#765337}
+.book-form-arrow::before{content:"";position:absolute;inset:6px;border:1px solid #ad8e63;border-radius:50%;background:#f7ebce80}
+.book-form-arrow:not(:disabled):hover::before{background:#f9eccf;border-color:#876845}
+.book-form-arrow:disabled{opacity:.32}
+.book-form-arrow .book-icon{position:relative;width:17px;height:17px}
+.book-form-art{position:relative;align-self:stretch;min-height:0;display:grid;place-items:center;text-align:center}
+.book-form-art img{
+  position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:auto;height:min(100%,292px);
+  max-width:100%;object-fit:contain;image-rendering:pixelated;user-select:none;
+}
+.book-form-unknown{color:#795e40;font:italic clamp(32px,4vw,50px)/1 Georgia,serif;letter-spacing:.08em}
+.book-form-pending{color:#795f3b;font-size:13px}
+.book-name{position:relative;display:flex;flex-wrap:wrap;align-items:baseline;justify-content:center;column-gap:9px;text-align:center}
+.book-name h2{color:#463120;font:700 clamp(34px,3.75vw,50px)/1.23 var(--book-serif);letter-spacing:.07em}
+.book-level{color:#715234;font:600 clamp(15px,1.5vw,20px)/1.25 var(--book-ui);font-variant-numeric:tabular-nums;white-space:nowrap}
+.book-hearts{align-self:center;gap:4px;margin:8px 0 5px;color:#997e57}
+.book-hearts .book-icon{width:15px;height:15px;stroke-width:1.5}
+.book-hearts .filled{color:#984c40;fill:#b95d4e}
+.book-folio-foot{position:relative;justify-content:center;gap:9px;color:#896e49;font:italic 13px Georgia,serif;letter-spacing:.06em}
+.book-folio-foot::before,.book-folio-foot::after{content:"";height:1px;width:20px;background:#bd9f72}
+.book-left .book-folio-foot{margin-top:15px}
+.book-right .book-folio-foot{margin-top:auto;padding-top:12px}
+.book-runhead{gap:8px;color:#705035;font-size:13px;letter-spacing:.07em}
+.book-intro{
+  max-inline-size:24em;font:400 18px/1.7 var(--book-serif);font-size:clamp(16px,calc(12px + 2.3cqi),23px);
+  word-break:keep-all;overflow-wrap:anywhere;text-wrap:balance;
+}
+.book-village{display:flex;align-items:center;min-width:0;gap:.4em;font:700 clamp(13px,1.2vw,16px)/1.4 var(--book-serif);word-break:keep-all;overflow-wrap:anywhere}
+.book-village-seal{
+  display:grid;place-items:center;flex:none;width:1.75em;height:1.75em;border:1px solid var(--mark-color);border-radius:50%;
+  color:#fff3d9;background:var(--mark-color);box-shadow:inset 0 0 0 2px #eee0bc;
+}
+.book-village-seal .book-icon{width:66%;height:66%}
+.book-marks{position:absolute;top:49px;right:1px;width:calc(var(--book-tab-space) + 8px);display:grid;gap:11px}
+.guestbook .book-mark{
+  position:relative;isolation:isolate;width:var(--book-tab-space);min-height:52px;gap:7px;padding:0 8px 0 18px;
+  color:#fff3d9;font-size:13px;filter:drop-shadow(0 3px 2px #160e09a8);transition:transform .2s;
+}
+.book-mark::before,.book-mark::after{
+  content:"";position:absolute;inset:0;z-index:-1;clip-path:polygon(0 0,100% 0,93% 50%,100% 100%,0 100%);
+  border-block:1px solid #ffffff52;background:var(--mark-color);
+}
+.book-mark::after{inset:4px 7px 4px 2px;border-block:1px dashed #f5dfab83;background:transparent}
+.book-mark[aria-pressed=true]{transform:translateX(7px);font-weight:700}
+.book-mark:hover:not([aria-pressed=true]){transform:translateX(3px)}
+.book-ribbon{position:absolute;left:10.6%;top:calc(100% - 16px);width:24px;height:39px;background:linear-gradient(90deg,#693e31,#984c3e 12%,#a75d4a 22%,#944d3a 75%,#673d2a);clip-path:polygon(0 0,100% 0,100% 100%,50% 83%,0 100%)}
+.book-pager{justify-content:space-between;gap:10px;margin:19px var(--book-tab-space) 0 0;color:#e5cfa8}
+.book-counter{gap:10px;font-size:13px}
+.book-counter b{font:normal 17px Georgia,serif;letter-spacing:.1em}
+.book-flip{gap:7px;background:transparent}
+.book-flip:disabled{opacity:.4}
+.book-list-title{margin:18px 0 6px;font:700 32px/1.3 var(--book-serif)}
+.book-list-info{color:#796048;font-size:14px}
+.book-index-art{flex:1;min-height:80px;background:url(img/guestbook/oak.webp) center / 60% auto no-repeat;opacity:.56}
+.book-entries{display:grid;gap:12px;margin:16px 0}
+.guestbook .book-entry{
+  width:100%;min-height:72px;gap:13px;text-align:left;padding:7px 12px;border:1px solid #b79a68;
+  background:#f7e9cc55;box-shadow:inset 0 0 0 3px #f8eacd69;
+}
+.book-entry:hover{background:#fdf0d4}
+.book-entry img{width:52px;height:56px;object-fit:contain;image-rendering:pixelated}
+.book-entry strong{display:block;font:700 19px var(--book-serif)}
+.book-entry small{color:#765b3d;font:12px var(--book-ui)}
+.book-entry .book-icon{margin-left:auto}
+/* A turning sheet has the old page on its face and the new one on its back. */
+.book-turn,.book-still,.book-flap{position:absolute;z-index:2;top:0;bottom:0;pointer-events:none}
+.book-still,.book-turn{width:50%}
+.book-still.book-left,.book-turn.backwards{left:0}.book-still.book-right,.book-turn.forwards{right:0}
+.book-turn{z-index:3;transform-style:preserve-3d}
+.book-turn.forwards{transform-origin:left center}.book-turn.backwards{transform-origin:right center}
+.book-turn>.book-page{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.book-turn>.book-page:last-child{transform:rotateY(180deg)}
+.book-flap{inset:0;overflow:hidden;background:#ecdab6;box-shadow:4px 0 14px #3e291b55}
+
+@media(max-width:950px){
+  .guestbook{--book-tab-space:86px;padding:12px 17px 16px}
+  .book-left,.book-right{padding-inline:23px}
+  .guestbook .book-mark{padding-left:13px;font-size:12px}
+}
+@media(min-width:681px) and (max-height:500px){
+  .guestbook{padding-block:7px 12px}
+  .book-mast{margin-bottom:10px;padding-bottom:4px}
+  .book-spread{min-height:280px}
+  .book-left,.book-right{padding-block:12px}
+  .book-portrait{min-height:110px}
+  .book-name h2{font-size:32px}
+}
+@media(max-width:680px){
+  .guestbook{--book-tab-space:46px;padding:10px 10px 17px}
+  .book-mast{margin-bottom:12px;padding-bottom:7px}
+  .book-brand{gap:7px}.book-brand h1{font-size:21px}
+  .book-home .book-icon{width:20px;height:20px}
+  .book-index,.book-flip{gap:4px;padding:0 8px;font-size:12px}
+  .book-cover{padding:7px 6px 10px;border-radius:6px}
+  .book-cover::before{inset:3px}.book-corner{width:17px;height:17px}
+  .book-spread{display:block;min-height:0;perspective:none}
+  .book-spread::after,.book-left .book-folio-foot{display:none}
+  .book-left,.book-right{padding:15px 19px;background:linear-gradient(90deg,#ddc394,#f1dfb9 3%,#f4e5c5 35%,#f2e2bf 94%,#e5cda2)}
+  .book-left{padding-bottom:4px;border-radius:4px 4px 0 0}
+  .book-right{min-height:250px;padding-top:10px;border-radius:0 0 4px 4px}
+  .book-portrait{height:151px;min-height:0;flex:none}
+  .book-page-head,.book-runhead{padding-bottom:6px}.book-folio b{font-size:17px}
+  .book-name h2{font-size:30px}.book-botanic{width:29%;bottom:8%}
+  .book-runhead{font-size:12px}
+  .book-intro{margin-bottom:80px}
+  .book-marks{top:37px;right:0;gap:8px}
+  .guestbook .book-mark{flex-direction:column;justify-content:center;gap:3px;min-height:62px;padding:6px 1px 6px 5px;font-size:10px}
+  .book-mark .book-icon{width:14px;height:14px}.book-mark[aria-pressed=true]{transform:translateX(4px)}
+  .book-ribbon{width:17px;height:28px}
+  .book-pager{margin:17px 0 0;gap:4px}.book-counter{font-size:11px;gap:5px}.book-counter b{font-size:14px}
+  .book-list-title{font-size:24px;margin-top:9px}.book-index-art{height:84px;flex:none}
+  .book-entries{margin:12px 0}.book-entries .book-entry{gap:8px;padding:6px}
+  .book-spread.list .book-right{min-height:165px}
+}
+@media(max-width:350px){
+  .book-left,.book-right{padding-inline:13px}.book-counter{gap:3px}
+}
+@container(max-width:240px){
+  .book-page-head,.book-folio{gap:4px}
+  .book-stars .book-icon{width:14px;height:14px}
+}
+@media(prefers-reduced-motion:reduce){.book-mark{transition:none}}
+@media(forced-colors:active){.book-rating .filled{fill:CanvasText}.book-mark{border:1px solid ButtonText}}
+
 /* Opening scene: the scenery stays visible under the dialogue. */
 body.in-opening #app,body.in-opening #toast,body.in-opening .build-sign{visibility:hidden}
 body.in-opening #world{visibility:visible}
@@ -339,10 +598,28 @@ body.in-opening #world{visibility:visible}
 .opening-speech:focus-visible{outline:0}.opening-speech:focus-visible .opening-next{text-decoration:underline}
 .field-entry{isolation:isolate;position:relative;max-width:240px;margin:0;padding:15px 18px 17px;color:#f8e7c4;text-align:center}
 .field-portrait{display:grid;place-items:center;position:relative;margin:0 0 2px;padding:8px 0 11px}
+.field-evolution{justify-self:start;display:flex;gap:3px;margin-left:8px}
+.evolution-star{
+  position:relative;width:18px;height:18px;background:#866747;
+  clip-path:polygon(50% 0,64% 32%,100% 36%,73% 61%,81% 97%,50% 78%,19% 97%,27% 61%,0 36%,36% 32%);
+}
+.evolution-star::before{content:"";position:absolute;inset:2px;clip-path:inherit;background:#ecd6ad}
+.evolution-star.filled{background:#69461d}
+.evolution-star.filled::before{background:linear-gradient(#ffe48a 38%,#f1af37 38% 69%,#df8e2b 69%)}
 .field-character{width:min(152px,100%);aspect-ratio:1;background-size:400% 300%;image-rendering:pixelated}
 .field-caption{position:relative;margin-top:-10px}
 .field-caption h2{width:88%;margin:0 auto;padding:5px 12px;font-size:25px}
-.field-caption p{margin:7px 0 0;font:400 14px/1.5 Paperlogy,sans-serif;color:#ecd3a6}
+.field-affinity{display:flex;justify-content:center;gap:4px;margin-top:9px}
+.affinity-heart{
+  position:relative;width:20px;height:20px;background:#c59b73;
+  clip-path:polygon(0 10%,10% 10%,10% 0,40% 0,40% 20%,60% 20%,60% 0,90% 0,90% 10%,100% 10%,
+    100% 50%,90% 50%,90% 60%,80% 60%,80% 70%,70% 70%,70% 80%,60% 80%,60% 90%,40% 90%,
+    40% 80%,30% 80%,30% 70%,20% 70%,20% 60%,10% 60%,10% 50%,0 50%);
+}
+.affinity-heart::before{content:"";position:absolute;inset:2px;clip-path:inherit;background:#37261f}
+.affinity-heart.filled{background:#ffc1a4}
+.affinity-heart.filled::before{background:#df6b62}
+.affinity-heart.filled::after{content:"";position:absolute;top:4px;left:4px;width:4px;height:2px;background:#ffe0c5}
 #layer.opening-card{align-items:center;padding:max(12px,env(safe-area-inset-top)) 12px max(12px,env(safe-area-inset-bottom))}
 .opening-card .sheet{width:min(308px,100%);max-height:100%;padding:0;display:block;border:0;border-radius:2px;background:transparent;box-shadow:0 8px 22px #12090490}
 .opening-card .field-entry{max-width:none;padding:22px 23px 24px}
@@ -350,7 +627,7 @@ body.in-opening #world{visibility:visible}
 .opening-card .field-character{width:min(194px,82%)}
 .opening-card .field-caption{margin-top:-16px}
 .opening-card .field-caption h2{padding:8px 14px;font-size:32px}
-.opening-card .field-caption p{margin-top:10px;font-size:16px}
+.opening-card .field-affinity{margin-top:12px}
 .opening-card .btn{position:absolute;z-index:2;right:4px;top:4px;min-height:44px;width:44px;padding:0;border-radius:0;color:#563219;background:transparent}
 .opening-card .btn::before{content:"";z-index:-1;position:absolute;inset:8px;border-image:url(img/menu/selection.webp) 12 fill / 7px / 0 stretch;image-rendering:pixelated}
 .opening-card .btn{font:24px/1 SignHeading,sans-serif}
@@ -369,6 +646,9 @@ body.in-opening #world{visibility:visible}
 }
 @media(forced-colors:active){
   .opening-speech,.field-entry,.opening-name,.field-caption h2{background:Canvas;color:CanvasText;outline:1px solid CanvasText}
+  .affinity-heart,.affinity-heart.filled,.evolution-star,.evolution-star.filled{forced-color-adjust:none;background:CanvasText}
+  .affinity-heart::before,.evolution-star::before{background:Canvas}
+  .affinity-heart.filled::before,.affinity-heart.filled::after,.evolution-star.filled::before{background:CanvasText}
 }
 </style>
 </head>
@@ -392,6 +672,17 @@ body.in-opening #world{visibility:visible}
 </section>
 <div id="layer" hidden></div>
 <div id="toast" role="status"></div>
+<svg class="book-symbols" aria-hidden="true" focusable="false"><defs>
+  <symbol id="book-icon-book" viewBox="0 0 24 24"><path d="M2.8 5c3.9-1.2 6.7-.1 9.2 2.1C14.5 4.8 17.3 3.8 21.2 5v13.4c-3.8-.8-6.4-.2-9.2 2-2.8-2.2-5.5-2.8-9.2-2zM12 7.1v13.2M5.4 8.4c1.6-.1 2.7.2 3.9.9m5.8 0c1.1-.6 2.2-.9 3.6-.9"/></symbol>
+  <symbol id="book-icon-index" viewBox="0 0 24 24"><path d="M4 3.5h13.7l2.3 2.1v15H4zM7 4v16M10 8h6M10 12h6M10 16h4"/></symbol>
+  <symbol id="book-icon-list" viewBox="0 0 24 24"><path d="M9 6h12M9 12h12M9 18h12"/><path d="M3 5h1.8v1.8H3zm0 6h1.8v1.8H3zm0 6h1.8v1.8H3z" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="book-icon-star" viewBox="0 0 24 24"><path d="m12 2.5 2.9 6.2 6.8.9-5 4.8 1.3 6.9-6-3.3-6.1 3.3 1.4-6.9-5-4.8 6.8-.9z"/></symbol>
+  <symbol id="book-icon-heart" viewBox="0 0 24 24"><path d="M12 20.2 4.4 13C-.8 7.8 5.9.3 12 6.7 18 .3 24.9 7.8 19.7 13z"/></symbol>
+  <symbol id="book-icon-leaf" viewBox="0 0 24 24"><path d="M4 16c1.5-8.3 8.2-12 15.9-12-.6 9.6-4.3 16.5-14.1 13.7M3.2 21c3.3-5.3 7.9-9.2 12.7-13.2m-6.7 7 .1-4.1m2.6 1 3.5.1"/></symbol>
+  <symbol id="book-icon-mountain" viewBox="0 0 24 24"><path d="m2 19 7-11 3 4.2 3.5-8L22 19zM6.8 11.8l2.3 2 2-2m2.4-3.6 2 2.1 1.9-1.4"/></symbol>
+  <symbol id="book-icon-left" viewBox="0 0 24 24"><path d="m14.7 5-7 7 7 7"/></symbol>
+  <symbol id="book-icon-right" viewBox="0 0 24 24"><path d="m9.3 5 7 7-7 7"/></symbol>
+</defs></svg>
 
 <script>
 (function(){
@@ -427,9 +718,55 @@ const RELICS=[
  {id:'lamp',name:'별빛 샹들리에',g:'S',d:'손님 방문 15% 증가, 지불액 +20%',fx:{spawn:.15,pay:.2}},
  {id:'crown',name:'잊힌 왕의 왕관',g:'S',d:'모든 보상 +15%, 파티 전투력 +10%',fx:{all:.15,pw:.1}}
 ];
-const GUESTS=[
- {id:'dodoring',name:'도도링',village:'네이처 마을',occupation:'기자'}
+const STAY_ACTIVITIES=[
+  '샤워 중',
+  '짐 정리 중',
+  '짐 푸는 중',
+  '짐 싸는 중',
+  '청소 중',
+  '간식 먹는 중',
+  '사색에 잠기는 중',
+  '생각 중',
+  '다음 모험을 구상 중',
+  '영웅이 되는 상상 중',
+  '이불 속에서 뒹구는 중',
+  '찻잔에 손 녹이는 중',
+  '풀벌레 소리 듣는 중',
+  '장화 속 돌멩이 빼는 중',
+  '베개 밑에 간식 숨기는 중',
+  '지도 접다가 헤매는 중',
+  '주운 돌에 이름 짓는 중',
+  '여행 일지 쓰는 중',
+  '젖은 양말 널어 두는 중',
+  '망토에 단추 다는 중',
+  '고향에 엽서 쓰는 중',
+  '책 사이에 낙엽 끼우는 중',
+  '동전으로 탑 쌓는 중',
+  '손그림자로 토끼 만드는 중',
+  '발가락 꼼지락거리는 중',
+  '하품하다 눈물 닦는 중'
 ];
+const GUESTS=[
+ {id:'dodoring',number:1,name:'도도링',village:'네이처 마을',occupation:'기자',
+  guide:{intro:'용감한 신입기자. 자신감과 열정은 이 숲에서 최강이다.'},
+  stayActivities:[
+    ...STAY_ACTIVITIES,
+    '기사 제목 고민 중',
+    '수첩에 소문 적는 중',
+    '귀에 꽂은 연필 찾는 중',
+    '명함 모서리 펴는 중',
+    '인터뷰 질문 고르는 중'
+  ],
+  lodging:{level:1,weight:1,requiresMeeting:true,tier:0,pay:0,food:0}},
+ {id:'bami',number:2,name:'바미',village:'네이처 마을',occupation:'정비공',
+  guide:{intro:'다른 누구와는 같이 일하지 못하는 성격이다. 같이 일하던 사람들이 모두 가시에 찔렸기 때문이다.'},
+  stayActivities:[...STAY_ACTIVITIES,'렌치 닦는 중','나사 조이는 중','부품 정리 중'],
+  lodging:{level:1,weight:1,requiresMeeting:false,tier:0,pay:0,food:0}}
+];
+const ACTIVITY_MS=5000;
+const MIN_STAY_MS=5*60000, MAX_STAY_MS=12*3600000;
+const MAX_AFFINITY=5;
+const MAX_EVOLUTION=3;
 const DIALOGUE_PAUSE_MS=2000;
 const DODORING_CARD_CUES=[
  {id:'card'},
@@ -450,10 +787,7 @@ const DODORING_CARD_CUES=[
  {id:'enter-tent',walk:true,dir:'right',from:'left',to:'entrance'},
  {id:'fade-at-entrance',pose:'sideWalk',dir:'right',frame:0,at:'entrance',ms:600,fadeMs:480}
 ];
-// Only guests with agreed lodging rules belong in the random visitor pool.
-const GUEST_TIERS=[];
-const lodgingGuestNames=new Set(GUEST_TIERS.flatMap(group=>group.list.map(([name])=>name)));
-const GT=[0,1,1,2,3,4,5];
+const lodgingGuestNames=new Set(GUESTS.filter(g=>g.lodging).map(g=>g.name));
 const HERO=Object.create(null),ZONE={},RELIC={};
 HEROES.forEach(h=>HERO[h.id]=h);ZONES.forEach(z=>ZONE[z.id]=z);RELICS.forEach(r=>RELIC[r.id]=r);
 
@@ -463,9 +797,17 @@ const ri=(a,b)=>Math.floor(a+Math.random()*(b-a+1));
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 
 function newParty(m){return {members:m||[],zone:'forest',running:false,end:0,dur:0,auto:true,last:null};}
+function normalizeGuestLevels(saved,maxLevel=Number.MAX_SAFE_INTEGER){
+  return Object.fromEntries(GUESTS.map(({id})=>{
+    const value=saved?.[id];
+    const level=Number.isFinite(value)?Math.trunc(value):1;
+    return [id,Math.max(1,Math.min(maxLevel,level))];
+  }));
+}
 function newState(){
-  const s={v:1,t:0,gold:120,food:20,wood:12,herb:0,ore:0,inn:1,buildEnd:0,
+  const s={v:1,t:0,gold:0,food:20,wood:12,herb:0,ore:0,inn:1,buildEnd:0,
     heroes:{},discovered:[],openingCue:'scenery',
+    guestLevels:normalizeGuestLevels(),affinity:normalizeGuestLevels(),evolution:normalizeGuestLevels(),
     parties:[newParty()],guests:[],nextGuest:4000,gid:1,relics:[],seen:{},log:[],
     stats:{adv:0,guests:0,earned:0,pulls:0,great:0},lastSeen:Date.now()};
   return s;
@@ -474,7 +816,7 @@ const tierOf=lv=>{let t=0;TIER_AT.forEach((l,i)=>{if(lv>=l)t=i;});return t;};
 const heroCap=(inn=state.inn)=>Math.min(30,6+2*inn);
 const need=lv=>Math.round(15+6*Math.pow(lv,1.6));
 const slots=inn=>inn>=8?3:inn>=4?2:1;
-const roomCap=(inn=state.inn)=>2+inn;
+const roomCap=(inn=state.inn)=>inn<=2?inn:inn+2;
 function stat(id,k){const h=state.heroes[id],d=HERO[id];return d.base[k]*(1+0.15*(h.lv-1))*(1+0.1*(h.star-1));}
 function relicFx(k){let s=0;for(const id of state.relics){s+=(RELIC[id].fx[k]||0);}return s;}
 const crewOf=p=>(p.running&&p.crew)?p.crew:p.members;
@@ -557,19 +899,48 @@ function tryStart(p){
   p.running=true;p.dur=duration(p);p.end=state.t+p.dur;
   return true;
 }
-function availTiers(){const a=[];GUEST_TIERS.forEach((g,i)=>{if(g.unlock<=state.inn&&g.list.length)a.push(i);});return a;}
+function canStay(s,guest){
+  return !s.openingCue&&s.guests.length<roomCap(s.inn)&&guest.lodging?.level<=s.inn
+    &&(!guest.lodging.requiresMeeting||s.discovered.includes(guest.id))
+    &&!s.guests.some(stay=>stay.characterId===guest.id);
+}
+function makeStay(guest,visit){
+  const {tier,pay,food}=guest.lodging;
+  return {...visit,characterId:guest.id,name:guest.name,tier,pay,food};
+}
+function activitiesFor(characterId){
+  return GUESTS.find(guest=>guest.id===characterId)?.stayActivities??STAY_ACTIVITIES;
+}
+function stayDuration(ms=MIN_STAY_MS){
+  return Math.max(MIN_STAY_MS,Math.min(MAX_STAY_MS,ms));
+}
+function formatStayTime(elapsedMs){
+  const seconds=Math.max(0,Math.floor(elapsedMs/1000));
+  return seconds<60?seconds+'초':Math.floor(seconds/60)+'분';
+}
+function discoverGuest(s,id){
+  if(!s.discovered.includes(id))s.discovered.push(id);
+}
+function checkIn(guest){
+  if(!canStay(state,guest))return false;
+  const total=stayDuration(guest.lodging.stayMs);
+  const seed=ri(0,activitiesFor(guest.id).length-1);
+  state.guests.push(makeStay(guest,{id:state.gid++,total,left:total,seed}));
+  discoverGuest(state,guest.id);
+  const first=!state.seen[guest.name];
+  state.seen[guest.name]=(state.seen[guest.name]||0)+1;
+  if(first&&guest.lodging.tier>=1)log("새로운 손님 '"+guest.name+"'이(가) 여관을 찾아왔다.",'guest',true);
+  return true;
+}
 function spawnGuest(){
-  const tiers=availTiers();
-  if(!tiers.length)return;
-  const ws=tiers.map(i=>Math.pow(1.6,i));
-  let x=Math.random()*ws.reduce((a,b)=>a+b,0),ti=tiers[0];
-  for(let i=0;i<tiers.length;i++){x-=ws[i];if(x<=0){ti=tiers[i];break;}}
-  const t=pick(GUEST_TIERS[ti].list);
-  const g={id:state.gid++,name:t[0],tier:ti,pay:t[1],food:t[2],total:ri(14000,22000),seed:Math.floor(Math.random()*1000000)};
-  g.left=g.total;state.guests.push(g);
-  const first=!state.seen[g.name];
-  state.seen[g.name]=(state.seen[g.name]||0)+1;
-  if(first&&ti>=1)log("새로운 손님 '"+g.name+"'이(가) 여관을 찾아왔다.",'guest',true);
+  const pool=GUESTS.filter(g=>g.lodging?.weight>0&&canStay(state,g));
+  if(!pool.length)return false;
+  let draw=Math.random()*pool.reduce((sum,g)=>sum+g.lodging.weight,0);
+  for(const guest of pool){
+    if(draw<guest.lodging.weight)return checkIn(guest);
+    draw-=guest.lodging.weight;
+  }
+  return false;
 }
 function serve(g){
   let pay=g.pay*tipMult();
@@ -594,14 +965,19 @@ function step(dt){
     const g=state.guests[i];g.left-=dt;
     if(g.left<=0){state.guests.splice(i,1);serve(g);}
   }
-  if(lodgingGuestNames.size&&state.t>=state.nextGuest){
-    if(state.guests.length<roomCap()){spawnGuest();state.nextGuest=state.t+spawnInterval()*rnd(0.8,1.2);}
-    else state.nextGuest=state.t+1000;
+  if(!state.openingCue&&state.t>=state.nextGuest){
+    const arrived=state.guests.length<roomCap()&&spawnGuest();
+    state.nextGuest=state.t+spawnInterval()*(arrived?rnd(0.8,1.2):1);
   }
 }
 function snapshot(){return {gold:state.gold,food:state.food,wood:state.wood,herb:state.herb,ore:state.ore,adv:state.stats.adv,guests:state.stats.guests,relics:state.relics.length,ms:0};}
 function advance(ms,offline){
-  ms=Math.min(ms,MAX_OFF);
+  // Guests already in a room also age during the part of an absence outside the simulation window.
+  if(ms>MAX_OFF){
+    const extra=ms-MAX_OFF;
+    for(const guest of state.guests)guest.left=Math.max(0,guest.left-extra);
+    ms=MAX_OFF;
+  }
   const before=snapshot();
   SILENT=!!offline;
   const stepMs=ms>600000?2000:1000;
@@ -611,7 +987,10 @@ function advance(ms,offline){
   const a=snapshot();
   return {ms:ms,gold:a.gold-before.gold,food:a.food-before.food,wood:a.wood-before.wood,herb:a.herb-before.herb,ore:a.ore-before.ore,adv:a.adv-before.adv,guests:a.guests-before.guests,relics:a.relics-before.relics};
 }
-function innCost(L){return {gold:Math.round(90*Math.pow(1.75,L-1)),wood:Math.round(8*Math.pow(1.45,L-1)),ore:L>=3?Math.round(5*Math.pow(1.35,L-3)):0};}
+function innCost(L){
+  if(L===1)return {gold:500,wood:0,ore:0};
+  return {gold:Math.round(90*Math.pow(1.75,L-1)),wood:Math.round(8*Math.pow(1.45,L-1)),ore:L>=3?Math.round(5*Math.pow(1.35,L-3)):0};
+}
 const FIRST_BUILD_MS=60000;
 function canUpgrade(){if(state.buildEnd||state.inn>=MAX_INN)return false;const c=innCost(state.inn);return state.gold>=c.gold&&state.wood>=c.wood&&state.ore>=c.ore;}
 function ensureParties(){while(state.parties.length<slots(state.inn))state.parties.push(newParty([]));}
@@ -686,9 +1065,31 @@ function keepJournalEntry(entry){
   const event=/^(.+)의 (?:모습이 바뀌었다!|별이 올랐다) |^\S+ 등급 (.+)이\(가\) 여관에 합류했다!$/.exec(entry.text);
   return !event||HEROES.some(h=>h.name===(event[1]||event[2]));
 }
+function restoreStays(s){
+  const saved=Array.isArray(s.guests)?s.guests:[];
+  s.guests=[];
+  s.gid=Number.isSafeInteger(s.gid)&&s.gid>0?s.gid:1;
+  for(const stay of saved){
+    if(!stay||!Number.isFinite(stay.total)||!Number.isFinite(stay.left)||stay.total<=0||stay.left<=0)continue;
+    // Older saves identified the character by name.
+    const guest=GUESTS.find(g=>stay.characterId?g.id===stay.characterId:g.name===stay.name);
+    if(!guest||!canStay(s,guest))continue;
+    const total=stayDuration(stay.total);
+    const elapsed=Math.max(0,stay.total-stay.left);
+    if(elapsed>=total)continue;
+    const id=Number.isSafeInteger(stay.id)&&stay.id>0&&!s.guests.some(g=>g.id===stay.id)?stay.id:s.gid;
+    const seed=Number.isSafeInteger(stay.seed)&&stay.seed>=0?stay.seed:0;
+    s.guests.push(makeStay(guest,{id,total,left:total-elapsed,seed}));
+    discoverGuest(s,guest.id);
+    s.gid=Math.max(s.gid,id+1);
+  }
+}
 function normalize(s){
   RES.forEach(k=>{if(typeof s[k]!=='number'||!isFinite(s[k]))s[k]=0;});
   s.discovered=GUESTS.filter(g=>Array.isArray(s.discovered)&&s.discovered.includes(g.id)).map(g=>g.id);
+  s.guestLevels=normalizeGuestLevels(s.guestLevels);
+  s.affinity=normalizeGuestLevels(s.affinity,MAX_AFFINITY);
+  s.evolution=normalizeGuestLevels(s.evolution,MAX_EVOLUTION);
   // Older saves may still be on the second part of the quiet beat by the tent.
   if(s.openingCue==='turn-front')s.openingCue='quiet';
   const atOrAfterCard=DODORING_CARD_CUES.some(cue=>cue.id===s.openingCue);
@@ -699,11 +1100,12 @@ function normalize(s){
   }
   s.t=s.t||0;s.inn=Math.max(1,Math.min(MAX_INN,s.inn||1));
   s.buildEnd=s.inn===1&&Number.isFinite(s.buildEnd)&&s.buildEnd>0?Math.min(s.buildEnd,s.t+FIRST_BUILD_MS):0;
-  s.guests=(Array.isArray(s.guests)?s.guests:[]).filter(g=>g&&GUEST_TIERS[g.tier]?.list.some(([name])=>name===g.name));
+  restoreStays(s);
   s.relics=(s.relics||[]).filter(id=>RELIC[id]);
   s.seen=s.seen||{};
   for(const name of Object.keys(s.seen))if(!lodgingGuestNames.has(name))delete s.seen[name];
-  s.log=Array.isArray(s.log)?s.log.filter(keepJournalEntry):[];s.gid=s.gid||1000;s.nextGuest=s.nextGuest||s.t+3000;
+  s.log=Array.isArray(s.log)?s.log.filter(keepJournalEntry):[];
+  if(!Number.isFinite(s.nextGuest))s.nextGuest=s.t+3000;
   s.stats=Object.assign({adv:0,guests:0,earned:0,pulls:0,great:0},s.stats||{});
   for(const id in s.heroes){if(!HERO[id])delete s.heroes[id];else s.heroes[id]=Object.assign({lv:1,xp:0,star:1},s.heroes[id]);}
   s.parties=(s.parties||[]).map(p=>Object.assign(newParty([]),p));
@@ -773,10 +1175,10 @@ function innArtSize(level){
 // Pages shares localStorage across paths. Keep hosted developer progress separate.
 const storageKey=location.pathname.startsWith('/moonlight-inn/dev/')?'dev:'+KEY:KEY;
 // Bump on every published update; matches the GitHub release tag (v + this).
-const GAME_VERSION='2.7';
+const GAME_VERSION='2.8';
 // ===== WORLD DATA START =====
 // tools/prep-art.py 가 만든 값. 손으로 고치지 말고 도구를 다시 돌린다.
-const WORLD={"phases":{"dawn":{"bg":"img/sky/dawn/bg.webp","top":"#10172e","moon":{"src":"img/sky/dawn/moon.webp","w":96,"h":96},"stars":[{"src":"img/sky/dawn/star-1.webp","x":167,"y":169,"w":12,"h":12},{"src":"img/sky/dawn/star-2.webp","x":276,"y":356,"w":12,"h":12},{"src":"img/sky/dawn/star-3.webp","x":526,"y":185,"w":12,"h":12},{"src":"img/sky/dawn/star-4.webp","x":730,"y":112,"w":12,"h":12},{"src":"img/sky/dawn/star-5.webp","x":995,"y":199,"w":12,"h":12},{"src":"img/sky/dawn/star-6.webp","x":1104,"y":324,"w":12,"h":12},{"src":"img/sky/dawn/star-7.webp","x":416,"y":450,"w":12,"h":12},{"src":"img/sky/dawn/star-8.webp","x":1229,"y":246,"w":12,"h":12},{"src":"img/sky/dawn/star-9.webp","x":599,"y":379,"w":12,"h":12},{"src":"img/sky/dawn/star-10.webp","x":850,"y":214,"w":12,"h":12},{"src":"img/sky/dawn/star-11.webp","x":438,"y":128,"w":12,"h":12},{"src":"img/sky/dawn/star-12.webp","x":90,"y":315,"w":12,"h":12},{"src":"img/sky/dawn/star-13.webp","x":896,"y":450,"w":12,"h":12},{"src":"img/sky/dawn/star-14.webp","x":712,"y":293,"w":12,"h":12},{"src":"img/sky/dawn/star-15.webp","x":1147,"y":120,"w":12,"h":12}],"clouds":[{"src":"img/sky/dawn/cloud-1.webp","x":74,"y":286,"w":352,"h":48},{"src":"img/sky/dawn/cloud-2.webp","x":871,"y":483,"w":352,"h":48},{"src":"img/sky/dawn/cloud-3.webp","x":48,"y":509,"w":352,"h":48},{"src":"img/sky/dawn/cloud-4.webp","x":337,"y":543,"w":352,"h":48}],"cloudOp":1},"daybreak":{"bg":"img/sky/daybreak/bg.webp","top":"#64799f","glow":{"src":"img/sky/daybreak/glow.webp","op":1},"sun":{"src":"img/sky/daybreak/sun.webp","w":96,"h":96},"stars":[],"clouds":[{"src":"img/sky/daybreak/cloud-1.webp","x":73,"y":152,"w":384,"h":64},{"src":"img/sky/daybreak/cloud-2.webp","x":742,"y":196,"w":384,"h":64},{"src":"img/sky/daybreak/cloud-3.webp","x":33,"y":501,"w":384,"h":64},{"src":"img/sky/daybreak/cloud-4.webp","x":136,"y":523,"w":384,"h":64},{"src":"img/sky/daybreak/cloud-5.webp","x":741,"y":466,"w":384,"h":64},{"src":"img/sky/daybreak/cloud-6.webp","x":991,"y":493,"w":384,"h":64}],"cloudOp":1},"morning":{"bg":"img/sky/morning/bg.webp","top":"#67a9d1","glow":{"src":"img/sky/morning/glow.webp","op":1},"sun":{"src":"img/sky/morning/sun.webp","w":96,"h":96},"stars":[],"clouds":[{"src":"img/sky/morning/cloud-1.webp","x":91,"y":80,"w":384,"h":96},{"src":"img/sky/morning/cloud-2.webp","x":-37,"y":391,"w":384,"h":96},{"src":"img/sky/morning/cloud-3.webp","x":688,"y":161,"w":384,"h":96},{"src":"img/sky/morning/cloud-4.webp","x":939,"y":317,"w":384,"h":96},{"src":"img/sky/morning/cloud-5.webp","x":425,"y":456,"w":384,"h":96}],"cloudOp":1},"noon":{"bg":"img/sky/noon/bg.webp","top":"#397fb7","glow":{"src":"img/sky/noon/glow.webp","op":1},"sun":{"src":"img/sky/noon/sun.webp","w":96,"h":96},"stars":[],"clouds":[{"src":"img/sky/noon/cloud-1.webp","x":6,"y":207,"w":384,"h":160},{"src":"img/sky/noon/cloud-2.webp","x":92,"y":295,"w":384,"h":96},{"src":"img/sky/noon/cloud-3.webp","x":377,"y":55,"w":384,"h":96},{"src":"img/sky/noon/cloud-4.webp","x":866,"y":298,"w":384,"h":136},{"src":"img/sky/noon/cloud-5.webp","x":669,"y":448,"w":384,"h":96}],"cloudOp":1},"sunset":{"bg":"img/sky/sunset/bg.webp","top":"#534e87","glow":{"src":"img/sky/sunset/glow.webp","op":1},"afterglow":{"src":"img/sky/sunset/afterglow.webp","op":1},"sun":{"src":"img/sky/sunset/sun.webp","w":96,"h":96},"stars":[],"clouds":[{"src":"img/sky/sunset/cloud-1.webp","x":72,"y":107,"w":384,"h":96},{"src":"img/sky/sunset/cloud-2.webp","x":15,"y":264,"w":496,"h":96},{"src":"img/sky/sunset/cloud-3.webp","x":257,"y":326,"w":384,"h":96},{"src":"img/sky/sunset/cloud-4.webp","x":778,"y":146,"w":384,"h":96},{"src":"img/sky/sunset/cloud-5.webp","x":803,"y":483,"w":384,"h":96},{"src":"img/sky/sunset/cloud-6.webp","x":102,"y":507,"w":384,"h":96}],"cloudOp":1},"evening":{"bg":"img/sky/evening/bg.webp","top":"#28294e","glow":{"src":"img/sky/evening/glow.webp","op":1},"moon":{"src":"img/sky/evening/moon.webp","w":96,"h":96},"stars":[{"src":"img/sky/evening/star-1.webp","x":167,"y":169,"w":12,"h":12},{"src":"img/sky/evening/star-2.webp","x":276,"y":356,"w":12,"h":12},{"src":"img/sky/evening/star-3.webp","x":526,"y":185,"w":12,"h":12},{"src":"img/sky/evening/star-4.webp","x":730,"y":112,"w":12,"h":12},{"src":"img/sky/evening/star-5.webp","x":995,"y":199,"w":12,"h":12},{"src":"img/sky/evening/star-6.webp","x":1104,"y":324,"w":12,"h":12},{"src":"img/sky/evening/star-7.webp","x":416,"y":450,"w":12,"h":12}],"clouds":[{"src":"img/sky/evening/cloud-1.webp","x":21,"y":241,"w":384,"h":96},{"src":"img/sky/evening/cloud-2.webp","x":777,"y":340,"w":384,"h":96},{"src":"img/sky/evening/cloud-3.webp","x":76,"y":456,"w":384,"h":96},{"src":"img/sky/evening/cloud-4.webp","x":937,"y":484,"w":384,"h":96}],"cloudOp":1},"night":{"bg":"img/sky/night/bg.webp","top":"#0b0d2d","glow":{"src":"img/sky/night/glow.webp","op":0.35},"moonGlow":{"src":"img/sky/night/moonglow.webp","w":192,"h":192,"op":0.6},"moon":{"src":"img/sky/night/moon.webp","w":96,"h":96},"stars":[{"src":"img/sky/night/star-1.webp","x":115,"y":157,"w":12,"h":12},{"src":"img/sky/night/star-2.webp","x":502,"y":318,"w":12,"h":12},{"src":"img/sky/night/star-3.webp","x":799,"y":103,"w":12,"h":12},{"src":"img/sky/night/star-4.webp","x":1047,"y":172,"w":12,"h":12},{"src":"img/sky/night/star-5.webp","x":1197,"y":325,"w":12,"h":12}],"clouds":[{"src":"img/sky/night/cloud-1.webp","x":21,"y":241,"w":384,"h":96},{"src":"img/sky/night/cloud-2.webp","x":777,"y":340,"w":384,"h":96},{"src":"img/sky/night/cloud-3.webp","x":76,"y":456,"w":384,"h":96},{"src":"img/sky/night/cloud-4.webp","x":937,"y":484,"w":384,"h":96}],"cloudOp":0.15}},"groundOffset":10,"groundBottom":"#413026","soilTop":622,"grass":{"src":"img/grass-sheet.webp","y":420,"h":154,"frames":24},"tent":{"day":"img/tent-day.webp","moon":"img/tent-moon.webp","frames":12,"w":320,"h":256},"tent2":{"frames":12,"w":320,"h":256,"empty":{"day":"img/tent-2-empty-day.webp","moon":"img/tent-2-empty-moon.webp"},"occupied":{"day":"img/tent-2-occupied-day.webp","moon":"img/tent-2-occupied-moon.webp"}},"guests":{"dodoring":{"walk":{"w":256,"h":256,"columns":4,"frames":12,"left":"img/guests/dodoring/walk-left.webp","right":"img/guests/dodoring/walk-right.webp"},"sideWalk":{"w":256,"h":256,"columns":4,"frames":12,"left":"img/guests/dodoring/side-left.webp","right":"img/guests/dodoring/side-right.webp"},"idle":{"w":256,"h":256,"columns":4,"frames":12,"src":"img/guests/dodoring/idle.webp"},"blink":{"w":256,"h":256,"columns":4,"frames":4,"src":"img/guests/dodoring/blink.webp"},"arrive":{"w":256,"h":256,"columns":3,"frames":6,"left":"img/guests/dodoring/arrive-left.webp","right":"img/guests/dodoring/arrive-right.webp"},"depart":{"w":256,"h":256,"columns":3,"frames":6,"left":"img/guests/dodoring/depart-left.webp","right":"img/guests/dodoring/depart-right.webp"},"front":{"w":256,"h":256,"columns":1,"frames":1,"src":"img/guests/dodoring/front.webp"}}}};
+const WORLD={"phases":{"dawn":{"bg":"img/sky/dawn/bg.webp","top":"#10172e","moon":{"src":"img/sky/dawn/moon.webp","w":96,"h":96},"stars":[{"src":"img/sky/dawn/star-1.webp","x":167,"y":169,"w":12,"h":12},{"src":"img/sky/dawn/star-2.webp","x":276,"y":356,"w":12,"h":12},{"src":"img/sky/dawn/star-3.webp","x":526,"y":185,"w":12,"h":12},{"src":"img/sky/dawn/star-4.webp","x":730,"y":112,"w":12,"h":12},{"src":"img/sky/dawn/star-5.webp","x":995,"y":199,"w":12,"h":12},{"src":"img/sky/dawn/star-6.webp","x":1104,"y":324,"w":12,"h":12},{"src":"img/sky/dawn/star-7.webp","x":416,"y":450,"w":12,"h":12},{"src":"img/sky/dawn/star-8.webp","x":1229,"y":246,"w":12,"h":12},{"src":"img/sky/dawn/star-9.webp","x":599,"y":379,"w":12,"h":12},{"src":"img/sky/dawn/star-10.webp","x":850,"y":214,"w":12,"h":12},{"src":"img/sky/dawn/star-11.webp","x":438,"y":128,"w":12,"h":12},{"src":"img/sky/dawn/star-12.webp","x":90,"y":315,"w":12,"h":12},{"src":"img/sky/dawn/star-13.webp","x":896,"y":450,"w":12,"h":12},{"src":"img/sky/dawn/star-14.webp","x":712,"y":293,"w":12,"h":12},{"src":"img/sky/dawn/star-15.webp","x":1147,"y":120,"w":12,"h":12}],"clouds":[{"src":"img/sky/dawn/cloud-1.webp","x":74,"y":286,"w":352,"h":48},{"src":"img/sky/dawn/cloud-2.webp","x":871,"y":483,"w":352,"h":48},{"src":"img/sky/dawn/cloud-3.webp","x":48,"y":509,"w":352,"h":48},{"src":"img/sky/dawn/cloud-4.webp","x":337,"y":543,"w":352,"h":48}],"cloudOp":1},"daybreak":{"bg":"img/sky/daybreak/bg.webp","top":"#64799f","glow":{"src":"img/sky/daybreak/glow.webp","op":1},"sun":{"src":"img/sky/daybreak/sun.webp","w":96,"h":96},"stars":[],"clouds":[{"src":"img/sky/daybreak/cloud-1.webp","x":73,"y":152,"w":384,"h":64},{"src":"img/sky/daybreak/cloud-2.webp","x":742,"y":196,"w":384,"h":64},{"src":"img/sky/daybreak/cloud-3.webp","x":33,"y":501,"w":384,"h":64},{"src":"img/sky/daybreak/cloud-4.webp","x":136,"y":523,"w":384,"h":64},{"src":"img/sky/daybreak/cloud-5.webp","x":741,"y":466,"w":384,"h":64},{"src":"img/sky/daybreak/cloud-6.webp","x":991,"y":493,"w":384,"h":64}],"cloudOp":1},"morning":{"bg":"img/sky/morning/bg.webp","top":"#67a9d1","glow":{"src":"img/sky/morning/glow.webp","op":1},"sun":{"src":"img/sky/morning/sun.webp","w":96,"h":96},"stars":[],"clouds":[{"src":"img/sky/morning/cloud-1.webp","x":91,"y":80,"w":384,"h":96},{"src":"img/sky/morning/cloud-2.webp","x":-37,"y":391,"w":384,"h":96},{"src":"img/sky/morning/cloud-3.webp","x":688,"y":161,"w":384,"h":96},{"src":"img/sky/morning/cloud-4.webp","x":939,"y":317,"w":384,"h":96},{"src":"img/sky/morning/cloud-5.webp","x":425,"y":456,"w":384,"h":96}],"cloudOp":1},"noon":{"bg":"img/sky/noon/bg.webp","top":"#397fb7","glow":{"src":"img/sky/noon/glow.webp","op":1},"sun":{"src":"img/sky/noon/sun.webp","w":96,"h":96},"stars":[],"clouds":[{"src":"img/sky/noon/cloud-1.webp","x":6,"y":207,"w":384,"h":160},{"src":"img/sky/noon/cloud-2.webp","x":92,"y":295,"w":384,"h":96},{"src":"img/sky/noon/cloud-3.webp","x":377,"y":55,"w":384,"h":96},{"src":"img/sky/noon/cloud-4.webp","x":866,"y":298,"w":384,"h":136},{"src":"img/sky/noon/cloud-5.webp","x":669,"y":448,"w":384,"h":96}],"cloudOp":1},"sunset":{"bg":"img/sky/sunset/bg.webp","top":"#534e87","glow":{"src":"img/sky/sunset/glow.webp","op":1},"afterglow":{"src":"img/sky/sunset/afterglow.webp","op":1},"sun":{"src":"img/sky/sunset/sun.webp","w":96,"h":96},"stars":[],"clouds":[{"src":"img/sky/sunset/cloud-1.webp","x":72,"y":107,"w":384,"h":96},{"src":"img/sky/sunset/cloud-2.webp","x":15,"y":264,"w":496,"h":96},{"src":"img/sky/sunset/cloud-3.webp","x":257,"y":326,"w":384,"h":96},{"src":"img/sky/sunset/cloud-4.webp","x":778,"y":146,"w":384,"h":96},{"src":"img/sky/sunset/cloud-5.webp","x":803,"y":483,"w":384,"h":96},{"src":"img/sky/sunset/cloud-6.webp","x":102,"y":507,"w":384,"h":96}],"cloudOp":1},"evening":{"bg":"img/sky/evening/bg.webp","top":"#28294e","glow":{"src":"img/sky/evening/glow.webp","op":1},"moon":{"src":"img/sky/evening/moon.webp","w":96,"h":96},"stars":[{"src":"img/sky/evening/star-1.webp","x":167,"y":169,"w":12,"h":12},{"src":"img/sky/evening/star-2.webp","x":276,"y":356,"w":12,"h":12},{"src":"img/sky/evening/star-3.webp","x":526,"y":185,"w":12,"h":12},{"src":"img/sky/evening/star-4.webp","x":730,"y":112,"w":12,"h":12},{"src":"img/sky/evening/star-5.webp","x":995,"y":199,"w":12,"h":12},{"src":"img/sky/evening/star-6.webp","x":1104,"y":324,"w":12,"h":12},{"src":"img/sky/evening/star-7.webp","x":416,"y":450,"w":12,"h":12}],"clouds":[{"src":"img/sky/evening/cloud-1.webp","x":21,"y":241,"w":384,"h":96},{"src":"img/sky/evening/cloud-2.webp","x":777,"y":340,"w":384,"h":96},{"src":"img/sky/evening/cloud-3.webp","x":76,"y":456,"w":384,"h":96},{"src":"img/sky/evening/cloud-4.webp","x":937,"y":484,"w":384,"h":96}],"cloudOp":1},"night":{"bg":"img/sky/night/bg.webp","top":"#0b0d2d","glow":{"src":"img/sky/night/glow.webp","op":0.35},"moonGlow":{"src":"img/sky/night/moonglow.webp","w":192,"h":192,"op":0.6},"moon":{"src":"img/sky/night/moon.webp","w":96,"h":96},"stars":[{"src":"img/sky/night/star-1.webp","x":115,"y":157,"w":12,"h":12},{"src":"img/sky/night/star-2.webp","x":502,"y":318,"w":12,"h":12},{"src":"img/sky/night/star-3.webp","x":799,"y":103,"w":12,"h":12},{"src":"img/sky/night/star-4.webp","x":1047,"y":172,"w":12,"h":12},{"src":"img/sky/night/star-5.webp","x":1197,"y":325,"w":12,"h":12}],"clouds":[{"src":"img/sky/night/cloud-1.webp","x":21,"y":241,"w":384,"h":96},{"src":"img/sky/night/cloud-2.webp","x":777,"y":340,"w":384,"h":96},{"src":"img/sky/night/cloud-3.webp","x":76,"y":456,"w":384,"h":96},{"src":"img/sky/night/cloud-4.webp","x":937,"y":484,"w":384,"h":96}],"cloudOp":0.15}},"groundOffset":10,"groundBottom":"#413026","soilTop":622,"grass":{"src":"img/grass-sheet.webp","y":420,"h":154,"frames":24},"tent":{"day":"img/tent-day.webp","moon":"img/tent-moon.webp","frames":12,"w":320,"h":256},"tent2":{"frames":12,"w":320,"h":256,"empty":{"day":"img/tent-2-empty-day.webp","moon":"img/tent-2-empty-moon.webp"},"occupied":{"day":"img/tent-2-occupied-day.webp","moon":"img/tent-2-occupied-moon.webp"}},"guests":{"dodoring":{"walk":{"w":256,"h":256,"columns":4,"frames":12,"left":"img/guests/dodoring/walk-left.webp","right":"img/guests/dodoring/walk-right.webp"},"sideWalk":{"w":256,"h":256,"columns":4,"frames":12,"left":"img/guests/dodoring/side-left.webp","right":"img/guests/dodoring/side-right.webp"},"idle":{"w":256,"h":256,"columns":4,"frames":12,"src":"img/guests/dodoring/idle.webp"},"blink":{"w":256,"h":256,"columns":4,"frames":4,"src":"img/guests/dodoring/blink.webp"},"arrive":{"w":256,"h":256,"columns":3,"frames":6,"left":"img/guests/dodoring/arrive-left.webp","right":"img/guests/dodoring/arrive-right.webp"},"depart":{"w":256,"h":256,"columns":3,"frames":6,"left":"img/guests/dodoring/depart-left.webp","right":"img/guests/dodoring/depart-right.webp"},"front":{"w":256,"h":256,"columns":1,"frames":1,"src":"img/guests/dodoring/front.webp"}},"bami":{"front":{"w":256,"h":256,"columns":1,"frames":1,"src":"img/guests/bami/front.webp"},"idle":{"w":256,"h":256,"columns":4,"frames":12,"src":"img/guests/bami/idle.webp"},"blink":{"w":256,"h":256,"columns":4,"frames":4,"src":"img/guests/bami/blink.webp"},"walk":{"w":256,"h":256,"columns":4,"frames":12,"left":"img/guests/bami/walk-left.webp","right":"img/guests/bami/walk-right.webp"},"sideWalk":{"w":256,"h":256,"columns":4,"frames":12,"left":"img/guests/bami/side-left.webp","right":"img/guests/bami/side-right.webp"},"arrive":{"w":256,"h":256,"columns":3,"frames":6,"left":"img/guests/bami/arrive-left.webp","right":"img/guests/bami/arrive-right.webp"},"depart":{"w":256,"h":256,"columns":3,"frames":6,"left":"img/guests/bami/depart-left.webp","right":"img/guests/bami/depart-right.webp"}}}};
 // ===== WORLD DATA END =====
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -792,6 +1194,9 @@ function ago(ms){const s=Math.floor(ms/1000);if(s<10)return '방금';if(s<60)ret
 const gcol=g=>'var(--g'+g+')';
 
 const ICO={
+ key:'<svg viewBox="0 0 16 22" aria-hidden="true" fill="currentColor" shape-rendering="crispEdges"><path fill-rule="evenodd" d="M4 1h8v2h2v7h-2v2H8v3h2v2H8v2h2v2H5v-9H3v-2H1V3h3zm1 4v3h5V5z"/></svg>',
+ bed:'<svg viewBox="0 0 24 17" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M2 2v13m0-4h20v4m-1-4V7c0-1.6-1.2-2.5-3-2.5h-6V11"/><rect x="4" y="4.5" width="5" height="3" rx="1.3"/></svg>',
+ clock:'<svg viewBox="0 0 18 18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="9" cy="9" r="7"/><path d="M9 4.8V9l3.1 1.8"/></svg>',
  gold:'<svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.5" fill="#f2c542"/><circle cx="8" cy="8" r="3.4" fill="none" stroke="#b8860b" stroke-width="1.4"/></svg>',
  food:'<svg viewBox="0 0 16 16"><path d="M2 8h12a6 6 0 0 1-12 0z" fill="#e8a05a"/><path d="M5 6c0-1.6 1-1.6 1-3.2M9 6c0-1.6 1-1.6 1-3.2" stroke="#f3dcc0" stroke-width="1.2" fill="none"/></svg>',
  wood:'<svg viewBox="0 0 16 16"><rect x="2" y="4" width="12" height="8" rx="2" fill="#9b6a3c"/><circle cx="12" cy="8" r="2.6" fill="#d6a56a"/></svg>',
@@ -847,13 +1252,6 @@ function sprite(look,tier,aura){
   if(tier>=4){R(4,1,8,1,gold);R(4,0,1,1,gold);R(7,0,2,1,gold);R(11,0,1,1,gold);}
   if(tier>=1&&!sil){(WEAP[look.weapon]||WEAP.none)(R);}
   return '<svg class="sp" viewBox="-2 -1 20 22" aria-hidden="true">'+s+'</svg>';
-}
-const SKINS=['#f3d2b3','#e5b48a','#c98f63','#8d5a3b','#f7dcc4'];
-const HAIRS=['#2e2a3a','#5b3a22','#a5622b','#d9d9e6','#7a3f1c','#c1562e','#3d7a5a'];
-const GOUT=['#7a6a4f','#6e7f5a','#8a5a4a','#5a6a8a','#7b4f7a','#4f7a7a','#a0723a'];
-function guestLook(g){
-  const a=g.seed;
-  return {skin:SKINS[a%5],hair:HAIRS[(a>>3)%7],style:(a>>6)%7,outfit:GOUT[g.tier%7],trim:'#e8d6a0',weapon:'none',cape:'#5a2a5a'};
 }
 function heroSprite(id,tier){const d=HERO[id];return sprite(d.look,tier==null?tierOf(state.heroes[id].lv):tier,gcol(d.g).indexOf('S')>0?'#ffd75e':'#b890ff');}
 
@@ -1117,13 +1515,19 @@ function bldSVG(glowId='glow'){
 
 /* ---- views ---- */
 function guestCard(g){
-  return '<div class="guest" data-gid="'+g.id+'"><div class="av">'+sprite(guestLook(g),GT[g.tier],'#ffd75e')+'</div><div class="gi"><b>'+esc(g.name)+'</b><span class="mut">'+'★'.repeat(g.tier+1)+' · '+fmt(g.pay*tipMult())+'G</span><div class="bar"><i data-gbar="'+g.id+'"></i></div></div></div>';
+  const art=WORLD.guests[g.characterId],portrait=art?.front||art?.idle;
+  const portraitStyle=portrait?'background-image:url('+portrait.src+');background-size:'
+    +portrait.columns*100+'% '+Math.ceil(portrait.frames/portrait.columns)*100+'%':'';
+  return '<article class="guest" data-gid="'+g.id+'"><span class="guest-portrait" aria-hidden="true" style="'+portraitStyle+'"></span>'
+    +'<div class="guest-info"><h3 class="guest-name">'+esc(g.name)+'</h3><p class="activity"></p></div>'
+    +'<div class="stay-time"><span class="stay-label">'+ICO.clock+'머문 시간</span><span class="stay-value" role="timer"></span></div></article>';
 }
 function nextUnlocks(L){
   const unlocks=[];
   ZONES.forEach(z=>{if(z.unlock===L)unlocks.push('새 모험지 해금: '+z.name);});
   if(slots(L)>slots(L-1))unlocks.push('파티 슬롯 +1');
-  GUEST_TIERS.forEach(g=>{if(g.unlock===L)unlocks.push('새 손님: '+g.list.map(x=>x[0]).join(', '));});
+  const guests=GUESTS.filter(g=>g.lodging?.level===L);
+  if(guests.length)unlocks.push('새 손님: '+guests.map(g=>g.name).join(', '));
   return unlocks;
 }
 function innUpgradeContent(){
@@ -1167,9 +1571,10 @@ function updateInnPortrait(){
 }
 function viewInn(){
   const guests=state.guests.length?'<div class="guests">'+state.guests.map(guestCard).join('')+'</div>'
-    :lodgingGuestNames.size?'<p class="mut">손님을 기다리는 중이에요…</p>':'';
-  return '<section class="card"><div class="row"><h2>손님</h2><span class="mut">방 '+state.guests.length+' / '+roomCap()+(lodgingGuestNames.size?' · 손님 팁 ×'+tipMult().toFixed(2):'')+'</span></div>'
-   +(guests||'<p class="mut">머무는 손님이 없어요.</p>')+'</section>';
+    :'<p class="lodging-empty">머무는 손님이 없어요.</p>';
+  return '<section class="lodging-panel" aria-labelledby="lodging-title"><header class="lodging-header">'
+    +'<h2 id="lodging-title">'+ICO.key+'손님 현황</h2><p class="room-count">'+ICO.bed+'객실 <b>'
+    +state.guests.length+' / '+roomCap()+'</b></p></header>'+guests+'</section>';
 }
 function rlabel(r){
   if(r<0.7)return {t:'위험',c:'var(--bad)'};
@@ -1201,14 +1606,208 @@ function viewQuest(){
   if(nextSlot)h+='<section class="card"><p class="mut">파티 슬롯이 하나 더 열려요 — 여관 Lv '+nextSlot+'</p></section>';
   return h;
 }
-function guestFieldEntry(g){
-    const idle=WORLD.guests[g.id]?.idle;
-    const art=idle?'<div class="field-portrait" aria-hidden="true"><div class="field-character" style="background-image:url('+idle.src+')"></div></div>':'';
-    return '<article class="field-entry">'+art+'<div class="field-caption"><h2>'+esc(g.name)+'</h2><p>'+esc(g.village)+' · '+esc(g.occupation)+'</p></div></article>';
+function ratingIcons(iconClass,value,total){
+  return ('<span class="'+iconClass+' filled"></span>').repeat(value)
+    +('<span class="'+iconClass+'"></span>').repeat(total-value);
 }
+function guestFieldEntry(g,linkToBook=false){
+  const idle=WORLD.guests[g.id]?.idle;
+  const art=idle?'<div class="field-character" aria-hidden="true" style="background-image:url('+idle.src+')"></div>':'';
+  const stars=state.evolution[g.id];
+  const evolution='<div class="field-evolution" role="img" aria-label="진화 단계 '+stars+'성, 최대 '+MAX_EVOLUTION+'성">'
+    +ratingIcons('evolution-star',stars,MAX_EVOLUTION)+'</div>';
+  const hearts=state.affinity[g.id];
+  const affinity='<div class="field-affinity" role="img" aria-label="친밀도 하트 '+MAX_AFFINITY+'개 중 '+hearts+'개">'
+    +ratingIcons('affinity-heart',hearts,MAX_AFFINITY)+'</div>';
+  return '<article class="field-entry" aria-label="'+esc(g.name)+'"><div class="field-portrait">'+evolution+art
+    +'</div><div class="field-caption"><h2>'+esc(g.name)+'</h2>'+affinity+'</div>'
+    +(linkToBook?'<button type="button" class="field-open" data-act="book-open" data-id="'+esc(g.id)+'" aria-label="'+esc(g.name)+' 상세 도감 열기"></button>':'')+'</article>';
+}
+function registeredGuests(){return GUESTS.filter(g=>state.discovered.includes(g.id));}
 function viewGuide(){
-  const cards=GUESTS.filter(g=>state.discovered.includes(g.id)).map(guestFieldEntry);
+  const cards=registeredGuests().map(g=>guestFieldEntry(g,Boolean(g.guide)));
   return cards.length?'<section class="field-guide" aria-label="도감">'+cards.join('')+'</section>':'';
+}
+
+/* Guestbook navigation is local to the guide tab. Discoveries and ratings come from the save. */
+const BOOKMARKS=[
+  {id:'all',short:'전체',label:'전체 손님',icon:'book',color:'#845545'},
+  {id:'forest',short:'네이처',label:'네이처 마을',icon:'leaf',color:'#526746'},
+  {id:'burr',short:'밤골',label:'밤골 마을',icon:'mountain',color:'#54656f'}
+];
+let book=null;
+function bookGuests(){
+  return registeredGuests().filter(g=>g.guide&&(book.mark.id==='all'||g.village===book.mark.label));
+}
+function bookIcon(name,filled=false){
+  return '<svg class="book-icon'+(filled?' filled':'')+'" viewBox="0 0 24 24" aria-hidden="true" focusable="false">'
+    +'<use href="#book-icon-'+name+'"></use></svg>';
+}
+function bookShell(){
+  const marks=BOOKMARKS.map(m=>'<button type="button" class="book-mark" data-act="book-mark" data-id="'+m.id
+    +'" style="--mark-color:'+m.color+'" aria-label="'+m.label+' 책갈피">'+bookIcon(m.icon)+m.short+'</button>').join('');
+  return '<section class="guestbook" aria-labelledby="book-title">'
+    +'<header class="book-mast"><div class="book-brand"><button type="button" class="book-home" data-act="book-close" aria-label="도감 카드로 돌아가기" title="도감 카드로 돌아가기">'
+    +bookIcon('left')+'</button><h1 id="book-title">손님 도감</h1></div>'
+    +'<button type="button" class="book-index" data-act="book-index">'+bookIcon('list')+'<span></span></button></header>'
+    +'<div class="book-binding"><nav class="book-marks" aria-label="마을별 책갈피">'+marks+'</nav><i class="book-ribbon" aria-hidden="true"></i>'
+    +'<div class="book-cover"><i class="book-corner tl"></i><i class="book-corner tr"></i><i class="book-corner bl"></i><i class="book-corner br"></i>'
+    +'<div class="book-paper"><div class="book-spread" role="region" tabindex="-1"></div></div></div></div>'
+    +'<nav class="book-pager" aria-label="도감 넘기기"><button type="button" class="book-flip" data-act="book-step" data-step="-1"></button>'
+    +'<div class="book-counter" role="status" aria-live="polite" aria-atomic="true"><span class="book-category"></span><span aria-hidden="true">·</span>'
+    +'<b class="book-count"></b><span class="book-sr"></span></div><button type="button" class="book-flip" data-act="book-step" data-step="1"></button></nav></section>';
+}
+function bookFolio(number){return '<div class="book-folio-foot" aria-hidden="true">'+String(number).padStart(2,'0')+'</div>';}
+function bookRating(type,icon,value,total,label){
+  return '<span class="book-rating book-'+type+'" role="img" aria-label="'+label+'">'
+    +bookIcon(icon,true).repeat(value)+bookIcon(icon).repeat(total-value)+'</span>';
+}
+function bookPortrait(g,alt,stage=1){
+  const src=stage===1?WORLD.guests[g.id]?.front?.src:WORLD.guestbookPortraits?.[g.id]?.[stage];
+  return src?'<img src="'+esc(src)+'" draggable="false" alt="'+esc(alt)+'">':'';
+}
+function bookFormSelector(g){
+  return '<div class="book-portrait" role="group" aria-label="'+esc(g.name)+' 진화 외형">'
+    +'<button type="button" class="book-form-arrow" data-act="book-form" data-step="-1" aria-label="이전 진화 외형">'+bookIcon('left')+'</button>'
+    +'<div class="book-form-art" aria-live="polite" aria-atomic="true"></div>'
+    +'<button type="button" class="book-form-arrow" data-act="book-form" data-step="1" aria-label="다음 진화 외형">'+bookIcon('right')+'</button></div>';
+}
+function drawBookForm(panel,guest,focus){
+  const reached=state.evolution[guest.id],stage=book.formStage??reached;
+  const prev=panel.querySelector('[data-step="-1"]'),next=panel.querySelector('[data-step="1"]');
+  prev.disabled=stage===1;next.disabled=stage===MAX_EVOLUTION;
+  const art=panel.querySelector('.book-form-art');
+  if(stage>reached){
+    art.innerHTML='<span class="book-form-unknown" role="img" aria-label="'+stage+'성, 아직 도달하지 않은 진화 단계">???</span>';
+  }else{
+    const alt=guest.name+' '+stage+'성 정면 초상';
+    art.innerHTML=bookPortrait(guest,alt,stage)||'<span class="book-form-pending" role="img" aria-label="'+stage+'성 외형 준비 중">외형 준비 중</span>';
+  }
+  if(focus?.matches('.book-form-arrow')){
+    const preferred=focus.dataset.step==='-1'?prev:next;
+    (preferred.disabled?panel.querySelector('button:enabled'):preferred).focus({preventScroll:true});
+  }
+}
+function bookVillageInfo(name){
+  const village=BOOKMARKS.find(mark=>mark.id!=='all'&&mark.label===name);
+  const seal=village?'<span class="book-village-seal" style="--mark-color:'+village.color+'">'+bookIcon(village.icon)+'</span>':'';
+  return '<div class="book-village" role="group" aria-label="출신 마을">'+seal+'<span>'+esc(name)+'</span></div>';
+}
+function bookDetailPages(g){
+  const stars=state.evolution[g.id],hearts=state.affinity[g.id];
+  const left='<div class="book-page-head"><span class="book-folio">Nº <b>'+String(g.number).padStart(3,'0')+'</b></span>'
+    +bookVillageInfo(g.village)+bookRating('stars','star',stars,MAX_EVOLUTION,'진화 단계 '+stars+'성, 최대 '+MAX_EVOLUTION+'성')+'</div>'
+    +'<img class="book-botanic" src="img/guestbook/oak.webp" alt="" draggable="false">'
+    +bookFormSelector(g)
+    +'<div class="book-name"><h2>'+esc(g.name)+'</h2>'
+    +'<span class="book-level"><span class="book-sr">현재 레벨 </span><span aria-hidden="true">Lv. </span>'+state.guestLevels[g.id]+'</span></div>'
+    +bookRating('hearts','heart',hearts,MAX_AFFINITY,'친밀도 하트 '+MAX_AFFINITY+'개 중 '+hearts+'개');
+  const right='<p class="book-intro">'+esc(g.guide.intro??'')+'</p>';
+  return [left,right];
+}
+function bookIndexPages(guests){
+  const left='<div class="book-page-head"><span class="book-folio">'+bookIcon('book')+' 모량여관</span></div>'
+    +'<h2 class="book-list-title">손님 목록</h2><p class="book-list-info">'+book.mark.label+' · '+guests.length+'명</p>'
+    +'<div class="book-index-art" aria-hidden="true"></div>'+bookFolio(1);
+  const entries=guests.map(g=>'<button type="button" class="book-entry" data-act="book-open" data-id="'+esc(g.id)+'">'
+    +bookPortrait(g,'')+'<span><strong>'+esc(g.name)+'</strong><small>'+esc(g.village)+' · '+esc(g.occupation)+'</small></span>'+bookIcon('right')+'</button>').join('');
+  const right='<div class="book-runhead">'+bookIcon('index')+'찾아보기</div><div class="book-entries">'
+    +(entries||'<p class="book-list-info">아직 등록된 손님이 없어요.</p>')+'</div>'+bookFolio(2);
+  return [left,right];
+}
+function animateBookTurn(spread,previous,direction){
+  if(reducedCharacterMotion.matches||!spread.animate)return;
+  const forward=direction>0;
+  const turn=document.createElement('div');
+  turn.inert=true;turn.setAttribute('aria-hidden','true');
+  if(matchMedia('(max-width:680px)').matches){
+    turn.className='book-flap';
+    turn.style.transformOrigin=forward?'left center':'right center';
+    turn.append(...previous);spread.append(turn);
+    turn.animate([{transform:'perspective(1000px) rotateY(0deg)'},{transform:'perspective(1000px) rotateY('+(forward?-90:90)+'deg)',opacity:0}],
+      {duration:370,easing:'ease-in-out'}).onfinish=()=>turn.remove();
+    return;
+  }
+  const still=previous[forward?0:1];
+  still.classList.add('book-still');still.inert=true;still.setAttribute('aria-hidden','true');
+  turn.className='book-turn '+(forward?'forwards':'backwards');
+  turn.append(previous[forward?1:0],spread.children[forward?0:1].cloneNode(true));
+  spread.append(still,turn);
+  turn.animate([{transform:'rotateY(0deg)'},{transform:'rotateY('+(forward?-180:180)+'deg)'}],
+    {duration:510,easing:'cubic-bezier(.42,.06,.23,.99)'}).onfinish=()=>{still.remove();turn.remove();};
+}
+function drawBook(direction=0){
+  const spread=$('.book-spread'),guests=bookGuests();
+  const index=Math.max(0,guests.findIndex(g=>g.id===book.guestId)),guest=guests[index];
+  const detail=Boolean(guest&&!book.list);
+  if(direction||guest?.id!==book.guestId)book.formStage=null;
+  if(guest)book.guestId=guest.id;
+  const previous=Array.from(spread.children).slice(0,2);
+  const focus=document.activeElement;
+  const [left,right]=detail?bookDetailPages(guest):bookIndexPages(guests);
+  spread.innerHTML='<div class="book-page book-left">'+left+'</div><div class="book-page book-right">'+right+'</div>';
+  if(detail)drawBookForm(spread.querySelector('.book-portrait'),guest,focus);
+  spread.classList.toggle('list',!detail);
+  spread.setAttribute('aria-label',detail?guest.name+' 상세 도감':book.mark.label+' 손님 목록');
+  document.querySelectorAll('.book-mark').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.id===book.mark.id)));
+  const indexButton=$('.book-index');
+  indexButton.setAttribute('aria-pressed',String(!detail&&guests.length>0));
+  indexButton.querySelector('span').textContent=detail||!guests.length?'손님 목록':'기록으로';
+  const prev=$('.book-flip[data-step="-1"]'),next=$('.book-flip[data-step="1"]');
+  prev.disabled=!detail||index===0;next.disabled=!detail||index===guests.length-1;
+  prev.innerHTML=bookIcon('left')+(prev.disabled?'이전 장':esc(guests[index-1].name)+' 보기');
+  next.innerHTML=(next.disabled?'다음 장':esc(guests[index+1].name)+' 보기')+bookIcon('right');
+  $('.book-category').textContent=book.mark.label;
+  $('.book-count').textContent=detail?(index+1)+' / '+guests.length:guests.length+'명';
+  $('.book-counter .book-sr').textContent=detail?guest.name:'손님 목록';
+  if(focus?.matches('.book-entry')){
+    const entry=Array.from(spread.querySelectorAll('.book-entry')).find(b=>b.dataset.id===focus.dataset.id);
+    (entry||spread).focus({preventScroll:true});
+  }else if(focus?.matches('.book-flip:disabled'))spread.focus({preventScroll:true});
+  if(direction){
+    $('#view').scrollTop=0;
+    if(previous.length===2)animateBookTurn(spread,previous,direction);
+  }
+}
+function openGuestbook(id){
+  if(tab!=='guide'||!registeredGuests().some(g=>g.id===id&&g.guide))return;
+  if(book){
+    if(!bookGuests().some(g=>g.id===id))return;
+    book.guestId=id;book.list=false;drawBook(1);return;
+  }
+  book={mark:BOOKMARKS[0],guestId:id,list:false,fromCard:id,cardScroll:$('#view').scrollTop};
+  render();$('#view').scrollTop=0;$('.book-spread').focus({preventScroll:true});
+}
+function closeGuestbook(){
+  const {fromCard,cardScroll}=book;
+  book=null;render();$('#view').scrollTop=cardScroll;
+  $('#view .field-open[data-id="'+CSS.escape(fromCard)+'"]')?.focus({preventScroll:true});
+}
+function chooseBookmark(id){
+  const mark=BOOKMARKS.find(m=>m.id===id);
+  if(!mark||mark===book.mark)return;
+  const direction=BOOKMARKS.indexOf(mark)>BOOKMARKS.indexOf(book.mark)?1:-1;
+  book.mark=mark;book.guestId=null;drawBook(direction);
+}
+function toggleBookIndex(){
+  if(!bookGuests().length){book.mark=BOOKMARKS[0];book.list=true;}
+  else book.list=!book.list;
+  drawBook(book.list?-1:1);
+}
+function stepBook(direction){
+  if(!book||book.list)return;
+  const guests=bookGuests(),index=guests.findIndex(g=>g.id===book.guestId);
+  const target=guests[index+direction];
+  if(index>=0&&target){book.guestId=target.id;drawBook(direction);}
+}
+function stepBookForm(direction){
+  if(!book||book.list)return;
+  const guest=bookGuests().find(g=>g.id===book.guestId);
+  if(!guest)return;
+  const stage=(book.formStage??state.evolution[guest.id])+direction;
+  if(stage<1||stage>MAX_EVOLUTION)return;
+  book.formStage=stage;
+  drawBookForm($('.book-spread > .book-left .book-portrait'),guest,document.activeElement);
 }
 function statRow(label,v,g){return '<div class="stat" style="--gc:'+gcol(g)+'"><span>'+label+'</span><div class="bar"><i style="width:'+Math.min(100,v/2)+'%"></i></div><span>'+Math.round(v)+'</span></div>';}
 function heroModal(id){
@@ -1305,13 +1904,18 @@ let tab='inn',lastSig='';
 function sigOf(){
   if(tab==='inn'){const c=innCost(state.inn);return [state.inn,state.guests.map(g=>g.id).join(','),state.gold>=c.gold,state.wood>=c.wood,state.ore>=c.ore].join('|');}
   if(tab==='quest')return state.inn+'|'+state.parties.map(p=>[p.running,p.members.join(','),p.zone,p.auto,p.last?p.last.t:0].join(':')).join('|');
-  if(tab==='guide')return state.discovered.join('|');
+  if(tab==='guide')return state.discovered.map(id=>[id,state.guestLevels[id],state.evolution[id],state.affinity[id]].join(':')).join('|');
   if(tab==='relic')return state.relics.length;
   if(tab==='settings')return 'settings';
   return state.log.length+'|'+(state.log[0]?state.log[0].t:0);
 }
 function render(){
-  $('#view').innerHTML=VIEWS[tab]();
+  const view=$('#view'),reading=tab==='guide'&&book!==null;
+  view.classList.toggle('reading',reading);
+  if(reading){
+    if(!view.querySelector('.guestbook'))view.innerHTML=bookShell();
+    drawBook();
+  }else view.innerHTML=VIEWS[tab]();
   document.body.classList.toggle('home',tab==='inn');document.body.classList.toggle('page',tab!=='inn');
   setInnArt();
   lastSig=sigOf();
@@ -1339,7 +1943,18 @@ function updateDyn(){
   }
   RES.forEach(k=>{const e=$('#r-'+k);if(e)e.textContent=fmt(state[k]);});
   if(tab==='inn'){
-    state.guests.forEach(g=>{const b=document.querySelector('[data-gbar="'+g.id+'"]');if(b)b.style.width=Math.max(0,100*(1-g.left/g.total))+'%';});
+    for(const g of state.guests){
+      const card=$('#view [data-gid="'+g.id+'"]');
+      if(!card)continue;
+      const elapsed=g.total-g.left;
+      const time=card.querySelector('.stay-value'),text=formatStayTime(elapsed);
+      if(time.textContent!==text)time.textContent=text;
+      const activities=activitiesFor(g.characterId);
+      const arriving=W?.cam.querySelector('[data-arriving="'+g.id+'"]');
+      const activity=arriving?'입실하는 중':activities[(g.seed+Math.floor(elapsed/ACTIVITY_MS))%activities.length];
+      const label=card.querySelector('.activity');
+      if(label.textContent!==activity)label.textContent=activity;
+    }
     updateInnPortrait();
     const panelButton=$('#layer [data-act="upgrade"]');
     if(panelButton){
@@ -1369,15 +1984,52 @@ function gust(){
 }
 function setTab(t){
   if(!t||!TABS.some(([id])=>id===t))return;
-  tab=t;render();$('#view').scrollTop=0;
+  book=null;tab=t;render();$('#view').scrollTop=0;
+}
+function showFirstGuestArrival(stay){
+  if(!W||!stay||openingActive||tab!=='inn'||document.hidden||reducedCharacterMotion.matches)return;
+  const art=WORLD.guests[stay.characterId];
+  if(!art?.sideWalk||!art.arrive)return;
+  const dir=stay.id%2===0?'left':'right';
+  const distance=dir==='left'?224:-224;
+  const actor=mk('span','guest-arrival');
+  actor.dataset.arriving=stay.id;
+  actor.setAttribute('aria-hidden','true');
+  actor.style.top=(INN_BASE-6)+'px';
+  actor.style.filter=W.grass.style.filter;
+  W.cam.appendChild(actor);
+  const turnImage=new Image();turnImage.src=art.arrive[dir];
+  const start=performance.now(),walkMs=2400,stopMs=540;
+  function draw(now){
+    const elapsed=now-start;
+    if(elapsed>=walkMs+stopMs||document.hidden||tab!=='inn'||reducedCharacterMotion.matches||!state.guests.includes(stay)){
+      actor.remove();
+      return;
+    }
+    const walking=elapsed<walkMs;
+    const sheet=walking?art.sideWalk:art.arrive;
+    const step=walking?(elapsed%800)/800:(elapsed-walkMs)/stopMs;
+    showSpriteFrame(actor,sheet,sheet[dir],Math.floor(step*sheet.frames));
+    actor.style.left=(640+distance*Math.max(0,1-elapsed/walkMs))+'px';
+    actor.style.opacity=Math.min(1,elapsed/180,(walkMs+stopMs-elapsed)/220);
+    requestAnimationFrame(draw);
+  }
+  draw(start);
 }
 let lastTick=Date.now(),ticks=0;
 function tick(){
   if(!state)return;
   const now=Date.now(),dt=now-lastTick;lastTick=now;
   const building=state.buildEnd;
+  const known=state.discovered.length;
   if(dt>20000){const a=advance(dt,true);if(!openingActive&&(a.gold||a.adv||a.guests))awayModal(a);}
   else advance(dt,false);
+  if(state.discovered.length>known){
+    save(lastTick);
+    if(dt<=20000)for(const id of state.discovered.slice(known)){
+      showFirstGuestArrival(state.guests.find(guest=>guest.characterId===id));
+    }
+  }
   const ae=document.activeElement;
   const typing=ae&&ae.tagName==='TEXTAREA';
   if(!typing&&sigOf()!==lastSig)render();else updateDyn();
@@ -1398,6 +2050,12 @@ document.addEventListener('click',function(e){
   const act=b.dataset.act,i=+b.dataset.i,id=b.dataset.id;
   switch(act){
    case 'close':closeModal();break;
+   case 'book-open':openGuestbook(id);break;
+   case 'book-close':closeGuestbook();break;
+   case 'book-mark':chooseBookmark(id);break;
+   case 'book-index':toggleBookIndex();break;
+   case 'book-step':stepBook(Number(b.dataset.step));break;
+   case 'book-form':stepBookForm(Number(b.dataset.step));break;
    case 'inn-panel':openInnInfo();break;
    case 'upgrade':
     tick();
@@ -1426,8 +2084,28 @@ document.addEventListener('click',function(e){
 });
 document.addEventListener('keydown',e=>{
   if(openingActive&&state.openingCue!=='card'){openingInput(e);return;}
-  if(e.key==='Escape')closeModal();
+  if(!$('#layer').hidden){if(e.key==='Escape')closeModal();return;}
+  if(!book||e.altKey||e.ctrlKey||e.metaKey)return;
+  if(e.key==='Escape'){e.preventDefault();closeGuestbook();}
+  else if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
+    e.preventDefault();
+    const direction=e.key==='ArrowRight'?1:-1;
+    if(document.activeElement?.closest('.book-portrait'))stepBookForm(direction);
+    else stepBook(direction);
+  }
 });
+let bookSwipe=null;
+$('#view').addEventListener('pointerdown',e=>{
+  const spread=e.target.closest('.book-spread');
+  if(!spread||spread.classList.contains('list')||e.target.closest('button')||!e.isPrimary||e.button!==0)return;
+  bookSwipe={id:e.pointerId,x:e.clientX,y:e.clientY};spread.setPointerCapture(e.pointerId);
+});
+$('#view').addEventListener('pointerup',e=>{
+  if(!bookSwipe||e.pointerId!==bookSwipe.id)return;
+  const dx=e.clientX-bookSwipe.x,dy=e.clientY-bookSwipe.y;bookSwipe=null;
+  if(Math.abs(dx)>45&&Math.abs(dx)>1.6*Math.abs(dy))stepBook(dx<0?1:-1);
+});
+$('#view').addEventListener('lostpointercapture',()=>{bookSwipe=null;});
 $('#opening').addEventListener('click',openingInput);
 $('#opening').addEventListener('wheel',e=>{
   if(openingActive&&state.openingCue==='scenery')openingInput(e);
@@ -1475,7 +2153,7 @@ let openingActive=false,openingIndex=0,cueElapsed=0,openingFrame=0,openingLast=n
 let openingLayout=null,walkCycles=0,cueDuration=0;
 const openingArt=WORLD.guests.dodoring;
 const crossingCue=openingCues.findIndex(c=>c.id==='cross');
-const reducedOpeningMotion=matchMedia('(prefers-reduced-motion: reduce)');
+const reducedCharacterMotion=matchMedia('(prefers-reduced-motion: reduce)');
 
 function placeOpening(vw,vh){
   const s=camScale(vw,vh,320,256,0);
@@ -1489,7 +2167,7 @@ function placeOpening(vw,vh){
   el.style.setProperty('--actor-floor',(vh*.60+12*s)+'px');
   if(openingCues[openingIndex].text)paintOpening();
 }
-function showOpeningFrame(el,art,path,frame){
+function showSpriteFrame(el,art,path,frame){
   if(el.dataset.sheet!==path){
     el.dataset.sheet=path;
     el.style.backgroundImage='url('+path+')';
@@ -1507,7 +2185,7 @@ function paintOpening(){
   const side=openingIndex<crossingCue?'right':'left';
   const fraction=cue.pose==='arrive'?1-(1-p)*(1-p):p;
   const x=cue.from?from+(to-from)*fraction:openingLayout[cue.at||side];
-  const sway=cue.ms&&cue.pose==='front'&&!reducedOpeningMotion.matches?Math.round(Math.sin(cueElapsed/400)*1.5):0;
+  const sway=cue.ms&&cue.pose==='front'&&!reducedCharacterMotion.matches?Math.round(Math.sin(cueElapsed/400)*1.5):0;
   actor.style.setProperty('--actor-x',(x+sway)+'px');
   actor.style.opacity=cue.fadeMs?Math.min(1,cueDuration*(1-p)/cue.fadeMs):1;
   const motion=cue.walk?'sideWalk':cue.pose||'idle';
@@ -1518,11 +2196,11 @@ function paintOpening(){
   else if(cue.frames)frame=cue.frames[Math.min(cue.frames.length-1,Math.floor(p*cue.frames.length))];
   else if(motion==='idle')frame=Math.floor(cueElapsed/180)%art.frames;
   else if(art.frames>1)frame=Math.min(art.frames-1,Math.floor(p*art.frames));
-  showOpeningFrame(actor,art,art.src||art[dir],frame);
+  showSpriteFrame(actor,art,art.src||art[dir],frame);
   const blink=actor.firstElementChild;
   const blinkTime=cueElapsed%4320;
   blink.hidden=motion!=='idle'||blinkTime<2140||blinkTime>=2280;
-  if(!blink.hidden)showOpeningFrame(blink,openingArt.blink,openingArt.blink.src,blinkTime<2200?1:2);
+  if(!blink.hidden)showSpriteFrame(blink,openingArt.blink,openingArt.blink.src,blinkTime<2200?1:2);
 }
 function stepOpening(now){
   if(!openingActive||state.openingCue==='card'||document.hidden)return;
@@ -1538,7 +2216,7 @@ function setOpeningCue(index){
   openingIndex=index;cueElapsed=0;openingLast=null;
   const cue=openingCues[index],el=$('#opening'),speech=el.querySelector('.opening-speech');
   if(cue.id==='card'){
-    if(!state.discovered.includes('dodoring'))state.discovered.push('dodoring');
+    discoverGuest(state,'dodoring');
     state.openingCue=cue.id;save();showOpeningCard();return;
   }
   el.hidden=false;
@@ -1555,7 +2233,7 @@ function setOpeningCue(index){
   state.openingCue=cue.id;save();
   if(cue.text){
     const portrait=openingArt[cue.pose||'front'];
-    showOpeningFrame(speech.querySelector('.opening-portrait'),portrait,portrait.src||portrait[cue.dir],cue.frame??0);
+    showSpriteFrame(speech.querySelector('.opening-portrait'),portrait,portrait.src||portrait[cue.dir],cue.frame??0);
     speech.focus({preventScroll:true});
   }else el.focus({preventScroll:true});
   paintOpening();
@@ -1587,7 +2265,11 @@ function beginOpening(){
 }
 function endOpening(){
   cancelAnimationFrame(openingFrame);
-  openingActive=false;state.openingCue='';save();
+  tick();
+  openingActive=false;state.openingCue='';
+  checkIn(GUESTS.find(g=>g.id==='dodoring'));
+  state.nextGuest=state.t+spawnInterval();
+  save();
   $('#opening').hidden=true;document.body.classList.remove('in-opening');
   $('#world').inert=false;$('#app').inert=false;
   setTab('inn');placeCamera(false);$('#tabs [aria-current="page"]').focus({preventScroll:true});
@@ -1613,7 +2295,7 @@ function start(){
   const away=Date.now()-(state.lastSeen||Date.now());
   lastTick=Date.now();
   render();buildWorld();
-  if(away>30000||state.buildEnd){
+  if(away>0){
     const a=advance(away,true);render();placeCamera(false);save(lastTick);
     if(!state.openingCue&&away>30000&&(a.gold||a.adv||a.guests))awayModal(a);
   }
