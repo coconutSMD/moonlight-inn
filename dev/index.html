@@ -778,15 +778,16 @@ const GUESTS=[
   lodging:{level:1,weight:1,tier:0,pay:0,food:0}}
 ];
 const ACTIVITY_MS=5000;
-const MIN_STAY_MS=5*60000, MAX_STAY_MS=12*3600000;
+const LODGING_CHANCE=0.5, MIN_STAY_MINUTES=180, MAX_STAY_MINUTES=600;
+const EXTRA_SERVICE_CHANCES=[0.10,0.05,0.025,0.01,0.001,0.0001];
 const MAX_AFFINITY=5;
 const MAX_EVOLUTION=3;
 // Only approved adventures, services and cumulative XP thresholds (starting at level 2) go here.
 const GUEST_ADVENTURES=[], INN_SERVICES=[], GUEST_LEVEL_XP=[];
 const LODGING_SERVICE={id:'lodging',name:'숙박'};
 const GUEST_VISIT_RANK_WEIGHTS={F:1};
-// Tuning for service choices and remaining time. Individual service weights may override it.
-const GUEST_PREFERENCES={like:1.5,dislike:0.5,neutral:1,roomOnlyChance:0.5};
+// Relative service weights and service duration. The room has its own fixed clock.
+const GUEST_PREFERENCES={like:1.5,dislike:0.5,neutral:1};
 // Rank determines the rarity roll. Item ranges count independent draws at completion.
 const F_ADVENTURE_RULES={
   일반:   {chance:55,   minutes:15,  xp:150,  itemRanges:{일반:[0,2]}},
@@ -1007,7 +1008,13 @@ function guestJournalsFrom(saved){
   }));
 }
 function guestWorldFrom(saved){
-  return {introduced:savedKeys(saved?.introduced),unlocks:savedKeys(saved?.unlocks),invitations:savedKeys(saved?.invitations),items:itemCounts(saved?.items)};
+  const waiting=[];
+  for(const entry of Array.isArray(saved?.waiting)?saved.waiting:[]){
+    if(entry&&(entry.kind==='room'||entry.kind==='service')&&GUESTS.some(g=>g.id===entry.id)&&!waiting.some(row=>row.id===entry.id)){
+      waiting.push({id:entry.id,kind:entry.kind});
+    }
+  }
+  return {waiting,introduced:savedKeys(saved?.introduced),unlocks:savedKeys(saved?.unlocks),invitations:savedKeys(saved?.invitations),items:itemCounts(saved?.items)};
 }
 function hasMetGuest(s,guest){return s.guestWorld.introduced.includes(guest.id)&&s.discovered.includes(guest.id);}
 function occupiedRooms(s=state){return s.guests.filter(stay=>stay.kind!=='service').length;}
@@ -1028,95 +1035,75 @@ function discoverPreference(guest,key,s=state){
 function companyTaste(s,guest){
   let result='neutral';
   for(const other of s.guests){
-    if(other.characterId===guest.id||other.left<=0)continue;
+    if(other.characterId===guest.id)continue;
     const taste=preferenceOf(guest,'guest:'+other.characterId);
     if(taste==='dislike')return taste;
     if(taste==='like')result=taste;
   }
   return result;
 }
-function serviceWeight(guest,service){
-  const rules=service===LODGING_SERVICE?guest.lodging:service;
-  const taste=preferenceOf(guest,'service:'+service.id);
-  const weight=rules[taste]?.useChance??((rules.neutral?.useChance??1)*GUEST_PREFERENCES[taste]);
-  return Number.isFinite(weight)&&weight>0?weight:0;
-}
 function availableServices(s,guest){
   return INN_SERVICES.filter(service=>countOf(service.durationMs)&&serviceHasSeat(s,service)
-    &&(!service.available||service.available(s,guest))&&serviceWeight(guest,service)>0);
+    &&(!service.available||service.available(s,guest)));
 }
-function visitOptions(s,guest){
-  const options=availableServices(s,guest);
-  if(occupiedRooms(s)<roomCap(s.inn)&&serviceWeight(guest,LODGING_SERVICE)>0)options.unshift(LODGING_SERVICE);
-  return options;
+function pickService(guest,options){
+  return pickWeighted(options,service=>GUEST_PREFERENCES[preferenceOf(guest,'service:'+service.id)]);
 }
 function preferenceDuration(ms,taste){return Math.max(1,Math.round(ms*GUEST_PREFERENCES[taste]));}
-function visitDuration(guest,service){
-  const lodging=service===LODGING_SERVICE;
+function serviceDuration(guest,service){
   const taste=preferenceOf(guest,'service:'+service.id);
-  const rules=lodging?guest.lodging:service;
-  const duration=lodging?stayDuration(guest.lodging.stayMs):service.durationMs;
-  const chance=rules[taste]?.longChance??rules.neutral?.longChance;
-  const base=countOf(rules.longMs)>duration&&chance>0&&Math.random()<chance?rules.longMs:duration;
-  const adjusted=preferenceDuration(base,taste);
-  return lodging?stayDuration(adjusted):adjusted;
+  const chance=service[taste]?.longChance??service.neutral?.longChance;
+  const long=countOf(service.longMs)>service.durationMs&&chance>0&&Math.random()<chance;
+  return preferenceDuration(long?service.longMs:service.durationMs,taste);
 }
-function recordServiceUse(guest,stay,service,s=state){
-  discoverPreference(guest,'service:'+service.id,s);
+function extraServiceChance(step){
+  if(step<EXTRA_SERVICE_CHANCES.length)return EXTRA_SERVICE_CHANCES[step];
+  const last=EXTRA_SERVICE_CHANCES.length-1;
+  return EXTRA_SERVICE_CHANCES[last]*Math.pow(0.1,step-last);
+}
+function decideNextService(guest,stay,previous,s=state){
+  if(stay.company==='roomOnly'||stay.company==='lastService'){stay.wantsService=false;return;}
+  let chance=extraServiceChance(stay.extraRolls);
+  const taste=previous?preferenceOf(guest,'service:'+previous.id):'neutral';
+  if(taste==='dislike')chance*=0.5;
+  if(stay.kind!=='service'){
+    if(taste==='like')chance*=GUEST_PREFERENCES.like;
+    if(companyTaste(s,guest)==='like')chance*=GUEST_PREFERENCES.like;
+  }
+  stay.extraRolls++;
+  stay.wantsService=Math.random()<Math.min(1,chance);
+}
+function beginService(guest,stay,service){
+  const elapsed=stay.total-stay.left;
+  const duration=preferenceDuration(serviceDuration(guest,service),companyTaste(state,guest));
+  if(stay.kind==='service'){stay.left=duration;stay.total=elapsed+duration;}
+  stay.service={id:service.id,until:elapsed+Math.min(duration,stay.left)};
+  discoverPreference(guest,'service:'+service.id);
   const fee=countOf(service.price);
   if(fee)stay.serviceFees=(stay.serviceFees||0)+fee;
+  // Save the next decision now. A later meeting can cancel it before another fee is incurred.
+  decideNextService(guest,stay,service);
 }
-function chooseExtraService(guest,options,taste){
-  if(!options.length)return;
-  // The empty choice means staying in the room, or going home after a service-only visit.
-  return pickWeighted([null,...options],service=>service?serviceWeight(guest,service)*GUEST_PREFERENCES[taste]:1);
+function startPlannedService(guest,stay){
+  if(!stay.wantsService||stay.service)return;
+  const next=pickService(guest,availableServices(state,guest));
+  if(next)beginService(guest,stay,next);
 }
-function beginRoomService(guest,stay,service,taste,s=state){
-  const elapsed=stay.total-stay.left;
-  const duration=preferenceDuration(visitDuration(guest,service),taste);
-  stay.service={id:service.id,until:elapsed+Math.min(duration,stay.left)};
-  recordServiceUse(guest,stay,service,s);
-}
-function finishAfterService(stay,elapsed){
-  // The guest gives up their room now. The room charge is still due at departure.
-  if(stay.kind!=='service'){
-    stay.usedRoom=true;
-    stay.kind='service';
-  }
-  stay.total=stay.service.until;
-  stay.left=stay.total-elapsed;
-  stay.company='lastService';
-}
-function reactToCompany(guest,stay,arriving,s=state){
+function reactToCompany(guest,stay,s=state){
   const taste=companyTaste(s,guest);
   if(taste==='neutral'||stay.company==='roomOnly'||stay.company==='lastService'||(taste==='like'&&stay.company==='like'))return;
-  const elapsed=stay.total-stay.left;
-  if(stay.kind!=='service'){
-    const rule=guest.lodging.companyStay?.[taste];
-    let roomEnd=elapsed+preferenceDuration(stay.left,taste);
-    if(countOf(rule?.durationMs)){
-      const change=Math.random()<rule.chance?rule.durationMs:0;
-      roomEnd=stay.total+(taste==='like'?change:-change);
-    }
-    stay.total=Math.max(elapsed+1,stayDuration(roomEnd));
-    stay.left=stay.total-elapsed;
+  if(taste==='dislike'){
+    stay.company=stay.kind==='service'?'lastService':'roomOnly';
+    stay.wantsService=false;
+    return;
   }
   if(stay.service){
+    const elapsed=stay.total-stay.left;
     const remaining=preferenceDuration(stay.service.until-elapsed,taste);
     if(stay.kind==='service'){stay.left=remaining;stay.total=elapsed+remaining;}
     stay.service.until=elapsed+Math.min(remaining,stay.left);
   }
-  if(taste==='like'){stay.company='like';return;}
-  if(!stay.service){
-    stay.company='roomOnly';
-    // Arrival already chose between a room and one service. A later encounter can change the plan.
-    if(arriving)return;
-    const options=availableServices(s,guest);
-    if(!options.length||Math.random()<GUEST_PREFERENCES.roomOnlyChance)return;
-    const service=pickWeighted(options,entry=>serviceWeight(guest,entry));
-    beginRoomService(guest,stay,service,taste,s);
-  }
-  finishAfterService(stay,elapsed);
+  stay.company='like';
 }
 function updateGuestGrowth(s,guest){
   const xp=s.guestJournals[guest.id].xp;
@@ -1265,9 +1252,6 @@ function makeStay(guest,visit){
 function activitiesFor(characterId){
   return GUESTS.find(guest=>guest.id===characterId)?.stayActivities??STAY_ACTIVITIES;
 }
-function stayDuration(ms=MIN_STAY_MS){
-  return Math.max(MIN_STAY_MS,Math.min(MAX_STAY_MS,ms));
-}
 function formatStayTime(elapsedMs){
   const seconds=Math.max(0,Math.floor(elapsedMs/1000));
   return seconds<60?seconds+'초':Math.floor(seconds/60)+'분';
@@ -1286,49 +1270,64 @@ function completeGuestIntroduction(guest,firstService){
 function checkIn(guest,service=LODGING_SERVICE,firstVisit=false){
   const trip=state.guestJournals[guest.id]?.trip;
   const ready = firstVisit ? !trip : trip?.leftMs===0;
-  if(!ready||!canVisit(state,guest)||!visitOptions(state,guest).includes(service))return false;
-  const total=visitDuration(guest,service);
+  if(!ready||!canVisit(state,guest))return false;
+  const lodging=service===LODGING_SERVICE;
+  const waiting=state.guestWorld.waiting.find(entry=>entry.id===guest.id);
+  if(waiting&&waiting.kind!==(lodging?'room':'service'))return false;
+  if(lodging?occupiedRooms()>=roomCap():!availableServices(state,guest).includes(service))return false;
+  const total=lodging?ri(MIN_STAY_MINUTES,MAX_STAY_MINUTES)*60000:0;
   const seed=ri(0,activitiesFor(guest.id).length-1);
-  const stay=makeStay(guest,{id:state.gid++,total,left:total,seed});
-  if(service!==LODGING_SERVICE){
-    stay.kind='service';
-    stay.service={id:service.id,until:total};
-    recordServiceUse(guest,stay,service);
-  }else discoverPreference(guest,'service:'+service.id);
+  const stay=makeStay(guest,{id:state.gid++,total,left:total,seed,extraRolls:0,wantsService:false});
+  if(!lodging)stay.kind='service';
   state.guests.push(stay);
+  if(waiting)state.guestWorld.waiting.splice(state.guestWorld.waiting.indexOf(waiting),1);
   for(const resident of state.guests){
     if(resident===stay)continue;
     const other=GUESTS.find(g=>g.id===resident.characterId);
     discoverPreference(guest,'guest:'+other.id);
-    if(discoverPreference(other,'guest:'+guest.id)!=='neutral')reactToCompany(other,resident,false);
+    if(discoverPreference(other,'guest:'+guest.id)!=='neutral')reactToCompany(other,resident);
   }
-  reactToCompany(guest,stay,true);
+  reactToCompany(guest,stay);
   const first=!state.seen[guest.name];
   state.seen[guest.name]=(state.seen[guest.name]||0)+1;
   updateGuestGrowth(state,guest);
   if(trip)welcomeBack(guest);
+  if(lodging){
+    discoverPreference(guest,'service:'+LODGING_SERVICE.id);
+    decideNextService(guest,stay);
+    startPlannedService(guest,stay);
+  }else beginService(guest,stay,service);
   if(first&&guest.lodging.tier>=1)log("새로운 손님 '"+guest.name+"'이(가) 여관을 찾아왔다.",'guest',true);
+  finishVisits();
   return true;
 }
+function admitWaitingGuests(){
+  let arrived=false;
+  const waiting=state.guestWorld.waiting;
+  for(const entry of waiting.slice()){
+    const guest=GUESTS.find(g=>g.id===entry.id);
+    if(!canVisit(state,guest)||state.guestJournals[guest.id].trip?.leftMs!==0)continue;
+    const service=entry.kind==='room'?LODGING_SERVICE:pickService(guest,availableServices(state,guest));
+    if(!service||!checkIn(guest,service))continue;
+    arrived=true;
+  }
+  return arrived;
+}
 function spawnGuest(){
-  const byRank=new Map();
+  const byRank=new Map(),waiting=state.guestWorld.waiting;
   for(const guest of GUESTS){
     const rank=guest.adventureRank;
     if(!(GUEST_VISIT_RANK_WEIGHTS[rank]>0)||!(guest.lodging?.weight>0))continue;
-    if(state.guestJournals[guest.id]?.trip?.leftMs!==0||!canVisit(state,guest))continue;
-    const options=visitOptions(state,guest);
-    if(!options.length)continue;
+    if(state.guestJournals[guest.id]?.trip?.leftMs!==0||!canVisit(state,guest)||waiting.some(row=>row.id===guest.id))continue;
     if(!byRank.has(rank))byRank.set(rank,[]);
-    byRank.get(rank).push({guest,options});
+    byRank.get(rank).push(guest);
   }
   const rank=pickWeighted([...byRank.keys()],key=>GUEST_VISIT_RANK_WEIGHTS[key]);
-  if(!rank)return false;
-  const {guest,options}=pickWeighted(byRank.get(rank),row=>row.guest.lodging.weight);
-  if(options.includes(LODGING_SERVICE)&&options.length>1&&companyTaste(state,guest)==='dislike'){
-    if(Math.random()<GUEST_PREFERENCES.roomOnlyChance)return checkIn(guest,LODGING_SERVICE);
-    return checkIn(guest,pickWeighted(options.filter(service=>service!==LODGING_SERVICE),service=>serviceWeight(guest,service)));
+  if(rank){
+    const guest=pickWeighted(byRank.get(rank),g=>g.lodging.weight);
+    waiting.push({id:guest.id,kind:Math.random()<LODGING_CHANCE?'room':'service'});
   }
-  return checkIn(guest,pickWeighted(options,service=>serviceWeight(guest,service)));
+  return admitWaitingGuests();
 }
 function serve(g){
   const fees=countOf(g.serviceFees);
@@ -1346,48 +1345,44 @@ function serve(g){
     state[k]+=n;log(g.name+"이(가) 선물을 두고 갔다: "+RES_N[k]+' +'+n,'guest',false);
   }
 }
-function continueServiceVisit(guest,stay){
-  if(stay.kind!=='service'||stay.company!=='like'||companyTaste(state,guest)!=='like')return;
-  // A simulation step may span the end of more than one short service.
-  while(stay.left<=0){
-    const options=availableServices(state,guest).filter(service=>service.id!==stay.service.id);
-    const next=chooseExtraService(guest,options,'like');
-    if(!next)return;
-    const duration=preferenceDuration(visitDuration(guest,next),'like');
-    stay.total+=duration;stay.left+=duration;
-    stay.service={id:next.id,until:stay.total};
-    recordServiceUse(guest,stay,next);
-  }
-}
-function advanceGuests(dt,allowNewServices=true){
-  for(const guest of GUESTS){
-    advanceGuestTrip(guest,dt);
-    if(guest.evolutionAt?.length&&state.evolution[guest.id]<MAX_EVOLUTION)updateGuestGrowth(state,guest);
-  }
-  const choosingRoomService=[];
-  for(const stay of state.guests){
-    stay.left-=dt;
-    if(stay.left<=0)continue;
-    const elapsed=stay.total-stay.left;
-    if(stay.service&&elapsed>=stay.service.until)delete stay.service;
-    if(allowNewServices&&INN_SERVICES.length&&!stay.service&&stay.kind!=='service'&&stay.company!=='roomOnly'
-       &&Math.floor(elapsed/ACTIVITY_MS)>Math.floor((elapsed-dt)/ACTIVITY_MS))choosingRoomService.push(stay);
-  }
+function finishVisits(){
   for(let i=state.guests.length-1;i>=0;i--){
     const stay=state.guests[i];
-    if(stay.left>0)continue;
-    const guest=GUESTS.find(g=>g.id===stay.characterId);
-    if(allowNewServices)continueServiceVisit(guest,stay);
-    if(stay.left>0)continue;
+    if(stay.left>0||(stay.kind==='service'&&stay.wantsService))continue;
     state.guests.splice(i,1);
     serve(stay);
-    startGuestTrip(guest);
-    advanceGuestTrip(guest,-stay.left);
+    startGuestTrip(GUESTS.find(guest=>guest.id===stay.characterId));
   }
-  for(const stay of choosingRoomService){
-    const guest=GUESTS.find(g=>g.id===stay.characterId),taste=companyTaste(state,guest);
-    const service=chooseExtraService(guest,availableServices(state,guest),taste);
-    if(service)beginRoomService(guest,stay,service,taste);
+}
+function fillGuestPlaces(){
+  if(state.guestWorld.waiting.length)admitWaitingGuests();
+  for(const stay of state.guests){
+    if(stay.wantsService&&!stay.service)startPlannedService(GUESTS.find(guest=>guest.id===stay.characterId),stay);
+  }
+}
+function advanceGuests(ms,arrivalDue=false){
+  finishVisits();
+  fillGuestPlaces();
+  // Advance to each checkout or service end so online and offline visits free their seats at the same instant.
+  while(ms>0){
+    let dt=ms;
+    for(const stay of state.guests){
+      if(stay.kind!=='service'||stay.service)dt=Math.min(dt,stay.left);
+      if(stay.service)dt=Math.min(dt,stay.service.until-(stay.total-stay.left));
+    }
+    for(const guest of GUESTS){
+      advanceGuestTrip(guest,dt);
+      if(guest.evolutionAt?.length&&state.evolution[guest.id]<MAX_EVOLUTION)updateGuestGrowth(state,guest);
+    }
+    for(const stay of state.guests){
+      if(stay.kind==='service'&&!stay.service)stay.total+=dt;
+      else stay.left-=dt;
+      if(stay.service&&stay.total-stay.left>=stay.service.until)delete stay.service;
+    }
+    ms-=dt;
+    finishVisits();
+    // At a shared boundary, meet the scheduled visitor before starting an approved extra service.
+    if(ms>0||!arrivalDue)fillGuestPlaces();
   }
 }
 function step(dt){
@@ -1397,11 +1392,13 @@ function step(dt){
     if(p.running&&state.t>=p.end)finishParty(p,i);
     if(!p.running&&p.auto)tryStart(p);
   });
-  advanceGuests(dt);
-  if(!state.openingCue&&state.t>=state.nextGuest){
+  const arrivalDue=!state.openingCue&&state.t>=state.nextGuest;
+  advanceGuests(dt,arrivalDue);
+  if(arrivalDue){
     // A newly added or unlocked destination can serve guests who already left the inn.
     if(GUEST_ADVENTURES.length)for(const guest of GUESTS)startGuestTrip(guest);
     const arrived=spawnGuest();
+    fillGuestPlaces();
     state.nextGuest=state.t+spawnInterval()*(arrived?rnd(0.8,1.2):1);
   }
 }
@@ -1411,7 +1408,7 @@ function advance(ms,offline){
   SILENT=!!offline;
   // Existing stays and journeys keep real elapsed time even beyond the inn simulation window.
   if(ms>MAX_OFF){
-    advanceGuests(ms-MAX_OFF,false);
+    advanceGuests(ms-MAX_OFF);
     ms=MAX_OFF;
   }
   const stepMs=ms>600000?2000:1000;
@@ -1504,7 +1501,7 @@ function restoreStays(s){
   s.guests=[];
   s.gid=Number.isSafeInteger(s.gid)&&s.gid>0?s.gid:1;
   for(const stay of saved){
-    if(!stay||!Number.isFinite(stay.total)||!Number.isFinite(stay.left)||stay.total<=0||stay.left<=0)continue;
+    if(!stay||!Number.isFinite(stay.total)||!Number.isFinite(stay.left)||stay.total<=0||stay.left<0)continue;
     // Older saves identified the character by name.
     const guest=GUESTS.find(g=>stay.characterId?g.id===stay.characterId:g.name===stay.name);
     if(!guest?.lodging||s.openingCue||s.guestJournals[guest.id].trip||s.guests.some(other=>other.characterId===guest.id))continue;
@@ -1512,16 +1509,21 @@ function restoreStays(s){
     const hasReservation=typeof reservation?.id==='string'&&reservation.id.length>0&&Number.isFinite(reservation.until);
     const serviceOnly=stay.kind==='service';
     // Existing reservations and their bills survive later changes to the service catalogue.
-    const hasSpace=serviceOnly?hasReservation:occupiedRooms(s)<roomCap(s.inn);
-    if(!hasSpace)continue;
-    const total=serviceOnly?stay.total:stayDuration(stay.total);
+    const betweenServices=serviceOnly&&!hasReservation&&stay.left===0&&typeof stay.wantsService==='boolean';
+    if(serviceOnly?(!hasReservation&&!betweenServices):occupiedRooms(s)>=roomCap(s.inn))continue;
+    // Keep existing bookings, including pre-update stays of five minutes to twelve hours.
+    const total=!serviceOnly&&stay.extraRolls==null?Math.max(5*60000,Math.min(12*3600000,stay.total)):stay.total;
     const elapsed=Math.max(0,stay.total-stay.left);
-    if(elapsed>=total)continue;
+    if(elapsed>=total&&!betweenServices)continue;
     const id=Number.isSafeInteger(stay.id)&&stay.id>0&&!s.guests.some(g=>g.id===stay.id)?stay.id:s.gid;
     const seed=Number.isSafeInteger(stay.seed)&&stay.seed>=0?stay.seed:0;
     const restored=makeStay(guest,{id,total,left:total-elapsed,seed});
     for(const key of ['pay','food','tier']){
       if(Number.isSafeInteger(stay[key])&&stay[key]>=0)restored[key]=stay[key];
+    }
+    if(Number.isSafeInteger(stay.extraRolls)&&stay.extraRolls>=0&&typeof stay.wantsService==='boolean'){
+      restored.extraRolls=stay.extraRolls;
+      restored.wantsService=stay.wantsService;
     }
     if(countOf(stay.serviceFees))restored.serviceFees=stay.serviceFees;
     if(['like','roomOnly','lastService'].includes(stay.company))restored.company=stay.company;
@@ -1540,7 +1542,13 @@ function restoreStays(s){
   }
   // A pre-preferences save may already contain an overlapping pair.
   for(const stay of s.guests){
-    if(!stay.company)reactToCompany(GUESTS.find(guest=>guest.id===stay.characterId),stay,false,s);
+    const guest=GUESTS.find(entry=>entry.id===stay.characterId);
+    reactToCompany(guest,stay,s);
+    if(stay.extraRolls==null){
+      stay.extraRolls=0;
+      decideNextService(guest,stay,stay.service,s);
+    }
+    if(stay.company==='roomOnly'||stay.company==='lastService')stay.wantsService=false;
   }
 }
 function normalize(s){
@@ -1567,6 +1575,10 @@ function normalize(s){
   s.t=s.t||0;s.inn=Math.max(1,Math.min(MAX_INN,s.inn||1));
   s.buildEnd=s.inn===1&&Number.isFinite(s.buildEnd)&&s.buildEnd>0?Math.min(s.buildEnd,s.t+FIRST_BUILD_MS):0;
   restoreStays(s);
+  s.guestWorld.waiting=s.guestWorld.waiting.filter(entry=>{
+    const guest=GUESTS.find(g=>g.id===entry.id);
+    return hasMetGuest(s,guest)&&s.guestJournals[entry.id].trip?.leftMs===0&&!s.guests.some(stay=>stay.characterId===entry.id);
+  });
   s.relics=(s.relics||[]).filter(id=>RELIC[id]);
   s.seen=s.seen||{};
   for(const name of Object.keys(s.seen))if(!lodgingGuestNames.has(name))delete s.seen[name];
@@ -2449,7 +2461,8 @@ function updateDyn(){
       const arriving=W?.cam.querySelector('[data-arriving="'+g.id+'"]');
       const service=g.service&&INN_SERVICES.find(s=>s.id===g.service.id);
       const inService=g.service&&(service?.activity||(service?.name?service.name+' 이용 중':'서비스 이용 중'));
-      const activity=arriving?'입실하는 중':inService||activities[(g.seed+Math.floor(elapsed/ACTIVITY_MS))%activities.length];
+      const waiting=g.wantsService&&!g.service&&g.kind==='service';
+      const activity=arriving?'입실하는 중':inService||(waiting?'서비스 자리 기다리는 중':activities[(g.seed+Math.floor(elapsed/ACTIVITY_MS))%activities.length]);
       const label=card.querySelector('.activity');
       if(label.textContent!==activity)label.textContent=activity;
     }
@@ -2519,11 +2532,11 @@ function tick(){
   if(!state)return;
   const now=Date.now(),dt=now-lastTick;lastTick=now;
   const building=state.buildEnd;
-  const known=state.discovered.length;
+  const known=state.discovered.length,queued=state.guestWorld.waiting.length;
   const tripFinishes=Object.values(state.guestJournals).some(({trip})=>trip?.leftMs>0&&trip.leftMs<=dt);
   const away=dt>20000,changes=advance(dt,away);
   if(away&&!openingActive&&(changes.gold||changes.adv||changes.guests))awayModal(changes);
-  if(state.discovered.length>known||changes.guests||changes.adv||tripFinishes){
+  if(state.discovered.length>known||state.guestWorld.waiting.length!==queued||changes.guests||changes.adv||tripFinishes){
     save(lastTick);
     if(dt<=20000)for(const id of state.discovered.slice(known)){
       showFirstGuestArrival(state.guests.find(guest=>guest.characterId===id));
