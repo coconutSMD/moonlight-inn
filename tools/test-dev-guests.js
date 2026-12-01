@@ -105,7 +105,8 @@ assert.equal(saved.food, 20);
 saved.nextGuest = saved.t;
 roll = 0;
 game.advance(1000, false);
-assert.equal(saved.guests.length, 0); // No approved adventure to finish yet.
+assert.equal(saved.guests.length, 0);
+assert.ok(saved.guestJournals.dodoring.trip.leftMs > 0);
 assert.equal(saved.affinity.dodoring, 1);
 
 // A long stay tracks the entire absence, even beyond the six-hour game simulation limit.
@@ -247,12 +248,28 @@ assert.equal(onlyF.guests[0].characterId, dodoring.id);
 delete game.GUEST_VISIT_RANK_WEIGHTS[other.adventureRank];
 console.log('개발판 손님 방문 검사 통과');
 
-// The following catalogues and preferences exist only in this test process.
 game.GUESTS.splice(game.GUESTS.indexOf(other));
 for (const guest of [dodoring, bami]) {
   assert.equal(guest.adventureRank, 'F');
   guest.likes = [];
   guest.dislikes = [];
+}
+// Check the real destinations before substituting the test catalogues below.
+for (const [rarity, gradeRoll, name, lootRolls, expected] of [
+  ['일반', 0, '숲길 청소', [0, .99], '나뭇가지, 골드 30원을 획득했다.'],
+  ['희귀', .55, '지친 모험가 물과 음식 사다주기', [0, .5, .99], '골드 300원을 획득했다.']
+]) {
+  const places = game.GUEST_ADVENTURES.filter(route => route.rank === 'F' && route.rarity === rarity);
+  const index = places.findIndex(route => route.placeName === name);
+  assert.notEqual(index, -1, name);
+  const state = quietInn();
+  const trip = depart(dodoring, [gradeRoll, (index + .5) / places.length, 0], state);
+  assert.equal(trip.placeName, name);
+  queuedRolls = [.99, ...lootRolls];
+  game.advance(trip.durationMs, true);
+  assert.equal(game.checkIn(dodoring), true);
+  const [record] = state.guestJournals.dodoring.recent;
+  assert.equal(game.formatTripReport(record), name + '(' + rarity + ') - ' + expected);
 }
 game.GUEST_ADVENTURES.length = 0;
 game.INN_SERVICES.length = 0;

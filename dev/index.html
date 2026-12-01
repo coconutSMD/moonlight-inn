@@ -818,8 +818,25 @@ const ROOM_BILLING_MINUTES=10;
 const EXTRA_SERVICE_CHANCES=[0.10,0.05,0.025,0.01,0.001,0.0001];
 const MAX_AFFINITY=5;
 const MAX_EVOLUTION=3;
-// Only approved adventures, services and cumulative XP thresholds (starting at level 2) go here.
-const GUEST_ADVENTURES=[], INN_SERVICES=[], GUEST_LEVEL_XP=[];
+const TWIG={id:'twig',name:'나뭇가지'};
+const LEAF={id:'leaf',name:'나뭇잎'};
+const PEBBLE={id:'pebble',name:'돌멩이'};
+function fAdventure(id,name,rarity,loot){
+  return {id,name,rank:'F',rarity,placeId:id,placeName:name,loot};
+}
+const GUEST_ADVENTURES=[
+  fAdventure('clean-forest-path','숲길 청소','일반',{일반:[TWIG,LEAF,{id:'gold',amount:30}]}),
+  fAdventure('pack-dirt-path','흙 길 다지기','일반',{일반:[LEAF,PEBBLE,{id:'gold',amount:30}]}),
+  fAdventure('transplant-plants','주변 식물 옮겨 심기','일반',{일반:[TWIG,LEAF,{id:'gold',amount:30}]}),
+  fAdventure('observe-ants','개미 관찰하기','일반',{일반:[LEAF,PEBBLE,TWIG,{id:'gold',amount:20}]}),
+  fAdventure('see-off-adventurers','모험가 배웅하기','일반',{일반:[{id:'gold',amount:50}]}),
+  fAdventure('make-flowerpot','화분 만들기','희귀',{일반:[LEAF,TWIG,{id:'gold',amount:50}]}),
+  fAdventure('dry-muddy-path','진흙 길 말리기','희귀',{일반:[PEBBLE,{id:'gold',amount:70}]}),
+  fAdventure('fetch-food-and-water','지친 모험가 물과 음식 사다주기','희귀',{일반:[{id:'gold',amount:100}]}),
+  fAdventure('guide-new-adventurer','새로 온 모험가 길 안내하기','희귀',{일반:[{id:'gold',amount:100}]}),
+  fAdventure('clear-grass','풀 정리하기','희귀',{일반:[LEAF,TWIG,{id:'gold',amount:50}]})
+];
+const INN_SERVICES=[], GUEST_LEVEL_XP=[];
 const LODGING_SERVICE={id:'lodging',name:'숙박'};
 const GUEST_VISIT_RANK_WEIGHTS={F:1};
 // Relative service weights and service duration. The room has its own fixed clock.
