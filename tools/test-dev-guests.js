@@ -307,7 +307,15 @@ for (const [slotRoll, drops, expected, expectedLine] of [
   assert.equal(game.checkIn(dodoring), true);
   const record = game.load(JSON.stringify(state)).guestJournals.dodoring.recent[0];
   assert.deepEqual(record.items, expected);
-  assert.equal(game.formatTripReport(record), '모험지이름(일반) - ' + expectedLine);
+  const iconIds = [];
+  const report = game.formatTripReport(record, (label, id) => {
+    if (id) iconIds.push(id);
+    return label;
+  });
+  const expectedIcons = Object.keys(expected).filter(id => id !== 'gold');
+  if (expected.gold) expectedIcons.push('gold');
+  assert.deepEqual(iconIds, expectedIcons);
+  assert.equal(report, '모험지이름(일반) - ' + expectedLine);
 }
 
 // No eligible destination for the rolled rarity. An empty item pool also cannot produce a made-up item.

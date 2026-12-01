@@ -470,6 +470,11 @@ body.page #view.reading{
 .book-travel ol{margin:0;padding:0;list-style:none}
 .book-travel li{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:baseline;gap:8px;padding:4px 0}
 .book-travel li+li{border-top:1px dotted #bda27a}.book-travel li small{color:#6e5034;font-size:.9em}
+.book-reward{display:inline-flex;align-items:baseline;gap:.2em;max-width:100%}
+.book-reward-icon{align-self:flex-start;flex:none;width:1.2em;height:1.2em;margin-top:.15em}
+.book-reward-icon svg,.book-reward-icon img{display:block;width:100%;height:100%;object-fit:contain}
+.book-reward-icon img{image-rendering:pixelated}
+.book-reward-label{min-width:0}
 .book-village{display:flex;align-items:center;min-width:0;gap:.4em;font:700 clamp(13px,1.2vw,16px)/1.4 var(--book-serif);word-break:keep-all;overflow-wrap:anywhere}
 .book-village-seal{
   display:grid;place-items:center;flex:none;width:1.75em;height:1.75em;border:1px solid var(--mark-color);border-radius:50%;
@@ -1144,20 +1149,21 @@ function formatTripTime(ms){
   if(!hours)return minutes?minutes+'분':'1분 미만';
   return hours+'시간'+(minutes%60?' '+minutes%60+'분':'');
 }
-function formatTripReport(trip){
-  const place=(trip.placeName||trip.name)+(trip.rarity?'('+trip.rarity+')':'');
+function formatTripReport(trip,renderLabel=text=>text){
+  const place=renderLabel((trip.placeName||trip.name)+(trip.rarity?'('+trip.rarity+')':''));
   if(!trip.items)return place;
   const gold=trip.items.gold||0;
   const rewards=[];
   for(const [id,n] of Object.entries(trip.items)){
     if(id==='gold')continue;
     const name=trip.itemNames?.[id]||RES_N[id]||(Object.hasOwn(F_ADVENTURE_RULES,id)?id+' 아이템':id);
-    rewards.push(gold&&n===1?name:name+' '+n.toLocaleString('ko-KR')+'개');
+    const label=gold&&n===1?name:name+' '+n.toLocaleString('ko-KR')+'개';
+    rewards.push(renderLabel(label,id));
   }
-  if(gold)rewards.push('골드 '+gold.toLocaleString('ko-KR')+'원');
+  if(gold)rewards.push(renderLabel('골드 '+gold.toLocaleString('ko-KR')+'원','gold'));
   let result;
   if(rewards.length)result=rewards.join(', ')+(gold?'을':'를')+' 획득했다.';
-  else if(trip.xp)result='경험치 '+trip.xp.toLocaleString('ko-KR')+'점을 획득했다.';
+  else if(trip.xp)result=renderLabel('경험치 '+trip.xp.toLocaleString('ko-KR')+'점을 획득했다.');
   else result='빈손으로 돌아왔다.';
   return place+' - '+result;
 }
@@ -1502,6 +1508,7 @@ function ago(ms){const s=Math.floor(ms/1000);if(s<10)return '방금';if(s<60)ret
 const gcol=g=>'var(--g'+g+')';
 
 const ICO={
+  item:'<svg viewBox="0 0 16 16" shape-rendering="crispEdges"><path fill="#583923" d="M3 2h10v1h1v2h1v8h-1v1H2v-1H1V5h1V3h1z"/><path fill="#bb824a" d="M3 4h10v1h1v3H2V6h1z"/><path fill="#966036" d="M2 9h12v4H2z"/><path fill="#e1b571" d="M4 4h1v4H4zm7 0h1v4h-1zM4 9h1v4H4zm7 0h1v4h-1z"/><path fill="#f6d38b" d="M7 7h2v3H7z"/></svg>',
  key:'<svg viewBox="0 0 16 22" aria-hidden="true" fill="currentColor" shape-rendering="crispEdges"><path fill-rule="evenodd" d="M4 1h8v2h2v7h-2v2H8v3h2v2H8v2h2v2H5v-9H3v-2H1V3h3zm1 4v3h5V5z"/></svg>',
  bed:'<svg viewBox="0 0 24 17" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M2 2v13m0-4h20v4m-1-4V7c0-1.6-1.2-2.5-3-2.5h-6V11"/><rect x="4" y="4.5" width="5" height="3" rx="1.3"/></svg>',
  clock:'<svg viewBox="0 0 18 18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="9" cy="9" r="7"/><path d="M9 4.8V9l3.1 1.8"/></svg>',
@@ -1997,6 +2004,13 @@ function bookVillageInfo(name){
   const seal=village?'<span class="book-village-seal" style="--mark-color:'+village.color+'">'+bookIcon(village.icon)+'</span>':'';
   return '<div class="book-village" role="group" aria-label="출신 마을">'+seal+'<span>'+esc(name)+'</span></div>';
 }
+function bookReportLabel(text,itemId){
+  const label=esc(text);
+  if(!itemId)return label;
+  const icon=Object.hasOwn(ICO,itemId)?ICO[itemId]:ICO.item;
+  return '<span class="book-reward"><span class="book-reward-icon" aria-hidden="true">'+icon+'</span>'
+    +'<span class="book-reward-label">'+label+'</span></span>';
+}
 function bookGuestNotes(guest){
   const journal=state.guestJournals[guest.id];
   function tasteRow(label,keys){
@@ -2012,7 +2026,7 @@ function bookGuestNotes(guest){
     return '<div><dt>'+label+'</dt>'+cells.join('')+'</div>';
   }
   const tastes='<dl class="book-tastes">'+tasteRow('좋아하는 것',guest.likes)+tasteRow('싫어하는 것',guest.dislikes)+'</dl>';
-  const records=journal.recent.map(trip=>'<li><span>'+esc(formatTripReport(trip))+'</span><small>'+formatTripTime(trip.durationMs)+'</small></li>');
+  const records=journal.recent.map(trip=>'<li><span>'+formatTripReport(trip,bookReportLabel)+'</span><small>'+formatTripTime(trip.durationMs)+'</small></li>');
   return tastes+'<section class="book-travel"><h3>최근 행적지</h3>'
     +(records.length?'<ol>'+records.join('')+'</ol>':'<p>아직 기록이 없어요.</p>')+'</section>';
 }
