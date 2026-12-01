@@ -88,7 +88,7 @@ textarea{width:100%;background:#0d1327;color:var(--ink);border:1px solid var(--l
 .build-sign i{position:absolute;left:14px;top:45px;width:78px;height:8px;border:2px solid #412e29;background:#584333;box-shadow:0 1px #aa8057}
 .build-sign b{display:block;height:100%;background:linear-gradient(#ffe1a0 25%,#dba253 25% 75%,#b98044 75%)}
 #world .inn{position:absolute}
-.guest-arrival{position:absolute;width:112px;height:112px;transform:translate(-50%,-93.75%);pointer-events:none;background-repeat:no-repeat;image-rendering:pixelated}
+.guest-walk{position:absolute;width:var(--size);height:var(--size);transform:translate(-50%,-93.75%);filter:var(--guest-light);pointer-events:none;background-repeat:no-repeat;image-rendering:pixelated}
 #world .inn.completing>.tent{visibility:hidden}
 .completion-light{position:absolute;left:-56px;top:-72px;width:432px;height:342px;image-rendering:pixelated;pointer-events:none}
 #world .inn>.tent,#world .inn>.bld{inset:0;width:100%;height:100%}
@@ -578,7 +578,7 @@ body.page #view.reading{
 @media(forced-colors:active){.book-rating .filled{fill:CanvasText}.book-mark{border:1px solid ButtonText}}
 
 /* Opening scene: the scenery stays visible under the dialogue. */
-body.in-opening #app,body.in-opening #toast,body.in-opening .build-sign{visibility:hidden}
+body.in-opening #app,body.in-opening #toast,body.in-opening .build-sign,body.in-opening .guest-walk{visibility:hidden}
 body.in-opening #world{visibility:visible}
 body.in-bami-debut #world .drift,body.in-bami-debut #world .grass,body.in-bami-debut #world .tent{animation-play-state:paused}
 #opening[hidden],#opening [hidden]{display:none}
@@ -1349,7 +1349,7 @@ function finishBamiDebut(){
   completeGuestIntroduction(GUESTS.find(g=>g.id==='bami'));
   state.newGuestNotice='bami';
 }
-function checkIn(guest,service=LODGING_SERVICE,firstVisit=false){
+function checkIn(guest,service=LODGING_SERVICE,firstVisit=false,walks){
   const trip=state.guestJournals[guest.id]?.trip;
   const ready = firstVisit ? !trip : trip?.leftMs===0;
   if(!ready||!canVisit(state,guest))return false;
@@ -1363,6 +1363,7 @@ function checkIn(guest,service=LODGING_SERVICE,firstVisit=false){
   if(lodging)stay.roomRate=roomRate();
   else stay.kind='service';
   state.guests.push(stay);
+  walks?.push({stay,entering:true});
   if(waiting)state.guestWorld.waiting.splice(state.guestWorld.waiting.indexOf(waiting),1);
   for(const resident of state.guests){
     if(resident===stay)continue;
@@ -1381,22 +1382,22 @@ function checkIn(guest,service=LODGING_SERVICE,firstVisit=false){
     startPlannedService(guest,stay);
   }else beginService(guest,stay,service);
   if(first&&guest.lodging.tier>=1)log("새로운 손님 '"+guest.name+"'이(가) 여관을 찾아왔다.",'guest',true);
-  finishVisits();
+  finishVisits(walks);
   return true;
 }
-function admitWaitingGuests(){
+function admitWaitingGuests(walks){
   let arrived=false;
   const waiting=state.guestWorld.waiting;
   for(const entry of waiting.slice()){
     const guest=GUESTS.find(g=>g.id===entry.id);
     if(!canVisit(state,guest)||state.guestJournals[guest.id].trip?.leftMs!==0)continue;
     const service=entry.kind==='room'?LODGING_SERVICE:pickService(guest,availableServices(state,guest));
-    if(!service||!checkIn(guest,service))continue;
+    if(!service||!checkIn(guest,service,false,walks))continue;
     arrived=true;
   }
   return arrived;
 }
-function spawnGuest(){
+function spawnGuest(walks){
   const byRank=new Map(),waiting=state.guestWorld.waiting;
   for(const guest of GUESTS){
     const rank=guest.adventureRank;
@@ -1410,7 +1411,7 @@ function spawnGuest(){
     const guest=pickWeighted(byRank.get(rank),g=>g.lodging.weight);
     waiting.push({id:guest.id,kind:Math.random()<LODGING_CHANCE?'room':'service'});
   }
-  return admitWaitingGuests();
+  return admitWaitingGuests(walks);
 }
 function serve(g){
   const usedRoom=g.kind!=='service'||g.usedRoom===true;
@@ -1437,29 +1438,30 @@ function serve(g){
     state[k]+=n;log(g.name+"이(가) 선물을 두고 갔다: "+RES_N[k]+' +'+n,'guest',false);
   }
 }
-function finishVisits(){
+function finishVisits(walks){
   for(let i=state.guests.length-1;i>=0;i--){
     const stay=state.guests[i];
     if(stay.left>0||(stay.kind==='service'&&stay.wantsService))continue;
     state.guests.splice(i,1);
+    walks?.push({stay,entering:false});
     serve(stay);
     startGuestTrip(GUESTS.find(guest=>guest.id===stay.characterId));
   }
 }
-function fillGuestPlaces(){
-  if(state.guestWorld.waiting.length)admitWaitingGuests();
+function fillGuestPlaces(walks){
+  if(state.guestWorld.waiting.length)admitWaitingGuests(walks);
   for(const stay of state.guests){
     if(stay.wantsService&&!stay.service)startPlannedService(GUESTS.find(guest=>guest.id===stay.characterId),stay);
   }
 }
-function advanceGuests(ms,arrivalDue=false,now=state.t){
+function advanceGuests(ms,arrivalDue=false,now=state.t,walks){
   // Finish construction at its due time so each admission sees the correct room count and rate.
   for(;;){
     if(state.buildEnd&&now>=state.buildEnd)finishInnUpgrade();
-    finishVisits();
+    finishVisits(walks);
     if(state.bamiCue)return;
     // At a shared boundary, meet the scheduled visitor before starting an approved extra service.
-    if(ms>0||!arrivalDue)fillGuestPlaces();
+    if(ms>0||!arrivalDue)fillGuestPlaces(walks);
     if(ms<=0)return;
     let dt=state.buildEnd?Math.min(ms,state.buildEnd-now):ms;
     for(const stay of state.guests){
@@ -1478,7 +1480,7 @@ function advanceGuests(ms,arrivalDue=false,now=state.t){
     ms-=dt;now+=dt;
   }
 }
-function step(dt){
+function step(dt,walks){
   const start=state.t;
   state.t+=dt;
   state.parties.forEach((p,i)=>{
@@ -1486,17 +1488,17 @@ function step(dt){
     if(!p.running&&p.auto)tryStart(p);
   });
   const arrivalDue=!state.openingCue&&state.t>=state.nextGuest;
-  advanceGuests(dt,arrivalDue,start);
+  advanceGuests(dt,arrivalDue,start,walks);
   if(arrivalDue&&!state.bamiCue){
     // A newly added or unlocked destination can serve guests who already left the inn.
     if(GUEST_ADVENTURES.length)for(const guest of GUESTS)startGuestTrip(guest);
-    const arrived=spawnGuest();
-    fillGuestPlaces();
+    const arrived=spawnGuest(walks);
+    fillGuestPlaces(walks);
     state.nextGuest=state.t+spawnInterval()*(arrived?rnd(0.8,1.2):1);
   }
 }
 function snapshot(){return {gold:state.gold,food:state.food,wood:state.wood,herb:state.herb,ore:state.ore,adv:state.stats.adv,guests:state.stats.guests,relics:state.relics.length,ms:0};}
-function advance(ms,offline){
+function advance(ms,offline,walks){
   const before=snapshot();
   SILENT=!!offline;
   // The first meeting owns the clock from the instant construction finishes, including offline time.
@@ -1514,8 +1516,9 @@ function advance(ms,offline){
     ms=MAX_OFF;
   }
   const stepMs=ms>600000?2000:1000;
+  const liveWalks=offline?undefined:walks;
   let left=ms;
-  while(left>0){const d=Math.min(stepMs,left);step(d);left-=d;}
+  while(left>0){const d=Math.min(stepMs,left);step(d,liveWalks);left-=d;}
   SILENT=false;
   const a=snapshot();
   return {ms:ms,gold:a.gold-before.gold,food:a.food-before.food,wood:a.wood-before.wood,herb:a.herb-before.herb,ore:a.ore-before.ore,adv:a.adv-before.adv,guests:a.guests-before.guests,relics:a.relics-before.relics};
@@ -1847,6 +1850,7 @@ function heroSprite(id,tier){const d=HERO[id];return sprite(d.look,tier==null?ti
 /* ---- world: full-screen scene (sky sets, sun/moon, clouds, ground, wind, inn) ---- */
 // All positions are world pixels (the art's 1280x800 canvas, grass line y=590). #cam scales/moves them to the screen.
 const INN_ART={1:WORLD.tent,2:WORLD.tent2};
+const GUEST_WALK_SIZE=112, WALK_CYCLE_MS=800;
 const INN_BASE=608;          // world y of the inn art's bottom edge; the tent's own ground-contact line (y 246 in its frame) lands at 598, inside the turf
 const PEAK_Y=180;           // world y of the sun/moon at the top of their arc (keeps them below the top bar)
 const XMIN=0,XMAX=1280;     // east (rise) and west (set) x of the arc
@@ -2039,6 +2043,7 @@ function placeCamera(animate){
   const s=camScale(vw,vh,a.w,a.h,openingGuest?0:$('#top').offsetHeight);
   if(openingGuest)placeOpening(vw,vh);
   const tx=vw/2-640*s,ty=0.60*vh-590*s;
+  W.roadDistance=(s>0?vw/(2*s):640)+GUEST_WALK_SIZE/2;
   W.cam.style.transition=animate?'transform 1.5s ease':'none';
   W.cam.style.transform='translate('+tx+'px,'+ty+'px) scale('+s+')';
   document.documentElement.style.setProperty('--soil-top',Math.round(ty+WORLD.soilTop*s)+'px');
@@ -2078,6 +2083,7 @@ function applySky(m){
   });
   const f='brightness('+fb.toFixed(3)+') saturate('+fs.toFixed(3)+') sepia('+fp.toFixed(3)+')';
   W.ground.style.filter=W.grass.style.filter=f;
+  W.cam.style.setProperty('--guest-light',f);
   document.documentElement.style.setProperty('--soil-edge',soilEdgeColor(fb,fs,fp));
   if(openingGuest)$('#opening').style.setProperty('--actor-light',f);
   if(W.tentMoon)W.tentMoon.style.opacity=dark;
@@ -2594,7 +2600,8 @@ function updateDyn(){
       const service=g.service&&INN_SERVICES.find(s=>s.id===g.service.id);
       const inService=g.service&&(service?.activity||(service?.name?service.name+' 이용 중':'서비스 이용 중'));
       const waiting=g.wantsService&&!g.service&&g.kind==='service';
-      const activity=arriving?'입실하는 중':inService||(waiting?'서비스 자리 기다리는 중':stayActivityAt(g,elapsed));
+      const arrivalLabel=g.kind==='service'?'여관에 들어오는 중':'입실하는 중';
+      const activity=arriving?arrivalLabel:inService||(waiting?'서비스 자리 기다리는 중':stayActivityAt(g,elapsed));
       const label=card.querySelector('.activity-label');
       if(label.textContent!==activity)label.textContent=activity;
       const dots=card.querySelector('.activity-dots');
@@ -2635,56 +2642,78 @@ function setTab(t){
   if(!t||!TABS.some(([id])=>id===t))return;
   book=null;tab=t;render();$('#view').scrollTop=0;
 }
-function showFirstGuestArrival(stay){
-  if(!W||!stay||stay.kind==='service'||openingGuest||tab!=='inn'||document.hidden||reducedCharacterMotion.matches)return;
-  const art=WORLD.guests[stay.characterId];
-  if(!art?.sideWalk||!art.arrive)return;
-  const dir=stay.id%2===0?'left':'right';
-  const distance=dir==='left'?224:-224;
-  const actor=mk('span','guest-arrival');
-  actor.dataset.arriving=stay.id;
-  actor.setAttribute('aria-hidden','true');
-  actor.style.top=(INN_BASE-6)+'px';
-  actor.style.filter=W.grass.style.filter;
-  W.cam.appendChild(actor);
-  const turnImage=new Image();turnImage.src=art.arrive[dir];
-  const start=performance.now(),walkMs=2400,stopMs=540;
-  function draw(now){
-    const elapsed=now-start;
-    if(elapsed>=walkMs+stopMs||openingGuest||document.hidden||tab!=='inn'||reducedCharacterMotion.matches||!state.guests.includes(stay)){
-      actor.remove();
-      return;
+function cyclesForWalk(distance,size){return Math.max(1,Math.round(distance/(size*.66)))+.5;}
+const guestWalks=[];
+let guestWalkFrame=0,guestWalkPausedAt=0;
+function clearGuestWalks(){
+  cancelAnimationFrame(guestWalkFrame);guestWalkFrame=0;
+  for(const walk of guestWalks)walk.actor.remove();
+  guestWalks.length=0;
+}
+function playGuestWalks(events=[]){
+  const now=openingGuest?guestWalkPausedAt:performance.now();
+  for(const {stay,entering} of events){
+    const {characterId}=stay,dir=entering?'left':'right';
+    const art=WORLD.guests[characterId];
+    const stride=art?.sideWalk?.[dir]?art.sideWalk:art?.walk;
+    if(!stride?.[dir])continue;
+    const turn=entering?art.arrive:art.depart;
+    const turnMs=turn?.[dir]?540:0,walkMs=cyclesForWalk(W.roadDistance,GUEST_WALK_SIZE)*WALK_CYCLE_MS;
+    let start=now;
+    for(const other of guestWalks){
+      // The same guest must finish crossing before crossing back. Give walkers going the same way a head start.
+      if(other.characterId===characterId)start=Math.max(start,other.start+other.walkMs+other.turnMs);
+      else if(other.entering===entering)start=Math.max(start,other.start+1.5*WALK_CYCLE_MS);
     }
-    const walking=elapsed<walkMs;
-    const sheet=walking?art.sideWalk:art.arrive;
-    const step=walking?(elapsed%800)/800:(elapsed-walkMs)/stopMs;
-    showSpriteFrame(actor,sheet,sheet[dir],Math.floor(step*sheet.frames));
-    actor.style.left=(640+distance*Math.max(0,1-elapsed/walkMs))+'px';
-    actor.style.opacity=Math.min(1,elapsed/180,(walkMs+stopMs-elapsed)/220);
-    requestAnimationFrame(draw);
+    const actor=mk('span','guest-walk','--size:'+GUEST_WALK_SIZE+'px;top:'+(INN_BASE-6)+'px');
+    actor.dataset[entering?'arriving':'departing']=stay.id;
+    actor.setAttribute('aria-hidden','true');actor.hidden=true;
+    W.cam.appendChild(actor);
+    for(const sheet of [stride,turn])if(sheet?.[dir]){const image=new Image();image.src=sheet[dir];}
+    guestWalks.push({actor,characterId,entering,dir,stride,turn,walkMs,turnMs,start});
   }
-  draw(start);
+  if(guestWalks.length&&!guestWalkFrame&&!openingGuest)drawGuestWalks(now);
+}
+function drawGuestWalks(now){
+  guestWalkFrame=0;
+  if(openingGuest)return;
+  for(let i=guestWalks.length-1;i>=0;i--){
+    const {actor,entering,dir,stride,turn,walkMs,turnMs,start}=guestWalks[i];
+    const elapsed=now-start;
+    if(elapsed<0)continue;
+    if(elapsed>=walkMs+turnMs){actor.remove();guestWalks.splice(i,1);continue;}
+    const walkTime=elapsed-(entering?0:turnMs);
+    const progress=Math.max(0,Math.min(1,walkTime/walkMs));
+    const walking=entering?elapsed<walkMs:walkTime>=0;
+    const phase=walking?(walkTime%WALK_CYCLE_MS)/WALK_CYCLE_MS:(elapsed-(entering?walkMs:0))/turnMs;
+    const sheet=walking?stride:turn;
+    const pose=walking&&reducedCharacterMotion.matches?Math.floor(phase*2)/2:phase;
+    showSpriteFrame(actor,sheet,sheet[dir],Math.floor(pose*sheet.frames));
+    actor.style.left=(640+W.roadDistance*(entering?1-progress:progress))+'px';
+    actor.style.opacity=walking?1:(entering?1-phase:phase);
+    actor.hidden=false;
+  }
+  if(guestWalks.length)guestWalkFrame=requestAnimationFrame(drawGuestWalks);
 }
 let lastTick=Date.now(),ticks=0;
-function tick(){
+function tick(fromBackground=false){
   if(!state)return;
   const now=Date.now(),dt=now-lastTick;lastTick=now;
   if(openingGuest==='bami')return;
   const building=state.buildEnd;
   const known=state.discovered.length,queued=state.guestWorld.waiting.length;
   const tripFinishes=Object.values(state.guestJournals).some(({trip})=>trip?.leftMs>0&&trip.leftMs<=dt);
-  const away=dt>20000,changes=advance(dt,away);
+  const away=dt>20000,walks=away||document.hidden||fromBackground?null:[];
+  const changes=advance(dt,away,walks);
+  if(walks?.length)playGuestWalks(walks);
   if(state.bamiCue){
     beginOpening();
     if(building&&!away)playInnCompletion();
     return;
   }
   if(away&&!openingGuest&&!state.newGuestNotice&&(changes.gold||changes.adv||changes.guests))awayModal(changes);
-  if(state.discovered.length>known||state.guestWorld.waiting.length!==queued||changes.guests||changes.adv||tripFinishes){
+  if(walks?.length||state.discovered.length>known||state.guestWorld.waiting.length!==queued||changes.guests||changes.adv||tripFinishes){
     save(lastTick);
-    if(dt<=20000)for(const id of state.discovered.slice(known)){
-      showFirstGuestArrival(state.guests.find(guest=>guest.characterId===id));
-    }
   }
   const ae=document.activeElement;
   const typing=ae&&ae.tagName==='TEXTAREA';
@@ -2696,7 +2725,7 @@ function tick(){
     toast('2레벨 여관이 완공됐어요!');
   }else if(++ticks%10===0)save(lastTick);
 }
-function resetGame(){state=newState();ensureParties();save();closeModal();tab='inn';render();beginOpening();}
+function resetGame(){clearGuestWalks();state=newState();ensureParties();save();closeModal();tab='inn';render();beginOpening();}
 
 document.addEventListener('click',function(e){
   const b=e.target.closest('[data-act]');
@@ -2735,7 +2764,7 @@ document.addEventListener('click',function(e){
      try{navigator.clipboard.writeText(code).then(()=>toast('코드를 복사했어요'),()=>toast('코드를 길게 눌러 복사하세요'));}catch(err){toast('코드를 길게 눌러 복사하세요');}break;}
    case 'import':{const v=$('#import').value;if(!v.trim()){toast('코드를 붙여 넣어 주세요');break;}
      if(importCode(v)){
-       lastTick=Date.now();render();
+       clearGuestWalks();lastTick=Date.now();render();
        if(state.openingCue||state.bamiCue)beginOpening();
        else if(state.newGuestNotice)showNewGuestNotice();
        else toast('불러왔어요');
@@ -2779,7 +2808,7 @@ document.addEventListener('visibilitychange',()=>{
   cancelAnimationFrame(openingFrame);openingLast=null;
   if(!document.hidden)openingFrame=requestAnimationFrame(stepOpening);
 });
-document.addEventListener('visibilitychange',()=>{if(document.hidden){if(state)save(lastTick);}else{tick();updateSkyClock();}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){if(state)save(lastTick);}else{tick(true);updateSkyClock();}});
 new ResizeObserver(()=>placeCamera(false)).observe(document.body);
 window.addEventListener('pagehide',()=>{if(state)save(lastTick);});
 
@@ -2897,9 +2926,9 @@ function setOpeningCue(index){
   const waiting=cue.id==='scenery';
   if(cue.walk){
     const distance=Math.abs(openingLayout[cue.to]-openingLayout[cue.from]);
-    walkCycles=Math.max(1,Math.round(distance/(openingLayout.size*.66)))+.5;
+    walkCycles=cyclesForWalk(distance,openingLayout.size);
   }
-  cueDuration=cue.walk?walkCycles*800:cue.ms||0;
+  cueDuration=cue.walk?walkCycles*WALK_CYCLE_MS:cue.ms||0;
   el.querySelector('.opening-start').hidden=!waiting;
   el.querySelector('.opening-actor').hidden=waiting;
   speech.hidden=!cue.text;
@@ -2932,6 +2961,8 @@ function showOpeningCard(){
   (skipFocused?openingSkip:close).focus({preventScroll:true});
 }
 function beginOpening(){
+  cancelAnimationFrame(guestWalkFrame);guestWalkFrame=0;
+  guestWalkPausedAt=performance.now();
   closeModal();
   const isBami=!state.openingCue&&Boolean(state.bamiCue);
   openingGuest=isBami?'bami':'dodoring';
@@ -2966,6 +2997,8 @@ function endOpening(){
     scheduleBamiDebut(state);
   }
   openingGuest=null;
+  const pausedFor=performance.now()-guestWalkPausedAt;
+  for(const walk of guestWalks)walk.start+=pausedFor;
   if(!$('#layer').hidden)closeModal();
   save();
   $('#opening').hidden=true;document.body.classList.remove('in-opening','in-bami-debut');
@@ -2974,6 +3007,7 @@ function endOpening(){
   if(state.bamiCue)beginOpening();
   else if(state.newGuestNotice)showNewGuestNotice();
   else $('#tabs [aria-current="page"]').focus({preventScroll:true});
+  playGuestWalks();
 }
 function openingInput(e){
   if(!openingGuest||state.openingCue==='card'||e.target===openingSkip)return;

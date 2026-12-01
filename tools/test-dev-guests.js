@@ -793,7 +793,9 @@ prepareReturn(earlyAdmission, bami);
 assert.equal(spawnRoom(0, 0), false);
 earlyAdmission.gold = 500;
 assert.ok(game.upgradeInn());
-game.advance(minute, false);
+const roomWalks = [];
+game.advance(minute, false, roomWalks);
+assert.deepEqual(roomWalks.map(({stay, entering}) => [stay.characterId, entering]), [[dodoring.id, false], [bami.id, true]]);
 assert.equal(earlyAdmission.inn, 2);
 assert.deepEqual(earlyAdmission.guests.map(g => [g.characterId, g.roomRate]), [[bami.id, 5]]);
 
@@ -805,7 +807,9 @@ assert.equal(spawnRoom(0, 0), false);
 away.gold = 500;
 assert.ok(game.upgradeInn());
 queuedRolls = [.999999, .99, .99];
-game.advance(7 * hour, true);
+const offlineWalks = [];
+game.advance(7 * hour, true, offlineWalks);
+assert.deepEqual(offlineWalks, []);
 assert.deepEqual(away.guests.map(g => [g.roomRate, g.left]), [[5, 3 * hour], [6, 3 * hour + minute]]);
 
 // A booking saved before timed rates keeps its flat price and its accumulated service charges.
@@ -855,6 +859,16 @@ assert.equal(splitLine.guests[1].service.id, shop.id);
 assert.equal(game.occupiedRooms(), 1);
 assert.deepEqual(splitLine.guestWorld.waiting, []);
 assert.equal(splitLine.guestJournals.bami.recent.length, 1);
+
+// Two short services can fit in one tick. Only crossing the inn door creates a walk.
+const quickVisit = hotel(), serviceWalks = [];
+game.INN_SERVICES[0].durationMs = 200;
+prepareReturn(quickVisit, bami);
+quickVisit.guestWorld.waiting.push({id:bami.id, kind:'service'});
+queuedRolls = [0, 0, 0, .99, .99];
+game.advance(1000, false, serviceWalks);
+assert.deepEqual(serviceWalks.map(({stay, entering}) => [stay.characterId, stay.id, entering]), [[bami.id, 1, true], [bami.id, 1, false]]);
+assert.deepEqual([quickVisit.guests.length, quickVisit.stats.guests, quickVisit.gold], [0, 1, 34]);
 assert.equal(splitLine.guests[1].serviceFees, 17);
 
 // Over five services, equal weights split at .2 increments; one like/dislike split at .3 and .4.
