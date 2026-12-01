@@ -449,7 +449,9 @@ body.page #view.reading{
 .book-form-unknown{color:#795e40;font:italic clamp(32px,4vw,50px)/1 Georgia,serif;letter-spacing:.08em}
 .book-form-pending{color:#795f3b;font-size:13px}
 .book-name{position:relative;text-align:center}
+.book-name-line{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:center;column-gap:9px}
 .book-name h2{color:#463120;font:700 clamp(34px,3.75vw,50px)/1.23 var(--book-serif);letter-spacing:.07em}
+.book-level{color:#715234;font:600 clamp(15px,1.5vw,20px)/1.25 var(--book-ui);font-variant-numeric:tabular-nums;white-space:nowrap}
 .book-tagline{justify-content:center;gap:10px;margin-top:8px;color:#795f3b;font-size:13px;letter-spacing:.12em}
 .book-tagline::before,.book-tagline::after,.book-folio-foot::before,.book-folio-foot::after{content:"";height:1px;width:29px;background:#b79967}
 .book-affinity{justify-content:center;gap:9px;margin:18px 0 2px;color:#785c3e;font-size:12px}
@@ -818,7 +820,7 @@ const ri=(a,b)=>Math.floor(a+Math.random()*(b-a+1));
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 
 function newParty(m){return {members:m||[],zone:'forest',running:false,end:0,dur:0,auto:true,last:null};}
-function normalizeGuestLevels(maxLevel,saved){
+function normalizeGuestLevels(saved,maxLevel=Number.MAX_SAFE_INTEGER){
   return Object.fromEntries(GUESTS.map(({id})=>{
     const value=saved?.[id];
     const level=Number.isFinite(value)?Math.trunc(value):1;
@@ -828,7 +830,7 @@ function normalizeGuestLevels(maxLevel,saved){
 function newState(){
   const s={v:1,t:0,gold:0,food:20,wood:12,herb:0,ore:0,inn:1,buildEnd:0,
     heroes:{},discovered:[],openingCue:'scenery',
-    affinity:normalizeGuestLevels(MAX_AFFINITY),evolution:normalizeGuestLevels(MAX_EVOLUTION),
+    guestLevels:normalizeGuestLevels(),affinity:normalizeGuestLevels(),evolution:normalizeGuestLevels(),
     parties:[newParty()],guests:[],nextGuest:4000,gid:1,relics:[],seen:{},log:[],
     stats:{adv:0,guests:0,earned:0,pulls:0,great:0},lastSeen:Date.now()};
   return s;
@@ -1108,8 +1110,9 @@ function restoreStays(s){
 function normalize(s){
   RES.forEach(k=>{if(typeof s[k]!=='number'||!isFinite(s[k]))s[k]=0;});
   s.discovered=GUESTS.filter(g=>Array.isArray(s.discovered)&&s.discovered.includes(g.id)).map(g=>g.id);
-  s.affinity=normalizeGuestLevels(MAX_AFFINITY,s.affinity);
-  s.evolution=normalizeGuestLevels(MAX_EVOLUTION,s.evolution);
+  s.guestLevels=normalizeGuestLevels(s.guestLevels);
+  s.affinity=normalizeGuestLevels(s.affinity,MAX_AFFINITY);
+  s.evolution=normalizeGuestLevels(s.evolution,MAX_EVOLUTION);
   // Older saves may still be on the second part of the quiet beat by the tent.
   if(s.openingCue==='turn-front')s.openingCue='quiet';
   const atOrAfterCard=DODORING_CARD_CUES.some(cue=>cue.id===s.openingCue);
@@ -1715,7 +1718,9 @@ function bookDetailPages(g){
     +bookRating('stars','star',stars,MAX_EVOLUTION,'진화 단계 '+stars+'성, 최대 '+MAX_EVOLUTION+'성')+'</div>'
     +'<img class="book-botanic" src="img/guestbook/oak.webp" alt="" draggable="false">'
     +bookFormSelector(g)
-    +'<div class="book-name"><h2>'+esc(g.name)+'</h2><p class="book-tagline">'+esc(guide.title)+'</p></div>'
+    +'<div class="book-name"><div class="book-name-line"><h2>'+esc(g.name)+'</h2>'
+    +'<span class="book-level"><span class="book-sr">현재 레벨 </span><span aria-hidden="true">Lv. </span>'+state.guestLevels[g.id]+'</span></div>'
+    +'<p class="book-tagline">'+esc(guide.title)+'</p></div>'
     +'<div class="book-affinity">친밀도'+bookRating('hearts','heart',hearts,MAX_AFFINITY,'친밀도 하트 '+MAX_AFFINITY+'개 중 '+hearts+'개')+'</div>'+bookFolio(folio);
   const right='<div class="book-runhead">'+bookIcon('id')+'손님 정보</div>'
     +'<dl class="book-traits"><div><dt>직업</dt><dd>'+esc(g.occupation)+'</dd></div><div><dt>출신</dt><dd>'+esc(g.village)+'</dd></div></dl>'
@@ -1922,7 +1927,7 @@ let tab='inn',lastSig='';
 function sigOf(){
   if(tab==='inn'){const c=innCost(state.inn);return [state.inn,state.guests.map(g=>g.id).join(','),state.gold>=c.gold,state.wood>=c.wood,state.ore>=c.ore].join('|');}
   if(tab==='quest')return state.inn+'|'+state.parties.map(p=>[p.running,p.members.join(','),p.zone,p.auto,p.last?p.last.t:0].join(':')).join('|');
-  if(tab==='guide')return state.discovered.map(id=>[id,state.evolution[id],state.affinity[id]].join(':')).join('|');
+  if(tab==='guide')return state.discovered.map(id=>[id,state.guestLevels[id],state.evolution[id],state.affinity[id]].join(':')).join('|');
   if(tab==='relic')return state.relics.length;
   if(tab==='settings')return 'settings';
   return state.log.length+'|'+(state.log[0]?state.log[0].t:0);

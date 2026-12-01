@@ -36,6 +36,7 @@ function finishedOpening(level = 1) {
 }
 
 const opening = game.start();
+assert.deepEqual(opening.guestLevels, { dodoring: 1, bami: 1 });
 assert.deepEqual(opening.affinity, { dodoring: 1, bami: 1 });
 assert.deepEqual(opening.evolution, { dodoring: 1, bami: 1 });
 game.advance(60000, true);
@@ -64,10 +65,12 @@ assert.equal(single.seen[dodoring.name], 1);
 const legacy = { ...stay, total: 18000, left: 13000 };
 delete legacy.characterId;
 const oldSave = { ...single, guests: [legacy, stay] };
+delete oldSave.guestLevels;
 delete oldSave.affinity;
 delete oldSave.evolution;
 const saved = game.load(JSON.stringify(oldSave));
 assert.deepEqual(saved.guests, [stay]);
+assert.deepEqual(saved.guestLevels, { dodoring: 1, bami: 1 });
 assert.deepEqual(saved.affinity, { dodoring: 1, bami: 1 });
 assert.deepEqual(saved.evolution, { dodoring: 1, bami: 1 });
 saved.nextGuest = saved.t + stay.left + 1000;
@@ -123,8 +126,10 @@ assert.equal(beforeStars.affinity.bami, 5);
 assert.deepEqual(beforeStars.evolution, { dodoring: 1, bami: 1 });
 pair.evolution.dodoring = 3;
 pair.evolution.bami = 2;
+pair.guestLevels.bami = 12;
 const restored = game.load(JSON.stringify(pair));
 assert.deepEqual(restored.discovered, ['dodoring', 'bami']);
+assert.deepEqual(restored.guestLevels, { dodoring: 1, bami: 12 });
 assert.deepEqual(restored.affinity, { dodoring: 1, bami: 5 });
 assert.deepEqual(restored.evolution, { dodoring: 3, bami: 2 });
 assert.deepEqual(restored.guests, pair.guests);
@@ -133,19 +138,25 @@ game.advance(4 * minute, true);
 assert.equal(restored.guests.length, 0);
 assert.equal(game.checkIn(bami), true);
 assert.equal(restored.seen[bami.name], 2);
+assert.deepEqual(restored.guestLevels, { dodoring: 1, bami: 12 });
 assert.deepEqual(restored.discovered, ['dodoring', 'bami']);
 assert.equal(restored.affinity.bami, 5);
 assert.equal(restored.evolution.bami, 2);
 
 const outsideRange = game.load(JSON.stringify({
-  ...pair, affinity: { dodoring: -1, bami: 8 }, evolution: { dodoring: 7, bami: 0 }
+  ...pair, guestLevels: { dodoring: 0, bami: 12.5 },
+  affinity: { dodoring: -1, bami: 8 }, evolution: { dodoring: 7, bami: 0 }
 }));
+assert.deepEqual(outsideRange.guestLevels, { dodoring: 1, bami: 12 });
 assert.deepEqual(outsideRange.affinity, { dodoring: 1, bami: 5 });
 assert.deepEqual(outsideRange.evolution, { dodoring: 3, bami: 1 });
 
 const other = { id: 'test-guest', name: '테스트 손님',
   lodging: { ...dodoring.lodging, level: 2, weight: 3, requiresMeeting: false } };
 game.GUESTS.push(other, { ...other, id: 'disabled', lodging: { ...other.lodging, weight: 0 } });
+const expandedRoster = game.load(JSON.stringify(pair));
+assert.equal(expandedRoster.guestLevels[other.id], 1);
+assert.equal(expandedRoster.guestLevels.bami, 12);
 const common = game.activitiesFor(other.id);
 assert.deepEqual(game.activitiesFor(bami.id).filter(line => !common.includes(line)), [
   '렌치 닦는 중', '나사 조이는 중', '부품 정리 중'
