@@ -771,11 +771,11 @@ const GUESTS=[
     '명함 모서리 펴는 중',
     '인터뷰 질문 고르는 중'
   ],
-  lodging:{level:1,weight:1,requiresMeeting:true,tier:0,pay:0,food:0}},
+  lodging:{level:1,weight:1,tier:0,pay:0,food:0}},
  {id:'bami',number:2,name:'바미',village:'네이처 마을',occupation:'정비공',adventureRank:'F',likes:[],dislikes:[],
   guide:{intro:'다른 누구와는 같이 일하지 못하는 성격이다. 같이 일하던 사람들이 모두 가시에 찔렸기 때문이다.'},
   stayActivities:[...STAY_ACTIVITIES,'렌치 닦는 중','나사 조이는 중','부품 정리 중'],
-  lodging:{level:1,weight:1,requiresMeeting:false,tier:0,pay:0,food:0}}
+  lodging:{level:1,weight:1,tier:0,pay:0,food:0}}
 ];
 const ACTIVITY_MS=5000;
 const MIN_STAY_MS=5*60000, MAX_STAY_MS=12*3600000;
@@ -783,6 +783,8 @@ const MAX_AFFINITY=5;
 const MAX_EVOLUTION=3;
 // Only approved adventures, services and cumulative XP thresholds (starting at level 2) go here.
 const GUEST_ADVENTURES=[], INN_SERVICES=[], GUEST_LEVEL_XP=[];
+const LODGING_SERVICE={id:'lodging',name:'숙박'};
+const GUEST_VISIT_RANK_WEIGHTS={F:1};
 // Rank determines the rarity roll. Item ranges count independent draws at completion.
 const F_ADVENTURE_RULES={
   일반:   {chance:55,   minutes:15,  xp:150,  itemRanges:{일반:[0,2]}},
@@ -996,12 +998,20 @@ function guestJournalsFrom(saved){
   return Object.fromEntries(GUESTS.map(({id})=>{
     const previous=saved?.[id],trip=previous?.trip;
     const recent=Array.isArray(previous?.recent)?previous.recent.filter(validTrip).slice(0,MAX_RECENT_TRIPS).map(tripRecord):[];
-    return [id,{xp:countOf(previous?.xp),items:itemCounts(previous?.items),known:savedKeys(previous?.known),recent,
-      trip:activeTripFrom(trip)}];
+    const journal={xp:countOf(previous?.xp),items:itemCounts(previous?.items),known:savedKeys(previous?.known),recent,
+      trip:activeTripFrom(trip)};
+    if(!journal.trip&&typeof previous?.departureRarity==='string')journal.departureRarity=previous.departureRarity;
+    return [id,journal];
   }));
 }
 function guestWorldFrom(saved){
-  return {unlocks:savedKeys(saved?.unlocks),invitations:savedKeys(saved?.invitations),items:itemCounts(saved?.items)};
+  return {introduced:savedKeys(saved?.introduced),unlocks:savedKeys(saved?.unlocks),invitations:savedKeys(saved?.invitations),items:itemCounts(saved?.items)};
+}
+function hasMetGuest(s,guest){return s.guestWorld.introduced.includes(guest.id)&&s.discovered.includes(guest.id);}
+function occupiedRooms(s=state){return s.guests.filter(stay=>stay.kind!=='service').length;}
+function serviceHasSeat(s,service){
+  const capacity=typeof service.capacity==='function'?service.capacity(s):service.capacity;
+  return s.guests.filter(stay=>stay.service?.id===service.id).length<countOf(capacity);
 }
 function preferenceOf(guest,key){
   if(guest.likes?.includes(key))return 'like';
@@ -1015,6 +1025,7 @@ function discoverPreference(guest,key,s=state){
 }
 function meetCompanion(guest,stay,otherId){
   const taste=discoverPreference(guest,'guest:'+otherId);
+  if(stay.kind==='service')return;
   const rule=guest.lodging.companyStay?.[taste];
   if(taste==='neutral'||!countOf(rule?.durationMs)||!(rule.chance>0)||Math.random()>=rule.chance)return;
   const elapsed=stay.total-stay.left;
@@ -1022,17 +1033,27 @@ function meetCompanion(guest,stay,otherId){
   stay.total=Math.max(elapsed,stayDuration(stay.total+change));
   stay.left=stay.total-elapsed;
 }
-function useInnService(guest,stay){
-  const options=INN_SERVICES.filter(service=>{
-    if(!countOf(service.durationMs)||(service.available&&!service.available(state,guest)))return false;
-    const policy=service[preferenceOf(guest,'service:'+service.id)]||service.neutral;
-    return policy?.useChance>0&&Math.random()<policy.useChance;
-  });
-  if(!options.length)return;
-  const service=pick(options),taste=discoverPreference(guest,'service:'+service.id);
-  const policy=service[taste]||service.neutral;
-  const long=service.longMs>service.durationMs&&policy.longChance>0&&Math.random()<policy.longChance;
-  stay.service={id:service.id,until:stay.total-stay.left+(long?service.longMs:service.durationMs)};
+function servicePolicy(guest,service){
+  const rules=service===LODGING_SERVICE?guest.lodging:service;
+  return rules[preferenceOf(guest,'service:'+service.id)]||rules.neutral;
+}
+function serviceWeight(guest,service){
+  const weight=servicePolicy(guest,service)?.useChance??1;
+  return Number.isFinite(weight)&&weight>0?weight:0;
+}
+function visitOptions(s,guest){
+  const options=INN_SERVICES.filter(service=>countOf(service.durationMs)&&serviceHasSeat(s,service)
+    &&(!service.available||service.available(s,guest)));
+  if(occupiedRooms(s)<roomCap(s.inn))options.unshift(LODGING_SERVICE);
+  return options.filter(service=>serviceWeight(guest,service)>0);
+}
+function visitDuration(guest,service){
+  const lodging=service===LODGING_SERVICE;
+  const duration=lodging?stayDuration(guest.lodging.stayMs):service.durationMs;
+  const longMs=lodging?guest.lodging.longMs:service.longMs;
+  const chance=servicePolicy(guest,service)?.longChance;
+  if(countOf(longMs)>duration&&chance>0&&Math.random()<chance)return lodging?stayDuration(longMs):longMs;
+  return duration;
 }
 function updateGuestGrowth(s,guest){
   const xp=s.guestJournals[guest.id].xp;
@@ -1047,10 +1068,10 @@ function updateGuestGrowth(s,guest){
   }
   s.evolution[guest.id]=stars;
 }
-function chooseGuestAdventure(adventures,rank){
-  const tier=pickWeighted(Object.entries(GUEST_ADVENTURE_RULES[rank]||{}),([,rule])=>rule.chance);
-  if(!tier)return;
-  const [rarity,rule]=tier;
+function chooseGuestAdventure(adventures,rank,journal){
+  const rules=GUEST_ADVENTURE_RULES[rank]||{};
+  const rarity=Object.hasOwn(rules,journal.departureRarity)?journal.departureRarity:pickWeighted(Object.keys(rules),key=>rules[key].chance);
+  if(!rarity)return;
   const places=new Map();
   for(const route of adventures){
     if(!route.placeId||route.rarity!==rarity)continue;
@@ -1061,13 +1082,14 @@ function chooseGuestAdventure(adventures,rank){
     place.routes.push(route);
   }
   const place=pickWeighted([...places.values()]);
-  if(!place)return;
+  if(!place){journal.departureRarity=rarity;return;}
   const route=pick(place.routes);
   return {id:route.id,name:route.name,placeName:route.placeName,regionId:route.regionId,placeId:route.placeId,
-    rarity,durationMs:rule.minutes*60000,pendingLoot:{rank,table:route.loot}};
+    rarity,durationMs:rules[rarity].minutes*60000,pendingLoot:{rank,table:route.loot}};
 }
 function startGuestTrip(guest){
-  if(!GUEST_ADVENTURES.length)return;
+  const journal=state.guestJournals[guest.id];
+  if(!GUEST_ADVENTURES.length||!hasMetGuest(state,guest)||journal.trip||state.guests.some(stay=>stay.characterId===guest.id))return;
   const available=GUEST_ADVENTURES.filter(a=>(a.requires||[]).every(key=>state.guestWorld.unlocks.includes(key)));
   const events=available.filter(a=>countOf(a.durationMs)&&a.event?.(state,guest));
   let adventure;
@@ -1075,10 +1097,11 @@ function startGuestTrip(guest){
   else{
     const pool=available.filter(route=>!route.event&&guest.adventureRank&&route.rank===guest.adventureRank);
     if(!pool.length)return;
-    adventure=chooseGuestAdventure(pool,guest.adventureRank);
+    adventure=chooseGuestAdventure(pool,guest.adventureRank,journal);
   }
   if(!adventure)return;
-  state.guestJournals[guest.id].trip=activeTripFrom({...adventure,leftMs:adventure.durationMs});
+  journal.trip=activeTripFrom({...adventure,leftMs:adventure.durationMs});
+  if(journal.trip)delete journal.departureRarity;
 }
 function resolveGuestLoot(trip){
   const {rank,table}=trip.pendingLoot;
@@ -1101,7 +1124,7 @@ function resolveGuestLoot(trip){
 }
 function advanceGuestTrip(guest,ms){
   const journal=state.guestJournals[guest.id],trip=journal.trip;
-  if(!trip||trip.leftMs<=0)return;
+  if(!trip||trip.leftMs<=0||!hasMetGuest(state,guest))return;
   trip.leftMs=Math.max(0,trip.leftMs-ms);
   if(trip.leftMs>0)return;
   if(trip.pendingLoot)resolveGuestLoot(trip);
@@ -1127,20 +1150,19 @@ function offerTripGifts(guest,journal,trip,gifts){
 }
 function welcomeBack(guest){
   const journal=state.guestJournals[guest.id],trip=journal.trip;
-  const adventure=trip&&GUEST_ADVENTURES.find(a=>a.id===trip.id&&(!trip.regionId||a.regionId===trip.regionId)&&
+  if(trip?.leftMs!==0)return;
+  const adventure=GUEST_ADVENTURES.find(a=>a.id===trip.id&&(!trip.regionId||a.regionId===trip.regionId)&&
     (!trip.placeId||(a.placeId===trip.placeId&&(!a.rarity||a.rarity===trip.rarity))));
-  if(trip){
-    journal.trip=null;
-    state.stats.adv++;
-    journal.recent.unshift(tripRecord(trip));
-    if(journal.recent.length>MAX_RECENT_TRIPS)journal.recent.pop();
-    offerTripGifts(guest,journal,trip,adventure?.gifts||[]);
-  }
+  journal.trip=null;
+  state.stats.adv++;
+  journal.recent.unshift(tripRecord(trip));
+  if(journal.recent.length>MAX_RECENT_TRIPS)journal.recent.pop();
+  offerTripGifts(guest,journal,trip,adventure?.gifts||[]);
   for(const unlock of [...(guest.onReturn||[]),...(adventure?.onReturn||[])]){
     const key=unlock.kind+':'+unlock.id;
     if(state.guestWorld.unlocks.includes(key)||!unlock.when?.(state,guest,trip))continue;
     state.guestWorld.unlocks.push(key);
-    if(unlock.kind==='guest'&&!state.discovered.includes(unlock.id))state.guestWorld.invitations.push(unlock.id);
+    if(unlock.kind==='guest'&&!state.guestWorld.introduced.includes(unlock.id)&&!state.guestWorld.invitations.includes(unlock.id))state.guestWorld.invitations.push(unlock.id);
     log(guest.name+'의 소식 · '+unlock.name,'info',true);
   }
 }
@@ -1167,12 +1189,10 @@ function formatTripReport(trip,renderLabel=text=>text){
   else result='빈손으로 돌아왔다.';
   return place+' - '+result;
 }
-function canStay(s,guest){
-  return !s.openingCue&&s.guests.length<roomCap(s.inn)&&guest.lodging?.level<=s.inn
-    &&!(s.guestJournals[guest.id]?.trip?.leftMs>0)
+function canVisit(s,guest){
+  return !s.openingCue&&hasMetGuest(s,guest)&&guest.lodging?.level<=s.inn
     &&(!guest.lodging.byInvitation||s.guestWorld.unlocks.includes('guest:'+guest.id))
     &&(guest.lodging.requires||[]).every(key=>s.guestWorld.unlocks.includes(key))
-    &&(!guest.lodging.requiresMeeting||s.discovered.includes(guest.id))
     &&!s.guests.some(stay=>stay.characterId===guest.id);
 }
 function makeStay(guest,visit){
@@ -1192,43 +1212,60 @@ function formatStayTime(elapsedMs){
 function discoverGuest(s,id){
   if(!s.discovered.includes(id))s.discovered.push(id);
 }
-function checkIn(guest){
-  if(!canStay(state,guest))return false;
-  const total=stayDuration(guest.lodging.stayMs);
+// Called by the individual first-appearance event after its last scene.
+function completeGuestIntroduction(guest,firstService){
+  if(state.guestWorld.introduced.includes(guest.id))return;
+  discoverGuest(state,guest.id);
+  state.guestWorld.introduced.push(guest.id);
+  state.guestWorld.invitations=state.guestWorld.invitations.filter(id=>id!==guest.id);
+  if(!firstService||!checkIn(guest,firstService,true))startGuestTrip(guest);
+}
+function checkIn(guest,service=LODGING_SERVICE,firstVisit=false){
+  const trip=state.guestJournals[guest.id]?.trip;
+  const ready = firstVisit ? !trip : trip?.leftMs===0;
+  if(!ready||!canVisit(state,guest)||!visitOptions(state,guest).includes(service))return false;
+  const total=visitDuration(guest,service);
   const seed=ri(0,activitiesFor(guest.id).length-1);
   const stay=makeStay(guest,{id:state.gid++,total,left:total,seed});
+  if(service!==LODGING_SERVICE){
+    stay.kind='service';
+    stay.service={id:service.id,until:total};
+  }
+  discoverPreference(guest,'service:'+service.id);
   for(const resident of state.guests){
     meetCompanion(guest,stay,resident.characterId);
     meetCompanion(GUESTS.find(g=>g.id===resident.characterId),resident,guest.id);
   }
   state.guests.push(stay);
-  state.guestWorld.invitations=state.guestWorld.invitations.filter(id=>id!==guest.id);
-  discoverGuest(state,guest.id);
   const first=!state.seen[guest.name];
   state.seen[guest.name]=(state.seen[guest.name]||0)+1;
   updateGuestGrowth(state,guest);
-  if(!first||state.guestJournals[guest.id].trip)welcomeBack(guest);
-  if(INN_SERVICES.length)useInnService(guest,stay);
+  if(trip)welcomeBack(guest);
   if(first&&guest.lodging.tier>=1)log("새로운 손님 '"+guest.name+"'이(가) 여관을 찾아왔다.",'guest',true);
   return true;
 }
 function spawnGuest(){
-  if(state.openingCue||state.guests.length>=roomCap())return false;
-  const pool=GUESTS.filter(g=>g.lodging?.weight>0&&canStay(state,g));
-  let arriving=GUESTS.find(g=>state.guestWorld.invitations.includes(g.id)&&canStay(state,g));
-  if(!arriving)arriving=pickWeighted(pool,guest=>guest.lodging.weight);
-  if(!arriving||!checkIn(arriving))return false;
-  for(const id of state.guestWorld.invitations.slice()){
-    if(state.guests.length>=roomCap())break;
-    const companion=GUESTS.find(g=>g.id===id);
-    if(companion)checkIn(companion);
+  const byRank=new Map();
+  for(const guest of GUESTS){
+    const rank=guest.adventureRank;
+    if(!(GUEST_VISIT_RANK_WEIGHTS[rank]>0)||!(guest.lodging?.weight>0))continue;
+    if(state.guestJournals[guest.id]?.trip?.leftMs!==0||!canVisit(state,guest))continue;
+    const options=visitOptions(state,guest);
+    if(!options.length)continue;
+    if(!byRank.has(rank))byRank.set(rank,[]);
+    byRank.get(rank).push({guest,options});
   }
-  return true;
+  const rank=pickWeighted([...byRank.keys()],key=>GUEST_VISIT_RANK_WEIGHTS[key]);
+  if(!rank)return false;
+  const {guest,options}=pickWeighted(byRank.get(rank),row=>row.guest.lodging.weight);
+  return checkIn(guest,pickWeighted(options,service=>serviceWeight(guest,service)));
 }
 function serve(g){
+  state.stats.guests++;
+  if(g.kind==='service')return;
   let pay=g.pay*tipMult();
   if(state.food>=g.food)state.food-=g.food;else{pay*=0.5;state.food=0;}
-  pay=Math.round(pay);state.gold+=pay;state.stats.earned+=pay;state.stats.guests++;
+  pay=Math.round(pay);state.gold+=pay;state.stats.earned+=pay;
   if(g.tier>=2&&Math.random()<0.0008*(g.tier-1)){
     const fake={fx:0};void fake;
     grantRelic(ZONES[Math.min(ZONES.length-1,Math.max(0,g.tier-2))]);
@@ -1237,13 +1274,13 @@ function serve(g){
     state[k]+=n;log(g.name+"이(가) 선물을 두고 갔다: "+RES_N[k]+' +'+n,'guest',false);
   }
 }
-function advanceGuests(dt,simulateServices){
+function advanceGuests(dt){
   for(const guest of GUESTS){
     advanceGuestTrip(guest,dt);
     if(guest.evolutionAt?.length&&state.evolution[guest.id]<MAX_EVOLUTION)updateGuestGrowth(state,guest);
   }
   for(let i=state.guests.length-1;i>=0;i--){
-    const stay=state.guests[i],elapsedBefore=stay.total-stay.left;
+    const stay=state.guests[i];
     stay.left-=dt;
     if(stay.left<=0){
       state.guests.splice(i,1);
@@ -1255,9 +1292,6 @@ function advanceGuests(dt,simulateServices){
     }
     const elapsed=stay.total-stay.left;
     if(stay.service&&elapsed>=stay.service.until)delete stay.service;
-    if(simulateServices&&INN_SERVICES.length&&!stay.service&&Math.floor(elapsed/ACTIVITY_MS)>Math.floor(elapsedBefore/ACTIVITY_MS)){
-      useInnService(GUESTS.find(g=>g.id===stay.characterId),stay);
-    }
   }
 }
 function step(dt){
@@ -1267,9 +1301,11 @@ function step(dt){
     if(p.running&&state.t>=p.end)finishParty(p,i);
     if(!p.running&&p.auto)tryStart(p);
   });
-  advanceGuests(dt,true);
+  advanceGuests(dt);
   if(!state.openingCue&&state.t>=state.nextGuest){
-    const arrived=state.guests.length<roomCap()&&spawnGuest();
+    // A newly added or unlocked destination can serve guests who already left the inn.
+    if(GUEST_ADVENTURES.length)for(const guest of GUESTS)startGuestTrip(guest);
+    const arrived=spawnGuest();
     state.nextGuest=state.t+spawnInterval()*(arrived?rnd(0.8,1.2):1);
   }
 }
@@ -1279,7 +1315,7 @@ function advance(ms,offline){
   SILENT=!!offline;
   // Existing stays and journeys keep real elapsed time even beyond the inn simulation window.
   if(ms>MAX_OFF){
-    advanceGuests(ms-MAX_OFF,false);
+    advanceGuests(ms-MAX_OFF);
     ms=MAX_OFF;
   }
   const stepMs=ms>600000?2000:1000;
@@ -1375,23 +1411,28 @@ function restoreStays(s){
     if(!stay||!Number.isFinite(stay.total)||!Number.isFinite(stay.left)||stay.total<=0||stay.left<=0)continue;
     // Older saves identified the character by name.
     const guest=GUESTS.find(g=>stay.characterId?g.id===stay.characterId:g.name===stay.name);
-    if(!guest||!canStay(s,guest))continue;
-    const total=stayDuration(stay.total);
+    if(!guest?.lodging||s.openingCue||s.guestJournals[guest.id].trip||s.guests.some(other=>other.characterId===guest.id))continue;
+    const service=stay.service&&INN_SERVICES.find(entry=>entry.id===stay.service.id);
+    const serviceSeat=service&&serviceHasSeat(s,service);
+    const serviceOnly=stay.kind==='service';
+    const hasSpace=serviceOnly?serviceSeat:occupiedRooms(s)<roomCap(s.inn);
+    if(!hasSpace)continue;
+    const total=serviceOnly?stay.total:stayDuration(stay.total);
     const elapsed=Math.max(0,stay.total-stay.left);
     if(elapsed>=total)continue;
     const id=Number.isSafeInteger(stay.id)&&stay.id>0&&!s.guests.some(g=>g.id===stay.id)?stay.id:s.gid;
     const seed=Number.isSafeInteger(stay.seed)&&stay.seed>=0?stay.seed:0;
     const restored=makeStay(guest,{id,total,left:total-elapsed,seed});
-    if(Number.isFinite(stay.service?.until)&&stay.service.until>elapsed&&INN_SERVICES.some(service=>service.id===stay.service.id)){
-      restored.service={id:stay.service.id,until:stay.service.until};
-      discoverPreference(guest,'service:'+stay.service.id,s);
+    if(serviceOnly)restored.kind='service';
+    if(serviceSeat&&(serviceOnly||(Number.isFinite(stay.service.until)&&stay.service.until>elapsed))){
+      restored.service={id:service.id,until:serviceOnly?total:stay.service.until};
+      discoverPreference(guest,'service:'+service.id,s);
     }
     for(const resident of s.guests){
       discoverPreference(guest,'guest:'+resident.characterId,s);
       discoverPreference(GUESTS.find(g=>g.id===resident.characterId),'guest:'+guest.id,s);
     }
     s.guests.push(restored);
-    discoverGuest(s,guest.id);
     s.gid=Math.max(s.gid,id+1);
   }
 }
@@ -1402,13 +1443,17 @@ function normalize(s){
   s.affinity=normalizeGuestLevels(s.affinity,MAX_AFFINITY);
   s.evolution=normalizeGuestLevels(s.evolution,MAX_EVOLUTION);
   s.guestJournals=guestJournalsFrom(s.guestJournals);
+  // Only Dodoring had an authored debut in saves made before event completion was tracked.
+  const oldOpeningComplete=!Object.hasOwn(s.guestWorld||{},'introduced')&&s.discovered.includes('dodoring')&&
+    (s.openingCue===''||(s.openingCue==null&&s.seen?.['도도링']>0));
   s.guestWorld=guestWorldFrom(s.guestWorld);
+  if(oldOpeningComplete)s.guestWorld.introduced.push('dodoring');
   for(const guest of GUESTS)updateGuestGrowth(s,guest);
   // Older saves may still be on the second part of the quiet beat by the tent.
   if(s.openingCue==='turn-front')s.openingCue='quiet';
   const atOrAfterCard=DODORING_CARD_CUES.some(cue=>cue.id===s.openingCue);
   if(s.discovered.includes('dodoring')){
-    if(!atOrAfterCard)s.openingCue='';
+    if(!atOrAfterCard)s.openingCue=s.guestWorld.introduced.includes('dodoring')?'':'card';
   }else if(typeof s.openingCue!=='string'||!s.openingCue||atOrAfterCard){
     s.openingCue='scenery';
   }
@@ -1635,14 +1680,14 @@ function buildWorld(){
   W={cam,ph,ground,grass,inn,sign,innKey:''};
   setInnArt();placeCamera(false);applySky(nowMinute());
 }
-function innKey(){if(openingActive)return 'opening-tent';return state.inn+(INN_ART[state.inn]?'':'-'+state.guests.length);}
+function innKey(){if(openingActive)return 'opening-tent';return state.inn+(INN_ART[state.inn]?'':'-'+occupiedRooms());}
 function setInnArt(){
   if(!W)return;const k=innKey();if(k===W.innKey)return;W.innKey=k;
   const level=openingActive?1:state.inn;
   const a=INN_ART[level];W.inn.innerHTML='';
   if(a){
     Object.assign(W.inn.style,{left:(640-a.w/2)+'px',top:(INN_BASE-a.h)+'px',width:a.w+'px',height:a.h+'px'});
-    const occupied=state.inn===2&&state.guests.length>0;
+    const occupied=state.inn===2&&occupiedRooms()>0;
     const initial=level===2?(occupied?a.occupied:a.empty):a;
     ['day','moon'].forEach(v=>W.inn.appendChild(mk('span','tent '+v,'background-image:url('+initial[v]+');background-size:'+a.w+'px '+(a.h*a.frames)+'px;--tend:'+(-a.h*a.frames)+'px')));
     W.tentMoon=W.inn.querySelector('.tent.moon');
@@ -1815,7 +1860,7 @@ function bldSVG(glowId='glow'){
   s+='<polygon points="'+(x0-10)+','+top+' '+(180)+','+(top-34)+' '+(x0+w+10)+','+top+'" fill="#2a1f3a"/>';
   s+='<polygon points="'+(x0-10)+','+top+' '+(180)+','+(top-34)+' '+(180)+','+(top-30)+' '+(x0-4)+','+top+'" fill="#3a2b4e"/>';
   s+='<rect x="'+(x0+w-34)+'" y="'+(top-30)+'" width="12" height="22" fill="#33243c"/>';
-  let wi=0;const gN=state.guests.length;
+  let wi=0;const gN=occupiedRooms();
   for(let f=0;f<fl;f++){
     const ys=142-(f+1)*fh+9,xs=f===0?[.16,.84]:[.16,.5,.84];
     xs.forEach(px=>{const lit=wi<gN;s+='<rect x="'+(x0+w*px-9)+'" y="'+ys+'" width="18" height="18" rx="2" fill="'+(lit?'#ffcf70':'#252d5a')+'"/>';
@@ -1872,11 +1917,14 @@ function openInnInfo(){
 }
 function updateInnPortrait(){
   const count=$('#inn-guests');
-  if(!count||count.textContent===String(state.guests.length))return;
+  if(!count)return;
+  const rooms=occupiedRooms();
+  if(count.textContent===String(state.guests.length)&&count.dataset.rooms===String(rooms))return;
   count.textContent=state.guests.length;
+  count.dataset.rooms=rooms;
   const art=INN_ART[state.inn],portrait=$('#layer .inn-portrait');
   if(art){
-    const sheets=art.occupied?(state.guests.length?art.occupied:art.empty):art;
+    const sheets=art.occupied?(rooms?art.occupied:art.empty):art;
     portrait.style.backgroundImage='url('+sheets.day+')';
   }else portrait.innerHTML=bldSVG('portrait-glow');
 }
@@ -1885,7 +1933,7 @@ function viewInn(){
     :'<p class="lodging-empty">머무는 손님이 없어요.</p>';
   return '<section class="lodging-panel" aria-labelledby="lodging-title"><header class="lodging-header">'
     +'<h2 id="lodging-title">'+ICO.key+'손님 현황</h2><p class="room-count">'+ICO.bed+'객실 <b>'
-    +state.guests.length+' / '+roomCap()+'</b></p></header>'+guests+'</section>';
+    +occupiedRooms()+' / '+roomCap()+'</b></p></header>'+guests+'</section>';
 }
 function rlabel(r){
   if(r<0.7)return {t:'위험',c:'var(--bad)'};
@@ -2018,7 +2066,7 @@ function bookGuestNotes(guest){
       const key=keys?.[i];
       if(key&&journal.known.includes(key)){
         const [kind,id]=key.split(':');
-        const target=(kind==='guest'?GUESTS:INN_SERVICES).find(item=>item.id===id);
+        const target=(kind==='guest'?GUESTS:[LODGING_SERVICE,...INN_SERVICES]).find(item=>item.id===id);
         if(target)return '<dd>'+esc(target.name)+'</dd>';
       }
       return '<dd class="unknown">???</dd>';
@@ -2274,7 +2322,7 @@ function updateDyn(){
     }
   }
   if(W&&!openingActive&&state.inn===2&&W.tentMoon){
-    const occupied=state.guests.length>0;
+    const occupied=occupiedRooms()>0;
     if(W.occupied!==occupied){
       const art=occupied?WORLD.tent2.occupied:WORLD.tent2.empty;
       W.inn.querySelector('.day').style.backgroundImage='url('+art.day+')';
@@ -2293,7 +2341,7 @@ function updateDyn(){
       const activities=activitiesFor(g.characterId);
       const arriving=W?.cam.querySelector('[data-arriving="'+g.id+'"]');
       const service=g.service&&INN_SERVICES.find(s=>s.id===g.service.id);
-      const activity=arriving?'입실하는 중':service?.activity||activities[(g.seed+Math.floor(elapsed/ACTIVITY_MS))%activities.length];
+      const activity=arriving?'입실하는 중':service?(service.activity||service.name+' 이용 중'):activities[(g.seed+Math.floor(elapsed/ACTIVITY_MS))%activities.length];
       const label=card.querySelector('.activity');
       if(label.textContent!==activity)label.textContent=activity;
     }
@@ -2329,7 +2377,7 @@ function setTab(t){
   book=null;tab=t;render();$('#view').scrollTop=0;
 }
 function showFirstGuestArrival(stay){
-  if(!W||!stay||openingActive||tab!=='inn'||document.hidden||reducedCharacterMotion.matches)return;
+  if(!W||!stay||stay.kind==='service'||openingActive||tab!=='inn'||document.hidden||reducedCharacterMotion.matches)return;
   const art=WORLD.guests[stay.characterId];
   if(!art?.sideWalk||!art.arrive)return;
   const dir=stay.id%2===0?'left':'right';
@@ -2610,7 +2658,7 @@ function endOpening(){
   cancelAnimationFrame(openingFrame);
   tick();
   openingActive=false;state.openingCue='';
-  checkIn(GUESTS.find(g=>g.id==='dodoring'));
+  completeGuestIntroduction(GUESTS.find(g=>g.id==='dodoring'),LODGING_SERVICE);
   state.nextGuest=state.t+spawnInterval();
   save();
   $('#opening').hidden=true;document.body.classList.remove('in-opening');
