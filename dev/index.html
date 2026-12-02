@@ -2897,7 +2897,7 @@ function bookShell(){
     +bookBinding('<div class="book-spread" role="region" tabindex="-1"></div>','<nav class="book-marks" aria-label="마을별 책갈피">'+marks+'</nav>')
     +'<nav class="book-pager" aria-label="도감 넘기기"><button type="button" class="book-flip" data-act="book-step" data-step="-1"></button>'
     +'<div class="book-counter" role="status" aria-live="polite" aria-atomic="true"><span class="book-category"></span><span aria-hidden="true">·</span>'
-    +'<b class="book-count"></b><span class="book-sr"></span></div><button type="button" class="book-flip" data-act="book-step" data-step="1"></button></nav></section>';
+    +'<b class="book-count"></b><span class="book-sr"></span></div><button type="button" class="book-flip" data-act="book-step" data-step="1">다음 장'+bookIcon('right')+'</button></nav></section>';
 }
 function bookFolio(number){return '<div class="book-folio-foot" aria-hidden="true">'+String(number).padStart(2,'0')+'</div>';}
 function bookRating(type,icon,value,total,label){
@@ -3028,7 +3028,6 @@ function drawBook(direction=0){
   const prev=$('.book-flip[data-step="-1"]'),next=$('.book-flip[data-step="1"]');
   prev.disabled=!detail||index===0;next.disabled=!detail||index===guests.length-1;
   prev.innerHTML=bookIcon('left')+(prev.disabled?'이전 장':esc(guests[index-1].name)+' 보기');
-  next.innerHTML=(next.disabled?'다음 장':esc(guests[index+1].name)+' 보기')+bookIcon('right');
   $('.book-category').textContent=book.mark.label;
   $('.book-count').textContent=detail?(index+1)+' / '+guests.length:guests.length+'명';
   $('.book-counter .book-sr').textContent=detail?guest.name:'손님 목록';
