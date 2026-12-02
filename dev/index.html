@@ -87,9 +87,16 @@ textarea{width:100%;background:#0d1327;color:var(--ink);border:1px solid var(--l
   font-size:16px;text-align:center;color:#43230f;text-shadow:0 1px #ffda9166;
 }
 .build-sign strong,.build-sign small{position:absolute;left:0;width:100%;white-space:nowrap}
-.build-sign strong{top:18%;font:1.375em/1.1 SignHeading,sans-serif}
-.build-sign small{top:49%;display:flex;align-items:center;justify-content:center;gap:.25em;font:1em/1 SignCountdown,sans-serif;font-variant-numeric:tabular-nums}
-.build-sign small::before{content:"";width:.6em;aspect-ratio:1;border-radius:50%;background:conic-gradient(#583013 var(--built,0%),#cc8a42 0)}
+.build-sign strong{top:16%;font:1.375em/1.1 SignHeading,sans-serif}
+.build-sign small{top:44%;font:1em/1 SignCountdown,sans-serif;font-variant-numeric:tabular-nums}
+.build-sign progress{
+  --track:#573820;--fill:#ffdf91;
+  position:absolute;top:65%;left:20%;width:60%;height:.46em;display:block;overflow:hidden;
+  appearance:none;-webkit-appearance:none;border:1px solid #674022;border-radius:2px;background:var(--track);
+}
+.build-sign progress::-webkit-progress-bar{background:var(--track)}
+.build-sign progress::-webkit-progress-value{background:var(--fill)}
+.build-sign progress::-moz-progress-bar{background:var(--fill)}
 @media(orientation:landscape) and (max-height:500px){.build-sign{font-size:21px}}
 #world .inn{position:absolute}
 .world-guest{position:absolute;width:var(--size);height:var(--size);transform:translate(-50%,-93.75%);pointer-events:none}
@@ -2115,7 +2122,8 @@ function buildWorld(){
   cam.append(skyBg,fxA,cel,fxB,ground,grass,inn);
   const sign=mk('div','build-sign');
   sign.hidden=true;
-  sign.innerHTML='<strong>공사 중</strong><small role="timer"></small>';
+  sign.innerHTML='<strong>공사 중</strong><small id="build-countdown" role="timer"></small>'
+    +'<progress value="1" max="1" aria-label="남은 공사 시간" aria-describedby="build-countdown"></progress>';
   cam.appendChild(sign);
   root.appendChild(cam);
   W={cam,ph,ground,grass,inn,sign,innKey:''};
@@ -2861,7 +2869,7 @@ function updateDyn(){
       prepareCompletionArt();
       const remaining=Math.max(0,state.buildEnd-state.t);
       W.sign.querySelector('small').textContent=Math.ceil(remaining/1000)+'초 남음';
-      W.sign.style.setProperty('--built',(100*(1-remaining/FIRST_BUILD_MS))+'%');
+      W.sign.querySelector('progress').value=remaining/FIRST_BUILD_MS;
     }
   }
   if(W&&!openingGuest&&state.inn===2&&W.tentMoon){
