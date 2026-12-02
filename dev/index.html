@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>모량여관 개발판</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -26,15 +26,23 @@
   --body:'Gowun Dodum','Apple SD Gothic Neo','Malgun Gothic',sans-serif;
   color-scheme:dark;
 }
-*{box-sizing:border-box;margin:0;padding:0}
+*{box-sizing:border-box;margin:0;padding:0;touch-action:pan-x pan-y}
 html,body{height:100%;overflow:hidden;overscroll-behavior:none}
 html{background:var(--menu-bg)}
 html:has(body.in-opening){background:var(--soil-edge,#413026)}
-body{position:relative;height:100dvh;color:var(--ink);font:15px/1.5 var(--body);-webkit-tap-highlight-color:transparent}
+body{
+  position:relative;height:100dvh;color:var(--ink);font:15px/1.5 var(--body);-webkit-tap-highlight-color:transparent;
+  -webkit-touch-callout:none;-webkit-user-select:none;user-select:none;
+}
+img{-webkit-user-drag:none}
 /* Home Screen WebKit can report a shorter fixed viewport than the app window. */
 @media(display-mode:standalone){body{min-height:100vh}}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;text-align:inherit}
-textarea{width:100%;background:#0d1327;color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:8px;font:12px/1.4 ui-monospace,Menlo,monospace;resize:vertical}
+textarea{
+  width:100%;background:#0d1327;color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:8px;
+  font:12px/1.4 ui-monospace,Menlo,monospace;resize:vertical;-webkit-touch-callout:default;-webkit-user-select:text;user-select:text;
+}
+@media(any-pointer:coarse){textarea{font-size:16px}}
 :focus-visible{outline:2px solid var(--lantern);outline-offset:2px}
 #top{padding:calc(env(safe-area-inset-top) + 10px) 16px 8px;border-bottom:1px solid var(--line);background:#111729}
 .brandrow{display:flex;align-items:baseline;gap:8px;white-space:nowrap}
@@ -326,7 +334,7 @@ ul.plain li::before{content:"·";color:var(--lantern);margin-right:7px}
 .inn-dialog h2{font:30px/1.2 SignHeading,sans-serif;color:#fbe8bb}
 .inn-close{width:44px;height:44px;text-align:center;font:27px/1 sans-serif;color:#ebc995}
 .village-dialog .sheet{width:min(100%,652px);border:solid transparent;border-width:clamp(21px,3.5vw,32px) 14px 15px;border-image:url(img/village/frame.webp) 31 16 18 fill / 1 / 0 stretch;background:none;border-radius:0;box-shadow:none}
-button.back{width:100%;height:100%;touch-action:manipulation}
+button.back{width:100%;height:100%}
 .village-dialog header{gap:8px;background:none;box-shadow:0 1px #966e4080}
 .village-dialog h2{flex:1}
 .village-dialog h2:focus{outline:none}
@@ -343,7 +351,7 @@ button.back{width:100%;height:100%;touch-action:manipulation}
 #layer.village-dialog:has(.board-map){padding:0}
 #layer.village-dialog:has(.board-map) .sheet{width:100%;height:100%;max-width:none;max-height:none;border:0;border-image:none;overflow:hidden;isolation:isolate;background:#383123}
 #layer:has(.board-map)>.back{display:none}
-.board-map{position:absolute;inset:0;display:flex;overflow:auto;overscroll-behavior:contain;scrollbar-width:none;container-type:size;touch-action:pan-x pan-y pinch-zoom;cursor:grab}
+.board-map{position:absolute;inset:0;display:flex;overflow:auto;overscroll-behavior:contain;scrollbar-width:none;container-type:size;cursor:grab}
 .board-map::-webkit-scrollbar{display:none}
 .board-map.dragging{cursor:grabbing}
 /* The eastern forest and visible places are painted over the cloud layer. */
@@ -358,7 +366,6 @@ button.back{width:100%;height:100%;touch-action:manipulation}
 .atlas-mark[data-place="inn"] span{top:auto;bottom:9px;transform:translateX(-35%);background:#634526f2;border-color:#e4c594}
 .village-dialog .atlas-toolbar{position:absolute;z-index:2;inset:max(8px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) auto max(8px,env(safe-area-inset-left));display:flex;justify-content:space-between;align-items:flex-start;gap:4px;padding:0;background:none;box-shadow:none;pointer-events:none}
 .atlas-heading,.atlas-actions{display:flex;align-items:center;pointer-events:auto;background:#34271fee;border:1px solid #9b784c;border-radius:4px;color:#fae7be;box-shadow:0 2px 5px #24190e66}
-.atlas-toolbar button{touch-action:manipulation}
 .atlas-heading .board-back{margin:0}
 .atlas-heading h2{font-size:clamp(16px,2.2vw,25px);padding-right:12px;white-space:nowrap}
 .atlas-actions .atlas-fit{display:grid;place-items:center;min-width:44px;height:44px;padding:0 12px;font:500 clamp(12px,1.2vw,15px)/1 Paperlogy,sans-serif}
@@ -545,7 +552,7 @@ body.page #view.reading{
 }
 .book-spread{
   position:relative;isolation:isolate;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
-  min-height:clamp(430px,calc(100dvh - 330px),620px);border-radius:inherit;perspective:1900px;touch-action:pan-y pinch-zoom;
+  min-height:clamp(430px,calc(100dvh - 330px),620px);border-radius:inherit;perspective:1900px;touch-action:pan-y;
 }
 .book-spread:focus{outline:none}
 .book-spread::after{content:"";position:absolute;z-index:1;inset:0 auto 0 calc(50% - 1px);width:2px;background:linear-gradient(90deg,#72502d9c,#b3956680);pointer-events:none}
@@ -775,11 +782,11 @@ body.in-opening #world{visibility:visible}
 body.in-bami-debut #world .drift,body.in-bami-debut #world .grass,body.in-bami-debut #world .tent,
 body.in-bami-debut .board-site::before,body.in-bami-debut .board-site::after{animation-play-state:paused}
 #opening[hidden],#opening [hidden]{display:none}
-#opening{position:absolute;inset:0;z-index:8;overflow:hidden;outline:0;touch-action:manipulation}
-.opening-start{position:absolute;inset:0;width:100%;height:100%;padding:0;touch-action:manipulation}
+#opening{position:absolute;inset:0;z-index:8;overflow:hidden;outline:0}
+.opening-start{position:absolute;inset:0;width:100%;height:100%;padding:0}
 #opening-skip{
   position:fixed;z-index:3;top:calc(env(safe-area-inset-top) + 12px);right:calc(env(safe-area-inset-right) + 12px);
-  min-height:44px;padding:0 16px;touch-action:manipulation;color:#ffedc9;font:16px/1.2 SignHeading,sans-serif;
+  min-height:44px;padding:0 16px;color:#ffedc9;font:16px/1.2 SignHeading,sans-serif;
   background:#38271c;border-image:url(img/menu/frame.webp) 18 24 fill / 8px 10px / 0 stretch;image-rendering:pixelated
 }
 .opening-actor{position:absolute;top:var(--actor-floor);left:var(--actor-x);
@@ -873,7 +880,7 @@ body.in-bami-debut .board-site::before,body.in-bami-debut .board-site::after{ani
   left:max(8px,env(safe-area-inset-left));right:max(10px,env(safe-area-inset-right));
   bottom:max(10px,env(safe-area-inset-bottom));min-height:clamp(106px,16.5vh,150px);
   padding:29px 43px 26px calc(var(--portrait) * .94 + 14px);
-  color:#322116;text-align:left;touch-action:manipulation;
+  color:#322116;text-align:left;
 }
 .opening-speech::before,.field-entry::before{
   content:"";position:absolute;inset:0;z-index:-2;pointer-events:none;
@@ -3465,6 +3472,20 @@ function tick(fromBackground=false){
 }
 function resetGame(){clearWorldGuests();state=newState();ensureParties();save();closeModal();tab='inn';render();beginOpening();}
 
+// The backup code fields use the browser's native copy and paste controls.
+for(const type of ['selectstart','dragstart','contextmenu','dblclick']){
+  document.addEventListener(type,e=>{
+    if(!e.target.closest?.('textarea'))e.preventDefault();
+  });
+}
+// Safari sends gesture events for pinches; Chromium trackpads send Ctrl+wheel.
+for(const type of ['gesturestart','gesturechange']){
+  document.addEventListener(type,e=>e.preventDefault(),{passive:false});
+}
+document.addEventListener('wheel',e=>{
+  if(e.ctrlKey)e.preventDefault();
+},{capture:true,passive:false});
+
 document.addEventListener('click',function(e){
   if(upgradeTarget&&!upgradeTarget.contains(e.target))return;
   const b=e.target.closest('[data-act]');
@@ -3553,8 +3574,9 @@ document.addEventListener('keydown',e=>{
 });
 let bookSwipe=null;
 $('#view').addEventListener('pointerdown',e=>{
+  if(!e.isPrimary){bookSwipe=null;return;}
   const spread=e.target.closest('.book-spread');
-  if(!spread||spread.classList.contains('list')||e.target.closest('button')||!e.isPrimary||e.button!==0)return;
+  if(!spread||spread.classList.contains('list')||e.target.closest('button')||e.button!==0)return;
   bookSwipe={id:e.pointerId,x:e.clientX,y:e.clientY};spread.setPointerCapture(e.pointerId);
 });
 $('#view').addEventListener('pointerup',e=>{
@@ -3567,7 +3589,7 @@ const openingSkip=$('#opening-skip');
 openingSkip.addEventListener('click',endOpening);
 $('#opening').addEventListener('click',openingInput);
 $('#opening').addEventListener('wheel',e=>{
-  if(openingGuest&&state.openingCue==='scenery')openingInput(e);
+  if(!e.defaultPrevented&&openingGuest&&state.openingCue==='scenery')openingInput(e);
 },{passive:false});
 document.addEventListener('visibilitychange',()=>{
   if(!openingGuest||atOpeningCard())return;
