@@ -633,16 +633,16 @@ body.in-bami-debut #world .drift,body.in-bami-debut #world .grass,body.in-bami-d
 }
 .dodoring-letter .back{background:radial-gradient(ellipse at center,#21150f57,#18151085)}
 .dodoring-letter .sheet{
-  width:min(100%,564px);max-height:100%;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;
-  gap:12px 14px;padding:12px 12px 9px;border:0;border-radius:0;background:transparent;box-shadow:none;overscroll-behavior:contain;
+  width:min(100%,564px);max-height:100%;display:grid;grid-template-columns:minmax(0,1fr);
+  gap:12px;padding:12px 12px 9px;border:0;border-radius:0;background:transparent;box-shadow:none;overscroll-behavior:contain;
 }
-.letter-stationery{grid-column:1/-1;position:relative;isolation:isolate;padding:6px 0 38px;filter:drop-shadow(0 8px 7px #22150b65)}
+.letter-stationery{position:relative;isolation:isolate;padding:6px 0 38px;filter:drop-shadow(0 8px 7px #22150b65)}
 .letter-envelope{
   position:absolute;inset:30% 0 0;clip-path:polygon(0 31%,49% 0,51% 0,100% 31%,100% 100%,0 100%);
   border:1px solid #84623d;background:url(img/guestbook/paper.webp),linear-gradient(110deg,#ba8e5a,#9b754e 48%,#c6a172);
 }
 .letter-paper{
-  position:relative;margin:0 clamp(12px,2.6vmin,21px);padding:clamp(18px,3.6vmin,31px) clamp(18px,4.7vmin,38px) clamp(26px,5vmin,40px);
+  position:relative;margin:0 clamp(12px,2.6vmin,21px);padding:clamp(18px,3.6vmin,31px) clamp(18px,4.7vmin,38px) clamp(34px,6vmin,48px);
   color:#4b311f;border:1px solid #bda57f;transform:rotate(-.8deg);
   background:url(img/guestbook/paper.webp),linear-gradient(180deg,transparent 53%,#a4804d13 55%,#fffae79c 55.4%,transparent 57%),linear-gradient(110deg,#f4e4c1,#fff3d9 40%,#f7e8c8 92%,#eddbb5);
   box-shadow:1px 2px 4px #63432155,inset 0 0 16px #bc955825;
@@ -677,16 +677,20 @@ body.in-bami-debut #world .drift,body.in-bami-debut #world .grass,body.in-bami-d
 }
 .letter-wax::before{content:"";position:absolute;inset:5px;border:1px solid #772f25;border-radius:50%;box-shadow:0 1px 0 #d88062,inset 0 1px 0 #d88062}
 .letter-wax .book-icon{width:22px;height:22px;filter:drop-shadow(0 -1px 0 #6d2c22)}
-.letter-reward{display:flex;align-items:center;flex-wrap:wrap;gap:4px 10px;justify-self:start;padding:6px 12px;border:1px solid #92785a;border-radius:3px;background:#35271e;color:#efe0c5;font:400 13px/1.4 Paperlogy,sans-serif}
-.letter-reward strong{display:inline-flex;align-items:center;gap:4px;color:#ffda84;font-size:16px}
+.letter-reward{
+  display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px 10px;
+  margin-top:12px;padding-top:9px;border-top:1px dashed #b99b6f;color:#6f5334;font:500 14px/1.4 Paperlogy,sans-serif;
+}
+.letter-reward strong{display:inline-flex;align-items:center;gap:5px;color:#71440c;font-size:17px}
 .letter-reward svg{width:18px;height:18px;flex:none}
-.dodoring-letter .btn{min-height:44px;padding:0 18px;border:1px solid #b6946b;border-radius:3px;color:#fff1d5;background:#4e3729;font:500 15px Paperlogy,sans-serif;box-shadow:inset 0 1px 0 #795a40}
-@media(max-height:460px){
-  .dodoring-letter .sheet{gap:6px 12px;padding-block:5px;width:min(100%,540px)}
+.dodoring-letter .btn{justify-self:end;min-height:44px;padding:0 18px;border:1px solid #b6946b;border-radius:3px;color:#fff1d5;background:#4e3729;font:500 15px Paperlogy,sans-serif;box-shadow:inset 0 1px 0 #795a40}
+@media(max-height:500px){
+  .dodoring-letter .sheet{gap:6px;padding-block:5px;width:min(100%,540px)}
   .letter-stationery{padding-bottom:25px}
-  .letter-paper{padding-block:10px 17px}
+  .letter-paper{padding-block:10px 25px}
   .letter-heading{margin-bottom:4px}.letter-stamp{width:30px;height:33px}
   .letter-message{font-size:20px;line-height:1.32}.letter-message p+p{margin-top:.3em}
+  .letter-reward{margin-top:8px;padding-top:4px}
   .letter-pocket{height:46px}.letter-wax{width:30px;height:28px}.letter-wax .book-icon{width:16px;height:16px}
 }
 /* Wood rail and brass nameplates use the navigation artwork at native pixel scale. */
@@ -2659,9 +2663,9 @@ function showDodoringLetter(){
     +'<article class="letter-paper"><header class="letter-heading"><h2>여관 주인님께</h2><span class="letter-stamp" aria-hidden="true"></span></header>'
     +'<div class="letter-message"><p>아직 개선할 점도 많고 완벽하지 않지만 미래가 기대되는 여관이군요.</p>'
     +'<p>홍보는 걱정하지 마세요.</p><p>그리고 초기 투자자인 저를 잊지 말아주세요</p>'
-    +'<p class="letter-signature">- 도도링</p></div></article>'
-    +'<div class="letter-pocket" aria-hidden="true"><span class="letter-wax">'+bookIcon('leaf')+'</span></div></div>'
-    +'<div class="letter-reward"><span>튜토리얼 보상</span><strong>'+ICO.gold+'+'+DODORING_TUTORIAL_GOLD+'골드</strong></div>');
+    +'<p class="letter-signature">- 도도링</p></div>'
+    +'<footer class="letter-reward"><span>튜토리얼 보상</span><strong>'+ICO.gold+'+'+DODORING_TUTORIAL_GOLD+'골드</strong></footer></article>'
+    +'<div class="letter-pocket" aria-hidden="true"><span class="letter-wax">'+bookIcon('leaf')+'</span></div></div>');
   layer.classList.add('dodoring-letter');
   layer.querySelector('.sheet').setAttribute('aria-label','도도링의 편지');
   $('#app').inert=true;$('#world').inert=true;
