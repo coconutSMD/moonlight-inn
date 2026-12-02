@@ -291,7 +291,9 @@ ul.plain li::before{content:"·";color:var(--lantern);margin-right:7px}
 .inn-dialog .inn-facts,.inn-dialog .inn-details,.inn-dialog .inn-bill{font-family:Paperlogy,sans-serif}
 #layer.inn-dialog{align-items:center;padding:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
 .inn-dialog .back{background:rgba(14,14,27,.60)}
+.inn-dialog .back[inert]{background:rgba(14,14,27,.30)}
 .inn-dialog .sheet{display:block;width:min(100%,760px);max-height:100%;overscroll-behavior:contain;padding:0;border:3px solid #8a623e;border-radius:3px;background:#30241e;color:#fff1d6;box-shadow:0 0 0 2px #36271e,0 5px 0 2px #33251c,0 15px 38px #100e1966}
+.inn-dialog .back[inert]+.sheet{overflow:hidden}
 .inn-dialog header{display:flex;align-items:center;justify-content:space-between;padding:7px 12px 7px 22px;background:#483126;box-shadow:inset 0 2px #8e6946,inset 0 -2px #241b19}
 .inn-dialog h2{font:30px/1.2 SignHeading,sans-serif;color:#fbe8bb}
 .inn-close{width:44px;height:44px;text-align:center;font:27px/1 sans-serif;color:#ebc995}
@@ -315,6 +317,40 @@ ul.plain li::before{content:"·";color:var(--lantern);margin-right:7px}
 .inn-price:not(.no) small{display:none}
 .inn-start{width:100%;min-height:50px;border:1px solid #f0ca8b;text-align:center;font:25px/1.2 SignHeading,sans-serif;color:#352114;background:#edb46c;box-shadow:inset 0 2px #ffe1a4,inset 0 -3px #aa743e}
 .inn-start:disabled{opacity:.55;cursor:default}
+/* The spotlight and hand share the real button's bounds. Only that button receives input. */
+#upgrade-guide{
+  --shade:rgba(18,13,22,.42);--hand-size:clamp(54px,9vmin,92px);
+  position:absolute;inset:0;z-index:35;overflow:hidden;pointer-events:none;
+}
+#upgrade-guide::before{
+  content:"";position:absolute;inset:0;pointer-events:auto;touch-action:none;
+  --right:calc(var(--x) + var(--w));--bottom:calc(var(--y) + var(--h));
+  clip-path:polygon(0 0,100% 0,100% 100%,0 100%,0 0,var(--x) var(--y),
+    var(--x) var(--bottom),var(--right) var(--bottom),var(--right) var(--y),var(--x) var(--y),0 0);
+}
+.upgrade-spot{position:absolute;left:var(--x);top:var(--y);width:var(--w);height:var(--h)}
+.upgrade-spot::before{
+  content:"";position:absolute;inset:-3px;border-radius:4px;
+  box-shadow:0 0 0 1px #ffe3a1,0 0 12px 2px #efbd6340,0 0 0 200vmax var(--shade);
+}
+#upgrade-guide[data-step="inn"] .upgrade-spot::before{
+  inset:-23% -15%;border-radius:50%;
+  background:radial-gradient(ellipse closest-side,transparent 68%,var(--shade) 100%);
+  box-shadow:0 0 0 200vmax var(--shade);
+}
+.upgrade-hand{
+  position:absolute;left:75%;top:62%;width:var(--hand-size);height:auto;image-rendering:pixelated;
+  filter:drop-shadow(0 2px 2px #26170cd9);transform-origin:18% 15%;
+}
+#upgrade-guide[data-step="inn"] .upgrade-hand{left:61%;top:59%}
+#upgrade-guide.hand-above .upgrade-hand{top:auto;bottom:44%;scale:1 -1;transform-origin:center}
+@media(prefers-reduced-motion:no-preference){
+  .upgrade-hand{animation:guide-tap 1.45s ease-in-out infinite}
+}
+@keyframes guide-tap{
+  0%,65%,100%{transform:translate(0,0)}
+  32%{transform:translate(-5px,-6px) scale(.95)}
+}
 @media(max-width:649px){
   .inn-dialog .sheet{max-width:438px}
   .inn-dialog header{padding:4px 8px 4px 16px}
@@ -808,6 +844,8 @@ body.in-bami-debut #world .drift,body.in-bami-debut #world .grass,body.in-bami-d
   <button type="button" id="opening-skip">튜토리얼 건너뛰기</button>
 </section>
 <div id="layer" hidden></div>
+<div id="upgrade-guide" aria-hidden="true" hidden><span class="upgrade-spot"><img class="upgrade-hand" src="img/menu/tutorial-tap-hand.webp" width="128" height="128" alt="" draggable="false"></span></div>
+<span id="upgrade-instruction" hidden></span>
 <div id="toast" role="status"></div>
 <svg class="book-symbols" aria-hidden="true" focusable="false"><defs>
   <symbol id="book-icon-book" viewBox="0 0 24 24"><path d="M2.8 5c3.9-1.2 6.7-.1 9.2 2.1C14.5 4.8 17.3 3.8 21.2 5v13.4c-3.8-.8-6.4-.2-9.2 2-2.8-2.2-5.5-2.8-9.2-2zM12 7.1v13.2M5.4 8.4c1.6-.1 2.7.2 3.9.9m5.8 0c1.1-.6 2.2-.9 3.6-.9"/></symbol>
@@ -1029,7 +1067,7 @@ function normalizeGuestLevels(saved,maxLevel=Number.MAX_SAFE_INTEGER){
 }
 function newState(){
   const s={v:1,t:0,gold:0,food:20,wood:12,herb:0,ore:0,inn:1,buildEnd:0,
-    heroes:{},discovered:[],openingCue:'scenery',bamiCue:'',newGuestNotice:'',dodoringLetter:'',
+    heroes:{},discovered:[],openingCue:'scenery',bamiCue:'',newGuestNotice:'',dodoringLetter:'',upgradeGuide:'',
     guestLevels:normalizeGuestLevels(),affinity:normalizeGuestLevels(),evolution:normalizeGuestLevels(),
     guestJournals:guestJournalsFrom(),guestWorld:guestWorldFrom(),
     parties:[newParty()],guests:[],nextGuest:4000,gid:1,relics:[],seen:{},log:[],
@@ -1665,12 +1703,21 @@ function innCost(L){
   return {gold:Math.round(90*Math.pow(1.75,L-1)),wood:Math.round(8*Math.pow(1.45,L-1)),ore:L>=3?Math.round(5*Math.pow(1.35,L-3)):0};
 }
 const FIRST_BUILD_MS=60000;
-function canUpgrade(){if(state.bamiCue||state.buildEnd||state.inn>=MAX_INN)return false;const c=innCost(state.inn);return state.gold>=c.gold&&state.wood>=c.wood&&state.ore>=c.ore;}
+function canUpgrade(s=state){
+  if(s.bamiCue||s.buildEnd||s.inn>=MAX_INN)return false;
+  const cost=innCost(s.inn);
+  return s.gold>=cost.gold&&s.wood>=cost.wood&&s.ore>=cost.ore;
+}
+function restoreUpgradeGuide(s){
+  if(s.dodoringLetter==='read'&&!s.openingCue&&s.inn===1&&canUpgrade(s)){
+    if(s.upgradeGuide!=='upgrade')s.upgradeGuide='inn';
+  }else s.upgradeGuide='';
+}
 function ensureParties(){while(state.parties.length<slots(state.inn))state.parties.push(newParty([]));}
 function upgradeInn(){
   if(!canUpgrade())return false;
   const c=innCost(state.inn);state.gold-=c.gold;state.wood-=c.wood;state.ore-=c.ore;
-  if(state.inn===1)state.buildEnd=state.t+FIRST_BUILD_MS;
+  if(state.inn===1){state.buildEnd=state.t+FIRST_BUILD_MS;state.upgradeGuide='';}
   else finishInnUpgrade();
   return true;
 }
@@ -1834,6 +1881,7 @@ function normalize(s){
   scheduleBamiDebut(s);
   if(!GUESTS.some(g=>g.id===s.newGuestNotice&&hasMetGuest(s,g)))s.newGuestNotice='';
   restoreDodoringLetter(s);
+  restoreUpgradeGuide(s);
   restoreStays(s);
   s.guestWorld.waiting=s.guestWorld.waiting.filter(entry=>{
     const guest=GUESTS.find(g=>g.id===entry.id);
@@ -2203,6 +2251,7 @@ function placeCamera(animate){
   W.cam.style.transition=animate?'transform 1.5s ease':'none';
   W.cam.style.transform='translate('+tx+'px,'+ty+'px) scale('+s+')';
   document.documentElement.style.setProperty('--soil-top',Math.round(ty+WORLD.soilTop*s)+'px');
+  positionUpgradeGuide();
 }
 // Device clock in minutes; ?t=HH:MM pins a time, ?t=fast runs a whole day in 24 minutes (testing only).
 const QT=new URLSearchParams(location.search).get('t'),T0=Date.now();
@@ -2310,7 +2359,47 @@ function openInnInfo(){
    +'<section class="inn-next"><h3>'+title+'</h3>'+innUpgradeContent()+'</section></div>',true);
   $('#app').inert=true;$('#world').inert=true;
   updateInnPortrait();
-  $('#layer .inn-close').focus();
+  if(state.upgradeGuide){
+    if(state.upgradeGuide==='inn'){state.upgradeGuide='upgrade';save(lastTick);}
+    $('#layer .back').inert=true;$('#layer .inn-close').inert=true;
+    pointUpgradeAt($('#layer .inn-start'));
+  }else $('#layer .inn-close').focus();
+}
+
+const upgradeGuide=$('#upgrade-guide'),guideResize=new ResizeObserver(positionUpgradeGuide);
+let upgradeTarget=null;
+function positionUpgradeGuide(){
+  if(!upgradeTarget)return;
+  if(state.upgradeGuide==='upgrade')upgradeTarget.scrollIntoView({block:'nearest',inline:'nearest'});
+  const target=upgradeTarget.getBoundingClientRect(),screen=upgradeGuide.getBoundingClientRect();
+  const x=target.left-screen.left,y=target.top-screen.top;
+  for(const [key,value] of Object.entries({x,y,w:target.width,h:target.height})){
+    upgradeGuide.style.setProperty('--'+key,value+'px');
+  }
+  const hand=upgradeGuide.querySelector('.upgrade-hand');
+  upgradeGuide.classList.toggle('hand-above',y+target.height*.62+hand.offsetWidth>screen.height-4);
+}
+function pointUpgradeAt(target){
+  guideResize.disconnect();
+  if(upgradeTarget)upgradeTarget.removeAttribute('aria-describedby');
+  upgradeTarget=target;
+  upgradeGuide.hidden=!target;
+  if(!target)return;
+  $('#app').inert=true;
+  upgradeGuide.dataset.step=state.upgradeGuide;
+  $('#upgrade-instruction').textContent=target===W.inn?'여관을 눌러 주세요.':'업그레이드를 눌러 공사를 시작하세요.';
+  target.setAttribute('aria-describedby','upgrade-instruction');
+  guideResize.observe(target);
+  guideResize.observe(upgradeGuide);
+  const sheet=target.closest('.sheet');
+  if(sheet)guideResize.observe(sheet);
+  positionUpgradeGuide();target.focus({preventScroll:true});
+}
+function resumeUpgradeGuide(){
+  if(!state.upgradeGuide)return;
+  if(tab!=='inn')setTab('inn');
+  if(state.upgradeGuide==='upgrade')openInnInfo();
+  else pointUpgradeAt(W.inn);
 }
 function updateInnPortrait(){
   const portrait=$('#layer .inn-portrait');
@@ -2649,10 +2738,9 @@ function openModal(html,innDialog=false){
 }
 function closeModal(acknowledge=false){
   const l=$('#layer');l.hidden=true;l.innerHTML='';
-  if(l.classList.contains('dodoring-letter')){
-    l.classList.remove('dodoring-letter');
-    if(acknowledge&&state.dodoringLetter==='unread'){state.dodoringLetter='read';save(lastTick);}
-  }
+  const readLetter=acknowledge&&l.classList.contains('dodoring-letter')&&state.dodoringLetter==='unread';
+  l.classList.remove('dodoring-letter');
+  if(readLetter){state.dodoringLetter='read';restoreUpgradeGuide(state);save(lastTick);}
   if(l.classList.contains('guest-notice')){
     l.classList.remove('guest-notice');state.newGuestNotice='';save(lastTick);
   }
@@ -2662,7 +2750,11 @@ function closeModal(acknowledge=false){
     if(openingGuest)nextOpeningCue();
     return;
   }
-  if(!openingGuest&&$('#world').inert){$('#app').inert=false;$('#world').inert=false;W.inn.focus();}
+  if(!openingGuest&&$('#world').inert){
+    $('#app').inert=false;$('#world').inert=false;
+    if(readLetter&&state.upgradeGuide)resumeUpgradeGuide();
+    else W.inn.focus({preventScroll:true});
+  }
 }
 function showNewGuestNotice(){
   const guest=GUESTS.find(g=>g.id===state.newGuestNotice);
@@ -2724,6 +2816,7 @@ function recruitModal(r){
   openModal('<div style="--gc:'+gcol(d.g)+';display:flex;flex-direction:column;gap:10px;align-items:center;text-align:center"><div class="mut">'+head+'</div><div class="big-sp">'+heroSprite(r.id)+'</div><h2>'+d.name+'</h2><div class="mut">'+sub+'</div><div class="abil" style="width:100%;text-align:left"><b>'+d.ab.n+'</b><span>'+d.ab.d+'</span></div></div>');
 }
 function awayModal(a){
+  if(state.upgradeGuide)return;
   const lines=[];
   RES.forEach(k=>{if(a[k]>0)lines.push('<li>'+RES_N[k]+' +'+fmt(a[k])+'</li>');});
   openModal('<h2>자리를 비운 동안</h2><p class="mut">'+formatElapsedTime(a.ms)+' 동안 여관이 돌아갔어요.</p><ul class="plain">'+lines.join('')+'<li>손님 '+a.guests+'명'+(a.adv?' · 모험 소식 '+a.adv+'건':'')+(a.relics?' · 새 유물 '+a.relics+'개':'')+'</li></ul>');
@@ -2958,6 +3051,7 @@ function tick(fromBackground=false){
 function resetGame(){clearWorldGuests();state=newState();ensureParties();save();closeModal();tab='inn';render();beginOpening();}
 
 document.addEventListener('click',function(e){
+  if(upgradeTarget&&!upgradeTarget.contains(e.target))return;
   const b=e.target.closest('[data-act]');
   if(openingGuest&&!(state.openingCue==='card'&&b?.dataset.act==='close'))return;
   const tb=e.target.closest('#tabs button');
@@ -2976,6 +3070,7 @@ document.addEventListener('click',function(e){
    case 'upgrade':
     tick();
     if(upgradeInn()){
+      if(upgradeTarget)pointUpgradeAt(null);
       closeModal();save(lastTick);
       toast(state.buildEnd?'여관 공사를 시작했어요':'여관이 Lv '+state.inn+'가 됐어요!');
       render();if(!state.buildEnd)placeCamera(true);
@@ -2998,6 +3093,7 @@ document.addEventListener('click',function(e){
        if(state.openingCue||state.bamiCue)beginOpening();
        else if(state.newGuestNotice)showNewGuestNotice();
        else if(state.dodoringLetter==='unread')showDodoringLetter();
+       else if(state.upgradeGuide)resumeUpgradeGuide();
        else toast('불러왔어요');
      }else toast('코드가 올바르지 않아요');break;}
    case 'reset':openModal('<h2>처음부터 다시 시작할까요?</h2><p class="mut">영웅, 유물, 자원이 모두 사라져요. 먼저 백업 코드를 만들어 두면 되돌릴 수 있어요.</p><button class="btn" data-act="resetyes">네, 새로 시작해요</button>');break;
@@ -3005,6 +3101,11 @@ document.addEventListener('click',function(e){
   }
 });
 document.addEventListener('keydown',e=>{
+  if(upgradeTarget){
+    if(e.key==='Tab'){e.preventDefault();upgradeTarget.focus({preventScroll:true});}
+    if(e.key==='Escape'||(e.repeat&&(e.key==='Enter'||e.key===' ')))e.preventDefault();
+    return;
+  }
   if(openingGuest&&state.openingCue!=='card'){openingInput(e);return;}
   if(!$('#layer').hidden){if(e.key==='Escape')closeModal(true);return;}
   if(!book||e.altKey||e.ctrlKey||e.metaKey)return;
@@ -3041,6 +3142,8 @@ document.addEventListener('visibilitychange',()=>{
 });
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(state)save(lastTick);}else{tick(true);updateSkyClock();}});
 new ResizeObserver(()=>placeCamera(false)).observe(document.body);
+window.addEventListener('resize',()=>{if(upgradeTarget)placeCamera(false);});
+document.fonts.addEventListener('loadingdone',positionUpgradeGuide);
 window.addEventListener('pagehide',()=>{if(state)save(lastTick);});
 
 /* Opening cues. Movement and silent beats advance on their own; dialogue waits for the reader. */
@@ -3286,6 +3389,7 @@ function start(){
   }
   if(state.openingCue||state.bamiCue)beginOpening();
   else if(state.newGuestNotice)showNewGuestNotice();
+  else if(state.upgradeGuide)resumeUpgradeGuide();
   else showDodoringLetter();
   updateWorldGuests();
   setInterval(tick,1000);

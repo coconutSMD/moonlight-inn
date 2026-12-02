@@ -145,6 +145,22 @@ assert.deepEqual([migratedLetter.gold, migratedLetter.dodoringLetter], [573, 'un
 migratedLetter.dodoringLetter = 'read';
 assert.equal(game.load(JSON.stringify(migratedLetter)).gold, 573);
 
+// Resume either tap after folding the letter. Starting construction spends the reward once.
+const foldedLetter = { ...tutorial, gold: 500, dodoringLetter: 'read' };
+delete foldedLetter.upgradeGuide;
+for (const step of [undefined, 'inn', 'upgrade']) {
+  const guided = game.load(JSON.stringify({ ...foldedLetter, upgradeGuide: step }));
+  assert.equal(guided.upgradeGuide, step === 'upgrade' ? 'upgrade' : 'inn');
+  assert.equal(game.upgradeInn(), true);
+  assert.deepEqual([guided.gold, guided.buildEnd - guided.t, guided.upgradeGuide], [0, minute, '']);
+  assert.equal(game.upgradeInn(), false);
+  assert.equal(game.load(JSON.stringify(guided)).upgradeGuide, '');
+}
+for (const overrides of [{ dodoringLetter: 'unread' }, { gold: 499 }, { buildEnd: foldedLetter.t + 1000 }, { inn: 2 }]) {
+  const bypass = game.load(JSON.stringify({ ...foldedLetter, upgradeGuide: 'upgrade', ...overrides }));
+  assert.equal(bypass.upgradeGuide, '');
+}
+
 // A long stay tracks the entire absence, even beyond the six-hour game simulation limit.
 const long = finishedOpening();
 long.nextGuest = Number.MAX_SAFE_INTEGER;
