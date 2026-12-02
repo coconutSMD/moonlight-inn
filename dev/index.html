@@ -769,6 +769,7 @@ body.page #view.reading{
 .catalog-choice-label .book-icon{width:15px;height:15px}
 @media(hover:hover){.catalog-choice:hover{box-shadow:inset 0 0 0 3px #ffedc7,inset 0 0 0 5px #ab814b,0 3px 0 #775332,0 7px 10px #60432036}}
 .catalog-choice:active{transform:translateY(2px)}
+.catalog-album{min-height:clamp(112px,calc(100dvh - 228px),440px)}
 .catalog-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(10px,1.9vmin,17px);list-style:none;margin:0 auto;padding:0;max-width:720px}
 .catalog-slot{
   display:grid;place-items:center;min-width:0;aspect-ratio:1;position:relative;border:1px solid #b09367;border-radius:2px;
@@ -776,7 +777,6 @@ body.page #view.reading{
   box-shadow:inset 0 0 0 3px #f7e8c6,inset 0 0 0 4px #b2935d7a,0 1px 2px #6b4a282a;
 }
 .catalog-slot img{display:block;width:75%;aspect-ratio:1;object-fit:contain;image-rendering:pixelated}
-.catalog-slot[aria-hidden="true"]{background:#c6a7750f;border-color:#b4976a75;box-shadow:inset 0 1px 3px #8c70451a}
 .book-empty-guests{color:#ebd7af}
 .book-cards-link{display:inline-flex;align-items:center;gap:5px;align-self:flex-start;padding:0 6px;color:#674724;text-decoration:underline;text-underline-offset:3px}
 .book-cards-link .book-icon{width:14px}
@@ -787,7 +787,6 @@ body.page #view.reading{
   .catalog-choice img{width:clamp(60px,19vw,90px)}
   .catalog-choice-label{justify-content:space-between;flex:1;width:auto;border:0;padding:0 3px 0 0;font-size:22px}
   .catalog-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .catalog-slot[aria-hidden="true"]:nth-child(n+5){display:none}
 }
 @media(orientation:landscape) and (max-height:500px){
   .catalog-book{max-width:720px;padding-block:8px 16px}
@@ -797,7 +796,6 @@ body.page #view.reading{
   .catalog-choice img{width:clamp(54px,16vh,80px)}
   .catalog-choice-label{padding-top:5px;font-size:18px}
   .catalog-grid{max-width:min(100%,120vh);gap:6px}
-  .catalog-slot[aria-hidden="true"]:nth-child(n+5){display:none}
 }
 @container(max-width:240px){
   .book-page-head,.book-folio{gap:4px}
@@ -2879,12 +2877,8 @@ function viewBag(){
 /* Guestbook navigation is local to the guide tab. Discoveries and ratings come from the save. */
 const GUIDE_SECTIONS={
   guests:{name:'손님',icon:'anonymous-guest'},
-  items:{name:'아이템',icon:'oakleaf-potion',entries:[
-    {art:'bag',name:'여행 가방'},{art:'chest',name:'보물상자'}
-  ]},
-  recipes:{name:'요리',icon:'wooden-cookbook',entries:[
-    {art:'mushroom-soup',name:'숲버섯 수프'}
-  ]}
+  items:{name:'아이템',icon:'oakleaf-potion',entries:[]},
+  recipes:{name:'요리',icon:'wooden-cookbook',entries:[]}
 };
 const BOOKMARKS=[
   {id:'all',short:'전체',label:'전체 손님',icon:'book',color:'#845545'},
@@ -2916,10 +2910,9 @@ function guideChoices(){
   return '<nav class="catalog-sheet catalog-choices" aria-label="도감 선택">'+buttons.join('')+'</nav>';
 }
 function catalogGallery(section){
-  const entries=section.entries.map(item=>'<li class="catalog-slot">'+catalogImage(item.art,item.name)+'</li>');
-  const emptySlots=Math.max(0,8-entries.length);
-  return '<div class="catalog-sheet catalog-album"><ul class="catalog-grid" aria-label="'+section.name+' 그림">'
-    +entries.join('')+'<li class="catalog-slot" aria-hidden="true"></li>'.repeat(emptySlots)+'</ul></div>';
+  const entries=section.entries.map(item=>'<li class="catalog-slot">'+catalogImage(item.art,item.name)+'</li>').join('');
+  const grid=entries?'<ul class="catalog-grid" aria-label="'+section.name+' 그림">'+entries+'</ul>':'';
+  return '<div class="catalog-sheet catalog-album">'+grid+'</div>';
 }
 function viewGuide(){
   const section=GUIDE_SECTIONS[guideSection];
