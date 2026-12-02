@@ -326,7 +326,7 @@ ul.plain li::before{content:"·";color:var(--lantern);margin-right:7px}
 .inn-dialog h2{font:30px/1.2 SignHeading,sans-serif;color:#fbe8bb}
 .inn-close{width:44px;height:44px;text-align:center;font:27px/1 sans-serif;color:#ebc995}
 .village-dialog .sheet{width:min(100%,652px);border:solid transparent;border-width:clamp(21px,3.5vw,32px) 14px 15px;border-image:url(img/village/frame.webp) 31 16 18 fill / 1 / 0 stretch;background:none;border-radius:0;box-shadow:none}
-.village-dialog .back{width:100%;height:100%;touch-action:manipulation}
+button.back{width:100%;height:100%;touch-action:manipulation}
 .village-dialog header{gap:8px;background:none;box-shadow:0 1px #966e4080}
 .village-dialog h2{flex:1}
 .village-dialog h2:focus{outline:none}
@@ -787,15 +787,7 @@ body.in-bami-debut .board-site::before,body.in-bami-debut .board-site::after{ani
   pointer-events:none}
 .opening-actor .guest-sprite{filter:var(--actor-light)}
 .opening-actor i{display:block;width:100%;height:100%;background-size:400% 100%;image-rendering:pixelated}
-.opening-handoff{
-  position:absolute;display:flex;align-items:center;gap:6px;width:clamp(110px,17vmin,146px);padding:7px;
-  background:#f2e2be url(img/guestbook/paper.webp);color:#493522;border:1px solid #906d43;
-  box-shadow:inset 0 0 0 2px #f6e8c9,inset 0 0 0 3px #b49970,1px 3px 0 #33221b55;pointer-events:none;
-}
-.opening-handoff img{width:35%;height:auto;image-rendering:pixelated}
-.opening-handoff b,.opening-handoff small{display:block;white-space:nowrap}
-.opening-handoff b{font:clamp(17px,3vmin,23px)/1.25 SignHeading,sans-serif}
-.opening-handoff small{font:11px/1.4 Paperlogy,sans-serif}
+.opening-handoff{position:absolute;max-width:calc(100% - 24px);pointer-events:none}
 #layer.guest-notice{align-items:center;padding:max(12px,env(safe-area-inset-top)) 12px max(12px,env(safe-area-inset-bottom))}
 .guest-notice .sheet{
   width:min(402px,100%);max-height:100%;display:grid;gap:14px;padding:20px;border:7px solid #745139;
@@ -928,13 +920,14 @@ body.in-bami-debut .board-site::before,body.in-bami-debut .board-site::after{ani
 .affinity-heart.filled::before{background:#df6b62}
 .affinity-heart.filled::after{content:"";position:absolute;top:4px;left:4px;width:4px;height:2px;background:#ffe0c5}
 #layer.opening-card{align-items:center;padding:max(12px,env(safe-area-inset-top)) 12px max(12px,env(safe-area-inset-bottom))}
-.opening-card .sheet{width:min(308px,100%);max-height:100%;padding:0;display:block;border:0;border-radius:2px;background:transparent;box-shadow:0 8px 22px #12090490}
-.opening-card .field-entry{max-width:none;padding:22px 23px 24px}
-.opening-card .field-portrait{padding:17px 4px 22px}
-.opening-card .field-character{width:min(194px,82%)}
-.opening-card .field-caption{margin-top:-16px}
-.opening-card .field-caption h2{padding:8px 14px;font-size:32px}
-.opening-card .field-affinity{margin-top:12px}
+.business-card{width:min(308px,100%)}
+.opening-card .sheet{max-height:100%;padding:0;display:block;border:0;border-radius:2px;background:transparent;box-shadow:0 8px 22px #12090490}
+.business-card .field-entry{max-width:none;padding:22px 23px 24px}
+.business-card .field-portrait{padding:17px 4px 22px}
+.business-card .field-character{width:min(194px,82%)}
+.business-card .field-caption{margin-top:-16px}
+.business-card .field-caption h2{padding:8px 14px;font-size:32px}
+.business-card .field-affinity{margin-top:12px}
 .opening-card .btn{position:absolute;z-index:2;right:4px;top:4px;min-height:44px;width:44px;padding:0;border-radius:0;color:#563219;background:transparent}
 .opening-card .btn::before{content:"";z-index:-1;position:absolute;inset:8px;border-image:url(img/menu/selection.webp) 12 fill / 7px / 0 stretch;image-rendering:pixelated}
 .opening-card .btn{font:24px/1 SignHeading,sans-serif}
@@ -943,7 +936,7 @@ body.in-bami-debut .board-site::before,body.in-bami-debut .board-site::after{ani
   .opening-speech{--portrait:clamp(108px,28vmin,142px);min-height:80px;padding:20px 35px 21px calc(var(--portrait)*.94 + 10px);bottom:max(3px,env(safe-area-inset-bottom))}
   .opening-name{top:-13px;min-width:100px;font-size:20px;padding:4px 16px}
   .opening-line{font-size:15px;line-height:1.4}
-  .opening-next{font-size:12px;bottom:12px}.opening-card .field-character{width:128px}
+  .opening-next{font-size:12px;bottom:12px}.business-card .field-character{width:128px}
 }
 @media(max-width:550px) and (min-height:501px){
   .opening-speech{--portrait:100px;left:max(0px,env(safe-area-inset-left));right:max(4px,env(safe-area-inset-right));
@@ -972,7 +965,7 @@ body.in-bami-debut .board-site::before,body.in-bami-debut .board-site::after{ani
 <section id="opening" aria-label="도도링과의 첫 만남" tabindex="-1" hidden>
   <button type="button" class="opening-start" aria-label="이야기 시작"></button>
   <div class="opening-actor" hidden><span class="guest-sprite" aria-hidden="true"><i hidden></i></span><span class="mood-bubble" role="img" hidden></span></div>
-  <div class="opening-handoff" role="img" aria-label="바미가 건네는 명함" hidden></div>
+  <div class="opening-handoff business-card" role="img" aria-label="바미가 건네는 명함" hidden></div>
   <button type="button" class="opening-speech" hidden>
     <span class="opening-portrait" aria-hidden="true"></span>
     <span class="opening-name">도도링</span><span class="opening-line" aria-live="polite" aria-atomic="true"></span><span class="opening-next">다음 ▸</span>
@@ -1169,8 +1162,9 @@ const BAMI_CUES=[
   {id:'trade',pose:'front',text:'네이처 마을의 유능한 수리공이지.'},
   {id:'pause',pose:'front',ms:DIALOGUE_PAUSE_MS},
   {id:'offer-repair',pose:'front',text:'앞으로 언젠가는 수리가 필요하지 않겠어?'},
-  {id:'hand-card',pose:'front',card:true,ms:1600},
-  {id:'keep-card',pose:'front',card:true,text:'잘 가지고 있으라고.'},
+  {id:'hand-card',pose:'front',handoff:true,ms:1600},
+  {id:'card'},
+  {id:'keep-card',pose:'front',text:'잘 가지고 있으라고.'},
   {id:'equipment',pose:'front',text:'가끔 모험가들의 장비를 고치러 나올 때가 있는데,'},
   {id:'future-visits',pose:'front',text:'그때마다 신세 좀 지겠군.'},
   {id:'goodbye',pose:'front',text:'그럼 이만.'},
@@ -1178,7 +1172,7 @@ const BAMI_CUES=[
   {id:'leave',walk:true,dir:'right',from:'right',to:'edge'}
 ];
 const DODORING_CARD_CUES=[
- {id:'card'},
+ {id:'card',register:true},
  {id:'offer-contact',text:'혹시라도 제보하실게 있으시면 언제든지 연락주세요!!',pose:'front'},
  {id:'offer-news',text:'저도 여기 저기 다니면서 도움이 되는 정보가 있으면 바로 공유해드릴게요!!',pose:'front'},
  {id:'look-around-left',pose:'arrive',dir:'right',frames:[3,4,5],ms:300},
@@ -2695,7 +2689,7 @@ function openVillageBoard(page='',returnTo='map'){
       '<button data-act="board-page" data-id="'+id+'"><span>'+item.title+'</span></button>').join('')+'</div>';
     html='<header>'+back+title+close+'</header>'+content;
   }
-  openModal(html,'village-board-title');
+  openModal(html,'village-board-title','게시판 닫기');
   $('#app').inert=true;$('#world').inert=true;
   if(page==='map')setupWorldMap(layer.querySelector('.sheet'));
   (entry?$('#village-board-title'):layer.querySelector('[data-id="'+returnTo+'"]')).focus({preventScroll:true});
@@ -3121,12 +3115,11 @@ function saveSettings(title){
 const VIEWS={bag:viewBag,inn:viewInn,quest:viewQuest,guide:viewGuide,relic:viewRelic,log:viewLog,settings:()=>saveSettings('설정')};
 
 /* ---- modals ---- */
-function openModal(html,titleId=''){
+function openModal(html,titleId='',backLabel=''){
   const l=$('#layer');
   l.classList.toggle('inn-dialog',Boolean(titleId));
-  const villageDialog=titleId==='village-board-title';
-  l.classList.toggle('village-dialog',villageDialog);
-  const backdrop=villageDialog?'<button type="button" class="back" data-act="close" tabindex="-1" aria-label="게시판 닫기"></button>':'<div class="back" data-act="close"></div>';
+  l.classList.toggle('village-dialog',titleId==='village-board-title');
+  const backdrop=backLabel?'<button type="button" class="back" data-act="close" tabindex="-1" aria-label="'+esc(backLabel)+'"></button>':'<div class="back" data-act="close"></div>';
   const dismiss=titleId?'':'<button class="btn ghost" data-act="close">닫기</button>';
   const labelled=titleId?' aria-labelledby="'+titleId+'"':'';
   l.innerHTML=backdrop+'<div class="sheet" role="dialog" aria-modal="true"'+labelled+'>'+html+dismiss+'</div>';
@@ -3456,7 +3449,7 @@ function resetGame(){clearWorldGuests();state=newState();ensureParties();save();
 document.addEventListener('click',function(e){
   if(upgradeTarget&&!upgradeTarget.contains(e.target))return;
   const b=e.target.closest('[data-act]');
-  if(openingGuest&&!(state.openingCue==='card'&&b?.dataset.act==='close'))return;
+  if(openingGuest&&!(atOpeningCard()&&b?.dataset.act==='close'))return;
   const tb=e.target.closest('#tabs button');
   if(tb){if(!tb.disabled)setTab(tb.dataset.tab);return;}
   if(!b)return;
@@ -3522,7 +3515,7 @@ document.addEventListener('keydown',e=>{
     if(e.key==='Escape'||(e.repeat&&(e.key==='Enter'||e.key===' ')))e.preventDefault();
     return;
   }
-  if(openingGuest&&state.openingCue!=='card'){openingInput(e);return;}
+  if(openingGuest&&!atOpeningCard()){openingInput(e);return;}
   if(!$('#layer').hidden){
     if(e.key==='Escape'){
       if($('#layer .board-map'))openVillageBoard('','map');
@@ -3558,7 +3551,7 @@ $('#opening').addEventListener('wheel',e=>{
   if(openingGuest&&state.openingCue==='scenery')openingInput(e);
 },{passive:false});
 document.addEventListener('visibilitychange',()=>{
-  if(!openingGuest||state.openingCue==='card')return;
+  if(!openingGuest||atOpeningCard())return;
   cancelAnimationFrame(openingFrame);openingLast=null;
   if(!document.hidden)openingFrame=requestAnimationFrame(stepOpening);
 });
@@ -3606,18 +3599,19 @@ let openingLayout=null,walkCycles=0,cueDuration=0;
 let openingCues=DODORING_CUES,openingArt=WORLD.guests.dodoring;
 const crossingCue=DODORING_CUES.findIndex(c=>c.id==='cross');
 const reducedCharacterMotion=matchMedia('(prefers-reduced-motion: reduce)');
+function atOpeningCard(){return openingCues[openingIndex].id==='card';}
 function updateSkyClock(){if(openingGuest!=='bami')applySky(nowMinute());}
 
 function placeOpening(vw,vh,s,entrance){
   const size=Math.max(32,Math.min(vw*.17,120*s));
   const offset=Math.min(entrance-size*.56,vw-entrance-size*.56,180*s);
   const right=entrance+offset,left=entrance-offset;
-  const stopDistance=size*.12;
-  openingLayout={size,right,left,entrance,edge:vw+size*.6,beforeRight:right+stopDistance,beforeLeft:left+stopDistance,
+  const stopDistance=size*.12,floor=vh*.60+12*s;
+  openingLayout={size,right,left,entrance,floor,centerX:vw/2,centerY:vh/2,edge:vw+size*.6,beforeRight:right+stopDistance,beforeLeft:left+stopDistance,
     beforeEntrance:entrance+stopDistance,beforeReturn:right-stopDistance};
   const el=$('#opening');
   el.style.setProperty('--actor-size',size+'px');
-  el.style.setProperty('--actor-floor',(vh*.60+12*s)+'px');
+  el.style.setProperty('--actor-floor',floor+'px');
   if(openingCues[openingIndex].text)paintOpening();
 }
 function showSpriteFrame(el,art,path,frame){
@@ -3659,11 +3653,12 @@ function paintOpening(){
   const sway=cue.ms&&cue.pose==='front'&&!reducedCharacterMotion.matches?Math.round(Math.sin(cueElapsed/400)*1.5):0;
   actor.style.setProperty('--actor-x',(x+sway)+'px');
   actor.style.opacity=cue.fadeMs?Math.min(1,cueDuration*(1-p)/cue.fadeMs):1;
-  if(cue.card){
-    const card=$('#opening .opening-handoff'),size=openingLayout.size;
-    const progress=cue.text||reducedCharacterMotion.matches?1:1-(1-Math.min(1,p*1.45))**2;
-    card.style.left=(x+(openingLayout.entrance-x)*progress)+'px';
-    card.style.top='calc(var(--actor-floor) + '+size*(-.5+.95*progress)+'px)';
+  if(cue.handoff){
+    const card=$('#opening .opening-handoff'),{size,floor,centerX,centerY}=openingLayout;
+    const y=floor-size*.5;
+    const progress=reducedCharacterMotion.matches?1:1-(1-Math.min(1,p*1.45))**2;
+    card.style.left=(x+(centerX-x)*progress)+'px';
+    card.style.top=(y+(centerY-y)*progress)+'px';
     card.style.transform='translate(-50%, -50%) rotate('+(-9*(1-progress))+'deg) scale('+(.28+.72*progress)+')';
   }
   const motion=cue.walk?'sideWalk':cue.pose||'idle';
@@ -3681,7 +3676,7 @@ function paintOpening(){
   if(!blink.hidden)showSpriteFrame(blink,openingArt.blink,openingArt.blink.src,blinkTime<2200?1:2);
 }
 function stepOpening(now){
-  if(!openingGuest||state.openingCue==='card'||document.hidden)return;
+  if(!openingGuest||atOpeningCard()||document.hidden)return;
   if(openingLast!==null)cueElapsed+=Math.min(200,now-openingLast);
   openingLast=now;
   if(cueDuration&&cueElapsed>=cueDuration){nextOpeningCue();return;}
@@ -3694,11 +3689,12 @@ function setOpeningCue(index){
   openingIndex=index;cueElapsed=0;openingLast=null;
   const cue=openingCues[index],el=$('#opening'),speech=el.querySelector('.opening-speech');
   setGuestMood(el.querySelector('.mood-bubble'),el.querySelector('.opening-name').textContent,cue.text||cue.walk?null:cue.mood);
-  el.querySelector('.opening-handoff').hidden=!cue.card;
-  if(cue.id==='card'){
-    discoverGuest(state,'dodoring');
-    state.openingCue=cue.id;save();showOpeningCard();return;
-  }
+  el.querySelector('.opening-handoff').hidden=!cue.handoff;
+  if(cue.register)discoverGuest(state,openingGuest);
+  if(openingGuest==='bami')state.bamiCue=cue.id;
+  else state.openingCue=cue.id;
+  save();
+  if(atOpeningCard()){showOpeningCard(cue.register);return;}
   el.hidden=false;
   const waiting=cue.id==='scenery';
   if(cue.walk){
@@ -3710,9 +3706,6 @@ function setOpeningCue(index){
   el.querySelector('.opening-actor').hidden=waiting;
   speech.hidden=!cue.text;
   el.querySelector('.opening-line').textContent=cue.text||'';
-  if(openingGuest==='bami')state.bamiCue=cue.id;
-  else state.openingCue=cue.id;
-  save();
   if(cue.text){
     const portrait=openingArt[cue.pose||'front'];
     showSpriteFrame(speech.querySelector('.opening-portrait'),portrait,portrait.src||portrait[cue.dir],cue.frame??0);
@@ -3725,14 +3718,16 @@ function nextOpeningCue(){
   if(openingIndex+1<openingCues.length){setOpeningCue(openingIndex+1);return;}
   endOpening();
 }
-function showOpeningCard(){
+function showOpeningCard(register){
   const skipFocused=document.activeElement===openingSkip;
+  const guest=GUESTS.find(g=>g.id===openingGuest);
   $('#opening').hidden=true;
-  openModal(guestFieldEntry(GUESTS.find(g=>g.id==='dodoring')));
+  openModal(guestFieldEntry(guest),'','명함 닫기');
   const layer=$('#layer');
   layer.classList.add('opening-card');
   const sheet=layer.querySelector('.sheet'),close=sheet.querySelector('[data-act="close"]');
-  sheet.setAttribute('aria-label','도도링 도감 등록');
+  sheet.classList.add('business-card');
+  sheet.setAttribute('aria-label',guest.name+(register?' 도감 등록':'의 명함'));
   close.setAttribute('aria-label','닫기');close.textContent='×';
   sheet.append(openingSkip);
   (skipFocused?openingSkip:close).focus({preventScroll:true});
@@ -3748,8 +3743,7 @@ function beginOpening(animateCamera=false){
   const guest=GUESTS.find(g=>g.id===openingGuest),el=$('#opening');
   el.setAttribute('aria-label',isBami?'바미와의 첫 만남':'도도링과의 첫 만남');
   el.querySelector('.opening-name').textContent=guest.name;
-  if(isBami)el.querySelector('.opening-handoff').innerHTML=bookPortrait(guest,'')
-    +'<span><b>'+esc(guest.name)+'</b><small>'+esc(guest.village)+'</small></span>';
+  if(isBami)el.querySelector('.opening-handoff').innerHTML=guestFieldEntry(guest);
   document.body.classList.add('in-opening');
   document.body.classList.toggle('in-bami-debut',isBami);
   $('#app').inert=true;$('#world').inert=true;
@@ -3787,7 +3781,7 @@ function endOpening(){
   playGuestWalks();
 }
 function openingInput(e){
-  if(!openingGuest||state.openingCue==='card'||e.target===openingSkip)return;
+  if(!openingGuest||atOpeningCard()||e.target===openingSkip)return;
   const cue=openingCues[openingIndex];
   if(e.type==='keydown'){
     if(e.repeat||e.altKey||e.ctrlKey||e.metaKey||!['Enter',' ','ArrowRight'].includes(e.key))return;
