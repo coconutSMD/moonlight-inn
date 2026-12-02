@@ -72,11 +72,11 @@ assert.equal(game.spawnGuest(), false);
 assert.equal(draws, before);
 assert.equal(single.guests.length, 1);
 const stay = single.guests[0];
-assert.equal(stay.total, 390 * minute);
+assert.equal(stay.total, hour);
 assert.equal(stay.total - stay.left, 5000);
 assert.equal(single.seen[dodoring.name], 1);
 
-// An old 18-second visit keeps its five elapsed seconds when the minimum duration changes.
+// The tutorial adopts the one-hour stay while preserving time already spent in old saves.
 const legacy = { ...stay, total: 18000, left: 13000, pay: 0 };
 delete legacy.roomRate;
 delete legacy.characterId;
@@ -88,11 +88,12 @@ delete oldSave.guestWorld.introduced;
 delete oldSave.guestLevels;
 delete oldSave.affinity;
 delete oldSave.evolution;
+delete oldSave.dodoringLetter;
 const saved = game.load(JSON.stringify(oldSave));
 assert.deepEqual(saved.guestWorld.introduced, ['dodoring']);
 assert.equal(saved.guests.length, 1);
-assert.equal(saved.guests[0].total, 5 * minute);
-assert.equal(saved.guests[0].left, 5 * minute - 5000);
+assert.equal(saved.guests[0].total, hour);
+assert.equal(saved.guests[0].left, hour - 5000);
 assert.deepEqual(saved.guestLevels, { dodoring: 1, bami: 1 });
 assert.deepEqual(saved.affinity, { dodoring: 1, bami: 1 });
 assert.deepEqual(saved.evolution, { dodoring: 1, bami: 1 });
@@ -100,7 +101,8 @@ saved.nextGuest = saved.t + saved.guests[0].left + 1000;
 game.advance(saved.guests[0].left, true);
 assert.equal(saved.guests.length, 0);
 assert.equal(saved.stats.guests, 1);
-assert.equal(saved.gold, 0);
+assert.equal(saved.gold, 500); // This legacy booking had a flat fee of zero.
+assert.equal(saved.dodoringLetter, 'unread');
 assert.equal(saved.food, 20);
 saved.nextGuest = saved.t;
 roll = 0;
@@ -109,11 +111,47 @@ assert.equal(saved.guests.length, 0);
 assert.ok(saved.guestJournals.dodoring.trip.leftMs > 0);
 assert.equal(saved.affinity.dodoring, 1);
 
+// First checkout delivers the investment once. The timer and the unread letter both survive reloads.
+let tutorial = finishedOpening();
+tutorial.nextGuest = Number.MAX_SAFE_INTEGER;
+firstRoom(dodoring);
+game.advance(hour - 1, true);
+assert.deepEqual([tutorial.gold, tutorial.dodoringLetter, tutorial.guests[0].left], [0, 'staying', 1]);
+tutorial = game.load(JSON.stringify(tutorial));
+const checkoutWalks = [];
+game.advance(1, false, checkoutWalks);
+assert.deepEqual(checkoutWalks.map(w => [w.stay.characterId, w.entering]), [['dodoring', false]]);
+assert.deepEqual([tutorial.gold, tutorial.stats.earned, tutorial.dodoringLetter], [530, 30, 'unread']);
+tutorial = game.load(JSON.stringify(tutorial));
+assert.deepEqual([tutorial.gold, tutorial.dodoringLetter], [530, 'unread']);
+prepareReturn(tutorial, dodoring);
+assert.ok(game.checkIn(dodoring));
+const revisit = tutorial.guests[0].total;
+assert.ok(revisit >= 3 * hour && revisit <= 10 * hour);
+game.advance(revisit, true);
+assert.equal(tutorial.gold, 530 + Math.ceil(revisit / (10 * minute)) * 5);
+
+// Migrate an overdue first booking and a pre-letter save whose first guest already left.
+const overdue = { ...single, guests: [{ ...stay, total: 6 * hour, left: 4 * hour }] };
+delete overdue.dodoringLetter;
+let migratedLetter = game.load(JSON.stringify(overdue));
+assert.equal(migratedLetter.guests[0].left, 0);
+migratedLetter = game.load(JSON.stringify(migratedLetter));
+game.advance(1, true);
+assert.deepEqual([migratedLetter.gold, migratedLetter.dodoringLetter], [530, 'unread']);
+const alreadyLeft = { ...overdue, guests: [], gold: 30 };
+migratedLetter = game.load(JSON.stringify(alreadyLeft));
+assert.deepEqual([migratedLetter.gold, migratedLetter.dodoringLetter], [530, 'unread']);
+migratedLetter.dodoringLetter = 'read';
+assert.equal(game.load(JSON.stringify(migratedLetter)).gold, 530);
+
 // A long stay tracks the entire absence, even beyond the six-hour game simulation limit.
 const long = finishedOpening();
 long.nextGuest = Number.MAX_SAFE_INTEGER;
 roll = .999999;
-firstRoom(dodoring);
+long.dodoringLetter = 'read';
+prepareReturn(long, dodoring);
+assert.equal(game.checkIn(dodoring), true);
 assert.equal(long.guests[0].total, 10 * hour);
 game.advance(8 * hour, true);
 assert.equal(long.t, 6 * hour);
@@ -703,6 +741,7 @@ function hotel(rooms = 2, count = 1) {
   }));
   game.INN_SERVICES.splice(0, game.INN_SERVICES.length, ...services);
   const state = quietInn(rooms);
+  state.dodoringLetter = 'read'; // These scenarios exercise regular return visits.
   state.discovered.push(dodoring.id); state.guestWorld.introduced.push(dodoring.id);
   if (rooms >= 2) game.completeGuestIntroduction(bami);
   return state;

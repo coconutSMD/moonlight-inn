@@ -369,6 +369,7 @@ ul.plain li::before{content:"·";color:var(--lantern);margin-right:7px}
 /* Guestbook. The game keeps its own header and navigation around the open book. */
 @font-face{font-family:GuestbookSerif;src:url(fonts/guestbook-serif.woff) format('woff');font-display:swap}
 @font-face{font-family:GuestbookSans;src:url(fonts/guestbook-sans.woff) format('woff');font-display:swap}
+@font-face{font-family:MemomentKkukkukk;src:url(fonts/dodoring-letter.woff) format('woff');font-display:swap}
 body.page #view.reading{
   --book-grain:url(img/guestbook/paper.webp);
   padding:0;background:var(--book-grain),radial-gradient(ellipse at 50% 32%,#4a3829,#2e241c 58%,#1c1713 99%);
@@ -627,6 +628,21 @@ body.in-bami-debut #world .drift,body.in-bami-debut #world .grass,body.in-bami-d
 .guest-notice-profile .book-village{margin:4px 0 8px;font:500 14px/1.4 Paperlogy,sans-serif}
 .guest-notice-profile p{font:14px/1.55 Paperlogy,sans-serif;word-break:keep-all;overflow-wrap:break-word}
 .guest-notice .btn{width:100%;background:#69462c;color:#fff1d2;border:1px solid #996e42;border-radius:2px}
+#layer.dodoring-letter{align-items:center;padding:max(12px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left))}
+.dodoring-letter .sheet{
+  width:min(100%,500px);max-height:100%;gap:0;padding:clamp(18px,4vmin,32px) clamp(20px,5vmin,40px);
+  border:1px solid #94734c;border-radius:3px;background:#f4e5c7 url(img/guestbook/paper.webp);color:#493321;
+  box-shadow:inset 0 0 0 4px #f3e2c3,inset 0 0 0 5px #c9ad83,0 12px 32px #1b0e0990;
+}
+.dodoring-letter h2{font:400 clamp(23px,4vmin,30px)/1.25 SignHeading,serif;color:#583b27}
+.letter-message{margin:14px 0;font:400 clamp(22px,4.3vmin,26px)/1.45 MemomentKkukkukk,serif;word-break:break-all;overflow-wrap:anywhere}
+.letter-message p{margin:0;font:inherit;text-wrap:pretty}
+.letter-message p+p{margin-top:.45em}
+.letter-signature{text-align:right}
+.letter-reward{display:flex;justify-content:space-between;align-items:center;gap:12px;border-top:1px solid #baa17b;padding:12px 0;font:500 15px/1.4 Paperlogy,sans-serif}
+.letter-reward strong{display:inline-flex;align-items:center;gap:5px;color:#714312}
+.letter-reward svg{width:18px;height:18px;flex:none}
+.dodoring-letter .btn{width:100%;min-height:44px;background:#68472e;border:1px solid #805737;border-radius:3px;color:#fff3d7}
 /* Wood rail and brass nameplates use the navigation artwork at native pixel scale. */
 .opening-speech{
   --portrait:clamp(154px,27vmin,240px);--rail-left:calc(var(--portrait) * .37);
@@ -826,6 +842,7 @@ const GUESTS=[
 ];
 const ACTIVITY_MS=5*60*1000;
 const LODGING_CHANCE=0.5, MIN_STAY_MINUTES=180, MAX_STAY_MINUTES=600;
+const DODORING_FIRST_STAY_MS=60*60*1000, DODORING_TUTORIAL_GOLD=500;
 const ROOM_BILLING_MINUTES=10;
 const EXTRA_SERVICE_CHANCES=[0.10,0.05,0.025,0.01,0.001,0.0001];
 const MAX_AFFINITY=5;
@@ -953,7 +970,7 @@ function normalizeGuestLevels(saved,maxLevel=Number.MAX_SAFE_INTEGER){
 }
 function newState(){
   const s={v:1,t:0,gold:0,food:20,wood:12,herb:0,ore:0,inn:1,buildEnd:0,
-    heroes:{},discovered:[],openingCue:'scenery',bamiCue:'',newGuestNotice:'',
+    heroes:{},discovered:[],openingCue:'scenery',bamiCue:'',newGuestNotice:'',dodoringLetter:'',
     guestLevels:normalizeGuestLevels(),affinity:normalizeGuestLevels(),evolution:normalizeGuestLevels(),
     guestJournals:guestJournalsFrom(),guestWorld:guestWorldFrom(),
     parties:[newParty()],guests:[],nextGuest:4000,gid:1,relics:[],seen:{},log:[],
@@ -1395,7 +1412,13 @@ function checkIn(guest,service=LODGING_SERVICE,firstVisit=false,walks){
   const waiting=state.guestWorld.waiting.find(entry=>entry.id===guest.id);
   if(waiting&&waiting.kind!==(lodging?'room':'service'))return false;
   if(lodging?occupiedRooms()>=roomCap():!availableServices(state,guest).includes(service))return false;
-  const total=lodging?ri(MIN_STAY_MINUTES,MAX_STAY_MINUTES)*60000:0;
+  let total=0;
+  if(lodging){
+    if(guest.id==='dodoring'&&state.dodoringLetter===''){
+      state.dodoringLetter='staying';
+      total=DODORING_FIRST_STAY_MS;
+    }else total=ri(MIN_STAY_MINUTES,MAX_STAY_MINUTES)*60000;
+  }
   const seed=ri(0,activitiesFor(guest.id).length-1);
   const stay=makeStay(guest,{id:state.gid++,total,left:total,seed,extraRolls:0,wantsService:false});
   if(lodging)stay.roomRate=roomRate();
@@ -1476,6 +1499,10 @@ function serve(g){
     state[k]+=n;log(g.name+"이(가) 선물을 두고 갔다: "+RES_N[k]+' +'+n,'guest',false);
   }
 }
+function deliverDodoringLetter(s){
+  s.gold+=DODORING_TUTORIAL_GOLD;
+  s.dodoringLetter='unread';
+}
 function finishVisits(walks){
   for(let i=state.guests.length-1;i>=0;i--){
     const stay=state.guests[i];
@@ -1483,6 +1510,7 @@ function finishVisits(walks){
     state.guests.splice(i,1);
     walks?.push({stay,entering:false});
     serve(stay);
+    if(stay.characterId==='dodoring'&&state.dodoringLetter==='staying')deliverDodoringLetter(state);
     startGuestTrip(GUESTS.find(guest=>guest.id===stay.characterId));
   }
 }
@@ -1641,6 +1669,16 @@ function keepJournalEntry(entry){
   const event=/^(.+)의 (?:모습이 바뀌었다!|별이 올랐다) |^\S+ 등급 (.+)이\(가\) 여관에 합류했다!$/.exec(entry.text);
   return !event||HEROES.some(h=>h.name===(event[1]||event[2]));
 }
+function restoreDodoringLetter(s){
+  if(['','staying','unread','read'].includes(s.dodoringLetter))return;
+  s.dodoringLetter='';
+  if(s.openingCue||!s.guestWorld.introduced.includes('dodoring'))return;
+  const visits=countOf(s.seen?.['도도링']);
+  const firstStay=visits<=1&&Array.isArray(s.guests)&&s.guests.some(stay=>
+    stay&&stay.kind!=='service'&&(stay.characterId==='dodoring'||(!stay.characterId&&stay.name==='도도링')));
+  if(firstStay)s.dodoringLetter='staying';
+  else if(visits>0)deliverDodoringLetter(s);
+}
 function restoreStays(s){
   const saved=Array.isArray(s.guests)?s.guests:[];
   s.guests=[];
@@ -1656,13 +1694,16 @@ function restoreStays(s){
     // Existing reservations and their bills survive later changes to the service catalogue.
     const betweenServices=serviceOnly&&!hasReservation&&stay.left===0&&typeof stay.wantsService==='boolean';
     if(serviceOnly?(!hasReservation&&!betweenServices):occupiedRooms(s)>=roomCap(s.inn))continue;
-    // Keep existing bookings, including pre-update stays of five minutes to twelve hours.
-    const total=!serviceOnly&&stay.extraRolls==null?Math.max(5*60000,Math.min(12*3600000,stay.total)):stay.total;
+    const firstRoom=!serviceOnly&&guest.id==='dodoring'&&s.dodoringLetter==='staying';
+    let total=stay.total;
+    if(firstRoom)total=DODORING_FIRST_STAY_MS;
+    else if(!serviceOnly&&stay.extraRolls==null)total=Math.max(5*60000,Math.min(12*3600000,total));
     const elapsed=Math.max(0,stay.total-stay.left);
-    if(elapsed>=total&&!betweenServices)continue;
+    // An overdue first stay still needs to check out, settle its bill and deliver the letter.
+    if(elapsed>=total&&!betweenServices&&!firstRoom)continue;
     const id=Number.isSafeInteger(stay.id)&&stay.id>0&&!s.guests.some(g=>g.id===stay.id)?stay.id:s.gid;
     const seed=Number.isSafeInteger(stay.seed)&&stay.seed>=0?stay.seed:0;
-    const restored=makeStay(guest,{id,total,left:total-elapsed,seed});
+    const restored=makeStay(guest,{id,total,left:Math.max(0,total-elapsed),seed});
     for(const key of ['pay','food','tier']){
       if(Number.isSafeInteger(stay[key])&&stay[key]>=0)restored[key]=stay[key];
     }
@@ -1722,6 +1763,7 @@ function normalize(s){
   s.buildEnd=s.inn===1&&Number.isFinite(s.buildEnd)&&s.buildEnd>0?Math.min(s.buildEnd,s.t+FIRST_BUILD_MS):0;
   scheduleBamiDebut(s);
   if(!GUESTS.some(g=>g.id===s.newGuestNotice&&hasMetGuest(s,g)))s.newGuestNotice='';
+  restoreDodoringLetter(s);
   restoreStays(s);
   s.guestWorld.waiting=s.guestWorld.waiting.filter(entry=>{
     const guest=GUESTS.find(g=>g.id===entry.id);
@@ -2530,8 +2572,12 @@ function openModal(html,innDialog=false){
   l.innerHTML='<div class="back" data-act="close"></div><div class="sheet" role="dialog" aria-modal="true"'+labelled+'>'+html+dismiss+'</div>';
   l.hidden=false;
 }
-function closeModal(){
+function closeModal(acknowledge=false){
   const l=$('#layer');l.hidden=true;l.innerHTML='';
+  if(l.classList.contains('dodoring-letter')){
+    l.classList.remove('dodoring-letter');
+    if(acknowledge&&state.dodoringLetter==='unread'){state.dodoringLetter='read';save(lastTick);}
+  }
   if(l.classList.contains('guest-notice')){
     l.classList.remove('guest-notice');state.newGuestNotice='';save(lastTick);
   }
@@ -2554,6 +2600,21 @@ function showNewGuestNotice(){
   layer.classList.add('guest-notice');
   layer.querySelector('.sheet').setAttribute('aria-labelledby','guest-notice-title');
   $('#app').inert=true;$('#world').inert=true;
+  button.textContent='확인';button.focus({preventScroll:true});
+}
+function showDodoringLetter(){
+  const layer=$('#layer');
+  if(state.dodoringLetter!=='unread'||!layer.hidden||openingGuest||state.newGuestNotice||document.hidden)return;
+  if(guestWalks.some(walk=>!walk.entering&&walk.characterId==='dodoring'))return;
+  openModal('<h2 id="dodoring-letter-title">도도링의 편지</h2>'
+    +'<div class="letter-message"><p>아직 개선할 점도 많고 완벽하지 않지만 미래가 기대되는 여관이군요.</p>'
+    +'<p>홍보는 걱정하지 마세요.</p><p>그리고 초기 투자자인 저를 잊지 말아주세요</p>'
+    +'<p class="letter-signature">- 도도링</p></div>'
+    +'<div class="letter-reward"><span>튜토리얼 보상</span><strong>'+ICO.gold+'+'+DODORING_TUTORIAL_GOLD+'골드</strong></div>');
+  layer.classList.add('dodoring-letter');
+  layer.querySelector('.sheet').setAttribute('aria-labelledby','dodoring-letter-title');
+  $('#app').inert=true;$('#world').inert=true;
+  const button=layer.querySelector('button[data-act="close"]');
   button.textContent='확인';button.focus({preventScroll:true});
 }
 function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('show');clearTimeout(toast._t);toast._t=setTimeout(()=>e.classList.remove('show'),2200);}
@@ -2760,7 +2821,7 @@ function tick(fromBackground=false){
     if(building&&!away)playInnCompletion();
     return;
   }
-  if(away&&!openingGuest&&!state.newGuestNotice&&(changes.gold||changes.adv||changes.guests))awayModal(changes);
+  if(away&&!openingGuest&&!state.newGuestNotice&&state.dodoringLetter!=='unread'&&(changes.gold||changes.adv||changes.guests))awayModal(changes);
   if(walks?.length||state.discovered.length>known||state.guestWorld.waiting.length!==queued||changes.guests||changes.adv||tripFinishes){
     save(lastTick);
   }
@@ -2773,6 +2834,7 @@ function tick(fromBackground=false){
     if(!openingGuest&&dt<=20000)playInnCompletion();
     toast('2레벨 여관이 완공됐어요!');
   }else if(++ticks%10===0)save(lastTick);
+  showDodoringLetter();
 }
 function resetGame(){clearGuestWalks();state=newState();ensureParties();save();closeModal();tab='inn';render();beginOpening();}
 
@@ -2784,7 +2846,7 @@ document.addEventListener('click',function(e){
   if(!b)return;
   const act=b.dataset.act,i=+b.dataset.i,id=b.dataset.id;
   switch(act){
-   case 'close':closeModal();break;
+   case 'close':closeModal(true);break;
    case 'book-open':openGuestbook(id);break;
    case 'book-close':closeGuestbook();break;
    case 'book-mark':chooseBookmark(id);break;
@@ -2816,6 +2878,7 @@ document.addEventListener('click',function(e){
        clearGuestWalks();lastTick=Date.now();render();
        if(state.openingCue||state.bamiCue)beginOpening();
        else if(state.newGuestNotice)showNewGuestNotice();
+       else if(state.dodoringLetter==='unread')showDodoringLetter();
        else toast('불러왔어요');
      }else toast('코드가 올바르지 않아요');break;}
    case 'reset':openModal('<h2>처음부터 다시 시작할까요?</h2><p class="mut">영웅, 유물, 자원이 모두 사라져요. 먼저 백업 코드를 만들어 두면 되돌릴 수 있어요.</p><button class="btn" data-act="resetyes">네, 새로 시작해요</button>');break;
@@ -2824,7 +2887,7 @@ document.addEventListener('click',function(e){
 });
 document.addEventListener('keydown',e=>{
   if(openingGuest&&state.openingCue!=='card'){openingInput(e);return;}
-  if(!$('#layer').hidden){if(e.key==='Escape')closeModal();return;}
+  if(!$('#layer').hidden){if(e.key==='Escape')closeModal(true);return;}
   if(!book||e.altKey||e.ctrlKey||e.metaKey)return;
   if(e.key==='Escape'){e.preventDefault();closeGuestbook();}
   else if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
@@ -3081,10 +3144,11 @@ function start(){
   render();buildWorld();
   if(away>0){
     const a=advance(away,true);render();placeCamera(false);save(lastTick);
-    if(!state.openingCue&&!state.bamiCue&&!state.newGuestNotice&&away>30000&&(a.gold||a.adv||a.guests))awayModal(a);
+    if(!state.openingCue&&!state.bamiCue&&!state.newGuestNotice&&state.dodoringLetter!=='unread'&&away>30000&&(a.gold||a.adv||a.guests))awayModal(a);
   }
   if(state.openingCue||state.bamiCue)beginOpening();
   else if(state.newGuestNotice)showNewGuestNotice();
+  else showDodoringLetter();
   setInterval(tick,1000);
   setInterval(gust,GUST_EVERY);
   setInterval(updateSkyClock,QT==='fast'?250:10000);
