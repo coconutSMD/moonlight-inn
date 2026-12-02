@@ -99,6 +99,9 @@ textarea{width:100%;background:#0d1327;color:var(--ink);border:1px solid var(--l
 .build-sign progress::-moz-progress-bar{background:var(--fill)}
 @media(orientation:landscape) and (max-height:500px){.build-sign{font-size:21px}}
 #world .inn{position:absolute}
+.village-board{position:absolute;top:598px;transform:translate(-50%,-100%);display:grid;align-items:end;justify-items:center;min-width:var(--world-touch);min-height:var(--world-touch);padding:0}
+.village-board[hidden]{display:none}
+#world .village-board img{position:static;display:block;width:var(--board-width);filter:var(--guest-light)}
 .world-guest{position:absolute;width:var(--size);height:var(--size);transform:translate(-50%,-93.75%);pointer-events:none}
 .guest-sprite{display:block;width:100%;height:100%;background-repeat:no-repeat;image-rendering:pixelated}
 .world-guest .guest-sprite{filter:var(--guest-light)}
@@ -308,6 +311,30 @@ ul.plain li::before{content:"·";color:var(--lantern);margin-right:7px}
 .inn-dialog header{display:flex;align-items:center;justify-content:space-between;padding:7px 12px 7px 22px;background:#483126;box-shadow:inset 0 2px #8e6946,inset 0 -2px #241b19}
 .inn-dialog h2{font:30px/1.2 SignHeading,sans-serif;color:#fbe8bb}
 .inn-close{width:44px;height:44px;text-align:center;font:27px/1 sans-serif;color:#ebc995}
+.village-dialog .sheet{width:min(100%,652px);background:#442d1f url(img/guestbook/oak.webp) center/384px}
+.village-dialog .back{width:100%;height:100%;touch-action:manipulation}
+.village-dialog header{gap:8px}
+.village-dialog h2{flex:1}
+.village-dialog h2:focus{outline:none}
+.board-back{width:44px;height:44px;display:grid;place-items:center;margin-left:-8px;color:#ebc995;font:30px/1 sans-serif}
+.board-notices{position:relative;isolation:isolate;margin:8px;aspect-ratio:1.74;background:url(img/village/notices.webp) center/100% 100% no-repeat;image-rendering:pixelated}
+.board-notices button{position:absolute;top:8%;width:34%;min-height:44px;display:flex;align-items:flex-end;justify-content:center;padding:0 3px 5%;color:#422b18;font:clamp(15px,3vw,24px)/1.15 SignHeading,sans-serif;text-align:center}
+.board-notices button[data-id="map"]{left:9%;width:45%;height:87%;padding:0 9% 2% 0}
+.board-notices button[data-id="services"]{left:58%;height:40%}
+.board-notices button[data-id="news"]{left:58%;top:54%;height:39%;padding-bottom:4%}
+.board-notices button span{padding:2px 5px;text-shadow:0 1px #fff1c3}
+.board-notices button:focus-visible{outline:3px solid #704b1c;outline-offset:-5px}
+@media(hover:hover){.board-notices button:hover span{text-decoration:underline;text-underline-offset:4px}}
+.board-map{display:grid;place-items:center;padding:14px}
+.board-map img{display:block;width:min(100%,396px,56dvh);height:auto;image-rendering:pixelated;box-shadow:0 2px 6px #21140f}
+.board-paper{position:relative;margin:16px;padding:clamp(15px,4vw,28px);background:#f1deab url(img/guestbook/paper.webp) center/300px;color:#452d1b;border:1px solid #a68757;box-shadow:0 2px 5px #21140f;font:400 15px/1.65 Paperlogy,sans-serif;word-break:break-all}
+.board-paper article+article,.board-services>div+div{margin-top:14px;padding-top:14px;border-top:1px solid #bca076}
+.board-paper h3,.board-services dt{font:24px/1.3 SignHeading,sans-serif;color:#48321e}
+.board-paper h3{margin-bottom:5px}
+.board-paper p{text-wrap:pretty}
+.board-services>div{display:flex;align-items:baseline;justify-content:space-between;gap:16px}
+.board-services dd{color:#5e5834}
+@media(orientation:landscape) and (max-height:490px){.village-dialog .sheet:has(.board-notices){width:min(100%,calc((100dvh - 100px)*1.74))}}
 .inn-columns{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:28px;padding:24px 28px 26px}
 .inn-current{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center}
 .inn-portrait{width:160px;aspect-ratio:5/4;flex:none;display:grid;place-items:center;background-size:100% auto;background-repeat:no-repeat;image-rendering:pixelated}
@@ -2095,6 +2122,7 @@ const AMBIENT_MOODS=['미소','무표정','놀람','시큰둥함'];
 const MOOD_MIN_GAP_MS=60000,MOOD_MAX_GAP_MS=120000,MOOD_VISIBLE_MS=3000;
 const ambientMoods=new WeakMap();
 const INN_BASE=608;          // world y of the inn art's bottom edge; the tent's own ground-contact line (y 246 in its frame) lands at 598, inside the turf
+const BOARD_WIDTH=144,BOARD_GAP=18;
 const PEAK_Y=180;           // world y of the sun/moon at the top of their arc (keeps them below the top bar)
 const XMIN=0,XMAX=1280;     // east (rise) and west (set) x of the arc
 // How dark each phase is (moonlight tent share), and the ground tint color/strength per phase.
@@ -2146,15 +2174,19 @@ function buildWorld(){
   const inn=mk('button','inn');
   inn.type='button';inn.dataset.act='inn-panel';
   inn.setAttribute('aria-label','여관 정보와 업그레이드');inn.setAttribute('aria-haspopup','dialog');
+  const board=mk('button','village-board','--board-width:'+BOARD_WIDTH+'px');
+  board.type='button';board.hidden=true;board.dataset.act='village-board';
+  board.setAttribute('aria-label','마을 게시판');board.setAttribute('aria-haspopup','dialog');
+  board.innerHTML='<img src="img/village/board.webp" alt="">';
   for(const layer of [skyBg,fxA,cel,fxB,ground,grass])layer.setAttribute('aria-hidden','true');
-  cam.append(skyBg,fxA,cel,fxB,ground,grass,inn);
+  cam.append(skyBg,fxA,cel,fxB,ground,grass,board,inn);
   const sign=mk('div','build-sign');
   sign.hidden=true;
   sign.innerHTML='<strong>공사 중</strong><small id="build-countdown" role="timer"></small>'
     +'<progress value="1" max="1" aria-label="남은 공사 시간" aria-describedby="build-countdown"></progress>';
   cam.appendChild(sign);
   root.appendChild(cam);
-  W={cam,ph,ground,grass,inn,sign,innKey:''};
+  W={cam,ph,ground,grass,inn,sign,board,innKey:''};
   setInnArt();placeCamera(false);applySky(nowMinute());
 }
 function sceneInnLevel(){return openingGuest==='dodoring'?1:openingGuest==='bami'?2:state.inn;}
@@ -2284,10 +2316,18 @@ function placeCamera(animate){
   if(!W)return;
   const vw=document.body.clientWidth,vh=document.body.clientHeight;
   const level=sceneInnLevel(),a=INN_ART[level]||innArtSize(level);
-  const s=camScale(vw,vh,a.w,a.h,openingGuest?0:$('#top').offsetHeight);
-  if(openingGuest)placeOpening(vw,vh);
-  const tx=vw/2-640*s,ty=0.60*vh-590*s;
-  W.roadDistance=(s>0?vw/(2*s):640)+GUEST_WALK_SIZE/2;
+  const hasBoard=level>=2,extra=hasBoard?BOARD_WIDTH+BOARD_GAP:0;
+  const s=camScale(vw,vh,a.w+extra,a.h,openingGuest?0:$('#top').offsetHeight);
+  // Keep the inn centered until the board would cross the plot's left margin.
+  const entranceX=hasBoard?Math.max(vw/2,vw*.08+(a.w/2+extra)*s):vw/2;
+  W.board.hidden=!hasBoard;
+  if(hasBoard){
+    W.board.style.left=(640-a.w/2-BOARD_GAP-BOARD_WIDTH/2)+'px';
+    W.board.style.setProperty('--world-touch',(44/s)+'px');
+  }
+  if(openingGuest)placeOpening(vw,vh,s,entranceX);
+  const tx=entranceX-640*s,ty=0.60*vh-590*s;
+  W.roadDistance=(s>0?(vw-entranceX)/s:640)+GUEST_WALK_SIZE/2;
   W.cam.style.transition=animate?'transform 1.5s ease':'none';
   W.cam.style.transform='translate('+tx+'px,'+ty+'px) scale('+s+')';
   document.documentElement.style.setProperty('--soil-top',Math.round(ty+WORLD.soilTop*s)+'px');
@@ -2367,7 +2407,9 @@ function guestCard(g){
 }
 function nextUnlocks(L){
   const guests=GUESTS.filter(g=>g.lodging?.level===L&&!g.lodging.byInvitation&&!g.lodging.requires?.length);
-  return guests.length?['새 손님 · '+guests.map(g=>g.name).join(', ')]:[];
+  const unlocks=guests.length?['새 손님 · '+guests.map(g=>g.name).join(', ')]:[];
+  if(L===2)unlocks.push('마을 게시판');
+  return unlocks;
 }
 function innUpgradeContent(){
   const L=state.inn,next=L+1;
@@ -2396,7 +2438,7 @@ function openInnInfo(){
    +'<div class="inn-columns"><div class="inn-current"><div class="inn-portrait" aria-hidden="true"></div><div>'
    +'<div class="inn-name">모량여관 · '+state.inn+'레벨</div><div class="inn-facts">숙박비 '+ROOM_BILLING_MINUTES+'분당 '+roomRate()+'골드'
    +(HEROES.length?'<br>영웅 최대 레벨 '+heroCap():'')+'</div></div></div>'
-   +'<section class="inn-next"><h3>'+title+'</h3>'+innUpgradeContent()+'</section></div>',true);
+   +'<section class="inn-next"><h3>'+title+'</h3>'+innUpgradeContent()+'</section></div>','inn-panel-title');
   $('#app').inert=true;$('#world').inert=true;
   updateInnPortrait();
   if(state.upgradeGuide){
@@ -2404,6 +2446,26 @@ function openInnInfo(){
     $('#layer .back').inert=true;$('#layer .inn-close').inert=true;
     pointUpgradeAt($('#layer .inn-start'));
   }else $('#layer .inn-close').focus();
+}
+
+const BOARD_PAGES={
+  map:{title:'지도',content:'<div class="board-map"><img src="img/village/map.webp" alt="연못 옆 오솔길이 두 건물을 잇는 마을 약도"></div>'},
+  services:{title:'예정 서비스',content:'<dl class="board-paper board-services"><div><dt>모험</dt><dd>준비 중</dd></div><div><dt>용병</dt><dd>준비 중</dd></div></dl>'},
+  news:{title:'업데이트 뉴스',content:'<div class="board-paper"><article><h3>v2.13 · 손님 성장과 모험 보상</h3>'
+    +'<p>F등급 모험지가 18곳으로 늘었어요. 손님은 모험에서 경험치를 얻고, 골드 보상은 한 모험에서 한 번까지 받아요.</p></article>'
+    +'<article><h3>v2.12 · 가방과 모험 기록</h3><p>가방에서 아이템 수량을 확인할 수 있어요. 손님이 돌아오면 도감에 모험지와 보상이 남아요.</p></article></div>'}
+};
+function openVillageBoard(page='',returnTo='map'){
+  const layer=$('#layer');
+  if(state.inn<2||tab!=='inn'||openingGuest||(!layer.hidden&&!layer.classList.contains('village-dialog')))return;
+  const entry=BOARD_PAGES[page];
+  const back=entry?'<button class="board-back" data-act="board-back" data-id="'+page+'" aria-label="게시판으로 돌아가기">‹</button>':'';
+  const content=entry?entry.content:'<div class="board-notices">'+Object.entries(BOARD_PAGES).map(([id,item])=>
+    '<button data-act="board-page" data-id="'+id+'"><span>'+item.title+'</span></button>').join('')+'</div>';
+  openModal('<header>'+back+'<h2 id="village-board-title" tabindex="-1">'+(entry?entry.title:'마을 게시판')+'</h2>'
+    +'<button class="inn-close" data-act="close" aria-label="닫기">×</button></header>'+content,'village-board-title');
+  $('#app').inert=true;$('#world').inert=true;
+  (entry?$('#village-board-title'):layer.querySelector('[data-id="'+returnTo+'"]')).focus({preventScroll:true});
 }
 
 const upgradeGuide=$('#upgrade-guide'),guideResize=new ResizeObserver(positionUpgradeGuide);
@@ -2770,16 +2832,21 @@ function saveSettings(title){
 const VIEWS={bag:viewBag,inn:viewInn,quest:viewQuest,guide:viewGuide,relic:viewRelic,log:viewLog,settings:()=>saveSettings('설정')};
 
 /* ---- modals ---- */
-function openModal(html,innDialog=false){
+function openModal(html,titleId=''){
   const l=$('#layer');
-  l.classList.toggle('inn-dialog',innDialog);
-  const dismiss=innDialog?'':'<button class="btn ghost" data-act="close">닫기</button>';
-  const labelled=innDialog?' aria-labelledby="inn-panel-title"':'';
-  l.innerHTML='<div class="back" data-act="close"></div><div class="sheet" role="dialog" aria-modal="true"'+labelled+'>'+html+dismiss+'</div>';
+  l.classList.toggle('inn-dialog',Boolean(titleId));
+  const villageDialog=titleId==='village-board-title';
+  l.classList.toggle('village-dialog',villageDialog);
+  const backdrop=villageDialog?'<button type="button" class="back" data-act="close" tabindex="-1" aria-label="게시판 닫기"></button>':'<div class="back" data-act="close"></div>';
+  const dismiss=titleId?'':'<button class="btn ghost" data-act="close">닫기</button>';
+  const labelled=titleId?' aria-labelledby="'+titleId+'"':'';
+  l.innerHTML=backdrop+'<div class="sheet" role="dialog" aria-modal="true"'+labelled+'>'+html+dismiss+'</div>';
   l.hidden=false;
 }
 function closeModal(acknowledge=false){
   const l=$('#layer');l.hidden=true;l.innerHTML='';
+  const wasBoard=l.classList.contains('village-dialog');
+  l.classList.remove('village-dialog');
   const readLetter=acknowledge&&l.classList.contains('dodoring-letter')&&state.dodoringLetter==='unread';
   l.classList.remove('dodoring-letter');
   if(readLetter){state.dodoringLetter='read';restoreUpgradeGuide(state);save(lastTick);}
@@ -2795,7 +2862,7 @@ function closeModal(acknowledge=false){
   if(!openingGuest&&$('#world').inert){
     $('#app').inert=false;$('#world').inert=false;
     if(readLetter&&state.upgradeGuide)resumeUpgradeGuide();
-    else W.inn.focus({preventScroll:true});
+    else (wasBoard?W.board:W.inn).focus({preventScroll:true});
   }
 }
 function showNewGuestNotice(){
@@ -3109,6 +3176,9 @@ document.addEventListener('click',function(e){
    case 'book-step':stepBook(Number(b.dataset.step));break;
    case 'book-form':stepBookForm(Number(b.dataset.step));break;
    case 'inn-panel':openInnInfo();break;
+   case 'village-board':openVillageBoard();break;
+   case 'board-page':openVillageBoard(id);break;
+   case 'board-back':openVillageBoard('',id);break;
    case 'upgrade':
     tick();
     if(upgradeInn()){
@@ -3131,7 +3201,7 @@ document.addEventListener('click',function(e){
      try{navigator.clipboard.writeText(code).then(()=>toast('코드를 복사했어요'),()=>toast('코드를 길게 눌러 복사하세요'));}catch(err){toast('코드를 길게 눌러 복사하세요');}break;}
    case 'import':{const v=$('#import').value;if(!v.trim()){toast('코드를 붙여 넣어 주세요');break;}
      if(importCode(v)){
-       clearWorldGuests();lastTick=Date.now();render();
+       clearWorldGuests();lastTick=Date.now();render();placeCamera(false);
        if(state.openingCue||state.bamiCue)beginOpening();
        else if(state.newGuestNotice)showNewGuestNotice();
        else if(state.dodoringLetter==='unread')showDodoringLetter();
@@ -3225,11 +3295,10 @@ const crossingCue=DODORING_CUES.findIndex(c=>c.id==='cross');
 const reducedCharacterMotion=matchMedia('(prefers-reduced-motion: reduce)');
 function updateSkyClock(){if(openingGuest!=='bami')applySky(nowMinute());}
 
-function placeOpening(vw,vh){
-  const s=camScale(vw,vh,320,256,0);
+function placeOpening(vw,vh,s,entrance){
   const size=Math.max(32,Math.min(vw*.17,120*s));
-  const offset=Math.min(vw/2-size*.56,180*s);
-  const entrance=vw/2,right=entrance+offset,left=entrance-offset;
+  const offset=Math.min(entrance-size*.56,vw-entrance-size*.56,180*s);
+  const right=entrance+offset,left=entrance-offset;
   const stopDistance=size*.12;
   openingLayout={size,right,left,entrance,edge:vw+size*.6,beforeRight:right+stopDistance,beforeLeft:left+stopDistance,
     beforeEntrance:entrance+stopDistance,beforeReturn:right-stopDistance};
