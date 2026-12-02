@@ -1,7 +1,7 @@
 # 사용법: python -I tools/prep-art.py --check art   (재료 검사만)
 #        python -I tools/prep-art.py art           (검사 후 img/ 에 게임용 파일 만들고 index.html 의 WORLD DATA 갱신)
 #        python -I tools/prep-art.py --dev-guests art  (개발판 손님 그림과 공통 기분 말풍선 갱신)
-#        python -I tools/prep-art.py --dev-guestbook art  (개발판 도감 종이, 삽화, 진화 초상화 갱신)
+#        python -I tools/prep-art.py --dev-guestbook art  (개발판 도감 종이, 분류·수집 그림, 손님 초상화 갱신)
 #        python -I tools/prep-art.py --dev-menu art  (개발판 가방 아이콘과 튜토리얼 손 그림 갱신)
 #        python -I tools/prep-art.py --dev-sign art  (개발판 공사 표지판 갱신)
 #        python -I tools/prep-art.py --dev-village-board art  (마을 게시판, 공사 자재·효과와 세계지도 갱신)
@@ -183,6 +183,12 @@ def prepare_guestbook(art, check_only):
             images[target] = image.convert('RGBA')
         if source.parent != root:
             portraits.setdefault(source.parent.name, {})[source.stem] = target.as_posix()
+    for name in ('anonymous-guest', 'oakleaf-potion', 'wooden-cookbook', 'bag', 'chest', 'mushroom-soup'):
+        source = root / 'catalog' / f'{name}.png'
+        with Image.open(source) as image:
+            if image.mode != 'RGBA' or image.width != image.height or image.getchannel('A').getextrema() != (0, 255) or not is_2x(image):
+                sys.exit(f'{source}은 투명한 정사각형 2배 픽셀 그림이어야 해요')
+            images[Path('img/guestbook/catalog') / f'{name}.webp'] = half(image)
     if check_only:
         return
 

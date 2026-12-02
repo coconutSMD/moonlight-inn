@@ -708,6 +708,60 @@ body.page #view.reading{
 @media(max-width:350px){
   .book-left,.book-right{padding-inline:13px}.book-counter{gap:3px}
 }
+.catalog-book{width:min(980px,100%);padding-bottom:32px}
+.catalog-book .book-binding{padding-right:0}
+.book-brand h1:focus{outline:none}
+.catalog-sheet{
+  position:relative;isolation:isolate;border-radius:inherit;padding:clamp(22px,4vw,49px);
+  background:var(--book-grain),radial-gradient(ellipse at 50% 24%,#fff2d1 0%,#f0dcb4 67%,#dfc395 100%);
+  box-shadow:inset 0 0 16px #9c6f3880;
+}
+.catalog-sheet::before{content:"";position:absolute;inset:10px;z-index:-1;border:1px solid #b28c587d;box-shadow:0 0 0 2px #f9edcd88;pointer-events:none}
+.catalog-choices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(12px,2vw,24px)}
+.catalog-choice{
+  --choice-wash:#dabaa1;--choice-ink:#684536;
+  position:relative;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(14px,3vmin,26px);
+  padding:clamp(20px,3.5vmin,35px) 14px clamp(16px,3vmin,27px);border:1px solid #a27f50;border-radius:3px;
+  color:var(--choice-ink);background:var(--book-grain),linear-gradient(160deg,#fff5db,var(--choice-wash));
+  box-shadow:inset 0 0 0 3px #fff1d4aa,inset 0 0 0 4px #b58b5b68,0 3px 0 #866540,0 6px 9px #5d43232b;
+}
+.catalog-choice[data-id="items"]{--choice-wash:#c4c99a;--choice-ink:#43583a}
+.catalog-choice[data-id="recipes"]{--choice-wash:#e2bd88;--choice-ink:#76482c}
+.catalog-choice img{display:block;width:clamp(92px,16vmin,150px);aspect-ratio:1;object-fit:contain;image-rendering:pixelated}
+.catalog-choice-label{display:flex;align-items:center;justify-content:center;gap:8px;width:78%;padding-top:10px;border-top:1px solid #9c774d77;font:700 clamp(20px,2.2vw,28px)/1.25 var(--book-serif)}
+.catalog-choice-label .book-icon{width:15px;height:15px}
+@media(hover:hover){.catalog-choice:hover{box-shadow:inset 0 0 0 3px #ffedc7,inset 0 0 0 5px #ab814b,0 3px 0 #775332,0 7px 10px #60432036}}
+.catalog-choice:active{transform:translateY(2px)}
+.catalog-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(10px,1.9vmin,17px);list-style:none;margin:0 auto;padding:0;max-width:720px}
+.catalog-slot{
+  display:grid;place-items:center;min-width:0;aspect-ratio:1;position:relative;border:1px solid #b09367;border-radius:2px;
+  background:var(--book-grain),linear-gradient(140deg,#fbebc7,#e7d1a7);
+  box-shadow:inset 0 0 0 3px #f7e8c6,inset 0 0 0 4px #b2935d7a,0 1px 2px #6b4a282a;
+}
+.catalog-slot img{display:block;width:75%;aspect-ratio:1;object-fit:contain;image-rendering:pixelated}
+.catalog-slot[aria-hidden="true"]{background:#c6a7750f;border-color:#b4976a75;box-shadow:inset 0 1px 3px #8c70451a}
+.book-empty-guests{color:#ebd7af}
+.book-cards-link{display:inline-flex;align-items:center;gap:5px;align-self:flex-start;padding:0 6px;color:#674724;text-decoration:underline;text-underline-offset:3px}
+.book-cards-link .book-icon{width:14px}
+@media(max-width:600px) and (orientation:portrait){
+  .catalog-book{padding-bottom:25px}
+  .catalog-choices{grid-template-columns:1fr;gap:13px}
+  .catalog-choice{flex-direction:row;justify-content:flex-start;gap:14px;padding:10px 14px}
+  .catalog-choice img{width:clamp(60px,19vw,90px)}
+  .catalog-choice-label{justify-content:space-between;flex:1;width:auto;border:0;padding:0 3px 0 0;font-size:22px}
+  .catalog-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .catalog-slot[aria-hidden="true"]:nth-child(n+5){display:none}
+}
+@media(orientation:landscape) and (max-height:500px){
+  .catalog-book{max-width:720px;padding-block:8px 16px}
+  .catalog-sheet{padding:14px 22px}
+  .catalog-sheet::before{inset:6px}
+  .catalog-choice{gap:5px;padding:8px}
+  .catalog-choice img{width:clamp(54px,16vh,80px)}
+  .catalog-choice-label{padding-top:5px;font-size:18px}
+  .catalog-grid{max-width:min(100%,120vh);gap:6px}
+  .catalog-slot[aria-hidden="true"]:nth-child(n+5){display:none}
+}
 @container(max-width:240px){
   .book-page-head,.book-folio{gap:4px}
   .book-stars .book-icon{width:14px;height:14px}
@@ -2758,17 +2812,21 @@ function viewBag(){
   return '<section class="bag-panel" aria-labelledby="bag-title"><h2 class="bag-title" id="bag-title">가방</h2>'
     +(rows.length?'<ul class="bag-items">'+rows.join('')+'</ul>':'<p class="bag-empty"><img src="img/menu/bag.webp" alt="">가방이 비어 있어요.</p>')+'</section>';
 }
-function viewGuide(){
-  const cards=registeredGuests().map(g=>guestFieldEntry(g,Boolean(g.guide)));
-  return cards.length?'<section class="field-guide" aria-label="도감">'+cards.join('')+'</section>':'';
-}
-
 /* Guestbook navigation is local to the guide tab. Discoveries and ratings come from the save. */
+const GUIDE_SECTIONS={
+  guests:{name:'손님',icon:'anonymous-guest'},
+  items:{name:'아이템',icon:'oakleaf-potion',entries:[
+    {art:'bag',name:'여행 가방'},{art:'chest',name:'보물상자'}
+  ]},
+  recipes:{name:'요리',icon:'wooden-cookbook',entries:[
+    {art:'mushroom-soup',name:'숲버섯 수프'}
+  ]}
+};
 const BOOKMARKS=[
   {id:'all',short:'전체',label:'전체 손님',icon:'book',color:'#845545'},
   {id:'forest',short:'네이처',label:'네이처 마을',icon:'leaf',color:'#526746'}
 ];
-let book=null;
+let guideSection='',book=null;
 function bookGuests(){
   return registeredGuests().filter(g=>g.guide&&(book.mark.id==='all'||g.village===book.mark.label));
 }
@@ -2776,16 +2834,67 @@ function bookIcon(name,filled=false){
   return '<svg class="book-icon'+(filled?' filled':'')+'" viewBox="0 0 24 24" aria-hidden="true" focusable="false">'
     +'<use href="#book-icon-'+name+'"></use></svg>';
 }
+function bookHeading(title,backAction='',backLabel='',actions=''){
+  const back=backAction?'<button type="button" class="book-home" data-act="'+backAction+'" aria-label="'+backLabel+'" title="'+backLabel+'">'+bookIcon('left')+'</button>':'';
+  return '<header class="book-mast"><div class="book-brand">'+back+'<h1 id="book-title" tabindex="-1">'+title+'</h1></div>'+actions+'</header>';
+}
+function bookBinding(content,marks=''){
+  return '<div class="book-binding">'+marks+'<i class="book-ribbon" aria-hidden="true"></i>'
+    +'<div class="book-cover"><i class="book-corner tl"></i><i class="book-corner tr"></i><i class="book-corner bl"></i><i class="book-corner br"></i>'
+    +'<div class="book-paper">'+content+'</div></div></div>';
+}
+function catalogImage(art,alt=''){
+  return '<img src="img/guestbook/catalog/'+art+'.webp" alt="'+esc(alt)+'" draggable="false">';
+}
+function guideChoices(){
+  const buttons=Object.entries(GUIDE_SECTIONS).map(([id,section])=>'<button type="button" class="catalog-choice" data-act="guide-open" data-id="'+id+'">'
+    +catalogImage(section.icon)+'<span class="catalog-choice-label">'+section.name+bookIcon('right')+'</span></button>');
+  return '<nav class="catalog-sheet catalog-choices" aria-label="도감 선택">'+buttons.join('')+'</nav>';
+}
+function catalogGallery(section){
+  const entries=section.entries.map(item=>'<li class="catalog-slot">'+catalogImage(item.art,item.name)+'</li>');
+  const emptySlots=Math.max(0,8-entries.length);
+  return '<div class="catalog-sheet catalog-album"><ul class="catalog-grid" aria-label="'+section.name+' 그림">'
+    +entries.join('')+'<li class="catalog-slot" aria-hidden="true"></li>'.repeat(emptySlots)+'</ul></div>';
+}
+function viewGuide(){
+  const section=GUIDE_SECTIONS[guideSection];
+  const heading=section?bookHeading(section.name+' 도감','guide-home','도감 선택으로 돌아가기'):bookHeading('모량여관 도감');
+  let content;
+  if(guideSection==='guests'){
+    const cards=registeredGuests().map(g=>guestFieldEntry(g,Boolean(g.guide)));
+    content='<div class="field-guide" aria-label="등록된 손님 카드">'+(cards.join('')||'<p class="book-empty-guests">아직 등록된 손님이 없어요.</p>')+'</div>';
+  }else{
+    content=bookBinding(section?catalogGallery(section):guideChoices());
+  }
+  return '<section class="guestbook catalog-book" aria-labelledby="book-title">'+heading+content+'</section>';
+}
+function openGuideSection(id){
+  if(tab!=='guide'||!Object.hasOwn(GUIDE_SECTIONS,id))return;
+  guideSection=id;book=null;
+  if(id==='guests'){
+    const first=registeredGuests().find(g=>g.guide);
+    book={mark:BOOKMARKS[0],guestId:first?.id,list:!first,fromCard:'',cardScroll:0};
+  }
+  render();$('#view').scrollTop=0;
+  (book?$('.book-spread'):$('#book-title')).focus({preventScroll:true});
+}
+function closeGuideSection(){
+  const previous=guideSection;
+  guideSection='';book=null;render();$('#view').scrollTop=0;
+  $('#view [data-act="guide-open"][data-id="'+previous+'"]')?.focus({preventScroll:true});
+}
+function showGuestCards(){
+  book=null;render();$('#view').scrollTop=0;
+  ($('#view .field-open')||$('#book-title')).focus({preventScroll:true});
+}
 function bookShell(){
   const marks=BOOKMARKS.map(m=>'<button type="button" class="book-mark" data-act="book-mark" data-id="'+m.id
     +'" style="--mark-color:'+m.color+'" aria-label="'+m.label+' 책갈피">'+bookIcon(m.icon)+m.short+'</button>').join('');
-  return '<section class="guestbook" aria-labelledby="book-title">'
-    +'<header class="book-mast"><div class="book-brand"><button type="button" class="book-home" data-act="book-close" aria-label="도감 카드로 돌아가기" title="도감 카드로 돌아가기">'
-    +bookIcon('left')+'</button><h1 id="book-title">손님 도감</h1></div>'
-    +'<button type="button" class="book-index" data-act="book-index">'+bookIcon('list')+'<span></span></button></header>'
-    +'<div class="book-binding"><nav class="book-marks" aria-label="마을별 책갈피">'+marks+'</nav><i class="book-ribbon" aria-hidden="true"></i>'
-    +'<div class="book-cover"><i class="book-corner tl"></i><i class="book-corner tr"></i><i class="book-corner bl"></i><i class="book-corner br"></i>'
-    +'<div class="book-paper"><div class="book-spread" role="region" tabindex="-1"></div></div></div></div>'
+  const index='<button type="button" class="book-index" data-act="book-index">'+bookIcon('list')+'<span></span></button>';
+  return '<section class="guestbook guest-records" aria-labelledby="book-title">'
+    +bookHeading('손님 도감','book-close',book.fromCard?'도감 카드로 돌아가기':'도감 선택으로 돌아가기',index)
+    +bookBinding('<div class="book-spread" role="region" tabindex="-1"></div>','<nav class="book-marks" aria-label="마을별 책갈피">'+marks+'</nav>')
     +'<nav class="book-pager" aria-label="도감 넘기기"><button type="button" class="book-flip" data-act="book-step" data-step="-1"></button>'
     +'<div class="book-counter" role="status" aria-live="polite" aria-atomic="true"><span class="book-category"></span><span aria-hidden="true">·</span>'
     +'<b class="book-count"></b><span class="book-sr"></span></div><button type="button" class="book-flip" data-act="book-step" data-step="1"></button></nav></section>';
@@ -2870,7 +2979,8 @@ function bookDetailPages(g){
 function bookIndexPages(guests){
   const left='<div class="book-page-head"><span class="book-folio">'+bookIcon('book')+' 모량여관</span></div>'
     +'<h2 class="book-list-title">손님 목록</h2><p class="book-list-info">'+book.mark.label+' · '+guests.length+'명</p>'
-    +'<div class="book-index-art" aria-hidden="true"></div>'+bookFolio(1);
+    +'<div class="book-index-art" aria-hidden="true"></div>'
+    +(guests.length?'<button type="button" class="book-cards-link" data-act="guest-cards">손님 카드 보기 '+bookIcon('right')+'</button>':'')+bookFolio(1);
   const entries=guests.map(g=>'<button type="button" class="book-entry" data-act="book-open" data-id="'+esc(g.id)+'">'
     +bookPortrait(g,'')+'<span><strong>'+esc(g.name)+'</strong><small>'+esc(g.village)+' · '+esc(g.occupation)+'</small></span>'+bookIcon('right')+'</button>').join('');
   const right='<div class="book-runhead">'+bookIcon('index')+'찾아보기</div><div class="book-entries">'
@@ -2933,7 +3043,7 @@ function drawBook(direction=0){
   lastSig=sigOf();
 }
 function openGuestbook(id){
-  if(tab!=='guide'||!registeredGuests().some(g=>g.id===id&&g.guide))return;
+  if(tab!=='guide'||guideSection!=='guests'||!registeredGuests().some(g=>g.id===id&&g.guide))return;
   if(book){
     if(!bookGuests().some(g=>g.id===id))return;
     book.guestId=id;book.list=false;drawBook(1);return;
@@ -2943,6 +3053,7 @@ function openGuestbook(id){
 }
 function closeGuestbook(){
   const {fromCard,cardScroll}=book;
+  if(!fromCard){closeGuideSection();return;}
   book=null;render();$('#view').scrollTop=cardScroll;
   $('#view .field-open[data-id="'+CSS.escape(fromCard)+'"]')?.focus({preventScroll:true});
 }
@@ -3117,6 +3228,7 @@ function sigOf(){
   if(tab==='inn'){const c=innCost(state.inn);return [state.inn,occupiedRooms(),state.guests.map(g=>g.id).join(','),state.gold>=c.gold,state.wood>=c.wood,state.ore>=c.ore].join('|');}
   if(tab==='quest')return state.inn+'|'+state.parties.map(p=>[p.running,p.members.join(','),p.zone,p.auto,p.last?p.last.t:0].join(':')).join('|');
   if(tab==='guide'){
+    if(guideSection!=='guests')return 'guide/'+guideSection;
     const journal=book&&!book.list?state.guestJournals[book.guestId]:null;
     return JSON.stringify([state.discovered.map(id=>[id,state.guestLevels[id],state.evolution[id],state.affinity[id]]),journal?.known,journal?.recent]);
   }
@@ -3125,10 +3237,10 @@ function sigOf(){
   return state.log.length+'|'+(state.log[0]?state.log[0].t:0);
 }
 function render(){
-  const view=$('#view'),reading=tab==='guide'&&book!==null;
-  view.classList.toggle('reading',reading);
-  if(reading){
-    if(!view.querySelector('.guestbook'))view.innerHTML=bookShell();
+  const view=$('#view');
+  view.classList.toggle('reading',tab==='guide');
+  if(tab==='guide'&&book){
+    if(!view.querySelector('.guest-records'))view.innerHTML=bookShell();
     drawBook();
   }else view.innerHTML=VIEWS[tab]();
   document.body.classList.toggle('home',tab==='inn');document.body.classList.toggle('page',tab!=='inn');
@@ -3208,7 +3320,7 @@ function gust(){
 }
 function setTab(t){
   if(!t||!TABS.some(([id])=>id===t))return;
-  book=null;tab=t;render();$('#view').scrollTop=0;
+  guideSection='';book=null;tab=t;render();$('#view').scrollTop=0;
 }
 function cyclesForWalk(distance,size){return Math.max(1,Math.round(distance/(size*.66)))+.5;}
 const guestWalks=[];
@@ -3352,6 +3464,9 @@ document.addEventListener('click',function(e){
   const act=b.dataset.act,i=+b.dataset.i,id=b.dataset.id;
   switch(act){
    case 'close':closeModal(true);break;
+   case 'guide-open':openGuideSection(id);break;
+   case 'guide-home':closeGuideSection();break;
+   case 'guest-cards':showGuestCards();break;
    case 'book-open':openGuestbook(id);break;
    case 'book-close':closeGuestbook();break;
    case 'book-mark':chooseBookmark(id);break;
@@ -3416,9 +3531,9 @@ document.addEventListener('keydown',e=>{
     }
     return;
   }
-  if(!book||e.altKey||e.ctrlKey||e.metaKey)return;
-  if(e.key==='Escape'){e.preventDefault();closeGuestbook();}
-  else if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
+  if(tab!=='guide'||!guideSection||e.altKey||e.ctrlKey||e.metaKey)return;
+  if(e.key==='Escape'){e.preventDefault();if(book)closeGuestbook();else closeGuideSection();}
+  else if(book&&(e.key==='ArrowLeft'||e.key==='ArrowRight')){
     e.preventDefault();
     const direction=e.key==='ArrowRight'?1:-1;
     if(document.activeElement?.closest('.book-portrait'))stepBookForm(direction);
