@@ -121,29 +121,29 @@ tutorial = game.load(JSON.stringify(tutorial));
 const checkoutWalks = [];
 game.advance(1, false, checkoutWalks);
 assert.deepEqual(checkoutWalks.map(w => [w.stay.characterId, w.entering]), [['dodoring', false]]);
-assert.deepEqual([tutorial.gold, tutorial.stats.earned, tutorial.dodoringLetter], [530, 30, 'unread']);
+assert.deepEqual([tutorial.gold, tutorial.stats.earned, tutorial.stats.guests, tutorial.dodoringLetter], [500, 0, 1, 'unread']);
 tutorial = game.load(JSON.stringify(tutorial));
-assert.deepEqual([tutorial.gold, tutorial.dodoringLetter], [530, 'unread']);
+assert.deepEqual([tutorial.gold, tutorial.dodoringLetter], [500, 'unread']);
 prepareReturn(tutorial, dodoring);
 assert.ok(game.checkIn(dodoring));
 const revisit = tutorial.guests[0].total;
 assert.ok(revisit >= 3 * hour && revisit <= 10 * hour);
 game.advance(revisit, true);
-assert.equal(tutorial.gold, 530 + Math.ceil(revisit / (10 * minute)) * 5);
+assert.equal(tutorial.gold, 500 + Math.ceil(revisit / (10 * minute)) * 5);
 
 // Migrate an overdue first booking and a pre-letter save whose first guest already left.
-const overdue = { ...single, guests: [{ ...stay, total: 6 * hour, left: 4 * hour }] };
+const overdue = { ...single, guests: [{ ...stay, total: 6 * hour, left: 4 * hour, serviceFees: 17 }] };
 delete overdue.dodoringLetter;
 let migratedLetter = game.load(JSON.stringify(overdue));
 assert.equal(migratedLetter.guests[0].left, 0);
 migratedLetter = game.load(JSON.stringify(migratedLetter));
 game.advance(1, true);
-assert.deepEqual([migratedLetter.gold, migratedLetter.dodoringLetter], [530, 'unread']);
-const alreadyLeft = { ...overdue, guests: [], gold: 30 };
+assert.deepEqual([migratedLetter.gold, migratedLetter.dodoringLetter], [500, 'unread']);
+const alreadyLeft = { ...overdue, guests: [], gold: 73 }; // Preserve previously earned money.
 migratedLetter = game.load(JSON.stringify(alreadyLeft));
-assert.deepEqual([migratedLetter.gold, migratedLetter.dodoringLetter], [530, 'unread']);
+assert.deepEqual([migratedLetter.gold, migratedLetter.dodoringLetter], [573, 'unread']);
 migratedLetter.dodoringLetter = 'read';
-assert.equal(game.load(JSON.stringify(migratedLetter)).gold, 530);
+assert.equal(game.load(JSON.stringify(migratedLetter)).gold, 573);
 
 // A long stay tracks the entire absence, even beyond the six-hour game simulation limit.
 const long = finishedOpening();

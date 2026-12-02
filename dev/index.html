@@ -628,21 +628,67 @@ body.in-bami-debut #world .drift,body.in-bami-debut #world .grass,body.in-bami-d
 .guest-notice-profile .book-village{margin:4px 0 8px;font:500 14px/1.4 Paperlogy,sans-serif}
 .guest-notice-profile p{font:14px/1.55 Paperlogy,sans-serif;word-break:keep-all;overflow-wrap:break-word}
 .guest-notice .btn{width:100%;background:#69462c;color:#fff1d2;border:1px solid #996e42;border-radius:2px}
-#layer.dodoring-letter{align-items:center;padding:max(12px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left))}
-.dodoring-letter .sheet{
-  width:min(100%,500px);max-height:100%;gap:0;padding:clamp(18px,4vmin,32px) clamp(20px,5vmin,40px);
-  border:1px solid #94734c;border-radius:3px;background:#f4e5c7 url(img/guestbook/paper.webp);color:#493321;
-  box-shadow:inset 0 0 0 4px #f3e2c3,inset 0 0 0 5px #c9ad83,0 12px 32px #1b0e0990;
+#layer.dodoring-letter{
+  align-items:center;padding:max(10px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));
 }
-.dodoring-letter h2{font:400 clamp(23px,4vmin,30px)/1.25 SignHeading,serif;color:#583b27}
-.letter-message{margin:14px 0;font:400 clamp(22px,4.3vmin,26px)/1.45 MemomentKkukkukk,serif;word-break:break-all;overflow-wrap:anywhere}
+.dodoring-letter .back{background:radial-gradient(ellipse at center,#21150f57,#18151085)}
+.dodoring-letter .sheet{
+  width:min(100%,564px);max-height:100%;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;
+  gap:12px 14px;padding:12px 12px 9px;border:0;border-radius:0;background:transparent;box-shadow:none;overscroll-behavior:contain;
+}
+.letter-stationery{grid-column:1/-1;position:relative;isolation:isolate;padding:6px 0 38px;filter:drop-shadow(0 8px 7px #22150b65)}
+.letter-envelope{
+  position:absolute;inset:30% 0 0;clip-path:polygon(0 31%,49% 0,51% 0,100% 31%,100% 100%,0 100%);
+  border:1px solid #84623d;background:url(img/guestbook/paper.webp),linear-gradient(110deg,#ba8e5a,#9b754e 48%,#c6a172);
+}
+.letter-paper{
+  position:relative;margin:0 clamp(12px,2.6vmin,21px);padding:clamp(18px,3.6vmin,31px) clamp(18px,4.7vmin,38px) clamp(26px,5vmin,40px);
+  color:#4b311f;border:1px solid #bda57f;transform:rotate(-.8deg);
+  background:url(img/guestbook/paper.webp),linear-gradient(180deg,transparent 53%,#a4804d13 55%,#fffae79c 55.4%,transparent 57%),linear-gradient(110deg,#f4e4c1,#fff3d9 40%,#f7e8c8 92%,#eddbb5);
+  box-shadow:1px 2px 4px #63432155,inset 0 0 16px #bc955825;
+}
+.letter-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:clamp(10px,2vmin,18px)}
+.letter-heading h2{font:400 clamp(25px,4vmin,32px)/1.25 MemomentKkukkukk,serif;color:#533822}
+.letter-stamp{
+  position:relative;flex:none;width:46px;height:52px;border:3px dotted #f5e7ca;
+  transform:rotate(7deg);background:#97a280;box-shadow:0 1px 2px #604b323b;
+}
+.letter-stamp::before{content:"";position:absolute;inset:3px;border:1px solid #6b7758;background:#bdc5a6 url(img/guests/dodoring/front.webp) center 36% / 118% auto no-repeat;image-rendering:pixelated;filter:sepia(.55)}
+.letter-stamp::after{content:"";position:absolute;right:57%;bottom:11%;width:39px;height:10px;border-block:1px solid #6473519c;transform:rotate(-13deg);background:linear-gradient(transparent 43%,#6473519c 43% 54%,transparent 54%)}
+.letter-message{font:400 clamp(20px,3.6vmin,26px)/1.48 MemomentKkukkukk,serif;word-break:break-all;overflow-wrap:anywhere}
 .letter-message p{margin:0;font:inherit;text-wrap:pretty}
-.letter-message p+p{margin-top:.45em}
-.letter-signature{text-align:right}
-.letter-reward{display:flex;justify-content:space-between;align-items:center;gap:12px;border-top:1px solid #baa17b;padding:12px 0;font:500 15px/1.4 Paperlogy,sans-serif}
-.letter-reward strong{display:inline-flex;align-items:center;gap:5px;color:#714312}
+.letter-message p+p{margin-top:.52em}
+.letter-message .letter-signature{margin-top:.65em;text-align:right}
+.letter-pocket{
+  position:absolute;inset:auto 0 0;height:clamp(65px,11vmin,88px);pointer-events:none;
+  filter:drop-shadow(0 -1px 1px #66442366);
+}
+.letter-pocket::before,.letter-pocket::after{content:"";position:absolute;inset:0}
+.letter-pocket::before{
+  clip-path:polygon(0 0,50% 64%,100% 0,100% 100%,0 100%);
+  background:url(img/guestbook/paper.webp),linear-gradient(100deg,#d6b786,#c7a06e 49.7%,#e1c294 50%,#cba676);
+}
+.letter-pocket::after{clip-path:polygon(0 100%,50% 54%,100% 100%);background:url(img/guestbook/paper.webp),linear-gradient(#edd2a4,#ddbd8e);border-bottom:2px solid #a78256}
+.letter-wax{
+  position:absolute;z-index:1;left:50%;bottom:5%;transform:translateX(-50%) rotate(-10deg);display:grid;place-items:center;width:43px;height:40px;
+  border:1px solid #732e28;border-radius:47% 53% 44% 56% / 55% 46% 54% 45%;
+  color:#edab88;background:radial-gradient(ellipse at 40% 32%,#b65743,#984032 65%,#773126);
+  box-shadow:inset 1px 2px 2px #d47b5d,inset -2px -3px 2px #712d25,0 2px 2px #5d372c80;
+}
+.letter-wax::before{content:"";position:absolute;inset:5px;border:1px solid #772f25;border-radius:50%;box-shadow:0 1px 0 #d88062,inset 0 1px 0 #d88062}
+.letter-wax .book-icon{width:22px;height:22px;filter:drop-shadow(0 -1px 0 #6d2c22)}
+.letter-reward{display:flex;align-items:center;flex-wrap:wrap;gap:4px 10px;justify-self:start;padding:6px 12px;border:1px solid #92785a;border-radius:3px;background:#35271e;color:#efe0c5;font:400 13px/1.4 Paperlogy,sans-serif}
+.letter-reward strong{display:inline-flex;align-items:center;gap:4px;color:#ffda84;font-size:16px}
 .letter-reward svg{width:18px;height:18px;flex:none}
-.dodoring-letter .btn{width:100%;min-height:44px;background:#68472e;border:1px solid #805737;border-radius:3px;color:#fff3d7}
+.dodoring-letter .btn{min-height:44px;padding:0 18px;border:1px solid #b6946b;border-radius:3px;color:#fff1d5;background:#4e3729;font:500 15px Paperlogy,sans-serif;box-shadow:inset 0 1px 0 #795a40}
+@media(max-height:460px){
+  .dodoring-letter .sheet{gap:6px 12px;padding-block:5px;width:min(100%,540px)}
+  .letter-stationery{padding-bottom:25px}
+  .letter-paper{padding-block:10px 17px}
+  .letter-heading{margin-bottom:4px}.letter-stamp{width:30px;height:33px}
+  .letter-message{font-size:20px;line-height:1.32}.letter-message p+p{margin-top:.3em}
+  .letter-pocket{height:46px}.letter-wax{width:30px;height:28px}.letter-wax .book-icon{width:16px;height:16px}
+}
 /* Wood rail and brass nameplates use the navigation artwork at native pixel scale. */
 .opening-speech{
   --portrait:clamp(154px,27vmin,240px);--rail-left:calc(var(--portrait) * .37);
@@ -1488,8 +1534,12 @@ function serve(g){
     }
     state.food=Math.max(0,state.food-g.food);
   }
-  state.gold+=fees;state.stats.earned+=fees;
   state.stats.guests++;
+  if(g.characterId==='dodoring'&&state.dodoringLetter==='staying'){
+    deliverDodoringLetter(state);
+    return;
+  }
+  state.gold+=fees;state.stats.earned+=fees;
   if(!usedRoom)return;
   if(g.tier>=2&&Math.random()<0.0008*(g.tier-1)){
     const fake={fx:0};void fake;
@@ -1510,7 +1560,6 @@ function finishVisits(walks){
     state.guests.splice(i,1);
     walks?.push({stay,entering:false});
     serve(stay);
-    if(stay.characterId==='dodoring'&&state.dodoringLetter==='staying')deliverDodoringLetter(state);
     startGuestTrip(GUESTS.find(guest=>guest.id===stay.characterId));
   }
 }
@@ -1699,7 +1748,7 @@ function restoreStays(s){
     if(firstRoom)total=DODORING_FIRST_STAY_MS;
     else if(!serviceOnly&&stay.extraRolls==null)total=Math.max(5*60000,Math.min(12*3600000,total));
     const elapsed=Math.max(0,stay.total-stay.left);
-    // An overdue first stay still needs to check out, settle its bill and deliver the letter.
+    // An overdue first stay still needs to check out and deliver the investment.
     if(elapsed>=total&&!betweenServices&&!firstRoom)continue;
     const id=Number.isSafeInteger(stay.id)&&stay.id>0&&!s.guests.some(g=>g.id===stay.id)?stay.id:s.gid;
     const seed=Number.isSafeInteger(stay.seed)&&stay.seed>=0?stay.seed:0;
@@ -2606,16 +2655,18 @@ function showDodoringLetter(){
   const layer=$('#layer');
   if(state.dodoringLetter!=='unread'||!layer.hidden||openingGuest||state.newGuestNotice||document.hidden)return;
   if(guestWalks.some(walk=>!walk.entering&&walk.characterId==='dodoring'))return;
-  openModal('<h2 id="dodoring-letter-title">도도링의 편지</h2>'
+  openModal('<div class="letter-stationery"><div class="letter-envelope" aria-hidden="true"></div>'
+    +'<article class="letter-paper"><header class="letter-heading"><h2>여관 주인님께</h2><span class="letter-stamp" aria-hidden="true"></span></header>'
     +'<div class="letter-message"><p>아직 개선할 점도 많고 완벽하지 않지만 미래가 기대되는 여관이군요.</p>'
     +'<p>홍보는 걱정하지 마세요.</p><p>그리고 초기 투자자인 저를 잊지 말아주세요</p>'
-    +'<p class="letter-signature">- 도도링</p></div>'
+    +'<p class="letter-signature">- 도도링</p></div></article>'
+    +'<div class="letter-pocket" aria-hidden="true"><span class="letter-wax">'+bookIcon('leaf')+'</span></div></div>'
     +'<div class="letter-reward"><span>튜토리얼 보상</span><strong>'+ICO.gold+'+'+DODORING_TUTORIAL_GOLD+'골드</strong></div>');
   layer.classList.add('dodoring-letter');
-  layer.querySelector('.sheet').setAttribute('aria-labelledby','dodoring-letter-title');
+  layer.querySelector('.sheet').setAttribute('aria-label','도도링의 편지');
   $('#app').inert=true;$('#world').inert=true;
   const button=layer.querySelector('button[data-act="close"]');
-  button.textContent='확인';button.focus({preventScroll:true});
+  button.textContent='편지 접기';button.focus({preventScroll:true});
 }
 function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('show');clearTimeout(toast._t);toast._t=setTimeout(()=>e.classList.remove('show'),2200);}
 function membersModal(i){
