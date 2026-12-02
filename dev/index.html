@@ -346,7 +346,7 @@ button.back{width:100%;height:100%;touch-action:manipulation}
 .board-map{position:absolute;inset:0;display:flex;overflow:auto;overscroll-behavior:contain;scrollbar-width:none;container-type:size;touch-action:pan-x pan-y pinch-zoom;cursor:grab}
 .board-map::-webkit-scrollbar{display:none}
 .board-map.dragging{cursor:grabbing}
-/* The clouds are the bottom layer. Only discovered terrain is painted over them. */
+/* The eastern forest and visible places are painted over the cloud layer. */
 .atlas-surface{position:relative;flex:none;margin:auto;width:max(100cqw,200cqh);aspect-ratio:2;background:#cccdbd url(img/village/clouds.webp) center/100% 100% no-repeat;image-rendering:pixelated;user-select:none;-webkit-user-select:none}
 .board-map.overview{background:#4b3829 url(img/guestbook/oak.webp) center/360px;cursor:default}
 .board-map.overview .atlas-surface{width:min(100cqw,200cqh)}
@@ -1067,6 +1067,22 @@ const GUESTS=[
   lodging:{level:1,weight:1,tier:0,food:0}}
 ];
 // Reveal boundaries use the supplied atlas's 900 × 450 layout coordinates.
+// Follow the western tree line from north to south, then close along the eastern map edge.
+const ATLAS_FOREST_AREA=`M543 0
+  Q548 7 555 11 Q560 12 560 20 Q567 20 569 25 Q579 27 574 35 Q568 41 576 47
+  Q578 50 572 53 Q568 55 566 64 Q567 70 561 72 Q553 71 550 77 Q542 79 544 85
+  Q542 90 549 93 Q554 94 553 100 Q558 105 553 110 Q550 114 537 113 Q529 114 531 123
+  Q533 129 529 133 Q532 137 538 137 Q548 141 545 147 Q540 154 548 157 Q552 158 558 157
+  Q560 163 566 162 Q577 164 571 170 Q563 172 563 179 Q558 181 554 180 Q548 183 553 191
+  Q544 195 551 201 Q555 203 550 207 Q542 212 553 215 Q560 216 565 223
+  Q556 226 560 232 Q564 236 578 237 Q572 243 560 246 Q559 252 554 257
+  Q552 261 547 266 Q545 272 553 272 Q550 279 545 284 Q540 286 539 293
+  Q534 297 539 303 Q541 306 537 310 Q535 314 544 315 Q542 322 548 325
+  Q555 328 558 334 Q556 340 550 341 Q544 344 546 352 Q535 352 532 359
+  Q533 364 530 368 Q526 375 535 378 Q543 379 546 385 Q549 390 540 393
+  Q535 397 536 400 Q531 402 536 406 Q536 411 526 411 Q523 416 517 414
+  Q511 415 512 421 Q508 425 514 430 Q514 435 505 434 Q499 438 494 436
+  Q488 436 487 442 Q484 447 484 450 H900 V0 Z`;
 const ATLAS_PLACES=[
   {id:'inn',name:'모량여관',x:592,y:236,initial:true,
    area:'M548 229 Q552 221 559 225 Q559 218 568 218 Q573 211 579 215 Q585 204 592 211 Q601 205 605 213 Q616 209 616 219 Q626 220 620 228 Q632 235 620 241 Q626 250 615 253 Q612 263 603 257 Q595 267 588 258 Q583 263 575 257 Q564 264 560 254 Q549 259 550 249 Q541 249 545 240 Q537 234 548 229 Z'},
@@ -2617,7 +2633,7 @@ function worldMapPage(back,title,close){
   return '<header class="atlas-toolbar"><div class="atlas-heading">'+back+title+'</div><div class="atlas-actions">'
     +'<button type="button" class="atlas-fit" aria-pressed="false">전체 보기</button>'+close+'</div></header>'
     +'<div class="board-map" tabindex="0" role="region" aria-label="세계지도 이동"><div class="atlas-surface">'
-    +'<img src="img/village/map.webp" alt="" hidden><canvas width="768" height="384" role="img" aria-label="구름 사이로 드러난 지역"></canvas>'
+    +'<img src="img/village/map.webp" alt="" hidden><canvas width="768" height="384" role="img" aria-label="모량여관에서 동쪽의 미지의 모험 숲으로 이어지는 길"></canvas>'
     +'<div class="atlas-marks" role="list" aria-label="지도에 표시된 장소"></div></div></div>';
 }
 function paintAtlasTerrain(view,places){
@@ -2628,6 +2644,7 @@ function paintAtlasTerrain(view,places){
   ctx.save();
   ctx.scale(canvas.width/900,canvas.height/450);
   ctx.fillStyle='#fff';ctx.shadowColor='#fff';ctx.shadowBlur=5;
+  ctx.fill(new Path2D(ATLAS_FOREST_AREA));
   for(const place of places)ctx.fill(new Path2D(place.area));
   ctx.shadowBlur=0;ctx.shadowColor='transparent';
   ctx.globalCompositeOperation='source-in';
