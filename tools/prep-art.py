@@ -1,9 +1,10 @@
 # 사용법: python -I tools/prep-art.py --check art   (재료 검사만)
 #        python -I tools/prep-art.py art           (검사 후 img/ 에 게임용 파일 만들고 index.html 의 WORLD DATA 갱신)
 #        python -I tools/prep-art.py --dev-guests art  (개발판 손님 그림과 공통 기분 말풍선 갱신)
-#        python -I tools/prep-art.py --dev-guestbook art  (개발판 도감 종이, 삽화, 진화 초상화 갱신)
+#        python -I tools/prep-art.py --dev-guestbook art  (개발판 도감 종이, 분류·수집 그림, 손님 초상화 갱신)
 #        python -I tools/prep-art.py --dev-menu art  (개발판 가방 아이콘과 튜토리얼 손 그림 갱신)
 #        python -I tools/prep-art.py --dev-sign art  (개발판 공사 표지판 갱신)
+#        python -I tools/prep-art.py --dev-village-board art  (마을 게시판, 공사 자재·효과와 세계지도 갱신)
 # 사용자 그림은 2배 픽셀(2x2)이라 NEAREST 로 절반 크기(세계 좌표 1px)로 줄여 저장한다.
 # 배치 파일(JSON)에서는 그림 위치·칸 크기·기준점·그리는 순서만 쓴다. 시간·속도·경로 같은 시스템 값은 쓰지 않는다.
 import sys, os, json
@@ -182,6 +183,12 @@ def prepare_guestbook(art, check_only):
             images[target] = image.convert('RGBA')
         if source.parent != root:
             portraits.setdefault(source.parent.name, {})[source.stem] = target.as_posix()
+    for name in ('anonymous-guest', 'oakleaf-potion', 'wooden-cookbook', 'bag', 'chest', 'mushroom-soup'):
+        source = root / 'catalog' / f'{name}.png'
+        with Image.open(source) as image:
+            if image.mode != 'RGBA' or image.width != image.height or image.getchannel('A').getextrema() != (0, 255) or not is_2x(image):
+                sys.exit(f'{source}은 투명한 정사각형 2배 픽셀 그림이어야 해요')
+            images[Path('img/guestbook/catalog') / f'{name}.webp'] = half(image)
     if check_only:
         return
 
@@ -230,10 +237,57 @@ def prepare_build_sign(art, check_only):
             sign.thumbnail((264, 168), Image.Resampling.LANCZOS)
             save(sign, Path('dev/img/build-sign.webp'))
 
+def prepare_village_board(art, check_only):
+    out = Path('dev/img/village')
+    sources = [('town-hall-bulletin-board-large', 'board', (1024, 896)),
+               ('bulletin-window-frame', 'frame', (1024, 512)), ('world-map', 'map', (1536, 768))]
+    for filename, name, size in sources:
+        path = Path(art) / 'notice' / f'{filename}.png'
+        with Image.open(path) as original:
+            art_image = original.convert('RGBA')
+            native = half(art_image)
+            alpha = (255, 255) if name == 'map' else (0, 255)
+            if art_image.size != size or art_image.getchannel('A').getextrema() != alpha:
+                sys.exit(f'{path}의 크기나 투명도를 확인해 주세요')
+            if native.resize(size, Image.Resampling.NEAREST).tobytes() != art_image.tobytes():
+                sys.exit(f'{path}은 정확한 2배 픽셀 그림이어야 해요')
+            if not check_only:
+                save(native.crop(native.getchannel('A').getbbox()), out / f'{name}.webp')
+                if name == 'board':
+                    # All three clickable notices share the paper positions in this close-up.
+                    save(native.crop((60, 118, 452, 340)).convert('RGB'), out / 'notices.webp')
+    clouds = Path(art) / 'notice' / 'world-map-clouds.png'
+    with Image.open(clouds) as source:
+        if source.width < 768 or source.height < 384 or source.convert('RGBA').getchannel('A').getextrema() != (255, 255):
+            sys.exit(f'{clouds}은 지도 전체를 덮을 수 있는 불투명한 구름 그림이어야 해요')
+        if not check_only:
+            save(source.convert('RGB').resize((768, 384), Image.Resampling.BOX), out / 'clouds.webp')
+    with Image.open(Path(art) / 'notice' / 'bulletin-construction-pile.png') as pile:
+        if pile.mode != 'RGBA' or pile.getchannel('A').getextrema() != (0, 255):
+            sys.exit('게시판 건설 자재는 배경이 투명해야 해요')
+        if not check_only:
+            pile.thumbnail((240, 160), Image.Resampling.NEAREST)
+            save(pile, out / 'pile.webp')
+    for side in ('back', 'front'):
+        path = Path(art) / 'notice' / f'construction-portal-{side}-sheet.png'
+        with Image.open(path) as sheet:
+            if sheet.size != (2560, 1280) or sheet.mode != 'RGBA' or not is_2x(sheet):
+                sys.exit(f'{path}의 4×4 프레임과 2배 픽셀을 확인해 주세요')
+            if not check_only:
+                native = half(sheet)
+                strip = Image.new('RGBA', (320, 16 * 160))
+                for i in range(16):
+                    x, y = i % 4 * 320, i // 4 * 160
+                    strip.paste(native.crop((x, y, x + 320, y + 160)), (0, i * 160))
+                save(strip, out / f'portal-{side}.webp')
+
 def main():
     args = [a for a in sys.argv[1:] if not a.startswith('--')]
     check_only = '--check' in sys.argv
     art = args[0] if args else 'art'
+    if '--dev-village-board' in sys.argv:
+        prepare_village_board(art, check_only)
+        return
     if '--dev-sign' in sys.argv:
         prepare_build_sign(art, check_only)
         return
@@ -263,6 +317,7 @@ def main():
     if (Path(art) / 'menu').is_dir():
         prepare_dev_menu(art, check_only)
     prepare_build_sign(art, check_only)
+    prepare_village_board(art, check_only)
     print('재료 검사 통과')
     if check_only: return
     write_dev_guests(guests, guest_images)

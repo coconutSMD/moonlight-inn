@@ -11,8 +11,8 @@ let draws = 0;
 let queuedRolls = [];
 math.random = () => { draws++; return queuedRolls.length ? queuedRolls.shift() : roll; };
 const game = new Function('Math', logic + `
-  return { GUESTS, GUEST_ADVENTURES, GUEST_ADVENTURE_RULES, GUEST_VISIT_RANK_WEIGHTS, GUEST_LEVEL_COSTS, INN_SERVICES, LODGING_SERVICE, formatTripReport,
-    checkIn, spawnGuest, extraServiceChance, serviceMood, completeGuestIntroduction, startGuestTrip, occupiedRooms, upgradeInn, BAMI_CUES, finishBamiDebut, advance, formatElapsedTime, formatTripTime, activitiesFor, stayActivityAt,
+  return { GUESTS, GUEST_ADVENTURES, GUEST_ADVENTURE_RULES, GUEST_VISIT_RANK_WEIGHTS, GUEST_LEVEL_COSTS, INN_SERVICES, LODGING_SERVICE, formatTripReport, ATLAS_PLACES, visibleAtlasPlaces,
+    checkIn, spawnGuest, extraServiceChance, serviceMood, completeGuestIntroduction, startGuestTrip, occupiedRooms, upgradeInn, startBoardConstruction, BAMI_CUES, finishBamiDebut, advance, formatElapsedTime, formatTripTime, activitiesFor, stayActivityAt,
     start() { state = newState(); return state; },
     load(raw) { state = parseSave(raw); return state; }
   };`)(math);
@@ -37,7 +37,8 @@ function finishedOpening(level = 1) {
   return state;
 }
 function spawnRoom(rank = roll, member = roll) {
-  queuedRolls = [rank, member, 0];
+  queuedRolls = [rank, member];
+  if (game.INN_SERVICES.length) queuedRolls.push(0);
   return game.spawnGuest();
 }
 function firstRoom(guest) { game.completeGuestIntroduction(guest, game.LODGING_SERVICE); }
@@ -178,6 +179,50 @@ game.advance(1, true);
 assert.equal(long.guests.length, 0);
 assert.equal(long.stats.guests, 1);
 assert.equal(long.gold, 300);
+
+// Follow both F guests from the level-two meeting with no extra services at the inn.
+const configuredServices = game.INN_SERVICES.splice(0);
+roll = .99; // Previously both returning guests would choose a service and wait forever.
+const roomsOnly = finishedOpening();
+firstRoom(dodoring);
+game.advance(hour, true);
+roomsOnly.dodoringLetter = 'read';
+assert.ok(game.upgradeInn());
+game.advance(minute, true);
+game.finishBamiDebut();
+const afterMeeting = JSON.stringify(roomsOnly);
+const firstReturn = Math.min(...[dodoring, bami].map(guest => roomsOnly.guestJournals[guest.id].trip.leftMs));
+game.advance(firstReturn - 1, true);
+assert.equal(game.occupiedRooms(), 0);
+const returnWalks = [];
+game.advance(20000, false, returnWalks);
+assert.deepEqual(roomsOnly.guests.map(g => g.characterId), [dodoring.id]);
+assert.ok(roomsOnly.guestJournals.bami.trip.leftMs > 0);
+game.advance(minute, false, returnWalks);
+assert.deepEqual(returnWalks.map(w => [w.stay.characterId, w.entering]), [[dodoring.id, true], [bami.id, true]]);
+assert.equal(game.occupiedRooms(), 2);
+assert.deepEqual(roomsOnly.guestWorld.waiting, []);
+
+// An existing save can already have both visitors in the impossible service queue.
+const oldQueue = game.load(afterMeeting);
+oldQueue.nextGuest = Number.MAX_SAFE_INTEGER;
+game.advance(hour, true);
+const queueOrder = [bami.id, dodoring.id];
+oldQueue.guestWorld.waiting = queueOrder.map(id => ({id, kind:'service'}));
+const recovered = game.load(JSON.stringify(oldQueue));
+game.advance(1000, false);
+assert.deepEqual(recovered.guests.map(g => g.characterId), queueOrder);
+assert.equal(game.occupiedRooms(), 2);
+assert.deepEqual(recovered.guestWorld.waiting, []);
+const reopened = game.load(JSON.stringify(recovered));
+game.advance(1000, true);
+for (const id of queueOrder) {
+  const completed = oldQueue.guestJournals[id], returned = reopened.guestJournals[id];
+  assert.deepEqual(returned.recent.map(trip => trip.name), [completed.trip.name]);
+  assert.equal(returned.xp, completed.xp);
+  assert.deepEqual(returned.items, completed.items);
+}
+game.INN_SERVICES.push(...configuredServices);
 
 // Both F guests have the same weight once their individual events and journeys are complete.
 for (const [value, expected] of [[0, dodoring], [0.4999, dodoring], [0.5, bami], [0.9999, bami]]) {
@@ -362,7 +407,9 @@ for (const [rarity, gradeRoll, name, rewardRolls, expected] of [
   assert.deepEqual(state.guestLevels, { dodoring: 2, bami: 1 });
   assert.equal(game.checkIn(dodoring), true);
   const [record] = state.guestJournals.dodoring.recent;
-  assert.equal(game.formatTripReport(record), name + '(' + rarity + ') - ' + expected);
+  const title = name + '(' + rarity + ')';
+  assert.equal(game.formatTripReport(record), title + ' - ' + expected);
+  assert.deepEqual(game.formatTripReport(record, undefined, (place, result) => [place, result]), [title, expected]);
 }
 
 // A saved guest waiting for a retired grade can set off as soon as the next visit check runs.
@@ -605,7 +652,9 @@ for (const metadata of [{}, { placeId: 'b1', rarity: '레전드' }]) {
   const loaded = game.load(JSON.stringify(old));
   assert.deepEqual(loaded.guestJournals.dodoring.trip, oldTrip);
   assert.deepEqual(loaded.guestJournals.dodoring.recent, [priorRecord]);
-  assert.equal(game.formatTripReport(priorRecord), '이전 모험' + (metadata.rarity ? '(레전드)' : ''));
+  const title = '이전 모험' + (metadata.rarity ? '(레전드)' : '');
+  assert.equal(game.formatTripReport(priorRecord), title);
+  assert.deepEqual(game.formatTripReport(priorRecord, undefined, (place, result) => [place, result]), [title, '']);
   game.advance(minute, false);
   assert.equal(loaded.guestJournals.dodoring.xp, 8);
   assert.deepEqual(loaded.guestJournals.dodoring.items, { gold: 9 });
@@ -640,8 +689,12 @@ const outing = {
 };
 const lockedTrip = { ...outing, id: 'test-locked', requires: ['place:test'] };
 const eventTrip = { ...outing, id: 'test-event', rank: 'test-other', event: s => s.guestWorld.unlocks.includes('country:test') };
+game.ATLAS_PLACES.push({ id: 'test', name: '검사용 마을', x: 130, y: 85, area: 'M120 80h20v10h-20z' });
 game.GUEST_ADVENTURES.push(lockedTrip, { ...outing, id: 'wrong-rank', rank: 'test-other' }, eventTrip, outing);
 let journey = quietInn();
+assert.deepEqual(game.visibleAtlasPlaces(journey).map(p => p.name), ['모량여관', '네이처 마을']);
+const otherUnlocks = { ...journey, guestWorld: { ...journey.guestWorld, unlocks: ['place:test', 'guest:test'] } };
+assert.deepEqual(game.visibleAtlasPlaces(otherUnlocks).map(p => p.id), ['inn', 'nature']);
 assert.equal(game.checkIn(invitee), false);
 firstRoom(dodoring);
 game.advance(journey.guests[0].left, false);
@@ -680,17 +733,23 @@ assert.deepEqual(journey.guestJournals.dodoring.items, { gold: 5, souvenir: 1 })
 assert.equal(journey.gold, roomIncome + 3);
 assert.deepEqual(journey.guestWorld.items, { souvenir: 1 });
 assert.deepEqual(journey.guestWorld.unlocks, ['country:test', 'place:test', 'guest:test-companion']);
+assert.deepEqual(game.visibleAtlasPlaces(journey).map(p => p.id), ['inn', 'nature', 'test']);
 assert.deepEqual(journey.guests.map(g => g.characterId), ['dodoring']);
 assert.deepEqual(journey.guestWorld.invitations, [invitee.id]);
 journey = game.load(JSON.stringify(journey));
+assert.deepEqual(game.visibleAtlasPlaces(journey).map(p => p.id), ['inn', 'nature', 'test']);
+game.ATLAS_PLACES.pop();
 assert.equal(game.checkIn(dodoring), false);
 assert.equal(journey.gold, roomIncome + 3);
 game.advance(journey.guests[0].left, false);
 assert.equal(journey.guestJournals.dodoring.trip.id, eventTrip.id);
+assert.equal(game.spawnGuest(), true); // Bami finished her trip while Dodoring was staying.
+assert.deepEqual(journey.guests.map(g => g.characterId), [bami.id]);
 assert.equal(game.spawnGuest(), false);
 assert.equal(journey.discovered.includes(invitee.id), false);
 game.startGuestTrip(invitee);
 assert.equal(journey.guestJournals[invitee.id].trip, null);
+game.advance(journey.guests[0].left, true);
 firstRoom(invitee); // The companion's own event has now finished.
 assert.deepEqual(journey.guests.map(g => g.characterId), [invitee.id]);
 assert.deepEqual(journey.guestWorld.invitations, []);
@@ -897,6 +956,43 @@ game.finishBamiDebut();
 migrated.newGuestNotice = '';
 migrated = load(migrated);
 assert.deepEqual([migrated.bamiCue, migrated.newGuestNotice, migrated.discovered.filter(id=>id===bami.id).length], ['', '', 1]);
+
+// The bulletin board has its own purchase and deadline, including on pre-construction saves.
+const lockedSite = hotel(1);
+lockedSite.gold = 800;
+assert.equal(game.startBoardConstruction(), false);
+assert.equal(game.upgradeInn(), true);
+game.advance(minute, false);
+assert.equal(lockedSite.gold, 300);
+assert.equal(game.startBoardConstruction(), false); // Bami owns the scene.
+game.finishBamiDebut();
+const oldSite = hotel(2);
+oldSite.gold = 299;
+delete oldSite.boardBuilt;
+delete oldSite.boardBuildEnd;
+let site = load(oldSite);
+assert.deepEqual([site.boardBuilt, site.boardBuildEnd], [false, 0]);
+assert.equal(game.startBoardConstruction(), false);
+assert.equal(site.gold, 299);
+site.gold = 300;
+assert.equal(game.startBoardConstruction(), true);
+assert.deepEqual([site.gold, site.boardBuildEnd - site.t, site.buildEnd], [0, hour, 0]);
+site.gold = 350;
+assert.equal(game.startBoardConstruction(), false);
+const paidSite = JSON.stringify(site);
+game.advance(35 * minute, false);
+site = load(site);
+assert.equal(site.boardBuildEnd - site.t, 25 * minute);
+game.advance(25 * minute - 1, true);
+assert.equal(site.boardBuilt, false);
+game.advance(1, false);
+site = load(site);
+assert.deepEqual([site.boardBuilt, site.boardBuildEnd, site.inn, site.gold], [true, 0, 2, 350]);
+assert.equal(game.startBoardConstruction(), false);
+site = game.load(paidSite);
+game.advance(12 * hour, true);
+assert.deepEqual([site.boardBuilt, site.boardBuildEnd, site.gold], [true, 0, 350]);
+assert.equal(site.log.filter(entry => entry.text === '마을 게시판이 완공됐어요.').length, 1);
 
 // Round the whole room stay once and collect only at checkout, even across reloads.
 const durationRollFor = minutes => (minutes - 180 + .5) / 421;
