@@ -339,11 +339,16 @@ for (const [rarity, places] of Object.entries(newDestinations)) {
     }
   }
 }
-for (const [rarity, gradeRoll, name, lootRolls, expected] of [
-  ['일반', 0, '숲길 청소', [0, .99], '나뭇가지, 골드 30원을 획득했다.'],
-  ['희귀', .68, '지친 모험가 물과 음식 사다주기', [0, .5, .99], '골드 300원을 획득했다.'],
-  ['레어', .90, '입구에 있는 강아지 돌봐주기', [0, 0, .99], '뼈다귀 2개, 골드 100원을 획득했다.'],
-  ['고급', .99, '길 구멍 메우기', [.4, .4, .72, .99], '자갈돌 2개, 밧줄, 골드 200원을 획득했다.']
+for (const [rarity, gradeRoll, name, rewardRolls, expected] of [
+  ['일반', 0, '숲길 청소', [.99, 0, .99], '나뭇가지, 골드 30원을 획득했다.'],
+  ['일반', 0, '모험가 배웅하기', [0, .5], '골드 50원을 획득했다.'],
+  ['희귀', .68, '지친 모험가 물과 음식 사다주기', [.99, .5], '골드 100원을 획득했다.'],
+  ['희귀', .68, '새로 온 모험가 길 안내하기', [0, .5], '골드 100원을 획득했다.'],
+  ['레어', .90, '영웅들의 이야기를 들어주기', [.99, .5], '골드 200원을 획득했다.'],
+  ['레어', .90, '모험을 마친 파티 사진찍어주기', [.99, .99, .99, .99], '가죽 2개, 골드 150원을 획득했다.'],
+  ['레어', .90, '입구에 있는 강아지 돌봐주기', [.99, 0, 0, .99], '뼈다귀 2개, 골드 100원을 획득했다.'],
+  ['고급', .99, '길 구멍 메우기', [.99, .4, .4, .72, .99], '자갈돌 2개, 밧줄, 골드 200원을 획득했다.'],
+  ['고급', .99, '현장체험학습 온 아이들 가이드하기', [.99, 0, 0, .5, .99], '나뭇가지, 돌멩이, 밧줄, 골드 300원을 획득했다.']
 ]) {
   const places = game.GUEST_ADVENTURES.filter(route => route.rank === 'F' && route.rarity === rarity);
   const index = places.findIndex(route => route.placeName === name);
@@ -351,8 +356,9 @@ for (const [rarity, gradeRoll, name, lootRolls, expected] of [
   const state = quietInn();
   const trip = depart(dodoring, [gradeRoll, (index + .5) / places.length, 0], state);
   assert.equal(trip.placeName, name);
-  queuedRolls = [.99, ...lootRolls];
+  queuedRolls = rewardRolls.slice();
   game.advance(trip.durationMs, true);
+  assert.deepEqual(queuedRolls, [], name);
   assert.deepEqual(state.guestLevels, { dodoring: 2, bami: 1 });
   assert.equal(game.checkIn(dodoring), true);
   const [record] = state.guestJournals.dodoring.recent;
@@ -417,7 +423,7 @@ for (const [ms, text] of [[15000, '1분 미만'], [42 * minute, '42분'], [hour,
   assert.equal(game.formatTripTime(ms), text);
 }
 
-// Rank selects rarity first. At completion, each grade supplies its own number of independent item draws.
+// Rank selects rarity first. Each item grade rolls its own number of reward slots at completion.
 const tiers = [
   ['일반', 58, 15, 150, {}, { 일반: 2 }],
   ['희귀', 25, 30, 200, {}, { 일반: 3 }],
@@ -486,14 +492,14 @@ const unlocked = quietInn();
 unlocked.guestWorld.unlocks.push('place:locked');
 assert.equal(depart(bami, [0, .999999, 0], unlocked).placeId, 'locked1');
 
-// Each slot chooses from this adventure and item grade. Gold and ordinary items may both repeat.
+// Items can repeat. After the first gold bundle the remaining slots use only item weights.
 firstPlace.placeName = '모험지이름';
 firstPlace.loot = { 일반: [{ id: 'item-a', name: '아이템a', weight: 1 }, { id: 'gold', amount: 70, weight: 3 },
   { id: 'unused', weight: 0 }, { id: 'gold' }], 희귀: [{ id: 'wrong-grade', name: '희귀 시험품' }] };
 for (const [slotRoll, drops, expected, expectedLine] of [
   [.999, [.249999, .249999], { 'item-a': 2 }, '아이템a 2개를 획득했다.'],
-  [.999, [.25, .999], { gold: 140 }, '골드 140원을 획득했다.'],
-  [.999, [.25, .249999], { gold: 70, 'item-a': 1 }, '아이템a, 골드 70원을 획득했다.'],
+  [.999, [.25, .999], { gold: 70, 'item-a': 1 }, '아이템a, 골드 70원을 획득했다.'],
+  [.999, [.249999, .999], { 'item-a': 1, gold: 70 }, '아이템a, 골드 70원을 획득했다.'],
   [.5, [.249999], { 'item-a': 1 }, '아이템a 1개를 획득했다.'],
   [0, [], {}, '경험치 150점을 획득했다.']
 ]) {
@@ -552,7 +558,7 @@ firstPlace.loot = {};
 const afterEdit = game.load(JSON.stringify(beforeEdit));
 queuedRolls = [.999, .999, .999];
 game.advance(inFlight.durationMs, false);
-assert.deepEqual(afterEdit.guestJournals.bami.items, { gold: 140 });
+assert.deepEqual(afterEdit.guestJournals.bami.items, { gold: 70, 'item-a': 1 });
 firstPlace.loot = savedLoot;
 
 // A legacy eight-hour F trip spans the offline cap and multiple reloads. Completion and return are separate.
@@ -625,7 +631,7 @@ game.GUESTS.push(invitee);
 const outing = {
   id: 'test-trip', name: '검사용 모험', rank: fixtureRank, placeId: 'test-place', rarity: '일반', durationMs: 2 * hour + 15 * minute,
   xp: customRule.xp, items: { gold: 8, souvenir: 2 },
-  loot: { 일반: [{ id: 'gold', amount: 8 }], 희귀: [{ id: 'souvenir', name: '기념품' }] },
+  loot: { 일반: [{ id: 'gold', amount: 8 }], 희귀: [{ id: 'gold', amount: 80 }, { id: 'souvenir', name: '기념품' }] },
   gifts: [{ item: 'gold', amount: 3, chanceByHeart: [0, 1] }, { item: 'souvenir', amount: 1, chanceByHeart: [0, 1] }],
   onReturn: ['country', 'place', 'guest'].map(kind => ({
     kind, id: kind === 'guest' ? invitee.id : 'test', name: '검사용 소식',
@@ -647,6 +653,8 @@ journey = game.load(JSON.stringify(journey));
 assert.equal(journey.guestJournals.dodoring.xp, 0);
 assert.equal(journey.guestJournals.dodoring.trip.leftMs, 1);
 firstRoom(bami);
+// Even a second grade offering its own gold amount must spend both of its slots on souvenirs.
+queuedRolls = [0, 0, 0, 0, 0];
 game.advance(1, false);
 assert.equal(journey.guestLevels.dodoring, 40);
 assert.equal(journey.evolution.dodoring, 1);

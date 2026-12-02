@@ -1414,14 +1414,23 @@ function resolveGuestLoot(trip){
   trip.xp=countOf(rule?.xp);
   trip.items={};
   const names={};
-  const draws=Object.entries(rule?.itemRanges||{}).map(([grade,[min,max]])=>[grade,ri(min,max)]);
-  for(const [grade,count] of draws){
-    const pool=table[grade];
-    if(!pool?.length)continue;
+  const draws=Object.entries(rule?.itemRanges||{})
+    .filter(([,range])=>range[1]>0)
+    .map(([grade,[min,max]])=>({pool:table[grade]||[],count:ri(min,max)}));
+  for(const {pool,count} of draws){
+    const withoutGold=pool.filter(item=>item.id!=='gold');
     for(let i=0;i<count;i++){
-      const item=pickWeighted(pool);
+      const item=pickWeighted(trip.items.gold?withoutGold:pool);
+      if(!item)break;
       trip.items[item.id]=(trip.items[item.id]||0)+item.amount;
       if(item.id!=='gold')names[item.id]=item.name;
+    }
+  }
+  // A gold-only destination pays one bundle even when every quantity roll was zero.
+  if(!Object.keys(trip.items).length){
+    const candidates=draws.flatMap(draw=>draw.pool);
+    if(candidates.length&&candidates.every(item=>item.id==='gold')){
+      trip.items.gold=pickWeighted(candidates).amount;
     }
   }
   if(Object.keys(names).length)trip.itemNames=names;
