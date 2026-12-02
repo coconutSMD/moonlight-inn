@@ -1034,16 +1034,16 @@ for (const [sample, pass] of [[.049999,true],[.05,false]]) {
   }
 }
 
-// A room guest reacts to the service in use, then to lodging when back in the room.
-{
+// A room guest reacts while using a facility. Returning to the room ends the reaction.
+for(const [taste,mood] of [['likes','기쁨'],['dislikes','불만']]){
   const inn=hotel();
   bami.likes=['service:lodging'];
-  bami.dislikes=['service:a'];
+  bami[taste].push('service:a');
   const stay=lodge(inn,bami,0,0,0,.99);
-  assert.equal(game.serviceMood(stay),'불만');
+  assert.equal(game.serviceMood(stay),mood);
   game.advance(stay.service.until,false);
   assert.equal(stay.service,undefined);
-  assert.equal(game.serviceMood(stay),'기쁨');
+  assert.equal(game.serviceMood(stay),null);
 }
 
 // A lodging decision is made once even when all services are closed; the room clock always runs.

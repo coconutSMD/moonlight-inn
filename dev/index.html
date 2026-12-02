@@ -88,10 +88,15 @@ textarea{width:100%;background:#0d1327;color:var(--ink);border:1px solid var(--l
 .build-sign i{position:absolute;left:14px;top:45px;width:78px;height:8px;border:2px solid #412e29;background:#584333;box-shadow:0 1px #aa8057}
 .build-sign b{display:block;height:100%;background:linear-gradient(#ffe1a0 25%,#dba253 25% 75%,#b98044 75%)}
 #world .inn{position:absolute}
-.guest-walk{position:absolute;width:var(--size);height:var(--size);transform:translate(-50%,-93.75%);pointer-events:none}
+.world-guest{position:absolute;width:var(--size);height:var(--size);transform:translate(-50%,-93.75%);pointer-events:none}
 .guest-sprite{display:block;width:100%;height:100%;background-repeat:no-repeat;image-rendering:pixelated}
-.guest-walk .guest-sprite{filter:var(--guest-light)}
+.world-guest .guest-sprite{filter:var(--guest-light)}
 .mood-bubble{position:absolute;bottom:94%;left:50%;width:clamp(32px,48%,64px);aspect-ratio:1;transform:translateX(-50%);background-repeat:no-repeat;image-rendering:pixelated;pointer-events:none}
+@media(prefers-reduced-motion:no-preference){
+  .guest-service .guest-sprite{animation:service-idle-x .72s steps(4,jump-none) infinite,service-idle-y 2.16s steps(3,jump-none) infinite}
+}
+@keyframes service-idle-x{from{background-position-x:0%}to{background-position-x:100%}}
+@keyframes service-idle-y{from{background-position-y:0%}to{background-position-y:100%}}
 #world .inn.completing>.tent{visibility:hidden}
 .completion-light{position:absolute;left:-56px;top:-72px;width:432px;height:342px;image-rendering:pixelated;pointer-events:none}
 #world .inn>.tent,#world .inn>.bld{inset:0;width:100%;height:100%}
@@ -196,12 +201,7 @@ body.page #view .hcard,body.page #view .relic{background:#2a1d13}
   border:1px solid #76583e;border-radius:3px;box-shadow:inset 0 0 0 1px #523d2e;
   background:linear-gradient(105deg,#46352a,#382a22 72%,#34271f);
 }
-.guest-portrait{
-  --bubble-size:clamp(24px,calc(var(--photo) * .42),40px);
-  position:relative;display:block;width:100%;aspect-ratio:1;margin-top:calc(var(--bubble-size) * .7);
-  background-repeat:no-repeat;image-rendering:pixelated;
-}
-.guest-portrait .mood-bubble{width:var(--bubble-size);bottom:90%}
+.guest-portrait{display:block;width:100%;aspect-ratio:1;background-repeat:no-repeat;image-rendering:pixelated}
 .guest-info,.stay-time{display:grid;align-content:center;gap:clamp(3px,.8vh,9px);min-width:0}
 .guest-info{font-size:clamp(23px,4.4vmin,37px)}
 .guest-name{font:1em/1.1 SignHeading,sans-serif;overflow-wrap:anywhere}
@@ -599,7 +599,7 @@ body.page #view.reading{
 @media(forced-colors:active){.book-rating .filled{fill:CanvasText}.book-mark{border:1px solid ButtonText}}
 
 /* Opening scene: the scenery stays visible under the dialogue. */
-body.in-opening #app,body.in-opening #toast,body.in-opening .build-sign,body.in-opening .guest-walk{visibility:hidden}
+body.in-opening #app,body.in-opening #toast,body.in-opening .build-sign,body.in-opening .world-guest{visibility:hidden}
 body.in-opening #world{visibility:visible}
 body.in-bami-debut #world .drift,body.in-bami-debut #world .grass,body.in-bami-debut #world .tent{animation-play-state:paused}
 #opening[hidden],#opening [hidden]{display:none}
@@ -1204,10 +1204,9 @@ function preferenceOf(guest,key){
   return 'neutral';
 }
 function serviceMood(stay){
-  if(stay.left<=0||(stay.kind==='service'&&!stay.service))return null;
-  const service=stay.service?.id??LODGING_SERVICE.id;
+  if(stay.left<=0||!stay.service)return null;
   const guest=GUESTS.find(g=>g.id===stay.characterId);
-  const taste=preferenceOf(guest,'service:'+service);
+  const taste=preferenceOf(guest,'service:'+stay.service.id);
   if(taste==='like')return '기쁨';
   if(taste==='dislike')return '불만';
   return null;
@@ -2272,7 +2271,7 @@ function guestCard(g){
   const art=WORLD.guests[g.characterId],portrait=art?.front||art?.idle;
   const portraitStyle=portrait?'background-image:url('+portrait.src+');background-size:'
     +portrait.columns*100+'% '+Math.ceil(portrait.frames/portrait.columns)*100+'%':'';
-  return '<article class="guest" data-gid="'+g.id+'"><span class="guest-portrait" style="'+portraitStyle+'"><span class="mood-bubble" role="img" hidden></span></span>'
+  return '<article class="guest" data-gid="'+g.id+'"><span class="guest-portrait" aria-hidden="true" style="'+portraitStyle+'"></span>'
     +'<div class="guest-info"><h3 class="guest-name">'+esc(g.name)+'</h3>'
     +'<p class="activity"><span class="activity-label"></span><span class="activity-dots" aria-hidden="true" data-padding="..">.</span></p></div>'
     +'<div class="stay-time"><span class="stay-label">'+ICO.clock+'머문 시간</span><span class="stay-value" role="timer"></span></div></article>';
@@ -2759,6 +2758,7 @@ function render(){
 }
 function updateDyn(){
   if(W){
+    updateWorldGuests();
     W.sign.hidden=!state.buildEnd;
     if(state.buildEnd){
       prepareCompletionArt();
@@ -2778,9 +2778,6 @@ function updateDyn(){
   }
   RES.forEach(k=>{const e=$('#r-'+k);if(e)e.textContent=fmt(state[k]);});
   if(tab==='inn'){
-    for(const {bubble,stay} of guestWalks){
-      setGuestMood(bubble,stay.name,openingGuest?null:ambientGuestMood(stay));
-    }
     for(const g of state.guests){
       const card=$('#view [data-gid="'+g.id+'"]');
       if(!card)continue;
@@ -2788,8 +2785,6 @@ function updateDyn(){
       const time=card.querySelector('.stay-value'),text=formatElapsedTime(elapsed);
       if(time.textContent!==text)time.textContent=text;
       const arriving=W?.cam.querySelector('[data-arriving="'+g.id+'"]');
-      const mood=arriving||openingGuest?null:serviceMood(g)||ambientGuestMood(g);
-      setGuestMood(card.querySelector('.mood-bubble'),g.name,mood);
       const service=g.service&&INN_SERVICES.find(s=>s.id===g.service.id);
       const inService=g.service&&(service?.activity||(service?.name?service.name+' 이용 중':'서비스 이용 중'));
       const waiting=g.wantsService&&!g.service&&g.kind==='service';
@@ -2837,11 +2832,51 @@ function setTab(t){
 }
 function cyclesForWalk(distance,size){return Math.max(1,Math.round(distance/(size*.66)))+.5;}
 const guestWalks=[];
+const serviceGuests=new Map();
 let guestWalkFrame=0,guestWalkPausedAt=0;
-function clearGuestWalks(){
+function clearWorldGuests(){
   cancelAnimationFrame(guestWalkFrame);guestWalkFrame=0;
   for(const walk of guestWalks)walk.actor.remove();
   guestWalks.length=0;
+  for(const view of serviceGuests.values())view.actor.remove();
+  serviceGuests.clear();
+}
+function createWorldGuest(className){
+  const actor=mk('span','world-guest '+className,'--size:'+GUEST_WALK_SIZE+'px');
+  const sprite=mk('span','guest-sprite'),bubble=mk('span','mood-bubble');
+  bubble.setAttribute('role','img');bubble.hidden=true;
+  actor.append(sprite,bubble);W.cam.appendChild(actor);
+  return {actor,sprite,bubble};
+}
+function updateWorldGuests(){
+  const occupiedSeats=new Set();
+  for(const [stay,view] of serviceGuests){
+    if(state.guests.includes(stay)&&stay.left>0&&stay.service?.id===view.serviceId){
+      occupiedSeats.add(view.seat);
+    }else{
+      view.actor.remove();serviceGuests.delete(stay);
+    }
+  }
+  if(tab!=='inn'||openingGuest||document.hidden)return;
+  for(const {actor,bubble,stay} of guestWalks){
+    if(!actor.hidden)setGuestMood(bubble,stay.name,ambientGuestMood(actor));
+  }
+  for(const stay of state.guests){
+    if(!stay.service||stay.left<=0||guestWalks.some(w=>w.characterId===stay.characterId))continue;
+    let view=serviceGuests.get(stay);
+    if(!view){
+      const service=INN_SERVICES.find(s=>s.id===stay.service.id);
+      const seat=service?.sceneSeats?.find(s=>Number.isFinite(s?.x)&&Number.isFinite(s?.y)&&!occupiedSeats.has(s));
+      const idle=WORLD.guests[stay.characterId]?.idle;
+      if(!seat||!idle)continue;
+      view={...createWorldGuest('guest-service'),seat,serviceId:service.id};
+      view.actor.dataset.service=service.id;
+      view.actor.style.left=seat.x+'px';view.actor.style.top=seat.y+'px';
+      showSpriteFrame(view.sprite,idle,idle.src,0);
+      occupiedSeats.add(seat);serviceGuests.set(stay,view);
+    }
+    setGuestMood(view.bubble,stay.name,serviceMood(stay)||ambientGuestMood(view.actor));
+  }
 }
 function playGuestWalks(events=[]){
   const now=openingGuest?guestWalkPausedAt:performance.now();
@@ -2858,21 +2893,18 @@ function playGuestWalks(events=[]){
       if(other.characterId===characterId)start=Math.max(start,other.start+other.walkMs+other.turnMs);
       else if(other.entering===entering)start=Math.max(start,other.start+1.5*WALK_CYCLE_MS);
     }
-    const actor=mk('span','guest-walk','--size:'+GUEST_WALK_SIZE+'px;top:'+(INN_BASE-6)+'px');
-    const sprite=mk('span','guest-sprite'),bubble=mk('span','mood-bubble');
-    bubble.setAttribute('role','img');actor.append(sprite,bubble);
-    bubble.hidden=true;
-    actor.dataset[entering?'arriving':'departing']=stay.id;
-    actor.hidden=true;
-    W.cam.appendChild(actor);
+    const view=createWorldGuest('guest-walk');
+    view.actor.dataset[entering?'arriving':'departing']=stay.id;
+    view.actor.style.top=(INN_BASE-6)+'px';view.actor.hidden=true;
     for(const sheet of [stride,turn])if(sheet?.[dir]){const image=new Image();image.src=sheet[dir];}
-    guestWalks.push({actor,sprite,bubble,stay,characterId,entering,dir,stride,turn,walkMs,turnMs,start});
+    guestWalks.push({...view,stay,characterId,entering,dir,stride,turn,walkMs,turnMs,start});
   }
   if(guestWalks.length&&!guestWalkFrame&&!openingGuest)drawGuestWalks(now);
 }
 function drawGuestWalks(now){
   guestWalkFrame=0;
   if(openingGuest)return;
+  const previousCount=guestWalks.length;
   for(let i=guestWalks.length-1;i>=0;i--){
     const {actor,sprite,entering,dir,stride,turn,walkMs,turnMs,start}=guestWalks[i];
     const elapsed=now-start;
@@ -2889,6 +2921,7 @@ function drawGuestWalks(now){
     actor.style.opacity=walking?1:(entering?1-phase:phase);
     actor.hidden=false;
   }
+  if(guestWalks.length<previousCount)updateDyn();
   if(guestWalks.length)guestWalkFrame=requestAnimationFrame(drawGuestWalks);
 }
 let lastTick=Date.now(),ticks=0;
@@ -2922,7 +2955,7 @@ function tick(fromBackground=false){
   }else if(++ticks%10===0)save(lastTick);
   showDodoringLetter();
 }
-function resetGame(){clearGuestWalks();state=newState();ensureParties();save();closeModal();tab='inn';render();beginOpening();}
+function resetGame(){clearWorldGuests();state=newState();ensureParties();save();closeModal();tab='inn';render();beginOpening();}
 
 document.addEventListener('click',function(e){
   const b=e.target.closest('[data-act]');
@@ -2961,7 +2994,7 @@ document.addEventListener('click',function(e){
      try{navigator.clipboard.writeText(code).then(()=>toast('코드를 복사했어요'),()=>toast('코드를 길게 눌러 복사하세요'));}catch(err){toast('코드를 길게 눌러 복사하세요');}break;}
    case 'import':{const v=$('#import').value;if(!v.trim()){toast('코드를 붙여 넣어 주세요');break;}
      if(importCode(v)){
-       clearGuestWalks();lastTick=Date.now();render();
+       clearWorldGuests();lastTick=Date.now();render();
        if(state.openingCue||state.bamiCue)beginOpening();
        else if(state.newGuestNotice)showNewGuestNotice();
        else if(state.dodoringLetter==='unread')showDodoringLetter();
@@ -3070,13 +3103,13 @@ function showSpriteFrame(el,art,path,frame){
   el.style.backgroundPosition=(art.columns===1?0:frame%art.columns*100/(art.columns-1))+'% '
     +(rows===1?0:Math.floor(frame/art.columns)*100/(rows-1))+'%';
 }
-function ambientGuestMood(stay){
+function ambientGuestMood(actor){
   const now=state.t;
-  let cue=ambientMoods.get(stay);
+  let cue=ambientMoods.get(actor);
   if(!cue||now>=cue.start+MOOD_VISIBLE_MS){
     const delay=rnd(cue?MOOD_MIN_GAP_MS:0,MOOD_MAX_GAP_MS);
     cue={start:now+delay,mood:pick(AMBIENT_MOODS)};
-    ambientMoods.set(stay,cue);
+    ambientMoods.set(actor,cue);
   }
   return now>=cue.start?cue.mood:null;
 }
@@ -3254,6 +3287,7 @@ function start(){
   if(state.openingCue||state.bamiCue)beginOpening();
   else if(state.newGuestNotice)showNewGuestNotice();
   else showDodoringLetter();
+  updateWorldGuests();
   setInterval(tick,1000);
   setInterval(gust,GUST_EVERY);
   setInterval(updateSkyClock,QT==='fast'?250:10000);
