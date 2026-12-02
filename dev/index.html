@@ -80,6 +80,8 @@ textarea{
 #world .strip{position:absolute;top:0;width:1280px;height:800px}
 @keyframes drift{from{transform:translateX(0)}to{transform:translateX(1280px)}}
 #world .wide{left:-3840px;width:8960px}
+/* Extend each edge pixel of the light across the extra sky, keeping the central 1280px at its original size. */
+#world .sky-light{top:0;height:800px;box-sizing:border-box;border:solid transparent;border-width:0 3841px;border-image-slice:0 1 fill}
 #world .ground,#world .grass{background-repeat:repeat-x;background-size:1280px 800px}
 #world .grass{background-position:0 0}
 #world .grass.gust{animation:gust 2.4s steps(24,jump-none) 1}
@@ -2137,10 +2139,9 @@ function normalize(s){
 function parseSave(raw){
   try{const s=typeof raw==='string'?JSON.parse(raw):raw;if(!s||s.v!==1||!s.heroes||!s.parties)return null;return normalize(s);}catch(e){return null;}
 }
-function save(seenAt=Date.now()){state.lastSeen=seenAt;try{localStorage.setItem(storageKey,JSON.stringify(state));}catch(e){}}
 function exportCode(){return btoa(unescape(encodeURIComponent(JSON.stringify(state))));}
 function importCode(code){
-  try{const json=decodeURIComponent(escape(atob(String(code).replace(/\s+/g,''))));const s=parseSave(json);if(!s)return false;state=s;ensureParties();save();return true;}catch(e){return false;}
+  try{const json=decodeURIComponent(escape(atob(String(code).replace(/\s+/g,''))));const s=parseSave(json);if(!s)return false;state=s;ensureParties();return true;}catch(e){return false;}
 }
 /* ---- world: time of day and camera (pure math; screen code applies it) ---- */
 // Phase start times in minutes after midnight. Night runs past midnight to 04:00.
@@ -2185,6 +2186,19 @@ function innArtSize(level){
 // ===== UI START =====
 // Pages shares localStorage across paths. Keep hosted developer progress separate.
 const storageKey=location.pathname.startsWith('/moonlight-inn/dev/')?'dev:'+KEY:KEY;
+const sessionKey=storageKey+':active-window';
+const windowId=Array.from(crypto.getRandomValues(new Uint32Array(4))).join('-');
+let sharedStorage=true,ownsSession=false,sessionPending=false,sessionParked=false,releaseSession=null;
+function activeWindow(){
+  try{return localStorage.getItem(sessionKey);}catch{return null;}
+}
+function save(seenAt=Date.now()){
+  if(!ownsSession)return;
+  // The lock holder can finish its last save before the next window reads it.
+  if(sharedStorage&&!releaseSession&&activeWindow()!==windowId)return;
+  state.lastSeen=seenAt;
+  try{localStorage.setItem(storageKey,JSON.stringify(state));}catch{}
+}
 // Bump on every published update; matches the GitHub release tag (v + this).
 const GAME_VERSION='2.14';
 // ===== WORLD DATA START =====
@@ -2292,6 +2306,7 @@ const HALO={daybreak:'255,215,160',morning:'255,240,190',noon:'255,245,200',suns
 let W=null; // world elements
 function mk(tag,cls,css){const e=document.createElement(tag);if(cls)e.className=cls;if(css)e.style.cssText=css;return e;}
 function pic(src,x,y,w,h,cls){const e=mk('img',cls||'','left:'+x+'px;top:'+y+'px;width:'+w+'px;height:'+h+'px');e.src=src;e.alt='';return e;}
+function skyLight(src){return mk('div','wide sky-light','border-image-source:url('+src+')');}
 // Sun light: soft halo plus three stepped pixel rings (spec 16, B+C), drawn once per color on a world-pixel canvas.
 function haloURL(rgb){
   const R=225,c=document.createElement('canvas');c.width=c.height=R*2;const g=c.getContext('2d');
@@ -2314,8 +2329,8 @@ function buildWorld(){
     const d=WORLD.phases[p.id],o={};
     o.bg=mk('div','skybg','background-image:url('+d.bg+');background-color:'+d.top);skyBg.appendChild(o.bg);
     o.a=mk('div','ph');
-    if(d.glow){const g=pic(d.glow.src,0,0,1280,800);g.style.opacity=d.glow.op;o.a.appendChild(g);}
-    if(d.afterglow){o.after=pic(d.afterglow.src,0,0,1280,800);o.after.style.opacity=0;o.a.appendChild(o.after);}
+    if(d.glow){const g=skyLight(d.glow.src);g.style.opacity=d.glow.op;o.a.appendChild(g);}
+    if(d.afterglow){o.after=skyLight(d.afterglow.src);o.after.style.opacity=0;o.a.appendChild(o.after);}
     (d.stars||[]).forEach(t=>o.a.appendChild(pic(t.src,t.x,t.y,t.w,t.h)));
     fxA.appendChild(o.a);
     o.b=mk('div','ph');const dr=mk('div','drift');
@@ -2621,7 +2636,6 @@ function innUpgradeContent(){
 function openBuildingPanel(id,title,current,details){
   openModal('<header><h2 id="'+id+'">'+title+'</h2><button class="inn-close" data-act="close" aria-label="닫기">×</button></header>'
     +'<div class="inn-columns"><div class="inn-current">'+current+'</div><section class="inn-next">'+details+'</section></div>',id);
-  $('#app').inert=true;$('#world').inert=true;
 }
 function openInnInfo(){
   const title=state.buildEnd?'공사 중':state.inn>=MAX_INN?'최고 레벨':(state.inn+1)+'레벨 업그레이드';
@@ -2736,7 +2750,6 @@ function openVillageBoard(page='',returnTo='map'){
     html='<header>'+back+title+close+'</header>'+content;
   }
   openModal(html,'village-board-title','게시판 닫기');
-  $('#app').inert=true;$('#world').inert=true;
   if(page==='map')setupWorldMap(layer.querySelector('.sheet'));
   (entry?$('#village-board-title'):layer.querySelector('[data-id="'+returnTo+'"]')).focus({preventScroll:true});
 }
@@ -3161,8 +3174,10 @@ function saveSettings(title){
 const VIEWS={bag:viewBag,inn:viewInn,quest:viewQuest,guide:viewGuide,relic:viewRelic,log:viewLog,settings:()=>saveSettings('설정')};
 
 /* ---- modals ---- */
+let modalReturn=null;
 function openModal(html,titleId='',backLabel=''){
   const l=$('#layer');
+  if(l.hidden)modalReturn=document.activeElement;
   l.classList.toggle('inn-dialog',Boolean(titleId));
   l.classList.toggle('village-dialog',titleId==='village-board-title');
   const backdrop=backLabel?'<button type="button" class="back" data-act="close" tabindex="-1" aria-label="'+esc(backLabel)+'"></button>':'<div class="back" data-act="close"></div>';
@@ -3170,9 +3185,16 @@ function openModal(html,titleId='',backLabel=''){
   const labelled=titleId?' aria-labelledby="'+titleId+'"':'';
   l.innerHTML=backdrop+'<div class="sheet" role="dialog" aria-modal="true"'+labelled+'>'+html+dismiss+'</div>';
   l.hidden=false;
+  $('#app').inert=true;$('#world').inert=true;
+  if(!titleId){
+    const heading=l.querySelector('.sheet h2');
+    if(heading)l.querySelector('.sheet').setAttribute('aria-label',heading.textContent);
+    l.querySelector('.sheet [data-act="close"]').focus({preventScroll:true});
+  }
 }
 function closeModal(acknowledge=false){
   const l=$('#layer'),wasBoard=l.classList.contains('village-dialog')||Boolean(l.querySelector('#board-build-title'));
+  const returnTo=modalReturn;modalReturn=null;
   l.hidden=true;l.innerHTML='';
   l.classList.remove('village-dialog');
   const readLetter=acknowledge&&l.classList.contains('dodoring-letter')&&state.dodoringLetter==='unread';
@@ -3190,7 +3212,9 @@ function closeModal(acknowledge=false){
   if(!openingGuest&&$('#world').inert){
     $('#app').inert=false;$('#world').inert=false;
     if(readLetter&&state.upgradeGuide)resumeUpgradeGuide();
-    else (wasBoard?W.board:W.inn).focus({preventScroll:true});
+    else if(wasBoard)W.board.focus({preventScroll:true});
+    else if(returnTo?.isConnected&&returnTo!==document.body&&!returnTo.closest('[hidden],[inert]'))returnTo.focus({preventScroll:true});
+    else W?.inn.focus({preventScroll:true});
   }
 }
 function showNewGuestNotice(){
@@ -3203,7 +3227,6 @@ function showNewGuestNotice(){
   const layer=$('#layer'),button=layer.querySelector('button[data-act="close"]');
   layer.classList.add('guest-notice');
   layer.querySelector('.sheet').setAttribute('aria-labelledby','guest-notice-title');
-  $('#app').inert=true;$('#world').inert=true;
   button.textContent='확인';button.focus({preventScroll:true});
 }
 function showDodoringLetter(){
@@ -3219,7 +3242,6 @@ function showDodoringLetter(){
     +'<div class="letter-pocket" aria-hidden="true"><span class="letter-wax">'+bookIcon('leaf')+'</span></div></div>');
   layer.classList.add('dodoring-letter');
   layer.querySelector('.sheet').setAttribute('aria-label','도도링의 편지');
-  $('#app').inert=true;$('#world').inert=true;
   const button=layer.querySelector('button[data-act="close"]');
   button.textContent='편지 접기';button.focus({preventScroll:true});
 }
@@ -3456,7 +3478,7 @@ function drawGuestWalks(now){
 }
 let lastTick=Date.now(),ticks=0;
 function tick(fromBackground=false){
-  if(!state)return;
+  if(!state||!ownsSession)return;
   const now=Date.now(),dt=now-lastTick;lastTick=now;
   if(openingGuest==='bami')return;
   const building=state.buildEnd,boardWasBuilding=Boolean(state.boardBuildEnd);
@@ -3507,6 +3529,10 @@ document.addEventListener('wheel',e=>{
 },{capture:true,passive:false});
 
 document.addEventListener('click',function(e){
+  if(sessionParked){
+    if(e.target.closest('[data-act="resume-session"]'))location.reload();
+    return;
+  }
   if(upgradeTarget&&!upgradeTarget.contains(e.target))return;
   const b=e.target.closest('[data-act]');
   if(openingGuest&&!(atOpeningCard()&&b?.dataset.act==='close'))return;
@@ -3558,7 +3584,7 @@ document.addEventListener('click',function(e){
      try{navigator.clipboard.writeText(code).then(()=>toast('코드를 복사했어요'),()=>toast('코드를 길게 눌러 복사하세요'));}catch(err){toast('코드를 길게 눌러 복사하세요');}break;}
    case 'import':{const v=$('#import').value;if(!v.trim()){toast('코드를 붙여 넣어 주세요');break;}
      if(importCode(v)){
-       clearWorldGuests();lastTick=Date.now();render();placeCamera(false);
+       clearWorldGuests();lastTick=Date.now();save(lastTick);render();placeCamera(false);
        if(state.openingCue||state.bamiCue)beginOpening();
        else if(state.newGuestNotice)showNewGuestNotice();
        else if(state.dodoringLetter==='unread')showDodoringLetter();
@@ -3577,7 +3603,16 @@ document.addEventListener('keydown',e=>{
   }
   if(openingGuest&&!atOpeningCard()){openingInput(e);return;}
   if(!$('#layer').hidden){
+    if(e.key==='Tab'){
+      const buttons=[...$('#layer .sheet').querySelectorAll('button:not(:disabled), textarea, [href], [tabindex="0"]')]
+        .filter(el=>el.tabIndex>=0&&!el.closest('[inert]')&&el.getClientRects().length);
+      const first=buttons[0],last=buttons.at(-1),active=document.activeElement;
+      if(first&&((e.shiftKey&&active===first)||(!e.shiftKey&&active===last)||!$('#layer .sheet').contains(active))){
+        e.preventDefault();(e.shiftKey?last:first).focus();
+      }
+    }
     if(e.key==='Escape'){
+      if(sessionParked){e.preventDefault();return;}
       if($('#layer .board-map'))openVillageBoard('','map');
       else closeModal(true);
     }
@@ -3616,14 +3651,25 @@ document.addEventListener('visibilitychange',()=>{
   cancelAnimationFrame(openingFrame);openingLast=null;
   if(!document.hidden)openingFrame=requestAnimationFrame(stepOpening);
 });
-document.addEventListener('visibilitychange',()=>{if(document.hidden){if(state)save(lastTick);}else{tick(true);updateSkyClock();}});
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden)leaveSession();
+  else if(sessionParked)location.reload();
+  else if(!state&&!sessionPending)claimSession();
+  else if(!sharedStorage||activeWindow()===windowId)enterSession();
+  else parkSession();
+});
 new ResizeObserver(()=>{
   placeCamera(false);
   const map=$('#layer .board-map');if(map)centerAtlas(map);
 }).observe(document.body);
 window.addEventListener('resize',()=>{if(upgradeTarget)placeCamera(false);});
 document.fonts.addEventListener('loadingdone',positionUpgradeGuide);
-window.addEventListener('pagehide',()=>{if(state)save(lastTick);});
+window.addEventListener('pagehide',leaveSession);
+window.addEventListener('pageshow',e=>{
+  if(!e.persisted)return;
+  if(sessionParked||(sharedStorage&&activeWindow()!==windowId))location.reload();
+  else if(!document.hidden)enterSession();
+});
 
 /* Opening cues. Movement and silent beats advance on their own; dialogue waits for the reader. */
 const facingTent={pose:'sideWalk',dir:'right',frame:0};
@@ -3875,7 +3921,55 @@ function start(){
   setInterval(gust,GUST_EVERY);
   setInterval(updateSkyClock,QT==='fast'?250:10000);
 }
-start();
+function leaveSession(){
+  if(ownsSession&&state)save(lastTick);
+  ownsSession=false;
+  if(releaseSession){releaseSession();releaseSession=null;}
+}
+function parkSession(){
+  leaveSession();
+  if(sessionParked)return;
+  sessionParked=true;
+  cancelAnimationFrame(openingFrame);openingGuest=null;
+  $('#opening').hidden=true;document.body.classList.remove('in-opening','in-bami-debut');
+  pointUpgradeAt(null);
+  const layer=$('#layer');
+  layer.classList.remove('opening-card','guest-notice','dodoring-letter');
+  openModal('<h2>다른 창에서 여관을 열었어요</h2>');
+  layer.querySelector('.back').inert=true;
+  const resume=layer.querySelector('.sheet [data-act="close"]');
+  resume.dataset.act='resume-session';resume.textContent='이 창에서 계속하기';
+}
+function enterSession(){
+  if(ownsSession||sessionPending||sessionParked)return;
+  sessionPending=true;
+  function play(lock){
+    sessionPending=false;
+    if(sessionParked||(sharedStorage&&activeWindow()!==windowId)){parkSession();return;}
+    if(document.hidden)return;
+    const held=lock?new Promise(resolve=>{releaseSession=resolve;}):undefined;
+    ownsSession=true;
+    if(!state)start();
+    else{tick(true);updateSkyClock();}
+    return held;
+  }
+  if(sharedStorage&&navigator.locks)navigator.locks.request(sessionKey,play).catch(error=>{
+    if(error.name==='SecurityError')play(null);
+    else throw error;
+  });
+  else play(null);
+}
+window.addEventListener('storage',e=>{
+  if(e.key!==sessionKey||(!state&&!sessionPending))return;
+  const active=activeWindow();
+  if(active&&active!==windowId)parkSession();
+});
+function claimSession(){
+  // Tell the previous window to flush and release its lock before loading this game's save.
+  try{localStorage.setItem(sessionKey,windowId);}catch{sharedStorage=false;}
+  enterSession();
+}
+if(!document.hidden)claimSession();
 // ===== UI END =====
 })();
 </script>
