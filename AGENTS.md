@@ -36,11 +36,12 @@
 - 화면을 눈으로 확인할 수 없는 환경(클라우드)이면 그 사실을 PR 설명과 작업기록에 적는다.
 
 ## 배포 (사용자가 올려 달라고 할 때만)
-1. `index.html`의 `GAME_VERSION`을 올린다(작은 수정 2.0→2.1, 큰 변화 →3.0).
-2. `CLAUDE.md`의 '지난 버전' 줄에 한 줄 추가.
-3. main에 합치고 `git tag v버전` → `git push origin main v버전`.
-4. `gh release create v버전 --verify-tag --title "v버전" --notes "바뀐 점을 쉬운 한국어로"`
+1. 바꾼 판의 `GAME_VERSION`을 올린다. 공개판은 `index.html`(지금 1.0), 개발판은 `dev/index.html`(지금 2.13). 작은 수정 1.0→1.1, 큰 변화 →2.0.
+2. `CLAUDE.md`의 '버전 관리'에서 해당 판 줄에 한 줄 추가.
+3. main에 합치고 태그를 단다. 공개판 `public-v버전`, 개발판 `dev-v버전`. 예: `git tag public-v1.1` → `git push origin main public-v1.1`.
+4. `gh release create public-v1.1 --verify-tag --title "모량여관 공개판 v1.1" --notes "바뀐 점을 쉬운 한국어로"`
 5. 배포 주소에서 새 `GAME_VERSION`이 뜰 때까지 확인하고 사용자에게 알린다.
+- 옛 태그 `v1.0`~`v3.4`(앞에 판 이름이 없는 것)는 1.0 출시 전 기록이다. 지우거나 다시 쓰지 않는다.
 
 ## 클라우드 환경 (Codex cloud)
 - 설정 스크립트: `pip install pillow` (Node.js는 기본 제공). 인터넷 접근은 필요 없다.
