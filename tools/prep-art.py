@@ -4,7 +4,7 @@
 #        python -I tools/prep-art.py --dev-guestbook art  (개발판 도감 종이, 삽화, 진화 초상화 갱신)
 #        python -I tools/prep-art.py --dev-menu art  (개발판 가방 아이콘과 튜토리얼 손 그림 갱신)
 #        python -I tools/prep-art.py --dev-sign art  (개발판 공사 표지판 갱신)
-#        python -I tools/prep-art.py --dev-village-board art  (마을 게시판과 지도 갱신)
+#        python -I tools/prep-art.py --dev-village-board art  (마을 게시판, 세계지도와 구름 갱신)
 # 사용자 그림은 2배 픽셀(2x2)이라 NEAREST 로 절반 크기(세계 좌표 1px)로 줄여 저장한다.
 # 배치 파일(JSON)에서는 그림 위치·칸 크기·기준점·그리는 순서만 쓴다. 시간·속도·경로 같은 시스템 값은 쓰지 않는다.
 import sys, os, json
@@ -250,6 +250,12 @@ def prepare_village_board(art, check_only):
                 if name == 'board':
                     # All three clickable notices share the paper positions in this close-up.
                     save(native.crop((60, 118, 452, 340)).convert('RGB'), out / 'notices.webp')
+    clouds = Path(art) / 'notice' / 'world-map-clouds.png'
+    with Image.open(clouds) as source:
+        if source.width < 768 or source.height < 384 or source.convert('RGBA').getchannel('A').getextrema() != (255, 255):
+            sys.exit(f'{clouds}은 지도 전체를 덮을 수 있는 불투명한 구름 그림이어야 해요')
+        if not check_only:
+            save(source.convert('RGB').resize((768, 384), Image.Resampling.BOX), out / 'clouds.webp')
 
 def main():
     args = [a for a in sys.argv[1:] if not a.startswith('--')]

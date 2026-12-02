@@ -312,7 +312,6 @@ ul.plain li::before{content:"·";color:var(--lantern);margin-right:7px}
 .inn-dialog h2{font:30px/1.2 SignHeading,sans-serif;color:#fbe8bb}
 .inn-close{width:44px;height:44px;text-align:center;font:27px/1 sans-serif;color:#ebc995}
 .village-dialog .sheet{width:min(100%,652px);border:solid transparent;border-width:clamp(21px,3.5vw,32px) 14px 15px;border-image:url(img/village/frame.webp) 31 16 18 fill / 1 / 0 stretch;background:none;border-radius:0;box-shadow:none}
-.village-dialog .sheet:has(.board-map){width:min(100%,860px)}
 .village-dialog .back{width:100%;height:100%;touch-action:manipulation}
 .village-dialog header{gap:8px;background:none;box-shadow:0 1px #966e4080}
 .village-dialog h2{flex:1}
@@ -326,8 +325,31 @@ ul.plain li::before{content:"·";color:var(--lantern);margin-right:7px}
 .board-notices button span{padding:2px 5px;text-shadow:0 1px #fff1c3}
 .board-notices button:focus-visible{outline:3px solid #704b1c;outline-offset:-5px}
 @media(hover:hover){.board-notices button:hover span{text-decoration:underline;text-underline-offset:4px}}
-.board-map{display:grid;place-items:center;padding:clamp(7px,1.4vw,13px)}
-.board-map img{display:block;width:min(100%,calc((100dvh - 160px)*2));height:auto;image-rendering:pixelated;box-shadow:0 2px 6px #21140f}
+/* The map has its own edge-to-edge viewport. Only its controls respect the safe area. */
+#layer.village-dialog:has(.board-map){padding:0}
+#layer.village-dialog:has(.board-map) .sheet{width:100%;height:100%;max-width:none;max-height:none;border:0;border-image:none;overflow:hidden;isolation:isolate;background:#383123}
+#layer:has(.board-map)>.back{display:none}
+.board-map{position:absolute;inset:0;display:flex;overflow:auto;overscroll-behavior:contain;scrollbar-width:none;container-type:size;touch-action:pan-x pan-y pinch-zoom;cursor:grab}
+.board-map::-webkit-scrollbar{display:none}
+.board-map.dragging{cursor:grabbing}
+/* The clouds are the bottom layer. Only discovered terrain is painted over them. */
+.atlas-surface{position:relative;flex:none;margin:auto;width:max(100cqw,200cqh);aspect-ratio:2;background:#cccdbd url(img/village/clouds.webp) center/100% 100% no-repeat;image-rendering:pixelated;user-select:none;-webkit-user-select:none}
+.board-map.overview{background:#4b3829 url(img/guestbook/oak.webp) center/360px;cursor:default}
+.board-map.overview .atlas-surface{width:min(100cqw,200cqh)}
+.atlas-surface canvas,.atlas-marks{position:absolute;inset:0;display:block;width:100%;height:100%;pointer-events:none}
+.atlas-mark{position:absolute;left:var(--x);top:var(--y);color:#fff2cd;font:500 clamp(13px,1.4vw,17px)/1.2 Paperlogy,sans-serif;white-space:nowrap}
+.atlas-mark::before{content:"";position:absolute;transform:translate(-50%,-50%) rotate(45deg);width:8px;height:8px;background:#95bc7d;border:2px solid #34553f;box-shadow:0 0 0 1px #f9ebc8}
+.atlas-mark span{position:absolute;top:9px;transform:translateX(-65%);padding:4px 8px;background:#304e3cf2;border:1px solid #c9c48c;border-radius:3px;box-shadow:0 1px 3px #37281880}
+.atlas-mark[data-place="inn"]::before{background:#efc26e;border-color:#765122}
+.atlas-mark[data-place="inn"] span{top:auto;bottom:9px;transform:translateX(-35%);background:#634526f2;border-color:#e4c594}
+.village-dialog .atlas-toolbar{position:absolute;z-index:2;inset:max(8px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) auto max(8px,env(safe-area-inset-left));display:flex;justify-content:space-between;align-items:flex-start;gap:4px;padding:0;background:none;box-shadow:none;pointer-events:none}
+.atlas-heading,.atlas-actions{display:flex;align-items:center;pointer-events:auto;background:#34271fee;border:1px solid #9b784c;border-radius:4px;color:#fae7be;box-shadow:0 2px 5px #24190e66}
+.atlas-toolbar button{touch-action:manipulation}
+.atlas-heading .board-back{margin:0}
+.atlas-heading h2{font-size:clamp(16px,2.2vw,25px);padding-right:12px;white-space:nowrap}
+.atlas-actions .atlas-fit{display:grid;place-items:center;min-width:44px;height:44px;padding:0 12px;font:500 clamp(12px,1.2vw,15px)/1 Paperlogy,sans-serif}
+.atlas-actions .inn-close{border-left:1px solid #7d6144}
+@media(max-width:480px){.board-map.overview .atlas-mark{font-size:11px}}
 .board-paper{position:relative;margin:16px;padding:clamp(15px,4vw,28px);background:#f1deab url(img/guestbook/paper.webp) center/300px;color:#452d1b;border:1px solid #a68757;box-shadow:0 2px 5px #21140f;font:400 15px/1.65 Paperlogy,sans-serif;word-break:break-all}
 .board-paper article+article,.board-services>div+div{margin-top:14px;padding-top:14px;border-top:1px solid #bca076}
 .board-paper h3,.board-services dt{font:24px/1.3 SignHeading,sans-serif;color:#48321e}
@@ -979,6 +1001,16 @@ const GUESTS=[
   stayActivities:[...STAY_ACTIVITIES,'렌치 닦는 중','나사 조이는 중','부품 정리 중'],
   lodging:{level:1,weight:1,tier:0,food:0}}
 ];
+// Reveal boundaries use the supplied atlas's 900 × 450 layout coordinates.
+const ATLAS_PLACES=[
+  {id:'inn',name:'모량여관',x:592,y:236,initial:true,
+   area:'M548 229 Q552 221 559 225 Q559 218 568 218 Q573 211 579 215 Q585 204 592 211 Q601 205 605 213 Q616 209 616 219 Q626 220 620 228 Q632 235 620 241 Q626 250 615 253 Q612 263 603 257 Q595 267 588 258 Q583 263 575 257 Q564 264 560 254 Q549 259 550 249 Q541 249 545 240 Q537 234 548 229 Z'},
+  {id:'nature',name:'네이처 마을',x:512,y:247,initial:true,
+   area:'M436 277 Q444 280 448 273 Q455 274 454 266 Q463 265 460 257 Q468 253 462 249 Q466 244 464 236 Q458 232 465 226 Q461 221 468 217 Q468 206 479 208 Q482 198 490 205 Q498 207 502 199 Q500 193 507 194 Q515 191 519 202 Q527 205 534 199 Q538 198 543 206 Q549 208 545 216 Q557 216 554 223 Q562 223 563 232 Q574 233 569 241 Q561 239 558 246 Q550 247 552 256 Q543 258 547 266 Q540 269 541 277 Q532 278 535 286 Q528 289 533 296 Q537 307 526 305 Q523 314 514 308 Q509 317 502 308 Q496 310 495 301 Q488 304 486 297 Q478 292 474 300 Q466 301 464 294 Q457 295 456 286 Q449 286 446 282 Q440 286 436 277 Z'}
+];
+function visibleAtlasPlaces(s){
+  return ATLAS_PLACES.filter(p=>p.initial||s.guestWorld.unlocks.includes('country:'+p.id));
+}
 const ACTIVITY_MS=5*60*1000;
 const LODGING_CHANCE=0.5, MIN_STAY_MINUTES=180, MAX_STAY_MINUTES=600;
 const DODORING_FIRST_STAY_MS=60*60*1000, DODORING_TUTORIAL_GOLD=500;
@@ -2450,22 +2482,87 @@ function openInnInfo(){
 }
 
 const BOARD_PAGES={
-  map:{title:'지도',content:'<div class="board-map"><img src="img/village/map.webp" width="768" height="384" alt="여러 나라의 길이 모량여관에 모여 동쪽 모험 숲으로 이어지는 세계지도"></div>'},
+  map:{title:'지도',pageTitle:'세계지도'},
   services:{title:'예정 서비스',content:'<dl class="board-paper board-services"><div><dt>모험</dt><dd>준비 중</dd></div><div><dt>용병</dt><dd>준비 중</dd></div></dl>'},
   news:{title:'업데이트 뉴스',content:'<div class="board-paper"><article><h3>v2.13 · 손님 성장과 모험 보상</h3>'
     +'<p>F등급 모험지가 18곳으로 늘었어요. 손님은 모험에서 경험치를 얻고, 골드 보상은 한 모험에서 한 번까지 받아요.</p></article>'
     +'<article><h3>v2.12 · 가방과 모험 기록</h3><p>가방에서 아이템 수량을 확인할 수 있어요. 손님이 돌아오면 도감에 모험지와 보상이 남아요.</p></article></div>'}
 };
+function worldMapPage(back,title,close){
+  return '<header class="atlas-toolbar"><div class="atlas-heading">'+back+title+'</div><div class="atlas-actions">'
+    +'<button type="button" class="atlas-fit" aria-pressed="false">전체 보기</button>'+close+'</div></header>'
+    +'<div class="board-map" tabindex="0" role="region" aria-label="세계지도 이동"><div class="atlas-surface">'
+    +'<img src="img/village/map.webp" alt="" hidden><canvas width="768" height="384" role="img" aria-label="구름 사이로 드러난 지역"></canvas>'
+    +'<div class="atlas-marks" role="list" aria-label="지도에 표시된 장소"></div></div></div>';
+}
+function paintAtlasTerrain(view,places){
+  const image=view.querySelector('img');
+  if(!image.complete||!image.naturalWidth)return;
+  const canvas=view.querySelector('canvas'),ctx=canvas.getContext('2d');
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  ctx.save();
+  ctx.scale(canvas.width/900,canvas.height/450);
+  ctx.fillStyle='#fff';ctx.shadowColor='#fff';ctx.shadowBlur=5;
+  for(const place of places)ctx.fill(new Path2D(place.area));
+  ctx.shadowBlur=0;ctx.shadowColor='transparent';
+  ctx.globalCompositeOperation='source-in';
+  ctx.drawImage(image,0,0,900,450);
+  ctx.restore();
+}
+function syncAtlasPlaces(view){
+  const places=visibleAtlasPlaces(state),key=JSON.stringify(places.map(p=>p.id));
+  if(view.dataset.places===key)return;
+  view.dataset.places=key;
+  const marks=view.querySelector('.atlas-marks');
+  marks.innerHTML=places.map(p=>'<span class="atlas-mark" role="listitem" data-place="'+esc(p.id)+'" style="--x:'+p.x/900*100+'%;--y:'+p.y/450*100+'%"><span>'+esc(p.name)+'</span></span>').join('');
+  paintAtlasTerrain(view,places);
+}
+function centerAtlas(view){
+  // Open on the inn and its neighbouring village, including on narrow screens.
+  const inn=view.querySelector('[data-place="inn"]'),nature=view.querySelector('[data-place="nature"]');
+  if(!inn||!nature)return;
+  view.scrollLeft=(inn.offsetLeft+nature.offsetLeft-view.clientWidth)/2;
+  view.scrollTop=(inn.offsetTop+nature.offsetTop-view.clientHeight)/2;
+}
+function setupWorldMap(sheet){
+  const view=sheet.querySelector('.board-map'),fit=sheet.querySelector('.atlas-fit');
+  view.querySelector('img').addEventListener('load',()=>paintAtlasTerrain(view,visibleAtlasPlaces(state)),{once:true});
+  syncAtlasPlaces(view);centerAtlas(view);
+  fit.addEventListener('click',()=>{
+    const overview=view.classList.toggle('overview');
+    fit.setAttribute('aria-pressed',String(overview));fit.textContent=overview?'화면 채우기':'전체 보기';centerAtlas(view);
+  });
+  // Touch and trackpads use native scrolling. A mouse can also grab the paper directly.
+  let drag=null;
+  view.addEventListener('pointerdown',e=>{
+    if(e.pointerType!=='mouse'||e.button!==0||view.classList.contains('overview'))return;
+    drag={id:e.pointerId,x:e.clientX,y:e.clientY,left:view.scrollLeft,top:view.scrollTop};
+    view.setPointerCapture(e.pointerId);view.classList.add('dragging');
+  });
+  view.addEventListener('pointermove',e=>{
+    if(drag?.id!==e.pointerId)return;
+    view.scrollLeft=drag.left+drag.x-e.clientX;view.scrollTop=drag.top+drag.y-e.clientY;
+  });
+  view.addEventListener('lostpointercapture',()=>{drag=null;view.classList.remove('dragging');});
+}
 function openVillageBoard(page='',returnTo='map'){
   const layer=$('#layer');
   if(state.inn<2||tab!=='inn'||openingGuest||(!layer.hidden&&!layer.classList.contains('village-dialog')))return;
   const entry=BOARD_PAGES[page];
   const back=entry?'<button class="board-back" data-act="board-back" data-id="'+page+'" aria-label="게시판으로 돌아가기">‹</button>':'';
-  const content=entry?entry.content:'<div class="board-notices">'+Object.entries(BOARD_PAGES).map(([id,item])=>
-    '<button data-act="board-page" data-id="'+id+'"><span>'+item.title+'</span></button>').join('')+'</div>';
-  openModal('<header>'+back+'<h2 id="village-board-title" tabindex="-1">'+(entry?entry.title:'마을 게시판')+'</h2>'
-    +'<button class="inn-close" data-act="close" aria-label="닫기">×</button></header>'+content,'village-board-title');
+  const title='<h2 id="village-board-title" tabindex="-1">'+(entry?.pageTitle||entry?.title||'마을 게시판')+'</h2>';
+  const close='<button class="inn-close" data-act="close" aria-label="닫기">×</button>';
+  let html;
+  if(page==='map'){
+    html=worldMapPage(back,title,close);
+  }else{
+    const content=entry?entry.content:'<div class="board-notices">'+Object.entries(BOARD_PAGES).map(([id,item])=>
+      '<button data-act="board-page" data-id="'+id+'"><span>'+item.title+'</span></button>').join('')+'</div>';
+    html='<header>'+back+title+close+'</header>'+content;
+  }
+  openModal(html,'village-board-title');
   $('#app').inert=true;$('#world').inert=true;
+  if(page==='map')setupWorldMap(layer.querySelector('.sheet'));
   (entry?$('#village-board-title'):layer.querySelector('[data-id="'+returnTo+'"]')).focus({preventScroll:true});
 }
 
@@ -2960,6 +3057,7 @@ function render(){
   updateDyn();
 }
 function updateDyn(){
+  const atlas=$('#layer .board-map');if(atlas)syncAtlasPlaces(atlas);
   if(W){
     updateWorldGuests();
     W.sign.hidden=!state.buildEnd;
@@ -3220,7 +3318,13 @@ document.addEventListener('keydown',e=>{
     return;
   }
   if(openingGuest&&state.openingCue!=='card'){openingInput(e);return;}
-  if(!$('#layer').hidden){if(e.key==='Escape')closeModal(true);return;}
+  if(!$('#layer').hidden){
+    if(e.key==='Escape'){
+      if($('#layer .board-map'))openVillageBoard('','map');
+      else closeModal(true);
+    }
+    return;
+  }
   if(!book||e.altKey||e.ctrlKey||e.metaKey)return;
   if(e.key==='Escape'){e.preventDefault();closeGuestbook();}
   else if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
@@ -3254,7 +3358,10 @@ document.addEventListener('visibilitychange',()=>{
   if(!document.hidden)openingFrame=requestAnimationFrame(stepOpening);
 });
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(state)save(lastTick);}else{tick(true);updateSkyClock();}});
-new ResizeObserver(()=>placeCamera(false)).observe(document.body);
+new ResizeObserver(()=>{
+  placeCamera(false);
+  const map=$('#layer .board-map');if(map)centerAtlas(map);
+}).observe(document.body);
 window.addEventListener('resize',()=>{if(upgradeTarget)placeCamera(false);});
 document.fonts.addEventListener('loadingdone',positionUpgradeGuide);
 window.addEventListener('pagehide',()=>{if(state)save(lastTick);});

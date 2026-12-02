@@ -11,7 +11,7 @@ let draws = 0;
 let queuedRolls = [];
 math.random = () => { draws++; return queuedRolls.length ? queuedRolls.shift() : roll; };
 const game = new Function('Math', logic + `
-  return { GUESTS, GUEST_ADVENTURES, GUEST_ADVENTURE_RULES, GUEST_VISIT_RANK_WEIGHTS, GUEST_LEVEL_COSTS, INN_SERVICES, LODGING_SERVICE, formatTripReport,
+  return { GUESTS, GUEST_ADVENTURES, GUEST_ADVENTURE_RULES, GUEST_VISIT_RANK_WEIGHTS, GUEST_LEVEL_COSTS, INN_SERVICES, LODGING_SERVICE, formatTripReport, ATLAS_PLACES, visibleAtlasPlaces,
     checkIn, spawnGuest, extraServiceChance, serviceMood, completeGuestIntroduction, startGuestTrip, occupiedRooms, upgradeInn, BAMI_CUES, finishBamiDebut, advance, formatElapsedTime, formatTripTime, activitiesFor, stayActivityAt,
     start() { state = newState(); return state; },
     load(raw) { state = parseSave(raw); return state; }
@@ -644,8 +644,12 @@ const outing = {
 };
 const lockedTrip = { ...outing, id: 'test-locked', requires: ['place:test'] };
 const eventTrip = { ...outing, id: 'test-event', rank: 'test-other', event: s => s.guestWorld.unlocks.includes('country:test') };
+game.ATLAS_PLACES.push({ id: 'test', name: '검사용 마을', x: 130, y: 85, area: 'M120 80h20v10h-20z' });
 game.GUEST_ADVENTURES.push(lockedTrip, { ...outing, id: 'wrong-rank', rank: 'test-other' }, eventTrip, outing);
 let journey = quietInn();
+assert.deepEqual(game.visibleAtlasPlaces(journey).map(p => p.name), ['모량여관', '네이처 마을']);
+const otherUnlocks = { ...journey, guestWorld: { ...journey.guestWorld, unlocks: ['place:test', 'guest:test'] } };
+assert.deepEqual(game.visibleAtlasPlaces(otherUnlocks).map(p => p.id), ['inn', 'nature']);
 assert.equal(game.checkIn(invitee), false);
 firstRoom(dodoring);
 game.advance(journey.guests[0].left, false);
@@ -684,9 +688,12 @@ assert.deepEqual(journey.guestJournals.dodoring.items, { gold: 5, souvenir: 1 })
 assert.equal(journey.gold, roomIncome + 3);
 assert.deepEqual(journey.guestWorld.items, { souvenir: 1 });
 assert.deepEqual(journey.guestWorld.unlocks, ['country:test', 'place:test', 'guest:test-companion']);
+assert.deepEqual(game.visibleAtlasPlaces(journey).map(p => p.id), ['inn', 'nature', 'test']);
 assert.deepEqual(journey.guests.map(g => g.characterId), ['dodoring']);
 assert.deepEqual(journey.guestWorld.invitations, [invitee.id]);
 journey = game.load(JSON.stringify(journey));
+assert.deepEqual(game.visibleAtlasPlaces(journey).map(p => p.id), ['inn', 'nature', 'test']);
+game.ATLAS_PLACES.pop();
 assert.equal(game.checkIn(dodoring), false);
 assert.equal(journey.gold, roomIncome + 3);
 game.advance(journey.guests[0].left, false);
