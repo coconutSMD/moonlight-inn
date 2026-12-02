@@ -88,7 +88,10 @@ textarea{width:100%;background:#0d1327;color:var(--ink);border:1px solid var(--l
 .build-sign i{position:absolute;left:14px;top:45px;width:78px;height:8px;border:2px solid #412e29;background:#584333;box-shadow:0 1px #aa8057}
 .build-sign b{display:block;height:100%;background:linear-gradient(#ffe1a0 25%,#dba253 25% 75%,#b98044 75%)}
 #world .inn{position:absolute}
-.guest-walk{position:absolute;width:var(--size);height:var(--size);transform:translate(-50%,-93.75%);filter:var(--guest-light);pointer-events:none;background-repeat:no-repeat;image-rendering:pixelated}
+.guest-walk{position:absolute;width:var(--size);height:var(--size);transform:translate(-50%,-93.75%);pointer-events:none}
+.guest-sprite{display:block;width:100%;height:100%;background-repeat:no-repeat;image-rendering:pixelated}
+.guest-walk .guest-sprite{filter:var(--guest-light)}
+.mood-bubble{position:absolute;bottom:94%;left:50%;width:clamp(32px,48%,64px);aspect-ratio:1;transform:translateX(-50%);background-repeat:no-repeat;image-rendering:pixelated;pointer-events:none}
 #world .inn.completing>.tent{visibility:hidden}
 .completion-light{position:absolute;left:-56px;top:-72px;width:432px;height:342px;image-rendering:pixelated;pointer-events:none}
 #world .inn>.tent,#world .inn>.bld{inset:0;width:100%;height:100%}
@@ -193,7 +196,12 @@ body.page #view .hcard,body.page #view .relic{background:#2a1d13}
   border:1px solid #76583e;border-radius:3px;box-shadow:inset 0 0 0 1px #523d2e;
   background:linear-gradient(105deg,#46352a,#382a22 72%,#34271f);
 }
-.guest-portrait{display:block;width:100%;aspect-ratio:1;background-repeat:no-repeat;image-rendering:pixelated}
+.guest-portrait{
+  --bubble-size:clamp(24px,calc(var(--photo) * .42),40px);
+  position:relative;display:block;width:100%;aspect-ratio:1;margin-top:calc(var(--bubble-size) * .7);
+  background-repeat:no-repeat;image-rendering:pixelated;
+}
+.guest-portrait .mood-bubble{width:var(--bubble-size);bottom:90%}
 .guest-info,.stay-time{display:grid;align-content:center;gap:clamp(3px,.8vh,9px);min-width:0}
 .guest-info{font-size:clamp(23px,4.4vmin,37px)}
 .guest-name{font:1em/1.1 SignHeading,sans-serif;overflow-wrap:anywhere}
@@ -604,7 +612,8 @@ body.in-bami-debut #world .drift,body.in-bami-debut #world .grass,body.in-bami-d
 }
 .opening-actor{position:absolute;top:var(--actor-floor);left:var(--actor-x);
   width:var(--actor-size);height:var(--actor-size);transform:translate(-50%,-93.75%);
-  pointer-events:none;background-repeat:no-repeat;image-rendering:pixelated;filter:var(--actor-light)}
+  pointer-events:none}
+.opening-actor .guest-sprite{filter:var(--actor-light)}
 .opening-actor i{display:block;width:100%;height:100%;background-size:400% 100%;image-rendering:pixelated}
 .opening-handoff{
   position:absolute;display:flex;align-items:center;gap:6px;width:clamp(110px,17vmin,146px);padding:7px;
@@ -790,7 +799,7 @@ body.in-bami-debut #world .drift,body.in-bami-debut #world .grass,body.in-bami-d
 </div>
 <section id="opening" aria-label="도도링과의 첫 만남" tabindex="-1" hidden>
   <button type="button" class="opening-start" aria-label="이야기 시작"></button>
-  <div class="opening-actor" aria-hidden="true" hidden><i hidden></i></div>
+  <div class="opening-actor" hidden><span class="guest-sprite" aria-hidden="true"><i hidden></i></span><span class="mood-bubble" role="img" hidden></span></div>
   <div class="opening-handoff" role="img" aria-label="바미가 건네는 명함" hidden></div>
   <button type="button" class="opening-speech" hidden>
     <span class="opening-portrait" aria-hidden="true"></span>
@@ -941,7 +950,7 @@ const BAMI_CUES=[
   {id:'walk-in',walk:true,from:'edge',to:'beforeEntrance'},
   {id:'stop-at-tent',pose:'arrive',dir:'left',from:'beforeEntrance',to:'entrance',ms:540},
   {id:'notice-tent',at:'entrance',text:'아니, 이게 뭐야? 천막이 있잖아?'},
-  {id:'listen',at:'entrance',ms:DIALOGUE_PAUSE_MS},
+  {id:'listen',at:'entrance',ms:DIALOGUE_PAUSE_MS,mood:'놀람'},
   {id:'look-left',at:'entrance',pose:'depart',dir:'left',ms:540},
   {id:'inspect-around',walk:true,from:'entrance',to:'beforeLeft'},
   {id:'stop-left',pose:'arrive',dir:'left',from:'beforeLeft',to:'left',ms:540},
@@ -949,12 +958,12 @@ const BAMI_CUES=[
   {id:'walk-back',walk:true,dir:'right',from:'left',to:'beforeReturn'},
   {id:'stop-right',pose:'arrive',dir:'right',from:'beforeReturn',to:'right',ms:600},
   {id:'look-for-owner',pose:'arrive',dir:'right',frame:5,text:'주인이 없나?'},
-  {id:'wait-for-owner',pose:'arrive',dir:'right',frame:5,ms:DIALOGUE_PAUSE_MS},
+  {id:'wait-for-owner',pose:'arrive',dir:'right',frame:5,ms:DIALOGUE_PAUSE_MS,mood:'시큰둥함'},
   {id:'face-owner',pose:'arrive',dir:'right',frames:[5,4,3,2],ms:740},
   {id:'ask-owner',pose:'front',text:'당신이 이곳의 주인인가?'},
   {id:'appraise',pose:'front',text:'나쁘지 않은 천막이군.'},
   {id:'turn-to-tent',pose:'depart',dir:'left',ms:620},
-  {id:'study-tent',pose:'depart',dir:'left',frame:5,ms:850},
+  {id:'study-tent',pose:'depart',dir:'left',frame:5,ms:850,mood:'미소'},
   {id:'turn-back-slowly',pose:'depart',dir:'left',frames:[5,4,3,2,1,0],ms:1100},
   {id:'name',pose:'front',text:'나는 바미라고 하네.'},
   {id:'trade',pose:'front',text:'네이처 마을의 유능한 수리공이지.'},
@@ -978,9 +987,9 @@ const DODORING_CARD_CUES=[
  {id:'look-around-right-hold',pose:'walk',dir:'right',frame:0,ms:470},
  {id:'look-around-front',pose:'arrive',dir:'right',frames:[0,1,2],ms:320},
  {id:'offer-promotion',text:'혹시 괜찮으시다면 제가 홍보해드릴까요?!',pose:'front'},
- {id:'wait-for-promotion-answer',pose:'front',ms:DIALOGUE_PAUSE_MS},
+ {id:'wait-for-promotion-answer',pose:'front',ms:DIALOGUE_PAUSE_MS,mood:'미소'},
  {id:'explain-promotion',text:'근데 홍보를 제대로 하려면 제가 직접 사용해보고 느껴봐야 글이 진심으로 나오는데…',pose:'front'},
- {id:'think-about-staying',pose:'front',ms:DIALOGUE_PAUSE_MS},
+ {id:'think-about-staying',pose:'front',ms:DIALOGUE_PAUSE_MS,mood:'무표정'},
  {id:'stay-overnight',text:'그럼 어쩔 수 없이 오늘 여기서 제가 자고 가야겠네요',pose:'front'},
  {id:'investment',text:'홍보를 위한 투자입니다 하하!!',pose:'front'},
  {id:'promise-tips',text:'저도 대신 많은 정보를 드릴게요',pose:'front'},
@@ -1193,6 +1202,15 @@ function preferenceOf(guest,key){
   if(guest.likes?.includes(key))return 'like';
   if(guest.dislikes?.includes(key))return 'dislike';
   return 'neutral';
+}
+function serviceMood(stay){
+  if(stay.left<=0||(stay.kind==='service'&&!stay.service))return null;
+  const service=stay.service?.id??LODGING_SERVICE.id;
+  const guest=GUESTS.find(g=>g.id===stay.characterId);
+  const taste=preferenceOf(guest,'service:'+service);
+  if(taste==='like')return '기쁨';
+  if(taste==='dislike')return '불만';
+  return null;
 }
 function discoverPreference(guest,key,s=state){
   const taste=preferenceOf(guest,key),known=s.guestJournals[guest.id].known;
@@ -1985,6 +2003,11 @@ function heroSprite(id,tier){const d=HERO[id];return sprite(d.look,tier==null?ti
 // All positions are world pixels (the art's 1280x800 canvas, grass line y=590). #cam scales/moves them to the screen.
 const INN_ART={1:WORLD.tent,2:WORLD.tent2};
 const GUEST_WALK_SIZE=112, WALK_CYCLE_MS=800;
+const MOOD_SHEET={src:'img/guests/mood-bubbles.webp',columns:3,frames:6};
+const MOOD_FRAMES={'미소':0,'기쁨':1,'무표정':2,'놀람':3,'시큰둥함':4,'불만':5};
+const AMBIENT_MOODS=['미소','무표정','놀람','시큰둥함'];
+const MOOD_MIN_GAP_MS=60000,MOOD_MAX_GAP_MS=120000,MOOD_VISIBLE_MS=3000;
+const ambientMoods=new WeakMap();
 const INN_BASE=608;          // world y of the inn art's bottom edge; the tent's own ground-contact line (y 246 in its frame) lands at 598, inside the turf
 const PEAK_Y=180;           // world y of the sun/moon at the top of their arc (keeps them below the top bar)
 const XMIN=0,XMAX=1280;     // east (rise) and west (set) x of the arc
@@ -2249,7 +2272,7 @@ function guestCard(g){
   const art=WORLD.guests[g.characterId],portrait=art?.front||art?.idle;
   const portraitStyle=portrait?'background-image:url('+portrait.src+');background-size:'
     +portrait.columns*100+'% '+Math.ceil(portrait.frames/portrait.columns)*100+'%':'';
-  return '<article class="guest" data-gid="'+g.id+'"><span class="guest-portrait" aria-hidden="true" style="'+portraitStyle+'"></span>'
+  return '<article class="guest" data-gid="'+g.id+'"><span class="guest-portrait" style="'+portraitStyle+'"><span class="mood-bubble" role="img" hidden></span></span>'
     +'<div class="guest-info"><h3 class="guest-name">'+esc(g.name)+'</h3>'
     +'<p class="activity"><span class="activity-label"></span><span class="activity-dots" aria-hidden="true" data-padding="..">.</span></p></div>'
     +'<div class="stay-time"><span class="stay-label">'+ICO.clock+'머문 시간</span><span class="stay-value" role="timer"></span></div></article>';
@@ -2755,6 +2778,9 @@ function updateDyn(){
   }
   RES.forEach(k=>{const e=$('#r-'+k);if(e)e.textContent=fmt(state[k]);});
   if(tab==='inn'){
+    for(const {bubble,stay} of guestWalks){
+      setGuestMood(bubble,stay.name,openingGuest?null:ambientGuestMood(stay));
+    }
     for(const g of state.guests){
       const card=$('#view [data-gid="'+g.id+'"]');
       if(!card)continue;
@@ -2762,6 +2788,8 @@ function updateDyn(){
       const time=card.querySelector('.stay-value'),text=formatElapsedTime(elapsed);
       if(time.textContent!==text)time.textContent=text;
       const arriving=W?.cam.querySelector('[data-arriving="'+g.id+'"]');
+      const mood=arriving||openingGuest?null:serviceMood(g)||ambientGuestMood(g);
+      setGuestMood(card.querySelector('.mood-bubble'),g.name,mood);
       const service=g.service&&INN_SERVICES.find(s=>s.id===g.service.id);
       const inService=g.service&&(service?.activity||(service?.name?service.name+' 이용 중':'서비스 이용 중'));
       const waiting=g.wantsService&&!g.service&&g.kind==='service';
@@ -2831,11 +2859,14 @@ function playGuestWalks(events=[]){
       else if(other.entering===entering)start=Math.max(start,other.start+1.5*WALK_CYCLE_MS);
     }
     const actor=mk('span','guest-walk','--size:'+GUEST_WALK_SIZE+'px;top:'+(INN_BASE-6)+'px');
+    const sprite=mk('span','guest-sprite'),bubble=mk('span','mood-bubble');
+    bubble.setAttribute('role','img');actor.append(sprite,bubble);
+    bubble.hidden=true;
     actor.dataset[entering?'arriving':'departing']=stay.id;
-    actor.setAttribute('aria-hidden','true');actor.hidden=true;
+    actor.hidden=true;
     W.cam.appendChild(actor);
     for(const sheet of [stride,turn])if(sheet?.[dir]){const image=new Image();image.src=sheet[dir];}
-    guestWalks.push({actor,characterId,entering,dir,stride,turn,walkMs,turnMs,start});
+    guestWalks.push({actor,sprite,bubble,stay,characterId,entering,dir,stride,turn,walkMs,turnMs,start});
   }
   if(guestWalks.length&&!guestWalkFrame&&!openingGuest)drawGuestWalks(now);
 }
@@ -2843,7 +2874,7 @@ function drawGuestWalks(now){
   guestWalkFrame=0;
   if(openingGuest)return;
   for(let i=guestWalks.length-1;i>=0;i--){
-    const {actor,entering,dir,stride,turn,walkMs,turnMs,start}=guestWalks[i];
+    const {actor,sprite,entering,dir,stride,turn,walkMs,turnMs,start}=guestWalks[i];
     const elapsed=now-start;
     if(elapsed<0)continue;
     if(elapsed>=walkMs+turnMs){actor.remove();guestWalks.splice(i,1);continue;}
@@ -2853,7 +2884,7 @@ function drawGuestWalks(now){
     const phase=walking?(walkTime%WALK_CYCLE_MS)/WALK_CYCLE_MS:(elapsed-(entering?walkMs:0))/turnMs;
     const sheet=walking?stride:turn;
     const pose=walking&&reducedCharacterMotion.matches?Math.floor(phase*2)/2:phase;
-    showSpriteFrame(actor,sheet,sheet[dir],Math.floor(pose*sheet.frames));
+    showSpriteFrame(sprite,sheet,sheet[dir],Math.floor(pose*sheet.frames));
     actor.style.left=(640+W.roadDistance*(entering?1-progress:progress))+'px';
     actor.style.opacity=walking?1:(entering?1-phase:phase);
     actor.hidden=false;
@@ -2998,14 +3029,14 @@ const DODORING_CUES=[
   {id:'evidence',text:'혹시 미제 사건의 증거물!?',...facingTent},
   {id:'quiet',ms:DIALOGUE_PAUSE_MS,...facingTent},
   {id:'surprised',text:'앗 깜짝이야!!',pose:'front'},
-  {id:'surprise-pause',pose:'front',ms:DIALOGUE_PAUSE_MS},
+  {id:'surprise-pause',pose:'front',ms:DIALOGUE_PAUSE_MS,mood:'놀람'},
   {id:'who',text:'안녕하세요 혹시 누구...?',pose:'front'},
-  {id:'hear-answer',pose:'front',ms:DIALOGUE_PAUSE_MS},
+  {id:'hear-answer',pose:'front',ms:DIALOGUE_PAUSE_MS,mood:'무표정'},
   {id:'owner',text:'여관 주인이요!?',pose:'front'},
   {id:'here',text:'이런곳에?!?',pose:'front'},
   {id:'good-place',text:'자리는 좋은데 아직 천막이군요',pose:'front'},
   {id:'no-room',text:'마침 잘 되었네요 최근 모험가들을 취재하면서 잘 곳이 없었는데',pose:'front'},
-  {id:'remember',ms:DIALOGUE_PAUSE_MS,pose:'front'},
+  {id:'remember',ms:DIALOGUE_PAUSE_MS,pose:'front',mood:'미소'},
   {id:'business-card',text:'아 제 소개가 늦었네요 저는 네이처마을의 기자 도도링이라고 합니다. 여기 제 명함이요',pose:'front'},
   ...DODORING_CARD_CUES
 ];
@@ -3039,6 +3070,24 @@ function showSpriteFrame(el,art,path,frame){
   el.style.backgroundPosition=(art.columns===1?0:frame%art.columns*100/(art.columns-1))+'% '
     +(rows===1?0:Math.floor(frame/art.columns)*100/(rows-1))+'%';
 }
+function ambientGuestMood(stay){
+  const now=state.t;
+  let cue=ambientMoods.get(stay);
+  if(!cue||now>=cue.start+MOOD_VISIBLE_MS){
+    const delay=rnd(cue?MOOD_MIN_GAP_MS:0,MOOD_MAX_GAP_MS);
+    cue={start:now+delay,mood:pick(AMBIENT_MOODS)};
+    ambientMoods.set(stay,cue);
+  }
+  return now>=cue.start?cue.mood:null;
+}
+function setGuestMood(bubble,name,mood){
+  bubble.hidden=!Object.hasOwn(MOOD_FRAMES,mood);
+  if(bubble.hidden)return;
+  const label=name+' · '+mood;
+  if(bubble.getAttribute('aria-label')===label)return;
+  showSpriteFrame(bubble,MOOD_SHEET,MOOD_SHEET.src,MOOD_FRAMES[mood]);
+  bubble.setAttribute('aria-label',label);
+}
 function paintOpening(){
   const cue=openingCues[openingIndex],actor=$('#opening .opening-actor');
   if(cue.id==='scenery')return;
@@ -3065,8 +3114,8 @@ function paintOpening(){
   else if(cue.frames)frame=cue.frames[Math.min(cue.frames.length-1,Math.floor(p*cue.frames.length))];
   else if(motion==='idle')frame=Math.floor(cueElapsed/180)%art.frames;
   else if(art.frames>1)frame=Math.min(art.frames-1,Math.floor(p*art.frames));
-  showSpriteFrame(actor,art,art.src||art[dir],frame);
-  const blink=actor.firstElementChild;
+  const sprite=actor.firstElementChild,blink=sprite.firstElementChild;
+  showSpriteFrame(sprite,art,art.src||art[dir],frame);
   const blinkTime=cueElapsed%4320;
   blink.hidden=motion!=='idle'||blinkTime<2140||blinkTime>=2280;
   if(!blink.hidden)showSpriteFrame(blink,openingArt.blink,openingArt.blink.src,blinkTime<2200?1:2);
@@ -3084,6 +3133,7 @@ function setOpeningCue(index){
   cancelAnimationFrame(openingFrame);
   openingIndex=index;cueElapsed=0;openingLast=null;
   const cue=openingCues[index],el=$('#opening'),speech=el.querySelector('.opening-speech');
+  setGuestMood(el.querySelector('.mood-bubble'),el.querySelector('.opening-name').textContent,cue.text||cue.walk?null:cue.mood);
   el.querySelector('.opening-handoff').hidden=!cue.card;
   if(cue.id==='card'){
     discoverGuest(state,'dodoring');

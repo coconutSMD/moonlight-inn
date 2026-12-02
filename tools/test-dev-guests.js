@@ -12,7 +12,7 @@ let queuedRolls = [];
 math.random = () => { draws++; return queuedRolls.length ? queuedRolls.shift() : roll; };
 const game = new Function('Math', logic + `
   return { GUESTS, GUEST_ADVENTURES, GUEST_ADVENTURE_RULES, GUEST_VISIT_RANK_WEIGHTS, GUEST_LEVEL_COSTS, INN_SERVICES, LODGING_SERVICE, formatTripReport,
-    checkIn, spawnGuest, extraServiceChance, completeGuestIntroduction, startGuestTrip, occupiedRooms, upgradeInn, BAMI_CUES, finishBamiDebut, advance, formatElapsedTime, formatTripTime, activitiesFor, stayActivityAt,
+    checkIn, spawnGuest, extraServiceChance, serviceMood, completeGuestIntroduction, startGuestTrip, occupiedRooms, upgradeInn, BAMI_CUES, finishBamiDebut, advance, formatElapsedTime, formatTripTime, activitiesFor, stayActivityAt,
     start() { state = newState(); return state; },
     load(raw) { state = parseSave(raw); return state; }
   };`)(math);
@@ -1005,6 +1005,7 @@ dayVisit(between, bami, facility, .01);
 seatOpen = false;
 game.advance(15000, false);
 assert.deepEqual([between.guests[0].service, between.guests[0].total, between.guests[0].left], [undefined, 15000, 0]);
+assert.equal(game.serviceMood(between.guests[0]), null);
 const waitingDraws = draws;
 between = load(between);
 game.advance(5000, true);
@@ -1022,13 +1023,27 @@ for (const [sample, pass] of [[.049999,true],[.05,false]]) {
   const s=hotel(2,2);
   bami.dislikes = ['service:a'];
   const stay=dayVisit(s,bami,game.INN_SERVICES[0],sample);
+  assert.equal(game.serviceMood(stay),'불만');
   assert.equal(stay.wantsService, pass);
   if(pass){
     queuedRolls=[.9,.04];
     game.advance(stay.left,false);
     assert.equal(stay.service.id,'b');
+    assert.equal(game.serviceMood(stay),null);
     assert.equal(stay.wantsService,true);
   }
+}
+
+// A room guest reacts to the service in use, then to lodging when back in the room.
+{
+  const inn=hotel();
+  bami.likes=['service:lodging'];
+  bami.dislikes=['service:a'];
+  const stay=lodge(inn,bami,0,0,0,.99);
+  assert.equal(game.serviceMood(stay),'불만');
+  game.advance(stay.service.until,false);
+  assert.equal(stay.service,undefined);
+  assert.equal(game.serviceMood(stay),'기쁨');
 }
 
 // A lodging decision is made once even when all services are closed; the room clock always runs.
@@ -1080,6 +1095,7 @@ for(const lodging of [false,true]){
   assert.equal(stay.service.until,10000);
   assert.equal(stay.wantsService,false);
   assert.equal(stay.company,lodging?'roomOnly':'lastService');
+  assert.equal(game.serviceMood(stay),null);
   if(lodging)assert.equal(stay.total,3*hour);
   s=load(s);
   game.advance(6999,false);

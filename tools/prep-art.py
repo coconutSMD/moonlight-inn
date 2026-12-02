@@ -1,6 +1,6 @@
 # 사용법: python -I tools/prep-art.py --check art   (재료 검사만)
 #        python -I tools/prep-art.py art           (검사 후 img/ 에 게임용 파일 만들고 index.html 의 WORLD DATA 갱신)
-#        python -I tools/prep-art.py --dev-guests art  (개발판 손님 그림만 갱신)
+#        python -I tools/prep-art.py --dev-guests art  (개발판 손님 그림과 공통 기분 말풍선 갱신)
 #        python -I tools/prep-art.py --dev-guestbook art  (개발판 도감 종이, 삽화, 진화 초상화 갱신)
 #        python -I tools/prep-art.py --dev-menu art  (개발판 가방 메뉴 아이콘 갱신)
 # 사용자 그림은 2배 픽셀(2x2)이라 NEAREST 로 절반 크기(세계 좌표 1px)로 줄여 저장한다.
@@ -119,7 +119,8 @@ def load_dev_guests(art):
         ('depart', 3, 6, {'left': 'depart-left', 'right': 'depart-right'}),
     )
     guests, images = {}, {}
-    for folder in sorted((Path(art) / 'guests').glob('*/')):
+    root = Path(art) / 'guests'
+    for folder in sorted(root.glob('*/')):
         guest = {}
         for motion, columns, frames, files in layouts:
             sheet = {'w': 256, 'h': 256, 'columns': columns, 'frames': frames}
@@ -139,6 +140,18 @@ def load_dev_guests(art):
                 sheet[direction] = target
             guest[motion] = sheet
         guests[folder.name] = guest
+    source = root / 'mood-bubbles.png'
+    if source.is_file():
+        with Image.open(source) as original:
+            bubbles = original.convert('RGBA')
+        alpha = bubbles.getchannel('A')
+        if bubbles.size != (192, 128) or any(
+            alpha.crop((x, y, x + 64, y + 64)).getextrema() != (0, 255)
+            for y in (0, 64) for x in (0, 64, 128)
+        ):
+            err(f'{source}은 투명한 64×64px 말풍선 여섯 칸을 3열 2행으로 담아야 해요')
+        else:
+            images['img/guests/mood-bubbles.webp'] = bubbles
     return guests, images
 
 def write_dev_images(images, update_world):
@@ -154,7 +167,7 @@ def write_dev_images(images, update_world):
         page.write_text(before + 'const WORLD=' + updated + ';\n// ===== WORLD DATA END =====' + after, encoding='utf-8')
 
 def write_dev_guests(guests, images):
-    if not guests:
+    if not images:
         return
     write_dev_images(images, lambda world: world['guests'].update(guests))
     print('개발판 손님 그림 갱신:', ', '.join(guests))
