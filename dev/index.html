@@ -1397,7 +1397,8 @@ function guestWorldFrom(saved){
   const waiting=[];
   for(const entry of Array.isArray(saved?.waiting)?saved.waiting:[]){
     if(entry&&(entry.kind==='room'||entry.kind==='service')&&GUESTS.some(g=>g.id===entry.id)&&!waiting.some(row=>row.id===entry.id)){
-      waiting.push({id:entry.id,kind:entry.kind});
+      // Older saves could queue visitors for a service before the inn offered any.
+      waiting.push({id:entry.id,kind:INN_SERVICES.length?entry.kind:'room'});
     }
   }
   return {waiting,introduced:savedKeys(saved?.introduced),unlocks:savedKeys(saved?.unlocks),invitations:savedKeys(saved?.invitations),items:itemCounts(saved?.items)};
@@ -1756,7 +1757,8 @@ function spawnGuest(walks){
   const rank=pickWeighted([...byRank.keys()],key=>GUEST_VISIT_RANK_WEIGHTS[key]);
   if(rank){
     const guest=pickWeighted(byRank.get(rank),g=>g.lodging.weight);
-    waiting.push({id:guest.id,kind:Math.random()<LODGING_CHANCE?'room':'service'});
+    const lodging=!INN_SERVICES.length||Math.random()<LODGING_CHANCE;
+    waiting.push({id:guest.id,kind:lodging?'room':'service'});
   }
   return admitWaitingGuests(walks);
 }

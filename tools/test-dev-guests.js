@@ -37,7 +37,8 @@ function finishedOpening(level = 1) {
   return state;
 }
 function spawnRoom(rank = roll, member = roll) {
-  queuedRolls = [rank, member, 0];
+  queuedRolls = [rank, member];
+  if (game.INN_SERVICES.length) queuedRolls.push(0);
   return game.spawnGuest();
 }
 function firstRoom(guest) { game.completeGuestIntroduction(guest, game.LODGING_SERVICE); }
@@ -178,6 +179,50 @@ game.advance(1, true);
 assert.equal(long.guests.length, 0);
 assert.equal(long.stats.guests, 1);
 assert.equal(long.gold, 300);
+
+// Follow both F guests from the level-two meeting with no extra services at the inn.
+const configuredServices = game.INN_SERVICES.splice(0);
+roll = .99; // Previously both returning guests would choose a service and wait forever.
+const roomsOnly = finishedOpening();
+firstRoom(dodoring);
+game.advance(hour, true);
+roomsOnly.dodoringLetter = 'read';
+assert.ok(game.upgradeInn());
+game.advance(minute, true);
+game.finishBamiDebut();
+const afterMeeting = JSON.stringify(roomsOnly);
+const firstReturn = Math.min(...[dodoring, bami].map(guest => roomsOnly.guestJournals[guest.id].trip.leftMs));
+game.advance(firstReturn - 1, true);
+assert.equal(game.occupiedRooms(), 0);
+const returnWalks = [];
+game.advance(20000, false, returnWalks);
+assert.deepEqual(roomsOnly.guests.map(g => g.characterId), [dodoring.id]);
+assert.ok(roomsOnly.guestJournals.bami.trip.leftMs > 0);
+game.advance(minute, false, returnWalks);
+assert.deepEqual(returnWalks.map(w => [w.stay.characterId, w.entering]), [[dodoring.id, true], [bami.id, true]]);
+assert.equal(game.occupiedRooms(), 2);
+assert.deepEqual(roomsOnly.guestWorld.waiting, []);
+
+// An existing save can already have both visitors in the impossible service queue.
+const oldQueue = game.load(afterMeeting);
+oldQueue.nextGuest = Number.MAX_SAFE_INTEGER;
+game.advance(hour, true);
+const queueOrder = [bami.id, dodoring.id];
+oldQueue.guestWorld.waiting = queueOrder.map(id => ({id, kind:'service'}));
+const recovered = game.load(JSON.stringify(oldQueue));
+game.advance(1000, false);
+assert.deepEqual(recovered.guests.map(g => g.characterId), queueOrder);
+assert.equal(game.occupiedRooms(), 2);
+assert.deepEqual(recovered.guestWorld.waiting, []);
+const reopened = game.load(JSON.stringify(recovered));
+game.advance(1000, true);
+for (const id of queueOrder) {
+  const completed = oldQueue.guestJournals[id], returned = reopened.guestJournals[id];
+  assert.deepEqual(returned.recent.map(trip => trip.name), [completed.trip.name]);
+  assert.equal(returned.xp, completed.xp);
+  assert.deepEqual(returned.items, completed.items);
+}
+game.INN_SERVICES.push(...configuredServices);
 
 // Both F guests have the same weight once their individual events and journeys are complete.
 for (const [value, expected] of [[0, dodoring], [0.4999, dodoring], [0.5, bami], [0.9999, bami]]) {
@@ -698,10 +743,13 @@ assert.equal(game.checkIn(dodoring), false);
 assert.equal(journey.gold, roomIncome + 3);
 game.advance(journey.guests[0].left, false);
 assert.equal(journey.guestJournals.dodoring.trip.id, eventTrip.id);
+assert.equal(game.spawnGuest(), true); // Bami finished her trip while Dodoring was staying.
+assert.deepEqual(journey.guests.map(g => g.characterId), [bami.id]);
 assert.equal(game.spawnGuest(), false);
 assert.equal(journey.discovered.includes(invitee.id), false);
 game.startGuestTrip(invitee);
 assert.equal(journey.guestJournals[invitee.id].trip, null);
+game.advance(journey.guests[0].left, true);
 firstRoom(invitee); // The companion's own event has now finished.
 assert.deepEqual(journey.guests.map(g => g.characterId), [invitee.id]);
 assert.deepEqual(journey.guestWorld.invitations, []);
