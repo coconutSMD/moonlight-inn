@@ -232,24 +232,24 @@ def prepare_build_sign(art, check_only):
             save(sign, Path('dev/img/build-sign.webp'))
 
 def prepare_village_board(art, check_only):
-    source = Path(art) / 'notice' / 'village-board.png'
-    with Image.open(source) as original:
-        original = original.convert('RGBA')
-        if original.getchannel('A').getextrema() != (0, 255):
-            sys.exit(f'{source}은 배경이 투명한 마을 게시판 그림이어야 해요')
-        if check_only:
-            return
-        bounds = original.getchannel('A').point(lambda a: 255 if a >= 16 else 0).getbbox()
-        board = original.crop(bounds)
-        out = Path('dev/img/village')
-        # The notice surface and its illustrated map are two close-ups of the same board.
-        for name, box in [('notices', (.089, .231, .904, .786)), ('map', (.158, .264, .535, .771))]:
-            left, top, right, bottom = box
-            paper = board.crop((round(left * board.width), round(top * board.height),
-                                round(right * board.width), round(bottom * board.height)))
-            save(paper.convert('RGB'), out / f'{name}.webp', lossless=False)
-        board.thumbnail((320, 320), Image.Resampling.LANCZOS)
-        save(board, out / 'board.webp')
+    out = Path('dev/img/village')
+    sources = [('town-hall-bulletin-board-large', 'board', (1024, 896)),
+               ('bulletin-window-frame', 'frame', (1024, 512)), ('world-map', 'map', (1536, 768))]
+    for filename, name, size in sources:
+        path = Path(art) / 'notice' / f'{filename}.png'
+        with Image.open(path) as original:
+            art_image = original.convert('RGBA')
+            native = half(art_image)
+            alpha = (255, 255) if name == 'map' else (0, 255)
+            if art_image.size != size or art_image.getchannel('A').getextrema() != alpha:
+                sys.exit(f'{path}의 크기나 투명도를 확인해 주세요')
+            if native.resize(size, Image.Resampling.NEAREST).tobytes() != art_image.tobytes():
+                sys.exit(f'{path}은 정확한 2배 픽셀 그림이어야 해요')
+            if not check_only:
+                save(native.crop(native.getchannel('A').getbbox()), out / f'{name}.webp')
+                if name == 'board':
+                    # All three clickable notices share the paper positions in this close-up.
+                    save(native.crop((60, 118, 452, 340)).convert('RGB'), out / 'notices.webp')
 
 def main():
     args = [a for a in sys.argv[1:] if not a.startswith('--')]
