@@ -81,12 +81,16 @@ textarea{width:100%;background:#0d1327;color:var(--ink);border:1px solid var(--l
 @font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-3Light.ttf) format('truetype');font-weight:300;font-display:swap}
 @font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-4Regular.ttf) format('truetype');font-weight:400;font-display:swap}
 @font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-5Medium.ttf) format('truetype');font-weight:500;font-display:swap}
-.build-sign{position:absolute;left:565px;top:533px;width:106px;height:74px;background:url(img/build-sign.webp) center/contain no-repeat;image-rendering:pixelated;text-align:center;pointer-events:none;text-shadow:1px 1px #412e29}
-.build-sign strong,.build-sign small{position:absolute;left:0;width:100%}
-.build-sign strong{top:5px;color:#fff1c6;font:19px/22px SignHeading,sans-serif}
-.build-sign small{top:25px;color:#ffebc5;font:14px/18px SignCountdown,sans-serif}
-.build-sign i{position:absolute;left:14px;top:45px;width:78px;height:8px;border:2px solid #412e29;background:#584333;box-shadow:0 1px #aa8057}
-.build-sign b{display:block;height:100%;background:linear-gradient(#ffe1a0 25%,#dba253 25% 75%,#b98044 75%)}
+.build-sign{
+  position:absolute;left:618px;top:607px;transform:translate(-50%,-100%);width:8.25em;aspect-ratio:264/167;
+  background:url(img/build-sign.webp) center/contain no-repeat;image-rendering:pixelated;pointer-events:none;
+  font-size:16px;text-align:center;color:#43230f;text-shadow:0 1px #ffda9166;
+}
+.build-sign strong,.build-sign small{position:absolute;left:0;width:100%;white-space:nowrap}
+.build-sign strong{top:18%;font:1.375em/1.1 SignHeading,sans-serif}
+.build-sign small{top:49%;display:flex;align-items:center;justify-content:center;gap:.25em;font:1em/1 SignCountdown,sans-serif;font-variant-numeric:tabular-nums}
+.build-sign small::before{content:"";width:.6em;aspect-ratio:1;border-radius:50%;background:conic-gradient(#583013 var(--built,0%),#cc8a42 0)}
+@media(orientation:landscape) and (max-height:500px){.build-sign{font-size:21px}}
 #world .inn{position:absolute}
 .world-guest{position:absolute;width:var(--size);height:var(--size);transform:translate(-50%,-93.75%);pointer-events:none}
 .guest-sprite{display:block;width:100%;height:100%;background-repeat:no-repeat;image-rendering:pixelated}
@@ -2111,7 +2115,7 @@ function buildWorld(){
   cam.append(skyBg,fxA,cel,fxB,ground,grass,inn);
   const sign=mk('div','build-sign');
   sign.hidden=true;
-  sign.innerHTML='<strong>공사 중</strong><small></small><i aria-hidden="true"><b></b></i>';
+  sign.innerHTML='<strong>공사 중</strong><small role="timer"></small>';
   cam.appendChild(sign);
   root.appendChild(cam);
   W={cam,ph,ground,grass,inn,sign,innKey:''};
@@ -2857,7 +2861,7 @@ function updateDyn(){
       prepareCompletionArt();
       const remaining=Math.max(0,state.buildEnd-state.t);
       W.sign.querySelector('small').textContent=Math.ceil(remaining/1000)+'초 남음';
-      W.sign.querySelector('b').style.width=(100*(1-remaining/FIRST_BUILD_MS))+'%';
+      W.sign.style.setProperty('--built',(100*(1-remaining/FIRST_BUILD_MS))+'%');
     }
   }
   if(W&&!openingGuest&&state.inn===2&&W.tentMoon){

@@ -3,6 +3,7 @@
 #        python -I tools/prep-art.py --dev-guests art  (개발판 손님 그림과 공통 기분 말풍선 갱신)
 #        python -I tools/prep-art.py --dev-guestbook art  (개발판 도감 종이, 삽화, 진화 초상화 갱신)
 #        python -I tools/prep-art.py --dev-menu art  (개발판 가방 아이콘과 튜토리얼 손 그림 갱신)
+#        python -I tools/prep-art.py --dev-sign art  (개발판 공사 표지판 갱신)
 # 사용자 그림은 2배 픽셀(2x2)이라 NEAREST 로 절반 크기(세계 좌표 1px)로 줄여 저장한다.
 # 배치 파일(JSON)에서는 그림 위치·칸 크기·기준점·그리는 순서만 쓴다. 시간·속도·경로 같은 시스템 값은 쓰지 않는다.
 import sys, os, json
@@ -217,10 +218,25 @@ def prepare_dev_menu(art, check_only):
         if not check_only:
             save(hand, Path('dev/img/menu/tutorial-tap-hand.webp'))
 
+def prepare_build_sign(art, check_only):
+    source = Path(art) / 'notice' / 'construction-sign.png'
+    with Image.open(source) as original:
+        if original.mode != 'RGBA' or original.getchannel('A').getextrema() != (0, 255):
+            sys.exit(f'{source}은 배경이 투명한 공사 표지판 그림이어야 해요')
+        if not check_only:
+            # Fit the visible wood, ignoring almost transparent pixels in the outer margin.
+            bounds = original.getchannel('A').point(lambda a: 255 if a >= 16 else 0).getbbox()
+            sign = original.crop(bounds)
+            sign.thumbnail((264, 168), Image.Resampling.LANCZOS)
+            save(sign, Path('dev/img/build-sign.webp'))
+
 def main():
     args = [a for a in sys.argv[1:] if not a.startswith('--')]
     check_only = '--check' in sys.argv
     art = args[0] if args else 'art'
+    if '--dev-sign' in sys.argv:
+        prepare_build_sign(art, check_only)
+        return
     if '--dev-menu' in sys.argv:
         prepare_dev_menu(art, check_only)
         return
@@ -246,6 +262,7 @@ def main():
         prepare_guestbook(art, check_only)
     if (Path(art) / 'menu').is_dir():
         prepare_dev_menu(art, check_only)
+    prepare_build_sign(art, check_only)
     print('재료 검사 통과')
     if check_only: return
     write_dev_guests(guests, guest_images)
