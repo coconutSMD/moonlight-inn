@@ -542,8 +542,11 @@ body.page #view.reading{
 .book-tastes .unknown,.book-travel p{color:#765d43}
 .book-travel{margin:15px 0 7px}.book-travel h3{margin:0 0 7px}
 .book-travel ol{margin:0;padding:0;list-style:none}
-.book-travel li{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:baseline;gap:8px;padding:4px 0}
-.book-travel li+li{border-top:1px dotted #bda27a}.book-travel li small{color:#6e5034;font-size:.9em}
+.book-travel li{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:baseline;gap:2px 8px;padding:6px 0}
+.book-travel li+li{border-top:1px dotted #bda27a}
+.book-travel li>strong{color:#463120;font:700 1em/1.45 var(--book-serif)}
+.book-travel li>small{color:#6e5034;font-size:.9em;white-space:nowrap;font-variant-numeric:tabular-nums}
+.book-trip-result{grid-column:1/-1}
 .book-reward{display:inline-flex;align-items:baseline;gap:.2em;max-width:100%}
 .book-reward-icon{align-self:flex-start;flex:none;width:1.2em;height:1.2em;margin-top:.15em}
 .book-reward-icon svg,.book-reward-icon img{display:block;width:100%;height:100%;object-fit:contain}
@@ -1488,9 +1491,9 @@ function formatElapsedTime(ms){
   return hours+'시간'+(minutes%60?' '+minutes%60+'분':'');
 }
 function formatTripTime(ms){return ms<60000?'1분 미만':formatElapsedTime(ms);}
-function formatTripReport(trip,renderLabel=text=>text){
+function formatTripReport(trip,renderLabel=text=>text,renderReport=(place,result)=>result?place+' - '+result:place){
   const place=renderLabel((trip.placeName||trip.name)+(trip.rarity?'('+trip.rarity+')':''));
-  if(!trip.items)return place;
+  if(!trip.items)return renderReport(place,'');
   const gold=trip.items.gold||0;
   const rewards=[];
   for(const [id,n] of Object.entries(trip.items)){
@@ -1504,7 +1507,7 @@ function formatTripReport(trip,renderLabel=text=>text){
   if(rewards.length)result=rewards.join(', ')+(gold?'을':'를')+' 획득했다.';
   else if(trip.xp)result=renderLabel('경험치 '+trip.xp.toLocaleString('ko-KR')+'점을 획득했다.');
   else result='빈손으로 돌아왔다.';
-  return place+' - '+result;
+  return renderReport(place,result);
 }
 function canVisit(s,guest){
   return !s.openingCue&&!s.bamiCue&&hasMetGuest(s,guest)&&guest.lodging?.level<=s.inn
@@ -2604,7 +2607,9 @@ function bookGuestNotes(guest){
     return '<div><dt>'+label+'</dt>'+cells.join('')+'</div>';
   }
   const tastes='<dl class="book-tastes">'+tasteRow('좋아하는 것',guest.likes)+tasteRow('싫어하는 것',guest.dislikes)+'</dl>';
-  const records=journal.recent.map(trip=>'<li><span>'+formatTripReport(trip,rewardLabel)+'</span><small>'+formatTripTime(trip.durationMs)+'</small></li>');
+  const records=journal.recent.map(trip=>formatTripReport(trip,rewardLabel,(place,result)=>
+    '<li><strong>'+place+'</strong><small>'+formatTripTime(trip.durationMs)+'</small>'
+    +(result?'<span class="book-trip-result">'+result+'</span>':'')+'</li>'));
   return tastes+'<section class="book-travel"><h3>최근 행적지</h3>'
     +(records.length?'<ol>'+records.join('')+'</ol>':'<p>아직 기록이 없어요.</p>')+'</section>';
 }

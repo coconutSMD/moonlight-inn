@@ -362,7 +362,9 @@ for (const [rarity, gradeRoll, name, rewardRolls, expected] of [
   assert.deepEqual(state.guestLevels, { dodoring: 2, bami: 1 });
   assert.equal(game.checkIn(dodoring), true);
   const [record] = state.guestJournals.dodoring.recent;
-  assert.equal(game.formatTripReport(record), name + '(' + rarity + ') - ' + expected);
+  const title = name + '(' + rarity + ')';
+  assert.equal(game.formatTripReport(record), title + ' - ' + expected);
+  assert.deepEqual(game.formatTripReport(record, undefined, (place, result) => [place, result]), [title, expected]);
 }
 
 // A saved guest waiting for a retired grade can set off as soon as the next visit check runs.
@@ -605,7 +607,9 @@ for (const metadata of [{}, { placeId: 'b1', rarity: '레전드' }]) {
   const loaded = game.load(JSON.stringify(old));
   assert.deepEqual(loaded.guestJournals.dodoring.trip, oldTrip);
   assert.deepEqual(loaded.guestJournals.dodoring.recent, [priorRecord]);
-  assert.equal(game.formatTripReport(priorRecord), '이전 모험' + (metadata.rarity ? '(레전드)' : ''));
+  const title = '이전 모험' + (metadata.rarity ? '(레전드)' : '');
+  assert.equal(game.formatTripReport(priorRecord), title);
+  assert.deepEqual(game.formatTripReport(priorRecord, undefined, (place, result) => [place, result]), [title, '']);
   game.advance(minute, false);
   assert.equal(loaded.guestJournals.dodoring.xp, 8);
   assert.deepEqual(loaded.guestJournals.dodoring.items, { gold: 9 });
