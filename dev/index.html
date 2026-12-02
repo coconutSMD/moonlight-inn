@@ -339,14 +339,31 @@ button.back{width:100%;height:100%}
 .village-dialog h2{flex:1}
 .village-dialog h2:focus{outline:none}
 .board-back{width:44px;height:44px;display:grid;place-items:center;margin-left:-8px;color:#ebc995;font:30px/1 sans-serif}
-.board-notices{position:relative;isolation:isolate;margin:6px;aspect-ratio:392/222;background:url(img/village/notices.webp) center/100% 100% no-repeat;image-rendering:pixelated}
-.board-notices button{position:absolute;top:8%;width:34%;min-height:44px;display:flex;align-items:flex-end;justify-content:center;padding:0 3px 5%;color:#422b18;font:clamp(15px,3vw,24px)/1.15 SignHeading,sans-serif;text-align:center}
-.board-notices button[data-id="map"]{left:9%;width:45%;height:87%;padding:0 9% 2% 0}
-.board-notices button[data-id="services"]{left:58%;height:40%}
-.board-notices button[data-id="news"]{left:58%;top:54%;height:39%;padding-bottom:4%}
-.board-notices button span{padding:2px 5px;text-shadow:0 1px #fff1c3}
-.board-notices button:focus-visible{outline:3px solid #704b1c;outline-offset:-5px}
-@media(hover:hover){.board-notices button:hover span{text-decoration:underline;text-underline-offset:4px}}
+.board-notices{position:relative;isolation:isolate;container-type:inline-size;margin:6px;aspect-ratio:392/222;background:url(img/village/notices.webp) center/100% 100% no-repeat;image-rendering:pixelated}
+.board-notices button{position:absolute;left:57.4%;top:8%;width:34%;min-height:44px;display:flex;align-items:flex-end;justify-content:center;padding:0 0 2.5%;font:clamp(14px,4.6cqi,24px)/1.12 SignHeading,sans-serif;text-align:center}
+.board-notices button[data-id="map"]{left:9%;width:45%;height:87%;padding:0 9% .9% 0}
+.board-notices button[data-id="services"]{height:40%}
+.board-notices button[data-id="news"]{top:54%;height:39%;padding-bottom:2.8%}
+.notice-plaque{
+  position:relative;min-width:4.6em;padding:.21em .76em .25em;white-space:nowrap;
+  border-image:url(img/menu/frame.webp) 18 24 fill / .42em .55em / 0 stretch;
+  background-color:#49301f;color:#fff0ca;text-shadow:0 1px #29180e;filter:drop-shadow(0 2px 0 #51331680);
+}
+.board-notices [data-id="map"] .notice-plaque{padding-block:.13em .18em}
+.notice-plaque::before,.notice-plaque::after{
+  content:"";position:absolute;top:50%;box-sizing:border-box;width:.28em;height:.28em;transform:translateY(-50%);
+  border:1px solid #795122;border-radius:50%;background:#c5964c;box-shadow:inset 1px 1px #ffe1a0,0 1px #301e12;
+}
+.notice-plaque::before{left:.38em}.notice-plaque::after{right:.38em}
+@container (max-width:285px){
+  .notice-plaque{padding-inline:.38em}
+  .notice-plaque::before,.notice-plaque::after{display:none}
+  .board-notices [data-id="map"] .notice-plaque{padding-block:.06em .12em;line-height:1}
+}
+.board-notices button:focus-visible{outline:0}
+.board-notices button:focus-visible .notice-plaque{outline:2px solid #fff0be;outline-offset:1px;box-shadow:0 0 0 4px #593b20}
+@media(hover:hover){.board-notices button:hover .notice-plaque{filter:brightness(1.16) drop-shadow(0 2px 0 #51331680)}}
+.board-notices button:active .notice-plaque{transform:translateY(1px)}
 /* The map has its own edge-to-edge viewport. Only its controls respect the safe area. */
 #layer.village-dialog:has(.board-map){padding:0}
 #layer.village-dialog:has(.board-map) .sheet{width:100%;height:100%;max-width:none;max-height:none;border:0;border-image:none;overflow:hidden;isolation:isolate;background:#383123}
@@ -2712,7 +2729,7 @@ function openVillageBoard(page='',returnTo='map'){
     html=worldMapPage(back,title,close);
   }else{
     const content=entry?entry.content:'<div class="board-notices">'+Object.entries(BOARD_PAGES).map(([id,item])=>
-      '<button data-act="board-page" data-id="'+id+'"><span>'+item.title+'</span></button>').join('')+'</div>';
+      '<button type="button" data-act="board-page" data-id="'+id+'"><span class="notice-plaque">'+item.title+'</span></button>').join('')+'</div>';
     html='<header>'+back+title+close+'</header>'+content;
   }
   openModal(html,'village-board-title','게시판 닫기');
