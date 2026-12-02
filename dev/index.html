@@ -961,6 +961,10 @@ const GUEST_LEVEL_COSTS={F:{first:150,increase:5}};
 const TWIG={id:'twig',name:'나뭇가지'};
 const LEAF={id:'leaf',name:'나뭇잎'};
 const PEBBLE={id:'pebble',name:'돌멩이'};
+const LEATHER={id:'leather',name:'가죽'};
+const BONE={id:'bone',name:'뼈다귀'};
+const GRAVEL={id:'gravel',name:'자갈돌'};
+const ROPE={id:'rope',name:'밧줄'};
 function fAdventure(id,name,rarity,loot){
   return {id,name,rank:'F',rarity,placeId:id,placeName:name,loot};
 }
@@ -974,7 +978,15 @@ const GUEST_ADVENTURES=[
   fAdventure('dry-muddy-path','진흙 길 말리기','희귀',{일반:[PEBBLE,{id:'gold',amount:70}]}),
   fAdventure('fetch-food-and-water','지친 모험가 물과 음식 사다주기','희귀',{일반:[{id:'gold',amount:100}]}),
   fAdventure('guide-new-adventurer','새로 온 모험가 길 안내하기','희귀',{일반:[{id:'gold',amount:100}]}),
-  fAdventure('clear-grass','풀 정리하기','희귀',{일반:[LEAF,TWIG,{id:'gold',amount:50}]})
+  fAdventure('clear-grass','풀 정리하기','희귀',{일반:[LEAF,TWIG,{id:'gold',amount:50}]}),
+  fAdventure('deliver-adventurer-supplies','모험가들의 생필품 배달','레어',{일반:[LEATHER,TWIG,PEBBLE,{id:'gold',amount:100}]}),
+  fAdventure('care-for-gate-puppy','입구에 있는 강아지 돌봐주기','레어',{일반:[BONE,PEBBLE,{id:'gold',amount:100}]}),
+  fAdventure('photograph-returning-party','모험을 마친 파티 사진찍어주기','레어',{일반:[LEATHER,{id:'gold',amount:150}]}),
+  fAdventure('listen-to-heroes','영웅들의 이야기를 들어주기','레어',{일반:[{id:'gold',amount:200}]}),
+  fAdventure('fill-road-holes','길 구멍 메우기','고급',{일반:[PEBBLE,TWIG,GRAVEL,LEAF,ROPE,{id:'gold',amount:200}]}),
+  fAdventure('drive-wolves-from-gate','입구로 오는 늑대 쫓아내기','고급',{일반:[LEATHER,BONE,TWIG,{id:'gold',amount:200}]}),
+  fAdventure('guide-field-trip','현장체험학습 온 아이들 가이드하기','고급',{일반:[{id:'gold',amount:300},TWIG,PEBBLE,ROPE]}),
+  fAdventure('clear-monster-remains','몬스터 시체 치우기','고급',{일반:[LEATHER,BONE,LEAF,TWIG,ROPE,{id:'gold',amount:300}]})
 ];
 const INN_SERVICES=[];
 const LODGING_SERVICE={id:'lodging',name:'숙박'};
@@ -983,16 +995,20 @@ const GUEST_VISIT_RANK_WEIGHTS={F:1};
 const GUEST_PREFERENCES={like:1.5,dislike:0.5,neutral:1};
 // Rank determines the rarity roll. Item ranges count independent draws at completion.
 const F_ADVENTURE_RULES={
-  일반:   {chance:55,   minutes:15,  xp:150,  itemRanges:{일반:[0,2]}},
+  일반:   {chance:58,   minutes:15,  xp:150,  itemRanges:{일반:[0,2]}},
   희귀:   {chance:25,   minutes:30,  xp:200,  itemRanges:{일반:[0,3]}},
   레어:   {chance:12,   minutes:50,  xp:250,  itemRanges:{일반:[1,3]}},
-  고급:   {chance:5,    minutes:60,  xp:300,  itemRanges:{일반:[1,4]}},
-  영웅:   {chance:2,    minutes:90,  xp:400,  itemRanges:{일반:[2,4]}},
-  전설:   {chance:0.75, minutes:180, xp:500,  itemRanges:{일반:[2,5],희귀:[0,1]}},
-  유니크: {chance:0.2,  minutes:300, xp:700,  itemRanges:{일반:[3,5],희귀:[1,2]}},
-  레전드: {chance:0.05, minutes:480, xp:1000, itemRanges:{일반:[4,6],희귀:[1,3],레어:[0,1]}}
+  고급:   {chance:5,    minutes:60,  xp:300,  itemRanges:{일반:[1,4]}}
 };
 const GUEST_ADVENTURE_RULES={F:F_ADVENTURE_RULES};
+// Older saves can contain a journey already underway on the previous F table.
+const LEGACY_F_REWARDS={
+  영웅:{xp:400,itemRanges:{일반:[2,4]}},
+  전설:{xp:500,itemRanges:{일반:[2,5],희귀:[0,1]}},
+  유니크:{xp:700,itemRanges:{일반:[3,5],희귀:[1,2]}},
+  레전드:{xp:1000,itemRanges:{일반:[4,6],희귀:[1,3],레어:[0,1]}}
+};
+const GUEST_RARITIES=new Set(['일반','희귀','레어','고급','영웅','전설','유니크','레전드']);
 const TASTE_SLOTS=3, MAX_RECENT_TRIPS=3;
 const DIALOGUE_PAUSE_MS=2000;
 const BAMI_CUES=[
@@ -1182,7 +1198,7 @@ function validTrip(trip){return typeof trip?.name==='string'&&trip.name.trim()&&
 function tripRecord(trip){
   const record={name:trip.name,durationMs:trip.durationMs};
   if(typeof trip.placeName==='string'&&trip.placeName.trim())record.placeName=trip.placeName;
-  if(Object.hasOwn(F_ADVENTURE_RULES,trip.rarity))record.rarity=trip.rarity;
+  if(GUEST_RARITIES.has(trip.rarity))record.rarity=trip.rarity;
   if(record.rarity&&typeof trip.placeId==='string'&&trip.placeId){
     record.placeId=trip.placeId;
     if(typeof trip.regionId==='string'&&trip.regionId)record.regionId=trip.regionId;
@@ -1198,7 +1214,7 @@ function tripRecord(trip){
 function lootTableFrom(loot){
   const table={};
   for(const [grade,rows] of Object.entries(loot||{})){
-    if(!Object.hasOwn(F_ADVENTURE_RULES,grade)||!Array.isArray(rows))continue;
+    if(!GUEST_RARITIES.has(grade)||!Array.isArray(rows))continue;
     table[grade]=[];
     for(const row of rows){
       if(typeof row?.id!=='string'||!row.id.trim()||row.id in Object.prototype)continue;
@@ -1394,7 +1410,7 @@ function startGuestTrip(guest){
 }
 function resolveGuestLoot(trip){
   const {rank,table}=trip.pendingLoot;
-  const rule=GUEST_ADVENTURE_RULES[rank]?.[trip.rarity];
+  const rule=GUEST_ADVENTURE_RULES[rank]?.[trip.rarity]??(rank==='F'?LEGACY_F_REWARDS[trip.rarity]:undefined);
   trip.xp=countOf(rule?.xp);
   trip.items={};
   const names={};
@@ -1470,7 +1486,7 @@ function formatTripReport(trip,renderLabel=text=>text){
   const rewards=[];
   for(const [id,n] of Object.entries(trip.items)){
     if(id==='gold')continue;
-    const name=trip.itemNames?.[id]||RES_N[id]||(Object.hasOwn(F_ADVENTURE_RULES,id)?id+' 아이템':id);
+    const name=trip.itemNames?.[id]||RES_N[id]||(GUEST_RARITIES.has(id)?id+' 아이템':id);
     const label=gold&&n===1?name:name+' '+n.toLocaleString('ko-KR')+'개';
     rewards.push(renderLabel(label,id));
   }

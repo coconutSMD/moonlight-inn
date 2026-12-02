@@ -222,7 +222,9 @@ assert.equal(game.checkIn(bami), false);
 prepareReturn(restored, bami);
 assert.equal(game.checkIn(bami), true);
 assert.equal(restored.seen[bami.name], 2);
-assert.deepEqual(restored.guestLevels, { dodoring: 1, bami: 12 });
+// Dodoring left first and finished a one-hour advanced adventure during Bami's stay.
+assert.equal(restored.guestJournals.dodoring.xp, 300);
+assert.deepEqual(restored.guestLevels, { dodoring: 2, bami: 12 });
 assert.deepEqual(restored.discovered, ['dodoring', 'bami']);
 assert.equal(restored.affinity.bami, 5);
 assert.equal(restored.evolution.bami, 2);
@@ -309,9 +311,39 @@ for (const guest of [dodoring, bami]) {
   guest.dislikes = [];
 }
 // Check the real destinations before substituting the test catalogues below.
+const newDestinations = {
+  레어: [
+    ['모험가들의 생필품 배달', ['가죽', '나뭇가지', '돌멩이', 100]],
+    ['입구에 있는 강아지 돌봐주기', ['뼈다귀', '돌멩이', 100]],
+    ['모험을 마친 파티 사진찍어주기', ['가죽', 150]],
+    ['영웅들의 이야기를 들어주기', [200]]
+  ],
+  고급: [
+    ['길 구멍 메우기', ['돌멩이', '나뭇가지', '자갈돌', '나뭇잎', '밧줄', 200]],
+    ['입구로 오는 늑대 쫓아내기', ['가죽', '뼈다귀', '나뭇가지', 200]],
+    ['현장체험학습 온 아이들 가이드하기', [300, '나뭇가지', '돌멩이', '밧줄']],
+    ['몬스터 시체 치우기', ['가죽', '뼈다귀', '나뭇잎', '나뭇가지', '밧줄', 300]]
+  ]
+};
+for (const [rarity, places] of Object.entries(newDestinations)) {
+  const gradeRoll = rarity === '레어' ? .90 : .99;
+  assert.equal(game.GUEST_ADVENTURES.filter(p => p.rank === 'F' && p.rarity === rarity).length, places.length);
+  for (const [index, [name, drops]] of places.entries()) {
+    for (const edge of [.000001, .999999]) {
+      const trip = depart(bami, [gradeRoll, (index + edge) / places.length, 0]);
+      assert.equal(trip.placeName, name);
+      const table = trip.pendingLoot.table;
+      assert.deepEqual(Object.keys(table), ['일반']);
+      assert.deepEqual(table.일반.map(item => item.id === 'gold' ? item.amount : item.name), drops);
+      assert.ok(table.일반.every(item => item.weight === 1));
+    }
+  }
+}
 for (const [rarity, gradeRoll, name, lootRolls, expected] of [
   ['일반', 0, '숲길 청소', [0, .99], '나뭇가지, 골드 30원을 획득했다.'],
-  ['희귀', .55, '지친 모험가 물과 음식 사다주기', [0, .5, .99], '골드 300원을 획득했다.']
+  ['희귀', .68, '지친 모험가 물과 음식 사다주기', [0, .5, .99], '골드 300원을 획득했다.'],
+  ['레어', .90, '입구에 있는 강아지 돌봐주기', [0, 0, .99], '뼈다귀 2개, 골드 100원을 획득했다.'],
+  ['고급', .99, '길 구멍 메우기', [.4, .4, .72, .99], '자갈돌 2개, 밧줄, 골드 200원을 획득했다.']
 ]) {
   const places = game.GUEST_ADVENTURES.filter(route => route.rank === 'F' && route.rarity === rarity);
   const index = places.findIndex(route => route.placeName === name);
@@ -325,6 +357,19 @@ for (const [rarity, gradeRoll, name, lootRolls, expected] of [
   assert.equal(game.checkIn(dodoring), true);
   const [record] = state.guestJournals.dodoring.recent;
   assert.equal(game.formatTripReport(record), name + '(' + rarity + ') - ' + expected);
+}
+
+// A saved guest waiting for a retired grade can set off as soon as the next visit check runs.
+for (const rarity of ['영웅', '전설', '유니크', '레전드']) {
+  const waiting = quietInn();
+  prepareReturn(waiting, dodoring);
+  Object.assign(waiting.guestJournals.dodoring, { trip: null, departureRarity: rarity });
+  waiting.nextGuest = waiting.t + 1000;
+  const loaded = game.load(JSON.stringify(waiting));
+  queuedRolls = [.99, 0, 0];
+  game.advance(1000, false);
+  assert.equal(loaded.guestJournals.dodoring.trip.rarity, '고급');
+  assert.equal(loaded.guestJournals.dodoring.departureRarity, undefined);
 }
 
 // Older saves already hold lifetime XP for each guest. It carries between levels and reloads.
@@ -374,15 +419,12 @@ for (const [ms, text] of [[15000, '1분 미만'], [42 * minute, '42분'], [hour,
 
 // Rank selects rarity first. At completion, each grade supplies its own number of independent item draws.
 const tiers = [
-  ['일반', 55, 15, 150, {}, { 일반: 2 }],
+  ['일반', 58, 15, 150, {}, { 일반: 2 }],
   ['희귀', 25, 30, 200, {}, { 일반: 3 }],
   ['레어', 12, 50, 250, { 일반: 1 }, { 일반: 3 }],
-  ['고급', 5, 60, 300, { 일반: 1 }, { 일반: 4 }],
-  ['영웅', 2, 90, 400, { 일반: 2 }, { 일반: 4 }],
-  ['전설', 0.75, 180, 500, { 일반: 2 }, { 일반: 5, 희귀: 1 }],
-  ['유니크', 0.2, 300, 700, { 일반: 3, 희귀: 1 }, { 일반: 5, 희귀: 2 }],
-  ['레전드', 0.05, 480, 1000, { 일반: 4, 희귀: 1 }, { 일반: 6, 희귀: 3, 레어: 1 }]
+  ['고급', 5, 60, 300, { 일반: 1 }, { 일반: 4 }]
 ];
+assert.deepEqual(Object.keys(game.GUEST_ADVENTURE_RULES.F), tiers.map(([rarity]) => rarity));
 const samples = {
   일반: { id: 'common-sample', name: '일반 시험품' },
   희귀: { id: 'rare-sample', name: '희귀 시험품' },
@@ -419,7 +461,7 @@ let lower = 0;
 for (const [rarity, chance, minutes, xp, minItems, maxItems] of tiers) {
   const upper = lower + chance;
   for (const [guest, gradeRoll, placeRoll, qtyRoll, counts, placeId] of [
-    [dodoring, lower / 100, 0, 0, minItems, 'a-' + rarity],
+    [dodoring, (lower + .000001) / 100, 0, 0, minItems, 'a-' + rarity],
     [bami, (upper - .000001) / 100, .999999, .999999, maxItems, 'b1']
   ]) {
     const state = quietInn();
@@ -482,7 +524,7 @@ for (const [slotRoll, drops, expected, expectedLine] of [
 const incomplete = { ...firstPlace, loot: {} };
 const originalRoutes = game.GUEST_ADVENTURES.splice(0, game.GUEST_ADVENTURES.length, incomplete);
 let awaitingPlace = quietInn();
-assert.equal(depart(bami, [.55], awaitingPlace), null);
+assert.equal(depart(bami, [.68], awaitingPlace), null);
 awaitingPlace = game.load(JSON.stringify(awaitingPlace));
 assert.equal(awaitingPlace.guestJournals.bami.departureRarity, '희귀');
 const beforeRetry = draws;
@@ -513,9 +555,10 @@ game.advance(inFlight.durationMs, false);
 assert.deepEqual(afterEdit.guestJournals.bami.items, { gold: 140 });
 firstPlace.loot = savedLoot;
 
-// The eight-hour trip spans the offline cap and multiple reloads. Completing and returning are separate.
+// A legacy eight-hour F trip spans the offline cap and multiple reloads. Completion and return are separate.
 let travel = quietInn();
 const legend = depart(dodoring, [.9995, .99999, 0], travel);
+Object.assign(legend, { rarity: '레전드', durationMs: 8 * hour, leftMs: 8 * hour });
 const goldBeforeAdventure = travel.gold;
 travel = game.load(JSON.stringify(travel));
 assert.deepEqual(travel.guestJournals.dodoring.trip, legend);
