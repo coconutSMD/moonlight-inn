@@ -44,13 +44,13 @@ textarea{
 }
 @media(any-pointer:coarse){textarea{font-size:16px}}
 :focus-visible{outline:2px solid var(--lantern);outline-offset:2px}
-#top{padding:calc(env(safe-area-inset-top) + 10px) 16px 8px;border-bottom:1px solid var(--line);background:#111729}
+#top{display:flex;align-items:center;flex-wrap:wrap;gap:8px 16px;padding:calc(env(safe-area-inset-top) + 10px) 16px 8px}
 .brandrow{display:flex;align-items:baseline;gap:8px;white-space:nowrap}
 .brand{font:22px/1.2 var(--display);letter-spacing:.02em}
 .brand::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--lantern);box-shadow:0 0 10px 2px rgba(245,158,75,.6);margin-right:8px}
-#app-version{font:15px var(--display);color:var(--lantern)}
-.res{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
-.chip{display:inline-flex;align-items:center;gap:5px;padding:3px 9px 3px 7px;background:var(--panel);border:1px solid var(--line);border-radius:999px;font-size:13px;font-variant-numeric:tabular-nums}
+#app-version{font:500 13px/1.2 Paperlogy,sans-serif;color:#edb87b}
+.res{display:flex;gap:6px;flex-wrap:wrap}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:3px 9px 3px 7px;background:#35271e;color:#ffe6a9;border:1px solid #967042;border-radius:5px;box-shadow:inset 0 1px #5c422b;font:500 13px/1.3 Paperlogy,sans-serif;font-variant-numeric:tabular-nums}
 .chip svg{width:15px;height:15px;flex:none}
 #view{min-height:0;overflow-y:auto;padding:12px 16px 24px;display:flex;flex-direction:column;gap:12px;-webkit-overflow-scrolling:touch}
 #view>*{flex:none}
@@ -182,7 +182,7 @@ body.page #top{background:#18110c;border-bottom:3px solid #6a4528}
   font:500 calc(var(--menu-sprite)*.45)/1 Paperlogy,sans-serif;color:#f7dfb5;
 }
 #tabs button[data-tab="bag"][aria-current="page"] span{color:#392212}
-@media(max-width:600px){
+@media(max-width:600px) and (orientation:portrait), (max-width:480px){
   #tabs{--menu-sprite:32px;padding-inline:max(8px,env(safe-area-inset-left),env(safe-area-inset-right))}
   #tabs button{flex-direction:column;gap:0}
   #tabs button span{margin-top:-6px}
@@ -191,7 +191,7 @@ body.page #top{background:#18110c;border-bottom:3px solid #6a4528}
   #tabs{--menu-sprite:36px;--menu-pad:5px}
   #tabs button{min-height:44px;height:44px}
 }
-@media(max-width:600px) and (max-height:500px){
+@media(max-width:480px) and (max-height:500px){
   #tabs{--menu-sprite:28px}
   #tabs button{height:50px}
 }
@@ -206,12 +206,12 @@ body.home #view{
 }
 body.home #view .card{background:rgba(24,15,9,.62);border:2px solid #6a4528;border-radius:6px}
 body.home #view .cx{background:rgba(255,236,200,.07)}
-body.page #view{background:#1f1610}
+body.page #view{background:url(img/guestbook/paper.webp),radial-gradient(ellipse at 50% 15%,#403125,#201811 85%)}
 body.page #view .card{background:#2a1d13;border:2px solid #6a4528;border-radius:6px}
 body.page #view .hcard,body.page #view .relic{background:#2a1d13}
 .sheet{border:3px solid #8a5a32;border-bottom:0;background:#24180f}
 /* The register fills the soil panel; each guest keeps one compact place even in a partial row. */
-.lodging-panel,.bag-panel{
+.lodging-panel,.bag-panel,.settings-panel{
   margin-inline:auto;
   border:6px solid #88613c;border-image:url(img/menu/frame.webp) 16 22 / 6px 8px / 0 repeat;
   background:linear-gradient(155deg,#34271e,#251b16 75%);color:#ffedca;
@@ -219,13 +219,13 @@ body.page #view .hcard,body.page #view .relic{background:#2a1d13}
 }
 .lodging-panel{width:100%;--guest-min:clamp(124px,12.7vw,176px);--photo:clamp(30px,3.1vw,42px)}
 .bag-panel{width:min(100%,clamp(490px,80vh,820px))}
-.lodging-header,.bag-title{
+.lodging-header,.register-title{
   position:sticky;top:0;z-index:1;isolation:isolate;display:flex;align-items:center;justify-content:space-between;gap:10px;
   padding:clamp(5px,.9vh,9px) clamp(10px,2.2vw,24px);border-bottom:1px solid #9a7048;background:#3b2419;
 }
-.lodging-header::before,.bag-title::before{content:"";position:absolute;inset:0;z-index:-1;border-image:url(img/menu/frame.webp) 18 24 fill / 0 / 0 repeat;pointer-events:none}
+.lodging-header::before,.register-title::before{content:"";position:absolute;inset:0;z-index:-1;border-image:url(img/menu/frame.webp) 18 24 fill / 0 / 0 repeat;pointer-events:none}
 .lodging-header h2,.room-count{display:flex;align-items:center;gap:.45em}
-.bag-title{font:clamp(20px,3.6vmin,31px)/1.15 SignHeading,sans-serif}
+.register-title{justify-content:flex-start;font:clamp(22px,3.6vmin,31px)/1.15 SignHeading,sans-serif}
 .lodging-header{padding:4px clamp(8px,1.2vw,17px)}
 .lodging-header h2{font:clamp(17px,1.7vw,24px)/1.15 SignHeading,sans-serif}
 .bag-empty{display:grid;justify-items:center;gap:12px;padding:clamp(24px,7vh,64px) 14px;color:#dfcbb0}
@@ -234,6 +234,32 @@ body.page #view .hcard,body.page #view .relic{background:#2a1d13}
 .bag-items li{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;overflow-wrap:anywhere}
 .bag-items li+li{border-top:1px solid #634833}
 .bag-items b{flex:none;color:#efd19b;font-variant-numeric:tabular-nums}
+.settings-panel{width:min(100%,720px)}
+.settings-panel .register-title i{width:30px;height:30px;background:url(img/menu/tabs.webp) 100% 0 / 500% 300%;image-rendering:pixelated}
+.settings-body{padding:clamp(14px,2.5vw,26px)}
+.settings-body>p,.system-copy{color:#eadac0;font:400 15px/1.6 Paperlogy,sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+.backup-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(16px,2vw,24px);margin-block:16px 20px}
+.backup-field{display:grid;align-content:start;gap:8px}
+.backup-field label{font:22px/1.2 SignHeading,sans-serif;color:#ffe5b2}
+.backup-field textarea{
+  display:block;min-height:64px;padding:9px 11px;border:1px solid #ac8d61;border-radius:3px;
+  background:#f4e6ca url(img/guestbook/paper.webp);color:#34271c;box-shadow:inset 0 1px 3px #5b3d212c;
+  font:16px/1.45 ui-monospace,monospace;
+}
+.backup-field textarea::placeholder{color:#6d5a43;opacity:1;font:400 14px/1.5 Paperlogy,sans-serif}
+.register-button{
+  display:inline-flex;justify-content:center;align-items:center;min-height:44px;padding:7px 14px;border:1px solid #ac8457;border-radius:3px;
+  background:#513a29;box-shadow:inset 0 1px #77583d,inset 0 -2px #3d291d;color:#ffebc9;text-align:center;font:500 16px/1.35 Paperlogy,sans-serif;
+}
+.register-button.primary{background:#edbd79;border-color:#f2cc90;box-shadow:inset 0 1px #ffe1a4,inset 0 -2px #b38248;color:#392513}
+.register-button.danger{background:#5e352b;border-color:#ab7260;box-shadow:inset 0 1px #78483a,inset 0 -2px #432820;color:#ffe4d5}
+@media(hover:hover){.register-button:hover{filter:brightness(1.12)}}
+.register-button:active{box-shadow:inset 0 2px 3px #3d281f55}
+.settings-footer{display:flex;justify-content:flex-end;padding-top:14px;border-top:1px solid #75583c}
+@media(max-width:620px) and (orientation:portrait), (max-width:480px){
+  .backup-fields{grid-template-columns:1fr}
+  .settings-footer .register-button{width:100%}
+}
 .room-count{font-size:clamp(12px,1.2vw,16px);color:#e1c59c;white-space:nowrap}
 .room-count b{margin-left:.18em;color:#fff0d3;font-weight:500;font-variant-numeric:tabular-nums}
 .lodging-panel svg{flex:none;height:1em;width:auto;color:#d5b27b}
@@ -330,7 +356,7 @@ ul.plain li::before{content:"·";color:var(--lantern);margin-right:7px}
 .pick.on{border-color:var(--lantern)}
 .pick.dis{opacity:.4}
 .pick .gi{flex:1}
-#toast{position:absolute;left:50%;bottom:calc(76px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#0b1020;border:1px solid var(--line);padding:8px 16px;border-radius:99px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .25s;z-index:30;max-width:90%;text-align:center}
+#toast{position:absolute;left:50%;bottom:calc(76px + env(safe-area-inset-bottom));transform:translateX(-50%);width:max-content;max-width:calc(100% - 24px);padding:8px 16px;border:1px solid #b38d5c;border-radius:4px;background:#34261e;color:#fff0d4;box-shadow:0 2px 6px #21150c70;font:500 14px/1.45 Paperlogy,sans-serif;text-align:center;opacity:0;pointer-events:none;transition:opacity .25s;z-index:30}
 #toast.show{opacity:1}
 /* Building names and headings use the sign lettering. Explanatory copy uses Paperlogy. */
 .brand,.card h2,.sheet h2,.bld text{font-family:SignHeading,sans-serif}
@@ -343,6 +369,11 @@ ul.plain li::before{content:"·";color:var(--lantern);margin-right:7px}
 .inn-dialog .back[inert]+.sheet{overflow:hidden}
 .inn-dialog header{display:flex;align-items:center;justify-content:space-between;padding:7px 12px 7px 22px;background:#483126;box-shadow:inset 0 2px #8e6946,inset 0 -2px #241b19}
 .inn-dialog h2{font:30px/1.2 SignHeading,sans-serif;color:#fbe8bb}
+.inn-dialog .sheet:has(.system-actions){width:min(100%,450px)}
+.inn-dialog #system-title{padding-block:5px;font-size:clamp(23px,3vw,28px)}
+.system-copy{padding:16px 20px 0}
+.system-copy .plain{margin:10px 0 0}
+.system-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:10px;padding:18px 20px}
 .inn-close{width:44px;height:44px;text-align:center;font:27px/1 sans-serif;color:#ebc995}
 .village-dialog .sheet{width:min(100%,652px);border:solid transparent;border-width:clamp(21px,3.5vw,32px) 14px 15px;border-image:url(img/village/frame.webp) 31 16 18 fill / 1 / 0 stretch;background:none;border-radius:0;box-shadow:none}
 button.back{width:100%;height:100%}
@@ -399,7 +430,9 @@ button.back{width:100%;height:100%}
 .atlas-actions .atlas-fit{display:grid;place-items:center;min-width:44px;height:44px;padding:0 12px;font:500 clamp(12px,1.2vw,15px)/1 Paperlogy,sans-serif}
 .atlas-actions .inn-close{border-left:1px solid #7d6144}
 @media(max-width:480px){.board-map.overview .atlas-mark{font-size:11px}}
-.board-paper{position:relative;margin:16px;padding:clamp(15px,4vw,28px);background:#f1deab url(img/guestbook/paper.webp) center/300px;color:#452d1b;border:1px solid #a68757;box-shadow:0 2px 5px #21140f;font:400 15px/1.65 Paperlogy,sans-serif;word-break:break-all}
+.village-dialog .sheet:has(.board-paper){display:flex;flex-direction:column;gap:0;overflow:hidden}
+.village-dialog .sheet:has(.board-paper)>header{flex:none}
+.board-paper{position:relative;min-height:0;overflow-y:auto;overscroll-behavior:contain;margin:16px;padding:clamp(15px,4vw,28px);background:#f1deab url(img/guestbook/paper.webp) center/300px;color:#452d1b;border:1px solid #a68757;box-shadow:0 2px 5px #21140f;font:400 15px/1.65 Paperlogy,sans-serif;word-break:break-all}
 .board-paper article+article,.board-services>div+div{margin-top:14px;padding-top:14px;border-top:1px solid #bca076}
 .board-paper h3,.board-services dt{font:24px/1.3 SignHeading,sans-serif;color:#48321e}
 .board-paper h3{margin-bottom:5px}
@@ -480,7 +513,7 @@ button.back{width:100%;height:100%}
   .inn-columns{display:block;padding:14px 16px 16px}
   .inn-current{flex-direction:row;justify-content:flex-start;gap:14px;text-align:left;padding-bottom:16px}
   .inn-portrait{width:96px}
-  .inn-name{font-size:26px}
+  .inn-name{font-size:clamp(22px,5.7vw,26px);word-break:keep-all}
   .inn-next{border-left:0;border-top:1px solid #825e40;padding:14px 0 0}
   .inn-facts{font-size:14px}
 }
@@ -500,17 +533,16 @@ button.back{width:100%;height:100%}
 #top,body.page #view{margin-left:env(safe-area-inset-left);margin-right:env(safe-area-inset-right)}
 /* Tablets: one header row, pushed down past the iPadOS status-bar blur band. */
 @media (min-width:700px) and (min-height:501px){
-  #top{display:flex;align-items:center;gap:16px;padding:calc(env(safe-area-inset-top) + 28px) 24px 12px}
-  .res{flex:1;margin-top:0}
+  #top{padding:calc(env(safe-area-inset-top) + 28px) 24px 12px}
   .chip{font-size:14px;padding:4px 11px 4px 8px}
 }
 /* Short screens (phone held sideways): one-line header, slim tab bar. */
 @media (max-height:500px){
-  #top{padding-top:calc(env(safe-area-inset-top) + 6px);padding-bottom:6px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+  #top{padding-top:calc(env(safe-area-inset-top) + 6px);padding-bottom:6px;justify-content:space-between;gap:10px}
   .brand{font-size:18px}
-  .res{margin-top:0}
   #toast{bottom:calc(56px + env(safe-area-inset-bottom))}
 }
+@media(max-width:699px){#top{justify-content:space-between}}
 @media (orientation:portrait) and (max-height:650px){
   body.home #view{padding-block:4px}
   .lodging-panel{border-width:4px;border-image-width:4px 6px}
@@ -720,15 +752,26 @@ body.page #view.reading{
   .book-left,.book-right{padding-inline:23px}
   .guestbook .book-mark{padding-left:13px;font-size:12px}
 }
-@media(min-width:681px) and (max-height:500px){
-  .guestbook{padding-block:7px 12px}
-  .book-mast{margin-bottom:10px;padding-bottom:4px}
-  .book-spread{min-height:280px}
-  .book-left,.book-right{padding-block:12px}
-  .book-portrait{min-height:110px}
-  .book-name h2{font-size:32px}
+@media(orientation:landscape) and (min-width:540px) and (max-height:500px){
+  .guest-records{--book-tab-space:clamp(64px,8.5vw,84px);padding:5px 10px 12px}
+  .guest-records .book-mast{margin-bottom:8px;padding-bottom:4px}
+  .book-brand h1{font-size:22px}
+  .guest-records .book-cover{padding:6px 7px 10px}
+  .book-spread{min-height:0}
+  .book-left,.book-right{padding:8px clamp(10px,1.8vw,20px)}
+  .book-page-head{gap:7px;padding-bottom:5px}
+  .book-portrait{flex:none;height:clamp(54px,calc(100dvh - 255px),146px);min-height:0}
+  .book-name h2{font-size:clamp(23px,3.4vw,32px)}
+  .book-hearts{margin:3px 0}
+  .book-intro{line-height:1.42}
+  .book-tastes{gap:4px 2px;margin-top:8px;padding-block:7px}
+  .book-travel{margin-top:8px}
+  .book-marks{top:18px;gap:6px}
+  .guestbook .book-mark{justify-content:center;gap:3px;min-height:44px;padding:3px 5px 3px 10px;font-size:12px;white-space:nowrap}
+  .book-mark .book-icon,.book-stars .book-icon{width:13px;height:13px}
+  .book-stars{gap:1px}.book-folio b{font-size:17px}
 }
-@media(max-width:680px){
+@media(max-width:680px) and (orientation:portrait), (max-width:539px){
   .guestbook{--book-tab-space:46px;padding:10px 10px 17px}
   .book-mast{margin-bottom:12px;padding-bottom:7px}
   .book-brand{gap:7px}.book-brand h1{font-size:21px}
@@ -855,7 +898,7 @@ body.in-bami-debut .board-site::before,body.in-bami-debut .board-site::after{ani
 .guest-notice-profile h3{font:28px/1.25 SignHeading,sans-serif}
 .guest-notice-profile .book-village{margin:4px 0 8px;font:500 14px/1.4 Paperlogy,sans-serif}
 .guest-notice-profile p{font:14px/1.55 Paperlogy,sans-serif;word-break:keep-all;overflow-wrap:break-word}
-.guest-notice .btn{width:100%;background:#69462c;color:#fff1d2;border:1px solid #996e42;border-radius:2px}
+.guest-notice .btn{width:100%;background:#69462c;color:#fff1d2;border:1px solid #996e42;border-radius:2px;font:500 16px/1.35 Paperlogy,sans-serif}
 #layer.dodoring-letter{
   align-items:center;padding:max(10px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));
 }
@@ -920,6 +963,18 @@ body.in-bami-debut .board-site::before,body.in-bami-debut .board-site::after{ani
   .letter-message{font-size:20px;line-height:1.32}.letter-message p+p{margin-top:.3em}
   .letter-reward{margin-top:8px;padding-top:4px}
   .letter-pocket{height:46px}.letter-wax{width:30px;height:28px}.letter-wax .book-icon{width:16px;height:16px}
+}
+@media(orientation:landscape) and (max-height:360px){
+  .dodoring-letter .sheet{width:min(100%,620px);padding:2px 4px;gap:4px}
+  .letter-stationery{padding:2px 0 15px}
+  .letter-paper{margin-inline:8px;padding:8px 18px 20px}
+  .letter-heading{margin-bottom:2px}.letter-heading h2{font-size:23px}
+  .letter-message{font-size:18px}.letter-message p+p{margin-top:.18em}
+  .letter-reward{margin-top:5px}
+  .letter-pocket{height:33px}.letter-wax{width:24px;height:23px}
+  .guest-notice .sheet{gap:8px;padding:12px 16px}
+  .guest-notice-profile{padding-block:6px}
+  .opening-card .business-card .field-entry{padding-block:16px}
 }
 /* Wood rail and brass nameplates use the navigation artwork at native pixel scale. */
 .opening-speech{
@@ -2252,7 +2307,7 @@ function ago(ms){const s=Math.floor(ms/1000);if(s<10)return '방금';if(s<60)ret
 const gcol=g=>'var(--g'+g+')';
 
 const ICO={
-  item:'<svg viewBox="0 0 16 16" shape-rendering="crispEdges"><path fill="#583923" d="M3 2h10v1h1v2h1v8h-1v1H2v-1H1V5h1V3h1z"/><path fill="#bb824a" d="M3 4h10v1h1v3H2V6h1z"/><path fill="#966036" d="M2 9h12v4H2z"/><path fill="#e1b571" d="M4 4h1v4H4zm7 0h1v4h-1zM4 9h1v4H4zm7 0h1v4h-1z"/><path fill="#f6d38b" d="M7 7h2v3H7z"/></svg>',
+  item:'<img src="img/guestbook/catalog/chest.webp" alt="">',
  key:'<svg viewBox="0 0 16 22" aria-hidden="true" fill="currentColor" shape-rendering="crispEdges"><path fill-rule="evenodd" d="M4 1h8v2h2v7h-2v2H8v3h2v2H8v2h2v2H5v-9H3v-2H1V3h3zm1 4v3h5V5z"/></svg>',
  bed:'<svg viewBox="0 0 24 17" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M2 2v13m0-4h20v4m-1-4V7c0-1.6-1.2-2.5-3-2.5h-6V11"/><rect x="4" y="4.5" width="5" height="3" rx="1.3"/></svg>',
  clock:'<svg viewBox="0 0 18 18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="9" cy="9" r="7"/><path d="M9 4.8V9l3.1 1.8"/></svg>',
@@ -2694,7 +2749,7 @@ function openBoardConstruction(){
 const BOARD_PAGES={
   map:{title:'지도',pageTitle:'세계지도'},
   services:{title:'예정 서비스',content:'<dl class="board-paper board-services"><div><dt>모험</dt><dd>준비 중</dd></div><div><dt>용병</dt><dd>준비 중</dd></div></dl>'},
-  news:{title:'업데이트 뉴스',content:'<div class="board-paper"><article><h3>v2.14 · 마을 게시판과 도감</h3>'
+  news:{title:'업데이트 뉴스',content:'<div class="board-paper" role="region" aria-label="업데이트 내역" tabindex="0"><article><h3>v2.14 · 마을 게시판과 도감</h3>'
     +'<p>여관이 2레벨이 되면 300골드로 마을 게시판을 지을 수 있어요. 한 시간 뒤 게시판에서 세계지도와 소식을 열어 보세요.</p>'
     +'<p>도감에서 손님·아이템·요리를 골라 볼 수 있어요. 모험을 마친 손님이 빈 객실을 두고 계속 기다리던 문제도 고쳤어요.</p></article>'
     +'<article><h3>v2.13 · 손님 성장과 모험 보상</h3>'
@@ -2891,7 +2946,7 @@ function viewBag(){
     const item=rewards.find(candidate=>candidate.id===id);
     return '<li>'+rewardLabel(item?.name||RES_N[id]||id,id)+'<b>'+count.toLocaleString('ko-KR')+'개</b></li>';
   });
-  return '<section class="bag-panel" aria-labelledby="bag-title"><h2 class="bag-title" id="bag-title">가방</h2>'
+  return '<section class="bag-panel" aria-labelledby="bag-title"><h2 class="register-title" id="bag-title">가방</h2>'
     +(rows.length?'<ul class="bag-items">'+rows.join('')+'</ul>':'<p class="bag-empty"><img src="img/menu/bag.webp" alt="">가방이 비어 있어요.</p>')+'</section>';
 }
 /* Guestbook navigation is local to the guide tab. Discoveries and ratings come from the save. */
@@ -2985,7 +3040,7 @@ function bookShell(){
   return '<section class="guestbook guest-records" aria-labelledby="book-title">'
     +bookHeading('손님 도감','book-close',guideSection==='guest-cards'?'도감 카드로 돌아가기':'손님 격자로 돌아가기',index)
     +bookBinding('<div class="book-spread" role="region" tabindex="-1"></div>','<nav class="book-marks" aria-label="마을별 책갈피">'+marks+'</nav>')
-    +'<nav class="book-pager" aria-label="도감 넘기기"><button type="button" class="book-flip" data-act="book-step" data-step="-1"></button>'
+    +'<nav class="book-pager" aria-label="도감 넘기기"><button type="button" class="book-flip" data-act="book-step" data-step="-1">'+bookIcon('left')+'이전 장</button>'
     +'<div class="book-counter" role="status" aria-live="polite" aria-atomic="true"><span class="book-category"></span><span aria-hidden="true">·</span>'
     +'<b class="book-count"></b><span class="book-sr"></span></div><button type="button" class="book-flip" data-act="book-step" data-step="1">다음 장'+bookIcon('right')+'</button></nav></section>';
 }
@@ -3082,7 +3137,7 @@ function animateBookTurn(spread,previous,direction){
   const forward=direction>0;
   const turn=document.createElement('div');
   turn.inert=true;turn.setAttribute('aria-hidden','true');
-  if(matchMedia('(max-width:680px)').matches){
+  if(getComputedStyle(spread).display!=='grid'){
     turn.className='book-flap';
     turn.style.transformOrigin=forward?'left center':'right center';
     turn.append(...previous);spread.append(turn);
@@ -3117,7 +3172,6 @@ function drawBook(direction=0){
   indexButton.querySelector('span').textContent=detail||!guests.length?'손님 목록':'기록으로';
   const prev=$('.book-flip[data-step="-1"]'),next=$('.book-flip[data-step="1"]');
   prev.disabled=!detail||index===0;next.disabled=!detail||index===guests.length-1;
-  prev.innerHTML=bookIcon('left')+(prev.disabled?'이전 장':esc(guests[index-1].name)+' 보기');
   $('.book-category').textContent=book.mark.label;
   $('.book-count').textContent=detail?(index+1)+' / '+guests.length:guests.length+'명';
   $('.book-counter .book-sr').textContent=detail?guest.name:'손님 목록';
@@ -3201,11 +3255,15 @@ function viewLog(){
    +saveSettings('백업');
 }
 function saveSettings(title){
-  return '<section class="card"><h2>'+title+'</h2><p class="mut">저장은 이 기기의 브라우저에 자동으로 돼요. 다른 기기로 옮기거나 안전하게 보관하려면 코드를 복사해 두세요.</p>'
-   +'<textarea id="code" readonly rows="3" placeholder="아래 버튼을 누르면 코드가 여기에 나와요"></textarea><button class="btn ghost" data-act="export">코드 만들기 · 복사</button>'
-   +'<textarea id="import" rows="3" placeholder="백업 코드를 여기에 붙여 넣으세요"></textarea><button class="btn ghost" data-act="import">코드로 불러오기</button>'
-   +'<button class="btn ghost" data-act="reset">처음부터 다시 시작</button></section>'
-   +'<p class="mut" style="text-align:center">모량여관 버전 '+GAME_VERSION+'</p>';
+  return '<section class="settings-panel" aria-labelledby="settings-title"><h2 class="register-title" id="settings-title"><i aria-hidden="true"></i>'+title+'</h2>'
+   +'<div class="settings-body"><p>여관은 이 기기에 자동으로 저장돼요. 다른 기기로 옮길 때는 백업 코드를 사용하세요.</p>'
+   +'<div class="backup-fields"><div class="backup-field"><label for="code">내보낼 코드</label>'
+   +'<textarea id="code" readonly rows="2" placeholder="만든 코드가 여기에 표시돼요"></textarea>'
+   +'<button class="register-button primary" data-act="export">코드 만들기 · 복사</button></div>'
+   +'<div class="backup-field"><label for="import">불러올 코드</label>'
+   +'<textarea id="import" rows="2" spellcheck="false" autocapitalize="none" placeholder="보관한 코드를 붙여 넣으세요"></textarea>'
+   +'<button class="register-button" data-act="import">코드로 불러오기</button></div></div>'
+   +'<footer class="settings-footer"><button class="register-button danger" data-act="reset">처음부터 다시 시작</button></footer></div></section>';
 }
 const VIEWS={bag:viewBag,inn:viewInn,quest:viewQuest,guide:viewGuide,relic:viewRelic,log:viewLog,settings:()=>saveSettings('설정')};
 
@@ -3227,6 +3285,11 @@ function openModal(html,titleId='',backLabel=''){
     if(heading)l.querySelector('.sheet').setAttribute('aria-label',heading.textContent);
     l.querySelector('.sheet [data-act="close"]').focus({preventScroll:true});
   }
+}
+function openSystemDialog(title,body='',actions='<button class="register-button" data-act="close">닫기</button>'){
+  openModal('<header><h2 id="system-title">'+title+'</h2></header>'
+    +(body?'<div class="system-copy">'+body+'</div>':'')+'<footer class="system-actions">'+actions+'</footer>','system-title');
+  $('#layer .system-actions button').focus({preventScroll:true});
 }
 function closeModal(acknowledge=false){
   const l=$('#layer'),wasBoard=l.classList.contains('village-dialog')||Boolean(l.querySelector('#board-build-title'));
@@ -3314,7 +3377,7 @@ function awayModal(a){
   if(state.upgradeGuide)return;
   const lines=[];
   RES.forEach(k=>{if(a[k]>0)lines.push('<li>'+RES_N[k]+' +'+fmt(a[k])+'</li>');});
-  openModal('<h2>자리를 비운 동안</h2><p class="mut">'+formatElapsedTime(a.ms)+' 동안 여관이 돌아갔어요.</p><ul class="plain">'+lines.join('')+'<li>손님 '+a.guests+'명'+(a.adv?' · 모험 소식 '+a.adv+'건':'')+(a.relics?' · 새 유물 '+a.relics+'개':'')+'</li></ul>');
+  openSystemDialog('자리를 비운 동안','<p>'+formatElapsedTime(a.ms)+' 동안 여관이 돌아갔어요.</p><ul class="plain">'+lines.join('')+'<li>손님 '+a.guests+'명'+(a.adv?' · 모험 소식 '+a.adv+'건':'')+(a.relics?' · 새 유물 '+a.relics+'개':'')+'</li></ul>');
 }
 
 /* ---- render / tick ---- */
@@ -3627,7 +3690,9 @@ document.addEventListener('click',function(e){
        else if(state.upgradeGuide)resumeUpgradeGuide();
        else toast('불러왔어요');
      }else toast('코드가 올바르지 않아요');break;}
-   case 'reset':openModal('<h2>처음부터 다시 시작할까요?</h2><p class="mut">영웅, 유물, 자원이 모두 사라져요. 먼저 백업 코드를 만들어 두면 되돌릴 수 있어요.</p><button class="btn" data-act="resetyes">네, 새로 시작해요</button>');break;
+   case 'reset':openSystemDialog('처음부터 다시 시작할까요?',
+     '<p>이 기기의 여관 진행 기록이 모두 사라져요. 보관한 백업 코드로 복원할 수 있어요.</p>',
+     '<button class="register-button primary" data-act="close">닫기</button><button class="register-button danger" data-act="resetyes">네, 새로 시작해요</button>');break;
    case 'resetyes':resetGame();break;
   }
 });
@@ -3937,7 +4002,7 @@ function start(){
   try{const raw=localStorage.getItem(storageKey);if(raw)s=parseSave(raw);}catch(e){}
   state=s||newState();ensureParties();
   $('#app-version').textContent='v'+GAME_VERSION;
-  $('#res').innerHTML='<span class="chip" title="'+RES_N.gold+'">'+ICO.gold+'<span id="r-gold">0</span></span>';
+  $('#res').innerHTML='<span class="chip" title="'+RES_N.gold+'"><span class="book-sr">보유 골드 </span>'+ICO.gold+'<span id="r-gold">0</span></span>';
   $('#tabs').innerHTML=TABS.map(([id,label],column)=>
     !id?'<button type="button" disabled>'+label+'</button>':'<button type="button" data-tab="'+id+'" style="--menu-x:'+column*25+'%"><i aria-hidden="true"></i><span>'+label+'</span></button>'
   ).join('');
@@ -3971,10 +4036,8 @@ function parkSession(){
   pointUpgradeAt(null);
   const layer=$('#layer');
   layer.classList.remove('opening-card','guest-notice','dodoring-letter');
-  openModal('<h2>다른 창에서 여관을 열었어요</h2>');
+  openSystemDialog('다른 창에서 여관을 열었어요','','<button class="register-button primary" data-act="resume-session">이 창에서 계속하기</button>');
   layer.querySelector('.back').inert=true;
-  const resume=layer.querySelector('.sheet [data-act="close"]');
-  resume.dataset.act='resume-session';resume.textContent='이 창에서 계속하기';
 }
 function enterSession(){
   if(ownsSession||sessionPending||sessionParked)return;
