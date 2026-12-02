@@ -411,7 +411,6 @@ button.back{width:100%;height:100%}
 .inn-current{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center}
 .inn-portrait{width:160px;aspect-ratio:5/4;flex:none;display:grid;place-items:center;background-size:100% auto;background-repeat:no-repeat;image-rendering:pixelated}
 .inn-portrait svg{width:100%;height:auto}
-.inn-current .board-portrait{object-fit:contain;image-rendering:pixelated}
 .inn-name{font:29px/1.2 SignHeading,sans-serif;color:#fbe8bb}
 .inn-facts{margin-top:4px;color:#dfc9a5;font-size:16px;font-weight:300}
 .inn-next{border-left:1px solid #825e40;padding:3px 0 2px 28px}
@@ -428,6 +427,19 @@ button.back{width:100%;height:100%}
 .inn-price:not(.no) small{display:none}
 .inn-start{width:100%;min-height:50px;border:1px solid #f0ca8b;text-align:center;font:25px/1.2 SignHeading,sans-serif;color:#352114;background:#edb46c;box-shadow:inset 0 2px #ffe1a4,inset 0 -3px #aa743e}
 .inn-start:disabled{opacity:.55;cursor:default}
+.inn-dialog .sheet:has(.board-construction){width:min(100%,398px)}
+.board-construction{display:grid;justify-items:center;gap:clamp(8px,1.6vh,14px);padding:clamp(12px,2.5vh,22px) 22px;text-align:center}
+.board-portrait{display:block;width:clamp(88px,18dvh,148px);height:auto;image-rendering:pixelated}
+.board-duration{display:flex;align-items:center;justify-content:center;gap:6px}
+.board-duration svg{width:1em;height:1em;color:#d6b27c}
+.board-duration b{color:#fae3b7;font-weight:500}
+.board-start{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:5px 14px;padding:8px 12px}
+.board-start .inn-price{padding:3px 8px;border-radius:3px;background:#533722;color:#fff0cf;font:500 15px/1.3 Paperlogy,sans-serif;white-space:nowrap}
+.board-start:disabled{opacity:1;background:#765d46;border-color:#937759;color:#eddfc8;box-shadow:inset 0 1px #a08462,inset 0 -2px #5b4634}
+.board-start .inn-price.no{color:#ffd2bd}
+.board-build-status{width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;padding-top:10px;border-top:1px solid #684f39;color:#dfc9a5;font:15px/1.4 Paperlogy,sans-serif}
+.board-build-status strong{color:#fbe8bb;font:23px/1.2 SignHeading,sans-serif}
+.board-build-status [role="timer"]{color:#ffe7bd;font-variant-numeric:tabular-nums}
 /* The spotlight and hand share the real button's bounds. Only that button receives input. */
 #upgrade-guide{
   --shade:rgba(18,13,22,.42);--hand-size:clamp(54px,9vmin,92px);
@@ -2650,15 +2662,16 @@ function innUpgradeContent(){
    +'<div class="inn-bill">공사 비용 '+prices+(L===1?'<span>소요 시간 '+formatElapsedTime(FIRST_BUILD_MS)+'</span>':'')+'</div>'
    +'<button class="inn-start"'+action+'>업그레이드</button>';
 }
-function openBuildingPanel(id,title,current,details){
+function openBuildingPanel(id,title,content){
   openModal('<header><h2 id="'+id+'">'+title+'</h2><button class="inn-close" data-act="close" aria-label="닫기">×</button></header>'
-    +'<div class="inn-columns"><div class="inn-current">'+current+'</div><section class="inn-next">'+details+'</section></div>',id);
+    +content,id);
 }
 function openInnInfo(){
   const title=state.buildEnd?'공사 중':state.inn>=MAX_INN?'최고 레벨':(state.inn+1)+'레벨 업그레이드';
   const current='<div class="inn-portrait" aria-hidden="true"></div><div><div class="inn-name">모량여관 · '+state.inn+'레벨</div>'
     +'<div class="inn-facts">숙박비 '+ROOM_BILLING_MINUTES+'분당 '+roomRate()+'골드'+(HEROES.length?'<br>영웅 최대 레벨 '+heroCap():'')+'</div></div>';
-  openBuildingPanel('inn-panel-title','여관 정보',current,'<h3>'+title+'</h3>'+innUpgradeContent());
+  openBuildingPanel('inn-panel-title','여관 정보','<div class="inn-columns"><div class="inn-current">'+current
+    +'</div><section class="inn-next"><h3>'+title+'</h3>'+innUpgradeContent()+'</section></div>');
   updateInnPortrait();
   if(state.upgradeGuide){
     if(state.upgradeGuide==='inn'){state.upgradeGuide='upgrade';save(lastTick);}
@@ -2668,15 +2681,14 @@ function openInnInfo(){
 }
 
 function openBoardConstruction(){
-  const current='<img class="inn-portrait board-portrait" src="img/village/board.webp" alt=""><div class="inn-name">마을 게시판</div>';
-  const building=Boolean(state.boardBuildEnd);
-  let details='<h3>'+(building?'공사 중':'건설 정보')+'</h3><dl class="inn-details">'
-    +'<div><dt>완공 후</dt><dd>세계지도 · 예정 서비스 · 업데이트 뉴스</dd></div>'
-    +'<div><dt>'+(building?'남은 시간':'소요 시간')+'</dt><dd'+(building?' id="board-panel-time" role="timer"':'')+'>'
-    +(building?buildTimeLeft(state.boardBuildEnd,BOARD_BUILD_MS):formatElapsedTime(BOARD_BUILD_MS))+'</dd></div></dl>';
-  if(!building)details+='<div class="inn-bill">공사 비용 '+buildingPrice('gold',BOARD_COST)+'</div>'
-    +'<button type="button" class="inn-start" data-act="build-board"'+(canBuildBoard()?'':' disabled')+'>건설하기</button>';
-  openBuildingPanel('board-build-title','마을 게시판 건설',current,details);
+  const action=state.boardBuildEnd
+    ?'<div class="board-build-status"><strong>공사 중</strong><span>남은 시간 <span id="board-panel-time" role="timer" aria-label="남은 공사 시간">'
+      +buildTimeLeft(state.boardBuildEnd,BOARD_BUILD_MS)+'</span></span></div>'
+    :'<button type="button" class="inn-start board-start" data-act="build-board"'+(canBuildBoard()?'':' disabled')+'>'
+      +'<span>건설하기</span> '+buildingPrice('gold',BOARD_COST)+'</button>';
+  openBuildingPanel('board-build-title','마을 게시판 건설','<div class="board-construction">'
+    +'<img class="board-portrait" src="img/village/board.webp" alt=""><div><h3 class="inn-name">마을 게시판</h3>'
+    +'<p class="inn-facts board-duration">'+ICO.clock+'소요 시간 <b>'+formatElapsedTime(BOARD_BUILD_MS)+'</b></p></div>'+action+'</div>');
   $('#layer .inn-close').focus({preventScroll:true});
 }
 const BOARD_PAGES={
