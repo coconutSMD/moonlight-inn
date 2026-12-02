@@ -12,7 +12,7 @@ let queuedRolls = [];
 math.random = () => { draws++; return queuedRolls.length ? queuedRolls.shift() : roll; };
 const game = new Function('Math', logic + `
   return { GUESTS, GUEST_ADVENTURES, GUEST_ADVENTURE_RULES, GUEST_VISIT_RANK_WEIGHTS, GUEST_LEVEL_COSTS, INN_SERVICES, LODGING_SERVICE, formatTripReport, ATLAS_PLACES, visibleAtlasPlaces,
-    checkIn, spawnGuest, extraServiceChance, serviceMood, completeGuestIntroduction, startGuestTrip, occupiedRooms, upgradeInn, BAMI_CUES, finishBamiDebut, advance, formatElapsedTime, formatTripTime, activitiesFor, stayActivityAt,
+    checkIn, spawnGuest, extraServiceChance, serviceMood, completeGuestIntroduction, startGuestTrip, occupiedRooms, upgradeInn, startBoardConstruction, BAMI_CUES, finishBamiDebut, advance, formatElapsedTime, formatTripTime, activitiesFor, stayActivityAt,
     start() { state = newState(); return state; },
     load(raw) { state = parseSave(raw); return state; }
   };`)(math);
@@ -908,6 +908,43 @@ game.finishBamiDebut();
 migrated.newGuestNotice = '';
 migrated = load(migrated);
 assert.deepEqual([migrated.bamiCue, migrated.newGuestNotice, migrated.discovered.filter(id=>id===bami.id).length], ['', '', 1]);
+
+// The bulletin board has its own purchase and deadline, including on pre-construction saves.
+const lockedSite = hotel(1);
+lockedSite.gold = 800;
+assert.equal(game.startBoardConstruction(), false);
+assert.equal(game.upgradeInn(), true);
+game.advance(minute, false);
+assert.equal(lockedSite.gold, 300);
+assert.equal(game.startBoardConstruction(), false); // Bami owns the scene.
+game.finishBamiDebut();
+const oldSite = hotel(2);
+oldSite.gold = 299;
+delete oldSite.boardBuilt;
+delete oldSite.boardBuildEnd;
+let site = load(oldSite);
+assert.deepEqual([site.boardBuilt, site.boardBuildEnd], [false, 0]);
+assert.equal(game.startBoardConstruction(), false);
+assert.equal(site.gold, 299);
+site.gold = 300;
+assert.equal(game.startBoardConstruction(), true);
+assert.deepEqual([site.gold, site.boardBuildEnd - site.t, site.buildEnd], [0, hour, 0]);
+site.gold = 350;
+assert.equal(game.startBoardConstruction(), false);
+const paidSite = JSON.stringify(site);
+game.advance(35 * minute, false);
+site = load(site);
+assert.equal(site.boardBuildEnd - site.t, 25 * minute);
+game.advance(25 * minute - 1, true);
+assert.equal(site.boardBuilt, false);
+game.advance(1, false);
+site = load(site);
+assert.deepEqual([site.boardBuilt, site.boardBuildEnd, site.inn, site.gold], [true, 0, 2, 350]);
+assert.equal(game.startBoardConstruction(), false);
+site = game.load(paidSite);
+game.advance(12 * hour, true);
+assert.deepEqual([site.boardBuilt, site.boardBuildEnd, site.gold], [true, 0, 350]);
+assert.equal(site.log.filter(entry => entry.text === '마을 게시판이 완공됐어요.').length, 1);
 
 // Round the whole room stay once and collect only at checkout, even across reloads.
 const durationRollFor = minutes => (minutes - 180 + .5) / 421;

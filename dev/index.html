@@ -97,11 +97,25 @@ textarea{width:100%;background:#0d1327;color:var(--ink);border:1px solid var(--l
 .build-sign progress::-webkit-progress-bar{background:var(--track)}
 .build-sign progress::-webkit-progress-value{background:var(--fill)}
 .build-sign progress::-moz-progress-bar{background:var(--fill)}
+.build-sign[hidden]{display:none}
 @media(orientation:landscape) and (max-height:500px){.build-sign{font-size:21px}}
 #world .inn{position:absolute}
 .village-board{position:absolute;top:598px;transform:translate(-50%,-100%);display:grid;align-items:end;justify-items:center;min-width:var(--world-touch);min-height:var(--world-touch);padding:0}
 .village-board[hidden]{display:none}
-#world .village-board img{position:static;display:block;width:var(--board-width);filter:var(--guest-light)}
+.village-board>*{grid-area:1/1}
+#world .village-board .board-finished{position:static;display:none;width:var(--board-width);filter:var(--guest-light)}
+#world .village-board[data-stage="built"] .board-finished{display:block}
+.board-site{position:relative;display:block;width:var(--site-width);aspect-ratio:2;transform:translateY(25.625%);pointer-events:none;image-rendering:pixelated}
+.village-board[data-stage="built"] .board-site{display:none}
+#world .board-site img{left:12.5%;bottom:24.375%;width:75%;filter:var(--guest-light)}
+.village-board[data-stage="available"] .board-site::before,.village-board[data-stage="available"] .board-site::after{content:"";position:absolute;inset:0;background-size:100% 1600%;background-repeat:no-repeat}
+.board-site::before{background-image:url(img/village/portal-back.webp)}
+.board-site::after{background-image:url(img/village/portal-front.webp)}
+@media(prefers-reduced-motion:no-preference){
+  .board-site::before,.board-site::after{animation:board-portal 1.6s steps(16,jump-none) infinite}
+}
+@keyframes board-portal{from{background-position-y:0%}to{background-position-y:100%}}
+.village-board .build-sign{position:relative;left:auto;top:auto;transform:translateY(6px)}
 .world-guest{position:absolute;width:var(--size);height:var(--size);transform:translate(-50%,-93.75%);pointer-events:none}
 .guest-sprite{display:block;width:100%;height:100%;background-repeat:no-repeat;image-rendering:pixelated}
 .world-guest .guest-sprite{filter:var(--guest-light)}
@@ -362,6 +376,7 @@ ul.plain li::before{content:"·";color:var(--lantern);margin-right:7px}
 .inn-current{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center}
 .inn-portrait{width:160px;aspect-ratio:5/4;flex:none;display:grid;place-items:center;background-size:100% auto;background-repeat:no-repeat;image-rendering:pixelated}
 .inn-portrait svg{width:100%;height:auto}
+.inn-current .board-portrait{object-fit:contain;image-rendering:pixelated}
 .inn-name{font:29px/1.2 SignHeading,sans-serif;color:#fbe8bb}
 .inn-facts{margin-top:4px;color:#dfc9a5;font-size:16px;font-weight:300}
 .inn-next{border-left:1px solid #825e40;padding:3px 0 2px 28px}
@@ -422,15 +437,17 @@ ul.plain li::before{content:"·";color:var(--lantern);margin-right:7px}
   .inn-next{border-left:0;border-top:1px solid #825e40;padding:14px 0 0}
   .inn-facts{font-size:14px}
 }
-@media(min-width:650px) and (max-height:450px){
+@media(orientation:landscape) and (max-height:450px){
   .inn-dialog .sheet{max-width:600px}
   .inn-dialog header{padding-top:0;padding-bottom:0}
-  .inn-columns{padding:12px 18px;gap:16px}
+  .inn-columns{display:grid;grid-template-columns:minmax(0,.75fr) minmax(0,1.25fr);padding:12px 18px;gap:16px}
+  .inn-current{flex-direction:column;justify-content:center;text-align:center;gap:6px;padding-bottom:0}
   .inn-portrait{width:100px}
-  .inn-next{padding:0 0 0 16px}
+  .inn-next{border-top:0;border-left:1px solid #825e40;padding:0 0 0 16px}
   .inn-next h3,.inn-bill{margin-bottom:6px}
   .inn-bill{margin-top:6px;padding-top:6px}
   .inn-details>div{padding:2px 0}
+  .inn-details dt{flex-shrink:0}
 }
 /* Phones: keep content clear of notches/rounded corners in landscape. */
 #top,body.page #view{margin-left:env(safe-area-inset-left);margin-right:env(safe-area-inset-right)}
@@ -701,7 +718,8 @@ body.page #view.reading{
 /* Opening scene: the scenery stays visible under the dialogue. */
 body.in-opening #app,body.in-opening #toast,body.in-opening .build-sign,body.in-opening .world-guest{visibility:hidden}
 body.in-opening #world{visibility:visible}
-body.in-bami-debut #world .drift,body.in-bami-debut #world .grass,body.in-bami-debut #world .tent{animation-play-state:paused}
+body.in-bami-debut #world .drift,body.in-bami-debut #world .grass,body.in-bami-debut #world .tent,
+body.in-bami-debut .board-site::before,body.in-bami-debut .board-site::after{animation-play-state:paused}
 #opening[hidden],#opening [hidden]{display:none}
 #opening{position:absolute;inset:0;z-index:8;overflow:hidden;outline:0;touch-action:manipulation}
 .opening-start{position:absolute;inset:0;width:100%;height:100%;padding:0;touch-action:manipulation}
@@ -1156,7 +1174,7 @@ function normalizeGuestLevels(saved,maxLevel=Number.MAX_SAFE_INTEGER){
   }));
 }
 function newState(){
-  const s={v:1,t:0,gold:0,food:20,wood:12,herb:0,ore:0,inn:1,buildEnd:0,
+  const s={v:1,t:0,gold:0,food:20,wood:12,herb:0,ore:0,inn:1,buildEnd:0,boardBuilt:false,boardBuildEnd:0,
     heroes:{},discovered:[],openingCue:'scenery',bamiCue:'',newGuestNotice:'',dodoringLetter:'',upgradeGuide:'',
     guestLevels:normalizeGuestLevels(),affinity:normalizeGuestLevels(),evolution:normalizeGuestLevels(),
     guestJournals:guestJournalsFrom(),guestWorld:guestWorldFrom(),
@@ -1757,6 +1775,10 @@ function advanceGuests(ms,arrivalDue=false,now=state.t,walks){
 function step(dt,walks){
   const start=state.t;
   state.t+=dt;
+  if(state.boardBuildEnd&&state.t>=state.boardBuildEnd){
+    state.boardBuildEnd=0;state.boardBuilt=true;
+    log('마을 게시판이 완공됐어요.','up',true);
+  }
   state.parties.forEach((p,i)=>{
     if(p.running&&state.t>=p.end)finishParty(p,i);
     if(!p.running&&p.auto)tryStart(p);
@@ -1802,6 +1824,16 @@ function innCost(L){
   return {gold:Math.round(90*Math.pow(1.75,L-1)),wood:Math.round(8*Math.pow(1.45,L-1)),ore:L>=3?Math.round(5*Math.pow(1.35,L-3)):0};
 }
 const FIRST_BUILD_MS=60000;
+const BOARD_COST=300,BOARD_BUILD_MS=60*60*1000;
+function canBuildBoard(){
+  return state.inn>=2&&!state.openingCue&&!state.bamiCue&&!state.boardBuilt&&!state.boardBuildEnd&&state.gold>=BOARD_COST;
+}
+function startBoardConstruction(){
+  if(!canBuildBoard())return false;
+  state.gold-=BOARD_COST;
+  state.boardBuildEnd=state.t+BOARD_BUILD_MS;
+  return true;
+}
 function canUpgrade(s=state){
   if(s.bamiCue||s.buildEnd||s.inn>=MAX_INN)return false;
   const cost=innCost(s.inn);
@@ -1977,6 +2009,10 @@ function normalize(s){
   }
   s.t=s.t||0;s.inn=Math.max(1,Math.min(MAX_INN,s.inn||1));
   s.buildEnd=s.inn===1&&Number.isFinite(s.buildEnd)&&s.buildEnd>0?Math.min(s.buildEnd,s.t+FIRST_BUILD_MS):0;
+  s.boardBuilt=s.inn>=2&&s.boardBuilt===true;
+  s.boardBuildEnd=s.inn>=2&&!s.boardBuilt&&Number.isFinite(s.boardBuildEnd)&&s.boardBuildEnd>0
+    ?Math.min(s.boardBuildEnd,s.t+BOARD_BUILD_MS):0;
+  if(s.boardBuildEnd&&s.boardBuildEnd<=s.t){s.boardBuilt=true;s.boardBuildEnd=0;}
   scheduleBamiDebut(s);
   if(!GUESTS.some(g=>g.id===s.newGuestNotice&&hasMetGuest(s,g)))s.newGuestNotice='';
   restoreDodoringLetter(s);
@@ -2155,7 +2191,7 @@ const AMBIENT_MOODS=['미소','무표정','놀람','시큰둥함'];
 const MOOD_MIN_GAP_MS=60000,MOOD_MAX_GAP_MS=120000,MOOD_VISIBLE_MS=3000;
 const ambientMoods=new WeakMap();
 const INN_BASE=608;          // world y of the inn art's bottom edge; the tent's own ground-contact line (y 246 in its frame) lands at 598, inside the turf
-const BOARD_WIDTH=144,BOARD_GAP=18;
+const BOARD_WIDTH=144,BOARD_SITE_WIDTH=184,BOARD_GAP=18;
 const PEAK_Y=180;           // world y of the sun/moon at the top of their arc (keeps them below the top bar)
 const XMIN=0,XMAX=1280;     // east (rise) and west (set) x of the arc
 // How dark each phase is (moonlight tent share), and the ground tint color/strength per phase.
@@ -2207,20 +2243,44 @@ function buildWorld(){
   const inn=mk('button','inn');
   inn.type='button';inn.dataset.act='inn-panel';
   inn.setAttribute('aria-label','여관 정보와 업그레이드');inn.setAttribute('aria-haspopup','dialog');
-  const board=mk('button','village-board','--board-width:'+BOARD_WIDTH+'px');
+  const board=mk('button','village-board','--board-width:'+BOARD_WIDTH+'px;--site-width:'+BOARD_SITE_WIDTH+'px');
   board.type='button';board.hidden=true;board.dataset.act='village-board';
-  board.setAttribute('aria-label','마을 게시판');board.setAttribute('aria-haspopup','dialog');
-  board.innerHTML='<img src="img/village/board.webp" alt="">';
+  board.setAttribute('aria-haspopup','dialog');
+  board.innerHTML='<img class="board-finished" src="img/village/board.webp" alt="">'
+    +'<span class="board-site" aria-hidden="true"><img src="img/village/pile.webp" alt=""></span>';
+  const boardSign=makeBuildSign('board-countdown');board.appendChild(boardSign);
+  const sign=makeBuildSign('build-countdown');
   for(const layer of [skyBg,fxA,cel,fxB,ground,grass])layer.setAttribute('aria-hidden','true');
-  cam.append(skyBg,fxA,cel,fxB,ground,grass,board,inn);
-  const sign=mk('div','build-sign');
-  sign.hidden=true;
-  sign.innerHTML='<strong>공사 중</strong><small id="build-countdown" role="timer"></small>'
-    +'<progress value="1" max="1" aria-label="남은 공사 시간" aria-describedby="build-countdown"></progress>';
-  cam.appendChild(sign);
+  cam.append(skyBg,fxA,cel,fxB,ground,grass,inn,board,sign);
   root.appendChild(cam);
-  W={cam,ph,ground,grass,inn,sign,board,innKey:''};
+  W={cam,ph,ground,grass,inn,sign,board,boardSign,innKey:''};
   setInnArt();placeCamera(false);applySky(nowMinute());
+}
+function makeBuildSign(countdownId){
+  const sign=mk('span','build-sign');sign.hidden=true;
+  sign.innerHTML='<strong>공사 중</strong><small id="'+countdownId+'" role="timer"></small>'
+    +'<progress value="1" max="1" aria-label="남은 공사 시간" aria-describedby="'+countdownId+'"></progress>';
+  return sign;
+}
+function buildTimeLeft(end,duration){
+  const seconds=Math.ceil(Math.max(0,end-state.t)/1000);
+  return duration===FIRST_BUILD_MS?seconds+'초':formatElapsedTime(seconds*1000);
+}
+function updateBuildSign(sign,end,duration){
+  sign.hidden=!end;
+  if(!end)return;
+  sign.querySelector('small').textContent=buildTimeLeft(end,duration)+' 남음';
+  sign.querySelector('progress').value=(end-state.t)/duration;
+}
+function updateBoardSite(){
+  const stage=state.boardBuilt?'built':state.boardBuildEnd?'building':'available';
+  W.board.hidden=sceneInnLevel()<2;
+  if(W.board.hidden)return;
+  if(W.board.dataset.stage!==stage){
+    W.board.dataset.stage=stage;
+    W.board.setAttribute('aria-label',{available:'마을 게시판 건설',building:'마을 게시판 공사 중',built:'마을 게시판'}[stage]);
+  }
+  updateBuildSign(W.boardSign,state.boardBuildEnd,BOARD_BUILD_MS);
 }
 function sceneInnLevel(){return openingGuest==='dodoring'?1:openingGuest==='bami'?2:state.inn;}
 function setInnArt(){
@@ -2349,19 +2409,21 @@ function placeCamera(animate){
   if(!W)return;
   const vw=document.body.clientWidth,vh=document.body.clientHeight;
   const level=sceneInnLevel(),a=INN_ART[level]||innArtSize(level);
-  const hasBoard=level>=2,extra=hasBoard?BOARD_WIDTH+BOARD_GAP:0;
-  const s=camScale(vw,vh,a.w+extra,a.h,openingGuest?0:$('#top').offsetHeight);
+  const hasBoardSite=level>=2,extra=hasBoardSite?(BOARD_WIDTH+BOARD_SITE_WIDTH)/2+BOARD_GAP:0;
+  const top=openingGuest?0:$('#top').offsetHeight;
+  const base=camScale(vw,vh,a.w,a.h,top);
+  const s=hasBoardSite?Math.min(base*.94,camScale(vw,vh,a.w+extra,a.h,top)):base;
   // Keep the inn centered until the board would cross the plot's left margin.
-  const entranceX=hasBoard?Math.max(vw/2,vw*.08+(a.w/2+extra)*s):vw/2;
-  W.board.hidden=!hasBoard;
-  if(hasBoard){
+  const entranceX=hasBoardSite?Math.max(vw/2,vw*.08+(a.w/2+extra)*s):vw/2;
+  updateBoardSite();
+  if(hasBoardSite){
     W.board.style.left=(640-a.w/2-BOARD_GAP-BOARD_WIDTH/2)+'px';
     W.board.style.setProperty('--world-touch',(44/s)+'px');
   }
   if(openingGuest)placeOpening(vw,vh,s,entranceX);
   const tx=entranceX-640*s,ty=0.60*vh-590*s;
   W.roadDistance=(s>0?(vw-entranceX)/s:640)+GUEST_WALK_SIZE/2;
-  W.cam.style.transition=animate?'transform 1.5s ease':'none';
+  W.cam.style.transition=animate&&!reducedCharacterMotion.matches?'transform 1.5s ease':'none';
   W.cam.style.transform='translate('+tx+'px,'+ty+'px) scale('+s+')';
   document.documentElement.style.setProperty('--soil-top',Math.round(ty+WORLD.soilTop*s)+'px');
   positionUpgradeGuide();
@@ -2441,20 +2503,21 @@ function guestCard(g){
 function nextUnlocks(L){
   const guests=GUESTS.filter(g=>g.lodging?.level===L&&!g.lodging.byInvitation&&!g.lodging.requires?.length);
   const unlocks=guests.length?['새 손님 · '+guests.map(g=>g.name).join(', ')]:[];
-  if(L===2)unlocks.push('마을 게시판');
+  if(L===2)unlocks.push('마을 게시판 건설 가능');
   return unlocks;
+}
+function buildingPrice(k,amount){
+  const availability=state[k]>=amount?'ok':'no';
+  const have='<span data-have="'+k+'">'+fmt(state[k])+'</span>';
+  return '<span class="inn-price '+availability+'" data-need="'+k+'" data-v="'+amount+'">'+ICO[k]
+    +RES_N[k]+' '+fmt(amount)+' <small>(보유 '+have+')</small></span>';
 }
 function innUpgradeContent(){
   const L=state.inn,next=L+1;
   if(state.buildEnd)return '<p class="mut">2레벨 여관을 짓고 있어요.</p>';
   if(L>=MAX_INN)return '<p class="mut">여관이 최고 레벨에 도달했어요.</p>';
   const costs=Object.entries(innCost(L)).filter(([,amount])=>amount>0);
-  const prices=costs.map(([k,amount])=>{
-    const availability=state[k]>=amount?'ok':'no';
-    const have='<span data-have="'+k+'">'+fmt(state[k])+'</span>';
-    const price=RES_N[k]+' '+fmt(amount)+' <small>(보유 '+have+')</small>';
-    return '<span class="inn-price '+availability+'" data-need="'+k+'" data-v="'+amount+'">'+ICO[k]+price+'</span>';
-  }).join('');
+  const prices=costs.map(([k,amount])=>buildingPrice(k,amount)).join('');
   const unlocks=nextUnlocks(next);
   const list=items=>items.length?'<ul class="plain">'+items.map(t=>'<li>'+esc(t)+'</li>').join('')+'</ul>':'';
   const action=' data-act="upgrade"'+(canUpgrade()?'':' disabled');
@@ -2465,14 +2528,16 @@ function innUpgradeContent(){
    +'<div class="inn-bill">공사 비용 '+prices+(L===1?'<span>소요 시간 '+formatElapsedTime(FIRST_BUILD_MS)+'</span>':'')+'</div>'
    +'<button class="inn-start"'+action+'>업그레이드</button>';
 }
+function openBuildingPanel(id,title,current,details){
+  openModal('<header><h2 id="'+id+'">'+title+'</h2><button class="inn-close" data-act="close" aria-label="닫기">×</button></header>'
+    +'<div class="inn-columns"><div class="inn-current">'+current+'</div><section class="inn-next">'+details+'</section></div>',id);
+  $('#app').inert=true;$('#world').inert=true;
+}
 function openInnInfo(){
   const title=state.buildEnd?'공사 중':state.inn>=MAX_INN?'최고 레벨':(state.inn+1)+'레벨 업그레이드';
-  openModal('<header><h2 id="inn-panel-title">여관 정보</h2><button class="inn-close" data-act="close" aria-label="닫기">×</button></header>'
-   +'<div class="inn-columns"><div class="inn-current"><div class="inn-portrait" aria-hidden="true"></div><div>'
-   +'<div class="inn-name">모량여관 · '+state.inn+'레벨</div><div class="inn-facts">숙박비 '+ROOM_BILLING_MINUTES+'분당 '+roomRate()+'골드'
-   +(HEROES.length?'<br>영웅 최대 레벨 '+heroCap():'')+'</div></div></div>'
-   +'<section class="inn-next"><h3>'+title+'</h3>'+innUpgradeContent()+'</section></div>','inn-panel-title');
-  $('#app').inert=true;$('#world').inert=true;
+  const current='<div class="inn-portrait" aria-hidden="true"></div><div><div class="inn-name">모량여관 · '+state.inn+'레벨</div>'
+    +'<div class="inn-facts">숙박비 '+ROOM_BILLING_MINUTES+'분당 '+roomRate()+'골드'+(HEROES.length?'<br>영웅 최대 레벨 '+heroCap():'')+'</div></div>';
+  openBuildingPanel('inn-panel-title','여관 정보',current,'<h3>'+title+'</h3>'+innUpgradeContent());
   updateInnPortrait();
   if(state.upgradeGuide){
     if(state.upgradeGuide==='inn'){state.upgradeGuide='upgrade';save(lastTick);}
@@ -2481,6 +2546,18 @@ function openInnInfo(){
   }else $('#layer .inn-close').focus();
 }
 
+function openBoardConstruction(){
+  const current='<img class="inn-portrait board-portrait" src="img/village/board.webp" alt=""><div class="inn-name">마을 게시판</div>';
+  const building=Boolean(state.boardBuildEnd);
+  let details='<h3>'+(building?'공사 중':'건설 정보')+'</h3><dl class="inn-details">'
+    +'<div><dt>완공 후</dt><dd>세계지도 · 예정 서비스 · 업데이트 뉴스</dd></div>'
+    +'<div><dt>'+(building?'남은 시간':'소요 시간')+'</dt><dd'+(building?' id="board-panel-time" role="timer"':'')+'>'
+    +(building?buildTimeLeft(state.boardBuildEnd,BOARD_BUILD_MS):formatElapsedTime(BOARD_BUILD_MS))+'</dd></div></dl>';
+  if(!building)details+='<div class="inn-bill">공사 비용 '+buildingPrice('gold',BOARD_COST)+'</div>'
+    +'<button type="button" class="inn-start" data-act="build-board"'+(canBuildBoard()?'':' disabled')+'>건설하기</button>';
+  openBuildingPanel('board-build-title','마을 게시판 건설',current,details);
+  $('#layer .inn-close').focus({preventScroll:true});
+}
 const BOARD_PAGES={
   map:{title:'지도',pageTitle:'세계지도'},
   services:{title:'예정 서비스',content:'<dl class="board-paper board-services"><div><dt>모험</dt><dd>준비 중</dd></div><div><dt>용병</dt><dd>준비 중</dd></div></dl>'},
@@ -2548,6 +2625,10 @@ function setupWorldMap(sheet){
 function openVillageBoard(page='',returnTo='map'){
   const layer=$('#layer');
   if(state.inn<2||tab!=='inn'||openingGuest||(!layer.hidden&&!layer.classList.contains('village-dialog')))return;
+  if(!state.boardBuilt){
+    if(!page)openBoardConstruction();
+    return;
+  }
   const entry=BOARD_PAGES[page];
   const back=entry?'<button class="board-back" data-act="board-back" data-id="'+page+'" aria-label="게시판으로 돌아가기">‹</button>':'';
   const title='<h2 id="village-board-title" tabindex="-1">'+(entry?.pageTitle||entry?.title||'마을 게시판')+'</h2>';
@@ -2602,7 +2683,7 @@ function resumeUpgradeGuide(){
   else pointUpgradeAt(W.inn);
 }
 function updateInnPortrait(){
-  const portrait=$('#layer .inn-portrait');
+  const portrait=$('#layer div.inn-portrait');
   if(!portrait)return;
   const occupied=occupiedRooms()>0;
   if(portrait.dataset.occupied===String(occupied))return;
@@ -2942,8 +3023,8 @@ function openModal(html,titleId=''){
   l.hidden=false;
 }
 function closeModal(acknowledge=false){
-  const l=$('#layer');l.hidden=true;l.innerHTML='';
-  const wasBoard=l.classList.contains('village-dialog');
+  const l=$('#layer'),wasBoard=l.classList.contains('village-dialog')||Boolean(l.querySelector('#board-build-title'));
+  l.hidden=true;l.innerHTML='';
   l.classList.remove('village-dialog');
   const readLetter=acknowledge&&l.classList.contains('dodoring-letter')&&state.dodoringLetter==='unread';
   l.classList.remove('dodoring-letter');
@@ -3060,13 +3141,9 @@ function updateDyn(){
   const atlas=$('#layer .board-map');if(atlas)syncAtlasPlaces(atlas);
   if(W){
     updateWorldGuests();
-    W.sign.hidden=!state.buildEnd;
-    if(state.buildEnd){
-      prepareCompletionArt();
-      const remaining=Math.max(0,state.buildEnd-state.t);
-      W.sign.querySelector('small').textContent=Math.ceil(remaining/1000)+'초 남음';
-      W.sign.querySelector('progress').value=remaining/FIRST_BUILD_MS;
-    }
+    updateBuildSign(W.sign,state.buildEnd,FIRST_BUILD_MS);
+    if(state.buildEnd)prepareCompletionArt();
+    updateBoardSite();
   }
   if(W&&!openingGuest&&state.inn===2&&W.tentMoon){
     const occupied=occupiedRooms()>0;
@@ -3101,14 +3178,16 @@ function updateDyn(){
       }
     }
     updateInnPortrait();
-    const panelButton=$('#layer [data-act="upgrade"]');
+    const panelButton=$('#layer .inn-start');
     if(panelButton){
-      panelButton.disabled=!canUpgrade();
+      panelButton.disabled=panelButton.dataset.act==='build-board'?!canBuildBoard():!canUpgrade();
       $('#layer').querySelectorAll('[data-need]').forEach(chip=>{
         const enough=state[chip.dataset.need]>=Number(chip.dataset.v);
         chip.classList.toggle('ok',enough);chip.classList.toggle('no',!enough);
       });
     }
+    const boardTime=$('#board-panel-time');
+    if(boardTime)boardTime.textContent=buildTimeLeft(state.boardBuildEnd,BOARD_BUILD_MS);
     document.querySelectorAll('[data-have]').forEach(e=>{e.textContent=fmt(state[e.dataset.have]);});
   }
   if(tab==='quest'){
@@ -3230,19 +3309,24 @@ function tick(fromBackground=false){
   if(!state)return;
   const now=Date.now(),dt=now-lastTick;lastTick=now;
   if(openingGuest==='bami')return;
-  const building=state.buildEnd;
+  const building=state.buildEnd,boardWasBuilding=Boolean(state.boardBuildEnd);
   const known=state.discovered.length,queued=state.guestWorld.waiting.length;
   const tripFinishes=Object.values(state.guestJournals).some(({trip})=>trip?.leftMs>0&&trip.leftMs<=dt);
   const away=dt>20000,walks=away||document.hidden||fromBackground?null:[];
   const changes=advance(dt,away,walks);
   if(walks?.length)playGuestWalks(walks);
   if(state.bamiCue){
-    beginOpening();
+    beginOpening(Boolean(building&&!away&&!document.hidden));
     if(building&&!away)playInnCompletion();
     return;
   }
+  const boardFinished=boardWasBuilding&&state.boardBuilt;
+  if(boardFinished){
+    if($('#board-build-title'))closeModal();
+    if(!document.hidden)toast('마을 게시판이 완공됐어요!');
+  }
   if(away&&!openingGuest&&!state.newGuestNotice&&state.dodoringLetter!=='unread'&&(changes.gold||changes.adv||changes.guests))awayModal(changes);
-  if(walks?.length||state.discovered.length>known||state.guestWorld.waiting.length!==queued||changes.guests||changes.adv||tripFinishes){
+  if(boardFinished||walks?.length||state.discovered.length>known||state.guestWorld.waiting.length!==queued||changes.guests||changes.adv||tripFinishes){
     save(lastTick);
   }
   const ae=document.activeElement;
@@ -3276,6 +3360,13 @@ document.addEventListener('click',function(e){
    case 'book-form':stepBookForm(Number(b.dataset.step));break;
    case 'inn-panel':openInnInfo();break;
    case 'village-board':openVillageBoard();break;
+   case 'build-board':
+    tick();
+    if($('#board-build-title')&&startBoardConstruction()){
+      closeModal();save(lastTick);updateDyn();
+      toast('마을 게시판 공사를 시작했어요.');
+    }
+    break;
    case 'board-page':openVillageBoard(id);break;
    case 'board-back':openVillageBoard('',id);break;
    case 'upgrade':
@@ -3532,7 +3623,7 @@ function showOpeningCard(){
   sheet.append(openingSkip);
   (skipFocused?openingSkip:close).focus({preventScroll:true});
 }
-function beginOpening(){
+function beginOpening(animateCamera=false){
   cancelAnimationFrame(guestWalkFrame);guestWalkFrame=0;
   guestWalkPausedAt=performance.now();
   closeModal();
@@ -3548,7 +3639,7 @@ function beginOpening(){
   document.body.classList.add('in-opening');
   document.body.classList.toggle('in-bami-debut',isBami);
   $('#app').inert=true;$('#world').inert=true;
-  setInnArt();placeCamera(false);
+  setInnArt();placeCamera(animateCamera);
   el.style.setProperty('--actor-light',W.grass.style.filter);
   for(const a of Object.values(openingArt)){
     for(const path of [a.src,a.left,a.right].filter(Boolean)){const im=new Image();im.src=path;}

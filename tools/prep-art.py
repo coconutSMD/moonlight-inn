@@ -4,7 +4,7 @@
 #        python -I tools/prep-art.py --dev-guestbook art  (개발판 도감 종이, 삽화, 진화 초상화 갱신)
 #        python -I tools/prep-art.py --dev-menu art  (개발판 가방 아이콘과 튜토리얼 손 그림 갱신)
 #        python -I tools/prep-art.py --dev-sign art  (개발판 공사 표지판 갱신)
-#        python -I tools/prep-art.py --dev-village-board art  (마을 게시판, 세계지도와 구름 갱신)
+#        python -I tools/prep-art.py --dev-village-board art  (마을 게시판, 공사 자재·효과와 세계지도 갱신)
 # 사용자 그림은 2배 픽셀(2x2)이라 NEAREST 로 절반 크기(세계 좌표 1px)로 줄여 저장한다.
 # 배치 파일(JSON)에서는 그림 위치·칸 크기·기준점·그리는 순서만 쓴다. 시간·속도·경로 같은 시스템 값은 쓰지 않는다.
 import sys, os, json
@@ -256,6 +256,24 @@ def prepare_village_board(art, check_only):
             sys.exit(f'{clouds}은 지도 전체를 덮을 수 있는 불투명한 구름 그림이어야 해요')
         if not check_only:
             save(source.convert('RGB').resize((768, 384), Image.Resampling.BOX), out / 'clouds.webp')
+    with Image.open(Path(art) / 'notice' / 'bulletin-construction-pile.png') as pile:
+        if pile.mode != 'RGBA' or pile.getchannel('A').getextrema() != (0, 255):
+            sys.exit('게시판 건설 자재는 배경이 투명해야 해요')
+        if not check_only:
+            pile.thumbnail((240, 160), Image.Resampling.NEAREST)
+            save(pile, out / 'pile.webp')
+    for side in ('back', 'front'):
+        path = Path(art) / 'notice' / f'construction-portal-{side}-sheet.png'
+        with Image.open(path) as sheet:
+            if sheet.size != (2560, 1280) or sheet.mode != 'RGBA' or not is_2x(sheet):
+                sys.exit(f'{path}의 4×4 프레임과 2배 픽셀을 확인해 주세요')
+            if not check_only:
+                native = half(sheet)
+                strip = Image.new('RGBA', (320, 16 * 160))
+                for i in range(16):
+                    x, y = i % 4 * 320, i // 4 * 160
+                    strip.paste(native.crop((x, y, x + 320, y + 160)), (0, i * 160))
+                save(strip, out / f'portal-{side}.webp')
 
 def main():
     args = [a for a in sys.argv[1:] if not a.startswith('--')]
