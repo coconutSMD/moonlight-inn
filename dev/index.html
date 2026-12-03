@@ -936,8 +936,8 @@ body.page #view.reading{
 /* Opening scene: the scenery stays visible under the dialogue. */
 body.in-opening #app,body.in-opening #toast,body.in-opening .build-sign,body.in-opening .world-guest{visibility:hidden}
 body.in-opening #world{visibility:visible}
-body.in-bami-debut #world .drift,body.in-bami-debut #world .grass,body.in-bami-debut #world .tent,
-body.in-bami-debut .board-site::before,body.in-bami-debut .board-site::after{animation-play-state:paused}
+body.in-guest-debut #world .drift,body.in-guest-debut #world .grass,body.in-guest-debut #world .tent,
+body.in-guest-debut .board-site::before,body.in-guest-debut .board-site::after{animation-play-state:paused}
 #opening[hidden],#opening [hidden]{display:none}
 #opening{position:absolute;inset:0;z-index:8;overflow:hidden;outline:0}
 .opening-start{position:absolute;inset:0;width:100%;height:100%;padding:0}
@@ -1270,7 +1270,10 @@ const GUESTS=[
  {id:'bami',number:2,name:'바미',village:'네이처 마을',occupation:'정비공',adventureRank:'F',likes:[],dislikes:[],
   guide:{intro:'다른 누구와는 같이 일하지 못하는 성격이다.\n같이 일하던 사람들이 모두 가시에 찔렸기 때문이다.',unlock:'여관을 2레벨로 업그레이드하고 바미를 만난다.'},
   stayActivities:[...STAY_ACTIVITIES,'렌치 닦는 중','나사 조이는 중','부품 정리 중'],
-  lodging:{level:1,weight:1,tier:0,food:0}}
+  lodging:{level:1,weight:1,tier:0,food:0}},
+ {id:'haeba',number:3,name:'해바',village:'네이처 마을',occupation:'정원사',adventureRank:'F',
+  guide:{intro:'새로운 씨앗을 찾아 모험길을 다니는 정원사. 모은 씨앗을 재배해 판매한다.',unlock:'마을 게시판을 완공한 뒤 찾아오는 해바를 만난다.'},
+  firstVisitWhen:s=>s.boardBuilt,lodging:{level:2,weight:1,tier:0,food:0}}
 ];
 // Reveal boundaries use the supplied atlas's 900 × 450 layout coordinates.
 // Follow the western tree line from north to south, then close along the eastern map edge.
@@ -1400,6 +1403,20 @@ const BAMI_CUES=[
   {id:'turn-to-leave',pose:'depart',dir:'right',ms:540},
   {id:'leave',walk:true,dir:'right',from:'right',to:'edge'}
 ];
+const HAEBA_CUES=[
+  {id:'walk-to-board',walk:true,dir:'left',from:'edge',to:'beforeBoard'},
+  {id:'face-owner',pose:'arrive',dir:'left',from:'beforeBoard',to:'board',ms:540},
+  {id:'greeting',at:'board',text:'안녕하세요. 이런 곳에 여관이 있네요?'},
+  {id:'introduce',at:'board',text:'저는 정원사 해바입니다.'},
+  {id:'seeds',at:'board',text:'근처에서 씨앗들을 찾고 재배해서 팔고 있어요.'},
+  {id:'pause',at:'board',ms:DIALOGUE_PAUSE_MS,mood:'미소'},
+  {id:'offer-flowers',at:'board',text:'여관 근처에 꽃이 필요하시면 저한테 말씀해 주세요.'},
+  {id:'promise',at:'board',text:'아주 예쁜 꽃들로 준비해 드릴게요.'},
+  {id:'turn-to-leave',at:'board',pose:'depart',dir:'right',ms:540},
+  {id:'leave',walk:true,dir:'right',from:'board',to:'edge'}
+];
+const DEBUT_CUES={bami:BAMI_CUES,haeba:HAEBA_CUES};
+function activeDebut(s){return s.bamiCue?'bami':s.haebaCue?'haeba':'';}
 const DODORING_CARD_CUES=[
  {id:'card',register:true},
  {id:'offer-contact',text:'혹시라도 제보하실게 있으시면 언제든지 연락주세요!!',pose:'front'},
@@ -1452,7 +1469,7 @@ function normalizeGuestLevels(saved,maxLevel=Number.MAX_SAFE_INTEGER){
 }
 function newState(){
   const s={v:1,t:0,gold:0,food:20,wood:12,herb:0,ore:0,inn:1,buildEnd:0,boardBuilt:false,boardBuildEnd:0,
-    heroes:{},discovered:[],openingCue:'scenery',bamiCue:'',newGuestNotice:'',dodoringLetter:'',upgradeGuide:'',
+    heroes:{},discovered:[],openingCue:'scenery',bamiCue:'',haebaCue:'',newGuestNotice:'',dodoringLetter:'',upgradeGuide:'',
     guestLevels:normalizeGuestLevels(),affinity:normalizeGuestLevels(),evolution:normalizeGuestLevels(),
     guestJournals:guestJournalsFrom(),guestWorld:guestWorldFrom(),affinityNotices:[],
     parties:[newParty()],guests:[],nextGuest:4000,gid:1,relics:[],seen:{},log:[],
@@ -1975,7 +1992,7 @@ function formatTripReport(trip,renderLabel=text=>text,renderReport=(place,result
   return renderReport(place,result);
 }
 function canVisit(s,guest){
-  return !s.openingCue&&!s.bamiCue&&hasMetGuest(s,guest)&&guest.lodging?.level<=s.inn
+  return !s.openingCue&&!activeDebut(s)&&hasMetGuest(s,guest)&&guest.lodging?.level<=s.inn
     &&(!guest.lodging.byInvitation||s.guestWorld.unlocks.includes('guest:'+guest.id))
     &&(guest.lodging.requires||[]).every(key=>s.guestWorld.unlocks.includes(key))
     &&!s.guests.some(stay=>stay.characterId===guest.id);
@@ -1996,7 +2013,7 @@ function discoverGuest(s,id){
 }
 // Called by the individual first-appearance event after its last scene.
 function completeGuestIntroduction(guest,firstService){
-  if(state.guestWorld.introduced.includes(guest.id))return;
+  if(state.guestWorld.introduced.includes(guest.id)||(guest.firstVisitWhen&&!guest.firstVisitWhen(state)))return;
   discoverGuest(state,guest.id);
   state.guestWorld.introduced.push(guest.id);
   state.guestWorld.invitations=state.guestWorld.invitations.filter(id=>id!==guest.id);
@@ -2010,11 +2027,11 @@ function scheduleBamiDebut(s){
   if(s.inn<2||!awaitsBami(s)){s.bamiCue='';return;}
   if(!BAMI_CUES.some(c=>c.id===s.bamiCue))s.bamiCue=BAMI_CUES[0].id;
 }
-function finishBamiDebut(){
-  if(!state.bamiCue)return;
-  state.bamiCue='';
-  completeGuestIntroduction(GUESTS.find(g=>g.id==='bami'));
-  state.newGuestNotice='bami';
+function finishGuestDebut(id){
+  if(activeDebut(state)!==id)return;
+  state[id+'Cue']='';
+  completeGuestIntroduction(GUESTS.find(g=>g.id===id));
+  state.newGuestNotice=id;
 }
 function checkIn(guest,service=LODGING_SERVICE,firstVisit=false,walks){
   const trip=state.guestJournals[guest.id]?.trip;
@@ -2079,17 +2096,27 @@ function admitWaitingGuests(walks){
   return arrived;
 }
 function spawnGuest(walks){
+  if(state.openingCue||activeDebut(state))return false;
   const byRank=new Map(),waiting=state.guestWorld.waiting;
   for(const guest of GUESTS){
     const rank=guest.adventureRank;
     if(!(GUEST_VISIT_RANK_WEIGHTS[rank]>0)||!(guest.lodging?.weight>0))continue;
-    if(state.guestJournals[guest.id]?.trip?.leftMs!==0||!canVisit(state,guest)||waiting.some(row=>row.id===guest.id))continue;
+    if(waiting.some(row=>row.id===guest.id))continue;
+    if(!hasMetGuest(state,guest)){
+      // A first meeting uses the same draw as a returning guest, with no previous trip or bill.
+      if(!guest.firstVisitWhen?.(state)||state.newGuestNotice||state.guestWorld.introduced.includes(guest.id))continue;
+      if(occupiedRooms()>=roomCap()&&!availableServices(state,guest).length)continue;
+    }else if(state.guestJournals[guest.id]?.trip?.leftMs!==0||!canVisit(state,guest))continue;
     if(!byRank.has(rank))byRank.set(rank,[]);
     byRank.get(rank).push(guest);
   }
   const rank=pickWeighted([...byRank.keys()],key=>GUEST_VISIT_RANK_WEIGHTS[key]);
   if(rank){
     const guest=pickWeighted(byRank.get(rank),g=>g.lodging.weight);
+    if(!hasMetGuest(state,guest)){
+      state[guest.id+'Cue']=DEBUT_CUES[guest.id][0].id;
+      return true;
+    }
     const lodging=!INN_SERVICES.length||Math.random()<LODGING_CHANCE;
     waiting.push({id:guest.id,kind:lodging?'room':'service'});
   }
@@ -2149,7 +2176,7 @@ function advanceGuests(ms,arrivalDue=false,now=state.t,walks){
   for(;;){
     if(state.buildEnd&&now>=state.buildEnd)finishInnUpgrade();
     finishVisits(walks);
-    if(state.bamiCue)return;
+    if(activeDebut(state))return;
     // At a shared boundary, meet the scheduled visitor before starting an approved extra service.
     if(ms>0||!arrivalDue)fillGuestPlaces(walks);
     if(ms<=0)return;
@@ -2184,11 +2211,11 @@ function step(dt,walks){
   });
   const arrivalDue=!state.openingCue&&state.t>=state.nextGuest;
   advanceGuests(dt,arrivalDue,start,walks);
-  if(arrivalDue&&!state.bamiCue){
+  if(arrivalDue&&!activeDebut(state)){
     // A newly added or unlocked destination can serve guests who already left the inn.
     if(GUEST_ADVENTURES.length)for(const guest of GUESTS)startGuestTrip(guest);
     const arrived=spawnGuest(walks);
-    fillGuestPlaces(walks);
+    if(!activeDebut(state))fillGuestPlaces(walks);
     state.nextGuest=state.t+spawnInterval()*(arrived?rnd(0.8,1.2):1);
   }
 }
@@ -2196,8 +2223,8 @@ function snapshot(){return {gold:state.gold,food:state.food,wood:state.wood,herb
 function advance(ms,offline,walks){
   const before=snapshot();
   SILENT=!!offline;
-  // The first meeting owns the clock from the instant construction finishes, including offline time.
-  if(state.bamiCue)ms=0;
+  // Stop at the start of a guest scene, including when the next visit is simulated offline.
+  if(activeDebut(state))ms=0;
   else if(state.buildEnd&&awaitsBami(state)){
     const untilDebut=Math.max(0,state.buildEnd-state.t);
     ms=Math.min(ms,untilDebut);
@@ -2213,10 +2240,10 @@ function advance(ms,offline,walks){
   const stepMs=ms>600000?2000:1000;
   const liveWalks=offline?undefined:walks;
   let left=ms;
-  while(left>0){const d=Math.min(stepMs,left);step(d,liveWalks);left-=d;}
+  while(left>0&&!activeDebut(state)){const d=Math.min(stepMs,left);step(d,liveWalks);left-=d;}
   SILENT=false;
   const a=snapshot();
-  return {ms:ms,gold:a.gold-before.gold,food:a.food-before.food,wood:a.wood-before.wood,herb:a.herb-before.herb,ore:a.ore-before.ore,adv:a.adv-before.adv,guests:a.guests-before.guests,relics:a.relics-before.relics};
+  return {ms:ms-left,gold:a.gold-before.gold,food:a.food-before.food,wood:a.wood-before.wood,herb:a.herb-before.herb,ore:a.ore-before.ore,adv:a.adv-before.adv,guests:a.guests-before.guests,relics:a.relics-before.relics};
 }
 function innCost(L){
   if(L===1)return {gold:500,wood:0,ore:0};
@@ -2225,7 +2252,7 @@ function innCost(L){
 const FIRST_BUILD_MS=60000;
 const BOARD_COST=300,BOARD_BUILD_MS=60*60*1000;
 function canBuildBoard(){
-  return state.inn>=2&&!state.openingCue&&!state.bamiCue&&!state.boardBuilt&&!state.boardBuildEnd&&state.gold>=BOARD_COST;
+  return state.inn>=2&&!state.openingCue&&!activeDebut(state)&&!state.boardBuilt&&!state.boardBuildEnd&&state.gold>=BOARD_COST;
 }
 function startBoardConstruction(){
   if(!canBuildBoard())return false;
@@ -2234,7 +2261,7 @@ function startBoardConstruction(){
   return true;
 }
 function canUpgrade(s=state){
-  if(s.bamiCue||s.buildEnd||s.inn>=MAX_INN)return false;
+  if(activeDebut(s)||s.buildEnd||s.inn>=MAX_INN)return false;
   const cost=innCost(s.inn);
   return s.gold>=cost.gold&&s.wood>=cost.wood&&s.ore>=cost.ore;
 }
@@ -2437,6 +2464,7 @@ function normalize(s){
     ?Math.min(s.boardBuildEnd,s.t+BOARD_BUILD_MS):0;
   if(s.boardBuildEnd&&s.boardBuildEnd<=s.t){s.boardBuilt=true;s.boardBuildEnd=0;}
   scheduleBamiDebut(s);
+  if(!s.boardBuilt||s.openingCue||s.bamiCue||s.guestWorld.introduced.includes('haeba')||!HAEBA_CUES.some(c=>c.id===s.haebaCue))s.haebaCue='';
   if(!GUESTS.some(g=>g.id===s.newGuestNotice&&hasMetGuest(s,g)))s.newGuestNotice='';
   restoreDodoringLetter(s);
   restoreUpgradeGuide(s);
@@ -2532,7 +2560,7 @@ function save(seenAt=Date.now()){
 const GAME_VERSION='2.14';
 // ===== WORLD DATA START =====
 // tools/prep-art.py 가 만든 값. 손으로 고치지 말고 도구를 다시 돌린다.
-const WORLD={"phases":{"dawn":{"bg":"img/sky/dawn/bg.webp","top":"#10172e","moon":{"src":"img/sky/dawn/moon.webp","w":96,"h":96},"stars":[{"src":"img/sky/dawn/star-1.webp","x":167,"y":169,"w":12,"h":12},{"src":"img/sky/dawn/star-2.webp","x":276,"y":356,"w":12,"h":12},{"src":"img/sky/dawn/star-3.webp","x":526,"y":185,"w":12,"h":12},{"src":"img/sky/dawn/star-4.webp","x":730,"y":112,"w":12,"h":12},{"src":"img/sky/dawn/star-5.webp","x":995,"y":199,"w":12,"h":12},{"src":"img/sky/dawn/star-6.webp","x":1104,"y":324,"w":12,"h":12},{"src":"img/sky/dawn/star-7.webp","x":416,"y":450,"w":12,"h":12},{"src":"img/sky/dawn/star-8.webp","x":1229,"y":246,"w":12,"h":12},{"src":"img/sky/dawn/star-9.webp","x":599,"y":379,"w":12,"h":12},{"src":"img/sky/dawn/star-10.webp","x":850,"y":214,"w":12,"h":12},{"src":"img/sky/dawn/star-11.webp","x":438,"y":128,"w":12,"h":12},{"src":"img/sky/dawn/star-12.webp","x":90,"y":315,"w":12,"h":12},{"src":"img/sky/dawn/star-13.webp","x":896,"y":450,"w":12,"h":12},{"src":"img/sky/dawn/star-14.webp","x":712,"y":293,"w":12,"h":12},{"src":"img/sky/dawn/star-15.webp","x":1147,"y":120,"w":12,"h":12}],"clouds":[{"src":"img/sky/dawn/cloud-1.webp","x":74,"y":286,"w":352,"h":48},{"src":"img/sky/dawn/cloud-2.webp","x":871,"y":483,"w":352,"h":48},{"src":"img/sky/dawn/cloud-3.webp","x":48,"y":509,"w":352,"h":48},{"src":"img/sky/dawn/cloud-4.webp","x":337,"y":543,"w":352,"h":48}],"cloudOp":1},"daybreak":{"bg":"img/sky/daybreak/bg.webp","top":"#64799f","glow":{"src":"img/sky/daybreak/glow.webp","op":1},"sun":{"src":"img/sky/daybreak/sun.webp","w":96,"h":96},"stars":[],"clouds":[{"src":"img/sky/daybreak/cloud-1.webp","x":73,"y":152,"w":384,"h":64},{"src":"img/sky/daybreak/cloud-2.webp","x":742,"y":196,"w":384,"h":64},{"src":"img/sky/daybreak/cloud-3.webp","x":33,"y":501,"w":384,"h":64},{"src":"img/sky/daybreak/cloud-4.webp","x":136,"y":523,"w":384,"h":64},{"src":"img/sky/daybreak/cloud-5.webp","x":741,"y":466,"w":384,"h":64},{"src":"img/sky/daybreak/cloud-6.webp","x":991,"y":493,"w":384,"h":64}],"cloudOp":1},"morning":{"bg":"img/sky/morning/bg.webp","top":"#67a9d1","glow":{"src":"img/sky/morning/glow.webp","op":1},"sun":{"src":"img/sky/morning/sun.webp","w":96,"h":96},"stars":[],"clouds":[{"src":"img/sky/morning/cloud-1.webp","x":91,"y":80,"w":384,"h":96},{"src":"img/sky/morning/cloud-2.webp","x":-37,"y":391,"w":384,"h":96},{"src":"img/sky/morning/cloud-3.webp","x":688,"y":161,"w":384,"h":96},{"src":"img/sky/morning/cloud-4.webp","x":939,"y":317,"w":384,"h":96},{"src":"img/sky/morning/cloud-5.webp","x":425,"y":456,"w":384,"h":96}],"cloudOp":1},"noon":{"bg":"img/sky/noon/bg.webp","top":"#397fb7","glow":{"src":"img/sky/noon/glow.webp","op":1},"sun":{"src":"img/sky/noon/sun.webp","w":96,"h":96},"stars":[],"clouds":[{"src":"img/sky/noon/cloud-1.webp","x":6,"y":207,"w":384,"h":160},{"src":"img/sky/noon/cloud-2.webp","x":92,"y":295,"w":384,"h":96},{"src":"img/sky/noon/cloud-3.webp","x":377,"y":55,"w":384,"h":96},{"src":"img/sky/noon/cloud-4.webp","x":866,"y":298,"w":384,"h":136},{"src":"img/sky/noon/cloud-5.webp","x":669,"y":448,"w":384,"h":96}],"cloudOp":1},"sunset":{"bg":"img/sky/sunset/bg.webp","top":"#534e87","glow":{"src":"img/sky/sunset/glow.webp","op":1},"afterglow":{"src":"img/sky/sunset/afterglow.webp","op":1},"sun":{"src":"img/sky/sunset/sun.webp","w":96,"h":96},"stars":[],"clouds":[{"src":"img/sky/sunset/cloud-1.webp","x":72,"y":107,"w":384,"h":96},{"src":"img/sky/sunset/cloud-2.webp","x":15,"y":264,"w":496,"h":96},{"src":"img/sky/sunset/cloud-3.webp","x":257,"y":326,"w":384,"h":96},{"src":"img/sky/sunset/cloud-4.webp","x":778,"y":146,"w":384,"h":96},{"src":"img/sky/sunset/cloud-5.webp","x":803,"y":483,"w":384,"h":96},{"src":"img/sky/sunset/cloud-6.webp","x":102,"y":507,"w":384,"h":96}],"cloudOp":1},"evening":{"bg":"img/sky/evening/bg.webp","top":"#28294e","glow":{"src":"img/sky/evening/glow.webp","op":1},"moon":{"src":"img/sky/evening/moon.webp","w":96,"h":96},"stars":[{"src":"img/sky/evening/star-1.webp","x":167,"y":169,"w":12,"h":12},{"src":"img/sky/evening/star-2.webp","x":276,"y":356,"w":12,"h":12},{"src":"img/sky/evening/star-3.webp","x":526,"y":185,"w":12,"h":12},{"src":"img/sky/evening/star-4.webp","x":730,"y":112,"w":12,"h":12},{"src":"img/sky/evening/star-5.webp","x":995,"y":199,"w":12,"h":12},{"src":"img/sky/evening/star-6.webp","x":1104,"y":324,"w":12,"h":12},{"src":"img/sky/evening/star-7.webp","x":416,"y":450,"w":12,"h":12}],"clouds":[{"src":"img/sky/evening/cloud-1.webp","x":21,"y":241,"w":384,"h":96},{"src":"img/sky/evening/cloud-2.webp","x":777,"y":340,"w":384,"h":96},{"src":"img/sky/evening/cloud-3.webp","x":76,"y":456,"w":384,"h":96},{"src":"img/sky/evening/cloud-4.webp","x":937,"y":484,"w":384,"h":96}],"cloudOp":1},"night":{"bg":"img/sky/night/bg.webp","top":"#0b0d2d","glow":{"src":"img/sky/night/glow.webp","op":0.35},"moonGlow":{"src":"img/sky/night/moonglow.webp","w":192,"h":192,"op":0.6},"moon":{"src":"img/sky/night/moon.webp","w":96,"h":96},"stars":[{"src":"img/sky/night/star-1.webp","x":115,"y":157,"w":12,"h":12},{"src":"img/sky/night/star-2.webp","x":502,"y":318,"w":12,"h":12},{"src":"img/sky/night/star-3.webp","x":799,"y":103,"w":12,"h":12},{"src":"img/sky/night/star-4.webp","x":1047,"y":172,"w":12,"h":12},{"src":"img/sky/night/star-5.webp","x":1197,"y":325,"w":12,"h":12}],"clouds":[{"src":"img/sky/night/cloud-1.webp","x":21,"y":241,"w":384,"h":96},{"src":"img/sky/night/cloud-2.webp","x":777,"y":340,"w":384,"h":96},{"src":"img/sky/night/cloud-3.webp","x":76,"y":456,"w":384,"h":96},{"src":"img/sky/night/cloud-4.webp","x":937,"y":484,"w":384,"h":96}],"cloudOp":0.15}},"groundOffset":10,"groundBottom":"#413026","soilTop":622,"grass":{"src":"img/grass-sheet.webp","y":420,"h":154,"frames":24},"tent":{"day":"img/tent-day.webp","moon":"img/tent-moon.webp","frames":12,"w":320,"h":256},"tent2":{"frames":12,"w":320,"h":256,"empty":{"day":"img/tent-2-empty-day.webp","moon":"img/tent-2-empty-moon.webp"},"occupied":{"day":"img/tent-2-occupied-day.webp","moon":"img/tent-2-occupied-moon.webp"}},"guests":{"dodoring":{"walk":{"w":256,"h":256,"columns":4,"frames":12,"left":"img/guests/dodoring/walk-left.webp","right":"img/guests/dodoring/walk-right.webp"},"sideWalk":{"w":256,"h":256,"columns":4,"frames":12,"left":"img/guests/dodoring/side-left.webp","right":"img/guests/dodoring/side-right.webp"},"idle":{"w":256,"h":256,"columns":4,"frames":12,"src":"img/guests/dodoring/idle.webp"},"blink":{"w":256,"h":256,"columns":4,"frames":4,"src":"img/guests/dodoring/blink.webp"},"arrive":{"w":256,"h":256,"columns":3,"frames":6,"left":"img/guests/dodoring/arrive-left.webp","right":"img/guests/dodoring/arrive-right.webp"},"depart":{"w":256,"h":256,"columns":3,"frames":6,"left":"img/guests/dodoring/depart-left.webp","right":"img/guests/dodoring/depart-right.webp"},"front":{"w":256,"h":256,"columns":1,"frames":1,"src":"img/guests/dodoring/front.webp"}},"bami":{"front":{"w":256,"h":256,"columns":1,"frames":1,"src":"img/guests/bami/front.webp"},"idle":{"w":256,"h":256,"columns":4,"frames":12,"src":"img/guests/bami/idle.webp"},"blink":{"w":256,"h":256,"columns":4,"frames":4,"src":"img/guests/bami/blink.webp"},"walk":{"w":256,"h":256,"columns":4,"frames":12,"left":"img/guests/bami/walk-left.webp","right":"img/guests/bami/walk-right.webp"},"sideWalk":{"w":256,"h":256,"columns":4,"frames":12,"left":"img/guests/bami/side-left.webp","right":"img/guests/bami/side-right.webp"},"arrive":{"w":256,"h":256,"columns":3,"frames":6,"left":"img/guests/bami/arrive-left.webp","right":"img/guests/bami/arrive-right.webp"},"depart":{"w":256,"h":256,"columns":3,"frames":6,"left":"img/guests/bami/depart-left.webp","right":"img/guests/bami/depart-right.webp"}}}};
+const WORLD={"phases":{"dawn":{"bg":"img/sky/dawn/bg.webp","top":"#10172e","moon":{"src":"img/sky/dawn/moon.webp","w":96,"h":96},"stars":[{"src":"img/sky/dawn/star-1.webp","x":167,"y":169,"w":12,"h":12},{"src":"img/sky/dawn/star-2.webp","x":276,"y":356,"w":12,"h":12},{"src":"img/sky/dawn/star-3.webp","x":526,"y":185,"w":12,"h":12},{"src":"img/sky/dawn/star-4.webp","x":730,"y":112,"w":12,"h":12},{"src":"img/sky/dawn/star-5.webp","x":995,"y":199,"w":12,"h":12},{"src":"img/sky/dawn/star-6.webp","x":1104,"y":324,"w":12,"h":12},{"src":"img/sky/dawn/star-7.webp","x":416,"y":450,"w":12,"h":12},{"src":"img/sky/dawn/star-8.webp","x":1229,"y":246,"w":12,"h":12},{"src":"img/sky/dawn/star-9.webp","x":599,"y":379,"w":12,"h":12},{"src":"img/sky/dawn/star-10.webp","x":850,"y":214,"w":12,"h":12},{"src":"img/sky/dawn/star-11.webp","x":438,"y":128,"w":12,"h":12},{"src":"img/sky/dawn/star-12.webp","x":90,"y":315,"w":12,"h":12},{"src":"img/sky/dawn/star-13.webp","x":896,"y":450,"w":12,"h":12},{"src":"img/sky/dawn/star-14.webp","x":712,"y":293,"w":12,"h":12},{"src":"img/sky/dawn/star-15.webp","x":1147,"y":120,"w":12,"h":12}],"clouds":[{"src":"img/sky/dawn/cloud-1.webp","x":74,"y":286,"w":352,"h":48},{"src":"img/sky/dawn/cloud-2.webp","x":871,"y":483,"w":352,"h":48},{"src":"img/sky/dawn/cloud-3.webp","x":48,"y":509,"w":352,"h":48},{"src":"img/sky/dawn/cloud-4.webp","x":337,"y":543,"w":352,"h":48}],"cloudOp":1},"daybreak":{"bg":"img/sky/daybreak/bg.webp","top":"#64799f","glow":{"src":"img/sky/daybreak/glow.webp","op":1},"sun":{"src":"img/sky/daybreak/sun.webp","w":96,"h":96},"stars":[],"clouds":[{"src":"img/sky/daybreak/cloud-1.webp","x":73,"y":152,"w":384,"h":64},{"src":"img/sky/daybreak/cloud-2.webp","x":742,"y":196,"w":384,"h":64},{"src":"img/sky/daybreak/cloud-3.webp","x":33,"y":501,"w":384,"h":64},{"src":"img/sky/daybreak/cloud-4.webp","x":136,"y":523,"w":384,"h":64},{"src":"img/sky/daybreak/cloud-5.webp","x":741,"y":466,"w":384,"h":64},{"src":"img/sky/daybreak/cloud-6.webp","x":991,"y":493,"w":384,"h":64}],"cloudOp":1},"morning":{"bg":"img/sky/morning/bg.webp","top":"#67a9d1","glow":{"src":"img/sky/morning/glow.webp","op":1},"sun":{"src":"img/sky/morning/sun.webp","w":96,"h":96},"stars":[],"clouds":[{"src":"img/sky/morning/cloud-1.webp","x":91,"y":80,"w":384,"h":96},{"src":"img/sky/morning/cloud-2.webp","x":-37,"y":391,"w":384,"h":96},{"src":"img/sky/morning/cloud-3.webp","x":688,"y":161,"w":384,"h":96},{"src":"img/sky/morning/cloud-4.webp","x":939,"y":317,"w":384,"h":96},{"src":"img/sky/morning/cloud-5.webp","x":425,"y":456,"w":384,"h":96}],"cloudOp":1},"noon":{"bg":"img/sky/noon/bg.webp","top":"#397fb7","glow":{"src":"img/sky/noon/glow.webp","op":1},"sun":{"src":"img/sky/noon/sun.webp","w":96,"h":96},"stars":[],"clouds":[{"src":"img/sky/noon/cloud-1.webp","x":6,"y":207,"w":384,"h":160},{"src":"img/sky/noon/cloud-2.webp","x":92,"y":295,"w":384,"h":96},{"src":"img/sky/noon/cloud-3.webp","x":377,"y":55,"w":384,"h":96},{"src":"img/sky/noon/cloud-4.webp","x":866,"y":298,"w":384,"h":136},{"src":"img/sky/noon/cloud-5.webp","x":669,"y":448,"w":384,"h":96}],"cloudOp":1},"sunset":{"bg":"img/sky/sunset/bg.webp","top":"#534e87","glow":{"src":"img/sky/sunset/glow.webp","op":1},"afterglow":{"src":"img/sky/sunset/afterglow.webp","op":1},"sun":{"src":"img/sky/sunset/sun.webp","w":96,"h":96},"stars":[],"clouds":[{"src":"img/sky/sunset/cloud-1.webp","x":72,"y":107,"w":384,"h":96},{"src":"img/sky/sunset/cloud-2.webp","x":15,"y":264,"w":496,"h":96},{"src":"img/sky/sunset/cloud-3.webp","x":257,"y":326,"w":384,"h":96},{"src":"img/sky/sunset/cloud-4.webp","x":778,"y":146,"w":384,"h":96},{"src":"img/sky/sunset/cloud-5.webp","x":803,"y":483,"w":384,"h":96},{"src":"img/sky/sunset/cloud-6.webp","x":102,"y":507,"w":384,"h":96}],"cloudOp":1},"evening":{"bg":"img/sky/evening/bg.webp","top":"#28294e","glow":{"src":"img/sky/evening/glow.webp","op":1},"moon":{"src":"img/sky/evening/moon.webp","w":96,"h":96},"stars":[{"src":"img/sky/evening/star-1.webp","x":167,"y":169,"w":12,"h":12},{"src":"img/sky/evening/star-2.webp","x":276,"y":356,"w":12,"h":12},{"src":"img/sky/evening/star-3.webp","x":526,"y":185,"w":12,"h":12},{"src":"img/sky/evening/star-4.webp","x":730,"y":112,"w":12,"h":12},{"src":"img/sky/evening/star-5.webp","x":995,"y":199,"w":12,"h":12},{"src":"img/sky/evening/star-6.webp","x":1104,"y":324,"w":12,"h":12},{"src":"img/sky/evening/star-7.webp","x":416,"y":450,"w":12,"h":12}],"clouds":[{"src":"img/sky/evening/cloud-1.webp","x":21,"y":241,"w":384,"h":96},{"src":"img/sky/evening/cloud-2.webp","x":777,"y":340,"w":384,"h":96},{"src":"img/sky/evening/cloud-3.webp","x":76,"y":456,"w":384,"h":96},{"src":"img/sky/evening/cloud-4.webp","x":937,"y":484,"w":384,"h":96}],"cloudOp":1},"night":{"bg":"img/sky/night/bg.webp","top":"#0b0d2d","glow":{"src":"img/sky/night/glow.webp","op":0.35},"moonGlow":{"src":"img/sky/night/moonglow.webp","w":192,"h":192,"op":0.6},"moon":{"src":"img/sky/night/moon.webp","w":96,"h":96},"stars":[{"src":"img/sky/night/star-1.webp","x":115,"y":157,"w":12,"h":12},{"src":"img/sky/night/star-2.webp","x":502,"y":318,"w":12,"h":12},{"src":"img/sky/night/star-3.webp","x":799,"y":103,"w":12,"h":12},{"src":"img/sky/night/star-4.webp","x":1047,"y":172,"w":12,"h":12},{"src":"img/sky/night/star-5.webp","x":1197,"y":325,"w":12,"h":12}],"clouds":[{"src":"img/sky/night/cloud-1.webp","x":21,"y":241,"w":384,"h":96},{"src":"img/sky/night/cloud-2.webp","x":777,"y":340,"w":384,"h":96},{"src":"img/sky/night/cloud-3.webp","x":76,"y":456,"w":384,"h":96},{"src":"img/sky/night/cloud-4.webp","x":937,"y":484,"w":384,"h":96}],"cloudOp":0.15}},"groundOffset":10,"groundBottom":"#413026","soilTop":622,"grass":{"src":"img/grass-sheet.webp","y":420,"h":154,"frames":24},"tent":{"day":"img/tent-day.webp","moon":"img/tent-moon.webp","frames":12,"w":320,"h":256},"tent2":{"frames":12,"w":320,"h":256,"empty":{"day":"img/tent-2-empty-day.webp","moon":"img/tent-2-empty-moon.webp"},"occupied":{"day":"img/tent-2-occupied-day.webp","moon":"img/tent-2-occupied-moon.webp"}},"guests":{"dodoring":{"walk":{"w":256,"h":256,"columns":4,"frames":12,"left":"img/guests/dodoring/walk-left.webp","right":"img/guests/dodoring/walk-right.webp"},"sideWalk":{"w":256,"h":256,"columns":4,"frames":12,"left":"img/guests/dodoring/side-left.webp","right":"img/guests/dodoring/side-right.webp"},"idle":{"w":256,"h":256,"columns":4,"frames":12,"src":"img/guests/dodoring/idle.webp"},"blink":{"w":256,"h":256,"columns":4,"frames":4,"src":"img/guests/dodoring/blink.webp"},"arrive":{"w":256,"h":256,"columns":3,"frames":6,"left":"img/guests/dodoring/arrive-left.webp","right":"img/guests/dodoring/arrive-right.webp"},"depart":{"w":256,"h":256,"columns":3,"frames":6,"left":"img/guests/dodoring/depart-left.webp","right":"img/guests/dodoring/depart-right.webp"},"front":{"w":256,"h":256,"columns":1,"frames":1,"src":"img/guests/dodoring/front.webp"}},"bami":{"front":{"w":256,"h":256,"columns":1,"frames":1,"src":"img/guests/bami/front.webp"},"idle":{"w":256,"h":256,"columns":4,"frames":12,"src":"img/guests/bami/idle.webp"},"blink":{"w":256,"h":256,"columns":4,"frames":4,"src":"img/guests/bami/blink.webp"},"walk":{"w":256,"h":256,"columns":4,"frames":12,"left":"img/guests/bami/walk-left.webp","right":"img/guests/bami/walk-right.webp"},"sideWalk":{"w":256,"h":256,"columns":4,"frames":12,"left":"img/guests/bami/side-left.webp","right":"img/guests/bami/side-right.webp"},"arrive":{"w":256,"h":256,"columns":3,"frames":6,"left":"img/guests/bami/arrive-left.webp","right":"img/guests/bami/arrive-right.webp"},"depart":{"w":256,"h":256,"columns":3,"frames":6,"left":"img/guests/bami/depart-left.webp","right":"img/guests/bami/depart-right.webp"}},"haeba":{"front":{"w":256,"h":256,"columns":1,"frames":1,"src":"img/guests/haeba/front.webp"},"idle":{"w":256,"h":256,"columns":4,"frames":12,"src":"img/guests/haeba/idle.webp"},"blink":{"w":256,"h":256,"columns":4,"frames":4,"src":"img/guests/haeba/blink.webp"},"walk":{"w":256,"h":256,"columns":4,"frames":12,"left":"img/guests/haeba/walk-left.webp","right":"img/guests/haeba/walk-right.webp"},"sideWalk":{"w":256,"h":256,"columns":4,"frames":12,"left":"img/guests/haeba/side-left.webp","right":"img/guests/haeba/side-right.webp"},"arrive":{"w":256,"h":256,"columns":3,"frames":6,"left":"img/guests/haeba/arrive-left.webp","right":"img/guests/haeba/arrive-right.webp"},"depart":{"w":256,"h":256,"columns":3,"frames":6,"left":"img/guests/haeba/depart-left.webp","right":"img/guests/haeba/depart-right.webp"}}}};
 // ===== WORLD DATA END =====
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -2867,11 +2895,12 @@ function placeCamera(animate){
   // Keep the inn centered until the board would cross the plot's left margin.
   const entranceX=hasBoardSite?Math.max(vw/2,vw*.08+(a.w/2+extra)*s):vw/2;
   updateBoardSite();
+  const boardOffset=a.w/2+BOARD_GAP+BOARD_WIDTH/2;
   if(hasBoardSite){
-    W.board.style.left=(640-a.w/2-BOARD_GAP-BOARD_WIDTH/2)+'px';
+    W.board.style.left=(640-boardOffset)+'px';
     W.board.style.setProperty('--world-touch',(44/s)+'px');
   }
-  if(openingGuest)placeOpening(vw,vh,s,entranceX);
+  if(openingGuest)placeOpening(vw,vh,s,entranceX,entranceX-boardOffset*s);
   const tx=entranceX-640*s,ty=0.60*vh-590*s;
   W.roadDistance=(s>0?(vw-entranceX)/s:640)+GUEST_WALK_SIZE/2;
   W.cam.style.transition=animate&&!reducedCharacterMotion.matches?'transform 1.5s ease':'none';
@@ -2952,7 +2981,7 @@ function guestCard(g){
     +'<p class="activity"><span class="activity-label"></span><span class="activity-dots" aria-hidden="true" data-padding="..">.</span></p></article>';
 }
 function nextUnlocks(L){
-  const guests=GUESTS.filter(g=>g.lodging?.level===L&&!g.lodging.byInvitation&&!g.lodging.requires?.length);
+  const guests=GUESTS.filter(g=>g.lodging?.level===L&&!g.firstVisitWhen&&!g.lodging.byInvitation&&!g.lodging.requires?.length);
   const unlocks=guests.length?['새 손님 · '+guests.map(g=>g.name).join(', ')]:[];
   if(L===2)unlocks.push('마을 게시판 건설 가능');
   return unlocks;
@@ -3626,7 +3655,7 @@ function showNewGuestNotice(){
     +'<p>'+esc(guest.guide.intro)+'</p></div></div>');
 }
 function showAffinityNotice(){
-  if(!state.affinityNotices.length||!$('#layer').hidden||openingGuest||state.openingCue||state.bamiCue||
+  if(!state.affinityNotices.length||!$('#layer').hidden||openingGuest||state.openingCue||activeDebut(state)||
     state.newGuestNotice||state.upgradeGuide||state.dodoringLetter==='unread'||document.hidden)return;
   const notice=nextAffinityNotice(state);
   if(!notice)return;
@@ -3790,7 +3819,7 @@ function updateDyn(){
 // Wind: every GUST_EVERY ms the grass plays one gust; it rests on the still first frame in between.
 const GUST_EVERY=7000;
 function gust(){
-  if(document.hidden||openingGuest==='bami'||reducedCharacterMotion.matches)return;
+  if(document.hidden||activeDebut(state)||reducedCharacterMotion.matches)return;
   const g=W&&W.grass;if(!g)return;
   g.classList.remove('gust');void g.offsetWidth;g.classList.add('gust');
 }
@@ -3911,16 +3940,17 @@ let lastTick=Date.now(),ticks=0;
 function tick(fromBackground=false){
   if(!state||!ownsSession)return;
   const now=Date.now(),dt=now-lastTick;lastTick=now;
-  if(openingGuest==='bami')return;
+  if(openingGuest&&activeDebut(state))return;
   const building=state.buildEnd,boardWasBuilding=Boolean(state.boardBuildEnd);
   const known=state.discovered.length,queued=state.guestWorld.waiting.length;
   const tripFinishes=Object.values(state.guestJournals).some(({trip})=>trip?.leftMs>0&&trip.leftMs<=dt);
   const away=dt>20000,walks=away||document.hidden||fromBackground?null:[];
   const changes=advance(dt,away,walks);
   if(walks?.length)playGuestWalks(walks);
-  if(state.bamiCue){
-    beginOpening(Boolean(building&&!away&&!document.hidden));
-    if(building&&!away)playInnCompletion();
+  if(activeDebut(state)){
+    const upgradeScene=Boolean(state.bamiCue&&building&&!away&&!document.hidden);
+    beginOpening(upgradeScene);
+    if(upgradeScene)playInnCompletion();
     return;
   }
   const boardFinished=boardWasBuilding&&state.boardBuilt;
@@ -4052,7 +4082,7 @@ document.addEventListener('click',function(e){
    case 'import':{const v=$('#import').value;if(!v.trim()){toast('코드를 붙여 넣어 주세요');break;}
      if(importCode(v)){
        clearWorldGuests();lastTick=Date.now();save(lastTick);render();placeCamera(false);
-       if(state.openingCue||state.bamiCue)beginOpening();
+       if(state.openingCue||activeDebut(state))beginOpening();
        else if(state.newGuestNotice)showNewGuestNotice();
        else if(state.dodoringLetter==='unread')showDodoringLetter();
        else if(state.upgradeGuide)resumeUpgradeGuide();
@@ -4177,14 +4207,15 @@ let openingCues=DODORING_CUES,openingArt=WORLD.guests.dodoring;
 const crossingCue=DODORING_CUES.findIndex(c=>c.id==='cross');
 const reducedCharacterMotion=matchMedia('(prefers-reduced-motion: reduce)');
 function atOpeningCard(){return openingCues[openingIndex].id==='card';}
-function updateSkyClock(){if(openingGuest!=='bami')applySky(nowMinute());}
+function updateSkyClock(){if(!activeDebut(state))applySky(nowMinute());}
 
-function placeOpening(vw,vh,s,entrance){
+function placeOpening(vw,vh,s,entrance,boardCenter){
   const size=Math.max(32,Math.min(vw*.17,120*s));
   const offset=Math.min(entrance-size*.56,vw-entrance-size*.56,180*s);
   const right=entrance+offset,left=entrance-offset;
   const stopDistance=size*.12,floor=vh*.60+12*s;
-  openingLayout={size,right,left,entrance,floor,centerX:vw/2,centerY:vh/2,edge:vw+size*.6,beforeRight:right+stopDistance,beforeLeft:left+stopDistance,
+  const board=boardCenter+Math.min(size*.46,BOARD_WIDTH*s/2);
+  openingLayout={size,right,left,entrance,board,beforeBoard:board+stopDistance,floor,centerX:vw/2,centerY:vh/2,edge:vw+size*.6,beforeRight:right+stopDistance,beforeLeft:left+stopDistance,
     beforeEntrance:entrance+stopDistance,beforeReturn:right-stopDistance};
   const el=$('#opening');
   el.style.setProperty('--actor-size',size+'px');
@@ -4268,8 +4299,7 @@ function setOpeningCue(index){
   setGuestMood(el.querySelector('.mood-bubble'),el.querySelector('.opening-name').textContent,cue.text||cue.walk?null:cue.mood);
   el.querySelector('.opening-handoff').hidden=!cue.handoff;
   if(cue.register)discoverGuest(state,openingGuest);
-  if(openingGuest==='bami')state.bamiCue=cue.id;
-  else state.openingCue=cue.id;
+  state[openingGuest==='dodoring'?'openingCue':openingGuest+'Cue']=cue.id;
   save();
   if(atOpeningCard()){showOpeningCard(cue.register);return;}
   el.hidden=false;
@@ -4313,31 +4343,31 @@ function beginOpening(animateCamera=false){
   cancelAnimationFrame(guestWalkFrame);guestWalkFrame=0;
   guestWalkPausedAt=performance.now();
   closeModal();
-  const isBami=!state.openingCue&&Boolean(state.bamiCue);
-  openingGuest=isBami?'bami':'dodoring';
-  openingCues=isBami?BAMI_CUES:DODORING_CUES;openingArt=WORLD.guests[openingGuest];
+  const debut=!state.openingCue&&activeDebut(state);
+  openingGuest=debut||'dodoring';
+  openingCues=DEBUT_CUES[openingGuest]||DODORING_CUES;openingArt=WORLD.guests[openingGuest];
   openingIndex=0;
   const guest=GUESTS.find(g=>g.id===openingGuest),el=$('#opening');
-  el.setAttribute('aria-label',isBami?'바미와의 첫 만남':'도도링과의 첫 만남');
+  el.setAttribute('aria-label',debut?guest.name+'와의 첫 만남':'도도링과의 첫 만남');
   el.querySelector('.opening-name').textContent=guest.name;
-  if(isBami)el.querySelector('.opening-handoff').innerHTML=guestFieldEntry(guest);
+  if(openingGuest==='bami')el.querySelector('.opening-handoff').innerHTML=guestFieldEntry(guest);
   document.body.classList.add('in-opening');
-  document.body.classList.toggle('in-bami-debut',isBami);
+  document.body.classList.toggle('in-guest-debut',Boolean(debut));
   $('#app').inert=true;$('#world').inert=true;
   setInnArt();placeCamera(animateCamera);
   el.style.setProperty('--actor-light',W.grass.style.filter);
   for(const a of Object.values(openingArt)){
     for(const path of [a.src,a.left,a.right].filter(Boolean)){const im=new Image();im.src=path;}
   }
-  const savedCue=isBami?state.bamiCue:state.openingCue;
+  const savedCue=debut?state[debut+'Cue']:state.openingCue;
   setOpeningCue(Math.max(0,openingCues.findIndex(c=>c.id===savedCue)));
 }
 function endOpening(){
   if(!openingGuest)return;
   cancelAnimationFrame(openingFrame);
-  if(openingGuest==='bami'){
+  if(openingGuest!=='dodoring'){
     lastTick=Date.now();
-    finishBamiDebut();
+    finishGuestDebut(openingGuest);
   }else{
     tick();state.openingCue='';
     completeGuestIntroduction(GUESTS.find(g=>g.id==='dodoring'),LODGING_SERVICE);
@@ -4349,10 +4379,10 @@ function endOpening(){
   for(const walk of guestWalks)walk.start+=pausedFor;
   if(!$('#layer').hidden)closeModal();
   save();
-  $('#opening').hidden=true;document.body.classList.remove('in-opening','in-bami-debut');
+  $('#opening').hidden=true;document.body.classList.remove('in-opening','in-guest-debut');
   $('#world').inert=false;$('#app').inert=false;
   setTab('inn');placeCamera(false);updateSkyClock();
-  if(state.bamiCue)beginOpening();
+  if(activeDebut(state))beginOpening();
   else if(state.newGuestNotice)showNewGuestNotice();
   else $('#tabs [aria-current="page"]').focus({preventScroll:true});
   playGuestWalks();
@@ -4380,9 +4410,9 @@ function start(){
   render();buildWorld();
   if(away>0){
     const a=advance(away,true);render();placeCamera(false);save(lastTick);
-    if(!state.openingCue&&!state.bamiCue&&!state.newGuestNotice&&state.dodoringLetter!=='unread'&&away>30000&&(a.gold||a.adv||a.guests))awayModal(a);
+    if(!state.openingCue&&!activeDebut(state)&&!state.newGuestNotice&&state.dodoringLetter!=='unread'&&away>30000&&(a.gold||a.adv||a.guests))awayModal(a);
   }
-  if(state.openingCue||state.bamiCue)beginOpening();
+  if(state.openingCue||activeDebut(state))beginOpening();
   else if(state.newGuestNotice)showNewGuestNotice();
   else if(state.upgradeGuide)resumeUpgradeGuide();
   else showDodoringLetter();
@@ -4402,7 +4432,7 @@ function parkSession(){
   if(sessionParked)return;
   sessionParked=true;
   cancelAnimationFrame(openingFrame);openingGuest=null;
-  $('#opening').hidden=true;document.body.classList.remove('in-opening','in-bami-debut');
+  $('#opening').hidden=true;document.body.classList.remove('in-opening','in-guest-debut');
   pointUpgradeAt(null);
   const layer=$('#layer');
   layer.classList.remove('opening-card','guest-notice','dodoring-letter');

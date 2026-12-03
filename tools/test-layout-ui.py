@@ -1,4 +1,5 @@
 """Check mobile gestures, collection grids, guest profiles and scrolling board news."""
+from datetime import datetime, timedelta, timezone
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -82,7 +83,7 @@ def check(browser, url):
     page.evaluate("""() => localStorage.setItem('moonlight-inn-v1', JSON.stringify({
         v:1, inn:2, gold:300, heroes:{}, parties:[], lastSeen:Date.now(), openingCue:'',
         discovered:['dodoring','bami'], guestWorld:{introduced:['dodoring','bami'],items:{twig:3,leaf:2}},
-        boardBuilt:true, dodoringLetter:'read'
+        boardBuilt:true, dodoringLetter:'read', nextGuest:1e9
     }))""")
     page.goto(url + "dev/")
     expect(page.locator('#tabs [data-tab=relic]')).to_have_text("???")
@@ -103,7 +104,9 @@ def check(browser, url):
     guests = page.get_by_role("button", name="손님", exact=True)
     guests.tap()
     gallery = page.get_by_role("list", name="손님 명함")
-    cards = gallery.get_by_role("listitem")
+    expect(gallery.get_by_label("아직 만나지 않은 손님")).to_have_text("???")
+    assert "해바" not in gallery.inner_html() and "haeba" not in gallery.inner_html()
+    cards = gallery.get_by_role("listitem").filter(has=page.get_by_role("heading"))
     expect(cards).to_have_count(2)
     for card, name in zip(cards.all(), ["도도링", "바미"]):
         expect(card.get_by_role("heading")).to_have_text(name)
@@ -204,9 +207,9 @@ def check(browser, url):
     page.locator('[data-tab=guide]').tap()
     page.get_by_role("button", name="손님", exact=True).tap()
     gallery = page.get_by_role("list", name="손님 명함")
-    expect(gallery.get_by_label("아직 만나지 않은 손님")).to_have_text("???")
+    expect(gallery.get_by_label("아직 만나지 않은 손님")).to_have_text(["???", "???"])
     expect(gallery.get_by_role("button", name="바미 상세 도감 열기")).to_have_count(0)
-    assert "바미" not in gallery.inner_html() and "bami" not in gallery.inner_html()
+    assert all(name not in gallery.inner_html() for name in ["바미", "bami", "해바", "haeba"])
     early.close()
 
     # Returning players who earned a relic before tabs were gated can open it without owning any bag items.
@@ -227,12 +230,76 @@ def check(browser, url):
     owned = page.get_by_title("도도링의 유물 · 2성")
     expect(owned.locator(".relic-art img")).to_be_visible()
     expect(owned.get_by_role("img", name="유물 2성")).to_have_text("★★☆")
-    expect(page.locator(".relic-unfound")).to_have_text("???")
-    assert "바미" not in page.locator(".relic-collection").inner_html()
+    expect(page.locator(".relic-unfound")).to_have_text(["???", "???"])
+    assert all(name not in page.locator(".relic-collection").inner_html() for name in ["바미", "해바"])
     page.reload()
     expect(relics).to_be_enabled()
     expect(page.locator('#tabs [data-tab=bag]')).to_be_disabled()
     collector.close()
+
+
+def check_haeba_debut(browser, url):
+    ctx = browser.new_context(locale="ko-KR", has_touch=True, viewport={"width": 1000, "height": 750})
+    page = ctx.new_page()
+    now = datetime(2026, 12, 3, 10, tzinfo=timezone.utc)
+    page.clock.install(time=now)
+    page.clock.pause_at(now + timedelta(seconds=1))
+    page.goto(url + "manifest.webmanifest")
+    page.evaluate("""() => localStorage.setItem('moonlight-inn-v1', JSON.stringify({
+        v:1, inn:2, gold:70, heroes:{}, parties:[], openingCue:'', discovered:['dodoring','bami'],
+        guestWorld:{introduced:['dodoring','bami']}, seen:{도도링:1,바미:1},
+        boardBuildEnd:1000, nextGuest:5000, dodoringLetter:'read', lastSeen:Date.now()
+    }))""")
+    page.goto(url + "dev/?t=10:00")
+    scene = page.get_by_role("region", name="해바와의 첫 만남")
+    speech = page.locator("#opening .opening-speech")
+    line = speech.locator(".opening-line")
+    page.clock.run_for(1500)
+    expect(page.locator(".village-board")).to_have_attribute("data-stage", "built")
+    expect(scene).to_be_hidden()
+    page.clock.run_for(4000)
+    expect(scene).to_be_visible()
+    expect(scene.locator(".guest-sprite")).to_have_attribute("data-sheet", "img/guests/haeba/side-left.webp")
+    for _ in range(35):
+        if speech.is_visible():
+            break
+        page.clock.run_for(500)
+    expect(line).to_have_text("안녕하세요. 이런 곳에 여관이 있네요?")
+    board = page.locator(".board-finished").bounding_box()
+    actor = scene.locator(".opening-actor").bounding_box()
+    assert board["x"] < actor["x"] + actor["width"] / 2 < board["x"] + board["width"]
+    speech.tap()
+    expect(line).to_have_text("저는 정원사 해바입니다.")
+    speech.tap()
+    expect(line).to_have_text("근처에서 씨앗들을 찾고 재배해서 팔고 있어요.")
+    speech.tap()
+    page.clock.run_for(900)
+    expect(speech).to_be_hidden()
+    expect(scene.get_by_role("img", name="해바 · 미소")).to_be_visible()
+    page.clock.run_for(1300)
+    expect(line).to_have_text("여관 근처에 꽃이 필요하시면 저한테 말씀해 주세요.")
+    page.reload()
+    expect(line).to_have_text("여관 근처에 꽃이 필요하시면 저한테 말씀해 주세요.")
+    speech.tap()
+    expect(line).to_have_text("아주 예쁜 꽃들로 준비해 드릴게요.")
+    speech.tap()
+    page.clock.run_for(850)
+    expect(scene.locator(".guest-sprite")).to_have_attribute("data-sheet", "img/guests/haeba/side-right.webp")
+    assert page.evaluate("!JSON.parse(localStorage.getItem('moonlight-inn-v1')).discovered.includes('haeba')")
+    for _ in range(35):
+        if not scene.is_visible():
+            break
+        page.clock.run_for(500)
+    notice = page.get_by_role("dialog")
+    expect(notice.get_by_role("heading", name="해바", exact=True)).to_be_visible()
+    expect(notice.get_by_role("img", name="해바 증명사진")).to_be_visible()
+    notice.get_by_role("button", name="확인").tap()
+    page.reload()
+    saved = page.evaluate("JSON.parse(localStorage.getItem('moonlight-inn-v1'))")
+    assert saved["seen"]["해바"] == 1 and saved["discovered"].count("haeba") == 1
+    assert saved["gold"] == 70 and saved["guestJournals"]["haeba"]["trip"]["leftMs"] > 0
+    expect(scene).to_be_hidden()
+    ctx.close()
 
 
 if __name__ == "__main__":
@@ -240,7 +307,9 @@ if __name__ == "__main__":
     with ThreadingHTTPServer(("127.0.0.1", 0), partial(QuietServer, directory=root)) as server, sync_playwright() as pw:
         Thread(target=server.serve_forever, daemon=True).start()
         browser = pw.chromium.launch(executable_path=shutil.which("chromium"))
-        check(browser, f"http://127.0.0.1:{server.server_port}/")
+        url = f"http://127.0.0.1:{server.server_port}/"
+        check(browser, url)
+        check_haeba_debut(browser, url)
         browser.close()
         server.shutdown()
-    print("모바일 터치·손님 카드와 상세 도감·아이템/요리/가방 격자·뉴스 스크롤 검사 통과")
+    print("모바일 터치·도감과 가방·뉴스 스크롤·해바 첫 만남과 저장 복원 검사 통과")
