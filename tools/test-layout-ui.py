@@ -3,6 +3,7 @@ from datetime import datetime, timedelta, timezone
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+import re
 import shutil
 from threading import Thread
 
@@ -302,6 +303,40 @@ def check_haeba_debut(browser, url):
     ctx.close()
 
 
+def expect_timber_windows(page, occupancy):
+    for lighting in ("day", "moon"):
+        sheet = page.locator(".inn .tent." + lighting)
+        expect(sheet).to_have_css("background-image", re.compile(re.escape(f"img/tent-3-{occupancy}-{lighting}.webp")))
+
+
+def check_timber_windows(page, url):
+    page.goto(url + "manifest.webmanifest")
+    page.evaluate("""() => {
+        const ids=['dodoring','bami','haeba'];
+        localStorage.setItem('moonlight-inn-v1', JSON.stringify({
+            v:1, inn:3, boardBuilt:true, hotSpringLevel:1, heroes:{}, parties:[], openingCue:'',
+            dodoringLetter:'read', discovered:ids, seen:{도도링:2,바미:2,해바:2},
+            guestWorld:{introduced:ids,waiting:[{id:'bami',kind:'room'}]},
+            guestJournals:{bami:{trip:{id:'observe-ants',name:'개미 관찰하기',durationMs:900000,leftMs:0,items:{},xp:0}}},
+            nextGuest:1e9, lastSeen:Date.now()
+        }));
+    }""")
+    page.goto(url + "dev/?t=23:00")
+    expect_timber_windows(page, "empty")
+    expect(page.locator(".inn .moon")).to_have_css("opacity", "1")
+    page.evaluate("Math.random = () => 0.2")
+    page.clock.run_for(1000)
+    expect(page.locator(".room-count")).to_contain_text("1 / 5")
+    expect_timber_windows(page, "occupied")
+    page.reload()
+    expect_timber_windows(page, "occupied")
+    stay = page.evaluate("JSON.parse(localStorage.getItem('moonlight-inn-v1')).guests[0]")
+    page.clock.fast_forward(stay["left"]-2000)
+    page.clock.run_for(3000)
+    expect(page.locator(".room-count")).to_contain_text("0 / 5")
+    expect_timber_windows(page, "empty")
+
+
 def check_hot_spring(browser, url):
     ctx = browser.new_context(viewport={"width": 1000, "height": 750}, has_touch=True,
                               locale="ko-KR", reduced_motion="reduce")
@@ -337,10 +372,10 @@ def check_hot_spring(browser, url):
     page.clock.fast_forward(3600000)
     expect(spring).to_have_accessible_name("온천 건설")
     inn = page.get_by_role("button", name="여관 정보와 업그레이드")
-    expect(inn.locator("img")).to_have_attribute("src", "img/tent-3.webp")
+    expect_timber_windows(page, "empty")
     inn.tap()
     portrait = panel.locator(".inn-portrait")
-    assert "img/tent-3.webp" in portrait.evaluate("el => getComputedStyle(el).backgroundImage")
+    assert "img/tent-3-empty-day.webp" in portrait.evaluate("el => getComputedStyle(el).backgroundImage")
     panel.get_by_role("button", name="닫기").tap()
     spring.tap()
     build = panel.get_by_role("button", name="건설하기", exact=False)
@@ -365,6 +400,7 @@ def check_hot_spring(browser, url):
     expect(bather).to_have_attribute("data-sheet", "img/hot-spring/soak-haeba.webp")
     expect(page.locator(".room-count")).to_contain_text("0 / 5")
     expect(page.locator(".activity-label")).to_have_text("온천욕 중")
+    expect_timber_windows(page, "empty")
     for width, height in [(1000,750), (1280,800), (844,390), (390,844), (320,568)]:
         page.set_viewport_size({"width":width,"height":height})
         page.clock.run_for(64)
@@ -393,6 +429,7 @@ def check_hot_spring(browser, url):
     expect(page.locator("#r-gold")).to_have_text("30")
     page.clock.run_for(8000)
     expect(leaving).to_have_count(0)
+    check_timber_windows(page, url)
     ctx.close()
 
 
