@@ -92,12 +92,37 @@ def check(browser, public, *, locks=True):
     old.close()
 
 
+def check_affinity_notice(browser, public):
+    ctx = browser.new_context(locale="ko-KR")
+    page = ctx.new_page()
+    page.goto(public + "manifest.webmanifest")
+    page.evaluate("""k => localStorage.setItem(k, JSON.stringify({
+        v:1, heroes:{}, parties:[], inn:2, openingCue:'', lastSeen:Date.now(), nextGuest:1e9,
+        discovered:['dodoring','bami'], guestWorld:{introduced:['dodoring','bami']},
+        seen:{도도링:30,바미:51}, affinity:{dodoring:2,bami:3}, dodoringLetter:'read',
+        affinityNotices:[{guestId:'dodoring',hearts:2,afterVisit:30},{guestId:'bami',hearts:3,afterVisit:50}]
+    }))""", KEY)
+    page.goto(public + "dev/")
+    notice = page.get_by_role("dialog", name="친밀도가 올랐어요!")
+    expect(notice.get_by_role("heading", name="바미")).to_be_visible()
+    page.reload()
+    expect(notice.get_by_role("img", name="친밀도 3 / 5")).to_be_visible()
+    notice.get_by_role("button", name="확인").press("Enter")
+    assert page.evaluate("k=>JSON.parse(localStorage.getItem(k)).affinityNotices", KEY) == [
+        {"guestId": "dodoring", "hearts": 2, "afterVisit": 30}]
+    page.reload()
+    expect(page.locator("[data-tab=inn]")).to_be_visible()
+    expect(notice).to_have_count(0)
+    ctx.close()
+
+
 if __name__ == "__main__":
     with ThreadingHTTPServer(("127.0.0.1", 0), partial(Server, directory=ROOT)) as server, sync_playwright() as pw:
         Thread(target=server.serve_forever, daemon=True).start()
         browser = pw.chromium.launch(executable_path=shutil.which("chromium"))
         for locks in (True, False):
             check(browser, f"http://127.0.0.1:{server.server_port}/", locks=locks)
+        check_affinity_notice(browser, f"http://127.0.0.1:{server.server_port}/")
         browser.close()
         server.shutdown()
-    print("두 창 저장·개발판/공개판 기록 분리·확인창 키보드 검사 통과")
+    print("두 창 저장·개발판/공개판 기록 분리·확인창 키보드·친밀도 알림 복원 검사 통과")

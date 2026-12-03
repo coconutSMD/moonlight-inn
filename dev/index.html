@@ -926,6 +926,17 @@ body.in-bami-debut .board-site::before,body.in-bami-debut .board-site::after{ani
 .guest-notice-profile h3{font:28px/1.25 SignHeading,sans-serif}
 .guest-notice-profile .book-village{margin:4px 0 8px;font:500 14px/1.4 Paperlogy,sans-serif}
 .guest-notice-profile p{font:14px/1.55 Paperlogy,sans-serif;word-break:keep-all;overflow-wrap:break-word}
+.affinity-greeting .field-affinity{justify-content:flex-start;gap:5px;margin:8px 0}
+.affinity-greeting .affinity-heart{width:23px;height:23px}
+.affinity-greeting .affinity-heart:not(.filled)::before{background:#efdfba}
+.affinity-greeting .visit-count{color:#705335;font-size:14px}
+.affinity-greeting blockquote{margin:.5em 0 0;font:16px/1.5 Paperlogy,sans-serif;word-break:break-all}
+@media(prefers-reduced-motion:no-preference){
+  .affinity-greeting img{transform-origin:50% 92%;animation:guest-greeting .75s ease-in-out}
+  .affinity-greeting .affinity-heart.filled:not(:has(+.filled)){animation:heart-greeting .65s ease-out .35s both}
+  @keyframes guest-greeting{35%{transform:translateY(3px) rotate(-6deg)}}
+  @keyframes heart-greeting{0%{transform:scale(.65);opacity:.35}65%{transform:scale(1.18)}100%{transform:scale(1);opacity:1}}
+}
 .guest-notice .btn{width:100%;background:#69462c;color:#fff1d2;border:1px solid #996e42;border-radius:2px;font:500 16px/1.35 Paperlogy,sans-serif}
 #layer.dodoring-letter{
   align-items:center;padding:max(10px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));
@@ -1252,7 +1263,8 @@ const LODGING_CHANCE=0.5, MIN_STAY_MINUTES=180, MAX_STAY_MINUTES=600;
 const DODORING_FIRST_STAY_MS=60*60*1000, DODORING_TUTORIAL_GOLD=500;
 const ROOM_BILLING_MINUTES=10;
 const EXTRA_SERVICE_CHANCES=[0.10,0.05,0.025,0.01,0.001,0.0001];
-const MAX_AFFINITY=5;
+const GUEST_AFFINITY={visits:[30,50,70,100],finalItemId:null};
+const MAX_AFFINITY=GUEST_AFFINITY.visits.length+1;
 const GUEST_EVOLUTION_REQUIREMENTS=[{level:40,hearts:2},{level:70,hearts:4}];
 const MAX_EVOLUTION=GUEST_EVOLUTION_REQUIREMENTS.length+1;
 const MAX_GUEST_LEVEL=100;
@@ -1396,7 +1408,7 @@ function newState(){
   const s={v:1,t:0,gold:0,food:20,wood:12,herb:0,ore:0,inn:1,buildEnd:0,boardBuilt:false,boardBuildEnd:0,
     heroes:{},discovered:[],openingCue:'scenery',bamiCue:'',newGuestNotice:'',dodoringLetter:'',upgradeGuide:'',
     guestLevels:normalizeGuestLevels(),affinity:normalizeGuestLevels(),evolution:normalizeGuestLevels(),
-    guestJournals:guestJournalsFrom(),guestWorld:guestWorldFrom(),
+    guestJournals:guestJournalsFrom(),guestWorld:guestWorldFrom(),affinityNotices:[],
     parties:[newParty()],guests:[],nextGuest:4000,gid:1,relics:[],seen:{},log:[],
     stats:{adv:0,guests:0,earned:0,pulls:0,great:0},lastSeen:Date.now()};
   return s;
@@ -1655,7 +1667,18 @@ function reactToCompany(guest,stay,s=state){
   }
   stay.company='like';
 }
+function canRaiseAffinity(s,guest){
+  const current=s.affinity[guest.id];
+  if(current>=MAX_AFFINITY||countOf(s.seen[guest.name])<GUEST_AFFINITY.visits[current-1]||!hasMetGuest(s,guest))return false;
+  if(current+1<MAX_AFFINITY)return true;
+  const itemId=GUEST_AFFINITY.finalItemId;
+  return Boolean(itemId&&countOf(s.guestWorld.items[itemId]));
+}
 function updateGuestGrowth(s,guest){
+  while(canRaiseAffinity(s,guest)){
+    const hearts=++s.affinity[guest.id];
+    s.affinityNotices.push({guestId:guest.id,hearts,afterVisit:s.seen[guest.name]});
+  }
   const xp=s.guestJournals[guest.id].xp;
   const costs=GUEST_LEVEL_COSTS[guest.adventureRank];
   let level=s.guestLevels[guest.id];
@@ -1673,6 +1696,16 @@ function updateGuestGrowth(s,guest){
     stars++;
   }
   s.evolution[guest.id]=stars;
+}
+function recordGuestVisit(guest){
+  state.seen[guest.name]=countOf(state.seen[guest.name])+1;
+  updateGuestGrowth(state,guest);
+}
+function nextAffinityNotice(s){
+  return s.affinityNotices.find(n=>{
+    const guest=GUESTS.find(g=>g.id===n.guestId);
+    return guest&&s.seen[guest.name]>n.afterVisit;
+  });
 }
 function chooseGuestAdventure(adventures,rank,journal){
   const rules=GUEST_ADVENTURE_RULES[rank]||{};
@@ -1759,6 +1792,9 @@ function offerTripGifts(guest,journal,trip,gifts){
     if(gift.item!=='gold')remaining[gift.item]-=amount;
     if(RES.includes(gift.item))state[gift.item]+=amount;
     else state.guestWorld.items[gift.item]=(state.guestWorld.items[gift.item]||0)+amount;
+    if(gift.item===GUEST_AFFINITY.finalItemId){
+      for(const visitor of GUESTS)if(canRaiseAffinity(state,visitor))updateGuestGrowth(state,visitor);
+    }
     if(gift.item==='gold')state.stats.earned+=amount;
     log(guest.name+'의 모험 선물 · '+(gift.name||RES_N[gift.item]||gift.item)+' × '+amount,'info',true);
   }
@@ -1833,7 +1869,10 @@ function completeGuestIntroduction(guest,firstService){
   discoverGuest(state,guest.id);
   state.guestWorld.introduced.push(guest.id);
   state.guestWorld.invitations=state.guestWorld.invitations.filter(id=>id!==guest.id);
-  if(!firstService||!checkIn(guest,firstService,true))startGuestTrip(guest);
+  if(!firstService||!checkIn(guest,firstService,true)){
+    recordGuestVisit(guest);
+    startGuestTrip(guest);
+  }
 }
 function awaitsBami(s){return !s.openingCue&&!s.guestWorld.introduced.includes('bami');}
 function scheduleBamiDebut(s){
@@ -1866,7 +1905,6 @@ function checkIn(guest,service=LODGING_SERVICE,firstVisit=false,walks){
   if(lodging)stay.roomRate=roomRate();
   else stay.kind='service';
   state.guests.push(stay);
-  walks?.push({stay,entering:true});
   if(waiting)state.guestWorld.waiting.splice(state.guestWorld.waiting.indexOf(waiting),1);
   for(const resident of state.guests){
     if(resident===stay)continue;
@@ -1876,8 +1914,11 @@ function checkIn(guest,service=LODGING_SERVICE,firstVisit=false,walks){
   }
   reactToCompany(guest,stay);
   const first=!state.seen[guest.name];
-  state.seen[guest.name]=(state.seen[guest.name]||0)+1;
-  updateGuestGrowth(state,guest);
+  recordGuestVisit(guest);
+  if(walks){
+    const milestone=state.affinityNotices.find(n=>n.guestId===guest.id&&n.afterVisit+1===state.seen[guest.name]);
+    walks.push({stay,entering:true,greeting:milestone?(guest.affinityEvents?.[milestone.hearts]?.mood||'미소'):null});
+  }
   if(trip)welcomeBack(guest);
   if(lodging){
     discoverPreference(guest,'service:'+LODGING_SERVICE.id);
@@ -1983,7 +2024,7 @@ function advanceGuests(ms,arrivalDue=false,now=state.t,walks){
     for(const guest of GUESTS){
       advanceGuestTrip(guest,dt);
       const nextEvolution=GUEST_EVOLUTION_REQUIREMENTS[state.evolution[guest.id]-1];
-      if(nextEvolution&&state.guestLevels[guest.id]>=nextEvolution.level)updateGuestGrowth(state,guest);
+      if((nextEvolution&&state.guestLevels[guest.id]>=nextEvolution.level)||canRaiseAffinity(state,guest))updateGuestGrowth(state,guest);
     }
     for(const stay of state.guests){
       if(stay.kind==='service'&&!stay.service)stay.total+=dt;
@@ -2138,6 +2179,28 @@ function keepJournalEntry(entry){
   const event=/^(.+)의 (?:모습이 바뀌었다!|별이 올랐다) |^\S+ 등급 (.+)이\(가\) 여관에 합류했다!$/.exec(entry.text);
   return !event||HEROES.some(h=>h.name===(event[1]||event[2]));
 }
+function restoreVisitAffinity(s){
+  s.seen=itemCounts(s.seen);
+  for(const name of Object.keys(s.seen))if(!lodgingGuestNames.has(name))delete s.seen[name];
+  if(!Object.hasOwn(s,'affinityNotices')){
+    // Old counters include every admission, but Bami left after handing over a card.
+    const bami=GUESTS.find(g=>g.id==='bami'),dodoring=GUESTS.find(g=>g.id==='dodoring');
+    if(hasMetGuest(s,bami))s.seen[bami.name]=countOf(s.seen[bami.name])+1;
+    if(hasMetGuest(s,dodoring)&&!s.seen[dodoring.name])s.seen[dodoring.name]=1;
+  }
+  const saved=Array.isArray(s.affinityNotices)?s.affinityNotices:[];
+  s.affinityNotices=[];
+  for(const notice of saved){
+    const guest=GUESTS.find(g=>g.id===notice?.guestId);
+    const hearts=countOf(notice?.hearts),afterVisit=countOf(notice?.afterVisit);
+    if(!guest||!hasMetGuest(s,guest)||hearts<2||hearts>s.affinity[guest.id]
+      ||afterVisit<GUEST_AFFINITY.visits[hearts-2]||afterVisit>countOf(s.seen[guest.name]))continue;
+    if(!s.affinityNotices.some(n=>n.guestId===guest.id&&n.hearts===hearts)){
+      s.affinityNotices.push({guestId:guest.id,hearts,afterVisit});
+    }
+  }
+  for(const guest of GUESTS)updateGuestGrowth(s,guest);
+}
 function restoreDodoringLetter(s){
   if(['','staying','unread','read'].includes(s.dodoringLetter))return;
   s.dodoringLetter='';
@@ -2219,7 +2282,7 @@ function normalize(s){
     (s.openingCue===''||(s.openingCue==null&&s.seen?.['도도링']>0));
   s.guestWorld=guestWorldFrom(s.guestWorld);
   if(oldOpeningComplete)s.guestWorld.introduced.push('dodoring');
-  for(const guest of GUESTS)updateGuestGrowth(s,guest);
+  restoreVisitAffinity(s);
   // Older saves may still be on the second part of the quiet beat by the tent.
   if(s.openingCue==='turn-front')s.openingCue='quiet';
   const atOrAfterCard=DODORING_CARD_CUES.some(cue=>cue.id===s.openingCue);
@@ -2244,8 +2307,6 @@ function normalize(s){
     return hasMetGuest(s,guest)&&s.guestJournals[entry.id].trip?.leftMs===0&&!s.guests.some(stay=>stay.characterId===entry.id);
   });
   s.relics=(s.relics||[]).filter(id=>RELIC[id]);
-  s.seen=s.seen||{};
-  for(const name of Object.keys(s.seen))if(!lodgingGuestNames.has(name))delete s.seen[name];
   s.log=Array.isArray(s.log)?s.log.filter(keepJournalEntry):[];
   if(!Number.isFinite(s.nextGuest))s.nextGuest=s.t+3000;
   s.stats=Object.assign({adv:0,guests:0,earned:0,pulls:0,great:0},s.stats||{});
@@ -3287,6 +3348,7 @@ let modalReturn=null;
 function openModal(html,titleId='',backLabel=''){
   const l=$('#layer');
   if(l.hidden)modalReturn=document.activeElement;
+  l.classList.remove('guest-notice');
   l.classList.toggle('inn-dialog',Boolean(titleId));
   l.classList.toggle('village-dialog',titleId==='village-board-title');
   const backdrop=backLabel?'<button type="button" class="back" data-act="close" tabindex="-1" aria-label="'+esc(backLabel)+'"></button>':'<div class="back" data-act="close"></div>';
@@ -3308,6 +3370,7 @@ function openSystemDialog(title,body='',actions='<button class="register-button"
 }
 function closeModal(acknowledge=false){
   const l=$('#layer'),wasBoard=l.classList.contains('village-dialog')||Boolean(l.querySelector('#board-build-title'));
+  const greeting=l.querySelector('.affinity-greeting');
   const returnTo=modalReturn;modalReturn=null;
   l.hidden=true;l.innerHTML='';
   l.classList.remove('village-dialog');
@@ -3315,7 +3378,13 @@ function closeModal(acknowledge=false){
   l.classList.remove('dodoring-letter');
   if(readLetter){state.dodoringLetter='read';restoreUpgradeGuide(state);save(lastTick);}
   if(l.classList.contains('guest-notice')){
-    l.classList.remove('guest-notice');state.newGuestNotice='';save(lastTick);
+    l.classList.remove('guest-notice');
+    if(greeting){
+      if(acknowledge){
+        state.affinityNotices=state.affinityNotices.filter(n=>n.guestId!==greeting.dataset.guest||n.hearts!==Number(greeting.dataset.hearts));
+        save(lastTick);
+      }
+    }else{state.newGuestNotice='';save(lastTick);}
   }
   if(l.classList.contains('opening-card')){
     l.classList.remove('opening-card');
@@ -3331,17 +3400,32 @@ function closeModal(acknowledge=false){
     else W?.inn.focus({preventScroll:true});
   }
 }
-function showNewGuestNotice(){
-  const guest=GUESTS.find(g=>g.id===state.newGuestNotice);
-  if(!guest)return;
-  openModal('<h2 id="guest-notice-title">새로운 손님이 등장했어요!</h2>'
-    +'<div class="guest-notice-profile">'+bookPortrait(guest,guest.name+' 증명사진')
-    +'<div><h3>'+esc(guest.name)+'</h3>'+bookVillageInfo(guest.village)
-    +'<p>'+esc(guest.guide.intro)+'</p></div></div>');
+function openGuestNotice(title,profile){
+  openModal('<h2 id="guest-notice-title">'+title+'</h2>'+profile);
   const layer=$('#layer'),button=layer.querySelector('button[data-act="close"]');
   layer.classList.add('guest-notice');
   layer.querySelector('.sheet').setAttribute('aria-labelledby','guest-notice-title');
   button.textContent='확인';button.focus({preventScroll:true});
+}
+function showNewGuestNotice(){
+  const guest=GUESTS.find(g=>g.id===state.newGuestNotice);
+  if(!guest)return;
+  openGuestNotice('새로운 손님이 등장했어요!','<div class="guest-notice-profile">'+bookPortrait(guest,guest.name+' 증명사진')
+    +'<div><h3>'+esc(guest.name)+'</h3>'+bookVillageInfo(guest.village)
+    +'<p>'+esc(guest.guide.intro)+'</p></div></div>');
+}
+function showAffinityNotice(){
+  if(!state.affinityNotices.length||!$('#layer').hidden||openingGuest||state.openingCue||state.bamiCue||
+    state.newGuestNotice||state.upgradeGuide||state.dodoringLetter==='unread'||document.hidden)return;
+  const notice=nextAffinityNotice(state);
+  if(!notice||guestWalks.some(w=>w.entering&&w.characterId===notice.guestId))return;
+  const guest=GUESTS.find(g=>g.id===notice.guestId),hearts=notice.hearts;
+  const line=guest.affinityEvents?.[hearts]?.line;
+  const portrait=bookPortrait(guest,guest.name,state.evolution[guest.id])||bookPortrait(guest,guest.name);
+  openGuestNotice('친밀도가 올랐어요!','<div class="guest-notice-profile affinity-greeting" data-guest="'+esc(guest.id)+'" data-hearts="'+hearts+'">'+portrait
+    +'<div><h3>'+esc(guest.name)+'</h3><div class="field-affinity" role="img" aria-label="친밀도 '+hearts+' / '+MAX_AFFINITY+'">'
+    +ratingIcons('affinity-heart',hearts,MAX_AFFINITY)+'</div><p class="visit-count">'+notice.afterVisit+'회 방문 기념</p>'
+    +(line?'<blockquote>'+esc(line)+'</blockquote>':'')+'</div></div>');
 }
 function showDodoringLetter(){
   const layer=$('#layer');
@@ -3546,24 +3630,25 @@ function updateWorldGuests(){
 }
 function playGuestWalks(events=[]){
   const now=openingGuest?guestWalkPausedAt:performance.now();
-  for(const {stay,entering} of events){
+  for(const {stay,entering,greeting} of events){
     const {characterId}=stay,dir=entering?'left':'right';
     const art=WORLD.guests[characterId];
     const stride=art?.sideWalk?.[dir]?art.sideWalk:art?.walk;
     if(!stride?.[dir])continue;
     const turn=entering?art.arrive:art.depart;
     const turnMs=turn?.[dir]?540:0,walkMs=cyclesForWalk(W.roadDistance,GUEST_WALK_SIZE)*WALK_CYCLE_MS;
+    const greetingMs=greeting?1100:0;
     let start=now;
     for(const other of guestWalks){
       // The same guest must finish crossing before crossing back. Give walkers going the same way a head start.
-      if(other.characterId===characterId)start=Math.max(start,other.start+other.walkMs+other.turnMs);
+      if(other.characterId===characterId)start=Math.max(start,other.start+other.walkMs+other.greetingMs+other.turnMs);
       else if(other.entering===entering)start=Math.max(start,other.start+1.5*WALK_CYCLE_MS);
     }
     const view=createWorldGuest('guest-walk');
     view.actor.dataset[entering?'arriving':'departing']=stay.id;
     view.actor.style.top=(INN_BASE-6)+'px';view.actor.hidden=true;
     for(const sheet of [stride,turn])if(sheet?.[dir]){const image=new Image();image.src=sheet[dir];}
-    guestWalks.push({...view,stay,characterId,entering,dir,stride,turn,walkMs,turnMs,start});
+    guestWalks.push({...view,stay,characterId,entering,dir,stride,turn,walkMs,turnMs,greeting,greetingMs,start});
   }
   if(guestWalks.length&&!guestWalkFrame&&!openingGuest)drawGuestWalks(now);
 }
@@ -3572,9 +3657,19 @@ function drawGuestWalks(now){
   if(openingGuest)return;
   const previousCount=guestWalks.length;
   for(let i=guestWalks.length-1;i>=0;i--){
-    const {actor,sprite,entering,dir,stride,turn,walkMs,turnMs,start}=guestWalks[i];
-    const elapsed=now-start;
+    const {actor,sprite,bubble,stay,entering,dir,stride,turn,walkMs,turnMs,greeting,greetingMs,start}=guestWalks[i];
+    let elapsed=now-start;
     if(elapsed<0)continue;
+    if(greeting&&elapsed>=walkMs){
+      if(elapsed<walkMs+greetingMs){
+        const front=WORLD.guests[stay.characterId].front;
+        if(front)showSpriteFrame(sprite,front,front.src,0);
+        actor.style.left='640px';actor.style.opacity='1';actor.hidden=false;
+        setGuestMood(bubble,stay.name,greeting);
+        continue;
+      }
+      elapsed-=greetingMs;
+    }
     if(elapsed>=walkMs+turnMs){actor.remove();guestWalks.splice(i,1);continue;}
     const walkTime=elapsed-(entering?0:turnMs);
     const progress=Math.max(0,Math.min(1,walkTime/walkMs));
@@ -3625,6 +3720,7 @@ function tick(fromBackground=false){
     toast('2레벨 여관이 완공됐어요!');
   }else if(++ticks%10===0)save(lastTick);
   showDodoringLetter();
+  showAffinityNotice();
 }
 function resetGame(){clearWorldGuests();state=newState();ensureParties();save();closeModal();tab='inn';render();beginOpening();}
 
@@ -3737,6 +3833,7 @@ document.addEventListener('click',function(e){
        else if(state.newGuestNotice)showNewGuestNotice();
        else if(state.dodoringLetter==='unread')showDodoringLetter();
        else if(state.upgradeGuide)resumeUpgradeGuide();
+       else if(nextAffinityNotice(state))showAffinityNotice();
        else toast('불러왔어요');
      }else toast('코드가 올바르지 않아요');break;}
    case 'reset':openSystemDialog('처음부터 다시 시작할까요?',
@@ -4066,6 +4163,7 @@ function start(){
   else if(state.newGuestNotice)showNewGuestNotice();
   else if(state.upgradeGuide)resumeUpgradeGuide();
   else showDodoringLetter();
+  showAffinityNotice();
   updateWorldGuests();
   setInterval(tick,1000);
   setInterval(gust,GUST_EVERY);

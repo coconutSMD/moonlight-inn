@@ -13,6 +13,7 @@ math.random = () => { draws++; return queuedRolls.length ? queuedRolls.shift() :
 const game = new Function('Math', logic + `
   return { GUESTS, GUEST_ADVENTURES, GUEST_ADVENTURE_RULES, GUEST_VISIT_RANK_WEIGHTS, GUEST_LEVEL_COSTS, INN_SERVICES, LODGING_SERVICE, formatTripReport, ATLAS_PLACES, visibleAtlasPlaces,
     checkIn, spawnGuest, extraServiceChance, serviceMood, completeGuestIntroduction, startGuestTrip, occupiedRooms, upgradeInn, startBoardConstruction, BAMI_CUES, finishBamiDebut, advance, formatElapsedTime, formatTripTime, activitiesFor, stayActivityAt,
+    nextAffinityNotice, GUEST_AFFINITY,
     start() { state = newState(); return state; },
     load(raw) { state = parseSave(raw); return state; }
   };`)(math);
@@ -913,7 +914,7 @@ for (const absence of [1, 13 * hour]) {
   }
   game.GUEST_ADVENTURES.push(testEvent);
   game.finishBamiDebut();
-  assert.deepEqual([s.bamiCue, s.newGuestNotice, s.guests.length, s.seen[bami.name], s.gold], ['', 'bami', 2, undefined, 0]);
+  assert.deepEqual([s.bamiCue, s.newGuestNotice, s.guests.length, s.seen[bami.name], s.gold], ['', 'bami', 2, 1, 0]);
   assert.deepEqual(s.discovered.filter(id => id === bami.id), [bami.id]);
   assert.deepEqual(s.guestWorld.introduced.filter(id => id === bami.id), [bami.id]);
   assert.equal(s.guestJournals.bami.trip.id, testEvent.id);
@@ -1335,3 +1336,83 @@ assert.equal(reserved.guests[0].service.id,'a');
 game.advance(reserved.guests[0].left,true);
 assert.deepEqual([reserved.gold,reserved.stats.earned,reserved.food],[17,17,20]);
 console.log('개발판 숙박 선택·대기·고정 시간·단계별 서비스 확률·취향·요금 검사 통과');
+
+// A heart is earned on admission. Its greeting belongs to this guest's next visit.
+for (const [visits, hearts, level, stars] of [[30, 2, 40, 2], [50, 3, 50, 2], [70, 4, 70, 3]]) {
+  let s = hotel();
+  s.seen[dodoring.name] = visits - 1;
+  s.affinity.dodoring = hearts - 1;
+  s.guestLevels.dodoring = level;
+  const service = game.INN_SERVICES[0];
+  dodoring.likes = ['service:' + service.id];
+  const stay = visits === 50 ? lodge(s, dodoring, 0, 0, 0, .99) : dayVisit(s, dodoring, service, 0);
+  const milestone = {guestId: dodoring.id, hearts, afterVisit: visits};
+  assert.equal(s.seen[dodoring.name], visits);
+  assert.equal(s.affinity.dodoring, hearts);
+  assert.equal(s.evolution.dodoring, stars);
+  assert.deepEqual(s.affinityNotices, [milestone]);
+  assert.equal(game.checkIn(dodoring, service), false);
+  lodge(s, bami);
+  assert.equal(game.nextAffinityNotice(s), undefined);
+  game.advance(service.durationMs, true);
+  assert.equal(s.seen[dodoring.name], visits);
+  game.advance(visits === 50 ? stay.left : 2 * minute, true);
+  assert.ok(!s.guests.some(g => g.characterId === dodoring.id));
+  s = load(s);
+  assert.deepEqual(s.affinityNotices, [milestone]);
+  assert.equal(game.nextAffinityNotice(s), undefined);
+  prepareReturn(s, dodoring);
+  const walks = [];
+  assert.ok(game.checkIn(dodoring, service, false, walks));
+  assert.equal(walks[0].greeting, '미소');
+  assert.equal(s.seen[dodoring.name], visits + 1);
+  assert.deepEqual(game.nextAffinityNotice(load(s)), milestone);
+}
+
+// Old saves had already counted booked visits, but did not count Bami's outside debut.
+let oldAffinity = hotel();
+oldAffinity.seen = {도도링:50, 바미:29};
+delete oldAffinity.affinityNotices;
+oldAffinity = load(oldAffinity);
+assert.deepEqual(oldAffinity.seen, {도도링:50, 바미:30});
+assert.equal(oldAffinity.affinity.dodoring, 3);
+assert.equal(oldAffinity.affinity.bami, 2);
+assert.equal(game.nextAffinityNotice(oldAffinity), undefined);
+assert.deepEqual(load(oldAffinity).affinityNotices, oldAffinity.affinityNotices);
+assert.deepEqual(load(oldAffinity).seen, oldAffinity.seen);
+
+let finalHeart = hotel();
+finalHeart.seen[dodoring.name] = 99;
+finalHeart.affinity.dodoring = 4;
+finalHeart.guestWorld.items.twig = 2;
+dayVisit(finalHeart, dodoring, game.INN_SERVICES[0], .99);
+assert.equal(finalHeart.affinity.dodoring, 4);
+assert.deepEqual(finalHeart.affinityNotices, []);
+finalHeart = load(finalHeart);
+assert.equal(finalHeart.affinity.dodoring, 4);
+// An authored possession condition can be met after the hundredth visit.
+game.GUEST_AFFINITY.finalItemId = 'test-keepsake';
+finalHeart.guestJournals.dodoring.items['test-keepsake'] = 1;
+game.advance(1, false);
+assert.equal(finalHeart.affinity.dodoring, 4);
+finalHeart.guestWorld.items['test-keepsake'] = 1;
+game.advance(1, false);
+assert.equal(finalHeart.affinity.dodoring, 5);
+assert.equal(finalHeart.guestWorld.items['test-keepsake'], 1);
+assert.equal(game.nextAffinityNotice(finalHeart), undefined);
+assert.deepEqual(finalHeart.affinityNotices, [{guestId:'dodoring',hearts:5,afterVisit:100}]);
+
+// A gift entering the player's bag can satisfy the condition on the hundredth arrival itself.
+const keepsakeInn = hotel();
+keepsakeInn.seen[dodoring.name] = 99;
+keepsakeInn.affinity.dodoring = 4;
+prepareReturn(keepsakeInn, dodoring);
+const journal = keepsakeInn.guestJournals.dodoring;
+journal.items['test-keepsake'] = 1;
+journal.trip.items = {'test-keepsake':1};
+game.GUEST_ADVENTURES.push({id:journal.trip.id,gifts:[{item:'test-keepsake',amount:1,chanceByHeart:[1,1,1,1,1]}]});
+assert.ok(game.checkIn(dodoring));
+assert.equal(keepsakeInn.affinity.dodoring, 5);
+assert.equal(keepsakeInn.guestWorld.items['test-keepsake'], 1);
+assert.equal(game.nextAffinityNotice(keepsakeInn), undefined);
+console.log('손님 누적 방문·친밀도·다음 방문 인사·기존 저장 복원 검사 통과');
