@@ -100,27 +100,34 @@ def check(browser, url):
         page.get_by_role("button", name="도감 선택으로 돌아가기").tap()
     guests = page.get_by_role("button", name="손님", exact=True)
     guests.tap()
-    cards = page.get_by_role("list", name="등록된 손님 카드").get_by_role("listitem")
+    gallery = page.get_by_role("list", name="등록된 손님 카드")
+    cards = gallery.get_by_role("listitem")
     expect(cards).to_have_count(2)
     for card, name in zip(cards.all(), ["도도링", "바미"]):
         expect(card.get_by_role("heading")).to_have_text(name)
         expect(card.get_by_role("img", name="진화 단계 1성, 최대 3성")).to_be_visible()
         expect(card.get_by_role("img", name="친밀도 하트 5개 중 1개")).to_be_visible()
+    columns = {}
     for width, height in [(1000, 750), (390, 844), (568, 320)]:
         page.set_viewport_size({"width": width, "height": height})
+        columns[width] = gallery.evaluate("el => getComputedStyle(el).gridTemplateColumns.split(' ').length")
         assert cards.evaluate_all("""els => {
             const [first, second] = els.map(el => el.getBoundingClientRect());
-            const view = document.querySelector('#view').getBoundingClientRect();
+            const scroller = document.querySelector('#view'), view = scroller.getBoundingClientRect();
             return first.right < second.left && Math.abs(first.top - second.top) < 1 &&
-                first.top >= view.top && second.bottom <= view.bottom + 1;
+                first.top >= view.top && second.bottom <= view.bottom + 1 &&
+                scroller.scrollWidth === scroller.clientWidth;
         }""")
+    assert 2 == columns[390] < columns[568] < columns[1000]
     cards.first.get_by_role("button", name="도감 선택으로 돌아가기").tap()
     expect(guests).to_be_focused()
     guests.tap()
     bami = cards.last.get_by_role("button", name="바미 상세 도감 열기")
     bami.tap()
     expect(page.locator(".book-name")).to_contain_text("바미")
-    page.get_by_role("button", name="손님 카드로 돌아가기").tap()
+    card_list = page.get_by_role("button", name="명함 목록으로 돌아가기")
+    expect(page.get_by_role("button", name="손님 목록", exact=True)).to_have_count(0)
+    card_list.tap()
     expect(bami).to_be_focused()
     page.get_by_role("button", name="도도링 상세 도감 열기").tap()
     expect(page.locator(".book-name")).to_contain_text("도도링")
@@ -137,6 +144,10 @@ def check(browser, url):
     expect(page.locator(".book-name")).to_contain_text("바미")
     page.get_by_role("button", name="이전 장", exact=True).tap()
     expect(page.locator(".book-name")).to_contain_text("도도링")
+    page.get_by_role("button", name="네이처 마을 책갈피").tap()
+    page.get_by_role("button", name="다음 장", exact=True).tap()
+    card_list.tap()
+    expect(bami).to_be_focused()
 
     page.locator('[data-tab=inn]').tap()
     page.locator(".village-board").tap()

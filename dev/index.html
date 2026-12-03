@@ -585,8 +585,7 @@ body.page #view.reading{
 .guestbook button:disabled{cursor:default}
 .book-symbols,.book-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .book-icon{width:1.1em;height:1.1em;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
-.book-mast,.book-brand,.book-index,.book-pager,.book-flip,.book-counter,.book-page-head,.book-folio,.book-rating,
-.book-folio-foot,.book-runhead,.book-mark,.book-entry{display:flex;align-items:center}
+.book-mast,.book-brand,.book-pager,.book-flip,.book-counter,.book-page-head,.book-folio,.book-rating,.book-mark{display:flex;align-items:center}
 .book-mast{
   position:relative;justify-content:space-between;gap:10px;margin-bottom:16px;padding-bottom:10px;
   color:#f0dbb4;border-bottom:1px solid #796142;
@@ -599,9 +598,9 @@ body.page #view.reading{
   box-shadow:inset 0 0 0 3px #34271c;background:#453323;
 }
 .book-home .book-icon{width:24px;height:24px}
-.book-index,.book-flip{gap:8px;padding:0 14px;border:1px solid #93754d;border-radius:4px;color:#f2dfbb;font-size:14px}
-.book-index{background:linear-gradient(#4f3d2d,#3a2d22)}
-.book-index:hover,.book-index[aria-pressed=true],.book-home:hover,.book-flip:not(:disabled):hover{background:#594533}
+.guest-records .book-home{display:flex;align-items:center;gap:3px;width:auto;padding:0 11px 0 6px;font-size:14px;white-space:nowrap}
+.book-flip{padding:0 14px;border:1px solid #93754d;border-radius:4px;color:#f2dfbb;font-size:14px}
+.book-home:hover,.book-flip:not(:disabled):hover{background:#594533}
 .book-binding{position:relative;padding-right:var(--book-tab-space)}
 .book-cover{
   position:relative;isolation:isolate;padding:12px 11px 16px;border:2px solid #26180e;border-radius:10px 14px 13px 8px;
@@ -636,9 +635,9 @@ body.page #view.reading{
   border-radius:0 6px 6px 0;padding:24px 32px 16px 35px;
   background:linear-gradient(90deg,#c8ad80,#e8d2a8 3%,#f1e1bf 8%,#f6e9cc 54%,#f1e0ba 98%,#e8d0a5);
 }
-.book-page-head,.book-runhead{position:relative;padding-bottom:10px;border-bottom:1px solid #a8895c8a}
+.book-page-head{position:relative;padding-bottom:10px;border-bottom:1px solid #a8895c8a}
 .book-page-head{gap:clamp(7px,1.15vw,14px)}
-.book-page-head::after,.book-runhead::after{content:"";position:absolute;right:0;bottom:-2px;width:4px;height:4px;transform:rotate(45deg);background:#b29262}
+.book-page-head::after{content:"";position:absolute;right:0;bottom:-2px;width:4px;height:4px;transform:rotate(45deg);background:#b29262}
 .book-folio{flex:none;gap:8px;color:#795336;font:italic 13px Georgia,serif;letter-spacing:.12em}
 .book-folio b{font-size:21px;font-weight:normal;letter-spacing:.08em}
 .book-stars{flex:none;margin-inline-start:auto;gap:3px;color:#aa762f}
@@ -665,11 +664,6 @@ body.page #view.reading{
 .book-hearts{align-self:center;gap:4px;margin:8px 0 5px;color:#997e57}
 .book-hearts .book-icon{width:15px;height:15px;stroke-width:1.5}
 .book-hearts .filled{color:#984c40;fill:#b95d4e}
-.book-folio-foot{position:relative;justify-content:center;gap:9px;color:#896e49;font:italic 13px Georgia,serif;letter-spacing:.06em}
-.book-folio-foot::before,.book-folio-foot::after{content:"";height:1px;width:20px;background:#bd9f72}
-.book-left .book-folio-foot{margin-top:15px}
-.book-right .book-folio-foot{margin-top:auto;padding-top:12px}
-.book-runhead{gap:8px;color:#705035;font-size:13px;letter-spacing:.07em}
 .book-intro{
   font:400 18px/1.6 var(--book-serif);font-size:clamp(16px,calc(12px + 1.8cqi),19px);
   word-break:keep-all;overflow-wrap:break-word;
@@ -713,26 +707,14 @@ body.page #view.reading{
 }
 .book-mark::after{inset:4px 7px 4px 2px;border-block:1px dashed #f5dfab83;background:transparent}
 .book-mark[aria-pressed=true]{transform:translateX(7px);font-weight:700}
-.book-mark:hover:not([aria-pressed=true]){transform:translateX(3px)}
+.book-mark:not(:disabled):hover:not([aria-pressed=true]){transform:translateX(3px)}
+.book-mark:disabled{opacity:.5}
 .book-ribbon{position:absolute;left:10.6%;top:calc(100% - 16px);width:24px;height:39px;background:linear-gradient(90deg,#693e31,#984c3e 12%,#a75d4a 22%,#944d3a 75%,#673d2a);clip-path:polygon(0 0,100% 0,100% 100%,50% 83%,0 100%)}
 .book-pager{justify-content:space-between;gap:10px;margin:19px var(--book-tab-space) 0 0;color:#e5cfa8}
 .book-counter{gap:10px;font-size:13px}
 .book-counter b{font:normal 17px Georgia,serif;letter-spacing:.1em}
 .book-flip{gap:7px;background:transparent}
 .book-flip:disabled{opacity:.4}
-.book-list-title{margin:18px 0 6px;font:700 32px/1.3 var(--book-serif)}
-.book-list-info{color:#796048;font-size:14px}
-.book-index-art{flex:1;min-height:80px;background:url(img/guestbook/oak.webp) center / 60% auto no-repeat;opacity:.56}
-.book-entries{display:grid;gap:12px;margin:16px 0}
-.guestbook .book-entry{
-  width:100%;min-height:72px;gap:13px;text-align:left;padding:7px 12px;border:1px solid #b79a68;
-  background:#f7e9cc55;box-shadow:inset 0 0 0 3px #f8eacd69;
-}
-.book-entry:hover{background:#fdf0d4}
-.book-entry img{width:52px;height:56px;object-fit:contain;image-rendering:pixelated}
-.book-entry strong{display:block;font:700 19px var(--book-serif)}
-.book-entry small{color:#765b3d;font:12px var(--book-ui)}
-.book-entry .book-icon{margin-left:auto}
 /* A turning sheet has the old page on its face and the new one on its back. */
 .book-turn,.book-still,.book-flap{position:absolute;z-index:2;top:0;bottom:0;pointer-events:none}
 .book-still,.book-turn{width:50%}
@@ -772,26 +754,22 @@ body.page #view.reading{
   .book-mast{margin-bottom:12px;padding-bottom:7px}
   .book-brand{gap:7px}.book-brand h1{font-size:21px}
   .book-home .book-icon{width:20px;height:20px}
-  .book-index,.book-flip{gap:4px;padding:0 8px;font-size:12px}
+  .book-flip{gap:4px;padding:0 8px;font-size:12px}
   .book-cover{padding:7px 6px 10px;border-radius:6px}
   .book-cover::before{inset:3px}.book-corner{width:17px;height:17px}
   .book-spread{display:block;min-height:0;perspective:none}
-  .book-spread::after,.book-left .book-folio-foot{display:none}
+  .book-spread::after{display:none}
   .book-left,.book-right{padding:15px 19px;background:linear-gradient(90deg,#ddc394,#f1dfb9 3%,#f4e5c5 35%,#f2e2bf 94%,#e5cda2)}
   .book-left{padding-bottom:4px;border-radius:4px 4px 0 0}
   .book-right{min-height:250px;padding-top:10px;border-radius:0 0 4px 4px}
   .book-portrait{height:151px;min-height:0;flex:none}
-  .book-page-head,.book-runhead{padding-bottom:6px}.book-folio b{font-size:17px}
+  .book-page-head{padding-bottom:6px}.book-folio b{font-size:17px}
   .book-name h2{font-size:30px}.book-botanic{width:29%;bottom:8%}
-  .book-runhead{font-size:12px}
   .book-marks{top:37px;right:0;gap:8px}
   .guestbook .book-mark{flex-direction:column;justify-content:center;gap:3px;min-height:62px;padding:6px 1px 6px 5px;font-size:10px}
   .book-mark .book-icon{width:14px;height:14px}.book-mark[aria-pressed=true]{transform:translateX(4px)}
   .book-ribbon{width:17px;height:28px}
   .book-pager{margin:17px 0 0;gap:4px}.book-counter{font-size:11px;gap:5px}.book-counter b{font-size:14px}
-  .book-list-title{font-size:24px;margin-top:9px}.book-index-art{height:84px;flex:none}
-  .book-entries{margin:12px 0}.book-entries .book-entry{gap:8px;padding:6px}
-  .book-spread.list .book-right{min-height:165px}
 }
 @media(max-width:350px){
   .book-left,.book-right{padding-inline:13px}.book-counter{gap:3px}
@@ -865,13 +843,24 @@ body.page #view.reading{
   position:absolute;top:0;right:0;max-width:100%;padding:1px 3px;border-radius:2px;
   background:#513a28;color:#fff0cf;font:600 clamp(9px,15cqi,12px)/1.15 var(--book-ui);font-variant-numeric:tabular-nums;overflow-wrap:anywhere;
 }
-body.page #view.reading:has(.guest-card-page){container-type:size;background:#211a16}
-.guest-card-page{padding:clamp(8px,2.25vw,20px)}
-.field-guide{--card-gap:clamp(8px,3vw,20px);display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-start;gap:var(--card-gap);list-style:none}
-.field-guide>.business-card{position:relative;isolation:isolate;container:guest-card / inline-size;width:min(308px,calc((100% - var(--card-gap)) / 2))}
-.book-empty-guests{color:#ebd7af}
-.book-cards-link{display:inline-flex;align-items:center;gap:5px;align-self:flex-start;padding:0 6px;color:#674724;text-decoration:underline;text-underline-offset:3px}
-.book-cards-link .book-icon{width:14px}
+.guest-card-page.catalog-display{
+  --card-min:clamp(128px,16vw,160px);--card-gap:clamp(6px,.8vw,10px);
+  width:min(100%,1440px);margin:0 auto auto;padding:clamp(5px,1.2vmin,12px);
+}
+.guest-card-page .catalog-album{padding:var(--card-gap) var(--card-gap) 0}
+.field-guide{
+  display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,var(--card-min)),1fr));
+  column-gap:var(--card-gap);margin:0;padding:0;list-style:none;
+}
+.field-guide>.business-card{position:relative;isolation:isolate;container:guest-card / inline-size;width:100%;min-width:0;margin-bottom:var(--card-gap)}
+/* Empty pockets stretch beside a card. A row containing only pockets has zero height. */
+.field-pocket{position:relative;overflow:hidden;pointer-events:none}
+.field-pocket::before{
+  content:"";position:absolute;inset:0 0 var(--card-gap);border:1px solid #b99a6e;border-radius:2px;
+  background:var(--book-grain),linear-gradient(140deg,#e4cfaa,#f3e4c5);
+  box-shadow:inset 1px 2px 4px #9d794646,inset -1px -1px #fff1d0;
+}
+.book-empty-guests{padding:24px 12px 30px;text-align:center;color:#634b34}
 @media(max-width:600px) and (orientation:portrait){
   .catalog-book{padding-bottom:25px}
   .catalog-choices{grid-template-columns:1fr;gap:13px}
@@ -894,8 +883,7 @@ body.page #view.reading:has(.guest-card-page){container-type:size;background:#21
   .catalog-choice{gap:5px;padding:8px}
   .catalog-choice img{width:clamp(54px,16vh,80px)}
   .catalog-choice-label{padding-top:5px;font-size:18px}
-  .guest-card-page{padding-block:6px}
-  .field-guide>.business-card{max-width:calc((100cqh - 16px) * .83)}
+  .guest-card-page.catalog-display{--card-min:clamp(112px,16vw,160px);padding-block:4px}
   .catalog-display{--board-ratio:2.66667;padding:4px 6px 8px}
   .catalog-display .book-cover{border-width:7px 9px 9px}
   .catalog-spare:nth-child(n+25){display:none}
@@ -1101,6 +1089,12 @@ body.in-bami-debut .board-site::before,body.in-bami-debut .board-site::after{ani
   .field-close{top:0;right:0;font-size:18px}
   .field-close::before{inset:11px}
 }
+@media(orientation:landscape) and (max-height:370px){
+  .field-guide .field-entry{padding-block:8px}
+  .field-guide .field-portrait{padding-block:5px 8px}
+  .field-guide .field-character{width:min(66cqi,82%,max(48px,calc(100cqh - 166px)))}
+  .field-guide .field-affinity{margin-top:4px}
+}
 @media(max-width:550px) and (min-height:501px){
   .opening-speech{--portrait:100px;left:max(0px,env(safe-area-inset-left));right:max(4px,env(safe-area-inset-right));
     min-height:124px;padding:26px 25px 30px 104px}
@@ -1141,8 +1135,6 @@ body.in-bami-debut .board-site::before,body.in-bami-debut .board-site::after{ani
 <div id="toast" role="status"></div>
 <svg class="book-symbols" aria-hidden="true" focusable="false"><defs>
   <symbol id="book-icon-book" viewBox="0 0 24 24"><path d="M2.8 5c3.9-1.2 6.7-.1 9.2 2.1C14.5 4.8 17.3 3.8 21.2 5v13.4c-3.8-.8-6.4-.2-9.2 2-2.8-2.2-5.5-2.8-9.2-2zM12 7.1v13.2M5.4 8.4c1.6-.1 2.7.2 3.9.9m5.8 0c1.1-.6 2.2-.9 3.6-.9"/></symbol>
-  <symbol id="book-icon-index" viewBox="0 0 24 24"><path d="M4 3.5h13.7l2.3 2.1v15H4zM7 4v16M10 8h6M10 12h6M10 16h4"/></symbol>
-  <symbol id="book-icon-list" viewBox="0 0 24 24"><path d="M9 6h12M9 12h12M9 18h12"/><path d="M3 5h1.8v1.8H3zm0 6h1.8v1.8H3zm0 6h1.8v1.8H3z" fill="currentColor" stroke="none"/></symbol>
   <symbol id="book-icon-star" viewBox="0 0 24 24"><path d="m12 2.5 2.9 6.2 6.8.9-5 4.8 1.3 6.9-6-3.3-6.1 3.3 1.4-6.9-5-4.8 6.8-.9z"/></symbol>
   <symbol id="book-icon-heart" viewBox="0 0 24 24"><path d="M12 20.2 4.4 13C-.8 7.8 5.9.3 12 6.7 18 .3 24.9 7.8 19.7 13z"/></symbol>
   <symbol id="book-icon-leaf" viewBox="0 0 24 24"><path d="M4 16c1.5-8.3 8.2-12 15.9-12-.6 9.6-4.3 16.5-14.1 13.7M3.2 21c3.3-5.3 7.9-9.2 12.7-13.2m-6.7 7 .1-4.1m2.6 1 3.5.1"/></symbol>
@@ -3015,16 +3007,16 @@ const BOOKMARKS=[
   {id:'forest',short:'네이처',label:'네이처 마을',icon:'leaf',color:'#526746'}
 ];
 let guideSection='',book=null;
-function bookGuests(){
-  return registeredGuests().filter(g=>g.guide&&(book.mark.id==='all'||g.village===book.mark.label));
+function bookGuests(mark=book.mark){
+  return registeredGuests().filter(g=>g.guide&&(mark.id==='all'||g.village===mark.label));
 }
 function bookIcon(name,filled=false){
   return '<svg class="book-icon'+(filled?' filled':'')+'" viewBox="0 0 24 24" aria-hidden="true" focusable="false">'
     +'<use href="#book-icon-'+name+'"></use></svg>';
 }
-function bookHeading(title,backAction='',backLabel='',actions=''){
-  const back=backAction?'<button type="button" class="book-home" data-act="'+backAction+'" aria-label="'+backLabel+'" title="'+backLabel+'">'+bookIcon('left')+'</button>':'';
-  return '<header class="book-mast"><div class="book-brand">'+back+'<h1 id="book-title" tabindex="-1">'+title+'</h1></div>'+actions+'</header>';
+function bookHeading(title,backAction='',backLabel='',backText=''){
+  const back=backAction?'<button type="button" class="book-home" data-act="'+backAction+'" aria-label="'+backLabel+'" title="'+backLabel+'">'+bookIcon('left')+backText+'</button>':'';
+  return '<header class="book-mast"><div class="book-brand">'+back+'<h1 id="book-title" tabindex="-1">'+title+'</h1></div></header>';
 }
 function bookBinding(content,marks=''){
   return '<div class="book-binding">'+marks+'<i class="book-ribbon" aria-hidden="true"></i>'
@@ -3053,10 +3045,13 @@ function catalogBoard(heading,label,tiles){
 function guestCardPage(){
   const cards=registeredGuests().map(g=>'<li class="business-card">'+guestFieldEntry(g,Boolean(g.guide))
     +'<button type="button" class="btn field-close" data-act="guide-home" aria-label="도감 선택으로 돌아가기">×</button></li>');
+  // Up to eight cards fit across the album. Decorative pockets finish the last occupied row.
+  const pockets='<li class="field-pocket" aria-hidden="true"></li>'.repeat(7);
   const content=cards.length
-    ?'<h1 id="book-title" class="book-sr" tabindex="-1">손님 도감</h1><ul class="field-guide" role="list" aria-label="등록된 손님 카드">'+cards.join('')+'</ul>'
-    :bookHeading('손님 도감','guide-home','도감 선택으로 돌아가기')+'<p class="book-empty-guests">아직 등록된 손님이 없어요.</p>';
-  return '<section class="guestbook guest-card-page" aria-labelledby="book-title">'+content+'</section>';
+    ?'<ul class="field-guide" role="list" aria-label="등록된 손님 카드">'+cards.join('')+pockets+'</ul>'
+    :'<p class="book-empty-guests">아직 등록된 손님이 없어요.</p>';
+  return '<section class="guestbook catalog-display guest-card-page" aria-labelledby="book-title"><div class="book-cover">'
+    +bookHeading('손님 도감','guide-home','도감 선택으로 돌아가기')+'<div class="catalog-album">'+content+'</div></div></section>';
 }
 function viewGuide(){
   if(guideSection==='guests')return guestCardPage();
@@ -3081,15 +3076,13 @@ function closeGuideSection(){
 function bookShell(){
   const marks=BOOKMARKS.map(m=>'<button type="button" class="book-mark" data-act="book-mark" data-id="'+m.id
     +'" style="--mark-color:'+m.color+'" aria-label="'+m.label+' 책갈피">'+bookIcon(m.icon)+m.short+'</button>').join('');
-  const index='<button type="button" class="book-index" data-act="book-index">'+bookIcon('list')+'<span></span></button>';
   return '<section class="guestbook guest-records" aria-labelledby="book-title">'
-    +bookHeading('손님 도감','book-close','손님 카드로 돌아가기',index)
+    +bookHeading('손님 도감','book-close','명함 목록으로 돌아가기','명함 목록')
     +bookBinding('<div class="book-spread" role="region" tabindex="-1"></div>','<nav class="book-marks" aria-label="마을별 책갈피">'+marks+'</nav>')
     +'<nav class="book-pager" aria-label="도감 넘기기"><button type="button" class="book-flip" data-act="book-step" data-step="-1">'+bookIcon('left')+'이전 장</button>'
     +'<div class="book-counter" role="status" aria-live="polite" aria-atomic="true"><span class="book-category"></span><span aria-hidden="true">·</span>'
     +'<b class="book-count"></b><span class="book-sr"></span></div><button type="button" class="book-flip" data-act="book-step" data-step="1">다음 장'+bookIcon('right')+'</button></nav></section>';
 }
-function bookFolio(number){return '<div class="book-folio-foot" aria-hidden="true">'+String(number).padStart(2,'0')+'</div>';}
 function bookRating(type,icon,value,total,label){
   return '<span class="book-rating book-'+type+'" role="img" aria-label="'+label+'">'
     +bookIcon(icon,true).repeat(value)+bookIcon(icon).repeat(total-value)+'</span>';
@@ -3166,17 +3159,6 @@ function bookDetailPages(g){
   const right='<div class="book-intro">'+intro+'</div>'+bookGuestNotes(g);
   return [left,right];
 }
-function bookIndexPages(guests){
-  const left='<div class="book-page-head"><span class="book-folio">'+bookIcon('book')+' 모량여관</span></div>'
-    +'<h2 class="book-list-title">손님 목록</h2><p class="book-list-info">'+book.mark.label+' · '+guests.length+'명</p>'
-    +'<div class="book-index-art" aria-hidden="true"></div>'
-    +(guests.length?'<button type="button" class="book-cards-link" data-act="book-close">손님 카드 보기 '+bookIcon('right')+'</button>':'')+bookFolio(1);
-  const entries=guests.map(g=>'<button type="button" class="book-entry" data-act="book-open" data-id="'+esc(g.id)+'">'
-    +bookPortrait(g,'')+'<span><strong>'+esc(g.name)+'</strong><small>'+esc(g.village)+' · '+esc(g.occupation)+'</small></span>'+bookIcon('right')+'</button>').join('');
-  const right='<div class="book-runhead">'+bookIcon('index')+'찾아보기</div><div class="book-entries">'
-    +(entries||'<p class="book-list-info">아직 등록된 손님이 없어요.</p>')+'</div>'+bookFolio(2);
-  return [left,right];
-}
 function animateBookTurn(spread,previous,direction){
   if(reducedCharacterMotion.matches||!spread.animate)return;
   const forward=direction>0;
@@ -3201,29 +3183,25 @@ function animateBookTurn(spread,previous,direction){
 function drawBook(direction=0){
   const spread=$('.book-spread'),guests=bookGuests();
   const index=Math.max(0,guests.findIndex(g=>g.id===book.guestId)),guest=guests[index];
-  const detail=Boolean(guest&&!book.list);
-  if(direction||guest?.id!==book.guestId)book.formStage=null;
-  if(guest)book.guestId=guest.id;
+  if(!guest){closeGuestbook();return;}
+  if(direction||guest.id!==book.guestId)book.formStage=null;
+  book.guestId=guest.id;
   const previous=Array.from(spread.children).slice(0,2);
   const focus=document.activeElement;
-  const [left,right]=detail?bookDetailPages(guest):bookIndexPages(guests);
+  const [left,right]=bookDetailPages(guest);
   spread.innerHTML='<div class="book-page book-left">'+left+'</div><div class="book-page book-right">'+right+'</div>';
-  if(detail)drawBookForm(spread.querySelector('.book-portrait'),guest,focus);
-  spread.classList.toggle('list',!detail);
-  spread.setAttribute('aria-label',detail?guest.name+' 상세 도감':book.mark.label+' 손님 목록');
-  document.querySelectorAll('.book-mark').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.id===book.mark.id)));
-  const indexButton=$('.book-index');
-  indexButton.setAttribute('aria-pressed',String(!detail&&guests.length>0));
-  indexButton.querySelector('span').textContent=detail||!guests.length?'손님 목록':'기록으로';
+  drawBookForm(spread.querySelector('.book-portrait'),guest,focus);
+  spread.setAttribute('aria-label',guest.name+' 상세 도감');
+  document.querySelectorAll('.book-mark').forEach((b,i)=>{
+    b.setAttribute('aria-pressed',String(BOOKMARKS[i]===book.mark));
+    b.disabled=!bookGuests(BOOKMARKS[i]).length;
+  });
   const prev=$('.book-flip[data-step="-1"]'),next=$('.book-flip[data-step="1"]');
-  prev.disabled=!detail||index===0;next.disabled=!detail||index===guests.length-1;
+  prev.disabled=index===0;next.disabled=index===guests.length-1;
   $('.book-category').textContent=book.mark.label;
-  $('.book-count').textContent=detail?(index+1)+' / '+guests.length:guests.length+'명';
-  $('.book-counter .book-sr').textContent=detail?guest.name:'손님 목록';
-  if(focus?.matches('.book-entry')){
-    const entry=Array.from(spread.querySelectorAll('.book-entry')).find(b=>b.dataset.id===focus.dataset.id);
-    (entry||spread).focus({preventScroll:true});
-  }else if(focus?.matches('.book-flip:disabled'))spread.focus({preventScroll:true});
+  $('.book-count').textContent=(index+1)+' / '+guests.length;
+  $('.book-counter .book-sr').textContent=guest.name;
+  if(focus?.matches('.book-flip:disabled'))spread.focus({preventScroll:true});
   if(direction){
     $('#view').scrollTop=0;
     if(previous.length===2)animateBookTurn(spread,previous,direction);
@@ -3231,38 +3209,30 @@ function drawBook(direction=0){
   lastSig=sigOf();
 }
 function openGuestbook(id){
-  if(tab!=='guide'||guideSection!=='guests'||!registeredGuests().some(g=>g.id===id&&g.guide))return;
-  if(book){
-    if(!bookGuests().some(g=>g.id===id))return;
-    book.guestId=id;book.list=false;drawBook(1);return;
-  }
-  book={mark:BOOKMARKS[0],guestId:id,list:false,originId:id,originScroll:$('#view').scrollTop};
+  if(book||tab!=='guide'||guideSection!=='guests'||!bookGuests(BOOKMARKS[0]).some(g=>g.id===id))return;
+  book={mark:BOOKMARKS[0],guestId:id,originScroll:$('#view').scrollTop};
   render();$('#view').scrollTop=0;$('.book-spread').focus({preventScroll:true});
 }
 function closeGuestbook(){
-  const {originId,originScroll}=book;
+  const {guestId,originScroll}=book;
   book=null;render();$('#view').scrollTop=originScroll;
-  $('#view [data-act="book-open"][data-id="'+CSS.escape(originId)+'"]')?.focus({preventScroll:true});
+  const target=$('#view [data-act="book-open"][data-id="'+CSS.escape(guestId)+'"]')||$('#book-title');
+  target.focus({preventScroll:true});target.scrollIntoView({block:'nearest',inline:'nearest'});
 }
 function chooseBookmark(id){
   const mark=BOOKMARKS.find(m=>m.id===id);
-  if(!mark||mark===book.mark)return;
+  if(!mark||mark===book.mark||!bookGuests(mark).length)return;
   const direction=BOOKMARKS.indexOf(mark)>BOOKMARKS.indexOf(book.mark)?1:-1;
   book.mark=mark;book.guestId=null;drawBook(direction);
 }
-function toggleBookIndex(){
-  if(!bookGuests().length){book.mark=BOOKMARKS[0];book.list=true;}
-  else book.list=!book.list;
-  drawBook(book.list?-1:1);
-}
 function stepBook(direction){
-  if(!book||book.list)return;
+  if(!book)return;
   const guests=bookGuests(),index=guests.findIndex(g=>g.id===book.guestId);
   const target=guests[index+direction];
   if(index>=0&&target){book.guestId=target.id;drawBook(direction);}
 }
 function stepBookForm(direction){
-  if(!book||book.list)return;
+  if(!book)return;
   const guest=bookGuests().find(g=>g.id===book.guestId);
   if(!guest)return;
   const stage=(book.formStage??state.evolution[guest.id])+direction;
@@ -3433,7 +3403,7 @@ function sigOf(){
   if(tab==='quest')return state.inn+'|'+state.parties.map(p=>[p.running,p.members.join(','),p.zone,p.auto,p.last?p.last.t:0].join(':')).join('|');
   if(tab==='guide'){
     if(guideSection!=='guests')return 'guide/'+guideSection;
-    const journal=book&&!book.list?state.guestJournals[book.guestId]:null;
+    const journal=book?state.guestJournals[book.guestId]:null;
     return JSON.stringify([state.discovered.map(id=>[id,state.guestLevels[id],state.evolution[id],state.affinity[id]]),journal?.known,journal?.recent]);
   }
   if(tab==='relic')return state.relics.length;
@@ -3727,7 +3697,6 @@ document.addEventListener('click',function(e){
    case 'book-open':openGuestbook(id);break;
    case 'book-close':closeGuestbook();break;
    case 'book-mark':chooseBookmark(id);break;
-   case 'book-index':toggleBookIndex();break;
    case 'book-step':stepBook(Number(b.dataset.step));break;
    case 'book-form':stepBookForm(Number(b.dataset.step));break;
    case 'inn-panel':openInnInfo();break;
@@ -3812,7 +3781,7 @@ let bookSwipe=null;
 $('#view').addEventListener('pointerdown',e=>{
   if(!e.isPrimary){bookSwipe=null;return;}
   const spread=e.target.closest('.book-spread');
-  if(!spread||spread.classList.contains('list')||e.target.closest('button')||e.button!==0)return;
+  if(!spread||e.target.closest('button')||e.button!==0)return;
   bookSwipe={id:e.pointerId,x:e.clientX,y:e.clientY};spread.setPointerCapture(e.pointerId);
 });
 $('#view').addEventListener('pointerup',e=>{
