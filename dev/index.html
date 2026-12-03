@@ -824,21 +824,49 @@ body.page #view.reading{
 .catalog-choice-label .book-icon{width:15px;height:15px}
 @media(hover:hover){.catalog-choice:hover{box-shadow:inset 0 0 0 3px #ffedc7,inset 0 0 0 5px #ab814b,0 3px 0 #775332,0 7px 10px #60432036}}
 .catalog-choice:active{transform:translateY(2px)}
-.catalog-album{min-height:clamp(112px,calc(100dvh - 228px),440px)}
+#view.reading:has(.catalog-display){container-type:size;scroll-padding-block-start:52px}
+.catalog-display{
+  --board-ratio:1.6;--board-rows:5;--cell-gap:clamp(2px,.32vw,4px);--inset:clamp(5px,1vmin,9px);
+  width:min(100%,clamp(288px,calc((100cqh - 80px)*var(--board-ratio)),752px));padding:clamp(5px,1.2vmin,12px);
+}
+.catalog-display .book-cover{
+  padding:0;border:solid #684729;border-width:10px 12px 12px;border-radius:3px;
+  border-image:url(img/menu/frame.webp) 16 24 fill / 1 / 0 repeat;background:#493121;
+  box-shadow:0 1px 0 1px #291c14,0 4px 0 #281a10,0 10px 20px #100a067a;
+}
+.catalog-display .book-cover::before{display:none}
+.catalog-display .book-mast{
+  position:sticky;top:0;z-index:2;isolation:isolate;margin:0;padding:0 3px 4px;border:0;color:#ffe7bc;background:#3d291d;
+}
+.catalog-display .book-mast::after{inset:0;z-index:-1;border:0;border-image:url(img/menu/frame.webp) 18 24 fill / 0 / 0 repeat;image-rendering:pixelated;pointer-events:none}
+.catalog-display .book-brand{width:100%;display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:2px}
+.catalog-display .book-brand h1{display:flex;align-items:center;justify-content:center;gap:10px;font-size:clamp(20px,2.5vw,27px);text-shadow:0 1px #28190e}
+.catalog-display .book-brand h1::before,.catalog-display .book-brand h1::after{content:"";width:clamp(16px,5vw,48px);height:1px;background:linear-gradient(90deg,transparent,#ab8754)}
+.catalog-display .book-brand h1::after{transform:rotate(180deg)}
+.catalog-display .book-home{min-height:44px;border:0;border-radius:2px;background:transparent;box-shadow:none;color:#f4d59e}
+.catalog-display .book-home:hover,.catalog-display .book-home:focus-visible{background:#604531}
+.catalog-album{
+  padding:var(--inset);border:1px solid #987445;
+  background:var(--book-grain),linear-gradient(125deg,#e3cca0,#f1dfb9 52%,#dec18e);
+  box-shadow:inset 0 0 0 2px #ead4a7,inset 0 0 7px 2px #97723f80;
+}
+.catalog-album:empty{aspect-ratio:var(--board-ratio);min-height:calc(var(--board-rows)*(44px + var(--cell-gap)) + 2*var(--inset))}
 .catalog-grid{
   display:grid;grid-template-columns:repeat(8,minmax(0,1fr));grid-auto-rows:minmax(44px,auto);align-items:center;
-  gap:clamp(3px,.7vw,8px);list-style:none;margin:0 auto;padding:0;max-width:720px;
+  gap:var(--cell-gap);list-style:none;margin:0;padding:0;
 }
 .catalog-slot{
-  display:grid;place-items:center;width:100%;min-width:0;aspect-ratio:1;position:relative;border:1px solid #b09367;border-radius:2px;
-  background:var(--book-grain),linear-gradient(140deg,#fbebc7,#e7d1a7);
-  box-shadow:inset 0 0 0 2px #f7e8c6,inset 0 0 0 3px #b2935d7a,0 1px 2px #6b4a282a;
+  position:relative;width:100%;min-width:0;aspect-ratio:1;display:grid;place-items:center;
+  border:1px solid #b3986c;border-color:#a9895e #c8ae80 #ccb58c #b4986c;
+  background:var(--book-grain),linear-gradient(140deg,#edddbb,#fff4da 62%,#f4e4c4);
+  box-shadow:inset 2px 2px #c1a77a9c,inset -1px -1px #fff6dc,0 1px #fff0ce;
 }
-.catalog-slot img{display:block;width:84%;aspect-ratio:1;object-fit:contain;image-rendering:pixelated}
-.catalog-slot[aria-hidden="true"]{border-color:#b4976a75;background:#c6a7750f;box-shadow:inset 0 1px 3px #8c70451a}
+.catalog-slot[aria-hidden="true"]{background:var(--book-grain),linear-gradient(140deg,#e9d9b6,#f6e8ca)}
+.catalog-slot img{display:block;width:96%;aspect-ratio:1;object-fit:contain;image-rendering:pixelated}
 .catalog-guest{position:absolute;inset:50% 0 auto;transform:translateY(-50%);display:grid;place-items:center;width:100%;height:100%;padding:0;border-radius:inherit}
-@media(hover:hover){.catalog-guest:hover{box-shadow:inset 0 0 0 2px #a27b49}}
-.guestbook .catalog-guest:focus-visible{outline:3px solid #79552c;outline-offset:2px}
+@media(hover:hover){.catalog-guest:hover{background:#e9be6b44;box-shadow:inset 0 0 0 2px #ae814b}}
+.catalog-guest:active{background:#d8a75655}
+.guestbook .catalog-guest:focus-visible{outline:3px solid #79552c;outline-offset:-3px}
 .book-empty-guests{color:#ebd7af}
 .book-cards-link{display:inline-flex;align-items:center;gap:5px;align-self:flex-start;padding:0 6px;color:#674724;text-decoration:underline;text-underline-offset:3px}
 .book-cards-link .book-icon{width:14px}
@@ -848,8 +876,8 @@ body.page #view.reading{
   .catalog-choice{flex-direction:row;justify-content:flex-start;gap:14px;padding:10px 14px}
   .catalog-choice img{width:clamp(60px,19vw,90px)}
   .catalog-choice-label{justify-content:space-between;flex:1;width:auto;border:0;padding:0 3px 0 0;font-size:22px}
-  .catalog-album:has(.catalog-grid){min-height:min(50dvh,440px);padding-inline:10px}
-  .catalog-album:has(.catalog-grid)::before{inset-inline:5px}
+  .catalog-display{padding:6px;margin-block:clamp(12px,3vh,24px) auto}
+  .catalog-display .book-cover{border-width:8px}
 }
 @media(orientation:landscape) and (max-height:500px){
   .catalog-book{max-width:720px;padding-block:8px 16px}
@@ -858,7 +886,9 @@ body.page #view.reading{
   .catalog-choice{gap:5px;padding:8px}
   .catalog-choice img{width:clamp(54px,16vh,80px)}
   .catalog-choice-label{padding-top:5px;font-size:18px}
-  .guest-album{padding-block:10px}
+  .catalog-display{--board-ratio:2.66667;--board-rows:3;padding:4px 6px 8px}
+  .catalog-display .book-cover{border-width:7px 9px 9px}
+  .catalog-spare:nth-child(n+25){display:none}
 }
 @container(max-width:240px){
   .book-page-head,.book-folio{gap:4px}
@@ -2985,35 +3015,42 @@ function guideChoices(){
     +catalogImage(section.icon)+'<span class="catalog-choice-label">'+section.name+bookIcon('right')+'</span></button>');
   return '<nav class="catalog-sheet catalog-choices" aria-label="도감 선택">'+buttons.join('')+'</nav>';
 }
-function guestGallerySlots(){
-  const guests=registeredGuests();
-  const slots=guests.map(g=>{
-    const name=esc(g.name);
-    const portrait=bookPortrait(g,g.name,state.evolution[g.id])||bookPortrait(g,g.name)||name;
-    const tile=g.guide?'<button type="button" class="catalog-guest" data-act="book-open" data-id="'+esc(g.id)
-      +'" aria-label="'+name+' 상세 도감 열기">'+portrait+'</button>':portrait;
-    return '<li class="catalog-slot">'+tile+'</li>';
-  });
-  return slots.join('')+'<li class="catalog-slot" aria-hidden="true"></li>'.repeat(Math.max(0,8-slots.length));
+function catalogGuest(g){
+  const name=esc(g.name);
+  const portrait=bookPortrait(g,g.name,state.evolution[g.id])||bookPortrait(g,g.name)||name;
+  if(!g.guide)return portrait;
+  return '<button type="button" class="catalog-guest" data-act="book-open" data-id="'+esc(g.id)
+    +'" aria-label="'+name+' 상세 도감 열기">'+portrait+'</button>';
 }
 function catalogGallery(id){
   const section=GUIDE_SECTIONS[id],guests=id==='guests';
-  const entries=guests?guestGallerySlots():section.entries.map(item=>'<li class="catalog-slot">'+catalogImage(item.art,item.name)+'</li>').join('');
+  const tiles=guests?registeredGuests().map(catalogGuest):section.entries.map(item=>catalogImage(item.art,item.name));
+  if(!guests&&!tiles.length)return '<div class="catalog-album"></div>';
+  const columns=8,filledRows=Math.ceil(tiles.length/columns);
+  const slots=Array.from({length:columns*Math.max(5,filledRows)},(_,i)=>{
+    if(i<tiles.length)return '<li class="catalog-slot">'+tiles[i]+'</li>';
+    // Short screens omit spare rows, but always finish the last row containing an entry.
+    const spare=i>=columns*filledRows?' catalog-spare':'';
+    return '<li class="catalog-slot'+spare+'" aria-hidden="true"></li>';
+  });
   const label=guests?'등록된 손님':section.name+' 그림';
-  const grid=entries?'<ul class="catalog-grid" aria-label="'+label+'">'+entries+'</ul>':'';
-  return '<div class="catalog-sheet catalog-album'+(guests?' guest-album':'')+'">'+grid+'</div>';
+  return '<div class="catalog-album'+(guests?' guest-album':'')+'"><ul class="catalog-grid" aria-label="'+label+'">'+slots.join('')+'</ul></div>';
 }
 function viewGuide(){
   const showCards=guideSection==='guest-cards';
   const section=showCards?GUIDE_SECTIONS.guests:GUIDE_SECTIONS[guideSection];
   const backLabel=showCards?'손님 격자로 돌아가기':'도감 선택으로 돌아가기';
   const heading=section?bookHeading(section.name+' 도감','guide-home',backLabel):bookHeading('모량여관 도감');
+  if(section&&!showCards){
+    return '<section class="guestbook catalog-display" aria-labelledby="book-title"><div class="book-cover">'
+      +heading+catalogGallery(guideSection)+'</div></section>';
+  }
   let content;
   if(showCards){
     const cards=registeredGuests().map(g=>guestFieldEntry(g,Boolean(g.guide)));
     content='<div class="field-guide" aria-label="등록된 손님 카드">'+(cards.join('')||'<p class="book-empty-guests">아직 등록된 손님이 없어요.</p>')+'</div>';
   }else{
-    content=bookBinding(section?catalogGallery(guideSection):guideChoices());
+    content=bookBinding(guideChoices());
   }
   return '<section class="guestbook catalog-book" aria-labelledby="book-title">'+heading+content+'</section>';
 }
