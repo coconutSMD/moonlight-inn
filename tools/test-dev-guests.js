@@ -13,7 +13,7 @@ math.random = () => { draws++; return queuedRolls.length ? queuedRolls.shift() :
 const game = new Function('Math', logic + `
   return { GUESTS, GUEST_ADVENTURES, GUEST_ADVENTURE_RULES, GUEST_VISIT_RANK_WEIGHTS, GUEST_LEVEL_COSTS, INN_SERVICES, LODGING_SERVICE, formatTripReport, ATLAS_PLACES, visibleAtlasPlaces,
     checkIn, spawnGuest, extraServiceChance, serviceMood, completeGuestIntroduction, startGuestTrip, occupiedRooms, upgradeInn, startBoardConstruction, BAMI_CUES, finishBamiDebut, advance, formatElapsedTime, formatTripTime, activitiesFor, stayActivityAt,
-    nextAffinityNotice, GUEST_AFFINITY,
+    nextAffinityNotice, GUEST_AFFINITY, GIFT_GRADE_WEIGHTS, GUEST_RARITIES, chooseTripGift, completeAffinityEvent, discoverPreference, updateGuestGrowth,
     start() { state = newState(); return state; },
     load(raw) { state = parseSave(raw); return state; }
   };`)(math);
@@ -357,6 +357,7 @@ for (const guest of [dodoring, bami]) {
   guest.dislikes = [];
 }
 // Check the real destinations before substituting the test catalogues below.
+const supplyDelivery=game.GUEST_ADVENTURES.find(r=>r.id==='deliver-adventurer-supplies');
 const newDestinations = {
   레어: [
     ['모험가들의 생필품 배달', ['가죽', '나뭇가지', '돌멩이', 100]],
@@ -640,7 +641,8 @@ assert.equal(travel.gold, goldBeforeAdventure);
 assert.equal(game.checkIn(dodoring), true);
 assert.deepEqual(game.load(JSON.stringify(travel)).guestJournals.dodoring.recent,
   [{ name: allTiers.name, durationMs: 8 * hour, regionId: 'b', placeId: 'b1', rarity: '레전드', xp: 1000,
-    items: legendItems, itemNames: { 'common-sample': '일반 시험품', 'rare-sample': '희귀 시험품' } }]);
+    items: legendItems, itemNames: { 'common-sample': '일반 시험품', 'rare-sample': '희귀 시험품' },
+    itemGrades: { 'common-sample': '일반', 'rare-sample': '희귀' } }]);
 
 // A trip from an older save keeps the duration and rewards set when it started.
 for (const metadata of [{}, { placeId: 'b1', rarity: '레전드' }]) {
@@ -682,7 +684,7 @@ const outing = {
   id: 'test-trip', name: '검사용 모험', rank: fixtureRank, placeId: 'test-place', rarity: '일반', durationMs: 2 * hour + 15 * minute,
   xp: customRule.xp, items: { gold: 8, souvenir: 2 },
   loot: { 일반: [{ id: 'gold', amount: 8 }], 희귀: [{ id: 'gold', amount: 80 }, { id: 'souvenir', name: '기념품' }] },
-  gifts: [{ item: 'gold', amount: 3, chanceByHeart: [0, 1] }, { item: 'souvenir', amount: 1, chanceByHeart: [0, 1] }],
+  gifts: [{ item: 'gold', amount: 3, chanceByHeart: [0, 1] }],
   onReturn: ['country', 'place', 'guest'].map(kind => ({
     kind, id: kind === 'guest' ? invitee.id : 'test', name: '검사용 소식',
     when: (s, guest) => guest.id === dodoring.id && s.affinity[guest.id] >= 2
@@ -725,14 +727,16 @@ assert.deepEqual(journey.guestWorld.unlocks, []);
 
 journey = game.load(beforeReturn);
 journey.affinity.dodoring = 2;
-roll = 0.5;
+roll = 0.49;
 assert.equal(spawnRoom(), true);
 assert.equal(journey.evolution.dodoring, 2);
 assert.deepEqual(journey.guestJournals.dodoring.recent, [{ name: outing.name, durationMs: outing.durationMs, placeId: outing.placeId, rarity: outing.rarity,
-  xp: customRule.xp, items: { gold: 8, souvenir: 2 }, itemNames: { souvenir: '기념품' } }]);
+  xp: customRule.xp, items: { gold: 8, souvenir: 2 }, itemNames: { souvenir: '기념품' }, itemGrades: { souvenir: '희귀' }, gift: 'souvenir' }]);
 assert.deepEqual(journey.guestJournals.dodoring.items, { gold: 5, souvenir: 1 });
 assert.equal(journey.gold, roomIncome + 3);
 assert.deepEqual(journey.guestWorld.items, { souvenir: 1 });
+assert.deepEqual(journey.guestWorld.itemGrades, { souvenir: '희귀' });
+roll = 0.5;
 assert.deepEqual(journey.guestWorld.unlocks, ['country:test', 'place:test', 'guest:test-companion']);
 assert.deepEqual(game.visibleAtlasPlaces(journey).map(p => p.id), ['inn', 'nature', 'test']);
 assert.deepEqual(journey.guests.map(g => g.characterId), ['dodoring']);
@@ -1410,9 +1414,132 @@ prepareReturn(keepsakeInn, dodoring);
 const journal = keepsakeInn.guestJournals.dodoring;
 journal.items['test-keepsake'] = 1;
 journal.trip.items = {'test-keepsake':1};
-game.GUEST_ADVENTURES.push({id:journal.trip.id,gifts:[{item:'test-keepsake',amount:1,chanceByHeart:[1,1,1,1,1]}]});
+journal.trip.itemGrades = {'test-keepsake':'일반'};
+roll = 0.1;
+queuedRolls = [];
 assert.ok(game.checkIn(dodoring));
 assert.equal(keepsakeInn.affinity.dodoring, 5);
 assert.equal(keepsakeInn.guestWorld.items['test-keepsake'], 1);
 assert.equal(game.nextAffinityNotice(keepsakeInn), undefined);
 console.log('손님 누적 방문·친밀도·다음 방문 인사·기존 저장 복원 검사 통과');
+
+// Exercise every basis point, including the single Legend outcome in the two-heart table.
+const giftGrades=[...game.GUEST_RARITIES];
+const itemGrades=Object.fromEntries(giftGrades.map((grade,i)=>['item-'+i,grade]));
+const allLoot=Object.fromEntries(Object.keys(itemGrades).map(id=>[id,1]));
+const fullTrip={items:{...allLoot,gold:200},itemGrades};
+for(const hearts of [2,3,4,5]){
+  const totals=Array(8).fill(0);
+  for(let bp=0;bp<10000;bp++){
+    queuedRolls=[0,(bp+.5)/10000,0];
+    const id=game.chooseTripGift(fullTrip,allLoot,hearts);
+    totals[giftGrades.indexOf(itemGrades[id])]++;
+  }
+  assert.deepEqual(totals,game.GIFT_GRADE_WEIGHTS[Math.min(hearts,4)]);
+}
+assert.deepEqual(game.GIFT_GRADE_WEIGHTS[2],[5000,3500,1000,300,170,20,9,1]);
+for(const hearts of [3,4]){
+  for(let i=1;i<giftGrades.length;i++){
+    const upper=(h)=>game.GIFT_GRADE_WEIGHTS[h].slice(i).reduce((sum,weight)=>sum+weight,0);
+    assert.ok(upper(hearts)>upper(hearts-1));
+  }
+}
+for(const [hearts,rollValue,gifts] of [[1,0,false],[2,.49999,true],[2,.5,false],[3,.5,false],[4,.5,false],[5,.59999,true],[5,.6,false]]){
+  queuedRolls=[rollValue,0,0];
+  assert.equal(Boolean(game.chooseTripGift(fullTrip,allLoot,hearts)),gifts);
+}
+const limited={items:{'item-3':1,gold:100},itemGrades};
+queuedRolls=[0,0,0];
+assert.equal(game.chooseTripGift(limited,allLoot,3),'item-3');
+assert.equal(game.chooseTripGift(limited,{'item-0':5},3),undefined);
+assert.equal(game.chooseTripGift({items:{gold:100}},allLoot,5),undefined);
+assert.equal(game.chooseTripGift({items:{}},allLoot,5),undefined);
+const split={items:{'item-0':1,'item-2':1},itemGrades};
+for(const [value,expected] of [[.83,'item-0'],[.84,'item-2']]){
+  queuedRolls=[.1,value,0];
+  assert.equal(game.chooseTripGift(split,allLoot,2),expected);
+}
+
+// An old resolved rare adventure still gives a common twig. Heart two starts after visit 30.
+game.GUEST_ADVENTURES.splice(0,game.GUEST_ADVENTURES.length,supplyDelivery);
+let visits=hotel();
+visits.seen[dodoring.name]=29;
+for(const visit of [30,31]){
+  prepareReturn(visits,dodoring);
+  const j=visits.guestJournals.dodoring;
+  j.items={twig:5,gold:100,leaf:12};
+  Object.assign(j.trip,{id:supplyDelivery.id,name:supplyDelivery.name,placeId:supplyDelivery.placeId,rarity:supplyDelivery.rarity,
+    items:{gold:100,twig:1},itemNames:{twig:'나뭇가지'}});
+  visits=load(visits);
+  assert.deepEqual(visits.guestJournals.dodoring.trip.itemGrades,{twig:'일반'});
+  roll=.1;queuedRolls=[];
+  assert.ok(game.checkIn(dodoring,game.INN_SERVICES[0]));
+  assert.equal(visits.seen[dodoring.name],visit);
+  const gift=visit===31;
+  assert.deepEqual(visits.guestWorld.items,gift?{twig:1}:{});
+  assert.equal(visits.guestJournals.dodoring.recent[0].gift,gift?'twig':undefined);
+  assert.deepEqual(visits.guestJournals.dodoring.items,{twig:gift?4:5,gold:100,leaf:12});
+  visits=load(visits);
+  assert.equal(game.checkIn(dodoring),false);
+  game.advance(visits.guests[0].left,true);
+}
+
+// Save upgrades restore exactly one relic per eligible guest; the same relic gains its stars.
+let bonds=hotel();
+bonds.seen[dodoring.name]=50;
+bonds.seen[bami.name]=70;
+delete bonds.guestWorld.relics;
+bonds=load(bonds);
+assert.deepEqual(bonds.guestWorld.relics,{dodoring:1,bami:2});
+bonds.seen[dodoring.name]=100;
+bonds.guestWorld.items['test-keepsake']=1;
+bonds=load(bonds);
+assert.deepEqual(bonds.guestWorld.relics,{dodoring:3,bami:2});
+assert.deepEqual(load(bonds).guestWorld.relics,bonds.guestWorld.relics);
+
+// A scene added after the original milestone is presented on the owner's next actual visit.
+// Closing it both registers the introduced companion and grants its authored item exactly once.
+let scene=hotel();
+scene.seen[dodoring.name]=50;
+scene.affinity.dodoring=3;
+dodoring.affinityEvents={3:{title:'검사',line:'테스트 대사',item:{id:'event-token',name:'표식',grade:'희귀',amount:2},companion:third.id,staffRequest:true}};
+game.completeAffinityEvent(dodoring,3);
+prepareReturn(scene,dodoring);
+const arrivals=[];
+assert.ok(game.checkIn(dodoring,game.LODGING_SERVICE,false,arrivals));
+assert.deepEqual(arrivals.map(w=>w.stay.characterId),[dodoring.id,third.id]);
+assert.ok(!scene.guestWorld.introduced.includes(third.id));
+assert.equal(scene.guestWorld.items['event-token'],undefined);
+assert.deepEqual(game.nextAffinityNotice(scene),{guestId:dodoring.id,hearts:3,afterVisit:50});
+scene=load(scene);
+assert.equal(game.completeAffinityEvent(bami,3),undefined);
+assert.equal(game.completeAffinityEvent(dodoring,3),third);
+scene=load(scene);
+game.completeAffinityEvent(dodoring,3);
+assert.deepEqual(scene.guestWorld.items,{'event-token':2});
+assert.equal(scene.guestWorld.itemGrades['event-token'],'희귀');
+assert.equal(scene.guestWorld.itemNames['event-token'],'표식');
+assert.equal(scene.seen[third.name],1);
+assert.ok(scene.guestWorld.unlocks.includes('guest:'+third.id));
+assert.ok(scene.guestJournals.dodoring.known.includes('staff-request'));
+assert.ok(scene.guestJournals.dodoring.known.includes('affinity:3'));
+assert.ok(!scene.guestJournals.bami.known.includes('affinity:3'));
+assert.equal(scene.affinityNotices.length,0);
+delete dodoring.affinityEvents;
+
+// Hidden preferences still affect choices, but a guest's discovery rule gates their record.
+const tastes=hotel();
+bami.likes=['service:a'];
+bami.preferenceDiscoveries={'service:a':{when:s=>Boolean(s.guestWorld.items.pass)}};
+assert.equal(game.discoverPreference(bami,'service:a',tastes),'like');
+assert.ok(!tastes.guestJournals.bami.known.includes('service:a'));
+tastes.guestWorld.items.pass=1;
+game.discoverPreference(bami,'service:a',tastes);
+assert.ok(load(tastes).guestJournals.bami.known.includes('service:a'));
+bami.skill={name:'검사용 스킬',when:s=>s.inn>=2};
+game.updateGuestGrowth(tastes,bami);
+assert.ok(!tastes.guestJournals.bami.known.includes('skill'));
+bami.adventureRank='E';
+game.updateGuestGrowth(tastes,bami);
+assert.ok(load(tastes).guestJournals.bami.known.includes('skill'));
+console.log('재방문 선물 확률·유물 성장·단계별 이벤트 일회 지급·도감 발견 검사 통과');

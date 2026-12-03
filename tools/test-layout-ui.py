@@ -100,7 +100,7 @@ def check(browser, url):
         page.get_by_role("button", name="도감 선택으로 돌아가기").tap()
     guests = page.get_by_role("button", name="손님", exact=True)
     guests.tap()
-    gallery = page.get_by_role("list", name="등록된 손님 카드")
+    gallery = page.get_by_role("list", name="손님 명함")
     cards = gallery.get_by_role("listitem")
     expect(cards).to_have_count(2)
     for card, name in zip(cards.all(), ["도도링", "바미"]):
@@ -125,6 +125,13 @@ def check(browser, url):
     bami = cards.last.get_by_role("button", name="바미 상세 도감 열기")
     bami.tap()
     expect(page.locator(".book-name")).to_contain_text("바미")
+    bonds = page.get_by_role("button", name="인연 기록")
+    bonds.tap()
+    expect(bonds).to_have_attribute("aria-pressed", "true")
+    expect(page.locator(".book-facts").first).to_contain_text("여관을 2레벨로 업그레이드")
+    expect(page.locator(".book-bond-events dd")).to_have_text(["???"] * 4)
+    expect(page.get_by_text("고유 스킬", exact=True)).to_have_count(0)
+    page.get_by_role("button", name="손님 수첩").tap()
     card_list = page.get_by_role("button", name="명함 목록으로 돌아가기")
     expect(page.get_by_role("button", name="손님 목록", exact=True)).to_have_count(0)
     card_list.tap()
@@ -179,6 +186,22 @@ def check(browser, url):
     assert backup.evaluate("""el => el.dispatchEvent(new MouseEvent('contextmenu',
         {bubbles:true, cancelable:true}))""")
     ctx.close()
+
+    early = browser.new_context(locale="ko-KR", has_touch=True)
+    page = early.new_page()
+    page.goto(url + "manifest.webmanifest")
+    page.evaluate("""() => localStorage.setItem('moonlight-inn-v1', JSON.stringify({
+        v:1, inn:1, heroes:{}, parties:[], openingCue:'', discovered:['dodoring'],
+        guestWorld:{introduced:['dodoring']}, seen:{도도링:2}, dodoringLetter:'read', lastSeen:Date.now()
+    }))""")
+    page.goto(url + "dev/")
+    page.locator('[data-tab=guide]').tap()
+    page.get_by_role("button", name="손님", exact=True).tap()
+    gallery = page.get_by_role("list", name="손님 명함")
+    expect(gallery.get_by_label("아직 만나지 않은 손님")).to_have_text("???")
+    expect(gallery.get_by_role("button", name="바미 상세 도감 열기")).to_have_count(0)
+    assert "바미" not in gallery.inner_html() and "bami" not in gallery.inner_html()
+    early.close()
 
 
 if __name__ == "__main__":

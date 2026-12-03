@@ -669,6 +669,22 @@ body.page #view.reading{
   word-break:keep-all;overflow-wrap:break-word;
 }
 .book-intro p{text-wrap:balance}
+.book-sections{display:flex;gap:clamp(8px,2cqi,18px);margin:0 0 12px;border-bottom:1px solid #b69a70}
+.book-sections button{display:inline-flex;align-items:center;gap:.35em;min-height:44px;margin-bottom:-1px;padding:0 .25em;
+  color:#785b3d;border:0;border-bottom:2px solid transparent;border-radius:0;background:transparent;font:600 clamp(14px,4cqi,17px)/1.2 var(--book-serif)}
+.book-sections button[aria-pressed="true"]{border-bottom-color:#865432;color:#4c301d}
+.book-sections .book-icon{width:1em;height:1em}
+.book-facts{margin:0;color:#4f3926;font:clamp(14px,3.6cqi,16px)/1.5 var(--book-ui)}
+.book-facts>div{display:grid;grid-template-columns:minmax(5.5em,30%) minmax(0,1fr);gap:0 8px;padding:.45em 0;border-bottom:1px dotted #b69b75}
+.book-facts dt,.book-bond-events h3{color:#64482d;font-weight:700;font-family:var(--book-serif)}
+.book-facts dd{margin:0;word-break:break-all}
+.book-facts small,.book-tastes small{display:block;font-size:.82em;color:#795c40}
+.book-bond-events{margin-top:14px}
+.book-bond-events h3{margin:0 0 2px;font-size:clamp(15px,4cqi,18px)}
+.book-bond-events .book-facts>div{padding:.24em 0}
+.bond-heart{color:#a05042}
+.book-relic-stars{color:#815523;letter-spacing:.06em;white-space:nowrap}
+.book-trip-gift{grid-column:1/-1;color:#49603a;font-size:.88em}
 .book-tastes{
   display:grid;grid-template-columns:max-content repeat(3,minmax(0,1fr));align-items:baseline;gap:8px 4px;
   margin-top:1em;padding:12px 0;border-block:1px solid #b59a728c;
@@ -838,6 +854,8 @@ body.page #view.reading{
 .bag-stack{position:absolute;inset:2px;container-type:inline-size;color:#503820;text-align:center}
 .bag-stack .book-reward{display:grid;grid-template-rows:minmax(0,1fr) auto;justify-items:center;gap:0;width:100%;height:100%}
 .bag-stack .book-reward-icon{width:84%;height:100%;margin:0}
+.bag-relic .relic-seal{display:grid;place-items:center;color:#855a22}
+.bag-relic .relic-seal svg{width:65%;height:65%;fill:#c18a3b}
 .bag-stack .book-reward-label{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:600 clamp(10px,19cqi,14px)/1.2 var(--book-ui)}
 .bag-count{
   position:absolute;top:0;right:0;max-width:100%;padding:1px 3px;border-radius:2px;
@@ -860,6 +878,8 @@ body.page #view.reading{
   background:var(--book-grain),linear-gradient(140deg,#e4cfaa,#f3e4c5);
   box-shadow:inset 1px 2px 4px #9d794646,inset -1px -1px #fff1d0;
 }
+.field-locked{display:grid;place-items:center;min-height:calc(var(--card-min)*1.15);color:#7e613e}
+.field-locked span{position:relative;margin-bottom:var(--card-gap);font:italic clamp(20px,3.5vw,30px)/1 Georgia,serif;letter-spacing:.12em}
 .book-empty-guests{padding:24px 12px 30px;text-align:center;color:#634b34}
 @media(max-width:600px) and (orientation:portrait){
   .catalog-book{padding-bottom:25px}
@@ -930,6 +950,8 @@ body.in-bami-debut .board-site::before,body.in-bami-debut .board-site::after{ani
 .affinity-greeting .affinity-heart{width:23px;height:23px}
 .affinity-greeting .affinity-heart:not(.filled)::before{background:#efdfba}
 .affinity-greeting .visit-count{color:#705335;font-size:14px}
+.affinity-greeting .milestone-reward{margin-top:7px;color:#78501e;font-weight:650}
+.affinity-greeting .milestone-scene{margin-top:8px;padding-top:6px;border-top:1px dotted #b59a70}
 .affinity-greeting blockquote{margin:.5em 0 0;font:16px/1.5 Paperlogy,sans-serif;word-break:break-all}
 @media(prefers-reduced-motion:no-preference){
   .affinity-greeting img{transform-origin:50% 92%;animation:guest-greeting .75s ease-in-out}
@@ -1217,7 +1239,7 @@ const STAY_ACTIVITIES=[
 ];
 const GUESTS=[
  {id:'dodoring',number:1,name:'도도링',village:'네이처 마을',occupation:'기자',adventureRank:'F',likes:[],dislikes:[],
-  guide:{intro:'용감한 신입기자.\n자신감과 열정은 이 숲에서 최강이다.'},
+  guide:{intro:'용감한 신입기자.\n자신감과 열정은 이 숲에서 최강이다.',unlock:'여관을 열고 첫 손님 도도링을 만난다.'},
   stayActivities:[
     ...STAY_ACTIVITIES,
     '기사 제목 고민 중',
@@ -1228,7 +1250,7 @@ const GUESTS=[
   ],
   lodging:{level:1,weight:1,tier:0,food:0}},
  {id:'bami',number:2,name:'바미',village:'네이처 마을',occupation:'정비공',adventureRank:'F',likes:[],dislikes:[],
-  guide:{intro:'다른 누구와는 같이 일하지 못하는 성격이다.\n같이 일하던 사람들이 모두 가시에 찔렸기 때문이다.'},
+  guide:{intro:'다른 누구와는 같이 일하지 못하는 성격이다.\n같이 일하던 사람들이 모두 가시에 찔렸기 때문이다.',unlock:'여관을 2레벨로 업그레이드하고 바미를 만난다.'},
   stayActivities:[...STAY_ACTIVITIES,'렌치 닦는 중','나사 조이는 중','부품 정리 중'],
   lodging:{level:1,weight:1,tier:0,food:0}}
 ];
@@ -1320,6 +1342,12 @@ const LEGACY_F_REWARDS={
   레전드:{xp:1000,itemRanges:{일반:[4,6],희귀:[1,3],레어:[0,1]}}
 };
 const GUEST_RARITIES=new Set(['일반','희귀','레어','고급','영웅','전설','유니크','레전드']);
+// Conditional weights in basis points, in GUEST_RARITIES order.
+const GIFT_GRADE_WEIGHTS={
+  2:[5000,3500,1000,300,170,20,9,1],
+  3:[4500,3600,1200,400,240,40,17,3],
+  4:[4000,3600,1400,550,340,75,28,7]
+};
 const TASTE_SLOTS=3, MAX_RECENT_TRIPS=3;
 const DIALOGUE_PAUSE_MS=2000;
 const BAMI_CUES=[
@@ -1382,8 +1410,8 @@ const rnd=(a,b)=>a+Math.random()*(b-a);
 const ri=(a,b)=>Math.floor(a+Math.random()*(b-a+1));
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 function pickWeighted(rows,weightOf=row=>row.weight){
-  const weights=rows.map(row=>{
-    const weight=weightOf(row)??1;
+  const weights=rows.map((row,index)=>{
+    const weight=weightOf(row,index)??1;
     return Number.isFinite(weight)&&weight>0?weight:0;
   });
   const total=weights.reduce((sum,weight)=>sum+weight,0);
@@ -1507,6 +1535,19 @@ function itemCounts(items){
 }
 function savedKeys(keys){return Array.isArray(keys)?[...new Set(keys.filter(k=>typeof k==='string'&&k))]:[];}
 function validTrip(trip){return typeof trip?.name==='string'&&trip.name.trim()&&countOf(trip.durationMs);}
+function previousItemGrade(trip,id){
+  if(GUEST_RARITIES.has(trip.itemGrades?.[id]))return trip.itemGrades[id];
+  // Older trips saved the item ID but not its grade. Prefer the original route's loot table.
+  const route=GUEST_ADVENTURES.find(a=>a.id===(trip.id||trip.placeId));
+  const findGrade=loot=>Object.keys(loot||{}).find(grade=>GUEST_RARITIES.has(grade)&&loot[grade].some(item=>item.id===id));
+  const original=findGrade(route?.loot);
+  if(original)return original;
+  for(const adventure of GUEST_ADVENTURES){
+    const grade=findGrade(adventure.loot);
+    if(grade)return grade;
+  }
+  return GUEST_RARITIES.has(id)?id:null;
+}
 function tripRecord(trip){
   const record={name:trip.name,durationMs:trip.durationMs};
   if(typeof trip.placeName==='string'&&trip.placeName.trim())record.placeName=trip.placeName;
@@ -1520,6 +1561,9 @@ function tripRecord(trip){
     record.items=itemCounts(trip.items);
     const names=Object.keys(record.items).filter(id=>typeof trip.itemNames?.[id]==='string'&&trip.itemNames[id].trim());
     if(names.length)record.itemNames=Object.fromEntries(names.map(id=>[id,trip.itemNames[id]]));
+    const grades=Object.keys(record.items).filter(id=>id!=='gold').map(id=>[id,previousItemGrade(trip,id)]).filter(([,grade])=>grade);
+    if(grades.length)record.itemGrades=Object.fromEntries(grades);
+    if(trip.gift&&trip.gift!=='gold'&&Object.hasOwn(record.items,trip.gift))record.gift=trip.gift;
   }
   return record;
 }
@@ -1568,7 +1612,14 @@ function guestWorldFrom(saved){
       waiting.push({id:entry.id,kind:INN_SERVICES.length?entry.kind:'room'});
     }
   }
-  return {waiting,introduced:savedKeys(saved?.introduced),unlocks:savedKeys(saved?.unlocks),invitations:savedKeys(saved?.invitations),items:itemCounts(saved?.items)};
+  const items=itemCounts(saved?.items);
+  const itemNames=Object.fromEntries(Object.keys(items).filter(id=>typeof saved?.itemNames?.[id]==='string').map(id=>[id,saved.itemNames[id]]));
+  const itemGrades=Object.fromEntries(Object.keys(items).map(id=>[id,previousItemGrade(saved||{},id)]).filter(([,grade])=>grade));
+  const relics={};
+  for(const {id} of GUESTS){
+    if(countOf(saved?.relics?.[id]))relics[id]=Math.min(3,saved.relics[id]);
+  }
+  return {waiting,introduced:savedKeys(saved?.introduced),unlocks:savedKeys(saved?.unlocks),invitations:savedKeys(saved?.invitations),items,itemNames,itemGrades,relics};
 }
 function hasMetGuest(s,guest){return s.guestWorld.introduced.includes(guest.id)&&s.discovered.includes(guest.id);}
 function occupiedRooms(s=state){return s.guests.filter(stay=>stay.kind!=='service').length;}
@@ -1591,7 +1642,8 @@ function serviceMood(stay){
 }
 function discoverPreference(guest,key,s=state){
   const taste=preferenceOf(guest,key),known=s.guestJournals[guest.id].known;
-  if(taste!=='neutral'&&!known.includes(key))known.push(key);
+  const condition=guest.preferenceDiscoveries?.[key]?.when;
+  if(taste!=='neutral'&&!known.includes(key)&&(!condition||condition(s,guest)))known.push(key);
   return taste;
 }
 function companyTaste(s,guest){
@@ -1696,9 +1748,23 @@ function updateGuestGrowth(s,guest){
     stars++;
   }
   s.evolution[guest.id]=stars;
+  if(hasMetGuest(s,guest)){
+    const relicStars=s.affinity[guest.id]-2;
+    if(relicStars>0)s.guestWorld.relics[guest.id]=Math.max(s.guestWorld.relics[guest.id]||0,relicStars);
+    const known=s.guestJournals[guest.id].known;
+    if(guest.adventureRank!=='F'&&guest.skill?.name&&!known.includes('skill')&&(!guest.skill.when||guest.skill.when(s,guest)))known.push('skill');
+  }
 }
 function recordGuestVisit(guest){
-  state.seen[guest.name]=countOf(state.seen[guest.name])+1;
+  // A newly authored scene also reaches players who passed its milestone in an older version.
+  const previous=countOf(state.seen[guest.name]),known=state.guestJournals[guest.id].known;
+  for(let hearts=2;hearts<=state.affinity[guest.id];hearts++){
+    if(guest.affinityEvents?.[hearts]&&previous>=GUEST_AFFINITY.visits[hearts-2]&&!known.includes('affinity:'+hearts)
+      &&!state.affinityNotices.some(n=>n.guestId===guest.id&&n.hearts===hearts)){
+      state.affinityNotices.push({guestId:guest.id,hearts,afterVisit:previous});
+    }
+  }
+  state.seen[guest.name]=previous+1;
   updateGuestGrowth(state,guest);
 }
 function nextAffinityNotice(s){
@@ -1706,6 +1772,33 @@ function nextAffinityNotice(s){
     const guest=GUESTS.find(g=>g.id===n.guestId);
     return guest&&s.seen[guest.name]>n.afterVisit;
   });
+}
+function givePlayerItem(id,name,amount,grade){
+  const world=state.guestWorld;
+  world.items[id]=(world.items[id]||0)+amount;
+  if(name)world.itemNames[id]=name;
+  if(GUEST_RARITIES.has(grade))world.itemGrades[id]=grade;
+  if(id===GUEST_AFFINITY.finalItemId)for(const guest of GUESTS)updateGuestGrowth(state,guest);
+}
+function completeAffinityEvent(guest,hearts){
+  const notice=state.affinityNotices.find(n=>n.guestId===guest.id&&n.hearts===hearts&&state.seen[guest.name]>n.afterVisit);
+  if(!notice)return;
+  const known=state.guestJournals[guest.id].known,key='affinity:'+hearts,event=guest.affinityEvents?.[hearts];
+  state.affinityNotices.splice(state.affinityNotices.indexOf(notice),1);
+  if(!event||known.includes(key))return;
+  known.push(key);
+  if(event.item?.id&&countOf(event.item.amount??1))givePlayerItem(event.item.id,event.item.name,event.item.amount??1,event.item.grade);
+  const companion=GUESTS.find(g=>g.id===event.companion);
+  if(event.staffRequest&&!known.includes('staff-request'))known.push('staff-request');
+  if(companion&&!hasMetGuest(state,companion)){
+    const invitation='guest:'+companion.id;
+    if(!state.guestWorld.unlocks.includes(invitation))state.guestWorld.unlocks.push(invitation);
+    completeGuestIntroduction(companion);
+    return companion;
+  }
+}
+function companionWalk(guest,entering){
+  return {stay:{characterId:guest.id,id:'companion-'+guest.id,name:guest.name},entering};
 }
 function chooseGuestAdventure(adventures,rank,journal){
   const rules=GUEST_ADVENTURE_RULES[rank]||{};
@@ -1747,17 +1840,17 @@ function resolveGuestLoot(trip){
   const rule=GUEST_ADVENTURE_RULES[rank]?.[trip.rarity]??(rank==='F'?LEGACY_F_REWARDS[trip.rarity]:undefined);
   trip.xp=countOf(rule?.xp);
   trip.items={};
-  const names={};
+  const names={},grades={};
   const draws=Object.entries(rule?.itemRanges||{})
     .filter(([,range])=>range[1]>0)
-    .map(([grade,[min,max]])=>({pool:table[grade]||[],count:ri(min,max)}));
-  for(const {pool,count} of draws){
+    .map(([grade,[min,max]])=>({grade,pool:table[grade]||[],count:ri(min,max)}));
+  for(const {grade,pool,count} of draws){
     const withoutGold=pool.filter(item=>item.id!=='gold');
     for(let i=0;i<count;i++){
       const item=pickWeighted(trip.items.gold?withoutGold:pool);
       if(!item)break;
       trip.items[item.id]=(trip.items[item.id]||0)+item.amount;
-      if(item.id!=='gold')names[item.id]=item.name;
+      if(item.id!=='gold'){names[item.id]=item.name;grades[item.id]=grade;}
     }
   }
   // A gold-only destination pays one bundle even when every quantity roll was zero.
@@ -1767,7 +1860,7 @@ function resolveGuestLoot(trip){
       trip.items.gold=pickWeighted(candidates).amount;
     }
   }
-  if(Object.keys(names).length)trip.itemNames=names;
+  if(Object.keys(names).length){trip.itemNames=names;trip.itemGrades=grades;}
   delete trip.pendingLoot;
 }
 function advanceGuestTrip(guest,ms){
@@ -1780,35 +1873,47 @@ function advanceGuestTrip(guest,ms){
   for(const [id,n] of Object.entries(trip.items))journal.items[id]=(journal.items[id]||0)+n;
   updateGuestGrowth(state,guest);
 }
-function offerTripGifts(guest,journal,trip,gifts){
-  const remaining={...trip.items};
-  for(const gift of gifts){
-    const owned=journal.items[gift.item]||0;
-    const eligible=gift.item==='gold'?owned:Math.min(owned,remaining[gift.item]||0);
-    const amount=Math.min(eligible,countOf(gift.amount));
-    const chance=gift.chanceByHeart?.[state.affinity[guest.id]-1]||0;
-    if(amount<=0||chance<=0||Math.random()>=chance)continue;
-    journal.items[gift.item]-=amount;
-    if(gift.item!=='gold')remaining[gift.item]-=amount;
-    if(RES.includes(gift.item))state[gift.item]+=amount;
-    else state.guestWorld.items[gift.item]=(state.guestWorld.items[gift.item]||0)+amount;
-    if(gift.item===GUEST_AFFINITY.finalItemId){
-      for(const visitor of GUESTS)if(canRaiseAffinity(state,visitor))updateGuestGrowth(state,visitor);
-    }
-    if(gift.item==='gold')state.stats.earned+=amount;
-    log(guest.name+'의 모험 선물 · '+(gift.name||RES_N[gift.item]||gift.item)+' × '+amount,'info',true);
+function chooseTripGift(trip,owned,hearts){
+  if(hearts<2)return;
+  const candidates=new Map();
+  for(const [id,n] of Object.entries(trip.items||{})){
+    if(id==='gold'||!countOf(n)||!countOf(owned[id]))continue;
+    const grade=previousItemGrade(trip,id);
+    if(!grade)continue;
+    if(!candidates.has(grade))candidates.set(grade,[]);
+    candidates.get(grade).push(id);
   }
+  const giftChance=hearts===5 ? 0.60 : 0.50;
+  if(!candidates.size||Math.random()>=giftChance)return;
+  const weights=GIFT_GRADE_WEIGHTS[Math.min(hearts,4)];
+  const grade=pickWeighted([...GUEST_RARITIES],(grade,index)=>candidates.has(grade)?weights[index]:0);
+  return grade?pick(candidates.get(grade)):undefined;
 }
-function welcomeBack(guest){
+function welcomeBack(guest,hearts){
   const journal=state.guestJournals[guest.id],trip=journal.trip;
   if(trip?.leftMs!==0)return;
   const adventure=GUEST_ADVENTURES.find(a=>a.id===trip.id&&(!trip.regionId||a.regionId===trip.regionId)&&
     (!trip.placeId||(a.placeId===trip.placeId&&(!a.rarity||a.rarity===trip.rarity))));
   journal.trip=null;
   state.stats.adv++;
+  const gift=chooseTripGift(trip,journal.items,hearts);
+  if(gift){
+    const name=trip.itemNames?.[gift]||Object.values(adventure?.loot||{}).flat().find(item=>item.id===gift)?.name||RES_N[gift]||gift;
+    journal.items[gift]--;
+    givePlayerItem(gift,name,1,previousItemGrade(trip,gift));
+    trip.gift=gift;
+    log(guest.name+'의 모험 선물 · '+name+' 1개','info',true);
+  }
   journal.recent.unshift(tripRecord(trip));
   if(journal.recent.length>MAX_RECENT_TRIPS)journal.recent.pop();
-  offerTripGifts(guest,journal,trip,adventure?.gifts||[]);
+  for(const tip of (adventure?.gifts||[]).filter(g=>g.item==='gold')){
+    const amount=Math.min(countOf(journal.items.gold),countOf(tip.amount));
+    const chance=tip.chanceByHeart?.[hearts-1]||0;
+    if(amount&&chance>0&&Math.random()<chance){
+      journal.items.gold-=amount;state.gold+=amount;state.stats.earned+=amount;
+      log(guest.name+'의 추가 요금 · '+amount+'골드','info',true);
+    }
+  }
   for(const unlock of [...(guest.onReturn||[]),...(adventure?.onReturn||[])]){
     const key=unlock.kind+':'+unlock.id;
     if(state.guestWorld.unlocks.includes(key)||!unlock.when?.(state,guest,trip))continue;
@@ -1914,12 +2019,18 @@ function checkIn(guest,service=LODGING_SERVICE,firstVisit=false,walks){
   }
   reactToCompany(guest,stay);
   const first=!state.seen[guest.name];
+  const returnHearts=state.affinity[guest.id];
   recordGuestVisit(guest);
+  if(trip)welcomeBack(guest,returnHearts);
   if(walks){
     const milestone=state.affinityNotices.find(n=>n.guestId===guest.id&&n.afterVisit+1===state.seen[guest.name]);
-    walks.push({stay,entering:true,greeting:milestone?(guest.affinityEvents?.[milestone.hearts]?.mood||'미소'):null});
+    const gift=trip?.gift?state.guestWorld.itemNames[trip.gift]:null;
+    walks.push({stay,entering:true,greeting:milestone?(guest.affinityEvents?.[milestone.hearts]?.mood||'미소'):null,...(gift?{gift}:{})});
+    if(milestone){
+      const companion=GUESTS.find(g=>g.id===guest.affinityEvents?.[milestone.hearts]?.companion);
+      if(companion&&!hasMetGuest(state,companion))walks.push(companionWalk(companion,true));
+    }
   }
-  if(trip)welcomeBack(guest);
   if(lodging){
     discoverPreference(guest,'service:'+LODGING_SERVICE.id);
     decideNextService(guest,stay);
@@ -2181,7 +2292,7 @@ function keepJournalEntry(entry){
 }
 function restoreVisitAffinity(s){
   s.seen=itemCounts(s.seen);
-  for(const name of Object.keys(s.seen))if(!lodgingGuestNames.has(name))delete s.seen[name];
+  for(const name of Object.keys(s.seen))if(!GUESTS.some(g=>g.name===name))delete s.seen[name];
   if(!Object.hasOwn(s,'affinityNotices')){
     // Old counters include every admission, but Bami left after handing over a card.
     const bami=GUESTS.find(g=>g.id==='bami'),dodoring=GUESTS.find(g=>g.id==='dodoring');
@@ -3051,10 +3162,19 @@ function viewBag(){
   const rewards=GUEST_ADVENTURES.flatMap(route=>Object.values(route.loot||{}).flat());
   const tiles=Object.entries(state.guestWorld.items).map(([id,count])=>{
     const item=rewards.find(candidate=>candidate.id===id);
-    const name=item?.name||RES_N[id]||id,amount=count.toLocaleString('ko-KR');
-    return '<div class="bag-stack" title="'+esc(name+' '+amount+'개')+'">'+rewardLabel(name,id)
+    const name=state.guestWorld.itemNames[id]||item?.name||RES_N[id]||id,amount=count.toLocaleString('ko-KR');
+    const grade=state.guestWorld.itemGrades[id];
+    return '<div class="bag-stack" title="'+esc(name+(grade?' ('+grade+')':'')+' '+amount+'개')+'">'+rewardLabel(name,id)
       +'<b class="bag-count">'+amount+'<span class="book-sr">개</span></b></div>';
   });
+  for(const guest of registeredGuests()){
+    const stars=state.guestWorld.relics[guest.id];
+    if(!stars)continue;
+    const name=guest.relic?.name||guest.name+'의 유물';
+    tiles.push('<div class="bag-stack bag-relic" title="'+esc(name+' · '+stars+'성')+'"><span class="book-reward">'
+      +'<span class="book-reward-icon relic-seal" aria-hidden="true">'+bookIcon('star',true)+'</span><span class="book-reward-label">'+esc(name)
+      +'</span></span><b class="bag-count">'+stars+'성</b></div>');
+  }
   return catalogBoard(bookHeading('가방'),tiles.length?'가방 속 아이템':'가방이 비어 있어요.',tiles);
 }
 /* Guestbook navigation is local to the guide tab. Discoveries and ratings come from the save. */
@@ -3104,12 +3224,13 @@ function catalogBoard(heading,label,tiles){
     +'<div class="catalog-album"><ul class="catalog-grid" aria-label="'+esc(label)+'">'+slots.join('')+'</ul></div></div></section>';
 }
 function guestCardPage(){
-  const cards=registeredGuests().map(g=>'<li class="business-card">'+guestFieldEntry(g,Boolean(g.guide))
-    +'<button type="button" class="btn field-close" data-act="guide-home" aria-label="도감 선택으로 돌아가기">×</button></li>');
+  const cards=GUESTS.filter(g=>g.guide).map(g=>state.discovered.includes(g.id)
+    ?'<li class="business-card">'+guestFieldEntry(g,true)+'<button type="button" class="btn field-close" data-act="guide-home" aria-label="도감 선택으로 돌아가기">×</button></li>'
+    :'<li class="field-pocket field-locked" aria-label="아직 만나지 않은 손님"><span>???</span></li>');
   // Up to eight cards fit across the album. Decorative pockets finish the last occupied row.
   const pockets='<li class="field-pocket" aria-hidden="true"></li>'.repeat(7);
   const content=cards.length
-    ?'<ul class="field-guide" role="list" aria-label="등록된 손님 카드">'+cards.join('')+pockets+'</ul>'
+    ?'<ul class="field-guide" role="list" aria-label="손님 명함">'+cards.join('')+pockets+'</ul>'
     :'<p class="book-empty-guests">아직 등록된 손님이 없어요.</p>';
   return '<section class="guestbook catalog-display guest-card-page" aria-labelledby="book-title"><div class="book-cover">'
     +bookHeading('손님 도감','guide-home','도감 선택으로 돌아가기')+'<div class="catalog-album">'+content+'</div></div></section>';
@@ -3167,7 +3288,7 @@ function drawBookForm(panel,guest,focus){
     art.innerHTML='<span class="book-form-unknown" role="img" aria-label="'+stage+'성, 아직 도달하지 않은 진화 단계">???</span>';
   }else{
     const alt=guest.name+' '+stage+'성 정면 초상';
-    art.innerHTML=bookPortrait(guest,alt,stage)||'<span class="book-form-pending" role="img" aria-label="'+stage+'성 외형 준비 중">외형 준비 중</span>';
+    art.innerHTML=bookPortrait(guest,alt,stage)||'<span class="book-form-unknown" role="img" aria-label="'+stage+'성 외형 미등록">???</span>';
   }
   if(focus?.matches('.book-form-arrow')){
     const preferred=focus.dataset.step==='-1'?prev:next;
@@ -3175,6 +3296,7 @@ function drawBookForm(panel,guest,focus){
   }
 }
 function bookVillageInfo(name){
+  name=name||'???';
   const village=BOOKMARKS.find(mark=>mark.id!=='all'&&mark.label===name);
   const seal=village?'<span class="book-village-seal" style="--mark-color:'+village.color+'">'+bookIcon(village.icon)+'</span>':'';
   return '<div class="book-village" role="group" aria-label="출신 마을">'+seal+'<span>'+esc(name)+'</span></div>';
@@ -3194,7 +3316,8 @@ function bookGuestNotes(guest){
       if(key&&journal.known.includes(key)){
         const [kind,id]=key.split(':');
         const target=(kind==='guest'?GUESTS:[LODGING_SERVICE,...INN_SERVICES]).find(item=>item.id===id);
-        if(target)return '<dd>'+esc(target.name)+'</dd>';
+        const condition=guest.preferenceDiscoveries?.[key]?.text||(kind==='guest'?'여관에서 만남':'서비스 이용');
+        if(target)return '<dd>'+esc(target.name)+'<small>'+esc(condition)+'</small></dd>';
       }
       return '<dd class="unknown">???</dd>';
     });
@@ -3203,9 +3326,36 @@ function bookGuestNotes(guest){
   const tastes='<dl class="book-tastes">'+tasteRow('좋아하는 것',guest.likes)+tasteRow('싫어하는 것',guest.dislikes)+'</dl>';
   const records=journal.recent.map(trip=>formatTripReport(trip,rewardLabel,(place,result)=>
     '<li><strong>'+place+'</strong><small>'+formatTripTime(trip.durationMs)+'</small>'
-    +(result?'<span class="book-trip-result">'+result+'</span>':'')+'</li>'));
+    +(result?'<span class="book-trip-result">'+result+'</span>':'')
+    +(trip.gift?'<span class="book-trip-gift">받은 선물 · '+rewardLabel(trip.itemNames?.[trip.gift]||state.guestWorld.itemNames[trip.gift]||trip.gift,trip.gift)+' 1개</span>':'')+'</li>'));
   return tastes+'<section class="book-travel"><h3>최근 행적지</h3>'
     +(records.length?'<ol>'+records.join('')+'</ol>':'<p>아직 기록이 없어요.</p>')+'</section>';
+}
+function eventDetails(event){
+  if(!event)return '';
+  const companion=GUESTS.find(g=>g.id===event.companion);
+  return [event.item?rewardLabel(event.item.name||event.item.id,event.item.id)+' '+(event.item.amount??1)+'개':null,
+    companion?esc(companion.name)+' 동행':null,event.staffRequest?'직원 지원':null].filter(Boolean).join(' · ');
+}
+function bookBonds(guest){
+  const known=state.guestJournals[guest.id].known,stars=state.guestWorld.relics[guest.id];
+  const row=(label,value)=>'<div><dt>'+label+'</dt><dd>'+value+'</dd></div>';
+  const relic=stars?'<span class="book-relic-stars" aria-label="유물 '+stars+'성">'+'★'.repeat(stars)+'☆'.repeat(3-stars)
+    +'</span> '+esc(guest.relic?.name||'???')+(guest.relic?.description?'<small>'+esc(guest.relic.description)+'</small>':''):'???';
+  let facts=row('모험가 등급',esc(guest.adventureRank||'???'))+row('첫 만남',esc(guest.guide.unlock||'???'))+row('고유 유물',relic);
+  if(guest.adventureRank!=='F'){
+    const skill=known.includes('skill')?guest.skill:null;
+    facts+=row('고유 스킬',skill?esc(skill.name)+(skill.description?'<small>'+esc(skill.description)+'</small>':''):'???');
+  }
+  const milestones=Array.from({length:MAX_AFFINITY-1},(_,i)=>{
+    const hearts=i+2,event=known.includes('affinity:'+hearts)?guest.affinityEvents?.[hearts]:null;
+    const details=eventDetails(event);
+    const title=event?.title||event?.line;
+    const line=event?.title&&event.line?'<small>'+esc(event.line)+'</small>':'';
+    const entry=(title?esc(title):'')+line+(details?'<small>'+details+'</small>':'');
+    return row('<span class="bond-heart">♥</span> '+hearts,entry||'???');
+  });
+  return '<dl class="book-facts">'+facts+'</dl><section class="book-bond-events"><h3>친밀도 이벤트</h3><dl class="book-facts">'+milestones.join('')+'</dl></section>';
 }
 function bookDetailPages(g){
   const stars=state.evolution[g.id],hearts=state.affinity[g.id];
@@ -3216,8 +3366,13 @@ function bookDetailPages(g){
     +'<div class="book-name"><h2>'+esc(g.name)+'</h2>'
     +'<span class="book-level"><span class="book-sr">현재 레벨 </span><span aria-hidden="true">Lv. </span>'+state.guestLevels[g.id]+'</span></div>'
     +bookRating('hearts','heart',hearts,MAX_AFFINITY,'친밀도 하트 '+MAX_AFFINITY+'개 중 '+hearts+'개');
-  const intro=(g.guide.intro??'').split('\n').map(line=>'<p>'+esc(line)+'</p>').join('');
-  const right='<div class="book-intro">'+intro+'</div>'+bookGuestNotes(g);
+  const intro=(g.guide.intro||'???').split('\n').map(line=>'<p>'+esc(line)+'</p>').join('');
+  const pages={notes:'손님 수첩',bonds:'인연 기록'};
+  const section=book.section||'notes';
+  const tabs=Object.entries(pages).map(([key,label])=>'<button type="button" data-act="book-section" data-id="'+key
+    +'" aria-pressed="'+(section===key)+'">'+bookIcon(key==='notes'?'book':'heart')+label+'</button>').join('');
+  const right='<nav class="book-sections" aria-label="손님 기록">'+tabs+'</nav>'
+    +(section==='bonds'?bookBonds(g):'<div class="book-intro">'+intro+'</div>'+bookGuestNotes(g));
   return [left,right];
 }
 function animateBookTurn(spread,previous,direction){
@@ -3252,6 +3407,7 @@ function drawBook(direction=0){
   const [left,right]=bookDetailPages(guest);
   spread.innerHTML='<div class="book-page book-left">'+left+'</div><div class="book-page book-right">'+right+'</div>';
   drawBookForm(spread.querySelector('.book-portrait'),guest,focus);
+  if(focus?.dataset.act==='book-section')spread.querySelector('.book-sections [aria-pressed="true"]').focus({preventScroll:true});
   spread.setAttribute('aria-label',guest.name+' 상세 도감');
   document.querySelectorAll('.book-mark').forEach((b,i)=>{
     b.setAttribute('aria-pressed',String(BOOKMARKS[i]===book.mark));
@@ -3381,8 +3537,10 @@ function closeModal(acknowledge=false){
     l.classList.remove('guest-notice');
     if(greeting){
       if(acknowledge){
-        state.affinityNotices=state.affinityNotices.filter(n=>n.guestId!==greeting.dataset.guest||n.hearts!==Number(greeting.dataset.hearts));
+        const guest=GUESTS.find(g=>g.id===greeting.dataset.guest);
+        const companion=completeAffinityEvent(guest,Number(greeting.dataset.hearts));
         save(lastTick);
+        if(companion&&W)playGuestWalks([companionWalk(companion,false)]);
       }
     }else{state.newGuestNotice='';save(lastTick);}
   }
@@ -3418,14 +3576,20 @@ function showAffinityNotice(){
   if(!state.affinityNotices.length||!$('#layer').hidden||openingGuest||state.openingCue||state.bamiCue||
     state.newGuestNotice||state.upgradeGuide||state.dodoringLetter==='unread'||document.hidden)return;
   const notice=nextAffinityNotice(state);
-  if(!notice||guestWalks.some(w=>w.entering&&w.characterId===notice.guestId))return;
+  if(!notice)return;
   const guest=GUESTS.find(g=>g.id===notice.guestId),hearts=notice.hearts;
-  const line=guest.affinityEvents?.[hearts]?.line;
+  const event=guest.affinityEvents?.[hearts];
+  if(guestWalks.some(w=>w.entering&&(w.characterId===guest.id||w.characterId===event?.companion)))return;
+  const milestones={2:'모험에서 가져온 아이템을 선물할 수 있어요.',3:'고유 유물 1성 획득',4:'고유 유물 2성 달성',5:'고유 유물 3성 달성'};
+  const details=eventDetails(event);
   const portrait=bookPortrait(guest,guest.name,state.evolution[guest.id])||bookPortrait(guest,guest.name);
   openGuestNotice('친밀도가 올랐어요!','<div class="guest-notice-profile affinity-greeting" data-guest="'+esc(guest.id)+'" data-hearts="'+hearts+'">'+portrait
     +'<div><h3>'+esc(guest.name)+'</h3><div class="field-affinity" role="img" aria-label="친밀도 '+hearts+' / '+MAX_AFFINITY+'">'
     +ratingIcons('affinity-heart',hearts,MAX_AFFINITY)+'</div><p class="visit-count">'+notice.afterVisit+'회 방문 기념</p>'
-    +(line?'<blockquote>'+esc(line)+'</blockquote>':'')+'</div></div>');
+    +'<p class="milestone-reward">'+milestones[hearts]+'</p>'
+    +(event?.title?'<p class="milestone-scene">'+esc(event.title)+'</p>':'')
+    +(event?.line?'<blockquote>'+esc(event.line)+'</blockquote>':'')
+    +(details?'<p class="milestone-scene">'+details+'</p>':'')+'</div></div>');
 }
 function showDodoringLetter(){
   const layer=$('#layer');
@@ -3482,7 +3646,7 @@ function awayModal(a){
 /* ---- render / tick ---- */
 let tab='inn',lastSig='';
 function sigOf(){
-  if(tab==='bag')return JSON.stringify(state.guestWorld.items);
+  if(tab==='bag')return JSON.stringify([state.guestWorld.items,state.guestWorld.relics]);
   if(tab==='inn'){const c=innCost(state.inn);return [state.inn,occupiedRooms(),state.guests.map(g=>g.id).join(','),state.gold>=c.gold,state.wood>=c.wood,state.ore>=c.ore].join('|');}
   if(tab==='quest')return state.inn+'|'+state.parties.map(p=>[p.running,p.members.join(','),p.zone,p.auto,p.last?p.last.t:0].join(':')).join('|');
   if(tab==='guide'){
@@ -3630,7 +3794,7 @@ function updateWorldGuests(){
 }
 function playGuestWalks(events=[]){
   const now=openingGuest?guestWalkPausedAt:performance.now();
-  for(const {stay,entering,greeting} of events){
+  for(const {stay,entering,greeting,gift} of events){
     const {characterId}=stay,dir=entering?'left':'right';
     const art=WORLD.guests[characterId];
     const stride=art?.sideWalk?.[dir]?art.sideWalk:art?.walk;
@@ -3648,7 +3812,7 @@ function playGuestWalks(events=[]){
     view.actor.dataset[entering?'arriving':'departing']=stay.id;
     view.actor.style.top=(INN_BASE-6)+'px';view.actor.hidden=true;
     for(const sheet of [stride,turn])if(sheet?.[dir]){const image=new Image();image.src=sheet[dir];}
-    guestWalks.push({...view,stay,characterId,entering,dir,stride,turn,walkMs,turnMs,greeting,greetingMs,start});
+    guestWalks.push({...view,stay,characterId,entering,dir,stride,turn,walkMs,turnMs,greeting,greetingMs,gift,start});
   }
   if(guestWalks.length&&!guestWalkFrame&&!openingGuest)drawGuestWalks(now);
 }
@@ -3657,7 +3821,7 @@ function drawGuestWalks(now){
   if(openingGuest)return;
   const previousCount=guestWalks.length;
   for(let i=guestWalks.length-1;i>=0;i--){
-    const {actor,sprite,bubble,stay,entering,dir,stride,turn,walkMs,turnMs,greeting,greetingMs,start}=guestWalks[i];
+    const {actor,sprite,bubble,stay,entering,dir,stride,turn,walkMs,turnMs,greeting,greetingMs,gift,start}=guestWalks[i];
     let elapsed=now-start;
     if(elapsed<0)continue;
     if(greeting&&elapsed>=walkMs){
@@ -3670,7 +3834,11 @@ function drawGuestWalks(now){
       }
       elapsed-=greetingMs;
     }
-    if(elapsed>=walkMs+turnMs){actor.remove();guestWalks.splice(i,1);continue;}
+    if(elapsed>=walkMs+turnMs){
+      actor.remove();guestWalks.splice(i,1);
+      if(gift&&tab==='inn'&&!document.hidden)toast(stay.name+'의 선물 · '+gift+' 1개');
+      continue;
+    }
     const walkTime=elapsed-(entering?0:turnMs);
     const progress=Math.max(0,Math.min(1,walkTime/walkMs));
     const walking=entering?elapsed<walkMs:walkTime>=0;
@@ -3791,6 +3959,7 @@ document.addEventListener('click',function(e){
    case 'guide-open':openGuideSection(id);break;
    case 'guide-home':closeGuideSection();break;
    case 'book-open':openGuestbook(id);break;
+   case 'book-section':if(book&&(id==='notes'||id==='bonds')&&id!==book.section){book.section=id;drawBook();}break;
    case 'book-close':closeGuestbook();break;
    case 'book-mark':chooseBookmark(id);break;
    case 'book-step':stepBook(Number(b.dataset.step));break;
