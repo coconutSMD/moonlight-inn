@@ -6,6 +6,7 @@
 #        python -I tools/prep-art.py --dev-sign art  (개발판 공사 표지판 갱신)
 #        python -I tools/prep-art.py --dev-village-board art  (마을 게시판, 공사 자재·효과와 세계지도 갱신)
 #        python -I tools/prep-art.py --dev-hot-spring art  (온천과 손님 입욕 그림 갱신)
+#        python -I tools/prep-art.py --dev-inn-3 art  (개발판 3레벨 여관 그림 갱신)
 # 사용자 그림은 2배 픽셀(2x2)이라 NEAREST 로 절반 크기(세계 좌표 1px)로 줄여 저장한다.
 # 배치 파일(JSON)에서는 그림 위치·칸 크기·기준점·그리는 순서만 쓴다. 시간·속도·경로 같은 시스템 값은 쓰지 않는다.
 import sys, os, json
@@ -175,6 +176,18 @@ def write_dev_guests(guests, images):
     write_dev_images(images, lambda world: world['guests'].update(guests))
     print('개발판 손님 그림 갱신:', ', '.join(guests))
 
+def prepare_level3_inn(art, check_only):
+    source = Path(art) / 'tent' / 'level-3.png'
+    with Image.open(source) as image:
+        if image.mode != 'RGBA' or image.size != (640, 512) or image.getchannel('A').getextrema() != (0, 255) or not is_2x(image):
+            sys.exit(f'{source}은 투명한 640×512px 2배 픽셀 그림이어야 해요')
+        if not check_only:
+            native = half(image)
+            target = 'img/tent-3.webp'
+            # The annex stands to the right of the entrance seam (x=115 on the game image).
+            art_data = {'src': target, 'w': native.width, 'h': native.height, 'doorX': 115}
+            write_dev_images({target: native}, lambda world: world.update(inn3=art_data))
+
 def prepare_guestbook(art, check_only):
     root = Path(art) / 'guestbook'
     portraits, images = {}, {}
@@ -307,6 +320,9 @@ def main():
     args = [a for a in sys.argv[1:] if not a.startswith('--')]
     check_only = '--check' in sys.argv
     art = args[0] if args else 'art'
+    if '--dev-inn-3' in sys.argv:
+        prepare_level3_inn(art, check_only)
+        return
     if '--dev-hot-spring' in sys.argv:
         prepare_hot_spring(art, check_only)
         return
@@ -343,6 +359,7 @@ def main():
         prepare_dev_menu(art, check_only)
     prepare_build_sign(art, check_only)
     prepare_village_board(art, check_only)
+    prepare_level3_inn(art, check_only)
     prepare_hot_spring(art, check_only)
     print('재료 검사 통과')
     if check_only: return

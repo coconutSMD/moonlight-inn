@@ -336,6 +336,12 @@ def check_hot_spring(browser, url):
     expect(page.locator("#build-countdown")).to_contain_text("1시간")
     page.clock.fast_forward(3600000)
     expect(spring).to_have_accessible_name("온천 건설")
+    inn = page.get_by_role("button", name="여관 정보와 업그레이드")
+    expect(inn.locator("img")).to_have_attribute("src", "img/tent-3.webp")
+    inn.tap()
+    portrait = panel.locator(".inn-portrait")
+    assert "img/tent-3.webp" in portrait.evaluate("el => getComputedStyle(el).backgroundImage")
+    panel.get_by_role("button", name="닫기").tap()
     spring.tap()
     build = panel.get_by_role("button", name="건설하기", exact=False)
     for cost in ("돌멩이 2개", "나뭇가지 2개", "골드 300"):
@@ -366,7 +372,9 @@ def check_hot_spring(browser, url):
         page.wait_for_function("""() => {
             const box = sel => document.querySelector(sel).getBoundingClientRect();
             const b=box('.village-board'), i=box('.inn'), s=box('.hot-spring'), g=box('.spring-basin .guest-sprite');
+            const pool=box('.spring-basin'), rippleY=g.top+g.height*179/256;
             return b.x>=0 && b.right<i.x+i.width/2 && i.x+i.width/2<s.x && s.right<=innerWidth+1
+                && Math.abs(g.width-pool.width/3)<1 && Math.abs(rippleY-(pool.top+pool.height*168/256))<1
                 && g.left>=s.left && g.right<=s.right+1 && document.body.scrollWidth<=innerWidth;
         }""")
     page.reload()
