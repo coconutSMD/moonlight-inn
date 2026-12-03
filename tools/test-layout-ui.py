@@ -98,22 +98,29 @@ def check(browser, url):
         check_board(page, 0)
         expect(page.locator(".catalog-slot img")).to_have_count(0)
         page.get_by_role("button", name="도감 선택으로 돌아가기").tap()
-    page.get_by_role("button", name="손님", exact=True).tap()
-    grid = page.locator(".book-binding").get_by_role("list", name="등록된 손님")
-    for width, height in [(1000, 750), (568, 320)]:
+    guests = page.get_by_role("button", name="손님", exact=True)
+    guests.tap()
+    cards = page.get_by_role("list", name="등록된 손님 카드").get_by_role("listitem")
+    expect(cards).to_have_count(2)
+    for card, name in zip(cards.all(), ["도도링", "바미"]):
+        expect(card.get_by_role("heading")).to_have_text(name)
+        expect(card.get_by_role("img", name="진화 단계 1성, 최대 3성")).to_be_visible()
+        expect(card.get_by_role("img", name="친밀도 하트 5개 중 1개")).to_be_visible()
+    for width, height in [(1000, 750), (390, 844), (568, 320)]:
         page.set_viewport_size({"width": width, "height": height})
-        cells = grid.locator("li:visible")
-        expect(cells).to_have_count(8)
-        expect(grid.get_by_role("button")).to_have_count(2)
-        assert cells.evaluate_all("""els => {
-            const boxes = els.map(el => el.getBoundingClientRect());
-            return boxes.every((box, i) => Math.abs(box.width - box.height) < 1 &&
-                Math.abs(box.top - boxes[0].top) < 1 && (!i || box.left > boxes[i-1].right));
+        assert cards.evaluate_all("""els => {
+            const [first, second] = els.map(el => el.getBoundingClientRect());
+            const view = document.querySelector('#view').getBoundingClientRect();
+            return first.right < second.left && Math.abs(first.top - second.top) < 1 &&
+                first.top >= view.top && second.bottom <= view.bottom + 1;
         }""")
-    bami = grid.get_by_role("button", name="바미 상세 도감 열기")
+    cards.first.get_by_role("button", name="도감 선택으로 돌아가기").tap()
+    expect(guests).to_be_focused()
+    guests.tap()
+    bami = cards.last.get_by_role("button", name="바미 상세 도감 열기")
     bami.tap()
     expect(page.locator(".book-name")).to_contain_text("바미")
-    page.get_by_role("button", name="손님 격자로 돌아가기").tap()
+    page.get_by_role("button", name="손님 카드로 돌아가기").tap()
     expect(bami).to_be_focused()
     page.get_by_role("button", name="도도링 상세 도감 열기").tap()
     expect(page.locator(".book-name")).to_contain_text("도도링")
@@ -171,4 +178,4 @@ if __name__ == "__main__":
         check(browser, f"http://127.0.0.1:{server.server_port}/")
         browser.close()
         server.shutdown()
-    print("모바일 터치·양피지 손님 도감·아이템/요리/가방 격자·뉴스 스크롤 검사 통과")
+    print("모바일 터치·손님 카드와 상세 도감·아이템/요리/가방 격자·뉴스 스크롤 검사 통과")
