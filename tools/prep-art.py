@@ -5,6 +5,7 @@
 #        python -I tools/prep-art.py --dev-menu art  (개발판 가방 아이콘과 튜토리얼 손 그림 갱신)
 #        python -I tools/prep-art.py --dev-sign art  (개발판 공사 표지판 갱신)
 #        python -I tools/prep-art.py --dev-village-board art  (마을 게시판, 공사 자재·효과와 세계지도 갱신)
+#        python -I tools/prep-art.py --dev-hot-spring art  (온천과 손님 입욕 그림 갱신)
 # 사용자 그림은 2배 픽셀(2x2)이라 NEAREST 로 절반 크기(세계 좌표 1px)로 줄여 저장한다.
 # 배치 파일(JSON)에서는 그림 위치·칸 크기·기준점·그리는 순서만 쓴다. 시간·속도·경로 같은 시스템 값은 쓰지 않는다.
 import sys, os, json
@@ -281,10 +282,34 @@ def prepare_village_board(art, check_only):
                     strip.paste(native.crop((x, y, x + 320, y + 160)), (0, i * 160))
                 save(strip, out / f'portal-{side}.webp')
 
+def prepare_hot_spring(art, check_only):
+    root = Path(art) / 'hot-spring'
+    pool = root / 'level1-hot-spring.png'
+    sheets = sorted(root.glob('soak-*.png'))
+    if not sheets:
+        sys.exit('온천에 사용할 손님 입욕 시트가 없어요')
+    images, guests = {}, {}
+    pool_target = 'img/hot-spring/' + pool.stem + '.webp'
+    for source in [pool, *sheets]:
+        with Image.open(source) as image:
+            size = (384, 256) if source == pool else (1024, 768)
+            if image.mode != 'RGBA' or image.size != size or image.getchannel('A').getextrema() != (0, 255):
+                sys.exit(f'{source}은 {size[0]}×{size[1]}px 투명 그림이어야 해요')
+            target = 'img/hot-spring/' + source.stem + '.webp'
+            if source != pool:
+                guests[source.stem.removeprefix('soak-')] = {'src': target, 'columns': 4, 'frames': 12}
+            if not check_only:
+                images[target] = image.copy()
+    if not check_only:
+        write_dev_images(images, lambda world: world.update(hotSpring={'src': pool_target, 'guests': guests}))
+
 def main():
     args = [a for a in sys.argv[1:] if not a.startswith('--')]
     check_only = '--check' in sys.argv
     art = args[0] if args else 'art'
+    if '--dev-hot-spring' in sys.argv:
+        prepare_hot_spring(art, check_only)
+        return
     if '--dev-village-board' in sys.argv:
         prepare_village_board(art, check_only)
         return
@@ -318,6 +343,7 @@ def main():
         prepare_dev_menu(art, check_only)
     prepare_build_sign(art, check_only)
     prepare_village_board(art, check_only)
+    prepare_hot_spring(art, check_only)
     print('재료 검사 통과')
     if check_only: return
     write_dev_guests(guests, guest_images)

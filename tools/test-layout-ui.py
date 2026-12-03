@@ -302,6 +302,92 @@ def check_haeba_debut(browser, url):
     ctx.close()
 
 
+def check_hot_spring(browser, url):
+    ctx = browser.new_context(viewport={"width": 1000, "height": 750}, has_touch=True,
+                              locale="ko-KR", reduced_motion="reduce")
+    ctx.route("https://fonts.googleapis.com/**", lambda route: route.abort())
+    ctx.add_init_script("Math.random = () => 0.9")
+    page = ctx.new_page()
+    now = datetime(2026, 12, 3, 12, tzinfo=timezone.utc)
+    page.clock.install(time=now)
+    page.clock.pause_at(now + timedelta(seconds=1))
+    page.goto(url + "manifest.webmanifest")
+    page.evaluate("""() => {
+        const ids=['dodoring','bami','haeba'];
+        localStorage.setItem('moonlight-inn-v1',JSON.stringify({
+            v:1, inn:2, gold:1300, wood:0, ore:0, heroes:{}, parties:[], boardBuilt:true,
+            openingCue:'', dodoringLetter:'read', discovered:ids, seen:{도도링:2,바미:2,해바:1},
+            guestWorld:{introduced:ids,items:{pebble:2,twig:2}}, nextGuest:9015000, lastSeen:Date.now(),
+            guestJournals:{haeba:{trip:{id:'observe-ants',name:'개미 관찰하기',durationMs:900000,leftMs:0,items:{},xp:0}}}
+        }));
+    }""")
+    page.goto(url + "dev/?t=12:00")
+    spring = page.locator(".hot-spring")
+    expect(spring).to_be_hidden()
+    page.get_by_role("button", name="여관 정보와 업그레이드").tap()
+    panel = page.get_by_role("dialog")
+    expect(panel).to_contain_text("2시간")
+    expect(panel).to_contain_text("온천 건설 가능")
+    panel.get_by_role("button", name="업그레이드", exact=True).tap()
+    expect(page.locator("#build-countdown")).to_contain_text("2시간")
+    page.clock.fast_forward(3600000)
+    page.reload()
+    expect(spring).to_be_hidden()
+    expect(page.locator("#build-countdown")).to_contain_text("1시간")
+    page.clock.fast_forward(3600000)
+    expect(spring).to_have_accessible_name("온천 건설")
+    spring.tap()
+    build = panel.get_by_role("button", name="건설하기", exact=False)
+    for cost in ("돌멩이 2개", "나뭇가지 2개", "골드 300"):
+        expect(build).to_contain_text(cost)
+    build.tap()
+    expect(spring).to_have_accessible_name("온천 공사 중")
+    expect(page.locator("#spring-countdown")).to_contain_text("30분")
+    page.clock.fast_forward(15*60000)
+    page.reload()
+    spring.tap()
+    expect(panel.locator("#spring-panel-time")).to_have_text("15분")
+    page.clock.fast_forward(15*60000)
+    expect(panel).to_have_accessible_name("온천 정보")
+    expect(panel.locator("#spring-occupancy")).to_have_text("0 / 1")
+    expect(panel).to_contain_text("10분당 5골드")
+    panel.get_by_role("button", name="닫기").tap()
+    page.clock.run_for(16000)
+    expect(page.locator(".guest-walk[data-arriving]")).to_have_count(1)
+    page.clock.run_for(14000)
+    bather = spring.locator(".guest-sprite")
+    expect(bather).to_have_attribute("data-sheet", "img/hot-spring/soak-haeba.webp")
+    expect(page.locator(".room-count")).to_contain_text("0 / 5")
+    expect(page.locator(".activity-label")).to_have_text("온천욕 중")
+    for width, height in [(1000,750), (1280,800), (844,390), (390,844), (320,568)]:
+        page.set_viewport_size({"width":width,"height":height})
+        page.clock.run_for(64)
+        expect(bather).to_be_in_viewport()
+        page.wait_for_function("""() => {
+            const box = sel => document.querySelector(sel).getBoundingClientRect();
+            const b=box('.village-board'), i=box('.inn'), s=box('.hot-spring'), g=box('.spring-basin .guest-sprite');
+            return b.x>=0 && b.right<i.x+i.width/2 && i.x+i.width/2<s.x && s.right<=innerWidth+1
+                && g.left>=s.left && g.right<=s.right+1 && document.body.scrollWidth<=innerWidth;
+        }""")
+    page.reload()
+    expect(bather).to_have_attribute("data-sheet", "img/hot-spring/soak-haeba.webp")
+    saved = page.evaluate("JSON.parse(localStorage.getItem('moonlight-inn-v1'))")
+    assert saved["gold"] == 0 and saved["guestWorld"]["items"] == {} and saved["hotSpringLevel"] == 1
+    stay = next(guest for guest in saved["guests"] if guest["characterId"] == "haeba")
+    page.clock.fast_forward(stay["left"]-2000)
+    page.clock.run_for(3000)
+    leaving = page.locator(f'.guest-walk[data-departing="{stay["id"]}"]')
+    expect(leaving).to_be_visible()
+    start_x = leaving.evaluate("el => parseFloat(el.style.left)")
+    assert start_x >= spring.evaluate("el => parseFloat(el.style.left)")
+    page.clock.run_for(600)
+    assert leaving.evaluate("el => parseFloat(el.style.left)") > start_x
+    expect(page.locator("#r-gold")).to_have_text("30")
+    page.clock.run_for(8000)
+    expect(leaving).to_have_count(0)
+    ctx.close()
+
+
 if __name__ == "__main__":
     root = Path(__file__).resolve().parents[1]
     with ThreadingHTTPServer(("127.0.0.1", 0), partial(QuietServer, directory=root)) as server, sync_playwright() as pw:
@@ -310,6 +396,7 @@ if __name__ == "__main__":
         url = f"http://127.0.0.1:{server.server_port}/"
         check(browser, url)
         check_haeba_debut(browser, url)
+        check_hot_spring(browser, url)
         browser.close()
         server.shutdown()
-    print("모바일 터치·도감과 가방·뉴스 스크롤·해바 첫 만남과 저장 복원 검사 통과")
+    print("모바일 터치·도감과 가방·뉴스 스크롤·해바 첫 만남·온천 건설과 입욕·저장 복원 검사 통과")

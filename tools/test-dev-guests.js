@@ -11,7 +11,7 @@ let draws = 0;
 let queuedRolls = [];
 math.random = () => { draws++; return queuedRolls.length ? queuedRolls.shift() : roll; };
 const game = new Function('Math', logic + `
-  return { GUESTS, GUEST_ADVENTURES, GUEST_ADVENTURE_RULES, GUEST_VISIT_RANK_WEIGHTS, GUEST_LEVEL_COSTS, INN_SERVICES, LODGING_SERVICE, formatTripReport, ATLAS_PLACES, visibleAtlasPlaces,
+  return { GUESTS, GUEST_ADVENTURES, GUEST_ADVENTURE_RULES, GUEST_VISIT_RANK_WEIGHTS, GUEST_LEVEL_COSTS, INN_SERVICES, LODGING_SERVICE, HOT_SPRING, startHotSpringConstruction, formatTripReport, ATLAS_PLACES, visibleAtlasPlaces,
     checkIn, spawnGuest, extraServiceChance, serviceMood, completeGuestIntroduction, startGuestTrip, occupiedRooms, upgradeInn, startBoardConstruction, BAMI_CUES, HAEBA_CUES, finishGuestDebut, advance, formatElapsedTime, formatTripTime, activitiesFor, stayActivityAt,
     nextAffinityNotice, GUEST_AFFINITY, GIFT_GRADE_WEIGHTS, GUEST_RARITIES, chooseTripGift, completeAffinityEvent, discoverPreference, updateGuestGrowth,
     start() { state = newState(); return state; },
@@ -532,6 +532,82 @@ for (const guest of [dodoring, bami]) {
     assert.equal(loaded.evolution[guest.id], stars);
     assert.equal(loaded.affinity[guest.id], hearts);
   }
+}
+
+// Pay for two independent builds, restore each clock, and open exactly one bath seat.
+{
+  let inn = finishedOpening(2);
+  inn.dodoringLetter = 'read';
+  for (const guest of [dodoring, bami, haeba]) prepareReturn(inn, guest);
+  inn.nextGuest = Number.MAX_SAFE_INTEGER;
+  inn.guestWorld.items = {pebble:2,twig:3,leaf:1};
+  inn.guestWorld.bagUnlocked = true;
+  inn.wood = inn.ore = 0;
+  inn.gold = 999;
+  assert.equal(game.upgradeInn(), false);
+  inn.gold = 1300;
+  assert.equal(game.startHotSpringConstruction(), false);
+  assert.ok(game.upgradeInn());
+  assert.deepEqual([inn.inn,inn.gold,inn.buildEnd-inn.t],[2,300,2*hour]);
+  assert.equal(game.upgradeInn(), false);
+  game.advance(hour, true);
+  inn = game.load(JSON.stringify(inn));
+  game.advance(hour-1, true);
+  assert.equal(inn.inn, 2);
+  assert.equal(game.startHotSpringConstruction(), false);
+  game.advance(1, false);
+  assert.deepEqual([inn.inn,inn.hotSpringLevel,inn.buildEnd],[3,0,0]);
+  inn.wood = inn.ore = 100;
+  for (const [gold, pebble, twig] of [[299,2,3],[300,1,3],[300,2,1]]) {
+    inn.gold=gold; Object.assign(inn.guestWorld.items,{pebble,twig});
+    assert.equal(game.startHotSpringConstruction(), false);
+    assert.deepEqual([inn.gold,inn.guestWorld.items.pebble,inn.guestWorld.items.twig],[gold,pebble,twig]);
+  }
+  inn.guestWorld.items.twig=3;
+  assert.ok(game.startHotSpringConstruction());
+  assert.deepEqual([inn.gold,inn.guestWorld.items,inn.ore,inn.wood],[0,{twig:1,leaf:1},100,100]);
+  assert.equal(inn.hotSpringBuildEnd-inn.t, 30*minute);
+  assert.equal(game.startHotSpringConstruction(), false);
+  assert.equal(game.checkIn(bami,game.HOT_SPRING), false);
+  game.advance(7*minute, true);
+  const unfinished=JSON.stringify(inn);
+  inn=game.load(unfinished);
+  game.advance(23*minute-1,true);
+  assert.equal(inn.hotSpringLevel, 0);
+  game.advance(1,false);
+  assert.deepEqual([inn.hotSpringLevel,inn.hotSpringBuildEnd,inn.boardBuilt],[1,0,false]);
+  const opened=JSON.stringify(inn);
+  for (const [minutes,fee] of [[10,5],[11,10],[60,30]]) {
+    inn=game.load(opened);
+    queuedRolls=[.25,(minutes-10+.1)/51,.99];
+    assert.ok(game.checkIn(bami,game.HOT_SPRING));
+    assert.equal(inn.guests[0].left, minutes*minute);
+    assert.equal(game.occupiedRooms(), 0);
+    assert.equal(game.checkIn(haeba,game.HOT_SPRING), false);
+    game.advance(4*minute,true);
+    inn=game.load(JSON.stringify(inn));
+    assert.equal(inn.gold, 0);
+    game.advance((minutes-4)*minute,true);
+    assert.deepEqual([inn.gold,inn.guests.length],[fee,0]);
+    inn=game.load(JSON.stringify(inn));
+    game.advance(1000,false);
+    assert.equal(inn.gold, fee);
+  }
+  inn=game.load(opened);
+  // A three-hour room stay adds its eleven-minute bath to the bill once at checkout.
+  queuedRolls=[0,.25,0,0,1.1/51,.99];
+  assert.ok(game.checkIn(haeba));
+  assert.equal(inn.guests[0].service.until, 11*minute);
+  game.advance(7*minute,true);
+  inn=game.load(JSON.stringify(inn));
+  game.advance(4*minute,true);
+  assert.deepEqual([inn.gold,inn.guests[0].serviceFees,game.occupiedRooms()],[0,10,1]);
+  game.advance(169*minute,true);
+  assert.equal(inn.gold, 108+10);
+  inn=game.load(unfinished);
+  game.advance(8*hour,true);
+  assert.deepEqual([inn.hotSpringLevel,inn.hotSpringBuildEnd,inn.gold],[1,0,0]);
+  console.log('여관 3레벨·온천 공사, 재료 차감, 입욕 정원·시간·합산 요금과 저장 복원 검사 통과');
 }
 
 game.GUEST_ADVENTURES.length = 0;
