@@ -26,15 +26,19 @@
   --body:'Gowun Dodum','Apple SD Gothic Neo','Malgun Gothic',sans-serif;
   color-scheme:dark;
 }
-*{box-sizing:border-box;margin:0;padding:0;touch-action:pan-x pan-y}
-html,body{height:100%;overflow:hidden;overscroll-behavior:none}
+*{
+  box-sizing:border-box;margin:0;padding:0;touch-action:manipulation;
+  -webkit-touch-callout:none;-webkit-user-select:none;user-select:none;
+}
+html,body{height:100%;overflow:hidden;overscroll-behavior:none;touch-action:pan-x pan-y}
 html{background:var(--menu-bg)}
 html:has(body.in-opening){background:var(--soil-edge,#413026)}
 body{
   position:relative;height:100dvh;color:var(--ink);font:15px/1.5 var(--body);-webkit-tap-highlight-color:transparent;
-  -webkit-touch-callout:none;-webkit-user-select:none;user-select:none;
 }
-img{-webkit-user-drag:none}
+/* The surrounding game control owns the tap, including on its pixel artwork. */
+img{-webkit-user-drag:none;pointer-events:none}
+#world,#top,#tabs,#opening{touch-action:none}
 /* Home Screen WebKit can report a shorter fixed viewport than the app window. */
 @media(display-mode:standalone){body{min-height:100vh}}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;text-align:inherit}
@@ -3650,15 +3654,51 @@ function tick(fromBackground=false){
 }
 function resetGame(){clearWorldGuests();state=newState();ensureParties();save();closeModal();tab='inn';render();beginOpening();}
 
-// The backup code fields use the browser's native copy and paste controls.
+// Backup code fields keep native text selection and copy/paste.
 for(const type of ['selectstart','dragstart','contextmenu','dblclick']){
   document.addEventListener(type,e=>{
     if(!e.target.closest?.('textarea'))e.preventDefault();
-  });
+  },{capture:true});
 }
+document.addEventListener('selectionchange',()=>{
+  const selection=document.getSelection();
+  if(!selection?.rangeCount||selection.isCollapsed)return;
+  const field=document.activeElement;
+  if(field instanceof HTMLTextAreaElement&&field.selectionStart!==field.selectionEnd)return;
+  selection.removeAllRanges();
+});
+
+// WebKit can decide to smart-zoom on touchend without ever sending a dblclick.
+// Leave single taps and native panning alone. A cancelled second tap still activates its game control once.
+const observeTouch={capture:true,passive:true};
+let tapStart=null,lastTap=null;
+function forgetTaps(){tapStart=null;lastTap=null;}
+function tapDistance(point,touch){return Math.hypot(touch.clientX-point.x,touch.clientY-point.y);}
+document.addEventListener('touchstart',e=>{
+  if(e.touches.length!==1||e.target.closest?.('textarea')){forgetTaps();return;}
+  const touch=e.touches[0];
+  tapStart={x:touch.clientX,y:touch.clientY,time:e.timeStamp};
+},observeTouch);
+document.addEventListener('touchmove',e=>{
+  if(tapStart&&tapDistance(tapStart,e.touches[0])>10)forgetTaps();
+},observeTouch);
+document.addEventListener('touchcancel',forgetTaps,observeTouch);
+document.addEventListener('touchend',e=>{
+  const touch=e.changedTouches[0];
+  if(!tapStart||e.touches.length||!touch||e.timeStamp-tapStart.time>450||tapDistance(tapStart,touch)>10){
+    forgetTaps();return;
+  }
+  const repeat=lastTap&&tapStart.time-lastTap.time<=400&&tapDistance(lastTap,touch)<=32;
+  tapStart=null;lastTap={x:touch.clientX,y:touch.clientY,time:e.timeStamp};
+  if(!repeat||!e.cancelable||e.defaultPrevented)return;
+  e.preventDefault();
+  const control=e.target.closest?.('button,label,[data-act],#opening');
+  if(control?.contains(document.elementFromPoint(touch.clientX,touch.clientY))&&!control.closest('[inert]'))control.click();
+},{capture:true,passive:false});
+
 // Safari sends gesture events for pinches; Chromium trackpads send Ctrl+wheel.
 for(const type of ['gesturestart','gesturechange']){
-  document.addEventListener(type,e=>e.preventDefault(),{passive:false});
+  document.addEventListener(type,e=>e.preventDefault(),{capture:true,passive:false});
 }
 document.addEventListener('wheel',e=>{
   if(e.ctrlKey)e.preventDefault();

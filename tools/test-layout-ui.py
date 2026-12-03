@@ -1,4 +1,4 @@
-"""Check collection grids, the landscape guest profile and scrolling board news."""
+"""Check mobile gestures, collection grids, guest profiles and scrolling board news."""
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -13,9 +13,53 @@ class QuietServer(SimpleHTTPRequestHandler):
         pass
 
 
+def check_touch_interactions(page):
+    text = page.locator(".book-intro p").first
+    text.scroll_into_view_if_needed()
+    page.evaluate("""() => {
+        window.tapEnds = [];
+        document.addEventListener('touchend', e => tapEnds.push(e.defaultPrevented));
+    }""")
+    x, y = text.evaluate("""el => {
+        const range = document.createRange();
+        range.setStart(el.firstChild, 0); range.setEnd(el.firstChild, 1);
+        const r = range.getBoundingClientRect();
+        return [r.x + r.width / 2, r.y + r.height / 2];
+    }""")
+    for _ in range(2):
+        page.touchscreen.tap(x, y)
+    # Some WebKit versions never send dblclick. The second touch must suppress native zoom itself.
+    assert page.evaluate("tapEnds.slice(-2)") == [False, True]
+    assert page.evaluate("visualViewport.scale") == 1
+
+    session = page.context.new_cdp_session(page)
+    for target in [text, page.locator(".book-form-art img")]:
+        target.scroll_into_view_if_needed()
+        box = target.bounding_box()
+        session.send("Input.synthesizeTapGesture", {
+            "x": x if target is text else box["x"] + box["width"] / 2,
+            "y": y if target is text else box["y"] + box["height"] / 2,
+            "duration": 800, "gestureSourceType": "touch",
+        })
+        assert page.evaluate("getSelection().isCollapsed")
+        assert target.evaluate("""el => !el.dispatchEvent(new MouseEvent('contextmenu',
+            {bubbles:true, cancelable:true}))""")
+    session.detach()
+
+    # Each of two rapid taps on an actual button must still activate it exactly once.
+    forward = page.get_by_role("button", name="다음 진화 외형")
+    forward.scroll_into_view_if_needed()
+    forward.evaluate("el => { window.formTaps = 0; el.addEventListener('click', () => formTaps++); }")
+    box = forward.bounding_box()
+    for _ in range(2):
+        page.touchscreen.tap(box["x"] + box["width"] / 2, box["y"] + box["height"] / 2)
+    expect(forward).to_be_disabled()
+    assert page.evaluate("formTaps") == 2
+
+
 def check(browser, url):
     ctx = browser.new_context(viewport={"width": 568, "height": 320}, locale="ko-KR",
-                              has_touch=True, reduced_motion="reduce")
+                              has_touch=True, is_mobile=True, reduced_motion="reduce")
     ctx.route("https://fonts.googleapis.com/**", lambda route: route.abort())
     page = ctx.new_page()
     page.goto(url + "manifest.webmanifest")
@@ -54,6 +98,7 @@ def check(browser, url):
             return box.width > 0 && box.top >= v.top && box.bottom <= v.bottom;
         });
     }""")
+    check_touch_interactions(page)
     page.get_by_role("button", name="다음 장", exact=True).tap()
     expect(page.locator(".book-name")).to_contain_text("바미")
     page.get_by_role("button", name="이전 장", exact=True).tap()
@@ -80,6 +125,14 @@ def check(browser, url):
     news.tap()
     page.get_by_role("dialog").get_by_role("button", name="닫기", exact=True).tap()
     expect(page.locator(".village-board")).to_be_focused()
+
+    page.locator('[data-tab=settings]').tap()
+    backup = page.locator("#import")
+    backup.fill("백업 코드")
+    backup.press("Control+a")
+    assert backup.evaluate("el => el.selectionEnd - el.selectionStart === el.value.length")
+    assert backup.evaluate("""el => el.dispatchEvent(new MouseEvent('contextmenu',
+        {bubbles:true, cancelable:true}))""")
     ctx.close()
 
 
@@ -91,4 +144,4 @@ if __name__ == "__main__":
         check(browser, f"http://127.0.0.1:{server.server_port}/")
         browser.close()
         server.shutdown()
-    print("도감 진열판·휴대폰 가로 상세 도감·뉴스 스크롤·닫기 검사 통과")
+    print("모바일 두 번 탭·길게 누르기·도감 진열판·가로 상세 도감·뉴스 스크롤·닫기 검사 통과")
