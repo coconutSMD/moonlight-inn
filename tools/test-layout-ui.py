@@ -57,6 +57,22 @@ def check_touch_interactions(page):
     assert page.evaluate("formTaps") == 2
 
 
+def check_board(page, entries):
+    grid = page.locator(".catalog-display").get_by_role("list")
+    expect(grid.get_by_role("listitem")).to_have_count(entries)
+    for width, height, rows in [(1000, 750, 5), (568, 320, 3)]:
+        page.set_viewport_size({"width": width, "height": height})
+        cells = grid.locator("li:visible")
+        expect(cells).to_have_count(8 * rows)
+        assert cells.evaluate_all("""els => {
+            const boxes = els.map(el => el.getBoundingClientRect());
+            return boxes[8].top > boxes[7].bottom && boxes.every((box, i) =>
+                Math.abs(box.width - box.height) < 1 &&
+                Math.abs(box.left - boxes[i % 8].left) < 1 &&
+                Math.abs(box.top - boxes[i - i % 8].top) < 1);
+        }""")
+
+
 def check(browser, url):
     ctx = browser.new_context(viewport={"width": 568, "height": 320}, locale="ko-KR",
                               has_touch=True, is_mobile=True, reduced_motion="reduce")
@@ -65,29 +81,40 @@ def check(browser, url):
     page.goto(url + "manifest.webmanifest")
     page.evaluate("""() => localStorage.setItem('moonlight-inn-v1', JSON.stringify({
         v:1, inn:2, gold:300, heroes:{}, parties:[], lastSeen:Date.now(), openingCue:'',
-        discovered:['dodoring','bami'], guestWorld:{introduced:['dodoring','bami']},
+        discovered:['dodoring','bami'], guestWorld:{introduced:['dodoring','bami'],items:{twig:3,leaf:2}},
         boardBuilt:true, dodoringLetter:'read'
     }))""")
     page.goto(url + "dev/")
+    page.locator('[data-tab=bag]').tap()
+    check_board(page, 2)
+    expect(page.locator(".bag-stack").first).to_contain_text("나뭇가지3개")
+    expect(page.locator(".bag-stack").last).to_contain_text("나뭇잎2개")
+    page.set_viewport_size({"width": 320, "height": 568})
+    assert page.locator(".bag-stack .book-reward-label").evaluate_all(
+        "names => names.every(name => name.scrollWidth <= name.clientWidth + 1)")
     page.locator('[data-tab=guide]').tap()
     for label in ["아이템", "요리"]:
         page.get_by_role("button", name=label, exact=True).tap()
-        expect(page.locator(".catalog-album")).to_be_empty()
+        check_board(page, 0)
+        expect(page.locator(".catalog-slot img")).to_have_count(0)
         page.get_by_role("button", name="도감 선택으로 돌아가기").tap()
     page.get_by_role("button", name="손님", exact=True).tap()
-    grid = page.get_by_role("list", name="등록된 손님")
-    for width, height, rows in [(1000, 750, 5), (568, 320, 3)]:
+    grid = page.locator(".book-binding").get_by_role("list", name="등록된 손님")
+    for width, height in [(1000, 750), (568, 320)]:
         page.set_viewport_size({"width": width, "height": height})
         cells = grid.locator("li:visible")
-        expect(cells).to_have_count(8 * rows)
+        expect(cells).to_have_count(8)
         expect(grid.get_by_role("button")).to_have_count(2)
         assert cells.evaluate_all("""els => {
             const boxes = els.map(el => el.getBoundingClientRect());
-            return boxes[8].top > boxes[7].bottom && boxes.every((box, i) =>
-                Math.abs(box.width - box.height) < 1 &&
-                Math.abs(box.left - boxes[i % 8].left) < 1 &&
-                Math.abs(box.top - boxes[i - i % 8].top) < 1);
+            return boxes.every((box, i) => Math.abs(box.width - box.height) < 1 &&
+                Math.abs(box.top - boxes[0].top) < 1 && (!i || box.left > boxes[i-1].right));
         }""")
+    bami = grid.get_by_role("button", name="바미 상세 도감 열기")
+    bami.tap()
+    expect(page.locator(".book-name")).to_contain_text("바미")
+    page.get_by_role("button", name="손님 격자로 돌아가기").tap()
+    expect(bami).to_be_focused()
     page.get_by_role("button", name="도도링 상세 도감 열기").tap()
     expect(page.locator(".book-name")).to_contain_text("도도링")
     page.evaluate("document.fonts.ready")
@@ -144,4 +171,4 @@ if __name__ == "__main__":
         check(browser, f"http://127.0.0.1:{server.server_port}/")
         browser.close()
         server.shutdown()
-    print("모바일 두 번 탭·길게 누르기·도감 진열판·가로 상세 도감·뉴스 스크롤·닫기 검사 통과")
+    print("모바일 터치·양피지 손님 도감·아이템/요리/가방 격자·뉴스 스크롤 검사 통과")
