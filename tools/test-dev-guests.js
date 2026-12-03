@@ -51,6 +51,8 @@ function prepareReturn(state, guest, leftMs = 0) {
 }
 
 const opening = game.start();
+assert.equal(opening.guestWorld.bagUnlocked,false);
+assert.equal(opening.guestWorld.relicsUnlocked,false);
 assert.deepEqual(opening.guestLevels, { dodoring: 1, bami: 1 });
 assert.deepEqual(opening.affinity, { dodoring: 1, bami: 1 });
 assert.deepEqual(opening.evolution, { dodoring: 1, bami: 1 });
@@ -1477,12 +1479,26 @@ for(const visit of [30,31]){
   assert.equal(visits.seen[dodoring.name],visit);
   const gift=visit===31;
   assert.deepEqual(visits.guestWorld.items,gift?{twig:1}:{});
+  assert.equal(visits.guestWorld.bagUnlocked,gift);
+  assert.equal(visits.guestWorld.relicsUnlocked,false);
   assert.equal(visits.guestJournals.dodoring.recent[0].gift,gift?'twig':undefined);
   assert.deepEqual(visits.guestJournals.dodoring.items,{twig:gift?4:5,gold:100,leaf:12});
   visits=load(visits);
   assert.equal(game.checkIn(dodoring),false);
   game.advance(visits.guests[0].left,true);
 }
+// Once opened, using the last ordinary item keeps the bag. An old recorded gift proves receipt too.
+visits.guestWorld.items={};
+assert.equal(load(visits).guestWorld.bagUnlocked,true);
+delete visits.guestWorld.bagUnlocked;
+assert.equal(load(visits).guestWorld.bagUnlocked,true);
+const oldInventory=hotel();
+delete oldInventory.guestWorld.bagUnlocked;
+oldInventory.guestWorld.items={gold:30,twig:0};
+oldInventory.guestJournals.dodoring.items={twig:2};
+assert.equal(load(oldInventory).guestWorld.bagUnlocked,false);
+oldInventory.guestWorld.items.leaf=1;
+assert.equal(load(oldInventory).guestWorld.bagUnlocked,true);
 
 // Save upgrades restore exactly one relic per eligible guest; the same relic gains its stars.
 let bonds=hotel();
@@ -1491,6 +1507,8 @@ bonds.seen[bami.name]=70;
 delete bonds.guestWorld.relics;
 bonds=load(bonds);
 assert.deepEqual(bonds.guestWorld.relics,{dodoring:1,bami:2});
+assert.equal(bonds.guestWorld.relicsUnlocked,true);
+assert.equal(bonds.guestWorld.bagUnlocked,false);
 bonds.seen[dodoring.name]=100;
 bonds.guestWorld.items['test-keepsake']=1;
 bonds=load(bonds);
@@ -1517,6 +1535,7 @@ assert.equal(game.completeAffinityEvent(dodoring,3),third);
 scene=load(scene);
 game.completeAffinityEvent(dodoring,3);
 assert.deepEqual(scene.guestWorld.items,{'event-token':2});
+assert.equal(scene.guestWorld.bagUnlocked,true);
 assert.equal(scene.guestWorld.itemGrades['event-token'],'희귀');
 assert.equal(scene.guestWorld.itemNames['event-token'],'표식');
 assert.equal(scene.seen[third.name],1);

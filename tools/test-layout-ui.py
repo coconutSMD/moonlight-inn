@@ -85,6 +85,8 @@ def check(browser, url):
         boardBuilt:true, dodoringLetter:'read'
     }))""")
     page.goto(url + "dev/")
+    expect(page.locator('#tabs [data-tab=relic]')).to_have_text("???")
+    expect(page.locator('#tabs [data-tab=relic]')).to_be_disabled()
     page.locator('[data-tab=bag]').tap()
     check_board(page, 2)
     expect(page.locator(".bag-stack").first).to_contain_text("나뭇가지3개")
@@ -195,6 +197,10 @@ def check(browser, url):
         guestWorld:{introduced:['dodoring']}, seen:{도도링:2}, dodoringLetter:'read', lastSeen:Date.now()
     }))""")
     page.goto(url + "dev/")
+    for tab in ["bag", "relic"]:
+        locked = page.locator(f'#tabs [data-tab={tab}]')
+        expect(locked).to_have_accessible_name("???")
+        expect(locked).to_be_disabled()
     page.locator('[data-tab=guide]').tap()
     page.get_by_role("button", name="손님", exact=True).tap()
     gallery = page.get_by_role("list", name="손님 명함")
@@ -202,6 +208,31 @@ def check(browser, url):
     expect(gallery.get_by_role("button", name="바미 상세 도감 열기")).to_have_count(0)
     assert "바미" not in gallery.inner_html() and "bami" not in gallery.inner_html()
     early.close()
+
+    # Returning players who earned a relic before tabs were gated can open it without owning any bag items.
+    collector = browser.new_context(locale="ko-KR", has_touch=True)
+    page = collector.new_page()
+    page.goto(url + "manifest.webmanifest")
+    page.evaluate("""() => localStorage.setItem('moonlight-inn-v1', JSON.stringify({
+        v:1, inn:2, heroes:{}, parties:[], openingCue:'', discovered:['dodoring','bami'],
+        guestWorld:{introduced:['dodoring','bami']}, seen:{도도링:70,바미:1}, affinity:{dodoring:4},
+        affinityNotices:[], nextGuest:1e9, dodoringLetter:'read', lastSeen:Date.now()
+    }))""")
+    page.goto(url + "dev/")
+    expect(page.locator('#tabs [data-tab=bag]')).to_be_disabled()
+    relics = page.get_by_role("button", name="유물", exact=True)
+    relics.tap()
+    expect(relics).to_have_attribute("aria-current", "page")
+    expect(page.get_by_role("heading", name="유물", exact=True)).to_be_visible()
+    owned = page.get_by_title("도도링의 유물 · 2성")
+    expect(owned.locator(".relic-art img")).to_be_visible()
+    expect(owned.get_by_role("img", name="유물 2성")).to_have_text("★★☆")
+    expect(page.locator(".relic-unfound")).to_have_text("???")
+    assert "바미" not in page.locator(".relic-collection").inner_html()
+    page.reload()
+    expect(relics).to_be_enabled()
+    expect(page.locator('#tabs [data-tab=bag]')).to_be_disabled()
+    collector.close()
 
 
 if __name__ == "__main__":

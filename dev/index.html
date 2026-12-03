@@ -181,11 +181,12 @@ body.page #top{background:#18110c;border-bottom:3px solid #6a4528}
 #tabs button span{background-position-y:50%;font-size:0}
 #tabs button[aria-current="page"] span{background-position-y:100%}
 #tabs button[data-tab="bag"] i{background:url(img/menu/bag.webp) center / 84% 84% no-repeat}
-#tabs button:where([data-tab="bag"]) span{
+#tabs button[data-tab="relic"] i{background-position:0 0}
+#tabs button:where([data-tab="bag"],[data-tab="relic"]) span{
   display:grid;place-items:center;background:none;
   font:500 calc(var(--menu-sprite)*.45)/1 Paperlogy,sans-serif;color:#f7dfb5;
 }
-#tabs button[data-tab="bag"][aria-current="page"] span{color:#392212}
+#tabs button:is([data-tab="bag"],[data-tab="relic"])[aria-current="page"] span{color:#392212}
 @media(max-width:600px) and (orientation:portrait), (max-width:480px){
   #tabs{--menu-sprite:32px;padding-inline:max(8px,env(safe-area-inset-left),env(safe-area-inset-right))}
   #tabs button{flex-direction:column;gap:0}
@@ -854,13 +855,23 @@ body.page #view.reading{
 .bag-stack{position:absolute;inset:2px;container-type:inline-size;color:#503820;text-align:center}
 .bag-stack .book-reward{display:grid;grid-template-rows:minmax(0,1fr) auto;justify-items:center;gap:0;width:100%;height:100%}
 .bag-stack .book-reward-icon{width:84%;height:100%;margin:0}
-.bag-relic .relic-seal{display:grid;place-items:center;color:#855a22}
-.bag-relic .relic-seal svg{width:65%;height:65%;fill:#c18a3b}
 .bag-stack .book-reward-label{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:600 clamp(10px,19cqi,14px)/1.2 var(--book-ui)}
 .bag-count{
   position:absolute;top:0;right:0;max-width:100%;padding:1px 3px;border-radius:2px;
   background:#513a28;color:#fff0cf;font:600 clamp(9px,15cqi,12px)/1.15 var(--book-ui);font-variant-numeric:tabular-nums;overflow-wrap:anywhere;
 }
+.relic-tile{position:absolute;inset:3px;display:grid;grid-template-rows:minmax(0,1fr) auto auto;justify-items:center;
+  container-type:inline-size;color:#503820;text-align:center}
+.relic-art{position:relative;display:inline-block;align-self:center;height:100%;max-width:100%;min-height:0;aspect-ratio:1;vertical-align:middle}
+.relic-art>img,.relic-art .relic-donor img{width:100%;height:100%;object-fit:contain;image-rendering:pixelated}
+.relic-mark{position:absolute;inset:0;background:url(img/menu/tabs.webp) 0 0 / 500% 300% no-repeat;image-rendering:pixelated}
+.relic-donor{position:absolute;bottom:0;right:-4%;width:49%;aspect-ratio:1;display:grid;place-items:center;border:1px solid #815936;
+  border-radius:50%;background:#f4e3be;box-shadow:0 1px 1px #65432266}
+.relic-tile strong{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:700 clamp(10px,15cqi,14px)/1.25 var(--book-serif)}
+.relic-tile .book-relic-stars{font:clamp(11px,18cqi,16px)/1.1 Georgia,serif;letter-spacing:.06em}
+.relic-unfound{color:#876b46;font:italic 17px/1 Georgia,serif;letter-spacing:.12em}
+.book-owned-relic{display:inline-flex;align-items:center;gap:.4em}
+.book-owned-relic .relic-art{height:2em;flex:none}
 .guest-card-page.catalog-display{
   --card-min:clamp(128px,16vw,160px);--card-gap:clamp(6px,.8vw,10px);
   width:min(100%,1440px);margin:0 auto auto;padding:clamp(5px,1.2vmin,12px);
@@ -882,6 +893,8 @@ body.page #view.reading{
 .field-locked span{position:relative;margin-bottom:var(--card-gap);font:italic clamp(20px,3.5vw,30px)/1 Georgia,serif;letter-spacing:.12em}
 .book-empty-guests{padding:24px 12px 30px;text-align:center;color:#634b34}
 @media(max-width:600px) and (orientation:portrait){
+  .relic-collection .catalog-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .relic-collection .catalog-spare:nth-child(n+21){display:none}
   .catalog-book{padding-bottom:25px}
   .catalog-choices{grid-template-columns:1fr;gap:13px}
   .catalog-choice{flex-direction:row;justify-content:flex-start;gap:14px;padding:10px 14px}
@@ -905,8 +918,13 @@ body.page #view.reading{
   .catalog-choice-label{padding-top:5px;font-size:18px}
   .guest-card-page.catalog-display{--card-min:clamp(112px,16vw,160px);padding-block:4px}
   .catalog-display{--board-ratio:2.66667;padding:4px 6px 8px}
+  .relic-collection.catalog-display{width:min(100%,752px)}
   .catalog-display .book-cover{border-width:7px 9px 9px}
   .catalog-spare:nth-child(n+25){display:none}
+}
+@media(max-width:600px) and (orientation:landscape){
+  .relic-collection .catalog-grid{grid-template-columns:repeat(6,minmax(0,1fr))}
+  .relic-collection .catalog-spare:nth-child(n+19){display:none}
 }
 @container(max-width:240px){
   .book-page-head,.book-folio{gap:4px}
@@ -1619,7 +1637,10 @@ function guestWorldFrom(saved){
   for(const {id} of GUESTS){
     if(countOf(saved?.relics?.[id]))relics[id]=Math.min(3,saved.relics[id]);
   }
-  return {waiting,introduced:savedKeys(saved?.introduced),unlocks:savedKeys(saved?.unlocks),invitations:savedKeys(saved?.invitations),items,itemNames,itemGrades,relics};
+  const bagUnlocked=saved?.bagUnlocked===true||Object.keys(items).some(id=>id!=='gold');
+  const relicsUnlocked=saved?.relicsUnlocked===true||Object.keys(relics).length>0;
+  return {waiting,introduced:savedKeys(saved?.introduced),unlocks:savedKeys(saved?.unlocks),invitations:savedKeys(saved?.invitations),
+    items,itemNames,itemGrades,relics,bagUnlocked,relicsUnlocked};
 }
 function hasMetGuest(s,guest){return s.guestWorld.introduced.includes(guest.id)&&s.discovered.includes(guest.id);}
 function occupiedRooms(s=state){return s.guests.filter(stay=>stay.kind!=='service').length;}
@@ -1750,7 +1771,10 @@ function updateGuestGrowth(s,guest){
   s.evolution[guest.id]=stars;
   if(hasMetGuest(s,guest)){
     const relicStars=s.affinity[guest.id]-2;
-    if(relicStars>0)s.guestWorld.relics[guest.id]=Math.max(s.guestWorld.relics[guest.id]||0,relicStars);
+    if(relicStars>0){
+      s.guestWorld.relics[guest.id]=Math.max(s.guestWorld.relics[guest.id]||0,relicStars);
+      s.guestWorld.relicsUnlocked=true;
+    }
     const known=s.guestJournals[guest.id].known;
     if(guest.adventureRank!=='F'&&guest.skill?.name&&!known.includes('skill')&&(!guest.skill.when||guest.skill.when(s,guest)))known.push('skill');
   }
@@ -1774,8 +1798,10 @@ function nextAffinityNotice(s){
   });
 }
 function givePlayerItem(id,name,amount,grade){
+  if(!countOf(amount))return;
   const world=state.guestWorld;
   world.items[id]=(world.items[id]||0)+amount;
+  if(id!=='gold')world.bagUnlocked=true;
   if(name)world.itemNames[id]=name;
   if(GUEST_RARITIES.has(grade))world.itemGrades[id]=grade;
   if(id===GUEST_AFFINITY.finalItemId)for(const guest of GUESTS)updateGuestGrowth(state,guest);
@@ -2392,6 +2418,8 @@ function normalize(s){
   const oldOpeningComplete=!Object.hasOwn(s.guestWorld||{},'introduced')&&s.discovered.includes('dodoring')&&
     (s.openingCue===''||(s.openingCue==null&&s.seen?.['도도링']>0));
   s.guestWorld=guestWorldFrom(s.guestWorld);
+  // A past handover is also proof of acquisition in an older save with an empty bag.
+  if(!s.guestWorld.bagUnlocked)s.guestWorld.bagUnlocked=Object.values(s.guestJournals).some(j=>j.recent.some(trip=>trip.gift));
   if(oldOpeningComplete)s.guestWorld.introduced.push('dodoring');
   restoreVisitAffinity(s);
   // Older saves may still be on the second part of the quiet beat by the tent.
@@ -2535,7 +2563,24 @@ const ICO={
  ore:'<svg viewBox="0 0 16 16"><path d="M8 1l6 5-3 8H5L2 6z" fill="#7fb7d9"/><path d="M2 6h12M8 1l-2 5 2 8 2-8z" stroke="#d9efff" stroke-width=".8" fill="none"/></svg>'
 };
 // Same column order as the pixel-art sheet. Rows are icons, light titles, dark titles.
-const TABS=[['bag','가방'],['guide','도감'],['inn','여관'],[null,'???'],['settings','설정']];
+const TABS=[['bag','가방'],['guide','도감'],['inn','여관'],['relic','유물'],['settings','설정']];
+function tabUnlocked(id){
+  if(id==='bag')return state.guestWorld.bagUnlocked;
+  if(id==='relic')return state.guestWorld.relicsUnlocked;
+  return true;
+}
+function syncTabs(){
+  const buttons=$('#tabs').children;
+  TABS.forEach(([id,label],index)=>{
+    const button=buttons[index],locked=!tabUnlocked(id);
+    if(!button.hasChildNodes()||button.disabled!==locked){
+      button.disabled=locked;
+      button.innerHTML=locked?'???':'<i aria-hidden="true"></i><span>'+label+'</span>';
+    }
+    const current=tab===id?'page':'false';
+    if(button.getAttribute('aria-current')!==current)button.setAttribute('aria-current',current);
+  });
+}
 
 /* ---- pixel sprite: 16x20 grid, gear changes with tier ---- */
 const SIL={skin:'#0d1226',hair:'#0d1226',style:0,outfit:'#0d1226',trim:'#0d1226',weapon:'none',cape:'#0d1226'};
@@ -3160,21 +3205,13 @@ function guestFieldEntry(g,linkToBook=false){
 function registeredGuests(){return GUESTS.filter(g=>state.discovered.includes(g.id));}
 function viewBag(){
   const rewards=GUEST_ADVENTURES.flatMap(route=>Object.values(route.loot||{}).flat());
-  const tiles=Object.entries(state.guestWorld.items).map(([id,count])=>{
+  const tiles=Object.entries(state.guestWorld.items).filter(([,count])=>count>0).map(([id,count])=>{
     const item=rewards.find(candidate=>candidate.id===id);
     const name=state.guestWorld.itemNames[id]||item?.name||RES_N[id]||id,amount=count.toLocaleString('ko-KR');
     const grade=state.guestWorld.itemGrades[id];
     return '<div class="bag-stack" title="'+esc(name+(grade?' ('+grade+')':'')+' '+amount+'개')+'">'+rewardLabel(name,id)
       +'<b class="bag-count">'+amount+'<span class="book-sr">개</span></b></div>';
   });
-  for(const guest of registeredGuests()){
-    const stars=state.guestWorld.relics[guest.id];
-    if(!stars)continue;
-    const name=guest.relic?.name||guest.name+'의 유물';
-    tiles.push('<div class="bag-stack bag-relic" title="'+esc(name+' · '+stars+'성')+'"><span class="book-reward">'
-      +'<span class="book-reward-icon relic-seal" aria-hidden="true">'+bookIcon('star',true)+'</span><span class="book-reward-label">'+esc(name)
-      +'</span></span><b class="bag-count">'+stars+'성</b></div>');
-  }
   return catalogBoard(bookHeading('가방'),tiles.length?'가방 속 아이템':'가방이 비어 있어요.',tiles);
 }
 /* Guestbook navigation is local to the guide tab. Discoveries and ratings come from the save. */
@@ -3212,7 +3249,7 @@ function guideChoices(){
     +catalogImage(section.icon)+'<span class="catalog-choice-label">'+section.name+bookIcon('right')+'</span></button>');
   return '<nav class="catalog-sheet catalog-choices" aria-label="도감 선택">'+buttons.join('')+'</nav>';
 }
-function catalogBoard(heading,label,tiles){
+function catalogBoard(heading,label,tiles,boardClass=''){
   const columns=8,filledEnd=columns*Math.ceil(tiles.length/columns);
   const slots=tiles.map(tile=>'<li class="catalog-slot">'+tile+'</li>');
   for(let i=slots.length;i<Math.max(5*columns,filledEnd);i++){
@@ -3220,7 +3257,7 @@ function catalogBoard(heading,label,tiles){
     const spare=i>=filledEnd?' catalog-spare':'';
     slots.push('<li class="catalog-slot'+spare+'" aria-hidden="true"></li>');
   }
-  return '<section class="guestbook catalog-display" aria-labelledby="book-title"><div class="book-cover">'+heading
+  return '<section class="guestbook catalog-display '+boardClass+'" aria-labelledby="book-title"><div class="book-cover">'+heading
     +'<div class="catalog-album"><ul class="catalog-grid" aria-label="'+esc(label)+'">'+slots.join('')+'</ul></div></div></section>';
 }
 function guestCardPage(){
@@ -3337,11 +3374,22 @@ function eventDetails(event){
   return [event.item?rewardLabel(event.item.name||event.item.id,event.item.id)+' '+(event.item.amount??1)+'개':null,
     companion?esc(companion.name)+' 동행':null,event.staffRequest?'직원 지원':null].filter(Boolean).join(' · ');
 }
+function relicName(guest){return guest.relic?.name||guest.name+'의 유물';}
+function relicArt(guest,stars){
+  const src=guest.relic?.images?.[stars]||guest.relic?.image;
+  const portrait=WORLD.guests[guest.id]?.front?.src;
+  const art=src?'<img src="'+esc(src)+'" alt="" draggable="false">':'<i class="relic-mark"></i>'
+    +(portrait?'<span class="relic-donor">'+bookPortrait(guest,'')+'</span>':'');
+  return '<span class="relic-art" aria-hidden="true">'+art+'</span>';
+}
+function relicStars(stars){
+  return '<span class="book-relic-stars" role="img" aria-label="유물 '+stars+'성">'+'★'.repeat(stars)+'☆'.repeat(3-stars)+'</span>';
+}
 function bookBonds(guest){
   const known=state.guestJournals[guest.id].known,stars=state.guestWorld.relics[guest.id];
   const row=(label,value)=>'<div><dt>'+label+'</dt><dd>'+value+'</dd></div>';
-  const relic=stars?'<span class="book-relic-stars" aria-label="유물 '+stars+'성">'+'★'.repeat(stars)+'☆'.repeat(3-stars)
-    +'</span> '+esc(guest.relic?.name||'???')+(guest.relic?.description?'<small>'+esc(guest.relic.description)+'</small>':''):'???';
+  const relic=stars?'<span class="book-owned-relic">'+relicArt(guest,stars)+relicStars(stars)+' '+esc(relicName(guest))+'</span>'
+    +(guest.relic?.description?'<small>'+esc(guest.relic.description)+'</small>':''):'???';
   let facts=row('모험가 등급',esc(guest.adventureRank||'???'))+row('첫 만남',esc(guest.guide.unlock||'???'))+row('고유 유물',relic);
   if(guest.adventureRank!=='F'){
     const skill=known.includes('skill')?guest.skill:null;
@@ -3474,10 +3522,14 @@ function heroModal(id){
    +'<div><div class="mut" style="margin-bottom:6px">외형 단계 — 지금은 「'+TIER_N[t]+'」</div><div class="look">'+look+'</div></div></div>');
 }
 function viewRelic(){
-  const cards=RELICS.map(r=>{const has=state.relics.indexOf(r.id)>=0;
-    const ic='<svg viewBox="0 0 28 28"><path d="M7 6h14l4 6-11 12L3 12z" fill="'+(has?gcol(r.g):'#0d1226')+'" opacity="'+(has?'.9':'1')+'"/><path d="M3 12h22M10 6l4 18M18 6l-4 18" stroke="#111729" stroke-width="1" fill="none" opacity=".5"/></svg>';
-    return '<div class="relic'+(has?'':' lock')+'" style="--gc:'+gcol(r.g)+'">'+ic+'<b>'+(has?r.name:'???')+'</b><span class="mut">'+(has?r.d:GRADE_N[r.g]+' 등급 유물')+'</span></div>';}).join('');
-  return '<section class="card"><div class="row"><h2>유물</h2><span class="mut">'+state.relics.length+' / '+RELICS.length+'</span></div><p class="mut">모험과 귀한 손님에게서 얻는 유물은 가지고만 있어도 여관에 효과가 생겨요. 위험한 지역일수록 좋은 유물이 잘 나와요.</p></section><div class="rgrid">'+cards+'</div>';
+  const tiles=GUESTS.map(guest=>{
+    const stars=state.guestWorld.relics[guest.id];
+    if(!stars)return '<span class="relic-unfound" aria-label="미획득 유물">???</span>';
+    const name=relicName(guest);
+    return '<div class="relic-tile" title="'+esc(name+' · '+stars+'성')+'">'+relicArt(guest,stars)
+      +'<strong>'+esc(name)+'</strong>'+relicStars(stars)+'</div>';
+  });
+  return catalogBoard(bookHeading('유물'),'손님의 고유 유물',tiles,'relic-collection');
 }
 function viewLog(){
   const st=state.stats;
@@ -3539,6 +3591,7 @@ function closeModal(acknowledge=false){
       if(acknowledge){
         const guest=GUESTS.find(g=>g.id===greeting.dataset.guest);
         const companion=completeAffinityEvent(guest,Number(greeting.dataset.hearts));
+        syncTabs();
         save(lastTick);
         if(companion&&W)playGuestWalks([companionWalk(companion,false)]);
       }
@@ -3646,7 +3699,7 @@ function awayModal(a){
 /* ---- render / tick ---- */
 let tab='inn',lastSig='';
 function sigOf(){
-  if(tab==='bag')return JSON.stringify([state.guestWorld.items,state.guestWorld.relics]);
+  if(tab==='bag')return JSON.stringify(state.guestWorld.items);
   if(tab==='inn'){const c=innCost(state.inn);return [state.inn,occupiedRooms(),state.guests.map(g=>g.id).join(','),state.gold>=c.gold,state.wood>=c.wood,state.ore>=c.ore].join('|');}
   if(tab==='quest')return state.inn+'|'+state.parties.map(p=>[p.running,p.members.join(','),p.zone,p.auto,p.last?p.last.t:0].join(':')).join('|');
   if(tab==='guide'){
@@ -3654,13 +3707,14 @@ function sigOf(){
     const journal=book?state.guestJournals[book.guestId]:null;
     return JSON.stringify([state.discovered.map(id=>[id,state.guestLevels[id],state.evolution[id],state.affinity[id]]),journal?.known,journal?.recent]);
   }
-  if(tab==='relic')return state.relics.length;
+  if(tab==='relic')return JSON.stringify(state.guestWorld.relics);
   if(tab==='settings')return 'settings';
   return state.log.length+'|'+(state.log[0]?state.log[0].t:0);
 }
 function render(){
   const view=$('#view');
-  view.classList.toggle('reading',tab==='guide'||tab==='bag');
+  if(!tabUnlocked(tab))tab='inn';
+  view.classList.toggle('reading',tab==='guide'||tab==='bag'||tab==='relic');
   if(tab==='guide'&&book){
     if(!view.querySelector('.guest-records'))view.innerHTML=bookShell();
     drawBook();
@@ -3668,10 +3722,10 @@ function render(){
   document.body.classList.toggle('home',tab==='inn');document.body.classList.toggle('page',tab!=='inn');
   setInnArt();
   lastSig=sigOf();
-  document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-current',b.dataset.tab===tab?'page':'false'));
   updateDyn();
 }
 function updateDyn(){
+  syncTabs();
   const atlas=$('#layer .board-map');if(atlas)syncAtlasPlaces(atlas);
   if(W){
     updateWorldGuests();
@@ -3741,7 +3795,7 @@ function gust(){
   g.classList.remove('gust');void g.offsetWidth;g.classList.add('gust');
 }
 function setTab(t){
-  if(!t||!TABS.some(([id])=>id===t))return;
+  if(!t||!TABS.some(([id])=>id===t)||!tabUnlocked(t))return;
   guideSection='';book=null;tab=t;render();$('#view').scrollTop=0;
 }
 function cyclesForWalk(distance,size){return Math.max(1,Math.round(distance/(size*.66)))+.5;}
@@ -4318,8 +4372,8 @@ function start(){
   state=s||newState();ensureParties();
   $('#app-version').textContent='v'+GAME_VERSION;
   $('#res').innerHTML='<span class="chip" title="'+RES_N.gold+'"><span class="book-sr">보유 골드 </span>'+ICO.gold+'<span id="r-gold">0</span></span>';
-  $('#tabs').innerHTML=TABS.map(([id,label],column)=>
-    !id?'<button type="button" disabled>'+label+'</button>':'<button type="button" data-tab="'+id+'" style="--menu-x:'+column*25+'%"><i aria-hidden="true"></i><span>'+label+'</span></button>'
+  $('#tabs').innerHTML=TABS.map(([id],column)=>
+    '<button type="button" data-tab="'+id+'" style="--menu-x:'+column*25+'%"></button>'
   ).join('');
   const away=Date.now()-(state.lastSeen||Date.now());
   lastTick=Date.now();
