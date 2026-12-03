@@ -373,7 +373,10 @@ const dodoringActivities = game.activitiesFor(dodoring.id);
 assert.deepEqual(dodoringActivities.filter(line => !common.includes(line)), [
   '기사 제목 고민 중', '수첩에 소문 적는 중', '귀에 꽂은 연필 찾는 중', '명함 모서리 펴는 중', '인터뷰 질문 고르는 중'
 ]);
-for (const guest of [dodoring, bami]) {
+assert.deepEqual(game.activitiesFor(haeba.id), [
+  ...common, '씨앗 봉투에 이름 적는 중', '물뿌리개 닦는 중', '오늘 주운 씨앗을 분류하는 중'
+]);
+for (const guest of [dodoring, bami, haeba]) {
   const activities = game.activitiesFor(guest.id);
   const stay = { characterId: guest.id, seed: activities.length - 1 };
   for (const elapsed of [0, 5000, 5 * minute - 1]) {
