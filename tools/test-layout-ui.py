@@ -105,8 +105,8 @@ def check(browser, url):
     guests = page.get_by_role("button", name="손님", exact=True)
     guests.tap()
     gallery = page.get_by_role("list", name="손님 명함")
-    expect(gallery.get_by_label("아직 만나지 않은 손님")).to_have_text("???")
-    assert "해바" not in gallery.inner_html() and "haeba" not in gallery.inner_html()
+    expect(gallery.get_by_label("아직 만나지 않은 손님")).to_have_text(["???", "???"])
+    assert all(name not in gallery.inner_html() for name in ["해바", "haeba", "푸루", "puru"])
     cards = gallery.get_by_role("listitem").filter(has=page.get_by_role("heading"))
     expect(cards).to_have_count(2)
     for card, name in zip(cards.all(), ["도도링", "바미"]):
@@ -208,9 +208,9 @@ def check(browser, url):
     page.locator('[data-tab=guide]').tap()
     page.get_by_role("button", name="손님", exact=True).tap()
     gallery = page.get_by_role("list", name="손님 명함")
-    expect(gallery.get_by_label("아직 만나지 않은 손님")).to_have_text(["???", "???"])
+    expect(gallery.get_by_label("아직 만나지 않은 손님")).to_have_text(["???"] * 3)
     expect(gallery.get_by_role("button", name="바미 상세 도감 열기")).to_have_count(0)
-    assert all(name not in gallery.inner_html() for name in ["바미", "bami", "해바", "haeba"])
+    assert all(name not in gallery.inner_html() for name in ["바미", "bami", "해바", "haeba", "푸루", "puru"])
     early.close()
 
     # Returning players who earned a relic before tabs were gated can open it without owning any bag items.
@@ -231,8 +231,8 @@ def check(browser, url):
     owned = page.get_by_title("도도링의 유물 · 2성")
     expect(owned.locator(".relic-art img")).to_be_visible()
     expect(owned.get_by_role("img", name="유물 2성")).to_have_text("★★☆")
-    expect(page.locator(".relic-unfound")).to_have_text(["???", "???"])
-    assert all(name not in page.locator(".relic-collection").inner_html() for name in ["바미", "해바"])
+    expect(page.locator(".relic-unfound")).to_have_text(["???"] * 3)
+    assert all(name not in page.locator(".relic-collection").inner_html() for name in ["바미", "해바", "푸루"])
     page.reload()
     expect(relics).to_be_enabled()
     expect(page.locator('#tabs [data-tab=bag]')).to_be_disabled()

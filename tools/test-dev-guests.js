@@ -21,7 +21,10 @@ const game = new Function('Math', logic + `
 const dodoring = game.GUESTS.find(g => g.id === 'dodoring');
 const bami = game.GUESTS.find(g => g.id === 'bami');
 const haeba = game.GUESTS.find(g => g.id === 'haeba');
-const initialGuestStats = { dodoring: 1, bami: 1, haeba: 1 };
+const puru = game.GUESTS.find(g => g.id === 'puru');
+const initialGuestStats = { dodoring: 1, bami: 1, haeba: 1, puru: 1 };
+assert.equal(puru.number, 4);
+assert.equal(puru.name, '푸루');
 assert.equal(dodoring.number, 1);
 assert.equal(bami.number, 2);
 assert.equal(haeba.number, 3);
@@ -61,8 +64,11 @@ function prepareReturn(state, guest, leftMs = 0) {
   state.guestJournals[guest.id].trip = { id: 'test-return', name: '검사용 여정', durationMs: minute, leftMs, xp: 0, items: {} };
 }
 
-// Art registration alone never introduces the third guest or starts a trip.
+// Registering artwork alone does not introduce a guest or start a trip.
 const beforeHaebaDebut = finishedOpening(2);
+game.startGuestTrip(puru);
+assert.equal(beforeHaebaDebut.guestJournals.puru.trip, null);
+assert.equal(game.checkIn(puru, game.LODGING_SERVICE, true), false);
 game.startGuestTrip(haeba);
 assert.equal(beforeHaebaDebut.guestJournals.haeba.trip, null);
 assert.equal(game.checkIn(haeba, game.LODGING_SERVICE, true), false);
