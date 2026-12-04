@@ -379,7 +379,7 @@ ul.plain li::before{content:"·";color:var(--lantern);margin-right:7px}
 .system-copy .plain{margin:10px 0 0}
 .system-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:10px;padding:18px 20px}
 .inn-close{width:44px;height:44px;text-align:center;font:27px/1 sans-serif;color:#ebc995}
-.village-dialog .sheet{width:min(100%,652px);border:solid transparent;border-width:clamp(21px,3.5vw,32px) 14px 15px;border-image:url(img/village/frame.webp) 31 16 18 fill / 1 / 0 stretch;background:none;border-radius:0;box-shadow:none}
+:is(.village-dialog,.preference-guide) .sheet{width:min(100%,652px);border:solid transparent;border-width:clamp(21px,3.5vw,32px) 14px 15px;border-image:url(img/village/frame.webp) 31 16 18 fill / 1 / 0 stretch;background:none;border-radius:0;box-shadow:none}
 button.back{width:100%;height:100%}
 .village-dialog header{gap:8px;background:none;box-shadow:0 1px #966e4080}
 .village-dialog h2{flex:1}
@@ -443,6 +443,31 @@ button.back{width:100%;height:100%}
 .board-paper p{text-wrap:pretty}
 .board-services>div{display:flex;align-items:baseline;justify-content:space-between;gap:16px}
 .board-services dd{color:#5e5834}
+.preference-guide .sheet{display:flex;flex-direction:column;gap:0}
+.preference-guide header{flex:none;justify-content:center;padding:3px 8px 9px;background:none;box-shadow:none;text-align:center}
+.preference-guide header h2{font-size:clamp(22px,4vw,31px)}
+.preference-pages{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:8px 12px 10px}
+.preference-note{position:relative;display:flex;flex-direction:column;gap:10px;align-items:stretch;margin:0;padding:12px 12px 14px;background:#f1dfb6 url(img/guestbook/paper.webp) center/300px;border:1px solid #bc9f73;box-shadow:0 3px 3px #1c100ca1;color:#4b301e}
+.preference-note::before{content:"";position:absolute;z-index:1;top:-4px;left:calc(50% - 5px);width:10px;height:10px;border:1px solid #5c381c;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffe2a3,#aa7134 56%,#57351f);box-shadow:0 2px 2px #39291288}
+.preference-note img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;border:1px solid #a2845b}
+.preference-note figcaption{margin:auto 0;font:500 clamp(15px,2vw,19px)/1.45 Paperlogy,sans-serif;word-break:break-all;line-break:strict;overflow-wrap:anywhere;text-wrap:wrap}
+.preference-guide footer{flex:none;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;padding:4px 12px;color:#f6dfad;font:500 14px/1.2 Paperlogy,sans-serif;font-variant-numeric:tabular-nums}
+.preference-guide footer button{min-height:44px;min-width:70px;padding:5px 14px;color:#ffe8bc;font:20px/1.1 SignHeading,sans-serif}
+.preference-guide footer .pref-back{justify-self:start}
+.preference-guide footer .pref-next{justify-self:end;border-image:url(img/menu/frame.webp) 18 24 fill / 8px 12px stretch}
+@media(max-width:550px) and (orientation:portrait){
+  .preference-pages{grid-template-columns:minmax(0,1fr);gap:13px;padding-inline:8px}
+  .preference-note{display:grid;grid-template-columns:43% minmax(0,1fr);align-items:center;padding:12px 9px;gap:10px}
+  .preference-note::before{left:18%}
+}
+@media(orientation:landscape) and (max-height:490px){
+  .preference-guide header{padding-block:0 3px}
+  .preference-pages{gap:8px;padding-block:5px}
+  .preference-note{gap:4px;padding:6px 9px}
+  .preference-note img{max-height:clamp(45px,24dvh,110px);object-fit:contain;background:#3d2d22}
+  .preference-note figcaption{font-size:15px}
+  .preference-guide footer{padding-block:0}
+}
 @media(orientation:landscape) and (max-height:490px){.village-dialog .sheet:has(.board-notices){width:min(100%,calc((100dvh - 118px)*1.77))}}
 .inn-columns{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:28px;padding:24px 28px 26px}
 .inn-current{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center}
@@ -1280,7 +1305,8 @@ const GUESTS=[
   guide:{intro:'다른 누구와는 같이 일하지 못하는 성격이다.\n같이 일하던 사람들이 모두 가시에 찔렸기 때문이다.',unlock:'여관을 2레벨로 업그레이드하고 바미를 만난다.'},
   stayActivities:[...STAY_ACTIVITIES,'렌치 닦는 중','나사 조이는 중','부품 정리 중'],
   lodging:{level:1,weight:1,tier:0,food:0}},
- {id:'haeba',number:3,name:'해바',village:'네이처 마을',occupation:'정원사',adventureRank:'F',
+ {id:'haeba',number:3,name:'해바',village:'네이처 마을',occupation:'정원사',adventureRank:'F',dislikes:['service:hot-spring'],
+  preferenceDiscoveries:{'service:hot-spring':{text:'첫 온천욕'}},
   guide:{intro:'새로운 씨앗을 찾아 모험길을 다니는 정원사. 모은 씨앗을 재배해 판매한다.',unlock:'마을 게시판을 완공한 뒤 찾아오는 해바를 만난다.'},
   stayActivities:[...STAY_ACTIVITIES,'씨앗 봉투에 이름 적는 중','물뿌리개 닦는 중','오늘 주운 씨앗을 분류하는 중'],
   firstVisitWhen:s=>s.boardBuilt,lodging:{level:2,weight:1,tier:0,food:0}}
@@ -1357,6 +1383,7 @@ const HOT_SPRING={id:'hot-spring',name:'온천',activity:'온천욕 중',capacit
 const INN_SERVICES=[HOT_SPRING];
 const LODGING_SERVICE={id:'lodging',name:'숙박'};
 const GUEST_VISIT_RANK_WEIGHTS={F:1};
+const MAX_VISIT_MISSES=20;
 // Relative service weights and service duration. The room has its own fixed clock.
 const GUEST_PREFERENCES={like:1.5,dislike:0.5,neutral:1};
 // Rank determines the rarity roll. Item ranges count independent draws at completion.
@@ -1656,7 +1683,10 @@ function guestWorldFrom(saved){
   const waiting=[];
   for(const entry of Array.isArray(saved?.waiting)?saved.waiting:[]){
     if(entry&&(entry.kind==='room'||entry.kind==='service')&&GUESTS.some(g=>g.id===entry.id)&&!waiting.some(row=>row.id===entry.id)){
-      waiting.push({id:entry.id,kind:entry.kind});
+      const row={id:entry.id,kind:entry.kind,misses:Math.min(MAX_VISIT_MISSES,countOf(entry.misses))};
+      // Older queue entries already held their place for the next free seat.
+      if(entry.awaitingSeat===true||!Object.hasOwn(entry,'misses'))row.awaitingSeat=true;
+      waiting.push(row);
     }
   }
   const items=itemCounts(saved?.items);
@@ -1668,8 +1698,9 @@ function guestWorldFrom(saved){
   }
   const bagUnlocked=saved?.bagUnlocked===true||Object.keys(items).some(id=>id!=='gold');
   const relicsUnlocked=saved?.relicsUnlocked===true||Object.keys(relics).length>0;
+  const preferenceGuide=['discovery','avoidance','read'].includes(saved?.preferenceGuide)?saved.preferenceGuide:'';
   return {waiting,introduced:savedKeys(saved?.introduced),unlocks:savedKeys(saved?.unlocks),invitations:savedKeys(saved?.invitations),
-    items,itemNames,itemGrades,relics,bagUnlocked,relicsUnlocked};
+    items,itemNames,itemGrades,relics,bagUnlocked,relicsUnlocked,preferenceGuide};
 }
 function hasMetGuest(s,guest){return s.guestWorld.introduced.includes(guest.id)&&s.discovered.includes(guest.id);}
 function occupiedRooms(s=state){return s.guests.filter(stay=>stay.kind!=='service').length;}
@@ -1677,10 +1708,13 @@ function serviceHasSeat(s,service){
   const capacity=typeof service.capacity==='function'?service.capacity(s):service.capacity;
   return s.guests.filter(stay=>stay.left>0&&stay.service?.id===service.id).length<countOf(capacity);
 }
-function preferenceOf(guest,key){
+function definedPreference(guest,key){
   if(guest.likes?.includes(key))return 'like';
   if(guest.dislikes?.includes(key))return 'dislike';
   return 'neutral';
+}
+function preferenceOf(guest,key,s=state){
+  return s.guestJournals[guest.id].known.includes(key)?definedPreference(guest,key):'neutral';
 }
 function serviceMood(stay){
   if(stay.left<=0||!stay.service)return null;
@@ -1691,16 +1725,19 @@ function serviceMood(stay){
   return null;
 }
 function discoverPreference(guest,key,s=state){
-  const taste=preferenceOf(guest,key),known=s.guestJournals[guest.id].known;
+  const taste=definedPreference(guest,key),known=s.guestJournals[guest.id].known;
+  if(taste==='neutral'||known.includes(key))return taste;
   const condition=guest.preferenceDiscoveries?.[key]?.when;
-  if(taste!=='neutral'&&!known.includes(key)&&(!condition||condition(s,guest)))known.push(key);
+  if(condition&&!condition(s,guest))return 'neutral';
+  known.push(key);
+  if(!s.guestWorld.preferenceGuide)s.guestWorld.preferenceGuide='discovery';
   return taste;
 }
 function companyTaste(s,guest){
   let result='neutral';
   for(const other of s.guests){
     if(other.characterId===guest.id)continue;
-    const taste=preferenceOf(guest,'guest:'+other.characterId);
+    const taste=preferenceOf(guest,'guest:'+other.characterId,s);
     if(taste==='dislike')return taste;
     if(taste==='like')result=taste;
   }
@@ -1735,7 +1772,7 @@ function extraServiceChance(step){
 function decideNextService(guest,stay,previous,s=state){
   if(stay.company==='roomOnly'||stay.company==='lastService'){stay.wantsService=false;return;}
   let chance=extraServiceChance(stay.extraRolls);
-  const taste=previous?preferenceOf(guest,'service:'+previous.id):'neutral';
+  const taste=previous?preferenceOf(guest,'service:'+previous.id,s):'neutral';
   if(taste==='dislike')chance*=0.5;
   if(stay.kind!=='service'){
     if(taste==='like')chance*=GUEST_PREFERENCES.like;
@@ -1945,6 +1982,7 @@ function advanceGuestTrip(guest,ms){
   journal.xp+=trip.xp;
   for(const [id,n] of Object.entries(trip.items))journal.items[id]=(journal.items[id]||0)+n;
   updateGuestGrowth(state,guest);
+  assignVisitPurpose(state,guest);
 }
 function chooseTripGift(trip,owned,hearts){
   if(hearts<2)return;
@@ -2113,44 +2151,70 @@ function checkIn(guest,service=LODGING_SERVICE,firstVisit=false,walks){
   finishVisits(walks);
   return true;
 }
-function admitWaitingGuests(walks){
-  let arrived=false;
-  const waiting=state.guestWorld.waiting;
-  for(const entry of waiting.slice()){
-    const guest=GUESTS.find(g=>g.id===entry.id);
-    if(!canVisit(state,guest)||state.guestJournals[guest.id].trip?.leftMs!==0)continue;
-    const service=entry.kind==='room'?LODGING_SERVICE:pickService(guest,availableServices(state,guest));
-    if(!service||!checkIn(guest,service,false,walks))continue;
-    arrived=true;
-  }
-  return arrived;
+function assignVisitPurpose(s,guest){
+  const room=!offeredServices(s).length||Math.random()<LODGING_CHANCE;
+  s.guestWorld.waiting.push({id:guest.id,kind:room?'room':'service',misses:0});
 }
-function spawnGuest(walks){
-  if(state.openingCue||activeDebut(state))return false;
-  const byRank=new Map(),waiting=state.guestWorld.waiting;
+function queueReadyReturns(s){
+  const queued=new Set(s.guestWorld.waiting.map(entry=>entry.id));
   for(const guest of GUESTS){
-    const rank=guest.adventureRank;
-    if(!(GUEST_VISIT_RANK_WEIGHTS[rank]>0)||!(guest.lodging?.weight>0))continue;
-    if(waiting.some(row=>row.id===guest.id))continue;
-    if(!hasMetGuest(state,guest)){
-      // A first meeting uses the same draw as a returning guest, with no previous trip or bill.
-      if(!guest.firstVisitWhen?.(state)||state.newGuestNotice||state.guestWorld.introduced.includes(guest.id))continue;
-      if(occupiedRooms()>=roomCap()&&!availableServices(state,guest).length)continue;
-    }else if(state.guestJournals[guest.id]?.trip?.leftMs!==0||!canVisit(state,guest))continue;
-    if(!byRank.has(rank))byRank.set(rank,[]);
-    byRank.get(rank).push(guest);
+    if(!queued.has(guest.id)&&s.guestJournals[guest.id]?.trip?.leftMs===0&&hasMetGuest(s,guest))assignVisitPurpose(s,guest);
   }
-  const rank=pickWeighted([...byRank.keys()],key=>GUEST_VISIT_RANK_WEIGHTS[key]);
-  if(rank){
-    const guest=pickWeighted(byRank.get(rank),g=>g.lodging.weight);
-    if(!hasMetGuest(state,guest)){
-      state[guest.id+'Cue']=DEBUT_CUES[guest.id][0].id;
-      return true;
+}
+function pickVisitor(candidates){
+  const priority=new Map(candidates.filter(c=>c.entry?.misses===MAX_VISIT_MISSES).map(c=>[c.entry,c]));
+  if(priority.size)return priority.get(state.guestWorld.waiting.find(entry=>priority.has(entry)));
+  const ranks=[...new Set(candidates.map(c=>c.guest.adventureRank))];
+  const rank=pickWeighted(ranks,r=>GUEST_VISIT_RANK_WEIGHTS[r]);
+  return pickWeighted(candidates.filter(c=>c.guest.adventureRank===rank),c=>c.guest.lodging.weight);
+}
+function spawnGuest(walks,scheduled=true){
+  if(state.openingCue||activeDebut(state))return false;
+  if(scheduled)queueReadyReturns(state);
+  const candidates=[],reopened=new Set(),waiting=new Map(state.guestWorld.waiting.map(row=>[row.id,row]));
+  const roomFree=occupiedRooms()<roomCap();
+  for(const guest of GUESTS){
+    if(!(GUEST_VISIT_RANK_WEIGHTS[guest.adventureRank]>0)||!(guest.lodging?.weight>0))continue;
+    const entry=waiting.get(guest.id);
+    if(entry){
+      if(!canVisit(state,guest)||state.guestJournals[guest.id].trip?.leftMs!==0)continue;
+      const options=entry.kind==='room'?(roomFree?[LODGING_SERVICE]:[]):availableServices(state,guest);
+      if(!options.length){
+        if(scheduled)entry.awaitingSeat=true;
+        continue;
+      }
+      if(entry.awaitingSeat)reopened.add(entry.kind);
+      candidates.push({guest,entry,options});
+    }else if(scheduled&&!hasMetGuest(state,guest)&&guest.firstVisitWhen?.(state)&&!state.newGuestNotice&&
+      !state.guestWorld.introduced.includes(guest.id)&&(roomFree||availableServices(state,guest).length)){
+      candidates.push({guest});
     }
-    const lodging=!offeredServices(state).length||Math.random()<LODGING_CHANCE;
-    waiting.push({id:guest.id,kind:lodging?'room':'service'});
   }
-  return admitWaitingGuests(walks);
+  // A newly free seat wakes its own queue. The regular visit draw considers both queues.
+  const eligible=scheduled?candidates:candidates.filter(c=>reopened.has(c.entry.kind));
+  if(!eligible.length)return false;
+  const winner=pickVisitor(eligible);
+  if(!winner)return false;
+  const {guest,entry,options}=winner;
+  if(entry){
+    const service=entry.kind==='room'?LODGING_SERVICE:pickService(guest,options);
+    if(!checkIn(guest,service,false,walks))return false;
+  }else state[guest.id+'Cue']=DEBUT_CUES[guest.id][0].id;
+  const guaranteed=[];
+  for(const other of eligible){
+    if(other===winner||!other.entry||other.entry.misses>=MAX_VISIT_MISSES)continue;
+    if(++other.entry.misses===MAX_VISIT_MISSES)guaranteed.push(other.entry);
+  }
+  if(guaranteed.length){
+    // Append this draw's tied guests in a random order once. Older guarantees keep their place on reload.
+    for(let i=guaranteed.length-1;i>0;i--){
+      const j=ri(0,i);
+      [guaranteed[i],guaranteed[j]]=[guaranteed[j],guaranteed[i]];
+    }
+    const promoted=new Set(guaranteed);
+    state.guestWorld.waiting=state.guestWorld.waiting.filter(row=>!promoted.has(row)).concat(guaranteed);
+  }
+  return true;
 }
 function timedFee(ms,rate){return Math.ceil(Math.max(0,ms)/(BILLING_MINUTES*60000))*rate;}
 function finishService(stay){
@@ -2203,7 +2267,7 @@ function finishVisits(walks){
   }
 }
 function fillGuestPlaces(walks){
-  if(state.guestWorld.waiting.length)admitWaitingGuests(walks);
+  if(state.guestWorld.waiting.some(entry=>entry.awaitingSeat))spawnGuest(walks,false);
   for(const stay of state.guests){
     if(stay.wantsService&&!stay.service)startPlannedService(GUESTS.find(guest=>guest.id===stay.characterId),stay);
   }
@@ -2475,6 +2539,7 @@ function restoreStays(s){
     if(serviceOnly)restored.kind='service';
     if(serviceOnly&&typeof stay.lastService==='string')restored.lastService=stay.lastService;
     if(serviceOnly&&stay.usedRoom===true)restored.usedRoom=true;
+    if(!serviceOnly)discoverPreference(guest,'service:'+LODGING_SERVICE.id,s);
     if(hasReservation&&(serviceOnly||reservation.until>elapsed)){
       restored.service={id:reservation.id,until:serviceOnly?total:Math.min(total,reservation.until)};
       if(countOf(reservation.ratePerBlock)&&Number.isFinite(reservation.started)){
@@ -2493,6 +2558,10 @@ function restoreStays(s){
   // A pre-preferences save may already contain an overlapping pair.
   for(const stay of s.guests){
     const guest=GUESTS.find(entry=>entry.id===stay.characterId);
+    if(stay.company){
+      const reaction=stay.company==='like'?'like':'dislike';
+      if(!s.guestJournals[guest.id].known.some(key=>key.startsWith('guest:')&&definedPreference(guest,key)===reaction))delete stay.company;
+    }
     reactToCompany(guest,stay,s);
     if(stay.extraRolls==null){
       stay.extraRolls=0;
@@ -2512,6 +2581,9 @@ function normalize(s){
   const oldOpeningComplete=!Object.hasOwn(s.guestWorld||{},'introduced')&&s.discovered.includes('dodoring')&&
     (s.openingCue===''||(s.openingCue==null&&s.seen?.['도도링']>0));
   s.guestWorld=guestWorldFrom(s.guestWorld);
+  if(!s.guestWorld.preferenceGuide&&GUESTS.some(g=>s.guestJournals[g.id].known.some(key=>definedPreference(g,key)!=='neutral'))){
+    s.guestWorld.preferenceGuide='discovery';
+  }
   // A past handover is also proof of acquisition in an older save with an empty bag.
   if(!s.guestWorld.bagUnlocked)s.guestWorld.bagUnlocked=Object.values(s.guestJournals).some(j=>j.recent.some(trip=>trip.gift));
   if(oldOpeningComplete)s.guestWorld.introduced.push('dodoring');
@@ -2547,6 +2619,7 @@ function normalize(s){
     if(entry.kind==='service'&&!offeredServices(s).length)entry.kind='room';
     return hasMetGuest(s,guest)&&s.guestJournals[entry.id].trip?.leftMs===0&&!s.guests.some(stay=>stay.characterId===entry.id);
   });
+  queueReadyReturns(s);
   s.relics=(s.relics||[]).filter(id=>RELIC[id]);
   s.log=Array.isArray(s.log)?s.log.filter(keepJournalEntry):[];
   if(!Number.isFinite(s.nextGuest))s.nextGuest=s.t+3000;
@@ -3710,6 +3783,7 @@ function openModal(html,titleId='',backLabel=''){
   l.classList.remove('guest-notice');
   l.classList.toggle('inn-dialog',Boolean(titleId));
   l.classList.toggle('village-dialog',titleId==='village-board-title');
+  l.classList.toggle('preference-guide',titleId==='preference-guide-title');
   const backdrop=backLabel?'<button type="button" class="back" data-act="close" tabindex="-1" aria-label="'+esc(backLabel)+'"></button>':'<div class="back" data-act="close"></div>';
   const dismiss=titleId?'':'<button class="btn ghost" data-act="close">닫기</button>';
   const labelled=titleId?' aria-labelledby="'+titleId+'"':'';
@@ -3729,11 +3803,15 @@ function openSystemDialog(title,body='',actions='<button class="register-button"
 }
 function closeModal(acknowledge=false){
   const l=$('#layer'),wasBoard=l.classList.contains('village-dialog')||Boolean(l.querySelector('#board-build-title'));
+  if(l.classList.contains('preference-guide')&&acknowledge){
+    if(state.guestWorld.preferenceGuide!=='avoidance')return;
+    state.guestWorld.preferenceGuide='read';save(lastTick);
+  }
   const wasSpring=Boolean(l.querySelector('#spring-panel-title'));
   const greeting=l.querySelector('.affinity-greeting');
   const returnTo=modalReturn;modalReturn=null;
   l.hidden=true;l.innerHTML='';
-  l.classList.remove('village-dialog');
+  l.classList.remove('village-dialog','preference-guide');
   const readLetter=acknowledge&&l.classList.contains('dodoring-letter')&&state.dodoringLetter==='unread';
   l.classList.remove('dodoring-letter');
   if(readLetter){state.dodoringLetter='read';restoreUpgradeGuide(state);save(lastTick);}
@@ -3777,6 +3855,36 @@ function showNewGuestNotice(){
   openGuestNotice('새로운 손님이 등장했어요!','<div class="guest-notice-profile">'+bookPortrait(guest,guest.name+' 증명사진')
     +'<div><h3>'+esc(guest.name)+'</h3>'+bookVillageInfo(guest.village)
     +'<p>'+esc(guest.guide.intro)+'</p></div></div>');
+}
+const PREFERENCE_LESSONS={
+  discovery:[
+    ['캐릭터마다 선호도가 다르고, 직접 경험하면 도감에 기록돼요!','guest-cards','손님 도감에 나란히 꽂힌 도도링과 바미의 명함'],
+    ['선호도가 밝혀지면 서비스 이용 시간이 달라져요!','spring-hours','온천 정보에 표시된 이용 시간']
+  ],
+  avoidance:[
+    ['캐릭터는 싫어하는 서비스를 알아서 피해요!','walking','온천을 지나 여관으로 걸어가는 해바'],
+    ['싫어하는 서비스도 가끔 뽑히고, 그것만 남으면 그대로 이용해요!','bathing','온천에 들어간 해바의 머리 위에 뜬 불만 말풍선']
+  ]
+};
+function showPreferenceGuide(){
+  const page=state.guestWorld.preferenceGuide,layer=$('#layer');
+  if(!PREFERENCE_LESSONS[page]||!layer.hidden||document.hidden||openingGuest||state.openingCue||activeDebut(state)||
+    state.newGuestNotice||state.upgradeGuide||state.dodoringLetter==='unread'||guestWalks.some(w=>w.entering))return;
+  drawPreferenceGuide(page);
+}
+function drawPreferenceGuide(page){
+  const first=page==='discovery';
+  const notes=PREFERENCE_LESSONS[page].map(([sentence,photo,alt])=>
+    '<figure class="preference-note"><img src="img/tutorial/'+photo+'.webp" alt="'+alt+'" draggable="false"><figcaption>'+sentence+'</figcaption></figure>').join('');
+  const previous=first?'<span></span>':'<button type="button" class="pref-back" data-act="pref-page" data-id="discovery">이전</button>';
+  const next=first?'<button type="button" class="pref-next" data-act="pref-page" data-id="avoidance">넘기기 ›</button>'
+    :'<button type="button" class="pref-next" data-act="close">확인</button>';
+  openModal('<header><h2 id="preference-guide-title">손님의 선호도</h2></header>'
+    +'<div class="preference-pages">'+notes+'</div><footer>'+previous+'<span aria-label="전체 2장 중 '+(first?1:2)+'번째 장">'
+    +(first?'1':'2')+' / 2</span>'+next+'</footer>','preference-guide-title');
+  const layer=$('#layer');
+  layer.querySelector('.back').inert=true;
+  layer.querySelector('.pref-next').focus({preventScroll:true});
 }
 function showAffinityNotice(){
   if(!state.affinityNotices.length||!$('#layer').hidden||openingGuest||state.openingCue||activeDebut(state)||
@@ -3843,7 +3951,7 @@ function recruitModal(r){
   openModal('<div style="--gc:'+gcol(d.g)+';display:flex;flex-direction:column;gap:10px;align-items:center;text-align:center"><div class="mut">'+head+'</div><div class="big-sp">'+heroSprite(r.id)+'</div><h2>'+d.name+'</h2><div class="mut">'+sub+'</div><div class="abil" style="width:100%;text-align:left"><b>'+d.ab.n+'</b><span>'+d.ab.d+'</span></div></div>');
 }
 function awayModal(a){
-  if(state.upgradeGuide)return;
+  if(state.upgradeGuide||$('#preference-guide-title'))return;
   const lines=[];
   RES.forEach(k=>{if(a[k]>0)lines.push('<li>'+RES_N[k]+' +'+fmt(a[k])+'</li>');});
   openSystemDialog('자리를 비운 동안','<p>'+formatElapsedTime(a.ms)+' 동안 여관이 돌아갔어요.</p><ul class="plain">'+lines.join('')+'<li>손님 '+a.guests+'명'+(a.adv?' · 모험 소식 '+a.adv+'건':'')+(a.relics?' · 새 유물 '+a.relics+'개':'')+'</li></ul>');
@@ -4079,7 +4187,7 @@ function tick(fromBackground=false){
   if(openingGuest&&activeDebut(state))return;
   const building=state.buildEnd,boardWasBuilding=Boolean(state.boardBuildEnd);
   const springWasBuilding=Boolean(state.hotSpringBuildEnd);
-  const known=state.discovered.length,queued=state.guestWorld.waiting.length;
+  const known=state.discovered.length,queued=state.guestWorld.waiting.length,guideBefore=state.guestWorld.preferenceGuide;
   const tripFinishes=Object.values(state.guestJournals).some(({trip})=>trip?.leftMs>0&&trip.leftMs<=dt);
   const away=dt>20000,walks=away||document.hidden||fromBackground?null:[];
   const changes=advance(dt,away,walks);
@@ -4101,7 +4209,7 @@ function tick(fromBackground=false){
     if(!document.hidden)toast('마을 게시판이 완공됐어요!');
   }
   if(away&&!openingGuest&&!state.newGuestNotice&&state.dodoringLetter!=='unread'&&(changes.gold||changes.adv||changes.guests))awayModal(changes);
-  if(springFinished||boardFinished||walks?.length||state.discovered.length>known||state.guestWorld.waiting.length!==queued||changes.guests||changes.adv||tripFinishes){
+  if(springFinished||boardFinished||walks?.length||state.discovered.length>known||state.guestWorld.waiting.length!==queued||changes.guests||changes.adv||tripFinishes||guideBefore!==state.guestWorld.preferenceGuide){
     save(lastTick);
   }
   const ae=document.activeElement;
@@ -4115,6 +4223,7 @@ function tick(fromBackground=false){
   }else if(++ticks%10===0)save(lastTick);
   showDodoringLetter();
   showAffinityNotice();
+  showPreferenceGuide();
 }
 function resetGame(){clearWorldGuests();state=newState();ensureParties();save();closeModal();tab='inn';render();beginOpening();}
 
@@ -4182,6 +4291,11 @@ document.addEventListener('click',function(e){
   const act=b.dataset.act,i=+b.dataset.i,id=b.dataset.id;
   switch(act){
    case 'close':closeModal(true);break;
+   case 'pref-page':
+     if($('#preference-guide-title')&&Object.hasOwn(PREFERENCE_LESSONS,id)){
+       state.guestWorld.preferenceGuide=id;save(lastTick);drawPreferenceGuide(id);
+     }
+     break;
    case 'guide-open':openGuideSection(id);break;
    case 'guide-home':closeGuideSection();break;
    case 'book-open':openGuestbook(id);break;
@@ -4237,6 +4351,7 @@ document.addEventListener('click',function(e){
        else if(state.dodoringLetter==='unread')showDodoringLetter();
        else if(state.upgradeGuide)resumeUpgradeGuide();
        else if(nextAffinityNotice(state))showAffinityNotice();
+       else if(PREFERENCE_LESSONS[state.guestWorld.preferenceGuide])showPreferenceGuide();
        else toast('불러왔어요');
      }else toast('코드가 올바르지 않아요');break;}
    case 'reset':openSystemDialog('처음부터 다시 시작할까요?',
@@ -4567,6 +4682,7 @@ function start(){
   else if(state.upgradeGuide)resumeUpgradeGuide();
   else showDodoringLetter();
   showAffinityNotice();
+  showPreferenceGuide();
   updateDyn();
   setInterval(tick,1000);
   setInterval(gust,GUST_EVERY);

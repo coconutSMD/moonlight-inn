@@ -337,6 +337,45 @@ def check_timber_windows(page, url):
     expect_timber_windows(page, "empty")
 
 
+def check_preference_guide(page):
+    guide = page.get_by_role("dialog", name="손님의 선호도")
+    expect(guide).to_be_visible()
+    figures = guide.locator("figure")
+    expect(figures).to_have_count(2)
+    expect(figures.first).to_contain_text("직접 경험하면 도감에 기록돼요")
+    for width, height in [(1000,750),(1280,800),(844,390),(390,844),(320,568),(568,320)]:
+        page.set_viewport_size({"width":width,"height":height})
+        page.wait_for_function("""() => {
+            const sheet = document.querySelector('.preference-guide .sheet');
+            const rect = sheet.getBoundingClientRect();
+            const visible = el => {
+                const b = el.getBoundingClientRect();
+                return b.top >= rect.top && b.bottom <= rect.bottom+1 && b.left >= rect.left && b.right <= rect.right+1;
+            };
+            return document.body.scrollWidth<=innerWidth && rect.top>=0 && rect.bottom<=innerHeight+1 &&
+                [...sheet.querySelectorAll('img')].every(img=>img.complete && img.naturalWidth && visible(img)) &&
+                [...sheet.querySelectorAll('figcaption')].every(el=>visible(el) && getComputedStyle(el).wordBreak==='break-all') &&
+                visible(sheet.querySelector('.pref-next'));
+        }""")
+    page.set_viewport_size({"width":1000,"height":750})
+    guide.get_by_role("button", name="넘기기", exact=False).tap()
+    expect(figures.last).to_contain_text("그것만 남으면 그대로 이용해요")
+    page.reload()
+    expect(guide.get_by_role("button", name="확인")).to_be_visible()
+    guide.get_by_role("button", name="이전").tap()
+    expect(figures.first).to_contain_text("직접 경험하면 도감에 기록돼요")
+    guide.get_by_role("button", name="넘기기", exact=False).tap()
+    guide.get_by_role("button", name="확인").tap()
+    page.reload()
+    expect(guide).to_have_count(0)
+    page.locator('[data-tab=guide]').tap()
+    page.get_by_role("button", name="손님", exact=True).tap()
+    page.get_by_role("button", name="해바 상세 도감 열기").tap()
+    expect(page.locator(".book-tastes")).to_contain_text("온천")
+    expect(page.locator(".book-tastes dd.unknown")).to_have_count(5)
+    page.locator('[data-tab=inn]').tap()
+
+
 def check_hot_spring(browser, url):
     ctx = browser.new_context(viewport={"width": 1000, "height": 750}, has_touch=True,
                               locale="ko-KR", reduced_motion="reduce")
@@ -353,10 +392,15 @@ def check_hot_spring(browser, url):
             v:1, inn:2, gold:1300, wood:0, ore:0, heroes:{}, parties:[], boardBuilt:true,
             openingCue:'', dodoringLetter:'read', discovered:ids, seen:{도도링:2,바미:2,해바:1},
             guestWorld:{introduced:ids,items:{pebble:2,twig:2}}, nextGuest:9015000, lastSeen:Date.now(),
-            guestJournals:{haeba:{trip:{id:'observe-ants',name:'개미 관찰하기',durationMs:900000,leftMs:0,items:{},xp:0}}}
+            guestJournals:{haeba:{trip:{id:'observe-ants',name:'개미 관찰하기',durationMs:9010000,leftMs:9010000,items:{},xp:0}}}
         }));
     }""")
     page.goto(url + "dev/?t=12:00")
+    page.locator('[data-tab=guide]').tap()
+    page.get_by_role("button", name="손님", exact=True).tap()
+    page.get_by_role("button", name="해바 상세 도감 열기").tap()
+    expect(page.locator(".book-tastes dd.unknown")).to_have_count(6)
+    page.locator('[data-tab=inn]').tap()
     spring = page.locator(".hot-spring")
     expect(spring).to_be_hidden()
     page.get_by_role("button", name="여관 정보와 업그레이드").tap()
@@ -400,6 +444,8 @@ def check_hot_spring(browser, url):
     expect(bather).to_have_attribute("data-sheet", "img/hot-spring/soak-haeba.webp")
     expect(page.locator(".room-count")).to_contain_text("0 / 5")
     expect(page.locator(".activity-label")).to_have_text("온천욕 중")
+    expect(spring.locator(".mood-bubble")).to_have_attribute("aria-label","해바 · 불만")
+    check_preference_guide(page)
     expect_timber_windows(page, "empty")
     for width, height in [(1000,750), (1280,800), (844,390), (390,844), (320,568)]:
         page.set_viewport_size({"width":width,"height":height})

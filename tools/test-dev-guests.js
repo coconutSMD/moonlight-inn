@@ -14,6 +14,7 @@ const game = new Function('Math', logic + `
   return { GUESTS, GUEST_ADVENTURES, GUEST_ADVENTURE_RULES, GUEST_VISIT_RANK_WEIGHTS, GUEST_LEVEL_COSTS, INN_SERVICES, LODGING_SERVICE, HOT_SPRING, startHotSpringConstruction, formatTripReport, ATLAS_PLACES, visibleAtlasPlaces,
     checkIn, spawnGuest, extraServiceChance, serviceMood, completeGuestIntroduction, startGuestTrip, occupiedRooms, upgradeInn, startBoardConstruction, BAMI_CUES, HAEBA_CUES, finishGuestDebut, advance, formatElapsedTime, formatTripTime, activitiesFor, stayActivityAt,
     nextAffinityNotice, GUEST_AFFINITY, GIFT_GRADE_WEIGHTS, GUEST_RARITIES, chooseTripGift, completeAffinityEvent, discoverPreference, updateGuestGrowth,
+    classifyReturns() { queueReadyReturns(state); },
     start() { state = newState(); return state; },
     load(raw) { state = parseSave(raw); return state; }
   };`)(math);
@@ -28,6 +29,7 @@ assert.equal(haeba.name, '해바');
 assert.equal(haeba.village, '네이처 마을');
 assert.equal(haeba.adventureRank, 'F');
 assert.equal(haeba.occupation, '정원사');
+assert.deepEqual(haeba.dislikes,['service:hot-spring']);
 assert.equal(dodoring.village, '네이처 마을');
 assert.equal(bami.village, '네이처 마을');
 const minute = 60000, hour = 60 * minute;
@@ -45,8 +47,10 @@ function finishedOpening(level = 1) {
   return state;
 }
 function spawnRoom(rank = roll, member = roll) {
+  const previous=roll;roll=0;queuedRolls=[];
+  game.classifyReturns();
+  roll=previous;
   queuedRolls = [rank, member];
-  if (game.INN_SERVICES.length) queuedRolls.push(0);
   return game.spawnGuest();
 }
 function firstRoom(guest) { game.completeGuestIntroduction(guest, game.LODGING_SERVICE); }
@@ -538,7 +542,10 @@ for (const guest of [dodoring, bami]) {
 {
   let inn = finishedOpening(2);
   inn.dodoringLetter = 'read';
-  for (const guest of [dodoring, bami, haeba]) prepareReturn(inn, guest);
+  for (const guest of [dodoring, bami, haeba]) {
+    inn.discovered.push(guest.id);
+    inn.guestWorld.introduced.push(guest.id);
+  }
   inn.nextGuest = Number.MAX_SAFE_INTEGER;
   inn.guestWorld.items = {pebble:2,twig:3,leaf:1};
   inn.guestWorld.bagUnlocked = true;
@@ -568,7 +575,9 @@ for (const guest of [dodoring, bami]) {
   assert.deepEqual([inn.gold,inn.guestWorld.items,inn.ore,inn.wood],[0,{twig:1,leaf:1},100,100]);
   assert.equal(inn.hotSpringBuildEnd-inn.t, 30*minute);
   assert.equal(game.startHotSpringConstruction(), false);
+  prepareReturn(inn,bami);
   assert.equal(game.checkIn(bami,game.HOT_SPRING), false);
+  inn.guestJournals.bami.trip=null;
   game.advance(7*minute, true);
   const unfinished=JSON.stringify(inn);
   inn=game.load(unfinished);
@@ -579,11 +588,13 @@ for (const guest of [dodoring, bami]) {
   const opened=JSON.stringify(inn);
   for (const [minutes,fee] of [[10,5],[11,10],[60,30]]) {
     inn=game.load(opened);
+    prepareReturn(inn,bami);prepareReturn(inn,haeba);
     queuedRolls=[.25,(minutes-10+.1)/51,.99];
     assert.ok(game.checkIn(bami,game.HOT_SPRING));
     assert.equal(inn.guests[0].left, minutes*minute);
     assert.equal(game.occupiedRooms(), 0);
     assert.equal(game.checkIn(haeba,game.HOT_SPRING), false);
+    inn.guestJournals.haeba.trip=null;
     game.advance(4*minute,true);
     inn=game.load(JSON.stringify(inn));
     assert.equal(inn.gold, 0);
@@ -595,6 +606,7 @@ for (const guest of [dodoring, bami]) {
   }
   inn=game.load(opened);
   // A three-hour room stay adds its eleven-minute bath to the bill once at checkout.
+  prepareReturn(inn,haeba);
   queuedRolls=[0,.25,0,0,1.1/51,.99];
   assert.ok(game.checkIn(haeba));
   assert.equal(inn.guests[0].service.until, 11*minute);
@@ -607,6 +619,31 @@ for (const guest of [dodoring, bami]) {
   inn=game.load(unfinished);
   game.advance(8*hour,true);
   assert.deepEqual([inn.hotSpringLevel,inn.hotSpringBuildEnd,inn.gold],[1,0,0]);
+  // A seat request is not a discovery. The first bath is booked at the neutral duration.
+  inn=game.load(opened);
+  prepareReturn(inn,bami);prepareReturn(inn,haeba);
+  queuedRolls=[.25,.9,.99];
+  assert.ok(game.checkIn(bami,game.HOT_SPRING));
+  assert.equal(game.checkIn(haeba,game.HOT_SPRING),false);
+  assert.deepEqual(inn.guestJournals.haeba.known,[]);
+  assert.equal(inn.guestWorld.preferenceGuide,'');
+  inn=game.load(opened);
+  prepareReturn(inn,haeba);
+  queuedRolls=[.25,.6,.99];
+  assert.ok(game.checkIn(haeba,game.HOT_SPRING));
+  assert.equal(inn.guests[0].left,40*minute);
+  assert.equal(game.serviceMood(inn.guests[0]),'불만');
+  assert.deepEqual(inn.guestJournals.haeba.known,['service:hot-spring']);
+  assert.equal(inn.guestWorld.preferenceGuide,'discovery');
+  inn=game.load(JSON.stringify(inn));
+  assert.equal(inn.guests[0].left,40*minute);
+  inn.guestWorld.preferenceGuide='avoidance';
+  game.advance(40*minute,true);
+  prepareReturn(inn,haeba);
+  queuedRolls=[.25,.6,.99];
+  assert.ok(game.checkIn(haeba,game.HOT_SPRING));
+  assert.equal(inn.guests[0].left,20*minute);
+  assert.equal(inn.guestWorld.preferenceGuide,'avoidance');
   console.log('여관 3레벨·온천 공사, 재료 차감, 입욕 정원·시간·합산 요금과 저장 복원 검사 통과');
 }
 
@@ -1181,8 +1218,8 @@ assert.ok(game.upgradeInn());
 expanding = load(expanding);
 game.advance(minute - 1, false);
 assert.equal(game.occupiedRooms(), 1);
-assert.deepEqual(expanding.guestWorld.waiting, [{id: bami.id, kind: 'room'}]);
-queuedRolls = [durationRollFor(187), .99, .99];
+assert.deepEqual(expanding.guestWorld.waiting, [{id:bami.id,kind:'room',misses:0,awaitingSeat:true}]);
+queuedRolls = [0,0,durationRollFor(187), .99, .99];
 game.advance(1, false);
 assert.equal(expanding.inn, 2);
 assert.equal(game.occupiedRooms(), 2);
@@ -1214,7 +1251,7 @@ prepareReturn(away, bami);
 assert.equal(spawnRoom(0, 0), false);
 away.gold = 500;
 assert.ok(game.upgradeInn());
-queuedRolls = [.999999, .99, .99];
+queuedRolls = [0,0,.999999, .99, .99];
 const offlineWalks = [];
 game.advance(7 * hour, true, offlineWalks);
 assert.deepEqual(offlineWalks, []);
@@ -1230,7 +1267,7 @@ flat = load(flat);
 game.advance(flat.guests[0].left, true);
 assert.deepEqual([flat.gold, flat.stats.earned], [40, 40]);
 
-// Room seekers keep their decision and order through a full inn and reload, even with a vacant service.
+// Room seekers keep their purpose; waiting for a full room never counts as a missed draw.
 let line = hotel(1);
 const host = lodge(line, dodoring);
 for (const guest of [bami, third]) {
@@ -1238,16 +1275,17 @@ for (const guest of [bami, third]) {
   queuedRolls = [0, 0, .499999];
   assert.equal(game.spawnGuest(), false);
 }
-assert.deepEqual(line.guestWorld.waiting, [{id:'bami',kind:'room'},{id:third.id,kind:'room'}]);
+assert.deepEqual(line.guestWorld.waiting, [bami,third].map(g=>({id:g.id,kind:'room',misses:0,awaitingSeat:true})));
 assert.equal(line.seen[bami.name], undefined);
 assert.equal(line.guestJournals.bami.recent.length, 0);
 const beforeWaiting = draws;
 line = load(line);
 assert.equal(game.spawnGuest(), false);
 assert.equal(draws, beforeWaiting);
+queuedRolls=[0,0];
 game.advance(host.left, true);
 assert.deepEqual(line.guests.map(stay=>stay.characterId), [bami.id]);
-assert.deepEqual(line.guestWorld.waiting, [{id:third.id,kind:'room'}]);
+assert.deepEqual(line.guestWorld.waiting, [{id:third.id,kind:'room',misses:1,awaitingSeat:true}]);
 assert.equal(line.guestJournals.bami.recent.length, 1);
 
 // A day visitor also waits when a room is empty. A room seeker behind them can check in.
@@ -1255,12 +1293,12 @@ let splitLine = hotel();
 const shop = game.INN_SERVICES[0];
 let open = false;
 shop.available = () => open;
-prepareReturn(splitLine, bami); queuedRolls = [0,0,.5];
+prepareReturn(splitLine, bami); queuedRolls = [.5];
 assert.equal(game.spawnGuest(), false);
 assert.equal(game.occupiedRooms(), 0);
 prepareReturn(splitLine, dodoring);
 assert.equal(spawnRoom(), true);
-assert.deepEqual(splitLine.guestWorld.waiting, [{id:bami.id,kind:'service'}]);
+assert.deepEqual(splitLine.guestWorld.waiting, [{id:bami.id,kind:'service',misses:0,awaitingSeat:true}]);
 splitLine = load(splitLine);
 open = true; game.advance(1, false);
 assert.equal(splitLine.guests[1].service.id, shop.id);
@@ -1268,31 +1306,96 @@ assert.equal(game.occupiedRooms(), 1);
 assert.deepEqual(splitLine.guestWorld.waiting, []);
 assert.equal(splitLine.guestJournals.bami.recent.length, 1);
 
+// With many finished adventurers, the 21st eligible draw is guaranteed, including after reload.
+{
+  const crowd=Array.from({length:23},(_,i)=>({id:'visitor-'+i,name:'손님 '+i,adventureRank:'F',lodging:{...bami.lodging}}));
+  game.GUESTS.push(...crowd);
+  let inn=hotel(1);
+  const service=game.INN_SERVICES[0];
+  service.durationMs=1;
+  for(const guest of crowd)prepareReturn(inn,guest,1);
+  game.advance(1,false);
+  assert.equal(inn.guestWorld.waiting.length,23);
+  assert.ok(inn.guestWorld.waiting.every(entry=>entry.kind==='service'&&entry.misses===0));
+  assert.equal(inn.guests.length,0);
+  for(let turn=0;turn<19;turn++){
+    queuedRolls=[0,0,0,.99,.99];
+    assert.ok(game.spawnGuest());
+    assert.equal(inn.guests[0].characterId,crowd[turn].id);
+    assert.ok(inn.guestWorld.waiting.every(entry=>entry.misses===turn+1));
+    game.advance(1,false);
+  }
+  const beforePromotion=JSON.stringify(inn);
+  for(const [tieA,tieB,first] of [[.99,.99,20],[0,0,21],[0,.99,22]]){
+    inn=game.load(beforePromotion);
+    queuedRolls=[0,0,0,.99,.99,tieA,tieB];
+    assert.ok(game.spawnGuest());
+    assert.equal(inn.guests[0].characterId,crowd[19].id);
+    game.advance(1,false);
+    const newcomers=[bami,dodoring];
+    for(const guest of newcomers)prepareReturn(inn,guest);
+    queuedRolls=[];roll=.99;game.classifyReturns();
+    // One more guest becomes guaranteed on the following draw and must stay behind the earlier ties.
+    inn.guestWorld.waiting.find(entry=>entry.id===bami.id).misses=19;
+    inn=load(inn);
+    assert.equal(inn.guestWorld.waiting.filter(entry=>entry.misses===20).length,3);
+    queuedRolls=[0,.99,.99];
+    assert.ok(game.spawnGuest());
+    assert.equal(inn.guests[0].characterId,crowd[first].id);
+    assert.equal(inn.guestWorld.waiting.find(row=>row.id===bami.id).misses,20);
+    assert.equal(inn.guestWorld.waiting.find(row=>row.id===dodoring.id).misses,1);
+    for(let i=0;i<10;i++)assert.equal(game.spawnGuest(),false);
+    assert.equal(inn.guestWorld.waiting.find(row=>row.id===dodoring.id).misses,1);
+    game.advance(1,false); // A just-released seat is also awarded to a guaranteed visitor.
+    assert.ok(crowd.slice(20).some(g=>g.id===inn.guests[0]?.characterId));
+    assert.notEqual(inn.guests[0].characterId,crowd[first].id);
+  }
+  game.GUESTS.splice(game.GUESTS.indexOf(crowd[0]),crowd.length);
+}
+
+// A full service never blocks a free room, even when the service seeker has reached 20 misses.
+{
+  const inn=hotel(1);
+  const service=game.INN_SERVICES[0];
+  dayVisit(inn,third,service,.99);
+  prepareReturn(inn,bami);prepareReturn(inn,dodoring);
+  inn.guestWorld.waiting.push({id:bami.id,kind:'service',misses:20},{id:dodoring.id,kind:'room',misses:0});
+  assert.ok(game.spawnGuest());
+  assert.ok(inn.guests.some(stay=>stay.characterId===dodoring.id&&stay.kind!=='service'));
+  assert.equal(inn.guestWorld.waiting[0].misses,20);
+  bami.dislikes=['service:a'];inn.guestJournals.bami.known.push('service:a');
+  game.advance(service.durationMs,false);
+  assert.equal(inn.guests.find(stay=>stay.characterId===bami.id).service.id,'a');
+}
+console.log('모험 완료 시 방문 목적 결정, 20회 미선발 우선 방문·동률 무작위·빈자리별 추첨 검사 통과');
+
 // Two short services can fit in one tick. Only crossing the inn door creates a walk.
 const quickVisit = hotel(), serviceWalks = [];
 game.INN_SERVICES[0].durationMs = 200;
 prepareReturn(quickVisit, bami);
-quickVisit.guestWorld.waiting.push({id:bami.id, kind:'service'});
-queuedRolls = [0, 0, 0, .99, .99];
+quickVisit.guestWorld.waiting.push({id:bami.id,kind:'service',misses:0,awaitingSeat:true});
+queuedRolls = [0,0,0,0,0,.99,.99];
 game.advance(1000, false, serviceWalks);
 assert.deepEqual(serviceWalks.map(({stay, entering}) => [stay.characterId, stay.id, entering]), [[bami.id, 1, true], [bami.id, 1, false]]);
 assert.deepEqual([quickVisit.guests.length, quickVisit.stats.guests, quickVisit.gold], [0, 1, 34]);
 assert.equal(splitLine.guests[1].serviceFees, 17);
 
-// Over five services, equal weights split at .2 increments; one like/dislike split at .3 and .4.
-for (const [tastes, cases] of [
-  [false, [[0,'a'],[.199999,'a'],[.2,'b'],[.4,'c'],[.6,'d'],[.8,'e']]],
-  [true, [[0,'a'],[.299999,'a'],[.3,'b'],[.399999,'b'],[.4,'c'],[.599999,'c'],[.6,'d'],[.8,'e']]]
+// Two authored but undiscovered tastes still use neutral weights. Each becomes effective independently.
+for (const [unlocked, cases] of [
+  [[], [[0,'a'],[.199999,'a'],[.2,'b'],[.4,'c'],[.6,'d'],[.8,'e']]],
+  [['service:a','service:b'], [[0,'a'],[.299999,'a'],[.3,'b'],[.399999,'b'],[.4,'c'],[.599999,'c'],[.6,'d'],[.8,'e']]],
+  [['service:a'], [[.26,'a'],[.28,'b']]]
 ]) {
   for (const [sample, expected] of cases) {
     const s = hotel(2,5);
-    if (tastes) { bami.likes = ['service:a']; bami.dislikes = ['service:b']; }
-    prepareReturn(s, bami); queuedRolls = [0,0,.5,sample,.9,.9];
+    bami.likes = ['service:a']; bami.dislikes = ['service:b'];
+    s.guestJournals.bami.known.push(...unlocked);
+    prepareReturn(s, bami); queuedRolls = [.5,0,0,sample,.9,.9];
     assert.equal(game.spawnGuest(), true);
     assert.equal(s.guests[0].service.id, expected);
     assert.equal(s.guests[0].kind, 'service');
     assert.equal(s.guests[0].wantsService, false);
-    assert.deepEqual(s.guestJournals.bami.known, tastes && 'ab'.includes(expected) ? ['service:'+expected] : []);
+    assert.deepEqual(s.guestJournals.bami.known,[...new Set([...unlocked,...('ab'.includes(expected)?['service:'+expected]:[])])]);
   }
 }
 
@@ -1625,6 +1728,7 @@ for(const visit of [30,31]){
   j.items={twig:5,gold:100,leaf:12};
   Object.assign(j.trip,{id:supplyDelivery.id,name:supplyDelivery.name,placeId:supplyDelivery.placeId,rarity:supplyDelivery.rarity,
     items:{gold:100,twig:1},itemNames:{twig:'나뭇가지'}});
+  queuedRolls=[.9]; // The completed trip joins the service queue before the gift roll.
   visits=load(visits);
   assert.deepEqual(visits.guestJournals.dodoring.trip.itemGrades,{twig:'일반'});
   roll=.1;queuedRolls=[];
@@ -1699,12 +1803,13 @@ assert.ok(!scene.guestJournals.bami.known.includes('affinity:3'));
 assert.equal(scene.affinityNotices.length,0);
 delete dodoring.affinityEvents;
 
-// Hidden preferences still affect choices, but a guest's discovery rule gates their record.
+// A custom discovery condition gates both the journal and the effects.
 const tastes=hotel();
 bami.likes=['service:a'];
 bami.preferenceDiscoveries={'service:a':{when:s=>Boolean(s.guestWorld.items.pass)}};
-assert.equal(game.discoverPreference(bami,'service:a',tastes),'like');
+assert.equal(game.discoverPreference(bami,'service:a',tastes),'neutral');
 assert.ok(!tastes.guestJournals.bami.known.includes('service:a'));
+assert.equal(tastes.guestWorld.preferenceGuide,'');
 tastes.guestWorld.items.pass=1;
 game.discoverPreference(bami,'service:a',tastes);
 assert.ok(load(tastes).guestJournals.bami.known.includes('service:a'));
