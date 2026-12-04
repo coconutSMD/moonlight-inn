@@ -1,0 +1,493 @@
+"""Check mobile gestures, collection grids, guest profiles and scrolling board news."""
+from datetime import datetime, timedelta, timezone
+from functools import partial
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+import re
+import shutil
+from threading import Thread
+
+from playwright.sync_api import expect, sync_playwright
+
+
+class QuietServer(SimpleHTTPRequestHandler):
+    def log_message(self, *args):
+        pass
+
+
+def check_touch_interactions(page):
+    text = page.locator(".book-intro p").first
+    text.scroll_into_view_if_needed()
+    page.evaluate("""() => {
+        window.tapEnds = [];
+        document.addEventListener('touchend', e => tapEnds.push(e.defaultPrevented));
+    }""")
+    x, y = text.evaluate("""el => {
+        const range = document.createRange();
+        range.setStart(el.firstChild, 0); range.setEnd(el.firstChild, 1);
+        const r = range.getBoundingClientRect();
+        return [r.x + r.width / 2, r.y + r.height / 2];
+    }""")
+    for _ in range(2):
+        page.touchscreen.tap(x, y)
+    # Some WebKit versions never send dblclick. The second touch must suppress native zoom itself.
+    assert page.evaluate("tapEnds.slice(-2)") == [False, True]
+    assert page.evaluate("visualViewport.scale") == 1
+
+    session = page.context.new_cdp_session(page)
+    for target in [text, page.locator(".book-form-art img")]:
+        target.scroll_into_view_if_needed()
+        box = target.bounding_box()
+        session.send("Input.synthesizeTapGesture", {
+            "x": x if target is text else box["x"] + box["width"] / 2,
+            "y": y if target is text else box["y"] + box["height"] / 2,
+            "duration": 800, "gestureSourceType": "touch",
+        })
+        assert page.evaluate("getSelection().isCollapsed")
+        assert target.evaluate("""el => !el.dispatchEvent(new MouseEvent('contextmenu',
+            {bubbles:true, cancelable:true}))""")
+    session.detach()
+
+    # Each of two rapid taps on an actual button must still activate it exactly once.
+    forward = page.get_by_role("button", name="다음 진화 외형")
+    forward.scroll_into_view_if_needed()
+    forward.evaluate("el => { window.formTaps = 0; el.addEventListener('click', () => formTaps++); }")
+    box = forward.bounding_box()
+    for _ in range(2):
+        page.touchscreen.tap(box["x"] + box["width"] / 2, box["y"] + box["height"] / 2)
+    expect(forward).to_be_disabled()
+    assert page.evaluate("formTaps") == 2
+
+
+def check_board(page, entries):
+    grid = page.locator(".catalog-display").get_by_role("list")
+    expect(grid.get_by_role("listitem")).to_have_count(entries)
+    for width, height, rows in [(1000, 750, 5), (568, 320, 3)]:
+        page.set_viewport_size({"width": width, "height": height})
+        cells = grid.locator("li:visible")
+        expect(cells).to_have_count(8 * rows)
+        assert cells.evaluate_all("""els => {
+            const boxes = els.map(el => el.getBoundingClientRect());
+            return boxes[8].top > boxes[7].bottom && boxes.every((box, i) =>
+                Math.abs(box.width - box.height) < 1 &&
+                Math.abs(box.left - boxes[i % 8].left) < 1 &&
+                Math.abs(box.top - boxes[i - i % 8].top) < 1);
+        }""")
+
+
+def check(browser, url):
+    ctx = browser.new_context(viewport={"width": 568, "height": 320}, locale="ko-KR",
+                              has_touch=True, is_mobile=True, reduced_motion="reduce")
+    ctx.route("https://fonts.googleapis.com/**", lambda route: route.abort())
+    page = ctx.new_page()
+    page.goto(url + "manifest.webmanifest")
+    page.evaluate("""() => localStorage.setItem('moonlight-inn-v1', JSON.stringify({
+        v:1, inn:2, gold:300, heroes:{}, parties:[], lastSeen:Date.now(), openingCue:'',
+        discovered:['dodoring','bami'], guestWorld:{introduced:['dodoring','bami'],items:{twig:3,leaf:2}},
+        boardBuilt:true, dodoringLetter:'read', nextGuest:1e9
+    }))""")
+    page.goto(url + "dev/")
+    expect(page.locator('#tabs [data-tab=relic]')).to_have_text("???")
+    expect(page.locator('#tabs [data-tab=relic]')).to_be_disabled()
+    page.locator('[data-tab=bag]').tap()
+    check_board(page, 2)
+    expect(page.locator(".bag-stack").first).to_contain_text("나뭇가지3개")
+    expect(page.locator(".bag-stack").last).to_contain_text("나뭇잎2개")
+    page.set_viewport_size({"width": 320, "height": 568})
+    assert page.locator(".bag-stack .book-reward-label").evaluate_all(
+        "names => names.every(name => name.scrollWidth <= name.clientWidth + 1)")
+    page.locator('[data-tab=guide]').tap()
+    for label in ["아이템", "요리"]:
+        page.get_by_role("button", name=label, exact=True).tap()
+        check_board(page, 0)
+        expect(page.locator(".catalog-slot img")).to_have_count(0)
+        page.get_by_role("button", name="도감 선택으로 돌아가기").tap()
+    guests = page.get_by_role("button", name="손님", exact=True)
+    guests.tap()
+    gallery = page.get_by_role("list", name="손님 명함")
+    expect(gallery.get_by_label("아직 만나지 않은 손님")).to_have_text("???")
+    assert "해바" not in gallery.inner_html() and "haeba" not in gallery.inner_html()
+    cards = gallery.get_by_role("listitem").filter(has=page.get_by_role("heading"))
+    expect(cards).to_have_count(2)
+    for card, name in zip(cards.all(), ["도도링", "바미"]):
+        expect(card.get_by_role("heading")).to_have_text(name)
+        expect(card.get_by_role("img", name="진화 단계 1성, 최대 3성")).to_be_visible()
+        expect(card.get_by_role("img", name="친밀도 하트 5개 중 1개")).to_be_visible()
+    columns = {}
+    for width, height in [(1000, 750), (390, 844), (568, 320)]:
+        page.set_viewport_size({"width": width, "height": height})
+        columns[width] = gallery.evaluate("el => getComputedStyle(el).gridTemplateColumns.split(' ').length")
+        assert cards.evaluate_all("""els => {
+            const [first, second] = els.map(el => el.getBoundingClientRect());
+            const scroller = document.querySelector('#view'), view = scroller.getBoundingClientRect();
+            return first.right < second.left && Math.abs(first.top - second.top) < 1 &&
+                first.top >= view.top && second.bottom <= view.bottom + 1 &&
+                scroller.scrollWidth === scroller.clientWidth;
+        }""")
+    assert 2 == columns[390] < columns[568] < columns[1000]
+    cards.first.get_by_role("button", name="도감 선택으로 돌아가기").tap()
+    expect(guests).to_be_focused()
+    guests.tap()
+    bami = cards.last.get_by_role("button", name="바미 상세 도감 열기")
+    bami.tap()
+    expect(page.locator(".book-name")).to_contain_text("바미")
+    bonds = page.get_by_role("button", name="인연 기록")
+    bonds.tap()
+    expect(bonds).to_have_attribute("aria-pressed", "true")
+    expect(page.locator(".book-facts").first).to_contain_text("여관을 2레벨로 업그레이드")
+    expect(page.locator(".book-bond-events dd")).to_have_text(["???"] * 4)
+    expect(page.get_by_text("고유 스킬", exact=True)).to_have_count(0)
+    page.get_by_role("button", name="손님 수첩").tap()
+    card_list = page.get_by_role("button", name="명함 목록으로 돌아가기")
+    expect(page.get_by_role("button", name="손님 목록", exact=True)).to_have_count(0)
+    card_list.tap()
+    expect(bami).to_be_focused()
+    page.get_by_role("button", name="도도링 상세 도감 열기").tap()
+    expect(page.locator(".book-name")).to_contain_text("도도링")
+    page.evaluate("document.fonts.ready")
+    assert page.locator("#view").evaluate("""view => {
+        const v = view.getBoundingClientRect();
+        return ['.book-name', '.book-hearts', '.book-intro'].every(selector => {
+            const box = view.querySelector(selector).getBoundingClientRect();
+            return box.width > 0 && box.top >= v.top && box.bottom <= v.bottom;
+        });
+    }""")
+    check_touch_interactions(page)
+    page.get_by_role("button", name="다음 장", exact=True).tap()
+    expect(page.locator(".book-name")).to_contain_text("바미")
+    page.get_by_role("button", name="이전 장", exact=True).tap()
+    expect(page.locator(".book-name")).to_contain_text("도도링")
+    page.get_by_role("button", name="네이처 마을 책갈피").tap()
+    page.get_by_role("button", name="다음 장", exact=True).tap()
+    card_list.tap()
+    expect(bami).to_be_focused()
+
+    page.locator('[data-tab=inn]').tap()
+    page.locator(".village-board").tap()
+    news = page.get_by_role("button", name="업데이트 뉴스", exact=True)
+    news.tap()
+    paper = page.get_by_role("region", name="업데이트 내역")
+    paper.press("Control+End")
+    page.wait_for_function("""() => {
+        const el = document.querySelector('.board-paper');
+        return el.scrollTop > 0 && el.scrollTop + el.clientHeight >= el.scrollHeight - 2;
+    }""")
+    for name in ["게시판으로 돌아가기", "닫기"]:
+        button = page.get_by_role("dialog").get_by_role("button", name=name, exact=True)
+        assert button.evaluate("""b => {
+            const r = b.getBoundingClientRect();
+            return b.contains(document.elementFromPoint(r.x+r.width/2, r.y+r.height/2));
+        }""")
+    page.get_by_role("button", name="게시판으로 돌아가기").tap()
+    expect(news).to_be_focused()
+    news.tap()
+    page.get_by_role("dialog").get_by_role("button", name="닫기", exact=True).tap()
+    expect(page.locator(".village-board")).to_be_focused()
+
+    page.locator('[data-tab=settings]').tap()
+    backup = page.locator("#import")
+    backup.fill("백업 코드")
+    backup.press("Control+a")
+    assert backup.evaluate("el => el.selectionEnd - el.selectionStart === el.value.length")
+    assert backup.evaluate("""el => el.dispatchEvent(new MouseEvent('contextmenu',
+        {bubbles:true, cancelable:true}))""")
+    ctx.close()
+
+    early = browser.new_context(locale="ko-KR", has_touch=True)
+    page = early.new_page()
+    page.goto(url + "manifest.webmanifest")
+    page.evaluate("""() => localStorage.setItem('moonlight-inn-v1', JSON.stringify({
+        v:1, inn:1, heroes:{}, parties:[], openingCue:'', discovered:['dodoring'],
+        guestWorld:{introduced:['dodoring']}, seen:{도도링:2}, dodoringLetter:'read', lastSeen:Date.now()
+    }))""")
+    page.goto(url + "dev/")
+    for tab in ["bag", "relic"]:
+        locked = page.locator(f'#tabs [data-tab={tab}]')
+        expect(locked).to_have_accessible_name("???")
+        expect(locked).to_be_disabled()
+    page.locator('[data-tab=guide]').tap()
+    page.get_by_role("button", name="손님", exact=True).tap()
+    gallery = page.get_by_role("list", name="손님 명함")
+    expect(gallery.get_by_label("아직 만나지 않은 손님")).to_have_text(["???", "???"])
+    expect(gallery.get_by_role("button", name="바미 상세 도감 열기")).to_have_count(0)
+    assert all(name not in gallery.inner_html() for name in ["바미", "bami", "해바", "haeba"])
+    early.close()
+
+    # Returning players who earned a relic before tabs were gated can open it without owning any bag items.
+    collector = browser.new_context(locale="ko-KR", has_touch=True)
+    page = collector.new_page()
+    page.goto(url + "manifest.webmanifest")
+    page.evaluate("""() => localStorage.setItem('moonlight-inn-v1', JSON.stringify({
+        v:1, inn:2, heroes:{}, parties:[], openingCue:'', discovered:['dodoring','bami'],
+        guestWorld:{introduced:['dodoring','bami']}, seen:{도도링:70,바미:1}, affinity:{dodoring:4},
+        affinityNotices:[], nextGuest:1e9, dodoringLetter:'read', lastSeen:Date.now()
+    }))""")
+    page.goto(url + "dev/")
+    expect(page.locator('#tabs [data-tab=bag]')).to_be_disabled()
+    relics = page.get_by_role("button", name="유물", exact=True)
+    relics.tap()
+    expect(relics).to_have_attribute("aria-current", "page")
+    expect(page.get_by_role("heading", name="유물", exact=True)).to_be_visible()
+    owned = page.get_by_title("도도링의 유물 · 2성")
+    expect(owned.locator(".relic-art img")).to_be_visible()
+    expect(owned.get_by_role("img", name="유물 2성")).to_have_text("★★☆")
+    expect(page.locator(".relic-unfound")).to_have_text(["???", "???"])
+    assert all(name not in page.locator(".relic-collection").inner_html() for name in ["바미", "해바"])
+    page.reload()
+    expect(relics).to_be_enabled()
+    expect(page.locator('#tabs [data-tab=bag]')).to_be_disabled()
+    collector.close()
+
+
+def check_haeba_debut(browser, url):
+    ctx = browser.new_context(locale="ko-KR", has_touch=True, viewport={"width": 1000, "height": 750})
+    page = ctx.new_page()
+    now = datetime(2026, 12, 3, 10, tzinfo=timezone.utc)
+    page.clock.install(time=now)
+    page.clock.pause_at(now + timedelta(seconds=1))
+    page.goto(url + "manifest.webmanifest")
+    page.evaluate("""() => localStorage.setItem('moonlight-inn-v1', JSON.stringify({
+        v:1, inn:2, gold:70, heroes:{}, parties:[], openingCue:'', discovered:['dodoring','bami'],
+        guestWorld:{introduced:['dodoring','bami']}, seen:{도도링:1,바미:1},
+        boardBuildEnd:1000, nextGuest:5000, dodoringLetter:'read', lastSeen:Date.now()
+    }))""")
+    page.goto(url + "dev/?t=10:00")
+    scene = page.get_by_role("region", name="해바와의 첫 만남")
+    speech = page.locator("#opening .opening-speech")
+    line = speech.locator(".opening-line")
+    page.clock.run_for(1500)
+    expect(page.locator(".village-board")).to_have_attribute("data-stage", "built")
+    expect(scene).to_be_hidden()
+    page.clock.run_for(4000)
+    expect(scene).to_be_visible()
+    expect(scene.locator(".guest-sprite")).to_have_attribute("data-sheet", "img/guests/haeba/side-left.webp")
+    for _ in range(35):
+        if speech.is_visible():
+            break
+        page.clock.run_for(500)
+    expect(line).to_have_text("안녕하세요. 이런 곳에 여관이 있네요?")
+    board = page.locator(".board-finished").bounding_box()
+    actor = scene.locator(".opening-actor").bounding_box()
+    assert board["x"] < actor["x"] + actor["width"] / 2 < board["x"] + board["width"]
+    speech.tap()
+    expect(line).to_have_text("저는 정원사 해바입니다.")
+    speech.tap()
+    expect(line).to_have_text("근처에서 씨앗들을 찾고 재배해서 팔고 있어요.")
+    speech.tap()
+    page.clock.run_for(900)
+    expect(speech).to_be_hidden()
+    expect(scene.get_by_role("img", name="해바 · 미소")).to_be_visible()
+    page.clock.run_for(1300)
+    expect(line).to_have_text("여관 근처에 꽃이 필요하시면 저한테 말씀해 주세요.")
+    page.reload()
+    expect(line).to_have_text("여관 근처에 꽃이 필요하시면 저한테 말씀해 주세요.")
+    speech.tap()
+    expect(line).to_have_text("아주 예쁜 꽃들로 준비해 드릴게요.")
+    speech.tap()
+    page.clock.run_for(850)
+    expect(scene.locator(".guest-sprite")).to_have_attribute("data-sheet", "img/guests/haeba/side-right.webp")
+    assert page.evaluate("!JSON.parse(localStorage.getItem('moonlight-inn-v1')).discovered.includes('haeba')")
+    for _ in range(35):
+        if not scene.is_visible():
+            break
+        page.clock.run_for(500)
+    notice = page.get_by_role("dialog")
+    expect(notice.get_by_role("heading", name="해바", exact=True)).to_be_visible()
+    expect(notice.get_by_role("img", name="해바 증명사진")).to_be_visible()
+    notice.get_by_role("button", name="확인").tap()
+    page.reload()
+    saved = page.evaluate("JSON.parse(localStorage.getItem('moonlight-inn-v1'))")
+    assert saved["seen"]["해바"] == 1 and saved["discovered"].count("haeba") == 1
+    assert saved["gold"] == 70 and saved["guestJournals"]["haeba"]["trip"]["leftMs"] > 0
+    expect(scene).to_be_hidden()
+    ctx.close()
+
+
+def expect_timber_windows(page, occupancy):
+    for lighting in ("day", "moon"):
+        sheet = page.locator(".inn .tent." + lighting)
+        expect(sheet).to_have_css("background-image", re.compile(re.escape(f"img/tent-3-{occupancy}-{lighting}.webp")))
+
+
+def check_timber_windows(page, url):
+    page.goto(url + "manifest.webmanifest")
+    page.evaluate("""() => {
+        const ids=['dodoring','bami','haeba'];
+        localStorage.setItem('moonlight-inn-v1', JSON.stringify({
+            v:1, inn:3, boardBuilt:true, hotSpringLevel:1, heroes:{}, parties:[], openingCue:'',
+            dodoringLetter:'read', discovered:ids, seen:{도도링:2,바미:2,해바:2},
+            guestWorld:{introduced:ids,waiting:[{id:'bami',kind:'room'}]},
+            guestJournals:{bami:{trip:{id:'observe-ants',name:'개미 관찰하기',durationMs:900000,leftMs:0,items:{},xp:0}}},
+            nextGuest:1e9, lastSeen:Date.now()
+        }));
+    }""")
+    page.goto(url + "dev/?t=23:00")
+    expect_timber_windows(page, "empty")
+    expect(page.locator(".inn .moon")).to_have_css("opacity", "1")
+    page.evaluate("Math.random = () => 0.2")
+    page.clock.run_for(1000)
+    expect(page.locator(".room-count")).to_contain_text("1 / 5")
+    expect_timber_windows(page, "occupied")
+    page.reload()
+    expect_timber_windows(page, "occupied")
+    stay = page.evaluate("JSON.parse(localStorage.getItem('moonlight-inn-v1')).guests[0]")
+    page.clock.fast_forward(stay["left"]-2000)
+    page.clock.run_for(3000)
+    expect(page.locator(".room-count")).to_contain_text("0 / 5")
+    expect_timber_windows(page, "empty")
+
+
+def check_preference_guide(page):
+    guide = page.get_by_role("dialog", name="손님의 선호도")
+    expect(guide).to_be_visible()
+    figures = guide.locator("figure")
+    expect(figures).to_have_count(2)
+    expect(figures.first).to_contain_text("직접 경험하면 도감에 기록돼요")
+    for width, height in [(1000,750),(1280,800),(844,390),(390,844),(320,568),(568,320)]:
+        page.set_viewport_size({"width":width,"height":height})
+        page.wait_for_function("""() => {
+            const sheet = document.querySelector('.preference-guide .sheet');
+            const rect = sheet.getBoundingClientRect();
+            const visible = el => {
+                const b = el.getBoundingClientRect();
+                return b.top >= rect.top && b.bottom <= rect.bottom+1 && b.left >= rect.left && b.right <= rect.right+1;
+            };
+            return document.body.scrollWidth<=innerWidth && rect.top>=0 && rect.bottom<=innerHeight+1 &&
+                [...sheet.querySelectorAll('img')].every(img=>img.complete && img.naturalWidth && visible(img)) &&
+                [...sheet.querySelectorAll('figcaption')].every(el=>visible(el) && getComputedStyle(el).wordBreak==='break-all') &&
+                visible(sheet.querySelector('.pref-next'));
+        }""")
+    page.set_viewport_size({"width":1000,"height":750})
+    guide.get_by_role("button", name="넘기기", exact=False).tap()
+    expect(figures.last).to_contain_text("그것만 남으면 그대로 이용해요")
+    page.reload()
+    expect(guide.get_by_role("button", name="확인")).to_be_visible()
+    guide.get_by_role("button", name="이전").tap()
+    expect(figures.first).to_contain_text("직접 경험하면 도감에 기록돼요")
+    guide.get_by_role("button", name="넘기기", exact=False).tap()
+    guide.get_by_role("button", name="확인").tap()
+    page.reload()
+    expect(guide).to_have_count(0)
+    page.locator('[data-tab=guide]').tap()
+    page.get_by_role("button", name="손님", exact=True).tap()
+    page.get_by_role("button", name="해바 상세 도감 열기").tap()
+    expect(page.locator(".book-tastes")).to_contain_text("온천")
+    expect(page.locator(".book-tastes dd.unknown")).to_have_count(5)
+    page.locator('[data-tab=inn]').tap()
+
+
+def check_hot_spring(browser, url):
+    ctx = browser.new_context(viewport={"width": 1000, "height": 750}, has_touch=True,
+                              locale="ko-KR", reduced_motion="reduce")
+    ctx.route("https://fonts.googleapis.com/**", lambda route: route.abort())
+    ctx.add_init_script("Math.random = () => 0.9")
+    page = ctx.new_page()
+    now = datetime(2026, 12, 3, 12, tzinfo=timezone.utc)
+    page.clock.install(time=now)
+    page.clock.pause_at(now + timedelta(seconds=1))
+    page.goto(url + "manifest.webmanifest")
+    page.evaluate("""() => {
+        const ids=['dodoring','bami','haeba'];
+        localStorage.setItem('moonlight-inn-v1',JSON.stringify({
+            v:1, inn:2, gold:1300, wood:0, ore:0, heroes:{}, parties:[], boardBuilt:true,
+            openingCue:'', dodoringLetter:'read', discovered:ids, seen:{도도링:2,바미:2,해바:1},
+            guestWorld:{introduced:ids,items:{pebble:2,twig:2}}, nextGuest:9015000, lastSeen:Date.now(),
+            guestJournals:{haeba:{trip:{id:'observe-ants',name:'개미 관찰하기',durationMs:9010000,leftMs:9010000,items:{},xp:0}}}
+        }));
+    }""")
+    page.goto(url + "dev/?t=12:00")
+    page.locator('[data-tab=guide]').tap()
+    page.get_by_role("button", name="손님", exact=True).tap()
+    page.get_by_role("button", name="해바 상세 도감 열기").tap()
+    expect(page.locator(".book-tastes dd.unknown")).to_have_count(6)
+    page.locator('[data-tab=inn]').tap()
+    spring = page.locator(".hot-spring")
+    expect(spring).to_be_hidden()
+    page.get_by_role("button", name="여관 정보와 업그레이드").tap()
+    panel = page.get_by_role("dialog")
+    expect(panel).to_contain_text("2시간")
+    expect(panel).to_contain_text("온천 건설 가능")
+    panel.get_by_role("button", name="업그레이드", exact=True).tap()
+    expect(page.locator("#build-countdown")).to_contain_text("2시간")
+    page.clock.fast_forward(3600000)
+    page.reload()
+    expect(spring).to_be_hidden()
+    expect(page.locator("#build-countdown")).to_contain_text("1시간")
+    page.clock.fast_forward(3600000)
+    expect(spring).to_have_accessible_name("온천 건설")
+    inn = page.get_by_role("button", name="여관 정보와 업그레이드")
+    expect_timber_windows(page, "empty")
+    inn.tap()
+    portrait = panel.locator(".inn-portrait")
+    assert "img/tent-3-empty-day.webp" in portrait.evaluate("el => getComputedStyle(el).backgroundImage")
+    panel.get_by_role("button", name="닫기").tap()
+    spring.tap()
+    build = panel.get_by_role("button", name="건설하기", exact=False)
+    for cost in ("돌멩이 2개", "나뭇가지 2개", "골드 300"):
+        expect(build).to_contain_text(cost)
+    build.tap()
+    expect(spring).to_have_accessible_name("온천 공사 중")
+    expect(page.locator("#spring-countdown")).to_contain_text("30분")
+    page.clock.fast_forward(15*60000)
+    page.reload()
+    spring.tap()
+    expect(panel.locator("#spring-panel-time")).to_have_text("15분")
+    page.clock.fast_forward(15*60000)
+    expect(panel).to_have_accessible_name("온천 정보")
+    expect(panel.locator("#spring-occupancy")).to_have_text("0 / 1")
+    expect(panel).to_contain_text("10분당 5골드")
+    panel.get_by_role("button", name="닫기").tap()
+    page.clock.run_for(16000)
+    expect(page.locator(".guest-walk[data-arriving]")).to_have_count(1)
+    page.clock.run_for(14000)
+    bather = spring.locator(".guest-sprite")
+    expect(bather).to_have_attribute("data-sheet", "img/hot-spring/soak-haeba.webp")
+    expect(page.locator(".room-count")).to_contain_text("0 / 5")
+    expect(page.locator(".activity-label")).to_have_text("온천욕 중")
+    expect(spring.locator(".mood-bubble")).to_have_attribute("aria-label","해바 · 불만")
+    check_preference_guide(page)
+    expect_timber_windows(page, "empty")
+    for width, height in [(1000,750), (1280,800), (844,390), (390,844), (320,568)]:
+        page.set_viewport_size({"width":width,"height":height})
+        page.clock.run_for(64)
+        expect(bather).to_be_in_viewport()
+        page.wait_for_function("""() => {
+            const box = sel => document.querySelector(sel).getBoundingClientRect();
+            const b=box('.village-board'), i=box('.inn'), s=box('.hot-spring'), g=box('.spring-basin .guest-sprite');
+            const pool=box('.spring-basin'), rippleY=g.top+g.height*179/256;
+            return b.x>=0 && b.right<i.x+i.width/2 && i.x+i.width/2<s.x && s.right<=innerWidth+1
+                && Math.abs(g.width-pool.width/3)<1 && Math.abs(rippleY-(pool.top+pool.height*168/256))<1
+                && g.left>=s.left && g.right<=s.right+1 && document.body.scrollWidth<=innerWidth;
+        }""")
+    page.reload()
+    expect(bather).to_have_attribute("data-sheet", "img/hot-spring/soak-haeba.webp")
+    saved = page.evaluate("JSON.parse(localStorage.getItem('moonlight-inn-v1'))")
+    assert saved["gold"] == 0 and saved["guestWorld"]["items"] == {} and saved["hotSpringLevel"] == 1
+    stay = next(guest for guest in saved["guests"] if guest["characterId"] == "haeba")
+    page.clock.fast_forward(stay["left"]-2000)
+    page.clock.run_for(3000)
+    leaving = page.locator(f'.guest-walk[data-departing="{stay["id"]}"]')
+    expect(leaving).to_be_visible()
+    start_x = leaving.evaluate("el => parseFloat(el.style.left)")
+    assert start_x >= spring.evaluate("el => parseFloat(el.style.left)")
+    page.clock.run_for(600)
+    assert leaving.evaluate("el => parseFloat(el.style.left)") > start_x
+    expect(page.locator("#r-gold")).to_have_text("30")
+    page.clock.run_for(8000)
+    expect(leaving).to_have_count(0)
+    check_timber_windows(page, url)
+    ctx.close()
+
+
+if __name__ == "__main__":
+    root = Path(__file__).resolve().parents[1]
+    with ThreadingHTTPServer(("127.0.0.1", 0), partial(QuietServer, directory=root)) as server, sync_playwright() as pw:
+        Thread(target=server.serve_forever, daemon=True).start()
+        browser = pw.chromium.launch(executable_path=shutil.which("chromium"))
+        url = f"http://127.0.0.1:{server.server_port}/"
+        check(browser, url)
+        check_haeba_debut(browser, url)
+        check_hot_spring(browser, url)
+        browser.close()
+        server.shutdown()
+    print("모바일 터치·도감과 가방·뉴스 스크롤·해바 첫 만남·온천 건설과 입욕·저장 복원 검사 통과")
