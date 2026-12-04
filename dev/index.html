@@ -1305,13 +1305,16 @@ const GUESTS=[
   guide:{intro:'다른 누구와는 같이 일하지 못하는 성격이다.\n같이 일하던 사람들이 모두 가시에 찔렸기 때문이다.',unlock:'여관을 2레벨로 업그레이드하고 바미를 만난다.'},
   stayActivities:[...STAY_ACTIVITIES,'렌치 닦는 중','나사 조이는 중','부품 정리 중'],
   lodging:{level:1,weight:1,tier:0,food:0}},
- {id:'haeba',number:3,name:'해바',village:'네이처 마을',occupation:'정원사',adventureRank:'F',dislikes:['service:hot-spring'],
+ {id:'haeba',number:3,name:'해바',village:'네이처 마을',occupation:'정원사',adventureRank:'F',likes:['guest:puru'],dislikes:['service:hot-spring'],
   preferenceDiscoveries:{'service:hot-spring':{text:'첫 온천욕'}},
   guide:{intro:'새로운 씨앗을 찾아 모험길을 다니는 정원사. 모은 씨앗을 재배해 판매한다.',unlock:'마을 게시판을 완공한 뒤 찾아오는 해바를 만난다.'},
   stayActivities:[...STAY_ACTIVITIES,'씨앗 봉투에 이름 적는 중','물뿌리개 닦는 중','오늘 주운 씨앗을 분류하는 중'],
   firstVisitWhen:s=>s.boardBuilt,lodging:{level:2,weight:1,tier:0,food:0}},
- // The art and album slot are ready. The visit rules will follow the first-meeting design.
- {id:'puru',number:4,name:'푸루',guide:{}}
+ // The first meeting is still to be authored. Return visits use the shared F-rank rules.
+ {id:'puru',number:4,name:'푸루',village:'네이처 마을',occupation:'약초 채집꾼',adventureRank:'F',likes:['guest:haeba'],
+  guide:{intro:'약초를 찾아다니는 채집꾼.'},
+  stayActivities:[...STAY_ACTIVITIES,'뿌리에 묻은 흙을 터는 중','약초 다발을 묶는 중','잎을 비벼 향을 맡는 중','수첩에 잎맥을 그리는 중'],
+  lodging:{level:1,weight:1,tier:0,food:0}}
 ];
 // Reveal boundaries use the supplied atlas's 900 × 450 layout coordinates.
 // Follow the western tree line from north to south, then close along the eastern map edge.

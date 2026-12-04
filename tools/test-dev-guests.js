@@ -25,6 +25,9 @@ const puru = game.GUESTS.find(g => g.id === 'puru');
 const initialGuestStats = { dodoring: 1, bami: 1, haeba: 1, puru: 1 };
 assert.equal(puru.number, 4);
 assert.equal(puru.name, '푸루');
+assert.equal(puru.village, '네이처 마을');
+assert.equal(puru.occupation, '약초 채집꾼');
+assert.equal(puru.adventureRank, 'F');
 assert.equal(dodoring.number, 1);
 assert.equal(bami.number, 2);
 assert.equal(haeba.number, 3);
@@ -387,7 +390,10 @@ assert.deepEqual(dodoringActivities.filter(line => !common.includes(line)), [
 assert.deepEqual(game.activitiesFor(haeba.id), [
   ...common, '씨앗 봉투에 이름 적는 중', '물뿌리개 닦는 중', '오늘 주운 씨앗을 분류하는 중'
 ]);
-for (const guest of [dodoring, bami, haeba]) {
+assert.deepEqual(game.activitiesFor(puru.id), [
+  ...common, '뿌리에 묻은 흙을 터는 중', '약초 다발을 묶는 중', '잎을 비벼 향을 맡는 중', '수첩에 잎맥을 그리는 중'
+]);
+for (const guest of [dodoring, bami, haeba, puru]) {
   const activities = game.activitiesFor(guest.id);
   const stay = { characterId: guest.id, seed: activities.length - 1 };
   for (const elapsed of [0, 5000, 5 * minute - 1]) {
@@ -651,6 +657,25 @@ for (const guest of [dodoring, bami]) {
   assert.ok(game.checkIn(haeba,game.HOT_SPRING));
   assert.equal(inn.guests[0].left,20*minute);
   assert.equal(inn.guestWorld.preferenceGuide,'avoidance');
+  // A bath and a room count as a meeting in either arrival order. Reopening must not extend the bath twice.
+  for (const [bather, lodger] of [[puru, haeba], [haeba, puru]]) {
+    inn = game.load(opened);
+    prepareReturn(inn, bather);
+    prepareReturn(inn, lodger);
+    queuedRolls = [.25, 10.1 / 51, .99];
+    assert.ok(game.checkIn(bather, game.HOT_SPRING));
+    assert.equal(inn.guests[0].left, 20 * minute);
+    assert.ok(!inn.guestJournals[bather.id].known.includes('guest:' + lodger.id));
+    assert.ok(!inn.guestJournals[lodger.id].known.includes('guest:' + bather.id));
+    queuedRolls = [.5, .25, .99];
+    assert.ok(game.checkIn(lodger));
+    assert.deepEqual(inn.guests.map(stay => stay.company), ['like', 'like']);
+    assert.equal(inn.guests[0].left, 30 * minute);
+    inn = game.load(JSON.stringify(inn));
+    assert.ok(inn.guestJournals.haeba.known.includes('guest:puru'));
+    assert.ok(inn.guestJournals.puru.known.includes('guest:haeba'));
+    assert.equal(inn.guests[0].left, 30 * minute);
+  }
   console.log('여관 3레벨·온천 공사, 재료 차감, 입욕 정원·시간·합산 요금과 저장 복원 검사 통과');
 }
 
