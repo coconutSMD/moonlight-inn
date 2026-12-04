@@ -1,8 +1,11 @@
 """Local browser regressions. Run with Python Playwright and an installed Chromium."""
+from base64 import b64decode
+from datetime import datetime, timedelta, timezone
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from threading import Thread
+import json
 import shutil
 
 from playwright.sync_api import expect, sync_playwright
@@ -123,6 +126,81 @@ def check_affinity_notice(browser, public):
     ctx.close()
 
 
+def check_return_and_backup(browser, public):
+    dev = public + "dev/"
+    start = datetime(2026, 12, 2, 10, tzinfo=timezone.utc)
+
+    def open_at(ctx, when):
+        page = ctx.new_page()
+        page.clock.install(time=when - timedelta(seconds=1))
+        page.clock.pause_at(when)
+        return page
+
+    def check_progress(page, minutes):
+        dialog = page.get_by_role("dialog", name="자리를 비운 동안")
+        expect(dialog).to_contain_text("손님 2명")
+        dialog.get_by_role("button", name="닫기").click()
+        page.locator("[data-tab=inn]").click()
+        expect(page.locator(".room-count b")).to_have_text("2 / 2")
+        stage = "built" if minutes >= 60 else "building"
+        expect(page.locator(".village-board")).to_have_attribute("data-stage", stage)
+        progress = page.evaluate("k => JSON.parse(localStorage.getItem(k))", DEV_KEY)
+        assert progress["seen"] == {"도도링": 2, "바미": 2}
+        assert progress["gold"] == progress["stats"]["guests"] == 0
+        assert progress["t"] == minutes * 60000
+        if stage == "building":
+            assert progress["boardBuildEnd"] - progress["t"] == (60 - minutes) * 60000
+        page.reload()
+        expect(page.locator(".room-count b")).to_have_text("2 / 2")
+        expect(dialog).to_have_count(0)
+        assert page.evaluate("k => JSON.parse(localStorage.getItem(k))", DEV_KEY) == progress
+
+    source = browser.new_context()
+    page = open_at(source, start)
+    page.goto(public + "manifest.webmanifest")
+    page.evaluate("""k => {
+        const trip = {id:'observe-ants',name:'개미 관찰하기',durationMs:900000,leftMs:120000,xp:150,items:{}};
+        localStorage.setItem(k, JSON.stringify({
+            v:1, t:0, gold:300, heroes:{}, parties:[], inn:2, openingCue:'', lastSeen:Date.now(),
+            discovered:['dodoring','bami'], guestWorld:{introduced:['dodoring','bami']},
+            seen:{도도링:1,바미:1}, affinityNotices:[], dodoringLetter:'read',
+            guestJournals:{dodoring:{trip},bami:{trip}}
+        }));
+    }""", DEV_KEY)
+    page.goto(dev)
+    page.locator(".village-board").click()
+    page.get_by_role("button", name="건설하기").click()
+    page.clock.run_for(3500)  # Export between autosaves, after three simulation ticks.
+    page.locator("[data-tab=settings]").click()
+    page.get_by_role("button", name="코드 만들기 · 복사").click()
+    code = page.locator("#code").input_value()
+    exported = json.loads(b64decode(code))
+    assert exported["t"] == 3000
+    assert exported["lastSeen"] == int(start.timestamp() * 1000) + exported["t"]
+    page.close()
+    saved = source.storage_state()
+    source.close()
+
+    # Compare the same construction in progress and after its deadline on a second device.
+    for minutes in (25, 65):
+        when = start + timedelta(minutes=minutes)
+        original = browser.new_context(storage_state=saved)
+        native = open_at(original, when)
+        native.goto(dev)
+        check_progress(native, minutes)
+        original.close()
+
+        target = browser.new_context()
+        restored = open_at(target, when)
+        restored.goto(dev)
+        restored.get_by_role("button", name="튜토리얼 건너뛰기").click()
+        restored.locator("[data-tab=settings]").click()
+        restored.locator("#import").fill(code)
+        restored.get_by_role("button", name="코드로 불러오기").click()
+        check_progress(restored, minutes)
+        target.close()
+
+
 if __name__ == "__main__":
     with ThreadingHTTPServer(("127.0.0.1", 0), partial(Server, directory=ROOT)) as server, sync_playwright() as pw:
         Thread(target=server.serve_forever, daemon=True).start()
@@ -131,6 +209,7 @@ if __name__ == "__main__":
         for locks in (True, False):
             check(browser, public, locks=locks)
         check_affinity_notice(browser, public)
+        check_return_and_backup(browser, public)
         browser.close()
         server.shutdown()
-    print("두 창 저장·개발판/공개판 기록 분리·확인창 키보드·친밀도 알림 복원 검사 통과")
+    print("두 창 저장·개발판/공개판 기록 분리·확인창 키보드·친밀도 알림·복귀 방문 수·백업 경과 시간 검사 통과")

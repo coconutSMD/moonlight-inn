@@ -2325,7 +2325,12 @@ function step(dt,walks){
     state.nextGuest=state.t+spawnInterval()*(arrived?rnd(0.8,1.2):1);
   }
 }
-function snapshot(){return {gold:state.gold,food:state.food,wood:state.wood,herb:state.herb,ore:state.ore,adv:state.stats.adv,guests:state.stats.guests,relics:state.relics.length,ms:0};}
+function snapshot(){
+  // A visit starts at admission. The older stats.guests counter advances at checkout.
+  const visits=Object.values(state.seen).reduce((total,count)=>total+count,0);
+  return {gold:state.gold,food:state.food,wood:state.wood,herb:state.herb,ore:state.ore,
+    adv:state.stats.adv,guests:state.stats.guests,visits,relics:state.relics.length,ms:0};
+}
 function advance(ms,offline,walks){
   const before=snapshot();
   SILENT=!!offline;
@@ -2350,7 +2355,9 @@ function advance(ms,offline,walks){
   while(left>0&&!activeDebut(state)){const d=Math.min(stepMs,left);step(d,liveWalks);left-=d;}
   SILENT=false;
   const a=snapshot();
-  return {ms:ms-left,gold:a.gold-before.gold,food:a.food-before.food,wood:a.wood-before.wood,herb:a.herb-before.herb,ore:a.ore-before.ore,adv:a.adv-before.adv,guests:a.guests-before.guests,relics:a.relics-before.relics};
+  return {ms:ms-left,gold:a.gold-before.gold,food:a.food-before.food,wood:a.wood-before.wood,
+    herb:a.herb-before.herb,ore:a.ore-before.ore,adv:a.adv-before.adv,guests:a.guests-before.guests,
+    visits:a.visits-before.visits,relics:a.relics-before.relics};
 }
 function innCost(L){
   if(L===1)return {gold:500,wood:0,ore:0};
@@ -2637,13 +2644,17 @@ function normalize(s){
     if(!p.running)p.crew=null;
     if(p.last)p.last.ups=(p.last.ups||[]).filter(owned);
   });
-  s.lastSeen=s.lastSeen||Date.now();
+  const lastSeen=Number(s.lastSeen);
+  s.lastSeen=Number.isSafeInteger(lastSeen)&&lastSeen>0?lastSeen:Date.now();
   return s;
 }
 function parseSave(raw){
   try{const s=typeof raw==='string'?JSON.parse(raw):raw;if(!s||s.v!==1||!s.heroes||!s.parties)return null;return normalize(s);}catch(e){return null;}
 }
-function exportCode(){return btoa(unescape(encodeURIComponent(JSON.stringify(state))));}
+function exportCode(seenAt=state.lastSeen){
+  const backup={...state,lastSeen:seenAt};
+  return btoa(unescape(encodeURIComponent(JSON.stringify(backup))));
+}
 function importCode(code){
   try{const json=decodeURIComponent(escape(atob(String(code).replace(/\s+/g,''))));const s=parseSave(json);if(!s)return false;state=s;ensureParties();return true;}catch(e){return false;}
 }
@@ -3955,10 +3966,11 @@ function recruitModal(r){
   openModal('<div style="--gc:'+gcol(d.g)+';display:flex;flex-direction:column;gap:10px;align-items:center;text-align:center"><div class="mut">'+head+'</div><div class="big-sp">'+heroSprite(r.id)+'</div><h2>'+d.name+'</h2><div class="mut">'+sub+'</div><div class="abil" style="width:100%;text-align:left"><b>'+d.ab.n+'</b><span>'+d.ab.d+'</span></div></div>');
 }
 function awayModal(a){
-  if(state.upgradeGuide||$('#preference-guide-title'))return;
+  if(!a.visits&&!a.guests&&!a.adv&&!a.gold)return;
+  if(state.upgradeGuide||state.newGuestNotice||state.dodoringLetter==='unread'||$('#preference-guide-title'))return;
   const lines=[];
   RES.forEach(k=>{if(a[k]>0)lines.push('<li>'+RES_N[k]+' +'+fmt(a[k])+'</li>');});
-  openSystemDialog('자리를 비운 동안','<p>'+formatElapsedTime(a.ms)+' 동안 여관이 돌아갔어요.</p><ul class="plain">'+lines.join('')+'<li>손님 '+a.guests+'명'+(a.adv?' · 모험 소식 '+a.adv+'건':'')+(a.relics?' · 새 유물 '+a.relics+'개':'')+'</li></ul>');
+  openSystemDialog('자리를 비운 동안','<p>'+formatElapsedTime(a.ms)+' 동안 여관이 돌아갔어요.</p><ul class="plain">'+lines.join('')+'<li>손님 '+a.visits+'명'+(a.adv?' · 모험 소식 '+a.adv+'건':'')+(a.relics?' · 새 유물 '+a.relics+'개':'')+'</li></ul>');
 }
 
 /* ---- render / tick ---- */
@@ -4212,8 +4224,8 @@ function tick(fromBackground=false){
     if($('#board-build-title'))closeModal();
     if(!document.hidden)toast('마을 게시판이 완공됐어요!');
   }
-  if(away&&!openingGuest&&!state.newGuestNotice&&state.dodoringLetter!=='unread'&&(changes.gold||changes.adv||changes.guests))awayModal(changes);
-  if(springFinished||boardFinished||walks?.length||state.discovered.length>known||state.guestWorld.waiting.length!==queued||changes.guests||changes.adv||tripFinishes||guideBefore!==state.guestWorld.preferenceGuide){
+  if(away&&!openingGuest)awayModal(changes);
+  if(springFinished||boardFinished||walks?.length||state.discovered.length>known||state.guestWorld.waiting.length!==queued||changes.visits||changes.guests||changes.adv||tripFinishes||guideBefore!==state.guestWorld.preferenceGuide){
     save(lastTick);
   }
   const ae=document.activeElement;
@@ -4345,18 +4357,12 @@ document.addEventListener('click',function(e){
    case 'auto':state.parties[i].auto=!state.parties[i].auto;render();break;
    case 'fill':autoFill(i);render();break;
    case 'go':if(!tryStart(state.parties[i]))toast('출발할 수 없어요');render();break;
-   case 'export':{const code=exportCode(),ta=$('#code');ta.value=code;ta.focus();ta.select();
+   case 'export':{const code=exportCode(lastTick),ta=$('#code');ta.value=code;ta.focus();ta.select();
      try{navigator.clipboard.writeText(code).then(()=>toast('코드를 복사했어요'),()=>toast('코드를 길게 눌러 복사하세요'));}catch(err){toast('코드를 길게 눌러 복사하세요');}break;}
    case 'import':{const v=$('#import').value;if(!v.trim()){toast('코드를 붙여 넣어 주세요');break;}
      if(importCode(v)){
-       clearWorldGuests();lastTick=Date.now();save(lastTick);render();placeCamera(false);
-       if(state.openingCue||activeDebut(state))beginOpening();
-       else if(state.newGuestNotice)showNewGuestNotice();
-       else if(state.dodoringLetter==='unread')showDodoringLetter();
-       else if(state.upgradeGuide)resumeUpgradeGuide();
-       else if(nextAffinityNotice(state))showAffinityNotice();
-       else if(PREFERENCE_LESSONS[state.guestWorld.preferenceGuide])showPreferenceGuide();
-       else toast('불러왔어요');
+       clearWorldGuests();resumeSavedGame();
+       if(!openingGuest&&!state.upgradeGuide&&$('#layer').hidden)toast('불러왔어요');
      }else toast('코드가 올바르지 않아요');break;}
    case 'reset':openSystemDialog('처음부터 다시 시작할까요?',
      '<p>이 기기의 여관 진행 기록이 모두 사라져요. 보관한 백업 코드로 복원할 수 있어요.</p>',
@@ -4665,6 +4671,21 @@ function openingInput(e){
   if(cue.id==='scenery'||cue.text){e.preventDefault();nextOpeningCue();}
 }
 
+function resumeSavedGame(){
+  lastTick=Date.now();
+  const away=Math.max(0,lastTick-state.lastSeen);
+  const changes=away>0?advance(away,true):null;
+  save(lastTick);
+  render();placeCamera(false);
+  if(state.openingCue||activeDebut(state))beginOpening();
+  else if(state.newGuestNotice)showNewGuestNotice();
+  else if(state.upgradeGuide)resumeUpgradeGuide();
+  else if(state.dodoringLetter==='unread')showDodoringLetter();
+  else if(away>30000)awayModal(changes);
+  showAffinityNotice();
+  showPreferenceGuide();
+}
+
 function start(){
   let s=null;
   try{const raw=localStorage.getItem(storageKey);if(raw)s=parseSave(raw);}catch(e){}
@@ -4674,19 +4695,7 @@ function start(){
   $('#tabs').innerHTML=TABS.map(([id],column)=>
     '<button type="button" data-tab="'+id+'" style="--menu-x:'+column*25+'%"></button>'
   ).join('');
-  const away=Date.now()-(state.lastSeen||Date.now());
-  lastTick=Date.now();
-  render();buildWorld();
-  if(away>0){
-    const a=advance(away,true);render();placeCamera(false);save(lastTick);
-    if(!state.openingCue&&!activeDebut(state)&&!state.newGuestNotice&&state.dodoringLetter!=='unread'&&away>30000&&(a.gold||a.adv||a.guests))awayModal(a);
-  }
-  if(state.openingCue||activeDebut(state))beginOpening();
-  else if(state.newGuestNotice)showNewGuestNotice();
-  else if(state.upgradeGuide)resumeUpgradeGuide();
-  else showDodoringLetter();
-  showAffinityNotice();
-  showPreferenceGuide();
+  buildWorld();resumeSavedGame();
   updateDyn();
   setInterval(tick,1000);
   setInterval(gust,GUST_EVERY);
