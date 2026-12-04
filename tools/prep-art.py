@@ -9,7 +9,7 @@
 #        python -I tools/prep-art.py --dev-inn-3 art  (개발판 3레벨 여관 그림 갱신)
 # 사용자 그림은 2배 픽셀(2x2)이라 NEAREST 로 절반 크기(세계 좌표 1px)로 줄여 저장한다.
 # 배치 파일(JSON)에서는 그림 위치·칸 크기·기준점·그리는 순서만 쓴다. 시간·속도·경로 같은 시스템 값은 쓰지 않는다.
-import sys, os, json, math
+import sys, os, json
 from pathlib import Path
 from PIL import Image, ImageChops, ImageStat, ImageFilter
 
@@ -176,72 +176,31 @@ def write_dev_guests(guests, images):
     write_dev_images(images, lambda world: world['guests'].update(guests))
     print('개발판 손님 그림 갱신:', ', '.join(guests))
 
-def timber_windows(base):
-    """Amber light passes through the dark panes while the original lattice stays visible."""
-    light = Image.new('RGBA', base.size)
-    glass, glow = base.load(), light.load()
-    for upper_left, lower_left in ((91, 85), (177, 184)):
-        for y in range(133, 157):
-            depth = (y - 133) / 23
-            left = round(upper_left + (lower_left - upper_left) * depth)
-            for x in range(left, left + 24):
-                r, g, b, alpha = glass[x, y]
-                if not alpha or b < r - 3 or b < g - 4:
-                    continue
-                shade = (r + 2*g + b) / 4
-                transmission = max(0, min(1, (69 - shade) / 29))
-                glow[x, y] = (253, round(166 + 44*depth), round(69 + 24*depth), round(255*transmission))
-    spill = Image.new('RGBA', base.size, (255, 179, 74))
-    spill.putalpha(light.getchannel('A').filter(ImageFilter.GaussianBlur(2)).point(lambda a: round(a * .24)))
-    return Image.alpha_composite(spill, light)
-
-def timber_wind_sheet(still):
-    """Bend only the fabric stretched between the roof knot and the timber crossbeam."""
-    width, height = still.size
-    sheet = Image.new('RGBA', (width, 12 * height))
-    seam = 147
-    for index in range(12):
-        phase = math.tau * index / 12
-        frame = still.copy()
-        for y in range(57, 161):
-            depth = (y - 57) / 104
-            wave = math.sin(phase - 2.4*depth) + math.sin(2.4*depth)
-            shift = round(2.3 * math.sin(math.pi*depth) * wave)
-            if shift == 0:
-                continue
-            left, right = seam - round(90*depth), seam + round(84*depth)
-            for start, end, dest_start, dest_end in (
-                (left, seam, left, seam + shift), (seam, right, seam + shift, right)
-            ):
-                row = still.crop((start, y, end, y + 1))
-                frame.paste(row.resize((dest_end - dest_start, 1), Image.Resampling.NEAREST), (dest_start, y))
-        sheet.paste(frame, (0, index * height))
-    return sheet
-
 def prepare_level3_inn(art, check_only):
-    source = Path(art) / 'tent' / 'level-3.png'
-    with Image.open(source) as image:
-        if image.mode != 'RGBA' or image.size != (640, 512) or image.getchannel('A').getextrema() != (0, 255) or not is_2x(image):
-            sys.exit(f'{source}은 투명한 640×512px 2배 픽셀 그림이어야 해요')
-        if check_only:
-            return
-        day = half(image)
-    # Match the muted timber and blue shadows of the level-2 moonlight palette.
-    moon = day.convert('RGB').convert('RGB', (
-        .66, .026, .061, 3, .063, .662, .063, 6, .046, .074, .729, 15
-    ))
-    moon.putalpha(day.getchannel('A'))
-    windows = timber_windows(day)
-    data = {'w': day.width, 'h': day.height, 'doorX': 147, 'frames': 12}
+    root = Path(art) / 'tent' / 'level-3'
+    width, height, frames = 320, 256, 12
+    data = {'w': width, 'h': height, 'doorX': 147, 'frames': frames}
     images = {}
     for occupancy in ('empty', 'occupied'):
         data[occupancy] = {}
-        for lighting, base in (('day', day), ('moon', moon)):
+        for lighting, source_light in (('day', 'Day'), ('moon', 'Moonlight')):
+            source = root / f'Tent_Lv3_{source_light}_{occupancy.title()}_Sheet.png'
+            with Image.open(source) as sheet:
+                if sheet.mode != 'RGBA' or sheet.size != (width * 2, height * 2 * frames):
+                    sys.exit(f'{source}에는 640×512px 투명 프레임 12장이 세로로 들어가야 해요')
+                native = half(sheet)
+                if native.resize(sheet.size, Image.Resampling.NEAREST).tobytes() != sheet.tobytes():
+                    sys.exit(f'{source}은 정확한 2배 픽셀 그림이어야 해요')
+                alpha = native.getchannel('A')
+                for y in range(0, native.height, height):
+                    if alpha.crop((0, y, width, y + height)).getextrema() != (0, 255):
+                        sys.exit(f'{source}의 {y // height + 1}번째 프레임은 배경이 투명한 여관 그림이어야 해요')
             target = f'img/tent-3-{occupancy}-{lighting}.webp'
-            still = Image.alpha_composite(base, windows) if occupancy == 'occupied' else base
-            images[target] = timber_wind_sheet(still)
             data[occupancy][lighting] = target
-    write_dev_images(images, lambda world: world.update(inn3=data))
+            if not check_only:
+                images[target] = native
+    if not check_only:
+        write_dev_images(images, lambda world: world.update(inn3=data))
 
 def prepare_guestbook(art, check_only):
     root = Path(art) / 'guestbook'
