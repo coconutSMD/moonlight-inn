@@ -29,8 +29,6 @@ body{position:relative;height:100dvh}
 #world .strip{position:absolute;top:0;width:1280px;height:800px}
 @keyframes drift{from{transform:translateX(0)}to{transform:translateX(1280px)}}
 #world .wide{left:-3840px;width:8960px}
-/* Extend each edge pixel of the light across the extra sky, keeping the central 1280px at its original size. */
-#world .sky-light{top:0;height:800px;box-sizing:border-box;border:solid transparent;border-width:0 3841px;border-image-slice:0 1 fill}
 #world .ground,#world .grass{background-repeat:repeat-x;background-size:1280px 800px}
 #world .grass{background-position:0 0}
 #world .grass.gust{animation:gust 2.4s steps(24,jump-none) 1}
@@ -108,7 +106,6 @@ const HALO={daybreak:'255,215,160',morning:'255,240,190',noon:'255,245,200',suns
 let W=null; // world elements
 function mk(tag,cls,css){const e=document.createElement(tag);if(cls)e.className=cls;if(css)e.style.cssText=css;return e;}
 function pic(src,x,y,w,h,cls){const e=mk('img',cls||'','left:'+x+'px;top:'+y+'px;width:'+w+'px;height:'+h+'px');e.src=src;e.alt='';return e;}
-function skyLight(src){return mk('div','wide sky-light','border-image-source:url('+src+')');}
 // Sun light: soft halo plus three stepped pixel rings (spec 16, B+C), drawn once per color on a world-pixel canvas.
 function haloURL(rgb){
   const R=225,c=document.createElement('canvas');c.width=c.height=R*2;const g=c.getContext('2d');
@@ -232,8 +229,8 @@ function buildWorld(){
     const d=WORLD.phases[p.id],o={};
     o.bg=mk('div','skybg','background-image:url('+d.bg+');background-color:'+d.top);skyBg.appendChild(o.bg);
     o.a=mk('div','ph');
-    if(d.glow){const g=skyLight(d.glow.src);g.style.opacity=d.glow.op;o.a.appendChild(g);}
-    if(d.afterglow){o.after=skyLight(d.afterglow.src);o.after.style.opacity=0;o.a.appendChild(o.after);}
+    if(d.glow){const g=pic(d.glow.src,0,0,1280,800);g.style.opacity=d.glow.op;o.a.appendChild(g);}
+    if(d.afterglow){o.after=pic(d.afterglow.src,0,0,1280,800);o.after.style.opacity=0;o.a.appendChild(o.after);}
     (d.stars||[]).forEach(t=>o.a.appendChild(pic(t.src,t.x,t.y,t.w,t.h)));
     fxA.appendChild(o.a);
     o.b=mk('div','ph');const dr=mk('div','drift');
@@ -331,15 +328,7 @@ function gust(){
 // 이전 판을 열어 둔 탭이 진행 기록을 다시 저장하는 경우도 처리한다.
 const SAVE_KEY='moonlight-inn-v1';
 function clearOldSave(){
-  try{
-    const raw=localStorage.getItem(SAVE_KEY);
-    if(!raw)return;
-    // Local developer saves share this key. The old public game had neither the story nor the guestbook.
-    let record;
-    try{record=JSON.parse(raw);}catch{}
-    if(record?.v===1&&(typeof record.openingCue==='string'||Array.isArray(record.discovered)))return;
-    localStorage.removeItem(SAVE_KEY);
-  }catch{/* 저장소 사용이 제한되어도 풍경은 표시한다. */}
+  try{localStorage.removeItem(SAVE_KEY);}catch{/* 저장소 사용이 제한되어도 풍경은 표시한다. */}
 }
 window.addEventListener('storage',e=>{if(e.key===SAVE_KEY&&e.newValue!==null)clearOldSave();});
 window.addEventListener('pageshow',clearOldSave);

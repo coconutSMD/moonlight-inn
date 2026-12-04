@@ -36,7 +36,7 @@
 - 화면을 눈으로 확인할 수 없는 환경(클라우드)이면 그 사실을 PR 설명과 작업기록에 적는다.
 
 ## 배포 (사용자가 올려 달라고 할 때만)
-1. 바꾼 판의 `GAME_VERSION`을 올린다. 공개판은 `index.html`(지금 1.0), 개발판은 `dev/index.html`(지금 2.14). 작은 수정 1.0→1.1, 큰 변화 →2.0.
+1. 바꾼 판의 `GAME_VERSION`을 올린다. 공개판은 `index.html`(지금 1.0), 개발판은 `dev/index.html`(지금 2.15). 작은 수정 1.0→1.1, 큰 변화 →2.0.
 2. `CLAUDE.md`의 '버전 관리'에서 해당 판 줄에 한 줄 추가.
 3. main에 합치고 태그를 단다. 공개판 `public-v버전`, 개발판 `dev-v버전`. 예: `git tag public-v1.1` → `git push origin main public-v1.1`.
 4. `gh release create public-v1.1 --verify-tag --title "모량여관 공개판 v1.1" --notes "바뀐 점을 쉬운 한국어로"`

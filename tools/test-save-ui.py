@@ -9,10 +9,17 @@ from playwright.sync_api import expect, sync_playwright
 
 
 ROOT = Path(__file__).resolve().parents[1]
-KEY = "moonlight-inn-v1"
+PUBLIC_KEY = "moonlight-inn-v1"
+DEV_KEY = "dev:" + PUBLIC_KEY
 
 
 class Server(SimpleHTTPRequestHandler):
+    def translate_path(self, path):
+        # Mount the repository at the same project path used by GitHub Pages.
+        if path.startswith("/moonlight-inn/"):
+            path = path.removeprefix("/moonlight-inn")
+        return super().translate_path(path)
+
     def log_message(self, *args):
         pass
 
@@ -29,7 +36,7 @@ def check(browser, public, *, locks=True):
         v:1, inn:2, gold:300, heroes:{}, parties:[], openingCue:'', lastSeen:Date.now(),
         discovered:['dodoring','bami'], guestWorld:{introduced:['dodoring','bami']},
         dodoringLetter:'read'
-    }))""", KEY)
+    }))""", DEV_KEY)
     dev = public + "dev/"
     first.goto(dev)
     expect(first.locator(".village-board")).to_have_attribute("data-stage", "available")
@@ -44,7 +51,7 @@ def check(browser, public, *, locks=True):
     second.locator(".village-board").click()
     second.get_by_role("button", name="건설하기").click()
     expect(second.locator("#r-gold")).to_have_text("0")
-    deadline = second.evaluate("key => JSON.parse(localStorage.getItem(key)).boardBuildEnd", KEY)
+    deadline = second.evaluate("key => JSON.parse(localStorage.getItem(key)).boardBuildEnd", DEV_KEY)
     assert deadline > 0
 
     # Hand control back once, then close the current player first and the stale one last.
@@ -61,7 +68,7 @@ def check(browser, public, *, locks=True):
     page.goto(dev)
     expect(page.locator(".village-board")).to_have_attribute("data-stage", "building")
     expect(page.locator("#r-gold")).to_have_text("0")
-    assert page.evaluate("key => JSON.parse(localStorage.getItem(key)).boardBuildEnd", KEY) == deadline
+    assert page.evaluate("key => JSON.parse(localStorage.getItem(key)).boardBuildEnd", DEV_KEY) == deadline
 
     page.locator("[data-tab=settings]").click()
     reset = page.get_by_role("button", name="처음부터 다시 시작")
@@ -86,9 +93,9 @@ def check(browser, public, *, locks=True):
     old = browser.new_context()
     page = old.new_page()
     page.goto(public + "manifest.webmanifest")
-    page.evaluate("k=>localStorage.setItem(k, JSON.stringify({v:1, heroes:{}, parties:[]}))", KEY)
+    page.evaluate("k=>localStorage.setItem(k, JSON.stringify({v:1, heroes:{}, parties:[]}))", PUBLIC_KEY)
     page.goto(public)
-    assert page.evaluate("k=>localStorage.getItem(k)", KEY) is None
+    assert page.evaluate("k=>localStorage.getItem(k)", PUBLIC_KEY) is None
     old.close()
 
 
@@ -101,14 +108,14 @@ def check_affinity_notice(browser, public):
         discovered:['dodoring','bami'], guestWorld:{introduced:['dodoring','bami']},
         seen:{도도링:30,바미:51}, affinity:{dodoring:2,bami:3}, dodoringLetter:'read',
         affinityNotices:[{guestId:'dodoring',hearts:2,afterVisit:30},{guestId:'bami',hearts:3,afterVisit:50}]
-    }))""", KEY)
+    }))""", DEV_KEY)
     page.goto(public + "dev/")
     notice = page.get_by_role("dialog", name="친밀도가 올랐어요!")
     expect(notice.get_by_role("heading", name="바미")).to_be_visible()
     page.reload()
     expect(notice.get_by_role("img", name="친밀도 3 / 5")).to_be_visible()
     notice.get_by_role("button", name="확인").press("Enter")
-    assert page.evaluate("k=>JSON.parse(localStorage.getItem(k)).affinityNotices", KEY) == [
+    assert page.evaluate("k=>JSON.parse(localStorage.getItem(k)).affinityNotices", DEV_KEY) == [
         {"guestId": "dodoring", "hearts": 2, "afterVisit": 30}]
     page.reload()
     expect(page.locator("[data-tab=inn]")).to_be_visible()
@@ -120,9 +127,10 @@ if __name__ == "__main__":
     with ThreadingHTTPServer(("127.0.0.1", 0), partial(Server, directory=ROOT)) as server, sync_playwright() as pw:
         Thread(target=server.serve_forever, daemon=True).start()
         browser = pw.chromium.launch(executable_path=shutil.which("chromium"))
+        public = f"http://127.0.0.1:{server.server_port}/moonlight-inn/"
         for locks in (True, False):
-            check(browser, f"http://127.0.0.1:{server.server_port}/", locks=locks)
-        check_affinity_notice(browser, f"http://127.0.0.1:{server.server_port}/")
+            check(browser, public, locks=locks)
+        check_affinity_notice(browser, public)
         browser.close()
         server.shutdown()
     print("두 창 저장·개발판/공개판 기록 분리·확인창 키보드·친밀도 알림 복원 검사 통과")
