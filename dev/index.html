@@ -1310,11 +1310,10 @@ const GUESTS=[
   guide:{intro:'새로운 씨앗을 찾아 모험길을 다니는 정원사. 모은 씨앗을 재배해 판매한다.',unlock:'마을 게시판을 완공한 뒤 찾아오는 해바를 만난다.'},
   stayActivities:[...STAY_ACTIVITIES,'씨앗 봉투에 이름 적는 중','물뿌리개 닦는 중','오늘 주운 씨앗을 분류하는 중'],
   firstVisitWhen:s=>s.boardBuilt,lodging:{level:2,weight:1,tier:0,food:0}},
- // The first meeting is still to be authored. Return visits use the shared F-rank rules.
  {id:'puru',number:4,name:'푸루',village:'네이처 마을',occupation:'약초 채집꾼',adventureRank:'F',likes:['guest:haeba'],
-  guide:{intro:'약초를 찾아다니는 채집꾼.'},
+  guide:{intro:'약초를 찾아다니는 채집꾼.',unlock:'여관 2레벨부터 숙박하러 찾아오는 푸루를 만난다.'},
   stayActivities:[...STAY_ACTIVITIES,'뿌리에 묻은 흙을 터는 중','약초 다발을 묶는 중','잎을 비벼 향을 맡는 중','수첩에 잎맥을 그리는 중'],
-  lodging:{level:1,weight:1,tier:0,food:0}}
+  firstVisitWhen:s=>s.inn>=2,firstVisitLodges:true,lodging:{level:2,weight:1,tier:0,food:0}}
 ];
 // Reveal boundaries use the supplied atlas's 900 × 450 layout coordinates.
 // Follow the western tree line from north to south, then close along the eastern map edge.
@@ -1459,8 +1458,21 @@ const HAEBA_CUES=[
   {id:'turn-to-leave',at:'board',pose:'depart',dir:'right',ms:540},
   {id:'leave',walk:true,dir:'right',from:'board',to:'edge'}
 ];
-const DEBUT_CUES={bami:BAMI_CUES,haeba:HAEBA_CUES};
-function activeDebut(s){return s.bamiCue?'bami':s.haebaCue?'haeba':'';}
+const PURU_CUES=[
+  {id:'seek-herbs',at:'edge',text:'약초가 여기…'},
+  {id:'walk-in',walk:true,dir:'left',from:'edge',to:'beforeRight'},
+  {id:'spot-inn',pose:'arrive',dir:'left',from:'beforeRight',to:'right',ms:600,mood:'놀람'},
+  {id:'surprised',at:'right',text:'아닛!'},
+  {id:'resting-place',at:'right',text:'여기에 나를 위한 쉴 곳이…!!'},
+  {id:'pause',at:'right',ms:DIALOGUE_PAUSE_MS,mood:'미소'},
+  {id:'fate',at:'right',text:'운명이야…'},
+  {id:'turn-to-door',at:'right',pose:'depart',dir:'left',ms:540},
+  {id:'enter-inn',walk:true,dir:'left',from:'right',to:'entrance'},
+  {id:'enter-room',at:'entrance',pose:'sideWalk',dir:'left',frame:0,ms:600,fadeMs:480}
+];
+const DEBUT_CUES={bami:BAMI_CUES,haeba:HAEBA_CUES,puru:PURU_CUES};
+const DEBUT_GUEST_IDS=Object.keys(DEBUT_CUES);
+function activeDebut(s){return DEBUT_GUEST_IDS.find(id=>s[id+'Cue'])||'';}
 const DODORING_CARD_CUES=[
  {id:'card',register:true},
  {id:'offer-contact',text:'혹시라도 제보하실게 있으시면 언제든지 연락주세요!!',pose:'front'},
@@ -1514,7 +1526,7 @@ function normalizeGuestLevels(saved,maxLevel=Number.MAX_SAFE_INTEGER){
 function newState(){
   const s={v:1,t:0,gold:0,food:20,wood:12,herb:0,ore:0,inn:1,buildEnd:0,boardBuilt:false,boardBuildEnd:0,
     hotSpringLevel:0,hotSpringBuildEnd:0,
-    heroes:{},discovered:[],openingCue:'scenery',bamiCue:'',haebaCue:'',newGuestNotice:'',dodoringLetter:'',upgradeGuide:'',
+    heroes:{},discovered:[],openingCue:'scenery',bamiCue:'',haebaCue:'',puruCue:'',newGuestNotice:'',dodoringLetter:'',upgradeGuide:'',
     guestLevels:normalizeGuestLevels(),affinity:normalizeGuestLevels(),evolution:normalizeGuestLevels(),
     guestJournals:guestJournalsFrom(),guestWorld:guestWorldFrom(),affinityNotices:[],
     parties:[newParty()],guests:[],nextGuest:4000,gid:1,relics:[],seen:{},log:[],
@@ -2103,7 +2115,8 @@ function scheduleBamiDebut(s){
 function finishGuestDebut(id){
   if(activeDebut(state)!==id)return;
   state[id+'Cue']='';
-  completeGuestIntroduction(GUESTS.find(g=>g.id===id));
+  const guest=GUESTS.find(g=>g.id===id);
+  completeGuestIntroduction(guest,guest.firstVisitLodges?LODGING_SERVICE:undefined);
   state.newGuestNotice=id;
 }
 function checkIn(guest,service=LODGING_SERVICE,firstVisit=false,walks){
@@ -2166,6 +2179,9 @@ function queueReadyReturns(s){
     if(!queued.has(guest.id)&&s.guestJournals[guest.id]?.trip?.leftMs===0&&hasMetGuest(s,guest))assignVisitPurpose(s,guest);
   }
 }
+function awaitsFirstVisit(s,guest){
+  return !s.guestWorld.introduced.includes(guest.id)&&guest.firstVisitWhen?.(s);
+}
 function pickVisitor(candidates){
   const priority=new Map(candidates.filter(c=>c.entry?.misses===MAX_VISIT_MISSES).map(c=>[c.entry,c]));
   if(priority.size)return priority.get(state.guestWorld.waiting.find(entry=>priority.has(entry)));
@@ -2180,19 +2196,24 @@ function spawnGuest(walks,scheduled=true){
   const roomFree=occupiedRooms()<roomCap();
   for(const guest of GUESTS){
     if(!(GUEST_VISIT_RANK_WEIGHTS[guest.adventureRank]>0)||!(guest.lodging?.weight>0))continue;
-    const entry=waiting.get(guest.id);
+    const debut=!state.newGuestNotice&&awaitsFirstVisit(state,guest);
+    let entry=waiting.get(guest.id);
+    if(!entry&&debut&&guest.firstVisitLodges&&scheduled){
+      // A lodging debut competes for the same vacancies and 20-miss priority as a returning lodger.
+      entry={id:guest.id,kind:'room',misses:0};
+      state.guestWorld.waiting.push(entry);
+    }
     if(entry){
-      if(!canVisit(state,guest)||state.guestJournals[guest.id].trip?.leftMs!==0)continue;
+      if(!debut&&(!canVisit(state,guest)||state.guestJournals[guest.id].trip?.leftMs!==0))continue;
       const options=entry.kind==='room'?(roomFree?[LODGING_SERVICE]:[]):availableServices(state,guest);
       if(!options.length){
         if(scheduled)entry.awaitingSeat=true;
         continue;
       }
       if(entry.awaitingSeat)reopened.add(entry.kind);
-      candidates.push({guest,entry,options});
-    }else if(scheduled&&!hasMetGuest(state,guest)&&guest.firstVisitWhen?.(state)&&!state.newGuestNotice&&
-      !state.guestWorld.introduced.includes(guest.id)&&(roomFree||availableServices(state,guest).length)){
-      candidates.push({guest});
+      candidates.push({guest,entry,options,debut});
+    }else if(scheduled&&debut&&(roomFree||availableServices(state,guest).length)){
+      candidates.push({guest,debut});
     }
   }
   // A newly free seat wakes its own queue. The regular visit draw considers both queues.
@@ -2201,10 +2222,11 @@ function spawnGuest(walks,scheduled=true){
   const winner=pickVisitor(eligible);
   if(!winner)return false;
   const {guest,entry,options}=winner;
-  if(entry){
+  if(winner.debut)state[guest.id+'Cue']=DEBUT_CUES[guest.id][0].id;
+  else{
     const service=entry.kind==='room'?LODGING_SERVICE:pickService(guest,options);
     if(!checkIn(guest,service,false,walks))return false;
-  }else state[guest.id+'Cue']=DEBUT_CUES[guest.id][0].id;
+  }
   const guaranteed=[];
   for(const other of eligible){
     if(other===winner||!other.entry||other.entry.misses>=MAX_VISIT_MISSES)continue;
@@ -2273,6 +2295,7 @@ function finishVisits(walks){
 }
 function fillGuestPlaces(walks){
   if(state.guestWorld.waiting.some(entry=>entry.awaitingSeat))spawnGuest(walks,false);
+  if(activeDebut(state))return;
   for(const stay of state.guests){
     if(stay.wantsService&&!stay.service)startPlannedService(GUESTS.find(guest=>guest.id===stay.characterId),stay);
   }
@@ -2281,16 +2304,20 @@ function advanceGuests(ms,arrivalDue=false,now=state.t,walks){
   // Finish construction at its due time so each admission sees the correct room count and rate.
   for(;;){
     if(state.buildEnd&&now>=state.buildEnd)finishInnUpgrade();
+    if(state.boardBuildEnd&&now>=state.boardBuildEnd){
+      state.boardBuildEnd=0;state.boardBuilt=true;
+      log('마을 게시판이 완공됐어요.','up',true);
+    }
     if(state.hotSpringBuildEnd&&now>=state.hotSpringBuildEnd){
       state.hotSpringBuildEnd=0;state.hotSpringLevel=1;
       log('온천이 완공됐어요.','up',true);
     }
     finishVisits(walks);
-    if(activeDebut(state))return;
     // At a shared boundary, meet the scheduled visitor before starting an approved extra service.
-    if(ms>0||!arrivalDue)fillGuestPlaces(walks);
-    if(ms<=0)return;
+    if(!activeDebut(state)&&(ms>0||!arrivalDue))fillGuestPlaces(walks);
+    if(ms<=0||activeDebut(state))return ms;
     let dt=state.buildEnd?Math.min(ms,state.buildEnd-now):ms;
+    if(state.boardBuildEnd)dt=Math.min(dt,state.boardBuildEnd-now);
     if(state.hotSpringBuildEnd)dt=Math.min(dt,state.hotSpringBuildEnd-now);
     for(const stay of state.guests){
       if(stay.kind!=='service'||stay.service)dt=Math.min(dt,stay.left);
@@ -2312,16 +2339,13 @@ function advanceGuests(ms,arrivalDue=false,now=state.t,walks){
 function step(dt,walks){
   const start=state.t;
   state.t+=dt;
-  if(state.boardBuildEnd&&state.t>=state.boardBuildEnd){
-    state.boardBuildEnd=0;state.boardBuilt=true;
-    log('마을 게시판이 완공됐어요.','up',true);
-  }
+  const arrivalDue=!state.openingCue&&state.t>=state.nextGuest;
+  const unspent=advanceGuests(dt,arrivalDue,start,walks);
+  state.t-=unspent;
   state.parties.forEach((p,i)=>{
     if(p.running&&state.t>=p.end)finishParty(p,i);
     if(!p.running&&p.auto)tryStart(p);
   });
-  const arrivalDue=!state.openingCue&&state.t>=state.nextGuest;
-  advanceGuests(dt,arrivalDue,start,walks);
   if(arrivalDue&&!activeDebut(state)){
     // A newly added or unlocked destination can serve guests who already left the inn.
     if(GUEST_ADVENTURES.length)for(const guest of GUESTS)startGuestTrip(guest);
@@ -2329,6 +2353,7 @@ function step(dt,walks){
     if(!activeDebut(state))fillGuestPlaces(walks);
     state.nextGuest=state.t+spawnInterval()*(arrived?rnd(0.8,1.2):1);
   }
+  return dt-unspent;
 }
 function snapshot(){
   // A visit starts at admission. The older stats.guests counter advances at checkout.
@@ -2349,15 +2374,16 @@ function advance(ms,offline,walks){
   // Existing stays and journeys keep real elapsed time even beyond the inn simulation window.
   if(ms>MAX_OFF){
     const extra=ms-MAX_OFF;
-    advanceGuests(extra);
-    if(state.buildEnd)state.buildEnd-=extra;
-    if(state.hotSpringBuildEnd)state.hotSpringBuildEnd-=extra;
+    const elapsed=extra-advanceGuests(extra);
+    if(state.buildEnd)state.buildEnd-=elapsed;
+    if(state.boardBuildEnd)state.boardBuildEnd-=elapsed;
+    if(state.hotSpringBuildEnd)state.hotSpringBuildEnd-=elapsed;
     ms=MAX_OFF;
   }
   const stepMs=ms>600000?2000:1000;
   const liveWalks=offline?undefined:walks;
   let left=ms;
-  while(left>0&&!activeDebut(state)){const d=Math.min(stepMs,left);step(d,liveWalks);left-=d;}
+  while(left>0&&!activeDebut(state))left-=step(Math.min(stepMs,left),liveWalks);
   SILENT=false;
   const a=snapshot();
   return {ms:ms-left,gold:a.gold-before.gold,food:a.food-before.food,wood:a.wood-before.wood,
@@ -2620,13 +2646,21 @@ function normalize(s){
     ?Math.min(s.hotSpringBuildEnd,s.t+SPRING_BUILD_MS):0;
   if(s.hotSpringBuildEnd&&s.hotSpringBuildEnd<=s.t){s.hotSpringLevel=1;s.hotSpringBuildEnd=0;}
   scheduleBamiDebut(s);
-  if(!s.boardBuilt||s.openingCue||s.bamiCue||s.guestWorld.introduced.includes('haeba')||!HAEBA_CUES.some(c=>c.id===s.haebaCue))s.haebaCue='';
   if(!GUESTS.some(g=>g.id===s.newGuestNotice&&hasMetGuest(s,g)))s.newGuestNotice='';
   restoreDodoringLetter(s);
-  restoreUpgradeGuide(s);
   restoreStays(s);
+  let scene=s.openingCue||s.bamiCue;
+  for(const guest of GUESTS){
+    if(!guest.firstVisitWhen)continue;
+    const key=guest.id+'Cue';
+    if(scene||!awaitsFirstVisit(s,guest)||!DEBUT_CUES[guest.id]?.some(c=>c.id===s[key])||
+      (guest.firstVisitLodges&&occupiedRooms(s)>=roomCap(s.inn)))s[key]='';
+    else scene=s[key];
+  }
+  restoreUpgradeGuide(s);
   s.guestWorld.waiting=s.guestWorld.waiting.filter(entry=>{
     const guest=GUESTS.find(g=>g.id===entry.id);
+    if(guest.firstVisitLodges&&awaitsFirstVisit(s,guest))return entry.kind==='room'&&!s.openingCue;
     // Old service-only reservations fall back to a room until a service actually opens.
     if(entry.kind==='service'&&!offeredServices(s).length)entry.kind='room';
     return hasMetGuest(s,guest)&&s.guestJournals[entry.id].trip?.leftMs===0&&!s.guests.some(stay=>stay.characterId===entry.id);
@@ -3082,9 +3116,9 @@ function placeCamera(animate){
     W.spring.style.left=W.springX+'px';
     W.spring.style.setProperty('--world-touch',(44/s)+'px');
   }
-  if(openingGuest)placeOpening(vw,vh,s,entranceX,entranceX-boardOffset*s);
   const tx=entranceX-640*s,ty=0.60*vh-590*s;
   W.doorX=640-a.w/2+(a.doorX??a.w/2);
+  if(openingGuest)placeOpening(vw,vh,s,tx+W.doorX*s,entranceX-boardOffset*s);
   W.roadEndX=640+(s>0?(vw-entranceX)/s:640)+GUEST_WALK_SIZE/2;
   W.cam.style.transition=animate&&!reducedCharacterMotion.matches?'transform 1.5s ease':'none';
   W.cam.style.transform='translate('+tx+'px,'+ty+'px) scale('+s+')';

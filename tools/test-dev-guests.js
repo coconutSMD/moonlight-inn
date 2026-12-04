@@ -12,7 +12,7 @@ let queuedRolls = [];
 math.random = () => { draws++; return queuedRolls.length ? queuedRolls.shift() : roll; };
 const game = new Function('Math', logic + `
   return { GUESTS, GUEST_ADVENTURES, GUEST_ADVENTURE_RULES, GUEST_VISIT_RANK_WEIGHTS, GUEST_LEVEL_COSTS, INN_SERVICES, LODGING_SERVICE, HOT_SPRING, startHotSpringConstruction, formatTripReport, ATLAS_PLACES, visibleAtlasPlaces,
-    checkIn, spawnGuest, extraServiceChance, serviceMood, completeGuestIntroduction, startGuestTrip, occupiedRooms, upgradeInn, startBoardConstruction, BAMI_CUES, HAEBA_CUES, finishGuestDebut, advance, formatElapsedTime, formatTripTime, activitiesFor, stayActivityAt,
+    checkIn, spawnGuest, extraServiceChance, serviceMood, completeGuestIntroduction, startGuestTrip, occupiedRooms, upgradeInn, startBoardConstruction, BAMI_CUES, HAEBA_CUES, PURU_CUES, finishGuestDebut, advance, formatElapsedTime, formatTripTime, activitiesFor, stayActivityAt,
     nextAffinityNotice, GUEST_AFFINITY, GIFT_GRADE_WEIGHTS, GUEST_RARITIES, chooseTripGift, completeAffinityEvent, discoverPreference, updateGuestGrowth,
     classifyReturns() { queueReadyReturns(state); },
     start() { state = newState(); return state; },
@@ -68,7 +68,7 @@ function prepareReturn(state, guest, leftMs = 0) {
 }
 
 // Registering artwork alone does not introduce a guest or start a trip.
-const beforeHaebaDebut = finishedOpening(2);
+const beforeHaebaDebut = finishedOpening(1);
 game.startGuestTrip(puru);
 assert.equal(beforeHaebaDebut.guestJournals.puru.trip, null);
 assert.equal(game.checkIn(puru, game.LODGING_SERVICE, true), false);
@@ -99,11 +99,12 @@ function boardVisitors() {
   s.boardBuilt = true;
   return s;
 }
-for (const [choice, winner] of [[0, dodoring], [.34, bami], [.99, haeba]]) {
+for (const [choice, winner] of [[0, dodoring], [.34, bami], [.62, haeba], [.99, puru]]) {
   const s = boardVisitors();
   assert.equal(spawnRoom(0, choice), true);
   assert.equal(s.haebaCue, winner === haeba ? 'walk-to-board' : '');
-  assert.deepEqual(s.guests.map(g => g.characterId), winner === haeba ? [] : [winner.id]);
+  assert.equal(s.puruCue, winner === puru ? 'seek-herbs' : '');
+  assert.deepEqual(s.guests.map(g => g.characterId), s.haebaCue || s.puruCue ? [] : [winner.id]);
   assert.ok(!s.discovered.includes(haeba.id));
 }
 const fullBoard = boardVisitors();
@@ -124,7 +125,7 @@ assert.ok(!firstBoard.discovered.includes(haeba.id));
 game.advance(1000, false);
 assert.ok(firstBoard.boardBuilt);
 assert.equal(firstBoard.haebaCue, '');
-queuedRolls = [0, .99];
+queuedRolls = [0, .62];
 game.advance(minute, true);
 assert.equal(firstBoard.t, 3000); // A visit drawn offline waits for the player.
 assert.equal(firstBoard.haebaCue, 'walk-to-board');
@@ -150,6 +151,73 @@ firstTrip.leftMs = 0;
 assert.ok(game.checkIn(haeba));
 assert.equal(firstBoard.seen[haeba.name], 2);
 assert.equal(firstBoard.haebaCue, '');
+
+// The first lodging draw reserves a real vacancy. A free service alone cannot start Puru's scene.
+{
+  let inn = finishedOpening(2);
+  inn.nextGuest = Number.MAX_SAFE_INTEGER;
+  for (const guest of [dodoring, bami]) {
+    prepareReturn(inn, guest);
+    assert.ok(game.checkIn(guest));
+  }
+  game.INN_SERVICES.push({id:'test-seat',capacity:1,durationMs:minute});
+  assert.equal(game.spawnGuest(), false);
+  game.INN_SERVICES.pop();
+  assert.deepEqual(inn.guestWorld.waiting, [{id:'puru',kind:'room',misses:0,awaitingSeat:true}]);
+  inn.guests[0].left = 475;
+  inn.boardBuildEnd = inn.t + 750;
+  const beforeVacancy = JSON.stringify(inn);
+  inn = game.load(beforeVacancy);
+  game.advance(14 * hour, true);
+  assert.equal(inn.puruCue, 'seek-herbs');
+  assert.equal(inn.boardBuildEnd - inn.t, 275);
+  inn = game.load(beforeVacancy);
+  const otherLeft = inn.guests[1].left;
+  assert.equal(game.advance(minute, true).ms, 475);
+  assert.equal(inn.puruCue, 'seek-herbs');
+  assert.equal(inn.guests[0].left, otherLeft - 475);
+  assert.equal(inn.boardBuildEnd - inn.t, 275);
+  for (const cue of game.PURU_CUES) {
+    inn.puruCue = cue.id;
+    inn = game.load(JSON.stringify(inn));
+    assert.equal(inn.puruCue, cue.id);
+    assert.equal(game.advance(hour, true).ms, 0);
+    assert.ok(!inn.discovered.includes(puru.id));
+    assert.equal(inn.guestJournals.puru.trip, null);
+  }
+  game.finishGuestDebut('puru');
+  game.finishGuestDebut('puru');
+  inn = game.load(JSON.stringify(inn));
+  const stay = inn.guests.find(g => g.characterId === puru.id);
+  assert.ok(stay.total >= 3*hour && stay.total <= 10*hour);
+  assert.equal(stay.roomRate, 6);
+  assert.deepEqual([inn.puruCue, inn.newGuestNotice, inn.seen.푸루, game.occupiedRooms()], ['', 'puru', 1, 2]);
+  assert.ok(inn.guestWorld.introduced.includes(puru.id) && inn.discovered.includes(puru.id));
+  assert.equal(inn.guestJournals.puru.trip, null);
+  assert.ok(!inn.guestWorld.waiting.some(entry => entry.id === puru.id));
+  inn.newGuestNotice = '';
+  game.advance(stay.left, true);
+  assert.ok(inn.guestJournals.puru.trip);
+  inn.guestJournals.puru.trip.leftMs = 0;
+  assert.ok(spawnRoom(0, .99));
+  assert.ok(inn.guests.some(guest => guest.characterId === puru.id));
+  assert.equal(inn.seen.푸루, 2);
+  assert.equal(inn.puruCue, '');
+}
+
+// A new lodger's 20th loss survives reload and wins the next eligible draw.
+{
+  let inn = finishedOpening(2);
+  prepareReturn(inn, dodoring);
+  prepareReturn(inn, bami);
+  inn.guestWorld.waiting.push({id:'puru',kind:'room',misses:19});
+  assert.ok(spawnRoom(0, 0));
+  assert.equal(inn.guests[0].characterId, 'dodoring');
+  inn = game.load(JSON.stringify(inn));
+  assert.equal(inn.guestWorld.waiting.find(entry => entry.id === puru.id).misses, 20);
+  assert.ok(spawnRoom(0, 0)); // Bami would win this roll without Puru's priority.
+  assert.equal(inn.puruCue, 'seek-herbs');
+}
 
 // A full inn makes no draw, even when the next arrival is due.
 const single = finishedOpening();
@@ -331,6 +399,7 @@ for (const [value, expected] of [[0, dodoring], [0.4999, dodoring], [0.5, bami],
 const pair = finishedOpening(2);
 firstRoom(dodoring);
 prepareReturn(pair, bami);
+pair.newGuestNotice = 'bami'; // This two-guest scenario precedes dismissal of Bami's notice.
 assert.equal(spawnRoom(), true);
 assert.deepEqual(pair.guests.map(g => g.characterId), ['dodoring', 'bami']);
 const beforeFull = draws;
@@ -419,6 +488,7 @@ for (const [value, expected] of [[0, dodoring], [0.2499, dodoring], [0.25, other
   roll = value;
   const two = finishedOpening(3);
   firstRoom(bami);
+  prepareReturn(two, puru, minute);
   prepareReturn(two, dodoring);
   prepareReturn(two, other);
   assert.equal(spawnRoom(), true);
@@ -433,11 +503,13 @@ other.adventureRank = 'test-rank';
 game.GUEST_VISIT_RANK_WEIGHTS[other.adventureRank] = 3;
 for (const [rankRoll, guestRoll, expected] of [[.249999, 0, dodoring], [.249999, .5, bami], [.25, 0, other]]) {
   const state = finishedOpening(2);
+  prepareReturn(state, puru, minute);
   for (const guest of [dodoring, bami, other]) prepareReturn(state, guest);
   assert.equal(spawnRoom(rankRoll, guestRoll), true);
   assert.equal(state.guests[0].characterId, expected.id);
 }
 const onlyF = finishedOpening(2);
+prepareReturn(onlyF, puru, minute);
 prepareReturn(onlyF, dodoring);
 prepareReturn(onlyF, other, 1);
 roll = .999;
@@ -985,7 +1057,7 @@ assert.deepEqual(journey.guestWorld.invitations, []);
 journey = game.load(beforeReturn);
 journey.inn = 2;
 journey.affinity.dodoring = 2;
-assert.equal(spawnRoom(), true);
+assert.equal(spawnRoom(0, 0), true);
 assert.deepEqual(journey.guests.map(g => g.characterId), [dodoring.id]);
 assert.deepEqual(journey.guestWorld.invitations, [invitee.id]);
 
@@ -1098,7 +1170,10 @@ function hotel(rooms = 2, count = 1) {
   const state = quietInn(rooms);
   state.dodoringLetter = 'read'; // These scenarios exercise regular return visits.
   state.discovered.push(dodoring.id); state.guestWorld.introduced.push(dodoring.id);
-  if (rooms >= 2) game.completeGuestIntroduction(bami);
+  if (rooms >= 2) {
+    game.completeGuestIntroduction(bami);
+    game.completeGuestIntroduction(puru);
+  }
   return state;
 }
 const load = state => game.load(JSON.stringify(state));

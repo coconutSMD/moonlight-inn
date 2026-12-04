@@ -38,7 +38,7 @@ def check(browser, public, *, locks=True):
     first.evaluate("""key => localStorage.setItem(key, JSON.stringify({
         v:1, inn:2, gold:300, heroes:{}, parties:[], openingCue:'', lastSeen:Date.now(),
         discovered:['dodoring','bami'], guestWorld:{introduced:['dodoring','bami']},
-        dodoringLetter:'read'
+        dodoringLetter:'read', nextGuest:1e9
     }))""", DEV_KEY)
     dev = public + "dev/"
     first.goto(dev)
@@ -145,7 +145,7 @@ def check_return_and_backup(browser, public):
         stage = "built" if minutes >= 60 else "building"
         expect(page.locator(".village-board")).to_have_attribute("data-stage", stage)
         progress = page.evaluate("k => JSON.parse(localStorage.getItem(k))", DEV_KEY)
-        assert progress["seen"] == {"도도링": 2, "바미": 2}
+        assert progress["seen"] == {"도도링": 2, "바미": 2, "푸루": 1}
         assert progress["gold"] == progress["stats"]["guests"] == 0
         assert progress["t"] == minutes * 60000
         if stage == "building":
@@ -162,9 +162,10 @@ def check_return_and_backup(browser, public):
         const trip = {id:'observe-ants',name:'개미 관찰하기',durationMs:900000,leftMs:120000,xp:150,items:{}};
         localStorage.setItem(k, JSON.stringify({
             v:1, t:0, gold:300, heroes:{}, parties:[], inn:2, openingCue:'', lastSeen:Date.now(),
-            discovered:['dodoring','bami'], guestWorld:{introduced:['dodoring','bami']},
-            seen:{도도링:1,바미:1}, affinityNotices:[], dodoringLetter:'read',
-            guestJournals:{dodoring:{trip},bami:{trip}}
+            discovered:['dodoring','bami','puru'], guestWorld:{introduced:['dodoring','bami','puru']},
+            seen:{도도링:1,바미:1,푸루:1}, affinityNotices:[], dodoringLetter:'read',
+            guestJournals:{dodoring:{trip},bami:{trip},
+                puru:{trip:{...trip,id:'fill-road-holes',name:'길 구멍 메우기',durationMs:3600000,leftMs:3600000}}}
         }));
     }""", DEV_KEY)
     page.goto(dev)

@@ -241,6 +241,7 @@ def check(browser, url):
 
 def check_haeba_debut(browser, url):
     ctx = browser.new_context(locale="ko-KR", has_touch=True, viewport={"width": 1000, "height": 750})
+    ctx.add_init_script("Math.random = () => 0")  # Select Haeba when both first visits are eligible.
     page = ctx.new_page()
     now = datetime(2026, 12, 3, 10, tzinfo=timezone.utc)
     page.clock.install(time=now)
@@ -300,6 +301,79 @@ def check_haeba_debut(browser, url):
     assert saved["seen"]["해바"] == 1 and saved["discovered"].count("haeba") == 1
     assert saved["gold"] == 70 and saved["guestJournals"]["haeba"]["trip"]["leftMs"] > 0
     expect(scene).to_be_hidden()
+    ctx.close()
+
+
+def check_puru_debut(browser, url):
+    ctx = browser.new_context(locale="ko-KR", has_touch=True, viewport={"width": 1000, "height": 750})
+    ctx.add_init_script("Math.random = () => 0.99")
+    page = ctx.new_page()
+    now = datetime(2026, 12, 4, 10, tzinfo=timezone.utc)
+    page.clock.install(time=now)
+    page.clock.pause_at(now + timedelta(seconds=1))
+    page.goto(url + "manifest.webmanifest")
+    page.evaluate("""() => localStorage.setItem('moonlight-inn-v1', JSON.stringify({
+        v:1, inn:1, buildEnd:1000, heroes:{}, parties:[], openingCue:'', discovered:['dodoring'],
+        guestWorld:{introduced:['dodoring']}, seen:{도도링:1}, nextGuest:5000,
+        dodoringLetter:'read', lastSeen:Date.now()
+    }))""")
+    page.goto(url + "dev/?t=15:00")
+    scene = page.get_by_role("region", name="푸루와의 첫 만남")
+    speech = scene.locator(".opening-speech")
+    line = speech.locator(".opening-line")
+    actor = scene.locator(".opening-actor")
+    notice = page.get_by_role("dialog")
+    page.clock.run_for(2000)
+    expect(page.get_by_role("region", name="바미와의 첫 만남")).to_be_visible()
+    expect(scene).to_be_hidden()
+    page.get_by_role("button", name="튜토리얼 건너뛰기").tap()
+    page.clock.run_for(6000)
+    expect(notice.get_by_role("heading", name="바미", exact=True)).to_be_visible()
+    notice.get_by_role("button", name="확인").tap()
+    page.clock.run_for(15000)
+    expect(line).to_have_text("약초가 여기…")
+    assert actor.bounding_box()["x"] >= 1000
+    speech.tap()
+    page.clock.run_for(1500)
+    expect(actor.locator(".guest-sprite")).to_have_attribute("data-sheet", "img/guests/puru/side-left.webp")
+    first_x = actor.bounding_box()["x"]
+    page.clock.run_for(500)
+    assert actor.bounding_box()["x"] < first_x
+    for _ in range(36):
+        if speech.is_visible():
+            break
+        page.clock.run_for(500)
+    expect(line).to_have_text("아닛!")
+    speech.tap()
+    expect(line).to_have_text("여기에 나를 위한 쉴 곳이…!!")
+    page.reload()
+    expect(line).to_have_text("여기에 나를 위한 쉴 곳이…!!")
+    assert page.evaluate("!JSON.parse(localStorage.getItem('moonlight-inn-v1')).discovered.includes('puru')")
+    speech.tap()
+    page.clock.run_for(1000)
+    expect(speech).to_be_hidden()
+    expect(scene.get_by_role("img", name="푸루 · 미소")).to_be_visible()
+    page.clock.run_for(1200)
+    expect(line).to_have_text("운명이야…")
+    for width, height in [(1000,750),(1280,800),(844,390),(390,844)]:
+        page.set_viewport_size({"width":width,"height":height})
+        page.clock.run_for(64)
+        expect(line).to_be_in_viewport()
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    page.set_viewport_size({"width":1000,"height":750})
+    speech.tap()
+    page.clock.run_for(900)
+    expect(actor.locator(".guest-sprite")).to_have_attribute("data-sheet", "img/guests/puru/side-left.webp")
+    page.clock.run_for(6000)
+    expect(notice.get_by_role("heading", name="푸루", exact=True)).to_be_visible()
+    notice.get_by_role("button", name="확인").tap()
+    page.reload()
+    expect(scene).to_be_hidden()
+    expect(page.locator(".room-count b")).to_have_text("1 / 2")
+    expect(page.locator(".guest-name", has_text="푸루")).to_be_visible()
+    saved = page.evaluate("JSON.parse(localStorage.getItem('moonlight-inn-v1'))")
+    assert saved["seen"]["푸루"] == saved["discovered"].count("puru") == 1
+    assert saved["guestJournals"]["puru"]["trip"] is None
     ctx.close()
 
 
@@ -387,7 +461,7 @@ def check_hot_spring(browser, url):
     page.clock.pause_at(now + timedelta(seconds=1))
     page.goto(url + "manifest.webmanifest")
     page.evaluate("""() => {
-        const ids=['dodoring','bami','haeba'];
+        const ids=['dodoring','bami','haeba','puru'];
         localStorage.setItem('moonlight-inn-v1',JSON.stringify({
             v:1, inn:2, gold:1300, wood:0, ore:0, heroes:{}, parties:[], boardBuilt:true,
             openingCue:'', dodoringLetter:'read', discovered:ids, seen:{도도링:2,바미:2,해바:1},
@@ -487,7 +561,8 @@ if __name__ == "__main__":
         url = f"http://127.0.0.1:{server.server_port}/"
         check(browser, url)
         check_haeba_debut(browser, url)
+        check_puru_debut(browser, url)
         check_hot_spring(browser, url)
         browser.close()
         server.shutdown()
-    print("모바일 터치·도감과 가방·뉴스 스크롤·해바 첫 만남·온천 건설과 입욕·저장 복원 검사 통과")
+    print("모바일 터치·도감과 가방·뉴스 스크롤·해바와 푸루의 첫 만남·온천 건설과 입욕·저장 복원 검사 통과")
