@@ -291,7 +291,7 @@ assert.equal(firstBoard.haebaCue, '');
   game.finishGuestDebut('puru');
   inn = game.load(JSON.stringify(inn));
   const stay = inn.guests.find(g => g.characterId === puru.id);
-  assert.ok(stay.total >= 3*hour && stay.total <= 10*hour);
+  assert.ok(stay.total >= hour && stay.total <= 3*hour);
   assert.equal(stay.roomRate, 6);
   assert.deepEqual([inn.puruCue, inn.newGuestNotice, inn.seen.푸루, game.occupiedRooms()], ['', 'puru', 1, 2]);
   assert.ok(inn.guestWorld.introduced.includes(puru.id) && inn.discovered.includes(puru.id));
@@ -398,7 +398,7 @@ assert.deepEqual([tutorial.gold, tutorial.dodoringLetter], [500, 'unread']);
 prepareReturn(tutorial, dodoring);
 assert.ok(game.checkIn(dodoring));
 const revisit = tutorial.guests[0].total;
-assert.ok(revisit >= 3 * hour && revisit <= 10 * hour);
+assert.ok(revisit >= hour && revisit <= 3 * hour);
 game.advance(revisit, true);
 assert.equal(tutorial.gold, 500 + Math.ceil(revisit / (10 * minute)) * 5);
 
@@ -432,13 +432,15 @@ for (const overrides of [{ dodoringLetter: 'unread' }, { gold: 499 }, { buildEnd
   assert.equal(bypass.upgradeGuide, '');
 }
 
-// A long stay tracks the entire absence, even beyond the six-hour game simulation limit.
-const long = finishedOpening();
+// A ten-hour booking from a previous save keeps its deadline, even beyond the simulation limit.
+let long = finishedOpening();
 long.nextGuest = Number.MAX_SAFE_INTEGER;
 roll = .999999;
 long.dodoringLetter = 'read';
 prepareReturn(long, dodoring);
 assert.equal(game.checkIn(dodoring), true);
+long.guests[0].total = long.guests[0].left = 10 * hour;
+long = game.load(JSON.stringify(long));
 assert.equal(long.guests[0].total, 10 * hour);
 game.advance(8 * hour, true);
 assert.equal(long.t, 6 * hour);
@@ -807,7 +809,7 @@ for (const guest of [dodoring, bami]) {
   inn=game.load(opened);
   // A three-hour room stay adds its eleven-minute bath to the bill once at checkout.
   prepareReturn(inn,haeba);
-  queuedRolls=[0,.25,0,0,1.1/51,.99];
+  queuedRolls=[2/3,.25,0,0,1.1/51,.99];
   assert.ok(game.checkIn(haeba));
   assert.equal(inn.guests[0].service.until, 11*minute);
   game.advance(7*minute,true);
@@ -1180,7 +1182,11 @@ assert.equal(game.checkIn(dodoring), false);
 assert.equal(journey.gold, roomIncome + 3);
 game.advance(journey.guests[0].left, false);
 assert.equal(journey.guestJournals.dodoring.trip.id, eventTrip.id);
-assert.equal(game.spawnGuest(), true); // Bami finished her trip while Dodoring was staying.
+const remainingTrip = journey.guestJournals.bami.trip.leftMs;
+assert.ok(remainingTrip > 0);
+assert.equal(game.spawnGuest(), false);
+game.advance(remainingTrip, false);
+assert.equal(game.spawnGuest(), true);
 assert.deepEqual(journey.guests.map(g => g.characterId), [bami.id]);
 assert.equal(game.spawnGuest(), false);
 assert.equal(journey.discovered.includes(invitee.id), false);
@@ -1370,7 +1376,7 @@ for (const absence of [1, 13 * hour]) {
 
 // A checkout due at completion settles once, while a journey that is still underway stays frozen.
 let boundary = hotel(1);
-const stayAtExpansion = lodge(boundary, dodoring);
+const stayAtExpansion = lodge(boundary, dodoring, .999999);
 stayAtExpansion.left = minute;
 prepareReturn(boundary, third, 3 * minute);
 boundary.guestJournals[third.id].trip.durationMs = 3 * minute;
@@ -1436,11 +1442,11 @@ assert.deepEqual([site.boardBuilt, site.boardBuildEnd, site.gold], [true, 0, 350
 assert.equal(site.log.filter(entry => entry.text === '마을 게시판이 완공됐어요.').length, 1);
 
 // Round the whole room stay once and collect only at checkout, even across reloads.
-const durationRollFor = minutes => (minutes - 180 + .5) / 421;
-for (const [level, minutes, bill] of [[1, 180, 90], [1, 181, 95], [1, 187, 95],
-  [1, 190, 95], [1, 191, 100], [2, 187, 114], [3, 187, 133]]) {
+const durationRollFor = (minutes, level) => (minutes - 60 + .5) / (level === 3 ? 181 : 121);
+for (const [level, minutes, bill] of [[1, 60, 30], [1, 61, 35], [1, 67, 35], [1, 70, 35],
+  [1, 71, 40], [1, 180, 90], [2, 67, 42], [2, 180, 108], [3, 187, 133], [3, 240, 168]]) {
   let s = hotel(level);
-  const stay = lodge(s, dodoring, durationRollFor(minutes));
+  const stay = lodge(s, dodoring, durationRollFor(minutes, level));
   assert.equal(stay.total, minutes * minute);
   game.advance(stay.total - 1, true);
   assert.deepEqual([s.gold, s.stats.earned], [0, 0]);
@@ -1454,7 +1460,7 @@ for (const [level, minutes, bill] of [[1, 180, 90], [1, 181, 95], [1, 187, 95],
 
 // The second guest waits for construction. Only the guest entering the new room pays six.
 let expanding = hotel(1);
-lodge(expanding, dodoring, durationRollFor(187));
+lodge(expanding, dodoring, durationRollFor(127, 1));
 prepareReturn(expanding, bami);
 assert.equal(spawnRoom(0, 0), false);
 expanding.gold = 500;
@@ -1463,28 +1469,29 @@ expanding = load(expanding);
 game.advance(minute - 1, false);
 assert.equal(game.occupiedRooms(), 1);
 assert.deepEqual(expanding.guestWorld.waiting, [{id:bami.id,kind:'room',misses:0,awaitingSeat:true}]);
-queuedRolls = [0,0,durationRollFor(187), .99, .99];
+queuedRolls = [0,0,durationRollFor(127, 2), .99, .99];
 game.advance(1, false);
 assert.equal(expanding.inn, 2);
 assert.equal(game.occupiedRooms(), 2);
 assert.deepEqual(expanding.guests.map(g => [g.characterId, g.roomRate]), [[dodoring.id, 5], [bami.id, 6]]);
 expanding = load(expanding);
 game.advance(expanding.guests[0].left, true);
-assert.deepEqual([expanding.gold, expanding.guests[0].left], [95, minute]);
+assert.deepEqual([expanding.gold, expanding.guests[0].left], [65, minute]);
 game.advance(minute, true);
-assert.deepEqual([expanding.gold, expanding.stats.earned, expanding.stats.guests], [209, 209, 2]);
+assert.deepEqual([expanding.gold, expanding.stats.earned, expanding.stats.guests], [143, 143, 2]);
 
-// At level three only the newly admitted third guest pays the higher rate.
+// At completion only new arrivals can draw a four-hour stay and pay the level-three rate.
 {
   let inn = hotel(2, 0);
-  lodge(inn, dodoring);
-  lodge(inn, bami);
+  lodge(inn, dodoring, .999999);
+  lodge(inn, bami, .999999);
   inn.gold = 1000;
   assert.ok(game.upgradeInn());
   game.advance(2 * hour, true);
-  lodge(inn, puru);
+  lodge(inn, puru, .999999);
   inn = load(inn);
-  assert.deepEqual(inn.guests.map(stay => stay.roomRate), [6, 6, 7]);
+  assert.deepEqual(inn.guests.map(stay => [stay.roomRate, stay.total, stay.left]),
+    [[6, 3*hour, hour], [6, 3*hour, hour], [7, 4*hour, 4*hour]]);
   prepareReturn(inn, dor);
   assert.equal(game.checkIn(dor), false);
   game.advance(hour, true);
@@ -1534,7 +1541,7 @@ assert.deepEqual(roomWalks.map(({stay, entering}) => [stay.characterId, entering
 assert.equal(earlyAdmission.inn, 2);
 assert.deepEqual(earlyAdmission.guests.map(g => [g.characterId, g.roomRate]), [[bami.id, 5]]);
 
-// The second room opens at the same minute during an absence longer than the simulation cap.
+// Both rooms turn over and settle once during an absence longer than the simulation cap.
 const away = hotel(1);
 lodge(away, dodoring, .999999);
 prepareReturn(away, bami);
@@ -1545,7 +1552,7 @@ queuedRolls = [0,0,.999999, .99, .99];
 const offlineWalks = [];
 game.advance(7 * hour, true, offlineWalks);
 assert.deepEqual(offlineWalks, []);
-assert.deepEqual(away.guests.map(g => [g.roomRate, g.left]), [[5, 3 * hour], [6, 3 * hour + minute]]);
+assert.deepEqual([away.guests.length, away.stats.guests, away.gold], [0, 2, 90+108]);
 
 // A booking saved before timed rates keeps its flat price and its accumulated service charges.
 let flat = hotel(2);
@@ -1764,8 +1771,12 @@ for(const [taste,mood] of [['likes','기쁨'],['dislikes','불만']]){
 }
 
 // A lodging decision is made once even when all services are closed; the room clock always runs.
-for (const [durationRoll,minutes] of [[0,180],[.5,390],[.999999,600]]) {
-  let s=hotel();
+for (const [level, durationRoll, minutes] of [
+  [1,0,60], [1,.5,120], [1,.999999,180],
+  [2,0,60], [2,.5,120], [2,.999999,180],
+  [3,0,60], [3,.5,150], [3,.999999,240]
+]) {
+  let s=hotel(level);
   game.INN_SERVICES[0].available=()=>false;
   const room=lodge(s,bami,durationRoll,.10);
   assert.equal(room.total,minutes*minute);
@@ -1773,14 +1784,14 @@ for (const [durationRoll,minutes] of [[0,180],[.5,390],[.999999,600]]) {
   const before = draws;
   game.INN_SERVICES[0].available=()=>true;
   roll=0;
-  game.advance(2*hour,true); s=load(s); game.advance(1000,false);
+  game.advance(30*minute,true); s=load(s); game.advance(1000,false);
   assert.equal(draws,before);
-  assert.deepEqual([s.guests[0].total,s.guests[0].left,s.guests[0].serviceFees], [minutes*minute,minutes*minute-2*hour-1000,undefined]);
+  assert.deepEqual([s.guests[0].total,s.guests[0].left,s.guests[0].serviceFees], [minutes*minute,(minutes-30)*minute-1000,undefined]);
 }
 let timed=hotel(1,2);
 let servicesOpen=false;
 for(const service of game.INN_SERVICES)service.available=()=>servicesOpen;
-const room=lodge(timed,dodoring,0,.099999);
+const room=lodge(timed,dodoring,.999999,.099999);
 assert.equal(room.wantsService,true);
 game.advance(3*hour-25000,true);
 timed=load(timed); servicesOpen=true;
@@ -1813,7 +1824,7 @@ for(const lodging of [false,true]){
   assert.equal(stay.wantsService,false);
   assert.equal(stay.company,lodging?'roomOnly':'lastService');
   assert.equal(game.serviceMood(stay),null);
-  if(lodging)assert.equal(stay.total,3*hour);
+  if(lodging)assert.equal(stay.total,hour);
   s=load(s);
   game.advance(6999,false);
   assert.equal(s.guests[0].service.id,'a');
@@ -1821,10 +1832,10 @@ for(const lodging of [false,true]){
   if(lodging){
     assert.equal(s.guests[0].service,undefined);
     assert.equal(game.occupiedRooms(),2);
-    assert.equal(s.guests[0].left,3*hour-10000);
+    assert.equal(s.guests[0].left,hour-10000);
     assert.equal(s.gold,0);
     game.advance(s.guests[0].left,true);
-    assert.deepEqual([s.gold,s.stats.guests], [125,1]);
+    assert.deepEqual([s.gold,s.stats.guests], [36+17,1]);
   }else{
     assert.deepEqual(s.guests.map(g=>g.characterId),[dodoring.id]);
     assert.deepEqual([s.gold,s.stats.guests],[17,1]);
@@ -1838,7 +1849,7 @@ const resting=lodge(blockedRoom,bami,.5,.01);
 assert.equal(resting.wantsService,true);
 lodge(blockedRoom,dodoring);
 available=true; roll=0; game.advance(hour,true);
-assert.deepEqual([resting.company,resting.service,resting.serviceFees,resting.total],['roomOnly',undefined,undefined,390*minute]);
+assert.deepEqual([resting.company,resting.service,resting.serviceFees,resting.total],['roomOnly',undefined,undefined,120*minute]);
 
 const simultaneous = hotel();
 bami.dislikes = ['guest:dodoring'];
@@ -1860,7 +1871,7 @@ for (const lodging of [true, false]) {
   assert.ok(s.guestJournals.bami.known.includes('guest:dodoring'));
   if (lodging) {
     assert.equal(visit.service, undefined);
-    assert.equal(visit.left, 390 * minute);
+    assert.equal(visit.left, 120 * minute);
   } else {
     assert.equal(visit.service.id, 'a');
     game.advance(visit.left, false);
@@ -1875,10 +1886,10 @@ lodge(friends,dodoring);
 bami.likes=['guest:dodoring'];
 const friendly=lodge(friends,bami,.5,.149999,0,.99);
 assert.equal(friendly.service.id,'a');
-assert.equal(friendly.total,390*minute);
+assert.equal(friendly.total,120*minute);
 game.advance(friendly.service.until,true);
 assert.equal(friendly.service,undefined);
-assert.equal(friendly.total,390*minute);
+assert.equal(friendly.total,120*minute);
 
 // Already charged service prices and the current session also survive removal of a catalogue entry.
 let reserved=hotel();

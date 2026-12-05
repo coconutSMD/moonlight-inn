@@ -1407,7 +1407,7 @@ function visibleAtlasPlaces(s){
   return ATLAS_PLACES.filter(p=>p.initial||s.guestWorld.unlocks.includes('country:'+p.id));
 }
 const ACTIVITY_MS=5*60*1000;
-const LODGING_CHANCE=0.5, MIN_STAY_MINUTES=180, MAX_STAY_MINUTES=600;
+const LODGING_CHANCE=0.5;
 const DODORING_FIRST_STAY_MS=10*60*1000, DODORING_TUTORIAL_GOLD=500;
 const BILLING_MINUTES=10;
 const EXTRA_SERVICE_CHANCES=[0.10,0.05,0.025,0.01,0.001,0.0001];
@@ -1626,12 +1626,13 @@ const heroCap=(inn=state.inn)=>Math.min(30,6+2*inn);
 const need=lv=>Math.round(15+6*Math.pow(lv,1.6));
 const slots=inn=>inn>=8?3:inn>=4?2:1;
 const INN_LODGING={
-  1:{rooms:1,ratePerBlock:5},
-  2:{rooms:2,ratePerBlock:6},
-  3:{rooms:3,ratePerBlock:7}
+  1:{rooms:1,ratePerBlock:5,stayHours:[1,3]},
+  2:{rooms:2,ratePerBlock:6,stayHours:[1,3]},
+  3:{rooms:3,ratePerBlock:7,stayHours:[1,4]}
 };
 const roomCap=(inn=state.inn)=>INN_LODGING[inn]?.rooms??(inn+2);
 const roomRate=(inn=state.inn)=>INN_LODGING[inn]?.ratePerBlock??6;
+const innStayHours=(inn=state.inn)=>(INN_LODGING[inn]??Object.values(INN_LODGING).at(-1)).stayHours;
 function stat(id,k){const h=state.heroes[id],d=HERO[id];return d.base[k]*(1+0.15*(h.lv-1))*(1+0.1*(h.star-1));}
 function relicFx(k){let s=0;for(const id of state.relics){s+=(RELIC[id].fx[k]||0);}return s;}
 const crewOf=p=>(p.running&&p.crew)?p.crew:p.members;
@@ -2272,7 +2273,10 @@ function checkIn(guest,service=LODGING_SERVICE,firstVisit=false,walks){
     if(guest.id==='dodoring'&&state.dodoringLetter===''){
       state.dodoringLetter='staying';
       total=DODORING_FIRST_STAY_MS;
-    }else total=ri(MIN_STAY_MINUTES,MAX_STAY_MINUTES)*60000;
+    }else{
+      const [minHours,maxHours]=innStayHours();
+      total=ri(minHours*60,maxHours*60)*60000;
+    }
   }
   const seed=ri(0,activitiesFor(guest.id).length-1);
   const stay=makeStay(guest,{id:state.gid++,total,left:total,seed,extraRolls:0,wantsService:false});
@@ -3401,6 +3405,7 @@ function buildingPrice(k,amount,name=RES_N[k]){
   return '<span class="inn-price '+availability+'" data-need="'+k+'" data-v="'+amount+'">'+itemIcon(k)
     +name+' '+fmt(amount)+(RES.includes(k)?'':'개')+' <small>(보유 '+have+')</small></span>';
 }
+function innStayLabel(level){return innStayHours(level).join('~')+'시간';}
 function innUpgradeContent(){
   const L=state.inn,next=L+1;
   if(state.buildEnd)return '<p class="mut">'+next+'레벨 여관을 짓고 있어요.</p><p class="inn-facts">남은 시간 <b id="inn-panel-time" role="timer">'+buildTimeLeft(state.buildEnd,innBuildDuration(L))+'</b></p>';
@@ -3411,8 +3416,10 @@ function innUpgradeContent(){
   const list=items=>items.length?'<ul class="plain">'+items.map(t=>'<li>'+esc(t)+'</li>').join('')+'</ul>':'';
   const action=' data-act="upgrade"'+(canUpgrade()?'':' disabled');
   const hourlyRate=roomRate(L)*60/BILLING_MINUTES,nextHourlyRate=roomRate(next)*60/BILLING_MINUTES;
+  const stay=innStayLabel(L),nextStay=innStayLabel(next);
   return '<dl class="inn-details"><div><dt>객실</dt><dd>'+roomCap()+'개 → <b>'+roomCap(next)+'개</b></dd></div>'
    +(nextHourlyRate>hourlyRate?'<div><dt>시간당 요금 상승</dt><dd>'+hourlyRate+'골드 → <b>'+nextHourlyRate+'골드</b></dd></div>':'')
+   +(stay!==nextStay?'<div><dt>숙박 시간</dt><dd>'+stay+' → <b>'+nextStay+'</b></dd></div>':'')
    +(HEROES.length?'<div><dt>영웅 최대 레벨</dt><dd>'+heroCap()+(heroCap(next)>heroCap()?' → <b>'+heroCap(next)+'</b>':'')+'</dd></div>':'')+'</dl>'+list(unlocks)
    +'<div class="inn-bill">공사 비용 '+prices+(innBuildDuration(L)?'<span>소요 시간 '+formatElapsedTime(innBuildDuration(L))+'</span>':'')+'</div>'
    +'<button class="inn-start"'+action+'>업그레이드</button>';
@@ -3424,7 +3431,7 @@ function openInfoPanel(id,title,content){
 function openInnInfo(){
   const title=state.buildEnd?'공사 중':state.inn>=MAX_INN?'최고 레벨':(state.inn+1)+'레벨 업그레이드';
   const current='<div class="inn-portrait" aria-hidden="true"></div><div><div class="inn-name">모량여관 · '+state.inn+'레벨</div>'
-    +'<div class="inn-facts">숙박비 '+BILLING_MINUTES+'분당 '+roomRate()+'골드'+(HEROES.length?'<br>영웅 최대 레벨 '+heroCap():'')+'</div></div>';
+    +'<div class="inn-facts">숙박비 '+BILLING_MINUTES+'분당 '+roomRate()+'골드<br>숙박 시간 '+innStayLabel(state.inn)+(HEROES.length?'<br>영웅 최대 레벨 '+heroCap():'')+'</div></div>';
   openInfoPanel('inn-panel-title','여관 정보','<div class="inn-columns"><div class="inn-current">'+current
     +'</div><section class="inn-next"><h3>'+title+'</h3>'+innUpgradeContent()+'</section></div>');
   updateInnPortrait();
