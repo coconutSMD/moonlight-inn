@@ -17,7 +17,9 @@ const api = new Function(script.slice(a, b) + `;return {
   NEWS: typeof NEWS!=='undefined'?NEWS:undefined,
   LATEST_NEWS: typeof LATEST_NEWS!=='undefined'?LATEST_NEWS:undefined,
   newState: typeof newState!=='undefined'?newState:undefined,
-  SAVE_SEASON: typeof SAVE_SEASON!=='undefined'?SAVE_SEASON:undefined
+  SAVE_SEASON: typeof SAVE_SEASON!=='undefined'?SAVE_SEASON:undefined,
+  innkeeperName: typeof innkeeperName!=='undefined'?innkeeperName:undefined,
+  needsInnkeeper: typeof needsInnkeeper!=='undefined'?needsInnkeeper:undefined
 };`)();
 
 const near = (x, y, msg) => assert.ok(Math.abs(x - y) < 1e-3, `${msg}: ${x} != ${y}`);
@@ -68,6 +70,16 @@ if (api.PUBLIC !== undefined) {
   const fresh = api.newState();
   assert.strictEqual(fresh.guestWorld.readNews, api.LATEST_NEWS, '새로 시작하면 뉴스 점이 없어야 해요');
   assert.strictEqual(fresh.season, api.SAVE_SEASON, '새 저장에 개업 이후 표시가 있어야 해요');
+  // 숙박부 서명: 튜토리얼을 마친 뒤에만, 한 번만 묻는다.
+  assert.strictEqual(fresh.innkeeper, '', '새 저장은 아직 서명 전');
+  assert.strictEqual(api.needsInnkeeper(fresh), false, '튜토리얼 중에는 묻지 않아요');
+  const done = { ...fresh, openingCue: '', guestWorld: { ...fresh.guestWorld, introduced: ['dodoring'] } };
+  assert.strictEqual(api.needsInnkeeper(done), true, '튜토리얼이 끝나면 서명을 받아요');
+  assert.strictEqual(api.needsInnkeeper({ ...done, innkeeper: '코코넛' }), false, '서명은 한 번만');
+  assert.strictEqual(api.innkeeperName('  코코\t\t넛  '), '코코 넛');
+  assert.strictEqual(api.innkeeperName('   '), '');
+  assert.strictEqual(api.innkeeperName('가나다라마바사아자차카타'), '가나다라마바사아자차', '10글자까지');
+  assert.strictEqual(api.innkeeperName(undefined), '');
 }
 
 console.log('world OK');

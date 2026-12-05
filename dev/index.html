@@ -13,9 +13,9 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
 <!-- The first screen uses these three fonts; start them with the page instead of after the styles. -->
-<link rel="preload" href="fonts/Paperlogy-4Regular.woff2?h=11748160" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="fonts/Paperlogy-5Medium.woff2?h=620d1f19" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="fonts/heading.woff2?h=a2bae84e" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/Paperlogy-4Regular.woff2?h=a8e3f1ea" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/Paperlogy-5Medium.woff2?h=476246ed" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/heading.woff2?h=3ba5e1cc" as="font" type="font/woff2" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Jua&display=swap" rel="stylesheet">
@@ -103,11 +103,11 @@ textarea{
 #world .grass{background-position:0 0}
 #world .grass.gust{animation:gust 2.4s steps(24,jump-none) 1}
 @keyframes gust{from{background-position-y:0}to{background-position-y:var(--gend)}}
-@font-face{font-family:SignHeading;src:url(fonts/heading.woff2?h=a2bae84e) format('woff2');font-display:swap}
-@font-face{font-family:SignCountdown;src:url(fonts/countdown.woff2?h=e8a11d20) format('woff2');font-display:swap}
-@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-3Light.woff2?h=f66edfa7) format('woff2');font-weight:300;font-display:swap}
-@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-4Regular.woff2?h=11748160) format('woff2');font-weight:400;font-display:swap}
-@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-5Medium.woff2?h=620d1f19) format('woff2');font-weight:500;font-display:swap}
+@font-face{font-family:SignHeading;src:url(fonts/heading.woff2?h=3ba5e1cc) format('woff2');font-display:swap}
+@font-face{font-family:SignCountdown;src:url(fonts/countdown.woff2?h=075961e1) format('woff2');font-display:swap}
+@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-3Light.woff2?h=da730d63) format('woff2');font-weight:300;font-display:swap}
+@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-4Regular.woff2?h=a8e3f1ea) format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-5Medium.woff2?h=476246ed) format('woff2');font-weight:500;font-display:swap}
 .build-sign{
   position:absolute;left:618px;top:607px;transform:translate(-50%,-100%);width:9.5em;aspect-ratio:264/167;
   background:url(img/build-sign.webp?h=6266943f) center/contain no-repeat;image-rendering:pixelated;pointer-events:none;
@@ -292,6 +292,20 @@ body.page #view .hcard,body.page #view .relic{background:#2a1d13}
 .register-button.danger{background:#5e352b;border-color:#ab7260;box-shadow:inset 0 1px #78483a,inset 0 -2px #432820;color:#ffe4d5}
 @media(hover:hover){.register-button:hover{filter:brightness(1.12)}}
 .register-button:active{box-shadow:inset 0 2px 3px #3d281f55}
+#layer.innkeeper-dialog .sheet{width:min(100%,420px);overflow:visible;border:0;background:none;box-shadow:none}
+.innkeeper-sign{display:grid;gap:14px;padding:22px 24px 18px;border:1px solid #ac8d61;background:#f4e6ca url(img/guestbook/paper.webp?h=b3a7c065) center/cover;
+  color:#3a2716;box-shadow:0 10px 28px #0009;transform:rotate(-.6deg)}
+.inn-dialog .innkeeper-sign h2{text-align:center;font:26px/1.2 SignHeading,sans-serif;font-weight:400;color:#48321e}
+.innkeeper-line{display:flex;align-items:flex-end;gap:10px;font:500 17px/1.3 Paperlogy,sans-serif;color:#4b3019}
+.innkeeper-line span{padding-bottom:9px;white-space:nowrap}
+.innkeeper-line input{flex:1;min-width:0;min-height:44px;padding:8px 4px 5px;border:0;border-bottom:2px solid #6b4a2c;border-radius:0;background:transparent;
+  color:#2c1d10;font:20px/1.2 var(--body);outline:none;-webkit-touch-callout:default;-webkit-user-select:text;user-select:text}
+.innkeeper-line input:focus{border-bottom-color:#b86b2a}
+.innkeeper-line input::placeholder{color:#8b7355;font-size:15px}
+.innkeeper-note{font:400 13px/1.45 Paperlogy,sans-serif;color:#6d5a43}
+.innkeeper-actions{display:flex;justify-content:flex-end}
+.innkeeper-actions .register-button{min-width:120px}
+.innkeeper-actions .register-button:disabled{opacity:.5;cursor:default;filter:none}
 .settings-footer{display:flex;justify-content:flex-end;padding-top:14px;border-top:1px solid #75583c}
 @media(max-width:620px) and (orientation:portrait), (max-width:480px){
   .backup-fields{grid-template-columns:1fr}
@@ -1465,7 +1479,7 @@ const EDITION='dev';
 const PUBLIC=EDITION==='public';
 // 공개판은 개업이 1.0이고 올릴 때마다 1.1, 1.2…로 오른다. 개발판은 공개판을 올릴 때마다 1.0으로 돌아가
 // 그 공개판과 같은 게임에서 다시 시작하고, 다음 공개판에는 개발판 1.0부터 마지막 버전까지의 내용이 들어간다.
-const PUBLIC_VERSION='1.0',DEV_VERSION='1.0';
+const PUBLIC_VERSION='1.0.1',DEV_VERSION='1.0';
 // 개업 이후의 저장만 공개판에서 이어 한다. 올리면 공개판 진행 기록이 한 번 모두 새로 시작된다.
 const SAVE_SEASON=1;
 const RES=['gold','food','wood','herb','ore'];
@@ -1603,9 +1617,9 @@ const ITEM_CATALOG=new Map([TWIG,PEBBLE,LEAF,LEATHER,BONE,GRAVEL,ROPE].map(item=
 const RECIPE_CATALOG=[];
 // 업데이트 뉴스는 최신 기사가 맨 위. 공개판은 최근 세 개만 남기고 오래된 기사는 지운다.
 const DEV_NEWS=[
-  {v:'1.0',title:'공개판 1.0과 같은 시작점',body:[
-    '공개판이 1.0으로 문을 열었어요. 개발판도 같은 게임에서 1.0으로 다시 시작해요.',
-    '여기부터 쌓이는 개발판 업데이트는 다음 공개판 1.1에 함께 들어가요.']},
+  {v:'1.0',title:'공개판 1.0.1과 같은 시작점',body:[
+    '공개판이 1.0으로 문을 열고 1.0.1에서 숙박부 서명이 더해졌어요. 개발판도 같은 게임에서 1.0으로 다시 시작해요.',
+    '여기부터 쌓이는 개발판 업데이트는 다음 공개판에 함께 들어가요.']},
   {v:'2.18',title:'강담의 방문과 손님 친밀도',body:[
     '강담은 게시판 왼쪽에서 1시간 동안 장사하고, 떠난 뒤 4시간이 지나면 돌아와요. 떠날 때까지 남은 시간은 강담 머리 위에, 돌아올 때까지 남은 시간은 여관 화면 오른쪽에 보여요.',
     '손님이 친밀도 조건을 채우면 그 손님의 다음 방문에 하트가 올라요. 전용 이야기가 있으면 이야기가 끝난 뒤에, 없으면 바로 알림이 떠요. 알림에서 새 혜택과 이번 방문에 받은 선물을 확인할 수 있어요.',
@@ -1630,6 +1644,9 @@ const DEV_NEWS=[
     '가방에서 아이템 수량을 확인할 수 있어요. 손님이 돌아오면 도감에 모험지와 보상이 남아요.']}
 ];
 const PUBLIC_NEWS=[
+  {v:'1.0.1',title:'숙박부 서명',body:[
+    '도도링의 첫 숙박이 시작되면 모량여관 숙박부에 주인장 별명을 적어요.',
+    '이미 여관을 운영 중이라면 다음에 게임을 열 때 서명해요. 별명은 한 번 적으면 바꿀 수 없어요.']},
   {v:'1.0',title:'모량여관 개업',body:[
     '여러 나라의 모험가가 지나는 입구에 모량여관이 문을 열었어요. 손님은 여관에서 쉬다가 스스로 모험을 떠나고, 다시 찾아와 소식과 전리품을 전해요.',
     '여관을 키우면 마을 게시판과 온천을 지을 수 있고, 새로운 손님과 방랑 상인 강담을 만나요.',
@@ -1925,7 +1942,7 @@ function newState(){
     guestLevels:normalizeGuestLevels(),affinity:normalizeGuestLevels(),evolution:normalizeGuestLevels(),
     guestJournals:guestJournalsFrom(),guestWorld:guestWorldFrom({readNews:LATEST_NEWS}),affinityNotices:[],
     parties:[newParty()],guests:[],nextGuest:4000,gid:1,relics:[],seen:{},log:[],
-    stats:{adv:0,guests:0,earned:0,pulls:0,great:0},lastSeen:Date.now(),season:SAVE_SEASON};
+    stats:{adv:0,guests:0,earned:0,pulls:0,great:0},lastSeen:Date.now(),season:SAVE_SEASON,innkeeper:''};
   return s;
 }
 const tierOf=lv=>{let t=0;TIER_AT.forEach((l,i)=>{if(lv>=l)t=i;});return t;};
@@ -2050,6 +2067,13 @@ function recordAwayReceipt(changes,elapsedMs){
   return true;
 }
 // Away time held back by a guest scene. It is simulated once the scene ends.
+// The innkeeper signs the ledger once, after Dodoring's tutorial.
+const INNKEEPER_MAX=10;
+function innkeeperName(text){
+  const name=String(text??'').normalize('NFC').replace(/\s+/g,' ').replace(/[\p{C}]/gu,'').trim();
+  return [...name].slice(0,INNKEEPER_MAX).join('').trim();
+}
+function needsInnkeeper(s){return !s.innkeeper&&!s.openingCue&&s.guestWorld.introduced.includes('dodoring');}
 function awayBacklogFrom(saved){return {ms:countOf(saved?.ms),elapsedMs:countOf(saved?.elapsedMs)};}
 function settleAwayTime(changes,elapsedMs,receipt=true){
   const held=Math.min(countOf(changes.heldMs),countOf(elapsedMs));
@@ -3193,6 +3217,7 @@ function restoreStays(s){
 }
 function normalize(s){
   s.season=SAVE_SEASON;
+  s.innkeeper=innkeeperName(s.innkeeper);
   const savedUnread=s.guestWorld?.unread,savedCatalog=s.guestWorld?.readCatalog;
   s.dorMaterialsGiven=s.dorMaterialsGiven===true;
   RES.forEach(k=>{if(typeof s[k]!=='number'||!isFinite(s[k]))s[k]=0;});
@@ -3373,7 +3398,7 @@ const WORLD={"phases":{"dawn":{"bg":"img/sky/dawn/bg.webp?h=bd87ecd8","top":"#10
 // ===== ASSET HASH START =====
 // tools/prep-assets.py 가 만든 값. 손으로 고치지 말고 도구를 다시 돌린다.
 const ASSET_HASH={"img/items/bone.webp":"229e396b","img/items/gravel.webp":"be6cafaa","img/items/leaf.webp":"2dc55012","img/items/leather.webp":"83e3d5c2","img/items/pebble.webp":"bb421cfb","img/items/rope.webp":"d5efab0c","img/items/twig.webp":"90b243ce","img/guestbook/catalog/anonymous-guest.webp":"5697e2fe","img/guestbook/catalog/bag.webp":"5ce37547","img/guestbook/catalog/chest.webp":"82af622d","img/guestbook/catalog/mushroom-soup.webp":"9d455d96","img/guestbook/catalog/oakleaf-potion.webp":"5baa3213","img/guestbook/catalog/wooden-cookbook.webp":"bd7a9b3b","img/tutorial/bag-items.webp":"c3bcd972","img/tutorial/bathing.webp":"cdc91759","img/tutorial/guest-cards.webp":"0db8839f","img/tutorial/item-sale.webp":"605a5d5c","img/tutorial/merchant-level.webp":"0e8a9c8c","img/tutorial/merchant-loot.webp":"37206ff0","img/tutorial/merchant-shelf.webp":"14a689da","img/tutorial/merchant-visit.webp":"119f0df1","img/tutorial/return-gift.webp":"7e9337f1","img/tutorial/spring-hours.webp":"d473d2b6","img/tutorial/walking.webp":"78d61a86"};
-const BUILD='6ae080dd4d05';
+const BUILD='bfca3b6b57fd';
 // ===== ASSET HASH END =====
 // Every picture and font address carries a fingerprint of the file, so a changed file is fetched
 // at once and an unchanged one stays cached. Addresses written in this file are stamped by the tool;
@@ -4648,7 +4673,7 @@ let modalReturn=null;
 function openModal(html,titleId='',backLabel=''){
   const l=$('#layer');
   if(l.hidden)modalReturn=document.activeElement;
-  l.classList.remove('guest-notice','lesson-guide');
+  l.classList.remove('guest-notice','lesson-guide','innkeeper-dialog');
   delete l.dataset.lesson;
   l.classList.toggle('inn-dialog',Boolean(titleId));
   l.classList.toggle('village-dialog',titleId==='village-board-title');
@@ -4693,7 +4718,7 @@ function closeModal(acknowledge=false){
   l.classList.remove('village-dialog','lesson-guide');
   delete l.dataset.lesson;
   const readLetter=acknowledge&&l.classList.contains('dodoring-letter')&&state.dodoringLetter==='unread';
-  l.classList.remove('dodoring-letter');
+  l.classList.remove('dodoring-letter','innkeeper-dialog');
   if(readLetter){state.dodoringLetter='read';restoreUpgradeGuide(state);save(lastTick);}
   if(l.classList.contains('guest-notice')){
     l.classList.remove('guest-notice');
@@ -4853,6 +4878,27 @@ function showDodoringLetter(){
   const button=layer.querySelector('button[data-act="close"]');
   button.textContent='편지 접기';button.focus({preventScroll:true});
 }
+function showInnkeeperSign(){
+  openModal('<form class="innkeeper-sign" data-innkeeper tabindex="-1" novalidate><h2 id="innkeeper-title">모량여관 숙박부</h2>'
+    +'<label class="innkeeper-line"><span>주인장</span><input name="innkeeper" maxlength="'+INNKEEPER_MAX+'" placeholder="별명 ('+INNKEEPER_MAX+'글자까지)"'
+    +' autocomplete="nickname" autocapitalize="off" spellcheck="false" enterkeyhint="done"></label>'
+    +'<p class="innkeeper-note">별명은 한 번 서명하면 바꿀 수 없어요.</p>'
+    +'<div class="innkeeper-actions"><button type="submit" class="register-button primary" disabled>서명하기</button></div></form>','innkeeper-title');
+  const layer=$('#layer'),form=layer.querySelector('[data-innkeeper]'),input=form.querySelector('input'),button=form.querySelector('button');
+  layer.classList.add('innkeeper-dialog');
+  // The ledger stays open until it is signed.
+  layer.querySelector('.back').removeAttribute('data-act');
+  input.addEventListener('input',()=>{button.disabled=!innkeeperName(input.value);});
+  form.addEventListener('submit',e=>{
+    e.preventDefault();
+    const name=innkeeperName(input.value);
+    if(!name||!ownsSession||state.innkeeper)return;
+    state.innkeeper=name;save(lastTick);
+    closeModal(true);
+  });
+  // A touch keyboard waits for the player's tap instead of covering the ledger at once.
+  (inputClasses.contains('pointer-input')?form:input).focus({preventScroll:true});
+}
 function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('show');clearTimeout(toast._t);toast._t=setTimeout(()=>e.classList.remove('show'),2200);}
 function membersModal(i){
   const p=state.parties[i];
@@ -4909,6 +4955,7 @@ function presentGameEvents(celebrateInn=false){
   if(Object.hasOwn(LESSON_GUIDES.merchantGuide.pages,state.guestWorld.merchantGuide))drawLessonGuide('merchantGuide');
   else if(state.newGuestNotice)showNewGuestNotice();
   else if(state.openingCue||activeDebut(state))beginOpening(celebrateInn);
+  else if(needsInnkeeper(state))showInnkeeperSign();
   else if(state.upgradeGuide)resumeUpgradeGuide();
   else if(state.dodoringLetter==='unread')showDodoringLetter();
   else if(state.awayReceipt)awayModal(state.awayReceipt);
@@ -5414,7 +5461,7 @@ document.addEventListener('keydown',e=>{
   if(openingGuest&&!atOpeningCard()){openingInput(e);return;}
   if(!$('#layer').hidden){
     if(e.key==='Tab'){
-      const buttons=[...$('#layer .sheet').querySelectorAll('button:not(:disabled), textarea, [href], [tabindex="0"]')]
+      const buttons=[...$('#layer .sheet').querySelectorAll('button:not(:disabled), textarea, input, [href], [tabindex="0"]')]
         .filter(el=>el.tabIndex>=0&&!el.closest('[inert]')&&el.getClientRects().length);
       const first=buttons[0],last=buttons.at(-1),active=document.activeElement;
       if(first&&((e.shiftKey&&active===first)||(!e.shiftKey&&active===last)||!$('#layer .sheet').contains(active))){
@@ -5422,7 +5469,7 @@ document.addEventListener('keydown',e=>{
       }
     }
     if(e.key==='Escape'){
-      if(sessionParked){e.preventDefault();return;}
+      if(sessionParked||$('#layer [data-innkeeper]')){e.preventDefault();return;}
       const shop=$('#layer .merchant-shop');
       if(closeMerchantConfirm(shop)){shop.querySelector('.merchant-buy').focus({preventScroll:true});return;}
       if($('#layer .board-map'))openVillageBoard();
