@@ -12,7 +12,7 @@ let queuedRolls = [];
 math.random = () => { draws++; return queuedRolls.length ? queuedRolls.shift() : roll; };
 const game = new Function('Math', logic + `
   return { MERCHANT, MERCHANT_LEVELS, roomRate, roomCap, merchantLevel, merchantGoods, merchantVisitStart, stockMerchant, buyMerchantBundle, GUESTS, GUEST_ADVENTURES, GUEST_ADVENTURE_RULES, GUEST_VISIT_RANK_WEIGHTS, GUEST_LEVEL_COSTS, INN_SERVICES, LODGING_SERVICE, HOT_SPRING, startHotSpringConstruction, formatTripReport, ATLAS_PLACES, visibleAtlasPlaces,
-    checkIn, spawnGuest, extraServiceChance, serviceMood, completeGuestIntroduction, startGuestTrip, occupiedRooms, upgradeInn, startBoardConstruction, DODORING_CARD_CUES, BAMI_CUES, HAEBA_CUES, PURU_CUES, DOR_CUES, giveDorMaterials, finishGuestDebut, advance, formatElapsedTime, formatTripTime, activitiesFor, stayActivityAt,
+    checkIn, spawnGuest, extraServiceChance, serviceMood, completeGuestIntroduction, startGuestTrip, occupiedRooms, upgradeInn, startBoardConstruction, DODORING_CARD_CUES, BAMI_CUES, HAEBA_CUES, PURU_CUES, DOR_CUES, giveDorMaterials, finishGuestDebut, advance, settleAwayTime, resumeAwayBacklog, formatElapsedTime, formatTripTime, activitiesFor, stayActivityAt,
     nextAffinityNotice, GUEST_AFFINITY, GIFT_GRADE_WEIGHTS, GUEST_RARITIES, chooseTripGift, givePlayerItem, completeAffinityEvent, discoverPreference, updateGuestGrowth,
     unreadEntry, markRead, ITEM_CATALOG, RECIPE_CATALOG,
     classifyReturns() { queueReadyReturns(state); },
@@ -2330,3 +2330,33 @@ assert.ok(game.unreadEntry(inventory,'items','leaf')&&game.unreadEntry(inventory
 assert.ok(game.markRead(inventory,'recipes','example')&&!game.unreadEntry(inventory,'recipes'));
 game.RECIPE_CATALOG.pop();
 console.log('재획득·최초 발견·재료 소모·기존 저장·새 도감 항목의 빨간 점 검사 통과');
+
+// Away time held back by a first meeting is simulated after the scene instead of being lost.
+{
+  let inn = finishedOpening(2);
+  inn.dodoringLetter = 'read';
+  inn.nextGuest = Number.MAX_SAFE_INTEGER;
+  inn.puruCue = game.PURU_CUES[0].id;
+  const t0 = inn.t, away = 6 * hour;
+  const held = game.advance(away, true);
+  assert.deepEqual([held.ms, held.heldMs], [0, away]);
+  game.settleAwayTime(held, away);
+  assert.deepEqual(inn.awayBacklog, { ms: away, elapsedMs: away });
+  assert.equal(inn.awayReceipt, null);
+  assert.equal(game.resumeAwayBacklog(), false); // The scene is still waiting.
+  game.finishGuestDebut('puru');
+  queuedRolls = [];
+  assert.equal(game.resumeAwayBacklog(), true);
+  assert.equal(inn.t, t0 + away);
+  assert.deepEqual(inn.awayBacklog, { ms: 0, elapsedMs: 0 });
+  assert.ok(inn.gold > 0);
+  assert.equal(inn.awayReceipt.elapsedMs, away);
+  assert.equal(game.resumeAwayBacklog(), false);
+  inn.awayBacklog = { ms: 5000, elapsedMs: 7000 };
+  inn = load(inn);
+  assert.deepEqual(inn.awayBacklog, { ms: 5000, elapsedMs: 7000 });
+  // Old saves start with nothing held.
+  delete inn.awayBacklog;
+  assert.deepEqual(load(inn).awayBacklog, { ms: 0, elapsedMs: 0 });
+}
+console.log('첫 만남 때문에 멈춘 자리 비운 시간 이어 계산 검사 통과');
