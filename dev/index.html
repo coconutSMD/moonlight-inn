@@ -1345,7 +1345,7 @@ function visibleAtlasPlaces(s){
 }
 const ACTIVITY_MS=5*60*1000;
 const LODGING_CHANCE=0.5, MIN_STAY_MINUTES=180, MAX_STAY_MINUTES=600;
-const DODORING_FIRST_STAY_MS=60*60*1000, DODORING_TUTORIAL_GOLD=500;
+const DODORING_FIRST_STAY_MS=10*60*1000, DODORING_TUTORIAL_GOLD=500;
 const BILLING_MINUTES=10;
 const EXTRA_SERVICE_CHANCES=[0.10,0.05,0.025,0.01,0.001,0.0001];
 const GUEST_AFFINITY={visits:[30,50,70,100],finalItemId:null};
@@ -1488,9 +1488,10 @@ const DODORING_CARD_CUES=[
  {id:'wait-for-promotion-answer',pose:'front',ms:DIALOGUE_PAUSE_MS,mood:'미소'},
  {id:'explain-promotion',text:'근데 홍보를 제대로 하려면 제가 직접 사용해보고 느껴봐야 글이 진심으로 나오는데…',pose:'front'},
  {id:'think-about-staying',pose:'front',ms:DIALOGUE_PAUSE_MS,mood:'무표정'},
- {id:'stay-overnight',text:'그럼 어쩔 수 없이 오늘 여기서 제가 자고 가야겠네요',pose:'front'},
+ {id:'stay-overnight',text:'그럼 어쩔 수 없이 오늘 여기서 제가 쉬고 가야겠네요',pose:'front'},
  {id:'investment',text:'홍보를 위한 투자입니다 하하!!',pose:'front'},
  {id:'promise-tips',text:'저도 대신 많은 정보를 드릴게요',pose:'front'},
+ {id:'short-rest',text:formatElapsedTime(DODORING_FIRST_STAY_MS)+'만 쉬었다가 갈게요',pose:'front'},
  {id:'enter-tent',walk:true,dir:'right',from:'left',to:'entrance'},
  {id:'fade-at-entrance',pose:'sideWalk',dir:'right',frame:0,at:'entrance',ms:600,fadeMs:480}
 ];

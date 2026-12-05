@@ -12,7 +12,7 @@ let queuedRolls = [];
 math.random = () => { draws++; return queuedRolls.length ? queuedRolls.shift() : roll; };
 const game = new Function('Math', logic + `
   return { GUESTS, GUEST_ADVENTURES, GUEST_ADVENTURE_RULES, GUEST_VISIT_RANK_WEIGHTS, GUEST_LEVEL_COSTS, INN_SERVICES, LODGING_SERVICE, HOT_SPRING, startHotSpringConstruction, formatTripReport, ATLAS_PLACES, visibleAtlasPlaces,
-    checkIn, spawnGuest, extraServiceChance, serviceMood, completeGuestIntroduction, startGuestTrip, occupiedRooms, upgradeInn, startBoardConstruction, BAMI_CUES, HAEBA_CUES, PURU_CUES, finishGuestDebut, advance, formatElapsedTime, formatTripTime, activitiesFor, stayActivityAt,
+    checkIn, spawnGuest, extraServiceChance, serviceMood, completeGuestIntroduction, startGuestTrip, occupiedRooms, upgradeInn, startBoardConstruction, DODORING_CARD_CUES, BAMI_CUES, HAEBA_CUES, PURU_CUES, finishGuestDebut, advance, formatElapsedTime, formatTripTime, activitiesFor, stayActivityAt,
     nextAffinityNotice, GUEST_AFFINITY, GIFT_GRADE_WEIGHTS, GUEST_RARITIES, chooseTripGift, completeAffinityEvent, discoverPreference, updateGuestGrowth,
     classifyReturns() { queueReadyReturns(state); },
     start() { state = newState(); return state; },
@@ -39,6 +39,8 @@ assert.deepEqual(haeba.dislikes,['service:hot-spring']);
 assert.equal(dodoring.village, '네이처 마을');
 assert.equal(bami.village, '네이처 마을');
 const minute = 60000, hour = 60 * minute;
+const firstStayMs = 10 * minute;
+assert.equal(game.DODORING_CARD_CUES.filter(cue => cue.text).at(-1).text, '10분만 쉬었다가 갈게요');
 
 for (const [ms, expected] of [[0, '0초'], [1000, '1초'], [59999, '59초'], [minute, '1분'],
   [2 * minute - 1, '1분'], [2 * minute, '2분'], [hour - 1, '59분'], [hour, '1시간'], [hour + minute - 1, '1시간'],
@@ -231,11 +233,11 @@ assert.equal(game.spawnGuest(), false);
 assert.equal(draws, before);
 assert.equal(single.guests.length, 1);
 const stay = single.guests[0];
-assert.equal(stay.total, hour);
+assert.equal(stay.total, firstStayMs);
 assert.equal(stay.total - stay.left, 5000);
 assert.equal(single.seen[dodoring.name], 1);
 
-// The tutorial adopts the one-hour stay while preserving time already spent in old saves.
+// Earlier saves keep the time already spent in the tutorial room.
 const legacy = { ...stay, total: 18000, left: 13000, pay: 0 };
 delete legacy.roomRate;
 delete legacy.characterId;
@@ -251,8 +253,8 @@ delete oldSave.dodoringLetter;
 const saved = game.load(JSON.stringify(oldSave));
 assert.deepEqual(saved.guestWorld.introduced, ['dodoring']);
 assert.equal(saved.guests.length, 1);
-assert.equal(saved.guests[0].total, hour);
-assert.equal(saved.guests[0].left, hour - 5000);
+assert.equal(saved.guests[0].total, firstStayMs);
+assert.equal(saved.guests[0].left, firstStayMs - 5000);
 assert.deepEqual(saved.guestLevels, initialGuestStats);
 assert.deepEqual(saved.affinity, initialGuestStats);
 assert.deepEqual(saved.evolution, initialGuestStats);
@@ -270,11 +272,20 @@ assert.equal(saved.guests.length, 0);
 assert.ok(saved.guestJournals.dodoring.trip.leftMs > 0);
 assert.equal(saved.affinity.dodoring, 1);
 
+// An in-progress one-hour tutorial booking uses the new checkout time after reload.
+for (const [elapsed, remaining] of [[7 * minute, 3 * minute], [10 * minute, 0], [25 * minute, 0]]) {
+  const previous = { ...single, guests: [{ ...stay, total: hour, left: hour - elapsed }] };
+  const resumed = game.load(JSON.stringify(previous));
+  assert.deepEqual([resumed.guests[0].total, resumed.guests[0].left], [firstStayMs, remaining]);
+  game.advance(Math.max(1, remaining), true);
+  assert.deepEqual([resumed.guests.length, resumed.gold, resumed.dodoringLetter], [0, 500, 'unread']);
+}
+
 // First checkout delivers the investment once. The timer and the unread letter both survive reloads.
 let tutorial = finishedOpening();
 tutorial.nextGuest = Number.MAX_SAFE_INTEGER;
 firstRoom(dodoring);
-game.advance(hour - 1, true);
+game.advance(firstStayMs - 1, true);
 assert.deepEqual([tutorial.gold, tutorial.dodoringLetter, tutorial.guests[0].left], [0, 'staying', 1]);
 tutorial = game.load(JSON.stringify(tutorial));
 const checkoutWalks = [];
@@ -344,7 +355,7 @@ const configuredServices = game.INN_SERVICES.splice(0);
 roll = .99; // Previously both returning guests would choose a service and wait forever.
 const roomsOnly = finishedOpening();
 firstRoom(dodoring);
-game.advance(hour, true);
+game.advance(firstStayMs, true);
 roomsOnly.dodoringLetter = 'read';
 assert.ok(game.upgradeInn());
 game.advance(minute, true);
@@ -1129,8 +1140,9 @@ const legacyRoster = quietInn();
 legacyRoster.discovered.push(dodoring.id, bami.id);
 legacyRoster.seen = { 도도링: 2, 바미: 7 };
 delete legacyRoster.guestWorld.introduced;
-for (const [openingCue, introduced] of [['card', []], ['offer-news', []], ['', [dodoring.id]]]) {
+for (const [openingCue, introduced] of [['card', []], ['offer-news', []], ['short-rest', []], ['', [dodoring.id]]]) {
   const loaded = game.load(JSON.stringify({ ...legacyRoster, openingCue }));
+  assert.equal(loaded.openingCue, openingCue);
   assert.deepEqual(loaded.guestWorld.introduced, introduced);
   assert.equal(loaded.seen[bami.name], 7);
   assert.ok(loaded.discovered.includes(bami.id));
