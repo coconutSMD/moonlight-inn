@@ -7,6 +7,7 @@
 #        python -I tools/prep-art.py --dev-village-board art  (마을 게시판, 공사 자재·효과와 세계지도 갱신)
 #        python -I tools/prep-art.py --dev-hot-spring art  (온천과 손님 입욕 그림 갱신)
 #        python -I tools/prep-art.py --dev-inn-3 art  (개발판 3레벨 여관 그림 갱신)
+#        python -I tools/prep-art.py --dev-inn-4 art  (개발판 4레벨 여관 그림 갱신)
 #        python -I tools/prep-art.py --dev-preferences art  (손님 선호도 안내의 게임 캡처 갱신)
 #        python -I tools/prep-art.py --dev-item-guide art  (첫 아이템 안내의 게임 캡처와 삽화 갱신)
 #        python -I tools/prep-art.py --dev-merchant-guide art  (방랑 상인 안내의 게임 캡처 갱신)
@@ -180,15 +181,18 @@ def write_dev_guests(guests, images):
     write_dev_images(images, lambda world: world['guests'].update(guests))
     print('개발판 손님 그림 갱신:', ', '.join(guests))
 
-def prepare_level3_inn(art, check_only):
-    root = Path(art) / 'tent' / 'level-3'
+INN_SHEETS = {3: ('Tent_Lv3', 147), 4: ('Inn_Lv4', 156)}  # 원본 이름과 출입문 중심(세계 좌표 픽셀)
+
+def prepare_inn_sheets(art, level, check_only):
+    root = Path(art) / 'tent' / f'level-{level}'
+    prefix, door_x = INN_SHEETS[level]
     width, height, frames = 320, 256, 12
-    data = {'w': width, 'h': height, 'doorX': 147, 'frames': frames}
+    data = {'w': width, 'h': height, 'doorX': door_x, 'frames': frames}
     images = {}
     for occupancy in ('empty', 'occupied'):
         data[occupancy] = {}
         for lighting, source_light in (('day', 'Day'), ('moon', 'Moonlight')):
-            source = root / f'Tent_Lv3_{source_light}_{occupancy.title()}_Sheet.png'
+            source = root / f'{prefix}_{source_light}_{occupancy.title()}_Sheet.png'
             with Image.open(source) as sheet:
                 if sheet.mode != 'RGBA' or sheet.size != (width * 2, height * 2 * frames):
                     sys.exit(f'{source}에는 640×512px 투명 프레임 12장이 세로로 들어가야 해요')
@@ -199,12 +203,12 @@ def prepare_level3_inn(art, check_only):
                 for y in range(0, native.height, height):
                     if alpha.crop((0, y, width, y + height)).getextrema() != (0, 255):
                         sys.exit(f'{source}의 {y // height + 1}번째 프레임은 배경이 투명한 여관 그림이어야 해요')
-            target = f'img/tent-3-{occupancy}-{lighting}.webp'
+            target = f'img/tent-{level}-{occupancy}-{lighting}.webp'
             data[occupancy][lighting] = target
             if not check_only:
                 images[target] = native
     if not check_only:
-        write_dev_images(images, lambda world: world.update(inn3=data))
+        write_dev_images(images, lambda world: world.update({f'inn{level}': data}))
 
 def prepare_guestbook(art, check_only):
     root = Path(art) / 'guestbook'
@@ -377,9 +381,10 @@ def main():
     if '--dev-item-guide' in sys.argv:
         prepare_tutorial_photos(art, 'items', check_only)
         return
-    if '--dev-inn-3' in sys.argv:
-        prepare_level3_inn(art, check_only)
-        return
+    for level in INN_SHEETS:
+        if f'--dev-inn-{level}' in sys.argv:
+            prepare_inn_sheets(art, level, check_only)
+            return
     if '--dev-hot-spring' in sys.argv:
         prepare_hot_spring(art, check_only)
         return
@@ -416,7 +421,8 @@ def main():
         prepare_dev_menu(art, check_only)
     prepare_build_sign(art, check_only)
     prepare_village_board(art, check_only)
-    prepare_level3_inn(art, check_only)
+    for level in INN_SHEETS:
+        prepare_inn_sheets(art, level, check_only)
     prepare_hot_spring(art, check_only)
     prepare_item_icons(art, check_only)
     for folder in TUTORIAL_PHOTOS:
