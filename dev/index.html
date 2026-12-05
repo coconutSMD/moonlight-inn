@@ -408,6 +408,33 @@ ul.plain li::before{content:"·";color:var(--lantern);margin-right:7px}
 .away-details{margin-top:16px;padding-top:10px;border-top:1px solid #73573e;list-style:none}
 .away-details li{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:3px 0;font-size:16px}
 .away-details b{flex:none;color:#f4dcaf;font-weight:700;font-variant-numeric:tabular-nums}
+.inn-dialog .sheet:has(.build-completion){width:min(100%,540px)}
+.sheet:has(.build-completion) header{background:linear-gradient(105deg,#5e4129,#423023);box-shadow:inset 0 2px #9c774b,inset 0 -1px #a37a45}
+.build-completion{display:grid;grid-template-columns:clamp(80px,18vw,145px) minmax(0,1fr);align-items:center;gap:12px 18px;font-family:Paperlogy,sans-serif}
+.completion-art{width:100%;aspect-ratio:5/4;object-fit:contain;background-size:100% auto;background-repeat:no-repeat;image-rendering:pixelated}
+.completion-stats{display:grid;gap:9px}
+.completion-stats>div{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:2px 10px}
+.completion-stats dt{color:#e8ccaa;font-size:15px}
+.completion-stats dd{margin-inline-start:auto;color:#e3cba8;font-size:15px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.completion-stats strong{color:#ffda8a;font-size:clamp(18px,2.4vw,22px);font-weight:700}
+.completion-unlocks{display:grid;gap:7px;grid-column:1/-1;padding:12px 0 0;border-top:1px solid #70573f;list-style:none}
+.completion-unlocks li{display:flex;align-items:center;gap:9px;font-size:16px;color:#ffe7b7}
+.completion-unlocks li::before{content:"";width:6px;height:6px;margin-inline:2px;transform:rotate(45deg);background:#e9b766}
+.completion-art+.completion-unlocks{grid-column:auto;border:0;padding:0}
+.completion-stats:first-child{grid-column:1/-1}
+@media(max-width:480px){
+  .build-completion{column-gap:10px}
+  .completion-stats>div{display:grid;gap:1px}
+  .completion-stats dd{margin:0}
+}
+@media(orientation:landscape) and (max-height:420px){
+  .sheet:has(.build-completion) .system-copy{padding-top:8px}
+  .sheet:has(.build-completion) .system-actions{padding-block:6px 8px}
+  .build-completion{gap:8px 16px;line-height:1.3}
+  .completion-stats{gap:5px}
+  .completion-unlocks{display:flex;flex-wrap:wrap;gap:6px 18px;padding-top:8px}
+  .completion-art+.completion-unlocks{display:grid}
+}
 .inn-close{width:44px;height:44px;text-align:center;font:27px/1 sans-serif;color:#ebc995}
 :is(.village-dialog,.lesson-guide) .sheet{width:min(100%,652px);border:solid transparent;border-width:clamp(21px,3.5vw,32px) 14px 15px;border-image:url(img/village/frame.webp) 31 16 18 fill / 1 / 0 stretch;background:none;border-radius:0;box-shadow:none}
 button.back{width:100%;height:100%}
@@ -1629,7 +1656,7 @@ function normalizeGuestLevels(saved,maxLevel=Number.MAX_SAFE_INTEGER){
 }
 function newState(){
   const s={v:1,t:0,gold:0,food:20,wood:12,herb:0,ore:0,inn:1,buildEnd:0,boardBuilt:false,boardBuildEnd:0,
-    hotSpringLevel:0,hotSpringBuildEnd:0,
+    hotSpringLevel:0,hotSpringBuildEnd:0,buildNotices:[],awayReceipt:null,
     heroes:{},discovered:[],openingCue:'scenery',bamiCue:'',haebaCue:'',puruCue:'',dorCue:'',dorMaterialsGiven:false,newGuestNotice:'',dodoringLetter:'',upgradeGuide:'',
     guestLevels:normalizeGuestLevels(),affinity:normalizeGuestLevels(),evolution:normalizeGuestLevels(),
     guestJournals:guestJournalsFrom(),guestWorld:guestWorldFrom({readNews:LATEST_NEWS}),affinityNotices:[],
@@ -1664,10 +1691,10 @@ function ratio(p,zid,l){const z=ZONE[zid||p.zone];return z?partyPower(p,z,l)/z.d
 function duration(p){const z=ZONE[p.zone];return z.time*1000*(1-Math.min(0.6,partyFx(p,'time')+relicFx('time')));}
 const bestZone=()=>{let z=ZONES[0];ZONES.forEach(x=>{if(x.unlock<=state.inn)z=x;});return z;};
 
-function log(text,kind,imp){
+function log(text,kind,imp,s=state){
   if(SILENT&&!imp)return;
-  state.log.unshift({t:state.t,text:text,kind:kind||'info'});
-  if(state.log.length>80)state.log.length=80;
+  s.log.unshift({t:s.t,text:text,kind:kind||'info'});
+  if(s.log.length>80)s.log.length=80;
 }
 function addXp(id,amt){
   const h=state.heroes[id],cap=heroCap();let up=false;
@@ -1734,6 +1761,26 @@ function tryStart(p){
 function countOf(n){return Number.isSafeInteger(n)&&n>0?n:0;}
 function itemCounts(items){
   return Object.fromEntries(Object.entries(items||{}).filter(([id,n])=>id&&!(id in Object.prototype)&&countOf(n)));
+}
+const AWAY_TOTALS=['guests','elapsedMs','adv','relics',...RES];
+function restoreAwayReceipt(raw){
+  if(!countOf(raw?.guests)||!countOf(raw.elapsedMs))return null;
+  const items=itemCounts(raw.items);
+  if(!countOf(raw.relics)&&!RES.some(k=>countOf(raw[k]))&&!Object.keys(items).length)return null;
+  const entry={items};
+  for(const k of AWAY_TOTALS)entry[k]=countOf(raw[k]);
+  return entry;
+}
+function recordAwayReceipt(changes,elapsedMs){
+  if(state.dodoringLetter==='unread'||state.upgradeGuide)return;
+  const entry=restoreAwayReceipt({...changes,elapsedMs,items:Object.fromEntries(changes.itemGains)});
+  if(!entry)return;
+  const previous=state.awayReceipt;
+  if(previous){
+    for(const [id,n] of Object.entries(previous.items))entry.items[id]=(entry.items[id]||0)+n;
+    for(const k of AWAY_TOTALS)entry[k]+=previous[k];
+  }
+  state.awayReceipt=entry;
 }
 function savedKeys(keys){return Array.isArray(keys)?[...new Set(keys.filter(k=>typeof k==='string'&&k))]:[];}
 function catalogIds(s,group){
@@ -2468,15 +2515,7 @@ function fillGuestPlaces(walks){
 function advanceGuests(ms,arrivalDue=false,now=state.t,walks){
   // Finish construction at its due time so each admission sees the correct room count and rate.
   for(;;){
-    if(state.buildEnd&&now>=state.buildEnd)finishInnUpgrade();
-    if(state.boardBuildEnd&&now>=state.boardBuildEnd){
-      state.boardBuildEnd=0;state.boardBuilt=true;
-      log('마을 게시판이 완공됐어요.','up',true);
-    }
-    if(state.hotSpringBuildEnd&&now>=state.hotSpringBuildEnd){
-      state.hotSpringBuildEnd=0;state.hotSpringLevel=1;
-      log('온천이 완공됐어요.','up',true);
-    }
+    finishDueBuildings(state,now);
     finishVisits(walks);
     // At a shared boundary, meet the scheduled visitor before starting an approved extra service.
     if(!activeDebut(state)&&(ms>0||!arrivalDue))fillGuestPlaces(walks);
@@ -2535,7 +2574,7 @@ function advance(ms,offline,walks){
   else if(state.inn===1&&state.buildEnd&&awaitsBami(state)){
     const untilDebut=Math.max(0,state.buildEnd-state.t);
     ms=Math.min(ms,untilDebut);
-    if(!untilDebut)finishInnUpgrade();
+    if(!untilDebut)finishDueBuildings(state,state.t);
   }
   // Existing stays and journeys keep real elapsed time even beyond the inn simulation window.
   if(ms>MAX_OFF){
@@ -2609,19 +2648,34 @@ function restoreUpgradeGuide(s){
     if(s.upgradeGuide!=='upgrade')s.upgradeGuide='inn';
   }else s.upgradeGuide='';
 }
-function ensureParties(){while(state.parties.length<slots(state.inn))state.parties.push(newParty([]));}
+function ensureParties(s=state){while(s.parties.length<slots(s.inn))s.parties.push(newParty([]));}
 function upgradeInn(){
   if(!canUpgrade())return false;
   const c=innCost(state.inn);state.gold-=c.gold;state.wood-=c.wood;state.ore-=c.ore;
   const duration=innBuildDuration(state.inn);
   if(duration){state.buildEnd=state.t+duration;state.upgradeGuide='';}
-  else finishInnUpgrade();
+  else finishBuilding(state,'inn');
   return true;
 }
-function finishInnUpgrade(){
-  state.buildEnd=0;state.inn++;ensureParties();
-  log('여관이 Lv '+state.inn+'로 커졌다!','up',true);
-  if(state.inn===2)scheduleBamiDebut(state);
+const BUILD_TIMERS=[['inn','buildEnd'],['board','boardBuildEnd'],['spring','hotSpringBuildEnd']];
+function finishDueBuildings(s,now){
+  const due=BUILD_TIMERS.filter(([,field])=>s[field]>0&&s[field]<=now);
+  due.sort((a,b)=>s[a[1]]-s[b[1]]);
+  for(const [building] of due)finishBuilding(s,building);
+}
+function finishBuilding(s,building){
+  if(building==='inn'){
+    s.buildEnd=0;s.inn++;ensureParties(s);
+    s.buildNotices.push('inn:'+s.inn);
+    log('여관이 Lv '+s.inn+'로 커졌다!','up',true,s);
+    if(s.inn===2)scheduleBamiDebut(s);
+  }else if(building==='board'){
+    s.boardBuildEnd=0;s.boardBuilt=true;s.buildNotices.push('board');
+    log('마을 게시판이 완공됐어요.','up',true,s);
+  }else if(building==='spring'){
+    s.hotSpringBuildEnd=0;s.hotSpringLevel=1;s.buildNotices.push('spring');
+    log('온천이 완공됐어요.','up',true,s);
+  }
 }
 function recruitCost(){return Math.round(60+35*Math.pow(state.stats.pulls,1.25));}
 function recruitOdds(){
@@ -2819,11 +2873,18 @@ function normalize(s){
   s.boardBuilt=s.inn>=2&&s.boardBuilt===true;
   s.boardBuildEnd=s.inn>=2&&!s.boardBuilt&&Number.isFinite(s.boardBuildEnd)&&s.boardBuildEnd>0
     ?Math.min(s.boardBuildEnd,s.t+BOARD_BUILD_MS):0;
-  if(s.boardBuildEnd&&s.boardBuildEnd<=s.t){s.boardBuilt=true;s.boardBuildEnd=0;}
   s.hotSpringLevel=s.inn>=3&&s.hotSpringLevel===1?1:0;
   s.hotSpringBuildEnd=s.inn>=3&&!s.hotSpringLevel&&Number.isFinite(s.hotSpringBuildEnd)&&s.hotSpringBuildEnd>0
     ?Math.min(s.hotSpringBuildEnd,s.t+SPRING_BUILD_MS):0;
-  if(s.hotSpringBuildEnd&&s.hotSpringBuildEnd<=s.t){s.hotSpringLevel=1;s.hotSpringBuildEnd=0;}
+  s.buildNotices=savedKeys(s.buildNotices).filter(key=>{
+    if(key==='board')return s.boardBuilt;
+    if(key==='spring')return s.hotSpringLevel>0;
+    const level=Number(key.slice(4));
+    return key==='inn:'+level&&Number.isInteger(level)&&level>=2&&level<=s.inn;
+  });
+  s.awayReceipt=restoreAwayReceipt(s.awayReceipt);
+  s.log=Array.isArray(s.log)?s.log.filter(keepJournalEntry):[];
+  finishDueBuildings(s,s.t);
   // Old saves can prove receipt even after the last item was spent or its gift left the journal.
   const world=s.guestWorld, acquired=[...world.discoveredItems,...Object.keys(world.items),...Object.keys(world.itemNames)];
   for(const journal of Object.values(s.guestJournals)){
@@ -2863,7 +2924,6 @@ function normalize(s){
   });
   queueReadyReturns(s);
   s.relics=(s.relics||[]).filter(id=>RELIC[id]);
-  s.log=Array.isArray(s.log)?s.log.filter(keepJournalEntry):[];
   if(!Number.isFinite(s.nextGuest))s.nextGuest=s.t+3000;
   s.stats=Object.assign({adv:0,guests:0,earned:0,pulls:0,great:0},s.stats||{});
   for(const id in s.heroes){if(!HERO[id])delete s.heroes[id];else s.heroes[id]=Object.assign({lv:1,xp:0,star:1},s.heroes[id]);}
@@ -3410,11 +3470,16 @@ function guestCard(g){
     +'<div class="stay-time" title="머문 시간" role="timer" aria-label="머문 시간">'+ICO.clock+'<span class="stay-value"></span></div>'
     +'<p class="activity"><span class="activity-label"></span><span class="activity-dots" aria-hidden="true" data-padding="..">.</span></p></article>';
 }
-function nextUnlocks(L){
-  const guests=GUESTS.filter(g=>g.lodging?.level===L&&!g.firstVisitWhen&&!g.lodging.byInvitation&&!g.lodging.requires?.length);
-  const unlocks=guests.length?['새 손님 · '+guests.map(g=>g.name).join(', ')]:[];
-  if(L===2)unlocks.push('마을 게시판 건설 가능');
-  if(L===3)unlocks.push('온천 건설 가능');
+function nextUnlocks(L,completed=false){
+  const unlocks=[],construction=completed?' 건설 해금':' 건설 가능';
+  if(L===2)unlocks.push('마을 게시판'+construction);
+  if(L===3)unlocks.push('온천'+construction);
+  const before={...state,inn:L-1},after={...state,inn:L};
+  const newGuest=GUESTS.some(g=>{
+    if(g.lodging?.level!==L||g.lodging.byInvitation||g.lodging.requires?.length)return false;
+    return !g.firstVisitWhen||(!g.firstVisitWhen(before)&&g.firstVisitWhen(after));
+  });
+  if(newGuest)unlocks.push('새로운 손님 해금');
   return unlocks;
 }
 function buildingStock(k){return RES.includes(k)?state[k]:countOf(state.guestWorld.items[k]);}
@@ -3425,6 +3490,38 @@ function buildingPrice(k,amount,name=RES_N[k]){
     +name+' '+fmt(amount)+(RES.includes(k)?'':'개')+' <small>(보유 '+have+')</small></span>';
 }
 function innStayLabel(level){return innStayHours(level).join('~')+'시간';}
+function showBuildCompletion(key){
+  let title,art='',facts=[],unlocks=[];
+  if(key==='board'){
+    title='마을 게시판 건설 완료!';
+    art='<img class="completion-art" src="img/village/board.webp" alt="">';
+    unlocks=['세계지도 열람','새로운 손님 해금'];
+  }else if(key==='spring'){
+    title='온천 1레벨 건설 완료!';
+    art='<img class="completion-art" src="'+WORLD.hotSpring.src+'" alt="">';
+    facts=[['이용 인원',HOT_SPRING.capacity+'명'],
+      ['이용 시간',formatElapsedTime(HOT_SPRING.durationMs)+'~'+formatElapsedTime(HOT_SPRING.maxDurationMs)],
+      [BILLING_MINUTES+'분당 이용료',HOT_SPRING.ratePerBlock+'골드']];
+  }else{
+    const level=Number(key.slice(4)),previous=level-1,building=INN_ART[level];
+    title='여관 '+level+'레벨 업그레이드 완료!';
+    if(building)art='<div class="completion-art" aria-hidden="true" style="background-image:url('+(building.empty||building).day+')"></div>';
+    if(level===2)prepareCompletionArt();
+    const change=(label,before,after)=>{if(before!==after)facts.push([label,after,before]);};
+    change('객실',roomCap(previous)+'개',roomCap(level)+'개');
+    change(BILLING_MINUTES+'분당 숙박 수익',roomRate(previous)+'골드',roomRate(level)+'골드');
+    change('숙박 시간',innStayLabel(previous),innStayLabel(level));
+    if(HEROES.length)change('영웅 최대 레벨',heroCap(previous),heroCap(level));
+    unlocks=nextUnlocks(level,true);
+  }
+  const stats=facts.map(([name,after,before])=>'<div><dt>'+esc(name)+'</dt><dd>'
+    +(before!=null?esc(before)+' → ':'')+'<strong>'+esc(after)+'</strong></dd></div>').join('');
+  const list=unlocks.map(name=>'<li>'+esc(name)+'</li>').join('');
+  openSystemDialog(title,'<div class="build-completion" data-build-notice="'+esc(key)+'">'+art
+    +(stats?'<dl class="completion-stats">'+stats+'</dl>':'')+(list?'<ul class="completion-unlocks">'+list+'</ul>':'')+'</div>',
+    '<button class="register-button primary" data-act="close">확인</button>');
+  $('#layer .back').removeAttribute('data-act');
+}
 function innUpgradeContent(){
   const L=state.inn,next=L+1;
   if(state.buildEnd)return '<p class="mut">'+next+'레벨 여관을 짓고 있어요.</p><p class="inn-facts">남은 시간 <b id="inn-panel-time" role="timer">'+buildTimeLeft(state.buildEnd,innBuildDuration(L))+'</b></p>';
@@ -4084,6 +4181,11 @@ function openSystemDialog(title,body='',actions='<button class="register-button"
 }
 function closeModal(acknowledge=false){
   const l=$('#layer'),wasBoard=l.classList.contains('village-dialog')||Boolean(l.querySelector('#board-build-title'));
+  const completed=l.querySelector('[data-build-notice]')?.dataset.buildNotice;
+  if(acknowledge&&completed&&state.buildNotices[0]===completed){
+    state.buildNotices.shift();save(lastTick);
+  }
+  if(acknowledge&&l.querySelector('.away-stats')){state.awayReceipt=null;save(lastTick);}
   const lesson=l.dataset.lesson;
   if(lesson&&acknowledge){
     const lastPage=Object.keys(LESSON_GUIDES[lesson].pages).at(-1);
@@ -4109,7 +4211,7 @@ function closeModal(acknowledge=false){
         save(lastTick);
         if(companion&&W)playGuestWalks([companionWalk(companion,false)]);
       }
-    }else{state.newGuestNotice='';save(lastTick);}
+    }else if(acknowledge){state.newGuestNotice='';save(lastTick);}
   }
   if(l.classList.contains('opening-card')){
     l.classList.remove('opening-card');
@@ -4127,7 +4229,7 @@ function closeModal(acknowledge=false){
     else if(returnTo?.isConnected&&returnTo!==document.body&&!returnTo.closest('[hidden],[inert]'))returnTo.focus({preventScroll:true});
     else if(!world.classList.contains('pointer-input'))$('#tabs [aria-current="page"]')?.focus({preventScroll:true});
   }
-  if(acknowledge)showPendingGuide();
+  if(acknowledge)presentGameEvents(completed==='inn:2'&&state.inn===2);
 }
 function openGuestNotice(title,profile){
   openModal('<h2 id="guest-notice-title">'+title+'</h2>'+profile);
@@ -4164,7 +4266,7 @@ const LESSON_GUIDES={
 };
 function showPendingGuide(){
   if(guideTarget||!$('#layer').hidden||document.hidden||openingGuest||state.openingCue||activeDebut(state)||
-    state.newGuestNotice||state.upgradeGuide||state.dodoringLetter==='unread')return;
+    state.buildNotices.length||state.newGuestNotice||state.upgradeGuide||state.dodoringLetter==='unread')return;
   const world=state.guestWorld;
   if(world.itemGuide==='bag'){
     if(tab==='inn'&&guestWalks.some(w=>w.entering&&w.gift))return;
@@ -4258,21 +4360,37 @@ function recruitModal(r){
   else{head='이미 최대 각성';sub='대신 골드 +'+fmt(r.refund)+'를 받았어요.';}
   openModal('<div style="--gc:'+gcol(d.g)+';display:flex;flex-direction:column;gap:10px;align-items:center;text-align:center"><div class="mut">'+head+'</div><div class="big-sp">'+heroSprite(r.id)+'</div><h2>'+d.name+'</h2><div class="mut">'+sub+'</div><div class="abil" style="width:100%;text-align:left"><b>'+d.ab.n+'</b><span>'+d.ab.d+'</span></div></div>');
 }
-function awayModal(a,elapsedMs){
-  if(a.guests<=0)return;
-  if(guideTarget||state.upgradeGuide||state.newGuestNotice||state.dodoringLetter==='unread'||$('#layer').dataset.lesson)return;
+function awayModal(a){
   const details=RES.filter(k=>k!=='gold'&&a[k]>0).map(k=>[RES_N[k],'+'+fmt(a[k])]);
-  for(const [id,count] of a.itemGains)details.push([itemName(id,state.guestWorld.itemNames[id]),'+'+fmt(count)]);
+  for(const [id,count] of Object.entries(a.items))details.push([itemName(id,state.guestWorld.itemNames[id]),'+'+fmt(count)]);
   if(a.relics>0)details.push(['새 유물',a.relics+'개']);
-  if(a.gold<=0&&!details.length)return;
   if(a.adv>0)details.push(['모험 소식',a.adv+'건']);
   const gold=a.gold>0?'<div class="away-gold"><dt><span aria-hidden="true">'+ICO.gold+'</span>받은 골드</dt>'
     +'<dd>+'+a.gold.toLocaleString('ko-KR')+'</dd></div>':'';
   const stats='<dl class="away-stats">'+gold
-    +'<div><dt>'+ICO.clock+'비운 시간</dt><dd>'+formatElapsedTime(elapsedMs)+'</dd></div>'
+    +'<div><dt>'+ICO.clock+'비운 시간</dt><dd>'+formatElapsedTime(a.elapsedMs)+'</dd></div>'
     +'<div class="away-guests"><dt>'+ICO.key+'정산한 손님</dt><dd>'+a.guests.toLocaleString('ko-KR')+'명</dd></div></dl>';
   const list=details.length?'<ul class="away-details">'+details.map(([label,value])=>'<li><span>'+esc(label)+'</span> <b>'+esc(value)+'</b></li>').join('')+'</ul>':'';
   openSystemDialog('자리를 비운 동안',stats+list);
+}
+function presentGameEvents(celebrateInn=false){
+  if(openingGuest||sessionParked||document.hidden||guideTarget)return;
+  const layer=$('#layer');
+  if(state.buildNotices.length){
+    // Building panels can yield immediately. The player's open stories and guides keep their place.
+    if(layer.hidden||layer.querySelector('#inn-panel-title,#board-build-title,#spring-panel-title,.away-stats')){
+      showBuildCompletion(state.buildNotices[0]);
+    }
+    return;
+  }
+  if(!layer.hidden)return;
+  if(state.newGuestNotice)showNewGuestNotice();
+  else if(state.openingCue||activeDebut(state))beginOpening(celebrateInn);
+  else if(state.upgradeGuide)resumeUpgradeGuide();
+  else if(state.dodoringLetter==='unread')showDodoringLetter();
+  else if(state.awayReceipt)awayModal(state.awayReceipt);
+  else showPendingGuide();
+  if(celebrateInn)playInnCompletion();
 }
 
 /* ---- render / tick ---- */
@@ -4514,44 +4632,25 @@ function tick(fromBackground=false){
   if(!state||!ownsSession)return;
   const now=Date.now(),dt=now-lastTick;lastTick=now;
   if(openingGuest&&activeDebut(state))return;
-  const building=state.buildEnd,boardWasBuilding=Boolean(state.boardBuildEnd);
-  const springWasBuilding=Boolean(state.hotSpringBuildEnd);
+  const innBefore=state.inn,noticeCount=state.buildNotices.length,receipt=state.awayReceipt;
+  const debutBefore=activeDebut(state);
   const known=state.discovered.length,queued=state.guestWorld.waiting.length,guideBefore=state.guestWorld.preferenceGuide;
   const tripFinishes=Object.values(state.guestJournals).some(({trip})=>trip?.leftMs>0&&trip.leftMs<=dt);
   const away=dt>20000,walks=away||document.hidden||fromBackground?null:[];
   const changes=advance(dt,away,walks);
   if(walks?.length)playGuestWalks(walks);
-  if(activeDebut(state)){
-    const upgradeScene=Boolean(state.bamiCue&&building&&!away&&!document.hidden);
-    beginOpening(upgradeScene);
-    if(upgradeScene)playInnCompletion();
-    return;
-  }
-  const boardFinished=boardWasBuilding&&state.boardBuilt;
-  const springFinished=springWasBuilding&&state.hotSpringLevel===1;
-  if(springFinished){
-    if($('#spring-panel-title'))openHotSpring();
-    if(!document.hidden)toast('온천이 완공됐어요!');
-  }
-  if(boardFinished){
-    if($('#board-build-title'))closeModal();
-    if(!document.hidden)toast('마을 게시판이 완공됐어요!');
-  }
-  if(away&&!openingGuest)awayModal(changes,dt);
-  if(springFinished||boardFinished||walks?.length||state.discovered.length>known||state.guestWorld.waiting.length!==queued||changes.visits||changes.guests||changes.adv||tripFinishes||guideBefore!==state.guestWorld.preferenceGuide){
+  if(away&&!openingGuest)recordAwayReceipt(changes,dt);
+  if(state.awayReceipt!==receipt&&$('#layer .away-stats')&&!state.buildNotices.length)awayModal(state.awayReceipt);
+  if(state.buildNotices.length!==noticeCount||state.awayReceipt!==receipt||activeDebut(state)!==debutBefore||
+    walks?.length||state.discovered.length>known||state.guestWorld.waiting.length!==queued||changes.visits||changes.guests||changes.adv||
+    tripFinishes||guideBefore!==state.guestWorld.preferenceGuide||++ticks%10===0){
     save(lastTick);
   }
   const ae=document.activeElement;
   const typing=ae&&ae.tagName==='TEXTAREA';
   if(!typing&&sigOf()!==lastSig)render();else updateDyn();
-  if(building&&!state.buildEnd){
-    if($('#inn-panel-title'))closeModal();
-    render();placeCamera(true);save(lastTick);
-    if(state.inn===2&&!openingGuest&&dt<=20000)playInnCompletion();
-    toast(state.inn+'레벨 여관이 완공됐어요!');
-  }else if(++ticks%10===0)save(lastTick);
-  showDodoringLetter();
-  showPendingGuide();
+  if(state.inn!==innBefore)placeCamera(true);
+  presentGameEvents();
 }
 function resetGame(){clearWorldGuests();state=newState();ensureParties();save();closeModal();tab='inn';render();beginOpening();}
 
@@ -4672,11 +4771,12 @@ document.addEventListener('click',function(e){
    case 'board-page':openVillageBoard(id);break;
    case 'upgrade':
     tick();
-    if(upgradeInn()){
+    if($('#inn-panel-title')&&upgradeInn()){
       if(guideTarget)pointGuideAt(null);
       closeModal();save(lastTick);
-      toast(state.buildEnd?'여관 공사를 시작했어요':'여관이 Lv '+state.inn+'가 됐어요!');
+      if(state.buildEnd)toast('여관 공사를 시작했어요');
       render();if(!state.buildEnd)placeCamera(true);
+      presentGameEvents();
     }
     break;
    case 'recruit':{const r=recruit();if(r){recruitModal(r);render();}break;}
@@ -5008,9 +5108,8 @@ function endOpening(){
   $('#opening').hidden=true;document.body.classList.remove('in-opening','in-guest-debut');
   $('#world').inert=false;$('#app').inert=false;
   setTab('inn');placeCamera(false);updateSkyClock();
-  if(activeDebut(state))beginOpening();
-  else if(state.newGuestNotice)showNewGuestNotice();
-  else $('#tabs [aria-current="page"]').focus({preventScroll:true});
+  $('#tabs [aria-current="page"]').focus({preventScroll:true});
+  presentGameEvents();
   playGuestWalks();
 }
 function openingInput(e){
@@ -5025,15 +5124,13 @@ function openingInput(e){
 function resumeSavedGame(){
   lastTick=Date.now();
   const away=Math.max(0,lastTick-state.lastSeen);
-  const changes=away>0?advance(away,true):null;
+  if(away>0){
+    const changes=advance(away,true);
+    if(away>30000)recordAwayReceipt(changes,away);
+  }
   save(lastTick);
   render();placeCamera(false);
-  if(state.openingCue||activeDebut(state))beginOpening();
-  else if(state.newGuestNotice)showNewGuestNotice();
-  else if(state.upgradeGuide)resumeUpgradeGuide();
-  else if(state.dodoringLetter==='unread')showDodoringLetter();
-  else if(away>30000)awayModal(changes,away);
-  showPendingGuide();
+  presentGameEvents();
 }
 
 function start(){

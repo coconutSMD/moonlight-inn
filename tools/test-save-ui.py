@@ -185,6 +185,8 @@ def check_return_and_backup(browser, public):
         else:
             # Offline time pauses at Haeba's first draw after the board is built.
             scene = page.get_by_role("region", name="해바와의 첫 만남")
+            expect(scene).to_be_hidden()
+            page.get_by_role("dialog", name="마을 게시판 건설 완료!").get_by_role("button", name="확인").click()
             expect(scene).to_be_visible()
             scene.get_by_role("button", name="튜토리얼 건너뛰기").click()
             notice = page.get_by_role("dialog")
@@ -259,6 +261,51 @@ def check_return_and_backup(browser, public):
         target.close()
 
 
+def check_offline_build_notices(browser, public):
+    minute = 60_000
+    ids = ["dodoring", "bami", "puru"]
+    for roll, guest, board_finish in [(0, "해바", 60), (.99, "도르", 59)]:
+        ctx = browser.new_context(locale="ko-KR")
+        ctx.add_init_script(f"Math.random = () => {roll}")
+        page = ctx.new_page()
+        page.clock.install()
+        page.goto(public + "manifest.webmanifest")
+        saved = {
+            "v": 1, "inn": 2, "heroes": {}, "parties": [], "openingCue": "", "dodoringLetter": "read",
+            "buildEnd": 60*minute, "boardBuildEnd": board_finish*minute, "nextGuest": 60*minute,
+            "discovered": ids, "seen": {"도도링": 1, "바미": 1, "푸루": 1}, "guestWorld": {"introduced": ids},
+        }
+        page.evaluate("""([k,s]) => {s.lastSeen=Date.now()-65*60000;localStorage.setItem(k,JSON.stringify(s))}""",
+                      [DEV_KEY, saved])
+        page.goto(public + "dev/")
+        dialog = page.get_by_role("dialog")
+        scene = page.get_by_role("region", name=guest + "와의 첫 만남")
+        titles = ["여관 3레벨 업그레이드 완료!", "마을 게시판 건설 완료!"]
+        if board_finish < 60:
+            titles.reverse()
+        for title in titles:
+            expect(dialog).to_have_accessible_name(title)
+            expect(scene).to_be_hidden()
+            page.locator("#layer .back").click(position={"x": 3, "y": 3})
+            expect(dialog).to_have_accessible_name(title)
+            page.reload()  # Both an unread first notice and an unread second notice survive quitting.
+            expect(dialog).to_have_accessible_name(title)
+            expect(page.locator("#opening")).to_be_hidden()
+            confirm = dialog.get_by_role("button", name="확인")
+            expect(confirm).to_be_focused()
+            confirm.press("Enter")
+        expect(scene).to_be_visible()
+        scene.get_by_role("button", name="튜토리얼 건너뛰기").click()
+        expect(dialog.get_by_role("heading", name=guest, exact=True)).to_be_visible()
+        dialog.get_by_role("button", name="확인").click()
+        page.reload()
+        expect(page.locator("[data-build-notice]")).to_have_count(0)
+        history = page.evaluate("k => JSON.parse(localStorage.getItem(k))", DEV_KEY)
+        assert history["buildNotices"] == [] and history["inn"] == 3 and history["boardBuilt"]
+        assert history["seen"][guest] == 1
+        ctx.close()
+
+
 def check_return_settlements(browser, public):
     minute = 60_000
     ids = ["dodoring", "bami", "puru"]
@@ -275,6 +322,9 @@ def check_return_settlements(browser, public):
             "guests": [{"characterId": "bami", "total": 120*minute, "left": minute, "roomRate": rate}],
         }
         away = 8*60*minute
+        build_during_stay = rate and not gift
+        if build_during_stay:
+            saved["boardBuildEnd"] = 5*minute
         if gift:
             away = 2*minute
             saved["nextGuest"] = 90_000
@@ -288,6 +338,12 @@ def check_return_settlements(browser, public):
         page.goto(public + "dev/")
         expect(page.locator("#r-gold")).to_have_text(str(50 + 12*rate))
         report = page.get_by_role("dialog", name="자리를 비운 동안")
+        if build_during_stay:
+            expect(report).to_have_count(0)
+            completed = page.get_by_role("dialog", name="마을 게시판 건설 완료!")
+            expect(completed).to_be_visible()
+            page.reload()
+            completed.get_by_role("button", name="확인").click()
         if rate or gift:
             labels = (["받은 골드"] if rate else []) + ["비운 시간", "정산한 손님"]
             values = (["+72"] if rate else []) + ["2분" if gift else "8시간", "1명"]
@@ -317,6 +373,7 @@ if __name__ == "__main__":
         check_affinity_notice(browser, public)
         check_inn_focus(browser, public)
         check_return_and_backup(browser, public)
+        check_offline_build_notices(browser, public)
         check_return_settlements(browser, public)
         browser.close()
         server.shutdown()

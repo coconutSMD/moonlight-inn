@@ -1440,6 +1440,21 @@ site = game.load(paidSite);
 game.advance(12 * hour, true);
 assert.deepEqual([site.boardBuilt, site.boardBuildEnd, site.gold], [true, 0, 350]);
 assert.equal(site.log.filter(entry => entry.text === '마을 게시판이 완공됐어요.').length, 1);
+assert.deepEqual(site.buildNotices, ['board']);
+
+// Restoring overdue work also records its completion, in deadline order, exactly once.
+const overdueConstruction = hotel(2);
+Object.assign(overdueConstruction, {t:hour, boardBuilt:false, boardBuildEnd:hour-1, buildEnd:hour});
+delete overdueConstruction.buildNotices;
+let restoredBuildings = load(overdueConstruction);
+assert.deepEqual(restoredBuildings.buildNotices, ['board','inn:3']);
+assert.equal(restoredBuildings.inn, 3);
+restoredBuildings = load(restoredBuildings);
+assert.deepEqual(restoredBuildings.buildNotices, ['board','inn:3']);
+restoredBuildings.buildNotices = ['inn:3','spring','inn:80','inn:3'];
+assert.deepEqual(load(restoredBuildings).buildNotices, ['inn:3']);
+delete restoredBuildings.buildNotices;
+assert.deepEqual(load(restoredBuildings).buildNotices, []);
 
 // Round the whole room stay once and collect only at checkout, even across reloads.
 const durationRollFor = (minutes, level) => (minutes - 60 + .5) / (level === 3 ? 181 : 121);
