@@ -119,6 +119,15 @@ textarea{
 .build-sign[hidden]{display:none}
 @media(orientation:landscape) and (max-height:500px){.build-sign{font-size:21px}}
 #world .inn{position:absolute}
+#world .inn:focus-visible{outline:none}
+#world:not(.pointer-input) .inn:focus-visible{
+  --focus-edge:#fff1bd;
+  filter:drop-shadow(2px 0 var(--focus-edge)) drop-shadow(-2px 0 var(--focus-edge))
+    drop-shadow(0 2px var(--focus-edge)) drop-shadow(0 -2px var(--focus-edge)) drop-shadow(0 0 2px #53321b);
+}
+@media(forced-colors:active){
+  #world:not(.pointer-input) .inn:focus-visible{filter:none;outline:2px solid Highlight}
+}
 .world-site{position:absolute;top:598px;transform:translate(-50%,-100%);display:grid;align-items:end;justify-items:center;min-width:var(--world-touch);min-height:var(--world-touch);padding:0}
 .world-site[hidden]{display:none}
 .world-site>*{grid-area:1/1}
@@ -4055,7 +4064,7 @@ function closeModal(acknowledge=false){
     if(state.guestWorld[lesson]!==lastPage)return;
     state.guestWorld[lesson]='read';save(lastTick);
   }
-  const wasSpring=Boolean(l.querySelector('#spring-panel-title'));
+  const wasInn=Boolean(l.querySelector('#inn-panel-title')),wasSpring=Boolean(l.querySelector('#spring-panel-title'));
   const greeting=l.querySelector('.affinity-greeting');
   const returnTo=modalReturn;modalReturn=null;
   l.hidden=true;l.innerHTML='';
@@ -4082,13 +4091,15 @@ function closeModal(acknowledge=false){
     if(openingGuest)nextOpeningCue();
     return;
   }
-  if(!openingGuest&&$('#world').inert){
-    $('#app').inert=false;$('#world').inert=false;
+  const world=$('#world');
+  if(!openingGuest&&world.inert){
+    $('#app').inert=false;world.inert=false;
     if(readLetter&&state.upgradeGuide)resumeUpgradeGuide();
+    else if(wasInn)W.inn.focus({preventScroll:true});
     else if(wasBoard)W.board.focus({preventScroll:true});
     else if(wasSpring)W.spring.focus({preventScroll:true});
     else if(returnTo?.isConnected&&returnTo!==document.body&&!returnTo.closest('[hidden],[inert]'))returnTo.focus({preventScroll:true});
-    else W?.inn.focus({preventScroll:true});
+    else if(!world.classList.contains('pointer-input'))$('#tabs [aria-current="page"]')?.focus({preventScroll:true});
   }
   if(acknowledge)showPendingGuide();
 }
@@ -4655,7 +4666,10 @@ document.addEventListener('click',function(e){
    case 'resetyes':resetGame();break;
   }
 });
+// Restoring focus after a dialog can inherit :focus-visible even when its close button was tapped.
+document.addEventListener('pointerdown',()=>$('#world').classList.add('pointer-input'),{capture:true,passive:true});
 document.addEventListener('keydown',e=>{
+  if(e.key==='Tab'||e.key==='Enter'||e.key===' ')$('#world').classList.remove('pointer-input');
   if(guideTarget){
     if(e.key==='Tab'){e.preventDefault();guideTarget.focus({preventScroll:true});}
     if(e.key==='Escape'||(e.repeat&&(e.key==='Enter'||e.key===' ')))e.preventDefault();

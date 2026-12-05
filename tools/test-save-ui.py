@@ -126,6 +126,47 @@ def check_affinity_notice(browser, public):
     ctx.close()
 
 
+def check_inn_focus(browser, public):
+    ctx = browser.new_context(has_touch=True, locale="ko-KR", viewport={"width": 1000, "height": 750})
+    page = ctx.new_page()
+    page.goto(public + "manifest.webmanifest")
+    page.evaluate("""k => localStorage.setItem(k, JSON.stringify({
+        v:1, inn:2, heroes:{}, parties:[], openingCue:'', lastSeen:Date.now(), nextGuest:1e9,
+        discovered:['dodoring','bami'], guestWorld:{introduced:['dodoring','bami']},
+        seen:{도도링:1,바미:1}, dodoringLetter:'read', newGuestNotice:'bami'
+    }))""", DEV_KEY)
+    page.goto(public + "dev/")
+    inn = page.get_by_role("button", name="여관 정보와 업그레이드")
+    dialog = page.get_by_role("dialog")
+    dialog.get_by_role("button", name="확인").click()
+    expect(inn).not_to_be_focused()
+
+    inn.click()
+    page.keyboard.press("Escape")
+    expect(inn).to_be_focused()
+    expect(inn).to_have_css("outline-style", "none")
+    expect(inn).to_have_css("filter", "none")
+    for dismiss in ("click", "tap"):
+        page.keyboard.press("Tab")
+        page.keyboard.press("Shift+Tab")
+        expect(inn).to_be_focused()
+        expect(inn).not_to_have_css("filter", "none")
+        page.keyboard.press("Enter")
+        page.keyboard.press("Escape")
+        expect(inn).to_be_focused()
+        expect(inn).not_to_have_css("filter", "none")
+        page.keyboard.press("Enter")
+        close = dialog.get_by_role("button", name="닫기", exact=True)
+        if dismiss == "tap":
+            close.tap()
+        else:
+            close.click()
+        expect(inn).to_be_focused()
+        expect(inn).to_have_css("outline-style", "none")
+        expect(inn).to_have_css("filter", "none")
+    ctx.close()
+
+
 def check_return_and_backup(browser, public):
     dev = public + "dev/"
     start = datetime(2026, 12, 2, 10, tzinfo=timezone.utc)
@@ -227,6 +268,7 @@ if __name__ == "__main__":
         for locks in (True, False):
             check(browser, public, locks=locks)
         check_affinity_notice(browser, public)
+        check_inn_focus(browser, public)
         check_return_and_backup(browser, public)
         browser.close()
         server.shutdown()
