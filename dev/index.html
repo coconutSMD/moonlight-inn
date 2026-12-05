@@ -510,14 +510,19 @@ button.back{width:100%;height:100%}
 .merchant-face{width:clamp(44px,9vw,72px);image-rendering:pixelated}
 .merchant-counter h3{font:clamp(23px,4vw,31px)/1.2 SignHeading,sans-serif;color:#ffe5ad}
 .merchant-counter h3 span{font:600 16px Paperlogy,sans-serif;color:#f1be70}
-.merchant-counter p,.merchant-purse{margin:3px 0 0;color:#dfccae;font-size:13px}
-.merchant-counter strong{color:#f5c46f}.merchant-purse{margin-left:auto;text-align:right}
+.merchant-growth{flex:1;max-width:230px;min-width:0}
+.merchant-xp-label{display:flex;justify-content:space-between;align-items:baseline;gap:6px;margin-top:4px;color:#ebd6b2;font-size:13px}
+.merchant-xp-label b{color:#ffe4a4;font-variant-numeric:tabular-nums}
+.merchant-xp-track{height:10px;margin-top:3px;padding:1px;overflow:hidden;background:#2e2118;border:1px solid #ad8951;box-shadow:inset 0 1px 2px #130d09}
+.merchant-xp-fill{display:block;height:100%;transform:scaleX(var(--xp-fill,0));transform-origin:left;background:linear-gradient(#ffdf8c,#e5a444 55%,#bf7c31);box-shadow:inset 0 1px #ffe6ab}
+@media(prefers-reduced-motion:no-preference){.merchant-xp-fill{transition:transform .32s ease-out}}
+.merchant-discount{color:#f5c46f;font-size:13px}
+.merchant-purse{margin-left:auto;text-align:right;color:#dfccae;font-size:13px}
 .merchant-purse b{display:flex;align-items:center;justify-content:end;gap:4px;color:#ffde93;font-size:20px}
 .merchant-shop svg{width:17px;height:17px;flex:none}
 .merchant-shelf{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,125px),1fr));gap:clamp(5px,1.4vw,12px)}
 .merchant-card{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 5px 5px;color:#432817;
   border:3px double #946c41;background:#f0dfb5 url(img/guestbook/paper.webp) center/300px;box-shadow:0 3px 0 #26180f;text-align:center}
-.merchant-origin{font-size:12px;color:#684a30}
 .merchant-item-art{position:relative;width:clamp(56px,9vw,82px);aspect-ratio:1}
 .merchant-item-art img{width:100%;height:100%;object-fit:contain;image-rendering:pixelated}
 .merchant-item-art b{position:absolute;right:-5px;bottom:0;padding:1px 5px;background:#50351f;color:#ffeaac;border:1px solid #b08b55;font-size:13px}
@@ -3705,36 +3710,58 @@ function openInnInfo(){
   }else $('#layer .inn-close').focus();
 }
 
-function openMerchantShop(){
-  const now=Date.now(),visit=merchantVisitStart(now);
-  if(!ownsSession||!merchantCanTrade(state)||!visit)return;
-  if(stockMerchant(state,visit))save(lastTick);
-  const shop=state.merchant;
-  if(shop.visit!==visit)return;
-  const level=merchantLevel(shop.purchases),next=MERCHANT_LEVELS[level],rule=merchantTerms(level);
+function merchantShelf(shop){
   const goods=merchantGoods(shop.stockLevel);
-  const cards=shop.stock.map(id=>{
+  return shop.stock.map(id=>{
     const item=goods.get(id),price=merchantBundlePrice(item,shop.purchases),sold=shop.sold.includes(id);
-    return '<article class="merchant-card"><span class="merchant-origin">'+esc(item.rank)+'급 모험 · '+esc(item.grade)+'</span>'
+    return '<article class="merchant-card">'
       +'<div class="merchant-item-art">'+itemIcon(id)+'<b>×'+MERCHANT.bundle+'</b></div><h3>'+esc(item.name)+'</h3>'
       +'<button type="button" data-act="merchant-buy" data-id="'+esc(id)+'" data-price="'+price+'"'
       +' aria-label="'+esc(item.name)+' '+MERCHANT.bundle+'개 '+(sold?'품절':fmt(price)+'골드에 구매')+'"'
       +(sold?' data-sold':'')+(sold||state.gold<price?' disabled':'')+'>'
       +(sold?'품절':ICO.gold+'<span>'+fmt(price)+'</span> 구매')+'</button></article>';
   }).join('');
-  const progress=next?' / '+next.purchases:'';
+}
+function openMerchantShop(){
+  const now=Date.now(),visit=merchantVisitStart(now);
+  if(!ownsSession||!merchantCanTrade(state)||!visit)return;
+  if(stockMerchant(state,visit))save(lastTick);
+  if(state.merchant.visit!==visit)return;
   openInfoPanel('merchant-shop-title','방랑 상인 상점','<div class="merchant-shop" data-visit="'+visit+'">'
     +'<div class="merchant-counter"><img class="merchant-face" src="'+WORLD.guests.gangdam.front.src+'" alt="">'
-    +'<div><h3>강담 <span>Lv. '+level+'</span></h3><p>누적 구매 <b>'+shop.purchases+progress+'회</b>'
-    +(rule.discount?' · <strong>'+rule.discount+'% 할인</strong>':'')+'</p></div>'
-    +'<div class="merchant-purse">보유 골드<b>'+ICO.gold+'<span data-wallet>'+fmt(state.gold)+'</span></b></div></div>'
-    +'<div class="merchant-shelf">'+cards+'</div></div>');
+    +'<div class="merchant-growth"><h3>강담 <span data-merchant-level></span></h3>'
+    +'<div class="merchant-xp-label">경험치 <b data-merchant-xp></b></div>'
+    +'<div class="merchant-xp-track" role="progressbar" aria-label="강담 경험치" aria-valuemin="0"><i class="merchant-xp-fill"></i></div></div>'
+    +'<div class="merchant-purse">보유 골드<b>'+ICO.gold+'<span data-wallet></span></b><strong class="merchant-discount" hidden></strong></div></div>'
+    +'<div class="merchant-shelf"></div></div>');
+  syncMerchantShop();
   $('#layer .inn-close').focus({preventScroll:true});
 }
 function syncMerchantShop(){
   const panel=$('#layer .merchant-shop');
   if(!panel)return;
   if(!merchantCanTrade(state)||merchantVisitStart(Date.now())!==Number(panel.dataset.visit)){closeModal();return;}
+  const shop=state.merchant;
+  if(panel.dataset.purchases!==String(shop.purchases)){
+    const level=merchantLevel(shop.purchases),start=MERCHANT_LEVELS[level-1].purchases,next=MERCHANT_LEVELS[level];
+    const goal=next?next.purchases-start:Math.max(1,start);
+    const points=next?shop.purchases-start:goal;
+    const meter=panel.querySelector('.merchant-xp-track');
+    const xpText=next?fmt(points)+' / '+fmt(goal):fmt(shop.purchases);
+    panel.querySelector('[data-merchant-level]').textContent='Lv. '+level;
+    panel.querySelector('[data-merchant-xp]').textContent=xpText;
+    meter.setAttribute('aria-valuemax',goal);
+    meter.setAttribute('aria-valuenow',points);
+    meter.setAttribute('aria-valuetext',next?goal+'점 중 '+points+'점':'총 경험치 '+fmt(shop.purchases)+'점');
+    meter.style.setProperty('--xp-fill',points/goal);
+    if(shop.purchases>Number(panel.dataset.purchases)&&!reducedCharacterMotion.matches){
+      meter.animate?.([{filter:'brightness(1.45)'},{filter:'brightness(1)'}],{duration:320});
+    }
+    const discount=merchantTerms(level).discount,badge=panel.querySelector('.merchant-discount');
+    badge.hidden=!discount;badge.textContent=discount?discount+'% 할인':'';
+    panel.querySelector('.merchant-shelf').innerHTML=merchantShelf(shop);
+    panel.dataset.purchases=shop.purchases;
+  }
   panel.querySelector('[data-wallet]').textContent=fmt(state.gold);
   for(const button of panel.querySelectorAll('[data-price]')){
     button.disabled=button.hasAttribute('data-sold')||state.gold<Number(button.dataset.price);
@@ -4440,7 +4467,7 @@ const LESSON_GUIDES={
     ],
     stock:[
       ['강담이 찾아올 때마다 판매 품목이 바뀌어요.','merchant-shelf','강담이 다섯 개씩 묶어 진열한 세 가지 전리품'],
-      ['구매 횟수가 쌓이면 강담의 레벨이 오르고, 앞으로 더 높은 등급의 물건과 할인이 열려요.','merchant-level','누적 구매 열 번으로 상인 2레벨에 오른 강담']
+      ['한 묶음을 살 때마다 강담의 경험치가 1 올라요. 레벨이 오르면 앞으로 더 높은 등급의 물건과 할인이 열려요.','merchant-level','경험치 10을 모아 상인 2레벨에 오른 강담']
     ]
   }},
   itemGuide:{id:'item-guide-title',title:'아이템 안내',pages:{
@@ -4990,8 +5017,8 @@ document.addEventListener('click',function(e){
    case 'merchant-buy':{
      const panel=b.closest('.merchant-shop');
      if(panel&&ownsSession&&buyMerchantBundle(id,Number(panel.dataset.visit),Date.now())){
-       save(lastTick);syncTabs();openMerchantShop();updateDyn();
-       ($('#layer [data-act="merchant-buy"]:not(:disabled)')||$('#layer .inn-close')).focus({preventScroll:true});
+       save(lastTick);updateDyn();
+       ($('#layer [data-act="merchant-buy"]:not(:disabled)')||$('#layer .inn-close'))?.focus({preventScroll:true});
      }else syncMerchantShop();
      break;}
    case 'hot-spring':openHotSpring();break;

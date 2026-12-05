@@ -874,7 +874,7 @@ def check_merchant(browser, url):
     page.evaluate("""() => {
         const ids=['dodoring','bami','haeba','puru','dor'];
         localStorage.setItem('moonlight-inn-v1', JSON.stringify({
-            v:1, inn:4, gold:500, boardBuilt:true, heroes:{}, parties:[], openingCue:'',
+            v:1, inn:4, gold:1000, merchant:{purchases:8}, boardBuilt:true, heroes:{}, parties:[], openingCue:'',
             gangdamCue:'hours', discovered:ids, guestWorld:{introduced:ids,bagUnlocked:true,itemGuide:'read'},
             dodoringLetter:'read', nextGuest:1e9, lastSeen:Date.now()
         }));
@@ -892,18 +892,30 @@ def check_merchant(browser, url):
     trader = page.get_by_role("button", name="방랑 상인 강담의 상점")
     trader.tap()
     shop = page.get_by_role("dialog", name="방랑 상인 상점")
+    meter = shop.get_by_role("progressbar", name="강담 경험치")
     offers = shop.locator("[data-act=merchant-buy]")
     expect(offers).to_have_count(3)
+    expect(meter).to_have_attribute("aria-valuenow", "8")
+    expect(meter).to_have_attribute("aria-valuemax", "10")
+    expect(shop.locator(".merchant-shelf")).not_to_contain_text("급 모험")
+    expect(shop.locator(".merchant-shelf")).not_to_contain_text("일반")
     item = offers.first.get_attribute("data-id")
     offers.first.tap()
-    expect(shop.locator("[data-wallet]")).to_have_text("0")
-    expect(shop.locator("[data-sold]")).to_have_text("품절")
-    for button in offers.all():
-        expect(button).to_be_disabled()
+    expect(shop.locator("[data-wallet]")).to_have_text("500")
+    expect(meter).to_have_attribute("aria-valuenow", "9")
+    expect(offers.first).to_be_disabled()
     assert page.evaluate("id=>JSON.parse(localStorage.getItem('moonlight-inn-v1')).guestWorld.items[id]", item) == 5
     page.reload()
     trader.tap()
     expect(shop.locator("[data-sold]")).to_have_attribute("data-id", item)
+    expect(shop.locator("[data-merchant-xp]")).to_have_text("9 / 10")
+    offers.nth(1).tap()
+    expect(shop.locator("[data-merchant-level]")).to_have_text("Lv. 2")
+    expect(meter).to_have_attribute("aria-valuenow", "10")
+    expect(shop.locator("[data-sold]")).to_have_count(2)
+    expect(shop.locator("[data-wallet]")).to_have_text("0")
+    for button in offers.all():
+        expect(button).to_be_disabled()
     page.clock.fast_forward(61000)
     expect(shop).to_have_count(0)
     expect(page.locator(".merchant-actor")).to_have_attribute("data-phase", "departing")
