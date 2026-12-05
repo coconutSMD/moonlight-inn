@@ -702,7 +702,6 @@ body.page #view.reading{
   position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:auto;height:min(100%,292px);
   max-width:100%;object-fit:contain;image-rendering:pixelated;user-select:none;
 }
-.book-form-unknown{color:#795e40;font:italic clamp(32px,4vw,50px)/1 Georgia,serif;letter-spacing:.08em}
 .book-form-pending{color:#795f3b;font-size:13px}
 .book-name{position:relative;display:flex;flex-wrap:wrap;align-items:baseline;justify-content:center;column-gap:9px;text-align:center}
 .book-name h2{color:#463120;font:700 clamp(34px,3.75vw,50px)/1.23 var(--book-serif);letter-spacing:.07em}
@@ -732,14 +731,14 @@ body.page #view.reading{
 .book-relic-stars{color:#815523;letter-spacing:.06em;white-space:nowrap}
 .book-trip-gift{grid-column:1/-1;color:#49603a;font-size:.88em}
 .book-tastes{
-  display:grid;grid-template-columns:max-content repeat(3,minmax(0,1fr));align-items:baseline;gap:8px 4px;
+  display:grid;grid-template-columns:max-content minmax(0,1fr);align-items:baseline;gap:8px 4px;
   margin-top:1em;padding:12px 0;border-block:1px solid #b59a728c;
 }
 .book-tastes>div{display:contents}
 .book-tastes dt,.book-travel h3{color:#62452c;font:700 clamp(14px,3.7cqi,17px)/1.45 var(--book-serif)}
-.book-tastes dd,.book-travel li,.book-travel p{font:400 clamp(13px,3.6cqi,16px)/1.5 var(--book-ui);word-break:keep-all;overflow-wrap:anywhere}
-.book-tastes dd{margin:0;padding-inline:3px;border-inline-start:1px solid #b59a7259;text-align:center}
-.book-tastes .unknown,.book-travel p{color:#765d43}
+.book-tastes dd,.book-travel li{font:400 clamp(13px,3.6cqi,16px)/1.5 var(--book-ui);word-break:keep-all;overflow-wrap:anywhere}
+.book-tastes dd{display:flex;flex-wrap:wrap;gap:4px 10px;min-width:0;margin:0}
+.book-tastes dd>span{padding-inline:6px;border-inline-start:1px solid #b59a7259}
 .book-travel{margin:15px 0 7px}.book-travel h3{margin:0 0 7px}
 .book-travel ol{margin:0;padding:0;list-style:none}
 .book-travel li{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:baseline;gap:2px 8px;padding:6px 0}
@@ -921,22 +920,13 @@ body.page #view.reading{
   --card-min:clamp(128px,16vw,160px);--card-gap:clamp(6px,.8vw,10px);
   width:min(100%,1440px);margin:0 auto auto;padding:clamp(5px,1.2vmin,12px);
 }
-.guest-card-page .catalog-album{padding:var(--card-gap) var(--card-gap) 0}
+.guest-card-page .catalog-album{padding:var(--card-gap)}
 .field-guide{
   display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,var(--card-min)),1fr));
-  column-gap:var(--card-gap);margin:0;padding:0;list-style:none;
+  gap:var(--card-gap);margin:0;padding:0;list-style:none;
 }
-.field-guide>.business-card{position:relative;isolation:isolate;container:guest-card / inline-size;width:100%;min-width:0;margin-bottom:var(--card-gap)}
-/* Empty pockets stretch beside a card. A row containing only pockets has zero height. */
-.field-pocket{position:relative;overflow:hidden;pointer-events:none}
-.field-pocket::before{
-  content:"";position:absolute;inset:0 0 var(--card-gap);border:1px solid #b99a6e;border-radius:2px;
-  background:var(--book-grain),linear-gradient(140deg,#e4cfaa,#f3e4c5);
-  box-shadow:inset 1px 2px 4px #9d794646,inset -1px -1px #fff1d0;
-}
-.field-locked{display:grid;place-items:center;min-height:calc(var(--card-min)*1.15);color:#7e613e}
-.field-locked span{position:relative;margin-bottom:var(--card-gap);font:italic clamp(20px,3.5vw,30px)/1 Georgia,serif;letter-spacing:.12em}
-.book-empty-guests{padding:24px 12px 30px;text-align:center;color:#634b34}
+.field-guide:empty{min-height:calc(var(--card-min)*1.3)}
+.field-guide>.business-card{position:relative;isolation:isolate;container:guest-card / inline-size;width:100%;min-width:0}
 @media(max-width:600px) and (orientation:portrait){
   .relic-collection .catalog-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
   .relic-collection .catalog-spare:nth-child(n+21){display:none}
@@ -3548,16 +3538,11 @@ function catalogBoard(heading,label,tiles,boardClass=''){
     +'<div class="catalog-album"><ul class="catalog-grid" aria-label="'+esc(label)+'">'+slots.join('')+'</ul></div></div></section>';
 }
 function guestCardPage(){
-  const cards=GUESTS.filter(g=>g.guide).map(g=>state.discovered.includes(g.id)
-    ?'<li class="business-card">'+guestFieldEntry(g,true)+'<button type="button" class="btn field-close" data-act="guide-home" aria-label="도감 선택으로 돌아가기">×</button></li>'
-    :'<li class="field-pocket field-locked" aria-label="아직 만나지 않은 손님"><span>???</span></li>');
-  // Up to eight cards fit across the album. Decorative pockets finish the last occupied row.
-  const pockets='<li class="field-pocket" aria-hidden="true"></li>'.repeat(7);
-  const content=cards.length
-    ?'<ul class="field-guide" role="list" aria-label="손님 명함">'+cards.join('')+pockets+'</ul>'
-    :'<p class="book-empty-guests">아직 등록된 손님이 없어요.</p>';
+  const cards=bookGuests(BOOKMARKS[0]).map(g=>'<li class="business-card">'+guestFieldEntry(g,true)
+    +'<button type="button" class="btn field-close" data-act="guide-home" aria-label="도감 선택으로 돌아가기">×</button></li>');
   return '<section class="guestbook catalog-display guest-card-page" aria-labelledby="book-title"><div class="book-cover">'
-    +bookHeading('손님 도감','guide-home','도감 선택으로 돌아가기')+'<div class="catalog-album">'+content+'</div></div></section>';
+    +bookHeading('손님 도감','guide-home','도감 선택으로 돌아가기')+'<div class="catalog-album">'
+    +'<ul class="field-guide" role="list" aria-label="손님 명함">'+cards.join('')+'</ul></div></div></section>';
 }
 function viewGuide(){
   if(guideSection==='guests')return guestCardPage();
@@ -3608,19 +3593,14 @@ function drawBookForm(panel,guest,focus){
   const prev=panel.querySelector('[data-step="-1"]'),next=panel.querySelector('[data-step="1"]');
   prev.disabled=stage===1;next.disabled=stage===MAX_EVOLUTION;
   const art=panel.querySelector('.book-form-art');
-  if(stage>reached){
-    art.innerHTML='<span class="book-form-unknown" role="img" aria-label="'+stage+'성, 아직 도달하지 않은 진화 단계">???</span>';
-  }else{
-    const alt=guest.name+' '+stage+'성 정면 초상';
-    art.innerHTML=bookPortrait(guest,alt,stage)||'<span class="book-form-unknown" role="img" aria-label="'+stage+'성 외형 미등록">???</span>';
-  }
+  art.innerHTML=stage<=reached?bookPortrait(guest,guest.name+' '+stage+'성 정면 초상',stage):'';
   if(focus?.matches('.book-form-arrow')){
     const preferred=focus.dataset.step==='-1'?prev:next;
     (preferred.disabled?panel.querySelector('button:enabled'):preferred).focus({preventScroll:true});
   }
 }
 function bookVillageInfo(name){
-  name=name||'???';
+  if(!name)return '';
   const village=BOOKMARKS.find(mark=>mark.id!=='all'&&mark.label===name);
   const seal=village?'<span class="book-village-seal" style="--mark-color:'+village.color+'">'+bookIcon(village.icon)+'</span>':'';
   return '<div class="book-village" role="group" aria-label="출신 마을">'+seal+'<span>'+esc(name)+'</span></div>';
@@ -3635,25 +3615,21 @@ function rewardLabel(text,itemId){
 function bookGuestNotes(guest){
   const journal=state.guestJournals[guest.id];
   function tasteRow(label,keys){
-    const cells=Array.from({length:TASTE_SLOTS},(_,i)=>{
-      const key=keys?.[i];
-      if(key&&journal.known.includes(key)){
-        const [kind,id]=key.split(':');
-        const target=(kind==='guest'?GUESTS:[LODGING_SERVICE,...INN_SERVICES]).find(item=>item.id===id);
-        const condition=guest.preferenceDiscoveries?.[key]?.text||(kind==='guest'?'여관에서 만남':'서비스 이용');
-        if(target)return '<dd>'+esc(target.name)+'<small>'+esc(condition)+'</small></dd>';
-      }
-      return '<dd class="unknown">???</dd>';
+    const cells=(keys||[]).slice(0,TASTE_SLOTS).filter(key=>journal.known.includes(key)).map(key=>{
+      const [kind,id]=key.split(':');
+      const target=(kind==='guest'?GUESTS:[LODGING_SERVICE,...INN_SERVICES]).find(item=>item.id===id);
+      if(!target)return '';
+      const condition=guest.preferenceDiscoveries?.[key]?.text||(kind==='guest'?'여관에서 만남':'서비스 이용');
+      return '<span>'+esc(target.name)+'<small>'+esc(condition)+'</small></span>';
     });
-    return '<div><dt>'+label+'</dt>'+cells.join('')+'</div>';
+    return '<div><dt>'+label+'</dt><dd>'+cells.join('')+'</dd></div>';
   }
   const tastes='<dl class="book-tastes">'+tasteRow('좋아하는 것',guest.likes)+tasteRow('싫어하는 것',guest.dislikes)+'</dl>';
   const records=journal.recent.map(trip=>formatTripReport(trip,rewardLabel,(place,result)=>
     '<li><strong>'+place+'</strong><small>'+formatTripTime(trip.durationMs)+'</small>'
     +(result?'<span class="book-trip-result">'+result+'</span>':'')
     +(trip.gift?'<span class="book-trip-gift">받은 선물 · '+rewardLabel(trip.itemNames?.[trip.gift]||state.guestWorld.itemNames[trip.gift]||trip.gift,trip.gift)+' 1개</span>':'')+'</li>'));
-  return tastes+'<section class="book-travel"><h3>최근 행적지</h3>'
-    +(records.length?'<ol>'+records.join('')+'</ol>':'<p>아직 기록이 없어요.</p>')+'</section>';
+  return tastes+'<section class="book-travel"><h3>최근 행적지</h3><ol>'+records.join('')+'</ol></section>';
 }
 function eventDetails(event){
   if(!event)return '';
@@ -3676,19 +3652,19 @@ function bookBonds(guest){
   const known=state.guestJournals[guest.id].known,stars=state.guestWorld.relics[guest.id];
   const row=(label,value)=>'<div><dt>'+label+'</dt><dd>'+value+'</dd></div>';
   const relic=stars?'<span class="book-owned-relic">'+relicArt(guest,stars)+relicStars(stars)+' '+esc(relicName(guest))+'</span>'
-    +(guest.relic?.description?'<small>'+esc(guest.relic.description)+'</small>':''):'???';
-  let facts=row('모험가 등급',esc(guest.adventureRank||'???'))+row('첫 만남',esc(guest.guide.unlock||'???'))+row('고유 유물',relic);
+    +(guest.relic?.description?'<small>'+esc(guest.relic.description)+'</small>':''):'';
+  let facts=row('모험가 등급',esc(guest.adventureRank||''))+row('첫 만남',esc(guest.guide.unlock||''))+row('고유 유물',relic);
   if(guest.adventureRank!=='F'){
     const skill=known.includes('skill')?guest.skill:null;
-    facts+=row('고유 스킬',skill?esc(skill.name)+(skill.description?'<small>'+esc(skill.description)+'</small>':''):'???');
+    facts+=row('고유 스킬',skill?esc(skill.name)+(skill.description?'<small>'+esc(skill.description)+'</small>':''):'');
   }
-  const milestones=Array.from({length:MAX_AFFINITY-1},(_,i)=>{
-    const hearts=i+2,event=known.includes('affinity:'+hearts)?guest.affinityEvents?.[hearts]:null;
+  const seenEvents=Object.entries(guest.affinityEvents||{}).filter(([hearts,event])=>event&&known.includes('affinity:'+hearts));
+  const milestones=seenEvents.map(([hearts,event])=>{
     const details=eventDetails(event);
-    const title=event?.title||event?.line;
-    const line=event?.title&&event.line?'<small>'+esc(event.line)+'</small>':'';
+    const title=event.title||event.line;
+    const line=event.title&&event.line?'<small>'+esc(event.line)+'</small>':'';
     const entry=(title?esc(title):'')+line+(details?'<small>'+details+'</small>':'');
-    return row('<span class="bond-heart">♥</span> '+hearts,entry||'???');
+    return row('<span class="bond-heart">♥</span> '+esc(hearts),entry);
   });
   return '<dl class="book-facts">'+facts+'</dl><section class="book-bond-events"><h3>친밀도 이벤트</h3><dl class="book-facts">'+milestones.join('')+'</dl></section>';
 }
@@ -3701,7 +3677,7 @@ function bookDetailPages(g){
     +'<div class="book-name"><h2>'+esc(g.name)+'</h2>'
     +'<span class="book-level"><span class="book-sr">현재 레벨 </span><span aria-hidden="true">Lv. </span>'+state.guestLevels[g.id]+'</span></div>'
     +bookRating('hearts','heart',hearts,MAX_AFFINITY,'친밀도 하트 '+MAX_AFFINITY+'개 중 '+hearts+'개');
-  const intro=(g.guide.intro||'???').split('\n').map(line=>'<p>'+esc(line)+'</p>').join('');
+  const intro=(g.guide.intro||'').split('\n').map(line=>'<p>'+esc(line)+'</p>').join('');
   const pages={notes:'손님 수첩',bonds:'인연 기록'};
   const section=book.section||'notes';
   const tabs=Object.entries(pages).map(([key,label])=>'<button type="button" data-act="book-section" data-id="'+key

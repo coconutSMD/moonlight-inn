@@ -57,6 +57,7 @@ def check_touch_interactions(page):
         page.touchscreen.tap(box["x"] + box["width"] / 2, box["y"] + box["height"] / 2)
     expect(forward).to_be_disabled()
     assert page.evaluate("formTaps") == 2
+    expect(page.locator(".book-form-art")).to_be_empty()
 
 
 def check_board(page, entries):
@@ -101,13 +102,15 @@ def check(browser, url):
         page.get_by_role("button", name=label, exact=True).tap()
         check_board(page, 0)
         expect(page.locator(".catalog-slot img")).to_have_count(0)
+        expect(page.locator(".catalog-grid")).to_have_text("")
         page.get_by_role("button", name="도감 선택으로 돌아가기").tap()
     guests = page.get_by_role("button", name="손님", exact=True)
     guests.tap()
     gallery = page.get_by_role("list", name="손님 명함")
-    expect(gallery.get_by_label("아직 만나지 않은 손님")).to_have_text(["???", "???"])
+    expect(gallery.locator("li")).to_have_count(2)
+    expect(gallery).not_to_contain_text("???")
     assert all(name not in gallery.inner_html() for name in ["해바", "haeba", "푸루", "puru"])
-    cards = gallery.get_by_role("listitem").filter(has=page.get_by_role("heading"))
+    cards = gallery.get_by_role("listitem")
     expect(cards).to_have_count(2)
     for card, name in zip(cards.all(), ["도도링", "바미"]):
         expect(card.get_by_role("heading")).to_have_text(name)
@@ -131,11 +134,14 @@ def check(browser, url):
     bami = cards.last.get_by_role("button", name="바미 상세 도감 열기")
     bami.tap()
     expect(page.locator(".book-name")).to_contain_text("바미")
+    expect(page.locator(".book-count")).to_have_text("2 / 2")
     bonds = page.get_by_role("button", name="인연 기록")
     bonds.tap()
     expect(bonds).to_have_attribute("aria-pressed", "true")
     expect(page.locator(".book-facts").first).to_contain_text("여관을 2레벨로 업그레이드")
-    expect(page.locator(".book-bond-events dd")).to_have_text(["???"] * 4)
+    expect(page.locator(".book-bond-events dl")).to_be_empty()
+    expect(page.locator('.book-facts dt:has-text("고유 유물") + dd')).to_be_empty()
+    expect(page.locator(".book-spread")).not_to_contain_text("???")
     expect(page.get_by_text("고유 스킬", exact=True)).to_have_count(0)
     page.get_by_role("button", name="손님 수첩").tap()
     card_list = page.get_by_role("button", name="명함 목록으로 돌아가기")
@@ -234,7 +240,8 @@ def check(browser, url):
     page.locator('[data-tab=guide]').tap()
     page.get_by_role("button", name="손님", exact=True).tap()
     gallery = page.get_by_role("list", name="손님 명함")
-    expect(gallery.get_by_label("아직 만나지 않은 손님")).to_have_text(["???"] * 3)
+    expect(gallery.locator("li")).to_have_count(1)
+    expect(gallery.get_by_role("heading")).to_have_text("도도링")
     expect(gallery.get_by_role("button", name="바미 상세 도감 열기")).to_have_count(0)
     assert all(name not in gallery.inner_html() for name in ["바미", "bami", "해바", "haeba", "푸루", "puru"])
     early.close()
@@ -400,6 +407,11 @@ def check_puru_debut(browser, url):
     saved = page.evaluate("JSON.parse(localStorage.getItem('moonlight-inn-v1'))")
     assert saved["seen"]["푸루"] == saved["discovered"].count("puru") == 1
     assert saved["guestJournals"]["puru"]["trip"] is None
+    page.locator('[data-tab=guide]').tap()
+    page.get_by_role("button", name="손님", exact=True).tap()
+    gallery = page.get_by_role("list", name="손님 명함")
+    expect(gallery.get_by_role("heading")).to_have_text(["도도링", "바미", "푸루"])
+    expect(gallery.locator("li")).to_have_count(3)
     ctx.close()
 
 
@@ -472,7 +484,8 @@ def check_preference_guide(page):
     page.get_by_role("button", name="손님", exact=True).tap()
     page.get_by_role("button", name="해바 상세 도감 열기").tap()
     expect(page.locator(".book-tastes")).to_contain_text("온천")
-    expect(page.locator(".book-tastes dd.unknown")).to_have_count(5)
+    expect(page.locator(".book-tastes dd > span")).to_have_count(1)
+    expect(page.locator(".book-tastes dd").first).to_be_empty()
     page.locator('[data-tab=inn]').tap()
 
 
@@ -499,7 +512,7 @@ def check_hot_spring(browser, url):
     page.locator('[data-tab=guide]').tap()
     page.get_by_role("button", name="손님", exact=True).tap()
     page.get_by_role("button", name="해바 상세 도감 열기").tap()
-    expect(page.locator(".book-tastes dd.unknown")).to_have_count(6)
+    expect(page.locator(".book-tastes dd")).to_have_text(["", ""])
     page.locator('[data-tab=inn]').tap()
     spring = page.locator(".hot-spring")
     expect(spring).to_be_hidden()
