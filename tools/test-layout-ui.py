@@ -862,13 +862,52 @@ def check_hot_spring(browser, url):
     ctx.close()
 
 
+def check_market_targets(page):
+    shop = page.get_by_role("dialog", name="방랑 상인 상점")
+    board = page.get_by_role("dialog", name="마을 게시판")
+    for w, h in [(1000,750), (1280,800), (844,390), (320,568), (390,844)]:
+        old_box = page.locator(".village-board").bounding_box()
+        page.set_viewport_size({"width":w, "height":h})
+        page.clock.run_for(80)
+        page.wait_for_function("""old => {
+            const b=document.querySelector('.village-board').getBoundingClientRect();
+            return Math.abs(b.x-old.x)>1 || Math.abs(b.y-old.y)>1;
+        }""", arg=old_box)
+        targets = page.evaluate("""() => {
+            const box = sel => document.querySelector(sel).getBoundingClientRect();
+            const m=box('.merchant-actor'), b=box('.village-board'), inn=box('#world .inn'), timer=box('.merchant-leaves');
+            const center=m.left+m.width/2, half=Math.max(44,m.width)/2, y=Math.min(m.bottom,b.bottom)-8;
+            const left=Math.min(center-half,timer.left), right=Math.max(center+half,timer.right);
+            const gap=(right+b.left)/2, innGap=(b.right+inn.left)/2;
+            const action=x=>document.elementFromPoint(x,y)?.closest('[data-act]')?.dataset.act;
+            return {fits: left>=0 && right+12<=b.left && b.right+12<=inn.left && box('.hot-spring').right<=innerWidth,
+                    shop:[center+half-2,y], board:[b.left+2,y], gap:[gap,y], innGap:[innGap,y], inn:[inn.left+2,y],
+                    actions:[action(center+half-2),action(gap)||null,action(b.left+2),action(innGap)||null,action(inn.left+2)]};
+        }""")
+        assert targets["fits"] and targets["actions"] == ["merchant-shop",None,"village-board",None,"inn-panel"], (w,h,targets)
+        page.touchscreen.tap(*targets["shop"])
+        expect(shop).to_be_visible()
+        shop.get_by_role("button", name="닫기", exact=True).tap()
+        page.touchscreen.tap(*targets["gap"])
+        expect(page.locator("#layer")).to_be_hidden()
+        page.touchscreen.tap(*targets["board"])
+        expect(board).to_be_visible()
+        board.get_by_role("button", name="닫기", exact=True).tap()
+        page.touchscreen.tap(*targets["innGap"])
+        expect(page.locator("#layer")).to_be_hidden()
+        page.touchscreen.tap(*targets["inn"])
+        inn = page.get_by_role("dialog", name="여관 정보")
+        expect(inn).to_be_visible()
+        inn.get_by_role("button", name="닫기", exact=True).tap()
+
+
 def check_merchant(browser, url):
     ctx = browser.new_context(locale="ko-KR", timezone_id="Asia/Seoul", has_touch=True,
                               viewport={"width": 390, "height": 844}, reduced_motion="reduce")
     ctx.route("https://fonts.googleapis.com/**", lambda route: route.abort())
     page = ctx.new_page()
-    # 10:59 in Seoul. A saved first scene and guide must finish before the shop can open.
-    now = datetime(2026, 12, 5, 1, 59, tzinfo=timezone.utc)
+    # An afternoon introduction also opens the first shop immediately after the guide.
+    now = datetime(2026, 12, 5, 6, 37, tzinfo=timezone.utc)
     page.clock.install(time=now - timedelta(seconds=1))
     page.clock.pause_at(now)
     page.goto(url + "manifest.webmanifest")
@@ -876,21 +915,45 @@ def check_merchant(browser, url):
         const ids=['dodoring','bami','haeba','puru','dor'];
         localStorage.setItem('moonlight-inn-v1', JSON.stringify({
             v:1, inn:4, gold:1000, merchant:{purchases:8}, boardBuilt:true, heroes:{}, parties:[], openingCue:'',
-            gangdamCue:'hours', discovered:ids, guestWorld:{introduced:ids,bagUnlocked:true,itemGuide:'read'},
+            gangdamCue:'walk-in', discovered:ids, guestWorld:{introduced:ids,bagUnlocked:true,itemGuide:'read'},
             dodoringLetter:'read', nextGuest:1e9, lastSeen:Date.now()
         }));
     }""")
     page.goto(url + "dev/")
     scene = page.get_by_role("region", name="강담과의 첫 만남")
-    expect(scene.locator(".opening-line")).to_contain_text("아침과 밤")
-    scene.locator(".opening-speech").tap()
+    speech = scene.locator(".opening-speech")
+    timer = page.locator("#merchant-return")
+    expect(scene).to_be_visible()
+    expect(timer).to_be_hidden()
+    page.clock.run_for(3000)
+    expect(speech).to_contain_text("이런 곳에 여관이?!")
+    page.reload()
+    expect(speech).to_contain_text("이런 곳에 여관이?!")
+    speech.tap()
+    page.clock.run_for(5700)
+    expect(speech).to_contain_text("드디어 용사들이")
+    speech.tap()
+    expect(speech).to_contain_text("방랑 상인 강담입니다")
+    speech.tap()
+    page.clock.run_for(2200)
+    for line in ["모험가들에게서", "여관을 꾸리는 데", "네 시간 뒤에"]:
+        expect(speech).to_contain_text(line)
+        speech.tap()
     guide = page.get_by_role("dialog", name="방랑 상인 안내")
     expect(guide.locator("img")).to_have_count(2)
+    expect(guide).to_contain_text("1시간 머물고, 떠난 뒤 4시간")
+    expect(timer).to_be_hidden()
     guide.get_by_role("button", name="넘기기").tap()
     page.reload()
     expect(guide).to_contain_text("2 / 2")
     guide.get_by_role("button", name="확인").tap()
     trader = page.get_by_role("button", name="방랑 상인 강담의 상점")
+    departure = trader.locator(".merchant-leaves")
+    expect(trader.get_by_text("상점", exact=True)).to_have_count(0)
+    expect(departure).to_be_visible()
+    expect(departure).to_contain_text("1시간 후 출발")
+    expect(departure.locator("svg")).to_have_count(1)
+    check_market_targets(page)
     trader.tap()
     shop = page.get_by_role("dialog", name="방랑 상인 상점")
     meter = shop.get_by_role("progressbar", name="강담 경험치")
@@ -931,11 +994,42 @@ def check_merchant(browser, url):
     offers.last.tap()
     expect(shop.locator("[data-remaining]")).to_have_text("1묶음")
     expect(buy).to_be_disabled()
-    page.clock.fast_forward(61000)
+    visit = page.evaluate("JSON.parse(localStorage.getItem('moonlight-inn-v1')).merchant.firstVisitAt")
+    assert visit > 0
+    def advance_to(timestamp):
+        page.clock.fast_forward(timestamp - page.evaluate("Date.now()"))
+        page.clock.run_for(1000)
+
+    advance_to(visit + 59 * 60000)
+    expect(shop).to_be_visible()
+    expect(timer).to_be_hidden()
+    expect(departure).to_contain_text("초 후 출발")
+    advance_to(visit + 3600000)
     expect(shop).to_have_count(0)
     expect(page.locator(".merchant-actor")).to_have_attribute("data-phase", "departing")
+    expect(departure).to_be_hidden()
+    expect(timer).to_contain_text("강담 방문까지")
     page.clock.fast_forward(30000)
     expect(trader).to_be_hidden()
+    expect(timer).to_contain_text("3시간 59분")
+    page.reload()
+    expect(timer).to_contain_text("3시간 59분")
+    page.locator('#tabs [data-tab="guide"]').tap()
+    expect(timer).to_be_hidden()
+    page.locator('#tabs [data-tab="inn"]').tap()
+    expect(timer).to_be_visible()
+    advance_to(visit + 5 * 3600000 - 10000)
+    expect(timer.locator("strong")).to_contain_text("초")
+    expect(trader).to_be_hidden()
+    advance_to(visit + 5 * 3600000)
+    expect(trader).to_have_attribute("data-phase", "arriving")
+    expect(trader).to_be_disabled()
+    expect(timer).to_be_hidden()
+    page.clock.run_for(5000)
+    expect(departure).to_be_visible()
+    trader.tap()
+    expect(offers).to_have_count(3)
+    expect(shop.locator(".merchant-offer[data-sold]")).to_have_count(0)
     ctx.close()
 
 

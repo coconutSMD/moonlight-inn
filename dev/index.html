@@ -59,6 +59,10 @@ textarea{
 .news-button{position:relative;isolation:isolate;display:inline-flex;align-items:center;justify-content:center;flex:none;gap:6px;min-width:44px;min-height:44px;margin-inline-start:auto;padding:0 11px;color:#ffe8bc;font:500 14px/1.2 Paperlogy,sans-serif;white-space:nowrap}
 .news-button::before{content:"";position:absolute;z-index:-1;inset:4px 0;background:#3d2c22;border:1px solid #a47c4d;border-radius:4px;box-shadow:inset 0 1px #695037}
 .news-icon{width:30px;height:30px;background:url(img/menu/tabs.webp) 75% 0 / 500% 300% no-repeat;image-rendering:pixelated}
+.merchant-return{position:absolute;top:calc(100% + 7px);right:max(12px,env(safe-area-inset-right));display:grid;grid-template-columns:28px auto;align-items:center;column-gap:6px;padding:4px 8px 4px 4px;border:1px solid #9c764e;border-radius:5px;background:#36281eeb;box-shadow:inset 0 1px #695039,0 2px 4px #28190f45;color:#e4c9a0;font:500 11px/1.25 Paperlogy,sans-serif;white-space:nowrap;pointer-events:none}
+.merchant-return::before{content:"";grid-row:span 2;width:28px;height:28px;border-radius:3px;background:#654e37 url(img/guests/gangdam/front.webp) center / cover no-repeat;image-rendering:pixelated}
+.merchant-return strong{font-size:13px;color:#fff0c9;font-variant-numeric:tabular-nums}
+.merchant-return[hidden]{display:none}
 @media(hover:hover){.news-button:hover::before{background:#513a29}}
 .news-button:active::before{background:#30231b}
 #view{min-height:0;overflow-y:auto;padding:12px 16px 24px;display:flex;flex-direction:column;gap:12px;-webkit-overflow-scrolling:touch}
@@ -158,6 +162,9 @@ textarea{
 #world .merchant-actor[hidden]{display:none}
 #world .merchant-actor:disabled{pointer-events:none;opacity:1}
 #world:not(.pointer-input) .merchant-actor:focus-visible{outline:2px solid #ffe7a2;outline-offset:2px}
+.merchant-leaves{position:absolute;left:50%;bottom:96%;display:none;align-items:center;justify-content:center;gap:4px;width:var(--timer-width);padding:3px 4px;border:1px solid #a18461;border-radius:3px;background:#3c2b20ee;color:#ffedc8;box-shadow:0 1px 2px #31221655;transform:translateX(-50%) scale(var(--timer-scale));transform-origin:bottom center;font:500 10.5px/1.2 Paperlogy,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+.merchant-leaves svg{width:12px;height:12px;flex:none}
+.merchant-actor[data-phase="open"]:enabled .merchant-leaves{display:inline-flex}
 @media(prefers-reduced-motion:no-preference){
   .merchant-actor[data-phase="open"] .guest-sprite{animation:service-idle-x .72s steps(4,jump-none) infinite,service-idle-y 2.16s steps(3,jump-none) infinite}
 }
@@ -1383,6 +1390,7 @@ body.in-guest-debut .board-site::before,body.in-guest-debut .board-site::after{a
     <div class="brandrow"><div class="brand">모량여관</div><span id="app-version"></span></div>
     <div class="res" id="res"></div>
     <button type="button" class="news-button" data-act="update-news" aria-label="업데이트 뉴스" aria-haspopup="dialog"><i class="news-icon" aria-hidden="true"></i><span>업데이트 뉴스</span></button>
+    <div class="merchant-return" id="merchant-return" role="timer" hidden><span>강담 방문까지</span><strong></strong></div>
   </header>
   <main id="view"></main>
   <nav id="tabs" aria-label="메뉴"></nav>
@@ -1574,7 +1582,7 @@ const GUEST_ADVENTURES=[
   fAdventure('clear-monster-remains','몬스터 시체 치우기','고급',{일반:[LEATHER,BONE,LEAF,TWIG,ROPE,{id:'gold',amount:300}]})
 ];
 // The merchant buys from adventurers. Source rank and item grade are independent.
-const MERCHANT={id:'gangdam',name:'강담',innLevel:4,bundle:5};
+const MERCHANT={id:'gangdam',name:'강담',innLevel:4,bundle:5,stayMs:3600000,awayMs:4*3600000};
 const MERCHANT_LEVELS=[
   {purchases:0,ranks:['F','E'],grades:['일반'],slots:3,discount:0},
   {purchases:10} // New assortment and discount terms are still to be set.
@@ -1603,25 +1611,29 @@ function merchantGoods(level){
   }
   return goods;
 }
-function merchantFrom(saved){
+function merchantFrom(saved,firstVisitAt=0){
   const purchases=countOf(saved?.purchases),visit=countOf(saved?.visit);
   const stockLevel=Math.max(1,Math.min(countOf(saved?.stockLevel)||1,merchantLevel(purchases)));
   const goods=merchantGoods(stockLevel);
   const stock=savedKeys(saved?.stock).filter(id=>goods.has(id)).slice(0,merchantTerms(stockLevel).slots);
-  return {purchases,visit:stock.length?visit:0,stockLevel,stock,sold:savedKeys(saved?.sold).filter(id=>stock.includes(id))};
+  // Earlier saves recorded the start of their last stocked visit, even under the old fixed hours.
+  return {purchases,firstVisitAt:countOf(saved?.firstVisitAt)||visit||firstVisitAt,visit:stock.length?visit:0,
+    stockLevel,stock,sold:savedKeys(saved?.sold).filter(id=>stock.includes(id))};
 }
-// Local calendar time, independent of the offline simulation and the sky preview clock.
-function merchantVisitStart(now){
-  const date=new Date(now),hour=date.getHours();
-  if(hour!==10&&hour!==22)return 0;
-  date.setMinutes(0,0,0);
-  return date.getTime();
+function merchantSchedule(shop,now){
+  // A clock correction must not reopen a past visit or restock an already purchased bundle.
+  const start=Math.max(shop.firstVisitAt,shop.visit);
+  if(!start||now<start)return {visit:0,nextVisit:start};
+  const cycle=MERCHANT.stayMs+MERCHANT.awayMs;
+  const elapsed=(now-start)%cycle,visit=now-elapsed;
+  return elapsed<MERCHANT.stayMs?{visit,nextVisit:0}:{visit:0,nextVisit:visit+cycle};
 }
 function merchantCanTrade(s){
   return s.inn>=MERCHANT.innLevel&&s.guestWorld.merchantGuide==='read'&&!s.openingCue&&!activeDebut(s);
 }
-function stockMerchant(s,visit){
+function stockMerchant(s,now){
   const shop=s.merchant;
+  const {visit}=merchantSchedule(shop,now);
   if(!visit||visit<=shop.visit||!merchantCanTrade(s))return false;
   const level=merchantLevel(shop.purchases),pool=[...merchantGoods(level).keys()],stock=[];
   const {slots}=merchantTerms(level);
@@ -1641,7 +1653,7 @@ function merchantBundlePrice(item,purchases){
 }
 function buyMerchantBundle(id,visit,now){
   const shop=state.merchant;
-  if(!merchantCanTrade(state)||!visit||visit!==merchantVisitStart(now)||visit!==shop.visit||
+  if(!merchantCanTrade(state)||!visit||visit!==merchantSchedule(shop,now).visit||visit!==shop.visit||
     !shop.stock.includes(id)||shop.sold.includes(id))return false;
   const item=merchantGoods(shop.stockLevel).get(id);
   if(!item)return false;
@@ -1758,16 +1770,19 @@ const DOR_CUES=[
   {id:'turn-to-leave',at:'spring',pose:'depart',dir:'right',ms:540},
   {id:'leave',walk:true,dir:'right',from:'spring',to:'edge'}
 ];
+const MERCHANT_MAX_WALK_CYCLES=6;
 const GANGDAM_CUES=[
-  {id:'walk-in',walk:true,dir:'left',from:'edge',to:'beforeMerchant'},
-  {id:'stop',pose:'arrive',dir:'left',from:'beforeMerchant',to:'merchant',ms:540},
-  {id:'find-inn',at:'merchant',text:'이런 곳에 여관이?!'},
+  {id:'walk-in',walk:true,dir:'left',from:'edge',to:'beforeGreeting'},
+  {id:'stop',pose:'arrive',dir:'left',from:'beforeGreeting',to:'greeting',ms:300},
+  {id:'find-inn',at:'greeting',text:'이런 곳에 여관이?!'},
+  {id:'walk-to-board',walk:true,dir:'left',from:'greeting',to:'beforeMerchant',maxWalkCycles:MERCHANT_MAX_WALK_CYCLES},
+  {id:'stop-at-board',pose:'arrive',dir:'left',from:'beforeMerchant',to:'merchant',ms:540},
   {id:'rest',at:'merchant',text:'드디어 용사들이 모험을 떠나기 전에 쉴 곳이 생겼군요.'},
   {id:'name',at:'merchant',text:'저는 방랑 상인 강담입니다.'},
   {id:'pause',at:'merchant',ms:DIALOGUE_PAUSE_MS},
   {id:'trade',at:'merchant',text:'모험가들에게서 전리품을 사들여 여러 마을을 돌며 팔고 있지요.'},
   {id:'wares',at:'merchant',text:'여관을 꾸리는 데 쓸 만한 물건도 많답니다. 자주 들러 주세요.'},
-  {id:'hours',at:'merchant',text:'저는 아침과 밤에 이곳을 지나가요. 그때 제 물건을 구경하러 오세요.'}
+  {id:'hours',at:'merchant',text:'여기서 한 시간쯤 장사를 할 거예요. 떠나더라도 네 시간 뒤에 다시 들를게요.'}
 ];
 const DEBUT_CUES={bami:BAMI_CUES,haeba:HAEBA_CUES,puru:PURU_CUES,dor:DOR_CUES,gangdam:GANGDAM_CUES};
 const DEBUT_IDS=Object.keys(DEBUT_CUES);
@@ -3085,7 +3100,7 @@ function normalize(s){
     world.readCatalog[group]=Array.isArray(savedCatalog?.[group])?savedKeys(savedCatalog[group]).filter(id=>ids.includes(id)):ids;
   }
   if(s.inn<MERCHANT.innLevel)s.guestWorld.merchantGuide='';
-  s.merchant=merchantFrom(s.inn>=MERCHANT.innLevel?s.merchant:null);
+  s.merchant=merchantFrom(s.inn>=MERCHANT.innLevel?s.merchant:null,s.guestWorld.merchantGuide==='read'?Date.now():0);
   scheduleBamiDebut(s);
   scheduleMerchantDebut(s);
   if(!GUESTS.some(g=>g.id===s.newGuestNotice&&hasMetGuest(s,g)))s.newGuestNotice='';
@@ -3326,7 +3341,7 @@ const ambientMoods=new WeakMap();
 const INN_BASE=608;          // world y of the inn art's bottom edge; the tent's own ground-contact line (y 246 in its frame) lands at 598, inside the turf
 const BOARD_WIDTH=144,BOARD_SITE_WIDTH=184,BOARD_GAP=18;
 const SPRING_WIDTH=192,SPRING_GAP=24;
-const MERCHANT_BOARD_OFFSET=BOARD_WIDTH/2+GUEST_WALK_SIZE*.38;
+const MERCHANT_TIMER_WIDTH=84,MERCHANT_TAP_GAP=16; // Screen pixels, including on phones.
 const PEAK_Y=180;           // world y of the sun/moon at the top of their arc (keeps them below the top bar)
 const XMIN=0,XMAX=1280;     // east (rise) and west (set) x of the arc
 // How dark each phase is (moonlight tent share), and the ground tint color/strength per phase.
@@ -3395,7 +3410,12 @@ function buildWorld(){
   const merchant=mk('button','world-guest merchant-actor','--size:'+GUEST_WALK_SIZE+'px');
   merchant.type='button';merchant.hidden=true;merchant.dataset.act='merchant-shop';
   merchant.setAttribute('aria-haspopup','dialog');merchant.setAttribute('aria-label','방랑 상인 강담의 상점');
-  merchant.appendChild(mk('span','guest-sprite'));
+  merchant.setAttribute('aria-describedby','merchant-leaves');
+  merchant.style.setProperty('--timer-width',MERCHANT_TIMER_WIDTH+'px');
+  const departure=mk('span','merchant-leaves');
+  departure.id='merchant-leaves';departure.setAttribute('role','timer');
+  departure.innerHTML=ICO.clock+'<span></span>';
+  merchant.append(mk('span','guest-sprite'),departure);
   const sign=makeBuildSign('build-countdown');
   for(const layer of [skyBg,fxA,cel,fxB,ground,grass])layer.setAttribute('aria-hidden','true');
   cam.append(skyBg,fxA,cel,fxB,ground,grass,inn,board,spring,sign,merchant);
@@ -3560,16 +3580,25 @@ function placeCamera(animate){
   if(!W)return;
   const vw=document.body.clientWidth,vh=document.body.clientHeight;
   const level=sceneInnLevel(),a=INN_ART[level]||innArtSize(level);
-  const hasBoardSite=level>=2,hasSpring=level>=3;
+  const hasBoardSite=level>=2,hasSpring=level>=3,hasMerchant=level>=MERCHANT.innLevel;
   const leftExtra=hasBoardSite?(BOARD_WIDTH+BOARD_SITE_WIDTH)/2+BOARD_GAP:0;
   const rightExtra=hasSpring?SPRING_GAP+SPRING_WIDTH:0;
   const top=openingGuest?0:$('#top').offsetHeight;
   const base=camScale(vw,vh,a.w,a.h,top);
-  const s=hasBoardSite?Math.min(base*.94,camScale(vw,vh,a.w+leftExtra+rightExtra,a.h,top)):base;
-  let entranceX=hasBoardSite?Math.max(vw/2,vw*.08+(a.w/2+leftExtra)*s):vw/2;
-  if(hasSpring)entranceX=Math.min(entranceX,vw*.92-(a.w/2+rightExtra)*s);
+  const plotWidth=a.w+leftExtra+rightExtra;
+  let s=hasBoardSite?Math.min(base*.94,camScale(vw,vh,plotWidth,a.h,top)):base;
+  const inset=hasMerchant?Math.min(16,vw*.08):vw*.08;
+  if(hasMerchant){
+    // Fit the merchant, board, and inn in that order, including fixed-size touch targets and gaps.
+    const usable=vw-2*inset-2*MERCHANT_TAP_GAP,buildings=a.w+rightExtra;
+    const spaceWithTimer=usable-MERCHANT_TIMER_WIDTH;
+    s=Math.min(s,usable/(buildings+BOARD_SITE_WIDTH+GUEST_WALK_SIZE),
+      spaceWithTimer/(buildings+BOARD_SITE_WIDTH),(spaceWithTimer-44)/buildings);
+  }
+  const merchantWidth=Math.max(MERCHANT_TIMER_WIDTH,GUEST_WALK_SIZE*s);
+  const boardHalf=Math.max(BOARD_SITE_WIDTH*s,44)/2;
+  const boardOffset=a.w/2+(hasMerchant?(MERCHANT_TAP_GAP+boardHalf)/s:BOARD_GAP+BOARD_WIDTH/2);
   updateSites();
-  const boardOffset=a.w/2+BOARD_GAP+BOARD_WIDTH/2;
   const springOffset=a.w/2+SPRING_GAP+SPRING_WIDTH/2;
   if(hasBoardSite){
     W.board.style.left=(640-boardOffset)+'px';
@@ -3580,11 +3609,15 @@ function placeCamera(animate){
     W.spring.style.left=W.springX+'px';
     W.spring.style.setProperty('--world-touch',(44/s)+'px');
   }
+  W.merchantX=640-boardOffset-(boardHalf+MERCHANT_TAP_GAP+merchantWidth/2)/s;
+  const leftSpan=hasMerchant?(640-W.merchantX)*s+merchantWidth/2:(a.w/2+leftExtra)*s;
+  let entranceX=hasBoardSite?Math.max(vw/2,inset+leftSpan):vw/2;
+  if(hasSpring)entranceX=Math.min(entranceX,vw-inset-(a.w/2+rightExtra)*s);
   const tx=entranceX-640*s,ty=0.60*vh-590*s;
   W.doorX=640-a.w/2+(a.doorX??a.w/2);
-  if(openingGuest)placeOpening(vw,vh,s,tx+W.doorX*s,entranceX-boardOffset*s,entranceX+springOffset*s);
-  W.merchantX=640-boardOffset+MERCHANT_BOARD_OFFSET;
+  if(openingGuest)placeOpening(vw,vh,s,tx+W.doorX*s,entranceX-boardOffset*s,entranceX+springOffset*s,tx+W.merchantX*s);
   W.merchant.style.setProperty('--world-touch',(44/s)+'px');
+  W.merchant.style.setProperty('--timer-scale',1/s);
   W.roadEndX=640+(s>0?(vw-entranceX)/s:640)+GUEST_WALK_SIZE/2;
   W.cam.style.transition=animate&&!reducedCharacterMotion.matches?'transform 1.5s ease':'none';
   W.cam.style.transform='translate('+tx+'px,'+ty+'px) scale('+s+')';
@@ -3783,9 +3816,9 @@ function selectMerchantItem(panel,id){
   buy.querySelector('[data-buy-price]').textContent=fmt(price);
 }
 function openMerchantShop(){
-  const now=Date.now(),visit=merchantVisitStart(now);
+  const now=Date.now(),{visit}=merchantSchedule(state.merchant,now);
   if(!ownsSession||!merchantCanTrade(state)||!visit)return;
-  if(stockMerchant(state,visit))save(lastTick);
+  if(stockMerchant(state,now))save(lastTick);
   if(state.merchant.visit!==visit)return;
   openModal('<div class="merchant-shop" data-visit="'+visit+'"><h2 id="merchant-shop-title">방랑 상인 상점</h2>'
     +'<div class="merchant-counter"><img class="merchant-face" src="img/merchant-shop/gangdam.webp" alt="">'
@@ -3806,7 +3839,7 @@ function openMerchantShop(){
 function syncMerchantShop(){
   const panel=$('#layer .merchant-shop');
   if(!panel)return;
-  if(!merchantCanTrade(state)||merchantVisitStart(Date.now())!==Number(panel.dataset.visit)){closeModal();return;}
+  if(!merchantCanTrade(state)||merchantSchedule(state.merchant,Date.now()).visit!==Number(panel.dataset.visit)){closeModal();return;}
   const shop=state.merchant;
   const buy=panel.querySelector('.merchant-buy');
   if(panel.dataset.purchases!==String(shop.purchases)){
@@ -3873,7 +3906,7 @@ function openHotSpring(){
   $('#layer .inn-close').focus({preventScroll:true});
 }
 const UPDATE_NEWS='<div class="notice-paper" role="region" aria-label="업데이트 내역" tabindex="0"><article><h3>v'+LATEST_NEWS+' · 4레벨 여관과 방랑 상인 강담</h3>'
-    +'<p>여관을 4레벨로 확장하면 객실이 네 개가 되고 방랑 상인 강담을 만나요. 강담은 매일 오전 10시와 밤 10시부터 한 시간씩 마을 게시판 옆에 머물러요.</p>'
+    +'<p>여관을 4레벨로 확장하면 객실이 네 개가 되고 방랑 상인 강담을 만나요. 게시판 왼쪽에 선 강담을 누르면 상점이 열려요.</p>'
     +'<p>강담의 붉은 보자기에서 전리품을 골라 다섯 개씩 살 수 있어요. 한 묶음을 살 때마다 강담의 경험치가 1 오르고, 열 번째 구매에서 상인 2레벨이 돼요.</p>'
     +'<p>게시판을 완공하면 여관이 만실이어도 해바가 첫인사를 하러 올 수 있어요. 건물이 완공되면 손님의 첫 만남에 앞서 달라진 점을 확인할 수 있어요.</p></article>'
     +'<article><h3>v2.16 · 푸루와 도르의 첫 방문</h3>'
@@ -4471,12 +4504,10 @@ function closeModal(acknowledge=false){
   if(lesson&&acknowledge){
     const lastPage=Object.keys(LESSON_GUIDES[lesson].pages).at(-1);
     if(state.guestWorld[lesson]!==lastPage)return;
-    state.guestWorld[lesson]='read';save(lastTick);
-    if(lesson==='merchantGuide'){
-      const now=Date.now();
-      W.settledMerchantVisit=merchantVisitStart(now);W.merchantFarewell=W.settledMerchantVisit?0:now;
-      syncMerchantWorld();
-    }
+    state.guestWorld[lesson]='read';
+    if(lesson==='merchantGuide')state.merchant.firstVisitAt=Date.now();
+    save(lastTick);
+    if(lesson==='merchantGuide')syncMerchantWorld();
   }
   const wasInn=Boolean(l.querySelector('#inn-panel-title')),wasSpring=Boolean(l.querySelector('#spring-panel-title'));
   const greeting=l.querySelector('.affinity-greeting');
@@ -4535,7 +4566,7 @@ const LESSON_GUIDES={
   merchantGuide:{id:'merchant-guide-title',title:'방랑 상인 안내',pages:{
     visits:[
       ['방랑 상인은 모험가들이 모험에서 얻은 전리품을 팔아요.','merchant-loot','강담이 보따리를 메고 여관에서 전리품을 소개하는 모습'],
-      ['강담은 매일 오전 10시부터 11시까지, 밤 10시부터 11시까지 한 시간씩 게시판 옆에 머물러요.','merchant-visit','여관 왼쪽 마을 게시판 옆에 서 있는 강담']
+      ['강담은 게시판 왼쪽에 1시간 머물고, 떠난 뒤 4시간이 지나면 다시 찾아와요.','merchant-visit','왼쪽부터 강담, 마을 게시판, 여관이 보이고 강담 머리 위에는 출발까지 남은 시간이 표시된 모습']
     ],
     stock:[
       ['강담이 찾아올 때마다 판매 품목이 바뀌어요.','merchant-shelf','강담이 다섯 개씩 묶어 진열한 세 가지 전리품'],
@@ -4812,29 +4843,37 @@ function setTab(t){
 }
 // The shop follows wall time even while the player reads a modal or resumes a saved game.
 let merchantFrame=0;
+function setMerchantTime(value,remaining,suffix=''){
+  const text=formatElapsedTime(Math.ceil(remaining/1000)*1000)+suffix;
+  if(value.textContent!==text)value.textContent=text;
+}
 function syncMerchantWorld(){
   if(!W||!Number.isFinite(W.roadEndX))return;
   cancelAnimationFrame(merchantFrame);merchantFrame=0;
-  const actor=W.merchant,shop=state.merchant,now=Date.now(),visit=merchantVisitStart(now);
+  const actor=W.merchant,shop=state.merchant,now=Date.now(),timer=$('#merchant-return');
+  const {visit,nextVisit}=merchantSchedule(shop,now);
   const learning=Object.hasOwn(LESSON_GUIDES.merchantGuide.pages,state.guestWorld.merchantGuide);
-  if(openingGuest||tab!=='inn'||(!learning&&!merchantCanTrade(state))||document.hidden||!ownsSession){actor.hidden=true;return;}
-  if(visit&&stockMerchant(state,visit))save(lastTick);
-  const open=visit>0&&visit===shop.visit&&merchantCanTrade(state);
-  const duration=cyclesForWalk(W.roadEndX-W.merchantX,GUEST_WALK_SIZE)*WALK_CYCLE_MS;
-  const sinceOpen=now-visit;
-  const departure=Math.max(W.lastMerchantVisit?W.lastMerchantVisit+3600000:0,W.merchantFarewell||0);
-  const sinceClose=now-departure;
+  const canTrade=merchantCanTrade(state);
+  if(openingGuest||tab!=='inn'||(!learning&&!canTrade)||document.hidden||!ownsSession){
+    actor.hidden=true;timer.hidden=true;return;
+  }
+  timer.hidden=!canTrade||!nextVisit;
+  if(!timer.hidden)setMerchantTime(timer.lastElementChild,nextVisit-now);
+  if(visit!==shop.visit&&visit&&stockMerchant(state,now))save(lastTick);
+  const open=canTrade&&visit>0&&visit===shop.visit;
+  const duration=Math.min(MERCHANT_MAX_WALK_CYCLES,cyclesForWalk(W.roadEndX-W.merchantX,GUEST_WALK_SIZE))*WALK_CYCLE_MS;
+  const sinceOpen=now-visit,sinceClose=now-(nextVisit-MERCHANT.awayMs);
   let distance=0,direction='';
   if(open){
-    W.lastMerchantVisit=visit;
-    if(sinceOpen<duration&&W.settledMerchantVisit!==visit){
+    if(sinceOpen<duration&&visit!==shop.firstVisitAt){
       distance=1-sinceOpen/duration;direction='left';
     }
-  }else if(!learning&&departure&&sinceClose>=0&&sinceClose<duration){
+  }else if(!learning&&nextVisit>Math.max(shop.visit,shop.firstVisitAt)&&sinceClose>=0&&sinceClose<duration){
     distance=sinceClose/duration;direction='right';
   }else if(!learning){actor.hidden=true;return;}
-  actor.hidden=false;actor.disabled=!open;
+  actor.hidden=false;actor.disabled=!open||Boolean(direction);
   actor.dataset.phase=direction==='left'?'arriving':direction==='right'?'departing':'open';
+  if(!actor.disabled)setMerchantTime(actor.querySelector('.merchant-leaves span'),MERCHANT.stayMs-sinceOpen,' 후 출발');
   actor.style.left=(W.merchantX+(W.roadEndX-W.merchantX)*distance)+'px';
   const art=WORLD.guests.gangdam,sheet=direction?art.sideWalk:art.idle;
   const elapsed=direction==='left'?sinceOpen:sinceClose;
@@ -4848,7 +4887,6 @@ const serviceGuests=new Map();
 let guestWalkFrame=0,guestWalkPausedAt=0;
 function clearWorldGuests(){
   cancelAnimationFrame(guestWalkFrame);guestWalkFrame=0;
-  if(W){W.lastMerchantVisit=0;W.merchantFarewell=0;W.settledMerchantVisit=0;}
   for(const walk of guestWalks)walk.actor.remove();
   guestWalks.length=0;
   for(const view of serviceGuests.values())view.actor.remove();
@@ -5019,6 +5057,17 @@ document.addEventListener('touchend',e=>{
   const touch=e.changedTouches[0];
   if(!tapStart||e.touches.length||!touch||e.timeStamp-tapStart.time>450||tapDistance(tapStart,touch)>10){
     forgetTaps();return;
+  }
+  // Touch browsers can snap a tap on empty ground to a nearby button.
+  const worldButton=e.target.closest?.('#world button');
+  if(worldButton&&W&&!W.merchant.hidden&&!W.merchant.disabled&&e.cancelable&&!e.defaultPrevented){
+    const market=[W.board,W.merchant,W.inn];
+    const actual=document.elementFromPoint(touch.clientX,touch.clientY)?.closest('button');
+    if(market.includes(worldButton)&&worldButton!==actual){
+      e.preventDefault();forgetTaps();
+      if(market.includes(actual)&&!actual.disabled&&!actual.closest('[inert]'))actual.click();
+      return;
+    }
   }
   const repeat=lastTap&&tapStart.time-lastTap.time<=400&&tapDistance(lastTap,touch)<=32;
   tapStart=null;lastTap={x:touch.clientX,y:touch.clientY,time:e.timeStamp};
@@ -5259,16 +5308,17 @@ const reducedCharacterMotion=matchMedia('(prefers-reduced-motion: reduce)');
 function atOpeningCard(){return openingCues[openingIndex].id==='card';}
 function updateSkyClock(){if(!activeDebut(state))applySky(nowMinute());}
 
-function placeOpening(vw,vh,s,entrance,boardCenter,springCenter){
+function placeOpening(vw,vh,s,entrance,boardCenter,springCenter,merchant){
   const size=Math.max(32,Math.min(vw*.17,120*s));
   const offset=Math.min(entrance-size*.56,vw-entrance-size*.56,180*s);
   const right=entrance+offset,left=entrance-offset;
   const stopDistance=size*.12,floor=vh*.60+12*s;
   const board=boardCenter+Math.min(size*.46,BOARD_WIDTH*s/2);
   const spring=springCenter+Math.min(size*.46,SPRING_WIDTH*s/2);
-  const merchant=boardCenter+MERCHANT_BOARD_OFFSET*s;
+  const greeting=vw-size*.9;
   openingLayout={size,right,left,entrance,board,beforeBoard:board+stopDistance,spring,beforeSpring:spring+stopDistance,
-    merchant,beforeMerchant:merchant+stopDistance,floor,centerX:vw/2,centerY:vh/2,edge:vw+size*.6,beforeRight:right+stopDistance,beforeLeft:left+stopDistance,
+    merchant,beforeMerchant:merchant+stopDistance,greeting,beforeGreeting:greeting+stopDistance,
+    floor,centerX:vw/2,centerY:vh/2,edge:vw+size*.6,beforeRight:right+stopDistance,beforeLeft:left+stopDistance,
     beforeEntrance:entrance+stopDistance,beforeReturn:right-stopDistance};
   const el=$('#opening');
   el.style.setProperty('--actor-size',size+'px');
@@ -5374,7 +5424,7 @@ function setOpeningCue(index){
   const waiting=cue.id==='scenery';
   if(cue.walk){
     const distance=Math.abs(openingLayout[cue.to]-openingLayout[cue.from]);
-    walkCycles=cyclesForWalk(distance,openingLayout.size);
+    walkCycles=Math.min(cyclesForWalk(distance,openingLayout.size),cue.maxWalkCycles??Infinity);
   }
   cueDuration=cue.walk?walkCycles*WALK_CYCLE_MS:cue.ms||0;
   el.querySelector('.opening-start').hidden=!waiting;
@@ -5436,7 +5486,6 @@ function endOpening(){
   cancelAnimationFrame(openingFrame);
   if(openingGuest!=='dodoring'){
     lastTick=Date.now();
-    if(openingGuest===MERCHANT.id)W.settledMerchantVisit=merchantVisitStart(lastTick);
     finishGuestDebut(openingGuest);
   }else{
     tick();state.openingCue='';
