@@ -11,12 +11,13 @@
 - 새 캐릭터를 만들 때는 제작 양식을 `docs/캐릭터/캐릭터이름.md`로 복사한다. 기존 파일이 있으면 그 파일에 결정한 설정을 이어 적는다. [캐릭터 제작 체크리스트](docs/캐릭터/제작-체크리스트.md)
 
 ## 절대 규칙
-- 게임 코드는 `index.html` 한 파일. 빌드 도구·외부 스크립트·서비스 워커 추가 금지(업데이트가 새로고침으로 바로 적용되어야 함).
-- 저장 키 `moonlight-inn-v1`과 저장 구조(`state.v === 1`)를 바꾸지 않는다. 새 저장 필드는 `normalize()`에서 기본값을 채운다.
+- 게임 코드는 `dev/index.html` 한 파일. 공개판(루트 `index.html`, `img/`, `fonts/`)은 `python -I tools/make-public.py`로 개발판을 복사해 만들고 손으로 고치지 않는다. 두 판의 차이는 `const EDITION` 한 줄(공개판 뉴스·버전, 건너뛰기 버튼 없음, `?t=` 없음, 개업 전 기록 새로 시작)과 제목뿐이다.
+- 게임 코드는 한 파일. 빌드 도구·외부 스크립트·서비스 워커 추가 금지(업데이트가 새로고침으로 바로 적용되어야 함).
+- 저장 키 `moonlight-inn-v1`과 저장 구조(`state.v === 1`)를 바꾸지 않는다. 새 저장 필드는 `normalize()`에서 기본값을 채운다. `SAVE_SEASON`을 올리면 공개판 기록이 모두 처음부터 시작되므로 사용자 허락 없이 바꾸지 않는다.
 - `// ===== LOGIC START =====` ~ `LOGIC END` 구역에는 `document`, `window`를 쓰지 않는다(Node에서 시험함).
 - 화면 문구는 짧은 한국어. 버튼 높이 44px 이상, 가로 스크롤 금지, `alert/confirm/prompt` 금지(모달은 `openModal`).
 - 게임에 부가 안내를 넣고 싶을 때는 문구와 표시 위치를 사용자와 먼저 정한다.
-- `img/` 폴더와 `index.html`의 `// ===== WORLD DATA START/END =====` 구역은 손으로 고치지 않는다. 그림 원본은 `art/`에 두고 `python -I tools/prep-art.py art` 로 만든다.
+- `dev/img/`, `dev/fonts/`, `dev/version.json`과 `dev/index.html`의 `WORLD DATA`·`ASSET HASH` 구역, 주소 뒤의 `?h=` 지문은 손으로 고치지 않는다. 그림이나 `dev/index.html`을 바꾼 뒤에는 `python tools/prep-assets.py`(`-I` 없이, fontTools 필요)로 글꼴·지문·새 버전 표시를 다시 만든다. 원본 글꼴은 `art/fonts/`. 그림 원본은 `art/`에 두고 `python -I tools/prep-art.py --dev-… art` 로 만든다. 옵션 없는 `prep-art.py art`는 옛 공개판 풍경용이라 루트를 덮어쓰니 쓰지 않는다.
 - 사용자가 준 그림 재료에서는 **그림·이미지·애니메이션만** 쓴다. 재료 안 JSON의 시간·속도·경로·전환 방식 같은 시스템 값은 따르지 않고 사용자와 대화로 정한다.
 - 시스템(시간대, 섞는 방식, 해·달 경로, 카메라 등)을 바꾸는 결정은 혼자 내리지 말고 사용자에게 제안한 뒤 정한다.
 
@@ -29,19 +30,25 @@
 5. **main에 합치기·push·배포는 사용자가 "올려 줘"라고 할 때만** 한다.
 
 ## 점검 (코드를 바꿨으면 매번)
-- `node tools/sim.js --check` → `문법 OK`
-- `node tools/sim.js 8` → 여관 Lv 14까지 대략 6~8시간(무작위라 조금씩 다름)
-- `node tools/test-world.js` → `world OK`
+- `python tools/prep-assets.py` → 글꼴·주소 지문·새 버전 표시를 최신으로(`--check`는 검사만, `-I`로도 된다)
+- `python -I tools/make-public.py` → 공개판을 개발판에 맞춘다(배포 전에는 `--check`로 같은지 확인)
+- `node tools/sim.js --check` → `문법 OK` (공개판 파일 검사)
+- `node tools/sim.js 8` → 8시간 풍경 확인
+- `node tools/test-world.js` → `world OK` (공개판 뉴스 세 개 이하 검사 포함)
+- `node tools/test-dev-guests.js` → 개발판 손님 규칙 검사 통과
 - 그림을 건드렸으면 `python -I tools/prep-art.py --check art` → 재료 검사 통과
 - 화면을 바꿨으면 `python -m http.server 8765`로 열어 1000x750, 1280x800, 844x390, 390x844에서 가로 스크롤 없음 확인. 주소 뒤 `?t=18:10`은 그 시각 하늘, `?t=fast`는 하루를 24분에.
 - 화면을 눈으로 확인할 수 없는 환경(클라우드)이면 그 사실을 PR 설명과 작업기록에 적는다.
 
 ## 배포 (사용자가 올려 달라고 할 때만)
-1. 바꾼 판의 `GAME_VERSION`을 올린다. 공개판은 `index.html`(지금 1.0), 개발판은 `dev/index.html`(지금 2.17). 작은 수정 1.0→1.1, 큰 변화 →2.0.
+1. `dev/index.html`에서 바꾼 판의 버전과 뉴스를 올린다.
+   - 공개판 `PUBLIC_VERSION`·`PUBLIC_NEWS`: 개업이 1.0, 올릴 때마다 1.1, 1.2…. 뉴스는 최근 세 개만 남기고 오래된 기사는 지운다. `python -I tools/make-public.py`를 다시 돌린다.
+   - 공개판을 올리면 개발판 `DEV_VERSION`은 1.0으로 돌아간다(그 공개판과 같은 게임에서 다시 시작). 다음 공개판에는 개발판 1.0부터 마지막 버전까지의 내용이 들어간다.
+   - 개발판 `DEV_VERSION`·`DEV_NEWS`: 작은 수정 1.0→1.1, 큰 변화 →2.0.
 2. `CLAUDE.md`의 '버전 관리'에서 해당 판 줄에 한 줄 추가.
-3. main에 합치고 태그를 단다. 공개판 `public-v버전`, 개발판 `dev-v버전`. 예: `git tag public-v1.1` → `git push origin main public-v1.1`.
+3. main에 합치고 태그를 단다. 공개판 `public-v버전`, 개발판 `dev-p기준공개판-v버전`(예: `dev-p1.0-v1.3`, 개발판 번호가 되풀이되므로). 예: `git tag public-v1.1` → `git push origin main public-v1.1`.
 4. `gh release create public-v1.1 --verify-tag --title "모량여관 공개판 v1.1" --notes "바뀐 점을 쉬운 한국어로"`
-5. 배포 주소에서 새 `GAME_VERSION`이 뜰 때까지 확인하고 사용자에게 알린다.
+5. 배포 주소에서 새 버전이 뜰 때까지 확인하고 사용자에게 알린다.
 - 옛 태그 `v1.0`~`v3.4`(앞에 판 이름이 없는 것)는 1.0 출시 전 기록이다. 지우거나 다시 쓰지 않는다.
 
 ## 클라우드 환경 (Codex cloud)

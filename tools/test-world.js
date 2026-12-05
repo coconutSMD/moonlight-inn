@@ -12,7 +12,12 @@ const api = new Function(script.slice(a, b) + `;return {
   skyMix: typeof skyMix!=='undefined'?skyMix:undefined,
   celestial: typeof celestial!=='undefined'?celestial:undefined,
   camScale: typeof camScale!=='undefined'?camScale:undefined,
-  innArtSize: typeof innArtSize!=='undefined'?innArtSize:undefined
+  innArtSize: typeof innArtSize!=='undefined'?innArtSize:undefined,
+  PUBLIC: typeof PUBLIC!=='undefined'?PUBLIC:undefined,
+  NEWS: typeof NEWS!=='undefined'?NEWS:undefined,
+  LATEST_NEWS: typeof LATEST_NEWS!=='undefined'?LATEST_NEWS:undefined,
+  newState: typeof newState!=='undefined'?newState:undefined,
+  SAVE_SEASON: typeof SAVE_SEASON!=='undefined'?SAVE_SEASON:undefined
 };`)();
 
 const near = (x, y, msg) => assert.ok(Math.abs(x - y) < 1e-3, `${msg}: ${x} != ${y}`);
@@ -54,5 +59,15 @@ near(api.camScale(1180, 820, 1600, 300, 96), 1180 * 0.84 / 1600, 'wide plot pull
 const big = api.innArtSize(14);
 near(api.camScale(1180, 820, big.w, big.h, 96), 0.26 * 820 / 252, 'drawn building keeps level-1 scale');
 assert.deepStrictEqual(api.innArtSize(1), { w: 320, h: 256 });
+
+// 공개판(루트 index.html)은 개발판을 복사해 판 이름만 바꾼다.
+if (api.PUBLIC !== undefined) {
+  assert.strictEqual(api.PUBLIC, true, '루트 index.html은 공개판이어야 해요');
+  assert.ok(api.NEWS.length >= 1 && api.NEWS.length <= 3, '공개판 업데이트 뉴스는 최근 세 개까지');
+  assert.strictEqual(api.LATEST_NEWS, api.NEWS[0].v);
+  const fresh = api.newState();
+  assert.strictEqual(fresh.guestWorld.readNews, api.LATEST_NEWS, '새로 시작하면 뉴스 점이 없어야 해요');
+  assert.strictEqual(fresh.season, api.SAVE_SEASON, '새 저장에 개업 이후 표시가 있어야 해요');
+}
 
 console.log('world OK');
