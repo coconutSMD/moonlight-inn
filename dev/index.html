@@ -13,9 +13,9 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
 <!-- The first screen uses these three fonts; start them with the page instead of after the styles. -->
-<link rel="preload" href="fonts/Paperlogy-4Regular.woff2?h=27cd4efd" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="fonts/Paperlogy-5Medium.woff2?h=6a9e9199" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="fonts/heading.woff2?h=e4647244" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/Paperlogy-4Regular.woff2?h=3b39ee18" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/Paperlogy-5Medium.woff2?h=fbbf783f" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/heading.woff2?h=bbc5413e" as="font" type="font/woff2" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Jua&display=swap" rel="stylesheet">
@@ -103,11 +103,11 @@ textarea{
 #world .grass{background-position:0 0}
 #world .grass.gust{animation:gust 2.4s steps(24,jump-none) 1}
 @keyframes gust{from{background-position-y:0}to{background-position-y:var(--gend)}}
-@font-face{font-family:SignHeading;src:url(fonts/heading.woff2?h=e4647244) format('woff2');font-display:swap}
-@font-face{font-family:SignCountdown;src:url(fonts/countdown.woff2?h=65071d25) format('woff2');font-display:swap}
-@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-3Light.woff2?h=e9f3cf15) format('woff2');font-weight:300;font-display:swap}
-@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-4Regular.woff2?h=27cd4efd) format('woff2');font-weight:400;font-display:swap}
-@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-5Medium.woff2?h=6a9e9199) format('woff2');font-weight:500;font-display:swap}
+@font-face{font-family:SignHeading;src:url(fonts/heading.woff2?h=bbc5413e) format('woff2');font-display:swap}
+@font-face{font-family:SignCountdown;src:url(fonts/countdown.woff2?h=c3ebd390) format('woff2');font-display:swap}
+@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-3Light.woff2?h=dff5c2e0) format('woff2');font-weight:300;font-display:swap}
+@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-4Regular.woff2?h=3b39ee18) format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-5Medium.woff2?h=fbbf783f) format('woff2');font-weight:500;font-display:swap}
 .build-sign{
   position:absolute;left:618px;top:607px;transform:translate(-50%,-100%);width:9.5em;aspect-ratio:264/167;
   background:url(img/build-sign.webp?h=6266943f) center/contain no-repeat;image-rendering:pixelated;pointer-events:none;
@@ -1563,7 +1563,8 @@ const GUESTS=[
   stayActivities:[...STAY_ACTIVITIES,'장갑에 낀 돌가루를 터는 중','끌 끝을 다듬는 중','디딤돌을 몇 개 놓을지 세는 중'],
   firstVisitWhen:s=>s.inn>=3,lodging:{level:3,weight:1,tier:0,food:0}},
  {id:'namuna',number:6,name:'나무나',village:'네이처 마을',occupation:'카페 주인',adventureRank:'F',likes:[],dislikes:[],
-  guide:{intro:'네이처 마을의 카페 주인.',unlock:'여관 3레벨부터 시설을 이용하러 찾아오는 나무나를 만난다.'},
+  guide:{intro:'단골마다 좋아하는 차를 기억한다. 가끔은 찻잔에게도 오늘은 어떤 손님과 함께하고 싶은지 물어본다.',unlock:'여관 3레벨부터 시설을 이용하러 찾아오는 나무나를 만난다.'},
+  stayActivities:[...STAY_ACTIVITIES,'단골에게 줄 찻잎 고르는 중','안부 쪽지에 작은 잎사귀 그리는 중','찻잔 손잡이에 목도리 둘러 주는 중'],
   firstVisitWhen:s=>s.inn>=3,firstVisitUsesFacility:true,lodging:{level:3,weight:1,tier:0,food:0}}
 ];
 // Reveal boundaries use the supplied atlas's 900 × 450 layout coordinates.
@@ -3420,7 +3421,7 @@ const WORLD={"phases":{"dawn":{"bg":"img/sky/dawn/bg.webp?h=bd87ecd8","top":"#10
 // ===== ASSET HASH START =====
 // tools/prep-assets.py 가 만든 값. 손으로 고치지 말고 도구를 다시 돌린다.
 const ASSET_HASH={"img/items/bone.webp":"229e396b","img/items/gravel.webp":"be6cafaa","img/items/leaf.webp":"2dc55012","img/items/leather.webp":"83e3d5c2","img/items/pebble.webp":"bb421cfb","img/items/rope.webp":"d5efab0c","img/items/twig.webp":"90b243ce","img/guestbook/catalog/anonymous-guest.webp":"5697e2fe","img/guestbook/catalog/bag.webp":"5ce37547","img/guestbook/catalog/chest.webp":"82af622d","img/guestbook/catalog/mushroom-soup.webp":"9d455d96","img/guestbook/catalog/oakleaf-potion.webp":"5baa3213","img/guestbook/catalog/wooden-cookbook.webp":"bd7a9b3b","img/tutorial/bag-items.webp":"c3bcd972","img/tutorial/bathing.webp":"cdc91759","img/tutorial/guest-cards.webp":"0db8839f","img/tutorial/item-sale.webp":"605a5d5c","img/tutorial/merchant-level.webp":"0e8a9c8c","img/tutorial/merchant-loot.webp":"37206ff0","img/tutorial/merchant-shelf.webp":"14a689da","img/tutorial/merchant-visit.webp":"119f0df1","img/tutorial/return-gift.webp":"7e9337f1","img/tutorial/spring-hours.webp":"d473d2b6","img/tutorial/walking.webp":"78d61a86"};
-const BUILD='a3e06114cddb';
+const BUILD='cbb34e0b94f5';
 // ===== ASSET HASH END =====
 // Every picture and font address carries a fingerprint of the file, so a changed file is fetched
 // at once and an unchanged one stays cached. Addresses written in this file are stamped by the tool;

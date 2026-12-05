@@ -793,7 +793,10 @@ assert.deepEqual(game.activitiesFor(puru.id), [
 assert.deepEqual(game.activitiesFor(dor.id), [
   ...common, '장갑에 낀 돌가루를 터는 중', '끌 끝을 다듬는 중', '디딤돌을 몇 개 놓을지 세는 중'
 ]);
-for (const guest of [dodoring, bami, haeba, puru, dor]) {
+assert.deepEqual(game.activitiesFor(namuna.id), [
+  ...common, '단골에게 줄 찻잎 고르는 중', '안부 쪽지에 작은 잎사귀 그리는 중', '찻잔 손잡이에 목도리 둘러 주는 중'
+]);
+for (const guest of [dodoring, bami, haeba, puru, dor, namuna]) {
   const activities = game.activitiesFor(guest.id);
   const stay = { characterId: guest.id, seed: activities.length - 1 };
   for (const elapsed of [0, 5000, 5 * minute - 1]) {

@@ -555,6 +555,7 @@ def check_dor_debut(browser, url, captures=None):
 
 
 def check_namuna_visit(browser, url, captures=None):
+    intro = "단골마다 좋아하는 차를 기억한다. 가끔은 찻잔에게도 오늘은 어떤 손님과 함께하고 싶은지 물어본다."
     for spring in (False, True):
         ctx = browser.new_context(viewport={"width": 1000, "height": 750}, has_touch=True, locale="ko-KR")
         ctx.add_init_script("Math.random = () => .99")
@@ -587,7 +588,7 @@ def check_namuna_visit(browser, url, captures=None):
             page.screenshot(path=captures / "나무나-입장.png")
         page.clock.run_for(4000)
         notice = page.get_by_role("dialog", name="새로운 손님이 등장했어요!")
-        expect(notice).to_contain_text("네이처 마을의 카페 주인.")
+        expect(notice).to_contain_text(intro)
         photo = notice.get_by_alt_text("나무나 증명사진")
         expect(photo).to_have_attribute("src", asset_url("img/guests/namuna/portrait.webp"))
         expect(page.locator(".guest-service")).to_have_count(0)
@@ -611,6 +612,10 @@ def check_namuna_visit(browser, url, captures=None):
             expect(card).to_contain_text("온천")
             if captures:
                 page.screenshot(path=captures / "나무나-온천.png")
+        else:
+            expect(card.locator(".activity-label")).to_have_text("찻잔 손잡이에 목도리 둘러 주는 중")
+            if captures:
+                page.screenshot(path=captures / "나무나-숙박.png")
         page.reload()
         expect(notice).to_be_hidden()
         saved = page.evaluate("key=>JSON.parse(localStorage.getItem(key))", key)
@@ -621,6 +626,7 @@ def check_namuna_visit(browser, url, captures=None):
         expect(entry.locator(".field-character img")).to_have_attribute("src",asset_url("img/guests/namuna/portrait.webp"))
         entry.get_by_role("button", name="나무나 상세 도감 열기").tap()
         expect(page.locator(".book-name")).to_contain_text("나무나")
+        expect(page.locator(".book-intro")).to_have_text(intro)
         expect(page.locator(".book-form-art img")).to_have_attribute("src",asset_url("img/guests/namuna/front.webp"))
         if captures and spring:
             page.screenshot(path=captures / "나무나-도감.png")
