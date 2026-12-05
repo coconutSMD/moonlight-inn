@@ -14,7 +14,7 @@ const game = new Function('Math', logic + `
   return { MERCHANT, MERCHANT_LEVELS, roomRate, roomCap, merchantLevel, merchantGoods, merchantSchedule, stockMerchant, buyMerchantBundle, GUESTS, GUEST_ADVENTURES, GUEST_ADVENTURE_RULES, GUEST_VISIT_RANK_WEIGHTS, GUEST_LEVEL_COSTS, INN_SERVICES, LODGING_SERVICE, HOT_SPRING, startHotSpringConstruction, formatTripReport, ATLAS_PLACES, visibleAtlasPlaces,
     checkIn, spawnGuest, extraServiceChance, serviceMood, completeGuestIntroduction, startGuestTrip, occupiedRooms, upgradeInn, startBoardConstruction, DODORING_CARD_CUES, BAMI_CUES, HAEBA_CUES, PURU_CUES, DOR_CUES, giveDorMaterials, finishGuestDebut, settleAwayTime, resumeAwayBacklog, advance, formatElapsedTime, formatTripTime, activitiesFor, stayActivityAt,
     nextAffinityNotice, promoteAffinity, dismissAffinityNotice, GUEST_AFFINITY, GIFT_GRADE_WEIGHTS, GUEST_RARITIES, chooseTripGift, givePlayerItem, completeAffinityEvent, discoverPreference, updateGuestGrowth,
-    unreadEntry, markRead, ITEM_CATALOG, RECIPE_CATALOG,
+    unreadEntry, markRead, acknowledgeGuestNotice, ITEM_CATALOG, RECIPE_CATALOG,
     classifyReturns() { queueReadyReturns(state); },
     start() { state = newState(); return state; },
     load(raw) { state = parseSave(raw); return state; }
@@ -24,7 +24,10 @@ const bami = game.GUESTS.find(g => g.id === 'bami');
 const haeba = game.GUESTS.find(g => g.id === 'haeba');
 const puru = game.GUESTS.find(g => g.id === 'puru');
 const dor = game.GUESTS.find(g => g.id === 'dor');
-const initialGuestStats = { dodoring: 1, bami: 1, haeba: 1, puru: 1, dor: 1 };
+const namuna = game.GUESTS.find(g => g.id === 'namuna');
+const initialGuestStats = { dodoring: 1, bami: 1, haeba: 1, puru: 1, dor: 1, namuna: 1 };
+assert.deepEqual([namuna.number,namuna.name,namuna.village,namuna.occupation,namuna.adventureRank,namuna.lodging.weight],
+  [6,'나무나','네이처 마을','카페 주인','F',1]);
 assert.equal(dor.number, 5);
 assert.equal(dor.name, '도르');
 assert.equal(dor.village, '네이처 마을');
@@ -112,7 +115,7 @@ assert.equal(draws, 0);
 const gangdam = game.MERCHANT;
 assert.ok(!game.GUESTS.some(g => g.id === gangdam.id));
 const rankThree = finishedOpening(3);
-rankThree.discovered = ['dodoring','bami','haeba','dor','puru'];
+rankThree.discovered = game.GUESTS.map(g=>g.id);
 rankThree.guestWorld.introduced = [...rankThree.discovered];
 rankThree.gold = 50000;
 assert.ok(game.upgradeInn());
@@ -126,7 +129,7 @@ assert.equal(game.roomRate(4),8);
 const preMerchantSave=JSON.parse(JSON.stringify(rankThree));
 delete preMerchantSave.merchant;delete preMerchantSave.gangdamCue;
 preMerchantSave.dodoringLetter='read';preMerchantSave.guestJournals={};
-preMerchantSave.guests=game.GUESTS.map((g,i)=>({id:i+1,characterId:g.id,total:hour,left:hour,roomRate:6}));
+preMerchantSave.guests=[dodoring,bami,haeba,puru,dor].map((g,i)=>({id:i+1,characterId:g.id,total:hour,left:hour,roomRate:6}));
 let oldBookings=game.load(preMerchantSave);
 oldBookings=game.load(JSON.stringify(oldBookings));
 assert.equal(game.occupiedRooms(),5);
@@ -323,7 +326,7 @@ assert.equal(firstBoard.haebaCue, '');
   assert.ok(spawnRoom(0,0)); // Another F guest can win instead.
   assert.equal(inn.guests[0].characterId,'dodoring');
   assert.deepEqual(inn.guestWorld.waiting.find(w=>w.id==='dor'),{id:'dor',kind:'debut',misses:1});
-  assert.ok(spawnRoom(0,.99));
+  assert.ok(spawnRoom(0,0));
   assert.equal(inn.dorCue,'walk-to-spring');
   assert.ok(!inn.guestWorld.waiting.some(w=>w.id==='dor'));
   const beforeGift=JSON.stringify(inn);
@@ -354,7 +357,7 @@ assert.equal(firstBoard.haebaCue, '');
   assert.equal(inn.gold,0);
   inn.newGuestNotice='';
   inn.guestJournals.dor.trip.leftMs=0;
-  assert.ok(spawnRoom(0,.99));
+  assert.ok(spawnRoom(0,0));
   assert.ok(inn.guests.some(g=>g.characterId==='dor'));
   assert.equal(inn.seen.도르,2);
   assert.equal(inn.dorCue,'');
@@ -374,6 +377,7 @@ assert.equal(firstBoard.haebaCue, '');
   inn.hotSpringLevel=1;
   for(const g of [dodoring,bami])prepareReturn(inn,g);
   prepareReturn(inn,puru,hour);
+  prepareReturn(inn,namuna,hour);
   delete inn.dorCue;delete inn.dorMaterialsGiven;
   inn.guestWorld.waiting.push({id:'dor',kind:'debut',misses:19});
   inn=game.load(JSON.stringify(inn));
@@ -383,6 +387,86 @@ assert.equal(firstBoard.haebaCue, '');
   assert.equal(inn.guestWorld.waiting.find(w=>w.id==='dor').misses,20);
   assert.ok(spawnRoom(0,0));
   assert.equal(inn.dorCue,'walk-to-spring');
+}
+
+// Namuna draws a facility on her first turn. The welcome reserves only her time and seat.
+{
+  const previousRoll=roll;
+  function readyInn(level,spring=0){
+    const inn=finishedOpening(level);
+    inn.hotSpringLevel=spring;inn.dodoringLetter='read';inn.nextGuest=1e12;
+    for(const g of [dodoring,bami,haeba,puru,dor])prepareReturn(inn,g,minute);
+    return inn;
+  }
+  let inn=readyInn(2);
+  game.startGuestTrip(namuna);
+  assert.ok(!game.spawnGuest());
+  assert.ok(!inn.discovered.includes(namuna.id));
+  delete inn.guestJournals.namuna;
+  inn=game.load(JSON.stringify(inn));
+  inn.inn=3;
+  prepareReturn(inn,dodoring);
+  roll=0;
+  assert.ok(game.spawnGuest());
+  assert.equal(inn.guests[0].characterId,'dodoring');
+  const queue=inn.guestWorld.waiting.find(row=>row.id==='namuna');
+  assert.deepEqual(queue,{id:'namuna',kind:'room',misses:1});
+  queue.misses=20;
+  inn=game.load(JSON.stringify(inn));
+  assert.ok(game.spawnGuest());
+  assert.equal(inn.newGuestNotice,'namuna');
+  assert.equal(game.occupiedRooms(),2);
+  assert.equal(inn.seen.나무나,1);
+  assert.ok(game.unreadEntry(inn,'notes','namuna'));
+  let stay=inn.guests.find(g=>g.characterId==='namuna');
+  const other=inn.guests.find(g=>g.characterId==='dodoring'),before=other.left;
+  assert.equal(stay.welcome,'arriving');
+  game.advance(minute,true);
+  assert.equal(stay.left,stay.total);
+  assert.equal(other.left,before-minute);
+  stay.welcome='ready';
+  inn=game.load(JSON.stringify(inn));
+  stay=inn.guests.find(g=>g.characterId==='namuna');
+  assert.equal(stay.welcome,'ready');
+  assert.equal(inn.guestJournals.namuna.trip,null);
+  game.acknowledgeGuestNotice();
+  game.acknowledgeGuestNotice();
+  const exit=[];
+  game.advance(stay.total,false,exit);
+  assert.equal(exit.filter(w=>w.stay.characterId==='namuna'&&!w.entering).length,1);
+  assert.equal(inn.guestJournals.namuna.trip.pendingLoot.rank,'F');
+  game.advance(inn.guestJournals.namuna.trip.leftMs,true);
+  assert.ok(game.checkIn(namuna));
+  assert.deepEqual([inn.newGuestNotice,inn.seen.나무나],['',2]);
+
+  inn=readyInn(3,1);
+  roll=.99;
+  for(const g of [dodoring,bami,puru]){
+    prepareReturn(inn,g);
+    assert.ok(game.checkIn(g));
+  }
+  prepareReturn(inn,haeba);
+  assert.ok(game.checkIn(haeba,game.HOT_SPRING));
+  assert.ok(!game.spawnGuest());
+  assert.ok(!inn.discovered.includes('namuna'));
+  inn=game.load(JSON.stringify(inn));
+  assert.deepEqual(inn.guestWorld.waiting.find(r=>r.id==='namuna'),
+    {id:'namuna',kind:'service',misses:0,awaitingSeat:true});
+  const departing=inn.guests.find(g=>g.characterId==='haeba');
+  const otherRooms=inn.guests.filter(g=>g.kind!=='service').map(g=>g.id);
+  game.advance(departing.left,false);
+  stay=inn.guests.find(g=>g.characterId==='namuna');
+  assert.deepEqual([stay.kind,stay.service.id,stay.welcome],['service','hot-spring','arriving']);
+  assert.deepEqual(inn.guests.filter(g=>g.kind!=='service').map(g=>g.id),otherRooms);
+  game.advance(65*minute,true);
+  assert.equal(stay.left,stay.total);
+  game.acknowledgeGuestNotice();
+  const gold=inn.gold;
+  game.advance(stay.left,false);
+  assert.equal(inn.gold-gold,5*Math.ceil(stay.total/(10*minute)));
+  assert.equal(inn.seen.나무나,1);
+  assert.ok(inn.guestJournals.namuna.trip.leftMs>0);
+  queuedRolls=[];roll=previousRoll;
 }
 
 // The first lodging draw reserves a real vacancy. A free service alone cannot start Puru's scene.
@@ -737,6 +821,7 @@ for (const [value, expected] of [[0, dodoring], [0.2499, dodoring], [0.25, other
   firstRoom(bami);
   prepareReturn(two, puru, minute);
   prepareReturn(two, dor, minute);
+  prepareReturn(two, namuna, minute);
   prepareReturn(two, dodoring);
   prepareReturn(two, other);
   assert.equal(spawnRoom(), true);
