@@ -46,9 +46,11 @@ assert.equal(haeba.occupation, '정원사');
 assert.deepEqual(haeba.dislikes,['service:hot-spring']);
 assert.equal(dodoring.village, '네이처 마을');
 assert.equal(bami.village, '네이처 마을');
+assert.equal(bami.occupation, '수리공');
+assert.ok(game.BAMI_CUES.find(cue => cue.id === 'trade').text.includes(bami.occupation));
 const minute = 60000, hour = 60 * minute;
 const firstStayMs = 10 * minute;
-assert.equal(game.DODORING_CARD_CUES.filter(cue => cue.text).at(-1).text, '10분만 쉬었다가 갈게요');
+assert.equal(game.DODORING_CARD_CUES.filter(cue => cue.text).at(-1).text, '10분만 쉬었다가 갈게요.');
 
 for (const [ms, expected] of [[0, '0초'], [1000, '1초'], [59999, '59초'], [minute, '1분'],
   [2 * minute - 1, '1분'], [2 * minute, '2분'], [hour - 1, '59분'], [hour, '1시간'], [hour + minute - 1, '1시간'],
