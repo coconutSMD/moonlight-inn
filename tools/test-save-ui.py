@@ -6,6 +6,7 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from threading import Thread
 import json
+import re
 import shutil
 
 from playwright.sync_api import expect, sync_playwright
@@ -45,9 +46,9 @@ def check(browser, public, *, locks=True):
     expect(first.locator(".village-board")).to_have_attribute("data-stage", "available")
     scenery = ctx.new_page()
     scenery.goto(public)
-    expect(scenery.locator(".dodoring")).to_be_visible()
-    expect(scenery.locator("#opening-skip")).to_have_count(0)
-    expect(scenery.get_by_role("button", name="건너뛰기", include_hidden=True)).to_have_count(0)
+    expect(scenery.get_by_role("region", name="도도링과의 첫 만남")).to_be_visible()
+    expect(scenery.locator("#opening-skip")).to_be_hidden()
+    expect(scenery.get_by_role("button", name="건너뛰기")).to_have_count(0)
 
     second = ctx.new_page()
     second.goto(dev)
@@ -69,7 +70,7 @@ def check(browser, public, *, locks=True):
 
     page = ctx.new_page()
     page.goto(public)
-    expect(page.locator(".dodoring")).to_be_visible()
+    expect(page.get_by_role("region", name="도도링과의 첫 만남")).to_be_visible()
     page.goto(dev)
     expect(page.locator(".village-board")).to_have_attribute("data-stage", "building")
     expect(page.locator("#r-gold")).to_have_text("0")
@@ -94,13 +95,14 @@ def check(browser, public, *, locks=True):
     ctx.close()
     assert not errors, errors
 
-    # Pre-scenery public saves still follow the public edition's original reset rule.
+    # A pre-opening save starts in the new public season.
     old = browser.new_context()
     page = old.new_page()
     page.goto(public + "manifest.webmanifest")
     page.evaluate("k=>localStorage.setItem(k, JSON.stringify({v:1, heroes:{}, parties:[]}))", PUBLIC_KEY)
     page.goto(public)
-    assert page.evaluate("k=>localStorage.getItem(k)", PUBLIC_KEY) is None
+    expect(page.get_by_role("region", name="도도링과의 첫 만남")).to_be_visible()
+    assert page.evaluate("k=>JSON.parse(localStorage.getItem(k)).season", PUBLIC_KEY) == 1
     old.close()
 
 
@@ -128,14 +130,15 @@ def check_affinity_notice(browser, public):
     ctx.close()
 
 
-def check_affinity_return(browser, public, *, authored=False, capture=None):
+def check_affinity_return(browser, public, *, authored=False, article=False, capture=None, story_captures=None):
+    guest_id, name = ("dodoring", "도도링") if article else ("bami", "바미")
     ctx = browser.new_context(locale="ko-KR", reduced_motion="reduce", has_touch=not authored, viewport={"width": 1000, "height": 750})
     ctx.add_init_script("Math.random = () => 0.1")
     if authored:
         # Only this browser gets a test scene. Published character stories stay as authored.
         def with_test_scene(route):
             response = route.fetch()
-            marker = "{id:'dodoring',number:1,"
+            marker = "{id:'bami',number:2,"
             html = response.text()
             assert html.count(marker) == 1
             event = "affinityEvents:{2:{title:'검사용 만남',line:'검사용 대사',item:{id:'pebble',grade:'일반'}}},"
@@ -146,41 +149,86 @@ def check_affinity_return(browser, public, *, authored=False, capture=None):
     page.clock.install(time=now)
     page.clock.pause_at(now + timedelta(seconds=1))
     page.goto(public + "manifest.webmanifest")
-    page.evaluate("""key => localStorage.setItem(key, JSON.stringify({
+    page.evaluate("""([key,id,name]) => localStorage.setItem(key, JSON.stringify({
         v:1, inn:2, heroes:{}, parties:[], gold:185, lastSeen:Date.now(), openingCue:'', dodoringLetter:'read',
-        nextGuest:3500, discovered:['dodoring','bami','puru'], seen:{도도링:30,바미:1,푸루:1},
-        affinity:{dodoring:1}, guestWorld:{introduced:['dodoring','bami','puru']},
-        affinityNotices:[{guestId:'dodoring',hearts:2,afterVisit:30}],
-        guestJournals:{dodoring:{items:{twig:1},trip:{id:'clean-forest-path',placeId:'clean-forest-path',
+        nextGuest:3500, discovered:['dodoring','bami','puru'], seen:{도도링:1,바미:1,푸루:1,[name]:30},
+        affinity:{[id]:1}, guestWorld:{introduced:['dodoring','bami','puru']},
+        affinityNotices:[{guestId:id,hearts:2,afterVisit:30}],
+        guestJournals:{[id]:{items:{twig:1},trip:{id:'clean-forest-path',placeId:'clean-forest-path',
             name:'숲길 청소',rarity:'일반',durationMs:900000,leftMs:0,xp:150,items:{twig:1},itemGrades:{twig:'일반'}}}}
-    }))""", DEV_KEY)
+    }))""", [DEV_KEY, guest_id, name])
     page.goto(public + "dev/?t=10:00")
     notice = page.get_by_role("dialog", name="친밀도가 올랐어요!")
     def saved():
         return page.evaluate("key=>JSON.parse(localStorage.getItem(key))", DEV_KEY)
 
     expect(notice).to_have_count(0)
+    scene = page.get_by_role("region", name="도도링의 친밀도 이야기")
+    expect(scene).to_have_count(0)
     page.clock.run_for(4000)
-    expect(page.locator("[data-arriving]")).to_be_visible()
     state = saved()
-    assert state["seen"]["도도링"] == 31 and state["affinity"]["dodoring"] == 1
+    assert state["seen"][name] == 31 and state["affinity"][guest_id] == 1
     assert state["guestWorld"]["items"] == {}
     expect(notice).to_have_count(0)
-    page.clock.run_for(11000)
+    if article:
+        expect(scene).to_be_visible()
+        expect(page.locator("[data-arriving]")).to_have_count(0)
+        actor = scene.locator(".opening-actor")
+        assert actor.evaluate("el => el.getBoundingClientRect().x > innerWidth * .85")
+        page.clock.run_for(4500)
+        bubble = actor.get_by_role("img", name="도도링 · 미소")
+        speech = scene.locator(".opening-speech")
+        line = speech.locator(".opening-line")
+        expect(line).to_have_text("주인님, 오늘 쓴 기사 좀 들어 보세요. ‘모험길 입구에 자리 잡은 우리 여관은…’")
+        expect(actor.locator(".guest-sprite")).to_have_attribute("data-sheet", re.compile(r"^img/guests/dodoring/front\.webp\?h=[0-9a-f]{8}$"))
+        expect(bubble).to_have_count(0)
+        speech.tap()
+        expect(line).to_have_text("어라? 또 ‘우리 여관’이라고 썼네요.")
+        page.reload()
+        expect(line).to_have_text("어라? 또 ‘우리 여관’이라고 썼네요.")
+        assert saved()["seen"][name] == 31 and saved()["openingCue"] == ""
+        for width, height in [(1280,800),(844,390),(390,844),(1000,750)]:
+            page.set_viewport_size({"width":width,"height":height})
+            page.clock.run_for(32)
+            expect(line).to_be_in_viewport()
+            assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+        if story_captures:
+            page.evaluate("document.fonts.ready")
+            page.screenshot(path=story_captures / "모량여관-도도링-우리여관-대사.png")
+        speech.tap()
+        expect(line).to_have_text("뭐, 저도 초기 투자자잖아요. 이대로 실어도 되죠?")
+        expect(bubble).to_have_count(0)
+        speech.tap()
+        expect(bubble).to_be_visible()
+        expect(speech).to_be_hidden()
+        expect(notice).to_have_count(0)
+        page.reload()
+        expect(bubble).to_be_visible()
+        assert saved()["affinity"][guest_id] == 1 and saved()["guestWorld"]["items"] == {}
+        if story_captures:
+            page.screenshot(path=story_captures / "모량여관-도도링-우리여관-미소.png")
+        page.clock.run_for(1400)
+    else:
+        expect(page.locator("[data-arriving]")).to_be_visible()
+        page.clock.run_for(11000)
     if authored:
         scene = page.get_by_role("dialog", name="검사용 만남")
         expect(scene.get_by_text("검사용 대사")).to_be_visible()
         expect(notice).to_have_count(0)
         page.reload()
         expect(scene).to_be_visible()
-        assert saved()["affinity"]["dodoring"] == 1
+        assert saved()["affinity"][guest_id] == 1
         scene.get_by_role("button", name="다음").press("Enter")
     expect(notice.get_by_text("31번째 방문")).to_be_visible()
     expect(notice.get_by_role("img", name="친밀도 2 / 5")).to_be_visible()
     expect(notice.get_by_text("이제 모험에서 얻은 전리품을 가끔 나눠 줘요.")).to_be_visible()
     expect(notice.get_by_text("진화", exact=False)).to_have_count(0)
     items = {"pebble": 1, "twig": 1} if authored else {"twig": 1}
-    assert saved()["affinity"]["dodoring"] == 2 and saved()["guestWorld"]["items"] == items
+    assert saved()["affinity"][guest_id] == 2 and saved()["guestWorld"]["items"] == items
+    if article:
+        state = saved()
+        assert state["seen"][name] == 31 and state["gold"] == 185 and state["dodoringLetter"] == "read"
+        assert state["guestJournals"][guest_id]["known"].count("affinity:2") == 1
     expect(page.locator("#upgrade-guide")).to_be_hidden()
     confirm = notice.get_by_role("button", name="확인")
     expect(confirm).to_be_focused()
@@ -194,6 +242,8 @@ def check_affinity_return(browser, public, *, authored=False, capture=None):
     if capture:
         page.evaluate("document.fonts.ready")
         page.screenshot(path=capture)
+    if story_captures:
+        page.screenshot(path=story_captures / "모량여관-도도링-우리여관-친밀도.png")
     if not authored:
         for width, height in [(1280,800), (844,390), (390,844)]:
             page.set_viewport_size({"width":width,"height":height})
@@ -211,9 +261,26 @@ def check_affinity_return(browser, public, *, authored=False, capture=None):
         confirm.tap()
     expect(page.locator("#upgrade-guide")).to_have_attribute("data-step", "bag")
     assert saved()["affinityNotices"] == []
-    assert ("affinity:2" in saved()["guestJournals"]["dodoring"]["known"]) == authored
+    assert ("affinity:2" in saved()["guestJournals"][guest_id]["known"]) == (authored or article)
     page.reload()
     expect(notice).to_have_count(0)
+    if article:
+        page.locator('#tabs [data-tab="bag"]').tap()
+        lesson = page.get_by_role("dialog", name="아이템 안내")
+        lesson.get_by_role("button", name="넘기기 ›").tap()
+        lesson.get_by_role("button", name="확인").tap()
+        page.locator('#tabs [data-tab="guide"]').tap()
+        page.get_by_role("button", name="손님", exact=True).tap()
+        page.get_by_role("button", name="도도링 상세 도감 열기").tap()
+        page.get_by_role("button", name="인연 기록").tap()
+        entry = page.locator(".book-bond-events dd")
+        expect(entry).to_have_count(1)
+        expect(entry).to_contain_text("우리 여관")
+        expect(entry.locator("small")).to_have_text([
+            "주인님, 오늘 쓴 기사 좀 들어 보세요. ‘모험길 입구에 자리 잡은 우리 여관은…’",
+            "어라? 또 ‘우리 여관’이라고 썼네요.",
+            "뭐, 저도 초기 투자자잖아요. 이대로 실어도 되죠?",
+        ])
     ctx.close()
 
 
@@ -280,6 +347,7 @@ def check_return_and_backup(browser, public):
             page.get_by_role("dialog", name="마을 게시판 건설 완료!").get_by_role("button", name="확인").click()
             expect(scene).to_be_visible()
             scene.get_by_role("button", name="장면 건너뛰기", exact=True).click()
+            page.get_by_role("alertdialog").get_by_role("button", name="건너뛰기", exact=True).click()
             notice = page.get_by_role("dialog")
             expect(notice.get_by_role("heading", name="해바", exact=True)).to_be_visible()
             notice.get_by_role("button", name="확인").click()
@@ -295,7 +363,7 @@ def check_return_and_backup(browser, public):
             assert progress["t"] == minutes * 60000
             assert progress["boardBuildEnd"] - progress["t"] == (60 - minutes) * 60000
         else:
-            assert 60 * 60000 <= progress["t"] < minutes * 60000
+            assert progress["t"] == minutes * 60000 and progress["awayBacklog"]["ms"] == 0
             assert progress["guestJournals"]["haeba"]["trip"]["leftMs"] > 0
         page.reload()
         expect(page.locator(".room-count b")).to_have_text("2 / 2")
@@ -345,6 +413,7 @@ def check_return_and_backup(browser, public):
         restored = open_at(target, when)
         restored.goto(dev)
         restored.get_by_role("button", name="튜토리얼 건너뛰기").click()
+        restored.get_by_role("alertdialog").get_by_role("button", name="건너뛰기", exact=True).click()
         restored.locator("[data-tab=settings]").click()
         restored.locator("#import").fill(code)
         restored.get_by_role("button", name="코드로 불러오기").click()
@@ -387,6 +456,7 @@ def check_offline_build_notices(browser, public):
             confirm.press("Enter")
         expect(scene).to_be_visible()
         scene.get_by_role("button", name="장면 건너뛰기", exact=True).click()
+        page.get_by_role("alertdialog").get_by_role("button", name="건너뛰기", exact=True).click()
         expect(dialog.get_by_role("heading", name=guest, exact=True)).to_be_visible()
         dialog.get_by_role("button", name="확인").click()
         page.reload()
@@ -419,7 +489,7 @@ def check_return_settlements(browser, public):
         if gift:
             away = 2*minute
             saved["nextGuest"] = 90_000
-            saved["guestJournals"] = {"dodoring": {"items": {"twig": 1}, "trip": {
+            saved["guestJournals"] = {"dodoring": {"known": ["affinity:2"], "items": {"twig": 1}, "trip": {
                 "id": "observe-ants", "name": "개미 관찰하기", "durationMs": 15*minute, "leftMs": 0,
                 "items": {"twig": 1}, "itemGrades": {"twig": "일반"},
             }}}
@@ -464,6 +534,7 @@ if __name__ == "__main__":
         check_affinity_notice(browser, public)
         for authored in (False, True):
             check_affinity_return(browser, public, authored=authored)
+        check_affinity_return(browser, public, article=True)
         check_inn_focus(browser, public)
         check_return_and_backup(browser, public)
         check_offline_build_notices(browser, public)
