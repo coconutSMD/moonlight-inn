@@ -505,33 +505,77 @@ button.back{width:100%;height:100%}
 .notice-paper article+article{margin-top:14px;padding-top:14px;border-top:1px solid #bca076}
 .notice-paper h3{margin-bottom:5px;font:24px/1.3 SignHeading,sans-serif;color:#48321e}
 .notice-paper p{text-wrap:pretty}
-.merchant-shop{min-height:0;overflow:auto;padding:clamp(10px,2.6vw,24px);font-family:Paperlogy,sans-serif}
-.merchant-counter{display:flex;align-items:center;gap:12px;margin-bottom:14px;border-bottom:1px solid #856343;padding:0 2px 10px}
-.merchant-face{width:clamp(44px,9vw,72px);image-rendering:pixelated}
-.merchant-counter h3{font:clamp(23px,4vw,31px)/1.2 SignHeading,sans-serif;color:#ffe5ad}
-.merchant-counter h3 span{font:600 16px Paperlogy,sans-serif;color:#f1be70}
-.merchant-growth{flex:1;max-width:230px;min-width:0}
-.merchant-xp-label{display:flex;justify-content:space-between;align-items:baseline;gap:6px;margin-top:4px;color:#ebd6b2;font-size:13px}
+#layer .sheet:has(.merchant-shop){width:min(100%,980px,calc(173dvh - 38px));max-width:none;border:0;border-radius:0;background:none;box-shadow:none}
+.merchant-shop{container-type:inline-size;font-family:Paperlogy,sans-serif;image-rendering:pixelated}
+.merchant-counter{position:relative;min-height:max(62px,11.4cqi);display:flex;align-items:flex-end;padding:0 max(48px,7.2%) 1% 24%}
+.merchant-face{position:absolute;z-index:1;left:2.7%;bottom:-2.47cqi;width:20.58%;height:auto}
+.merchant-ledger{display:flex;align-items:center;gap:clamp(10px,2cqi,22px);width:min(100%,350px);padding:5px clamp(8px,1.7cqi,18px);
+  border:1px solid #aa8355;border-radius:3px;background:#34241ded;box-shadow:inset 0 0 0 2px #4c3526,0 2px 0 #21160f}
+.merchant-counter h3{font:clamp(17px,2.6cqi,26px)/1.1 SignHeading,sans-serif;color:#ffe5ad}
+.merchant-counter h3 span{font:600 clamp(12px,1.6cqi,16px) Paperlogy,sans-serif;color:#f1be70}
+.merchant-growth{flex:1;min-width:0}
+.merchant-xp-label{display:flex;justify-content:space-between;align-items:baseline;gap:4px;color:#ebd6b2;font-size:clamp(11px,1.4cqi,14px)}
 .merchant-xp-label b{color:#ffe4a4;font-variant-numeric:tabular-nums}
-.merchant-xp-track{height:10px;margin-top:3px;padding:1px;overflow:hidden;background:#2e2118;border:1px solid #ad8951;box-shadow:inset 0 1px 2px #130d09}
+.merchant-xp-track{height:8px;margin-top:1px;padding:1px;overflow:hidden;background:#2e2118;border:1px solid #ad8951;box-shadow:inset 0 1px 2px #130d09}
 .merchant-xp-fill{display:block;height:100%;transform:scaleX(var(--xp-fill,0));transform-origin:left;background:linear-gradient(#ffdf8c,#e5a444 55%,#bf7c31);box-shadow:inset 0 1px #ffe6ab}
 @media(prefers-reduced-motion:no-preference){.merchant-xp-fill{transition:transform .32s ease-out}}
-.merchant-discount{color:#f5c46f;font-size:13px}
-.merchant-purse{margin-left:auto;text-align:right;color:#dfccae;font-size:13px}
-.merchant-purse b{display:flex;align-items:center;justify-content:end;gap:4px;color:#ffde93;font-size:20px}
-.merchant-shop svg{width:17px;height:17px;flex:none}
-.merchant-shelf{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,125px),1fr));gap:clamp(5px,1.4vw,12px)}
-.merchant-card{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 5px 5px;color:#432817;
-  border:3px double #946c41;background:#f0dfb5 url(img/guestbook/paper.webp) center/300px;box-shadow:0 3px 0 #26180f;text-align:center}
-.merchant-item-art{position:relative;width:clamp(56px,9vw,82px);aspect-ratio:1}
-.merchant-item-art img{width:100%;height:100%;object-fit:contain;image-rendering:pixelated}
-.merchant-item-art b{position:absolute;right:-5px;bottom:0;padding:1px 5px;background:#50351f;color:#ffeaac;border:1px solid #b08b55;font-size:13px}
-.merchant-card h3{margin:1px 0 4px;font:clamp(17px,2.4vw,23px)/1.16 SignHeading,sans-serif}
-.merchant-card button{display:flex;align-items:center;justify-content:center;gap:4px;min-height:44px;width:100%;margin-top:auto;padding:4px 2px;
-  border:1px solid #74532e;background:#4e3424;color:#ffedbf;font:600 clamp(12px,1.6vw,15px) Paperlogy,sans-serif}
-.merchant-card button:disabled{opacity:.68}.merchant-card button[data-sold]{background:#d2bf96;color:#514434}
-@media(max-width:520px){.merchant-shelf{grid-template-columns:repeat(3,minmax(0,1fr))}.merchant-shelf:has(>.merchant-card:nth-child(4)){grid-template-columns:repeat(2,minmax(0,1fr))}.merchant-counter{gap:6px}.merchant-purse b{font-size:16px}}
-@media(orientation:landscape) and (max-height:490px){.merchant-shop{padding:8px 14px 12px}.merchant-counter{padding-bottom:4px;margin-bottom:7px}.merchant-face{width:44px}.merchant-item-art{width:47px}}
+.merchant-purse{flex:none;border-left:1px solid #876848;padding-left:clamp(7px,1.5cqi,16px);text-align:right;color:#dfccae;font-size:clamp(11px,1.45cqi,14px)}
+.merchant-purse b{display:flex;align-items:center;justify-content:end;gap:4px;color:#ffde93;font-size:clamp(14px,2cqi,21px);line-height:1.2}
+.merchant-discount{color:#f5c46f;font-size:12px}
+.merchant-coin{display:inline-block;flex:none;width:1em;height:1em;background:url(img/merchant-shop/coin-24px.webp) center/contain no-repeat}
+.merchant-close{position:absolute;z-index:2;right:2%;bottom:-1.4cqi;width:max(44px,5cqi);height:max(44px,5cqi);background:url(img/merchant-shop/close-normal.webp) center/contain no-repeat}
+.merchant-close:active{background-image:url(img/merchant-shop/close-pressed.webp)}
+.merchant-frame{display:grid;grid-template-columns:minmax(0,1.86fr) minmax(0,1fr);gap:1.2%;
+  border:solid transparent;border-width:1.95cqi 2.34cqi 2.35cqi 2.08cqi;border-image:url(img/merchant-shop/main-frame.webp) 15 18 18 16 fill / 1 / 0 stretch}
+.merchant-shelf{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-content:center;justify-items:center;align-items:center;gap:2cqi 1cqi;
+  min-width:0;aspect-ratio:471/322;padding:3cqi 3.6cqi;background:url(img/merchant-shop/display.webp) center/100% 100% no-repeat}
+.merchant-offer{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:44px;width:100%;color:#46311f;font:600 clamp(13px,1.8cqi,20px)/1.1 Paperlogy,sans-serif}
+.merchant-offer:nth-child(3n+2){transform:translateY(-2.6cqi)}
+.merchant-offer:nth-child(3n+1){transform:translateY(.9cqi)}
+.merchant-item-art{position:relative;width:min(100%,12.6cqi);aspect-ratio:1;display:grid;place-items:center;background:url(img/merchant-shop/lantern-shadow.webp) center 91%/62% 10% no-repeat}
+.merchant-item-art img,.merchant-medallion img{width:84%;height:84%;object-fit:contain}
+.merchant-offer[aria-pressed="true"] .merchant-item-art::after{content:"";position:absolute;inset:0;background:url(img/merchant-shop/selection-corners.webp) center/100% 100% no-repeat}
+.merchant-offer[data-sold] .merchant-item-art img{opacity:.55}
+.merchant-tag{position:relative;display:grid;align-content:center;justify-items:center;gap:1px;width:min(100%,14.8cqi);min-height:max(36px,5.1cqi);padding:3px 4px;
+  background:url(img/merchant-shop/price-tag-normal.webp) center/100% 100% no-repeat}
+.merchant-tag::before{content:"";position:absolute;bottom:89%;left:7%;width:26%;aspect-ratio:30/28;background:url(img/merchant-shop/lantern-cord.webp) center/contain no-repeat;pointer-events:none}
+.merchant-offer[aria-pressed="true"] .merchant-tag{background-image:url(img/merchant-shop/price-tag-selected.webp)}
+.merchant-tag-name{display:flex;align-items:baseline;justify-content:center;gap:.25em;flex-wrap:wrap}
+.merchant-tag strong{font-family:SignHeading,sans-serif;font-weight:400}
+.merchant-tag-name span{font-size:.75em;font-variant-numeric:tabular-nums}
+.merchant-tag small{display:flex;align-items:center;gap:3px;font-size:clamp(11px,1.4cqi,15px)}
+.merchant-detail{min-width:0;display:flex;flex-direction:column;justify-content:space-between;gap:.7cqi;padding:2cqi 2.75cqi 2.2cqi;color:#4b3120;
+  background:url(img/merchant-shop/detail-parchment.webp) center/100% 100% no-repeat}
+.merchant-detail[hidden]{display:none}
+.merchant-product{display:grid;justify-items:center;align-content:center;gap:.6cqi;flex:1;text-align:center}
+.merchant-medallion{width:clamp(48px,13.6cqi,140px);aspect-ratio:107/91;display:grid;place-items:center;background:url(img/merchant-shop/item-medallion.webp) center/contain no-repeat}
+.merchant-medallion img{width:65%;height:82%}
+.merchant-product h3{font:clamp(19px,3.1cqi,32px)/1.2 SignHeading,sans-serif}
+.merchant-units{font-size:clamp(13px,1.7cqi,17px)}
+.merchant-remaining{display:flex;align-items:center;justify-content:space-between;padding:1.2cqi 0 .6cqi;gap:5px;background:url(img/merchant-shop/detail-divider.webp) center top/100% auto no-repeat;font-size:clamp(12px,1.6cqi,17px)}
+.merchant-buy{display:flex;justify-content:space-evenly;align-items:center;min-height:max(44px,5.3cqi);width:100%;padding:3px 5%;color:#4b3019;
+  background:url(img/merchant-shop/buy-normal.webp) center/100% 100% no-repeat;font:clamp(16px,2.25cqi,24px)/1 SignHeading,sans-serif}
+.merchant-buy:active:enabled{background-image:url(img/merchant-shop/buy-pressed.webp)}
+.merchant-buy:disabled{background-image:url(img/merchant-shop/buy-disabled.webp);color:#544839;opacity:1}
+.merchant-total{display:flex;align-items:center;justify-content:center;gap:4px;border-left:1px solid #825e3d80;padding-left:7%;font:700 clamp(13px,1.85cqi,20px)/1 Paperlogy,sans-serif}
+.merchant-shop button:focus-visible{outline:2px solid #fff0ab;outline-offset:1px}
+@media(orientation:landscape) and (max-height:440px){
+  #layer.inn-dialog:has(.merchant-shop){padding-block:max(5px,env(safe-area-inset-top)) max(5px,env(safe-area-inset-bottom))}
+  .merchant-counter{min-height:max(54px,11.4cqi)}
+}
+@media(orientation:portrait) and (max-width:600px){
+  .merchant-counter{min-height:max(70px,12cqi)}
+  .merchant-ledger{gap:5px;padding:5px 8px}
+  .merchant-frame{grid-template-columns:minmax(0,1fr);gap:6px;border-width:9px 10px 11px}
+  .merchant-shelf{aspect-ratio:1.92;padding:6% 7%;column-gap:3%}
+  .merchant-item-art{width:min(100%,18cqi)}
+  .merchant-tag{width:100%;min-height:max(37px,9cqi)}
+  .merchant-detail{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:5px 4%;padding:12px 6%}
+  .merchant-product{grid-row:span 2;gap:1px}
+  .merchant-medallion{width:clamp(49px,15cqi,76px)}
+  .merchant-remaining{align-self:end;background:none;padding:0 0 4px}
+  .merchant-buy{align-self:start}
+}
 .lesson-guide .sheet{display:flex;flex-direction:column;gap:0}
 .lesson-guide header{flex:none;justify-content:center;padding:3px 8px 9px;background:none;box-shadow:none;text-align:center}
 .lesson-guide header h2{font-size:clamp(22px,4vw,31px)}
@@ -719,7 +763,7 @@ body.page #view.reading{
 .guestbook button{min-height:44px}
 .guestbook button:focus-visible{outline:3px solid #d69b52;outline-offset:2px}
 .guestbook button:disabled{cursor:default}
-.book-symbols,.book-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.book-symbols,.book-sr,#merchant-shop-title{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .book-icon{width:1.1em;height:1.1em;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 .book-mast,.book-brand,.book-pager,.book-flip,.book-counter,.book-page-head,.book-folio,.book-rating,.book-mark{display:flex;align-items:center}
 .book-mast{
@@ -3714,26 +3758,48 @@ function merchantShelf(shop){
   const goods=merchantGoods(shop.stockLevel);
   return shop.stock.map(id=>{
     const item=goods.get(id),price=merchantBundlePrice(item,shop.purchases),sold=shop.sold.includes(id);
-    return '<article class="merchant-card">'
-      +'<div class="merchant-item-art">'+itemIcon(id)+'<b>×'+MERCHANT.bundle+'</b></div><h3>'+esc(item.name)+'</h3>'
-      +'<button type="button" data-act="merchant-buy" data-id="'+esc(id)+'" data-price="'+price+'"'
-      +' aria-label="'+esc(item.name)+' '+MERCHANT.bundle+'개 '+(sold?'품절':fmt(price)+'골드에 구매')+'"'
-      +(sold?' data-sold':'')+(sold||state.gold<price?' disabled':'')+'>'
-      +(sold?'품절':ICO.gold+'<span>'+fmt(price)+'</span> 구매')+'</button></article>';
+    return '<button type="button" class="merchant-offer" data-act="merchant-select" data-id="'+esc(id)+'"'
+      +' aria-pressed="false" aria-controls="merchant-detail" aria-label="'+esc(item.name)+' '+MERCHANT.bundle+'개 묶음, '
+      +(sold?'품절':fmt(price)+'골드')+'"'+(sold?' data-sold':'')+'>'
+      +'<span class="merchant-item-art">'+itemIcon(id)+'</span><span class="merchant-tag"><span class="merchant-tag-name"><strong>'+esc(item.name)+'</strong><span>×'+MERCHANT.bundle+'</span></span>'
+      +'<small>'+(sold?'품절':'<i class="merchant-coin"></i>'+fmt(price))+'</small></span></button>';
   }).join('');
+}
+function selectMerchantItem(panel,id){
+  const shop=state.merchant,detail=panel.querySelector('.merchant-detail');
+  detail.hidden=!shop.stock.includes(id);
+  if(detail.hidden)return;
+  const item=merchantGoods(shop.stockLevel).get(id),price=merchantBundlePrice(item,shop.purchases),sold=shop.sold.includes(id);
+  for(const offer of panel.querySelectorAll('.merchant-offer'))offer.setAttribute('aria-pressed',offer.dataset.id===id);
+  detail.querySelector('.merchant-medallion').innerHTML=itemIcon(id);
+  detail.querySelector('h3').textContent=item.name;
+  detail.querySelector('[data-remaining]').textContent=(sold?0:1)+'묶음';
+  const buy=detail.querySelector('.merchant-buy');
+  buy.dataset.id=id;buy.dataset.price=price;
+  buy.disabled=sold||state.gold<price;
+  buy.toggleAttribute('data-sold',sold);
+  buy.setAttribute('aria-label',item.name+' '+MERCHANT.bundle+'개 '+(sold?'품절':fmt(price)+'골드에 구매'));
+  buy.querySelector('[data-buy-label]').textContent=sold?'품절':'구매하기';
+  buy.querySelector('[data-buy-price]').textContent=fmt(price);
 }
 function openMerchantShop(){
   const now=Date.now(),visit=merchantVisitStart(now);
   if(!ownsSession||!merchantCanTrade(state)||!visit)return;
   if(stockMerchant(state,visit))save(lastTick);
   if(state.merchant.visit!==visit)return;
-  openInfoPanel('merchant-shop-title','방랑 상인 상점','<div class="merchant-shop" data-visit="'+visit+'">'
-    +'<div class="merchant-counter"><img class="merchant-face" src="'+WORLD.guests.gangdam.front.src+'" alt="">'
-    +'<div class="merchant-growth"><h3>강담 <span data-merchant-level></span></h3>'
+  openModal('<div class="merchant-shop" data-visit="'+visit+'"><h2 id="merchant-shop-title">방랑 상인 상점</h2>'
+    +'<div class="merchant-counter"><img class="merchant-face" src="img/merchant-shop/gangdam.webp" alt="">'
+    +'<div class="merchant-ledger"><div class="merchant-growth"><h3>강담 <span data-merchant-level></span></h3>'
     +'<div class="merchant-xp-label">경험치 <b data-merchant-xp></b></div>'
     +'<div class="merchant-xp-track" role="progressbar" aria-label="강담 경험치" aria-valuemin="0"><i class="merchant-xp-fill"></i></div></div>'
-    +'<div class="merchant-purse">보유 골드<b>'+ICO.gold+'<span data-wallet></span></b><strong class="merchant-discount" hidden></strong></div></div>'
-    +'<div class="merchant-shelf"></div></div>');
+    +'<div class="merchant-purse">보유 골드<b><i class="merchant-coin"></i><span data-wallet></span></b><strong class="merchant-discount" hidden></strong></div></div>'
+    +'<button type="button" class="inn-close merchant-close" data-act="close" aria-label="닫기"></button></div>'
+    +'<div class="merchant-frame"><div class="merchant-shelf" role="group" aria-label="판매 품목"></div>'
+    +'<section id="merchant-detail" class="merchant-detail" aria-labelledby="merchant-product-name" hidden>'
+    +'<div class="merchant-product"><div class="merchant-medallion"></div><h3 id="merchant-product-name"></h3><span class="merchant-units">'+MERCHANT.bundle+'개 묶음</span></div>'
+    +'<div class="merchant-remaining">남은 수량 <b data-remaining></b></div>'
+    +'<button type="button" class="merchant-buy" data-act="merchant-buy" disabled><span data-buy-label></span>'
+    +'<span class="merchant-total"><i class="merchant-coin"></i><b data-buy-price></b></span></button></section></div></div>','merchant-shop-title');
   syncMerchantShop();
   $('#layer .inn-close').focus({preventScroll:true});
 }
@@ -3742,6 +3808,7 @@ function syncMerchantShop(){
   if(!panel)return;
   if(!merchantCanTrade(state)||merchantVisitStart(Date.now())!==Number(panel.dataset.visit)){closeModal();return;}
   const shop=state.merchant;
+  const buy=panel.querySelector('.merchant-buy');
   if(panel.dataset.purchases!==String(shop.purchases)){
     const level=merchantLevel(shop.purchases),start=MERCHANT_LEVELS[level-1].purchases,next=MERCHANT_LEVELS[level];
     const goal=next?next.purchases-start:Math.max(1,start);
@@ -3760,12 +3827,13 @@ function syncMerchantShop(){
     const discount=merchantTerms(level).discount,badge=panel.querySelector('.merchant-discount');
     badge.hidden=!discount;badge.textContent=discount?discount+'% 할인':'';
     panel.querySelector('.merchant-shelf').innerHTML=merchantShelf(shop);
+    const middle=shop.stock[Math.floor(shop.stock.length/2)];
+    const initial=shop.sold.includes(middle)?shop.stock.find(id=>!shop.sold.includes(id))||middle:middle;
+    selectMerchantItem(panel,shop.stock.includes(buy.dataset.id)?buy.dataset.id:initial);
     panel.dataset.purchases=shop.purchases;
   }
   panel.querySelector('[data-wallet]').textContent=fmt(state.gold);
-  for(const button of panel.querySelectorAll('[data-price]')){
-    button.disabled=button.hasAttribute('data-sold')||state.gold<Number(button.dataset.price);
-  }
+  buy.disabled=!buy.dataset.id||buy.hasAttribute('data-sold')||state.gold<Number(buy.dataset.price);
 }
 function openBoardConstruction(){
   const action=state.boardBuildEnd
@@ -5014,11 +5082,12 @@ document.addEventListener('click',function(e){
    case 'village-board':
    case 'board-back':openVillageBoard();break;
    case 'merchant-shop':openMerchantShop();break;
+   case 'merchant-select':selectMerchantItem(b.closest('.merchant-shop'),id);break;
    case 'merchant-buy':{
      const panel=b.closest('.merchant-shop');
      if(panel&&ownsSession&&buyMerchantBundle(id,Number(panel.dataset.visit),Date.now())){
        save(lastTick);updateDyn();
-       ($('#layer [data-act="merchant-buy"]:not(:disabled)')||$('#layer .inn-close'))?.focus({preventScroll:true});
+       panel.querySelector('.merchant-offer[aria-pressed="true"]')?.focus({preventScroll:true});
      }else syncMerchantShop();
      break;}
    case 'hot-spring':openHotSpring();break;
