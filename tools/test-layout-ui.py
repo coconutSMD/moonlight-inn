@@ -709,8 +709,7 @@ def check_preference_guide(page):
     page.locator('[data-tab=guide]').tap()
     page.get_by_role("button", name="손님", exact=True).tap()
     page.get_by_role("button", name="해바 상세 도감 열기").tap()
-    expect(page.locator(".book-tastes")).to_contain_text("온천")
-    expect(page.locator(".book-tastes dd > span")).to_have_count(1)
+    expect(page.locator(".book-tastes dd > span")).to_have_text(["온천"])
     expect(page.locator(".book-tastes dd").first).to_be_empty()
     page.locator('[data-tab=inn]').tap()
 

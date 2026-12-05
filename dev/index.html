@@ -726,7 +726,7 @@ body.page #view.reading{
 .book-facts>div{display:grid;grid-template-columns:minmax(5.5em,30%) minmax(0,1fr);gap:0 8px;padding:.45em 0;border-bottom:1px dotted #b69b75}
 .book-facts dt,.book-bond-events h3{color:#64482d;font-weight:700;font-family:var(--book-serif)}
 .book-facts dd{margin:0;word-break:break-all}
-.book-facts small,.book-tastes small{display:block;font-size:.82em;color:#795c40}
+.book-facts small{display:block;font-size:.82em;color:#795c40}
 .book-bond-events{margin-top:14px}
 .book-bond-events h3{margin:0 0 2px;font-size:clamp(15px,4cqi,18px)}
 .book-bond-events .book-facts>div{padding:.24em 0}
@@ -1358,7 +1358,6 @@ const GUESTS=[
   stayActivities:[...STAY_ACTIVITIES,'렌치 닦는 중','나사 조이는 중','부품 정리 중'],
   lodging:{level:1,weight:1,tier:0,food:0}},
  {id:'haeba',number:3,name:'해바',village:'네이처 마을',occupation:'정원사',adventureRank:'F',likes:['guest:puru'],dislikes:['service:hot-spring'],
-  preferenceDiscoveries:{'service:hot-spring':{text:'첫 온천욕'}},
   guide:{intro:'새로운 씨앗을 찾아 모험길을 다니는 정원사. 모은 씨앗을 재배해 판매한다.',unlock:'마을 게시판을 완공한 뒤 찾아오는 해바를 만난다.'},
   stayActivities:[...STAY_ACTIVITIES,'씨앗 봉투에 이름 적는 중','물뿌리개 닦는 중','오늘 주운 씨앗을 분류하는 중'],
   firstVisitWhen:s=>s.boardBuilt,lodging:{level:2,weight:1,tier:0,food:0}},
@@ -1367,7 +1366,7 @@ const GUESTS=[
   stayActivities:[...STAY_ACTIVITIES,'뿌리에 묻은 흙을 터는 중','약초 다발을 묶는 중','잎을 비벼 향을 맡는 중','수첩에 잎맥을 그리는 중'],
   firstVisitWhen:s=>s.inn>=2,firstVisitLodges:true,lodging:{level:2,weight:1,tier:0,food:0}},
  {id:'dor',number:5,name:'도르',village:'네이처 마을',occupation:'베테랑 공사 인부',adventureRank:'F',
-  likes:['guest:bami','service:hot-spring'],preferenceDiscoveries:{'service:hot-spring':{text:'첫 온천욕'}},
+  likes:['guest:bami','service:hot-spring'],
   guide:{intro:'네이처 마을의 공사를 대부분 맡아 온 베테랑 인부. 웬만한 건 제 손으로 뚝딱 만든다.',unlock:'여관 3레벨부터 온천 자리에 찾아오는 도르를 만난다.'},
   stayActivities:[...STAY_ACTIVITIES,'장갑에 낀 돌가루를 터는 중','끌 끝을 다듬는 중','디딤돌을 몇 개 놓을지 세는 중'],
   firstVisitWhen:s=>s.inn>=3,lodging:{level:3,weight:1,tier:0,food:0}}
@@ -3810,9 +3809,7 @@ function bookGuestNotes(guest){
     const cells=(keys||[]).slice(0,TASTE_SLOTS).filter(key=>journal.known.includes(key)).map(key=>{
       const [kind,id]=key.split(':');
       const target=(kind==='guest'?GUESTS:[LODGING_SERVICE,...INN_SERVICES]).find(item=>item.id===id);
-      if(!target)return '';
-      const condition=guest.preferenceDiscoveries?.[key]?.text||(kind==='guest'?'여관에서 만남':'서비스 이용');
-      return '<span>'+esc(target.name)+'<small>'+esc(condition)+'</small></span>';
+      return target?'<span>'+esc(target.name)+'</span>':'';
     });
     return '<div><dt>'+label+'</dt><dd>'+cells.join('')+'</dd></div>';
   }
