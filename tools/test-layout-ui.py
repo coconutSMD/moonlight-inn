@@ -19,6 +19,39 @@ def asset_url(path):
     return re.compile("^" + re.escape(path) + r"\?h=[0-9a-f]{8}$")
 
 
+def check_innkeeper_sign(browser, url):
+    ctx = browser.new_context(has_touch=True, is_mobile=True, locale="ko-KR")
+    page = ctx.new_page()
+    page.goto(url + "manifest.webmanifest")
+    page.evaluate("""() => localStorage.setItem('moonlight-inn-v1', JSON.stringify({
+        v:1, season:1, inn:1, heroes:{}, parties:[], openingCue:'', dodoringLetter:'staying',
+        discovered:['dodoring'], guestWorld:{introduced:['dodoring']}, nextGuest:1e9, lastSeen:Date.now()
+    }))""")
+    page.goto(url)
+    form = page.locator("form[data-innkeeper]")
+    field = form.get_by_role("textbox", name="주인장")
+    sign = form.get_by_role("button", name="서명하기")
+    expect(sign).to_be_disabled()
+    nickname = "가나다라마바사아자차"
+    field.fill(nickname)
+    page.evaluate("document.fonts.ready")
+    for width, height in [(1280, 960), (844, 390), (390, 844), (320, 568)]:
+        page.set_viewport_size({"width": width, "height": height})
+        assert form.evaluate("""paper => {
+            const bounds = paper.getBoundingClientRect();
+            return [...paper.querySelectorAll('input, button')].every(control => {
+                const r = control.getBoundingClientRect();
+                return r.left >= bounds.left + 16 && r.right <= bounds.right - 16 && r.height >= 44;
+            });
+        }"""), (width, height)
+    sign.tap()
+    expect(form).to_have_count(0)
+    page.reload()
+    expect(form).to_have_count(0)
+    assert page.evaluate("JSON.parse(localStorage.getItem('moonlight-inn-v1')).innkeeper") == nickname
+    ctx.close()
+
+
 def check_touch_interactions(page):
     text = page.locator(".book-intro p").first
     text.scroll_into_view_if_needed()
@@ -1047,6 +1080,7 @@ if __name__ == "__main__":
         Thread(target=server.serve_forever, daemon=True).start()
         browser = pw.chromium.launch(executable_path=shutil.which("chromium"))
         url = f"http://127.0.0.1:{server.server_port}/"
+        check_innkeeper_sign(browser, url)
         check(browser, url)
         check_first_item(browser, url)
         check_haeba_debut(browser, url)
