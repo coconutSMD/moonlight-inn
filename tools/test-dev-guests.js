@@ -1567,10 +1567,15 @@ delete restoredBuildings.buildNotices;
 assert.deepEqual(load(restoredBuildings).buildNotices, []);
 
 // Round the whole room stay once and collect only at checkout, even across reloads.
-const durationRollFor = (minutes, level) => (minutes - 60 + .5) / (level === 3 ? 181 : 121);
+function durationRollFor(minutes, level) {
+  const maxMinutes = level <= 2 ? 180 : 240;
+  return (minutes - 60 + .5) / (maxMinutes - 60 + 1);
+}
 for (const [level, minutes, bill] of [[1, 60, 30], [1, 61, 35], [1, 67, 35], [1, 70, 35],
-  [1, 71, 40], [1, 180, 90], [2, 67, 42], [2, 180, 108], [3, 187, 133], [3, 240, 168]]) {
+  [1, 71, 40], [1, 180, 90], [2, 67, 42], [2, 180, 108], [3, 187, 133], [3, 240, 168],
+  [4, 60, 48], [4, 67, 56], [4, 240, 192]]) {
   let s = hotel(level);
+  if (level === 4) s.guestWorld.merchantGuide = 'read';
   const stay = lodge(s, dodoring, durationRollFor(minutes, level));
   assert.equal(stay.total, minutes * minute);
   game.advance(stay.total - 1, true);

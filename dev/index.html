@@ -3677,10 +3677,11 @@ function innUpgradeContent(){
   const unlocks=nextUnlocks(next);
   const list=items=>items.length?'<ul class="plain">'+items.map(t=>'<li>'+esc(t)+'</li>').join('')+'</ul>':'';
   const action=' data-act="upgrade"'+(canUpgrade()?'':' disabled');
-  const hourlyRate=roomRate(L)*60/BILLING_MINUTES,nextHourlyRate=roomRate(next)*60/BILLING_MINUTES;
+  const rate=roomRate(L),nextRate=roomRate(next),blocksPerHour=60/BILLING_MINUTES;
   const stay=innStayLabel(L),nextStay=innStayLabel(next);
   return '<dl class="inn-details">'+(roomCap()!==roomCap(next)?'<div><dt>객실</dt><dd>'+roomCap()+'개 → <b>'+roomCap(next)+'개</b></dd></div>':'')
-   +(nextHourlyRate>hourlyRate?'<div><dt>시간당 요금 상승</dt><dd>'+hourlyRate+'골드 → <b>'+nextHourlyRate+'골드</b></dd></div>':'')
+   +(nextRate>rate?'<div><dt>'+BILLING_MINUTES+'분당 숙박비</dt><dd>'+rate+'골드 → <b>'+nextRate+'골드</b></dd></div>'
+     +'<div><dt>시간당 요금 상승</dt><dd>'+rate*blocksPerHour+'골드 → <b>'+nextRate*blocksPerHour+'골드</b></dd></div>':'')
    +(stay!==nextStay?'<div><dt>숙박 시간</dt><dd>'+stay+' → <b>'+nextStay+'</b></dd></div>':'')
    +(HEROES.length?'<div><dt>영웅 최대 레벨</dt><dd>'+heroCap()+(heroCap(next)>heroCap()?' → <b>'+heroCap(next)+'</b>':'')+'</dd></div>':'')+'</dl>'+list(unlocks)
    +'<div class="inn-bill">공사 비용 '+prices+(innBuildDuration(L)?'<span>소요 시간 '+formatElapsedTime(innBuildDuration(L))+'</span>':'')+'</div>'
@@ -3693,7 +3694,7 @@ function openInfoPanel(id,title,content){
 function openInnInfo(){
   const title=state.buildEnd?'공사 중':state.inn>=LAST_BUILDABLE_INN?'최고 레벨':(state.inn+1)+'레벨 업그레이드';
   const current='<div class="inn-portrait" aria-hidden="true"></div><div><div class="inn-name">모량여관 · '+state.inn+'레벨</div>'
-    +'<div class="inn-facts">숙박비 '+BILLING_MINUTES+'분당 '+roomRate()+'골드<br>숙박 시간 '+innStayLabel(state.inn)+(HEROES.length?'<br>영웅 최대 레벨 '+heroCap():'')+'</div></div>';
+    +'<div class="inn-facts">객실 '+roomCap()+'개<br>숙박비 '+BILLING_MINUTES+'분당 '+roomRate()+'골드<br>숙박 시간 '+innStayLabel(state.inn)+(HEROES.length?'<br>영웅 최대 레벨 '+heroCap():'')+'</div></div>';
   openInfoPanel('inn-panel-title','여관 정보','<div class="inn-columns"><div class="inn-current">'+current
     +'</div><section class="inn-next"><h3>'+title+'</h3>'+innUpgradeContent()+'</section></div>');
   updateInnPortrait();
