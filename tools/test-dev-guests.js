@@ -1857,6 +1857,7 @@ for(const visit of [30,31]){
   assert.equal(visits.seen[dodoring.name],visit);
   const gift=visit===31;
   assert.deepEqual(visits.guestWorld.items,gift?{twig:1}:{});
+  assert.deepEqual(visits.guestWorld.discoveredItems,gift?['twig']:[]);
   assert.equal(visits.guestWorld.bagUnlocked,gift);
   assert.equal(visits.guestWorld.itemGuide,gift?'bag':'');
   assert.equal(visits.guestWorld.relicsUnlocked,false);
@@ -1872,17 +1873,32 @@ assert.equal(load(visits).guestWorld.bagUnlocked,true);
 assert.equal(load(visits).guestWorld.itemGuide,'bag');
 delete visits.guestWorld.bagUnlocked;
 delete visits.guestWorld.itemGuide;
+delete visits.guestWorld.discoveredItems;
+delete visits.guestWorld.itemNames;
 assert.equal(load(visits).guestWorld.bagUnlocked,true);
 assert.equal(load(visits).guestWorld.itemGuide,'read');
+assert.deepEqual(load(visits).guestWorld.discoveredItems,['twig']);
 const oldInventory=hotel();
 delete oldInventory.guestWorld.bagUnlocked;
 oldInventory.guestWorld.items={gold:30,twig:0};
 oldInventory.guestJournals.dodoring.items={twig:2};
 assert.equal(load(oldInventory).guestWorld.bagUnlocked,false);
 assert.equal(load(oldInventory).guestWorld.itemGuide,'');
+assert.deepEqual(load(oldInventory).guestWorld.discoveredItems,[]);
+assert.equal(load({...oldInventory,guestWorld:{itemNames:'twig'}}).guestWorld.bagUnlocked,false);
 oldInventory.guestWorld.items.leaf=1;
 assert.equal(load(oldInventory).guestWorld.bagUnlocked,true);
 assert.equal(load(oldInventory).guestWorld.itemGuide,'read');
+assert.deepEqual(load(oldInventory).guestWorld.discoveredItems,['leaf']);
+// Paying for an existing spring also proves receipt if the old inventory and gift history are empty.
+for(const spring of [{hotSpringLevel:1},{hotSpringBuildEnd:60000}]){
+  const oldSpring=Object.assign(hotel(),{inn:3},spring);
+  delete oldSpring.guestWorld.discoveredItems;
+  const restored=load(oldSpring).guestWorld;
+  assert.deepEqual([...restored.discoveredItems].sort(),['pebble','twig']);
+  assert.deepEqual(restored.items,{});
+  assert.equal(restored.itemGuide,'read');
+}
 
 // Gold, zero items and relics never start the bag lesson. Later gifts preserve its progress.
 let firstItem=hotel();
@@ -1890,14 +1906,17 @@ game.givePlayerItem('gold','골드',30);
 game.givePlayerItem('twig','나뭇가지',0,'일반');
 assert.equal(firstItem.guestWorld.bagUnlocked,false);
 assert.equal(firstItem.guestWorld.itemGuide,'');
+assert.deepEqual(firstItem.guestWorld.discoveredItems,[]);
 game.givePlayerItem('twig','나뭇가지',1,'일반');
 assert.equal(firstItem.guestWorld.itemGuide,'bag');
+assert.deepEqual(firstItem.guestWorld.discoveredItems,['twig']);
 for(const page of ['bag','items','shop','read']){
   firstItem.guestWorld.itemGuide=page;
   game.givePlayerItem('leaf','나뭇잎',1,'일반');
   assert.equal(firstItem.guestWorld.itemGuide,page);
   firstItem=load(firstItem);
   assert.equal(firstItem.guestWorld.itemGuide,page);
+  assert.deepEqual(firstItem.guestWorld.discoveredItems,['twig','leaf']);
 }
 
 // Save upgrades restore exactly one relic per eligible guest; the same relic gains its stars.

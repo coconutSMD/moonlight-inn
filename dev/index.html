@@ -1364,6 +1364,8 @@ const LEATHER={id:'leather',name:'가죽'};
 const BONE={id:'bone',name:'뼈다귀'};
 const GRAVEL={id:'gravel',name:'자갈돌'};
 const ROPE={id:'rope',name:'밧줄'};
+const ITEM_CATALOG=new Map([TWIG,PEBBLE].map(item=>[item.id,item]));
+function itemName(id,recordedName){return recordedName||ITEM_CATALOG.get(id)?.name||RES_N[id]||id;}
 function fAdventure(id,name,rarity,loot){
   return {id,name,rank:'F',rarity,placeId:id,placeName:name,loot};
 }
@@ -1713,18 +1715,21 @@ function guestWorldFrom(saved){
     }
   }
   const items=itemCounts(saved?.items);
-  const itemNames=Object.fromEntries(Object.keys(items).filter(id=>typeof saved?.itemNames?.[id]==='string').map(id=>[id,saved.itemNames[id]]));
+  const names=saved?.itemNames;
+  const nameEntries=names&&typeof names==='object'&&!Array.isArray(names)?Object.entries(names):[];
+  const itemNames=Object.fromEntries(nameEntries.filter(([id,name])=>
+    id&&!(id in Object.prototype)&&typeof name==='string'&&name.trim()));
   const itemGrades=Object.fromEntries(Object.keys(items).map(id=>[id,previousItemGrade(saved||{},id)]).filter(([,grade])=>grade));
   const relics={};
   for(const {id} of GUESTS){
     if(countOf(saved?.relics?.[id]))relics[id]=Math.min(3,saved.relics[id]);
   }
-  const bagUnlocked=saved?.bagUnlocked===true||Object.keys(items).some(id=>id!=='gold');
+  const bagUnlocked=saved?.bagUnlocked===true;
   const relicsUnlocked=saved?.relicsUnlocked===true||Object.keys(relics).length>0;
   const preferenceGuide=['discovery','avoidance','read'].includes(saved?.preferenceGuide)?saved.preferenceGuide:'';
   const itemGuide=['bag','items','shop','read'].includes(saved?.itemGuide)?saved.itemGuide:'';
   return {waiting,introduced:savedKeys(saved?.introduced),unlocks:savedKeys(saved?.unlocks),invitations:savedKeys(saved?.invitations),
-    items,itemNames,itemGrades,relics,bagUnlocked,relicsUnlocked,preferenceGuide,itemGuide};
+    items,itemNames,itemGrades,discoveredItems:savedKeys(saved?.discoveredItems),relics,bagUnlocked,relicsUnlocked,preferenceGuide,itemGuide};
 }
 function hasMetGuest(s,guest){return s.guestWorld.introduced.includes(guest.id)&&s.discovered.includes(guest.id);}
 function occupiedRooms(s=state){return s.guests.filter(stay=>stay.kind!=='service').length;}
@@ -1909,9 +1914,9 @@ function givePlayerItem(id,name,amount,grade){
   if(!countOf(amount))return;
   const world=state.guestWorld;
   world.items[id]=(world.items[id]||0)+amount;
-  if(id!=='gold'&&!world.bagUnlocked){
-    world.bagUnlocked=true;
-    world.itemGuide='bag';
+  if(id!=='gold'){
+    if(!world.discoveredItems.includes(id))world.discoveredItems.push(id);
+    if(!world.bagUnlocked){world.bagUnlocked=true;world.itemGuide='bag';}
   }
   if(name)world.itemNames[id]=name;
   if(GUEST_RARITIES.has(grade))world.itemGrades[id]=grade;
@@ -2036,7 +2041,8 @@ function welcomeBack(guest,hearts){
   state.stats.adv++;
   const gift=chooseTripGift(trip,journal.items,hearts);
   if(gift){
-    const name=trip.itemNames?.[gift]||Object.values(adventure?.loot||{}).flat().find(item=>item.id===gift)?.name||RES_N[gift]||gift;
+    const loot=Object.values(adventure?.loot||{}).flat();
+    const name=itemName(gift,trip.itemNames?.[gift]||loot.find(item=>item.id===gift)?.name);
     journal.items[gift]--;
     givePlayerItem(gift,name,1,previousItemGrade(trip,gift));
     trip.gift=gift;
@@ -2075,7 +2081,7 @@ function formatTripReport(trip,renderLabel=text=>text,renderReport=(place,result
   const rewards=[];
   for(const [id,n] of Object.entries(trip.items)){
     if(id==='gold')continue;
-    const name=trip.itemNames?.[id]||RES_N[id]||(GUEST_RARITIES.has(id)?id+' 아이템':id);
+    const name=itemName(id,trip.itemNames?.[id]||(GUEST_RARITIES.has(id)?id+' 아이템':''));
     const label=gold&&n===1?name:name+' '+n.toLocaleString('ko-KR')+'개';
     rewards.push(renderLabel(label,id));
   }
@@ -2632,10 +2638,6 @@ function normalize(s){
   if(!s.guestWorld.preferenceGuide&&GUESTS.some(g=>s.guestJournals[g.id].known.some(key=>definedPreference(g,key)!=='neutral'))){
     s.guestWorld.preferenceGuide='discovery';
   }
-  // A past handover is also proof of acquisition in an older save with an empty bag.
-  if(!s.guestWorld.bagUnlocked)s.guestWorld.bagUnlocked=Object.values(s.guestJournals).some(j=>j.recent.some(trip=>trip.gift));
-  // An already-open bag in a save from before this lesson is not a new acquisition.
-  s.guestWorld.itemGuide=s.guestWorld.bagUnlocked?(s.guestWorld.itemGuide||'read'):'';
   if(oldOpeningComplete)s.guestWorld.introduced.push('dodoring');
   restoreVisitAffinity(s);
   // Older saves may still be on the second part of the quiet beat by the tent.
@@ -2657,6 +2659,15 @@ function normalize(s){
   s.hotSpringBuildEnd=s.inn>=3&&!s.hotSpringLevel&&Number.isFinite(s.hotSpringBuildEnd)&&s.hotSpringBuildEnd>0
     ?Math.min(s.hotSpringBuildEnd,s.t+SPRING_BUILD_MS):0;
   if(s.hotSpringBuildEnd&&s.hotSpringBuildEnd<=s.t){s.hotSpringLevel=1;s.hotSpringBuildEnd=0;}
+  // Old saves can prove receipt even after the last item was spent or its gift left the journal.
+  const world=s.guestWorld, acquired=[...world.discoveredItems,...Object.keys(world.items),...Object.keys(world.itemNames)];
+  for(const journal of Object.values(s.guestJournals)){
+    for(const trip of journal.recent)if(trip.gift)acquired.push(trip.gift);
+  }
+  if(s.hotSpringLevel||s.hotSpringBuildEnd)acquired.push(...SPRING_MATERIALS.map(item=>item.id));
+  world.discoveredItems=savedKeys(acquired).filter(id=>id!=='gold'&&!(id in Object.prototype));
+  if(world.discoveredItems.length)world.bagUnlocked=true;
+  world.itemGuide=world.bagUnlocked?(world.itemGuide||'read'):'';
   scheduleBamiDebut(s);
   if(!GUESTS.some(g=>g.id===s.newGuestNotice&&hasMetGuest(s,g)))s.newGuestNotice='';
   restoreDodoringLetter(s);
@@ -3220,7 +3231,7 @@ function buildingStock(k){return RES.includes(k)?state[k]:countOf(state.guestWor
 function buildingPrice(k,amount,name=RES_N[k]){
   const owned=buildingStock(k),availability=owned>=amount?'ok':'no';
   const have='<span data-have="'+k+'">'+fmt(owned)+'</span>';
-  return '<span class="inn-price '+availability+'" data-need="'+k+'" data-v="'+amount+'">'+(ICO[k]||ICO.item)
+  return '<span class="inn-price '+availability+'" data-need="'+k+'" data-v="'+amount+'">'+itemIcon(k)
     +name+' '+fmt(amount)+(RES.includes(k)?'':'개')+' <small>(보유 '+have+')</small></span>';
 }
 function innUpgradeContent(){
@@ -3502,7 +3513,7 @@ function viewBag(){
   const rewards=GUEST_ADVENTURES.flatMap(route=>Object.values(route.loot||{}).flat());
   const tiles=Object.entries(state.guestWorld.items).filter(([,count])=>count>0).map(([id,count])=>{
     const item=rewards.find(candidate=>candidate.id===id);
-    const name=state.guestWorld.itemNames[id]||item?.name||RES_N[id]||id,amount=count.toLocaleString('ko-KR');
+    const name=itemName(id,state.guestWorld.itemNames[id]||item?.name),amount=count.toLocaleString('ko-KR');
     const grade=state.guestWorld.itemGrades[id];
     return '<div class="bag-stack" title="'+esc(name+(grade?' ('+grade+')':'')+' '+amount+'개')+'">'+rewardLabel(name,id)
       +'<b class="bag-count">'+amount+'<span class="book-sr">개</span></b></div>';
@@ -3512,7 +3523,7 @@ function viewBag(){
 /* Guestbook navigation is local to the guide tab. Discoveries and ratings come from the save. */
 const GUIDE_SECTIONS={
   guests:{name:'손님',icon:'anonymous-guest'},
-  items:{name:'아이템',icon:'oakleaf-potion',entries:[]},
+  items:{name:'아이템',icon:'oakleaf-potion'},
   recipes:{name:'요리',icon:'wooden-cookbook',entries:[]}
 };
 const BOOKMARKS=[
@@ -3567,7 +3578,10 @@ function viewGuide(){
   const section=GUIDE_SECTIONS[guideSection];
   const heading=section?bookHeading(section.name+' 도감','guide-home','도감 선택으로 돌아가기'):bookHeading('모량여관 도감');
   if(section){
-    return catalogBoard(heading,section.name+' 그림',section.entries.map(item=>catalogImage(item.art,item.name)));
+    const tiles=guideSection==='items'
+      ?[...ITEM_CATALOG.values()].filter(item=>state.guestWorld.discoveredItems.includes(item.id)).map(item=>itemIcon(item.id,item.name))
+      :section.entries.map(item=>catalogImage(item.art,item.name));
+    return catalogBoard(heading,section.name+' 그림',tiles);
   }
   return '<section class="guestbook catalog-book" aria-labelledby="book-title">'+heading+bookBinding(guideChoices())+'</section>';
 }
@@ -3623,11 +3637,14 @@ function bookVillageInfo(name){
   const seal=village?'<span class="book-village-seal" style="--mark-color:'+village.color+'">'+bookIcon(village.icon)+'</span>':'';
   return '<div class="book-village" role="group" aria-label="출신 마을">'+seal+'<span>'+esc(name)+'</span></div>';
 }
+function itemIcon(id,alt=''){
+  if(ITEM_CATALOG.has(id))return '<img src="img/items/'+id+'.webp" alt="'+esc(alt)+'" draggable="false">';
+  return Object.hasOwn(ICO,id)?ICO[id]:ICO.item;
+}
 function rewardLabel(text,itemId){
   const label=esc(text);
   if(!itemId)return label;
-  const icon=Object.hasOwn(ICO,itemId)?ICO[itemId]:ICO.item;
-  return '<span class="book-reward"><span class="book-reward-icon" aria-hidden="true">'+icon+'</span>'
+  return '<span class="book-reward"><span class="book-reward-icon" aria-hidden="true">'+itemIcon(itemId)+'</span>'
     +'<span class="book-reward-label">'+label+'</span></span>';
 }
 function bookGuestNotes(guest){
@@ -3646,13 +3663,13 @@ function bookGuestNotes(guest){
   const records=journal.recent.map(trip=>formatTripReport(trip,rewardLabel,(place,result)=>
     '<li><strong>'+place+'</strong><small>'+formatTripTime(trip.durationMs)+'</small>'
     +(result?'<span class="book-trip-result">'+result+'</span>':'')
-    +(trip.gift?'<span class="book-trip-gift">받은 선물 · '+rewardLabel(trip.itemNames?.[trip.gift]||state.guestWorld.itemNames[trip.gift]||trip.gift,trip.gift)+' 1개</span>':'')+'</li>'));
+    +(trip.gift?'<span class="book-trip-gift">받은 선물 · '+rewardLabel(itemName(trip.gift,trip.itemNames?.[trip.gift]||state.guestWorld.itemNames[trip.gift]),trip.gift)+' 1개</span>':'')+'</li>'));
   return tastes+'<section class="book-travel"><h3>최근 행적지</h3><ol>'+records.join('')+'</ol></section>';
 }
 function eventDetails(event){
   if(!event)return '';
   const companion=GUESTS.find(g=>g.id===event.companion);
-  return [event.item?rewardLabel(event.item.name||event.item.id,event.item.id)+' '+(event.item.amount??1)+'개':null,
+  return [event.item?rewardLabel(itemName(event.item.id,event.item.name),event.item.id)+' '+(event.item.amount??1)+'개':null,
     companion?esc(companion.name)+' 동행':null,event.staffRequest?'직원 지원':null].filter(Boolean).join(' · ');
 }
 function relicName(guest){return guest.relic?.name||guest.name+'의 유물';}
@@ -4047,6 +4064,7 @@ function sigOf(){
   if(tab==='inn'){const c=innCost(state.inn);return [state.inn,occupiedRooms(),state.guests.map(g=>g.id).join(','),state.gold>=c.gold,state.wood>=c.wood,state.ore>=c.ore].join('|');}
   if(tab==='quest')return state.inn+'|'+state.parties.map(p=>[p.running,p.members.join(','),p.zone,p.auto,p.last?p.last.t:0].join(':')).join('|');
   if(tab==='guide'){
+    if(guideSection==='items')return 'items/'+JSON.stringify(state.guestWorld.discoveredItems);
     if(guideSection!=='guests')return 'guide/'+guideSection;
     const journal=book?state.guestJournals[book.guestId]:null;
     return JSON.stringify([state.discovered.map(id=>[id,state.guestLevels[id],state.evolution[id],state.affinity[id]]),journal?.known,journal?.recent]);
