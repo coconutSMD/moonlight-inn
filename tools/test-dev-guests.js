@@ -12,7 +12,7 @@ let queuedRolls = [];
 math.random = () => { draws++; return queuedRolls.length ? queuedRolls.shift() : roll; };
 const game = new Function('Math', logic + `
   return { GUESTS, GUEST_ADVENTURES, GUEST_ADVENTURE_RULES, GUEST_VISIT_RANK_WEIGHTS, GUEST_LEVEL_COSTS, INN_SERVICES, LODGING_SERVICE, HOT_SPRING, startHotSpringConstruction, formatTripReport, ATLAS_PLACES, visibleAtlasPlaces,
-    checkIn, spawnGuest, extraServiceChance, serviceMood, completeGuestIntroduction, startGuestTrip, occupiedRooms, upgradeInn, startBoardConstruction, DODORING_CARD_CUES, BAMI_CUES, HAEBA_CUES, PURU_CUES, finishGuestDebut, advance, formatElapsedTime, formatTripTime, activitiesFor, stayActivityAt,
+    checkIn, spawnGuest, extraServiceChance, serviceMood, completeGuestIntroduction, startGuestTrip, occupiedRooms, upgradeInn, startBoardConstruction, DODORING_CARD_CUES, BAMI_CUES, HAEBA_CUES, PURU_CUES, DOR_CUES, giveDorMaterials, finishGuestDebut, advance, formatElapsedTime, formatTripTime, activitiesFor, stayActivityAt,
     nextAffinityNotice, GUEST_AFFINITY, GIFT_GRADE_WEIGHTS, GUEST_RARITIES, chooseTripGift, givePlayerItem, completeAffinityEvent, discoverPreference, updateGuestGrowth,
     unreadEntry, markRead, ITEM_CATALOG, RECIPE_CATALOG,
     classifyReturns() { queueReadyReturns(state); },
@@ -27,6 +27,8 @@ const dor = game.GUESTS.find(g => g.id === 'dor');
 const initialGuestStats = { dodoring: 1, bami: 1, haeba: 1, puru: 1, dor: 1 };
 assert.equal(dor.number, 5);
 assert.equal(dor.name, '도르');
+assert.equal(dor.adventureRank, 'F');
+assert.equal(dor.lodging.weight, dodoring.lodging.weight);
 assert.equal(puru.number, 4);
 assert.equal(puru.name, '푸루');
 assert.equal(puru.village, '네이처 마을');
@@ -161,6 +163,81 @@ firstTrip.leftMs = 0;
 assert.ok(game.checkIn(haeba));
 assert.equal(firstBoard.seen[haeba.name], 2);
 assert.equal(firstBoard.haebaCue, '');
+
+// Dor joins the normal draw only after the level-three build finishes, even without a spring.
+{
+  let inn=finishedOpening(2);
+  for(const g of [bami,puru])prepareReturn(inn,g,hour);
+  prepareReturn(inn,dodoring);
+  inn.gold=300;inn.dodoringLetter='read';
+  inn.buildEnd=1000;inn.nextGuest=3000;
+  assert.ok(!dor.firstVisitWhen(inn));
+  game.advance(1000,false);
+  assert.equal(inn.inn,3);
+  assert.equal(inn.dorCue,'');
+  assert.equal(inn.hotSpringLevel,0);
+  assert.ok(spawnRoom(0,0)); // Another F guest can win instead.
+  assert.equal(inn.guests[0].characterId,'dodoring');
+  assert.deepEqual(inn.guestWorld.waiting.find(w=>w.id==='dor'),{id:'dor',kind:'debut',misses:1});
+  assert.ok(spawnRoom(0,.99));
+  assert.equal(inn.dorCue,'walk-to-spring');
+  assert.ok(!inn.guestWorld.waiting.some(w=>w.id==='dor'));
+  const beforeGift=JSON.stringify(inn);
+  for(const cue of game.DOR_CUES){
+    inn.dorCue=cue.id;
+    if(cue.handoff)game.giveDorMaterials();
+    inn=game.load(JSON.stringify(inn));
+    assert.equal(inn.dorCue,cue.id);
+    assert.equal(game.advance(hour,true).ms,0);
+    assert.ok(!inn.discovered.includes('dor'));
+    assert.equal(inn.guestJournals.dor.trip,null);
+  }
+  game.finishGuestDebut('dor');
+  game.finishGuestDebut('dor');
+  inn=game.load(JSON.stringify(inn));
+  assert.deepEqual([inn.dorCue,inn.newGuestNotice,inn.seen.도르,inn.gold],['','dor',1,300]);
+  assert.ok(inn.guestWorld.introduced.includes('dor')&&inn.discovered.includes('dor'));
+  assert.ok(inn.guestJournals.dor.trip.leftMs>0&&inn.guestJournals.dor.trip.pendingLoot.rank==='F');
+  assert.ok(!inn.guests.some(g=>g.characterId==='dor'));
+  assert.deepEqual(inn.guestWorld.items,{pebble:2,twig:2});
+  assert.equal(inn.guestWorld.itemGuide,'bag');
+  assert.ok(game.startHotSpringConstruction());
+  inn=game.load(JSON.stringify(inn));
+  game.giveDorMaterials();
+  assert.deepEqual(inn.guestWorld.items,{});
+  assert.equal(inn.gold,0);
+  inn.newGuestNotice='';
+  inn.guestJournals.dor.trip.leftMs=0;
+  assert.ok(spawnRoom(0,.99));
+  assert.ok(inn.guests.some(g=>g.characterId==='dor'));
+  assert.equal(inn.seen.도르,2);
+  assert.equal(inn.dorCue,'');
+  assert.deepEqual(inn.guestWorld.items,{});
+
+  inn=game.load(beforeGift);
+  game.givePlayerItem('twig','나뭇가지',3,'일반');
+  game.finishGuestDebut('dor'); // Skipping before the handoff still gives both materials once.
+  inn=game.load(JSON.stringify(inn));
+  assert.deepEqual(inn.guestWorld.items,{twig:5,pebble:2});
+  assert.equal(inn.gold,300);
+}
+
+// Existing level-three saves remain eligible, including when the spring is already built.
+{
+  let inn=finishedOpening(3);
+  inn.hotSpringLevel=1;
+  for(const g of [dodoring,bami])prepareReturn(inn,g);
+  prepareReturn(inn,puru,hour);
+  delete inn.dorCue;delete inn.dorMaterialsGiven;
+  inn.guestWorld.waiting.push({id:'dor',kind:'debut',misses:19});
+  inn=game.load(JSON.stringify(inn));
+  assert.ok(spawnRoom(0,0));
+  assert.equal(inn.guests[0].characterId,'dodoring');
+  inn=game.load(JSON.stringify(inn));
+  assert.equal(inn.guestWorld.waiting.find(w=>w.id==='dor').misses,20);
+  assert.ok(spawnRoom(0,0));
+  assert.equal(inn.dorCue,'walk-to-spring');
+}
 
 // The first lodging draw reserves a real vacancy. A free service alone cannot start Puru's scene.
 {
@@ -508,6 +585,7 @@ for (const [value, expected] of [[0, dodoring], [0.2499, dodoring], [0.25, other
   const two = finishedOpening(3);
   firstRoom(bami);
   prepareReturn(two, puru, minute);
+  prepareReturn(two, dor, minute);
   prepareReturn(two, dodoring);
   prepareReturn(two, other);
   assert.equal(spawnRoom(), true);

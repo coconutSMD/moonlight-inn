@@ -1027,6 +1027,15 @@ body.in-guest-debut .board-site::before,body.in-guest-debut .board-site::after{a
 .opening-actor .guest-sprite{filter:var(--actor-light)}
 .opening-actor i{display:block;width:100%;height:100%;background-size:400% 100%;image-rendering:pixelated}
 .opening-handoff{position:absolute;max-width:calc(100% - 24px);pointer-events:none}
+.opening-materials{
+  display:grid;grid-template-columns:repeat(2,1fr);width:min(270px,78vw);padding:12px 8px;
+  color:#49311f;background:#eed9b3 url(img/guestbook/paper.webp);border:7px solid #805737;
+  border-image:url(img/menu/frame.webp) 18 24 / 8px / 0 stretch;box-shadow:0 5px 14px #25140e70;
+}
+.opening-material{display:grid;grid-template-columns:auto auto;justify-content:center;align-items:baseline;gap:5px;font:clamp(15px,2.4vmin,20px)/1.2 SignHeading,sans-serif}
+.opening-material+.opening-material{border-left:1px solid #b39871}
+.opening-material img{grid-column:1/-1;justify-self:center;width:clamp(42px,8vmin,62px);height:auto;image-rendering:pixelated}
+.opening-material b{color:#764e29;font:600 .78em Paperlogy,sans-serif}
 #layer.guest-notice{align-items:center;padding:max(12px,env(safe-area-inset-top)) 12px max(12px,env(safe-area-inset-bottom))}
 .guest-notice .sheet{
   width:min(402px,100%);max-height:100%;display:grid;gap:14px;padding:20px;border:7px solid #745139;
@@ -1250,7 +1259,7 @@ body.in-guest-debut .board-site::before,body.in-guest-debut .board-site::after{a
 <section id="opening" aria-label="도도링과의 첫 만남" tabindex="-1" hidden>
   <button type="button" class="opening-start" aria-label="이야기 시작"></button>
   <div class="opening-actor" hidden><span class="guest-sprite" aria-hidden="true"><i hidden></i></span><span class="mood-bubble" role="img" hidden></span></div>
-  <div class="opening-handoff business-card" role="img" aria-label="바미가 건네는 명함" hidden></div>
+  <div class="opening-handoff" hidden></div>
   <button type="button" class="opening-speech" hidden>
     <span class="opening-portrait" aria-hidden="true"></span>
     <span class="opening-name">도도링</span><span class="opening-line" aria-live="polite" aria-atomic="true"></span><span class="opening-next">다음 ▸</span>
@@ -1357,7 +1366,9 @@ const GUESTS=[
   guide:{intro:'약초를 찾아다니는 채집꾼.',unlock:'여관 2레벨부터 숙박하러 찾아오는 푸루를 만난다.'},
   stayActivities:[...STAY_ACTIVITIES,'뿌리에 묻은 흙을 터는 중','약초 다발을 묶는 중','잎을 비벼 향을 맡는 중','수첩에 잎맥을 그리는 중'],
   firstVisitWhen:s=>s.inn>=2,firstVisitLodges:true,lodging:{level:2,weight:1,tier:0,food:0}},
- {id:'dor',number:5,name:'도르',guide:{}}
+ {id:'dor',number:5,name:'도르',adventureRank:'F',
+  guide:{unlock:'여관 3레벨부터 온천 자리에 찾아오는 도르를 만난다.'},
+  firstVisitWhen:s=>s.inn>=3,lodging:{level:3,weight:1,tier:0,food:0}}
 ];
 // Reveal boundaries use the supplied atlas's 900 × 450 layout coordinates.
 // Follow the western tree line from north to south, then close along the eastern map edge.
@@ -1485,7 +1496,7 @@ const BAMI_CUES=[
   {id:'trade',pose:'front',text:'네이처 마을의 유능한 수리공이지.'},
   {id:'pause',pose:'front',ms:DIALOGUE_PAUSE_MS},
   {id:'offer-repair',pose:'front',text:'앞으로 언젠가는 수리가 필요하지 않겠어?'},
-  {id:'hand-card',pose:'front',handoff:true,ms:1600},
+  {id:'hand-card',pose:'front',handoff:'card',ms:1600},
   {id:'card'},
   {id:'keep-card',pose:'front',text:'잘 가지고 있으라고.'},
   {id:'equipment',pose:'front',text:'가끔 모험가들의 장비를 고치러 나올 때가 있는데,'},
@@ -1518,7 +1529,25 @@ const PURU_CUES=[
   {id:'enter-inn',walk:true,dir:'left',from:'right',to:'entrance'},
   {id:'enter-room',at:'entrance',pose:'sideWalk',dir:'left',frame:0,ms:600,fadeMs:480}
 ];
-const DEBUT_CUES={bami:BAMI_CUES,haeba:HAEBA_CUES,puru:PURU_CUES};
+const DOR_CUES=[
+  {id:'walk-to-spring',walk:true,dir:'left',from:'edge',to:'beforeSpring'},
+  {id:'stop-at-spring',pose:'arrive',dir:'left',from:'beforeSpring',to:'spring',ms:540},
+  {id:'hard-work',at:'spring',text:'요즘 너무 일이 힘들군.'},
+  {id:'need-rest',at:'spring',text:'쉴 곳이 필요한데 말이야.'},
+  {id:'look-at-inn',at:'spring',pose:'depart',dir:'left',ms:540,mood:'놀람'},
+  {id:'notice-inn',at:'spring',pose:'depart',dir:'left',frame:5,text:'아니, 이런 곳에 쉴 곳이??'},
+  {id:'face-player',at:'spring',pose:'depart',dir:'left',frames:[5,4,3,2,1,0],ms:650},
+  {id:'thank-player',at:'spring',pose:'front',text:'정말 고맙군.'},
+  {id:'infrastructure',at:'spring',pose:'front',text:'이런 인프라가 좀 되어 있어야 하는데 말이야.'},
+  {id:'greeting',at:'spring',pose:'front',text:'앞으로 잘 부탁하네.'},
+  {id:'pause',at:'spring',ms:DIALOGUE_PAUSE_MS},
+  {id:'offer-materials',at:'spring',pose:'front',text:'아, 이제 막 발전 중인 여관이면 이게 필요할지도 모르겠군.'},
+  {id:'give-materials',at:'spring',pose:'front',handoff:'spring-materials',ms:2800},
+  {id:'goodbye',at:'spring',pose:'front',text:'잘 부탁한다고.'},
+  {id:'turn-to-leave',at:'spring',pose:'depart',dir:'right',ms:540},
+  {id:'leave',walk:true,dir:'right',from:'spring',to:'edge'}
+];
+const DEBUT_CUES={bami:BAMI_CUES,haeba:HAEBA_CUES,puru:PURU_CUES,dor:DOR_CUES};
 const DEBUT_GUEST_IDS=Object.keys(DEBUT_CUES);
 function activeDebut(s){return DEBUT_GUEST_IDS.find(id=>s[id+'Cue'])||'';}
 const DODORING_CARD_CUES=[
@@ -1575,7 +1604,7 @@ function normalizeGuestLevels(saved,maxLevel=Number.MAX_SAFE_INTEGER){
 function newState(){
   const s={v:1,t:0,gold:0,food:20,wood:12,herb:0,ore:0,inn:1,buildEnd:0,boardBuilt:false,boardBuildEnd:0,
     hotSpringLevel:0,hotSpringBuildEnd:0,
-    heroes:{},discovered:[],openingCue:'scenery',bamiCue:'',haebaCue:'',puruCue:'',newGuestNotice:'',dodoringLetter:'',upgradeGuide:'',
+    heroes:{},discovered:[],openingCue:'scenery',bamiCue:'',haebaCue:'',puruCue:'',dorCue:'',dorMaterialsGiven:false,newGuestNotice:'',dodoringLetter:'',upgradeGuide:'',
     guestLevels:normalizeGuestLevels(),affinity:normalizeGuestLevels(),evolution:normalizeGuestLevels(),
     guestJournals:guestJournalsFrom(),guestWorld:guestWorldFrom(),affinityNotices:[],
     parties:[newParty()],guests:[],nextGuest:4000,gid:1,relics:[],seen:{},log:[],
@@ -1773,7 +1802,7 @@ function guestJournalsFrom(saved){
 function guestWorldFrom(saved){
   const waiting=[];
   for(const entry of Array.isArray(saved?.waiting)?saved.waiting:[]){
-    if(entry&&(entry.kind==='room'||entry.kind==='service')&&GUESTS.some(g=>g.id===entry.id)&&!waiting.some(row=>row.id===entry.id)){
+    if(entry&&['room','service','debut'].includes(entry.kind)&&GUESTS.some(g=>g.id===entry.id)&&!waiting.some(row=>row.id===entry.id)){
       const row={id:entry.id,kind:entry.kind,misses:Math.min(MAX_VISIT_MISSES,countOf(entry.misses))};
       // Older queue entries already held their place for the next free seat.
       if(entry.awaitingSeat===true||!Object.hasOwn(entry,'misses'))row.awaitingSeat=true;
@@ -2209,6 +2238,7 @@ function scheduleBamiDebut(s){
 }
 function finishGuestDebut(id){
   if(activeDebut(state)!==id)return;
+  if(id==='dor')giveDorMaterials();
   state[id+'Cue']='';
   const guest=GUESTS.find(g=>g.id===id);
   completeGuestIntroduction(guest,guest.firstVisitLodges?LODGING_SERVICE:undefined);
@@ -2293,10 +2323,13 @@ function spawnGuest(walks,scheduled=true){
     if(!(GUEST_VISIT_RANK_WEIGHTS[guest.adventureRank]>0)||!(guest.lodging?.weight>0))continue;
     const debut=!state.newGuestNotice&&awaitsFirstVisit(state,guest);
     let entry=waiting.get(guest.id);
-    if(!entry&&debut&&guest.firstVisitLodges&&scheduled){
-      // A lodging debut competes for the same vacancies and 20-miss priority as a returning lodger.
-      entry={id:guest.id,kind:'room',misses:0};
+    if(!entry&&debut&&scheduled){
+      entry={id:guest.id,kind:guest.firstVisitLodges?'room':'debut',misses:0};
       state.guestWorld.waiting.push(entry);
+    }
+    if(entry?.kind==='debut'){
+      if(scheduled&&debut&&(roomFree||availableServices(state,guest).length))candidates.push({guest,entry,debut});
+      continue;
     }
     if(entry){
       if(!debut&&(!canVisit(state,guest)||state.guestJournals[guest.id].trip?.leftMs!==0))continue;
@@ -2307,8 +2340,6 @@ function spawnGuest(walks,scheduled=true){
       }
       if(entry.awaitingSeat)reopened.add(entry.kind);
       candidates.push({guest,entry,options,debut});
-    }else if(scheduled&&debut&&(roomFree||availableServices(state,guest).length)){
-      candidates.push({guest,debut});
     }
   }
   // A newly free seat wakes its own queue. The regular visit draw considers both queues.
@@ -2317,14 +2348,16 @@ function spawnGuest(walks,scheduled=true){
   const winner=pickVisitor(eligible);
   if(!winner)return false;
   const {guest,entry,options}=winner;
-  if(winner.debut)state[guest.id+'Cue']=DEBUT_CUES[guest.id][0].id;
-  else{
+  if(winner.debut){
+    state[guest.id+'Cue']=DEBUT_CUES[guest.id][0].id;
+    if(entry.kind==='debut')state.guestWorld.waiting=state.guestWorld.waiting.filter(row=>row!==entry);
+  }else{
     const service=entry.kind==='room'?LODGING_SERVICE:pickService(guest,options);
     if(!checkIn(guest,service,false,walks))return false;
   }
   const guaranteed=[];
   for(const other of eligible){
-    if(other===winner||!other.entry||other.entry.misses>=MAX_VISIT_MISSES)continue;
+    if(other===winner||other.entry.misses>=MAX_VISIT_MISSES)continue;
     if(++other.entry.misses===MAX_VISIT_MISSES)guaranteed.push(other.entry);
   }
   if(guaranteed.length){
@@ -2495,6 +2528,11 @@ function innBuildDuration(level){return level===1?FIRST_BUILD_MS:level===2?2*60*
 const BOARD_COST=300,BOARD_BUILD_MS=60*60*1000;
 const SPRING_GOLD=300,SPRING_BUILD_MS=30*60000;
 const SPRING_MATERIALS=[{...PEBBLE,amount:2},{...TWIG,amount:2}];
+function giveDorMaterials(){
+  if(!state.dorCue||state.dorMaterialsGiven)return;
+  for(const item of SPRING_MATERIALS)givePlayerItem(item.id,item.name,item.amount,'일반');
+  state.dorMaterialsGiven=true;
+}
 function canBuildHotSpring(){
   return state.inn>=3&&!state.openingCue&&!activeDebut(state)&&!state.hotSpringLevel&&!state.hotSpringBuildEnd
     &&state.gold>=SPRING_GOLD&&SPRING_MATERIALS.every(({id,amount})=>countOf(state.guestWorld.items[id])>=amount);
@@ -2708,6 +2746,7 @@ function restoreStays(s){
 }
 function normalize(s){
   const savedUnread=s.guestWorld?.unread,savedCatalog=s.guestWorld?.readCatalog;
+  s.dorMaterialsGiven=s.dorMaterialsGiven===true;
   RES.forEach(k=>{if(typeof s[k]!=='number'||!isFinite(s[k]))s[k]=0;});
   s.discovered=GUESTS.filter(g=>Array.isArray(s.discovered)&&s.discovered.includes(g.id)).map(g=>g.id);
   s.guestLevels=normalizeGuestLevels(s.guestLevels,MAX_GUEST_LEVEL);
@@ -2773,6 +2812,7 @@ function normalize(s){
   restoreUpgradeGuide(s);
   s.guestWorld.waiting=s.guestWorld.waiting.filter(entry=>{
     const guest=GUESTS.find(g=>g.id===entry.id);
+    if(entry.kind==='debut')return !guest.firstVisitLodges&&awaitsFirstVisit(s,guest)&&!s[guest.id+'Cue'];
     if(guest.firstVisitLodges&&awaitsFirstVisit(s,guest))return entry.kind==='room'&&!s.openingCue;
     // Old service-only reservations fall back to a room until a service actually opens.
     if(entry.kind==='service'&&!offeredServices(s).length)entry.kind='room';
@@ -3236,18 +3276,19 @@ function placeCamera(animate){
   if(hasSpring)entranceX=Math.min(entranceX,vw*.92-(a.w/2+rightExtra)*s);
   updateSites();
   const boardOffset=a.w/2+BOARD_GAP+BOARD_WIDTH/2;
+  const springOffset=a.w/2+SPRING_GAP+SPRING_WIDTH/2;
   if(hasBoardSite){
     W.board.style.left=(640-boardOffset)+'px';
     W.board.style.setProperty('--world-touch',(44/s)+'px');
   }
   if(hasSpring){
-    W.springX=640+a.w/2+SPRING_GAP+SPRING_WIDTH/2;
+    W.springX=640+springOffset;
     W.spring.style.left=W.springX+'px';
     W.spring.style.setProperty('--world-touch',(44/s)+'px');
   }
   const tx=entranceX-640*s,ty=0.60*vh-590*s;
   W.doorX=640-a.w/2+(a.doorX??a.w/2);
-  if(openingGuest)placeOpening(vw,vh,s,tx+W.doorX*s,entranceX-boardOffset*s);
+  if(openingGuest)placeOpening(vw,vh,s,tx+W.doorX*s,entranceX-boardOffset*s,entranceX+springOffset*s);
   W.roadEndX=640+(s>0?(vw-entranceX)/s:640)+GUEST_WALK_SIZE/2;
   W.cam.style.transition=animate&&!reducedCharacterMotion.matches?'transform 1.5s ease':'none';
   W.cam.style.transform='translate('+tx+'px,'+ty+'px) scale('+s+')';
@@ -4051,7 +4092,7 @@ function showNewGuestNotice(){
   if(!guest)return;
   openGuestNotice('새로운 손님이 등장했어요!','<div class="guest-notice-profile">'+bookPortrait(guest,guest.name+' 증명사진')
     +'<div><h3>'+esc(guest.name)+'</h3>'+bookVillageInfo(guest.village)
-    +'<p>'+esc(guest.guide.intro)+'</p></div></div>');
+    +(guest.guide.intro?'<p>'+esc(guest.guide.intro)+'</p>':'')+'</div></div>');
 }
 const LESSON_GUIDES={
   itemGuide:{id:'item-guide-title',title:'아이템 안내',pages:{
@@ -4669,7 +4710,7 @@ new ResizeObserver(()=>{
   placeCamera(false);
   const map=$('#layer .board-map');if(map)centerAtlas(map);
 }).observe(document.body);
-window.addEventListener('resize',()=>{if(guideTarget)placeCamera(false);});
+window.addEventListener('resize',()=>{if(guideTarget||openingGuest)placeCamera(false);});
 document.fonts.addEventListener('loadingdone',positionGuide);
 window.addEventListener('pagehide',leaveSession);
 window.addEventListener('pageshow',e=>{
@@ -4716,18 +4757,20 @@ const reducedCharacterMotion=matchMedia('(prefers-reduced-motion: reduce)');
 function atOpeningCard(){return openingCues[openingIndex].id==='card';}
 function updateSkyClock(){if(!activeDebut(state))applySky(nowMinute());}
 
-function placeOpening(vw,vh,s,entrance,boardCenter){
+function placeOpening(vw,vh,s,entrance,boardCenter,springCenter){
   const size=Math.max(32,Math.min(vw*.17,120*s));
   const offset=Math.min(entrance-size*.56,vw-entrance-size*.56,180*s);
   const right=entrance+offset,left=entrance-offset;
   const stopDistance=size*.12,floor=vh*.60+12*s;
   const board=boardCenter+Math.min(size*.46,BOARD_WIDTH*s/2);
-  openingLayout={size,right,left,entrance,board,beforeBoard:board+stopDistance,floor,centerX:vw/2,centerY:vh/2,edge:vw+size*.6,beforeRight:right+stopDistance,beforeLeft:left+stopDistance,
+  const spring=springCenter+Math.min(size*.46,SPRING_WIDTH*s/2);
+  openingLayout={size,right,left,entrance,board,beforeBoard:board+stopDistance,spring,beforeSpring:spring+stopDistance,
+    floor,centerX:vw/2,centerY:vh/2,edge:vw+size*.6,beforeRight:right+stopDistance,beforeLeft:left+stopDistance,
     beforeEntrance:entrance+stopDistance,beforeReturn:right-stopDistance};
   const el=$('#opening');
   el.style.setProperty('--actor-size',size+'px');
   el.style.setProperty('--actor-floor',floor+'px');
-  if(openingCues[openingIndex].text)paintOpening();
+  if(!el.hidden&&!atOpeningCard())paintOpening();
 }
 function showSpriteFrame(el,art,path,frame){
   if(el.dataset.sheet!==path){
@@ -4804,7 +4847,22 @@ function setOpeningCue(index){
   openingIndex=index;cueElapsed=0;openingLast=null;
   const cue=openingCues[index],el=$('#opening'),speech=el.querySelector('.opening-speech');
   setGuestMood(el.querySelector('.mood-bubble'),el.querySelector('.opening-name').textContent,cue.text||cue.walk?null:cue.mood);
-  el.querySelector('.opening-handoff').hidden=!cue.handoff;
+  const handoff=el.querySelector('.opening-handoff');
+  handoff.hidden=!cue.handoff;
+  if(cue.handoff==='spring-materials'){
+    giveDorMaterials();
+    handoff.className='opening-handoff opening-materials';
+    handoff.setAttribute('role','group');
+    handoff.setAttribute('aria-label','도르가 건네는 온천 재료');
+    handoff.innerHTML=SPRING_MATERIALS.map(item=>'<span class="opening-material">'+itemIcon(item.id)
+      +'<span>'+esc(item.name)+'</span><b>'+item.amount+'개</b></span>').join('');
+  }else if(cue.handoff==='card'){
+    const guest=GUESTS.find(g=>g.id===openingGuest);
+    handoff.className='opening-handoff business-card';
+    handoff.setAttribute('role','img');
+    handoff.setAttribute('aria-label',guest.name+'가 건네는 명함');
+    handoff.innerHTML=guestFieldEntry(guest);
+  }
   if(cue.register)discoverGuest(state,openingGuest);
   state[openingGuest==='dodoring'?'openingCue':openingGuest+'Cue']=cue.id;
   save();
@@ -4858,7 +4916,6 @@ function beginOpening(animateCamera=false){
   const guest=GUESTS.find(g=>g.id===openingGuest),el=$('#opening');
   el.setAttribute('aria-label',debut?guest.name+'와의 첫 만남':'도도링과의 첫 만남');
   el.querySelector('.opening-name').textContent=guest.name;
-  if(openingGuest==='bami')el.querySelector('.opening-handoff').innerHTML=guestFieldEntry(guest);
   document.body.classList.add('in-opening');
   document.body.classList.toggle('in-guest-debut',Boolean(debut));
   $('#app').inert=true;$('#world').inert=true;
