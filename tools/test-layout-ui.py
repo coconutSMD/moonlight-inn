@@ -857,6 +857,57 @@ def check_hot_spring(browser, url):
     ctx.close()
 
 
+def check_merchant(browser, url):
+    ctx = browser.new_context(locale="ko-KR", timezone_id="Asia/Seoul", has_touch=True,
+                              viewport={"width": 390, "height": 844}, reduced_motion="reduce")
+    ctx.route("https://fonts.googleapis.com/**", lambda route: route.abort())
+    page = ctx.new_page()
+    # 10:59 in Seoul. A saved first scene and guide must finish before the shop can open.
+    now = datetime(2026, 12, 5, 1, 59, tzinfo=timezone.utc)
+    page.clock.install(time=now - timedelta(seconds=1))
+    page.clock.pause_at(now)
+    page.goto(url + "manifest.webmanifest")
+    page.evaluate("""() => {
+        const ids=['dodoring','bami','haeba','puru','dor'];
+        localStorage.setItem('moonlight-inn-v1', JSON.stringify({
+            v:1, inn:4, gold:500, boardBuilt:true, heroes:{}, parties:[], openingCue:'',
+            gangdamCue:'hours', discovered:ids, guestWorld:{introduced:ids,bagUnlocked:true,itemGuide:'read'},
+            dodoringLetter:'read', nextGuest:1e9, lastSeen:Date.now()
+        }));
+    }""")
+    page.goto(url + "dev/")
+    scene = page.get_by_role("region", name="강담과의 첫 만남")
+    expect(scene.locator(".opening-line")).to_contain_text("아침과 밤")
+    scene.locator(".opening-speech").tap()
+    guide = page.get_by_role("dialog", name="방랑 상인 안내")
+    expect(guide.locator("img")).to_have_count(2)
+    guide.get_by_role("button", name="넘기기").tap()
+    page.reload()
+    expect(guide).to_contain_text("2 / 2")
+    guide.get_by_role("button", name="확인").tap()
+    trader = page.get_by_role("button", name="방랑 상인 강담의 상점")
+    trader.tap()
+    shop = page.get_by_role("dialog", name="방랑 상인 상점")
+    offers = shop.locator("[data-act=merchant-buy]")
+    expect(offers).to_have_count(3)
+    item = offers.first.get_attribute("data-id")
+    offers.first.tap()
+    expect(shop.locator("[data-wallet]")).to_have_text("0")
+    expect(shop.locator("[data-sold]")).to_have_text("품절")
+    for button in offers.all():
+        expect(button).to_be_disabled()
+    assert page.evaluate("id=>JSON.parse(localStorage.getItem('moonlight-inn-v1')).guestWorld.items[id]", item) == 5
+    page.reload()
+    trader.tap()
+    expect(shop.locator("[data-sold]")).to_have_attribute("data-id", item)
+    page.clock.fast_forward(61000)
+    expect(shop).to_have_count(0)
+    expect(page.locator(".merchant-actor")).to_have_attribute("data-phase", "departing")
+    page.clock.fast_forward(30000)
+    expect(trader).to_be_hidden()
+    ctx.close()
+
+
 if __name__ == "__main__":
     root = Path(__file__).resolve().parents[1]
     with ThreadingHTTPServer(("127.0.0.1", 0), partial(QuietServer, directory=root)) as server, sync_playwright() as pw:
@@ -869,6 +920,7 @@ if __name__ == "__main__":
         check_puru_debut(browser, url)
         check_dor_debut(browser, url)
         check_hot_spring(browser, url)
+        check_merchant(browser, url)
         browser.close()
         server.shutdown()
-    print("모바일 터치·도감과 가방·첫 아이템 튜토리얼·뉴스 스크롤·해바·푸루·도르의 첫 만남·온천 건설과 입욕·저장 복원 검사 통과")
+    print("모바일 터치·도감과 가방·첫 아이템 튜토리얼·뉴스 스크롤·해바·푸루·도르의 첫 만남·온천 건설과 입욕·방랑 상인 영업·저장 복원 검사 통과")

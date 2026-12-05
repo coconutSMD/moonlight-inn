@@ -9,6 +9,7 @@
 #        python -I tools/prep-art.py --dev-inn-3 art  (개발판 3레벨 여관 그림 갱신)
 #        python -I tools/prep-art.py --dev-preferences art  (손님 선호도 안내의 게임 캡처 갱신)
 #        python -I tools/prep-art.py --dev-item-guide art  (첫 아이템 안내의 게임 캡처와 삽화 갱신)
+#        python -I tools/prep-art.py --dev-merchant-guide art  (방랑 상인 안내의 게임 캡처 갱신)
 #        python -I tools/prep-art.py --dev-items art  (가방·도감에서 함께 쓰는 아이템 그림 갱신)
 # 사용자 그림은 2배 픽셀(2x2)이라 NEAREST 로 절반 크기(세계 좌표 1px)로 줄여 저장한다.
 # 배치 파일(JSON)에서는 그림 위치·칸 크기·기준점·그리는 순서만 쓴다. 시간·속도·경로 같은 시스템 값은 쓰지 않는다.
@@ -346,6 +347,7 @@ def prepare_hot_spring(art, check_only):
         write_dev_images(images, lambda world: world.update(hotSpring={'src': pool_target, 'guests': guests}))
 
 TUTORIAL_PHOTOS = {
+    'merchant': ('merchant-loot', 'merchant-visit', 'merchant-shelf', 'merchant-level'),
     'preferences': ('guest-cards', 'spring-hours', 'walking', 'bathing'),
     'items': ('return-gift', 'bag-items', 'item-sale'),
 }
@@ -365,6 +367,9 @@ def main():
     art = args[0] if args else 'art'
     if '--dev-items' in sys.argv:
         prepare_item_icons(art, check_only)
+        return
+    if '--dev-merchant-guide' in sys.argv:
+        prepare_tutorial_photos(art, 'merchant', check_only)
         return
     if '--dev-preferences' in sys.argv:
         prepare_tutorial_photos(art, 'preferences', check_only)

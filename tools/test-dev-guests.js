@@ -11,7 +11,7 @@ let draws = 0;
 let queuedRolls = [];
 math.random = () => { draws++; return queuedRolls.length ? queuedRolls.shift() : roll; };
 const game = new Function('Math', logic + `
-  return { GUESTS, GUEST_ADVENTURES, GUEST_ADVENTURE_RULES, GUEST_VISIT_RANK_WEIGHTS, GUEST_LEVEL_COSTS, INN_SERVICES, LODGING_SERVICE, HOT_SPRING, startHotSpringConstruction, formatTripReport, ATLAS_PLACES, visibleAtlasPlaces,
+  return { MERCHANT, MERCHANT_LEVELS, roomRate, roomCap, merchantLevel, merchantGoods, merchantVisitStart, stockMerchant, buyMerchantBundle, GUESTS, GUEST_ADVENTURES, GUEST_ADVENTURE_RULES, GUEST_VISIT_RANK_WEIGHTS, GUEST_LEVEL_COSTS, INN_SERVICES, LODGING_SERVICE, HOT_SPRING, startHotSpringConstruction, formatTripReport, ATLAS_PLACES, visibleAtlasPlaces,
     checkIn, spawnGuest, extraServiceChance, serviceMood, completeGuestIntroduction, startGuestTrip, occupiedRooms, upgradeInn, startBoardConstruction, DODORING_CARD_CUES, BAMI_CUES, HAEBA_CUES, PURU_CUES, DOR_CUES, giveDorMaterials, finishGuestDebut, advance, formatElapsedTime, formatTripTime, activitiesFor, stayActivityAt,
     nextAffinityNotice, GUEST_AFFINITY, GIFT_GRADE_WEIGHTS, GUEST_RARITIES, chooseTripGift, givePlayerItem, completeAffinityEvent, discoverPreference, updateGuestGrowth,
     unreadEntry, markRead, ITEM_CATALOG, RECIPE_CATALOG,
@@ -107,6 +107,114 @@ opening.openingCue = 'card';
 assert.equal(game.checkIn(dodoring), false);
 assert.equal(game.spawnGuest(), false);
 assert.equal(draws, 0);
+
+// Gangdam uses calendar visits and never takes a guest slot or earns guest experience.
+const gangdam = game.MERCHANT;
+assert.ok(!game.GUESTS.some(g => g.id === gangdam.id));
+const rankThree = finishedOpening(3);
+rankThree.discovered = ['dodoring','bami','haeba','dor','puru'];
+rankThree.guestWorld.introduced = [...rankThree.discovered];
+rankThree.gold = 50000;
+assert.ok(game.upgradeInn());
+const remainingBuild = rankThree.buildEnd - rankThree.t;
+assert.equal(rankThree.gold,48000);
+assert.equal(remainingBuild,3*hour);
+game.advance(remainingBuild + 2 * hour, true);
+assert.equal(rankThree.inn, 4);
+assert.equal(game.roomCap(4),4);
+assert.equal(game.roomRate(4),8);
+const preMerchantSave=JSON.parse(JSON.stringify(rankThree));
+delete preMerchantSave.merchant;delete preMerchantSave.gangdamCue;
+preMerchantSave.dodoringLetter='read';preMerchantSave.guestJournals={};
+preMerchantSave.guests=game.GUESTS.map((g,i)=>({id:i+1,characterId:g.id,total:hour,left:hour,roomRate:6}));
+let oldBookings=game.load(preMerchantSave);
+oldBookings=game.load(JSON.stringify(oldBookings));
+assert.equal(game.occupiedRooms(),5);
+assert.ok(oldBookings.guests.every(stay=>stay.roomRate===6));
+game.load(JSON.stringify(rankThree));
+assert.equal(rankThree.buildNotices[0], 'inn:4');
+assert.equal(rankThree.gangdamCue, 'walk-in');
+assert.equal(game.spawnGuest(), false);
+rankThree.gangdamCue = 'trade';
+let merchantState = game.load(JSON.stringify(rankThree));
+assert.equal(merchantState.gangdamCue, 'trade');
+game.finishGuestDebut(gangdam.id);
+assert.equal(merchantState.guestWorld.merchantGuide, 'visits');
+assert.equal(merchantState.guestJournals[gangdam.id], undefined);
+assert.ok(!merchantState.discovered.includes(gangdam.id));
+merchantState.guestWorld.merchantGuide = 'read';
+const localHour = (day,h,m=0,s=0) => new Date(2026,11,day,h,m,s).getTime();
+const morning = localHour(3,10), night = localHour(3,22);
+for (const [time,expected] of [[morning-1,0],[morning,morning],[morning+hour-1,morning],[morning+hour,0],
+  [night-1,0],[night,night],[night+hour-1,night],[night+hour,0]]) {
+  assert.equal(game.merchantVisitStart(time), expected);
+}
+assert.equal(game.merchantGoods(1).size, 7);
+game.GUEST_ADVENTURES.push({rank:'E',loot:{일반:[{id:'awaiting-price'}]}});
+assert.equal(game.merchantGoods(1).has('awaiting-price'),false);
+game.GUEST_ADVENTURES.pop();
+for(const [rank,grade,firstLevel] of [['E','일반',1],['D','희귀',0],['C','일반',0],['F','레어',0]]){
+  const id='new-merchant-loot';
+  game.GUEST_ADVENTURES.push({rank,loot:{[grade]:[{id,name:'시험 전리품',unitGold:200}]}});
+  for(const level of [1,2])assert.equal(game.merchantGoods(level).has(id),firstLevel>0&&level>=firstLevel);
+  game.GUEST_ADVENTURES.pop();
+}
+assert.ok(game.stockMerchant(merchantState,morning));
+let merchandise = merchantState.merchant;
+const morningStock = merchandise.stock.slice();
+assert.equal(new Set(morningStock).size, 3);
+assert.ok(!morningStock.includes('gold'));
+const buy = (id,visit,now=visit) => game.buyMerchantBundle(id,visit,now);
+merchantState.gold = 499;
+assert.equal(buy(morningStock[0],morning),false);
+assert.equal(merchandise.purchases,0);
+merchantState.gold = 6000;
+assert.ok(buy(morningStock[0],morning));
+assert.equal(merchantState.gold,5500);
+assert.equal(merchantState.guestWorld.items[morningStock[0]],5);
+assert.ok(merchantState.guestWorld.discoveredItems.includes(morningStock[0]));
+assert.equal(merchantState.guestWorld.itemGuide,'bag');
+assert.equal(buy(morningStock[0],morning),false);
+assert.equal(buy(morningStock[1],morning,morning+hour),false);
+assert.equal(buy(morningStock[1],morning,night),false);
+merchantState = game.load(JSON.stringify(merchantState));
+merchandise = merchantState.merchant;
+assert.equal(merchantState.gangdamCue,'');
+assert.equal(merchantState.guestWorld.merchantGuide,'read');
+assert.equal(game.stockMerchant(merchantState,morning),false);
+assert.deepEqual(merchandise.stock,morningStock);
+assert.deepEqual(merchandise.sold,[morningStock[0]]);
+assert.ok(game.stockMerchant(merchantState,night));
+assert.notDeepEqual([...merchandise.stock].sort(),[...morningStock].sort());
+assert.equal(merchandise.sold.length,0);
+for(const visit of [night,localHour(4,10),localHour(4,22)]){
+  game.stockMerchant(merchantState,visit);
+  for(const id of merchandise.stock)assert.ok(buy(id,visit));
+}
+assert.equal(merchandise.purchases,10);
+assert.equal(game.merchantLevel(merchandise.purchases),2);
+const nextVisit = localHour(5,10);
+assert.ok(game.stockMerchant(merchantState,nextVisit));
+assert.equal(merchandise.stock.length,3);
+const beforePurchase = merchantState.gold;
+assert.ok(buy(merchandise.stock[0],nextVisit));
+assert.equal(beforePurchase-merchantState.gold,500);
+// No future balance is shipped. Exercise the configurable fields against an isolated test offer.
+const savedTerms=game.MERCHANT_LEVELS[1];
+game.MERCHANT_LEVELS[1]={purchases:10,ranks:['F','E','D'],grades:['일반','희귀'],slots:4,discount:10};
+game.GUEST_ADVENTURES.push({rank:'D',loot:{희귀:[{id:'test-shop-drop',unitGold:150}]}});
+assert.equal(game.merchantGoods(1).has('test-shop-drop'),false);
+assert.ok(game.merchantGoods(2).has('test-shop-drop'));
+const futureVisit=localHour(5,22);
+assert.ok(game.stockMerchant(merchantState,futureVisit));
+assert.equal(merchandise.stock.length,4);
+const stockedCommon=merchandise.stock.find(id=>id!=='test-shop-drop');
+merchantState.gold=1000;
+assert.ok(buy(stockedCommon,futureVisit));
+assert.equal(merchantState.gold,550);
+game.GUEST_ADVENTURES.pop();
+game.MERCHANT_LEVELS[1]=savedTerms;
+console.log('방랑 상인의 완공 첫 만남, 방문 시간 경계, 저장·품절, 묶음 구매와 상인 성장 검사 통과');
 
 // Completing the board makes Haeba eligible for the ordinary F-rank draw.
 function boardVisitors() {

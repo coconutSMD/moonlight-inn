@@ -153,6 +153,14 @@ textarea{
 .world-guest{position:absolute;width:var(--size);height:var(--size);transform:translate(-50%,-93.75%);pointer-events:none}
 .guest-sprite{display:block;width:100%;height:100%;background-repeat:no-repeat;image-rendering:pixelated}
 .world-guest .guest-sprite{filter:var(--guest-light)}
+#world .merchant-actor{top:602px;padding:0;pointer-events:auto}
+#world .merchant-actor::after{content:"";position:absolute;left:50%;bottom:0;width:max(65%,var(--world-touch));height:max(90%,var(--world-touch));transform:translateX(-50%)}
+#world .merchant-actor[hidden]{display:none}
+#world .merchant-actor:disabled{pointer-events:none;opacity:1}
+#world:not(.pointer-input) .merchant-actor:focus-visible{outline:2px solid #ffe7a2;outline-offset:2px}
+@media(prefers-reduced-motion:no-preference){
+  .merchant-actor[data-phase="open"] .guest-sprite{animation:service-idle-x .72s steps(4,jump-none) infinite,service-idle-y 2.16s steps(3,jump-none) infinite}
+}
 .mood-bubble{position:absolute;bottom:94%;left:50%;width:clamp(32px,48%,64px);aspect-ratio:1;transform:translateX(-50%);background-repeat:no-repeat;image-rendering:pixelated;pointer-events:none}
 @media(prefers-reduced-motion:no-preference){
   .guest-service .guest-sprite{animation:service-idle-x .72s steps(4,jump-none) infinite,service-idle-y 2.16s steps(3,jump-none) infinite}
@@ -497,6 +505,28 @@ button.back{width:100%;height:100%}
 .notice-paper article+article{margin-top:14px;padding-top:14px;border-top:1px solid #bca076}
 .notice-paper h3{margin-bottom:5px;font:24px/1.3 SignHeading,sans-serif;color:#48321e}
 .notice-paper p{text-wrap:pretty}
+.merchant-shop{min-height:0;overflow:auto;padding:clamp(10px,2.6vw,24px);font-family:Paperlogy,sans-serif}
+.merchant-counter{display:flex;align-items:center;gap:12px;margin-bottom:14px;border-bottom:1px solid #856343;padding:0 2px 10px}
+.merchant-face{width:clamp(44px,9vw,72px);image-rendering:pixelated}
+.merchant-counter h3{font:clamp(23px,4vw,31px)/1.2 SignHeading,sans-serif;color:#ffe5ad}
+.merchant-counter h3 span{font:600 16px Paperlogy,sans-serif;color:#f1be70}
+.merchant-counter p,.merchant-purse{margin:3px 0 0;color:#dfccae;font-size:13px}
+.merchant-counter strong{color:#f5c46f}.merchant-purse{margin-left:auto;text-align:right}
+.merchant-purse b{display:flex;align-items:center;justify-content:end;gap:4px;color:#ffde93;font-size:20px}
+.merchant-shop svg{width:17px;height:17px;flex:none}
+.merchant-shelf{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,125px),1fr));gap:clamp(5px,1.4vw,12px)}
+.merchant-card{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 5px 5px;color:#432817;
+  border:3px double #946c41;background:#f0dfb5 url(img/guestbook/paper.webp) center/300px;box-shadow:0 3px 0 #26180f;text-align:center}
+.merchant-origin{font-size:12px;color:#684a30}
+.merchant-item-art{position:relative;width:clamp(56px,9vw,82px);aspect-ratio:1}
+.merchant-item-art img{width:100%;height:100%;object-fit:contain;image-rendering:pixelated}
+.merchant-item-art b{position:absolute;right:-5px;bottom:0;padding:1px 5px;background:#50351f;color:#ffeaac;border:1px solid #b08b55;font-size:13px}
+.merchant-card h3{margin:1px 0 4px;font:clamp(17px,2.4vw,23px)/1.16 SignHeading,sans-serif}
+.merchant-card button{display:flex;align-items:center;justify-content:center;gap:4px;min-height:44px;width:100%;margin-top:auto;padding:4px 2px;
+  border:1px solid #74532e;background:#4e3424;color:#ffedbf;font:600 clamp(12px,1.6vw,15px) Paperlogy,sans-serif}
+.merchant-card button:disabled{opacity:.68}.merchant-card button[data-sold]{background:#d2bf96;color:#514434}
+@media(max-width:520px){.merchant-shelf{grid-template-columns:repeat(3,minmax(0,1fr))}.merchant-shelf:has(>.merchant-card:nth-child(4)){grid-template-columns:repeat(2,minmax(0,1fr))}.merchant-counter{gap:6px}.merchant-purse b{font-size:16px}}
+@media(orientation:landscape) and (max-height:490px){.merchant-shop{padding:8px 14px 12px}.merchant-counter{padding-bottom:4px;margin-bottom:7px}.merchant-face{width:44px}.merchant-item-art{width:47px}}
 .lesson-guide .sheet{display:flex;flex-direction:column;gap:0}
 .lesson-guide header{flex:none;justify-content:center;padding:3px 8px 9px;background:none;box-shadow:none;text-align:center}
 .lesson-guide header h2{font-size:clamp(22px,4vw,31px)}
@@ -1494,6 +1524,85 @@ const GUEST_ADVENTURES=[
   fAdventure('guide-field-trip','현장체험학습 온 아이들 가이드하기','고급',{일반:[{id:'gold',amount:300},TWIG,PEBBLE,ROPE]}),
   fAdventure('clear-monster-remains','몬스터 시체 치우기','고급',{일반:[LEATHER,BONE,LEAF,TWIG,ROPE,{id:'gold',amount:300}]})
 ];
+// The merchant buys from adventurers. Source rank and item grade are independent.
+const MERCHANT={id:'gangdam',name:'강담',innLevel:4,bundle:5};
+const MERCHANT_LEVELS=[
+  {purchases:0,ranks:['F','E'],grades:['일반'],slots:3,discount:0},
+  {purchases:10} // New assortment and discount terms are still to be set.
+];
+const MERCHANT_UNIT_GOLD={F:{일반:100}};
+function merchantLevel(purchases){
+  return MERCHANT_LEVELS.filter(level=>purchases>=level.purchases).length;
+}
+function merchantTerms(level){
+  // A promotion only replaces trading terms that have actually been defined for that level.
+  return Object.assign({},...MERCHANT_LEVELS.slice(0,level));
+}
+function merchantGoods(level){
+  const rule=merchantTerms(level),goods=new Map();
+  for(const rank of rule.ranks){
+    for(const route of GUEST_ADVENTURES){
+      if(route.rank!==rank)continue;
+      for(const grade of rule.grades){
+        for(const item of route.loot?.[grade]||[]){
+          const unit=countOf(item.unitGold??MERCHANT_UNIT_GOLD[rank]?.[grade]);
+          if(item.id==='gold'||!unit||goods.has(item.id))continue;
+          goods.set(item.id,{id:item.id,name:itemName(item.id,item.name),rank,grade,unit});
+        }
+      }
+    }
+  }
+  return goods;
+}
+function merchantFrom(saved){
+  const purchases=countOf(saved?.purchases),visit=countOf(saved?.visit);
+  const stockLevel=Math.max(1,Math.min(countOf(saved?.stockLevel)||1,merchantLevel(purchases)));
+  const goods=merchantGoods(stockLevel);
+  const stock=savedKeys(saved?.stock).filter(id=>goods.has(id)).slice(0,merchantTerms(stockLevel).slots);
+  return {purchases,visit:stock.length?visit:0,stockLevel,stock,sold:savedKeys(saved?.sold).filter(id=>stock.includes(id))};
+}
+// Local calendar time, independent of the offline simulation and the sky preview clock.
+function merchantVisitStart(now){
+  const date=new Date(now),hour=date.getHours();
+  if(hour!==10&&hour!==22)return 0;
+  date.setMinutes(0,0,0);
+  return date.getTime();
+}
+function merchantCanTrade(s){
+  return s.inn>=MERCHANT.innLevel&&s.guestWorld.merchantGuide==='read'&&!s.openingCue&&!activeDebut(s);
+}
+function stockMerchant(s,visit){
+  const shop=s.merchant;
+  if(!visit||visit<=shop.visit||!merchantCanTrade(s))return false;
+  const level=merchantLevel(shop.purchases),pool=[...merchantGoods(level).keys()],stock=[];
+  const {slots}=merchantTerms(level);
+  while(pool.length&&stock.length<slots){
+    stock.push(pool.splice(ri(0,pool.length-1),1)[0]);
+  }
+  // Guarantee a visible rotation when a different assortment is possible.
+  if(pool.length&&stock.length===shop.stock.length&&stock.every(id=>shop.stock.includes(id))){
+    stock[stock.length-1]=pick(pool);
+  }
+  Object.assign(shop,{visit,stockLevel:level,stock,sold:[]});
+  return true;
+}
+function merchantBundlePrice(item,purchases){
+  const {discount}=merchantTerms(merchantLevel(purchases));
+  return Math.ceil(item.unit*MERCHANT.bundle*(100-discount)/100);
+}
+function buyMerchantBundle(id,visit,now){
+  const shop=state.merchant;
+  if(!merchantCanTrade(state)||!visit||visit!==merchantVisitStart(now)||visit!==shop.visit||
+    !shop.stock.includes(id)||shop.sold.includes(id))return false;
+  const item=merchantGoods(shop.stockLevel).get(id);
+  if(!item)return false;
+  const cost=merchantBundlePrice(item,shop.purchases);
+  if(state.gold<cost)return false;
+  state.gold-=cost;
+  shop.sold.push(id);shop.purchases++;
+  givePlayerItem(id,item.name,MERCHANT.bundle,item.grade);
+  return true;
+}
 const HOT_SPRING={id:'hot-spring',name:'온천',activity:'온천욕 중',capacity:1,
   durationMs:10*60000,maxDurationMs:60*60000,ratePerBlock:5,unlocked:s=>s.hotSpringLevel===1};
 const INN_SERVICES=[HOT_SPRING];
@@ -1600,9 +1709,20 @@ const DOR_CUES=[
   {id:'turn-to-leave',at:'spring',pose:'depart',dir:'right',ms:540},
   {id:'leave',walk:true,dir:'right',from:'spring',to:'edge'}
 ];
-const DEBUT_CUES={bami:BAMI_CUES,haeba:HAEBA_CUES,puru:PURU_CUES,dor:DOR_CUES};
-const DEBUT_GUEST_IDS=Object.keys(DEBUT_CUES);
-function activeDebut(s){return DEBUT_GUEST_IDS.find(id=>s[id+'Cue'])||'';}
+const GANGDAM_CUES=[
+  {id:'walk-in',walk:true,dir:'left',from:'edge',to:'beforeMerchant'},
+  {id:'stop',pose:'arrive',dir:'left',from:'beforeMerchant',to:'merchant',ms:540},
+  {id:'find-inn',at:'merchant',text:'이런 곳에 여관이?!'},
+  {id:'rest',at:'merchant',text:'드디어 용사들이 모험을 떠나기 전에 쉴 곳이 생겼군요.'},
+  {id:'name',at:'merchant',text:'저는 방랑 상인 강담입니다.'},
+  {id:'pause',at:'merchant',ms:DIALOGUE_PAUSE_MS},
+  {id:'trade',at:'merchant',text:'모험가들에게서 전리품을 사들여 여러 마을을 돌며 팔고 있지요.'},
+  {id:'wares',at:'merchant',text:'여관을 꾸리는 데 쓸 만한 물건도 많답니다. 자주 들러 주세요.'},
+  {id:'hours',at:'merchant',text:'저는 아침과 밤에 이곳을 지나가요. 그때 제 물건을 구경하러 오세요.'}
+];
+const DEBUT_CUES={bami:BAMI_CUES,haeba:HAEBA_CUES,puru:PURU_CUES,dor:DOR_CUES,gangdam:GANGDAM_CUES};
+const DEBUT_IDS=Object.keys(DEBUT_CUES);
+function activeDebut(s){return DEBUT_IDS.find(id=>s[id+'Cue'])||'';}
 const DODORING_CARD_CUES=[
  {id:'card',register:true},
  {id:'offer-contact',text:'제보하실 게 있으면 언제든 연락 주세요!',pose:'front'},
@@ -1656,7 +1776,7 @@ function normalizeGuestLevels(saved,maxLevel=Number.MAX_SAFE_INTEGER){
 }
 function newState(){
   const s={v:1,t:0,gold:0,food:20,wood:12,herb:0,ore:0,inn:1,buildEnd:0,boardBuilt:false,boardBuildEnd:0,
-    hotSpringLevel:0,hotSpringBuildEnd:0,buildNotices:[],awayReceipt:null,
+    hotSpringLevel:0,hotSpringBuildEnd:0,buildNotices:[],awayReceipt:null,gangdamCue:'',merchant:merchantFrom(),
     heroes:{},discovered:[],openingCue:'scenery',bamiCue:'',haebaCue:'',puruCue:'',dorCue:'',dorMaterialsGiven:false,newGuestNotice:'',dodoringLetter:'',upgradeGuide:'',
     guestLevels:normalizeGuestLevels(),affinity:normalizeGuestLevels(),evolution:normalizeGuestLevels(),
     guestJournals:guestJournalsFrom(),guestWorld:guestWorldFrom({readNews:LATEST_NEWS}),affinityNotices:[],
@@ -1671,8 +1791,10 @@ const slots=inn=>inn>=8?3:inn>=4?2:1;
 const INN_LODGING={
   1:{rooms:1,ratePerBlock:5,stayHours:[1,3]},
   2:{rooms:2,ratePerBlock:6,stayHours:[1,3]},
-  3:{rooms:3,ratePerBlock:7,stayHours:[1,4]}
+  3:{rooms:3,ratePerBlock:7,stayHours:[1,4]},
+  4:{rooms:4,ratePerBlock:8,stayHours:[1,4]}
 };
+const LAST_BUILDABLE_INN=Math.max(...Object.keys(INN_LODGING).map(Number));
 const roomCap=(inn=state.inn)=>INN_LODGING[inn]?.rooms??(inn+2);
 const roomRate=(inn=state.inn)=>INN_LODGING[inn]?.ratePerBlock??6;
 const innStayHours=(inn=state.inn)=>(INN_LODGING[inn]??Object.values(INN_LODGING).at(-1)).stayHours;
@@ -1902,7 +2024,8 @@ function guestWorldFrom(saved){
   const relicsUnlocked=saved?.relicsUnlocked===true||Object.keys(relics).length>0;
   const preferenceGuide=['discovery','avoidance','read'].includes(saved?.preferenceGuide)?saved.preferenceGuide:'';
   const itemGuide=['bag','items','shop','read'].includes(saved?.itemGuide)?saved.itemGuide:'';
-  return {waiting,introduced:savedKeys(saved?.introduced),unlocks:savedKeys(saved?.unlocks),invitations:savedKeys(saved?.invitations),
+  const merchantGuide=['visits','stock','read'].includes(saved?.merchantGuide)?saved.merchantGuide:'';
+  return {merchantGuide,waiting,introduced:savedKeys(saved?.introduced),unlocks:savedKeys(saved?.unlocks),invitations:savedKeys(saved?.invitations),
     items,itemNames,itemGrades,discoveredItems:savedKeys(saved?.discoveredItems),relics,bagUnlocked,relicsUnlocked,preferenceGuide,itemGuide,
     unread:{bag:[],notes:[],bonds:[],relics:[]},readCatalog:{items:[],recipes:[]},
     readNews:typeof saved?.readNews==='string'?saved.readNews:''};
@@ -2315,8 +2438,16 @@ function scheduleBamiDebut(s){
   if(s.inn<2||!awaitsBami(s)){s.bamiCue='';return;}
   if(!BAMI_CUES.some(c=>c.id===s.bamiCue))s.bamiCue=BAMI_CUES[0].id;
 }
+function scheduleMerchantDebut(s){
+  if(s.inn<MERCHANT.innLevel||s.guestWorld.merchantGuide){s.gangdamCue='';return;}
+  if(!GANGDAM_CUES.some(c=>c.id===s.gangdamCue))s.gangdamCue=GANGDAM_CUES[0].id;
+}
 function finishGuestDebut(id){
   if(activeDebut(state)!==id)return;
+  if(id===MERCHANT.id){
+    state.gangdamCue='';state.guestWorld.merchantGuide='visits';
+    return;
+  }
   if(id==='dor')giveDorMaterials();
   state[id+'Cue']='';
   const guest=GUESTS.find(g=>g.id===id);
@@ -2571,7 +2702,8 @@ function advance(ms,offline,walks){
   SILENT=!!offline;
   // Stop at the start of a guest scene, including when the next visit is simulated offline.
   if(activeDebut(state))ms=0;
-  else if(state.inn===1&&state.buildEnd&&awaitsBami(state)){
+  else if(state.buildEnd&&((state.inn===1&&awaitsBami(state))||
+    (state.inn===MERCHANT.innLevel-1&&!state.guestWorld.merchantGuide))){
     const untilDebut=Math.max(0,state.buildEnd-state.t);
     ms=Math.min(ms,untilDebut);
     if(!untilDebut)finishDueBuildings(state,state.t);
@@ -2597,13 +2729,14 @@ function advance(ms,offline,walks){
     herb:a.herb-before.herb,ore:a.ore-before.ore,adv:a.adv-before.adv,guests:a.guests-before.guests,
     visits:a.visits-before.visits,relics:a.relics-before.relics,itemGains};
 }
-function innCost(L){
-  if(L===1)return {gold:500,wood:0,ore:0};
-  if(L===2)return {gold:1000,wood:0,ore:0};
-  return {gold:Math.round(90*Math.pow(1.75,L-1)),wood:Math.round(8*Math.pow(1.45,L-1)),ore:L>=3?Math.round(5*Math.pow(1.35,L-3)):0};
-}
 const FIRST_BUILD_MS=60000;
-function innBuildDuration(level){return level===1?FIRST_BUILD_MS:level===2?2*60*60000:0;}
+const INN_UPGRADES={
+  1:{gold:500,ms:FIRST_BUILD_MS},
+  2:{gold:1000,ms:2*60*60000},
+  3:{gold:2000,ms:3*60*60000}
+};
+function innCost(level){return {gold:INN_UPGRADES[level]?.gold??0,wood:0,ore:0};}
+function innBuildDuration(level){return INN_UPGRADES[level]?.ms??0;}
 const BOARD_COST=300,BOARD_BUILD_MS=60*60*1000;
 const SPRING_GOLD=700,SPRING_BUILD_MS=30*60000;
 const SPRING_MATERIALS=[{...PEBBLE,amount:2},{...TWIG,amount:2}];
@@ -2639,7 +2772,7 @@ function startBoardConstruction(){
   return true;
 }
 function canUpgrade(s=state){
-  if(activeDebut(s)||s.buildEnd||s.inn>=MAX_INN)return false;
+  if(activeDebut(s)||s.buildEnd||s.inn>=LAST_BUILDABLE_INN)return false;
   const cost=innCost(s.inn);
   return s.gold>=cost.gold&&s.wood>=cost.wood&&s.ore>=cost.ore;
 }
@@ -2669,6 +2802,7 @@ function finishBuilding(s,building){
     s.buildNotices.push('inn:'+s.inn);
     log('여관이 Lv '+s.inn+'로 커졌다!','up',true,s);
     if(s.inn===2)scheduleBamiDebut(s);
+    if(s.inn===MERCHANT.innLevel)scheduleMerchantDebut(s);
   }else if(building==='board'){
     s.boardBuildEnd=0;s.boardBuilt=true;s.buildNotices.push('board');
     log('마을 게시판이 완공됐어요.','up',true,s);
@@ -2771,9 +2905,9 @@ function restoreDodoringLetter(s){
 }
 function restoreStays(s){
   const saved=Array.isArray(s.guests)?s.guests:[];
-  // Level 3 used to have five rooms. A booking at the new rate can only exist after a vacancy.
-  const oldLevelThreeBookings=s.inn===3&&saved.every(stay=>(stay?.roomRate??0)<=6);
-  const savedRoomLimit=oldLevelThreeBookings?5:roomCap(s.inn);
+  // Keep pre-rebalance reservations until checkout. A new-rate booking proves a vacancy already opened.
+  const oldRooms=({3:5,4:6})[s.inn];
+  const savedRoomLimit=oldRooms&&saved.every(stay=>(stay?.roomRate??0)<roomRate(s.inn))?oldRooms:roomCap(s.inn);
   s.guests=[];
   s.gid=Number.isSafeInteger(s.gid)&&s.gid>0?s.gid:1;
   for(const stay of saved){
@@ -2901,7 +3035,10 @@ function normalize(s){
     const ids=catalogIds(s,group);
     world.readCatalog[group]=Array.isArray(savedCatalog?.[group])?savedKeys(savedCatalog[group]).filter(id=>ids.includes(id)):ids;
   }
+  if(s.inn<MERCHANT.innLevel)s.guestWorld.merchantGuide='';
+  s.merchant=merchantFrom(s.inn>=MERCHANT.innLevel?s.merchant:null);
   scheduleBamiDebut(s);
+  scheduleMerchantDebut(s);
   if(!GUESTS.some(g=>g.id===s.newGuestNotice&&hasMetGuest(s,g)))s.newGuestNotice='';
   restoreDodoringLetter(s);
   restoreStays(s);
@@ -2987,7 +3124,7 @@ function camScale(viewW,viewH,artW,artH,topBarH){
   return Math.min(s1,viewW*0.84/artW,(0.60*viewH-topBarH-8)/artH);
 }
 function innArtSize(level){
-  if(level>=1&&level<=3)return {w:320,h:256};
+  if(level>=1&&level<=4)return {w:320,h:256};
   const fl=1+(level>=6?1:0)+(level>=12?1:0)+(level>=18?1:0);
   return {w:(150+Math.min(level,20)*4+40)*2.6,h:(34*fl+34)*2.6};
 }
@@ -3013,7 +3150,7 @@ function save(seenAt=Date.now()){
 const GAME_VERSION='2.16';
 // ===== WORLD DATA START =====
 // tools/prep-art.py 가 만든 값. 손으로 고치지 말고 도구를 다시 돌린다.
-const WORLD={"phases":{"dawn":{"bg":"img/sky/dawn/bg.webp","top":"#10172e","moon":{"src":"img/sky/dawn/moon.webp","w":96,"h":96},"stars":[{"src":"img/sky/dawn/star-1.webp","x":167,"y":169,"w":12,"h":12},{"src":"img/sky/dawn/star-2.webp","x":276,"y":356,"w":12,"h":12},{"src":"img/sky/dawn/star-3.webp","x":526,"y":185,"w":12,"h":12},{"src":"img/sky/dawn/star-4.webp","x":730,"y":112,"w":12,"h":12},{"src":"img/sky/dawn/star-5.webp","x":995,"y":199,"w":12,"h":12},{"src":"img/sky/dawn/star-6.webp","x":1104,"y":324,"w":12,"h":12},{"src":"img/sky/dawn/star-7.webp","x":416,"y":450,"w":12,"h":12},{"src":"img/sky/dawn/star-8.webp","x":1229,"y":246,"w":12,"h":12},{"src":"img/sky/dawn/star-9.webp","x":599,"y":379,"w":12,"h":12},{"src":"img/sky/dawn/star-10.webp","x":850,"y":214,"w":12,"h":12},{"src":"img/sky/dawn/star-11.webp","x":438,"y":128,"w":12,"h":12},{"src":"img/sky/dawn/star-12.webp","x":90,"y":315,"w":12,"h":12},{"src":"img/sky/dawn/star-13.webp","x":896,"y":450,"w":12,"h":12},{"src":"img/sky/dawn/star-14.webp","x":712,"y":293,"w":12,"h":12},{"src":"img/sky/dawn/star-15.webp","x":1147,"y":120,"w":12,"h":12}],"clouds":[{"src":"img/sky/dawn/cloud-1.webp","x":74,"y":286,"w":352,"h":48},{"src":"img/sky/dawn/cloud-2.webp","x":871,"y":483,"w":352,"h":48},{"src":"img/sky/dawn/cloud-3.webp","x":48,"y":509,"w":352,"h":48},{"src":"img/sky/dawn/cloud-4.webp","x":337,"y":543,"w":352,"h":48}],"cloudOp":1},"daybreak":{"bg":"img/sky/daybreak/bg.webp","top":"#64799f","glow":{"src":"img/sky/daybreak/glow.webp","op":1},"sun":{"src":"img/sky/daybreak/sun.webp","w":96,"h":96},"stars":[],"clouds":[{"src":"img/sky/daybreak/cloud-1.webp","x":73,"y":152,"w":384,"h":64},{"src":"img/sky/daybreak/cloud-2.webp","x":742,"y":196,"w":384,"h":64},{"src":"img/sky/daybreak/cloud-3.webp","x":33,"y":501,"w":384,"h":64},{"src":"img/sky/daybreak/cloud-4.webp","x":136,"y":523,"w":384,"h":64},{"src":"img/sky/daybreak/cloud-5.webp","x":741,"y":466,"w":384,"h":64},{"src":"img/sky/daybreak/cloud-6.webp","x":991,"y":493,"w":384,"h":64}],"cloudOp":1},"morning":{"bg":"img/sky/morning/bg.webp","top":"#67a9d1","glow":{"src":"img/sky/morning/glow.webp","op":1},"sun":{"src":"img/sky/morning/sun.webp","w":96,"h":96},"stars":[],"clouds":[{"src":"img/sky/morning/cloud-1.webp","x":91,"y":80,"w":384,"h":96},{"src":"img/sky/morning/cloud-2.webp","x":-37,"y":391,"w":384,"h":96},{"src":"img/sky/morning/cloud-3.webp","x":688,"y":161,"w":384,"h":96},{"src":"img/sky/morning/cloud-4.webp","x":939,"y":317,"w":384,"h":96},{"src":"img/sky/morning/cloud-5.webp","x":425,"y":456,"w":384,"h":96}],"cloudOp":1},"noon":{"bg":"img/sky/noon/bg.webp","top":"#397fb7","glow":{"src":"img/sky/noon/glow.webp","op":1},"sun":{"src":"img/sky/noon/sun.webp","w":96,"h":96},"stars":[],"clouds":[{"src":"img/sky/noon/cloud-1.webp","x":6,"y":207,"w":384,"h":160},{"src":"img/sky/noon/cloud-2.webp","x":92,"y":295,"w":384,"h":96},{"src":"img/sky/noon/cloud-3.webp","x":377,"y":55,"w":384,"h":96},{"src":"img/sky/noon/cloud-4.webp","x":866,"y":298,"w":384,"h":136},{"src":"img/sky/noon/cloud-5.webp","x":669,"y":448,"w":384,"h":96}],"cloudOp":1},"sunset":{"bg":"img/sky/sunset/bg.webp","top":"#534e87","glow":{"src":"img/sky/sunset/glow.webp","op":1},"afterglow":{"src":"img/sky/sunset/afterglow.webp","op":1},"sun":{"src":"img/sky/sunset/sun.webp","w":96,"h":96},"stars":[],"clouds":[{"src":"img/sky/sunset/cloud-1.webp","x":72,"y":107,"w":384,"h":96},{"src":"img/sky/sunset/cloud-2.webp","x":15,"y":264,"w":496,"h":96},{"src":"img/sky/sunset/cloud-3.webp","x":257,"y":326,"w":384,"h":96},{"src":"img/sky/sunset/cloud-4.webp","x":778,"y":146,"w":384,"h":96},{"src":"img/sky/sunset/cloud-5.webp","x":803,"y":483,"w":384,"h":96},{"src":"img/sky/sunset/cloud-6.webp","x":102,"y":507,"w":384,"h":96}],"cloudOp":1},"evening":{"bg":"img/sky/evening/bg.webp","top":"#28294e","glow":{"src":"img/sky/evening/glow.webp","op":1},"moon":{"src":"img/sky/evening/moon.webp","w":96,"h":96},"stars":[{"src":"img/sky/evening/star-1.webp","x":167,"y":169,"w":12,"h":12},{"src":"img/sky/evening/star-2.webp","x":276,"y":356,"w":12,"h":12},{"src":"img/sky/evening/star-3.webp","x":526,"y":185,"w":12,"h":12},{"src":"img/sky/evening/star-4.webp","x":730,"y":112,"w":12,"h":12},{"src":"img/sky/evening/star-5.webp","x":995,"y":199,"w":12,"h":12},{"src":"img/sky/evening/star-6.webp","x":1104,"y":324,"w":12,"h":12},{"src":"img/sky/evening/star-7.webp","x":416,"y":450,"w":12,"h":12}],"clouds":[{"src":"img/sky/evening/cloud-1.webp","x":21,"y":241,"w":384,"h":96},{"src":"img/sky/evening/cloud-2.webp","x":777,"y":340,"w":384,"h":96},{"src":"img/sky/evening/cloud-3.webp","x":76,"y":456,"w":384,"h":96},{"src":"img/sky/evening/cloud-4.webp","x":937,"y":484,"w":384,"h":96}],"cloudOp":1},"night":{"bg":"img/sky/night/bg.webp","top":"#0b0d2d","glow":{"src":"img/sky/night/glow.webp","op":0.35},"moonGlow":{"src":"img/sky/night/moonglow.webp","w":192,"h":192,"op":0.6},"moon":{"src":"img/sky/night/moon.webp","w":96,"h":96},"stars":[{"src":"img/sky/night/star-1.webp","x":115,"y":157,"w":12,"h":12},{"src":"img/sky/night/star-2.webp","x":502,"y":318,"w":12,"h":12},{"src":"img/sky/night/star-3.webp","x":799,"y":103,"w":12,"h":12},{"src":"img/sky/night/star-4.webp","x":1047,"y":172,"w":12,"h":12},{"src":"img/sky/night/star-5.webp","x":1197,"y":325,"w":12,"h":12}],"clouds":[{"src":"img/sky/night/cloud-1.webp","x":21,"y":241,"w":384,"h":96},{"src":"img/sky/night/cloud-2.webp","x":777,"y":340,"w":384,"h":96},{"src":"img/sky/night/cloud-3.webp","x":76,"y":456,"w":384,"h":96},{"src":"img/sky/night/cloud-4.webp","x":937,"y":484,"w":384,"h":96}],"cloudOp":0.15}},"groundOffset":10,"groundBottom":"#413026","soilTop":622,"grass":{"src":"img/grass-sheet.webp","y":420,"h":154,"frames":24},"tent":{"day":"img/tent-day.webp","moon":"img/tent-moon.webp","frames":12,"w":320,"h":256},"tent2":{"frames":12,"w":320,"h":256,"empty":{"day":"img/tent-2-empty-day.webp","moon":"img/tent-2-empty-moon.webp"},"occupied":{"day":"img/tent-2-occupied-day.webp","moon":"img/tent-2-occupied-moon.webp"}},"guests":{"dodoring":{"walk":{"w":256,"h":256,"columns":4,"frames":12,"left":"img/guests/dodoring/walk-left.webp","right":"img/guests/dodoring/walk-right.webp"},"sideWalk":{"w":256,"h":256,"columns":4,"frames":12,"left":"img/guests/dodoring/side-left.webp","right":"img/guests/dodoring/side-right.webp"},"idle":{"w":256,"h":256,"columns":4,"frames":12,"src":"img/guests/dodoring/idle.webp"},"blink":{"w":256,"h":256,"columns":4,"frames":4,"src":"img/guests/dodoring/blink.webp"},"arrive":{"w":256,"h":256,"columns":3,"frames":6,"left":"img/guests/dodoring/arrive-left.webp","right":"img/guests/dodoring/arrive-right.webp"},"depart":{"w":256,"h":256,"columns":3,"frames":6,"left":"img/guests/dodoring/depart-left.webp","right":"img/guests/dodoring/depart-right.webp"},"front":{"w":256,"h":256,"columns":1,"frames":1,"src":"img/guests/dodoring/front.webp"}},"bami":{"front":{"w":256,"h":256,"columns":1,"frames":1,"src":"img/guests/bami/front.webp"},"idle":{"w":256,"h":256,"columns":4,"frames":12,"src":"img/guests/bami/idle.webp"},"blink":{"w":256,"h":256,"columns":4,"frames":4,"src":"img/guests/bami/blink.webp"},"walk":{"w":256,"h":256,"columns":4,"frames":12,"left":"img/guests/bami/walk-left.webp","right":"img/guests/bami/walk-right.webp"},"sideWalk":{"w":256,"h":256,"columns":4,"frames":12,"left":"img/guests/bami/side-left.webp","right":"img/guests/bami/side-right.webp"},"arrive":{"w":256,"h":256,"columns":3,"frames":6,"left":"img/guests/bami/arrive-left.webp","right":"img/guests/bami/arrive-right.webp"},"depart":{"w":256,"h":256,"columns":3,"frames":6,"left":"img/guests/bami/depart-left.webp","right":"img/guests/bami/depart-right.webp"}},"haeba":{"front":{"w":256,"h":256,"columns":1,"frames":1,"src":"img/guests/haeba/front.webp"},"idle":{"w":256,"h":256,"columns":4,"frames":12,"src":"img/guests/haeba/idle.webp"},"blink":{"w":256,"h":256,"columns":4,"frames":4,"src":"img/guests/haeba/blink.webp"},"walk":{"w":256,"h":256,"columns":4,"frames":12,"left":"img/guests/haeba/walk-left.webp","right":"img/guests/haeba/walk-right.webp"},"sideWalk":{"w":256,"h":256,"columns":4,"frames":12,"left":"img/guests/haeba/side-left.webp","right":"img/guests/haeba/side-right.webp"},"arrive":{"w":256,"h":256,"columns":3,"frames":6,"left":"img/guests/haeba/arrive-left.webp","right":"img/guests/haeba/arrive-right.webp"},"depart":{"w":256,"h":256,"columns":3,"frames":6,"left":"img/guests/haeba/depart-left.webp","right":"img/guests/haeba/depart-right.webp"}},"puru":{"front":{"w":256,"h":256,"columns":1,"frames":1,"src":"img/guests/puru/front.webp"},"idle":{"w":256,"h":256,"columns":4,"frames":12,"src":"img/guests/puru/idle.webp"},"blink":{"w":256,"h":256,"columns":4,"frames":4,"src":"img/guests/puru/blink.webp"},"walk":{"w":256,"h":256,"columns":4,"frames":12,"left":"img/guests/puru/walk-left.webp","right":"img/guests/puru/walk-right.webp"},"sideWalk":{"w":256,"h":256,"columns":4,"frames":12,"left":"img/guests/puru/side-left.webp","right":"img/guests/puru/side-right.webp"},"arrive":{"w":256,"h":256,"columns":3,"frames":6,"left":"img/guests/puru/arrive-left.webp","right":"img/guests/puru/arrive-right.webp"},"depart":{"w":256,"h":256,"columns":3,"frames":6,"left":"img/guests/puru/depart-left.webp","right":"img/guests/puru/depart-right.webp"}},"dor":{"front":{"w":256,"h":256,"columns":1,"frames":1,"src":"img/guests/dor/front.webp"},"idle":{"w":256,"h":256,"columns":4,"frames":12,"src":"img/guests/dor/idle.webp"},"blink":{"w":256,"h":256,"columns":4,"frames":4,"src":"img/guests/dor/blink.webp"},"walk":{"w":256,"h":256,"columns":4,"frames":12,"left":"img/guests/dor/walk-left.webp","right":"img/guests/dor/walk-right.webp"},"sideWalk":{"w":256,"h":256,"columns":4,"frames":12,"left":"img/guests/dor/side-left.webp","right":"img/guests/dor/side-right.webp"},"arrive":{"w":256,"h":256,"columns":3,"frames":6,"left":"img/guests/dor/arrive-left.webp","right":"img/guests/dor/arrive-right.webp"},"depart":{"w":256,"h":256,"columns":3,"frames":6,"left":"img/guests/dor/depart-left.webp","right":"img/guests/dor/depart-right.webp"}}},"hotSpring":{"src":"img/hot-spring/level1-hot-spring.webp","guests":{"bami":{"src":"img/hot-spring/soak-bami.webp","columns":4,"frames":12},"dodoring":{"src":"img/hot-spring/soak-dodoring.webp","columns":4,"frames":12},"dor":{"src":"img/hot-spring/soak-dor.webp","columns":4,"frames":12},"haeba":{"src":"img/hot-spring/soak-haeba.webp","columns":4,"frames":12},"puru":{"src":"img/hot-spring/soak-puru.webp","columns":4,"frames":12}}},"inn3":{"w":320,"h":256,"doorX":147,"frames":12,"empty":{"day":"img/tent-3-empty-day.webp","moon":"img/tent-3-empty-moon.webp"},"occupied":{"day":"img/tent-3-occupied-day.webp","moon":"img/tent-3-occupied-moon.webp"}}};
+const WORLD={"phases":{"dawn":{"bg":"img/sky/dawn/bg.webp","top":"#10172e","moon":{"src":"img/sky/dawn/moon.webp","w":96,"h":96},"stars":[{"src":"img/sky/dawn/star-1.webp","x":167,"y":169,"w":12,"h":12},{"src":"img/sky/dawn/star-2.webp","x":276,"y":356,"w":12,"h":12},{"src":"img/sky/dawn/star-3.webp","x":526,"y":185,"w":12,"h":12},{"src":"img/sky/dawn/star-4.webp","x":730,"y":112,"w":12,"h":12},{"src":"img/sky/dawn/star-5.webp","x":995,"y":199,"w":12,"h":12},{"src":"img/sky/dawn/star-6.webp","x":1104,"y":324,"w":12,"h":12},{"src":"img/sky/dawn/star-7.webp","x":416,"y":450,"w":12,"h":12},{"src":"img/sky/dawn/star-8.webp","x":1229,"y":246,"w":12,"h":12},{"src":"img/sky/dawn/star-9.webp","x":599,"y":379,"w":12,"h":12},{"src":"img/sky/dawn/star-10.webp","x":850,"y":214,"w":12,"h":12},{"src":"img/sky/dawn/star-11.webp","x":438,"y":128,"w":12,"h":12},{"src":"img/sky/dawn/star-12.webp","x":90,"y":315,"w":12,"h":12},{"src":"img/sky/dawn/star-13.webp","x":896,"y":450,"w":12,"h":12},{"src":"img/sky/dawn/star-14.webp","x":712,"y":293,"w":12,"h":12},{"src":"img/sky/dawn/star-15.webp","x":1147,"y":120,"w":12,"h":12}],"clouds":[{"src":"img/sky/dawn/cloud-1.webp","x":74,"y":286,"w":352,"h":48},{"src":"img/sky/dawn/cloud-2.webp","x":871,"y":483,"w":352,"h":48},{"src":"img/sky/dawn/cloud-3.webp","x":48,"y":509,"w":352,"h":48},{"src":"img/sky/dawn/cloud-4.webp","x":337,"y":543,"w":352,"h":48}],"cloudOp":1},"daybreak":{"bg":"img/sky/daybreak/bg.webp","top":"#64799f","glow":{"src":"img/sky/daybreak/glow.webp","op":1},"sun":{"src":"img/sky/daybreak/sun.webp","w":96,"h":96},"stars":[],"clouds":[{"src":"img/sky/daybreak/cloud-1.webp","x":73,"y":152,"w":384,"h":64},{"src":"img/sky/daybreak/cloud-2.webp","x":742,"y":196,"w":384,"h":64},{"src":"img/sky/daybreak/cloud-3.webp","x":33,"y":501,"w":384,"h":64},{"src":"img/sky/daybreak/cloud-4.webp","x":136,"y":523,"w":384,"h":64},{"src":"img/sky/daybreak/cloud-5.webp","x":741,"y":466,"w":384,"h":64},{"src":"img/sky/daybreak/cloud-6.webp","x":991,"y":493,"w":384,"h":64}],"cloudOp":1},"morning":{"bg":"img/sky/morning/bg.webp","top":"#67a9d1","glow":{"src":"img/sky/morning/glow.webp","op":1},"sun":{"src":"img/sky/morning/sun.webp","w":96,"h":96},"stars":[],"clouds":[{"src":"img/sky/morning/cloud-1.webp","x":91,"y":80,"w":384,"h":96},{"src":"img/sky/morning/cloud-2.webp","x":-37,"y":391,"w":384,"h":96},{"src":"img/sky/morning/cloud-3.webp","x":688,"y":161,"w":384,"h":96},{"src":"img/sky/morning/cloud-4.webp","x":939,"y":317,"w":384,"h":96},{"src":"img/sky/morning/cloud-5.webp","x":425,"y":456,"w":384,"h":96}],"cloudOp":1},"noon":{"bg":"img/sky/noon/bg.webp","top":"#397fb7","glow":{"src":"img/sky/noon/glow.webp","op":1},"sun":{"src":"img/sky/noon/sun.webp","w":96,"h":96},"stars":[],"clouds":[{"src":"img/sky/noon/cloud-1.webp","x":6,"y":207,"w":384,"h":160},{"src":"img/sky/noon/cloud-2.webp","x":92,"y":295,"w":384,"h":96},{"src":"img/sky/noon/cloud-3.webp","x":377,"y":55,"w":384,"h":96},{"src":"img/sky/noon/cloud-4.webp","x":866,"y":298,"w":384,"h":136},{"src":"img/sky/noon/cloud-5.webp","x":669,"y":448,"w":384,"h":96}],"cloudOp":1},"sunset":{"bg":"img/sky/sunset/bg.webp","top":"#534e87","glow":{"src":"img/sky/sunset/glow.webp","op":1},"afterglow":{"src":"img/sky/sunset/afterglow.webp","op":1},"sun":{"src":"img/sky/sunset/sun.webp","w":96,"h":96},"stars":[],"clouds":[{"src":"img/sky/sunset/cloud-1.webp","x":72,"y":107,"w":384,"h":96},{"src":"img/sky/sunset/cloud-2.webp","x":15,"y":264,"w":496,"h":96},{"src":"img/sky/sunset/cloud-3.webp","x":257,"y":326,"w":384,"h":96},{"src":"img/sky/sunset/cloud-4.webp","x":778,"y":146,"w":384,"h":96},{"src":"img/sky/sunset/cloud-5.webp","x":803,"y":483,"w":384,"h":96},{"src":"img/sky/sunset/cloud-6.webp","x":102,"y":507,"w":384,"h":96}],"cloudOp":1},"evening":{"bg":"img/sky/evening/bg.webp","top":"#28294e","glow":{"src":"img/sky/evening/glow.webp","op":1},"moon":{"src":"img/sky/evening/moon.webp","w":96,"h":96},"stars":[{"src":"img/sky/evening/star-1.webp","x":167,"y":169,"w":12,"h":12},{"src":"img/sky/evening/star-2.webp","x":276,"y":356,"w":12,"h":12},{"src":"img/sky/evening/star-3.webp","x":526,"y":185,"w":12,"h":12},{"src":"img/sky/evening/star-4.webp","x":730,"y":112,"w":12,"h":12},{"src":"img/sky/evening/star-5.webp","x":995,"y":199,"w":12,"h":12},{"src":"img/sky/evening/star-6.webp","x":1104,"y":324,"w":12,"h":12},{"src":"img/sky/evening/star-7.webp","x":416,"y":450,"w":12,"h":12}],"clouds":[{"src":"img/sky/evening/cloud-1.webp","x":21,"y":241,"w":384,"h":96},{"src":"img/sky/evening/cloud-2.webp","x":777,"y":340,"w":384,"h":96},{"src":"img/sky/evening/cloud-3.webp","x":76,"y":456,"w":384,"h":96},{"src":"img/sky/evening/cloud-4.webp","x":937,"y":484,"w":384,"h":96}],"cloudOp":1},"night":{"bg":"img/sky/night/bg.webp","top":"#0b0d2d","glow":{"src":"img/sky/night/glow.webp","op":0.35},"moonGlow":{"src":"img/sky/night/moonglow.webp","w":192,"h":192,"op":0.6},"moon":{"src":"img/sky/night/moon.webp","w":96,"h":96},"stars":[{"src":"img/sky/night/star-1.webp","x":115,"y":157,"w":12,"h":12},{"src":"img/sky/night/star-2.webp","x":502,"y":318,"w":12,"h":12},{"src":"img/sky/night/star-3.webp","x":799,"y":103,"w":12,"h":12},{"src":"img/sky/night/star-4.webp","x":1047,"y":172,"w":12,"h":12},{"src":"img/sky/night/star-5.webp","x":1197,"y":325,"w":12,"h":12}],"clouds":[{"src":"img/sky/night/cloud-1.webp","x":21,"y":241,"w":384,"h":96},{"src":"img/sky/night/cloud-2.webp","x":777,"y":340,"w":384,"h":96},{"src":"img/sky/night/cloud-3.webp","x":76,"y":456,"w":384,"h":96},{"src":"img/sky/night/cloud-4.webp","x":937,"y":484,"w":384,"h":96}],"cloudOp":0.15}},"groundOffset":10,"groundBottom":"#413026","soilTop":622,"grass":{"src":"img/grass-sheet.webp","y":420,"h":154,"frames":24},"tent":{"day":"img/tent-day.webp","moon":"img/tent-moon.webp","frames":12,"w":320,"h":256},"tent2":{"frames":12,"w":320,"h":256,"empty":{"day":"img/tent-2-empty-day.webp","moon":"img/tent-2-empty-moon.webp"},"occupied":{"day":"img/tent-2-occupied-day.webp","moon":"img/tent-2-occupied-moon.webp"}},"guests":{"dodoring":{"walk":{"w":256,"h":256,"columns":4,"frames":12,"left":"img/guests/dodoring/walk-left.webp","right":"img/guests/dodoring/walk-right.webp"},"sideWalk":{"w":256,"h":256,"columns":4,"frames":12,"left":"img/guests/dodoring/side-left.webp","right":"img/guests/dodoring/side-right.webp"},"idle":{"w":256,"h":256,"columns":4,"frames":12,"src":"img/guests/dodoring/idle.webp"},"blink":{"w":256,"h":256,"columns":4,"frames":4,"src":"img/guests/dodoring/blink.webp"},"arrive":{"w":256,"h":256,"columns":3,"frames":6,"left":"img/guests/dodoring/arrive-left.webp","right":"img/guests/dodoring/arrive-right.webp"},"depart":{"w":256,"h":256,"columns":3,"frames":6,"left":"img/guests/dodoring/depart-left.webp","right":"img/guests/dodoring/depart-right.webp"},"front":{"w":256,"h":256,"columns":1,"frames":1,"src":"img/guests/dodoring/front.webp"}},"bami":{"front":{"w":256,"h":256,"columns":1,"frames":1,"src":"img/guests/bami/front.webp"},"idle":{"w":256,"h":256,"columns":4,"frames":12,"src":"img/guests/bami/idle.webp"},"blink":{"w":256,"h":256,"columns":4,"frames":4,"src":"img/guests/bami/blink.webp"},"walk":{"w":256,"h":256,"columns":4,"frames":12,"left":"img/guests/bami/walk-left.webp","right":"img/guests/bami/walk-right.webp"},"sideWalk":{"w":256,"h":256,"columns":4,"frames":12,"left":"img/guests/bami/side-left.webp","right":"img/guests/bami/side-right.webp"},"arrive":{"w":256,"h":256,"columns":3,"frames":6,"left":"img/guests/bami/arrive-left.webp","right":"img/guests/bami/arrive-right.webp"},"depart":{"w":256,"h":256,"columns":3,"frames":6,"left":"img/guests/bami/depart-left.webp","right":"img/guests/bami/depart-right.webp"}},"haeba":{"front":{"w":256,"h":256,"columns":1,"frames":1,"src":"img/guests/haeba/front.webp"},"idle":{"w":256,"h":256,"columns":4,"frames":12,"src":"img/guests/haeba/idle.webp"},"blink":{"w":256,"h":256,"columns":4,"frames":4,"src":"img/guests/haeba/blink.webp"},"walk":{"w":256,"h":256,"columns":4,"frames":12,"left":"img/guests/haeba/walk-left.webp","right":"img/guests/haeba/walk-right.webp"},"sideWalk":{"w":256,"h":256,"columns":4,"frames":12,"left":"img/guests/haeba/side-left.webp","right":"img/guests/haeba/side-right.webp"},"arrive":{"w":256,"h":256,"columns":3,"frames":6,"left":"img/guests/haeba/arrive-left.webp","right":"img/guests/haeba/arrive-right.webp"},"depart":{"w":256,"h":256,"columns":3,"frames":6,"left":"img/guests/haeba/depart-left.webp","right":"img/guests/haeba/depart-right.webp"}},"puru":{"front":{"w":256,"h":256,"columns":1,"frames":1,"src":"img/guests/puru/front.webp"},"idle":{"w":256,"h":256,"columns":4,"frames":12,"src":"img/guests/puru/idle.webp"},"blink":{"w":256,"h":256,"columns":4,"frames":4,"src":"img/guests/puru/blink.webp"},"walk":{"w":256,"h":256,"columns":4,"frames":12,"left":"img/guests/puru/walk-left.webp","right":"img/guests/puru/walk-right.webp"},"sideWalk":{"w":256,"h":256,"columns":4,"frames":12,"left":"img/guests/puru/side-left.webp","right":"img/guests/puru/side-right.webp"},"arrive":{"w":256,"h":256,"columns":3,"frames":6,"left":"img/guests/puru/arrive-left.webp","right":"img/guests/puru/arrive-right.webp"},"depart":{"w":256,"h":256,"columns":3,"frames":6,"left":"img/guests/puru/depart-left.webp","right":"img/guests/puru/depart-right.webp"}},"dor":{"front":{"w":256,"h":256,"columns":1,"frames":1,"src":"img/guests/dor/front.webp"},"idle":{"w":256,"h":256,"columns":4,"frames":12,"src":"img/guests/dor/idle.webp"},"blink":{"w":256,"h":256,"columns":4,"frames":4,"src":"img/guests/dor/blink.webp"},"walk":{"w":256,"h":256,"columns":4,"frames":12,"left":"img/guests/dor/walk-left.webp","right":"img/guests/dor/walk-right.webp"},"sideWalk":{"w":256,"h":256,"columns":4,"frames":12,"left":"img/guests/dor/side-left.webp","right":"img/guests/dor/side-right.webp"},"arrive":{"w":256,"h":256,"columns":3,"frames":6,"left":"img/guests/dor/arrive-left.webp","right":"img/guests/dor/arrive-right.webp"},"depart":{"w":256,"h":256,"columns":3,"frames":6,"left":"img/guests/dor/depart-left.webp","right":"img/guests/dor/depart-right.webp"}},"gangdam":{"front":{"w":256,"h":256,"columns":1,"frames":1,"src":"img/guests/gangdam/front.webp"},"idle":{"w":256,"h":256,"columns":4,"frames":12,"src":"img/guests/gangdam/idle.webp"},"blink":{"w":256,"h":256,"columns":4,"frames":4,"src":"img/guests/gangdam/blink.webp"},"walk":{"w":256,"h":256,"columns":4,"frames":12,"left":"img/guests/gangdam/walk-left.webp","right":"img/guests/gangdam/walk-right.webp"},"sideWalk":{"w":256,"h":256,"columns":4,"frames":12,"left":"img/guests/gangdam/side-left.webp","right":"img/guests/gangdam/side-right.webp"},"arrive":{"w":256,"h":256,"columns":3,"frames":6,"left":"img/guests/gangdam/arrive-left.webp","right":"img/guests/gangdam/arrive-right.webp"},"depart":{"w":256,"h":256,"columns":3,"frames":6,"left":"img/guests/gangdam/depart-left.webp","right":"img/guests/gangdam/depart-right.webp"}}},"hotSpring":{"src":"img/hot-spring/level1-hot-spring.webp","guests":{"bami":{"src":"img/hot-spring/soak-bami.webp","columns":4,"frames":12},"dodoring":{"src":"img/hot-spring/soak-dodoring.webp","columns":4,"frames":12},"dor":{"src":"img/hot-spring/soak-dor.webp","columns":4,"frames":12},"haeba":{"src":"img/hot-spring/soak-haeba.webp","columns":4,"frames":12},"puru":{"src":"img/hot-spring/soak-puru.webp","columns":4,"frames":12}}},"inn3":{"w":320,"h":256,"doorX":147,"frames":12,"empty":{"day":"img/tent-3-empty-day.webp","moon":"img/tent-3-empty-moon.webp"},"occupied":{"day":"img/tent-3-occupied-day.webp","moon":"img/tent-3-occupied-moon.webp"}}};
 // ===== WORLD DATA END =====
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -3130,7 +3267,7 @@ function heroSprite(id,tier){const d=HERO[id];return sprite(d.look,tier==null?ti
 
 /* ---- world: full-screen scene (sky sets, sun/moon, clouds, ground, wind, inn) ---- */
 // All positions are world pixels (the art's 1280x800 canvas, grass line y=590). #cam scales/moves them to the screen.
-const INN_ART={1:WORLD.tent,2:WORLD.tent2,3:WORLD.inn3};
+const INN_ART={1:WORLD.tent,2:WORLD.tent2,3:WORLD.inn3,4:WORLD.inn3};
 const GUEST_WALK_SIZE=112, WALK_CYCLE_MS=800;
 const MOOD_SHEET={src:'img/guests/mood-bubbles.webp',columns:3,frames:6};
 const MOOD_FRAMES={'미소':0,'기쁨':1,'무표정':2,'놀람':3,'시큰둥함':4,'불만':5};
@@ -3140,6 +3277,7 @@ const ambientMoods=new WeakMap();
 const INN_BASE=608;          // world y of the inn art's bottom edge; the tent's own ground-contact line (y 246 in its frame) lands at 598, inside the turf
 const BOARD_WIDTH=144,BOARD_SITE_WIDTH=184,BOARD_GAP=18;
 const SPRING_WIDTH=192,SPRING_GAP=24;
+const MERCHANT_BOARD_OFFSET=BOARD_WIDTH/2+GUEST_WALK_SIZE*.38;
 const PEAK_Y=180;           // world y of the sun/moon at the top of their arc (keeps them below the top bar)
 const XMIN=0,XMAX=1280;     // east (rise) and west (set) x of the arc
 // How dark each phase is (moonlight tent share), and the ground tint color/strength per phase.
@@ -3205,11 +3343,15 @@ function buildWorld(){
   const {site:spring,sign:springSign}=makeWorldSite('hot-spring','hot-spring',
     '<span class="spring-basin"><img src="'+WORLD.hotSpring.src+'" alt=""></span>','spring-countdown');
   spring.style.setProperty('--spring-width',SPRING_WIDTH+'px');
+  const merchant=mk('button','world-guest merchant-actor','--size:'+GUEST_WALK_SIZE+'px');
+  merchant.type='button';merchant.hidden=true;merchant.dataset.act='merchant-shop';
+  merchant.setAttribute('aria-haspopup','dialog');merchant.setAttribute('aria-label','방랑 상인 강담의 상점');
+  merchant.appendChild(mk('span','guest-sprite'));
   const sign=makeBuildSign('build-countdown');
   for(const layer of [skyBg,fxA,cel,fxB,ground,grass])layer.setAttribute('aria-hidden','true');
-  cam.append(skyBg,fxA,cel,fxB,ground,grass,inn,board,spring,sign);
+  cam.append(skyBg,fxA,cel,fxB,ground,grass,inn,board,spring,sign,merchant);
   root.appendChild(cam);
-  W={cam,ph,ground,grass,inn,sign,board,boardSign,spring,springSign,basin:spring.querySelector('.spring-basin'),innKey:''};
+  W={cam,ph,ground,grass,inn,sign,board,boardSign,spring,springSign,merchant,basin:spring.querySelector('.spring-basin'),innKey:''};
   setInnArt();placeCamera(false);applySky(nowMinute());
 }
 function makeBuildSign(countdownId){
@@ -3392,11 +3534,14 @@ function placeCamera(animate){
   const tx=entranceX-640*s,ty=0.60*vh-590*s;
   W.doorX=640-a.w/2+(a.doorX??a.w/2);
   if(openingGuest)placeOpening(vw,vh,s,tx+W.doorX*s,entranceX-boardOffset*s,entranceX+springOffset*s);
+  W.merchantX=640-boardOffset+MERCHANT_BOARD_OFFSET;
+  W.merchant.style.setProperty('--world-touch',(44/s)+'px');
   W.roadEndX=640+(s>0?(vw-entranceX)/s:640)+GUEST_WALK_SIZE/2;
   W.cam.style.transition=animate&&!reducedCharacterMotion.matches?'transform 1.5s ease':'none';
   W.cam.style.transform='translate('+tx+'px,'+ty+'px) scale('+s+')';
   document.documentElement.style.setProperty('--soil-top',Math.round(ty+WORLD.soilTop*s)+'px');
   positionGuide();
+  syncMerchantWorld();
 }
 // Device clock in minutes; ?t=HH:MM pins a time, ?t=fast runs a whole day in 24 minutes (testing only).
 const QT=new URLSearchParams(location.search).get('t'),T0=Date.now();
@@ -3474,6 +3619,7 @@ function nextUnlocks(L,completed=false){
   const unlocks=[],construction=completed?' 건설 해금':' 건설 가능';
   if(L===2)unlocks.push('마을 게시판'+construction);
   if(L===3)unlocks.push('온천'+construction);
+  if(L===MERCHANT.innLevel)unlocks.push('방랑 상인 강담 방문');
   const before={...state,inn:L-1},after={...state,inn:L};
   const newGuest=GUESTS.some(g=>{
     if(g.lodging?.level!==L||g.lodging.byInvitation||g.lodging.requires?.length)return false;
@@ -3525,7 +3671,7 @@ function showBuildCompletion(key){
 function innUpgradeContent(){
   const L=state.inn,next=L+1;
   if(state.buildEnd)return '<p class="mut">'+next+'레벨 여관을 짓고 있어요.</p><p class="inn-facts">남은 시간 <b id="inn-panel-time" role="timer">'+buildTimeLeft(state.buildEnd,innBuildDuration(L))+'</b></p>';
-  if(L>=MAX_INN)return '<p class="mut">여관이 최고 레벨에 도달했어요.</p>';
+  if(L>=LAST_BUILDABLE_INN)return '<p class="mut">여관이 최고 레벨에 도달했어요.</p>';
   const costs=Object.entries(innCost(L)).filter(([,amount])=>amount>0);
   const prices=costs.map(([k,amount])=>buildingPrice(k,amount)).join('');
   const unlocks=nextUnlocks(next);
@@ -3533,7 +3679,7 @@ function innUpgradeContent(){
   const action=' data-act="upgrade"'+(canUpgrade()?'':' disabled');
   const hourlyRate=roomRate(L)*60/BILLING_MINUTES,nextHourlyRate=roomRate(next)*60/BILLING_MINUTES;
   const stay=innStayLabel(L),nextStay=innStayLabel(next);
-  return '<dl class="inn-details"><div><dt>객실</dt><dd>'+roomCap()+'개 → <b>'+roomCap(next)+'개</b></dd></div>'
+  return '<dl class="inn-details">'+(roomCap()!==roomCap(next)?'<div><dt>객실</dt><dd>'+roomCap()+'개 → <b>'+roomCap(next)+'개</b></dd></div>':'')
    +(nextHourlyRate>hourlyRate?'<div><dt>시간당 요금 상승</dt><dd>'+hourlyRate+'골드 → <b>'+nextHourlyRate+'골드</b></dd></div>':'')
    +(stay!==nextStay?'<div><dt>숙박 시간</dt><dd>'+stay+' → <b>'+nextStay+'</b></dd></div>':'')
    +(HEROES.length?'<div><dt>영웅 최대 레벨</dt><dd>'+heroCap()+(heroCap(next)>heroCap()?' → <b>'+heroCap(next)+'</b>':'')+'</dd></div>':'')+'</dl>'+list(unlocks)
@@ -3545,7 +3691,7 @@ function openInfoPanel(id,title,content){
     +content,id);
 }
 function openInnInfo(){
-  const title=state.buildEnd?'공사 중':state.inn>=MAX_INN?'최고 레벨':(state.inn+1)+'레벨 업그레이드';
+  const title=state.buildEnd?'공사 중':state.inn>=LAST_BUILDABLE_INN?'최고 레벨':(state.inn+1)+'레벨 업그레이드';
   const current='<div class="inn-portrait" aria-hidden="true"></div><div><div class="inn-name">모량여관 · '+state.inn+'레벨</div>'
     +'<div class="inn-facts">숙박비 '+BILLING_MINUTES+'분당 '+roomRate()+'골드<br>숙박 시간 '+innStayLabel(state.inn)+(HEROES.length?'<br>영웅 최대 레벨 '+heroCap():'')+'</div></div>';
   openInfoPanel('inn-panel-title','여관 정보','<div class="inn-columns"><div class="inn-current">'+current
@@ -3558,6 +3704,41 @@ function openInnInfo(){
   }else $('#layer .inn-close').focus();
 }
 
+function openMerchantShop(){
+  const now=Date.now(),visit=merchantVisitStart(now);
+  if(!ownsSession||!merchantCanTrade(state)||!visit)return;
+  if(stockMerchant(state,visit))save(lastTick);
+  const shop=state.merchant;
+  if(shop.visit!==visit)return;
+  const level=merchantLevel(shop.purchases),next=MERCHANT_LEVELS[level],rule=merchantTerms(level);
+  const goods=merchantGoods(shop.stockLevel);
+  const cards=shop.stock.map(id=>{
+    const item=goods.get(id),price=merchantBundlePrice(item,shop.purchases),sold=shop.sold.includes(id);
+    return '<article class="merchant-card"><span class="merchant-origin">'+esc(item.rank)+'급 모험 · '+esc(item.grade)+'</span>'
+      +'<div class="merchant-item-art">'+itemIcon(id)+'<b>×'+MERCHANT.bundle+'</b></div><h3>'+esc(item.name)+'</h3>'
+      +'<button type="button" data-act="merchant-buy" data-id="'+esc(id)+'" data-price="'+price+'"'
+      +' aria-label="'+esc(item.name)+' '+MERCHANT.bundle+'개 '+(sold?'품절':fmt(price)+'골드에 구매')+'"'
+      +(sold?' data-sold':'')+(sold||state.gold<price?' disabled':'')+'>'
+      +(sold?'품절':ICO.gold+'<span>'+fmt(price)+'</span> 구매')+'</button></article>';
+  }).join('');
+  const progress=next?' / '+next.purchases:'';
+  openInfoPanel('merchant-shop-title','방랑 상인 상점','<div class="merchant-shop" data-visit="'+visit+'">'
+    +'<div class="merchant-counter"><img class="merchant-face" src="'+WORLD.guests.gangdam.front.src+'" alt="">'
+    +'<div><h3>강담 <span>Lv. '+level+'</span></h3><p>누적 구매 <b>'+shop.purchases+progress+'회</b>'
+    +(rule.discount?' · <strong>'+rule.discount+'% 할인</strong>':'')+'</p></div>'
+    +'<div class="merchant-purse">보유 골드<b>'+ICO.gold+'<span data-wallet>'+fmt(state.gold)+'</span></b></div></div>'
+    +'<div class="merchant-shelf">'+cards+'</div></div>');
+  $('#layer .inn-close').focus({preventScroll:true});
+}
+function syncMerchantShop(){
+  const panel=$('#layer .merchant-shop');
+  if(!panel)return;
+  if(!merchantCanTrade(state)||merchantVisitStart(Date.now())!==Number(panel.dataset.visit)){closeModal();return;}
+  panel.querySelector('[data-wallet]').textContent=fmt(state.gold);
+  for(const button of panel.querySelectorAll('[data-price]')){
+    button.disabled=button.hasAttribute('data-sold')||state.gold<Number(button.dataset.price);
+  }
+}
 function openBoardConstruction(){
   const action=state.boardBuildEnd
     ?'<div class="board-build-status"><strong>공사 중</strong><span>남은 시간 <span id="board-panel-time" role="timer" aria-label="남은 공사 시간">'
@@ -4191,6 +4372,11 @@ function closeModal(acknowledge=false){
     const lastPage=Object.keys(LESSON_GUIDES[lesson].pages).at(-1);
     if(state.guestWorld[lesson]!==lastPage)return;
     state.guestWorld[lesson]='read';save(lastTick);
+    if(lesson==='merchantGuide'){
+      const now=Date.now();
+      W.settledMerchantVisit=merchantVisitStart(now);W.merchantFarewell=W.settledMerchantVisit?0:now;
+      syncMerchantWorld();
+    }
   }
   const wasInn=Boolean(l.querySelector('#inn-panel-title')),wasSpring=Boolean(l.querySelector('#spring-panel-title'));
   const greeting=l.querySelector('.affinity-greeting');
@@ -4246,6 +4432,16 @@ function showNewGuestNotice(){
     +(guest.guide.intro?'<p>'+esc(guest.guide.intro)+'</p>':'')+'</div></div>');
 }
 const LESSON_GUIDES={
+  merchantGuide:{id:'merchant-guide-title',title:'방랑 상인 안내',pages:{
+    visits:[
+      ['방랑 상인은 모험가들이 모험에서 얻은 전리품을 팔아요.','merchant-loot','강담이 보따리를 메고 여관에서 전리품을 소개하는 모습'],
+      ['강담은 매일 오전 10시부터 11시까지, 밤 10시부터 11시까지 한 시간씩 게시판 옆에 머물러요.','merchant-visit','여관 왼쪽 마을 게시판 옆에 서 있는 강담']
+    ],
+    stock:[
+      ['강담이 찾아올 때마다 판매 품목이 바뀌어요.','merchant-shelf','강담이 다섯 개씩 묶어 진열한 세 가지 전리품'],
+      ['구매 횟수가 쌓이면 강담의 레벨이 오르고, 앞으로 더 높은 등급의 물건과 할인이 열려요.','merchant-level','누적 구매 열 번으로 상인 2레벨에 오른 강담']
+    ]
+  }},
   itemGuide:{id:'item-guide-title',title:'아이템 안내',pages:{
     items:[
       ['모험을 마치고 돌아온 모험가들은 가끔 아이템을 나눠 줘요!','return-gift','모험을 마치고 여관으로 돌아오는 도도링'],
@@ -4384,7 +4580,8 @@ function presentGameEvents(celebrateInn=false){
     return;
   }
   if(!layer.hidden)return;
-  if(state.newGuestNotice)showNewGuestNotice();
+  if(Object.hasOwn(LESSON_GUIDES.merchantGuide.pages,state.guestWorld.merchantGuide))drawLessonGuide('merchantGuide');
+  else if(state.newGuestNotice)showNewGuestNotice();
   else if(state.openingCue||activeDebut(state))beginOpening(celebrateInn);
   else if(state.upgradeGuide)resumeUpgradeGuide();
   else if(state.dodoringLetter==='unread')showDodoringLetter();
@@ -4432,6 +4629,8 @@ function updateDyn(){
     if(state.inn===1&&state.buildEnd)prepareCompletionArt();
     updateSites();
   }
+  syncMerchantWorld();
+  syncMerchantShop();
   const innArt=INN_ART[state.inn];
   if(W?.tentMoon&&!openingGuest&&innArt?.occupied){
     const occupied=occupiedRooms()>0;
@@ -4511,12 +4710,45 @@ function setTab(t){
     drawLessonGuide('itemGuide');
   }
 }
+// The shop follows wall time even while the player reads a modal or resumes a saved game.
+let merchantFrame=0;
+function syncMerchantWorld(){
+  if(!W||!Number.isFinite(W.roadEndX))return;
+  cancelAnimationFrame(merchantFrame);merchantFrame=0;
+  const actor=W.merchant,shop=state.merchant,now=Date.now(),visit=merchantVisitStart(now);
+  const learning=Object.hasOwn(LESSON_GUIDES.merchantGuide.pages,state.guestWorld.merchantGuide);
+  if(openingGuest||tab!=='inn'||(!learning&&!merchantCanTrade(state))||document.hidden||!ownsSession){actor.hidden=true;return;}
+  if(visit&&stockMerchant(state,visit))save(lastTick);
+  const open=visit>0&&visit===shop.visit&&merchantCanTrade(state);
+  const duration=cyclesForWalk(W.roadEndX-W.merchantX,GUEST_WALK_SIZE)*WALK_CYCLE_MS;
+  const sinceOpen=now-visit;
+  const departure=Math.max(W.lastMerchantVisit?W.lastMerchantVisit+3600000:0,W.merchantFarewell||0);
+  const sinceClose=now-departure;
+  let distance=0,direction='';
+  if(open){
+    W.lastMerchantVisit=visit;
+    if(sinceOpen<duration&&W.settledMerchantVisit!==visit){
+      distance=1-sinceOpen/duration;direction='left';
+    }
+  }else if(!learning&&departure&&sinceClose>=0&&sinceClose<duration){
+    distance=sinceClose/duration;direction='right';
+  }else if(!learning){actor.hidden=true;return;}
+  actor.hidden=false;actor.disabled=!open;
+  actor.dataset.phase=direction==='left'?'arriving':direction==='right'?'departing':'open';
+  actor.style.left=(W.merchantX+(W.roadEndX-W.merchantX)*distance)+'px';
+  const art=WORLD.guests.gangdam,sheet=direction?art.sideWalk:art.idle;
+  const elapsed=direction==='left'?sinceOpen:sinceClose;
+  const frame=direction&&!reducedCharacterMotion.matches?Math.floor(elapsed%WALK_CYCLE_MS/WALK_CYCLE_MS*sheet.frames):0;
+  showSpriteFrame(actor.firstElementChild,sheet,direction?sheet[direction]:sheet.src,frame);
+  if(direction)merchantFrame=requestAnimationFrame(syncMerchantWorld);
+}
 function cyclesForWalk(distance,size){return Math.max(1,Math.round(distance/(size*.66)))+.5;}
 const guestWalks=[];
 const serviceGuests=new Map();
 let guestWalkFrame=0,guestWalkPausedAt=0;
 function clearWorldGuests(){
   cancelAnimationFrame(guestWalkFrame);guestWalkFrame=0;
+  if(W){W.lastMerchantVisit=0;W.merchantFarewell=0;W.settledMerchantVisit=0;}
   for(const walk of guestWalks)walk.actor.remove();
   guestWalks.length=0;
   for(const view of serviceGuests.values())view.actor.remove();
@@ -4753,6 +4985,14 @@ document.addEventListener('click',function(e){
      break;
    case 'village-board':
    case 'board-back':openVillageBoard();break;
+   case 'merchant-shop':openMerchantShop();break;
+   case 'merchant-buy':{
+     const panel=b.closest('.merchant-shop');
+     if(panel&&ownsSession&&buyMerchantBundle(id,Number(panel.dataset.visit),Date.now())){
+       save(lastTick);syncTabs();openMerchantShop();updateDyn();
+       ($('#layer [data-act="merchant-buy"]:not(:disabled)')||$('#layer .inn-close')).focus({preventScroll:true});
+     }else syncMerchantShop();
+     break;}
    case 'hot-spring':openHotSpring();break;
    case 'build-spring':
     tick();
@@ -4925,8 +5165,9 @@ function placeOpening(vw,vh,s,entrance,boardCenter,springCenter){
   const stopDistance=size*.12,floor=vh*.60+12*s;
   const board=boardCenter+Math.min(size*.46,BOARD_WIDTH*s/2);
   const spring=springCenter+Math.min(size*.46,SPRING_WIDTH*s/2);
+  const merchant=boardCenter+MERCHANT_BOARD_OFFSET*s;
   openingLayout={size,right,left,entrance,board,beforeBoard:board+stopDistance,spring,beforeSpring:spring+stopDistance,
-    floor,centerX:vw/2,centerY:vh/2,edge:vw+size*.6,beforeRight:right+stopDistance,beforeLeft:left+stopDistance,
+    merchant,beforeMerchant:merchant+stopDistance,floor,centerX:vw/2,centerY:vh/2,edge:vw+size*.6,beforeRight:right+stopDistance,beforeLeft:left+stopDistance,
     beforeEntrance:entrance+stopDistance,beforeReturn:right-stopDistance};
   const el=$('#opening');
   el.style.setProperty('--actor-size',size+'px');
@@ -5075,8 +5316,8 @@ function beginOpening(animateCamera=false){
   openingSkip.textContent=debut?'장면 건너뛰기':'튜토리얼 건너뛰기';
   openingCues=DEBUT_CUES[openingGuest]||DODORING_CUES;openingArt=WORLD.guests[openingGuest];
   openingIndex=0;
-  const guest=GUESTS.find(g=>g.id===openingGuest),el=$('#opening');
-  el.setAttribute('aria-label',debut?guest.name+'와의 첫 만남':'도도링과의 첫 만남');
+  const guest=openingGuest===MERCHANT.id?MERCHANT:GUESTS.find(g=>g.id===openingGuest),el=$('#opening');
+  el.setAttribute('aria-label',debut?guest.name+(openingGuest===MERCHANT.id?'과의':'와의')+' 첫 만남':'도도링과의 첫 만남');
   el.querySelector('.opening-name').textContent=guest.name;
   document.body.classList.add('in-opening');
   document.body.classList.toggle('in-guest-debut',Boolean(debut));
@@ -5094,6 +5335,7 @@ function endOpening(){
   cancelAnimationFrame(openingFrame);
   if(openingGuest!=='dodoring'){
     lastTick=Date.now();
+    if(openingGuest===MERCHANT.id)W.settledMerchantVisit=merchantVisitStart(lastTick);
     finishGuestDebut(openingGuest);
   }else{
     tick();state.openingCue='';
