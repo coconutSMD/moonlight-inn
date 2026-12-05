@@ -293,7 +293,7 @@ body.page #view .hcard,body.page #view .relic{background:#2a1d13}
 @media(hover:hover){.register-button:hover{filter:brightness(1.12)}}
 .register-button:active{box-shadow:inset 0 2px 3px #3d281f55}
 #layer.innkeeper-dialog .sheet{width:min(100%,420px);overflow:visible;border:0;background:none;box-shadow:none}
-.innkeeper-sign{display:grid;gap:14px;padding:22px 24px 18px;border:1px solid #ac8d61;background:#f4e6ca url(img/guestbook/paper.webp?h=b3a7c065) center/cover;
+.innkeeper-sign{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;padding:22px 24px 18px;border:1px solid #ac8d61;background:#f4e6ca url(img/guestbook/paper.webp?h=b3a7c065) center/cover;
   color:#3a2716;box-shadow:0 10px 28px #0009;transform:rotate(-.6deg)}
 .inn-dialog .innkeeper-sign h2{text-align:center;font:26px/1.2 SignHeading,sans-serif;font-weight:400;color:#48321e}
 .innkeeper-line{display:flex;align-items:flex-end;gap:10px;font:500 17px/1.3 Paperlogy,sans-serif;color:#4b3019}
@@ -3425,7 +3425,7 @@ const WORLD={"phases":{"dawn":{"bg":"img/sky/dawn/bg.webp?h=bd87ecd8","top":"#10
 // ===== ASSET HASH START =====
 // tools/prep-assets.py 가 만든 값. 손으로 고치지 말고 도구를 다시 돌린다.
 const ASSET_HASH={"img/items/bone.webp":"229e396b","img/items/gravel.webp":"be6cafaa","img/items/leaf.webp":"2dc55012","img/items/leather.webp":"83e3d5c2","img/items/pebble.webp":"bb421cfb","img/items/rope.webp":"d5efab0c","img/items/twig.webp":"90b243ce","img/guestbook/catalog/anonymous-guest.webp":"5697e2fe","img/guestbook/catalog/bag.webp":"5ce37547","img/guestbook/catalog/chest.webp":"82af622d","img/guestbook/catalog/mushroom-soup.webp":"9d455d96","img/guestbook/catalog/oakleaf-potion.webp":"5baa3213","img/guestbook/catalog/wooden-cookbook.webp":"bd7a9b3b","img/tutorial/bag-items.webp":"c3bcd972","img/tutorial/bathing.webp":"cdc91759","img/tutorial/guest-cards.webp":"0db8839f","img/tutorial/item-sale.webp":"605a5d5c","img/tutorial/merchant-level.webp":"0e8a9c8c","img/tutorial/merchant-loot.webp":"37206ff0","img/tutorial/merchant-shelf.webp":"14a689da","img/tutorial/merchant-visit.webp":"119f0df1","img/tutorial/return-gift.webp":"7e9337f1","img/tutorial/spring-hours.webp":"d473d2b6","img/tutorial/walking.webp":"78d61a86"};
-const BUILD='a87b3cd0b5a1';
+const BUILD='613bbef105dc';
 // ===== ASSET HASH END =====
 // Every picture and font address carries a fingerprint of the file, so a changed file is fetched
 // at once and an unchanged one stays cached. Addresses written in this file are stamped by the tool;
