@@ -129,7 +129,7 @@ def check_affinity_notice(browser, public):
 
 
 def check_affinity_return(browser, public, *, authored=False, capture=None):
-    ctx = browser.new_context(locale="ko-KR", reduced_motion="reduce", viewport={"width": 1000, "height": 750})
+    ctx = browser.new_context(locale="ko-KR", reduced_motion="reduce", has_touch=not authored, viewport={"width": 1000, "height": 750})
     ctx.add_init_script("Math.random = () => 0.1")
     if authored:
         # Only this browser gets a test scene. Published character stories stay as authored.
@@ -182,6 +182,15 @@ def check_affinity_return(browser, public, *, authored=False, capture=None):
     items = {"pebble": 1, "twig": 1} if authored else {"twig": 1}
     assert saved()["affinity"]["dodoring"] == 2 and saved()["guestWorld"]["items"] == items
     expect(page.locator("#upgrade-guide")).to_be_hidden()
+    confirm = notice.get_by_role("button", name="확인")
+    expect(confirm).to_be_focused()
+    if not authored:
+        expect(confirm).to_have_css("outline-style", "none")
+        page.keyboard.press("Tab")
+        expect(confirm).to_be_focused()
+        expect(confirm).to_have_css("outline-style", "solid")
+        notice.get_by_role("heading", name="친밀도가 올랐어요!").tap()
+        expect(confirm).to_have_css("outline-style", "none")
     if capture:
         page.evaluate("document.fonts.ready")
         page.screenshot(path=capture)
@@ -195,7 +204,11 @@ def check_affinity_return(browser, public, *, authored=False, capture=None):
     expect(notice).to_be_visible()
     expect(notice.get_by_text("나뭇가지", exact=True)).to_be_visible()
     assert saved()["guestWorld"]["items"] == items
-    notice.get_by_role("button", name="확인").press("Enter")
+    if authored:
+        confirm.press("Enter")
+    else:
+        expect(confirm).to_have_css("outline-style", "none")
+        confirm.tap()
     expect(page.locator("#upgrade-guide")).to_have_attribute("data-step", "bag")
     assert saved()["affinityNotices"] == []
     assert ("affinity:2" in saved()["guestJournals"]["dodoring"]["known"]) == authored

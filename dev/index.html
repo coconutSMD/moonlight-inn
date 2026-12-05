@@ -124,13 +124,13 @@ textarea{
 @media(orientation:landscape) and (max-height:500px){.build-sign{font-size:21px}}
 #world .inn{position:absolute}
 #world .inn:focus-visible{outline:none}
-#world:not(.pointer-input) .inn:focus-visible{
+:root:not(.pointer-input) #world .inn:focus-visible{
   --focus-edge:#fff1bd;
   filter:drop-shadow(2px 0 var(--focus-edge)) drop-shadow(-2px 0 var(--focus-edge))
     drop-shadow(0 2px var(--focus-edge)) drop-shadow(0 -2px var(--focus-edge)) drop-shadow(0 0 2px #53321b);
 }
 @media(forced-colors:active){
-  #world:not(.pointer-input) .inn:focus-visible{filter:none;outline:2px solid Highlight}
+  :root:not(.pointer-input) #world .inn:focus-visible{filter:none;outline:2px solid Highlight}
 }
 .world-site{position:absolute;top:598px;transform:translate(-50%,-100%);display:grid;align-items:end;justify-items:center;min-width:var(--world-touch);min-height:var(--world-touch);padding:0}
 .world-site[hidden]{display:none}
@@ -161,7 +161,7 @@ textarea{
 #world .merchant-actor::after{content:"";position:absolute;left:50%;bottom:0;width:max(65%,var(--world-touch));height:max(90%,var(--world-touch));transform:translateX(-50%)}
 #world .merchant-actor[hidden]{display:none}
 #world .merchant-actor:disabled{pointer-events:none;opacity:1}
-#world:not(.pointer-input) .merchant-actor:focus-visible{outline:2px solid #ffe7a2;outline-offset:2px}
+:root:not(.pointer-input) #world .merchant-actor:focus-visible{outline:2px solid #ffe7a2;outline-offset:2px}
 .merchant-leaves{position:absolute;left:50%;bottom:96%;display:none;align-items:center;justify-content:center;gap:4px;width:var(--timer-width);padding:3px 4px;border:1px solid #a18461;border-radius:3px;background:#3c2b20ee;color:#ffedc8;box-shadow:0 1px 2px #31221655;transform:translateX(-50%) scale(var(--timer-scale));transform-origin:bottom center;font:500 10.5px/1.2 Paperlogy,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
 .merchant-leaves svg{width:12px;height:12px;flex:none}
 .merchant-actor[data-phase="open"]:enabled .merchant-leaves{display:inline-flex}
@@ -1204,6 +1204,7 @@ body.in-guest-debut .board-site::before,body.in-guest-debut .board-site::after{a
   @keyframes heart-greeting{0%{transform:scale(.65);opacity:.35}65%{transform:scale(1.18)}100%{transform:scale(1);opacity:1}}
 }
 .guest-notice .btn{width:100%;background:#69462c;color:#fff1d2;border:1px solid #996e42;border-radius:2px;font:500 16px/1.35 Paperlogy,sans-serif}
+:root.pointer-input .guest-notice .btn:focus{outline:none}
 #layer.dodoring-letter{
   align-items:center;padding:max(10px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));
 }
@@ -4602,7 +4603,7 @@ function closeModal(acknowledge=false){
     else if(wasBoard)W.board.focus({preventScroll:true});
     else if(wasSpring)W.spring.focus({preventScroll:true});
     else if(returnTo?.isConnected&&returnTo!==document.body&&!returnTo.closest('[hidden],[inert]'))returnTo.focus({preventScroll:true});
-    else if(!world.classList.contains('pointer-input'))$('#tabs [aria-current="page"]')?.focus({preventScroll:true});
+    else if(!inputClasses.contains('pointer-input'))$('#tabs [aria-current="page"]')?.focus({preventScroll:true});
   }
   if(promotion)showAffinityNotice(promotion);
   else if(acknowledge)presentGameEvents(completed==='inn:2'&&state.inn===2);
@@ -5263,10 +5264,12 @@ document.addEventListener('click',function(e){
    case 'resetyes':resetGame();break;
   }
 });
-// Restoring focus after a dialog can inherit :focus-visible even when its close button was tapped.
-document.addEventListener('pointerdown',()=>$('#world').classList.add('pointer-input'),{capture:true,passive:true});
+// A notice can take focus on a touch screen before the player has tapped anything.
+const inputClasses=document.documentElement.classList;
+if(navigator.maxTouchPoints>0||matchMedia('(pointer:coarse)').matches)inputClasses.add('pointer-input');
+document.addEventListener('pointerdown',()=>inputClasses.add('pointer-input'),{capture:true,passive:true});
 document.addEventListener('keydown',e=>{
-  if(e.key==='Tab'||e.key==='Enter'||e.key===' ')$('#world').classList.remove('pointer-input');
+  if(e.key==='Tab'||e.key==='Enter'||e.key===' ')inputClasses.remove('pointer-input');
   if(guideTarget){
     if(e.key==='Tab'){e.preventDefault();guideTarget.focus({preventScroll:true});}
     if(e.key==='Escape'||(e.repeat&&(e.key==='Enter'||e.key===' ')))e.preventDefault();
