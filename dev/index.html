@@ -1402,7 +1402,7 @@ const LEATHER={id:'leather',name:'가죽'};
 const BONE={id:'bone',name:'뼈다귀'};
 const GRAVEL={id:'gravel',name:'자갈돌'};
 const ROPE={id:'rope',name:'밧줄'};
-const ITEM_CATALOG=new Map([TWIG,PEBBLE].map(item=>[item.id,item]));
+const ITEM_CATALOG=new Map([TWIG,PEBBLE,LEAF,LEATHER,BONE,GRAVEL,ROPE].map(item=>[item.id,item]));
 const RECIPE_CATALOG=[];
 const LATEST_NEWS='2.15';
 function itemName(id,recordedName){return recordedName||ITEM_CATALOG.get(id)?.name||RES_N[id]||id;}

@@ -82,31 +82,36 @@ def check(browser, url):
     ctx.route("https://fonts.googleapis.com/**", lambda route: route.abort())
     page = ctx.new_page()
     page.goto(url + "manifest.webmanifest")
-    page.evaluate("""() => localStorage.setItem('moonlight-inn-v1', JSON.stringify({
+    materials = {"twig": "나뭇가지", "pebble": "돌멩이", "leaf": "나뭇잎", "leather": "가죽",
+                 "bone": "뼈다귀", "gravel": "자갈돌", "rope": "밧줄"}
+    stock = dict.fromkeys(materials, 1)
+    stock.update(twig=3, leaf=2)
+    page.evaluate("""items => localStorage.setItem('moonlight-inn-v1', JSON.stringify({
         v:1, inn:2, gold:300, heroes:{}, parties:[], lastSeen:Date.now(), openingCue:'',
-        discovered:['dodoring','bami'], guestWorld:{introduced:['dodoring','bami'],items:{twig:3,leaf:2}},
+        discovered:['dodoring','bami'], guestWorld:{introduced:['dodoring','bami'],items},
         boardBuilt:true, dodoringLetter:'read', nextGuest:1e9
-    }))""")
+    }))""", stock)
     page.goto(url + "dev/")
     expect(page.locator("#tabs [data-unread]")).to_have_count(0)
     expect(page.locator('#tabs [data-tab=relic]')).to_have_text("???")
     expect(page.locator('#tabs [data-tab=relic]')).to_be_disabled()
     page.locator('[data-tab=bag]').tap()
-    check_board(page, 2)
-    expect(page.locator(".bag-stack").first).to_contain_text("나뭇가지3개")
-    expect(page.locator(".bag-stack").last).to_contain_text("나뭇잎2개")
-    expect(page.locator(".bag-stack img").first).to_have_attribute("src", "img/items/twig.webp")
-    expect(page.locator(".bag-stack img").last).to_have_attribute("src", "img/guestbook/catalog/chest.webp")
+    check_board(page, len(materials))
+    for item, name in materials.items():
+        stack = page.locator(".bag-stack").filter(has_text=name)
+        expect(stack).to_have_text(f"{name}{stock[item]}개")
+        expect(stack.locator("img")).to_have_attribute("src", f"img/items/{item}.webp")
     page.set_viewport_size({"width": 320, "height": 568})
     assert page.locator(".bag-stack .book-reward-label").evaluate_all(
         "names => names.every(name => name.scrollWidth <= name.clientWidth + 1)")
     page.locator('[data-tab=guide]').tap()
-    for label, count in [("아이템", 1), ("요리", 0)]:
+    for label, count in [("아이템", len(materials)), ("요리", 0)]:
         page.get_by_role("button", name=label, exact=True).tap()
         check_board(page, count)
         expect(page.locator(".catalog-slot img")).to_have_count(count)
         if label == "아이템":
-            expect(page.get_by_role("img", name="나뭇가지")).to_have_attribute("src", "img/items/twig.webp")
+            for item, name in materials.items():
+                expect(page.get_by_role("img", name=name, exact=True)).to_have_attribute("src", f"img/items/{item}.webp")
         expect(page.locator(".catalog-grid")).to_have_text("")
         page.get_by_role("button", name="도감 선택으로 돌아가기").tap()
     guests = page.get_by_role("button", name="손님", exact=True)

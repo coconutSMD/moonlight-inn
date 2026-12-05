@@ -231,7 +231,7 @@ def prepare_guestbook(art, check_only):
     write_dev_images(images, set_portraits)
 
 def prepare_item_icons(art, check_only):
-    for name in ('twig', 'pebble'):
+    for name in ('twig', 'pebble', 'leaf', 'leather', 'bone', 'gravel', 'rope'):
         source = Path(art) / 'items' / f'{name}.png'
         with Image.open(source) as icon:
             if icon.size != (128, 128) or icon.mode != 'RGBA' or icon.getchannel('A').getextrema() != (0, 255):
