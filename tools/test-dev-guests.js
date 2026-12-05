@@ -23,7 +23,10 @@ const dodoring = game.GUESTS.find(g => g.id === 'dodoring');
 const bami = game.GUESTS.find(g => g.id === 'bami');
 const haeba = game.GUESTS.find(g => g.id === 'haeba');
 const puru = game.GUESTS.find(g => g.id === 'puru');
-const initialGuestStats = { dodoring: 1, bami: 1, haeba: 1, puru: 1 };
+const dor = game.GUESTS.find(g => g.id === 'dor');
+const initialGuestStats = { dodoring: 1, bami: 1, haeba: 1, puru: 1, dor: 1 };
+assert.equal(dor.number, 5);
+assert.equal(dor.name, '도르');
 assert.equal(puru.number, 4);
 assert.equal(puru.name, '푸루');
 assert.equal(puru.village, '네이처 마을');
@@ -72,6 +75,9 @@ function prepareReturn(state, guest, leftMs = 0) {
 
 // Registering artwork alone does not introduce a guest or start a trip.
 const beforeHaebaDebut = finishedOpening(1);
+game.startGuestTrip(dor);
+assert.equal(beforeHaebaDebut.guestJournals.dor.trip, null);
+assert.equal(game.checkIn(dor, game.LODGING_SERVICE, true), false);
 game.startGuestTrip(puru);
 assert.equal(beforeHaebaDebut.guestJournals.puru.trip, null);
 assert.equal(game.checkIn(puru, game.LODGING_SERVICE, true), false);

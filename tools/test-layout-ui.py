@@ -119,7 +119,7 @@ def check(browser, url):
     gallery = page.get_by_role("list", name="손님 명함")
     expect(gallery.locator("li")).to_have_count(2)
     expect(gallery).not_to_contain_text("???")
-    assert all(name not in gallery.inner_html() for name in ["해바", "haeba", "푸루", "puru"])
+    assert all(name not in gallery.inner_html() for name in ["해바", "haeba", "푸루", "puru", "도르"])
     cards = gallery.get_by_role("listitem")
     expect(cards).to_have_count(2)
     for card, name in zip(cards.all(), ["도도링", "바미"]):
@@ -253,7 +253,7 @@ def check(browser, url):
     expect(gallery.locator("li")).to_have_count(1)
     expect(gallery.get_by_role("heading")).to_have_text("도도링")
     expect(gallery.get_by_role("button", name="바미 상세 도감 열기")).to_have_count(0)
-    assert all(name not in gallery.inner_html() for name in ["바미", "bami", "해바", "haeba", "푸루", "puru"])
+    assert all(name not in gallery.inner_html() for name in ["바미", "bami", "해바", "haeba", "푸루", "puru", "도르"])
     early.close()
 
     # Returning players who earned a relic before tabs were gated can open it without owning any bag items.
