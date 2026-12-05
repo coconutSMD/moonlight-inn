@@ -121,14 +121,25 @@ for (const [choice, winner] of [[0, dodoring], [.34, bami], [.62, haeba], [.99, 
   assert.deepEqual(s.guests.map(g => g.characterId), s.haebaCue || s.puruCue ? [] : [winner.id]);
   assert.ok(!s.discovered.includes(haeba.id));
 }
-const fullBoard = boardVisitors();
-assert.ok(game.checkIn(dodoring) && game.checkIn(bami));
-assert.equal(game.spawnGuest(), false);
-game.INN_SERVICES.push({id:'qa-garden-seat',capacity:1,durationMs:minute});
-assert.equal(game.spawnGuest(), true);
-assert.equal(fullBoard.haebaCue, 'walk-to-board');
-assert.equal(fullBoard.guests.length, 2); // The first meeting does not charge for a service or occupy a room.
-game.INN_SERVICES.pop();
+// Losing the last vacancy counts towards Haeba's priority. Only her first visit can happen at a full inn.
+{
+  let inn = boardVisitors();
+  assert.ok(game.checkIn(dodoring));
+  inn.guestWorld.waiting.push({id:'haeba',kind:'debut',misses:19});
+  assert.ok(spawnRoom(0, 0)); // Bami wins the last room.
+  inn = game.load(JSON.stringify(inn));
+  assert.deepEqual(inn.guestWorld.waiting.find(entry => entry.id === 'haeba'), {id:'haeba',kind:'debut',misses:20});
+  assert.equal(game.occupiedRooms(), 2);
+  assert.equal(game.spawnGuest(undefined, false), false); // A vacancy check is not a scheduled visit.
+  assert.ok(game.spawnGuest());
+  assert.equal(inn.haebaCue, 'walk-to-board');
+  game.finishGuestDebut('haeba');
+  assert.deepEqual(inn.guests.map(stay => stay.characterId), ['dodoring','bami']);
+  inn.newGuestNotice = '';
+  inn.guestJournals.haeba.trip.leftMs = 0;
+  assert.equal(game.spawnGuest(), false);
+  assert.equal(inn.guestWorld.waiting.find(entry => entry.id === 'haeba').kind, 'room');
+}
 
 let firstBoard = boardVisitors();
 firstBoard.boardBuilt = false;

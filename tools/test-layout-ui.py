@@ -286,7 +286,6 @@ def check(browser, url):
 
 def check_haeba_debut(browser, url):
     ctx = browser.new_context(locale="ko-KR", has_touch=True, viewport={"width": 1000, "height": 750})
-    ctx.add_init_script("Math.random = () => 0")  # Select Haeba when both first visits are eligible.
     page = ctx.new_page()
     now = datetime(2026, 12, 3, 10, tzinfo=timezone.utc)
     page.clock.install(time=now)
@@ -295,6 +294,7 @@ def check_haeba_debut(browser, url):
     page.evaluate("""() => localStorage.setItem('moonlight-inn-v1', JSON.stringify({
         v:1, inn:2, gold:70, heroes:{}, parties:[], openingCue:'', discovered:['dodoring','bami'],
         guestWorld:{introduced:['dodoring','bami']}, seen:{도도링:1,바미:1},
+        guests:['dodoring','bami'].map(characterId=>({characterId,total:10800000,left:10800000,roomRate:6})),
         boardBuildEnd:1000, nextGuest:5000, dodoringLetter:'read', lastSeen:Date.now()
     }))""")
     page.goto(url + "dev/?t=10:00")
@@ -303,6 +303,7 @@ def check_haeba_debut(browser, url):
     line = speech.locator(".opening-line")
     page.clock.run_for(1500)
     expect(page.locator(".village-board")).to_have_attribute("data-stage", "built")
+    expect(page.locator(".room-count b")).to_have_text("2 / 2")
     expect(scene).to_be_hidden()
     page.clock.run_for(4000)
     expect(scene).to_be_visible()
@@ -345,6 +346,7 @@ def check_haeba_debut(browser, url):
     saved = page.evaluate("JSON.parse(localStorage.getItem('moonlight-inn-v1'))")
     assert saved["seen"]["해바"] == 1 and saved["discovered"].count("haeba") == 1
     assert saved["gold"] == 70 and saved["guestJournals"]["haeba"]["trip"]["leftMs"] > 0
+    assert [stay["characterId"] for stay in saved["guests"]] == ["dodoring", "bami"]
     expect(scene).to_be_hidden()
     ctx.close()
 

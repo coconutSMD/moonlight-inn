@@ -1360,7 +1360,7 @@ const GUESTS=[
  {id:'haeba',number:3,name:'해바',village:'네이처 마을',occupation:'정원사',adventureRank:'F',likes:['guest:puru'],dislikes:['service:hot-spring'],
   guide:{intro:'새로운 씨앗을 찾아 모험길을 다니는 정원사. 모은 씨앗을 재배해 판매한다.',unlock:'마을 게시판을 완공한 뒤 찾아오는 해바를 만난다.'},
   stayActivities:[...STAY_ACTIVITIES,'씨앗 봉투에 이름 적는 중','물뿌리개 닦는 중','오늘 주운 씨앗을 분류하는 중'],
-  firstVisitWhen:s=>s.boardBuilt,lodging:{level:2,weight:1,tier:0,food:0}},
+  firstVisitWhen:s=>s.boardBuilt,canDebutWhenFull:true,lodging:{level:2,weight:1,tier:0,food:0}},
  {id:'puru',number:4,name:'푸루',village:'네이처 마을',occupation:'약초 채집꾼',adventureRank:'F',likes:['guest:haeba'],
   guide:{intro:'약초를 찾아다니는 채집꾼.',unlock:'여관 2레벨부터 숙박하러 찾아오는 푸루를 만난다.'},
   stayActivities:[...STAY_ACTIVITIES,'뿌리에 묻은 흙을 터는 중','약초 다발을 묶는 중','잎을 비벼 향을 맡는 중','수첩에 잎맥을 그리는 중'],
@@ -2334,7 +2334,9 @@ function spawnGuest(walks,scheduled=true){
       state.guestWorld.waiting.push(entry);
     }
     if(entry?.kind==='debut'){
-      if(scheduled&&debut&&(roomFree||availableServices(state,guest).length))candidates.push({guest,entry,debut});
+      if(scheduled&&debut&&(guest.canDebutWhenFull||roomFree||availableServices(state,guest).length)){
+        candidates.push({guest,entry,debut});
+      }
       continue;
     }
     if(entry){

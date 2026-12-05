@@ -138,22 +138,39 @@ def check_return_and_backup(browser, public):
 
     def check_progress(page, minutes):
         dialog = page.get_by_role("dialog", name="자리를 비운 동안")
-        expect(dialog).to_contain_text("손님 2명")
-        dialog.get_by_role("button", name="닫기").click()
+        visits = {"도도링": 2, "바미": 2, "푸루": 1}
+        if minutes < 60:
+            expect(dialog).to_contain_text("손님 2명")
+            dialog.get_by_role("button", name="닫기").click()
+        else:
+            # Offline time pauses at Haeba's first draw after the board is built.
+            scene = page.get_by_role("region", name="해바와의 첫 만남")
+            expect(scene).to_be_visible()
+            scene.get_by_role("button", name="튜토리얼 건너뛰기").click()
+            notice = page.get_by_role("dialog")
+            expect(notice.get_by_role("heading", name="해바", exact=True)).to_be_visible()
+            notice.get_by_role("button", name="확인").click()
+            visits["해바"] = 1
         page.locator("[data-tab=inn]").click()
         expect(page.locator(".room-count b")).to_have_text("2 / 2")
         stage = "built" if minutes >= 60 else "building"
         expect(page.locator(".village-board")).to_have_attribute("data-stage", stage)
         progress = page.evaluate("k => JSON.parse(localStorage.getItem(k))", DEV_KEY)
-        assert progress["seen"] == {"도도링": 2, "바미": 2, "푸루": 1}
+        assert progress["seen"] == visits
         assert progress["gold"] == progress["stats"]["guests"] == 0
-        assert progress["t"] == minutes * 60000
         if stage == "building":
+            assert progress["t"] == minutes * 60000
             assert progress["boardBuildEnd"] - progress["t"] == (60 - minutes) * 60000
+        else:
+            assert 60 * 60000 <= progress["t"] < minutes * 60000
+            assert progress["guestJournals"]["haeba"]["trip"]["leftMs"] > 0
         page.reload()
         expect(page.locator(".room-count b")).to_have_text("2 / 2")
         expect(dialog).to_have_count(0)
-        assert page.evaluate("k => JSON.parse(localStorage.getItem(k))", DEV_KEY) == progress
+        reloaded = page.evaluate("k => JSON.parse(localStorage.getItem(k))", DEV_KEY)
+        # Loading orders discoveries by guestbook number, regardless of when each guest arrived.
+        assert sorted(reloaded.pop("discovered")) == sorted(progress.pop("discovered"))
+        assert reloaded == progress
 
     source = browser.new_context()
     page = open_at(source, start)
