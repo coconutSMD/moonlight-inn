@@ -802,7 +802,7 @@ for (const guest of [dodoring, bami]) {
   game.advance(4*minute,true);
   assert.deepEqual([inn.gold,inn.guests[0].serviceFees,game.occupiedRooms()],[0,10,1]);
   game.advance(169*minute,true);
-  assert.equal(inn.gold, 108+10);
+  assert.equal(inn.gold, 126+10);
   inn=game.load(unfinished);
   game.advance(8*hour,true);
   assert.deepEqual([inn.hotSpringLevel,inn.hotSpringBuildEnd,inn.gold],[1,0,0]);
@@ -1425,7 +1425,7 @@ assert.equal(site.log.filter(entry => entry.text === '마을 게시판이 완공
 // Round the whole room stay once and collect only at checkout, even across reloads.
 const durationRollFor = minutes => (minutes - 180 + .5) / 421;
 for (const [level, minutes, bill] of [[1, 180, 90], [1, 181, 95], [1, 187, 95],
-  [1, 190, 95], [1, 191, 100], [2, 187, 114]]) {
+  [1, 190, 95], [1, 191, 100], [2, 187, 114], [3, 187, 133]]) {
   let s = hotel(level);
   const stay = lodge(s, dodoring, durationRollFor(minutes));
   assert.equal(stay.total, minutes * minute);
@@ -1460,6 +1460,52 @@ game.advance(expanding.guests[0].left, true);
 assert.deepEqual([expanding.gold, expanding.guests[0].left], [95, minute]);
 game.advance(minute, true);
 assert.deepEqual([expanding.gold, expanding.stats.earned, expanding.stats.guests], [209, 209, 2]);
+
+// At level three only the newly admitted third guest pays the higher rate.
+{
+  let inn = hotel(2, 0);
+  lodge(inn, dodoring);
+  lodge(inn, bami);
+  inn.gold = 1000;
+  assert.ok(game.upgradeInn());
+  game.advance(2 * hour, true);
+  lodge(inn, puru);
+  inn = load(inn);
+  assert.deepEqual(inn.guests.map(stay => stay.roomRate), [6, 6, 7]);
+  prepareReturn(inn, dor);
+  assert.equal(game.checkIn(dor), false);
+  game.advance(hour, true);
+  assert.deepEqual([inn.gold, game.occupiedRooms()], [216, 1]);
+  assert.ok(game.checkIn(dor));
+}
+
+// Five valid reservations from an earlier level-three save survive reload and settle once.
+{
+  let inn = hotel(3, 0);
+  const guests = [dodoring, bami, puru, haeba, dor];
+  inn.discovered = guests.map(guest => guest.id);
+  inn.guestWorld.introduced = [...inn.discovered];
+  inn.guests = guests.map((guest, index) => ({
+    characterId:guest.id, total:3*hour, left:(index+1)*minute, roomRate:6
+  }));
+  const newRateBookings = inn.guests.map(stay => ({...stay, roomRate:7}));
+  assert.equal(load({...inn, guests:newRateBookings}).guests.length, 3);
+  inn = load(inn);
+  assert.equal(game.occupiedRooms(), 5);
+  game.advance(minute, true);
+  inn = load(inn);
+  assert.equal(game.occupiedRooms(), 4);
+  prepareReturn(inn, dodoring);
+  assert.equal(game.checkIn(dodoring), false);
+  game.advance(minute, true);
+  assert.equal(game.occupiedRooms(), 3);
+  assert.equal(game.checkIn(dodoring), false);
+  game.advance(minute, true);
+  assert.ok(game.checkIn(dodoring));
+  assert.equal(inn.guests.find(stay => stay.characterId===dodoring.id).roomRate, 7);
+  game.advance(2 * minute, true);
+  assert.deepEqual([inn.gold, inn.stats.guests, game.occupiedRooms()], [5*108, 5, 1]);
+}
 
 // A waiting guest can take the first room just before construction finishes in the same tick.
 const earlyAdmission = hotel(1);

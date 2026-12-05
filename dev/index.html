@@ -1616,8 +1616,13 @@ const tierOf=lv=>{let t=0;TIER_AT.forEach((l,i)=>{if(lv>=l)t=i;});return t;};
 const heroCap=(inn=state.inn)=>Math.min(30,6+2*inn);
 const need=lv=>Math.round(15+6*Math.pow(lv,1.6));
 const slots=inn=>inn>=8?3:inn>=4?2:1;
-const roomCap=(inn=state.inn)=>inn<=2?inn:inn+2;
-const roomRate=(inn=state.inn)=>inn>=2?6:5;
+const INN_LODGING={
+  1:{rooms:1,ratePerBlock:5},
+  2:{rooms:2,ratePerBlock:6},
+  3:{rooms:3,ratePerBlock:7}
+};
+const roomCap=(inn=state.inn)=>INN_LODGING[inn]?.rooms??(inn+2);
+const roomRate=(inn=state.inn)=>INN_LODGING[inn]?.ratePerBlock??6;
 function stat(id,k){const h=state.heroes[id],d=HERO[id];return d.base[k]*(1+0.15*(h.lv-1))*(1+0.1*(h.star-1));}
 function relicFx(k){let s=0;for(const id of state.relics){s+=(RELIC[id].fx[k]||0);}return s;}
 const crewOf=p=>(p.running&&p.crew)?p.crew:p.members;
@@ -2678,6 +2683,9 @@ function restoreDodoringLetter(s){
 }
 function restoreStays(s){
   const saved=Array.isArray(s.guests)?s.guests:[];
+  // Level 3 used to have five rooms. A booking at the new rate can only exist after a vacancy.
+  const oldLevelThreeBookings=s.inn===3&&saved.every(stay=>(stay?.roomRate??0)<=6);
+  const savedRoomLimit=oldLevelThreeBookings?5:roomCap(s.inn);
   s.guests=[];
   s.gid=Number.isSafeInteger(s.gid)&&s.gid>0?s.gid:1;
   for(const stay of saved){
@@ -2690,7 +2698,7 @@ function restoreStays(s){
     const serviceOnly=stay.kind==='service';
     // Existing reservations and their bills survive later changes to the service catalogue.
     const betweenServices=serviceOnly&&!hasReservation&&stay.left===0&&typeof stay.wantsService==='boolean';
-    if(serviceOnly?(!hasReservation&&!betweenServices):occupiedRooms(s)>=roomCap(s.inn))continue;
+    if(serviceOnly?(!hasReservation&&!betweenServices):occupiedRooms(s)>=savedRoomLimit)continue;
     const firstRoom=!serviceOnly&&guest.id==='dodoring'&&s.dodoringLetter==='staying';
     let total=stay.total;
     if(firstRoom)total=DODORING_FIRST_STAY_MS;
