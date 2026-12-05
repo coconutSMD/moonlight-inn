@@ -12,8 +12,9 @@ let queuedRolls = [];
 math.random = () => { draws++; return queuedRolls.length ? queuedRolls.shift() : roll; };
 const game = new Function('Math', logic + `
   return { GUESTS, GUEST_ADVENTURES, GUEST_ADVENTURE_RULES, GUEST_VISIT_RANK_WEIGHTS, GUEST_LEVEL_COSTS, INN_SERVICES, LODGING_SERVICE, HOT_SPRING, startHotSpringConstruction, formatTripReport, ATLAS_PLACES, visibleAtlasPlaces,
-    checkIn, spawnGuest, extraServiceChance, serviceMood, completeGuestIntroduction, startGuestTrip, occupiedRooms, upgradeInn, startBoardConstruction, BAMI_CUES, HAEBA_CUES, finishGuestDebut, advance, formatElapsedTime, formatTripTime, activitiesFor, stayActivityAt,
-    nextAffinityNotice, GUEST_AFFINITY, GIFT_GRADE_WEIGHTS, GUEST_RARITIES, chooseTripGift, completeAffinityEvent, discoverPreference, updateGuestGrowth,
+    checkIn, spawnGuest, extraServiceChance, serviceMood, completeGuestIntroduction, startGuestTrip, occupiedRooms, upgradeInn, startBoardConstruction, DODORING_CARD_CUES, BAMI_CUES, HAEBA_CUES, PURU_CUES, DOR_CUES, giveDorMaterials, finishGuestDebut, advance, formatElapsedTime, formatTripTime, activitiesFor, stayActivityAt,
+    nextAffinityNotice, GUEST_AFFINITY, GIFT_GRADE_WEIGHTS, GUEST_RARITIES, chooseTripGift, givePlayerItem, completeAffinityEvent, discoverPreference, updateGuestGrowth,
+    unreadEntry, markRead, ITEM_CATALOG, RECIPE_CATALOG,
     classifyReturns() { queueReadyReturns(state); },
     start() { state = newState(); return state; },
     load(raw) { state = parseSave(raw); return state; }
@@ -21,7 +22,20 @@ const game = new Function('Math', logic + `
 const dodoring = game.GUESTS.find(g => g.id === 'dodoring');
 const bami = game.GUESTS.find(g => g.id === 'bami');
 const haeba = game.GUESTS.find(g => g.id === 'haeba');
-const initialGuestStats = { dodoring: 1, bami: 1, haeba: 1 };
+const puru = game.GUESTS.find(g => g.id === 'puru');
+const dor = game.GUESTS.find(g => g.id === 'dor');
+const initialGuestStats = { dodoring: 1, bami: 1, haeba: 1, puru: 1, dor: 1 };
+assert.equal(dor.number, 5);
+assert.equal(dor.name, '도르');
+assert.equal(dor.village, '네이처 마을');
+assert.equal(dor.occupation, '베테랑 공사 인부');
+assert.equal(dor.adventureRank, 'F');
+assert.equal(dor.lodging.weight, dodoring.lodging.weight);
+assert.equal(puru.number, 4);
+assert.equal(puru.name, '푸루');
+assert.equal(puru.village, '네이처 마을');
+assert.equal(puru.occupation, '약초 채집꾼');
+assert.equal(puru.adventureRank, 'F');
 assert.equal(dodoring.number, 1);
 assert.equal(bami.number, 2);
 assert.equal(haeba.number, 3);
@@ -33,6 +47,8 @@ assert.deepEqual(haeba.dislikes,['service:hot-spring']);
 assert.equal(dodoring.village, '네이처 마을');
 assert.equal(bami.village, '네이처 마을');
 const minute = 60000, hour = 60 * minute;
+const firstStayMs = 10 * minute;
+assert.equal(game.DODORING_CARD_CUES.filter(cue => cue.text).at(-1).text, '10분만 쉬었다가 갈게요');
 
 for (const [ms, expected] of [[0, '0초'], [1000, '1초'], [59999, '59초'], [minute, '1분'],
   [2 * minute - 1, '1분'], [2 * minute, '2분'], [hour - 1, '59분'], [hour, '1시간'], [hour + minute - 1, '1시간'],
@@ -61,8 +77,14 @@ function prepareReturn(state, guest, leftMs = 0) {
   state.guestJournals[guest.id].trip = { id: 'test-return', name: '검사용 여정', durationMs: minute, leftMs, xp: 0, items: {} };
 }
 
-// Art registration alone never introduces the third guest or starts a trip.
-const beforeHaebaDebut = finishedOpening(2);
+// Registering artwork alone does not introduce a guest or start a trip.
+const beforeHaebaDebut = finishedOpening(1);
+game.startGuestTrip(dor);
+assert.equal(beforeHaebaDebut.guestJournals.dor.trip, null);
+assert.equal(game.checkIn(dor, game.LODGING_SERVICE, true), false);
+game.startGuestTrip(puru);
+assert.equal(beforeHaebaDebut.guestJournals.puru.trip, null);
+assert.equal(game.checkIn(puru, game.LODGING_SERVICE, true), false);
 game.startGuestTrip(haeba);
 assert.equal(beforeHaebaDebut.guestJournals.haeba.trip, null);
 assert.equal(game.checkIn(haeba, game.LODGING_SERVICE, true), false);
@@ -71,6 +93,7 @@ assert.deepEqual(beforeHaebaDebut.discovered, []);
 
 const opening = game.start();
 assert.equal(opening.guestWorld.bagUnlocked,false);
+assert.equal(opening.guestWorld.itemGuide,'');
 assert.equal(opening.guestWorld.relicsUnlocked,false);
 assert.deepEqual(opening.guestLevels, initialGuestStats);
 assert.deepEqual(opening.affinity, initialGuestStats);
@@ -90,11 +113,12 @@ function boardVisitors() {
   s.boardBuilt = true;
   return s;
 }
-for (const [choice, winner] of [[0, dodoring], [.34, bami], [.99, haeba]]) {
+for (const [choice, winner] of [[0, dodoring], [.34, bami], [.62, haeba], [.99, puru]]) {
   const s = boardVisitors();
   assert.equal(spawnRoom(0, choice), true);
   assert.equal(s.haebaCue, winner === haeba ? 'walk-to-board' : '');
-  assert.deepEqual(s.guests.map(g => g.characterId), winner === haeba ? [] : [winner.id]);
+  assert.equal(s.puruCue, winner === puru ? 'seek-herbs' : '');
+  assert.deepEqual(s.guests.map(g => g.characterId), s.haebaCue || s.puruCue ? [] : [winner.id]);
   assert.ok(!s.discovered.includes(haeba.id));
 }
 const fullBoard = boardVisitors();
@@ -115,7 +139,7 @@ assert.ok(!firstBoard.discovered.includes(haeba.id));
 game.advance(1000, false);
 assert.ok(firstBoard.boardBuilt);
 assert.equal(firstBoard.haebaCue, '');
-queuedRolls = [0, .99];
+queuedRolls = [0, .62];
 game.advance(minute, true);
 assert.equal(firstBoard.t, 3000); // A visit drawn offline waits for the player.
 assert.equal(firstBoard.haebaCue, 'walk-to-board');
@@ -142,6 +166,148 @@ assert.ok(game.checkIn(haeba));
 assert.equal(firstBoard.seen[haeba.name], 2);
 assert.equal(firstBoard.haebaCue, '');
 
+// Dor joins the normal draw only after the level-three build finishes, even without a spring.
+{
+  let inn=finishedOpening(2);
+  for(const g of [bami,puru])prepareReturn(inn,g,hour);
+  prepareReturn(inn,dodoring);
+  inn.gold=300;inn.dodoringLetter='read';
+  inn.buildEnd=1000;inn.nextGuest=3000;
+  assert.ok(!dor.firstVisitWhen(inn));
+  game.advance(1000,false);
+  assert.equal(inn.inn,3);
+  assert.equal(inn.dorCue,'');
+  assert.equal(inn.hotSpringLevel,0);
+  assert.ok(spawnRoom(0,0)); // Another F guest can win instead.
+  assert.equal(inn.guests[0].characterId,'dodoring');
+  assert.deepEqual(inn.guestWorld.waiting.find(w=>w.id==='dor'),{id:'dor',kind:'debut',misses:1});
+  assert.ok(spawnRoom(0,.99));
+  assert.equal(inn.dorCue,'walk-to-spring');
+  assert.ok(!inn.guestWorld.waiting.some(w=>w.id==='dor'));
+  const beforeGift=JSON.stringify(inn);
+  for(const cue of game.DOR_CUES){
+    inn.dorCue=cue.id;
+    if(cue.handoff)game.giveDorMaterials();
+    inn=game.load(JSON.stringify(inn));
+    assert.equal(inn.dorCue,cue.id);
+    assert.equal(game.advance(hour,true).ms,0);
+    assert.ok(!inn.discovered.includes('dor'));
+    assert.equal(inn.guestJournals.dor.trip,null);
+  }
+  game.finishGuestDebut('dor');
+  game.finishGuestDebut('dor');
+  inn=game.load(JSON.stringify(inn));
+  assert.deepEqual([inn.dorCue,inn.newGuestNotice,inn.seen.도르,inn.gold],['','dor',1,300]);
+  assert.ok(inn.guestWorld.introduced.includes('dor')&&inn.discovered.includes('dor'));
+  assert.ok(inn.guestJournals.dor.trip.leftMs>0&&inn.guestJournals.dor.trip.pendingLoot.rank==='F');
+  assert.ok(!inn.guests.some(g=>g.characterId==='dor'));
+  assert.deepEqual(inn.guestWorld.items,{pebble:2,twig:2});
+  assert.equal(inn.guestWorld.itemGuide,'bag');
+  assert.ok(game.startHotSpringConstruction());
+  inn=game.load(JSON.stringify(inn));
+  game.giveDorMaterials();
+  assert.deepEqual(inn.guestWorld.items,{});
+  assert.equal(inn.gold,0);
+  inn.newGuestNotice='';
+  inn.guestJournals.dor.trip.leftMs=0;
+  assert.ok(spawnRoom(0,.99));
+  assert.ok(inn.guests.some(g=>g.characterId==='dor'));
+  assert.equal(inn.seen.도르,2);
+  assert.equal(inn.dorCue,'');
+  assert.deepEqual(inn.guestWorld.items,{});
+
+  inn=game.load(beforeGift);
+  game.givePlayerItem('twig','나뭇가지',3,'일반');
+  game.finishGuestDebut('dor'); // Skipping before the handoff still gives both materials once.
+  inn=game.load(JSON.stringify(inn));
+  assert.deepEqual(inn.guestWorld.items,{twig:5,pebble:2});
+  assert.equal(inn.gold,300);
+}
+
+// Existing level-three saves remain eligible, including when the spring is already built.
+{
+  let inn=finishedOpening(3);
+  inn.hotSpringLevel=1;
+  for(const g of [dodoring,bami])prepareReturn(inn,g);
+  prepareReturn(inn,puru,hour);
+  delete inn.dorCue;delete inn.dorMaterialsGiven;
+  inn.guestWorld.waiting.push({id:'dor',kind:'debut',misses:19});
+  inn=game.load(JSON.stringify(inn));
+  assert.ok(spawnRoom(0,0));
+  assert.equal(inn.guests[0].characterId,'dodoring');
+  inn=game.load(JSON.stringify(inn));
+  assert.equal(inn.guestWorld.waiting.find(w=>w.id==='dor').misses,20);
+  assert.ok(spawnRoom(0,0));
+  assert.equal(inn.dorCue,'walk-to-spring');
+}
+
+// The first lodging draw reserves a real vacancy. A free service alone cannot start Puru's scene.
+{
+  let inn = finishedOpening(2);
+  inn.nextGuest = Number.MAX_SAFE_INTEGER;
+  for (const guest of [dodoring, bami]) {
+    prepareReturn(inn, guest);
+    assert.ok(game.checkIn(guest));
+  }
+  game.INN_SERVICES.push({id:'test-seat',capacity:1,durationMs:minute});
+  assert.equal(game.spawnGuest(), false);
+  game.INN_SERVICES.pop();
+  assert.deepEqual(inn.guestWorld.waiting, [{id:'puru',kind:'room',misses:0,awaitingSeat:true}]);
+  inn.guests[0].left = 475;
+  inn.boardBuildEnd = inn.t + 750;
+  const beforeVacancy = JSON.stringify(inn);
+  inn = game.load(beforeVacancy);
+  game.advance(14 * hour, true);
+  assert.equal(inn.puruCue, 'seek-herbs');
+  assert.equal(inn.boardBuildEnd - inn.t, 275);
+  inn = game.load(beforeVacancy);
+  const otherLeft = inn.guests[1].left;
+  assert.equal(game.advance(minute, true).ms, 475);
+  assert.equal(inn.puruCue, 'seek-herbs');
+  assert.equal(inn.guests[0].left, otherLeft - 475);
+  assert.equal(inn.boardBuildEnd - inn.t, 275);
+  for (const cue of game.PURU_CUES) {
+    inn.puruCue = cue.id;
+    inn = game.load(JSON.stringify(inn));
+    assert.equal(inn.puruCue, cue.id);
+    assert.equal(game.advance(hour, true).ms, 0);
+    assert.ok(!inn.discovered.includes(puru.id));
+    assert.equal(inn.guestJournals.puru.trip, null);
+  }
+  game.finishGuestDebut('puru');
+  game.finishGuestDebut('puru');
+  inn = game.load(JSON.stringify(inn));
+  const stay = inn.guests.find(g => g.characterId === puru.id);
+  assert.ok(stay.total >= 3*hour && stay.total <= 10*hour);
+  assert.equal(stay.roomRate, 6);
+  assert.deepEqual([inn.puruCue, inn.newGuestNotice, inn.seen.푸루, game.occupiedRooms()], ['', 'puru', 1, 2]);
+  assert.ok(inn.guestWorld.introduced.includes(puru.id) && inn.discovered.includes(puru.id));
+  assert.equal(inn.guestJournals.puru.trip, null);
+  assert.ok(!inn.guestWorld.waiting.some(entry => entry.id === puru.id));
+  inn.newGuestNotice = '';
+  game.advance(stay.left, true);
+  assert.ok(inn.guestJournals.puru.trip);
+  inn.guestJournals.puru.trip.leftMs = 0;
+  assert.ok(spawnRoom(0, .99));
+  assert.ok(inn.guests.some(guest => guest.characterId === puru.id));
+  assert.equal(inn.seen.푸루, 2);
+  assert.equal(inn.puruCue, '');
+}
+
+// A new lodger's 20th loss survives reload and wins the next eligible draw.
+{
+  let inn = finishedOpening(2);
+  prepareReturn(inn, dodoring);
+  prepareReturn(inn, bami);
+  inn.guestWorld.waiting.push({id:'puru',kind:'room',misses:19});
+  assert.ok(spawnRoom(0, 0));
+  assert.equal(inn.guests[0].characterId, 'dodoring');
+  inn = game.load(JSON.stringify(inn));
+  assert.equal(inn.guestWorld.waiting.find(entry => entry.id === puru.id).misses, 20);
+  assert.ok(spawnRoom(0, 0)); // Bami would win this roll without Puru's priority.
+  assert.equal(inn.puruCue, 'seek-herbs');
+}
+
 // A full inn makes no draw, even when the next arrival is due.
 const single = finishedOpening();
 firstRoom(dodoring);
@@ -154,11 +320,11 @@ assert.equal(game.spawnGuest(), false);
 assert.equal(draws, before);
 assert.equal(single.guests.length, 1);
 const stay = single.guests[0];
-assert.equal(stay.total, hour);
+assert.equal(stay.total, firstStayMs);
 assert.equal(stay.total - stay.left, 5000);
 assert.equal(single.seen[dodoring.name], 1);
 
-// The tutorial adopts the one-hour stay while preserving time already spent in old saves.
+// Earlier saves keep the time already spent in the tutorial room.
 const legacy = { ...stay, total: 18000, left: 13000, pay: 0 };
 delete legacy.roomRate;
 delete legacy.characterId;
@@ -174,8 +340,8 @@ delete oldSave.dodoringLetter;
 const saved = game.load(JSON.stringify(oldSave));
 assert.deepEqual(saved.guestWorld.introduced, ['dodoring']);
 assert.equal(saved.guests.length, 1);
-assert.equal(saved.guests[0].total, hour);
-assert.equal(saved.guests[0].left, hour - 5000);
+assert.equal(saved.guests[0].total, firstStayMs);
+assert.equal(saved.guests[0].left, firstStayMs - 5000);
 assert.deepEqual(saved.guestLevels, initialGuestStats);
 assert.deepEqual(saved.affinity, initialGuestStats);
 assert.deepEqual(saved.evolution, initialGuestStats);
@@ -193,15 +359,25 @@ assert.equal(saved.guests.length, 0);
 assert.ok(saved.guestJournals.dodoring.trip.leftMs > 0);
 assert.equal(saved.affinity.dodoring, 1);
 
+// An in-progress one-hour tutorial booking uses the new checkout time after reload.
+for (const [elapsed, remaining] of [[7 * minute, 3 * minute], [10 * minute, 0], [25 * minute, 0]]) {
+  const previous = { ...single, guests: [{ ...stay, total: hour, left: hour - elapsed }] };
+  const resumed = game.load(JSON.stringify(previous));
+  assert.deepEqual([resumed.guests[0].total, resumed.guests[0].left], [firstStayMs, remaining]);
+  game.advance(Math.max(1, remaining), true);
+  assert.deepEqual([resumed.guests.length, resumed.gold, resumed.dodoringLetter], [0, 500, 'unread']);
+}
+
 // First checkout delivers the investment once. The timer and the unread letter both survive reloads.
 let tutorial = finishedOpening();
 tutorial.nextGuest = Number.MAX_SAFE_INTEGER;
 firstRoom(dodoring);
-game.advance(hour - 1, true);
+game.advance(firstStayMs - 1, true);
 assert.deepEqual([tutorial.gold, tutorial.dodoringLetter, tutorial.guests[0].left], [0, 'staying', 1]);
 tutorial = game.load(JSON.stringify(tutorial));
 const checkoutWalks = [];
-game.advance(1, false, checkoutWalks);
+const checkout = game.advance(1, false, checkoutWalks);
+assert.deepEqual([checkout.visits, checkout.guests], [0, 1]);
 assert.deepEqual(checkoutWalks.map(w => [w.stay.characterId, w.entering]), [['dodoring', false]]);
 assert.deepEqual([tutorial.gold, tutorial.stats.earned, tutorial.stats.guests, tutorial.dodoringLetter], [500, 0, 1, 'unread']);
 tutorial = game.load(JSON.stringify(tutorial));
@@ -266,7 +442,7 @@ const configuredServices = game.INN_SERVICES.splice(0);
 roll = .99; // Previously both returning guests would choose a service and wait forever.
 const roomsOnly = finishedOpening();
 firstRoom(dodoring);
-game.advance(hour, true);
+game.advance(firstStayMs, true);
 roomsOnly.dodoringLetter = 'read';
 assert.ok(game.upgradeInn());
 game.advance(minute, true);
@@ -321,6 +497,7 @@ for (const [value, expected] of [[0, dodoring], [0.4999, dodoring], [0.5, bami],
 const pair = finishedOpening(2);
 firstRoom(dodoring);
 prepareReturn(pair, bami);
+pair.newGuestNotice = 'bami'; // This two-guest scenario precedes dismissal of Bami's notice.
 assert.equal(spawnRoom(), true);
 assert.deepEqual(pair.guests.map(g => g.characterId), ['dodoring', 'bami']);
 const beforeFull = draws;
@@ -380,7 +557,13 @@ assert.deepEqual(dodoringActivities.filter(line => !common.includes(line)), [
 assert.deepEqual(game.activitiesFor(haeba.id), [
   ...common, '씨앗 봉투에 이름 적는 중', '물뿌리개 닦는 중', '오늘 주운 씨앗을 분류하는 중'
 ]);
-for (const guest of [dodoring, bami, haeba]) {
+assert.deepEqual(game.activitiesFor(puru.id), [
+  ...common, '뿌리에 묻은 흙을 터는 중', '약초 다발을 묶는 중', '잎을 비벼 향을 맡는 중', '수첩에 잎맥을 그리는 중'
+]);
+assert.deepEqual(game.activitiesFor(dor.id), [
+  ...common, '장갑에 낀 돌가루를 터는 중', '끌 끝을 다듬는 중', '디딤돌을 몇 개 놓을지 세는 중'
+]);
+for (const guest of [dodoring, bami, haeba, puru, dor]) {
   const activities = game.activitiesFor(guest.id);
   const stay = { characterId: guest.id, seed: activities.length - 1 };
   for (const elapsed of [0, 5000, 5 * minute - 1]) {
@@ -406,6 +589,8 @@ for (const [value, expected] of [[0, dodoring], [0.2499, dodoring], [0.25, other
   roll = value;
   const two = finishedOpening(3);
   firstRoom(bami);
+  prepareReturn(two, puru, minute);
+  prepareReturn(two, dor, minute);
   prepareReturn(two, dodoring);
   prepareReturn(two, other);
   assert.equal(spawnRoom(), true);
@@ -420,11 +605,13 @@ other.adventureRank = 'test-rank';
 game.GUEST_VISIT_RANK_WEIGHTS[other.adventureRank] = 3;
 for (const [rankRoll, guestRoll, expected] of [[.249999, 0, dodoring], [.249999, .5, bami], [.25, 0, other]]) {
   const state = finishedOpening(2);
+  prepareReturn(state, puru, minute);
   for (const guest of [dodoring, bami, other]) prepareReturn(state, guest);
   assert.equal(spawnRoom(rankRoll, guestRoll), true);
   assert.equal(state.guests[0].characterId, expected.id);
 }
 const onlyF = finishedOpening(2);
+prepareReturn(onlyF, puru, minute);
 prepareReturn(onlyF, dodoring);
 prepareReturn(onlyF, other, 1);
 roll = .999;
@@ -644,6 +831,46 @@ for (const guest of [dodoring, bami]) {
   assert.ok(game.checkIn(haeba,game.HOT_SPRING));
   assert.equal(inn.guests[0].left,20*minute);
   assert.equal(inn.guestWorld.preferenceGuide,'avoidance');
+  // A bath and a room count as a meeting in either arrival order. Reopening must not extend the bath twice.
+  for (const [bather, lodger] of [[puru, haeba], [haeba, puru]]) {
+    inn = game.load(opened);
+    prepareReturn(inn, bather);
+    prepareReturn(inn, lodger);
+    queuedRolls = [.25, 10.1 / 51, .99];
+    assert.ok(game.checkIn(bather, game.HOT_SPRING));
+    assert.equal(inn.guests[0].left, 20 * minute);
+    assert.ok(!inn.guestJournals[bather.id].known.includes('guest:' + lodger.id));
+    assert.ok(!inn.guestJournals[lodger.id].known.includes('guest:' + bather.id));
+    queuedRolls = [.5, .25, .99];
+    assert.ok(game.checkIn(lodger));
+    assert.deepEqual(inn.guests.map(stay => stay.company), ['like', 'like']);
+    assert.equal(inn.guests[0].left, 30 * minute);
+    inn = game.load(JSON.stringify(inn));
+    assert.ok(inn.guestJournals.haeba.known.includes('guest:puru'));
+    assert.ok(inn.guestJournals.puru.known.includes('guest:haeba'));
+    assert.equal(inn.guests[0].left, 30 * minute);
+  }
+  // Dor discovers the bath and Bami separately. Only his own preferences extend his visit.
+  inn=game.load(opened);
+  prepareReturn(inn,dor);
+  assert.deepEqual(inn.guestJournals.dor.known,[]);
+  queuedRolls=[.25,10.1/51,.99];
+  assert.ok(game.checkIn(dor,game.HOT_SPRING));
+  assert.equal(inn.guests[0].left,20*minute);
+  assert.equal(game.serviceMood(inn.guests[0]),'기쁨');
+  assert.deepEqual(inn.guestJournals.dor.known,['service:hot-spring']);
+  game.advance(20*minute,true);
+  prepareReturn(inn,dor);
+  queuedRolls=[.25,10.1/51,.99];
+  assert.ok(game.checkIn(dor,game.HOT_SPRING));
+  assert.equal(inn.guests[0].left,30*minute);
+  prepareReturn(inn,bami);
+  queuedRolls=[.5,.25,.99];
+  assert.ok(game.checkIn(bami));
+  inn=game.load(JSON.stringify(inn));
+  assert.deepEqual(inn.guestJournals.dor.known,['service:hot-spring','guest:bami']);
+  assert.ok(!inn.guestJournals.bami.known.includes('guest:dor'));
+  assert.equal(inn.guests[0].left,45*minute);
   console.log('여관 3레벨·온천 공사, 재료 차감, 입욕 정원·시간·합산 요금과 저장 복원 검사 통과');
 }
 
@@ -953,7 +1180,7 @@ assert.deepEqual(journey.guestWorld.invitations, []);
 journey = game.load(beforeReturn);
 journey.inn = 2;
 journey.affinity.dodoring = 2;
-assert.equal(spawnRoom(), true);
+assert.equal(spawnRoom(0, 0), true);
 assert.deepEqual(journey.guests.map(g => g.characterId), [dodoring.id]);
 assert.deepEqual(journey.guestWorld.invitations, [invitee.id]);
 
@@ -1025,8 +1252,9 @@ const legacyRoster = quietInn();
 legacyRoster.discovered.push(dodoring.id, bami.id);
 legacyRoster.seen = { 도도링: 2, 바미: 7 };
 delete legacyRoster.guestWorld.introduced;
-for (const [openingCue, introduced] of [['card', []], ['offer-news', []], ['', [dodoring.id]]]) {
+for (const [openingCue, introduced] of [['card', []], ['offer-news', []], ['short-rest', []], ['', [dodoring.id]]]) {
   const loaded = game.load(JSON.stringify({ ...legacyRoster, openingCue }));
+  assert.equal(loaded.openingCue, openingCue);
   assert.deepEqual(loaded.guestWorld.introduced, introduced);
   assert.equal(loaded.seen[bami.name], 7);
   assert.ok(loaded.discovered.includes(bami.id));
@@ -1066,7 +1294,10 @@ function hotel(rooms = 2, count = 1) {
   const state = quietInn(rooms);
   state.dodoringLetter = 'read'; // These scenarios exercise regular return visits.
   state.discovered.push(dodoring.id); state.guestWorld.introduced.push(dodoring.id);
-  if (rooms >= 2) game.completeGuestIntroduction(bami);
+  if (rooms >= 2) {
+    game.completeGuestIntroduction(bami);
+    game.completeGuestIntroduction(puru);
+  }
   return state;
 }
 const load = state => game.load(JSON.stringify(state));
@@ -1375,7 +1606,8 @@ game.INN_SERVICES[0].durationMs = 200;
 prepareReturn(quickVisit, bami);
 quickVisit.guestWorld.waiting.push({id:bami.id,kind:'service',misses:0,awaitingSeat:true});
 queuedRolls = [0,0,0,0,0,.99,.99];
-game.advance(1000, false, serviceWalks);
+const dayVisitChanges = game.advance(1000, false, serviceWalks);
+assert.deepEqual([dayVisitChanges.visits, dayVisitChanges.guests], [1, 1]);
 assert.deepEqual(serviceWalks.map(({stay, entering}) => [stay.characterId, stay.id, entering]), [[bami.id, 1, true], [bami.id, 1, false]]);
 assert.deepEqual([quickVisit.guests.length, quickVisit.stats.guests, quickVisit.gold], [0, 1, 34]);
 assert.equal(splitLine.guests[1].serviceFees, 17);
@@ -1736,7 +1968,9 @@ for(const visit of [30,31]){
   assert.equal(visits.seen[dodoring.name],visit);
   const gift=visit===31;
   assert.deepEqual(visits.guestWorld.items,gift?{twig:1}:{});
+  assert.deepEqual(visits.guestWorld.discoveredItems,gift?['twig']:[]);
   assert.equal(visits.guestWorld.bagUnlocked,gift);
+  assert.equal(visits.guestWorld.itemGuide,gift?'bag':'');
   assert.equal(visits.guestWorld.relicsUnlocked,false);
   assert.equal(visits.guestJournals.dodoring.recent[0].gift,gift?'twig':undefined);
   assert.deepEqual(visits.guestJournals.dodoring.items,{twig:gift?4:5,gold:100,leaf:12});
@@ -1747,15 +1981,54 @@ for(const visit of [30,31]){
 // Once opened, using the last ordinary item keeps the bag. An old recorded gift proves receipt too.
 visits.guestWorld.items={};
 assert.equal(load(visits).guestWorld.bagUnlocked,true);
+assert.equal(load(visits).guestWorld.itemGuide,'bag');
 delete visits.guestWorld.bagUnlocked;
+delete visits.guestWorld.itemGuide;
+delete visits.guestWorld.discoveredItems;
+delete visits.guestWorld.itemNames;
 assert.equal(load(visits).guestWorld.bagUnlocked,true);
+assert.equal(load(visits).guestWorld.itemGuide,'read');
+assert.deepEqual(load(visits).guestWorld.discoveredItems,['twig']);
 const oldInventory=hotel();
 delete oldInventory.guestWorld.bagUnlocked;
 oldInventory.guestWorld.items={gold:30,twig:0};
 oldInventory.guestJournals.dodoring.items={twig:2};
 assert.equal(load(oldInventory).guestWorld.bagUnlocked,false);
+assert.equal(load(oldInventory).guestWorld.itemGuide,'');
+assert.deepEqual(load(oldInventory).guestWorld.discoveredItems,[]);
+assert.equal(load({...oldInventory,guestWorld:{itemNames:'twig'}}).guestWorld.bagUnlocked,false);
 oldInventory.guestWorld.items.leaf=1;
 assert.equal(load(oldInventory).guestWorld.bagUnlocked,true);
+assert.equal(load(oldInventory).guestWorld.itemGuide,'read');
+assert.deepEqual(load(oldInventory).guestWorld.discoveredItems,['leaf']);
+// Paying for an existing spring also proves receipt if the old inventory and gift history are empty.
+for(const spring of [{hotSpringLevel:1},{hotSpringBuildEnd:60000}]){
+  const oldSpring=Object.assign(hotel(),{inn:3},spring);
+  delete oldSpring.guestWorld.discoveredItems;
+  const restored=load(oldSpring).guestWorld;
+  assert.deepEqual([...restored.discoveredItems].sort(),['pebble','twig']);
+  assert.deepEqual(restored.items,{});
+  assert.equal(restored.itemGuide,'read');
+}
+
+// Gold, zero items and relics never start the bag lesson. Later gifts preserve its progress.
+let firstItem=hotel();
+game.givePlayerItem('gold','골드',30);
+game.givePlayerItem('twig','나뭇가지',0,'일반');
+assert.equal(firstItem.guestWorld.bagUnlocked,false);
+assert.equal(firstItem.guestWorld.itemGuide,'');
+assert.deepEqual(firstItem.guestWorld.discoveredItems,[]);
+game.givePlayerItem('twig','나뭇가지',1,'일반');
+assert.equal(firstItem.guestWorld.itemGuide,'bag');
+assert.deepEqual(firstItem.guestWorld.discoveredItems,['twig']);
+for(const page of ['bag','items','shop','read']){
+  firstItem.guestWorld.itemGuide=page;
+  game.givePlayerItem('leaf','나뭇잎',1,'일반');
+  assert.equal(firstItem.guestWorld.itemGuide,page);
+  firstItem=load(firstItem);
+  assert.equal(firstItem.guestWorld.itemGuide,page);
+  assert.deepEqual(firstItem.guestWorld.discoveredItems,['twig','leaf']);
+}
 
 // Save upgrades restore exactly one relic per eligible guest; the same relic gains its stars.
 let bonds=hotel();
@@ -1766,6 +2039,7 @@ bonds=load(bonds);
 assert.deepEqual(bonds.guestWorld.relics,{dodoring:1,bami:2});
 assert.equal(bonds.guestWorld.relicsUnlocked,true);
 assert.equal(bonds.guestWorld.bagUnlocked,false);
+assert.equal(bonds.guestWorld.itemGuide,'');
 bonds.seen[dodoring.name]=100;
 bonds.guestWorld.items['test-keepsake']=1;
 bonds=load(bonds);
@@ -1793,6 +2067,7 @@ scene=load(scene);
 game.completeAffinityEvent(dodoring,3);
 assert.deepEqual(scene.guestWorld.items,{'event-token':2});
 assert.equal(scene.guestWorld.bagUnlocked,true);
+assert.equal(scene.guestWorld.itemGuide,'bag');
 assert.equal(scene.guestWorld.itemGrades['event-token'],'희귀');
 assert.equal(scene.guestWorld.itemNames['event-token'],'표식');
 assert.equal(scene.seen[third.name],1);
@@ -1809,6 +2084,7 @@ bami.likes=['service:a'];
 bami.preferenceDiscoveries={'service:a':{when:s=>Boolean(s.guestWorld.items.pass)}};
 assert.equal(game.discoverPreference(bami,'service:a',tastes),'neutral');
 assert.ok(!tastes.guestJournals.bami.known.includes('service:a'));
+assert.ok(!game.unreadEntry(tastes,'bonds','bami'));
 assert.equal(tastes.guestWorld.preferenceGuide,'');
 tastes.guestWorld.items.pass=1;
 game.discoverPreference(bami,'service:a',tastes);
@@ -1819,4 +2095,38 @@ assert.ok(!tastes.guestJournals.bami.known.includes('skill'));
 bami.adventureRank='E';
 game.updateGuestGrowth(tastes,bami);
 assert.ok(load(tastes).guestJournals.bami.known.includes('skill'));
+assert.ok(game.unreadEntry(tastes,'notes','bami')&&game.unreadEntry(tastes,'bonds','bami'));
 console.log('재방문 선물 확률·유물 성장·단계별 이벤트 일회 지급·도감 발견 검사 통과');
+
+let inventory=hotel(3);
+game.givePlayerItem('gold','골드',30);
+game.givePlayerItem('twig','나뭇가지',0);
+assert.ok(!game.unreadEntry(inventory,'bag')&&!game.unreadEntry(inventory,'items'));
+game.givePlayerItem('twig','나뭇가지',2);
+game.givePlayerItem('pebble','돌멩이',2);
+assert.ok(game.markRead(inventory,'items','twig'));
+assert.ok(game.markRead(inventory,'bag','twig'));
+game.givePlayerItem('twig','나뭇가지',1);
+inventory=load(inventory);
+assert.ok(game.unreadEntry(inventory,'bag','twig')&&!game.unreadEntry(inventory,'items','twig'));
+assert.ok(game.unreadEntry(inventory,'bag','pebble')&&game.unreadEntry(inventory,'items','pebble'));
+inventory.gold=300;
+assert.ok(game.startHotSpringConstruction());
+assert.ok(!game.unreadEntry(inventory,'bag','pebble')&&game.unreadEntry(inventory,'items','pebble'));
+assert.ok(game.unreadEntry(inventory,'bag','twig'));
+// An older unlocked collection starts quiet. A newly illustrated resource or published entry can appear later.
+delete inventory.guestWorld.unread;delete inventory.guestWorld.readCatalog;
+inventory=load(inventory);
+assert.ok(!game.unreadEntry(inventory,'items')&&!game.unreadEntry(inventory,'bag'));
+const leafEntry=game.ITEM_CATALOG.get('leaf');
+assert.equal(leafEntry.name,'나뭇잎');
+game.ITEM_CATALOG.delete('leaf');
+game.givePlayerItem('leaf','나뭇잎',1);
+assert.ok(!game.unreadEntry(inventory,'items','leaf'));
+game.ITEM_CATALOG.set('leaf',leafEntry);
+game.RECIPE_CATALOG.push({id:'example'});
+inventory=load(inventory);
+assert.ok(game.unreadEntry(inventory,'items','leaf')&&game.unreadEntry(inventory,'recipes','example'));
+assert.ok(game.markRead(inventory,'recipes','example')&&!game.unreadEntry(inventory,'recipes'));
+game.RECIPE_CATALOG.pop();
+console.log('재획득·최초 발견·재료 소모·기존 저장·새 도감 항목의 빨간 점 검사 통과');

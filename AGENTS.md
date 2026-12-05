@@ -15,6 +15,7 @@
 - 저장 키 `moonlight-inn-v1`과 저장 구조(`state.v === 1`)를 바꾸지 않는다. 새 저장 필드는 `normalize()`에서 기본값을 채운다.
 - `// ===== LOGIC START =====` ~ `LOGIC END` 구역에는 `document`, `window`를 쓰지 않는다(Node에서 시험함).
 - 화면 문구는 짧은 한국어. 버튼 높이 44px 이상, 가로 스크롤 금지, `alert/confirm/prompt` 금지(모달은 `openModal`).
+- 게임에 부가 안내를 넣고 싶을 때는 문구와 표시 위치를 사용자와 먼저 정한다.
 - `img/` 폴더와 `index.html`의 `// ===== WORLD DATA START/END =====` 구역은 손으로 고치지 않는다. 그림 원본은 `art/`에 두고 `python -I tools/prep-art.py art` 로 만든다.
 - 사용자가 준 그림 재료에서는 **그림·이미지·애니메이션만** 쓴다. 재료 안 JSON의 시간·속도·경로·전환 방식 같은 시스템 값은 따르지 않고 사용자와 대화로 정한다.
 - 시스템(시간대, 섞는 방식, 해·달 경로, 카메라 등)을 바꾸는 결정은 혼자 내리지 말고 사용자에게 제안한 뒤 정한다.
@@ -36,7 +37,7 @@
 - 화면을 눈으로 확인할 수 없는 환경(클라우드)이면 그 사실을 PR 설명과 작업기록에 적는다.
 
 ## 배포 (사용자가 올려 달라고 할 때만)
-1. 바꾼 판의 `GAME_VERSION`을 올린다. 공개판은 `index.html`(지금 1.0), 개발판은 `dev/index.html`(지금 2.15). 작은 수정 1.0→1.1, 큰 변화 →2.0.
+1. 바꾼 판의 `GAME_VERSION`을 올린다. 공개판은 `index.html`(지금 1.0), 개발판은 `dev/index.html`(지금 2.16). 작은 수정 1.0→1.1, 큰 변화 →2.0.
 2. `CLAUDE.md`의 '버전 관리'에서 해당 판 줄에 한 줄 추가.
 3. main에 합치고 태그를 단다. 공개판 `public-v버전`, 개발판 `dev-v버전`. 예: `git tag public-v1.1` → `git push origin main public-v1.1`.
 4. `gh release create public-v1.1 --verify-tag --title "모량여관 공개판 v1.1" --notes "바뀐 점을 쉬운 한국어로"`
