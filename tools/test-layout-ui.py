@@ -197,16 +197,18 @@ def check(browser, url):
     expect(page.locator(".village-board")).to_be_focused()
 
     news = page.locator("#top").get_by_role("button", name="업데이트 뉴스", exact=True)
+    expect(news).to_have_accessible_description("새 소식")
     news.tap()
     dialog = page.get_by_role("dialog", name="업데이트 뉴스", exact=True)
     expect(dialog.get_by_role("button", name="게시판으로 돌아가기")).to_have_count(0)
     paper = dialog.get_by_role("region", name="업데이트 내역")
-    for release in ["v2.15 · 정원사 해바와 온천", "v2.12 · 가방과 모험 기록"]:
+    for release in ["v2.16 · 푸루와 도르의 첫 방문", "v2.15 · 정원사 해바와 온천", "v2.12 · 가방과 모험 기록"]:
         expect(paper.get_by_role("heading", name=release, exact=True)).to_have_count(1)
     paper.press("Control+End")
     page.wait_for_function("""el => el.scrollTop > 0 && el.scrollTop + el.clientHeight >= el.scrollHeight - 2""",
                            arg=paper.element_handle())
     dialog.get_by_role("button", name="닫기", exact=True).tap()
+    expect(news).not_to_have_attribute("data-unread", "")
     expect(news).to_be_focused()
     news.tap()
     page.keyboard.press("Escape")
