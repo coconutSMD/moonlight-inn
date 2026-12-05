@@ -1316,7 +1316,7 @@ body.in-guest-debut .board-site::before,body.in-guest-debut .board-site::after{a
     <span class="opening-portrait" aria-hidden="true"></span>
     <span class="opening-name">도도링</span><span class="opening-line" aria-live="polite" aria-atomic="true"></span><span class="opening-next">다음 ▸</span>
   </button>
-  <button type="button" id="opening-skip">튜토리얼 건너뛰기</button>
+  <button type="button" id="opening-skip"></button>
 </section>
 <div id="layer" hidden></div>
 <div id="upgrade-guide" aria-hidden="true" hidden><span class="upgrade-spot"><img class="upgrade-hand" src="img/menu/tutorial-tap-hand.webp" width="128" height="128" alt="" draggable="false"></span></div>
@@ -5072,6 +5072,7 @@ function beginOpening(animateCamera=false){
   closeModal();
   const debut=!state.openingCue&&activeDebut(state);
   openingGuest=debut||'dodoring';
+  openingSkip.textContent=debut?'장면 건너뛰기':'튜토리얼 건너뛰기';
   openingCues=DEBUT_CUES[openingGuest]||DODORING_CUES;openingArt=WORLD.guests[openingGuest];
   openingIndex=0;
   const guest=GUESTS.find(g=>g.id===openingGuest),el=$('#opening');
