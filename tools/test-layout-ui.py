@@ -202,7 +202,7 @@ def check(browser, url):
     dialog = page.get_by_role("dialog", name="업데이트 뉴스", exact=True)
     expect(dialog.get_by_role("button", name="게시판으로 돌아가기")).to_have_count(0)
     paper = dialog.get_by_role("region", name="업데이트 내역")
-    for release in ["v2.17 · 4레벨 여관과 방랑 상인 강담", "v2.16 · 푸루와 도르의 첫 방문",
+    for release in ["v2.18 · 강담의 방문과 손님 친밀도", "v2.17 · 4레벨 여관과 방랑 상인 강담", "v2.16 · 푸루와 도르의 첫 방문",
                     "v2.15 · 정원사 해바와 온천", "v2.12 · 가방과 모험 기록"]:
         expect(paper.get_by_role("heading", name=release, exact=True)).to_have_count(1)
     paper.press("Control+End")
