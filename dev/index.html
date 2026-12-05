@@ -559,8 +559,22 @@ button.back{width:100%;height:100%}
 .merchant-buy:disabled{background-image:url(img/merchant-shop/buy-disabled.webp);color:#544839;opacity:1}
 .merchant-total{display:flex;align-items:center;justify-content:center;gap:4px;border-left:1px solid #825e3d80;padding-left:7%;font:700 clamp(13px,1.85cqi,20px)/1 Paperlogy,sans-serif}
 .merchant-shop button:focus-visible{outline:2px solid #fff0ab;outline-offset:1px}
+.merchant-shop{position:relative}
+.merchant-confirm{position:absolute;inset:0;z-index:3;display:grid;place-items:center;padding:12px;background:#120c08a6}
+.merchant-confirm[hidden]{display:none}
+.merchant-confirm-paper{display:grid;gap:12px;width:min(100%,340px);padding:16px 18px;text-align:center;color:#452d1b;
+  background:#eed9b3 url(img/guestbook/paper.webp);border:7px solid #805737;border-image:url(img/menu/frame.webp) 18 24 / 8px / 0 stretch;box-shadow:0 5px 14px #25140e90}
+.merchant-confirm-paper h3{font:24px/1.2 SignHeading,sans-serif;color:#48321e}
+.merchant-confirm-item{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 10px;font:500 16px/1.3 Paperlogy,sans-serif}
+.merchant-confirm-item strong{font:18px SignHeading,sans-serif;font-weight:400}
+.merchant-confirm-art{width:40px;height:40px;display:grid;place-items:center}
+.merchant-confirm-art img{width:100%;height:100%;object-fit:contain}
+.merchant-confirm-item .merchant-total{border:0;padding:0;font-size:17px}
+.merchant-confirm-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 @media(orientation:landscape) and (max-height:440px){
-  #layer.inn-dialog:has(.merchant-shop){padding-block:max(5px,env(safe-area-inset-top)) max(5px,env(safe-area-inset-bottom))}
+  /* Keep Gangdam below the gold counter in the game header. */
+  #layer.inn-dialog:has(.merchant-shop){padding-block:calc(env(safe-area-inset-top) + 48px) max(5px,env(safe-area-inset-bottom))}
+  #layer .sheet:has(.merchant-shop){width:min(100%,980px,calc(173dvh - 121px))}
   .merchant-counter{min-height:max(54px,11.4cqi)}
 }
 @media(orientation:portrait) and (max-width:600px){
@@ -731,14 +745,16 @@ button.back{width:100%;height:100%}
 }
 @media (orientation:landscape) and (max-height:500px){
   body.home #view{padding-block:0}
-  .lodging-panel{--guest-min:clamp(96px,15vw,144px);--photo:26px;border-width:3px;border-image-width:3px 6px}
+  .lodging-panel{--guest-min:clamp(96px,15vw,144px);--photo:22px;border-width:3px;border-image-width:3px 6px}
   .lodging-header{position:relative;padding:0 8px}
-  .lodging-header h2{font-size:16px}
+  .lodging-header h2{font-size:14px}
   .guests,.lodging-empty{padding:1px 6px 2px}
   .guest{gap:0 4px;padding:1px 4px}
-  .guest-name{font-size:16px;line-height:1.05}
-  .activity{margin-top:2px;padding:0;border:0;font-size:12px;line-height:1.2}
-  .stay-value{font-size:11.5px}
+  .guest-name{font-size:14px;line-height:1.05}
+  /* Two status lines must fit above the menu on a landscape phone. */
+  .activity{margin-top:1px;padding:0;border:0;font-size:10.5px;line-height:1.15}
+  .stay-time{font-size:10px}
+  .stay-value{font-size:10px;line-height:1.1}
 }
 @media (prefers-reduced-motion:reduce){.bar>i{transition:none}#toast{transition:none}#world .drift,#world .tent{animation:none}}
 
@@ -1152,6 +1168,10 @@ body.in-guest-debut .board-site::before,body.in-guest-debut .board-site::after{a
   min-height:44px;padding:0 16px;color:#ffedc9;font:16px/1.2 SignHeading,sans-serif;
   background:#38271c;border-image:url(img/menu/frame.webp) 18 24 fill / 8px 10px / 0 stretch;image-rendering:pixelated
 }
+#skip-confirm{position:fixed;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;padding:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
+#skip-confirm[hidden]{display:none}
+#skip-confirm .sheet{width:min(100%,400px)}
+#skip-confirm #skip-confirm-title{padding-block:5px;font-size:clamp(23px,3vw,28px)}
 .opening-actor{position:absolute;top:var(--actor-floor);left:var(--actor-x);
   width:var(--actor-size);height:var(--actor-size);transform:translate(-50%,-93.75%);
   pointer-events:none}
@@ -1398,6 +1418,14 @@ body.in-guest-debut .board-site::before,body.in-guest-debut .board-site::after{a
   <button type="button" id="opening-skip"></button>
 </section>
 <div id="layer" hidden></div>
+<div id="skip-confirm" class="inn-dialog" hidden>
+  <div class="back" data-skip="cancel"></div>
+  <div class="sheet" role="alertdialog" aria-modal="true" aria-labelledby="skip-confirm-title" aria-describedby="skip-confirm-copy">
+    <header><h2 id="skip-confirm-title">스킵할까요?</h2></header>
+    <div class="system-copy"><p id="skip-confirm-copy" class="plain"></p></div>
+    <footer class="system-actions"><button type="button" class="register-button" data-skip="cancel">계속 보기</button><button type="button" class="register-button primary" data-skip="ok">건너뛰기</button></footer>
+  </div>
+</div>
 <div id="upgrade-guide" aria-hidden="true" hidden><span class="upgrade-spot"><img class="upgrade-hand" src="img/menu/tutorial-tap-hand.webp" width="128" height="128" alt="" draggable="false"></span></div>
 <span id="upgrade-instruction" hidden></span>
 <div id="toast" role="status"></div>
@@ -1692,7 +1720,7 @@ const BAMI_CUES=[
   {id:'look-left',at:'entrance',pose:'depart',dir:'left',ms:540},
   {id:'inspect-around',walk:true,from:'entrance',to:'beforeLeft'},
   {id:'stop-left',pose:'arrive',dir:'left',from:'beforeLeft',to:'left',ms:540},
-  {id:'inspect-left',at:'left',pose:'walk',dir:'right',frame:0,ms:DIALOGUE_PAUSE_MS},
+  {id:'inspect-left',at:'left',pose:'walk',dir:'right',frame:0,ms:DIALOGUE_PAUSE_MS,mood:'무표정'},
   {id:'walk-back',walk:true,dir:'right',from:'left',to:'beforeReturn'},
   {id:'stop-right',pose:'arrive',dir:'right',from:'beforeReturn',to:'right',ms:600},
   {id:'look-for-owner',pose:'arrive',dir:'right',frame:5,text:'주인이 없나?'},
@@ -1702,12 +1730,12 @@ const BAMI_CUES=[
   {id:'appraise',pose:'front',text:'나쁘지 않은 천막이군.'},
   {id:'turn-to-tent',pose:'depart',dir:'left',ms:620},
   {id:'study-tent',pose:'depart',dir:'left',frame:5,ms:850,mood:'미소'},
-  {id:'turn-back-slowly',pose:'depart',dir:'left',frames:[5,4,3,2,1,0],ms:1100},
+  {id:'turn-back-slowly',pose:'depart',dir:'left',frames:[5,4,3,2,1,0],ms:1100,mood:'미소'},
   {id:'name',pose:'front',text:'나는 바미라고 하네.'},
   {id:'trade',pose:'front',text:'네이처 마을의 유능한 수리공이지.'},
-  {id:'pause',pose:'front',ms:DIALOGUE_PAUSE_MS},
+  {id:'pause',pose:'front',ms:DIALOGUE_PAUSE_MS,mood:'미소'},
   {id:'offer-repair',pose:'front',text:'언젠가는 이 천막도 손볼 일이 생기지 않겠나?'},
-  {id:'hand-card',pose:'front',handoff:'card',ms:1600},
+  {id:'hand-card',pose:'front',handoff:'card',ms:1600,mood:'미소'},
   {id:'card'},
   {id:'keep-card',pose:'front',text:'명함은 잘 챙겨 두게.'},
   {id:'equipment',pose:'front',text:'가끔 모험가들의 장비를 고치러 이 길을 지난다네.'},
@@ -1751,9 +1779,9 @@ const DOR_CUES=[
   {id:'thank-player',at:'spring',pose:'front',text:'정말 고맙군.'},
   {id:'infrastructure',at:'spring',pose:'front',text:'이런 길목엔 쉬어 갈 데가 하나쯤 있어야지.'},
   {id:'greeting',at:'spring',pose:'front',text:'앞으로 잘 부탁하네.'},
-  {id:'pause',at:'spring',ms:DIALOGUE_PAUSE_MS},
+  {id:'pause',at:'spring',ms:DIALOGUE_PAUSE_MS,mood:'미소'},
   {id:'offer-materials',at:'spring',pose:'front',text:'참, 여관을 꾸리는 데 이 자재가 요긴하겠군.'},
-  {id:'give-materials',at:'spring',pose:'front',handoff:'spring-materials',ms:2800},
+  {id:'give-materials',at:'spring',pose:'front',handoff:'spring-materials',ms:2800,mood:'미소'},
   {id:'goodbye',at:'spring',pose:'front',text:'필요한 데 쓰게. 또 들르겠네.'},
   {id:'turn-to-leave',at:'spring',pose:'depart',dir:'right',ms:540},
   {id:'leave',walk:true,dir:'right',from:'spring',to:'edge'}
@@ -1764,7 +1792,7 @@ const GANGDAM_CUES=[
   {id:'find-inn',at:'merchant',text:'이런 곳에 여관이?!'},
   {id:'rest',at:'merchant',text:'드디어 용사들이 모험을 떠나기 전에 쉴 곳이 생겼군요.'},
   {id:'name',at:'merchant',text:'저는 방랑 상인 강담입니다.'},
-  {id:'pause',at:'merchant',ms:DIALOGUE_PAUSE_MS},
+  {id:'pause',at:'merchant',ms:DIALOGUE_PAUSE_MS,mood:'미소'},
   {id:'trade',at:'merchant',text:'모험가들에게서 전리품을 사들여 여러 마을을 돌며 팔고 있지요.'},
   {id:'wares',at:'merchant',text:'여관을 꾸리는 데 쓸 만한 물건도 많답니다. 자주 들러 주세요.'},
   {id:'hours',at:'merchant',text:'저는 아침과 밤에 이곳을 지나가요. 그때 제 물건을 구경하러 오세요.'}
@@ -1776,11 +1804,11 @@ const DODORING_CARD_CUES=[
  {id:'card',register:true},
  {id:'offer-contact',text:'제보하실 게 있으면 언제든 연락 주세요!',pose:'front'},
  {id:'offer-news',text:'저도 여기저기 다니다 좋은 소식을 들으면 바로 알려 드릴게요.',pose:'front'},
- {id:'look-around-left',pose:'arrive',dir:'right',frames:[3,4,5],ms:300},
- {id:'look-around-left-hold',pose:'walk',dir:'left',frame:0,ms:450},
- {id:'look-around-turn-right',pose:'depart',dir:'right',ms:460},
- {id:'look-around-right-hold',pose:'walk',dir:'right',frame:0,ms:470},
- {id:'look-around-front',pose:'arrive',dir:'right',frames:[0,1,2],ms:320},
+ {id:'look-around-left',pose:'arrive',dir:'right',frames:[3,4,5],ms:300,mood:'미소'},
+ {id:'look-around-left-hold',pose:'walk',dir:'left',frame:0,ms:450,mood:'미소'},
+ {id:'look-around-turn-right',pose:'depart',dir:'right',ms:460,mood:'미소'},
+ {id:'look-around-right-hold',pose:'walk',dir:'right',frame:0,ms:470,mood:'미소'},
+ {id:'look-around-front',pose:'arrive',dir:'right',frames:[0,1,2],ms:320,mood:'미소'},
  {id:'offer-promotion',text:'괜찮으시면 이 여관을 기사로 소개해 드릴까요?',pose:'front'},
  {id:'wait-for-promotion-answer',pose:'front',ms:DIALOGUE_PAUSE_MS,mood:'미소'},
  {id:'explain-promotion',text:'직접 겪어 봐야 생생한 기사를 쓸 수 있거든요.',pose:'front'},
@@ -3823,9 +3851,35 @@ function openMerchantShop(){
     +'<div class="merchant-product"><div class="merchant-medallion"></div><h3 id="merchant-product-name"></h3><span class="merchant-units">'+MERCHANT.bundle+'개 묶음</span></div>'
     +'<div class="merchant-remaining">남은 수량 <b data-remaining></b></div>'
     +'<button type="button" class="merchant-buy" data-act="merchant-buy" disabled><span data-buy-label></span>'
-    +'<span class="merchant-total">'+ICO.gold+'<b data-buy-price></b></span></button></section></div></div>','merchant-shop-title');
+    +'<span class="merchant-total">'+ICO.gold+'<b data-buy-price></b></span></button></section></div>'
+    +'<div class="merchant-confirm" hidden><div class="merchant-confirm-paper" role="alertdialog" aria-modal="true" aria-labelledby="merchant-confirm-title" aria-describedby="merchant-confirm-item">'
+    +'<h3 id="merchant-confirm-title">구매하시겠습니까?</h3><p id="merchant-confirm-item" class="merchant-confirm-item"></p>'
+    +'<div class="merchant-confirm-actions"><button type="button" class="register-button" data-act="merchant-cancel">취소</button>'
+    +'<button type="button" class="register-button primary" data-act="merchant-confirm">구매</button></div></div></div></div>','merchant-shop-title');
   syncMerchantShop();
   $('#layer .inn-close').focus({preventScroll:true});
+}
+// A purchase spends gold at once, so the shop asks before it buys.
+function askMerchantPurchase(panel,id){
+  const shop=state.merchant;
+  if(!shop.stock.includes(id)||shop.sold.includes(id))return;
+  const item=merchantGoods(shop.stockLevel).get(id),price=merchantBundlePrice(item,shop.purchases);
+  if(state.gold<price)return;
+  const confirm=panel.querySelector('.merchant-confirm');
+  confirm.querySelector('.merchant-confirm-item').innerHTML='<span class="merchant-confirm-art">'+itemIcon(id)+'</span>'
+    +'<span><strong>'+esc(item.name)+'</strong> '+MERCHANT.bundle+'개 묶음</span>'
+    +'<b class="merchant-total" aria-label="'+fmt(price)+'골드">'+ICO.gold+fmt(price)+'</b>';
+  confirm.querySelector('[data-act="merchant-confirm"]').dataset.id=id;
+  for(const part of panel.querySelectorAll('.merchant-counter,.merchant-frame'))part.inert=true;
+  confirm.hidden=false;
+  confirm.querySelector('[data-act="merchant-cancel"]').focus({preventScroll:true});
+}
+function closeMerchantConfirm(panel){
+  const confirm=panel?.querySelector('.merchant-confirm');
+  if(!confirm||confirm.hidden)return false;
+  confirm.hidden=true;
+  for(const part of panel.querySelectorAll('.merchant-counter,.merchant-frame'))part.inert=false;
+  return true;
 }
 function syncMerchantShop(){
   const panel=$('#layer .merchant-shop');
@@ -5111,8 +5165,14 @@ document.addEventListener('click',function(e){
    case 'board-back':openVillageBoard();break;
    case 'merchant-shop':openMerchantShop();break;
    case 'merchant-select':selectMerchantItem(b.closest('.merchant-shop'),id);break;
-   case 'merchant-buy':{
+   case 'merchant-buy':askMerchantPurchase(b.closest('.merchant-shop'),id);break;
+   case 'merchant-cancel':{
      const panel=b.closest('.merchant-shop');
+     closeMerchantConfirm(panel);panel.querySelector('.merchant-buy').focus({preventScroll:true});
+     break;}
+   case 'merchant-confirm':{
+     const panel=b.closest('.merchant-shop');
+     closeMerchantConfirm(panel);
      if(panel&&ownsSession&&buyMerchantBundle(id,Number(panel.dataset.visit),Date.now())){
        save(lastTick);updateDyn();
        panel.querySelector('.merchant-offer[aria-pressed="true"]')?.focus({preventScroll:true});
@@ -5170,6 +5230,14 @@ document.addEventListener('click',function(e){
 document.addEventListener('pointerdown',()=>$('#world').classList.add('pointer-input'),{capture:true,passive:true});
 document.addEventListener('keydown',e=>{
   if(e.key==='Tab'||e.key==='Enter'||e.key===' ')$('#world').classList.remove('pointer-input');
+  if(!skipConfirm.hidden){
+    if(e.key==='Escape'){e.preventDefault();answerSkipOpening(false);}
+    if(e.key==='Tab'){
+      const buttons=[...skipConfirm.querySelectorAll('button')],i=buttons.indexOf(document.activeElement);
+      e.preventDefault();buttons[(i+(e.shiftKey?-1:1)+buttons.length)%buttons.length].focus();
+    }
+    return;
+  }
   if(guideTarget){
     if(e.key==='Tab'){e.preventDefault();guideTarget.focus({preventScroll:true});}
     if(e.key==='Escape'||(e.repeat&&(e.key==='Enter'||e.key===' ')))e.preventDefault();
@@ -5187,6 +5255,8 @@ document.addEventListener('keydown',e=>{
     }
     if(e.key==='Escape'){
       if(sessionParked){e.preventDefault();return;}
+      const shop=$('#layer .merchant-shop');
+      if(closeMerchantConfirm(shop)){shop.querySelector('.merchant-buy').focus({preventScroll:true});return;}
       if($('#layer .board-map'))openVillageBoard();
       else closeModal(true);
     }
@@ -5214,8 +5284,29 @@ $('#view').addEventListener('pointerup',e=>{
   if(Math.abs(dx)>45&&Math.abs(dx)>1.6*Math.abs(dy))stepBook(dx<0?1:-1);
 });
 $('#view').addEventListener('lostpointercapture',()=>{bookSwipe=null;});
-const openingSkip=$('#opening-skip');
-openingSkip.addEventListener('click',endOpening);
+const openingSkip=$('#opening-skip'),skipConfirm=$('#skip-confirm');
+// Debut scenes cannot be replayed, so a skip asks first and holds the scene still meanwhile.
+function askSkipOpening(){
+  if(!openingGuest||!skipConfirm.hidden)return;
+  cancelAnimationFrame(openingFrame);openingLast=null;
+  $('#skip-confirm-copy').textContent=openingGuest==='dodoring'?'튜토리얼은 다시 볼 수 없어요.':'첫 만남 장면은 다시 볼 수 없어요.';
+  $('#opening').inert=true;$('#layer').inert=true;
+  skipConfirm.hidden=false;
+  skipConfirm.querySelector('[data-skip="cancel"].register-button').focus({preventScroll:true});
+}
+function answerSkipOpening(skip){
+  if(skipConfirm.hidden)return;
+  skipConfirm.hidden=true;
+  $('#opening').inert=false;$('#layer').inert=false;
+  if(skip){endOpening();return;}
+  openingSkip.focus({preventScroll:true});
+  if(openingGuest&&!atOpeningCard()&&!document.hidden)openingFrame=requestAnimationFrame(stepOpening);
+}
+openingSkip.addEventListener('click',askSkipOpening);
+skipConfirm.addEventListener('click',e=>{
+  const answer=e.target.closest('[data-skip]')?.dataset.skip;
+  if(answer)answerSkipOpening(answer==='ok');
+});
 $('#opening').addEventListener('click',openingInput);
 $('#opening').addEventListener('wheel',e=>{
   if(!e.defaultPrevented&&openingGuest&&state.openingCue==='scenery')openingInput(e);
@@ -5250,19 +5341,19 @@ const facingTent={pose:'sideWalk',dir:'right',frame:0};
 const DODORING_CUES=[
   {id:'scenery',ms:10000},
   {id:'enter',walk:true,from:'edge',to:'beforeRight'},
-  {id:'stop-right',pose:'arrive',dir:'left',from:'beforeRight',to:'right',ms:540},
+  {id:'stop-right',pose:'arrive',dir:'left',from:'beforeRight',to:'right',ms:540,mood:'놀람'},
   {id:'tent',text:'여기에 못 보던 텐트가 있네.'},
   {id:'whose',text:'누구 거지?'},
-  {id:'listen',ms:DIALOGUE_PAUSE_MS},
-  {id:'look-right',pose:'depart',dir:'right',ms:540},
-  {id:'peer-right',pose:'walk',dir:'right',frame:0,ms:540},
-  {id:'turn-back',pose:'arrive',dir:'right',ms:540},
-  {id:'look-left',pose:'depart',dir:'left',ms:540},
-  {id:'peer-left',pose:'walk',dir:'left',frame:0,ms:470},
+  {id:'listen',ms:DIALOGUE_PAUSE_MS,mood:'무표정'},
+  {id:'look-right',pose:'depart',dir:'right',ms:540,mood:'무표정'},
+  {id:'peer-right',pose:'walk',dir:'right',frame:0,ms:540,mood:'무표정'},
+  {id:'turn-back',pose:'arrive',dir:'right',ms:540,mood:'무표정'},
+  {id:'look-left',pose:'depart',dir:'left',ms:540,mood:'무표정'},
+  {id:'peer-left',pose:'walk',dir:'left',frame:0,ms:470,mood:'무표정'},
   {id:'cross',walk:true,from:'right',to:'beforeLeft'},
-  {id:'stop-left',pose:'arrive',dir:'left',from:'beforeLeft',to:'left',ms:540},
+  {id:'stop-left',pose:'arrive',dir:'left',from:'beforeLeft',to:'left',ms:540,mood:'무표정'},
   {id:'evidence',text:'혹시 미제 사건의 증거물인가?',...facingTent},
-  {id:'quiet',ms:DIALOGUE_PAUSE_MS,...facingTent},
+  {id:'quiet',ms:DIALOGUE_PAUSE_MS,...facingTent,mood:'무표정'},
   {id:'surprised',text:'앗, 깜짝이야!',pose:'front'},
   {id:'surprise-pause',pose:'front',ms:DIALOGUE_PAUSE_MS,mood:'놀람'},
   {id:'who',text:'안녕하세요! 혹시 누구세요?',pose:'front'},
@@ -5361,7 +5452,7 @@ function paintOpening(){
   if(!blink.hidden)showSpriteFrame(blink,openingArt.blink,openingArt.blink.src,blinkTime<2200?1:2);
 }
 function stepOpening(now){
-  if(!openingGuest||atOpeningCard()||document.hidden)return;
+  if(!openingGuest||atOpeningCard()||document.hidden||!skipConfirm.hidden)return;
   if(openingLast!==null)cueElapsed+=Math.min(200,now-openingLast);
   openingLast=now;
   if(cueDuration&&cueElapsed>=cueDuration){nextOpeningCue();return;}
@@ -5482,7 +5573,7 @@ function endOpening(){
   playGuestWalks();
 }
 function openingInput(e){
-  if(!openingGuest||atOpeningCard()||e.target===openingSkip)return;
+  if(!openingGuest||atOpeningCard()||e.target===openingSkip||!skipConfirm.hidden)return;
   const cue=openingCues[openingIndex];
   if(e.type==='keydown'){
     if(e.repeat||e.altKey||e.ctrlKey||e.metaKey||!['Enter',' ','ArrowRight'].includes(e.key))return;
