@@ -13,9 +13,9 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
 <!-- The first screen uses these three fonts; start them with the page instead of after the styles. -->
-<link rel="preload" href="fonts/Paperlogy-4Regular.woff2?h=c7b69cb4" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="fonts/Paperlogy-5Medium.woff2?h=b707f279" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="fonts/heading.woff2?h=9a6c05da" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/Paperlogy-4Regular.woff2?h=11748160" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/Paperlogy-5Medium.woff2?h=620d1f19" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/heading.woff2?h=a2bae84e" as="font" type="font/woff2" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Jua&display=swap" rel="stylesheet">
@@ -63,6 +63,10 @@ textarea{
 .news-button{position:relative;isolation:isolate;display:inline-flex;align-items:center;justify-content:center;flex:none;gap:6px;min-width:44px;min-height:44px;margin-inline-start:auto;padding:0 11px;color:#ffe8bc;font:500 14px/1.2 Paperlogy,sans-serif;white-space:nowrap}
 .news-button::before{content:"";position:absolute;z-index:-1;inset:4px 0;background:#3d2c22;border:1px solid #a47c4d;border-radius:4px;box-shadow:inset 0 1px #695037}
 .news-icon{width:30px;height:30px;background:url(img/menu/tabs.webp?h=e9f1372e) 75% 0 / 500% 300% no-repeat;image-rendering:pixelated}
+.merchant-return{position:absolute;top:calc(100% + 7px);right:max(12px,env(safe-area-inset-right));display:grid;grid-template-columns:28px auto;align-items:center;column-gap:6px;padding:4px 8px 4px 4px;border:1px solid #9c764e;border-radius:5px;background:#36281eeb;box-shadow:inset 0 1px #695039,0 2px 4px #28190f45;color:#e4c9a0;font:500 11px/1.25 Paperlogy,sans-serif;white-space:nowrap;pointer-events:none}
+.merchant-return::before{content:"";grid-row:span 2;width:28px;height:28px;border-radius:3px;background:#654e37 url(img/guests/gangdam/front.webp?h=6edf9c1d) center / cover no-repeat;image-rendering:pixelated}
+.merchant-return strong{font-size:13px;color:#fff0c9;font-variant-numeric:tabular-nums}
+.merchant-return[hidden]{display:none}
 @media(hover:hover){.news-button:hover::before{background:#513a29}}
 .news-button:active::before{background:#30231b}
 #view{min-height:0;overflow-y:auto;padding:12px 16px 24px;display:flex;flex-direction:column;gap:12px;-webkit-overflow-scrolling:touch}
@@ -99,11 +103,11 @@ textarea{
 #world .grass{background-position:0 0}
 #world .grass.gust{animation:gust 2.4s steps(24,jump-none) 1}
 @keyframes gust{from{background-position-y:0}to{background-position-y:var(--gend)}}
-@font-face{font-family:SignHeading;src:url(fonts/heading.woff2?h=9a6c05da) format('woff2');font-display:swap}
-@font-face{font-family:SignCountdown;src:url(fonts/countdown.woff2?h=816e1cd7) format('woff2');font-display:swap}
-@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-3Light.woff2?h=58c028ec) format('woff2');font-weight:300;font-display:swap}
-@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-4Regular.woff2?h=c7b69cb4) format('woff2');font-weight:400;font-display:swap}
-@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-5Medium.woff2?h=b707f279) format('woff2');font-weight:500;font-display:swap}
+@font-face{font-family:SignHeading;src:url(fonts/heading.woff2?h=a2bae84e) format('woff2');font-display:swap}
+@font-face{font-family:SignCountdown;src:url(fonts/countdown.woff2?h=e8a11d20) format('woff2');font-display:swap}
+@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-3Light.woff2?h=f66edfa7) format('woff2');font-weight:300;font-display:swap}
+@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-4Regular.woff2?h=11748160) format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-5Medium.woff2?h=620d1f19) format('woff2');font-weight:500;font-display:swap}
 .build-sign{
   position:absolute;left:618px;top:607px;transform:translate(-50%,-100%);width:9.5em;aspect-ratio:264/167;
   background:url(img/build-sign.webp?h=6266943f) center/contain no-repeat;image-rendering:pixelated;pointer-events:none;
@@ -124,13 +128,13 @@ textarea{
 @media(orientation:landscape) and (max-height:500px){.build-sign{font-size:21px}}
 #world .inn{position:absolute}
 #world .inn:focus-visible{outline:none}
-#world:not(.pointer-input) .inn:focus-visible{
+:root:not(.pointer-input) #world .inn:focus-visible{
   --focus-edge:#fff1bd;
   filter:drop-shadow(2px 0 var(--focus-edge)) drop-shadow(-2px 0 var(--focus-edge))
     drop-shadow(0 2px var(--focus-edge)) drop-shadow(0 -2px var(--focus-edge)) drop-shadow(0 0 2px #53321b);
 }
 @media(forced-colors:active){
-  #world:not(.pointer-input) .inn:focus-visible{filter:none;outline:2px solid Highlight}
+  :root:not(.pointer-input) #world .inn:focus-visible{filter:none;outline:2px solid Highlight}
 }
 .world-site{position:absolute;top:598px;transform:translate(-50%,-100%);display:grid;align-items:end;justify-items:center;min-width:var(--world-touch);min-height:var(--world-touch);padding:0}
 .world-site[hidden]{display:none}
@@ -161,7 +165,10 @@ textarea{
 #world .merchant-actor::after{content:"";position:absolute;left:50%;bottom:0;width:max(65%,var(--world-touch));height:max(90%,var(--world-touch));transform:translateX(-50%)}
 #world .merchant-actor[hidden]{display:none}
 #world .merchant-actor:disabled{pointer-events:none;opacity:1}
-#world:not(.pointer-input) .merchant-actor:focus-visible{outline:2px solid #ffe7a2;outline-offset:2px}
+:root:not(.pointer-input) #world .merchant-actor:focus-visible{outline:2px solid #ffe7a2;outline-offset:2px}
+.merchant-leaves{position:absolute;left:50%;bottom:96%;display:none;align-items:center;justify-content:center;gap:4px;width:var(--timer-width);padding:3px 4px;border:1px solid #a18461;border-radius:3px;background:#3c2b20ee;color:#ffedc8;box-shadow:0 1px 2px #31221655;transform:translateX(-50%) scale(var(--timer-scale));transform-origin:bottom center;font:500 10.5px/1.2 Paperlogy,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+.merchant-leaves svg{width:12px;height:12px;flex:none}
+.merchant-actor[data-phase="open"]:enabled .merchant-leaves{display:inline-flex}
 @media(prefers-reduced-motion:no-preference){
   .merchant-actor[data-phase="open"] .guest-sprite{animation:service-idle-x .72s steps(4,jump-none) infinite,service-idle-y 2.16s steps(3,jump-none) infinite}
 }
@@ -1207,16 +1214,21 @@ body.in-guest-debut .board-site::before,body.in-guest-debut .board-site::after{a
 .affinity-greeting .affinity-heart{width:23px;height:23px}
 .affinity-greeting .affinity-heart:not(.filled)::before{background:#efdfba}
 .affinity-greeting .visit-count{color:#705335;font-size:14px}
-.affinity-greeting .milestone-reward{margin-top:7px;color:#78501e;font-weight:650}
+.affinity-greeting[data-phase="promotion"]{row-gap:8px}
+.affinity-greeting .milestone-benefits{grid-column:1/-1}
+.affinity-greeting .milestone-reward{color:#583b23;font-size:15px;word-break:break-all}
+.affinity-greeting .milestone-reward:first-child{font-weight:600}
+.affinity-greeting .milestone-reward+.milestone-reward{margin-top:3px}
 .affinity-greeting .milestone-scene{margin-top:8px;padding-top:6px;border-top:1px dotted #b59a70}
 .affinity-greeting blockquote{margin:.5em 0 0;font:16px/1.5 Paperlogy,sans-serif;word-break:break-all}
 @media(prefers-reduced-motion:no-preference){
-  .affinity-greeting img{transform-origin:50% 92%;animation:guest-greeting .75s ease-in-out}
+  .affinity-greeting>img{transform-origin:50% 92%;animation:guest-greeting .75s ease-in-out}
   .affinity-greeting .affinity-heart.filled:not(:has(+.filled)){animation:heart-greeting .65s ease-out .35s both}
   @keyframes guest-greeting{35%{transform:translateY(3px) rotate(-6deg)}}
   @keyframes heart-greeting{0%{transform:scale(.65);opacity:.35}65%{transform:scale(1.18)}100%{transform:scale(1);opacity:1}}
 }
 .guest-notice .btn{width:100%;background:#69462c;color:#fff1d2;border:1px solid #996e42;border-radius:2px;font:500 16px/1.35 Paperlogy,sans-serif}
+:root.pointer-input .guest-notice .btn:focus{outline:none}
 #layer.dodoring-letter{
   align-items:center;padding:max(10px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));
 }
@@ -1407,6 +1419,7 @@ body.in-guest-debut .board-site::before,body.in-guest-debut .board-site::after{a
     <div class="brandrow"><div class="brand">모량여관</div><span id="app-version"></span></div>
     <div class="res" id="res"></div>
     <button type="button" class="news-button" data-act="update-news" aria-label="업데이트 뉴스" aria-haspopup="dialog"><i class="news-icon" aria-hidden="true"></i><span>업데이트 뉴스</span></button>
+    <div class="merchant-return" id="merchant-return" role="timer" hidden><span>강담 방문까지</span><strong></strong></div>
   </header>
   <main id="view"></main>
   <nav id="tabs" aria-label="메뉴"></nav>
@@ -1593,8 +1606,12 @@ const DEV_NEWS=[
   {v:'1.0',title:'공개판 1.0과 같은 시작점',body:[
     '공개판이 1.0으로 문을 열었어요. 개발판도 같은 게임에서 1.0으로 다시 시작해요.',
     '여기부터 쌓이는 개발판 업데이트는 다음 공개판 1.1에 함께 들어가요.']},
+  {v:'2.18',title:'강담의 방문과 손님 친밀도',body:[
+    '강담은 게시판 왼쪽에서 1시간 동안 장사하고, 떠난 뒤 4시간이 지나면 돌아와요. 떠날 때까지 남은 시간은 강담 머리 위에, 돌아올 때까지 남은 시간은 여관 화면 오른쪽에 보여요.',
+    '손님이 친밀도 조건을 채우면 그 손님의 다음 방문에 하트가 올라요. 전용 이야기가 있으면 이야기가 끝난 뒤에, 없으면 바로 알림이 떠요. 알림에서 새 혜택과 이번 방문에 받은 선물을 확인할 수 있어요.',
+    '터치로 플레이할 때는 손님 알림의 확인 버튼에 주황색 테두리가 뜨지 않아요.']},
   {v:'2.17',title:'4레벨 여관과 방랑 상인 강담',body:[
-    '여관을 4레벨로 확장하면 객실이 네 개가 되고 방랑 상인 강담을 만나요. 강담은 매일 오전 10시와 밤 10시부터 한 시간씩 마을 게시판 옆에 머물러요.',
+    '여관을 4레벨로 확장하면 객실이 네 개가 되고 방랑 상인 강담을 만나요. 게시판 왼쪽에 선 강담을 누르면 상점이 열려요.',
     '강담의 붉은 보자기에서 전리품을 골라 다섯 개씩 살 수 있어요. 한 묶음을 살 때마다 강담의 경험치가 1 오르고, 열 번째 구매에서 상인 2레벨이 돼요.',
     '게시판을 완공하면 여관이 만실이어도 해바가 첫인사를 하러 올 수 있어요. 건물이 완공되면 손님의 첫 만남에 앞서 달라진 점을 확인할 수 있어요.']},
   {v:'2.16',title:'푸루와 도르의 첫 방문',body:[
@@ -1645,7 +1662,7 @@ const GUEST_ADVENTURES=[
   fAdventure('clear-monster-remains','몬스터 시체 치우기','고급',{일반:[LEATHER,BONE,LEAF,TWIG,ROPE,{id:'gold',amount:300}]})
 ];
 // The merchant buys from adventurers. Source rank and item grade are independent.
-const MERCHANT={id:'gangdam',name:'강담',innLevel:4,bundle:5};
+const MERCHANT={id:'gangdam',name:'강담',innLevel:4,bundle:5,stayMs:3600000,awayMs:4*3600000};
 const MERCHANT_LEVELS=[
   {purchases:0,ranks:['F','E'],grades:['일반'],slots:3,discount:0},
   {purchases:10} // New assortment and discount terms are still to be set.
@@ -1674,25 +1691,29 @@ function merchantGoods(level){
   }
   return goods;
 }
-function merchantFrom(saved){
+function merchantFrom(saved,firstVisitAt=0){
   const purchases=countOf(saved?.purchases),visit=countOf(saved?.visit);
   const stockLevel=Math.max(1,Math.min(countOf(saved?.stockLevel)||1,merchantLevel(purchases)));
   const goods=merchantGoods(stockLevel);
   const stock=savedKeys(saved?.stock).filter(id=>goods.has(id)).slice(0,merchantTerms(stockLevel).slots);
-  return {purchases,visit:stock.length?visit:0,stockLevel,stock,sold:savedKeys(saved?.sold).filter(id=>stock.includes(id))};
+  // Earlier saves recorded the start of their last stocked visit, even under the old fixed hours.
+  return {purchases,firstVisitAt:countOf(saved?.firstVisitAt)||visit||firstVisitAt,visit:stock.length?visit:0,
+    stockLevel,stock,sold:savedKeys(saved?.sold).filter(id=>stock.includes(id))};
 }
-// Local calendar time, independent of the offline simulation and the sky preview clock.
-function merchantVisitStart(now){
-  const date=new Date(now),hour=date.getHours();
-  if(hour!==10&&hour!==22)return 0;
-  date.setMinutes(0,0,0);
-  return date.getTime();
+function merchantSchedule(shop,now){
+  // A clock correction must not reopen a past visit or restock an already purchased bundle.
+  const start=Math.max(shop.firstVisitAt,shop.visit);
+  if(!start||now<start)return {visit:0,nextVisit:start};
+  const cycle=MERCHANT.stayMs+MERCHANT.awayMs;
+  const elapsed=(now-start)%cycle,visit=now-elapsed;
+  return elapsed<MERCHANT.stayMs?{visit,nextVisit:0}:{visit:0,nextVisit:visit+cycle};
 }
 function merchantCanTrade(s){
   return s.inn>=MERCHANT.innLevel&&s.guestWorld.merchantGuide==='read'&&!s.openingCue&&!activeDebut(s);
 }
-function stockMerchant(s,visit){
+function stockMerchant(s,now){
   const shop=s.merchant;
+  const {visit}=merchantSchedule(shop,now);
   if(!visit||visit<=shop.visit||!merchantCanTrade(s))return false;
   const level=merchantLevel(shop.purchases),pool=[...merchantGoods(level).keys()],stock=[];
   const {slots}=merchantTerms(level);
@@ -1712,7 +1733,7 @@ function merchantBundlePrice(item,purchases){
 }
 function buyMerchantBundle(id,visit,now){
   const shop=state.merchant;
-  if(!merchantCanTrade(state)||!visit||visit!==merchantVisitStart(now)||visit!==shop.visit||
+  if(!merchantCanTrade(state)||!visit||visit!==merchantSchedule(shop,now).visit||visit!==shop.visit||
     !shop.stock.includes(id)||shop.sold.includes(id))return false;
   const item=merchantGoods(shop.stockLevel).get(id);
   if(!item)return false;
@@ -1829,16 +1850,19 @@ const DOR_CUES=[
   {id:'turn-to-leave',at:'spring',pose:'depart',dir:'right',ms:540},
   {id:'leave',walk:true,dir:'right',from:'spring',to:'edge'}
 ];
+const MERCHANT_MAX_WALK_CYCLES=6;
 const GANGDAM_CUES=[
-  {id:'walk-in',walk:true,dir:'left',from:'edge',to:'beforeMerchant'},
-  {id:'stop',pose:'arrive',dir:'left',from:'beforeMerchant',to:'merchant',ms:540},
-  {id:'find-inn',at:'merchant',text:'이런 곳에 여관이?!'},
+  {id:'walk-in',walk:true,dir:'left',from:'edge',to:'beforeGreeting'},
+  {id:'stop',pose:'arrive',dir:'left',from:'beforeGreeting',to:'greeting',ms:300},
+  {id:'find-inn',at:'greeting',text:'이런 곳에 여관이?!'},
+  {id:'walk-to-board',walk:true,dir:'left',from:'greeting',to:'beforeMerchant',maxWalkCycles:MERCHANT_MAX_WALK_CYCLES},
+  {id:'stop-at-board',pose:'arrive',dir:'left',from:'beforeMerchant',to:'merchant',ms:540},
   {id:'rest',at:'merchant',text:'드디어 용사들이 모험을 떠나기 전에 쉴 곳이 생겼군요.'},
   {id:'name',at:'merchant',text:'저는 방랑 상인 강담입니다.'},
   {id:'pause',at:'merchant',ms:DIALOGUE_PAUSE_MS,mood:'미소'},
   {id:'trade',at:'merchant',text:'모험가들에게서 전리품을 사들여 여러 마을을 돌며 팔고 있지요.'},
   {id:'wares',at:'merchant',text:'여관을 꾸리는 데 쓸 만한 물건도 많답니다. 자주 들러 주세요.'},
-  {id:'hours',at:'merchant',text:'저는 아침과 밤에 이곳을 지나가요. 그때 제 물건을 구경하러 오세요.'}
+  {id:'hours',at:'merchant',text:'여기서 한 시간쯤 장사를 할 거예요. 떠나더라도 네 시간 뒤에 다시 들를게요.'}
 ];
 const DEBUT_CUES={bami:BAMI_CUES,haeba:HAEBA_CUES,puru:PURU_CUES,dor:DOR_CUES,gangdam:GANGDAM_CUES};
 const DEBUT_IDS=Object.keys(DEBUT_CUES);
@@ -2099,6 +2123,7 @@ function tripRecord(trip){
     const grades=Object.keys(record.items).filter(id=>id!=='gold').map(id=>[id,previousItemGrade(trip,id)]).filter(([,grade])=>grade);
     if(grades.length)record.itemGrades=Object.fromEntries(grades);
     if(trip.gift&&trip.gift!=='gold'&&Object.hasOwn(record.items,trip.gift))record.gift=trip.gift;
+    if(countOf(trip.returnVisit))record.returnVisit=countOf(trip.returnVisit);
   }
   return record;
 }
@@ -2295,14 +2320,14 @@ function reactToCompany(guest,stay,s=state){
 function canRaiseAffinity(s,guest){
   const current=s.affinity[guest.id];
   if(current>=MAX_AFFINITY||countOf(s.seen[guest.name])<GUEST_AFFINITY.visits[current-1]||!hasMetGuest(s,guest))return false;
+  if(s.affinityNotices.some(n=>n.guestId===guest.id&&n.hearts===current+1))return false;
   if(current+1<MAX_AFFINITY)return true;
   const itemId=GUEST_AFFINITY.finalItemId;
   return Boolean(itemId&&countOf(s.guestWorld.items[itemId]));
 }
 function updateGuestGrowth(s,guest){
-  while(canRaiseAffinity(s,guest)){
-    const hearts=++s.affinity[guest.id];
-    s.affinityNotices.push({guestId:guest.id,hearts,afterVisit:s.seen[guest.name]});
+  if(canRaiseAffinity(s,guest)){
+    s.affinityNotices.push({guestId:guest.id,hearts:s.affinity[guest.id]+1,afterVisit:s.seen[guest.name]});
   }
   const xp=s.guestJournals[guest.id].xp;
   const costs=GUEST_LEVEL_COSTS[guest.adventureRank];
@@ -2336,23 +2361,50 @@ function updateGuestGrowth(s,guest){
     }
   }
 }
+function guestAffinityEvent(guest,hearts){
+  const event=guest.affinityEvents?.[hearts];
+  if(event&&(event.title||event.line||event.mood||event.item?.id||event.companion||event.staffRequest))return event;
+}
 function recordGuestVisit(guest){
   // A newly authored scene also reaches players who passed its milestone in an older version.
   const previous=countOf(state.seen[guest.name]),known=state.guestJournals[guest.id].known;
   for(let hearts=2;hearts<=state.affinity[guest.id];hearts++){
-    if(guest.affinityEvents?.[hearts]&&previous>=GUEST_AFFINITY.visits[hearts-2]&&!known.includes('affinity:'+hearts)
+    if(guestAffinityEvent(guest,hearts)&&previous>=GUEST_AFFINITY.visits[hearts-2]&&!known.includes('affinity:'+hearts)
       &&!state.affinityNotices.some(n=>n.guestId===guest.id&&n.hearts===hearts)){
-      state.affinityNotices.push({guestId:guest.id,hearts,afterVisit:previous});
+      state.affinityNotices.push({guestId:guest.id,hearts,afterVisit:previous,eventOnly:true});
     }
   }
   state.seen[guest.name]=previous+1;
   updateGuestGrowth(state,guest);
 }
 function nextAffinityNotice(s){
-  return s.affinityNotices.find(n=>{
+  return s.affinityNotices.find(n=>n.shown)||s.affinityNotices.find(n=>{
     const guest=GUESTS.find(g=>g.id===n.guestId);
     return guest&&s.seen[guest.name]>n.afterVisit;
   });
+}
+function affinityEventFor(guest,notice){
+  if(notice&&!notice.shown&&!state.guestJournals[guest.id].known.includes('affinity:'+notice.hearts))
+    return guestAffinityEvent(guest,notice.hearts);
+}
+function promoteAffinity(guest,notice){
+  if(!notice||notice.guestId!==guest.id||!state.affinityNotices.includes(notice)||notice.eventOnly||
+    state.seen[guest.name]<=notice.afterVisit||notice.hearts>state.affinity[guest.id]+1||affinityEventFor(guest,notice))return false;
+  if(!notice.shown){
+    notice.shown=true;
+    state.affinity[guest.id]=Math.max(state.affinity[guest.id],notice.hearts);
+    updateGuestGrowth(state,guest);
+    if(notice.returnGift){
+      const trip=state.guestJournals[guest.id].recent.find(trip=>trip.returnVisit===notice.afterVisit+1);
+      if(trip){trip.gift=notice.returnGift.id;delete trip.returnVisit;}
+      deliverTripGift(guest,notice.returnGift);
+    }
+  }
+  return true;
+}
+function dismissAffinityNotice(guest,hearts){
+  const index=state.affinityNotices.findIndex(n=>n.shown&&n.guestId===guest.id&&n.hearts===hearts);
+  if(index>=0)state.affinityNotices.splice(index,1);
 }
 function givePlayerItem(id,name,amount,grade){
   if(!countOf(amount))return;
@@ -2370,9 +2422,9 @@ function givePlayerItem(id,name,amount,grade){
 function completeAffinityEvent(guest,hearts){
   const notice=state.affinityNotices.find(n=>n.guestId===guest.id&&n.hearts===hearts&&state.seen[guest.name]>n.afterVisit);
   if(!notice)return;
-  const known=state.guestJournals[guest.id].known,key='affinity:'+hearts,event=guest.affinityEvents?.[hearts];
-  state.affinityNotices.splice(state.affinityNotices.indexOf(notice),1);
-  if(!event||known.includes(key))return;
+  const known=state.guestJournals[guest.id].known,key='affinity:'+hearts,event=affinityEventFor(guest,notice);
+  if(!event)return;
+  if(notice.eventOnly)state.affinityNotices.splice(state.affinityNotices.indexOf(notice),1);
   known.push(key);
   markUnread(state,'bonds',guest.id);
   if(event.item?.id&&countOf(event.item.amount??1))givePlayerItem(event.item.id,event.item.name,event.item.amount??1,event.item.grade);
@@ -2478,21 +2530,31 @@ function chooseTripGift(trip,owned,hearts){
   const grade=pickWeighted([...GUEST_RARITIES],(grade,index)=>candidates.has(grade)?weights[index]:0);
   return grade?pick(candidates.get(grade)):undefined;
 }
-function welcomeBack(guest,hearts){
+function deliverTripGift(guest,gift){
+  givePlayerItem(gift.id,gift.name,1,gift.grade);
+  log(guest.name+'의 모험 선물 · '+gift.name+' 1개','info',true);
+}
+function welcomeBack(guest,hearts,promotion){
   const journal=state.guestJournals[guest.id],trip=journal.trip;
   if(trip?.leftMs!==0)return;
   const adventure=GUEST_ADVENTURES.find(a=>a.id===trip.id&&(!trip.regionId||a.regionId===trip.regionId)&&
     (!trip.placeId||(a.placeId===trip.placeId&&(!a.rarity||a.rarity===trip.rarity))));
   journal.trip=null;
   state.stats.adv++;
-  const gift=chooseTripGift(trip,journal.items,hearts);
+  const gift=chooseTripGift(trip,journal.items,promotion?.hearts??hearts);
   if(gift){
     const loot=Object.values(adventure?.loot||{}).flat();
     const name=itemName(gift,trip.itemNames?.[gift]||loot.find(item=>item.id===gift)?.name);
     journal.items[gift]--;
-    givePlayerItem(gift,name,1,previousItemGrade(trip,gift));
-    trip.gift=gift;
-    log(guest.name+'의 모험 선물 · '+name+' 1개','info',true);
+    const reward={id:gift,name,grade:previousItemGrade(trip,gift)};
+    if(promotion){
+      // Reserve this visit's roll until the new heart is actually announced.
+      promotion.returnGift=reward;
+      trip.returnVisit=state.seen[guest.name];
+    }else{
+      deliverTripGift(guest,reward);
+      trip.gift=gift;
+    }
   }
   journal.recent.unshift(tripRecord(trip));
   markUnread(state,'notes',guest.id);
@@ -2627,13 +2689,14 @@ function checkIn(guest,service=LODGING_SERVICE,firstVisit=false,walks){
   const first=!state.seen[guest.name];
   const returnHearts=state.affinity[guest.id];
   recordGuestVisit(guest);
-  if(trip)welcomeBack(guest,returnHearts);
+  const milestones=state.affinityNotices.filter(n=>n.guestId===guest.id&&n.afterVisit+1===state.seen[guest.name]);
+  if(trip)welcomeBack(guest,returnHearts,milestones.find(n=>n.hearts===returnHearts+1));
   if(walks){
-    const milestone=state.affinityNotices.find(n=>n.guestId===guest.id&&n.afterVisit+1===state.seen[guest.name]);
+    const events=milestones.map(n=>affinityEventFor(guest,n)).filter(Boolean);
     const gift=trip?.gift?state.guestWorld.itemNames[trip.gift]:null;
-    walks.push({stay,entering:true,greeting:milestone?(guest.affinityEvents?.[milestone.hearts]?.mood||'미소'):null,...(gift?{gift}:{})});
-    if(milestone){
-      const companion=GUESTS.find(g=>g.id===guest.affinityEvents?.[milestone.hearts]?.companion);
+    walks.push({stay,entering:true,greeting:events.length?(events[0].mood||'미소'):null,...(gift?{gift}:{})});
+    for(const id of new Set(events.map(event=>event.companion).filter(Boolean))){
+      const companion=GUESTS.find(g=>g.id===id);
       if(companion&&!hasMetGuest(state,companion))walks.push(companionWalk(companion,true));
     }
   }
@@ -3028,10 +3091,20 @@ function restoreVisitAffinity(s){
   for(const notice of saved){
     const guest=GUESTS.find(g=>g.id===notice?.guestId);
     const hearts=countOf(notice?.hearts),afterVisit=countOf(notice?.afterVisit);
-    if(!guest||!hasMetGuest(s,guest)||hearts<2||hearts>s.affinity[guest.id]
+    if(!guest||!hasMetGuest(s,guest)||hearts<2||hearts>MAX_AFFINITY||hearts>s.affinity[guest.id]+1
       ||afterVisit<GUEST_AFFINITY.visits[hearts-2]||afterVisit>countOf(s.seen[guest.name]))continue;
     if(!s.affinityNotices.some(n=>n.guestId===guest.id&&n.hearts===hearts)){
-      s.affinityNotices.push({guestId:guest.id,hearts,afterVisit});
+      const entry={guestId:guest.id,hearts,afterVisit};
+      if(notice.eventOnly===true){
+        if(hearts>s.affinity[guest.id]||!guestAffinityEvent(guest,hearts)||s.guestJournals[guest.id].known.includes('affinity:'+hearts))continue;
+        entry.eventOnly=true;
+      }else{
+        if(notice.shown===true&&hearts<=s.affinity[guest.id]&&s.seen[guest.name]>afterVisit)entry.shown=true;
+        const gift=notice.returnGift;
+        if(s.seen[guest.name]>afterVisit&&typeof gift?.id==='string'&&gift.id.trim()&&gift.id!=='gold'&&!(gift.id in Object.prototype)&&GUEST_RARITIES.has(gift.grade))
+          entry.returnGift={id:gift.id,name:itemName(gift.id,typeof gift.name==='string'?gift.name:''),grade:gift.grade};
+      }
+      s.affinityNotices.push(entry);
     }
   }
   for(const guest of GUESTS)updateGuestGrowth(s,guest);
@@ -3181,7 +3254,7 @@ function normalize(s){
     world.readCatalog[group]=Array.isArray(savedCatalog?.[group])?savedKeys(savedCatalog[group]).filter(id=>ids.includes(id)):ids;
   }
   if(s.inn<MERCHANT.innLevel)s.guestWorld.merchantGuide='';
-  s.merchant=merchantFrom(s.inn>=MERCHANT.innLevel?s.merchant:null);
+  s.merchant=merchantFrom(s.inn>=MERCHANT.innLevel?s.merchant:null,s.guestWorld.merchantGuide==='read'?Date.now():0);
   scheduleBamiDebut(s);
   scheduleMerchantDebut(s);
   if(!GUESTS.some(g=>g.id===s.newGuestNotice&&hasMetGuest(s,g)))s.newGuestNotice='';
@@ -3299,8 +3372,8 @@ const WORLD={"phases":{"dawn":{"bg":"img/sky/dawn/bg.webp?h=bd87ecd8","top":"#10
 // ===== WORLD DATA END =====
 // ===== ASSET HASH START =====
 // tools/prep-assets.py 가 만든 값. 손으로 고치지 말고 도구를 다시 돌린다.
-const ASSET_HASH={"img/items/bone.webp":"229e396b","img/items/gravel.webp":"be6cafaa","img/items/leaf.webp":"2dc55012","img/items/leather.webp":"83e3d5c2","img/items/pebble.webp":"bb421cfb","img/items/rope.webp":"d5efab0c","img/items/twig.webp":"90b243ce","img/guestbook/catalog/anonymous-guest.webp":"5697e2fe","img/guestbook/catalog/bag.webp":"5ce37547","img/guestbook/catalog/chest.webp":"82af622d","img/guestbook/catalog/mushroom-soup.webp":"9d455d96","img/guestbook/catalog/oakleaf-potion.webp":"5baa3213","img/guestbook/catalog/wooden-cookbook.webp":"bd7a9b3b","img/tutorial/bag-items.webp":"c3bcd972","img/tutorial/bathing.webp":"cdc91759","img/tutorial/guest-cards.webp":"0db8839f","img/tutorial/item-sale.webp":"605a5d5c","img/tutorial/merchant-level.webp":"0e8a9c8c","img/tutorial/merchant-loot.webp":"d0a7ba8c","img/tutorial/merchant-shelf.webp":"14a689da","img/tutorial/merchant-visit.webp":"91b4238d","img/tutorial/return-gift.webp":"7e9337f1","img/tutorial/spring-hours.webp":"d473d2b6","img/tutorial/walking.webp":"78d61a86"};
-const BUILD='4a33aca997b1';
+const ASSET_HASH={"img/items/bone.webp":"229e396b","img/items/gravel.webp":"be6cafaa","img/items/leaf.webp":"2dc55012","img/items/leather.webp":"83e3d5c2","img/items/pebble.webp":"bb421cfb","img/items/rope.webp":"d5efab0c","img/items/twig.webp":"90b243ce","img/guestbook/catalog/anonymous-guest.webp":"5697e2fe","img/guestbook/catalog/bag.webp":"5ce37547","img/guestbook/catalog/chest.webp":"82af622d","img/guestbook/catalog/mushroom-soup.webp":"9d455d96","img/guestbook/catalog/oakleaf-potion.webp":"5baa3213","img/guestbook/catalog/wooden-cookbook.webp":"bd7a9b3b","img/tutorial/bag-items.webp":"c3bcd972","img/tutorial/bathing.webp":"cdc91759","img/tutorial/guest-cards.webp":"0db8839f","img/tutorial/item-sale.webp":"605a5d5c","img/tutorial/merchant-level.webp":"0e8a9c8c","img/tutorial/merchant-loot.webp":"37206ff0","img/tutorial/merchant-shelf.webp":"14a689da","img/tutorial/merchant-visit.webp":"119f0df1","img/tutorial/return-gift.webp":"7e9337f1","img/tutorial/spring-hours.webp":"d473d2b6","img/tutorial/walking.webp":"78d61a86"};
+const BUILD='6ae080dd4d05';
 // ===== ASSET HASH END =====
 // Every picture and font address carries a fingerprint of the file, so a changed file is fetched
 // at once and an unchanged one stays cached. Addresses written in this file are stamped by the tool;
@@ -3431,7 +3504,7 @@ const ambientMoods=new WeakMap();
 const INN_BASE=608;          // world y of the inn art's bottom edge; the tent's own ground-contact line (y 246 in its frame) lands at 598, inside the turf
 const BOARD_WIDTH=144,BOARD_SITE_WIDTH=184,BOARD_GAP=18;
 const SPRING_WIDTH=192,SPRING_GAP=24;
-const MERCHANT_BOARD_OFFSET=BOARD_WIDTH/2+GUEST_WALK_SIZE*.38;
+const MERCHANT_TIMER_WIDTH=84,MERCHANT_TAP_GAP=16; // Screen pixels, including on phones.
 const PEAK_Y=180;           // world y of the sun/moon at the top of their arc (keeps them below the top bar)
 const XMIN=0,XMAX=1280;     // east (rise) and west (set) x of the arc
 // How dark each phase is (moonlight tent share), and the ground tint color/strength per phase.
@@ -3500,7 +3573,12 @@ function buildWorld(){
   const merchant=mk('button','world-guest merchant-actor','--size:'+GUEST_WALK_SIZE+'px');
   merchant.type='button';merchant.hidden=true;merchant.dataset.act='merchant-shop';
   merchant.setAttribute('aria-haspopup','dialog');merchant.setAttribute('aria-label','방랑 상인 강담의 상점');
-  merchant.appendChild(mk('span','guest-sprite'));
+  merchant.setAttribute('aria-describedby','merchant-leaves');
+  merchant.style.setProperty('--timer-width',MERCHANT_TIMER_WIDTH+'px');
+  const departure=mk('span','merchant-leaves');
+  departure.id='merchant-leaves';departure.setAttribute('role','timer');
+  departure.innerHTML=ICO.clock+'<span></span>';
+  merchant.append(mk('span','guest-sprite'),departure);
   const sign=makeBuildSign('build-countdown');
   for(const layer of [skyBg,fxA,cel,fxB,ground,grass])layer.setAttribute('aria-hidden','true');
   cam.append(skyBg,fxA,cel,fxB,ground,grass,inn,board,spring,sign,merchant);
@@ -3665,16 +3743,25 @@ function placeCamera(animate){
   if(!W)return;
   const vw=document.body.clientWidth,vh=document.body.clientHeight;
   const level=sceneInnLevel(),a=INN_ART[level]||innArtSize(level);
-  const hasBoardSite=level>=2,hasSpring=level>=3;
+  const hasBoardSite=level>=2,hasSpring=level>=3,hasMerchant=level>=MERCHANT.innLevel;
   const leftExtra=hasBoardSite?(BOARD_WIDTH+BOARD_SITE_WIDTH)/2+BOARD_GAP:0;
   const rightExtra=hasSpring?SPRING_GAP+SPRING_WIDTH:0;
   const top=openingGuest?0:$('#top').offsetHeight;
   const base=camScale(vw,vh,a.w,a.h,top);
-  const s=hasBoardSite?Math.min(base*.94,camScale(vw,vh,a.w+leftExtra+rightExtra,a.h,top)):base;
-  let entranceX=hasBoardSite?Math.max(vw/2,vw*.08+(a.w/2+leftExtra)*s):vw/2;
-  if(hasSpring)entranceX=Math.min(entranceX,vw*.92-(a.w/2+rightExtra)*s);
+  const plotWidth=a.w+leftExtra+rightExtra;
+  let s=hasBoardSite?Math.min(base*.94,camScale(vw,vh,plotWidth,a.h,top)):base;
+  const inset=hasMerchant?Math.min(16,vw*.08):vw*.08;
+  if(hasMerchant){
+    // Fit the merchant, board, and inn in that order, including fixed-size touch targets and gaps.
+    const usable=vw-2*inset-2*MERCHANT_TAP_GAP,buildings=a.w+rightExtra;
+    const spaceWithTimer=usable-MERCHANT_TIMER_WIDTH;
+    s=Math.min(s,usable/(buildings+BOARD_SITE_WIDTH+GUEST_WALK_SIZE),
+      spaceWithTimer/(buildings+BOARD_SITE_WIDTH),(spaceWithTimer-44)/buildings);
+  }
+  const merchantWidth=Math.max(MERCHANT_TIMER_WIDTH,GUEST_WALK_SIZE*s);
+  const boardHalf=Math.max(BOARD_SITE_WIDTH*s,44)/2;
+  const boardOffset=a.w/2+(hasMerchant?(MERCHANT_TAP_GAP+boardHalf)/s:BOARD_GAP+BOARD_WIDTH/2);
   updateSites();
-  const boardOffset=a.w/2+BOARD_GAP+BOARD_WIDTH/2;
   const springOffset=a.w/2+SPRING_GAP+SPRING_WIDTH/2;
   if(hasBoardSite){
     W.board.style.left=(640-boardOffset)+'px';
@@ -3685,11 +3772,15 @@ function placeCamera(animate){
     W.spring.style.left=W.springX+'px';
     W.spring.style.setProperty('--world-touch',(44/s)+'px');
   }
+  W.merchantX=640-boardOffset-(boardHalf+MERCHANT_TAP_GAP+merchantWidth/2)/s;
+  const leftSpan=hasMerchant?(640-W.merchantX)*s+merchantWidth/2:(a.w/2+leftExtra)*s;
+  let entranceX=hasBoardSite?Math.max(vw/2,inset+leftSpan):vw/2;
+  if(hasSpring)entranceX=Math.min(entranceX,vw-inset-(a.w/2+rightExtra)*s);
   const tx=entranceX-640*s,ty=0.60*vh-590*s;
   W.doorX=640-a.w/2+(a.doorX??a.w/2);
-  if(openingGuest)placeOpening(vw,vh,s,tx+W.doorX*s,entranceX-boardOffset*s,entranceX+springOffset*s);
-  W.merchantX=640-boardOffset+MERCHANT_BOARD_OFFSET;
+  if(openingGuest)placeOpening(vw,vh,s,tx+W.doorX*s,entranceX-boardOffset*s,entranceX+springOffset*s,tx+W.merchantX*s);
   W.merchant.style.setProperty('--world-touch',(44/s)+'px');
+  W.merchant.style.setProperty('--timer-scale',1/s);
   W.roadEndX=640+(s>0?(vw-entranceX)/s:640)+GUEST_WALK_SIZE/2;
   W.cam.style.transition=animate&&!reducedCharacterMotion.matches?'transform 1.5s ease':'none';
   W.cam.style.transform='translate('+tx+'px,'+ty+'px) scale('+s+')';
@@ -3888,9 +3979,9 @@ function selectMerchantItem(panel,id){
   buy.querySelector('[data-buy-price]').textContent=fmt(price);
 }
 function openMerchantShop(){
-  const now=Date.now(),visit=merchantVisitStart(now);
+  const now=Date.now(),{visit}=merchantSchedule(state.merchant,now);
   if(!ownsSession||!merchantCanTrade(state)||!visit)return;
-  if(stockMerchant(state,visit))save(lastTick);
+  if(stockMerchant(state,now))save(lastTick);
   if(state.merchant.visit!==visit)return;
   openModal('<div class="merchant-shop" data-visit="'+visit+'"><h2 id="merchant-shop-title">방랑 상인 상점</h2>'
     +'<div class="merchant-counter"><img class="merchant-face" src="img/merchant-shop/gangdam.webp?h=13557299" alt="">'
@@ -3937,7 +4028,7 @@ function closeMerchantConfirm(panel){
 function syncMerchantShop(){
   const panel=$('#layer .merchant-shop');
   if(!panel)return;
-  if(!merchantCanTrade(state)||merchantVisitStart(Date.now())!==Number(panel.dataset.visit)){closeModal();return;}
+  if(!merchantCanTrade(state)||merchantSchedule(state.merchant,Date.now()).visit!==Number(panel.dataset.visit)){closeModal();return;}
   const shop=state.merchant;
   const buy=panel.querySelector('.merchant-buy');
   if(panel.dataset.purchases!==String(shop.purchases)){
@@ -4589,15 +4680,14 @@ function closeModal(acknowledge=false){
   if(lesson&&acknowledge){
     const lastPage=Object.keys(LESSON_GUIDES[lesson].pages).at(-1);
     if(state.guestWorld[lesson]!==lastPage)return;
-    state.guestWorld[lesson]='read';save(lastTick);
-    if(lesson==='merchantGuide'){
-      const now=Date.now();
-      W.settledMerchantVisit=merchantVisitStart(now);W.merchantFarewell=W.settledMerchantVisit?0:now;
-      syncMerchantWorld();
-    }
+    state.guestWorld[lesson]='read';
+    if(lesson==='merchantGuide')state.merchant.firstVisitAt=Date.now();
+    save(lastTick);
+    if(lesson==='merchantGuide')syncMerchantWorld();
   }
   const wasInn=Boolean(l.querySelector('#inn-panel-title')),wasSpring=Boolean(l.querySelector('#spring-panel-title'));
   const greeting=l.querySelector('.affinity-greeting');
+  let promotion;
   const returnTo=modalReturn;modalReturn=null;
   l.hidden=true;l.innerHTML='';
   l.classList.remove('village-dialog','lesson-guide');
@@ -4610,10 +4700,14 @@ function closeModal(acknowledge=false){
     if(greeting){
       if(acknowledge){
         const guest=GUESTS.find(g=>g.id===greeting.dataset.guest);
-        const companion=completeAffinityEvent(guest,Number(greeting.dataset.hearts));
+        const hearts=Number(greeting.dataset.hearts);
+        if(greeting.dataset.phase==='scene'){
+          const companion=completeAffinityEvent(guest,hearts);
+          promotion=state.affinityNotices.find(n=>n.guestId===guest.id&&n.hearts===hearts);
+          if(companion&&W)playGuestWalks([companionWalk(companion,false)]);
+        }else dismissAffinityNotice(guest,hearts);
         syncTabs();
         save(lastTick);
-        if(companion&&W)playGuestWalks([companionWalk(companion,false)]);
       }
     }else if(acknowledge){state.newGuestNotice='';save(lastTick);}
   }
@@ -4631,16 +4725,17 @@ function closeModal(acknowledge=false){
     else if(wasBoard)W.board.focus({preventScroll:true});
     else if(wasSpring)W.spring.focus({preventScroll:true});
     else if(returnTo?.isConnected&&returnTo!==document.body&&!returnTo.closest('[hidden],[inert]'))returnTo.focus({preventScroll:true});
-    else if(!world.classList.contains('pointer-input'))$('#tabs [aria-current="page"]')?.focus({preventScroll:true});
+    else if(!inputClasses.contains('pointer-input'))$('#tabs [aria-current="page"]')?.focus({preventScroll:true});
   }
-  if(acknowledge)presentGameEvents(completed==='inn:2'&&state.inn===2);
+  if(promotion)showAffinityNotice(promotion);
+  else if(acknowledge)presentGameEvents(completed==='inn:2'&&state.inn===2);
 }
-function openGuestNotice(title,profile){
+function openGuestNotice(title,profile,action='확인'){
   openModal('<h2 id="guest-notice-title">'+title+'</h2>'+profile);
   const layer=$('#layer'),button=layer.querySelector('button[data-act="close"]');
   layer.classList.add('guest-notice');
   layer.querySelector('.sheet').setAttribute('aria-labelledby','guest-notice-title');
-  button.textContent='확인';button.focus({preventScroll:true});
+  button.textContent=action;button.focus({preventScroll:true});
 }
 function showNewGuestNotice(){
   const guest=GUESTS.find(g=>g.id===state.newGuestNotice);
@@ -4653,7 +4748,7 @@ const LESSON_GUIDES={
   merchantGuide:{id:'merchant-guide-title',title:'방랑 상인 안내',pages:{
     visits:[
       ['방랑 상인은 모험가들이 모험에서 얻은 전리품을 팔아요.','merchant-loot','강담이 보따리를 메고 여관에서 전리품을 소개하는 모습'],
-      ['강담은 매일 오전 10시부터 11시까지, 밤 10시부터 11시까지 한 시간씩 게시판 옆에 머물러요.','merchant-visit','여관 왼쪽 마을 게시판 옆에 서 있는 강담']
+      ['강담은 게시판 왼쪽에 1시간 머물고, 떠난 뒤 4시간이 지나면 다시 찾아와요.','merchant-visit','왼쪽부터 강담, 마을 게시판, 여관이 보이고 강담 머리 위에는 출발까지 남은 시간이 표시된 모습']
     ],
     stock:[
       ['강담이 찾아올 때마다 판매 품목이 바뀌어요.','merchant-shelf','강담이 다섯 개씩 묶어 진열한 세 가지 전리품'],
@@ -4681,6 +4776,8 @@ const LESSON_GUIDES={
 function showPendingGuide(){
   if(guideTarget||!$('#layer').hidden||document.hidden||openingGuest||state.openingCue||activeDebut(state)||
     state.buildNotices.length||state.newGuestNotice||state.upgradeGuide||state.dodoringLetter==='unread')return;
+  showAffinityNotice();
+  if(!$('#layer').hidden)return;
   const world=state.guestWorld;
   if(world.itemGuide==='bag'){
     if(tab==='inn'&&guestWalks.some(w=>w.entering&&w.gift))return;
@@ -4689,12 +4786,8 @@ function showPendingGuide(){
     if(tab!=='bag')setTab('bag');
     $('#tabs [data-tab="bag"]').focus({preventScroll:true});
     drawLessonGuide('itemGuide');
-  }else{
-    showAffinityNotice();
-    if($('#layer').hidden&&Object.hasOwn(LESSON_GUIDES.preferenceGuide.pages,world.preferenceGuide)&&!guestWalks.some(w=>w.entering)){
-      drawLessonGuide('preferenceGuide');
-    }
-  }
+  }else if(Object.hasOwn(LESSON_GUIDES.preferenceGuide.pages,world.preferenceGuide)&&!guestWalks.some(w=>w.entering))
+    drawLessonGuide('preferenceGuide');
 }
 function drawLessonGuide(lesson){
   const {id,title,pages}=LESSON_GUIDES[lesson],page=state.guestWorld[lesson];
@@ -4712,22 +4805,37 @@ function drawLessonGuide(lesson){
   layer.querySelector('.back').inert=true;
   layer.querySelector('.lesson-next').focus({preventScroll:true});
 }
-function showAffinityNotice(){
-  const notice=nextAffinityNotice(state);
+const AFFINITY_BENEFITS={
+  2:['이제 모험에서 얻은 전리품을 가끔 나눠 줘요.'],
+  3:['높은 등급의 전리품을 선물할 확률이 올랐어요.','1성 고유 유물을 받았어요.'],
+  4:['높은 등급의 전리품을 선물할 확률이 더 올랐어요.','고유 유물이 2성이 됐어요.','3성 진화에 필요한 하트를 모았어요.'],
+  5:['전리품을 선물할 확률이 50%에서 60%로 올랐어요.','고유 유물이 3성이 됐어요.']
+};
+function showAffinityNotice(notice=nextAffinityNotice(state)){
   if(!notice)return;
   const guest=GUESTS.find(g=>g.id===notice.guestId),hearts=notice.hearts;
-  const event=guest.affinityEvents?.[hearts];
-  if(guestWalks.some(w=>w.entering&&(w.characterId===guest.id||w.characterId===event?.companion)))return;
-  const milestones={2:'모험에서 가져온 아이템을 선물할 수 있어요.',3:'고유 유물 1성 획득',4:'고유 유물 2성 달성',5:'고유 유물 3성 달성'};
-  const details=eventDetails(event);
+  const event=affinityEventFor(guest,notice);
+  if(!notice.shown&&guestWalks.some(w=>w.entering&&(w.characterId===guest.id||w.characterId===event?.companion)))return;
+  if(!event){
+    if(!promoteAffinity(guest,notice))return;
+    save(lastTick);
+    if(sigOf()!==lastSig)render();else syncTabs();
+  }
   const portrait=bookPortrait(guest,guest.name,state.evolution[guest.id])||bookPortrait(guest,guest.name);
-  openGuestNotice('친밀도가 올랐어요!','<div class="guest-notice-profile affinity-greeting" data-guest="'+esc(guest.id)+'" data-hearts="'+hearts+'">'+portrait
-    +'<div><h3>'+esc(guest.name)+'</h3><div class="field-affinity" role="img" aria-label="친밀도 '+hearts+' / '+MAX_AFFINITY+'">'
-    +ratingIcons('affinity-heart',hearts,MAX_AFFINITY)+'</div><p class="visit-count">'+notice.afterVisit+'회 방문 기념</p>'
-    +'<p class="milestone-reward">'+milestones[hearts]+'</p>'
-    +(event?.title?'<p class="milestone-scene">'+esc(event.title)+'</p>':'')
-    +(event?.line?'<blockquote>'+esc(event.line)+'</blockquote>':'')
-    +(details?'<p class="milestone-scene">'+details+'</p>':'')+'</div></div>');
+  const profile='<div class="guest-notice-profile affinity-greeting" data-guest="'+esc(guest.id)+'" data-hearts="'+hearts
+    +'" data-phase="'+(event?'scene':'promotion')+'">'+portrait+'<div><h3>'+esc(guest.name)+'</h3>';
+  if(event){
+    const details=eventDetails(event);
+    openGuestNotice(esc(event.title||guest.name+'의 이야기'),profile
+      +(event.line?'<blockquote>'+esc(event.line)+'</blockquote>':'')
+      +(details?'<p class="milestone-scene">'+details+'</p>':'')+'</div></div>',notice.eventOnly?'확인':'다음');
+    return;
+  }
+  const gift=notice.returnGift;
+  openGuestNotice('친밀도가 올랐어요!',profile+'<div class="field-affinity" role="img" aria-label="친밀도 '+hearts+' / '+MAX_AFFINITY+'">'
+    +ratingIcons('affinity-heart',hearts,MAX_AFFINITY)+'</div><p class="visit-count">'+(notice.afterVisit+1)+'번째 방문</p></div><div class="milestone-benefits">'
+    +AFFINITY_BENEFITS[hearts].map(line=>'<p class="milestone-reward">'+line+'</p>').join('')
+    +(gift?'<p class="milestone-scene">받은 선물 · '+rewardLabel(gift.name,gift.id)+' 1개</p>':'')+'</div></div>');
 }
 function showDodoringLetter(){
   const layer=$('#layer');
@@ -4930,29 +5038,37 @@ function setTab(t){
 }
 // The shop follows wall time even while the player reads a modal or resumes a saved game.
 let merchantFrame=0;
+function setMerchantTime(value,remaining,suffix=''){
+  const text=formatElapsedTime(Math.ceil(remaining/1000)*1000)+suffix;
+  if(value.textContent!==text)value.textContent=text;
+}
 function syncMerchantWorld(){
   if(!W||!Number.isFinite(W.roadEndX))return;
   cancelAnimationFrame(merchantFrame);merchantFrame=0;
-  const actor=W.merchant,shop=state.merchant,now=Date.now(),visit=merchantVisitStart(now);
+  const actor=W.merchant,shop=state.merchant,now=Date.now(),timer=$('#merchant-return');
+  const {visit,nextVisit}=merchantSchedule(shop,now);
   const learning=Object.hasOwn(LESSON_GUIDES.merchantGuide.pages,state.guestWorld.merchantGuide);
-  if(openingGuest||tab!=='inn'||(!learning&&!merchantCanTrade(state))||document.hidden||!ownsSession){actor.hidden=true;return;}
-  if(visit&&stockMerchant(state,visit))save(lastTick);
-  const open=visit>0&&visit===shop.visit&&merchantCanTrade(state);
-  const duration=cyclesForWalk(W.roadEndX-W.merchantX,GUEST_WALK_SIZE)*WALK_CYCLE_MS;
-  const sinceOpen=now-visit;
-  const departure=Math.max(W.lastMerchantVisit?W.lastMerchantVisit+3600000:0,W.merchantFarewell||0);
-  const sinceClose=now-departure;
+  const canTrade=merchantCanTrade(state);
+  if(openingGuest||tab!=='inn'||(!learning&&!canTrade)||document.hidden||!ownsSession){
+    actor.hidden=true;timer.hidden=true;return;
+  }
+  timer.hidden=!canTrade||!nextVisit;
+  if(!timer.hidden)setMerchantTime(timer.lastElementChild,nextVisit-now);
+  if(visit!==shop.visit&&visit&&stockMerchant(state,now))save(lastTick);
+  const open=canTrade&&visit>0&&visit===shop.visit;
+  const duration=Math.min(MERCHANT_MAX_WALK_CYCLES,cyclesForWalk(W.roadEndX-W.merchantX,GUEST_WALK_SIZE))*WALK_CYCLE_MS;
+  const sinceOpen=now-visit,sinceClose=now-(nextVisit-MERCHANT.awayMs);
   let distance=0,direction='';
   if(open){
-    W.lastMerchantVisit=visit;
-    if(sinceOpen<duration&&W.settledMerchantVisit!==visit){
+    if(sinceOpen<duration&&visit!==shop.firstVisitAt){
       distance=1-sinceOpen/duration;direction='left';
     }
-  }else if(!learning&&departure&&sinceClose>=0&&sinceClose<duration){
+  }else if(!learning&&nextVisit>Math.max(shop.visit,shop.firstVisitAt)&&sinceClose>=0&&sinceClose<duration){
     distance=sinceClose/duration;direction='right';
   }else if(!learning){actor.hidden=true;return;}
-  actor.hidden=false;actor.disabled=!open;
+  actor.hidden=false;actor.disabled=!open||Boolean(direction);
   actor.dataset.phase=direction==='left'?'arriving':direction==='right'?'departing':'open';
+  if(!actor.disabled)setMerchantTime(actor.querySelector('.merchant-leaves span'),MERCHANT.stayMs-sinceOpen,' 후 출발');
   actor.style.left=(W.merchantX+(W.roadEndX-W.merchantX)*distance)+'px';
   const art=WORLD.guests.gangdam,sheet=direction?art.sideWalk:art.idle;
   const elapsed=direction==='left'?sinceOpen:sinceClose;
@@ -4966,7 +5082,6 @@ const serviceGuests=new Map();
 let guestWalkFrame=0,guestWalkPausedAt=0;
 function clearWorldGuests(){
   cancelAnimationFrame(guestWalkFrame);guestWalkFrame=0;
-  if(W){W.lastMerchantVisit=0;W.merchantFarewell=0;W.settledMerchantVisit=0;}
   for(const walk of guestWalks)walk.actor.remove();
   guestWalks.length=0;
   for(const view of serviceGuests.values())view.actor.remove();
@@ -5073,7 +5188,7 @@ function drawGuestWalks(now){
   }
   if(guestWalks.length<previousCount){
     updateDyn();
-    if(state.guestWorld.itemGuide==='bag')showPendingGuide();
+    if(state.affinityNotices.length||state.guestWorld.itemGuide==='bag')showPendingGuide();
   }
   if(guestWalks.length)guestWalkFrame=requestAnimationFrame(drawGuestWalks);
 }
@@ -5137,6 +5252,17 @@ document.addEventListener('touchend',e=>{
   const touch=e.changedTouches[0];
   if(!tapStart||e.touches.length||!touch||e.timeStamp-tapStart.time>450||tapDistance(tapStart,touch)>10){
     forgetTaps();return;
+  }
+  // Touch browsers can snap a tap on empty ground to a nearby button.
+  const worldButton=e.target.closest?.('#world button');
+  if(worldButton&&W&&!W.merchant.hidden&&!W.merchant.disabled&&e.cancelable&&!e.defaultPrevented){
+    const market=[W.board,W.merchant,W.inn];
+    const actual=document.elementFromPoint(touch.clientX,touch.clientY)?.closest('button');
+    if(market.includes(worldButton)&&worldButton!==actual){
+      e.preventDefault();forgetTaps();
+      if(market.includes(actual)&&!actual.disabled&&!actual.closest('[inert]'))actual.click();
+      return;
+    }
   }
   const repeat=lastTap&&tapStart.time-lastTap.time<=400&&tapDistance(lastTap,touch)<=32;
   tapStart=null;lastTap={x:touch.clientX,y:touch.clientY,time:e.timeStamp};
@@ -5266,10 +5392,12 @@ document.addEventListener('click',function(e){
    case 'resetyes':resetGame();break;
   }
 });
-// Restoring focus after a dialog can inherit :focus-visible even when its close button was tapped.
-document.addEventListener('pointerdown',()=>$('#world').classList.add('pointer-input'),{capture:true,passive:true});
+// A notice can take focus on a touch screen before the player has tapped anything.
+const inputClasses=document.documentElement.classList;
+if(navigator.maxTouchPoints>0||matchMedia('(pointer:coarse)').matches)inputClasses.add('pointer-input');
+document.addEventListener('pointerdown',()=>inputClasses.add('pointer-input'),{capture:true,passive:true});
 document.addEventListener('keydown',e=>{
-  if(e.key==='Tab'||e.key==='Enter'||e.key===' ')$('#world').classList.remove('pointer-input');
+  if(e.key==='Tab'||e.key==='Enter'||e.key===' ')inputClasses.remove('pointer-input');
   if(!skipConfirm.hidden){
     if(e.key==='Escape'){e.preventDefault();answerSkipOpening(false);}
     if(e.key==='Tab'){
@@ -5433,16 +5561,17 @@ const reducedCharacterMotion=matchMedia('(prefers-reduced-motion: reduce)');
 function atOpeningCard(){return openingCues[openingIndex].id==='card';}
 function updateSkyClock(){if(!activeDebut(state))applySky(nowMinute());}
 
-function placeOpening(vw,vh,s,entrance,boardCenter,springCenter){
+function placeOpening(vw,vh,s,entrance,boardCenter,springCenter,merchant){
   const size=Math.max(32,Math.min(vw*.17,120*s));
   const offset=Math.min(entrance-size*.56,vw-entrance-size*.56,180*s);
   const right=entrance+offset,left=entrance-offset;
   const stopDistance=size*.12,floor=vh*.60+12*s;
   const board=boardCenter+Math.min(size*.46,BOARD_WIDTH*s/2);
   const spring=springCenter+Math.min(size*.46,SPRING_WIDTH*s/2);
-  const merchant=boardCenter+MERCHANT_BOARD_OFFSET*s;
+  const greeting=vw-size*.9;
   openingLayout={size,right,left,entrance,board,beforeBoard:board+stopDistance,spring,beforeSpring:spring+stopDistance,
-    merchant,beforeMerchant:merchant+stopDistance,floor,centerX:vw/2,centerY:vh/2,edge:vw+size*.6,beforeRight:right+stopDistance,beforeLeft:left+stopDistance,
+    merchant,beforeMerchant:merchant+stopDistance,greeting,beforeGreeting:greeting+stopDistance,
+    floor,centerX:vw/2,centerY:vh/2,edge:vw+size*.6,beforeRight:right+stopDistance,beforeLeft:left+stopDistance,
     beforeEntrance:entrance+stopDistance,beforeReturn:right-stopDistance};
   const el=$('#opening');
   el.style.setProperty('--actor-size',size+'px');
@@ -5548,7 +5677,7 @@ function setOpeningCue(index){
   const waiting=cue.id==='scenery';
   if(cue.walk){
     const distance=Math.abs(openingLayout[cue.to]-openingLayout[cue.from]);
-    walkCycles=cyclesForWalk(distance,openingLayout.size);
+    walkCycles=Math.min(cyclesForWalk(distance,openingLayout.size),cue.maxWalkCycles??Infinity);
   }
   cueDuration=cue.walk?walkCycles*WALK_CYCLE_MS:cue.ms||0;
   el.querySelector('.opening-start').hidden=!waiting;
@@ -5610,7 +5739,6 @@ function endOpening(){
   cancelAnimationFrame(openingFrame);
   if(openingGuest!=='dodoring'){
     lastTick=Date.now();
-    if(openingGuest===MERCHANT.id)W.settledMerchantVisit=merchantVisitStart(lastTick);
     finishGuestDebut(openingGuest);
     resumeAwayBacklog();
   }else{

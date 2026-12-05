@@ -11,9 +11,9 @@ let draws = 0;
 let queuedRolls = [];
 math.random = () => { draws++; return queuedRolls.length ? queuedRolls.shift() : roll; };
 const game = new Function('Math', logic + `
-  return { MERCHANT, MERCHANT_LEVELS, roomRate, roomCap, merchantLevel, merchantGoods, merchantVisitStart, stockMerchant, buyMerchantBundle, GUESTS, GUEST_ADVENTURES, GUEST_ADVENTURE_RULES, GUEST_VISIT_RANK_WEIGHTS, GUEST_LEVEL_COSTS, INN_SERVICES, LODGING_SERVICE, HOT_SPRING, startHotSpringConstruction, formatTripReport, ATLAS_PLACES, visibleAtlasPlaces,
-    checkIn, spawnGuest, extraServiceChance, serviceMood, completeGuestIntroduction, startGuestTrip, occupiedRooms, upgradeInn, startBoardConstruction, DODORING_CARD_CUES, BAMI_CUES, HAEBA_CUES, PURU_CUES, DOR_CUES, giveDorMaterials, finishGuestDebut, advance, settleAwayTime, resumeAwayBacklog, formatElapsedTime, formatTripTime, activitiesFor, stayActivityAt,
-    nextAffinityNotice, GUEST_AFFINITY, GIFT_GRADE_WEIGHTS, GUEST_RARITIES, chooseTripGift, givePlayerItem, completeAffinityEvent, discoverPreference, updateGuestGrowth,
+  return { MERCHANT, MERCHANT_LEVELS, roomRate, roomCap, merchantLevel, merchantGoods, merchantSchedule, stockMerchant, buyMerchantBundle, GUESTS, GUEST_ADVENTURES, GUEST_ADVENTURE_RULES, GUEST_VISIT_RANK_WEIGHTS, GUEST_LEVEL_COSTS, INN_SERVICES, LODGING_SERVICE, HOT_SPRING, startHotSpringConstruction, formatTripReport, ATLAS_PLACES, visibleAtlasPlaces,
+    checkIn, spawnGuest, extraServiceChance, serviceMood, completeGuestIntroduction, startGuestTrip, occupiedRooms, upgradeInn, startBoardConstruction, DODORING_CARD_CUES, BAMI_CUES, HAEBA_CUES, PURU_CUES, DOR_CUES, giveDorMaterials, finishGuestDebut, settleAwayTime, resumeAwayBacklog, advance, formatElapsedTime, formatTripTime, activitiesFor, stayActivityAt,
+    nextAffinityNotice, promoteAffinity, dismissAffinityNotice, GUEST_AFFINITY, GIFT_GRADE_WEIGHTS, GUEST_RARITIES, chooseTripGift, givePlayerItem, completeAffinityEvent, discoverPreference, updateGuestGrowth,
     unreadEntry, markRead, ITEM_CATALOG, RECIPE_CATALOG,
     classifyReturns() { queueReadyReturns(state); },
     start() { state = newState(); return state; },
@@ -142,12 +142,16 @@ game.finishGuestDebut(gangdam.id);
 assert.equal(merchantState.guestWorld.merchantGuide, 'visits');
 assert.equal(merchantState.guestJournals[gangdam.id], undefined);
 assert.ok(!merchantState.discovered.includes(gangdam.id));
+assert.deepEqual(game.merchantSchedule(merchantState.merchant, Date.now()), {visit:0, nextVisit:0});
 merchantState.guestWorld.merchantGuide = 'read';
-const localHour = (day,h,m=0,s=0) => new Date(2026,11,day,h,m,s).getTime();
-const morning = localHour(3,10), night = localHour(3,22);
-for (const [time,expected] of [[morning-1,0],[morning,morning],[morning+hour-1,morning],[morning+hour,0],
-  [night-1,0],[night,night],[night+hour-1,night],[night+hour,0]]) {
-  assert.equal(game.merchantVisitStart(time), expected);
+const firstVisit = Date.UTC(2026,11,3,6,37,12,450),cycle=5*hour,secondVisit=firstVisit+cycle;
+merchantState.merchant.firstVisitAt=firstVisit;
+for (const [time,visit,nextVisit] of [
+  [firstVisit-1,0,firstVisit], [firstVisit,firstVisit,0], [firstVisit+hour-1,firstVisit,0],
+  [firstVisit+hour,0,secondVisit], [secondVisit-1,0,secondVisit], [secondVisit,secondVisit,0],
+  [firstVisit+31*cycle+hour-1,firstVisit+31*cycle,0], [firstVisit+31*cycle+hour,0,firstVisit+32*cycle]
+]) {
+  assert.deepEqual(game.merchantSchedule(merchantState.merchant,time),{visit,nextVisit});
 }
 assert.equal(game.merchantGoods(1).size, 7);
 game.GUEST_ADVENTURES.push({rank:'E',loot:{일반:[{id:'awaiting-price'}]}});
@@ -159,41 +163,52 @@ for(const [rank,grade,firstLevel] of [['E','일반',1],['D','희귀',0],['C','�
   for(const level of [1,2])assert.equal(game.merchantGoods(level).has(id),firstLevel>0&&level>=firstLevel);
   game.GUEST_ADVENTURES.pop();
 }
-assert.ok(game.stockMerchant(merchantState,morning));
+assert.ok(game.stockMerchant(merchantState,firstVisit));
 let merchandise = merchantState.merchant;
-const morningStock = merchandise.stock.slice();
-assert.equal(new Set(morningStock).size, 3);
-assert.ok(!morningStock.includes('gold'));
+const firstStock = merchandise.stock.slice();
+assert.equal(new Set(firstStock).size, 3);
+assert.ok(!firstStock.includes('gold'));
 const buy = (id,visit,now=visit) => game.buyMerchantBundle(id,visit,now);
 merchantState.gold = 499;
-assert.equal(buy(morningStock[0],morning),false);
+assert.equal(buy(firstStock[0],firstVisit),false);
 assert.equal(merchandise.purchases,0);
 merchantState.gold = 6000;
-assert.ok(buy(morningStock[0],morning));
+assert.ok(buy(firstStock[0],firstVisit));
 assert.equal(merchantState.gold,5500);
-assert.equal(merchantState.guestWorld.items[morningStock[0]],5);
-assert.ok(merchantState.guestWorld.discoveredItems.includes(morningStock[0]));
+assert.equal(merchantState.guestWorld.items[firstStock[0]],5);
+assert.ok(merchantState.guestWorld.discoveredItems.includes(firstStock[0]));
 assert.equal(merchantState.guestWorld.itemGuide,'bag');
-assert.equal(buy(morningStock[0],morning),false);
-assert.equal(buy(morningStock[1],morning,morning+hour),false);
-assert.equal(buy(morningStock[1],morning,night),false);
+assert.equal(buy(firstStock[0],firstVisit),false);
+assert.equal(buy(firstStock[1],firstVisit,firstVisit+hour),false);
+assert.equal(buy(firstStock[1],firstVisit,secondVisit),false);
 merchantState = game.load(JSON.stringify(merchantState));
 merchandise = merchantState.merchant;
 assert.equal(merchantState.gangdamCue,'');
 assert.equal(merchantState.guestWorld.merchantGuide,'read');
-assert.equal(game.stockMerchant(merchantState,morning),false);
-assert.deepEqual(merchandise.stock,morningStock);
-assert.deepEqual(merchandise.sold,[morningStock[0]]);
-assert.ok(game.stockMerchant(merchantState,night));
-assert.notDeepEqual([...merchandise.stock].sort(),[...morningStock].sort());
+assert.equal(game.stockMerchant(merchantState,firstVisit),false);
+assert.deepEqual(merchandise.stock,firstStock);
+assert.deepEqual(merchandise.sold,[firstStock[0]]);
+assert.equal(game.stockMerchant(merchantState,firstVisit+hour),false);
+const legacyMerchant=JSON.parse(JSON.stringify(merchantState));
+delete legacyMerchant.merchant.firstVisitAt;
+merchantState=game.load(legacyMerchant);
+merchandise=merchantState.merchant;
+assert.equal(merchandise.firstVisitAt,firstVisit);
+assert.deepEqual(merchandise.sold,[firstStock[0]]);
+assert.equal(merchandise.purchases,1);
+assert.equal(buy(firstStock[0],firstVisit),false);
+assert.ok(game.stockMerchant(merchantState,secondVisit));
+assert.notDeepEqual([...merchandise.stock].sort(),[...firstStock].sort());
 assert.equal(merchandise.sold.length,0);
-for(const visit of [night,localHour(4,10),localHour(4,22)]){
+assert.deepEqual(game.merchantSchedule(merchandise,firstVisit),{visit:0,nextVisit:secondVisit});
+assert.equal(game.stockMerchant(merchantState,firstVisit),false);
+for(const visit of [secondVisit,firstVisit+2*cycle,firstVisit+3*cycle]){
   game.stockMerchant(merchantState,visit);
   for(const id of merchandise.stock)assert.ok(buy(id,visit));
 }
 assert.equal(merchandise.purchases,10);
 assert.equal(game.merchantLevel(merchandise.purchases),2);
-const nextVisit = localHour(5,10);
+const nextVisit = firstVisit+4*cycle;
 assert.ok(game.stockMerchant(merchantState,nextVisit));
 assert.equal(merchandise.stock.length,3);
 const beforePurchase = merchantState.gold;
@@ -205,7 +220,7 @@ game.MERCHANT_LEVELS[1]={purchases:10,ranks:['F','E','D'],grades:['일반','희�
 game.GUEST_ADVENTURES.push({rank:'D',loot:{희귀:[{id:'test-shop-drop',unitGold:150}]}});
 assert.equal(game.merchantGoods(1).has('test-shop-drop'),false);
 assert.ok(game.merchantGoods(2).has('test-shop-drop'));
-const futureVisit=localHour(5,22);
+const futureVisit=firstVisit+5*cycle;
 assert.ok(game.stockMerchant(merchantState,futureVisit));
 assert.equal(merchandise.stock.length,4);
 const stockedCommon=merchandise.stock.find(id=>id!=='test-shop-drop');
@@ -214,6 +229,12 @@ assert.ok(buy(stockedCommon,futureVisit));
 assert.equal(merchantState.gold,550);
 game.GUEST_ADVENTURES.pop();
 game.MERCHANT_LEVELS[1]=savedTerms;
+// A v2.17 player who read the guide but never saw an open shop gets a full first visit.
+delete legacyMerchant.merchant;
+const beforeMigration=Date.now();
+const migratedShop=game.load(legacyMerchant).merchant;
+assert.ok(migratedShop.firstVisitAt>=beforeMigration&&migratedShop.firstVisitAt<=Date.now());
+assert.deepEqual(game.merchantSchedule(migratedShop,Date.now()),{visit:migratedShop.firstVisitAt,nextVisit:0});
 console.log('방랑 상인의 완공 첫 만남, 방문 시간 경계, 저장·품절, 묶음 구매와 상인 성장 검사 통과');
 
 // Completing the board makes Haeba eligible for the ordinary F-rank draw.
@@ -2031,7 +2052,7 @@ game.advance(reserved.guests[0].left,true);
 assert.deepEqual([reserved.gold,reserved.stats.earned,reserved.food],[17,17,20]);
 console.log('개발판 숙박 선택·대기·고정 시간·단계별 서비스 확률·취향·요금 검사 통과');
 
-// A heart is earned on admission. Its greeting belongs to this guest's next visit.
+// Booking or a day visit qualifies the guest. Only this guest's next arrival can promote them.
 for (const [visits, hearts, level, stars] of [[30, 2, 40, 2], [50, 3, 50, 2], [70, 4, 70, 3]]) {
   let s = hotel();
   s.seen[dodoring.name] = visits - 1;
@@ -2042,8 +2063,9 @@ for (const [visits, hearts, level, stars] of [[30, 2, 40, 2], [50, 3, 50, 2], [7
   const stay = visits === 50 ? lodge(s, dodoring, 0, 0, 0, .99) : dayVisit(s, dodoring, service, 0);
   const milestone = {guestId: dodoring.id, hearts, afterVisit: visits};
   assert.equal(s.seen[dodoring.name], visits);
-  assert.equal(s.affinity.dodoring, hearts);
-  assert.equal(s.evolution.dodoring, stars);
+  assert.equal(s.affinity.dodoring, hearts-1);
+  assert.equal(s.evolution.dodoring, hearts===2?1:2);
+  assert.equal(game.promoteAffinity(dodoring,s.affinityNotices[0]),false);
   assert.deepEqual(s.affinityNotices, [milestone]);
   assert.equal(game.checkIn(dodoring, service), false);
   lodge(s, bami);
@@ -2058,9 +2080,21 @@ for (const [visits, hearts, level, stars] of [[30, 2, 40, 2], [50, 3, 50, 2], [7
   prepareReturn(s, dodoring);
   const walks = [];
   assert.ok(game.checkIn(dodoring, service, false, walks));
-  assert.equal(walks[0].greeting, '미소');
+  assert.equal(walks[0].greeting, null);
   assert.equal(s.seen[dodoring.name], visits + 1);
-  assert.deepEqual(game.nextAffinityNotice(load(s)), milestone);
+  s=load(s);
+  const notice=game.nextAffinityNotice(s);
+  assert.deepEqual(notice,milestone);
+  assert.equal(s.affinity.dodoring,hearts-1);
+  assert.equal(game.promoteAffinity(bami,notice),false);
+  assert.ok(game.promoteAffinity(dodoring,notice));
+  assert.equal(s.affinity.dodoring,hearts);
+  assert.equal(s.evolution.dodoring,stars);
+  assert.equal(s.guestWorld.relics.dodoring||0,hearts-2);
+  s=load(s);
+  assert.ok(game.nextAffinityNotice(s).shown);
+  game.dismissAffinityNotice(dodoring,hearts);
+  assert.equal(game.nextAffinityNotice(s),undefined);
 }
 
 // Old saves had already counted booked visits, but did not count Bami's outside debut.
@@ -2069,11 +2103,29 @@ oldAffinity.seen = {도도링:50, 바미:29};
 delete oldAffinity.affinityNotices;
 oldAffinity = load(oldAffinity);
 assert.deepEqual(oldAffinity.seen, {도도링:50, 바미:30});
-assert.equal(oldAffinity.affinity.dodoring, 3);
-assert.equal(oldAffinity.affinity.bami, 2);
+assert.equal(oldAffinity.affinity.dodoring, 1);
+assert.equal(oldAffinity.affinity.bami, 1);
+assert.deepEqual(oldAffinity.affinityNotices,[{guestId:'dodoring',hearts:2,afterVisit:50},{guestId:'bami',hearts:2,afterVisit:30}]);
 assert.equal(game.nextAffinityNotice(oldAffinity), undefined);
 assert.deepEqual(load(oldAffinity).affinityNotices, oldAffinity.affinityNotices);
 assert.deepEqual(load(oldAffinity).seen, oldAffinity.seen);
+
+bami.affinityEvents={2:{}};
+for(const guest of [dodoring,bami,haeba,puru,dor]){
+  let s=hotel(3);
+  s.seen[guest.name]=29;
+  const stay=lodge(s,guest);
+  assert.equal(s.affinity[guest.id],1);
+  game.advance(stay.left,true);
+  s=load(s);
+  assert.equal(game.nextAffinityNotice(s),undefined);
+  dayVisit(s,guest,game.INN_SERVICES[0],.99);
+  const notice=game.nextAffinityNotice(s);
+  assert.equal(notice.guestId,guest.id);
+  assert.ok(game.promoteAffinity(guest,notice));
+  assert.equal(s.affinity[guest.id],2);
+}
+delete bami.affinityEvents;
 
 let finalHeart = hotel();
 finalHeart.seen[dodoring.name] = 99;
@@ -2091,10 +2143,15 @@ game.advance(1, false);
 assert.equal(finalHeart.affinity.dodoring, 4);
 finalHeart.guestWorld.items['test-keepsake'] = 1;
 game.advance(1, false);
-assert.equal(finalHeart.affinity.dodoring, 5);
+assert.equal(finalHeart.affinity.dodoring, 4);
 assert.equal(finalHeart.guestWorld.items['test-keepsake'], 1);
 assert.equal(game.nextAffinityNotice(finalHeart), undefined);
 assert.deepEqual(finalHeart.affinityNotices, [{guestId:'dodoring',hearts:5,afterVisit:100}]);
+game.advance(finalHeart.guests[0].left,true);
+dayVisit(finalHeart,dodoring,game.INN_SERVICES[0],.99);
+assert.ok(game.promoteAffinity(dodoring,game.nextAffinityNotice(finalHeart)));
+assert.equal(finalHeart.affinity.dodoring,5);
+assert.equal(finalHeart.guestWorld.relics.dodoring,3);
 
 // A gift entering the player's bag can satisfy the condition on the hundredth arrival itself.
 const keepsakeInn = hotel();
@@ -2108,7 +2165,7 @@ journal.trip.itemGrades = {'test-keepsake':'일반'};
 roll = 0.1;
 queuedRolls = [];
 assert.ok(game.checkIn(dodoring));
-assert.equal(keepsakeInn.affinity.dodoring, 5);
+assert.equal(keepsakeInn.affinity.dodoring, 4);
 assert.equal(keepsakeInn.guestWorld.items['test-keepsake'], 1);
 assert.equal(game.nextAffinityNotice(keepsakeInn), undefined);
 console.log('손님 누적 방문·친밀도·다음 방문 인사·기존 저장 복원 검사 통과');
@@ -2167,6 +2224,16 @@ for(const visit of [30,31]){
   assert.ok(game.checkIn(dodoring,game.INN_SERVICES[0]));
   assert.equal(visits.seen[dodoring.name],visit);
   const gift=visit===31;
+  assert.deepEqual(visits.guestWorld.items,{});
+  assert.equal(visits.guestWorld.bagUnlocked,false);
+  assert.equal(visits.guestJournals.dodoring.recent[0].gift,undefined);
+  if(gift){
+    visits=load(visits);
+    assert.equal(visits.affinity.dodoring,1);
+    assert.ok(game.promoteAffinity(dodoring,game.nextAffinityNotice(visits)));
+    visits=load(visits);
+    assert.ok(game.promoteAffinity(dodoring,game.nextAffinityNotice(visits)));
+  }
   assert.deepEqual(visits.guestWorld.items,gift?{twig:1}:{});
   assert.deepEqual(visits.guestWorld.discoveredItems,gift?['twig']:[]);
   assert.equal(visits.guestWorld.bagUnlocked,gift);
@@ -2234,6 +2301,8 @@ for(const page of ['bag','items','shop','read']){
 let bonds=hotel();
 bonds.seen[dodoring.name]=50;
 bonds.seen[bami.name]=70;
+bonds.affinity.dodoring=3;
+bonds.affinity.bami=4;
 delete bonds.guestWorld.relics;
 bonds=load(bonds);
 assert.deepEqual(bonds.guestWorld.relics,{dodoring:1,bami:2});
@@ -2241,6 +2310,7 @@ assert.equal(bonds.guestWorld.relicsUnlocked,true);
 assert.equal(bonds.guestWorld.bagUnlocked,false);
 assert.equal(bonds.guestWorld.itemGuide,'');
 bonds.seen[dodoring.name]=100;
+bonds.affinity.dodoring=5;
 bonds.guestWorld.items['test-keepsake']=1;
 bonds=load(bonds);
 assert.deepEqual(bonds.guestWorld.relics,{dodoring:3,bami:2});
@@ -2259,7 +2329,7 @@ assert.ok(game.checkIn(dodoring,game.LODGING_SERVICE,false,arrivals));
 assert.deepEqual(arrivals.map(w=>w.stay.characterId),[dodoring.id,third.id]);
 assert.ok(!scene.guestWorld.introduced.includes(third.id));
 assert.equal(scene.guestWorld.items['event-token'],undefined);
-assert.deepEqual(game.nextAffinityNotice(scene),{guestId:dodoring.id,hearts:3,afterVisit:50});
+assert.deepEqual(game.nextAffinityNotice(scene),{guestId:dodoring.id,hearts:3,afterVisit:50,eventOnly:true});
 scene=load(scene);
 assert.equal(game.completeAffinityEvent(bami,3),undefined);
 assert.equal(game.completeAffinityEvent(dodoring,3),third);
