@@ -46,6 +46,8 @@ def check(browser, public, *, locks=True):
     scenery = ctx.new_page()
     scenery.goto(public)
     expect(scenery.locator(".dodoring")).to_be_visible()
+    expect(scenery.locator("#opening-skip")).to_have_count(0)
+    expect(scenery.get_by_role("button", name="건너뛰기", include_hidden=True)).to_have_count(0)
 
     second = ctx.new_page()
     second.goto(dev)
@@ -126,6 +128,47 @@ def check_affinity_notice(browser, public):
     ctx.close()
 
 
+def check_inn_focus(browser, public):
+    ctx = browser.new_context(has_touch=True, locale="ko-KR", viewport={"width": 1000, "height": 750})
+    page = ctx.new_page()
+    page.goto(public + "manifest.webmanifest")
+    page.evaluate("""k => localStorage.setItem(k, JSON.stringify({
+        v:1, inn:2, heroes:{}, parties:[], openingCue:'', lastSeen:Date.now(), nextGuest:1e9,
+        discovered:['dodoring','bami'], guestWorld:{introduced:['dodoring','bami']},
+        seen:{도도링:1,바미:1}, dodoringLetter:'read', newGuestNotice:'bami'
+    }))""", DEV_KEY)
+    page.goto(public + "dev/")
+    inn = page.get_by_role("button", name="여관 정보와 업그레이드")
+    dialog = page.get_by_role("dialog")
+    dialog.get_by_role("button", name="확인").click()
+    expect(inn).not_to_be_focused()
+
+    inn.click()
+    page.keyboard.press("Escape")
+    expect(inn).to_be_focused()
+    expect(inn).to_have_css("outline-style", "none")
+    expect(inn).to_have_css("filter", "none")
+    for dismiss in ("click", "tap"):
+        page.keyboard.press("Tab")
+        page.keyboard.press("Shift+Tab")
+        expect(inn).to_be_focused()
+        expect(inn).not_to_have_css("filter", "none")
+        page.keyboard.press("Enter")
+        page.keyboard.press("Escape")
+        expect(inn).to_be_focused()
+        expect(inn).not_to_have_css("filter", "none")
+        page.keyboard.press("Enter")
+        close = dialog.get_by_role("button", name="닫기", exact=True)
+        if dismiss == "tap":
+            close.tap()
+        else:
+            close.click()
+        expect(inn).to_be_focused()
+        expect(inn).to_have_css("outline-style", "none")
+        expect(inn).to_have_css("filter", "none")
+    ctx.close()
+
+
 def check_return_and_backup(browser, public):
     dev = public + "dev/"
     start = datetime(2026, 12, 2, 10, tzinfo=timezone.utc)
@@ -138,22 +181,40 @@ def check_return_and_backup(browser, public):
 
     def check_progress(page, minutes):
         dialog = page.get_by_role("dialog", name="자리를 비운 동안")
-        expect(dialog).to_contain_text("손님 2명")
-        dialog.get_by_role("button", name="닫기").click()
+        visits = {"도도링": 2, "바미": 2, "푸루": 1}
+        if minutes < 60:
+            expect(dialog).to_have_count(0)  # Two admissions, no checkouts or earnings yet.
+        else:
+            # Offline time pauses at Haeba's first draw after the board is built.
+            scene = page.get_by_role("region", name="해바와의 첫 만남")
+            expect(scene).to_be_hidden()
+            page.get_by_role("dialog", name="마을 게시판 건설 완료!").get_by_role("button", name="확인").click()
+            expect(scene).to_be_visible()
+            scene.get_by_role("button", name="장면 건너뛰기", exact=True).click()
+            notice = page.get_by_role("dialog")
+            expect(notice.get_by_role("heading", name="해바", exact=True)).to_be_visible()
+            notice.get_by_role("button", name="확인").click()
+            visits["해바"] = 1
         page.locator("[data-tab=inn]").click()
         expect(page.locator(".room-count b")).to_have_text("2 / 2")
         stage = "built" if minutes >= 60 else "building"
         expect(page.locator(".village-board")).to_have_attribute("data-stage", stage)
         progress = page.evaluate("k => JSON.parse(localStorage.getItem(k))", DEV_KEY)
-        assert progress["seen"] == {"도도링": 2, "바미": 2, "푸루": 1}
+        assert progress["seen"] == visits
         assert progress["gold"] == progress["stats"]["guests"] == 0
-        assert progress["t"] == minutes * 60000
         if stage == "building":
+            assert progress["t"] == minutes * 60000
             assert progress["boardBuildEnd"] - progress["t"] == (60 - minutes) * 60000
+        else:
+            assert 60 * 60000 <= progress["t"] < minutes * 60000
+            assert progress["guestJournals"]["haeba"]["trip"]["leftMs"] > 0
         page.reload()
         expect(page.locator(".room-count b")).to_have_text("2 / 2")
         expect(dialog).to_have_count(0)
-        assert page.evaluate("k => JSON.parse(localStorage.getItem(k))", DEV_KEY) == progress
+        reloaded = page.evaluate("k => JSON.parse(localStorage.getItem(k))", DEV_KEY)
+        # Loading orders discoveries by guestbook number, regardless of when each guest arrived.
+        assert sorted(reloaded.pop("discovered")) == sorted(progress.pop("discovered"))
+        assert reloaded == progress
 
     source = browser.new_context()
     page = open_at(source, start)
@@ -202,6 +263,108 @@ def check_return_and_backup(browser, public):
         target.close()
 
 
+def check_offline_build_notices(browser, public):
+    minute = 60_000
+    ids = ["dodoring", "bami", "puru"]
+    for roll, guest, board_finish in [(0, "해바", 60), (.99, "도르", 59)]:
+        ctx = browser.new_context(locale="ko-KR")
+        ctx.add_init_script(f"Math.random = () => {roll}")
+        page = ctx.new_page()
+        page.clock.install()
+        page.goto(public + "manifest.webmanifest")
+        saved = {
+            "v": 1, "inn": 2, "heroes": {}, "parties": [], "openingCue": "", "dodoringLetter": "read",
+            "buildEnd": 60*minute, "boardBuildEnd": board_finish*minute, "nextGuest": 60*minute,
+            "discovered": ids, "seen": {"도도링": 1, "바미": 1, "푸루": 1}, "guestWorld": {"introduced": ids},
+        }
+        page.evaluate("""([k,s]) => {s.lastSeen=Date.now()-65*60000;localStorage.setItem(k,JSON.stringify(s))}""",
+                      [DEV_KEY, saved])
+        page.goto(public + "dev/")
+        dialog = page.get_by_role("dialog")
+        scene = page.get_by_role("region", name=guest + "와의 첫 만남")
+        titles = ["여관 3레벨 업그레이드 완료!", "마을 게시판 건설 완료!"]
+        if board_finish < 60:
+            titles.reverse()
+        for title in titles:
+            expect(dialog).to_have_accessible_name(title)
+            expect(scene).to_be_hidden()
+            page.locator("#layer .back").click(position={"x": 3, "y": 3})
+            expect(dialog).to_have_accessible_name(title)
+            page.reload()  # Both an unread first notice and an unread second notice survive quitting.
+            expect(dialog).to_have_accessible_name(title)
+            expect(page.locator("#opening")).to_be_hidden()
+            confirm = dialog.get_by_role("button", name="확인")
+            expect(confirm).to_be_focused()
+            confirm.press("Enter")
+        expect(scene).to_be_visible()
+        scene.get_by_role("button", name="장면 건너뛰기", exact=True).click()
+        expect(dialog.get_by_role("heading", name=guest, exact=True)).to_be_visible()
+        dialog.get_by_role("button", name="확인").click()
+        page.reload()
+        expect(page.locator("[data-build-notice]")).to_have_count(0)
+        history = page.evaluate("k => JSON.parse(localStorage.getItem(k))", DEV_KEY)
+        assert history["buildNotices"] == [] and history["inn"] == 3 and history["boardBuilt"]
+        assert history["seen"][guest] == 1
+        ctx.close()
+
+
+def check_return_settlements(browser, public):
+    minute = 60_000
+    ids = ["dodoring", "bami", "puru"]
+    for rate, gift in [(6, False), (0, False), (0, True), (6, True)]:
+        ctx = browser.new_context()
+        ctx.add_init_script("Math.random = () => 0")
+        page = ctx.new_page()
+        page.clock.install()
+        page.goto(public + "manifest.webmanifest")
+        saved = {
+            "v": 1, "inn": 2, "gold": 50, "heroes": {}, "parties": [], "openingCue": "", "dodoringLetter": "read",
+            "nextGuest": 10**9, "discovered": ids, "seen": {"도도링": 30, "바미": 2, "푸루": 1},
+            "affinity": {"dodoring": 2}, "guestWorld": {"introduced": ids, "items": {"twig": 3}, "bagUnlocked": True, "itemGuide": "read"},
+            "guests": [{"characterId": "bami", "total": 120*minute, "left": minute, "roomRate": rate}],
+        }
+        away = 8*60*minute
+        build_during_stay = rate and not gift
+        if build_during_stay:
+            saved["boardBuildEnd"] = 5*minute
+        if gift:
+            away = 2*minute
+            saved["nextGuest"] = 90_000
+            saved["guestJournals"] = {"dodoring": {"items": {"twig": 1}, "trip": {
+                "id": "observe-ants", "name": "개미 관찰하기", "durationMs": 15*minute, "leftMs": 0,
+                "items": {"twig": 1}, "itemGrades": {"twig": "일반"},
+            }}}
+        page.evaluate("""([key,s,away]) => {
+            s.lastSeen=Date.now()-away; localStorage.setItem(key,JSON.stringify(s));
+        }""", [DEV_KEY, saved, away])
+        page.goto(public + "dev/")
+        expect(page.locator("#r-gold")).to_have_text(str(50 + 12*rate))
+        report = page.get_by_role("dialog", name="자리를 비운 동안")
+        if build_during_stay:
+            expect(report).to_have_count(0)
+            completed = page.get_by_role("dialog", name="마을 게시판 건설 완료!")
+            expect(completed).to_be_visible()
+            page.reload()
+            completed.get_by_role("button", name="확인").click()
+        if rate or gift:
+            labels = (["받은 골드"] if rate else []) + ["비운 시간", "정산한 손님"]
+            values = (["+72"] if rate else []) + ["2분" if gift else "8시간", "1명"]
+            expect(report.locator("dt")).to_have_text(labels)
+            expect(report.locator("dd")).to_have_text(values)
+            expect(report.locator("li")).to_have_text(["나뭇가지 +1", "모험 소식 1건"] if gift else [])
+            assert report.inner_text().count("동안") == 1
+            report.get_by_role("button", name="닫기").click()
+        else:
+            expect(report).to_have_count(0)
+        progress = page.evaluate("k => JSON.parse(localStorage.getItem(k))", DEV_KEY)
+        assert progress["stats"]["guests"] == 1
+        assert progress["guestWorld"]["items"]["twig"] == (4 if gift else 3)
+        page.reload()
+        expect(page.locator("#r-gold")).to_have_text(str(50 + 12*rate))
+        expect(report).to_have_count(0)
+        ctx.close()
+
+
 if __name__ == "__main__":
     with ThreadingHTTPServer(("127.0.0.1", 0), partial(Server, directory=ROOT)) as server, sync_playwright() as pw:
         Thread(target=server.serve_forever, daemon=True).start()
@@ -210,7 +373,10 @@ if __name__ == "__main__":
         for locks in (True, False):
             check(browser, public, locks=locks)
         check_affinity_notice(browser, public)
+        check_inn_focus(browser, public)
         check_return_and_backup(browser, public)
+        check_offline_build_notices(browser, public)
+        check_return_settlements(browser, public)
         browser.close()
         server.shutdown()
-    print("두 창 저장·개발판/공개판 기록 분리·확인창 키보드·친밀도 알림·복귀 방문 수·백업 경과 시간 검사 통과")
+    print("두 창 저장·개발판/공개판 기록 분리·확인창 키보드·친밀도 알림·복귀 정산·백업 경과 시간 검사 통과")

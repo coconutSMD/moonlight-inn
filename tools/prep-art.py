@@ -7,8 +7,11 @@
 #        python -I tools/prep-art.py --dev-village-board art  (마을 게시판, 공사 자재·효과와 세계지도 갱신)
 #        python -I tools/prep-art.py --dev-hot-spring art  (온천과 손님 입욕 그림 갱신)
 #        python -I tools/prep-art.py --dev-inn-3 art  (개발판 3레벨 여관 그림 갱신)
+#        python -I tools/prep-art.py --dev-inn-4 art  (개발판 4레벨 여관 그림 갱신)
 #        python -I tools/prep-art.py --dev-preferences art  (손님 선호도 안내의 게임 캡처 갱신)
 #        python -I tools/prep-art.py --dev-item-guide art  (첫 아이템 안내의 게임 캡처와 삽화 갱신)
+#        python -I tools/prep-art.py --dev-merchant-guide art  (방랑 상인 안내의 게임 캡처 갱신)
+#        python -I tools/prep-art.py --dev-merchant-shop art   (강담의 보따리 상점 그림 갱신)
 #        python -I tools/prep-art.py --dev-items art  (가방·도감에서 함께 쓰는 아이템 그림 갱신)
 # 사용자 그림은 2배 픽셀(2x2)이라 NEAREST 로 절반 크기(세계 좌표 1px)로 줄여 저장한다.
 # 배치 파일(JSON)에서는 그림 위치·칸 크기·기준점·그리는 순서만 쓴다. 시간·속도·경로 같은 시스템 값은 쓰지 않는다.
@@ -179,15 +182,18 @@ def write_dev_guests(guests, images):
     write_dev_images(images, lambda world: world['guests'].update(guests))
     print('개발판 손님 그림 갱신:', ', '.join(guests))
 
-def prepare_level3_inn(art, check_only):
-    root = Path(art) / 'tent' / 'level-3'
+INN_SHEETS = {3: ('Tent_Lv3', 147), 4: ('Inn_Lv4', 156)}  # 원본 이름과 출입문 중심(세계 좌표 픽셀)
+
+def prepare_inn_sheets(art, level, check_only):
+    root = Path(art) / 'tent' / f'level-{level}'
+    prefix, door_x = INN_SHEETS[level]
     width, height, frames = 320, 256, 12
-    data = {'w': width, 'h': height, 'doorX': 147, 'frames': frames}
+    data = {'w': width, 'h': height, 'doorX': door_x, 'frames': frames}
     images = {}
     for occupancy in ('empty', 'occupied'):
         data[occupancy] = {}
         for lighting, source_light in (('day', 'Day'), ('moon', 'Moonlight')):
-            source = root / f'Tent_Lv3_{source_light}_{occupancy.title()}_Sheet.png'
+            source = root / f'{prefix}_{source_light}_{occupancy.title()}_Sheet.png'
             with Image.open(source) as sheet:
                 if sheet.mode != 'RGBA' or sheet.size != (width * 2, height * 2 * frames):
                     sys.exit(f'{source}에는 640×512px 투명 프레임 12장이 세로로 들어가야 해요')
@@ -198,12 +204,12 @@ def prepare_level3_inn(art, check_only):
                 for y in range(0, native.height, height):
                     if alpha.crop((0, y, width, y + height)).getextrema() != (0, 255):
                         sys.exit(f'{source}의 {y // height + 1}번째 프레임은 배경이 투명한 여관 그림이어야 해요')
-            target = f'img/tent-3-{occupancy}-{lighting}.webp'
+            target = f'img/tent-{level}-{occupancy}-{lighting}.webp'
             data[occupancy][lighting] = target
             if not check_only:
                 images[target] = native
     if not check_only:
-        write_dev_images(images, lambda world: world.update(inn3=data))
+        write_dev_images(images, lambda world: world.update({f'inn{level}': data}))
 
 def prepare_guestbook(art, check_only):
     root = Path(art) / 'guestbook'
@@ -345,7 +351,41 @@ def prepare_hot_spring(art, check_only):
     if not check_only:
         write_dev_images(images, lambda world: world.update(hotSpring={'src': pool_target, 'guests': guests}))
 
+def prepare_merchant_shop(art, check_only):
+    root = Path(art) / 'merchant-shop'
+    output = Path('dev/img/merchant-shop')
+
+    def part(name):
+        path = root / (name + '.png')
+        with Image.open(path) as original:
+            if original.mode != 'RGBA' or original.width % 2 or original.height % 2:
+                sys.exit(f'{path}은 가로·세로가 짝수인 RGBA 그림이어야 해요')
+            native = half(original)
+            if native.resize(original.size, Image.Resampling.NEAREST).tobytes() != original.tobytes():
+                sys.exit(f'{path}은 정확한 2배 픽셀 그림이어야 해요')
+        return native
+
+    # At native resolution the cloth sits five pixels inside the display board.
+    board = part('window/display-board')
+    board.alpha_composite(part('window/open-bundle-cloth'), (5, 5))
+    # The counter hides the lower torso; the shadow and hands rest on its front lip.
+    merchant = part('merchant/leaning-merchant')
+    merchant.paste((0, 0, 0, 0), (0, 87, merchant.width, merchant.height))
+    merchant.alpha_composite(part('merchant/contact-shadow'), (7, 97))
+    merchant.alpha_composite(part('merchant/foreground-hands'), (0, 85))
+    if not check_only:
+        save(board, output / 'display.webp')
+        save(merchant, output / 'gangdam.webp')
+    for name in ('window/main-frame', 'window/detail-parchment', 'ui/item-medallion',
+                 'ui/detail-divider', 'ui/selection-corners', 'ui/price-tag-normal',
+                 'ui/price-tag-selected', 'ui/lantern-cord', 'shadows/lantern-shadow',
+                 'ui/buy-normal', 'ui/buy-pressed', 'ui/buy-disabled', 'ui/close-normal', 'ui/close-pressed'):
+        image = part(name)
+        if not check_only:
+            save(image, output / (Path(name).name + '.webp'))
+
 TUTORIAL_PHOTOS = {
+    'merchant': ('merchant-loot', 'merchant-visit', 'merchant-shelf', 'merchant-level'),
     'preferences': ('guest-cards', 'spring-hours', 'walking', 'bathing'),
     'items': ('return-gift', 'bag-items', 'item-sale'),
 }
@@ -366,15 +406,22 @@ def main():
     if '--dev-items' in sys.argv:
         prepare_item_icons(art, check_only)
         return
+    if '--dev-merchant-guide' in sys.argv:
+        prepare_tutorial_photos(art, 'merchant', check_only)
+        return
+    if '--dev-merchant-shop' in sys.argv:
+        prepare_merchant_shop(art, check_only)
+        return
     if '--dev-preferences' in sys.argv:
         prepare_tutorial_photos(art, 'preferences', check_only)
         return
     if '--dev-item-guide' in sys.argv:
         prepare_tutorial_photos(art, 'items', check_only)
         return
-    if '--dev-inn-3' in sys.argv:
-        prepare_level3_inn(art, check_only)
-        return
+    for level in INN_SHEETS:
+        if f'--dev-inn-{level}' in sys.argv:
+            prepare_inn_sheets(art, level, check_only)
+            return
     if '--dev-hot-spring' in sys.argv:
         prepare_hot_spring(art, check_only)
         return
@@ -411,9 +458,11 @@ def main():
         prepare_dev_menu(art, check_only)
     prepare_build_sign(art, check_only)
     prepare_village_board(art, check_only)
-    prepare_level3_inn(art, check_only)
+    for level in INN_SHEETS:
+        prepare_inn_sheets(art, level, check_only)
     prepare_hot_spring(art, check_only)
     prepare_item_icons(art, check_only)
+    prepare_merchant_shop(art, check_only)
     for folder in TUTORIAL_PHOTOS:
         prepare_tutorial_photos(art, folder, check_only)
     print('재료 검사 통과')
