@@ -203,6 +203,8 @@ assert.equal(firstBoard.haebaCue, '');
   assert.ok(!inn.guests.some(g=>g.characterId==='dor'));
   assert.deepEqual(inn.guestWorld.items,{pebble:2,twig:2});
   assert.equal(inn.guestWorld.itemGuide,'bag');
+  assert.equal(game.startHotSpringConstruction(), false);
+  inn.gold=700;
   assert.ok(game.startHotSpringConstruction());
   inn=game.load(JSON.stringify(inn));
   game.giveDorMaterials();
@@ -739,10 +741,10 @@ for (const guest of [dodoring, bami]) {
   inn.wood = inn.ore = 0;
   inn.gold = 999;
   assert.equal(game.upgradeInn(), false);
-  inn.gold = 1300;
+  inn.gold = 1700;
   assert.equal(game.startHotSpringConstruction(), false);
   assert.ok(game.upgradeInn());
-  assert.deepEqual([inn.inn,inn.gold,inn.buildEnd-inn.t],[2,300,2*hour]);
+  assert.deepEqual([inn.inn,inn.gold,inn.buildEnd-inn.t],[2,700,2*hour]);
   assert.equal(game.upgradeInn(), false);
   game.advance(hour, true);
   inn = game.load(JSON.stringify(inn));
@@ -752,7 +754,7 @@ for (const guest of [dodoring, bami]) {
   game.advance(1, false);
   assert.deepEqual([inn.inn,inn.hotSpringLevel,inn.buildEnd],[3,0,0]);
   inn.wood = inn.ore = 100;
-  for (const [gold, pebble, twig] of [[299,2,3],[300,1,3],[300,2,1]]) {
+  for (const [gold, pebble, twig] of [[699,2,3],[700,1,3],[700,2,1]]) {
     inn.gold=gold; Object.assign(inn.guestWorld.items,{pebble,twig});
     assert.equal(game.startHotSpringConstruction(), false);
     assert.deepEqual([inn.gold,inn.guestWorld.items.pebble,inn.guestWorld.items.twig],[gold,pebble,twig]);
@@ -2156,7 +2158,7 @@ game.givePlayerItem('twig','나뭇가지',1);
 inventory=load(inventory);
 assert.ok(game.unreadEntry(inventory,'bag','twig')&&!game.unreadEntry(inventory,'items','twig'));
 assert.ok(game.unreadEntry(inventory,'bag','pebble')&&game.unreadEntry(inventory,'items','pebble'));
-inventory.gold=300;
+inventory.gold=700;
 assert.ok(game.startHotSpringConstruction());
 assert.ok(!game.unreadEntry(inventory,'bag','pebble')&&game.unreadEntry(inventory,'items','pebble'));
 assert.ok(game.unreadEntry(inventory,'bag','twig'));

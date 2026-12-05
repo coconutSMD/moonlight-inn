@@ -729,7 +729,7 @@ def check_hot_spring(browser, url):
     page.evaluate("""() => {
         const ids=['dodoring','bami','haeba','puru','dor'];
         localStorage.setItem('moonlight-inn-v1',JSON.stringify({
-            v:1, inn:2, gold:1300, wood:0, ore:0, heroes:{}, parties:[], boardBuilt:true,
+            v:1, inn:2, gold:1700, wood:0, ore:0, heroes:{}, parties:[], boardBuilt:true,
             openingCue:'', dodoringLetter:'read', discovered:ids, seen:{도도링:2,바미:2,해바:1},
             guestWorld:{introduced:ids,items:{pebble:2,twig:2}}, nextGuest:9015000, lastSeen:Date.now(),
             guestJournals:{haeba:{trip:{id:'observe-ants',name:'개미 관찰하기',durationMs:9010000,leftMs:9010000,items:{},xp:0}}}
@@ -766,7 +766,7 @@ def check_hot_spring(browser, url):
     panel.get_by_role("button", name="닫기").tap()
     spring.tap()
     build = panel.get_by_role("button", name="건설하기", exact=False)
-    for cost in ("돌멩이 2개", "나뭇가지 2개", "골드 300"):
+    for cost in ("돌멩이 2개", "나뭇가지 2개", "골드 700"):
         expect(build).to_contain_text(cost)
     for item in ["pebble", "twig"]:
         expect(build.locator(f'[data-need="{item}"] img')).to_have_attribute("src", f"img/items/{item}.webp")

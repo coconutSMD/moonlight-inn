@@ -2532,7 +2532,7 @@ function innCost(L){
 const FIRST_BUILD_MS=60000;
 function innBuildDuration(level){return level===1?FIRST_BUILD_MS:level===2?2*60*60000:0;}
 const BOARD_COST=300,BOARD_BUILD_MS=60*60*1000;
-const SPRING_GOLD=300,SPRING_BUILD_MS=30*60000;
+const SPRING_GOLD=700,SPRING_BUILD_MS=30*60000;
 const SPRING_MATERIALS=[{...PEBBLE,amount:2},{...TWIG,amount:2}];
 function giveDorMaterials(){
   if(!state.dorCue||state.dorMaterialsGiven)return;
