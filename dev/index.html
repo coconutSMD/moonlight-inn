@@ -384,7 +384,7 @@ ul.plain li::before{content:"·";color:var(--lantern);margin-right:7px}
 .system-copy .plain{margin:10px 0 0}
 .system-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:10px;padding:18px 20px}
 .inn-close{width:44px;height:44px;text-align:center;font:27px/1 sans-serif;color:#ebc995}
-:is(.village-dialog,.preference-guide) .sheet{width:min(100%,652px);border:solid transparent;border-width:clamp(21px,3.5vw,32px) 14px 15px;border-image:url(img/village/frame.webp) 31 16 18 fill / 1 / 0 stretch;background:none;border-radius:0;box-shadow:none}
+:is(.village-dialog,.lesson-guide) .sheet{width:min(100%,652px);border:solid transparent;border-width:clamp(21px,3.5vw,32px) 14px 15px;border-image:url(img/village/frame.webp) 31 16 18 fill / 1 / 0 stretch;background:none;border-radius:0;box-shadow:none}
 button.back{width:100%;height:100%}
 .village-dialog header{gap:8px;background:none;box-shadow:0 1px #966e4080}
 .village-dialog h2{flex:1}
@@ -445,30 +445,32 @@ button.back{width:100%;height:100%}
 .notice-paper article+article{margin-top:14px;padding-top:14px;border-top:1px solid #bca076}
 .notice-paper h3{margin-bottom:5px;font:24px/1.3 SignHeading,sans-serif;color:#48321e}
 .notice-paper p{text-wrap:pretty}
-.preference-guide .sheet{display:flex;flex-direction:column;gap:0}
-.preference-guide header{flex:none;justify-content:center;padding:3px 8px 9px;background:none;box-shadow:none;text-align:center}
-.preference-guide header h2{font-size:clamp(22px,4vw,31px)}
-.preference-pages{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:8px 12px 10px}
-.preference-note{position:relative;display:flex;flex-direction:column;gap:10px;align-items:stretch;margin:0;padding:12px 12px 14px;background:#f1dfb6 url(img/guestbook/paper.webp) center/300px;border:1px solid #bc9f73;box-shadow:0 3px 3px #1c100ca1;color:#4b301e}
-.preference-note::before{content:"";position:absolute;z-index:1;top:-4px;left:calc(50% - 5px);width:10px;height:10px;border:1px solid #5c381c;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffe2a3,#aa7134 56%,#57351f);box-shadow:0 2px 2px #39291288}
-.preference-note img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;border:1px solid #a2845b}
-.preference-note figcaption{margin:auto 0;font:500 clamp(15px,2vw,19px)/1.45 Paperlogy,sans-serif;word-break:break-all;line-break:strict;overflow-wrap:anywhere;text-wrap:wrap}
-.preference-guide footer{flex:none;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;padding:4px 12px;color:#f6dfad;font:500 14px/1.2 Paperlogy,sans-serif;font-variant-numeric:tabular-nums}
-.preference-guide footer button{min-height:44px;min-width:70px;padding:5px 14px;color:#ffe8bc;font:20px/1.1 SignHeading,sans-serif}
-.preference-guide footer .pref-back{justify-self:start}
-.preference-guide footer .pref-next{justify-self:end;border-image:url(img/menu/frame.webp) 18 24 fill / 8px 12px stretch}
+.lesson-guide .sheet{display:flex;flex-direction:column;gap:0}
+.lesson-guide header{flex:none;justify-content:center;padding:3px 8px 9px;background:none;box-shadow:none;text-align:center}
+.lesson-guide header h2{font-size:clamp(22px,4vw,31px)}
+.lesson-pages{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:8px 12px 10px}
+.lesson-note{position:relative;display:flex;flex-direction:column;gap:10px;align-items:stretch;margin:0;padding:12px 12px 14px;background:#f1dfb6 url(img/guestbook/paper.webp) center/300px;border:1px solid #bc9f73;box-shadow:0 3px 3px #1c100ca1;color:#4b301e}
+.lesson-note::before{content:"";position:absolute;z-index:1;top:-4px;left:calc(50% - 5px);width:10px;height:10px;border:1px solid #5c381c;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffe2a3,#aa7134 56%,#57351f);box-shadow:0 2px 2px #39291288}
+.lesson-note img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;border:1px solid #a2845b}
+.lesson-note figcaption{margin:auto 0;font:500 clamp(15px,2vw,19px)/1.45 Paperlogy,sans-serif;word-break:break-all;line-break:strict;overflow-wrap:anywhere;text-wrap:wrap}
+.lesson-pages:has(>.lesson-note:only-child){grid-template-columns:minmax(0,1fr)}
+.lesson-note:only-child{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:clamp(10px,3vw,24px)}
+.lesson-guide footer{flex:none;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;padding:4px 12px;color:#f6dfad;font:500 14px/1.2 Paperlogy,sans-serif;font-variant-numeric:tabular-nums}
+.lesson-guide footer button{min-height:44px;min-width:70px;padding:5px 14px;color:#ffe8bc;font:20px/1.1 SignHeading,sans-serif}
+.lesson-guide footer .lesson-back{justify-self:start}
+.lesson-guide footer .lesson-next{justify-self:end;border-image:url(img/menu/frame.webp) 18 24 fill / 8px 12px stretch}
 @media(max-width:550px) and (orientation:portrait){
-  .preference-pages{grid-template-columns:minmax(0,1fr);gap:13px;padding-inline:8px}
-  .preference-note{display:grid;grid-template-columns:43% minmax(0,1fr);align-items:center;padding:12px 9px;gap:10px}
-  .preference-note::before{left:18%}
+  .lesson-pages{grid-template-columns:minmax(0,1fr);gap:13px;padding-inline:8px}
+  .lesson-note{display:grid;grid-template-columns:43% minmax(0,1fr);align-items:center;padding:12px 9px;gap:10px}
+  .lesson-note::before{left:18%}
 }
 @media(orientation:landscape) and (max-height:490px){
-  .preference-guide header{padding-block:0 3px}
-  .preference-pages{gap:8px;padding-block:5px}
-  .preference-note{gap:4px;padding:6px 9px}
-  .preference-note img{max-height:clamp(45px,24dvh,110px);object-fit:contain;background:#3d2d22}
-  .preference-note figcaption{font-size:15px}
-  .preference-guide footer{padding-block:0}
+  .lesson-guide header{padding-block:0 3px}
+  .lesson-pages{gap:8px;padding-block:5px}
+  .lesson-note{gap:4px;padding:6px 9px}
+  .lesson-note img{max-height:clamp(45px,24dvh,110px);object-fit:contain;background:#3d2d22}
+  .lesson-note figcaption{font-size:15px}
+  .lesson-guide footer{padding-block:0}
 }
 @media(orientation:landscape) and (max-height:490px){.village-dialog .sheet:has(.board-notices){width:min(100%,calc((100dvh - 118px)*1.77))}}
 .inn-columns{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:28px;padding:24px 28px 26px}
@@ -533,6 +535,7 @@ button.back{width:100%;height:100%}
   filter:drop-shadow(0 2px 2px #26170cd9);transform-origin:18% 15%;
 }
 #upgrade-guide[data-step="inn"] .upgrade-hand{left:61%;top:59%}
+#upgrade-guide[data-step="bag"] .upgrade-hand{left:35%}
 #upgrade-guide.hand-above .upgrade-hand{top:auto;bottom:44%;scale:1 -1;transform-origin:center}
 @media(prefers-reduced-motion:no-preference){
   .upgrade-hand{animation:guide-tap 1.45s ease-in-out infinite}
@@ -1719,8 +1722,9 @@ function guestWorldFrom(saved){
   const bagUnlocked=saved?.bagUnlocked===true||Object.keys(items).some(id=>id!=='gold');
   const relicsUnlocked=saved?.relicsUnlocked===true||Object.keys(relics).length>0;
   const preferenceGuide=['discovery','avoidance','read'].includes(saved?.preferenceGuide)?saved.preferenceGuide:'';
+  const itemGuide=['bag','items','shop','read'].includes(saved?.itemGuide)?saved.itemGuide:'';
   return {waiting,introduced:savedKeys(saved?.introduced),unlocks:savedKeys(saved?.unlocks),invitations:savedKeys(saved?.invitations),
-    items,itemNames,itemGrades,relics,bagUnlocked,relicsUnlocked,preferenceGuide};
+    items,itemNames,itemGrades,relics,bagUnlocked,relicsUnlocked,preferenceGuide,itemGuide};
 }
 function hasMetGuest(s,guest){return s.guestWorld.introduced.includes(guest.id)&&s.discovered.includes(guest.id);}
 function occupiedRooms(s=state){return s.guests.filter(stay=>stay.kind!=='service').length;}
@@ -1905,7 +1909,10 @@ function givePlayerItem(id,name,amount,grade){
   if(!countOf(amount))return;
   const world=state.guestWorld;
   world.items[id]=(world.items[id]||0)+amount;
-  if(id!=='gold')world.bagUnlocked=true;
+  if(id!=='gold'&&!world.bagUnlocked){
+    world.bagUnlocked=true;
+    world.itemGuide='bag';
+  }
   if(name)world.itemNames[id]=name;
   if(GUEST_RARITIES.has(grade))world.itemGrades[id]=grade;
   if(id===GUEST_AFFINITY.finalItemId)for(const guest of GUESTS)updateGuestGrowth(state,guest);
@@ -2627,6 +2634,8 @@ function normalize(s){
   }
   // A past handover is also proof of acquisition in an older save with an empty bag.
   if(!s.guestWorld.bagUnlocked)s.guestWorld.bagUnlocked=Object.values(s.guestJournals).some(j=>j.recent.some(trip=>trip.gift));
+  // An already-open bag in a save from before this lesson is not a new acquisition.
+  s.guestWorld.itemGuide=s.guestWorld.bagUnlocked?(s.guestWorld.itemGuide||'read'):'';
   if(oldOpeningComplete)s.guestWorld.introduced.push('dodoring');
   restoreVisitAffinity(s);
   // Older saves may still be on the second part of the quiet beat by the tent.
@@ -3126,7 +3135,7 @@ function placeCamera(animate){
   W.cam.style.transition=animate&&!reducedCharacterMotion.matches?'transform 1.5s ease':'none';
   W.cam.style.transform='translate('+tx+'px,'+ty+'px) scale('+s+')';
   document.documentElement.style.setProperty('--soil-top',Math.round(ty+WORLD.soilTop*s)+'px');
-  positionUpgradeGuide();
+  positionGuide();
 }
 // Device clock in minutes; ?t=HH:MM pins a time, ?t=fast runs a whole day in 24 minutes (testing only).
 const QT=new URLSearchParams(location.search).get('t'),T0=Date.now();
@@ -3244,7 +3253,7 @@ function openInnInfo(){
   if(state.upgradeGuide){
     if(state.upgradeGuide==='inn'){state.upgradeGuide='upgrade';save(lastTick);}
     $('#layer .back').inert=true;$('#layer .inn-close').inert=true;
-    pointUpgradeAt($('#layer .inn-start'));
+    pointGuideAt($('#layer .inn-start'),'upgrade');
   }else $('#layer .inn-close').focus();
 }
 
@@ -3378,40 +3387,48 @@ function openVillageBoard(page=''){
   layer.querySelector(map?'#village-board-title':'[data-id="map"]').focus({preventScroll:true});
 }
 
-const upgradeGuide=$('#upgrade-guide'),guideResize=new ResizeObserver(positionUpgradeGuide);
-let upgradeTarget=null;
-function positionUpgradeGuide(){
-  if(!upgradeTarget)return;
-  if(state.upgradeGuide==='upgrade')upgradeTarget.scrollIntoView({block:'nearest',inline:'nearest'});
-  const target=upgradeTarget.getBoundingClientRect(),screen=upgradeGuide.getBoundingClientRect();
+const guideOverlay=$('#upgrade-guide'),guideResize=new ResizeObserver(positionGuide);
+const guideLocks=[];
+let guideTarget=null;
+function positionGuide(){
+  if(!guideTarget)return;
+  if(guideOverlay.dataset.step==='upgrade')guideTarget.scrollIntoView({block:'nearest',inline:'nearest'});
+  const target=guideTarget.getBoundingClientRect(),screen=guideOverlay.getBoundingClientRect();
   const x=target.left-screen.left,y=target.top-screen.top;
   for(const [key,value] of Object.entries({x,y,w:target.width,h:target.height})){
-    upgradeGuide.style.setProperty('--'+key,value+'px');
+    guideOverlay.style.setProperty('--'+key,value+'px');
   }
-  const hand=upgradeGuide.querySelector('.upgrade-hand');
-  upgradeGuide.classList.toggle('hand-above',y+target.height*.62+hand.offsetWidth>screen.height-4);
+  const hand=guideOverlay.querySelector('.upgrade-hand');
+  guideOverlay.classList.toggle('hand-above',y+target.height*.62+hand.offsetWidth>screen.height-4);
 }
-function pointUpgradeAt(target){
+function pointGuideAt(target,step){
   guideResize.disconnect();
-  if(upgradeTarget)upgradeTarget.removeAttribute('aria-describedby');
-  upgradeTarget=target;
-  upgradeGuide.hidden=!target;
+  if(guideTarget)guideTarget.removeAttribute('aria-describedby');
+  for(const el of guideLocks)el.inert=false;
+  guideLocks.length=0;
+  guideTarget=target;
+  guideOverlay.hidden=!target;
   if(!target)return;
-  $('#app').inert=true;
-  upgradeGuide.dataset.step=state.upgradeGuide;
-  $('#upgrade-instruction').textContent=target===W.inn?'여관을 눌러 주세요.':'업그레이드를 눌러 공사를 시작하세요.';
+  const outside=step==='bag'?[$('#world'),$('#top'),$('#view'),...$('#tabs').children]:[$('#app')];
+  for(const el of outside){
+    if(el===target||el.inert)continue;
+    el.inert=true;guideLocks.push(el);
+  }
+  guideOverlay.dataset.step=step;
+  const instructions={inn:'여관을 눌러 주세요.',upgrade:'업그레이드를 눌러 공사를 시작하세요.',bag:'가방을 열어 주세요.'};
+  $('#upgrade-instruction').textContent=instructions[step];
   target.setAttribute('aria-describedby','upgrade-instruction');
   guideResize.observe(target);
-  guideResize.observe(upgradeGuide);
+  guideResize.observe(guideOverlay);
   const sheet=target.closest('.sheet');
   if(sheet)guideResize.observe(sheet);
-  positionUpgradeGuide();target.focus({preventScroll:true});
+  positionGuide();target.focus({preventScroll:true});
 }
 function resumeUpgradeGuide(){
   if(!state.upgradeGuide)return;
   if(tab!=='inn')setTab('inn');
   if(state.upgradeGuide==='upgrade')openInnInfo();
-  else pointUpgradeAt(W.inn);
+  else pointGuideAt(W.inn,'inn');
 }
 function updateInnPortrait(){
   const portrait=$('#layer div.inn-portrait');
@@ -3820,10 +3837,10 @@ let modalReturn=null;
 function openModal(html,titleId='',backLabel=''){
   const l=$('#layer');
   if(l.hidden)modalReturn=document.activeElement;
-  l.classList.remove('guest-notice');
+  l.classList.remove('guest-notice','lesson-guide');
+  delete l.dataset.lesson;
   l.classList.toggle('inn-dialog',Boolean(titleId));
   l.classList.toggle('village-dialog',titleId==='village-board-title');
-  l.classList.toggle('preference-guide',titleId==='preference-guide-title');
   const backdrop=backLabel?'<button type="button" class="back" data-act="close" tabindex="-1" aria-label="'+esc(backLabel)+'"></button>':'<div class="back" data-act="close"></div>';
   const dismiss=titleId?'':'<button class="btn ghost" data-act="close">닫기</button>';
   const labelled=titleId?' aria-labelledby="'+titleId+'"':'';
@@ -3843,15 +3860,18 @@ function openSystemDialog(title,body='',actions='<button class="register-button"
 }
 function closeModal(acknowledge=false){
   const l=$('#layer'),wasBoard=l.classList.contains('village-dialog')||Boolean(l.querySelector('#board-build-title'));
-  if(l.classList.contains('preference-guide')&&acknowledge){
-    if(state.guestWorld.preferenceGuide!=='avoidance')return;
-    state.guestWorld.preferenceGuide='read';save(lastTick);
+  const lesson=l.dataset.lesson;
+  if(lesson&&acknowledge){
+    const lastPage=Object.keys(LESSON_GUIDES[lesson].pages).at(-1);
+    if(state.guestWorld[lesson]!==lastPage)return;
+    state.guestWorld[lesson]='read';save(lastTick);
   }
   const wasSpring=Boolean(l.querySelector('#spring-panel-title'));
   const greeting=l.querySelector('.affinity-greeting');
   const returnTo=modalReturn;modalReturn=null;
   l.hidden=true;l.innerHTML='';
-  l.classList.remove('village-dialog','preference-guide');
+  l.classList.remove('village-dialog','lesson-guide');
+  delete l.dataset.lesson;
   const readLetter=acknowledge&&l.classList.contains('dodoring-letter')&&state.dodoringLetter==='unread';
   l.classList.remove('dodoring-letter');
   if(readLetter){state.dodoringLetter='read';restoreUpgradeGuide(state);save(lastTick);}
@@ -3881,6 +3901,7 @@ function closeModal(acknowledge=false){
     else if(returnTo?.isConnected&&returnTo!==document.body&&!returnTo.closest('[hidden],[inert]'))returnTo.focus({preventScroll:true});
     else W?.inn.focus({preventScroll:true});
   }
+  if(acknowledge)showPendingGuide();
 }
 function openGuestNotice(title,profile){
   openModal('<h2 id="guest-notice-title">'+title+'</h2>'+profile);
@@ -3896,39 +3917,60 @@ function showNewGuestNotice(){
     +'<div><h3>'+esc(guest.name)+'</h3>'+bookVillageInfo(guest.village)
     +'<p>'+esc(guest.guide.intro)+'</p></div></div>');
 }
-const PREFERENCE_LESSONS={
-  discovery:[
-    ['캐릭터마다 선호도가 다르고, 직접 경험하면 도감에 기록돼요!','guest-cards','손님 도감에 나란히 꽂힌 도도링과 바미의 명함'],
-    ['선호도가 밝혀지면 서비스 이용 시간이 달라져요!','spring-hours','온천 정보에 표시된 이용 시간']
-  ],
-  avoidance:[
-    ['캐릭터는 싫어하는 서비스를 알아서 피해요!','walking','온천을 지나 여관으로 걸어가는 해바'],
-    ['싫어하는 서비스도 가끔 뽑히고, 그것만 남으면 그대로 이용해요!','bathing','온천에 들어간 해바의 머리 위에 뜬 불만 말풍선']
-  ]
+const LESSON_GUIDES={
+  itemGuide:{id:'item-guide-title',title:'아이템 안내',pages:{
+    items:[
+      ['모험을 마치고 돌아온 모험가들은 가끔 아이템을 나눠 줘요!','return-gift','모험을 마치고 여관으로 돌아오는 도도링'],
+      ['받은 아이템은 가방에 모이고, 각종 업그레이드 재료로 쓸 수 있어요!','bag-items','가방 첫 칸에 보관된 나뭇가지']
+    ],
+    shop:[['나중에 상점이 열리면 아이템을 팔 수도 있어요!','item-sale','아이템을 골드로 바꾸는 그림']]
+  }},
+  preferenceGuide:{id:'preference-guide-title',title:'손님의 선호도',pages:{
+    discovery:[
+      ['캐릭터마다 선호도가 다르고, 직접 경험하면 도감에 기록돼요!','guest-cards','손님 도감에 나란히 꽂힌 도도링과 바미의 명함'],
+      ['선호도가 밝혀지면 서비스 이용 시간이 달라져요!','spring-hours','온천 정보에 표시된 이용 시간']
+    ],
+    avoidance:[
+      ['캐릭터는 싫어하는 서비스를 알아서 피해요!','walking','온천을 지나 여관으로 걸어가는 해바'],
+      ['싫어하는 서비스도 가끔 뽑히고, 그것만 남으면 그대로 이용해요!','bathing','온천에 들어간 해바의 머리 위에 뜬 불만 말풍선']
+    ]
+  }}
 };
-function showPreferenceGuide(){
-  const page=state.guestWorld.preferenceGuide,layer=$('#layer');
-  if(!PREFERENCE_LESSONS[page]||!layer.hidden||document.hidden||openingGuest||state.openingCue||activeDebut(state)||
-    state.newGuestNotice||state.upgradeGuide||state.dodoringLetter==='unread'||guestWalks.some(w=>w.entering))return;
-  drawPreferenceGuide(page);
+function showPendingGuide(){
+  if(guideTarget||!$('#layer').hidden||document.hidden||openingGuest||state.openingCue||activeDebut(state)||
+    state.newGuestNotice||state.upgradeGuide||state.dodoringLetter==='unread')return;
+  const world=state.guestWorld;
+  if(world.itemGuide==='bag'){
+    if(tab==='inn'&&guestWalks.some(w=>w.entering&&w.gift))return;
+    pointGuideAt($('#tabs [data-tab="bag"]'),'bag');
+  }else if(Object.hasOwn(LESSON_GUIDES.itemGuide.pages,world.itemGuide)){
+    if(tab!=='bag')setTab('bag');
+    $('#tabs [data-tab="bag"]').focus({preventScroll:true});
+    drawLessonGuide('itemGuide');
+  }else{
+    showAffinityNotice();
+    if($('#layer').hidden&&Object.hasOwn(LESSON_GUIDES.preferenceGuide.pages,world.preferenceGuide)&&!guestWalks.some(w=>w.entering)){
+      drawLessonGuide('preferenceGuide');
+    }
+  }
 }
-function drawPreferenceGuide(page){
-  const first=page==='discovery';
-  const notes=PREFERENCE_LESSONS[page].map(([sentence,photo,alt])=>
-    '<figure class="preference-note"><img src="img/tutorial/'+photo+'.webp" alt="'+alt+'" draggable="false"><figcaption>'+sentence+'</figcaption></figure>').join('');
-  const previous=first?'<span></span>':'<button type="button" class="pref-back" data-act="pref-page" data-id="discovery">이전</button>';
-  const next=first?'<button type="button" class="pref-next" data-act="pref-page" data-id="avoidance">넘기기 ›</button>'
-    :'<button type="button" class="pref-next" data-act="close">확인</button>';
-  openModal('<header><h2 id="preference-guide-title">손님의 선호도</h2></header>'
-    +'<div class="preference-pages">'+notes+'</div><footer>'+previous+'<span aria-label="전체 2장 중 '+(first?1:2)+'번째 장">'
-    +(first?'1':'2')+' / 2</span>'+next+'</footer>','preference-guide-title');
+function drawLessonGuide(lesson){
+  const {id,title,pages}=LESSON_GUIDES[lesson],page=state.guestWorld[lesson];
+  const order=Object.keys(pages),index=order.indexOf(page);
+  const notes=pages[page].map(([sentence,photo,alt])=>
+    '<figure class="lesson-note"><img src="img/tutorial/'+photo+'.webp" alt="'+alt+'" draggable="false"><figcaption>'+sentence+'</figcaption></figure>').join('');
+  const previous=index?'<button type="button" class="lesson-back" data-act="lesson-page" data-id="'+order[index-1]+'">이전</button>':'<span></span>';
+  const next=index+1<order.length?'<button type="button" class="lesson-next" data-act="lesson-page" data-id="'+order[index+1]+'">넘기기 ›</button>'
+    :'<button type="button" class="lesson-next" data-act="close">확인</button>';
+  openModal('<header><h2 id="'+id+'">'+title+'</h2></header>'
+    +'<div class="lesson-pages">'+notes+'</div><footer>'+previous+'<span aria-label="전체 '+order.length+'장 중 '+(index+1)+'번째 장">'
+    +(index+1)+' / '+order.length+'</span>'+next+'</footer>',id);
   const layer=$('#layer');
+  layer.classList.add('lesson-guide');layer.dataset.lesson=lesson;
   layer.querySelector('.back').inert=true;
-  layer.querySelector('.pref-next').focus({preventScroll:true});
+  layer.querySelector('.lesson-next').focus({preventScroll:true});
 }
 function showAffinityNotice(){
-  if(!state.affinityNotices.length||!$('#layer').hidden||openingGuest||state.openingCue||activeDebut(state)||
-    state.newGuestNotice||state.upgradeGuide||state.dodoringLetter==='unread'||document.hidden)return;
   const notice=nextAffinityNotice(state);
   if(!notice)return;
   const guest=GUESTS.find(g=>g.id===notice.guestId),hearts=notice.hearts;
@@ -3947,7 +3989,7 @@ function showAffinityNotice(){
 }
 function showDodoringLetter(){
   const layer=$('#layer');
-  if(state.dodoringLetter!=='unread'||!layer.hidden||openingGuest||state.newGuestNotice||document.hidden)return;
+  if(guideTarget||state.dodoringLetter!=='unread'||!layer.hidden||openingGuest||state.newGuestNotice||document.hidden)return;
   if(guestWalks.some(walk=>!walk.entering&&walk.characterId==='dodoring'))return;
   openModal('<div class="letter-stationery"><div class="letter-envelope" aria-hidden="true"></div>'
     +'<article class="letter-paper"><header class="letter-heading"><h2>여관 주인님께</h2><span class="letter-stamp" aria-hidden="true"></span></header>'
@@ -3992,7 +4034,7 @@ function recruitModal(r){
 }
 function awayModal(a){
   if(!a.visits&&!a.guests&&!a.adv&&!a.gold)return;
-  if(state.upgradeGuide||state.newGuestNotice||state.dodoringLetter==='unread'||$('#preference-guide-title'))return;
+  if(guideTarget||state.upgradeGuide||state.newGuestNotice||state.dodoringLetter==='unread'||$('#layer').dataset.lesson)return;
   const lines=[];
   RES.forEach(k=>{if(a[k]>0)lines.push('<li>'+RES_N[k]+' +'+fmt(a[k])+'</li>');});
   openSystemDialog('자리를 비운 동안','<p>'+formatElapsedTime(a.ms)+' 동안 여관이 돌아갔어요.</p><ul class="plain">'+lines.join('')+'<li>손님 '+a.visits+'명'+(a.adv?' · 모험 소식 '+a.adv+'건':'')+(a.relics?' · 새 유물 '+a.relics+'개':'')+'</li></ul>');
@@ -4107,6 +4149,12 @@ function gust(){
 function setTab(t){
   if(!t||!TABS.some(([id])=>id===t)||!tabUnlocked(t))return;
   guideSection='';book=null;tab=t;render();$('#view').scrollTop=0;
+  if(t==='bag'&&state.guestWorld.itemGuide==='bag'){
+    pointGuideAt(null);
+    state.guestWorld.itemGuide='items';save(lastTick);
+    $('#tabs [data-tab="bag"]').focus({preventScroll:true});
+    drawLessonGuide('itemGuide');
+  }
 }
 function cyclesForWalk(distance,size){return Math.max(1,Math.round(distance/(size*.66)))+.5;}
 const guestWalks=[];
@@ -4218,7 +4266,10 @@ function drawGuestWalks(now){
     actor.style.opacity=walking?1:(entering?1-phase:phase);
     actor.hidden=false;
   }
-  if(guestWalks.length<previousCount)updateDyn();
+  if(guestWalks.length<previousCount){
+    updateDyn();
+    if(state.guestWorld.itemGuide==='bag')showPendingGuide();
+  }
   if(guestWalks.length)guestWalkFrame=requestAnimationFrame(drawGuestWalks);
 }
 let lastTick=Date.now(),ticks=0;
@@ -4263,8 +4314,7 @@ function tick(fromBackground=false){
     toast(state.inn+'레벨 여관이 완공됐어요!');
   }else if(++ticks%10===0)save(lastTick);
   showDodoringLetter();
-  showAffinityNotice();
-  showPreferenceGuide();
+  showPendingGuide();
 }
 function resetGame(){clearWorldGuests();state=newState();ensureParties();save();closeModal();tab='inn';render();beginOpening();}
 
@@ -4323,7 +4373,7 @@ document.addEventListener('click',function(e){
     if(e.target.closest('[data-act="resume-session"]'))location.reload();
     return;
   }
-  if(upgradeTarget&&!upgradeTarget.contains(e.target))return;
+  if(guideTarget&&!guideTarget.contains(e.target))return;
   const b=e.target.closest('[data-act]');
   if(openingGuest&&!(atOpeningCard()&&b?.dataset.act==='close'))return;
   const tb=e.target.closest('#tabs button');
@@ -4332,11 +4382,12 @@ document.addEventListener('click',function(e){
   const act=b.dataset.act,i=+b.dataset.i,id=b.dataset.id;
   switch(act){
    case 'close':closeModal(true);break;
-   case 'pref-page':
-     if($('#preference-guide-title')&&Object.hasOwn(PREFERENCE_LESSONS,id)){
-       state.guestWorld.preferenceGuide=id;save(lastTick);drawPreferenceGuide(id);
+   case 'lesson-page':{
+     const lesson=$('#layer').dataset.lesson;
+     if(lesson&&Object.hasOwn(LESSON_GUIDES[lesson].pages,id)){
+       state.guestWorld[lesson]=id;save(lastTick);drawLessonGuide(lesson);
      }
-     break;
+     break;}
    case 'guide-open':openGuideSection(id);break;
    case 'guide-home':closeGuideSection();break;
    case 'book-open':openGuestbook(id);break;
@@ -4372,7 +4423,7 @@ document.addEventListener('click',function(e){
    case 'upgrade':
     tick();
     if(upgradeInn()){
-      if(upgradeTarget)pointUpgradeAt(null);
+      if(guideTarget)pointGuideAt(null);
       closeModal();save(lastTick);
       toast(state.buildEnd?'여관 공사를 시작했어요':'여관이 Lv '+state.inn+'가 됐어요!');
       render();if(!state.buildEnd)placeCamera(true);
@@ -4401,8 +4452,8 @@ document.addEventListener('click',function(e){
   }
 });
 document.addEventListener('keydown',e=>{
-  if(upgradeTarget){
-    if(e.key==='Tab'){e.preventDefault();upgradeTarget.focus({preventScroll:true});}
+  if(guideTarget){
+    if(e.key==='Tab'){e.preventDefault();guideTarget.focus({preventScroll:true});}
     if(e.key==='Escape'||(e.repeat&&(e.key==='Enter'||e.key===' ')))e.preventDefault();
     return;
   }
@@ -4467,8 +4518,8 @@ new ResizeObserver(()=>{
   placeCamera(false);
   const map=$('#layer .board-map');if(map)centerAtlas(map);
 }).observe(document.body);
-window.addEventListener('resize',()=>{if(upgradeTarget)placeCamera(false);});
-document.fonts.addEventListener('loadingdone',positionUpgradeGuide);
+window.addEventListener('resize',()=>{if(guideTarget)placeCamera(false);});
+document.fonts.addEventListener('loadingdone',positionGuide);
 window.addEventListener('pagehide',leaveSession);
 window.addEventListener('pageshow',e=>{
   if(!e.persisted)return;
@@ -4647,6 +4698,7 @@ function showOpeningCard(register){
 function beginOpening(animateCamera=false){
   cancelAnimationFrame(guestWalkFrame);guestWalkFrame=0;
   guestWalkPausedAt=performance.now();
+  if(guideTarget)pointGuideAt(null);
   closeModal();
   const debut=!state.openingCue&&activeDebut(state);
   openingGuest=debut||'dodoring';
@@ -4712,8 +4764,7 @@ function resumeSavedGame(){
   else if(state.upgradeGuide)resumeUpgradeGuide();
   else if(state.dodoringLetter==='unread')showDodoringLetter();
   else if(away>30000)awayModal(changes);
-  showAffinityNotice();
-  showPreferenceGuide();
+  showPendingGuide();
 }
 
 function start(){
@@ -4742,7 +4793,7 @@ function parkSession(){
   sessionParked=true;
   cancelAnimationFrame(openingFrame);openingGuest=null;
   $('#opening').hidden=true;document.body.classList.remove('in-opening','in-guest-debut');
-  pointUpgradeAt(null);
+  pointGuideAt(null);
   const layer=$('#layer');
   layer.classList.remove('opening-card','guest-notice','dodoring-letter');
   openSystemDialog('다른 창에서 여관을 열었어요','','<button class="register-button primary" data-act="resume-session">이 창에서 계속하기</button>');

@@ -449,16 +449,11 @@ def check_timber_windows(page, url):
     expect_timber_windows(page, "empty")
 
 
-def check_preference_guide(page):
-    guide = page.get_by_role("dialog", name="손님의 선호도")
-    expect(guide).to_be_visible()
-    figures = guide.locator("figure")
-    expect(figures).to_have_count(2)
-    expect(figures.first).to_contain_text("직접 경험하면 도감에 기록돼요")
+def check_lesson_layout(page):
     for width, height in [(1000,750),(1280,800),(844,390),(390,844),(320,568),(568,320)]:
         page.set_viewport_size({"width":width,"height":height})
         page.wait_for_function("""() => {
-            const sheet = document.querySelector('.preference-guide .sheet');
+            const sheet = document.querySelector('.lesson-guide .sheet');
             const rect = sheet.getBoundingClientRect();
             const visible = el => {
                 const b = el.getBoundingClientRect();
@@ -467,9 +462,99 @@ def check_preference_guide(page):
             return document.body.scrollWidth<=innerWidth && rect.top>=0 && rect.bottom<=innerHeight+1 &&
                 [...sheet.querySelectorAll('img')].every(img=>img.complete && img.naturalWidth && visible(img)) &&
                 [...sheet.querySelectorAll('figcaption')].every(el=>visible(el) && getComputedStyle(el).wordBreak==='break-all') &&
-                visible(sheet.querySelector('.pref-next'));
+                visible(sheet.querySelector('.lesson-next'));
         }""")
     page.set_viewport_size({"width":1000,"height":750})
+
+
+def check_first_item(browser, url):
+    ctx = browser.new_context(viewport={"width":1000,"height":750}, has_touch=True,
+                              locale="ko-KR", reduced_motion="reduce")
+    ctx.route("https://fonts.googleapis.com/**", lambda route: route.abort())
+    ctx.add_init_script("Math.random = () => 0.1")
+    page = ctx.new_page()
+    now = datetime(2026, 12, 5, 10, tzinfo=timezone.utc)
+    page.clock.install(time=now)
+    page.clock.pause_at(now + timedelta(seconds=1))
+    page.goto(url + "manifest.webmanifest")
+    key = ("dev:" if "/moonlight-inn/" in url else "") + "moonlight-inn-v1"
+    page.evaluate("""key => localStorage.setItem(key, JSON.stringify({
+        v:1, inn:2, gold:165, heroes:{}, parties:[], lastSeen:Date.now(), openingCue:'',
+        nextGuest:3500, dodoringLetter:'read', seen:{도도링:31,바미:1,푸루:1}, affinity:{dodoring:2}, affinityNotices:[],
+        discovered:['dodoring','bami','puru'], guestWorld:{introduced:['dodoring','bami','puru']},
+        guestJournals:{dodoring:{items:{twig:1},trip:{id:'clean-forest-path',placeId:'clean-forest-path',
+            name:'숲길 청소',rarity:'일반',durationMs:900000,leftMs:0,xp:150,items:{twig:1},
+            itemNames:{twig:'나뭇가지'},itemGrades:{twig:'일반'}}}}
+    }))""", key)
+    page.goto(url + "dev/?t=10:00")
+    bag = page.locator('#tabs [data-tab="bag"]')
+    guide = page.get_by_role("dialog", name="아이템 안내")
+    spotlight = page.locator("#upgrade-guide")
+    expect(bag).to_be_disabled()
+    page.get_by_role("button", name="업데이트 뉴스").tap()
+    page.clock.run_for(16000)
+    news = page.get_by_role("dialog", name="업데이트 뉴스")
+    expect(news).to_be_visible()
+    expect(spotlight).to_be_hidden()
+    news.get_by_role("button", name="닫기").tap()
+    expect(spotlight).to_have_attribute("data-step", "bag")
+    expect(bag).to_be_focused()
+    page.reload()
+    expect(spotlight).to_be_visible()
+    for width, height in [(1280,800),(844,390),(390,844),(320,568),(1000,750)]:
+        page.set_viewport_size({"width":width,"height":height})
+        page.clock.run_for(48)
+        page.wait_for_function("""() => {
+            const bag=document.querySelector('#tabs [data-tab="bag"]');
+            const a=bag.getBoundingClientRect(), b=document.querySelector('.upgrade-spot').getBoundingClientRect();
+            return ['top','left','width','height'].every(k=>Math.abs(a[k]-b[k])<1) &&
+                bag.contains(document.elementFromPoint(a.x+a.width/2,a.y+a.height/2)) &&
+                [...document.querySelectorAll('#tabs button')].every(el=>el===bag||el.inert);
+        }""")
+        box = page.locator('#tabs [data-tab="guide"]').bounding_box()
+        page.touchscreen.tap(box["x"] + box["width"]/2, box["y"] + box["height"]/2)
+        page.keyboard.press("Escape")
+        page.keyboard.press("Shift+Tab")
+        expect(bag).to_be_focused()
+        expect(page.locator('#tabs [data-tab="inn"]')).to_have_attribute("aria-current", "page")
+
+    bag.tap()
+    expect(bag).to_have_attribute("aria-current", "page")
+    expect(page.locator(".bag-stack")).to_have_text("나뭇가지1개")
+    expect(guide.locator("figure")).to_have_count(2)
+    expect(guide).to_contain_text("가끔 아이템을 나눠 줘요!")
+    expect(guide).to_contain_text("업그레이드 재료로 쓸 수 있어요!")
+    page.keyboard.press("Escape")
+    expect(guide).to_be_visible()
+    check_lesson_layout(page)
+    guide.get_by_role("button", name="넘기기", exact=False).tap()
+    expect(guide).to_contain_text("나중에 상점이 열리면 아이템을 팔 수도 있어요!")
+    check_lesson_layout(page)
+    page.reload()
+    expect(bag).to_have_attribute("aria-current", "page")
+    expect(guide.get_by_role("button", name="확인")).to_be_visible()
+    guide.get_by_role("button", name="이전").tap()
+    expect(guide.locator("figure")).to_have_count(2)
+    guide.get_by_role("button", name="넘기기", exact=False).tap()
+    guide.get_by_role("button", name="확인").tap()
+    expect(guide).to_have_count(0)
+    expect(bag).to_be_focused()
+    page.locator('#tabs [data-tab="guide"]').tap()
+    page.reload()
+    bag.tap()
+    expect(guide).to_have_count(0)
+    expect(spotlight).to_be_hidden()
+    expect(page.locator(".bag-stack")).to_have_text("나뭇가지1개")
+    ctx.close()
+
+
+def check_preference_guide(page):
+    guide = page.get_by_role("dialog", name="손님의 선호도")
+    expect(guide).to_be_visible()
+    figures = guide.locator("figure")
+    expect(figures).to_have_count(2)
+    expect(figures.first).to_contain_text("직접 경험하면 도감에 기록돼요")
+    check_lesson_layout(page)
     guide.get_by_role("button", name="넘기기", exact=False).tap()
     expect(figures.last).to_contain_text("그것만 남으면 그대로 이용해요")
     page.reload()
@@ -599,9 +684,10 @@ if __name__ == "__main__":
         browser = pw.chromium.launch(executable_path=shutil.which("chromium"))
         url = f"http://127.0.0.1:{server.server_port}/"
         check(browser, url)
+        check_first_item(browser, url)
         check_haeba_debut(browser, url)
         check_puru_debut(browser, url)
         check_hot_spring(browser, url)
         browser.close()
         server.shutdown()
-    print("모바일 터치·도감과 가방·뉴스 스크롤·해바와 푸루의 첫 만남·온천 건설과 입욕·저장 복원 검사 통과")
+    print("모바일 터치·도감과 가방·첫 아이템 튜토리얼·뉴스 스크롤·해바와 푸루의 첫 만남·온천 건설과 입욕·저장 복원 검사 통과")

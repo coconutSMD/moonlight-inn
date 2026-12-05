@@ -8,6 +8,7 @@
 #        python -I tools/prep-art.py --dev-hot-spring art  (온천과 손님 입욕 그림 갱신)
 #        python -I tools/prep-art.py --dev-inn-3 art  (개발판 3레벨 여관 그림 갱신)
 #        python -I tools/prep-art.py --dev-preferences art  (손님 선호도 안내의 게임 캡처 갱신)
+#        python -I tools/prep-art.py --dev-item-guide art  (첫 아이템 안내의 게임 캡처와 삽화 갱신)
 # 사용자 그림은 2배 픽셀(2x2)이라 NEAREST 로 절반 크기(세계 좌표 1px)로 줄여 저장한다.
 # 배치 파일(JSON)에서는 그림 위치·칸 크기·기준점·그리는 순서만 쓴다. 시간·속도·경로 같은 시스템 값은 쓰지 않는다.
 import sys, os, json
@@ -331,12 +332,17 @@ def prepare_hot_spring(art, check_only):
     if not check_only:
         write_dev_images(images, lambda world: world.update(hotSpring={'src': pool_target, 'guests': guests}))
 
-def prepare_preference_photos(art, check_only):
-    for name in ('guest-cards', 'spring-hours', 'walking', 'bathing'):
-        source = Path(art) / 'tutorial' / 'preferences' / f'{name}.png'
+TUTORIAL_PHOTOS = {
+    'preferences': ('guest-cards', 'spring-hours', 'walking', 'bathing'),
+    'items': ('return-gift', 'bag-items', 'item-sale'),
+}
+
+def prepare_tutorial_photos(art, folder, check_only):
+    for name in TUTORIAL_PHOTOS[folder]:
+        source = Path(art) / 'tutorial' / folder / f'{name}.png'
         with Image.open(source) as photo:
             if photo.mode != 'RGB' or photo.size != (576, 324):
-                sys.exit(f'{source}은 576×324px 게임 캡처여야 해요')
+                sys.exit(f'{source}은 576×324px RGB 그림이어야 해요')
             if not check_only:
                 save(photo, Path('dev/img/tutorial') / f'{name}.webp')
 
@@ -345,7 +351,10 @@ def main():
     check_only = '--check' in sys.argv
     art = args[0] if args else 'art'
     if '--dev-preferences' in sys.argv:
-        prepare_preference_photos(art, check_only)
+        prepare_tutorial_photos(art, 'preferences', check_only)
+        return
+    if '--dev-item-guide' in sys.argv:
+        prepare_tutorial_photos(art, 'items', check_only)
         return
     if '--dev-inn-3' in sys.argv:
         prepare_level3_inn(art, check_only)
@@ -388,7 +397,8 @@ def main():
     prepare_village_board(art, check_only)
     prepare_level3_inn(art, check_only)
     prepare_hot_spring(art, check_only)
-    prepare_preference_photos(art, check_only)
+    for folder in TUTORIAL_PHOTOS:
+        prepare_tutorial_photos(art, folder, check_only)
     print('재료 검사 통과')
     if check_only: return
     write_dev_guests(guests, guest_images)

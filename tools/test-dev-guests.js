@@ -13,7 +13,7 @@ math.random = () => { draws++; return queuedRolls.length ? queuedRolls.shift() :
 const game = new Function('Math', logic + `
   return { GUESTS, GUEST_ADVENTURES, GUEST_ADVENTURE_RULES, GUEST_VISIT_RANK_WEIGHTS, GUEST_LEVEL_COSTS, INN_SERVICES, LODGING_SERVICE, HOT_SPRING, startHotSpringConstruction, formatTripReport, ATLAS_PLACES, visibleAtlasPlaces,
     checkIn, spawnGuest, extraServiceChance, serviceMood, completeGuestIntroduction, startGuestTrip, occupiedRooms, upgradeInn, startBoardConstruction, DODORING_CARD_CUES, BAMI_CUES, HAEBA_CUES, PURU_CUES, finishGuestDebut, advance, formatElapsedTime, formatTripTime, activitiesFor, stayActivityAt,
-    nextAffinityNotice, GUEST_AFFINITY, GIFT_GRADE_WEIGHTS, GUEST_RARITIES, chooseTripGift, completeAffinityEvent, discoverPreference, updateGuestGrowth,
+    nextAffinityNotice, GUEST_AFFINITY, GIFT_GRADE_WEIGHTS, GUEST_RARITIES, chooseTripGift, givePlayerItem, completeAffinityEvent, discoverPreference, updateGuestGrowth,
     classifyReturns() { queueReadyReturns(state); },
     start() { state = newState(); return state; },
     load(raw) { state = parseSave(raw); return state; }
@@ -82,6 +82,7 @@ assert.deepEqual(beforeHaebaDebut.discovered, []);
 
 const opening = game.start();
 assert.equal(opening.guestWorld.bagUnlocked,false);
+assert.equal(opening.guestWorld.itemGuide,'');
 assert.equal(opening.guestWorld.relicsUnlocked,false);
 assert.deepEqual(opening.guestLevels, initialGuestStats);
 assert.deepEqual(opening.affinity, initialGuestStats);
@@ -1857,6 +1858,7 @@ for(const visit of [30,31]){
   const gift=visit===31;
   assert.deepEqual(visits.guestWorld.items,gift?{twig:1}:{});
   assert.equal(visits.guestWorld.bagUnlocked,gift);
+  assert.equal(visits.guestWorld.itemGuide,gift?'bag':'');
   assert.equal(visits.guestWorld.relicsUnlocked,false);
   assert.equal(visits.guestJournals.dodoring.recent[0].gift,gift?'twig':undefined);
   assert.deepEqual(visits.guestJournals.dodoring.items,{twig:gift?4:5,gold:100,leaf:12});
@@ -1867,15 +1869,36 @@ for(const visit of [30,31]){
 // Once opened, using the last ordinary item keeps the bag. An old recorded gift proves receipt too.
 visits.guestWorld.items={};
 assert.equal(load(visits).guestWorld.bagUnlocked,true);
+assert.equal(load(visits).guestWorld.itemGuide,'bag');
 delete visits.guestWorld.bagUnlocked;
+delete visits.guestWorld.itemGuide;
 assert.equal(load(visits).guestWorld.bagUnlocked,true);
+assert.equal(load(visits).guestWorld.itemGuide,'read');
 const oldInventory=hotel();
 delete oldInventory.guestWorld.bagUnlocked;
 oldInventory.guestWorld.items={gold:30,twig:0};
 oldInventory.guestJournals.dodoring.items={twig:2};
 assert.equal(load(oldInventory).guestWorld.bagUnlocked,false);
+assert.equal(load(oldInventory).guestWorld.itemGuide,'');
 oldInventory.guestWorld.items.leaf=1;
 assert.equal(load(oldInventory).guestWorld.bagUnlocked,true);
+assert.equal(load(oldInventory).guestWorld.itemGuide,'read');
+
+// Gold, zero items and relics never start the bag lesson. Later gifts preserve its progress.
+let firstItem=hotel();
+game.givePlayerItem('gold','골드',30);
+game.givePlayerItem('twig','나뭇가지',0,'일반');
+assert.equal(firstItem.guestWorld.bagUnlocked,false);
+assert.equal(firstItem.guestWorld.itemGuide,'');
+game.givePlayerItem('twig','나뭇가지',1,'일반');
+assert.equal(firstItem.guestWorld.itemGuide,'bag');
+for(const page of ['bag','items','shop','read']){
+  firstItem.guestWorld.itemGuide=page;
+  game.givePlayerItem('leaf','나뭇잎',1,'일반');
+  assert.equal(firstItem.guestWorld.itemGuide,page);
+  firstItem=load(firstItem);
+  assert.equal(firstItem.guestWorld.itemGuide,page);
+}
 
 // Save upgrades restore exactly one relic per eligible guest; the same relic gains its stars.
 let bonds=hotel();
@@ -1886,6 +1909,7 @@ bonds=load(bonds);
 assert.deepEqual(bonds.guestWorld.relics,{dodoring:1,bami:2});
 assert.equal(bonds.guestWorld.relicsUnlocked,true);
 assert.equal(bonds.guestWorld.bagUnlocked,false);
+assert.equal(bonds.guestWorld.itemGuide,'');
 bonds.seen[dodoring.name]=100;
 bonds.guestWorld.items['test-keepsake']=1;
 bonds=load(bonds);
@@ -1913,6 +1937,7 @@ scene=load(scene);
 game.completeAffinityEvent(dodoring,3);
 assert.deepEqual(scene.guestWorld.items,{'event-token':2});
 assert.equal(scene.guestWorld.bagUnlocked,true);
+assert.equal(scene.guestWorld.itemGuide,'bag');
 assert.equal(scene.guestWorld.itemGrades['event-token'],'희귀');
 assert.equal(scene.guestWorld.itemNames['event-token'],'표식');
 assert.equal(scene.seen[third.name],1);
