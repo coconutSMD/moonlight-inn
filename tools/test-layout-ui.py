@@ -1,4 +1,4 @@
-"""Check mobile gestures, collection grids, guest profiles and scrolling board news."""
+"""Check mobile gestures, collection grids, guest profiles and scrolling update news."""
 from datetime import datetime, timedelta, timezone
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
@@ -164,25 +164,37 @@ def check(browser, url):
 
     page.locator('[data-tab=inn]').tap()
     page.locator(".village-board").tap()
-    news = page.get_by_role("button", name="업데이트 뉴스", exact=True)
+    board = page.get_by_role("dialog", name="마을 게시판")
+    expect(board.locator(".board-notices button")).to_have_text(["지도"])
+    placeholders = board.get_by_text("???", exact=True)
+    expect(placeholders).to_have_count(2)
+    for placeholder in placeholders.all():
+        placeholder.tap()
+        expect(board).to_be_visible()
+    expect(board).not_to_contain_text("뉴스")
+    expect(board).not_to_contain_text("예정 서비스")
+    map_button = board.get_by_role("button", name="지도", exact=True)
+    map_button.tap()
+    page.get_by_role("dialog", name="세계지도").get_by_role("button", name="게시판으로 돌아가기").tap()
+    expect(map_button).to_be_focused()
+    board.get_by_role("button", name="닫기", exact=True).tap()
+    expect(page.locator(".village-board")).to_be_focused()
+
+    news = page.locator("#top").get_by_role("button", name="업데이트 뉴스", exact=True)
     news.tap()
-    paper = page.get_by_role("region", name="업데이트 내역")
+    dialog = page.get_by_role("dialog", name="업데이트 뉴스", exact=True)
+    expect(dialog.get_by_role("button", name="게시판으로 돌아가기")).to_have_count(0)
+    paper = dialog.get_by_role("region", name="업데이트 내역")
+    for release in ["v2.15 · 정원사 해바와 온천", "v2.12 · 가방과 모험 기록"]:
+        expect(paper.get_by_role("heading", name=release, exact=True)).to_have_count(1)
     paper.press("Control+End")
-    page.wait_for_function("""() => {
-        const el = document.querySelector('.board-paper');
-        return el.scrollTop > 0 && el.scrollTop + el.clientHeight >= el.scrollHeight - 2;
-    }""")
-    for name in ["게시판으로 돌아가기", "닫기"]:
-        button = page.get_by_role("dialog").get_by_role("button", name=name, exact=True)
-        assert button.evaluate("""b => {
-            const r = b.getBoundingClientRect();
-            return b.contains(document.elementFromPoint(r.x+r.width/2, r.y+r.height/2));
-        }""")
-    page.get_by_role("button", name="게시판으로 돌아가기").tap()
+    page.wait_for_function("""el => el.scrollTop > 0 && el.scrollTop + el.clientHeight >= el.scrollHeight - 2""",
+                           arg=paper.element_handle())
+    dialog.get_by_role("button", name="닫기", exact=True).tap()
     expect(news).to_be_focused()
     news.tap()
-    page.get_by_role("dialog").get_by_role("button", name="닫기", exact=True).tap()
-    expect(page.locator(".village-board")).to_be_focused()
+    page.keyboard.press("Escape")
+    expect(news).to_be_focused()
 
     page.locator('[data-tab=settings]').tap()
     backup = page.locator("#import")
@@ -201,6 +213,20 @@ def check(browser, url):
         guestWorld:{introduced:['dodoring']}, seen:{도도링:2}, dodoringLetter:'read', lastSeen:Date.now()
     }))""")
     page.goto(url + "dev/")
+    news = page.locator("#top").get_by_role("button", name="업데이트 뉴스", exact=True)
+    for width, height in [(1000, 750), (1280, 800), (844, 390), (390, 844), (375, 667), (320, 568)]:
+        page.set_viewport_size({"width": width, "height": height})
+        expect(news.get_by_text("업데이트 뉴스", exact=True)).to_be_visible()
+        assert news.evaluate("""button => {
+            const b = button.getBoundingClientRect(), gold = document.querySelector('#res').getBoundingClientRect();
+            const header = button.closest('header').getBoundingClientRect();
+            return b.width >= 44 && b.height >= 44 && b.left > gold.right &&
+                b.right <= header.right && header.right - b.right <= 25 &&
+                b.top < gold.bottom && b.bottom > gold.top && document.body.scrollWidth <= innerWidth;
+        }""")
+    news.tap()
+    page.get_by_role("dialog", name="업데이트 뉴스").get_by_role("button", name="닫기", exact=True).tap()
+    expect(news).to_be_focused()
     for tab in ["bag", "relic"]:
         locked = page.locator(f'#tabs [data-tab={tab}]')
         expect(locked).to_have_accessible_name("???")

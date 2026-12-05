@@ -48,7 +48,7 @@ textarea{
 }
 @media(any-pointer:coarse){textarea{font-size:16px}}
 :focus-visible{outline:2px solid var(--lantern);outline-offset:2px}
-#top{display:flex;align-items:center;flex-wrap:wrap;gap:8px 16px;padding:calc(env(safe-area-inset-top) + 10px) 16px 8px}
+#top{display:flex;align-items:center;gap:clamp(8px,1.6vw,16px);padding:calc(env(safe-area-inset-top) + 10px) 16px 8px}
 .brandrow{display:flex;align-items:baseline;gap:8px;white-space:nowrap}
 .brand{font:22px/1.2 var(--display);letter-spacing:.02em}
 .brand::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--lantern);box-shadow:0 0 10px 2px rgba(245,158,75,.6);margin-right:8px}
@@ -56,6 +56,11 @@ textarea{
 .res{display:flex;gap:6px;flex-wrap:wrap}
 .chip{display:inline-flex;align-items:center;gap:6px;padding:3px 9px 3px 7px;background:#35271e;color:#ffe6a9;border:1px solid #967042;border-radius:5px;box-shadow:inset 0 1px #5c422b;font:500 13px/1.3 Paperlogy,sans-serif;font-variant-numeric:tabular-nums}
 .chip svg{width:15px;height:15px;flex:none}
+.news-button{position:relative;isolation:isolate;display:inline-flex;align-items:center;justify-content:center;flex:none;gap:6px;min-width:44px;min-height:44px;margin-inline-start:auto;padding:0 11px;color:#ffe8bc;font:500 14px/1.2 Paperlogy,sans-serif;white-space:nowrap}
+.news-button::before{content:"";position:absolute;z-index:-1;inset:4px 0;background:#3d2c22;border:1px solid #a47c4d;border-radius:4px;box-shadow:inset 0 1px #695037}
+.news-icon{width:30px;height:30px;background:url(img/menu/tabs.webp) 75% 0 / 500% 300% no-repeat;image-rendering:pixelated}
+@media(hover:hover){.news-button:hover::before{background:#513a29}}
+.news-button:active::before{background:#30231b}
 #view{min-height:0;overflow-y:auto;padding:12px 16px 24px;display:flex;flex-direction:column;gap:12px;-webkit-overflow-scrolling:touch}
 #view>*{flex:none}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:10px}
@@ -386,10 +391,10 @@ button.back{width:100%;height:100%}
 .village-dialog h2:focus{outline:none}
 .board-back{width:44px;height:44px;display:grid;place-items:center;margin-left:-8px;color:#ebc995;font:30px/1 sans-serif}
 .board-notices{position:relative;isolation:isolate;container-type:inline-size;margin:6px;aspect-ratio:392/222;background:url(img/village/notices.webp) center/100% 100% no-repeat;image-rendering:pixelated}
-.board-notices button{position:absolute;left:57.4%;top:8%;width:34%;min-height:44px;display:flex;align-items:flex-end;justify-content:center;padding:0 0 2.5%;font:clamp(14px,4.6cqi,24px)/1.12 SignHeading,sans-serif;text-align:center}
+.board-notices>*{position:absolute;left:57.4%;top:8%;width:34%;min-height:44px;display:flex;align-items:flex-end;justify-content:center;padding:0 0 2.5%;font:clamp(14px,4.6cqi,24px)/1.12 SignHeading,sans-serif;text-align:center}
 .board-notices button[data-id="map"]{left:9%;width:45%;height:87%;padding:0 9% .9% 0}
-.board-notices button[data-id="services"]{height:40%}
-.board-notices button[data-id="news"]{top:54%;height:39%;padding-bottom:2.8%}
+.board-unknown{height:40%}
+.board-unknown+.board-unknown{top:54%;height:39%;padding-bottom:2.8%}
 .notice-plaque{
   position:relative;min-width:4.6em;padding:.21em .76em .25em;white-space:nowrap;
   border-image:url(img/menu/frame.webp) 18 24 fill / .42em .55em / 0 stretch;
@@ -434,15 +439,12 @@ button.back{width:100%;height:100%}
 .atlas-actions .atlas-fit{display:grid;place-items:center;min-width:44px;height:44px;padding:0 12px;font:500 clamp(12px,1.2vw,15px)/1 Paperlogy,sans-serif}
 .atlas-actions .inn-close{border-left:1px solid #7d6144}
 @media(max-width:480px){.board-map.overview .atlas-mark{font-size:11px}}
-.village-dialog .sheet:has(.board-paper){display:flex;flex-direction:column;gap:0;overflow:hidden}
-.village-dialog .sheet:has(.board-paper)>header{flex:none}
-.board-paper{position:relative;min-height:0;overflow-y:auto;overscroll-behavior:contain;margin:16px;padding:clamp(15px,4vw,28px);background:#f1deab url(img/guestbook/paper.webp) center/300px;color:#452d1b;border:1px solid #a68757;box-shadow:0 2px 5px #21140f;font:400 15px/1.65 Paperlogy,sans-serif;word-break:break-all}
-.board-paper article+article,.board-services>div+div{margin-top:14px;padding-top:14px;border-top:1px solid #bca076}
-.board-paper h3,.board-services dt{font:24px/1.3 SignHeading,sans-serif;color:#48321e}
-.board-paper h3{margin-bottom:5px}
-.board-paper p{text-wrap:pretty}
-.board-services>div{display:flex;align-items:baseline;justify-content:space-between;gap:16px}
-.board-services dd{color:#5e5834}
+.inn-dialog .sheet:has(.notice-paper){width:min(100%,652px);display:flex;flex-direction:column;gap:0;overflow:hidden}
+.inn-dialog .sheet:has(.notice-paper)>header{flex:none}
+.notice-paper{position:relative;min-height:0;overflow-y:auto;overscroll-behavior:contain;margin:16px;padding:clamp(15px,4vw,28px);background:#f1deab url(img/guestbook/paper.webp) center/300px;color:#452d1b;border:1px solid #a68757;box-shadow:0 2px 5px #21140f;font:400 15px/1.65 Paperlogy,sans-serif;word-break:break-all}
+.notice-paper article+article{margin-top:14px;padding-top:14px;border-top:1px solid #bca076}
+.notice-paper h3{margin-bottom:5px;font:24px/1.3 SignHeading,sans-serif;color:#48321e}
+.notice-paper p{text-wrap:pretty}
 .preference-guide .sheet{display:flex;flex-direction:column;gap:0}
 .preference-guide header{flex:none;justify-content:center;padding:3px 8px 9px;background:none;box-shadow:none;text-align:center}
 .preference-guide header h2{font-size:clamp(22px,4vw,31px)}
@@ -570,11 +572,20 @@ button.back{width:100%;height:100%}
 }
 /* Short screens (phone held sideways): one-line header, slim tab bar. */
 @media (max-height:500px){
-  #top{padding-top:calc(env(safe-area-inset-top) + 6px);padding-bottom:6px;justify-content:space-between;gap:10px}
+  #top,body.page #top{padding-top:env(safe-area-inset-top);padding-bottom:0;border-bottom:0;gap:10px}
+  #top{box-shadow:inset 0 -1px #ffffff19}
+  body.page #top{box-shadow:inset 0 -2px #6a4528}
   .brand{font-size:18px}
   #toast{bottom:calc(56px + env(safe-area-inset-bottom))}
 }
-@media(max-width:699px){#top{justify-content:space-between}}
+@media(max-width:400px){
+  #top{padding-inline:8px;gap:5px}
+  .brandrow{gap:4px}
+  .brand{font-size:clamp(18px,5vw,20px)}
+  .brand::before{margin-right:5px}
+  .news-button{gap:4px;padding-inline:5px;font-size:clamp(12px,3.4vw,14px)}
+  .news-icon{width:24px;height:24px}
+}
 @media (orientation:portrait) and (max-height:650px){
   body.home #view{padding-block:4px}
   .lodging-panel{border-width:4px;border-image-width:4px 6px}
@@ -1200,6 +1211,7 @@ body.in-guest-debut .board-site::before,body.in-guest-debut .board-site::after{a
   <header id="top">
     <div class="brandrow"><div class="brand">모량여관</div><span id="app-version"></span></div>
     <div class="res" id="res"></div>
+    <button type="button" class="news-button" data-act="update-news" aria-label="업데이트 뉴스" aria-haspopup="dialog"><i class="news-icon" aria-hidden="true"></i><span>업데이트 뉴스</span></button>
   </header>
   <main id="view"></main>
   <nav id="tabs" aria-label="메뉴"></nav>
@@ -3227,7 +3239,7 @@ function innUpgradeContent(){
    +'<div class="inn-bill">공사 비용 '+prices+(innBuildDuration(L)?'<span>소요 시간 '+formatElapsedTime(innBuildDuration(L))+'</span>':'')+'</div>'
    +'<button class="inn-start"'+action+'>업그레이드</button>';
 }
-function openBuildingPanel(id,title,content){
+function openInfoPanel(id,title,content){
   openModal('<header><h2 id="'+id+'">'+title+'</h2><button class="inn-close" data-act="close" aria-label="닫기">×</button></header>'
     +content,id);
 }
@@ -3235,7 +3247,7 @@ function openInnInfo(){
   const title=state.buildEnd?'공사 중':state.inn>=MAX_INN?'최고 레벨':(state.inn+1)+'레벨 업그레이드';
   const current='<div class="inn-portrait" aria-hidden="true"></div><div><div class="inn-name">모량여관 · '+state.inn+'레벨</div>'
     +'<div class="inn-facts">숙박비 '+BILLING_MINUTES+'분당 '+roomRate()+'골드'+(HEROES.length?'<br>영웅 최대 레벨 '+heroCap():'')+'</div></div>';
-  openBuildingPanel('inn-panel-title','여관 정보','<div class="inn-columns"><div class="inn-current">'+current
+  openInfoPanel('inn-panel-title','여관 정보','<div class="inn-columns"><div class="inn-current">'+current
     +'</div><section class="inn-next"><h3>'+title+'</h3>'+innUpgradeContent()+'</section></div>');
   updateInnPortrait();
   if(state.upgradeGuide){
@@ -3251,7 +3263,7 @@ function openBoardConstruction(){
       +buildTimeLeft(state.boardBuildEnd,BOARD_BUILD_MS)+'</span></span></div>'
     :'<button type="button" class="inn-start board-start" data-act="build-board"'+(canBuildBoard()?'':' disabled')+'>'
       +'<span>건설하기</span> '+buildingPrice('gold',BOARD_COST)+'</button>';
-  openBuildingPanel('board-build-title','마을 게시판 건설','<div class="board-construction">'
+  openInfoPanel('board-build-title','마을 게시판 건설','<div class="board-construction">'
     +'<img class="board-portrait" src="img/village/board.webp" alt=""><div><h3 class="inn-name">마을 게시판</h3>'
     +'<p class="inn-facts board-duration">'+ICO.clock+'소요 시간 <b>'+formatElapsedTime(BOARD_BUILD_MS)+'</b></p></div>'+action+'</div>');
   $('#layer .inn-close').focus({preventScroll:true});
@@ -3277,25 +3289,21 @@ function openHotSpring(){
       +'<span>건설하기</span><span class="spring-costs">'+prices+'</span></button>';
   }
   const duration=built?'':'<p class="inn-facts board-duration">'+ICO.clock+'소요 시간 <b>'+formatElapsedTime(SPRING_BUILD_MS)+'</b></p>';
-  openBuildingPanel('spring-panel-title',built?'온천 정보':'온천 건설','<div class="board-construction">'
+  openInfoPanel('spring-panel-title',built?'온천 정보':'온천 건설','<div class="board-construction">'
     +'<img class="board-portrait" src="'+WORLD.hotSpring.src+'" alt=""><div><h3 class="inn-name">온천 · 1레벨</h3>'
     +duration+'</div>'+content+'</div>');
   $('#layer .inn-close').focus({preventScroll:true});
 }
-const BOARD_PAGES={
-  map:{title:'지도',pageTitle:'세계지도'},
-  services:{title:'예정 서비스',content:'<dl class="board-paper board-services"><div><dt>모험</dt><dd>준비 중</dd></div><div><dt>용병</dt><dd>준비 중</dd></div></dl>'},
-  news:{title:'업데이트 뉴스',content:'<div class="board-paper" role="region" aria-label="업데이트 내역" tabindex="0"><article><h3>v2.15 · 정원사 해바와 온천</h3>'
+const UPDATE_NEWS='<div class="notice-paper" role="region" aria-label="업데이트 내역" tabindex="0"><article><h3>v2.15 · 정원사 해바와 온천</h3>'
     +'<p>마을 게시판이 완성되면 정원사 해바가 찾아올 수 있어요. 여관을 3레벨로 확장하면 오른쪽에 온천을 지을 수 있어요.</p>'
     +'<p>손님이 처음 경험한 서비스에서 취향을 발견하면 도감에 기록돼요. 자리가 있는 방문 추첨에서 20번 연속 뽑히지 않은 손님은 다음 차례에 우선 방문해요.</p>'
     +'<p>단골이 될수록 친밀도가 올라요. 손님에게서 첫 아이템이나 유물을 받으면 가방이나 유물 메뉴가 열려요.</p></article>'
     +'<article><h3>v2.14 · 마을 게시판과 도감</h3>'
-    +'<p>여관이 2레벨이 되면 300골드로 마을 게시판을 지을 수 있어요. 한 시간 뒤 게시판에서 세계지도와 소식을 열어 보세요.</p>'
+    +'<p>여관이 2레벨이 되면 300골드로 마을 게시판을 지을 수 있어요. 한 시간 뒤 완공되면 세계지도를 펼칠 수 있어요.</p>'
     +'<p>도감에서 손님·아이템·요리를 골라 볼 수 있어요. 모험을 마친 손님이 빈 객실을 두고 계속 기다리던 문제도 고쳤어요.</p></article>'
     +'<article><h3>v2.13 · 손님 성장과 모험 보상</h3>'
     +'<p>F등급 모험지가 18곳으로 늘었어요. 손님은 모험에서 경험치를 얻고, 골드 보상은 한 모험에서 한 번까지 받아요.</p></article>'
-    +'<article><h3>v2.12 · 가방과 모험 기록</h3><p>가방에서 아이템 수량을 확인할 수 있어요. 손님이 돌아오면 도감에 모험지와 보상이 남아요.</p></article></div>'}
-};
+    +'<article><h3>v2.12 · 가방과 모험 기록</h3><p>가방에서 아이템 수량을 확인할 수 있어요. 손님이 돌아오면 도감에 모험지와 보상이 남아요.</p></article></div>';
 function worldMapPage(back,title,close){
   return '<header class="atlas-toolbar"><div class="atlas-heading">'+back+title+'</div><div class="atlas-actions">'
     +'<button type="button" class="atlas-fit" aria-pressed="false">전체 보기</button>'+close+'</div></header>'
@@ -3354,28 +3362,29 @@ function setupWorldMap(sheet){
   });
   view.addEventListener('lostpointercapture',()=>{drag=null;view.classList.remove('dragging');});
 }
-function openVillageBoard(page='',returnTo='map'){
+function openVillageBoard(page=''){
   const layer=$('#layer');
   if(state.inn<2||tab!=='inn'||openingGuest||(!layer.hidden&&!layer.classList.contains('village-dialog')))return;
   if(!state.boardBuilt){
     if(!page)openBoardConstruction();
     return;
   }
-  const entry=BOARD_PAGES[page];
-  const back=entry?'<button class="board-back" data-act="board-back" data-id="'+page+'" aria-label="게시판으로 돌아가기">‹</button>':'';
-  const title='<h2 id="village-board-title" tabindex="-1">'+(entry?.pageTitle||entry?.title||'마을 게시판')+'</h2>';
+  const map=page==='map';
+  const title='<h2 id="village-board-title" tabindex="-1">'+(map?'세계지도':'마을 게시판')+'</h2>';
   const close='<button class="inn-close" data-act="close" aria-label="닫기">×</button>';
   let html;
-  if(page==='map'){
+  if(map){
+    const back='<button class="board-back" data-act="board-back" aria-label="게시판으로 돌아가기">‹</button>';
     html=worldMapPage(back,title,close);
   }else{
-    const content=entry?entry.content:'<div class="board-notices">'+Object.entries(BOARD_PAGES).map(([id,item])=>
-      '<button type="button" data-act="board-page" data-id="'+id+'"><span class="notice-plaque">'+item.title+'</span></button>').join('')+'</div>';
-    html='<header>'+back+title+close+'</header>'+content;
+    const unknown='<div class="board-unknown"><span class="notice-plaque">???</span></div>';
+    html='<header>'+title+close+'</header><div class="board-notices">'
+      +'<button type="button" data-act="board-page" data-id="map"><span class="notice-plaque">지도</span></button>'
+      +unknown.repeat(2)+'</div>';
   }
   openModal(html,'village-board-title','게시판 닫기');
-  if(page==='map')setupWorldMap(layer.querySelector('.sheet'));
-  (entry?$('#village-board-title'):layer.querySelector('[data-id="'+returnTo+'"]')).focus({preventScroll:true});
+  if(map)setupWorldMap(layer.querySelector('.sheet'));
+  layer.querySelector(map?'#village-board-title':'[data-id="map"]').focus({preventScroll:true});
 }
 
 const upgradeGuide=$('#upgrade-guide'),guideResize=new ResizeObserver(positionUpgradeGuide);
@@ -4360,7 +4369,13 @@ document.addEventListener('click',function(e){
    case 'book-step':stepBook(Number(b.dataset.step));break;
    case 'book-form':stepBookForm(Number(b.dataset.step));break;
    case 'inn-panel':openInnInfo();break;
-   case 'village-board':openVillageBoard();break;
+   case 'update-news':
+     b.focus({preventScroll:true});
+     openInfoPanel('update-news-title','업데이트 뉴스',UPDATE_NEWS);
+     $('#layer .inn-close').focus({preventScroll:true});
+     break;
+   case 'village-board':
+   case 'board-back':openVillageBoard();break;
    case 'hot-spring':openHotSpring();break;
    case 'build-spring':
     tick();
@@ -4377,7 +4392,6 @@ document.addEventListener('click',function(e){
     }
     break;
    case 'board-page':openVillageBoard(id);break;
-   case 'board-back':openVillageBoard('',id);break;
    case 'upgrade':
     tick();
     if(upgradeInn()){
@@ -4427,7 +4441,7 @@ document.addEventListener('keydown',e=>{
     }
     if(e.key==='Escape'){
       if(sessionParked){e.preventDefault();return;}
-      if($('#layer .board-map'))openVillageBoard('','map');
+      if($('#layer .board-map'))openVillageBoard();
       else closeModal(true);
     }
     return;
