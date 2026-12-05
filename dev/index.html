@@ -522,7 +522,7 @@ button.back{width:100%;height:100%}
 .merchant-purse{flex:none;border-left:1px solid #876848;padding-left:clamp(7px,1.5cqi,16px);text-align:right;color:#dfccae;font-size:clamp(11px,1.45cqi,14px)}
 .merchant-purse b{display:flex;align-items:center;justify-content:end;gap:4px;color:#ffde93;font-size:clamp(14px,2cqi,21px);line-height:1.2}
 .merchant-discount{color:#f5c46f;font-size:12px}
-.merchant-coin{display:inline-block;flex:none;width:1em;height:1em;background:url(img/merchant-shop/coin-24px.webp) center/contain no-repeat}
+.merchant-purse svg,.merchant-tag small svg,.merchant-total svg{flex:none;width:max(15px,1em);height:max(15px,1em)}
 .merchant-close{position:absolute;z-index:2;right:2%;bottom:-1.4cqi;width:max(44px,5cqi);height:max(44px,5cqi);background:url(img/merchant-shop/close-normal.webp) center/contain no-repeat}
 .merchant-close:active{background-image:url(img/merchant-shop/close-pressed.webp)}
 .merchant-frame{display:grid;grid-template-columns:minmax(0,1.86fr) minmax(0,1fr);gap:1.2%;
@@ -3762,7 +3762,7 @@ function merchantShelf(shop){
       +' aria-pressed="false" aria-controls="merchant-detail" aria-label="'+esc(item.name)+' '+MERCHANT.bundle+'개 묶음, '
       +(sold?'품절':fmt(price)+'골드')+'"'+(sold?' data-sold':'')+'>'
       +'<span class="merchant-item-art">'+itemIcon(id)+'</span><span class="merchant-tag"><span class="merchant-tag-name"><strong>'+esc(item.name)+'</strong><span>×'+MERCHANT.bundle+'</span></span>'
-      +'<small>'+(sold?'품절':'<i class="merchant-coin"></i>'+fmt(price))+'</small></span></button>';
+      +'<small>'+(sold?'품절':ICO.gold+fmt(price))+'</small></span></button>';
   }).join('');
 }
 function selectMerchantItem(panel,id){
@@ -3792,14 +3792,14 @@ function openMerchantShop(){
     +'<div class="merchant-ledger"><div class="merchant-growth"><h3>강담 <span data-merchant-level></span></h3>'
     +'<div class="merchant-xp-label">경험치 <b data-merchant-xp></b></div>'
     +'<div class="merchant-xp-track" role="progressbar" aria-label="강담 경험치" aria-valuemin="0"><i class="merchant-xp-fill"></i></div></div>'
-    +'<div class="merchant-purse">보유 골드<b><i class="merchant-coin"></i><span data-wallet></span></b><strong class="merchant-discount" hidden></strong></div></div>'
+    +'<div class="merchant-purse">보유 골드<b>'+ICO.gold+'<span data-wallet></span></b><strong class="merchant-discount" hidden></strong></div></div>'
     +'<button type="button" class="inn-close merchant-close" data-act="close" aria-label="닫기"></button></div>'
     +'<div class="merchant-frame"><div class="merchant-shelf" role="group" aria-label="판매 품목"></div>'
     +'<section id="merchant-detail" class="merchant-detail" aria-labelledby="merchant-product-name" hidden>'
     +'<div class="merchant-product"><div class="merchant-medallion"></div><h3 id="merchant-product-name"></h3><span class="merchant-units">'+MERCHANT.bundle+'개 묶음</span></div>'
     +'<div class="merchant-remaining">남은 수량 <b data-remaining></b></div>'
     +'<button type="button" class="merchant-buy" data-act="merchant-buy" disabled><span data-buy-label></span>'
-    +'<span class="merchant-total"><i class="merchant-coin"></i><b data-buy-price></b></span></button></section></div></div>','merchant-shop-title');
+    +'<span class="merchant-total">'+ICO.gold+'<b data-buy-price></b></span></button></section></div></div>','merchant-shop-title');
   syncMerchantShop();
   $('#layer .inn-close').focus({preventScroll:true});
 }

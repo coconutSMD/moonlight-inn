@@ -378,7 +378,7 @@ def prepare_merchant_shop(art, check_only):
         save(merchant, output / 'gangdam.webp')
     for name in ('window/main-frame', 'window/detail-parchment', 'ui/item-medallion',
                  'ui/detail-divider', 'ui/selection-corners', 'ui/price-tag-normal',
-                 'ui/price-tag-selected', 'ui/lantern-cord', 'ui/coin-24px', 'shadows/lantern-shadow',
+                 'ui/price-tag-selected', 'ui/lantern-cord', 'shadows/lantern-shadow',
                  'ui/buy-normal', 'ui/buy-pressed', 'ui/buy-disabled', 'ui/close-normal', 'ui/close-pressed'):
         image = part(name)
         if not check_only:
