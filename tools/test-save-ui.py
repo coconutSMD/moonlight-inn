@@ -262,7 +262,7 @@ def check_return_and_backup(browser, public):
 def check_return_settlements(browser, public):
     minute = 60_000
     ids = ["dodoring", "bami", "puru"]
-    for rate, gift in [(6, False), (0, False), (0, True)]:
+    for rate, gift in [(6, False), (0, False), (0, True), (6, True)]:
         ctx = browser.new_context()
         ctx.add_init_script("Math.random = () => 0")
         page = ctx.new_page()
@@ -289,9 +289,11 @@ def check_return_settlements(browser, public):
         expect(page.locator("#r-gold")).to_have_text(str(50 + 12*rate))
         report = page.get_by_role("dialog", name="자리를 비운 동안")
         if rate or gift:
-            expect(report).to_contain_text("정산한 손님 1명")
-            expect(report).to_contain_text("2분" if gift else "8시간")
-            expect(report.locator("li")).to_have_text(["나뭇가지 +1" if gift else "골드 +72"])
+            labels = (["받은 골드"] if rate else []) + ["비운 시간", "정산한 손님"]
+            values = (["+72"] if rate else []) + ["2분" if gift else "8시간", "1명"]
+            expect(report.locator("dt")).to_have_text(labels)
+            expect(report.locator("dd")).to_have_text(values)
+            expect(report.locator("li")).to_have_text(["나뭇가지 +1", "모험 소식 1건"] if gift else [])
             assert report.inner_text().count("동안") == 1
             report.get_by_role("button", name="닫기").click()
         else:

@@ -392,6 +392,22 @@ ul.plain li::before{content:"·";color:var(--lantern);margin-right:7px}
 .system-copy{padding:16px 20px 0}
 .system-copy .plain{margin:10px 0 0}
 .system-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:10px;padding:18px 20px}
+.inn-dialog .sheet:has(.away-stats){width:min(100%,480px)}
+.away-stats{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);row-gap:16px}
+.away-stats dt{display:flex;align-items:center;gap:7px;color:#e5c9a4;font-size:16px;font-weight:500;line-height:1.35}
+.away-stats dt svg{flex:none;width:1.1em;height:1.1em;color:#d9af76}
+.away-stats dd{margin-top:5px;color:#fff1d6;font-size:clamp(24px,3vw,30px);font-weight:700;line-height:1.25;font-variant-numeric:tabular-nums}
+.away-guests{border-inline-start:1px solid #795b40;padding-inline-start:clamp(12px,2vw,22px)}
+.away-gold{
+  grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px 12px;
+  padding:13px 16px;border:1px solid #967044;border-radius:3px;background:linear-gradient(110deg,#544029,#433123);box-shadow:inset 0 1px #6e5132;
+}
+.away-gold dt{color:#ffe4b3;font-size:18px;font-weight:700}
+.away-gold dt svg{display:block;width:26px;height:26px}
+.away-gold dd{margin:0 0 0 auto;color:#ffd27b;font-size:clamp(32px,4vw,40px);line-height:1.15}
+.away-details{margin-top:16px;padding-top:10px;border-top:1px solid #73573e;list-style:none}
+.away-details li{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:3px 0;font-size:16px}
+.away-details b{flex:none;color:#f4dcaf;font-weight:700;font-variant-numeric:tabular-nums}
 .inn-close{width:44px;height:44px;text-align:center;font:27px/1 sans-serif;color:#ebc995}
 :is(.village-dialog,.lesson-guide) .sheet{width:min(100%,652px);border:solid transparent;border-width:clamp(21px,3.5vw,32px) 14px 15px;border-image:url(img/village/frame.webp) 31 16 18 fill / 1 / 0 stretch;background:none;border-radius:0;box-shadow:none}
 button.back{width:100%;height:100%}
@@ -4245,12 +4261,18 @@ function recruitModal(r){
 function awayModal(a,elapsedMs){
   if(a.guests<=0)return;
   if(guideTarget||state.upgradeGuide||state.newGuestNotice||state.dodoringLetter==='unread'||$('#layer').dataset.lesson)return;
-  const rewards=RES.filter(k=>a[k]>0).map(k=>RES_N[k]+' +'+fmt(a[k]));
-  for(const [id,count] of a.itemGains)rewards.push(itemName(id,state.guestWorld.itemNames[id])+' +'+fmt(count));
-  if(a.relics>0)rewards.push('새 유물 '+a.relics+'개');
-  if(!rewards.length)return;
-  const summary=formatElapsedTime(elapsedMs)+' · 정산한 손님 '+a.guests+'명'+(a.adv?' · 모험 소식 '+a.adv+'건':'');
-  openSystemDialog('자리를 비운 동안','<p>'+summary+'</p><ul class="plain">'+rewards.map(text=>'<li>'+esc(text)+'</li>').join('')+'</ul>');
+  const details=RES.filter(k=>k!=='gold'&&a[k]>0).map(k=>[RES_N[k],'+'+fmt(a[k])]);
+  for(const [id,count] of a.itemGains)details.push([itemName(id,state.guestWorld.itemNames[id]),'+'+fmt(count)]);
+  if(a.relics>0)details.push(['새 유물',a.relics+'개']);
+  if(a.gold<=0&&!details.length)return;
+  if(a.adv>0)details.push(['모험 소식',a.adv+'건']);
+  const gold=a.gold>0?'<div class="away-gold"><dt><span aria-hidden="true">'+ICO.gold+'</span>받은 골드</dt>'
+    +'<dd>+'+a.gold.toLocaleString('ko-KR')+'</dd></div>':'';
+  const stats='<dl class="away-stats">'+gold
+    +'<div><dt>'+ICO.clock+'비운 시간</dt><dd>'+formatElapsedTime(elapsedMs)+'</dd></div>'
+    +'<div class="away-guests"><dt>'+ICO.key+'정산한 손님</dt><dd>'+a.guests.toLocaleString('ko-KR')+'명</dd></div></dl>';
+  const list=details.length?'<ul class="away-details">'+details.map(([label,value])=>'<li><span>'+esc(label)+'</span> <b>'+esc(value)+'</b></li>').join('')+'</ul>':'';
+  openSystemDialog('자리를 비운 동안',stats+list);
 }
 
 /* ---- render / tick ---- */
