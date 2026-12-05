@@ -27,6 +27,8 @@ const dor = game.GUESTS.find(g => g.id === 'dor');
 const initialGuestStats = { dodoring: 1, bami: 1, haeba: 1, puru: 1, dor: 1 };
 assert.equal(dor.number, 5);
 assert.equal(dor.name, '도르');
+assert.equal(dor.village, '네이처 마을');
+assert.equal(dor.occupation, '베테랑 공사 인부');
 assert.equal(dor.adventureRank, 'F');
 assert.equal(dor.lodging.weight, dodoring.lodging.weight);
 assert.equal(puru.number, 4);
@@ -558,7 +560,10 @@ assert.deepEqual(game.activitiesFor(haeba.id), [
 assert.deepEqual(game.activitiesFor(puru.id), [
   ...common, '뿌리에 묻은 흙을 터는 중', '약초 다발을 묶는 중', '잎을 비벼 향을 맡는 중', '수첩에 잎맥을 그리는 중'
 ]);
-for (const guest of [dodoring, bami, haeba, puru]) {
+assert.deepEqual(game.activitiesFor(dor.id), [
+  ...common, '장갑에 낀 돌가루를 터는 중', '끌 끝을 다듬는 중', '디딤돌을 몇 개 놓을지 세는 중'
+]);
+for (const guest of [dodoring, bami, haeba, puru, dor]) {
   const activities = game.activitiesFor(guest.id);
   const stay = { characterId: guest.id, seed: activities.length - 1 };
   for (const elapsed of [0, 5000, 5 * minute - 1]) {
@@ -845,6 +850,27 @@ for (const guest of [dodoring, bami]) {
     assert.ok(inn.guestJournals.puru.known.includes('guest:haeba'));
     assert.equal(inn.guests[0].left, 30 * minute);
   }
+  // Dor discovers the bath and Bami separately. Only his own preferences extend his visit.
+  inn=game.load(opened);
+  prepareReturn(inn,dor);
+  assert.deepEqual(inn.guestJournals.dor.known,[]);
+  queuedRolls=[.25,10.1/51,.99];
+  assert.ok(game.checkIn(dor,game.HOT_SPRING));
+  assert.equal(inn.guests[0].left,20*minute);
+  assert.equal(game.serviceMood(inn.guests[0]),'기쁨');
+  assert.deepEqual(inn.guestJournals.dor.known,['service:hot-spring']);
+  game.advance(20*minute,true);
+  prepareReturn(inn,dor);
+  queuedRolls=[.25,10.1/51,.99];
+  assert.ok(game.checkIn(dor,game.HOT_SPRING));
+  assert.equal(inn.guests[0].left,30*minute);
+  prepareReturn(inn,bami);
+  queuedRolls=[.5,.25,.99];
+  assert.ok(game.checkIn(bami));
+  inn=game.load(JSON.stringify(inn));
+  assert.deepEqual(inn.guestJournals.dor.known,['service:hot-spring','guest:bami']);
+  assert.ok(!inn.guestJournals.bami.known.includes('guest:dor'));
+  assert.equal(inn.guests[0].left,45*minute);
   console.log('여관 3레벨·온천 공사, 재료 차감, 입욕 정원·시간·합산 요금과 저장 복원 검사 통과');
 }
 
