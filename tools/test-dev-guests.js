@@ -14,6 +14,7 @@ const game = new Function('Math', logic + `
   return { GUESTS, GUEST_ADVENTURES, GUEST_ADVENTURE_RULES, GUEST_VISIT_RANK_WEIGHTS, GUEST_LEVEL_COSTS, INN_SERVICES, LODGING_SERVICE, HOT_SPRING, startHotSpringConstruction, formatTripReport, ATLAS_PLACES, visibleAtlasPlaces,
     checkIn, spawnGuest, extraServiceChance, serviceMood, completeGuestIntroduction, startGuestTrip, occupiedRooms, upgradeInn, startBoardConstruction, DODORING_CARD_CUES, BAMI_CUES, HAEBA_CUES, PURU_CUES, finishGuestDebut, advance, formatElapsedTime, formatTripTime, activitiesFor, stayActivityAt,
     nextAffinityNotice, GUEST_AFFINITY, GIFT_GRADE_WEIGHTS, GUEST_RARITIES, chooseTripGift, givePlayerItem, completeAffinityEvent, discoverPreference, updateGuestGrowth,
+    unreadEntry, markRead, ITEM_CATALOG, RECIPE_CATALOG,
     classifyReturns() { queueReadyReturns(state); },
     start() { state = newState(); return state; },
     load(raw) { state = parseSave(raw); return state; }
@@ -1973,6 +1974,7 @@ bami.likes=['service:a'];
 bami.preferenceDiscoveries={'service:a':{when:s=>Boolean(s.guestWorld.items.pass)}};
 assert.equal(game.discoverPreference(bami,'service:a',tastes),'neutral');
 assert.ok(!tastes.guestJournals.bami.known.includes('service:a'));
+assert.ok(!game.unreadEntry(tastes,'bonds','bami'));
 assert.equal(tastes.guestWorld.preferenceGuide,'');
 tastes.guestWorld.items.pass=1;
 game.discoverPreference(bami,'service:a',tastes);
@@ -1983,4 +1985,35 @@ assert.ok(!tastes.guestJournals.bami.known.includes('skill'));
 bami.adventureRank='E';
 game.updateGuestGrowth(tastes,bami);
 assert.ok(load(tastes).guestJournals.bami.known.includes('skill'));
+assert.ok(game.unreadEntry(tastes,'notes','bami')&&game.unreadEntry(tastes,'bonds','bami'));
 console.log('재방문 선물 확률·유물 성장·단계별 이벤트 일회 지급·도감 발견 검사 통과');
+
+let inventory=hotel(3);
+game.givePlayerItem('gold','골드',30);
+game.givePlayerItem('twig','나뭇가지',0);
+assert.ok(!game.unreadEntry(inventory,'bag')&&!game.unreadEntry(inventory,'items'));
+game.givePlayerItem('twig','나뭇가지',2);
+game.givePlayerItem('pebble','돌멩이',2);
+assert.ok(game.markRead(inventory,'items','twig'));
+assert.ok(game.markRead(inventory,'bag','twig'));
+game.givePlayerItem('twig','나뭇가지',1);
+inventory=load(inventory);
+assert.ok(game.unreadEntry(inventory,'bag','twig')&&!game.unreadEntry(inventory,'items','twig'));
+assert.ok(game.unreadEntry(inventory,'bag','pebble')&&game.unreadEntry(inventory,'items','pebble'));
+inventory.gold=300;
+assert.ok(game.startHotSpringConstruction());
+assert.ok(!game.unreadEntry(inventory,'bag','pebble')&&game.unreadEntry(inventory,'items','pebble'));
+assert.ok(game.unreadEntry(inventory,'bag','twig'));
+// An older unlocked collection starts quiet. A newly illustrated resource or published entry can appear later.
+delete inventory.guestWorld.unread;delete inventory.guestWorld.readCatalog;
+inventory=load(inventory);
+assert.ok(!game.unreadEntry(inventory,'items')&&!game.unreadEntry(inventory,'bag'));
+game.givePlayerItem('leaf','나뭇잎',1);
+assert.ok(!game.unreadEntry(inventory,'items','leaf'));
+game.ITEM_CATALOG.set('leaf',{id:'leaf',name:'나뭇잎'});
+game.RECIPE_CATALOG.push({id:'example'});
+inventory=load(inventory);
+assert.ok(game.unreadEntry(inventory,'items','leaf')&&game.unreadEntry(inventory,'recipes','example'));
+assert.ok(game.markRead(inventory,'recipes','example')&&!game.unreadEntry(inventory,'recipes'));
+game.ITEM_CATALOG.delete('leaf');game.RECIPE_CATALOG.pop();
+console.log('재획득·최초 발견·재료 소모·기존 저장·새 도감 항목의 빨간 점 검사 통과');

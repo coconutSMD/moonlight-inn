@@ -899,13 +899,50 @@ body.page #view.reading{
 }
 .catalog-slot[aria-hidden="true"]{background:var(--book-grain),linear-gradient(140deg,#e9d9b6,#f6e8ca)}
 .catalog-slot img{display:block;width:96%;aspect-ratio:1;object-fit:contain;image-rendering:pixelated}
-.bag-stack{position:absolute;inset:2px;container-type:inline-size;color:#503820;text-align:center}
-.bag-stack .book-reward{display:grid;grid-template-rows:minmax(0,1fr) auto;justify-items:center;gap:0;width:100%;height:100%}
-.bag-stack .book-reward-icon{width:84%;height:100%;margin:0}
-.bag-stack .book-reward-label{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:600 clamp(10px,19cqi,14px)/1.2 var(--book-ui)}
+.bag-stack{position:absolute;inset:2px;container-type:inline-size;color:#4b341f;text-align:center}
+.bag-stack .book-reward{display:grid;grid-template-rows:minmax(0,1fr) clamp(12px,23cqi,20px);justify-items:center;gap:0;width:100%;height:100%}
+.bag-stack .book-reward-icon{width:80%;height:100%;margin:0;transform:translateX(-4%)}
+.bag-stack .book-reward-label{width:100%;max-width:100%;align-self:stretch;align-content:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  border-top:1px solid #bc9b6566;background:linear-gradient(#d8bc8926,#d6b47c55);font:650 clamp(10px,17cqi,14px)/1.1 var(--book-ui)}
 .bag-count{
-  position:absolute;top:0;right:0;max-width:100%;padding:1px 3px;border-radius:2px;
-  background:#513a28;color:#fff0cf;font:600 clamp(9px,15cqi,12px)/1.15 var(--book-ui);font-variant-numeric:tabular-nums;overflow-wrap:anywhere;
+  position:absolute;right:0;bottom:calc(clamp(12px,23cqi,20px) + 1px);display:inline-flex;align-items:baseline;justify-content:center;gap:1px;
+  padding:0 clamp(2px,4cqi,5px);border:1px solid #78542b;border-radius:5px 2px 4px 2px;
+  background:linear-gradient(#f7dda3,#dbb578 66%,#c99d5d);color:#342413;box-shadow:inset 0 1px #fff0c9,0 1px 1px #5c3e2452;
+  font:700 clamp(10px,16cqi,14px)/1.1 var(--book-ui);font-variant-numeric:tabular-nums;white-space:nowrap;
+}
+.bag-count::before{content:'×' / '';font:700 .8em/1 Georgia,serif;color:#51351c}
+@container(max-width:54px){
+  .bag-stack .book-reward{grid-template-rows:minmax(0,1fr) 11px}
+  .bag-stack .book-reward-icon{justify-self:start;width:82%;transform:translate(-2%,-4%)}
+  .bag-count{bottom:12px;padding:0 2px;gap:0;font-size:10px;border-radius:3px 1px}
+  .bag-count::before{display:none}
+  .bag-count.long{padding-inline:1px;font-size:9px;letter-spacing:-.035em}
+}
+.slot-check{position:absolute;z-index:1;left:0;top:50%;transform:translateY(-50%);width:100%;height:100%;min-height:44px;padding:0;
+  border:0;background:transparent;color:inherit;border-radius:1px}
+.catalog-grid{grid-auto-rows:minmax(44px,auto);align-items:center}
+.slot-check:focus-visible{outline:2px solid #75491d;outline-offset:-2px}
+#tabs button i,.book-sections button{position:relative}
+#tabs button[data-unread] i::after,.catalog-choice[data-unread]::after,.slot-check[data-unread]::after,
+.field-open[data-unread]::after,.book-sections button[data-unread]::after,.news-button[data-unread]::after{
+  content:"";position:absolute;z-index:1;pointer-events:none;box-sizing:border-box;
+  width:var(--dot-size,12px);height:var(--dot-size,12px);top:var(--dot-top,5px);right:var(--dot-right,5px);
+  border:2px solid #fff0ce;border-radius:50%;background:linear-gradient(145deg,#f55c51,#d83930 65%,#ba302b);
+  box-shadow:0 0 0 1px #713728,0 1px 2px #4d2e226b;
+}
+#tabs button i{--dot-top:2%;--dot-right:0%;--dot-size:clamp(11px,1.8vmin,15px)}
+.catalog-choice{--dot-top:11px;--dot-right:11px;--dot-size:14px}
+.slot-check{--dot-size:clamp(10px,1.6vmin,13px);--dot-top:calc((100% - 100cqi) / 2 + 1px);--dot-right:1px}
+.catalog-slot:has(.slot-check){container-type:inline-size}
+@container(max-width:54px){
+  .slot-check{--dot-size:10px;--dot-right:-1px;--dot-top:calc((100% - 100cqi) / 2 - 2px)}
+}
+.field-open{--dot-top:clamp(9px,6cqi,16px);--dot-right:clamp(32px,21cqi,46px)}
+.book-sections button{--dot-size:9px;--dot-top:3px;--dot-right:1px}
+.news-button{--dot-size:10px;--dot-top:1px;--dot-right:0}
+@media(forced-colors:active){
+  [data-unread]:not([data-tab])::after,#tabs [data-unread] i::after{forced-color-adjust:none;background:Highlight!important;border-color:Canvas!important;outline:1px solid CanvasText}
+  .bag-count{border-color:ButtonText}
 }
 .relic-tile{position:absolute;inset:3px;display:grid;grid-template-rows:minmax(0,1fr) auto auto;justify-items:center;
   container-type:inline-size;color:#503820;text-align:center}
@@ -1199,6 +1236,7 @@ body.in-guest-debut .board-site::before,body.in-guest-debut .board-site::after{a
 </style>
 </head>
 <body>
+<span id="unread-description" hidden>새 소식</span>
 <div id="world"></div>
 <div id="app">
   <header id="top">
@@ -1365,6 +1403,8 @@ const BONE={id:'bone',name:'뼈다귀'};
 const GRAVEL={id:'gravel',name:'자갈돌'};
 const ROPE={id:'rope',name:'밧줄'};
 const ITEM_CATALOG=new Map([TWIG,PEBBLE].map(item=>[item.id,item]));
+const RECIPE_CATALOG=[];
+const LATEST_NEWS='2.15';
 function itemName(id,recordedName){return recordedName||ITEM_CATALOG.get(id)?.name||RES_N[id]||id;}
 function fAdventure(id,name,rarity,loot){
   return {id,name,rank:'F',rarity,placeId:id,placeName:name,loot};
@@ -1634,6 +1674,31 @@ function itemCounts(items){
   return Object.fromEntries(Object.entries(items||{}).filter(([id,n])=>id&&!(id in Object.prototype)&&countOf(n)));
 }
 function savedKeys(keys){return Array.isArray(keys)?[...new Set(keys.filter(k=>typeof k==='string'&&k))]:[];}
+function catalogIds(s,group){
+  return group==='recipes'?RECIPE_CATALOG.map(recipe=>recipe.id):s.guestWorld.discoveredItems.filter(id=>ITEM_CATALOG.has(id));
+}
+function unreadEntry(s,group,id){
+  const read=s.guestWorld.readCatalog[group];
+  if(read)return catalogIds(s,group).some(key=>(id===undefined||key===id)&&!read.includes(key));
+  const entries=s.guestWorld.unread[group];
+  return id===undefined?Boolean(entries?.length):Boolean(entries?.includes(id));
+}
+function markUnread(s,group,id){
+  const entries=s.guestWorld.unread[group];
+  if(!entries.includes(id))entries.push(id);
+}
+function markRead(s,group,id){
+  const read=s.guestWorld.readCatalog[group];
+  if(read){
+    if(!unreadEntry(s,group,id))return false;
+    read.push(id);
+    return true;
+  }
+  const entries=s.guestWorld.unread[group],index=entries.indexOf(id);
+  if(index<0)return false;
+  entries.splice(index,1);
+  return true;
+}
 function validTrip(trip){return typeof trip?.name==='string'&&trip.name.trim()&&countOf(trip.durationMs);}
 function previousItemGrade(trip,id){
   if(GUEST_RARITIES.has(trip.itemGrades?.[id]))return trip.itemGrades[id];
@@ -1729,7 +1794,9 @@ function guestWorldFrom(saved){
   const preferenceGuide=['discovery','avoidance','read'].includes(saved?.preferenceGuide)?saved.preferenceGuide:'';
   const itemGuide=['bag','items','shop','read'].includes(saved?.itemGuide)?saved.itemGuide:'';
   return {waiting,introduced:savedKeys(saved?.introduced),unlocks:savedKeys(saved?.unlocks),invitations:savedKeys(saved?.invitations),
-    items,itemNames,itemGrades,discoveredItems:savedKeys(saved?.discoveredItems),relics,bagUnlocked,relicsUnlocked,preferenceGuide,itemGuide};
+    items,itemNames,itemGrades,discoveredItems:savedKeys(saved?.discoveredItems),relics,bagUnlocked,relicsUnlocked,preferenceGuide,itemGuide,
+    unread:{bag:[],notes:[],bonds:[],relics:[]},readCatalog:{items:[],recipes:[]},
+    readNews:typeof saved?.readNews==='string'?saved.readNews:LATEST_NEWS};
 }
 function hasMetGuest(s,guest){return s.guestWorld.introduced.includes(guest.id)&&s.discovered.includes(guest.id);}
 function occupiedRooms(s=state){return s.guests.filter(stay=>stay.kind!=='service').length;}
@@ -1759,6 +1826,7 @@ function discoverPreference(guest,key,s=state){
   const condition=guest.preferenceDiscoveries?.[key]?.when;
   if(condition&&!condition(s,guest))return 'neutral';
   known.push(key);
+  markUnread(s,'notes',guest.id);
   if(!s.guestWorld.preferenceGuide)s.guestWorld.preferenceGuide='discovery';
   return taste;
 }
@@ -1881,15 +1949,20 @@ function updateGuestGrowth(s,guest){
     if(level<required.level||s.affinity[guest.id]<required.hearts)break;
     stars++;
   }
+  if(stars>s.evolution[guest.id])markUnread(s,'notes',guest.id);
   s.evolution[guest.id]=stars;
   if(hasMetGuest(s,guest)){
     const relicStars=s.affinity[guest.id]-2;
-    if(relicStars>0){
-      s.guestWorld.relics[guest.id]=Math.max(s.guestWorld.relics[guest.id]||0,relicStars);
+    if(relicStars>(s.guestWorld.relics[guest.id]||0)){
+      s.guestWorld.relics[guest.id]=relicStars;
       s.guestWorld.relicsUnlocked=true;
+      markUnread(s,'relics',guest.id);
+      markUnread(s,'bonds',guest.id);
     }
     const known=s.guestJournals[guest.id].known;
-    if(guest.adventureRank!=='F'&&guest.skill?.name&&!known.includes('skill')&&(!guest.skill.when||guest.skill.when(s,guest)))known.push('skill');
+    if(guest.adventureRank!=='F'&&guest.skill?.name&&!known.includes('skill')&&(!guest.skill.when||guest.skill.when(s,guest))){
+      known.push('skill');markUnread(s,'bonds',guest.id);
+    }
   }
 }
 function recordGuestVisit(guest){
@@ -1915,6 +1988,7 @@ function givePlayerItem(id,name,amount,grade){
   const world=state.guestWorld;
   world.items[id]=(world.items[id]||0)+amount;
   if(id!=='gold'){
+    markUnread(state,'bag',id);
     if(!world.discoveredItems.includes(id))world.discoveredItems.push(id);
     if(!world.bagUnlocked){world.bagUnlocked=true;world.itemGuide='bag';}
   }
@@ -1929,6 +2003,7 @@ function completeAffinityEvent(guest,hearts){
   state.affinityNotices.splice(state.affinityNotices.indexOf(notice),1);
   if(!event||known.includes(key))return;
   known.push(key);
+  markUnread(state,'bonds',guest.id);
   if(event.item?.id&&countOf(event.item.amount??1))givePlayerItem(event.item.id,event.item.name,event.item.amount??1,event.item.grade);
   const companion=GUESTS.find(g=>g.id===event.companion);
   if(event.staffRequest&&!known.includes('staff-request'))known.push('staff-request');
@@ -2049,6 +2124,7 @@ function welcomeBack(guest,hearts){
     log(guest.name+'의 모험 선물 · '+name+' 1개','info',true);
   }
   journal.recent.unshift(tripRecord(trip));
+  markUnread(state,'notes',guest.id);
   if(journal.recent.length>MAX_RECENT_TRIPS)journal.recent.pop();
   for(const tip of (adventure?.gifts||[]).filter(g=>g.item==='gold')){
     const amount=Math.min(countOf(journal.items.gold),countOf(tip.amount));
@@ -2110,7 +2186,9 @@ function stayActivityAt(stay,elapsedMs){
   return activities[(stay.seed+Math.floor(elapsedMs/ACTIVITY_MS))%activities.length];
 }
 function discoverGuest(s,id){
-  if(!s.discovered.includes(id))s.discovered.push(id);
+  if(s.discovered.includes(id))return;
+  s.discovered.push(id);
+  markUnread(s,'notes',id);
 }
 // Called by the individual first-appearance event after its last scene.
 function completeGuestIntroduction(guest,firstService){
@@ -2425,7 +2503,10 @@ function startHotSpringConstruction(){
   state.gold-=SPRING_GOLD;
   for(const {id,amount} of SPRING_MATERIALS){
     state.guestWorld.items[id]-=amount;
-    if(!state.guestWorld.items[id])delete state.guestWorld.items[id];
+    if(!state.guestWorld.items[id]){
+      delete state.guestWorld.items[id];
+      markRead(state,'bag',id);
+    }
   }
   state.hotSpringBuildEnd=state.t+SPRING_BUILD_MS;
   return true;
@@ -2625,6 +2706,7 @@ function restoreStays(s){
   }
 }
 function normalize(s){
+  const savedUnread=s.guestWorld?.unread,savedCatalog=s.guestWorld?.readCatalog;
   RES.forEach(k=>{if(typeof s[k]!=='number'||!isFinite(s[k]))s[k]=0;});
   s.discovered=GUESTS.filter(g=>Array.isArray(s.discovered)&&s.discovered.includes(g.id)).map(g=>g.id);
   s.guestLevels=normalizeGuestLevels(s.guestLevels,MAX_GUEST_LEVEL);
@@ -2668,6 +2750,13 @@ function normalize(s){
   world.discoveredItems=savedKeys(acquired).filter(id=>id!=='gold'&&!(id in Object.prototype));
   if(world.discoveredItems.length)world.bagUnlocked=true;
   world.itemGuide=world.bagUnlocked?(world.itemGuide||'read'):'';
+  // Restore unread flags only for entries the player can actually open. Older collections start read.
+  const available={bag:Object.keys(world.items).filter(id=>id!=='gold'),notes:s.discovered,bonds:s.discovered,relics:Object.keys(world.relics)};
+  for(const [group,ids] of Object.entries(available))world.unread[group]=savedKeys(savedUnread?.[group]).filter(id=>ids.includes(id));
+  for(const group of Object.keys(world.readCatalog)){
+    const ids=catalogIds(s,group);
+    world.readCatalog[group]=Array.isArray(savedCatalog?.[group])?savedKeys(savedCatalog[group]).filter(id=>ids.includes(id)):ids;
+  }
   scheduleBamiDebut(s);
   if(!GUESTS.some(g=>g.id===s.newGuestNotice&&hasMetGuest(s,g)))s.newGuestNotice='';
   restoreDodoringLetter(s);
@@ -2817,6 +2906,20 @@ function tabUnlocked(id){
   if(id==='relic')return state.guestWorld.relicsUnlocked;
   return true;
 }
+function hasUnread(group,id){
+  if(group==='guide')return hasUnread('guests')||hasUnread('items')||hasUnread('recipes');
+  if(group==='guests')return hasUnread('notes',id)||hasUnread('bonds',id);
+  return unreadEntry(state,group==='relic'?'relics':group,id);
+}
+function unreadAttrs(group,id){
+  return hasUnread(group,id)?' data-unread aria-describedby="unread-description"':'';
+}
+function syncUnreadDot(button,unread){
+  if(button.hasAttribute('data-unread')===unread)return;
+  button.toggleAttribute('data-unread',unread);
+  if(unread)button.setAttribute('aria-describedby','unread-description');
+  else button.removeAttribute('aria-describedby');
+}
 function syncTabs(){
   const buttons=$('#tabs').children;
   TABS.forEach(([id,label],index)=>{
@@ -2827,7 +2930,9 @@ function syncTabs(){
     }
     const current=tab===id?'page':'false';
     if(button.getAttribute('aria-current')!==current)button.setAttribute('aria-current',current);
+    syncUnreadDot(button,!locked&&hasUnread(id));
   });
+  syncUnreadDot($('.news-button'),state.guestWorld.readNews!==LATEST_NEWS);
 }
 
 /* ---- pixel sprite: 16x20 grid, gear changes with tier ---- */
@@ -3305,7 +3410,7 @@ function openHotSpring(){
     +duration+'</div>'+content+'</div>');
   $('#layer .inn-close').focus({preventScroll:true});
 }
-const UPDATE_NEWS='<div class="notice-paper" role="region" aria-label="업데이트 내역" tabindex="0"><article><h3>v2.15 · 정원사 해바와 온천</h3>'
+const UPDATE_NEWS='<div class="notice-paper" role="region" aria-label="업데이트 내역" tabindex="0"><article><h3>v'+LATEST_NEWS+' · 정원사 해바와 온천</h3>'
     +'<p>마을 게시판이 완성되면 정원사 해바가 찾아올 수 있어요. 여관을 3레벨로 확장하면 오른쪽에 온천을 지을 수 있어요.</p>'
     +'<p>손님이 처음 경험한 서비스에서 취향을 발견하면 도감에 기록돼요. 자리가 있는 방문 추첨에서 20번 연속 뽑히지 않은 손님은 다음 차례에 우선 방문해요.</p>'
     +'<p>단골이 될수록 친밀도가 올라요. 손님에게서 첫 아이템이나 유물을 받으면 가방이나 유물 메뉴가 열려요.</p></article>'
@@ -3506,17 +3611,25 @@ function guestFieldEntry(g,linkToBook=false){
     +ratingIcons('affinity-heart',hearts,MAX_AFFINITY)+'</div>';
   return '<article class="field-entry" aria-label="'+esc(g.name)+'"><div class="field-portrait">'+evolution+art
     +'</div><div class="field-caption"><h2>'+esc(g.name)+'</h2>'+affinity+'</div>'
-    +(linkToBook?'<button type="button" class="field-open" data-act="book-open" data-id="'+esc(g.id)+'" aria-label="'+esc(g.name)+' 상세 도감 열기"></button>':'')+'</article>';
+    +(linkToBook?'<button type="button" class="field-open" data-act="book-open" data-id="'+esc(g.id)+'" aria-label="'+esc(g.name)+' 상세 도감 열기"'+unreadAttrs('guests',g.id)+'></button>':'')+'</article>';
 }
 function registeredGuests(){return GUESTS.filter(g=>state.discovered.includes(g.id));}
+const compactQuantity=new Intl.NumberFormat('ko-KR',{notation:'compact',maximumSignificantDigits:2});
+function entryCheck(group,id,label){
+  const attrs=unreadAttrs(group,id);
+  if(!attrs&&group!=='bag')return '';
+  return '<button type="button" class="slot-check" data-act="check-entry" data-group="'+group+'" data-id="'+esc(id)
+    +'" aria-label="'+esc(label)+'" title="'+esc(label)+'"'+attrs+'></button>';
+}
 function viewBag(){
   const rewards=GUEST_ADVENTURES.flatMap(route=>Object.values(route.loot||{}).flat());
   const tiles=Object.entries(state.guestWorld.items).filter(([,count])=>count>0).map(([id,count])=>{
     const item=rewards.find(candidate=>candidate.id===id);
     const name=itemName(id,state.guestWorld.itemNames[id]||item?.name),amount=count.toLocaleString('ko-KR');
     const grade=state.guestWorld.itemGrades[id];
+    const quantity=count<10000?amount+'<span class="book-sr">개</span>':'<span aria-hidden="true">'+compactQuantity.format(count)+'</span><span class="book-sr">'+amount+'개</span>';
     return '<div class="bag-stack" title="'+esc(name+(grade?' ('+grade+')':'')+' '+amount+'개')+'">'+rewardLabel(name,id)
-      +'<b class="bag-count">'+amount+'<span class="book-sr">개</span></b></div>';
+      +'<b class="bag-count'+(count>=1000?' long':'')+'">'+quantity+'</b></div>'+entryCheck('bag',id,name+' '+amount+'개');
   });
   return catalogBoard(bookHeading('가방'),tiles.length?'가방 속 아이템':'가방이 비어 있어요.',tiles);
 }
@@ -3524,7 +3637,7 @@ function viewBag(){
 const GUIDE_SECTIONS={
   guests:{name:'손님',icon:'anonymous-guest'},
   items:{name:'아이템',icon:'oakleaf-potion'},
-  recipes:{name:'요리',icon:'wooden-cookbook',entries:[]}
+  recipes:{name:'요리',icon:'wooden-cookbook',entries:RECIPE_CATALOG}
 };
 const BOOKMARKS=[
   {id:'all',short:'전체',label:'전체 손님',icon:'book',color:'#845545'},
@@ -3551,7 +3664,7 @@ function catalogImage(art,alt=''){
   return '<img src="img/guestbook/catalog/'+art+'.webp" alt="'+esc(alt)+'" draggable="false">';
 }
 function guideChoices(){
-  const buttons=Object.entries(GUIDE_SECTIONS).map(([id,section])=>'<button type="button" class="catalog-choice" data-act="guide-open" data-id="'+id+'">'
+  const buttons=Object.entries(GUIDE_SECTIONS).map(([id,section])=>'<button type="button" class="catalog-choice" data-act="guide-open" data-id="'+id+'"'+unreadAttrs(id)+'>'
     +catalogImage(section.icon)+'<span class="catalog-choice-label">'+section.name+bookIcon('right')+'</span></button>');
   return '<nav class="catalog-sheet catalog-choices" aria-label="도감 선택">'+buttons.join('')+'</nav>';
 }
@@ -3579,8 +3692,8 @@ function viewGuide(){
   const heading=section?bookHeading(section.name+' 도감','guide-home','도감 선택으로 돌아가기'):bookHeading('모량여관 도감');
   if(section){
     const tiles=guideSection==='items'
-      ?[...ITEM_CATALOG.values()].filter(item=>state.guestWorld.discoveredItems.includes(item.id)).map(item=>itemIcon(item.id,item.name))
-      :section.entries.map(item=>catalogImage(item.art,item.name));
+      ?[...ITEM_CATALOG.values()].filter(item=>state.guestWorld.discoveredItems.includes(item.id)).map(item=>itemIcon(item.id,item.name)+entryCheck('items',item.id,item.name+' 확인'))
+      :section.entries.map(item=>catalogImage(item.art,item.name)+entryCheck('recipes',item.id,item.name+' 확인'));
     return catalogBoard(heading,section.name+' 그림',tiles);
   }
   return '<section class="guestbook catalog-book" aria-labelledby="book-title">'+heading+bookBinding(guideChoices())+'</section>';
@@ -3716,7 +3829,7 @@ function bookDetailPages(g){
   const pages={notes:'손님 수첩',bonds:'인연 기록'};
   const section=book.section||'notes';
   const tabs=Object.entries(pages).map(([key,label])=>'<button type="button" data-act="book-section" data-id="'+key
-    +'" aria-pressed="'+(section===key)+'">'+bookIcon(key==='notes'?'book':'heart')+label+'</button>').join('');
+    +'" aria-pressed="'+(section===key)+'"'+unreadAttrs(key,g.id)+'>'+bookIcon(key==='notes'?'book':'heart')+label+'</button>').join('');
   const right='<nav class="book-sections" aria-label="손님 기록">'+tabs+'</nav>'
     +(section==='bonds'?bookBonds(g):'<div class="book-intro">'+intro+'</div>'+bookGuestNotes(g));
   return [left,right];
@@ -3742,12 +3855,16 @@ function animateBookTurn(spread,previous,direction){
   turn.animate([{transform:'rotateY(0deg)'},{transform:'rotateY('+(forward?-180:180)+'deg)'}],
     {duration:510,easing:'cubic-bezier(.42,.06,.23,.99)'}).onfinish=()=>{still.remove();turn.remove();};
 }
-function drawBook(direction=0){
+function readBookPage(){
+  if(markRead(state,book.section||'notes',book.guestId)){save(lastTick);syncTabs();}
+}
+function drawBook(direction=0,reading=false){
   const spread=$('.book-spread'),guests=bookGuests();
   const index=Math.max(0,guests.findIndex(g=>g.id===book.guestId)),guest=guests[index];
   if(!guest){closeGuestbook();return;}
   if(direction||guest.id!==book.guestId)book.formStage=null;
   book.guestId=guest.id;
+  if(reading)readBookPage();
   const previous=Array.from(spread.children).slice(0,2);
   const focus=document.activeElement;
   const [left,right]=bookDetailPages(guest);
@@ -3774,6 +3891,7 @@ function drawBook(direction=0){
 function openGuestbook(id){
   if(book||tab!=='guide'||guideSection!=='guests'||!bookGuests(BOOKMARKS[0]).some(g=>g.id===id))return;
   book={mark:BOOKMARKS[0],guestId:id,originScroll:$('#view').scrollTop};
+  readBookPage();
   render();$('#view').scrollTop=0;$('.book-spread').focus({preventScroll:true});
 }
 function closeGuestbook(){
@@ -3786,13 +3904,13 @@ function chooseBookmark(id){
   const mark=BOOKMARKS.find(m=>m.id===id);
   if(!mark||mark===book.mark||!bookGuests(mark).length)return;
   const direction=BOOKMARKS.indexOf(mark)>BOOKMARKS.indexOf(book.mark)?1:-1;
-  book.mark=mark;book.guestId=null;drawBook(direction);
+  book.mark=mark;book.guestId=null;drawBook(direction,true);
 }
 function stepBook(direction){
   if(!book)return;
   const guests=bookGuests(),index=guests.findIndex(g=>g.id===book.guestId);
   const target=guests[index+direction];
-  if(index>=0&&target){book.guestId=target.id;drawBook(direction);}
+  if(index>=0&&target){book.guestId=target.id;drawBook(direction,true);}
 }
 function stepBookForm(direction){
   if(!book)return;
@@ -3825,7 +3943,7 @@ function viewRelic(){
     if(!stars)return '<span class="relic-unfound" aria-label="미획득 유물">???</span>';
     const name=relicName(guest);
     return '<div class="relic-tile" title="'+esc(name+' · '+stars+'성')+'">'+relicArt(guest,stars)
-      +'<strong>'+esc(name)+'</strong>'+relicStars(stars)+'</div>';
+      +'<strong>'+esc(name)+'</strong>'+relicStars(stars)+'</div>'+entryCheck('relics',guest.id,name+' '+stars+'성 확인');
   });
   return catalogBoard(bookHeading('유물'),'손님의 고유 유물',tiles,'relic-collection');
 }
@@ -4060,16 +4178,17 @@ function awayModal(a){
 /* ---- render / tick ---- */
 let tab='inn',lastSig='';
 function sigOf(){
-  if(tab==='bag')return JSON.stringify(state.guestWorld.items);
+  const world=state.guestWorld,unread=world.unread;
+  if(tab==='bag')return JSON.stringify([world.items,unread.bag]);
   if(tab==='inn'){const c=innCost(state.inn);return [state.inn,occupiedRooms(),state.guests.map(g=>g.id).join(','),state.gold>=c.gold,state.wood>=c.wood,state.ore>=c.ore].join('|');}
   if(tab==='quest')return state.inn+'|'+state.parties.map(p=>[p.running,p.members.join(','),p.zone,p.auto,p.last?p.last.t:0].join(':')).join('|');
   if(tab==='guide'){
-    if(guideSection==='items')return 'items/'+JSON.stringify(state.guestWorld.discoveredItems);
-    if(guideSection!=='guests')return 'guide/'+guideSection;
+    if(guideSection==='items'||guideSection==='recipes')return guideSection+'/'+JSON.stringify([catalogIds(state,guideSection),world.readCatalog[guideSection]]);
+    if(guideSection!=='guests')return 'guide/'+guideSection+'/'+hasUnread('guests')+'/'+hasUnread('items')+'/'+hasUnread('recipes');
     const journal=book?state.guestJournals[book.guestId]:null;
-    return JSON.stringify([state.discovered.map(id=>[id,state.guestLevels[id],state.evolution[id],state.affinity[id]]),journal?.known,journal?.recent]);
+    return JSON.stringify([state.discovered.map(id=>[id,state.guestLevels[id],state.evolution[id],state.affinity[id]]),journal?.known,journal?.recent,unread.notes,unread.bonds]);
   }
-  if(tab==='relic')return JSON.stringify(state.guestWorld.relics);
+  if(tab==='relic')return JSON.stringify([world.relics,unread.relics]);
   if(tab==='settings')return 'settings';
   return state.log.length+'|'+(state.log[0]?state.log[0].t:0);
 }
@@ -4408,14 +4527,27 @@ document.addEventListener('click',function(e){
      break;}
    case 'guide-open':openGuideSection(id);break;
    case 'guide-home':closeGuideSection();break;
+   case 'check-entry':{
+     const group=b.dataset.group;
+     if(group==='bag')toast(b.getAttribute('aria-label'));
+     if(markRead(state,group,id)){
+       if(group==='bag')syncUnreadDot(b,false);
+       else{
+         const cell=b.closest('.catalog-slot');
+         b.remove();cell.tabIndex=-1;cell.focus({preventScroll:true});
+       }
+       save(lastTick);syncTabs();lastSig=sigOf();
+     }
+     break;}
    case 'book-open':openGuestbook(id);break;
-   case 'book-section':if(book&&(id==='notes'||id==='bonds')&&id!==book.section){book.section=id;drawBook();}break;
+   case 'book-section':if(book&&(id==='notes'||id==='bonds')){book.section=id;drawBook(0,true);}break;
    case 'book-close':closeGuestbook();break;
    case 'book-mark':chooseBookmark(id);break;
    case 'book-step':stepBook(Number(b.dataset.step));break;
    case 'book-form':stepBookForm(Number(b.dataset.step));break;
    case 'inn-panel':openInnInfo();break;
    case 'update-news':
+     if(state.guestWorld.readNews!==LATEST_NEWS){state.guestWorld.readNews=LATEST_NEWS;save(lastTick);syncTabs();}
      b.focus({preventScroll:true});
      openInfoPanel('update-news-title','업데이트 뉴스',UPDATE_NEWS);
      $('#layer .inn-close').focus({preventScroll:true});
