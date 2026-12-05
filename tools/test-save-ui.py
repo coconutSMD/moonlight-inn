@@ -128,6 +128,95 @@ def check_affinity_notice(browser, public):
     ctx.close()
 
 
+def check_affinity_return(browser, public, *, authored=False, capture=None):
+    ctx = browser.new_context(locale="ko-KR", reduced_motion="reduce", has_touch=not authored, viewport={"width": 1000, "height": 750})
+    ctx.add_init_script("Math.random = () => 0.1")
+    if authored:
+        # Only this browser gets a test scene. Published character stories stay as authored.
+        def with_test_scene(route):
+            response = route.fetch()
+            marker = "{id:'dodoring',number:1,"
+            html = response.text()
+            assert html.count(marker) == 1
+            event = "affinityEvents:{2:{title:'검사용 만남',line:'검사용 대사',item:{id:'pebble',grade:'일반'}}},"
+            route.fulfill(response=response, body=html.replace(marker, marker + event))
+        ctx.route("**/dev/?*", with_test_scene)
+    page = ctx.new_page()
+    now = datetime(2026, 12, 6, 1, tzinfo=timezone.utc)
+    page.clock.install(time=now)
+    page.clock.pause_at(now + timedelta(seconds=1))
+    page.goto(public + "manifest.webmanifest")
+    page.evaluate("""key => localStorage.setItem(key, JSON.stringify({
+        v:1, inn:2, heroes:{}, parties:[], gold:185, lastSeen:Date.now(), openingCue:'', dodoringLetter:'read',
+        nextGuest:3500, discovered:['dodoring','bami','puru'], seen:{도도링:30,바미:1,푸루:1},
+        affinity:{dodoring:1}, guestWorld:{introduced:['dodoring','bami','puru']},
+        affinityNotices:[{guestId:'dodoring',hearts:2,afterVisit:30}],
+        guestJournals:{dodoring:{items:{twig:1},trip:{id:'clean-forest-path',placeId:'clean-forest-path',
+            name:'숲길 청소',rarity:'일반',durationMs:900000,leftMs:0,xp:150,items:{twig:1},itemGrades:{twig:'일반'}}}}
+    }))""", DEV_KEY)
+    page.goto(public + "dev/?t=10:00")
+    notice = page.get_by_role("dialog", name="친밀도가 올랐어요!")
+    def saved():
+        return page.evaluate("key=>JSON.parse(localStorage.getItem(key))", DEV_KEY)
+
+    expect(notice).to_have_count(0)
+    page.clock.run_for(4000)
+    expect(page.locator("[data-arriving]")).to_be_visible()
+    state = saved()
+    assert state["seen"]["도도링"] == 31 and state["affinity"]["dodoring"] == 1
+    assert state["guestWorld"]["items"] == {}
+    expect(notice).to_have_count(0)
+    page.clock.run_for(11000)
+    if authored:
+        scene = page.get_by_role("dialog", name="검사용 만남")
+        expect(scene.get_by_text("검사용 대사")).to_be_visible()
+        expect(notice).to_have_count(0)
+        page.reload()
+        expect(scene).to_be_visible()
+        assert saved()["affinity"]["dodoring"] == 1
+        scene.get_by_role("button", name="다음").press("Enter")
+    expect(notice.get_by_text("31번째 방문")).to_be_visible()
+    expect(notice.get_by_role("img", name="친밀도 2 / 5")).to_be_visible()
+    expect(notice.get_by_text("이제 모험에서 얻은 전리품을 가끔 나눠 줘요.")).to_be_visible()
+    expect(notice.get_by_text("진화", exact=False)).to_have_count(0)
+    items = {"pebble": 1, "twig": 1} if authored else {"twig": 1}
+    assert saved()["affinity"]["dodoring"] == 2 and saved()["guestWorld"]["items"] == items
+    expect(page.locator("#upgrade-guide")).to_be_hidden()
+    confirm = notice.get_by_role("button", name="확인")
+    expect(confirm).to_be_focused()
+    if not authored:
+        expect(confirm).to_have_css("outline-style", "none")
+        page.keyboard.press("Tab")
+        expect(confirm).to_be_focused()
+        expect(confirm).to_have_css("outline-style", "solid")
+        notice.get_by_role("heading", name="친밀도가 올랐어요!").tap()
+        expect(confirm).to_have_css("outline-style", "none")
+    if capture:
+        page.evaluate("document.fonts.ready")
+        page.screenshot(path=capture)
+    if not authored:
+        for width, height in [(1280,800), (844,390), (390,844)]:
+            page.set_viewport_size({"width":width,"height":height})
+            page.clock.run_for(48)
+            assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+            expect(notice.get_by_role("button", name="확인")).to_be_in_viewport()
+    page.reload()
+    expect(notice).to_be_visible()
+    expect(notice.get_by_text("나뭇가지", exact=True)).to_be_visible()
+    assert saved()["guestWorld"]["items"] == items
+    if authored:
+        confirm.press("Enter")
+    else:
+        expect(confirm).to_have_css("outline-style", "none")
+        confirm.tap()
+    expect(page.locator("#upgrade-guide")).to_have_attribute("data-step", "bag")
+    assert saved()["affinityNotices"] == []
+    assert ("affinity:2" in saved()["guestJournals"]["dodoring"]["known"]) == authored
+    page.reload()
+    expect(notice).to_have_count(0)
+    ctx.close()
+
+
 def check_inn_focus(browser, public):
     ctx = browser.new_context(has_touch=True, locale="ko-KR", viewport={"width": 1000, "height": 750})
     page = ctx.new_page()
@@ -373,6 +462,8 @@ if __name__ == "__main__":
         for locks in (True, False):
             check(browser, public, locks=locks)
         check_affinity_notice(browser, public)
+        for authored in (False, True):
+            check_affinity_return(browser, public, authored=authored)
         check_inn_focus(browser, public)
         check_return_and_backup(browser, public)
         check_offline_build_notices(browser, public)
