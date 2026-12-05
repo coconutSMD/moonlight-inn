@@ -2508,10 +2508,11 @@ function snapshot(){
   // A visit starts at admission. The older stats.guests counter advances at checkout.
   const visits=Object.values(state.seen).reduce((total,count)=>total+count,0);
   return {gold:state.gold,food:state.food,wood:state.wood,herb:state.herb,ore:state.ore,
-    adv:state.stats.adv,guests:state.stats.guests,visits,relics:state.relics.length,ms:0};
+    adv:state.stats.adv,guests:state.stats.guests,visits,relics:state.relics.length+Object.keys(state.guestWorld.relics).length,ms:0};
 }
 function advance(ms,offline,walks){
   const before=snapshot();
+  const bagBefore=offline?{...state.guestWorld.items}:null;
   SILENT=!!offline;
   // Stop at the start of a guest scene, including when the next visit is simulated offline.
   if(activeDebut(state))ms=0;
@@ -2535,9 +2536,11 @@ function advance(ms,offline,walks){
   while(left>0&&!activeDebut(state))left-=step(Math.min(stepMs,left),liveWalks);
   SILENT=false;
   const a=snapshot();
+  const itemGains=offline?Object.entries(state.guestWorld.items)
+    .map(([id,count])=>[id,count-(bagBefore[id]??0)]).filter(([,gained])=>gained>0):[];
   return {ms:ms-left,gold:a.gold-before.gold,food:a.food-before.food,wood:a.wood-before.wood,
     herb:a.herb-before.herb,ore:a.ore-before.ore,adv:a.adv-before.adv,guests:a.guests-before.guests,
-    visits:a.visits-before.visits,relics:a.relics-before.relics};
+    visits:a.visits-before.visits,relics:a.relics-before.relics,itemGains};
 }
 function innCost(L){
   if(L===1)return {gold:500,wood:0,ore:0};
@@ -4239,12 +4242,15 @@ function recruitModal(r){
   else{head='이미 최대 각성';sub='대신 골드 +'+fmt(r.refund)+'를 받았어요.';}
   openModal('<div style="--gc:'+gcol(d.g)+';display:flex;flex-direction:column;gap:10px;align-items:center;text-align:center"><div class="mut">'+head+'</div><div class="big-sp">'+heroSprite(r.id)+'</div><h2>'+d.name+'</h2><div class="mut">'+sub+'</div><div class="abil" style="width:100%;text-align:left"><b>'+d.ab.n+'</b><span>'+d.ab.d+'</span></div></div>');
 }
-function awayModal(a){
-  if(!a.visits&&!a.guests&&!a.adv&&!a.gold)return;
+function awayModal(a,elapsedMs){
+  if(a.guests<=0)return;
   if(guideTarget||state.upgradeGuide||state.newGuestNotice||state.dodoringLetter==='unread'||$('#layer').dataset.lesson)return;
-  const lines=[];
-  RES.forEach(k=>{if(a[k]>0)lines.push('<li>'+RES_N[k]+' +'+fmt(a[k])+'</li>');});
-  openSystemDialog('자리를 비운 동안','<p>'+formatElapsedTime(a.ms)+' 동안 여관이 돌아갔어요.</p><ul class="plain">'+lines.join('')+'<li>손님 '+a.visits+'명'+(a.adv?' · 모험 소식 '+a.adv+'건':'')+(a.relics?' · 새 유물 '+a.relics+'개':'')+'</li></ul>');
+  const rewards=RES.filter(k=>a[k]>0).map(k=>RES_N[k]+' +'+fmt(a[k]));
+  for(const [id,count] of a.itemGains)rewards.push(itemName(id,state.guestWorld.itemNames[id])+' +'+fmt(count));
+  if(a.relics>0)rewards.push('새 유물 '+a.relics+'개');
+  if(!rewards.length)return;
+  const summary=formatElapsedTime(elapsedMs)+' · 정산한 손님 '+a.guests+'명'+(a.adv?' · 모험 소식 '+a.adv+'건':'');
+  openSystemDialog('자리를 비운 동안','<p>'+summary+'</p><ul class="plain">'+rewards.map(text=>'<li>'+esc(text)+'</li>').join('')+'</ul>');
 }
 
 /* ---- render / tick ---- */
@@ -4509,7 +4515,7 @@ function tick(fromBackground=false){
     if($('#board-build-title'))closeModal();
     if(!document.hidden)toast('마을 게시판이 완공됐어요!');
   }
-  if(away&&!openingGuest)awayModal(changes);
+  if(away&&!openingGuest)awayModal(changes,dt);
   if(springFinished||boardFinished||walks?.length||state.discovered.length>known||state.guestWorld.waiting.length!==queued||changes.visits||changes.guests||changes.adv||tripFinishes||guideBefore!==state.guestWorld.preferenceGuide){
     save(lastTick);
   }
@@ -5004,7 +5010,7 @@ function resumeSavedGame(){
   else if(state.newGuestNotice)showNewGuestNotice();
   else if(state.upgradeGuide)resumeUpgradeGuide();
   else if(state.dodoringLetter==='unread')showDodoringLetter();
-  else if(away>30000)awayModal(changes);
+  else if(away>30000)awayModal(changes,away);
   showPendingGuide();
 }
 
