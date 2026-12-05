@@ -13,9 +13,9 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
 <!-- The first screen uses these three fonts; start them with the page instead of after the styles. -->
-<link rel="preload" href="fonts/Paperlogy-4Regular.woff2?h=a8e3f1ea" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="fonts/Paperlogy-5Medium.woff2?h=476246ed" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="fonts/heading.woff2?h=3ba5e1cc" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/Paperlogy-4Regular.woff2?h=aed7e242" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/Paperlogy-5Medium.woff2?h=d0bc0e79" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/heading.woff2?h=edf17111" as="font" type="font/woff2" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Jua&display=swap" rel="stylesheet">
@@ -103,11 +103,11 @@ textarea{
 #world .grass{background-position:0 0}
 #world .grass.gust{animation:gust 2.4s steps(24,jump-none) 1}
 @keyframes gust{from{background-position-y:0}to{background-position-y:var(--gend)}}
-@font-face{font-family:SignHeading;src:url(fonts/heading.woff2?h=3ba5e1cc) format('woff2');font-display:swap}
-@font-face{font-family:SignCountdown;src:url(fonts/countdown.woff2?h=075961e1) format('woff2');font-display:swap}
-@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-3Light.woff2?h=da730d63) format('woff2');font-weight:300;font-display:swap}
-@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-4Regular.woff2?h=a8e3f1ea) format('woff2');font-weight:400;font-display:swap}
-@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-5Medium.woff2?h=476246ed) format('woff2');font-weight:500;font-display:swap}
+@font-face{font-family:SignHeading;src:url(fonts/heading.woff2?h=edf17111) format('woff2');font-display:swap}
+@font-face{font-family:SignCountdown;src:url(fonts/countdown.woff2?h=a48fc444) format('woff2');font-display:swap}
+@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-3Light.woff2?h=40478405) format('woff2');font-weight:300;font-display:swap}
+@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-4Regular.woff2?h=aed7e242) format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-5Medium.woff2?h=d0bc0e79) format('woff2');font-weight:500;font-display:swap}
 .build-sign{
   position:absolute;left:618px;top:607px;transform:translate(-50%,-100%);width:9.5em;aspect-ratio:264/167;
   background:url(img/build-sign.webp?h=6266943f) center/contain no-repeat;image-rendering:pixelated;pointer-events:none;
@@ -787,8 +787,8 @@ button.back{width:100%;height:100%}
 .field-open:focus-visible{outline:3px solid #f4c986;outline-offset:2px}
 
 /* Guestbook. The game keeps its own header and navigation around the open book. */
-@font-face{font-family:GuestbookSerif;src:url(fonts/guestbook-serif.woff2?h=da56e463) format('woff2');font-display:swap}
-@font-face{font-family:GuestbookSans;src:url(fonts/guestbook-sans.woff2?h=ff7bb9e0) format('woff2');font-display:swap}
+@font-face{font-family:GuestbookSerif;src:url(fonts/guestbook-serif.woff2?h=24f3f8a4) format('woff2');font-display:swap}
+@font-face{font-family:GuestbookSans;src:url(fonts/guestbook-sans.woff2?h=1e7b6f08) format('woff2');font-display:swap}
 @font-face{font-family:MemomentKkukkukk;src:url(fonts/dodoring-letter.woff2?h=f064e0de) format('woff2');font-display:swap}
 body.page #view.reading{
   --book-grain:url(img/guestbook/paper.webp?h=b3a7c065);
@@ -1541,6 +1541,14 @@ const STAY_ACTIVITIES=[
 ];
 const GUESTS=[
  {id:'dodoring',number:1,name:'도도링',village:'네이처 마을',occupation:'기자',adventureRank:'F',likes:[],dislikes:[],
+  affinityEvents:{2:{title:'우리 여관',cues:[
+    {id:'article-arrive',walk:true,from:'edge',to:'beforeEntrance',dir:'left',maxWalkCycles:4},
+    {id:'article-stop',pose:'arrive',from:'beforeEntrance',to:'entrance',dir:'left',ms:540},
+    {id:'article-draft',at:'entrance',pose:'front',text:'주인님, 오늘 쓴 기사 좀 들어 보세요. ‘모험길 입구에 자리 잡은 우리 여관은…’'},
+    {id:'article-our-inn',at:'entrance',pose:'front',text:'어라? 또 ‘우리 여관’이라고 썼네요.'},
+    {id:'article-investor',at:'entrance',pose:'front',text:'뭐, 저도 초기 투자자잖아요. 이대로 실어도 되죠?'},
+    {id:'article-smile',at:'entrance',pose:'front',mood:'미소',ms:1100}
+  ]}},
   guide:{intro:'용감한 신입 기자.\n자신감과 열정은 이 숲에서 최강이다.',unlock:'여관을 열고 첫 손님 도도링을 만난다.'},
   stayActivities:[
     ...STAY_ACTIVITIES,
@@ -1617,9 +1625,11 @@ const ITEM_CATALOG=new Map([TWIG,PEBBLE,LEAF,LEATHER,BONE,GRAVEL,ROPE].map(item=
 const RECIPE_CATALOG=[];
 // 업데이트 뉴스는 최신 기사가 맨 위. 공개판은 최근 세 개만 남기고 오래된 기사는 지운다.
 const DEV_NEWS=[
-  {v:'1.0',title:'공개판 1.0.1과 같은 시작점',body:[
-    '공개판이 1.0으로 문을 열고 1.0.1에서 숙박부 서명이 더해졌어요. 개발판도 같은 게임에서 1.0으로 다시 시작해요.',
-    '여기부터 쌓이는 개발판 업데이트는 다음 공개판에 함께 들어가요.']},
+  {v:'1.0',id:'dev-p1.0-v1.0',title:'공개판 1.0과 같은 시작점',body:[
+    '공개판이 1.0으로 문을 열었어요. 개발판도 같은 게임에서 1.0으로 다시 시작해요.',
+    '도도링의 첫 친밀도 이야기 ‘우리 여관’이 생겼어요. 31번째 방문에 기사 초안을 읽어 주고, 이야기를 마치면 도감의 인연 기록에서 대사를 다시 볼 수 있어요.',
+    '공개판 1.0.1의 숙박부 서명도 함께 들어 있어요. 튜토리얼이 끝나면 주인장 별명을 적어요.',
+    '여기부터 쌓이는 개발판 업데이트는 다음 공개판 1.1에 함께 들어가요.']},
   {v:'2.18',title:'강담의 방문과 손님 친밀도',body:[
     '강담은 게시판 왼쪽에서 1시간 동안 장사하고, 떠난 뒤 4시간이 지나면 돌아와요. 떠날 때까지 남은 시간은 강담 머리 위에, 돌아올 때까지 남은 시간은 여관 화면 오른쪽에 보여요.',
     '손님이 친밀도 조건을 채우면 그 손님의 다음 방문에 하트가 올라요. 전용 이야기가 있으면 이야기가 끝난 뒤에, 없으면 바로 알림이 떠요. 알림에서 새 혜택과 이번 방문에 받은 선물을 확인할 수 있어요.',
@@ -1653,7 +1663,7 @@ const PUBLIC_NEWS=[
     '앱을 닫아 두어도 최대 6시간까지 여관이 운영돼요. 다른 기기로 옮길 때는 설정의 백업 코드를 쓰세요.']}
 ];
 const NEWS=PUBLIC?PUBLIC_NEWS.slice(0,3):DEV_NEWS;
-const LATEST_NEWS=NEWS[0].v;
+const LATEST_NEWS=NEWS[0].id||NEWS[0].v;
 function itemName(id,recordedName){return recordedName||ITEM_CATALOG.get(id)?.name||RES_N[id]||id;}
 function fAdventure(id,name,rarity,loot){
   return {id,name,rank:'F',rarity,placeId:id,placeName:name,loot};
@@ -2086,7 +2096,7 @@ function settleAwayTime(changes,elapsedMs,receipt=true){
 }
 function resumeAwayBacklog(){
   const {ms,elapsedMs}=state.awayBacklog;
-  if(!ms||activeDebut(state))return false;
+  if(!ms||guestSceneDue())return false;
   state.awayBacklog=awayBacklogFrom();
   settleAwayTime(advance(ms,true),Math.max(ms,elapsedMs));
   return true;
@@ -2387,7 +2397,7 @@ function updateGuestGrowth(s,guest){
 }
 function guestAffinityEvent(guest,hearts){
   const event=guest.affinityEvents?.[hearts];
-  if(event&&(event.title||event.line||event.mood||event.item?.id||event.companion||event.staffRequest))return event;
+  if(event&&(event.cues?.length||event.title||event.line||event.mood||event.item?.id||event.companion||event.staffRequest))return event;
 }
 function recordGuestVisit(guest){
   // A newly authored scene also reaches players who passed its milestone in an older version.
@@ -2402,7 +2412,7 @@ function recordGuestVisit(guest){
   updateGuestGrowth(state,guest);
 }
 function nextAffinityNotice(s){
-  return s.affinityNotices.find(n=>n.shown)||s.affinityNotices.find(n=>{
+  return s.affinityNotices.find(n=>n.cue)||s.affinityNotices.find(n=>n.shown)||s.affinityNotices.find(n=>{
     const guest=GUESTS.find(g=>g.id===n.guestId);
     return guest&&s.seen[guest.name]>n.afterVisit;
   });
@@ -2410,6 +2420,13 @@ function nextAffinityNotice(s){
 function affinityEventFor(guest,notice){
   if(notice&&!notice.shown&&!state.guestJournals[guest.id].known.includes('affinity:'+notice.hearts))
     return guestAffinityEvent(guest,notice.hearts);
+}
+function guestSceneDue(){
+  if(activeDebut(state))return true;
+  return state.affinityNotices.some(notice=>{
+    const guest=GUESTS.find(g=>g.id===notice.guestId);
+    return state.seen[guest.name]>notice.afterVisit&&affinityEventFor(guest,notice)?.cues?.length;
+  });
 }
 function promoteAffinity(guest,notice){
   if(!notice||notice.guestId!==guest.id||!state.affinityNotices.includes(notice)||notice.eventOnly||
@@ -2448,6 +2465,7 @@ function completeAffinityEvent(guest,hearts){
   if(!notice)return;
   const known=state.guestJournals[guest.id].known,key='affinity:'+hearts,event=affinityEventFor(guest,notice);
   if(!event)return;
+  delete notice.cue;
   if(notice.eventOnly)state.affinityNotices.splice(state.affinityNotices.indexOf(notice),1);
   known.push(key);
   markUnread(state,'bonds',guest.id);
@@ -2718,7 +2736,8 @@ function checkIn(guest,service=LODGING_SERVICE,firstVisit=false,walks){
   if(walks){
     const events=milestones.map(n=>affinityEventFor(guest,n)).filter(Boolean);
     const gift=trip?.gift?state.guestWorld.itemNames[trip.gift]:null;
-    walks.push({stay,entering:true,greeting:events.length?(events[0].mood||'미소'):null,...(gift?{gift}:{})});
+    if(!events.some(event=>event.cues?.length))
+      walks.push({stay,entering:true,greeting:events.length?(events[0].mood||'미소'):null,...(gift?{gift}:{})});
     for(const id of new Set(events.map(event=>event.companion).filter(Boolean))){
       const companion=GUESTS.find(g=>g.id===id);
       if(companion&&!hasMetGuest(state,companion))walks.push(companionWalk(companion,true));
@@ -2754,7 +2773,7 @@ function pickVisitor(candidates){
   return pickWeighted(candidates.filter(c=>c.guest.adventureRank===rank),c=>c.guest.lodging.weight);
 }
 function spawnGuest(walks,scheduled=true){
-  if(state.openingCue||activeDebut(state))return false;
+  if(state.openingCue||guestSceneDue())return false;
   if(scheduled)queueReadyReturns(state);
   const candidates=[],reopened=new Set(),waiting=new Map(state.guestWorld.waiting.map(row=>[row.id,row]));
   const roomFree=occupiedRooms()<roomCap();
@@ -2864,7 +2883,7 @@ function finishVisits(walks){
 }
 function fillGuestPlaces(walks){
   if(state.guestWorld.waiting.some(entry=>entry.awaitingSeat))spawnGuest(walks,false);
-  if(activeDebut(state))return;
+  if(guestSceneDue())return;
   for(const stay of state.guests){
     if(stay.wantsService&&!stay.service)startPlannedService(GUESTS.find(guest=>guest.id===stay.characterId),stay);
   }
@@ -2875,8 +2894,8 @@ function advanceGuests(ms,arrivalDue=false,now=state.t,walks){
     finishDueBuildings(state,now);
     finishVisits(walks);
     // At a shared boundary, meet the scheduled visitor before starting an approved extra service.
-    if(!activeDebut(state)&&(ms>0||!arrivalDue))fillGuestPlaces(walks);
-    if(ms<=0||activeDebut(state))return ms;
+    if(!guestSceneDue()&&(ms>0||!arrivalDue))fillGuestPlaces(walks);
+    if(ms<=0||guestSceneDue())return ms;
     let dt=state.buildEnd?Math.min(ms,state.buildEnd-now):ms;
     if(state.boardBuildEnd)dt=Math.min(dt,state.boardBuildEnd-now);
     if(state.hotSpringBuildEnd)dt=Math.min(dt,state.hotSpringBuildEnd-now);
@@ -2907,11 +2926,11 @@ function step(dt,walks){
     if(p.running&&state.t>=p.end)finishParty(p,i);
     if(!p.running&&p.auto)tryStart(p);
   });
-  if(arrivalDue&&!activeDebut(state)){
+  if(arrivalDue&&!guestSceneDue()){
     // A newly added or unlocked destination can serve guests who already left the inn.
     if(GUEST_ADVENTURES.length)for(const guest of GUESTS)startGuestTrip(guest);
     const arrived=spawnGuest(walks);
-    if(!activeDebut(state))fillGuestPlaces(walks);
+    if(!guestSceneDue())fillGuestPlaces(walks);
     state.nextGuest=state.t+spawnInterval()*(arrived?rnd(0.8,1.2):1);
   }
   return dt-unspent;
@@ -2929,7 +2948,7 @@ function advance(ms,offline,walks){
   const requested=ms;
   // Stop at the start of a guest scene, including when the next visit is simulated offline.
   // heldMs reports the time this call left for after the scene.
-  if(activeDebut(state))ms=0;
+  if(guestSceneDue())ms=0;
   else if(state.buildEnd&&((state.inn===1&&awaitsBami(state))||
     (state.inn===MERCHANT.innLevel-1&&!state.guestWorld.merchantGuide))){
     const untilDebut=Math.max(0,state.buildEnd-state.t);
@@ -2940,7 +2959,9 @@ function advance(ms,offline,walks){
   // Existing stays and journeys keep real elapsed time even beyond the inn simulation window.
   if(ms>MAX_OFF){
     const extra=ms-MAX_OFF;
-    const elapsed=extra-advanceGuests(extra);
+    const remaining=advanceGuests(extra);
+    const elapsed=extra-remaining;
+    heldMs+=remaining;
     if(state.buildEnd)state.buildEnd-=elapsed;
     if(state.boardBuildEnd)state.boardBuildEnd-=elapsed;
     if(state.hotSpringBuildEnd)state.hotSpringBuildEnd-=elapsed;
@@ -2949,7 +2970,7 @@ function advance(ms,offline,walks){
   const stepMs=ms>600000?2000:1000;
   const liveWalks=offline?undefined:walks;
   let left=ms;
-  while(left>0&&!activeDebut(state))left-=step(Math.min(stepMs,left),liveWalks);
+  while(left>0&&!guestSceneDue())left-=step(Math.min(stepMs,left),liveWalks);
   heldMs+=left;
   SILENT=false;
   const a=snapshot();
@@ -3128,6 +3149,8 @@ function restoreVisitAffinity(s){
         if(s.seen[guest.name]>afterVisit&&typeof gift?.id==='string'&&gift.id.trim()&&gift.id!=='gold'&&!(gift.id in Object.prototype)&&GUEST_RARITIES.has(gift.grade))
           entry.returnGift={id:gift.id,name:itemName(gift.id,typeof gift.name==='string'?gift.name:''),grade:gift.grade};
       }
+      if(!entry.shown&&s.seen[guest.name]>afterVisit&&!s.guestJournals[guest.id].known.includes('affinity:'+hearts)
+        &&guestAffinityEvent(guest,hearts)?.cues?.some(c=>c.id===notice.cue))entry.cue=notice.cue;
       s.affinityNotices.push(entry);
     }
   }
@@ -3398,7 +3421,7 @@ const WORLD={"phases":{"dawn":{"bg":"img/sky/dawn/bg.webp?h=bd87ecd8","top":"#10
 // ===== ASSET HASH START =====
 // tools/prep-assets.py 가 만든 값. 손으로 고치지 말고 도구를 다시 돌린다.
 const ASSET_HASH={"img/items/bone.webp":"229e396b","img/items/gravel.webp":"be6cafaa","img/items/leaf.webp":"2dc55012","img/items/leather.webp":"83e3d5c2","img/items/pebble.webp":"bb421cfb","img/items/rope.webp":"d5efab0c","img/items/twig.webp":"90b243ce","img/guestbook/catalog/anonymous-guest.webp":"5697e2fe","img/guestbook/catalog/bag.webp":"5ce37547","img/guestbook/catalog/chest.webp":"82af622d","img/guestbook/catalog/mushroom-soup.webp":"9d455d96","img/guestbook/catalog/oakleaf-potion.webp":"5baa3213","img/guestbook/catalog/wooden-cookbook.webp":"bd7a9b3b","img/tutorial/bag-items.webp":"c3bcd972","img/tutorial/bathing.webp":"cdc91759","img/tutorial/guest-cards.webp":"0db8839f","img/tutorial/item-sale.webp":"605a5d5c","img/tutorial/merchant-level.webp":"0e8a9c8c","img/tutorial/merchant-loot.webp":"37206ff0","img/tutorial/merchant-shelf.webp":"14a689da","img/tutorial/merchant-visit.webp":"119f0df1","img/tutorial/return-gift.webp":"7e9337f1","img/tutorial/spring-hours.webp":"d473d2b6","img/tutorial/walking.webp":"78d61a86"};
-const BUILD='bfca3b6b57fd';
+const BUILD='ce047a6eea50';
 // ===== ASSET HASH END =====
 // Every picture and font address carries a fingerprint of the file, so a changed file is fetched
 // at once and an unchanged one stays cached. Addresses written in this file are stamped by the tool;
@@ -3642,7 +3665,11 @@ function updateSites(){
   updateSite(W.board,W.boardSign,level>=2,'마을 게시판',state.boardBuilt,state.boardBuildEnd,BOARD_BUILD_MS);
   updateSite(W.spring,W.springSign,level>=3,'온천',state.hotSpringLevel,state.hotSpringBuildEnd,SPRING_BUILD_MS);
 }
-function sceneInnLevel(){return openingGuest==='dodoring'?1:openingGuest==='bami'?2:state.inn;}
+function sceneInnLevel(){
+  if(openingGuest==='dodoring'&&state.openingCue)return 1;
+  if(openingGuest==='bami'&&state.bamiCue)return 2;
+  return state.inn;
+}
 function setInnArt(){
   if(!W)return;
   const level=sceneInnLevel(),k=level+(INN_ART[level]?'':'-'+occupiedRooms());
@@ -4511,8 +4538,8 @@ function bookBonds(guest){
   const milestones=seenEvents.map(([hearts,event])=>{
     const details=eventDetails(event);
     const title=event.title||event.line;
-    const line=event.title&&event.line?'<small>'+esc(event.line)+'</small>':'';
-    const entry=(title?esc(title):'')+line+(details?'<small>'+details+'</small>':'');
+    const lines=event.cues?event.cues.filter(c=>c.text).map(c=>c.text):event.title&&event.line?[event.line]:[];
+    const entry=(title?esc(title):'')+lines.map(line=>'<small>'+esc(line)+'</small>').join('')+(details?'<small>'+details+'</small>':'');
     return row('<span class="bond-heart">♥</span> '+esc(hearts),entry);
   });
   return '<dl class="book-facts">'+facts+'</dl><section class="book-bond-events"><h3>친밀도 이벤트</h3><dl class="book-facts">'+milestones.join('')+'</dl></section>';
@@ -4802,7 +4829,7 @@ function showPendingGuide(){
   if(guideTarget||!$('#layer').hidden||document.hidden||openingGuest||state.openingCue||activeDebut(state)||
     state.buildNotices.length||state.newGuestNotice||state.upgradeGuide||state.dodoringLetter==='unread')return;
   showAffinityNotice();
-  if(!$('#layer').hidden)return;
+  if(openingGuest||!$('#layer').hidden)return;
   const world=state.guestWorld;
   if(world.itemGuide==='bag'){
     if(tab==='inn'&&guestWalks.some(w=>w.entering&&w.gift))return;
@@ -4841,8 +4868,10 @@ function showAffinityNotice(notice=nextAffinityNotice(state)){
   const guest=GUESTS.find(g=>g.id===notice.guestId),hearts=notice.hearts;
   const event=affinityEventFor(guest,notice);
   if(!notice.shown&&guestWalks.some(w=>w.entering&&(w.characterId===guest.id||w.characterId===event?.companion)))return;
+  if(event?.cues?.length){beginOpening(false,notice);return;}
   if(!event){
     if(!promoteAffinity(guest,notice))return;
+    resumeAwayBacklog();
     save(lastTick);
     if(sigOf()!==lastSig)render();else syncTabs();
   }
@@ -4944,6 +4973,8 @@ function awayModal(a){
 function presentGameEvents(celebrateInn=false){
   if(openingGuest||sessionParked||document.hidden||guideTarget)return;
   const layer=$('#layer');
+  const interrupted=state.affinityNotices.find(n=>n.cue);
+  if(layer.hidden&&interrupted){showAffinityNotice(interrupted);return;}
   if(state.buildNotices.length){
     // Building panels can yield immediately. The player's open stories and guides keep their place.
     if(layer.hidden||layer.querySelector('#inn-panel-title,#board-build-title,#spring-panel-title,.away-stats')){
@@ -5069,7 +5100,7 @@ function updateDyn(){
 // Wind: every GUST_EVERY ms the grass plays one gust; it rests on the still first frame in between.
 const GUST_EVERY=7000;
 function gust(){
-  if(document.hidden||activeDebut(state)||reducedCharacterMotion.matches)return;
+  if(document.hidden||openingAffinity||activeDebut(state)||reducedCharacterMotion.matches)return;
   const g=W&&W.grass;if(!g)return;
   g.classList.remove('gust');void g.offsetWidth;g.classList.add('gust');
 }
@@ -5243,7 +5274,7 @@ let lastTick=Date.now(),ticks=0;
 function tick(fromBackground=false){
   if(!state||!ownsSession)return;
   const now=Date.now(),dt=now-lastTick;lastTick=now;
-  if(openingGuest&&activeDebut(state))return;
+  if(openingGuest&&(openingAffinity||activeDebut(state)))return;
   const innBefore=state.inn,noticeCount=state.buildNotices.length,receipt=state.awayReceipt;
   const debutBefore=activeDebut(state);
   const known=state.discovered.length,queued=state.guestWorld.waiting.length,guideBefore=state.guestWorld.preferenceGuide;
@@ -5506,7 +5537,9 @@ openingSkip.hidden=PUBLIC;
 function askSkipOpening(){
   if(!openingGuest||!skipConfirm.hidden)return;
   cancelAnimationFrame(openingFrame);openingLast=null;
-  $('#skip-confirm-copy').textContent=openingGuest==='dodoring'?'튜토리얼은 다시 볼 수 없어요.':'첫 만남 장면은 다시 볼 수 없어요.';
+  const copy=$('#skip-confirm-copy');
+  copy.parentElement.hidden=Boolean(openingAffinity);
+  copy.textContent=openingAffinity?'':openingGuest==='dodoring'?'튜토리얼은 다시 볼 수 없어요.':'첫 만남 장면은 다시 볼 수 없어요.';
   $('#opening').inert=true;$('#layer').inert=true;
   skipConfirm.hidden=false;
   skipConfirm.querySelector('[data-skip="cancel"].register-button').focus({preventScroll:true});
@@ -5600,13 +5633,13 @@ const DODORING_CUES=[
   {id:'business-card',text:'아, 제 소개가 늦었네요. 네이처 마을에서 온 기자 도도링입니다. 제 명함이에요!',pose:'front'},
   ...DODORING_CARD_CUES
 ];
-let openingGuest=null,openingIndex=0,cueElapsed=0,openingFrame=0,openingLast=null;
+let openingGuest=null,openingAffinity=null,openingIndex=0,cueElapsed=0,openingFrame=0,openingLast=null;
 let openingLayout=null,walkCycles=0,cueDuration=0;
 let openingCues=DODORING_CUES,openingArt=WORLD.guests.dodoring;
 const crossingCue=DODORING_CUES.findIndex(c=>c.id==='cross');
 const reducedCharacterMotion=matchMedia('(prefers-reduced-motion: reduce)');
 function atOpeningCard(){return openingCues[openingIndex].id==='card';}
-function updateSkyClock(){if(!activeDebut(state))applySky(nowMinute());}
+function updateSkyClock(){if(!openingAffinity&&!activeDebut(state))applySky(nowMinute());}
 
 function placeOpening(vw,vh,s,entrance,boardCenter,springCenter,merchant){
   const size=Math.max(32,Math.min(vw*.17,120*s));
@@ -5717,7 +5750,8 @@ function setOpeningCue(index){
     handoff.innerHTML=guestFieldEntry(guest);
   }
   if(cue.register)discoverGuest(state,openingGuest);
-  state[openingGuest==='dodoring'?'openingCue':openingGuest+'Cue']=cue.id;
+  if(openingAffinity)openingAffinity.cue=cue.id;
+  else state[openingGuest==='dodoring'?'openingCue':openingGuest+'Cue']=cue.id;
   save();
   if(atOpeningCard()){showOpeningCard(cue.register);return;}
   el.hidden=false;
@@ -5757,34 +5791,42 @@ function showOpeningCard(register){
   sheet.append(openingSkip);
   (skipFocused?openingSkip:close).focus({preventScroll:true});
 }
-function beginOpening(animateCamera=false){
+function beginOpening(animateCamera=false,affinity=null){
   cancelAnimationFrame(guestWalkFrame);guestWalkFrame=0;
   guestWalkPausedAt=performance.now();
   if(guideTarget)pointGuideAt(null);
   closeModal();
   const debut=!state.openingCue&&activeDebut(state);
-  openingGuest=debut||'dodoring';
-  openingSkip.textContent=debut?'장면 건너뛰기':'튜토리얼 건너뛰기';
-  openingCues=DEBUT_CUES[openingGuest]||DODORING_CUES;openingArt=WORLD.guests[openingGuest];
+  openingAffinity=affinity;
+  openingGuest=affinity?.guestId||debut||'dodoring';
+  openingSkip.textContent=affinity||debut?'장면 건너뛰기':'튜토리얼 건너뛰기';
   openingIndex=0;
   const guest=openingGuest===MERCHANT.id?MERCHANT:GUESTS.find(g=>g.id===openingGuest),el=$('#opening');
-  el.setAttribute('aria-label',debut?guest.name+(openingGuest===MERCHANT.id?'과의':'와의')+' 첫 만남':'도도링과의 첫 만남');
+  openingCues=affinity?affinityEventFor(guest,affinity).cues:DEBUT_CUES[openingGuest]||DODORING_CUES;
+  openingArt=WORLD.guests[openingGuest];
+  el.setAttribute('aria-label',affinity?guest.name+'의 친밀도 이야기':debut?guest.name+(openingGuest===MERCHANT.id?'과의':'와의')+' 첫 만남':'도도링과의 첫 만남');
   el.querySelector('.opening-name').textContent=guest.name;
   document.body.classList.add('in-opening');
-  document.body.classList.toggle('in-guest-debut',Boolean(debut));
+  document.body.classList.toggle('in-guest-debut',Boolean(affinity||debut));
   $('#app').inert=true;$('#world').inert=true;
   setInnArt();placeCamera(animateCamera);
   el.style.setProperty('--actor-light',W.grass.style.filter);
   for(const a of Object.values(openingArt)){
     for(const path of [a.src,a.left,a.right].filter(Boolean)){const im=new Image();im.src=path;}
   }
-  const savedCue=debut?state[debut+'Cue']:state.openingCue;
+  const savedCue=affinity?affinity.cue:debut?state[debut+'Cue']:state.openingCue;
   setOpeningCue(Math.max(0,openingCues.findIndex(c=>c.id===savedCue)));
 }
 function endOpening(){
   if(!openingGuest)return;
   cancelAnimationFrame(openingFrame);
-  if(openingGuest!=='dodoring'){
+  const affinity=openingAffinity;
+  let companion;
+  if(affinity){
+    lastTick=Date.now();
+    companion=completeAffinityEvent(GUESTS.find(g=>g.id===affinity.guestId),affinity.hearts);
+    if(affinity.eventOnly)resumeAwayBacklog();
+  }else if(openingGuest!=='dodoring'){
     lastTick=Date.now();
     finishGuestDebut(openingGuest);
     resumeAwayBacklog();
@@ -5794,7 +5836,7 @@ function endOpening(){
     state.nextGuest=state.t+spawnInterval();
     scheduleBamiDebut(state);
   }
-  openingGuest=null;
+  openingGuest=null;openingAffinity=null;
   const pausedFor=performance.now()-guestWalkPausedAt;
   for(const walk of guestWalks)walk.start+=pausedFor;
   if(!$('#layer').hidden)closeModal();
@@ -5803,8 +5845,9 @@ function endOpening(){
   $('#world').inert=false;$('#app').inert=false;
   setTab('inn');placeCamera(false);updateSkyClock();
   $('#tabs [aria-current="page"]').focus({preventScroll:true});
-  presentGameEvents();
-  playGuestWalks();
+  if(affinity&&!affinity.eventOnly)showAffinityNotice(affinity);
+  else presentGameEvents();
+  playGuestWalks(companion?[companionWalk(companion,false)]:[]);
 }
 function openingInput(e){
   if(!openingGuest||atOpeningCard()||e.target===openingSkip||!skipConfirm.hidden)return;
@@ -5854,7 +5897,7 @@ function parkSession(){
   leaveSession();
   if(sessionParked)return;
   sessionParked=true;
-  cancelAnimationFrame(openingFrame);openingGuest=null;
+  cancelAnimationFrame(openingFrame);openingGuest=null;openingAffinity=null;
   $('#opening').hidden=true;document.body.classList.remove('in-opening','in-guest-debut');
   pointGuideAt(null);
   const layer=$('#layer');

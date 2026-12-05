@@ -15,6 +15,10 @@ class QuietServer(SimpleHTTPRequestHandler):
         pass
 
 
+def asset_url(path):
+    return re.compile("^" + re.escape(path) + r"\?h=[0-9a-f]{8}$")
+
+
 def check_touch_interactions(page):
     text = page.locator(".book-intro p").first
     text.scroll_into_view_if_needed()
@@ -88,7 +92,7 @@ def check(browser, url):
     stock.update(twig=3, leaf=2)
     page.evaluate("""items => localStorage.setItem('moonlight-inn-v1', JSON.stringify({
         v:1, inn:2, gold:300, heroes:{}, parties:[], lastSeen:Date.now(), openingCue:'',
-        discovered:['dodoring','bami'], guestWorld:{introduced:['dodoring','bami'],items},
+        discovered:['dodoring','bami'], guestWorld:{introduced:['dodoring','bami'],items,readNews:'1.0'},
         boardBuilt:true, dodoringLetter:'read', nextGuest:1e9
     }))""", stock)
     page.goto(url + "dev/")
@@ -100,7 +104,7 @@ def check(browser, url):
     for item, name in materials.items():
         stack = page.locator(".bag-stack").filter(has_text=name)
         expect(stack).to_have_text(f"{name}{stock[item]}개")
-        expect(stack.locator("img")).to_have_attribute("src", f"img/items/{item}.webp")
+        expect(stack.locator("img")).to_have_attribute("src", asset_url(f"img/items/{item}.webp"))
     page.set_viewport_size({"width": 320, "height": 568})
     assert page.locator(".bag-stack .book-reward-label").evaluate_all(
         "names => names.every(name => name.scrollWidth <= name.clientWidth + 1)")
@@ -111,7 +115,7 @@ def check(browser, url):
         expect(page.locator(".catalog-slot img")).to_have_count(count)
         if label == "아이템":
             for item, name in materials.items():
-                expect(page.get_by_role("img", name=name, exact=True)).to_have_attribute("src", f"img/items/{item}.webp")
+                expect(page.get_by_role("img", name=name, exact=True)).to_have_attribute("src", asset_url(f"img/items/{item}.webp"))
         expect(page.locator(".catalog-grid")).to_have_text("")
         page.get_by_role("button", name="도감 선택으로 돌아가기").tap()
     guests = page.get_by_role("button", name="손님", exact=True)
@@ -202,7 +206,8 @@ def check(browser, url):
     dialog = page.get_by_role("dialog", name="업데이트 뉴스", exact=True)
     expect(dialog.get_by_role("button", name="게시판으로 돌아가기")).to_have_count(0)
     paper = dialog.get_by_role("region", name="업데이트 내역")
-    for release in ["v2.18 · 강담의 방문과 손님 친밀도", "v2.17 · 4레벨 여관과 방랑 상인 강담", "v2.16 · 푸루와 도르의 첫 방문",
+    expect(paper.get_by_text("첫 친밀도 이야기", exact=False)).to_be_visible()
+    for release in ["v1.0 · 공개판 1.0과 같은 시작점", "v2.18 · 강담의 방문과 손님 친밀도", "v2.17 · 4레벨 여관과 방랑 상인 강담", "v2.16 · 푸루와 도르의 첫 방문",
                     "v2.15 · 정원사 해바와 온천", "v2.12 · 가방과 모험 기록"]:
         expect(paper.get_by_role("heading", name=release, exact=True)).to_have_count(1)
     paper.press("Control+End")
@@ -312,7 +317,7 @@ def check_haeba_debut(browser, url):
     expect(scene).to_be_hidden()
     completed.get_by_role("button", name="확인").tap()
     expect(scene).to_be_visible()
-    expect(scene.locator(".guest-sprite")).to_have_attribute("data-sheet", "img/guests/haeba/side-left.webp")
+    expect(scene.locator(".guest-sprite")).to_have_attribute("data-sheet", asset_url("img/guests/haeba/side-left.webp"))
     for _ in range(35):
         if speech.is_visible():
             break
@@ -337,7 +342,7 @@ def check_haeba_debut(browser, url):
     expect(line).to_have_text("아주 예쁜 꽃으로 골라 드릴게요.")
     speech.tap()
     page.clock.run_for(850)
-    expect(scene.locator(".guest-sprite")).to_have_attribute("data-sheet", "img/guests/haeba/side-right.webp")
+    expect(scene.locator(".guest-sprite")).to_have_attribute("data-sheet", asset_url("img/guests/haeba/side-right.webp"))
     assert page.evaluate("!JSON.parse(localStorage.getItem('moonlight-inn-v1')).discovered.includes('haeba')")
     for _ in range(35):
         if not scene.is_visible():
@@ -383,6 +388,7 @@ def check_puru_debut(browser, url):
     expect(page.get_by_role("region", name="바미와의 첫 만남")).to_be_visible()
     expect(scene).to_be_hidden()
     page.get_by_role("button", name="장면 건너뛰기", exact=True).tap()
+    page.get_by_role("alertdialog").get_by_role("button", name="건너뛰기", exact=True).tap()
     page.clock.run_for(6000)
     expect(notice.get_by_role("heading", name="바미", exact=True)).to_be_visible()
     notice.get_by_role("button", name="확인").tap()
@@ -391,7 +397,7 @@ def check_puru_debut(browser, url):
     assert actor.bounding_box()["x"] >= 1000
     speech.tap()
     page.clock.run_for(1500)
-    expect(actor.locator(".guest-sprite")).to_have_attribute("data-sheet", "img/guests/puru/side-left.webp")
+    expect(actor.locator(".guest-sprite")).to_have_attribute("data-sheet", asset_url("img/guests/puru/side-left.webp"))
     first_x = actor.bounding_box()["x"]
     page.clock.run_for(500)
     assert actor.bounding_box()["x"] < first_x
@@ -420,7 +426,7 @@ def check_puru_debut(browser, url):
     page.set_viewport_size({"width":1000,"height":750})
     speech.tap()
     page.clock.run_for(900)
-    expect(actor.locator(".guest-sprite")).to_have_attribute("data-sheet", "img/guests/puru/side-left.webp")
+    expect(actor.locator(".guest-sprite")).to_have_attribute("data-sheet", asset_url("img/guests/puru/side-left.webp"))
     page.clock.run_for(6000)
     expect(notice.get_by_role("heading", name="푸루", exact=True)).to_be_visible()
     notice.get_by_role("button", name="확인").tap()
@@ -474,7 +480,7 @@ def check_dor_debut(browser, url, captures=None):
     expect(scene).to_be_hidden()
     page.get_by_role("dialog", name="여관 3레벨 업그레이드 완료!").get_by_role("button", name="확인").tap()
     page.clock.run_for(500)
-    expect(sprite).to_have_attribute("data-sheet", "img/guests/dor/side-left.webp")
+    expect(sprite).to_have_attribute("data-sheet", asset_url("img/guests/dor/side-left.webp"))
     entry_x = actor.bounding_box()["x"]
     page.clock.run_for(400)
     assert actor.bounding_box()["x"] < entry_x
@@ -500,7 +506,7 @@ def check_dor_debut(browser, url, captures=None):
         page.screenshot(path=captures / "moryang-dor-first-meeting.png")
     speech.tap()
     page.clock.run_for(800)
-    expect(sprite).to_have_attribute("data-sheet", "img/guests/dor/front.webp")
+    expect(sprite).to_have_attribute("data-sheet", asset_url("img/guests/dor/front.webp"))
     for text in ["정말 고맙군.", "이런 길목엔 쉬어 갈 데가 하나쯤 있어야지.", "앞으로 잘 부탁하네."]:
         expect(line).to_have_text(text)
         speech.tap()
@@ -527,7 +533,7 @@ def check_dor_debut(browser, url, captures=None):
     expect(line).to_have_text("필요한 데 쓰게. 또 들르겠네.")
     speech.tap()
     page.clock.run_for(750)
-    expect(sprite).to_have_attribute("data-sheet", "img/guests/dor/side-right.webp")
+    expect(sprite).to_have_attribute("data-sheet", asset_url("img/guests/dor/side-right.webp"))
     exit_x = actor.bounding_box()["x"]
     page.clock.run_for(300)
     assert actor.bounding_box()["x"] > exit_x
@@ -615,7 +621,7 @@ def check_first_item(browser, url):
         v:1, inn:2, gold:165, heroes:{}, parties:[], lastSeen:Date.now(), openingCue:'',
         nextGuest:3500, dodoringLetter:'read', seen:{도도링:31,바미:1,푸루:1}, affinity:{dodoring:2}, affinityNotices:[],
         discovered:['dodoring','bami','puru'], guestWorld:{introduced:['dodoring','bami','puru']},
-        guestJournals:{dodoring:{items:{twig:1},trip:{id:'clean-forest-path',placeId:'clean-forest-path',
+        guestJournals:{dodoring:{known:['affinity:2'],items:{twig:1},trip:{id:'clean-forest-path',placeId:'clean-forest-path',
             name:'숲길 청소',rarity:'일반',durationMs:900000,leftMs:0,xp:150,items:{twig:1},
             itemNames:{twig:'나뭇가지'},itemGrades:{twig:'일반'}}}}
     }))""", key)
@@ -654,7 +660,7 @@ def check_first_item(browser, url):
     bag.tap()
     expect(bag).to_have_attribute("aria-current", "page")
     expect(page.locator(".bag-stack")).to_have_text("나뭇가지1개")
-    expect(page.locator(".bag-stack img")).to_have_attribute("src", "img/items/twig.webp")
+    expect(page.locator(".bag-stack img")).to_have_attribute("src", asset_url("img/items/twig.webp"))
     expect(guide.locator("figure")).to_have_count(2)
     expect(guide).to_contain_text("가끔 아이템을 나눠 줘요!")
     expect(guide).to_contain_text("업그레이드 재료로 쓸 수 있어요!")
@@ -686,7 +692,7 @@ def check_first_item(browser, url):
     expect(page.get_by_role("button", name="요리", exact=True)).not_to_have_attribute("data-unread", "")
     items.tap()
     expect(page.locator(".catalog-slot img")).to_have_count(1)
-    expect(page.get_by_role("img", name="나뭇가지")).to_have_attribute("src", "img/items/twig.webp")
+    expect(page.get_by_role("img", name="나뭇가지")).to_have_attribute("src", asset_url("img/items/twig.webp"))
     page.get_by_role("button", name="나뭇가지 확인").tap()
     page.get_by_role("button", name="도감 선택으로 돌아가기").tap()
     expect(items).not_to_have_attribute("data-unread", "")
@@ -696,7 +702,7 @@ def check_first_item(browser, url):
     page.get_by_role("button", name="도도링 상세 도감 열기").tap()
     expect(book_tab).not_to_have_attribute("data-unread", "")
     for row in [".book-trip-result", ".book-trip-gift"]:
-        expect(page.locator(row + " img")).to_have_attribute("src", "img/items/twig.webp")
+        expect(page.locator(row + " img")).to_have_attribute("src", asset_url("img/items/twig.webp"))
     page.reload()
     bag.tap()
     expect(page.locator("#tabs [data-unread]")).to_have_count(0)
@@ -794,7 +800,7 @@ def check_hot_spring(browser, url):
     for cost in ("돌멩이 2개", "나뭇가지 2개", "골드 700"):
         expect(build).to_contain_text(cost)
     for item in ["pebble", "twig"]:
-        expect(build.locator(f'[data-need="{item}"] img')).to_have_attribute("src", f"img/items/{item}.webp")
+        expect(build.locator(f'[data-need="{item}"] img')).to_have_attribute("src", asset_url(f"img/items/{item}.webp"))
     build.tap()
     expect(spring).to_have_accessible_name("온천 공사 중")
     expect(page.locator("#spring-countdown")).to_contain_text("30분")
@@ -806,7 +812,7 @@ def check_hot_spring(browser, url):
     page.get_by_role("button", name="아이템", exact=True).tap()
     expect(page.locator(".catalog-slot img")).to_have_count(2)
     for name, item in [("나뭇가지", "twig"), ("돌멩이", "pebble")]:
-        expect(page.get_by_role("img", name=name)).to_have_attribute("src", f"img/items/{item}.webp")
+        expect(page.get_by_role("img", name=name)).to_have_attribute("src", asset_url(f"img/items/{item}.webp"))
     page.locator('[data-tab=inn]').tap()
     spring.tap()
     expect(panel.locator("#spring-panel-time")).to_have_text("15분")
@@ -823,7 +829,7 @@ def check_hot_spring(browser, url):
     expect(page.locator(".guest-walk[data-arriving]")).to_have_count(1)
     page.clock.run_for(14000)
     bather = spring.locator(".guest-sprite")
-    expect(bather).to_have_attribute("data-sheet", "img/hot-spring/soak-haeba.webp")
+    expect(bather).to_have_attribute("data-sheet", asset_url("img/hot-spring/soak-haeba.webp"))
     expect(page.locator(".room-count")).to_contain_text("0 / 3")
     expect(page.locator(".activity-label")).to_have_text("온천욕 중")
     expect(spring.locator(".mood-bubble")).to_have_attribute("aria-label","해바 · 불만")
@@ -842,7 +848,7 @@ def check_hot_spring(browser, url):
                 && g.left>=s.left && g.right<=s.right+1 && document.body.scrollWidth<=innerWidth;
         }""")
     page.reload()
-    expect(bather).to_have_attribute("data-sheet", "img/hot-spring/soak-haeba.webp")
+    expect(bather).to_have_attribute("data-sheet", asset_url("img/hot-spring/soak-haeba.webp"))
     saved = page.evaluate("JSON.parse(localStorage.getItem('moonlight-inn-v1'))")
     assert saved["gold"] == 0 and saved["guestWorld"]["items"] == {} and saved["hotSpringLevel"] == 1
     stay = next(guest for guest in saved["guests"] if guest["characterId"] == "haeba")
@@ -975,6 +981,7 @@ def check_merchant(browser, url):
     expect(shop.locator("[data-wallet]")).to_have_text("1,000")
     expect(meter).to_have_attribute("aria-valuenow", "8")
     buy.tap()
+    shop.get_by_role("alertdialog").get_by_role("button", name="구매", exact=True).tap()
     expect(shop.locator("[data-wallet]")).to_have_text("500")
     expect(meter).to_have_attribute("aria-valuenow", "9")
     expect(offers.first).to_contain_text("품절")
@@ -987,6 +994,7 @@ def check_merchant(browser, url):
     expect(shop.locator("[data-merchant-xp]")).to_have_text("9 / 10")
     offers.nth(1).tap()
     buy.tap()
+    shop.get_by_role("alertdialog").get_by_role("button", name="구매", exact=True).tap()
     expect(shop.locator("[data-merchant-level]")).to_have_text("Lv. 2")
     expect(meter).to_have_attribute("aria-valuenow", "10")
     expect(shop.locator(".merchant-offer[data-sold]")).to_have_count(2)
