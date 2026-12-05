@@ -13,7 +13,7 @@ math.random = () => { draws++; return queuedRolls.length ? queuedRolls.shift() :
 const game = new Function('Math', logic + `
   return { MERCHANT, MERCHANT_LEVELS, roomRate, roomCap, merchantLevel, merchantGoods, merchantSchedule, stockMerchant, buyMerchantBundle, GUESTS, GUEST_ADVENTURES, GUEST_ADVENTURE_RULES, GUEST_VISIT_RANK_WEIGHTS, GUEST_LEVEL_COSTS, INN_SERVICES, LODGING_SERVICE, HOT_SPRING, startHotSpringConstruction, formatTripReport, ATLAS_PLACES, visibleAtlasPlaces,
     checkIn, spawnGuest, extraServiceChance, serviceMood, completeGuestIntroduction, startGuestTrip, occupiedRooms, upgradeInn, startBoardConstruction, DODORING_CARD_CUES, BAMI_CUES, HAEBA_CUES, PURU_CUES, DOR_CUES, giveDorMaterials, finishGuestDebut, advance, formatElapsedTime, formatTripTime, activitiesFor, stayActivityAt,
-    nextAffinityNotice, GUEST_AFFINITY, GIFT_GRADE_WEIGHTS, GUEST_RARITIES, chooseTripGift, givePlayerItem, completeAffinityEvent, discoverPreference, updateGuestGrowth,
+    nextAffinityNotice, promoteAffinity, dismissAffinityNotice, GUEST_AFFINITY, GIFT_GRADE_WEIGHTS, GUEST_RARITIES, chooseTripGift, givePlayerItem, completeAffinityEvent, discoverPreference, updateGuestGrowth,
     unreadEntry, markRead, ITEM_CATALOG, RECIPE_CATALOG,
     classifyReturns() { queueReadyReturns(state); },
     start() { state = newState(); return state; },
@@ -2052,7 +2052,7 @@ game.advance(reserved.guests[0].left,true);
 assert.deepEqual([reserved.gold,reserved.stats.earned,reserved.food],[17,17,20]);
 console.log('개발판 숙박 선택·대기·고정 시간·단계별 서비스 확률·취향·요금 검사 통과');
 
-// A heart is earned on admission. Its greeting belongs to this guest's next visit.
+// Booking or a day visit qualifies the guest. Only this guest's next arrival can promote them.
 for (const [visits, hearts, level, stars] of [[30, 2, 40, 2], [50, 3, 50, 2], [70, 4, 70, 3]]) {
   let s = hotel();
   s.seen[dodoring.name] = visits - 1;
@@ -2063,8 +2063,9 @@ for (const [visits, hearts, level, stars] of [[30, 2, 40, 2], [50, 3, 50, 2], [7
   const stay = visits === 50 ? lodge(s, dodoring, 0, 0, 0, .99) : dayVisit(s, dodoring, service, 0);
   const milestone = {guestId: dodoring.id, hearts, afterVisit: visits};
   assert.equal(s.seen[dodoring.name], visits);
-  assert.equal(s.affinity.dodoring, hearts);
-  assert.equal(s.evolution.dodoring, stars);
+  assert.equal(s.affinity.dodoring, hearts-1);
+  assert.equal(s.evolution.dodoring, hearts===2?1:2);
+  assert.equal(game.promoteAffinity(dodoring,s.affinityNotices[0]),false);
   assert.deepEqual(s.affinityNotices, [milestone]);
   assert.equal(game.checkIn(dodoring, service), false);
   lodge(s, bami);
@@ -2079,9 +2080,21 @@ for (const [visits, hearts, level, stars] of [[30, 2, 40, 2], [50, 3, 50, 2], [7
   prepareReturn(s, dodoring);
   const walks = [];
   assert.ok(game.checkIn(dodoring, service, false, walks));
-  assert.equal(walks[0].greeting, '미소');
+  assert.equal(walks[0].greeting, null);
   assert.equal(s.seen[dodoring.name], visits + 1);
-  assert.deepEqual(game.nextAffinityNotice(load(s)), milestone);
+  s=load(s);
+  const notice=game.nextAffinityNotice(s);
+  assert.deepEqual(notice,milestone);
+  assert.equal(s.affinity.dodoring,hearts-1);
+  assert.equal(game.promoteAffinity(bami,notice),false);
+  assert.ok(game.promoteAffinity(dodoring,notice));
+  assert.equal(s.affinity.dodoring,hearts);
+  assert.equal(s.evolution.dodoring,stars);
+  assert.equal(s.guestWorld.relics.dodoring||0,hearts-2);
+  s=load(s);
+  assert.ok(game.nextAffinityNotice(s).shown);
+  game.dismissAffinityNotice(dodoring,hearts);
+  assert.equal(game.nextAffinityNotice(s),undefined);
 }
 
 // Old saves had already counted booked visits, but did not count Bami's outside debut.
@@ -2090,11 +2103,29 @@ oldAffinity.seen = {도도링:50, 바미:29};
 delete oldAffinity.affinityNotices;
 oldAffinity = load(oldAffinity);
 assert.deepEqual(oldAffinity.seen, {도도링:50, 바미:30});
-assert.equal(oldAffinity.affinity.dodoring, 3);
-assert.equal(oldAffinity.affinity.bami, 2);
+assert.equal(oldAffinity.affinity.dodoring, 1);
+assert.equal(oldAffinity.affinity.bami, 1);
+assert.deepEqual(oldAffinity.affinityNotices,[{guestId:'dodoring',hearts:2,afterVisit:50},{guestId:'bami',hearts:2,afterVisit:30}]);
 assert.equal(game.nextAffinityNotice(oldAffinity), undefined);
 assert.deepEqual(load(oldAffinity).affinityNotices, oldAffinity.affinityNotices);
 assert.deepEqual(load(oldAffinity).seen, oldAffinity.seen);
+
+bami.affinityEvents={2:{}};
+for(const guest of [dodoring,bami,haeba,puru,dor]){
+  let s=hotel(3);
+  s.seen[guest.name]=29;
+  const stay=lodge(s,guest);
+  assert.equal(s.affinity[guest.id],1);
+  game.advance(stay.left,true);
+  s=load(s);
+  assert.equal(game.nextAffinityNotice(s),undefined);
+  dayVisit(s,guest,game.INN_SERVICES[0],.99);
+  const notice=game.nextAffinityNotice(s);
+  assert.equal(notice.guestId,guest.id);
+  assert.ok(game.promoteAffinity(guest,notice));
+  assert.equal(s.affinity[guest.id],2);
+}
+delete bami.affinityEvents;
 
 let finalHeart = hotel();
 finalHeart.seen[dodoring.name] = 99;
@@ -2112,10 +2143,15 @@ game.advance(1, false);
 assert.equal(finalHeart.affinity.dodoring, 4);
 finalHeart.guestWorld.items['test-keepsake'] = 1;
 game.advance(1, false);
-assert.equal(finalHeart.affinity.dodoring, 5);
+assert.equal(finalHeart.affinity.dodoring, 4);
 assert.equal(finalHeart.guestWorld.items['test-keepsake'], 1);
 assert.equal(game.nextAffinityNotice(finalHeart), undefined);
 assert.deepEqual(finalHeart.affinityNotices, [{guestId:'dodoring',hearts:5,afterVisit:100}]);
+game.advance(finalHeart.guests[0].left,true);
+dayVisit(finalHeart,dodoring,game.INN_SERVICES[0],.99);
+assert.ok(game.promoteAffinity(dodoring,game.nextAffinityNotice(finalHeart)));
+assert.equal(finalHeart.affinity.dodoring,5);
+assert.equal(finalHeart.guestWorld.relics.dodoring,3);
 
 // A gift entering the player's bag can satisfy the condition on the hundredth arrival itself.
 const keepsakeInn = hotel();
@@ -2129,7 +2165,7 @@ journal.trip.itemGrades = {'test-keepsake':'일반'};
 roll = 0.1;
 queuedRolls = [];
 assert.ok(game.checkIn(dodoring));
-assert.equal(keepsakeInn.affinity.dodoring, 5);
+assert.equal(keepsakeInn.affinity.dodoring, 4);
 assert.equal(keepsakeInn.guestWorld.items['test-keepsake'], 1);
 assert.equal(game.nextAffinityNotice(keepsakeInn), undefined);
 console.log('손님 누적 방문·친밀도·다음 방문 인사·기존 저장 복원 검사 통과');
@@ -2188,6 +2224,16 @@ for(const visit of [30,31]){
   assert.ok(game.checkIn(dodoring,game.INN_SERVICES[0]));
   assert.equal(visits.seen[dodoring.name],visit);
   const gift=visit===31;
+  assert.deepEqual(visits.guestWorld.items,{});
+  assert.equal(visits.guestWorld.bagUnlocked,false);
+  assert.equal(visits.guestJournals.dodoring.recent[0].gift,undefined);
+  if(gift){
+    visits=load(visits);
+    assert.equal(visits.affinity.dodoring,1);
+    assert.ok(game.promoteAffinity(dodoring,game.nextAffinityNotice(visits)));
+    visits=load(visits);
+    assert.ok(game.promoteAffinity(dodoring,game.nextAffinityNotice(visits)));
+  }
   assert.deepEqual(visits.guestWorld.items,gift?{twig:1}:{});
   assert.deepEqual(visits.guestWorld.discoveredItems,gift?['twig']:[]);
   assert.equal(visits.guestWorld.bagUnlocked,gift);
@@ -2255,6 +2301,8 @@ for(const page of ['bag','items','shop','read']){
 let bonds=hotel();
 bonds.seen[dodoring.name]=50;
 bonds.seen[bami.name]=70;
+bonds.affinity.dodoring=3;
+bonds.affinity.bami=4;
 delete bonds.guestWorld.relics;
 bonds=load(bonds);
 assert.deepEqual(bonds.guestWorld.relics,{dodoring:1,bami:2});
@@ -2262,6 +2310,7 @@ assert.equal(bonds.guestWorld.relicsUnlocked,true);
 assert.equal(bonds.guestWorld.bagUnlocked,false);
 assert.equal(bonds.guestWorld.itemGuide,'');
 bonds.seen[dodoring.name]=100;
+bonds.affinity.dodoring=5;
 bonds.guestWorld.items['test-keepsake']=1;
 bonds=load(bonds);
 assert.deepEqual(bonds.guestWorld.relics,{dodoring:3,bami:2});
@@ -2280,7 +2329,7 @@ assert.ok(game.checkIn(dodoring,game.LODGING_SERVICE,false,arrivals));
 assert.deepEqual(arrivals.map(w=>w.stay.characterId),[dodoring.id,third.id]);
 assert.ok(!scene.guestWorld.introduced.includes(third.id));
 assert.equal(scene.guestWorld.items['event-token'],undefined);
-assert.deepEqual(game.nextAffinityNotice(scene),{guestId:dodoring.id,hearts:3,afterVisit:50});
+assert.deepEqual(game.nextAffinityNotice(scene),{guestId:dodoring.id,hearts:3,afterVisit:50,eventOnly:true});
 scene=load(scene);
 assert.equal(game.completeAffinityEvent(bami,3),undefined);
 assert.equal(game.completeAffinityEvent(dodoring,3),third);
