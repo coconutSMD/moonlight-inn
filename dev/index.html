@@ -530,6 +530,10 @@ button.back{width:100%;height:100%}
 .notice-paper article+article{margin-top:14px;padding-top:14px;border-top:1px solid #bca076}
 .notice-paper h3{margin-bottom:5px;font:24px/1.3 SignHeading,sans-serif;color:#48321e}
 .notice-paper p{text-wrap:pretty}
+.notice-paper .news-meta{font:500 14px/1.4 Paperlogy,sans-serif;color:#7a5c3b}
+.notice-paper .news-headline{margin:2px 0 8px;font-size:30px;line-height:1.25;color:#3d2614;text-shadow:.5px 0 currentColor}
+.news-notes{margin-top:10px;list-style:none;font-size:14px;color:#5d4630}
+.news-notes li::before{content:'* '}
 #layer .sheet:has(.merchant-shop){width:min(100%,980px,calc(173dvh - 38px));max-width:none;border:0;border-radius:0;background:none;box-shadow:none}
 .merchant-shop{container-type:inline-size;font-family:Paperlogy,sans-serif;image-rendering:pixelated}
 .merchant-counter{position:relative;min-height:max(62px,11.4cqi);display:flex;align-items:flex-end;padding:0 max(48px,7.2%) 1% 24%}
@@ -1654,10 +1658,10 @@ const DEV_NEWS=[
     '가방에서 아이템 수량을 확인할 수 있어요. 손님이 돌아오면 도감에 모험지와 보상이 남아요.']}
 ];
 const PUBLIC_NEWS=[
-  {v:'1.0.1',title:'숙박부 서명',body:[
-    '도도링의 첫 숙박이 시작되면 모량여관 숙박부에 주인장 별명을 적어요.',
-    '이미 여관을 운영 중이라면 다음에 게임을 열 때 서명해요. 별명은 한 번 적으면 바꿀 수 없어요.']},
-  {v:'1.0',title:'모량여관 개업',body:[
+  {v:'1.0.1',date:'2026.12.06',time:'02:32',title:'이제 여관 주인의 이름이 필요합니다',body:[
+    '이제는 여관 주인이 되기 위해서 서명해줘야 합니다!'],notes:[
+    '각 플레이어는 시작 전 이름을 정해야 합니다.']},
+  {v:'1.0',date:'2026.12.06',time:'01:58',title:'모량여관 개업',body:[
     '여러 나라의 모험가가 지나는 입구에 모량여관이 문을 열었어요. 손님은 여관에서 쉬다가 스스로 모험을 떠나고, 다시 찾아와 소식과 전리품을 전해요.',
     '여관을 키우면 마을 게시판과 온천을 지을 수 있고, 새로운 손님과 방랑 상인 강담을 만나요.',
     '앱을 닫아 두어도 최대 6시간까지 여관이 운영돼요. 다른 기기로 옮길 때는 설정의 백업 코드를 쓰세요.']}
@@ -3421,7 +3425,7 @@ const WORLD={"phases":{"dawn":{"bg":"img/sky/dawn/bg.webp?h=bd87ecd8","top":"#10
 // ===== ASSET HASH START =====
 // tools/prep-assets.py 가 만든 값. 손으로 고치지 말고 도구를 다시 돌린다.
 const ASSET_HASH={"img/items/bone.webp":"229e396b","img/items/gravel.webp":"be6cafaa","img/items/leaf.webp":"2dc55012","img/items/leather.webp":"83e3d5c2","img/items/pebble.webp":"bb421cfb","img/items/rope.webp":"d5efab0c","img/items/twig.webp":"90b243ce","img/guestbook/catalog/anonymous-guest.webp":"5697e2fe","img/guestbook/catalog/bag.webp":"5ce37547","img/guestbook/catalog/chest.webp":"82af622d","img/guestbook/catalog/mushroom-soup.webp":"9d455d96","img/guestbook/catalog/oakleaf-potion.webp":"5baa3213","img/guestbook/catalog/wooden-cookbook.webp":"bd7a9b3b","img/tutorial/bag-items.webp":"c3bcd972","img/tutorial/bathing.webp":"cdc91759","img/tutorial/guest-cards.webp":"0db8839f","img/tutorial/item-sale.webp":"605a5d5c","img/tutorial/merchant-level.webp":"0e8a9c8c","img/tutorial/merchant-loot.webp":"37206ff0","img/tutorial/merchant-shelf.webp":"14a689da","img/tutorial/merchant-visit.webp":"119f0df1","img/tutorial/return-gift.webp":"7e9337f1","img/tutorial/spring-hours.webp":"d473d2b6","img/tutorial/walking.webp":"78d61a86"};
-const BUILD='ce047a6eea50';
+const BUILD='a87b3cd0b5a1';
 // ===== ASSET HASH END =====
 // Every picture and font address carries a fingerprint of the file, so a changed file is fetched
 // at once and an unchanged one stays cached. Addresses written in this file are stamped by the tool;
@@ -4148,7 +4152,12 @@ function openHotSpring(){
 }
 function updateNewsPage(){
   return '<div class="notice-paper" role="region" aria-label="업데이트 내역" tabindex="0">'
-    +NEWS.map(n=>'<article><h3>v'+n.v+' · '+n.title+'</h3>'+n.body.map(p=>'<p>'+p+'</p>').join('')+'</article>').join('')+'</div>';
+    +NEWS.map(n=>'<article>'+(n.date
+      // Public articles: version, date and time, then a large headline.
+      ?'<p class="news-meta">v'+n.v+', '+n.date+', '+n.time+'</p><h3 class="news-headline">'+n.title+'</h3>'
+      :'<h3>v'+n.v+' · '+n.title+'</h3>')
+      +n.body.map(p=>'<p>'+p+'</p>').join('')
+      +(n.notes?'<ul class="news-notes">'+n.notes.map(p=>'<li>'+p+'</li>').join('')+'</ul>':'')+'</article>').join('')+'</div>';
 }
 function worldMapPage(back,title,close){
   return '<header class="atlas-toolbar"><div class="atlas-heading">'+back+title+'</div><div class="atlas-actions">'
