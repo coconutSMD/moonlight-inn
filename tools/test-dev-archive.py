@@ -18,8 +18,10 @@ def check(browser):
     context = browser.new_context()
     calls, uploads = [], []
     available = False
+    issued = 0
 
     def serve(route):
+        nonlocal issued
         url = route.request.url
         if url.startswith(SITE):
             name = urlsplit(url).path.removeprefix("/moonlight-inn/")
@@ -36,8 +38,11 @@ def check(browser):
             if not available:
                 route.abort("internetdisconnected")
             elif path.startswith("/auth/v1/"):
+                if path.endswith("/signup"):
+                    issued += 1
+                user = "test-device" if issued == 1 else "public-device"
                 token = "new-access" if path.endswith("/token") else "first-access"
-                route.fulfill(json={"user": {"id": "test-device"}, "access_token": token,
+                route.fulfill(json={"user": {"id": user}, "access_token": token,
                                     "refresh_token": "device-refresh", "expires_in": 3600})
             elif path == "/rest/v1/moryang_dev_saves":
                 uploads.append((route.request.headers["authorization"], route.request.post_data_json))
@@ -63,6 +68,7 @@ def check(browser):
     token, first = uploads[-1]
     assert token == "Bearer first-access" and first["save_data"]["innkeeper"] == "솔잎"
     assert first["user_id"] == "test-device" and first["device"] == "computer"
+    assert first["save_data"]["archiveEdition"] == "dev"
     assert "first-access" not in json.dumps(first)
     # Reopen an existing, expired anonymous session. Preserve both its user and save ordering.
     page.goto(SITE + "dev/manifest.webmanifest")
@@ -81,11 +87,19 @@ def check(browser):
     # A public player on the same GitHub Pages origin must not use the developer account.
     page.goto(SITE + "manifest.webmanifest")
     public = context.new_page()
-    public_calls = []
-    public.on("request", lambda request: public_calls.append(request.url) if request.url.startswith(SUPABASE) else None)
-    public.goto(SITE)
+    with public.expect_response(lambda r: r.url.startswith(SUPABASE + "rest/")):
+        public.goto(SITE)
     expect(public.locator("#tabs button").first).to_be_attached()
-    assert not public_calls
+    first_public = uploads[-1][1]
+    assert first_public["user_id"] == "public-device"
+    assert first_public["save_data"]["innkeeper"] == ""
+    assert first_public["save_data"]["archiveEdition"] == "public"
+    assert first_public["save_data"]["archiveVersion"] == public.locator("#app-version").text_content()[1:]
+    public_signups = calls.count("/auth/v1/signup")
+    with public.expect_response(lambda r: r.url.startswith(SUPABASE + "rest/")):
+        public.reload()
+    assert uploads[-1][1]["user_id"] == "public-device"
+    assert calls.count("/auth/v1/signup") == public_signups
     context.close()
 
 
