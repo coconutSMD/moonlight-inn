@@ -1707,7 +1707,8 @@ const GUESTS=[
   guide:{intro:'네이처 마을에서 온천 냄새를 따라 모량여관까지 찾아왔다.',unlock:'온천을 완공한 뒤 지눅을 만난다.'},
   firstVisitWhen:s=>s.hotSpringLevel>=1,firstVisitUsesFacility:true,firstVisitService:'hot-spring',
   lodging:{level:3,weight:1,tier:0,food:0}},
- {id:'bosong',number:8,name:'보송',guide:{}}
+ {id:'bosong',number:8,name:'보송',village:'네이처 마을',occupation:'재단사',
+  guide:{intro:'네이처 마을의 재단사. 요즘 모량여관이 유명하다길래 놀러 왔다.'}}
 ];
 // Reveal boundaries use the supplied atlas's 900 × 450 layout coordinates.
 // Follow the western tree line from north to south, then close along the eastern map edge.
@@ -3662,7 +3663,7 @@ const WORLD={"phases":{"dawn":{"bg":"img/sky/dawn/bg.webp?h=bd87ecd8","top":"#10
 // ===== ASSET HASH START =====
 // tools/prep-assets.py 가 만든 값. 손으로 고치지 말고 도구를 다시 돌린다.
 const ASSET_HASH={"img/items/bone.webp":"229e396b","img/items/gravel.webp":"be6cafaa","img/items/leaf.webp":"2dc55012","img/items/leather.webp":"83e3d5c2","img/items/pebble.webp":"bb421cfb","img/items/rope.webp":"d5efab0c","img/items/twig.webp":"90b243ce","img/guestbook/catalog/anonymous-guest.webp":"5697e2fe","img/guestbook/catalog/bag.webp":"5ce37547","img/guestbook/catalog/chest.webp":"82af622d","img/guestbook/catalog/mushroom-soup.webp":"9d455d96","img/guestbook/catalog/oakleaf-potion.webp":"5baa3213","img/guestbook/catalog/wooden-cookbook.webp":"bd7a9b3b","img/tutorial/bag-items.webp":"c3bcd972","img/tutorial/bathing.webp":"cdc91759","img/tutorial/guest-cards.webp":"0db8839f","img/tutorial/item-sale.webp":"d454b4b7","img/tutorial/merchant-level.webp":"3f2b55f7","img/tutorial/merchant-loot.webp":"37206ff0","img/tutorial/merchant-shelf.webp":"fdba49d0","img/tutorial/merchant-visit.webp":"119f0df1","img/tutorial/return-gift.webp":"7e9337f1","img/tutorial/spring-hours.webp":"d473d2b6","img/tutorial/walking.webp":"78d61a86"};
-const BUILD='a20bf6e19962';
+const BUILD='2c7b1db8e0b3';
 // ===== ASSET HASH END =====
 // Every picture and font address carries a fingerprint of the file, so a changed file is fetched
 // at once and an unchanged one stays cached. Addresses written in this file are stamped by the tool;
