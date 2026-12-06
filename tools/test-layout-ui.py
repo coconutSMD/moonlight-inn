@@ -1233,7 +1233,13 @@ def check_hot_spring(browser, url):
     page.get_by_role("button", name="여관 정보와 업그레이드").tap()
     panel = page.get_by_role("dialog")
     expect(panel).to_contain_text("2시간")
-    expect(panel).to_contain_text("온천 건설 가능")
+    unlocks = panel.locator(".inn-next li")
+    expect(unlocks).to_have_text(["온천 건설 가능", "새로운 손님 해금"])
+    upgraded_rooms = panel.get_by_text("3개", exact=True)
+    for prop in ("font-family", "font-size", "font-weight", "color"):
+        value = upgraded_rooms.evaluate("(el, prop) => getComputedStyle(el).getPropertyValue(prop)", prop)
+        for unlock in unlocks.all():
+            expect(unlock).to_have_css(prop, value)
     expect(panel.locator(".inn-current")).to_contain_text("객실 2개")
     expect(panel.locator(".inn-details")).to_contain_text("2개 → 3개")
     expect(panel.locator(".inn-details > div").filter(has_text="10분당 숙박비").locator("dd")).to_have_text("6골드 → 7골드")
