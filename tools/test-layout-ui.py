@@ -868,11 +868,11 @@ def check_visit_bills(browser, url, captures=None):
                 return {id,characterId,kind:'service',total:15*m,left:0,extraRolls:1,
                     wantsService:true,serviceFees:fees,lastService:'hot-spring'};
             }
-            const stays=[room(1,'dodoring',31*m,90*m),room(2,'bami',20*m,level===2?20*m+2000:90*m)];
+            const stays=[room(1,'dodoring',(level===2?38:158)*m,240*m),room(2,'bami',20*m,level===2?20*m+2000:90*m)];
             if(level===4){
                 stays[1].serviceFees=5;
                 stays[1].service={id:'hot-spring',started:10*m,until:35*m,ratePerBlock:5};
-                stays.push(room(3,'haeba',5*m,60*m),waiting(4,'dor',5),waiting(5,'puru',10));
+                stays.push(room(3,'haeba',5*m,60*m),waiting(4,'dor',5),waiting(5,'puru',0));
             }
             const known=level===4?ids:['dodoring','bami','puru'];
             localStorage.setItem('moonlight-inn-v1',JSON.stringify({
@@ -889,53 +889,51 @@ def check_visit_bills(browser, url, captures=None):
         expect(cards).to_have_count(2 if level == 2 else 5)
         expect(panel.locator(".room-count b")).to_have_text("2 / 2" if level == 2 else "3 / 4")
         expect(panel.get_by_role("img", name="숙박 중")).to_have_count(2 if level == 2 else 3)
-        bami = panel.get_by_role("button", name="바미 현재 예상 요금 보기")
+        page.evaluate("document.fonts.ready")
+        bami = cards.filter(has=page.get_by_role("heading", name="바미", exact=True))
+        total = bami.locator(".guest-heading .fee-value")
+        expect(cards.locator("button")).to_have_count(0)
+        expect(cards.locator(".guest-name + .guest-fee img")).to_have_count(cards.count())
+        expect(bami.locator(".guest-fee img")).to_have_attribute("src", asset_url("img/currency/oak-leaf-coin.webp"))
+        expect(cards.first.locator(".fee-value")).to_have_text("24" if level == 2 else "128")
+        expect(cards.first.locator(".stay-value")).to_have_text("38분" if level == 2 else "2시간 38분")
+        expect(total).to_have_text("12" if level == 2 else "26")
         if level == 4:
-            dor = page.get_by_role("button", name="도르 현재 예상 요금 보기")
-            expect(cards.filter(has=dor)).to_contain_text("서비스 자리 기다리는 중")
-            expect(cards.filter(has=dor).locator(".guest-bed")).to_have_count(0)
-            dor.tap()
-            expect(page.locator(".visit-bill dd")).to_have_text(["0골드", "5골드"])
-            page.get_by_role("button", name="닫기", exact=True).tap()
-            if captures:
-                page.evaluate("document.fonts.ready")
-                panel.screenshot(path=captures / "모량여관-손님카드-객실3개.png")
-        elif captures:
-            page.screenshot(path=captures / "모량여관-손님카드-2레벨.png")
-        bami.tap()
-        dialog = page.get_by_role("dialog", name="바미의 이용 요금")
-        total = dialog.locator('[data-fee="total"]')
-        coin = dialog.locator(".currency-icon")
-        expect(coin).to_have_attribute("src", asset_url("img/currency/oak-leaf-coin.webp"))
-        assert coin.bounding_box()["height"] <= total.bounding_box()["height"]
-        expect(total).to_have_text("12골드" if level == 2 else "26골드")
+            waiting = cards.filter(has_text="서비스 자리 기다리는 중")
+            expect(waiting.locator(".guest-bed")).to_have_count(0)
+            expect(waiting.locator(".fee-value")).to_have_text(["5", "0"])
+        bami.locator(".guest-name").tap()
+        expect(page.get_by_role("dialog")).to_have_count(0)
         page.clock.run_for(1000)
-        expect(total).to_have_text("18골드" if level == 2 else "39골드")
+        expect(total).to_have_text("18" if level == 2 else "39")
         expect(page.locator("#r-gold")).to_have_text("996")
-        for label in ["퇴실", "남은", "분", "시간", "초"]:
-            expect(dialog).not_to_contain_text(label)
+        for hidden in ["퇴실까지", "남은 시간", "남은 이용 시간"]:
+            expect(panel).not_to_contain_text(hidden)
         if level == 2:
+            if captures:
+                page.set_viewport_size({"width":390,"height":844})
+                panel.screenshot(path=captures / "모량여관-손님이름옆-예상요금-휴대폰.png")
             page.clock.run_for(1000)
-            expect(dialog).to_have_count(0)
             expect(bami).to_have_count(0)
             expect(page.locator("#r-gold")).to_have_text("1,014")
         else:
-            expect(dialog.locator("dd")).to_have_text(["24골드", "15골드"])
+            expect(waiting.locator(".fee-value")).to_have_text(["5", "0"])
             if captures:
-                dialog.screenshot(path=captures / "모량여관-손님카드-현재예상요금.png")
-            for w,h in [(1280,800),(844,390),(390,844),(1000,750)]:
+                panel.screenshot(path=captures / "모량여관-손님이름옆-예상요금-태블릿.png")
+            for w,h in [(1280,800),(844,390),(768,1024),(675,900),(640,768),(568,320),(390,844),(320,568),(1000,750)]:
                 page.set_viewport_size({"width":w,"height":h})
                 page.clock.run_for(32)
-                expect(dialog.get_by_role("button", name="닫기")).to_be_in_viewport()
                 assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
-                assert bami.bounding_box()["height"] >= 44
-            page.keyboard.press("Escape")
-            expect(bami).to_be_focused()
-            bami.press("Enter")
-            expect(total).to_have_text("39골드")
+                if w >= 768:
+                    assert panel.locator(".guests").evaluate("g => getComputedStyle(g).gridTemplateColumns.split(' ').length >= 6")
+                assert cards.evaluate_all("""cards => cards.every(card => {
+                    const name=document.createRange(); name.selectNodeContents(card.querySelector('h3'));
+                    const n=name.getBoundingClientRect(), f=card.querySelector('.guest-fee').getBoundingClientRect();
+                    return name.getClientRects().length===1 && n.right<=f.left && n.top<f.bottom && n.bottom>f.top &&
+                        f.right <= card.getBoundingClientRect().right-1 && card.scrollWidth<=card.clientWidth+1;
+                })"""), (w,h)
             page.reload()
-            bami.tap()
-            expect(page.get_by_role("dialog").locator("dd")).to_have_text(["24골드", "15골드"])
+            expect(total).to_have_text("39")
         ctx.close()
 
 

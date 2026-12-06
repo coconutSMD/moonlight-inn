@@ -325,26 +325,26 @@ body.page #view .hcard,body.page #view .relic{background:#2a1d13}
 }
 .lodging-empty{color:#d5c3a9;font-size:14px}
 .guest{
-  position:relative;min-width:0;min-height:46px;display:grid;grid-template-columns:var(--photo) minmax(0,1fr);grid-template-rows:auto auto 1fr;
-  grid-template-areas:"portrait name" "portrait time" "activity activity";align-items:center;gap:1px 5px;padding:6px;
+  position:relative;min-width:0;min-height:46px;display:grid;grid-template-columns:minmax(16px,var(--photo)) minmax(min-content,1fr);grid-template-rows:auto auto 1fr;
+  grid-template-areas:"portrait name" "portrait time" "activity activity";align-items:center;gap:1px 4px;padding:6px 4px;
   border:1px solid #785a3e;border-radius:3px;box-shadow:inset 0 1px #58412e;
   background:linear-gradient(130deg,#473629,#33271f 80%);
 }
 .guest-portrait{grid-area:portrait;display:block;width:100%;aspect-ratio:1;background-repeat:no-repeat;image-rendering:pixelated}
-.guest-heading{grid-area:name;align-self:end;font:clamp(17px,1.6vw,22px)/1.15 SignHeading,sans-serif;overflow-wrap:anywhere}
-.guest-name{display:inline;font:inherit}
-.guest-bed{display:inline-flex;margin-inline-start:.28em;vertical-align:baseline}
-.guest-bed svg{width:.88em;height:auto;color:#e3be82}
-.guest-open{position:absolute;inset:0;width:100%;height:100%;border-radius:inherit}
-.guest-open:focus-visible{outline-offset:-2px}
-@media(hover:hover){.guest:has(.guest-open:hover){border-color:#c99d66}}
+.guest-heading{grid-area:name;align-self:end;display:flex;align-items:center;gap:3px;font:clamp(16px,1.5vw,21px)/1.15 SignHeading,sans-serif}
+.guest-name{font:inherit;white-space:nowrap}
+.guest-fee{display:inline-flex;flex:none;align-items:center;gap:2px;color:#ffdb90;font:600 clamp(12px,1vw,14px)/1.15 Paperlogy,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+.guest-fee .currency-icon{width:1.1em;height:1.1em}
+.guest-bed{display:inline-flex}
+.guest-bed svg{width:1.05em;height:auto;color:#e3be82}
 .activity{grid-area:activity;align-self:start;margin-top:3px;padding-top:4px;border-top:1px solid #624a35;color:#ebdcc4;font-size:clamp(13px,1.09vw,15px);line-height:1.35;overflow-wrap:anywhere}
 .activity-dots{white-space:nowrap}
 .activity-dots::after{content:attr(data-padding);visibility:hidden}
 .stay-time{
   grid-area:time;align-self:start;display:flex;align-items:center;gap:3px;font-size:clamp(11px,.9vw,13px);
 }
-.stay-value{color:#f5d294;font:500 clamp(12px,1vw,15px)/1.2 Paperlogy,sans-serif;font-variant-numeric:tabular-nums;word-break:keep-all}
+.stay-elapsed{display:inline-flex;align-items:center;gap:3px}
+.stay-value{color:#f5d294;font:500 clamp(12px,1vw,15px)/1.2 Paperlogy,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
 .gi{min-width:0;flex:1;display:flex;flex-direction:column;gap:3px}
 .gi b{font-weight:400;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 svg.sp{display:block;width:100%;height:auto;shape-rendering:crispEdges}
@@ -436,17 +436,6 @@ ul.plain li::before{content:"·";color:var(--lantern);margin-right:7px}
 .system-copy .plain{margin:10px 0 0}
 .system-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:10px;padding:18px 20px}
 .inn-dialog .sheet:has(.away-stats){width:min(100%,480px)}
-.inn-dialog .sheet:has(.visit-bill){width:min(100%,390px)}
-.visit-bill{margin:12px;padding:14px clamp(16px,3vw,24px);border:1px solid #b2976f;
-  background:#f1e1bd url(img/guestbook/paper.webp?h=b3a7c065) center/cover;color:#513923;font-family:Paperlogy,sans-serif}
-.visit-bill-summary{display:flex;align-items:center;gap:14px;padding-bottom:12px;border-bottom:1px solid #b89b70}
-.visit-bill-summary>img{width:clamp(56px,10vmin,78px);height:auto;image-rendering:pixelated}
-.visit-bill-summary p,.visit-bill dt{font-size:15px}
-.visit-bill-summary strong{display:flex;align-items:center;gap:6px;font-size:clamp(24px,4vmin,32px);line-height:1.3}
-.visit-bill-summary .currency-icon{width:.9em;height:.9em}
-.visit-bill dl{display:grid;gap:6px;padding-top:12px}
-.visit-bill dl>div{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
-.visit-bill [data-fee]{font-variant-numeric:tabular-nums;font-weight:700}
 .away-stats{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);row-gap:16px}
 .away-stats dt{display:flex;align-items:center;gap:7px;color:#e5c9a4;font-size:16px;font-weight:500;line-height:1.35}
 .away-stats dt svg{flex:none;width:1.1em;height:1.1em;color:#d9af76}
@@ -791,16 +780,17 @@ button.back{width:100%;height:100%}
   .guests,.lodging-empty{padding-block:5px}
 }
 @media (min-width:640px) and (max-width:860px){
-  .lodging-panel{--guest-min:clamp(96px,14.6vw,124px)}
+  .lodging-panel{--guest-min:clamp(116px,14.6vw,124px)}
 }
 @media (orientation:landscape) and (max-height:500px){
   body.home #view{padding-block:0}
-  .lodging-panel{--guest-min:clamp(96px,15vw,144px);--photo:22px;border-width:3px;border-image-width:3px 6px}
+  .lodging-panel{--guest-min:clamp(104px,15vw,144px);--photo:22px;border-width:3px;border-image-width:3px 6px}
   .lodging-header{position:relative;padding:0 8px}
   .lodging-header h2{font-size:14px}
   .guests,.lodging-empty{padding:1px 6px 2px}
-  .guest{gap:0 4px;padding:1px 4px}
+  .guest{gap:0 3px;padding:1px 3px}
   .guest-heading{font-size:14px;line-height:1.05}
+  .guest-fee{font-size:11px}
   /* Two status lines must fit above the menu on a landscape phone. */
   .activity{margin-top:1px;padding:0;border:0;font-size:10.5px;line-height:1.15}
   .stay-time{font-size:10px}
@@ -3510,7 +3500,7 @@ const WORLD={"phases":{"dawn":{"bg":"img/sky/dawn/bg.webp?h=bd87ecd8","top":"#10
 // ===== ASSET HASH START =====
 // tools/prep-assets.py 가 만든 값. 손으로 고치지 말고 도구를 다시 돌린다.
 const ASSET_HASH={"img/items/bone.webp":"229e396b","img/items/gravel.webp":"be6cafaa","img/items/leaf.webp":"2dc55012","img/items/leather.webp":"83e3d5c2","img/items/pebble.webp":"bb421cfb","img/items/rope.webp":"d5efab0c","img/items/twig.webp":"90b243ce","img/guestbook/catalog/anonymous-guest.webp":"5697e2fe","img/guestbook/catalog/bag.webp":"5ce37547","img/guestbook/catalog/chest.webp":"82af622d","img/guestbook/catalog/mushroom-soup.webp":"9d455d96","img/guestbook/catalog/oakleaf-potion.webp":"5baa3213","img/guestbook/catalog/wooden-cookbook.webp":"bd7a9b3b","img/tutorial/bag-items.webp":"c3bcd972","img/tutorial/bathing.webp":"cdc91759","img/tutorial/guest-cards.webp":"0db8839f","img/tutorial/item-sale.webp":"d454b4b7","img/tutorial/merchant-level.webp":"3f2b55f7","img/tutorial/merchant-loot.webp":"37206ff0","img/tutorial/merchant-shelf.webp":"fdba49d0","img/tutorial/merchant-visit.webp":"119f0df1","img/tutorial/return-gift.webp":"7e9337f1","img/tutorial/spring-hours.webp":"d473d2b6","img/tutorial/walking.webp":"78d61a86"};
-const BUILD='e51526277bda';
+const BUILD='479b41464d74';
 // ===== ASSET HASH END =====
 // Every picture and font address carries a fingerprint of the file, so a changed file is fetched
 // at once and an unchanged one stays cached. Addresses written in this file are stamped by the tool;
@@ -4003,36 +3993,13 @@ function guestCard(g){
   const art=WORLD.guests[guestArtKey(g.characterId)],portrait=art?.portrait||art?.front||art?.idle;
   const portraitStyle=portrait?'background-image:url('+portrait.src+');background-size:'
     +portrait.columns*100+'% '+Math.ceil(portrait.frames/portrait.columns)*100+'%':'';
-  const bed=occupiesRoom(g)?'<span class="guest-bed" id="guest-bed-'+g.id+'" role="img" aria-label="숙박 중">'+ICO.bed+'</span>':'';
+  const bed=occupiesRoom(g)?'<span class="guest-bed" role="img" aria-label="숙박 중">'+ICO.bed+'</span>':'';
   return '<article class="guest" data-gid="'+g.id+'"><span class="guest-portrait" aria-hidden="true" style="'+portraitStyle+'"></span>'
-    +'<div class="guest-heading"><h3 class="guest-name">'+esc(g.name)+'</h3>'+bed+'</div>'
-    +'<div class="stay-time" title="머문 시간" role="timer" aria-label="머문 시간">'+ICO.clock+'<span class="stay-value"></span></div>'
-    +'<p class="activity"><span class="activity-label"></span><span class="activity-dots" aria-hidden="true" data-padding="..">.</span></p>'
-    +'<button type="button" class="guest-open" data-act="visit-bill" data-id="'+g.id+'" aria-haspopup="dialog"'
-    +(bed?' aria-describedby="guest-bed-'+g.id+'"':'')+' aria-label="'+esc(g.name)+' 현재 예상 요금 보기"></button></article>';
-}
-function openVisitBill(id){
-  const stay=state.guests.find(g=>g.id===id);
-  if(!stay)return;
-  const guest=GUESTS.find(g=>g.id===stay.characterId);
-  openInfoPanel('visit-bill-title',esc(stay.name)+'의 이용 요금',
-    '<div class="visit-bill" data-visit="'+stay.id+'"><div class="visit-bill-summary">'+bookPortrait(guest,'')
-    +'<div><p>현재 예상 요금</p><strong>'+ICO.gold+'<span data-fee="total"></span></strong></div></div>'
-    +'<dl><div><dt>숙박비</dt><dd data-fee="room"></dd></div>'
-    +'<div><dt>서비스 이용료</dt><dd data-fee="services"></dd></div></dl></div>');
-  syncVisitBill();
-  $('#layer .inn-close').focus({preventScroll:true});
-}
-function syncVisitBill(){
-  const panel=$('#layer .visit-bill');
-  if(!panel)return;
-  const stay=state.guests.find(g=>g.id===Number(panel.dataset.visit));
-  if(!stay){closeModal();return;}
-  const bill=visitBill(stay);
-  for(const field of panel.querySelectorAll('[data-fee]')){
-    const value=bill[field.dataset.fee].toLocaleString('ko-KR')+'골드';
-    if(field.textContent!==value)field.textContent=value;
-  }
+    +'<div class="guest-heading"><h3 class="guest-name">'+esc(g.name)+'</h3><span class="guest-fee" title="현재 예상 요금">'
+    +'<span class="book-sr">현재 예상 요금 </span>'+ICO.gold+'<span class="fee-value"></span><span class="book-sr">골드</span></span></div>'
+    +'<div class="stay-time"><span class="stay-elapsed" title="머문 시간" role="timer" aria-label="머문 시간">'+ICO.clock
+    +'<span class="stay-value"></span></span>'+bed+'</div>'
+    +'<p class="activity"><span class="activity-label"></span><span class="activity-dots" aria-hidden="true" data-padding="..">.</span></p></article>';
 }
 function nextUnlocks(L,completed=false){
   const unlocks=[],construction=completed?' 건설 해금':' 건설 가능';
@@ -4869,8 +4836,7 @@ function closeModal(acknowledge=false){
   const wasInn=Boolean(l.querySelector('#inn-panel-title')),wasSpring=Boolean(l.querySelector('#spring-panel-title'));
   const greeting=l.querySelector('.affinity-greeting');
   let promotion;
-  const bill=l.querySelector('.visit-bill');
-  const returnTo=(bill&&$('#view .guest-open[data-id="'+bill.dataset.visit+'"]'))||modalReturn;modalReturn=null;
+  const returnTo=modalReturn;modalReturn=null;
   l.hidden=true;l.innerHTML='';
   l.classList.remove('village-dialog','lesson-guide');
   delete l.dataset.lesson;
@@ -5176,7 +5142,6 @@ function render(){
 }
 function updateDyn(){
   syncTabs();
-  syncVisitBill();
   const atlas=$('#layer .board-map');if(atlas)syncAtlasPlaces(atlas);
   if(W){
     updateWorldGuests();
@@ -5204,6 +5169,8 @@ function updateDyn(){
       const elapsed=g.total-g.left;
       const time=card.querySelector('.stay-value'),text=formatElapsedTime(elapsed);
       if(time.textContent!==text)time.textContent=text;
+      const fee=card.querySelector('.fee-value'),amount=visitBill(g).total.toLocaleString('ko-KR');
+      if(fee.textContent!==amount)fee.textContent=amount;
       const arriving=W?.cam.querySelector('[data-arriving="'+g.id+'"]');
       const service=g.service&&INN_SERVICES.find(s=>s.id===g.service.id);
       const inService=g.service&&(service?.activity||(service?.name?service.name+' 이용 중':'서비스 이용 중'));
@@ -5558,7 +5525,6 @@ document.addEventListener('click',function(e){
    case 'book-mark':chooseBookmark(id);break;
    case 'book-step':stepBook(Number(b.dataset.step));break;
    case 'book-form':stepBookForm(Number(b.dataset.step));break;
-   case 'visit-bill':openVisitBill(Number(id));break;
    case 'inn-panel':openInnInfo();break;
    case 'update-news':
      if(state.guestWorld.readNews!==LATEST_NEWS){state.guestWorld.readNews=LATEST_NEWS;save(lastTick);syncTabs();}
