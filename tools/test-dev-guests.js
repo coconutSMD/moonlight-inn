@@ -101,6 +101,7 @@ function prepareReturn(state, guest, leftMs = 0) {
 // Registering artwork alone does not introduce a guest or start a trip.
 const beforeHaebaDebut = finishedOpening(1);
 assert.equal(bosong.name, '보송');
+assert.equal(bosong.adventureRank, 'F');
 assert.ok(!beforeHaebaDebut.discovered.includes(bosong.id));
 game.startGuestTrip(bosong);
 assert.equal(beforeHaebaDebut.guestJournals.bosong.trip, null);
@@ -411,6 +412,26 @@ assert.equal(firstBoard.haebaCue, '');
   assert.equal(inn.guestWorld.waiting.find(w=>w.id==='dor').misses,20);
   assert.ok(spawnRoom(0,0));
   assert.equal(inn.dorCue,'walk-to-spring');
+}
+
+// Reaching inn level four opens Bosong's first draw. An existing level-four save uses the same queue.
+{
+  let inn=finishedOpening(3);
+  inn.guestWorld.merchantGuide='read';
+  for(const guest of [dodoring,bami,haeba,puru,dor,namuna,jinuk])prepareReturn(inn,guest,hour);
+  assert.equal(game.spawnGuest(),false);
+  assert.ok(!inn.guestWorld.waiting.some(entry=>entry.id===bosong.id));
+  inn.inn=4;
+  prepareReturn(inn,dodoring);
+  assert.ok(spawnRoom(0,0));
+  assert.ok(!inn.discovered.includes(bosong.id));
+  assert.equal(inn.guestWorld.waiting.find(entry=>entry.id===bosong.id).misses,1);
+  inn=game.load(JSON.stringify(inn));
+  assert.equal(inn.seen[bosong.name],undefined);
+  assert.ok(game.spawnGuest());
+  assert.equal(inn.seen[bosong.name],1);
+  assert.equal(inn.newGuestNotice,bosong.id);
+  assert.ok(inn.discovered.includes(bosong.id));
 }
 
 // Namuna draws a facility on her first turn. The welcome reserves only her time and seat.
