@@ -533,7 +533,8 @@ def check_return_and_backup(browser, public):
 def check_offline_build_notices(browser, public):
     minute = 60_000
     ids = ["dodoring", "bami", "puru"]
-    for roll, guest, board_finish in [(0, "해바", 60), (.5, "도르", 59)]:
+    guest = "도르"  # The first eligible draw at level three has priority, even when Haeba is eligible.
+    for roll, board_finish in [(0, 60), (.5, 59)]:
         ctx = browser.new_context(locale="ko-KR")
         ctx.add_init_script(f"Math.random = () => {roll}")
         page = ctx.new_page()
@@ -574,6 +575,48 @@ def check_offline_build_notices(browser, public):
         assert history["buildNotices"] == [] and history["inn"] == 3 and history["boardBuilt"]
         assert history["seen"][guest] == 1
         ctx.close()
+
+
+def check_construction_during_dialogue(browser, public):
+    ctx = browser.new_context(locale="ko-KR")
+    page = ctx.new_page()
+    now = datetime(2026, 12, 6, 9, tzinfo=timezone.utc)
+    page.clock.install(time=now)
+    page.clock.pause_at(now + timedelta(seconds=1))
+    url = public + "dev/"
+    open_fixture_storage(page, url)
+    minute = 60_000
+    saved = {
+        "v": 1, "innkeeper": "솔잎", "inn": 3, "openingCue": "", "puruCue": "surprised",
+        "dodoringLetter": "read", "heroes": {}, "parties": [], "nextGuest": 1e9,
+        "discovered": ["dodoring", "bami"], "guestWorld": {"introduced": ["dodoring", "bami"], "guestbookGuide": "read"},
+        "boardBuildEnd": 30*minute, "hotSpringBuildEnd": 25*minute, "buildEnd": 45*minute,
+    }
+    page.evaluate("([key,s])=>localStorage.setItem(key,JSON.stringify({...s,lastSeen:Date.now()}))", [DEV_KEY, saved])
+    page.goto(url)
+    scene = page.get_by_role("region", name="푸루와의 첫 만남")
+    expect(scene).to_be_visible()
+    page.clock.fast_forward(10*minute)
+    expect(page.locator(".village-board .build-sign small")).to_have_text("20분 남음")
+    page.reload()
+    expect(scene).to_be_visible()
+    expect(page.locator(".village-board .build-sign small")).to_have_text("20분 남음")
+    page.clock.fast_forward(20*minute)
+    expect(scene).to_be_visible()
+    expect(page.locator(".village-board")).to_have_attribute("data-stage", "built")
+    expect(page.locator(".hot-spring")).to_have_attribute("data-stage", "built")
+    page.clock.fast_forward(30*minute)
+    expect(scene.get_by_text("아닛!", exact=True)).to_be_visible()
+    assert page.get_by_role("dialog").count() == 0
+    scene.get_by_role("button", name="장면 건너뛰기").click()
+    page.get_by_role("alertdialog").get_by_role("button", name="건너뛰기", exact=True).click()
+    for title in ["온천 1레벨 건설 완료!", "마을 게시판 건설 완료!", "여관 4레벨 업그레이드 완료!"]:
+        notice = page.get_by_role("dialog", name=title)
+        expect(notice).to_be_visible()
+        notice.get_by_role("button", name="확인").click()
+    progress = page.evaluate("key=>JSON.parse(localStorage.getItem(key))", DEV_KEY)
+    assert [progress[key] for key in ("hotSpringLevel", "boardBuilt", "inn", "buildNotices")] == [1, True, 4, []]
+    ctx.close()
 
 
 def check_return_settlements(browser, public):
@@ -648,6 +691,7 @@ if __name__ == "__main__":
         check_inn_focus(browser, public)
         check_return_and_backup(browser, public)
         check_offline_build_notices(browser, public)
+        check_construction_during_dialogue(browser, public)
         check_return_settlements(browser, public)
         browser.close()
         server.shutdown()

@@ -526,7 +526,7 @@ def check_puru_debut(browser, url):
 
 def check_dor_debut(browser, url, captures=None):
     ctx = browser.new_context(locale="ko-KR", has_touch=True, viewport={"width": 1000, "height": 750})
-    ctx.add_init_script("Math.random = () => .4")  # Dor wins the first draw with Namuna eligible.
+    ctx.add_init_script("Math.random = () => .99")  # The ordinary draw would favor Namuna.
     page = ctx.new_page()
     now = datetime(2026, 12, 5, 10, tzinfo=timezone.utc)
     page.clock.install(time=now)

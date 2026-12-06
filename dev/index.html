@@ -352,8 +352,8 @@ body.page #view .hcard,body.page #view .relic{background:#2a1d13}
   display:grid;grid-template-columns:repeat(var(--guest-columns),minmax(0,1fr));
   grid-template-rows:repeat(2,var(--row-height));grid-auto-rows:var(--row-height);
   background-image:linear-gradient(to right,var(--cell-line) 1px,transparent 1px),
-    linear-gradient(to bottom,var(--cell-line) 1px,transparent 1px),url(img/menu/room-slot-cover.webp?h=af9149a4);
-  background-size:calc(100% / var(--guest-columns)) 100%,100% var(--row-height),calc(100% / var(--guest-columns)) var(--row-height);
+    linear-gradient(to bottom,var(--cell-line) 1px,transparent 1px),linear-gradient(#100b0966 0 0),url(img/menu/room-slot-cover.webp?h=af9149a4);
+  background-size:calc(100% / var(--guest-columns)) 100%,100% var(--row-height),100% 100%,calc(100% / var(--guest-columns)) var(--row-height);
 }
 .register-slot{
   display:grid;min-width:0;min-height:0;background:#30241c;
@@ -1739,7 +1739,7 @@ const GUESTS=[
  {id:'haeba',number:3,name:'해바',village:'네이처 마을',occupation:'정원사',adventureRank:'F',likes:['guest:puru'],dislikes:['service:hot-spring'],
   guide:{intro:'새로운 씨앗을 찾아 모험길을 다니는 정원사. 모은 씨앗을 재배해 판매한다.',unlock:'마을 게시판을 완공한 뒤 찾아오는 해바를 만난다.'},
   stayActivities:[...STAY_ACTIVITIES,'씨앗 봉투에 이름 적는 중','물뿌리개 닦는 중','오늘 주운 씨앗을 분류하는 중'],
-  firstVisitWhen:s=>s.boardBuilt,canDebutWhenFull:true,lodging:{level:2,weight:1,tier:0,food:0}},
+  firstVisitWhen:s=>s.boardBuilt,lodging:{level:2,weight:1,tier:0,food:0}},
  {id:'puru',number:4,name:'푸루',village:'네이처 마을',occupation:'약초 채집꾼',adventureRank:'F',likes:['guest:haeba'],
   guide:{intro:'약초를 찾아다니는 채집꾼.',unlock:'여관 2레벨부터 숙박하러 찾아오는 푸루를 만난다.'},
   stayActivities:[...STAY_ACTIVITIES,'뿌리에 묻은 흙을 터는 중','약초 다발을 묶는 중','잎을 비벼 향을 맡는 중','수첩에 잎맥을 그리는 중'],
@@ -1748,7 +1748,7 @@ const GUESTS=[
   likes:['guest:bami','service:hot-spring'],
   guide:{intro:'네이처 마을의 공사를 대부분 맡아 온 베테랑 인부. 웬만한 건 제 손으로 뚝딱 만든다.',unlock:'여관 3레벨부터 온천 자리에 찾아오는 도르를 만난다.'},
   stayActivities:[...STAY_ACTIVITIES,'장갑에 낀 돌가루를 터는 중','끌 끝을 다듬는 중','디딤돌을 몇 개 놓을지 세는 중'],
-  firstVisitWhen:s=>s.inn>=3,lodging:{level:3,weight:1,tier:0,food:0}},
+  firstVisitWhen:s=>s.inn>=3,prioritizeFirstVisit:true,lodging:{level:3,weight:1,tier:0,food:0}},
  {id:'namuna',number:6,name:'나무나',village:'네이처 마을',occupation:'카페 주인',adventureRank:'F',likes:[],dislikes:[],
   guide:{intro:'단골마다 좋아하는 차를 기억한다. 가끔은 찻잔에게도 오늘은 어떤 손님과 함께하고 싶은지 물어본다.',unlock:'여관 3레벨부터 시설을 이용하러 찾아오는 나무나를 만난다.'},
   stayActivities:[...STAY_ACTIVITIES,'단골에게 줄 찻잎 고르는 중','안부 쪽지에 작은 잎사귀 그리는 중','찻잔 손잡이에 목도리 둘러 주는 중'],
@@ -3041,6 +3041,8 @@ function awaitsFirstVisit(s,guest){
 function pickVisitor(candidates){
   const priority=new Map(candidates.filter(c=>c.entry?.misses===MAX_VISIT_MISSES).map(c=>[c.entry,c]));
   if(priority.size)return priority.get(state.guestWorld.waiting.find(entry=>priority.has(entry)));
+  const debut=candidates.find(c=>c.debut&&c.guest.prioritizeFirstVisit);
+  if(debut)return debut;
   const ranks=[...new Set(candidates.map(c=>c.guest.adventureRank))];
   const rank=pickWeighted(ranks,r=>GUEST_VISIT_RANK_WEIGHTS[r]);
   return pickWeighted(candidates.filter(c=>c.guest.adventureRank===rank),c=>c.guest.lodging.weight);
@@ -3061,9 +3063,8 @@ function spawnGuest(walks,scheduled=true){
       entry=assignVisitPurpose(state,guest,kind);
     }
     if(entry?.kind==='debut'){
-      if(scheduled&&debut&&(guest.canDebutWhenFull||roomFree||availableServices(state,guest).length)){
-        candidates.push({guest,entry,debut});
-      }
+      // These visitors leave after their introduction without occupying a facility.
+      if(scheduled&&debut)candidates.push({guest,entry,debut});
       continue;
     }
     if(entry){
@@ -3255,6 +3256,11 @@ function advance(ms,offline,walks){
   let left=ms;
   while(left>0&&!guestSceneDue())left-=step(Math.min(stepMs,left),liveWalks);
   heldMs+=left;
+  // Offline time is replayed after the scene. Live scenes only advance existing construction.
+  if(!offline&&heldMs>0){
+    finishDueBuildings(state,state.t+heldMs);
+    for(const [,field] of BUILD_TIMERS)if(state[field])state[field]-=heldMs;
+  }
   SILENT=false;
   const a=snapshot();
   const itemGains=offline?Object.entries(state.guestWorld.items)
@@ -3733,7 +3739,7 @@ const WORLD={"phases":{"dawn":{"bg":"img/sky/dawn/bg.webp?h=bd87ecd8","top":"#10
 // ===== ASSET HASH START =====
 // tools/prep-assets.py 가 만든 값. 손으로 고치지 말고 도구를 다시 돌린다.
 const ASSET_HASH={"img/items/bone.webp":"229e396b","img/items/gravel.webp":"be6cafaa","img/items/leaf.webp":"2dc55012","img/items/leather.webp":"83e3d5c2","img/items/pebble.webp":"bb421cfb","img/items/rope.webp":"d5efab0c","img/items/twig.webp":"90b243ce","img/guestbook/catalog/anonymous-guest.webp":"5697e2fe","img/guestbook/catalog/bag.webp":"5ce37547","img/guestbook/catalog/chest.webp":"82af622d","img/guestbook/catalog/mushroom-soup.webp":"9d455d96","img/guestbook/catalog/oakleaf-potion.webp":"5baa3213","img/guestbook/catalog/wooden-cookbook.webp":"bd7a9b3b","img/tutorial/bag-items.webp":"c3bcd972","img/tutorial/bathing.webp":"cdc91759","img/tutorial/guest-cards.webp":"0db8839f","img/tutorial/item-sale.webp":"d454b4b7","img/tutorial/merchant-level.webp":"3f2b55f7","img/tutorial/merchant-loot.webp":"37206ff0","img/tutorial/merchant-shelf.webp":"fdba49d0","img/tutorial/merchant-visit.webp":"119f0df1","img/tutorial/return-gift.webp":"7e9337f1","img/tutorial/spring-hours.webp":"d473d2b6","img/tutorial/walking.webp":"78d61a86"};
-const BUILD='1c5e1fb5204c';
+const BUILD='33080b1ef196';
 // ===== ASSET HASH END =====
 // Every picture and font address carries a fingerprint of the file, so a changed file is fetched
 // at once and an unchanged one stays cached. Addresses written in this file are stamped by the tool;
@@ -5837,15 +5843,14 @@ let lastTick=Date.now(),ticks=0;
 function tick(fromBackground=false){
   if(!state||!ownsSession)return;
   const now=Date.now(),dt=now-lastTick;lastTick=now;
-  if(openingGuest&&(openingEvolution||openingAffinity||activeDebut(state)))return;
   const innBefore=state.inn,springBefore=state.hotSpringLevel,noticeCount=state.buildNotices.length,receipt=state.awayReceipt;
   const debutBefore=activeDebut(state);
   const known=state.discovered.length,queued=state.guestWorld.waiting.length,guideBefore=state.guestWorld.preferenceGuide;
   const tripFinishes=Object.values(state.guestJournals).some(({trip})=>trip?.leftMs>0&&trip.leftMs<=dt);
-  const away=dt>20000,walks=away||document.hidden||fromBackground?null:[];
+  const away=dt>20000&&(!openingGuest||fromBackground),walks=away||document.hidden||fromBackground?null:[];
   const changes=advance(dt,away,walks);
   if(walks?.length)playGuestWalks(walks);
-  if(away&&!openingGuest)settleAwayTime(changes,dt);
+  if(away)settleAwayTime(changes,dt);
   if(state.awayReceipt!==receipt&&$('#layer .away-stats')&&!state.buildNotices.length)awayModal(state.awayReceipt);
   if(state.buildNotices.length!==noticeCount||state.awayReceipt!==receipt||activeDebut(state)!==debutBefore||
     walks?.length||state.discovered.length>known||state.guestWorld.waiting.length!==queued||changes.visits||changes.guests||changes.adv||
@@ -6341,7 +6346,7 @@ function setOpeningCue(index){
   if(openingEvolution)state.dodoringEvolutionCue=cue.id;
   else if(openingAffinity)openingAffinity.cue=cue.id;
   else state[openingGuest==='dodoring'?'openingCue':openingGuest+'Cue']=cue.id;
-  save();
+  save(lastTick);
   if(cue.id==='evolved'){showEvolutionResult();return;}
   if(atOpeningCard()){showOpeningCard(cue.register);return;}
   el.hidden=false;
@@ -6426,20 +6431,18 @@ function endOpening(){
   cancelAnimationFrame(openingFrame);
   const affinity=openingAffinity;
   let companion;
+  tick();
   if(openingEvolution){
-    lastTick=Date.now();
     finishDodoringEvolution();
     resumeAwayBacklog();
   }else if(affinity){
-    lastTick=Date.now();
     companion=completeAffinityEvent(GUESTS.find(g=>g.id===affinity.guestId),affinity.hearts);
     if(affinity.eventOnly)resumeAwayBacklog();
   }else if(openingGuest!=='dodoring'){
-    lastTick=Date.now();
     finishGuestDebut(openingGuest);
     resumeAwayBacklog();
   }else{
-    tick();state.openingCue='';
+    state.openingCue='';
     completeGuestIntroduction(GUESTS.find(g=>g.id==='dodoring'),LODGING_SERVICE);
     state.nextGuest=state.t+spawnInterval();
     scheduleBamiDebut(state);
@@ -6448,7 +6451,7 @@ function endOpening(){
   const pausedFor=performance.now()-guestWalkPausedAt;
   for(const walk of guestWalks)walk.start+=pausedFor;
   if(!$('#layer').hidden)closeModal();
-  save();
+  save(lastTick);
   $('#opening').hidden=true;document.body.classList.remove('in-opening','in-guest-debut');
   $('#world').inert=false;$('#app').inert=false;
   setTab('inn');placeCamera(false);updateSkyClock();
