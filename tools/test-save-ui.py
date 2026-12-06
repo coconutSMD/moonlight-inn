@@ -11,6 +11,8 @@ import shutil
 
 from playwright.sync_api import expect, sync_playwright
 
+from ui_fixtures import open_fixture_storage
+
 
 ROOT = Path(__file__).resolve().parents[1]
 PUBLIC_KEY = "moonlight-inn-v1"
@@ -28,6 +30,100 @@ class Server(SimpleHTTPRequestHandler):
         pass
 
 
+def check_release_notice(browser, game_url, save_key, captures=None):
+    ctx = browser.new_context(locale="ko-KR", viewport={"width": 1000, "height": 750}, has_touch=True)
+    page = ctx.new_page()
+    errors = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    previous_release, build = True, "000000000001"
+
+    def serve_release(route):
+        response = route.fetch()
+        html = response.text()
+        if previous_release:
+            html, count = re.subn(r"const PUBLIC_VERSION='[^']+',DEV_VERSION='[^']+';",
+                                  "const PUBLIC_VERSION='0.9',DEV_VERSION='9.9';", html)
+            assert count == 1
+        html, count = re.subn(r"const BUILD='[0-9a-f]+';", f"const BUILD='{build}';", html)
+        assert count == 1
+        route.fulfill(response=response, body=html)
+
+    ctx.route(game_url, serve_release)
+    ctx.route(game_url + "version.json", lambda route: route.fulfill(json={"build": build}))
+    page.goto(game_url)
+    expect(page.get_by_role("region", name="도도링과의 첫 만남")).to_be_visible()
+    copy = page.locator("#release-notice-copy")
+    expect(copy).to_have_count(0)
+
+    # A returning player also has an offline construction notice waiting.
+    page.goto(game_url + "manifest.webmanifest")
+    page.evaluate("""key => localStorage.setItem(key, JSON.stringify({
+        v:1,season:1,innkeeper:'솔잎',inn:2,gold:416,heroes:{},parties:[],boardBuilt:true,buildNotices:['board'],
+        openingCue:'',dodoringLetter:'read',discovered:['dodoring','bami'],guestWorld:{guestbookGuide:'read',
+        introduced:['dodoring','bami'],readNews:'previous'},nextGuest:1e9,lastSeen:Date.now()
+    }))""", save_key)
+    previous_release, build = False, "000000000002"
+    page.goto(game_url)
+    expect(copy).to_have_text("자세한 내용은 업데이트 뉴스를 확인해주세요")
+    version = page.locator("#app-version").text_content()
+    title = "게임이 " + version + " 버전으로 업데이트 되었습니다!"
+    dialog = page.get_by_role("dialog", name=title)
+    confirm = dialog.get_by_role("button", name="확인")
+    expect(confirm).to_be_focused()
+    expect(confirm).to_have_css("outline-style", "none")
+    expect(page.get_by_role("dialog")).to_have_count(1)
+    page.reload()
+    expect(dialog).to_be_visible()
+    for w, h in [(1000, 750), (1280, 800), (844, 390), (390, 844)]:
+        page.set_viewport_size({"width": w, "height": h})
+        page.evaluate("document.fonts.ready")
+        assert dialog.evaluate("""sheet=>{
+            const r=sheet.getBoundingClientRect(), heading=sheet.querySelector('h2'), copy=sheet.querySelector('p');
+            return parseFloat(getComputedStyle(heading).fontSize)>parseFloat(getComputedStyle(copy).fontSize)
+                && r.left>=0 && r.right<=innerWidth && r.top>=0 && r.bottom<=innerHeight
+                && sheet.scrollWidth<=sheet.clientWidth+1 && sheet.querySelector('button').getBoundingClientRect().height>=44;
+        }"""), (w, h)
+        if captures and w in (1000, 390):
+            page.screenshot(path=captures / f"moryang-update-notice-{w}.png")
+    page.keyboard.press("Tab")
+    expect(confirm).to_be_focused()
+    expect(confirm).to_have_css("outline-style", "solid")
+    confirm.tap()
+    page.get_by_role("dialog", name="마을 게시판 건설 완료!").get_by_role("button", name="확인").tap()
+    expect(page.locator("#r-gold")).to_have_text("416")
+    expect(page.locator(".news-button[data-unread]")).to_be_visible()
+
+    # The existing foreground update check loads a hotfix with the same display version.
+    build = "000000000003"
+    with page.expect_navigation():
+        page.evaluate("document.dispatchEvent(new Event('visibilitychange'))")
+    expect(page.locator("#r-gold")).to_have_text("416")
+    expect(copy).to_have_count(0)
+    previous_release = True
+    page.reload()  # A cached older page cannot move the last confirmation backwards.
+    expect(page.locator("#r-gold")).to_have_text("416")
+    expect(copy).to_have_count(0)
+    previous_release = False
+    page.reload()
+    expect(page.locator("#r-gold")).to_have_text("416")
+    expect(copy).to_have_count(0)
+    save = page.evaluate("key=>localStorage.getItem(key)", save_key)
+    ctx.close()
+    assert not errors, errors
+
+    # Before this feature, an existing installation only had game progress.
+    legacy = browser.new_context(locale="ko-KR")
+    page = legacy.new_page()
+    page.goto(game_url + "manifest.webmanifest")
+    page.evaluate("([key,save])=>localStorage.setItem(key,save)", [save_key, save])
+    page.goto(game_url)
+    page.get_by_role("dialog", name=title).get_by_role("button", name="확인").click()
+    page.reload()
+    expect(page.locator("#r-gold")).to_have_text("416")
+    expect(page.locator("#release-notice-copy")).to_have_count(0)
+    legacy.close()
+
+
 def check(browser, public, *, locks=True):
     ctx = browser.new_context(locale="ko-KR", viewport={"width": 1000, "height": 750})
     if not locks:
@@ -35,7 +131,7 @@ def check(browser, public, *, locks=True):
     errors = []
     ctx.on("page", lambda p: p.on("pageerror", lambda e: errors.append(str(e))))
     first = ctx.new_page()
-    first.goto(public + "manifest.webmanifest")
+    open_fixture_storage(first, public + "dev/")
     first.evaluate("""key => localStorage.setItem(key, JSON.stringify({
         v:1, innkeeper:'솔잎', inn:2, gold:300, heroes:{}, parties:[], openingCue:'', lastSeen:Date.now(),
         discovered:['dodoring','bami'], guestWorld:{guestbookGuide:'read',introduced:['dodoring','bami']},
@@ -124,7 +220,7 @@ def check(browser, public, *, locks=True):
 def check_affinity_notice(browser, public):
     ctx = browser.new_context(locale="ko-KR")
     page = ctx.new_page()
-    page.goto(public + "manifest.webmanifest")
+    open_fixture_storage(page, public + "dev/")
     page.evaluate("""k => localStorage.setItem(k, JSON.stringify({
         v:1, innkeeper:'솔잎', heroes:{}, parties:[], inn:2, openingCue:'', lastSeen:Date.now(), nextGuest:1e9,
         discovered:['dodoring','bami'], guestWorld:{guestbookGuide:'read',introduced:['dodoring','bami']},
@@ -163,7 +259,7 @@ def check_affinity_return(browser, public, *, authored=False, article=False, cap
     now = datetime(2026, 12, 6, 1, tzinfo=timezone.utc)
     page.clock.install(time=now)
     page.clock.pause_at(now + timedelta(seconds=1))
-    page.goto(public + "manifest.webmanifest")
+    open_fixture_storage(page, public + "dev/")
     page.evaluate("""([key,id,name]) => localStorage.setItem(key, JSON.stringify({
         v:1, innkeeper:'솔잎', inn:2, heroes:{}, parties:[], gold:185, lastSeen:Date.now(), openingCue:'', dodoringLetter:'read',
         nextGuest:3500, discovered:['dodoring','bami','puru'], seen:{도도링:1,바미:1,푸루:1,[name]:30},
@@ -297,7 +393,7 @@ def check_affinity_return(browser, public, *, authored=False, article=False, cap
 def check_inn_focus(browser, public):
     ctx = browser.new_context(has_touch=True, locale="ko-KR", viewport={"width": 1000, "height": 750})
     page = ctx.new_page()
-    page.goto(public + "manifest.webmanifest")
+    open_fixture_storage(page, public + "dev/")
     page.evaluate("""k => localStorage.setItem(k, JSON.stringify({
         v:1, innkeeper:'솔잎', inn:2, heroes:{}, parties:[], openingCue:'', lastSeen:Date.now(), nextGuest:1e9,
         discovered:['dodoring','bami'], guestWorld:{guestbookGuide:'read',introduced:['dodoring','bami']},
@@ -386,7 +482,7 @@ def check_return_and_backup(browser, public):
 
     source = browser.new_context()
     page = open_at(source, start)
-    page.goto(public + "manifest.webmanifest")
+    open_fixture_storage(page, public + "dev/")
     page.evaluate("""k => {
         const trip = {id:'observe-ants',name:'개미 관찰하기',durationMs:900000,leftMs:120000,xp:150,items:{}};
         localStorage.setItem(k, JSON.stringify({
@@ -442,7 +538,7 @@ def check_offline_build_notices(browser, public):
         ctx.add_init_script(f"Math.random = () => {roll}")
         page = ctx.new_page()
         page.clock.install()
-        page.goto(public + "manifest.webmanifest")
+        open_fixture_storage(page, public + "dev/")
         saved = {
             "v": 1, "innkeeper": "솔잎", "inn": 2, "heroes": {}, "parties": [], "openingCue": "", "dodoringLetter": "read",
             "buildEnd": 60*minute, "boardBuildEnd": board_finish*minute, "nextGuest": 60*minute,
@@ -488,7 +584,7 @@ def check_return_settlements(browser, public):
         ctx.add_init_script("Math.random = () => 0")
         page = ctx.new_page()
         page.clock.install()
-        page.goto(public + "manifest.webmanifest")
+        open_fixture_storage(page, public + "dev/")
         saved = {
             "v": 1, "innkeeper": "솔잎", "inn": 2, "gold": 50, "heroes": {}, "parties": [], "openingCue": "", "dodoringLetter": "read",
             "nextGuest": 10**9, "discovered": ids, "seen": {"도도링": 30, "바미": 2, "푸루": 1},
@@ -542,6 +638,7 @@ if __name__ == "__main__":
         Thread(target=server.serve_forever, daemon=True).start()
         browser = pw.chromium.launch(executable_path=shutil.which("chromium"))
         public = f"http://127.0.0.1:{server.server_port}/moonlight-inn/"
+        check_release_notice(browser, public + "dev/", DEV_KEY)
         for locks in (True, False):
             check(browser, public, locks=locks)
         check_affinity_notice(browser, public)

@@ -9,6 +9,8 @@ from threading import Thread
 
 from playwright.sync_api import expect, sync_playwright
 
+from ui_fixtures import open_fixture_storage
+
 
 class QuietServer(SimpleHTTPRequestHandler):
     def log_message(self, *args):
@@ -22,7 +24,7 @@ def asset_url(path):
 def check_innkeeper_sign(browser, url):
     ctx = browser.new_context(has_touch=True, is_mobile=True, locale="ko-KR")
     page = ctx.new_page()
-    page.goto(url + "manifest.webmanifest")
+    open_fixture_storage(page, url)
     page.evaluate("""() => localStorage.setItem('moonlight-inn-v1', JSON.stringify({
         v:1, season:1, inn:1, heroes:{}, parties:[], openingCue:'', dodoringLetter:'staying',
         discovered:['dodoring'], guestWorld:{guestbookGuide:'read',introduced:['dodoring']}, nextGuest:1e9, lastSeen:Date.now()
@@ -118,7 +120,7 @@ def check(browser, url):
                               has_touch=True, is_mobile=True, reduced_motion="reduce")
     ctx.route("https://fonts.googleapis.com/**", lambda route: route.abort())
     page = ctx.new_page()
-    page.goto(url + "manifest.webmanifest")
+    open_fixture_storage(page, url + "dev/")
     materials = {"twig": "나뭇가지", "pebble": "돌멩이", "leaf": "나뭇잎", "leather": "가죽",
                  "bone": "뼈다귀", "gravel": "자갈돌", "rope": "밧줄"}
     stock = dict.fromkeys(materials, 1)
@@ -297,7 +299,7 @@ def check(browser, url):
 
     early = browser.new_context(locale="ko-KR", has_touch=True)
     page = early.new_page()
-    page.goto(url + "manifest.webmanifest")
+    open_fixture_storage(page, url + "dev/")
     page.evaluate("""() => localStorage.setItem('moonlight-inn-v1', JSON.stringify({
         v:1, innkeeper:'솔잎', inn:1, heroes:{}, parties:[], openingCue:'', discovered:['dodoring'],
         guestWorld:{guestbookGuide:'read',introduced:['dodoring']}, seen:{도도링:2}, dodoringLetter:'read', lastSeen:Date.now()
@@ -323,7 +325,7 @@ def check(browser, url):
     # Returning players who earned a relic before tabs were gated can open it without owning any bag items.
     collector = browser.new_context(locale="ko-KR", has_touch=True)
     page = collector.new_page()
-    page.goto(url + "manifest.webmanifest")
+    open_fixture_storage(page, url + "dev/")
     page.evaluate("""() => localStorage.setItem('moonlight-inn-v1', JSON.stringify({
         v:1, innkeeper:'솔잎', inn:2, heroes:{}, parties:[], openingCue:'', discovered:['dodoring','bami'],
         guestWorld:{guestbookGuide:'read',introduced:['dodoring','bami']}, seen:{도도링:70,바미:1}, affinity:{dodoring:4},
@@ -354,7 +356,7 @@ def check_haeba_debut(browser, url):
     now = datetime(2026, 12, 3, 10, tzinfo=timezone.utc)
     page.clock.install(time=now)
     page.clock.pause_at(now + timedelta(seconds=1))
-    page.goto(url + "manifest.webmanifest")
+    open_fixture_storage(page, url + "dev/")
     page.evaluate("""() => localStorage.setItem('moonlight-inn-v1', JSON.stringify({
         v:1, innkeeper:'솔잎', inn:2, gold:70, heroes:{}, parties:[], openingCue:'', discovered:['dodoring','bami'],
         guestWorld:{guestbookGuide:'read',introduced:['dodoring','bami']}, seen:{도도링:1,바미:1},
@@ -426,7 +428,7 @@ def check_puru_debut(browser, url):
     now = datetime(2026, 12, 4, 10, tzinfo=timezone.utc)
     page.clock.install(time=now)
     page.clock.pause_at(now + timedelta(seconds=1))
-    page.goto(url + "manifest.webmanifest")
+    open_fixture_storage(page, url + "dev/")
     page.evaluate("""() => localStorage.setItem('moonlight-inn-v1', JSON.stringify({
         v:1, innkeeper:'솔잎', inn:1, buildEnd:1000, heroes:{}, parties:[], openingCue:'', discovered:['dodoring'],
         guestWorld:{guestbookGuide:'read',introduced:['dodoring']}, seen:{도도링:1}, nextGuest:5000,
@@ -510,7 +512,7 @@ def check_dor_debut(browser, url, captures=None):
     now = datetime(2026, 12, 5, 10, tzinfo=timezone.utc)
     page.clock.install(time=now)
     page.clock.pause_at(now + timedelta(seconds=1))
-    page.goto(url + "manifest.webmanifest")
+    open_fixture_storage(page, url + "dev/")
     page.evaluate("""() => {
         const ids=['dodoring','bami','haeba','puru'];
         localStorage.setItem('moonlight-inn-v1',JSON.stringify({
@@ -620,7 +622,7 @@ def check_jinuk_visit(browser, url, captures=None):
     now = datetime(2026, 12, 6, 4, tzinfo=timezone.utc)
     page.clock.install(time=now)
     page.clock.pause_at(now + timedelta(seconds=1))
-    page.goto(url + "manifest.webmanifest")
+    open_fixture_storage(page, url + "dev/")
     key = ("dev:" if "/moonlight-inn/" in url else "") + "moonlight-inn-v1"
     page.evaluate("""key => {
         const ids=['dodoring','bami','haeba','puru','dor','namuna'];
@@ -674,7 +676,7 @@ def check_namuna_visit(browser, url, captures=None):
         now = datetime(2026, 12, 6, 3, tzinfo=timezone.utc)
         page.clock.install(time=now)
         page.clock.pause_at(now + timedelta(seconds=1))
-        page.goto(url + "manifest.webmanifest")
+        open_fixture_storage(page, url + "dev/")
         key = ("dev:" if "/moonlight-inn/" in url else "") + "moonlight-inn-v1"
         page.evaluate("""([key,spring]) => {
             const ids=['dodoring','bami','haeba','puru','dor'];
@@ -751,7 +753,7 @@ def expect_inn_windows(page, level, occupancy):
 
 
 def check_inn_windows(page, url, level):
-    page.goto(url + "manifest.webmanifest")
+    open_fixture_storage(page, url + "dev/")
     page.evaluate("""level => {
         const ids=['dodoring','bami','haeba','puru','dor','namuna'];
         localStorage.setItem('moonlight-inn-v1', JSON.stringify({
@@ -805,7 +807,7 @@ def check_first_item(browser, url):
     now = datetime(2026, 12, 5, 10, tzinfo=timezone.utc)
     page.clock.install(time=now)
     page.clock.pause_at(now + timedelta(seconds=1))
-    page.goto(url + "manifest.webmanifest")
+    open_fixture_storage(page, url + "dev/")
     key = ("dev:" if "/moonlight-inn/" in url else "") + "moonlight-inn-v1"
     page.evaluate("""key => localStorage.setItem(key, JSON.stringify({
         v:1, innkeeper:'솔잎', inn:2, gold:165, heroes:{}, parties:[], lastSeen:Date.now(), openingCue:'',
@@ -933,7 +935,7 @@ def check_visit_bills(browser, url, captures=None):
         now = datetime(2026, 12, 6, 4, tzinfo=timezone.utc)
         page.clock.install(time=now)
         page.clock.pause_at(now + timedelta(seconds=1))
-        page.goto(url + "manifest.webmanifest")
+        open_fixture_storage(page, url + "dev/")
         page.evaluate("""level => {
             const m=60000, ids=['dodoring','bami','haeba','puru','dor','namuna'];
             function room(id,characterId,elapsed,total) {
@@ -1048,7 +1050,7 @@ def check_dodoring_evolution(browser, url):
         now = datetime(2026, 12, 6, 4, tzinfo=timezone.utc)
         page.clock.install(time=now)
         page.clock.pause_at(now + timedelta(seconds=1))
-        page.goto(url + "manifest.webmanifest")
+        open_fixture_storage(page, url + "dev/")
         page.evaluate("""kind => {
             const ids=['dodoring','bami','haeba','puru','dor','namuna'];
             const trip={id:'observe-ants', name:'개미 관찰하기', rarity:'일반',
@@ -1102,7 +1104,7 @@ def check_hot_spring(browser, url):
     now = datetime(2026, 12, 3, 12, tzinfo=timezone.utc)
     page.clock.install(time=now)
     page.clock.pause_at(now + timedelta(seconds=1))
-    page.goto(url + "manifest.webmanifest")
+    open_fixture_storage(page, url + "dev/")
     page.evaluate("""() => {
         const ids=['dodoring','bami','haeba','puru','dor','namuna','jinuk'];
         localStorage.setItem('moonlight-inn-v1',JSON.stringify({
@@ -1272,7 +1274,7 @@ def check_merchant(browser, url):
     now = datetime(2026, 12, 5, 6, 37, tzinfo=timezone.utc)
     page.clock.install(time=now - timedelta(seconds=1))
     page.clock.pause_at(now)
-    page.goto(url + "manifest.webmanifest")
+    open_fixture_storage(page, url + "dev/")
     page.evaluate("""() => {
         const ids=['dodoring','bami','haeba','puru','dor'];
         localStorage.setItem('moonlight-inn-v1', JSON.stringify({

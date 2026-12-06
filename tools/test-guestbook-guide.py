@@ -9,6 +9,8 @@ from threading import Thread
 
 from playwright.sync_api import expect, sync_playwright
 
+from ui_fixtures import open_fixture_storage
+
 
 class GameServer(SimpleHTTPRequestHandler):
     def log_message(self, *args):
@@ -24,7 +26,7 @@ def play(browser, url, width, height, level, captures):
     now = datetime(2026, 12, 6, 2, tzinfo=timezone.utc)
     page.clock.install(time=now)
     page.clock.pause_at(now + timedelta(seconds=1))
-    page.goto(url + "manifest.webmanifest")
+    open_fixture_storage(page, url + "dev/")
     key = "moonlight-inn-v1"
     page.evaluate("""([key,inn])=>{
         const ids=inn===1?['dodoring']:['dodoring','bami','puru'];
