@@ -256,7 +256,8 @@ def check(browser, url):
     dialog = page.get_by_role("dialog", name="업데이트 뉴스", exact=True)
     expect(dialog.get_by_role("button", name="게시판으로 돌아가기")).to_have_count(0)
     paper = dialog.get_by_role("region", name="업데이트 내역")
-    expect(paper.get_by_role("heading").first).to_have_text("v1.5 · 객실 현황과 도감 정리")
+    expect(paper.get_by_role("heading").first).to_have_text("v1.6 · 도르의 첫 방문과 공사 시간")
+    expect(paper.get_by_role("heading", name="v1.5 · 객실 현황과 도감 정리", exact=True)).to_have_count(1)
     expect(paper.get_by_role("heading", name="v1.4 · 재단사 보송과 손님 도감 안내", exact=True)).to_have_count(1)
     expect(paper.get_by_role("heading", name="v1.3 · 온천과 공사 팻말 위치 조정", exact=True)).to_have_count(1)
     expect(paper.get_by_role("heading", name="v1.2 · 지눅의 첫 방문과 돌계단 온천", exact=True)).to_have_count(1)
@@ -526,7 +527,7 @@ def check_puru_debut(browser, url):
 
 def check_dor_debut(browser, url, captures=None):
     ctx = browser.new_context(locale="ko-KR", has_touch=True, viewport={"width": 1000, "height": 750})
-    ctx.add_init_script("Math.random = () => .4")  # Dor wins the first draw with Namuna eligible.
+    ctx.add_init_script("Math.random = () => .99")  # The ordinary draw would favor Namuna.
     page = ctx.new_page()
     now = datetime(2026, 12, 5, 10, tzinfo=timezone.utc)
     page.clock.install(time=now)

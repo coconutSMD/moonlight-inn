@@ -336,7 +336,7 @@ assert.ok(game.checkIn(haeba));
 assert.equal(firstBoard.seen[haeba.name], 2);
 assert.equal(firstBoard.haebaCue, '');
 
-// Dor joins the normal draw only after the level-three build finishes, even without a spring.
+// The first eligible scheduled draw after level three prioritizes Dor.
 {
   let inn=finishedOpening(2);
   for(const g of [bami,puru])prepareReturn(inn,g,hour);
@@ -348,9 +348,6 @@ assert.equal(firstBoard.haebaCue, '');
   assert.equal(inn.inn,3);
   assert.equal(inn.dorCue,'');
   assert.equal(inn.hotSpringLevel,0);
-  assert.ok(spawnRoom(0,0)); // Another F guest can win instead.
-  assert.equal(inn.guests[0].characterId,'dodoring');
-  assert.deepEqual(inn.guestWorld.waiting.find(w=>w.id==='dor'),{id:'dor',kind:'debut',misses:1});
   assert.ok(spawnRoom(0,0));
   assert.equal(inn.dorCue,'walk-to-spring');
   assert.ok(!inn.guestWorld.waiting.some(w=>w.id==='dor'));
@@ -382,6 +379,8 @@ assert.equal(firstBoard.haebaCue, '');
   assert.equal(inn.gold,0);
   inn.newGuestNotice='';
   inn.guestJournals.dor.trip.leftMs=0;
+  assert.ok(spawnRoom(0,0)); // Dor's next visit uses the normal draw.
+  assert.equal(inn.guests[0].characterId,'dodoring');
   assert.ok(spawnRoom(0,0));
   assert.ok(inn.guests.some(g=>g.characterId==='dor'));
   assert.equal(inn.seen.도르,2);
@@ -396,6 +395,19 @@ assert.equal(firstBoard.haebaCue, '');
   assert.equal(inn.gold,300);
 }
 
+// Three occupied rooms and an unbuilt spring do not delay the materials scene.
+{
+  const inn=finishedOpening(3);
+  for(const guest of [dodoring,bami,puru]){
+    prepareReturn(inn,guest);
+    assert.ok(game.checkIn(guest));
+  }
+  assert.equal(inn.guests.length,3);
+  assert.ok(spawnRoom(0,0));
+  assert.equal(inn.dorCue,'walk-to-spring');
+  assert.equal(inn.guests.length,3);
+}
+
 // Existing level-three saves remain eligible, including when the spring is already built.
 {
   let inn=finishedOpening(3);
@@ -404,12 +416,12 @@ assert.equal(firstBoard.haebaCue, '');
   prepareReturn(inn,puru,hour);
   prepareReturn(inn,namuna,hour);
   delete inn.dorCue;delete inn.dorMaterialsGiven;
-  inn.guestWorld.waiting.push({id:'dor',kind:'debut',misses:19});
+  inn.guestWorld.waiting.push({id:'dor',kind:'debut',misses:0},{id:'dodoring',kind:'room',misses:20});
   inn=game.load(JSON.stringify(inn));
   assert.ok(spawnRoom(0,0));
   assert.equal(inn.guests[0].characterId,'dodoring');
   inn=game.load(JSON.stringify(inn));
-  assert.equal(inn.guestWorld.waiting.find(w=>w.id==='dor').misses,20);
+  assert.equal(inn.guestWorld.waiting.find(w=>w.id==='dor').misses,1);
   assert.ok(spawnRoom(0,0));
   assert.equal(inn.dorCue,'walk-to-spring');
 }
