@@ -11,7 +11,7 @@ import shutil
 
 from playwright.sync_api import expect, sync_playwright
 
-from ui_fixtures import open_fixture_storage
+from ui_fixtures import advance_until_visible, open_fixture_storage
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -286,7 +286,7 @@ def check_affinity_return(browser, public, *, authored=False, article=False, cap
         expect(page.locator("[data-arriving]")).to_have_count(0)
         actor = scene.locator(".opening-actor")
         assert actor.evaluate("el => el.getBoundingClientRect().x > innerWidth * .85")
-        page.clock.run_for(4500)
+        advance_until_visible(page, scene.locator(".opening-speech"))
         bubble = actor.get_by_role("img", name="도도링 · 미소")
         speech = scene.locator(".opening-speech")
         line = speech.locator(".opening-line")

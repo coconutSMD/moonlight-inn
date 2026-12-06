@@ -9,7 +9,7 @@ from threading import Thread
 
 from playwright.sync_api import expect, sync_playwright
 
-from ui_fixtures import open_fixture_storage
+from ui_fixtures import advance_until_visible, open_fixture_storage
 
 
 class QuietServer(SimpleHTTPRequestHandler):
@@ -360,7 +360,7 @@ def check(browser, url):
     owned = page.get_by_title("도도링의 유물 · 2성")
     expect(owned.locator(".relic-art img")).to_be_visible()
     expect(owned.get_by_role("img", name="유물 2성")).to_have_text("★★☆")
-    undiscovered = ["바미", "해바", "푸루", "도르", "나무나", "지눅", "보송", "여울"]
+    undiscovered = ["바미", "해바", "푸루", "도르", "나무나", "지눅", "보송", "여울", "버서"]
     expect(page.locator(".relic-unfound")).to_have_text(["?"] * len(undiscovered))
     assert all(name not in page.locator(".relic-collection").inner_html() for name in undiscovered)
     page.reload()
@@ -659,8 +659,8 @@ def check_jinuk_visit(browser, url, captures=None):
     assert walker.bounding_box()["x"] < start_x
     if captures:
         page.screenshot(path=captures / "모량여관-지눅-입장.png")
-    page.clock.run_for(4000)
     notice = page.get_by_role("dialog", name="새로운 손님이 등장했어요!")
+    advance_until_visible(page, notice)
     expect(notice.get_by_role("heading", name="지눅")).to_be_visible()
     expect(notice).to_contain_text("온천 냄새")
     expect(notice.get_by_alt_text("지눅 증명사진")).to_have_attribute("src", asset_url("img/guests/jinuk/portrait.webp"))
@@ -718,8 +718,11 @@ def check_namuna_visit(browser, url, captures=None):
         expect(page.locator("#opening")).to_be_hidden()
         if captures and spring:
             page.screenshot(path=captures / "나무나-입장.png")
-        page.clock.run_for(4000)
+        if not spring:
+            page.clock.run_for(3000)
+            expect(walker).to_be_visible()  # Still crossing after the former first-visit limit.
         notice = page.get_by_role("dialog", name="새로운 손님이 등장했어요!")
+        advance_until_visible(page, notice)
         expect(notice).to_contain_text(intro)
         photo = notice.get_by_alt_text("나무나 증명사진")
         expect(photo).to_have_attribute("src", asset_url("img/guests/namuna/portrait.webp"))
@@ -1113,8 +1116,8 @@ def check_dodoring_evolution(browser, url):
         page.clock.run_for(1450)
         scene = page.get_by_role("region", name="도도링 2성 진화")
         expect(scene.locator(".guest-sprite")).to_have_attribute("data-sheet", asset_url("img/guests/dodoring/side-left.webp"))
-        page.clock.run_for(13000)
         dialog = page.get_by_role("dialog", name="도도링 2성 진화")
+        advance_until_visible(page, dialog)
         for stage, folder in [(1,"dodoring"), (2,"dodoring-2")]:
             expect(dialog.get_by_role("img", name=f"도도링 {stage}성")).to_have_attribute("src", asset_url(f"img/guests/{folder}/front.webp"))
         if purpose == "room":
@@ -1170,7 +1173,7 @@ def check_spring_upgrade(browser, url, captures=None):
         page.goto(game_url + "manifest.webmanifest")
         page.evaluate("""([key, inn, gold]) => {
             const ids=['dodoring','bami','haeba','puru','dor','namuna','jinuk'], m=60000;
-            if(inn>=4)ids.push('bosong','yeoul');
+            if(inn>=4)ids.push('bosong','yeoul','beoseo');
             const trip={id:'observe-ants',name:'개미 관찰하기',rarity:'일반',durationMs:15*m,leftMs:0,xp:150,items:{}};
             localStorage.setItem(key, JSON.stringify({v:1,season:1,heroes:{},parties:[],innkeeper:'솔잎',inn,gold,hotSpringLevel:1,
                 boardBuilt:true,openingCue:'',dodoringLetter:'read',discovered:ids,seen:{바미:3,지눅:2},nextGuest:88*m,
@@ -1474,7 +1477,7 @@ def check_merchant(browser, url):
     page.reload()
     expect(speech).to_contain_text("이런 곳에 여관이?!")
     speech.tap()
-    page.clock.run_for(5700)
+    advance_until_visible(page, speech.filter(has_text="드디어 용사들이"))
     expect(speech).to_contain_text("드디어 용사들이")
     speech.tap()
     expect(speech).to_contain_text("방랑 상인 강담입니다")
@@ -1575,7 +1578,7 @@ def check_merchant(browser, url):
     expect(trader).to_have_attribute("data-phase", "arriving")
     expect(trader).to_be_disabled()
     expect(timer).to_be_hidden()
-    page.clock.run_for(5000)
+    advance_until_visible(page, departure)
     expect(departure).to_be_visible()
     trader.tap()
     expect(offers).to_have_count(3)

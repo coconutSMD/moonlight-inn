@@ -28,7 +28,8 @@ const namuna = game.GUESTS.find(g => g.id === 'namuna');
 const jinuk = game.GUESTS.find(g => g.id === 'jinuk');
 const bosong = game.GUESTS.find(g => g.id === 'bosong');
 const yeoul = game.GUESTS.find(g => g.id === 'yeoul');
-const initialGuestStats = { dodoring: 1, bami: 1, haeba: 1, puru: 1, dor: 1, namuna: 1, jinuk: 1, bosong: 1, yeoul: 1 };
+const beoseo = game.GUESTS.find(g => g.id === 'beoseo');
+const initialGuestStats = { dodoring: 1, bami: 1, haeba: 1, puru: 1, dor: 1, namuna: 1, jinuk: 1, bosong: 1, yeoul: 1, beoseo: 1 };
 assert.deepEqual([jinuk.number, jinuk.name, jinuk.village], [7, '지눅', '네이처 마을']);
 assert.equal(jinuk.adventureRank, 'F');
 assert.deepEqual(jinuk.likes, ['service:hot-spring']);
@@ -428,7 +429,7 @@ assert.equal(firstBoard.haebaCue, '');
 }
 
 // Level-four guests register on admission. Only Bosong uses the welcome notice.
-for(const newcomer of [bosong,yeoul]){
+for(const newcomer of [bosong,yeoul,beoseo]){
   let inn=finishedOpening(3);
   inn.guestWorld.merchantGuide='read';
   for(const guest of game.GUESTS.filter(g=>g!==newcomer))prepareReturn(inn,guest,hour);
