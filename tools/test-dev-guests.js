@@ -751,25 +751,25 @@ for (const overrides of [{ dodoringLetter: 'unread' }, { gold: 499 }, { buildEnd
   assert.equal(bypass.upgradeGuide, '');
 }
 
-// A ten-hour booking from a previous save keeps its deadline, even beyond the simulation limit.
+// A twelve-hour booking from a previous save keeps its deadline, even beyond the 8-hour simulation limit.
 let long = finishedOpening();
 long.nextGuest = Number.MAX_SAFE_INTEGER;
 roll = .999999;
 long.dodoringLetter = 'read';
 prepareReturn(long, dodoring);
 assert.equal(game.checkIn(dodoring), true);
-long.guests[0].total = long.guests[0].left = 10 * hour;
+long.guests[0].total = long.guests[0].left = 12 * hour;
 long = game.load(JSON.stringify(long));
-assert.equal(long.guests[0].total, 10 * hour);
-game.advance(8 * hour, true);
-assert.equal(long.t, 6 * hour);
+assert.equal(long.guests[0].total, 12 * hour);
+game.advance(10 * hour, true);
+assert.equal(long.t, 8 * hour);
 assert.equal(long.guests[0].left, 2 * hour);
 game.advance(2 * hour - 1, true);
 assert.equal(long.guests.length, 1);
 game.advance(1, true);
 assert.equal(long.guests.length, 0);
 assert.equal(long.stats.guests, 1);
-assert.equal(long.gold, 300);
+assert.equal(long.gold, 360);
 
 // Follow both F guests from the level-two meeting with no extra services at the inn.
 const configuredServices = game.INN_SERVICES.splice(0);

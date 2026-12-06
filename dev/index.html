@@ -13,9 +13,9 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
 <!-- The first screen uses these three fonts; start them with the page instead of after the styles. -->
-<link rel="preload" href="fonts/Paperlogy-4Regular.woff2?h=cff312ce" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="fonts/Paperlogy-5Medium.woff2?h=462e7fae" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="fonts/heading.woff2?h=e8e86639" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/Paperlogy-4Regular.woff2?h=67f4c0a7" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/Paperlogy-5Medium.woff2?h=01fa6fd2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/heading.woff2?h=2592109a" as="font" type="font/woff2" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Jua&display=swap" rel="stylesheet">
@@ -111,11 +111,11 @@ textarea{
 #world .grass{background-position:0 0}
 #world .grass.gust{animation:gust 2.4s steps(24,jump-none) 1}
 @keyframes gust{from{background-position-y:0}to{background-position-y:var(--gend)}}
-@font-face{font-family:SignHeading;src:url(fonts/heading.woff2?h=e8e86639) format('woff2');font-display:swap}
-@font-face{font-family:SignCountdown;src:url(fonts/countdown.woff2?h=d2de501d) format('woff2');font-display:swap}
-@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-3Light.woff2?h=77360d52) format('woff2');font-weight:300;font-display:swap}
-@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-4Regular.woff2?h=cff312ce) format('woff2');font-weight:400;font-display:swap}
-@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-5Medium.woff2?h=462e7fae) format('woff2');font-weight:500;font-display:swap}
+@font-face{font-family:SignHeading;src:url(fonts/heading.woff2?h=2592109a) format('woff2');font-display:swap}
+@font-face{font-family:SignCountdown;src:url(fonts/countdown.woff2?h=034c2616) format('woff2');font-display:swap}
+@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-3Light.woff2?h=a8895742) format('woff2');font-weight:300;font-display:swap}
+@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-4Regular.woff2?h=67f4c0a7) format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-5Medium.woff2?h=01fa6fd2) format('woff2');font-weight:500;font-display:swap}
 .build-sign{
   position:absolute;left:618px;top:607px;transform:translate(-50%,-100%);width:9.5em;aspect-ratio:264/167;
   background:url(img/build-sign.webp?h=6266943f) center/contain no-repeat;image-rendering:pixelated;pointer-events:none;
@@ -583,6 +583,7 @@ button.back{width:100%;height:100%}
 .notice-paper h3{margin-bottom:5px;font:24px/1.3 SignHeading,sans-serif;color:#48321e}
 .notice-paper .news-meta{font:500 14px/1.4 Paperlogy,sans-serif;color:#7a5c3b}
 .notice-paper .news-headline{margin:2px 0 8px;font-size:30px;line-height:1.25;color:#3d2614;text-shadow:.5px 0 currentColor}
+.notice-paper .news-section{margin:16px 0 4px;font-size:22px}
 .news-notes{margin-top:10px;list-style:none;font-size:14px;color:#5d4630}
 .news-notes li::before{content:'* '}
 #layer .sheet:has(.merchant-shop){width:min(100%,980px,calc(173dvh - 38px));max-width:none;border:0;border-radius:0;background:none;box-shadow:none}
@@ -896,8 +897,8 @@ button.back{width:100%;height:100%}
 .field-open{position:absolute;inset:0;width:100%;height:100%;border-radius:4px}
 
 /* Guestbook. The game keeps its own header and navigation around the open book. */
-@font-face{font-family:GuestbookSerif;src:url(fonts/guestbook-serif.woff2?h=be427997) format('woff2');font-display:swap}
-@font-face{font-family:GuestbookSans;src:url(fonts/guestbook-sans.woff2?h=c2e217cb) format('woff2');font-display:swap}
+@font-face{font-family:GuestbookSerif;src:url(fonts/guestbook-serif.woff2?h=41d0623a) format('woff2');font-display:swap}
+@font-face{font-family:GuestbookSans;src:url(fonts/guestbook-sans.woff2?h=148d9f72) format('woff2');font-display:swap}
 @font-face{font-family:MemomentKkukkukk;src:url(fonts/dodoring-letter.woff2?h=f064e0de) format('woff2');font-display:swap}
 body.page #view.reading{
   --book-grain:url(img/guestbook/paper.webp?h=b3a7c065);
@@ -1646,13 +1647,13 @@ body.in-guest-debut .board-site::before,body.in-guest-debut .board-site::after{a
 (function(){
 'use strict';
 // ===== LOGIC START =====
-const KEY='moonlight-inn-v1', MAX_OFF=6*3600*1000;
+const KEY='moonlight-inn-v1', MAX_OFF=8*3600*1000;
 // 판 이름. tools/make-public.py가 공개판(루트 index.html)을 만들 때 이 줄만 'public'으로 바꾼다.
 const EDITION='dev';
 const PUBLIC=EDITION==='public';
 // 공개판은 개업이 1.0이고 올릴 때마다 1.1, 1.2…로 오른다. 개발판은 공개판을 올릴 때마다 1.0으로 돌아가
 // 그 공개판과 같은 게임에서 다시 시작하고, 다음 공개판에는 개발판 1.0부터 마지막 버전까지의 내용이 들어간다.
-const PUBLIC_VERSION='1.0.1',DEV_VERSION='1.6';
+const PUBLIC_VERSION='1.1',DEV_VERSION='1.0';
 // 개업 이후의 저장만 공개판에서 이어 한다. 올리면 공개판 진행 기록이 한 번 모두 새로 시작된다.
 const SAVE_SEASON=1;
 const RES=['gold','food','wood','herb','ore'];
@@ -1822,6 +1823,11 @@ const ITEM_CATALOG=new Map([TWIG,PEBBLE,LEAF,LEATHER,BONE,GRAVEL,ROPE].map(item=
 const RECIPE_CATALOG=[];
 // 업데이트 뉴스는 최신 기사가 맨 위. 공개판은 최근 세 개만 남기고 오래된 기사는 지운다.
 const DEV_NEWS=[
+  {v:'1.0',id:'dev-p1.1-v1.0',title:'공개판 1.1과 같은 시작점',body:[
+    '공개판이 1.1로 업데이트됐어요. 개발판도 같은 게임에서 1.0으로 다시 시작해요.',
+    '앱을 닫아 두어도 여관이 최대 8시간까지 운영돼요. 예전에는 6시간이었어요.',
+    '업데이트 뉴스에 소제목을 여러 개 넣을 수 있어요.',
+    '여기부터 쌓이는 개발판 업데이트는 다음 공개판 1.2에 함께 들어가요.']},
   {v:'1.6',id:'dev-p1.0.1-v1.6',title:'도르의 첫 방문과 공사 시간',body:[
     '여관 3레벨에서 온천 건설이 열리면 만실이어도 도르가 온천 자재를 들고 우선 찾아와요. 이미 방문 차례를 보장받은 손님이 있으면 그다음에 와요.',
     '손님과 대화하는 동안에도 여관, 마을 게시판, 온천의 공사 시간이 흘러요. 공사가 끝나면 대화를 마친 뒤 완공 소식을 확인할 수 있어요.',
@@ -1876,6 +1882,12 @@ const DEV_NEWS=[
     '가방에서 아이템 수량을 확인할 수 있어요. 손님이 돌아오면 도감에 모험지와 보상이 남아요.']}
 ];
 const PUBLIC_NEWS=[
+  {v:'1.1',date:'2026.12.06',time:'23:20',sections:[
+    {title:'새로운 모험가가 발견되었습니다!',body:['새로운 모험가 3명이 추가되었습니다.']},
+    {title:'더 친절한 도감',body:['도감 튜토리얼과 도감 정보를 개편했습니다.']},
+    {title:'이제 더 많은 돈을 쓸어가세요!',body:['오프라인 보상의 최대치가 6시간에서 8시간으로 증가했습니다.']},
+    {title:'그래픽 개선',body:['재화 이미지 개선','업그레이드 UI 개선','손님 현황 UI 개선']},
+    {title:'설정 위치가 바뀌었습니다',body:['설정은 오른쪽 위 업데이트 뉴스 옆에서 열 수 있습니다.']}]},
   {v:'1.0.1',date:'2026.12.06',time:'02:32',title:'이제 여관 주인의 이름이 필요합니다',body:[
     '이제는 여관 주인이 되기 위해서 서명해줘야 합니다!'],notes:[
     '각 플레이어는 시작 전 이름을 정해야 합니다.']}
@@ -3743,7 +3755,7 @@ const WORLD={"phases":{"dawn":{"bg":"img/sky/dawn/bg.webp?h=bd87ecd8","top":"#10
 // ===== ASSET HASH START =====
 // tools/prep-assets.py 가 만든 값. 손으로 고치지 말고 도구를 다시 돌린다.
 const ASSET_HASH={"img/items/bone.webp":"229e396b","img/items/gravel.webp":"be6cafaa","img/items/leaf.webp":"2dc55012","img/items/leather.webp":"83e3d5c2","img/items/pebble.webp":"bb421cfb","img/items/rope.webp":"d5efab0c","img/items/twig.webp":"90b243ce","img/guestbook/catalog/anonymous-guest.webp":"5697e2fe","img/guestbook/catalog/bag.webp":"5ce37547","img/guestbook/catalog/chest.webp":"82af622d","img/guestbook/catalog/mushroom-soup.webp":"9d455d96","img/guestbook/catalog/oakleaf-potion.webp":"5baa3213","img/guestbook/catalog/wooden-cookbook.webp":"bd7a9b3b","img/tutorial/bag-items.webp":"c3bcd972","img/tutorial/bathing.webp":"cdc91759","img/tutorial/guest-cards.webp":"0db8839f","img/tutorial/item-sale.webp":"d454b4b7","img/tutorial/merchant-level.webp":"3f2b55f7","img/tutorial/merchant-loot.webp":"37206ff0","img/tutorial/merchant-shelf.webp":"fdba49d0","img/tutorial/merchant-visit.webp":"119f0df1","img/tutorial/return-gift.webp":"7e9337f1","img/tutorial/spring-hours.webp":"d473d2b6","img/tutorial/walking.webp":"78d61a86"};
-const BUILD='edc3dfe9b49e';
+const BUILD='9d5c16ecfe25';
 // ===== ASSET HASH END =====
 // Every picture and font address carries a fingerprint of the file, so a changed file is fetched
 // at once and an unchanged one stays cached. Addresses written in this file are stamped by the tool;
@@ -4508,9 +4520,11 @@ function updateNewsPage(){
   return '<div class="notice-paper" role="region" aria-label="업데이트 내역" tabindex="0">'
     +NEWS.map(n=>'<article>'+(n.date
       // Public articles: version, date and time, then a large headline.
-      ?'<p class="news-meta">v'+n.v+', '+n.date+', '+n.time+'</p><h3 class="news-headline">'+n.title+'</h3>'
+      ?'<p class="news-meta">v'+n.v+', '+n.date+', '+n.time+'</p>'+(n.title?'<h3 class="news-headline">'+n.title+'</h3>':'')
       :'<h3>v'+n.v+' · '+n.title+'</h3>')
-      +n.body.map(p=>'<p>'+p+'</p>').join('')
+      +(n.body||[]).map(p=>'<p>'+p+'</p>').join('')
+      // Sections are headlines with short lines under each; public articles may use several.
+      +(n.sections||[]).map(s=>'<h3 class="news-headline news-section">'+s.title+'</h3>'+s.body.map(p=>'<p>'+p+'</p>').join('')).join('')
       +(n.notes?'<ul class="news-notes">'+n.notes.map(p=>'<li>'+p+'</li>').join('')+'</ul>':'')+'</article>').join('')+'</div>';
 }
 function worldMapPage(back,title,close){
