@@ -2,7 +2,7 @@
 #        python -I tools/prep-art.py art           (검사 후 img/ 에 게임용 파일 만들고 index.html 의 WORLD DATA 갱신)
 #        python -I tools/prep-art.py --dev-guests art  (개발판 손님 그림과 공통 기분 말풍선 갱신)
 #        python -I tools/prep-art.py --dev-guestbook art  (개발판 도감 종이, 분류·수집 그림, 손님 초상화 갱신)
-#        python -I tools/prep-art.py --dev-menu art  (개발판 가방 아이콘과 튜토리얼 손 그림 갱신)
+#        python -I tools/prep-art.py --dev-menu art  (개발판 메뉴 그림·상점 진열대·튜토리얼 손 그림 갱신)
 #        python -I tools/prep-art.py --dev-sign art  (개발판 공사 표지판 갱신)
 #        python -I tools/prep-art.py --dev-village-board art  (마을 게시판, 공사 자재·효과와 세계지도 갱신)
 #        python -I tools/prep-art.py --dev-hot-spring art  (온천과 손님 입욕 그림 갱신)
@@ -142,8 +142,9 @@ def load_dev_guests(art):
             ('turn', 4, 4, {'left': 'turn-left', 'right': 'turn-right'}),
             ('soakBlink', 4, 4, {'src': 'soak-blink'}),
         )
+        four_way = all((folder / f'walk-{direction}.png').is_file() for direction in ('front', 'back'))
         extra = tuple(layout for layout in variants
-                      if folder.name.endswith(('-2', '-3')) and
+                      if (four_way or folder.name.endswith(('-2', '-3'))) and
                       any((folder / (stem + '.png')).is_file() for stem in layout[3].values()))
         for motion, columns, frames, files in layouts + portrait + extra:
             sheet = {'w': 256, 'h': 256, 'columns': columns, 'frames': frames}
@@ -272,8 +273,8 @@ def prepare_currency_icons(art, check_only):
                 if size == 96 and not check_only:
                     save(icon, Path('dev/img/currency') / f'{name}.webp', exact=True)
 
-def prepare_bag_icon(art, check_only):
-    source = Path(art) / 'menu' / 'bag.png'
+def prepare_menu_icon(art, name, check_only):
+    source = Path(art) / 'menu' / f'{name}.png'
     with Image.open(source) as original:
         icon = original.convert('RGBA')
     # Ignore stray nearly transparent pixels when fitting the sprite inside its menu tile.
@@ -287,10 +288,19 @@ def prepare_bag_icon(art, check_only):
     side = max(icon.size)
     tile = Image.new('RGBA', (side, side))
     tile.paste(icon, ((side - icon.width) // 2, (side - icon.height) // 2))
-    save(tile, Path('dev/img/menu/bag.webp'))
+    save(tile, Path('dev/img/menu') / f'{name}.webp')
 
 def prepare_dev_menu(art, check_only):
-    prepare_bag_icon(art, check_only)
+    for name in ('bag', 'shop'):
+        prepare_menu_icon(art, name, check_only)
+    for name, size in [('shop-interior', (960, 400)), ('shop-shelf', (900, 60))]:
+        source = Path(art) / 'menu' / f'{name}.png'
+        with Image.open(source) as image:
+            if image.width <= image.height:
+                sys.exit(f'{source}은 가로형 상점 그림이어야 해요')
+            if not check_only:
+                image.thumbnail(size, Image.Resampling.BOX)
+                save(image, Path('dev/img/menu') / f'{name}.webp', lossless=name=='shop-shelf')
     source = Path(art) / 'menu' / 'tutorial-tap-hand-hires.png'
     with Image.open(source) as hand:
         if hand.size != (128, 128) or hand.mode != 'RGBA' or hand.getchannel('A').getextrema() != (0, 255):
@@ -362,6 +372,20 @@ def prepare_hot_spring(art, check_only):
         sys.exit('온천에 사용할 손님 입욕 시트가 없어요')
     images, guests = {}, {}
     pool_target = 'img/hot-spring/' + pool.stem + '.webp'
+    steps = root / 'onsen-lv2-stone-steps.png'
+    portrait = 'img/hot-spring/stone-steps.webp'
+    flow = 'img/hot-spring/stone-steps-flow.webp'
+    with Image.open(steps) as image:
+        if image.mode != 'RGBA' or image.size != (2560, 1920) or not is_2x(image):
+            sys.exit(f'{steps}의 4×6 프레임과 2배 픽셀을 확인해 주세요')
+        if not check_only:
+            native = half(image)
+            strip = Image.new('RGBA', (320, 24 * 160))
+            for frame in range(24):
+                x, y = frame % 4 * 320, frame // 4 * 160
+                strip.paste(native.crop((x, y, x + 320, y + 160)), (0, frame * 160))
+            images[portrait] = strip.crop((0, 0, 320, 160))
+            images[flow] = strip
     for source in [pool, *sheets]:
         with Image.open(source) as image:
             size = (384, 256) if source == pool else (1024, 768)
@@ -373,7 +397,8 @@ def prepare_hot_spring(art, check_only):
             if not check_only:
                 images[target] = image.copy()
     if not check_only:
-        write_dev_images(images, lambda world: world.update(hotSpring={'src': pool_target, 'guests': guests}))
+        write_dev_images(images, lambda world: world.update(hotSpring={
+            'src': pool_target, 'level2': {'src': portrait, 'sheet': flow}, 'guests': guests}))
 
 def prepare_merchant_shop(art, check_only):
     root = Path(art) / 'merchant-shop'
