@@ -240,7 +240,8 @@ def check(browser, url):
     dialog = page.get_by_role("dialog", name="업데이트 뉴스", exact=True)
     expect(dialog.get_by_role("button", name="게시판으로 돌아가기")).to_have_count(0)
     paper = dialog.get_by_role("region", name="업데이트 내역")
-    expect(paper.get_by_role("heading").first).to_have_text("v1.2 · 지눅의 첫 방문과 돌계단 온천")
+    expect(paper.get_by_role("heading").first).to_have_text("v1.3 · 온천과 공사 팻말 위치 조정")
+    expect(paper.get_by_role("heading", name="v1.2 · 지눅의 첫 방문과 돌계단 온천", exact=True)).to_have_count(1)
     for release in ["v1.1 · 나무나의 첫 방문과 손님 이용 요금", "v1.0 · 공개판 1.0과 같은 시작점", "v2.18 · 강담의 방문과 손님 친밀도", "v2.17 · 4레벨 여관과 방랑 상인 강담", "v2.16 · 푸루와 도르의 첫 방문",
                     "v2.15 · 정원사 해바와 온천", "v2.12 · 가방과 모험 기록"]:
         expect(paper.get_by_role("heading", name=release, exact=True)).to_have_count(1)
@@ -1109,6 +1110,16 @@ def check_spring_upgrade(browser, url, captures=None):
     key = ("dev:" if "/moonlight-inn/" in url else "") + "moonlight-inn-v1"
     pool = page.locator(".hot-spring")
     panel = page.get_by_role("dialog")
+    def check_bank_on_turf(level):
+        # Opaque rock bottoms at 5% and 95% of each sprite, and the lowest front step.
+        rows = (206,204,224,256) if level == 1 else (122,120,148,160)
+        assert pool.locator(".spring-basin").evaluate("""(el,[left,right,front,height])=>{
+            const r=el.getBoundingClientRect(),cam=el.closest('.cam').getBoundingClientRect();
+            const turf=cam.top+cam.height*592/800, hud=document.querySelector('#view').getBoundingClientRect();
+            const y=row=>r.top+r.height*row/height;
+            return y(left)>=turf-0.5 && y(right)>=turf-0.5 && y(front)<=hud.top+1;
+        }""", rows), level
+
     def open_pool(inn, gold):
         page.goto(game_url + "manifest.webmanifest")
         page.evaluate("""([key, inn, gold]) => {
@@ -1123,6 +1134,7 @@ def check_spring_upgrade(browser, url, captures=None):
         pool.tap()
 
     open_pool(3, 1000)
+    check_bank_on_turf(1)
     lock = panel.get_by_role("region", name="업그레이드")
     expect(lock).to_have_text("아직 해금되지 않았습니다")
     expect(panel.locator("[data-act=build-spring], [data-need]")).to_have_count(0)
@@ -1158,13 +1170,19 @@ def check_spring_upgrade(browser, url, captures=None):
     upgrade.tap()
     expect(page.locator("#r-gold")).to_have_text("0")
     expect(pool).to_have_accessible_name("온천 업그레이드 중")
+    # The post meets the rear bank at the middle of the basin (sprite row 148).
+    assert pool.evaluate("""el=>{
+        const sign=el.querySelector('.build-sign').getBoundingClientRect(),bank=el.querySelector('.spring-basin').getBoundingClientRect();
+        const rear=bank.top+bank.height*148/256;
+        return sign.bottom>=rear && el.querySelector('progress').getBoundingClientRect().bottom<=rear;
+    }""")
     page.clock.fast_forward(45*60000)
     expect(pool.locator("progress")).to_have_js_property("value", 0.5)
     page.goto(game_url + "manifest.webmanifest")
     page.clock.fast_forward(44*60000)
     page.goto(game_url + "?t=13:00")
     expect(pool).to_have_attribute("data-level", "1")
-    pool.tap()
+    pool.locator(".build-sign strong").tap()
     expect(panel.locator("#spring-panel-time")).to_have_text("1분")
     expect(panel.locator("#spring-occupancy")).to_contain_text("1 / 1")
     page.clock.fast_forward(60000)
@@ -1186,6 +1204,7 @@ def check_spring_upgrade(browser, url, captures=None):
     for w, h in [(1000,750), (1280,800), (844,390), (390,844)]:
         page.set_viewport_size({"width":w, "height":h})
         page.clock.run_for(64)
+        check_bank_on_turf(2)
         assert bath.evaluate("""el=>{
             const r=el.getBoundingClientRect(), b=[...el.querySelectorAll('.guest-service')].map(s=>s.getBoundingClientRect());
             const inn=document.querySelector('#world .inn').getBoundingClientRect();
