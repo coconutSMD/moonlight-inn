@@ -1107,19 +1107,47 @@ def check_spring_upgrade(browser, url, captures=None):
     game_url = url + "dev/"
     open_fixture_storage(page, game_url)
     key = ("dev:" if "/moonlight-inn/" in url else "") + "moonlight-inn-v1"
-    page.evaluate("""key => {
-        const ids=['dodoring','bami','haeba','puru','dor','namuna','jinuk'], m=60000;
-        const trip={id:'observe-ants',name:'개미 관찰하기',rarity:'일반',durationMs:15*m,leftMs:0,xp:150,items:{}};
-        localStorage.setItem(key, JSON.stringify({v:1,season:1,heroes:{},parties:[],innkeeper:'솔잎',inn:4,gold:1000,hotSpringLevel:1,
-            boardBuilt:true,openingCue:'',dodoringLetter:'read',discovered:ids,seen:{바미:3,지눅:2},nextGuest:88*m,
-            guestJournals:{bami:{trip},jinuk:{trip}},lastSeen:Date.now(),
-            guestWorld:{guestbookGuide:'read',merchantGuide:'read',preferenceGuide:'read',introduced:ids}}));
-    }""", key)
-    page.goto(game_url + "?t=13:00")
     pool = page.locator(".hot-spring")
     panel = page.get_by_role("dialog")
-    pool.tap()
+    def open_pool(inn, gold):
+        page.goto(game_url + "manifest.webmanifest")
+        page.evaluate("""([key, inn, gold]) => {
+            const ids=['dodoring','bami','haeba','puru','dor','namuna','jinuk'], m=60000;
+            const trip={id:'observe-ants',name:'개미 관찰하기',rarity:'일반',durationMs:15*m,leftMs:0,xp:150,items:{}};
+            localStorage.setItem(key, JSON.stringify({v:1,season:1,heroes:{},parties:[],innkeeper:'솔잎',inn,gold,hotSpringLevel:1,
+                boardBuilt:true,openingCue:'',dodoringLetter:'read',discovered:ids,seen:{바미:3,지눅:2},nextGuest:88*m,
+                guestJournals:{bami:{trip},jinuk:{trip}},lastSeen:Date.now(),
+                guestWorld:{guestbookGuide:'read',merchantGuide:'read',preferenceGuide:'read',introduced:ids}}));
+        }""", [key, inn, gold])
+        page.goto(game_url + "?t=13:00")
+        pool.tap()
+
+    open_pool(3, 1000)
+    lock = panel.get_by_role("region", name="업그레이드")
+    expect(lock).to_have_text("아직 해금되지 않았습니다")
+    expect(panel.locator("[data-act=build-spring], [data-need]")).to_have_count(0)
+    expect(panel.locator("#spring-occupancy")).to_have_text("0 / 1")
+    for w, h in [(1000,750), (1280,800), (844,390), (390,844)]:
+        page.set_viewport_size({"width":w,"height":h})
+        page.evaluate("document.fonts.ready")
+        assert lock.evaluate("""el=>{
+            const r=el.getBoundingClientRect(), icon=el.querySelector('[aria-hidden]').getBoundingClientRect();
+            return r.left>=0 && r.right<=innerWidth && r.bottom<=innerHeight && r.top>=0 && icon.width>=48 && icon.height>=48;
+        }"""), (w,h)
+        if captures and w in (1000,390):
+            page.screenshot(path=captures / f"moryang-spring-locked-{w}.png")
+    lock.tap()
+    expect(lock).to_be_visible()
+    expect(page.locator("#r-gold")).to_have_text("1,000")
+    page.set_viewport_size({"width":1000,"height":750})
+
     upgrade = panel.get_by_role("button", name=re.compile("2레벨 업그레이드"))
+    open_pool(4, 999)
+    expect(lock).to_have_count(0)
+    expect(upgrade).to_be_disabled()
+    expect(upgrade.locator("[data-need=gold]")).to_contain_text("보유 999")
+    open_pool(4, 1000)
+    expect(upgrade).to_be_enabled()
     expect(upgrade.locator("[data-need]")).to_have_count(1)
     expect(upgrade.locator("[data-need=gold]")).to_have_attribute("data-v", "1000")
     expect(panel).to_contain_text("1시간 30분")
@@ -1170,6 +1198,7 @@ def check_spring_upgrade(browser, url, captures=None):
     expect(panel.locator("#spring-occupancy")).to_contain_text("2 / 2")
     expect(panel).to_contain_text("10분당 5골드")
     expect(panel.locator("[data-act=build-spring]")).to_have_count(0)
+    expect(lock).to_have_count(0)
     assert not errors, errors
     ctx.close()
 

@@ -710,6 +710,11 @@ button.back{width:100%;height:100%}
 .board-start .inn-price.no{color:#ffd2bd}
 .spring-costs{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;width:100%}
 .spring-details{width:100%;text-align:left}
+.facility-upgrade-lock{justify-self:stretch;display:grid;justify-items:center;align-items:center;gap:9px;padding:14px 12px 12px;border:1px solid #69503a;border-radius:3px;background:#2a201a;box-shadow:inset 0 1px #3a2c22;color:#efdfc4;text-align:center;font:500 16px/1.4 Paperlogy,sans-serif}
+.facility-padlock{position:relative;display:grid;align-items:end;width:52px;height:56px;flex:none;filter:drop-shadow(0 2px 0 #1c1511)}
+.facility-padlock::before{content:"";position:absolute;top:1px;left:10px;right:10px;height:30px;box-sizing:border-box;border:6px solid #b6a486;border-bottom:0;border-radius:13px 13px 0 0;box-shadow:inset 1px 2px #695844,0 -1px #ebddbd}
+.facility-padlock i{position:relative;display:grid;place-items:center;height:34px;border:2px solid #83603a;border-radius:4px;background:#c79b59;box-shadow:inset 0 3px #f1d399,inset 0 -4px #ae7c40}
+.facility-padlock i::after{content:"";width:12px;height:16px;background:#4b3526;clip-path:polygon(25% 0,75% 0,100% 20%,100% 42%,67% 60%,83% 100%,17% 100%,33% 60%,0 42%,0 20%)}
 .board-build-status{width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;padding-top:10px;border-top:1px solid #684f39;color:#dfc9a5;font:15px/1.4 Paperlogy,sans-serif}
 .board-build-status strong{color:#fbe8bb;font:23px/1.2 SignHeading,sans-serif}
 .board-build-status [role="timer"]{color:#ffe7bd;font-variant-numeric:tabular-nums}
@@ -764,6 +769,7 @@ button.back{width:100%;height:100%}
 }
 @media(orientation:landscape) and (max-height:450px){
   .inn-dialog .sheet{max-width:600px}
+  .facility-upgrade-lock{display:flex;justify-content:center;gap:16px;padding-block:6px}
   .inn-dialog header{padding-top:0;padding-bottom:0}
   .inn-columns{display:grid;grid-template-columns:minmax(0,.75fr) minmax(0,1.25fr);padding:12px 18px;gap:16px}
   .inn-current{flex-direction:column;justify-content:center;text-align:center;gap:6px;padding-bottom:0}
@@ -3639,7 +3645,7 @@ const WORLD={"phases":{"dawn":{"bg":"img/sky/dawn/bg.webp?h=bd87ecd8","top":"#10
 // ===== ASSET HASH START =====
 // tools/prep-assets.py 가 만든 값. 손으로 고치지 말고 도구를 다시 돌린다.
 const ASSET_HASH={"img/items/bone.webp":"229e396b","img/items/gravel.webp":"be6cafaa","img/items/leaf.webp":"2dc55012","img/items/leather.webp":"83e3d5c2","img/items/pebble.webp":"bb421cfb","img/items/rope.webp":"d5efab0c","img/items/twig.webp":"90b243ce","img/guestbook/catalog/anonymous-guest.webp":"5697e2fe","img/guestbook/catalog/bag.webp":"5ce37547","img/guestbook/catalog/chest.webp":"82af622d","img/guestbook/catalog/mushroom-soup.webp":"9d455d96","img/guestbook/catalog/oakleaf-potion.webp":"5baa3213","img/guestbook/catalog/wooden-cookbook.webp":"bd7a9b3b","img/tutorial/bag-items.webp":"c3bcd972","img/tutorial/bathing.webp":"cdc91759","img/tutorial/guest-cards.webp":"0db8839f","img/tutorial/item-sale.webp":"d454b4b7","img/tutorial/merchant-level.webp":"3f2b55f7","img/tutorial/merchant-loot.webp":"37206ff0","img/tutorial/merchant-shelf.webp":"fdba49d0","img/tutorial/merchant-visit.webp":"119f0df1","img/tutorial/return-gift.webp":"7e9337f1","img/tutorial/spring-hours.webp":"d473d2b6","img/tutorial/walking.webp":"78d61a86"};
-const BUILD='6c99f91bc1e8';
+const BUILD='4565f036afde';
 // ===== ASSET HASH END =====
 // Every picture and font address carries a fingerprint of the file, so a changed file is fetched
 // at once and an unchanged one stays cached. Addresses written in this file are stamped by the tool;
@@ -4378,6 +4384,9 @@ function openHotSpring(){
     const prices=next.materials.map(m=>buildingPrice(m.id,m.amount,m.name)).join('')+buildingPrice('gold',next.gold);
     content+='<button type="button" class="inn-start board-start" data-act="build-spring" data-level="'+(level+1)+'"'+(canBuildHotSpring()?'':' disabled')+'>'
       +'<span>'+(level?(level+1)+'레벨 업그레이드':'건설하기')+'</span><span'+(next.materials.length?' class="spring-costs"':'')+'>'+prices+'</span></button>';
+  }else if(next){
+    content+='<section class="facility-upgrade-lock" aria-label="업그레이드"><span class="facility-padlock" aria-hidden="true"><i></i></span>'
+      +'<p>아직 해금되지 않았습니다</p></section>';
   }
   const duration=available?'<p class="inn-facts board-duration">'+ICO.clock+(level?'업그레이드 시간':'소요 시간')+' <b>'+formatElapsedTime(next.ms)+'</b></p>':'';
   const art=level===2?WORLD.hotSpring.level2:WORLD.hotSpring;
