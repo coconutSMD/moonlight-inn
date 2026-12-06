@@ -702,6 +702,12 @@ button.back{width:100%;height:100%}
 .inn-facts{margin-top:4px;color:#dfc9a5;font-size:16px;font-weight:300}
 .inn-next{border-left:1px solid #825e40;padding:3px 0 2px 28px}
 .inn-next h3{font:28px/1.25 SignCountdown,sans-serif;color:#fbe8bb;margin:0 0 12px}
+.inn-building{display:grid;align-content:center;justify-items:center;gap:clamp(3px,.8vmin,7px);text-align:center}
+.inn-next.inn-building h3{font-size:clamp(34px,5.8vmin,44px);line-height:1.1;margin:0}
+.inn-building .construction-worker{display:block;width:clamp(50px,12vmin,92px);height:auto;color:#dbb57d}
+.inn-building .mut{color:#dfc9a5;font-size:15px}
+.inn-building .inn-facts{margin:0;font-variant-numeric:tabular-nums}
+.inn-building .inn-facts b{color:#ffda9a}
 .inn-details,.inn-bill,.inn-next .plain{font-size:16px}
 .inn-details>div{display:flex;justify-content:space-between;gap:12px;padding:4px 0}
 .inn-details dt,.inn-bill{color:#dfc9a5}
@@ -3719,7 +3725,7 @@ const WORLD={"phases":{"dawn":{"bg":"img/sky/dawn/bg.webp?h=bd87ecd8","top":"#10
 // ===== ASSET HASH START =====
 // tools/prep-assets.py 가 만든 값. 손으로 고치지 말고 도구를 다시 돌린다.
 const ASSET_HASH={"img/items/bone.webp":"229e396b","img/items/gravel.webp":"be6cafaa","img/items/leaf.webp":"2dc55012","img/items/leather.webp":"83e3d5c2","img/items/pebble.webp":"bb421cfb","img/items/rope.webp":"d5efab0c","img/items/twig.webp":"90b243ce","img/guestbook/catalog/anonymous-guest.webp":"5697e2fe","img/guestbook/catalog/bag.webp":"5ce37547","img/guestbook/catalog/chest.webp":"82af622d","img/guestbook/catalog/mushroom-soup.webp":"9d455d96","img/guestbook/catalog/oakleaf-potion.webp":"5baa3213","img/guestbook/catalog/wooden-cookbook.webp":"bd7a9b3b","img/tutorial/bag-items.webp":"c3bcd972","img/tutorial/bathing.webp":"cdc91759","img/tutorial/guest-cards.webp":"0db8839f","img/tutorial/item-sale.webp":"d454b4b7","img/tutorial/merchant-level.webp":"3f2b55f7","img/tutorial/merchant-loot.webp":"37206ff0","img/tutorial/merchant-shelf.webp":"fdba49d0","img/tutorial/merchant-visit.webp":"119f0df1","img/tutorial/return-gift.webp":"7e9337f1","img/tutorial/spring-hours.webp":"d473d2b6","img/tutorial/walking.webp":"78d61a86"};
-const BUILD='4ea8eb1e7c24';
+const BUILD='eeef7dc59ca4';
 // ===== ASSET HASH END =====
 // Every picture and font address carries a fingerprint of the file, so a changed file is fetched
 // at once and an unchanged one stays cached. Addresses written in this file are stamped by the tool;
@@ -3747,6 +3753,10 @@ const ICO={
  key:'<svg viewBox="0 0 16 22" aria-hidden="true" fill="currentColor" shape-rendering="crispEdges"><path fill-rule="evenodd" d="M4 1h8v2h2v7h-2v2H8v3h2v2H8v2h2v2H5v-9H3v-2H1V3h3zm1 4v3h5V5z"/></svg>',
  bed:'<svg viewBox="0 0 24 17" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M2 2v13m0-4h20v4m-1-4V7c0-1.6-1.2-2.5-3-2.5h-6V11"/><rect x="4" y="4.5" width="5" height="3" rx="1.3"/></svg>',
  clock:'<svg viewBox="0 0 18 18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="9" cy="9" r="7"/><path d="M9 4.8V9l3.1 1.8"/></svg>',
+ constructionWorker:'<svg class="construction-worker" viewBox="4 5 40 38" aria-hidden="true" fill="currentColor" shape-rendering="crispEdges">'
+   +'<path d="M17 11V9h2V8h2V7h2V6h3v1h2v2h1v1h2v2H17zM19 13h9v2h-1v2h-2v1h-3v-1h-2v-2h-1z"/>'
+   +'<path fill-rule="evenodd" d="M11 15h6v1h3v2h2l3 6v3h2v6h-3l-1-6-3-3-3 4 5 7v6h-5v-5l-4-5-1 5-3 4v2H5v-4l4-6 1-6 1-2-3-2v-5h1v-1h2zm0 4v2l2 1 2-3-1-1h-2z"/>'
+   +'<path d="m15 21 15 13-1 2-15-13zm13 11 3 1 2 4-2 1-4-4zM22 42l2-3h2l3-4 3 2 2-1 2 2 2-2h1l4 5v1z"/></svg>',
  gold:'<img class="currency-icon" src="img/currency/oak-leaf-coin.webp?h=7602278d" alt="" draggable="false">',
  food:'<svg viewBox="0 0 16 16"><path d="M2 8h12a6 6 0 0 1-12 0z" fill="#e8a05a"/><path d="M5 6c0-1.6 1-1.6 1-3.2M9 6c0-1.6 1-1.6 1-3.2" stroke="#f3dcc0" stroke-width="1.2" fill="none"/></svg>',
  wood:'<svg viewBox="0 0 16 16"><rect x="2" y="4" width="12" height="8" rx="2" fill="#9b6a3c"/><circle cx="12" cy="8" r="2.6" fill="#d6a56a"/></svg>',
@@ -4289,7 +4299,7 @@ function showBuildCompletion(key){
 }
 function innUpgradeContent(){
   const L=state.inn,next=L+1;
-  if(state.buildEnd)return '<p class="mut">'+next+'레벨 여관을 짓고 있어요.</p><p class="inn-facts">남은 시간 <b id="inn-panel-time" role="timer">'+buildTimeLeft(state.buildEnd,innBuildDuration(L))+'</b></p>';
+  if(state.buildEnd)return ICO.constructionWorker+'<p class="mut">'+next+'레벨 여관을 짓고 있어요.</p><p class="inn-facts">남은 시간 <b id="inn-panel-time" role="timer">'+buildTimeLeft(state.buildEnd,innBuildDuration(L))+'</b></p>';
   if(L>=LAST_BUILDABLE_INN)return '<p class="mut">여관이 최고 레벨에 도달했어요.</p>';
   const costs=Object.entries(innCost(L)).filter(([,amount])=>amount>0);
   const prices=costs.map(([k,amount])=>buildingPrice(k,amount)).join('');
@@ -4315,7 +4325,7 @@ function openInnInfo(){
   const current='<div class="inn-portrait" aria-hidden="true"></div><div><div class="inn-name">모량여관 · '+state.inn+'레벨</div>'
     +'<div class="inn-facts">객실 '+roomCap()+'개<br>숙박비 '+BILLING_MINUTES+'분당 '+roomRate()+'골드<br>숙박 시간 '+innStayLabel(state.inn)+(HEROES.length?'<br>영웅 최대 레벨 '+heroCap():'')+'</div></div>';
   openInfoPanel('inn-panel-title','여관 정보','<div class="inn-columns"><div class="inn-current">'+current
-    +'</div><section class="inn-next"><h3>'+title+'</h3>'+innUpgradeContent()+'</section></div>');
+    +'</div><section class="inn-next'+(state.buildEnd?' inn-building':'')+'"><h3>'+title+'</h3>'+innUpgradeContent()+'</section></div>');
   updateInnPortrait();
   if(state.upgradeGuide){
     if(state.upgradeGuide==='inn'){state.upgradeGuide='upgrade';save(lastTick);}
