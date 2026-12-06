@@ -56,6 +56,7 @@ def play(browser, url, width, height, level, captures):
     intro = page.get_by_role("dialog", name="여관 주인 안내")
     lesson = page.locator(".guestbook-lesson")
     expect(lesson).to_have_text("이제부터 당신은 여관 주인입니다.")
+    expect(intro.get_by_role("button", name="다음")).to_have_css("outline-style", "none")
     page.keyboard.press("Escape")
     tap_center('#top [data-act="settings"]')
     expect(intro).to_be_visible()
@@ -125,39 +126,44 @@ def play(browser, url, width, height, level, captures):
                 && light.width>0 && light.height>0 && light.bottom<=clip.bottom+1;
         }"""), (width, height, step)
         expect(note).to_be_visible()
-        expect(note).to_be_disabled()
+        expect(note).to_be_enabled()
+        expect(note).to_be_focused()
+        expect(note.locator("#book-guide-next")).to_be_visible()
+        expect(note).to_have_css("outline-style", "none")
         check_note(target)
         if step == "village":
             expect(copy).to_have_text("모험가가 태어난 마을이에요. 마을마다 만나는 종족이 달라요.")
             capture("guestbook-village-callout")
             if captures and width == 390:
                 page.screenshot(path=captures / "guestbook-village-phone.png")
-        tap_center("#book-guide-note")
         tap_center(target)
         tap_center('#top [data-act="settings"]')
         page.keyboard.press("ArrowRight")
-        page.keyboard.press("Enter")
         assert stored_step() == step
         expect(page.locator(".guestbook-lesson")).to_have_count(0)
         if step == "affinity":
             capture("guestbook-level2-affinity")
-        page.clock.run_for(2999)
-        expect(spot).to_be_visible()
-        page.clock.run_for(1)
-        expect(spot).to_be_visible()
-        expect(note).to_be_enabled()
-        expect(note).to_be_focused()
-        check_note(target)
-        assert stored_step() == step + "-text"
         if step == "tastes":
             expect(copy).to_have_text("모험가마다 선호도가 다릅니다. 선호도는 솔잎님께 돈을 더 벌 수 있는 힌트입니다.")
-            page.reload()
+            # Reload an older save from the reading phase of this same page.
+            page.goto(url + "dev/manifest.webmanifest")
+            page.evaluate("""key=>{
+                const save=JSON.parse(localStorage.getItem(key));
+                save.guestWorld.guestbookGuide='tastes-text';
+                localStorage.setItem(key, JSON.stringify(save));
+            }""", key)
+            page.goto(url + "dev/")
+            expect(spot).to_have_attribute("data-step", "tastes")
             expect(copy).to_contain_text("솔잎님께")
+            expect(note).to_be_enabled()
         if step == "level":
             expect(copy).to_contain_text("더 높은 모험을 떠날 수도 있습니다.")
         if step == "affinity":
             expect(copy).to_have_text("모험가와의 친밀도는 방문 횟수 또는 숨겨진 조건을 달성하면 올라갑니다.")
-            page.get_by_role("button", name="다음", exact=True).tap()
+            page.keyboard.press("Tab")
+            expect(note).to_be_focused()
+            expect(note).to_have_css("outline-color", "rgb(118, 149, 170)")
+            page.keyboard.press("Enter")
             assert stored_step() == "affinity-benefits"
             expect(copy).to_have_text("친밀도가 올라가면 모험가는 모험에서 얻은 아이템을 주거나 숙박 하면서 다른 서비스를 이용할 확률이 올라갑니다.")
             expect(spot).to_have_attribute("data-step","affinity-benefits")
@@ -228,4 +234,4 @@ if __name__ == "__main__":
             play(browser, f"http://127.0.0.1:{server.server_port}/", w, h, level, capture_dir)
         browser.close()
         server.shutdown()
-    print("2레벨 완공·기존 저장·다섯 스포트라이트의 3초 입력 잠금·재접속·도감 정보와 하단 버튼 검사 통과")
+    print("2레벨 완공·기존 저장·다섯 스포트라이트의 즉시 넘기기·재접속·도감 정보와 하단 버튼 검사 통과")
