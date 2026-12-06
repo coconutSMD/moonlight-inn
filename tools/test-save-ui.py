@@ -37,7 +37,7 @@ def check(browser, public, *, locks=True):
     first = ctx.new_page()
     first.goto(public + "manifest.webmanifest")
     first.evaluate("""key => localStorage.setItem(key, JSON.stringify({
-        v:1, inn:2, gold:300, heroes:{}, parties:[], openingCue:'', lastSeen:Date.now(),
+        v:1, innkeeper:'솔잎', inn:2, gold:300, heroes:{}, parties:[], openingCue:'', lastSeen:Date.now(),
         discovered:['dodoring','bami'], guestWorld:{introduced:['dodoring','bami']},
         dodoringLetter:'read', nextGuest:1e9
     }))""", DEV_KEY)
@@ -111,7 +111,7 @@ def check_affinity_notice(browser, public):
     page = ctx.new_page()
     page.goto(public + "manifest.webmanifest")
     page.evaluate("""k => localStorage.setItem(k, JSON.stringify({
-        v:1, heroes:{}, parties:[], inn:2, openingCue:'', lastSeen:Date.now(), nextGuest:1e9,
+        v:1, innkeeper:'솔잎', heroes:{}, parties:[], inn:2, openingCue:'', lastSeen:Date.now(), nextGuest:1e9,
         discovered:['dodoring','bami'], guestWorld:{introduced:['dodoring','bami']},
         seen:{도도링:30,바미:51}, affinity:{dodoring:2,bami:3}, dodoringLetter:'read',
         affinityNotices:[{guestId:'dodoring',hearts:2,afterVisit:30},{guestId:'bami',hearts:3,afterVisit:50}]
@@ -150,7 +150,7 @@ def check_affinity_return(browser, public, *, authored=False, article=False, cap
     page.clock.pause_at(now + timedelta(seconds=1))
     page.goto(public + "manifest.webmanifest")
     page.evaluate("""([key,id,name]) => localStorage.setItem(key, JSON.stringify({
-        v:1, inn:2, heroes:{}, parties:[], gold:185, lastSeen:Date.now(), openingCue:'', dodoringLetter:'read',
+        v:1, innkeeper:'솔잎', inn:2, heroes:{}, parties:[], gold:185, lastSeen:Date.now(), openingCue:'', dodoringLetter:'read',
         nextGuest:3500, discovered:['dodoring','bami','puru'], seen:{도도링:1,바미:1,푸루:1,[name]:30},
         affinity:{[id]:1}, guestWorld:{introduced:['dodoring','bami','puru']},
         affinityNotices:[{guestId:id,hearts:2,afterVisit:30}],
@@ -289,7 +289,7 @@ def check_inn_focus(browser, public):
     page = ctx.new_page()
     page.goto(public + "manifest.webmanifest")
     page.evaluate("""k => localStorage.setItem(k, JSON.stringify({
-        v:1, inn:2, heroes:{}, parties:[], openingCue:'', lastSeen:Date.now(), nextGuest:1e9,
+        v:1, innkeeper:'솔잎', inn:2, heroes:{}, parties:[], openingCue:'', lastSeen:Date.now(), nextGuest:1e9,
         discovered:['dodoring','bami'], guestWorld:{introduced:['dodoring','bami']},
         seen:{도도링:1,바미:1}, dodoringLetter:'read', newGuestNotice:'bami'
     }))""", DEV_KEY)
@@ -330,6 +330,7 @@ def check_return_and_backup(browser, public):
     start = datetime(2026, 12, 2, 10, tzinfo=timezone.utc)
 
     def open_at(ctx, when):
+        ctx.add_init_script("Math.random = () => .75")  # Both stays must extend beyond the 65-minute backup.
         page = ctx.new_page()
         page.clock.install(time=when - timedelta(seconds=1))
         page.clock.pause_at(when)
@@ -379,7 +380,7 @@ def check_return_and_backup(browser, public):
     page.evaluate("""k => {
         const trip = {id:'observe-ants',name:'개미 관찰하기',durationMs:900000,leftMs:120000,xp:150,items:{}};
         localStorage.setItem(k, JSON.stringify({
-            v:1, t:0, gold:300, heroes:{}, parties:[], inn:2, openingCue:'', lastSeen:Date.now(),
+            v:1, innkeeper:'솔잎', t:0, gold:300, heroes:{}, parties:[], inn:2, openingCue:'', lastSeen:Date.now(),
             discovered:['dodoring','bami','puru'], guestWorld:{introduced:['dodoring','bami','puru']},
             seen:{도도링:1,바미:1,푸루:1}, affinityNotices:[], dodoringLetter:'read',
             guestJournals:{dodoring:{trip},bami:{trip},
@@ -414,6 +415,8 @@ def check_return_and_backup(browser, public):
         restored.goto(dev)
         restored.get_by_role("button", name="튜토리얼 건너뛰기").click()
         restored.get_by_role("alertdialog").get_by_role("button", name="건너뛰기", exact=True).click()
+        restored.get_by_role("textbox", name="주인장").fill("솔잎")
+        restored.get_by_role("button", name="서명하기").click()
         restored.locator("[data-tab=settings]").click()
         restored.locator("#import").fill(code)
         restored.get_by_role("button", name="코드로 불러오기").click()
@@ -424,14 +427,14 @@ def check_return_and_backup(browser, public):
 def check_offline_build_notices(browser, public):
     minute = 60_000
     ids = ["dodoring", "bami", "puru"]
-    for roll, guest, board_finish in [(0, "해바", 60), (.99, "도르", 59)]:
+    for roll, guest, board_finish in [(0, "해바", 60), (.5, "도르", 59)]:
         ctx = browser.new_context(locale="ko-KR")
         ctx.add_init_script(f"Math.random = () => {roll}")
         page = ctx.new_page()
         page.clock.install()
         page.goto(public + "manifest.webmanifest")
         saved = {
-            "v": 1, "inn": 2, "heroes": {}, "parties": [], "openingCue": "", "dodoringLetter": "read",
+            "v": 1, "innkeeper": "솔잎", "inn": 2, "heroes": {}, "parties": [], "openingCue": "", "dodoringLetter": "read",
             "buildEnd": 60*minute, "boardBuildEnd": board_finish*minute, "nextGuest": 60*minute,
             "discovered": ids, "seen": {"도도링": 1, "바미": 1, "푸루": 1}, "guestWorld": {"introduced": ids},
         }
@@ -477,7 +480,7 @@ def check_return_settlements(browser, public):
         page.clock.install()
         page.goto(public + "manifest.webmanifest")
         saved = {
-            "v": 1, "inn": 2, "gold": 50, "heroes": {}, "parties": [], "openingCue": "", "dodoringLetter": "read",
+            "v": 1, "innkeeper": "솔잎", "inn": 2, "gold": 50, "heroes": {}, "parties": [], "openingCue": "", "dodoringLetter": "read",
             "nextGuest": 10**9, "discovered": ids, "seen": {"도도링": 30, "바미": 2, "푸루": 1},
             "affinity": {"dodoring": 2}, "guestWorld": {"introduced": ids, "items": {"twig": 3}, "bagUnlocked": True, "itemGuide": "read"},
             "guests": [{"characterId": "bami", "total": 120*minute, "left": minute, "roomRate": rate}],

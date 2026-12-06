@@ -13,9 +13,9 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
 <!-- The first screen uses these three fonts; start them with the page instead of after the styles. -->
-<link rel="preload" href="fonts/Paperlogy-4Regular.woff2?h=aed7e242" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="fonts/Paperlogy-5Medium.woff2?h=d0bc0e79" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="fonts/heading.woff2?h=edf17111" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/Paperlogy-4Regular.woff2?h=0af03e80" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/Paperlogy-5Medium.woff2?h=27f0fd4a" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/heading.woff2?h=e353c0f3" as="font" type="font/woff2" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Jua&display=swap" rel="stylesheet">
@@ -59,7 +59,8 @@ textarea{
 #app-version{font:500 13px/1.2 Paperlogy,sans-serif;color:#edb87b}
 .res{display:flex;gap:6px;flex-wrap:wrap}
 .chip{display:inline-flex;align-items:center;gap:6px;padding:3px 9px 3px 7px;background:#35271e;color:#ffe6a9;border:1px solid #967042;border-radius:5px;box-shadow:inset 0 1px #5c422b;font:500 13px/1.3 Paperlogy,sans-serif;font-variant-numeric:tabular-nums}
-.chip svg{width:15px;height:15px;flex:none}
+.currency-icon{display:inline-block;flex:none;width:1em;height:1em;object-fit:contain;image-rendering:pixelated;vertical-align:middle}
+.chip .currency-icon{width:20px;height:20px}
 .news-button{position:relative;isolation:isolate;display:inline-flex;align-items:center;justify-content:center;flex:none;gap:6px;min-width:44px;min-height:44px;margin-inline-start:auto;padding:0 11px;color:#ffe8bc;font:500 14px/1.2 Paperlogy,sans-serif;white-space:nowrap}
 .news-button::before{content:"";position:absolute;z-index:-1;inset:4px 0;background:#3d2c22;border:1px solid #a47c4d;border-radius:4px;box-shadow:inset 0 1px #695037}
 .news-icon{width:30px;height:30px;background:url(img/menu/tabs.webp?h=e9f1372e) 75% 0 / 500% 300% no-repeat;image-rendering:pixelated}
@@ -103,11 +104,11 @@ textarea{
 #world .grass{background-position:0 0}
 #world .grass.gust{animation:gust 2.4s steps(24,jump-none) 1}
 @keyframes gust{from{background-position-y:0}to{background-position-y:var(--gend)}}
-@font-face{font-family:SignHeading;src:url(fonts/heading.woff2?h=edf17111) format('woff2');font-display:swap}
-@font-face{font-family:SignCountdown;src:url(fonts/countdown.woff2?h=a48fc444) format('woff2');font-display:swap}
-@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-3Light.woff2?h=40478405) format('woff2');font-weight:300;font-display:swap}
-@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-4Regular.woff2?h=aed7e242) format('woff2');font-weight:400;font-display:swap}
-@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-5Medium.woff2?h=d0bc0e79) format('woff2');font-weight:500;font-display:swap}
+@font-face{font-family:SignHeading;src:url(fonts/heading.woff2?h=e353c0f3) format('woff2');font-display:swap}
+@font-face{font-family:SignCountdown;src:url(fonts/countdown.woff2?h=92699ce6) format('woff2');font-display:swap}
+@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-3Light.woff2?h=fbc4b5e0) format('woff2');font-weight:300;font-display:swap}
+@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-4Regular.woff2?h=0af03e80) format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-5Medium.woff2?h=27f0fd4a) format('woff2');font-weight:500;font-display:swap}
 .build-sign{
   position:absolute;left:618px;top:607px;transform:translate(-50%,-100%);width:9.5em;aspect-ratio:264/167;
   background:url(img/build-sign.webp?h=6266943f) center/contain no-repeat;image-rendering:pixelated;pointer-events:none;
@@ -161,6 +162,7 @@ textarea{
 .world-guest{position:absolute;width:var(--size);height:var(--size);transform:translate(-50%,-93.75%);pointer-events:none}
 .guest-sprite{display:block;width:100%;height:100%;background-repeat:no-repeat;image-rendering:pixelated}
 .world-guest .guest-sprite{filter:var(--guest-light)}
+.guest-sprite .bath-blink{display:block;width:100%;height:100%;background-repeat:no-repeat}
 #world .merchant-actor{top:602px;padding:0;pointer-events:auto}
 #world .merchant-actor::after{content:"";position:absolute;left:50%;bottom:0;width:max(65%,var(--world-touch));height:max(90%,var(--world-touch));transform:translateX(-50%)}
 #world .merchant-actor[hidden]{display:none}
@@ -175,7 +177,9 @@ textarea{
 .mood-bubble{position:absolute;bottom:94%;left:50%;width:clamp(32px,48%,64px);aspect-ratio:1;transform:translateX(-50%);background-repeat:no-repeat;image-rendering:pixelated;pointer-events:none}
 @media(prefers-reduced-motion:no-preference){
   .guest-service .guest-sprite{animation:service-idle-x .72s steps(4,jump-none) infinite,service-idle-y 2.16s steps(3,jump-none) infinite}
+  .bath-blink{animation:bath-blink 4.32s steps(1,end) infinite}
 }
+@keyframes bath-blink{0%,55%{background-position-x:0%}56%,59%{background-position-x:33.333%}57.5%{background-position-x:66.667%}60%,100%{background-position-x:100%}}
 @keyframes service-idle-x{from{background-position-x:0%}to{background-position-x:100%}}
 @keyframes service-idle-y{from{background-position-y:0%}to{background-position-y:100%}}
 #world .inn.completing>.tent{visibility:hidden}
@@ -321,20 +325,26 @@ body.page #view .hcard,body.page #view .relic{background:#2a1d13}
 }
 .lodging-empty{color:#d5c3a9;font-size:14px}
 .guest{
-  min-width:0;display:grid;grid-template-columns:var(--photo) minmax(0,1fr);grid-template-rows:auto auto 1fr;
-  grid-template-areas:"portrait name" "portrait time" "activity activity";align-items:center;gap:1px 5px;padding:6px;
+  position:relative;min-width:0;min-height:46px;display:grid;grid-template-columns:minmax(16px,var(--photo)) minmax(min-content,1fr);grid-template-rows:auto auto 1fr;
+  grid-template-areas:"portrait name" "portrait time" "activity activity";align-items:center;gap:1px 4px;padding:6px 4px;
   border:1px solid #785a3e;border-radius:3px;box-shadow:inset 0 1px #58412e;
   background:linear-gradient(130deg,#473629,#33271f 80%);
 }
 .guest-portrait{grid-area:portrait;display:block;width:100%;aspect-ratio:1;background-repeat:no-repeat;image-rendering:pixelated}
-.guest-name{grid-area:name;align-self:end;font:clamp(17px,1.6vw,22px)/1.15 SignHeading,sans-serif;overflow-wrap:anywhere}
+.guest-heading{grid-area:name;align-self:end;display:flex;align-items:center;gap:3px;font:clamp(16px,1.5vw,21px)/1.15 SignHeading,sans-serif}
+.guest-name{font:inherit;white-space:nowrap}
+.guest-fee{display:inline-flex;flex:none;align-items:center;gap:2px;color:#ffdb90;font:600 clamp(12px,1vw,14px)/1.15 Paperlogy,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+.guest-fee .currency-icon{width:1.1em;height:1.1em}
+.guest-bed{display:inline-flex}
+.guest-bed svg{width:1.05em;height:auto;color:#e3be82}
 .activity{grid-area:activity;align-self:start;margin-top:3px;padding-top:4px;border-top:1px solid #624a35;color:#ebdcc4;font-size:clamp(13px,1.09vw,15px);line-height:1.35;overflow-wrap:anywhere}
 .activity-dots{white-space:nowrap}
 .activity-dots::after{content:attr(data-padding);visibility:hidden}
 .stay-time{
   grid-area:time;align-self:start;display:flex;align-items:center;gap:3px;font-size:clamp(11px,.9vw,13px);
 }
-.stay-value{color:#f5d294;font:500 clamp(12px,1vw,15px)/1.2 Paperlogy,sans-serif;font-variant-numeric:tabular-nums;word-break:keep-all}
+.stay-elapsed{display:inline-flex;align-items:center;gap:3px}
+.stay-value{color:#f5d294;font:500 clamp(12px,1vw,15px)/1.2 Paperlogy,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
 .gi{min-width:0;flex:1;display:flex;flex-direction:column;gap:3px}
 .gi b{font-weight:400;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 svg.sp{display:block;width:100%;height:auto;shape-rendering:crispEdges}
@@ -436,7 +446,7 @@ ul.plain li::before{content:"·";color:var(--lantern);margin-right:7px}
   padding:13px 16px;border:1px solid #967044;border-radius:3px;background:linear-gradient(110deg,#544029,#433123);box-shadow:inset 0 1px #6e5132;
 }
 .away-gold dt{color:#ffe4b3;font-size:18px;font-weight:700}
-.away-gold dt svg{display:block;width:26px;height:26px}
+.away-gold .currency-icon{display:block;width:26px;height:26px}
 .away-gold dd{margin:0 0 0 auto;color:#ffd27b;font-size:clamp(32px,4vw,40px);line-height:1.15}
 .away-details{margin-top:16px;padding-top:10px;border-top:1px solid #73573e;list-style:none}
 .away-details li{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:3px 0;font-size:16px}
@@ -551,7 +561,7 @@ button.back{width:100%;height:100%}
 .merchant-purse{flex:none;border-left:1px solid #876848;padding-left:clamp(7px,1.5cqi,16px);text-align:right;color:#dfccae;font-size:clamp(11px,1.45cqi,14px)}
 .merchant-purse b{display:flex;align-items:center;justify-content:end;gap:4px;color:#ffde93;font-size:clamp(14px,2cqi,21px);line-height:1.2}
 .merchant-discount{color:#f5c46f;font-size:12px}
-.merchant-purse svg,.merchant-tag small svg,.merchant-total svg{flex:none;width:max(15px,1em);height:max(15px,1em)}
+.merchant-shop .currency-icon{width:max(17px,1.1em);height:max(17px,1.1em)}
 .merchant-close{position:absolute;z-index:2;right:2%;bottom:-1.4cqi;width:max(44px,5cqi);height:max(44px,5cqi);background:url(img/merchant-shop/close-normal.webp?h=e7a789fb) center/contain no-repeat}
 .merchant-close:active{background-image:url(img/merchant-shop/close-pressed.webp?h=6ed8f2e1)}
 .merchant-frame{display:grid;grid-template-columns:minmax(0,1.86fr) minmax(0,1fr);gap:1.2%;
@@ -770,16 +780,17 @@ button.back{width:100%;height:100%}
   .guests,.lodging-empty{padding-block:5px}
 }
 @media (min-width:640px) and (max-width:860px){
-  .lodging-panel{--guest-min:clamp(96px,14.6vw,124px)}
+  .lodging-panel{--guest-min:clamp(116px,14.6vw,124px)}
 }
 @media (orientation:landscape) and (max-height:500px){
   body.home #view{padding-block:0}
-  .lodging-panel{--guest-min:clamp(96px,15vw,144px);--photo:22px;border-width:3px;border-image-width:3px 6px}
+  .lodging-panel{--guest-min:clamp(104px,15vw,144px);--photo:22px;border-width:3px;border-image-width:3px 6px}
   .lodging-header{position:relative;padding:0 8px}
   .lodging-header h2{font-size:14px}
   .guests,.lodging-empty{padding:1px 6px 2px}
-  .guest{gap:0 4px;padding:1px 4px}
-  .guest-name{font-size:14px;line-height:1.05}
+  .guest{gap:0 3px;padding:1px 3px}
+  .guest-heading{font-size:14px;line-height:1.05}
+  .guest-fee{font-size:11px}
   /* Two status lines must fit above the menu on a landscape phone. */
   .activity{margin-top:1px;padding:0;border:0;font-size:10.5px;line-height:1.15}
   .stay-time{font-size:10px}
@@ -791,8 +802,8 @@ button.back{width:100%;height:100%}
 .field-open:focus-visible{outline:3px solid #f4c986;outline-offset:2px}
 
 /* Guestbook. The game keeps its own header and navigation around the open book. */
-@font-face{font-family:GuestbookSerif;src:url(fonts/guestbook-serif.woff2?h=24f3f8a4) format('woff2');font-display:swap}
-@font-face{font-family:GuestbookSans;src:url(fonts/guestbook-sans.woff2?h=1e7b6f08) format('woff2');font-display:swap}
+@font-face{font-family:GuestbookSerif;src:url(fonts/guestbook-serif.woff2?h=6734cd3e) format('woff2');font-display:swap}
+@font-face{font-family:GuestbookSans;src:url(fonts/guestbook-sans.woff2?h=ac5e4b80) format('woff2');font-display:swap}
 @font-face{font-family:MemomentKkukkukk;src:url(fonts/dodoring-letter.woff2?h=f064e0de) format('woff2');font-display:swap}
 body.page #view.reading{
   --book-grain:url(img/guestbook/paper.webp?h=b3a7c065);
@@ -1225,6 +1236,12 @@ body.in-guest-debut .board-site::before,body.in-guest-debut .board-site::after{a
 .guest-notice h2{font:clamp(22px,4.1vmin,29px)/1.25 SignHeading,sans-serif;text-align:center}
 .guest-notice-profile{display:grid;grid-template-columns:minmax(70px,32%) minmax(0,1fr);align-items:center;gap:14px;padding-block:10px;border-block:1px solid #b99d73}
 .guest-notice-profile img{width:100%;height:auto;image-rendering:pixelated}
+.evolution-result{display:grid;grid-template-columns:1fr auto 1fr;gap:12px;align-items:center;
+  padding:12px 0;border-block:1px solid #b99d73}
+.evolution-result>div{min-width:0;display:grid;justify-items:center;gap:8px}
+.evolution-result img{width:min(100%,128px,26vmin);aspect-ratio:1;image-rendering:pixelated}
+.evolution-result>div>span{display:flex;justify-content:center;gap:3px}
+.evolution-result>b{color:#866339;font-size:22px}
 .guest-notice-profile h3{font:28px/1.25 SignHeading,sans-serif}
 .guest-notice-profile .book-village{margin:4px 0 8px;font:500 14px/1.4 Paperlogy,sans-serif}
 .guest-notice-profile p{font:14px/1.55 Paperlogy,sans-serif;word-break:keep-all;overflow-wrap:break-word}
@@ -1301,7 +1318,7 @@ body.in-guest-debut .board-site::before,body.in-guest-debut .board-site::after{a
   margin-top:12px;padding-top:9px;border-top:1px dashed #b99b6f;color:#6f5334;font:500 14px/1.4 Paperlogy,sans-serif;
 }
 .letter-reward strong{display:inline-flex;align-items:center;gap:5px;color:#71440c;font-size:17px}
-.letter-reward svg{width:18px;height:18px;flex:none}
+.letter-reward .currency-icon{width:22px;height:22px}
 .dodoring-letter .btn{justify-self:end;min-height:44px;padding:0 18px;border:1px solid #b6946b;border-radius:3px;color:#fff1d5;background:#4e3729;font:500 15px Paperlogy,sans-serif;box-shadow:inset 0 1px 0 #795a40}
 @media(max-height:500px){
   .dodoring-letter .sheet{gap:6px;padding-block:5px;width:min(100%,540px)}
@@ -1483,7 +1500,7 @@ const EDITION='dev';
 const PUBLIC=EDITION==='public';
 // 공개판은 개업이 1.0이고 올릴 때마다 1.1, 1.2…로 오른다. 개발판은 공개판을 올릴 때마다 1.0으로 돌아가
 // 그 공개판과 같은 게임에서 다시 시작하고, 다음 공개판에는 개발판 1.0부터 마지막 버전까지의 내용이 들어간다.
-const PUBLIC_VERSION='1.0.1',DEV_VERSION='1.0';
+const PUBLIC_VERSION='1.0.1',DEV_VERSION='1.1';
 // 개업 이후의 저장만 공개판에서 이어 한다. 올리면 공개판 진행 기록이 한 번 모두 새로 시작된다.
 const SAVE_SEASON=1;
 const RES=['gold','food','wood','herb','ore'];
@@ -1579,7 +1596,11 @@ const GUESTS=[
   likes:['guest:bami','service:hot-spring'],
   guide:{intro:'네이처 마을의 공사를 대부분 맡아 온 베테랑 인부. 웬만한 건 제 손으로 뚝딱 만든다.',unlock:'여관 3레벨부터 온천 자리에 찾아오는 도르를 만난다.'},
   stayActivities:[...STAY_ACTIVITIES,'장갑에 낀 돌가루를 터는 중','끌 끝을 다듬는 중','디딤돌을 몇 개 놓을지 세는 중'],
-  firstVisitWhen:s=>s.inn>=3,lodging:{level:3,weight:1,tier:0,food:0}}
+  firstVisitWhen:s=>s.inn>=3,lodging:{level:3,weight:1,tier:0,food:0}},
+ {id:'namuna',number:6,name:'나무나',village:'네이처 마을',occupation:'카페 주인',adventureRank:'F',likes:[],dislikes:[],
+  guide:{intro:'단골마다 좋아하는 차를 기억한다. 가끔은 찻잔에게도 오늘은 어떤 손님과 함께하고 싶은지 물어본다.',unlock:'여관 3레벨부터 시설을 이용하러 찾아오는 나무나를 만난다.'},
+  stayActivities:[...STAY_ACTIVITIES,'단골에게 줄 찻잎 고르는 중','안부 쪽지에 작은 잎사귀 그리는 중','찻잔 손잡이에 목도리 둘러 주는 중'],
+  firstVisitWhen:s=>s.inn>=3,firstVisitUsesFacility:true,lodging:{level:3,weight:1,tier:0,food:0}}
 ];
 // Reveal boundaries use the supplied atlas's 900 × 450 layout coordinates.
 // Follow the western tree line from north to south, then close along the eastern map edge.
@@ -1615,6 +1636,16 @@ const EXTRA_SERVICE_CHANCES=[0.10,0.05,0.025,0.01,0.001,0.0001];
 const GUEST_AFFINITY={visits:[30,50,70,100],finalItemId:null};
 const MAX_AFFINITY=GUEST_AFFINITY.visits.length+1;
 const GUEST_EVOLUTION_REQUIREMENTS=[{level:40,hearts:2},{level:70,hearts:4}];
+const DODORING_SECOND_STAR={inn:5,level:19,hearts:1};
+const DODORING_EVOLUTION_CUES=[
+  {id:'approach',walk:true,dir:'left',from:'edge',to:'beforeEntrance',maxWalkCycles:4},
+  {id:'arrive',pose:'arrive',dir:'left',from:'beforeEntrance',to:'entrance',ms:540},
+  {id:'before',pose:'idle',at:'entrance',ms:740},
+  {id:'sprout',form:2,pose:'turn',dir:'left',at:'entrance',ms:480},
+  {id:'observe',form:2,pose:'lookAround',at:'entrance',ms:1380},
+  {id:'smile',form:2,pose:'idle',at:'entrance',mood:'미소',ms:850},
+  {id:'evolved',form:2}
+];
 const MAX_EVOLUTION=GUEST_EVOLUTION_REQUIREMENTS.length+1;
 const MAX_GUEST_LEVEL=100;
 const GUEST_LEVEL_COSTS={F:{first:150,increase:5}};
@@ -1629,6 +1660,10 @@ const ITEM_CATALOG=new Map([TWIG,PEBBLE,LEAF,LEATHER,BONE,GRAVEL,ROPE].map(item=
 const RECIPE_CATALOG=[];
 // 업데이트 뉴스는 최신 기사가 맨 위. 공개판은 최근 세 개만 남기고 오래된 기사는 지운다.
 const DEV_NEWS=[
+  {v:'1.1',id:'dev-p1.0.1-v1.1',title:'나무나의 첫 방문과 손님 이용 요금',body:[
+    '여관이 3레벨이 되면 네이처 마을의 나무나가 찾아올 수 있어요. 첫 방문 알림을 확인하면 바로 시설을 이용해요.',
+    '손님 이름 옆 금화에 지금까지의 숙박비와 서비스 이용료를 더한 금액이 보여요. 객실을 쓰는 손님에게는 머문 시간 옆에 침대 표시가 붙어요.',
+    '게임을 처음 시작하면 5초 뒤 도도링이 오른쪽에서 걸어와요. 보유 골드와 상점 가격, 보상에는 같은 참나무 잎 금화를 써요.']},
   {v:'1.0',id:'dev-p1.0-v1.0',title:'공개판 1.0과 같은 시작점',body:[
     '공개판이 1.0으로 문을 열었어요. 개발판도 같은 게임에서 1.0으로 다시 시작해요.',
     '도도링의 첫 친밀도 이야기 ‘우리 여관’이 생겼어요. 31번째 방문에 기사 초안을 읽어 주고, 이야기를 마치면 도감의 인연 기록에서 대사를 다시 볼 수 있어요.',
@@ -1949,7 +1984,7 @@ function newState(){
   const s={v:1,t:0,gold:0,food:20,wood:12,herb:0,ore:0,inn:1,buildEnd:0,boardBuilt:false,boardBuildEnd:0,
     hotSpringLevel:0,hotSpringBuildEnd:0,buildNotices:[],awayReceipt:null,awayBacklog:awayBacklogFrom(),gangdamCue:'',merchant:merchantFrom(),
     heroes:{},discovered:[],openingCue:'scenery',bamiCue:'',haebaCue:'',puruCue:'',dorCue:'',dorMaterialsGiven:false,newGuestNotice:'',dodoringLetter:'',upgradeGuide:'',
-    guestLevels:normalizeGuestLevels(),affinity:normalizeGuestLevels(),evolution:normalizeGuestLevels(),
+    guestLevels:normalizeGuestLevels(),affinity:normalizeGuestLevels(),evolution:normalizeGuestLevels(),dodoringEvolutionCue:'',
     guestJournals:guestJournalsFrom(),guestWorld:guestWorldFrom({readNews:LATEST_NEWS}),affinityNotices:[],
     parties:[newParty()],guests:[],nextGuest:4000,gid:1,relics:[],seen:{},log:[],
     stats:{adv:0,guests:0,earned:0,pulls:0,great:0},lastSeen:Date.now(),season:SAVE_SEASON,innkeeper:''};
@@ -2229,7 +2264,8 @@ function guestWorldFrom(saved){
     readNews:typeof saved?.readNews==='string'?saved.readNews:''};
 }
 function hasMetGuest(s,guest){return s.guestWorld.introduced.includes(guest.id)&&s.discovered.includes(guest.id);}
-function occupiedRooms(s=state){return s.guests.filter(stay=>stay.kind!=='service').length;}
+function occupiesRoom(stay){return stay.kind!=='service';}
+function occupiedRooms(s=state){return s.guests.filter(occupiesRoom).length;}
 function serviceHasSeat(s,service){
   const capacity=typeof service.capacity==='function'?service.capacity(s):service.capacity;
   return s.guests.filter(stay=>stay.left>0&&stay.service?.id===service.id).length<countOf(capacity);
@@ -2359,6 +2395,21 @@ function canRaiseAffinity(s,guest){
   const itemId=GUEST_AFFINITY.finalItemId;
   return Boolean(itemId&&countOf(s.guestWorld.items[itemId]));
 }
+// Dodoring's first new form is granted by his return scene. Later stars still use ordinary growth.
+function passiveEvolution(guest,stars){
+  if(guest.id==='dodoring'&&stars===1)return;
+  return GUEST_EVOLUTION_REQUIREMENTS[stars-1];
+}
+function canEvolveDodoring(s){
+  return s.evolution.dodoring===1&&s.inn>=DODORING_SECOND_STAR.inn&&
+    s.guestLevels.dodoring>=DODORING_SECOND_STAR.level&&s.affinity.dodoring>=DODORING_SECOND_STAR.hearts;
+}
+function finishDodoringEvolution(){
+  if(!state.dodoringEvolutionCue)return;
+  state.dodoringEvolutionCue='';
+  state.evolution.dodoring=2;
+  markUnread(state,'notes','dodoring');
+}
 function updateGuestGrowth(s,guest){
   if(canRaiseAffinity(s,guest)){
     s.affinityNotices.push({guestId:guest.id,hearts:s.affinity[guest.id]+1,afterVisit:s.seen[guest.name]});
@@ -2375,8 +2426,8 @@ function updateGuestGrowth(s,guest){
   s.guestLevels[guest.id]=level;
   let stars=s.evolution[guest.id];
   while(stars<MAX_EVOLUTION){
-    const required=GUEST_EVOLUTION_REQUIREMENTS[stars-1];
-    if(level<required.level||s.affinity[guest.id]<required.hearts)break;
+    const required=passiveEvolution(guest,stars);
+    if(!required||level<required.level||s.affinity[guest.id]<required.hearts)break;
     stars++;
   }
   if(stars>s.evolution[guest.id])markUnread(s,'notes',guest.id);
@@ -2422,7 +2473,7 @@ function affinityEventFor(guest,notice){
     return guestAffinityEvent(guest,notice.hearts);
 }
 function guestSceneDue(){
-  if(activeDebut(state))return true;
+  if(activeDebut(state)||state.dodoringEvolutionCue)return true;
   return state.affinityNotices.some(notice=>{
     const guest=GUESTS.find(g=>g.id===notice.guestId);
     return state.seen[guest.name]>notice.afterVisit&&affinityEventFor(guest,notice)?.cues?.length;
@@ -2643,8 +2694,8 @@ function formatTripReport(trip,renderLabel=text=>text,renderReport=(place,result
   else result='빈손으로 돌아왔다.';
   return renderReport(place,result);
 }
-function canVisit(s,guest){
-  return !s.openingCue&&!activeDebut(s)&&hasMetGuest(s,guest)&&guest.lodging?.level<=s.inn
+function canVisit(s,guest,firstFacilityVisit=false){
+  return !s.openingCue&&!activeDebut(s)&&(hasMetGuest(s,guest)||(firstFacilityVisit&&awaitsFirstVisit(s,guest)))&&guest.lodging?.level<=s.inn
     &&(!guest.lodging.byInvitation||s.guestWorld.unlocks.includes('guest:'+guest.id))
     &&(guest.lodging.requires||[]).every(key=>s.guestWorld.unlocks.includes(key))
     &&!s.guests.some(stay=>stay.characterId===guest.id);
@@ -2665,12 +2716,15 @@ function discoverGuest(s,id){
   s.discovered.push(id);
   markUnread(s,'notes',id);
 }
-// Called by the individual first-appearance event after its last scene.
-function completeGuestIntroduction(guest,firstService){
-  if(state.guestWorld.introduced.includes(guest.id)||(guest.firstVisitWhen&&!guest.firstVisitWhen(state)))return;
+function registerGuest(guest){
   discoverGuest(state,guest.id);
   state.guestWorld.introduced.push(guest.id);
   state.guestWorld.invitations=state.guestWorld.invitations.filter(id=>id!==guest.id);
+}
+// Scripted introductions end in a first admission or a departure.
+function completeGuestIntroduction(guest,firstService){
+  if(state.guestWorld.introduced.includes(guest.id)||(guest.firstVisitWhen&&!guest.firstVisitWhen(state)))return;
+  registerGuest(guest);
   if(!firstService||!checkIn(guest,firstService,true)){
     recordGuestVisit(guest);
     startGuestTrip(guest);
@@ -2697,10 +2751,16 @@ function finishGuestDebut(id){
   completeGuestIntroduction(guest,guest.firstVisitLodges?LODGING_SERVICE:undefined);
   state.newGuestNotice=id;
 }
+function acknowledgeGuestNotice(){
+  const stay=state.guests.find(stay=>stay.characterId===state.newGuestNotice&&stay.welcome);
+  if(stay)delete stay.welcome;
+  state.newGuestNotice='';
+}
 function checkIn(guest,service=LODGING_SERVICE,firstVisit=false,walks){
   const trip=state.guestJournals[guest.id]?.trip;
   const ready = firstVisit ? !trip : trip?.leftMs===0;
-  if(!ready||!canVisit(state,guest))return false;
+  const welcome=firstVisit&&guest.firstVisitUsesFacility&&awaitsFirstVisit(state,guest);
+  if(!ready||(welcome&&state.newGuestNotice)||!canVisit(state,guest,welcome))return false;
   const lodging=service===LODGING_SERVICE;
   const waiting=state.guestWorld.waiting.find(entry=>entry.id===guest.id);
   if(waiting&&waiting.kind!==(lodging?'room':'service'))return false;
@@ -2717,6 +2777,11 @@ function checkIn(guest,service=LODGING_SERVICE,firstVisit=false,walks){
   }
   const seed=ri(0,activitiesFor(guest.id).length-1);
   const stay=makeStay(guest,{id:state.gid++,total,left:total,seed,extraRolls:0,wantsService:false});
+  if(welcome){
+    registerGuest(guest);
+    state.newGuestNotice=guest.id;
+    stay.welcome='arriving';
+  }
   if(lodging)stay.roomRate=roomRate();
   else stay.kind='service';
   state.guests.push(stay);
@@ -2732,11 +2797,14 @@ function checkIn(guest,service=LODGING_SERVICE,firstVisit=false,walks){
   const returnHearts=state.affinity[guest.id];
   recordGuestVisit(guest);
   const milestones=state.affinityNotices.filter(n=>n.guestId===guest.id&&n.afterVisit+1===state.seen[guest.name]);
+  const events=milestones.map(n=>affinityEventFor(guest,n)).filter(Boolean);
+  const storyWalk=events.some(event=>event.cues?.length);
+  const evolving=Boolean(trip&&!firstVisit&&guest.id==='dodoring'&&canEvolveDodoring(state));
+  if(evolving)state.dodoringEvolutionCue=storyWalk?'before':'approach';
   if(trip)welcomeBack(guest,returnHearts,milestones.find(n=>n.hearts===returnHearts+1));
-  if(walks){
-    const events=milestones.map(n=>affinityEventFor(guest,n)).filter(Boolean);
+  if(walks&&!welcome){
     const gift=trip?.gift?state.guestWorld.itemNames[trip.gift]:null;
-    if(!events.some(event=>event.cues?.length))
+    if(!storyWalk&&!evolving)
       walks.push({stay,entering:true,greeting:events.length?(events[0].mood||'미소'):null,...(gift?{gift}:{})});
     for(const id of new Set(events.map(event=>event.companion).filter(Boolean))){
       const companion=GUESTS.find(g=>g.id===id);
@@ -2752,9 +2820,11 @@ function checkIn(guest,service=LODGING_SERVICE,firstVisit=false,walks){
   finishVisits(walks);
   return true;
 }
-function assignVisitPurpose(s,guest){
-  const room=!offeredServices(s).length||Math.random()<LODGING_CHANCE;
-  s.guestWorld.waiting.push({id:guest.id,kind:room?'room':'service',misses:0});
+function assignVisitPurpose(s,guest,kind){
+  if(!kind)kind=!offeredServices(s).length||Math.random()<LODGING_CHANCE?'room':'service';
+  const entry={id:guest.id,kind,misses:0};
+  s.guestWorld.waiting.push(entry);
+  return entry;
 }
 function queueReadyReturns(s){
   const queued=new Set(s.guestWorld.waiting.map(entry=>entry.id));
@@ -2782,8 +2852,9 @@ function spawnGuest(walks,scheduled=true){
     const debut=!state.newGuestNotice&&awaitsFirstVisit(state,guest);
     let entry=waiting.get(guest.id);
     if(!entry&&debut&&scheduled){
-      entry={id:guest.id,kind:guest.firstVisitLodges?'room':'debut',misses:0};
-      state.guestWorld.waiting.push(entry);
+      let kind;
+      if(!guest.firstVisitUsesFacility)kind=guest.firstVisitLodges?'room':'debut';
+      entry=assignVisitPurpose(state,guest,kind);
     }
     if(entry?.kind==='debut'){
       if(scheduled&&debut&&(guest.canDebutWhenFull||roomFree||availableServices(state,guest).length)){
@@ -2808,12 +2879,12 @@ function spawnGuest(walks,scheduled=true){
   const winner=pickVisitor(eligible);
   if(!winner)return false;
   const {guest,entry,options}=winner;
-  if(winner.debut){
+  if(winner.debut&&!guest.firstVisitUsesFacility){
     state[guest.id+'Cue']=DEBUT_CUES[guest.id][0].id;
     if(entry.kind==='debut')state.guestWorld.waiting=state.guestWorld.waiting.filter(row=>row!==entry);
   }else{
     const service=entry.kind==='room'?LODGING_SERVICE:pickService(guest,options);
-    if(!checkIn(guest,service,false,walks))return false;
+    if(!checkIn(guest,service,winner.debut,walks))return false;
   }
   const guaranteed=[];
   for(const other of eligible){
@@ -2832,26 +2903,31 @@ function spawnGuest(walks,scheduled=true){
   return true;
 }
 function timedFee(ms,rate){return Math.ceil(Math.max(0,ms)/(BILLING_MINUTES*60000))*rate;}
+function timedServiceFee(use,elapsed){
+  return use?.ratePerBlock?timedFee(Math.min(elapsed,use.until)-use.started,use.ratePerBlock):0;
+}
+function visitBill(stay){
+  if(stay.characterId==='dodoring'&&state.dodoringLetter==='staying')return {room:0,services:0,total:0};
+  const elapsed=stay.total-stay.left;
+  const services=countOf(stay.serviceFees)+timedServiceFee(stay.service,elapsed);
+  let room=0;
+  if(occupiesRoom(stay)||stay.usedRoom===true){
+    // Bookings from before timed rates keep their original flat charge.
+    room=stay.roomRate!==undefined?timedFee(elapsed,stay.roomRate)
+      :Math.round(countOf(stay.pay)*tipMult()*(state.food>=stay.food?1:0.5));
+  }
+  return {room,services,total:room+services};
+}
 function finishService(stay){
   const use=stay.service;
-  if(use.ratePerBlock)stay.serviceFees=countOf(stay.serviceFees)+timedFee(use.until-use.started,use.ratePerBlock);
+  if(use.ratePerBlock)stay.serviceFees=countOf(stay.serviceFees)+timedServiceFee(use,use.until);
   if(stay.kind==='service')stay.lastService=use.id;
   delete stay.service;
 }
 function serve(g){
-  const usedRoom=g.kind!=='service'||g.usedRoom===true;
-  let fees=countOf(g.serviceFees);
-  if(usedRoom){
-    if(g.roomRate!==undefined){
-      const elapsed=g.total-g.left;
-      fees+=timedFee(elapsed,g.roomRate);
-    }else{
-      // Stays booked before timed rates keep their original flat charge.
-      const foodFactor=state.food>=g.food?1:0.5;
-      fees+=Math.round(countOf(g.pay)*tipMult()*foodFactor);
-    }
-    state.food=Math.max(0,state.food-g.food);
-  }
+  const usedRoom=occupiesRoom(g)||g.usedRoom===true;
+  const fees=visitBill(g).total;
+  if(usedRoom)state.food=Math.max(0,state.food-g.food);
   state.stats.guests++;
   if(g.characterId==='dodoring'&&state.dodoringLetter==='staying'){
     deliverDodoringLetter(state);
@@ -2885,7 +2961,7 @@ function fillGuestPlaces(walks){
   if(state.guestWorld.waiting.some(entry=>entry.awaitingSeat))spawnGuest(walks,false);
   if(guestSceneDue())return;
   for(const stay of state.guests){
-    if(stay.wantsService&&!stay.service)startPlannedService(GUESTS.find(guest=>guest.id===stay.characterId),stay);
+    if(!stay.welcome&&stay.wantsService&&!stay.service)startPlannedService(GUESTS.find(guest=>guest.id===stay.characterId),stay);
   }
 }
 function advanceGuests(ms,arrivalDue=false,now=state.t,walks){
@@ -2900,15 +2976,17 @@ function advanceGuests(ms,arrivalDue=false,now=state.t,walks){
     if(state.boardBuildEnd)dt=Math.min(dt,state.boardBuildEnd-now);
     if(state.hotSpringBuildEnd)dt=Math.min(dt,state.hotSpringBuildEnd-now);
     for(const stay of state.guests){
+      if(stay.welcome)continue;
       if(stay.kind!=='service'||stay.service)dt=Math.min(dt,stay.left);
       if(stay.service)dt=Math.min(dt,stay.service.until-(stay.total-stay.left));
     }
     for(const guest of GUESTS){
       advanceGuestTrip(guest,dt);
-      const nextEvolution=GUEST_EVOLUTION_REQUIREMENTS[state.evolution[guest.id]-1];
+      const nextEvolution=passiveEvolution(guest,state.evolution[guest.id]);
       if((nextEvolution&&state.guestLevels[guest.id]>=nextEvolution.level)||canRaiseAffinity(state,guest))updateGuestGrowth(state,guest);
     }
     for(const stay of state.guests){
+      if(stay.welcome)continue;
       if(stay.kind==='service'&&!stay.service)stay.total+=dt;
       else stay.left-=dt;
       if(stay.service&&stay.total-stay.left>=stay.service.until)finishService(stay);
@@ -3194,6 +3272,8 @@ function restoreStays(s){
     const id=Number.isSafeInteger(stay.id)&&stay.id>0&&!s.guests.some(g=>g.id===stay.id)?stay.id:s.gid;
     const seed=Number.isSafeInteger(stay.seed)&&stay.seed>=0?stay.seed:0;
     const restored=makeStay(guest,{id,total,left:Math.max(0,total-elapsed),seed});
+    if(guest.firstVisitUsesFacility&&s.newGuestNotice===guest.id)
+      restored.welcome=stay.welcome==='ready'?'ready':'arriving';
     for(const key of ['pay','food','tier']){
       if(Number.isSafeInteger(stay[key])&&stay[key]>=0)restored[key]=stay[key];
     }
@@ -3308,9 +3388,11 @@ function normalize(s){
   if(!GUESTS.some(g=>g.id===s.newGuestNotice&&hasMetGuest(s,g)))s.newGuestNotice='';
   restoreDodoringLetter(s);
   restoreStays(s);
+  if(!canEvolveDodoring(s)||!s.guestWorld.introduced.includes('dodoring')||
+    !DODORING_EVOLUTION_CUES.some(cue=>cue.id===s.dodoringEvolutionCue))s.dodoringEvolutionCue='';
   let scene=s.openingCue||s.bamiCue;
   for(const guest of GUESTS){
-    if(!guest.firstVisitWhen)continue;
+    if(!guest.firstVisitWhen||!DEBUT_CUES[guest.id])continue;
     const key=guest.id+'Cue';
     if(scene||!awaitsFirstVisit(s,guest)||!DEBUT_CUES[guest.id]?.some(c=>c.id===s[key])||
       (guest.firstVisitLodges&&occupiedRooms(s)>=roomCap(s.inn)))s[key]='';
@@ -3319,10 +3401,11 @@ function normalize(s){
   restoreUpgradeGuide(s);
   s.guestWorld.waiting=s.guestWorld.waiting.filter(entry=>{
     const guest=GUESTS.find(g=>g.id===entry.id);
-    if(entry.kind==='debut')return !guest.firstVisitLodges&&awaitsFirstVisit(s,guest)&&!s[guest.id+'Cue'];
+    if(entry.kind==='debut')return !guest.firstVisitUsesFacility&&!guest.firstVisitLodges&&awaitsFirstVisit(s,guest)&&!s[guest.id+'Cue'];
     if(guest.firstVisitLodges&&awaitsFirstVisit(s,guest))return entry.kind==='room'&&!s.openingCue;
     // Old service-only reservations fall back to a room until a service actually opens.
     if(entry.kind==='service'&&!offeredServices(s).length)entry.kind='room';
+    if(guest.firstVisitUsesFacility&&awaitsFirstVisit(s,guest))return !s.openingCue;
     return hasMetGuest(s,guest)&&s.guestJournals[entry.id].trip?.leftMs===0&&!s.guests.some(stay=>stay.characterId===entry.id);
   });
   queueReadyReturns(s);
@@ -3416,12 +3499,12 @@ function save(seenAt=Date.now()){
 const GAME_VERSION=PUBLIC?PUBLIC_VERSION:DEV_VERSION;
 // ===== WORLD DATA START =====
 // tools/prep-art.py 가 만든 값. 손으로 고치지 말고 도구를 다시 돌린다.
-const WORLD={"phases":{"dawn":{"bg":"img/sky/dawn/bg.webp?h=bd87ecd8","top":"#10172e","moon":{"src":"img/sky/dawn/moon.webp?h=33686ccb","w":96,"h":96},"stars":[{"src":"img/sky/dawn/star-1.webp?h=b79f9617","x":167,"y":169,"w":12,"h":12},{"src":"img/sky/dawn/star-2.webp?h=16dafc7c","x":276,"y":356,"w":12,"h":12},{"src":"img/sky/dawn/star-3.webp?h=16dafc7c","x":526,"y":185,"w":12,"h":12},{"src":"img/sky/dawn/star-4.webp?h=c5168399","x":730,"y":112,"w":12,"h":12},{"src":"img/sky/dawn/star-5.webp?h=71619cba","x":995,"y":199,"w":12,"h":12},{"src":"img/sky/dawn/star-6.webp?h=71619cba","x":1104,"y":324,"w":12,"h":12},{"src":"img/sky/dawn/star-7.webp?h=13ce5b4c","x":416,"y":450,"w":12,"h":12},{"src":"img/sky/dawn/star-8.webp?h=3fcc593c","x":1229,"y":246,"w":12,"h":12},{"src":"img/sky/dawn/star-9.webp?h=314dbc46","x":599,"y":379,"w":12,"h":12},{"src":"img/sky/dawn/star-10.webp?h=ab0cac79","x":850,"y":214,"w":12,"h":12},{"src":"img/sky/dawn/star-11.webp?h=71619cba","x":438,"y":128,"w":12,"h":12},{"src":"img/sky/dawn/star-12.webp?h=71619cba","x":90,"y":315,"w":12,"h":12},{"src":"img/sky/dawn/star-13.webp?h=30349fd4","x":896,"y":450,"w":12,"h":12},{"src":"img/sky/dawn/star-14.webp?h=16dafc7c","x":712,"y":293,"w":12,"h":12},{"src":"img/sky/dawn/star-15.webp?h=71619cba","x":1147,"y":120,"w":12,"h":12}],"clouds":[{"src":"img/sky/dawn/cloud-1.webp?h=75b9e77f","x":74,"y":286,"w":352,"h":48},{"src":"img/sky/dawn/cloud-2.webp?h=b701f431","x":871,"y":483,"w":352,"h":48},{"src":"img/sky/dawn/cloud-3.webp?h=23bdf67b","x":48,"y":509,"w":352,"h":48},{"src":"img/sky/dawn/cloud-4.webp?h=40c81a0d","x":337,"y":543,"w":352,"h":48}],"cloudOp":1},"daybreak":{"bg":"img/sky/daybreak/bg.webp?h=445e27c5","top":"#64799f","glow":{"src":"img/sky/daybreak/glow.webp?h=653dcc90","op":1},"sun":{"src":"img/sky/daybreak/sun.webp?h=19b24a57","w":96,"h":96},"stars":[],"clouds":[{"src":"img/sky/daybreak/cloud-1.webp?h=5f51109b","x":73,"y":152,"w":384,"h":64},{"src":"img/sky/daybreak/cloud-2.webp?h=68c750dc","x":742,"y":196,"w":384,"h":64},{"src":"img/sky/daybreak/cloud-3.webp?h=6f80fc4a","x":33,"y":501,"w":384,"h":64},{"src":"img/sky/daybreak/cloud-4.webp?h=2b892d21","x":136,"y":523,"w":384,"h":64},{"src":"img/sky/daybreak/cloud-5.webp?h=53b0aed1","x":741,"y":466,"w":384,"h":64},{"src":"img/sky/daybreak/cloud-6.webp?h=e8dc5177","x":991,"y":493,"w":384,"h":64}],"cloudOp":1},"morning":{"bg":"img/sky/morning/bg.webp?h=190a179c","top":"#67a9d1","glow":{"src":"img/sky/morning/glow.webp?h=4a68e90e","op":1},"sun":{"src":"img/sky/morning/sun.webp?h=f83dc7ae","w":96,"h":96},"stars":[],"clouds":[{"src":"img/sky/morning/cloud-1.webp?h=4c82307e","x":91,"y":80,"w":384,"h":96},{"src":"img/sky/morning/cloud-2.webp?h=04089ad9","x":-37,"y":391,"w":384,"h":96},{"src":"img/sky/morning/cloud-3.webp?h=bca56c92","x":688,"y":161,"w":384,"h":96},{"src":"img/sky/morning/cloud-4.webp?h=d0a42bde","x":939,"y":317,"w":384,"h":96},{"src":"img/sky/morning/cloud-5.webp?h=94240e3e","x":425,"y":456,"w":384,"h":96}],"cloudOp":1},"noon":{"bg":"img/sky/noon/bg.webp?h=11c05dc3","top":"#397fb7","glow":{"src":"img/sky/noon/glow.webp?h=2e95a898","op":1},"sun":{"src":"img/sky/noon/sun.webp?h=05852644","w":96,"h":96},"stars":[],"clouds":[{"src":"img/sky/noon/cloud-1.webp?h=53b3dbce","x":6,"y":207,"w":384,"h":160},{"src":"img/sky/noon/cloud-2.webp?h=c76dc39b","x":92,"y":295,"w":384,"h":96},{"src":"img/sky/noon/cloud-3.webp?h=44a68a7a","x":377,"y":55,"w":384,"h":96},{"src":"img/sky/noon/cloud-4.webp?h=81712edb","x":866,"y":298,"w":384,"h":136},{"src":"img/sky/noon/cloud-5.webp?h=184b16c7","x":669,"y":448,"w":384,"h":96}],"cloudOp":1},"sunset":{"bg":"img/sky/sunset/bg.webp?h=276aa40d","top":"#534e87","glow":{"src":"img/sky/sunset/glow.webp?h=3e9de4c0","op":1},"afterglow":{"src":"img/sky/sunset/afterglow.webp?h=f11c8ca4","op":1},"sun":{"src":"img/sky/sunset/sun.webp?h=5d36d14f","w":96,"h":96},"stars":[],"clouds":[{"src":"img/sky/sunset/cloud-1.webp?h=5f814d24","x":72,"y":107,"w":384,"h":96},{"src":"img/sky/sunset/cloud-2.webp?h=db51b742","x":15,"y":264,"w":496,"h":96},{"src":"img/sky/sunset/cloud-3.webp?h=9563e048","x":257,"y":326,"w":384,"h":96},{"src":"img/sky/sunset/cloud-4.webp?h=5a1ac654","x":778,"y":146,"w":384,"h":96},{"src":"img/sky/sunset/cloud-5.webp?h=fbf2d5fc","x":803,"y":483,"w":384,"h":96},{"src":"img/sky/sunset/cloud-6.webp?h=a6df6718","x":102,"y":507,"w":384,"h":96}],"cloudOp":1},"evening":{"bg":"img/sky/evening/bg.webp?h=e5421cdc","top":"#28294e","glow":{"src":"img/sky/evening/glow.webp?h=5f432658","op":1},"moon":{"src":"img/sky/evening/moon.webp?h=6770582c","w":96,"h":96},"stars":[{"src":"img/sky/evening/star-1.webp?h=db17f3c5","x":167,"y":169,"w":12,"h":12},{"src":"img/sky/evening/star-2.webp?h=b99a4034","x":276,"y":356,"w":12,"h":12},{"src":"img/sky/evening/star-3.webp?h=b99a4034","x":526,"y":185,"w":12,"h":12},{"src":"img/sky/evening/star-4.webp?h=b6308dbb","x":730,"y":112,"w":12,"h":12},{"src":"img/sky/evening/star-5.webp?h=b99a4034","x":995,"y":199,"w":12,"h":12},{"src":"img/sky/evening/star-6.webp?h=b99a4034","x":1104,"y":324,"w":12,"h":12},{"src":"img/sky/evening/star-7.webp?h=1938aedb","x":416,"y":450,"w":12,"h":12}],"clouds":[{"src":"img/sky/evening/cloud-1.webp?h=092f1bcd","x":21,"y":241,"w":384,"h":96},{"src":"img/sky/evening/cloud-2.webp?h=cb7532f7","x":777,"y":340,"w":384,"h":96},{"src":"img/sky/evening/cloud-3.webp?h=53439fea","x":76,"y":456,"w":384,"h":96},{"src":"img/sky/evening/cloud-4.webp?h=3dcaaade","x":937,"y":484,"w":384,"h":96}],"cloudOp":1},"night":{"bg":"img/sky/night/bg.webp?h=df86f9fe","top":"#0b0d2d","glow":{"src":"img/sky/night/glow.webp?h=6c19eca8","op":0.35},"moonGlow":{"src":"img/sky/night/moonglow.webp?h=558ba164","w":192,"h":192,"op":0.6},"moon":{"src":"img/sky/night/moon.webp?h=242c6a34","w":96,"h":96},"stars":[{"src":"img/sky/night/star-1.webp?h=61f2ff05","x":115,"y":157,"w":12,"h":12},{"src":"img/sky/night/star-2.webp?h=5e50db12","x":502,"y":318,"w":12,"h":12},{"src":"img/sky/night/star-3.webp?h=43dd2cea","x":799,"y":103,"w":12,"h":12},{"src":"img/sky/night/star-4.webp?h=2e10b662","x":1047,"y":172,"w":12,"h":12},{"src":"img/sky/night/star-5.webp?h=bd37d696","x":1197,"y":325,"w":12,"h":12}],"clouds":[{"src":"img/sky/night/cloud-1.webp?h=aabccb41","x":21,"y":241,"w":384,"h":96},{"src":"img/sky/night/cloud-2.webp?h=01644ab2","x":777,"y":340,"w":384,"h":96},{"src":"img/sky/night/cloud-3.webp?h=0ef1c067","x":76,"y":456,"w":384,"h":96},{"src":"img/sky/night/cloud-4.webp?h=15754011","x":937,"y":484,"w":384,"h":96}],"cloudOp":0.15}},"groundOffset":10,"groundBottom":"#413026","soilTop":622,"grass":{"src":"img/grass-sheet.webp?h=7206e22e","y":420,"h":154,"frames":24},"tent":{"day":"img/tent-day.webp?h=acbc801b","moon":"img/tent-moon.webp?h=ec4fe768","frames":12,"w":320,"h":256},"tent2":{"frames":12,"w":320,"h":256,"empty":{"day":"img/tent-2-empty-day.webp?h=ae5b3ac2","moon":"img/tent-2-empty-moon.webp?h=5b5ff0ea"},"occupied":{"day":"img/tent-2-occupied-day.webp?h=9f96f669","moon":"img/tent-2-occupied-moon.webp?h=2d5655f2"}},"guests":{"dodoring":{"walk":{"w":256,"h":256,"columns":4,"frames":12,"left":"img/guests/dodoring/walk-left.webp?h=0f18b757","right":"img/guests/dodoring/walk-right.webp?h=40e340b3"},"sideWalk":{"w":256,"h":256,"columns":4,"frames":12,"left":"img/guests/dodoring/side-left.webp?h=7cf2c925","right":"img/guests/dodoring/side-right.webp?h=b7f95a96"},"idle":{"w":256,"h":256,"columns":4,"frames":12,"src":"img/guests/dodoring/idle.webp?h=169b4be7"},"blink":{"w":256,"h":256,"columns":4,"frames":4,"src":"img/guests/dodoring/blink.webp?h=cd99a427"},"arrive":{"w":256,"h":256,"columns":3,"frames":6,"left":"img/guests/dodoring/arrive-left.webp?h=c6b3d4a7","right":"img/guests/dodoring/arrive-right.webp?h=5e91f437"},"depart":{"w":256,"h":256,"columns":3,"frames":6,"left":"img/guests/dodoring/depart-left.webp?h=bc5dfc92","right":"img/guests/dodoring/depart-right.webp?h=52a0a09e"},"front":{"w":256,"h":256,"columns":1,"frames":1,"src":"img/guests/dodoring/front.webp?h=98821f54"}},"bami":{"front":{"w":256,"h":256,"columns":1,"frames":1,"src":"img/guests/bami/front.webp?h=cd958a34"},"idle":{"w":256,"h":256,"columns":4,"frames":12,"src":"img/guests/bami/idle.webp?h=e146434d"},"blink":{"w":256,"h":256,"columns":4,"frames":4,"src":"img/guests/bami/blink.webp?h=0737f70d"},"walk":{"w":256,"h":256,"columns":4,"frames":12,"left":"img/guests/bami/walk-left.webp?h=0f3bddef","right":"img/guests/bami/walk-right.webp?h=ba365e4c"},"sideWalk":{"w":256,"h":256,"columns":4,"frames":12,"left":"img/guests/bami/side-left.webp?h=f7f1d142","right":"img/guests/bami/side-right.webp?h=cc8a649d"},"arrive":{"w":256,"h":256,"columns":3,"frames":6,"left":"img/guests/bami/arrive-left.webp?h=09cc5867","right":"img/guests/bami/arrive-right.webp?h=223ba2b3"},"depart":{"w":256,"h":256,"columns":3,"frames":6,"left":"img/guests/bami/depart-left.webp?h=98f9d0c2","right":"img/guests/bami/depart-right.webp?h=57106a02"}},"haeba":{"front":{"w":256,"h":256,"columns":1,"frames":1,"src":"img/guests/haeba/front.webp?h=f56b09be"},"idle":{"w":256,"h":256,"columns":4,"frames":12,"src":"img/guests/haeba/idle.webp?h=35eab986"},"blink":{"w":256,"h":256,"columns":4,"frames":4,"src":"img/guests/haeba/blink.webp?h=99256a5e"},"walk":{"w":256,"h":256,"columns":4,"frames":12,"left":"img/guests/haeba/walk-left.webp?h=b2e75d03","right":"img/guests/haeba/walk-right.webp?h=48581c99"},"sideWalk":{"w":256,"h":256,"columns":4,"frames":12,"left":"img/guests/haeba/side-left.webp?h=5d6b423e","right":"img/guests/haeba/side-right.webp?h=590c4624"},"arrive":{"w":256,"h":256,"columns":3,"frames":6,"left":"img/guests/haeba/arrive-left.webp?h=65ef0ed3","right":"img/guests/haeba/arrive-right.webp?h=b532286e"},"depart":{"w":256,"h":256,"columns":3,"frames":6,"left":"img/guests/haeba/depart-left.webp?h=f7df45bd","right":"img/guests/haeba/depart-right.webp?h=1c3e481f"}},"puru":{"front":{"w":256,"h":256,"columns":1,"frames":1,"src":"img/guests/puru/front.webp?h=06bc34dd"},"idle":{"w":256,"h":256,"columns":4,"frames":12,"src":"img/guests/puru/idle.webp?h=e64aa25b"},"blink":{"w":256,"h":256,"columns":4,"frames":4,"src":"img/guests/puru/blink.webp?h=87d0e2d9"},"walk":{"w":256,"h":256,"columns":4,"frames":12,"left":"img/guests/puru/walk-left.webp?h=58d0f25e","right":"img/guests/puru/walk-right.webp?h=38ee5e0d"},"sideWalk":{"w":256,"h":256,"columns":4,"frames":12,"left":"img/guests/puru/side-left.webp?h=60de9dc4","right":"img/guests/puru/side-right.webp?h=96faa6e6"},"arrive":{"w":256,"h":256,"columns":3,"frames":6,"left":"img/guests/puru/arrive-left.webp?h=a61393fc","right":"img/guests/puru/arrive-right.webp?h=23668a68"},"depart":{"w":256,"h":256,"columns":3,"frames":6,"left":"img/guests/puru/depart-left.webp?h=835f9ce9","right":"img/guests/puru/depart-right.webp?h=5c107c82"}},"dor":{"front":{"w":256,"h":256,"columns":1,"frames":1,"src":"img/guests/dor/front.webp?h=0e04fede"},"idle":{"w":256,"h":256,"columns":4,"frames":12,"src":"img/guests/dor/idle.webp?h=724e735d"},"blink":{"w":256,"h":256,"columns":4,"frames":4,"src":"img/guests/dor/blink.webp?h=4bb552f8"},"walk":{"w":256,"h":256,"columns":4,"frames":12,"left":"img/guests/dor/walk-left.webp?h=134e3034","right":"img/guests/dor/walk-right.webp?h=22aaf5ad"},"sideWalk":{"w":256,"h":256,"columns":4,"frames":12,"left":"img/guests/dor/side-left.webp?h=26643953","right":"img/guests/dor/side-right.webp?h=746e2f2e"},"arrive":{"w":256,"h":256,"columns":3,"frames":6,"left":"img/guests/dor/arrive-left.webp?h=dcf83fc6","right":"img/guests/dor/arrive-right.webp?h=9192b86f"},"depart":{"w":256,"h":256,"columns":3,"frames":6,"left":"img/guests/dor/depart-left.webp?h=32a9e616","right":"img/guests/dor/depart-right.webp?h=6f59e2d2"}},"gangdam":{"front":{"w":256,"h":256,"columns":1,"frames":1,"src":"img/guests/gangdam/front.webp?h=6edf9c1d"},"idle":{"w":256,"h":256,"columns":4,"frames":12,"src":"img/guests/gangdam/idle.webp?h=d691520c"},"blink":{"w":256,"h":256,"columns":4,"frames":4,"src":"img/guests/gangdam/blink.webp?h=b13ea587"},"walk":{"w":256,"h":256,"columns":4,"frames":12,"left":"img/guests/gangdam/walk-left.webp?h=834b753b","right":"img/guests/gangdam/walk-right.webp?h=a0fe993a"},"sideWalk":{"w":256,"h":256,"columns":4,"frames":12,"left":"img/guests/gangdam/side-left.webp?h=1e8ce4d9","right":"img/guests/gangdam/side-right.webp?h=a7efb158"},"arrive":{"w":256,"h":256,"columns":3,"frames":6,"left":"img/guests/gangdam/arrive-left.webp?h=d6058dd8","right":"img/guests/gangdam/arrive-right.webp?h=03847568"},"depart":{"w":256,"h":256,"columns":3,"frames":6,"left":"img/guests/gangdam/depart-left.webp?h=6bc4cf85","right":"img/guests/gangdam/depart-right.webp?h=e0c2a9da"}}},"hotSpring":{"src":"img/hot-spring/level1-hot-spring.webp?h=e1470498","guests":{"bami":{"src":"img/hot-spring/soak-bami.webp?h=d87ed581","columns":4,"frames":12},"dodoring":{"src":"img/hot-spring/soak-dodoring.webp?h=82224a8f","columns":4,"frames":12},"dor":{"src":"img/hot-spring/soak-dor.webp?h=4766ec36","columns":4,"frames":12},"haeba":{"src":"img/hot-spring/soak-haeba.webp?h=831d547b","columns":4,"frames":12},"puru":{"src":"img/hot-spring/soak-puru.webp?h=2687de46","columns":4,"frames":12}}},"inn3":{"w":320,"h":256,"doorX":147,"frames":12,"empty":{"day":"img/tent-3-empty-day.webp?h=602269b7","moon":"img/tent-3-empty-moon.webp?h=778a24d2"},"occupied":{"day":"img/tent-3-occupied-day.webp?h=9574598b","moon":"img/tent-3-occupied-moon.webp?h=674c2a0b"}},"inn4":{"w":320,"h":256,"doorX":156,"frames":12,"empty":{"day":"img/tent-4-empty-day.webp?h=e9efc4e7","moon":"img/tent-4-empty-moon.webp?h=a36ee386"},"occupied":{"day":"img/tent-4-occupied-day.webp?h=c2ce36a7","moon":"img/tent-4-occupied-moon.webp?h=af927f2a"}}};
+const WORLD={"phases":{"dawn":{"bg":"img/sky/dawn/bg.webp?h=bd87ecd8","top":"#10172e","moon":{"src":"img/sky/dawn/moon.webp?h=33686ccb","w":96,"h":96},"stars":[{"src":"img/sky/dawn/star-1.webp?h=b79f9617","x":167,"y":169,"w":12,"h":12},{"src":"img/sky/dawn/star-2.webp?h=16dafc7c","x":276,"y":356,"w":12,"h":12},{"src":"img/sky/dawn/star-3.webp?h=16dafc7c","x":526,"y":185,"w":12,"h":12},{"src":"img/sky/dawn/star-4.webp?h=c5168399","x":730,"y":112,"w":12,"h":12},{"src":"img/sky/dawn/star-5.webp?h=71619cba","x":995,"y":199,"w":12,"h":12},{"src":"img/sky/dawn/star-6.webp?h=71619cba","x":1104,"y":324,"w":12,"h":12},{"src":"img/sky/dawn/star-7.webp?h=13ce5b4c","x":416,"y":450,"w":12,"h":12},{"src":"img/sky/dawn/star-8.webp?h=3fcc593c","x":1229,"y":246,"w":12,"h":12},{"src":"img/sky/dawn/star-9.webp?h=314dbc46","x":599,"y":379,"w":12,"h":12},{"src":"img/sky/dawn/star-10.webp?h=ab0cac79","x":850,"y":214,"w":12,"h":12},{"src":"img/sky/dawn/star-11.webp?h=71619cba","x":438,"y":128,"w":12,"h":12},{"src":"img/sky/dawn/star-12.webp?h=71619cba","x":90,"y":315,"w":12,"h":12},{"src":"img/sky/dawn/star-13.webp?h=30349fd4","x":896,"y":450,"w":12,"h":12},{"src":"img/sky/dawn/star-14.webp?h=16dafc7c","x":712,"y":293,"w":12,"h":12},{"src":"img/sky/dawn/star-15.webp?h=71619cba","x":1147,"y":120,"w":12,"h":12}],"clouds":[{"src":"img/sky/dawn/cloud-1.webp?h=75b9e77f","x":74,"y":286,"w":352,"h":48},{"src":"img/sky/dawn/cloud-2.webp?h=b701f431","x":871,"y":483,"w":352,"h":48},{"src":"img/sky/dawn/cloud-3.webp?h=23bdf67b","x":48,"y":509,"w":352,"h":48},{"src":"img/sky/dawn/cloud-4.webp?h=40c81a0d","x":337,"y":543,"w":352,"h":48}],"cloudOp":1},"daybreak":{"bg":"img/sky/daybreak/bg.webp?h=445e27c5","top":"#64799f","glow":{"src":"img/sky/daybreak/glow.webp?h=653dcc90","op":1},"sun":{"src":"img/sky/daybreak/sun.webp?h=19b24a57","w":96,"h":96},"stars":[],"clouds":[{"src":"img/sky/daybreak/cloud-1.webp?h=5f51109b","x":73,"y":152,"w":384,"h":64},{"src":"img/sky/daybreak/cloud-2.webp?h=68c750dc","x":742,"y":196,"w":384,"h":64},{"src":"img/sky/daybreak/cloud-3.webp?h=6f80fc4a","x":33,"y":501,"w":384,"h":64},{"src":"img/sky/daybreak/cloud-4.webp?h=2b892d21","x":136,"y":523,"w":384,"h":64},{"src":"img/sky/daybreak/cloud-5.webp?h=53b0aed1","x":741,"y":466,"w":384,"h":64},{"src":"img/sky/daybreak/cloud-6.webp?h=e8dc5177","x":991,"y":493,"w":384,"h":64}],"cloudOp":1},"morning":{"bg":"img/sky/morning/bg.webp?h=190a179c","top":"#67a9d1","glow":{"src":"img/sky/morning/glow.webp?h=4a68e90e","op":1},"sun":{"src":"img/sky/morning/sun.webp?h=f83dc7ae","w":96,"h":96},"stars":[],"clouds":[{"src":"img/sky/morning/cloud-1.webp?h=4c82307e","x":91,"y":80,"w":384,"h":96},{"src":"img/sky/morning/cloud-2.webp?h=04089ad9","x":-37,"y":391,"w":384,"h":96},{"src":"img/sky/morning/cloud-3.webp?h=bca56c92","x":688,"y":161,"w":384,"h":96},{"src":"img/sky/morning/cloud-4.webp?h=d0a42bde","x":939,"y":317,"w":384,"h":96},{"src":"img/sky/morning/cloud-5.webp?h=94240e3e","x":425,"y":456,"w":384,"h":96}],"cloudOp":1},"noon":{"bg":"img/sky/noon/bg.webp?h=11c05dc3","top":"#397fb7","glow":{"src":"img/sky/noon/glow.webp?h=2e95a898","op":1},"sun":{"src":"img/sky/noon/sun.webp?h=05852644","w":96,"h":96},"stars":[],"clouds":[{"src":"img/sky/noon/cloud-1.webp?h=53b3dbce","x":6,"y":207,"w":384,"h":160},{"src":"img/sky/noon/cloud-2.webp?h=c76dc39b","x":92,"y":295,"w":384,"h":96},{"src":"img/sky/noon/cloud-3.webp?h=44a68a7a","x":377,"y":55,"w":384,"h":96},{"src":"img/sky/noon/cloud-4.webp?h=81712edb","x":866,"y":298,"w":384,"h":136},{"src":"img/sky/noon/cloud-5.webp?h=184b16c7","x":669,"y":448,"w":384,"h":96}],"cloudOp":1},"sunset":{"bg":"img/sky/sunset/bg.webp?h=276aa40d","top":"#534e87","glow":{"src":"img/sky/sunset/glow.webp?h=3e9de4c0","op":1},"afterglow":{"src":"img/sky/sunset/afterglow.webp?h=f11c8ca4","op":1},"sun":{"src":"img/sky/sunset/sun.webp?h=5d36d14f","w":96,"h":96},"stars":[],"clouds":[{"src":"img/sky/sunset/cloud-1.webp?h=5f814d24","x":72,"y":107,"w":384,"h":96},{"src":"img/sky/sunset/cloud-2.webp?h=db51b742","x":15,"y":264,"w":496,"h":96},{"src":"img/sky/sunset/cloud-3.webp?h=9563e048","x":257,"y":326,"w":384,"h":96},{"src":"img/sky/sunset/cloud-4.webp?h=5a1ac654","x":778,"y":146,"w":384,"h":96},{"src":"img/sky/sunset/cloud-5.webp?h=fbf2d5fc","x":803,"y":483,"w":384,"h":96},{"src":"img/sky/sunset/cloud-6.webp?h=a6df6718","x":102,"y":507,"w":384,"h":96}],"cloudOp":1},"evening":{"bg":"img/sky/evening/bg.webp?h=e5421cdc","top":"#28294e","glow":{"src":"img/sky/evening/glow.webp?h=5f432658","op":1},"moon":{"src":"img/sky/evening/moon.webp?h=6770582c","w":96,"h":96},"stars":[{"src":"img/sky/evening/star-1.webp?h=db17f3c5","x":167,"y":169,"w":12,"h":12},{"src":"img/sky/evening/star-2.webp?h=b99a4034","x":276,"y":356,"w":12,"h":12},{"src":"img/sky/evening/star-3.webp?h=b99a4034","x":526,"y":185,"w":12,"h":12},{"src":"img/sky/evening/star-4.webp?h=b6308dbb","x":730,"y":112,"w":12,"h":12},{"src":"img/sky/evening/star-5.webp?h=b99a4034","x":995,"y":199,"w":12,"h":12},{"src":"img/sky/evening/star-6.webp?h=b99a4034","x":1104,"y":324,"w":12,"h":12},{"src":"img/sky/evening/star-7.webp?h=1938aedb","x":416,"y":450,"w":12,"h":12}],"clouds":[{"src":"img/sky/evening/cloud-1.webp?h=092f1bcd","x":21,"y":241,"w":384,"h":96},{"src":"img/sky/evening/cloud-2.webp?h=cb7532f7","x":777,"y":340,"w":384,"h":96},{"src":"img/sky/evening/cloud-3.webp?h=53439fea","x":76,"y":456,"w":384,"h":96},{"src":"img/sky/evening/cloud-4.webp?h=3dcaaade","x":937,"y":484,"w":384,"h":96}],"cloudOp":1},"night":{"bg":"img/sky/night/bg.webp?h=df86f9fe","top":"#0b0d2d","glow":{"src":"img/sky/night/glow.webp?h=6c19eca8","op":0.35},"moonGlow":{"src":"img/sky/night/moonglow.webp?h=558ba164","w":192,"h":192,"op":0.6},"moon":{"src":"img/sky/night/moon.webp?h=242c6a34","w":96,"h":96},"stars":[{"src":"img/sky/night/star-1.webp?h=61f2ff05","x":115,"y":157,"w":12,"h":12},{"src":"img/sky/night/star-2.webp?h=5e50db12","x":502,"y":318,"w":12,"h":12},{"src":"img/sky/night/star-3.webp?h=43dd2cea","x":799,"y":103,"w":12,"h":12},{"src":"img/sky/night/star-4.webp?h=2e10b662","x":1047,"y":172,"w":12,"h":12},{"src":"img/sky/night/star-5.webp?h=bd37d696","x":1197,"y":325,"w":12,"h":12}],"clouds":[{"src":"img/sky/night/cloud-1.webp?h=aabccb41","x":21,"y":241,"w":384,"h":96},{"src":"img/sky/night/cloud-2.webp?h=01644ab2","x":777,"y":340,"w":384,"h":96},{"src":"img/sky/night/cloud-3.webp?h=0ef1c067","x":76,"y":456,"w":384,"h":96},{"src":"img/sky/night/cloud-4.webp?h=15754011","x":937,"y":484,"w":384,"h":96}],"cloudOp":0.15}},"groundOffset":10,"groundBottom":"#413026","soilTop":622,"grass":{"src":"img/grass-sheet.webp?h=7206e22e","y":420,"h":154,"frames":24},"tent":{"day":"img/tent-day.webp?h=acbc801b","moon":"img/tent-moon.webp?h=ec4fe768","frames":12,"w":320,"h":256},"tent2":{"frames":12,"w":320,"h":256,"empty":{"day":"img/tent-2-empty-day.webp?h=ae5b3ac2","moon":"img/tent-2-empty-moon.webp?h=5b5ff0ea"},"occupied":{"day":"img/tent-2-occupied-day.webp?h=9f96f669","moon":"img/tent-2-occupied-moon.webp?h=2d5655f2"}},"guests":{"dodoring":{"walk":{"w":256,"h":256,"columns":4,"frames":12,"left":"img/guests/dodoring/walk-left.webp?h=0f18b757","right":"img/guests/dodoring/walk-right.webp?h=40e340b3"},"sideWalk":{"w":256,"h":256,"columns":4,"frames":12,"left":"img/guests/dodoring/side-left.webp?h=7cf2c925","right":"img/guests/dodoring/side-right.webp?h=b7f95a96"},"idle":{"w":256,"h":256,"columns":4,"frames":12,"src":"img/guests/dodoring/idle.webp?h=169b4be7"},"blink":{"w":256,"h":256,"columns":4,"frames":4,"src":"img/guests/dodoring/blink.webp?h=cd99a427"},"arrive":{"w":256,"h":256,"columns":3,"frames":6,"left":"img/guests/dodoring/arrive-left.webp?h=c6b3d4a7","right":"img/guests/dodoring/arrive-right.webp?h=5e91f437"},"depart":{"w":256,"h":256,"columns":3,"frames":6,"left":"img/guests/dodoring/depart-left.webp?h=bc5dfc92","right":"img/guests/dodoring/depart-right.webp?h=52a0a09e"},"front":{"w":256,"h":256,"columns":1,"frames":1,"src":"img/guests/dodoring/front.webp?h=98821f54"}},"bami":{"front":{"w":256,"h":256,"columns":1,"frames":1,"src":"img/guests/bami/front.webp?h=cd958a34"},"idle":{"w":256,"h":256,"columns":4,"frames":12,"src":"img/guests/bami/idle.webp?h=e146434d"},"blink":{"w":256,"h":256,"columns":4,"frames":4,"src":"img/guests/bami/blink.webp?h=0737f70d"},"walk":{"w":256,"h":256,"columns":4,"frames":12,"left":"img/guests/bami/walk-left.webp?h=0f3bddef","right":"img/guests/bami/walk-right.webp?h=ba365e4c"},"sideWalk":{"w":256,"h":256,"columns":4,"frames":12,"left":"img/guests/bami/side-left.webp?h=f7f1d142","right":"img/guests/bami/side-right.webp?h=cc8a649d"},"arrive":{"w":256,"h":256,"columns":3,"frames":6,"left":"img/guests/bami/arrive-left.webp?h=09cc5867","right":"img/guests/bami/arrive-right.webp?h=223ba2b3"},"depart":{"w":256,"h":256,"columns":3,"frames":6,"left":"img/guests/bami/depart-left.webp?h=98f9d0c2","right":"img/guests/bami/depart-right.webp?h=57106a02"}},"haeba":{"front":{"w":256,"h":256,"columns":1,"frames":1,"src":"img/guests/haeba/front.webp?h=f56b09be"},"idle":{"w":256,"h":256,"columns":4,"frames":12,"src":"img/guests/haeba/idle.webp?h=35eab986"},"blink":{"w":256,"h":256,"columns":4,"frames":4,"src":"img/guests/haeba/blink.webp?h=99256a5e"},"walk":{"w":256,"h":256,"columns":4,"frames":12,"left":"img/guests/haeba/walk-left.webp?h=b2e75d03","right":"img/guests/haeba/walk-right.webp?h=48581c99"},"sideWalk":{"w":256,"h":256,"columns":4,"frames":12,"left":"img/guests/haeba/side-left.webp?h=5d6b423e","right":"img/guests/haeba/side-right.webp?h=590c4624"},"arrive":{"w":256,"h":256,"columns":3,"frames":6,"left":"img/guests/haeba/arrive-left.webp?h=65ef0ed3","right":"img/guests/haeba/arrive-right.webp?h=b532286e"},"depart":{"w":256,"h":256,"columns":3,"frames":6,"left":"img/guests/haeba/depart-left.webp?h=f7df45bd","right":"img/guests/haeba/depart-right.webp?h=1c3e481f"}},"puru":{"front":{"w":256,"h":256,"columns":1,"frames":1,"src":"img/guests/puru/front.webp?h=06bc34dd"},"idle":{"w":256,"h":256,"columns":4,"frames":12,"src":"img/guests/puru/idle.webp?h=e64aa25b"},"blink":{"w":256,"h":256,"columns":4,"frames":4,"src":"img/guests/puru/blink.webp?h=87d0e2d9"},"walk":{"w":256,"h":256,"columns":4,"frames":12,"left":"img/guests/puru/walk-left.webp?h=58d0f25e","right":"img/guests/puru/walk-right.webp?h=38ee5e0d"},"sideWalk":{"w":256,"h":256,"columns":4,"frames":12,"left":"img/guests/puru/side-left.webp?h=60de9dc4","right":"img/guests/puru/side-right.webp?h=96faa6e6"},"arrive":{"w":256,"h":256,"columns":3,"frames":6,"left":"img/guests/puru/arrive-left.webp?h=a61393fc","right":"img/guests/puru/arrive-right.webp?h=23668a68"},"depart":{"w":256,"h":256,"columns":3,"frames":6,"left":"img/guests/puru/depart-left.webp?h=835f9ce9","right":"img/guests/puru/depart-right.webp?h=5c107c82"}},"dor":{"front":{"w":256,"h":256,"columns":1,"frames":1,"src":"img/guests/dor/front.webp?h=0e04fede"},"idle":{"w":256,"h":256,"columns":4,"frames":12,"src":"img/guests/dor/idle.webp?h=724e735d"},"blink":{"w":256,"h":256,"columns":4,"frames":4,"src":"img/guests/dor/blink.webp?h=4bb552f8"},"walk":{"w":256,"h":256,"columns":4,"frames":12,"left":"img/guests/dor/walk-left.webp?h=134e3034","right":"img/guests/dor/walk-right.webp?h=22aaf5ad"},"sideWalk":{"w":256,"h":256,"columns":4,"frames":12,"left":"img/guests/dor/side-left.webp?h=26643953","right":"img/guests/dor/side-right.webp?h=746e2f2e"},"arrive":{"w":256,"h":256,"columns":3,"frames":6,"left":"img/guests/dor/arrive-left.webp?h=dcf83fc6","right":"img/guests/dor/arrive-right.webp?h=9192b86f"},"depart":{"w":256,"h":256,"columns":3,"frames":6,"left":"img/guests/dor/depart-left.webp?h=32a9e616","right":"img/guests/dor/depart-right.webp?h=6f59e2d2"}},"gangdam":{"front":{"w":256,"h":256,"columns":1,"frames":1,"src":"img/guests/gangdam/front.webp?h=6edf9c1d"},"idle":{"w":256,"h":256,"columns":4,"frames":12,"src":"img/guests/gangdam/idle.webp?h=d691520c"},"blink":{"w":256,"h":256,"columns":4,"frames":4,"src":"img/guests/gangdam/blink.webp?h=b13ea587"},"walk":{"w":256,"h":256,"columns":4,"frames":12,"left":"img/guests/gangdam/walk-left.webp?h=834b753b","right":"img/guests/gangdam/walk-right.webp?h=a0fe993a"},"sideWalk":{"w":256,"h":256,"columns":4,"frames":12,"left":"img/guests/gangdam/side-left.webp?h=1e8ce4d9","right":"img/guests/gangdam/side-right.webp?h=a7efb158"},"arrive":{"w":256,"h":256,"columns":3,"frames":6,"left":"img/guests/gangdam/arrive-left.webp?h=d6058dd8","right":"img/guests/gangdam/arrive-right.webp?h=03847568"},"depart":{"w":256,"h":256,"columns":3,"frames":6,"left":"img/guests/gangdam/depart-left.webp?h=6bc4cf85","right":"img/guests/gangdam/depart-right.webp?h=e0c2a9da"}},"namuna":{"front":{"w":256,"h":256,"columns":1,"frames":1,"src":"img/guests/namuna/front.webp?h=88fcee39"},"idle":{"w":256,"h":256,"columns":4,"frames":12,"src":"img/guests/namuna/idle.webp?h=b0db76d5"},"blink":{"w":256,"h":256,"columns":4,"frames":4,"src":"img/guests/namuna/blink.webp?h=f4487204"},"walk":{"w":256,"h":256,"columns":4,"frames":12,"left":"img/guests/namuna/walk-left.webp?h=8c8bcdc9","right":"img/guests/namuna/walk-right.webp?h=ca5d3e2f"},"sideWalk":{"w":256,"h":256,"columns":4,"frames":12,"left":"img/guests/namuna/side-left.webp?h=c9893204","right":"img/guests/namuna/side-right.webp?h=eb79c8cf"},"arrive":{"w":256,"h":256,"columns":3,"frames":6,"left":"img/guests/namuna/arrive-left.webp?h=2f92a808","right":"img/guests/namuna/arrive-right.webp?h=f5762dcc"},"depart":{"w":256,"h":256,"columns":3,"frames":6,"left":"img/guests/namuna/depart-left.webp?h=ee625dda","right":"img/guests/namuna/depart-right.webp?h=27ecaba3"},"portrait":{"w":256,"h":256,"columns":1,"frames":1,"src":"img/guests/namuna/portrait.webp?h=48eb77a3"}},"dodoring-2":{"front":{"w":256,"h":256,"columns":1,"frames":1,"src":"img/guests/dodoring-2/front.webp?h=143c1526"},"idle":{"w":256,"h":256,"columns":4,"frames":12,"src":"img/guests/dodoring-2/idle.webp?h=dccbc25a"},"blink":{"w":256,"h":256,"columns":4,"frames":4,"src":"img/guests/dodoring-2/blink.webp?h=44e68054"},"walk":{"w":256,"h":256,"columns":4,"frames":12,"left":"img/guests/dodoring-2/walk-left.webp?h=91d5dc27","right":"img/guests/dodoring-2/walk-right.webp?h=11f12d73"},"sideWalk":{"w":256,"h":256,"columns":4,"frames":12,"left":"img/guests/dodoring-2/side-left.webp?h=7da90b8d","right":"img/guests/dodoring-2/side-right.webp?h=cca6b6aa"},"arrive":{"w":256,"h":256,"columns":3,"frames":6,"left":"img/guests/dodoring-2/arrive-left.webp?h=be0c561b","right":"img/guests/dodoring-2/arrive-right.webp?h=a05ed982"},"depart":{"w":256,"h":256,"columns":3,"frames":6,"left":"img/guests/dodoring-2/depart-left.webp?h=8e1450f2","right":"img/guests/dodoring-2/depart-right.webp?h=1e1e40a4"},"walkFront":{"w":256,"h":256,"columns":4,"frames":12,"src":"img/guests/dodoring-2/walk-front.webp?h=69002647"},"walkBack":{"w":256,"h":256,"columns":4,"frames":12,"src":"img/guests/dodoring-2/walk-back.webp?h=ad0c1da4"},"lookAround":{"w":256,"h":256,"columns":4,"frames":12,"src":"img/guests/dodoring-2/look-around.webp?h=95166537"},"turn":{"w":256,"h":256,"columns":4,"frames":4,"left":"img/guests/dodoring-2/turn-left.webp?h=2b74bb8e","right":"img/guests/dodoring-2/turn-right.webp?h=653ab8de"},"soakBlink":{"w":256,"h":256,"columns":4,"frames":4,"src":"img/guests/dodoring-2/soak-blink.webp?h=41489022"}}},"hotSpring":{"src":"img/hot-spring/level1-hot-spring.webp?h=e1470498","guests":{"bami":{"src":"img/hot-spring/soak-bami.webp?h=d87ed581","columns":4,"frames":12},"dodoring-2":{"src":"img/hot-spring/soak-dodoring-2.webp?h=0ca00fe8","columns":4,"frames":12},"dodoring":{"src":"img/hot-spring/soak-dodoring.webp?h=82224a8f","columns":4,"frames":12},"dor":{"src":"img/hot-spring/soak-dor.webp?h=4766ec36","columns":4,"frames":12},"haeba":{"src":"img/hot-spring/soak-haeba.webp?h=831d547b","columns":4,"frames":12},"namuna":{"src":"img/hot-spring/soak-namuna.webp?h=70193c23","columns":4,"frames":12},"puru":{"src":"img/hot-spring/soak-puru.webp?h=2687de46","columns":4,"frames":12}}},"inn3":{"w":320,"h":256,"doorX":147,"frames":12,"empty":{"day":"img/tent-3-empty-day.webp?h=602269b7","moon":"img/tent-3-empty-moon.webp?h=778a24d2"},"occupied":{"day":"img/tent-3-occupied-day.webp?h=9574598b","moon":"img/tent-3-occupied-moon.webp?h=674c2a0b"}},"inn4":{"w":320,"h":256,"doorX":156,"frames":12,"empty":{"day":"img/tent-4-empty-day.webp?h=e9efc4e7","moon":"img/tent-4-empty-moon.webp?h=a36ee386"},"occupied":{"day":"img/tent-4-occupied-day.webp?h=c2ce36a7","moon":"img/tent-4-occupied-moon.webp?h=af927f2a"}}};
 // ===== WORLD DATA END =====
 // ===== ASSET HASH START =====
 // tools/prep-assets.py 가 만든 값. 손으로 고치지 말고 도구를 다시 돌린다.
-const ASSET_HASH={"img/items/bone.webp":"229e396b","img/items/gravel.webp":"be6cafaa","img/items/leaf.webp":"2dc55012","img/items/leather.webp":"83e3d5c2","img/items/pebble.webp":"bb421cfb","img/items/rope.webp":"d5efab0c","img/items/twig.webp":"90b243ce","img/guestbook/catalog/anonymous-guest.webp":"5697e2fe","img/guestbook/catalog/bag.webp":"5ce37547","img/guestbook/catalog/chest.webp":"82af622d","img/guestbook/catalog/mushroom-soup.webp":"9d455d96","img/guestbook/catalog/oakleaf-potion.webp":"5baa3213","img/guestbook/catalog/wooden-cookbook.webp":"bd7a9b3b","img/tutorial/bag-items.webp":"c3bcd972","img/tutorial/bathing.webp":"cdc91759","img/tutorial/guest-cards.webp":"0db8839f","img/tutorial/item-sale.webp":"605a5d5c","img/tutorial/merchant-level.webp":"0e8a9c8c","img/tutorial/merchant-loot.webp":"37206ff0","img/tutorial/merchant-shelf.webp":"14a689da","img/tutorial/merchant-visit.webp":"119f0df1","img/tutorial/return-gift.webp":"7e9337f1","img/tutorial/spring-hours.webp":"d473d2b6","img/tutorial/walking.webp":"78d61a86"};
-const BUILD='5e79d03b8eb2';
+const ASSET_HASH={"img/items/bone.webp":"229e396b","img/items/gravel.webp":"be6cafaa","img/items/leaf.webp":"2dc55012","img/items/leather.webp":"83e3d5c2","img/items/pebble.webp":"bb421cfb","img/items/rope.webp":"d5efab0c","img/items/twig.webp":"90b243ce","img/guestbook/catalog/anonymous-guest.webp":"5697e2fe","img/guestbook/catalog/bag.webp":"5ce37547","img/guestbook/catalog/chest.webp":"82af622d","img/guestbook/catalog/mushroom-soup.webp":"9d455d96","img/guestbook/catalog/oakleaf-potion.webp":"5baa3213","img/guestbook/catalog/wooden-cookbook.webp":"bd7a9b3b","img/tutorial/bag-items.webp":"c3bcd972","img/tutorial/bathing.webp":"cdc91759","img/tutorial/guest-cards.webp":"0db8839f","img/tutorial/item-sale.webp":"d454b4b7","img/tutorial/merchant-level.webp":"3f2b55f7","img/tutorial/merchant-loot.webp":"37206ff0","img/tutorial/merchant-shelf.webp":"fdba49d0","img/tutorial/merchant-visit.webp":"119f0df1","img/tutorial/return-gift.webp":"7e9337f1","img/tutorial/spring-hours.webp":"d473d2b6","img/tutorial/walking.webp":"78d61a86"};
+const BUILD='e8927dd60594';
 // ===== ASSET HASH END =====
 // Every picture and font address carries a fingerprint of the file, so a changed file is fetched
 // at once and an unchanged one stays cached. Addresses written in this file are stamped by the tool;
@@ -3449,7 +3532,7 @@ const ICO={
  key:'<svg viewBox="0 0 16 22" aria-hidden="true" fill="currentColor" shape-rendering="crispEdges"><path fill-rule="evenodd" d="M4 1h8v2h2v7h-2v2H8v3h2v2H8v2h2v2H5v-9H3v-2H1V3h3zm1 4v3h5V5z"/></svg>',
  bed:'<svg viewBox="0 0 24 17" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M2 2v13m0-4h20v4m-1-4V7c0-1.6-1.2-2.5-3-2.5h-6V11"/><rect x="4" y="4.5" width="5" height="3" rx="1.3"/></svg>',
  clock:'<svg viewBox="0 0 18 18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="9" cy="9" r="7"/><path d="M9 4.8V9l3.1 1.8"/></svg>',
- gold:'<svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.5" fill="#f2c542"/><circle cx="8" cy="8" r="3.4" fill="none" stroke="#b8860b" stroke-width="1.4"/></svg>',
+ gold:'<img class="currency-icon" src="img/currency/oak-leaf-coin.webp?h=7602278d" alt="" draggable="false">',
  food:'<svg viewBox="0 0 16 16"><path d="M2 8h12a6 6 0 0 1-12 0z" fill="#e8a05a"/><path d="M5 6c0-1.6 1-1.6 1-3.2M9 6c0-1.6 1-1.6 1-3.2" stroke="#f3dcc0" stroke-width="1.2" fill="none"/></svg>',
  wood:'<svg viewBox="0 0 16 16"><rect x="2" y="4" width="12" height="8" rx="2" fill="#9b6a3c"/><circle cx="12" cy="8" r="2.6" fill="#d6a56a"/></svg>',
  herb:'<svg viewBox="0 0 16 16"><path d="M3 13C3 6 8 3 14 3c0 6-3 10-9 10z" fill="#6bbf59"/><path d="M4 12L10 6" stroke="#2f7a3b" stroke-width="1.2"/></svg>',
@@ -3903,13 +3986,23 @@ function bldSVG(glowId='glow'){
 }
 
 /* ---- views ---- */
+function guestArtKey(id,stage=state.evolution[id]||1){
+  for(let stars=stage;stars>1;stars--){
+    const key=id+'-'+stars;
+    if(WORLD.guests[key])return key;
+  }
+  return id;
+}
 function guestCard(g){
-  const art=WORLD.guests[g.characterId],portrait=art?.front||art?.idle;
+  const art=WORLD.guests[guestArtKey(g.characterId)],portrait=art?.portrait||art?.front||art?.idle;
   const portraitStyle=portrait?'background-image:url('+portrait.src+');background-size:'
     +portrait.columns*100+'% '+Math.ceil(portrait.frames/portrait.columns)*100+'%':'';
+  const bed=occupiesRoom(g)?'<span class="guest-bed" role="img" aria-label="숙박 중">'+ICO.bed+'</span>':'';
   return '<article class="guest" data-gid="'+g.id+'"><span class="guest-portrait" aria-hidden="true" style="'+portraitStyle+'"></span>'
-    +'<h3 class="guest-name">'+esc(g.name)+'</h3>'
-    +'<div class="stay-time" title="머문 시간" role="timer" aria-label="머문 시간">'+ICO.clock+'<span class="stay-value"></span></div>'
+    +'<div class="guest-heading"><h3 class="guest-name">'+esc(g.name)+'</h3><span class="guest-fee" title="현재 예상 요금">'
+    +'<span class="book-sr">현재 예상 요금 </span>'+ICO.gold+'<span class="fee-value"></span><span class="book-sr">골드</span></span></div>'
+    +'<div class="stay-time"><span class="stay-elapsed" title="머문 시간" role="timer" aria-label="머문 시간">'+ICO.clock
+    +'<span class="stay-value"></span></span>'+bed+'</div>'
     +'<p class="activity"><span class="activity-label"></span><span class="activity-dots" aria-hidden="true" data-padding="..">.</span></p></article>';
 }
 function nextUnlocks(L,completed=false){
@@ -4335,8 +4428,8 @@ function ratingIcons(iconClass,value,total){
     +('<span class="'+iconClass+'"></span>').repeat(total-value);
 }
 function guestFieldEntry(g,linkToBook=false){
-  const stars=state.evolution[g.id],idle=WORLD.guests[g.id]?.idle;
-  const portrait=(stars>1&&bookPortrait(g,'',stars))||(!idle&&bookPortrait(g,''));
+  const stars=state.evolution[g.id],guestArt=WORLD.guests[guestArtKey(g.id)],idle=guestArt?.idle;
+  const portrait=(stars>1&&bookPortrait(g,'',stars))||((guestArt?.portrait||!idle)&&bookPortrait(g,''));
   const art=portrait?'<div class="field-character" aria-hidden="true">'+portrait+'</div>'
     :idle?'<div class="field-character" aria-hidden="true" style="background-image:url('+idle.src+')"></div>':'';
   const evolution='<div class="field-evolution" role="img" aria-label="진화 단계 '+stars+'성, 최대 '+MAX_EVOLUTION+'성">'
@@ -4458,8 +4551,10 @@ function bookRating(type,icon,value,total,label){
   return '<span class="book-rating book-'+type+'" role="img" aria-label="'+label+'">'
     +bookIcon(icon,true).repeat(value)+bookIcon(icon).repeat(total-value)+'</span>';
 }
-function bookPortrait(g,alt,stage=1){
-  const src=stage===1?WORLD.guests[g.id]?.front?.src:WORLD.guestbookPortraits?.[g.id]?.[stage];
+function bookPortrait(g,alt,stage){
+  const art=WORLD.guests[guestArtKey(g.id,stage)];
+  const base=(!stage&&art?.portrait)||art?.front;
+  const src=stage>1?(WORLD.guestbookPortraits?.[g.id]?.[stage]||WORLD.guests[g.id+'-'+stage]?.front?.src):base?.src;
   return src?'<img src="'+esc(src)+'" draggable="false" alt="'+esc(alt)+'">':'';
 }
 function bookFormSelector(g){
@@ -4754,6 +4849,11 @@ function closeModal(acknowledge=false){
   if(readLetter){state.dodoringLetter='read';restoreUpgradeGuide(state);save(lastTick);}
   if(l.classList.contains('guest-notice')){
     l.classList.remove('guest-notice');
+    if(l.classList.contains('evolution-result-open')){
+      l.classList.remove('evolution-result-open');
+      if(acknowledge&&openingEvolution)endOpening();
+      return;
+    }
     if(greeting){
       if(acknowledge){
         const guest=GUESTS.find(g=>g.id===greeting.dataset.guest);
@@ -4766,7 +4866,9 @@ function closeModal(acknowledge=false){
         syncTabs();
         save(lastTick);
       }
-    }else if(acknowledge){state.newGuestNotice='';save(lastTick);}
+    }else if(acknowledge){
+      acknowledgeGuestNotice();save(lastTick);updateDyn();
+    }
   }
   if(l.classList.contains('opening-card')){
     l.classList.remove('opening-card');
@@ -4797,6 +4899,14 @@ function openGuestNotice(title,profile,action='확인'){
 function showNewGuestNotice(){
   const guest=GUESTS.find(g=>g.id===state.newGuestNotice);
   if(!guest)return;
+  const arrival=state.guests.find(stay=>stay.characterId===guest.id&&stay.welcome==='arriving');
+  if(arrival){
+    if(guestWalks.some(w=>w.stay===arrival))return;
+    if(tab!=='inn')setTab('inn');
+    playGuestWalks([{stay:arrival,entering:true}]);
+    if(guestWalks.some(w=>w.stay===arrival))return;
+    arrival.welcome='ready';
+  }
   openGuestNotice('새로운 손님이 등장했어요!','<div class="guest-notice-profile">'+bookPortrait(guest,guest.name+' 증명사진')
     +'<div><h3>'+esc(guest.name)+'</h3>'+bookVillageInfo(guest.village)
     +(guest.guide.intro?'<p>'+esc(guest.guide.intro)+'</p>':'')+'</div></div>');
@@ -4831,7 +4941,7 @@ const LESSON_GUIDES={
   }}
 };
 function showPendingGuide(){
-  if(guideTarget||!$('#layer').hidden||document.hidden||openingGuest||state.openingCue||activeDebut(state)||
+  if(guideTarget||!$('#layer').hidden||document.hidden||openingGuest||state.openingCue||activeDebut(state)||state.dodoringEvolutionCue||
     state.buildNotices.length||state.newGuestNotice||state.upgradeGuide||state.dodoringLetter==='unread')return;
   showAffinityNotice();
   if(openingGuest||!$('#layer').hidden)return;
@@ -4992,6 +5102,11 @@ function presentGameEvents(celebrateInn=false){
   else if(state.newGuestNotice)showNewGuestNotice();
   else if(state.openingCue||activeDebut(state))beginOpening(celebrateInn);
   else if(needsInnkeeper(state))showInnkeeperSign();
+  else if(state.dodoringEvolutionCue){
+    const notice=nextAffinityNotice(state);
+    if(notice)showAffinityNotice(notice);
+    else beginOpening(false,null,true);
+  }
   else if(state.upgradeGuide)resumeUpgradeGuide();
   else if(state.dodoringLetter==='unread')showDodoringLetter();
   else if(state.awayReceipt)awayModal(state.awayReceipt);
@@ -5004,7 +5119,7 @@ let tab='inn',lastSig='';
 function sigOf(){
   const world=state.guestWorld,unread=world.unread;
   if(tab==='bag')return JSON.stringify([world.items,unread.bag]);
-  if(tab==='inn'){const c=innCost(state.inn);return [state.inn,occupiedRooms(),state.guests.map(g=>g.id).join(','),state.gold>=c.gold,state.wood>=c.wood,state.ore>=c.ore].join('|');}
+  if(tab==='inn'){const c=innCost(state.inn);return [state.inn,occupiedRooms(),state.guests.map(g=>g.id+':'+state.evolution[g.characterId]).join(','),state.gold>=c.gold,state.wood>=c.wood,state.ore>=c.ore].join('|');}
   if(tab==='quest')return state.inn+'|'+state.parties.map(p=>[p.running,p.members.join(','),p.zone,p.auto,p.last?p.last.t:0].join(':')).join('|');
   if(tab==='guide'){
     if(guideSection==='items'||guideSection==='recipes')return guideSection+'/'+JSON.stringify([catalogIds(state,guideSection),world.readCatalog[guideSection]]);
@@ -5058,12 +5173,14 @@ function updateDyn(){
       const elapsed=g.total-g.left;
       const time=card.querySelector('.stay-value'),text=formatElapsedTime(elapsed);
       if(time.textContent!==text)time.textContent=text;
+      const fee=card.querySelector('.fee-value'),amount=visitBill(g).total.toLocaleString('ko-KR');
+      if(fee.textContent!==amount)fee.textContent=amount;
       const arriving=W?.cam.querySelector('[data-arriving="'+g.id+'"]');
       const service=g.service&&INN_SERVICES.find(s=>s.id===g.service.id);
       const inService=g.service&&(service?.activity||(service?.name?service.name+' 이용 중':'서비스 이용 중'));
       const waiting=g.wantsService&&!g.service&&g.kind==='service';
       const arrivalLabel=g.kind==='service'?'여관에 들어오는 중':'입실하는 중';
-      const activity=arriving?arrivalLabel:inService||(waiting?'서비스 자리 기다리는 중':stayActivityAt(g,elapsed));
+      const activity=(g.welcome||arriving)?arrivalLabel:inService||(waiting?'서비스 자리 기다리는 중':stayActivityAt(g,elapsed));
       const label=card.querySelector('.activity-label');
       if(label.textContent!==activity)label.textContent=activity;
       const dots=card.querySelector('.activity-dots');
@@ -5180,7 +5297,7 @@ function createWorldGuest(className,parent=W.cam){
 function updateWorldGuests(){
   const occupiedSeats=new Set();
   for(const [stay,view] of serviceGuests){
-    if(state.guests.includes(stay)&&stay.left>0&&stay.service?.id===view.serviceId){
+    if(state.guests.includes(stay)&&stay.left>0&&stay.service?.id===view.serviceId&&view.artKey===guestArtKey(stay.characterId)){
       occupiedSeats.add(view.seat);
     }else{
       view.actor.remove();serviceGuests.delete(stay);
@@ -5191,18 +5308,24 @@ function updateWorldGuests(){
     if(!actor.hidden)setGuestMood(bubble,stay.name,ambientGuestMood(actor));
   }
   for(const stay of state.guests){
-    if(!stay.service||stay.left<=0||guestWalks.some(w=>w.characterId===stay.characterId))continue;
+    if(stay.welcome||!stay.service||stay.left<=0||guestWalks.some(w=>w.characterId===stay.characterId))continue;
     let view=serviceGuests.get(stay);
     if(!view){
       const service=INN_SERVICES.find(s=>s.id===stay.service.id);
       const bathing=service===HOT_SPRING&&state.hotSpringLevel===1;
       const seat=bathing?W.basin:service?.sceneSeats?.find(s=>Number.isFinite(s?.x)&&Number.isFinite(s?.y)&&!occupiedSeats.has(s));
-      const pose=bathing?WORLD.hotSpring.guests[stay.characterId]:WORLD.guests[stay.characterId]?.idle;
+      const artKey=guestArtKey(stay.characterId),art=WORLD.guests[artKey];
+      const pose=bathing?(WORLD.hotSpring.guests[artKey]||WORLD.hotSpring.guests[stay.characterId]):art?.idle;
       if(!seat||occupiedSeats.has(seat)||!pose)continue;
-      view={...createWorldGuest('guest-service',bathing?W.basin:W.cam),seat,serviceId:service.id};
+      view={...createWorldGuest('guest-service',bathing?W.basin:W.cam),seat,serviceId:service.id,artKey};
       view.actor.dataset.service=service.id;
       if(!bathing){view.actor.style.left=seat.x+'px';view.actor.style.top=seat.y+'px';}
       showSpriteFrame(view.sprite,pose,pose.src,0);
+      if(bathing&&art?.soakBlink){
+        const eyes=mk('i','bath-blink');
+        showSpriteFrame(eyes,art.soakBlink,art.soakBlink.src,0);
+        view.sprite.append(eyes);
+      }
       occupiedSeats.add(seat);serviceGuests.set(stay,view);
     }
     setGuestMood(view.bubble,stay.name,serviceMood(stay)||ambientGuestMood(view.actor));
@@ -5212,13 +5335,14 @@ function playGuestWalks(events=[]){
   const now=openingGuest?guestWalkPausedAt:performance.now();
   for(const {stay,entering,greeting,gift} of events){
     const {characterId}=stay,dir=entering?'left':'right';
-    const art=WORLD.guests[characterId];
+    const art=WORLD.guests[guestArtKey(characterId)];
     const stride=art?.sideWalk?.[dir]?art.sideWalk:art?.walk;
     if(!stride?.[dir])continue;
     const turn=entering?art.arrive:art.depart;
     const springRoute=(entering?stay.service?.id:stay.kind==='service'&&stay.lastService)===HOT_SPRING.id;
     const distance=W.roadEndX-(springRoute?W.springX:W.doorX);
-    const turnMs=turn?.[dir]?540:0,walkMs=cyclesForWalk(distance,GUEST_WALK_SIZE)*WALK_CYCLE_MS;
+    const cycles=cyclesForWalk(distance,GUEST_WALK_SIZE);
+    const turnMs=turn?.[dir]?540:0,walkMs=(stay.welcome?Math.min(4,cycles):cycles)*WALK_CYCLE_MS;
     const greetingMs=greeting?1100:0;
     let start=now;
     for(const other of guestWalks){
@@ -5230,7 +5354,7 @@ function playGuestWalks(events=[]){
     view.actor.dataset[entering?'arriving':'departing']=stay.id;
     view.actor.style.top=(INN_BASE-6)+'px';view.actor.hidden=true;
     for(const sheet of [stride,turn])if(sheet?.[dir]){const image=new Image();image.src=sheet[dir];}
-    guestWalks.push({...view,stay,characterId,entering,dir,stride,turn,walkMs,turnMs,greeting,greetingMs,gift,start,springRoute});
+    guestWalks.push({...view,stay,characterId,entering,dir,stride,turn,front:art.front,walkMs,turnMs,greeting,greetingMs,gift,start,springRoute});
   }
   if(guestWalks.length&&!guestWalkFrame&&!openingGuest)drawGuestWalks(now);
 }
@@ -5245,7 +5369,7 @@ function drawGuestWalks(now){
     if(elapsed<0)continue;
     if(greeting&&elapsed>=walkMs){
       if(elapsed<walkMs+greetingMs){
-        const front=WORLD.guests[stay.characterId].front;
+        const front=guestWalks[i].front;
         if(front)showSpriteFrame(sprite,front,front.src,0);
         actor.style.left=destination+'px';actor.style.opacity='1';actor.hidden=false;
         setGuestMood(bubble,stay.name,greeting);
@@ -5255,6 +5379,7 @@ function drawGuestWalks(now){
     }
     if(elapsed>=walkMs+turnMs){
       actor.remove();guestWalks.splice(i,1);
+      if(entering&&stay.welcome==='arriving'){stay.welcome='ready';save(lastTick);}
       if(gift&&tab==='inn'&&!document.hidden)toast(stay.name+'의 선물 · '+gift+' 1개');
       continue;
     }
@@ -5271,6 +5396,7 @@ function drawGuestWalks(now){
   }
   if(guestWalks.length<previousCount){
     updateDyn();
+    if(state.newGuestNotice)presentGameEvents();
     if(state.affinityNotices.length||state.guestWorld.itemGuide==='bag')showPendingGuide();
   }
   if(guestWalks.length)guestWalkFrame=requestAnimationFrame(drawGuestWalks);
@@ -5279,7 +5405,7 @@ let lastTick=Date.now(),ticks=0;
 function tick(fromBackground=false){
   if(!state||!ownsSession)return;
   const now=Date.now(),dt=now-lastTick;lastTick=now;
-  if(openingGuest&&(openingAffinity||activeDebut(state)))return;
+  if(openingGuest&&(openingEvolution||openingAffinity||activeDebut(state)))return;
   const innBefore=state.inn,noticeCount=state.buildNotices.length,receipt=state.awayReceipt;
   const debutBefore=activeDebut(state);
   const known=state.discovered.length,queued=state.guestWorld.waiting.length,guideBefore=state.guestWorld.preferenceGuide;
@@ -5543,8 +5669,8 @@ function askSkipOpening(){
   if(!openingGuest||!skipConfirm.hidden)return;
   cancelAnimationFrame(openingFrame);openingLast=null;
   const copy=$('#skip-confirm-copy');
-  copy.parentElement.hidden=Boolean(openingAffinity);
-  copy.textContent=openingAffinity?'':openingGuest==='dodoring'?'튜토리얼은 다시 볼 수 없어요.':'첫 만남 장면은 다시 볼 수 없어요.';
+  copy.parentElement.hidden=Boolean(openingAffinity||openingEvolution);
+  copy.textContent=copy.parentElement.hidden?'':openingGuest==='dodoring'?'튜토리얼은 다시 볼 수 없어요.':'첫 만남 장면은 다시 볼 수 없어요.';
   $('#opening').inert=true;$('#layer').inert=true;
   skipConfirm.hidden=false;
   skipConfirm.querySelector('[data-skip="cancel"].register-button').focus({preventScroll:true});
@@ -5611,8 +5737,8 @@ window.addEventListener('pageshow',e=>{
 /* Opening cues. Movement and silent beats advance on their own; dialogue waits for the reader. */
 const facingTent={pose:'sideWalk',dir:'right',frame:0};
 const DODORING_CUES=[
-  {id:'scenery',ms:10000},
-  {id:'enter',walk:true,from:'edge',to:'beforeRight'},
+  {id:'scenery',ms:5000},
+  {id:'enter',walk:true,from:'screenEdge',to:'beforeRight'},
   {id:'stop-right',pose:'arrive',dir:'left',from:'beforeRight',to:'right',ms:540,mood:'놀람'},
   {id:'tent',text:'여기에 못 보던 텐트가 있네.'},
   {id:'whose',text:'누구 거지?'},
@@ -5638,13 +5764,13 @@ const DODORING_CUES=[
   {id:'business-card',text:'아, 제 소개가 늦었네요. 네이처 마을에서 온 기자 도도링입니다. 제 명함이에요!',pose:'front'},
   ...DODORING_CARD_CUES
 ];
-let openingGuest=null,openingAffinity=null,openingIndex=0,cueElapsed=0,openingFrame=0,openingLast=null;
+let openingGuest=null,openingAffinity=null,openingEvolution=false,openingIndex=0,cueElapsed=0,openingFrame=0,openingLast=null;
 let openingLayout=null,walkCycles=0,cueDuration=0;
 let openingCues=DODORING_CUES,openingArt=WORLD.guests.dodoring;
 const crossingCue=DODORING_CUES.findIndex(c=>c.id==='cross');
 const reducedCharacterMotion=matchMedia('(prefers-reduced-motion: reduce)');
-function atOpeningCard(){return openingCues[openingIndex].id==='card';}
-function updateSkyClock(){if(!openingAffinity&&!activeDebut(state))applySky(nowMinute());}
+function atOpeningCard(){return ['card','evolved'].includes(openingCues[openingIndex].id);}
+function updateSkyClock(){if(!openingEvolution&&!openingAffinity&&!activeDebut(state))applySky(nowMinute());}
 
 function placeOpening(vw,vh,s,entrance,boardCenter,springCenter,merchant){
   const size=Math.max(32,Math.min(vw*.17,120*s));
@@ -5654,9 +5780,10 @@ function placeOpening(vw,vh,s,entrance,boardCenter,springCenter,merchant){
   const board=boardCenter+Math.min(size*.46,BOARD_WIDTH*s/2);
   const spring=springCenter+Math.min(size*.46,SPRING_WIDTH*s/2);
   const greeting=vw-size*.9;
+  // Dodoring's first walking frame has a transparent margin. Leave its outline just inside the viewport.
   openingLayout={size,right,left,entrance,board,beforeBoard:board+stopDistance,spring,beforeSpring:spring+stopDistance,
     merchant,beforeMerchant:merchant+stopDistance,greeting,beforeGreeting:greeting+stopDistance,
-    floor,centerX:vw/2,centerY:vh/2,edge:vw+size*.6,beforeRight:right+stopDistance,beforeLeft:left+stopDistance,
+    floor,centerX:vw/2,centerY:vh/2,edge:vw+size*.6,screenEdge:vw+size*.26,beforeRight:right+stopDistance,beforeLeft:left+stopDistance,
     beforeEntrance:entrance+stopDistance,beforeReturn:right-stopDistance};
   const el=$('#opening');
   el.style.setProperty('--actor-size',size+'px');
@@ -5726,17 +5853,21 @@ function paintOpening(){
 }
 function stepOpening(now){
   if(!openingGuest||atOpeningCard()||document.hidden||!skipConfirm.hidden)return;
-  if(openingLast!==null)cueElapsed+=Math.min(200,now-openingLast);
+  const cue=openingCues[openingIndex];
+  if(openingLast!==null){
+    const delta=now-openingLast;
+    cueElapsed+=cue.id==='scenery'?delta:Math.min(200,delta);
+  }
   openingLast=now;
   if(cueDuration&&cueElapsed>=cueDuration){nextOpeningCue();return;}
   paintOpening();
-  const cue=openingCues[openingIndex];
   if(!cue.text||(cue.pose!=='front'&&cue.frame==null))openingFrame=requestAnimationFrame(stepOpening);
 }
 function setOpeningCue(index){
   cancelAnimationFrame(openingFrame);
   openingIndex=index;cueElapsed=0;openingLast=null;
   const cue=openingCues[index],el=$('#opening'),speech=el.querySelector('.opening-speech');
+  if(openingEvolution)openingArt=WORLD.guests[guestArtKey('dodoring',cue.form||1)];
   setGuestMood(el.querySelector('.mood-bubble'),el.querySelector('.opening-name').textContent,cue.text||cue.walk?null:cue.mood);
   const handoff=el.querySelector('.opening-handoff');
   handoff.hidden=!cue.handoff;
@@ -5755,9 +5886,11 @@ function setOpeningCue(index){
     handoff.innerHTML=guestFieldEntry(guest);
   }
   if(cue.register)discoverGuest(state,openingGuest);
-  if(openingAffinity)openingAffinity.cue=cue.id;
+  if(openingEvolution)state.dodoringEvolutionCue=cue.id;
+  else if(openingAffinity)openingAffinity.cue=cue.id;
   else state[openingGuest==='dodoring'?'openingCue':openingGuest+'Cue']=cue.id;
   save();
+  if(cue.id==='evolved'){showEvolutionResult();return;}
   if(atOpeningCard()){showOpeningCard(cue.register);return;}
   el.hidden=false;
   const waiting=cue.id==='scenery';
@@ -5796,30 +5929,43 @@ function showOpeningCard(register){
   sheet.append(openingSkip);
   (skipFocused?openingSkip:close).focus({preventScroll:true});
 }
-function beginOpening(animateCamera=false,affinity=null){
+function showEvolutionResult(){
+  const guest=GUESTS.find(g=>g.id==='dodoring');
+  const forms=[1,2].map(stage=>'<div>'+bookPortrait(guest,guest.name+' '+stage+'성',stage)
+    +'<span aria-hidden="true">'+ratingIcons('evolution-star',stage,MAX_EVOLUTION)+'</span></div>');
+  $('#opening').hidden=true;
+  openGuestNotice('도도링 2성 진화','<div class="evolution-result">'+forms.join('<b aria-hidden="true">→</b>')+'</div>');
+  $('#layer').classList.add('evolution-result-open');
+}
+function beginOpening(animateCamera=false,affinity=null,evolution=false){
   cancelAnimationFrame(guestWalkFrame);guestWalkFrame=0;
   guestWalkPausedAt=performance.now();
   if(guideTarget)pointGuideAt(null);
   closeModal();
   const debut=!state.openingCue&&activeDebut(state);
   openingAffinity=affinity;
+  openingEvolution=evolution;
   openingGuest=affinity?.guestId||debut||'dodoring';
-  openingSkip.textContent=affinity||debut?'장면 건너뛰기':'튜토리얼 건너뛰기';
+  openingSkip.textContent=evolution||affinity||debut?'장면 건너뛰기':'튜토리얼 건너뛰기';
   openingIndex=0;
   const guest=openingGuest===MERCHANT.id?MERCHANT:GUESTS.find(g=>g.id===openingGuest),el=$('#opening');
-  openingCues=affinity?affinityEventFor(guest,affinity).cues:DEBUT_CUES[openingGuest]||DODORING_CUES;
-  openingArt=WORLD.guests[openingGuest];
-  el.setAttribute('aria-label',affinity?guest.name+'의 친밀도 이야기':debut?guest.name+(openingGuest===MERCHANT.id?'과의':'와의')+' 첫 만남':'도도링과의 첫 만남');
+  openingCues=evolution?DODORING_EVOLUTION_CUES:affinity?affinityEventFor(guest,affinity).cues:DEBUT_CUES[openingGuest]||DODORING_CUES;
+  openingArt=WORLD.guests[guestArtKey(openingGuest,state.openingCue?1:state.evolution[openingGuest])];
+  el.setAttribute('aria-label',evolution?'도도링 2성 진화':affinity?guest.name+'의 친밀도 이야기':debut?guest.name+(openingGuest===MERCHANT.id?'과의':'와의')+' 첫 만남':'도도링과의 첫 만남');
   el.querySelector('.opening-name').textContent=guest.name;
   document.body.classList.add('in-opening');
-  document.body.classList.toggle('in-guest-debut',Boolean(affinity||debut));
+  document.body.classList.toggle('in-guest-debut',Boolean(evolution||affinity||debut));
   $('#app').inert=true;$('#world').inert=true;
   setInnArt();placeCamera(animateCamera);
   el.style.setProperty('--actor-light',W.grass.style.filter);
   for(const a of Object.values(openingArt)){
     for(const path of [a.src,a.left,a.right].filter(Boolean)){const im=new Image();im.src=path;}
   }
-  const savedCue=affinity?affinity.cue:debut?state[debut+'Cue']:state.openingCue;
+  if(evolution){
+    const form=WORLD.guests[guestArtKey('dodoring',2)];
+    for(const path of [form.turn.left,form.lookAround.src,form.idle.src,form.blink.src,form.front.src])new Image().src=path;
+  }
+  const savedCue=evolution?state.dodoringEvolutionCue:affinity?affinity.cue:debut?state[debut+'Cue']:state.openingCue;
   setOpeningCue(Math.max(0,openingCues.findIndex(c=>c.id===savedCue)));
 }
 function endOpening(){
@@ -5827,7 +5973,11 @@ function endOpening(){
   cancelAnimationFrame(openingFrame);
   const affinity=openingAffinity;
   let companion;
-  if(affinity){
+  if(openingEvolution){
+    lastTick=Date.now();
+    finishDodoringEvolution();
+    resumeAwayBacklog();
+  }else if(affinity){
     lastTick=Date.now();
     companion=completeAffinityEvent(GUESTS.find(g=>g.id===affinity.guestId),affinity.hearts);
     if(affinity.eventOnly)resumeAwayBacklog();
@@ -5841,7 +5991,7 @@ function endOpening(){
     state.nextGuest=state.t+spawnInterval();
     scheduleBamiDebut(state);
   }
-  openingGuest=null;openingAffinity=null;
+  openingGuest=null;openingAffinity=null;openingEvolution=false;
   const pausedFor=performance.now()-guestWalkPausedAt;
   for(const walk of guestWalks)walk.start+=pausedFor;
   if(!$('#layer').hidden)closeModal();
@@ -5902,11 +6052,11 @@ function parkSession(){
   leaveSession();
   if(sessionParked)return;
   sessionParked=true;
-  cancelAnimationFrame(openingFrame);openingGuest=null;openingAffinity=null;
+  cancelAnimationFrame(openingFrame);openingGuest=null;openingAffinity=null;openingEvolution=false;
   $('#opening').hidden=true;document.body.classList.remove('in-opening','in-guest-debut');
   pointGuideAt(null);
   const layer=$('#layer');
-  layer.classList.remove('opening-card','guest-notice','dodoring-letter');
+  layer.classList.remove('opening-card','guest-notice','evolution-result-open','dodoring-letter');
   openSystemDialog('다른 창에서 여관을 열었어요','','<button class="register-button primary" data-act="resume-session">이 창에서 계속하기</button>');
   layer.querySelector('.back').inert=true;
 }

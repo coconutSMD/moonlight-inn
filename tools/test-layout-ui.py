@@ -124,7 +124,7 @@ def check(browser, url):
     stock = dict.fromkeys(materials, 1)
     stock.update(twig=3, leaf=2)
     page.evaluate("""items => localStorage.setItem('moonlight-inn-v1', JSON.stringify({
-        v:1, inn:2, gold:300, heroes:{}, parties:[], lastSeen:Date.now(), openingCue:'',
+        v:1, innkeeper:'솔잎', inn:2, gold:300, heroes:{}, parties:[], lastSeen:Date.now(), openingCue:'',
         discovered:['dodoring','bami'], guestWorld:{introduced:['dodoring','bami'],items,readNews:'1.0'},
         boardBuilt:true, dodoringLetter:'read', nextGuest:1e9
     }))""", stock)
@@ -239,7 +239,7 @@ def check(browser, url):
     dialog = page.get_by_role("dialog", name="업데이트 뉴스", exact=True)
     expect(dialog.get_by_role("button", name="게시판으로 돌아가기")).to_have_count(0)
     paper = dialog.get_by_role("region", name="업데이트 내역")
-    expect(paper.get_by_text("첫 친밀도 이야기", exact=False)).to_be_visible()
+    expect(paper.get_by_role("heading").first).to_have_text("v1.1 · 나무나의 첫 방문과 손님 이용 요금")
     for release in ["v1.0 · 공개판 1.0과 같은 시작점", "v2.18 · 강담의 방문과 손님 친밀도", "v2.17 · 4레벨 여관과 방랑 상인 강담", "v2.16 · 푸루와 도르의 첫 방문",
                     "v2.15 · 정원사 해바와 온천", "v2.12 · 가방과 모험 기록"]:
         expect(paper.get_by_role("heading", name=release, exact=True)).to_have_count(1)
@@ -266,7 +266,7 @@ def check(browser, url):
     page = early.new_page()
     page.goto(url + "manifest.webmanifest")
     page.evaluate("""() => localStorage.setItem('moonlight-inn-v1', JSON.stringify({
-        v:1, inn:1, heroes:{}, parties:[], openingCue:'', discovered:['dodoring'],
+        v:1, innkeeper:'솔잎', inn:1, heroes:{}, parties:[], openingCue:'', discovered:['dodoring'],
         guestWorld:{introduced:['dodoring']}, seen:{도도링:2}, dodoringLetter:'read', lastSeen:Date.now()
     }))""")
     page.goto(url + "dev/")
@@ -294,7 +294,7 @@ def check(browser, url):
     expect(gallery.locator("li")).to_have_count(1)
     expect(gallery.get_by_role("heading")).to_have_text("도도링")
     expect(gallery.get_by_role("button", name="바미 상세 도감 열기")).to_have_count(0)
-    assert all(name not in gallery.inner_html() for name in ["바미", "bami", "해바", "haeba", "푸루", "puru", "도르"])
+    assert all(name not in gallery.inner_html() for name in ["바미", "bami", "해바", "haeba", "푸루", "puru", "도르", "나무나"])
     early.close()
 
     # Returning players who earned a relic before tabs were gated can open it without owning any bag items.
@@ -302,7 +302,7 @@ def check(browser, url):
     page = collector.new_page()
     page.goto(url + "manifest.webmanifest")
     page.evaluate("""() => localStorage.setItem('moonlight-inn-v1', JSON.stringify({
-        v:1, inn:2, heroes:{}, parties:[], openingCue:'', discovered:['dodoring','bami'],
+        v:1, innkeeper:'솔잎', inn:2, heroes:{}, parties:[], openingCue:'', discovered:['dodoring','bami'],
         guestWorld:{introduced:['dodoring','bami']}, seen:{도도링:70,바미:1}, affinity:{dodoring:4},
         affinityNotices:[], nextGuest:1e9, dodoringLetter:'read', lastSeen:Date.now()
     }))""")
@@ -315,8 +315,8 @@ def check(browser, url):
     owned = page.get_by_title("도도링의 유물 · 2성")
     expect(owned.locator(".relic-art img")).to_be_visible()
     expect(owned.get_by_role("img", name="유물 2성")).to_have_text("★★☆")
-    expect(page.locator(".relic-unfound")).to_have_text(["???"] * 4)
-    assert all(name not in page.locator(".relic-collection").inner_html() for name in ["바미", "해바", "푸루", "도르"])
+    expect(page.locator(".relic-unfound")).to_have_text(["???"] * 5)
+    assert all(name not in page.locator(".relic-collection").inner_html() for name in ["바미", "해바", "푸루", "도르", "나무나"])
     page.reload()
     expect(relics).to_be_enabled()
     expect(page.locator('#tabs [data-tab=bag]')).to_be_disabled()
@@ -331,7 +331,7 @@ def check_haeba_debut(browser, url):
     page.clock.pause_at(now + timedelta(seconds=1))
     page.goto(url + "manifest.webmanifest")
     page.evaluate("""() => localStorage.setItem('moonlight-inn-v1', JSON.stringify({
-        v:1, inn:2, gold:70, heroes:{}, parties:[], openingCue:'', discovered:['dodoring','bami'],
+        v:1, innkeeper:'솔잎', inn:2, gold:70, heroes:{}, parties:[], openingCue:'', discovered:['dodoring','bami'],
         guestWorld:{introduced:['dodoring','bami']}, seen:{도도링:1,바미:1},
         guests:['dodoring','bami'].map(characterId=>({characterId,total:10800000,left:10800000,roomRate:6})),
         boardBuildEnd:1000, nextGuest:5000, dodoringLetter:'read', lastSeen:Date.now()
@@ -403,7 +403,7 @@ def check_puru_debut(browser, url):
     page.clock.pause_at(now + timedelta(seconds=1))
     page.goto(url + "manifest.webmanifest")
     page.evaluate("""() => localStorage.setItem('moonlight-inn-v1', JSON.stringify({
-        v:1, inn:1, buildEnd:1000, heroes:{}, parties:[], openingCue:'', discovered:['dodoring'],
+        v:1, innkeeper:'솔잎', inn:1, buildEnd:1000, heroes:{}, parties:[], openingCue:'', discovered:['dodoring'],
         guestWorld:{introduced:['dodoring']}, seen:{도도링:1}, nextGuest:5000,
         dodoringLetter:'read', lastSeen:Date.now()
     }))""")
@@ -480,7 +480,7 @@ def check_puru_debut(browser, url):
 
 def check_dor_debut(browser, url, captures=None):
     ctx = browser.new_context(locale="ko-KR", has_touch=True, viewport={"width": 1000, "height": 750})
-    ctx.add_init_script("Math.random = () => .99")
+    ctx.add_init_script("Math.random = () => .4")  # Dor wins the first draw with Namuna eligible.
     page = ctx.new_page()
     now = datetime(2026, 12, 5, 10, tzinfo=timezone.utc)
     page.clock.install(time=now)
@@ -489,7 +489,7 @@ def check_dor_debut(browser, url, captures=None):
     page.evaluate("""() => {
         const ids=['dodoring','bami','haeba','puru'];
         localStorage.setItem('moonlight-inn-v1',JSON.stringify({
-            v:1,inn:2,buildEnd:1000,boardBuilt:true,gold:300,nextGuest:5000,heroes:{},parties:[],
+            v:1,innkeeper:'솔잎',inn:2,buildEnd:1000,boardBuilt:true,gold:300,nextGuest:5000,heroes:{},parties:[],
             openingCue:'',dodoringLetter:'read',discovered:ids,guestWorld:{introduced:ids},
             seen:{도도링:1,바미:1,해바:1,푸루:1},lastSeen:Date.now()
         }));
@@ -587,6 +587,86 @@ def check_dor_debut(browser, url, captures=None):
     ctx.close()
 
 
+def check_namuna_visit(browser, url, captures=None):
+    intro = "단골마다 좋아하는 차를 기억한다. 가끔은 찻잔에게도 오늘은 어떤 손님과 함께하고 싶은지 물어본다."
+    for spring in (False, True):
+        ctx = browser.new_context(viewport={"width": 1000, "height": 750}, has_touch=True, locale="ko-KR")
+        ctx.add_init_script("Math.random = () => .99")
+        page = ctx.new_page()
+        errors = []
+        page.on("pageerror", lambda e: errors.append(str(e)))
+        now = datetime(2026, 12, 6, 3, tzinfo=timezone.utc)
+        page.clock.install(time=now)
+        page.clock.pause_at(now + timedelta(seconds=1))
+        page.goto(url + "manifest.webmanifest")
+        key = ("dev:" if "/moonlight-inn/" in url else "") + "moonlight-inn-v1"
+        page.evaluate("""([key,spring]) => {
+            const ids=['dodoring','bami','haeba','puru','dor'];
+            const residents=spring?ids.slice(0,3):[];
+            const guests=residents.map((characterId,i)=>({id:i+1,characterId,total:7200000,left:7200000,
+                roomRate:7,extraRolls:1,wantsService:false}));
+            localStorage.setItem(key,JSON.stringify({v:1,innkeeper:'솔잎',inn:3,boardBuilt:true,hotSpringLevel:Number(spring),
+                heroes:{},parties:[],guests,discovered:ids,guestWorld:{introduced:ids},openingCue:'',
+                dodoringLetter:'read',nextGuest:2000,lastSeen:Date.now()}));
+        }""", [key, spring])
+        page.goto(url + "dev/?t=14:30")
+        page.clock.run_for(2600)
+        walker = page.locator('.guest-walk[data-arriving]').filter(has=page.locator('[data-sheet*="/namuna/side-left"]'))
+        expect(walker).to_be_visible()
+        x = walker.bounding_box()["x"]
+        page.clock.run_for(850)
+        assert walker.bounding_box()["x"] < x
+        expect(page.locator("#opening")).to_be_hidden()
+        if captures and spring:
+            page.screenshot(path=captures / "나무나-입장.png")
+        page.clock.run_for(4000)
+        notice = page.get_by_role("dialog", name="새로운 손님이 등장했어요!")
+        expect(notice).to_contain_text(intro)
+        photo = notice.get_by_alt_text("나무나 증명사진")
+        expect(photo).to_have_attribute("src", asset_url("img/guests/namuna/portrait.webp"))
+        expect(page.locator(".guest-service")).to_have_count(0)
+        page.reload()
+        expect(notice).to_be_visible()
+        expect(page.locator(".guest-walk[data-arriving]")).to_have_count(0)
+        for width, height in [(1280,800),(844,390),(390,844),(1000,750)]:
+            page.set_viewport_size({"width":width,"height":height})
+            assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
+            expect(notice.get_by_role("button", name="확인")).to_be_in_viewport()
+        if captures and spring:
+            page.screenshot(path=captures / "나무나-새손님.png")
+        notice.get_by_role("button", name="확인").tap()
+        expect(notice).to_be_hidden()
+        page.clock.run_for(2000)
+        card = page.locator("article.guest").filter(has=page.get_by_role("heading", name="나무나", exact=True))
+        expect(card.locator(".guest-portrait")).to_have_css("background-image", re.compile(r"namuna/portrait\.webp"))
+        expect(page.locator(".room-count")).to_contain_text("3 / 3" if spring else "1 / 3")
+        if spring:
+            expect(page.locator('.guest-service .guest-sprite')).to_have_attribute("data-sheet",asset_url("img/hot-spring/soak-namuna.webp"))
+            expect(card).to_contain_text("온천")
+            if captures:
+                page.screenshot(path=captures / "나무나-온천.png")
+        else:
+            expect(card.locator(".activity-label")).to_have_text("찻잔 손잡이에 목도리 둘러 주는 중")
+            if captures:
+                page.screenshot(path=captures / "나무나-숙박.png")
+        page.reload()
+        expect(notice).to_be_hidden()
+        saved = page.evaluate("key=>JSON.parse(localStorage.getItem(key))", key)
+        assert saved["seen"]["나무나"] == 1 and saved["discovered"].count("namuna") == 1
+        page.locator('[data-tab="guide"]').tap()
+        page.get_by_role("button", name="손님", exact=True).tap()
+        entry = page.get_by_role("article", name="나무나")
+        expect(entry.locator(".field-character img")).to_have_attribute("src",asset_url("img/guests/namuna/portrait.webp"))
+        entry.get_by_role("button", name="나무나 상세 도감 열기").tap()
+        expect(page.locator(".book-name")).to_contain_text("나무나")
+        expect(page.locator(".book-intro")).to_have_text(intro)
+        expect(page.locator(".book-form-art img")).to_have_attribute("src",asset_url("img/guests/namuna/front.webp"))
+        if captures and spring:
+            page.screenshot(path=captures / "나무나-도감.png")
+        assert not errors, errors
+        ctx.close()
+
+
 def expect_inn_windows(page, level, occupancy):
     for lighting in ("day", "moon"):
         sheet = page.locator(".inn .tent." + lighting)
@@ -596,9 +676,9 @@ def expect_inn_windows(page, level, occupancy):
 def check_inn_windows(page, url, level):
     page.goto(url + "manifest.webmanifest")
     page.evaluate("""level => {
-        const ids=['dodoring','bami','haeba','puru','dor'];
+        const ids=['dodoring','bami','haeba','puru','dor','namuna'];
         localStorage.setItem('moonlight-inn-v1', JSON.stringify({
-            v:1, inn:level, boardBuilt:true, hotSpringLevel:1, heroes:{}, parties:[], openingCue:'',
+            v:1, innkeeper:'솔잎', inn:level, boardBuilt:true, hotSpringLevel:1, heroes:{}, parties:[], openingCue:'',
             dodoringLetter:'read', discovered:ids, seen:{도도링:2,바미:2,해바:2},
             guestWorld:{introduced:ids,merchantGuide:'read',waiting:[{id:'bami',kind:'room'}]},
             guestJournals:{bami:{trip:{id:'observe-ants',name:'개미 관찰하기',durationMs:900000,leftMs:0,items:{},xp:0}}},
@@ -651,7 +731,7 @@ def check_first_item(browser, url):
     page.goto(url + "manifest.webmanifest")
     key = ("dev:" if "/moonlight-inn/" in url else "") + "moonlight-inn-v1"
     page.evaluate("""key => localStorage.setItem(key, JSON.stringify({
-        v:1, inn:2, gold:165, heroes:{}, parties:[], lastSeen:Date.now(), openingCue:'',
+        v:1, innkeeper:'솔잎', inn:2, gold:165, heroes:{}, parties:[], lastSeen:Date.now(), openingCue:'',
         nextGuest:3500, dodoringLetter:'read', seen:{도도링:31,바미:1,푸루:1}, affinity:{dodoring:2}, affinityNotices:[],
         discovered:['dodoring','bami','puru'], guestWorld:{introduced:['dodoring','bami','puru']},
         guestJournals:{dodoring:{known:['affinity:2'],items:{twig:1},trip:{id:'clean-forest-path',placeId:'clean-forest-path',
@@ -770,6 +850,173 @@ def check_preference_guide(page):
     page.locator('[data-tab=inn]').tap()
 
 
+def check_visit_bills(browser, url, captures=None):
+    for level in (2, 4):
+        ctx = browser.new_context(viewport={"width": 1000, "height": 750}, locale="ko-KR", has_touch=True)
+        page = ctx.new_page()
+        now = datetime(2026, 12, 6, 4, tzinfo=timezone.utc)
+        page.clock.install(time=now)
+        page.clock.pause_at(now + timedelta(seconds=1))
+        page.goto(url + "manifest.webmanifest")
+        page.evaluate("""level => {
+            const m=60000, ids=['dodoring','bami','haeba','puru','dor','namuna'];
+            function room(id,characterId,elapsed,total) {
+                return {id,characterId,seed:0,total,left:total-elapsed,roomRate:level===2?6:8,
+                    extraRolls:1,wantsService:false};
+            }
+            function waiting(id,characterId,fees) {
+                return {id,characterId,kind:'service',total:15*m,left:0,extraRolls:1,
+                    wantsService:true,serviceFees:fees,lastService:'hot-spring'};
+            }
+            const stays=[room(1,'dodoring',(level===2?38:158)*m,240*m),room(2,'bami',20*m,level===2?20*m+2000:90*m)];
+            if(level===4){
+                stays[1].serviceFees=5;
+                stays[1].service={id:'hot-spring',started:10*m,until:35*m,ratePerBlock:5};
+                stays.push(room(3,'haeba',5*m,60*m),waiting(4,'dor',5),waiting(5,'puru',0));
+            }
+            const known=level===4?ids:['dodoring','bami','puru'];
+            localStorage.setItem('moonlight-inn-v1',JSON.stringify({
+                v:1,innkeeper:'솔잎',inn:level,gold:996,heroes:{},parties:[],openingCue:'',dodoringLetter:'read',
+                boardBuilt:level===4,hotSpringLevel:level===4?1:0,discovered:known,
+                guestWorld:{introduced:known,merchantGuide:'read',preferenceGuide:'read'},
+                seen:{도도링:12,바미:8,푸루:2,해바:4,도르:3,나무나:1},
+                guests:stays,nextGuest:1e9,lastSeen:Date.now()
+            }));
+        }""", level)
+        page.goto(url + "dev/?t=15:00")
+        panel = page.locator(".lodging-panel")
+        cards = panel.locator(".guest")
+        expect(cards).to_have_count(2 if level == 2 else 5)
+        expect(panel.locator(".room-count b")).to_have_text("2 / 2" if level == 2 else "3 / 4")
+        expect(panel.get_by_role("img", name="숙박 중")).to_have_count(2 if level == 2 else 3)
+        page.evaluate("document.fonts.ready")
+        bami = cards.filter(has=page.get_by_role("heading", name="바미", exact=True))
+        total = bami.locator(".guest-heading .fee-value")
+        expect(cards.locator("button")).to_have_count(0)
+        expect(cards.locator(".guest-name + .guest-fee img")).to_have_count(cards.count())
+        expect(bami.locator(".guest-fee img")).to_have_attribute("src", asset_url("img/currency/oak-leaf-coin.webp"))
+        expect(cards.first.locator(".fee-value")).to_have_text("24" if level == 2 else "128")
+        expect(cards.first.locator(".stay-value")).to_have_text("38분" if level == 2 else "2시간 38분")
+        expect(total).to_have_text("12" if level == 2 else "26")
+        if level == 4:
+            waiting = cards.filter(has_text="서비스 자리 기다리는 중")
+            expect(waiting.locator(".guest-bed")).to_have_count(0)
+            expect(waiting.locator(".fee-value")).to_have_text(["5", "0"])
+        bami.locator(".guest-name").tap()
+        expect(page.get_by_role("dialog")).to_have_count(0)
+        page.clock.run_for(1000)
+        expect(total).to_have_text("18" if level == 2 else "39")
+        expect(page.locator("#r-gold")).to_have_text("996")
+        for hidden in ["퇴실까지", "남은 시간", "남은 이용 시간"]:
+            expect(panel).not_to_contain_text(hidden)
+        if level == 2:
+            if captures:
+                page.set_viewport_size({"width":390,"height":844})
+                panel.screenshot(path=captures / "모량여관-손님이름옆-예상요금-휴대폰.png")
+            page.clock.run_for(1000)
+            expect(bami).to_have_count(0)
+            expect(page.locator("#r-gold")).to_have_text("1,014")
+        else:
+            expect(waiting.locator(".fee-value")).to_have_text(["5", "0"])
+            if captures:
+                panel.screenshot(path=captures / "모량여관-손님이름옆-예상요금-태블릿.png")
+            for w,h in [(1280,800),(844,390),(768,1024),(675,900),(640,768),(568,320),(390,844),(320,568),(1000,750)]:
+                page.set_viewport_size({"width":w,"height":h})
+                page.clock.run_for(32)
+                assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+                if w >= 768:
+                    assert panel.locator(".guests").evaluate("g => getComputedStyle(g).gridTemplateColumns.split(' ').length >= 6")
+                assert cards.evaluate_all("""cards => cards.every(card => {
+                    const name=document.createRange(); name.selectNodeContents(card.querySelector('h3'));
+                    const n=name.getBoundingClientRect(), f=card.querySelector('.guest-fee').getBoundingClientRect();
+                    return name.getClientRects().length===1 && n.right<=f.left && n.top<f.bottom && n.bottom>f.top &&
+                        f.right <= card.getBoundingClientRect().right-1 && card.scrollWidth<=card.clientWidth+1;
+                })"""), (w,h)
+            page.reload()
+            expect(total).to_have_text("39")
+        ctx.close()
+
+
+def check_first_guest_timing(browser, url):
+    ctx = browser.new_context(viewport={"width":1000,"height":750}, locale="ko-KR")
+    page = ctx.new_page()
+    now = datetime(2026, 12, 6, 4, tzinfo=timezone.utc)
+    page.clock.install(time=now)
+    page.clock.pause_at(now + timedelta(seconds=1))
+    page.goto(url + "dev/")
+    actor = page.locator("#opening .opening-actor")
+    page.clock.run_for(50)
+    page.clock.fast_forward(4700)  # A delayed frame still counts toward the opening wait.
+    page.clock.run_for(200)
+    expect(actor).to_be_hidden()
+    page.clock.run_for(150)
+    expect(actor).to_be_visible()
+    box = actor.bounding_box()
+    # The leftmost opaque pixels in the first walking frame start at x=42 in its 256px cell.
+    first_pixel = box["x"] + box["width"] * 42 / 256
+    assert 970 < first_pixel < 1000
+    page.clock.run_for(400)
+    assert actor.bounding_box()["x"] < box["x"]
+    expect(page.locator(".opening-speech")).to_be_hidden()
+    page.clock.run_for(7500)
+    expect(page.locator(".opening-line")).to_contain_text("텐트")
+    ctx.close()
+
+
+def check_dodoring_evolution(browser, url):
+    for purpose in ("room", "service"):
+        ctx = browser.new_context(viewport={"width": 1000, "height": 750}, locale="ko-KR", has_touch=True)
+        page = ctx.new_page()
+        errors = []
+        page.on("pageerror", lambda err: errors.append(str(err)))
+        now = datetime(2026, 12, 6, 4, tzinfo=timezone.utc)
+        page.clock.install(time=now)
+        page.clock.pause_at(now + timedelta(seconds=1))
+        page.goto(url + "manifest.webmanifest")
+        page.evaluate("""kind => {
+            const ids=['dodoring','bami','haeba','puru','dor','namuna'];
+            const trip={id:'observe-ants', name:'개미 관찰하기', rarity:'일반',
+                durationMs:900000, leftMs:0, xp:150, items:{}};
+            localStorage.setItem('moonlight-inn-v1', JSON.stringify({
+                v:1, innkeeper:'솔잎', inn:5, heroes:{}, parties:[], boardBuilt:true, hotSpringLevel:1,
+                openingCue:'', dodoringLetter:'read', discovered:ids, seen:{도도링:20},
+                guestWorld:{introduced:ids, merchantGuide:'read', waiting:[{id:'dodoring',kind,misses:20}]},
+                guestJournals:{dodoring:{xp:3465,trip}}, nextGuest:1000, lastSeen:Date.now()
+            }));
+        }""", purpose)
+        page.goto(url + "dev/?t=15:00")
+        page.clock.run_for(1450)
+        scene = page.get_by_role("region", name="도도링 2성 진화")
+        expect(scene.locator(".guest-sprite")).to_have_attribute("data-sheet", asset_url("img/guests/dodoring/side-left.webp"))
+        page.clock.run_for(13000)
+        dialog = page.get_by_role("dialog", name="도도링 2성 진화")
+        for stage, folder in [(1,"dodoring"), (2,"dodoring-2")]:
+            expect(dialog.get_by_role("img", name=f"도도링 {stage}성")).to_have_attribute("src", asset_url(f"img/guests/{folder}/front.webp"))
+        if purpose == "room":
+            page.reload()
+            expect(dialog).to_be_visible()
+        dialog.get_by_role("button", name="확인").tap()
+        page.clock.run_for(500)
+        saved = page.evaluate("JSON.parse(localStorage.getItem('moonlight-inn-v1'))")
+        assert (saved["seen"]["도도링"], saved["evolution"]["dodoring"], saved["dodoringEvolutionCue"]) == (21, 2, "")
+        if purpose == "service":
+            bath = page.locator(".spring-basin .guest-service")
+            expect(bath.locator(".guest-sprite")).to_have_attribute("data-sheet", asset_url("img/hot-spring/soak-dodoring-2.webp"))
+            expect(bath.locator(".bath-blink")).to_have_attribute("data-sheet", asset_url("img/guests/dodoring-2/soak-blink.webp"))
+        page.locator("[data-tab=guide]").tap()
+        page.get_by_role("button", name="손님", exact=True).tap()
+        page.get_by_role("button", name="도도링 상세 도감 열기").tap()
+        portrait = page.locator(".book-form-art img")
+        expect(portrait).to_have_attribute("src", asset_url("img/guests/dodoring-2/front.webp"))
+        page.locator('.book-form-arrow[data-step="-1"]').tap()
+        expect(portrait).to_have_attribute("src", asset_url("img/guests/dodoring/front.webp"))
+        page.locator('.book-form-arrow[data-step="1"]').tap()
+        page.locator('.book-form-arrow[data-step="1"]').tap()
+        expect(portrait).to_have_count(0)
+        assert not errors, errors
+        ctx.close()
+
+
 def check_hot_spring(browser, url):
     ctx = browser.new_context(viewport={"width": 1000, "height": 750}, has_touch=True,
                               locale="ko-KR", reduced_motion="reduce")
@@ -781,9 +1028,9 @@ def check_hot_spring(browser, url):
     page.clock.pause_at(now + timedelta(seconds=1))
     page.goto(url + "manifest.webmanifest")
     page.evaluate("""() => {
-        const ids=['dodoring','bami','haeba','puru','dor'];
+        const ids=['dodoring','bami','haeba','puru','dor','namuna'];
         localStorage.setItem('moonlight-inn-v1',JSON.stringify({
-            v:1, inn:2, gold:1700, wood:0, ore:0, heroes:{}, parties:[], boardBuilt:true,
+            v:1, innkeeper:'솔잎', inn:2, gold:1700, wood:0, ore:0, heroes:{}, parties:[], boardBuilt:true,
             openingCue:'', dodoringLetter:'read', discovered:ids, seen:{도도링:2,바미:2,해바:1},
             guestWorld:{introduced:ids,items:{pebble:2,twig:2}}, nextGuest:9015000, lastSeen:Date.now(),
             guestJournals:{haeba:{trip:{id:'observe-ants',name:'개미 관찰하기',durationMs:9010000,leftMs:9010000,items:{},xp:0}}}
@@ -953,7 +1200,7 @@ def check_merchant(browser, url):
     page.evaluate("""() => {
         const ids=['dodoring','bami','haeba','puru','dor'];
         localStorage.setItem('moonlight-inn-v1', JSON.stringify({
-            v:1, inn:4, gold:1000, merchant:{purchases:8}, boardBuilt:true, heroes:{}, parties:[], openingCue:'',
+            v:1, innkeeper:'솔잎', inn:4, gold:1000, merchant:{purchases:8}, boardBuilt:true, heroes:{}, parties:[], openingCue:'',
             gangdamCue:'walk-in', discovered:ids, guestWorld:{introduced:ids,bagUnlocked:true,itemGuide:'read'},
             dodoringLetter:'read', nextGuest:1e9, lastSeen:Date.now()
         }));
@@ -999,9 +1246,11 @@ def check_merchant(browser, url):
     offers = shop.locator("[data-act=merchant-select]")
     buy = shop.locator("[data-act=merchant-buy]")
     expect(offers).to_have_count(3)
-    coins = shop.locator(".merchant-purse svg, .merchant-tag small svg, .merchant-total svg")
+    wallet_coin = page.locator("#res .currency-icon")
+    expect(wallet_coin).to_have_attribute("src", asset_url("img/currency/oak-leaf-coin.webp"))
+    coins = shop.locator(".currency-icon")
     expect(coins).to_have_count(offers.count() + 2)
-    assert coins.evaluate_all("coins => coins.every(coin => coin.isEqualNode(document.querySelector('#res .chip svg')))")
+    assert coins.evaluate_all("coins => coins.every(coin => coin.currentSrc === document.querySelector('#res .currency-icon').currentSrc && coin.naturalWidth > 0)")
     expect(shop.locator(".merchant-offer[aria-pressed=true]")).to_have_count(1)
     expect(meter).to_have_attribute("aria-valuenow", "8")
     expect(meter).to_have_attribute("aria-valuemax", "10")
@@ -1014,6 +1263,7 @@ def check_merchant(browser, url):
     expect(shop.locator("[data-wallet]")).to_have_text("1,000")
     expect(meter).to_have_attribute("aria-valuenow", "8")
     buy.tap()
+    expect(shop.get_by_role("alertdialog").locator(".currency-icon")).to_have_attribute("src", wallet_coin.get_attribute("src"))
     shop.get_by_role("alertdialog").get_by_role("button", name="구매", exact=True).tap()
     expect(shop.locator("[data-wallet]")).to_have_text("500")
     expect(meter).to_have_attribute("aria-valuenow", "9")
@@ -1086,8 +1336,12 @@ if __name__ == "__main__":
         check_haeba_debut(browser, url)
         check_puru_debut(browser, url)
         check_dor_debut(browser, url)
+        check_namuna_visit(browser, url)
         check_hot_spring(browser, url)
+        check_dodoring_evolution(browser, url)
+        check_visit_bills(browser, url)
+        check_first_guest_timing(browser, url)
         check_merchant(browser, url)
         browser.close()
         server.shutdown()
-    print("모바일 터치·도감과 가방·첫 아이템 튜토리얼·뉴스 스크롤·해바·푸루·도르의 첫 만남·온천 건설과 입욕·방랑 상인 영업·저장 복원 검사 통과")
+    print("모바일 터치·도감과 가방·첫 아이템 튜토리얼·뉴스 스크롤·해바·푸루·도르의 첫 만남·도도링 2성 진화·온천 건설과 입욕·방랑 상인 영업·저장 복원 검사 통과")
