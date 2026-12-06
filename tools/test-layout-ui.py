@@ -256,7 +256,8 @@ def check(browser, url):
     dialog = page.get_by_role("dialog", name="업데이트 뉴스", exact=True)
     expect(dialog.get_by_role("button", name="게시판으로 돌아가기")).to_have_count(0)
     paper = dialog.get_by_role("region", name="업데이트 내역")
-    expect(paper.get_by_role("heading").first).to_have_text("v1.4 · 재단사 보송과 손님 도감 안내")
+    expect(paper.get_by_role("heading").first).to_have_text("v1.5 · 객실 현황과 도감 정리")
+    expect(paper.get_by_role("heading", name="v1.4 · 재단사 보송과 손님 도감 안내", exact=True)).to_have_count(1)
     expect(paper.get_by_role("heading", name="v1.3 · 온천과 공사 팻말 위치 조정", exact=True)).to_have_count(1)
     expect(paper.get_by_role("heading", name="v1.2 · 지눅의 첫 방문과 돌계단 온천", exact=True)).to_have_count(1)
     for release in ["v1.1 · 나무나의 첫 방문과 손님 이용 요금", "v1.0 · 공개판 1.0과 같은 시작점", "v2.18 · 강담의 방문과 손님 친밀도", "v2.17 · 4레벨 여관과 방랑 상인 강담", "v2.16 · 푸루와 도르의 첫 방문",
