@@ -1004,8 +1004,26 @@ def check_visit_bills(browser, url, captures=None):
                 page.set_viewport_size({"width":w,"height":h})
                 page.clock.run_for(32)
                 assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+                # Let the camera's ResizeObserver position the soil panel after rotation.
+                panel.evaluate("""p=>new Promise(resolve=>{
+                    const observer=new ResizeObserver(()=>{observer.disconnect();resolve()});
+                    observer.observe(document.body);
+                })""")
+                assert panel.evaluate("""p=>{
+                    const frame=p.querySelector('.guest-register'), grid=p.querySelector('.guests');
+                    const row=parseFloat(getComputedStyle(grid).gridAutoRows);
+                    const gap=document.querySelector('#tabs').getBoundingClientRect().top-p.getBoundingClientRect().bottom;
+                    return row>0 && Math.abs(row*2-frame.clientHeight)<=1 && gap>=0 && gap<=5
+                        && getComputedStyle(grid).backgroundImage!=='none';
+                }"""), (w,h)
                 if w >= 768:
                     assert panel.locator(".guests").evaluate("g => getComputedStyle(g).gridTemplateColumns.split(' ').length >= 6")
+                if w == 390:
+                    register = panel.locator(".guest-register")
+                    assert register.evaluate("el=>el.scrollHeight>el.clientHeight")
+                    cards.last.scroll_into_view_if_needed()
+                    assert register.evaluate("el=>el.scrollTop>0 && el.scrollWidth===el.clientWidth")
+                    expect(cards.last).to_be_in_viewport(ratio=0.99)
                 assert cards.evaluate_all("""cards => cards.every(card => {
                     const name=document.createRange(); name.selectNodeContents(card.querySelector('h3'));
                     const n=name.getBoundingClientRect(), f=card.querySelector('.guest-fee').getBoundingClientRect();
