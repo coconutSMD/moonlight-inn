@@ -1125,6 +1125,7 @@ def check_spring_upgrade(browser, url, captures=None):
         page.goto(game_url + "manifest.webmanifest")
         page.evaluate("""([key, inn, gold]) => {
             const ids=['dodoring','bami','haeba','puru','dor','namuna','jinuk'], m=60000;
+            if(inn>=4)ids.push('bosong');
             const trip={id:'observe-ants',name:'개미 관찰하기',rarity:'일반',durationMs:15*m,leftMs:0,xp:150,items:{}};
             localStorage.setItem(key, JSON.stringify({v:1,season:1,heroes:{},parties:[],innkeeper:'솔잎',inn,gold,hotSpringLevel:1,
                 boardBuilt:true,openingCue:'',dodoringLetter:'read',discovered:ids,seen:{바미:3,지눅:2},nextGuest:88*m,
