@@ -26,7 +26,8 @@ const puru = game.GUESTS.find(g => g.id === 'puru');
 const dor = game.GUESTS.find(g => g.id === 'dor');
 const namuna = game.GUESTS.find(g => g.id === 'namuna');
 const jinuk = game.GUESTS.find(g => g.id === 'jinuk');
-const initialGuestStats = { dodoring: 1, bami: 1, haeba: 1, puru: 1, dor: 1, namuna: 1, jinuk: 1 };
+const bosong = game.GUESTS.find(g => g.id === 'bosong');
+const initialGuestStats = { dodoring: 1, bami: 1, haeba: 1, puru: 1, dor: 1, namuna: 1, jinuk: 1, bosong: 1 };
 assert.deepEqual([jinuk.number, jinuk.name, jinuk.village], [7, '지눅', '네이처 마을']);
 assert.equal(jinuk.adventureRank, 'F');
 assert.deepEqual(jinuk.likes, ['service:hot-spring']);
@@ -99,6 +100,12 @@ function prepareReturn(state, guest, leftMs = 0) {
 
 // Registering artwork alone does not introduce a guest or start a trip.
 const beforeHaebaDebut = finishedOpening(1);
+assert.equal(bosong.name, '보송');
+assert.equal(bosong.adventureRank, 'F');
+assert.ok(!beforeHaebaDebut.discovered.includes(bosong.id));
+game.startGuestTrip(bosong);
+assert.equal(beforeHaebaDebut.guestJournals.bosong.trip, null);
+assert.equal(game.checkIn(bosong, game.LODGING_SERVICE, true), false);
 game.startGuestTrip(jinuk);
 assert.equal(beforeHaebaDebut.guestJournals.jinuk.trip, null);
 assert.equal(game.checkIn(jinuk, game.LODGING_SERVICE, true), false);
@@ -405,6 +412,26 @@ assert.equal(firstBoard.haebaCue, '');
   assert.equal(inn.guestWorld.waiting.find(w=>w.id==='dor').misses,20);
   assert.ok(spawnRoom(0,0));
   assert.equal(inn.dorCue,'walk-to-spring');
+}
+
+// Reaching inn level four opens Bosong's first draw. An existing level-four save uses the same queue.
+{
+  let inn=finishedOpening(3);
+  inn.guestWorld.merchantGuide='read';
+  for(const guest of [dodoring,bami,haeba,puru,dor,namuna,jinuk])prepareReturn(inn,guest,hour);
+  assert.equal(game.spawnGuest(),false);
+  assert.ok(!inn.guestWorld.waiting.some(entry=>entry.id===bosong.id));
+  inn.inn=4;
+  prepareReturn(inn,dodoring);
+  assert.ok(spawnRoom(0,0));
+  assert.ok(!inn.discovered.includes(bosong.id));
+  assert.equal(inn.guestWorld.waiting.find(entry=>entry.id===bosong.id).misses,1);
+  inn=game.load(JSON.stringify(inn));
+  assert.equal(inn.seen[bosong.name],undefined);
+  assert.ok(game.spawnGuest());
+  assert.equal(inn.seen[bosong.name],1);
+  assert.equal(inn.newGuestNotice,bosong.id);
+  assert.ok(inn.discovered.includes(bosong.id));
 }
 
 // Namuna draws a facility on her first turn. The welcome reserves only her time and seat.
@@ -842,6 +869,18 @@ const expandedRoster = game.load(JSON.stringify(pair));
 assert.equal(expandedRoster.guestLevels[other.id], 1);
 assert.equal(expandedRoster.guestLevels.bami, 12);
 const common = game.activitiesFor(other.id);
+{
+  const alone=game.activitiesFor(bosong.id);
+  assert.deepEqual(alone,[...common,'단추로 웃는 얼굴 만드는 중','천 조각으로 만든 콧수염을 대 보는 중']);
+  const stay={characterId:bosong.id,seed:alone.indexOf('망토에 단추 다는 중')};
+  expandedRoster.guests.push({characterId:jinuk.id});
+  const ring='실로 지눅 손가락에 맞을 반지 만드는 중';
+  assert.deepEqual(game.activitiesFor(bosong.id),alone.map(text=>text==='망토에 단추 다는 중'?ring:text));
+  assert.equal(game.stayActivityAt(stay,5*minute-1),ring);
+  assert.equal(game.stayActivityAt(stay,5*minute),alone[stay.seed+1]);
+  expandedRoster.guests.pop();
+  assert.equal(game.stayActivityAt(stay,5*minute-1),'망토에 단추 다는 중');
+}
 assert.deepEqual(game.activitiesFor(bami.id).filter(line => !common.includes(line)), [
   '렌치 닦는 중', '나사 조이는 중', '부품 정리 중'
 ]);
@@ -2510,6 +2549,8 @@ for(const hearts of [2,3,4,5]){
   assert.deepEqual(totals,game.GIFT_GRADE_WEIGHTS[Math.min(hearts,4)]);
 }
 assert.deepEqual(game.GIFT_GRADE_WEIGHTS[2],[5000,3500,1000,300,170,20,9,1]);
+assert.deepEqual(game.GIFT_GRADE_WEIGHTS[3],[4500,3600,1200,400,240,40,17,3]);
+assert.deepEqual(game.GIFT_GRADE_WEIGHTS[4],[3700,3600,1500,650,400,100,40,10]);
 for(const hearts of [3,4]){
   for(let i=1;i<giftGrades.length;i++){
     const upper=(h)=>game.GIFT_GRADE_WEIGHTS[h].slice(i).reduce((sum,weight)=>sum+weight,0);

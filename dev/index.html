@@ -13,9 +13,9 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
 <!-- The first screen uses these three fonts; start them with the page instead of after the styles. -->
-<link rel="preload" href="fonts/Paperlogy-4Regular.woff2?h=4f1e0649" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="fonts/Paperlogy-5Medium.woff2?h=46d46c7c" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="fonts/heading.woff2?h=dd5211e7" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/Paperlogy-4Regular.woff2?h=22c6283b" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/Paperlogy-5Medium.woff2?h=88fde928" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/heading.woff2?h=d02eadfa" as="font" type="font/woff2" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Jua&display=swap" rel="stylesheet">
@@ -107,11 +107,11 @@ textarea{
 #world .grass{background-position:0 0}
 #world .grass.gust{animation:gust 2.4s steps(24,jump-none) 1}
 @keyframes gust{from{background-position-y:0}to{background-position-y:var(--gend)}}
-@font-face{font-family:SignHeading;src:url(fonts/heading.woff2?h=dd5211e7) format('woff2');font-display:swap}
-@font-face{font-family:SignCountdown;src:url(fonts/countdown.woff2?h=2e6242ce) format('woff2');font-display:swap}
-@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-3Light.woff2?h=f5ea3bbd) format('woff2');font-weight:300;font-display:swap}
-@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-4Regular.woff2?h=4f1e0649) format('woff2');font-weight:400;font-display:swap}
-@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-5Medium.woff2?h=46d46c7c) format('woff2');font-weight:500;font-display:swap}
+@font-face{font-family:SignHeading;src:url(fonts/heading.woff2?h=d02eadfa) format('woff2');font-display:swap}
+@font-face{font-family:SignCountdown;src:url(fonts/countdown.woff2?h=4d9f5de4) format('woff2');font-display:swap}
+@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-3Light.woff2?h=b0e96b63) format('woff2');font-weight:300;font-display:swap}
+@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-4Regular.woff2?h=22c6283b) format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-5Medium.woff2?h=88fde928) format('woff2');font-weight:500;font-display:swap}
 .build-sign{
   position:absolute;left:618px;top:607px;transform:translate(-50%,-100%);width:9.5em;aspect-ratio:264/167;
   background:url(img/build-sign.webp?h=6266943f) center/contain no-repeat;image-rendering:pixelated;pointer-events:none;
@@ -177,7 +177,7 @@ textarea{
 /* Seat ripples are at (214,192) and (426,192) in the 640×320 basin. */
 .hot-spring[data-level="2"] .guest-service{left:33.4375%;top:60%;width:20%;height:40%;transform:translate(-50%,-67.1875%)}
 .hot-spring[data-level="2"] .guest-service[data-seat="2"]{left:66.5625%}
-.world-guest{position:absolute;width:var(--size);height:var(--size);transform:translate(-50%,-93.75%);pointer-events:none}
+.world-guest{position:absolute;width:var(--size);height:var(--size);transform:translate(-50%,var(--ground-offset,-93.75%));pointer-events:none}
 .guest-sprite{display:block;width:100%;height:100%;background-repeat:no-repeat;image-rendering:pixelated}
 .world-guest .guest-sprite{filter:var(--guest-light)}
 .guest-sprite .bath-blink{display:block;width:100%;height:100%;background-repeat:no-repeat}
@@ -196,6 +196,9 @@ textarea{
 /* Jinuk's towel begins at y=138 on land and y=112 in the bath in a 256px cell. */
 [data-character="jinuk"]{--mood-bottom:46%}
 .spring-basin [data-character="jinuk"]{--mood-bottom:56.25%}
+/* Bosong rests on the tuft at y=214 in the standing frame. */
+[data-character="bosong"]{--ground-offset:-83.59375%;--mood-bottom:84%}
+.spring-basin [data-character="bosong"]{--mood-bottom:95%}
 @media(prefers-reduced-motion:no-preference){
   .guest-service .guest-sprite{animation:service-idle-x .72s steps(4,jump-none) infinite,service-idle-y 2.16s steps(3,jump-none) infinite}
   .bath-blink{animation:bath-blink 4.32s steps(1,end) infinite}
@@ -750,9 +753,33 @@ button.back{width:100%;height:100%}
 }
 #upgrade-guide[data-step="inn"] .upgrade-hand{left:61%;top:59%}
 #upgrade-guide[data-step="bag"] .upgrade-hand{left:35%}
-#upgrade-guide.observing{pointer-events:auto;touch-action:none}
+#upgrade-guide.observing{--shade:rgba(27,20,16,.64);pointer-events:auto;touch-action:none}
 #upgrade-guide.observing::before{clip-path:none}
 #upgrade-guide.observing .upgrade-hand{display:none}
+#upgrade-guide.observing .upgrade-spot::before{
+  inset:-4px;border-radius:4px;
+  box-shadow:0 0 7px 3px #ffe5aab3,inset 0 0 7px #fff0bf80,0 0 0 200vmax var(--shade);
+}
+#book-guide-note{
+  position:absolute;z-index:1;width:max-content;max-width:min(292px,calc(100% - 24px));min-height:44px;
+  padding:9px 14px;border:1px solid #82572e;border-radius:5px;
+  background:url(img/guestbook/paper.webp?h=b3a7c065) center/260px,#f7e4bb;color:#382518;
+  box-shadow:inset 0 0 6px #bb8a4d55,0 2px 5px #21150f88;
+  font:500 clamp(15px,1.7vw,18px)/1.45 Paperlogy,sans-serif;text-align:start;
+  white-space:pre-line;word-break:break-all;letter-spacing:-.025em;
+}
+#book-guide-note:disabled{opacity:1;cursor:default}
+#book-guide-note::before{
+  content:"";position:absolute;width:9px;height:9px;background:#f5e3be;
+  border:solid #82572e;border-width:0 0 1px 1px;transform:rotate(45deg);
+}
+#book-guide-note[data-side="right"]::before{left:-5px;top:calc(var(--tip) - 5px)}
+#book-guide-note[data-side="left"]::before{right:-5px;top:calc(var(--tip) - 5px);transform:rotate(225deg)}
+#book-guide-note[data-side="below"]::before{top:-5px;left:calc(var(--tip) - 5px);transform:rotate(135deg)}
+#book-guide-note[data-side="above"]::before{bottom:-5px;left:calc(var(--tip) - 5px);transform:rotate(315deg)}
+#book-guide-next{display:block;margin-top:4px;color:#714c29;font:600 13px/1.3 Paperlogy,sans-serif;text-align:end}
+#book-guide-next::after{content:" ›"}
+#book-guide-note:disabled #book-guide-next{display:none}
 #upgrade-guide[data-step="catalog"] .upgrade-hand,#upgrade-guide[data-step="card"] .upgrade-hand{left:50%}
 #upgrade-guide.hand-above .upgrade-hand{top:auto;bottom:44%;scale:1 -1;transform-origin:center}
 @media(prefers-reduced-motion:no-preference){
@@ -851,8 +878,8 @@ button.back{width:100%;height:100%}
 .field-open:focus-visible{outline:3px solid #f4c986;outline-offset:2px}
 
 /* Guestbook. The game keeps its own header and navigation around the open book. */
-@font-face{font-family:GuestbookSerif;src:url(fonts/guestbook-serif.woff2?h=6734cd3e) format('woff2');font-display:swap}
-@font-face{font-family:GuestbookSans;src:url(fonts/guestbook-sans.woff2?h=ac5e4b80) format('woff2');font-display:swap}
+@font-face{font-family:GuestbookSerif;src:url(fonts/guestbook-serif.woff2?h=be427997) format('woff2');font-display:swap}
+@font-face{font-family:GuestbookSans;src:url(fonts/guestbook-sans.woff2?h=c2e217cb) format('woff2');font-display:swap}
 @font-face{font-family:MemomentKkukkukk;src:url(fonts/dodoring-letter.woff2?h=f064e0de) format('woff2');font-display:swap}
 body.page #view.reading{
   --book-grain:url(img/guestbook/paper.webp?h=b3a7c065);
@@ -1307,7 +1334,7 @@ body.in-guest-debut .board-site::before,body.in-guest-debut .board-site::after{a
 #skip-confirm .sheet{width:min(100%,400px)}
 #skip-confirm #skip-confirm-title{padding-block:5px;font-size:clamp(23px,3vw,28px)}
 .opening-actor{position:absolute;top:var(--actor-floor);left:var(--actor-x);
-  width:var(--actor-size);height:var(--actor-size);transform:translate(-50%,-93.75%);
+  width:var(--actor-size);height:var(--actor-size);transform:translate(-50%,var(--ground-offset,-93.75%));
   pointer-events:none}
 .opening-actor .guest-sprite{filter:var(--actor-light)}
 .opening-actor i{display:block;width:100%;height:100%;background-size:400% 100%;image-rendering:pixelated}
@@ -1575,7 +1602,10 @@ body.in-guest-debut .board-site::before,body.in-guest-debut .board-site::after{a
     <footer class="system-actions"><button type="button" class="register-button" data-skip="cancel">계속 보기</button><button type="button" class="register-button primary" data-skip="ok">건너뛰기</button></footer>
   </div>
 </div>
-<div id="upgrade-guide" aria-hidden="true" hidden><span class="upgrade-spot"><img class="upgrade-hand" src="img/menu/tutorial-tap-hand.webp?h=f875b441" width="128" height="128" alt="" draggable="false"></span></div>
+<div id="upgrade-guide" aria-hidden="true" hidden>
+  <span class="upgrade-spot" aria-hidden="true"><img class="upgrade-hand" src="img/menu/tutorial-tap-hand.webp?h=f875b441" width="128" height="128" alt="" draggable="false"></span>
+  <button id="book-guide-note" type="button" aria-describedby="book-guide-copy" hidden><span id="book-guide-copy"></span><span id="book-guide-next"></span></button>
+</div>
 <span id="upgrade-instruction" class="book-sr" role="status" aria-live="polite"></span>
 <div id="toast" role="status"></div>
 <svg class="book-symbols" aria-hidden="true" focusable="false"><defs>
@@ -1599,7 +1629,7 @@ const EDITION='dev';
 const PUBLIC=EDITION==='public';
 // 공개판은 개업이 1.0이고 올릴 때마다 1.1, 1.2…로 오른다. 개발판은 공개판을 올릴 때마다 1.0으로 돌아가
 // 그 공개판과 같은 게임에서 다시 시작하고, 다음 공개판에는 개발판 1.0부터 마지막 버전까지의 내용이 들어간다.
-const PUBLIC_VERSION='1.0.1',DEV_VERSION='1.3';
+const PUBLIC_VERSION='1.0.1',DEV_VERSION='1.4';
 // 개업 이후의 저장만 공개판에서 이어 한다. 올리면 공개판 진행 기록이 한 번 모두 새로 시작된다.
 const SAVE_SEASON=1;
 const RES=['gold','food','wood','herb','ore'];
@@ -1703,7 +1733,13 @@ const GUESTS=[
  {id:'jinuk',number:7,name:'지눅',village:'네이처 마을',adventureRank:'F',likes:['service:hot-spring'],
   guide:{intro:'네이처 마을에서 온천 냄새를 따라 모량여관까지 찾아왔다.',unlock:'온천을 완공한 뒤 지눅을 만난다.'},
   firstVisitWhen:s=>s.hotSpringLevel>=1,firstVisitUsesFacility:true,firstVisitService:'hot-spring',
-  lodging:{level:3,weight:1,tier:0,food:0}}
+  lodging:{level:3,weight:1,tier:0,food:0}},
+ {id:'bosong',number:8,name:'보송',village:'네이처 마을',occupation:'재단사',adventureRank:'F',
+  likes:['guest:jinuk'],dislikes:['guest:dor'],
+  stayActivities:[...STAY_ACTIVITIES,'단추로 웃는 얼굴 만드는 중','천 조각으로 만든 콧수염을 대 보는 중'],
+  companionActivity:{guestId:'jinuk',replaces:'망토에 단추 다는 중',text:'실로 지눅 손가락에 맞을 반지 만드는 중'},
+  guide:{intro:'네이처 마을의 재단사이자 늘 밝은 장난꾸러기. 요즘 모량여관이 유명하다길래 놀러 왔다.',unlock:'여관 4레벨부터 찾아오는 보송을 만난다.'},
+  firstVisitWhen:s=>s.inn>=4,firstVisitUsesFacility:true,lodging:{level:4,weight:1,tier:0,food:0}}
 ];
 // Reveal boundaries use the supplied atlas's 900 × 450 layout coordinates.
 // Follow the western tree line from north to south, then close along the eastern map edge.
@@ -1763,6 +1799,10 @@ const ITEM_CATALOG=new Map([TWIG,PEBBLE,LEAF,LEATHER,BONE,GRAVEL,ROPE].map(item=
 const RECIPE_CATALOG=[];
 // 업데이트 뉴스는 최신 기사가 맨 위. 공개판은 최근 세 개만 남기고 오래된 기사는 지운다.
 const DEV_NEWS=[
+  {v:'1.4',id:'dev-p1.0.1-v1.4',title:'재단사 보송과 손님 도감 안내',body:[
+    '여관 4레벨부터 네이처 마을의 재단사 보송이 찾아올 수 있어요. 보송은 장난을 좋아하고, 지눅과 함께 묵을 때는 실로 반지를 만들기도 해요.',
+    '여관 2레벨 도감 안내에서는 설명하는 항목 옆에 종이 말풍선이 떠요. 3초 뒤 다음 설명으로 넘길 수 있어요.',
+    '친밀도 하트 3개와 4개의 재방문 선물 등급 비율을 조정했어요. 하트 5개에서는 하트 4개와 같은 등급 비율로 선물을 골라요.']},
   {v:'1.3',id:'dev-p1.0.1-v1.3',title:'온천과 공사 팻말 위치 조정',body:[
     '1·2레벨 온천 가장자리의 돌이 잔디에 닿도록 높이를 조정했어요. 온천을 업그레이드하는 동안에는 팻말이 온천 뒤편에 서요. 팻말을 누르면 남은 공사 시간을 확인할 수 있어요.']},
   {v:'1.2',id:'dev-p1.0.1-v1.2',title:'지눅의 첫 방문과 돌계단 온천',body:[
@@ -1950,7 +1990,7 @@ const GUEST_RARITIES=new Set(['일반','희귀','레어','고급','영웅','전�
 const GIFT_GRADE_WEIGHTS={
   2:[5000,3500,1000,300,170,20,9,1],
   3:[4500,3600,1200,400,240,40,17,3],
-  4:[4000,3600,1400,550,340,75,28,7]
+  4:[3700,3600,1500,650,400,100,40,10]
 };
 const TASTE_SLOTS=3, MAX_RECENT_TRIPS=3;
 const GUESTBOOK_GUIDE_STEPS=['intro','visits','choice','catalog','card','village','village-text','level','level-text',
@@ -2826,7 +2866,13 @@ function makeStay(guest,visit){
   return {...visit,characterId:guest.id,name:guest.name,tier,food};
 }
 function activitiesFor(characterId){
-  return GUESTS.find(guest=>guest.id===characterId)?.stayActivities??STAY_ACTIVITIES;
+  const guest=GUESTS.find(g=>g.id===characterId);
+  const activities=guest?.stayActivities??STAY_ACTIVITIES;
+  const variant=guest?.companionActivity;
+  if(variant&&state.guests.some(stay=>stay.characterId===variant.guestId)){
+    return activities.map(text=>text===variant.replaces?variant.text:text);
+  }
+  return activities;
 }
 function stayActivityAt(stay,elapsedMs){
   const activities=activitiesFor(stay.characterId);
@@ -3653,12 +3699,12 @@ function rememberRelease(){
 }
 // ===== WORLD DATA START =====
 // tools/prep-art.py 가 만든 값. 손으로 고치지 말고 도구를 다시 돌린다.
-const WORLD={"phases":{"dawn":{"bg":"img/sky/dawn/bg.webp?h=bd87ecd8","top":"#10172e","moon":{"src":"img/sky/dawn/moon.webp?h=33686ccb","w":96,"h":96},"stars":[{"src":"img/sky/dawn/star-1.webp?h=b79f9617","x":167,"y":169,"w":12,"h":12},{"src":"img/sky/dawn/star-2.webp?h=16dafc7c","x":276,"y":356,"w":12,"h":12},{"src":"img/sky/dawn/star-3.webp?h=16dafc7c","x":526,"y":185,"w":12,"h":12},{"src":"img/sky/dawn/star-4.webp?h=c5168399","x":730,"y":112,"w":12,"h":12},{"src":"img/sky/dawn/star-5.webp?h=71619cba","x":995,"y":199,"w":12,"h":12},{"src":"img/sky/dawn/star-6.webp?h=71619cba","x":1104,"y":324,"w":12,"h":12},{"src":"img/sky/dawn/star-7.webp?h=13ce5b4c","x":416,"y":450,"w":12,"h":12},{"src":"img/sky/dawn/star-8.webp?h=3fcc593c","x":1229,"y":246,"w":12,"h":12},{"src":"img/sky/dawn/star-9.webp?h=314dbc46","x":599,"y":379,"w":12,"h":12},{"src":"img/sky/dawn/star-10.webp?h=ab0cac79","x":850,"y":214,"w":12,"h":12},{"src":"img/sky/dawn/star-11.webp?h=71619cba","x":438,"y":128,"w":12,"h":12},{"src":"img/sky/dawn/star-12.webp?h=71619cba","x":90,"y":315,"w":12,"h":12},{"src":"img/sky/dawn/star-13.webp?h=30349fd4","x":896,"y":450,"w":12,"h":12},{"src":"img/sky/dawn/star-14.webp?h=16dafc7c","x":712,"y":293,"w":12,"h":12},{"src":"img/sky/dawn/star-15.webp?h=71619cba","x":1147,"y":120,"w":12,"h":12}],"clouds":[{"src":"img/sky/dawn/cloud-1.webp?h=75b9e77f","x":74,"y":286,"w":352,"h":48},{"src":"img/sky/dawn/cloud-2.webp?h=b701f431","x":871,"y":483,"w":352,"h":48},{"src":"img/sky/dawn/cloud-3.webp?h=23bdf67b","x":48,"y":509,"w":352,"h":48},{"src":"img/sky/dawn/cloud-4.webp?h=40c81a0d","x":337,"y":543,"w":352,"h":48}],"cloudOp":1},"daybreak":{"bg":"img/sky/daybreak/bg.webp?h=445e27c5","top":"#64799f","glow":{"src":"img/sky/daybreak/glow.webp?h=653dcc90","op":1},"sun":{"src":"img/sky/daybreak/sun.webp?h=19b24a57","w":96,"h":96},"stars":[],"clouds":[{"src":"img/sky/daybreak/cloud-1.webp?h=5f51109b","x":73,"y":152,"w":384,"h":64},{"src":"img/sky/daybreak/cloud-2.webp?h=68c750dc","x":742,"y":196,"w":384,"h":64},{"src":"img/sky/daybreak/cloud-3.webp?h=6f80fc4a","x":33,"y":501,"w":384,"h":64},{"src":"img/sky/daybreak/cloud-4.webp?h=2b892d21","x":136,"y":523,"w":384,"h":64},{"src":"img/sky/daybreak/cloud-5.webp?h=53b0aed1","x":741,"y":466,"w":384,"h":64},{"src":"img/sky/daybreak/cloud-6.webp?h=e8dc5177","x":991,"y":493,"w":384,"h":64}],"cloudOp":1},"morning":{"bg":"img/sky/morning/bg.webp?h=190a179c","top":"#67a9d1","glow":{"src":"img/sky/morning/glow.webp?h=4a68e90e","op":1},"sun":{"src":"img/sky/morning/sun.webp?h=f83dc7ae","w":96,"h":96},"stars":[],"clouds":[{"src":"img/sky/morning/cloud-1.webp?h=4c82307e","x":91,"y":80,"w":384,"h":96},{"src":"img/sky/morning/cloud-2.webp?h=04089ad9","x":-37,"y":391,"w":384,"h":96},{"src":"img/sky/morning/cloud-3.webp?h=bca56c92","x":688,"y":161,"w":384,"h":96},{"src":"img/sky/morning/cloud-4.webp?h=d0a42bde","x":939,"y":317,"w":384,"h":96},{"src":"img/sky/morning/cloud-5.webp?h=94240e3e","x":425,"y":456,"w":384,"h":96}],"cloudOp":1},"noon":{"bg":"img/sky/noon/bg.webp?h=11c05dc3","top":"#397fb7","glow":{"src":"img/sky/noon/glow.webp?h=2e95a898","op":1},"sun":{"src":"img/sky/noon/sun.webp?h=05852644","w":96,"h":96},"stars":[],"clouds":[{"src":"img/sky/noon/cloud-1.webp?h=53b3dbce","x":6,"y":207,"w":384,"h":160},{"src":"img/sky/noon/cloud-2.webp?h=c76dc39b","x":92,"y":295,"w":384,"h":96},{"src":"img/sky/noon/cloud-3.webp?h=44a68a7a","x":377,"y":55,"w":384,"h":96},{"src":"img/sky/noon/cloud-4.webp?h=81712edb","x":866,"y":298,"w":384,"h":136},{"src":"img/sky/noon/cloud-5.webp?h=184b16c7","x":669,"y":448,"w":384,"h":96}],"cloudOp":1},"sunset":{"bg":"img/sky/sunset/bg.webp?h=276aa40d","top":"#534e87","glow":{"src":"img/sky/sunset/glow.webp?h=3e9de4c0","op":1},"afterglow":{"src":"img/sky/sunset/afterglow.webp?h=f11c8ca4","op":1},"sun":{"src":"img/sky/sunset/sun.webp?h=5d36d14f","w":96,"h":96},"stars":[],"clouds":[{"src":"img/sky/sunset/cloud-1.webp?h=5f814d24","x":72,"y":107,"w":384,"h":96},{"src":"img/sky/sunset/cloud-2.webp?h=db51b742","x":15,"y":264,"w":496,"h":96},{"src":"img/sky/sunset/cloud-3.webp?h=9563e048","x":257,"y":326,"w":384,"h":96},{"src":"img/sky/sunset/cloud-4.webp?h=5a1ac654","x":778,"y":146,"w":384,"h":96},{"src":"img/sky/sunset/cloud-5.webp?h=fbf2d5fc","x":803,"y":483,"w":384,"h":96},{"src":"img/sky/sunset/cloud-6.webp?h=a6df6718","x":102,"y":507,"w":384,"h":96}],"cloudOp":1},"evening":{"bg":"img/sky/evening/bg.webp?h=e5421cdc","top":"#28294e","glow":{"src":"img/sky/evening/glow.webp?h=5f432658","op":1},"moon":{"src":"img/sky/evening/moon.webp?h=6770582c","w":96,"h":96},"stars":[{"src":"img/sky/evening/star-1.webp?h=db17f3c5","x":167,"y":169,"w":12,"h":12},{"src":"img/sky/evening/star-2.webp?h=b99a4034","x":276,"y":356,"w":12,"h":12},{"src":"img/sky/evening/star-3.webp?h=b99a4034","x":526,"y":185,"w":12,"h":12},{"src":"img/sky/evening/star-4.webp?h=b6308dbb","x":730,"y":112,"w":12,"h":12},{"src":"img/sky/evening/star-5.webp?h=b99a4034","x":995,"y":199,"w":12,"h":12},{"src":"img/sky/evening/star-6.webp?h=b99a4034","x":1104,"y":324,"w":12,"h":12},{"src":"img/sky/evening/star-7.webp?h=1938aedb","x":416,"y":450,"w":12,"h":12}],"clouds":[{"src":"img/sky/evening/cloud-1.webp?h=092f1bcd","x":21,"y":241,"w":384,"h":96},{"src":"img/sky/evening/cloud-2.webp?h=cb7532f7","x":777,"y":340,"w":384,"h":96},{"src":"img/sky/evening/cloud-3.webp?h=53439fea","x":76,"y":456,"w":384,"h":96},{"src":"img/sky/evening/cloud-4.webp?h=3dcaaade","x":937,"y":484,"w":384,"h":96}],"cloudOp":1},"night":{"bg":"img/sky/night/bg.webp?h=df86f9fe","top":"#0b0d2d","glow":{"src":"img/sky/night/glow.webp?h=6c19eca8","op":0.35},"moonGlow":{"src":"img/sky/night/moonglow.webp?h=558ba164","w":192,"h":192,"op":0.6},"moon":{"src":"img/sky/night/moon.webp?h=242c6a34","w":96,"h":96},"stars":[{"src":"img/sky/night/star-1.webp?h=61f2ff05","x":115,"y":157,"w":12,"h":12},{"src":"img/sky/night/star-2.webp?h=5e50db12","x":502,"y":318,"w":12,"h":12},{"src":"img/sky/night/star-3.webp?h=43dd2cea","x":799,"y":103,"w":12,"h":12},{"src":"img/sky/night/star-4.webp?h=2e10b662","x":1047,"y":172,"w":12,"h":12},{"src":"img/sky/night/star-5.webp?h=bd37d696","x":1197,"y":325,"w":12,"h":12}],"clouds":[{"src":"img/sky/night/cloud-1.webp?h=aabccb41","x":21,"y":241,"w":384,"h":96},{"src":"img/sky/night/cloud-2.webp?h=01644ab2","x":777,"y":340,"w":384,"h":96},{"src":"img/sky/night/cloud-3.webp?h=0ef1c067","x":76,"y":456,"w":384,"h":96},{"src":"img/sky/night/cloud-4.webp?h=15754011","x":937,"y":484,"w":384,"h":96}],"cloudOp":0.15}},"groundOffset":10,"groundBottom":"#413026","soilTop":622,"grass":{"src":"img/grass-sheet.webp?h=7206e22e","y":420,"h":154,"frames":24},"tent":{"day":"img/tent-day.webp?h=acbc801b","moon":"img/tent-moon.webp?h=ec4fe768","frames":12,"w":320,"h":256},"tent2":{"frames":12,"w":320,"h":256,"empty":{"day":"img/tent-2-empty-day.webp?h=ae5b3ac2","moon":"img/tent-2-empty-moon.webp?h=5b5ff0ea"},"occupied":{"day":"img/tent-2-occupied-day.webp?h=9f96f669","moon":"img/tent-2-occupied-moon.webp?h=2d5655f2"}},"guests":{"dodoring":{"walk":{"w":256,"h":256,"columns":4,"frames":12,"left":"img/guests/dodoring/walk-left.webp?h=0f18b757","right":"img/guests/dodoring/walk-right.webp?h=40e340b3"},"sideWalk":{"w":256,"h":256,"columns":4,"frames":12,"left":"img/guests/dodoring/side-left.webp?h=7cf2c925","right":"img/guests/dodoring/side-right.webp?h=b7f95a96"},"idle":{"w":256,"h":256,"columns":4,"frames":12,"src":"img/guests/dodoring/idle.webp?h=169b4be7"},"blink":{"w":256,"h":256,"columns":4,"frames":4,"src":"img/guests/dodoring/blink.webp?h=cd99a427"},"arrive":{"w":256,"h":256,"columns":3,"frames":6,"left":"img/guests/dodoring/arrive-left.webp?h=c6b3d4a7","right":"img/guests/dodoring/arrive-right.webp?h=5e91f437"},"depart":{"w":256,"h":256,"columns":3,"frames":6,"left":"img/guests/dodoring/depart-left.webp?h=bc5dfc92","right":"img/guests/dodoring/depart-right.webp?h=52a0a09e"},"front":{"w":256,"h":256,"columns":1,"frames":1,"src":"img/guests/dodoring/front.webp?h=98821f54"}},"bami":{"front":{"w":256,"h":256,"columns":1,"frames":1,"src":"img/guests/bami/front.webp?h=cd958a34"},"idle":{"w":256,"h":256,"columns":4,"frames":12,"src":"img/guests/bami/idle.webp?h=e146434d"},"blink":{"w":256,"h":256,"columns":4,"frames":4,"src":"img/guests/bami/blink.webp?h=0737f70d"},"walk":{"w":256,"h":256,"columns":4,"frames":12,"left":"img/guests/bami/walk-left.webp?h=0f3bddef","right":"img/guests/bami/walk-right.webp?h=ba365e4c"},"sideWalk":{"w":256,"h":256,"columns":4,"frames":12,"left":"img/guests/bami/side-left.webp?h=f7f1d142","right":"img/guests/bami/side-right.webp?h=cc8a649d"},"arrive":{"w":256,"h":256,"columns":3,"frames":6,"left":"img/guests/bami/arrive-left.webp?h=09cc5867","right":"img/guests/bami/arrive-right.webp?h=223ba2b3"},"depart":{"w":256,"h":256,"columns":3,"frames":6,"left":"img/guests/bami/depart-left.webp?h=98f9d0c2","right":"img/guests/bami/depart-right.webp?h=57106a02"}},"haeba":{"front":{"w":256,"h":256,"columns":1,"frames":1,"src":"img/guests/haeba/front.webp?h=f56b09be"},"idle":{"w":256,"h":256,"columns":4,"frames":12,"src":"img/guests/haeba/idle.webp?h=35eab986"},"blink":{"w":256,"h":256,"columns":4,"frames":4,"src":"img/guests/haeba/blink.webp?h=99256a5e"},"walk":{"w":256,"h":256,"columns":4,"frames":12,"left":"img/guests/haeba/walk-left.webp?h=b2e75d03","right":"img/guests/haeba/walk-right.webp?h=48581c99"},"sideWalk":{"w":256,"h":256,"columns":4,"frames":12,"left":"img/guests/haeba/side-left.webp?h=5d6b423e","right":"img/guests/haeba/side-right.webp?h=590c4624"},"arrive":{"w":256,"h":256,"columns":3,"frames":6,"left":"img/guests/haeba/arrive-left.webp?h=65ef0ed3","right":"img/guests/haeba/arrive-right.webp?h=b532286e"},"depart":{"w":256,"h":256,"columns":3,"frames":6,"left":"img/guests/haeba/depart-left.webp?h=f7df45bd","right":"img/guests/haeba/depart-right.webp?h=1c3e481f"}},"puru":{"front":{"w":256,"h":256,"columns":1,"frames":1,"src":"img/guests/puru/front.webp?h=06bc34dd"},"idle":{"w":256,"h":256,"columns":4,"frames":12,"src":"img/guests/puru/idle.webp?h=e64aa25b"},"blink":{"w":256,"h":256,"columns":4,"frames":4,"src":"img/guests/puru/blink.webp?h=87d0e2d9"},"walk":{"w":256,"h":256,"columns":4,"frames":12,"left":"img/guests/puru/walk-left.webp?h=58d0f25e","right":"img/guests/puru/walk-right.webp?h=38ee5e0d"},"sideWalk":{"w":256,"h":256,"columns":4,"frames":12,"left":"img/guests/puru/side-left.webp?h=60de9dc4","right":"img/guests/puru/side-right.webp?h=96faa6e6"},"arrive":{"w":256,"h":256,"columns":3,"frames":6,"left":"img/guests/puru/arrive-left.webp?h=a61393fc","right":"img/guests/puru/arrive-right.webp?h=23668a68"},"depart":{"w":256,"h":256,"columns":3,"frames":6,"left":"img/guests/puru/depart-left.webp?h=835f9ce9","right":"img/guests/puru/depart-right.webp?h=5c107c82"}},"dor":{"front":{"w":256,"h":256,"columns":1,"frames":1,"src":"img/guests/dor/front.webp?h=0e04fede"},"idle":{"w":256,"h":256,"columns":4,"frames":12,"src":"img/guests/dor/idle.webp?h=724e735d"},"blink":{"w":256,"h":256,"columns":4,"frames":4,"src":"img/guests/dor/blink.webp?h=4bb552f8"},"walk":{"w":256,"h":256,"columns":4,"frames":12,"left":"img/guests/dor/walk-left.webp?h=134e3034","right":"img/guests/dor/walk-right.webp?h=22aaf5ad"},"sideWalk":{"w":256,"h":256,"columns":4,"frames":12,"left":"img/guests/dor/side-left.webp?h=26643953","right":"img/guests/dor/side-right.webp?h=746e2f2e"},"arrive":{"w":256,"h":256,"columns":3,"frames":6,"left":"img/guests/dor/arrive-left.webp?h=dcf83fc6","right":"img/guests/dor/arrive-right.webp?h=9192b86f"},"depart":{"w":256,"h":256,"columns":3,"frames":6,"left":"img/guests/dor/depart-left.webp?h=32a9e616","right":"img/guests/dor/depart-right.webp?h=6f59e2d2"}},"gangdam":{"front":{"w":256,"h":256,"columns":1,"frames":1,"src":"img/guests/gangdam/front.webp?h=6edf9c1d"},"idle":{"w":256,"h":256,"columns":4,"frames":12,"src":"img/guests/gangdam/idle.webp?h=d691520c"},"blink":{"w":256,"h":256,"columns":4,"frames":4,"src":"img/guests/gangdam/blink.webp?h=b13ea587"},"walk":{"w":256,"h":256,"columns":4,"frames":12,"left":"img/guests/gangdam/walk-left.webp?h=834b753b","right":"img/guests/gangdam/walk-right.webp?h=a0fe993a"},"sideWalk":{"w":256,"h":256,"columns":4,"frames":12,"left":"img/guests/gangdam/side-left.webp?h=1e8ce4d9","right":"img/guests/gangdam/side-right.webp?h=a7efb158"},"arrive":{"w":256,"h":256,"columns":3,"frames":6,"left":"img/guests/gangdam/arrive-left.webp?h=d6058dd8","right":"img/guests/gangdam/arrive-right.webp?h=03847568"},"depart":{"w":256,"h":256,"columns":3,"frames":6,"left":"img/guests/gangdam/depart-left.webp?h=6bc4cf85","right":"img/guests/gangdam/depart-right.webp?h=e0c2a9da"}},"namuna":{"front":{"w":256,"h":256,"columns":1,"frames":1,"src":"img/guests/namuna/front.webp?h=88fcee39"},"idle":{"w":256,"h":256,"columns":4,"frames":12,"src":"img/guests/namuna/idle.webp?h=b0db76d5"},"blink":{"w":256,"h":256,"columns":4,"frames":4,"src":"img/guests/namuna/blink.webp?h=f4487204"},"walk":{"w":256,"h":256,"columns":4,"frames":12,"left":"img/guests/namuna/walk-left.webp?h=8c8bcdc9","right":"img/guests/namuna/walk-right.webp?h=ca5d3e2f"},"sideWalk":{"w":256,"h":256,"columns":4,"frames":12,"left":"img/guests/namuna/side-left.webp?h=c9893204","right":"img/guests/namuna/side-right.webp?h=eb79c8cf"},"arrive":{"w":256,"h":256,"columns":3,"frames":6,"left":"img/guests/namuna/arrive-left.webp?h=2f92a808","right":"img/guests/namuna/arrive-right.webp?h=f5762dcc"},"depart":{"w":256,"h":256,"columns":3,"frames":6,"left":"img/guests/namuna/depart-left.webp?h=ee625dda","right":"img/guests/namuna/depart-right.webp?h=27ecaba3"},"portrait":{"w":256,"h":256,"columns":1,"frames":1,"src":"img/guests/namuna/portrait.webp?h=48eb77a3"}},"dodoring-2":{"front":{"w":256,"h":256,"columns":1,"frames":1,"src":"img/guests/dodoring-2/front.webp?h=143c1526"},"idle":{"w":256,"h":256,"columns":4,"frames":12,"src":"img/guests/dodoring-2/idle.webp?h=dccbc25a"},"blink":{"w":256,"h":256,"columns":4,"frames":4,"src":"img/guests/dodoring-2/blink.webp?h=44e68054"},"walk":{"w":256,"h":256,"columns":4,"frames":12,"left":"img/guests/dodoring-2/walk-left.webp?h=91d5dc27","right":"img/guests/dodoring-2/walk-right.webp?h=11f12d73"},"sideWalk":{"w":256,"h":256,"columns":4,"frames":12,"left":"img/guests/dodoring-2/side-left.webp?h=7da90b8d","right":"img/guests/dodoring-2/side-right.webp?h=cca6b6aa"},"arrive":{"w":256,"h":256,"columns":3,"frames":6,"left":"img/guests/dodoring-2/arrive-left.webp?h=be0c561b","right":"img/guests/dodoring-2/arrive-right.webp?h=a05ed982"},"depart":{"w":256,"h":256,"columns":3,"frames":6,"left":"img/guests/dodoring-2/depart-left.webp?h=8e1450f2","right":"img/guests/dodoring-2/depart-right.webp?h=1e1e40a4"},"walkFront":{"w":256,"h":256,"columns":4,"frames":12,"src":"img/guests/dodoring-2/walk-front.webp?h=69002647"},"walkBack":{"w":256,"h":256,"columns":4,"frames":12,"src":"img/guests/dodoring-2/walk-back.webp?h=ad0c1da4"},"lookAround":{"w":256,"h":256,"columns":4,"frames":12,"src":"img/guests/dodoring-2/look-around.webp?h=95166537"},"turn":{"w":256,"h":256,"columns":4,"frames":4,"left":"img/guests/dodoring-2/turn-left.webp?h=2b74bb8e","right":"img/guests/dodoring-2/turn-right.webp?h=653ab8de"},"soakBlink":{"w":256,"h":256,"columns":4,"frames":4,"src":"img/guests/dodoring-2/soak-blink.webp?h=41489022"}},"jinuk":{"front":{"w":256,"h":256,"columns":1,"frames":1,"src":"img/guests/jinuk/front.webp?h=633ad3c1"},"idle":{"w":256,"h":256,"columns":4,"frames":12,"src":"img/guests/jinuk/idle.webp?h=8ffef67f"},"blink":{"w":256,"h":256,"columns":4,"frames":4,"src":"img/guests/jinuk/blink.webp?h=61c97f0f"},"walk":{"w":256,"h":256,"columns":4,"frames":12,"left":"img/guests/jinuk/walk-left.webp?h=2eb236c1","right":"img/guests/jinuk/walk-right.webp?h=b70df48f"},"sideWalk":{"w":256,"h":256,"columns":4,"frames":12,"left":"img/guests/jinuk/side-left.webp?h=51409d14","right":"img/guests/jinuk/side-right.webp?h=d6afcb18"},"arrive":{"w":256,"h":256,"columns":3,"frames":6,"left":"img/guests/jinuk/arrive-left.webp?h=6ca0804d","right":"img/guests/jinuk/arrive-right.webp?h=8a982715"},"depart":{"w":256,"h":256,"columns":3,"frames":6,"left":"img/guests/jinuk/depart-left.webp?h=e406cd00","right":"img/guests/jinuk/depart-right.webp?h=929b28c9"},"portrait":{"w":256,"h":256,"columns":1,"frames":1,"src":"img/guests/jinuk/portrait.webp?h=5f2d7c07"},"walkFront":{"w":256,"h":256,"columns":4,"frames":12,"src":"img/guests/jinuk/walk-front.webp?h=f858c7ae"},"walkBack":{"w":256,"h":256,"columns":4,"frames":12,"src":"img/guests/jinuk/walk-back.webp?h=ad7a8137"},"lookAround":{"w":256,"h":256,"columns":4,"frames":12,"src":"img/guests/jinuk/look-around.webp?h=c65abc67"},"turn":{"w":256,"h":256,"columns":4,"frames":4,"left":"img/guests/jinuk/turn-left.webp?h=048e1726","right":"img/guests/jinuk/turn-right.webp?h=35bbb198"}}},"hotSpring":{"src":"img/hot-spring/level1-hot-spring.webp?h=e1470498","level2":{"src":"img/hot-spring/stone-steps.webp?h=5f1e1e00","sheet":"img/hot-spring/stone-steps-flow.webp?h=088042a9"},"guests":{"bami":{"src":"img/hot-spring/soak-bami.webp?h=d87ed581","columns":4,"frames":12},"dodoring-2":{"src":"img/hot-spring/soak-dodoring-2.webp?h=0ca00fe8","columns":4,"frames":12},"dodoring":{"src":"img/hot-spring/soak-dodoring.webp?h=82224a8f","columns":4,"frames":12},"dor":{"src":"img/hot-spring/soak-dor.webp?h=4766ec36","columns":4,"frames":12},"haeba":{"src":"img/hot-spring/soak-haeba.webp?h=831d547b","columns":4,"frames":12},"jinuk":{"src":"img/hot-spring/soak-jinuk.webp?h=bbd624aa","columns":4,"frames":12},"namuna":{"src":"img/hot-spring/soak-namuna.webp?h=70193c23","columns":4,"frames":12},"puru":{"src":"img/hot-spring/soak-puru.webp?h=2687de46","columns":4,"frames":12}}},"inn3":{"w":320,"h":256,"doorX":147,"frames":12,"empty":{"day":"img/tent-3-empty-day.webp?h=602269b7","moon":"img/tent-3-empty-moon.webp?h=778a24d2"},"occupied":{"day":"img/tent-3-occupied-day.webp?h=9574598b","moon":"img/tent-3-occupied-moon.webp?h=674c2a0b"}},"inn4":{"w":320,"h":256,"doorX":156,"frames":12,"empty":{"day":"img/tent-4-empty-day.webp?h=e9efc4e7","moon":"img/tent-4-empty-moon.webp?h=a36ee386"},"occupied":{"day":"img/tent-4-occupied-day.webp?h=c2ce36a7","moon":"img/tent-4-occupied-moon.webp?h=af927f2a"}}};
+const WORLD={"phases":{"dawn":{"bg":"img/sky/dawn/bg.webp?h=bd87ecd8","top":"#10172e","moon":{"src":"img/sky/dawn/moon.webp?h=33686ccb","w":96,"h":96},"stars":[{"src":"img/sky/dawn/star-1.webp?h=b79f9617","x":167,"y":169,"w":12,"h":12},{"src":"img/sky/dawn/star-2.webp?h=16dafc7c","x":276,"y":356,"w":12,"h":12},{"src":"img/sky/dawn/star-3.webp?h=16dafc7c","x":526,"y":185,"w":12,"h":12},{"src":"img/sky/dawn/star-4.webp?h=c5168399","x":730,"y":112,"w":12,"h":12},{"src":"img/sky/dawn/star-5.webp?h=71619cba","x":995,"y":199,"w":12,"h":12},{"src":"img/sky/dawn/star-6.webp?h=71619cba","x":1104,"y":324,"w":12,"h":12},{"src":"img/sky/dawn/star-7.webp?h=13ce5b4c","x":416,"y":450,"w":12,"h":12},{"src":"img/sky/dawn/star-8.webp?h=3fcc593c","x":1229,"y":246,"w":12,"h":12},{"src":"img/sky/dawn/star-9.webp?h=314dbc46","x":599,"y":379,"w":12,"h":12},{"src":"img/sky/dawn/star-10.webp?h=ab0cac79","x":850,"y":214,"w":12,"h":12},{"src":"img/sky/dawn/star-11.webp?h=71619cba","x":438,"y":128,"w":12,"h":12},{"src":"img/sky/dawn/star-12.webp?h=71619cba","x":90,"y":315,"w":12,"h":12},{"src":"img/sky/dawn/star-13.webp?h=30349fd4","x":896,"y":450,"w":12,"h":12},{"src":"img/sky/dawn/star-14.webp?h=16dafc7c","x":712,"y":293,"w":12,"h":12},{"src":"img/sky/dawn/star-15.webp?h=71619cba","x":1147,"y":120,"w":12,"h":12}],"clouds":[{"src":"img/sky/dawn/cloud-1.webp?h=75b9e77f","x":74,"y":286,"w":352,"h":48},{"src":"img/sky/dawn/cloud-2.webp?h=b701f431","x":871,"y":483,"w":352,"h":48},{"src":"img/sky/dawn/cloud-3.webp?h=23bdf67b","x":48,"y":509,"w":352,"h":48},{"src":"img/sky/dawn/cloud-4.webp?h=40c81a0d","x":337,"y":543,"w":352,"h":48}],"cloudOp":1},"daybreak":{"bg":"img/sky/daybreak/bg.webp?h=445e27c5","top":"#64799f","glow":{"src":"img/sky/daybreak/glow.webp?h=653dcc90","op":1},"sun":{"src":"img/sky/daybreak/sun.webp?h=19b24a57","w":96,"h":96},"stars":[],"clouds":[{"src":"img/sky/daybreak/cloud-1.webp?h=5f51109b","x":73,"y":152,"w":384,"h":64},{"src":"img/sky/daybreak/cloud-2.webp?h=68c750dc","x":742,"y":196,"w":384,"h":64},{"src":"img/sky/daybreak/cloud-3.webp?h=6f80fc4a","x":33,"y":501,"w":384,"h":64},{"src":"img/sky/daybreak/cloud-4.webp?h=2b892d21","x":136,"y":523,"w":384,"h":64},{"src":"img/sky/daybreak/cloud-5.webp?h=53b0aed1","x":741,"y":466,"w":384,"h":64},{"src":"img/sky/daybreak/cloud-6.webp?h=e8dc5177","x":991,"y":493,"w":384,"h":64}],"cloudOp":1},"morning":{"bg":"img/sky/morning/bg.webp?h=190a179c","top":"#67a9d1","glow":{"src":"img/sky/morning/glow.webp?h=4a68e90e","op":1},"sun":{"src":"img/sky/morning/sun.webp?h=f83dc7ae","w":96,"h":96},"stars":[],"clouds":[{"src":"img/sky/morning/cloud-1.webp?h=4c82307e","x":91,"y":80,"w":384,"h":96},{"src":"img/sky/morning/cloud-2.webp?h=04089ad9","x":-37,"y":391,"w":384,"h":96},{"src":"img/sky/morning/cloud-3.webp?h=bca56c92","x":688,"y":161,"w":384,"h":96},{"src":"img/sky/morning/cloud-4.webp?h=d0a42bde","x":939,"y":317,"w":384,"h":96},{"src":"img/sky/morning/cloud-5.webp?h=94240e3e","x":425,"y":456,"w":384,"h":96}],"cloudOp":1},"noon":{"bg":"img/sky/noon/bg.webp?h=11c05dc3","top":"#397fb7","glow":{"src":"img/sky/noon/glow.webp?h=2e95a898","op":1},"sun":{"src":"img/sky/noon/sun.webp?h=05852644","w":96,"h":96},"stars":[],"clouds":[{"src":"img/sky/noon/cloud-1.webp?h=53b3dbce","x":6,"y":207,"w":384,"h":160},{"src":"img/sky/noon/cloud-2.webp?h=c76dc39b","x":92,"y":295,"w":384,"h":96},{"src":"img/sky/noon/cloud-3.webp?h=44a68a7a","x":377,"y":55,"w":384,"h":96},{"src":"img/sky/noon/cloud-4.webp?h=81712edb","x":866,"y":298,"w":384,"h":136},{"src":"img/sky/noon/cloud-5.webp?h=184b16c7","x":669,"y":448,"w":384,"h":96}],"cloudOp":1},"sunset":{"bg":"img/sky/sunset/bg.webp?h=276aa40d","top":"#534e87","glow":{"src":"img/sky/sunset/glow.webp?h=3e9de4c0","op":1},"afterglow":{"src":"img/sky/sunset/afterglow.webp?h=f11c8ca4","op":1},"sun":{"src":"img/sky/sunset/sun.webp?h=5d36d14f","w":96,"h":96},"stars":[],"clouds":[{"src":"img/sky/sunset/cloud-1.webp?h=5f814d24","x":72,"y":107,"w":384,"h":96},{"src":"img/sky/sunset/cloud-2.webp?h=db51b742","x":15,"y":264,"w":496,"h":96},{"src":"img/sky/sunset/cloud-3.webp?h=9563e048","x":257,"y":326,"w":384,"h":96},{"src":"img/sky/sunset/cloud-4.webp?h=5a1ac654","x":778,"y":146,"w":384,"h":96},{"src":"img/sky/sunset/cloud-5.webp?h=fbf2d5fc","x":803,"y":483,"w":384,"h":96},{"src":"img/sky/sunset/cloud-6.webp?h=a6df6718","x":102,"y":507,"w":384,"h":96}],"cloudOp":1},"evening":{"bg":"img/sky/evening/bg.webp?h=e5421cdc","top":"#28294e","glow":{"src":"img/sky/evening/glow.webp?h=5f432658","op":1},"moon":{"src":"img/sky/evening/moon.webp?h=6770582c","w":96,"h":96},"stars":[{"src":"img/sky/evening/star-1.webp?h=db17f3c5","x":167,"y":169,"w":12,"h":12},{"src":"img/sky/evening/star-2.webp?h=b99a4034","x":276,"y":356,"w":12,"h":12},{"src":"img/sky/evening/star-3.webp?h=b99a4034","x":526,"y":185,"w":12,"h":12},{"src":"img/sky/evening/star-4.webp?h=b6308dbb","x":730,"y":112,"w":12,"h":12},{"src":"img/sky/evening/star-5.webp?h=b99a4034","x":995,"y":199,"w":12,"h":12},{"src":"img/sky/evening/star-6.webp?h=b99a4034","x":1104,"y":324,"w":12,"h":12},{"src":"img/sky/evening/star-7.webp?h=1938aedb","x":416,"y":450,"w":12,"h":12}],"clouds":[{"src":"img/sky/evening/cloud-1.webp?h=092f1bcd","x":21,"y":241,"w":384,"h":96},{"src":"img/sky/evening/cloud-2.webp?h=cb7532f7","x":777,"y":340,"w":384,"h":96},{"src":"img/sky/evening/cloud-3.webp?h=53439fea","x":76,"y":456,"w":384,"h":96},{"src":"img/sky/evening/cloud-4.webp?h=3dcaaade","x":937,"y":484,"w":384,"h":96}],"cloudOp":1},"night":{"bg":"img/sky/night/bg.webp?h=df86f9fe","top":"#0b0d2d","glow":{"src":"img/sky/night/glow.webp?h=6c19eca8","op":0.35},"moonGlow":{"src":"img/sky/night/moonglow.webp?h=558ba164","w":192,"h":192,"op":0.6},"moon":{"src":"img/sky/night/moon.webp?h=242c6a34","w":96,"h":96},"stars":[{"src":"img/sky/night/star-1.webp?h=61f2ff05","x":115,"y":157,"w":12,"h":12},{"src":"img/sky/night/star-2.webp?h=5e50db12","x":502,"y":318,"w":12,"h":12},{"src":"img/sky/night/star-3.webp?h=43dd2cea","x":799,"y":103,"w":12,"h":12},{"src":"img/sky/night/star-4.webp?h=2e10b662","x":1047,"y":172,"w":12,"h":12},{"src":"img/sky/night/star-5.webp?h=bd37d696","x":1197,"y":325,"w":12,"h":12}],"clouds":[{"src":"img/sky/night/cloud-1.webp?h=aabccb41","x":21,"y":241,"w":384,"h":96},{"src":"img/sky/night/cloud-2.webp?h=01644ab2","x":777,"y":340,"w":384,"h":96},{"src":"img/sky/night/cloud-3.webp?h=0ef1c067","x":76,"y":456,"w":384,"h":96},{"src":"img/sky/night/cloud-4.webp?h=15754011","x":937,"y":484,"w":384,"h":96}],"cloudOp":0.15}},"groundOffset":10,"groundBottom":"#413026","soilTop":622,"grass":{"src":"img/grass-sheet.webp?h=7206e22e","y":420,"h":154,"frames":24},"tent":{"day":"img/tent-day.webp?h=acbc801b","moon":"img/tent-moon.webp?h=ec4fe768","frames":12,"w":320,"h":256},"tent2":{"frames":12,"w":320,"h":256,"empty":{"day":"img/tent-2-empty-day.webp?h=ae5b3ac2","moon":"img/tent-2-empty-moon.webp?h=5b5ff0ea"},"occupied":{"day":"img/tent-2-occupied-day.webp?h=9f96f669","moon":"img/tent-2-occupied-moon.webp?h=2d5655f2"}},"guests":{"dodoring":{"walk":{"w":256,"h":256,"columns":4,"frames":12,"left":"img/guests/dodoring/walk-left.webp?h=0f18b757","right":"img/guests/dodoring/walk-right.webp?h=40e340b3"},"sideWalk":{"w":256,"h":256,"columns":4,"frames":12,"left":"img/guests/dodoring/side-left.webp?h=7cf2c925","right":"img/guests/dodoring/side-right.webp?h=b7f95a96"},"idle":{"w":256,"h":256,"columns":4,"frames":12,"src":"img/guests/dodoring/idle.webp?h=169b4be7"},"blink":{"w":256,"h":256,"columns":4,"frames":4,"src":"img/guests/dodoring/blink.webp?h=cd99a427"},"arrive":{"w":256,"h":256,"columns":3,"frames":6,"left":"img/guests/dodoring/arrive-left.webp?h=c6b3d4a7","right":"img/guests/dodoring/arrive-right.webp?h=5e91f437"},"depart":{"w":256,"h":256,"columns":3,"frames":6,"left":"img/guests/dodoring/depart-left.webp?h=bc5dfc92","right":"img/guests/dodoring/depart-right.webp?h=52a0a09e"},"front":{"w":256,"h":256,"columns":1,"frames":1,"src":"img/guests/dodoring/front.webp?h=98821f54"}},"bami":{"front":{"w":256,"h":256,"columns":1,"frames":1,"src":"img/guests/bami/front.webp?h=cd958a34"},"idle":{"w":256,"h":256,"columns":4,"frames":12,"src":"img/guests/bami/idle.webp?h=e146434d"},"blink":{"w":256,"h":256,"columns":4,"frames":4,"src":"img/guests/bami/blink.webp?h=0737f70d"},"walk":{"w":256,"h":256,"columns":4,"frames":12,"left":"img/guests/bami/walk-left.webp?h=0f3bddef","right":"img/guests/bami/walk-right.webp?h=ba365e4c"},"sideWalk":{"w":256,"h":256,"columns":4,"frames":12,"left":"img/guests/bami/side-left.webp?h=f7f1d142","right":"img/guests/bami/side-right.webp?h=cc8a649d"},"arrive":{"w":256,"h":256,"columns":3,"frames":6,"left":"img/guests/bami/arrive-left.webp?h=09cc5867","right":"img/guests/bami/arrive-right.webp?h=223ba2b3"},"depart":{"w":256,"h":256,"columns":3,"frames":6,"left":"img/guests/bami/depart-left.webp?h=98f9d0c2","right":"img/guests/bami/depart-right.webp?h=57106a02"}},"haeba":{"front":{"w":256,"h":256,"columns":1,"frames":1,"src":"img/guests/haeba/front.webp?h=f56b09be"},"idle":{"w":256,"h":256,"columns":4,"frames":12,"src":"img/guests/haeba/idle.webp?h=35eab986"},"blink":{"w":256,"h":256,"columns":4,"frames":4,"src":"img/guests/haeba/blink.webp?h=99256a5e"},"walk":{"w":256,"h":256,"columns":4,"frames":12,"left":"img/guests/haeba/walk-left.webp?h=b2e75d03","right":"img/guests/haeba/walk-right.webp?h=48581c99"},"sideWalk":{"w":256,"h":256,"columns":4,"frames":12,"left":"img/guests/haeba/side-left.webp?h=5d6b423e","right":"img/guests/haeba/side-right.webp?h=590c4624"},"arrive":{"w":256,"h":256,"columns":3,"frames":6,"left":"img/guests/haeba/arrive-left.webp?h=65ef0ed3","right":"img/guests/haeba/arrive-right.webp?h=b532286e"},"depart":{"w":256,"h":256,"columns":3,"frames":6,"left":"img/guests/haeba/depart-left.webp?h=f7df45bd","right":"img/guests/haeba/depart-right.webp?h=1c3e481f"}},"puru":{"front":{"w":256,"h":256,"columns":1,"frames":1,"src":"img/guests/puru/front.webp?h=06bc34dd"},"idle":{"w":256,"h":256,"columns":4,"frames":12,"src":"img/guests/puru/idle.webp?h=e64aa25b"},"blink":{"w":256,"h":256,"columns":4,"frames":4,"src":"img/guests/puru/blink.webp?h=87d0e2d9"},"walk":{"w":256,"h":256,"columns":4,"frames":12,"left":"img/guests/puru/walk-left.webp?h=58d0f25e","right":"img/guests/puru/walk-right.webp?h=38ee5e0d"},"sideWalk":{"w":256,"h":256,"columns":4,"frames":12,"left":"img/guests/puru/side-left.webp?h=60de9dc4","right":"img/guests/puru/side-right.webp?h=96faa6e6"},"arrive":{"w":256,"h":256,"columns":3,"frames":6,"left":"img/guests/puru/arrive-left.webp?h=a61393fc","right":"img/guests/puru/arrive-right.webp?h=23668a68"},"depart":{"w":256,"h":256,"columns":3,"frames":6,"left":"img/guests/puru/depart-left.webp?h=835f9ce9","right":"img/guests/puru/depart-right.webp?h=5c107c82"}},"dor":{"front":{"w":256,"h":256,"columns":1,"frames":1,"src":"img/guests/dor/front.webp?h=0e04fede"},"idle":{"w":256,"h":256,"columns":4,"frames":12,"src":"img/guests/dor/idle.webp?h=724e735d"},"blink":{"w":256,"h":256,"columns":4,"frames":4,"src":"img/guests/dor/blink.webp?h=4bb552f8"},"walk":{"w":256,"h":256,"columns":4,"frames":12,"left":"img/guests/dor/walk-left.webp?h=134e3034","right":"img/guests/dor/walk-right.webp?h=22aaf5ad"},"sideWalk":{"w":256,"h":256,"columns":4,"frames":12,"left":"img/guests/dor/side-left.webp?h=26643953","right":"img/guests/dor/side-right.webp?h=746e2f2e"},"arrive":{"w":256,"h":256,"columns":3,"frames":6,"left":"img/guests/dor/arrive-left.webp?h=dcf83fc6","right":"img/guests/dor/arrive-right.webp?h=9192b86f"},"depart":{"w":256,"h":256,"columns":3,"frames":6,"left":"img/guests/dor/depart-left.webp?h=32a9e616","right":"img/guests/dor/depart-right.webp?h=6f59e2d2"}},"gangdam":{"front":{"w":256,"h":256,"columns":1,"frames":1,"src":"img/guests/gangdam/front.webp?h=6edf9c1d"},"idle":{"w":256,"h":256,"columns":4,"frames":12,"src":"img/guests/gangdam/idle.webp?h=d691520c"},"blink":{"w":256,"h":256,"columns":4,"frames":4,"src":"img/guests/gangdam/blink.webp?h=b13ea587"},"walk":{"w":256,"h":256,"columns":4,"frames":12,"left":"img/guests/gangdam/walk-left.webp?h=834b753b","right":"img/guests/gangdam/walk-right.webp?h=a0fe993a"},"sideWalk":{"w":256,"h":256,"columns":4,"frames":12,"left":"img/guests/gangdam/side-left.webp?h=1e8ce4d9","right":"img/guests/gangdam/side-right.webp?h=a7efb158"},"arrive":{"w":256,"h":256,"columns":3,"frames":6,"left":"img/guests/gangdam/arrive-left.webp?h=d6058dd8","right":"img/guests/gangdam/arrive-right.webp?h=03847568"},"depart":{"w":256,"h":256,"columns":3,"frames":6,"left":"img/guests/gangdam/depart-left.webp?h=6bc4cf85","right":"img/guests/gangdam/depart-right.webp?h=e0c2a9da"}},"namuna":{"front":{"w":256,"h":256,"columns":1,"frames":1,"src":"img/guests/namuna/front.webp?h=88fcee39"},"idle":{"w":256,"h":256,"columns":4,"frames":12,"src":"img/guests/namuna/idle.webp?h=b0db76d5"},"blink":{"w":256,"h":256,"columns":4,"frames":4,"src":"img/guests/namuna/blink.webp?h=f4487204"},"walk":{"w":256,"h":256,"columns":4,"frames":12,"left":"img/guests/namuna/walk-left.webp?h=8c8bcdc9","right":"img/guests/namuna/walk-right.webp?h=ca5d3e2f"},"sideWalk":{"w":256,"h":256,"columns":4,"frames":12,"left":"img/guests/namuna/side-left.webp?h=c9893204","right":"img/guests/namuna/side-right.webp?h=eb79c8cf"},"arrive":{"w":256,"h":256,"columns":3,"frames":6,"left":"img/guests/namuna/arrive-left.webp?h=2f92a808","right":"img/guests/namuna/arrive-right.webp?h=f5762dcc"},"depart":{"w":256,"h":256,"columns":3,"frames":6,"left":"img/guests/namuna/depart-left.webp?h=ee625dda","right":"img/guests/namuna/depart-right.webp?h=27ecaba3"},"portrait":{"w":256,"h":256,"columns":1,"frames":1,"src":"img/guests/namuna/portrait.webp?h=48eb77a3"}},"dodoring-2":{"front":{"w":256,"h":256,"columns":1,"frames":1,"src":"img/guests/dodoring-2/front.webp?h=143c1526"},"idle":{"w":256,"h":256,"columns":4,"frames":12,"src":"img/guests/dodoring-2/idle.webp?h=dccbc25a"},"blink":{"w":256,"h":256,"columns":4,"frames":4,"src":"img/guests/dodoring-2/blink.webp?h=44e68054"},"walk":{"w":256,"h":256,"columns":4,"frames":12,"left":"img/guests/dodoring-2/walk-left.webp?h=91d5dc27","right":"img/guests/dodoring-2/walk-right.webp?h=11f12d73"},"sideWalk":{"w":256,"h":256,"columns":4,"frames":12,"left":"img/guests/dodoring-2/side-left.webp?h=7da90b8d","right":"img/guests/dodoring-2/side-right.webp?h=cca6b6aa"},"arrive":{"w":256,"h":256,"columns":3,"frames":6,"left":"img/guests/dodoring-2/arrive-left.webp?h=be0c561b","right":"img/guests/dodoring-2/arrive-right.webp?h=a05ed982"},"depart":{"w":256,"h":256,"columns":3,"frames":6,"left":"img/guests/dodoring-2/depart-left.webp?h=8e1450f2","right":"img/guests/dodoring-2/depart-right.webp?h=1e1e40a4"},"walkFront":{"w":256,"h":256,"columns":4,"frames":12,"src":"img/guests/dodoring-2/walk-front.webp?h=69002647"},"walkBack":{"w":256,"h":256,"columns":4,"frames":12,"src":"img/guests/dodoring-2/walk-back.webp?h=ad0c1da4"},"lookAround":{"w":256,"h":256,"columns":4,"frames":12,"src":"img/guests/dodoring-2/look-around.webp?h=95166537"},"turn":{"w":256,"h":256,"columns":4,"frames":4,"left":"img/guests/dodoring-2/turn-left.webp?h=2b74bb8e","right":"img/guests/dodoring-2/turn-right.webp?h=653ab8de"},"soakBlink":{"w":256,"h":256,"columns":4,"frames":4,"src":"img/guests/dodoring-2/soak-blink.webp?h=41489022"}},"jinuk":{"front":{"w":256,"h":256,"columns":1,"frames":1,"src":"img/guests/jinuk/front.webp?h=633ad3c1"},"idle":{"w":256,"h":256,"columns":4,"frames":12,"src":"img/guests/jinuk/idle.webp?h=8ffef67f"},"blink":{"w":256,"h":256,"columns":4,"frames":4,"src":"img/guests/jinuk/blink.webp?h=61c97f0f"},"walk":{"w":256,"h":256,"columns":4,"frames":12,"left":"img/guests/jinuk/walk-left.webp?h=2eb236c1","right":"img/guests/jinuk/walk-right.webp?h=b70df48f"},"sideWalk":{"w":256,"h":256,"columns":4,"frames":12,"left":"img/guests/jinuk/side-left.webp?h=51409d14","right":"img/guests/jinuk/side-right.webp?h=d6afcb18"},"arrive":{"w":256,"h":256,"columns":3,"frames":6,"left":"img/guests/jinuk/arrive-left.webp?h=6ca0804d","right":"img/guests/jinuk/arrive-right.webp?h=8a982715"},"depart":{"w":256,"h":256,"columns":3,"frames":6,"left":"img/guests/jinuk/depart-left.webp?h=e406cd00","right":"img/guests/jinuk/depart-right.webp?h=929b28c9"},"portrait":{"w":256,"h":256,"columns":1,"frames":1,"src":"img/guests/jinuk/portrait.webp?h=5f2d7c07"},"walkFront":{"w":256,"h":256,"columns":4,"frames":12,"src":"img/guests/jinuk/walk-front.webp?h=f858c7ae"},"walkBack":{"w":256,"h":256,"columns":4,"frames":12,"src":"img/guests/jinuk/walk-back.webp?h=ad7a8137"},"lookAround":{"w":256,"h":256,"columns":4,"frames":12,"src":"img/guests/jinuk/look-around.webp?h=c65abc67"},"turn":{"w":256,"h":256,"columns":4,"frames":4,"left":"img/guests/jinuk/turn-left.webp?h=048e1726","right":"img/guests/jinuk/turn-right.webp?h=35bbb198"}},"bosong":{"front":{"w":256,"h":256,"columns":1,"frames":1,"src":"img/guests/bosong/front.webp?h=471f2756"},"idle":{"w":256,"h":256,"columns":4,"frames":12,"src":"img/guests/bosong/idle.webp?h=bf46cc26"},"blink":{"w":256,"h":256,"columns":4,"frames":4,"src":"img/guests/bosong/blink.webp?h=abc87309"},"walk":{"w":256,"h":256,"columns":4,"frames":12,"left":"img/guests/bosong/walk-left.webp?h=ad32acc3","right":"img/guests/bosong/walk-right.webp?h=5b2f2aff"},"sideWalk":{"w":256,"h":256,"columns":4,"frames":12,"left":"img/guests/bosong/side-left.webp?h=d71b1416","right":"img/guests/bosong/side-right.webp?h=ccf4a660"},"arrive":{"w":256,"h":256,"columns":3,"frames":6,"left":"img/guests/bosong/arrive-left.webp?h=eddcbf34","right":"img/guests/bosong/arrive-right.webp?h=7d98ca33"},"depart":{"w":256,"h":256,"columns":3,"frames":6,"left":"img/guests/bosong/depart-left.webp?h=38af0cc8","right":"img/guests/bosong/depart-right.webp?h=d963b34e"},"portrait":{"w":256,"h":256,"columns":1,"frames":1,"src":"img/guests/bosong/portrait.webp?h=c1384693"},"walkFront":{"w":256,"h":256,"columns":4,"frames":12,"src":"img/guests/bosong/walk-front.webp?h=8bde870b"},"walkBack":{"w":256,"h":256,"columns":4,"frames":12,"src":"img/guests/bosong/walk-back.webp?h=63d90f47"},"lookAround":{"w":256,"h":256,"columns":4,"frames":12,"src":"img/guests/bosong/look-around.webp?h=1e6bcab2"},"turn":{"w":256,"h":256,"columns":4,"frames":4,"left":"img/guests/bosong/turn-left.webp?h=622da445","right":"img/guests/bosong/turn-right.webp?h=f84e8982"}}},"hotSpring":{"src":"img/hot-spring/level1-hot-spring.webp?h=e1470498","level2":{"src":"img/hot-spring/stone-steps.webp?h=5f1e1e00","sheet":"img/hot-spring/stone-steps-flow.webp?h=088042a9"},"guests":{"bami":{"src":"img/hot-spring/soak-bami.webp?h=d87ed581","columns":4,"frames":12},"bosong":{"src":"img/hot-spring/soak-bosong.webp?h=86aadc2b","columns":4,"frames":12},"dodoring-2":{"src":"img/hot-spring/soak-dodoring-2.webp?h=0ca00fe8","columns":4,"frames":12},"dodoring":{"src":"img/hot-spring/soak-dodoring.webp?h=82224a8f","columns":4,"frames":12},"dor":{"src":"img/hot-spring/soak-dor.webp?h=4766ec36","columns":4,"frames":12},"haeba":{"src":"img/hot-spring/soak-haeba.webp?h=831d547b","columns":4,"frames":12},"jinuk":{"src":"img/hot-spring/soak-jinuk.webp?h=bbd624aa","columns":4,"frames":12},"namuna":{"src":"img/hot-spring/soak-namuna.webp?h=70193c23","columns":4,"frames":12},"puru":{"src":"img/hot-spring/soak-puru.webp?h=2687de46","columns":4,"frames":12}}},"inn3":{"w":320,"h":256,"doorX":147,"frames":12,"empty":{"day":"img/tent-3-empty-day.webp?h=602269b7","moon":"img/tent-3-empty-moon.webp?h=778a24d2"},"occupied":{"day":"img/tent-3-occupied-day.webp?h=9574598b","moon":"img/tent-3-occupied-moon.webp?h=674c2a0b"}},"inn4":{"w":320,"h":256,"doorX":156,"frames":12,"empty":{"day":"img/tent-4-empty-day.webp?h=e9efc4e7","moon":"img/tent-4-empty-moon.webp?h=a36ee386"},"occupied":{"day":"img/tent-4-occupied-day.webp?h=c2ce36a7","moon":"img/tent-4-occupied-moon.webp?h=af927f2a"}}};
 // ===== WORLD DATA END =====
 // ===== ASSET HASH START =====
 // tools/prep-assets.py 가 만든 값. 손으로 고치지 말고 도구를 다시 돌린다.
 const ASSET_HASH={"img/items/bone.webp":"229e396b","img/items/gravel.webp":"be6cafaa","img/items/leaf.webp":"2dc55012","img/items/leather.webp":"83e3d5c2","img/items/pebble.webp":"bb421cfb","img/items/rope.webp":"d5efab0c","img/items/twig.webp":"90b243ce","img/guestbook/catalog/anonymous-guest.webp":"5697e2fe","img/guestbook/catalog/bag.webp":"5ce37547","img/guestbook/catalog/chest.webp":"82af622d","img/guestbook/catalog/mushroom-soup.webp":"9d455d96","img/guestbook/catalog/oakleaf-potion.webp":"5baa3213","img/guestbook/catalog/wooden-cookbook.webp":"bd7a9b3b","img/tutorial/bag-items.webp":"c3bcd972","img/tutorial/bathing.webp":"cdc91759","img/tutorial/guest-cards.webp":"0db8839f","img/tutorial/item-sale.webp":"d454b4b7","img/tutorial/merchant-level.webp":"3f2b55f7","img/tutorial/merchant-loot.webp":"37206ff0","img/tutorial/merchant-shelf.webp":"fdba49d0","img/tutorial/merchant-visit.webp":"119f0df1","img/tutorial/return-gift.webp":"7e9337f1","img/tutorial/spring-hours.webp":"d473d2b6","img/tutorial/walking.webp":"78d61a86"};
-const BUILD='cceca60df0f3';
+const BUILD='88d383c8dcee';
 // ===== ASSET HASH END =====
 // Every picture and font address carries a fingerprint of the file, so a changed file is fetched
 // at once and an unchanged one stays cached. Addresses written in this file are stamped by the tool;
@@ -4504,12 +4550,38 @@ const guideOverlay=$('#upgrade-guide'),guideResize=new ResizeObserver(()=>{
   if(guideTarget?.isConnected&&guideTarget.closest('.guestbook'))revealGuideTarget(guideTarget);
   positionGuide();
 });
+const guideNote=$('#book-guide-note');
+guideNote.addEventListener('click',e=>{
+  e.stopPropagation();
+  if(!guideNote.disabled)advanceGuestbookGuide(guideOverlay.dataset.step);
+});
 const guideLocks=[];
 let guideTarget=null;
 function revealGuideTarget(target){
   const scroller=target.closest('.book-content');
   const block=scroller&&target.offsetHeight>scroller.clientHeight?'start':'nearest';
   target.scrollIntoView({block,inline:'nearest'});
+}
+function positionBookGuideNote(x,y,w,h,screen){
+  const pad=12,gap=12,width=guideNote.offsetWidth,height=guideNote.offsetHeight;
+  const cx=x+w/2,cy=y+h/2;
+  let side,left,top;
+  if(x+w+gap+width<=screen.width-pad){
+    side='right';left=x+w+gap;top=cy-height/2;
+  }else if(x-gap-width>=pad){
+    side='left';left=x-gap-width;top=cy-height/2;
+  }else{
+    const below=screen.height-pad-(y+h+gap),above=y-gap-pad;
+    side=below>=height||below>=above?'below':'above';
+    left=cx-width/2;top=side==='below'?y+h+gap:y-gap-height;
+  }
+  left=Math.max(pad,Math.min(left,screen.width-width-pad));
+  top=Math.max(pad,Math.min(top,screen.height-height-pad));
+  const horizontal=side==='left'||side==='right';
+  const tip=Math.max(12,Math.min(horizontal?cy-top:cx-left,(horizontal?height:width)-12));
+  guideNote.dataset.side=side;
+  guideNote.style.left=left+'px';guideNote.style.top=top+'px';
+  guideNote.style.setProperty('--tip',tip+'px');
 }
 function positionGuide(){
   if(!guideTarget?.isConnected)return;
@@ -4521,6 +4593,7 @@ function positionGuide(){
   for(const [key,value] of Object.entries({x,y,w:rect.width,h})){
     guideOverlay.style.setProperty('--'+key,value+'px');
   }
+  if(!guideNote.hidden)positionBookGuideNote(x,y,rect.width,h,screen);
   const hand=guideOverlay.querySelector('.upgrade-hand');
   guideOverlay.classList.toggle('hand-above',y+h*.62+hand.offsetWidth>screen.height-4);
 }
@@ -4536,12 +4609,15 @@ function pointGuideAt(target,step){
   guideLocks.length=0;
   guideTarget=target;
   guideOverlay.hidden=!target;
-  guideOverlay.classList.toggle('observing',Boolean(BOOK_GUIDE_TOPICS[step]));
+  const [subject,part]=(step||'').split('-'),topic=BOOK_GUIDE_TOPICS[subject];
+  guideOverlay.classList.toggle('observing',Boolean(topic));
+  guideOverlay.setAttribute('aria-hidden',String(!topic));
+  guideNote.hidden=!topic;
   const instruction=$('#upgrade-instruction');
   instruction.textContent='';
   if(!target)return;
   let outside;
-  if(step==='catalog'||step==='card'||BOOK_GUIDE_TOPICS[step]){
+  if(step==='catalog'||step==='card'||topic){
     const app=$('#app');
     outside=[$('#world')];
     for(let el=target;el!==app;el=el.parentElement){
@@ -4556,15 +4632,25 @@ function pointGuideAt(target,step){
   guideOverlay.dataset.step=step;
   const instructions={inn:'여관을 눌러 주세요.',upgrade:'업그레이드를 눌러 공사를 시작하세요.',bag:'가방을 열어 주세요.',
     catalog:'도감을 눌러 주세요.',card:'도도링 명함을 눌러 주세요.'};
-  instruction.textContent=BOOK_GUIDE_TOPICS[step]?.title||instructions[step];
+  if(topic){
+    const copy=(topic[part||'text']).replace('[별명]',()=>state.innkeeper);
+    const next=step==='travel-text'?'완료':'다음';
+    $('#book-guide-copy').textContent=copy;
+    $('#book-guide-next').textContent=next;
+    guideNote.setAttribute('aria-label',next);
+    guideNote.disabled=!part;
+    instruction.textContent=topic.title+'. '+copy;
+    target.tabIndex=-1;
+    guideResize.observe(guideNote);
+  }else instruction.textContent=instructions[step];
   const previous=target.getAttribute('aria-describedby');
   target.setAttribute('aria-describedby',previous?previous+' upgrade-instruction':'upgrade-instruction');
-  if(BOOK_GUIDE_TOPICS[step])target.tabIndex=-1;
   guideResize.observe(target);
   guideResize.observe(guideOverlay);
   const sheet=target.closest('.sheet');
   if(sheet)guideResize.observe(sheet);
-  positionGuide();target.focus({preventScroll:true});
+  positionGuide();
+  (topic&&part?guideNote:target).focus({preventScroll:true});
 }
 document.addEventListener('scroll',positionGuide,{capture:true,passive:true});
 function resumeUpgradeGuide(){
@@ -5147,12 +5233,12 @@ const LESSON_GUIDES={
   }}
 };
 const BOOK_GUIDE_INTRO={
-  intro:'이제 부터 당신은 여관 주인입니다.',
+  intro:'이제부터 당신은 여관 주인입니다.',
   visits:'모험가들은 각자 자신의 모험을 떠났다가 쉬러 오거나 자러 옵니다.',
   choice:'모험가들은 자아를 가지고 있어서 스스로 모험이 끝난 뒤 여관에 들릴지 말지를 선택합니다.'
 };
 const BOOK_GUIDE_TOPICS={
-  village:{title:'출신 마을',target:'.book-village',text:'모험가의 출신 마을입니다. 마을에 따라 모험가들의 종이 다릅니다'},
+  village:{title:'출신 마을',target:'.book-village',text:'모험가가 태어난 마을이에요.\n마을마다 만나는 종족이 달라요.'},
   level:{title:'캐릭터 레벨',target:'.book-level',text:'모험가는 모험을 통해 스스로 레벨을 올립니다. 레벨이 오르면 모험가는 강해져 더 높은 모험을 떠날 수도 있습니다.'},
   affinity:{title:'친밀도',target:'.book-hearts',text:'모험가와의 친밀도는 방문 횟수 또는 숨겨진 조건을 달성하면 올라갑니다.',
     benefits:'친밀도가 올라가면 모험가는 모험에서 얻은 아이템을 주거나 숙박 하면서 다른 서비스를 이용할 확률이 올라갑니다.'},
@@ -5164,7 +5250,7 @@ function guestbookGuideDue(){
   return state.inn>=2&&state.discovered.includes('dodoring')&&state.guestWorld.guestbookGuide!=='read';
 }
 function pointGuestbookGuide(step){
-  const target=step==='catalog'?$('#tabs [data-tab="guide"]'):step==='card'?$('.field-open[data-id="dodoring"]'):$(BOOK_GUIDE_TOPICS[step].target);
+  const target=step==='catalog'?$('#tabs [data-tab="guide"]'):step==='card'?$('.field-open[data-id="dodoring"]'):$(BOOK_GUIDE_TOPICS[step.split('-')[0]].target);
   pointGuideAt(target,step);
 }
 function armGuestbookTimer(){
@@ -5184,14 +5270,11 @@ function showGuestbookGuide(){
     if(guideSection!=='guests'||(book&&(book.guestId!=='dodoring'||step==='card')))openGuideSection('guests');
     if(step!=='card'&&!book)openGuestbook('dodoring');
   }
-  if(step==='catalog'||step==='card'||BOOK_GUIDE_TOPICS[step]){
+  if(!intro){
     pointGuestbookGuide(step);armGuestbookTimer();return;
   }
-  const [subject,part]=step.split('-'),topic=BOOK_GUIDE_TOPICS[subject];
-  const copy=(intro||topic[part]).replace('[별명]',()=>state.innkeeper);
-  const next=step==='travel-text'?'완료':'다음';
-  openSystemDialog(topic?.title||'여관 주인 안내','<p class="guestbook-lesson">'+esc(copy)+'</p>',
-    '<button type="button" class="register-button primary" data-act="guestbook-guide-next" data-id="'+step+'">'+next+'</button>');
+  openSystemDialog('여관 주인 안내','<p class="guestbook-lesson">'+esc(intro)+'</p>',
+    '<button type="button" class="register-button primary" data-act="guestbook-guide-next" data-id="'+step+'">다음</button>');
   $('#layer .back').inert=true;
 }
 function advanceGuestbookGuide(step){
@@ -5913,6 +5996,10 @@ document.addEventListener('keydown',e=>{
   }
   if(guideTarget){
     if(guideOverlay.classList.contains('observing')){
+      if(!guideNote.disabled){
+        if(e.key==='Tab'){e.preventDefault();guideNote.focus({preventScroll:true});return;}
+        if(e.target===guideNote&&!e.repeat&&(e.key==='Enter'||e.key===' '))return;
+      }
       if(!e.ctrlKey&&!e.metaKey&&!e.altKey)e.preventDefault();
       return;
     }

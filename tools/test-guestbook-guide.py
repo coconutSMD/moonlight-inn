@@ -55,7 +55,7 @@ def play(browser, url, width, height, level, captures):
         complete.get_by_role("button", name="확인").tap()
     intro = page.get_by_role("dialog", name="여관 주인 안내")
     lesson = page.locator(".guestbook-lesson")
-    expect(lesson).to_have_text("이제 부터 당신은 여관 주인입니다.")
+    expect(lesson).to_have_text("이제부터 당신은 여관 주인입니다.")
     page.keyboard.press("Escape")
     tap_center('#top [data-act="settings"]')
     expect(intro).to_be_visible()
@@ -91,6 +91,17 @@ def play(browser, url, width, height, level, captures):
     page.locator('.field-open[data-id="dodoring"]').tap()
     expect(page.locator(".book-name h2")).to_have_text("도도링")
 
+    note = page.locator("#book-guide-note")
+    copy = note.locator("#book-guide-copy")
+
+    def check_note(target):
+        assert note.evaluate("""(note, selector) => {
+            const box = note.getBoundingClientRect(), field = document.querySelector('.upgrade-spot').getBoundingClientRect();
+            return box.width > 0 && box.height >= 44 && box.left >= 0 && box.right <= innerWidth
+                && box.top >= 0 && box.bottom <= innerHeight && (box.right <= field.left || box.left >= field.right
+                || box.top >= field.bottom || box.bottom <= field.top);
+        }""", target), (width, height, target, stored_step())
+
     for step, target in [("village", ".book-village"), ("level", ".book-level"), ("affinity", ".book-hearts"),
                          ("tastes", ".book-tastes"), ("travel", ".book-travel")]:
         expect(spot).to_have_attribute("data-step", step)
@@ -113,6 +124,15 @@ def play(browser, url, width, height, level, captures):
             return Math.abs(field.left-light.left)<=1 && Math.abs(Math.max(field.top,clip.top)-light.top)<=1
                 && light.width>0 && light.height>0 && light.bottom<=clip.bottom+1;
         }"""), (width, height, step)
+        expect(note).to_be_visible()
+        expect(note).to_be_disabled()
+        check_note(target)
+        if step == "village":
+            expect(copy).to_have_text("모험가가 태어난 마을이에요. 마을마다 만나는 종족이 달라요.")
+            capture("guestbook-village-callout")
+            if captures and width == 390:
+                page.screenshot(path=captures / "guestbook-village-phone.png")
+        tap_center("#book-guide-note")
         tap_center(target)
         tap_center('#top [data-act="settings"]')
         page.keyboard.press("ArrowRight")
@@ -124,23 +144,27 @@ def play(browser, url, width, height, level, captures):
         page.clock.run_for(2999)
         expect(spot).to_be_visible()
         page.clock.run_for(1)
-        expect(spot).to_be_hidden()
-        expect(lesson).to_be_visible()
+        expect(spot).to_be_visible()
+        expect(note).to_be_enabled()
+        expect(note).to_be_focused()
+        check_note(target)
         assert stored_step() == step + "-text"
         if step == "tastes":
-            expect(lesson).to_have_text("모험가마다 선호도가 다릅니다. 선호도는 솔잎님께 돈을 더 벌 수 있는 힌트입니다.")
+            expect(copy).to_have_text("모험가마다 선호도가 다릅니다. 선호도는 솔잎님께 돈을 더 벌 수 있는 힌트입니다.")
             page.reload()
-            expect(lesson).to_contain_text("솔잎님께")
+            expect(copy).to_contain_text("솔잎님께")
         if step == "level":
-            expect(lesson).to_contain_text("더 높은 모험을 떠날 수도 있습니다.")
+            expect(copy).to_contain_text("더 높은 모험을 떠날 수도 있습니다.")
         if step == "affinity":
-            expect(lesson).to_have_text("모험가와의 친밀도는 방문 횟수 또는 숨겨진 조건을 달성하면 올라갑니다.")
+            expect(copy).to_have_text("모험가와의 친밀도는 방문 횟수 또는 숨겨진 조건을 달성하면 올라갑니다.")
             page.get_by_role("button", name="다음", exact=True).tap()
             assert stored_step() == "affinity-benefits"
-            expect(lesson).to_have_text("친밀도가 올라가면 모험가는 모험에서 얻은 아이템을 주거나 숙박 하면서 다른 서비스를 이용할 확률이 올라갑니다.")
+            expect(copy).to_have_text("친밀도가 올라가면 모험가는 모험에서 얻은 아이템을 주거나 숙박 하면서 다른 서비스를 이용할 확률이 올라갑니다.")
+            expect(spot).to_have_attribute("data-step","affinity-benefits")
+            check_note(target)
             if width == 390:
                 # At least one natural line end must fall between two Hangul syllables within a word.
-                assert lesson.evaluate("""p=>{
+                assert copy.evaluate("""p=>{
                     const node=p.firstChild, range=document.createRange();
                     let lastTop=null;
                     for(let i=0;i<node.length;i++){
@@ -153,7 +177,7 @@ def play(browser, url, width, height, level, captures):
                 }""")
             if level == 3:
                 page.reload()
-                expect(lesson).to_contain_text("숙박 하면서")
+                expect(copy).to_contain_text("숙박 하면서")
         page.get_by_role("button", name="완료" if step == "travel" else "다음", exact=True).tap()
     assert stored_step() == "read"
     page.reload()
