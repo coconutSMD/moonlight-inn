@@ -345,8 +345,9 @@ def check(browser, url):
     owned = page.get_by_title("도도링의 유물 · 2성")
     expect(owned.locator(".relic-art img")).to_be_visible()
     expect(owned.get_by_role("img", name="유물 2성")).to_have_text("★★☆")
-    expect(page.locator(".relic-unfound")).to_have_text(["???"] * 5)
-    assert all(name not in page.locator(".relic-collection").inner_html() for name in ["바미", "해바", "푸루", "도르", "나무나"])
+    undiscovered = ["바미", "해바", "푸루", "도르", "나무나", "지눅"]
+    expect(page.locator(".relic-unfound")).to_have_text(["???"] * len(undiscovered))
+    assert all(name not in page.locator(".relic-collection").inner_html() for name in undiscovered)
     page.reload()
     expect(relics).to_be_enabled()
     expect(page.locator('#tabs [data-tab=bag]')).to_be_disabled()
@@ -617,6 +618,57 @@ def check_dor_debut(browser, url, captures=None):
     ctx.close()
 
 
+def check_jinuk_visit(browser, url, captures=None):
+    ctx = browser.new_context(viewport={"width": 1000, "height": 750}, has_touch=True, locale="ko-KR")
+    page = ctx.new_page()
+    errors = []
+    page.on("pageerror", lambda err: errors.append(str(err)))
+    now = datetime(2026, 12, 6, 4, tzinfo=timezone.utc)
+    page.clock.install(time=now)
+    page.clock.pause_at(now + timedelta(seconds=1))
+    page.goto(url + "manifest.webmanifest")
+    key = ("dev:" if "/moonlight-inn/" in url else "") + "moonlight-inn-v1"
+    page.evaluate("""key => {
+        const ids=['dodoring','bami','haeba','puru','dor','namuna'];
+        localStorage.setItem(key, JSON.stringify({v:1,innkeeper:'솔잎',inn:3,boardBuilt:true,hotSpringLevel:1,
+            heroes:{},parties:[],openingCue:'',dodoringLetter:'read',discovered:ids,nextGuest:2000,lastSeen:Date.now(),
+            guestWorld:{introduced:ids,preferenceGuide:'read'}}));
+    }""", key)
+    page.goto(url + "dev/?t=13:00")
+    page.clock.run_for(2800)
+    walker = page.locator('.guest-walk[data-arriving] .guest-sprite[data-sheet*="/jinuk/side-left"]')
+    expect(walker).to_be_visible()
+    start_x = walker.bounding_box()["x"]
+    page.clock.run_for(1000)
+    assert walker.bounding_box()["x"] < start_x
+    if captures:
+        page.screenshot(path=captures / "모량여관-지눅-입장.png")
+    page.clock.run_for(4000)
+    notice = page.get_by_role("dialog", name="새로운 손님이 등장했어요!")
+    expect(notice.get_by_role("heading", name="지눅")).to_be_visible()
+    expect(notice).to_contain_text("온천 냄새")
+    expect(notice.get_by_alt_text("지눅 증명사진")).to_have_attribute("src", asset_url("img/guests/jinuk/portrait.webp"))
+    expect(page.locator(".spring-basin .guest-service")).to_have_count(0)
+    page.reload()
+    expect(notice).to_be_visible()
+    if captures:
+        page.screenshot(path=captures / "모량여관-지눅-새손님.png")
+    notice.get_by_role("button", name="확인").tap()
+    bather = page.locator(".spring-basin .guest-service")
+    expect(bather.locator(".guest-sprite")).to_have_attribute("data-sheet", asset_url("img/hot-spring/soak-jinuk.webp"))
+    expect(bather.get_by_role("img", name="지눅 · 기쁨")).to_be_visible()
+    expect(page.locator(".room-count")).to_contain_text("0 / 3")
+    if captures:
+        page.screenshot(path=captures / "모량여관-지눅-온천.png")
+    page.reload()
+    expect(notice).to_be_hidden()
+    expect(bather).to_be_visible()
+    saved = page.evaluate("key => JSON.parse(localStorage.getItem(key))", key)
+    assert saved["seen"]["지눅"] == 1 and saved["guestJournals"]["jinuk"]["known"] == ["service:hot-spring"]
+    assert not errors, errors
+    ctx.close()
+
+
 def check_namuna_visit(browser, url, captures=None):
     intro = "단골마다 좋아하는 차를 기억한다. 가끔은 찻잔에게도 오늘은 어떤 손님과 함께하고 싶은지 물어본다."
     for spring in (False, True):
@@ -632,6 +684,7 @@ def check_namuna_visit(browser, url, captures=None):
         key = ("dev:" if "/moonlight-inn/" in url else "") + "moonlight-inn-v1"
         page.evaluate("""([key,spring]) => {
             const ids=['dodoring','bami','haeba','puru','dor'];
+            if(spring)ids.push('jinuk');
             const residents=spring?ids.slice(0,3):[];
             const guests=residents.map((characterId,i)=>({id:i+1,characterId,total:7200000,left:7200000,
                 roomRate:7,extraRolls:1,wantsService:false}));
@@ -1058,7 +1111,7 @@ def check_hot_spring(browser, url):
     page.clock.pause_at(now + timedelta(seconds=1))
     page.goto(url + "manifest.webmanifest")
     page.evaluate("""() => {
-        const ids=['dodoring','bami','haeba','puru','dor','namuna'];
+        const ids=['dodoring','bami','haeba','puru','dor','namuna','jinuk'];
         localStorage.setItem('moonlight-inn-v1',JSON.stringify({
             v:1, innkeeper:'솔잎', inn:2, gold:1700, wood:0, ore:0, heroes:{}, parties:[], boardBuilt:true,
             openingCue:'', dodoringLetter:'read', discovered:ids, seen:{도도링:2,바미:2,해바:1},
@@ -1367,6 +1420,7 @@ if __name__ == "__main__":
         check_puru_debut(browser, url)
         check_dor_debut(browser, url)
         check_namuna_visit(browser, url)
+        check_jinuk_visit(browser, url)
         check_hot_spring(browser, url)
         check_dodoring_evolution(browser, url)
         check_visit_bills(browser, url)

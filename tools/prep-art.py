@@ -142,8 +142,9 @@ def load_dev_guests(art):
             ('turn', 4, 4, {'left': 'turn-left', 'right': 'turn-right'}),
             ('soakBlink', 4, 4, {'src': 'soak-blink'}),
         )
+        four_way = all((folder / f'walk-{direction}.png').is_file() for direction in ('front', 'back'))
         extra = tuple(layout for layout in variants
-                      if folder.name.endswith(('-2', '-3')) and
+                      if (four_way or folder.name.endswith(('-2', '-3'))) and
                       any((folder / (stem + '.png')).is_file() for stem in layout[3].values()))
         for motion, columns, frames, files in layouts + portrait + extra:
             sheet = {'w': 256, 'h': 256, 'columns': columns, 'frames': frames}

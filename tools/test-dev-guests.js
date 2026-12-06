@@ -25,7 +25,22 @@ const haeba = game.GUESTS.find(g => g.id === 'haeba');
 const puru = game.GUESTS.find(g => g.id === 'puru');
 const dor = game.GUESTS.find(g => g.id === 'dor');
 const namuna = game.GUESTS.find(g => g.id === 'namuna');
-const initialGuestStats = { dodoring: 1, bami: 1, haeba: 1, puru: 1, dor: 1, namuna: 1 };
+const jinuk = game.GUESTS.find(g => g.id === 'jinuk');
+const initialGuestStats = { dodoring: 1, bami: 1, haeba: 1, puru: 1, dor: 1, namuna: 1, jinuk: 1 };
+assert.deepEqual([jinuk.number, jinuk.name, jinuk.village], [7, '지눅', '네이처 마을']);
+assert.equal(jinuk.adventureRank, 'F');
+assert.deepEqual(jinuk.likes, ['service:hot-spring']);
+assert.equal(jinuk.firstVisitWhen({ hotSpringLevel: 0, hotSpringBuildEnd: 1 }), false);
+assert.equal(jinuk.firstVisitWhen({ hotSpringLevel: 1 }), true);
+const worldArt = JSON.parse(html.match(/const WORLD=(.*);\n\/\/ ===== WORLD DATA END/)[1]);
+const jinukArt = worldArt.guests.jinuk;
+for (const pose of ['walkFront', 'walkBack', 'lookAround']) {
+  assert.equal(jinukArt[pose].frames, 12);
+  assert.ok(jinukArt[pose].src.includes('/jinuk/'));
+}
+assert.equal(jinukArt.turn.frames, 4);
+for (const dir of ['left', 'right']) assert.ok(jinukArt.turn[dir].includes('/jinuk/turn-' + dir));
+assert.equal(worldArt.hotSpring.guests.jinuk.frames, 12);
 assert.deepEqual([namuna.number,namuna.name,namuna.village,namuna.occupation,namuna.adventureRank,namuna.lodging.weight],
   [6,'나무나','네이처 마을','카페 주인','F',1]);
 assert.equal(dor.number, 5);
@@ -79,11 +94,14 @@ function firstRoom(guest) { game.completeGuestIntroduction(guest, game.LODGING_S
 function prepareReturn(state, guest, leftMs = 0) {
   if (!state.discovered.includes(guest.id)) state.discovered.push(guest.id);
   if (!state.guestWorld.introduced.includes(guest.id)) state.guestWorld.introduced.push(guest.id);
-  state.guestJournals[guest.id].trip = { id: 'test-return', name: '검사용 여정', durationMs: minute, leftMs, xp: 0, items: {} };
+  state.guestJournals[guest.id].trip = { id: 'test-return', name: '검사용 여정', durationMs: Math.max(minute, leftMs), leftMs, xp: 0, items: {} };
 }
 
 // Registering artwork alone does not introduce a guest or start a trip.
 const beforeHaebaDebut = finishedOpening(1);
+game.startGuestTrip(jinuk);
+assert.equal(beforeHaebaDebut.guestJournals.jinuk.trip, null);
+assert.equal(game.checkIn(jinuk, game.LODGING_SERVICE, true), false);
 game.startGuestTrip(dor);
 assert.equal(beforeHaebaDebut.guestJournals.dor.trip, null);
 assert.equal(game.checkIn(dor, game.LODGING_SERVICE, true), false);
@@ -396,6 +414,7 @@ assert.equal(firstBoard.haebaCue, '');
     const inn=finishedOpening(level);
     inn.hotSpringLevel=spring;inn.dodoringLetter='read';inn.nextGuest=1e12;
     for(const g of [dodoring,bami,haeba,puru,dor])prepareReturn(inn,g,minute);
+    if(spring)prepareReturn(inn,jinuk,8*hour);
     return inn;
   }
   let inn=readyInn(2);
@@ -467,6 +486,52 @@ assert.equal(firstBoard.haebaCue, '');
   assert.equal(inn.seen.나무나,1);
   assert.ok(inn.guestJournals.namuna.trip.leftMs>0);
   queuedRolls=[];roll=previousRoll;
+}
+
+// Jinuk joins the regular draw after completion. His first seat is always the spring.
+{
+  const savedRoll=roll;
+  roll=.7;
+  let inn=finishedOpening(3);
+  inn.dodoringLetter='read';inn.nextGuest=1e12;
+  for(const guest of [dodoring,bami,haeba,puru,dor,namuna])prepareReturn(inn,guest,8*hour);
+  delete inn.guestJournals.jinuk; // Pre-Jinuk save.
+  inn=game.load(JSON.stringify(inn));
+  assert.equal(game.spawnGuest(),false);
+  assert.ok(!inn.guestWorld.waiting.some(e=>e.id==='jinuk'));
+  inn.hotSpringLevel=1;
+  prepareReturn(inn,bami);
+  assert.ok(game.checkIn(bami,game.HOT_SPRING));
+  game.INN_SERVICES.push({id:'another-service',capacity:1,durationMs:minute});
+  assert.equal(game.checkIn(jinuk,game.LODGING_SERVICE,true),false);
+  assert.equal(game.spawnGuest(),false);
+  assert.deepEqual(inn.guestWorld.waiting.find(e=>e.id==='jinuk'),{id:'jinuk',kind:'service',misses:0,awaitingSeat:true});
+  game.advance(inn.guests[0].left,false);
+  game.INN_SERVICES.pop();
+  assert.equal(inn.newGuestNotice,'jinuk');
+  assert.equal(game.occupiedRooms(),0);
+  let stay=inn.guests.find(g=>g.characterId==='jinuk');
+  assert.equal(stay.service.id,'hot-spring');
+  assert.equal(stay.welcome,'arriving');
+  assert.deepEqual(inn.guestJournals.jinuk.known,[]);
+  game.advance(minute,true);
+  assert.equal(stay.left,stay.total);
+  stay.welcome='ready';
+  inn=game.load(JSON.stringify(inn));
+  stay=inn.guests.find(g=>g.characterId==='jinuk');
+  assert.deepEqual(inn.guestJournals.jinuk.known,[]);
+  game.acknowledgeGuestNotice();
+  assert.deepEqual(inn.guestJournals.jinuk.known,['service:hot-spring']);
+  assert.equal(game.serviceMood(stay),'기쁨');
+  game.acknowledgeGuestNotice();
+  assert.equal(stay.extraRolls,1);
+  game.advance(stay.left,false);
+  assert.equal(inn.guestJournals.jinuk.trip.pendingLoot.rank,'F');
+  inn.guestJournals.jinuk.trip.leftMs=0;
+  assert.ok(game.checkIn(jinuk,game.LODGING_SERVICE));
+  assert.equal(inn.newGuestNotice,'');
+  assert.equal(inn.seen.지눅,2);
+  roll=savedRoll;
 }
 
 // The first lodging draw reserves a real vacancy. A free service alone cannot start Puru's scene.
