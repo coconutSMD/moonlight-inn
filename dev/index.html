@@ -13,9 +13,9 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
 <!-- The first screen uses these three fonts; start them with the page instead of after the styles. -->
-<link rel="preload" href="fonts/Paperlogy-4Regular.woff2?h=96211f98" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="fonts/Paperlogy-5Medium.woff2?h=8eb716b9" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="fonts/heading.woff2?h=d39671e1" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/Paperlogy-4Regular.woff2?h=70f334c8" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/Paperlogy-5Medium.woff2?h=c51d3587" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/heading.woff2?h=248414e2" as="font" type="font/woff2" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Jua&display=swap" rel="stylesheet">
@@ -39,6 +39,7 @@ html{background:var(--menu-bg)}
 html:has(body.in-opening){background:var(--soil-edge,#413026)}
 body{
   position:relative;height:100dvh;color:var(--ink);font:15px/1.5 var(--body);-webkit-tap-highlight-color:transparent;
+  word-break:break-all;line-break:strict;overflow-wrap:anywhere;
 }
 /* The surrounding game control owns the tap, including on its pixel artwork. */
 img{-webkit-user-drag:none;pointer-events:none}
@@ -106,11 +107,11 @@ textarea{
 #world .grass{background-position:0 0}
 #world .grass.gust{animation:gust 2.4s steps(24,jump-none) 1}
 @keyframes gust{from{background-position-y:0}to{background-position-y:var(--gend)}}
-@font-face{font-family:SignHeading;src:url(fonts/heading.woff2?h=d39671e1) format('woff2');font-display:swap}
-@font-face{font-family:SignCountdown;src:url(fonts/countdown.woff2?h=c2728799) format('woff2');font-display:swap}
-@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-3Light.woff2?h=71529e47) format('woff2');font-weight:300;font-display:swap}
-@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-4Regular.woff2?h=96211f98) format('woff2');font-weight:400;font-display:swap}
-@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-5Medium.woff2?h=8eb716b9) format('woff2');font-weight:500;font-display:swap}
+@font-face{font-family:SignHeading;src:url(fonts/heading.woff2?h=248414e2) format('woff2');font-display:swap}
+@font-face{font-family:SignCountdown;src:url(fonts/countdown.woff2?h=6ac7ec0f) format('woff2');font-display:swap}
+@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-3Light.woff2?h=130bc167) format('woff2');font-weight:300;font-display:swap}
+@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-4Regular.woff2?h=70f334c8) format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-5Medium.woff2?h=c51d3587) format('woff2');font-weight:500;font-display:swap}
 .build-sign{
   position:absolute;left:618px;top:607px;transform:translate(-50%,-100%);width:9.5em;aspect-ratio:264/167;
   background:url(img/build-sign.webp?h=6266943f) center/contain no-repeat;image-rendering:pixelated;pointer-events:none;
@@ -281,7 +282,7 @@ body.page #view .hcard,body.page #view .relic{background:#2a1d13}
 .lodging-header{padding:4px clamp(8px,1.2vw,17px)}
 .lodging-header h2{font:clamp(17px,1.7vw,24px)/1.15 SignHeading,sans-serif}
 .settings-body{padding:clamp(14px,2.5vw,26px);min-height:0;overflow-y:auto;overscroll-behavior:contain}
-.settings-body>p,.system-copy{color:#eadac0;font:400 15px/1.6 Paperlogy,sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+.settings-body>p,.system-copy{color:#eadac0;font:400 15px/1.6 Paperlogy,sans-serif}
 .backup-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(16px,2vw,24px);margin-block:16px 20px}
 .backup-field{display:grid;align-content:start;gap:8px}
 .backup-field label{font:22px/1.2 SignHeading,sans-serif;color:#ffe5b2}
@@ -545,7 +546,6 @@ button.back{width:100%;height:100%}
 .notice-paper{position:relative;min-height:0;overflow-y:auto;overscroll-behavior:contain;margin:16px;padding:clamp(15px,4vw,28px);background:#f1deab url(img/guestbook/paper.webp?h=b3a7c065) center/300px;color:#452d1b;border:1px solid #a68757;box-shadow:0 2px 5px #21140f;font:400 15px/1.65 Paperlogy,sans-serif;word-break:break-all}
 .notice-paper article+article{margin-top:14px;padding-top:14px;border-top:1px solid #bca076}
 .notice-paper h3{margin-bottom:5px;font:24px/1.3 SignHeading,sans-serif;color:#48321e}
-.notice-paper p{text-wrap:pretty}
 .notice-paper .news-meta{font:500 14px/1.4 Paperlogy,sans-serif;color:#7a5c3b}
 .notice-paper .news-headline{margin:2px 0 8px;font-size:30px;line-height:1.25;color:#3d2614;text-shadow:.5px 0 currentColor}
 .news-notes{margin-top:10px;list-style:none;font-size:14px;color:#5d4630}
@@ -726,6 +726,10 @@ button.back{width:100%;height:100%}
 }
 #upgrade-guide[data-step="inn"] .upgrade-hand{left:61%;top:59%}
 #upgrade-guide[data-step="bag"] .upgrade-hand{left:35%}
+#upgrade-guide.observing{pointer-events:auto;touch-action:none}
+#upgrade-guide.observing::before{clip-path:none}
+#upgrade-guide.observing .upgrade-hand{display:none}
+#upgrade-guide[data-step="catalog"] .upgrade-hand,#upgrade-guide[data-step="card"] .upgrade-hand{left:50%}
 #upgrade-guide.hand-above .upgrade-hand{top:auto;bottom:44%;scale:1 -1;transform-origin:center}
 @media(prefers-reduced-motion:no-preference){
   .upgrade-hand{animation:guide-tap 1.45s ease-in-out infinite}
@@ -740,7 +744,7 @@ button.back{width:100%;height:100%}
   .inn-columns{display:block;padding:14px 16px 16px}
   .inn-current{flex-direction:row;justify-content:flex-start;gap:14px;text-align:left;padding-bottom:16px}
   .inn-portrait{width:96px}
-  .inn-name{font-size:clamp(22px,5.7vw,26px);word-break:keep-all}
+  .inn-name{font-size:clamp(22px,5.7vw,26px)}
   .inn-next{border-left:0;border-top:1px solid #825e40;padding:14px 0 0}
   .inn-facts{font-size:14px}
 }
@@ -919,7 +923,7 @@ body.page #view.reading{
 }
 .book-spread{
   position:relative;isolation:isolate;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
-  min-height:clamp(430px,calc(100dvh - 330px),620px);border-radius:inherit;perspective:1900px;touch-action:pan-y;
+  min-height:clamp(300px,calc(100cqh - 34px),620px);border-radius:inherit;perspective:1900px;touch-action:pan-y;
 }
 .book-spread:focus{outline:none}
 .book-spread::after{content:"";position:absolute;z-index:1;inset:0 auto 0 calc(50% - 1px);width:2px;background:linear-gradient(90deg,#72502d9c,#b3956680);pointer-events:none}
@@ -954,7 +958,7 @@ body.page #view.reading{
   position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:auto;height:min(100%,292px);
   max-width:100%;object-fit:contain;image-rendering:pixelated;user-select:none;
 }
-.book-form-pending{color:#795f3b;font-size:13px}
+.book-form-unknown{width:min(64%,145px);height:72%;max-height:166px;color:#896b43}
 .book-name{position:relative;display:flex;flex-wrap:wrap;align-items:baseline;justify-content:center;column-gap:9px;text-align:center}
 .book-name h2{color:#463120;font:700 clamp(34px,3.75vw,50px)/1.23 var(--book-serif);letter-spacing:.07em}
 .book-level{color:#715234;font:600 clamp(15px,1.5vw,20px)/1.25 var(--book-ui);font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -963,9 +967,7 @@ body.page #view.reading{
 .book-hearts .filled{color:#984c40;fill:#b95d4e}
 .book-intro{
   font:400 18px/1.6 var(--book-serif);font-size:clamp(16px,calc(12px + 1.8cqi),19px);
-  word-break:keep-all;overflow-wrap:break-word;
 }
-.book-intro p{text-wrap:balance}
 .book-sections{display:flex;gap:clamp(8px,2cqi,18px);margin:0 0 12px;border-bottom:1px solid #b69a70}
 .book-sections button{display:inline-flex;align-items:center;gap:.35em;min-height:44px;margin-bottom:-1px;padding:0 .25em;
   color:#785b3d;border:0;border-bottom:2px solid transparent;border-radius:0;background:transparent;font:600 clamp(14px,4cqi,17px)/1.2 var(--book-serif)}
@@ -973,13 +975,9 @@ body.page #view.reading{
 .book-sections .book-icon{width:1em;height:1em}
 .book-facts{margin:0;color:#4f3926;font:clamp(14px,3.6cqi,16px)/1.5 var(--book-ui)}
 .book-facts>div{display:grid;grid-template-columns:minmax(5.5em,30%) minmax(0,1fr);gap:0 8px;padding:.45em 0;border-bottom:1px dotted #b69b75}
-.book-facts dt,.book-bond-events h3{color:#64482d;font-weight:700;font-family:var(--book-serif)}
+.book-facts dt{color:#64482d;font-weight:700;font-family:var(--book-serif)}
 .book-facts dd{margin:0;word-break:break-all}
 .book-facts small{display:block;font-size:.82em;color:#795c40}
-.book-bond-events{margin-top:14px}
-.book-bond-events h3{margin:0 0 2px;font-size:clamp(15px,4cqi,18px)}
-.book-bond-events .book-facts>div{padding:.24em 0}
-.bond-heart{color:#a05042}
 .book-relic-stars{color:#815523;letter-spacing:.06em;white-space:nowrap}
 .book-trip-gift{grid-column:1/-1;color:#49603a;font-size:.88em}
 .book-tastes{
@@ -988,8 +986,8 @@ body.page #view.reading{
 }
 .book-tastes>div{display:contents}
 .book-tastes dt,.book-travel h3{color:#62452c;font:700 clamp(14px,3.7cqi,17px)/1.45 var(--book-serif)}
-.book-tastes dd,.book-travel li{font:400 clamp(13px,3.6cqi,16px)/1.5 var(--book-ui);word-break:keep-all;overflow-wrap:anywhere}
-.book-tastes dd{display:flex;flex-wrap:wrap;gap:4px 10px;min-width:0;margin:0}
+.book-tastes dd,.book-travel li{font:400 clamp(13px,3.6cqi,16px)/1.5 var(--book-ui)}
+.book-tastes dd{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));min-width:0;margin:0}
 .book-tastes dd>span{padding-inline:6px;border-inline-start:1px solid #b59a7259}
 .book-travel{margin:15px 0 7px}.book-travel h3{margin:0 0 7px}
 .book-travel ol{margin:0;padding:0;list-style:none}
@@ -1003,7 +1001,7 @@ body.page #view.reading{
 .book-reward-icon svg,.book-reward-icon img{display:block;width:100%;height:100%;object-fit:contain}
 .book-reward-icon img{image-rendering:pixelated}
 .book-reward-label{min-width:0}
-.book-village{display:flex;align-items:center;min-width:0;gap:.4em;font:700 clamp(13px,1.2vw,16px)/1.4 var(--book-serif);word-break:keep-all;overflow-wrap:anywhere}
+.book-village{display:flex;align-items:center;min-width:0;gap:.4em;font:700 clamp(13px,1.2vw,16px)/1.4 var(--book-serif)}
 .book-village-seal{
   display:grid;place-items:center;flex:none;width:1.75em;height:1.75em;border:1px solid var(--mark-color);border-radius:50%;
   color:#fff3d9;background:var(--mark-color);box-shadow:inset 0 0 0 2px #eee0bc;
@@ -1028,6 +1026,11 @@ body.page #view.reading{
 .book-counter b{font:normal 17px Georgia,serif;letter-spacing:.1em}
 .book-flip{gap:7px;background:transparent}
 .book-flip:disabled{opacity:.4}
+.guest-records{height:100%;min-height:0;flex:none;margin:0 auto;display:grid;grid-template-rows:auto minmax(0,1fr) auto}
+.book-content{min-height:0;container-type:size;overflow:auto;overscroll-behavior:contain;scroll-padding:6px;padding:3px 5px 22px}
+.guest-records .book-pager{margin-block:5px 0}
+.guestbook-lesson{color:#4c3321;background:#efdcaf url(img/guestbook/paper.webp?h=b3a7c065);border:1px solid #b49363;
+  padding:clamp(14px,3vmin,24px);border-radius:3px;font:clamp(16px,2.4vmin,19px)/1.65 GuestbookSerif,serif}
 /* A turning sheet has the old page on its face and the new one on its back. */
 .book-turn,.book-still,.book-flap{position:absolute;z-index:2;top:0;bottom:0;pointer-events:none}
 .book-still,.book-turn{width:50%}
@@ -1044,14 +1047,18 @@ body.page #view.reading{
   .guestbook .book-mark{padding-left:13px;font-size:12px}
 }
 @media(orientation:landscape) and (min-width:540px) and (max-height:500px){
-  .guest-records{--book-tab-space:clamp(64px,8.5vw,84px);padding:5px 10px 12px}
-  .guest-records .book-mast{margin-bottom:8px;padding-bottom:4px}
+  .guest-records{--book-tab-space:clamp(64px,8.5vw,84px);padding:4px 8px;grid-template-columns:auto minmax(0,1fr);
+    grid-template-rows:minmax(0,1fr) auto;gap:4px 16px}
+  .guest-records .book-content{grid-area:1/1/2/-1}
+  .guest-records .book-mast{grid-area:2/1;margin:0;padding:0;border:0}
+  .guest-records .book-mast::after{display:none}
+  .guest-records .book-pager{grid-area:2/2;margin:0}
   .book-brand h1{font-size:22px}
   .guest-records .book-cover{padding:6px 7px 10px}
   .book-spread{min-height:0}
   .book-left,.book-right{padding:8px clamp(10px,1.8vw,20px)}
   .book-page-head{gap:7px;padding-bottom:5px}
-  .book-portrait{flex:none;height:clamp(54px,calc(100dvh - 255px),146px);min-height:0}
+  .book-portrait{flex:none;height:clamp(54px,calc(100dvh - 290px),135px);min-height:0}
   .book-name h2{font-size:clamp(23px,3.4vw,32px)}
   .book-hearts{margin:3px 0}
   .book-intro{line-height:1.42}
@@ -1306,7 +1313,7 @@ body.in-guest-debut .board-site::before,body.in-guest-debut .board-site::after{a
 .evolution-result>b{color:#866339;font-size:22px}
 .guest-notice-profile h3{font:28px/1.25 SignHeading,sans-serif}
 .guest-notice-profile .book-village{margin:4px 0 8px;font:500 14px/1.4 Paperlogy,sans-serif}
-.guest-notice-profile p{font:14px/1.55 Paperlogy,sans-serif;word-break:keep-all;overflow-wrap:break-word}
+.guest-notice-profile p{font:14px/1.55 Paperlogy,sans-serif}
 .affinity-greeting .field-affinity{justify-content:flex-start;gap:5px;margin:8px 0}
 .affinity-greeting .affinity-heart{width:23px;height:23px}
 .affinity-greeting .affinity-heart:not(.filled)::before{background:#efdfba}
@@ -1354,7 +1361,7 @@ body.in-guest-debut .board-site::before,body.in-guest-debut .board-site::after{a
 .letter-stamp::before{content:"";position:absolute;inset:3px;border:1px solid #6b7758;background:#bdc5a6 url(img/guests/dodoring/front.webp?h=98821f54) center 36% / 118% auto no-repeat;image-rendering:pixelated;filter:sepia(.55)}
 .letter-stamp::after{content:"";position:absolute;right:57%;bottom:11%;width:39px;height:10px;border-block:1px solid #6473519c;transform:rotate(-13deg);background:linear-gradient(transparent 43%,#6473519c 43% 54%,transparent 54%)}
 .letter-message{font:400 clamp(20px,3.6vmin,26px)/1.48 MemomentKkukkukk,serif;word-break:break-all;overflow-wrap:anywhere}
-.letter-message p{margin:0;font:inherit;text-wrap:pretty}
+.letter-message p{margin:0;font:inherit}
 .letter-message p+p{margin-top:.52em}
 .letter-message .letter-signature{margin-top:.65em;text-align:right}
 .letter-pocket{
@@ -1544,12 +1551,14 @@ body.in-guest-debut .board-site::before,body.in-guest-debut .board-site::after{a
   </div>
 </div>
 <div id="upgrade-guide" aria-hidden="true" hidden><span class="upgrade-spot"><img class="upgrade-hand" src="img/menu/tutorial-tap-hand.webp?h=f875b441" width="128" height="128" alt="" draggable="false"></span></div>
-<span id="upgrade-instruction" hidden></span>
+<span id="upgrade-instruction" class="book-sr" role="status" aria-live="polite"></span>
 <div id="toast" role="status"></div>
 <svg class="book-symbols" aria-hidden="true" focusable="false"><defs>
   <symbol id="book-icon-book" viewBox="0 0 24 24"><path d="M2.8 5c3.9-1.2 6.7-.1 9.2 2.1C14.5 4.8 17.3 3.8 21.2 5v13.4c-3.8-.8-6.4-.2-9.2 2-2.8-2.2-5.5-2.8-9.2-2zM12 7.1v13.2M5.4 8.4c1.6-.1 2.7.2 3.9.9m5.8 0c1.1-.6 2.2-.9 3.6-.9"/></symbol>
   <symbol id="book-icon-star" viewBox="0 0 24 24"><path d="m12 2.5 2.9 6.2 6.8.9-5 4.8 1.3 6.9-6-3.3-6.1 3.3 1.4-6.9-5-4.8 6.8-.9z"/></symbol>
   <symbol id="book-icon-heart" viewBox="0 0 24 24"><path d="M12 20.2 4.4 13C-.8 7.8 5.9.3 12 6.7 18 .3 24.9 7.8 19.7 13z"/></symbol>
+  <symbol id="book-icon-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M10 11h2v6m-2 0h4"/><circle cx="12" cy="7.4" r="1" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="book-unknown" viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" fill="#c5a571" fill-opacity=".16" stroke="currentColor"/><circle cx="50" cy="50" r="40" fill="none" stroke="currentColor" stroke-opacity=".45" stroke-dasharray="2 3"/><path d="M38 38c0-15 27-16 27 0 0 8-6 11-11 15-4 3-5 6-5 10" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round"/><circle cx="49" cy="74" r="4" fill="currentColor"/></symbol>
   <symbol id="book-icon-leaf" viewBox="0 0 24 24"><path d="M4 16c1.5-8.3 8.2-12 15.9-12-.6 9.6-4.3 16.5-14.1 13.7M3.2 21c3.3-5.3 7.9-9.2 12.7-13.2m-6.7 7 .1-4.1m2.6 1 3.5.1"/></symbol>
   <symbol id="book-icon-left" viewBox="0 0 24 24"><path d="m14.7 5-7 7 7 7"/></symbol>
   <symbol id="book-icon-right" viewBox="0 0 24 24"><path d="m9.3 5 7 7-7 7"/></symbol>
@@ -1906,6 +1915,8 @@ const GIFT_GRADE_WEIGHTS={
   4:[4000,3600,1400,550,340,75,28,7]
 };
 const TASTE_SLOTS=3, MAX_RECENT_TRIPS=3;
+const GUESTBOOK_GUIDE_STEPS=['intro','visits','choice','catalog','card','village','village-text','level','level-text',
+  'affinity','affinity-text','affinity-benefits','tastes','tastes-text','travel','travel-text','read'];
 const DIALOGUE_PAUSE_MS=2000;
 const BAMI_CUES=[
   {id:'walk-in',walk:true,from:'edge',to:'beforeEntrance'},
@@ -2327,7 +2338,8 @@ function guestWorldFrom(saved){
   const preferenceGuide=['discovery','avoidance','read'].includes(saved?.preferenceGuide)?saved.preferenceGuide:'';
   const itemGuide=['bag','items','shop','read'].includes(saved?.itemGuide)?saved.itemGuide:'';
   const merchantGuide=['visits','stock','read'].includes(saved?.merchantGuide)?saved.merchantGuide:'';
-  return {merchantGuide,waiting,introduced:savedKeys(saved?.introduced),unlocks:savedKeys(saved?.unlocks),invitations:savedKeys(saved?.invitations),
+  const guestbookGuide=GUESTBOOK_GUIDE_STEPS.includes(saved?.guestbookGuide)?saved.guestbookGuide:'intro';
+  return {guestbookGuide,merchantGuide,waiting,introduced:savedKeys(saved?.introduced),unlocks:savedKeys(saved?.unlocks),invitations:savedKeys(saved?.invitations),
     items,itemNames,itemGrades,discoveredItems:savedKeys(saved?.discoveredItems),relics,bagUnlocked,relicsUnlocked,preferenceGuide,itemGuide,
     unread:{bag:[],notes:[],bonds:[],relics:[]},readCatalog:{items:[],recipes:[]},
     readNews:typeof saved?.readNews==='string'?saved.readNews:''};
@@ -2514,7 +2526,7 @@ function updateGuestGrowth(s,guest){
     }
     const known=s.guestJournals[guest.id].known;
     if(guest.adventureRank!=='F'&&guest.skill?.name&&!known.includes('skill')&&(!guest.skill.when||guest.skill.when(s,guest))){
-      known.push('skill');markUnread(s,'bonds',guest.id);
+      known.push('skill');
     }
   }
 }
@@ -2591,7 +2603,6 @@ function completeAffinityEvent(guest,hearts){
   delete notice.cue;
   if(notice.eventOnly)state.affinityNotices.splice(state.affinityNotices.indexOf(notice),1);
   known.push(key);
-  markUnread(state,'bonds',guest.id);
   if(event.item?.id&&countOf(event.item.amount??1))givePlayerItem(event.item.id,event.item.name,event.item.amount??1,event.item.grade);
   const companion=GUESTS.find(g=>g.id===event.companion);
   if(event.staffRequest&&!known.includes('staff-request'))known.push('staff-request');
@@ -3457,7 +3468,7 @@ function normalize(s){
   if(world.discoveredItems.length)world.bagUnlocked=true;
   world.itemGuide=world.bagUnlocked?(world.itemGuide||'read'):'';
   // Restore unread flags only for entries the player can actually open. Older collections start read.
-  const available={bag:Object.keys(world.items).filter(id=>id!=='gold'),notes:s.discovered,bonds:s.discovered,relics:Object.keys(world.relics)};
+  const available={bag:Object.keys(world.items).filter(id=>id!=='gold'),notes:s.discovered,bonds:Object.keys(world.relics),relics:Object.keys(world.relics)};
   for(const [group,ids] of Object.entries(available))world.unread[group]=savedKeys(savedUnread?.[group]).filter(id=>ids.includes(id));
   for(const group of Object.keys(world.readCatalog)){
     const ids=catalogIds(s,group);
@@ -3586,7 +3597,7 @@ const WORLD={"phases":{"dawn":{"bg":"img/sky/dawn/bg.webp?h=bd87ecd8","top":"#10
 // ===== ASSET HASH START =====
 // tools/prep-assets.py 가 만든 값. 손으로 고치지 말고 도구를 다시 돌린다.
 const ASSET_HASH={"img/items/bone.webp":"229e396b","img/items/gravel.webp":"be6cafaa","img/items/leaf.webp":"2dc55012","img/items/leather.webp":"83e3d5c2","img/items/pebble.webp":"bb421cfb","img/items/rope.webp":"d5efab0c","img/items/twig.webp":"90b243ce","img/guestbook/catalog/anonymous-guest.webp":"5697e2fe","img/guestbook/catalog/bag.webp":"5ce37547","img/guestbook/catalog/chest.webp":"82af622d","img/guestbook/catalog/mushroom-soup.webp":"9d455d96","img/guestbook/catalog/oakleaf-potion.webp":"5baa3213","img/guestbook/catalog/wooden-cookbook.webp":"bd7a9b3b","img/tutorial/bag-items.webp":"c3bcd972","img/tutorial/bathing.webp":"cdc91759","img/tutorial/guest-cards.webp":"0db8839f","img/tutorial/item-sale.webp":"d454b4b7","img/tutorial/merchant-level.webp":"3f2b55f7","img/tutorial/merchant-loot.webp":"37206ff0","img/tutorial/merchant-shelf.webp":"fdba49d0","img/tutorial/merchant-visit.webp":"119f0df1","img/tutorial/return-gift.webp":"7e9337f1","img/tutorial/spring-hours.webp":"d473d2b6","img/tutorial/walking.webp":"78d61a86"};
-const BUILD='f41633facc06';
+const BUILD='3a42d7dae4f4';
 // ===== ASSET HASH END =====
 // Every picture and font address carries a fingerprint of the file, so a changed file is fetched
 // at once and an unchanged one stays cached. Addresses written in this file are stamped by the tool;
@@ -4412,43 +4423,73 @@ function openVillageBoard(page=''){
   layer.querySelector(map?'#village-board-title':'[data-id="map"]').focus({preventScroll:true});
 }
 
-const guideOverlay=$('#upgrade-guide'),guideResize=new ResizeObserver(positionGuide);
+const guideOverlay=$('#upgrade-guide'),guideResize=new ResizeObserver(()=>{
+  if(guideTarget?.isConnected&&guideTarget.closest('.guestbook'))revealGuideTarget(guideTarget);
+  positionGuide();
+});
 const guideLocks=[];
 let guideTarget=null;
+function revealGuideTarget(target){
+  const scroller=target.closest('.book-content');
+  const block=scroller&&target.offsetHeight>scroller.clientHeight?'start':'nearest';
+  target.scrollIntoView({block,inline:'nearest'});
+}
 function positionGuide(){
-  if(!guideTarget)return;
+  if(!guideTarget?.isConnected)return;
   if(guideOverlay.dataset.step==='upgrade')guideTarget.scrollIntoView({block:'nearest',inline:'nearest'});
-  const target=guideTarget.getBoundingClientRect(),screen=guideOverlay.getBoundingClientRect();
-  const x=target.left-screen.left,y=target.top-screen.top;
-  for(const [key,value] of Object.entries({x,y,w:target.width,h:target.height})){
+  const rect=guideTarget.getBoundingClientRect(),screen=guideOverlay.getBoundingClientRect();
+  const viewport=guideTarget.closest('.book-content')?.getBoundingClientRect()||screen;
+  const x=rect.left-screen.left,y=Math.max(rect.top,viewport.top)-screen.top;
+  const h=Math.max(0,Math.min(rect.bottom,viewport.bottom)-Math.max(rect.top,viewport.top));
+  for(const [key,value] of Object.entries({x,y,w:rect.width,h})){
     guideOverlay.style.setProperty('--'+key,value+'px');
   }
   const hand=guideOverlay.querySelector('.upgrade-hand');
-  guideOverlay.classList.toggle('hand-above',y+target.height*.62+hand.offsetWidth>screen.height-4);
+  guideOverlay.classList.toggle('hand-above',y+h*.62+hand.offsetWidth>screen.height-4);
 }
 function pointGuideAt(target,step){
   guideResize.disconnect();
-  if(guideTarget)guideTarget.removeAttribute('aria-describedby');
+  if(guideTarget){
+    const descriptions=(guideTarget.getAttribute('aria-describedby')||'').split(' ').filter(id=>id&&id!=='upgrade-instruction');
+    if(descriptions.length)guideTarget.setAttribute('aria-describedby',descriptions.join(' '));
+    else guideTarget.removeAttribute('aria-describedby');
+    if(guideOverlay.classList.contains('observing'))guideTarget.removeAttribute('tabindex');
+  }
   for(const el of guideLocks)el.inert=false;
   guideLocks.length=0;
   guideTarget=target;
   guideOverlay.hidden=!target;
+  guideOverlay.classList.toggle('observing',Boolean(BOOK_GUIDE_TOPICS[step]));
+  const instruction=$('#upgrade-instruction');
+  instruction.textContent='';
   if(!target)return;
-  const outside=step==='bag'?[$('#world'),$('#top'),$('#view'),...$('#tabs').children]:[$('#app')];
+  let outside;
+  if(step==='catalog'||step==='card'||BOOK_GUIDE_TOPICS[step]){
+    const app=$('#app');
+    outside=[$('#world')];
+    for(let el=target;el!==app;el=el.parentElement){
+      outside.push(...Array.from(el.parentElement.children).filter(sibling=>sibling!==el));
+    }
+    revealGuideTarget(target);
+  }else outside=step==='bag'?[$('#world'),$('#top'),$('#view'),...$('#tabs').children]:[$('#app')];
   for(const el of outside){
     if(el===target||el.inert)continue;
     el.inert=true;guideLocks.push(el);
   }
   guideOverlay.dataset.step=step;
-  const instructions={inn:'여관을 눌러 주세요.',upgrade:'업그레이드를 눌러 공사를 시작하세요.',bag:'가방을 열어 주세요.'};
-  $('#upgrade-instruction').textContent=instructions[step];
-  target.setAttribute('aria-describedby','upgrade-instruction');
+  const instructions={inn:'여관을 눌러 주세요.',upgrade:'업그레이드를 눌러 공사를 시작하세요.',bag:'가방을 열어 주세요.',
+    catalog:'도감을 눌러 주세요.',card:'도도링 명함을 눌러 주세요.'};
+  instruction.textContent=BOOK_GUIDE_TOPICS[step]?.title||instructions[step];
+  const previous=target.getAttribute('aria-describedby');
+  target.setAttribute('aria-describedby',previous?previous+' upgrade-instruction':'upgrade-instruction');
+  if(BOOK_GUIDE_TOPICS[step])target.tabIndex=-1;
   guideResize.observe(target);
   guideResize.observe(guideOverlay);
   const sheet=target.closest('.sheet');
   if(sheet)guideResize.observe(sheet);
   positionGuide();target.focus({preventScroll:true});
 }
+document.addEventListener('scroll',positionGuide,{capture:true,passive:true});
 function resumeUpgradeGuide(){
   if(!state.upgradeGuide)return;
   if(tab!=='inn')setTab('inn');
@@ -4623,7 +4664,7 @@ function bookShell(){
     +'" style="--mark-color:'+m.color+'" aria-label="'+m.label+' 책갈피">'+bookIcon(m.icon)+m.short+'</button>').join('');
   return '<section class="guestbook guest-records" aria-labelledby="book-title">'
     +bookHeading('손님 도감','book-close','명함 목록으로 돌아가기','명함 목록')
-    +bookBinding('<div class="book-spread" role="region" tabindex="-1"></div>','<nav class="book-marks" aria-label="마을별 책갈피">'+marks+'</nav>')
+    +'<div class="book-content">'+bookBinding('<div class="book-spread" role="region" tabindex="-1"></div>','<nav class="book-marks" aria-label="마을별 책갈피">'+marks+'</nav>')+'</div>'
     +'<nav class="book-pager" aria-label="도감 넘기기"><button type="button" class="book-flip" data-act="book-step" data-step="-1">'+bookIcon('left')+'이전 장</button>'
     +'<div class="book-counter" role="status" aria-live="polite" aria-atomic="true"><span class="book-category"></span><span aria-hidden="true">·</span>'
     +'<b class="book-count"></b><span class="book-sr"></span></div><button type="button" class="book-flip" data-act="book-step" data-step="1">다음 장'+bookIcon('right')+'</button></nav></section>';
@@ -4649,17 +4690,17 @@ function drawBookForm(panel,guest,focus){
   const prev=panel.querySelector('[data-step="-1"]'),next=panel.querySelector('[data-step="1"]');
   prev.disabled=stage===1;next.disabled=stage===MAX_EVOLUTION;
   const art=panel.querySelector('.book-form-art');
-  art.innerHTML=stage<=reached?bookPortrait(guest,guest.name+' '+stage+'성 정면 초상',stage):'';
+  const portrait=stage<=reached&&bookPortrait(guest,guest.name+' '+stage+'성 정면 초상',stage);
+  art.innerHTML=portrait||'<svg class="book-form-unknown" role="img" aria-label="'+stage+'성 외형 미발견" viewBox="0 0 100 100"><use href="#book-unknown"></use></svg>';
   if(focus?.matches('.book-form-arrow')){
     const preferred=focus.dataset.step==='-1'?prev:next;
     (preferred.disabled?panel.querySelector('button:enabled'):preferred).focus({preventScroll:true});
   }
 }
 function bookVillageInfo(name){
-  if(!name)return '';
   const village=BOOKMARKS.find(mark=>mark.id!=='all'&&mark.label===name);
   const seal=village?'<span class="book-village-seal" style="--mark-color:'+village.color+'">'+bookIcon(village.icon)+'</span>':'';
-  return '<div class="book-village" role="group" aria-label="출신 마을">'+seal+'<span>'+esc(name)+'</span></div>';
+  return '<div class="book-village" role="group" aria-label="출신 마을">'+seal+'<span>'+esc(name||'?')+'</span></div>';
 }
 function itemIcon(id,alt=''){
   if(ITEM_CATALOG.has(id))return '<img src="'+asset('img/items/'+id+'.webp')+'" alt="'+esc(alt)+'" draggable="false">';
@@ -4674,10 +4715,12 @@ function rewardLabel(text,itemId){
 function bookGuestNotes(guest){
   const journal=state.guestJournals[guest.id];
   function tasteRow(label,keys){
-    const cells=(keys||[]).slice(0,TASTE_SLOTS).filter(key=>journal.known.includes(key)).map(key=>{
+    const cells=Array.from({length:TASTE_SLOTS},(_,i)=>{
+      const key=keys?.[i];
+      if(!key||!journal.known.includes(key))return '<span>?</span>';
       const [kind,id]=key.split(':');
       const target=(kind==='guest'?GUESTS:[LODGING_SERVICE,...INN_SERVICES]).find(item=>item.id===id);
-      return target?'<span>'+esc(target.name)+'</span>':'';
+      return '<span>'+esc(target?.name||'?')+'</span>';
     });
     return '<div><dt>'+label+'</dt><dd>'+cells.join('')+'</dd></div>';
   }
@@ -4686,7 +4729,7 @@ function bookGuestNotes(guest){
     '<li><strong>'+place+'</strong><small>'+formatTripTime(trip.durationMs)+'</small>'
     +(result?'<span class="book-trip-result">'+result+'</span>':'')
     +(trip.gift?'<span class="book-trip-gift">받은 선물 · '+rewardLabel(itemName(trip.gift,trip.itemNames?.[trip.gift]||state.guestWorld.itemNames[trip.gift]),trip.gift)+' 1개</span>':'')+'</li>'));
-  return tastes+'<section class="book-travel"><h3>최근 행적지</h3><ol>'+records.join('')+'</ol></section>';
+  return tastes+'<section class="book-travel"><h3>최근 행적지</h3>'+(records.length?'<ol>'+records.join('')+'</ol>':'<p>?</p>')+'</section>';
 }
 function eventDetails(event){
   if(!event)return '';
@@ -4705,25 +4748,12 @@ function relicArt(guest,stars){
 function relicStars(stars){
   return '<span class="book-relic-stars" role="img" aria-label="유물 '+stars+'성">'+'★'.repeat(stars)+'☆'.repeat(3-stars)+'</span>';
 }
-function bookBonds(guest){
-  const known=state.guestJournals[guest.id].known,stars=state.guestWorld.relics[guest.id];
+function bookInfo(guest){
+  const stars=state.guestWorld.relics[guest.id];
   const row=(label,value)=>'<div><dt>'+label+'</dt><dd>'+value+'</dd></div>';
   const relic=stars?'<span class="book-owned-relic">'+relicArt(guest,stars)+relicStars(stars)+' '+esc(relicName(guest))+'</span>'
-    +(guest.relic?.description?'<small>'+esc(guest.relic.description)+'</small>':''):'';
-  let facts=row('모험가 등급',esc(guest.adventureRank||''))+row('첫 만남',esc(guest.guide.unlock||''))+row('고유 유물',relic);
-  if(guest.adventureRank!=='F'){
-    const skill=known.includes('skill')?guest.skill:null;
-    facts+=row('고유 스킬',skill?esc(skill.name)+(skill.description?'<small>'+esc(skill.description)+'</small>':''):'');
-  }
-  const seenEvents=Object.entries(guest.affinityEvents||{}).filter(([hearts,event])=>event&&known.includes('affinity:'+hearts));
-  const milestones=seenEvents.map(([hearts,event])=>{
-    const details=eventDetails(event);
-    const title=event.title||event.line;
-    const lines=event.cues?event.cues.filter(c=>c.text).map(c=>c.text):event.title&&event.line?[event.line]:[];
-    const entry=(title?esc(title):'')+lines.map(line=>'<small>'+esc(line)+'</small>').join('')+(details?'<small>'+details+'</small>':'');
-    return row('<span class="bond-heart">♥</span> '+esc(hearts),entry);
-  });
-  return '<dl class="book-facts">'+facts+'</dl><section class="book-bond-events"><h3>친밀도 이벤트</h3><dl class="book-facts">'+milestones.join('')+'</dl></section>';
+    +(guest.relic?.description?'<small>'+esc(guest.relic.description)+'</small>':''):'?';
+  return '<dl class="book-facts">'+row('모험가 등급',esc(guest.adventureRank||'?'))+row('고유 유물',relic)+'</dl>';
 }
 function bookDetailPages(g){
   const stars=state.evolution[g.id],hearts=state.affinity[g.id];
@@ -4734,13 +4764,13 @@ function bookDetailPages(g){
     +'<div class="book-name"><h2>'+esc(g.name)+'</h2>'
     +'<span class="book-level"><span class="book-sr">현재 레벨 </span><span aria-hidden="true">Lv. </span>'+state.guestLevels[g.id]+'</span></div>'
     +bookRating('hearts','heart',hearts,MAX_AFFINITY,'친밀도 하트 '+MAX_AFFINITY+'개 중 '+hearts+'개');
-  const intro=(g.guide.intro||'').split('\n').map(line=>'<p>'+esc(line)+'</p>').join('');
-  const pages={notes:'손님 수첩',bonds:'인연 기록'};
+  const intro=(g.guide.intro||'?').split('\n').map(line=>'<p>'+esc(line)+'</p>').join('');
+  const pages={notes:'손님 수첩',bonds:'정보'};
   const section=book.section||'notes';
   const tabs=Object.entries(pages).map(([key,label])=>'<button type="button" data-act="book-section" data-id="'+key
-    +'" aria-pressed="'+(section===key)+'"'+unreadAttrs(key,g.id)+'>'+bookIcon(key==='notes'?'book':'heart')+label+'</button>').join('');
+    +'" aria-pressed="'+(section===key)+'"'+unreadAttrs(key,g.id)+'>'+bookIcon(key==='notes'?'book':'info')+label+'</button>').join('');
   const right='<nav class="book-sections" aria-label="손님 기록">'+tabs+'</nav>'
-    +(section==='bonds'?bookBonds(g):'<div class="book-intro">'+intro+'</div>'+bookGuestNotes(g));
+    +(section==='bonds'?bookInfo(g):'<div class="book-intro">'+intro+'</div>'+bookGuestNotes(g));
   return [left,right];
 }
 function animateBookTurn(spread,previous,direction){
@@ -4792,7 +4822,7 @@ function drawBook(direction=0,reading=false){
   $('.book-counter .book-sr').textContent=guest.name;
   if(focus?.matches('.book-flip:disabled'))spread.focus({preventScroll:true});
   if(direction){
-    $('#view').scrollTop=0;
+    $('.book-content').scrollTop=0;
     if(previous.length===2)animateBookTurn(spread,previous,direction);
   }
   lastSig=sigOf();
@@ -4849,7 +4879,7 @@ function heroModal(id){
 function viewRelic(){
   const tiles=GUESTS.filter(guest=>guest.lodging||state.guestWorld.relics[guest.id]).map(guest=>{
     const stars=state.guestWorld.relics[guest.id];
-    if(!stars)return '<span class="relic-unfound" aria-label="미획득 유물">???</span>';
+    if(!stars)return '<span class="relic-unfound" aria-label="미획득 유물">?</span>';
     const name=relicName(guest);
     return '<div class="relic-tile" title="'+esc(name+' · '+stars+'성')+'">'+relicArt(guest,stars)
       +'<strong>'+esc(name)+'</strong>'+relicStars(stars)+'</div>'+entryCheck('relics',guest.id,name+' '+stars+'성 확인');
@@ -4911,6 +4941,7 @@ function openSystemDialog(title,body='',actions='<button class="register-button"
 }
 function closeModal(acknowledge=false){
   const l=$('#layer'),wasBoard=l.classList.contains('village-dialog')||Boolean(l.querySelector('#board-build-title'));
+  if(acknowledge&&l.querySelector('.guestbook-lesson'))return;
   const settings=l.querySelector('.sheet[hidden][aria-labelledby="settings-title"]');
   if(acknowledge&&settings){
     l.querySelector('.sheet:not([hidden])').remove();
@@ -5034,8 +5065,68 @@ const LESSON_GUIDES={
     ]
   }}
 };
+const BOOK_GUIDE_INTRO={
+  intro:'이제 부터 당신은 여관 주인입니다.',
+  visits:'모험가들은 각자 자신의 모험을 떠났다가 쉬러 오거나 자러 옵니다.',
+  choice:'모험가들은 자아를 가지고 있어서 스스로 모험이 끝난 뒤 여관에 들릴지 말지를 선택합니다.'
+};
+const BOOK_GUIDE_TOPICS={
+  village:{title:'출신 마을',target:'.book-village',text:'모험가의 출신 마을입니다. 마을에 따라 모험가들의 종이 다릅니다'},
+  level:{title:'캐릭터 레벨',target:'.book-level',text:'모험가는 모험을 통해 스스로 레벨을 올립니다. 레벨이 오르면 모험가는 강해져 더 높은 모험을 떠날 수도 있습니다.'},
+  affinity:{title:'친밀도',target:'.book-hearts',text:'모험가와의 친밀도는 방문 횟수 또는 숨겨진 조건을 달성하면 올라갑니다.',
+    benefits:'친밀도가 올라가면 모험가는 모험에서 얻은 아이템을 주거나 숙박 하면서 다른 서비스를 이용할 확률이 올라갑니다.'},
+  tastes:{title:'선호도',target:'.book-tastes',text:'모험가마다 선호도가 다릅니다. 선호도는 [별명]님께 돈을 더 벌 수 있는 힌트입니다.'},
+  travel:{title:'최근 행적지',target:'.book-travel',text:'최근 모험가의 행적지 입니다. 모험가가 어떤 모험을 다녀왔는지 알 수 있습니다.'}
+};
+let guestbookTimer=0;
+function guestbookGuideDue(){
+  return state.inn>=2&&state.discovered.includes('dodoring')&&state.guestWorld.guestbookGuide!=='read';
+}
+function pointGuestbookGuide(step){
+  const target=step==='catalog'?$('#tabs [data-tab="guide"]'):step==='card'?$('.field-open[data-id="dodoring"]'):$(BOOK_GUIDE_TOPICS[step].target);
+  pointGuideAt(target,step);
+}
+function armGuestbookTimer(){
+  clearTimeout(guestbookTimer);
+  const step=state.guestWorld.guestbookGuide;
+  if(BOOK_GUIDE_TOPICS[step]&&guideTarget&&ownsSession&&!document.hidden){
+    guestbookTimer=setTimeout(()=>advanceGuestbookGuide(step),3000);
+  }
+}
+function showGuestbookGuide(){
+  const step=state.guestWorld.guestbookGuide;
+  const intro=BOOK_GUIDE_INTRO[step];
+  if(intro||step==='catalog'){
+    if(tab!=='inn')setTab('inn');
+  }else{
+    if(tab!=='guide')setTab('guide');
+    if(guideSection!=='guests'||(book&&(book.guestId!=='dodoring'||step==='card')))openGuideSection('guests');
+    if(step!=='card'&&!book)openGuestbook('dodoring');
+  }
+  if(step==='catalog'||step==='card'||BOOK_GUIDE_TOPICS[step]){
+    pointGuestbookGuide(step);armGuestbookTimer();return;
+  }
+  const [subject,part]=step.split('-'),topic=BOOK_GUIDE_TOPICS[subject];
+  const copy=(intro||topic[part]).replace('[별명]',()=>state.innkeeper);
+  const next=step==='travel-text'?'완료':'다음';
+  openSystemDialog(topic?.title||'여관 주인 안내','<p class="guestbook-lesson">'+esc(copy)+'</p>',
+    '<button type="button" class="register-button primary" data-act="guestbook-guide-next" data-id="'+step+'">'+next+'</button>');
+  $('#layer .back').inert=true;
+}
+function advanceGuestbookGuide(step){
+  if(!ownsSession||document.hidden||step!==state.guestWorld.guestbookGuide||step==='read')return;
+  clearTimeout(guestbookTimer);
+  if(guideTarget)pointGuideAt(null);
+  if($('#layer .guestbook-lesson'))closeModal();
+  const next=GUESTBOOK_GUIDE_STEPS[GUESTBOOK_GUIDE_STEPS.indexOf(step)+1];
+  state.guestWorld.guestbookGuide=next;save(lastTick);
+  if(next==='read'){
+    if(activeDebut(state)||state.newGuestNotice)setTab('inn');
+    presentGameEvents();
+  }else showGuestbookGuide();
+}
 function showPendingGuide(){
-  if(guideTarget||!$('#layer').hidden||document.hidden||openingGuest||state.openingCue||activeDebut(state)||state.dodoringEvolutionCue||
+  if(guestbookGuideDue()||guideTarget||!$('#layer').hidden||document.hidden||openingGuest||state.openingCue||activeDebut(state)||state.dodoringEvolutionCue||
     state.buildNotices.length||state.newGuestNotice||state.upgradeGuide||state.dodoringLetter==='unread')return;
   showAffinityNotice();
   if(openingGuest||!$('#layer').hidden)return;
@@ -5183,7 +5274,7 @@ function presentGameEvents(celebrateInn=false){
   if(openingGuest||sessionParked||document.hidden||guideTarget)return;
   const layer=$('#layer');
   const interrupted=state.affinityNotices.find(n=>n.cue);
-  if(layer.hidden&&interrupted){showAffinityNotice(interrupted);return;}
+  if(layer.hidden&&interrupted&&!guestbookGuideDue()){showAffinityNotice(interrupted);return;}
   if(state.buildNotices.length){
     // Building panels can yield immediately. The player's open stories and guides keep their place.
     if(layer.hidden||layer.querySelector('#inn-panel-title,#board-build-title,#spring-panel-title,.away-stats')){
@@ -5192,7 +5283,11 @@ function presentGameEvents(celebrateInn=false){
     return;
   }
   if(!layer.hidden)return;
-  if(Object.hasOwn(LESSON_GUIDES.merchantGuide.pages,state.guestWorld.merchantGuide))drawLessonGuide('merchantGuide');
+  if(guestbookGuideDue()&&!state.openingCue){
+    if(needsInnkeeper(state))showInnkeeperSign();
+    else showGuestbookGuide();
+  }
+  else if(Object.hasOwn(LESSON_GUIDES.merchantGuide.pages,state.guestWorld.merchantGuide))drawLessonGuide('merchantGuide');
   else if(state.newGuestNotice)showNewGuestNotice();
   else if(state.openingCue||activeDebut(state))beginOpening(celebrateInn);
   else if(needsInnkeeper(state))showInnkeeperSign();
@@ -5237,6 +5332,7 @@ function render(){
   setInnArt();
   lastSig=sigOf();
   updateDyn();
+  if(guideTarget&&!guideTarget.isConnected&&guestbookGuideDue())pointGuestbookGuide(state.guestWorld.guestbookGuide);
 }
 function updateDyn(){
   syncTabs();
@@ -5589,7 +5685,10 @@ document.addEventListener('click',function(e){
     if(e.target.closest('[data-act="resume-session"]'))location.reload();
     return;
   }
-  if(guideTarget&&!guideTarget.contains(e.target))return;
+  if(guideTarget&&(guideOverlay.classList.contains('observing')||!guideTarget.contains(e.target)))return;
+  if(guideTarget&&['catalog','card'].includes(guideOverlay.dataset.step)){
+    advanceGuestbookGuide(guideOverlay.dataset.step);return;
+  }
   const b=e.target.closest('[data-act]');
   if(openingGuest&&!(atOpeningCard()&&b?.dataset.act==='close'))return;
   const tb=e.target.closest('#tabs button');
@@ -5598,6 +5697,7 @@ document.addEventListener('click',function(e){
   const act=b.dataset.act,i=+b.dataset.i,id=b.dataset.id;
   switch(act){
    case 'close':closeModal(true);break;
+   case 'guestbook-guide-next':advanceGuestbookGuide(id);break;
    case 'lesson-page':{
      const lesson=$('#layer').dataset.lesson;
      if(lesson&&Object.hasOwn(LESSON_GUIDES[lesson].pages,id)){
@@ -5720,12 +5820,17 @@ document.addEventListener('keydown',e=>{
     return;
   }
   if(guideTarget){
+    if(guideOverlay.classList.contains('observing')){
+      if(!e.ctrlKey&&!e.metaKey&&!e.altKey)e.preventDefault();
+      return;
+    }
     if(e.key==='Tab'){e.preventDefault();guideTarget.focus({preventScroll:true});}
     if(e.key==='Escape'||(e.repeat&&(e.key==='Enter'||e.key===' ')))e.preventDefault();
     return;
   }
   if(openingGuest&&!atOpeningCard()){openingInput(e);return;}
   if(!$('#layer').hidden){
+    if(e.repeat&&(e.key==='Enter'||e.key===' ')&&$('#layer .guestbook-lesson')){e.preventDefault();return;}
     if(e.key==='Tab'){
       const buttons=[...$('#layer .sheet').querySelectorAll('button:not(:disabled), textarea, input, [href], [tabindex="0"]')]
         .filter(el=>el.tabIndex>=0&&!el.closest('[inert]')&&el.getClientRects().length);
@@ -5754,13 +5859,13 @@ document.addEventListener('keydown',e=>{
 });
 let bookSwipe=null;
 $('#view').addEventListener('pointerdown',e=>{
-  if(!e.isPrimary){bookSwipe=null;return;}
+  if(guideTarget||!e.isPrimary){bookSwipe=null;return;}
   const spread=e.target.closest('.book-spread');
   if(!spread||e.target.closest('button')||e.button!==0)return;
   bookSwipe={id:e.pointerId,x:e.clientX,y:e.clientY};spread.setPointerCapture(e.pointerId);
 });
 $('#view').addEventListener('pointerup',e=>{
-  if(!bookSwipe||e.pointerId!==bookSwipe.id)return;
+  if(guideTarget||!bookSwipe||e.pointerId!==bookSwipe.id)return;
   const dx=e.clientX-bookSwipe.x,dy=e.clientY-bookSwipe.y;bookSwipe=null;
   if(Math.abs(dx)>45&&Math.abs(dx)>1.6*Math.abs(dy))stepBook(dx<0?1:-1);
 });
@@ -6149,6 +6254,7 @@ function start(){
   setInterval(updateSkyClock,QT==='fast'?250:10000);
 }
 function leaveSession(){
+  clearTimeout(guestbookTimer);
   if(ownsSession&&state)save(lastTick);
   ownsSession=false;
   if(releaseSession){releaseSession();releaseSession=null;}
@@ -6175,7 +6281,7 @@ function enterSession(){
     const held=lock?new Promise(resolve=>{releaseSession=resolve;}):undefined;
     ownsSession=true;
     if(!state)start();
-    else{tick(true);updateSkyClock();}
+    else{tick(true);updateSkyClock();armGuestbookTimer();}
     return held;
   }
   if(sharedStorage&&navigator.locks)navigator.locks.request(sessionKey,play).catch(error=>{

@@ -2677,7 +2677,8 @@ assert.ok(!tastes.guestJournals.bami.known.includes('skill'));
 bami.adventureRank='E';
 game.updateGuestGrowth(tastes,bami);
 assert.ok(load(tastes).guestJournals.bami.known.includes('skill'));
-assert.ok(game.unreadEntry(tastes,'notes','bami')&&game.unreadEntry(tastes,'bonds','bami'));
+assert.ok(game.unreadEntry(tastes,'notes','bami'));
+assert.ok(!game.unreadEntry(tastes,'bonds','bami'));
 console.log('재방문 선물 확률·유물 성장·단계별 이벤트 일회 지급·도감 발견 검사 통과');
 
 let inventory=hotel(3);

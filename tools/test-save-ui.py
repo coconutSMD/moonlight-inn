@@ -38,7 +38,7 @@ def check(browser, public, *, locks=True):
     first.goto(public + "manifest.webmanifest")
     first.evaluate("""key => localStorage.setItem(key, JSON.stringify({
         v:1, innkeeper:'솔잎', inn:2, gold:300, heroes:{}, parties:[], openingCue:'', lastSeen:Date.now(),
-        discovered:['dodoring','bami'], guestWorld:{introduced:['dodoring','bami']},
+        discovered:['dodoring','bami'], guestWorld:{guestbookGuide:'read',introduced:['dodoring','bami']},
         dodoringLetter:'read', nextGuest:1e9
     }))""", DEV_KEY)
     dev = public + "dev/"
@@ -127,7 +127,7 @@ def check_affinity_notice(browser, public):
     page.goto(public + "manifest.webmanifest")
     page.evaluate("""k => localStorage.setItem(k, JSON.stringify({
         v:1, innkeeper:'솔잎', heroes:{}, parties:[], inn:2, openingCue:'', lastSeen:Date.now(), nextGuest:1e9,
-        discovered:['dodoring','bami'], guestWorld:{introduced:['dodoring','bami']},
+        discovered:['dodoring','bami'], guestWorld:{guestbookGuide:'read',introduced:['dodoring','bami']},
         seen:{도도링:30,바미:51}, affinity:{dodoring:2,bami:3}, dodoringLetter:'read',
         affinityNotices:[{guestId:'dodoring',hearts:2,afterVisit:30},{guestId:'bami',hearts:3,afterVisit:50}]
     }))""", DEV_KEY)
@@ -167,7 +167,7 @@ def check_affinity_return(browser, public, *, authored=False, article=False, cap
     page.evaluate("""([key,id,name]) => localStorage.setItem(key, JSON.stringify({
         v:1, innkeeper:'솔잎', inn:2, heroes:{}, parties:[], gold:185, lastSeen:Date.now(), openingCue:'', dodoringLetter:'read',
         nextGuest:3500, discovered:['dodoring','bami','puru'], seen:{도도링:1,바미:1,푸루:1,[name]:30},
-        affinity:{[id]:1}, guestWorld:{introduced:['dodoring','bami','puru']},
+        affinity:{[id]:1}, guestWorld:{guestbookGuide:'read',introduced:['dodoring','bami','puru']},
         affinityNotices:[{guestId:id,hearts:2,afterVisit:30}],
         guestJournals:{[id]:{items:{twig:1},trip:{id:'clean-forest-path',placeId:'clean-forest-path',
             name:'숲길 청소',rarity:'일반',durationMs:900000,leftMs:0,xp:150,items:{twig:1},itemGrades:{twig:'일반'}}}}
@@ -287,15 +287,10 @@ def check_affinity_return(browser, public, *, authored=False, article=False, cap
         page.locator('#tabs [data-tab="guide"]').tap()
         page.get_by_role("button", name="손님", exact=True).tap()
         page.get_by_role("button", name="도도링 상세 도감 열기").tap()
-        page.get_by_role("button", name="인연 기록").tap()
-        entry = page.locator(".book-bond-events dd")
-        expect(entry).to_have_count(1)
-        expect(entry).to_contain_text("우리 여관")
-        expect(entry.locator("small")).to_have_text([
-            "주인님, 오늘 쓴 기사 좀 들어 보세요. ‘모험길 입구에 자리 잡은 우리 여관은…’",
-            "어라? 또 ‘우리 여관’이라고 썼네요.",
-            "뭐, 저도 초기 투자자잖아요. 이대로 실어도 되죠?",
-        ])
+        page.get_by_role("button", name="정보", exact=True).tap()
+        expect(page.locator(".book-facts dt")).to_have_text(["모험가 등급", "고유 유물"])
+        expect(page.locator(".book-facts dd")).to_have_text(["F", "?"])
+        assert "affinity:2" in saved()["guestJournals"]["dodoring"]["known"]
     ctx.close()
 
 
@@ -305,7 +300,7 @@ def check_inn_focus(browser, public):
     page.goto(public + "manifest.webmanifest")
     page.evaluate("""k => localStorage.setItem(k, JSON.stringify({
         v:1, innkeeper:'솔잎', inn:2, heroes:{}, parties:[], openingCue:'', lastSeen:Date.now(), nextGuest:1e9,
-        discovered:['dodoring','bami'], guestWorld:{introduced:['dodoring','bami']},
+        discovered:['dodoring','bami'], guestWorld:{guestbookGuide:'read',introduced:['dodoring','bami']},
         seen:{도도링:1,바미:1}, dodoringLetter:'read', newGuestNotice:'bami'
     }))""", DEV_KEY)
     page.goto(public + "dev/")
@@ -396,7 +391,7 @@ def check_return_and_backup(browser, public):
         const trip = {id:'observe-ants',name:'개미 관찰하기',durationMs:900000,leftMs:120000,xp:150,items:{}};
         localStorage.setItem(k, JSON.stringify({
             v:1, innkeeper:'솔잎', t:0, gold:300, heroes:{}, parties:[], inn:2, openingCue:'', lastSeen:Date.now(),
-            discovered:['dodoring','bami','puru'], guestWorld:{introduced:['dodoring','bami','puru']},
+            discovered:['dodoring','bami','puru'], guestWorld:{guestbookGuide:'read',introduced:['dodoring','bami','puru']},
             seen:{도도링:1,바미:1,푸루:1}, affinityNotices:[], dodoringLetter:'read',
             guestJournals:{dodoring:{trip},bami:{trip},
                 puru:{trip:{...trip,id:'fill-road-holes',name:'길 구멍 메우기',durationMs:3600000,leftMs:3600000}}}
@@ -451,7 +446,7 @@ def check_offline_build_notices(browser, public):
         saved = {
             "v": 1, "innkeeper": "솔잎", "inn": 2, "heroes": {}, "parties": [], "openingCue": "", "dodoringLetter": "read",
             "buildEnd": 60*minute, "boardBuildEnd": board_finish*minute, "nextGuest": 60*minute,
-            "discovered": ids, "seen": {"도도링": 1, "바미": 1, "푸루": 1}, "guestWorld": {"introduced": ids},
+            "discovered": ids, "seen": {"도도링": 1, "바미": 1, "푸루": 1}, "guestWorld": {"guestbookGuide": "read", "introduced": ids},
         }
         page.evaluate("""([k,s]) => {s.lastSeen=Date.now()-65*60000;localStorage.setItem(k,JSON.stringify(s))}""",
                       [DEV_KEY, saved])
@@ -497,7 +492,7 @@ def check_return_settlements(browser, public):
         saved = {
             "v": 1, "innkeeper": "솔잎", "inn": 2, "gold": 50, "heroes": {}, "parties": [], "openingCue": "", "dodoringLetter": "read",
             "nextGuest": 10**9, "discovered": ids, "seen": {"도도링": 30, "바미": 2, "푸루": 1},
-            "affinity": {"dodoring": 2}, "guestWorld": {"introduced": ids, "items": {"twig": 3}, "bagUnlocked": True, "itemGuide": "read"},
+            "affinity": {"dodoring": 2}, "guestWorld": {"guestbookGuide": "read", "introduced": ids, "items": {"twig": 3}, "bagUnlocked": True, "itemGuide": "read"},
             "guests": [{"characterId": "bami", "total": 120*minute, "left": minute, "roomRate": rate}],
         }
         away = 8*60*minute
