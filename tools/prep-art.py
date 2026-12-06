@@ -13,6 +13,7 @@
 #        python -I tools/prep-art.py --dev-merchant-guide art  (방랑 상인 안내의 게임 캡처 갱신)
 #        python -I tools/prep-art.py --dev-merchant-shop art   (강담의 보따리 상점 그림 갱신)
 #        python -I tools/prep-art.py --dev-items art  (가방·도감에서 함께 쓰는 아이템 그림 갱신)
+#        python -I tools/prep-art.py --dev-currency art  (금화·캐시 티켓 아이콘 갱신)
 # 그림을 만든 뒤에는 python tools/prep-assets.py 로 주소 지문과 새 버전 표시를 다시 붙인다.
 # 사용자 그림은 2배 픽셀(2x2)이라 NEAREST 로 절반 크기(세계 좌표 1px)로 줄여 저장한다.
 # 배치 파일(JSON)에서는 그림 위치·칸 크기·기준점·그리는 순서만 쓴다. 시간·속도·경로 같은 시스템 값은 쓰지 않는다.
@@ -260,6 +261,17 @@ def prepare_item_icons(art, check_only):
             if not check_only:
                 save(native, Path('dev/img/items') / f'{name}.webp', exact=True)
 
+def prepare_currency_icons(art, check_only):
+    for name in ('oak-leaf-coin', 'inn-voucher'):
+        for size in (256, 96):
+            source = Path(art) / 'currency' / f'{name}-{size}.png'
+            with Image.open(source) as icon:
+                if icon.size != (size, size) or icon.mode != 'RGBA' or icon.getchannel('A').getextrema() != (0, 255):
+                    sys.exit(f'{source}은 {size}×{size}px 투명 PNG여야 해요')
+                # The artist supplied a separate small drawing for use at UI sizes.
+                if size == 96 and not check_only:
+                    save(icon, Path('dev/img/currency') / f'{name}.webp', exact=True)
+
 def prepare_bag_icon(art, check_only):
     source = Path(art) / 'menu' / 'bag.png'
     with Image.open(source) as original:
@@ -415,6 +427,9 @@ def main():
     args = [a for a in sys.argv[1:] if not a.startswith('--')]
     check_only = '--check' in sys.argv
     art = args[0] if args else 'art'
+    if '--dev-currency' in sys.argv:
+        prepare_currency_icons(art, check_only)
+        return
     if '--dev-items' in sys.argv:
         prepare_item_icons(art, check_only)
         return
@@ -474,6 +489,7 @@ def main():
         prepare_inn_sheets(art, level, check_only)
     prepare_hot_spring(art, check_only)
     prepare_item_icons(art, check_only)
+    prepare_currency_icons(art, check_only)
     prepare_merchant_shop(art, check_only)
     for folder in TUTORIAL_PHOTOS:
         prepare_tutorial_photos(art, folder, check_only)
