@@ -26,7 +26,8 @@ const puru = game.GUESTS.find(g => g.id === 'puru');
 const dor = game.GUESTS.find(g => g.id === 'dor');
 const namuna = game.GUESTS.find(g => g.id === 'namuna');
 const jinuk = game.GUESTS.find(g => g.id === 'jinuk');
-const initialGuestStats = { dodoring: 1, bami: 1, haeba: 1, puru: 1, dor: 1, namuna: 1, jinuk: 1 };
+const bosong = game.GUESTS.find(g => g.id === 'bosong');
+const initialGuestStats = { dodoring: 1, bami: 1, haeba: 1, puru: 1, dor: 1, namuna: 1, jinuk: 1, bosong: 1 };
 assert.deepEqual([jinuk.number, jinuk.name, jinuk.village], [7, '지눅', '네이처 마을']);
 assert.equal(jinuk.adventureRank, 'F');
 assert.deepEqual(jinuk.likes, ['service:hot-spring']);
@@ -99,6 +100,11 @@ function prepareReturn(state, guest, leftMs = 0) {
 
 // Registering artwork alone does not introduce a guest or start a trip.
 const beforeHaebaDebut = finishedOpening(1);
+assert.equal(bosong.name, '보송');
+assert.ok(!beforeHaebaDebut.discovered.includes(bosong.id));
+game.startGuestTrip(bosong);
+assert.equal(beforeHaebaDebut.guestJournals.bosong.trip, null);
+assert.equal(game.checkIn(bosong, game.LODGING_SERVICE, true), false);
 game.startGuestTrip(jinuk);
 assert.equal(beforeHaebaDebut.guestJournals.jinuk.trip, null);
 assert.equal(game.checkIn(jinuk, game.LODGING_SERVICE, true), false);
