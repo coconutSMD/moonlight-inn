@@ -27,6 +27,7 @@ const dor = game.GUESTS.find(g => g.id === 'dor');
 const namuna = game.GUESTS.find(g => g.id === 'namuna');
 const jinuk = game.GUESTS.find(g => g.id === 'jinuk');
 const bosong = game.GUESTS.find(g => g.id === 'bosong');
+const yeoul = game.GUESTS.find(g => g.id === 'yeoul');
 const initialGuestStats = { dodoring: 1, bami: 1, haeba: 1, puru: 1, dor: 1, namuna: 1, jinuk: 1, bosong: 1, yeoul: 1 };
 assert.deepEqual([jinuk.number, jinuk.name, jinuk.village], [7, '지눅', '네이처 마을']);
 assert.equal(jinuk.adventureRank, 'F');
@@ -426,8 +427,8 @@ assert.equal(firstBoard.haebaCue, '');
   assert.equal(inn.dorCue,'walk-to-spring');
 }
 
-// Both level-four debuts work in a new or previously saved inn.
-for(const newcomer of [bosong,game.GUESTS.find(g=>g.id==='yeoul')]){
+// Level-four guests register on admission. Only Bosong uses the welcome notice.
+for(const newcomer of [bosong,yeoul]){
   let inn=finishedOpening(3);
   inn.guestWorld.merchantGuide='read';
   for(const guest of game.GUESTS.filter(g=>g!==newcomer))prepareReturn(inn,guest,hour);
@@ -442,8 +443,31 @@ for(const newcomer of [bosong,game.GUESTS.find(g=>g.id==='yeoul')]){
   assert.equal(inn.seen[newcomer.name],undefined);
   assert.ok(game.spawnGuest());
   assert.equal(inn.seen[newcomer.name],1);
-  assert.equal(inn.newGuestNotice,newcomer.id);
+  assert.equal(inn.newGuestNotice,newcomer===bosong?bosong.id:'');
   assert.ok(inn.discovered.includes(newcomer.id));
+}
+
+// Yeoul joins the waiting list at construction completion, before any visit draw.
+{
+  let inn=finishedOpening(3);
+  for(const guest of game.GUESTS.filter(g=>g!==yeoul))prepareReturn(inn,guest,hour);
+  inn.dodoringLetter='read';
+  inn.gold=50000;
+  inn.nextGuest=1e12;
+  assert.ok(game.upgradeInn());
+  game.advance(inn.buildEnd-inn.t,true);
+  const waiting=()=>inn.guestWorld.waiting.filter(entry=>entry.id===yeoul.id);
+  assert.equal(inn.inn,4);
+  assert.equal(waiting().length,1);
+  assert.ok(!inn.discovered.includes(yeoul.id));
+  inn.guestWorld.waiting=[]; // Existing level-four save from before auto-queueing.
+  inn=game.load(JSON.stringify(inn));
+  assert.equal(waiting().length,1);
+  const entry={...waiting()[0]};
+  inn=game.load(JSON.stringify(inn));
+  assert.deepEqual(waiting(),[entry]);
+  assert.deepEqual(yeoul.likes,['guest:bosong']);
+  assert.deepEqual(yeoul.dislikes,['service:hot-spring','guest:jinuk']);
 }
 
 // Namuna draws a facility on her first turn. The welcome reserves only her time and seat.
