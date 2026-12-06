@@ -342,7 +342,7 @@ body.page #view .hcard,body.page #view .relic{background:#2a1d13}
 .room-count{font-size:clamp(12px,1.2vw,16px);color:#e1c59c;white-space:nowrap}
 .room-count b{margin-left:.18em;color:#fff0d3;font-weight:500;font-variant-numeric:tabular-nums}
 .lodging-panel svg{flex:none;height:1em;width:auto;color:#d5b27b}
-/* The ruled ledger and its cards share the same tracks, even when a row is empty. */
+/* Tile the boards on the grid itself so unused cells stay covered after rotation. */
 .guest-register{
   position:relative;min-height:0;container-type:size;overflow:auto;overscroll-behavior:contain;
   margin:clamp(3px,.5vw,7px);border:1px solid #705238;
@@ -352,12 +352,15 @@ body.page #view .hcard,body.page #view .relic{background:#2a1d13}
   display:grid;grid-template-columns:repeat(var(--guest-columns),minmax(0,1fr));
   grid-template-rows:repeat(2,var(--row-height));grid-auto-rows:var(--row-height);
   background-image:linear-gradient(to right,var(--cell-line) 1px,transparent 1px),
-    linear-gradient(to bottom,var(--cell-line) 1px,transparent 1px);
-  background-size:calc(100% / var(--guest-columns)) 100%,100% var(--row-height);
+    linear-gradient(to bottom,var(--cell-line) 1px,transparent 1px),url(img/menu/room-slot-cover.webp?h=af9149a4);
+  background-size:calc(100% / var(--guest-columns)) 100%,100% var(--row-height),calc(100% / var(--guest-columns)) var(--row-height);
+}
+.register-slot{
+  display:grid;min-width:0;min-height:0;background:#30241c;
+  box-shadow:inset 1px 1px var(--cell-line);
 }
 .lodging-empty{
-  position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);padding:2px 8px;
-  background:#30231b;color:#d5c3a9;font-size:14px;white-space:nowrap;
+  place-self:center;padding:2px 4px;text-align:center;color:#d5c3a9;font-size:clamp(11px,1.3vw,14px);
 }
 .guest{
   position:relative;min-width:0;min-height:0;margin:2px;display:grid;align-content:center;
@@ -3725,7 +3728,7 @@ const WORLD={"phases":{"dawn":{"bg":"img/sky/dawn/bg.webp?h=bd87ecd8","top":"#10
 // ===== ASSET HASH START =====
 // tools/prep-assets.py 가 만든 값. 손으로 고치지 말고 도구를 다시 돌린다.
 const ASSET_HASH={"img/items/bone.webp":"229e396b","img/items/gravel.webp":"be6cafaa","img/items/leaf.webp":"2dc55012","img/items/leather.webp":"83e3d5c2","img/items/pebble.webp":"bb421cfb","img/items/rope.webp":"d5efab0c","img/items/twig.webp":"90b243ce","img/guestbook/catalog/anonymous-guest.webp":"5697e2fe","img/guestbook/catalog/bag.webp":"5ce37547","img/guestbook/catalog/chest.webp":"82af622d","img/guestbook/catalog/mushroom-soup.webp":"9d455d96","img/guestbook/catalog/oakleaf-potion.webp":"5baa3213","img/guestbook/catalog/wooden-cookbook.webp":"bd7a9b3b","img/tutorial/bag-items.webp":"c3bcd972","img/tutorial/bathing.webp":"cdc91759","img/tutorial/guest-cards.webp":"0db8839f","img/tutorial/item-sale.webp":"d454b4b7","img/tutorial/merchant-level.webp":"3f2b55f7","img/tutorial/merchant-loot.webp":"37206ff0","img/tutorial/merchant-shelf.webp":"fdba49d0","img/tutorial/merchant-visit.webp":"119f0df1","img/tutorial/return-gift.webp":"7e9337f1","img/tutorial/spring-hours.webp":"d473d2b6","img/tutorial/walking.webp":"78d61a86"};
-const BUILD='eeef7dc59ca4';
+const BUILD='31922cb13843';
 // ===== ASSET HASH END =====
 // Every picture and font address carries a fingerprint of the file, so a changed file is fetched
 // at once and an unchanged one stays cached. Addresses written in this file are stamped by the tool;
@@ -4701,11 +4704,14 @@ function updateInnPortrait(){
   }else portrait.innerHTML=bldSVG('portrait-glow');
 }
 function viewInn(){
-  const guests='<div class="guest-register"><div class="guests">'+state.guests.map(guestCard).join('')+'</div>'
-    +(state.guests.length?'':'<p class="lodging-empty">머무는 손님이 없어요.</p>')+'</div>';
+  const capacity=roomCap(),rooms=state.guests.filter(occupiesRoom).map(guestCard),occupied=rooms.length;
+  if(!state.guests.length)rooms.push('<p class="lodging-empty">머무는 손님이 없어요.</p>');
+  while(rooms.length<capacity)rooms.push('');
+  const serviceCards=state.guests.filter(g=>!occupiesRoom(g)).map(guestCard);
+  const slots=rooms.concat(serviceCards).map(content=>'<div class="register-slot">'+content+'</div>').join('');
   return '<section class="lodging-panel" aria-labelledby="lodging-title"><header class="lodging-header">'
     +'<h2 id="lodging-title">'+ICO.key+'손님 현황</h2><p class="room-count">'+ICO.bed+'객실 <b>'
-    +occupiedRooms()+' / '+roomCap()+'</b></p></header>'+guests+'</section>';
+    +occupied+' / '+capacity+'</b></p></header><div class="guest-register"><div class="guests">'+slots+'</div></div></section>';
 }
 function rlabel(r){
   if(r<0.7)return {t:'위험',c:'var(--bad)'};

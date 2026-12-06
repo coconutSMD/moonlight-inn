@@ -982,6 +982,13 @@ def check_visit_bills(browser, url, captures=None):
         page.goto(url + "dev/?t=15:00")
         panel = page.locator(".lodging-panel")
         cards = panel.locator(".guest")
+        slots = panel.locator(".register-slot")
+        expect(slots).to_have_count(2 if level == 2 else 6)
+        if level == 4:
+            # Three occupied rooms, one vacancy, then the two service visitors.
+            expect(slots.nth(3)).to_be_empty()
+            expect(slots.nth(4).locator(".guest-name")).to_have_text("도르")
+            expect(slots.nth(5).locator(".guest-name")).to_have_text("푸루")
         expect(cards).to_have_count(2 if level == 2 else 5)
         expect(panel.locator(".room-count b")).to_have_text("2 / 2" if level == 2 else "3 / 4")
         expect(panel.get_by_role("img", name="숙박 중")).to_have_count(2 if level == 2 else 3)
@@ -1011,6 +1018,8 @@ def check_visit_bills(browser, url, captures=None):
                 panel.screenshot(path=captures / "모량여관-손님이름옆-예상요금-휴대폰.png")
             page.clock.run_for(1000)
             expect(bami).to_have_count(0)
+            expect(slots).to_have_count(2)
+            expect(slots.nth(1)).to_be_empty()
             expect(page.locator("#r-gold")).to_have_text("1,014")
         else:
             expect(waiting.locator(".fee-value")).to_have_text(["5", "0"])
@@ -1030,7 +1039,7 @@ def check_visit_bills(browser, url, captures=None):
                     const row=parseFloat(getComputedStyle(grid).gridAutoRows);
                     const gap=document.querySelector('#tabs').getBoundingClientRect().top-p.getBoundingClientRect().bottom;
                     return row>0 && Math.abs(row*2-frame.clientHeight)<=1 && gap>=0 && gap<=5
-                        && getComputedStyle(grid).backgroundImage!=='none';
+                        && getComputedStyle(grid).backgroundImage.includes('room-slot-cover.webp');
                 }"""), (w,h)
                 if w >= 768:
                     assert panel.locator(".guests").evaluate("g => getComputedStyle(g).gridTemplateColumns.split(' ').length >= 6")
