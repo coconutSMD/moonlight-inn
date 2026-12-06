@@ -55,7 +55,7 @@ def play(browser, url, width, height, level, captures):
     lesson = page.locator(".guestbook-lesson")
     expect(lesson).to_have_text("이제 부터 당신은 여관 주인입니다.")
     page.keyboard.press("Escape")
-    tap_center('#tabs [data-tab="shop"]')
+    tap_center('#top [data-act="settings"]')
     expect(intro).to_be_visible()
     capture("guestbook-level2-intro")
     intro.get_by_role("button", name="다음").tap()
@@ -73,7 +73,7 @@ def play(browser, url, width, height, level, captures):
     spot = page.locator("#upgrade-guide")
     expect(spot).to_have_attribute("data-step", "catalog")
     expect(spot.locator("img")).to_be_visible()
-    tap_center('#tabs [data-tab="shop"]')
+    tap_center('#top [data-act="settings"]')
     assert stored_step() == "catalog"
     page.keyboard.press("Tab")
     expect(page.locator('#tabs [data-tab="guide"]')).to_be_focused()
@@ -112,7 +112,7 @@ def play(browser, url, width, height, level, captures):
                 && light.width>0 && light.height>0 && light.bottom<=clip.bottom+1;
         }"""), (width, height, step)
         tap_center(target)
-        tap_center('#tabs [data-tab="shop"]')
+        tap_center('#top [data-act="settings"]')
         page.keyboard.press("ArrowRight")
         page.keyboard.press("Enter")
         assert stored_step() == step
