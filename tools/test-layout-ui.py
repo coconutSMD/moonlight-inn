@@ -360,7 +360,7 @@ def check(browser, url):
     owned = page.get_by_title("도도링의 유물 · 2성")
     expect(owned.locator(".relic-art img")).to_be_visible()
     expect(owned.get_by_role("img", name="유물 2성")).to_have_text("★★☆")
-    undiscovered = ["바미", "해바", "푸루", "도르", "나무나", "지눅", "보송", "여울"]
+    undiscovered = ["바미", "해바", "푸루", "도르", "나무나", "지눅", "보송", "여울", "버서"]
     expect(page.locator(".relic-unfound")).to_have_text(["?"] * len(undiscovered))
     assert all(name not in page.locator(".relic-collection").inner_html() for name in undiscovered)
     page.reload()
@@ -1173,7 +1173,7 @@ def check_spring_upgrade(browser, url, captures=None):
         page.goto(game_url + "manifest.webmanifest")
         page.evaluate("""([key, inn, gold]) => {
             const ids=['dodoring','bami','haeba','puru','dor','namuna','jinuk'], m=60000;
-            if(inn>=4)ids.push('bosong','yeoul');
+            if(inn>=4)ids.push('bosong','yeoul','beoseo');
             const trip={id:'observe-ants',name:'개미 관찰하기',rarity:'일반',durationMs:15*m,leftMs:0,xp:150,items:{}};
             localStorage.setItem(key, JSON.stringify({v:1,season:1,heroes:{},parties:[],innkeeper:'솔잎',inn,gold,hotSpringLevel:1,
                 boardBuilt:true,openingCue:'',dodoringLetter:'read',discovered:ids,seen:{바미:3,지눅:2},nextGuest:88*m,
