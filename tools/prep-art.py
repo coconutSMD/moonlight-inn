@@ -134,7 +134,17 @@ def load_dev_guests(art):
     for folder in sorted(root.glob('*/')):
         guest = {}
         portrait = (('portrait', 1, 1, {'src': 'portrait'}),) if (folder / 'portrait.png').is_file() else ()
-        for motion, columns, frames, files in layouts + portrait:
+        variants = (
+            ('walkFront', 4, 12, {'src': 'walk-front'}),
+            ('walkBack', 4, 12, {'src': 'walk-back'}),
+            ('lookAround', 4, 12, {'src': 'look-around'}),
+            ('turn', 4, 4, {'left': 'turn-left', 'right': 'turn-right'}),
+            ('soakBlink', 4, 4, {'src': 'soak-blink'}),
+        )
+        extra = tuple(layout for layout in variants
+                      if folder.name.endswith(('-2', '-3')) and
+                      any((folder / (stem + '.png')).is_file() for stem in layout[3].values()))
+        for motion, columns, frames, files in layouts + portrait + extra:
             sheet = {'w': 256, 'h': 256, 'columns': columns, 'frames': frames}
             size = (256 * columns, 256 * ((frames + columns - 1) // columns))
             for direction, stem in files.items():
