@@ -2510,6 +2510,8 @@ for(const hearts of [2,3,4,5]){
   assert.deepEqual(totals,game.GIFT_GRADE_WEIGHTS[Math.min(hearts,4)]);
 }
 assert.deepEqual(game.GIFT_GRADE_WEIGHTS[2],[5000,3500,1000,300,170,20,9,1]);
+assert.deepEqual(game.GIFT_GRADE_WEIGHTS[3],[4500,3600,1200,400,240,40,17,3]);
+assert.deepEqual(game.GIFT_GRADE_WEIGHTS[4],[3700,3600,1500,650,400,100,40,10]);
 for(const hearts of [3,4]){
   for(let i=1;i<giftGrades.length;i++){
     const upper=(h)=>game.GIFT_GRADE_WEIGHTS[h].slice(i).reduce((sum,weight)=>sum+weight,0);
