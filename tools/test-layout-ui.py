@@ -105,7 +105,16 @@ def check_board(page, entries):
     for width, height, rows in [(1000, 750, 5), (568, 320, 3)]:
         page.set_viewport_size({"width": width, "height": height})
         cells = grid.locator("li:visible")
-        expect(cells).to_have_count(8 * rows)
+        if page.locator(".collection-page").count():
+            # Rows fill the visible sheet. Blank cells are decorative and come in complete rows.
+            page.wait_for_function("""grid=>{
+                const album=grid.parentElement, last=grid.lastElementChild.getBoundingClientRect();
+                const board=album.parentElement.getBoundingClientRect(), view=document.querySelector('#view').getBoundingClientRect();
+                return grid.children.length%8===0 && last.bottom>=album.getBoundingClientRect().bottom-12
+                    && view.width-board.width<30 && view.height-board.height<30;
+            }""", arg=grid.element_handle())
+        else:
+            expect(cells).to_have_count(8 * rows)
         assert cells.evaluate_all("""els => {
             const boxes = els.map(el => el.getBoundingClientRect());
             return boxes[8].top > boxes[7].bottom && boxes.every((box, i) =>
@@ -156,7 +165,6 @@ def check(browser, url):
     guests = page.get_by_role("button", name="손님", exact=True)
     guests.tap()
     gallery = page.get_by_role("list", name="손님 명함")
-    expect(gallery.locator("li")).to_have_count(2)
     expect(gallery).not_to_contain_text("???")
     assert all(name not in gallery.inner_html() for name in ["해바", "haeba", "푸루", "puru", "도르"])
     cards = gallery.get_by_role("listitem")
@@ -169,6 +177,14 @@ def check(browser, url):
     for width, height in [(1000, 750), (390, 844), (568, 320)]:
         page.set_viewport_size({"width": width, "height": height})
         columns[width] = gallery.evaluate("el => getComputedStyle(el).gridTemplateColumns.split(' ').length")
+        page.wait_for_function("""grid=>{
+            const children=[...grid.children], first=children[0].getBoundingClientRect();
+            const empty=grid.querySelector('[aria-hidden=true]'), cols=getComputedStyle(grid).gridTemplateColumns.split(' ').length;
+            return empty && children.length%cols===0 && children.every(el=>{
+                const box=el.getBoundingClientRect();
+                return Math.abs(box.width-first.width)<1 && Math.abs(box.height-first.height)<1;
+            }) && !empty.children.length;
+        }""", arg=gallery.element_handle())
         assert cards.evaluate_all("""els => {
             const [first, second] = els.map(el => el.getBoundingClientRect());
             const scroller = document.querySelector('#view'), view = scroller.getBoundingClientRect();
@@ -240,7 +256,8 @@ def check(browser, url):
     dialog = page.get_by_role("dialog", name="업데이트 뉴스", exact=True)
     expect(dialog.get_by_role("button", name="게시판으로 돌아가기")).to_have_count(0)
     paper = dialog.get_by_role("region", name="업데이트 내역")
-    expect(paper.get_by_role("heading").first).to_have_text("v1.4 · 재단사 보송과 손님 도감 안내")
+    expect(paper.get_by_role("heading").first).to_have_text("v1.5 · 객실 현황과 도감 정리")
+    expect(paper.get_by_role("heading", name="v1.4 · 재단사 보송과 손님 도감 안내", exact=True)).to_have_count(1)
     expect(paper.get_by_role("heading", name="v1.3 · 온천과 공사 팻말 위치 조정", exact=True)).to_have_count(1)
     expect(paper.get_by_role("heading", name="v1.2 · 지눅의 첫 방문과 돌계단 온천", exact=True)).to_have_count(1)
     for release in ["v1.1 · 나무나의 첫 방문과 손님 이용 요금", "v1.0 · 공개판 1.0과 같은 시작점", "v2.18 · 강담의 방문과 손님 친밀도", "v2.17 · 4레벨 여관과 방랑 상인 강담", "v2.16 · 푸루와 도르의 첫 방문",
@@ -318,7 +335,7 @@ def check(browser, url):
     page.locator('[data-tab=guide]').tap()
     page.get_by_role("button", name="손님", exact=True).tap()
     gallery = page.get_by_role("list", name="손님 명함")
-    expect(gallery.locator("li")).to_have_count(1)
+    expect(gallery.get_by_role("listitem")).to_have_count(1)
     expect(gallery.get_by_role("heading")).to_have_text("도도링")
     expect(gallery.get_by_role("button", name="바미 상세 도감 열기")).to_have_count(0)
     assert all(name not in gallery.inner_html() for name in ["바미", "bami", "해바", "haeba", "푸루", "puru", "도르", "나무나"])
@@ -503,7 +520,7 @@ def check_puru_debut(browser, url):
     page.get_by_role("button", name="손님", exact=True).tap()
     gallery = page.get_by_role("list", name="손님 명함")
     expect(gallery.get_by_role("heading")).to_have_text(["도도링", "바미", "푸루"])
-    expect(gallery.locator("li")).to_have_count(3)
+    expect(gallery.get_by_role("listitem")).to_have_count(3)
     ctx.close()
 
 
@@ -966,6 +983,13 @@ def check_visit_bills(browser, url, captures=None):
         page.goto(url + "dev/?t=15:00")
         panel = page.locator(".lodging-panel")
         cards = panel.locator(".guest")
+        slots = panel.locator(".register-slot")
+        expect(slots).to_have_count(2 if level == 2 else 6)
+        if level == 4:
+            # Three occupied rooms, one vacancy, then the two service visitors.
+            expect(slots.nth(3)).to_be_empty()
+            expect(slots.nth(4).locator(".guest-name")).to_have_text("도르")
+            expect(slots.nth(5).locator(".guest-name")).to_have_text("푸루")
         expect(cards).to_have_count(2 if level == 2 else 5)
         expect(panel.locator(".room-count b")).to_have_text("2 / 2" if level == 2 else "3 / 4")
         expect(panel.get_by_role("img", name="숙박 중")).to_have_count(2 if level == 2 else 3)
@@ -995,6 +1019,8 @@ def check_visit_bills(browser, url, captures=None):
                 panel.screenshot(path=captures / "모량여관-손님이름옆-예상요금-휴대폰.png")
             page.clock.run_for(1000)
             expect(bami).to_have_count(0)
+            expect(slots).to_have_count(2)
+            expect(slots.nth(1)).to_be_empty()
             expect(page.locator("#r-gold")).to_have_text("1,014")
         else:
             expect(waiting.locator(".fee-value")).to_have_text(["5", "0"])
@@ -1004,8 +1030,26 @@ def check_visit_bills(browser, url, captures=None):
                 page.set_viewport_size({"width":w,"height":h})
                 page.clock.run_for(32)
                 assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+                # Let the camera's ResizeObserver position the soil panel after rotation.
+                panel.evaluate("""p=>new Promise(resolve=>{
+                    const observer=new ResizeObserver(()=>{observer.disconnect();resolve()});
+                    observer.observe(document.body);
+                })""")
+                assert panel.evaluate("""p=>{
+                    const frame=p.querySelector('.guest-register'), grid=p.querySelector('.guests');
+                    const row=parseFloat(getComputedStyle(grid).gridAutoRows);
+                    const gap=document.querySelector('#tabs').getBoundingClientRect().top-p.getBoundingClientRect().bottom;
+                    return row>0 && Math.abs(row*2-frame.clientHeight)<=1 && gap>=0 && gap<=5
+                        && getComputedStyle(grid).backgroundImage.includes('room-slot-cover.webp');
+                }"""), (w,h)
                 if w >= 768:
                     assert panel.locator(".guests").evaluate("g => getComputedStyle(g).gridTemplateColumns.split(' ').length >= 6")
+                if w == 390:
+                    register = panel.locator(".guest-register")
+                    assert register.evaluate("el=>el.scrollHeight>el.clientHeight")
+                    cards.last.scroll_into_view_if_needed()
+                    assert register.evaluate("el=>el.scrollTop>0 && el.scrollWidth===el.clientWidth")
+                    expect(cards.last).to_be_in_viewport(ratio=0.99)
                 assert cards.evaluate_all("""cards => cards.every(card => {
                     const name=document.createRange(); name.selectNodeContents(card.querySelector('h3'));
                     const n=name.getBoundingClientRect(), f=card.querySelector('.guest-fee').getBoundingClientRect();

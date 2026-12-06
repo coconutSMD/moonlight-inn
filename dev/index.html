@@ -13,9 +13,9 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
 <!-- The first screen uses these three fonts; start them with the page instead of after the styles. -->
-<link rel="preload" href="fonts/Paperlogy-4Regular.woff2?h=22c6283b" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="fonts/Paperlogy-5Medium.woff2?h=88fde928" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="fonts/heading.woff2?h=d02eadfa" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/Paperlogy-4Regular.woff2?h=41c126d0" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/Paperlogy-5Medium.woff2?h=9c0d2702" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/heading.woff2?h=1fc08bdb" as="font" type="font/woff2" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Jua&display=swap" rel="stylesheet">
@@ -28,6 +28,7 @@
   --gC:#9aa6cf;--gB:#5db4ff;--gA:#b890ff;--gS:#ffd75e;
   --display:'Jua','Apple SD Gothic Neo','Malgun Gothic',sans-serif;
   --body:'Gowun Dodum','Apple SD Gothic Neo','Malgun Gothic',sans-serif;
+  --register-reserve:256px;
   color-scheme:dark;
 }
 *{
@@ -52,7 +53,10 @@ textarea{
   font:12px/1.4 ui-monospace,Menlo,monospace;resize:vertical;-webkit-touch-callout:default;-webkit-user-select:text;user-select:text;
 }
 @media(any-pointer:coarse){textarea{font-size:16px}}
-:focus-visible{outline:2px solid var(--lantern);outline-offset:2px}
+:focus{outline:none}
+:root[data-input="keyboard"] :where(button,input,textarea,a[href],[tabindex="0"]):focus-visible{
+  outline:2px solid #7695aa;outline-offset:var(--focus-offset,2px);
+}
 #top{display:flex;align-items:center;gap:clamp(8px,1.6vw,16px);padding:calc(env(safe-area-inset-top) + 10px) 16px 8px}
 .brandrow{display:flex;align-items:baseline;gap:8px;white-space:nowrap}
 .brand{font:22px/1.2 var(--display);letter-spacing:.02em}
@@ -107,11 +111,11 @@ textarea{
 #world .grass{background-position:0 0}
 #world .grass.gust{animation:gust 2.4s steps(24,jump-none) 1}
 @keyframes gust{from{background-position-y:0}to{background-position-y:var(--gend)}}
-@font-face{font-family:SignHeading;src:url(fonts/heading.woff2?h=d02eadfa) format('woff2');font-display:swap}
-@font-face{font-family:SignCountdown;src:url(fonts/countdown.woff2?h=4d9f5de4) format('woff2');font-display:swap}
-@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-3Light.woff2?h=b0e96b63) format('woff2');font-weight:300;font-display:swap}
-@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-4Regular.woff2?h=22c6283b) format('woff2');font-weight:400;font-display:swap}
-@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-5Medium.woff2?h=88fde928) format('woff2');font-weight:500;font-display:swap}
+@font-face{font-family:SignHeading;src:url(fonts/heading.woff2?h=1fc08bdb) format('woff2');font-display:swap}
+@font-face{font-family:SignCountdown;src:url(fonts/countdown.woff2?h=c1f4d0f4) format('woff2');font-display:swap}
+@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-3Light.woff2?h=53def1a0) format('woff2');font-weight:300;font-display:swap}
+@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-4Regular.woff2?h=41c126d0) format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-5Medium.woff2?h=9c0d2702) format('woff2');font-weight:500;font-display:swap}
 .build-sign{
   position:absolute;left:618px;top:607px;transform:translate(-50%,-100%);width:9.5em;aspect-ratio:264/167;
   background:url(img/build-sign.webp?h=6266943f) center/contain no-repeat;image-rendering:pixelated;pointer-events:none;
@@ -131,14 +135,13 @@ textarea{
 .build-sign[hidden]{display:none}
 @media(orientation:landscape) and (max-height:500px){.build-sign{font-size:21px}}
 #world .inn{position:absolute}
-#world .inn:focus-visible{outline:none}
-:root:not(.pointer-input) #world .inn:focus-visible{
-  --focus-edge:#fff1bd;
+:root[data-input="keyboard"] #world .inn:focus-visible{
+  outline:none;--focus-edge:#d5e5ef;
   filter:drop-shadow(2px 0 var(--focus-edge)) drop-shadow(-2px 0 var(--focus-edge))
     drop-shadow(0 2px var(--focus-edge)) drop-shadow(0 -2px var(--focus-edge)) drop-shadow(0 0 2px #53321b);
 }
 @media(forced-colors:active){
-  :root:not(.pointer-input) #world .inn:focus-visible{filter:none;outline:2px solid Highlight}
+  :root[data-input="keyboard"] #world .inn:focus-visible{filter:none;outline:2px solid Highlight}
 }
 .world-site{position:absolute;top:598px;transform:translate(-50%,-100%);display:grid;align-items:end;justify-items:center;min-width:var(--world-touch);min-height:var(--world-touch);padding:0}
 .world-site[hidden]{display:none}
@@ -185,7 +188,6 @@ textarea{
 #world .merchant-actor::after{content:"";position:absolute;left:50%;bottom:0;width:max(65%,var(--world-touch));height:max(90%,var(--world-touch));transform:translateX(-50%)}
 #world .merchant-actor[hidden]{display:none}
 #world .merchant-actor:disabled{pointer-events:none;opacity:1}
-:root:not(.pointer-input) #world .merchant-actor:focus-visible{outline:2px solid #ffe7a2;outline-offset:2px}
 .merchant-leaves{position:absolute;left:50%;bottom:96%;display:none;align-items:center;justify-content:center;gap:4px;width:var(--timer-width);padding:3px 4px;border:1px solid #a18461;border-radius:3px;background:#3c2b20ee;color:#ffedc8;box-shadow:0 1px 2px #31221655;transform:translateX(-50%) scale(var(--timer-scale));transform-origin:bottom center;font:500 10.5px/1.2 Paperlogy,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
 .merchant-leaves svg{width:12px;height:12px;flex:none}
 .merchant-actor[data-phase="open"]:enabled .merchant-leaves{display:inline-flex}
@@ -238,7 +240,7 @@ body.page #top{background:#18110c;border-bottom:3px solid #6a4528}
 }
 #tabs button[aria-current="page"]::before{z-index:-1;inset:0 2px;border-image:url(img/menu/selection.webp?h=6b56aaa2) 12 fill / 12px / 0 repeat}
 #tabs button+button::after{content:"";position:absolute;left:-1px;top:6px;bottom:6px;width:1px;background:#b5874a;box-shadow:1px 0 #55361d}
-#tabs button:focus-visible{outline:2px solid #fff2b8;outline-offset:-5px}
+#tabs button{--focus-offset:-5px}
 #tabs button i,#tabs button span{
   display:block;flex:none;width:var(--menu-sprite);height:var(--menu-sprite);
   background-image:url(img/menu/tabs.webp?h=e9f1372e);background-size:500% 300%;background-repeat:no-repeat;
@@ -273,8 +275,9 @@ body.page #top{background:#18110c;border-bottom:3px solid #6a4528}
   #tabs button[aria-current="page"]{outline:2px solid Highlight;outline-offset:-3px}
 }
 body.home #view{
+  display:grid;grid-template-rows:minmax(0,1fr);
   --gutter:clamp(6px,1.2vw,18px);
-  padding:clamp(4px,1vh,10px) max(var(--gutter),env(safe-area-inset-right)) 12px max(var(--gutter),env(safe-area-inset-left));
+  padding:clamp(4px,.7vh,7px) max(var(--gutter),env(safe-area-inset-right)) 4px max(var(--gutter),env(safe-area-inset-left));
   background:linear-gradient(180deg,rgba(28,19,12,0) 0,rgba(28,19,12,.35) 24px);
 }
 body.home #view .card{background:rgba(24,15,9,.62);border:2px solid #6a4528;border-radius:6px}
@@ -285,12 +288,12 @@ body.page #view .hcard,body.page #view .relic{background:#2a1d13}
 .sheet{border:3px solid #8a5a32;border-bottom:0;background:#24180f}
 /* The register fills the soil panel; each guest keeps one compact place even in a partial row. */
 .lodging-panel{
-  margin-inline:auto;
+  min-height:0;width:100%;display:grid;grid-template-rows:auto minmax(0,1fr);
+  --guest-columns:7;--photo:clamp(30px,3.1vw,42px);
   border:6px solid #88613c;border-image:url(img/menu/frame.webp?h=07274099) 16 22 / 6px 8px / 0 repeat;
   background:linear-gradient(155deg,#34271e,#251b16 75%);color:#ffedca;
   box-shadow:0 2px 4px #160e0baa;font-family:Paperlogy,sans-serif;
 }
-.lodging-panel{width:100%;--guest-min:clamp(124px,12.7vw,176px);--photo:clamp(30px,3.1vw,42px)}
 .lodging-header{
   position:sticky;top:0;z-index:1;isolation:isolate;display:flex;align-items:center;justify-content:space-between;gap:10px;
   padding:clamp(5px,.9vh,9px) clamp(10px,2.2vw,24px);border-bottom:1px solid #9a7048;background:#3b2419;
@@ -326,7 +329,6 @@ body.page #view .hcard,body.page #view .relic{background:#2a1d13}
 .innkeeper-line span{padding-bottom:9px;white-space:nowrap}
 .innkeeper-line input{flex:1;min-width:0;min-height:44px;padding:8px 4px 5px;border:0;border-bottom:2px solid #6b4a2c;border-radius:0;background:transparent;
   color:#2c1d10;font:20px/1.2 var(--body);outline:none;-webkit-touch-callout:default;-webkit-user-select:text;user-select:text}
-.innkeeper-line input:focus{border-bottom-color:#b86b2a}
 .innkeeper-line input::placeholder{color:#8b7355;font-size:15px}
 .innkeeper-note{font:400 13px/1.45 Paperlogy,sans-serif;color:#6d5a43}
 .innkeeper-actions{display:flex;justify-content:flex-end}
@@ -340,15 +342,30 @@ body.page #view .hcard,body.page #view .relic{background:#2a1d13}
 .room-count{font-size:clamp(12px,1.2vw,16px);color:#e1c59c;white-space:nowrap}
 .room-count b{margin-left:.18em;color:#fff0d3;font-weight:500;font-variant-numeric:tabular-nums}
 .lodging-panel svg{flex:none;height:1em;width:auto;color:#d5b27b}
-.guests,.lodging-empty{padding:clamp(6px,.75vw,11px)}
-.guests{
-  display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,var(--guest-min)),1fr));
-  gap:clamp(5px,.6vw,10px);
+/* Tile the boards on the grid itself so unused cells stay covered after rotation. */
+.guest-register{
+  position:relative;min-height:0;container-type:size;overflow:auto;overscroll-behavior:contain;
+  margin:clamp(3px,.5vw,7px);border:1px solid #705238;
 }
-.lodging-empty{color:#d5c3a9;font-size:14px}
+.guests{
+  --row-height:50cqh;--cell-line:#624934;
+  display:grid;grid-template-columns:repeat(var(--guest-columns),minmax(0,1fr));
+  grid-template-rows:repeat(2,var(--row-height));grid-auto-rows:var(--row-height);
+  background-image:linear-gradient(to right,var(--cell-line) 1px,transparent 1px),
+    linear-gradient(to bottom,var(--cell-line) 1px,transparent 1px),url(img/menu/room-slot-cover.webp?h=af9149a4);
+  background-size:calc(100% / var(--guest-columns)) 100%,100% var(--row-height),calc(100% / var(--guest-columns)) var(--row-height);
+}
+.register-slot{
+  display:grid;min-width:0;min-height:0;background:#30241c;
+  box-shadow:inset 1px 1px var(--cell-line);
+}
+.lodging-empty{
+  place-self:center;padding:2px 4px;text-align:center;color:#d5c3a9;font-size:clamp(11px,1.3vw,14px);
+}
 .guest{
-  position:relative;min-width:0;min-height:46px;display:grid;grid-template-columns:minmax(16px,var(--photo)) minmax(min-content,1fr);grid-template-rows:auto auto 1fr;
-  grid-template-areas:"portrait name" "portrait time" "activity activity";align-items:center;gap:1px 4px;padding:6px 4px;
+  position:relative;min-width:0;min-height:0;margin:2px;display:grid;align-content:center;
+  grid-template-columns:minmax(16px,var(--photo)) minmax(min-content,1fr);grid-template-rows:auto auto auto;
+  grid-template-areas:"portrait name" "portrait time" "activity activity";align-items:center;gap:1px 4px;padding:2px 4px;
   border:1px solid #785a3e;border-radius:3px;box-shadow:inset 0 1px #58412e;
   background:linear-gradient(130deg,#473629,#33271f 80%);
 }
@@ -459,7 +476,6 @@ ul.plain li::before{content:"·";color:var(--lantern);margin-right:7px}
 .system-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:10px;padding:18px 20px}
 .inn-dialog .sheet:has(#release-notice-copy){width:min(100%,550px)}
 .sheet:has(#release-notice-copy) h2 span{display:inline-block;max-width:100%}
-:root.pointer-input .sheet:has(#release-notice-copy) button:focus{outline:none}
 .inn-dialog .sheet:has(.away-stats){width:min(100%,480px)}
 .away-stats{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);row-gap:16px}
 .away-stats dt{display:flex;align-items:center;gap:7px;color:#e5c9a4;font-size:16px;font-weight:500;line-height:1.35}
@@ -531,8 +547,6 @@ button.back{width:100%;height:100%}
   .notice-plaque::before,.notice-plaque::after{display:none}
   .board-notices [data-id="map"] .notice-plaque{padding-block:.06em .12em;line-height:1}
 }
-.board-notices button:focus-visible{outline:0}
-.board-notices button:focus-visible .notice-plaque{outline:2px solid #fff0be;outline-offset:1px;box-shadow:0 0 0 4px #593b20}
 @media(hover:hover){.board-notices button:hover .notice-plaque{filter:brightness(1.16) drop-shadow(0 2px 0 #51331680)}}
 .board-notices button:active .notice-plaque{transform:translateY(1px)}
 /* The map has its own edge-to-edge viewport. Only its controls respect the safe area. */
@@ -624,7 +638,6 @@ button.back{width:100%;height:100%}
 .merchant-buy:active:enabled{background-image:url(img/merchant-shop/buy-pressed.webp?h=4b4922de)}
 .merchant-buy:disabled{background-image:url(img/merchant-shop/buy-disabled.webp?h=e89795f0);color:#544839;opacity:1}
 .merchant-total{display:flex;align-items:center;justify-content:center;gap:4px;border-left:1px solid #825e3d80;padding-left:7%;font:700 clamp(13px,1.85cqi,20px)/1 Paperlogy,sans-serif}
-.merchant-shop button:focus-visible{outline:2px solid #fff0ab;outline-offset:1px}
 .merchant-shop{position:relative}
 .merchant-confirm{position:absolute;inset:0;z-index:3;display:grid;place-items:center;padding:12px;background:#120c08a6}
 .merchant-confirm[hidden]{display:none}
@@ -692,6 +705,12 @@ button.back{width:100%;height:100%}
 .inn-facts{margin-top:4px;color:#dfc9a5;font-size:16px;font-weight:300}
 .inn-next{border-left:1px solid #825e40;padding:3px 0 2px 28px}
 .inn-next h3{font:28px/1.25 SignCountdown,sans-serif;color:#fbe8bb;margin:0 0 12px}
+.inn-building{display:grid;align-content:center;justify-items:center;gap:clamp(3px,.8vmin,7px);text-align:center}
+.inn-next.inn-building h3{font-size:clamp(34px,5.8vmin,44px);line-height:1.1;margin:0}
+.inn-building .construction-worker{display:block;width:clamp(50px,12vmin,92px);height:auto;color:#dbb57d}
+.inn-building .mut{color:#dfc9a5;font-size:15px}
+.inn-building .inn-facts{margin:0;font-variant-numeric:tabular-nums}
+.inn-building .inn-facts b{color:#ffda9a}
 .inn-details,.inn-bill,.inn-next .plain{font-size:16px}
 .inn-details>div{display:flex;justify-content:space-between;gap:12px;padding:4px 0}
 .inn-details dt,.inn-bill{color:#dfc9a5}
@@ -740,7 +759,7 @@ button.back{width:100%;height:100%}
 .upgrade-spot{position:absolute;left:var(--x);top:var(--y);width:var(--w);height:var(--h)}
 .upgrade-spot::before{
   content:"";position:absolute;inset:-3px;border-radius:4px;
-  box-shadow:0 0 0 1px #ffe3a1,0 0 12px 2px #efbd6340,0 0 0 200vmax var(--shade);
+  box-shadow:0 0 8px 2px #fff7e380,0 0 0 200vmax var(--shade);
 }
 #upgrade-guide[data-step="inn"] .upgrade-spot::before{
   inset:-23% -15%;border-radius:50%;
@@ -758,7 +777,7 @@ button.back{width:100%;height:100%}
 #upgrade-guide.observing .upgrade-hand{display:none}
 #upgrade-guide.observing .upgrade-spot::before{
   inset:-4px;border-radius:4px;
-  box-shadow:0 0 7px 3px #ffe5aab3,inset 0 0 7px #fff0bf80,0 0 0 200vmax var(--shade);
+  box-shadow:0 0 7px 3px #fff7e399,inset 0 0 7px #fff7e366,0 0 0 200vmax var(--shade);
 }
 #book-guide-note{
   position:absolute;z-index:1;width:max-content;max-width:min(292px,calc(100% - 24px));min-height:44px;
@@ -768,7 +787,6 @@ button.back{width:100%;height:100%}
   font:500 clamp(15px,1.7vw,18px)/1.45 Paperlogy,sans-serif;text-align:start;
   white-space:pre-line;word-break:break-all;letter-spacing:-.025em;
 }
-#book-guide-note:disabled{opacity:1;cursor:default}
 #book-guide-note::before{
   content:"";position:absolute;width:9px;height:9px;background:#f5e3be;
   border:solid #82572e;border-width:0 0 1px 1px;transform:rotate(45deg);
@@ -779,7 +797,6 @@ button.back{width:100%;height:100%}
 #book-guide-note[data-side="above"]::before{bottom:-5px;left:calc(var(--tip) - 5px);transform:rotate(315deg)}
 #book-guide-next{display:block;margin-top:4px;color:#714c29;font:600 13px/1.3 Paperlogy,sans-serif;text-align:end}
 #book-guide-next::after{content:" ›"}
-#book-guide-note:disabled #book-guide-next{display:none}
 #upgrade-guide[data-step="catalog"] .upgrade-hand,#upgrade-guide[data-step="card"] .upgrade-hand{left:50%}
 #upgrade-guide.hand-above .upgrade-hand{top:auto;bottom:44%;scale:1 -1;transform-origin:center}
 @media(prefers-reduced-motion:no-preference){
@@ -853,17 +870,19 @@ button.back{width:100%;height:100%}
   body.home #view{padding-block:4px}
   .lodging-panel{border-width:4px;border-image-width:4px 6px}
   .lodging-header{padding-block:3px}
-  .guests,.lodging-empty{padding-block:5px}
 }
-@media (min-width:640px) and (max-width:860px){
-  .lodging-panel{--guest-min:clamp(116px,14.6vw,124px)}
-}
+@media(max-width:959px){.lodging-panel{--guest-columns:6}}
+@media(max-width:729px){.lodging-panel{--guest-columns:5}}
+@media(max-width:629px){.lodging-panel{--guest-columns:4}}
+@media(max-width:519px){.lodging-panel{--guest-columns:3}}
+@media(max-width:409px){.lodging-panel{--guest-columns:2}}
 @media (orientation:landscape) and (max-height:500px){
-  body.home #view{padding-block:0}
-  .lodging-panel{--guest-min:clamp(104px,15vw,144px);--photo:22px;border-width:3px;border-image-width:3px 6px}
+  :root{--register-reserve:144px}
+  body.home #view{padding-block:1px 3px}
+  .lodging-panel{--photo:22px;border-width:3px;border-image-width:3px 6px}
   .lodging-header{position:relative;padding:0 8px}
   .lodging-header h2{font-size:14px}
-  .guests,.lodging-empty{padding:1px 6px 2px}
+  .guest-register{margin:2px 4px}
   .guest{gap:0 3px;padding:1px 3px}
   .guest-heading{font-size:14px;line-height:1.05}
   .guest-fee{font-size:11px}
@@ -875,7 +894,6 @@ button.back{width:100%;height:100%}
 @media (prefers-reduced-motion:reduce){.bar>i{transition:none}#toast{transition:none}#world .drift,#world .tent{animation:none}}
 
 .field-open{position:absolute;inset:0;width:100%;height:100%;border-radius:4px}
-.field-open:focus-visible{outline:3px solid #f4c986;outline-offset:2px}
 
 /* Guestbook. The game keeps its own header and navigation around the open book. */
 @font-face{font-family:GuestbookSerif;src:url(fonts/guestbook-serif.woff2?h=be427997) format('woff2');font-display:swap}
@@ -935,7 +953,6 @@ body.page #view.reading{
   color:#3d291b;font:400 15px/1.45 var(--book-ui);
 }
 .guestbook button{min-height:44px}
-.guestbook button:focus-visible{outline:3px solid #d69b52;outline-offset:2px}
 .guestbook button:disabled{cursor:default}
 .book-symbols,.book-sr,#merchant-shop-title{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .book-icon{width:1.1em;height:1.1em;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
@@ -1229,7 +1246,7 @@ body.page #view.reading{
 .slot-check{position:absolute;z-index:1;left:0;top:50%;transform:translateY(-50%);width:100%;height:100%;min-height:44px;padding:0;
   border:0;background:transparent;color:inherit;border-radius:1px}
 .catalog-grid{grid-auto-rows:minmax(44px,auto);align-items:center}
-.slot-check:focus-visible{outline:2px solid #75491d;outline-offset:-2px}
+.slot-check{--focus-offset:-2px}
 #tabs button i,.book-sections button{position:relative}
 #tabs button[data-unread] i::after,.catalog-choice[data-unread]::after,.slot-check[data-unread]::after,
 .field-open[data-unread]::after,.book-sections button[data-unread]::after,.news-button[data-unread]::after{
@@ -1264,16 +1281,21 @@ body.page #view.reading{
 .relic-unfound{color:#876b46;font:italic 17px/1 Georgia,serif;letter-spacing:.12em}
 .book-owned-relic{display:inline-flex;align-items:center;gap:.4em}
 .book-owned-relic .relic-art{height:2em;flex:none}
-.guest-card-page.catalog-display{
-  --card-min:clamp(128px,16vw,160px);--card-gap:clamp(6px,.8vw,10px);
-  width:min(100%,1440px);margin:0 auto auto;padding:clamp(5px,1.2vmin,12px);
+.collection-page.catalog-display{
+  width:min(100%,1440px);height:100%;margin:0 auto;padding:clamp(5px,1.2vmin,12px);
 }
+.collection-page .book-cover{height:100%;display:grid;grid-template-rows:auto minmax(0,1fr)}
+.collection-page .catalog-album{min-height:0;overflow:hidden;overscroll-behavior:contain;scrollbar-gutter:stable}
+.collection-page .catalog-album.scrollable{overflow-y:auto}
+.guest-card-page{--card-min:clamp(128px,16vw,160px);--card-gap:clamp(6px,.8vw,10px)}
 .guest-card-page .catalog-album{padding:var(--card-gap)}
 .field-guide{
   display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,var(--card-min)),1fr));
-  gap:var(--card-gap);margin:0;padding:0;list-style:none;
+  grid-auto-rows:1fr;gap:var(--card-gap);margin:0;padding:0;list-style:none;
 }
-.field-guide:empty{min-height:calc(var(--card-min)*1.3)}
+.field-guide>.catalog-slot{aspect-ratio:auto}
+.field-guide:not(:has(.business-card))>.catalog-slot{aspect-ratio:5/6}
+.field-guide .field-entry{height:100%}
 .field-guide>.business-card{position:relative;isolation:isolate;container:guest-card / inline-size;width:100%;min-width:0}
 @media(max-width:600px) and (orientation:portrait){
   .relic-collection .catalog-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
@@ -1299,7 +1321,8 @@ body.page #view.reading{
   .catalog-choice{gap:5px;padding:8px}
   .catalog-choice img{width:clamp(54px,16vh,80px)}
   .catalog-choice-label{padding-top:5px;font-size:18px}
-  .guest-card-page.catalog-display{--card-min:clamp(112px,16vw,160px);padding-block:4px}
+  .guest-card-page{--card-min:clamp(112px,16vw,160px)}
+  .collection-page.catalog-display{padding-block:4px}
   .catalog-display{--board-ratio:2.66667;padding:4px 6px 8px}
   .relic-collection.catalog-display{width:min(100%,752px)}
   .catalog-display .book-cover{border-width:7px 9px 9px}
@@ -1384,7 +1407,6 @@ body.in-guest-debut .board-site::before,body.in-guest-debut .board-site::after{a
   @keyframes heart-greeting{0%{transform:scale(.65);opacity:.35}65%{transform:scale(1.18)}100%{transform:scale(1);opacity:1}}
 }
 .guest-notice .btn{width:100%;background:#69462c;color:#fff1d2;border:1px solid #996e42;border-radius:2px;font:500 16px/1.35 Paperlogy,sans-serif}
-:root.pointer-input .guest-notice .btn:focus{outline:none}
 #layer.dodoring-letter{
   align-items:center;padding:max(10px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));
 }
@@ -1490,7 +1512,8 @@ body.in-guest-debut .board-site::before,body.in-guest-debut .board-site::after{a
 .opening-name{position:absolute;left:calc(var(--portrait) * .78);top:-14px;z-index:1;min-width:130px;padding:6px 20px 6px 27px}
 .opening-line{font:400 clamp(16px,2.5vmin,22px)/1.52 Paperlogy,sans-serif;word-break:break-all;line-break:strict}
 .opening-next{position:absolute;right:31px;bottom:15px;color:#715133;font:15px SignHeading,sans-serif}
-.opening-speech:focus-visible{outline:0}.opening-speech:focus-visible .opening-next{text-decoration:underline}
+:root[data-input="keyboard"] .opening-speech:focus-visible{outline:none}
+:root[data-input="keyboard"] .opening-speech:focus-visible .opening-next{text-decoration:underline}
 .field-entry{isolation:isolate;position:relative;max-width:240px;margin:0;padding:15px 18px 17px;color:#f8e7c4;text-align:center}
 .field-portrait{display:grid;place-items:center;position:relative;margin:0 0 2px;padding:8px 0 11px}
 .field-evolution{justify-self:start;display:flex;gap:3px;margin-left:8px}
@@ -1629,7 +1652,7 @@ const EDITION='dev';
 const PUBLIC=EDITION==='public';
 // 공개판은 개업이 1.0이고 올릴 때마다 1.1, 1.2…로 오른다. 개발판은 공개판을 올릴 때마다 1.0으로 돌아가
 // 그 공개판과 같은 게임에서 다시 시작하고, 다음 공개판에는 개발판 1.0부터 마지막 버전까지의 내용이 들어간다.
-const PUBLIC_VERSION='1.0.1',DEV_VERSION='1.4';
+const PUBLIC_VERSION='1.0.1',DEV_VERSION='1.5';
 // 개업 이후의 저장만 공개판에서 이어 한다. 올리면 공개판 진행 기록이 한 번 모두 새로 시작된다.
 const SAVE_SEASON=1;
 const RES=['gold','food','wood','herb','ore'];
@@ -1799,9 +1822,14 @@ const ITEM_CATALOG=new Map([TWIG,PEBBLE,LEAF,LEATHER,BONE,GRAVEL,ROPE].map(item=
 const RECIPE_CATALOG=[];
 // 업데이트 뉴스는 최신 기사가 맨 위. 공개판은 최근 세 개만 남기고 오래된 기사는 지운다.
 const DEV_NEWS=[
+  {v:'1.5',id:'dev-p1.0.1-v1.5',title:'객실 현황과 도감 정리',body:[
+    '손님 현황은 두 줄로 펼쳐져요. 객실 수만큼 칸이 열리고, 남는 칸은 X자 나무판으로 덮여요. 서비스만 이용하거나 기다리는 손님은 객실 칸 뒤에 보여요.',
+    '아이템·요리 도감을 손님 도감만큼 넓혔어요. 손님 도감에는 명함 크기에 맞춰 격자를 그었어요.',
+    '손님 도감 안내는 기다리지 않고 다음으로 넘길 수 있어요. 버튼을 눌렀을 때 남던 주황색 테두리도 없앴어요.',
+    '여관 공사 안내를 가운데로 모았어요. 커진 ‘공사 중’ 제목 아래에 작업자 아이콘과 남은 시간이 보여요.']},
   {v:'1.4',id:'dev-p1.0.1-v1.4',title:'재단사 보송과 손님 도감 안내',body:[
     '여관 4레벨부터 네이처 마을의 재단사 보송이 찾아올 수 있어요. 보송은 장난을 좋아하고, 지눅과 함께 묵을 때는 실로 반지를 만들기도 해요.',
-    '여관 2레벨 도감 안내에서는 설명하는 항목 옆에 종이 말풍선이 떠요. 3초 뒤 다음 설명으로 넘길 수 있어요.',
+    '여관 2레벨 도감 안내에서는 설명하는 항목 옆에 종이 말풍선이 떠요. ‘다음’을 눌러 바로 넘길 수 있어요.',
     '친밀도 하트 3개와 4개의 재방문 선물 등급 비율을 조정했어요. 하트 5개에서는 하트 4개와 같은 등급 비율로 선물을 골라요.']},
   {v:'1.3',id:'dev-p1.0.1-v1.3',title:'온천과 공사 팻말 위치 조정',body:[
     '1·2레벨 온천 가장자리의 돌이 잔디에 닿도록 높이를 조정했어요. 온천을 업그레이드하는 동안에는 팻말이 온천 뒤편에 서요. 팻말을 누르면 남은 공사 시간을 확인할 수 있어요.']},
@@ -1993,8 +2021,7 @@ const GIFT_GRADE_WEIGHTS={
   4:[3700,3600,1500,650,400,100,40,10]
 };
 const TASTE_SLOTS=3, MAX_RECENT_TRIPS=3;
-const GUESTBOOK_GUIDE_STEPS=['intro','visits','choice','catalog','card','village','village-text','level','level-text',
-  'affinity','affinity-text','affinity-benefits','tastes','tastes-text','travel','travel-text','read'];
+const GUESTBOOK_GUIDE_STEPS=['intro','visits','choice','catalog','card','village','level','affinity','affinity-benefits','tastes','travel','read'];
 const DIALOGUE_PAUSE_MS=2000;
 const BAMI_CUES=[
   {id:'walk-in',walk:true,from:'edge',to:'beforeEntrance'},
@@ -2416,7 +2443,9 @@ function guestWorldFrom(saved){
   const preferenceGuide=['discovery','avoidance','read'].includes(saved?.preferenceGuide)?saved.preferenceGuide:'';
   const itemGuide=['bag','items','shop','read'].includes(saved?.itemGuide)?saved.itemGuide:'';
   const merchantGuide=['visits','stock','read'].includes(saved?.merchantGuide)?saved.merchantGuide:'';
-  const guestbookGuide=GUESTBOOK_GUIDE_STEPS.includes(saved?.guestbookGuide)?saved.guestbookGuide:'intro';
+  // Older saves used separate steps for highlighting a field and reading the same text.
+  const savedGuide=typeof saved?.guestbookGuide==='string'?saved.guestbookGuide.replace(/-text$/,''):'';
+  const guestbookGuide=GUESTBOOK_GUIDE_STEPS.includes(savedGuide)?savedGuide:'intro';
   return {guestbookGuide,merchantGuide,waiting,introduced:savedKeys(saved?.introduced),unlocks:savedKeys(saved?.unlocks),invitations:savedKeys(saved?.invitations),
     items,itemNames,itemGrades,discoveredItems:savedKeys(saved?.discoveredItems),relics,bagUnlocked,relicsUnlocked,preferenceGuide,itemGuide,
     unread:{bag:[],notes:[],bonds:[],relics:[]},readCatalog:{items:[],recipes:[]},
@@ -3704,7 +3733,7 @@ const WORLD={"phases":{"dawn":{"bg":"img/sky/dawn/bg.webp?h=bd87ecd8","top":"#10
 // ===== ASSET HASH START =====
 // tools/prep-assets.py 가 만든 값. 손으로 고치지 말고 도구를 다시 돌린다.
 const ASSET_HASH={"img/items/bone.webp":"229e396b","img/items/gravel.webp":"be6cafaa","img/items/leaf.webp":"2dc55012","img/items/leather.webp":"83e3d5c2","img/items/pebble.webp":"bb421cfb","img/items/rope.webp":"d5efab0c","img/items/twig.webp":"90b243ce","img/guestbook/catalog/anonymous-guest.webp":"5697e2fe","img/guestbook/catalog/bag.webp":"5ce37547","img/guestbook/catalog/chest.webp":"82af622d","img/guestbook/catalog/mushroom-soup.webp":"9d455d96","img/guestbook/catalog/oakleaf-potion.webp":"5baa3213","img/guestbook/catalog/wooden-cookbook.webp":"bd7a9b3b","img/tutorial/bag-items.webp":"c3bcd972","img/tutorial/bathing.webp":"cdc91759","img/tutorial/guest-cards.webp":"0db8839f","img/tutorial/item-sale.webp":"d454b4b7","img/tutorial/merchant-level.webp":"3f2b55f7","img/tutorial/merchant-loot.webp":"37206ff0","img/tutorial/merchant-shelf.webp":"fdba49d0","img/tutorial/merchant-visit.webp":"119f0df1","img/tutorial/return-gift.webp":"7e9337f1","img/tutorial/spring-hours.webp":"d473d2b6","img/tutorial/walking.webp":"78d61a86"};
-const BUILD='88d383c8dcee';
+const BUILD='1c5e1fb5204c';
 // ===== ASSET HASH END =====
 // Every picture and font address carries a fingerprint of the file, so a changed file is fetched
 // at once and an unchanged one stays cached. Addresses written in this file are stamped by the tool;
@@ -3732,6 +3761,10 @@ const ICO={
  key:'<svg viewBox="0 0 16 22" aria-hidden="true" fill="currentColor" shape-rendering="crispEdges"><path fill-rule="evenodd" d="M4 1h8v2h2v7h-2v2H8v3h2v2H8v2h2v2H5v-9H3v-2H1V3h3zm1 4v3h5V5z"/></svg>',
  bed:'<svg viewBox="0 0 24 17" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M2 2v13m0-4h20v4m-1-4V7c0-1.6-1.2-2.5-3-2.5h-6V11"/><rect x="4" y="4.5" width="5" height="3" rx="1.3"/></svg>',
  clock:'<svg viewBox="0 0 18 18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="9" cy="9" r="7"/><path d="M9 4.8V9l3.1 1.8"/></svg>',
+ constructionWorker:'<svg class="construction-worker" viewBox="4 5 40 38" aria-hidden="true" fill="currentColor" shape-rendering="crispEdges">'
+   +'<path d="M17 11V9h2V8h2V7h2V6h3v1h2v2h1v1h2v2H17zM19 13h9v2h-1v2h-2v1h-3v-1h-2v-2h-1z"/>'
+   +'<path fill-rule="evenodd" d="M11 15h6v1h3v2h2l3 6v3h2v6h-3l-1-6-3-3-3 4 5 7v6h-5v-5l-4-5-1 5-3 4v2H5v-4l4-6 1-6 1-2-3-2v-5h1v-1h2zm0 4v2l2 1 2-3-1-1h-2z"/>'
+   +'<path d="m15 21 15 13-1 2-15-13zm13 11 3 1 2 4-2 1-4-4zM22 42l2-3h2l3-4 3 2 2-1 2 2 2-2h1l4 5v1z"/></svg>',
  gold:'<img class="currency-icon" src="img/currency/oak-leaf-coin.webp?h=7602278d" alt="" draggable="false">',
  food:'<svg viewBox="0 0 16 16"><path d="M2 8h12a6 6 0 0 1-12 0z" fill="#e8a05a"/><path d="M5 6c0-1.6 1-1.6 1-3.2M9 6c0-1.6 1-1.6 1-3.2" stroke="#f3dcc0" stroke-width="1.2" fill="none"/></svg>',
  wood:'<svg viewBox="0 0 16 16"><rect x="2" y="4" width="12" height="8" rx="2" fill="#9b6a3c"/><circle cx="12" cy="8" r="2.6" fill="#d6a56a"/></svg>',
@@ -4086,6 +4119,11 @@ function placeCamera(animate){
   const base=camScale(vw,vh,a.w,a.h,top);
   const plotWidth=a.w+leftExtra+rightExtra;
   let s=hasBoardSite?Math.min(base*.94,camScale(vw,vh,plotWidth,a.h,top)):base;
+  // Keep both status rows below the turf and the inn below the top bar on short screens.
+  const registerHeight=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--register-reserve'));
+  const registerTop=vh-$('#tabs').offsetHeight-registerHeight;
+  const availableWorld=registerTop-top-8;
+  if(!openingGuest&&availableWorld>0)s=Math.min(s,availableWorld/(a.h+WORLD.soilTop-590));
   const inset=hasMerchant?Math.min(16,vw*.08):vw*.08;
   if(hasMerchant){
     // Fit the merchant, board, and inn in that order, including fixed-size touch targets and gaps.
@@ -4113,7 +4151,9 @@ function placeCamera(animate){
   const leftSpan=hasMerchant?(640-W.merchantX)*s+merchantWidth/2:(a.w/2+leftExtra)*s;
   let entranceX=hasBoardSite?Math.max(vw/2,inset+leftSpan):vw/2;
   if(hasSpring)entranceX=Math.min(entranceX,vw-inset-(a.w/2+rightExtra)*s);
-  const tx=entranceX-640*s,ty=0.60*vh-590*s;
+  const groundY=openingGuest?0.60*vh:Math.min(0.60*vh,Math.max(top+8+a.h*s,registerTop-(WORLD.soilTop-590)*s));
+  const ty=groundY-590*s;
+  const tx=entranceX-640*s;
   W.doorX=640-a.w/2+(a.doorX??a.w/2);
   if(openingGuest)placeOpening(vw,vh,s,tx+W.doorX*s,entranceX-boardOffset*s,entranceX+springOffset*s,tx+W.merchantX*s);
   W.merchant.style.setProperty('--world-touch',(44/s)+'px');
@@ -4267,7 +4307,7 @@ function showBuildCompletion(key){
 }
 function innUpgradeContent(){
   const L=state.inn,next=L+1;
-  if(state.buildEnd)return '<p class="mut">'+next+'레벨 여관을 짓고 있어요.</p><p class="inn-facts">남은 시간 <b id="inn-panel-time" role="timer">'+buildTimeLeft(state.buildEnd,innBuildDuration(L))+'</b></p>';
+  if(state.buildEnd)return ICO.constructionWorker+'<p class="mut">'+next+'레벨 여관을 짓고 있어요.</p><p class="inn-facts">남은 시간 <b id="inn-panel-time" role="timer">'+buildTimeLeft(state.buildEnd,innBuildDuration(L))+'</b></p>';
   if(L>=LAST_BUILDABLE_INN)return '<p class="mut">여관이 최고 레벨에 도달했어요.</p>';
   const costs=Object.entries(innCost(L)).filter(([,amount])=>amount>0);
   const prices=costs.map(([k,amount])=>buildingPrice(k,amount)).join('');
@@ -4293,7 +4333,7 @@ function openInnInfo(){
   const current='<div class="inn-portrait" aria-hidden="true"></div><div><div class="inn-name">모량여관 · '+state.inn+'레벨</div>'
     +'<div class="inn-facts">객실 '+roomCap()+'개<br>숙박비 '+BILLING_MINUTES+'분당 '+roomRate()+'골드<br>숙박 시간 '+innStayLabel(state.inn)+(HEROES.length?'<br>영웅 최대 레벨 '+heroCap():'')+'</div></div>';
   openInfoPanel('inn-panel-title','여관 정보','<div class="inn-columns"><div class="inn-current">'+current
-    +'</div><section class="inn-next"><h3>'+title+'</h3>'+innUpgradeContent()+'</section></div>');
+    +'</div><section class="inn-next'+(state.buildEnd?' inn-building':'')+'"><h3>'+title+'</h3>'+innUpgradeContent()+'</section></div>');
   updateInnPortrait();
   if(state.upgradeGuide){
     if(state.upgradeGuide==='inn'){state.upgradeGuide='upgrade';save(lastTick);}
@@ -4553,7 +4593,7 @@ const guideOverlay=$('#upgrade-guide'),guideResize=new ResizeObserver(()=>{
 const guideNote=$('#book-guide-note');
 guideNote.addEventListener('click',e=>{
   e.stopPropagation();
-  if(!guideNote.disabled)advanceGuestbookGuide(guideOverlay.dataset.step);
+  advanceGuestbookGuide(guideOverlay.dataset.step);
 });
 const guideLocks=[];
 let guideTarget=null;
@@ -4603,7 +4643,6 @@ function pointGuideAt(target,step){
     const descriptions=(guideTarget.getAttribute('aria-describedby')||'').split(' ').filter(id=>id&&id!=='upgrade-instruction');
     if(descriptions.length)guideTarget.setAttribute('aria-describedby',descriptions.join(' '));
     else guideTarget.removeAttribute('aria-describedby');
-    if(guideOverlay.classList.contains('observing'))guideTarget.removeAttribute('tabindex');
   }
   for(const el of guideLocks)el.inert=false;
   guideLocks.length=0;
@@ -4634,13 +4673,11 @@ function pointGuideAt(target,step){
     catalog:'도감을 눌러 주세요.',card:'도도링 명함을 눌러 주세요.'};
   if(topic){
     const copy=(topic[part||'text']).replace('[별명]',()=>state.innkeeper);
-    const next=step==='travel-text'?'완료':'다음';
+    const next=step==='travel'?'완료':'다음';
     $('#book-guide-copy').textContent=copy;
     $('#book-guide-next').textContent=next;
     guideNote.setAttribute('aria-label',next);
-    guideNote.disabled=!part;
     instruction.textContent=topic.title+'. '+copy;
-    target.tabIndex=-1;
     guideResize.observe(guideNote);
   }else instruction.textContent=instructions[step];
   const previous=target.getAttribute('aria-describedby');
@@ -4650,7 +4687,7 @@ function pointGuideAt(target,step){
   const sheet=target.closest('.sheet');
   if(sheet)guideResize.observe(sheet);
   positionGuide();
-  (topic&&part?guideNote:target).focus({preventScroll:true});
+  (topic?guideNote:target).focus({preventScroll:true});
 }
 document.addEventListener('scroll',positionGuide,{capture:true,passive:true});
 function resumeUpgradeGuide(){
@@ -4672,11 +4709,14 @@ function updateInnPortrait(){
   }else portrait.innerHTML=bldSVG('portrait-glow');
 }
 function viewInn(){
-  const guests=state.guests.length?'<div class="guests">'+state.guests.map(guestCard).join('')+'</div>'
-    :'<p class="lodging-empty">머무는 손님이 없어요.</p>';
+  const capacity=roomCap(),rooms=state.guests.filter(occupiesRoom).map(guestCard),occupied=rooms.length;
+  if(!state.guests.length)rooms.push('<p class="lodging-empty">머무는 손님이 없어요.</p>');
+  while(rooms.length<capacity)rooms.push('');
+  const serviceCards=state.guests.filter(g=>!occupiesRoom(g)).map(guestCard);
+  const slots=rooms.concat(serviceCards).map(content=>'<div class="register-slot">'+content+'</div>').join('');
   return '<section class="lodging-panel" aria-labelledby="lodging-title"><header class="lodging-header">'
     +'<h2 id="lodging-title">'+ICO.key+'손님 현황</h2><p class="room-count">'+ICO.bed+'객실 <b>'
-    +occupiedRooms()+' / '+roomCap()+'</b></p></header>'+guests+'</section>';
+    +occupied+' / '+capacity+'</b></p></header><div class="guest-register"><div class="guests">'+slots+'</div></div></section>';
 }
 function rlabel(r){
   if(r<0.7)return {t:'위험',c:'var(--bad)'};
@@ -4784,7 +4824,8 @@ function guideChoices(){
 function catalogBoard(heading,label,tiles,boardClass=''){
   const columns=8,filledEnd=columns*Math.ceil(tiles.length/columns);
   const slots=tiles.map(tile=>'<li class="catalog-slot">'+tile+'</li>');
-  for(let i=slots.length;i<Math.max(5*columns,filledEnd);i++){
+  const minimumSlots=boardClass==='collection-page'?1:Math.max(5*columns,filledEnd);
+  for(let i=slots.length;i<minimumSlots;i++){
     // Short screens omit spare rows, but always finish the last row containing an entry.
     const spare=i>=filledEnd?' catalog-spare':'';
     slots.push('<li class="catalog-slot'+spare+'" aria-hidden="true"></li>');
@@ -4795,10 +4836,31 @@ function catalogBoard(heading,label,tiles,boardClass=''){
 function guestCardPage(){
   const cards=bookGuests(BOOKMARKS[0]).map(g=>'<li class="business-card">'+guestFieldEntry(g,true)
     +'<button type="button" class="btn field-close" data-act="guide-home" aria-label="도감 선택으로 돌아가기">×</button></li>');
-  return '<section class="guestbook catalog-display guest-card-page" aria-labelledby="book-title"><div class="book-cover">'
+  if(!cards.length)cards.push('<li class="catalog-slot" aria-hidden="true"></li>');
+  return '<section class="guestbook catalog-display collection-page guest-card-page" aria-labelledby="book-title"><div class="book-cover">'
     +bookHeading('손님 도감','guide-home','도감 선택으로 돌아가기')+'<div class="catalog-album">'
     +'<ul class="field-guide" role="list" aria-label="손님 명함">'+cards.join('')+'</ul></div></div></section>';
 }
+// Fill the visible sheet independently of how many entries are still undiscovered.
+function fillCollectionGrid(album){
+  const grid=album.firstElementChild, tracks=getComputedStyle(grid);
+  const columns=tracks.gridTemplateColumns.split(' ').length, row=parseFloat(tracks.gridTemplateRows);
+  if(!(row>0))return;
+  const gap=parseFloat(tracks.rowGap), style=getComputedStyle(album);
+  const height=album.clientHeight-parseFloat(style.paddingTop)-parseFloat(style.paddingBottom);
+  const entries=grid.querySelectorAll(':scope > li:not([aria-hidden])').length;
+  const usedRows=Math.ceil(entries/columns);
+  album.classList.toggle('scrollable',usedRows*(row+gap)-gap>height+1);
+  const rows=Math.max(1,Math.ceil((height+gap-1)/(row+gap)),usedRows);
+  const cells=columns*rows;
+  while(grid.children.length>cells)grid.lastElementChild.remove();
+  if(grid.children.length<cells)grid.insertAdjacentHTML('beforeend',
+    '<li class="catalog-slot" aria-hidden="true"></li>'.repeat(cells-grid.children.length));
+}
+const collectionResize=new ResizeObserver(()=>{
+  const album=$('.collection-page .catalog-album');
+  if(album)fillCollectionGrid(album);
+});
 function viewGuide(){
   if(guideSection==='guests')return guestCardPage();
   const section=GUIDE_SECTIONS[guideSection];
@@ -4807,7 +4869,7 @@ function viewGuide(){
     const tiles=guideSection==='items'
       ?[...ITEM_CATALOG.values()].filter(item=>state.guestWorld.discoveredItems.includes(item.id)).map(item=>itemIcon(item.id,item.name)+entryCheck('items',item.id,item.name+' 확인'))
       :section.entries.map(item=>catalogImage(item.art,item.name)+entryCheck('recipes',item.id,item.name+' 확인'));
-    return catalogBoard(heading,section.name+' 그림',tiles);
+    return catalogBoard(heading,section.name+' 그림',tiles,'collection-page');
   }
   return '<section class="guestbook catalog-book" aria-labelledby="book-title">'+heading+bookBinding(guideChoices())+'</section>';
 }
@@ -4992,13 +5054,13 @@ function drawBook(direction=0,reading=false){
 }
 function openGuestbook(id){
   if(book||tab!=='guide'||guideSection!=='guests'||!bookGuests(BOOKMARKS[0]).some(g=>g.id===id))return;
-  book={mark:BOOKMARKS[0],guestId:id,originScroll:$('#view').scrollTop};
+  book={mark:BOOKMARKS[0],guestId:id,originScroll:$('.guest-card-page .catalog-album')?.scrollTop||0};
   readBookPage();
   render();$('#view').scrollTop=0;$('.book-spread').focus({preventScroll:true});
 }
 function closeGuestbook(){
   const {guestId,originScroll}=book;
-  book=null;render();$('#view').scrollTop=originScroll;
+  book=null;render();$('.guest-card-page .catalog-album').scrollTop=originScroll;
   const target=$('#view [data-act="book-open"][data-id="'+CSS.escape(guestId)+'"]')||$('#book-title');
   target.focus({preventScroll:true});target.scrollIntoView({block:'nearest',inline:'nearest'});
 }
@@ -5176,7 +5238,7 @@ function closeModal(acknowledge=false){
     else if(wasBoard)W.board.focus({preventScroll:true});
     else if(wasSpring)W.spring.focus({preventScroll:true});
     else if(returnTo?.isConnected&&returnTo!==document.body&&!returnTo.closest('[hidden],[inert]'))returnTo.focus({preventScroll:true});
-    else if(!inputClasses.contains('pointer-input'))$('#tabs [aria-current="page"]')?.focus({preventScroll:true});
+    else if(inputMode.input!=='pointer')$('#tabs [aria-current="page"]')?.focus({preventScroll:true});
   }
   if(promotion)showAffinityNotice(promotion);
   else if(acknowledge)presentGameEvents(completed==='inn:2'&&state.inn===2);
@@ -5245,20 +5307,12 @@ const BOOK_GUIDE_TOPICS={
   tastes:{title:'선호도',target:'.book-tastes',text:'모험가마다 선호도가 다릅니다. 선호도는 [별명]님께 돈을 더 벌 수 있는 힌트입니다.'},
   travel:{title:'최근 행적지',target:'.book-travel',text:'최근 모험가의 행적지 입니다. 모험가가 어떤 모험을 다녀왔는지 알 수 있습니다.'}
 };
-let guestbookTimer=0;
 function guestbookGuideDue(){
   return state.inn>=2&&state.discovered.includes('dodoring')&&state.guestWorld.guestbookGuide!=='read';
 }
 function pointGuestbookGuide(step){
   const target=step==='catalog'?$('#tabs [data-tab="guide"]'):step==='card'?$('.field-open[data-id="dodoring"]'):$(BOOK_GUIDE_TOPICS[step.split('-')[0]].target);
   pointGuideAt(target,step);
-}
-function armGuestbookTimer(){
-  clearTimeout(guestbookTimer);
-  const step=state.guestWorld.guestbookGuide;
-  if(BOOK_GUIDE_TOPICS[step]&&guideTarget&&ownsSession&&!document.hidden){
-    guestbookTimer=setTimeout(()=>advanceGuestbookGuide(step),3000);
-  }
 }
 function showGuestbookGuide(){
   const step=state.guestWorld.guestbookGuide;
@@ -5271,7 +5325,7 @@ function showGuestbookGuide(){
     if(step!=='card'&&!book)openGuestbook('dodoring');
   }
   if(!intro){
-    pointGuestbookGuide(step);armGuestbookTimer();return;
+    pointGuestbookGuide(step);return;
   }
   openSystemDialog('여관 주인 안내','<p class="guestbook-lesson">'+esc(intro)+'</p>',
     '<button type="button" class="register-button primary" data-act="guestbook-guide-next" data-id="'+step+'">다음</button>');
@@ -5279,7 +5333,6 @@ function showGuestbookGuide(){
 }
 function advanceGuestbookGuide(step){
   if(!ownsSession||document.hidden||step!==state.guestWorld.guestbookGuide||step==='read')return;
-  clearTimeout(guestbookTimer);
   if(guideTarget)pointGuideAt(null);
   if($('#layer .guestbook-lesson'))closeModal();
   const next=GUESTBOOK_GUIDE_STEPS[GUESTBOOK_GUIDE_STEPS.indexOf(step)+1];
@@ -5390,7 +5443,7 @@ function showInnkeeperSign(){
     closeModal(true);
   });
   // A touch keyboard waits for the player's tap instead of covering the ledger at once.
-  (inputClasses.contains('pointer-input')?form:input).focus({preventScroll:true});
+  (inputMode.input==='pointer'?form:input).focus({preventScroll:true});
 }
 function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('show');clearTimeout(toast._t);toast._t=setTimeout(()=>e.classList.remove('show'),2200);}
 function membersModal(i){
@@ -5494,14 +5547,27 @@ function sigOf(){
   return state.log.length+'|'+(state.log[0]?state.log[0].t:0);
 }
 function render(){
-  const view=$('#view');
+  const view=$('#view'), previousAlbum=view.querySelector('.collection-page .catalog-album');
+  const albumScroll=previousAlbum?.scrollTop||0;
+  collectionResize.disconnect();
   if(!tabUnlocked(tab))tab='inn';
   view.classList.toggle('reading',tab==='guide'||tab==='bag'||tab==='relic'||tab==='shop');
   if(tab==='guide'&&book){
     if(!view.querySelector('.guest-records'))view.innerHTML=bookShell();
     drawBook();
-  }else view.innerHTML=VIEWS[tab]();
+  }else{
+    const scroll=tab==='inn'&&view.querySelector('.guest-register')?.scrollTop;
+    view.innerHTML=VIEWS[tab]();
+    if(scroll)view.querySelector('.guest-register').scrollTop=scroll;
+  }
   document.body.classList.toggle('home',tab==='inn');document.body.classList.toggle('page',tab!=='inn');
+  const album=view.querySelector('.collection-page .catalog-album');
+  if(album){
+    fillCollectionGrid(album);
+    collectionResize.observe(album);
+    collectionResize.observe(album.firstElementChild.firstElementChild);
+    if(albumScroll)album.scrollTop=albumScroll;
+  }
   setInnArt();
   lastSig=sigOf();
   updateDyn();
@@ -5981,11 +6047,11 @@ document.addEventListener('click',function(e){
   }
 });
 // A notice can take focus on a touch screen before the player has tapped anything.
-const inputClasses=document.documentElement.classList;
-if(navigator.maxTouchPoints>0||matchMedia('(pointer:coarse)').matches)inputClasses.add('pointer-input');
-document.addEventListener('pointerdown',()=>inputClasses.add('pointer-input'),{capture:true,passive:true});
+const inputMode=document.documentElement.dataset;
+if(navigator.maxTouchPoints>0||matchMedia('(pointer:coarse)').matches)inputMode.input='pointer';
+document.addEventListener('pointerdown',()=>inputMode.input='pointer',{capture:true,passive:true});
 document.addEventListener('keydown',e=>{
-  if(e.key==='Tab'||e.key==='Enter'||e.key===' ')inputClasses.remove('pointer-input');
+  if(e.key==='Tab'||e.key==='Enter'||e.key===' ')inputMode.input='keyboard';
   if(!skipConfirm.hidden){
     if(e.key==='Escape'){e.preventDefault();answerSkipOpening(false);}
     if(e.key==='Tab'){
@@ -5996,10 +6062,8 @@ document.addEventListener('keydown',e=>{
   }
   if(guideTarget){
     if(guideOverlay.classList.contains('observing')){
-      if(!guideNote.disabled){
-        if(e.key==='Tab'){e.preventDefault();guideNote.focus({preventScroll:true});return;}
-        if(e.target===guideNote&&!e.repeat&&(e.key==='Enter'||e.key===' '))return;
-      }
+      if(e.key==='Tab'){e.preventDefault();guideNote.focus({preventScroll:true});return;}
+      if(e.target===guideNote&&!e.repeat&&(e.key==='Enter'||e.key===' '))return;
       if(!e.ctrlKey&&!e.metaKey&&!e.altKey)e.preventDefault();
       return;
     }
@@ -6435,7 +6499,6 @@ function start(){
   setInterval(updateSkyClock,QT==='fast'?250:10000);
 }
 function leaveSession(){
-  clearTimeout(guestbookTimer);
   if(ownsSession&&state)save(lastTick);
   ownsSession=false;
   if(releaseSession){releaseSession();releaseSession=null;}
@@ -6462,7 +6525,7 @@ function enterSession(){
     const held=lock?new Promise(resolve=>{releaseSession=resolve;}):undefined;
     ownsSession=true;
     if(!state)start();
-    else{tick(true);updateSkyClock();armGuestbookTimer();}
+    else{tick(true);updateSkyClock();}
     return held;
   }
   if(sharedStorage&&navigator.locks)navigator.locks.request(sessionKey,play).catch(error=>{

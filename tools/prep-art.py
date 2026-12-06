@@ -293,14 +293,14 @@ def prepare_menu_icon(art, name, check_only):
 def prepare_dev_menu(art, check_only):
     for name in ('bag', 'shop'):
         prepare_menu_icon(art, name, check_only)
-    for name, size in [('shop-interior', (960, 400)), ('shop-shelf', (900, 60))]:
+    for name, size in [('shop-interior', (960, 400)), ('shop-shelf', (900, 60)), ('room-slot-cover', (320, 120))]:
         source = Path(art) / 'menu' / f'{name}.png'
         with Image.open(source) as image:
             if image.width <= image.height:
-                sys.exit(f'{source}은 가로형 상점 그림이어야 해요')
+                sys.exit(f'{source}은 가로형 그림이어야 해요')
             if not check_only:
                 image.thumbnail(size, Image.Resampling.BOX)
-                save(image, Path('dev/img/menu') / f'{name}.webp', lossless=name=='shop-shelf')
+                save(image, Path('dev/img/menu') / f'{name}.webp', lossless=name!='shop-interior')
     source = Path(art) / 'menu' / 'tutorial-tap-hand-hires.png'
     with Image.open(source) as hand:
         if hand.size != (128, 128) or hand.mode != 'RGBA' or hand.getchannel('A').getextrema() != (0, 255):
