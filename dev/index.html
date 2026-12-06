@@ -1716,7 +1716,7 @@ const STAY_ACTIVITIES=[
 const GUESTS=[
  {id:'dodoring',number:1,name:'도도링',village:'네이처 마을',occupation:'기자',adventureRank:'F',likes:[],dislikes:[],
   affinityEvents:{2:{title:'우리 여관',cues:[
-    {id:'article-arrive',walk:true,from:'edge',to:'beforeEntrance',dir:'left',maxWalkCycles:4},
+    {id:'article-arrive',walk:true,from:'edge',to:'beforeEntrance',dir:'left'},
     {id:'article-stop',pose:'arrive',from:'beforeEntrance',to:'entrance',dir:'left',ms:540},
     {id:'article-draft',at:'entrance',pose:'front',text:'주인님, 오늘 쓴 기사 좀 들어 보세요. ‘모험길 입구에 자리 잡은 우리 여관은…’'},
     {id:'article-our-inn',at:'entrance',pose:'front',text:'어라? 또 ‘우리 여관’이라고 썼네요.'},
@@ -1806,7 +1806,7 @@ const MAX_AFFINITY=GUEST_AFFINITY.visits.length+1;
 const GUEST_EVOLUTION_REQUIREMENTS=[{level:40,hearts:2},{level:70,hearts:4}];
 const DODORING_SECOND_STAR={inn:5,level:19,hearts:1};
 const DODORING_EVOLUTION_CUES=[
-  {id:'approach',walk:true,dir:'left',from:'edge',to:'beforeEntrance',maxWalkCycles:4},
+  {id:'approach',walk:true,dir:'left',from:'edge',to:'beforeEntrance'},
   {id:'arrive',pose:'arrive',dir:'left',from:'beforeEntrance',to:'entrance',ms:540},
   {id:'before',pose:'idle',at:'entrance',ms:740},
   {id:'sprout',form:2,pose:'turn',dir:'left',at:'entrance',ms:480},
@@ -2123,12 +2123,11 @@ const DOR_CUES=[
   {id:'turn-to-leave',at:'spring',pose:'depart',dir:'right',ms:540},
   {id:'leave',walk:true,dir:'right',from:'spring',to:'edge'}
 ];
-const MERCHANT_MAX_WALK_CYCLES=6;
 const GANGDAM_CUES=[
   {id:'walk-in',walk:true,dir:'left',from:'edge',to:'beforeGreeting'},
   {id:'stop',pose:'arrive',dir:'left',from:'beforeGreeting',to:'greeting',ms:300},
   {id:'find-inn',at:'greeting',text:'이런 곳에 여관이?!'},
-  {id:'walk-to-board',walk:true,dir:'left',from:'greeting',to:'beforeMerchant',maxWalkCycles:MERCHANT_MAX_WALK_CYCLES},
+  {id:'walk-to-board',walk:true,dir:'left',from:'greeting',to:'beforeMerchant'},
   {id:'stop-at-board',pose:'arrive',dir:'left',from:'beforeMerchant',to:'merchant',ms:540},
   {id:'rest',at:'merchant',text:'드디어 용사들이 모험을 떠나기 전에 쉴 곳이 생겼군요.'},
   {id:'name',at:'merchant',text:'저는 방랑 상인 강담입니다.'},
@@ -3867,7 +3866,7 @@ const WORLD={"phases":{"dawn":{"bg":"img/sky/dawn/bg.webp?h=bd87ecd8","top":"#10
 // ===== ASSET HASH START =====
 // tools/prep-assets.py 가 만든 값. 손으로 고치지 말고 도구를 다시 돌린다.
 const ASSET_HASH={"img/items/bone.webp":"229e396b","img/items/gravel.webp":"be6cafaa","img/items/leaf.webp":"2dc55012","img/items/leather.webp":"83e3d5c2","img/items/pebble.webp":"bb421cfb","img/items/rope.webp":"d5efab0c","img/items/twig.webp":"90b243ce","img/guestbook/catalog/anonymous-guest.webp":"5697e2fe","img/guestbook/catalog/bag.webp":"5ce37547","img/guestbook/catalog/chest.webp":"82af622d","img/guestbook/catalog/mushroom-soup.webp":"9d455d96","img/guestbook/catalog/oakleaf-potion.webp":"5baa3213","img/guestbook/catalog/wooden-cookbook.webp":"bd7a9b3b","img/tutorial/bag-items.webp":"c3bcd972","img/tutorial/bathing.webp":"cdc91759","img/tutorial/guest-cards.webp":"0db8839f","img/tutorial/item-sale.webp":"d454b4b7","img/tutorial/merchant-level.webp":"3f2b55f7","img/tutorial/merchant-loot.webp":"37206ff0","img/tutorial/merchant-shelf.webp":"fdba49d0","img/tutorial/merchant-visit.webp":"119f0df1","img/tutorial/return-gift.webp":"7e9337f1","img/tutorial/spring-hours.webp":"d473d2b6","img/tutorial/walking.webp":"78d61a86"};
-const BUILD='023c6a88482c';
+const BUILD='b042fa4701c3';
 // ===== ASSET HASH END =====
 // Every picture and font address carries a fingerprint of the file, so a changed file is fetched
 // at once and an unchanged one stays cached. Addresses written in this file are stamped by the tool;
@@ -5821,7 +5820,7 @@ function syncMerchantWorld(){
   if(!timer.hidden)setMerchantTime(timer.lastElementChild,nextVisit-now);
   if(visit!==shop.visit&&visit&&stockMerchant(state,now))save(lastTick);
   const open=canTrade&&visit>0&&visit===shop.visit;
-  const duration=Math.min(MERCHANT_MAX_WALK_CYCLES,cyclesForWalk(W.roadEndX-W.merchantX,GUEST_WALK_SIZE))*WALK_CYCLE_MS;
+  const duration=cyclesForWalk(W.roadEndX-W.merchantX)*WALK_CYCLE_MS;
   const sinceOpen=now-visit,sinceClose=now-(nextVisit-MERCHANT.awayMs);
   let distance=0,direction='';
   if(open){
@@ -5841,7 +5840,7 @@ function syncMerchantWorld(){
   showSpriteFrame(actor.firstElementChild,sheet,direction?sheet[direction]:sheet.src,frame);
   if(direction)merchantFrame=requestAnimationFrame(syncMerchantWorld);
 }
-function cyclesForWalk(distance,size){return Math.max(1,Math.round(distance/(size*.66)))+.5;}
+function cyclesForWalk(worldDistance){return Math.max(1,Math.round(worldDistance/(GUEST_WALK_SIZE*.66)))+.5;}
 const guestWalks=[];
 const serviceGuests=new Map();
 let guestWalkFrame=0,guestWalkPausedAt=0;
@@ -5909,8 +5908,8 @@ function playGuestWalks(events=[]){
     const turn=entering?art.arrive:art.depart;
     const springRoute=(entering?stay.service?.id:stay.kind==='service'&&stay.lastService)===HOT_SPRING.id;
     const distance=W.roadEndX-(springRoute?W.springX:W.doorX);
-    const cycles=cyclesForWalk(distance,GUEST_WALK_SIZE);
-    const turnMs=turn?.[dir]?540:0,walkMs=(stay.welcome?Math.min(4,cycles):cycles)*WALK_CYCLE_MS;
+    const cycles=cyclesForWalk(distance);
+    const turnMs=turn?.[dir]?540:0,walkMs=cycles*WALK_CYCLE_MS;
     const greetingMs=greeting?1100:0;
     let start=now;
     for(const other of guestWalks){
@@ -6368,7 +6367,7 @@ function placeOpening(vw,vh,s,entrance,boardCenter,springCenter,merchant){
   const spring=springCenter+Math.min(size*.46,springWidth()*s/2);
   const greeting=vw-size*.9;
   // Dodoring's first walking frame has a transparent margin. Leave its outline just inside the viewport.
-  openingLayout={size,right,left,entrance,board,beforeBoard:board+stopDistance,spring,beforeSpring:spring+stopDistance,
+  openingLayout={size,worldScale:s,right,left,entrance,board,beforeBoard:board+stopDistance,spring,beforeSpring:spring+stopDistance,
     merchant,beforeMerchant:merchant+stopDistance,greeting,beforeGreeting:greeting+stopDistance,
     floor,centerX:vw/2,centerY:vh/2,edge:vw+size*.6,screenEdge:vw+size*.26,beforeRight:right+stopDistance,beforeLeft:left+stopDistance,
     beforeEntrance:entrance+stopDistance,beforeReturn:right-stopDistance};
@@ -6483,7 +6482,7 @@ function setOpeningCue(index){
   const waiting=cue.id==='scenery';
   if(cue.walk){
     const distance=Math.abs(openingLayout[cue.to]-openingLayout[cue.from]);
-    walkCycles=Math.min(cyclesForWalk(distance,openingLayout.size),cue.maxWalkCycles??Infinity);
+    walkCycles=cyclesForWalk(distance/openingLayout.worldScale);
   }
   cueDuration=cue.walk?walkCycles*WALK_CYCLE_MS:cue.ms||0;
   el.querySelector('.opening-start').hidden=!waiting;
