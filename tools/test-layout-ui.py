@@ -124,7 +124,7 @@ def check(browser, url):
     stock = dict.fromkeys(materials, 1)
     stock.update(twig=3, leaf=2)
     page.evaluate("""items => localStorage.setItem('moonlight-inn-v1', JSON.stringify({
-        v:1, innkeeper:'솔잎', inn:2, gold:300, heroes:{}, parties:[], lastSeen:Date.now(), openingCue:'',
+        v:1, innkeeper:'솔잎', inn:2, gold:99500, heroes:{}, parties:[], lastSeen:Date.now(), openingCue:'',
         discovered:['dodoring','bami'], guestWorld:{introduced:['dodoring','bami'],items,readNews:'1.0'},
         boardBuilt:true, dodoringLetter:'read', nextGuest:1e9
     }))""", stock)
@@ -253,13 +253,53 @@ def check(browser, url):
     page.keyboard.press("Escape")
     expect(news).to_be_focused()
 
-    page.locator('[data-tab=settings]').tap()
-    backup = page.locator("#import")
+    shop = page.locator('#tabs').get_by_role("button", name="상점", exact=True)
+    expect(page.locator('#tabs button').last).to_have_text("상점")
+    expect(shop.locator("i")).to_have_css("background-image", re.compile(r"img/menu/shop\.webp\?h="))
+    shop.tap()
+    expect(shop).to_have_attribute("aria-current", "page")
+    storefront = page.get_by_role("region", name="상점", exact=True)
+    expect(storefront.get_by_role("heading", name="상점")).to_be_visible()
+    expect(storefront.get_by_role("img", name="빈 상품 진열대")).to_be_visible()
+    expect(storefront.locator(".shop-banner")).to_have_css("background-image", re.compile(r"shop-interior\.webp\?h="))
+    expect(storefront.get_by_role("button")).to_have_count(0)
+    assert all(not value for value in storefront.locator(".shop-price-tag").all_text_contents())
+    storefront.locator(".shop-slot").first.tap()
+    expect(page.get_by_role("dialog")).to_have_count(0)
+    settings = page.locator('#top').get_by_role("button", name="설정", exact=True)
+    settings.tap()
+    dialog = page.get_by_role("dialog", name="설정", exact=True)
+    expect(dialog.get_by_role("button", name="닫기")).to_be_focused()
+    backup = dialog.get_by_label("불러올 코드")
     backup.fill("백업 코드")
     backup.press("Control+a")
     assert backup.evaluate("el => el.selectionEnd - el.selectionStart === el.value.length")
     assert backup.evaluate("""el => el.dispatchEvent(new MouseEvent('contextmenu',
         {bubbles:true, cancelable:true}))""")
+    dialog.get_by_role("button", name="코드로 불러오기").tap()
+    expect(backup).to_have_value("백업 코드")
+    dialog.get_by_role("button", name="닫기").tap()
+    expect(settings).to_be_focused()
+    expect(storefront).to_be_visible()
+    expect(shop).to_have_attribute("aria-current", "page")
+    for width, height in [(1000, 750), (1280, 800), (844, 390), (410, 820), (390, 844), (375, 667), (361, 740), (320, 568)]:
+        page.set_viewport_size({"width": width, "height": height})
+        expect(news.get_by_text("업데이트 뉴스", exact=True)).to_be_visible()
+        expect(settings.get_by_text("설정", exact=True)).to_be_visible()
+        assert news.evaluate("""button => {
+            const b = button.getBoundingClientRect(), gold = document.querySelector('#res').getBoundingClientRect();
+            const header = button.closest('header').getBoundingClientRect();
+            const s = document.querySelector('#top [data-act="settings"]').getBoundingClientRect();
+            return [b,s].every(r=>r.width>=44 && r.height>=44) && b.left>gold.right &&
+                b.right<s.left && b.top===s.top && s.right<=header.right && header.right-s.right<=25 &&
+                b.top<gold.bottom && b.bottom>gold.top && document.body.scrollWidth<=innerWidth;
+        }"""), (width, height)
+        assert storefront.locator(".shop-shelf").evaluate_all("""rows => rows.length>0 && rows.every(row=>{
+            const slots=[...row.children], boxes=slots.map(s=>s.querySelector('.shop-item-frame').getBoundingClientRect());
+            return slots.length===4 && boxes.every((box,i)=>box.width>=40 && box.top===boxes[0].top &&
+                box.left>=0 && box.right<=innerWidth && (i===0||boxes[i-1].right<box.left) &&
+                box.bottom<=slots[i].querySelector('.shop-price-tag').getBoundingClientRect().top);
+        })"""), (width, height)
     ctx.close()
 
     early = browser.new_context(locale="ko-KR", has_touch=True)
@@ -271,16 +311,6 @@ def check(browser, url):
     }))""")
     page.goto(url + "dev/")
     news = page.locator("#top").get_by_role("button", name="업데이트 뉴스", exact=True)
-    for width, height in [(1000, 750), (1280, 800), (844, 390), (390, 844), (375, 667), (320, 568)]:
-        page.set_viewport_size({"width": width, "height": height})
-        expect(news.get_by_text("업데이트 뉴스", exact=True)).to_be_visible()
-        assert news.evaluate("""button => {
-            const b = button.getBoundingClientRect(), gold = document.querySelector('#res').getBoundingClientRect();
-            const header = button.closest('header').getBoundingClientRect();
-            return b.width >= 44 && b.height >= 44 && b.left > gold.right &&
-                b.right <= header.right && header.right - b.right <= 25 &&
-                b.top < gold.bottom && b.bottom > gold.top && document.body.scrollWidth <= innerWidth;
-        }""")
     news.tap()
     page.get_by_role("dialog", name="업데이트 뉴스").get_by_role("button", name="닫기", exact=True).tap()
     expect(news).to_be_focused()

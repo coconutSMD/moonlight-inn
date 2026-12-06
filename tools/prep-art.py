@@ -2,7 +2,7 @@
 #        python -I tools/prep-art.py art           (검사 후 img/ 에 게임용 파일 만들고 index.html 의 WORLD DATA 갱신)
 #        python -I tools/prep-art.py --dev-guests art  (개발판 손님 그림과 공통 기분 말풍선 갱신)
 #        python -I tools/prep-art.py --dev-guestbook art  (개발판 도감 종이, 분류·수집 그림, 손님 초상화 갱신)
-#        python -I tools/prep-art.py --dev-menu art  (개발판 가방 아이콘과 튜토리얼 손 그림 갱신)
+#        python -I tools/prep-art.py --dev-menu art  (개발판 메뉴 그림·상점 진열대·튜토리얼 손 그림 갱신)
 #        python -I tools/prep-art.py --dev-sign art  (개발판 공사 표지판 갱신)
 #        python -I tools/prep-art.py --dev-village-board art  (마을 게시판, 공사 자재·효과와 세계지도 갱신)
 #        python -I tools/prep-art.py --dev-hot-spring art  (온천과 손님 입욕 그림 갱신)
@@ -272,8 +272,8 @@ def prepare_currency_icons(art, check_only):
                 if size == 96 and not check_only:
                     save(icon, Path('dev/img/currency') / f'{name}.webp', exact=True)
 
-def prepare_bag_icon(art, check_only):
-    source = Path(art) / 'menu' / 'bag.png'
+def prepare_menu_icon(art, name, check_only):
+    source = Path(art) / 'menu' / f'{name}.png'
     with Image.open(source) as original:
         icon = original.convert('RGBA')
     # Ignore stray nearly transparent pixels when fitting the sprite inside its menu tile.
@@ -287,10 +287,19 @@ def prepare_bag_icon(art, check_only):
     side = max(icon.size)
     tile = Image.new('RGBA', (side, side))
     tile.paste(icon, ((side - icon.width) // 2, (side - icon.height) // 2))
-    save(tile, Path('dev/img/menu/bag.webp'))
+    save(tile, Path('dev/img/menu') / f'{name}.webp')
 
 def prepare_dev_menu(art, check_only):
-    prepare_bag_icon(art, check_only)
+    for name in ('bag', 'shop'):
+        prepare_menu_icon(art, name, check_only)
+    for name, size in [('shop-interior', (960, 400)), ('shop-shelf', (900, 60))]:
+        source = Path(art) / 'menu' / f'{name}.png'
+        with Image.open(source) as image:
+            if image.width <= image.height:
+                sys.exit(f'{source}은 가로형 상점 그림이어야 해요')
+            if not check_only:
+                image.thumbnail(size, Image.Resampling.BOX)
+                save(image, Path('dev/img/menu') / f'{name}.webp', lossless=name=='shop-shelf')
     source = Path(art) / 'menu' / 'tutorial-tap-hand-hires.png'
     with Image.open(source) as hand:
         if hand.size != (128, 128) or hand.mode != 'RGBA' or hand.getchannel('A').getextrema() != (0, 255):

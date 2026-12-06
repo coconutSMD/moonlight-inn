@@ -76,7 +76,10 @@ def check(browser, public, *, locks=True):
     expect(page.locator("#r-gold")).to_have_text("0")
     assert page.evaluate("key => JSON.parse(localStorage.getItem(key)).boardBuildEnd", DEV_KEY) == deadline
 
-    page.locator("[data-tab=settings]").click()
+    settings_button = page.get_by_role("button", name="설정", exact=True)
+    settings_button.click()
+    settings = page.get_by_role("dialog", name="설정", exact=True)
+    settings.get_by_label("불러올 코드").fill("작성 중인 코드")
     reset = page.get_by_role("button", name="처음부터 다시 시작")
     reset.click()
     modal = page.get_by_role("dialog", name="처음부터 다시 시작할까요?")
@@ -91,7 +94,19 @@ def check(browser, public, *, locks=True):
     cancel.press("Enter")
     expect(modal).to_have_count(0)
     expect(reset).to_be_focused()
-    expect(page.locator("[data-tab=settings]")).to_have_attribute("aria-current", "page")
+    expect(settings.get_by_label("불러올 코드")).to_have_value("작성 중인 코드")
+    reset.click()
+    page.keyboard.press("Escape")
+    expect(reset).to_be_focused()
+    page.keyboard.press("Escape")
+    expect(settings).to_have_count(0)
+    expect(settings_button).to_be_focused()
+    expect(page.locator("[data-tab=inn]")).to_have_attribute("aria-current", "page")
+    settings_button.click()
+    reset.click()
+    confirm.click()
+    expect(page.get_by_role("region", name="도도링과의 첫 만남")).to_be_visible()
+    assert page.evaluate("key => JSON.parse(localStorage.getItem(key)).inn", DEV_KEY) == 1
     ctx.close()
     assert not errors, errors
 
@@ -391,7 +406,7 @@ def check_return_and_backup(browser, public):
     page.locator(".village-board").click()
     page.get_by_role("button", name="건설하기").click()
     page.clock.run_for(3500)  # Export between autosaves, after three simulation ticks.
-    page.locator("[data-tab=settings]").click()
+    page.get_by_role("button", name="설정", exact=True).click()
     page.get_by_role("button", name="코드 만들기 · 복사").click()
     code = page.locator("#code").input_value()
     exported = json.loads(b64decode(code))
@@ -417,7 +432,7 @@ def check_return_and_backup(browser, public):
         restored.get_by_role("alertdialog").get_by_role("button", name="건너뛰기", exact=True).click()
         restored.get_by_role("textbox", name="주인장").fill("솔잎")
         restored.get_by_role("button", name="서명하기").click()
-        restored.locator("[data-tab=settings]").click()
+        restored.get_by_role("button", name="설정", exact=True).click()
         restored.locator("#import").fill(code)
         restored.get_by_role("button", name="코드로 불러오기").click()
         check_progress(restored, minutes)

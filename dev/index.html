@@ -58,18 +58,20 @@ textarea{
 .brand::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--lantern);box-shadow:0 0 10px 2px rgba(245,158,75,.6);margin-right:8px}
 #app-version{font:500 13px/1.2 Paperlogy,sans-serif;color:#edb87b}
 .res{display:flex;gap:6px;flex-wrap:wrap}
-.chip{display:inline-flex;align-items:center;gap:6px;padding:3px 9px 3px 7px;background:#35271e;color:#ffe6a9;border:1px solid #967042;border-radius:5px;box-shadow:inset 0 1px #5c422b;font:500 13px/1.3 Paperlogy,sans-serif;font-variant-numeric:tabular-nums}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:3px 9px 3px 7px;background:#35271e;color:#ffe6a9;border:1px solid #967042;border-radius:5px;box-shadow:inset 0 1px #5c422b;font:500 13px/1.3 Paperlogy,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
 .currency-icon{display:inline-block;flex:none;width:1em;height:1em;object-fit:contain;image-rendering:pixelated;vertical-align:middle}
 .chip .currency-icon{width:20px;height:20px}
-.news-button{position:relative;isolation:isolate;display:inline-flex;align-items:center;justify-content:center;flex:none;gap:6px;min-width:44px;min-height:44px;margin-inline-start:auto;padding:0 11px;color:#ffe8bc;font:500 14px/1.2 Paperlogy,sans-serif;white-space:nowrap}
-.news-button::before{content:"";position:absolute;z-index:-1;inset:4px 0;background:#3d2c22;border:1px solid #a47c4d;border-radius:4px;box-shadow:inset 0 1px #695037}
-.news-icon{width:30px;height:30px;background:url(img/menu/tabs.webp?h=e9f1372e) 75% 0 / 500% 300% no-repeat;image-rendering:pixelated}
+.top-actions{display:flex;align-items:center;gap:clamp(4px,.8vw,8px);margin-inline-start:auto}
+.top-action{position:relative;isolation:isolate;display:inline-flex;align-items:center;justify-content:center;flex:none;gap:6px;min-width:44px;min-height:44px;padding:0 11px;color:#ffe8bc;font:500 14px/1.2 Paperlogy,sans-serif;white-space:nowrap}
+.top-action::before{content:"";position:absolute;z-index:-1;inset:4px 0;background:#3d2c22;border:1px solid #a47c4d;border-radius:4px;box-shadow:inset 0 1px #695037}
+.top-action i{width:30px;height:30px;background:url(img/menu/tabs.webp?h=e9f1372e) 75% 0 / 500% 300% no-repeat;image-rendering:pixelated}
+.top-action[data-act="settings"] i{background-position-x:100%}
 .merchant-return{position:absolute;top:calc(100% + 7px);right:max(12px,env(safe-area-inset-right));display:grid;grid-template-columns:28px auto;align-items:center;column-gap:6px;padding:4px 8px 4px 4px;border:1px solid #9c764e;border-radius:5px;background:#36281eeb;box-shadow:inset 0 1px #695039,0 2px 4px #28190f45;color:#e4c9a0;font:500 11px/1.25 Paperlogy,sans-serif;white-space:nowrap;pointer-events:none}
 .merchant-return::before{content:"";grid-row:span 2;width:28px;height:28px;border-radius:3px;background:#654e37 url(img/guests/gangdam/front.webp?h=6edf9c1d) center / cover no-repeat;image-rendering:pixelated}
 .merchant-return strong{font-size:13px;color:#fff0c9;font-variant-numeric:tabular-nums}
 .merchant-return[hidden]{display:none}
-@media(hover:hover){.news-button:hover::before{background:#513a29}}
-.news-button:active::before{background:#30231b}
+@media(hover:hover){.top-action:hover::before{background:#513a29}}
+.top-action:active::before{background:#30231b}
 #view{min-height:0;overflow-y:auto;padding:12px 16px 24px;display:flex;flex-direction:column;gap:12px;-webkit-overflow-scrolling:touch}
 #view>*{flex:none}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:10px}
@@ -224,12 +226,13 @@ body.page #top{background:#18110c;border-bottom:3px solid #6a4528}
 #tabs button span{background-position-y:50%;font-size:0}
 #tabs button[aria-current="page"] span{background-position-y:100%}
 #tabs button[data-tab="bag"] i{background:url(img/menu/bag.webp?h=c7b28233) center / 84% 84% no-repeat}
+#tabs button[data-tab="shop"] i{background:url(img/menu/shop.webp?h=8673a462) center / 88% 88% no-repeat}
 #tabs button[data-tab="relic"] i{background-position:0 0}
-#tabs button:where([data-tab="bag"],[data-tab="relic"]) span{
+#tabs button:where([data-tab="bag"],[data-tab="relic"],[data-tab="shop"]) span{
   display:grid;place-items:center;background:none;
   font:500 calc(var(--menu-sprite)*.45)/1 Paperlogy,sans-serif;color:#f7dfb5;
 }
-#tabs button:is([data-tab="bag"],[data-tab="relic"])[aria-current="page"] span{color:#392212}
+#tabs button:is([data-tab="bag"],[data-tab="relic"],[data-tab="shop"])[aria-current="page"] span{color:#392212}
 @media(max-width:600px) and (orientation:portrait), (max-width:480px){
   #tabs{--menu-sprite:32px;padding-inline:max(8px,env(safe-area-inset-left),env(safe-area-inset-right))}
   #tabs button{flex-direction:column;gap:0}
@@ -259,25 +262,22 @@ body.page #view .card{background:#2a1d13;border:2px solid #6a4528;border-radius:
 body.page #view .hcard,body.page #view .relic{background:#2a1d13}
 .sheet{border:3px solid #8a5a32;border-bottom:0;background:#24180f}
 /* The register fills the soil panel; each guest keeps one compact place even in a partial row. */
-.lodging-panel,.settings-panel{
+.lodging-panel{
   margin-inline:auto;
   border:6px solid #88613c;border-image:url(img/menu/frame.webp?h=07274099) 16 22 / 6px 8px / 0 repeat;
   background:linear-gradient(155deg,#34271e,#251b16 75%);color:#ffedca;
   box-shadow:0 2px 4px #160e0baa;font-family:Paperlogy,sans-serif;
 }
 .lodging-panel{width:100%;--guest-min:clamp(124px,12.7vw,176px);--photo:clamp(30px,3.1vw,42px)}
-.lodging-header,.register-title{
+.lodging-header{
   position:sticky;top:0;z-index:1;isolation:isolate;display:flex;align-items:center;justify-content:space-between;gap:10px;
   padding:clamp(5px,.9vh,9px) clamp(10px,2.2vw,24px);border-bottom:1px solid #9a7048;background:#3b2419;
 }
-.lodging-header::before,.register-title::before{content:"";position:absolute;inset:0;z-index:-1;border-image:url(img/menu/frame.webp?h=07274099) 18 24 fill / 0 / 0 repeat;pointer-events:none}
+.lodging-header::before{content:"";position:absolute;inset:0;z-index:-1;border-image:url(img/menu/frame.webp?h=07274099) 18 24 fill / 0 / 0 repeat;pointer-events:none}
 .lodging-header h2,.room-count{display:flex;align-items:center;gap:.45em}
-.register-title{justify-content:flex-start;font:clamp(22px,3.6vmin,31px)/1.15 SignHeading,sans-serif}
 .lodging-header{padding:4px clamp(8px,1.2vw,17px)}
 .lodging-header h2{font:clamp(17px,1.7vw,24px)/1.15 SignHeading,sans-serif}
-.settings-panel{width:min(100%,720px)}
-.settings-panel .register-title i{width:30px;height:30px;background:url(img/menu/tabs.webp?h=e9f1372e) 100% 0 / 500% 300%;image-rendering:pixelated}
-.settings-body{padding:clamp(14px,2.5vw,26px)}
+.settings-body{padding:clamp(14px,2.5vw,26px);min-height:0;overflow-y:auto;overscroll-behavior:contain}
 .settings-body>p,.system-copy{color:#eadac0;font:400 15px/1.6 Paperlogy,sans-serif;word-break:keep-all;overflow-wrap:anywhere}
 .backup-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(16px,2vw,24px);margin-block:16px 20px}
 .backup-field{display:grid;align-content:start;gap:8px}
@@ -536,6 +536,9 @@ button.back{width:100%;height:100%}
 @media(max-width:480px){.board-map.overview .atlas-mark{font-size:11px}}
 .inn-dialog .sheet:has(.notice-paper){width:min(100%,652px);display:flex;flex-direction:column;gap:0;overflow:hidden}
 .inn-dialog .sheet:has(.notice-paper)>header{flex:none}
+.inn-dialog .sheet:has(.settings-body){width:min(100%,660px);display:flex;flex-direction:column;gap:0;overflow:hidden}
+.inn-dialog .sheet:has(.settings-body)>header{flex:none}
+#layer .sheet[hidden]{display:none}
 .notice-paper{position:relative;min-height:0;overflow-y:auto;overscroll-behavior:contain;margin:16px;padding:clamp(15px,4vw,28px);background:#f1deab url(img/guestbook/paper.webp?h=b3a7c065) center/300px;color:#452d1b;border:1px solid #a68757;box-shadow:0 2px 5px #21140f;font:400 15px/1.65 Paperlogy,sans-serif;word-break:break-all}
 .notice-paper article+article{margin-top:14px;padding-top:14px;border-top:1px solid #bca076}
 .notice-paper h3{margin-bottom:5px;font:24px/1.3 SignHeading,sans-serif;color:#48321e}
@@ -765,13 +768,27 @@ button.back{width:100%;height:100%}
   .brand{font-size:18px}
   #toast{bottom:calc(56px + env(safe-area-inset-bottom))}
 }
-@media(max-width:400px){
+@media(max-width:480px){
   #top{padding-inline:8px;gap:5px}
   .brandrow{gap:4px}
   .brand{font-size:clamp(18px,5vw,20px)}
   .brand::before{margin-right:5px}
-  .news-button{gap:4px;padding-inline:5px;font-size:clamp(12px,3.4vw,14px)}
-  .news-icon{width:24px;height:24px}
+  .top-action{gap:4px;padding-inline:5px;font-size:clamp(12px,3.4vw,14px)}
+  .top-action i{width:24px;height:24px}
+}
+@media(max-width:389px){
+  #top{padding-inline:6px;gap:4px}
+  .brand{font-size:17px;letter-spacing:0}
+  .brand::before{width:6px;height:6px;margin-right:3px}
+  #app-version{font-size:11px}
+  .chip{padding:3px 5px;gap:3px;font-size:12px}
+  .chip .currency-icon{width:16px;height:16px}
+  .top-action{gap:2px;padding-inline:4px;font-size:12px}
+  .top-action i{width:22px;height:22px}
+}
+@media(max-width:340px){
+  .brand::before{display:none}
+  .brandrow{gap:2px}
 }
 @media (orientation:portrait) and (max-height:650px){
   body.home #view{padding-block:4px}
@@ -808,6 +825,48 @@ button.back{width:100%;height:100%}
 body.page #view.reading{
   --book-grain:url(img/guestbook/paper.webp?h=b3a7c065);
   padding:0;background:var(--book-grain),radial-gradient(ellipse at 50% 32%,#4a3829,#2e241c 58%,#1c1713 99%);
+}
+.shop-page{
+  width:min(100%,920px);margin-inline:auto;padding:clamp(7px,1.8vmin,17px) clamp(6px,2vw,18px) 18px;color:#ffe8bb;
+}
+.shop-banner{
+  display:flex;align-items:flex-start;justify-content:center;height:clamp(115px,23vmin,185px);
+  border:3px solid #785335;border-radius:5px 5px 0 0;
+  background:#443526 url(img/menu/shop-interior.webp?h=e255ab85) center 58% / cover no-repeat;
+  box-shadow:inset 0 0 0 1px #d7ad6f,0 2px 4px #170d08;image-rendering:pixelated;
+}
+.shop-banner h1{
+  display:flex;align-items:center;justify-content:center;gap:7px;padding:2px clamp(16px,4vw,36px) 4px;
+  border:2px solid #ae8955;border-top:0;border-radius:0 0 5px 5px;background:linear-gradient(#314738,#243229);
+  box-shadow:inset 0 -2px #18231d,0 3px 3px #21150eb3;color:#fff1c7;font:clamp(20px,3.4vmin,28px)/1.2 SignHeading,sans-serif;
+}
+.shop-banner h1 img{width:clamp(24px,3.6vmin,30px);height:auto;image-rendering:pixelated}
+.shop-stock{border:3px solid #735036;border-top:0;border-radius:0 0 4px 4px;background:#35251d;box-shadow:0 3px 6px #160e09}
+.shop-stock header{padding:4px 11px 0;background:#3c2d24;border-bottom:1px solid #997349;box-shadow:inset 0 1px #76563b}
+.shop-stock h2{
+  display:inline-block;padding:4px 15px;border:1px solid #947749;border-bottom:0;border-radius:3px 3px 0 0;
+  background:#435041;color:#fff0c9;font:500 clamp(12px,1.8vmin,15px)/1.25 Paperlogy,sans-serif;
+}
+.shop-shelf{
+  --card-size:clamp(46px,min(15vw,9.7vh),78px);
+  position:relative;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(4px,1.8vw,16px);
+  padding:clamp(8px,1.4vh,14px) clamp(8px,4vw,45px) clamp(13px,2vh,19px);
+  background:url(img/guestbook/paper.webp?h=b3a7c065),linear-gradient(180deg,#241a15,#402d21 70%,#533b27);
+}
+.shop-shelf::after{
+  content:"";position:absolute;inset:auto 0 0;height:clamp(11px,1.7vh,16px);pointer-events:none;
+  background:#7d532e url(img/menu/shop-shelf.webp?h=9323df65) center / 100% 100% no-repeat;box-shadow:0 2px 2px #1b100b;image-rendering:pixelated;
+}
+.shop-slot{display:grid;justify-items:center;align-content:end;gap:3px}
+.shop-item-frame{
+  width:min(100%,var(--card-size));aspect-ratio:1;border:2px solid #a28450;border-radius:4px;
+  background:radial-gradient(ellipse at top,#414b3e,#2b352d 75%);
+  box-shadow:inset 0 0 0 2px #33271c,inset 0 0 0 3px #696749,0 2px 4px #170f0c;
+}
+.shop-price-tag{
+  width:min(100%,calc(var(--card-size) + 12px));height:clamp(12px,1.8vh,17px);border:1px solid #8d6a44;border-radius:3px;
+  background:radial-gradient(circle at 5px 50%,#a88a55 1px,transparent 1.5px),radial-gradient(circle at calc(100% - 5px) 50%,#a88a55 1px,transparent 1.5px),linear-gradient(#4e3a2a,#36271e);
+  box-shadow:inset 0 1px #6c523b,0 1px 2px #20140d;
 }
 .guestbook{
   --book-serif:GuestbookSerif,'Nanum Myeongjo',serif;
@@ -1453,7 +1512,10 @@ body.in-guest-debut .board-site::before,body.in-guest-debut .board-site::after{a
   <header id="top">
     <div class="brandrow"><div class="brand">모량여관</div><span id="app-version"></span></div>
     <div class="res" id="res"></div>
-    <button type="button" class="news-button" data-act="update-news" aria-label="업데이트 뉴스" aria-haspopup="dialog"><i class="news-icon" aria-hidden="true"></i><span>업데이트 뉴스</span></button>
+    <div class="top-actions">
+      <button type="button" class="top-action news-button" data-act="update-news" aria-label="업데이트 뉴스" aria-haspopup="dialog"><i aria-hidden="true"></i><span>업데이트 뉴스</span></button>
+      <button type="button" class="top-action" data-act="settings" aria-label="설정" aria-haspopup="dialog"><i aria-hidden="true"></i><span>설정</span></button>
+    </div>
     <div class="merchant-return" id="merchant-return" role="timer" hidden><span>강담 방문까지</span><strong></strong></div>
   </header>
   <main id="view"></main>
@@ -3504,7 +3566,7 @@ const WORLD={"phases":{"dawn":{"bg":"img/sky/dawn/bg.webp?h=bd87ecd8","top":"#10
 // ===== ASSET HASH START =====
 // tools/prep-assets.py 가 만든 값. 손으로 고치지 말고 도구를 다시 돌린다.
 const ASSET_HASH={"img/items/bone.webp":"229e396b","img/items/gravel.webp":"be6cafaa","img/items/leaf.webp":"2dc55012","img/items/leather.webp":"83e3d5c2","img/items/pebble.webp":"bb421cfb","img/items/rope.webp":"d5efab0c","img/items/twig.webp":"90b243ce","img/guestbook/catalog/anonymous-guest.webp":"5697e2fe","img/guestbook/catalog/bag.webp":"5ce37547","img/guestbook/catalog/chest.webp":"82af622d","img/guestbook/catalog/mushroom-soup.webp":"9d455d96","img/guestbook/catalog/oakleaf-potion.webp":"5baa3213","img/guestbook/catalog/wooden-cookbook.webp":"bd7a9b3b","img/tutorial/bag-items.webp":"c3bcd972","img/tutorial/bathing.webp":"cdc91759","img/tutorial/guest-cards.webp":"0db8839f","img/tutorial/item-sale.webp":"d454b4b7","img/tutorial/merchant-level.webp":"3f2b55f7","img/tutorial/merchant-loot.webp":"37206ff0","img/tutorial/merchant-shelf.webp":"fdba49d0","img/tutorial/merchant-visit.webp":"119f0df1","img/tutorial/return-gift.webp":"7e9337f1","img/tutorial/spring-hours.webp":"d473d2b6","img/tutorial/walking.webp":"78d61a86"};
-const BUILD='e8927dd60594';
+const BUILD='2e815513824d';
 // ===== ASSET HASH END =====
 // Every picture and font address carries a fingerprint of the file, so a changed file is fetched
 // at once and an unchanged one stays cached. Addresses written in this file are stamped by the tool;
@@ -3538,8 +3600,7 @@ const ICO={
  herb:'<svg viewBox="0 0 16 16"><path d="M3 13C3 6 8 3 14 3c0 6-3 10-9 10z" fill="#6bbf59"/><path d="M4 12L10 6" stroke="#2f7a3b" stroke-width="1.2"/></svg>',
  ore:'<svg viewBox="0 0 16 16"><path d="M8 1l6 5-3 8H5L2 6z" fill="#7fb7d9"/><path d="M2 6h12M8 1l-2 5 2 8 2-8z" stroke="#d9efff" stroke-width=".8" fill="none"/></svg>'
 };
-// Same column order as the pixel-art sheet. Rows are icons, light titles, dark titles.
-const TABS=[['bag','가방'],['guide','도감'],['inn','여관'],['relic','유물'],['settings','설정']];
+const TABS=[['bag','가방'],['guide','도감'],['inn','여관'],['relic','유물'],['shop','상점']];
 function tabUnlocked(id){
   if(id==='bag')return state.guestWorld.bagUnlocked;
   if(id==='relic')return state.guestWorld.relicsUnlocked;
@@ -4780,20 +4841,27 @@ function viewLog(){
   const logs=state.log.length?state.log.map(e=>'<li class="lg '+e.kind+'"><span>'+esc(e.text)+'</span><time>'+ago(state.t-e.t)+'</time></li>').join(''):'<li class="mut">아직 기록이 없어요.</li>';
   return '<section class="card"><h2>누적 기록</h2><div class="kv"><span>모험 횟수</span><span>'+st.adv+'회 (대성공 '+st.great+')</span><span>방문 손님</span><span>'+st.guests+'명</span><span>손님에게 번 골드</span><span>'+fmt(st.earned)+'</span><span>영웅 모집</span><span>'+st.pulls+'회</span></div></section>'
    +'<section class="card"><h2>여관 일지</h2><ul class="loglist">'+logs+'</ul></section>'
-   +saveSettings('백업');
+   +'<button type="button" class="register-button" data-act="settings" aria-haspopup="dialog">백업</button>';
 }
-function saveSettings(title){
-  return '<section class="settings-panel" aria-labelledby="settings-title"><h2 class="register-title" id="settings-title"><i aria-hidden="true"></i>'+title+'</h2>'
-   +'<div class="settings-body"><p>여관은 이 기기에 자동으로 저장돼요. 다른 기기로 옮길 때는 백업 코드를 사용하세요.</p>'
+function settingsFields(){
+  return '<div class="settings-body"><p>여관은 이 기기에 자동으로 저장돼요. 다른 기기로 옮길 때는 백업 코드를 사용하세요.</p>'
    +'<div class="backup-fields"><div class="backup-field"><label for="code">내보낼 코드</label>'
    +'<textarea id="code" readonly rows="2" placeholder="만든 코드가 여기에 표시돼요"></textarea>'
    +'<button class="register-button primary" data-act="export">코드 만들기 · 복사</button></div>'
    +'<div class="backup-field"><label for="import">불러올 코드</label>'
    +'<textarea id="import" rows="2" spellcheck="false" autocapitalize="none" placeholder="보관한 코드를 붙여 넣으세요"></textarea>'
    +'<button class="register-button" data-act="import">코드로 불러오기</button></div></div>'
-   +'<footer class="settings-footer"><button class="register-button danger" data-act="reset">처음부터 다시 시작</button></footer></div></section>';
+   +'<footer class="settings-footer"><button class="register-button danger" data-act="reset">처음부터 다시 시작</button></footer></div>';
 }
-const VIEWS={bag:viewBag,inn:viewInn,quest:viewQuest,guide:viewGuide,relic:viewRelic,log:viewLog,settings:()=>saveSettings('설정')};
+function viewShop(){
+  const slot='<div class="shop-slot"><div class="shop-item-frame"></div><div class="shop-price-tag"></div></div>';
+  const shelf='<div class="shop-shelf">'+slot.repeat(4)+'</div>';
+  return '<section class="shop-page" aria-labelledby="shop-title"><header class="shop-banner">'
+    +'<h1 id="shop-title"><img src="img/menu/shop.webp?h=8673a462" alt="">상점</h1></header>'
+    +'<section class="shop-stock" aria-labelledby="shop-stock-title"><header><h2 id="shop-stock-title">전체 상품</h2></header>'
+    +'<div role="img" aria-label="빈 상품 진열대">'+shelf.repeat(3)+'</div></section></section>';
+}
+const VIEWS={bag:viewBag,inn:viewInn,quest:viewQuest,guide:viewGuide,relic:viewRelic,log:viewLog,shop:viewShop};
 
 /* ---- modals ---- */
 let modalReturn=null;
@@ -4823,6 +4891,12 @@ function openSystemDialog(title,body='',actions='<button class="register-button"
 }
 function closeModal(acknowledge=false){
   const l=$('#layer'),wasBoard=l.classList.contains('village-dialog')||Boolean(l.querySelector('#board-build-title'));
+  const settings=l.querySelector('.sheet[hidden][aria-labelledby="settings-title"]');
+  if(acknowledge&&settings){
+    l.querySelector('.sheet:not([hidden])').remove();
+    settings.hidden=false;settings.querySelector('[data-act="reset"]').focus({preventScroll:true});
+    return;
+  }
   const completed=l.querySelector('[data-build-notice]')?.dataset.buildNotice;
   if(acknowledge&&completed&&state.buildNotices[0]===completed){
     state.buildNotices.shift();save(lastTick);
@@ -5128,13 +5202,13 @@ function sigOf(){
     return JSON.stringify([state.discovered.map(id=>[id,state.guestLevels[id],state.evolution[id],state.affinity[id]]),journal?.known,journal?.recent,unread.notes,unread.bonds]);
   }
   if(tab==='relic')return JSON.stringify([world.relics,unread.relics]);
-  if(tab==='settings')return 'settings';
+  if(tab==='shop')return 'shop';
   return state.log.length+'|'+(state.log[0]?state.log[0].t:0);
 }
 function render(){
   const view=$('#view');
   if(!tabUnlocked(tab))tab='inn';
-  view.classList.toggle('reading',tab==='guide'||tab==='bag'||tab==='relic');
+  view.classList.toggle('reading',tab==='guide'||tab==='bag'||tab==='relic'||tab==='shop');
   if(tab==='guide'&&book){
     if(!view.querySelector('.guest-records'))view.innerHTML=bookShell();
     drawBook();
@@ -5530,6 +5604,11 @@ document.addEventListener('click',function(e){
    case 'book-step':stepBook(Number(b.dataset.step));break;
    case 'book-form':stepBookForm(Number(b.dataset.step));break;
    case 'inn-panel':openInnInfo();break;
+   case 'settings':
+     b.focus({preventScroll:true});
+     openInfoPanel('settings-title','설정',settingsFields());
+     $('#layer .inn-close').focus({preventScroll:true});
+     break;
    case 'update-news':
      if(state.guestWorld.readNews!==LATEST_NEWS){state.guestWorld.readNews=LATEST_NEWS;save(lastTick);syncTabs();}
      b.focus({preventScroll:true});
@@ -5592,12 +5671,16 @@ document.addEventListener('click',function(e){
      try{navigator.clipboard.writeText(code).then(()=>toast('코드를 복사했어요'),()=>toast('코드를 길게 눌러 복사하세요'));}catch(err){toast('코드를 길게 눌러 복사하세요');}break;}
    case 'import':{const v=$('#import').value;if(!v.trim()){toast('코드를 붙여 넣어 주세요');break;}
      if(importCode(v)){
-       clearWorldGuests();resumeSavedGame();
+       closeModal();clearWorldGuests();guideSection='';book=null;tab='inn';resumeSavedGame();
        if(!openingGuest&&!state.upgradeGuide&&$('#layer').hidden)toast('불러왔어요');
      }else toast('코드가 올바르지 않아요');break;}
-   case 'reset':openSystemDialog('처음부터 다시 시작할까요?',
-     '<p>이 기기의 여관 진행 기록이 모두 사라져요. 보관한 백업 코드로 복원할 수 있어요.</p>',
-     '<button class="register-button primary" data-act="close">닫기</button><button class="register-button danger" data-act="resetyes">네, 새로 시작해요</button>');break;
+   case 'reset':{
+     const settings=b.closest('.sheet');
+     openSystemDialog('처음부터 다시 시작할까요?',
+       '<p>이 기기의 여관 진행 기록이 모두 사라져요. 보관한 백업 코드로 복원할 수 있어요.</p>',
+       '<button class="register-button primary" data-act="close">닫기</button><button class="register-button danger" data-act="resetyes">네, 새로 시작해요</button>');
+     settings.hidden=true;$('#layer').append(settings);
+     break;}
    case 'resetyes':resetGame();break;
   }
 });
