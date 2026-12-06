@@ -1095,6 +1095,85 @@ def check_dodoring_evolution(browser, url):
         ctx.close()
 
 
+def check_spring_upgrade(browser, url, captures=None):
+    ctx = browser.new_context(viewport={"width":1000,"height":750}, device_scale_factor=2, has_touch=True, locale="ko-KR")
+    ctx.add_init_script("Math.random = () => 0.9")
+    page = ctx.new_page()
+    errors = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    now = datetime(2026, 12, 6, 12, tzinfo=timezone.utc)
+    page.clock.install(time=now)
+    page.clock.pause_at(now + timedelta(seconds=1))
+    game_url = url + "dev/"
+    open_fixture_storage(page, game_url)
+    key = ("dev:" if "/moonlight-inn/" in url else "") + "moonlight-inn-v1"
+    page.evaluate("""key => {
+        const ids=['dodoring','bami','haeba','puru','dor','namuna','jinuk'], m=60000;
+        const trip={id:'observe-ants',name:'개미 관찰하기',rarity:'일반',durationMs:15*m,leftMs:0,xp:150,items:{}};
+        localStorage.setItem(key, JSON.stringify({v:1,season:1,heroes:{},parties:[],innkeeper:'솔잎',inn:4,gold:1000,hotSpringLevel:1,
+            boardBuilt:true,openingCue:'',dodoringLetter:'read',discovered:ids,seen:{바미:3,지눅:2},nextGuest:88*m,
+            guestJournals:{bami:{trip},jinuk:{trip}},lastSeen:Date.now(),
+            guestWorld:{guestbookGuide:'read',merchantGuide:'read',preferenceGuide:'read',introduced:ids}}));
+    }""", key)
+    page.goto(game_url + "?t=13:00")
+    pool = page.locator(".hot-spring")
+    panel = page.get_by_role("dialog")
+    pool.tap()
+    upgrade = panel.get_by_role("button", name=re.compile("2레벨 업그레이드"))
+    expect(upgrade.locator("[data-need]")).to_have_count(1)
+    expect(upgrade.locator("[data-need=gold]")).to_have_attribute("data-v", "1000")
+    expect(panel).to_contain_text("1시간 30분")
+    expect(panel).to_contain_text("1명 → 2명")
+    page.evaluate("document.fonts.ready")
+    if captures:
+        page.screenshot(path=captures / "moryang-spring2-upgrade.png")
+    upgrade.tap()
+    expect(page.locator("#r-gold")).to_have_text("0")
+    expect(pool).to_have_accessible_name("온천 업그레이드 중")
+    page.clock.fast_forward(45*60000)
+    expect(pool.locator("progress")).to_have_js_property("value", 0.5)
+    page.goto(game_url + "manifest.webmanifest")
+    page.clock.fast_forward(44*60000)
+    page.goto(game_url + "?t=13:00")
+    expect(pool).to_have_attribute("data-level", "1")
+    pool.tap()
+    expect(panel.locator("#spring-panel-time")).to_have_text("1분")
+    expect(panel.locator("#spring-occupancy")).to_contain_text("1 / 1")
+    page.clock.fast_forward(60000)
+    expect(panel).to_have_accessible_name("온천 2레벨 업그레이드 완료!")
+    expect(panel.locator(".completion-stats dd")).to_have_text("1명 → 2명")
+    expect(panel.locator(".completion-art")).to_have_attribute("src", asset_url("img/hot-spring/stone-steps.webp"))
+    if captures:
+        page.screenshot(path=captures / "moryang-spring2-complete.png")
+    panel.get_by_role("button", name="확인").tap()
+    page.clock.run_for(14000)
+    bath = pool.locator(".spring-basin")
+    expect(bath.locator(".guest-service")).to_have_count(2)
+    expect(bath.locator("[data-character=bami]")).to_be_visible()
+    expect(bath.locator("[data-character=jinuk]")).to_be_visible()
+    assert bath.evaluate("el=>getComputedStyle(el,'::before').animationName") == "spring-flow"
+    if captures:
+        page.screenshot(path=captures / "moryang-spring2-bathing.png")
+        bath.screenshot(path=captures / "moryang-spring2-seats.png")
+    for w, h in [(1000,750), (1280,800), (844,390), (390,844)]:
+        page.set_viewport_size({"width":w, "height":h})
+        page.clock.run_for(64)
+        assert bath.evaluate("""el=>{
+            const r=el.getBoundingClientRect(), b=[...el.querySelectorAll('.guest-service')].map(s=>s.getBoundingClientRect());
+            const inn=document.querySelector('#world .inn').getBoundingClientRect();
+            return r.left>inn.right && r.right<=innerWidth+1 && b[0].right<b[1].left
+                && b.every(g=>g.left>=r.left && g.right<=r.right && Math.abs(g.top+g.height*172/256-r.top-r.height*.6)<1)
+                && document.body.scrollWidth<=innerWidth;
+        }"""), (w,h)
+    page.reload()
+    pool.tap()
+    expect(panel.locator("#spring-occupancy")).to_contain_text("2 / 2")
+    expect(panel).to_contain_text("10분당 5골드")
+    expect(panel.locator("[data-act=build-spring]")).to_have_count(0)
+    assert not errors, errors
+    ctx.close()
+
+
 def check_hot_spring(browser, url):
     ctx = browser.new_context(viewport={"width": 1000, "height": 750}, has_touch=True,
                               locale="ko-KR", reduced_motion="reduce")
@@ -1418,6 +1497,7 @@ if __name__ == "__main__":
         check_namuna_visit(browser, url)
         check_jinuk_visit(browser, url)
         check_hot_spring(browser, url)
+        check_spring_upgrade(browser, url)
         check_dodoring_evolution(browser, url)
         check_visit_bills(browser, url)
         check_first_guest_timing(browser, url)

@@ -372,6 +372,20 @@ def prepare_hot_spring(art, check_only):
         sys.exit('온천에 사용할 손님 입욕 시트가 없어요')
     images, guests = {}, {}
     pool_target = 'img/hot-spring/' + pool.stem + '.webp'
+    steps = root / 'onsen-lv2-stone-steps.png'
+    portrait = 'img/hot-spring/stone-steps.webp'
+    flow = 'img/hot-spring/stone-steps-flow.webp'
+    with Image.open(steps) as image:
+        if image.mode != 'RGBA' or image.size != (2560, 1920) or not is_2x(image):
+            sys.exit(f'{steps}의 4×6 프레임과 2배 픽셀을 확인해 주세요')
+        if not check_only:
+            native = half(image)
+            strip = Image.new('RGBA', (320, 24 * 160))
+            for frame in range(24):
+                x, y = frame % 4 * 320, frame // 4 * 160
+                strip.paste(native.crop((x, y, x + 320, y + 160)), (0, frame * 160))
+            images[portrait] = strip.crop((0, 0, 320, 160))
+            images[flow] = strip
     for source in [pool, *sheets]:
         with Image.open(source) as image:
             size = (384, 256) if source == pool else (1024, 768)
@@ -383,7 +397,8 @@ def prepare_hot_spring(art, check_only):
             if not check_only:
                 images[target] = image.copy()
     if not check_only:
-        write_dev_images(images, lambda world: world.update(hotSpring={'src': pool_target, 'guests': guests}))
+        write_dev_images(images, lambda world: world.update(hotSpring={
+            'src': pool_target, 'level2': {'src': portrait, 'sheet': flow}, 'guests': guests}))
 
 def prepare_merchant_shop(art, check_only):
     root = Path(art) / 'merchant-shop'
