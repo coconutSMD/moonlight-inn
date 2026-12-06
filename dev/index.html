@@ -1272,16 +1272,21 @@ body.page #view.reading{
 .relic-unfound{color:#876b46;font:italic 17px/1 Georgia,serif;letter-spacing:.12em}
 .book-owned-relic{display:inline-flex;align-items:center;gap:.4em}
 .book-owned-relic .relic-art{height:2em;flex:none}
-.guest-card-page.catalog-display{
-  --card-min:clamp(128px,16vw,160px);--card-gap:clamp(6px,.8vw,10px);
-  width:min(100%,1440px);margin:0 auto auto;padding:clamp(5px,1.2vmin,12px);
+.collection-page.catalog-display{
+  width:min(100%,1440px);height:100%;margin:0 auto;padding:clamp(5px,1.2vmin,12px);
 }
+.collection-page .book-cover{height:100%;display:grid;grid-template-rows:auto minmax(0,1fr)}
+.collection-page .catalog-album{min-height:0;overflow:hidden;overscroll-behavior:contain;scrollbar-gutter:stable}
+.collection-page .catalog-album.scrollable{overflow-y:auto}
+.guest-card-page{--card-min:clamp(128px,16vw,160px);--card-gap:clamp(6px,.8vw,10px)}
 .guest-card-page .catalog-album{padding:var(--card-gap)}
 .field-guide{
   display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,var(--card-min)),1fr));
-  gap:var(--card-gap);margin:0;padding:0;list-style:none;
+  grid-auto-rows:1fr;gap:var(--card-gap);margin:0;padding:0;list-style:none;
 }
-.field-guide:empty{min-height:calc(var(--card-min)*1.3)}
+.field-guide>.catalog-slot{aspect-ratio:auto}
+.field-guide:not(:has(.business-card))>.catalog-slot{aspect-ratio:5/6}
+.field-guide .field-entry{height:100%}
 .field-guide>.business-card{position:relative;isolation:isolate;container:guest-card / inline-size;width:100%;min-width:0}
 @media(max-width:600px) and (orientation:portrait){
   .relic-collection .catalog-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
@@ -1307,7 +1312,8 @@ body.page #view.reading{
   .catalog-choice{gap:5px;padding:8px}
   .catalog-choice img{width:clamp(54px,16vh,80px)}
   .catalog-choice-label{padding-top:5px;font-size:18px}
-  .guest-card-page.catalog-display{--card-min:clamp(112px,16vw,160px);padding-block:4px}
+  .guest-card-page{--card-min:clamp(112px,16vw,160px)}
+  .collection-page.catalog-display{padding-block:4px}
   .catalog-display{--board-ratio:2.66667;padding:4px 6px 8px}
   .relic-collection.catalog-display{width:min(100%,752px)}
   .catalog-display .book-cover{border-width:7px 9px 9px}
@@ -3713,7 +3719,7 @@ const WORLD={"phases":{"dawn":{"bg":"img/sky/dawn/bg.webp?h=bd87ecd8","top":"#10
 // ===== ASSET HASH START =====
 // tools/prep-assets.py 가 만든 값. 손으로 고치지 말고 도구를 다시 돌린다.
 const ASSET_HASH={"img/items/bone.webp":"229e396b","img/items/gravel.webp":"be6cafaa","img/items/leaf.webp":"2dc55012","img/items/leather.webp":"83e3d5c2","img/items/pebble.webp":"bb421cfb","img/items/rope.webp":"d5efab0c","img/items/twig.webp":"90b243ce","img/guestbook/catalog/anonymous-guest.webp":"5697e2fe","img/guestbook/catalog/bag.webp":"5ce37547","img/guestbook/catalog/chest.webp":"82af622d","img/guestbook/catalog/mushroom-soup.webp":"9d455d96","img/guestbook/catalog/oakleaf-potion.webp":"5baa3213","img/guestbook/catalog/wooden-cookbook.webp":"bd7a9b3b","img/tutorial/bag-items.webp":"c3bcd972","img/tutorial/bathing.webp":"cdc91759","img/tutorial/guest-cards.webp":"0db8839f","img/tutorial/item-sale.webp":"d454b4b7","img/tutorial/merchant-level.webp":"3f2b55f7","img/tutorial/merchant-loot.webp":"37206ff0","img/tutorial/merchant-shelf.webp":"fdba49d0","img/tutorial/merchant-visit.webp":"119f0df1","img/tutorial/return-gift.webp":"7e9337f1","img/tutorial/spring-hours.webp":"d473d2b6","img/tutorial/walking.webp":"78d61a86"};
-const BUILD='c26f529247fe';
+const BUILD='4ea8eb1e7c24';
 // ===== ASSET HASH END =====
 // Every picture and font address carries a fingerprint of the file, so a changed file is fetched
 // at once and an unchanged one stays cached. Addresses written in this file are stamped by the tool;
@@ -4797,7 +4803,8 @@ function guideChoices(){
 function catalogBoard(heading,label,tiles,boardClass=''){
   const columns=8,filledEnd=columns*Math.ceil(tiles.length/columns);
   const slots=tiles.map(tile=>'<li class="catalog-slot">'+tile+'</li>');
-  for(let i=slots.length;i<Math.max(5*columns,filledEnd);i++){
+  const minimumSlots=boardClass==='collection-page'?1:Math.max(5*columns,filledEnd);
+  for(let i=slots.length;i<minimumSlots;i++){
     // Short screens omit spare rows, but always finish the last row containing an entry.
     const spare=i>=filledEnd?' catalog-spare':'';
     slots.push('<li class="catalog-slot'+spare+'" aria-hidden="true"></li>');
@@ -4808,10 +4815,31 @@ function catalogBoard(heading,label,tiles,boardClass=''){
 function guestCardPage(){
   const cards=bookGuests(BOOKMARKS[0]).map(g=>'<li class="business-card">'+guestFieldEntry(g,true)
     +'<button type="button" class="btn field-close" data-act="guide-home" aria-label="도감 선택으로 돌아가기">×</button></li>');
-  return '<section class="guestbook catalog-display guest-card-page" aria-labelledby="book-title"><div class="book-cover">'
+  if(!cards.length)cards.push('<li class="catalog-slot" aria-hidden="true"></li>');
+  return '<section class="guestbook catalog-display collection-page guest-card-page" aria-labelledby="book-title"><div class="book-cover">'
     +bookHeading('손님 도감','guide-home','도감 선택으로 돌아가기')+'<div class="catalog-album">'
     +'<ul class="field-guide" role="list" aria-label="손님 명함">'+cards.join('')+'</ul></div></div></section>';
 }
+// Fill the visible sheet independently of how many entries are still undiscovered.
+function fillCollectionGrid(album){
+  const grid=album.firstElementChild, tracks=getComputedStyle(grid);
+  const columns=tracks.gridTemplateColumns.split(' ').length, row=parseFloat(tracks.gridTemplateRows);
+  if(!(row>0))return;
+  const gap=parseFloat(tracks.rowGap), style=getComputedStyle(album);
+  const height=album.clientHeight-parseFloat(style.paddingTop)-parseFloat(style.paddingBottom);
+  const entries=grid.querySelectorAll(':scope > li:not([aria-hidden])').length;
+  const usedRows=Math.ceil(entries/columns);
+  album.classList.toggle('scrollable',usedRows*(row+gap)-gap>height+1);
+  const rows=Math.max(1,Math.ceil((height+gap-1)/(row+gap)),usedRows);
+  const cells=columns*rows;
+  while(grid.children.length>cells)grid.lastElementChild.remove();
+  if(grid.children.length<cells)grid.insertAdjacentHTML('beforeend',
+    '<li class="catalog-slot" aria-hidden="true"></li>'.repeat(cells-grid.children.length));
+}
+const collectionResize=new ResizeObserver(()=>{
+  const album=$('.collection-page .catalog-album');
+  if(album)fillCollectionGrid(album);
+});
 function viewGuide(){
   if(guideSection==='guests')return guestCardPage();
   const section=GUIDE_SECTIONS[guideSection];
@@ -4820,7 +4848,7 @@ function viewGuide(){
     const tiles=guideSection==='items'
       ?[...ITEM_CATALOG.values()].filter(item=>state.guestWorld.discoveredItems.includes(item.id)).map(item=>itemIcon(item.id,item.name)+entryCheck('items',item.id,item.name+' 확인'))
       :section.entries.map(item=>catalogImage(item.art,item.name)+entryCheck('recipes',item.id,item.name+' 확인'));
-    return catalogBoard(heading,section.name+' 그림',tiles);
+    return catalogBoard(heading,section.name+' 그림',tiles,'collection-page');
   }
   return '<section class="guestbook catalog-book" aria-labelledby="book-title">'+heading+bookBinding(guideChoices())+'</section>';
 }
@@ -5005,13 +5033,13 @@ function drawBook(direction=0,reading=false){
 }
 function openGuestbook(id){
   if(book||tab!=='guide'||guideSection!=='guests'||!bookGuests(BOOKMARKS[0]).some(g=>g.id===id))return;
-  book={mark:BOOKMARKS[0],guestId:id,originScroll:$('#view').scrollTop};
+  book={mark:BOOKMARKS[0],guestId:id,originScroll:$('.guest-card-page .catalog-album')?.scrollTop||0};
   readBookPage();
   render();$('#view').scrollTop=0;$('.book-spread').focus({preventScroll:true});
 }
 function closeGuestbook(){
   const {guestId,originScroll}=book;
-  book=null;render();$('#view').scrollTop=originScroll;
+  book=null;render();$('.guest-card-page .catalog-album').scrollTop=originScroll;
   const target=$('#view [data-act="book-open"][data-id="'+CSS.escape(guestId)+'"]')||$('#book-title');
   target.focus({preventScroll:true});target.scrollIntoView({block:'nearest',inline:'nearest'});
 }
@@ -5498,7 +5526,9 @@ function sigOf(){
   return state.log.length+'|'+(state.log[0]?state.log[0].t:0);
 }
 function render(){
-  const view=$('#view');
+  const view=$('#view'), previousAlbum=view.querySelector('.collection-page .catalog-album');
+  const albumScroll=previousAlbum?.scrollTop||0;
+  collectionResize.disconnect();
   if(!tabUnlocked(tab))tab='inn';
   view.classList.toggle('reading',tab==='guide'||tab==='bag'||tab==='relic'||tab==='shop');
   if(tab==='guide'&&book){
@@ -5510,6 +5540,13 @@ function render(){
     if(scroll)view.querySelector('.guest-register').scrollTop=scroll;
   }
   document.body.classList.toggle('home',tab==='inn');document.body.classList.toggle('page',tab!=='inn');
+  const album=view.querySelector('.collection-page .catalog-album');
+  if(album){
+    fillCollectionGrid(album);
+    collectionResize.observe(album);
+    collectionResize.observe(album.firstElementChild.firstElementChild);
+    if(albumScroll)album.scrollTop=albumScroll;
+  }
   setInnArt();
   lastSig=sigOf();
   updateDyn();

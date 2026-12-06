@@ -105,7 +105,16 @@ def check_board(page, entries):
     for width, height, rows in [(1000, 750, 5), (568, 320, 3)]:
         page.set_viewport_size({"width": width, "height": height})
         cells = grid.locator("li:visible")
-        expect(cells).to_have_count(8 * rows)
+        if page.locator(".collection-page").count():
+            # Rows fill the visible sheet. Blank cells are decorative and come in complete rows.
+            page.wait_for_function("""grid=>{
+                const album=grid.parentElement, last=grid.lastElementChild.getBoundingClientRect();
+                const board=album.parentElement.getBoundingClientRect(), view=document.querySelector('#view').getBoundingClientRect();
+                return grid.children.length%8===0 && last.bottom>=album.getBoundingClientRect().bottom-12
+                    && view.width-board.width<30 && view.height-board.height<30;
+            }""", arg=grid.element_handle())
+        else:
+            expect(cells).to_have_count(8 * rows)
         assert cells.evaluate_all("""els => {
             const boxes = els.map(el => el.getBoundingClientRect());
             return boxes[8].top > boxes[7].bottom && boxes.every((box, i) =>
@@ -156,7 +165,6 @@ def check(browser, url):
     guests = page.get_by_role("button", name="손님", exact=True)
     guests.tap()
     gallery = page.get_by_role("list", name="손님 명함")
-    expect(gallery.locator("li")).to_have_count(2)
     expect(gallery).not_to_contain_text("???")
     assert all(name not in gallery.inner_html() for name in ["해바", "haeba", "푸루", "puru", "도르"])
     cards = gallery.get_by_role("listitem")
@@ -169,6 +177,14 @@ def check(browser, url):
     for width, height in [(1000, 750), (390, 844), (568, 320)]:
         page.set_viewport_size({"width": width, "height": height})
         columns[width] = gallery.evaluate("el => getComputedStyle(el).gridTemplateColumns.split(' ').length")
+        page.wait_for_function("""grid=>{
+            const children=[...grid.children], first=children[0].getBoundingClientRect();
+            const empty=grid.querySelector('[aria-hidden=true]'), cols=getComputedStyle(grid).gridTemplateColumns.split(' ').length;
+            return empty && children.length%cols===0 && children.every(el=>{
+                const box=el.getBoundingClientRect();
+                return Math.abs(box.width-first.width)<1 && Math.abs(box.height-first.height)<1;
+            }) && !empty.children.length;
+        }""", arg=gallery.element_handle())
         assert cards.evaluate_all("""els => {
             const [first, second] = els.map(el => el.getBoundingClientRect());
             const scroller = document.querySelector('#view'), view = scroller.getBoundingClientRect();
@@ -318,7 +334,7 @@ def check(browser, url):
     page.locator('[data-tab=guide]').tap()
     page.get_by_role("button", name="손님", exact=True).tap()
     gallery = page.get_by_role("list", name="손님 명함")
-    expect(gallery.locator("li")).to_have_count(1)
+    expect(gallery.get_by_role("listitem")).to_have_count(1)
     expect(gallery.get_by_role("heading")).to_have_text("도도링")
     expect(gallery.get_by_role("button", name="바미 상세 도감 열기")).to_have_count(0)
     assert all(name not in gallery.inner_html() for name in ["바미", "bami", "해바", "haeba", "푸루", "puru", "도르", "나무나"])
@@ -503,7 +519,7 @@ def check_puru_debut(browser, url):
     page.get_by_role("button", name="손님", exact=True).tap()
     gallery = page.get_by_role("list", name="손님 명함")
     expect(gallery.get_by_role("heading")).to_have_text(["도도링", "바미", "푸루"])
-    expect(gallery.locator("li")).to_have_count(3)
+    expect(gallery.get_by_role("listitem")).to_have_count(3)
     ctx.close()
 
 
