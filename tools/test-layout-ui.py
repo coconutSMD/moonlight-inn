@@ -850,6 +850,118 @@ def check_preference_guide(page):
     page.locator('[data-tab=inn]').tap()
 
 
+def check_visit_bills(browser, url, captures=None):
+    for level in (2, 4):
+        ctx = browser.new_context(viewport={"width": 1000, "height": 750}, locale="ko-KR", has_touch=True)
+        page = ctx.new_page()
+        now = datetime(2026, 12, 6, 4, tzinfo=timezone.utc)
+        page.clock.install(time=now)
+        page.clock.pause_at(now + timedelta(seconds=1))
+        page.goto(url + "manifest.webmanifest")
+        page.evaluate("""level => {
+            const m=60000, ids=['dodoring','bami','haeba','puru','dor','namuna'];
+            function room(id,characterId,elapsed,total) {
+                return {id,characterId,seed:0,total,left:total-elapsed,roomRate:level===2?6:8,
+                    extraRolls:1,wantsService:false};
+            }
+            function waiting(id,characterId,fees) {
+                return {id,characterId,kind:'service',total:15*m,left:0,extraRolls:1,
+                    wantsService:true,serviceFees:fees,lastService:'hot-spring'};
+            }
+            const stays=[room(1,'dodoring',31*m,90*m),room(2,'bami',20*m,level===2?20*m+2000:90*m)];
+            if(level===4){
+                stays[1].serviceFees=5;
+                stays[1].service={id:'hot-spring',started:10*m,until:35*m,ratePerBlock:5};
+                stays.push(room(3,'haeba',5*m,60*m),waiting(4,'dor',5),waiting(5,'puru',10));
+            }
+            const known=level===4?ids:['dodoring','bami','puru'];
+            localStorage.setItem('moonlight-inn-v1',JSON.stringify({
+                v:1,innkeeper:'솔잎',inn:level,gold:996,heroes:{},parties:[],openingCue:'',dodoringLetter:'read',
+                boardBuilt:level===4,hotSpringLevel:level===4?1:0,discovered:known,
+                guestWorld:{introduced:known,merchantGuide:'read',preferenceGuide:'read'},
+                seen:{도도링:12,바미:8,푸루:2,해바:4,도르:3,나무나:1},
+                guests:stays,nextGuest:1e9,lastSeen:Date.now()
+            }));
+        }""", level)
+        page.goto(url + "dev/?t=15:00")
+        panel = page.locator(".lodging-panel")
+        cards = panel.locator(".guest")
+        expect(cards).to_have_count(2 if level == 2 else 5)
+        expect(panel.locator(".room-count b")).to_have_text("2 / 2" if level == 2 else "3 / 4")
+        expect(panel.get_by_role("img", name="숙박 중")).to_have_count(2 if level == 2 else 3)
+        bami = panel.get_by_role("button", name="바미 현재 예상 요금 보기")
+        if level == 4:
+            dor = page.get_by_role("button", name="도르 현재 예상 요금 보기")
+            expect(cards.filter(has=dor)).to_contain_text("서비스 자리 기다리는 중")
+            expect(cards.filter(has=dor).locator(".guest-bed")).to_have_count(0)
+            dor.tap()
+            expect(page.locator(".visit-bill dd")).to_have_text(["0골드", "5골드"])
+            page.get_by_role("button", name="닫기", exact=True).tap()
+            if captures:
+                page.evaluate("document.fonts.ready")
+                panel.screenshot(path=captures / "모량여관-손님카드-객실3개.png")
+        elif captures:
+            page.screenshot(path=captures / "모량여관-손님카드-2레벨.png")
+        bami.tap()
+        dialog = page.get_by_role("dialog", name="바미의 이용 요금")
+        total = dialog.locator('[data-fee="total"]')
+        expect(total).to_have_text("12골드" if level == 2 else "26골드")
+        page.clock.run_for(1000)
+        expect(total).to_have_text("18골드" if level == 2 else "39골드")
+        expect(page.locator("#r-gold")).to_have_text("996")
+        for label in ["퇴실", "남은", "분", "시간", "초"]:
+            expect(dialog).not_to_contain_text(label)
+        if level == 2:
+            page.clock.run_for(1000)
+            expect(dialog).to_have_count(0)
+            expect(bami).to_have_count(0)
+            expect(page.locator("#r-gold")).to_have_text("1,014")
+        else:
+            expect(dialog.locator("dd")).to_have_text(["24골드", "15골드"])
+            if captures:
+                dialog.screenshot(path=captures / "모량여관-손님카드-현재예상요금.png")
+            for w,h in [(1280,800),(844,390),(390,844),(1000,750)]:
+                page.set_viewport_size({"width":w,"height":h})
+                page.clock.run_for(32)
+                expect(dialog.get_by_role("button", name="닫기")).to_be_in_viewport()
+                assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+                assert bami.bounding_box()["height"] >= 44
+            page.keyboard.press("Escape")
+            expect(bami).to_be_focused()
+            bami.press("Enter")
+            expect(total).to_have_text("39골드")
+            page.reload()
+            bami.tap()
+            expect(page.get_by_role("dialog").locator("dd")).to_have_text(["24골드", "15골드"])
+        ctx.close()
+
+
+def check_first_guest_timing(browser, url):
+    ctx = browser.new_context(viewport={"width":1000,"height":750}, locale="ko-KR")
+    page = ctx.new_page()
+    now = datetime(2026, 12, 6, 4, tzinfo=timezone.utc)
+    page.clock.install(time=now)
+    page.clock.pause_at(now + timedelta(seconds=1))
+    page.goto(url + "dev/")
+    actor = page.locator("#opening .opening-actor")
+    page.clock.run_for(50)
+    page.clock.fast_forward(4700)  # A delayed frame still counts toward the opening wait.
+    page.clock.run_for(200)
+    expect(actor).to_be_hidden()
+    page.clock.run_for(150)
+    expect(actor).to_be_visible()
+    box = actor.bounding_box()
+    # The leftmost opaque pixels in the first walking frame start at x=42 in its 256px cell.
+    first_pixel = box["x"] + box["width"] * 42 / 256
+    assert 970 < first_pixel < 1000
+    page.clock.run_for(400)
+    assert actor.bounding_box()["x"] < box["x"]
+    expect(page.locator(".opening-speech")).to_be_hidden()
+    page.clock.run_for(7500)
+    expect(page.locator(".opening-line")).to_contain_text("텐트")
+    ctx.close()
+
+
 def check_dodoring_evolution(browser, url):
     for purpose in ("room", "service"):
         ctx = browser.new_context(viewport={"width": 1000, "height": 750}, locale="ko-KR", has_touch=True)
@@ -1223,6 +1335,8 @@ if __name__ == "__main__":
         check_namuna_visit(browser, url)
         check_hot_spring(browser, url)
         check_dodoring_evolution(browser, url)
+        check_visit_bills(browser, url)
+        check_first_guest_timing(browser, url)
         check_merchant(browser, url)
         browser.close()
         server.shutdown()

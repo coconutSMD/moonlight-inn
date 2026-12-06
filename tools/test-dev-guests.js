@@ -14,7 +14,7 @@ const game = new Function('Math', logic + `
   return { MERCHANT, MERCHANT_LEVELS, roomRate, roomCap, merchantLevel, merchantGoods, merchantSchedule, stockMerchant, buyMerchantBundle, GUESTS, GUEST_ADVENTURES, GUEST_ADVENTURE_RULES, GUEST_VISIT_RANK_WEIGHTS, GUEST_LEVEL_COSTS, INN_SERVICES, LODGING_SERVICE, HOT_SPRING, startHotSpringConstruction, formatTripReport, ATLAS_PLACES, visibleAtlasPlaces,
     checkIn, spawnGuest, extraServiceChance, serviceMood, completeGuestIntroduction, startGuestTrip, occupiedRooms, upgradeInn, startBoardConstruction, DODORING_CARD_CUES, BAMI_CUES, HAEBA_CUES, PURU_CUES, DOR_CUES, giveDorMaterials, finishGuestDebut, settleAwayTime, resumeAwayBacklog, advance, formatElapsedTime, formatTripTime, activitiesFor, stayActivityAt,
     nextAffinityNotice, promoteAffinity, dismissAffinityNotice, GUEST_AFFINITY, GIFT_GRADE_WEIGHTS, GUEST_RARITIES, chooseTripGift, givePlayerItem, completeAffinityEvent, discoverPreference, updateGuestGrowth, finishDodoringEvolution,
-    unreadEntry, markRead, acknowledgeGuestNotice, ITEM_CATALOG, RECIPE_CATALOG,
+    unreadEntry, markRead, acknowledgeGuestNotice, visitBill, ITEM_CATALOG, RECIPE_CATALOG,
     classifyReturns() { queueReadyReturns(state); },
     start() { state = newState(); return state; },
     load(raw) { state = parseSave(raw); return state; }
@@ -1755,6 +1755,32 @@ delete restoredBuildings.buildNotices;
 assert.deepEqual(load(restoredBuildings).buildNotices, []);
 
 // Round the whole room stay once and collect only at checkout, even across reloads.
+{
+  const s = hotel(2);
+  const stay = lodge(s, bami);
+  const due = elapsed => game.visitBill({...stay, left: stay.total - elapsed});
+  assert.deepEqual(due(0), {room:0, services:0, total:0});
+  assert.deepEqual(due(10*minute), {room:6, services:0, total:6});
+  assert.deepEqual(due(10*minute+1), {room:12, services:0, total:12});
+  s.inn = 3;
+  stay.left = stay.total - 20*minute;
+  stay.serviceFees = 5;
+  stay.service = {id:'hot-spring', started:10*minute, until:40*minute, ratePerBlock:5};
+  assert.deepEqual(game.visitBill(stay), {room:12, services:10, total:22});
+  const later = due(20*minute+1);
+  assert.deepEqual(later, {room:18, services:15, total:33});
+  const longerStay = {...stay, total:stay.total+hour, left:stay.left+hour-1,
+    service:{...stay.service, until:50*minute}};
+  assert.deepEqual(game.visitBill(longerStay), later);
+  assert.deepEqual(game.visitBill({...stay, kind:'service', service:null, wantsService:true}),
+    {room:0, services:5, total:5});
+  assert.deepEqual(game.visitBill({...stay, kind:'service'}), {room:0, services:10, total:10});
+  assert.deepEqual(game.visitBill({...stay, service:{id:'flat', until:40*minute}, serviceFees:17}),
+    {room:12, services:17, total:29});
+  s.dodoringLetter='staying';
+  assert.deepEqual(game.visitBill({...stay, characterId:'dodoring'}), {room:0, services:0, total:0});
+  assert.equal(s.gold, 0);
+}
 function durationRollFor(minutes, level) {
   const maxMinutes = level <= 2 ? 180 : 240;
   return (minutes - 60 + .5) / (maxMinutes - 60 + 1);
@@ -1879,6 +1905,7 @@ delete flatStay.roomRate;
 flatStay.pay = 23;
 flatStay.serviceFees = 17;
 flat = load(flat);
+assert.deepEqual(game.visitBill(flat.guests[0]), {room:23, services:17, total:40});
 game.advance(flat.guests[0].left, true);
 assert.deepEqual([flat.gold, flat.stats.earned], [40, 40]);
 

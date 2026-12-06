@@ -324,13 +324,19 @@ body.page #view .hcard,body.page #view .relic{background:#2a1d13}
 }
 .lodging-empty{color:#d5c3a9;font-size:14px}
 .guest{
-  min-width:0;display:grid;grid-template-columns:var(--photo) minmax(0,1fr);grid-template-rows:auto auto 1fr;
+  position:relative;min-width:0;min-height:46px;display:grid;grid-template-columns:var(--photo) minmax(0,1fr);grid-template-rows:auto auto 1fr;
   grid-template-areas:"portrait name" "portrait time" "activity activity";align-items:center;gap:1px 5px;padding:6px;
   border:1px solid #785a3e;border-radius:3px;box-shadow:inset 0 1px #58412e;
   background:linear-gradient(130deg,#473629,#33271f 80%);
 }
 .guest-portrait{grid-area:portrait;display:block;width:100%;aspect-ratio:1;background-repeat:no-repeat;image-rendering:pixelated}
-.guest-name{grid-area:name;align-self:end;font:clamp(17px,1.6vw,22px)/1.15 SignHeading,sans-serif;overflow-wrap:anywhere}
+.guest-heading{grid-area:name;align-self:end;font:clamp(17px,1.6vw,22px)/1.15 SignHeading,sans-serif;overflow-wrap:anywhere}
+.guest-name{display:inline;font:inherit}
+.guest-bed{display:inline-flex;margin-inline-start:.28em;vertical-align:baseline}
+.guest-bed svg{width:.88em;height:auto;color:#e3be82}
+.guest-open{position:absolute;inset:0;width:100%;height:100%;border-radius:inherit}
+.guest-open:focus-visible{outline-offset:-2px}
+@media(hover:hover){.guest:has(.guest-open:hover){border-color:#c99d66}}
 .activity{grid-area:activity;align-self:start;margin-top:3px;padding-top:4px;border-top:1px solid #624a35;color:#ebdcc4;font-size:clamp(13px,1.09vw,15px);line-height:1.35;overflow-wrap:anywhere}
 .activity-dots{white-space:nowrap}
 .activity-dots::after{content:attr(data-padding);visibility:hidden}
@@ -429,6 +435,17 @@ ul.plain li::before{content:"·";color:var(--lantern);margin-right:7px}
 .system-copy .plain{margin:10px 0 0}
 .system-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:10px;padding:18px 20px}
 .inn-dialog .sheet:has(.away-stats){width:min(100%,480px)}
+.inn-dialog .sheet:has(.visit-bill){width:min(100%,390px)}
+.visit-bill{margin:12px;padding:14px clamp(16px,3vw,24px);border:1px solid #b2976f;
+  background:#f1e1bd url(img/guestbook/paper.webp?h=b3a7c065) center/cover;color:#513923;font-family:Paperlogy,sans-serif}
+.visit-bill-summary{display:flex;align-items:center;gap:14px;padding-bottom:12px;border-bottom:1px solid #b89b70}
+.visit-bill-summary img{width:clamp(56px,10vmin,78px);height:auto;image-rendering:pixelated}
+.visit-bill-summary p,.visit-bill dt{font-size:15px}
+.visit-bill-summary strong{display:flex;align-items:center;gap:6px;font-size:clamp(24px,4vmin,32px);line-height:1.3}
+.visit-bill-summary svg{width:.7em;height:.7em}
+.visit-bill dl{display:grid;gap:6px;padding-top:12px}
+.visit-bill dl>div{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.visit-bill [data-fee]{font-variant-numeric:tabular-nums;font-weight:700}
 .away-stats{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);row-gap:16px}
 .away-stats dt{display:flex;align-items:center;gap:7px;color:#e5c9a4;font-size:16px;font-weight:500;line-height:1.35}
 .away-stats dt svg{flex:none;width:1.1em;height:1.1em;color:#d9af76}
@@ -782,7 +799,7 @@ button.back{width:100%;height:100%}
   .lodging-header h2{font-size:14px}
   .guests,.lodging-empty{padding:1px 6px 2px}
   .guest{gap:0 4px;padding:1px 4px}
-  .guest-name{font-size:14px;line-height:1.05}
+  .guest-heading{font-size:14px;line-height:1.05}
   /* Two status lines must fit above the menu on a landscape phone. */
   .activity{margin-top:1px;padding:0;border:0;font-size:10.5px;line-height:1.15}
   .stay-time{font-size:10px}
@@ -2252,7 +2269,8 @@ function guestWorldFrom(saved){
     readNews:typeof saved?.readNews==='string'?saved.readNews:''};
 }
 function hasMetGuest(s,guest){return s.guestWorld.introduced.includes(guest.id)&&s.discovered.includes(guest.id);}
-function occupiedRooms(s=state){return s.guests.filter(stay=>stay.kind!=='service').length;}
+function occupiesRoom(stay){return stay.kind!=='service';}
+function occupiedRooms(s=state){return s.guests.filter(occupiesRoom).length;}
 function serviceHasSeat(s,service){
   const capacity=typeof service.capacity==='function'?service.capacity(s):service.capacity;
   return s.guests.filter(stay=>stay.left>0&&stay.service?.id===service.id).length<countOf(capacity);
@@ -2890,26 +2908,31 @@ function spawnGuest(walks,scheduled=true){
   return true;
 }
 function timedFee(ms,rate){return Math.ceil(Math.max(0,ms)/(BILLING_MINUTES*60000))*rate;}
+function timedServiceFee(use,elapsed){
+  return use?.ratePerBlock?timedFee(Math.min(elapsed,use.until)-use.started,use.ratePerBlock):0;
+}
+function visitBill(stay){
+  if(stay.characterId==='dodoring'&&state.dodoringLetter==='staying')return {room:0,services:0,total:0};
+  const elapsed=stay.total-stay.left;
+  const services=countOf(stay.serviceFees)+timedServiceFee(stay.service,elapsed);
+  let room=0;
+  if(occupiesRoom(stay)||stay.usedRoom===true){
+    // Bookings from before timed rates keep their original flat charge.
+    room=stay.roomRate!==undefined?timedFee(elapsed,stay.roomRate)
+      :Math.round(countOf(stay.pay)*tipMult()*(state.food>=stay.food?1:0.5));
+  }
+  return {room,services,total:room+services};
+}
 function finishService(stay){
   const use=stay.service;
-  if(use.ratePerBlock)stay.serviceFees=countOf(stay.serviceFees)+timedFee(use.until-use.started,use.ratePerBlock);
+  if(use.ratePerBlock)stay.serviceFees=countOf(stay.serviceFees)+timedServiceFee(use,use.until);
   if(stay.kind==='service')stay.lastService=use.id;
   delete stay.service;
 }
 function serve(g){
-  const usedRoom=g.kind!=='service'||g.usedRoom===true;
-  let fees=countOf(g.serviceFees);
-  if(usedRoom){
-    if(g.roomRate!==undefined){
-      const elapsed=g.total-g.left;
-      fees+=timedFee(elapsed,g.roomRate);
-    }else{
-      // Stays booked before timed rates keep their original flat charge.
-      const foodFactor=state.food>=g.food?1:0.5;
-      fees+=Math.round(countOf(g.pay)*tipMult()*foodFactor);
-    }
-    state.food=Math.max(0,state.food-g.food);
-  }
+  const usedRoom=occupiesRoom(g)||g.usedRoom===true;
+  const fees=visitBill(g).total;
+  if(usedRoom)state.food=Math.max(0,state.food-g.food);
   state.stats.guests++;
   if(g.characterId==='dodoring'&&state.dodoringLetter==='staying'){
     deliverDodoringLetter(state);
@@ -3486,7 +3509,7 @@ const WORLD={"phases":{"dawn":{"bg":"img/sky/dawn/bg.webp?h=bd87ecd8","top":"#10
 // ===== ASSET HASH START =====
 // tools/prep-assets.py 가 만든 값. 손으로 고치지 말고 도구를 다시 돌린다.
 const ASSET_HASH={"img/items/bone.webp":"229e396b","img/items/gravel.webp":"be6cafaa","img/items/leaf.webp":"2dc55012","img/items/leather.webp":"83e3d5c2","img/items/pebble.webp":"bb421cfb","img/items/rope.webp":"d5efab0c","img/items/twig.webp":"90b243ce","img/guestbook/catalog/anonymous-guest.webp":"5697e2fe","img/guestbook/catalog/bag.webp":"5ce37547","img/guestbook/catalog/chest.webp":"82af622d","img/guestbook/catalog/mushroom-soup.webp":"9d455d96","img/guestbook/catalog/oakleaf-potion.webp":"5baa3213","img/guestbook/catalog/wooden-cookbook.webp":"bd7a9b3b","img/tutorial/bag-items.webp":"c3bcd972","img/tutorial/bathing.webp":"cdc91759","img/tutorial/guest-cards.webp":"0db8839f","img/tutorial/item-sale.webp":"605a5d5c","img/tutorial/merchant-level.webp":"0e8a9c8c","img/tutorial/merchant-loot.webp":"37206ff0","img/tutorial/merchant-shelf.webp":"14a689da","img/tutorial/merchant-visit.webp":"119f0df1","img/tutorial/return-gift.webp":"7e9337f1","img/tutorial/spring-hours.webp":"d473d2b6","img/tutorial/walking.webp":"78d61a86"};
-const BUILD='5dad8eda31c3';
+const BUILD='a7bb64fe6cd9';
 // ===== ASSET HASH END =====
 // Every picture and font address carries a fingerprint of the file, so a changed file is fetched
 // at once and an unchanged one stays cached. Addresses written in this file are stamped by the tool;
@@ -3979,10 +4002,36 @@ function guestCard(g){
   const art=WORLD.guests[guestArtKey(g.characterId)],portrait=art?.portrait||art?.front||art?.idle;
   const portraitStyle=portrait?'background-image:url('+portrait.src+');background-size:'
     +portrait.columns*100+'% '+Math.ceil(portrait.frames/portrait.columns)*100+'%':'';
+  const bed=occupiesRoom(g)?'<span class="guest-bed" id="guest-bed-'+g.id+'" role="img" aria-label="숙박 중">'+ICO.bed+'</span>':'';
   return '<article class="guest" data-gid="'+g.id+'"><span class="guest-portrait" aria-hidden="true" style="'+portraitStyle+'"></span>'
-    +'<h3 class="guest-name">'+esc(g.name)+'</h3>'
+    +'<div class="guest-heading"><h3 class="guest-name">'+esc(g.name)+'</h3>'+bed+'</div>'
     +'<div class="stay-time" title="머문 시간" role="timer" aria-label="머문 시간">'+ICO.clock+'<span class="stay-value"></span></div>'
-    +'<p class="activity"><span class="activity-label"></span><span class="activity-dots" aria-hidden="true" data-padding="..">.</span></p></article>';
+    +'<p class="activity"><span class="activity-label"></span><span class="activity-dots" aria-hidden="true" data-padding="..">.</span></p>'
+    +'<button type="button" class="guest-open" data-act="visit-bill" data-id="'+g.id+'" aria-haspopup="dialog"'
+    +(bed?' aria-describedby="guest-bed-'+g.id+'"':'')+' aria-label="'+esc(g.name)+' 현재 예상 요금 보기"></button></article>';
+}
+function openVisitBill(id){
+  const stay=state.guests.find(g=>g.id===id);
+  if(!stay)return;
+  const guest=GUESTS.find(g=>g.id===stay.characterId);
+  openInfoPanel('visit-bill-title',esc(stay.name)+'의 이용 요금',
+    '<div class="visit-bill" data-visit="'+stay.id+'"><div class="visit-bill-summary">'+bookPortrait(guest,'')
+    +'<div><p>현재 예상 요금</p><strong>'+ICO.gold+'<span data-fee="total"></span></strong></div></div>'
+    +'<dl><div><dt>숙박비</dt><dd data-fee="room"></dd></div>'
+    +'<div><dt>서비스 이용료</dt><dd data-fee="services"></dd></div></dl></div>');
+  syncVisitBill();
+  $('#layer .inn-close').focus({preventScroll:true});
+}
+function syncVisitBill(){
+  const panel=$('#layer .visit-bill');
+  if(!panel)return;
+  const stay=state.guests.find(g=>g.id===Number(panel.dataset.visit));
+  if(!stay){closeModal();return;}
+  const bill=visitBill(stay);
+  for(const field of panel.querySelectorAll('[data-fee]')){
+    const value=bill[field.dataset.fee].toLocaleString('ko-KR')+'골드';
+    if(field.textContent!==value)field.textContent=value;
+  }
 }
 function nextUnlocks(L,completed=false){
   const unlocks=[],construction=completed?' 건설 해금':' 건설 가능';
@@ -4819,7 +4868,8 @@ function closeModal(acknowledge=false){
   const wasInn=Boolean(l.querySelector('#inn-panel-title')),wasSpring=Boolean(l.querySelector('#spring-panel-title'));
   const greeting=l.querySelector('.affinity-greeting');
   let promotion;
-  const returnTo=modalReturn;modalReturn=null;
+  const bill=l.querySelector('.visit-bill');
+  const returnTo=(bill&&$('#view .guest-open[data-id="'+bill.dataset.visit+'"]'))||modalReturn;modalReturn=null;
   l.hidden=true;l.innerHTML='';
   l.classList.remove('village-dialog','lesson-guide');
   delete l.dataset.lesson;
@@ -5125,6 +5175,7 @@ function render(){
 }
 function updateDyn(){
   syncTabs();
+  syncVisitBill();
   const atlas=$('#layer .board-map');if(atlas)syncAtlasPlaces(atlas);
   if(W){
     updateWorldGuests();
@@ -5506,6 +5557,7 @@ document.addEventListener('click',function(e){
    case 'book-mark':chooseBookmark(id);break;
    case 'book-step':stepBook(Number(b.dataset.step));break;
    case 'book-form':stepBookForm(Number(b.dataset.step));break;
+   case 'visit-bill':openVisitBill(Number(id));break;
    case 'inn-panel':openInnInfo();break;
    case 'update-news':
      if(state.guestWorld.readNews!==LATEST_NEWS){state.guestWorld.readNews=LATEST_NEWS;save(lastTick);syncTabs();}
@@ -5714,8 +5766,8 @@ window.addEventListener('pageshow',e=>{
 /* Opening cues. Movement and silent beats advance on their own; dialogue waits for the reader. */
 const facingTent={pose:'sideWalk',dir:'right',frame:0};
 const DODORING_CUES=[
-  {id:'scenery',ms:10000},
-  {id:'enter',walk:true,from:'edge',to:'beforeRight'},
+  {id:'scenery',ms:5000},
+  {id:'enter',walk:true,from:'screenEdge',to:'beforeRight'},
   {id:'stop-right',pose:'arrive',dir:'left',from:'beforeRight',to:'right',ms:540,mood:'놀람'},
   {id:'tent',text:'여기에 못 보던 텐트가 있네.'},
   {id:'whose',text:'누구 거지?'},
@@ -5757,9 +5809,10 @@ function placeOpening(vw,vh,s,entrance,boardCenter,springCenter,merchant){
   const board=boardCenter+Math.min(size*.46,BOARD_WIDTH*s/2);
   const spring=springCenter+Math.min(size*.46,SPRING_WIDTH*s/2);
   const greeting=vw-size*.9;
+  // Dodoring's first walking frame has a transparent margin. Leave its outline just inside the viewport.
   openingLayout={size,right,left,entrance,board,beforeBoard:board+stopDistance,spring,beforeSpring:spring+stopDistance,
     merchant,beforeMerchant:merchant+stopDistance,greeting,beforeGreeting:greeting+stopDistance,
-    floor,centerX:vw/2,centerY:vh/2,edge:vw+size*.6,beforeRight:right+stopDistance,beforeLeft:left+stopDistance,
+    floor,centerX:vw/2,centerY:vh/2,edge:vw+size*.6,screenEdge:vw+size*.26,beforeRight:right+stopDistance,beforeLeft:left+stopDistance,
     beforeEntrance:entrance+stopDistance,beforeReturn:right-stopDistance};
   const el=$('#opening');
   el.style.setProperty('--actor-size',size+'px');
@@ -5829,11 +5882,14 @@ function paintOpening(){
 }
 function stepOpening(now){
   if(!openingGuest||atOpeningCard()||document.hidden||!skipConfirm.hidden)return;
-  if(openingLast!==null)cueElapsed+=Math.min(200,now-openingLast);
+  const cue=openingCues[openingIndex];
+  if(openingLast!==null){
+    const delta=now-openingLast;
+    cueElapsed+=cue.id==='scenery'?delta:Math.min(200,delta);
+  }
   openingLast=now;
   if(cueDuration&&cueElapsed>=cueDuration){nextOpeningCue();return;}
   paintOpening();
-  const cue=openingCues[openingIndex];
   if(!cue.text||(cue.pose!=='front'&&cue.frame==null))openingFrame=requestAnimationFrame(stepOpening);
 }
 function setOpeningCue(index){
