@@ -869,6 +869,18 @@ const expandedRoster = game.load(JSON.stringify(pair));
 assert.equal(expandedRoster.guestLevels[other.id], 1);
 assert.equal(expandedRoster.guestLevels.bami, 12);
 const common = game.activitiesFor(other.id);
+{
+  const alone=game.activitiesFor(bosong.id);
+  assert.deepEqual(alone,[...common,'단추로 웃는 얼굴 만드는 중','천 조각으로 만든 콧수염을 대 보는 중']);
+  const stay={characterId:bosong.id,seed:alone.indexOf('망토에 단추 다는 중')};
+  expandedRoster.guests.push({characterId:jinuk.id});
+  const ring='실로 지눅 손가락에 맞을 반지 만드는 중';
+  assert.deepEqual(game.activitiesFor(bosong.id),alone.map(text=>text==='망토에 단추 다는 중'?ring:text));
+  assert.equal(game.stayActivityAt(stay,5*minute-1),ring);
+  assert.equal(game.stayActivityAt(stay,5*minute),alone[stay.seed+1]);
+  expandedRoster.guests.pop();
+  assert.equal(game.stayActivityAt(stay,5*minute-1),'망토에 단추 다는 중');
+}
 assert.deepEqual(game.activitiesFor(bami.id).filter(line => !common.includes(line)), [
   '렌치 닦는 중', '나사 조이는 중', '부품 정리 중'
 ]);
