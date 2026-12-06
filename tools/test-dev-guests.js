@@ -27,7 +27,7 @@ const dor = game.GUESTS.find(g => g.id === 'dor');
 const namuna = game.GUESTS.find(g => g.id === 'namuna');
 const jinuk = game.GUESTS.find(g => g.id === 'jinuk');
 const bosong = game.GUESTS.find(g => g.id === 'bosong');
-const initialGuestStats = { dodoring: 1, bami: 1, haeba: 1, puru: 1, dor: 1, namuna: 1, jinuk: 1, bosong: 1 };
+const initialGuestStats = { dodoring: 1, bami: 1, haeba: 1, puru: 1, dor: 1, namuna: 1, jinuk: 1, bosong: 1, yeoul: 1 };
 assert.deepEqual([jinuk.number, jinuk.name, jinuk.village], [7, '지눅', '네이처 마을']);
 assert.equal(jinuk.adventureRank, 'F');
 assert.deepEqual(jinuk.likes, ['service:hot-spring']);
@@ -426,24 +426,24 @@ assert.equal(firstBoard.haebaCue, '');
   assert.equal(inn.dorCue,'walk-to-spring');
 }
 
-// Reaching inn level four opens Bosong's first draw. An existing level-four save uses the same queue.
-{
+// Both level-four debuts work in a new or previously saved inn.
+for(const newcomer of [bosong,game.GUESTS.find(g=>g.id==='yeoul')]){
   let inn=finishedOpening(3);
   inn.guestWorld.merchantGuide='read';
-  for(const guest of [dodoring,bami,haeba,puru,dor,namuna,jinuk])prepareReturn(inn,guest,hour);
+  for(const guest of game.GUESTS.filter(g=>g!==newcomer))prepareReturn(inn,guest,hour);
   assert.equal(game.spawnGuest(),false);
-  assert.ok(!inn.guestWorld.waiting.some(entry=>entry.id===bosong.id));
+  assert.ok(!inn.guestWorld.waiting.some(entry=>entry.id===newcomer.id));
   inn.inn=4;
   prepareReturn(inn,dodoring);
   assert.ok(spawnRoom(0,0));
-  assert.ok(!inn.discovered.includes(bosong.id));
-  assert.equal(inn.guestWorld.waiting.find(entry=>entry.id===bosong.id).misses,1);
+  assert.ok(!inn.discovered.includes(newcomer.id));
+  assert.equal(inn.guestWorld.waiting.find(entry=>entry.id===newcomer.id).misses,1);
   inn=game.load(JSON.stringify(inn));
-  assert.equal(inn.seen[bosong.name],undefined);
+  assert.equal(inn.seen[newcomer.name],undefined);
   assert.ok(game.spawnGuest());
-  assert.equal(inn.seen[bosong.name],1);
-  assert.equal(inn.newGuestNotice,bosong.id);
-  assert.ok(inn.discovered.includes(bosong.id));
+  assert.equal(inn.seen[newcomer.name],1);
+  assert.equal(inn.newGuestNotice,newcomer.id);
+  assert.ok(inn.discovered.includes(newcomer.id));
 }
 
 // Namuna draws a facility on her first turn. The welcome reserves only her time and seat.
