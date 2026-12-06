@@ -294,7 +294,7 @@ def check(browser, url):
     expect(gallery.locator("li")).to_have_count(1)
     expect(gallery.get_by_role("heading")).to_have_text("도도링")
     expect(gallery.get_by_role("button", name="바미 상세 도감 열기")).to_have_count(0)
-    assert all(name not in gallery.inner_html() for name in ["바미", "bami", "해바", "haeba", "푸루", "puru", "도르"])
+    assert all(name not in gallery.inner_html() for name in ["바미", "bami", "해바", "haeba", "푸루", "puru", "도르", "나무나"])
     early.close()
 
     # Returning players who earned a relic before tabs were gated can open it without owning any bag items.
@@ -315,8 +315,8 @@ def check(browser, url):
     owned = page.get_by_title("도도링의 유물 · 2성")
     expect(owned.locator(".relic-art img")).to_be_visible()
     expect(owned.get_by_role("img", name="유물 2성")).to_have_text("★★☆")
-    expect(page.locator(".relic-unfound")).to_have_text(["???"] * 4)
-    assert all(name not in page.locator(".relic-collection").inner_html() for name in ["바미", "해바", "푸루", "도르"])
+    expect(page.locator(".relic-unfound")).to_have_text(["???"] * 5)
+    assert all(name not in page.locator(".relic-collection").inner_html() for name in ["바미", "해바", "푸루", "도르", "나무나"])
     page.reload()
     expect(relics).to_be_enabled()
     expect(page.locator('#tabs [data-tab=bag]')).to_be_disabled()
@@ -480,7 +480,7 @@ def check_puru_debut(browser, url):
 
 def check_dor_debut(browser, url, captures=None):
     ctx = browser.new_context(locale="ko-KR", has_touch=True, viewport={"width": 1000, "height": 750})
-    ctx.add_init_script("Math.random = () => .99")
+    ctx.add_init_script("Math.random = () => .4")  # Dor wins the first draw with Namuna eligible.
     page = ctx.new_page()
     now = datetime(2026, 12, 5, 10, tzinfo=timezone.utc)
     page.clock.install(time=now)
@@ -587,6 +587,86 @@ def check_dor_debut(browser, url, captures=None):
     ctx.close()
 
 
+def check_namuna_visit(browser, url, captures=None):
+    intro = "단골마다 좋아하는 차를 기억한다. 가끔은 찻잔에게도 오늘은 어떤 손님과 함께하고 싶은지 물어본다."
+    for spring in (False, True):
+        ctx = browser.new_context(viewport={"width": 1000, "height": 750}, has_touch=True, locale="ko-KR")
+        ctx.add_init_script("Math.random = () => .99")
+        page = ctx.new_page()
+        errors = []
+        page.on("pageerror", lambda e: errors.append(str(e)))
+        now = datetime(2026, 12, 6, 3, tzinfo=timezone.utc)
+        page.clock.install(time=now)
+        page.clock.pause_at(now + timedelta(seconds=1))
+        page.goto(url + "manifest.webmanifest")
+        key = ("dev:" if "/moonlight-inn/" in url else "") + "moonlight-inn-v1"
+        page.evaluate("""([key,spring]) => {
+            const ids=['dodoring','bami','haeba','puru','dor'];
+            const residents=spring?ids.slice(0,3):[];
+            const guests=residents.map((characterId,i)=>({id:i+1,characterId,total:7200000,left:7200000,
+                roomRate:7,extraRolls:1,wantsService:false}));
+            localStorage.setItem(key,JSON.stringify({v:1,inn:3,boardBuilt:true,hotSpringLevel:Number(spring),
+                heroes:{},parties:[],guests,discovered:ids,guestWorld:{introduced:ids},openingCue:'',
+                dodoringLetter:'read',nextGuest:2000,lastSeen:Date.now()}));
+        }""", [key, spring])
+        page.goto(url + "dev/?t=14:30")
+        page.clock.run_for(2600)
+        walker = page.locator('.guest-walk[data-arriving]').filter(has=page.locator('[data-sheet*="/namuna/side-left"]'))
+        expect(walker).to_be_visible()
+        x = walker.bounding_box()["x"]
+        page.clock.run_for(850)
+        assert walker.bounding_box()["x"] < x
+        expect(page.locator("#opening")).to_be_hidden()
+        if captures and spring:
+            page.screenshot(path=captures / "나무나-입장.png")
+        page.clock.run_for(4000)
+        notice = page.get_by_role("dialog", name="새로운 손님이 등장했어요!")
+        expect(notice).to_contain_text(intro)
+        photo = notice.get_by_alt_text("나무나 증명사진")
+        expect(photo).to_have_attribute("src", asset_url("img/guests/namuna/portrait.webp"))
+        expect(page.locator(".guest-service")).to_have_count(0)
+        page.reload()
+        expect(notice).to_be_visible()
+        expect(page.locator(".guest-walk[data-arriving]")).to_have_count(0)
+        for width, height in [(1280,800),(844,390),(390,844),(1000,750)]:
+            page.set_viewport_size({"width":width,"height":height})
+            assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
+            expect(notice.get_by_role("button", name="확인")).to_be_in_viewport()
+        if captures and spring:
+            page.screenshot(path=captures / "나무나-새손님.png")
+        notice.get_by_role("button", name="확인").tap()
+        expect(notice).to_be_hidden()
+        page.clock.run_for(2000)
+        card = page.locator("article.guest").filter(has=page.get_by_role("heading", name="나무나", exact=True))
+        expect(card.locator(".guest-portrait")).to_have_css("background-image", re.compile(r"namuna/portrait\.webp"))
+        expect(page.locator(".room-count")).to_contain_text("3 / 3" if spring else "1 / 3")
+        if spring:
+            expect(page.locator('.guest-service .guest-sprite')).to_have_attribute("data-sheet",asset_url("img/hot-spring/soak-namuna.webp"))
+            expect(card).to_contain_text("온천")
+            if captures:
+                page.screenshot(path=captures / "나무나-온천.png")
+        else:
+            expect(card.locator(".activity-label")).to_have_text("찻잔 손잡이에 목도리 둘러 주는 중")
+            if captures:
+                page.screenshot(path=captures / "나무나-숙박.png")
+        page.reload()
+        expect(notice).to_be_hidden()
+        saved = page.evaluate("key=>JSON.parse(localStorage.getItem(key))", key)
+        assert saved["seen"]["나무나"] == 1 and saved["discovered"].count("namuna") == 1
+        page.locator('[data-tab="guide"]').tap()
+        page.get_by_role("button", name="손님", exact=True).tap()
+        entry = page.get_by_role("article", name="나무나")
+        expect(entry.locator(".field-character img")).to_have_attribute("src",asset_url("img/guests/namuna/portrait.webp"))
+        entry.get_by_role("button", name="나무나 상세 도감 열기").tap()
+        expect(page.locator(".book-name")).to_contain_text("나무나")
+        expect(page.locator(".book-intro")).to_have_text(intro)
+        expect(page.locator(".book-form-art img")).to_have_attribute("src",asset_url("img/guests/namuna/front.webp"))
+        if captures and spring:
+            page.screenshot(path=captures / "나무나-도감.png")
+        assert not errors, errors
+        ctx.close()
+
+
 def expect_inn_windows(page, level, occupancy):
     for lighting in ("day", "moon"):
         sheet = page.locator(".inn .tent." + lighting)
@@ -596,7 +676,7 @@ def expect_inn_windows(page, level, occupancy):
 def check_inn_windows(page, url, level):
     page.goto(url + "manifest.webmanifest")
     page.evaluate("""level => {
-        const ids=['dodoring','bami','haeba','puru','dor'];
+        const ids=['dodoring','bami','haeba','puru','dor','namuna'];
         localStorage.setItem('moonlight-inn-v1', JSON.stringify({
             v:1, inn:level, boardBuilt:true, hotSpringLevel:1, heroes:{}, parties:[], openingCue:'',
             dodoringLetter:'read', discovered:ids, seen:{도도링:2,바미:2,해바:2},
@@ -781,7 +861,7 @@ def check_hot_spring(browser, url):
     page.clock.pause_at(now + timedelta(seconds=1))
     page.goto(url + "manifest.webmanifest")
     page.evaluate("""() => {
-        const ids=['dodoring','bami','haeba','puru','dor'];
+        const ids=['dodoring','bami','haeba','puru','dor','namuna'];
         localStorage.setItem('moonlight-inn-v1',JSON.stringify({
             v:1, inn:2, gold:1700, wood:0, ore:0, heroes:{}, parties:[], boardBuilt:true,
             openingCue:'', dodoringLetter:'read', discovered:ids, seen:{도도링:2,바미:2,해바:1},
@@ -1086,6 +1166,7 @@ if __name__ == "__main__":
         check_haeba_debut(browser, url)
         check_puru_debut(browser, url)
         check_dor_debut(browser, url)
+        check_namuna_visit(browser, url)
         check_hot_spring(browser, url)
         check_merchant(browser, url)
         browser.close()

@@ -133,7 +133,8 @@ def load_dev_guests(art):
     root = Path(art) / 'guests'
     for folder in sorted(root.glob('*/')):
         guest = {}
-        for motion, columns, frames, files in layouts:
+        portrait = (('portrait', 1, 1, {'src': 'portrait'}),) if (folder / 'portrait.png').is_file() else ()
+        for motion, columns, frames, files in layouts + portrait:
             sheet = {'w': 256, 'h': 256, 'columns': columns, 'frames': frames}
             size = (256 * columns, 256 * ((frames + columns - 1) // columns))
             for direction, stem in files.items():

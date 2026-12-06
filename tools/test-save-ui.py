@@ -330,6 +330,7 @@ def check_return_and_backup(browser, public):
     start = datetime(2026, 12, 2, 10, tzinfo=timezone.utc)
 
     def open_at(ctx, when):
+        ctx.add_init_script("Math.random = () => .75")  # Both stays must extend beyond the 65-minute backup.
         page = ctx.new_page()
         page.clock.install(time=when - timedelta(seconds=1))
         page.clock.pause_at(when)
@@ -424,7 +425,7 @@ def check_return_and_backup(browser, public):
 def check_offline_build_notices(browser, public):
     minute = 60_000
     ids = ["dodoring", "bami", "puru"]
-    for roll, guest, board_finish in [(0, "해바", 60), (.99, "도르", 59)]:
+    for roll, guest, board_finish in [(0, "해바", 60), (.5, "도르", 59)]:
         ctx = browser.new_context(locale="ko-KR")
         ctx.add_init_script(f"Math.random = () => {roll}")
         page = ctx.new_page()
