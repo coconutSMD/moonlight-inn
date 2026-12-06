@@ -1653,7 +1653,7 @@ const EDITION='dev';
 const PUBLIC=EDITION==='public';
 // 공개판은 개업이 1.0이고 올릴 때마다 1.1, 1.2…로 오른다. 개발판은 공개판을 올릴 때마다 1.0으로 돌아가
 // 그 공개판과 같은 게임에서 다시 시작하고, 다음 공개판에는 개발판 1.0부터 마지막 버전까지의 내용이 들어간다.
-const PUBLIC_VERSION='1.1',DEV_VERSION='1.0';
+const PUBLIC_VERSION='1.1.1',DEV_VERSION='1.0';
 // 개업 이후의 저장만 공개판에서 이어 한다. 올리면 공개판 진행 기록이 한 번 모두 새로 시작된다.
 const SAVE_SEASON=1;
 const RES=['gold','food','wood','herb','ore'];
@@ -1823,6 +1823,7 @@ const ITEM_CATALOG=new Map([TWIG,PEBBLE,LEAF,LEATHER,BONE,GRAVEL,ROPE].map(item=
 const RECIPE_CATALOG=[];
 // 업데이트 뉴스는 최신 기사가 맨 위. 공개판은 최근 세 개만 남기고 오래된 기사는 지운다.
 const DEV_NEWS=[
+  {v:'1.0',id:'dev-p1.1.1-v1.0',title:'공개판 1.1.1과 같은 시작점',body:['시스템 개선']},
   {v:'1.0',id:'dev-p1.1-v1.0',title:'공개판 1.1과 같은 시작점',body:[
     '공개판이 1.1로 업데이트됐어요. 개발판도 같은 게임에서 1.0으로 다시 시작해요.',
     '앱을 닫아 두어도 여관이 최대 8시간까지 운영돼요. 예전에는 6시간이었어요.',
@@ -1882,6 +1883,7 @@ const DEV_NEWS=[
     '가방에서 아이템 수량을 확인할 수 있어요. 손님이 돌아오면 도감에 모험지와 보상이 남아요.']}
 ];
 const PUBLIC_NEWS=[
+  {v:'1.1.1',date:'2026.12.07',time:'00:29',title:'시스템 개선'},
   {v:'1.1',date:'2026.12.06',time:'23:20',sections:[
     {title:'새로운 모험가가 발견되었습니다!',body:['새로운 모험가 3명이 추가되었습니다.']},
     {title:'더 친절한 도감',body:['도감 튜토리얼과 도감 정보를 개편했습니다.']},
@@ -3720,12 +3722,104 @@ let sharedStorage=true,ownsSession=false,sessionPending=false,sessionParked=fals
 function activeWindow(){
   try{return localStorage.getItem(sessionKey);}catch{return null;}
 }
-function save(seenAt=Date.now()){
+// Use a separate anonymous account for each edition on the official game site.
+const hostedGame=location.origin==='https://coconutsmd.github.io'&&
+  ['/moonlight-inn/','/moonlight-inn/index.html','/moonlight-inn/dev/','/moonlight-inn/dev/index.html'].includes(location.pathname);
+const playArchive=hostedGame?createPlayArchive():null;
+function createPlayArchive(){
+  const base='https://lodmotaofgilftewczta.supabase.co';
+  const apikey='sb_publishable_gm_voWAMomNkbz1B04LwtQ_daT5X7nn';
+  const authKey=storageKey+':supabase-session',clockKey=storageKey+':archive-clock';
+  let activeSince=null,busy=false,urgent=null,nextUpload=0,failures=0;
+  const agent=navigator.userAgent;
+  const device=/iPad/.test(agent)||(/Mac/.test(navigator.platform)&&navigator.maxTouchPoints>1)?'iPad'
+    :/iPhone|iPod/.test(agent)?'iPhone':/Android/.test(agent)?'Android':'computer';
+
+  async function request(path,body,extraHeaders={},keepalive=false){
+    const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),15000);
+    try{
+      return await fetch(base+path,{method:'POST',headers:{apikey,'Content-Type':'application/json',...extraHeaders},
+        body,signal:controller.signal,keepalive,credentials:'omit'});
+    }finally{clearTimeout(timer);}
+  }
+  async function session(rejectedToken){
+    async function obtain(){
+      const original=localStorage.getItem(authKey),saved=JSON.parse(original);
+      if(saved&&saved.access_token!==rejectedToken&&saved.expires_at>Date.now()/1000+90)return saved;
+      const path=saved?'/auth/v1/token?grant_type=refresh_token':'/auth/v1/signup';
+      const body=saved?{refresh_token:saved.refresh_token}:{data:{}};
+      const response=await request(path,JSON.stringify(body));
+      if(!response.ok)throw Error('auth '+response.status);
+      const data=await response.json();
+      if(!data.user?.id||!data.access_token||!data.refresh_token)throw Error('invalid auth response');
+      const fresh={userId:data.user.id,access_token:data.access_token,refresh_token:data.refresh_token,
+        expires_at:data.expires_at||Math.floor(Date.now()/1000)+data.expires_in};
+      // Browsers without Web Locks can finish another tab's sign-in during this request.
+      const current=localStorage.getItem(authKey);
+      if(current&&current!==original)return JSON.parse(current);
+      localStorage.setItem(authKey,JSON.stringify(fresh));
+      return fresh;
+    }
+    // Serialize sign-up and refresh when two game windows hand over the active session.
+    return navigator.locks?navigator.locks.request(authKey,obtain):obtain();
+  }
+  async function write(snapshot,auth){
+    const body=JSON.stringify({...snapshot,user_id:auth.userId});
+    return request('/rest/v1/moryang_dev_saves?on_conflict=user_id',body,{
+      Authorization:'Bearer '+auth.access_token,Prefer:'resolution=merge-duplicates,return=minimal'
+    },new Blob([body]).size<60000);
+  }
+  async function upload(snapshot){
+    busy=true;
+    try{
+      let auth=await session();
+      let response=await write(snapshot,auth);
+      if(response.status===401){
+        auth=await session(auth.access_token);
+        response=await write(snapshot,auth);
+      }
+      if(!response.ok)throw Error('archive '+response.status);
+      failures=0;
+      nextUpload=performance.now()+60000;
+    }catch{
+      // The normal local save remains the retry source, also after reload or a failed login.
+      failures=Math.min(5,failures+1);
+      nextUpload=performance.now()+Math.min(300000,10000*2**(failures-1));
+    }finally{
+      busy=false;
+      const pending=urgent;urgent=null;
+      if(pending&&!failures)void upload(pending);
+    }
+  }
+  return {
+    enter(){activeSince=performance.now();},
+    leave(){activeSince=null;},
+    saved(json,force){
+      const now=performance.now(),clock=JSON.parse(localStorage.getItem(clockKey))||{revision:0,playMs:0};
+      if(activeSince!==null)clock.playMs+=Math.max(0,now-activeSince);
+      activeSince=now;
+      clock.revision++;
+      localStorage.setItem(clockKey,JSON.stringify(clock));
+      if((now<nextUpload&&(!force||failures))||(busy&&!force))return;
+      const data=JSON.parse(json);
+      data.archiveEdition=EDITION;
+      data.archiveVersion=GAME_VERSION;
+      const snapshot={revision:clock.revision,device,play_seconds:Math.floor(clock.playMs/1000),save_data:data};
+      if(busy)urgent=snapshot;
+      else void upload(snapshot);
+    }
+  };
+}
+function save(seenAt=Date.now(),archiveNow=false){
   if(!ownsSession)return;
   // The lock holder can finish its last save before the next window reads it.
   if(sharedStorage&&!releaseSession&&activeWindow()!==windowId)return;
   state.lastSeen=seenAt;
-  try{localStorage.setItem(storageKey,JSON.stringify(state));}catch{}
+  try{
+    const json=JSON.stringify(state);
+    localStorage.setItem(storageKey,json);
+    playArchive?.saved(json,archiveNow);
+  }catch{}
 }
 // The header and the update announcement share the same display version.
 const GAME_VERSION=PUBLIC?PUBLIC_VERSION:DEV_VERSION;
@@ -3755,7 +3849,7 @@ const WORLD={"phases":{"dawn":{"bg":"img/sky/dawn/bg.webp?h=bd87ecd8","top":"#10
 // ===== ASSET HASH START =====
 // tools/prep-assets.py 가 만든 값. 손으로 고치지 말고 도구를 다시 돌린다.
 const ASSET_HASH={"img/items/bone.webp":"229e396b","img/items/gravel.webp":"be6cafaa","img/items/leaf.webp":"2dc55012","img/items/leather.webp":"83e3d5c2","img/items/pebble.webp":"bb421cfb","img/items/rope.webp":"d5efab0c","img/items/twig.webp":"90b243ce","img/guestbook/catalog/anonymous-guest.webp":"5697e2fe","img/guestbook/catalog/bag.webp":"5ce37547","img/guestbook/catalog/chest.webp":"82af622d","img/guestbook/catalog/mushroom-soup.webp":"9d455d96","img/guestbook/catalog/oakleaf-potion.webp":"5baa3213","img/guestbook/catalog/wooden-cookbook.webp":"bd7a9b3b","img/tutorial/bag-items.webp":"c3bcd972","img/tutorial/bathing.webp":"cdc91759","img/tutorial/guest-cards.webp":"0db8839f","img/tutorial/item-sale.webp":"d454b4b7","img/tutorial/merchant-level.webp":"3f2b55f7","img/tutorial/merchant-loot.webp":"37206ff0","img/tutorial/merchant-shelf.webp":"fdba49d0","img/tutorial/merchant-visit.webp":"119f0df1","img/tutorial/return-gift.webp":"7e9337f1","img/tutorial/spring-hours.webp":"d473d2b6","img/tutorial/walking.webp":"78d61a86"};
-const BUILD='9d5c16ecfe25';
+const BUILD='a24759907e31';
 // ===== ASSET HASH END =====
 // Every picture and font address carries a fingerprint of the file, so a changed file is fetched
 // at once and an unchanged one stays cached. Addresses written in this file are stamped by the tool;
@@ -5463,7 +5557,7 @@ function showInnkeeperSign(){
     e.preventDefault();
     const name=innkeeperName(input.value);
     if(!name||!ownsSession||state.innkeeper)return;
-    state.innkeeper=name;save(lastTick);
+    state.innkeeper=name;save(lastTick,true);
     closeModal(true);
   });
   // A touch keyboard waits for the player's tap instead of covering the ledger at once.
@@ -6520,7 +6614,8 @@ function start(){
   setInterval(updateSkyClock,QT==='fast'?250:10000);
 }
 function leaveSession(){
-  if(ownsSession&&state)save(lastTick);
+  if(ownsSession&&state)save(lastTick,true);
+  playArchive?.leave();
   ownsSession=false;
   if(releaseSession){releaseSession();releaseSession=null;}
 }
@@ -6545,6 +6640,7 @@ function enterSession(){
     if(document.hidden)return;
     const held=lock?new Promise(resolve=>{releaseSession=resolve;}):undefined;
     ownsSession=true;
+    playArchive?.enter();
     if(!state)start();
     else{tick(true);updateSkyClock();}
     return held;
