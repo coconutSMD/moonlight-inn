@@ -138,6 +138,64 @@ assert.equal(game.checkIn(dodoring), false);
 assert.equal(game.spawnGuest(), false);
 assert.equal(draws, 0);
 
+// The annex keeps four rooms. Reservations booked before completion keep their rate.
+{
+  let inn=finishedOpening(4);
+  inn.dodoringLetter='read';
+  inn.guestWorld.merchantGuide='read';
+  inn.discovered=game.GUESTS.map(g=>g.id);
+  inn.guestWorld.introduced=[...inn.discovered];
+  inn.gold=4999;
+  assert.equal(game.upgradeInn(),false);
+  inn.gold=5000;
+  assert.ok(game.upgradeInn());
+  assert.equal(inn.gold,0);
+  assert.equal(inn.buildEnd-inn.t,5*hour);
+  assert.equal(game.upgradeInn(),false);
+  inn.nextGuest=1e12;
+  inn=game.load(JSON.stringify(inn));
+  game.advance(5*hour-1,true);
+  assert.equal(inn.inn,4);
+  prepareReturn(inn,dodoring);
+  assert.ok(game.checkIn(dodoring));
+  assert.equal(inn.guests[0].roomRate,8);
+  game.advance(1,true);
+  assert.equal(inn.inn,5);
+  assert.ok(inn.buildNotices.includes('inn:5'));
+  assert.equal(game.roomCap(),4);
+  assert.equal(game.roomRate(),9);
+  assert.equal(inn.guests[0].roomRate,8);
+  assert.equal(game.upgradeInn(),false);
+  const oldRoll=roll;
+  roll=0;
+  prepareReturn(inn,bami);
+  assert.ok(game.checkIn(bami));
+  assert.equal(inn.guests.at(-1).total,hour);
+  assert.equal(inn.guests.at(-1).roomRate,9);
+  roll=.999999;
+  prepareReturn(inn,puru);
+  assert.ok(game.checkIn(puru));
+  assert.equal(inn.guests.at(-1).total,5*hour);
+  roll=oldRoll;
+}
+
+// A first meeting reveals the visitor's hometown, including after loading the save.
+{
+  const village=puru.village,rank=puru.adventureRank;
+  puru.village='검사용 마을';puru.adventureRank='E';
+  game.ATLAS_PLACES.push({id:'first-visit-test',name:puru.village});
+  let inn=finishedOpening(4);
+  firstRoom(puru);
+  assert.ok(!inn.discovered.includes(puru.id));
+  inn.inn=5;
+  assert.ok(!game.visibleAtlasPlaces(inn).some(p=>p.name===puru.village));
+  firstRoom(puru);
+  assert.ok(game.visibleAtlasPlaces(inn).some(p=>p.name===puru.village));
+  inn=game.load(JSON.stringify(inn));
+  assert.ok(game.visibleAtlasPlaces(inn).some(p=>p.name===puru.village));
+  game.ATLAS_PLACES.pop();puru.village=village;puru.adventureRank=rank;
+}
+
 // Gangdam uses calendar visits and never takes a guest slot or earns guest experience.
 const gangdam = game.MERCHANT;
 assert.ok(!game.GUESTS.some(g => g.id === gangdam.id));
@@ -2787,9 +2845,11 @@ assert.ok(load(tastes).guestJournals.bami.known.includes('service:a'));
 bami.skill={name:'검사용 스킬',when:s=>s.inn>=2};
 game.updateGuestGrowth(tastes,bami);
 assert.ok(!tastes.guestJournals.bami.known.includes('skill'));
+const formerBamiRank=bami.adventureRank;
 bami.adventureRank='E';
 game.updateGuestGrowth(tastes,bami);
 assert.ok(load(tastes).guestJournals.bami.known.includes('skill'));
+bami.adventureRank=formerBamiRank;
 assert.ok(game.unreadEntry(tastes,'notes','bami'));
 assert.ok(!game.unreadEntry(tastes,'bonds','bami'));
 console.log('재방문 선물 확률·유물 성장·단계별 이벤트 일회 지급·도감 발견 검사 통과');

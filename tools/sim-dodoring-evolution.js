@@ -46,14 +46,13 @@ function sample(seed, buildFacilities) {
   math.random = seededRandom(seed);
   const s = game.start();
   const results = {};
-  let finishAt = 0;
   while (s.t < 180 * hour) {
-    // Observe the live draw schedule and the exact completion of the hypothetical construction.
+    // Observe each visit draw and construction completion.
     let dt = Math.max(1000, Math.ceil((s.nextGuest - s.t) / 1000) * 1000);
-    if (finishAt > s.t) dt = Math.min(dt, finishAt - s.t);
+    if (s.buildEnd > s.t) dt = Math.min(dt, s.buildEnd - s.t);
     game.step(dt);
     if (!results.inn4 && s.inn === 4) results.inn4 = stats(s);
-    if (!results.inn5 && finishAt && s.t >= finishAt) results.inn5 = stats(s);
+    if (!results.inn5 && s.inn === 5) results.inn5 = stats(s);
     const debut = game.activeDebut(s);
     if (debut) game.finishGuestDebut(debut);
     if (s.newGuestNotice) game.acknowledgeGuestNotice();
@@ -66,13 +65,7 @@ function sample(seed, buildFacilities) {
     if (s.dodoringLetter === 'unread') s.dodoringLetter = 'read';
     if (s.inn === 2 && buildFacilities && !s.boardBuilt && !s.boardBuildEnd) game.startBoardConstruction();
     if (s.inn === 3 && buildFacilities && !s.hotSpringLevel && !s.hotSpringBuildEnd) game.startHotSpringConstruction();
-    if (s.inn < 4) game.upgradeInn();
-    // Level 5 is not playable. Spend actual earnings in this simulation only and keep
-    // level-4 rooms/rates/services until the first return (no level-5 stats have been set).
-    if (s.inn === 4 && !finishAt && s.gold >= 4000) {
-      s.gold -= 4000;
-      finishAt = s.t + 4 * hour;
-    }
+    if (s.inn < 5) game.upgradeInn();
   }
   throw Error('No post-level-5 return for seed ' + seed);
 }

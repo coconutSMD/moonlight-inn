@@ -1799,7 +1799,8 @@ const ATLAS_PLACES=[
    area:'M436 277 Q444 280 448 273 Q455 274 454 266 Q463 265 460 257 Q468 253 462 249 Q466 244 464 236 Q458 232 465 226 Q461 221 468 217 Q468 206 479 208 Q482 198 490 205 Q498 207 502 199 Q500 193 507 194 Q515 191 519 202 Q527 205 534 199 Q538 198 543 206 Q549 208 545 216 Q557 216 554 223 Q562 223 563 232 Q574 233 569 241 Q561 239 558 246 Q550 247 552 256 Q543 258 547 266 Q540 269 541 277 Q532 278 535 286 Q528 289 533 296 Q537 307 526 305 Q523 314 514 308 Q509 317 502 308 Q496 310 495 301 Q488 304 486 297 Q478 292 474 300 Q466 301 464 294 Q457 295 456 286 Q449 286 446 282 Q440 286 436 277 Z'}
 ];
 function visibleAtlasPlaces(s){
-  return ATLAS_PLACES.filter(p=>p.initial||s.guestWorld.unlocks.includes('country:'+p.id));
+  return ATLAS_PLACES.filter(p=>p.initial||s.guestWorld.unlocks.includes('country:'+p.id)
+    ||(s.inn>=ANNEX_LEVEL&&GUESTS.some(g=>g.village===p.name&&hasMetGuest(s,g))));
 }
 const ACTIVITY_MS=5*60*1000;
 const LODGING_CHANCE=0.5;
@@ -2028,6 +2029,7 @@ const HOT_SPRING={id:'hot-spring',name:'온천',activity:'온천욕 중',capacit
   durationMs:10*60000,maxDurationMs:60*60000,ratePerBlock:5,unlocked:s=>s.hotSpringLevel>=1};
 const INN_SERVICES=[HOT_SPRING];
 const LODGING_SERVICE={id:'lodging',name:'숙박'};
+const ANNEX_LEVEL=5;
 const GUEST_VISIT_RANK_WEIGHTS={F:1};
 const MAX_VISIT_MISSES=20;
 // Relative service weights and service duration. The room has its own fixed clock.
@@ -2216,7 +2218,8 @@ const INN_LODGING={
   1:{rooms:1,ratePerBlock:5,stayHours:[1,3]},
   2:{rooms:2,ratePerBlock:6,stayHours:[1,3]},
   3:{rooms:3,ratePerBlock:7,stayHours:[1,4]},
-  4:{rooms:4,ratePerBlock:8,stayHours:[1,4]}
+  4:{rooms:4,ratePerBlock:8,stayHours:[1,4]},
+  5:{rooms:4,ratePerBlock:9,stayHours:[1,5]}
 };
 const LAST_BUILDABLE_INN=Math.max(...Object.keys(INN_LODGING).map(Number));
 const roomCap=(inn=state.inn)=>INN_LODGING[inn]?.rooms??(inn+2);
@@ -2917,8 +2920,9 @@ function formatTripReport(trip,renderLabel=text=>text,renderReport=(place,result
   else result='빈손으로 돌아왔다.';
   return renderReport(place,result);
 }
+function rankAvailable(s,guest){return guest.adventureRank!=='E'||s.inn>=ANNEX_LEVEL;}
 function canVisit(s,guest,firstFacilityVisit=false){
-  return !s.openingCue&&!activeDebut(s)&&(hasMetGuest(s,guest)||(firstFacilityVisit&&awaitsFirstVisit(s,guest)))&&guest.lodging?.level<=s.inn
+  return rankAvailable(s,guest)&&!s.openingCue&&!activeDebut(s)&&(hasMetGuest(s,guest)||(firstFacilityVisit&&awaitsFirstVisit(s,guest)))&&guest.lodging?.level<=s.inn
     &&(!guest.lodging.byInvitation||s.guestWorld.unlocks.includes('guest:'+guest.id))
     &&(guest.lodging.requires||[]).every(key=>s.guestWorld.unlocks.includes(key))
     &&!s.guests.some(stay=>stay.characterId===guest.id);
@@ -2952,7 +2956,7 @@ function registerGuest(guest){
 }
 // Scripted introductions end in a first admission or a departure.
 function completeGuestIntroduction(guest,firstService){
-  if(state.guestWorld.introduced.includes(guest.id)||(guest.firstVisitWhen&&!guest.firstVisitWhen(state)))return;
+  if(!rankAvailable(state,guest)||state.guestWorld.introduced.includes(guest.id)||(guest.firstVisitWhen&&!guest.firstVisitWhen(state)))return;
   registerGuest(guest);
   if(!firstService||!checkIn(guest,firstService,true)){
     recordGuestVisit(guest);
@@ -3077,7 +3081,7 @@ function queueReadyReturns(s){
   }
 }
 function awaitsFirstVisit(s,guest){
-  return !s.guestWorld.introduced.includes(guest.id)&&guest.firstVisitWhen?.(s);
+  return rankAvailable(s,guest)&&!s.guestWorld.introduced.includes(guest.id)&&guest.firstVisitWhen?.(s);
 }
 function pickVisitor(candidates){
   const priority=new Map(candidates.filter(c=>c.entry?.misses===MAX_VISIT_MISSES).map(c=>[c.entry,c]));
@@ -3314,7 +3318,8 @@ const FIRST_BUILD_MS=60000;
 const INN_UPGRADES={
   1:{gold:500,ms:FIRST_BUILD_MS},
   2:{gold:1000,ms:2*60*60000},
-  3:{gold:2000,ms:3*60*60000}
+  3:{gold:2000,ms:3*60*60000},
+  4:{gold:5000,ms:5*60*60000}
 };
 function innCost(level){return {gold:INN_UPGRADES[level]?.gold??0,wood:0,ore:0};}
 function innBuildDuration(level){return INN_UPGRADES[level]?.ms??0;}
@@ -3732,7 +3737,7 @@ function camScale(viewW,viewH,artW,artH,topBarH){
   return Math.min(s1,viewW*0.84/artW,(0.60*viewH-topBarH-8)/artH);
 }
 function innArtSize(level){
-  if(level>=1&&level<=4)return {w:320,h:256};
+  if(level>=1&&level<=5)return {w:320,h:256};
   const fl=1+(level>=6?1:0)+(level>=12?1:0)+(level>=18?1:0);
   return {w:(150+Math.min(level,20)*4+40)*2.6,h:(34*fl+34)*2.6};
 }
@@ -3874,7 +3879,7 @@ const WORLD={"phases":{"dawn":{"bg":"img/sky/dawn/bg.webp?h=bd87ecd8","top":"#10
 // ===== ASSET HASH START =====
 // tools/prep-assets.py 가 만든 값. 손으로 고치지 말고 도구를 다시 돌린다.
 const ASSET_HASH={"img/items/bone.webp":"229e396b","img/items/gravel.webp":"be6cafaa","img/items/leaf.webp":"2dc55012","img/items/leather.webp":"83e3d5c2","img/items/pebble.webp":"bb421cfb","img/items/rope.webp":"d5efab0c","img/items/twig.webp":"90b243ce","img/guestbook/catalog/anonymous-guest.webp":"5697e2fe","img/guestbook/catalog/bag.webp":"5ce37547","img/guestbook/catalog/chest.webp":"82af622d","img/guestbook/catalog/mushroom-soup.webp":"9d455d96","img/guestbook/catalog/oakleaf-potion.webp":"5baa3213","img/guestbook/catalog/wooden-cookbook.webp":"bd7a9b3b","img/tutorial/bag-items.webp":"c3bcd972","img/tutorial/bathing.webp":"cdc91759","img/tutorial/guest-cards.webp":"0db8839f","img/tutorial/item-sale.webp":"d454b4b7","img/tutorial/merchant-level.webp":"3f2b55f7","img/tutorial/merchant-loot.webp":"37206ff0","img/tutorial/merchant-shelf.webp":"fdba49d0","img/tutorial/merchant-visit.webp":"119f0df1","img/tutorial/return-gift.webp":"7e9337f1","img/tutorial/spring-hours.webp":"d473d2b6","img/tutorial/walking.webp":"78d61a86"};
-const BUILD='79462cc27dbd';
+const BUILD='d3f9a97e6efd';
 // ===== ASSET HASH END =====
 // Every picture and font address carries a fingerprint of the file, so a changed file is fetched
 // at once and an unchanged one stays cached. Addresses written in this file are stamped by the tool;
@@ -4399,7 +4404,9 @@ function nextUnlocks(L,completed=false){
     if(g.lodging?.level!==L||g.lodging.byInvitation||g.lodging.requires?.length)return false;
     return !g.firstVisitWhen||(!g.firstVisitWhen(before)&&g.firstVisitWhen(after));
   });
-  if(newGuest)unlocks.push('새로운 손님 해금');
+  if(L===ANNEX_LEVEL)unlocks.push('식당 해금','요리 해금');
+  if(newGuest||L===ANNEX_LEVEL)unlocks.push('새로운 손님 해금');
+  if(L===ANNEX_LEVEL)unlocks.push('E등급 손님 등장','새 지역 출신 손님을 만나면 지도에 출신지 표시');
   return unlocks;
 }
 function buildingStock(k){return RES.includes(k)?state[k]:countOf(state.guestWorld.items[k]);}
@@ -4471,8 +4478,9 @@ function openInfoPanel(id,title,content){
 }
 function openInnInfo(){
   const title=state.buildEnd?'공사 중':state.inn>=LAST_BUILDABLE_INN?'최고 레벨':(state.inn+1)+'레벨 업그레이드';
+  const restaurant=state.inn>=ANNEX_LEVEL?'<button class="btn" data-act="restaurant">식당</button>':'';
   const current='<div class="inn-portrait" aria-hidden="true"></div><div><div class="inn-name">모량여관 · '+state.inn+'레벨</div>'
-    +'<div class="inn-facts">객실 '+roomCap()+'개<br>숙박비 '+BILLING_MINUTES+'분당 '+roomRate()+'골드<br>숙박 시간 '+innStayLabel(state.inn)+(HEROES.length?'<br>영웅 최대 레벨 '+heroCap():'')+'</div></div>';
+    +'<div class="inn-facts">객실 '+roomCap()+'개<br>숙박비 '+BILLING_MINUTES+'분당 '+roomRate()+'골드<br>숙박 시간 '+innStayLabel(state.inn)+(HEROES.length?'<br>영웅 최대 레벨 '+heroCap():'')+'</div>'+restaurant+'</div>';
   openInfoPanel('inn-panel-title','여관 정보','<div class="inn-columns"><div class="inn-current">'+current
     +'</div><section class="inn-next'+(state.buildEnd?' inn-building':'')+'"><h3>'+title+'</h3>'+innUpgradeContent()+'</section></div>');
   updateInnPortrait();
@@ -6108,6 +6116,19 @@ document.addEventListener('click',function(e){
    case 'book-step':stepBook(Number(b.dataset.step));break;
    case 'book-form':stepBookForm(Number(b.dataset.step));break;
    case 'inn-panel':openInnInfo();break;
+   case 'restaurant':
+    if(state.inn>=ANNEX_LEVEL){
+      openInfoPanel('restaurant-title','식당','<button class="btn" data-act="kitchen">요리</button>');
+      $('#layer [data-act="kitchen"]').focus({preventScroll:true});
+    }
+    break;
+   case 'kitchen':
+    if(state.inn>=ANNEX_LEVEL){
+      const recipes=RECIPE_CATALOG.map(recipe=>'<li>'+esc(recipe.name)+'</li>').join('');
+      openInfoPanel('kitchen-title','요리',recipes?'<ul>'+recipes+'</ul>':'<p class="mut">아직 등록된 요리가 없어요.</p>');
+      $('#layer .inn-close').focus({preventScroll:true});
+    }
+    break;
    case 'settings':
      b.focus({preventScroll:true});
      openInfoPanel('settings-title','설정',settingsFields());
