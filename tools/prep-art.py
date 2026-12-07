@@ -6,6 +6,7 @@
 #        python -I tools/prep-art.py --dev-sign art  (개발판 공사 표지판 갱신)
 #        python -I tools/prep-art.py --dev-village-board art  (마을 게시판, 공사 자재·효과와 세계지도 갱신)
 #        python -I tools/prep-art.py --dev-hot-spring art  (온천과 손님 입욕 그림 갱신)
+#        python -I tools/prep-art.py --dev-restaurant art  (식당과 손님 식사 모션 갱신)
 #        python -I tools/prep-art.py --dev-inn-3 art  (개발판 3레벨 여관 그림 갱신)
 #        python -I tools/prep-art.py --dev-inn-4 art  (개발판 4레벨 여관 그림 갱신)
 #        python -I tools/prep-art.py --dev-inn-5 art  (개발판 5레벨 여관 그림 갱신)
@@ -20,7 +21,7 @@
 # 배치 파일(JSON)에서는 그림 위치·칸 크기·기준점·그리는 순서만 쓴다. 시간·속도·경로 같은 시스템 값은 쓰지 않는다.
 import sys, os, json
 from pathlib import Path
-from PIL import Image, ImageChops, ImageStat, ImageFilter
+from PIL import Image, ImageChops, ImageStat, ImageFilter, ImageDraw
 
 PHASES = ['dawn', 'daybreak', 'morning', 'noon', 'sunset', 'evening', 'night']
 # 사용자 미리보기의 모습을 따르는 레이어 불투명도(스펙 16장, 밤 세트)
@@ -226,8 +227,52 @@ def prepare_inn_sheets(art, level, check_only):
     if not check_only:
         write_dev_images(images, lambda world: world.update({f'inn{level}': data}))
 
+def dining_sheets(art, images, check_only):
+    guests = {}
+    for source in sorted((Path(art) / 'restaurant' / 'dining').glob('*.png')):
+        with Image.open(source) as sheet:
+            if sheet.mode != 'RGBA' or sheet.size != (1024, 1536) or not is_2x(sheet):
+                sys.exit(f'{source}에는 256×256px 투명 프레임 24장이 4열로 들어가야 해요')
+            native = half(sheet)
+        # Anchor on the same 160px square starting at (160, 80) in the 320×256 stall.
+        # The taller Dodoring has its own seated origin in the supplied illustration.
+        offset = (19, 2) if source.stem == 'dodoring-2' else (24, 24)
+        strip = Image.new('RGBA', (160, 160 * 24))
+        head = 160
+        for i in range(24):
+            x, y = i % 4 * 128, i // 4 * 128
+            cell = native.crop((x, y, x + 128, y + 128))
+            box = cell.getchannel('A').getbbox()
+            if not box:
+                sys.exit(f'{source}의 {i + 1}번째 식사 장면이 비었어요')
+            head = min(head, offset[1] + box[1])
+            strip.paste(cell, (offset[0], i * 160 + offset[1]))
+        target = f'img/restaurant/dining/{source.stem}.webp'
+        guests[source.stem] = {'src': target, 'columns': 1, 'frames': 24, 'moodBottom': round(100 * (160 - head) / 160)}
+        if not check_only:
+            images[target] = strip
+    if not guests:
+        sys.exit('식당에 사용할 손님 식사 그림이 없어요')
+    return guests
+
+
+def extra_dining_seat(stall):
+    # Isolate the existing bowl and stool without copying the counter behind them.
+    mask = Image.new('L', stall.size)
+    draw = ImageDraw.Draw(mask)
+    draw.polygon([(220,162),(222,159),(230,156),(251,156),(259,159),(262,162),(262,165),
+                  (258,172),(252,178),(249,180),(232,180),(226,175),(221,167)], fill=255)
+    draw.polygon([(223,202),(227,199),(239,195),(260,195),(269,198),(273,201),(273,209),
+                  (269,213),(270,224),(275,241),(273,244),(265,244),(262,241),(259,224),
+                  (259,216),(239,217),(237,238),(234,242),(223,243),(221,240),(224,226),
+                  (227,215),(223,213)], fill=255)
+    seat = stall.copy()
+    seat.putalpha(ImageChops.multiply(stall.getchannel('A'), mask))
+    return seat.crop((215, 152, 280, 248))
+
+
 def prepare_restaurant(art, check_only):
-    images, data = {}, {'w': 320, 'h': 256, 'frames': 24}
+    images, data = {}, {'w': 320, 'h': 256, 'frames': 24, 'extraSeat': {}}
     for name, light in [('Day', 'day'), ('Moonlight', 'moon')]:
         path = Path(art) / 'restaurant' / 'level-1' / f'Restaurant_Lv1_{name}_Sheet.png'
         with Image.open(path) as sheet:
@@ -237,9 +282,14 @@ def prepare_restaurant(art, check_only):
         target = f'img/restaurant/level-1-{light}.webp'
         data[light] = target
         images[target] = native
+        first = native.crop((0, 0, 320, 256))
+        seat = f'img/restaurant/extra-seat-{light}.webp'
+        data['extraSeat'][light] = seat
+        images[seat] = extra_dining_seat(first)
         if light == 'day':
             data['portrait'] = 'img/restaurant/level-1.webp'
-            images[data['portrait']] = native.crop((0, 0, 320, 256))
+            images[data['portrait']] = first
+    data['guests'] = dining_sheets(art, images, check_only)
     if not check_only:
         write_dev_images(images, lambda world: world.update(restaurant=data))
 

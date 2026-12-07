@@ -36,6 +36,12 @@ assert.deepEqual(jinuk.likes, ['service:hot-spring']);
 assert.equal(jinuk.firstVisitWhen({ hotSpringLevel: 0, hotSpringBuildEnd: 1 }), false);
 assert.equal(jinuk.firstVisitWhen({ hotSpringLevel: 1 }), true);
 const worldArt = JSON.parse(html.match(/const WORLD=(.*);\n\/\/ ===== WORLD DATA END/)[1]);
+for(const id of [...Object.keys(initialGuestStats),'dodoring-2']){
+  const pose=worldArt.restaurant.guests[id];
+  assert.equal(pose.columns,1,id);
+  assert.equal(pose.frames,24,id);
+  assert.equal(pose.src.split('?')[0],'img/restaurant/dining/'+id+'.webp');
+}
 const jinukArt = worldArt.guests.jinuk;
 for (const pose of ['walkFront', 'walkBack', 'lookAround']) {
   assert.equal(jinukArt[pose].frames, 12);
