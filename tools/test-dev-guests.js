@@ -1021,7 +1021,7 @@ for(const newcomer of [bosong,yeoul,beoseo]){
 
   inn=readyInn(3,1);
   roll=.99;
-  for(const g of [dodoring,bami,puru]){
+  for(const g of [dodoring,bami]){
     prepareReturn(inn,g);
     assert.ok(game.checkIn(g));
   }
@@ -1070,7 +1070,7 @@ for(const newcomer of [bosong,yeoul,beoseo]){
   game.advance(inn.guests[0].left,false);
   game.INN_SERVICES.pop();
   assert.equal(inn.newGuestNotice,'jinuk');
-  assert.equal(game.occupiedRooms(),0);
+  assert.equal(game.occupiedRooms(),1);
   let stay=inn.guests.find(g=>g.characterId==='jinuk');
   assert.equal(stay.service.id,'hot-spring');
   assert.equal(stay.welcome,'arriving');
@@ -1093,6 +1093,39 @@ for(const newcomer of [bosong,yeoul,beoseo]){
   assert.equal(inn.newGuestNotice,'');
   assert.equal(inn.seen.지눅,2);
   roll=savedRoll;
+}
+
+// The inn limit is shared even when both the spring and the restaurant have empty seats.
+{
+  const previousRoll=roll;
+  roll=.99;queuedRolls=[];
+  let inn=finishedOpening(5);
+  inn.dodoringLetter='read';inn.nextGuest=1e12;inn.guestWorld.merchantGuide='read';
+  inn.hotSpringLevel=1;inn.restaurantBuilt=true;inn.restaurantLevel=1;inn.preparedDishes={'slime-pudding':2};
+  for(const guest of game.GUESTS.filter(g=>g!==jinuk))prepareReturn(inn,guest,8*hour);
+  for(const guest of [dodoring,bami,haeba,puru]){
+    prepareReturn(inn,guest);
+    assert.ok(game.checkIn(guest));
+  }
+  inn.guests[0].left=1000;
+  prepareReturn(inn,namuna);
+  const restaurant=game.INN_SERVICES.find(service=>service.id==='restaurant');
+  assert.equal(game.checkIn(namuna,restaurant),false);
+  assert.deepEqual(inn.preparedDishes,{'slime-pudding':2});
+  inn.guestJournals.namuna.trip.leftMs=8*hour;
+  assert.equal(game.checkIn(jinuk,game.HOT_SPRING,true),false);
+  assert.equal(game.spawnGuest(),false);
+  assert.deepEqual(inn.guestWorld.waiting,[{id:jinuk.id,kind:'service',misses:0,awaitingSeat:true}]);
+  inn=game.load(JSON.stringify(inn));
+  assert.equal(game.occupiedRooms(),4);
+  assert.ok(!inn.discovered.includes(jinuk.id));
+  game.advance(1000,false);
+  const bath=inn.guests.find(stay=>stay.characterId===jinuk.id);
+  assert.deepEqual([game.occupiedRooms(),bath.kind,bath.service.id],[4,'service','hot-spring']);
+  assert.equal(inn.guests.filter(stay=>stay.kind!=='service').length,3);
+  game.acknowledgeGuestNotice();
+  assert.equal(game.visitBill(bath).room,0);
+  queuedRolls=[];roll=previousRoll;
 }
 
 // The first lodging draw reserves a real vacancy. A free service alone cannot start Puru's scene.
@@ -1727,7 +1760,7 @@ for (const [inn, level] of [[4, 70], [5, 18]]) {
     queuedRolls=[.25,(minutes-10+.1)/51,.99];
     assert.ok(game.checkIn(bami,game.HOT_SPRING));
     assert.equal(inn.guests[0].left, minutes*minute);
-    assert.equal(game.occupiedRooms(), 0);
+    assert.equal(game.occupiedRooms(), 1);
     assert.equal(game.checkIn(haeba,game.HOT_SPRING), false);
     inn.guestJournals.haeba.trip=null;
     game.advance(4*minute,true);
@@ -2310,7 +2343,11 @@ for (const absence of [1, 13 * hour]) {
   const stay = lodge(s, dodoring);
   const service = game.INN_SERVICES[0];
   service.durationMs = 3 * minute;
-  dayVisit(s, third, service, .99);
+  // An older save could already have admitted a service guest at level one.
+  s.discovered.push(third.id);
+  s.guestWorld.introduced.push(third.id);
+  s.guests.push({id:s.gid++,characterId:third.id,kind:'service',total:service.durationMs,left:service.durationMs,
+    extraRolls:1,wantsService:false,service:{id:service.id,until:service.durationMs}});
   s.gold = 500;
   assert.ok(game.upgradeInn());
   game.advance(minute - 1, false);
@@ -2603,7 +2640,7 @@ assert.deepEqual(line.guests.map(stay=>stay.characterId), [bami.id]);
 assert.deepEqual(line.guestWorld.waiting, [{id:third.id,kind:'room',misses:1,awaitingSeat:true}]);
 assert.equal(line.guestJournals.bami.recent.length, 1);
 
-// A day visitor also waits when a room is empty. A room seeker behind them can check in.
+// A day visitor waits for an available facility even while there is room in the inn.
 let splitLine = hotel();
 const shop = game.INN_SERVICES[0];
 let open = false;
@@ -2617,7 +2654,7 @@ assert.deepEqual(splitLine.guestWorld.waiting, [{id:bami.id,kind:'service',misse
 splitLine = load(splitLine);
 open = true; game.advance(1, false);
 assert.equal(splitLine.guests[1].service.id, shop.id);
-assert.equal(game.occupiedRooms(), 1);
+assert.equal(game.occupiedRooms(), 2);
 assert.deepEqual(splitLine.guestWorld.waiting, []);
 assert.equal(splitLine.guestJournals.bami.recent.length, 1);
 
@@ -2670,7 +2707,7 @@ assert.equal(splitLine.guestJournals.bami.recent.length, 1);
 
 // A full service never blocks a free room, even when the service seeker has reached 20 misses.
 {
-  const inn=hotel(1);
+  const inn=hotel(2);
   const service=game.INN_SERVICES[0];
   dayVisit(inn,third,service,.99);
   prepareReturn(inn,bami);prepareReturn(inn,dodoring);

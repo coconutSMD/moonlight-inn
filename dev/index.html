@@ -2891,8 +2891,9 @@ function guestWorldFrom(saved){
     readNews:typeof saved?.readNews==='string'?saved.readNews:''};
 }
 function hasMetGuest(s,guest){return s.guestWorld.introduced.includes(guest.id)&&s.discovered.includes(guest.id);}
-function occupiesRoom(stay){return stay.kind!=='service';}
-function occupiedRooms(s=state){return s.guests.filter(occupiesRoom).length;}
+function isLodgingStay(stay){return stay.kind!=='service';}
+function lodgingGuestCount(s=state){return s.guests.filter(isLodgingStay).length;}
+function occupiedRooms(s=state){return s.guests.length;}
 function serviceHasSeat(s,service){
   const capacity=typeof service.capacity==='function'?service.capacity(s):service.capacity;
   return s.guests.filter(stay=>stay.left>0&&stay.service?.id===service.id).length<countOf(capacity);
@@ -3515,7 +3516,7 @@ function checkIn(guest,service=LODGING_SERVICE,firstVisit=false,walks){
   const lodging=service===LODGING_SERVICE;
   const waiting=state.guestWorld.waiting.find(entry=>entry.id===guest.id);
   if(waiting&&waiting.kind!==(lodging?'room':'service'))return false;
-  if(lodging?occupiedRooms()>=roomCap():!availableServices(state,guest).includes(service))return false;
+  if(occupiedRooms()>=roomCap()||(!lodging&&!availableServices(state,guest).includes(service)))return false;
   let total=0;
   if(lodging){
     if(guest.id==='dodoring'&&state.dodoringLetter===''){
@@ -3624,7 +3625,7 @@ function spawnGuest(walks,scheduled=true){
     }
     if(entry){
       if(!debut&&(!canVisit(state,guest)||state.guestJournals[guest.id].trip?.leftMs!==0))continue;
-      const options=entry.kind==='room'?(roomFree?[LODGING_SERVICE]:[])
+      const options=!roomFree?[]:entry.kind==='room'?[LODGING_SERVICE]
         :availableServices(state,guest).filter(s=>!debut||!guest.firstVisitService||s.id===guest.firstVisitService);
       if(!options.length){
         if(scheduled)entry.awaitingSeat=true;
@@ -3673,7 +3674,7 @@ function visitBill(stay){
   const elapsed=stay.total-stay.left;
   const services=dining+countOf(stay.serviceFees)+timedServiceFee(stay.service,elapsed);
   let room=0;
-  if(occupiesRoom(stay)||stay.usedRoom===true){
+  if(isLodgingStay(stay)||stay.usedRoom===true){
     // Bookings from before timed rates keep their original flat charge.
     room=stay.roomRate!==undefined?timedFee(elapsed,stay.roomRate)
       :Math.round(countOf(stay.pay)*tipMult()*(state.food>=stay.food?1:0.5));
@@ -3729,7 +3730,7 @@ function dishSalesReport(s,days,now=Date.now()){
   return report;
 }
 function serve(g,at=Date.now()){
-  const usedRoom=occupiesRoom(g)||g.usedRoom===true;
+  const usedRoom=isLodgingStay(g)||g.usedRoom===true;
   const fees=visitBill(g).total;
   if(usedRoom)state.food=Math.max(0,state.food-g.food);
   state.stats.guests++;
@@ -4102,9 +4103,9 @@ function restoreStays(s){
     const reservation=stay.service;
     const hasReservation=typeof reservation?.id==='string'&&reservation.id.length>0&&Number.isFinite(reservation.until);
     const serviceOnly=stay.kind==='service';
-    // Existing reservations and their bills survive later changes to the service catalogue.
+    // Keep admitted service guests until they finish, even if an older save exceeds the shared cap.
     const betweenServices=serviceOnly&&!hasReservation&&stay.left===0&&typeof stay.wantsService==='boolean';
-    if(serviceOnly?(!hasReservation&&!betweenServices):occupiedRooms(s)>=savedRoomLimit)continue;
+    if(serviceOnly?(!hasReservation&&!betweenServices):lodgingGuestCount(s)>=savedRoomLimit)continue;
     const firstRoom=!serviceOnly&&guest.id==='dodoring'&&s.dodoringLetter==='staying';
     let total=stay.total;
     if(firstRoom)total=DODORING_FIRST_STAY_MS;
@@ -4522,7 +4523,7 @@ const WORLD={"phases":{"dawn":{"bg":"img/sky/dawn/bg.webp?h=bd87ecd8","top":"#10
 // ===== ASSET HASH START =====
 // tools/prep-assets.py 가 만든 값. 손으로 고치지 말고 도구를 다시 돌린다.
 const ASSET_HASH={"img/items/bone.webp":"229e396b","img/items/gravel.webp":"be6cafaa","img/items/leaf.webp":"2dc55012","img/items/leather.webp":"83e3d5c2","img/items/pebble.webp":"bb421cfb","img/items/rope.webp":"d5efab0c","img/items/twig.webp":"90b243ce","img/guestbook/catalog/anonymous-guest.webp":"5697e2fe","img/guestbook/catalog/bag.webp":"5ce37547","img/guestbook/catalog/chest.webp":"82af622d","img/guestbook/catalog/mushroom-soup.webp":"9d455d96","img/guestbook/catalog/oakleaf-potion.webp":"5baa3213","img/guestbook/catalog/wooden-cookbook.webp":"bd7a9b3b","img/tutorial/bag-items.webp":"c3bcd972","img/tutorial/bathing.webp":"cdc91759","img/tutorial/guest-cards.webp":"0db8839f","img/tutorial/item-sale.webp":"d454b4b7","img/tutorial/merchant-level.webp":"3f2b55f7","img/tutorial/merchant-loot.webp":"37206ff0","img/tutorial/merchant-shelf.webp":"fdba49d0","img/tutorial/merchant-visit.webp":"119f0df1","img/tutorial/return-gift.webp":"7e9337f1","img/tutorial/spring-hours.webp":"d473d2b6","img/tutorial/walking.webp":"78d61a86","img/restaurant/order-tickets/chill.webp":"48a30df4","img/restaurant/order-tickets/coin.webp":"ba502254","img/restaurant/order-tickets/cookbook.webp":"cf108762","img/restaurant/order-tickets/crate.webp":"3e7a6121","img/restaurant/order-tickets/flip.webp":"afcb85ec","img/restaurant/order-tickets/frame.webp":"18f30c34","img/restaurant/order-tickets/header.webp":"9d32e7ee","img/restaurant/order-tickets/lock.webp":"1ac7faff","img/restaurant/order-tickets/panel-wood.webp":"67f85474","img/restaurant/order-tickets/restaurant-lv1.webp":"def92d42","img/restaurant/order-tickets/restaurant-lv2-preview.webp":"98a3a91c","img/restaurant/order-tickets/shelf-frame.webp":"815c8ce7","img/restaurant/order-tickets/shelf-plate.webp":"b5f3e466","img/restaurant/order-tickets/shelf-wood.webp":"819897cb","img/restaurant/order-tickets/slime-pudding.webp":"bc7a50eb","img/restaurant/order-tickets/stir.webp":"98c30fe7","img/restaurant/order-tickets/upgrade.webp":"297a80b2"};
-const BUILD='0304979aeb7a';
+const BUILD='f53e5fc1a182';
 // ===== ASSET HASH END =====
 // Every picture and font address carries a fingerprint of the file, so a changed file is fetched
 // at once and an unchanged one stays cached. Addresses written in this file are stamped by the tool;
@@ -4786,12 +4787,12 @@ function sceneInnLevel(){
 }
 function setInnArt(){
   if(!W)return;
-  const level=sceneInnLevel(),k=level+(INN_ART[level]?'':'-'+occupiedRooms());
+  const level=sceneInnLevel(),k=level+(INN_ART[level]?'':'-'+lodgingGuestCount());
   if(k===W.innKey)return;W.innKey=k;
   const a=INN_ART[level];W.inn.innerHTML='';
   if(a){
     Object.assign(W.inn.style,{left:(640-a.w/2)+'px',top:(INN_BASE-a.h)+'px',width:a.w+'px',height:a.h+'px'});
-    W.occupied=occupiedRooms()>0;
+    W.occupied=lodgingGuestCount()>0;
     const sheets=a.occupied?(W.occupied?a.occupied:a.empty):a;
     ['day','moon'].forEach(v=>W.inn.appendChild(mk('span','tent '+v,'background-image:url('+sheets[v]+');background-size:'+a.w+'px '+(a.h*a.frames)+'px;--tend:'+(-a.h*a.frames)+'px')));
   }else{
@@ -5046,7 +5047,7 @@ function bldSVG(glowId='glow'){
   s+='<polygon points="'+(x0-10)+','+top+' '+(180)+','+(top-34)+' '+(x0+w+10)+','+top+'" fill="#2a1f3a"/>';
   s+='<polygon points="'+(x0-10)+','+top+' '+(180)+','+(top-34)+' '+(180)+','+(top-30)+' '+(x0-4)+','+top+'" fill="#3a2b4e"/>';
   s+='<rect x="'+(x0+w-34)+'" y="'+(top-30)+'" width="12" height="22" fill="#33243c"/>';
-  let wi=0;const gN=occupiedRooms();
+  let wi=0;const gN=lodgingGuestCount();
   for(let f=0;f<fl;f++){
     const ys=142-(f+1)*fh+9,xs=f===0?[.16,.84]:[.16,.5,.84];
     xs.forEach(px=>{const lit=wi<gN;s+='<rect x="'+(x0+w*px-9)+'" y="'+ys+'" width="18" height="18" rx="2" fill="'+(lit?'#ffcf70':'#252d5a')+'"/>';
@@ -5071,7 +5072,7 @@ function guestCard(g){
   const art=WORLD.guests[guestArtKey(g.characterId)],portrait=art?.portrait||art?.front||art?.idle;
   const portraitStyle=portrait?'background-image:url('+portrait.src+');background-size:'
     +portrait.columns*100+'% '+Math.ceil(portrait.frames/portrait.columns)*100+'%':'';
-  const bed=occupiesRoom(g)?'<span class="guest-bed" role="img" aria-label="숙박 중">'+ICO.bed+'</span>':'';
+  const bed=isLodgingStay(g)?'<span class="guest-bed" role="img" aria-label="숙박 중">'+ICO.bed+'</span>':'';
   return '<article class="guest" data-gid="'+g.id+'"><span class="guest-portrait" aria-hidden="true" style="'+portraitStyle+'"></span>'
     +'<div class="guest-heading"><h3 class="guest-name">'+esc(g.name)+'</h3><span class="guest-fee" title="현재 예상 요금">'
     +'<span class="book-sr">현재 예상 요금 </span>'+ICO.gold+'<span class="fee-value"></span><span class="book-sr">골드</span></span></div>'
@@ -5712,7 +5713,7 @@ function resumeUpgradeGuide(){
 function updateInnPortrait(){
   const portrait=$('#layer div.inn-portrait');
   if(!portrait)return;
-  const occupied=occupiedRooms()>0;
+  const occupied=lodgingGuestCount()>0;
   if(portrait.dataset.occupied===String(occupied))return;
   portrait.dataset.occupied=String(occupied);
   const art=INN_ART[state.inn];
@@ -5722,11 +5723,10 @@ function updateInnPortrait(){
   }else portrait.innerHTML=bldSVG('portrait-glow');
 }
 function viewInn(){
-  const capacity=roomCap(),rooms=state.guests.filter(occupiesRoom).map(guestCard),occupied=rooms.length;
-  if(!state.guests.length)rooms.push('<p class="lodging-empty">머무는 손님이 없어요.</p>');
+  const capacity=roomCap(),rooms=state.guests.map(guestCard),occupied=occupiedRooms();
+  if(!occupied)rooms.push('<p class="lodging-empty">머무는 손님이 없어요.</p>');
   while(rooms.length<capacity)rooms.push('');
-  const serviceCards=state.guests.filter(g=>!occupiesRoom(g)).map(guestCard);
-  const slots=rooms.concat(serviceCards).map(content=>'<div class="register-slot">'+content+'</div>').join('');
+  const slots=rooms.map(content=>'<div class="register-slot">'+content+'</div>').join('');
   return '<section class="lodging-panel" aria-labelledby="lodging-title"><header class="lodging-header">'
     +'<h2 id="lodging-title">'+ICO.key+'손님 현황</h2><p class="room-count">'+ICO.bed+'객실 <b>'
     +occupied+' / '+capacity+'</b></p></header><div class="guest-register"><div class="guests">'+slots+'</div></div></section>';
@@ -6651,7 +6651,7 @@ function updateDyn(){
   syncMerchantShop();
   const innArt=INN_ART[state.inn];
   if(W?.tentMoon&&!openingGuest&&innArt?.occupied){
-    const occupied=occupiedRooms()>0;
+    const occupied=lodgingGuestCount()>0;
     if(W.occupied!==occupied){
       const art=occupied?innArt.occupied:innArt.empty;
       W.inn.querySelector('.day').style.backgroundImage='url('+art.day+')';

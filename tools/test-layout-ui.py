@@ -694,7 +694,7 @@ def check_jinuk_visit(browser, url, captures=None):
     bather = page.locator(".spring-basin .guest-service")
     expect(bather.locator(".guest-sprite")).to_have_attribute("data-sheet", asset_url("img/hot-spring/soak-jinuk.webp"))
     expect(bather.get_by_role("img", name="지눅 · 기쁨")).to_be_visible()
-    expect(page.locator(".room-count")).to_contain_text("0 / 3")
+    expect(page.locator(".room-count")).to_contain_text("1 / 3")
     if captures:
         page.screenshot(path=captures / "모량여관-지눅-온천.png")
     page.reload()
@@ -722,7 +722,7 @@ def check_namuna_visit(browser, url, captures=None):
         page.evaluate("""([key,spring]) => {
             const ids=['dodoring','bami','haeba','puru','dor'];
             if(spring)ids.push('jinuk');
-            const residents=spring?ids.slice(0,3):[];
+            const residents=spring?ids.slice(0,2):[];
             const guests=residents.map((characterId,i)=>({id:i+1,characterId,total:7200000,left:7200000,
                 roomRate:7,extraRolls:1,wantsService:false}));
             localStorage.setItem(key,JSON.stringify({v:1,innkeeper:'솔잎',inn:3,boardBuilt:true,hotSpringLevel:Number(spring),quickTimers:!spring,
@@ -1017,14 +1017,13 @@ def check_visit_bills(browser, url, captures=None):
         panel = page.locator(".lodging-panel")
         cards = panel.locator(".guest")
         slots = panel.locator(".register-slot")
-        expect(slots).to_have_count(2 if level == 2 else 6)
+        expect(slots).to_have_count(2 if level == 2 else 5)
         if level == 4:
-            # Three occupied rooms, one vacancy, then the two service visitors.
-            expect(slots.nth(3)).to_be_empty()
-            expect(slots.nth(4).locator(".guest-name")).to_have_text("도르")
-            expect(slots.nth(5).locator(".guest-name")).to_have_text("푸루")
+            # An old save keeps both admitted service guests and counts them in the total.
+            expect(slots.nth(3).locator(".guest-name")).to_have_text("도르")
+            expect(slots.nth(4).locator(".guest-name")).to_have_text("푸루")
         expect(cards).to_have_count(2 if level == 2 else 5)
-        expect(panel.locator(".room-count b")).to_have_text("2 / 2" if level == 2 else "3 / 4")
+        expect(panel.locator(".room-count b")).to_have_text("2 / 2" if level == 2 else "5 / 4")
         expect(panel.get_by_role("img", name="숙박 중")).to_have_count(2 if level == 2 else 3)
         page.evaluate("document.fonts.ready")
         bami = cards.filter(has=page.get_by_role("heading", name="바미", exact=True))
@@ -1416,7 +1415,7 @@ def check_hot_spring(browser, url):
     page.clock.run_for(14000)
     bather = spring.locator(".guest-sprite")
     expect(bather).to_have_attribute("data-sheet", asset_url("img/hot-spring/soak-haeba.webp"))
-    expect(page.locator(".room-count")).to_contain_text("0 / 3")
+    expect(page.locator(".room-count")).to_contain_text("1 / 3")
     expect(page.locator(".activity-label")).to_have_text("온천욕 중")
     expect(spring.locator(".mood-bubble")).to_have_attribute("aria-label","해바 · 불만")
     check_preference_guide(page)
