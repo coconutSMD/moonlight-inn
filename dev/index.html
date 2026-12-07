@@ -1654,7 +1654,9 @@ body.in-guest-debut .board-site::before,body.in-guest-debut .board-site::after{a
 .mk .brand {width:52px;height:52px;object-fit:contain;flex:none}
 .mk h1 {font-size:clamp(23px,2.2vw,31px); font-weight:650; letter-spacing:.015em; text-shadow:0 2px #442a19}
 .mk .sub {color:#e5cfaa; font-size:13px; border-left:1px solid #c5a47877; padding-left:13px; margin-top:7px}
-.mk .cross {margin-left:auto; align-self:center; width:44px; height:44px; background:#3e2a1cf5; border:1px solid #c0a17b; color:#fff4df; font-size:24px; flex:none}
+.mk .cross {display:inline-grid;place-items:center;flex:none;width:44px;height:44px;min-height:44px;margin-inline-start:auto;padding:0;
+  border:1px solid #c0a17b;background:#3e2a1cf5;color:#fff4df;font:24px/1 system-ui,sans-serif;text-align:center}
+.mk .cross:hover {background:#60432d}
 .mk .columns {min-height:0; display:grid; grid-template-columns:minmax(0,1fr) clamp(254px,24.5%,306px)}
 .mk .work {min-width:0; min-height:0; display:grid; grid-template-rows:auto minmax(0,1fr); background:linear-gradient(#ba96514d,#9c754155), repeating-linear-gradient(0deg,transparent 0 35px,#deb77d36 36px,#52391c33 37px,transparent 38px),#92714e; image-rendering:pixelated}
 .mk .recipes-head {padding:20px 24px 15px;color:#fff1d5}
@@ -1684,7 +1686,7 @@ body.in-guest-debut .board-site::before,body.in-guest-debut .board-site::after{a
 .mk .coin {display:inline-block!important;vertical-align:-3px;width:17px;height:17px;object-fit:contain}
 .mk .side {min-height:0;overflow:auto;display:flex;flex-direction:column;gap:9px;padding:23px 19px 15px;border-left:4px solid #6c492e;background:linear-gradient(90deg,#f7eac3,#fff2ce)}
 .mk .side h2 {display:flex;align-items:center;justify-content:space-between;gap:8px}
-.mk .level,.mk .slot-count {background:#5c3c23;color:#f9eccf; padding:4px 8px;border:1px solid #b6966d;font-size:13px}
+.mk .level {background:#5c3c23;color:#f9eccf; padding:4px 8px;border:1px solid #b6966d;font-size:13px}
 .mk .facility {display:grid;place-items:center;height:143px;margin:3px 0 4px;background:#e6cfa8;border:1px solid #bf9c6d;box-shadow:inset 0 0 0 5px #eedbbd,inset 0 0 0 6px #bf9c6d; flex:none}
 .mk .facility img {width:100%;height:139px;object-fit:contain}
 .mk .side:has(.timer) .facility {height:86px}
@@ -1708,14 +1710,20 @@ body.in-guest-debut .board-site::before,body.in-guest-debut .board-site::after{a
 .mk .timer-foot {display:flex;justify-content:space-between;font-size:12px}
 .mk .stock-head {min-height:68px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:8px 23px;background:#6a472c;color:#fff0d1;border-bottom:2px solid #d1a271}
 .mk .stock-head .btn {justify-self:start;background:#59402b;color:#fff2d7}
-.mk .stock-head .slot-count {justify-self:end}
-.mk .shelf {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-content:start;margin:14px 22px 19px;border:10px solid #8f5d39;border-image:url("img/restaurant/order-tickets/shelf-frame.webp?h=815c8ce7") 10 stretch;box-shadow:0 3px #4e321e}
-.mk .shelf-slot {position:relative;border:0;border-right:2px solid #b38458;border-bottom:11px solid #a9794f;box-shadow:inset 0 -4px #d0a576,inset 2px 0 7px #38241970;min-height:166px;display:flex;align-items:flex-end;justify-content:center;padding:6px 7px 22px;background:linear-gradient(#0001,#62332455),repeating-linear-gradient(90deg,transparent 0 32%,#4b332633 33%,transparent 34%),url("img/restaurant/order-tickets/shelf-wood.webp?h=2dc811c6"),#8a6349;image-rendering:pixelated}
-.mk .shelf-slot:hover:not(:disabled) {background-color:#ab805a;filter:brightness(1.07)}
-.mk .plate {width:min(160px,76%);height:auto;object-fit:contain;position:absolute;bottom:1px;left:50%;transform:translateX(-50%)}
-.mk .shelf-slot .dish {width:min(148px,82%);max-height:141px;position:absolute;z-index:1;bottom:8px;left:50%;transform:translate(-50%,var(--plate-offset,0%))}
-.mk .shelf-name {position:absolute;z-index:2;bottom:-9px;left:50%;transform:translateX(-50%);background:#ead0a0;white-space:nowrap;padding:0 5px;font-size:12px;font-weight:650;max-width:100%;overflow:hidden;text-overflow:ellipsis}
-.mk .amount {position:absolute;z-index:2;top:24px;left:65%;background:#573921;color:#fff4d7;border:2px solid #ebca93;border-radius:6px;padding:0 5px;font-size:13px;white-space:nowrap}
+.mk .shelf {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:14px 22px 19px;border:10px solid #8f5d39;
+  border-image:url("img/restaurant/order-tickets/shelf-frame.webp?h=815c8ce7") 10 stretch;box-shadow:0 3px #4e321e;image-rendering:pixelated}
+.mk .shelf-slot {position:relative;min-height:166px;min-width:0;container-type:inline-size;padding:0;border:0;
+  background:#6a442d url("img/restaurant/order-tickets/shelf-wood.webp?h=819897cb") center/100% 100% no-repeat}
+.mk button.shelf-slot:hover {filter:brightness(1.07)}
+.mk button.shelf-slot:focus-visible {outline-offset:-3px}
+.mk .plate, .mk .plated-dish {position:absolute;left:50%;transform:translateX(-50%)}
+.mk .plate {bottom:9%;width:min(160px,86%);height:auto}
+.mk .plated-dish {bottom:calc(9% + min(4cqi,14px));width:min(116px,72%)}
+.mk .plated-dish .dish {width:100%;height:auto;aspect-ratio:1;object-fit:contain}
+.mk .shelf-name {position:absolute;bottom:0;left:50%;transform:translateX(-50%);background:#ead0a0;white-space:nowrap;
+  padding:0 5px;font-size:12px;font-weight:650;max-width:calc(100% - 6px);overflow:hidden;text-overflow:ellipsis}
+.mk .amount {position:absolute;top:4%;right:0;background:#573921;color:#fff4d7;border:2px solid #ebca93;
+  border-radius:4px;padding:0 5px;font-size:13px;line-height:1.5;white-space:nowrap}
 .mk .veil {display:none;position:absolute;inset:0;z-index:5;border:0;max-width:none;max-height:none;width:100%;height:100%;margin:0;background:#261b13a6;padding:22px;color:inherit;overflow:auto}
 .mk .dialog {width:min(100%,862px);max-height:100%;overflow:auto;scrollbar-color:#987754 #f3e6c3;background:linear-gradient(103deg,#fbefcf,#f9ecc8 68%,#ecdbb0);box-shadow:0 4px #b99a68,0 8px 0 -2px #755334,0 16px 32px #24160ea0;position:relative;border:1px solid #e7d3a3;padding:29px 36px 24px}
 .mk .dialog.compact {width:min(100%,660px)}
@@ -1752,8 +1760,7 @@ body.in-guest-debut .board-site::before,body.in-guest-debut .board-site::after{a
 .mk .discard-detail img {width:80px;height:80px;object-fit:contain}
 .mk .divider {border:0;border-top:1px dashed #a68b66;margin:15px 0}
 .mk .question {text-align:center;font-size:18px}
-.mk .sales-bar {background:#5b3c25;color:#faedcd;display:flex;align-items:center;justify-content:space-between;padding:6px 20px;min-height:44px;font-size:13px}
-.mk .sales-bar button {background:none;color:inherit;border:none;font-size:22px;padding:0 5px}
+.mk .sales-bar {background:#5b3c25;color:#faedcd;display:flex;align-items:center;justify-content:space-between;padding:6px clamp(8px,1.6vw,22px);font-size:13px}
 .mk .sales-content {padding:16px 24px 19px}
 .mk .sales-content h2 {font-size:25px;font-weight:600}
 .mk .sales-content .muted {font-size:12px;color:#71573a}
@@ -1795,10 +1802,8 @@ body.in-guest-debut .board-site::before,body.in-guest-debut .board-site::after{a
   .mk .price {right:4px;bottom:5px;font-size:12px}
   .mk .price small {display:none}
   .mk .tab {padding-inline:10px}
-  .mk .shelf-slot {min-height:118px;padding-inline:2px}
-  .mk .plate {width:85%;bottom:6px}
-  .mk .shelf-slot .dish {width:95%}
-  .mk .amount {top:7px;left:62%;font-size:11px}
+  .mk .shelf-slot {min-height:118px}
+  .mk .amount {font-size:11px}
   .mk .shelf-name {font-size:10px}
   .mk .veil {position:fixed;inset:0;padding:10px;overscroll-behavior:contain}
   .mk .dialog {padding:19px 14px}
@@ -1818,8 +1823,6 @@ body.in-guest-debut .board-site::before,body.in-guest-debut .board-site::after{a
   .mk .recipe h3 {word-break:keep-all}
   .mk .filters {gap:4px}
   .mk .tab {padding-inline:7px;min-height:44px;font-size:12px}
-  .mk .shelf-slot .dish {height:102px;bottom:4px}
-  .mk .plate {bottom:2px;height:auto}
 }
 @media(prefers-reduced-motion:reduce) { .mk *, .mk *::before, .mk *::after {scroll-behavior:auto!important;transition:none!important} }
 /* The game owns the viewport and the modal. Each column scrolls independently. */
@@ -1827,7 +1830,7 @@ body.in-guest-debut .board-site::before,body.in-guest-debut .board-site::after{a
 #layer .sheet:has(.mk){width:100%;height:100%;max-width:1600px;max-height:none;background:none;padding:0;border:0;border-radius:0;box-shadow:none;overflow:hidden}
 .mk,.mk .shell{width:100%;height:100%;min-width:0;min-height:0}
 .mk{font-family:Paperlogy,sans-serif;text-align:left}
-.mk .shell{grid-template-rows:clamp(54px,11dvh,96px) minmax(0,1fr)}
+.mk .shell{grid-template-rows:clamp(60px,11dvh,96px) minmax(0,1fr)}
 .mk h2{color:inherit}
 .mk .top{justify-content:flex-start}
 .mk h1,.mk h2,.mk h3,.mk .recipe strong{font-family:SignHeading,Paperlogy,sans-serif;font-weight:400}
@@ -1840,20 +1843,12 @@ body.in-guest-debut .board-site::before,body.in-guest-debut .board-site::after{a
 .mk .btn:disabled{opacity:1}
 .mk .side-btn{justify-content:flex-start}
 .mk .side-btn span{min-width:0}
-.mk .sales-bar button{min-width:44px;min-height:44px}
 .mk .veil[hidden]{display:none}
 .mk .veil:not([hidden]){display:grid;place-items:safe center}
 .mk .ingredient-name :is(img,svg){width:28px;height:26px;object-fit:contain}
 .mk .ingredients td:last-child{color:#211810}
 .mk .shortage{text-align:center;margin-top:10px}
 .mk .dialog-actions .btn{display:inline-grid;place-items:center;text-align:center}
-.mk .shelf{grid-template-columns:repeat(3,minmax(0,1fr))}
-.mk .shelf-slot{overflow:hidden;align-items:center;justify-content:center;padding:8px 4px}
-.mk .shelf-slot .plated-dish{position:relative;width:min(100%,160px);display:block;aspect-ratio:1}
-.mk .shelf-slot:has(.plated-dish)>.plate{width:min(156px,78%);bottom:10px}
-.mk .plated-dish .dish{position:static;width:100%;height:100%;max-height:none;transform:none;object-fit:contain}
-.mk .plated-dish .amount{top:7%;left:auto;right:3%;line-height:1.5}
-.mk .shelf-name{bottom:0}
 .mk .stove{min-height:0;overflow:auto;display:flex;align-items:center;justify-content:safe center;flex-direction:column;gap:8px;color:#fff3d7;text-align:center;padding:12px}
 .mk .stove picture{display:grid;place-items:center;max-width:90%}
 .mk .stove img{width:min(310px,55vw);max-height:40dvh;object-fit:contain;filter:drop-shadow(0 6px 5px #38251777)}
@@ -1888,7 +1883,7 @@ body.in-guest-debut .board-site::before,body.in-guest-debut .board-site::after{a
   .mk .switch .tab{padding-inline:5px}
 }
 @media(min-width:691px) and (max-height:500px){
-  .mk .shell{grid-template-rows:44px minmax(0,1fr);border-width:5px}
+  .mk .shell{border-width:5px}
   .mk .top .brand{height:38px;width:38px}
   .mk .recipes-head{padding-block:4px 8px}
   .mk .side{padding-block:9px}
@@ -4526,8 +4521,8 @@ const WORLD={"phases":{"dawn":{"bg":"img/sky/dawn/bg.webp?h=bd87ecd8","top":"#10
 // ===== WORLD DATA END =====
 // ===== ASSET HASH START =====
 // tools/prep-assets.py 가 만든 값. 손으로 고치지 말고 도구를 다시 돌린다.
-const ASSET_HASH={"img/items/bone.webp":"229e396b","img/items/gravel.webp":"be6cafaa","img/items/leaf.webp":"2dc55012","img/items/leather.webp":"83e3d5c2","img/items/pebble.webp":"bb421cfb","img/items/rope.webp":"d5efab0c","img/items/twig.webp":"90b243ce","img/guestbook/catalog/anonymous-guest.webp":"5697e2fe","img/guestbook/catalog/bag.webp":"5ce37547","img/guestbook/catalog/chest.webp":"82af622d","img/guestbook/catalog/mushroom-soup.webp":"9d455d96","img/guestbook/catalog/oakleaf-potion.webp":"5baa3213","img/guestbook/catalog/wooden-cookbook.webp":"bd7a9b3b","img/tutorial/bag-items.webp":"c3bcd972","img/tutorial/bathing.webp":"cdc91759","img/tutorial/guest-cards.webp":"0db8839f","img/tutorial/item-sale.webp":"d454b4b7","img/tutorial/merchant-level.webp":"3f2b55f7","img/tutorial/merchant-loot.webp":"37206ff0","img/tutorial/merchant-shelf.webp":"fdba49d0","img/tutorial/merchant-visit.webp":"119f0df1","img/tutorial/return-gift.webp":"7e9337f1","img/tutorial/spring-hours.webp":"d473d2b6","img/tutorial/walking.webp":"78d61a86","img/restaurant/order-tickets/chill.webp":"48a30df4","img/restaurant/order-tickets/coin.webp":"ba502254","img/restaurant/order-tickets/cookbook.webp":"cf108762","img/restaurant/order-tickets/crate.webp":"3e7a6121","img/restaurant/order-tickets/flip.webp":"afcb85ec","img/restaurant/order-tickets/frame.webp":"18f30c34","img/restaurant/order-tickets/header.webp":"9d32e7ee","img/restaurant/order-tickets/lock.webp":"1ac7faff","img/restaurant/order-tickets/panel-wood.webp":"67f85474","img/restaurant/order-tickets/restaurant-lv1.webp":"def92d42","img/restaurant/order-tickets/restaurant-lv2-preview.webp":"98a3a91c","img/restaurant/order-tickets/shelf-frame.webp":"815c8ce7","img/restaurant/order-tickets/shelf-plate.webp":"6f8fb16c","img/restaurant/order-tickets/shelf-wood.webp":"2dc811c6","img/restaurant/order-tickets/slime-pudding.webp":"bc7a50eb","img/restaurant/order-tickets/stir.webp":"98c30fe7","img/restaurant/order-tickets/upgrade.webp":"297a80b2"};
-const BUILD='1a2324bfeeb5';
+const ASSET_HASH={"img/items/bone.webp":"229e396b","img/items/gravel.webp":"be6cafaa","img/items/leaf.webp":"2dc55012","img/items/leather.webp":"83e3d5c2","img/items/pebble.webp":"bb421cfb","img/items/rope.webp":"d5efab0c","img/items/twig.webp":"90b243ce","img/guestbook/catalog/anonymous-guest.webp":"5697e2fe","img/guestbook/catalog/bag.webp":"5ce37547","img/guestbook/catalog/chest.webp":"82af622d","img/guestbook/catalog/mushroom-soup.webp":"9d455d96","img/guestbook/catalog/oakleaf-potion.webp":"5baa3213","img/guestbook/catalog/wooden-cookbook.webp":"bd7a9b3b","img/tutorial/bag-items.webp":"c3bcd972","img/tutorial/bathing.webp":"cdc91759","img/tutorial/guest-cards.webp":"0db8839f","img/tutorial/item-sale.webp":"d454b4b7","img/tutorial/merchant-level.webp":"3f2b55f7","img/tutorial/merchant-loot.webp":"37206ff0","img/tutorial/merchant-shelf.webp":"fdba49d0","img/tutorial/merchant-visit.webp":"119f0df1","img/tutorial/return-gift.webp":"7e9337f1","img/tutorial/spring-hours.webp":"d473d2b6","img/tutorial/walking.webp":"78d61a86","img/restaurant/order-tickets/chill.webp":"48a30df4","img/restaurant/order-tickets/coin.webp":"ba502254","img/restaurant/order-tickets/cookbook.webp":"cf108762","img/restaurant/order-tickets/crate.webp":"3e7a6121","img/restaurant/order-tickets/flip.webp":"afcb85ec","img/restaurant/order-tickets/frame.webp":"18f30c34","img/restaurant/order-tickets/header.webp":"9d32e7ee","img/restaurant/order-tickets/lock.webp":"1ac7faff","img/restaurant/order-tickets/panel-wood.webp":"67f85474","img/restaurant/order-tickets/restaurant-lv1.webp":"def92d42","img/restaurant/order-tickets/restaurant-lv2-preview.webp":"98a3a91c","img/restaurant/order-tickets/shelf-frame.webp":"815c8ce7","img/restaurant/order-tickets/shelf-plate.webp":"b5f3e466","img/restaurant/order-tickets/shelf-wood.webp":"819897cb","img/restaurant/order-tickets/slime-pudding.webp":"bc7a50eb","img/restaurant/order-tickets/stir.webp":"98c30fe7","img/restaurant/order-tickets/upgrade.webp":"297a80b2"};
+const BUILD='a240df99960d';
 // ===== ASSET HASH END =====
 // Every picture and font address carries a fingerprint of the file, so a changed file is fetched
 // at once and an unchanged one stays cached. Addresses written in this file are stamped by the tool;
@@ -5347,13 +5342,15 @@ function kitchenMenu(){
 }
 function kitchenShelf(){
   const ids=Object.keys(state.preparedDishes),cap=plateCapacity(state);
-  const slots=Array.from({length:cap},(_,i)=>{
+  const columns=3;
+  const slots=Array.from({length:Math.ceil(cap/columns)*columns},(_,i)=>{
+    if(i>=cap)return '<div class="shelf-slot" aria-hidden="true"></div>';
     const r=RECIPE_CATALOG.find(d=>d.id===ids[i]);
-    if(!r)return '<div class="shelf-slot" aria-label="빈 접시">'+kitchenArt('shelf-plate','plate')+'</div>';
+    if(!r)return '<div class="shelf-slot" role="img" aria-label="빈 접시">'+kitchenArt('shelf-plate','plate')+'</div>';
     const count=state.preparedDishes[r.id];
     return '<button class="shelf-slot"'+kitchenAction('detail',r.id)+' aria-label="'+esc(r.name)+' '+count+'개">'+kitchenArt('shelf-plate','plate')+'<span class="plated-dish">'+dishPhoto(r)+'<b class="amount">×'+count+'</b></span><span class="shelf-name">'+esc(r.name)+'</span></button>';
   }).join('');
-  return '<div class="stock-head">'+kitchenButton('‹ 뒤로','menu')+'<h2>보유 요리</h2><span class="slot-count">접시 '+ids.length+' / '+cap+'</span></div><div class="scroll"><div class="shelf" aria-label="접시 선반">'+slots+'</div></div>';
+  return '<div class="stock-head">'+kitchenButton('‹ 뒤로','menu')+'<h2>보유 요리</h2></div><div class="scroll"><div class="shelf" aria-label="접시 선반">'+slots+'</div></div>';
 }
 function kitchenTimer(recipe,main){
   const progress='<progress max="1" value="0" aria-label="조리 진행률"></progress>';
@@ -5379,7 +5376,7 @@ function kitchenReport(){
     const dish=RECIPE_CATALOG.find(d=>d.id===row.id);
     return '<tr><td><span class="sales-row">'+(dish?dishPhoto(dish)+esc(dish.name):'이전 메뉴')+'</span></td><td>'+row.quantity+'개</td><td>'+row.gold.toLocaleString('ko-KR')+' 골드</td></tr>';
   }).join('');
-  return '<section class="dialog report"><div class="sales-bar">모량여관 식당<button aria-label="판매 현황 닫기"'+kitchenAction('back')+'>×</button></div><div class="sales-content"><div class="heading-row"><h2 id="kitchen-dialog-title">판매 현황</h2><div class="switch">'+kitchenChoice('오늘','days','1',days===1)+kitchenChoice('최근 7일','days','7',days===7)+'</div></div><div class="totals"><div>판매 수량<br><b>'+report.quantity+'</b> 개</div><div>총매출<br>'+kitchenArt('coin','coin')+' <b>'+report.gold.toLocaleString('ko-KR')+'</b> 골드</div></div><div class="heading-row"><h3>'+(days===1?'시간대별':'날짜별')+' 판매</h3><div class="switch">'+kitchenChoice('수량','metric','quantity',metric==='quantity')+kitchenChoice('매출','metric','gold',metric==='gold')+'</div></div><div class="chart" role="group" aria-label="'+(metric==='gold'?'매출 그래프':'판매 수량 그래프')+'">'+bars+'</div><hr class="divider"><h3>요리별 판매 내역</h3><table><thead><tr><th>요리</th><th>수량</th><th>매출</th></tr></thead><tbody>'+(rows||'<tr><td colspan="3">이 기간에 판매한 요리가 없어요.</td></tr>')+'</tbody></table></div></section>';
+  return '<section class="dialog report"><div class="sales-bar">모량여관 식당<button class="cross" aria-label="판매 현황 닫기"'+kitchenAction('back')+'>×</button></div><div class="sales-content"><div class="heading-row"><h2 id="kitchen-dialog-title">판매 현황</h2><div class="switch">'+kitchenChoice('오늘','days','1',days===1)+kitchenChoice('최근 7일','days','7',days===7)+'</div></div><div class="totals"><div>판매 수량<br><b>'+report.quantity+'</b> 개</div><div>총매출<br>'+kitchenArt('coin','coin')+' <b>'+report.gold.toLocaleString('ko-KR')+'</b> 골드</div></div><div class="heading-row"><h3>'+(days===1?'시간대별':'날짜별')+' 판매</h3><div class="switch">'+kitchenChoice('수량','metric','quantity',metric==='quantity')+kitchenChoice('매출','metric','gold',metric==='gold')+'</div></div><div class="chart" role="group" aria-label="'+(metric==='gold'?'매출 그래프':'판매 수량 그래프')+'">'+bars+'</div><hr class="divider"><h3>요리별 판매 내역</h3><table><thead><tr><th>요리</th><th>수량</th><th>매출</th></tr></thead><tbody>'+(rows||'<tr><td colspan="3">이 기간에 판매한 요리가 없어요.</td></tr>')+'</tbody></table></div></section>';
 }
 function kitchenTicket(){
   const {dialog,id}=kitchen,dish=RECIPE_CATALOG.find(d=>d.id===id);
