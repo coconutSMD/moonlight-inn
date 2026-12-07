@@ -1881,6 +1881,7 @@ const GRAVEL={id:'gravel',name:'자갈돌'};
 const ROPE={id:'rope',name:'밧줄'};
 const ITEM_CATALOG=new Map([TWIG,PEBBLE,LEAF,LEATHER,BONE,GRAVEL,ROPE].map(item=>[item.id,item]));
 const RECIPE_CATALOG=[];
+const PORTIONS_PER_PLATE=999;
 const SAMPLE_PORTIONS=4;
 const DEV_SAMPLE_DISHES=PUBLIC?[]:[
   {id:'dev-sample-fish',name:'생선구이',price:85,art:'img/restaurant/samples/fish.webp?h=fc62ea3b',sampleTaste:{bami:'like'}},
@@ -2605,14 +2606,15 @@ function companyTaste(s,guest){
 function plateCapacity(s){
   return s.restaurantBuilt?s.restaurantLevel:0;
 }
-function hasDishSlot(s,id){
-  return s.restaurantBuilt&&(countOf(s.preparedDishes[id])>0||Object.keys(s.preparedDishes).length<plateCapacity(s));
+function dishSpaceLeft(s,id){
+  const current=countOf(s.preparedDishes[id]);
+  if(!s.restaurantBuilt||(!current&&Object.keys(s.preparedDishes).length>=plateCapacity(s)))return 0;
+  return Math.max(0,PORTIONS_PER_PLATE-current);
 }
 function storePreparedDish(s,id,quantity){
-  if(!countOf(quantity)||!hasDishSlot(s,id)||!diningMenu().some(dish=>dish.id===id))return false;
-  const current=countOf(s.preparedDishes[id]);
-  if(!Number.isSafeInteger(current+quantity))return false;
-  s.preparedDishes[id]=current+quantity;
+  const added=Math.min(countOf(quantity),dishSpaceLeft(s,id));
+  if(!added||!diningMenu().some(dish=>dish.id===id))return false;
+  s.preparedDishes[id]=countOf(s.preparedDishes[id])+added;
   return true;
 }
 function takePreparedDish(s,id){
@@ -4066,7 +4068,7 @@ const WORLD={"phases":{"dawn":{"bg":"img/sky/dawn/bg.webp?h=bd87ecd8","top":"#10
 // ===== ASSET HASH START =====
 // tools/prep-assets.py 가 만든 값. 손으로 고치지 말고 도구를 다시 돌린다.
 const ASSET_HASH={"img/items/bone.webp":"229e396b","img/items/gravel.webp":"be6cafaa","img/items/leaf.webp":"2dc55012","img/items/leather.webp":"83e3d5c2","img/items/pebble.webp":"bb421cfb","img/items/rope.webp":"d5efab0c","img/items/twig.webp":"90b243ce","img/guestbook/catalog/anonymous-guest.webp":"5697e2fe","img/guestbook/catalog/bag.webp":"5ce37547","img/guestbook/catalog/chest.webp":"82af622d","img/guestbook/catalog/mushroom-soup.webp":"9d455d96","img/guestbook/catalog/oakleaf-potion.webp":"5baa3213","img/guestbook/catalog/wooden-cookbook.webp":"bd7a9b3b","img/tutorial/bag-items.webp":"c3bcd972","img/tutorial/bathing.webp":"cdc91759","img/tutorial/guest-cards.webp":"0db8839f","img/tutorial/item-sale.webp":"d454b4b7","img/tutorial/merchant-level.webp":"3f2b55f7","img/tutorial/merchant-loot.webp":"37206ff0","img/tutorial/merchant-shelf.webp":"fdba49d0","img/tutorial/merchant-visit.webp":"119f0df1","img/tutorial/return-gift.webp":"7e9337f1","img/tutorial/spring-hours.webp":"d473d2b6","img/tutorial/walking.webp":"78d61a86"};
-const BUILD='c8e8675d9586';
+const BUILD='6ac13a8faf3e';
 // ===== ASSET HASH END =====
 // Every picture and font address carries a fingerprint of the file, so a changed file is fetched
 // at once and an unchanged one stays cached. Addresses written in this file are stamped by the tool;
@@ -4863,8 +4865,9 @@ function updateSampleButtons(){
   const kitchen=$('#layer .sample-kitchen');
   if(!kitchen)return;
   kitchen.querySelectorAll('[data-act="stock-sample"]').forEach(button=>{
-    button.disabled=!hasDishSlot(state,button.dataset.id);
-    const label=button.disabled?'빈 접시 필요':SAMPLE_PORTIONS+'개 담기';
+    const id=button.dataset.id,amount=Math.min(SAMPLE_PORTIONS,dishSpaceLeft(state,id));
+    button.disabled=amount===0;
+    const label=amount?amount+'개 담기':state.preparedDishes[id]?'접시 가득 참':'빈 접시 필요';
     if(button.textContent!==label)button.textContent=label;
   });
 }

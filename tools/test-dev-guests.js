@@ -117,6 +117,23 @@ function prepareReturn(state, guest, leftMs = 0) {
     return s;
   }
   assert.deepEqual(game.RECIPE_CATALOG,[]);
+  const fishId='dev-sample-fish',soupId='dev-sample-soup';
+  let fullShelf=diningInn(2);
+  assert.ok(game.storePreparedDish(fullShelf,fishId,998));
+  assert.ok(game.storePreparedDish(fullShelf,fishId,4));
+  assert.equal(game.storePreparedDish(fullShelf,fishId,1),false);
+  assert.ok(game.storePreparedDish(fullShelf,soupId,999));
+  assert.deepEqual(fullShelf.preparedDishes,{[fishId]:999,[soupId]:999});
+  // Earlier test builds allowed larger stacks. Apply the same limit on restore.
+  fullShelf.preparedDishes[fishId]=1002;
+  fullShelf=game.load(JSON.stringify(fullShelf));
+  assert.deepEqual(fullShelf.preparedDishes,{[fishId]:999,[soupId]:999});
+  prepareReturn(fullShelf,bami);roll=.99;
+  assert.ok(game.checkIn(bami,dining));
+  assert.deepEqual(fullShelf.preparedDishes,{[fishId]:998,[soupId]:999});
+  assert.ok(game.storePreparedDish(fullShelf,fishId,4));
+  assert.equal(fullShelf.preparedDishes[fishId],999);
+  roll=originalRoll;
   const sampleInn=diningInn(2);
   assert.ok(game.storePreparedDish(sampleInn,'dev-sample-soup',4));
   assert.equal(game.checkIn(bami,dining),false);
