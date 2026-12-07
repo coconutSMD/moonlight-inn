@@ -2089,7 +2089,7 @@ const SPRING_LEVELS={
 };
 const HOT_SPRING={id:'hot-spring',name:'온천',activity:'온천욕 중',capacity:s=>SPRING_LEVELS[s.hotSpringLevel]?.capacity||0,
   durationMs:10*60000,maxDurationMs:60*60000,ratePerBlock:5,unlocked:s=>s.hotSpringLevel>=1};
-const DINING={id:'restaurant',name:'식당',activity:'식사 중',capacity:2,durationMs:10*60000,
+const DINING={id:'restaurant',name:'식당',activity:'식사 중',capacity:2,durationMs:10*60000,extraPortionMs:5*60000,
   unlocked:s=>s.restaurantBuilt,available:(s,guest)=>!s.guests.some(stay=>stay.characterId===guest.id&&stay.meals?.length)
     &&diningChoices(s,guest).length>0};
 const INN_SERVICES=[HOT_SPRING,DINING];
@@ -2632,10 +2632,13 @@ function diningPortions(roll){
   if(roll<0.25)return 2;
   return 1;
 }
+function diningDuration(portions){
+  return DINING.durationMs+(portions-1)*DINING.extraPortionMs;
+}
 function orderMeal(guest,stay){
   if(stay.meals?.length)return false;
   const meals=[],limit=diningPortions(Math.random());
-  while(meals.length<limit){
+  while(meals.length<limit&&(stay.kind==='service'||diningDuration(meals.length+1)<=stay.left)){
     const choices=diningChoices(state,guest);
     if(!choices.length)break;
     const dish=pick(choices);
@@ -2690,10 +2693,15 @@ function decideNextService(guest,stay,previous,s=state){
   stay.wantsService=Math.random()<Math.min(1,chance);
 }
 function beginService(guest,stay,service){
-  if(service===DINING&&!orderMeal(guest,stay))return;
   const elapsed=stay.total-stay.left;
-  let duration=preferenceDuration(serviceDuration(guest,service),companyTaste(state,guest));
-  if(service.maxDurationMs)duration=Math.max(service.durationMs,Math.min(duration,service.maxDurationMs));
+  let duration;
+  if(service===DINING){
+    if(!orderMeal(guest,stay))return;
+    duration=diningDuration(stay.meals.length);
+  }else{
+    duration=preferenceDuration(serviceDuration(guest,service),companyTaste(state,guest));
+    if(service.maxDurationMs)duration=Math.max(service.durationMs,Math.min(duration,service.maxDurationMs));
+  }
   if(stay.kind==='service'){stay.left=duration;stay.total=elapsed+duration;}
   stay.service={id:service.id,until:elapsed+Math.min(duration,stay.left)};
   if(service.ratePerBlock){
@@ -2712,7 +2720,7 @@ function startServiceUse(guest,stay){
 function startPlannedService(guest,stay){
   if(!stay.wantsService||stay.service)return;
   const options=availableServices(state,guest).filter(service=>
-    stay.kind==='service'||!service.maxDurationMs||stay.left>=service.durationMs);
+    stay.kind==='service'||stay.left>=service.durationMs||(!service.maxDurationMs&&service!==DINING));
   const next=pickService(guest,options);
   if(next)beginService(guest,stay,next);
   else if(stay.kind==='service'&&state.restaurantBuilt&&offeredServices(state).every(service=>service===DINING&&!DINING.available(state,guest))){
@@ -2727,7 +2735,7 @@ function reactToCompany(guest,stay,s=state){
     stay.wantsService=false;
     return;
   }
-  if(stay.service){
+  if(stay.service&&stay.service.id!==DINING.id){
     const elapsed=stay.total-stay.left;
     let remaining=preferenceDuration(stay.service.until-elapsed,taste);
     const service=INN_SERVICES.find(item=>item.id===stay.service.id);
@@ -4049,7 +4057,7 @@ const WORLD={"phases":{"dawn":{"bg":"img/sky/dawn/bg.webp?h=bd87ecd8","top":"#10
 // ===== ASSET HASH START =====
 // tools/prep-assets.py 가 만든 값. 손으로 고치지 말고 도구를 다시 돌린다.
 const ASSET_HASH={"img/items/bone.webp":"229e396b","img/items/gravel.webp":"be6cafaa","img/items/leaf.webp":"2dc55012","img/items/leather.webp":"83e3d5c2","img/items/pebble.webp":"bb421cfb","img/items/rope.webp":"d5efab0c","img/items/twig.webp":"90b243ce","img/guestbook/catalog/anonymous-guest.webp":"5697e2fe","img/guestbook/catalog/bag.webp":"5ce37547","img/guestbook/catalog/chest.webp":"82af622d","img/guestbook/catalog/mushroom-soup.webp":"9d455d96","img/guestbook/catalog/oakleaf-potion.webp":"5baa3213","img/guestbook/catalog/wooden-cookbook.webp":"bd7a9b3b","img/tutorial/bag-items.webp":"c3bcd972","img/tutorial/bathing.webp":"cdc91759","img/tutorial/guest-cards.webp":"0db8839f","img/tutorial/item-sale.webp":"d454b4b7","img/tutorial/merchant-level.webp":"3f2b55f7","img/tutorial/merchant-loot.webp":"37206ff0","img/tutorial/merchant-shelf.webp":"fdba49d0","img/tutorial/merchant-visit.webp":"119f0df1","img/tutorial/return-gift.webp":"7e9337f1","img/tutorial/spring-hours.webp":"d473d2b6","img/tutorial/walking.webp":"78d61a86"};
-const BUILD='92a56e0d707b';
+const BUILD='d00942c83105';
 // ===== ASSET HASH END =====
 // Every picture and font address carries a fingerprint of the file, so a changed file is fetched
 // at once and an unchanged one stays cached. Addresses written in this file are stamped by the tool;

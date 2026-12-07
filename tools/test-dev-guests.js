@@ -164,6 +164,41 @@ function prepareReturn(state, guest, leftMs = 0) {
   assert.equal(s.gold,initialGold+320);
   s=game.load(JSON.stringify(s));game.advance(1000,true);
   assert.equal(s.gold,initialGold+320);
+  // Time and price follow the portions actually served. The seat frees at the deadline,
+  // including after reopening a save mid-meal with the five-second work code active.
+  for(const [draw,portions,minutes] of [[.5,1,10],[.12,2,15],[.04,3,20],[0,4,25]]){
+    s=diningInn(1);stock(s,fish,4);game.applySettingsCode('No time no mercy');
+    roll=draw;
+    assert.ok(game.checkIn(bami,dining));
+    assert.equal(s.guests[0].meals.length,portions);
+    assert.equal(s.guests[0].service.until,minutes*minute);
+    game.advance(minute,false);
+    s=game.load(JSON.stringify(s));
+    game.advance((minutes-1)*minute-1,true);
+    assert.equal(s.guests[0].service.id,dining.id);assert.equal(s.gold,0);
+    game.advance(1,true);
+    assert.equal(s.guests.length,0);assert.equal(s.gold,85*portions);
+  }
+  // If a favorite companion arrives during dinner, the order keeps its original deadline.
+  s=diningInn(1);stock(s,fish,1);roll=0;
+  assert.ok(game.checkIn(bami,dining));
+  bami.likes.push('guest:dor');
+  prepareReturn(s,dor);roll=.99;
+  assert.ok(game.checkIn(dor,game.LODGING_SERVICE));
+  assert.equal(s.guests[0].company,'like');assert.equal(s.guests[0].left,10*minute);
+  bami.likes.pop();
+  // A resident with little time left can order only whole portions that fit.
+  for(const [remaining,portions] of [[10*minute-1,0],[10*minute,1],[15*minute-1,1],[15*minute,2],[24*minute,3]]){
+    s=diningInn(1);roll=.99;assert.ok(game.checkIn(bami,game.LODGING_SERVICE));
+    const stay=s.guests[0];stay.left=remaining;stay.wantsService=true;
+    stock(s,fish,4);roll=0;
+    game.advance(1,false);
+    assert.equal(stay.meals?.length||0,portions);
+    assert.equal(s.preparedDishes[fish.id],4-portions);
+    assert.equal(stay.left,remaining-1);
+    if(portions)assert.equal(stay.service.until-(stay.total-remaining),(5+5*portions)*minute);
+    else assert.equal(stay.service,undefined);
+  }
   // A resident can dine during the room clock. The room and food share one final payment.
   s=diningInn(1);stock(s,fish,1);roll=0;
   assert.ok(game.checkIn(bami,game.LODGING_SERVICE));
