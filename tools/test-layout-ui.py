@@ -257,7 +257,8 @@ def check(browser, url):
     dialog = page.get_by_role("dialog", name="업데이트 뉴스", exact=True)
     expect(dialog.get_by_role("button", name="게시판으로 돌아가기")).to_have_count(0)
     paper = dialog.get_by_role("region", name="업데이트 내역")
-    expect(paper.get_by_role("heading").first).to_have_text("v1.6 · 도르의 첫 방문과 공사 시간")
+    version = page.locator("#app-version").inner_text()
+    expect(paper.get_by_role("heading").first).to_have_text(re.compile(r"^" + re.escape(version) + r" · .+"))
     expect(paper.get_by_role("heading", name="v1.5 · 객실 현황과 도감 정리", exact=True)).to_have_count(1)
     expect(paper.get_by_role("heading", name="v1.4 · 재단사 보송과 손님 도감 안내", exact=True)).to_have_count(1)
     expect(paper.get_by_role("heading", name="v1.3 · 온천과 공사 팻말 위치 조정", exact=True)).to_have_count(1)
@@ -705,7 +706,7 @@ def check_namuna_visit(browser, url, captures=None):
             const residents=spring?ids.slice(0,3):[];
             const guests=residents.map((characterId,i)=>({id:i+1,characterId,total:7200000,left:7200000,
                 roomRate:7,extraRolls:1,wantsService:false}));
-            localStorage.setItem(key,JSON.stringify({v:1,innkeeper:'솔잎',inn:3,boardBuilt:true,hotSpringLevel:Number(spring),
+            localStorage.setItem(key,JSON.stringify({v:1,innkeeper:'솔잎',inn:3,boardBuilt:true,hotSpringLevel:Number(spring),quickTimers:!spring,
                 heroes:{},parties:[],guests,discovered:ids,guestWorld:{guestbookGuide:'read',introduced:ids},openingCue:'',
                 dodoringLetter:'read',nextGuest:2000,lastSeen:Date.now()}));
         }""", [key, spring])
@@ -721,7 +722,7 @@ def check_namuna_visit(browser, url, captures=None):
             page.screenshot(path=captures / "나무나-입장.png")
         if not spring:
             page.clock.run_for(3000)
-            expect(walker).to_be_visible()  # Still crossing after the former first-visit limit.
+            expect(walker).to_be_visible()  # A quick-work save still uses the full walk to the inn.
         notice = page.get_by_role("dialog", name="새로운 손님이 등장했어요!")
         advance_until_visible(page, notice)
         expect(notice).to_contain_text(intro)
@@ -900,6 +901,14 @@ def check_first_item(browser, url):
     stack = page.get_by_role("button", name="나뭇가지 1개", exact=True)
     expect(stack).to_have_accessible_description("새 소식")
     stack.press("Enter")
+    detail = page.get_by_role("dialog", name="나뭇가지")
+    expect(detail.locator(".bag-detail-grade")).to_have_text("[일반]")
+    expect(detail).to_have_accessible_description("온천과 식당을 지을 때 쓰는 나뭇가지. 슬라임 푸딩을 만들 때도 두 개가 필요하다.")
+    expect(detail.get_by_role("button", name="닫기")).to_be_focused()
+    page.keyboard.press("Escape")
+    expect(stack).to_be_focused()
+    stack.tap()
+    detail.get_by_role("button", name="닫기").tap()
     expect(bag).not_to_have_attribute("data-unread", "")
     expect(book_tab).to_have_accessible_description("새 소식")
     book_tab.tap()
@@ -1376,7 +1385,7 @@ def check_hot_spring(browser, url):
     expect(panel.locator("#spring-panel-time")).to_have_text("15분")
     page.clock.fast_forward(15*60000)
     expect(panel).to_have_accessible_name("온천 1레벨 건설 완료!")
-    expect(panel.locator(".completion-stats dd")).to_have_text(["1명", "10분~1시간", "5골드"])
+    expect(panel.locator(".completion-stats dd")).to_have_text(["1명", "10분 ~ 1시간", "5골드"])
     panel.get_by_role("button", name="확인").tap()
     spring.tap()
     expect(panel).to_have_accessible_name("온천 정보")

@@ -11,10 +11,10 @@ let draws = 0;
 let queuedRolls = [];
 math.random = () => { draws++; return queuedRolls.length ? queuedRolls.shift() : roll; };
 const game = new Function('Math', logic + `
-  return { storePreparedDish, diningPortions, applySettingsCode, MERCHANT, MERCHANT_LEVELS, roomRate, roomCap, merchantLevel, merchantGoods, merchantSchedule, stockMerchant, buyMerchantBundle, GUESTS, GUEST_ADVENTURES, GUEST_ADVENTURE_RULES, GUEST_VISIT_RANK_WEIGHTS, GUEST_LEVEL_COSTS, INN_SERVICES, LODGING_SERVICE, HOT_SPRING, startHotSpringConstruction, formatTripReport, ATLAS_PLACES, visibleAtlasPlaces,
+  return { storePreparedDish, learnedRecipes, dishSalesReport, recentDishSales, diningPortions, grantDevGold, setQuickWork, MERCHANT, MERCHANT_LEVELS, roomRate, roomCap, merchantLevel, merchantGoods, merchantSchedule, stockMerchant, buyMerchantBundle, GUESTS, GUEST_ADVENTURES, GUEST_ADVENTURE_RULES, GUEST_VISIT_RANK_WEIGHTS, GUEST_LEVEL_COSTS, INN_SERVICES, LODGING_SERVICE, HOT_SPRING, startHotSpringConstruction, formatTripReport, ATLAS_PLACES, visibleAtlasPlaces,
     checkIn, spawnGuest, extraServiceChance, serviceMood, completeGuestIntroduction, startGuestTrip, occupiedRooms, upgradeInn, startBoardConstruction, startRestaurantConstruction, DODORING_CARD_CUES, BAMI_CUES, HAEBA_CUES, PURU_CUES, DOR_CUES, giveDorMaterials, finishGuestDebut, settleAwayTime, resumeAwayBacklog, advance, formatElapsedTime, formatTripTime, activitiesFor, stayActivityAt,
     nextAffinityNotice, promoteAffinity, dismissAffinityNotice, GUEST_AFFINITY, GIFT_GRADE_WEIGHTS, GUEST_RARITIES, chooseTripGift, givePlayerItem, completeAffinityEvent, discoverPreference, updateGuestGrowth, finishDodoringEvolution,
-    unreadEntry, markRead, acknowledgeGuestNotice, visitBill, ITEM_CATALOG, RECIPE_CATALOG,
+    unreadEntry, markRead, acknowledgeGuestNotice, visitBill, ITEM_CATALOG, RECIPE_CATALOG, startCooking,
     classifyReturns() { queueReadyReturns(state); },
     start() { state = newState(); return state; },
     load(raw) { state = parseSave(raw); return state; }
@@ -36,6 +36,12 @@ assert.deepEqual(jinuk.likes, ['service:hot-spring']);
 assert.equal(jinuk.firstVisitWhen({ hotSpringLevel: 0, hotSpringBuildEnd: 1 }), false);
 assert.equal(jinuk.firstVisitWhen({ hotSpringLevel: 1 }), true);
 const worldArt = JSON.parse(html.match(/const WORLD=(.*);\n\/\/ ===== WORLD DATA END/)[1]);
+for(const id of [...Object.keys(initialGuestStats),'dodoring-2']){
+  const pose=worldArt.restaurant.guests[id];
+  assert.equal(pose.columns,1,id);
+  assert.equal(pose.frames,24,id);
+  assert.equal(pose.src.split('?')[0],'img/restaurant/dining/'+id+'.webp');
+}
 const jinukArt = worldArt.guests.jinuk;
 for (const pose of ['walkFront', 'walkBack', 'lookAround']) {
   assert.equal(jinukArt[pose].frames, 12);
@@ -116,18 +122,100 @@ function prepareReturn(state, guest, leftMs = 0) {
     s=game.load(JSON.stringify(s));prepareReturn(s,bami);
     return s;
   }
-  assert.deepEqual(game.RECIPE_CATALOG,[]);
-  const sampleInn=diningInn(2);
-  assert.ok(game.storePreparedDish(sampleInn,'dev-sample-soup',4));
-  assert.equal(game.checkIn(bami,dining),false);
-  assert.ok(game.storePreparedDish(sampleInn,'dev-sample-fish',4));
-  const stockedInn=game.load(JSON.stringify(sampleInn));prepareReturn(stockedInn,bami);
-  assert.ok(game.checkIn(bami,dining));
-  assert.ok(stockedInn.guests[0].meals.every(meal=>meal.id==='dev-sample-fish'&&meal.price===85));
-  assert.equal(stockedInn.preparedDishes['dev-sample-soup'],4);
-
+  const pudding=game.RECIPE_CATALOG.find(r=>r.id==='slime-pudding');
+  assert.deepEqual([pudding.name,pudding.category,pudding.price,pudding.gold,pudding.ms],['슬라임 푸딩','간식',200,100,30*minute]);
+  const ingredients={'slime-jelly':1,leaf:2,twig:2};
+  let kitchen=diningInn(1);
+  prepareReturn(kitchen,bami,8*hour);
+  kitchen.gold=100;kitchen.guestWorld.items={...ingredients};
+  assert.deepEqual(game.learnedRecipes(kitchen),[]);
+  assert.equal(game.startCooking(pudding.id),false);
+  assert.deepEqual(kitchen.guestWorld.items,ingredients);assert.equal(kitchen.gold,100);
+  game.givePlayerItem(pudding.recipeItem,'슬라임 푸딩 레시피',1);
+  assert.deepEqual(game.learnedRecipes(kitchen),[pudding]);
+  const stockedKitchen=JSON.stringify(kitchen);
+  for(const id of Object.keys(ingredients)){
+    kitchen.guestWorld.items[id]--;
+    assert.equal(game.startCooking(pudding.id),false);
+    assert.equal(kitchen.gold,100);
+    kitchen.guestWorld.items[id]++;
+  }
+  kitchen.gold=99;assert.equal(game.startCooking(pudding.id),false);kitchen.gold=100;
+  assert.ok(game.startCooking(pudding.id));assert.deepEqual(kitchen.guestWorld.items,{[pudding.recipeItem]:1});
+  assert.equal(kitchen.gold,0);assert.equal(kitchen.cookingEnd-kitchen.t,30*minute);
+  assert.equal(game.startCooking(pudding.id),false);
+  assert.equal(game.storePreparedDish(kitchen,'dev-sample-fish',4),false);
+  game.advance(10*minute,true);kitchen=game.load(JSON.stringify(kitchen));
+  assert.equal(kitchen.cookingEnd-kitchen.t,20*minute);
+  game.advance(20*minute-1,true);assert.deepEqual(kitchen.preparedDishes,{});
+  game.advance(1,true);kitchen=game.load(JSON.stringify(kitchen));
+  assert.deepEqual(kitchen.preparedDishes,{[pudding.id]:1});
+  assert.deepEqual([kitchen.cookingRecipe,kitchen.cookingEnd],['',0]);
+  prepareReturn(kitchen,bami);assert.ok(game.checkIn(bami,dining));
+  assert.equal(kitchen.gold,0);assert.deepEqual(kitchen.dishSales,[]);
+  // Offline checkout just before Seoul midnight belongs to yesterday, even if the game reopened today.
+  const midnight=Date.UTC(2026,11,7,15),reopened=midnight+minute;
+  game.advance(12*minute,true,undefined,reopened);
+  assert.equal(kitchen.gold,200);
+  const week=game.dishSalesReport(kitchen,7,reopened);
+  assert.deepEqual(week.rows,[{id:pudding.id,quantity:1,gold:200}]);
+  assert.equal(week.buckets[5].gold,200);
+  assert.equal(game.dishSalesReport(kitchen,1,reopened).quantity,0);
+  assert.equal(game.dishSalesReport(kitchen,1,midnight-1).buckets[5].quantity,1);
+  assert.deepEqual(game.recentDishSales(kitchen.dishSales,reopened),kitchen.dishSales);
+  assert.deepEqual(game.recentDishSales(kitchen.dishSales,reopened+6*24*hour),[]);
+  assert.deepEqual(game.recentDishSales(undefined,reopened),[]);
+  kitchen=game.load(stockedKitchen);
+  game.storePreparedDish(kitchen,pudding.id,998);
+  assert.ok(game.startCooking(pudding.id));
+  assert.equal(game.storePreparedDish(kitchen,pudding.id,1),false);
+  game.setQuickWork(true);game.advance(4999,false);
+  assert.equal(kitchen.preparedDishes[pudding.id],998);
+  game.advance(1,false);assert.equal(kitchen.preparedDishes[pudding.id],999);
+  kitchen.gold=100;kitchen.guestWorld.items={...ingredients,[pudding.recipeItem]:1};
+  assert.equal(game.startCooking(pudding.id),false);
+  assert.deepEqual(kitchen.guestWorld.items,{...ingredients,[pudding.recipeItem]:1});assert.equal(kitchen.gold,100);
+  kitchen=game.load(stockedKitchen);
+  game.setQuickWork(true);assert.ok(game.startCooking(pudding.id));
+  assert.equal(kitchen.cookingEnd-kitchen.t,5000);
+  game.advance(2500,false);game.setQuickWork(false);
+  assert.equal(kitchen.cookingEnd-kitchen.t,15*minute);
+  game.setQuickWork(true);game.setQuickWork(false);
+  assert.equal(kitchen.cookingEnd-kitchen.t,15*minute);
   game.RECIPE_CATALOG.push(fish,rice,soup);
   bami.likes=['dish:test-fish'];bami.dislikes=['dish:test-soup'];
+  const fishId=fish.id,soupId=soup.id;
+  let fullShelf=diningInn(2);
+  assert.ok(game.storePreparedDish(fullShelf,fishId,998));
+  assert.ok(game.storePreparedDish(fullShelf,fishId,4));
+  assert.equal(game.storePreparedDish(fullShelf,fishId,1),false);
+  assert.ok(game.storePreparedDish(fullShelf,soupId,999));
+  assert.deepEqual(fullShelf.preparedDishes,{[fishId]:999,[soupId]:999});
+  // Earlier test builds allowed larger stacks. Apply the same limit on restore.
+  fullShelf.preparedDishes[fishId]=1002;
+  fullShelf=game.load(JSON.stringify(fullShelf));
+  assert.deepEqual(fullShelf.preparedDishes,{[fishId]:999,[soupId]:999});
+  prepareReturn(fullShelf,bami);roll=.99;
+  assert.ok(game.checkIn(bami,dining));
+  assert.deepEqual(fullShelf.preparedDishes,{[fishId]:998,[soupId]:999});
+  assert.ok(game.storePreparedDish(fullShelf,fishId,4));
+  assert.equal(fullShelf.preparedDishes[fishId],999);
+  roll=originalRoll;
+  // An old build already charged materials for the pudding and served one tasting to a guest.
+  let legacy=diningInn(1);
+  legacy.gold=0;legacy.quickTimers=true;
+  legacy.preparedDishes={'dev-sample-fish':4,'dev-sample-soup':1};
+  legacy.cookingRecipe=pudding.id;legacy.cookingEnd=legacy.t+5000;
+  legacy.dishSales=[{id:'dev-sample-fish',hour:Math.floor(Date.now()/3600000),gold:85,quantity:1}];
+  legacy.guestJournals[bami.id].trip=null;
+  legacy.guests=[{id:1,characterId:bami.id,roomRate:0,total:minute,left:minute,extraRolls:0,wantsService:false,meals:[{id:'dev-sample-soup',price:55}]}];
+  legacy=game.load(JSON.stringify(legacy));
+  assert.deepEqual(legacy.preparedDishes,{});assert.deepEqual(legacy.dishSales,[]);
+  assert.equal(legacy.guests[0].meals,undefined);assert.equal(game.visitBill(legacy.guests[0]).total,55);
+  game.advance(5000,false);assert.deepEqual(legacy.preparedDishes,{[pudding.id]:1});
+  assert.deepEqual(game.learnedRecipes(legacy),[]);assert.equal(game.startCooking(pudding.id),false);
+  legacy=game.load(JSON.stringify(legacy));game.advance(minute,true);
+  assert.equal(legacy.gold,55);assert.deepEqual(legacy.dishSales,[]);
   let s=diningInn(1);
   assert.equal(game.checkIn(bami,dining),false);
   assert.ok(stock(s,soup,6));assert.equal(game.checkIn(bami,dining),false);
@@ -156,14 +244,52 @@ function prepareReturn(state, guest, leftMs = 0) {
   for(const stay of s.guests)stay.wantsService=true;
   game.advance(Math.max(...s.guests.map(g=>g.left)),false);
   assert.ok(s.guests.every(stay=>stay.service?.id==='hot-spring'));
-  assert.equal(s.gold,initialGold);
+  assert.equal(s.gold,initialGold);assert.deepEqual(s.dishSales,[]);
   const totals=s.guests.map(stay=>game.visitBill({...stay,left:0}).total);
   assert.equal(totals.reduce((a,b)=>a+b,0),260+2*30);
   s=game.load(JSON.stringify(s));
   game.advance(Math.max(...s.guests.map(g=>g.left)),true);
   assert.equal(s.gold,initialGold+320);
+  const sales=game.dishSalesReport(s,7);
+  assert.deepEqual([sales.quantity,sales.gold],[5,260]); // The other 60 gold came from the spring.
+  assert.deepEqual(sales.rows,[{id:rice.id,quantity:3,gold:90},{id:fish.id,quantity:2,gold:170}]);
   s=game.load(JSON.stringify(s));game.advance(1000,true);
-  assert.equal(s.gold,initialGold+320);
+  assert.equal(s.gold,initialGold+320);assert.deepEqual(game.dishSalesReport(s,7),sales);
+  // Time and price follow the portions actually served. The seat frees at the deadline,
+  // including after reopening a save mid-meal with the five-second work code active.
+  for(const [draw,portions,minutes] of [[.5,1,10],[.12,2,15],[.04,3,20],[0,4,25]]){
+    s=diningInn(1);stock(s,fish,4);game.setQuickWork(true);
+    roll=draw;
+    assert.ok(game.checkIn(bami,dining));
+    assert.equal(s.guests[0].meals.length,portions);
+    assert.equal(s.guests[0].service.until,minutes*minute);
+    game.advance(minute,false);
+    s=game.load(JSON.stringify(s));
+    game.advance((minutes-1)*minute-1,true);
+    assert.equal(s.guests[0].service.id,dining.id);assert.equal(s.gold,0);
+    game.advance(1,true);
+    assert.equal(s.guests.length,0);assert.equal(s.gold,85*portions);
+  }
+  // If a favorite companion arrives during dinner, the order keeps its original deadline.
+  s=diningInn(1);stock(s,fish,1);roll=0;
+  assert.ok(game.checkIn(bami,dining));
+  bami.likes.push('guest:dor');
+  prepareReturn(s,dor);roll=.99;
+  assert.ok(game.checkIn(dor,game.LODGING_SERVICE));
+  assert.equal(s.guests[0].company,'like');assert.equal(s.guests[0].left,10*minute);
+  bami.likes.pop();
+  // A resident with little time left can order only whole portions that fit.
+  for(const [remaining,portions] of [[10*minute-1,0],[10*minute,1],[15*minute-1,1],[15*minute,2],[24*minute,3]]){
+    s=diningInn(1);roll=.99;assert.ok(game.checkIn(bami,game.LODGING_SERVICE));
+    const stay=s.guests[0];stay.left=remaining;stay.wantsService=true;
+    stock(s,fish,4);roll=0;
+    game.advance(1,false);
+    assert.equal(stay.meals?.length||0,portions);
+    assert.equal(s.preparedDishes[fish.id],4-portions);
+    assert.equal(stay.left,remaining-1);
+    if(portions)assert.equal(stay.service.until-(stay.total-remaining),(5+5*portions)*minute);
+    else assert.equal(stay.service,undefined);
+  }
   // A resident can dine during the room clock. The room and food share one final payment.
   s=diningInn(1);stock(s,fish,1);roll=0;
   assert.ok(game.checkIn(bami,game.LODGING_SERVICE));
@@ -184,7 +310,7 @@ function prepareReturn(state, guest, leftMs = 0) {
   game.advance(s.guests[0].left,true);
   assert.equal(s.guests.length,0);assert.equal(s.gold,340);assert.equal(s.preparedDishes[fish.id],8);
   draws=initialDraws;roll=originalRoll;queuedRolls=[];bami.likes=originalLikes;bami.dislikes=originalDislikes;
-  game.RECIPE_CATALOG.length=0;
+  game.RECIPE_CATALOG.splice(game.RECIPE_CATALOG.indexOf(fish),3);
   console.log('식당 접시·품절·요리 선호·최대 네 개·퇴장 합산 및 저장 복원 검사 통과');
 }
 
@@ -226,14 +352,13 @@ assert.equal(game.checkIn(dodoring), false);
 assert.equal(game.spawnGuest(), false);
 assert.equal(draws, 0);
 
-// Entering a settings code updates the current inn, including work already paid for.
+// Development controls update the current inn, including work already paid for.
 {
   const s = finishedOpening(4);
   const now = 10 * hour;
   s.gold = 37;
-  assert.equal(game.applySettingsCode('unknown'), '');
-  game.applySettingsCode(' show Me  the MONEY ');
-  game.applySettingsCode('show me the money');
+  game.grantDevGold();
+  game.grantDevGold();
   assert.deepEqual([s.gold, s.stats.earned], [20037, 0]);
   firstRoom(dodoring);
   const stay = s.guests[0];
@@ -247,42 +372,76 @@ assert.equal(draws, 0);
   s.merchant.visit = s.merchant.firstVisitAt;
   s.merchant.stock = ['twig'];
   s.merchant.sold = ['twig'];
-  game.applySettingsCode('No time no mercy', now);
-  assert.deepEqual([s.buildEnd, s.hotSpringBuildEnd, s.nextGuest], [s.t + 5000, s.t + 2000, s.t + 5000]);
-  assert.deepEqual([stay.left, stay.total, s.guestJournals.bami.trip.leftMs], [5000, minute + 5000, 5000]);
-  assert.equal(game.merchantSchedule(s.merchant, now).visit, s.merchant.visit);
-  assert.deepEqual(s.merchant.sold, ['twig']);
-  assert.deepEqual(game.merchantSchedule(s.merchant, now + 5000), {visit:0, nextVisit:now + 10000});
-  assert.equal(game.merchantSchedule(s.merchant, now + 10000).visit, now + 10000);
-  game.applySettingsCode('No time no mercy', now + 2000);
-  assert.equal(game.merchantSchedule(s.merchant, now + 5000).nextVisit, now + 10000);
+  const trip=s.guestJournals.bami.trip;
+  const party=s.parties[0];
+  Object.assign(party,{running:true,dur:hour,end:s.t+hour});
+  const shopBefore=JSON.stringify(s.merchant);
+  const {visit}=game.merchantSchedule(s.merchant,now);
+  game.setQuickWork(true);
+  assert.deepEqual([s.buildEnd,s.hotSpringBuildEnd,s.nextGuest],[s.t+5000,s.t+2000,s.t+minute]);
+  assert.deepEqual([stay.left,stay.total,trip.leftMs,trip.durationMs],[firstStayMs-minute,firstStayMs,20*minute,20*minute]);
+  assert.deepEqual([party.dur,party.end],[hour,s.t+hour]);
+  assert.equal(JSON.stringify(s.merchant),shopBefore);
+  assert.equal(game.merchantSchedule(s.merchant,now+5000).visit,visit);
+  assert.deepEqual(game.merchantSchedule(s.merchant,visit+hour),{visit:0,nextVisit:visit+5*hour});
+  game.setQuickWork(true);
+  assert.equal(s.hotSpringBuildEnd,s.t+2000);
   assert.ok(game.startBoardConstruction());
-  assert.equal(s.boardBuildEnd, s.t + 5000);
-  const restored = game.load(JSON.stringify(s));
-  assert.equal(restored.quickTimers, true);
-  assert.equal(restored.guests[0].left, 5000);
+  assert.equal(s.boardBuildEnd,s.t+5000);
+  const restored=game.load(JSON.stringify(s));
+  assert.equal(restored.quickTimers,true);
+  assert.equal(restored.guests[0].left,firstStayMs-minute);
+  assert.equal(restored.guestJournals.bami.trip.leftMs,20*minute);
+  assert.equal(restored.boardBuildEnd,s.t+5000);
+  game.advance(1000,false);
+  game.setQuickWork(false);
+  assert.equal(restored.buildEnd-restored.t,hour*.8);
+  assert.equal(restored.hotSpringBuildEnd-restored.t,1000);
+  assert.equal(restored.boardBuildEnd-restored.t,hour*.8);
+  assert.deepEqual(restored.quickWorkBase,{});
+  assert.equal(game.load(JSON.stringify(restored)).quickTimers,false);
 }
 {
-  const s = finishedOpening(5);
-  s.hotSpringLevel = 1;
-  s.gold = 3000;
-  s.guestWorld.items = {twig:3, pebble:2};
-  s.merchant.firstVisitAt = 1;
-  game.applySettingsCode('no TIME no mercy', 2 * hour);
-  assert.deepEqual(game.merchantSchedule(s.merchant, 2 * hour), {visit:0, nextVisit:2 * hour + 5000});
+  const s=finishedOpening(7);
+  s.restaurantBuilt=true;s.restaurantLevel=1;
+  s.restaurantBuildEnd=s.t+2*hour;
+  game.setQuickWork(true);game.advance(1250,false);game.setQuickWork(false);
+  assert.equal(s.restaurantBuildEnd-s.t,90*minute);
+  // Older quick-mode saves have a deadline but no record of the pre-toggle remainder.
+  const legacy=game.load(JSON.stringify({...s,quickTimers:true,quickWorkBase:undefined,restaurantBuildEnd:s.t+2500}));
+  game.setQuickWork(false);
+  assert.equal(legacy.restaurantBuildEnd-legacy.t,2*hour);
+}
+{
+  const s=finishedOpening(5);
+  s.hotSpringLevel=1;
+  s.gold=3000;
+  s.guestWorld.items={twig:3,pebble:2};
+  s.merchant.firstVisitAt=1;
+  game.setQuickWork(true);
+  assert.deepEqual(game.merchantSchedule(s.merchant,2*hour),{visit:0,nextVisit:1+5*hour});
   assert.ok(game.startRestaurantConstruction());
-  assert.equal(s.restaurantBuildEnd, 5000);
+  assert.equal(s.restaurantBuildEnd,5000);
   assert.ok(game.startHotSpringConstruction());
-  assert.equal(s.hotSpringBuildEnd, 5000);
+  assert.equal(s.hotSpringBuildEnd,5000);
   firstRoom(dodoring);
-  assert.equal(s.guests[0].left, 5000);
-  prepareReturn(s, bami);
-  assert.ok(game.checkIn(bami, game.HOT_SPRING));
-  assert.equal(s.guests.find(g => g.characterId === 'bami').service.until, 5000);
-  prepareReturn(s, puru);
-  s.guestJournals.puru.trip = null;
+  assert.equal(s.guests[0].left,firstStayMs);
+  prepareReturn(s,bami);
+  assert.ok(game.checkIn(bami,game.HOT_SPRING));
+  const spring=s.guests.find(g=>g.characterId==='bami').service;
+  assert.ok(spring.until>=10*minute&&spring.until<=hour);
+  prepareReturn(s,puru);
+  s.guestJournals.puru.trip=null;
   game.startGuestTrip(puru);
-  assert.equal(s.guestJournals.puru.trip.durationMs, 5000);
+  const trip=s.guestJournals.puru.trip;
+  assert.equal(trip.durationMs,game.GUEST_ADVENTURE_RULES.F[trip.rarity].minutes*minute);
+}
+{
+  const s=finishedOpening(2);
+  s.gold=1000;
+  game.setQuickWork(true);
+  assert.ok(game.upgradeInn());
+  assert.equal(s.buildEnd,s.t+5000);
 }
 
 // The annex keeps four rooms. Reservations booked before completion keep their rate.
@@ -356,6 +515,47 @@ assert.equal(draws, 0);
   assert.equal(game.startRestaurantConstruction(),false);
   assert.deepEqual([inn.gold,inn.guestWorld.items],[2000,{twig:3,pebble:2}]);
 }
+// The second plate opens when the paid upgrade finishes, including while away.
+{
+  game.RECIPE_CATALOG.push({id:'test-second-dish',price:30});
+  let inn=finishedOpening(7);
+  inn.discovered=game.GUESTS.map(g=>g.id);inn.guestWorld.introduced=[...inn.discovered];
+  inn.guestWorld.merchantGuide='read';inn.dodoringLetter='read';inn.nextGuest=1e12;
+  inn.restaurantBuilt=true;inn.restaurantLevel=1;
+  for(const [level,gold,twig,pebble,rope] of [[6,4000,3,3,2],[7,3999,3,3,2],[7,4000,2,3,2],[7,4000,3,2,2],[7,4000,3,3,1]]){
+    inn.inn=level;inn.gold=gold;inn.guestWorld.items={twig,pebble,rope};
+    assert.equal(game.startRestaurantConstruction(2),false);
+    assert.deepEqual([inn.gold,inn.guestWorld.items,inn.restaurantBuildEnd],[gold,{twig,pebble,rope},0]);
+  }
+  inn.gold=4000;inn.guestWorld.items={twig:3,pebble:3,rope:2};
+  assert.ok(game.storePreparedDish(inn,'slime-pudding',4));
+  const before=JSON.stringify(inn);
+  assert.equal(game.startRestaurantConstruction(1),false);
+  assert.ok(game.startRestaurantConstruction(2));
+  assert.deepEqual([inn.gold,inn.guestWorld.items,inn.restaurantBuildEnd-inn.t],[0,{},4*hour]);
+  inn.gold=4000;inn.guestWorld.items={twig:3,pebble:3,rope:2};
+  assert.equal(game.startRestaurantConstruction(2),false);
+  game.advance(hour,true);
+  inn=game.load(JSON.stringify(inn));
+  assert.equal(inn.restaurantBuildEnd-inn.t,3*hour);
+  game.advance(3*hour-1,true);
+  assert.equal(inn.restaurantLevel,1);
+  assert.equal(game.storePreparedDish(inn,'test-second-dish',1),false);
+  game.advance(1,true);
+  inn=game.load(JSON.stringify(inn));
+  assert.deepEqual([inn.restaurantLevel,inn.restaurantBuildEnd,inn.preparedDishes,inn.buildNotices],
+    [2,0,{'slime-pudding':4},['restaurant:2']]);
+  assert.ok(game.storePreparedDish(inn,'test-second-dish',1));
+  assert.equal(game.startRestaurantConstruction(),false);
+  assert.deepEqual([inn.gold,inn.guestWorld.items],[4000,{twig:3,pebble:3,rope:2}]);
+  inn=game.load(before);
+  game.setQuickWork(true);
+  assert.ok(game.startRestaurantConstruction(2));
+  assert.equal(inn.restaurantBuildEnd-inn.t,5000);
+  game.advance(5000,false);
+  assert.equal(inn.restaurantLevel,2);
+  game.RECIPE_CATALOG.pop();
+}
 // A first meeting reveals the visitor's hometown, including after loading the save.
 {
   const village=puru.village,rank=puru.adventureRank;
@@ -363,10 +563,20 @@ assert.equal(draws, 0);
   game.ATLAS_PLACES.push({id:'first-visit-test',name:puru.village});
   let inn=finishedOpening(4);
   firstRoom(puru);
-  assert.ok(!inn.discovered.includes(puru.id));
+  assert.ok(!inn.discovered.includes(puru.id));assert.deepEqual(game.learnedRecipes(inn),[]);
   inn.inn=5;
   assert.ok(!game.visibleAtlasPlaces(inn).some(p=>p.name===puru.village));
   firstRoom(puru);
+  assert.equal(inn.guestWorld.items['recipe-slime-pudding'],1);
+  assert.equal(inn.recipeGiftFrom,puru.id);
+  inn=game.load(JSON.stringify(inn));
+  assert.equal(game.learnedRecipes(inn)[0].id,'slime-pudding');
+  assert.ok(game.unreadEntry(inn,'recipes','slime-pudding'));
+  const nextRank=yeoul.adventureRank;yeoul.adventureRank='E';
+  inn.recipeGiftFrom='';firstRoom(yeoul);
+  assert.ok(inn.seen[yeoul.name]);
+  assert.equal(inn.guestWorld.items['recipe-slime-pudding'],1);assert.equal(inn.recipeGiftFrom,'');
+  yeoul.adventureRank=nextRank;
   assert.ok(game.visibleAtlasPlaces(inn).some(p=>p.name===puru.village));
   inn=game.load(JSON.stringify(inn));
   assert.ok(game.visibleAtlasPlaces(inn).some(p=>p.name===puru.village));
@@ -3057,7 +3267,9 @@ game.ITEM_CATALOG.delete('leaf');
 game.givePlayerItem('leaf','나뭇잎',1);
 assert.ok(!game.unreadEntry(inventory,'items','leaf'));
 game.ITEM_CATALOG.set('leaf',leafEntry);
-game.RECIPE_CATALOG.push({id:'example'});
+game.RECIPE_CATALOG.push({id:'example',recipeItem:'recipe-example'});
+assert.ok(!game.unreadEntry(inventory,'recipes','example'));
+game.givePlayerItem('recipe-example','검사용 레시피',1);
 inventory=load(inventory);
 assert.ok(game.unreadEntry(inventory,'items','leaf')&&game.unreadEntry(inventory,'recipes','example'));
 assert.ok(game.markRead(inventory,'recipes','example')&&!game.unreadEntry(inventory,'recipes'));
