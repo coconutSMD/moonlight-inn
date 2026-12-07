@@ -117,6 +117,15 @@ function prepareReturn(state, guest, leftMs = 0) {
     return s;
   }
   assert.deepEqual(game.RECIPE_CATALOG,[]);
+  const sampleInn=diningInn(2);
+  assert.ok(game.storePreparedDish(sampleInn,'dev-sample-soup',4));
+  assert.equal(game.checkIn(bami,dining),false);
+  assert.ok(game.storePreparedDish(sampleInn,'dev-sample-fish',4));
+  const stockedInn=game.load(JSON.stringify(sampleInn));prepareReturn(stockedInn,bami);
+  assert.ok(game.checkIn(bami,dining));
+  assert.ok(stockedInn.guests[0].meals.every(meal=>meal.id==='dev-sample-fish'&&meal.price===85));
+  assert.equal(stockedInn.preparedDishes['dev-sample-soup'],4);
+
   game.RECIPE_CATALOG.push(fish,rice,soup);
   bami.likes=['dish:test-fish'];bami.dislikes=['dish:test-soup'];
   let s=diningInn(1);

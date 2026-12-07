@@ -1628,6 +1628,15 @@ body.in-guest-debut .board-site::before,body.in-guest-debut .board-site::after{a
  .dish-slot{width:calc(50% - 4px);min-width:0}
  .pantry-sign{flex-direction:row;gap:10px;padding:3px 8px}.pantry-sign img{width:48px}
 }
+
+.sample-kitchen{padding:clamp(14px,3vw,28px);background:#efe0b8;color:#4e3526;text-align:center}
+.sample-kitchen h3{font:24px SignHeading,sans-serif}
+.sample-kitchen ul{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(8px,2vw,18px);padding:0;margin:12px 0 18px;list-style:none}
+.sample-kitchen li{display:grid;justify-items:center;align-content:center;gap:7px;padding:12px 6px;border:1px solid #bd9c6e;border-block:3px double #ba9767;background:#fff2d2}
+.sample-kitchen li img{width:min(92%,135px);height:clamp(50px,14vh,110px);object-fit:contain}
+.sample-kitchen li strong{font:22px SignHeading,sans-serif}
+.sample-kitchen li span{font:15px Paperlogy,sans-serif}
+.sample-kitchen button{min-height:44px}
 </style>
 </head>
 <body>
@@ -1692,7 +1701,7 @@ const EDITION='dev';
 const PUBLIC=EDITION==='public';
 // 공개판은 개업이 1.0이고 올릴 때마다 1.1, 1.2…로 오른다. 개발판은 공개판을 올릴 때마다 1.0으로 돌아가
 // 그 공개판과 같은 게임에서 다시 시작하고, 다음 공개판에는 개발판 1.0부터 마지막 버전까지의 내용이 들어간다.
-const PUBLIC_VERSION='1.1.1',DEV_VERSION='1.3';
+const PUBLIC_VERSION='1.1.1',DEV_VERSION='1.4';
 // 개업 이후의 저장만 공개판에서 이어 한다. 올리면 공개판 진행 기록이 한 번 모두 새로 시작된다.
 const SAVE_SEASON=1;
 const RES=['gold','food','wood','herb','ore'];
@@ -1871,8 +1880,18 @@ const GRAVEL={id:'gravel',name:'자갈돌'};
 const ROPE={id:'rope',name:'밧줄'};
 const ITEM_CATALOG=new Map([TWIG,PEBBLE,LEAF,LEATHER,BONE,GRAVEL,ROPE].map(item=>[item.id,item]));
 const RECIPE_CATALOG=[];
+const SAMPLE_PORTIONS=4;
+const DEV_SAMPLE_DISHES=PUBLIC?[]:[
+  {id:'dev-sample-fish',name:'생선구이',price:85,art:'img/restaurant/samples/fish.webp?h=fc62ea3b',sampleTaste:{bami:'like'}},
+  {id:'dev-sample-soup',name:'버섯 수프',price:55,art:'img/restaurant/samples/soup.webp?h=a3e1a6ef',sampleTaste:{bami:'dislike'}}
+];
+function diningMenu(){return RECIPE_CATALOG.concat(DEV_SAMPLE_DISHES);}
 // 업데이트 뉴스는 최신 기사가 맨 위. 공개판은 최근 세 개만 남기고 오래된 기사는 지운다.
 const DEV_NEWS=[
+  {v:'1.4',id:'dev-p1.1.1-v1.4',title:'식당 시식과 손님 정산',body:[
+    '완공된 식당의 요리 메뉴에서 테스트용 생선구이 또는 버섯 수프를 4개씩 담아 보세요. 보유 요리에서 접시마다 남은 수량을 볼 수 있어요.',
+    '손님은 좋아하는 요리부터 최대 4개를 먹고 모든 시설 이용을 마칠 때 음식값을 함께 내요. 바미는 시식 메뉴 중 생선구이를 좋아하고 버섯 수프는 먹지 않아요.',
+    '설정에서 show me the money를 입력하면 10,000골드를 받고, No time no mercy를 입력하면 대기 시간을 5초로 줄일 수 있어요.']},
   {v:'1.3',id:'dev-p1.1.1-v1.3',title:'5레벨 여관과 새 식당',body:[
     '5,000골드로 여관 확장을 시작하면 5시간 뒤 별관이 생겨요. 객실은 4개이고, 일반 손님은 1~5시간 머물며 10분당 9골드를 내요.',
     '5레벨부터 방랑 상인 강담 옆에 식당을 지을 수 있어요. 2,000골드와 나뭇가지 3개, 돌멩이 2개를 준비하면 2시간 뒤에 완공돼요.',
@@ -2582,10 +2601,12 @@ function companyTaste(s,guest){
 function plateCapacity(s){
   return s.restaurantBuilt?s.restaurantLevel:0;
 }
+function hasDishSlot(s,id){
+  return s.restaurantBuilt&&(countOf(s.preparedDishes[id])>0||Object.keys(s.preparedDishes).length<plateCapacity(s));
+}
 function storePreparedDish(s,id,quantity){
-  if(!countOf(quantity)||!s.restaurantBuilt||!RECIPE_CATALOG.some(dish=>dish.id===id))return false;
+  if(!countOf(quantity)||!hasDishSlot(s,id)||!diningMenu().some(dish=>dish.id===id))return false;
   const current=countOf(s.preparedDishes[id]);
-  if(!current&&Object.keys(s.preparedDishes).length>=plateCapacity(s))return false;
   if(!Number.isSafeInteger(current+quantity))return false;
   s.preparedDishes[id]=current+quantity;
   return true;
@@ -2597,9 +2618,9 @@ function takePreparedDish(s,id){
 }
 function diningChoices(s,guest){
   const favorites=[],ordinary=[];
-  for(const dish of RECIPE_CATALOG){
+  for(const dish of diningMenu()){
     if(!countOf(s.preparedDishes[dish.id])||!Number.isSafeInteger(dish.price)||dish.price<0)continue;
-    const taste=definedPreference(guest,'dish:'+dish.id);
+    const taste=dish.sampleTaste?.[guest.id]??definedPreference(guest,'dish:'+dish.id);
     if(taste==='like')favorites.push(dish);
     else if(taste==='neutral')ordinary.push(dish);
   }
@@ -3665,7 +3686,8 @@ function restoreStays(s){
       restored.wantsService=stay.wantsService;
     }
     if(Array.isArray(stay.meals)){
-      const meals=stay.meals.slice(0,4).filter(item=>typeof item?.id==='string'&&Number.isSafeInteger(item.price)&&item.price>=0);
+      const meals=stay.meals.slice(0,4).filter(item=>typeof item?.id==='string'&&
+        (!PUBLIC||!item.id.startsWith('dev-sample-'))&&Number.isSafeInteger(item.price)&&item.price>=0);
       if(meals.length)restored.meals=meals.map(({id,price})=>({id,price}));
     }
     if(countOf(stay.serviceFees))restored.serviceFees=stay.serviceFees;
@@ -4057,7 +4079,7 @@ const WORLD={"phases":{"dawn":{"bg":"img/sky/dawn/bg.webp?h=bd87ecd8","top":"#10
 // ===== ASSET HASH START =====
 // tools/prep-assets.py 가 만든 값. 손으로 고치지 말고 도구를 다시 돌린다.
 const ASSET_HASH={"img/items/bone.webp":"229e396b","img/items/gravel.webp":"be6cafaa","img/items/leaf.webp":"2dc55012","img/items/leather.webp":"83e3d5c2","img/items/pebble.webp":"bb421cfb","img/items/rope.webp":"d5efab0c","img/items/twig.webp":"90b243ce","img/guestbook/catalog/anonymous-guest.webp":"5697e2fe","img/guestbook/catalog/bag.webp":"5ce37547","img/guestbook/catalog/chest.webp":"82af622d","img/guestbook/catalog/mushroom-soup.webp":"9d455d96","img/guestbook/catalog/oakleaf-potion.webp":"5baa3213","img/guestbook/catalog/wooden-cookbook.webp":"bd7a9b3b","img/tutorial/bag-items.webp":"c3bcd972","img/tutorial/bathing.webp":"cdc91759","img/tutorial/guest-cards.webp":"0db8839f","img/tutorial/item-sale.webp":"d454b4b7","img/tutorial/merchant-level.webp":"3f2b55f7","img/tutorial/merchant-loot.webp":"37206ff0","img/tutorial/merchant-shelf.webp":"fdba49d0","img/tutorial/merchant-visit.webp":"119f0df1","img/tutorial/return-gift.webp":"7e9337f1","img/tutorial/spring-hours.webp":"d473d2b6","img/tutorial/walking.webp":"78d61a86"};
-const BUILD='ef83b28704c1';
+const BUILD='e4454000d7e6';
 // ===== ASSET HASH END =====
 // Every picture and font address carries a fingerprint of the file, so a changed file is fetched
 // at once and an unchanged one stays cached. Addresses written in this file are stamped by the tool;
@@ -4831,6 +4853,26 @@ function openRestaurant(){
     +'<p class="inn-facts board-duration">'+ICO.clock+'소요 시간 <b>'+formatElapsedTime(gameDuration(plan.ms))+'</b></p></div>'+action+'</div>');
   $('#layer .inn-close').focus({preventScroll:true});
 }
+function openKitchen(){
+  if(!state.restaurantBuilt)return;
+  const recipes=RECIPE_CATALOG.map(recipe=>'<li>'+esc(recipe.name)+'</li>').join('');
+  const samples=DEV_SAMPLE_DISHES.map(dish=>'<li><img src="'+esc(dish.art)+'" alt=""><strong>'+esc(dish.name)+'</strong>'
+    +'<span>1개 · '+dish.price+'골드</span><button type="button" class="btn" data-act="stock-sample" data-id="'+esc(dish.id)+'"></button></li>').join('');
+  const sampleMenu=samples?'<section class="sample-kitchen"><h3>테스트용 요리</h3><ul>'+samples+'</ul>'
+    +'<button class="btn" data-act="dish-shelf">보유 요리</button></section>':'';
+  openInfoPanel('kitchen-title','요리',sampleMenu+(recipes?'<ul>'+recipes+'</ul>':!samples?'<p class="mut">아직 등록된 요리가 없어요.</p>':''));
+  updateSampleButtons();
+  $('#layer .inn-close').focus({preventScroll:true});
+}
+function updateSampleButtons(){
+  const kitchen=$('#layer .sample-kitchen');
+  if(!kitchen)return;
+  kitchen.querySelectorAll('[data-act="stock-sample"]').forEach(button=>{
+    button.disabled=!hasDishSlot(state,button.dataset.id);
+    const label=button.disabled?'빈 접시 필요':SAMPLE_PORTIONS+'개 담기';
+    if(button.textContent!==label)button.textContent=label;
+  });
+}
 function renderDishShelf(){
   const shelf=$('#dish-shelf');
   if(!shelf)return;
@@ -4839,7 +4881,7 @@ function renderDishShelf(){
   shelf.dataset.stock=stamp;
   const ids=Object.keys(state.preparedDishes);
   const tiles=Array.from({length:plateCapacity(state)},(_,i)=>{
-    const id=ids[i],dish=RECIPE_CATALOG.find(entry=>entry.id===id);
+    const id=ids[i],dish=diningMenu().find(entry=>entry.id===id);
     const plate='<span class="dining-plate" aria-hidden="true"></span>';
     if(!dish)return '<li class="dish-slot">'+plate+'<span>빈 접시</span></li>';
     const art=dish.art?'<img src="'+esc(dish.art)+'" alt="">':'';
@@ -4857,7 +4899,7 @@ function openDishShelf(){
   renderDishShelf();$('#layer [data-act="restaurant"]').focus({preventScroll:true});
 }
 function openDishInfo(id,discard=false){
-  const dish=RECIPE_CATALOG.find(d=>d.id===id);
+  const dish=diningMenu().find(d=>d.id===id);
   if(!dish||!state.preparedDishes[id]){openDishShelf();return;}
   const next=discard?'discard-dish':'ask-discard-dish',back=discard?'dish-info':'dish-shelf';
   openInfoPanel('dish-info-title',discard?'폐기 확인':'요리 정보','<div class="dish-ticket" data-dish-id="'+esc(id)+'"><h3>'+esc(dish.name)+'</h3>'
@@ -6048,7 +6090,7 @@ function updateDyn(){
         chip.classList.toggle('ok',enough);chip.classList.toggle('no',!enough);
       });
     }
-    renderDishShelf();
+    updateSampleButtons();renderDishShelf();
     const dishTicket=$('#layer .dish-ticket');
     if(dishTicket){
       const quantity=countOf(state.preparedDishes[dishTicket.dataset.dishId]);
@@ -6409,13 +6451,14 @@ document.addEventListener('click',function(e){
       closeModal();save(lastTick);updateDyn();toast('식당 공사를 시작했어요.');
     }
     break;
-   case 'kitchen':
-    if(state.restaurantBuilt){
-      const recipes=RECIPE_CATALOG.map(recipe=>'<li>'+esc(recipe.name)+'</li>').join('');
-      openInfoPanel('kitchen-title','요리',recipes?'<ul>'+recipes+'</ul>':'<p class="mut">아직 등록된 요리가 없어요.</p>');
-      $('#layer .inn-close').focus({preventScroll:true});
-    }
+   case 'kitchen':openKitchen();break;
+   case 'stock-sample':{
+    const dish=DEV_SAMPLE_DISHES.find(d=>d.id===id);
+    if(dish&&storePreparedDish(state,id,SAMPLE_PORTIONS)){
+      save(lastTick);openDishShelf();
+    }else updateSampleButtons();
     break;
+   }
    case 'settings':
      b.focus({preventScroll:true});
      openInfoPanel('settings-title','설정',settingsFields());
