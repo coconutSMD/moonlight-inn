@@ -2011,7 +2011,7 @@ const EDITION='dev';
 const PUBLIC=EDITION==='public';
 // 공개판은 개업이 1.0이고 올릴 때마다 1.1, 1.2…로 오른다. 개발판은 공개판을 올릴 때마다 1.0으로 돌아가
 // 그 공개판과 같은 게임에서 다시 시작하고, 다음 공개판에는 개발판 1.0부터 마지막 버전까지의 내용이 들어간다.
-const PUBLIC_VERSION='1.1.1',DEV_VERSION='1.6.1';
+const PUBLIC_VERSION='1.1.1',DEV_VERSION='1.6.2';
 // 개업 이후의 저장만 공개판에서 이어 한다. 올리면 공개판 진행 기록이 한 번 모두 새로 시작된다.
 const SAVE_SEASON=1;
 const RES=['gold','food','wood','herb','ore'];
@@ -2196,7 +2196,7 @@ const BONE={id:'bone',name:'뼈다귀'};
 const GRAVEL={id:'gravel',name:'자갈돌'};
 const ROPE={id:'rope',name:'밧줄'};
 const SLIME_JELLY={id:'slime-jelly',name:'슬라임 젤리',source:'E등급 모험 보상'};
-const TUTORIAL_BOOK={id:'tutorial-recipe-book',name:'일반 레시피북',kind:'recipe-book',grade:'일반',
+const TUTORIAL_BOOK={id:'tutorial-recipe-book',name:'요리 레시피북',kind:'recipe-book',grade:'일반',
   description:'차무새가 선물한 첫 요리책. 사용하면 조리법을 배운다.'};
 const SLIME_PUDDING={
   id:'slime-pudding',name:'슬라임 푸딩',recipeItem:'recipe-slime-pudding',grade:'일반',category:'간식',price:200,gold:100,ms:30*60000,
@@ -2233,6 +2233,7 @@ function recipeBookChoices(s,book){
 }
 // 업데이트 뉴스는 최신 기사가 맨 위. 공개판은 최근 세 개만 남기고 오래된 기사는 지운다.
 const DEV_NEWS=[
+  {v:'1.6.2',id:'dev-p1.1.1-v1.6.2',title:'요리 레시피북',body:['차무새가 선물한 책의 이름이 선물 안내, 가방, 상세 창에서 모두 요리 레시피북으로 표시돼요. 이미 받은 책에도 적용돼요.']},
   {v:'1.6.1',id:'dev-p1.1.1-v1.6.1',title:'레시피북 이름 수정',body:['레시피북 상세 창에 가방에 표시된 이름이 그대로 나와요.']},
   {v:'1.6',id:'dev-p1.1.1-v1.6',title:'조리 완료 화면과 여관 관리',body:[
     '조리가 끝나면 접시 위에 요리와 완성 수량이 표시돼요. 완성하기를 누르면 보유 요리에 담겨 판매할 수 있어요.',
@@ -2897,6 +2898,7 @@ function guestWorldFrom(saved){
   const nameEntries=names&&typeof names==='object'&&!Array.isArray(names)?Object.entries(names):[];
   const itemNames=Object.fromEntries(nameEntries.filter(([id,name])=>
     id&&!(id in Object.prototype)&&typeof name==='string'&&name.trim()));
+  if(Object.hasOwn(itemNames,TUTORIAL_BOOK.id))itemNames[TUTORIAL_BOOK.id]=TUTORIAL_BOOK.name;
   const itemGrades=Object.fromEntries(Object.keys(items).map(id=>[id,previousItemGrade(saved||{},id)]).filter(([,grade])=>grade));
   const relics={};
   for(const {id} of GUESTS){
@@ -3200,7 +3202,7 @@ function recordGuestVisit(guest){
     givePlayerItem(TUTORIAL_BOOK.id,TUTORIAL_BOOK.name,1,TUTORIAL_BOOK.grade);
     for(const item of SLIME_PUDDING.materials)givePlayerItem(item.id,item.name,item.amount);
     state.recipeGiftFrom=guest.id;
-    log(guest.name+'의 첫 방문 · 일반 레시피북과 슬라임 푸딩 재료를 받았다.','info',true);
+    log(guest.name+'의 첫 방문 · '+TUTORIAL_BOOK.name+'과 슬라임 푸딩 재료를 받았다.','info',true);
   }
   // A newly authored scene also reaches players who passed its milestone in an older version.
   const previous=countOf(state.seen[guest.name]),known=state.guestJournals[guest.id].known;
@@ -4552,7 +4554,7 @@ const WORLD={"phases":{"dawn":{"bg":"img/sky/dawn/bg.webp?h=bd87ecd8","top":"#10
 // ===== ASSET HASH START =====
 // tools/prep-assets.py 가 만든 값. 손으로 고치지 말고 도구를 다시 돌린다.
 const ASSET_HASH={"img/items/bone.webp":"229e396b","img/items/gravel.webp":"be6cafaa","img/items/leaf.webp":"2dc55012","img/items/leather.webp":"83e3d5c2","img/items/pebble.webp":"bb421cfb","img/items/rope.webp":"d5efab0c","img/items/slime-jelly.webp":"b143caac","img/items/twig.webp":"90b243ce","img/guestbook/catalog/anonymous-guest.webp":"5697e2fe","img/guestbook/catalog/bag.webp":"5ce37547","img/guestbook/catalog/chest.webp":"82af622d","img/guestbook/catalog/mushroom-soup.webp":"9d455d96","img/guestbook/catalog/oakleaf-potion.webp":"5baa3213","img/guestbook/catalog/wooden-cookbook.webp":"bd7a9b3b","img/tutorial/bag-items.webp":"c3bcd972","img/tutorial/bathing.webp":"cdc91759","img/tutorial/guest-cards.webp":"0db8839f","img/tutorial/item-sale.webp":"d454b4b7","img/tutorial/merchant-level.webp":"3f2b55f7","img/tutorial/merchant-loot.webp":"37206ff0","img/tutorial/merchant-shelf.webp":"fdba49d0","img/tutorial/merchant-visit.webp":"119f0df1","img/tutorial/return-gift.webp":"7e9337f1","img/tutorial/spring-hours.webp":"d473d2b6","img/tutorial/walking.webp":"78d61a86","img/restaurant/order-tickets/chill.webp":"48a30df4","img/restaurant/order-tickets/coin.webp":"ba502254","img/restaurant/order-tickets/cookbook.webp":"cf108762","img/restaurant/order-tickets/crate.webp":"3e7a6121","img/restaurant/order-tickets/flip.webp":"afcb85ec","img/restaurant/order-tickets/frame.webp":"18f30c34","img/restaurant/order-tickets/header.webp":"9d32e7ee","img/restaurant/order-tickets/lock.webp":"1ac7faff","img/restaurant/order-tickets/panel-wood.webp":"67f85474","img/restaurant/order-tickets/restaurant-lv1.webp":"def92d42","img/restaurant/order-tickets/restaurant-lv2-preview.webp":"98a3a91c","img/restaurant/order-tickets/shelf-frame.webp":"815c8ce7","img/restaurant/order-tickets/shelf-plate.webp":"b5f3e466","img/restaurant/order-tickets/shelf-wood.webp":"819897cb","img/restaurant/order-tickets/slime-pudding.webp":"bc7a50eb","img/restaurant/order-tickets/stir.webp":"98c30fe7","img/restaurant/order-tickets/upgrade.webp":"297a80b2"};
-const BUILD='5c3bc2b505ce';
+const BUILD='9891f7463120';
 // ===== ASSET HASH END =====
 // Every picture and font address carries a fingerprint of the file, so a changed file is fetched
 // at once and an unchanged one stays cached. Addresses written in this file are stamped by the tool;
@@ -6651,7 +6653,7 @@ function presentGameEvents(celebrateInn=false){
     const giver=GUESTS.find(g=>g.id===state.recipeGiftFrom);
     const ingredients=SLIME_PUDDING.materials.map(item=>item.name+' '+item.amount+'개').join(' · ');
     openSystemDialog(giver.name+'의 첫 방문','<div class="recipe-gift">'+bookPortrait(giver,giver.name)
-      +'<div><p><strong>일반 레시피북 1권</strong></p><p>'+ingredients+'</p></div></div>'
+      +'<div><p><strong>'+esc(TUTORIAL_BOOK.name)+' 1권</strong></p><p>'+ingredients+'</p></div></div>'
       +'<p>가방에서 책을 펼치면 슬라임 푸딩 만드는 법을 배워요.</p><p>세계지도에 애니모을이 표시됐어요.</p>');
   }
   else if(state.dodoringLetter==='unread')showDodoringLetter();
