@@ -14,7 +14,7 @@ const game = new Function('Math', logic + `
   return { storePreparedDish, learnedRecipes, dishSalesReport, recentDishSales, diningPortions, grantDevGold, setQuickWork, MERCHANT, MERCHANT_LEVELS, roomRate, roomCap, merchantLevel, merchantGoods, merchantSchedule, stockMerchant, buyMerchantBundle, GUESTS, GUEST_ADVENTURES, GUEST_ADVENTURE_RULES, GUEST_VISIT_RANK_WEIGHTS, GUEST_LEVEL_COSTS, INN_SERVICES, LODGING_SERVICE, HOT_SPRING, startHotSpringConstruction, formatTripReport, ATLAS_PLACES, visibleAtlasPlaces,
     checkIn, spawnGuest, extraServiceChance, serviceMood, completeGuestIntroduction, startGuestTrip, occupiedRooms, upgradeInn, startBoardConstruction, startRestaurantConstruction, DODORING_CARD_CUES, BAMI_CUES, HAEBA_CUES, PURU_CUES, DOR_CUES, giveDorMaterials, finishGuestDebut, settleAwayTime, resumeAwayBacklog, advance, formatElapsedTime, formatTripTime, activitiesFor, stayActivityAt,
     nextAffinityNotice, promoteAffinity, dismissAffinityNotice, GUEST_AFFINITY, GIFT_GRADE_WEIGHTS, GUEST_RARITIES, chooseTripGift, givePlayerItem, completeAffinityEvent, discoverPreference, updateGuestGrowth, finishDodoringEvolution,
-    unreadEntry, markRead, acknowledgeGuestNotice, visitBill, ITEM_CATALOG, RECIPE_CATALOG, startCooking,
+    unreadEntry, markRead, readTutorialRecipeBook, acknowledgeGuestNotice, visitBill, ITEM_CATALOG, RECIPE_CATALOG, startCooking,
     classifyReturns() { queueReadyReturns(state); },
     start() { state = newState(); return state; },
     load(raw) { state = parseSave(raw); return state; }
@@ -29,7 +29,8 @@ const jinuk = game.GUESTS.find(g => g.id === 'jinuk');
 const bosong = game.GUESTS.find(g => g.id === 'bosong');
 const yeoul = game.GUESTS.find(g => g.id === 'yeoul');
 const beoseo = game.GUESTS.find(g => g.id === 'beoseo');
-const initialGuestStats = { dodoring: 1, bami: 1, haeba: 1, puru: 1, dor: 1, namuna: 1, jinuk: 1, bosong: 1, yeoul: 1, beoseo: 1 };
+const chamusae = game.GUESTS.find(g => g.id === 'chamusae');
+const initialGuestStats = { dodoring: 1, bami: 1, haeba: 1, puru: 1, dor: 1, namuna: 1, jinuk: 1, bosong: 1, yeoul: 1, beoseo: 1, chamusae: 1 };
 assert.deepEqual([jinuk.number, jinuk.name, jinuk.village], [7, '지눅', '네이처 마을']);
 assert.equal(jinuk.adventureRank, 'F');
 assert.deepEqual(jinuk.likes, ['service:hot-spring']);
@@ -556,31 +557,37 @@ assert.equal(draws, 0);
   assert.equal(inn.restaurantLevel,2);
   game.RECIPE_CATALOG.pop();
 }
-// A first meeting reveals the visitor's hometown, including after loading the save.
+// Chamusae's first admission reveals the north village and gives one tutorial book.
 {
-  const village=puru.village,rank=puru.adventureRank;
-  puru.village='검사용 마을';puru.adventureRank='E';
-  game.ATLAS_PLACES.push({id:'first-visit-test',name:puru.village});
+  assert.deepEqual([chamusae.number,chamusae.adventureRank,chamusae.village],[11,'E','애니모을']);
+  const place=game.ATLAS_PLACES.find(p=>p.name===chamusae.village);
+  assert.ok(place.y<game.ATLAS_PLACES.find(p=>p.id==='nature').y);
   let inn=finishedOpening(4);
-  firstRoom(puru);
-  assert.ok(!inn.discovered.includes(puru.id));assert.deepEqual(game.learnedRecipes(inn),[]);
+  for(const guest of game.GUESTS.filter(g=>g!==chamusae))prepareReturn(inn,guest,8*hour);
+  inn.dodoringLetter='read';inn.guestWorld.merchantGuide='read';
+  const visible=()=>game.visibleAtlasPlaces(inn).includes(place);
+  firstRoom(chamusae);
+  assert.ok(!inn.discovered.includes(chamusae.id)&&!visible());
   inn.inn=5;
-  assert.ok(!game.visibleAtlasPlaces(inn).some(p=>p.name===puru.village));
-  firstRoom(puru);
-  assert.equal(inn.guestWorld.items['recipe-slime-pudding'],1);
-  assert.equal(inn.recipeGiftFrom,puru.id);
+  assert.ok(!visible());
+  assert.equal(game.readTutorialRecipeBook(),false);
+  game.givePlayerItem('leaf','나뭇잎',3);
+  firstRoom(chamusae);
+  assert.ok(visible());assert.equal(inn.recipeGiftFrom,chamusae.id);
+  assert.deepEqual(inn.guestWorld.items,{'tutorial-recipe-book':1,'slime-jelly':1,leaf:5,twig:2});
   inn=game.load(JSON.stringify(inn));
+  assert.equal(inn.recipeGiftFrom,chamusae.id);assert.deepEqual(game.learnedRecipes(inn),[]);
+  assert.ok(visible());assert.ok(game.readTutorialRecipeBook());
+  assert.equal(game.readTutorialRecipeBook(),false);
+  assert.equal(inn.guestWorld.items['recipe-slime-pudding'],1);
   assert.equal(game.learnedRecipes(inn)[0].id,'slime-pudding');
   assert.ok(game.unreadEntry(inn,'recipes','slime-pudding'));
-  const nextRank=yeoul.adventureRank;yeoul.adventureRank='E';
-  inn.recipeGiftFrom='';firstRoom(yeoul);
-  assert.ok(inn.seen[yeoul.name]);
-  assert.equal(inn.guestWorld.items['recipe-slime-pudding'],1);assert.equal(inn.recipeGiftFrom,'');
-  yeoul.adventureRank=nextRank;
-  assert.ok(game.visibleAtlasPlaces(inn).some(p=>p.name===puru.village));
+  inn.recipeGiftFrom='';inn.guests=[];
+  prepareReturn(inn,chamusae);
+  assert.ok(game.checkIn(chamusae,game.LODGING_SERVICE));
   inn=game.load(JSON.stringify(inn));
-  assert.ok(game.visibleAtlasPlaces(inn).some(p=>p.name===puru.village));
-  game.ATLAS_PLACES.pop();puru.village=village;puru.adventureRank=rank;
+  assert.deepEqual(inn.guestWorld.items,{'recipe-slime-pudding':1,'slime-jelly':1,leaf:5,twig:2});
+  assert.equal(inn.recipeGiftFrom,'');assert.ok(visible());
 }
 
 // Gangdam uses calendar visits and never takes a guest slot or earns guest experience.

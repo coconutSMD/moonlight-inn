@@ -362,7 +362,7 @@ def check(browser, url):
     owned = page.get_by_title("도도링의 유물 · 2성")
     expect(owned.locator(".relic-art img")).to_be_visible()
     expect(owned.get_by_role("img", name="유물 2성")).to_have_text("★★☆")
-    undiscovered = ["바미", "해바", "푸루", "도르", "나무나", "지눅", "보송", "여울", "버서"]
+    undiscovered = ["바미", "해바", "푸루", "도르", "나무나", "지눅", "보송", "여울", "버서", "차무새"]
     expect(page.locator(".relic-unfound")).to_have_text(["?"] * len(undiscovered))
     assert all(name not in page.locator(".relic-collection").inner_html() for name in undiscovered)
     page.reload()
