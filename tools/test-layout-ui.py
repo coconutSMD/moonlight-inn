@@ -1409,6 +1409,39 @@ def check_hot_spring(browser, url):
     ctx.close()
 
 
+def check_inn_center(browser, url):
+    ctx = browser.new_context(reduced_motion="reduce")
+    ctx.route("https://**/*", lambda route: route.abort())
+    page = ctx.new_page()
+    for level in range(1, 6):
+        open_fixture_storage(page, url + "dev/")
+        page.evaluate("""level => {
+            const ids=['dodoring','bami','haeba','puru','dor','namuna','jinuk','bosong','yeoul','beoseo'];
+            localStorage.setItem('moonlight-inn-v1',JSON.stringify({
+                v:1,innkeeper:'솔잎',inn:level,boardBuilt:level>=2,hotSpringLevel:level>=4?2:level===3?1:0,
+                restaurantBuilt:level>=5,merchant:{firstVisitAt:Date.now()-300000},heroes:{},parties:[],
+                guests:[],openingCue:'',dodoringLetter:'read',nextGuest:1e12,lastSeen:Date.now(),
+                discovered:ids,guestWorld:{introduced:ids,merchantGuide:'read',guestbookGuide:'read',preferenceGuide:'read'}
+            }));
+        }""", level)
+        page.goto(url + "dev/?t=12:00")
+        for w,h in [(1000,750),(1280,800),(844,390),(390,844),(320,568)]:
+            page.set_viewport_size({"width":w,"height":h})
+            page.wait_for_function("""() => {
+                const box=document.querySelector('#world .inn').getBoundingClientRect();
+                return box.width>0 && Math.abs(box.left+box.width/2-innerWidth/2)<0.5;
+            }""")
+            if level >= 4:
+                expect(page.locator('.merchant-leaves')).to_be_visible()
+            visible=page.locator('.merchant-leaves:visible, .world-site:visible, #world .inn')
+            spans=visible.evaluate_all("""els=>els.map(el=>{
+                const r=el.getBoundingClientRect();return [r.left,r.right];
+            }).sort((a,b)=>a[0]-b[0])""")
+            assert spans[0][0]>=0 and spans[-1][1]<=w+0.1,(level,w,spans)
+            assert all(a[1]<=b[0]+0.1 for a,b in zip(spans,spans[1:])),(level,w,spans)
+    ctx.close()
+
+
 def check_market_targets(page):
     shop = page.get_by_role("dialog", name="방랑 상인 상점")
     board = page.get_by_role("dialog", name="마을 게시판")
@@ -1605,6 +1638,7 @@ if __name__ == "__main__":
         check_dodoring_evolution(browser, url)
         check_visit_bills(browser, url)
         check_first_guest_timing(browser, url)
+        check_inn_center(browser, url)
         check_merchant(browser, url)
         browser.close()
         server.shutdown()

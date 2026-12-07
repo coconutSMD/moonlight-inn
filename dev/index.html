@@ -197,6 +197,8 @@ textarea{
 #world .merchant-actor[hidden]{display:none}
 #world .merchant-actor:disabled{pointer-events:none;opacity:1}
 .merchant-leaves{position:absolute;left:50%;bottom:96%;display:none;align-items:center;justify-content:center;gap:4px;width:var(--timer-width);padding:3px 4px;border:1px solid #a18461;border-radius:3px;background:#3c2b20ee;color:#ffedc8;box-shadow:0 1px 2px #31221655;transform:translateX(-50%) scale(var(--timer-scale));transform-origin:bottom center;font:500 10.5px/1.2 Paperlogy,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+.merchant-actor[data-compact-clock] .merchant-leaves{white-space:normal;line-height:1.05;padding:2px;text-align:center}
+.merchant-actor[data-compact-clock] .merchant-leaves svg{display:none}
 .merchant-leaves svg{width:12px;height:12px;flex:none}
 .merchant-actor[data-phase="open"]:enabled .merchant-leaves{display:inline-flex}
 @media(prefers-reduced-motion:no-preference){
@@ -3908,7 +3910,7 @@ const WORLD={"phases":{"dawn":{"bg":"img/sky/dawn/bg.webp?h=bd87ecd8","top":"#10
 // ===== ASSET HASH START =====
 // tools/prep-assets.py 가 만든 값. 손으로 고치지 말고 도구를 다시 돌린다.
 const ASSET_HASH={"img/items/bone.webp":"229e396b","img/items/gravel.webp":"be6cafaa","img/items/leaf.webp":"2dc55012","img/items/leather.webp":"83e3d5c2","img/items/pebble.webp":"bb421cfb","img/items/rope.webp":"d5efab0c","img/items/twig.webp":"90b243ce","img/guestbook/catalog/anonymous-guest.webp":"5697e2fe","img/guestbook/catalog/bag.webp":"5ce37547","img/guestbook/catalog/chest.webp":"82af622d","img/guestbook/catalog/mushroom-soup.webp":"9d455d96","img/guestbook/catalog/oakleaf-potion.webp":"5baa3213","img/guestbook/catalog/wooden-cookbook.webp":"bd7a9b3b","img/tutorial/bag-items.webp":"c3bcd972","img/tutorial/bathing.webp":"cdc91759","img/tutorial/guest-cards.webp":"0db8839f","img/tutorial/item-sale.webp":"d454b4b7","img/tutorial/merchant-level.webp":"3f2b55f7","img/tutorial/merchant-loot.webp":"37206ff0","img/tutorial/merchant-shelf.webp":"fdba49d0","img/tutorial/merchant-visit.webp":"119f0df1","img/tutorial/return-gift.webp":"7e9337f1","img/tutorial/spring-hours.webp":"d473d2b6","img/tutorial/walking.webp":"78d61a86"};
-const BUILD='c409c4a0dfcf';
+const BUILD='16c0a77dcbe4';
 // ===== ASSET HASH END =====
 // Every picture and font address carries a fingerprint of the file, so a changed file is fetched
 // at once and an unchanged one stays cached. Addresses written in this file are stamped by the tool;
@@ -4041,6 +4043,8 @@ const MOOD_MIN_GAP_MS=60000,MOOD_MAX_GAP_MS=120000,MOOD_VISIBLE_MS=3000;
 const ambientMoods=new WeakMap();
 const INN_BASE=608;          // world y of the inn art's bottom edge; the tent's own ground-contact line (y 246 in its frame) lands at 598, inside the turf
 const BOARD_WIDTH=144,BOARD_SITE_WIDTH=184,BOARD_GAP=18;
+// At 208 world pixels the stool seat is about 25px above its feet; Gangdam stands 98px tall.
+const RESTAURANT_WIDTH=208;
 const SPRING_GAP=24;
 function springWidth(){return state.hotSpringLevel===2?320:192;}
 const MERCHANT_TIMER_WIDTH=84,MERCHANT_TAP_GAP=16; // Screen pixels, including on phones.
@@ -4110,14 +4114,13 @@ function buildWorld(){
     '<span class="spring-basin"><img src="'+WORLD.hotSpring.src+'" alt=""></span>','spring-countdown');
   spring.style.setProperty('--spring-flow','url('+WORLD.hotSpring.level2.sheet+')');
   const {site:restaurant,sign:restaurantSign}=makeWorldSite('restaurant','restaurant','<span class="restaurant-art" aria-hidden="true"></span>','restaurant-countdown');
-  restaurant.style.setProperty('--restaurant-width',WORLD.restaurant.w+'px');
+  restaurant.style.setProperty('--restaurant-width',RESTAURANT_WIDTH+'px');
   restaurant.style.setProperty('--restaurant-day','url('+WORLD.restaurant.day+')');
   restaurant.style.setProperty('--restaurant-moon','url('+WORLD.restaurant.moon+')');
   const merchant=mk('button','world-guest merchant-actor','--size:'+GUEST_WALK_SIZE+'px');
   merchant.type='button';merchant.hidden=true;merchant.dataset.act='merchant-shop';
   merchant.setAttribute('aria-haspopup','dialog');merchant.setAttribute('aria-label','방랑 상인 강담의 상점');
   merchant.setAttribute('aria-describedby','merchant-leaves');
-  merchant.style.setProperty('--timer-width',MERCHANT_TIMER_WIDTH+'px');
   const departure=mk('span','merchant-leaves');
   departure.id='merchant-leaves';departure.setAttribute('role','timer');
   departure.innerHTML=ICO.clock+'<span></span>';
@@ -4304,31 +4307,40 @@ function placeCamera(animate){
   const registerTop=vh-$('#tabs').offsetHeight-registerHeight;
   const availableWorld=registerTop-top-8;
   if(!openingGuest&&availableWorld>0)s=Math.min(s,availableWorld/(a.h+WORLD.soilTop-590));
-  const inset=hasMerchant?Math.min(16,vw*.08):vw*.08;
   const hasRestaurant=level>=ANNEX_LEVEL;
-  const gap=hasRestaurant?Math.min(MERCHANT_TAP_GAP,vw*.022):MERCHANT_TAP_GAP;
-  if(hasRestaurant){
-    // Fit all five plots, including the touch targets and the merchant's fixed-width clock.
-    const fits=scale=>Math.max(44,WORLD.restaurant.w*scale)+Math.max(MERCHANT_TIMER_WIDTH,GUEST_WALK_SIZE*scale)
-      +Math.max(44,BOARD_SITE_WIDTH*scale)+a.w*scale+Math.max(44,bathWidth*scale)+SPRING_GAP*scale+3*gap<=vw-2*inset;
-    if(!fits(s)){
-      let lo=0,hi=s;
-      for(let i=0;i<16;i++){const mid=(lo+hi)/2;if(fits(mid))lo=mid;else hi=mid;}
-      s=lo;
-    }
-  }else if(hasMerchant){
-    // Fit the merchant, board, and inn in that order, including fixed-size touch targets and gaps.
-    const usable=vw-2*inset-2*MERCHANT_TAP_GAP,buildings=a.w+rightExtra;
-    const spaceWithTimer=usable-MERCHANT_TIMER_WIDTH;
-    s=Math.min(s,usable/(buildings+BOARD_SITE_WIDTH+GUEST_WALK_SIZE),
-      spaceWithTimer/(buildings+BOARD_SITE_WIDTH),(spaceWithTimer-44)/buildings);
+  const compactClock=hasMerchant&&vw<=540;
+  const clockWidth=compactClock?44:MERCHANT_TIMER_WIDTH;
+  W.merchant.toggleAttribute('data-compact-clock',compactClock);
+  W.merchant.style.setProperty('--timer-width',clockWidth+'px');
+  const inset=compactClock?4:hasMerchant?16:vw*.08;
+  const gap=hasRestaurant?Math.max(2,Math.min(MERCHANT_TAP_GAP,(vw-300)/12)):compactClock?13:MERCHANT_TAP_GAP;
+  // Measure each side independently. The longer side sets the zoom, never the inn's position.
+  function plotAt(scale){
+    const halfInn=a.w*scale/2;
+    const boardHalf=Math.max(44,BOARD_SITE_WIDTH*scale)/2;
+    const merchantWidth=Math.max(clockWidth,GUEST_WALK_SIZE*scale);
+    const restaurantWidth=Math.max(44,RESTAURANT_WIDTH*scale);
+    const boardDistance=halfInn+(hasMerchant?gap+boardHalf:(BOARD_GAP+BOARD_WIDTH/2)*scale);
+    const merchantDistance=boardDistance+boardHalf+gap+merchantWidth/2;
+    const restaurantDistance=merchantDistance+merchantWidth/2+gap+restaurantWidth/2;
+    const left=hasRestaurant?restaurantDistance+restaurantWidth/2:hasMerchant?merchantDistance+merchantWidth/2:
+      hasBoardSite?boardDistance+boardHalf:halfInn;
+    const springHalf=Math.max(44,bathWidth*scale)/2;
+    const springDistance=halfInn+SPRING_GAP*scale+springHalf;
+    return {span:Math.max(left,hasSpring?springDistance+springHalf:halfInn),boardDistance,merchantDistance,restaurantDistance,springDistance};
   }
-  const merchantWidth=Math.max(MERCHANT_TIMER_WIDTH,GUEST_WALK_SIZE*s);
-  const boardHalf=Math.max(BOARD_SITE_WIDTH*s,44)/2;
-  const boardOffset=a.w/2+(hasMerchant?(gap+boardHalf)/s:BOARD_GAP+BOARD_WIDTH/2);
+  const limit=vw/2-inset;
+  if(plotAt(s).span>limit){
+    let lo=0,hi=s;
+    for(let i=0;i<18;i++){
+      const mid=(lo+hi)/2;
+      if(plotAt(mid).span<=limit)lo=mid;else hi=mid;
+    }
+    s=Math.max(lo,0.001);
+  }
+  const plot=plotAt(s);
+  const boardOffset=plot.boardDistance/s,springOffset=plot.springDistance/s;
   updateSites();
-  const springHalf=hasRestaurant?Math.max(bathWidth/2,22/s):bathWidth/2;
-  const springOffset=a.w/2+SPRING_GAP+springHalf;
   if(hasBoardSite){
     W.board.style.left=(640-boardOffset)+'px';
     W.board.style.setProperty('--world-touch',(44/s)+'px');
@@ -4339,15 +4351,12 @@ function placeCamera(animate){
     W.spring.style.left=W.springX+'px';
     W.spring.style.setProperty('--world-touch',(44/s)+'px');
   }
-  W.merchantX=640-boardOffset-(boardHalf+gap+merchantWidth/2)/s;
-  const restaurantWidth=hasRestaurant?Math.max(44,WORLD.restaurant.w*s):0;
+  W.merchantX=640-plot.merchantDistance/s;
   if(hasRestaurant){
-    W.restaurant.style.left=(W.merchantX-(merchantWidth/2+gap+restaurantWidth/2)/s)+'px';
+    W.restaurant.style.left=(640-plot.restaurantDistance/s)+'px';
     W.restaurant.style.setProperty('--world-touch',(44/s)+'px');
   }
-  const leftSpan=hasMerchant?(640-W.merchantX)*s+merchantWidth/2+(hasRestaurant?gap+restaurantWidth:0):(a.w/2+leftExtra)*s;
-  let entranceX=hasBoardSite?Math.max(vw/2,inset+leftSpan):vw/2;
-  if(hasSpring)entranceX=Math.min(entranceX,vw-inset-(springOffset+springHalf)*s);
+  const entranceX=vw/2;
   const groundY=openingGuest?0.60*vh:Math.min(0.60*vh,Math.max(top+8+a.h*s,registerTop-(WORLD.soilTop-590)*s));
   const ty=groundY-590*s;
   const tx=entranceX-640*s;
