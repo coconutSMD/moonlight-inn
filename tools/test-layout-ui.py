@@ -1436,8 +1436,9 @@ def check_hot_spring(browser, url):
             const box = sel => document.querySelector(sel).getBoundingClientRect();
             const b=box('.village-board'), i=box('.inn'), s=box('.hot-spring'), g=box('.spring-basin .guest-sprite');
             const pool=box('.spring-basin'), rippleY=g.top+g.height*179/256;
+            const scale=box('.cam').height/800, guestWidth=64*74/98*scale;
             return b.x>=0 && b.right<i.x+i.width/2 && i.x+i.width/2<s.x && s.right<=innerWidth+1
-                && Math.abs(g.width-pool.width/3)<1 && Math.abs(rippleY-(pool.top+pool.height*168/256))<1
+                && Math.abs(g.width-guestWidth)<1 && Math.abs(rippleY-(pool.top+pool.height*168/256))<1
                 && g.left>=s.left && g.right<=s.right+1 && document.body.scrollWidth<=innerWidth;
         }""")
     page.reload()

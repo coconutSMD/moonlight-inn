@@ -173,7 +173,8 @@ textarea{
 /* The dining frame starts at (160,80) on the 320×256 stall. The left seat is 94px over. */
 .restaurant-art .dining-motion[data-seat]{left:50%;top:31.25%;width:50%;transform:none}
 .restaurant-art .dining-motion[data-seat="dish-left"]{left:20.625%}
-.dining-motion .mood-bubble{left:55%}
+.dining-motion .guest-sprite{transform:scale(var(--guest-scale,1));transform-origin:55% 76.875%}
+.dining-motion .mood-bubble{left:55%;bottom:calc(23.125% + (var(--mood-bottom) - 23.125%) * var(--guest-scale,1))}
 .restaurant-extra-seat{display:none;position:absolute;z-index:1;left:37.8125%;top:59.375%;width:20.3125%;height:37.5%;background:var(--seat-day) center/100% 100% no-repeat;image-rendering:pixelated}
 .restaurant-extra-seat::after{content:"";position:absolute;inset:0;background:var(--seat-moon) center/100% 100% no-repeat;opacity:var(--moonlight,0)}
 .restaurant-art:has([data-seat="dish-left"]) .restaurant-extra-seat{display:block}
@@ -185,9 +186,8 @@ textarea{
 .spring-basin{display:none;position:relative;width:var(--spring-width);aspect-ratio:3/2;transform:translateY(12.5%);pointer-events:none}
 .hot-spring[data-stage="built"] .spring-basin,.hot-spring[data-stage="upgrading"] .spring-basin{display:block}
 #world .spring-basin>img{inset:0;width:100%;height:100%;filter:var(--guest-light)}
-/* In the 384×256 pool the water spans about 270px at (192,168). Display a 256px
-   guest frame at 128px and anchor its ripple line (y≈179) to that point. */
-.spring-basin .guest-service{left:50%;top:65.625%;width:calc(100% / 3);height:50%;transform:translate(-50%,-70%)}
+/* Place each scaled guest's ripple line at (192,168) in the 384×256 pool. */
+.spring-basin .guest-service{left:50%;top:65.625%;width:calc(64px * var(--guest-scale,1));height:auto;aspect-ratio:1;transform:translate(-50%,-70%)}
 /* The front step ends at row 136 of 160; align that edge with the bank floor. */
 .hot-spring[data-level="2"] .spring-basin{aspect-ratio:2;transform:translateY(15%)}
 .hot-spring[data-level="2"] .spring-basin>img{display:none}
@@ -197,7 +197,7 @@ textarea{
 }
 @keyframes spring-flow{from{background-position-y:0%}to{background-position-y:100%}}
 /* Seat ripples are at (214,192) and (426,192) in the 640×320 basin. */
-.hot-spring[data-level="2"] .guest-service{left:33.4375%;top:60%;width:20%;height:40%;transform:translate(-50%,-67.1875%)}
+.hot-spring[data-level="2"] .guest-service{left:33.4375%;top:60%;transform:translate(-50%,-67.1875%)}
 .hot-spring[data-level="2"] .guest-service[data-seat="2"]{left:66.5625%}
 .world-guest{position:absolute;width:var(--size);height:var(--size);transform:translate(-50%,var(--ground-offset,-93.75%));pointer-events:none}
 .guest-sprite{display:block;width:100%;height:100%;background-repeat:no-repeat;image-rendering:pixelated}
@@ -1408,7 +1408,8 @@ body.in-guest-debut .board-site::before,body.in-guest-debut .board-site::after{a
 #skip-confirm .sheet{width:min(100%,400px)}
 #skip-confirm #skip-confirm-title{padding-block:5px;font-size:clamp(23px,3vw,28px)}
 .opening-actor{position:absolute;top:var(--actor-floor);left:var(--actor-x);
-  width:var(--actor-size);height:var(--actor-size);transform:translate(-50%,var(--ground-offset,-93.75%));
+  width:calc(var(--actor-size) * var(--guest-scale,1));height:calc(var(--actor-size) * var(--guest-scale,1));
+  transform:translate(-50%,var(--ground-offset,-93.75%));
   pointer-events:none}
 .opening-actor .guest-sprite{filter:var(--actor-light)}
 .opening-actor i{display:block;width:100%;height:100%;background-size:400% 100%;image-rendering:pixelated}
@@ -4536,7 +4537,7 @@ const WORLD={"phases":{"dawn":{"bg":"img/sky/dawn/bg.webp?h=bd87ecd8","top":"#10
 // ===== ASSET HASH START =====
 // tools/prep-assets.py 가 만든 값. 손으로 고치지 말고 도구를 다시 돌린다.
 const ASSET_HASH={"img/items/bone.webp":"229e396b","img/items/gravel.webp":"be6cafaa","img/items/leaf.webp":"2dc55012","img/items/leather.webp":"83e3d5c2","img/items/pebble.webp":"bb421cfb","img/items/rope.webp":"d5efab0c","img/items/slime-jelly.webp":"b143caac","img/items/twig.webp":"90b243ce","img/guestbook/catalog/anonymous-guest.webp":"5697e2fe","img/guestbook/catalog/bag.webp":"5ce37547","img/guestbook/catalog/chest.webp":"82af622d","img/guestbook/catalog/mushroom-soup.webp":"9d455d96","img/guestbook/catalog/oakleaf-potion.webp":"5baa3213","img/guestbook/catalog/wooden-cookbook.webp":"bd7a9b3b","img/tutorial/bag-items.webp":"c3bcd972","img/tutorial/bathing.webp":"cdc91759","img/tutorial/guest-cards.webp":"0db8839f","img/tutorial/item-sale.webp":"d454b4b7","img/tutorial/merchant-level.webp":"3f2b55f7","img/tutorial/merchant-loot.webp":"37206ff0","img/tutorial/merchant-shelf.webp":"fdba49d0","img/tutorial/merchant-visit.webp":"119f0df1","img/tutorial/return-gift.webp":"7e9337f1","img/tutorial/spring-hours.webp":"d473d2b6","img/tutorial/walking.webp":"78d61a86","img/restaurant/order-tickets/chill.webp":"48a30df4","img/restaurant/order-tickets/coin.webp":"ba502254","img/restaurant/order-tickets/cookbook.webp":"cf108762","img/restaurant/order-tickets/crate.webp":"3e7a6121","img/restaurant/order-tickets/flip.webp":"afcb85ec","img/restaurant/order-tickets/frame.webp":"18f30c34","img/restaurant/order-tickets/header.webp":"9d32e7ee","img/restaurant/order-tickets/lock.webp":"1ac7faff","img/restaurant/order-tickets/panel-wood.webp":"67f85474","img/restaurant/order-tickets/restaurant-lv1.webp":"def92d42","img/restaurant/order-tickets/restaurant-lv2-preview.webp":"98a3a91c","img/restaurant/order-tickets/shelf-frame.webp":"815c8ce7","img/restaurant/order-tickets/shelf-plate.webp":"b5f3e466","img/restaurant/order-tickets/shelf-wood.webp":"819897cb","img/restaurant/order-tickets/slime-pudding.webp":"bc7a50eb","img/restaurant/order-tickets/stir.webp":"98c30fe7","img/restaurant/order-tickets/upgrade.webp":"297a80b2"};
-const BUILD='10c47d69fcc9';
+const BUILD='d88450ca9cd8';
 // ===== ASSET HASH END =====
 // Every picture and font address carries a fingerprint of the file, so a changed file is fetched
 // at once and an unchanged one stays cached. Addresses written in this file are stamped by the tool;
@@ -4662,6 +4663,16 @@ function heroSprite(id,tier){const d=HERO[id];return sprite(d.look,tier==null?ti
 // All positions are world pixels (the art's 1280x800 canvas, grass line y=590). #cam scales/moves them to the screen.
 const INN_ART={1:WORLD.tent,2:WORLD.tent2,3:WORLD.inn3,4:WORLD.inn4,5:WORLD.inn5};
 const GUEST_WALK_SIZE=112, WALK_CYCLE_MS=800;
+// Standing silhouette's longest edge [source pixels, target world pixels].
+// Use the same scale for every pose of that form, preserving the original proportions.
+const GUEST_WORLD_SIZE={
+  'dodoring-2':[224,92],namuna:[216,86],dor:[224,80],jinuk:[186,74],haeba:[224,74],
+  bami:[224,68],dodoring:[224,68],puru:[218,68],bosong:[204,60]
+};
+function worldGuestScale(artKey){
+  const size=GUEST_WORLD_SIZE[artKey];
+  return size?size[1]*256/(size[0]*GUEST_WALK_SIZE):1;
+}
 const MOOD_SHEET={src:'img/guests/mood-bubbles.webp?h=4fcf2fcd',columns:3,frames:6};
 const MOOD_FRAMES={'미소':0,'기쁨':1,'무표정':2,'놀람':3,'시큰둥함':4,'불만':5};
 const AMBIENT_MOODS=['미소','무표정','놀람','시큰둥함'];
@@ -4672,7 +4683,8 @@ const BOARD_WIDTH=144,BOARD_SITE_WIDTH=184,BOARD_GAP=18;
 // At 208 world pixels the stool seat is about 25px above its feet; Gangdam stands 98px tall.
 const RESTAURANT_WIDTH=208;
 const SPRING_GAP=24;
-function springWidth(){return state.hotSpringLevel===2?320:192;}
+// Both banks and the restaurant have about 193px of visible width.
+function springWidth(){return state.hotSpringLevel===2?206:208;}
 const MERCHANT_TIMER_WIDTH=84,MERCHANT_TAP_GAP=16; // Screen pixels, including on phones.
 const PEAK_Y=180;           // world y of the sun/moon at the top of their arc (keeps them below the top bar)
 const XMIN=0,XMAX=1280;     // east (rise) and west (set) x of the arc
@@ -6813,8 +6825,9 @@ function clearWorldGuests(){
   for(const view of serviceGuests.values())view.actor.remove();
   serviceGuests.clear();
 }
-function createWorldGuest(className,characterId,parent=W.cam){
-  const actor=mk('span','world-guest '+className,'--size:'+GUEST_WALK_SIZE+'px');
+function createWorldGuest(className,characterId,artKey,parent=W.cam){
+  const scale=worldGuestScale(artKey);
+  const actor=mk('span','world-guest '+className,'--size:'+(GUEST_WALK_SIZE*scale)+'px;--guest-scale:'+scale);
   actor.dataset.character=characterId;
   const sprite=mk('span','guest-sprite'),bubble=mk('span','mood-bubble');
   bubble.setAttribute('role','img');bubble.hidden=true;
@@ -6847,7 +6860,8 @@ function updateWorldGuests(){
       const diningPose=dining&&(WORLD.restaurant.guests[artKey]||WORLD.restaurant.guests[stay.characterId]);
       const pose=bathing?(WORLD.hotSpring.guests[artKey]||WORLD.hotSpring.guests[stay.characterId]):diningPose||art?.idle;
       if(!seat||!pose)continue;
-      view={...createWorldGuest('guest-service',stay.characterId,dining?W.restaurant.querySelector('.restaurant-art'):bathing?W.basin:W.cam),seat,serviceId:service.id,artKey};
+      const parent=dining?W.restaurant.querySelector('.restaurant-art'):bathing?W.basin:W.cam;
+      view={...createWorldGuest('guest-service',stay.characterId,artKey,parent),seat,serviceId:service.id,artKey};
       view.actor.dataset.service=service.id;
       if(diningPose){
         view.actor.classList.add('dining-motion');
@@ -6870,7 +6884,7 @@ function playGuestWalks(events=[]){
   const now=openingGuest?guestWalkPausedAt:performance.now();
   for(const {stay,entering,greeting,gift} of events){
     const {characterId}=stay,dir=entering?'left':'right';
-    const art=WORLD.guests[guestArtKey(characterId)];
+    const artKey=guestArtKey(characterId),art=WORLD.guests[artKey];
     const stride=art?.sideWalk?.[dir]?art.sideWalk:art?.walk;
     if(!stride?.[dir])continue;
     const turn=entering?art.arrive:art.depart;
@@ -6885,7 +6899,7 @@ function playGuestWalks(events=[]){
       if(other.characterId===characterId)start=Math.max(start,other.start+other.walkMs+other.greetingMs+other.turnMs);
       else if(other.entering===entering)start=Math.max(start,other.start+1.5*WALK_CYCLE_MS);
     }
-    const view=createWorldGuest('guest-walk',characterId);
+    const view=createWorldGuest('guest-walk',characterId,artKey);
     view.actor.dataset[entering?'arriving':'departing']=stay.id;
     view.actor.style.top=(INN_BASE-6)+'px';view.actor.hidden=true;
     for(const sheet of [stride,turn])if(sheet?.[dir]){const image=new Image();image.src=sheet[dir];}
@@ -7454,7 +7468,10 @@ function setOpeningCue(index){
   cancelAnimationFrame(openingFrame);
   openingIndex=index;cueElapsed=0;openingLast=null;
   const cue=openingCues[index],el=$('#opening'),speech=el.querySelector('.opening-speech');
-  if(openingEvolution)openingArt=WORLD.guests[guestArtKey('dodoring',cue.form||1)];
+  const form=openingEvolution?cue.form||1:state.openingCue?1:state.evolution[openingGuest];
+  const artKey=guestArtKey(openingGuest,form),actor=el.querySelector('.opening-actor');
+  openingArt=WORLD.guests[artKey];
+  actor.style.setProperty('--guest-scale',worldGuestScale(artKey));
   setGuestMood(el.querySelector('.mood-bubble'),el.querySelector('.opening-name').textContent,cue.text||cue.walk?null:cue.mood);
   const handoff=el.querySelector('.opening-handoff');
   handoff.hidden=!cue.handoff;
@@ -7487,7 +7504,7 @@ function setOpeningCue(index){
   }
   cueDuration=cue.walk?walkCycles*WALK_CYCLE_MS:cue.ms||0;
   el.querySelector('.opening-start').hidden=!waiting;
-  el.querySelector('.opening-actor').hidden=waiting;
+  actor.hidden=waiting;
   speech.hidden=!cue.text;
   el.querySelector('.opening-line').textContent=cue.text||'';
   if(cue.text){
