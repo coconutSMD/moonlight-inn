@@ -11,7 +11,7 @@
 - 새 캐릭터를 만들 때는 제작 양식을 `docs/캐릭터/캐릭터이름.md`로 복사한다. 기존 파일이 있으면 그 파일에 결정한 설정을 이어 적는다. [캐릭터 제작 체크리스트](docs/캐릭터/제작-체크리스트.md)
 
 ## 절대 규칙
-- 게임 코드는 `dev/index.html` 한 파일. 공개판(루트 `index.html`, `img/`, `fonts/`)은 `python -I tools/make-public.py`로 개발판을 복사해 만들고 손으로 고치지 않는다. 두 판의 차이는 `const EDITION` 한 줄(공개판 뉴스·버전, 건너뛰기 버튼 없음, `?t=` 없음, 개업 전 기록 새로 시작)과 제목뿐이다.
+- 게임 코드는 `dev/index.html` 한 파일. `python -I tools/make-public.py`가 공개판 파일을 만들 때 판 이름과 제목을 바꾸고 개발판 전용 구간과 그림을 제외한다. 공개판의 루트 `index.html`, `img/`, `fonts/`는 손으로 고치지 않는다.
 - 게임 코드는 한 파일. 빌드 도구·외부 스크립트·서비스 워커 추가 금지(업데이트가 새로고침으로 바로 적용되어야 함).
 - 저장 키 `moonlight-inn-v1`과 저장 구조(`state.v === 1`)를 바꾸지 않는다. 새 저장 필드는 `normalize()`에서 기본값을 채운다. `SAVE_SEASON`을 올리면 공개판 기록이 모두 처음부터 시작되므로 사용자 허락 없이 바꾸지 않는다.
 - `// ===== LOGIC START =====` ~ `LOGIC END` 구역에는 `document`, `window`를 쓰지 않는다(Node에서 시험함).
@@ -34,7 +34,7 @@
 - `python -I tools/make-public.py` → 공개판을 개발판에 맞춘다(배포 전에는 `--check`로 같은지 확인)
 - `node tools/sim.js --check` → `문법 OK` (공개판 파일 검사)
 - `node tools/sim.js 8` → 8시간 풍경 확인
-- `node tools/test-world.js` → `world OK` (공개판 뉴스 세 개 이하 검사 포함)
+- `node tools/test-world.js` → `world OK` (공개판 뉴스 형식과 개발판 전용 기능 제외 검사 포함)
 - `node tools/test-dev-guests.js` → 개발판 손님 규칙 검사 통과
 - 그림을 건드렸으면 `python -I tools/prep-art.py --check art` → 재료 검사 통과
 - 화면을 바꿨으면 `python -m http.server 8765`로 열어 1000x750, 1280x800, 844x390, 390x844에서 가로 스크롤 없음 확인. 주소 뒤 `?t=18:10`은 그 시각 하늘, `?t=fast`는 하루를 24분에.
@@ -42,7 +42,7 @@
 
 ## 배포 (사용자가 올려 달라고 할 때만)
 1. `dev/index.html`에서 바꾼 판의 버전과 뉴스를 올린다.
-   - 공개판 `PUBLIC_VERSION`·`PUBLIC_NEWS`: 개업이 1.0, 올릴 때마다 1.1, 1.2…. 뉴스는 최근 세 개만 남기고 오래된 기사는 지운다. `python -I tools/make-public.py`를 다시 돌린다.
+   - 공개판 `PUBLIC_VERSION`·`PUBLIC_NEWS`: 개업이 1.0, 올릴 때마다 1.1, 1.2…. 뉴스 첫 줄에 배포 버전 / 날짜 / 시간(한국 시간)을 표시하고 그 아래에 항목별 제목과 본문을 둔다. 이전 공개판 기사에도 같은 형식을 쓴다. `python -I tools/make-public.py`를 다시 돌린다.
    - 공개판을 올리면 개발판 `DEV_VERSION`은 1.0으로 돌아간다(그 공개판과 같은 게임에서 다시 시작). 다음 공개판에는 개발판 1.0부터 마지막 버전까지의 내용이 들어간다.
    - 개발판 `DEV_VERSION`·`DEV_NEWS`: 작은 수정 1.0→1.1, 큰 변화 →2.0.
 2. `CLAUDE.md`의 '버전 관리'에서 해당 판 줄에 한 줄 추가.

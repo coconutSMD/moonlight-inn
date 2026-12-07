@@ -1,13 +1,13 @@
 # 사용법: python -I tools/make-public.py          (개발판으로 공개판을 만든다)
 #        python -I tools/make-public.py --check  (공개판이 지금 개발판과 같은지 검사만 한다)
 #
-# 공개판은 개발판 dev/index.html을 그대로 복사하고 세 곳만 바꾼다.
+# 공개판은 개발판 dev/index.html에서 판 이름과 제목을 바꾸고 개발판 전용 구간을 뺀다.
 #   1. const EDITION='dev' → 'public'  (공개판 뉴스·버전, 건너뛰기 없음, 시각 고정 주소 없음, 개업 전 기록 새로 시작)
 #   2. 화면 제목과 아이폰 홈 화면 이름의 '모량여관 개발판' → '모량여관'
-# 그림 dev/img/ 와 글꼴 dev/fonts/ 는 루트 img/, fonts/ 로 똑같이 옮긴다(루트에만 있던 파일은 지운다).
+# 공개 허용 그림과 글꼴만 루트 img/, fonts/ 로 옮긴다.
 # 새 버전 표시 dev/version.json 도 루트로 옮긴다. 먼저 tools/prep-assets.py 가 최신이어야 한다.
 # 루트 manifest.webmanifest 와 아이콘은 공개판 것을 그대로 둔다.
-import sys, shutil, filecmp, importlib.util
+import sys, shutil, filecmp, importlib.util, json, re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -20,6 +20,38 @@ SWAPS = [
 ]
 FOLDERS = ['img', 'fonts']
 FILES = ['version.json']
+DEV_ONLY_ART = {
+    Path('guests/chamusae'),
+    Path('hot-spring/soak-chamusae.webp'),
+    Path('restaurant/dining/chamusae.webp'),
+}
+DEV_START = '/* DEV_ONLY_START */'
+DEV_END = '/* DEV_ONLY_END */'
+
+
+def strip_dev_code(html):
+    kept = []
+    in_dev = False
+    for line in html.splitlines(keepends=True):
+        marker = line.strip()
+        if marker == DEV_START and not in_dev:
+            in_dev = True
+        elif marker == DEV_END and in_dev:
+            in_dev = False
+        elif marker in (DEV_START, DEV_END):
+            sys.exit('개발판 전용 구간의 시작과 끝을 확인하세요.')
+        elif not in_dev:
+            kept.append(line)
+    if in_dev:
+        sys.exit('개발판 전용 구간이 끝나지 않았어요.')
+    return ''.join(kept)
+
+
+def exclude_dev_guest(match):
+    world = json.loads(match[1])
+    for guests in (world['guests'], world['hotSpring']['guests'], world['restaurant']['guests']):
+        guests.pop('chamusae', None)
+    return 'const WORLD=' + json.dumps(world, ensure_ascii=False, separators=(',', ':')) + ';'
 
 
 def assets_ready():
@@ -31,7 +63,10 @@ def assets_ready():
 
 
 def public_page():
-    html = (DEV / 'index.html').read_bytes().decode('utf-8')
+    html = strip_dev_code((DEV / 'index.html').read_bytes().decode('utf-8'))
+    html, count = re.subn(r'^const WORLD=(.*);$', exclude_dev_guest, html, flags=re.M)
+    if count != 1:
+        sys.exit('공개판에서 풍경 자료를 찾지 못했어요.')
     for old, new in SWAPS:
         if html.count(old) != 1:
             sys.exit(f'개발판에서 바꿀 곳을 찾지 못했어요: {old}')
@@ -42,17 +77,20 @@ def public_page():
     return html
 
 
-def same_folder(a, b):
-    if not b.is_dir():
+def public_files(source, name):
+    files = {path.relative_to(source) for path in source.rglob('*') if path.is_file()}
+    if name == 'img':
+        files = {path for path in files if not DEV_ONLY_ART.intersection((path, *path.parents))}
+    return files
+
+
+def same_folder(name):
+    source, target = DEV / name, ROOT / name
+    if not source.is_dir() or not target.is_dir():
         return False
-    cmp = filecmp.dircmp(a, b)
-    if cmp.left_only or cmp.right_only or cmp.diff_files or cmp.funny_files:
-        return False
-    # dircmp compares by size and time; compare the bytes for the files it calls equal.
-    _, mismatch, errors = filecmp.cmpfiles(a, b, cmp.common_files, shallow=False)
-    if mismatch or errors:
-        return False
-    return all(same_folder(a / d, b / d) for d in cmp.common_dirs)
+    files = public_files(source, name)
+    installed = {path.relative_to(target) for path in target.rglob('*') if path.is_file()}
+    return files == installed and all(filecmp.cmp(source / path, target / path, shallow=False) for path in files)
 
 
 def check():
@@ -60,7 +98,7 @@ def check():
     stale = []
     if not page.exists() or page.read_bytes().decode('utf-8') != public_page():
         stale.append('index.html')
-    stale += [f'{name}/' for name in FOLDERS if not same_folder(DEV / name, ROOT / name)]
+    stale += [f'{name}/' for name in FOLDERS if not same_folder(name)]
     stale += [name for name in FILES if not (ROOT / name).exists() or (ROOT / name).read_bytes() != (DEV / name).read_bytes()]
     if stale:
         sys.exit('공개판이 개발판과 달라요: ' + ', '.join(stale) + ' → python -I tools/make-public.py')
@@ -70,10 +108,13 @@ def check():
 def build():
     (ROOT / 'index.html').write_bytes(public_page().encode('utf-8'))
     for name in FOLDERS:
-        target = ROOT / name
+        source, target = DEV / name, ROOT / name
         if target.exists():
             shutil.rmtree(target)
-        shutil.copytree(DEV / name, target)
+        for path in public_files(source, name):
+            destination = target / path
+            destination.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(source / path, destination)
     for name in FILES:
         shutil.copyfile(DEV / name, ROOT / name)
     total = sum(f.stat().st_size for name in FOLDERS for f in (ROOT / name).rglob('*') if f.is_file())

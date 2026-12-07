@@ -13,9 +13,9 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
 <!-- The first screen uses these three fonts; start them with the page instead of after the styles. -->
-<link rel="preload" href="fonts/Paperlogy-4Regular.woff2?h=a55d9b70" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="fonts/Paperlogy-5Medium.woff2?h=ed222dd8" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="fonts/heading.woff2?h=e6cf1748" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/Paperlogy-4Regular.woff2?h=d502433d" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/Paperlogy-5Medium.woff2?h=3f9b8c6e" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/heading.woff2?h=7880c512" as="font" type="font/woff2" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Jua&display=swap" rel="stylesheet">
@@ -111,11 +111,11 @@ textarea{
 #world .grass{background-position:0 0}
 #world .grass.gust{animation:gust 2.4s steps(24,jump-none) 1}
 @keyframes gust{from{background-position-y:0}to{background-position-y:var(--gend)}}
-@font-face{font-family:SignHeading;src:url(fonts/heading.woff2?h=e6cf1748) format('woff2');font-display:swap}
-@font-face{font-family:SignCountdown;src:url(fonts/countdown.woff2?h=0e992041) format('woff2');font-display:swap}
-@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-3Light.woff2?h=9dda5712) format('woff2');font-weight:300;font-display:swap}
-@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-4Regular.woff2?h=a55d9b70) format('woff2');font-weight:400;font-display:swap}
-@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-5Medium.woff2?h=ed222dd8) format('woff2');font-weight:500;font-display:swap}
+@font-face{font-family:SignHeading;src:url(fonts/heading.woff2?h=7880c512) format('woff2');font-display:swap}
+@font-face{font-family:SignCountdown;src:url(fonts/countdown.woff2?h=c9a15456) format('woff2');font-display:swap}
+@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-3Light.woff2?h=cb8eabfa) format('woff2');font-weight:300;font-display:swap}
+@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-4Regular.woff2?h=d502433d) format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-5Medium.woff2?h=3f9b8c6e) format('woff2');font-weight:500;font-display:swap}
 .build-sign{
   position:absolute;left:618px;top:607px;transform:translate(-50%,-100%);width:9.5em;aspect-ratio:264/167;
   background:url(img/build-sign.webp?h=6266943f) center/contain no-repeat;image-rendering:pixelated;pointer-events:none;
@@ -326,6 +326,7 @@ body.page #view .hcard,body.page #view .relic{background:#2a1d13}
 .lodging-header h2{font:clamp(17px,1.7vw,24px)/1.15 SignHeading,sans-serif}
 .settings-body{padding:clamp(14px,2.5vw,26px);min-height:0;overflow-y:auto;overscroll-behavior:contain}
 .settings-body>p,.system-copy{color:#eadac0;font:400 15px/1.6 Paperlogy,sans-serif}
+/* DEV_ONLY_START */
 .dev-controls{margin-bottom:18px;padding:12px 15px;border:1px solid #957149;background:#483326;color:#f4e6ca}
 .dev-controls h3{font:23px/1.2 SignHeading,sans-serif;color:#ffdb99;margin:0 0 6px}
 .dev-control{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:7px 16px;padding:8px 0}
@@ -337,6 +338,7 @@ body.page #view .hcard,body.page #view .relic{background:#2a1d13}
 .dev-switch i::after{content:"";display:block;width:14px;height:14px;border-radius:50%;background:#e1ceb0}
 .dev-switch[aria-checked=true] i{background:#55734b;border-color:#b2c594}
 .dev-switch[aria-checked=true] i::after{transform:translateX(14px);background:#fff1ce}
+/* DEV_ONLY_END */
 .backup-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(16px,2vw,24px);margin-block:16px 20px}
 .backup-field{display:grid;align-content:start;gap:8px}
 .backup-field label{font:22px/1.2 SignHeading,sans-serif;color:#ffe5b2}
@@ -614,11 +616,11 @@ button.back{width:100%;height:100%}
 .notice-paper{position:relative;min-height:0;overflow-y:auto;overscroll-behavior:contain;margin:16px;padding:clamp(15px,4vw,28px);background:#f1deab url(img/guestbook/paper.webp?h=b3a7c065) center/300px;color:#452d1b;border:1px solid #a68757;box-shadow:0 2px 5px #21140f;font:400 15px/1.65 Paperlogy,sans-serif;word-break:break-all}
 .notice-paper article+article{margin-top:14px;padding-top:14px;border-top:1px solid #bca076}
 .notice-paper h3{margin-bottom:5px;font:24px/1.3 SignHeading,sans-serif;color:#48321e}
-.notice-paper .news-meta{font:500 14px/1.4 Paperlogy,sans-serif;color:#7a5c3b}
-.notice-paper .news-headline{margin:2px 0 8px;font-size:30px;line-height:1.25;color:#3d2614;text-shadow:.5px 0 currentColor}
-.notice-paper .news-section{margin:16px 0 4px;font-size:22px}
-.news-notes{margin-top:10px;list-style:none;font-size:14px;color:#5d4630}
-.news-notes li::before{content:'* '}
+.notice-paper .news-meta{font:650 15px/1.4 Paperlogy,sans-serif;color:#65472d;word-break:keep-all}
+.notice-paper .news-section{margin:16px 0 4px;font:22px/1.35 SignHeading,sans-serif;color:#3d2614}
+.notice-paper .news-subtitle{margin:4px 0 2px;font:650 15px/1.5 Paperlogy,sans-serif}
+.news-notes{margin:4px 0 0;padding-inline-start:20px;list-style:disc}
+.news-notes li+li{margin-top:3px}
 #layer .sheet:has(.merchant-shop){width:min(100%,980px,calc(173dvh - 38px));max-width:none;border:0;border-radius:0;background:none;box-shadow:none}
 .merchant-shop{container-type:inline-size;font-family:Paperlogy,sans-serif;image-rendering:pixelated}
 .merchant-counter{position:relative;min-height:max(62px,11.4cqi);display:flex;align-items:flex-end;padding:0 max(48px,7.2%) 1% 24%}
@@ -1908,8 +1910,10 @@ body.in-guest-debut .board-site::before,body.in-guest-debut .board-site::after{a
   .mk .veil{padding:4px 12px}
   .mk .dish-photo,.mk .dish-photo img{height:105px}
 }
+/* DEV_ONLY_START */
 .recipe-gift{display:flex;align-items:center;justify-content:center;gap:16px}
 .recipe-gift img{width:70px;height:70px;object-fit:contain;image-rendering:pixelated}
+/* DEV_ONLY_END */
 .bag-board .book-cover{container-type:inline-size}
 .bag-board .catalog-album{
   --bag-rows:5;--bag-cell:max(44px,calc((100cqi - 2px - 2 * var(--inset) - 7 * var(--cell-gap)) / 8));
@@ -2006,12 +2010,12 @@ body.in-guest-debut .board-site::before,body.in-guest-debut .board-site::after{a
 'use strict';
 // ===== LOGIC START =====
 const KEY='moonlight-inn-v1', MAX_OFF=8*3600*1000;
-// 판 이름. tools/make-public.py가 공개판(루트 index.html)을 만들 때 이 줄만 'public'으로 바꾼다.
+// 판 이름. tools/make-public.py가 공개판을 만들 때 'public'으로 바꾼다.
 const EDITION='dev';
 const PUBLIC=EDITION==='public';
 // 공개판은 개업이 1.0이고 올릴 때마다 1.1, 1.2…로 오른다. 개발판은 공개판을 올릴 때마다 1.0으로 돌아가
 // 그 공개판과 같은 게임에서 다시 시작하고, 다음 공개판에는 개발판 1.0부터 마지막 버전까지의 내용이 들어간다.
-const PUBLIC_VERSION='1.1.1',DEV_VERSION='1.6.2';
+const PUBLIC_VERSION='1.2',DEV_VERSION='1.0';
 // 개업 이후의 저장만 공개판에서 이어 한다. 올리면 공개판 진행 기록이 한 번 모두 새로 시작된다.
 const SAVE_SEASON=1;
 const RES=['gold','food','wood','herb','ore'];
@@ -2132,10 +2136,12 @@ const GUESTS=[
   stayActivities:[...STAY_ACTIVITIES,'찻잔 옆에 솔방울을 세워 숲길을 설명하는 중','창문 너머로 들리는 새소리를 흉내 내는 중','저녁밥 냄새를 따라 부엌 앞을 서성이는 중'],
   guide:{intro:'숲에서 만난 여행자를 여관 문 앞까지 데려다주는 숲길 안내인. 문틈으로 따뜻한 밥 냄새가 새어 나오면 버서도 하룻밤 묵어 간다.',unlock:'여관 4레벨부터 찾아오는 버서를 만난다.'},
   firstVisitWhen:s=>s.inn>=4,firstVisitUsesFacility:true,lodging:{level:4,weight:1,tier:0,food:0}},
+ /* DEV_ONLY_START */
  {id:'chamusae',number:11,name:'차무새',village:'애니모을',occupation:'모험가',adventureRank:'E',
   guide:{intro:'네이처 마을 북쪽의 애니모을에서 온 모험가.',unlock:'여관 5레벨에 찾아오는 차무새를 만난다.'},
   firstVisitWhen:s=>s.inn>=ANNEX_LEVEL,joinsQueueOnUnlock:true,firstVisitUsesFacility:true,
   lodging:{level:5,weight:1,tier:0,food:0}}
+ /* DEV_ONLY_END */
 ];
 // Reveal boundaries use the supplied atlas's 900 × 450 layout coordinates.
 // Follow the western tree line from north to south, then close along the eastern map edge.
@@ -2159,8 +2165,10 @@ const ATLAS_PLACES=[
    area:'M548 229 Q552 221 559 225 Q559 218 568 218 Q573 211 579 215 Q585 204 592 211 Q601 205 605 213 Q616 209 616 219 Q626 220 620 228 Q632 235 620 241 Q626 250 615 253 Q612 263 603 257 Q595 267 588 258 Q583 263 575 257 Q564 264 560 254 Q549 259 550 249 Q541 249 545 240 Q537 234 548 229 Z'},
   {id:'nature',name:'네이처 마을',x:512,y:247,initial:true,
    area:'M436 277 Q444 280 448 273 Q455 274 454 266 Q463 265 460 257 Q468 253 462 249 Q466 244 464 236 Q458 232 465 226 Q461 221 468 217 Q468 206 479 208 Q482 198 490 205 Q498 207 502 199 Q500 193 507 194 Q515 191 519 202 Q527 205 534 199 Q538 198 543 206 Q549 208 545 216 Q557 216 554 223 Q562 223 563 232 Q574 233 569 241 Q561 239 558 246 Q550 247 552 256 Q543 258 547 266 Q540 269 541 277 Q532 278 535 286 Q528 289 533 296 Q537 307 526 305 Q523 314 514 308 Q509 317 502 308 Q496 310 495 301 Q488 304 486 297 Q478 292 474 300 Q466 301 464 294 Q457 295 456 286 Q449 286 446 282 Q440 286 436 277 Z'},
+  /* DEV_ONLY_START */
   {id:'animoeul',name:'애니모을',x:496,y:158,
    area:'M423 177 Q432 166 431 152 Q443 151 447 137 Q450 131 461 129 Q469 124 473 115 Q483 115 493 120 Q505 124 515 120 Q526 114 534 128 Q543 132 545 146 Q541 153 551 157 Q562 162 559 172 Q546 178 553 190 Q548 201 539 197 Q528 191 521 198 Q513 202 506 193 Q494 194 487 190 Q476 197 468 190 Q456 188 449 193 Q439 186 430 188 Z'}
+  /* DEV_ONLY_END */
 ];
 function visibleAtlasPlaces(s){
   return ATLAS_PLACES.filter(p=>p.initial||s.guestWorld.unlocks.includes('country:'+p.id)
@@ -2196,8 +2204,10 @@ const BONE={id:'bone',name:'뼈다귀'};
 const GRAVEL={id:'gravel',name:'자갈돌'};
 const ROPE={id:'rope',name:'밧줄'};
 const SLIME_JELLY={id:'slime-jelly',name:'슬라임 젤리',source:'E등급 모험 보상'};
+/* DEV_ONLY_START */
 const TUTORIAL_BOOK={id:'tutorial-recipe-book',name:'요리 레시피북',kind:'recipe-book',grade:'일반',
   description:'차무새가 선물한 첫 요리책. 사용하면 조리법을 배운다.'};
+/* DEV_ONLY_END */
 const SLIME_PUDDING={
   id:'slime-pudding',name:'슬라임 푸딩',recipeItem:'recipe-slime-pudding',grade:'일반',category:'간식',price:200,gold:100,ms:30*60000,
   materials:[{...SLIME_JELLY,amount:1},{...LEAF,amount:2},{...TWIG,amount:2}],
@@ -2214,7 +2224,9 @@ const ITEM_CATALOG=new Map([
   {...GRAVEL,grade:'일반',description:'길에 난 구멍을 메우는 모험에서 얻을 수 있는 작은 돌.'},
   {...ROPE,grade:'일반',description:'식당을 2레벨로 올릴 때 두 개가 필요한 밧줄.'},
   {...SLIME_JELLY,grade:'일반',description:'E등급 모험에서 얻는 젤리. 슬라임 푸딩 한 개를 만들 때 하나가 필요하다.'},
+  /* DEV_ONLY_START */
   TUTORIAL_BOOK,
+  /* DEV_ONLY_END */
   ...[...GUEST_RARITIES].map(grade=>({
     id:'recipe-book:'+grade,name:grade+' 레시피북',kind:'recipe-book',grade,
     description:'같은 등급의 레시피 중 아직 배우지 않은 조리법 하나를 얻는다.'
@@ -2228,11 +2240,16 @@ const PORTIONS_PER_PLATE=999;
 function ownsRecipe(s,recipe){return countOf(s.guestWorld.items[recipe.recipeItem])>0;}
 function learnedRecipes(s){return RECIPE_CATALOG.filter(recipe=>ownsRecipe(s,recipe));}
 function recipeBookChoices(s,book){
-  const recipes=book.id===TUTORIAL_BOOK.id?[SLIME_PUDDING]:RECIPE_CATALOG;
+  let recipes=RECIPE_CATALOG;
+  /* DEV_ONLY_START */
+  if(book.id===TUTORIAL_BOOK.id)recipes=[SLIME_PUDDING];
+  /* DEV_ONLY_END */
   return recipes.filter(recipe=>recipe.grade===book.grade&&!ownsRecipe(s,recipe));
 }
-// 업데이트 뉴스는 최신 기사가 맨 위. 공개판은 최근 세 개만 남기고 오래된 기사는 지운다.
+// 업데이트 뉴스는 최신 기사가 맨 위.
+/* DEV_ONLY_START */
 const DEV_NEWS=[
+  {v:'1.0',id:'dev-p1.2-v1.0',title:'공개판 1.2 업데이트',body:['공개판 1.2 배포에 맞춰 개발판 버전을 1.0부터 다시 시작해요.']},
   {v:'1.6.2',id:'dev-p1.1.1-v1.6.2',title:'요리 레시피북',body:['차무새가 선물한 책의 이름이 선물 안내, 가방, 상세 창에서 모두 요리 레시피북으로 표시돼요. 이미 받은 책에도 적용돼요.']},
   {v:'1.6.1',id:'dev-p1.1.1-v1.6.1',title:'레시피북 이름 수정',body:['레시피북 상세 창에 가방에 표시된 이름이 그대로 나와요.']},
   {v:'1.6',id:'dev-p1.1.1-v1.6',title:'조리 완료 화면과 여관 관리',body:[
@@ -2319,19 +2336,32 @@ const DEV_NEWS=[
   {v:'2.12',title:'가방과 모험 기록',body:[
     '가방에서 아이템 수량을 확인할 수 있어요. 손님이 돌아오면 도감에 모험지와 보상이 남아요.']}
 ];
+/* DEV_ONLY_END */
 const PUBLIC_NEWS=[
-  {v:'1.1.1',date:'2026.12.07',time:'00:29',title:'시스템 개선'},
+  {v:'1.2',date:'2026.12.08',time:'00:36',sections:[
+    {title:'새로운 모험가가 왔습니다!',subtitle:'새로운 모험가 2명이 등록되었습니다.',body:['새로운 모험가가 여관에 들릴지도 모르겠군요!']},
+    {title:'여관 최대 레벨 상향',subtitle:'여관 5레벨이 해금되었습니다',notes:['여관 5레벨로 업그레이드하여 새로운 시설과 모험가들을 만나보세요!']},
+    {title:'시스템 개선 및 버그 수정',notes:[
+      '이제 손님들의 걸음걸이가 맞춰졌습니다. 더 이상 경보로 여관을 뛰어다니지 않습니다.',
+      '이제 가방에서 아이템 정보를 볼 수 있습니다.',
+      '여관 객실보다 더 많은 모험가가 찾아오던 버그를 수정했습니다. 이제 더 이상 모험가들이 싸울 일은 없겠네요.',
+      '모험가들의 크기를 조정했습니다.']}]},
+  {v:'1.1.1',date:'2026.12.07',time:'00:29',sections:[{title:'시스템 개선'}]},
   {v:'1.1',date:'2026.12.06',time:'23:20',sections:[
     {title:'새로운 모험가가 발견되었습니다!',body:['새로운 모험가 3명이 추가되었습니다.']},
     {title:'더 친절한 도감',body:['도감 튜토리얼과 도감 정보를 개편했습니다.']},
     {title:'이제 더 많은 돈을 쓸어가세요!',body:['오프라인 보상의 최대치가 6시간에서 8시간으로 증가했습니다.']},
-    {title:'그래픽 개선',body:['재화 이미지 개선','업그레이드 UI 개선','손님 현황 UI 개선']},
+    {title:'그래픽 개선',notes:['재화 이미지 개선','업그레이드 UI 개선','손님 현황 UI 개선']},
     {title:'설정 위치가 바뀌었습니다',body:['설정은 오른쪽 위 업데이트 뉴스 옆에서 열 수 있습니다.']}]},
-  {v:'1.0.1',date:'2026.12.06',time:'02:32',title:'이제 여관 주인의 이름이 필요합니다',body:[
-    '이제는 여관 주인이 되기 위해서 서명해줘야 합니다!'],notes:[
-    '각 플레이어는 시작 전 이름을 정해야 합니다.']}
+  {v:'1.0.1',date:'2026.12.06',time:'02:32',sections:[
+    {title:'이제 여관 주인의 이름이 필요합니다',subtitle:'이제는 여관 주인이 되기 위해서 서명해줘야 합니다!',notes:[
+      '각 플레이어는 시작 전 이름을 정해야 합니다.']}]}
 ];
-const NEWS=PUBLIC?PUBLIC_NEWS.slice(0,3):DEV_NEWS;
+const NEWS=
+  /* DEV_ONLY_START */
+  !PUBLIC?DEV_NEWS:
+  /* DEV_ONLY_END */
+  PUBLIC_NEWS;
 const LATEST_NEWS=NEWS[0].id||NEWS[0].v;
 function itemName(id,recordedName){return recordedName||ITEM_CATALOG.get(id)?.name||RES_N[id]||id;}
 function fAdventure(id,name,rarity,loot){
@@ -2601,7 +2631,16 @@ HEROES.forEach(h=>HERO[h.id]=h);ZONES.forEach(z=>ZONE[z.id]=z);RELICS.forEach(r=
 
 let state=null, SILENT=false;
 const QUICK_WAIT_MS=5000;
-function workDuration(ms,s=state){return s?.quickTimers&&ms>0?QUICK_WAIT_MS:ms;}
+function workDuration(ms,s=state){
+  /* DEV_ONLY_START */
+  if(s?.quickTimers&&ms>0)return QUICK_WAIT_MS;
+  /* DEV_ONLY_END */
+  return ms;
+}
+function normalWorkRemaining(left,base){
+  const shortened=Math.min(base,QUICK_WAIT_MS);
+  return Math.max(1,Math.round(Math.min(left,shortened)*base/shortened));
+}
 const rnd=(a,b)=>a+Math.random()*(b-a);
 const ri=(a,b)=>Math.floor(a+Math.random()*(b-a+1));
 const pick=a=>a[Math.floor(Math.random()*a.length)];
@@ -2629,8 +2668,11 @@ function normalizeGuestLevels(saved,maxLevel=Number.MAX_SAFE_INTEGER){
   }));
 }
 function newState(){
-  const s={v:1,t:0,quickTimers:false,quickWorkBase:{},gold:0,food:20,wood:12,herb:0,ore:0,inn:1,buildEnd:0,boardBuilt:false,boardBuildEnd:0,
-    restaurantBuilt:false,restaurantBuildEnd:0,restaurantLevel:0,recipeGiftFrom:'',preparedDishes:{},dishSales:[],cookingRecipe:'',cookingEnd:0,hotSpringLevel:0,hotSpringBuildEnd:0,buildNotices:[],awayReceipt:null,awayBacklog:awayBacklogFrom(),gangdamCue:'',merchant:merchantFrom(),
+  const s={v:1,t:0,gold:0,food:20,wood:12,herb:0,ore:0,inn:1,buildEnd:0,boardBuilt:false,boardBuildEnd:0,
+    /* DEV_ONLY_START */
+    quickTimers:false,quickWorkBase:{},recipeGiftFrom:'',
+    /* DEV_ONLY_END */
+    restaurantBuilt:false,restaurantBuildEnd:0,restaurantLevel:0,preparedDishes:{},dishSales:[],cookingRecipe:'',cookingEnd:0,hotSpringLevel:0,hotSpringBuildEnd:0,buildNotices:[],awayReceipt:null,awayBacklog:awayBacklogFrom(),gangdamCue:'',merchant:merchantFrom(),
     heroes:{},discovered:[],openingCue:'scenery',bamiCue:'',haebaCue:'',puruCue:'',dorCue:'',dorMaterialsGiven:false,newGuestNotice:'',dodoringLetter:'',upgradeGuide:'',
     guestLevels:normalizeGuestLevels(),affinity:normalizeGuestLevels(),evolution:normalizeGuestLevels(),dodoringEvolutionCue:'',
     guestJournals:guestJournalsFrom(),guestWorld:guestWorldFrom({readNews:LATEST_NEWS}),affinityNotices:[],
@@ -2898,7 +2940,11 @@ function guestWorldFrom(saved){
   const nameEntries=names&&typeof names==='object'&&!Array.isArray(names)?Object.entries(names):[];
   const itemNames=Object.fromEntries(nameEntries.filter(([id,name])=>
     id&&!(id in Object.prototype)&&typeof name==='string'&&name.trim()));
-  if(Object.hasOwn(itemNames,TUTORIAL_BOOK.id))itemNames[TUTORIAL_BOOK.id]=TUTORIAL_BOOK.name;
+  // Developer backups can contain a gift that is unavailable in this edition.
+  if(PUBLIC){delete items['tutorial-recipe-book'];delete itemNames['tutorial-recipe-book'];}
+  /* DEV_ONLY_START */
+  else if(Object.hasOwn(itemNames,TUTORIAL_BOOK.id))itemNames[TUTORIAL_BOOK.id]=TUTORIAL_BOOK.name;
+  /* DEV_ONLY_END */
   const itemGrades=Object.fromEntries(Object.keys(items).map(id=>[id,previousItemGrade(saved||{},id)]).filter(([,grade])=>grade));
   const relics={};
   for(const {id} of GUESTS){
@@ -3198,12 +3244,14 @@ function guestAffinityEvent(guest,hearts){
   if(event&&(event.cues?.length||event.title||event.line||event.mood||event.item?.id||event.companion||event.staffRequest))return event;
 }
 function recordGuestVisit(guest){
+  /* DEV_ONLY_START */
   if(guest.id==='chamusae'&&!state.seen[guest.name]){
     givePlayerItem(TUTORIAL_BOOK.id,TUTORIAL_BOOK.name,1,TUTORIAL_BOOK.grade);
     for(const item of SLIME_PUDDING.materials)givePlayerItem(item.id,item.name,item.amount);
     state.recipeGiftFrom=guest.id;
     log(guest.name+'의 첫 방문 · '+TUTORIAL_BOOK.name+'과 슬라임 푸딩 재료를 받았다.','info',true);
   }
+  /* DEV_ONLY_END */
   // A newly authored scene also reaches players who passed its milestone in an older version.
   const previous=countOf(state.seen[guest.name]),known=state.guestJournals[guest.id].known;
   for(let hearts=2;hearts<=state.affinity[guest.id];hearts++){
@@ -3988,7 +4036,9 @@ function finishDueWork(s,now){
   const due=WORK_TIMERS.filter(([,field])=>s[field]>0&&s[field]<=now);
   due.sort((a,b)=>s[a[1]]-s[b[1]]);
   for(const [job,field] of due){
+    /* DEV_ONLY_START */
     delete s.quickWorkBase[field];
+    /* DEV_ONLY_END */
     if(job==='cooking')s.cookingEnd=0;
     else finishBuilding(s,job);
   }
@@ -4203,7 +4253,9 @@ function restoreStays(s){
 }
 function normalize(s){
   s.season=SAVE_SEASON;
+  /* DEV_ONLY_START */
   s.quickTimers=s.quickTimers===true;
+  /* DEV_ONLY_END */
   s.innkeeper=innkeeperName(s.innkeeper);
   const savedUnread=s.guestWorld?.unread,savedCatalog=s.guestWorld?.readCatalog;
   s.dorMaterialsGiven=s.dorMaterialsGiven===true;
@@ -4217,7 +4269,10 @@ function normalize(s){
   const oldOpeningComplete=!Object.hasOwn(s.guestWorld||{},'introduced')&&s.discovered.includes('dodoring')&&
     (s.openingCue===''||(s.openingCue==null&&s.seen?.['도도링']>0));
   s.guestWorld=guestWorldFrom(s.guestWorld);
-  if(s.recipeGiftFrom!=='chamusae'||!s.guestWorld.introduced.includes('chamusae'))s.recipeGiftFrom='';
+  if(PUBLIC)delete s.recipeGiftFrom;
+  /* DEV_ONLY_START */
+  else if(s.recipeGiftFrom!=='chamusae'||!s.guestWorld.introduced.includes('chamusae'))s.recipeGiftFrom='';
+  /* DEV_ONLY_END */
   if(!s.guestWorld.preferenceGuide&&GUESTS.some(g=>s.guestJournals[g.id].known.some(key=>definedPreference(g,key)!=='neutral'))){
     s.guestWorld.preferenceGuide='discovery';
   }
@@ -4258,15 +4313,7 @@ function normalize(s){
   const nextSpring=SPRING_LEVELS[s.hotSpringLevel+1];
   s.hotSpringBuildEnd=nextSpring&&s.inn>=nextSpring.inn&&Number.isFinite(s.hotSpringBuildEnd)&&s.hotSpringBuildEnd>0
     ?Math.min(s.hotSpringBuildEnd,s.t+workDuration(nextSpring.ms,s)):0;
-  const savedBase=s.quickWorkBase;
-  s.quickWorkBase={};
-  if(s.quickTimers){
-    for(const [,field,duration] of WORK_TIMERS){
-      const base=Math.min(countOf(savedBase?.[field]),duration(s)||0);
-      if(base&&s[field]>s.t)s.quickWorkBase[field]=base;
-    }
-    if(PUBLIC)setQuickWork(false,s);
-  }
+  restoreWorkTimers(s);
   s.buildNotices=savedKeys(s.buildNotices).filter(key=>{
     if(key==='restaurant')return s.restaurantBuilt;
     if(key==='restaurant:2')return s.restaurantLevel>=2;
@@ -4354,6 +4401,33 @@ function exportCode(seenAt=state.lastSeen){
   const backup={...state,lastSeen:seenAt};
   return btoa(unescape(encodeURIComponent(JSON.stringify(backup))));
 }
+function restoreWorkTimers(s){
+  const savedBase=s.quickWorkBase;
+  if(PUBLIC){
+    // Restore normal remaining times when importing an older developer backup.
+    if(s.quickTimers===true){
+      for(const [,field,duration] of WORK_TIMERS){
+        const normal=duration(s)||0,left=s[field]-s.t;
+        const base=Math.min(countOf(savedBase?.[field]),normal)||normal;
+        if(base&&left>0)s[field]=s.t+normalWorkRemaining(left,base);
+      }
+    }
+    delete s.quickTimers;
+    delete s.quickWorkBase;
+  }
+  /* DEV_ONLY_START */
+  else{
+    s.quickWorkBase={};
+    if(s.quickTimers){
+      for(const [,field,duration] of WORK_TIMERS){
+        const base=Math.min(countOf(savedBase?.[field]),duration(s)||0);
+        if(base&&s[field]>s.t)s.quickWorkBase[field]=base;
+      }
+    }
+  }
+  /* DEV_ONLY_END */
+}
+/* DEV_ONLY_START */
 function grantDevGold(){
   if(!PUBLIC)state.gold+=10000;
 }
@@ -4369,12 +4443,13 @@ function setQuickWork(enabled,s=state){
     }else{
       // Jobs started in quick mode (and older saves) use their full normal duration.
       const base=s.quickWorkBase[field]||duration(s);
-      if(base)s[field]=s.t+Math.max(1,Math.round(left*base/Math.min(base,QUICK_WAIT_MS)));
+      if(base)s[field]=s.t+normalWorkRemaining(left,base);
     }
   }
   if(!enabled)s.quickWorkBase={};
   s.quickTimers=enabled;
 }
+/* DEV_ONLY_END */
 function importCode(code){
   try{const json=decodeURIComponent(escape(atob(String(code).replace(/\s+/g,''))));const s=parseSave(json);if(!s)return false;state=s;ensureParties();return true;}catch(e){return false;}
 }
@@ -4554,7 +4629,7 @@ const WORLD={"phases":{"dawn":{"bg":"img/sky/dawn/bg.webp?h=bd87ecd8","top":"#10
 // ===== ASSET HASH START =====
 // tools/prep-assets.py 가 만든 값. 손으로 고치지 말고 도구를 다시 돌린다.
 const ASSET_HASH={"img/items/bone.webp":"229e396b","img/items/gravel.webp":"be6cafaa","img/items/leaf.webp":"2dc55012","img/items/leather.webp":"83e3d5c2","img/items/pebble.webp":"bb421cfb","img/items/rope.webp":"d5efab0c","img/items/slime-jelly.webp":"b143caac","img/items/twig.webp":"90b243ce","img/guestbook/catalog/anonymous-guest.webp":"5697e2fe","img/guestbook/catalog/bag.webp":"5ce37547","img/guestbook/catalog/chest.webp":"82af622d","img/guestbook/catalog/mushroom-soup.webp":"9d455d96","img/guestbook/catalog/oakleaf-potion.webp":"5baa3213","img/guestbook/catalog/wooden-cookbook.webp":"bd7a9b3b","img/tutorial/bag-items.webp":"c3bcd972","img/tutorial/bathing.webp":"cdc91759","img/tutorial/guest-cards.webp":"0db8839f","img/tutorial/item-sale.webp":"d454b4b7","img/tutorial/merchant-level.webp":"3f2b55f7","img/tutorial/merchant-loot.webp":"37206ff0","img/tutorial/merchant-shelf.webp":"fdba49d0","img/tutorial/merchant-visit.webp":"119f0df1","img/tutorial/return-gift.webp":"7e9337f1","img/tutorial/spring-hours.webp":"d473d2b6","img/tutorial/walking.webp":"78d61a86","img/restaurant/order-tickets/chill.webp":"48a30df4","img/restaurant/order-tickets/coin.webp":"ba502254","img/restaurant/order-tickets/cookbook.webp":"cf108762","img/restaurant/order-tickets/crate.webp":"3e7a6121","img/restaurant/order-tickets/flip.webp":"afcb85ec","img/restaurant/order-tickets/frame.webp":"18f30c34","img/restaurant/order-tickets/header.webp":"9d32e7ee","img/restaurant/order-tickets/lock.webp":"1ac7faff","img/restaurant/order-tickets/panel-wood.webp":"67f85474","img/restaurant/order-tickets/restaurant-lv1.webp":"def92d42","img/restaurant/order-tickets/restaurant-lv2-preview.webp":"98a3a91c","img/restaurant/order-tickets/shelf-frame.webp":"815c8ce7","img/restaurant/order-tickets/shelf-plate.webp":"b5f3e466","img/restaurant/order-tickets/shelf-wood.webp":"819897cb","img/restaurant/order-tickets/slime-pudding.webp":"bc7a50eb","img/restaurant/order-tickets/stir.webp":"98c30fe7","img/restaurant/order-tickets/upgrade.webp":"297a80b2"};
-const BUILD='9891f7463120';
+const BUILD='db926eb54441';
 // ===== ASSET HASH END =====
 // Every picture and font address carries a fingerprint of the file, so a changed file is fetched
 // at once and an unchanged one stays cached. Addresses written in this file are stamped by the tool;
@@ -5135,8 +5210,10 @@ function nextUnlocks(L,completed=false){
   });
   if(L===ANNEX_LEVEL)unlocks.push('식당'+construction,'식당 완공 후 요리 해금');
   if(L===RESTAURANT_LEVELS[2].inn)unlocks.push('식당 2레벨 업그레이드 '+(completed?'해금':'가능'));
-  if(newGuest||L===ANNEX_LEVEL)unlocks.push('새로운 손님 해금');
+  if(newGuest)unlocks.push('새로운 손님 해금');
+  /* DEV_ONLY_START */
   if(L===ANNEX_LEVEL)unlocks.push('E등급 손님 등장','새 지역 출신 손님을 만나면 지도에 출신지 표시');
+  /* DEV_ONLY_END */
   return unlocks;
 }
 function buildingStock(k){return RES.includes(k)?state[k]:countOf(state.guestWorld.items[k]);}
@@ -5481,7 +5558,10 @@ function refreshKitchen(){
     (kitchen.dialog==='recipe'&&recipe)||(kitchen.dialog==='upgrade'&&(!RESTAURANT_LEVELS[state.restaurantLevel+1]||state.restaurantBuildEnd)))kitchen.dialog='';
   const {view,category,dialog,id,days,metric}=kitchen;
   const stamp=JSON.stringify([view,category,dialog,id,days,metric,state.restaurantLevel,state.inn,state.restaurantBuildEnd,
-    catalogIds(state,'recipes'),state.preparedDishes,state.cookingRecipe,cooking,state.quickTimers,state.dishSales,firstSaleHour(Date.now()),dialog==='recipe'||dialog==='upgrade'?[state.gold,state.guestWorld.items]:null]);
+    /* DEV_ONLY_START */
+    state.quickTimers,
+    /* DEV_ONLY_END */
+    catalogIds(state,'recipes'),state.preparedDishes,state.cookingRecipe,cooking,state.dishSales,firstSaleHour(Date.now()),dialog==='recipe'||dialog==='upgrade'?[state.gold,state.guestWorld.items]:null]);
   if(stamp!==kitchen.stamp){
     const active=document.activeElement,last=active?.dataset;
     const main=root.querySelector('.work'),side=root.querySelector('.side'),veil=root.querySelector('.veil'),columns=root.querySelector('.columns');
@@ -5499,8 +5579,14 @@ function refreshKitchen(){
     kitchen.stamp=stamp;
   }
   if(cooking){
-    const left=Math.max(0,state.cookingEnd-state.t),base=state.quickWorkBase.cookingEnd||recipe.ms;
-    const normalLeft=state.quickTimers?left*base/Math.min(base,QUICK_WAIT_MS):left;
+    const left=Math.max(0,state.cookingEnd-state.t);
+    let normalLeft=left;
+    /* DEV_ONLY_START */
+    if(state.quickTimers){
+      const base=state.quickWorkBase.cookingEnd||recipe.ms;
+      normalLeft=left*base/Math.min(base,QUICK_WAIT_MS);
+    }
+    /* DEV_ONLY_END */
     for(const bar of root.querySelectorAll('progress'))bar.value=Math.max(0,1-normalLeft/recipe.ms);
     for(const clock of root.querySelectorAll('.timer-left'))clock.textContent=secs(left);
   }
@@ -5578,15 +5664,15 @@ function openHotSpring(){
   $('#layer .inn-close').focus({preventScroll:true});
 }
 function updateNewsPage(){
+  const paragraphs=lines=>(lines||[]).map(line=>'<p>'+esc(line)+'</p>').join('');
+  const bullets=notes=>notes?.length?'<ul class="news-notes">'+notes.map(line=>'<li>'+esc(line)+'</li>').join('')+'</ul>':'';
   return '<div class="notice-paper" role="region" aria-label="업데이트 내역" tabindex="0">'
     +NEWS.map(n=>'<article>'+(n.date
-      // Public articles: version, date and time, then a large headline.
-      ?'<p class="news-meta">v'+n.v+', '+n.date+', '+n.time+'</p>'+(n.title?'<h3 class="news-headline">'+n.title+'</h3>':'')
-      :'<h3>v'+n.v+' · '+n.title+'</h3>')
-      +(n.body||[]).map(p=>'<p>'+p+'</p>').join('')
-      // Sections are headlines with short lines under each; public articles may use several.
-      +(n.sections||[]).map(s=>'<h3 class="news-headline news-section">'+s.title+'</h3>'+s.body.map(p=>'<p>'+p+'</p>').join('')).join('')
-      +(n.notes?'<ul class="news-notes">'+n.notes.map(p=>'<li>'+p+'</li>').join('')+'</ul>':'')+'</article>').join('')+'</div>';
+      ?'<h3 class="news-meta">v'+esc(n.v)+' / '+esc(n.date)+' / '+esc(n.time)+'</h3>'
+      :'<h3>v'+esc(n.v)+' · '+esc(n.title)+'</h3>')
+      +paragraphs(n.body)+(n.sections||[]).map(s=>'<h4 class="news-section">&lt;'+esc(s.title)+'&gt;</h4>'
+        +(s.subtitle?'<h5 class="news-subtitle">'+esc(s.subtitle)+'</h5>':'')+paragraphs(s.body)+bullets(s.notes)).join('')
+      +bullets(n.notes)+'</article>').join('')+'</div>';
 }
 function worldMapPage(back,title,close){
   return '<header class="atlas-toolbar"><div class="atlas-heading">'+back+title+'</div><div class="atlas-actions">'
@@ -5870,9 +5956,13 @@ function openBagItem(button){
   if(tab!=='bag'||!countOf(state.guestWorld.items[id]))return;
   const {name,grade,description}=bagItemInfo(id);
   const item=ITEM_CATALOG.get(id);
-  const recipeBook=item?.kind==='recipe-book',tutorial=id===TUTORIAL_BOOK.id;
+  const recipeBook=item?.kind==='recipe-book';
+  let showOdds=recipeBook;
+  /* DEV_ONLY_START */
+  if(id===TUTORIAL_BOOK.id)showOdds=false;
+  /* DEV_ONLY_END */
   const choices=recipeBook?recipeBookChoices(state,item).length:0;
-  const odds=recipeBook&&!tutorial
+  const odds=showOdds
     ?'<span class="bag-book-odds"><small>획득 확률</small><b>개당 '+recipeBookOdds.format(choices?1/choices:0)+'</b></span>':'';
   const status=recipeBook&&!choices?'<span class="bag-book-odds">배울 수 있는 레시피가 없어요.</span>':'';
   const controls=recipeBook
@@ -5905,7 +5995,9 @@ const GUIDE_SECTIONS={
 const BOOKMARKS=[
   {id:'all',short:'전체',label:'전체 손님',icon:'book',color:'#845545'},
   {id:'forest',short:'네이처',label:'네이처 마을',icon:'leaf',color:'#526746'},
+  /* DEV_ONLY_START */
   {id:'animoeul',short:'애니모을',label:'애니모을',icon:'book',color:'#8a633a',hiddenUntilMet:true}
+  /* DEV_ONLY_END */
 ];
 let guideSection='',book=null;
 function bookGuests(mark=book.mark){
@@ -6234,13 +6326,19 @@ function viewLog(){
    +'<button type="button" class="register-button" data-act="settings" aria-haspopup="dialog">백업</button>';
 }
 function settingsFields(){
+  /* DEV_ONLY_START */
   const dev=PUBLIC?'':'<section class="dev-controls"><h3>개발판 도구</h3>'
     +'<div class="dev-control"><div><strong>보유 골드</strong><small><span id="dev-wallet">'+state.gold.toLocaleString('ko-KR')+'</span>골드</small></div>'
     +'<button type="button" class="register-button primary" data-act="dev-gold">10,000골드 받기</button></div>'
     +'<div class="dev-control"><div><strong id="dev-work-label">작업 시간 5초</strong><small id="dev-work-scope">건설 · 업그레이드 · 요리 제작</small></div>'
     +'<button type="button" role="switch" class="register-button dev-switch" data-act="dev-quick" aria-labelledby="dev-work-label" aria-describedby="dev-work-scope" aria-checked="'+state.quickTimers+'">'
     +'<i aria-hidden="true"></i><span>'+(state.quickTimers?'켬':'끔')+'</span></button></div></section>';
-  return '<div class="settings-body">'+dev+'<p>여관은 이 기기에 자동으로 저장돼요. 다른 기기로 옮길 때는 백업 코드를 사용하세요.</p>'
+  /* DEV_ONLY_END */
+  return '<div class="settings-body">'
+   /* DEV_ONLY_START */
+   +dev
+   /* DEV_ONLY_END */
+   +'<p>여관은 이 기기에 자동으로 저장돼요. 다른 기기로 옮길 때는 백업 코드를 사용하세요.</p>'
    +'<div class="backup-fields"><div class="backup-field"><label for="code">내보낼 코드</label>'
    +'<textarea id="code" readonly rows="2" placeholder="만든 코드가 여기에 표시돼요"></textarea>'
    +'<button class="register-button primary" data-act="export">코드 만들기 · 복사</button></div>'
@@ -6298,7 +6396,9 @@ function closeModal(acknowledge=false){
     settings.hidden=false;settings.querySelector('[data-act="reset"]').focus({preventScroll:true});
     return;
   }
+  /* DEV_ONLY_START */
   if(acknowledge&&l.querySelector('.recipe-gift')){state.recipeGiftFrom='';save(lastTick);}
+  /* DEV_ONLY_END */
   const completed=l.querySelector('[data-build-notice]')?.dataset.buildNotice;
   if(acknowledge&&completed&&state.buildNotices[0]===completed){
     state.buildNotices.shift();save(lastTick);
@@ -6649,6 +6749,7 @@ function presentGameEvents(celebrateInn=false){
     else beginOpening(false,null,true);
   }
   else if(state.upgradeGuide)resumeUpgradeGuide();
+  /* DEV_ONLY_START */
   else if(state.recipeGiftFrom){
     const giver=GUESTS.find(g=>g.id===state.recipeGiftFrom);
     const ingredients=SLIME_PUDDING.materials.map(item=>item.name+' '+item.amount+'개').join(' · ');
@@ -6656,6 +6757,7 @@ function presentGameEvents(celebrateInn=false){
       +'<div><p><strong>'+esc(TUTORIAL_BOOK.name)+' 1권</strong></p><p>'+ingredients+'</p></div></div>'
       +'<p>가방에서 책을 펼치면 슬라임 푸딩 만드는 법을 배워요.</p><p>세계지도에 애니모을이 표시됐어요.</p>');
   }
+  /* DEV_ONLY_END */
   else if(state.dodoringLetter==='unread')showDodoringLetter();
   else if(state.awayReceipt)awayModal(state.awayReceipt);
   else showPendingGuide();
@@ -7138,6 +7240,7 @@ document.addEventListener('click',function(e){
      openInfoPanel('settings-title','설정',settingsFields());
      $('#layer .inn-close').focus({preventScroll:true});
      break;
+   /* DEV_ONLY_START */
    case 'dev-gold':
    case 'dev-quick':{
      if(PUBLIC||!ownsSession||!b.closest('.dev-controls'))break;
@@ -7151,6 +7254,7 @@ document.addEventListener('click',function(e){
      }
      $('#code').value='';
      save(lastTick);updateDyn();break;}
+   /* DEV_ONLY_END */
    case 'update-news':
      if(state.guestWorld.readNews!==LATEST_NEWS){state.guestWorld.readNews=LATEST_NEWS;save(lastTick);syncTabs();}
      b.focus({preventScroll:true});
