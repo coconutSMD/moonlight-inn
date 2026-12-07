@@ -1918,6 +1918,7 @@ body.in-guest-debut .board-site::before,body.in-guest-debut .board-site::after{a
 }
 .bag-detail-art :is(img,svg){display:block;width:85%;height:85%;object-fit:contain;image-rendering:pixelated}
 .bag-book-actions{grid-column:1/-1;justify-self:center;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;width:min(100%,300px)}
+.bag-book-actions button:disabled{opacity:.55;filter:none;cursor:default}
 .bag-detail:has(.bag-book-actions) .bag-detail-heading{padding-right:0}
 .bag-book-odds{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:2px 8px;margin-top:8px;padding-top:6px;border-top:1px solid #c9ae81}
 .bag-book-odds small{font-size:13px;color:#705236}
@@ -2169,6 +2170,7 @@ const DODORING_EVOLUTION_CUES=[
 const MAX_EVOLUTION=GUEST_EVOLUTION_REQUIREMENTS.length+1;
 const MAX_GUEST_LEVEL=100;
 const GUEST_LEVEL_COSTS={F:{first:150,increase:5}};
+const GUEST_RARITIES=new Set(['일반','희귀','레어','고급','영웅','전설','유니크','레전드']);
 const TWIG={id:'twig',name:'나뭇가지'};
 const LEAF={id:'leaf',name:'나뭇잎'};
 const PEBBLE={id:'pebble',name:'돌멩이'};
@@ -2179,7 +2181,13 @@ const ROPE={id:'rope',name:'밧줄'};
 const SLIME_JELLY={id:'slime-jelly',name:'슬라임 젤리',source:'E등급 모험 보상'};
 const TUTORIAL_BOOK={id:'tutorial-recipe-book',name:'일반 레시피북',kind:'recipe-book',grade:'일반',
   description:'차무새가 선물한 첫 요리책. 사용하면 조리법을 배운다.'};
-const PUDDING_RECIPE={id:'recipe-slime-pudding',name:'슬라임 푸딩 레시피',kind:'recipe'};
+const SLIME_PUDDING={
+  id:'slime-pudding',name:'슬라임 푸딩',recipeItem:'recipe-slime-pudding',grade:'일반',category:'간식',price:200,gold:100,ms:30*60000,
+  materials:[{...SLIME_JELLY,amount:1},{...LEAF,amount:2},{...TWIG,amount:2}],
+  description:'슬라임으로 만든 푸딩. 입에서 살살 녹고 아주 부드럽다. 의외로 맛은 포도맛이다.',
+  art:'img/restaurant/order-tickets/slime-pudding.webp?h=bc7a50eb',icon:'chill'
+};
+const RECIPE_CATALOG=[SLIME_PUDDING];
 const ITEM_CATALOG=new Map([
   {...TWIG,grade:'일반',description:'온천과 식당을 지을 때 쓰는 나뭇가지. 슬라임 푸딩을 만들 때도 두 개가 필요하다.'},
   {...LEAF,grade:'일반',description:'숲길에서 모은 나뭇잎. 두 장을 모으면 슬라임 푸딩의 재료로 쓸 수 있다.'},
@@ -2190,18 +2198,22 @@ const ITEM_CATALOG=new Map([
   {...ROPE,grade:'일반',description:'식당을 2레벨로 올릴 때 두 개가 필요한 밧줄.'},
   {...SLIME_JELLY,grade:'일반',description:'E등급 모험에서 얻는 젤리. 슬라임 푸딩 한 개를 만들 때 하나가 필요하다.'},
   TUTORIAL_BOOK,
-  {...PUDDING_RECIPE,description:'차무새의 일반 레시피북에서 배운 조리법. 식당에서 슬라임 푸딩을 만들 수 있다.'}
+  ...[...GUEST_RARITIES].map(grade=>({
+    id:'recipe-book:'+grade,name:grade+' 레시피북',kind:'recipe-book',grade,
+    description:'같은 등급의 레시피 중 아직 배우지 않은 조리법 하나를 얻는다.'
+  })),
+  ...RECIPE_CATALOG.map(recipe=>({
+    id:recipe.recipeItem,name:recipe.name+' 레시피',kind:'recipe',grade:recipe.grade,
+    description:recipe.name+' 조리법이 적혀 있다. 식당에서 이 요리를 만들 수 있다.'
+  }))
 ].map(item=>[item.id,item]));
-const SLIME_PUDDING={
-  id:'slime-pudding',name:'슬라임 푸딩',recipeItem:PUDDING_RECIPE.id,category:'간식',price:200,gold:100,ms:30*60000,
-  materials:[{...SLIME_JELLY,amount:1},{...LEAF,amount:2},{...TWIG,amount:2}],
-  description:'슬라임으로 만든 푸딩. 입에서 살살 녹고 아주 부드럽다. 의외로 맛은 포도맛이다.',
-  art:'img/restaurant/order-tickets/slime-pudding.webp?h=bc7a50eb',icon:'chill'
-};
-const RECIPE_CATALOG=[SLIME_PUDDING];
 const PORTIONS_PER_PLATE=999;
 function ownsRecipe(s,recipe){return countOf(s.guestWorld.items[recipe.recipeItem])>0;}
 function learnedRecipes(s){return RECIPE_CATALOG.filter(recipe=>ownsRecipe(s,recipe));}
+function recipeBookChoices(s,book){
+  const recipes=book.id===TUTORIAL_BOOK.id?[SLIME_PUDDING]:RECIPE_CATALOG;
+  return recipes.filter(recipe=>recipe.grade===book.grade&&!ownsRecipe(s,recipe));
+}
 // 업데이트 뉴스는 최신 기사가 맨 위. 공개판은 최근 세 개만 남기고 오래된 기사는 지운다.
 const DEV_NEWS=[
   {v:'1.5',id:'dev-p1.1.1-v1.5',title:'가방 속 아이템과 식당 레시피',body:[
@@ -2439,7 +2451,6 @@ const LEGACY_F_REWARDS={
   유니크:{xp:700,itemRanges:{일반:[3,5],희귀:[1,2]}},
   레전드:{xp:1000,itemRanges:{일반:[4,6],희귀:[1,3],레어:[0,1]}}
 };
-const GUEST_RARITIES=new Set(['일반','희귀','레어','고급','영웅','전설','유니크','레전드']);
 // Conditional weights in basis points, in GUEST_RARITIES order.
 const GIFT_GRADE_WEIGHTS={
   2:[5000,3500,1000,300,170,20,9,1],
@@ -3227,11 +3238,16 @@ function givePlayerItem(id,name,amount,grade){
   if(GUEST_RARITIES.has(grade))world.itemGrades[id]=grade;
   if(id===GUEST_AFFINITY.finalItemId)for(const guest of GUESTS)updateGuestGrowth(state,guest);
 }
-function readTutorialRecipeBook(){
-  if(!countOf(state.guestWorld.items[TUTORIAL_BOOK.id]))return false;
-  payGoldAndMaterials({gold:0,materials:[{id:TUTORIAL_BOOK.id,amount:1}]});
-  givePlayerItem(PUDDING_RECIPE.id,PUDDING_RECIPE.name,1);
-  return true;
+function readRecipeBook(id){
+  const book=ITEM_CATALOG.get(id);
+  if(book?.kind!=='recipe-book'||!countOf(state.guestWorld.items[id]))return null;
+  const choices=recipeBookChoices(state,book);
+  if(!choices.length)return null;
+  const recipe=choices.length===1?choices[0]:pick(choices);
+  const item=ITEM_CATALOG.get(recipe.recipeItem);
+  payGoldAndMaterials({gold:0,materials:[{id,amount:1}]});
+  givePlayerItem(item.id,item.name,1,item.grade);
+  return recipe;
 }
 function completeAffinityEvent(guest,hearts){
   const notice=state.affinityNotices.find(n=>n.guestId===guest.id&&n.hearts===hearts&&state.seen[guest.name]>n.afterVisit);
@@ -4507,7 +4523,7 @@ const WORLD={"phases":{"dawn":{"bg":"img/sky/dawn/bg.webp?h=bd87ecd8","top":"#10
 // ===== ASSET HASH START =====
 // tools/prep-assets.py 가 만든 값. 손으로 고치지 말고 도구를 다시 돌린다.
 const ASSET_HASH={"img/items/bone.webp":"229e396b","img/items/gravel.webp":"be6cafaa","img/items/leaf.webp":"2dc55012","img/items/leather.webp":"83e3d5c2","img/items/pebble.webp":"bb421cfb","img/items/rope.webp":"d5efab0c","img/items/twig.webp":"90b243ce","img/guestbook/catalog/anonymous-guest.webp":"5697e2fe","img/guestbook/catalog/bag.webp":"5ce37547","img/guestbook/catalog/chest.webp":"82af622d","img/guestbook/catalog/mushroom-soup.webp":"9d455d96","img/guestbook/catalog/oakleaf-potion.webp":"5baa3213","img/guestbook/catalog/wooden-cookbook.webp":"bd7a9b3b","img/tutorial/bag-items.webp":"c3bcd972","img/tutorial/bathing.webp":"cdc91759","img/tutorial/guest-cards.webp":"0db8839f","img/tutorial/item-sale.webp":"d454b4b7","img/tutorial/merchant-level.webp":"3f2b55f7","img/tutorial/merchant-loot.webp":"37206ff0","img/tutorial/merchant-shelf.webp":"fdba49d0","img/tutorial/merchant-visit.webp":"119f0df1","img/tutorial/return-gift.webp":"7e9337f1","img/tutorial/spring-hours.webp":"d473d2b6","img/tutorial/walking.webp":"78d61a86","img/restaurant/order-tickets/chill.webp":"48a30df4","img/restaurant/order-tickets/coin.webp":"ba502254","img/restaurant/order-tickets/cookbook.webp":"cf108762","img/restaurant/order-tickets/crate.webp":"3e7a6121","img/restaurant/order-tickets/flip.webp":"afcb85ec","img/restaurant/order-tickets/frame.webp":"18f30c34","img/restaurant/order-tickets/header.webp":"9d32e7ee","img/restaurant/order-tickets/lock.webp":"1ac7faff","img/restaurant/order-tickets/panel-wood.webp":"67f85474","img/restaurant/order-tickets/restaurant-lv1.webp":"def92d42","img/restaurant/order-tickets/restaurant-lv2-preview.webp":"98a3a91c","img/restaurant/order-tickets/shelf-frame.webp":"815c8ce7","img/restaurant/order-tickets/shelf-plate.webp":"6f8fb16c","img/restaurant/order-tickets/shelf-wood.webp":"2dc811c6","img/restaurant/order-tickets/slime-pudding.webp":"bc7a50eb","img/restaurant/order-tickets/stir.webp":"98c30fe7","img/restaurant/order-tickets/upgrade.webp":"297a80b2"};
-const BUILD='1acc9abf1e71';
+const BUILD='2cd7f4a66380';
 // ===== ASSET HASH END =====
 // Every picture and font address carries a fingerprint of the file, so a changed file is fetched
 // at once and an unchanged one stays cached. Addresses written in this file are stamped by the tool;
@@ -5755,6 +5771,7 @@ function guestFieldEntry(g,linkToBook=false){
 }
 function registeredGuests(){return GUESTS.filter(g=>state.discovered.includes(g.id));}
 const compactQuantity=new Intl.NumberFormat('ko-KR',{notation:'compact',maximumSignificantDigits:2});
+const recipeBookOdds=new Intl.NumberFormat('ko-KR',{style:'percent',maximumFractionDigits:2});
 function entryCheck(group,id,label){
   const attrs=unreadAttrs(group,id);
   if(!attrs&&group!=='bag')return '';
@@ -5771,16 +5788,20 @@ function openBagItem(button){
   const id=button.dataset.id;
   if(tab!=='bag'||!countOf(state.guestWorld.items[id]))return;
   const {name,grade,description}=bagItemInfo(id);
-  const recipeBook=id===TUTORIAL_BOOK.id;
-  const odds=recipeBook?'<span class="bag-book-odds"><small>획득 확률</small><span>'+esc(SLIME_PUDDING.name)+' <b>100%</b></span></span>':'';
+  const item=ITEM_CATALOG.get(id);
+  const recipeBook=item?.kind==='recipe-book',tutorial=id===TUTORIAL_BOOK.id;
+  const choices=recipeBook?recipeBookChoices(state,item).length:0;
+  const odds=recipeBook&&!tutorial
+    ?'<span class="bag-book-odds"><small>획득 확률</small><b>개당 '+recipeBookOdds.format(choices?1/choices:0)+'</b></span>':'';
+  const status=recipeBook&&!choices?'<span class="bag-book-odds">배울 수 있는 레시피가 없어요.</span>':'';
   const controls=recipeBook
     ?'<div class="bag-book-actions"><button type="button" class="register-button" data-act="close">닫기</button>'
-      +'<button type="button" class="register-button primary" data-act="read-recipe-book">사용</button></div>'
+      +'<button type="button" class="register-button primary" data-act="read-recipe-book" data-id="'+esc(id)+'"'+(choices?'':' disabled')+'>사용</button></div>'
     :'<button type="button" class="inn-close" data-act="close" aria-label="닫기">×</button>';
   button.focus({preventScroll:true});
   openModal('<article class="bag-detail"><div class="bag-detail-art" aria-hidden="true">'+itemIcon(id)+'</div>'
     +'<div class="bag-detail-copy"><div class="bag-detail-heading"><h2 id="bag-item-title">'+(recipeBook?'요리 레시피북':esc(name))+'</h2>'
-    +'<span class="bag-detail-grade">['+esc(grade||'등급 미정')+']</span></div><p id="bag-item-description">'+esc(description)+odds+'</p></div>'
+    +'<span class="bag-detail-grade">['+esc(recipeBook?item.grade:grade||'등급 미정')+']</span></div><p id="bag-item-description">'+esc(description)+odds+status+'</p></div>'
     +controls+'</article>','bag-item-title');
   $('#layer .sheet').setAttribute('aria-describedby','bag-item-description');
   $('#layer .bag-detail [data-act="close"]').focus({preventScroll:true});
@@ -5937,7 +5958,8 @@ function bookVillageInfo(name){
   return '<div class="book-village" role="group" aria-label="출신 마을">'+seal+'<span>'+esc(name||'?')+'</span></div>';
 }
 function itemIcon(id,alt=''){
-  if(id===TUTORIAL_BOOK.id||ITEM_CATALOG.get(id)?.kind==='recipe')return catalogImage('wooden-cookbook',alt);
+  const kind=ITEM_CATALOG.get(id)?.kind;
+  if(kind==='recipe-book'||kind==='recipe')return catalogImage('wooden-cookbook',alt);
   const path='img/items/'+id+'.webp';
   if(ITEM_CATALOG.has(id)&&Object.hasOwn(ASSET_HASH,path))return '<img src="'+asset(path)+'" alt="'+esc(alt)+'" draggable="false">';
   return Object.hasOwn(ICO,id)?ICO[id]:ICO.item;
@@ -7002,13 +7024,14 @@ document.addEventListener('click',function(e){
      }
      if(group==='bag')openBagItem(b);
      break;}
-   case 'read-recipe-book':
-     if(tab==='bag'&&readTutorialRecipeBook()){
-       save(lastTick);closeModal();render();syncTabs();
-       const recipeButton=$('[data-group="bag"][data-id="'+PUDDING_RECIPE.id+'"]');
-       if(recipeButton)openBagItem(recipeButton);
-     }
-     break;
+   case 'read-recipe-book':{
+     if(tab!=='bag'||!b.closest('#layer .bag-detail'))break;
+     const recipe=readRecipeBook(id);
+     if(!recipe)break;
+     save(lastTick);closeModal();render();
+     const recipeButton=$('[data-group="bag"][data-id="'+CSS.escape(recipe.recipeItem)+'"]');
+     if(recipeButton)openBagItem(recipeButton);
+     break;}
    case 'book-open':openGuestbook(id);break;
    case 'book-section':if(book&&(id==='notes'||id==='bonds')){book.section=id;drawBook(0,true);}break;
    case 'book-close':closeGuestbook();break;

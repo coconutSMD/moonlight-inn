@@ -14,7 +14,7 @@ const game = new Function('Math', logic + `
   return { storePreparedDish, learnedRecipes, dishSalesReport, recentDishSales, diningPortions, grantDevGold, setQuickWork, MERCHANT, MERCHANT_LEVELS, roomRate, roomCap, merchantLevel, merchantGoods, merchantSchedule, stockMerchant, buyMerchantBundle, GUESTS, GUEST_ADVENTURES, GUEST_ADVENTURE_RULES, GUEST_VISIT_RANK_WEIGHTS, GUEST_LEVEL_COSTS, INN_SERVICES, LODGING_SERVICE, HOT_SPRING, startHotSpringConstruction, formatTripReport, ATLAS_PLACES, visibleAtlasPlaces,
     checkIn, spawnGuest, extraServiceChance, serviceMood, completeGuestIntroduction, startGuestTrip, occupiedRooms, upgradeInn, startBoardConstruction, startRestaurantConstruction, DODORING_CARD_CUES, BAMI_CUES, HAEBA_CUES, PURU_CUES, DOR_CUES, giveDorMaterials, finishGuestDebut, settleAwayTime, resumeAwayBacklog, advance, formatElapsedTime, formatTripTime, activitiesFor, stayActivityAt,
     nextAffinityNotice, promoteAffinity, dismissAffinityNotice, GUEST_AFFINITY, GIFT_GRADE_WEIGHTS, GUEST_RARITIES, chooseTripGift, givePlayerItem, completeAffinityEvent, discoverPreference, updateGuestGrowth, finishDodoringEvolution,
-    unreadEntry, markRead, readTutorialRecipeBook, acknowledgeGuestNotice, visitBill, ITEM_CATALOG, RECIPE_CATALOG, startCooking,
+    unreadEntry, markRead, recipeBookChoices, readRecipeBook, acknowledgeGuestNotice, visitBill, ITEM_CATALOG, RECIPE_CATALOG, startCooking,
     classifyReturns() { queueReadyReturns(state); },
     start() { state = newState(); return state; },
     load(raw) { state = parseSave(raw); return state; }
@@ -570,15 +570,16 @@ assert.equal(draws, 0);
   assert.ok(!inn.discovered.includes(chamusae.id)&&!visible());
   inn.inn=5;
   assert.ok(!visible());
-  assert.equal(game.readTutorialRecipeBook(),false);
+  const tutorialBook='tutorial-recipe-book';
+  assert.equal(game.readRecipeBook(tutorialBook),null);
   game.givePlayerItem('leaf','나뭇잎',3);
   firstRoom(chamusae);
   assert.ok(visible());assert.equal(inn.recipeGiftFrom,chamusae.id);
   assert.deepEqual(inn.guestWorld.items,{'tutorial-recipe-book':1,'slime-jelly':1,leaf:5,twig:2});
   inn=game.load(JSON.stringify(inn));
   assert.equal(inn.recipeGiftFrom,chamusae.id);assert.deepEqual(game.learnedRecipes(inn),[]);
-  assert.ok(visible());assert.ok(game.readTutorialRecipeBook());
-  assert.equal(game.readTutorialRecipeBook(),false);
+  assert.ok(visible());assert.equal(game.readRecipeBook(tutorialBook).id,'slime-pudding');
+  assert.equal(game.readRecipeBook(tutorialBook),null);
   assert.equal(inn.guestWorld.items['recipe-slime-pudding'],1);
   assert.equal(game.learnedRecipes(inn)[0].id,'slime-pudding');
   assert.ok(game.unreadEntry(inn,'recipes','slime-pudding'));
@@ -588,6 +589,50 @@ assert.equal(draws, 0);
   inn=game.load(JSON.stringify(inn));
   assert.deepEqual(inn.guestWorld.items,{'recipe-slime-pudding':1,'slime-jelly':1,leaf:5,twig:2});
   assert.equal(inn.recipeGiftFrom,'');assert.ok(visible());
+}
+
+// Graded books choose evenly from unlearned recipes and are kept if the pool is empty.
+{
+  const pudding=game.RECIPE_CATALOG.find(recipe=>recipe.id==='slime-pudding');
+  const [soup,pie,stew]=[
+    {id:'test-soup',name:'수프',recipeItem:'recipe-test-soup',grade:'일반'},
+    {id:'test-pie',name:'파이',recipeItem:'recipe-test-pie',grade:'일반'},
+    {id:'test-stew',name:'스튜',recipeItem:'recipe-test-stew',grade:'희귀'}
+  ];
+  const fixtures=[soup,pie,stew];
+  game.RECIPE_CATALOG.push(...fixtures);
+  for(const recipe of fixtures){
+    game.ITEM_CATALOG.set(recipe.recipeItem,{id:recipe.recipeItem,name:recipe.name+' 레시피',grade:recipe.grade,kind:'recipe'});
+  }
+  const common=game.ITEM_CATALOG.get('recipe-book:일반'),rare=game.ITEM_CATALOG.get('recipe-book:희귀');
+  for(const [value,expected] of [[0,pudding],[1/3,soup],[2/3,pie]]){
+    const inn=finishedOpening(5);
+    game.givePlayerItem(common.id,common.name,1,common.grade);
+    assert.deepEqual(game.recipeBookChoices(inn,common),[pudding,soup,pie]);
+    queuedRolls=[value];
+    assert.equal(game.readRecipeBook(common.id),expected);
+    assert.equal(inn.guestWorld.items[common.id],undefined);
+  }
+  let inn=finishedOpening(5);
+  game.givePlayerItem(common.id,common.name,3,common.grade);
+  game.givePlayerItem(rare.id,rare.name,1,rare.grade);
+  game.givePlayerItem('tutorial-recipe-book','일반 레시피북',1,'일반');
+  assert.equal(game.readRecipeBook('tutorial-recipe-book'),pudding);
+  inn=game.load(JSON.stringify(inn));
+  assert.deepEqual(game.recipeBookChoices(inn,common),[soup,pie]);
+  queuedRolls=[0.5];
+  assert.equal(game.readRecipeBook(common.id),pie);
+  assert.deepEqual(game.recipeBookChoices(inn,common),[soup]);
+  assert.equal(game.readRecipeBook(common.id),soup);
+  assert.equal(game.readRecipeBook(common.id),null);
+  assert.equal(inn.guestWorld.items[common.id],1);
+  assert.equal(game.readRecipeBook(rare.id),stew);
+  assert.equal(inn.guestWorld.items[pudding.recipeItem],1);
+  game.givePlayerItem('tutorial-recipe-book','일반 레시피북',1,'일반');
+  assert.equal(game.readRecipeBook('tutorial-recipe-book'),null);
+  assert.equal(inn.guestWorld.items['tutorial-recipe-book'],1);
+  for(const recipe of fixtures)game.ITEM_CATALOG.delete(recipe.recipeItem);
+  game.RECIPE_CATALOG.splice(-fixtures.length);
 }
 
 // Gangdam uses calendar visits and never takes a guest slot or earns guest experience.
