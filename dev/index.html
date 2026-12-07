@@ -1865,8 +1865,12 @@ body.in-guest-debut .board-site::before,body.in-guest-debut .board-site::after{a
 .mk .dialog-actions .btn{display:inline-grid;place-items:center;text-align:center}
 .mk .stove{min-height:0;overflow:auto;display:flex;align-items:center;justify-content:safe center;flex-direction:column;gap:8px;color:#fff3d7;text-align:center;padding:12px}
 .mk .stove picture{display:grid;place-items:center;max-width:90%}
-.mk .stove img{width:min(310px,55vw);max-height:40dvh;object-fit:contain;filter:drop-shadow(0 6px 5px #38251777)}
+.mk .stove picture img{width:min(310px,55vw);max-height:40dvh;object-fit:contain;filter:drop-shadow(0 6px 5px #38251777)}
 .mk .stove h2{font-size:clamp(22px,3vw,38px)}
+.mk .cooking-result{display:grid;justify-items:center;gap:8px;width:min(100%,420px);padding:clamp(12px,2.5dvh,24px);color:#3d291a}
+.mk .cooking-result h2{font-size:clamp(21px,3vw,31px)}
+.mk .cooking-result .shelf-slot{width:min(100%,230px);height:clamp(112px,31dvh,174px);min-height:0;border:3px solid #855936;box-shadow:0 2px #c8ac80}
+.mk .cooking-result .btn{min-width:132px;margin-top:4px}
 .mk progress{width:100%;height:12px;appearance:none;border:1px solid #b78857;border-radius:2px;background:#38281d;overflow:hidden;color:#ebb164;accent-color:#ebb164}
 .mk progress::-webkit-progress-bar{background:#38281d}
 .mk progress::-webkit-progress-value{background:linear-gradient(#edc07d,#be7f45)}
@@ -2970,10 +2974,13 @@ function startCooking(id){
   state.cookingEnd=state.t+workDuration(recipe.ms);
   return true;
 }
-function finishCooking(s){
-  const id=s.cookingRecipe;
-  s.cookingEnd=0;s.cookingRecipe='';
-  storePreparedDish(s,id,1);
+function collectCookedDish(id){
+  if(!id||id!==state.cookingRecipe||state.cookingEnd)return false;
+  // The finished dish still reserves its portion until it goes on the shelf.
+  state.cookingRecipe='';
+  if(storePreparedDish(state,id,1))return true;
+  state.cookingRecipe=id;
+  return false;
 }
 function storePreparedDish(s,id,quantity){
   const added=Math.min(countOf(quantity),dishSpaceLeft(s,id));
@@ -3973,7 +3980,7 @@ function finishDueWork(s,now){
   due.sort((a,b)=>s[a[1]]-s[b[1]]);
   for(const [job,field] of due){
     delete s.quickWorkBase[field];
-    if(job==='cooking')finishCooking(s);
+    if(job==='cooking')s.cookingEnd=0;
     else finishBuilding(s,job);
   }
 }
@@ -4226,7 +4233,8 @@ function normalize(s){
   s.cookingRecipe='';
   s.preparedDishes={};
   for(const [id,quantity] of Object.entries(savedDishes||{}))storePreparedDish(s,id,quantity);
-  if(recipe&&dishSpaceLeft(s,recipe.id)>0&&Number.isFinite(s.cookingEnd)&&s.cookingEnd>0){
+  // A recipe with no running timer is complete and waiting to be collected.
+  if(recipe&&dishSpaceLeft(s,recipe.id)>0&&Number.isFinite(s.cookingEnd)&&s.cookingEnd>=0){
     s.cookingRecipe=recipe.id;
     s.cookingEnd=Math.min(s.cookingEnd,s.t+workDuration(recipe.ms,s));
   }else s.cookingEnd=0;
@@ -4537,7 +4545,7 @@ const WORLD={"phases":{"dawn":{"bg":"img/sky/dawn/bg.webp?h=bd87ecd8","top":"#10
 // ===== ASSET HASH START =====
 // tools/prep-assets.py 가 만든 값. 손으로 고치지 말고 도구를 다시 돌린다.
 const ASSET_HASH={"img/items/bone.webp":"229e396b","img/items/gravel.webp":"be6cafaa","img/items/leaf.webp":"2dc55012","img/items/leather.webp":"83e3d5c2","img/items/pebble.webp":"bb421cfb","img/items/rope.webp":"d5efab0c","img/items/slime-jelly.webp":"b143caac","img/items/twig.webp":"90b243ce","img/guestbook/catalog/anonymous-guest.webp":"5697e2fe","img/guestbook/catalog/bag.webp":"5ce37547","img/guestbook/catalog/chest.webp":"82af622d","img/guestbook/catalog/mushroom-soup.webp":"9d455d96","img/guestbook/catalog/oakleaf-potion.webp":"5baa3213","img/guestbook/catalog/wooden-cookbook.webp":"bd7a9b3b","img/tutorial/bag-items.webp":"c3bcd972","img/tutorial/bathing.webp":"cdc91759","img/tutorial/guest-cards.webp":"0db8839f","img/tutorial/item-sale.webp":"d454b4b7","img/tutorial/merchant-level.webp":"3f2b55f7","img/tutorial/merchant-loot.webp":"37206ff0","img/tutorial/merchant-shelf.webp":"fdba49d0","img/tutorial/merchant-visit.webp":"119f0df1","img/tutorial/return-gift.webp":"7e9337f1","img/tutorial/spring-hours.webp":"d473d2b6","img/tutorial/walking.webp":"78d61a86","img/restaurant/order-tickets/chill.webp":"48a30df4","img/restaurant/order-tickets/coin.webp":"ba502254","img/restaurant/order-tickets/cookbook.webp":"cf108762","img/restaurant/order-tickets/crate.webp":"3e7a6121","img/restaurant/order-tickets/flip.webp":"afcb85ec","img/restaurant/order-tickets/frame.webp":"18f30c34","img/restaurant/order-tickets/header.webp":"9d32e7ee","img/restaurant/order-tickets/lock.webp":"1ac7faff","img/restaurant/order-tickets/panel-wood.webp":"67f85474","img/restaurant/order-tickets/restaurant-lv1.webp":"def92d42","img/restaurant/order-tickets/restaurant-lv2-preview.webp":"98a3a91c","img/restaurant/order-tickets/shelf-frame.webp":"815c8ce7","img/restaurant/order-tickets/shelf-plate.webp":"b5f3e466","img/restaurant/order-tickets/shelf-wood.webp":"819897cb","img/restaurant/order-tickets/slime-pudding.webp":"bc7a50eb","img/restaurant/order-tickets/stir.webp":"98c30fe7","img/restaurant/order-tickets/upgrade.webp":"297a80b2"};
-const BUILD='d88450ca9cd8';
+const BUILD='9b48a51b9372';
 // ===== ASSET HASH END =====
 // Every picture and font address carries a fingerprint of the file, so a changed file is fetched
 // at once and an unchanged one stays cached. Addresses written in this file are stamped by the tool;
@@ -5344,7 +5352,7 @@ function openRestaurant(){
     openInfoPanel('restaurant-build-title','식당 건설','<div class="board-construction"><img class="board-portrait" src="'+WORLD.restaurant.portrait+'" alt=""><h3 class="inn-name">식당 · 1레벨</h3>'+action+'</div>');
     $('#layer .inn-close').focus();return;
   }
-  kitchen={view:'menu',category:'전체',dialog:'',id:'',days:7,metric:'gold',stamp:'',returnButton:null};
+  kitchen={view:'menu',category:'전체',dialog:'',id:'',days:7,metric:'gold',stamp:'',returnButton:null,ready:false};
   openModal('<div class="mk"><section class="shell"><div class="top">'+kitchenArt('cookbook','brand')+'<h1 id="restaurant-title">주문표 주방</h1><span class="sub">모량여관 식당</span><button class="cross" data-act="close" aria-label="식당 닫기">×</button></div><div class="columns"><section class="work"></section><aside class="side" aria-label="식당 관리"></aside></div><div class="veil" role="dialog" aria-modal="true" aria-labelledby="kitchen-dialog-title" hidden></div></section></div>','restaurant-title');
   refreshKitchen();
   $('#layer .cross').focus({preventScroll:true});
@@ -5354,6 +5362,10 @@ function kitchenArt(name,cls='glyph'){
   return '<img class="'+cls+'" src="'+asset('img/restaurant/order-tickets/'+name+'.webp')+'" alt="" draggable="false">';
 }
 function dishPhoto(dish){return '<img class="dish" src="'+esc(dish.art)+'" alt="" draggable="false">';}
+function platedDish(dish,count=0){
+  return kitchenArt('shelf-plate','plate')+'<span class="plated-dish">'+dishPhoto(dish)
+    +(count?'<b class="amount">×'+count+'</b>':'')+'</span>';
+}
 function kitchenAction(action,id=''){
   return ' data-act="kitchen-action" data-kitchen="'+action+'" data-id="'+esc(id)+'"';
 }
@@ -5382,7 +5394,7 @@ function kitchenShelf(){
     const r=RECIPE_CATALOG.find(d=>d.id===ids[i]);
     if(!r)return '<div class="shelf-slot" role="img" aria-label="빈 접시">'+kitchenArt('shelf-plate','plate')+'</div>';
     const count=state.preparedDishes[r.id];
-    return '<button class="shelf-slot"'+kitchenAction('detail',r.id)+' aria-label="'+esc(r.name)+' '+count+'개">'+kitchenArt('shelf-plate','plate')+'<span class="plated-dish">'+dishPhoto(r)+'<b class="amount">×'+count+'</b></span><span class="shelf-name">'+esc(r.name)+'</span></button>';
+    return '<button class="shelf-slot"'+kitchenAction('detail',r.id)+' aria-label="'+esc(r.name)+' '+count+'개">'+platedDish(r,count)+'<span class="shelf-name">'+esc(r.name)+'</span></button>';
   }).join('');
   return '<div class="stock-head">'+kitchenButton('‹ 뒤로','menu')+'<h2>보유 요리</h2></div><div class="scroll"><div class="shelf" aria-label="접시 선반">'+slots+'</div></div>';
 }
@@ -5390,6 +5402,11 @@ function kitchenTimer(recipe,main){
   const progress='<progress max="1" value="0" aria-label="조리 진행률"></progress>';
   if(!main)return '<section class="timer"><strong class="timer-title">요리 제작 중</strong><div class="timer-food">'+dishPhoto(recipe)+esc(recipe.name)+'</div>'+progress+'<div class="timer-foot">남은 시간 <b class="timer-left"></b></div></section>';
   return '<div class="stove"><picture><source media="(prefers-reduced-motion:reduce)" srcset="img/restaurant/kitchen/cauldron-still.webp?h=17995d24"><img src="img/restaurant/kitchen/cauldron.webp?h=c1f9ead2" alt="장작불 위에서 끓는 솥"></picture><h2>'+esc(recipe.name)+' 조리 중</h2>'+progress+'<p>남은 시간 <b class="timer-left" role="timer"></b></p><span>예상 완성 수량 1개</span></div>';
+}
+function kitchenCookingResult(recipe){
+  return '<div class="stove"><section class="dialog ticket cooking-result" aria-labelledby="cooking-result-title">'
+    +'<h2 id="cooking-result-title">요리가 완성되었습니다.</h2><div class="shelf-slot" aria-hidden="true">'+platedDish(recipe)+'</div>'
+    +'<p>'+esc(recipe.name)+'</p><p>완성 수량 <b>1개</b></p>'+kitchenButton('완성하기','collect',recipe.id,'solid')+'</section></div>';
 }
 function kitchenSide(recipe){
   const level=state.restaurantLevel,plan=RESTAURANT_LEVELS[level+1],today=dishSalesReport(state,1);
@@ -5445,19 +5462,25 @@ function refreshKitchen(){
   const root=$('#layer .mk');
   if(!root)return;
   const recipe=RECIPE_CATALOG.find(r=>r.id===state.cookingRecipe);
+  const cooking=Boolean(recipe&&state.cookingEnd),ready=Boolean(recipe&&!cooking);
+  if(ready&&!kitchen.ready){
+    kitchen.view='menu';
+    root.querySelector('.columns').scrollTop=0;
+  }
+  kitchen.ready=ready;
   if((['detail','discard'].includes(kitchen.dialog)&&!state.preparedDishes[kitchen.id])||
     (kitchen.dialog==='recipe'&&recipe)||(kitchen.dialog==='upgrade'&&(!RESTAURANT_LEVELS[state.restaurantLevel+1]||state.restaurantBuildEnd)))kitchen.dialog='';
   const {view,category,dialog,id,days,metric}=kitchen;
   const stamp=JSON.stringify([view,category,dialog,id,days,metric,state.restaurantLevel,state.inn,state.restaurantBuildEnd,
-    catalogIds(state,'recipes'),state.preparedDishes,state.cookingRecipe,state.quickTimers,state.dishSales,firstSaleHour(Date.now()),dialog==='recipe'||dialog==='upgrade'?[state.gold,state.guestWorld.items]:null]);
+    catalogIds(state,'recipes'),state.preparedDishes,state.cookingRecipe,cooking,state.quickTimers,state.dishSales,firstSaleHour(Date.now()),dialog==='recipe'||dialog==='upgrade'?[state.gold,state.guestWorld.items]:null]);
   if(stamp!==kitchen.stamp){
     const active=document.activeElement,last=active?.dataset;
     const main=root.querySelector('.work'),side=root.querySelector('.side'),veil=root.querySelector('.veil'),columns=root.querySelector('.columns');
     const dialogChanged=Boolean(dialog)===veil.hidden;
     const moveFocus=dialogChanged||root.contains(active);
     const sideTop=side.scrollTop,mainTop=main.querySelector('.scroll')?.scrollTop||0,dialogTop=veil.querySelector('.dialog')?.scrollTop||0;
-    main.innerHTML=view==='stock'?kitchenShelf():recipe?kitchenTimer(recipe,true):kitchenMenu();
-    side.innerHTML=kitchenSide(recipe);veil.innerHTML=kitchenTicket();
+    main.innerHTML=view==='stock'?kitchenShelf():cooking?kitchenTimer(recipe,true):ready?kitchenCookingResult(recipe):kitchenMenu();
+    side.innerHTML=kitchenSide(cooking?recipe:null);veil.innerHTML=kitchenTicket();
     root.querySelector('.top').inert=columns.inert=!!dialog;veil.hidden=!dialog;
     if(main.querySelector('.scroll'))main.querySelector('.scroll').scrollTop=mainTop;
     side.scrollTop=sideTop;
@@ -5466,7 +5489,7 @@ function refreshKitchen(){
     if(dialog)veil.firstElementChild.scrollTop=dialogTop;
     kitchen.stamp=stamp;
   }
-  if(recipe){
+  if(cooking){
     const left=Math.max(0,state.cookingEnd-state.t),base=state.quickWorkBase.cookingEnd||recipe.ms;
     const normalLeft=state.quickTimers?left*base/Math.min(base,QUICK_WAIT_MS):left;
     for(const bar of root.querySelectorAll('progress'))bar.value=Math.max(0,1-normalLeft/recipe.ms);
@@ -5493,6 +5516,8 @@ function kitchenClick(button){
   else if(action==='discard'&&kitchen.dialog==='detail'){kitchen.dialog='discard';}
   else if(action==='cook'&&kitchen.dialog==='recipe'&&kitchen.id===id&&startCooking(id)){
     kitchen.dialog='';kitchen.view='menu';save(lastTick);
+  }else if(action==='collect'&&!kitchen.dialog&&collectCookedDish(id)){
+    kitchen.view='stock';save(lastTick);
   }else if(action==='discard-confirm'&&kitchen.dialog==='discard'&&kitchen.id===id&&takePreparedDish(state,id)){
     kitchen.dialog='';save(lastTick);
   }else if(action==='build'&&kitchen.dialog==='upgrade'&&startRestaurantConstruction()){
@@ -6955,7 +6980,7 @@ function tick(fromBackground=false){
   if(!state||!ownsSession)return;
   const now=Date.now(),dt=now-lastTick;lastTick=now;
   const innBefore=state.inn,springBefore=state.hotSpringLevel,noticeCount=state.buildNotices.length,receipt=state.awayReceipt;
-  const cookingBefore=state.cookingRecipe;
+  const cookingBefore=state.cookingEnd;
   const debutBefore=activeDebut(state);
   const known=state.discovered.length,queued=state.guestWorld.waiting.length,guideBefore=state.guestWorld.preferenceGuide;
   const tripFinishes=Object.values(state.guestJournals).some(({trip})=>trip?.leftMs>0&&trip.leftMs<=dt);
@@ -6964,7 +6989,7 @@ function tick(fromBackground=false){
   if(walks?.length)playGuestWalks(walks);
   if(away)settleAwayTime(changes,dt);
   if(state.awayReceipt!==receipt&&$('#layer .away-stats')&&!state.buildNotices.length)awayModal(state.awayReceipt);
-  if(state.cookingRecipe!==cookingBefore||state.buildNotices.length!==noticeCount||state.awayReceipt!==receipt||activeDebut(state)!==debutBefore||
+  if(state.cookingEnd!==cookingBefore||state.buildNotices.length!==noticeCount||state.awayReceipt!==receipt||activeDebut(state)!==debutBefore||
     walks?.length||state.discovered.length>known||state.guestWorld.waiting.length!==queued||changes.visits||changes.guests||changes.adv||
     tripFinishes||guideBefore!==state.guestWorld.preferenceGuide||++ticks%10===0){
     save(lastTick);
