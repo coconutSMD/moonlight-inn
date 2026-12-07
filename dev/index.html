@@ -13,9 +13,9 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
 <!-- The first screen uses these three fonts; start them with the page instead of after the styles. -->
-<link rel="preload" href="fonts/Paperlogy-4Regular.woff2?h=7185c2d2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="fonts/Paperlogy-5Medium.woff2?h=2d523d75" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="fonts/heading.woff2?h=1d18444c" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/Paperlogy-4Regular.woff2?h=81a42a81" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/Paperlogy-5Medium.woff2?h=9b5c507e" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/heading.woff2?h=48ae0b41" as="font" type="font/woff2" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Jua&display=swap" rel="stylesheet">
@@ -111,11 +111,11 @@ textarea{
 #world .grass{background-position:0 0}
 #world .grass.gust{animation:gust 2.4s steps(24,jump-none) 1}
 @keyframes gust{from{background-position-y:0}to{background-position-y:var(--gend)}}
-@font-face{font-family:SignHeading;src:url(fonts/heading.woff2?h=1d18444c) format('woff2');font-display:swap}
-@font-face{font-family:SignCountdown;src:url(fonts/countdown.woff2?h=c0ebe2d7) format('woff2');font-display:swap}
-@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-3Light.woff2?h=0ffca2a6) format('woff2');font-weight:300;font-display:swap}
-@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-4Regular.woff2?h=7185c2d2) format('woff2');font-weight:400;font-display:swap}
-@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-5Medium.woff2?h=2d523d75) format('woff2');font-weight:500;font-display:swap}
+@font-face{font-family:SignHeading;src:url(fonts/heading.woff2?h=48ae0b41) format('woff2');font-display:swap}
+@font-face{font-family:SignCountdown;src:url(fonts/countdown.woff2?h=a896e2ae) format('woff2');font-display:swap}
+@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-3Light.woff2?h=78da049d) format('woff2');font-weight:300;font-display:swap}
+@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-4Regular.woff2?h=81a42a81) format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-5Medium.woff2?h=9b5c507e) format('woff2');font-weight:500;font-display:swap}
 .build-sign{
   position:absolute;left:618px;top:607px;transform:translate(-50%,-100%);width:9.5em;aspect-ratio:264/167;
   background:url(img/build-sign.webp?h=6266943f) center/contain no-repeat;image-rendering:pixelated;pointer-events:none;
@@ -326,6 +326,17 @@ body.page #view .hcard,body.page #view .relic{background:#2a1d13}
 .lodging-header h2{font:clamp(17px,1.7vw,24px)/1.15 SignHeading,sans-serif}
 .settings-body{padding:clamp(14px,2.5vw,26px);min-height:0;overflow-y:auto;overscroll-behavior:contain}
 .settings-body>p,.system-copy{color:#eadac0;font:400 15px/1.6 Paperlogy,sans-serif}
+.dev-controls{margin-bottom:18px;padding:12px 15px;border:1px solid #957149;background:#483326;color:#f4e6ca}
+.dev-controls h3{font:23px/1.2 SignHeading,sans-serif;color:#ffdb99;margin:0 0 6px}
+.dev-control{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:7px 16px;padding:8px 0}
+.dev-control+.dev-control{border-top:1px solid #71553c}
+.dev-control small{display:block;font:14px/1.5 Paperlogy,sans-serif;color:#e7d1b2}
+.dev-control strong{font:19px/1.3 SignHeading,sans-serif}
+.dev-switch{gap:8px;min-width:94px}
+.dev-switch i{display:block;width:34px;height:20px;border-radius:12px;padding:2px;border:1px solid #ab926d;background:#392b23}
+.dev-switch i::after{content:"";display:block;width:14px;height:14px;border-radius:50%;background:#e1ceb0}
+.dev-switch[aria-checked=true] i{background:#55734b;border-color:#b2c594}
+.dev-switch[aria-checked=true] i::after{transform:translateX(14px);background:#fff1ce}
 .backup-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(16px,2vw,24px);margin-block:16px 20px}
 .backup-field{display:grid;align-content:start;gap:8px}
 .backup-field label{font:22px/1.2 SignHeading,sans-serif;color:#ffe5b2}
@@ -1932,7 +1943,7 @@ const DEV_NEWS=[
   {v:'1.4',id:'dev-p1.1.1-v1.4',title:'식당 시식과 손님 정산',body:[
     '완공된 식당의 요리 메뉴에서 테스트용 생선구이 또는 버섯 수프를 4개씩 담아 보세요. 보유 요리에서 접시마다 남은 수량을 볼 수 있어요.',
     '손님은 좋아하는 요리부터 최대 4개를 먹고 모든 시설 이용을 마칠 때 음식값을 함께 내요. 바미는 시식 메뉴 중 생선구이를 좋아하고 버섯 수프는 먹지 않아요.',
-    '설정에서 show me the money를 입력하면 10,000골드를 받고, No time no mercy를 입력하면 공사와 업그레이드 시간을 5초로 줄일 수 있어요.']},
+    '개발판 설정에서 10,000골드를 받고 작업 시간을 5초로 줄일 수 있어요.']},
   {v:'1.3',id:'dev-p1.1.1-v1.3',title:'5레벨 여관과 새 식당',body:[
     '5,000골드로 여관 확장을 시작하면 5시간 뒤 별관이 생겨요. 객실은 4개이고, 일반 손님은 1~5시간 머물며 10분당 9골드를 내요.',
     '5레벨부터 방랑 상인 강담 옆에 식당을 지을 수 있어요. 2,000골드와 나뭇가지 3개, 돌멩이 2개를 준비하면 2시간 뒤에 완공돼요.',
@@ -2313,7 +2324,7 @@ function normalizeGuestLevels(saved,maxLevel=Number.MAX_SAFE_INTEGER){
   }));
 }
 function newState(){
-  const s={v:1,t:0,quickTimers:false,gold:0,food:20,wood:12,herb:0,ore:0,inn:1,buildEnd:0,boardBuilt:false,boardBuildEnd:0,
+  const s={v:1,t:0,quickTimers:false,quickWorkBase:{},gold:0,food:20,wood:12,herb:0,ore:0,inn:1,buildEnd:0,boardBuilt:false,boardBuildEnd:0,
     restaurantBuilt:false,restaurantBuildEnd:0,restaurantLevel:0,preparedDishes:{},cookingRecipe:'',cookingEnd:0,hotSpringLevel:0,hotSpringBuildEnd:0,buildNotices:[],awayReceipt:null,awayBacklog:awayBacklogFrom(),gangdamCue:'',merchant:merchantFrom(),
     heroes:{},discovered:[],openingCue:'scenery',bamiCue:'',haebaCue:'',puruCue:'',dorCue:'',dorMaterialsGiven:false,newGuestNotice:'',dodoringLetter:'',upgradeGuide:'',
     guestLevels:normalizeGuestLevels(),affinity:normalizeGuestLevels(),evolution:normalizeGuestLevels(),dodoringEvolutionCue:'',
@@ -3587,11 +3598,18 @@ function upgradeInn(){
   else finishBuilding(state,'inn');
   return true;
 }
-const WORK_TIMERS=[['inn','buildEnd'],['board','boardBuildEnd'],['spring','hotSpringBuildEnd'],['restaurant','restaurantBuildEnd'],['cooking','cookingEnd']];
+const WORK_TIMERS=[
+  ['inn','buildEnd',s=>INN_UPGRADES[s.inn]?.ms],
+  ['board','boardBuildEnd',()=>BOARD_BUILD_MS],
+  ['spring','hotSpringBuildEnd',s=>SPRING_LEVELS[s.hotSpringLevel+1]?.ms],
+  ['restaurant','restaurantBuildEnd',s=>RESTAURANT_LEVELS[s.restaurantLevel+1]?.ms],
+  ['cooking','cookingEnd',s=>RECIPE_CATALOG.find(r=>r.id===s.cookingRecipe)?.ms]
+];
 function finishDueWork(s,now){
   const due=WORK_TIMERS.filter(([,field])=>s[field]>0&&s[field]<=now);
   due.sort((a,b)=>s[a[1]]-s[b[1]]);
-  for(const [job] of due){
+  for(const [job,field] of due){
+    delete s.quickWorkBase[field];
     if(job==='cooking')finishCooking(s);
     else finishBuilding(s,job);
   }
@@ -3855,6 +3873,15 @@ function normalize(s){
   const nextSpring=SPRING_LEVELS[s.hotSpringLevel+1];
   s.hotSpringBuildEnd=nextSpring&&s.inn>=nextSpring.inn&&Number.isFinite(s.hotSpringBuildEnd)&&s.hotSpringBuildEnd>0
     ?Math.min(s.hotSpringBuildEnd,s.t+workDuration(nextSpring.ms,s)):0;
+  const savedBase=s.quickWorkBase;
+  s.quickWorkBase={};
+  if(s.quickTimers){
+    for(const [,field,duration] of WORK_TIMERS){
+      const base=Math.min(countOf(savedBase?.[field]),duration(s)||0);
+      if(base&&s[field]>s.t)s.quickWorkBase[field]=base;
+    }
+    if(PUBLIC)setQuickWork(false,s);
+  }
   s.buildNotices=savedKeys(s.buildNotices).filter(key=>{
     if(key==='restaurant')return s.restaurantBuilt;
     if(key==='restaurant:2')return s.restaurantLevel>=2;
@@ -3942,19 +3969,26 @@ function exportCode(seenAt=state.lastSeen){
   const backup={...state,lastSeen:seenAt};
   return btoa(unescape(encodeURIComponent(JSON.stringify(backup))));
 }
-function applySettingsCode(input){
-  const code=input.trim().toLowerCase().replace(/\s+/g,' ');
-  if(code==='show me the money'){
-    state.gold+=10000;
-    return '10,000골드를 받았어요.';
+function grantDevGold(){
+  if(!PUBLIC)state.gold+=10000;
+}
+function setQuickWork(enabled,s=state){
+  if(s.quickTimers===enabled||(PUBLIC&&enabled))return;
+  for(const [,field,duration] of WORK_TIMERS){
+    const left=s[field]-s.t;
+    if(left<=0)continue;
+    if(enabled){
+      // Remember the remaining normal time when switching an active job to five seconds.
+      s.quickWorkBase[field]=left;
+      s[field]=s.t+Math.min(left,QUICK_WAIT_MS);
+    }else{
+      // Jobs started in quick mode (and older saves) use their full normal duration.
+      const base=s.quickWorkBase[field]||duration(s);
+      if(base)s[field]=s.t+Math.max(1,Math.round(left*base/Math.min(base,QUICK_WAIT_MS)));
+    }
   }
-  if(code!=='no time no mercy')return '';
-  if(state.quickTimers)return '이미 작업 시간이 5초예요.';
-
-  state.quickTimers=true;
-  const due=state.t+QUICK_WAIT_MS;
-  for(const [,field] of WORK_TIMERS)if(state[field])state[field]=Math.min(state[field],due);
-  return '작업 시간이 5초로 줄었어요.';
+  if(!enabled)s.quickWorkBase={};
+  s.quickTimers=enabled;
 }
 function importCode(code){
   try{const json=decodeURIComponent(escape(atob(String(code).replace(/\s+/g,''))));const s=parseSave(json);if(!s)return false;state=s;ensureParties();return true;}catch(e){return false;}
@@ -4135,7 +4169,7 @@ const WORLD={"phases":{"dawn":{"bg":"img/sky/dawn/bg.webp?h=bd87ecd8","top":"#10
 // ===== ASSET HASH START =====
 // tools/prep-assets.py 가 만든 값. 손으로 고치지 말고 도구를 다시 돌린다.
 const ASSET_HASH={"img/items/bone.webp":"229e396b","img/items/gravel.webp":"be6cafaa","img/items/leaf.webp":"2dc55012","img/items/leather.webp":"83e3d5c2","img/items/pebble.webp":"bb421cfb","img/items/rope.webp":"d5efab0c","img/items/twig.webp":"90b243ce","img/guestbook/catalog/anonymous-guest.webp":"5697e2fe","img/guestbook/catalog/bag.webp":"5ce37547","img/guestbook/catalog/chest.webp":"82af622d","img/guestbook/catalog/mushroom-soup.webp":"9d455d96","img/guestbook/catalog/oakleaf-potion.webp":"5baa3213","img/guestbook/catalog/wooden-cookbook.webp":"bd7a9b3b","img/tutorial/bag-items.webp":"c3bcd972","img/tutorial/bathing.webp":"cdc91759","img/tutorial/guest-cards.webp":"0db8839f","img/tutorial/item-sale.webp":"d454b4b7","img/tutorial/merchant-level.webp":"3f2b55f7","img/tutorial/merchant-loot.webp":"37206ff0","img/tutorial/merchant-shelf.webp":"fdba49d0","img/tutorial/merchant-visit.webp":"119f0df1","img/tutorial/return-gift.webp":"7e9337f1","img/tutorial/spring-hours.webp":"d473d2b6","img/tutorial/walking.webp":"78d61a86"};
-const BUILD='0f868f5f4c40';
+const BUILD='83a84c71cf4c';
 // ===== ASSET HASH END =====
 // Every picture and font address carries a fingerprint of the file, so a changed file is fetched
 // at once and an unchanged one stays cached. Addresses written in this file are stamped by the tool;
@@ -5696,7 +5730,13 @@ function viewLog(){
    +'<button type="button" class="register-button" data-act="settings" aria-haspopup="dialog">백업</button>';
 }
 function settingsFields(){
-  return '<div class="settings-body"><p>여관은 이 기기에 자동으로 저장돼요. 다른 기기로 옮길 때는 백업 코드를 사용하세요.</p>'
+  const dev=PUBLIC?'':'<section class="dev-controls"><h3>개발판 도구</h3>'
+    +'<div class="dev-control"><div><strong>보유 골드</strong><small><span id="dev-wallet">'+state.gold.toLocaleString('ko-KR')+'</span>골드</small></div>'
+    +'<button type="button" class="register-button primary" data-act="dev-gold">10,000골드 받기</button></div>'
+    +'<div class="dev-control"><div><strong id="dev-work-label">작업 시간 5초</strong><small id="dev-work-scope">건설 · 업그레이드 · 요리 제작</small></div>'
+    +'<button type="button" role="switch" class="register-button dev-switch" data-act="dev-quick" aria-labelledby="dev-work-label" aria-describedby="dev-work-scope" aria-checked="'+state.quickTimers+'">'
+    +'<i aria-hidden="true"></i><span>'+(state.quickTimers?'켬':'끔')+'</span></button></div></section>';
+  return '<div class="settings-body">'+dev+'<p>여관은 이 기기에 자동으로 저장돼요. 다른 기기로 옮길 때는 백업 코드를 사용하세요.</p>'
    +'<div class="backup-fields"><div class="backup-field"><label for="code">내보낼 코드</label>'
    +'<textarea id="code" readonly rows="2" placeholder="만든 코드가 여기에 표시돼요"></textarea>'
    +'<button class="register-button primary" data-act="export">코드 만들기 · 복사</button></div>'
@@ -6152,6 +6192,8 @@ function render(){
 }
 function updateDyn(){
   syncTabs();
+  const wallet=$('#dev-wallet');
+  if(wallet)wallet.textContent=state.gold.toLocaleString('ko-KR');
   const atlas=$('#layer .board-map');if(atlas)syncAtlasPlaces(atlas);
   if(W){
     updateWorldGuests();
@@ -6592,6 +6634,19 @@ document.addEventListener('click',function(e){
      openInfoPanel('settings-title','설정',settingsFields());
      $('#layer .inn-close').focus({preventScroll:true});
      break;
+   case 'dev-gold':
+   case 'dev-quick':{
+     if(PUBLIC||!ownsSession||!b.closest('.dev-controls'))break;
+     tick();if(!b.isConnected)break;
+     if(act==='dev-gold'){
+       grantDevGold();toast('10,000골드를 받았어요.');
+     }else{
+       setQuickWork(!state.quickTimers);
+       b.setAttribute('aria-checked',String(state.quickTimers));
+       b.querySelector('span').textContent=state.quickTimers?'켬':'끔';
+     }
+     $('#code').value='';
+     save(lastTick);updateDyn();break;}
    case 'update-news':
      if(state.guestWorld.readNews!==LATEST_NEWS){state.guestWorld.readNews=LATEST_NEWS;save(lastTick);syncTabs();}
      b.focus({preventScroll:true});
@@ -6655,12 +6710,6 @@ document.addEventListener('click',function(e){
    case 'import':{const v=$('#import').value;if(!v.trim()){toast('코드를 붙여 넣어 주세요');break;}
      if(!ownsSession)break;
      tick();
-     const message=applySettingsCode(v);
-     if(message){
-       if($('#import'))$('#import').value='';
-       if($('#code'))$('#code').value='';
-       save(lastTick);updateDyn();toast(message);break;
-     }
      if(importCode(v)){
        closeModal();clearWorldGuests();guideSection='';book=null;tab='inn';resumeSavedGame();
        if(!openingGuest&&!state.upgradeGuide&&$('#layer').hidden)toast('불러왔어요');

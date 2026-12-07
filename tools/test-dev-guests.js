@@ -11,7 +11,7 @@ let draws = 0;
 let queuedRolls = [];
 math.random = () => { draws++; return queuedRolls.length ? queuedRolls.shift() : roll; };
 const game = new Function('Math', logic + `
-  return { storePreparedDish, diningPortions, applySettingsCode, MERCHANT, MERCHANT_LEVELS, roomRate, roomCap, merchantLevel, merchantGoods, merchantSchedule, stockMerchant, buyMerchantBundle, GUESTS, GUEST_ADVENTURES, GUEST_ADVENTURE_RULES, GUEST_VISIT_RANK_WEIGHTS, GUEST_LEVEL_COSTS, INN_SERVICES, LODGING_SERVICE, HOT_SPRING, startHotSpringConstruction, formatTripReport, ATLAS_PLACES, visibleAtlasPlaces,
+  return { storePreparedDish, diningPortions, grantDevGold, setQuickWork, MERCHANT, MERCHANT_LEVELS, roomRate, roomCap, merchantLevel, merchantGoods, merchantSchedule, stockMerchant, buyMerchantBundle, GUESTS, GUEST_ADVENTURES, GUEST_ADVENTURE_RULES, GUEST_VISIT_RANK_WEIGHTS, GUEST_LEVEL_COSTS, INN_SERVICES, LODGING_SERVICE, HOT_SPRING, startHotSpringConstruction, formatTripReport, ATLAS_PLACES, visibleAtlasPlaces,
     checkIn, spawnGuest, extraServiceChance, serviceMood, completeGuestIntroduction, startGuestTrip, occupiedRooms, upgradeInn, startBoardConstruction, startRestaurantConstruction, DODORING_CARD_CUES, BAMI_CUES, HAEBA_CUES, PURU_CUES, DOR_CUES, giveDorMaterials, finishGuestDebut, settleAwayTime, resumeAwayBacklog, advance, formatElapsedTime, formatTripTime, activitiesFor, stayActivityAt,
     nextAffinityNotice, promoteAffinity, dismissAffinityNotice, GUEST_AFFINITY, GIFT_GRADE_WEIGHTS, GUEST_RARITIES, chooseTripGift, givePlayerItem, completeAffinityEvent, discoverPreference, updateGuestGrowth, finishDodoringEvolution,
     unreadEntry, markRead, acknowledgeGuestNotice, visitBill, ITEM_CATALOG, RECIPE_CATALOG, startCooking,
@@ -152,15 +152,19 @@ function prepareReturn(state, guest, leftMs = 0) {
   game.storePreparedDish(kitchen,pudding.id,998);
   assert.ok(game.startCooking(pudding.id));
   assert.equal(game.storePreparedDish(kitchen,pudding.id,1),false);
-  game.applySettingsCode('No time no mercy');game.advance(4999,false);
+  game.setQuickWork(true);game.advance(4999,false);
   assert.equal(kitchen.preparedDishes[pudding.id],998);
   game.advance(1,false);assert.equal(kitchen.preparedDishes[pudding.id],999);
   kitchen.gold=100;kitchen.guestWorld.items={...ingredients};
   assert.equal(game.startCooking(pudding.id),false);
   assert.deepEqual(kitchen.guestWorld.items,ingredients);assert.equal(kitchen.gold,100);
   kitchen=game.load(stockedKitchen);
-  game.applySettingsCode('No time no mercy');assert.ok(game.startCooking(pudding.id));
+  game.setQuickWork(true);assert.ok(game.startCooking(pudding.id));
   assert.equal(kitchen.cookingEnd-kitchen.t,5000);
+  game.advance(2500,false);game.setQuickWork(false);
+  assert.equal(kitchen.cookingEnd-kitchen.t,15*minute);
+  game.setQuickWork(true);game.setQuickWork(false);
+  assert.equal(kitchen.cookingEnd-kitchen.t,15*minute);
   const fishId='dev-sample-fish',soupId='dev-sample-soup';
   let fullShelf=diningInn(2);
   assert.ok(game.storePreparedDish(fullShelf,fishId,998));
@@ -228,7 +232,7 @@ function prepareReturn(state, guest, leftMs = 0) {
   // Time and price follow the portions actually served. The seat frees at the deadline,
   // including after reopening a save mid-meal with the five-second work code active.
   for(const [draw,portions,minutes] of [[.5,1,10],[.12,2,15],[.04,3,20],[0,4,25]]){
-    s=diningInn(1);stock(s,fish,4);game.applySettingsCode('No time no mercy');
+    s=diningInn(1);stock(s,fish,4);game.setQuickWork(true);
     roll=draw;
     assert.ok(game.checkIn(bami,dining));
     assert.equal(s.guests[0].meals.length,portions);
@@ -322,14 +326,13 @@ assert.equal(game.checkIn(dodoring), false);
 assert.equal(game.spawnGuest(), false);
 assert.equal(draws, 0);
 
-// Entering a settings code updates the current inn, including work already paid for.
+// Development controls update the current inn, including work already paid for.
 {
   const s = finishedOpening(4);
   const now = 10 * hour;
   s.gold = 37;
-  assert.equal(game.applySettingsCode('unknown'), '');
-  game.applySettingsCode(' show Me  the MONEY ');
-  game.applySettingsCode('show me the money');
+  game.grantDevGold();
+  game.grantDevGold();
   assert.deepEqual([s.gold, s.stats.earned], [20037, 0]);
   firstRoom(dodoring);
   const stay = s.guests[0];
@@ -348,14 +351,14 @@ assert.equal(draws, 0);
   Object.assign(party,{running:true,dur:hour,end:s.t+hour});
   const shopBefore=JSON.stringify(s.merchant);
   const {visit}=game.merchantSchedule(s.merchant,now);
-  game.applySettingsCode('No time no mercy');
+  game.setQuickWork(true);
   assert.deepEqual([s.buildEnd,s.hotSpringBuildEnd,s.nextGuest],[s.t+5000,s.t+2000,s.t+minute]);
   assert.deepEqual([stay.left,stay.total,trip.leftMs,trip.durationMs],[firstStayMs-minute,firstStayMs,20*minute,20*minute]);
   assert.deepEqual([party.dur,party.end],[hour,s.t+hour]);
   assert.equal(JSON.stringify(s.merchant),shopBefore);
   assert.equal(game.merchantSchedule(s.merchant,now+5000).visit,visit);
   assert.deepEqual(game.merchantSchedule(s.merchant,visit+hour),{visit:0,nextVisit:visit+5*hour});
-  game.applySettingsCode('No time no mercy');
+  game.setQuickWork(true);
   assert.equal(s.hotSpringBuildEnd,s.t+2000);
   assert.ok(game.startBoardConstruction());
   assert.equal(s.boardBuildEnd,s.t+5000);
@@ -364,6 +367,24 @@ assert.equal(draws, 0);
   assert.equal(restored.guests[0].left,firstStayMs-minute);
   assert.equal(restored.guestJournals.bami.trip.leftMs,20*minute);
   assert.equal(restored.boardBuildEnd,s.t+5000);
+  game.advance(1000,false);
+  game.setQuickWork(false);
+  assert.equal(restored.buildEnd-restored.t,hour*.8);
+  assert.equal(restored.hotSpringBuildEnd-restored.t,1000);
+  assert.equal(restored.boardBuildEnd-restored.t,hour*.8);
+  assert.deepEqual(restored.quickWorkBase,{});
+  assert.equal(game.load(JSON.stringify(restored)).quickTimers,false);
+}
+{
+  const s=finishedOpening(7);
+  s.restaurantBuilt=true;s.restaurantLevel=1;
+  s.restaurantBuildEnd=s.t+2*hour;
+  game.setQuickWork(true);game.advance(1250,false);game.setQuickWork(false);
+  assert.equal(s.restaurantBuildEnd-s.t,90*minute);
+  // Older quick-mode saves have a deadline but no record of the pre-toggle remainder.
+  const legacy=game.load(JSON.stringify({...s,quickTimers:true,quickWorkBase:undefined,restaurantBuildEnd:s.t+2500}));
+  game.setQuickWork(false);
+  assert.equal(legacy.restaurantBuildEnd-legacy.t,2*hour);
 }
 {
   const s=finishedOpening(5);
@@ -371,7 +392,7 @@ assert.equal(draws, 0);
   s.gold=3000;
   s.guestWorld.items={twig:3,pebble:2};
   s.merchant.firstVisitAt=1;
-  game.applySettingsCode('no TIME no mercy');
+  game.setQuickWork(true);
   assert.deepEqual(game.merchantSchedule(s.merchant,2*hour),{visit:0,nextVisit:1+5*hour});
   assert.ok(game.startRestaurantConstruction());
   assert.equal(s.restaurantBuildEnd,5000);
@@ -392,7 +413,7 @@ assert.equal(draws, 0);
 {
   const s=finishedOpening(2);
   s.gold=1000;
-  game.applySettingsCode('No time no mercy');
+  game.setQuickWork(true);
   assert.ok(game.upgradeInn());
   assert.equal(s.buildEnd,s.t+5000);
 }
@@ -501,7 +522,7 @@ assert.equal(draws, 0);
   assert.equal(game.startRestaurantConstruction(),false);
   assert.deepEqual([inn.gold,inn.guestWorld.items],[4000,{twig:3,pebble:3,rope:2}]);
   inn=game.load(before);
-  game.applySettingsCode('No time no mercy');
+  game.setQuickWork(true);
   assert.ok(game.startRestaurantConstruction(2));
   assert.equal(inn.restaurantBuildEnd-inn.t,5000);
   game.advance(5000,false);
