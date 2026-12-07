@@ -12,7 +12,7 @@ let queuedRolls = [];
 math.random = () => { draws++; return queuedRolls.length ? queuedRolls.shift() : roll; };
 const game = new Function('Math', logic + `
   return { MERCHANT, MERCHANT_LEVELS, roomRate, roomCap, merchantLevel, merchantGoods, merchantSchedule, stockMerchant, buyMerchantBundle, GUESTS, GUEST_ADVENTURES, GUEST_ADVENTURE_RULES, GUEST_VISIT_RANK_WEIGHTS, GUEST_LEVEL_COSTS, INN_SERVICES, LODGING_SERVICE, HOT_SPRING, startHotSpringConstruction, formatTripReport, ATLAS_PLACES, visibleAtlasPlaces,
-    checkIn, spawnGuest, extraServiceChance, serviceMood, completeGuestIntroduction, startGuestTrip, occupiedRooms, upgradeInn, startBoardConstruction, DODORING_CARD_CUES, BAMI_CUES, HAEBA_CUES, PURU_CUES, DOR_CUES, giveDorMaterials, finishGuestDebut, settleAwayTime, resumeAwayBacklog, advance, formatElapsedTime, formatTripTime, activitiesFor, stayActivityAt,
+    checkIn, spawnGuest, extraServiceChance, serviceMood, completeGuestIntroduction, startGuestTrip, occupiedRooms, upgradeInn, startBoardConstruction, startRestaurantConstruction, DODORING_CARD_CUES, BAMI_CUES, HAEBA_CUES, PURU_CUES, DOR_CUES, giveDorMaterials, finishGuestDebut, settleAwayTime, resumeAwayBacklog, advance, formatElapsedTime, formatTripTime, activitiesFor, stayActivityAt,
     nextAffinityNotice, promoteAffinity, dismissAffinityNotice, GUEST_AFFINITY, GIFT_GRADE_WEIGHTS, GUEST_RARITIES, chooseTripGift, givePlayerItem, completeAffinityEvent, discoverPreference, updateGuestGrowth, finishDodoringEvolution,
     unreadEntry, markRead, acknowledgeGuestNotice, visitBill, ITEM_CATALOG, RECIPE_CATALOG,
     classifyReturns() { queueReadyReturns(state); },
@@ -179,6 +179,36 @@ assert.equal(draws, 0);
   roll=oldRoll;
 }
 
+// A level-five plot charges inventory items once and survives a mid-build reload.
+{
+  let inn=finishedOpening(4);
+  inn.discovered=game.GUESTS.map(g=>g.id);
+  inn.guestWorld.introduced=[...inn.discovered];
+  inn.guestWorld.merchantGuide='read';
+  inn.dodoringLetter='read';
+  inn.nextGuest=1e12;
+  for(const [level,gold,twig,pebble] of [[4,2000,3,2],[5,1999,3,2],[5,2000,2,2],[5,2000,3,1]]){
+    inn.inn=level;inn.gold=gold;inn.guestWorld.items={twig,pebble};
+    assert.equal(game.startRestaurantConstruction(),false);
+    assert.deepEqual([inn.gold,inn.guestWorld.items,inn.restaurantBuildEnd],[gold,{twig,pebble},0]);
+  }
+  inn.guestWorld.items={twig:4,pebble:2};
+  assert.ok(game.startRestaurantConstruction());
+  assert.deepEqual([inn.gold,inn.guestWorld.items,inn.restaurantBuildEnd-inn.t],[0,{twig:1},2*hour]);
+  inn.gold=2000;inn.guestWorld.items={twig:3,pebble:2};
+  assert.equal(game.startRestaurantConstruction(),false);
+  game.advance(hour,true);
+  inn=game.load(JSON.stringify(inn));
+  game.advance(hour-1,true);
+  assert.equal(inn.restaurantBuilt,false);
+  game.advance(1,true);
+  assert.ok(inn.restaurantBuilt);
+  assert.equal(inn.restaurantBuildEnd,0);
+  inn=game.load(JSON.stringify(inn));
+  assert.deepEqual(inn.buildNotices.filter(key=>key==='restaurant'),['restaurant']);
+  assert.equal(game.startRestaurantConstruction(),false);
+  assert.deepEqual([inn.gold,inn.guestWorld.items],[2000,{twig:3,pebble:2}]);
+}
 // A first meeting reveals the visitor's hometown, including after loading the save.
 {
   const village=puru.village,rank=puru.adventureRank;

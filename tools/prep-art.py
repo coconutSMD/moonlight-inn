@@ -226,6 +226,23 @@ def prepare_inn_sheets(art, level, check_only):
     if not check_only:
         write_dev_images(images, lambda world: world.update({f'inn{level}': data}))
 
+def prepare_restaurant(art, check_only):
+    images, data = {}, {'w': 320, 'h': 256, 'frames': 24}
+    for name, light in [('Day', 'day'), ('Moonlight', 'moon')]:
+        path = Path(art) / 'restaurant' / 'level-1' / f'Restaurant_Lv1_{name}_Sheet.png'
+        with Image.open(path) as sheet:
+            if sheet.mode != 'RGBA' or sheet.size != (640, 512 * 24):
+                sys.exit(f'{path}에는 640×512px 투명 프레임 24장이 세로로 들어가야 해요')
+            native = half(sheet)
+        target = f'img/restaurant/level-1-{light}.webp'
+        data[light] = target
+        images[target] = native
+        if light == 'day':
+            data['portrait'] = 'img/restaurant/level-1.webp'
+            images[data['portrait']] = native.crop((0, 0, 320, 256))
+    if not check_only:
+        write_dev_images(images, lambda world: world.update(restaurant=data))
+
 def prepare_guestbook(art, check_only):
     root = Path(art) / 'guestbook'
     portraits, images = {}, {}
@@ -475,6 +492,9 @@ def main():
         if f'--dev-inn-{level}' in sys.argv:
             prepare_inn_sheets(art, level, check_only)
             return
+    if '--dev-restaurant' in sys.argv:
+        prepare_restaurant(art, check_only)
+        return
     if '--dev-hot-spring' in sys.argv:
         prepare_hot_spring(art, check_only)
         return
@@ -513,6 +533,7 @@ def main():
     prepare_village_board(art, check_only)
     for level in INN_SHEETS:
         prepare_inn_sheets(art, level, check_only)
+    prepare_restaurant(art, check_only)
     prepare_hot_spring(art, check_only)
     prepare_item_icons(art, check_only)
     prepare_currency_icons(art, check_only)
