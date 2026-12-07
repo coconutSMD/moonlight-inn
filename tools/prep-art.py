@@ -243,6 +243,16 @@ def prepare_restaurant(art, check_only):
     if not check_only:
         write_dev_images(images, lambda world: world.update(restaurant=data))
 
+def prepare_sample_dishes(art, check_only):
+    for name in ('fish', 'soup'):
+        source = Path(art) / 'restaurant' / 'samples' / f'{name}.png'
+        with Image.open(source) as dish:
+            if dish.mode != 'RGBA' or not dish.getbbox():
+                sys.exit(f'{source}에는 배경이 투명한 요리 그림이 필요해요')
+            if not check_only:
+                save(dish, Path('dev/img/restaurant/samples') / f'{name}.webp')
+
+
 def prepare_guestbook(art, check_only):
     root = Path(art) / 'guestbook'
     portraits, images = {}, {}
@@ -496,6 +506,9 @@ def main():
         if f'--dev-inn-{level}' in sys.argv:
             prepare_inn_sheets(art, level, check_only)
             return
+    if '--dev-sample-dishes' in sys.argv:
+        prepare_sample_dishes(art, check_only)
+        return
     if '--dev-restaurant' in sys.argv:
         prepare_restaurant(art, check_only)
         return
@@ -538,6 +551,7 @@ def main():
     for level in INN_SHEETS:
         prepare_inn_sheets(art, level, check_only)
     prepare_restaurant(art, check_only)
+    prepare_sample_dishes(art, check_only)
     prepare_hot_spring(art, check_only)
     prepare_item_icons(art, check_only)
     prepare_currency_icons(art, check_only)
