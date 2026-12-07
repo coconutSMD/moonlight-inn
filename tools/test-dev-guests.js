@@ -12,7 +12,7 @@ let queuedRolls = [];
 math.random = () => { draws++; return queuedRolls.length ? queuedRolls.shift() : roll; };
 const game = new Function('Math', logic + `
   return { MERCHANT, MERCHANT_LEVELS, roomRate, roomCap, merchantLevel, merchantGoods, merchantSchedule, stockMerchant, buyMerchantBundle, GUESTS, GUEST_ADVENTURES, GUEST_ADVENTURE_RULES, GUEST_VISIT_RANK_WEIGHTS, GUEST_LEVEL_COSTS, INN_SERVICES, LODGING_SERVICE, HOT_SPRING, startHotSpringConstruction, formatTripReport, ATLAS_PLACES, visibleAtlasPlaces,
-    checkIn, spawnGuest, extraServiceChance, serviceMood, completeGuestIntroduction, startGuestTrip, occupiedRooms, upgradeInn, startBoardConstruction, DODORING_CARD_CUES, BAMI_CUES, HAEBA_CUES, PURU_CUES, DOR_CUES, giveDorMaterials, finishGuestDebut, settleAwayTime, resumeAwayBacklog, advance, formatElapsedTime, formatTripTime, activitiesFor, stayActivityAt,
+    checkIn, spawnGuest, extraServiceChance, serviceMood, completeGuestIntroduction, startGuestTrip, occupiedRooms, upgradeInn, startBoardConstruction, startRestaurantConstruction, DODORING_CARD_CUES, BAMI_CUES, HAEBA_CUES, PURU_CUES, DOR_CUES, giveDorMaterials, finishGuestDebut, settleAwayTime, resumeAwayBacklog, advance, formatElapsedTime, formatTripTime, activitiesFor, stayActivityAt,
     nextAffinityNotice, promoteAffinity, dismissAffinityNotice, GUEST_AFFINITY, GIFT_GRADE_WEIGHTS, GUEST_RARITIES, chooseTripGift, givePlayerItem, completeAffinityEvent, discoverPreference, updateGuestGrowth, finishDodoringEvolution,
     unreadEntry, markRead, acknowledgeGuestNotice, visitBill, ITEM_CATALOG, RECIPE_CATALOG,
     classifyReturns() { queueReadyReturns(state); },
@@ -137,6 +137,94 @@ opening.openingCue = 'card';
 assert.equal(game.checkIn(dodoring), false);
 assert.equal(game.spawnGuest(), false);
 assert.equal(draws, 0);
+
+// The annex keeps four rooms. Reservations booked before completion keep their rate.
+{
+  let inn=finishedOpening(4);
+  inn.dodoringLetter='read';
+  inn.guestWorld.merchantGuide='read';
+  inn.discovered=game.GUESTS.map(g=>g.id);
+  inn.guestWorld.introduced=[...inn.discovered];
+  inn.gold=4999;
+  assert.equal(game.upgradeInn(),false);
+  inn.gold=5000;
+  assert.ok(game.upgradeInn());
+  assert.equal(inn.gold,0);
+  assert.equal(inn.buildEnd-inn.t,5*hour);
+  assert.equal(game.upgradeInn(),false);
+  inn.nextGuest=1e12;
+  inn=game.load(JSON.stringify(inn));
+  game.advance(5*hour-1,true);
+  assert.equal(inn.inn,4);
+  prepareReturn(inn,dodoring);
+  assert.ok(game.checkIn(dodoring));
+  assert.equal(inn.guests[0].roomRate,8);
+  game.advance(1,true);
+  assert.equal(inn.inn,5);
+  assert.ok(inn.buildNotices.includes('inn:5'));
+  assert.equal(game.roomCap(),4);
+  assert.equal(game.roomRate(),9);
+  assert.equal(inn.guests[0].roomRate,8);
+  assert.equal(game.upgradeInn(),false);
+  const oldRoll=roll;
+  roll=0;
+  prepareReturn(inn,bami);
+  assert.ok(game.checkIn(bami));
+  assert.equal(inn.guests.at(-1).total,hour);
+  assert.equal(inn.guests.at(-1).roomRate,9);
+  roll=.999999;
+  prepareReturn(inn,puru);
+  assert.ok(game.checkIn(puru));
+  assert.equal(inn.guests.at(-1).total,5*hour);
+  roll=oldRoll;
+}
+
+// A level-five plot charges inventory items once and survives a mid-build reload.
+{
+  let inn=finishedOpening(4);
+  inn.discovered=game.GUESTS.map(g=>g.id);
+  inn.guestWorld.introduced=[...inn.discovered];
+  inn.guestWorld.merchantGuide='read';
+  inn.dodoringLetter='read';
+  inn.nextGuest=1e12;
+  for(const [level,gold,twig,pebble] of [[4,2000,3,2],[5,1999,3,2],[5,2000,2,2],[5,2000,3,1]]){
+    inn.inn=level;inn.gold=gold;inn.guestWorld.items={twig,pebble};
+    assert.equal(game.startRestaurantConstruction(),false);
+    assert.deepEqual([inn.gold,inn.guestWorld.items,inn.restaurantBuildEnd],[gold,{twig,pebble},0]);
+  }
+  inn.guestWorld.items={twig:4,pebble:2};
+  assert.ok(game.startRestaurantConstruction());
+  assert.deepEqual([inn.gold,inn.guestWorld.items,inn.restaurantBuildEnd-inn.t],[0,{twig:1},2*hour]);
+  inn.gold=2000;inn.guestWorld.items={twig:3,pebble:2};
+  assert.equal(game.startRestaurantConstruction(),false);
+  game.advance(hour,true);
+  inn=game.load(JSON.stringify(inn));
+  game.advance(hour-1,true);
+  assert.equal(inn.restaurantBuilt,false);
+  game.advance(1,true);
+  assert.ok(inn.restaurantBuilt);
+  assert.equal(inn.restaurantBuildEnd,0);
+  inn=game.load(JSON.stringify(inn));
+  assert.deepEqual(inn.buildNotices.filter(key=>key==='restaurant'),['restaurant']);
+  assert.equal(game.startRestaurantConstruction(),false);
+  assert.deepEqual([inn.gold,inn.guestWorld.items],[2000,{twig:3,pebble:2}]);
+}
+// A first meeting reveals the visitor's hometown, including after loading the save.
+{
+  const village=puru.village,rank=puru.adventureRank;
+  puru.village='검사용 마을';puru.adventureRank='E';
+  game.ATLAS_PLACES.push({id:'first-visit-test',name:puru.village});
+  let inn=finishedOpening(4);
+  firstRoom(puru);
+  assert.ok(!inn.discovered.includes(puru.id));
+  inn.inn=5;
+  assert.ok(!game.visibleAtlasPlaces(inn).some(p=>p.name===puru.village));
+  firstRoom(puru);
+  assert.ok(game.visibleAtlasPlaces(inn).some(p=>p.name===puru.village));
+  inn=game.load(JSON.stringify(inn));
+  assert.ok(game.visibleAtlasPlaces(inn).some(p=>p.name===puru.village));
+  game.ATLAS_PLACES.pop();puru.village=village;puru.adventureRank=rank;
+}
 
 // Gangdam uses calendar visits and never takes a guest slot or earns guest experience.
 const gangdam = game.MERCHANT;
@@ -2787,9 +2875,11 @@ assert.ok(load(tastes).guestJournals.bami.known.includes('service:a'));
 bami.skill={name:'검사용 스킬',when:s=>s.inn>=2};
 game.updateGuestGrowth(tastes,bami);
 assert.ok(!tastes.guestJournals.bami.known.includes('skill'));
+const formerBamiRank=bami.adventureRank;
 bami.adventureRank='E';
 game.updateGuestGrowth(tastes,bami);
 assert.ok(load(tastes).guestJournals.bami.known.includes('skill'));
+bami.adventureRank=formerBamiRank;
 assert.ok(game.unreadEntry(tastes,'notes','bami'));
 assert.ok(!game.unreadEntry(tastes,'bonds','bami'));
 console.log('재방문 선물 확률·유물 성장·단계별 이벤트 일회 지급·도감 발견 검사 통과');

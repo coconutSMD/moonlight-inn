@@ -1,12 +1,13 @@
 """Check mobile gestures, collection grids, guest profiles and scrolling update news."""
 from datetime import datetime, timedelta, timezone
-from functools import partial
+from functools import cache, partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 import re
 import shutil
 from threading import Thread
 
+from PIL import Image
 from playwright.sync_api import expect, sync_playwright
 
 from ui_fixtures import advance_until_visible, open_fixture_storage
@@ -1145,6 +1146,31 @@ def check_dodoring_evolution(browser, url):
         ctx.close()
 
 
+@cache
+def spring_rock_rows(level):
+    art = Path(__file__).resolve().parents[1] / "dev/img/hot-spring"
+    name, frames = ("level1-hot-spring.webp", 1) if level == 1 else ("stone-steps-flow.webp", 24)
+    with Image.open(art / name) as sheet:
+        alpha = sheet.getchannel("A")
+    width, height = alpha.width, alpha.height // frames
+    sides, front = height, 0
+    for frame in range(frames):
+        bank = alpha.crop((0, frame * height, width, (frame + 1) * height))
+        for x in (width // 20, width * 95 // 100):
+            sides = min(sides, bank.crop((x, 0, x + 1, height)).getbbox()[3])
+        front = max(front, bank.getbbox()[3])
+    return sides, front, height
+
+
+def check_bank_on_turf(page, level):
+    assert page.locator(".spring-basin").evaluate("""(el,[sides,front,height])=>{
+        const r=el.getBoundingClientRect(),cam=el.closest('.cam').getBoundingClientRect();
+        const scale=cam.height/800, turf=cam.top+592*scale, hud=document.querySelector('#view').getBoundingClientRect();
+        const y=row=>r.top+r.height*row/height;
+        return y(sides)>=turf-0.5 && y(front)<=hud.top-10*scale+0.5;
+    }""", spring_rock_rows(level)), (page.viewport_size, level)
+
+
 def check_spring_upgrade(browser, url, captures=None):
     ctx = browser.new_context(viewport={"width":1000,"height":750}, device_scale_factor=2, has_touch=True, locale="ko-KR")
     ctx.add_init_script("Math.random = () => 0.9")
@@ -1159,15 +1185,6 @@ def check_spring_upgrade(browser, url, captures=None):
     key = ("dev:" if "/moonlight-inn/" in url else "") + "moonlight-inn-v1"
     pool = page.locator(".hot-spring")
     panel = page.get_by_role("dialog")
-    def check_bank_on_turf(level):
-        # Opaque rock bottoms at 5% and 95% of each sprite, and the lowest front step.
-        rows = (206,204,224,256) if level == 1 else (122,120,148,160)
-        assert pool.locator(".spring-basin").evaluate("""(el,[left,right,front,height])=>{
-            const r=el.getBoundingClientRect(),cam=el.closest('.cam').getBoundingClientRect();
-            const turf=cam.top+cam.height*592/800, hud=document.querySelector('#view').getBoundingClientRect();
-            const y=row=>r.top+r.height*row/height;
-            return y(left)>=turf-0.5 && y(right)>=turf-0.5 && y(front)<=hud.top+1;
-        }""", rows), level
 
     def open_pool(inn, gold):
         page.goto(game_url + "manifest.webmanifest")
@@ -1184,7 +1201,7 @@ def check_spring_upgrade(browser, url, captures=None):
         pool.tap()
 
     open_pool(3, 1000)
-    check_bank_on_turf(1)
+    check_bank_on_turf(page, 1)
     lock = panel.get_by_role("region", name="업그레이드")
     expect(lock).to_have_text("아직 해금되지 않았습니다")
     expect(panel.locator("[data-act=build-spring], [data-need]")).to_have_count(0)
@@ -1254,7 +1271,7 @@ def check_spring_upgrade(browser, url, captures=None):
     for w, h in [(1000,750), (1280,800), (844,390), (390,844)]:
         page.set_viewport_size({"width":w, "height":h})
         page.clock.run_for(64)
-        check_bank_on_turf(2)
+        check_bank_on_turf(page, 2)
         assert bath.evaluate("""el=>{
             const r=el.getBoundingClientRect(), b=[...el.querySelectorAll('.guest-service')].map(s=>s.getBoundingClientRect());
             const inn=document.querySelector('#world .inn').getBoundingClientRect();
@@ -1406,6 +1423,41 @@ def check_hot_spring(browser, url):
     expect(leaving).to_have_count(0)
     for level in (3, 4):
         check_inn_windows(page, url, level)
+    ctx.close()
+
+
+def check_inn_center(browser, url):
+    ctx = browser.new_context(reduced_motion="reduce")
+    ctx.route("https://**/*", lambda route: route.abort())
+    page = ctx.new_page()
+    for level in range(1, 6):
+        open_fixture_storage(page, url + "dev/")
+        page.evaluate("""level => {
+            const ids=['dodoring','bami','haeba','puru','dor','namuna','jinuk','bosong','yeoul','beoseo'];
+            localStorage.setItem('moonlight-inn-v1',JSON.stringify({
+                v:1,innkeeper:'솔잎',inn:level,boardBuilt:level>=2,hotSpringLevel:level>=4?2:level===3?1:0,
+                restaurantBuilt:level>=5,merchant:{firstVisitAt:Date.now()-300000},heroes:{},parties:[],
+                guests:[],openingCue:'',dodoringLetter:'read',nextGuest:1e12,lastSeen:Date.now(),
+                discovered:ids,guestWorld:{introduced:ids,merchantGuide:'read',guestbookGuide:'read',preferenceGuide:'read'}
+            }));
+        }""", level)
+        page.goto(url + "dev/?t=12:00")
+        for w,h in [(1000,750),(1280,800),(844,390),(390,844),(320,568)]:
+            page.set_viewport_size({"width":w,"height":h})
+            page.wait_for_function("""() => {
+                const box=document.querySelector('#world .inn').getBoundingClientRect();
+                return box.width>0 && Math.abs(box.left+box.width/2-innerWidth/2)<0.5;
+            }""")
+            if level >= 4:
+                expect(page.locator('.merchant-leaves')).to_be_visible()
+            if level >= 3:
+                check_bank_on_turf(page, 1 if level == 3 else 2)
+            visible=page.locator('.merchant-leaves:visible, .world-site:visible, #world .inn')
+            spans=visible.evaluate_all("""els=>els.map(el=>{
+                const r=el.getBoundingClientRect();return [r.left,r.right];
+            }).sort((a,b)=>a[0]-b[0])""")
+            assert spans[0][0]>=0 and spans[-1][1]<=w+0.1,(level,w,spans)
+            assert all(a[1]<=b[0]+0.1 for a,b in zip(spans,spans[1:])),(level,w,spans)
     ctx.close()
 
 
@@ -1605,6 +1657,7 @@ if __name__ == "__main__":
         check_dodoring_evolution(browser, url)
         check_visit_bills(browser, url)
         check_first_guest_timing(browser, url)
+        check_inn_center(browser, url)
         check_merchant(browser, url)
         browser.close()
         server.shutdown()

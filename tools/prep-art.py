@@ -8,6 +8,7 @@
 #        python -I tools/prep-art.py --dev-hot-spring art  (온천과 손님 입욕 그림 갱신)
 #        python -I tools/prep-art.py --dev-inn-3 art  (개발판 3레벨 여관 그림 갱신)
 #        python -I tools/prep-art.py --dev-inn-4 art  (개발판 4레벨 여관 그림 갱신)
+#        python -I tools/prep-art.py --dev-inn-5 art  (개발판 5레벨 여관 그림 갱신)
 #        python -I tools/prep-art.py --dev-preferences art  (손님 선호도 안내의 게임 캡처 갱신)
 #        python -I tools/prep-art.py --dev-item-guide art  (첫 아이템 안내의 게임 캡처와 삽화 갱신)
 #        python -I tools/prep-art.py --dev-merchant-guide art  (방랑 상인 안내의 게임 캡처 갱신)
@@ -196,7 +197,7 @@ def write_dev_guests(guests, images):
     write_dev_images(images, lambda world: world['guests'].update(guests))
     print('개발판 손님 그림 갱신:', ', '.join(guests))
 
-INN_SHEETS = {3: ('Tent_Lv3', 147), 4: ('Inn_Lv4', 156)}  # 원본 이름과 출입문 중심(세계 좌표 픽셀)
+INN_SHEETS = {3: ('Tent_Lv3', 147), 4: ('Inn_Lv4', 156), 5: ('Inn_Lv5', 196)}  # 원본 이름과 출입문 중심(세계 좌표 픽셀)
 
 def prepare_inn_sheets(art, level, check_only):
     root = Path(art) / 'tent' / f'level-{level}'
@@ -224,6 +225,23 @@ def prepare_inn_sheets(art, level, check_only):
                 images[target] = native
     if not check_only:
         write_dev_images(images, lambda world: world.update({f'inn{level}': data}))
+
+def prepare_restaurant(art, check_only):
+    images, data = {}, {'w': 320, 'h': 256, 'frames': 24}
+    for name, light in [('Day', 'day'), ('Moonlight', 'moon')]:
+        path = Path(art) / 'restaurant' / 'level-1' / f'Restaurant_Lv1_{name}_Sheet.png'
+        with Image.open(path) as sheet:
+            if sheet.mode != 'RGBA' or sheet.size != (640, 512 * 24):
+                sys.exit(f'{path}에는 640×512px 투명 프레임 24장이 세로로 들어가야 해요')
+            native = half(sheet)
+        target = f'img/restaurant/level-1-{light}.webp'
+        data[light] = target
+        images[target] = native
+        if light == 'day':
+            data['portrait'] = 'img/restaurant/level-1.webp'
+            images[data['portrait']] = native.crop((0, 0, 320, 256))
+    if not check_only:
+        write_dev_images(images, lambda world: world.update(restaurant=data))
 
 def prepare_guestbook(art, check_only):
     root = Path(art) / 'guestbook'
@@ -383,7 +401,11 @@ def prepare_hot_spring(art, check_only):
             strip = Image.new('RGBA', (320, 24 * 160))
             for frame in range(24):
                 x, y = frame % 4 * 320, frame // 4 * 160
-                strip.paste(native.crop((x, y, x + 320, y + 160)), (0, frame * 160))
+                # Keep the waterline and seats fixed. Foreshorten the front stones
+                # below row 120 so both steps fit on the strip of turf.
+                strip.paste(native.crop((x, y, x + 320, y + 120)), (0, frame * 160))
+                bank = native.crop((x, y + 120, x + 320, y + 148))
+                strip.paste(bank.resize((320, 16), Image.Resampling.NEAREST), (0, frame * 160 + 120))
             images[portrait] = strip.crop((0, 0, 320, 160))
             images[flow] = strip
     for source in [pool, *sheets]:
@@ -474,6 +496,9 @@ def main():
         if f'--dev-inn-{level}' in sys.argv:
             prepare_inn_sheets(art, level, check_only)
             return
+    if '--dev-restaurant' in sys.argv:
+        prepare_restaurant(art, check_only)
+        return
     if '--dev-hot-spring' in sys.argv:
         prepare_hot_spring(art, check_only)
         return
@@ -512,6 +537,7 @@ def main():
     prepare_village_board(art, check_only)
     for level in INN_SHEETS:
         prepare_inn_sheets(art, level, check_only)
+    prepare_restaurant(art, check_only)
     prepare_hot_spring(art, check_only)
     prepare_item_icons(art, check_only)
     prepare_currency_icons(art, check_only)
