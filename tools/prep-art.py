@@ -314,6 +314,12 @@ def prepare_kitchen(art, check_only):
     with Image.open(root / 'cauldron.png') as still:
         if not check_only:
             save(still, dest / 'cauldron-still.webp')
+    for source in sorted((root.parent / 'order-tickets').glob('*.png')):
+        with Image.open(source) as sprite:
+            if check_only:
+                sprite.verify()
+            else:
+                save(sprite, dest.parent / 'order-tickets' / (source.stem + '.webp'))
     source = Path(art) / 'restaurant' / 'recipes' / 'slime-pudding.png'
     with Image.open(source) as original:
         icon = original.convert('RGBA')

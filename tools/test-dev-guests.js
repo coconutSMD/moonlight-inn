@@ -11,7 +11,7 @@ let draws = 0;
 let queuedRolls = [];
 math.random = () => { draws++; return queuedRolls.length ? queuedRolls.shift() : roll; };
 const game = new Function('Math', logic + `
-  return { storePreparedDish, diningPortions, grantDevGold, setQuickWork, MERCHANT, MERCHANT_LEVELS, roomRate, roomCap, merchantLevel, merchantGoods, merchantSchedule, stockMerchant, buyMerchantBundle, GUESTS, GUEST_ADVENTURES, GUEST_ADVENTURE_RULES, GUEST_VISIT_RANK_WEIGHTS, GUEST_LEVEL_COSTS, INN_SERVICES, LODGING_SERVICE, HOT_SPRING, startHotSpringConstruction, formatTripReport, ATLAS_PLACES, visibleAtlasPlaces,
+  return { storePreparedDish, dishSalesReport, recentDishSales, diningPortions, grantDevGold, setQuickWork, MERCHANT, MERCHANT_LEVELS, roomRate, roomCap, merchantLevel, merchantGoods, merchantSchedule, stockMerchant, buyMerchantBundle, GUESTS, GUEST_ADVENTURES, GUEST_ADVENTURE_RULES, GUEST_VISIT_RANK_WEIGHTS, GUEST_LEVEL_COSTS, INN_SERVICES, LODGING_SERVICE, HOT_SPRING, startHotSpringConstruction, formatTripReport, ATLAS_PLACES, visibleAtlasPlaces,
     checkIn, spawnGuest, extraServiceChance, serviceMood, completeGuestIntroduction, startGuestTrip, occupiedRooms, upgradeInn, startBoardConstruction, startRestaurantConstruction, DODORING_CARD_CUES, BAMI_CUES, HAEBA_CUES, PURU_CUES, DOR_CUES, giveDorMaterials, finishGuestDebut, settleAwayTime, resumeAwayBacklog, advance, formatElapsedTime, formatTripTime, activitiesFor, stayActivityAt,
     nextAffinityNotice, promoteAffinity, dismissAffinityNotice, GUEST_AFFINITY, GIFT_GRADE_WEIGHTS, GUEST_RARITIES, chooseTripGift, givePlayerItem, completeAffinityEvent, discoverPreference, updateGuestGrowth, finishDodoringEvolution,
     unreadEntry, markRead, acknowledgeGuestNotice, visitBill, ITEM_CATALOG, RECIPE_CATALOG, startCooking,
@@ -147,7 +147,19 @@ function prepareReturn(state, guest, leftMs = 0) {
   assert.deepEqual(kitchen.preparedDishes,{[pudding.id]:1});
   assert.deepEqual([kitchen.cookingRecipe,kitchen.cookingEnd],['',0]);
   prepareReturn(kitchen,bami);assert.ok(game.checkIn(bami,dining));
-  assert.equal(kitchen.gold,0);game.advance(10*minute,true);assert.equal(kitchen.gold,200);
+  assert.equal(kitchen.gold,0);assert.deepEqual(kitchen.dishSales,[]);
+  // Offline checkout just before Seoul midnight belongs to yesterday, even if the game reopened today.
+  const midnight=Date.UTC(2026,11,7,15),reopened=midnight+minute;
+  game.advance(12*minute,true,undefined,reopened);
+  assert.equal(kitchen.gold,200);
+  const week=game.dishSalesReport(kitchen,7,reopened);
+  assert.deepEqual(week.rows,[{id:pudding.id,quantity:1,gold:200}]);
+  assert.equal(week.buckets[5].gold,200);
+  assert.equal(game.dishSalesReport(kitchen,1,reopened).quantity,0);
+  assert.equal(game.dishSalesReport(kitchen,1,midnight-1).buckets[5].quantity,1);
+  assert.deepEqual(game.recentDishSales(kitchen.dishSales,reopened),kitchen.dishSales);
+  assert.deepEqual(game.recentDishSales(kitchen.dishSales,reopened+6*24*hour),[]);
+  assert.deepEqual(game.recentDishSales(undefined,reopened),[]);
   kitchen=game.load(stockedKitchen);
   game.storePreparedDish(kitchen,pudding.id,998);
   assert.ok(game.startCooking(pudding.id));
@@ -221,14 +233,17 @@ function prepareReturn(state, guest, leftMs = 0) {
   for(const stay of s.guests)stay.wantsService=true;
   game.advance(Math.max(...s.guests.map(g=>g.left)),false);
   assert.ok(s.guests.every(stay=>stay.service?.id==='hot-spring'));
-  assert.equal(s.gold,initialGold);
+  assert.equal(s.gold,initialGold);assert.deepEqual(s.dishSales,[]);
   const totals=s.guests.map(stay=>game.visitBill({...stay,left:0}).total);
   assert.equal(totals.reduce((a,b)=>a+b,0),260+2*30);
   s=game.load(JSON.stringify(s));
   game.advance(Math.max(...s.guests.map(g=>g.left)),true);
   assert.equal(s.gold,initialGold+320);
+  const sales=game.dishSalesReport(s,7);
+  assert.deepEqual([sales.quantity,sales.gold],[5,260]); // The other 60 gold came from the spring.
+  assert.deepEqual(sales.rows,[{id:rice.id,quantity:3,gold:90},{id:fish.id,quantity:2,gold:170}]);
   s=game.load(JSON.stringify(s));game.advance(1000,true);
-  assert.equal(s.gold,initialGold+320);
+  assert.equal(s.gold,initialGold+320);assert.deepEqual(game.dishSalesReport(s,7),sales);
   // Time and price follow the portions actually served. The seat frees at the deadline,
   // including after reopening a save mid-meal with the five-second work code active.
   for(const [draw,portions,minutes] of [[.5,1,10],[.12,2,15],[.04,3,20],[0,4,25]]){
