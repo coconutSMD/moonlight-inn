@@ -11,7 +11,7 @@ let draws = 0;
 let queuedRolls = [];
 math.random = () => { draws++; return queuedRolls.length ? queuedRolls.shift() : roll; };
 const game = new Function('Math', logic + `
-  return { applySettingsCode, MERCHANT, MERCHANT_LEVELS, roomRate, roomCap, merchantLevel, merchantGoods, merchantSchedule, stockMerchant, buyMerchantBundle, GUESTS, GUEST_ADVENTURES, GUEST_ADVENTURE_RULES, GUEST_VISIT_RANK_WEIGHTS, GUEST_LEVEL_COSTS, INN_SERVICES, LODGING_SERVICE, HOT_SPRING, startHotSpringConstruction, formatTripReport, ATLAS_PLACES, visibleAtlasPlaces,
+  return { storePreparedDish, diningPortions, applySettingsCode, MERCHANT, MERCHANT_LEVELS, roomRate, roomCap, merchantLevel, merchantGoods, merchantSchedule, stockMerchant, buyMerchantBundle, GUESTS, GUEST_ADVENTURES, GUEST_ADVENTURE_RULES, GUEST_VISIT_RANK_WEIGHTS, GUEST_LEVEL_COSTS, INN_SERVICES, LODGING_SERVICE, HOT_SPRING, startHotSpringConstruction, formatTripReport, ATLAS_PLACES, visibleAtlasPlaces,
     checkIn, spawnGuest, extraServiceChance, serviceMood, completeGuestIntroduction, startGuestTrip, occupiedRooms, upgradeInn, startBoardConstruction, startRestaurantConstruction, DODORING_CARD_CUES, BAMI_CUES, HAEBA_CUES, PURU_CUES, DOR_CUES, giveDorMaterials, finishGuestDebut, settleAwayTime, resumeAwayBacklog, advance, formatElapsedTime, formatTripTime, activitiesFor, stayActivityAt,
     nextAffinityNotice, promoteAffinity, dismissAffinityNotice, GUEST_AFFINITY, GIFT_GRADE_WEIGHTS, GUEST_RARITIES, chooseTripGift, givePlayerItem, completeAffinityEvent, discoverPreference, updateGuestGrowth, finishDodoringEvolution,
     unreadEntry, markRead, acknowledgeGuestNotice, visitBill, ITEM_CATALOG, RECIPE_CATALOG,
@@ -98,6 +98,85 @@ function prepareReturn(state, guest, leftMs = 0) {
   if (!state.discovered.includes(guest.id)) state.discovered.push(guest.id);
   if (!state.guestWorld.introduced.includes(guest.id)) state.guestWorld.introduced.push(guest.id);
   state.guestJournals[guest.id].trip = { id: 'test-return', name: '검사용 여정', durationMs: Math.max(minute, leftMs), leftMs, xp: 0, items: {} };
+}
+
+// Menu data and tastes in these dining scenarios exist only in this test process.
+{
+  const fish={id:'test-fish',price:85},rice={id:'test-rice',price:30},soup={id:'test-soup',price:55};
+  const originalLikes=bami.likes,originalDislikes=bami.dislikes,initialDraws=draws;
+  const originalRoll=roll;
+  const dining=game.INN_SERVICES.find(service=>service.id==='restaurant');
+  const stock=(s,dish,n)=>game.storePreparedDish(s,dish.id,n);
+  function diningInn(level){
+    let s=finishedOpening(5);
+    for(const guest of game.GUESTS)prepareReturn(s,guest,8*hour);
+    s.dodoringLetter='read';s.newGuestNotice='';s.gangdamCue='';s.nextGuest=1e12;
+    s.guestWorld.merchantGuide='read';
+    s.restaurantBuilt=true;s.restaurantLevel=level;
+    s=game.load(JSON.stringify(s));prepareReturn(s,bami);
+    return s;
+  }
+  assert.deepEqual(game.RECIPE_CATALOG,[]);
+  game.RECIPE_CATALOG.push(fish,rice,soup);
+  bami.likes=['dish:test-fish'];bami.dislikes=['dish:test-soup'];
+  let s=diningInn(1);
+  assert.equal(game.checkIn(bami,dining),false);
+  assert.ok(stock(s,soup,6));assert.equal(game.checkIn(bami,dining),false);
+  assert.equal(stock(s,fish,1),false);
+  assert.ok(stock(s,soup,2));assert.deepEqual(s.preparedDishes,{'test-soup':8});
+  s=diningInn(2);
+  assert.ok(stock(s,rice,3)&&stock(s,fish,2));assert.equal(stock(s,soup,1),false);
+  assert.deepEqual(s.guestJournals.bami.known,[]);
+  const initialGold=s.gold;
+  roll=0;
+  assert.ok(game.checkIn(bami,dining));
+  assert.deepEqual(s.guests[0].meals,[fish,fish,rice,rice]);
+  assert.equal(s.gold,initialGold);assert.deepEqual(s.preparedDishes,{[rice.id]:1});
+  assert.equal(game.visitBill(s.guests[0]).total,230);
+  // A second guest can only order the single portion still on the shelf.
+  prepareReturn(s,dor);
+  assert.ok(game.checkIn(dor,dining));
+  assert.deepEqual(s.guests[1].meals,[rice]);assert.deepEqual(s.preparedDishes,{});
+  prepareReturn(s,namuna);assert.equal(game.checkIn(namuna,dining),false);
+  assert.ok(stock(s,soup,5));
+  s=game.load(JSON.stringify(s));
+  fish.price=999;
+  assert.equal(game.visitBill(s.guests[0]).total,230);fish.price=85;
+  // At the meal boundary another facility receives the guest. Pay both fees on departure.
+  s.hotSpringLevel=2;roll=.99;
+  for(const stay of s.guests)stay.wantsService=true;
+  game.advance(Math.max(...s.guests.map(g=>g.left)),false);
+  assert.ok(s.guests.every(stay=>stay.service?.id==='hot-spring'));
+  assert.equal(s.gold,initialGold);
+  const totals=s.guests.map(stay=>game.visitBill({...stay,left:0}).total);
+  assert.equal(totals.reduce((a,b)=>a+b,0),260+2*30);
+  s=game.load(JSON.stringify(s));
+  game.advance(Math.max(...s.guests.map(g=>g.left)),true);
+  assert.equal(s.gold,initialGold+320);
+  s=game.load(JSON.stringify(s));game.advance(1000,true);
+  assert.equal(s.gold,initialGold+320);
+  // A resident can dine during the room clock. The room and food share one final payment.
+  s=diningInn(1);stock(s,fish,1);roll=0;
+  assert.ok(game.checkIn(bami,game.LODGING_SERVICE));
+  const resident=s.guests[0];
+  assert.deepEqual(resident.meals,[fish]);assert.equal(resident.service.id,dining.id);
+  const roomPrice=9*Math.ceil(resident.total/(10*minute));
+  game.advance(resident.service.until,false);
+  assert.equal(s.gold,0);assert.equal(resident.service,undefined);
+  s=game.load(JSON.stringify(s));game.advance(s.guests[0].left,true);
+  assert.equal(s.gold,85+roomPrice);
+  const frequencies=[0,0,0,0];
+  for(let i=0;i<100;i++)frequencies[game.diningPortions((i+.5)/100)-1]++;
+  assert.deepEqual(frequencies,[75,20,4,1]);
+  assert.deepEqual([0,.01,.05,.25,.999].map(game.diningPortions),[4,3,2,1,1]);
+  // Hunger is capped per visit even if more portions are stocked before checkout.
+  s=diningInn(1);stock(s,fish,12);roll=0;
+  assert.ok(game.checkIn(bami,dining));
+  game.advance(s.guests[0].left,true);
+  assert.equal(s.guests.length,0);assert.equal(s.gold,340);assert.equal(s.preparedDishes[fish.id],8);
+  draws=initialDraws;roll=originalRoll;queuedRolls=[];bami.likes=originalLikes;bami.dislikes=originalDislikes;
+  game.RECIPE_CATALOG.length=0;
+  console.log('식당 접시·품절·요리 선호·최대 네 개·퇴장 합산 및 저장 복원 검사 통과');
 }
 
 // Registering artwork alone does not introduce a guest or start a trip.
