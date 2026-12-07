@@ -13,9 +13,9 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
 <!-- The first screen uses these three fonts; start them with the page instead of after the styles. -->
-<link rel="preload" href="fonts/Paperlogy-4Regular.woff2?h=7d8c6742" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="fonts/Paperlogy-5Medium.woff2?h=5148382f" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="fonts/heading.woff2?h=becbbe28" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/Paperlogy-4Regular.woff2?h=7185c2d2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/Paperlogy-5Medium.woff2?h=2d523d75" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/heading.woff2?h=1d18444c" as="font" type="font/woff2" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Jua&display=swap" rel="stylesheet">
@@ -111,11 +111,11 @@ textarea{
 #world .grass{background-position:0 0}
 #world .grass.gust{animation:gust 2.4s steps(24,jump-none) 1}
 @keyframes gust{from{background-position-y:0}to{background-position-y:var(--gend)}}
-@font-face{font-family:SignHeading;src:url(fonts/heading.woff2?h=becbbe28) format('woff2');font-display:swap}
-@font-face{font-family:SignCountdown;src:url(fonts/countdown.woff2?h=58381352) format('woff2');font-display:swap}
-@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-3Light.woff2?h=7ab0e4dd) format('woff2');font-weight:300;font-display:swap}
-@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-4Regular.woff2?h=7d8c6742) format('woff2');font-weight:400;font-display:swap}
-@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-5Medium.woff2?h=5148382f) format('woff2');font-weight:500;font-display:swap}
+@font-face{font-family:SignHeading;src:url(fonts/heading.woff2?h=1d18444c) format('woff2');font-display:swap}
+@font-face{font-family:SignCountdown;src:url(fonts/countdown.woff2?h=c0ebe2d7) format('woff2');font-display:swap}
+@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-3Light.woff2?h=0ffca2a6) format('woff2');font-weight:300;font-display:swap}
+@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-4Regular.woff2?h=7185c2d2) format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-5Medium.woff2?h=2d523d75) format('woff2');font-weight:500;font-display:swap}
 .build-sign{
   position:absolute;left:618px;top:607px;transform:translate(-50%,-100%);width:9.5em;aspect-ratio:264/167;
   background:url(img/build-sign.webp?h=6266943f) center/contain no-repeat;image-rendering:pixelated;pointer-events:none;
@@ -1646,6 +1646,31 @@ body.in-guest-debut .board-site::before,body.in-guest-debut .board-site::after{a
 .sample-kitchen li strong{font:22px SignHeading,sans-serif}
 .sample-kitchen li span{font:15px Paperlogy,sans-serif}
 .sample-kitchen button{min-height:44px}
+.inn-dialog .sheet:has(.recipe-menu,.recipe-paper,.working-kitchen){width:min(100%,980px);max-width:none;min-height:min(80dvh,640px)}
+.recipe-menu,.recipe-paper,.cooking-status{background:#f4e5bf;color:#422c20;padding:clamp(14px,3vw,32px)}
+.recipe-menu h3,.recipe-paper h3,.cooking-status h3{font:clamp(24px,3.1vw,34px)/1.2 SignHeading,sans-serif;margin:0 0 8px}
+.recipe-menu ul,.recipe-costs{list-style:none;margin:0;padding:0}
+.recipe-card{display:flex;align-items:center;gap:16px;width:min(420px,100%);border:1px solid #bd9d6c;border-block:3px double #ae8756;padding:12px;background:#fff4d4;color:#462e1e;text-align:left}
+.recipe-card img{width:88px;height:78px;object-fit:contain;image-rendering:pixelated}
+.recipe-card>span{display:grid;gap:5px}.recipe-card strong{font:24px/1.1 SignHeading,sans-serif}
+.recipe-card small,.recipe-summary small{font-weight:700;color:#6f5132}
+.recipe-paper{min-height:inherit;display:grid;align-content:center;gap:12px;padding-inline:max(16px,calc((100% - 620px)/2))}
+.recipe-summary{display:grid;grid-template-columns:minmax(80px,28%) 1fr;gap:clamp(12px,3vw,24px);align-items:center}
+.recipe-summary img{width:100%;height:clamp(84px,17vh,155px);object-fit:contain;image-rendering:pixelated}
+.recipe-summary p{margin:.45em 0;line-height:1.45}
+.recipe-paper h4{display:flex;align-items:baseline;justify-content:space-between;margin:4px 0 0;border-bottom:2px solid #aa895c;padding-bottom:6px;font:22px SignHeading,sans-serif}
+.recipe-paper h4 small{font:14px Paperlogy,sans-serif}
+.recipe-costs li{display:flex;align-items:center;gap:10px;padding:5px 2px;border-bottom:1px dashed #c5a981}
+.recipe-costs img,.recipe-costs svg{width:26px;height:26px;object-fit:contain;image-rendering:pixelated}
+.recipe-count{margin-left:auto;color:#231b18;font-variant-numeric:tabular-nums}.recipe-count b{color:#286229}.recipe-count b.short,.recipe-space{color:#9c3229}
+.recipe-paper .dish-actions{justify-content:center}.recipe-paper .btn{display:grid;place-items:center;min-width:95px;min-height:44px}
+.working-kitchen{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(220px,1fr);min-height:min(68vh,520px)}
+.working-kitchen .board-construction{align-content:center}
+.cooking-status{display:grid;align-content:center;justify-items:center;text-align:center;gap:10px}
+.cooking-status picture{display:block;width:100%;background:#52392b;border:4px ridge #a17d51}
+.cooking-status img{display:block;max-width:100%;width:260px;margin:auto;image-rendering:pixelated}
+.cooking-status progress{width:100%;height:18px;accent-color:#b17c2b}
+@media(max-width:600px){.working-kitchen{grid-template-columns:1fr}.working-kitchen .board-portrait{max-width:80px}.recipe-summary{grid-template-columns:80px 1fr}.recipe-paper{align-content:start}}
 </style>
 </head>
 <body>
@@ -1887,8 +1912,14 @@ const LEATHER={id:'leather',name:'가죽'};
 const BONE={id:'bone',name:'뼈다귀'};
 const GRAVEL={id:'gravel',name:'자갈돌'};
 const ROPE={id:'rope',name:'밧줄'};
-const ITEM_CATALOG=new Map([TWIG,PEBBLE,LEAF,LEATHER,BONE,GRAVEL,ROPE].map(item=>[item.id,item]));
-const RECIPE_CATALOG=[];
+const SLIME_JELLY={id:'slime-jelly',name:'슬라임 젤리',source:'E등급 모험 보상'};
+const ITEM_CATALOG=new Map([TWIG,PEBBLE,LEAF,LEATHER,BONE,GRAVEL,ROPE,SLIME_JELLY].map(item=>[item.id,item]));
+const RECIPE_CATALOG=[{
+  id:'slime-pudding',name:'슬라임 푸딩',category:'간식',price:200,gold:100,ms:30*60000,
+  materials:[{...SLIME_JELLY,amount:1},{...LEAF,amount:2},{...TWIG,amount:2}],
+  description:'슬라임으로 만든 푸딩. 입에서 살살 녹고 아주 부드럽다. 의외로 맛은 포도맛이다.',
+  art:'img/restaurant/recipes/slime-pudding.webp?h=c516ac5c',plated:true
+}];
 const PORTIONS_PER_PLATE=999;
 const SAMPLE_PORTIONS=4;
 const DEV_SAMPLE_DISHES=PUBLIC?[]:[
@@ -2283,7 +2314,7 @@ function normalizeGuestLevels(saved,maxLevel=Number.MAX_SAFE_INTEGER){
 }
 function newState(){
   const s={v:1,t:0,quickTimers:false,gold:0,food:20,wood:12,herb:0,ore:0,inn:1,buildEnd:0,boardBuilt:false,boardBuildEnd:0,
-    restaurantBuilt:false,restaurantBuildEnd:0,restaurantLevel:0,preparedDishes:{},hotSpringLevel:0,hotSpringBuildEnd:0,buildNotices:[],awayReceipt:null,awayBacklog:awayBacklogFrom(),gangdamCue:'',merchant:merchantFrom(),
+    restaurantBuilt:false,restaurantBuildEnd:0,restaurantLevel:0,preparedDishes:{},cookingRecipe:'',cookingEnd:0,hotSpringLevel:0,hotSpringBuildEnd:0,buildNotices:[],awayReceipt:null,awayBacklog:awayBacklogFrom(),gangdamCue:'',merchant:merchantFrom(),
     heroes:{},discovered:[],openingCue:'scenery',bamiCue:'',haebaCue:'',puruCue:'',dorCue:'',dorMaterialsGiven:false,newGuestNotice:'',dodoringLetter:'',upgradeGuide:'',
     guestLevels:normalizeGuestLevels(),affinity:normalizeGuestLevels(),evolution:normalizeGuestLevels(),dodoringEvolutionCue:'',
     guestJournals:guestJournalsFrom(),guestWorld:guestWorldFrom({readNews:LATEST_NEWS}),affinityNotices:[],
@@ -2616,8 +2647,27 @@ function plateCapacity(s){
 }
 function dishSpaceLeft(s,id){
   const current=countOf(s.preparedDishes[id]);
-  if(!s.restaurantBuilt||(!current&&Object.keys(s.preparedDishes).length>=plateCapacity(s)))return 0;
-  return Math.max(0,PORTIONS_PER_PLATE-current);
+  const reserved=s.cookingRecipe;
+  const used=Object.keys(s.preparedDishes).length+(reserved&&!s.preparedDishes[reserved]?1:0);
+  if(!s.restaurantBuilt||(!current&&id!==reserved&&used>=plateCapacity(s)))return 0;
+  return Math.max(0,PORTIONS_PER_PLATE-current-(id===reserved?1:0));
+}
+function canCook(recipe){
+  return Boolean(recipe)&&state.restaurantBuilt&&!state.cookingRecipe&&dishSpaceLeft(state,recipe.id)>0
+    &&state.gold>=recipe.gold&&recipe.materials.every(m=>countOf(state.guestWorld.items[m.id])>=m.amount);
+}
+function startCooking(id){
+  const recipe=RECIPE_CATALOG.find(r=>r.id===id);
+  if(!canCook(recipe))return false;
+  payGoldAndMaterials(recipe);
+  state.cookingRecipe=id;
+  state.cookingEnd=state.t+workDuration(recipe.ms);
+  return true;
+}
+function finishCooking(s){
+  const id=s.cookingRecipe;
+  s.cookingEnd=0;s.cookingRecipe='';
+  storePreparedDish(s,id,1);
 }
 function storePreparedDish(s,id,quantity){
   const added=Math.min(countOf(quantity),dishSpaceLeft(s,id));
@@ -3366,13 +3416,13 @@ function fillGuestPlaces(walks){
 function advanceGuests(ms,arrivalDue=false,now=state.t,walks){
   // Finish construction at its due time so each admission sees the correct room count and rate.
   for(;;){
-    finishDueBuildings(state,now);
+    finishDueWork(state,now);
     finishVisits(walks);
     // At a shared boundary, meet the scheduled visitor before starting an approved extra service.
     if(!guestSceneDue()&&(ms>0||!arrivalDue))fillGuestPlaces(walks);
     if(ms<=0||guestSceneDue())return ms;
     let dt=ms;
-    for(const [,field] of BUILD_TIMERS)if(state[field])dt=Math.min(dt,state[field]-now);
+    for(const [,field] of WORK_TIMERS)if(state[field])dt=Math.min(dt,state[field]-now);
     for(const stay of state.guests){
       if(stay.welcome)continue;
       if(stay.kind!=='service'||stay.service)dt=Math.min(dt,stay.left);
@@ -3429,7 +3479,7 @@ function advance(ms,offline,walks){
     (state.inn===MERCHANT.innLevel-1&&!state.guestWorld.merchantGuide))){
     const untilDebut=Math.max(0,state.buildEnd-state.t);
     ms=Math.min(ms,untilDebut);
-    if(!untilDebut)finishDueBuildings(state,state.t);
+    if(!untilDebut)finishDueWork(state,state.t);
   }
   let heldMs=requested-ms;
   // Existing stays and journeys keep real elapsed time even beyond the inn simulation window.
@@ -3438,7 +3488,7 @@ function advance(ms,offline,walks){
     const remaining=advanceGuests(extra);
     const elapsed=extra-remaining;
     heldMs+=remaining;
-    for(const [,field] of BUILD_TIMERS)if(state[field])state[field]-=elapsed;
+    for(const [,field] of WORK_TIMERS)if(state[field])state[field]-=elapsed;
     ms=MAX_OFF;
   }
   const stepMs=ms>600000?2000:1000;
@@ -3448,8 +3498,8 @@ function advance(ms,offline,walks){
   heldMs+=left;
   // Offline time is replayed after the scene. Live scenes only advance existing construction.
   if(!offline&&heldMs>0){
-    finishDueBuildings(state,state.t+heldMs);
-    for(const [,field] of BUILD_TIMERS)if(state[field])state[field]-=heldMs;
+    finishDueWork(state,state.t+heldMs);
+    for(const [,field] of WORK_TIMERS)if(state[field])state[field]-=heldMs;
   }
   SILENT=false;
   const a=snapshot();
@@ -3484,7 +3534,7 @@ function canBuildRestaurant(){
 function startRestaurantConstruction(level=state.restaurantLevel+1){
   if(level!==state.restaurantLevel+1||!canBuildRestaurant())return false;
   const plan=RESTAURANT_LEVELS[level];
-  payForFacility(plan);
+  payGoldAndMaterials(plan);
   state.restaurantBuildEnd=state.t+workDuration(plan.ms);
   return true;
 }
@@ -3495,11 +3545,11 @@ function canBuildHotSpring(){
 function startHotSpringConstruction(level=state.hotSpringLevel+1){
   if(level!==state.hotSpringLevel+1||!canBuildHotSpring())return false;
   const next=SPRING_LEVELS[level];
-  payForFacility(next);
+  payGoldAndMaterials(next);
   state.hotSpringBuildEnd=state.t+workDuration(next.ms);
   return true;
 }
-function payForFacility(plan){
+function payGoldAndMaterials(plan){
   state.gold-=plan.gold;
   for(const {id,amount} of plan.materials){
     state.guestWorld.items[id]-=amount;
@@ -3537,11 +3587,14 @@ function upgradeInn(){
   else finishBuilding(state,'inn');
   return true;
 }
-const BUILD_TIMERS=[['inn','buildEnd'],['board','boardBuildEnd'],['spring','hotSpringBuildEnd'],['restaurant','restaurantBuildEnd']];
-function finishDueBuildings(s,now){
-  const due=BUILD_TIMERS.filter(([,field])=>s[field]>0&&s[field]<=now);
+const WORK_TIMERS=[['inn','buildEnd'],['board','boardBuildEnd'],['spring','hotSpringBuildEnd'],['restaurant','restaurantBuildEnd'],['cooking','cookingEnd']];
+function finishDueWork(s,now){
+  const due=WORK_TIMERS.filter(([,field])=>s[field]>0&&s[field]<=now);
   due.sort((a,b)=>s[a[1]]-s[b[1]]);
-  for(const [building] of due)finishBuilding(s,building);
+  for(const [job] of due){
+    if(job==='cooking')finishCooking(s);
+    else finishBuilding(s,job);
+  }
 }
 function finishBuilding(s,building){
   if(building==='inn'){
@@ -3783,8 +3836,14 @@ function normalize(s){
   s.restaurantBuilt=s.inn>=ANNEX_LEVEL&&s.restaurantBuilt===true;
   s.restaurantLevel=s.restaurantBuilt?Math.min(2,countOf(s.restaurantLevel)||1):0;
   const savedDishes=s.preparedDishes;
+  const recipe=RECIPE_CATALOG.find(r=>r.id===s.cookingRecipe);
+  s.cookingRecipe='';
   s.preparedDishes={};
   for(const [id,quantity] of Object.entries(savedDishes||{}))storePreparedDish(s,id,quantity);
+  if(recipe&&dishSpaceLeft(s,recipe.id)>0&&Number.isFinite(s.cookingEnd)&&s.cookingEnd>0){
+    s.cookingRecipe=recipe.id;
+    s.cookingEnd=Math.min(s.cookingEnd,s.t+workDuration(recipe.ms,s));
+  }else s.cookingEnd=0;
   const nextRestaurant=RESTAURANT_LEVELS[s.restaurantLevel+1];
   s.restaurantBuildEnd=nextRestaurant&&s.inn>=nextRestaurant.inn&&Number.isFinite(s.restaurantBuildEnd)&&s.restaurantBuildEnd>0
     ?Math.min(s.restaurantBuildEnd,s.t+workDuration(nextRestaurant.ms,s)):0;
@@ -3808,7 +3867,7 @@ function normalize(s){
   s.awayReceipt=restoreAwayReceipt(s.awayReceipt);
   s.awayBacklog=awayBacklogFrom(s.awayBacklog);
   s.log=Array.isArray(s.log)?s.log.filter(keepJournalEntry):[];
-  finishDueBuildings(s,s.t);
+  finishDueWork(s,s.t);
   // Old saves can prove receipt even after the last item was spent or its gift left the journal.
   const world=s.guestWorld, acquired=[...world.discoveredItems,...Object.keys(world.items),...Object.keys(world.itemNames)];
   for(const journal of Object.values(s.guestJournals)){
@@ -3894,7 +3953,7 @@ function applySettingsCode(input){
 
   state.quickTimers=true;
   const due=state.t+QUICK_WAIT_MS;
-  for(const [,field] of BUILD_TIMERS)if(state[field])state[field]=Math.min(state[field],due);
+  for(const [,field] of WORK_TIMERS)if(state[field])state[field]=Math.min(state[field],due);
   return '작업 시간이 5초로 줄었어요.';
 }
 function importCode(code){
@@ -4076,7 +4135,7 @@ const WORLD={"phases":{"dawn":{"bg":"img/sky/dawn/bg.webp?h=bd87ecd8","top":"#10
 // ===== ASSET HASH START =====
 // tools/prep-assets.py 가 만든 값. 손으로 고치지 말고 도구를 다시 돌린다.
 const ASSET_HASH={"img/items/bone.webp":"229e396b","img/items/gravel.webp":"be6cafaa","img/items/leaf.webp":"2dc55012","img/items/leather.webp":"83e3d5c2","img/items/pebble.webp":"bb421cfb","img/items/rope.webp":"d5efab0c","img/items/twig.webp":"90b243ce","img/guestbook/catalog/anonymous-guest.webp":"5697e2fe","img/guestbook/catalog/bag.webp":"5ce37547","img/guestbook/catalog/chest.webp":"82af622d","img/guestbook/catalog/mushroom-soup.webp":"9d455d96","img/guestbook/catalog/oakleaf-potion.webp":"5baa3213","img/guestbook/catalog/wooden-cookbook.webp":"bd7a9b3b","img/tutorial/bag-items.webp":"c3bcd972","img/tutorial/bathing.webp":"cdc91759","img/tutorial/guest-cards.webp":"0db8839f","img/tutorial/item-sale.webp":"d454b4b7","img/tutorial/merchant-level.webp":"3f2b55f7","img/tutorial/merchant-loot.webp":"37206ff0","img/tutorial/merchant-shelf.webp":"fdba49d0","img/tutorial/merchant-visit.webp":"119f0df1","img/tutorial/return-gift.webp":"7e9337f1","img/tutorial/spring-hours.webp":"d473d2b6","img/tutorial/walking.webp":"78d61a86"};
-const BUILD='a72892dc0e02';
+const BUILD='0f868f5f4c40';
 // ===== ASSET HASH END =====
 // Every picture and font address carries a fingerprint of the file, so a changed file is fetched
 // at once and an unchanged one stays cached. Addresses written in this file are stamped by the tool;
@@ -4841,7 +4900,7 @@ function openRestaurant(){
   if(state.inn<ANNEX_LEVEL||openingGuest)return;
   const level=state.restaurantLevel,next=RESTAURANT_LEVELS[level+1];
   const art='<img class="board-portrait" src="'+WORLD.restaurant.portrait+'" alt="">';
-  const menu=level?'<div class="dish-actions"><button class="btn" data-act="kitchen">요리</button>'
+  const menu=level?'<div class="dish-actions">'+(state.cookingRecipe?'':'<button class="btn" data-act="kitchen">요리</button>')
     +'<button class="btn" data-act="dish-shelf">보유 요리</button></div>':'';
   let upgrade='';
   if(state.restaurantBuildEnd){
@@ -4856,20 +4915,65 @@ function openRestaurant(){
     upgrade='<p class="facility-upgrade-lock">여관 '+next.inn+'레벨에서 식당 '+(level+1)+'레벨 업그레이드 해금</p>';
   }
   const plates=level?'<p class="inn-facts">보유 요리 접시 '+plateCapacity(state)+'칸'+(next&&state.inn>=next.inn?' → 업그레이드 후 '+(level+1)+'칸':'')+'</p>':'';
-  openInfoPanel(level?'restaurant-title':'restaurant-build-title',level?'식당':'식당 건설','<div class="board-construction">'+art
-    +'<div><h3 class="inn-name">식당 · '+(level||1)+'레벨</h3>'+plates+'</div>'+menu+upgrade+'</div>');
-  $('#layer '+(level?'[data-act="kitchen"]':'.inn-close')).focus({preventScroll:true});
+  const management='<div class="board-construction">'+art+'<div><h3 class="inn-name">식당 · '+(level||1)+'레벨</h3>'+plates+'</div>'+menu+upgrade+'</div>';
+  const cooking=RECIPE_CATALOG.find(r=>r.id===state.cookingRecipe);
+  openInfoPanel(level?'restaurant-title':'restaurant-build-title',level?'식당':'식당 건설',
+    cooking?'<div class="working-kitchen">'+cookingStatus(cooking)+management+'</div>':management);
+  if(cooking)updateCookingStatus();
+  ($('#layer [data-act="kitchen"]')||$('#layer .inn-close')).focus({preventScroll:true});
 }
 function openKitchen(){
   if(!state.restaurantBuilt)return;
-  const recipes=RECIPE_CATALOG.map(recipe=>'<li>'+esc(recipe.name)+'</li>').join('');
+  if(state.cookingRecipe){openRestaurant();return;}
+  const recipes=RECIPE_CATALOG.map(r=>'<li><button type="button" class="recipe-card" data-act="recipe" data-id="'+esc(r.id)+'">'
+    +'<img src="'+esc(r.art)+'" alt=""><span><small>'+esc(r.category)+'</small><strong>'+esc(r.name)+'</strong>'
+    +'<span>'+formatElapsedTime(workDuration(r.ms))+' · '+r.price+'골드</span></span></button></li>').join('');
   const samples=DEV_SAMPLE_DISHES.map(dish=>'<li><img src="'+esc(dish.art)+'" alt=""><strong>'+esc(dish.name)+'</strong>'
     +'<span>1개 · '+dish.price+'골드</span><button type="button" class="btn" data-act="stock-sample" data-id="'+esc(dish.id)+'"></button></li>').join('');
   const sampleMenu=samples?'<section class="sample-kitchen"><h3>테스트용 요리</h3><ul>'+samples+'</ul>'
     +'<button class="btn" data-act="dish-shelf">보유 요리</button></section>':'';
-  openInfoPanel('kitchen-title','요리',sampleMenu+(recipes?'<ul>'+recipes+'</ul>':!samples?'<p class="mut">아직 등록된 요리가 없어요.</p>':''));
+  openInfoPanel('kitchen-title','요리','<section class="recipe-menu"><h3>요리 선택</h3><ul>'+recipes+'</ul></section>'+sampleMenu);
   updateSampleButtons();
   $('#layer .inn-close').focus({preventScroll:true});
+}
+function openRecipe(id){
+  const recipe=RECIPE_CATALOG.find(r=>r.id===id);
+  if(!state.restaurantBuilt||!recipe)return;
+  if(state.cookingRecipe){openRestaurant();return;}
+  const costs=[...recipe.materials,{id:'gold',name:'골드',amount:recipe.gold}];
+  const rows=costs.map(m=>'<li>'+itemIcon(m.id)+'<span>'+esc(m.name)+(m.source?' <small>'+esc(m.source)+'</small>':'')+'</span><span class="recipe-count"><b data-stock="'+m.id
+    +'" data-required="'+m.amount+'"></b> / '+m.amount+'</span></li>').join('');
+  openInfoPanel('recipe-title','제작 확인','<article class="recipe-paper" data-recipe="'+esc(id)+'"><div class="recipe-summary">'
+    +'<img src="'+esc(recipe.art)+'" alt=""><div><small>'+esc(recipe.category)+'</small><h3>'+esc(recipe.name)+'</h3><p>'+esc(recipe.description)+'</p>'
+    +'<p>조리 시간 <b>'+formatElapsedTime(workDuration(recipe.ms))+'</b> · 판매가 <b>'+recipe.price+'골드</b></p></div></div>'
+    +'<h4>필요한 재료 <small>보유 / 필요</small></h4><ul class="recipe-costs">'+rows+'</ul><p class="recipe-space" hidden>보유 요리 접시에 자리가 없어요.</p>'
+    +'<div class="dish-actions"><button class="btn" data-act="kitchen">취소</button><button class="btn" data-act="cook" data-id="'+esc(id)+'">만들기</button></div></article>');
+  updateRecipe();
+}
+function updateRecipe(){
+  const panel=$('.recipe-paper');
+  if(!panel)return;
+  const recipe=RECIPE_CATALOG.find(r=>r.id===panel.dataset.recipe);
+  for(const el of panel.querySelectorAll('[data-stock]')){
+    const owned=buildingStock(el.dataset.stock);
+    el.textContent=fmt(owned);el.classList.toggle('short',owned<Number(el.dataset.required));
+  }
+  panel.querySelector('.recipe-space').hidden=dishSpaceLeft(state,recipe.id)>0;
+  panel.querySelector('[data-act="cook"]').disabled=!canCook(recipe);
+}
+function cookingStatus(recipe){
+  return '<div class="cooking-status"><picture><source media="(prefers-reduced-motion:reduce)" srcset="img/restaurant/kitchen/cauldron-still.webp?h=17995d24">'
+    +'<img src="img/restaurant/kitchen/cauldron.webp?h=c1f9ead2" alt="장작불 위에서 끓는 솥"></picture><h3>'+esc(recipe.name)+' 조리 중</h3>'
+    +'<progress aria-label="조리 진행률" max="1"></progress><p>남은 시간 <b role="timer"></b> · 예상 완성 수량 1개</p></div>';
+}
+function updateCookingStatus(){
+  const panel=$('.cooking-status');
+  if(!panel)return;
+  if(!state.cookingRecipe){openDishShelf();return;}
+  const recipe=RECIPE_CATALOG.find(r=>r.id===state.cookingRecipe);
+  const left=Math.max(0,state.cookingEnd-state.t);
+  panel.querySelector('progress').value=1-left/workDuration(recipe.ms);
+  panel.querySelector('[role="timer"]').textContent=formatElapsedTime(Math.ceil(left/1000)*1000);
 }
 function updateSampleButtons(){
   const kitchen=$('#layer .sample-kitchen');
@@ -4896,7 +5000,7 @@ function renderDishShelf(){
     if(!dish)return '<li class="dish-slot">'+plate+'<span>빈 접시</span></li>';
     const art=dish.art?'<img src="'+esc(dish.art)+'" alt="">':'';
     const quantity=state.preparedDishes[id];
-    return '<li class="dish-slot"><button data-act="dish-info" data-id="'+esc(id)+'">'+plate
+    return '<li class="dish-slot"><button data-act="dish-info" data-id="'+esc(id)+'">'+(dish.plated?'':plate)
       +'<span class="dish-picture">'+art+'<b aria-label="'+quantity+'개">×'+quantity+'</b></span><span>'+esc(dish.name)+'</span></button></li>';
   });
   shelf.innerHTML=tiles.join('');
@@ -4913,6 +5017,7 @@ function openDishInfo(id,discard=false){
   if(!dish||!state.preparedDishes[id]){openDishShelf();return;}
   const next=discard?'discard-dish':'ask-discard-dish',back=discard?'dish-info':'dish-shelf';
   openInfoPanel('dish-info-title',discard?'폐기 확인':'요리 정보','<div class="dish-ticket" data-dish-id="'+esc(id)+'"><h3>'+esc(dish.name)+'</h3>'
+    +(dish.description?'<p>'+esc(dish.category)+' · '+esc(dish.description)+'</p>':'')
     +'<p>보유 수량 <b class="dish-quantity">'+state.preparedDishes[id]+'</b>개 · 판매가 '+dish.price+'골드</p>'
     +(discard?'<p>요리 1개를 버릴까요?</p>':'')+'<div class="dish-actions"><button class="btn" data-act="'+back+'" data-id="'+esc(id)+'">'+(discard?'취소':'뒤로')+'</button>'
     +'<button class="btn" data-act="'+next+'" data-id="'+esc(id)+'">'+(discard?'1개 버리기':'폐기')+'</button></div></div>');
@@ -5339,7 +5444,7 @@ function viewGuide(){
   if(section){
     const tiles=guideSection==='items'
       ?[...ITEM_CATALOG.values()].filter(item=>state.guestWorld.discoveredItems.includes(item.id)).map(item=>itemIcon(item.id,item.name)+entryCheck('items',item.id,item.name+' 확인'))
-      :section.entries.map(item=>catalogImage(item.art,item.name)+entryCheck('recipes',item.id,item.name+' 확인'));
+      :section.entries.map(item=>'<img src="'+esc(item.art)+'" alt="'+esc(item.name)+'" draggable="false">'+entryCheck('recipes',item.id,item.name+' 확인'));
     return catalogBoard(heading,section.name+' 그림',tiles,'collection-page');
   }
   return '<section class="guestbook catalog-book" aria-labelledby="book-title">'+heading+bookBinding(guideChoices())+'</section>';
@@ -5399,7 +5504,8 @@ function bookVillageInfo(name){
   return '<div class="book-village" role="group" aria-label="출신 마을">'+seal+'<span>'+esc(name||'?')+'</span></div>';
 }
 function itemIcon(id,alt=''){
-  if(ITEM_CATALOG.has(id))return '<img src="'+asset('img/items/'+id+'.webp')+'" alt="'+esc(alt)+'" draggable="false">';
+  const path='img/items/'+id+'.webp';
+  if(ITEM_CATALOG.has(id)&&Object.hasOwn(ASSET_HASH,path))return '<img src="'+asset(path)+'" alt="'+esc(alt)+'" draggable="false">';
   return Object.hasOwn(ICO,id)?ICO[id]:ICO.item;
 }
 function rewardLabel(text,itemId){
@@ -6100,7 +6206,7 @@ function updateDyn(){
         chip.classList.toggle('ok',enough);chip.classList.toggle('no',!enough);
       });
     }
-    updateSampleButtons();renderDishShelf();
+    updateCookingStatus();updateRecipe();updateSampleButtons();renderDishShelf();
     const dishTicket=$('#layer .dish-ticket');
     if(dishTicket){
       const quantity=countOf(state.preparedDishes[dishTicket.dataset.dishId]);
@@ -6325,6 +6431,7 @@ function tick(fromBackground=false){
   if(!state||!ownsSession)return;
   const now=Date.now(),dt=now-lastTick;lastTick=now;
   const innBefore=state.inn,springBefore=state.hotSpringLevel,noticeCount=state.buildNotices.length,receipt=state.awayReceipt;
+  const cookingBefore=state.cookingRecipe;
   const debutBefore=activeDebut(state);
   const known=state.discovered.length,queued=state.guestWorld.waiting.length,guideBefore=state.guestWorld.preferenceGuide;
   const tripFinishes=Object.values(state.guestJournals).some(({trip})=>trip?.leftMs>0&&trip.leftMs<=dt);
@@ -6333,7 +6440,7 @@ function tick(fromBackground=false){
   if(walks?.length)playGuestWalks(walks);
   if(away)settleAwayTime(changes,dt);
   if(state.awayReceipt!==receipt&&$('#layer .away-stats')&&!state.buildNotices.length)awayModal(state.awayReceipt);
-  if(state.buildNotices.length!==noticeCount||state.awayReceipt!==receipt||activeDebut(state)!==debutBefore||
+  if(state.cookingRecipe!==cookingBefore||state.buildNotices.length!==noticeCount||state.awayReceipt!==receipt||activeDebut(state)!==debutBefore||
     walks?.length||state.discovered.length>known||state.guestWorld.waiting.length!==queued||changes.visits||changes.guests||changes.adv||
     tripFinishes||guideBefore!==state.guestWorld.preferenceGuide||++ticks%10===0){
     save(lastTick);
@@ -6466,6 +6573,13 @@ document.addEventListener('click',function(e){
     }
     break;
    case 'kitchen':openKitchen();break;
+   case 'recipe':openRecipe(id);break;
+   case 'cook':
+     tick();
+     if($('.recipe-paper')?.dataset.recipe===id&&startCooking(id)){
+       save(lastTick);openRestaurant();updateDyn();
+     }
+     break;
    case 'stock-sample':{
     const dish=DEV_SAMPLE_DISHES.find(d=>d.id===id);
     if(dish&&storePreparedDish(state,id,SAMPLE_PORTIONS)){

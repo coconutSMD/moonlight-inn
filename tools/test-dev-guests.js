@@ -14,7 +14,7 @@ const game = new Function('Math', logic + `
   return { storePreparedDish, diningPortions, applySettingsCode, MERCHANT, MERCHANT_LEVELS, roomRate, roomCap, merchantLevel, merchantGoods, merchantSchedule, stockMerchant, buyMerchantBundle, GUESTS, GUEST_ADVENTURES, GUEST_ADVENTURE_RULES, GUEST_VISIT_RANK_WEIGHTS, GUEST_LEVEL_COSTS, INN_SERVICES, LODGING_SERVICE, HOT_SPRING, startHotSpringConstruction, formatTripReport, ATLAS_PLACES, visibleAtlasPlaces,
     checkIn, spawnGuest, extraServiceChance, serviceMood, completeGuestIntroduction, startGuestTrip, occupiedRooms, upgradeInn, startBoardConstruction, startRestaurantConstruction, DODORING_CARD_CUES, BAMI_CUES, HAEBA_CUES, PURU_CUES, DOR_CUES, giveDorMaterials, finishGuestDebut, settleAwayTime, resumeAwayBacklog, advance, formatElapsedTime, formatTripTime, activitiesFor, stayActivityAt,
     nextAffinityNotice, promoteAffinity, dismissAffinityNotice, GUEST_AFFINITY, GIFT_GRADE_WEIGHTS, GUEST_RARITIES, chooseTripGift, givePlayerItem, completeAffinityEvent, discoverPreference, updateGuestGrowth, finishDodoringEvolution,
-    unreadEntry, markRead, acknowledgeGuestNotice, visitBill, ITEM_CATALOG, RECIPE_CATALOG,
+    unreadEntry, markRead, acknowledgeGuestNotice, visitBill, ITEM_CATALOG, RECIPE_CATALOG, startCooking,
     classifyReturns() { queueReadyReturns(state); },
     start() { state = newState(); return state; },
     load(raw) { state = parseSave(raw); return state; }
@@ -122,7 +122,45 @@ function prepareReturn(state, guest, leftMs = 0) {
     s=game.load(JSON.stringify(s));prepareReturn(s,bami);
     return s;
   }
-  assert.deepEqual(game.RECIPE_CATALOG,[]);
+  const pudding=game.RECIPE_CATALOG.find(r=>r.id==='slime-pudding');
+  assert.deepEqual([pudding.name,pudding.category,pudding.price,pudding.gold,pudding.ms],['슬라임 푸딩','간식',200,100,30*minute]);
+  const ingredients={'slime-jelly':1,leaf:2,twig:2};
+  let kitchen=diningInn(1);
+  prepareReturn(kitchen,bami,8*hour);
+  kitchen.gold=100;kitchen.guestWorld.items={...ingredients};
+  const stockedKitchen=JSON.stringify(kitchen);
+  for(const id of Object.keys(ingredients)){
+    kitchen.guestWorld.items[id]--;
+    assert.equal(game.startCooking(pudding.id),false);
+    assert.equal(kitchen.gold,100);
+    kitchen.guestWorld.items[id]++;
+  }
+  kitchen.gold=99;assert.equal(game.startCooking(pudding.id),false);kitchen.gold=100;
+  assert.ok(game.startCooking(pudding.id));assert.deepEqual(kitchen.guestWorld.items,{});
+  assert.equal(kitchen.gold,0);assert.equal(kitchen.cookingEnd-kitchen.t,30*minute);
+  assert.equal(game.startCooking(pudding.id),false);
+  assert.equal(game.storePreparedDish(kitchen,'dev-sample-fish',4),false);
+  game.advance(10*minute,true);kitchen=game.load(JSON.stringify(kitchen));
+  assert.equal(kitchen.cookingEnd-kitchen.t,20*minute);
+  game.advance(20*minute-1,true);assert.deepEqual(kitchen.preparedDishes,{});
+  game.advance(1,true);kitchen=game.load(JSON.stringify(kitchen));
+  assert.deepEqual(kitchen.preparedDishes,{[pudding.id]:1});
+  assert.deepEqual([kitchen.cookingRecipe,kitchen.cookingEnd],['',0]);
+  prepareReturn(kitchen,bami);assert.ok(game.checkIn(bami,dining));
+  assert.equal(kitchen.gold,0);game.advance(10*minute,true);assert.equal(kitchen.gold,200);
+  kitchen=game.load(stockedKitchen);
+  game.storePreparedDish(kitchen,pudding.id,998);
+  assert.ok(game.startCooking(pudding.id));
+  assert.equal(game.storePreparedDish(kitchen,pudding.id,1),false);
+  game.applySettingsCode('No time no mercy');game.advance(4999,false);
+  assert.equal(kitchen.preparedDishes[pudding.id],998);
+  game.advance(1,false);assert.equal(kitchen.preparedDishes[pudding.id],999);
+  kitchen.gold=100;kitchen.guestWorld.items={...ingredients};
+  assert.equal(game.startCooking(pudding.id),false);
+  assert.deepEqual(kitchen.guestWorld.items,ingredients);assert.equal(kitchen.gold,100);
+  kitchen=game.load(stockedKitchen);
+  game.applySettingsCode('No time no mercy');assert.ok(game.startCooking(pudding.id));
+  assert.equal(kitchen.cookingEnd-kitchen.t,5000);
   const fishId='dev-sample-fish',soupId='dev-sample-soup';
   let fullShelf=diningInn(2);
   assert.ok(game.storePreparedDish(fullShelf,fishId,998));
@@ -242,7 +280,7 @@ function prepareReturn(state, guest, leftMs = 0) {
   game.advance(s.guests[0].left,true);
   assert.equal(s.guests.length,0);assert.equal(s.gold,340);assert.equal(s.preparedDishes[fish.id],8);
   draws=initialDraws;roll=originalRoll;queuedRolls=[];bami.likes=originalLikes;bami.dislikes=originalDislikes;
-  game.RECIPE_CATALOG.length=0;
+  game.RECIPE_CATALOG.splice(game.RECIPE_CATALOG.indexOf(fish),3);
   console.log('식당 접시·품절·요리 선호·최대 네 개·퇴장 합산 및 저장 복원 검사 통과');
 }
 

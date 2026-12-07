@@ -302,6 +302,28 @@ def prepare_sample_dishes(art, check_only):
             if not check_only:
                 save(dish, Path('dev/img/restaurant/samples') / f'{name}.webp')
 
+def prepare_kitchen(art, check_only):
+    root = Path(art) / 'restaurant' / 'kitchen'
+    dest = Path('dev/img/restaurant/kitchen')
+    with Image.open(root / 'cauldron.webp') as stove:
+        if stove.n_frames != 24:
+            sys.exit('조리용 솥의 24프레임을 확인해 주세요')
+        if not check_only:
+            dest.mkdir(parents=True, exist_ok=True)
+            (dest / 'cauldron.webp').write_bytes((root / 'cauldron.webp').read_bytes())
+    with Image.open(root / 'cauldron.png') as still:
+        if not check_only:
+            save(still, dest / 'cauldron-still.webp')
+    source = Path(art) / 'restaurant' / 'recipes' / 'slime-pudding.png'
+    with Image.open(source) as original:
+        icon = original.convert('RGBA')
+        bounds = icon.getchannel('A').getbbox()
+        if not bounds:
+            sys.exit(f'{source}에 푸딩 그림이 필요해요')
+        if not check_only:
+            icon = icon.crop(bounds)
+            icon.thumbnail((320, 320), Image.Resampling.LANCZOS)
+            save(icon, dest.parent / 'recipes' / 'slime-pudding.webp')
 
 def prepare_guestbook(art, check_only):
     root = Path(art) / 'guestbook'
@@ -559,6 +581,9 @@ def main():
     if '--dev-sample-dishes' in sys.argv:
         prepare_sample_dishes(art, check_only)
         return
+    if '--dev-kitchen' in sys.argv:
+        prepare_kitchen(art, check_only)
+        return
     if '--dev-restaurant' in sys.argv:
         prepare_restaurant(art, check_only)
         return
@@ -602,6 +627,7 @@ def main():
         prepare_inn_sheets(art, level, check_only)
     prepare_restaurant(art, check_only)
     prepare_sample_dishes(art, check_only)
+    prepare_kitchen(art, check_only)
     prepare_hot_spring(art, check_only)
     prepare_item_icons(art, check_only)
     prepare_currency_icons(art, check_only)
