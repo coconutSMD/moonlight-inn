@@ -752,6 +752,18 @@ button.back{width:100%;height:100%}
 .inn-details b,.inn-next .plain{font-weight:500;color:#ffce7b}
 .inn-next .plain li::before{color:inherit}
 .inn-bill{display:flex;align-items:center;flex-wrap:wrap;gap:6px 14px;border-top:1px solid #684f39;margin:14px 0;padding-top:14px}
+.materials-table{width:100%;border-collapse:collapse;text-align:left;font:15px/1.35 Paperlogy,sans-serif;--material-line:#c9b38b;--material-head:#ead9ae}
+table.materials-table :is(th,td){padding:6px 8px;border-bottom:1px solid var(--material-line);text-align:left}
+table.materials-table th{background:var(--material-head);color:inherit;font-size:12px;font-weight:600}
+table.materials-table :is(th,td):last-child{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.materials-table .ingredient-name{display:flex;align-items:center;gap:7px}
+.materials-table .ingredient-name :is(img,svg){width:26px;height:24px;object-fit:contain;flex:none;image-rendering:pixelated}
+.materials-table .ok{color:var(--material-enough,#41673e)}
+.materials-table .no{color:var(--material-short,#a1392e)}
+:is(.inn-next,.board-construction) .materials-table{
+  --material-line:#684f39;--material-head:#62432d;--material-enough:#add38d;--material-short:#ffab99;color:#f2dfbc;
+}
+.inn-next .materials-table{margin-bottom:10px}
 .inn-price{display:inline-flex;gap:4px;align-items:center;color:#fff0d5}
 .inn-price svg{width:16px;height:16px}
 .inn-price img{width:16px;height:16px;object-fit:contain;image-rendering:pixelated}
@@ -1745,13 +1757,11 @@ body.in-guest-debut .board-site::before,body.in-guest-debut .board-site::after{a
 .mk dd {margin-top:2px;font-size:17px}
 .mk .ingredients {border-top:1px dashed #aa9069;margin-top:20px;padding-top:14px}
 .mk .ingredients h3,.mk .sales-content h3 {font-size:17px;font-weight:650;margin-bottom:9px}
-.mk .ingredient-name {display:flex;align-items:center;gap:7px}
 .mk table {width:100%;border-collapse:collapse;text-align:left}
 .mk th {font-size:12px;font-weight:570;color:#71573a;background:#ead9ae}
 .mk td,.mk th {border-bottom:1px solid #c9b38b;padding:8px 12px; text-align:left}
 .mk td:nth-child(n+2),.mk th:nth-child(n+2) {text-align:right;white-space:nowrap}
 .mk .short {color:#a1392e;font-weight:800}
-.mk .enough {color:#41673e;font-weight:750}
 .mk .dialog-actions {display:flex;gap:10px;align-items:center;justify-content:flex-end;margin-top:17px}
 .mk .dialog-actions .btn {min-width:108px}
 .mk .center-actions {justify-content:center}
@@ -1845,8 +1855,11 @@ body.in-guest-debut .board-site::before,body.in-guest-debut .board-site::after{a
 .mk .side-btn span{min-width:0}
 .mk .veil[hidden]{display:none}
 .mk .veil:not([hidden]){display:grid;place-items:safe center}
-.mk .ingredient-name :is(img,svg){width:28px;height:26px;object-fit:contain}
-.mk .ingredients td:last-child{color:#211810}
+.mk .facility-upgrade-lock{min-height:126px;margin-top:12px;background:#e4cda6;color:#533a27;border-color:#bda079;box-shadow:inset 0 0 0 4px #eedcbc}
+.mk .kitchen-upgrade-facts{margin:12px 0}
+.mk .kitchen-upgrade-facts>div{border-bottom:1px solid #c9b38b;padding:7px 0}
+.mk .kitchen-upgrade-facts :is(dt,dd){color:#523a26;font-size:16px;margin:0}
+.mk .kitchen-upgrade-facts b{color:#813f25;font-weight:650}
 .mk .shortage{text-align:center;margin-top:10px}
 .mk .dialog-actions .btn{display:inline-grid;place-items:center;text-align:center}
 .mk .stove{min-height:0;overflow:auto;display:flex;align-items:center;justify-content:safe center;flex-direction:column;gap:8px;color:#fff3d7;text-align:center;padding:12px}
@@ -4523,7 +4536,7 @@ const WORLD={"phases":{"dawn":{"bg":"img/sky/dawn/bg.webp?h=bd87ecd8","top":"#10
 // ===== ASSET HASH START =====
 // tools/prep-assets.py 가 만든 값. 손으로 고치지 말고 도구를 다시 돌린다.
 const ASSET_HASH={"img/items/bone.webp":"229e396b","img/items/gravel.webp":"be6cafaa","img/items/leaf.webp":"2dc55012","img/items/leather.webp":"83e3d5c2","img/items/pebble.webp":"bb421cfb","img/items/rope.webp":"d5efab0c","img/items/slime-jelly.webp":"b143caac","img/items/twig.webp":"90b243ce","img/guestbook/catalog/anonymous-guest.webp":"5697e2fe","img/guestbook/catalog/bag.webp":"5ce37547","img/guestbook/catalog/chest.webp":"82af622d","img/guestbook/catalog/mushroom-soup.webp":"9d455d96","img/guestbook/catalog/oakleaf-potion.webp":"5baa3213","img/guestbook/catalog/wooden-cookbook.webp":"bd7a9b3b","img/tutorial/bag-items.webp":"c3bcd972","img/tutorial/bathing.webp":"cdc91759","img/tutorial/guest-cards.webp":"0db8839f","img/tutorial/item-sale.webp":"d454b4b7","img/tutorial/merchant-level.webp":"3f2b55f7","img/tutorial/merchant-loot.webp":"37206ff0","img/tutorial/merchant-shelf.webp":"fdba49d0","img/tutorial/merchant-visit.webp":"119f0df1","img/tutorial/return-gift.webp":"7e9337f1","img/tutorial/spring-hours.webp":"d473d2b6","img/tutorial/walking.webp":"78d61a86","img/restaurant/order-tickets/chill.webp":"48a30df4","img/restaurant/order-tickets/coin.webp":"ba502254","img/restaurant/order-tickets/cookbook.webp":"cf108762","img/restaurant/order-tickets/crate.webp":"3e7a6121","img/restaurant/order-tickets/flip.webp":"afcb85ec","img/restaurant/order-tickets/frame.webp":"18f30c34","img/restaurant/order-tickets/header.webp":"9d32e7ee","img/restaurant/order-tickets/lock.webp":"1ac7faff","img/restaurant/order-tickets/panel-wood.webp":"67f85474","img/restaurant/order-tickets/restaurant-lv1.webp":"def92d42","img/restaurant/order-tickets/restaurant-lv2-preview.webp":"98a3a91c","img/restaurant/order-tickets/shelf-frame.webp":"815c8ce7","img/restaurant/order-tickets/shelf-plate.webp":"b5f3e466","img/restaurant/order-tickets/shelf-wood.webp":"819897cb","img/restaurant/order-tickets/slime-pudding.webp":"bc7a50eb","img/restaurant/order-tickets/stir.webp":"98c30fe7","img/restaurant/order-tickets/upgrade.webp":"297a80b2"};
-const BUILD='eb381b557e04';
+const BUILD='10c47d69fcc9';
 // ===== ASSET HASH END =====
 // Every picture and font address carries a fingerprint of the file, so a changed file is fetched
 // at once and an unchanged one stays cached. Addresses written in this file are stamped by the tool;
@@ -5104,6 +5117,22 @@ function buildingPrice(k,amount,name=RES_N[k]){
   return '<span class="inn-price '+availability+'" data-need="'+k+'" data-v="'+amount+'">'+itemIcon(k)
     +name+' '+fmt(amount)+(RES.includes(k)?'':'개')+' <small>(보유 '+have+')</small></span>';
 }
+function materialsTable(costs){
+  const rows=costs.map(({id,name,amount})=>{
+    const owned=buildingStock(id);
+    return '<tr><td><span class="ingredient-name">'+itemIcon(id)+'<b>'+esc(name)+'</b></span></td>'
+      +'<td><strong class="'+(owned>=amount?'ok':'no')+'" data-need="'+esc(id)+'" data-v="'+amount+'" data-have="'+esc(id)+'">'
+      +owned.toLocaleString('ko-KR')+'</strong> / '+amount.toLocaleString('ko-KR')+'</td></tr>';
+  }).join('');
+  return '<table class="materials-table"><thead><tr><th scope="col">재료</th><th scope="col">보유 / 필요</th></tr></thead><tbody>'+rows+'</tbody></table>';
+}
+function materialsWithGold(plan){
+  return materialsTable([...plan.materials,{id:'gold',name:RES_N.gold,amount:plan.gold}]);
+}
+function facilityUpgradeLock(message){
+  return '<section class="facility-upgrade-lock" aria-label="업그레이드"><span class="facility-padlock" aria-hidden="true"><i></i></span>'
+    +'<p>'+esc(message)+'</p></section>';
+}
 function innStayLabel(level){return innStayHours(level).join('~')+'시간';}
 function springTimeLabel(){
   return formatElapsedTime(HOT_SPRING.durationMs)+' ~ '+formatElapsedTime(HOT_SPRING.maxDurationMs);
@@ -5153,8 +5182,7 @@ function innUpgradeContent(){
   const L=state.inn,next=L+1;
   if(state.buildEnd)return ICO.constructionWorker+'<p class="mut">'+next+'레벨 여관을 짓고 있어요.</p><p class="inn-facts">남은 시간 <b id="inn-panel-time" role="timer">'+buildTimeLeft(state.buildEnd,innBuildDuration(L))+'</b></p>';
   if(L>=LAST_BUILDABLE_INN)return '<p class="mut">여관이 최고 레벨에 도달했어요.</p>';
-  const costs=Object.entries(innCost(L)).filter(([,amount])=>amount>0);
-  const prices=costs.map(([k,amount])=>buildingPrice(k,amount)).join('');
+  const costs=Object.entries(innCost(L)).filter(([,amount])=>amount>0).map(([id,amount])=>({id,amount,name:RES_N[id]}));
   const unlocks=nextUnlocks(next);
   const list=items=>items.length?'<ul class="plain">'+items.map(t=>'<li>'+esc(t)+'</li>').join('')+'</ul>':'';
   const action=' data-act="upgrade"'+(canUpgrade()?'':' disabled');
@@ -5164,7 +5192,8 @@ function innUpgradeContent(){
    +(nextRate>rate?'<div><dt>'+BILLING_MINUTES+'분당 숙박비</dt><dd>'+rate+'골드 → <b>'+nextRate+'골드</b></dd></div>':'')
    +(stay!==nextStay?'<div><dt>숙박 시간</dt><dd>'+stay+' → <b>'+nextStay+'</b></dd></div>':'')
    +(HEROES.length?'<div><dt>영웅 최대 레벨</dt><dd>'+heroCap()+(heroCap(next)>heroCap()?' → <b>'+heroCap(next)+'</b>':'')+'</dd></div>':'')+'</dl>'+list(unlocks)
-   +'<div class="inn-bill">공사 비용 '+prices+(innBuildDuration(L)?'<span>소요 시간 '+formatElapsedTime(innBuildDuration(L))+'</span>':'')+'</div>'
+   +(innBuildDuration(L)?'<div class="inn-bill">소요 시간 '+formatElapsedTime(innBuildDuration(L))+'</div>':'')
+   +materialsTable(costs)
    +'<button class="inn-start"'+action+'>업그레이드</button>';
 }
 function openInfoPanel(id,title,content){
@@ -5322,14 +5351,6 @@ function kitchenButton(label,action,id='',cls='',disabled=false){
 function kitchenChoice(label,action,id,selected){
   return '<button type="button" class="tab"'+kitchenAction(action,id)+' aria-pressed="'+selected+'">'+esc(label)+'</button>';
 }
-function kitchenCosts(plan){return [...plan.materials,{id:'gold',name:'골드',amount:plan.gold}];}
-function kitchenMaterials(plan){
-  const rows=kitchenCosts(plan).map(m=>{
-    const n=buildingStock(m.id),icon=m.id==='gold'?kitchenArt('coin','coin'):itemIcon(m.id);
-    return '<tr><td><span class="ingredient-name">'+icon+'<b>'+esc(m.name)+'</b></span></td><td><strong class="'+(n>=m.amount?'enough':'short')+'">'+n.toLocaleString('ko-KR')+'</strong> / '+m.amount.toLocaleString('ko-KR')+'</td></tr>';
-  }).join('');
-  return '<table><thead><tr><th>재료</th><th>보유 / 필요</th></tr></thead><tbody>'+rows+'</tbody></table>';
-}
 function kitchenMenu(){
   const categories=['전체','고기류','생선류','야채류','간식'];
   const known=learnedRecipes(state);
@@ -5360,11 +5381,13 @@ function kitchenTimer(recipe,main){
 }
 function kitchenSide(recipe){
   const level=state.restaurantLevel,plan=RESTAURANT_LEVELS[level+1],today=dishSalesReport(state,1);
+  const locked=plan&&state.inn<plan.inn;
   const upgrade=state.restaurantBuildEnd?'업그레이드 중 <b id="restaurant-panel-time" role="timer"></b>':plan?'업그레이드':'최고 레벨';
+  const cost=locked?'<span>잠김</span>':plan&&!state.restaurantBuildEnd?'<span>'+kitchenArt('coin','coin')+' '+plan.gold.toLocaleString('ko-KR')+'</span>':'';
   const best=Math.max(1,...today.buckets.map(b=>b.quantity));
   const bars=today.buckets.map(b=>'<i style="height:'+Math.max(2,Math.round(b.quantity/best*28))+'px"></i>').join('');
-  return '<h2>식당 관리 <b class="level">Lv. '+level+'</b></h2><div class="facility">'+kitchenArt(level===1?'restaurant-lv1':'restaurant-lv2-preview','building')+'</div><div class="statline">보유 요리 접시 <b>'+plateCapacity(state)+'칸</b></div>'
-    +kitchenButton(kitchenArt('upgrade')+'<span>'+upgrade+'</span>'+(plan&&!state.restaurantBuildEnd?'<span>'+kitchenArt('coin','coin')+' '+plan.gold.toLocaleString('ko-KR')+'</span>':''),'upgrade','','side-btn upgrade',!plan||!!state.restaurantBuildEnd)
+  return '<h2>식당 관리 <b class="level">Lv. '+level+'</b></h2><div class="facility">'+kitchenArt('restaurant-lv1','building')+'</div><div class="statline">보유 요리 접시 <b>'+plateCapacity(state)+'칸</b></div>'
+    +kitchenButton(kitchenArt(locked?'lock':'upgrade')+'<span>'+upgrade+'</span>'+cost,'upgrade','','side-btn upgrade',!plan||!!state.restaurantBuildEnd)
     +kitchenButton(kitchenArt('crate')+'<span>요리 관리</span><span>›</span>','stock','','side-btn')
     +'<button class="btn side-btn locked" disabled>'+kitchenArt('lock')+'<span>직원 관리</span><small>잠김</small></button>'
     +'<button class="report-card"'+kitchenAction('sales')+'><b>판매 현황 <span>›</span></b><span>오늘 '+today.quantity+'개 판매<br>'+kitchenArt('coin','coin')+' '+today.gold.toLocaleString('ko-KR')+' 골드</span><span class="mini-bars" aria-hidden="true">'+bars+'</span></button>'
@@ -5387,7 +5410,11 @@ function kitchenTicket(){
   const actions=(secondary,primary)=>'<div class="dialog-actions center-actions">'+kitchenButton(secondary,'back')+primary+'</div>';
   if(dialog==='upgrade'){
     const level=state.restaurantLevel,plan=RESTAURANT_LEVELS[level+1];
-    return '<section class="dialog ticket compact">'+head('식당 관리')+'<h2 id="kitchen-dialog-title">식당 '+(level+1)+'레벨 업그레이드</h2><div class="facility">'+kitchenArt('restaurant-lv2-preview','building')+'</div><p>보유 요리 접시 '+level+'칸 → '+(level+1)+'칸 · 소요 시간 '+formatElapsedTime(workDuration(plan.ms))+'</p>'+kitchenMaterials(plan)+(state.inn<plan.inn?'<p class="short">여관 '+plan.inn+'레벨에서 해금돼요.</p>':'')+actions('취소',kitchenButton('업그레이드','build','','solid',!canBuildRestaurant()))+'</section>';
+    const header='<section class="dialog ticket compact">'+head('식당 관리')+'<h2 id="kitchen-dialog-title">식당 '+(level+1)+'레벨 업그레이드</h2>';
+    if(state.inn<plan.inn)return header+facilityUpgradeLock('여관 '+plan.inn+'레벨에서 해금돼요.')+actions('닫기','')+'</section>';
+    const facts='<dl class="inn-details kitchen-upgrade-facts"><div><dt>보유 요리 접시</dt><dd>'+level+'칸 → <b>'+(level+1)+'칸</b></dd></div>'
+      +'<div><dt>소요 시간</dt><dd>'+formatElapsedTime(workDuration(plan.ms))+'</dd></div></dl>';
+    return header+facts+materialsWithGold(plan)+actions('취소',kitchenButton('업그레이드','build','','solid',!canBuildRestaurant()))+'</section>';
   }
   const name=esc(dish.name),qty=countOf(state.preparedDishes[id]);
   if(dialog==='discard')return '<section class="dialog ticket small">'+head('폐기 확인')+'<div class="discard-detail">'+dishPhoto(dish)+'<div><b>'+name+'</b><p>보유 수량 '+qty+'개 → '+(qty-1)+'개</p></div></div><h2 id="kitchen-dialog-title" class="question">'+name+' 1개를 버릴까요?</h2>'+actions('취소',kitchenButton('1개 버리기','discard-confirm',id,'solid'))+'</section>';
@@ -5395,7 +5422,7 @@ function kitchenTicket(){
   const summary='<div class="dish-details"><div class="dish-photo">'+dishPhoto(dish)+'</div><div class="detail-meta"><span class="tech">'+kitchenArt(dish.icon)+esc(dish.category)+'</span><h2 id="kitchen-dialog-title">'+name+'</h2><p class="description">'+esc(dish.description||'')+'</p><dl class="facts">'+(dish.ms?'<div><dt>조리 시간</dt><dd>'+formatElapsedTime(workDuration(dish.ms))+'</dd></div>':'')+'<div><dt>판매가</dt><dd>'+kitchenArt('coin','coin')+' '+dish.price+'골드</dd></div><div><dt>'+(recipe?'완성 수량':'보유 수량')+'</dt><dd>'+(recipe?1:qty)+'개</dd></div></dl></div></div>';
   if(!recipe)return '<section class="dialog ticket compact">'+head('요리 정보')+summary+'<hr class="divider">'+actions('닫기',kitchenButton('폐기','discard',id,'danger'))+'</section>';
   const blocked=dishSpaceLeft(state,id)<=0?'보유 요리 접시에 자리가 없어요.':canCook(dish)?'':'재료가 부족해요.';
-  return '<section class="dialog ticket">'+head('제작 주문표')+summary+'<div class="ingredients"><h3>필요한 재료</h3>'+kitchenMaterials(dish)+'</div>'+(blocked?'<p class="short shortage" role="status">'+blocked+'</p>':'')+actions('취소',kitchenButton('만들기','cook',id,'solid',!canCook(dish)))+'</section>';
+  return '<section class="dialog ticket">'+head('제작 주문표')+summary+'<div class="ingredients"><h3>필요한 재료</h3>'+materialsWithGold(dish)+'</div>'+(blocked?'<p class="short shortage" role="status">'+blocked+'</p>':'')+actions('취소',kitchenButton('만들기','cook',id,'solid',!canCook(dish)))+'</section>';
 }
 function kitchenFocus(root,key){
   const buttons=[...root.querySelectorAll('button:not(:disabled)')].filter(b=>!b.closest('[inert],[hidden]')&&b.getClientRects().length);
@@ -5492,12 +5519,10 @@ function openHotSpring(){
     content+='<div class="board-build-status"><strong>'+(level?'업그레이드 중':'공사 중')+'</strong><span>남은 시간 <b id="spring-panel-time" role="timer">'
       +buildTimeLeft(state.hotSpringBuildEnd,next.ms)+'</b></span></div>';
   }else if(available){
-    const prices=next.materials.map(m=>buildingPrice(m.id,m.amount,m.name)).join('')+buildingPrice('gold',next.gold);
-    content+='<button type="button" class="inn-start board-start" data-act="build-spring" data-level="'+(level+1)+'"'+(canBuildHotSpring()?'':' disabled')+'>'
-      +'<span>'+(level?(level+1)+'레벨 업그레이드':'건설하기')+'</span><span'+(next.materials.length?' class="spring-costs"':'')+'>'+prices+'</span></button>';
+    content+=materialsWithGold(next)+'<button type="button" class="inn-start board-start" data-act="build-spring" data-level="'+(level+1)+'"'+(canBuildHotSpring()?'':' disabled')+'>'
+      +(level?(level+1)+'레벨 업그레이드':'건설하기')+'</button>';
   }else if(next){
-    content+='<section class="facility-upgrade-lock" aria-label="업그레이드"><span class="facility-padlock" aria-hidden="true"><i></i></span>'
-      +'<p>아직 해금되지 않았습니다</p></section>';
+    content+=facilityUpgradeLock('아직 해금되지 않았습니다');
   }
   const duration=available?'<p class="inn-facts board-duration">'+ICO.clock+(level?'업그레이드 시간':'소요 시간')+' <b>'+formatElapsedTime(workDuration(next.ms))+'</b></p>':'';
   const art=level===2?WORLD.hotSpring.level2:WORLD.hotSpring;
@@ -6705,7 +6730,10 @@ function updateDyn(){
     if(innTime)innTime.textContent=buildTimeLeft(state.buildEnd,innBuildDuration(state.inn));
     const occupancy=$('#spring-occupancy');
     if(occupancy)occupancy.textContent=springOccupancy();
-    document.querySelectorAll('[data-have]').forEach(e=>{e.textContent=fmt(buildingStock(e.dataset.have));});
+    document.querySelectorAll('[data-have]').forEach(e=>{
+      const owned=buildingStock(e.dataset.have),text=e.closest('.materials-table')?owned.toLocaleString('ko-KR'):fmt(owned);
+      if(e.textContent!==text)e.textContent=text;
+    });
   }
   if(tab==='quest'){
     state.parties.forEach((p,i)=>{
