@@ -165,7 +165,8 @@ textarea{
 /* Tuck the foot of the sign behind the far bank, with the progress bar above the water. */
 .hot-spring[data-stage="upgrading"] .build-sign{position:absolute;left:50%;bottom:22%;transform:translateX(-50%);z-index:-1;pointer-events:auto}
 .restaurant-art{display:none;position:relative;width:var(--restaurant-width);aspect-ratio:5/4;transform:translateY(3.90625%);pointer-events:none}
-.restaurant[data-stage="built"] .restaurant-art{display:block}
+.restaurant:is([data-stage="built"],[data-stage="upgrading"]) .restaurant-art{display:block}
+.restaurant[data-stage="upgrading"] .build-sign{position:absolute;left:50%;bottom:81%;transform:translateX(-50%)}
 .restaurant-art::before,.restaurant-art::after{content:"";position:absolute;inset:0;background-size:100% 2400%;image-rendering:pixelated}
 .restaurant-art .guest-service{z-index:1;left:49%;top:81%;width:43%;height:auto;aspect-ratio:1;transform:translate(-50%,-76%)}
 .restaurant-art .guest-service[data-seat="dish-right"]{left:78%}
@@ -2095,7 +2096,10 @@ const DINING={id:'restaurant',name:'식당',activity:'식사 중',capacity:2,dur
 const INN_SERVICES=[HOT_SPRING,DINING];
 const LODGING_SERVICE={id:'lodging',name:'숙박'};
 const ANNEX_LEVEL=5;
-const RESTAURANT_BUILD={inn:ANNEX_LEVEL,gold:2000,ms:2*60*60000,materials:[{...TWIG,amount:3},{...PEBBLE,amount:2}]};
+const RESTAURANT_LEVELS={
+  1:{inn:ANNEX_LEVEL,gold:2000,ms:2*60*60000,materials:[{...TWIG,amount:3},{...PEBBLE,amount:2}]},
+  2:{inn:7,gold:4000,ms:4*60*60000,materials:[{...TWIG,amount:3},{...PEBBLE,amount:3},{...ROPE,amount:2}]}
+};
 const GUEST_VISIT_RANK_WEIGHTS={F:1};
 const MAX_VISIT_MISSES=20;
 // Relative service weights and service duration. The room has its own fixed clock.
@@ -3465,12 +3469,13 @@ function canStartFacility(plan,end){
     &&state.gold>=plan.gold&&plan.materials.every(({id,amount})=>countOf(state.guestWorld.items[id])>=amount);
 }
 function canBuildRestaurant(){
-  return !state.restaurantBuilt&&canStartFacility(RESTAURANT_BUILD,state.restaurantBuildEnd);
+  return canStartFacility(RESTAURANT_LEVELS[state.restaurantLevel+1],state.restaurantBuildEnd);
 }
-function startRestaurantConstruction(){
-  if(!canBuildRestaurant())return false;
-  payForFacility(RESTAURANT_BUILD);
-  state.restaurantBuildEnd=state.t+workDuration(RESTAURANT_BUILD.ms);
+function startRestaurantConstruction(level=state.restaurantLevel+1){
+  if(level!==state.restaurantLevel+1||!canBuildRestaurant())return false;
+  const plan=RESTAURANT_LEVELS[level];
+  payForFacility(plan);
+  state.restaurantBuildEnd=state.t+workDuration(plan.ms);
   return true;
 }
 function canBuildHotSpring(){
@@ -3537,8 +3542,9 @@ function finishBuilding(s,building){
     if(s.inn===MERCHANT.innLevel)scheduleMerchantDebut(s);
     queueUnlockedVisitors(s);
   }else if(building==='restaurant'){
-    s.restaurantBuildEnd=0;s.restaurantBuilt=true;s.restaurantLevel=1;s.buildNotices.push('restaurant');
-    log('식당이 완공됐어요.','up',true,s);
+    s.restaurantBuildEnd=0;s.restaurantBuilt=true;s.restaurantLevel++;
+    s.buildNotices.push(s.restaurantLevel===1?'restaurant':'restaurant:'+s.restaurantLevel);
+    log(s.restaurantLevel===1?'식당이 완공됐어요.':'식당이 '+s.restaurantLevel+'레벨이 됐어요.','up',true,s);
   }else if(building==='board'){
     s.boardBuildEnd=0;s.boardBuilt=true;s.buildNotices.push('board');
     log('마을 게시판이 완공됐어요.','up',true,s);
@@ -3769,8 +3775,9 @@ function normalize(s){
   const savedDishes=s.preparedDishes;
   s.preparedDishes={};
   for(const [id,quantity] of Object.entries(savedDishes||{}))storePreparedDish(s,id,quantity);
-  s.restaurantBuildEnd=s.inn>=ANNEX_LEVEL&&!s.restaurantBuilt&&Number.isFinite(s.restaurantBuildEnd)&&s.restaurantBuildEnd>0
-    ?Math.min(s.restaurantBuildEnd,s.t+workDuration(RESTAURANT_BUILD.ms,s)):0;
+  const nextRestaurant=RESTAURANT_LEVELS[s.restaurantLevel+1];
+  s.restaurantBuildEnd=nextRestaurant&&s.inn>=nextRestaurant.inn&&Number.isFinite(s.restaurantBuildEnd)&&s.restaurantBuildEnd>0
+    ?Math.min(s.restaurantBuildEnd,s.t+workDuration(nextRestaurant.ms,s)):0;
   s.boardBuilt=s.inn>=2&&s.boardBuilt===true;
   s.boardBuildEnd=s.inn>=2&&!s.boardBuilt&&Number.isFinite(s.boardBuildEnd)&&s.boardBuildEnd>0
     ?Math.min(s.boardBuildEnd,s.t+workDuration(BOARD_BUILD_MS,s)):0;
@@ -3781,6 +3788,7 @@ function normalize(s){
     ?Math.min(s.hotSpringBuildEnd,s.t+workDuration(nextSpring.ms,s)):0;
   s.buildNotices=savedKeys(s.buildNotices).filter(key=>{
     if(key==='restaurant')return s.restaurantBuilt;
+    if(key==='restaurant:2')return s.restaurantLevel>=2;
     if(key==='board')return s.boardBuilt;
     if(key==='spring')return s.hotSpringLevel>0;
     if(key==='spring:2')return s.hotSpringLevel>=2;
@@ -3796,7 +3804,8 @@ function normalize(s){
   for(const journal of Object.values(s.guestJournals)){
     for(const trip of journal.recent)if(trip.gift)acquired.push(trip.gift);
   }
-  if(s.restaurantBuilt||s.restaurantBuildEnd)acquired.push(...RESTAURANT_BUILD.materials.map(item=>item.id));
+  const paidRestaurantLevel=s.restaurantLevel+(s.restaurantBuildEnd?1:0);
+  for(let level=1;level<=paidRestaurantLevel;level++)acquired.push(...RESTAURANT_LEVELS[level].materials.map(item=>item.id));
   if(s.hotSpringLevel||s.hotSpringBuildEnd)acquired.push(...SPRING_MATERIALS.map(item=>item.id));
   world.discoveredItems=savedKeys(acquired).filter(id=>id!=='gold'&&!(id in Object.prototype));
   if(world.discoveredItems.length)world.bagUnlocked=true;
@@ -4057,7 +4066,7 @@ const WORLD={"phases":{"dawn":{"bg":"img/sky/dawn/bg.webp?h=bd87ecd8","top":"#10
 // ===== ASSET HASH START =====
 // tools/prep-assets.py 가 만든 값. 손으로 고치지 말고 도구를 다시 돌린다.
 const ASSET_HASH={"img/items/bone.webp":"229e396b","img/items/gravel.webp":"be6cafaa","img/items/leaf.webp":"2dc55012","img/items/leather.webp":"83e3d5c2","img/items/pebble.webp":"bb421cfb","img/items/rope.webp":"d5efab0c","img/items/twig.webp":"90b243ce","img/guestbook/catalog/anonymous-guest.webp":"5697e2fe","img/guestbook/catalog/bag.webp":"5ce37547","img/guestbook/catalog/chest.webp":"82af622d","img/guestbook/catalog/mushroom-soup.webp":"9d455d96","img/guestbook/catalog/oakleaf-potion.webp":"5baa3213","img/guestbook/catalog/wooden-cookbook.webp":"bd7a9b3b","img/tutorial/bag-items.webp":"c3bcd972","img/tutorial/bathing.webp":"cdc91759","img/tutorial/guest-cards.webp":"0db8839f","img/tutorial/item-sale.webp":"d454b4b7","img/tutorial/merchant-level.webp":"3f2b55f7","img/tutorial/merchant-loot.webp":"37206ff0","img/tutorial/merchant-shelf.webp":"fdba49d0","img/tutorial/merchant-visit.webp":"119f0df1","img/tutorial/return-gift.webp":"7e9337f1","img/tutorial/spring-hours.webp":"d473d2b6","img/tutorial/walking.webp":"78d61a86"};
-const BUILD='d00942c83105';
+const BUILD='c8e8675d9586';
 // ===== ASSET HASH END =====
 // Every picture and font address carries a fingerprint of the file, so a changed file is fetched
 // at once and an unchanged one stays cached. Addresses written in this file are stamped by the tool;
@@ -4307,7 +4316,7 @@ function updateSite(site,sign,visible,name,built,end,duration){
 }
 function updateSites(){
   const level=sceneInnLevel();
-  updateSite(W.restaurant,W.restaurantSign,level>=ANNEX_LEVEL,'식당',state.restaurantBuilt,state.restaurantBuildEnd,RESTAURANT_BUILD.ms);
+  updateSite(W.restaurant,W.restaurantSign,level>=ANNEX_LEVEL,'식당',state.restaurantBuilt,state.restaurantBuildEnd,RESTAURANT_LEVELS[state.restaurantLevel+1]?.ms);
   updateSite(W.board,W.boardSign,level>=2,'마을 게시판',state.boardBuilt,state.boardBuildEnd,BOARD_BUILD_MS);
   if(W.spring.dataset.level!==String(state.hotSpringLevel))W.spring.dataset.level=state.hotSpringLevel;
   updateSite(W.spring,W.springSign,level>=SPRING_LEVELS[1].inn,'온천',state.hotSpringLevel,state.hotSpringBuildEnd,SPRING_LEVELS[state.hotSpringLevel+1]?.ms);
@@ -4614,6 +4623,7 @@ function nextUnlocks(L,completed=false){
     return !g.firstVisitWhen||(!g.firstVisitWhen(before)&&g.firstVisitWhen(after));
   });
   if(L===ANNEX_LEVEL)unlocks.push('식당'+construction,'식당 완공 후 요리 해금');
+  if(L===RESTAURANT_LEVELS[2].inn)unlocks.push('식당 2레벨 업그레이드 '+(completed?'해금':'가능'));
   if(newGuest||L===ANNEX_LEVEL)unlocks.push('새로운 손님 해금');
   if(L===ANNEX_LEVEL)unlocks.push('E등급 손님 등장','새 지역 출신 손님을 만나면 지도에 출신지 표시');
   return unlocks;
@@ -4631,10 +4641,11 @@ function springTimeLabel(){
 }
 function showBuildCompletion(key){
   let title,art='',facts=[],unlocks=[];
-  if(key==='restaurant'){
-    title='식당 1레벨 건설 완료!';
+  if(key==='restaurant'||key==='restaurant:2'){
+    title=key==='restaurant'?'식당 1레벨 건설 완료!':'식당 2레벨 업그레이드 완료!';
     art='<img class="completion-art" src="'+WORLD.restaurant.portrait+'" alt="">';
-    unlocks=['요리 해금'];
+    if(key==='restaurant')unlocks=['요리 해금'];
+    else facts=[['보유 요리 접시','2칸','1칸']];
   }else if(key==='board'){
     title='마을 게시판 건설 완료!';
     art='<img class="completion-art" src="img/village/board.webp?h=27581f74" alt="">';
@@ -4816,20 +4827,26 @@ function syncMerchantShop(){
 }
 function openRestaurant(){
   if(state.inn<ANNEX_LEVEL||openingGuest)return;
+  const level=state.restaurantLevel,next=RESTAURANT_LEVELS[level+1];
   const art='<img class="board-portrait" src="'+WORLD.restaurant.portrait+'" alt="">';
-  if(state.restaurantBuilt){
-    openInfoPanel('restaurant-title','식당','<div class="board-construction">'+art+'<h3 class="inn-name">식당 · '+state.restaurantLevel+'레벨</h3><button class="btn" data-act="kitchen">요리</button><button class="btn" data-act="dish-shelf">보유 요리</button></div>');
-    $('#layer [data-act="kitchen"]').focus({preventScroll:true});
-    return;
+  const menu=level?'<div class="dish-actions"><button class="btn" data-act="kitchen">요리</button>'
+    +'<button class="btn" data-act="dish-shelf">보유 요리</button></div>':'';
+  let upgrade='';
+  if(state.restaurantBuildEnd){
+    upgrade='<div class="board-build-status"><strong>'+(level?'업그레이드 중':'공사 중')+'</strong><span>남은 시간 <b id="restaurant-panel-time" role="timer">'
+      +buildTimeLeft(state.restaurantBuildEnd,next.ms)+'</b></span></div>';
+  }else if(next&&state.inn>=next.inn){
+    const prices=next.materials.map(m=>buildingPrice(m.id,m.amount,m.name)).join('')+buildingPrice('gold',next.gold);
+    upgrade='<p class="inn-facts board-duration">'+ICO.clock+'소요 시간 <b>'+formatElapsedTime(workDuration(next.ms))+'</b></p>'
+      +'<button class="inn-start board-start" data-act="build-restaurant" data-level="'+(level+1)+'"'+(canBuildRestaurant()?'':' disabled')+'>'
+      +'<span>'+(level?(level+1)+'레벨 업그레이드':'건설하기')+'</span><span class="spring-costs">'+prices+'</span></button>';
+  }else if(next){
+    upgrade='<p class="facility-upgrade-lock">여관 '+next.inn+'레벨에서 식당 '+(level+1)+'레벨 업그레이드 해금</p>';
   }
-  const plan=RESTAURANT_BUILD;
-  const prices=plan.materials.map(m=>buildingPrice(m.id,m.amount,m.name)).join('')+buildingPrice('gold',plan.gold);
-  const action=state.restaurantBuildEnd?'<div class="board-build-status"><strong>공사 중</strong><span>남은 시간 <b id="restaurant-panel-time" role="timer">'
-    +buildTimeLeft(state.restaurantBuildEnd,plan.ms)+'</b></span></div>'
-    :'<button class="inn-start board-start" data-act="build-restaurant"'+(canBuildRestaurant()?'':' disabled')+'><span>건설하기</span><span class="spring-costs">'+prices+'</span></button>';
-  openInfoPanel('restaurant-build-title','식당 건설','<div class="board-construction">'+art+'<div><h3 class="inn-name">식당 · 1레벨</h3>'
-    +'<p class="inn-facts board-duration">'+ICO.clock+'소요 시간 <b>'+formatElapsedTime(workDuration(plan.ms))+'</b></p></div>'+action+'</div>');
-  $('#layer .inn-close').focus({preventScroll:true});
+  const plates=level?'<p class="inn-facts">보유 요리 접시 '+plateCapacity(state)+'칸'+(next&&state.inn>=next.inn?' → 업그레이드 후 '+(level+1)+'칸':'')+'</p>':'';
+  openInfoPanel(level?'restaurant-title':'restaurant-build-title',level?'식당':'식당 건설','<div class="board-construction">'+art
+    +'<div><h3 class="inn-name">식당 · '+(level||1)+'레벨</h3>'+plates+'</div>'+menu+upgrade+'</div>');
+  $('#layer '+(level?'[data-act="kitchen"]':'.inn-close')).focus({preventScroll:true});
 }
 function openKitchen(){
   if(!state.restaurantBuilt)return;
@@ -4857,6 +4874,8 @@ function renderDishShelf(){
   const stamp=JSON.stringify([plateCapacity(state),state.preparedDishes]);
   if(shelf.dataset.stock===stamp)return;
   shelf.dataset.stock=stamp;
+  $('#dish-shelf-capacity').textContent='접시 '+plateCapacity(state)+'개';
+  $('#dish-shelf-level').textContent='식당 '+state.restaurantLevel+'레벨';
   const ids=Object.keys(state.preparedDishes);
   const tiles=Array.from({length:plateCapacity(state)},(_,i)=>{
     const id=ids[i],dish=diningMenu().find(entry=>entry.id===id);
@@ -4872,8 +4891,8 @@ function renderDishShelf(){
 function openDishShelf(){
   if(!state.restaurantBuilt)return;
   openInfoPanel('dish-shelf-title','보유 요리','<div class="pantry-room"><div class="pantry-bar"><button class="btn" data-act="restaurant">‹ 식당</button>'
-    +'<span>접시 '+plateCapacity(state)+'개</span></div><div class="pantry-body"><ul id="dish-shelf" aria-label="접시 선반"></ul>'
-    +'<aside class="pantry-sign"><img src="'+WORLD.restaurant.portrait+'" alt=""><strong>모량여관 식당</strong><span>식당 '+state.restaurantLevel+'레벨</span></aside></div></div>');
+    +'<span id="dish-shelf-capacity"></span></div><div class="pantry-body"><ul id="dish-shelf" aria-label="접시 선반"></ul>'
+    +'<aside class="pantry-sign"><img src="'+WORLD.restaurant.portrait+'" alt=""><strong>모량여관 식당</strong><span id="dish-shelf-level"></span></aside></div></div>');
   renderDishShelf();$('#layer [data-act="restaurant"]').focus({preventScroll:true});
 }
 function openDishInfo(id,discard=false){
@@ -5942,7 +5961,7 @@ function presentGameEvents(celebrateInn=false){
   if(layer.hidden&&interrupted&&!guestbookGuideDue()){showAffinityNotice(interrupted);return;}
   if(state.buildNotices.length){
     // Building panels can yield immediately. The player's open stories and guides keep their place.
-    if(layer.hidden||layer.querySelector('#inn-panel-title,#board-build-title,#spring-panel-title,#restaurant-build-title,.away-stats')){
+    if(layer.hidden||layer.querySelector('#inn-panel-title,#board-build-title,#spring-panel-title,#restaurant-build-title,#restaurant-title,.away-stats')){
       showBuildCompletion(state.buildNotices[0]);
     }
     return;
@@ -6076,7 +6095,7 @@ function updateDyn(){
       else openDishShelf();
     }
     const restaurantTime=$('#restaurant-panel-time');
-    if(restaurantTime&&state.restaurantBuildEnd)restaurantTime.textContent=buildTimeLeft(state.restaurantBuildEnd,RESTAURANT_BUILD.ms);
+    if(restaurantTime&&state.restaurantBuildEnd)restaurantTime.textContent=buildTimeLeft(state.restaurantBuildEnd,RESTAURANT_LEVELS[state.restaurantLevel+1].ms);
     const boardTime=$('#board-panel-time');
     if(boardTime)boardTime.textContent=buildTimeLeft(state.boardBuildEnd,BOARD_BUILD_MS);
     const springTime=$('#spring-panel-time');
@@ -6424,7 +6443,7 @@ document.addEventListener('click',function(e){
      openDishShelf();break;
    case 'build-restaurant':
     tick();
-    if($('#restaurant-build-title')&&startRestaurantConstruction()){
+    if($('#restaurant-build-title,#restaurant-title')&&startRestaurantConstruction(Number(b.dataset.level))){
       closeModal();save(lastTick);updateDyn();toast('식당 공사를 시작했어요.');
     }
     break;

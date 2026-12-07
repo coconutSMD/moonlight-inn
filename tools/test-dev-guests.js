@@ -407,6 +407,45 @@ assert.equal(draws, 0);
   assert.equal(game.startRestaurantConstruction(),false);
   assert.deepEqual([inn.gold,inn.guestWorld.items],[2000,{twig:3,pebble:2}]);
 }
+// The second plate opens when the paid upgrade finishes, including while away.
+{
+  let inn=finishedOpening(7);
+  inn.discovered=game.GUESTS.map(g=>g.id);inn.guestWorld.introduced=[...inn.discovered];
+  inn.guestWorld.merchantGuide='read';inn.dodoringLetter='read';inn.nextGuest=1e12;
+  inn.restaurantBuilt=true;inn.restaurantLevel=1;
+  for(const [level,gold,twig,pebble,rope] of [[6,4000,3,3,2],[7,3999,3,3,2],[7,4000,2,3,2],[7,4000,3,2,2],[7,4000,3,3,1]]){
+    inn.inn=level;inn.gold=gold;inn.guestWorld.items={twig,pebble,rope};
+    assert.equal(game.startRestaurantConstruction(2),false);
+    assert.deepEqual([inn.gold,inn.guestWorld.items,inn.restaurantBuildEnd],[gold,{twig,pebble,rope},0]);
+  }
+  inn.gold=4000;inn.guestWorld.items={twig:3,pebble:3,rope:2};
+  assert.ok(game.storePreparedDish(inn,'dev-sample-fish',4));
+  const before=JSON.stringify(inn);
+  assert.equal(game.startRestaurantConstruction(1),false);
+  assert.ok(game.startRestaurantConstruction(2));
+  assert.deepEqual([inn.gold,inn.guestWorld.items,inn.restaurantBuildEnd-inn.t],[0,{},4*hour]);
+  inn.gold=4000;inn.guestWorld.items={twig:3,pebble:3,rope:2};
+  assert.equal(game.startRestaurantConstruction(2),false);
+  game.advance(hour,true);
+  inn=game.load(JSON.stringify(inn));
+  assert.equal(inn.restaurantBuildEnd-inn.t,3*hour);
+  game.advance(3*hour-1,true);
+  assert.equal(inn.restaurantLevel,1);
+  assert.equal(game.storePreparedDish(inn,'dev-sample-soup',1),false);
+  game.advance(1,true);
+  inn=game.load(JSON.stringify(inn));
+  assert.deepEqual([inn.restaurantLevel,inn.restaurantBuildEnd,inn.preparedDishes,inn.buildNotices],
+    [2,0,{'dev-sample-fish':4},['restaurant:2']]);
+  assert.ok(game.storePreparedDish(inn,'dev-sample-soup',1));
+  assert.equal(game.startRestaurantConstruction(),false);
+  assert.deepEqual([inn.gold,inn.guestWorld.items],[4000,{twig:3,pebble:3,rope:2}]);
+  inn=game.load(before);
+  game.applySettingsCode('No time no mercy');
+  assert.ok(game.startRestaurantConstruction(2));
+  assert.equal(inn.restaurantBuildEnd-inn.t,5000);
+  game.advance(5000,false);
+  assert.equal(inn.restaurantLevel,2);
+}
 // A first meeting reveals the visitor's hometown, including after loading the save.
 {
   const village=puru.village,rank=puru.adventureRank;
