@@ -88,7 +88,6 @@ def stamped(html):
             return m.group(0)
         return f'{path}?h={fingerprint(target)}'
 
-    html = ADDRESS.sub(stamp, html)
     table = {}
     for folder in DYNAMIC:
         for f in sorted((DEV / folder).rglob('*')):
@@ -99,9 +98,11 @@ def stamped(html):
              'const ASSET_HASH=' + json.dumps(table, ensure_ascii=False, separators=(',', ':')) + ';\n'
              "const BUILD='';\n"
              '// ===== ASSET HASH END =====')
-    if not BLOCK.search(html):
+    previous = BLOCK.search(html)
+    if not previous:
         sys.exit('dev/index.html 에 ASSET HASH 표시가 없어요.')
-    html = BLOCK.sub(lambda _: block, html)
+    # Stamp live references only. Removed assets may still appear in the old generated table.
+    html = ADDRESS.sub(stamp, html[:previous.start()]) + block + ADDRESS.sub(stamp, html[previous.end():])
     # The build id covers everything else in the page, including every fingerprint above.
     build = hashlib.sha256(html.encode('utf-8')).hexdigest()[:12]
     html = BUILD_LINE.sub(f"const BUILD='{build}';", html, count=1)

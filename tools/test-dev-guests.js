@@ -11,7 +11,7 @@ let draws = 0;
 let queuedRolls = [];
 math.random = () => { draws++; return queuedRolls.length ? queuedRolls.shift() : roll; };
 const game = new Function('Math', logic + `
-  return { storePreparedDish, dishSalesReport, recentDishSales, diningPortions, grantDevGold, setQuickWork, MERCHANT, MERCHANT_LEVELS, roomRate, roomCap, merchantLevel, merchantGoods, merchantSchedule, stockMerchant, buyMerchantBundle, GUESTS, GUEST_ADVENTURES, GUEST_ADVENTURE_RULES, GUEST_VISIT_RANK_WEIGHTS, GUEST_LEVEL_COSTS, INN_SERVICES, LODGING_SERVICE, HOT_SPRING, startHotSpringConstruction, formatTripReport, ATLAS_PLACES, visibleAtlasPlaces,
+  return { storePreparedDish, learnedRecipes, dishSalesReport, recentDishSales, diningPortions, grantDevGold, setQuickWork, MERCHANT, MERCHANT_LEVELS, roomRate, roomCap, merchantLevel, merchantGoods, merchantSchedule, stockMerchant, buyMerchantBundle, GUESTS, GUEST_ADVENTURES, GUEST_ADVENTURE_RULES, GUEST_VISIT_RANK_WEIGHTS, GUEST_LEVEL_COSTS, INN_SERVICES, LODGING_SERVICE, HOT_SPRING, startHotSpringConstruction, formatTripReport, ATLAS_PLACES, visibleAtlasPlaces,
     checkIn, spawnGuest, extraServiceChance, serviceMood, completeGuestIntroduction, startGuestTrip, occupiedRooms, upgradeInn, startBoardConstruction, startRestaurantConstruction, DODORING_CARD_CUES, BAMI_CUES, HAEBA_CUES, PURU_CUES, DOR_CUES, giveDorMaterials, finishGuestDebut, settleAwayTime, resumeAwayBacklog, advance, formatElapsedTime, formatTripTime, activitiesFor, stayActivityAt,
     nextAffinityNotice, promoteAffinity, dismissAffinityNotice, GUEST_AFFINITY, GIFT_GRADE_WEIGHTS, GUEST_RARITIES, chooseTripGift, givePlayerItem, completeAffinityEvent, discoverPreference, updateGuestGrowth, finishDodoringEvolution,
     unreadEntry, markRead, acknowledgeGuestNotice, visitBill, ITEM_CATALOG, RECIPE_CATALOG, startCooking,
@@ -128,6 +128,11 @@ function prepareReturn(state, guest, leftMs = 0) {
   let kitchen=diningInn(1);
   prepareReturn(kitchen,bami,8*hour);
   kitchen.gold=100;kitchen.guestWorld.items={...ingredients};
+  assert.deepEqual(game.learnedRecipes(kitchen),[]);
+  assert.equal(game.startCooking(pudding.id),false);
+  assert.deepEqual(kitchen.guestWorld.items,ingredients);assert.equal(kitchen.gold,100);
+  game.givePlayerItem(pudding.recipeItem,'슬라임 푸딩 레시피',1);
+  assert.deepEqual(game.learnedRecipes(kitchen),[pudding]);
   const stockedKitchen=JSON.stringify(kitchen);
   for(const id of Object.keys(ingredients)){
     kitchen.guestWorld.items[id]--;
@@ -136,7 +141,7 @@ function prepareReturn(state, guest, leftMs = 0) {
     kitchen.guestWorld.items[id]++;
   }
   kitchen.gold=99;assert.equal(game.startCooking(pudding.id),false);kitchen.gold=100;
-  assert.ok(game.startCooking(pudding.id));assert.deepEqual(kitchen.guestWorld.items,{});
+  assert.ok(game.startCooking(pudding.id));assert.deepEqual(kitchen.guestWorld.items,{[pudding.recipeItem]:1});
   assert.equal(kitchen.gold,0);assert.equal(kitchen.cookingEnd-kitchen.t,30*minute);
   assert.equal(game.startCooking(pudding.id),false);
   assert.equal(game.storePreparedDish(kitchen,'dev-sample-fish',4),false);
@@ -167,9 +172,9 @@ function prepareReturn(state, guest, leftMs = 0) {
   game.setQuickWork(true);game.advance(4999,false);
   assert.equal(kitchen.preparedDishes[pudding.id],998);
   game.advance(1,false);assert.equal(kitchen.preparedDishes[pudding.id],999);
-  kitchen.gold=100;kitchen.guestWorld.items={...ingredients};
+  kitchen.gold=100;kitchen.guestWorld.items={...ingredients,[pudding.recipeItem]:1};
   assert.equal(game.startCooking(pudding.id),false);
-  assert.deepEqual(kitchen.guestWorld.items,ingredients);assert.equal(kitchen.gold,100);
+  assert.deepEqual(kitchen.guestWorld.items,{...ingredients,[pudding.recipeItem]:1});assert.equal(kitchen.gold,100);
   kitchen=game.load(stockedKitchen);
   game.setQuickWork(true);assert.ok(game.startCooking(pudding.id));
   assert.equal(kitchen.cookingEnd-kitchen.t,5000);
@@ -177,7 +182,9 @@ function prepareReturn(state, guest, leftMs = 0) {
   assert.equal(kitchen.cookingEnd-kitchen.t,15*minute);
   game.setQuickWork(true);game.setQuickWork(false);
   assert.equal(kitchen.cookingEnd-kitchen.t,15*minute);
-  const fishId='dev-sample-fish',soupId='dev-sample-soup';
+  game.RECIPE_CATALOG.push(fish,rice,soup);
+  bami.likes=['dish:test-fish'];bami.dislikes=['dish:test-soup'];
+  const fishId=fish.id,soupId=soup.id;
   let fullShelf=diningInn(2);
   assert.ok(game.storePreparedDish(fullShelf,fishId,998));
   assert.ok(game.storePreparedDish(fullShelf,fishId,4));
@@ -194,17 +201,21 @@ function prepareReturn(state, guest, leftMs = 0) {
   assert.ok(game.storePreparedDish(fullShelf,fishId,4));
   assert.equal(fullShelf.preparedDishes[fishId],999);
   roll=originalRoll;
-  const sampleInn=diningInn(2);
-  assert.ok(game.storePreparedDish(sampleInn,'dev-sample-soup',4));
-  assert.equal(game.checkIn(bami,dining),false);
-  assert.ok(game.storePreparedDish(sampleInn,'dev-sample-fish',4));
-  const stockedInn=game.load(JSON.stringify(sampleInn));prepareReturn(stockedInn,bami);
-  assert.ok(game.checkIn(bami,dining));
-  assert.ok(stockedInn.guests[0].meals.every(meal=>meal.id==='dev-sample-fish'&&meal.price===85));
-  assert.equal(stockedInn.preparedDishes['dev-sample-soup'],4);
-
-  game.RECIPE_CATALOG.push(fish,rice,soup);
-  bami.likes=['dish:test-fish'];bami.dislikes=['dish:test-soup'];
+  // An old build already charged materials for the pudding and served one tasting to a guest.
+  let legacy=diningInn(1);
+  legacy.gold=0;legacy.quickTimers=true;
+  legacy.preparedDishes={'dev-sample-fish':4,'dev-sample-soup':1};
+  legacy.cookingRecipe=pudding.id;legacy.cookingEnd=legacy.t+5000;
+  legacy.dishSales=[{id:'dev-sample-fish',hour:Math.floor(Date.now()/3600000),gold:85,quantity:1}];
+  legacy.guestJournals[bami.id].trip=null;
+  legacy.guests=[{id:1,characterId:bami.id,roomRate:0,total:minute,left:minute,extraRolls:0,wantsService:false,meals:[{id:'dev-sample-soup',price:55}]}];
+  legacy=game.load(JSON.stringify(legacy));
+  assert.deepEqual(legacy.preparedDishes,{});assert.deepEqual(legacy.dishSales,[]);
+  assert.equal(legacy.guests[0].meals,undefined);assert.equal(game.visitBill(legacy.guests[0]).total,55);
+  game.advance(5000,false);assert.deepEqual(legacy.preparedDishes,{[pudding.id]:1});
+  assert.deepEqual(game.learnedRecipes(legacy),[]);assert.equal(game.startCooking(pudding.id),false);
+  legacy=game.load(JSON.stringify(legacy));game.advance(minute,true);
+  assert.equal(legacy.gold,55);assert.deepEqual(legacy.dishSales,[]);
   let s=diningInn(1);
   assert.equal(game.checkIn(bami,dining),false);
   assert.ok(stock(s,soup,6));assert.equal(game.checkIn(bami,dining),false);
@@ -506,6 +517,7 @@ assert.equal(draws, 0);
 }
 // The second plate opens when the paid upgrade finishes, including while away.
 {
+  game.RECIPE_CATALOG.push({id:'test-second-dish',price:30});
   let inn=finishedOpening(7);
   inn.discovered=game.GUESTS.map(g=>g.id);inn.guestWorld.introduced=[...inn.discovered];
   inn.guestWorld.merchantGuide='read';inn.dodoringLetter='read';inn.nextGuest=1e12;
@@ -516,7 +528,7 @@ assert.equal(draws, 0);
     assert.deepEqual([inn.gold,inn.guestWorld.items,inn.restaurantBuildEnd],[gold,{twig,pebble,rope},0]);
   }
   inn.gold=4000;inn.guestWorld.items={twig:3,pebble:3,rope:2};
-  assert.ok(game.storePreparedDish(inn,'dev-sample-fish',4));
+  assert.ok(game.storePreparedDish(inn,'slime-pudding',4));
   const before=JSON.stringify(inn);
   assert.equal(game.startRestaurantConstruction(1),false);
   assert.ok(game.startRestaurantConstruction(2));
@@ -528,12 +540,12 @@ assert.equal(draws, 0);
   assert.equal(inn.restaurantBuildEnd-inn.t,3*hour);
   game.advance(3*hour-1,true);
   assert.equal(inn.restaurantLevel,1);
-  assert.equal(game.storePreparedDish(inn,'dev-sample-soup',1),false);
+  assert.equal(game.storePreparedDish(inn,'test-second-dish',1),false);
   game.advance(1,true);
   inn=game.load(JSON.stringify(inn));
   assert.deepEqual([inn.restaurantLevel,inn.restaurantBuildEnd,inn.preparedDishes,inn.buildNotices],
-    [2,0,{'dev-sample-fish':4},['restaurant:2']]);
-  assert.ok(game.storePreparedDish(inn,'dev-sample-soup',1));
+    [2,0,{'slime-pudding':4},['restaurant:2']]);
+  assert.ok(game.storePreparedDish(inn,'test-second-dish',1));
   assert.equal(game.startRestaurantConstruction(),false);
   assert.deepEqual([inn.gold,inn.guestWorld.items],[4000,{twig:3,pebble:3,rope:2}]);
   inn=game.load(before);
@@ -542,6 +554,7 @@ assert.equal(draws, 0);
   assert.equal(inn.restaurantBuildEnd-inn.t,5000);
   game.advance(5000,false);
   assert.equal(inn.restaurantLevel,2);
+  game.RECIPE_CATALOG.pop();
 }
 // A first meeting reveals the visitor's hometown, including after loading the save.
 {
@@ -550,10 +563,20 @@ assert.equal(draws, 0);
   game.ATLAS_PLACES.push({id:'first-visit-test',name:puru.village});
   let inn=finishedOpening(4);
   firstRoom(puru);
-  assert.ok(!inn.discovered.includes(puru.id));
+  assert.ok(!inn.discovered.includes(puru.id));assert.deepEqual(game.learnedRecipes(inn),[]);
   inn.inn=5;
   assert.ok(!game.visibleAtlasPlaces(inn).some(p=>p.name===puru.village));
   firstRoom(puru);
+  assert.equal(inn.guestWorld.items['recipe-slime-pudding'],1);
+  assert.equal(inn.recipeGiftFrom,puru.id);
+  inn=game.load(JSON.stringify(inn));
+  assert.equal(game.learnedRecipes(inn)[0].id,'slime-pudding');
+  assert.ok(game.unreadEntry(inn,'recipes','slime-pudding'));
+  const nextRank=yeoul.adventureRank;yeoul.adventureRank='E';
+  inn.recipeGiftFrom='';firstRoom(yeoul);
+  assert.ok(inn.seen[yeoul.name]);
+  assert.equal(inn.guestWorld.items['recipe-slime-pudding'],1);assert.equal(inn.recipeGiftFrom,'');
+  yeoul.adventureRank=nextRank;
   assert.ok(game.visibleAtlasPlaces(inn).some(p=>p.name===puru.village));
   inn=game.load(JSON.stringify(inn));
   assert.ok(game.visibleAtlasPlaces(inn).some(p=>p.name===puru.village));
@@ -3244,7 +3267,9 @@ game.ITEM_CATALOG.delete('leaf');
 game.givePlayerItem('leaf','나뭇잎',1);
 assert.ok(!game.unreadEntry(inventory,'items','leaf'));
 game.ITEM_CATALOG.set('leaf',leafEntry);
-game.RECIPE_CATALOG.push({id:'example'});
+game.RECIPE_CATALOG.push({id:'example',recipeItem:'recipe-example'});
+assert.ok(!game.unreadEntry(inventory,'recipes','example'));
+game.givePlayerItem('recipe-example','검사용 레시피',1);
 inventory=load(inventory);
 assert.ok(game.unreadEntry(inventory,'items','leaf')&&game.unreadEntry(inventory,'recipes','example'));
 assert.ok(game.markRead(inventory,'recipes','example')&&!game.unreadEntry(inventory,'recipes'));
