@@ -4527,7 +4527,7 @@ const WORLD={"phases":{"dawn":{"bg":"img/sky/dawn/bg.webp?h=bd87ecd8","top":"#10
 // ===== ASSET HASH START =====
 // tools/prep-assets.py 가 만든 값. 손으로 고치지 말고 도구를 다시 돌린다.
 const ASSET_HASH={"img/items/bone.webp":"229e396b","img/items/gravel.webp":"be6cafaa","img/items/leaf.webp":"2dc55012","img/items/leather.webp":"83e3d5c2","img/items/pebble.webp":"bb421cfb","img/items/rope.webp":"d5efab0c","img/items/twig.webp":"90b243ce","img/guestbook/catalog/anonymous-guest.webp":"5697e2fe","img/guestbook/catalog/bag.webp":"5ce37547","img/guestbook/catalog/chest.webp":"82af622d","img/guestbook/catalog/mushroom-soup.webp":"9d455d96","img/guestbook/catalog/oakleaf-potion.webp":"5baa3213","img/guestbook/catalog/wooden-cookbook.webp":"bd7a9b3b","img/tutorial/bag-items.webp":"c3bcd972","img/tutorial/bathing.webp":"cdc91759","img/tutorial/guest-cards.webp":"0db8839f","img/tutorial/item-sale.webp":"d454b4b7","img/tutorial/merchant-level.webp":"3f2b55f7","img/tutorial/merchant-loot.webp":"37206ff0","img/tutorial/merchant-shelf.webp":"fdba49d0","img/tutorial/merchant-visit.webp":"119f0df1","img/tutorial/return-gift.webp":"7e9337f1","img/tutorial/spring-hours.webp":"d473d2b6","img/tutorial/walking.webp":"78d61a86","img/restaurant/order-tickets/chill.webp":"48a30df4","img/restaurant/order-tickets/coin.webp":"ba502254","img/restaurant/order-tickets/cookbook.webp":"cf108762","img/restaurant/order-tickets/crate.webp":"3e7a6121","img/restaurant/order-tickets/flip.webp":"afcb85ec","img/restaurant/order-tickets/frame.webp":"18f30c34","img/restaurant/order-tickets/header.webp":"9d32e7ee","img/restaurant/order-tickets/lock.webp":"1ac7faff","img/restaurant/order-tickets/panel-wood.webp":"67f85474","img/restaurant/order-tickets/restaurant-lv1.webp":"def92d42","img/restaurant/order-tickets/restaurant-lv2-preview.webp":"98a3a91c","img/restaurant/order-tickets/shelf-frame.webp":"815c8ce7","img/restaurant/order-tickets/shelf-plate.webp":"6f8fb16c","img/restaurant/order-tickets/shelf-wood.webp":"2dc811c6","img/restaurant/order-tickets/slime-pudding.webp":"bc7a50eb","img/restaurant/order-tickets/stir.webp":"98c30fe7","img/restaurant/order-tickets/upgrade.webp":"297a80b2"};
-const BUILD='05aabbd68f65';
+const BUILD='1a2324bfeeb5';
 // ===== ASSET HASH END =====
 // Every picture and font address carries a fingerprint of the file, so a changed file is fetched
 // at once and an unchanged one stays cached. Addresses written in this file are stamped by the tool;
@@ -5162,11 +5162,10 @@ function innUpgradeContent(){
   const unlocks=nextUnlocks(next);
   const list=items=>items.length?'<ul class="plain">'+items.map(t=>'<li>'+esc(t)+'</li>').join('')+'</ul>':'';
   const action=' data-act="upgrade"'+(canUpgrade()?'':' disabled');
-  const rate=roomRate(L),nextRate=roomRate(next),blocksPerHour=60/BILLING_MINUTES;
+  const rate=roomRate(L),nextRate=roomRate(next);
   const stay=innStayLabel(L),nextStay=innStayLabel(next);
   return '<dl class="inn-details">'+(roomCap()!==roomCap(next)?'<div><dt>객실</dt><dd>'+roomCap()+'개 → <b>'+roomCap(next)+'개</b></dd></div>':'')
-   +(nextRate>rate?'<div><dt>'+BILLING_MINUTES+'분당 숙박비</dt><dd>'+rate+'골드 → <b>'+nextRate+'골드</b></dd></div>'
-     +'<div><dt>시간당 요금 상승</dt><dd>'+rate*blocksPerHour+'골드 → <b>'+nextRate*blocksPerHour+'골드</b></dd></div>':'')
+   +(nextRate>rate?'<div><dt>'+BILLING_MINUTES+'분당 숙박비</dt><dd>'+rate+'골드 → <b>'+nextRate+'골드</b></dd></div>':'')
    +(stay!==nextStay?'<div><dt>숙박 시간</dt><dd>'+stay+' → <b>'+nextStay+'</b></dd></div>':'')
    +(HEROES.length?'<div><dt>영웅 최대 레벨</dt><dd>'+heroCap()+(heroCap(next)>heroCap()?' → <b>'+heroCap(next)+'</b>':'')+'</dd></div>':'')+'</dl>'+list(unlocks)
    +'<div class="inn-bill">공사 비용 '+prices+(innBuildDuration(L)?'<span>소요 시간 '+formatElapsedTime(innBuildDuration(L))+'</span>':'')+'</div>'

@@ -1357,7 +1357,7 @@ def check_hot_spring(browser, url):
     expect(panel.locator(".inn-current")).to_contain_text("객실 2개")
     expect(panel.locator(".inn-details")).to_contain_text("2개 → 3개")
     expect(panel.locator(".inn-details > div").filter(has_text="10분당 숙박비").locator("dd")).to_have_text("6골드 → 7골드")
-    expect(panel.locator(".inn-details")).to_contain_text("36골드 → 42골드")
+    expect(panel.locator(".inn-details")).not_to_contain_text("시간당 요금")
     expect(panel.locator(".inn-current")).to_contain_text("숙박 시간 1~3시간")
     expect(panel.locator(".inn-details")).to_contain_text("1~3시간 → 1~4시간")
     panel.get_by_role("button", name="업그레이드", exact=True).tap()
