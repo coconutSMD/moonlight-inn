@@ -13,9 +13,9 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
 <!-- The first screen uses these three fonts; start them with the page instead of after the styles. -->
-<link rel="preload" href="fonts/Paperlogy-4Regular.woff2?h=fe7c7c0d" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="fonts/Paperlogy-5Medium.woff2?h=4e84be0e" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="fonts/heading.woff2?h=571adead" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/Paperlogy-4Regular.woff2?h=69e32bab" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/Paperlogy-5Medium.woff2?h=049c7b4b" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/heading.woff2?h=66a5a4a0" as="font" type="font/woff2" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Jua&display=swap" rel="stylesheet">
@@ -111,11 +111,11 @@ textarea{
 #world .grass{background-position:0 0}
 #world .grass.gust{animation:gust 2.4s steps(24,jump-none) 1}
 @keyframes gust{from{background-position-y:0}to{background-position-y:var(--gend)}}
-@font-face{font-family:SignHeading;src:url(fonts/heading.woff2?h=571adead) format('woff2');font-display:swap}
-@font-face{font-family:SignCountdown;src:url(fonts/countdown.woff2?h=81c9cf45) format('woff2');font-display:swap}
-@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-3Light.woff2?h=2f5bd02d) format('woff2');font-weight:300;font-display:swap}
-@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-4Regular.woff2?h=fe7c7c0d) format('woff2');font-weight:400;font-display:swap}
-@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-5Medium.woff2?h=4e84be0e) format('woff2');font-weight:500;font-display:swap}
+@font-face{font-family:SignHeading;src:url(fonts/heading.woff2?h=66a5a4a0) format('woff2');font-display:swap}
+@font-face{font-family:SignCountdown;src:url(fonts/countdown.woff2?h=02dc8442) format('woff2');font-display:swap}
+@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-3Light.woff2?h=23d11004) format('woff2');font-weight:300;font-display:swap}
+@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-4Regular.woff2?h=69e32bab) format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-5Medium.woff2?h=049c7b4b) format('woff2');font-weight:500;font-display:swap}
 .build-sign{
   position:absolute;left:618px;top:607px;transform:translate(-50%,-100%);width:9.5em;aspect-ratio:264/167;
   background:url(img/build-sign.webp?h=6266943f) center/contain no-repeat;image-rendering:pixelated;pointer-events:none;
@@ -207,7 +207,7 @@ textarea{
 #world .merchant-actor::after{content:"";position:absolute;left:50%;bottom:0;width:max(65%,var(--world-touch));height:max(90%,var(--world-touch));transform:translateX(-50%)}
 #world .merchant-actor[hidden]{display:none}
 #world .merchant-actor:disabled{pointer-events:none;opacity:1}
-.merchant-leaves{position:absolute;left:50%;bottom:96%;display:none;align-items:center;justify-content:center;gap:4px;width:var(--timer-width);padding:3px 4px;border:1px solid #a18461;border-radius:3px;background:#3c2b20ee;color:#ffedc8;box-shadow:0 1px 2px #31221655;transform:translateX(-50%) scale(var(--timer-scale));transform-origin:bottom center;font:500 10.5px/1.2 Paperlogy,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+.merchant-leaves{position:absolute;left:50%;bottom:96%;display:none;align-items:center;justify-content:center;gap:4px;width:var(--timer-width);min-height:44px;padding:3px 4px;border:1px solid #a18461;border-radius:3px;background:#3c2b20ee;color:#ffedc8;box-shadow:0 1px 2px #31221655;transform:translateX(-50%) scale(var(--timer-scale));transform-origin:bottom center;font:500 10.5px/1.2 Paperlogy,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
 .merchant-actor[data-compact-clock] .merchant-leaves{white-space:normal;line-height:1.05;padding:2px;text-align:center}
 .merchant-actor[data-compact-clock] .merchant-leaves svg{display:none}
 .merchant-leaves svg{width:12px;height:12px;flex:none}
@@ -1105,6 +1105,7 @@ body.page #view.reading{
 .book-reward-icon img{image-rendering:pixelated}
 .book-reward-label{min-width:0}
 .book-village{display:flex;align-items:center;min-width:0;gap:.4em;font:700 clamp(13px,1.2vw,16px)/1.4 var(--book-serif)}
+.book-village>span:last-child{white-space:nowrap}
 .book-village-seal{
   display:grid;place-items:center;flex:none;width:1.75em;height:1.75em;border:1px solid var(--mark-color);border-radius:50%;
   color:#fff3d9;background:var(--mark-color);box-shadow:inset 0 0 0 2px #eee0bc;
@@ -1188,7 +1189,7 @@ body.page #view.reading{
   .book-portrait{height:151px;min-height:0;flex:none}
   .book-page-head{padding-bottom:6px}.book-folio b{font-size:17px}
   .book-name h2{font-size:30px}.book-botanic{width:29%;bottom:8%}
-  .book-marks{top:37px;right:0;gap:8px}
+  .book-marks{top:37px;right:0;width:var(--book-tab-space);gap:8px}
   .guestbook .book-mark{flex-direction:column;justify-content:center;gap:3px;min-height:62px;padding:6px 1px 6px 5px;font-size:10px}
   .book-mark .book-icon{width:14px;height:14px}.book-mark[aria-pressed=true]{transform:translateX(4px)}
   .book-ribbon{width:17px;height:28px}
@@ -1196,6 +1197,9 @@ body.page #view.reading{
 }
 @media(max-width:350px){
   .book-left,.book-right{padding-inline:13px}.book-counter{gap:3px}
+  .book-page-head{flex-wrap:wrap;gap:4px 6px}
+  .book-folio{gap:4px;font-size:11px}
+  .book-stars{gap:2px}.book-stars .book-icon{width:14px;height:14px}
 }
 .catalog-book{width:min(980px,100%);padding-bottom:32px}
 .catalog-book .book-binding{padding-right:0}
@@ -1962,7 +1966,7 @@ body.in-guest-debut .board-site::before,body.in-guest-debut .board-site::after{a
 <div id="skip-confirm" class="inn-dialog" hidden>
   <div class="back" data-skip="cancel"></div>
   <div class="sheet" role="alertdialog" aria-modal="true" aria-labelledby="skip-confirm-title" aria-describedby="skip-confirm-copy">
-    <header><h2 id="skip-confirm-title">스킵할까요?</h2></header>
+    <header><h2 id="skip-confirm-title">장면을 건너뛸까요?</h2></header>
     <div class="system-copy"><p id="skip-confirm-copy" class="plain"></p></div>
     <footer class="system-actions"><button type="button" class="register-button" data-skip="cancel">계속 보기</button><button type="button" class="register-button primary" data-skip="ok">건너뛰기</button></footer>
   </div>
@@ -3424,9 +3428,9 @@ function formatTripReport(trip,renderLabel=text=>text,renderReport=(place,result
     const label=gold&&n===1?name:name+' '+n.toLocaleString('ko-KR')+'개';
     rewards.push(renderLabel(label,id));
   }
-  if(gold)rewards.push(renderLabel('골드 '+gold.toLocaleString('ko-KR')+'원','gold'));
+  if(gold)rewards.push(renderLabel(gold.toLocaleString('ko-KR')+'골드','gold'));
   let result;
-  if(rewards.length)result=rewards.join(', ')+(gold?'을':'를')+' 획득했다.';
+  if(rewards.length)result=rewards.join(', ')+'를 획득했다.';
   else if(trip.xp)result=renderLabel('경험치 '+trip.xp.toLocaleString('ko-KR')+'점을 획득했다.');
   else result='빈손으로 돌아왔다.';
   return renderReport(place,result);
@@ -4523,7 +4527,7 @@ const WORLD={"phases":{"dawn":{"bg":"img/sky/dawn/bg.webp?h=bd87ecd8","top":"#10
 // ===== ASSET HASH START =====
 // tools/prep-assets.py 가 만든 값. 손으로 고치지 말고 도구를 다시 돌린다.
 const ASSET_HASH={"img/items/bone.webp":"229e396b","img/items/gravel.webp":"be6cafaa","img/items/leaf.webp":"2dc55012","img/items/leather.webp":"83e3d5c2","img/items/pebble.webp":"bb421cfb","img/items/rope.webp":"d5efab0c","img/items/twig.webp":"90b243ce","img/guestbook/catalog/anonymous-guest.webp":"5697e2fe","img/guestbook/catalog/bag.webp":"5ce37547","img/guestbook/catalog/chest.webp":"82af622d","img/guestbook/catalog/mushroom-soup.webp":"9d455d96","img/guestbook/catalog/oakleaf-potion.webp":"5baa3213","img/guestbook/catalog/wooden-cookbook.webp":"bd7a9b3b","img/tutorial/bag-items.webp":"c3bcd972","img/tutorial/bathing.webp":"cdc91759","img/tutorial/guest-cards.webp":"0db8839f","img/tutorial/item-sale.webp":"d454b4b7","img/tutorial/merchant-level.webp":"3f2b55f7","img/tutorial/merchant-loot.webp":"37206ff0","img/tutorial/merchant-shelf.webp":"fdba49d0","img/tutorial/merchant-visit.webp":"119f0df1","img/tutorial/return-gift.webp":"7e9337f1","img/tutorial/spring-hours.webp":"d473d2b6","img/tutorial/walking.webp":"78d61a86","img/restaurant/order-tickets/chill.webp":"48a30df4","img/restaurant/order-tickets/coin.webp":"ba502254","img/restaurant/order-tickets/cookbook.webp":"cf108762","img/restaurant/order-tickets/crate.webp":"3e7a6121","img/restaurant/order-tickets/flip.webp":"afcb85ec","img/restaurant/order-tickets/frame.webp":"18f30c34","img/restaurant/order-tickets/header.webp":"9d32e7ee","img/restaurant/order-tickets/lock.webp":"1ac7faff","img/restaurant/order-tickets/panel-wood.webp":"67f85474","img/restaurant/order-tickets/restaurant-lv1.webp":"def92d42","img/restaurant/order-tickets/restaurant-lv2-preview.webp":"98a3a91c","img/restaurant/order-tickets/shelf-frame.webp":"815c8ce7","img/restaurant/order-tickets/shelf-plate.webp":"6f8fb16c","img/restaurant/order-tickets/shelf-wood.webp":"2dc811c6","img/restaurant/order-tickets/slime-pudding.webp":"bc7a50eb","img/restaurant/order-tickets/stir.webp":"98c30fe7","img/restaurant/order-tickets/upgrade.webp":"297a80b2"};
-const BUILD='2cd7f4a66380';
+const BUILD='05aabbd68f65';
 // ===== ASSET HASH END =====
 // Every picture and font address carries a fingerprint of the file, so a changed file is fetched
 // at once and an unchanged one stays cached. Addresses written in this file are stamped by the tool;
@@ -4911,38 +4915,43 @@ function placeCamera(animate){
   const vw=document.body.clientWidth,vh=document.body.clientHeight;
   const level=sceneInnLevel(),a=INN_ART[level]||innArtSize(level);
   const hasBoardSite=level>=2,hasSpring=level>=3,hasMerchant=level>=MERCHANT.innLevel;
+  const narrowPortrait=!openingGuest&&vw<=430&&vw<vh;
+  const hasRestaurant=level>=ANNEX_LEVEL,boardOnRight=narrowPortrait&&hasRestaurant;
   const leftExtra=hasBoardSite?(BOARD_WIDTH+BOARD_SITE_WIDTH)/2+BOARD_GAP:0;
   const bathWidth=springWidth(),rightExtra=hasSpring?SPRING_GAP+bathWidth:0;
   const top=openingGuest?0:$('#top').offsetHeight;
   const base=camScale(vw,vh,a.w,a.h,top);
   const plotWidth=a.w+leftExtra+rightExtra;
-  let s=hasBoardSite?Math.min(base*.94,camScale(vw,vh,plotWidth,a.h,top)):base;
+  let s=hasBoardSite&&!narrowPortrait?Math.min(base*.94,camScale(vw,vh,plotWidth,a.h,top)):base;
   // Keep both status rows below the turf and the inn below the top bar on short screens.
   const registerHeight=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--register-reserve'));
   const registerTop=vh-$('#tabs').offsetHeight-registerHeight;
   const availableWorld=registerTop-top-8;
   if(!openingGuest&&availableWorld>0)s=Math.min(s,availableWorld/(a.h+WORLD.soilTop-590));
-  const hasRestaurant=level>=ANNEX_LEVEL;
   const compactClock=hasMerchant&&vw<=540;
   const clockWidth=compactClock?44:MERCHANT_TIMER_WIDTH;
   W.merchant.toggleAttribute('data-compact-clock',compactClock);
   W.merchant.style.setProperty('--timer-width',clockWidth+'px');
   const inset=compactClock?4:hasMerchant?16:vw*.08;
-  const gap=hasRestaurant?Math.max(2,Math.min(MERCHANT_TAP_GAP,(vw-300)/12)):compactClock?13:MERCHANT_TAP_GAP;
+  const gap=narrowPortrait?8:hasRestaurant?Math.max(2,Math.min(MERCHANT_TAP_GAP,(vw-300)/12)):compactClock?13:MERCHANT_TAP_GAP;
   // Measure each side independently. The longer side sets the zoom, never the inn's position.
   function plotAt(scale){
     const halfInn=a.w*scale/2;
     const boardHalf=Math.max(44,BOARD_SITE_WIDTH*scale)/2;
     const merchantWidth=Math.max(clockWidth,GUEST_WALK_SIZE*scale);
     const restaurantWidth=Math.max(44,RESTAURANT_WIDTH*scale);
-    const boardDistance=halfInn+(hasMerchant?gap+boardHalf:(BOARD_GAP+BOARD_WIDTH/2)*scale);
-    const merchantDistance=boardDistance+boardHalf+gap+merchantWidth/2;
+    const springHalf=Math.max(44,bathWidth*scale)/2;
+    const springDistance=halfInn+SPRING_GAP*scale+springHalf;
+    const springEdge=springDistance+springHalf;
+    const boardDistance=boardOnRight?springEdge+gap+boardHalf:
+      halfInn+(hasMerchant?gap+boardHalf:(BOARD_GAP+BOARD_WIDTH/2)*scale);
+    const leftOfInn=boardOnRight?halfInn:boardDistance+boardHalf;
+    const merchantDistance=leftOfInn+gap+merchantWidth/2;
     const restaurantDistance=merchantDistance+merchantWidth/2+gap+restaurantWidth/2;
     const left=hasRestaurant?restaurantDistance+restaurantWidth/2:hasMerchant?merchantDistance+merchantWidth/2:
       hasBoardSite?boardDistance+boardHalf:halfInn;
-    const springHalf=Math.max(44,bathWidth*scale)/2;
-    const springDistance=halfInn+SPRING_GAP*scale+springHalf;
-    return {span:Math.max(left,hasSpring?springDistance+springHalf:halfInn),boardDistance,merchantDistance,restaurantDistance,springDistance};
+    const right=boardOnRight?boardDistance+boardHalf:hasSpring?springEdge:halfInn;
+    return {span:Math.max(left,right),boardDistance,merchantDistance,restaurantDistance,springDistance};
   }
   const limit=vw/2-inset;
   if(plotAt(s).span>limit){
@@ -4957,7 +4966,7 @@ function placeCamera(animate){
   const boardOffset=plot.boardDistance/s,springOffset=plot.springDistance/s;
   updateSites();
   if(hasBoardSite){
-    W.board.style.left=(640-boardOffset)+'px';
+    W.board.style.left=(640+(boardOnRight?boardOffset:-boardOffset))+'px';
     W.board.style.setProperty('--world-touch',(44/s)+'px');
   }
   if(hasSpring){
@@ -4973,7 +4982,12 @@ function placeCamera(animate){
     W.restaurant.style.setProperty('--world-touch',(44/s)+'px');
   }
   const entranceX=vw/2;
-  const groundY=openingGuest?0.60*vh:Math.min(0.60*vh,Math.max(top+8+a.h*s,registerTop-(WORLD.soilTop-590)*s));
+  let groundY=openingGuest?0.60*vh:Math.min(0.60*vh,Math.max(top+8+a.h*s,registerTop-(WORLD.soilTop-590)*s));
+  if(narrowPortrait){
+    const skyMargin=Math.min(72,Math.max(24,vh*.075));
+    const sceneHeight=Math.max(a.h*s,hasMerchant?44+GUEST_WALK_SIZE*s:0);
+    groundY=Math.min(groundY,top+skyMargin+sceneHeight);
+  }
   const ty=groundY-590*s;
   const tx=entranceX-640*s;
   W.doorX=640-a.w/2+(a.doorX??a.w/2);
@@ -6341,15 +6355,15 @@ const LESSON_GUIDES={
 const BOOK_GUIDE_INTRO={
   intro:'이제부터 당신은 여관 주인입니다.',
   visits:'모험가들은 각자 자신의 모험을 떠났다가 쉬러 오거나 자러 옵니다.',
-  choice:'모험가들은 자아를 가지고 있어서 스스로 모험이 끝난 뒤 여관에 들릴지 말지를 선택합니다.'
+  choice:'모험가들은 자아를 가지고 있어서 스스로 모험이 끝난 뒤 여관에 들를지 말지를 선택합니다.'
 };
 const BOOK_GUIDE_TOPICS={
   village:{title:'출신 마을',target:'.book-village',text:'모험가가 태어난 마을이에요.\n마을마다 만나는 종족이 달라요.'},
   level:{title:'캐릭터 레벨',target:'.book-level',text:'모험가는 모험을 통해 스스로 레벨을 올립니다. 레벨이 오르면 모험가는 강해져 더 높은 모험을 떠날 수도 있습니다.'},
   affinity:{title:'친밀도',target:'.book-hearts',text:'모험가와의 친밀도는 방문 횟수 또는 숨겨진 조건을 달성하면 올라갑니다.',
-    benefits:'친밀도가 올라가면 모험가는 모험에서 얻은 아이템을 주거나 숙박 하면서 다른 서비스를 이용할 확률이 올라갑니다.'},
+    benefits:'친밀도가 올라가면 모험가는 모험에서 얻은 아이템을 주거나 숙박하면서 다른 서비스를 이용할 확률이 올라갑니다.'},
   tastes:{title:'선호도',target:'.book-tastes',text:'모험가마다 선호도가 다릅니다. 선호도는 [별명]님께 돈을 더 벌 수 있는 힌트입니다.'},
-  travel:{title:'최근 행적지',target:'.book-travel',text:'최근 모험가의 행적지 입니다. 모험가가 어떤 모험을 다녀왔는지 알 수 있습니다.'}
+  travel:{title:'최근 행적지',target:'.book-travel',text:'최근 모험가의 행적지입니다. 모험가가 어떤 모험을 다녀왔는지 알 수 있습니다.'}
 };
 function guestbookGuideDue(){
   return state.inn>=2&&state.discovered.includes('dodoring')&&state.guestWorld.guestbookGuide!=='read';

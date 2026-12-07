@@ -216,6 +216,25 @@ def check(browser, url):
     page.get_by_role("button", name="도도링 상세 도감 열기").tap()
     expect(page.locator(".book-name")).to_contain_text("도도링")
     page.evaluate("document.fonts.ready")
+    page.set_viewport_size({"width": 320, "height": 568})
+    assert page.locator(".book-page-head").evaluate("""head => {
+        const label = head.querySelector('.book-village > span:last-child');
+        const range = document.createRange();
+        range.selectNodeContents(label);
+        const lines = range.getClientRects();
+        return lines.length === 1 && lines[0].right <= head.getBoundingClientRect().right;
+    }""")
+    assert page.locator(".book-marks").evaluate("""nav => {
+        const cover = nav.parentElement.querySelector('.book-cover').getBoundingClientRect();
+        return [...nav.querySelectorAll('button')].every(button => {
+            const tab = button.getBoundingClientRect();
+            return tab.left >= cover.right && tab.right <= innerWidth && tab.height >= 44;
+        });
+    }""")
+    page.get_by_role("button", name="네이처 마을 책갈피").tap()
+    expect(page.locator(".book-category")).to_have_text("네이처 마을")
+    page.get_by_role("button", name="전체 손님 책갈피").tap()
+    page.set_viewport_size({"width": 1000, "height": 750})
     assert page.locator("#view").evaluate("""view => {
         const v = view.getBoundingClientRect();
         return ['.book-name', '.book-hearts', '.book-intro'].every(selector => {
@@ -470,7 +489,7 @@ def check_puru_debut(browser, url):
     expect(page.get_by_role("region", name="바미와의 첫 만남")).to_be_visible()
     expect(scene).to_be_hidden()
     page.get_by_role("button", name="장면 건너뛰기", exact=True).tap()
-    page.get_by_role("alertdialog").get_by_role("button", name="건너뛰기", exact=True).tap()
+    page.get_by_role("alertdialog", name="장면을 건너뛸까요?").get_by_role("button", name="건너뛰기", exact=True).tap()
     page.clock.run_for(6000)
     expect(notice.get_by_role("heading", name="바미", exact=True)).to_be_visible()
     notice.get_by_role("button", name="확인").tap()
@@ -1458,7 +1477,12 @@ def check_inn_center(browser, url):
                 return box.width>0 && Math.abs(box.left+box.width/2-innerWidth/2)<0.5;
             }""")
             if level >= 4:
-                expect(page.locator('.merchant-leaves')).to_be_visible()
+                timer = page.locator('.merchant-leaves')
+                expect(timer).to_be_visible()
+                assert timer.bounding_box()["height"] >= 43.9
+            if w == 320 and level in (4, 5):
+                assert page.locator('#view').bounding_box()["y"] < 210
+                assert page.locator('#world .inn').bounding_box()["width"] >= (88 if level == 4 else 64)
             if level >= 3:
                 check_bank_on_turf(page, 1 if level == 3 else 2)
             visible=page.locator('.merchant-leaves:visible, .world-site:visible, #world .inn')
@@ -1488,12 +1512,17 @@ def check_market_targets(page):
             const left=Math.min(center-half,timer.left), right=Math.max(center+half,timer.right);
             const gap=(right+b.left)/2, innGap=(b.right+inn.left)/2;
             const action=x=>document.elementFromPoint(x,y)?.closest('[data-act]')?.dataset.act;
-            return {fits: left>=0 && right+12<=b.left && b.right+12<=inn.left && box('.hot-spring').right<=innerWidth,
+            const minGap=innerWidth<=430&&innerWidth<innerHeight?7.9:12;
+            return {fits: left>=0 && right+minGap<=b.left && b.right+minGap<=inn.left && box('.hot-spring').right<=innerWidth,
+                    departure:[timer.left+timer.width/2,timer.top+3],
                     shop:[center+half-2,y], board:[b.left+2,y], gap:[gap,y], innGap:[innGap,y], inn:[inn.left+2,y],
                     actions:[action(center+half-2),action(gap)||null,action(b.left+2),action(innGap)||null,action(inn.left+2)]};
         }""")
         assert targets["fits"] and targets["actions"] == ["merchant-shop",None,"village-board",None,"inn-panel"], (w,h,targets)
         page.touchscreen.tap(*targets["shop"])
+        expect(shop).to_be_visible()
+        shop.get_by_role("button", name="닫기", exact=True).tap()
+        page.touchscreen.tap(*targets["departure"])
         expect(shop).to_be_visible()
         shop.get_by_role("button", name="닫기", exact=True).tap()
         page.touchscreen.tap(*targets["gap"])
