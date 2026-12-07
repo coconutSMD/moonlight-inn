@@ -401,7 +401,11 @@ def prepare_hot_spring(art, check_only):
             strip = Image.new('RGBA', (320, 24 * 160))
             for frame in range(24):
                 x, y = frame % 4 * 320, frame // 4 * 160
-                strip.paste(native.crop((x, y, x + 320, y + 160)), (0, frame * 160))
+                # Keep the waterline and seats fixed. Foreshorten the front stones
+                # below row 120 so both steps fit on the strip of turf.
+                strip.paste(native.crop((x, y, x + 320, y + 120)), (0, frame * 160))
+                bank = native.crop((x, y + 120, x + 320, y + 148))
+                strip.paste(bank.resize((320, 16), Image.Resampling.NEAREST), (0, frame * 160 + 120))
             images[portrait] = strip.crop((0, 0, 320, 160))
             images[flow] = strip
     for source in [pool, *sheets]:
