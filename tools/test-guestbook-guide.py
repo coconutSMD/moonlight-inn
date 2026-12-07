@@ -68,7 +68,7 @@ def play(browser, url, width, height, level, captures):
         page.reload()
         expect(lesson).to_have_text("모험가들은 각자 자신의 모험을 떠났다가 쉬러 오거나 자러 옵니다.")
     intro.get_by_role("button", name="다음").tap()
-    expect(lesson).to_have_text("모험가들은 자아를 가지고 있어서 스스로 모험이 끝난 뒤 여관에 들릴지 말지를 선택합니다.")
+    expect(lesson).to_have_text("모험가들은 자아를 가지고 있어서 스스로 모험이 끝난 뒤 여관에 들를지 말지를 선택합니다.")
     expect(lesson).to_have_css("word-break", "break-all")
     if captures and width == 390:
         page.screenshot(path=captures / "guestbook-level2-phone-copy.png")
@@ -165,7 +165,7 @@ def play(browser, url, width, height, level, captures):
             expect(note).to_have_css("outline-color", "rgb(118, 149, 170)")
             page.keyboard.press("Enter")
             assert stored_step() == "affinity-benefits"
-            expect(copy).to_have_text("친밀도가 올라가면 모험가는 모험에서 얻은 아이템을 주거나 숙박 하면서 다른 서비스를 이용할 확률이 올라갑니다.")
+            expect(copy).to_have_text("친밀도가 올라가면 모험가는 모험에서 얻은 아이템을 주거나 숙박하면서 다른 서비스를 이용할 확률이 올라갑니다.")
             expect(spot).to_have_attribute("data-step","affinity-benefits")
             check_note(target)
             if width == 390:
@@ -183,7 +183,9 @@ def play(browser, url, width, height, level, captures):
                 }""")
             if level == 3:
                 page.reload()
-                expect(copy).to_contain_text("숙박 하면서")
+                expect(copy).to_contain_text("숙박하면서")
+        if step == "travel":
+            expect(copy).to_contain_text("최근 모험가의 행적지입니다.")
         page.get_by_role("button", name="완료" if step == "travel" else "다음", exact=True).tap()
     assert stored_step() == "read"
     page.reload()

@@ -13,9 +13,9 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
 <!-- The first screen uses these three fonts; start them with the page instead of after the styles. -->
-<link rel="preload" href="fonts/Paperlogy-4Regular.woff2?h=3826909a" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="fonts/Paperlogy-5Medium.woff2?h=a505f679" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="fonts/heading.woff2?h=f7499246" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/Paperlogy-4Regular.woff2?h=a55d9b70" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/Paperlogy-5Medium.woff2?h=ed222dd8" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/heading.woff2?h=e6cf1748" as="font" type="font/woff2" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Jua&display=swap" rel="stylesheet">
@@ -111,11 +111,11 @@ textarea{
 #world .grass{background-position:0 0}
 #world .grass.gust{animation:gust 2.4s steps(24,jump-none) 1}
 @keyframes gust{from{background-position-y:0}to{background-position-y:var(--gend)}}
-@font-face{font-family:SignHeading;src:url(fonts/heading.woff2?h=f7499246) format('woff2');font-display:swap}
-@font-face{font-family:SignCountdown;src:url(fonts/countdown.woff2?h=9e559d59) format('woff2');font-display:swap}
-@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-3Light.woff2?h=7d9cbe5e) format('woff2');font-weight:300;font-display:swap}
-@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-4Regular.woff2?h=3826909a) format('woff2');font-weight:400;font-display:swap}
-@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-5Medium.woff2?h=a505f679) format('woff2');font-weight:500;font-display:swap}
+@font-face{font-family:SignHeading;src:url(fonts/heading.woff2?h=e6cf1748) format('woff2');font-display:swap}
+@font-face{font-family:SignCountdown;src:url(fonts/countdown.woff2?h=0e992041) format('woff2');font-display:swap}
+@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-3Light.woff2?h=9dda5712) format('woff2');font-weight:300;font-display:swap}
+@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-4Regular.woff2?h=a55d9b70) format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-5Medium.woff2?h=ed222dd8) format('woff2');font-weight:500;font-display:swap}
 .build-sign{
   position:absolute;left:618px;top:607px;transform:translate(-50%,-100%);width:9.5em;aspect-ratio:264/167;
   background:url(img/build-sign.webp?h=6266943f) center/contain no-repeat;image-rendering:pixelated;pointer-events:none;
@@ -173,7 +173,8 @@ textarea{
 /* The dining frame starts at (160,80) on the 320×256 stall. The left seat is 94px over. */
 .restaurant-art .dining-motion[data-seat]{left:50%;top:31.25%;width:50%;transform:none}
 .restaurant-art .dining-motion[data-seat="dish-left"]{left:20.625%}
-.dining-motion .mood-bubble{left:55%}
+.dining-motion .guest-sprite{transform:scale(var(--guest-scale,1));transform-origin:55% 76.875%}
+.dining-motion .mood-bubble{left:55%;bottom:calc(23.125% + (var(--mood-bottom) - 23.125%) * var(--guest-scale,1))}
 .restaurant-extra-seat{display:none;position:absolute;z-index:1;left:37.8125%;top:59.375%;width:20.3125%;height:37.5%;background:var(--seat-day) center/100% 100% no-repeat;image-rendering:pixelated}
 .restaurant-extra-seat::after{content:"";position:absolute;inset:0;background:var(--seat-moon) center/100% 100% no-repeat;opacity:var(--moonlight,0)}
 .restaurant-art:has([data-seat="dish-left"]) .restaurant-extra-seat{display:block}
@@ -185,9 +186,8 @@ textarea{
 .spring-basin{display:none;position:relative;width:var(--spring-width);aspect-ratio:3/2;transform:translateY(12.5%);pointer-events:none}
 .hot-spring[data-stage="built"] .spring-basin,.hot-spring[data-stage="upgrading"] .spring-basin{display:block}
 #world .spring-basin>img{inset:0;width:100%;height:100%;filter:var(--guest-light)}
-/* In the 384×256 pool the water spans about 270px at (192,168). Display a 256px
-   guest frame at 128px and anchor its ripple line (y≈179) to that point. */
-.spring-basin .guest-service{left:50%;top:65.625%;width:calc(100% / 3);height:50%;transform:translate(-50%,-70%)}
+/* Place each scaled guest's ripple line at (192,168) in the 384×256 pool. */
+.spring-basin .guest-service{left:50%;top:65.625%;width:calc(64px * var(--guest-scale,1));height:auto;aspect-ratio:1;transform:translate(-50%,-70%)}
 /* The front step ends at row 136 of 160; align that edge with the bank floor. */
 .hot-spring[data-level="2"] .spring-basin{aspect-ratio:2;transform:translateY(15%)}
 .hot-spring[data-level="2"] .spring-basin>img{display:none}
@@ -197,7 +197,7 @@ textarea{
 }
 @keyframes spring-flow{from{background-position-y:0%}to{background-position-y:100%}}
 /* Seat ripples are at (214,192) and (426,192) in the 640×320 basin. */
-.hot-spring[data-level="2"] .guest-service{left:33.4375%;top:60%;width:20%;height:40%;transform:translate(-50%,-67.1875%)}
+.hot-spring[data-level="2"] .guest-service{left:33.4375%;top:60%;transform:translate(-50%,-67.1875%)}
 .hot-spring[data-level="2"] .guest-service[data-seat="2"]{left:66.5625%}
 .world-guest{position:absolute;width:var(--size);height:var(--size);transform:translate(-50%,var(--ground-offset,-93.75%));pointer-events:none}
 .guest-sprite{display:block;width:100%;height:100%;background-repeat:no-repeat;image-rendering:pixelated}
@@ -207,7 +207,7 @@ textarea{
 #world .merchant-actor::after{content:"";position:absolute;left:50%;bottom:0;width:max(65%,var(--world-touch));height:max(90%,var(--world-touch));transform:translateX(-50%)}
 #world .merchant-actor[hidden]{display:none}
 #world .merchant-actor:disabled{pointer-events:none;opacity:1}
-.merchant-leaves{position:absolute;left:50%;bottom:96%;display:none;align-items:center;justify-content:center;gap:4px;width:var(--timer-width);padding:3px 4px;border:1px solid #a18461;border-radius:3px;background:#3c2b20ee;color:#ffedc8;box-shadow:0 1px 2px #31221655;transform:translateX(-50%) scale(var(--timer-scale));transform-origin:bottom center;font:500 10.5px/1.2 Paperlogy,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+.merchant-leaves{position:absolute;left:50%;bottom:96%;display:none;align-items:center;justify-content:center;gap:4px;width:var(--timer-width);min-height:44px;padding:3px 4px;border:1px solid #a18461;border-radius:3px;background:#3c2b20ee;color:#ffedc8;box-shadow:0 1px 2px #31221655;transform:translateX(-50%) scale(var(--timer-scale));transform-origin:bottom center;font:500 10.5px/1.2 Paperlogy,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
 .merchant-actor[data-compact-clock] .merchant-leaves{white-space:normal;line-height:1.05;padding:2px;text-align:center}
 .merchant-actor[data-compact-clock] .merchant-leaves svg{display:none}
 .merchant-leaves svg{width:12px;height:12px;flex:none}
@@ -752,6 +752,18 @@ button.back{width:100%;height:100%}
 .inn-details b,.inn-next .plain{font-weight:500;color:#ffce7b}
 .inn-next .plain li::before{color:inherit}
 .inn-bill{display:flex;align-items:center;flex-wrap:wrap;gap:6px 14px;border-top:1px solid #684f39;margin:14px 0;padding-top:14px}
+.materials-table{width:100%;border-collapse:collapse;text-align:left;font:15px/1.35 Paperlogy,sans-serif;--material-line:#c9b38b;--material-head:#ead9ae}
+table.materials-table :is(th,td){padding:6px 8px;border-bottom:1px solid var(--material-line);text-align:left}
+table.materials-table th{background:var(--material-head);color:inherit;font-size:12px;font-weight:600}
+table.materials-table :is(th,td):last-child{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.materials-table .ingredient-name{display:flex;align-items:center;gap:7px}
+.materials-table .ingredient-name :is(img,svg){width:26px;height:24px;object-fit:contain;flex:none;image-rendering:pixelated}
+.materials-table .ok{color:var(--material-enough,#41673e)}
+.materials-table .no{color:var(--material-short,#a1392e)}
+:is(.inn-next,.board-construction) .materials-table{
+  --material-line:#684f39;--material-head:#62432d;--material-enough:#add38d;--material-short:#ffab99;color:#f2dfbc;
+}
+.inn-next .materials-table{margin-bottom:10px}
 .inn-price{display:inline-flex;gap:4px;align-items:center;color:#fff0d5}
 .inn-price svg{width:16px;height:16px}
 .inn-price img{width:16px;height:16px;object-fit:contain;image-rendering:pixelated}
@@ -1105,6 +1117,7 @@ body.page #view.reading{
 .book-reward-icon img{image-rendering:pixelated}
 .book-reward-label{min-width:0}
 .book-village{display:flex;align-items:center;min-width:0;gap:.4em;font:700 clamp(13px,1.2vw,16px)/1.4 var(--book-serif)}
+.book-village>span:last-child{white-space:nowrap}
 .book-village-seal{
   display:grid;place-items:center;flex:none;width:1.75em;height:1.75em;border:1px solid var(--mark-color);border-radius:50%;
   color:#fff3d9;background:var(--mark-color);box-shadow:inset 0 0 0 2px #eee0bc;
@@ -1188,7 +1201,7 @@ body.page #view.reading{
   .book-portrait{height:151px;min-height:0;flex:none}
   .book-page-head{padding-bottom:6px}.book-folio b{font-size:17px}
   .book-name h2{font-size:30px}.book-botanic{width:29%;bottom:8%}
-  .book-marks{top:37px;right:0;gap:8px}
+  .book-marks{top:37px;right:0;width:var(--book-tab-space);gap:8px}
   .guestbook .book-mark{flex-direction:column;justify-content:center;gap:3px;min-height:62px;padding:6px 1px 6px 5px;font-size:10px}
   .book-mark .book-icon{width:14px;height:14px}.book-mark[aria-pressed=true]{transform:translateX(4px)}
   .book-ribbon{width:17px;height:28px}
@@ -1196,6 +1209,9 @@ body.page #view.reading{
 }
 @media(max-width:350px){
   .book-left,.book-right{padding-inline:13px}.book-counter{gap:3px}
+  .book-page-head{flex-wrap:wrap;gap:4px 6px}
+  .book-folio{gap:4px;font-size:11px}
+  .book-stars{gap:2px}.book-stars .book-icon{width:14px;height:14px}
 }
 .catalog-book{width:min(980px,100%);padding-bottom:32px}
 .catalog-book .book-binding{padding-right:0}
@@ -1392,7 +1408,8 @@ body.in-guest-debut .board-site::before,body.in-guest-debut .board-site::after{a
 #skip-confirm .sheet{width:min(100%,400px)}
 #skip-confirm #skip-confirm-title{padding-block:5px;font-size:clamp(23px,3vw,28px)}
 .opening-actor{position:absolute;top:var(--actor-floor);left:var(--actor-x);
-  width:var(--actor-size);height:var(--actor-size);transform:translate(-50%,var(--ground-offset,-93.75%));
+  width:calc(var(--actor-size) * var(--guest-scale,1));height:calc(var(--actor-size) * var(--guest-scale,1));
+  transform:translate(-50%,var(--ground-offset,-93.75%));
   pointer-events:none}
 .opening-actor .guest-sprite{filter:var(--actor-light)}
 .opening-actor i{display:block;width:100%;height:100%;background-size:400% 100%;image-rendering:pixelated}
@@ -1650,7 +1667,9 @@ body.in-guest-debut .board-site::before,body.in-guest-debut .board-site::after{a
 .mk .brand {width:52px;height:52px;object-fit:contain;flex:none}
 .mk h1 {font-size:clamp(23px,2.2vw,31px); font-weight:650; letter-spacing:.015em; text-shadow:0 2px #442a19}
 .mk .sub {color:#e5cfaa; font-size:13px; border-left:1px solid #c5a47877; padding-left:13px; margin-top:7px}
-.mk .cross {margin-left:auto; align-self:center; width:44px; height:44px; background:#3e2a1cf5; border:1px solid #c0a17b; color:#fff4df; font-size:24px; flex:none}
+.mk .cross {display:inline-grid;place-items:center;flex:none;width:44px;height:44px;min-height:44px;margin-inline-start:auto;padding:0;
+  border:1px solid #c0a17b;background:#3e2a1cf5;color:#fff4df;font:24px/1 system-ui,sans-serif;text-align:center}
+.mk .cross:hover {background:#60432d}
 .mk .columns {min-height:0; display:grid; grid-template-columns:minmax(0,1fr) clamp(254px,24.5%,306px)}
 .mk .work {min-width:0; min-height:0; display:grid; grid-template-rows:auto minmax(0,1fr); background:linear-gradient(#ba96514d,#9c754155), repeating-linear-gradient(0deg,transparent 0 35px,#deb77d36 36px,#52391c33 37px,transparent 38px),#92714e; image-rendering:pixelated}
 .mk .recipes-head {padding:20px 24px 15px;color:#fff1d5}
@@ -1680,7 +1699,7 @@ body.in-guest-debut .board-site::before,body.in-guest-debut .board-site::after{a
 .mk .coin {display:inline-block!important;vertical-align:-3px;width:17px;height:17px;object-fit:contain}
 .mk .side {min-height:0;overflow:auto;display:flex;flex-direction:column;gap:9px;padding:23px 19px 15px;border-left:4px solid #6c492e;background:linear-gradient(90deg,#f7eac3,#fff2ce)}
 .mk .side h2 {display:flex;align-items:center;justify-content:space-between;gap:8px}
-.mk .level,.mk .slot-count {background:#5c3c23;color:#f9eccf; padding:4px 8px;border:1px solid #b6966d;font-size:13px}
+.mk .level {background:#5c3c23;color:#f9eccf; padding:4px 8px;border:1px solid #b6966d;font-size:13px}
 .mk .facility {display:grid;place-items:center;height:143px;margin:3px 0 4px;background:#e6cfa8;border:1px solid #bf9c6d;box-shadow:inset 0 0 0 5px #eedbbd,inset 0 0 0 6px #bf9c6d; flex:none}
 .mk .facility img {width:100%;height:139px;object-fit:contain}
 .mk .side:has(.timer) .facility {height:86px}
@@ -1704,14 +1723,20 @@ body.in-guest-debut .board-site::before,body.in-guest-debut .board-site::after{a
 .mk .timer-foot {display:flex;justify-content:space-between;font-size:12px}
 .mk .stock-head {min-height:68px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:8px 23px;background:#6a472c;color:#fff0d1;border-bottom:2px solid #d1a271}
 .mk .stock-head .btn {justify-self:start;background:#59402b;color:#fff2d7}
-.mk .stock-head .slot-count {justify-self:end}
-.mk .shelf {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-content:start;margin:14px 22px 19px;border:10px solid #8f5d39;border-image:url("img/restaurant/order-tickets/shelf-frame.webp?h=815c8ce7") 10 stretch;box-shadow:0 3px #4e321e}
-.mk .shelf-slot {position:relative;border:0;border-right:2px solid #b38458;border-bottom:11px solid #a9794f;box-shadow:inset 0 -4px #d0a576,inset 2px 0 7px #38241970;min-height:166px;display:flex;align-items:flex-end;justify-content:center;padding:6px 7px 22px;background:linear-gradient(#0001,#62332455),repeating-linear-gradient(90deg,transparent 0 32%,#4b332633 33%,transparent 34%),url("img/restaurant/order-tickets/shelf-wood.webp?h=2dc811c6"),#8a6349;image-rendering:pixelated}
-.mk .shelf-slot:hover:not(:disabled) {background-color:#ab805a;filter:brightness(1.07)}
-.mk .plate {width:min(160px,76%);height:auto;object-fit:contain;position:absolute;bottom:1px;left:50%;transform:translateX(-50%)}
-.mk .shelf-slot .dish {width:min(148px,82%);max-height:141px;position:absolute;z-index:1;bottom:8px;left:50%;transform:translate(-50%,var(--plate-offset,0%))}
-.mk .shelf-name {position:absolute;z-index:2;bottom:-9px;left:50%;transform:translateX(-50%);background:#ead0a0;white-space:nowrap;padding:0 5px;font-size:12px;font-weight:650;max-width:100%;overflow:hidden;text-overflow:ellipsis}
-.mk .amount {position:absolute;z-index:2;top:24px;left:65%;background:#573921;color:#fff4d7;border:2px solid #ebca93;border-radius:6px;padding:0 5px;font-size:13px;white-space:nowrap}
+.mk .shelf {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:14px 22px 19px;border:10px solid #8f5d39;
+  border-image:url("img/restaurant/order-tickets/shelf-frame.webp?h=815c8ce7") 10 stretch;box-shadow:0 3px #4e321e;image-rendering:pixelated}
+.mk .shelf-slot {position:relative;min-height:166px;min-width:0;container-type:inline-size;padding:0;border:0;
+  background:#6a442d url("img/restaurant/order-tickets/shelf-wood.webp?h=819897cb") center/100% 100% no-repeat}
+.mk button.shelf-slot:hover {filter:brightness(1.07)}
+.mk button.shelf-slot:focus-visible {outline-offset:-3px}
+.mk .plate, .mk .plated-dish {position:absolute;left:50%;transform:translateX(-50%)}
+.mk .plate {bottom:9%;width:min(160px,86%);height:auto}
+.mk .plated-dish {bottom:calc(9% + min(4cqi,14px));width:min(116px,72%)}
+.mk .plated-dish .dish {width:100%;height:auto;aspect-ratio:1;object-fit:contain}
+.mk .shelf-name {position:absolute;bottom:0;left:50%;transform:translateX(-50%);background:#ead0a0;white-space:nowrap;
+  padding:0 5px;font-size:12px;font-weight:650;max-width:calc(100% - 6px);overflow:hidden;text-overflow:ellipsis}
+.mk .amount {position:absolute;top:4%;right:0;background:#573921;color:#fff4d7;border:2px solid #ebca93;
+  border-radius:4px;padding:0 5px;font-size:13px;line-height:1.5;white-space:nowrap}
 .mk .veil {display:none;position:absolute;inset:0;z-index:5;border:0;max-width:none;max-height:none;width:100%;height:100%;margin:0;background:#261b13a6;padding:22px;color:inherit;overflow:auto}
 .mk .dialog {width:min(100%,862px);max-height:100%;overflow:auto;scrollbar-color:#987754 #f3e6c3;background:linear-gradient(103deg,#fbefcf,#f9ecc8 68%,#ecdbb0);box-shadow:0 4px #b99a68,0 8px 0 -2px #755334,0 16px 32px #24160ea0;position:relative;border:1px solid #e7d3a3;padding:29px 36px 24px}
 .mk .dialog.compact {width:min(100%,660px)}
@@ -1733,13 +1758,11 @@ body.in-guest-debut .board-site::before,body.in-guest-debut .board-site::after{a
 .mk dd {margin-top:2px;font-size:17px}
 .mk .ingredients {border-top:1px dashed #aa9069;margin-top:20px;padding-top:14px}
 .mk .ingredients h3,.mk .sales-content h3 {font-size:17px;font-weight:650;margin-bottom:9px}
-.mk .ingredient-name {display:flex;align-items:center;gap:7px}
 .mk table {width:100%;border-collapse:collapse;text-align:left}
 .mk th {font-size:12px;font-weight:570;color:#71573a;background:#ead9ae}
 .mk td,.mk th {border-bottom:1px solid #c9b38b;padding:8px 12px; text-align:left}
 .mk td:nth-child(n+2),.mk th:nth-child(n+2) {text-align:right;white-space:nowrap}
 .mk .short {color:#a1392e;font-weight:800}
-.mk .enough {color:#41673e;font-weight:750}
 .mk .dialog-actions {display:flex;gap:10px;align-items:center;justify-content:flex-end;margin-top:17px}
 .mk .dialog-actions .btn {min-width:108px}
 .mk .center-actions {justify-content:center}
@@ -1748,8 +1771,7 @@ body.in-guest-debut .board-site::before,body.in-guest-debut .board-site::after{a
 .mk .discard-detail img {width:80px;height:80px;object-fit:contain}
 .mk .divider {border:0;border-top:1px dashed #a68b66;margin:15px 0}
 .mk .question {text-align:center;font-size:18px}
-.mk .sales-bar {background:#5b3c25;color:#faedcd;display:flex;align-items:center;justify-content:space-between;padding:6px 20px;min-height:44px;font-size:13px}
-.mk .sales-bar button {background:none;color:inherit;border:none;font-size:22px;padding:0 5px}
+.mk .sales-bar {background:#5b3c25;color:#faedcd;display:flex;align-items:center;justify-content:space-between;padding:6px clamp(8px,1.6vw,22px);font-size:13px}
 .mk .sales-content {padding:16px 24px 19px}
 .mk .sales-content h2 {font-size:25px;font-weight:600}
 .mk .sales-content .muted {font-size:12px;color:#71573a}
@@ -1791,10 +1813,8 @@ body.in-guest-debut .board-site::before,body.in-guest-debut .board-site::after{a
   .mk .price {right:4px;bottom:5px;font-size:12px}
   .mk .price small {display:none}
   .mk .tab {padding-inline:10px}
-  .mk .shelf-slot {min-height:118px;padding-inline:2px}
-  .mk .plate {width:85%;bottom:6px}
-  .mk .shelf-slot .dish {width:95%}
-  .mk .amount {top:7px;left:62%;font-size:11px}
+  .mk .shelf-slot {min-height:118px}
+  .mk .amount {font-size:11px}
   .mk .shelf-name {font-size:10px}
   .mk .veil {position:fixed;inset:0;padding:10px;overscroll-behavior:contain}
   .mk .dialog {padding:19px 14px}
@@ -1814,8 +1834,6 @@ body.in-guest-debut .board-site::before,body.in-guest-debut .board-site::after{a
   .mk .recipe h3 {word-break:keep-all}
   .mk .filters {gap:4px}
   .mk .tab {padding-inline:7px;min-height:44px;font-size:12px}
-  .mk .shelf-slot .dish {height:102px;bottom:4px}
-  .mk .plate {bottom:2px;height:auto}
 }
 @media(prefers-reduced-motion:reduce) { .mk *, .mk *::before, .mk *::after {scroll-behavior:auto!important;transition:none!important} }
 /* The game owns the viewport and the modal. Each column scrolls independently. */
@@ -1823,7 +1841,7 @@ body.in-guest-debut .board-site::before,body.in-guest-debut .board-site::after{a
 #layer .sheet:has(.mk){width:100%;height:100%;max-width:1600px;max-height:none;background:none;padding:0;border:0;border-radius:0;box-shadow:none;overflow:hidden}
 .mk,.mk .shell{width:100%;height:100%;min-width:0;min-height:0}
 .mk{font-family:Paperlogy,sans-serif;text-align:left}
-.mk .shell{grid-template-rows:clamp(54px,11dvh,96px) minmax(0,1fr)}
+.mk .shell{grid-template-rows:clamp(60px,11dvh,96px) minmax(0,1fr)}
 .mk h2{color:inherit}
 .mk .top{justify-content:flex-start}
 .mk h1,.mk h2,.mk h3,.mk .recipe strong{font-family:SignHeading,Paperlogy,sans-serif;font-weight:400}
@@ -1836,24 +1854,23 @@ body.in-guest-debut .board-site::before,body.in-guest-debut .board-site::after{a
 .mk .btn:disabled{opacity:1}
 .mk .side-btn{justify-content:flex-start}
 .mk .side-btn span{min-width:0}
-.mk .sales-bar button{min-width:44px;min-height:44px}
 .mk .veil[hidden]{display:none}
 .mk .veil:not([hidden]){display:grid;place-items:safe center}
-.mk .ingredient-name :is(img,svg){width:28px;height:26px;object-fit:contain}
-.mk .ingredients td:last-child{color:#211810}
+.mk .facility-upgrade-lock{min-height:126px;margin-top:12px;background:#e4cda6;color:#533a27;border-color:#bda079;box-shadow:inset 0 0 0 4px #eedcbc}
+.mk .kitchen-upgrade-facts{margin:12px 0}
+.mk .kitchen-upgrade-facts>div{border-bottom:1px solid #c9b38b;padding:7px 0}
+.mk .kitchen-upgrade-facts :is(dt,dd){color:#523a26;font-size:16px;margin:0}
+.mk .kitchen-upgrade-facts b{color:#813f25;font-weight:650}
 .mk .shortage{text-align:center;margin-top:10px}
 .mk .dialog-actions .btn{display:inline-grid;place-items:center;text-align:center}
-.mk .shelf{grid-template-columns:repeat(3,minmax(0,1fr))}
-.mk .shelf-slot{overflow:hidden;align-items:center;justify-content:center;padding:8px 4px}
-.mk .shelf-slot .plated-dish{position:relative;width:min(100%,160px);display:block;aspect-ratio:1}
-.mk .shelf-slot:has(.plated-dish)>.plate{width:min(156px,78%);bottom:10px}
-.mk .plated-dish .dish{position:static;width:100%;height:100%;max-height:none;transform:none;object-fit:contain}
-.mk .plated-dish .amount{top:7%;left:auto;right:3%;line-height:1.5}
-.mk .shelf-name{bottom:0}
 .mk .stove{min-height:0;overflow:auto;display:flex;align-items:center;justify-content:safe center;flex-direction:column;gap:8px;color:#fff3d7;text-align:center;padding:12px}
 .mk .stove picture{display:grid;place-items:center;max-width:90%}
-.mk .stove img{width:min(310px,55vw);max-height:40dvh;object-fit:contain;filter:drop-shadow(0 6px 5px #38251777)}
+.mk .stove picture img{width:min(310px,55vw);max-height:40dvh;object-fit:contain;filter:drop-shadow(0 6px 5px #38251777)}
 .mk .stove h2{font-size:clamp(22px,3vw,38px)}
+.mk .cooking-result{display:grid;justify-items:center;gap:8px;width:min(100%,420px);padding:clamp(12px,2.5dvh,24px);color:#3d291a}
+.mk .cooking-result h2{font-size:clamp(21px,3vw,31px)}
+.mk .cooking-result .dish-preview{position:relative;container-type:inline-size;width:min(100%,230px);height:clamp(110px,29dvh,132px)}
+.mk .cooking-result .btn{min-width:132px;margin-top:4px}
 .mk progress{width:100%;height:12px;appearance:none;border:1px solid #b78857;border-radius:2px;background:#38281d;overflow:hidden;color:#ebb164;accent-color:#ebb164}
 .mk progress::-webkit-progress-bar{background:#38281d}
 .mk progress::-webkit-progress-value{background:linear-gradient(#edc07d,#be7f45)}
@@ -1884,7 +1901,7 @@ body.in-guest-debut .board-site::before,body.in-guest-debut .board-site::after{a
   .mk .switch .tab{padding-inline:5px}
 }
 @media(min-width:691px) and (max-height:500px){
-  .mk .shell{grid-template-rows:44px minmax(0,1fr);border-width:5px}
+  .mk .shell{border-width:5px}
   .mk .top .brand{height:38px;width:38px}
   .mk .recipes-head{padding-block:4px 8px}
   .mk .side{padding-block:9px}
@@ -1917,6 +1934,11 @@ body.in-guest-debut .board-site::before,body.in-guest-debut .board-site::after{a
   background:linear-gradient(145deg,#dec49a,#fff0cf);box-shadow:inset 0 0 0 3px #e8d2ac;
 }
 .bag-detail-art :is(img,svg){display:block;width:85%;height:85%;object-fit:contain;image-rendering:pixelated}
+.bag-book-actions{grid-column:1/-1;justify-self:center;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;width:min(100%,300px)}
+.bag-book-actions button:disabled{opacity:.55;filter:none;cursor:default}
+.bag-detail:has(.bag-book-actions) .bag-detail-heading{padding-right:0}
+.bag-book-odds{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:2px 8px;margin-top:8px;padding-top:6px;border-top:1px solid #c9ae81}
+.bag-book-odds small{font-size:13px;color:#705236}
 .bag-detail-copy{min-width:0;overflow-wrap:anywhere}
 .bag-detail-heading{display:flex;align-items:baseline;flex-wrap:wrap;gap:3px 8px;padding-right:20px}
 .inn-dialog .bag-detail h2{margin:0;color:#443021;font-size:clamp(20px,4.3vw,27px)}
@@ -1957,7 +1979,7 @@ body.in-guest-debut .board-site::before,body.in-guest-debut .board-site::after{a
 <div id="skip-confirm" class="inn-dialog" hidden>
   <div class="back" data-skip="cancel"></div>
   <div class="sheet" role="alertdialog" aria-modal="true" aria-labelledby="skip-confirm-title" aria-describedby="skip-confirm-copy">
-    <header><h2 id="skip-confirm-title">스킵할까요?</h2></header>
+    <header><h2 id="skip-confirm-title">장면을 건너뛸까요?</h2></header>
     <div class="system-copy"><p id="skip-confirm-copy" class="plain"></p></div>
     <footer class="system-actions"><button type="button" class="register-button" data-skip="cancel">계속 보기</button><button type="button" class="register-button primary" data-skip="ok">건너뛰기</button></footer>
   </div>
@@ -1989,7 +2011,7 @@ const EDITION='dev';
 const PUBLIC=EDITION==='public';
 // 공개판은 개업이 1.0이고 올릴 때마다 1.1, 1.2…로 오른다. 개발판은 공개판을 올릴 때마다 1.0으로 돌아가
 // 그 공개판과 같은 게임에서 다시 시작하고, 다음 공개판에는 개발판 1.0부터 마지막 버전까지의 내용이 들어간다.
-const PUBLIC_VERSION='1.1.1',DEV_VERSION='1.5';
+const PUBLIC_VERSION='1.1.1',DEV_VERSION='1.6';
 // 개업 이후의 저장만 공개판에서 이어 한다. 올리면 공개판 진행 기록이 한 번 모두 새로 시작된다.
 const SAVE_SEASON=1;
 const RES=['gold','food','wood','herb','ore'];
@@ -2109,7 +2131,11 @@ const GUESTS=[
   likes:['guest:dodoring','guest:yeoul'],dislikes:['guest:dor'],
   stayActivities:[...STAY_ACTIVITIES,'찻잔 옆에 솔방울을 세워 숲길을 설명하는 중','창문 너머로 들리는 새소리를 흉내 내는 중','저녁밥 냄새를 따라 부엌 앞을 서성이는 중'],
   guide:{intro:'숲에서 만난 여행자를 여관 문 앞까지 데려다주는 숲길 안내인. 문틈으로 따뜻한 밥 냄새가 새어 나오면 버서도 하룻밤 묵어 간다.',unlock:'여관 4레벨부터 찾아오는 버서를 만난다.'},
-  firstVisitWhen:s=>s.inn>=4,firstVisitUsesFacility:true,lodging:{level:4,weight:1,tier:0,food:0}}
+  firstVisitWhen:s=>s.inn>=4,firstVisitUsesFacility:true,lodging:{level:4,weight:1,tier:0,food:0}},
+ {id:'chamusae',number:11,name:'차무새',village:'애니모을',occupation:'모험가',adventureRank:'E',
+  guide:{intro:'네이처 마을 북쪽의 애니모을에서 온 모험가.',unlock:'여관 5레벨에 찾아오는 차무새를 만난다.'},
+  firstVisitWhen:s=>s.inn>=ANNEX_LEVEL,joinsQueueOnUnlock:true,firstVisitUsesFacility:true,
+  lodging:{level:5,weight:1,tier:0,food:0}}
 ];
 // Reveal boundaries use the supplied atlas's 900 × 450 layout coordinates.
 // Follow the western tree line from north to south, then close along the eastern map edge.
@@ -2132,7 +2158,9 @@ const ATLAS_PLACES=[
   {id:'inn',name:'모량여관',x:592,y:236,initial:true,
    area:'M548 229 Q552 221 559 225 Q559 218 568 218 Q573 211 579 215 Q585 204 592 211 Q601 205 605 213 Q616 209 616 219 Q626 220 620 228 Q632 235 620 241 Q626 250 615 253 Q612 263 603 257 Q595 267 588 258 Q583 263 575 257 Q564 264 560 254 Q549 259 550 249 Q541 249 545 240 Q537 234 548 229 Z'},
   {id:'nature',name:'네이처 마을',x:512,y:247,initial:true,
-   area:'M436 277 Q444 280 448 273 Q455 274 454 266 Q463 265 460 257 Q468 253 462 249 Q466 244 464 236 Q458 232 465 226 Q461 221 468 217 Q468 206 479 208 Q482 198 490 205 Q498 207 502 199 Q500 193 507 194 Q515 191 519 202 Q527 205 534 199 Q538 198 543 206 Q549 208 545 216 Q557 216 554 223 Q562 223 563 232 Q574 233 569 241 Q561 239 558 246 Q550 247 552 256 Q543 258 547 266 Q540 269 541 277 Q532 278 535 286 Q528 289 533 296 Q537 307 526 305 Q523 314 514 308 Q509 317 502 308 Q496 310 495 301 Q488 304 486 297 Q478 292 474 300 Q466 301 464 294 Q457 295 456 286 Q449 286 446 282 Q440 286 436 277 Z'}
+   area:'M436 277 Q444 280 448 273 Q455 274 454 266 Q463 265 460 257 Q468 253 462 249 Q466 244 464 236 Q458 232 465 226 Q461 221 468 217 Q468 206 479 208 Q482 198 490 205 Q498 207 502 199 Q500 193 507 194 Q515 191 519 202 Q527 205 534 199 Q538 198 543 206 Q549 208 545 216 Q557 216 554 223 Q562 223 563 232 Q574 233 569 241 Q561 239 558 246 Q550 247 552 256 Q543 258 547 266 Q540 269 541 277 Q532 278 535 286 Q528 289 533 296 Q537 307 526 305 Q523 314 514 308 Q509 317 502 308 Q496 310 495 301 Q488 304 486 297 Q478 292 474 300 Q466 301 464 294 Q457 295 456 286 Q449 286 446 282 Q440 286 436 277 Z'},
+  {id:'animoeul',name:'애니모을',x:496,y:158,
+   area:'M423 177 Q432 166 431 152 Q443 151 447 137 Q450 131 461 129 Q469 124 473 115 Q483 115 493 120 Q505 124 515 120 Q526 114 534 128 Q543 132 545 146 Q541 153 551 157 Q562 162 559 172 Q546 178 553 190 Q548 201 539 197 Q528 191 521 198 Q513 202 506 193 Q494 194 487 190 Q476 197 468 190 Q456 188 449 193 Q439 186 430 188 Z'}
 ];
 function visibleAtlasPlaces(s){
   return ATLAS_PLACES.filter(p=>p.initial||s.guestWorld.unlocks.includes('country:'+p.id)
@@ -2159,6 +2187,7 @@ const DODORING_EVOLUTION_CUES=[
 const MAX_EVOLUTION=GUEST_EVOLUTION_REQUIREMENTS.length+1;
 const MAX_GUEST_LEVEL=100;
 const GUEST_LEVEL_COSTS={F:{first:150,increase:5}};
+const GUEST_RARITIES=new Set(['일반','희귀','레어','고급','영웅','전설','유니크','레전드']);
 const TWIG={id:'twig',name:'나뭇가지'};
 const LEAF={id:'leaf',name:'나뭇잎'};
 const PEBBLE={id:'pebble',name:'돌멩이'};
@@ -2167,29 +2196,49 @@ const BONE={id:'bone',name:'뼈다귀'};
 const GRAVEL={id:'gravel',name:'자갈돌'};
 const ROPE={id:'rope',name:'밧줄'};
 const SLIME_JELLY={id:'slime-jelly',name:'슬라임 젤리',source:'E등급 모험 보상'};
-const PUDDING_RECIPE={id:'recipe-slime-pudding',name:'슬라임 푸딩 레시피',kind:'recipe'};
+const TUTORIAL_BOOK={id:'tutorial-recipe-book',name:'일반 레시피북',kind:'recipe-book',grade:'일반',
+  description:'차무새가 선물한 첫 요리책. 사용하면 조리법을 배운다.'};
+const SLIME_PUDDING={
+  id:'slime-pudding',name:'슬라임 푸딩',recipeItem:'recipe-slime-pudding',grade:'일반',category:'간식',price:200,gold:100,ms:30*60000,
+  materials:[{...SLIME_JELLY,amount:1},{...LEAF,amount:2},{...TWIG,amount:2}],
+  description:'슬라임으로 만든 푸딩. 입에서 살살 녹고 아주 부드럽다. 의외로 맛은 포도맛이다.',
+  art:'img/restaurant/order-tickets/slime-pudding.webp?h=bc7a50eb',icon:'chill'
+};
+const RECIPE_CATALOG=[SLIME_PUDDING];
 const ITEM_CATALOG=new Map([
-  {...TWIG,grade:'일반',description:'온천과 식당을 지을 때 쓰는 나뭇가지. 슬라임 푸딩을 만들 때도 두 개가 필요하다.'},
+  {...TWIG,grade:'일반',description:'여관 입구부터 모험지 곳곳에 떨어져있는 나뭇가지이다. 어딘가 많이 쓰일 것 같다.'},
   {...LEAF,grade:'일반',description:'숲길에서 모은 나뭇잎. 두 장을 모으면 슬라임 푸딩의 재료로 쓸 수 있다.'},
-  {...PEBBLE,grade:'일반',description:'온천과 식당의 공사에 쓰는 돌멩이. 온천을 처음 지을 때 두 개가 필요하다.'},
+  {...PEBBLE,grade:'일반',description:'적당한 크기의 돌멩이이다. 이걸로 맞으면 아프다.'},
   {...LEATHER,grade:'일반',description:'모험가들의 생필품을 배달하거나 여관 입구의 늑대를 쫓는 모험에서 얻는 가죽.'},
   {...BONE,grade:'일반',description:'여관 입구의 강아지를 돌보는 모험에서 얻을 수 있는 뼈다귀.'},
   {...GRAVEL,grade:'일반',description:'길에 난 구멍을 메우는 모험에서 얻을 수 있는 작은 돌.'},
   {...ROPE,grade:'일반',description:'식당을 2레벨로 올릴 때 두 개가 필요한 밧줄.'},
   {...SLIME_JELLY,grade:'일반',description:'E등급 모험에서 얻는 젤리. 슬라임 푸딩 한 개를 만들 때 하나가 필요하다.'},
-  {...PUDDING_RECIPE,description:'첫 E등급 손님에게 받는 요리책. 가방에 보관하면 식당에서 슬라임 푸딩을 만들 수 있다.'}
+  TUTORIAL_BOOK,
+  ...[...GUEST_RARITIES].map(grade=>({
+    id:'recipe-book:'+grade,name:grade+' 레시피북',kind:'recipe-book',grade,
+    description:'같은 등급의 레시피 중 아직 배우지 않은 조리법 하나를 얻는다.'
+  })),
+  ...RECIPE_CATALOG.map(recipe=>({
+    id:recipe.recipeItem,name:recipe.name+' 레시피',kind:'recipe',grade:recipe.grade,
+    description:recipe.name+' 조리법이 적혀 있다. 식당에서 이 요리를 만들 수 있다.'
+  }))
 ].map(item=>[item.id,item]));
-const RECIPE_CATALOG=[{
-  id:'slime-pudding',name:'슬라임 푸딩',recipeItem:PUDDING_RECIPE.id,category:'간식',price:200,gold:100,ms:30*60000,
-  materials:[{...SLIME_JELLY,amount:1},{...LEAF,amount:2},{...TWIG,amount:2}],
-  description:'슬라임으로 만든 푸딩. 입에서 살살 녹고 아주 부드럽다. 의외로 맛은 포도맛이다.',
-  art:'img/restaurant/order-tickets/slime-pudding.webp?h=bc7a50eb',icon:'chill'
-}];
 const PORTIONS_PER_PLATE=999;
 function ownsRecipe(s,recipe){return countOf(s.guestWorld.items[recipe.recipeItem])>0;}
 function learnedRecipes(s){return RECIPE_CATALOG.filter(recipe=>ownsRecipe(s,recipe));}
+function recipeBookChoices(s,book){
+  const recipes=book.id===TUTORIAL_BOOK.id?[SLIME_PUDDING]:RECIPE_CATALOG;
+  return recipes.filter(recipe=>recipe.grade===book.grade&&!ownsRecipe(s,recipe));
+}
 // 업데이트 뉴스는 최신 기사가 맨 위. 공개판은 최근 세 개만 남기고 오래된 기사는 지운다.
 const DEV_NEWS=[
+  {v:'1.6',id:'dev-p1.1.1-v1.6',title:'조리 완료 화면과 여관 관리',body:[
+    '조리가 끝나면 접시 위에 요리와 완성 수량이 표시돼요. 완성하기를 누르면 보유 요리에 담겨 판매할 수 있어요.',
+    '숙박과 시설을 이용하는 손님은 같은 정원을 써요. 시설과 캐릭터 크기도 조정했어요.',
+    '업그레이드 창에 보유 재료와 필요 수량을 함께 표시해요. 식당 2레벨은 여관 7레벨에서 열려요.',
+    '차무새가 첫 방문에 요리 레시피북과 재료를 선물해요. 차무새를 만나면 지도에 애니모을이 열려요.',
+    '도감과 보유 요리 선반, 좁은 화면에서 보이는 버튼과 글자를 다듬었어요.']},
   {v:'1.5',id:'dev-p1.1.1-v1.5',title:'가방 속 아이템과 식당 레시피',body:[
     '가방에서 아이템을 누르면 큰 그림과 이름, 등급, 설명을 볼 수 있어요. 수량은 각 칸 오른쪽 위에 표시돼요.',
     '식당 주문표에는 모은 레시피가 표시돼요. 첫 메뉴는 슬라임 푸딩이고, 레시피는 앞으로 등장할 첫 E등급 손님이 선물해요.',
@@ -2406,7 +2455,7 @@ const RESTAURANT_LEVELS={
   1:{inn:ANNEX_LEVEL,gold:2000,ms:2*60*60000,materials:[{...TWIG,amount:3},{...PEBBLE,amount:2}]},
   2:{inn:7,gold:4000,ms:4*60*60000,materials:[{...TWIG,amount:3},{...PEBBLE,amount:3},{...ROPE,amount:2}]}
 };
-const GUEST_VISIT_RANK_WEIGHTS={F:1};
+const GUEST_VISIT_RANK_WEIGHTS={F:1,E:1};
 const MAX_VISIT_MISSES=20;
 // Relative service weights and service duration. The room has its own fixed clock.
 const GUEST_PREFERENCES={like:1.5,dislike:0.5,neutral:1};
@@ -2425,7 +2474,6 @@ const LEGACY_F_REWARDS={
   유니크:{xp:700,itemRanges:{일반:[3,5],희귀:[1,2]}},
   레전드:{xp:1000,itemRanges:{일반:[4,6],희귀:[1,3],레어:[0,1]}}
 };
-const GUEST_RARITIES=new Set(['일반','희귀','레어','고급','영웅','전설','유니크','레전드']);
 // Conditional weights in basis points, in GUEST_RARITIES order.
 const GIFT_GRADE_WEIGHTS={
   2:[5000,3500,1000,300,170,20,9,1],
@@ -2867,8 +2915,9 @@ function guestWorldFrom(saved){
     readNews:typeof saved?.readNews==='string'?saved.readNews:''};
 }
 function hasMetGuest(s,guest){return s.guestWorld.introduced.includes(guest.id)&&s.discovered.includes(guest.id);}
-function occupiesRoom(stay){return stay.kind!=='service';}
-function occupiedRooms(s=state){return s.guests.filter(occupiesRoom).length;}
+function isLodgingStay(stay){return stay.kind!=='service';}
+function lodgingGuestCount(s=state){return s.guests.filter(isLodgingStay).length;}
+function occupiedRooms(s=state){return s.guests.length;}
 function serviceHasSeat(s,service){
   const capacity=typeof service.capacity==='function'?service.capacity(s):service.capacity;
   return s.guests.filter(stay=>stay.left>0&&stay.service?.id===service.id).length<countOf(capacity);
@@ -2931,10 +2980,13 @@ function startCooking(id){
   state.cookingEnd=state.t+workDuration(recipe.ms);
   return true;
 }
-function finishCooking(s){
-  const id=s.cookingRecipe;
-  s.cookingEnd=0;s.cookingRecipe='';
-  storePreparedDish(s,id,1);
+function collectCookedDish(id){
+  if(!id||id!==state.cookingRecipe||state.cookingEnd)return false;
+  // The finished dish still reserves its portion until it goes on the shelf.
+  state.cookingRecipe='';
+  if(storePreparedDish(state,id,1))return true;
+  state.cookingRecipe=id;
+  return false;
 }
 function storePreparedDish(s,id,quantity){
   const added=Math.min(countOf(quantity),dishSpaceLeft(s,id));
@@ -3143,10 +3195,11 @@ function guestAffinityEvent(guest,hearts){
   if(event&&(event.cues?.length||event.title||event.line||event.mood||event.item?.id||event.companion||event.staffRequest))return event;
 }
 function recordGuestVisit(guest){
-  if(guest.adventureRank==='E'&&!state.guestWorld.items[PUDDING_RECIPE.id]){
-    givePlayerItem(PUDDING_RECIPE.id,PUDDING_RECIPE.name,1);
+  if(guest.id==='chamusae'&&!state.seen[guest.name]){
+    givePlayerItem(TUTORIAL_BOOK.id,TUTORIAL_BOOK.name,1,TUTORIAL_BOOK.grade);
+    for(const item of SLIME_PUDDING.materials)givePlayerItem(item.id,item.name,item.amount);
     state.recipeGiftFrom=guest.id;
-    log(guest.name+'의 선물 · '+PUDDING_RECIPE.name,'info',true);
+    log(guest.name+'의 첫 방문 · 일반 레시피북과 슬라임 푸딩 재료를 받았다.','info',true);
   }
   // A newly authored scene also reaches players who passed its milestone in an older version.
   const previous=countOf(state.seen[guest.name]),known=state.guestJournals[guest.id].known;
@@ -3211,6 +3264,17 @@ function givePlayerItem(id,name,amount,grade){
   if(name)world.itemNames[id]=name;
   if(GUEST_RARITIES.has(grade))world.itemGrades[id]=grade;
   if(id===GUEST_AFFINITY.finalItemId)for(const guest of GUESTS)updateGuestGrowth(state,guest);
+}
+function readRecipeBook(id){
+  const book=ITEM_CATALOG.get(id);
+  if(book?.kind!=='recipe-book'||!countOf(state.guestWorld.items[id]))return null;
+  const choices=recipeBookChoices(state,book);
+  if(!choices.length)return null;
+  const recipe=choices.length===1?choices[0]:pick(choices);
+  const item=ITEM_CATALOG.get(recipe.recipeItem);
+  payGoldAndMaterials({gold:0,materials:[{id,amount:1}]});
+  givePlayerItem(item.id,item.name,1,item.grade);
+  return recipe;
 }
 function completeAffinityEvent(guest,hearts){
   const notice=state.affinityNotices.find(n=>n.guestId===guest.id&&n.hearts===hearts&&state.seen[guest.name]>n.afterVisit);
@@ -3387,9 +3451,9 @@ function formatTripReport(trip,renderLabel=text=>text,renderReport=(place,result
     const label=gold&&n===1?name:name+' '+n.toLocaleString('ko-KR')+'개';
     rewards.push(renderLabel(label,id));
   }
-  if(gold)rewards.push(renderLabel('골드 '+gold.toLocaleString('ko-KR')+'원','gold'));
+  if(gold)rewards.push(renderLabel(gold.toLocaleString('ko-KR')+'골드','gold'));
   let result;
-  if(rewards.length)result=rewards.join(', ')+(gold?'을':'를')+' 획득했다.';
+  if(rewards.length)result=rewards.join(', ')+'를 획득했다.';
   else if(trip.xp)result=renderLabel('경험치 '+trip.xp.toLocaleString('ko-KR')+'점을 획득했다.');
   else result='빈손으로 돌아왔다.';
   return renderReport(place,result);
@@ -3479,7 +3543,7 @@ function checkIn(guest,service=LODGING_SERVICE,firstVisit=false,walks){
   const lodging=service===LODGING_SERVICE;
   const waiting=state.guestWorld.waiting.find(entry=>entry.id===guest.id);
   if(waiting&&waiting.kind!==(lodging?'room':'service'))return false;
-  if(lodging?occupiedRooms()>=roomCap():!availableServices(state,guest).includes(service))return false;
+  if(occupiedRooms()>=roomCap()||(!lodging&&!availableServices(state,guest).includes(service)))return false;
   let total=0;
   if(lodging){
     if(guest.id==='dodoring'&&state.dodoringLetter===''){
@@ -3588,7 +3652,7 @@ function spawnGuest(walks,scheduled=true){
     }
     if(entry){
       if(!debut&&(!canVisit(state,guest)||state.guestJournals[guest.id].trip?.leftMs!==0))continue;
-      const options=entry.kind==='room'?(roomFree?[LODGING_SERVICE]:[])
+      const options=!roomFree?[]:entry.kind==='room'?[LODGING_SERVICE]
         :availableServices(state,guest).filter(s=>!debut||!guest.firstVisitService||s.id===guest.firstVisitService);
       if(!options.length){
         if(scheduled)entry.awaitingSeat=true;
@@ -3637,7 +3701,7 @@ function visitBill(stay){
   const elapsed=stay.total-stay.left;
   const services=dining+countOf(stay.serviceFees)+timedServiceFee(stay.service,elapsed);
   let room=0;
-  if(occupiesRoom(stay)||stay.usedRoom===true){
+  if(isLodgingStay(stay)||stay.usedRoom===true){
     // Bookings from before timed rates keep their original flat charge.
     room=stay.roomRate!==undefined?timedFee(elapsed,stay.roomRate)
       :Math.round(countOf(stay.pay)*tipMult()*(state.food>=stay.food?1:0.5));
@@ -3693,7 +3757,7 @@ function dishSalesReport(s,days,now=Date.now()){
   return report;
 }
 function serve(g,at=Date.now()){
-  const usedRoom=occupiesRoom(g)||g.usedRoom===true;
+  const usedRoom=isLodgingStay(g)||g.usedRoom===true;
   const fees=visitBill(g).total;
   if(usedRoom)state.food=Math.max(0,state.food-g.food);
   state.stats.guests++;
@@ -3922,7 +3986,7 @@ function finishDueWork(s,now){
   due.sort((a,b)=>s[a[1]]-s[b[1]]);
   for(const [job,field] of due){
     delete s.quickWorkBase[field];
-    if(job==='cooking')finishCooking(s);
+    if(job==='cooking')s.cookingEnd=0;
     else finishBuilding(s,job);
   }
 }
@@ -4066,9 +4130,9 @@ function restoreStays(s){
     const reservation=stay.service;
     const hasReservation=typeof reservation?.id==='string'&&reservation.id.length>0&&Number.isFinite(reservation.until);
     const serviceOnly=stay.kind==='service';
-    // Existing reservations and their bills survive later changes to the service catalogue.
+    // Keep admitted service guests until they finish, even if an older save exceeds the shared cap.
     const betweenServices=serviceOnly&&!hasReservation&&stay.left===0&&typeof stay.wantsService==='boolean';
-    if(serviceOnly?(!hasReservation&&!betweenServices):occupiedRooms(s)>=savedRoomLimit)continue;
+    if(serviceOnly?(!hasReservation&&!betweenServices):lodgingGuestCount(s)>=savedRoomLimit)continue;
     const firstRoom=!serviceOnly&&guest.id==='dodoring'&&s.dodoringLetter==='staying';
     let total=stay.total;
     if(firstRoom)total=DODORING_FIRST_STAY_MS;
@@ -4150,7 +4214,7 @@ function normalize(s){
   const oldOpeningComplete=!Object.hasOwn(s.guestWorld||{},'introduced')&&s.discovered.includes('dodoring')&&
     (s.openingCue===''||(s.openingCue==null&&s.seen?.['도도링']>0));
   s.guestWorld=guestWorldFrom(s.guestWorld);
-  if(!s.guestWorld.items[PUDDING_RECIPE.id]||!GUESTS.some(g=>g.id===s.recipeGiftFrom&&g.adventureRank==='E'))s.recipeGiftFrom='';
+  if(s.recipeGiftFrom!=='chamusae'||!s.guestWorld.introduced.includes('chamusae'))s.recipeGiftFrom='';
   if(!s.guestWorld.preferenceGuide&&GUESTS.some(g=>s.guestJournals[g.id].known.some(key=>definedPreference(g,key)!=='neutral'))){
     s.guestWorld.preferenceGuide='discovery';
   }
@@ -4175,7 +4239,8 @@ function normalize(s){
   s.cookingRecipe='';
   s.preparedDishes={};
   for(const [id,quantity] of Object.entries(savedDishes||{}))storePreparedDish(s,id,quantity);
-  if(recipe&&dishSpaceLeft(s,recipe.id)>0&&Number.isFinite(s.cookingEnd)&&s.cookingEnd>0){
+  // A recipe with no running timer is complete and waiting to be collected.
+  if(recipe&&dishSpaceLeft(s,recipe.id)>0&&Number.isFinite(s.cookingEnd)&&s.cookingEnd>=0){
     s.cookingRecipe=recipe.id;
     s.cookingEnd=Math.min(s.cookingEnd,s.t+workDuration(recipe.ms,s));
   }else s.cookingEnd=0;
@@ -4481,12 +4546,12 @@ function rememberRelease(){
 }
 // ===== WORLD DATA START =====
 // tools/prep-art.py 가 만든 값. 손으로 고치지 말고 도구를 다시 돌린다.
-const WORLD={"phases":{"dawn":{"bg":"img/sky/dawn/bg.webp?h=bd87ecd8","top":"#10172e","moon":{"src":"img/sky/dawn/moon.webp?h=33686ccb","w":96,"h":96},"stars":[{"src":"img/sky/dawn/star-1.webp?h=b79f9617","x":167,"y":169,"w":12,"h":12},{"src":"img/sky/dawn/star-2.webp?h=16dafc7c","x":276,"y":356,"w":12,"h":12},{"src":"img/sky/dawn/star-3.webp?h=16dafc7c","x":526,"y":185,"w":12,"h":12},{"src":"img/sky/dawn/star-4.webp?h=c5168399","x":730,"y":112,"w":12,"h":12},{"src":"img/sky/dawn/star-5.webp?h=71619cba","x":995,"y":199,"w":12,"h":12},{"src":"img/sky/dawn/star-6.webp?h=71619cba","x":1104,"y":324,"w":12,"h":12},{"src":"img/sky/dawn/star-7.webp?h=13ce5b4c","x":416,"y":450,"w":12,"h":12},{"src":"img/sky/dawn/star-8.webp?h=3fcc593c","x":1229,"y":246,"w":12,"h":12},{"src":"img/sky/dawn/star-9.webp?h=314dbc46","x":599,"y":379,"w":12,"h":12},{"src":"img/sky/dawn/star-10.webp?h=ab0cac79","x":850,"y":214,"w":12,"h":12},{"src":"img/sky/dawn/star-11.webp?h=71619cba","x":438,"y":128,"w":12,"h":12},{"src":"img/sky/dawn/star-12.webp?h=71619cba","x":90,"y":315,"w":12,"h":12},{"src":"img/sky/dawn/star-13.webp?h=30349fd4","x":896,"y":450,"w":12,"h":12},{"src":"img/sky/dawn/star-14.webp?h=16dafc7c","x":712,"y":293,"w":12,"h":12},{"src":"img/sky/dawn/star-15.webp?h=71619cba","x":1147,"y":120,"w":12,"h":12}],"clouds":[{"src":"img/sky/dawn/cloud-1.webp?h=75b9e77f","x":74,"y":286,"w":352,"h":48},{"src":"img/sky/dawn/cloud-2.webp?h=b701f431","x":871,"y":483,"w":352,"h":48},{"src":"img/sky/dawn/cloud-3.webp?h=23bdf67b","x":48,"y":509,"w":352,"h":48},{"src":"img/sky/dawn/cloud-4.webp?h=40c81a0d","x":337,"y":543,"w":352,"h":48}],"cloudOp":1},"daybreak":{"bg":"img/sky/daybreak/bg.webp?h=445e27c5","top":"#64799f","glow":{"src":"img/sky/daybreak/glow.webp?h=653dcc90","op":1},"sun":{"src":"img/sky/daybreak/sun.webp?h=19b24a57","w":96,"h":96},"stars":[],"clouds":[{"src":"img/sky/daybreak/cloud-1.webp?h=5f51109b","x":73,"y":152,"w":384,"h":64},{"src":"img/sky/daybreak/cloud-2.webp?h=68c750dc","x":742,"y":196,"w":384,"h":64},{"src":"img/sky/daybreak/cloud-3.webp?h=6f80fc4a","x":33,"y":501,"w":384,"h":64},{"src":"img/sky/daybreak/cloud-4.webp?h=2b892d21","x":136,"y":523,"w":384,"h":64},{"src":"img/sky/daybreak/cloud-5.webp?h=53b0aed1","x":741,"y":466,"w":384,"h":64},{"src":"img/sky/daybreak/cloud-6.webp?h=e8dc5177","x":991,"y":493,"w":384,"h":64}],"cloudOp":1},"morning":{"bg":"img/sky/morning/bg.webp?h=190a179c","top":"#67a9d1","glow":{"src":"img/sky/morning/glow.webp?h=4a68e90e","op":1},"sun":{"src":"img/sky/morning/sun.webp?h=f83dc7ae","w":96,"h":96},"stars":[],"clouds":[{"src":"img/sky/morning/cloud-1.webp?h=4c82307e","x":91,"y":80,"w":384,"h":96},{"src":"img/sky/morning/cloud-2.webp?h=04089ad9","x":-37,"y":391,"w":384,"h":96},{"src":"img/sky/morning/cloud-3.webp?h=bca56c92","x":688,"y":161,"w":384,"h":96},{"src":"img/sky/morning/cloud-4.webp?h=d0a42bde","x":939,"y":317,"w":384,"h":96},{"src":"img/sky/morning/cloud-5.webp?h=94240e3e","x":425,"y":456,"w":384,"h":96}],"cloudOp":1},"noon":{"bg":"img/sky/noon/bg.webp?h=11c05dc3","top":"#397fb7","glow":{"src":"img/sky/noon/glow.webp?h=2e95a898","op":1},"sun":{"src":"img/sky/noon/sun.webp?h=05852644","w":96,"h":96},"stars":[],"clouds":[{"src":"img/sky/noon/cloud-1.webp?h=53b3dbce","x":6,"y":207,"w":384,"h":160},{"src":"img/sky/noon/cloud-2.webp?h=c76dc39b","x":92,"y":295,"w":384,"h":96},{"src":"img/sky/noon/cloud-3.webp?h=44a68a7a","x":377,"y":55,"w":384,"h":96},{"src":"img/sky/noon/cloud-4.webp?h=81712edb","x":866,"y":298,"w":384,"h":136},{"src":"img/sky/noon/cloud-5.webp?h=184b16c7","x":669,"y":448,"w":384,"h":96}],"cloudOp":1},"sunset":{"bg":"img/sky/sunset/bg.webp?h=276aa40d","top":"#534e87","glow":{"src":"img/sky/sunset/glow.webp?h=3e9de4c0","op":1},"afterglow":{"src":"img/sky/sunset/afterglow.webp?h=f11c8ca4","op":1},"sun":{"src":"img/sky/sunset/sun.webp?h=5d36d14f","w":96,"h":96},"stars":[],"clouds":[{"src":"img/sky/sunset/cloud-1.webp?h=5f814d24","x":72,"y":107,"w":384,"h":96},{"src":"img/sky/sunset/cloud-2.webp?h=db51b742","x":15,"y":264,"w":496,"h":96},{"src":"img/sky/sunset/cloud-3.webp?h=9563e048","x":257,"y":326,"w":384,"h":96},{"src":"img/sky/sunset/cloud-4.webp?h=5a1ac654","x":778,"y":146,"w":384,"h":96},{"src":"img/sky/sunset/cloud-5.webp?h=fbf2d5fc","x":803,"y":483,"w":384,"h":96},{"src":"img/sky/sunset/cloud-6.webp?h=a6df6718","x":102,"y":507,"w":384,"h":96}],"cloudOp":1},"evening":{"bg":"img/sky/evening/bg.webp?h=e5421cdc","top":"#28294e","glow":{"src":"img/sky/evening/glow.webp?h=5f432658","op":1},"moon":{"src":"img/sky/evening/moon.webp?h=6770582c","w":96,"h":96},"stars":[{"src":"img/sky/evening/star-1.webp?h=db17f3c5","x":167,"y":169,"w":12,"h":12},{"src":"img/sky/evening/star-2.webp?h=b99a4034","x":276,"y":356,"w":12,"h":12},{"src":"img/sky/evening/star-3.webp?h=b99a4034","x":526,"y":185,"w":12,"h":12},{"src":"img/sky/evening/star-4.webp?h=b6308dbb","x":730,"y":112,"w":12,"h":12},{"src":"img/sky/evening/star-5.webp?h=b99a4034","x":995,"y":199,"w":12,"h":12},{"src":"img/sky/evening/star-6.webp?h=b99a4034","x":1104,"y":324,"w":12,"h":12},{"src":"img/sky/evening/star-7.webp?h=1938aedb","x":416,"y":450,"w":12,"h":12}],"clouds":[{"src":"img/sky/evening/cloud-1.webp?h=092f1bcd","x":21,"y":241,"w":384,"h":96},{"src":"img/sky/evening/cloud-2.webp?h=cb7532f7","x":777,"y":340,"w":384,"h":96},{"src":"img/sky/evening/cloud-3.webp?h=53439fea","x":76,"y":456,"w":384,"h":96},{"src":"img/sky/evening/cloud-4.webp?h=3dcaaade","x":937,"y":484,"w":384,"h":96}],"cloudOp":1},"night":{"bg":"img/sky/night/bg.webp?h=df86f9fe","top":"#0b0d2d","glow":{"src":"img/sky/night/glow.webp?h=6c19eca8","op":0.35},"moonGlow":{"src":"img/sky/night/moonglow.webp?h=558ba164","w":192,"h":192,"op":0.6},"moon":{"src":"img/sky/night/moon.webp?h=242c6a34","w":96,"h":96},"stars":[{"src":"img/sky/night/star-1.webp?h=61f2ff05","x":115,"y":157,"w":12,"h":12},{"src":"img/sky/night/star-2.webp?h=5e50db12","x":502,"y":318,"w":12,"h":12},{"src":"img/sky/night/star-3.webp?h=43dd2cea","x":799,"y":103,"w":12,"h":12},{"src":"img/sky/night/star-4.webp?h=2e10b662","x":1047,"y":172,"w":12,"h":12},{"src":"img/sky/night/star-5.webp?h=bd37d696","x":1197,"y":325,"w":12,"h":12}],"clouds":[{"src":"img/sky/night/cloud-1.webp?h=aabccb41","x":21,"y":241,"w":384,"h":96},{"src":"img/sky/night/cloud-2.webp?h=01644ab2","x":777,"y":340,"w":384,"h":96},{"src":"img/sky/night/cloud-3.webp?h=0ef1c067","x":76,"y":456,"w":384,"h":96},{"src":"img/sky/night/cloud-4.webp?h=15754011","x":937,"y":484,"w":384,"h":96}],"cloudOp":0.15}},"groundOffset":10,"groundBottom":"#413026","soilTop":622,"grass":{"src":"img/grass-sheet.webp?h=7206e22e","y":420,"h":154,"frames":24},"tent":{"day":"img/tent-day.webp?h=acbc801b","moon":"img/tent-moon.webp?h=ec4fe768","frames":12,"w":320,"h":256},"tent2":{"frames":12,"w":320,"h":256,"empty":{"day":"img/tent-2-empty-day.webp?h=ae5b3ac2","moon":"img/tent-2-empty-moon.webp?h=5b5ff0ea"},"occupied":{"day":"img/tent-2-occupied-day.webp?h=9f96f669","moon":"img/tent-2-occupied-moon.webp?h=2d5655f2"}},"guests":{"dodoring":{"walk":{"w":256,"h":256,"columns":4,"frames":12,"left":"img/guests/dodoring/walk-left.webp?h=0f18b757","right":"img/guests/dodoring/walk-right.webp?h=40e340b3"},"sideWalk":{"w":256,"h":256,"columns":4,"frames":12,"left":"img/guests/dodoring/side-left.webp?h=7cf2c925","right":"img/guests/dodoring/side-right.webp?h=b7f95a96"},"idle":{"w":256,"h":256,"columns":4,"frames":12,"src":"img/guests/dodoring/idle.webp?h=169b4be7"},"blink":{"w":256,"h":256,"columns":4,"frames":4,"src":"img/guests/dodoring/blink.webp?h=cd99a427"},"arrive":{"w":256,"h":256,"columns":3,"frames":6,"left":"img/guests/dodoring/arrive-left.webp?h=c6b3d4a7","right":"img/guests/dodoring/arrive-right.webp?h=5e91f437"},"depart":{"w":256,"h":256,"columns":3,"frames":6,"left":"img/guests/dodoring/depart-left.webp?h=bc5dfc92","right":"img/guests/dodoring/depart-right.webp?h=52a0a09e"},"front":{"w":256,"h":256,"columns":1,"frames":1,"src":"img/guests/dodoring/front.webp?h=98821f54"}},"bami":{"front":{"w":256,"h":256,"columns":1,"frames":1,"src":"img/guests/bami/front.webp?h=cd958a34"},"idle":{"w":256,"h":256,"columns":4,"frames":12,"src":"img/guests/bami/idle.webp?h=e146434d"},"blink":{"w":256,"h":256,"columns":4,"frames":4,"src":"img/guests/bami/blink.webp?h=0737f70d"},"walk":{"w":256,"h":256,"columns":4,"frames":12,"left":"img/guests/bami/walk-left.webp?h=0f3bddef","right":"img/guests/bami/walk-right.webp?h=ba365e4c"},"sideWalk":{"w":256,"h":256,"columns":4,"frames":12,"left":"img/guests/bami/side-left.webp?h=f7f1d142","right":"img/guests/bami/side-right.webp?h=cc8a649d"},"arrive":{"w":256,"h":256,"columns":3,"frames":6,"left":"img/guests/bami/arrive-left.webp?h=09cc5867","right":"img/guests/bami/arrive-right.webp?h=223ba2b3"},"depart":{"w":256,"h":256,"columns":3,"frames":6,"left":"img/guests/bami/depart-left.webp?h=98f9d0c2","right":"img/guests/bami/depart-right.webp?h=57106a02"}},"haeba":{"front":{"w":256,"h":256,"columns":1,"frames":1,"src":"img/guests/haeba/front.webp?h=f56b09be"},"idle":{"w":256,"h":256,"columns":4,"frames":12,"src":"img/guests/haeba/idle.webp?h=35eab986"},"blink":{"w":256,"h":256,"columns":4,"frames":4,"src":"img/guests/haeba/blink.webp?h=99256a5e"},"walk":{"w":256,"h":256,"columns":4,"frames":12,"left":"img/guests/haeba/walk-left.webp?h=b2e75d03","right":"img/guests/haeba/walk-right.webp?h=48581c99"},"sideWalk":{"w":256,"h":256,"columns":4,"frames":12,"left":"img/guests/haeba/side-left.webp?h=5d6b423e","right":"img/guests/haeba/side-right.webp?h=590c4624"},"arrive":{"w":256,"h":256,"columns":3,"frames":6,"left":"img/guests/haeba/arrive-left.webp?h=65ef0ed3","right":"img/guests/haeba/arrive-right.webp?h=b532286e"},"depart":{"w":256,"h":256,"columns":3,"frames":6,"left":"img/guests/haeba/depart-left.webp?h=f7df45bd","right":"img/guests/haeba/depart-right.webp?h=1c3e481f"}},"puru":{"front":{"w":256,"h":256,"columns":1,"frames":1,"src":"img/guests/puru/front.webp?h=06bc34dd"},"idle":{"w":256,"h":256,"columns":4,"frames":12,"src":"img/guests/puru/idle.webp?h=e64aa25b"},"blink":{"w":256,"h":256,"columns":4,"frames":4,"src":"img/guests/puru/blink.webp?h=87d0e2d9"},"walk":{"w":256,"h":256,"columns":4,"frames":12,"left":"img/guests/puru/walk-left.webp?h=58d0f25e","right":"img/guests/puru/walk-right.webp?h=38ee5e0d"},"sideWalk":{"w":256,"h":256,"columns":4,"frames":12,"left":"img/guests/puru/side-left.webp?h=60de9dc4","right":"img/guests/puru/side-right.webp?h=96faa6e6"},"arrive":{"w":256,"h":256,"columns":3,"frames":6,"left":"img/guests/puru/arrive-left.webp?h=a61393fc","right":"img/guests/puru/arrive-right.webp?h=23668a68"},"depart":{"w":256,"h":256,"columns":3,"frames":6,"left":"img/guests/puru/depart-left.webp?h=835f9ce9","right":"img/guests/puru/depart-right.webp?h=5c107c82"}},"dor":{"front":{"w":256,"h":256,"columns":1,"frames":1,"src":"img/guests/dor/front.webp?h=0e04fede"},"idle":{"w":256,"h":256,"columns":4,"frames":12,"src":"img/guests/dor/idle.webp?h=724e735d"},"blink":{"w":256,"h":256,"columns":4,"frames":4,"src":"img/guests/dor/blink.webp?h=4bb552f8"},"walk":{"w":256,"h":256,"columns":4,"frames":12,"left":"img/guests/dor/walk-left.webp?h=134e3034","right":"img/guests/dor/walk-right.webp?h=22aaf5ad"},"sideWalk":{"w":256,"h":256,"columns":4,"frames":12,"left":"img/guests/dor/side-left.webp?h=26643953","right":"img/guests/dor/side-right.webp?h=746e2f2e"},"arrive":{"w":256,"h":256,"columns":3,"frames":6,"left":"img/guests/dor/arrive-left.webp?h=dcf83fc6","right":"img/guests/dor/arrive-right.webp?h=9192b86f"},"depart":{"w":256,"h":256,"columns":3,"frames":6,"left":"img/guests/dor/depart-left.webp?h=32a9e616","right":"img/guests/dor/depart-right.webp?h=6f59e2d2"}},"gangdam":{"front":{"w":256,"h":256,"columns":1,"frames":1,"src":"img/guests/gangdam/front.webp?h=6edf9c1d"},"idle":{"w":256,"h":256,"columns":4,"frames":12,"src":"img/guests/gangdam/idle.webp?h=d691520c"},"blink":{"w":256,"h":256,"columns":4,"frames":4,"src":"img/guests/gangdam/blink.webp?h=b13ea587"},"walk":{"w":256,"h":256,"columns":4,"frames":12,"left":"img/guests/gangdam/walk-left.webp?h=834b753b","right":"img/guests/gangdam/walk-right.webp?h=a0fe993a"},"sideWalk":{"w":256,"h":256,"columns":4,"frames":12,"left":"img/guests/gangdam/side-left.webp?h=1e8ce4d9","right":"img/guests/gangdam/side-right.webp?h=a7efb158"},"arrive":{"w":256,"h":256,"columns":3,"frames":6,"left":"img/guests/gangdam/arrive-left.webp?h=d6058dd8","right":"img/guests/gangdam/arrive-right.webp?h=03847568"},"depart":{"w":256,"h":256,"columns":3,"frames":6,"left":"img/guests/gangdam/depart-left.webp?h=6bc4cf85","right":"img/guests/gangdam/depart-right.webp?h=e0c2a9da"}},"namuna":{"front":{"w":256,"h":256,"columns":1,"frames":1,"src":"img/guests/namuna/front.webp?h=88fcee39"},"idle":{"w":256,"h":256,"columns":4,"frames":12,"src":"img/guests/namuna/idle.webp?h=b0db76d5"},"blink":{"w":256,"h":256,"columns":4,"frames":4,"src":"img/guests/namuna/blink.webp?h=f4487204"},"walk":{"w":256,"h":256,"columns":4,"frames":12,"left":"img/guests/namuna/walk-left.webp?h=8c8bcdc9","right":"img/guests/namuna/walk-right.webp?h=ca5d3e2f"},"sideWalk":{"w":256,"h":256,"columns":4,"frames":12,"left":"img/guests/namuna/side-left.webp?h=c9893204","right":"img/guests/namuna/side-right.webp?h=eb79c8cf"},"arrive":{"w":256,"h":256,"columns":3,"frames":6,"left":"img/guests/namuna/arrive-left.webp?h=2f92a808","right":"img/guests/namuna/arrive-right.webp?h=f5762dcc"},"depart":{"w":256,"h":256,"columns":3,"frames":6,"left":"img/guests/namuna/depart-left.webp?h=ee625dda","right":"img/guests/namuna/depart-right.webp?h=27ecaba3"},"portrait":{"w":256,"h":256,"columns":1,"frames":1,"src":"img/guests/namuna/portrait.webp?h=48eb77a3"}},"dodoring-2":{"front":{"w":256,"h":256,"columns":1,"frames":1,"src":"img/guests/dodoring-2/front.webp?h=143c1526"},"idle":{"w":256,"h":256,"columns":4,"frames":12,"src":"img/guests/dodoring-2/idle.webp?h=dccbc25a"},"blink":{"w":256,"h":256,"columns":4,"frames":4,"src":"img/guests/dodoring-2/blink.webp?h=44e68054"},"walk":{"w":256,"h":256,"columns":4,"frames":12,"left":"img/guests/dodoring-2/walk-left.webp?h=91d5dc27","right":"img/guests/dodoring-2/walk-right.webp?h=11f12d73"},"sideWalk":{"w":256,"h":256,"columns":4,"frames":12,"left":"img/guests/dodoring-2/side-left.webp?h=7da90b8d","right":"img/guests/dodoring-2/side-right.webp?h=cca6b6aa"},"arrive":{"w":256,"h":256,"columns":3,"frames":6,"left":"img/guests/dodoring-2/arrive-left.webp?h=be0c561b","right":"img/guests/dodoring-2/arrive-right.webp?h=a05ed982"},"depart":{"w":256,"h":256,"columns":3,"frames":6,"left":"img/guests/dodoring-2/depart-left.webp?h=8e1450f2","right":"img/guests/dodoring-2/depart-right.webp?h=1e1e40a4"},"walkFront":{"w":256,"h":256,"columns":4,"frames":12,"src":"img/guests/dodoring-2/walk-front.webp?h=69002647"},"walkBack":{"w":256,"h":256,"columns":4,"frames":12,"src":"img/guests/dodoring-2/walk-back.webp?h=ad0c1da4"},"lookAround":{"w":256,"h":256,"columns":4,"frames":12,"src":"img/guests/dodoring-2/look-around.webp?h=95166537"},"turn":{"w":256,"h":256,"columns":4,"frames":4,"left":"img/guests/dodoring-2/turn-left.webp?h=2b74bb8e","right":"img/guests/dodoring-2/turn-right.webp?h=653ab8de"},"soakBlink":{"w":256,"h":256,"columns":4,"frames":4,"src":"img/guests/dodoring-2/soak-blink.webp?h=41489022"}},"jinuk":{"front":{"w":256,"h":256,"columns":1,"frames":1,"src":"img/guests/jinuk/front.webp?h=633ad3c1"},"idle":{"w":256,"h":256,"columns":4,"frames":12,"src":"img/guests/jinuk/idle.webp?h=8ffef67f"},"blink":{"w":256,"h":256,"columns":4,"frames":4,"src":"img/guests/jinuk/blink.webp?h=61c97f0f"},"walk":{"w":256,"h":256,"columns":4,"frames":12,"left":"img/guests/jinuk/walk-left.webp?h=2eb236c1","right":"img/guests/jinuk/walk-right.webp?h=b70df48f"},"sideWalk":{"w":256,"h":256,"columns":4,"frames":12,"left":"img/guests/jinuk/side-left.webp?h=51409d14","right":"img/guests/jinuk/side-right.webp?h=d6afcb18"},"arrive":{"w":256,"h":256,"columns":3,"frames":6,"left":"img/guests/jinuk/arrive-left.webp?h=6ca0804d","right":"img/guests/jinuk/arrive-right.webp?h=8a982715"},"depart":{"w":256,"h":256,"columns":3,"frames":6,"left":"img/guests/jinuk/depart-left.webp?h=e406cd00","right":"img/guests/jinuk/depart-right.webp?h=929b28c9"},"portrait":{"w":256,"h":256,"columns":1,"frames":1,"src":"img/guests/jinuk/portrait.webp?h=5f2d7c07"},"walkFront":{"w":256,"h":256,"columns":4,"frames":12,"src":"img/guests/jinuk/walk-front.webp?h=f858c7ae"},"walkBack":{"w":256,"h":256,"columns":4,"frames":12,"src":"img/guests/jinuk/walk-back.webp?h=ad7a8137"},"lookAround":{"w":256,"h":256,"columns":4,"frames":12,"src":"img/guests/jinuk/look-around.webp?h=c65abc67"},"turn":{"w":256,"h":256,"columns":4,"frames":4,"left":"img/guests/jinuk/turn-left.webp?h=048e1726","right":"img/guests/jinuk/turn-right.webp?h=35bbb198"}},"bosong":{"front":{"w":256,"h":256,"columns":1,"frames":1,"src":"img/guests/bosong/front.webp?h=471f2756"},"idle":{"w":256,"h":256,"columns":4,"frames":12,"src":"img/guests/bosong/idle.webp?h=bf46cc26"},"blink":{"w":256,"h":256,"columns":4,"frames":4,"src":"img/guests/bosong/blink.webp?h=abc87309"},"walk":{"w":256,"h":256,"columns":4,"frames":12,"left":"img/guests/bosong/walk-left.webp?h=ad32acc3","right":"img/guests/bosong/walk-right.webp?h=5b2f2aff"},"sideWalk":{"w":256,"h":256,"columns":4,"frames":12,"left":"img/guests/bosong/side-left.webp?h=d71b1416","right":"img/guests/bosong/side-right.webp?h=ccf4a660"},"arrive":{"w":256,"h":256,"columns":3,"frames":6,"left":"img/guests/bosong/arrive-left.webp?h=eddcbf34","right":"img/guests/bosong/arrive-right.webp?h=7d98ca33"},"depart":{"w":256,"h":256,"columns":3,"frames":6,"left":"img/guests/bosong/depart-left.webp?h=38af0cc8","right":"img/guests/bosong/depart-right.webp?h=d963b34e"},"portrait":{"w":256,"h":256,"columns":1,"frames":1,"src":"img/guests/bosong/portrait.webp?h=c1384693"},"walkFront":{"w":256,"h":256,"columns":4,"frames":12,"src":"img/guests/bosong/walk-front.webp?h=8bde870b"},"walkBack":{"w":256,"h":256,"columns":4,"frames":12,"src":"img/guests/bosong/walk-back.webp?h=63d90f47"},"lookAround":{"w":256,"h":256,"columns":4,"frames":12,"src":"img/guests/bosong/look-around.webp?h=1e6bcab2"},"turn":{"w":256,"h":256,"columns":4,"frames":4,"left":"img/guests/bosong/turn-left.webp?h=622da445","right":"img/guests/bosong/turn-right.webp?h=f84e8982"}},"yeoul":{"front":{"w":256,"h":256,"columns":1,"frames":1,"src":"img/guests/yeoul/front.webp?h=7cdec3d1"},"idle":{"w":256,"h":256,"columns":4,"frames":12,"src":"img/guests/yeoul/idle.webp?h=04028f8a"},"blink":{"w":256,"h":256,"columns":4,"frames":4,"src":"img/guests/yeoul/blink.webp?h=c3be36db"},"walk":{"w":256,"h":256,"columns":4,"frames":12,"left":"img/guests/yeoul/walk-left.webp?h=3c8cc8c2","right":"img/guests/yeoul/walk-right.webp?h=8ddbbacd"},"sideWalk":{"w":256,"h":256,"columns":4,"frames":12,"left":"img/guests/yeoul/side-left.webp?h=04acb311","right":"img/guests/yeoul/side-right.webp?h=86eee425"},"arrive":{"w":256,"h":256,"columns":3,"frames":6,"left":"img/guests/yeoul/arrive-left.webp?h=fdd4bf0e","right":"img/guests/yeoul/arrive-right.webp?h=d7e5c530"},"depart":{"w":256,"h":256,"columns":3,"frames":6,"left":"img/guests/yeoul/depart-left.webp?h=18ee5e72","right":"img/guests/yeoul/depart-right.webp?h=06c41a5d"},"portrait":{"w":256,"h":256,"columns":1,"frames":1,"src":"img/guests/yeoul/portrait.webp?h=7cdec3d1"},"walkFront":{"w":256,"h":256,"columns":4,"frames":12,"src":"img/guests/yeoul/walk-front.webp?h=1fccd7ff"},"walkBack":{"w":256,"h":256,"columns":4,"frames":12,"src":"img/guests/yeoul/walk-back.webp?h=17383788"},"lookAround":{"w":256,"h":256,"columns":4,"frames":12,"src":"img/guests/yeoul/look-around.webp?h=55b95e47"},"turn":{"w":256,"h":256,"columns":4,"frames":4,"left":"img/guests/yeoul/turn-left.webp?h=aadecb3c","right":"img/guests/yeoul/turn-right.webp?h=f9764679"}},"beoseo":{"front":{"w":256,"h":256,"columns":1,"frames":1,"src":"img/guests/beoseo/front.webp?h=8215928a"},"idle":{"w":256,"h":256,"columns":4,"frames":12,"src":"img/guests/beoseo/idle.webp?h=03a12ed7"},"blink":{"w":256,"h":256,"columns":4,"frames":4,"src":"img/guests/beoseo/blink.webp?h=7d861347"},"walk":{"w":256,"h":256,"columns":4,"frames":12,"left":"img/guests/beoseo/walk-left.webp?h=6600ac2a","right":"img/guests/beoseo/walk-right.webp?h=070a8a2e"},"sideWalk":{"w":256,"h":256,"columns":4,"frames":12,"left":"img/guests/beoseo/side-left.webp?h=263a6e08","right":"img/guests/beoseo/side-right.webp?h=53660213"},"arrive":{"w":256,"h":256,"columns":3,"frames":6,"left":"img/guests/beoseo/arrive-left.webp?h=435aeaaa","right":"img/guests/beoseo/arrive-right.webp?h=de08cc99"},"depart":{"w":256,"h":256,"columns":3,"frames":6,"left":"img/guests/beoseo/depart-left.webp?h=fe1a2fe6","right":"img/guests/beoseo/depart-right.webp?h=5d3b890d"},"portrait":{"w":256,"h":256,"columns":1,"frames":1,"src":"img/guests/beoseo/portrait.webp?h=8215928a"},"walkFront":{"w":256,"h":256,"columns":4,"frames":12,"src":"img/guests/beoseo/walk-front.webp?h=e1f2b1ac"},"walkBack":{"w":256,"h":256,"columns":4,"frames":12,"src":"img/guests/beoseo/walk-back.webp?h=af1d45a6"},"lookAround":{"w":256,"h":256,"columns":4,"frames":12,"src":"img/guests/beoseo/look-around.webp?h=00182e86"},"turn":{"w":256,"h":256,"columns":4,"frames":4,"left":"img/guests/beoseo/turn-left.webp?h=9a8658e0","right":"img/guests/beoseo/turn-right.webp?h=924592f6"}}},"hotSpring":{"src":"img/hot-spring/level1-hot-spring.webp?h=e1470498","level2":{"src":"img/hot-spring/stone-steps.webp?h=998a2677","sheet":"img/hot-spring/stone-steps-flow.webp?h=c2547b50"},"guests":{"bami":{"src":"img/hot-spring/soak-bami.webp?h=d87ed581","columns":4,"frames":12},"beoseo":{"src":"img/hot-spring/soak-beoseo.webp?h=b713d2c6","columns":4,"frames":12},"bosong":{"src":"img/hot-spring/soak-bosong.webp?h=86aadc2b","columns":4,"frames":12},"dodoring-2":{"src":"img/hot-spring/soak-dodoring-2.webp?h=0ca00fe8","columns":4,"frames":12},"dodoring":{"src":"img/hot-spring/soak-dodoring.webp?h=82224a8f","columns":4,"frames":12},"dor":{"src":"img/hot-spring/soak-dor.webp?h=4766ec36","columns":4,"frames":12},"haeba":{"src":"img/hot-spring/soak-haeba.webp?h=831d547b","columns":4,"frames":12},"jinuk":{"src":"img/hot-spring/soak-jinuk.webp?h=bbd624aa","columns":4,"frames":12},"namuna":{"src":"img/hot-spring/soak-namuna.webp?h=70193c23","columns":4,"frames":12},"puru":{"src":"img/hot-spring/soak-puru.webp?h=2687de46","columns":4,"frames":12},"yeoul":{"src":"img/hot-spring/soak-yeoul.webp?h=820757a2","columns":4,"frames":12}}},"inn3":{"w":320,"h":256,"doorX":147,"frames":12,"empty":{"day":"img/tent-3-empty-day.webp?h=602269b7","moon":"img/tent-3-empty-moon.webp?h=778a24d2"},"occupied":{"day":"img/tent-3-occupied-day.webp?h=9574598b","moon":"img/tent-3-occupied-moon.webp?h=674c2a0b"}},"inn4":{"w":320,"h":256,"doorX":156,"frames":12,"empty":{"day":"img/tent-4-empty-day.webp?h=e9efc4e7","moon":"img/tent-4-empty-moon.webp?h=a36ee386"},"occupied":{"day":"img/tent-4-occupied-day.webp?h=c2ce36a7","moon":"img/tent-4-occupied-moon.webp?h=af927f2a"}},"inn5":{"w":320,"h":256,"doorX":196,"frames":12,"empty":{"day":"img/tent-5-empty-day.webp?h=f7aedee9","moon":"img/tent-5-empty-moon.webp?h=bea65c9c"},"occupied":{"day":"img/tent-5-occupied-day.webp?h=277249b2","moon":"img/tent-5-occupied-moon.webp?h=4a62c1dc"}},"restaurant":{"w":320,"h":256,"frames":24,"extraSeat":{"day":"img/restaurant/extra-seat-day.webp?h=0540392d","moon":"img/restaurant/extra-seat-moon.webp?h=c2b147ec"},"day":"img/restaurant/level-1-day.webp?h=20b1d32e","portrait":"img/restaurant/level-1.webp?h=80f9badf","moon":"img/restaurant/level-1-moon.webp?h=040162ed","guests":{"bami":{"src":"img/restaurant/dining/bami.webp?h=474ed5ae","columns":1,"frames":24,"moodBottom":76},"beoseo":{"src":"img/restaurant/dining/beoseo.webp?h=ae7d5d66","columns":1,"frames":24,"moodBottom":69},"bosong":{"src":"img/restaurant/dining/bosong.webp?h=8fd9d004","columns":1,"frames":24,"moodBottom":58},"dodoring-2":{"src":"img/restaurant/dining/dodoring-2.webp?h=f21bc4ea","columns":1,"frames":24,"moodBottom":95},"dodoring":{"src":"img/restaurant/dining/dodoring.webp?h=7cf60eee","columns":1,"frames":24,"moodBottom":72},"dor":{"src":"img/restaurant/dining/dor.webp?h=74f8e708","columns":1,"frames":24,"moodBottom":76},"haeba":{"src":"img/restaurant/dining/haeba.webp?h=432ce145","columns":1,"frames":24,"moodBottom":77},"jinuk":{"src":"img/restaurant/dining/jinuk.webp?h=344baf03","columns":1,"frames":24,"moodBottom":48},"namuna":{"src":"img/restaurant/dining/namuna.webp?h=dbcd1fa9","columns":1,"frames":24,"moodBottom":79},"puru":{"src":"img/restaurant/dining/puru.webp?h=6313f3c4","columns":1,"frames":24,"moodBottom":83},"yeoul":{"src":"img/restaurant/dining/yeoul.webp?h=e39c4e2e","columns":1,"frames":24,"moodBottom":68}}}};
+const WORLD={"phases":{"dawn":{"bg":"img/sky/dawn/bg.webp?h=bd87ecd8","top":"#10172e","moon":{"src":"img/sky/dawn/moon.webp?h=33686ccb","w":96,"h":96},"stars":[{"src":"img/sky/dawn/star-1.webp?h=b79f9617","x":167,"y":169,"w":12,"h":12},{"src":"img/sky/dawn/star-2.webp?h=16dafc7c","x":276,"y":356,"w":12,"h":12},{"src":"img/sky/dawn/star-3.webp?h=16dafc7c","x":526,"y":185,"w":12,"h":12},{"src":"img/sky/dawn/star-4.webp?h=c5168399","x":730,"y":112,"w":12,"h":12},{"src":"img/sky/dawn/star-5.webp?h=71619cba","x":995,"y":199,"w":12,"h":12},{"src":"img/sky/dawn/star-6.webp?h=71619cba","x":1104,"y":324,"w":12,"h":12},{"src":"img/sky/dawn/star-7.webp?h=13ce5b4c","x":416,"y":450,"w":12,"h":12},{"src":"img/sky/dawn/star-8.webp?h=3fcc593c","x":1229,"y":246,"w":12,"h":12},{"src":"img/sky/dawn/star-9.webp?h=314dbc46","x":599,"y":379,"w":12,"h":12},{"src":"img/sky/dawn/star-10.webp?h=ab0cac79","x":850,"y":214,"w":12,"h":12},{"src":"img/sky/dawn/star-11.webp?h=71619cba","x":438,"y":128,"w":12,"h":12},{"src":"img/sky/dawn/star-12.webp?h=71619cba","x":90,"y":315,"w":12,"h":12},{"src":"img/sky/dawn/star-13.webp?h=30349fd4","x":896,"y":450,"w":12,"h":12},{"src":"img/sky/dawn/star-14.webp?h=16dafc7c","x":712,"y":293,"w":12,"h":12},{"src":"img/sky/dawn/star-15.webp?h=71619cba","x":1147,"y":120,"w":12,"h":12}],"clouds":[{"src":"img/sky/dawn/cloud-1.webp?h=75b9e77f","x":74,"y":286,"w":352,"h":48},{"src":"img/sky/dawn/cloud-2.webp?h=b701f431","x":871,"y":483,"w":352,"h":48},{"src":"img/sky/dawn/cloud-3.webp?h=23bdf67b","x":48,"y":509,"w":352,"h":48},{"src":"img/sky/dawn/cloud-4.webp?h=40c81a0d","x":337,"y":543,"w":352,"h":48}],"cloudOp":1},"daybreak":{"bg":"img/sky/daybreak/bg.webp?h=445e27c5","top":"#64799f","glow":{"src":"img/sky/daybreak/glow.webp?h=653dcc90","op":1},"sun":{"src":"img/sky/daybreak/sun.webp?h=19b24a57","w":96,"h":96},"stars":[],"clouds":[{"src":"img/sky/daybreak/cloud-1.webp?h=5f51109b","x":73,"y":152,"w":384,"h":64},{"src":"img/sky/daybreak/cloud-2.webp?h=68c750dc","x":742,"y":196,"w":384,"h":64},{"src":"img/sky/daybreak/cloud-3.webp?h=6f80fc4a","x":33,"y":501,"w":384,"h":64},{"src":"img/sky/daybreak/cloud-4.webp?h=2b892d21","x":136,"y":523,"w":384,"h":64},{"src":"img/sky/daybreak/cloud-5.webp?h=53b0aed1","x":741,"y":466,"w":384,"h":64},{"src":"img/sky/daybreak/cloud-6.webp?h=e8dc5177","x":991,"y":493,"w":384,"h":64}],"cloudOp":1},"morning":{"bg":"img/sky/morning/bg.webp?h=190a179c","top":"#67a9d1","glow":{"src":"img/sky/morning/glow.webp?h=4a68e90e","op":1},"sun":{"src":"img/sky/morning/sun.webp?h=f83dc7ae","w":96,"h":96},"stars":[],"clouds":[{"src":"img/sky/morning/cloud-1.webp?h=4c82307e","x":91,"y":80,"w":384,"h":96},{"src":"img/sky/morning/cloud-2.webp?h=04089ad9","x":-37,"y":391,"w":384,"h":96},{"src":"img/sky/morning/cloud-3.webp?h=bca56c92","x":688,"y":161,"w":384,"h":96},{"src":"img/sky/morning/cloud-4.webp?h=d0a42bde","x":939,"y":317,"w":384,"h":96},{"src":"img/sky/morning/cloud-5.webp?h=94240e3e","x":425,"y":456,"w":384,"h":96}],"cloudOp":1},"noon":{"bg":"img/sky/noon/bg.webp?h=11c05dc3","top":"#397fb7","glow":{"src":"img/sky/noon/glow.webp?h=2e95a898","op":1},"sun":{"src":"img/sky/noon/sun.webp?h=05852644","w":96,"h":96},"stars":[],"clouds":[{"src":"img/sky/noon/cloud-1.webp?h=53b3dbce","x":6,"y":207,"w":384,"h":160},{"src":"img/sky/noon/cloud-2.webp?h=c76dc39b","x":92,"y":295,"w":384,"h":96},{"src":"img/sky/noon/cloud-3.webp?h=44a68a7a","x":377,"y":55,"w":384,"h":96},{"src":"img/sky/noon/cloud-4.webp?h=81712edb","x":866,"y":298,"w":384,"h":136},{"src":"img/sky/noon/cloud-5.webp?h=184b16c7","x":669,"y":448,"w":384,"h":96}],"cloudOp":1},"sunset":{"bg":"img/sky/sunset/bg.webp?h=276aa40d","top":"#534e87","glow":{"src":"img/sky/sunset/glow.webp?h=3e9de4c0","op":1},"afterglow":{"src":"img/sky/sunset/afterglow.webp?h=f11c8ca4","op":1},"sun":{"src":"img/sky/sunset/sun.webp?h=5d36d14f","w":96,"h":96},"stars":[],"clouds":[{"src":"img/sky/sunset/cloud-1.webp?h=5f814d24","x":72,"y":107,"w":384,"h":96},{"src":"img/sky/sunset/cloud-2.webp?h=db51b742","x":15,"y":264,"w":496,"h":96},{"src":"img/sky/sunset/cloud-3.webp?h=9563e048","x":257,"y":326,"w":384,"h":96},{"src":"img/sky/sunset/cloud-4.webp?h=5a1ac654","x":778,"y":146,"w":384,"h":96},{"src":"img/sky/sunset/cloud-5.webp?h=fbf2d5fc","x":803,"y":483,"w":384,"h":96},{"src":"img/sky/sunset/cloud-6.webp?h=a6df6718","x":102,"y":507,"w":384,"h":96}],"cloudOp":1},"evening":{"bg":"img/sky/evening/bg.webp?h=e5421cdc","top":"#28294e","glow":{"src":"img/sky/evening/glow.webp?h=5f432658","op":1},"moon":{"src":"img/sky/evening/moon.webp?h=6770582c","w":96,"h":96},"stars":[{"src":"img/sky/evening/star-1.webp?h=db17f3c5","x":167,"y":169,"w":12,"h":12},{"src":"img/sky/evening/star-2.webp?h=b99a4034","x":276,"y":356,"w":12,"h":12},{"src":"img/sky/evening/star-3.webp?h=b99a4034","x":526,"y":185,"w":12,"h":12},{"src":"img/sky/evening/star-4.webp?h=b6308dbb","x":730,"y":112,"w":12,"h":12},{"src":"img/sky/evening/star-5.webp?h=b99a4034","x":995,"y":199,"w":12,"h":12},{"src":"img/sky/evening/star-6.webp?h=b99a4034","x":1104,"y":324,"w":12,"h":12},{"src":"img/sky/evening/star-7.webp?h=1938aedb","x":416,"y":450,"w":12,"h":12}],"clouds":[{"src":"img/sky/evening/cloud-1.webp?h=092f1bcd","x":21,"y":241,"w":384,"h":96},{"src":"img/sky/evening/cloud-2.webp?h=cb7532f7","x":777,"y":340,"w":384,"h":96},{"src":"img/sky/evening/cloud-3.webp?h=53439fea","x":76,"y":456,"w":384,"h":96},{"src":"img/sky/evening/cloud-4.webp?h=3dcaaade","x":937,"y":484,"w":384,"h":96}],"cloudOp":1},"night":{"bg":"img/sky/night/bg.webp?h=df86f9fe","top":"#0b0d2d","glow":{"src":"img/sky/night/glow.webp?h=6c19eca8","op":0.35},"moonGlow":{"src":"img/sky/night/moonglow.webp?h=558ba164","w":192,"h":192,"op":0.6},"moon":{"src":"img/sky/night/moon.webp?h=242c6a34","w":96,"h":96},"stars":[{"src":"img/sky/night/star-1.webp?h=61f2ff05","x":115,"y":157,"w":12,"h":12},{"src":"img/sky/night/star-2.webp?h=5e50db12","x":502,"y":318,"w":12,"h":12},{"src":"img/sky/night/star-3.webp?h=43dd2cea","x":799,"y":103,"w":12,"h":12},{"src":"img/sky/night/star-4.webp?h=2e10b662","x":1047,"y":172,"w":12,"h":12},{"src":"img/sky/night/star-5.webp?h=bd37d696","x":1197,"y":325,"w":12,"h":12}],"clouds":[{"src":"img/sky/night/cloud-1.webp?h=aabccb41","x":21,"y":241,"w":384,"h":96},{"src":"img/sky/night/cloud-2.webp?h=01644ab2","x":777,"y":340,"w":384,"h":96},{"src":"img/sky/night/cloud-3.webp?h=0ef1c067","x":76,"y":456,"w":384,"h":96},{"src":"img/sky/night/cloud-4.webp?h=15754011","x":937,"y":484,"w":384,"h":96}],"cloudOp":0.15}},"groundOffset":10,"groundBottom":"#413026","soilTop":622,"grass":{"src":"img/grass-sheet.webp?h=7206e22e","y":420,"h":154,"frames":24},"tent":{"day":"img/tent-day.webp?h=acbc801b","moon":"img/tent-moon.webp?h=ec4fe768","frames":12,"w":320,"h":256},"tent2":{"frames":12,"w":320,"h":256,"empty":{"day":"img/tent-2-empty-day.webp?h=ae5b3ac2","moon":"img/tent-2-empty-moon.webp?h=5b5ff0ea"},"occupied":{"day":"img/tent-2-occupied-day.webp?h=9f96f669","moon":"img/tent-2-occupied-moon.webp?h=2d5655f2"}},"guests":{"dodoring":{"walk":{"w":256,"h":256,"columns":4,"frames":12,"left":"img/guests/dodoring/walk-left.webp?h=0f18b757","right":"img/guests/dodoring/walk-right.webp?h=40e340b3"},"sideWalk":{"w":256,"h":256,"columns":4,"frames":12,"left":"img/guests/dodoring/side-left.webp?h=7cf2c925","right":"img/guests/dodoring/side-right.webp?h=b7f95a96"},"idle":{"w":256,"h":256,"columns":4,"frames":12,"src":"img/guests/dodoring/idle.webp?h=169b4be7"},"blink":{"w":256,"h":256,"columns":4,"frames":4,"src":"img/guests/dodoring/blink.webp?h=cd99a427"},"arrive":{"w":256,"h":256,"columns":3,"frames":6,"left":"img/guests/dodoring/arrive-left.webp?h=c6b3d4a7","right":"img/guests/dodoring/arrive-right.webp?h=5e91f437"},"depart":{"w":256,"h":256,"columns":3,"frames":6,"left":"img/guests/dodoring/depart-left.webp?h=bc5dfc92","right":"img/guests/dodoring/depart-right.webp?h=52a0a09e"},"front":{"w":256,"h":256,"columns":1,"frames":1,"src":"img/guests/dodoring/front.webp?h=98821f54"}},"bami":{"front":{"w":256,"h":256,"columns":1,"frames":1,"src":"img/guests/bami/front.webp?h=cd958a34"},"idle":{"w":256,"h":256,"columns":4,"frames":12,"src":"img/guests/bami/idle.webp?h=e146434d"},"blink":{"w":256,"h":256,"columns":4,"frames":4,"src":"img/guests/bami/blink.webp?h=0737f70d"},"walk":{"w":256,"h":256,"columns":4,"frames":12,"left":"img/guests/bami/walk-left.webp?h=0f3bddef","right":"img/guests/bami/walk-right.webp?h=ba365e4c"},"sideWalk":{"w":256,"h":256,"columns":4,"frames":12,"left":"img/guests/bami/side-left.webp?h=f7f1d142","right":"img/guests/bami/side-right.webp?h=cc8a649d"},"arrive":{"w":256,"h":256,"columns":3,"frames":6,"left":"img/guests/bami/arrive-left.webp?h=09cc5867","right":"img/guests/bami/arrive-right.webp?h=223ba2b3"},"depart":{"w":256,"h":256,"columns":3,"frames":6,"left":"img/guests/bami/depart-left.webp?h=98f9d0c2","right":"img/guests/bami/depart-right.webp?h=57106a02"}},"haeba":{"front":{"w":256,"h":256,"columns":1,"frames":1,"src":"img/guests/haeba/front.webp?h=f56b09be"},"idle":{"w":256,"h":256,"columns":4,"frames":12,"src":"img/guests/haeba/idle.webp?h=35eab986"},"blink":{"w":256,"h":256,"columns":4,"frames":4,"src":"img/guests/haeba/blink.webp?h=99256a5e"},"walk":{"w":256,"h":256,"columns":4,"frames":12,"left":"img/guests/haeba/walk-left.webp?h=b2e75d03","right":"img/guests/haeba/walk-right.webp?h=48581c99"},"sideWalk":{"w":256,"h":256,"columns":4,"frames":12,"left":"img/guests/haeba/side-left.webp?h=5d6b423e","right":"img/guests/haeba/side-right.webp?h=590c4624"},"arrive":{"w":256,"h":256,"columns":3,"frames":6,"left":"img/guests/haeba/arrive-left.webp?h=65ef0ed3","right":"img/guests/haeba/arrive-right.webp?h=b532286e"},"depart":{"w":256,"h":256,"columns":3,"frames":6,"left":"img/guests/haeba/depart-left.webp?h=f7df45bd","right":"img/guests/haeba/depart-right.webp?h=1c3e481f"}},"puru":{"front":{"w":256,"h":256,"columns":1,"frames":1,"src":"img/guests/puru/front.webp?h=06bc34dd"},"idle":{"w":256,"h":256,"columns":4,"frames":12,"src":"img/guests/puru/idle.webp?h=e64aa25b"},"blink":{"w":256,"h":256,"columns":4,"frames":4,"src":"img/guests/puru/blink.webp?h=87d0e2d9"},"walk":{"w":256,"h":256,"columns":4,"frames":12,"left":"img/guests/puru/walk-left.webp?h=58d0f25e","right":"img/guests/puru/walk-right.webp?h=38ee5e0d"},"sideWalk":{"w":256,"h":256,"columns":4,"frames":12,"left":"img/guests/puru/side-left.webp?h=60de9dc4","right":"img/guests/puru/side-right.webp?h=96faa6e6"},"arrive":{"w":256,"h":256,"columns":3,"frames":6,"left":"img/guests/puru/arrive-left.webp?h=a61393fc","right":"img/guests/puru/arrive-right.webp?h=23668a68"},"depart":{"w":256,"h":256,"columns":3,"frames":6,"left":"img/guests/puru/depart-left.webp?h=835f9ce9","right":"img/guests/puru/depart-right.webp?h=5c107c82"}},"dor":{"front":{"w":256,"h":256,"columns":1,"frames":1,"src":"img/guests/dor/front.webp?h=0e04fede"},"idle":{"w":256,"h":256,"columns":4,"frames":12,"src":"img/guests/dor/idle.webp?h=724e735d"},"blink":{"w":256,"h":256,"columns":4,"frames":4,"src":"img/guests/dor/blink.webp?h=4bb552f8"},"walk":{"w":256,"h":256,"columns":4,"frames":12,"left":"img/guests/dor/walk-left.webp?h=134e3034","right":"img/guests/dor/walk-right.webp?h=22aaf5ad"},"sideWalk":{"w":256,"h":256,"columns":4,"frames":12,"left":"img/guests/dor/side-left.webp?h=26643953","right":"img/guests/dor/side-right.webp?h=746e2f2e"},"arrive":{"w":256,"h":256,"columns":3,"frames":6,"left":"img/guests/dor/arrive-left.webp?h=dcf83fc6","right":"img/guests/dor/arrive-right.webp?h=9192b86f"},"depart":{"w":256,"h":256,"columns":3,"frames":6,"left":"img/guests/dor/depart-left.webp?h=32a9e616","right":"img/guests/dor/depart-right.webp?h=6f59e2d2"}},"gangdam":{"front":{"w":256,"h":256,"columns":1,"frames":1,"src":"img/guests/gangdam/front.webp?h=6edf9c1d"},"idle":{"w":256,"h":256,"columns":4,"frames":12,"src":"img/guests/gangdam/idle.webp?h=d691520c"},"blink":{"w":256,"h":256,"columns":4,"frames":4,"src":"img/guests/gangdam/blink.webp?h=b13ea587"},"walk":{"w":256,"h":256,"columns":4,"frames":12,"left":"img/guests/gangdam/walk-left.webp?h=834b753b","right":"img/guests/gangdam/walk-right.webp?h=a0fe993a"},"sideWalk":{"w":256,"h":256,"columns":4,"frames":12,"left":"img/guests/gangdam/side-left.webp?h=1e8ce4d9","right":"img/guests/gangdam/side-right.webp?h=a7efb158"},"arrive":{"w":256,"h":256,"columns":3,"frames":6,"left":"img/guests/gangdam/arrive-left.webp?h=d6058dd8","right":"img/guests/gangdam/arrive-right.webp?h=03847568"},"depart":{"w":256,"h":256,"columns":3,"frames":6,"left":"img/guests/gangdam/depart-left.webp?h=6bc4cf85","right":"img/guests/gangdam/depart-right.webp?h=e0c2a9da"}},"namuna":{"front":{"w":256,"h":256,"columns":1,"frames":1,"src":"img/guests/namuna/front.webp?h=88fcee39"},"idle":{"w":256,"h":256,"columns":4,"frames":12,"src":"img/guests/namuna/idle.webp?h=b0db76d5"},"blink":{"w":256,"h":256,"columns":4,"frames":4,"src":"img/guests/namuna/blink.webp?h=f4487204"},"walk":{"w":256,"h":256,"columns":4,"frames":12,"left":"img/guests/namuna/walk-left.webp?h=8c8bcdc9","right":"img/guests/namuna/walk-right.webp?h=ca5d3e2f"},"sideWalk":{"w":256,"h":256,"columns":4,"frames":12,"left":"img/guests/namuna/side-left.webp?h=c9893204","right":"img/guests/namuna/side-right.webp?h=eb79c8cf"},"arrive":{"w":256,"h":256,"columns":3,"frames":6,"left":"img/guests/namuna/arrive-left.webp?h=2f92a808","right":"img/guests/namuna/arrive-right.webp?h=f5762dcc"},"depart":{"w":256,"h":256,"columns":3,"frames":6,"left":"img/guests/namuna/depart-left.webp?h=ee625dda","right":"img/guests/namuna/depart-right.webp?h=27ecaba3"},"portrait":{"w":256,"h":256,"columns":1,"frames":1,"src":"img/guests/namuna/portrait.webp?h=48eb77a3"}},"dodoring-2":{"front":{"w":256,"h":256,"columns":1,"frames":1,"src":"img/guests/dodoring-2/front.webp?h=143c1526"},"idle":{"w":256,"h":256,"columns":4,"frames":12,"src":"img/guests/dodoring-2/idle.webp?h=dccbc25a"},"blink":{"w":256,"h":256,"columns":4,"frames":4,"src":"img/guests/dodoring-2/blink.webp?h=44e68054"},"walk":{"w":256,"h":256,"columns":4,"frames":12,"left":"img/guests/dodoring-2/walk-left.webp?h=91d5dc27","right":"img/guests/dodoring-2/walk-right.webp?h=11f12d73"},"sideWalk":{"w":256,"h":256,"columns":4,"frames":12,"left":"img/guests/dodoring-2/side-left.webp?h=7da90b8d","right":"img/guests/dodoring-2/side-right.webp?h=cca6b6aa"},"arrive":{"w":256,"h":256,"columns":3,"frames":6,"left":"img/guests/dodoring-2/arrive-left.webp?h=be0c561b","right":"img/guests/dodoring-2/arrive-right.webp?h=a05ed982"},"depart":{"w":256,"h":256,"columns":3,"frames":6,"left":"img/guests/dodoring-2/depart-left.webp?h=8e1450f2","right":"img/guests/dodoring-2/depart-right.webp?h=1e1e40a4"},"walkFront":{"w":256,"h":256,"columns":4,"frames":12,"src":"img/guests/dodoring-2/walk-front.webp?h=69002647"},"walkBack":{"w":256,"h":256,"columns":4,"frames":12,"src":"img/guests/dodoring-2/walk-back.webp?h=ad0c1da4"},"lookAround":{"w":256,"h":256,"columns":4,"frames":12,"src":"img/guests/dodoring-2/look-around.webp?h=95166537"},"turn":{"w":256,"h":256,"columns":4,"frames":4,"left":"img/guests/dodoring-2/turn-left.webp?h=2b74bb8e","right":"img/guests/dodoring-2/turn-right.webp?h=653ab8de"},"soakBlink":{"w":256,"h":256,"columns":4,"frames":4,"src":"img/guests/dodoring-2/soak-blink.webp?h=41489022"}},"jinuk":{"front":{"w":256,"h":256,"columns":1,"frames":1,"src":"img/guests/jinuk/front.webp?h=633ad3c1"},"idle":{"w":256,"h":256,"columns":4,"frames":12,"src":"img/guests/jinuk/idle.webp?h=8ffef67f"},"blink":{"w":256,"h":256,"columns":4,"frames":4,"src":"img/guests/jinuk/blink.webp?h=61c97f0f"},"walk":{"w":256,"h":256,"columns":4,"frames":12,"left":"img/guests/jinuk/walk-left.webp?h=2eb236c1","right":"img/guests/jinuk/walk-right.webp?h=b70df48f"},"sideWalk":{"w":256,"h":256,"columns":4,"frames":12,"left":"img/guests/jinuk/side-left.webp?h=51409d14","right":"img/guests/jinuk/side-right.webp?h=d6afcb18"},"arrive":{"w":256,"h":256,"columns":3,"frames":6,"left":"img/guests/jinuk/arrive-left.webp?h=6ca0804d","right":"img/guests/jinuk/arrive-right.webp?h=8a982715"},"depart":{"w":256,"h":256,"columns":3,"frames":6,"left":"img/guests/jinuk/depart-left.webp?h=e406cd00","right":"img/guests/jinuk/depart-right.webp?h=929b28c9"},"portrait":{"w":256,"h":256,"columns":1,"frames":1,"src":"img/guests/jinuk/portrait.webp?h=5f2d7c07"},"walkFront":{"w":256,"h":256,"columns":4,"frames":12,"src":"img/guests/jinuk/walk-front.webp?h=f858c7ae"},"walkBack":{"w":256,"h":256,"columns":4,"frames":12,"src":"img/guests/jinuk/walk-back.webp?h=ad7a8137"},"lookAround":{"w":256,"h":256,"columns":4,"frames":12,"src":"img/guests/jinuk/look-around.webp?h=c65abc67"},"turn":{"w":256,"h":256,"columns":4,"frames":4,"left":"img/guests/jinuk/turn-left.webp?h=048e1726","right":"img/guests/jinuk/turn-right.webp?h=35bbb198"}},"bosong":{"front":{"w":256,"h":256,"columns":1,"frames":1,"src":"img/guests/bosong/front.webp?h=471f2756"},"idle":{"w":256,"h":256,"columns":4,"frames":12,"src":"img/guests/bosong/idle.webp?h=bf46cc26"},"blink":{"w":256,"h":256,"columns":4,"frames":4,"src":"img/guests/bosong/blink.webp?h=abc87309"},"walk":{"w":256,"h":256,"columns":4,"frames":12,"left":"img/guests/bosong/walk-left.webp?h=ad32acc3","right":"img/guests/bosong/walk-right.webp?h=5b2f2aff"},"sideWalk":{"w":256,"h":256,"columns":4,"frames":12,"left":"img/guests/bosong/side-left.webp?h=d71b1416","right":"img/guests/bosong/side-right.webp?h=ccf4a660"},"arrive":{"w":256,"h":256,"columns":3,"frames":6,"left":"img/guests/bosong/arrive-left.webp?h=eddcbf34","right":"img/guests/bosong/arrive-right.webp?h=7d98ca33"},"depart":{"w":256,"h":256,"columns":3,"frames":6,"left":"img/guests/bosong/depart-left.webp?h=38af0cc8","right":"img/guests/bosong/depart-right.webp?h=d963b34e"},"portrait":{"w":256,"h":256,"columns":1,"frames":1,"src":"img/guests/bosong/portrait.webp?h=c1384693"},"walkFront":{"w":256,"h":256,"columns":4,"frames":12,"src":"img/guests/bosong/walk-front.webp?h=8bde870b"},"walkBack":{"w":256,"h":256,"columns":4,"frames":12,"src":"img/guests/bosong/walk-back.webp?h=63d90f47"},"lookAround":{"w":256,"h":256,"columns":4,"frames":12,"src":"img/guests/bosong/look-around.webp?h=1e6bcab2"},"turn":{"w":256,"h":256,"columns":4,"frames":4,"left":"img/guests/bosong/turn-left.webp?h=622da445","right":"img/guests/bosong/turn-right.webp?h=f84e8982"}},"yeoul":{"front":{"w":256,"h":256,"columns":1,"frames":1,"src":"img/guests/yeoul/front.webp?h=7cdec3d1"},"idle":{"w":256,"h":256,"columns":4,"frames":12,"src":"img/guests/yeoul/idle.webp?h=04028f8a"},"blink":{"w":256,"h":256,"columns":4,"frames":4,"src":"img/guests/yeoul/blink.webp?h=c3be36db"},"walk":{"w":256,"h":256,"columns":4,"frames":12,"left":"img/guests/yeoul/walk-left.webp?h=3c8cc8c2","right":"img/guests/yeoul/walk-right.webp?h=8ddbbacd"},"sideWalk":{"w":256,"h":256,"columns":4,"frames":12,"left":"img/guests/yeoul/side-left.webp?h=04acb311","right":"img/guests/yeoul/side-right.webp?h=86eee425"},"arrive":{"w":256,"h":256,"columns":3,"frames":6,"left":"img/guests/yeoul/arrive-left.webp?h=fdd4bf0e","right":"img/guests/yeoul/arrive-right.webp?h=d7e5c530"},"depart":{"w":256,"h":256,"columns":3,"frames":6,"left":"img/guests/yeoul/depart-left.webp?h=18ee5e72","right":"img/guests/yeoul/depart-right.webp?h=06c41a5d"},"portrait":{"w":256,"h":256,"columns":1,"frames":1,"src":"img/guests/yeoul/portrait.webp?h=7cdec3d1"},"walkFront":{"w":256,"h":256,"columns":4,"frames":12,"src":"img/guests/yeoul/walk-front.webp?h=1fccd7ff"},"walkBack":{"w":256,"h":256,"columns":4,"frames":12,"src":"img/guests/yeoul/walk-back.webp?h=17383788"},"lookAround":{"w":256,"h":256,"columns":4,"frames":12,"src":"img/guests/yeoul/look-around.webp?h=55b95e47"},"turn":{"w":256,"h":256,"columns":4,"frames":4,"left":"img/guests/yeoul/turn-left.webp?h=aadecb3c","right":"img/guests/yeoul/turn-right.webp?h=f9764679"}},"beoseo":{"front":{"w":256,"h":256,"columns":1,"frames":1,"src":"img/guests/beoseo/front.webp?h=8215928a"},"idle":{"w":256,"h":256,"columns":4,"frames":12,"src":"img/guests/beoseo/idle.webp?h=03a12ed7"},"blink":{"w":256,"h":256,"columns":4,"frames":4,"src":"img/guests/beoseo/blink.webp?h=7d861347"},"walk":{"w":256,"h":256,"columns":4,"frames":12,"left":"img/guests/beoseo/walk-left.webp?h=6600ac2a","right":"img/guests/beoseo/walk-right.webp?h=070a8a2e"},"sideWalk":{"w":256,"h":256,"columns":4,"frames":12,"left":"img/guests/beoseo/side-left.webp?h=263a6e08","right":"img/guests/beoseo/side-right.webp?h=53660213"},"arrive":{"w":256,"h":256,"columns":3,"frames":6,"left":"img/guests/beoseo/arrive-left.webp?h=435aeaaa","right":"img/guests/beoseo/arrive-right.webp?h=de08cc99"},"depart":{"w":256,"h":256,"columns":3,"frames":6,"left":"img/guests/beoseo/depart-left.webp?h=fe1a2fe6","right":"img/guests/beoseo/depart-right.webp?h=5d3b890d"},"portrait":{"w":256,"h":256,"columns":1,"frames":1,"src":"img/guests/beoseo/portrait.webp?h=8215928a"},"walkFront":{"w":256,"h":256,"columns":4,"frames":12,"src":"img/guests/beoseo/walk-front.webp?h=e1f2b1ac"},"walkBack":{"w":256,"h":256,"columns":4,"frames":12,"src":"img/guests/beoseo/walk-back.webp?h=af1d45a6"},"lookAround":{"w":256,"h":256,"columns":4,"frames":12,"src":"img/guests/beoseo/look-around.webp?h=00182e86"},"turn":{"w":256,"h":256,"columns":4,"frames":4,"left":"img/guests/beoseo/turn-left.webp?h=9a8658e0","right":"img/guests/beoseo/turn-right.webp?h=924592f6"}},"chamusae":{"front":{"w":256,"h":256,"columns":1,"frames":1,"src":"img/guests/chamusae/front.webp?h=5848a8ba"},"idle":{"w":256,"h":256,"columns":4,"frames":12,"src":"img/guests/chamusae/idle.webp?h=f569edf7"},"blink":{"w":256,"h":256,"columns":4,"frames":4,"src":"img/guests/chamusae/blink.webp?h=d83277ab"},"walk":{"w":256,"h":256,"columns":4,"frames":12,"left":"img/guests/chamusae/walk-left.webp?h=907bbeb5","right":"img/guests/chamusae/walk-right.webp?h=62c8302a"},"sideWalk":{"w":256,"h":256,"columns":4,"frames":12,"left":"img/guests/chamusae/side-left.webp?h=2a8dae13","right":"img/guests/chamusae/side-right.webp?h=2be8f909"},"arrive":{"w":256,"h":256,"columns":3,"frames":6,"left":"img/guests/chamusae/arrive-left.webp?h=ae26e8f5","right":"img/guests/chamusae/arrive-right.webp?h=ff709a85"},"depart":{"w":256,"h":256,"columns":3,"frames":6,"left":"img/guests/chamusae/depart-left.webp?h=6868bf89","right":"img/guests/chamusae/depart-right.webp?h=6260c87b"},"portrait":{"w":256,"h":256,"columns":1,"frames":1,"src":"img/guests/chamusae/portrait.webp?h=6687acd7"},"walkFront":{"w":256,"h":256,"columns":4,"frames":12,"src":"img/guests/chamusae/walk-front.webp?h=857f6168"},"walkBack":{"w":256,"h":256,"columns":4,"frames":12,"src":"img/guests/chamusae/walk-back.webp?h=d7d604d9"},"lookAround":{"w":256,"h":256,"columns":4,"frames":12,"src":"img/guests/chamusae/look-around.webp?h=a03f41e8"},"turn":{"w":256,"h":256,"columns":4,"frames":4,"left":"img/guests/chamusae/turn-left.webp?h=692ffc2c","right":"img/guests/chamusae/turn-right.webp?h=5f81be75"}}},"hotSpring":{"src":"img/hot-spring/level1-hot-spring.webp?h=e1470498","level2":{"src":"img/hot-spring/stone-steps.webp?h=998a2677","sheet":"img/hot-spring/stone-steps-flow.webp?h=c2547b50"},"guests":{"bami":{"src":"img/hot-spring/soak-bami.webp?h=d87ed581","columns":4,"frames":12},"beoseo":{"src":"img/hot-spring/soak-beoseo.webp?h=b713d2c6","columns":4,"frames":12},"bosong":{"src":"img/hot-spring/soak-bosong.webp?h=86aadc2b","columns":4,"frames":12},"chamusae":{"src":"img/hot-spring/soak-chamusae.webp?h=b11204ed","columns":4,"frames":12},"dodoring-2":{"src":"img/hot-spring/soak-dodoring-2.webp?h=0ca00fe8","columns":4,"frames":12},"dodoring":{"src":"img/hot-spring/soak-dodoring.webp?h=82224a8f","columns":4,"frames":12},"dor":{"src":"img/hot-spring/soak-dor.webp?h=4766ec36","columns":4,"frames":12},"haeba":{"src":"img/hot-spring/soak-haeba.webp?h=831d547b","columns":4,"frames":12},"jinuk":{"src":"img/hot-spring/soak-jinuk.webp?h=bbd624aa","columns":4,"frames":12},"namuna":{"src":"img/hot-spring/soak-namuna.webp?h=70193c23","columns":4,"frames":12},"puru":{"src":"img/hot-spring/soak-puru.webp?h=2687de46","columns":4,"frames":12},"yeoul":{"src":"img/hot-spring/soak-yeoul.webp?h=820757a2","columns":4,"frames":12}}},"inn3":{"w":320,"h":256,"doorX":147,"frames":12,"empty":{"day":"img/tent-3-empty-day.webp?h=602269b7","moon":"img/tent-3-empty-moon.webp?h=778a24d2"},"occupied":{"day":"img/tent-3-occupied-day.webp?h=9574598b","moon":"img/tent-3-occupied-moon.webp?h=674c2a0b"}},"inn4":{"w":320,"h":256,"doorX":156,"frames":12,"empty":{"day":"img/tent-4-empty-day.webp?h=e9efc4e7","moon":"img/tent-4-empty-moon.webp?h=a36ee386"},"occupied":{"day":"img/tent-4-occupied-day.webp?h=c2ce36a7","moon":"img/tent-4-occupied-moon.webp?h=af927f2a"}},"inn5":{"w":320,"h":256,"doorX":196,"frames":12,"empty":{"day":"img/tent-5-empty-day.webp?h=f7aedee9","moon":"img/tent-5-empty-moon.webp?h=bea65c9c"},"occupied":{"day":"img/tent-5-occupied-day.webp?h=277249b2","moon":"img/tent-5-occupied-moon.webp?h=4a62c1dc"}},"restaurant":{"w":320,"h":256,"frames":24,"extraSeat":{"day":"img/restaurant/extra-seat-day.webp?h=0540392d","moon":"img/restaurant/extra-seat-moon.webp?h=c2b147ec"},"day":"img/restaurant/level-1-day.webp?h=20b1d32e","portrait":"img/restaurant/level-1.webp?h=80f9badf","moon":"img/restaurant/level-1-moon.webp?h=040162ed","guests":{"bami":{"src":"img/restaurant/dining/bami.webp?h=474ed5ae","columns":1,"frames":24,"moodBottom":76},"beoseo":{"src":"img/restaurant/dining/beoseo.webp?h=ae7d5d66","columns":1,"frames":24,"moodBottom":69},"bosong":{"src":"img/restaurant/dining/bosong.webp?h=8fd9d004","columns":1,"frames":24,"moodBottom":58},"chamusae":{"src":"img/restaurant/dining/chamusae.webp?h=6b6d112e","columns":1,"frames":24,"moodBottom":67},"dodoring-2":{"src":"img/restaurant/dining/dodoring-2.webp?h=f21bc4ea","columns":1,"frames":24,"moodBottom":95},"dodoring":{"src":"img/restaurant/dining/dodoring.webp?h=7cf60eee","columns":1,"frames":24,"moodBottom":72},"dor":{"src":"img/restaurant/dining/dor.webp?h=74f8e708","columns":1,"frames":24,"moodBottom":76},"haeba":{"src":"img/restaurant/dining/haeba.webp?h=432ce145","columns":1,"frames":24,"moodBottom":77},"jinuk":{"src":"img/restaurant/dining/jinuk.webp?h=344baf03","columns":1,"frames":24,"moodBottom":48},"namuna":{"src":"img/restaurant/dining/namuna.webp?h=dbcd1fa9","columns":1,"frames":24,"moodBottom":79},"puru":{"src":"img/restaurant/dining/puru.webp?h=6313f3c4","columns":1,"frames":24,"moodBottom":83},"yeoul":{"src":"img/restaurant/dining/yeoul.webp?h=e39c4e2e","columns":1,"frames":24,"moodBottom":68}}}};
 // ===== WORLD DATA END =====
 // ===== ASSET HASH START =====
 // tools/prep-assets.py 가 만든 값. 손으로 고치지 말고 도구를 다시 돌린다.
-const ASSET_HASH={"img/items/bone.webp":"229e396b","img/items/gravel.webp":"be6cafaa","img/items/leaf.webp":"2dc55012","img/items/leather.webp":"83e3d5c2","img/items/pebble.webp":"bb421cfb","img/items/rope.webp":"d5efab0c","img/items/twig.webp":"90b243ce","img/guestbook/catalog/anonymous-guest.webp":"5697e2fe","img/guestbook/catalog/bag.webp":"5ce37547","img/guestbook/catalog/chest.webp":"82af622d","img/guestbook/catalog/mushroom-soup.webp":"9d455d96","img/guestbook/catalog/oakleaf-potion.webp":"5baa3213","img/guestbook/catalog/wooden-cookbook.webp":"bd7a9b3b","img/tutorial/bag-items.webp":"c3bcd972","img/tutorial/bathing.webp":"cdc91759","img/tutorial/guest-cards.webp":"0db8839f","img/tutorial/item-sale.webp":"d454b4b7","img/tutorial/merchant-level.webp":"3f2b55f7","img/tutorial/merchant-loot.webp":"37206ff0","img/tutorial/merchant-shelf.webp":"fdba49d0","img/tutorial/merchant-visit.webp":"119f0df1","img/tutorial/return-gift.webp":"7e9337f1","img/tutorial/spring-hours.webp":"d473d2b6","img/tutorial/walking.webp":"78d61a86","img/restaurant/order-tickets/chill.webp":"48a30df4","img/restaurant/order-tickets/coin.webp":"ba502254","img/restaurant/order-tickets/cookbook.webp":"cf108762","img/restaurant/order-tickets/crate.webp":"3e7a6121","img/restaurant/order-tickets/flip.webp":"afcb85ec","img/restaurant/order-tickets/frame.webp":"18f30c34","img/restaurant/order-tickets/header.webp":"9d32e7ee","img/restaurant/order-tickets/lock.webp":"1ac7faff","img/restaurant/order-tickets/panel-wood.webp":"67f85474","img/restaurant/order-tickets/restaurant-lv1.webp":"def92d42","img/restaurant/order-tickets/restaurant-lv2-preview.webp":"98a3a91c","img/restaurant/order-tickets/shelf-frame.webp":"815c8ce7","img/restaurant/order-tickets/shelf-plate.webp":"6f8fb16c","img/restaurant/order-tickets/shelf-wood.webp":"2dc811c6","img/restaurant/order-tickets/slime-pudding.webp":"bc7a50eb","img/restaurant/order-tickets/stir.webp":"98c30fe7","img/restaurant/order-tickets/upgrade.webp":"297a80b2"};
-const BUILD='c1424c5d7bf2';
+const ASSET_HASH={"img/items/bone.webp":"229e396b","img/items/gravel.webp":"be6cafaa","img/items/leaf.webp":"2dc55012","img/items/leather.webp":"83e3d5c2","img/items/pebble.webp":"bb421cfb","img/items/rope.webp":"d5efab0c","img/items/slime-jelly.webp":"b143caac","img/items/twig.webp":"90b243ce","img/guestbook/catalog/anonymous-guest.webp":"5697e2fe","img/guestbook/catalog/bag.webp":"5ce37547","img/guestbook/catalog/chest.webp":"82af622d","img/guestbook/catalog/mushroom-soup.webp":"9d455d96","img/guestbook/catalog/oakleaf-potion.webp":"5baa3213","img/guestbook/catalog/wooden-cookbook.webp":"bd7a9b3b","img/tutorial/bag-items.webp":"c3bcd972","img/tutorial/bathing.webp":"cdc91759","img/tutorial/guest-cards.webp":"0db8839f","img/tutorial/item-sale.webp":"d454b4b7","img/tutorial/merchant-level.webp":"3f2b55f7","img/tutorial/merchant-loot.webp":"37206ff0","img/tutorial/merchant-shelf.webp":"fdba49d0","img/tutorial/merchant-visit.webp":"119f0df1","img/tutorial/return-gift.webp":"7e9337f1","img/tutorial/spring-hours.webp":"d473d2b6","img/tutorial/walking.webp":"78d61a86","img/restaurant/order-tickets/chill.webp":"48a30df4","img/restaurant/order-tickets/coin.webp":"ba502254","img/restaurant/order-tickets/cookbook.webp":"cf108762","img/restaurant/order-tickets/crate.webp":"3e7a6121","img/restaurant/order-tickets/flip.webp":"afcb85ec","img/restaurant/order-tickets/frame.webp":"18f30c34","img/restaurant/order-tickets/header.webp":"9d32e7ee","img/restaurant/order-tickets/lock.webp":"1ac7faff","img/restaurant/order-tickets/panel-wood.webp":"67f85474","img/restaurant/order-tickets/restaurant-lv1.webp":"def92d42","img/restaurant/order-tickets/restaurant-lv2-preview.webp":"98a3a91c","img/restaurant/order-tickets/shelf-frame.webp":"815c8ce7","img/restaurant/order-tickets/shelf-plate.webp":"b5f3e466","img/restaurant/order-tickets/shelf-wood.webp":"819897cb","img/restaurant/order-tickets/slime-pudding.webp":"bc7a50eb","img/restaurant/order-tickets/stir.webp":"98c30fe7","img/restaurant/order-tickets/upgrade.webp":"297a80b2"};
+const BUILD='8ed900c8e84e';
 // ===== ASSET HASH END =====
 // Every picture and font address carries a fingerprint of the file, so a changed file is fetched
 // at once and an unchanged one stays cached. Addresses written in this file are stamped by the tool;
@@ -4612,6 +4677,16 @@ function heroSprite(id,tier){const d=HERO[id];return sprite(d.look,tier==null?ti
 // All positions are world pixels (the art's 1280x800 canvas, grass line y=590). #cam scales/moves them to the screen.
 const INN_ART={1:WORLD.tent,2:WORLD.tent2,3:WORLD.inn3,4:WORLD.inn4,5:WORLD.inn5};
 const GUEST_WALK_SIZE=112, WALK_CYCLE_MS=800;
+// Standing silhouette's longest edge [source pixels, target world pixels].
+// Use the same scale for every pose of that form, preserving the original proportions.
+const GUEST_WORLD_SIZE={
+  'dodoring-2':[224,92],namuna:[216,86],dor:[224,80],jinuk:[186,74],haeba:[224,74],
+  bami:[224,68],dodoring:[224,68],puru:[218,68],bosong:[204,60]
+};
+function worldGuestScale(artKey){
+  const size=GUEST_WORLD_SIZE[artKey];
+  return size?size[1]*256/(size[0]*GUEST_WALK_SIZE):1;
+}
 const MOOD_SHEET={src:'img/guests/mood-bubbles.webp?h=4fcf2fcd',columns:3,frames:6};
 const MOOD_FRAMES={'미소':0,'기쁨':1,'무표정':2,'놀람':3,'시큰둥함':4,'불만':5};
 const AMBIENT_MOODS=['미소','무표정','놀람','시큰둥함'];
@@ -4622,7 +4697,8 @@ const BOARD_WIDTH=144,BOARD_SITE_WIDTH=184,BOARD_GAP=18;
 // At 208 world pixels the stool seat is about 25px above its feet; Gangdam stands 98px tall.
 const RESTAURANT_WIDTH=208;
 const SPRING_GAP=24;
-function springWidth(){return state.hotSpringLevel===2?320:192;}
+// Both banks and the restaurant have about 193px of visible width.
+function springWidth(){return state.hotSpringLevel===2?206:208;}
 const MERCHANT_TIMER_WIDTH=84,MERCHANT_TAP_GAP=16; // Screen pixels, including on phones.
 const PEAK_Y=180;           // world y of the sun/moon at the top of their arc (keeps them below the top bar)
 const XMIN=0,XMAX=1280;     // east (rise) and west (set) x of the arc
@@ -4750,12 +4826,12 @@ function sceneInnLevel(){
 }
 function setInnArt(){
   if(!W)return;
-  const level=sceneInnLevel(),k=level+(INN_ART[level]?'':'-'+occupiedRooms());
+  const level=sceneInnLevel(),k=level+(INN_ART[level]?'':'-'+lodgingGuestCount());
   if(k===W.innKey)return;W.innKey=k;
   const a=INN_ART[level];W.inn.innerHTML='';
   if(a){
     Object.assign(W.inn.style,{left:(640-a.w/2)+'px',top:(INN_BASE-a.h)+'px',width:a.w+'px',height:a.h+'px'});
-    W.occupied=occupiedRooms()>0;
+    W.occupied=lodgingGuestCount()>0;
     const sheets=a.occupied?(W.occupied?a.occupied:a.empty):a;
     ['day','moon'].forEach(v=>W.inn.appendChild(mk('span','tent '+v,'background-image:url('+sheets[v]+');background-size:'+a.w+'px '+(a.h*a.frames)+'px;--tend:'+(-a.h*a.frames)+'px')));
   }else{
@@ -4874,38 +4950,43 @@ function placeCamera(animate){
   const vw=document.body.clientWidth,vh=document.body.clientHeight;
   const level=sceneInnLevel(),a=INN_ART[level]||innArtSize(level);
   const hasBoardSite=level>=2,hasSpring=level>=3,hasMerchant=level>=MERCHANT.innLevel;
+  const narrowPortrait=!openingGuest&&vw<=430&&vw<vh;
+  const hasRestaurant=level>=ANNEX_LEVEL,boardOnRight=narrowPortrait&&hasRestaurant;
   const leftExtra=hasBoardSite?(BOARD_WIDTH+BOARD_SITE_WIDTH)/2+BOARD_GAP:0;
   const bathWidth=springWidth(),rightExtra=hasSpring?SPRING_GAP+bathWidth:0;
   const top=openingGuest?0:$('#top').offsetHeight;
   const base=camScale(vw,vh,a.w,a.h,top);
   const plotWidth=a.w+leftExtra+rightExtra;
-  let s=hasBoardSite?Math.min(base*.94,camScale(vw,vh,plotWidth,a.h,top)):base;
+  let s=hasBoardSite&&!narrowPortrait?Math.min(base*.94,camScale(vw,vh,plotWidth,a.h,top)):base;
   // Keep both status rows below the turf and the inn below the top bar on short screens.
   const registerHeight=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--register-reserve'));
   const registerTop=vh-$('#tabs').offsetHeight-registerHeight;
   const availableWorld=registerTop-top-8;
   if(!openingGuest&&availableWorld>0)s=Math.min(s,availableWorld/(a.h+WORLD.soilTop-590));
-  const hasRestaurant=level>=ANNEX_LEVEL;
   const compactClock=hasMerchant&&vw<=540;
   const clockWidth=compactClock?44:MERCHANT_TIMER_WIDTH;
   W.merchant.toggleAttribute('data-compact-clock',compactClock);
   W.merchant.style.setProperty('--timer-width',clockWidth+'px');
   const inset=compactClock?4:hasMerchant?16:vw*.08;
-  const gap=hasRestaurant?Math.max(2,Math.min(MERCHANT_TAP_GAP,(vw-300)/12)):compactClock?13:MERCHANT_TAP_GAP;
+  const gap=narrowPortrait?8:hasRestaurant?Math.max(2,Math.min(MERCHANT_TAP_GAP,(vw-300)/12)):compactClock?13:MERCHANT_TAP_GAP;
   // Measure each side independently. The longer side sets the zoom, never the inn's position.
   function plotAt(scale){
     const halfInn=a.w*scale/2;
     const boardHalf=Math.max(44,BOARD_SITE_WIDTH*scale)/2;
     const merchantWidth=Math.max(clockWidth,GUEST_WALK_SIZE*scale);
     const restaurantWidth=Math.max(44,RESTAURANT_WIDTH*scale);
-    const boardDistance=halfInn+(hasMerchant?gap+boardHalf:(BOARD_GAP+BOARD_WIDTH/2)*scale);
-    const merchantDistance=boardDistance+boardHalf+gap+merchantWidth/2;
+    const springHalf=Math.max(44,bathWidth*scale)/2;
+    const springDistance=halfInn+SPRING_GAP*scale+springHalf;
+    const springEdge=springDistance+springHalf;
+    const boardDistance=boardOnRight?springEdge+gap+boardHalf:
+      halfInn+(hasMerchant?gap+boardHalf:(BOARD_GAP+BOARD_WIDTH/2)*scale);
+    const leftOfInn=boardOnRight?halfInn:boardDistance+boardHalf;
+    const merchantDistance=leftOfInn+gap+merchantWidth/2;
     const restaurantDistance=merchantDistance+merchantWidth/2+gap+restaurantWidth/2;
     const left=hasRestaurant?restaurantDistance+restaurantWidth/2:hasMerchant?merchantDistance+merchantWidth/2:
       hasBoardSite?boardDistance+boardHalf:halfInn;
-    const springHalf=Math.max(44,bathWidth*scale)/2;
-    const springDistance=halfInn+SPRING_GAP*scale+springHalf;
-    return {span:Math.max(left,hasSpring?springDistance+springHalf:halfInn),boardDistance,merchantDistance,restaurantDistance,springDistance};
+    const right=boardOnRight?boardDistance+boardHalf:hasSpring?springEdge:halfInn;
+    return {span:Math.max(left,right),boardDistance,merchantDistance,restaurantDistance,springDistance};
   }
   const limit=vw/2-inset;
   if(plotAt(s).span>limit){
@@ -4920,7 +5001,7 @@ function placeCamera(animate){
   const boardOffset=plot.boardDistance/s,springOffset=plot.springDistance/s;
   updateSites();
   if(hasBoardSite){
-    W.board.style.left=(640-boardOffset)+'px';
+    W.board.style.left=(640+(boardOnRight?boardOffset:-boardOffset))+'px';
     W.board.style.setProperty('--world-touch',(44/s)+'px');
   }
   if(hasSpring){
@@ -4936,7 +5017,12 @@ function placeCamera(animate){
     W.restaurant.style.setProperty('--world-touch',(44/s)+'px');
   }
   const entranceX=vw/2;
-  const groundY=openingGuest?0.60*vh:Math.min(0.60*vh,Math.max(top+8+a.h*s,registerTop-(WORLD.soilTop-590)*s));
+  let groundY=openingGuest?0.60*vh:Math.min(0.60*vh,Math.max(top+8+a.h*s,registerTop-(WORLD.soilTop-590)*s));
+  if(narrowPortrait){
+    const skyMargin=Math.min(72,Math.max(24,vh*.075));
+    const sceneHeight=Math.max(a.h*s,hasMerchant?44+GUEST_WALK_SIZE*s:0);
+    groundY=Math.min(groundY,top+skyMargin+sceneHeight);
+  }
   const ty=groundY-590*s;
   const tx=entranceX-640*s;
   W.doorX=640-a.w/2+(a.doorX??a.w/2);
@@ -5000,7 +5086,7 @@ function bldSVG(glowId='glow'){
   s+='<polygon points="'+(x0-10)+','+top+' '+(180)+','+(top-34)+' '+(x0+w+10)+','+top+'" fill="#2a1f3a"/>';
   s+='<polygon points="'+(x0-10)+','+top+' '+(180)+','+(top-34)+' '+(180)+','+(top-30)+' '+(x0-4)+','+top+'" fill="#3a2b4e"/>';
   s+='<rect x="'+(x0+w-34)+'" y="'+(top-30)+'" width="12" height="22" fill="#33243c"/>';
-  let wi=0;const gN=occupiedRooms();
+  let wi=0;const gN=lodgingGuestCount();
   for(let f=0;f<fl;f++){
     const ys=142-(f+1)*fh+9,xs=f===0?[.16,.84]:[.16,.5,.84];
     xs.forEach(px=>{const lit=wi<gN;s+='<rect x="'+(x0+w*px-9)+'" y="'+ys+'" width="18" height="18" rx="2" fill="'+(lit?'#ffcf70':'#252d5a')+'"/>';
@@ -5025,7 +5111,7 @@ function guestCard(g){
   const art=WORLD.guests[guestArtKey(g.characterId)],portrait=art?.portrait||art?.front||art?.idle;
   const portraitStyle=portrait?'background-image:url('+portrait.src+');background-size:'
     +portrait.columns*100+'% '+Math.ceil(portrait.frames/portrait.columns)*100+'%':'';
-  const bed=occupiesRoom(g)?'<span class="guest-bed" role="img" aria-label="숙박 중">'+ICO.bed+'</span>':'';
+  const bed=isLodgingStay(g)?'<span class="guest-bed" role="img" aria-label="숙박 중">'+ICO.bed+'</span>':'';
   return '<article class="guest" data-gid="'+g.id+'"><span class="guest-portrait" aria-hidden="true" style="'+portraitStyle+'"></span>'
     +'<div class="guest-heading"><h3 class="guest-name">'+esc(g.name)+'</h3><span class="guest-fee" title="현재 예상 요금">'
     +'<span class="book-sr">현재 예상 요금 </span>'+ICO.gold+'<span class="fee-value"></span><span class="book-sr">골드</span></span></div>'
@@ -5056,6 +5142,22 @@ function buildingPrice(k,amount,name=RES_N[k]){
   const have='<span data-have="'+k+'">'+fmt(owned)+'</span>';
   return '<span class="inn-price '+availability+'" data-need="'+k+'" data-v="'+amount+'">'+itemIcon(k)
     +name+' '+fmt(amount)+(RES.includes(k)?'':'개')+' <small>(보유 '+have+')</small></span>';
+}
+function materialsTable(costs){
+  const rows=costs.map(({id,name,amount})=>{
+    const owned=buildingStock(id);
+    return '<tr><td><span class="ingredient-name">'+itemIcon(id)+'<b>'+esc(name)+'</b></span></td>'
+      +'<td><strong class="'+(owned>=amount?'ok':'no')+'" data-need="'+esc(id)+'" data-v="'+amount+'" data-have="'+esc(id)+'">'
+      +owned.toLocaleString('ko-KR')+'</strong> / '+amount.toLocaleString('ko-KR')+'</td></tr>';
+  }).join('');
+  return '<table class="materials-table"><thead><tr><th scope="col">재료</th><th scope="col">보유 / 필요</th></tr></thead><tbody>'+rows+'</tbody></table>';
+}
+function materialsWithGold(plan){
+  return materialsTable([...plan.materials,{id:'gold',name:RES_N.gold,amount:plan.gold}]);
+}
+function facilityUpgradeLock(message){
+  return '<section class="facility-upgrade-lock" aria-label="업그레이드"><span class="facility-padlock" aria-hidden="true"><i></i></span>'
+    +'<p>'+esc(message)+'</p></section>';
 }
 function innStayLabel(level){return innStayHours(level).join('~')+'시간';}
 function springTimeLabel(){
@@ -5106,19 +5208,18 @@ function innUpgradeContent(){
   const L=state.inn,next=L+1;
   if(state.buildEnd)return ICO.constructionWorker+'<p class="mut">'+next+'레벨 여관을 짓고 있어요.</p><p class="inn-facts">남은 시간 <b id="inn-panel-time" role="timer">'+buildTimeLeft(state.buildEnd,innBuildDuration(L))+'</b></p>';
   if(L>=LAST_BUILDABLE_INN)return '<p class="mut">여관이 최고 레벨에 도달했어요.</p>';
-  const costs=Object.entries(innCost(L)).filter(([,amount])=>amount>0);
-  const prices=costs.map(([k,amount])=>buildingPrice(k,amount)).join('');
+  const costs=Object.entries(innCost(L)).filter(([,amount])=>amount>0).map(([id,amount])=>({id,amount,name:RES_N[id]}));
   const unlocks=nextUnlocks(next);
   const list=items=>items.length?'<ul class="plain">'+items.map(t=>'<li>'+esc(t)+'</li>').join('')+'</ul>':'';
   const action=' data-act="upgrade"'+(canUpgrade()?'':' disabled');
-  const rate=roomRate(L),nextRate=roomRate(next),blocksPerHour=60/BILLING_MINUTES;
+  const rate=roomRate(L),nextRate=roomRate(next);
   const stay=innStayLabel(L),nextStay=innStayLabel(next);
   return '<dl class="inn-details">'+(roomCap()!==roomCap(next)?'<div><dt>객실</dt><dd>'+roomCap()+'개 → <b>'+roomCap(next)+'개</b></dd></div>':'')
-   +(nextRate>rate?'<div><dt>'+BILLING_MINUTES+'분당 숙박비</dt><dd>'+rate+'골드 → <b>'+nextRate+'골드</b></dd></div>'
-     +'<div><dt>시간당 요금 상승</dt><dd>'+rate*blocksPerHour+'골드 → <b>'+nextRate*blocksPerHour+'골드</b></dd></div>':'')
+   +(nextRate>rate?'<div><dt>'+BILLING_MINUTES+'분당 숙박비</dt><dd>'+rate+'골드 → <b>'+nextRate+'골드</b></dd></div>':'')
    +(stay!==nextStay?'<div><dt>숙박 시간</dt><dd>'+stay+' → <b>'+nextStay+'</b></dd></div>':'')
    +(HEROES.length?'<div><dt>영웅 최대 레벨</dt><dd>'+heroCap()+(heroCap(next)>heroCap()?' → <b>'+heroCap(next)+'</b>':'')+'</dd></div>':'')+'</dl>'+list(unlocks)
-   +'<div class="inn-bill">공사 비용 '+prices+(innBuildDuration(L)?'<span>소요 시간 '+formatElapsedTime(innBuildDuration(L))+'</span>':'')+'</div>'
+   +(innBuildDuration(L)?'<div class="inn-bill">소요 시간 '+formatElapsedTime(innBuildDuration(L))+'</div>':'')
+   +materialsTable(costs)
    +'<button class="inn-start"'+action+'>업그레이드</button>';
 }
 function openInfoPanel(id,title,content){
@@ -5257,7 +5358,7 @@ function openRestaurant(){
     openInfoPanel('restaurant-build-title','식당 건설','<div class="board-construction"><img class="board-portrait" src="'+WORLD.restaurant.portrait+'" alt=""><h3 class="inn-name">식당 · 1레벨</h3>'+action+'</div>');
     $('#layer .inn-close').focus();return;
   }
-  kitchen={view:'menu',category:'전체',dialog:'',id:'',days:7,metric:'gold',stamp:'',returnButton:null};
+  kitchen={view:'menu',category:'전체',dialog:'',id:'',days:7,metric:'gold',stamp:'',returnButton:null,ready:false};
   openModal('<div class="mk"><section class="shell"><div class="top">'+kitchenArt('cookbook','brand')+'<h1 id="restaurant-title">주문표 주방</h1><span class="sub">모량여관 식당</span><button class="cross" data-act="close" aria-label="식당 닫기">×</button></div><div class="columns"><section class="work"></section><aside class="side" aria-label="식당 관리"></aside></div><div class="veil" role="dialog" aria-modal="true" aria-labelledby="kitchen-dialog-title" hidden></div></section></div>','restaurant-title');
   refreshKitchen();
   $('#layer .cross').focus({preventScroll:true});
@@ -5267,6 +5368,10 @@ function kitchenArt(name,cls='glyph'){
   return '<img class="'+cls+'" src="'+asset('img/restaurant/order-tickets/'+name+'.webp')+'" alt="" draggable="false">';
 }
 function dishPhoto(dish){return '<img class="dish" src="'+esc(dish.art)+'" alt="" draggable="false">';}
+function platedDish(dish,count=0){
+  return kitchenArt('shelf-plate','plate')+'<span class="plated-dish">'+dishPhoto(dish)
+    +(count?'<b class="amount">×'+count+'</b>':'')+'</span>';
+}
 function kitchenAction(action,id=''){
   return ' data-act="kitchen-action" data-kitchen="'+action+'" data-id="'+esc(id)+'"';
 }
@@ -5275,14 +5380,6 @@ function kitchenButton(label,action,id='',cls='',disabled=false){
 }
 function kitchenChoice(label,action,id,selected){
   return '<button type="button" class="tab"'+kitchenAction(action,id)+' aria-pressed="'+selected+'">'+esc(label)+'</button>';
-}
-function kitchenCosts(plan){return [...plan.materials,{id:'gold',name:'골드',amount:plan.gold}];}
-function kitchenMaterials(plan){
-  const rows=kitchenCosts(plan).map(m=>{
-    const n=buildingStock(m.id),icon=m.id==='gold'?kitchenArt('coin','coin'):itemIcon(m.id);
-    return '<tr><td><span class="ingredient-name">'+icon+'<b>'+esc(m.name)+'</b></span></td><td><strong class="'+(n>=m.amount?'enough':'short')+'">'+n.toLocaleString('ko-KR')+'</strong> / '+m.amount.toLocaleString('ko-KR')+'</td></tr>';
-  }).join('');
-  return '<table><thead><tr><th>재료</th><th>보유 / 필요</th></tr></thead><tbody>'+rows+'</tbody></table>';
 }
 function kitchenMenu(){
   const categories=['전체','고기류','생선류','야채류','간식'];
@@ -5297,26 +5394,35 @@ function kitchenMenu(){
 }
 function kitchenShelf(){
   const ids=Object.keys(state.preparedDishes),cap=plateCapacity(state);
-  const slots=Array.from({length:cap},(_,i)=>{
+  const columns=3;
+  const slots=Array.from({length:Math.ceil(cap/columns)*columns},(_,i)=>{
+    if(i>=cap)return '<div class="shelf-slot" aria-hidden="true"></div>';
     const r=RECIPE_CATALOG.find(d=>d.id===ids[i]);
-    if(!r)return '<div class="shelf-slot" aria-label="빈 접시">'+kitchenArt('shelf-plate','plate')+'</div>';
+    if(!r)return '<div class="shelf-slot" role="img" aria-label="빈 접시">'+kitchenArt('shelf-plate','plate')+'</div>';
     const count=state.preparedDishes[r.id];
-    return '<button class="shelf-slot"'+kitchenAction('detail',r.id)+' aria-label="'+esc(r.name)+' '+count+'개">'+kitchenArt('shelf-plate','plate')+'<span class="plated-dish">'+dishPhoto(r)+'<b class="amount">×'+count+'</b></span><span class="shelf-name">'+esc(r.name)+'</span></button>';
+    return '<button class="shelf-slot"'+kitchenAction('detail',r.id)+' aria-label="'+esc(r.name)+' '+count+'개">'+platedDish(r,count)+'<span class="shelf-name">'+esc(r.name)+'</span></button>';
   }).join('');
-  return '<div class="stock-head">'+kitchenButton('‹ 뒤로','menu')+'<h2>보유 요리</h2><span class="slot-count">접시 '+ids.length+' / '+cap+'</span></div><div class="scroll"><div class="shelf" aria-label="접시 선반">'+slots+'</div></div>';
+  return '<div class="stock-head">'+kitchenButton('‹ 뒤로','menu')+'<h2>보유 요리</h2></div><div class="scroll"><div class="shelf" aria-label="접시 선반">'+slots+'</div></div>';
 }
 function kitchenTimer(recipe,main){
   const progress='<progress max="1" value="0" aria-label="조리 진행률"></progress>';
   if(!main)return '<section class="timer"><strong class="timer-title">요리 제작 중</strong><div class="timer-food">'+dishPhoto(recipe)+esc(recipe.name)+'</div>'+progress+'<div class="timer-foot">남은 시간 <b class="timer-left"></b></div></section>';
   return '<div class="stove"><picture><source media="(prefers-reduced-motion:reduce)" srcset="img/restaurant/kitchen/cauldron-still.webp?h=17995d24"><img src="img/restaurant/kitchen/cauldron.webp?h=c1f9ead2" alt="장작불 위에서 끓는 솥"></picture><h2>'+esc(recipe.name)+' 조리 중</h2>'+progress+'<p>남은 시간 <b class="timer-left" role="timer"></b></p><span>예상 완성 수량 1개</span></div>';
 }
+function kitchenCookingResult(recipe){
+  return '<div class="stove"><section class="dialog ticket cooking-result" aria-labelledby="cooking-result-title">'
+    +'<h2 id="cooking-result-title">요리가 완성되었습니다.</h2><div class="dish-preview" aria-hidden="true">'+platedDish(recipe)+'</div>'
+    +'<p>'+esc(recipe.name)+'</p><p>완성 수량 <b>1개</b></p>'+kitchenButton('완성하기','collect',recipe.id,'solid')+'</section></div>';
+}
 function kitchenSide(recipe){
   const level=state.restaurantLevel,plan=RESTAURANT_LEVELS[level+1],today=dishSalesReport(state,1);
+  const locked=plan&&state.inn<plan.inn;
   const upgrade=state.restaurantBuildEnd?'업그레이드 중 <b id="restaurant-panel-time" role="timer"></b>':plan?'업그레이드':'최고 레벨';
+  const cost=locked?'<span>잠김</span>':plan&&!state.restaurantBuildEnd?'<span>'+kitchenArt('coin','coin')+' '+plan.gold.toLocaleString('ko-KR')+'</span>':'';
   const best=Math.max(1,...today.buckets.map(b=>b.quantity));
   const bars=today.buckets.map(b=>'<i style="height:'+Math.max(2,Math.round(b.quantity/best*28))+'px"></i>').join('');
-  return '<h2>식당 관리 <b class="level">Lv. '+level+'</b></h2><div class="facility">'+kitchenArt(level===1?'restaurant-lv1':'restaurant-lv2-preview','building')+'</div><div class="statline">보유 요리 접시 <b>'+plateCapacity(state)+'칸</b></div>'
-    +kitchenButton(kitchenArt('upgrade')+'<span>'+upgrade+'</span>'+(plan&&!state.restaurantBuildEnd?'<span>'+kitchenArt('coin','coin')+' '+plan.gold.toLocaleString('ko-KR')+'</span>':''),'upgrade','','side-btn upgrade',!plan||!!state.restaurantBuildEnd)
+  return '<h2>식당 관리 <b class="level">Lv. '+level+'</b></h2><div class="facility">'+kitchenArt('restaurant-lv1','building')+'</div><div class="statline">보유 요리 접시 <b>'+plateCapacity(state)+'칸</b></div>'
+    +kitchenButton(kitchenArt(locked?'lock':'upgrade')+'<span>'+upgrade+'</span>'+cost,'upgrade','','side-btn upgrade',!plan||!!state.restaurantBuildEnd)
     +kitchenButton(kitchenArt('crate')+'<span>요리 관리</span><span>›</span>','stock','','side-btn')
     +'<button class="btn side-btn locked" disabled>'+kitchenArt('lock')+'<span>직원 관리</span><small>잠김</small></button>'
     +'<button class="report-card"'+kitchenAction('sales')+'><b>판매 현황 <span>›</span></b><span>오늘 '+today.quantity+'개 판매<br>'+kitchenArt('coin','coin')+' '+today.gold.toLocaleString('ko-KR')+' 골드</span><span class="mini-bars" aria-hidden="true">'+bars+'</span></button>'
@@ -5329,7 +5435,7 @@ function kitchenReport(){
     const dish=RECIPE_CATALOG.find(d=>d.id===row.id);
     return '<tr><td><span class="sales-row">'+(dish?dishPhoto(dish)+esc(dish.name):'이전 메뉴')+'</span></td><td>'+row.quantity+'개</td><td>'+row.gold.toLocaleString('ko-KR')+' 골드</td></tr>';
   }).join('');
-  return '<section class="dialog report"><div class="sales-bar">모량여관 식당<button aria-label="판매 현황 닫기"'+kitchenAction('back')+'>×</button></div><div class="sales-content"><div class="heading-row"><h2 id="kitchen-dialog-title">판매 현황</h2><div class="switch">'+kitchenChoice('오늘','days','1',days===1)+kitchenChoice('최근 7일','days','7',days===7)+'</div></div><div class="totals"><div>판매 수량<br><b>'+report.quantity+'</b> 개</div><div>총매출<br>'+kitchenArt('coin','coin')+' <b>'+report.gold.toLocaleString('ko-KR')+'</b> 골드</div></div><div class="heading-row"><h3>'+(days===1?'시간대별':'날짜별')+' 판매</h3><div class="switch">'+kitchenChoice('수량','metric','quantity',metric==='quantity')+kitchenChoice('매출','metric','gold',metric==='gold')+'</div></div><div class="chart" role="group" aria-label="'+(metric==='gold'?'매출 그래프':'판매 수량 그래프')+'">'+bars+'</div><hr class="divider"><h3>요리별 판매 내역</h3><table><thead><tr><th>요리</th><th>수량</th><th>매출</th></tr></thead><tbody>'+(rows||'<tr><td colspan="3">이 기간에 판매한 요리가 없어요.</td></tr>')+'</tbody></table></div></section>';
+  return '<section class="dialog report"><div class="sales-bar">모량여관 식당<button class="cross" aria-label="판매 현황 닫기"'+kitchenAction('back')+'>×</button></div><div class="sales-content"><div class="heading-row"><h2 id="kitchen-dialog-title">판매 현황</h2><div class="switch">'+kitchenChoice('오늘','days','1',days===1)+kitchenChoice('최근 7일','days','7',days===7)+'</div></div><div class="totals"><div>판매 수량<br><b>'+report.quantity+'</b> 개</div><div>총매출<br>'+kitchenArt('coin','coin')+' <b>'+report.gold.toLocaleString('ko-KR')+'</b> 골드</div></div><div class="heading-row"><h3>'+(days===1?'시간대별':'날짜별')+' 판매</h3><div class="switch">'+kitchenChoice('수량','metric','quantity',metric==='quantity')+kitchenChoice('매출','metric','gold',metric==='gold')+'</div></div><div class="chart" role="group" aria-label="'+(metric==='gold'?'매출 그래프':'판매 수량 그래프')+'">'+bars+'</div><hr class="divider"><h3>요리별 판매 내역</h3><table><thead><tr><th>요리</th><th>수량</th><th>매출</th></tr></thead><tbody>'+(rows||'<tr><td colspan="3">이 기간에 판매한 요리가 없어요.</td></tr>')+'</tbody></table></div></section>';
 }
 function kitchenTicket(){
   const {dialog,id}=kitchen,dish=RECIPE_CATALOG.find(d=>d.id===id);
@@ -5339,7 +5445,11 @@ function kitchenTicket(){
   const actions=(secondary,primary)=>'<div class="dialog-actions center-actions">'+kitchenButton(secondary,'back')+primary+'</div>';
   if(dialog==='upgrade'){
     const level=state.restaurantLevel,plan=RESTAURANT_LEVELS[level+1];
-    return '<section class="dialog ticket compact">'+head('식당 관리')+'<h2 id="kitchen-dialog-title">식당 '+(level+1)+'레벨 업그레이드</h2><div class="facility">'+kitchenArt('restaurant-lv2-preview','building')+'</div><p>보유 요리 접시 '+level+'칸 → '+(level+1)+'칸 · 소요 시간 '+formatElapsedTime(workDuration(plan.ms))+'</p>'+kitchenMaterials(plan)+(state.inn<plan.inn?'<p class="short">여관 '+plan.inn+'레벨에서 해금돼요.</p>':'')+actions('취소',kitchenButton('업그레이드','build','','solid',!canBuildRestaurant()))+'</section>';
+    const header='<section class="dialog ticket compact">'+head('식당 관리')+'<h2 id="kitchen-dialog-title">식당 '+(level+1)+'레벨 업그레이드</h2>';
+    if(state.inn<plan.inn)return header+facilityUpgradeLock('여관 '+plan.inn+'레벨에서 해금돼요.')+actions('닫기','')+'</section>';
+    const facts='<dl class="inn-details kitchen-upgrade-facts"><div><dt>보유 요리 접시</dt><dd>'+level+'칸 → <b>'+(level+1)+'칸</b></dd></div>'
+      +'<div><dt>소요 시간</dt><dd>'+formatElapsedTime(workDuration(plan.ms))+'</dd></div></dl>';
+    return header+facts+materialsWithGold(plan)+actions('취소',kitchenButton('업그레이드','build','','solid',!canBuildRestaurant()))+'</section>';
   }
   const name=esc(dish.name),qty=countOf(state.preparedDishes[id]);
   if(dialog==='discard')return '<section class="dialog ticket small">'+head('폐기 확인')+'<div class="discard-detail">'+dishPhoto(dish)+'<div><b>'+name+'</b><p>보유 수량 '+qty+'개 → '+(qty-1)+'개</p></div></div><h2 id="kitchen-dialog-title" class="question">'+name+' 1개를 버릴까요?</h2>'+actions('취소',kitchenButton('1개 버리기','discard-confirm',id,'solid'))+'</section>';
@@ -5347,7 +5457,7 @@ function kitchenTicket(){
   const summary='<div class="dish-details"><div class="dish-photo">'+dishPhoto(dish)+'</div><div class="detail-meta"><span class="tech">'+kitchenArt(dish.icon)+esc(dish.category)+'</span><h2 id="kitchen-dialog-title">'+name+'</h2><p class="description">'+esc(dish.description||'')+'</p><dl class="facts">'+(dish.ms?'<div><dt>조리 시간</dt><dd>'+formatElapsedTime(workDuration(dish.ms))+'</dd></div>':'')+'<div><dt>판매가</dt><dd>'+kitchenArt('coin','coin')+' '+dish.price+'골드</dd></div><div><dt>'+(recipe?'완성 수량':'보유 수량')+'</dt><dd>'+(recipe?1:qty)+'개</dd></div></dl></div></div>';
   if(!recipe)return '<section class="dialog ticket compact">'+head('요리 정보')+summary+'<hr class="divider">'+actions('닫기',kitchenButton('폐기','discard',id,'danger'))+'</section>';
   const blocked=dishSpaceLeft(state,id)<=0?'보유 요리 접시에 자리가 없어요.':canCook(dish)?'':'재료가 부족해요.';
-  return '<section class="dialog ticket">'+head('제작 주문표')+summary+'<div class="ingredients"><h3>필요한 재료</h3>'+kitchenMaterials(dish)+'</div>'+(blocked?'<p class="short shortage" role="status">'+blocked+'</p>':'')+actions('취소',kitchenButton('만들기','cook',id,'solid',!canCook(dish)))+'</section>';
+  return '<section class="dialog ticket">'+head('제작 주문표')+summary+'<div class="ingredients"><h3>필요한 재료</h3>'+materialsWithGold(dish)+'</div>'+(blocked?'<p class="short shortage" role="status">'+blocked+'</p>':'')+actions('취소',kitchenButton('만들기','cook',id,'solid',!canCook(dish)))+'</section>';
 }
 function kitchenFocus(root,key){
   const buttons=[...root.querySelectorAll('button:not(:disabled)')].filter(b=>!b.closest('[inert],[hidden]')&&b.getClientRects().length);
@@ -5358,19 +5468,25 @@ function refreshKitchen(){
   const root=$('#layer .mk');
   if(!root)return;
   const recipe=RECIPE_CATALOG.find(r=>r.id===state.cookingRecipe);
+  const cooking=Boolean(recipe&&state.cookingEnd),ready=Boolean(recipe&&!cooking);
+  if(ready&&!kitchen.ready){
+    kitchen.view='menu';
+    root.querySelector('.columns').scrollTop=0;
+  }
+  kitchen.ready=ready;
   if((['detail','discard'].includes(kitchen.dialog)&&!state.preparedDishes[kitchen.id])||
     (kitchen.dialog==='recipe'&&recipe)||(kitchen.dialog==='upgrade'&&(!RESTAURANT_LEVELS[state.restaurantLevel+1]||state.restaurantBuildEnd)))kitchen.dialog='';
   const {view,category,dialog,id,days,metric}=kitchen;
   const stamp=JSON.stringify([view,category,dialog,id,days,metric,state.restaurantLevel,state.inn,state.restaurantBuildEnd,
-    catalogIds(state,'recipes'),state.preparedDishes,state.cookingRecipe,state.quickTimers,state.dishSales,firstSaleHour(Date.now()),dialog==='recipe'||dialog==='upgrade'?[state.gold,state.guestWorld.items]:null]);
+    catalogIds(state,'recipes'),state.preparedDishes,state.cookingRecipe,cooking,state.quickTimers,state.dishSales,firstSaleHour(Date.now()),dialog==='recipe'||dialog==='upgrade'?[state.gold,state.guestWorld.items]:null]);
   if(stamp!==kitchen.stamp){
     const active=document.activeElement,last=active?.dataset;
     const main=root.querySelector('.work'),side=root.querySelector('.side'),veil=root.querySelector('.veil'),columns=root.querySelector('.columns');
     const dialogChanged=Boolean(dialog)===veil.hidden;
     const moveFocus=dialogChanged||root.contains(active);
     const sideTop=side.scrollTop,mainTop=main.querySelector('.scroll')?.scrollTop||0,dialogTop=veil.querySelector('.dialog')?.scrollTop||0;
-    main.innerHTML=view==='stock'?kitchenShelf():recipe?kitchenTimer(recipe,true):kitchenMenu();
-    side.innerHTML=kitchenSide(recipe);veil.innerHTML=kitchenTicket();
+    main.innerHTML=view==='stock'?kitchenShelf():cooking?kitchenTimer(recipe,true):ready?kitchenCookingResult(recipe):kitchenMenu();
+    side.innerHTML=kitchenSide(cooking?recipe:null);veil.innerHTML=kitchenTicket();
     root.querySelector('.top').inert=columns.inert=!!dialog;veil.hidden=!dialog;
     if(main.querySelector('.scroll'))main.querySelector('.scroll').scrollTop=mainTop;
     side.scrollTop=sideTop;
@@ -5379,7 +5495,7 @@ function refreshKitchen(){
     if(dialog)veil.firstElementChild.scrollTop=dialogTop;
     kitchen.stamp=stamp;
   }
-  if(recipe){
+  if(cooking){
     const left=Math.max(0,state.cookingEnd-state.t),base=state.quickWorkBase.cookingEnd||recipe.ms;
     const normalLeft=state.quickTimers?left*base/Math.min(base,QUICK_WAIT_MS):left;
     for(const bar of root.querySelectorAll('progress'))bar.value=Math.max(0,1-normalLeft/recipe.ms);
@@ -5406,6 +5522,8 @@ function kitchenClick(button){
   else if(action==='discard'&&kitchen.dialog==='detail'){kitchen.dialog='discard';}
   else if(action==='cook'&&kitchen.dialog==='recipe'&&kitchen.id===id&&startCooking(id)){
     kitchen.dialog='';kitchen.view='menu';save(lastTick);
+  }else if(action==='collect'&&!kitchen.dialog&&collectCookedDish(id)){
+    kitchen.view='stock';save(lastTick);
   }else if(action==='discard-confirm'&&kitchen.dialog==='discard'&&kitchen.id===id&&takePreparedDish(state,id)){
     kitchen.dialog='';save(lastTick);
   }else if(action==='build'&&kitchen.dialog==='upgrade'&&startRestaurantConstruction()){
@@ -5444,12 +5562,10 @@ function openHotSpring(){
     content+='<div class="board-build-status"><strong>'+(level?'업그레이드 중':'공사 중')+'</strong><span>남은 시간 <b id="spring-panel-time" role="timer">'
       +buildTimeLeft(state.hotSpringBuildEnd,next.ms)+'</b></span></div>';
   }else if(available){
-    const prices=next.materials.map(m=>buildingPrice(m.id,m.amount,m.name)).join('')+buildingPrice('gold',next.gold);
-    content+='<button type="button" class="inn-start board-start" data-act="build-spring" data-level="'+(level+1)+'"'+(canBuildHotSpring()?'':' disabled')+'>'
-      +'<span>'+(level?(level+1)+'레벨 업그레이드':'건설하기')+'</span><span'+(next.materials.length?' class="spring-costs"':'')+'>'+prices+'</span></button>';
+    content+=materialsWithGold(next)+'<button type="button" class="inn-start board-start" data-act="build-spring" data-level="'+(level+1)+'"'+(canBuildHotSpring()?'':' disabled')+'>'
+      +(level?(level+1)+'레벨 업그레이드':'건설하기')+'</button>';
   }else if(next){
-    content+='<section class="facility-upgrade-lock" aria-label="업그레이드"><span class="facility-padlock" aria-hidden="true"><i></i></span>'
-      +'<p>아직 해금되지 않았습니다</p></section>';
+    content+=facilityUpgradeLock('아직 해금되지 않았습니다');
   }
   const duration=available?'<p class="inn-facts board-duration">'+ICO.clock+(level?'업그레이드 시간':'소요 시간')+' <b>'+formatElapsedTime(workDuration(next.ms))+'</b></p>':'';
   const art=level===2?WORLD.hotSpring.level2:WORLD.hotSpring;
@@ -5665,7 +5781,7 @@ function resumeUpgradeGuide(){
 function updateInnPortrait(){
   const portrait=$('#layer div.inn-portrait');
   if(!portrait)return;
-  const occupied=occupiedRooms()>0;
+  const occupied=lodgingGuestCount()>0;
   if(portrait.dataset.occupied===String(occupied))return;
   portrait.dataset.occupied=String(occupied);
   const art=INN_ART[state.inn];
@@ -5675,11 +5791,10 @@ function updateInnPortrait(){
   }else portrait.innerHTML=bldSVG('portrait-glow');
 }
 function viewInn(){
-  const capacity=roomCap(),rooms=state.guests.filter(occupiesRoom).map(guestCard),occupied=rooms.length;
-  if(!state.guests.length)rooms.push('<p class="lodging-empty">머무는 손님이 없어요.</p>');
+  const capacity=roomCap(),rooms=state.guests.map(guestCard),occupied=occupiedRooms();
+  if(!occupied)rooms.push('<p class="lodging-empty">머무는 손님이 없어요.</p>');
   while(rooms.length<capacity)rooms.push('');
-  const serviceCards=state.guests.filter(g=>!occupiesRoom(g)).map(guestCard);
-  const slots=rooms.concat(serviceCards).map(content=>'<div class="register-slot">'+content+'</div>').join('');
+  const slots=rooms.map(content=>'<div class="register-slot">'+content+'</div>').join('');
   return '<section class="lodging-panel" aria-labelledby="lodging-title"><header class="lodging-header">'
     +'<h2 id="lodging-title">'+ICO.key+'손님 현황</h2><p class="room-count">'+ICO.bed+'객실 <b>'
     +occupied+' / '+capacity+'</b></p></header><div class="guest-register"><div class="guests">'+slots+'</div></div></section>';
@@ -5734,6 +5849,7 @@ function guestFieldEntry(g,linkToBook=false){
 }
 function registeredGuests(){return GUESTS.filter(g=>state.discovered.includes(g.id));}
 const compactQuantity=new Intl.NumberFormat('ko-KR',{notation:'compact',maximumSignificantDigits:2});
+const recipeBookOdds=new Intl.NumberFormat('ko-KR',{style:'percent',maximumFractionDigits:2});
 function entryCheck(group,id,label){
   const attrs=unreadAttrs(group,id);
   if(!attrs&&group!=='bag')return '';
@@ -5750,13 +5866,23 @@ function openBagItem(button){
   const id=button.dataset.id;
   if(tab!=='bag'||!countOf(state.guestWorld.items[id]))return;
   const {name,grade,description}=bagItemInfo(id);
+  const item=ITEM_CATALOG.get(id);
+  const recipeBook=item?.kind==='recipe-book',tutorial=id===TUTORIAL_BOOK.id;
+  const choices=recipeBook?recipeBookChoices(state,item).length:0;
+  const odds=recipeBook&&!tutorial
+    ?'<span class="bag-book-odds"><small>획득 확률</small><b>개당 '+recipeBookOdds.format(choices?1/choices:0)+'</b></span>':'';
+  const status=recipeBook&&!choices?'<span class="bag-book-odds">배울 수 있는 레시피가 없어요.</span>':'';
+  const controls=recipeBook
+    ?'<div class="bag-book-actions"><button type="button" class="register-button" data-act="close">닫기</button>'
+      +'<button type="button" class="register-button primary" data-act="read-recipe-book" data-id="'+esc(id)+'"'+(choices?'':' disabled')+'>사용</button></div>'
+    :'<button type="button" class="inn-close" data-act="close" aria-label="닫기">×</button>';
   button.focus({preventScroll:true});
   openModal('<article class="bag-detail"><div class="bag-detail-art" aria-hidden="true">'+itemIcon(id)+'</div>'
-    +'<div class="bag-detail-copy"><div class="bag-detail-heading"><h2 id="bag-item-title">'+esc(name)+'</h2>'
-    +'<span class="bag-detail-grade">['+esc(grade||'등급 미정')+']</span></div><p id="bag-item-description">'+esc(description)+'</p></div>'
-    +'<button type="button" class="inn-close" data-act="close" aria-label="닫기">×</button></article>','bag-item-title');
+    +'<div class="bag-detail-copy"><div class="bag-detail-heading"><h2 id="bag-item-title">'+(recipeBook?'요리 레시피북':esc(name))+'</h2>'
+    +'<span class="bag-detail-grade">['+esc(recipeBook?item.grade:grade||'등급 미정')+']</span></div><p id="bag-item-description">'+esc(description)+odds+status+'</p></div>'
+    +controls+'</article>','bag-item-title');
   $('#layer .sheet').setAttribute('aria-describedby','bag-item-description');
-  $('#layer .inn-close').focus({preventScroll:true});
+  $('#layer .bag-detail [data-act="close"]').focus({preventScroll:true});
 }
 function viewBag(){
   const tiles=Object.entries(state.guestWorld.items).filter(([,count])=>count>0).map(([id,count])=>{
@@ -5775,7 +5901,8 @@ const GUIDE_SECTIONS={
 };
 const BOOKMARKS=[
   {id:'all',short:'전체',label:'전체 손님',icon:'book',color:'#845545'},
-  {id:'forest',short:'네이처',label:'네이처 마을',icon:'leaf',color:'#526746'}
+  {id:'forest',short:'네이처',label:'네이처 마을',icon:'leaf',color:'#526746'},
+  {id:'animoeul',short:'애니모을',label:'애니모을',icon:'book',color:'#8a633a',hiddenUntilMet:true}
 ];
 let guideSection='',book=null;
 function bookGuests(mark=book.mark){
@@ -5866,7 +5993,7 @@ function closeGuideSection(){
   $('#view [data-act="guide-open"][data-id="'+previous+'"]')?.focus({preventScroll:true});
 }
 function bookShell(){
-  const marks=BOOKMARKS.map(m=>'<button type="button" class="book-mark" data-act="book-mark" data-id="'+m.id
+  const marks=BOOKMARKS.filter(m=>!m.hiddenUntilMet||bookGuests(m).length).map(m=>'<button type="button" class="book-mark" data-act="book-mark" data-id="'+m.id
     +'" style="--mark-color:'+m.color+'" aria-label="'+m.label+' 책갈피">'+bookIcon(m.icon)+m.short+'</button>').join('');
   return '<section class="guestbook guest-records" aria-labelledby="book-title">'
     +bookHeading('손님 도감','book-close','명함 목록으로 돌아가기','명함 목록')
@@ -5909,7 +6036,8 @@ function bookVillageInfo(name){
   return '<div class="book-village" role="group" aria-label="출신 마을">'+seal+'<span>'+esc(name||'?')+'</span></div>';
 }
 function itemIcon(id,alt=''){
-  if(ITEM_CATALOG.get(id)?.kind==='recipe')return catalogImage('wooden-cookbook',alt);
+  const kind=ITEM_CATALOG.get(id)?.kind;
+  if(kind==='recipe-book'||kind==='recipe')return catalogImage('wooden-cookbook',alt);
   const path='img/items/'+id+'.webp';
   if(ITEM_CATALOG.has(id)&&Object.hasOwn(ASSET_HASH,path))return '<img src="'+asset(path)+'" alt="'+esc(alt)+'" draggable="false">';
   return Object.hasOwn(ICO,id)?ICO[id]:ICO.item;
@@ -6019,9 +6147,10 @@ function drawBook(direction=0,reading=false){
   drawBookForm(spread.querySelector('.book-portrait'),guest,focus);
   if(focus?.dataset.act==='book-section')spread.querySelector('.book-sections [aria-pressed="true"]').focus({preventScroll:true});
   spread.setAttribute('aria-label',guest.name+' 상세 도감');
-  document.querySelectorAll('.book-mark').forEach((b,i)=>{
-    b.setAttribute('aria-pressed',String(BOOKMARKS[i]===book.mark));
-    b.disabled=!bookGuests(BOOKMARKS[i]).length;
+  document.querySelectorAll('.book-mark').forEach(b=>{
+    const mark=BOOKMARKS.find(m=>m.id===b.dataset.id);
+    b.setAttribute('aria-pressed',String(mark===book.mark));
+    b.disabled=!bookGuests(mark).length;
   });
   const prev=$('.book-flip[data-step="-1"]'),next=$('.book-flip[data-step="1"]');
   prev.disabled=index===0;next.disabled=index===guests.length-1;
@@ -6290,15 +6419,15 @@ const LESSON_GUIDES={
 const BOOK_GUIDE_INTRO={
   intro:'이제부터 당신은 여관 주인입니다.',
   visits:'모험가들은 각자 자신의 모험을 떠났다가 쉬러 오거나 자러 옵니다.',
-  choice:'모험가들은 자아를 가지고 있어서 스스로 모험이 끝난 뒤 여관에 들릴지 말지를 선택합니다.'
+  choice:'모험가들은 자아를 가지고 있어서 스스로 모험이 끝난 뒤 여관에 들를지 말지를 선택합니다.'
 };
 const BOOK_GUIDE_TOPICS={
   village:{title:'출신 마을',target:'.book-village',text:'모험가가 태어난 마을이에요.\n마을마다 만나는 종족이 달라요.'},
   level:{title:'캐릭터 레벨',target:'.book-level',text:'모험가는 모험을 통해 스스로 레벨을 올립니다. 레벨이 오르면 모험가는 강해져 더 높은 모험을 떠날 수도 있습니다.'},
   affinity:{title:'친밀도',target:'.book-hearts',text:'모험가와의 친밀도는 방문 횟수 또는 숨겨진 조건을 달성하면 올라갑니다.',
-    benefits:'친밀도가 올라가면 모험가는 모험에서 얻은 아이템을 주거나 숙박 하면서 다른 서비스를 이용할 확률이 올라갑니다.'},
+    benefits:'친밀도가 올라가면 모험가는 모험에서 얻은 아이템을 주거나 숙박하면서 다른 서비스를 이용할 확률이 올라갑니다.'},
   tastes:{title:'선호도',target:'.book-tastes',text:'모험가마다 선호도가 다릅니다. 선호도는 [별명]님께 돈을 더 벌 수 있는 힌트입니다.'},
-  travel:{title:'최근 행적지',target:'.book-travel',text:'최근 모험가의 행적지 입니다. 모험가가 어떤 모험을 다녀왔는지 알 수 있습니다.'}
+  travel:{title:'최근 행적지',target:'.book-travel',text:'최근 모험가의 행적지입니다. 모험가가 어떤 모험을 다녀왔는지 알 수 있습니다.'}
 };
 function guestbookGuideDue(){
   return state.inn>=2&&state.discovered.includes('dodoring')&&state.guestWorld.guestbookGuide!=='read';
@@ -6519,7 +6648,10 @@ function presentGameEvents(celebrateInn=false){
   else if(state.upgradeGuide)resumeUpgradeGuide();
   else if(state.recipeGiftFrom){
     const giver=GUESTS.find(g=>g.id===state.recipeGiftFrom);
-    openSystemDialog('레시피를 받았어요!','<div class="recipe-gift">'+catalogImage('wooden-cookbook','')+'<p>'+esc(giver.name)+'의 선물<br><strong>'+esc(PUDDING_RECIPE.name)+'</strong></p></div>');
+    const ingredients=SLIME_PUDDING.materials.map(item=>item.name+' '+item.amount+'개').join(' · ');
+    openSystemDialog(giver.name+'의 첫 방문','<div class="recipe-gift">'+bookPortrait(giver,giver.name)
+      +'<div><p><strong>일반 레시피북 1권</strong></p><p>'+ingredients+'</p></div></div>'
+      +'<p>가방에서 책을 펼치면 슬라임 푸딩 만드는 법을 배워요.</p><p>세계지도에 애니모을이 표시됐어요.</p>');
   }
   else if(state.dodoringLetter==='unread')showDodoringLetter();
   else if(state.awayReceipt)awayModal(state.awayReceipt);
@@ -6587,7 +6719,7 @@ function updateDyn(){
   syncMerchantShop();
   const innArt=INN_ART[state.inn];
   if(W?.tentMoon&&!openingGuest&&innArt?.occupied){
-    const occupied=occupiedRooms()>0;
+    const occupied=lodgingGuestCount()>0;
     if(W.occupied!==occupied){
       const art=occupied?innArt.occupied:innArt.empty;
       W.inn.querySelector('.day').style.backgroundImage='url('+art.day+')';
@@ -6641,7 +6773,10 @@ function updateDyn(){
     if(innTime)innTime.textContent=buildTimeLeft(state.buildEnd,innBuildDuration(state.inn));
     const occupancy=$('#spring-occupancy');
     if(occupancy)occupancy.textContent=springOccupancy();
-    document.querySelectorAll('[data-have]').forEach(e=>{e.textContent=fmt(buildingStock(e.dataset.have));});
+    document.querySelectorAll('[data-have]').forEach(e=>{
+      const owned=buildingStock(e.dataset.have),text=e.closest('.materials-table')?owned.toLocaleString('ko-KR'):fmt(owned);
+      if(e.textContent!==text)e.textContent=text;
+    });
   }
   if(tab==='quest'){
     state.parties.forEach((p,i)=>{
@@ -6721,8 +6856,9 @@ function clearWorldGuests(){
   for(const view of serviceGuests.values())view.actor.remove();
   serviceGuests.clear();
 }
-function createWorldGuest(className,characterId,parent=W.cam){
-  const actor=mk('span','world-guest '+className,'--size:'+GUEST_WALK_SIZE+'px');
+function createWorldGuest(className,characterId,artKey,parent=W.cam){
+  const scale=worldGuestScale(artKey);
+  const actor=mk('span','world-guest '+className,'--size:'+(GUEST_WALK_SIZE*scale)+'px;--guest-scale:'+scale);
   actor.dataset.character=characterId;
   const sprite=mk('span','guest-sprite'),bubble=mk('span','mood-bubble');
   bubble.setAttribute('role','img');bubble.hidden=true;
@@ -6755,7 +6891,8 @@ function updateWorldGuests(){
       const diningPose=dining&&(WORLD.restaurant.guests[artKey]||WORLD.restaurant.guests[stay.characterId]);
       const pose=bathing?(WORLD.hotSpring.guests[artKey]||WORLD.hotSpring.guests[stay.characterId]):diningPose||art?.idle;
       if(!seat||!pose)continue;
-      view={...createWorldGuest('guest-service',stay.characterId,dining?W.restaurant.querySelector('.restaurant-art'):bathing?W.basin:W.cam),seat,serviceId:service.id,artKey};
+      const parent=dining?W.restaurant.querySelector('.restaurant-art'):bathing?W.basin:W.cam;
+      view={...createWorldGuest('guest-service',stay.characterId,artKey,parent),seat,serviceId:service.id,artKey};
       view.actor.dataset.service=service.id;
       if(diningPose){
         view.actor.classList.add('dining-motion');
@@ -6778,7 +6915,7 @@ function playGuestWalks(events=[]){
   const now=openingGuest?guestWalkPausedAt:performance.now();
   for(const {stay,entering,greeting,gift} of events){
     const {characterId}=stay,dir=entering?'left':'right';
-    const art=WORLD.guests[guestArtKey(characterId)];
+    const artKey=guestArtKey(characterId),art=WORLD.guests[artKey];
     const stride=art?.sideWalk?.[dir]?art.sideWalk:art?.walk;
     if(!stride?.[dir])continue;
     const turn=entering?art.arrive:art.depart;
@@ -6793,7 +6930,7 @@ function playGuestWalks(events=[]){
       if(other.characterId===characterId)start=Math.max(start,other.start+other.walkMs+other.greetingMs+other.turnMs);
       else if(other.entering===entering)start=Math.max(start,other.start+1.5*WALK_CYCLE_MS);
     }
-    const view=createWorldGuest('guest-walk',characterId);
+    const view=createWorldGuest('guest-walk',characterId,artKey);
     view.actor.dataset[entering?'arriving':'departing']=stay.id;
     view.actor.style.top=(INN_BASE-6)+'px';view.actor.hidden=true;
     for(const sheet of [stride,turn])if(sheet?.[dir]){const image=new Image();image.src=sheet[dir];}
@@ -6849,7 +6986,7 @@ function tick(fromBackground=false){
   if(!state||!ownsSession)return;
   const now=Date.now(),dt=now-lastTick;lastTick=now;
   const innBefore=state.inn,springBefore=state.hotSpringLevel,noticeCount=state.buildNotices.length,receipt=state.awayReceipt;
-  const cookingBefore=state.cookingRecipe;
+  const cookingBefore=state.cookingEnd;
   const debutBefore=activeDebut(state);
   const known=state.discovered.length,queued=state.guestWorld.waiting.length,guideBefore=state.guestWorld.preferenceGuide;
   const tripFinishes=Object.values(state.guestJournals).some(({trip})=>trip?.leftMs>0&&trip.leftMs<=dt);
@@ -6858,7 +6995,7 @@ function tick(fromBackground=false){
   if(walks?.length)playGuestWalks(walks);
   if(away)settleAwayTime(changes,dt);
   if(state.awayReceipt!==receipt&&$('#layer .away-stats')&&!state.buildNotices.length)awayModal(state.awayReceipt);
-  if(state.cookingRecipe!==cookingBefore||state.buildNotices.length!==noticeCount||state.awayReceipt!==receipt||activeDebut(state)!==debutBefore||
+  if(state.cookingEnd!==cookingBefore||state.buildNotices.length!==noticeCount||state.awayReceipt!==receipt||activeDebut(state)!==debutBefore||
     walks?.length||state.discovered.length>known||state.guestWorld.waiting.length!==queued||changes.visits||changes.guests||changes.adv||
     tripFinishes||guideBefore!==state.guestWorld.preferenceGuide||++ticks%10===0){
     save(lastTick);
@@ -6969,6 +7106,14 @@ document.addEventListener('click',function(e){
        save(lastTick);syncTabs();lastSig=sigOf();
      }
      if(group==='bag')openBagItem(b);
+     break;}
+   case 'read-recipe-book':{
+     if(tab!=='bag'||!b.closest('#layer .bag-detail'))break;
+     const recipe=readRecipeBook(id);
+     if(!recipe)break;
+     save(lastTick);closeModal();render();
+     const recipeButton=$('[data-group="bag"][data-id="'+CSS.escape(recipe.recipeItem)+'"]');
+     if(recipeButton)openBagItem(recipeButton);
      break;}
    case 'book-open':openGuestbook(id);break;
    case 'book-section':if(book&&(id==='notes'||id==='bonds')){book.section=id;drawBook(0,true);}break;
@@ -7354,7 +7499,10 @@ function setOpeningCue(index){
   cancelAnimationFrame(openingFrame);
   openingIndex=index;cueElapsed=0;openingLast=null;
   const cue=openingCues[index],el=$('#opening'),speech=el.querySelector('.opening-speech');
-  if(openingEvolution)openingArt=WORLD.guests[guestArtKey('dodoring',cue.form||1)];
+  const form=openingEvolution?cue.form||1:state.openingCue?1:state.evolution[openingGuest];
+  const artKey=guestArtKey(openingGuest,form),actor=el.querySelector('.opening-actor');
+  openingArt=WORLD.guests[artKey];
+  actor.style.setProperty('--guest-scale',worldGuestScale(artKey));
   setGuestMood(el.querySelector('.mood-bubble'),el.querySelector('.opening-name').textContent,cue.text||cue.walk?null:cue.mood);
   const handoff=el.querySelector('.opening-handoff');
   handoff.hidden=!cue.handoff;
@@ -7387,7 +7535,7 @@ function setOpeningCue(index){
   }
   cueDuration=cue.walk?walkCycles*WALK_CYCLE_MS:cue.ms||0;
   el.querySelector('.opening-start').hidden=!waiting;
-  el.querySelector('.opening-actor').hidden=waiting;
+  actor.hidden=waiting;
   speech.hidden=!cue.text;
   el.querySelector('.opening-line').textContent=cue.text||'';
   if(cue.text){

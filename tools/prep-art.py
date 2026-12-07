@@ -161,6 +161,9 @@ def load_dev_guests(art):
                 if image.size != size or image.getchannel('A').getextrema() != (0, 255):
                     err(f'{source} 그림은 {size[0]}×{size[1]}px 투명 시트여야 해요')
                     continue
+                if folder.name == 'chamusae' and motion == 'portrait':
+                    # The supplied portrait is full length. Frame the face down to the scarf and shoulders.
+                    image = image.crop((76, 48, 184, 156)).resize(size, Image.Resampling.NEAREST)
                 target = f'img/guests/{folder.name}/{stem}.webp'
                 images[target] = image
                 sheet[direction] = target
@@ -348,7 +351,7 @@ def prepare_guestbook(art, check_only):
     write_dev_images(images, set_portraits)
 
 def prepare_item_icons(art, check_only):
-    for name in ('twig', 'pebble', 'leaf', 'leather', 'bone', 'gravel', 'rope'):
+    for name in ('twig', 'pebble', 'leaf', 'leather', 'bone', 'gravel', 'rope', 'slime-jelly'):
         source = Path(art) / 'items' / f'{name}.png'
         with Image.open(source) as icon:
             if icon.size != (128, 128) or icon.mode != 'RGBA' or icon.getchannel('A').getextrema() != (0, 255):

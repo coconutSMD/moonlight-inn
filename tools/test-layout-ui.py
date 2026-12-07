@@ -216,6 +216,25 @@ def check(browser, url):
     page.get_by_role("button", name="도도링 상세 도감 열기").tap()
     expect(page.locator(".book-name")).to_contain_text("도도링")
     page.evaluate("document.fonts.ready")
+    page.set_viewport_size({"width": 320, "height": 568})
+    assert page.locator(".book-page-head").evaluate("""head => {
+        const label = head.querySelector('.book-village > span:last-child');
+        const range = document.createRange();
+        range.selectNodeContents(label);
+        const lines = range.getClientRects();
+        return lines.length === 1 && lines[0].right <= head.getBoundingClientRect().right;
+    }""")
+    assert page.locator(".book-marks").evaluate("""nav => {
+        const cover = nav.parentElement.querySelector('.book-cover').getBoundingClientRect();
+        return [...nav.querySelectorAll('button')].every(button => {
+            const tab = button.getBoundingClientRect();
+            return tab.left >= cover.right && tab.right <= innerWidth && tab.height >= 44;
+        });
+    }""")
+    page.get_by_role("button", name="네이처 마을 책갈피").tap()
+    expect(page.locator(".book-category")).to_have_text("네이처 마을")
+    page.get_by_role("button", name="전체 손님 책갈피").tap()
+    page.set_viewport_size({"width": 1000, "height": 750})
     assert page.locator("#view").evaluate("""view => {
         const v = view.getBoundingClientRect();
         return ['.book-name', '.book-hearts', '.book-intro'].every(selector => {
@@ -362,7 +381,7 @@ def check(browser, url):
     owned = page.get_by_title("도도링의 유물 · 2성")
     expect(owned.locator(".relic-art img")).to_be_visible()
     expect(owned.get_by_role("img", name="유물 2성")).to_have_text("★★☆")
-    undiscovered = ["바미", "해바", "푸루", "도르", "나무나", "지눅", "보송", "여울", "버서"]
+    undiscovered = ["바미", "해바", "푸루", "도르", "나무나", "지눅", "보송", "여울", "버서", "차무새"]
     expect(page.locator(".relic-unfound")).to_have_text(["?"] * len(undiscovered))
     assert all(name not in page.locator(".relic-collection").inner_html() for name in undiscovered)
     page.reload()
@@ -470,7 +489,7 @@ def check_puru_debut(browser, url):
     expect(page.get_by_role("region", name="바미와의 첫 만남")).to_be_visible()
     expect(scene).to_be_hidden()
     page.get_by_role("button", name="장면 건너뛰기", exact=True).tap()
-    page.get_by_role("alertdialog").get_by_role("button", name="건너뛰기", exact=True).tap()
+    page.get_by_role("alertdialog", name="장면을 건너뛸까요?").get_by_role("button", name="건너뛰기", exact=True).tap()
     page.clock.run_for(6000)
     expect(notice.get_by_role("heading", name="바미", exact=True)).to_be_visible()
     notice.get_by_role("button", name="확인").tap()
@@ -675,7 +694,7 @@ def check_jinuk_visit(browser, url, captures=None):
     bather = page.locator(".spring-basin .guest-service")
     expect(bather.locator(".guest-sprite")).to_have_attribute("data-sheet", asset_url("img/hot-spring/soak-jinuk.webp"))
     expect(bather.get_by_role("img", name="지눅 · 기쁨")).to_be_visible()
-    expect(page.locator(".room-count")).to_contain_text("0 / 3")
+    expect(page.locator(".room-count")).to_contain_text("1 / 3")
     if captures:
         page.screenshot(path=captures / "모량여관-지눅-온천.png")
     page.reload()
@@ -703,7 +722,7 @@ def check_namuna_visit(browser, url, captures=None):
         page.evaluate("""([key,spring]) => {
             const ids=['dodoring','bami','haeba','puru','dor'];
             if(spring)ids.push('jinuk');
-            const residents=spring?ids.slice(0,3):[];
+            const residents=spring?ids.slice(0,2):[];
             const guests=residents.map((characterId,i)=>({id:i+1,characterId,total:7200000,left:7200000,
                 roomRate:7,extraRolls:1,wantsService:false}));
             localStorage.setItem(key,JSON.stringify({v:1,innkeeper:'솔잎',inn:3,boardBuilt:true,hotSpringLevel:Number(spring),quickTimers:!spring,
@@ -903,7 +922,7 @@ def check_first_item(browser, url):
     stack.press("Enter")
     detail = page.get_by_role("dialog", name="나뭇가지")
     expect(detail.locator(".bag-detail-grade")).to_have_text("[일반]")
-    expect(detail).to_have_accessible_description("온천과 식당을 지을 때 쓰는 나뭇가지. 슬라임 푸딩을 만들 때도 두 개가 필요하다.")
+    expect(detail).to_have_accessible_description("여관 입구부터 모험지 곳곳에 떨어져있는 나뭇가지이다. 어딘가 많이 쓰일 것 같다.")
     expect(detail.get_by_role("button", name="닫기")).to_be_focused()
     page.keyboard.press("Escape")
     expect(stack).to_be_focused()
@@ -998,14 +1017,13 @@ def check_visit_bills(browser, url, captures=None):
         panel = page.locator(".lodging-panel")
         cards = panel.locator(".guest")
         slots = panel.locator(".register-slot")
-        expect(slots).to_have_count(2 if level == 2 else 6)
+        expect(slots).to_have_count(2 if level == 2 else 5)
         if level == 4:
-            # Three occupied rooms, one vacancy, then the two service visitors.
-            expect(slots.nth(3)).to_be_empty()
-            expect(slots.nth(4).locator(".guest-name")).to_have_text("도르")
-            expect(slots.nth(5).locator(".guest-name")).to_have_text("푸루")
+            # An old save keeps both admitted service guests and counts them in the total.
+            expect(slots.nth(3).locator(".guest-name")).to_have_text("도르")
+            expect(slots.nth(4).locator(".guest-name")).to_have_text("푸루")
         expect(cards).to_have_count(2 if level == 2 else 5)
-        expect(panel.locator(".room-count b")).to_have_text("2 / 2" if level == 2 else "3 / 4")
+        expect(panel.locator(".room-count b")).to_have_text("2 / 2" if level == 2 else "5 / 4")
         expect(panel.get_by_role("img", name="숙박 중")).to_have_count(2 if level == 2 else 3)
         page.evaluate("document.fonts.ready")
         bami = cards.filter(has=page.get_by_role("heading", name="바미", exact=True))
@@ -1230,14 +1248,18 @@ def check_spring_upgrade(browser, url, captures=None):
     page.set_viewport_size({"width":1000,"height":750})
 
     upgrade = panel.get_by_role("button", name=re.compile("2레벨 업그레이드"))
+    materials = panel.locator(".materials-table tbody")
+    gold = materials.locator("[data-need=gold]")
     open_pool(4, 999)
     expect(lock).to_have_count(0)
     expect(upgrade).to_be_disabled()
-    expect(upgrade.locator("[data-need=gold]")).to_contain_text("보유 999")
+    expect(materials.get_by_role("cell", name="999 / 1,000")).to_be_visible()
+    expect(gold).to_have_class("no")
     open_pool(4, 1000)
     expect(upgrade).to_be_enabled()
-    expect(upgrade.locator("[data-need]")).to_have_count(1)
-    expect(upgrade.locator("[data-need=gold]")).to_have_attribute("data-v", "1000")
+    expect(materials.get_by_role("row")).to_have_count(1)
+    expect(materials.get_by_role("cell", name="1,000 / 1,000")).to_be_visible()
+    expect(gold).to_have_class("ok")
     expect(panel).to_contain_text("1시간 30분")
     expect(panel).to_contain_text("1명 → 2명")
     page.evaluate("document.fonts.ready")
@@ -1338,9 +1360,10 @@ def check_hot_spring(browser, url):
     expect(panel.locator(".inn-current")).to_contain_text("객실 2개")
     expect(panel.locator(".inn-details")).to_contain_text("2개 → 3개")
     expect(panel.locator(".inn-details > div").filter(has_text="10분당 숙박비").locator("dd")).to_have_text("6골드 → 7골드")
-    expect(panel.locator(".inn-details")).to_contain_text("36골드 → 42골드")
+    expect(panel.locator(".inn-details")).not_to_contain_text("시간당 요금")
     expect(panel.locator(".inn-current")).to_contain_text("숙박 시간 1~3시간")
     expect(panel.locator(".inn-details")).to_contain_text("1~3시간 → 1~4시간")
+    expect(panel.locator(".materials-table tbody td")).to_have_text(["골드", "1,700 / 1,000"])
     panel.get_by_role("button", name="업그레이드", exact=True).tap()
     expect(page.locator("#build-countdown")).to_contain_text("2시간")
     page.clock.fast_forward(3600000)
@@ -1364,10 +1387,13 @@ def check_hot_spring(browser, url):
     panel.get_by_role("button", name="닫기").tap()
     spring.tap()
     build = panel.get_by_role("button", name="건설하기", exact=False)
-    for cost in ("돌멩이 2개", "나뭇가지 2개", "골드 700"):
-        expect(build).to_contain_text(cost)
-    for item in ["pebble", "twig"]:
-        expect(build.locator(f'[data-need="{item}"] img')).to_have_attribute("src", asset_url(f"img/items/{item}.webp"))
+    materials = panel.locator(".materials-table tbody")
+    expect(materials.get_by_role("row")).to_have_count(3)
+    expect(materials.get_by_role("row").filter(has_text="골드").get_by_role("cell", name="700 / 700")).to_be_visible()
+    for item, name in [("pebble", "돌멩이"), ("twig", "나뭇가지")]:
+        row = materials.get_by_role("row").filter(has_text=name)
+        expect(row.get_by_role("cell", name="2 / 2")).to_be_visible()
+        expect(row.locator("img")).to_have_attribute("src", asset_url(f"img/items/{item}.webp"))
     build.tap()
     expect(spring).to_have_accessible_name("온천 공사 중")
     expect(page.locator("#spring-countdown")).to_contain_text("30분")
@@ -1397,7 +1423,7 @@ def check_hot_spring(browser, url):
     page.clock.run_for(14000)
     bather = spring.locator(".guest-sprite")
     expect(bather).to_have_attribute("data-sheet", asset_url("img/hot-spring/soak-haeba.webp"))
-    expect(page.locator(".room-count")).to_contain_text("0 / 3")
+    expect(page.locator(".room-count")).to_contain_text("1 / 3")
     expect(page.locator(".activity-label")).to_have_text("온천욕 중")
     expect(spring.locator(".mood-bubble")).to_have_attribute("aria-label","해바 · 불만")
     check_preference_guide(page)
@@ -1410,8 +1436,9 @@ def check_hot_spring(browser, url):
             const box = sel => document.querySelector(sel).getBoundingClientRect();
             const b=box('.village-board'), i=box('.inn'), s=box('.hot-spring'), g=box('.spring-basin .guest-sprite');
             const pool=box('.spring-basin'), rippleY=g.top+g.height*179/256;
+            const scale=box('.cam').height/800, guestWidth=64*74/98*scale;
             return b.x>=0 && b.right<i.x+i.width/2 && i.x+i.width/2<s.x && s.right<=innerWidth+1
-                && Math.abs(g.width-pool.width/3)<1 && Math.abs(rippleY-(pool.top+pool.height*168/256))<1
+                && Math.abs(g.width-guestWidth)<1 && Math.abs(rippleY-(pool.top+pool.height*168/256))<1
                 && g.left>=s.left && g.right<=s.right+1 && document.body.scrollWidth<=innerWidth;
         }""")
     page.reload()
@@ -1458,7 +1485,12 @@ def check_inn_center(browser, url):
                 return box.width>0 && Math.abs(box.left+box.width/2-innerWidth/2)<0.5;
             }""")
             if level >= 4:
-                expect(page.locator('.merchant-leaves')).to_be_visible()
+                timer = page.locator('.merchant-leaves')
+                expect(timer).to_be_visible()
+                assert timer.bounding_box()["height"] >= 43.9
+            if w == 320 and level in (4, 5):
+                assert page.locator('#view').bounding_box()["y"] < 210
+                assert page.locator('#world .inn').bounding_box()["width"] >= (88 if level == 4 else 64)
             if level >= 3:
                 check_bank_on_turf(page, 1 if level == 3 else 2)
             visible=page.locator('.merchant-leaves:visible, .world-site:visible, #world .inn')
@@ -1488,12 +1520,17 @@ def check_market_targets(page):
             const left=Math.min(center-half,timer.left), right=Math.max(center+half,timer.right);
             const gap=(right+b.left)/2, innGap=(b.right+inn.left)/2;
             const action=x=>document.elementFromPoint(x,y)?.closest('[data-act]')?.dataset.act;
-            return {fits: left>=0 && right+12<=b.left && b.right+12<=inn.left && box('.hot-spring').right<=innerWidth,
+            const minGap=innerWidth<=430&&innerWidth<innerHeight?7.9:12;
+            return {fits: left>=0 && right+minGap<=b.left && b.right+minGap<=inn.left && box('.hot-spring').right<=innerWidth,
+                    departure:[timer.left+timer.width/2,timer.top+3],
                     shop:[center+half-2,y], board:[b.left+2,y], gap:[gap,y], innGap:[innGap,y], inn:[inn.left+2,y],
                     actions:[action(center+half-2),action(gap)||null,action(b.left+2),action(innGap)||null,action(inn.left+2)]};
         }""")
         assert targets["fits"] and targets["actions"] == ["merchant-shop",None,"village-board",None,"inn-panel"], (w,h,targets)
         page.touchscreen.tap(*targets["shop"])
+        expect(shop).to_be_visible()
+        shop.get_by_role("button", name="닫기", exact=True).tap()
+        page.touchscreen.tap(*targets["departure"])
         expect(shop).to_be_visible()
         shop.get_by_role("button", name="닫기", exact=True).tap()
         page.touchscreen.tap(*targets["gap"])
