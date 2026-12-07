@@ -1891,7 +1891,7 @@ const DEV_NEWS=[
   {v:'1.4',id:'dev-p1.1.1-v1.4',title:'식당 시식과 손님 정산',body:[
     '완공된 식당의 요리 메뉴에서 테스트용 생선구이 또는 버섯 수프를 4개씩 담아 보세요. 보유 요리에서 접시마다 남은 수량을 볼 수 있어요.',
     '손님은 좋아하는 요리부터 최대 4개를 먹고 모든 시설 이용을 마칠 때 음식값을 함께 내요. 바미는 시식 메뉴 중 생선구이를 좋아하고 버섯 수프는 먹지 않아요.',
-    '설정에서 show me the money를 입력하면 10,000골드를 받고, No time no mercy를 입력하면 대기 시간을 5초로 줄일 수 있어요.']},
+    '설정에서 show me the money를 입력하면 10,000골드를 받고, No time no mercy를 입력하면 공사와 업그레이드 시간을 5초로 줄일 수 있어요.']},
   {v:'1.3',id:'dev-p1.1.1-v1.3',title:'5레벨 여관과 새 식당',body:[
     '5,000골드로 여관 확장을 시작하면 5시간 뒤 별관이 생겨요. 객실은 4개이고, 일반 손님은 1~5시간 머물며 10분당 9골드를 내요.',
     '5레벨부터 방랑 상인 강담 옆에 식당을 지을 수 있어요. 2,000골드와 나뭇가지 3개, 돌멩이 2개를 준비하면 2시간 뒤에 완공돼요.',
@@ -2038,11 +2038,11 @@ function merchantFrom(saved,firstVisitAt=0){
   return {purchases,firstVisitAt:countOf(saved?.firstVisitAt)||visit||firstVisitAt,visit:stock.length?visit:0,
     stockLevel,stock,sold:savedKeys(saved?.sold).filter(id=>stock.includes(id))};
 }
-function merchantSchedule(shop,now,s=state){
+function merchantSchedule(shop,now){
   // A clock correction must not reopen a past visit or restock an already purchased bundle.
   const start=Math.max(shop.firstVisitAt,shop.visit);
   if(!start||now<start)return {visit:0,nextVisit:start};
-  const stay=gameDuration(MERCHANT.stayMs,s),cycle=stay+gameDuration(MERCHANT.awayMs,s);
+  const stay=MERCHANT.stayMs,cycle=stay+MERCHANT.awayMs;
   const elapsed=(now-start)%cycle,visit=now-elapsed;
   return elapsed<stay?{visit,nextVisit:0}:{visit:0,nextVisit:visit+cycle};
 }
@@ -2051,7 +2051,7 @@ function merchantCanTrade(s){
 }
 function stockMerchant(s,now){
   const shop=s.merchant;
-  const {visit}=merchantSchedule(shop,now,s);
+  const {visit}=merchantSchedule(shop,now);
   if(!visit||visit<=shop.visit||!merchantCanTrade(s))return false;
   const level=merchantLevel(shop.purchases),pool=[...merchantGoods(level).keys()],stock=[];
   const {slots}=merchantTerms(level);
@@ -2231,7 +2231,7 @@ const DODORING_CARD_CUES=[
  {id:'stay-overnight',text:'그럼 첫 손님은 제가 할게요!',pose:'front'},
  {id:'investment',text:'홍보를 위한 투자예요. 하하!',pose:'front'},
  {id:'promise-tips',text:'다음 취재까지는 아직 시간이 좀 있네요.',pose:'front'},
- {id:'short-rest',get text(){return formatElapsedTime(gameDuration(DODORING_FIRST_STAY_MS))+'만 쉬었다가 갈게요.';},pose:'front'},
+ {id:'short-rest',get text(){return formatElapsedTime(DODORING_FIRST_STAY_MS)+'만 쉬었다가 갈게요.';},pose:'front'},
  {id:'enter-tent',walk:true,dir:'right',from:'left',to:'entrance'},
  {id:'fade-at-entrance',pose:'sideWalk',dir:'right',frame:0,at:'entrance',ms:600,fadeMs:480}
 ];
@@ -2241,7 +2241,7 @@ HEROES.forEach(h=>HERO[h.id]=h);ZONES.forEach(z=>ZONE[z.id]=z);RELICS.forEach(r=
 
 let state=null, SILENT=false;
 const QUICK_WAIT_MS=5000;
-function gameDuration(ms,s=state){return s?.quickTimers&&ms>0?QUICK_WAIT_MS:ms;}
+function workDuration(ms,s=state){return s?.quickTimers&&ms>0?QUICK_WAIT_MS:ms;}
 const rnd=(a,b)=>a+Math.random()*(b-a);
 const ri=(a,b)=>Math.floor(a+Math.random()*(b-a+1));
 const pick=a=>a[Math.floor(Math.random()*a.length)];
@@ -2372,7 +2372,7 @@ function tryStart(p){
   let z=ZONE[p.zone];
   if(!z||z.unlock>state.inn){z=bestZone();p.zone=z.id;}
   p.crew=p.members.slice();p.zoneRun=p.zone;
-  p.running=true;p.dur=gameDuration(duration(p));p.end=state.t+p.dur;
+  p.running=true;p.dur=duration(p);p.end=state.t+p.dur;
   return true;
 }
 function countOf(n){return Number.isSafeInteger(n)&&n>0?n:0;}
@@ -2694,7 +2694,6 @@ function beginService(guest,stay,service){
   const elapsed=stay.total-stay.left;
   let duration=preferenceDuration(serviceDuration(guest,service),companyTaste(state,guest));
   if(service.maxDurationMs)duration=Math.max(service.durationMs,Math.min(duration,service.maxDurationMs));
-  duration=gameDuration(duration);
   if(stay.kind==='service'){stay.left=duration;stay.total=elapsed+duration;}
   stay.service={id:service.id,until:elapsed+Math.min(duration,stay.left)};
   if(service.ratePerBlock){
@@ -2713,7 +2712,7 @@ function startServiceUse(guest,stay){
 function startPlannedService(guest,stay){
   if(!stay.wantsService||stay.service)return;
   const options=availableServices(state,guest).filter(service=>
-    stay.kind==='service'||!service.maxDurationMs||stay.left>=gameDuration(service.durationMs));
+    stay.kind==='service'||!service.maxDurationMs||stay.left>=service.durationMs);
   const next=pickService(guest,options);
   if(next)beginService(guest,stay,next);
   else if(stay.kind==='service'&&state.restaurantBuilt&&offeredServices(state).every(service=>service===DINING&&!DINING.available(state,guest))){
@@ -2728,7 +2727,7 @@ function reactToCompany(guest,stay,s=state){
     stay.wantsService=false;
     return;
   }
-  if(stay.service&&!s.quickTimers){
+  if(stay.service){
     const elapsed=stay.total-stay.left;
     let remaining=preferenceDuration(stay.service.until-elapsed,taste);
     const service=INN_SERVICES.find(item=>item.id===stay.service.id);
@@ -2917,8 +2916,7 @@ function startGuestTrip(guest){
     adventure=chooseGuestAdventure(pool,guest.adventureRank,journal);
   }
   if(!adventure)return;
-  const durationMs=gameDuration(adventure.durationMs);
-  journal.trip=activeTripFrom({...adventure,durationMs,leftMs:durationMs});
+  journal.trip=activeTripFrom({...adventure,leftMs:adventure.durationMs});
   if(journal.trip)delete journal.departureRarity;
 }
 function resolveGuestLoot(trip){
@@ -3028,7 +3026,7 @@ function formatElapsedTime(ms){
   if(!hours)return minutes+'분';
   return hours+'시간'+(minutes%60?' '+minutes%60+'분':'');
 }
-function formatTripTime(ms){return ms<60000&&!state?.quickTimers?'1분 미만':formatElapsedTime(ms);}
+function formatTripTime(ms){return ms<60000?'1분 미만':formatElapsedTime(ms);}
 function formatTripReport(trip,renderLabel=text=>text,renderReport=(place,result)=>result?place+' - '+result:place){
   const place=renderLabel((trip.placeName||trip.name)+(trip.rarity?'('+trip.rarity+')':''));
   if(!trip.items)return renderReport(place,'');
@@ -3069,7 +3067,7 @@ function activitiesFor(characterId){
 }
 function stayActivityAt(stay,elapsedMs){
   const activities=activitiesFor(stay.characterId);
-  return activities[(stay.seed+Math.floor(elapsedMs/gameDuration(ACTIVITY_MS)))%activities.length];
+  return activities[(stay.seed+Math.floor(elapsedMs/ACTIVITY_MS))%activities.length];
 }
 function discoverGuest(s,id){
   if(s.discovered.includes(id))return;
@@ -3142,7 +3140,6 @@ function checkIn(guest,service=LODGING_SERVICE,firstVisit=false,walks){
       const [minHours,maxHours]=innStayHours();
       total=ri(minHours*60,maxHours*60)*60000;
     }
-    total=gameDuration(total);
   }
   const seed=ri(0,activitiesFor(guest.id).length-1);
   const stay=makeStay(guest,{id:state.gid++,total,left:total,seed,extraRolls:0,wantsService:false});
@@ -3388,7 +3385,7 @@ function step(dt,walks){
     if(GUEST_ADVENTURES.length)for(const guest of GUESTS)startGuestTrip(guest);
     const arrived=spawnGuest(walks);
     if(!guestSceneDue())fillGuestPlaces(walks);
-    state.nextGuest=state.t+gameDuration(spawnInterval()*(arrived?rnd(0.8,1.2):1));
+    state.nextGuest=state.t+spawnInterval()*(arrived?rnd(0.8,1.2):1);
   }
   return dt-unspent;
 }
@@ -3448,7 +3445,7 @@ const INN_UPGRADES={
   4:{gold:5000,ms:5*60*60000}
 };
 function innCost(level){return {gold:INN_UPGRADES[level]?.gold??0,wood:0,ore:0};}
-function innBuildDuration(level,s=state){return gameDuration(INN_UPGRADES[level]?.ms??0,s);}
+function innBuildDuration(level,s=state){return workDuration(INN_UPGRADES[level]?.ms??0,s);}
 const BOARD_COST=300,BOARD_BUILD_MS=60*60*1000;
 function giveDorMaterials(){
   if(!state.dorCue||state.dorMaterialsGiven)return;
@@ -3465,7 +3462,7 @@ function canBuildRestaurant(){
 function startRestaurantConstruction(){
   if(!canBuildRestaurant())return false;
   payForFacility(RESTAURANT_BUILD);
-  state.restaurantBuildEnd=state.t+gameDuration(RESTAURANT_BUILD.ms);
+  state.restaurantBuildEnd=state.t+workDuration(RESTAURANT_BUILD.ms);
   return true;
 }
 function canBuildHotSpring(){
@@ -3476,7 +3473,7 @@ function startHotSpringConstruction(level=state.hotSpringLevel+1){
   if(level!==state.hotSpringLevel+1||!canBuildHotSpring())return false;
   const next=SPRING_LEVELS[level];
   payForFacility(next);
-  state.hotSpringBuildEnd=state.t+gameDuration(next.ms);
+  state.hotSpringBuildEnd=state.t+workDuration(next.ms);
   return true;
 }
 function payForFacility(plan){
@@ -3495,7 +3492,7 @@ function canBuildBoard(){
 function startBoardConstruction(){
   if(!canBuildBoard())return false;
   state.gold-=BOARD_COST;
-  state.boardBuildEnd=state.t+gameDuration(BOARD_BUILD_MS);
+  state.boardBuildEnd=state.t+workDuration(BOARD_BUILD_MS);
   return true;
 }
 function canUpgrade(s=state){
@@ -3667,8 +3664,8 @@ function restoreStays(s){
     if(serviceOnly?(!hasReservation&&!betweenServices):occupiedRooms(s)>=savedRoomLimit)continue;
     const firstRoom=!serviceOnly&&guest.id==='dodoring'&&s.dodoringLetter==='staying';
     let total=stay.total;
-    if(firstRoom&&!s.quickTimers)total=DODORING_FIRST_STAY_MS;
-    else if(!serviceOnly&&!s.quickTimers&&stay.extraRolls==null)total=Math.max(5*60000,Math.min(12*3600000,total));
+    if(firstRoom)total=DODORING_FIRST_STAY_MS;
+    else if(!serviceOnly&&stay.extraRolls==null)total=Math.max(5*60000,Math.min(12*3600000,total));
     const elapsed=Math.max(0,stay.total-stay.left);
     // An overdue first stay still needs to check out and deliver the investment.
     if(elapsed>=total&&!betweenServices&&!firstRoom)continue;
@@ -3765,15 +3762,15 @@ function normalize(s){
   s.preparedDishes={};
   for(const [id,quantity] of Object.entries(savedDishes||{}))storePreparedDish(s,id,quantity);
   s.restaurantBuildEnd=s.inn>=ANNEX_LEVEL&&!s.restaurantBuilt&&Number.isFinite(s.restaurantBuildEnd)&&s.restaurantBuildEnd>0
-    ?Math.min(s.restaurantBuildEnd,s.t+RESTAURANT_BUILD.ms):0;
+    ?Math.min(s.restaurantBuildEnd,s.t+workDuration(RESTAURANT_BUILD.ms,s)):0;
   s.boardBuilt=s.inn>=2&&s.boardBuilt===true;
   s.boardBuildEnd=s.inn>=2&&!s.boardBuilt&&Number.isFinite(s.boardBuildEnd)&&s.boardBuildEnd>0
-    ?Math.min(s.boardBuildEnd,s.t+BOARD_BUILD_MS):0;
+    ?Math.min(s.boardBuildEnd,s.t+workDuration(BOARD_BUILD_MS,s)):0;
   const spring=SPRING_LEVELS[s.hotSpringLevel];
   s.hotSpringLevel=spring&&s.inn>=spring.inn?Number(s.hotSpringLevel):0;
   const nextSpring=SPRING_LEVELS[s.hotSpringLevel+1];
   s.hotSpringBuildEnd=nextSpring&&s.inn>=nextSpring.inn&&Number.isFinite(s.hotSpringBuildEnd)&&s.hotSpringBuildEnd>0
-    ?Math.min(s.hotSpringBuildEnd,s.t+nextSpring.ms):0;
+    ?Math.min(s.hotSpringBuildEnd,s.t+workDuration(nextSpring.ms,s)):0;
   s.buildNotices=savedKeys(s.buildNotices).filter(key=>{
     if(key==='restaurant')return s.restaurantBuilt;
     if(key==='board')return s.boardBuilt;
@@ -3859,46 +3856,19 @@ function exportCode(seenAt=state.lastSeen){
   const backup={...state,lastSeen:seenAt};
   return btoa(unescape(encodeURIComponent(JSON.stringify(backup))));
 }
-function applySettingsCode(input,now=Date.now()){
+function applySettingsCode(input){
   const code=input.trim().toLowerCase().replace(/\s+/g,' ');
   if(code==='show me the money'){
     state.gold+=10000;
     return '10,000골드를 받았어요.';
   }
   if(code!=='no time no mercy')return '';
-  if(state.quickTimers)return '이미 5초 모드예요.';
+  if(state.quickTimers)return '이미 작업 시간이 5초예요.';
 
-  const shop=state.merchant;
-  if(shop.firstVisitAt){
-    const {visit,nextVisit}=merchantSchedule(shop,now);
-    if(visit){
-      const left=Math.min(QUICK_WAIT_MS,visit+MERCHANT.stayMs-now);
-      shop.firstVisitAt=now+left-QUICK_WAIT_MS;
-      if(shop.visit===visit)shop.visit=shop.firstVisitAt;
-    }else shop.firstVisitAt=Math.min(now+QUICK_WAIT_MS,nextVisit);
-  }
   state.quickTimers=true;
   const due=state.t+QUICK_WAIT_MS;
   for(const [,field] of BUILD_TIMERS)if(state[field])state[field]=Math.min(state[field],due);
-  state.nextGuest=Math.min(state.nextGuest,due);
-  for(const party of state.parties){
-    if(!party.running)continue;
-    party.dur=QUICK_WAIT_MS;
-    party.end=Math.min(party.end,due);
-  }
-  for(const {trip} of Object.values(state.guestJournals)){
-    if(!trip||trip.leftMs<=0)continue;
-    const elapsed=trip.durationMs-trip.leftMs;
-    trip.leftMs=Math.min(trip.leftMs,QUICK_WAIT_MS);
-    trip.durationMs=elapsed+trip.leftMs;
-  }
-  for(const stay of state.guests){
-    const elapsed=stay.total-stay.left;
-    stay.left=Math.min(stay.left,QUICK_WAIT_MS);
-    stay.total=elapsed+stay.left;
-    if(stay.service)stay.service.until=Math.min(stay.service.until,stay.total);
-  }
-  return '5초 모드를 켰어요.';
+  return '작업 시간이 5초로 줄었어요.';
 }
 function importCode(code){
   try{const json=decodeURIComponent(escape(atob(String(code).replace(/\s+/g,''))));const s=parseSave(json);if(!s)return false;state=s;ensureParties();return true;}catch(e){return false;}
@@ -4079,7 +4049,7 @@ const WORLD={"phases":{"dawn":{"bg":"img/sky/dawn/bg.webp?h=bd87ecd8","top":"#10
 // ===== ASSET HASH START =====
 // tools/prep-assets.py 가 만든 값. 손으로 고치지 말고 도구를 다시 돌린다.
 const ASSET_HASH={"img/items/bone.webp":"229e396b","img/items/gravel.webp":"be6cafaa","img/items/leaf.webp":"2dc55012","img/items/leather.webp":"83e3d5c2","img/items/pebble.webp":"bb421cfb","img/items/rope.webp":"d5efab0c","img/items/twig.webp":"90b243ce","img/guestbook/catalog/anonymous-guest.webp":"5697e2fe","img/guestbook/catalog/bag.webp":"5ce37547","img/guestbook/catalog/chest.webp":"82af622d","img/guestbook/catalog/mushroom-soup.webp":"9d455d96","img/guestbook/catalog/oakleaf-potion.webp":"5baa3213","img/guestbook/catalog/wooden-cookbook.webp":"bd7a9b3b","img/tutorial/bag-items.webp":"c3bcd972","img/tutorial/bathing.webp":"cdc91759","img/tutorial/guest-cards.webp":"0db8839f","img/tutorial/item-sale.webp":"d454b4b7","img/tutorial/merchant-level.webp":"3f2b55f7","img/tutorial/merchant-loot.webp":"37206ff0","img/tutorial/merchant-shelf.webp":"fdba49d0","img/tutorial/merchant-visit.webp":"119f0df1","img/tutorial/return-gift.webp":"7e9337f1","img/tutorial/spring-hours.webp":"d473d2b6","img/tutorial/walking.webp":"78d61a86"};
-const BUILD='e4454000d7e6';
+const BUILD='92a56e0d707b';
 // ===== ASSET HASH END =====
 // Every picture and font address carries a fingerprint of the file, so a changed file is fetched
 // at once and an unchanged one stays cached. Addresses written in this file are stamped by the tool;
@@ -4315,7 +4285,7 @@ function updateBuildSign(sign,end,duration){
   sign.hidden=!end;
   if(!end)return;
   sign.querySelector('small').textContent=buildTimeLeft(end,duration)+' 남음';
-  sign.querySelector('progress').value=(end-state.t)/gameDuration(duration);
+  sign.querySelector('progress').value=(end-state.t)/workDuration(duration);
 }
 function updateSite(site,sign,visible,name,built,end,duration){
   site.hidden=!visible;
@@ -4647,9 +4617,9 @@ function buildingPrice(k,amount,name=RES_N[k]){
   return '<span class="inn-price '+availability+'" data-need="'+k+'" data-v="'+amount+'">'+itemIcon(k)
     +name+' '+fmt(amount)+(RES.includes(k)?'':'개')+' <small>(보유 '+have+')</small></span>';
 }
-function innStayLabel(level){return state.quickTimers?formatElapsedTime(QUICK_WAIT_MS):innStayHours(level).join('~')+'시간';}
+function innStayLabel(level){return innStayHours(level).join('~')+'시간';}
 function springTimeLabel(){
-  return state.quickTimers?formatElapsedTime(QUICK_WAIT_MS):formatElapsedTime(HOT_SPRING.durationMs)+' ~ '+formatElapsedTime(HOT_SPRING.maxDurationMs);
+  return formatElapsedTime(HOT_SPRING.durationMs)+' ~ '+formatElapsedTime(HOT_SPRING.maxDurationMs);
 }
 function showBuildCompletion(key){
   let title,art='',facts=[],unlocks=[];
@@ -4850,7 +4820,7 @@ function openRestaurant(){
     +buildTimeLeft(state.restaurantBuildEnd,plan.ms)+'</b></span></div>'
     :'<button class="inn-start board-start" data-act="build-restaurant"'+(canBuildRestaurant()?'':' disabled')+'><span>건설하기</span><span class="spring-costs">'+prices+'</span></button>';
   openInfoPanel('restaurant-build-title','식당 건설','<div class="board-construction">'+art+'<div><h3 class="inn-name">식당 · 1레벨</h3>'
-    +'<p class="inn-facts board-duration">'+ICO.clock+'소요 시간 <b>'+formatElapsedTime(gameDuration(plan.ms))+'</b></p></div>'+action+'</div>');
+    +'<p class="inn-facts board-duration">'+ICO.clock+'소요 시간 <b>'+formatElapsedTime(workDuration(plan.ms))+'</b></p></div>'+action+'</div>');
   $('#layer .inn-close').focus({preventScroll:true});
 }
 function openKitchen(){
@@ -4916,7 +4886,7 @@ function openBoardConstruction(){
       +'<span>건설하기</span> '+buildingPrice('gold',BOARD_COST)+'</button>';
   openInfoPanel('board-build-title','마을 게시판 건설','<div class="board-construction">'
     +'<img class="board-portrait" src="img/village/board.webp?h=27581f74" alt=""><div><h3 class="inn-name">마을 게시판</h3>'
-    +'<p class="inn-facts board-duration">'+ICO.clock+'소요 시간 <b>'+formatElapsedTime(gameDuration(BOARD_BUILD_MS))+'</b></p></div>'+action+'</div>');
+    +'<p class="inn-facts board-duration">'+ICO.clock+'소요 시간 <b>'+formatElapsedTime(workDuration(BOARD_BUILD_MS))+'</b></p></div>'+action+'</div>');
   $('#layer .inn-close').focus({preventScroll:true});
 }
 function springOccupancy(){
@@ -4946,7 +4916,7 @@ function openHotSpring(){
     content+='<section class="facility-upgrade-lock" aria-label="업그레이드"><span class="facility-padlock" aria-hidden="true"><i></i></span>'
       +'<p>아직 해금되지 않았습니다</p></section>';
   }
-  const duration=available?'<p class="inn-facts board-duration">'+ICO.clock+(level?'업그레이드 시간':'소요 시간')+' <b>'+formatElapsedTime(gameDuration(next.ms))+'</b></p>':'';
+  const duration=available?'<p class="inn-facts board-duration">'+ICO.clock+(level?'업그레이드 시간':'소요 시간')+' <b>'+formatElapsedTime(workDuration(next.ms))+'</b></p>':'';
   const art=level===2?WORLD.hotSpring.level2:WORLD.hotSpring;
   openInfoPanel('spring-panel-title',level?'온천 정보':'온천 건설','<div class="board-construction">'
     +'<img class="board-portrait" src="'+art.src+'" alt=""><div><h3 class="inn-name">온천 · '+(level||1)+'레벨</h3>'
@@ -5730,7 +5700,7 @@ const LESSON_GUIDES={
   merchantGuide:{id:'merchant-guide-title',title:'방랑 상인 안내',pages:{
     get visits(){return [
       ['방랑 상인은 모험가들이 모험에서 얻은 전리품을 팔아요.','merchant-loot','강담이 보따리를 메고 여관에서 전리품을 소개하는 모습'],
-      ['강담은 게시판 왼쪽에 '+formatElapsedTime(gameDuration(MERCHANT.stayMs))+' 머물고, 떠난 뒤 '+formatElapsedTime(gameDuration(MERCHANT.awayMs))+(state?.quickTimers?'가':'이')+' 지나면 다시 찾아와요.','merchant-visit','왼쪽부터 강담, 마을 게시판, 여관이 보이고 강담 머리 위에는 출발까지 남은 시간이 표시된 모습']
+      ['강담은 게시판 왼쪽에 '+formatElapsedTime(MERCHANT.stayMs)+' 머물고, 떠난 뒤 '+formatElapsedTime(MERCHANT.awayMs)+'이 지나면 다시 찾아와요.','merchant-visit','왼쪽부터 강담, 마을 게시판, 여관이 보이고 강담 머리 위에는 출발까지 남은 시간이 표시된 모습']
     ];},
     stock:[
       ['강담이 찾아올 때마다 판매 품목이 바뀌어요.','merchant-shelf','강담이 다섯 개씩 묶어 진열한 세 가지 전리품'],
@@ -5923,7 +5893,7 @@ function zoneModal(i){
   const list=ZONES.map(z=>{
     const lock=z.unlock>state.inn,lb=rlabel(ratio(p,z.id));
     const drops=Object.keys(z.drops).map(k=>'<span class="cost">'+ICO[k]+RES_N[k]+'</span>').join('');
-    return '<button class="pick'+(p.zone===z.id?' on':'')+(lock?' dis':'')+'" style="flex-direction:column;align-items:stretch;gap:4px" data-act="zonepick" data-i="'+i+'" data-z="'+z.id+'"><div class="row"><b style="font:16px var(--display);font-weight:400">'+z.name+'</b>'+(lock?'<span class="pill mut">여관 Lv '+z.unlock+'</span>':'<span class="pill" style="color:'+lb.c+'">'+(p.members.length?lb.t:'-')+'</span>')+'</div><span class="mut">'+z.d+' · 약 '+gameDuration(z.time*1000)/1000+'초</span><div class="cost-row">'+drops+'</div></button>';
+    return '<button class="pick'+(p.zone===z.id?' on':'')+(lock?' dis':'')+'" style="flex-direction:column;align-items:stretch;gap:4px" data-act="zonepick" data-i="'+i+'" data-z="'+z.id+'"><div class="row"><b style="font:16px var(--display);font-weight:400">'+z.name+'</b>'+(lock?'<span class="pill mut">여관 Lv '+z.unlock+'</span>':'<span class="pill" style="color:'+lb.c+'">'+(p.members.length?lb.t:'-')+'</span>')+'</div><span class="mut">'+z.d+' · 약 '+z.time+'초</span><div class="cost-row">'+drops+'</div></button>';
   }).join('');
   openModal('<h2>모험지 고르기</h2><div style="display:flex;flex-direction:column;gap:6px">'+list+'</div>');
 }
@@ -6156,7 +6126,7 @@ function syncMerchantWorld(){
   if(visit!==shop.visit&&visit&&stockMerchant(state,now))save(lastTick);
   const open=canTrade&&visit>0&&visit===shop.visit;
   const duration=visitWalkDuration(W.roadEndX-W.merchantX);
-  const sinceOpen=now-visit,sinceClose=now-(nextVisit-gameDuration(MERCHANT.awayMs));
+  const sinceOpen=now-visit,sinceClose=now-(nextVisit-MERCHANT.awayMs);
   let distance=0,direction='';
   if(open){
     if(sinceOpen<duration&&visit!==shop.firstVisitAt){
@@ -6167,7 +6137,7 @@ function syncMerchantWorld(){
   }else if(!learning){actor.hidden=true;return;}
   actor.hidden=false;actor.disabled=!open||Boolean(direction);
   actor.dataset.phase=direction==='left'?'arriving':direction==='right'?'departing':'open';
-  if(!actor.disabled)setMerchantTime(actor.querySelector('.merchant-leaves span'),gameDuration(MERCHANT.stayMs)-sinceOpen,' 후 출발');
+  if(!actor.disabled)setMerchantTime(actor.querySelector('.merchant-leaves span'),MERCHANT.stayMs-sinceOpen,' 후 출발');
   actor.style.left=(W.merchantX+(W.roadEndX-W.merchantX)*distance)+'px';
   const art=WORLD.guests.gangdam,sheet=direction?art.sideWalk:art.idle;
   const elapsed=direction==='left'?sinceOpen:sinceClose;
@@ -6176,8 +6146,7 @@ function syncMerchantWorld(){
   if(direction)merchantFrame=requestAnimationFrame(syncMerchantWorld);
 }
 function cyclesForWalk(worldDistance){return Math.max(1,Math.round(worldDistance/(GUEST_WALK_SIZE*.66)))+.5;}
-// A visitor must reach the shop or bath before their five-second visit ends.
-function visitWalkDuration(distance){return state.quickTimers?WALK_CYCLE_MS:cyclesForWalk(distance)*WALK_CYCLE_MS;}
+function visitWalkDuration(distance){return cyclesForWalk(distance)*WALK_CYCLE_MS;}
 const guestWalks=[];
 const serviceGuests=new Map();
 let guestWalkFrame=0,guestWalkPausedAt=0;
@@ -6852,7 +6821,6 @@ function setOpeningCue(index){
     walkCycles=cyclesForWalk(distance/openingLayout.worldScale);
   }
   cueDuration=cue.walk?walkCycles*WALK_CYCLE_MS:cue.ms||0;
-  if(state.quickTimers)cueDuration=Math.min(cueDuration,QUICK_WAIT_MS);
   el.querySelector('.opening-start').hidden=!waiting;
   el.querySelector('.opening-actor').hidden=waiting;
   speech.hidden=!cue.text;
@@ -6941,7 +6909,7 @@ function endOpening(){
   }else{
     state.openingCue='';
     completeGuestIntroduction(GUESTS.find(g=>g.id==='dodoring'),LODGING_SERVICE);
-    state.nextGuest=state.t+gameDuration(spawnInterval());
+    state.nextGuest=state.t+spawnInterval();
     scheduleBamiDebut(state);
   }
   openingGuest=null;openingAffinity=null;openingEvolution=false;

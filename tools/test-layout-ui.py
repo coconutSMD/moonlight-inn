@@ -705,7 +705,7 @@ def check_namuna_visit(browser, url, captures=None):
             const residents=spring?ids.slice(0,3):[];
             const guests=residents.map((characterId,i)=>({id:i+1,characterId,total:7200000,left:7200000,
                 roomRate:7,extraRolls:1,wantsService:false}));
-            localStorage.setItem(key,JSON.stringify({v:1,innkeeper:'솔잎',inn:3,boardBuilt:true,hotSpringLevel:Number(spring),
+            localStorage.setItem(key,JSON.stringify({v:1,innkeeper:'솔잎',inn:3,boardBuilt:true,hotSpringLevel:Number(spring),quickTimers:!spring,
                 heroes:{},parties:[],guests,discovered:ids,guestWorld:{guestbookGuide:'read',introduced:ids},openingCue:'',
                 dodoringLetter:'read',nextGuest:2000,lastSeen:Date.now()}));
         }""", [key, spring])
@@ -721,7 +721,7 @@ def check_namuna_visit(browser, url, captures=None):
             page.screenshot(path=captures / "나무나-입장.png")
         if not spring:
             page.clock.run_for(3000)
-            expect(walker).to_be_visible()  # Still crossing after the former first-visit limit.
+            expect(walker).to_be_visible()  # A quick-work save still uses the full walk to the inn.
         notice = page.get_by_role("dialog", name="새로운 손님이 등장했어요!")
         advance_until_visible(page, notice)
         expect(notice).to_contain_text(intro)
