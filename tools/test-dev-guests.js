@@ -11,7 +11,7 @@ let draws = 0;
 let queuedRolls = [];
 math.random = () => { draws++; return queuedRolls.length ? queuedRolls.shift() : roll; };
 const game = new Function('Math', logic + `
-  return { MERCHANT, MERCHANT_LEVELS, roomRate, roomCap, merchantLevel, merchantGoods, merchantSchedule, stockMerchant, buyMerchantBundle, GUESTS, GUEST_ADVENTURES, GUEST_ADVENTURE_RULES, GUEST_VISIT_RANK_WEIGHTS, GUEST_LEVEL_COSTS, INN_SERVICES, LODGING_SERVICE, HOT_SPRING, startHotSpringConstruction, formatTripReport, ATLAS_PLACES, visibleAtlasPlaces,
+  return { applySettingsCode, MERCHANT, MERCHANT_LEVELS, roomRate, roomCap, merchantLevel, merchantGoods, merchantSchedule, stockMerchant, buyMerchantBundle, GUESTS, GUEST_ADVENTURES, GUEST_ADVENTURE_RULES, GUEST_VISIT_RANK_WEIGHTS, GUEST_LEVEL_COSTS, INN_SERVICES, LODGING_SERVICE, HOT_SPRING, startHotSpringConstruction, formatTripReport, ATLAS_PLACES, visibleAtlasPlaces,
     checkIn, spawnGuest, extraServiceChance, serviceMood, completeGuestIntroduction, startGuestTrip, occupiedRooms, upgradeInn, startBoardConstruction, startRestaurantConstruction, DODORING_CARD_CUES, BAMI_CUES, HAEBA_CUES, PURU_CUES, DOR_CUES, giveDorMaterials, finishGuestDebut, settleAwayTime, resumeAwayBacklog, advance, formatElapsedTime, formatTripTime, activitiesFor, stayActivityAt,
     nextAffinityNotice, promoteAffinity, dismissAffinityNotice, GUEST_AFFINITY, GIFT_GRADE_WEIGHTS, GUEST_RARITIES, chooseTripGift, givePlayerItem, completeAffinityEvent, discoverPreference, updateGuestGrowth, finishDodoringEvolution,
     unreadEntry, markRead, acknowledgeGuestNotice, visitBill, ITEM_CATALOG, RECIPE_CATALOG,
@@ -137,6 +137,65 @@ opening.openingCue = 'card';
 assert.equal(game.checkIn(dodoring), false);
 assert.equal(game.spawnGuest(), false);
 assert.equal(draws, 0);
+
+// Entering a settings code updates the current inn, including work already paid for.
+{
+  const s = finishedOpening(4);
+  const now = 10 * hour;
+  s.gold = 37;
+  assert.equal(game.applySettingsCode('unknown'), '');
+  game.applySettingsCode(' show Me  the MONEY ');
+  game.applySettingsCode('show me the money');
+  assert.deepEqual([s.gold, s.stats.earned], [20037, 0]);
+  firstRoom(dodoring);
+  const stay = s.guests[0];
+  stay.left -= minute;
+  prepareReturn(s, bami, 20 * minute);
+  s.t = minute;
+  s.buildEnd = s.t + hour;
+  s.hotSpringBuildEnd = s.t + 2000;
+  s.nextGuest = s.t + minute;
+  s.merchant.firstVisitAt = now - minute;
+  s.merchant.visit = s.merchant.firstVisitAt;
+  s.merchant.stock = ['twig'];
+  s.merchant.sold = ['twig'];
+  game.applySettingsCode('No time no mercy', now);
+  assert.deepEqual([s.buildEnd, s.hotSpringBuildEnd, s.nextGuest], [s.t + 5000, s.t + 2000, s.t + 5000]);
+  assert.deepEqual([stay.left, stay.total, s.guestJournals.bami.trip.leftMs], [5000, minute + 5000, 5000]);
+  assert.equal(game.merchantSchedule(s.merchant, now).visit, s.merchant.visit);
+  assert.deepEqual(s.merchant.sold, ['twig']);
+  assert.deepEqual(game.merchantSchedule(s.merchant, now + 5000), {visit:0, nextVisit:now + 10000});
+  assert.equal(game.merchantSchedule(s.merchant, now + 10000).visit, now + 10000);
+  game.applySettingsCode('No time no mercy', now + 2000);
+  assert.equal(game.merchantSchedule(s.merchant, now + 5000).nextVisit, now + 10000);
+  assert.ok(game.startBoardConstruction());
+  assert.equal(s.boardBuildEnd, s.t + 5000);
+  const restored = game.load(JSON.stringify(s));
+  assert.equal(restored.quickTimers, true);
+  assert.equal(restored.guests[0].left, 5000);
+}
+{
+  const s = finishedOpening(5);
+  s.hotSpringLevel = 1;
+  s.gold = 3000;
+  s.guestWorld.items = {twig:3, pebble:2};
+  s.merchant.firstVisitAt = 1;
+  game.applySettingsCode('no TIME no mercy', 2 * hour);
+  assert.deepEqual(game.merchantSchedule(s.merchant, 2 * hour), {visit:0, nextVisit:2 * hour + 5000});
+  assert.ok(game.startRestaurantConstruction());
+  assert.equal(s.restaurantBuildEnd, 5000);
+  assert.ok(game.startHotSpringConstruction());
+  assert.equal(s.hotSpringBuildEnd, 5000);
+  firstRoom(dodoring);
+  assert.equal(s.guests[0].left, 5000);
+  prepareReturn(s, bami);
+  assert.ok(game.checkIn(bami, game.HOT_SPRING));
+  assert.equal(s.guests.find(g => g.characterId === 'bami').service.until, 5000);
+  prepareReturn(s, puru);
+  s.guestJournals.puru.trip = null;
+  game.startGuestTrip(puru);
+  assert.equal(s.guestJournals.puru.trip.durationMs, 5000);
+}
 
 // The annex keeps four rooms. Reservations booked before completion keep their rate.
 {
