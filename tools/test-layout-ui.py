@@ -1385,7 +1385,7 @@ def check_hot_spring(browser, url):
     expect(panel.locator("#spring-panel-time")).to_have_text("15분")
     page.clock.fast_forward(15*60000)
     expect(panel).to_have_accessible_name("온천 1레벨 건설 완료!")
-    expect(panel.locator(".completion-stats dd")).to_have_text(["1명", "10분~1시간", "5골드"])
+    expect(panel.locator(".completion-stats dd")).to_have_text(["1명", "10분 ~ 1시간", "5골드"])
     panel.get_by_role("button", name="확인").tap()
     spring.tap()
     expect(panel).to_have_accessible_name("온천 정보")
