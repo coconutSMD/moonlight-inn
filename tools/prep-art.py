@@ -8,6 +8,7 @@
 #        python -I tools/prep-art.py --dev-hot-spring art  (온천과 손님 입욕 그림 갱신)
 #        python -I tools/prep-art.py --dev-inn-3 art  (개발판 3레벨 여관 그림 갱신)
 #        python -I tools/prep-art.py --dev-inn-4 art  (개발판 4레벨 여관 그림 갱신)
+#        python -I tools/prep-art.py --dev-inn-5 art  (개발판 5레벨 여관 그림 갱신)
 #        python -I tools/prep-art.py --dev-preferences art  (손님 선호도 안내의 게임 캡처 갱신)
 #        python -I tools/prep-art.py --dev-item-guide art  (첫 아이템 안내의 게임 캡처와 삽화 갱신)
 #        python -I tools/prep-art.py --dev-merchant-guide art  (방랑 상인 안내의 게임 캡처 갱신)
@@ -196,7 +197,7 @@ def write_dev_guests(guests, images):
     write_dev_images(images, lambda world: world['guests'].update(guests))
     print('개발판 손님 그림 갱신:', ', '.join(guests))
 
-INN_SHEETS = {3: ('Tent_Lv3', 147), 4: ('Inn_Lv4', 156)}  # 원본 이름과 출입문 중심(세계 좌표 픽셀)
+INN_SHEETS = {3: ('Tent_Lv3', 147), 4: ('Inn_Lv4', 156), 5: ('Inn_Lv5', 196)}  # 원본 이름과 출입문 중심(세계 좌표 픽셀)
 
 def prepare_inn_sheets(art, level, check_only):
     root = Path(art) / 'tent' / f'level-{level}'
