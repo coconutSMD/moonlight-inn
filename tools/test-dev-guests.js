@@ -572,9 +572,9 @@ assert.equal(draws, 0);
   assert.equal(inn.restaurantLevel,2);
   game.RECIPE_CATALOG.pop();
 }
-// Danhong enters the ordinary draw at level four and learns her tastes through a visit.
+// Danhong enters the ordinary draw at level four and returns from an F-rank adventure.
 {
-  assert.deepEqual([danhong.number,danhong.adventureRank,danhong.village],[12,'E','네이처 마을']);
+  assert.deepEqual([danhong.number,danhong.adventureRank,danhong.village],[12,'F','네이처 마을']);
   const originalRoll=roll;
   let inn=finishedOpening(3);
   for(const guest of game.GUESTS.filter(g=>g!==danhong&&g!==chamusae))prepareReturn(inn,guest,8*hour);
@@ -614,6 +614,15 @@ assert.equal(draws, 0);
   assert.equal(inn.seen.단홍,1);
   assert.ok(inn.guests.some(g=>g.characterId===danhong.id));
   assert.equal(danhongEntries().length,0);
+  game.advance(inn.guests.find(g=>g.characterId===danhong.id).left,true);
+  const firstTrip=inn.guestJournals.danhong.trip;
+  assert.ok(firstTrip?.leftMs>0);
+  assert.equal(firstTrip.pendingLoot.rank,'F');
+  game.advance(firstTrip.leftMs,true);
+  assert.equal(danhongEntries().length,1);
+  assert.ok(game.spawnGuest());
+  assert.equal(inn.seen.단홍,2);
+  assert.equal(inn.guestJournals.danhong.recent[0].placeId,firstTrip.placeId);
   roll=originalRoll;
 }
 

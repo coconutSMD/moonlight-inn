@@ -2152,7 +2152,7 @@ const GUESTS=[
   guide:{intro:'네이처 마을 북쪽의 애니모을에서 온 모험가.',unlock:'여관 5레벨에 찾아오는 차무새를 만난다.'},
   firstVisitWhen:s=>s.inn>=ANNEX_LEVEL,joinsQueueOnUnlock:true,firstVisitUsesFacility:true,
   lodging:{level:5,weight:1,tier:0,food:0}},
- {id:'danhong',number:12,name:'단홍',village:'네이처 마을',occupation:'마을 주민',adventureRank:'E',
+ {id:'danhong',number:12,name:'단홍',village:'네이처 마을',occupation:'마을 주민',adventureRank:'F',
   likes:['service:hot-spring','guest:dor','guest:bami'],
   stayActivities:[...STAY_ACTIVITIES,'쪽빛 천을 접는 중','차를 우리는 중','안부 편지를 쓰는 중'],
   guide:{intro:'네이처 마을에 사는 온화한 주민. 누구에게나 다정한 말투로 인사를 건넨다.',unlock:'여관 4레벨부터 찾아오는 단홍을 만난다.'},
@@ -3526,7 +3526,7 @@ function formatTripReport(trip,renderLabel=text=>text,renderReport=(place,result
   else result='빈손으로 돌아왔다.';
   return renderReport(place,result);
 }
-function rankAvailable(s,guest){return guest.adventureRank!=='E'||s.inn>=(guest.lodging?.level??ANNEX_LEVEL);}
+function rankAvailable(s,guest){return guest.adventureRank!=='E'||s.inn>=ANNEX_LEVEL;}
 function canVisit(s,guest,firstFacilityVisit=false){
   return rankAvailable(s,guest)&&!s.openingCue&&!activeDebut(s)&&(hasMetGuest(s,guest)||(firstFacilityVisit&&awaitsFirstVisit(s,guest)))&&guest.lodging?.level<=s.inn
     &&(!guest.lodging.byInvitation||s.guestWorld.unlocks.includes('guest:'+guest.id))
@@ -4646,7 +4646,7 @@ const WORLD={"phases":{"dawn":{"bg":"img/sky/dawn/bg.webp?h=bd87ecd8","top":"#10
 // ===== ASSET HASH START =====
 // tools/prep-assets.py 가 만든 값. 손으로 고치지 말고 도구를 다시 돌린다.
 const ASSET_HASH={"img/items/bone.webp":"229e396b","img/items/borders/border-hero.webp":"3420e809","img/items/borders/border-high.webp":"4a7086e0","img/items/borders/border-legend.webp":"a8837052","img/items/borders/border-legendary.webp":"ea04d188","img/items/borders/border-rare.webp":"b83136f1","img/items/borders/border-uncommon.webp":"2fc9b550","img/items/borders/border-unique.webp":"4ed4fb85","img/items/gravel.webp":"be6cafaa","img/items/leaf.webp":"2dc55012","img/items/leather.webp":"83e3d5c2","img/items/pebble.webp":"bb421cfb","img/items/rope.webp":"d5efab0c","img/items/slime-jelly.webp":"b143caac","img/items/twig.webp":"90b243ce","img/guestbook/catalog/anonymous-guest.webp":"5697e2fe","img/guestbook/catalog/bag.webp":"5ce37547","img/guestbook/catalog/chest.webp":"82af622d","img/guestbook/catalog/mushroom-soup.webp":"9d455d96","img/guestbook/catalog/oakleaf-potion.webp":"5baa3213","img/guestbook/catalog/wooden-cookbook.webp":"bd7a9b3b","img/tutorial/bag-items.webp":"c3bcd972","img/tutorial/bathing.webp":"cdc91759","img/tutorial/guest-cards.webp":"0db8839f","img/tutorial/item-sale.webp":"d454b4b7","img/tutorial/merchant-level.webp":"3f2b55f7","img/tutorial/merchant-loot.webp":"37206ff0","img/tutorial/merchant-shelf.webp":"fdba49d0","img/tutorial/merchant-visit.webp":"119f0df1","img/tutorial/return-gift.webp":"7e9337f1","img/tutorial/spring-hours.webp":"d473d2b6","img/tutorial/walking.webp":"78d61a86","img/restaurant/order-tickets/chill.webp":"48a30df4","img/restaurant/order-tickets/coin.webp":"ba502254","img/restaurant/order-tickets/cookbook.webp":"cf108762","img/restaurant/order-tickets/crate.webp":"3e7a6121","img/restaurant/order-tickets/flip.webp":"afcb85ec","img/restaurant/order-tickets/frame.webp":"18f30c34","img/restaurant/order-tickets/header.webp":"9d32e7ee","img/restaurant/order-tickets/lock.webp":"1ac7faff","img/restaurant/order-tickets/panel-wood.webp":"67f85474","img/restaurant/order-tickets/restaurant-lv1.webp":"def92d42","img/restaurant/order-tickets/restaurant-lv2-preview.webp":"98a3a91c","img/restaurant/order-tickets/shelf-frame.webp":"815c8ce7","img/restaurant/order-tickets/shelf-plate.webp":"b5f3e466","img/restaurant/order-tickets/shelf-wood.webp":"819897cb","img/restaurant/order-tickets/slime-pudding.webp":"bc7a50eb","img/restaurant/order-tickets/stir.webp":"98c30fe7","img/restaurant/order-tickets/upgrade.webp":"297a80b2"};
-const BUILD='df6a8f5da914';
+const BUILD='32ba915a4dbe';
 // ===== ASSET HASH END =====
 // Every picture and font address carries a fingerprint of the file, so a changed file is fetched
 // at once and an unchanged one stays cached. Addresses written in this file are stamped by the tool;
