@@ -26,6 +26,10 @@ DEV_ONLY_ART = {
     for guest in DEV_ONLY_GUESTS
     for pattern in ('guests/{}', 'hot-spring/soak-{}.webp', 'restaurant/dining/{}.webp')
 }
+# E등급 재료 그림은 해당 모험이 공개될 때까지 공개판에 넣지 않는다.
+DEV_ONLY_ART |= {Path('items/' + name + '.webp') for name in (
+    'wolf-tooth', 'bat-wing', 'spider-silk', 'broken-arrow', 'worn-glove', 'wild-mushroom')}
+DEV_ONLY_ART.add(Path('restaurant/order-tickets/mushroom-pudding.webp'))
 DEV_START = '/* DEV_ONLY_START */'
 DEV_END = '/* DEV_ONLY_END */'
 
@@ -56,6 +60,15 @@ def exclude_dev_guest(match):
     return 'const WORLD=' + json.dumps(world, ensure_ascii=False, separators=(',', ':')) + ';'
 
 
+def exclude_dev_hash(match):
+    hashes = json.loads(match[1])
+    for key in list(hashes):
+        path = Path(key[4:])
+        if key.startswith('img/') and DEV_ONLY_ART.intersection((path, *path.parents)):
+            del hashes[key]
+    return 'const ASSET_HASH=' + json.dumps(hashes, ensure_ascii=False, separators=(',', ':')) + ';'
+
+
 def assets_ready():
     sys.dont_write_bytecode = True
     spec = importlib.util.spec_from_file_location('prep_assets', Path(__file__).with_name('prep-assets.py'))
@@ -66,6 +79,7 @@ def assets_ready():
 
 def public_page():
     html = strip_dev_code((DEV / 'index.html').read_bytes().decode('utf-8'))
+    html = re.sub(r'^const ASSET_HASH=(\{.*\});$', exclude_dev_hash, html, count=1, flags=re.M)
     html, count = re.subn(r'^const WORLD=(.*);$', exclude_dev_guest, html, flags=re.M)
     if count != 1:
         sys.exit('공개판에서 풍경 자료를 찾지 못했어요.')

@@ -13,9 +13,9 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
 <!-- The first screen uses these three fonts; start them with the page instead of after the styles. -->
-<link rel="preload" href="fonts/Paperlogy-4Regular.woff2?h=a2212b3d" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="fonts/Paperlogy-5Medium.woff2?h=8677548b" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="fonts/heading.woff2?h=d5dc3433" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/Paperlogy-4Regular.woff2?h=53fcbf66" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/Paperlogy-5Medium.woff2?h=60fd6630" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/heading.woff2?h=7ec537a4" as="font" type="font/woff2" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Jua&display=swap" rel="stylesheet">
@@ -111,11 +111,11 @@ textarea{
 #world .grass{background-position:0 0}
 #world .grass.gust{animation:gust 2.4s steps(24,jump-none) 1}
 @keyframes gust{from{background-position-y:0}to{background-position-y:var(--gend)}}
-@font-face{font-family:SignHeading;src:url(fonts/heading.woff2?h=d5dc3433) format('woff2');font-display:swap}
-@font-face{font-family:SignCountdown;src:url(fonts/countdown.woff2?h=2c304107) format('woff2');font-display:swap}
-@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-3Light.woff2?h=e42aed6c) format('woff2');font-weight:300;font-display:swap}
-@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-4Regular.woff2?h=a2212b3d) format('woff2');font-weight:400;font-display:swap}
-@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-5Medium.woff2?h=8677548b) format('woff2');font-weight:500;font-display:swap}
+@font-face{font-family:SignHeading;src:url(fonts/heading.woff2?h=7ec537a4) format('woff2');font-display:swap}
+@font-face{font-family:SignCountdown;src:url(fonts/countdown.woff2?h=fa31a39f) format('woff2');font-display:swap}
+@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-3Light.woff2?h=c1322c48) format('woff2');font-weight:300;font-display:swap}
+@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-4Regular.woff2?h=53fcbf66) format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-5Medium.woff2?h=60fd6630) format('woff2');font-weight:500;font-display:swap}
 .build-sign{
   position:absolute;left:618px;top:607px;transform:translate(-50%,-100%);width:9.5em;aspect-ratio:264/167;
   background:url(img/build-sign.webp?h=6266943f) center/contain no-repeat;image-rendering:pixelated;pointer-events:none;
@@ -958,8 +958,8 @@ table.materials-table :is(th,td):last-child{text-align:right;white-space:nowrap;
 .field-open{position:absolute;inset:0;width:100%;height:100%;border-radius:4px}
 
 /* Guestbook. The game keeps its own header and navigation around the open book. */
-@font-face{font-family:GuestbookSerif;src:url(fonts/guestbook-serif.woff2?h=5c32836e) format('woff2');font-display:swap}
-@font-face{font-family:GuestbookSans;src:url(fonts/guestbook-sans.woff2?h=be83a195) format('woff2');font-display:swap}
+@font-face{font-family:GuestbookSerif;src:url(fonts/guestbook-serif.woff2?h=4c64c815) format('woff2');font-display:swap}
+@font-face{font-family:GuestbookSans;src:url(fonts/guestbook-sans.woff2?h=6b12e61c) format('woff2');font-display:swap}
 @font-face{font-family:MemomentKkukkukk;src:url(fonts/dodoring-letter.woff2?h=f064e0de) format('woff2');font-display:swap}
 body.page #view.reading{
   --book-grain:url(img/guestbook/paper.webp?h=b3a7c065);
@@ -1130,6 +1130,14 @@ body.page #view.reading{
 .book-reward{display:inline-flex;align-items:baseline;gap:.2em;max-width:100%}
 .book-reward-icon{align-self:flex-start;flex:none;width:1.2em;height:1.2em;margin-top:.15em}
 .book-reward-icon svg,.book-reward-icon img{display:block;width:100%;height:100%;object-fit:contain}
+.book-reward-label[data-grade]{font-weight:700}
+.book-reward-label[data-grade="희귀"]{color:#3d7326}
+.book-reward-label[data-grade="레어"]{color:#2c6cae}
+.book-reward-label[data-grade="고급"]{color:#7a4aa8}
+.book-reward-label[data-grade="영웅"]{color:#c25a1f}
+.book-reward-label[data-grade="전설"]{color:#94700f}
+.book-reward-label[data-grade="유니크"]{color:#b0437a}
+.book-reward-label[data-grade="레전드"]{color:#207878}
 .book-reward-icon img{image-rendering:pixelated}
 .book-reward-label{min-width:0}
 .book-village{display:flex;align-items:center;min-width:0;gap:.4em;font:700 clamp(13px,1.2vw,16px)/1.4 var(--book-serif)}
@@ -1346,13 +1354,11 @@ body.page #view.reading{
 #event-dock{position:fixed;z-index:3;top:72px;right:max(8px,env(safe-area-inset-right));display:flex;flex-direction:column;gap:6px}
 #event-dock[hidden],body.page #event-dock{display:none}
 .dock-button{
-  --dot-size:11px;--dot-top:1px;--dot-right:1px;position:relative;display:flex;align-items:center;gap:5px;
-  min-height:44px;padding:2px 10px 2px 5px;border:1px solid #a8814f;border-radius:3px;
-  background:linear-gradient(#60452e,#3c2b21);box-shadow:inset 0 1px #b0834e,inset 0 -2px #2e2018,0 2px 3px #23180f70;
-  color:#ffeac3;font:16px/1 SignHeading,sans-serif;cursor:pointer;
+  --dot-size:12px;--dot-top:2px;--dot-right:2px;position:relative;display:block;
+  width:52px;height:52px;padding:0;border:0;border-radius:0;background:none;box-shadow:none;cursor:pointer;
 }
-.dock-button img{width:32px;height:32px;image-rendering:pixelated;pointer-events:none}
-@media(hover:hover){.dock-button:hover{filter:brightness(1.12)}}
+.dock-button img{display:block;width:52px;height:52px;image-rendering:pixelated;pointer-events:none;filter:drop-shadow(0 2px 2px #0007)}
+@media(hover:hover){.dock-button:hover img{filter:drop-shadow(0 2px 2px #0007) brightness(1.12)}}
 .dock-button:active img{transform:translateY(1px)}
 #layer .sheet:has([data-attendance]){
   position:relative;width:min(100%,720px);max-width:none;border:9px solid transparent;border-radius:0;
@@ -2109,6 +2115,9 @@ body.in-guest-debut .board-site::before,body.in-guest-debut .board-site::after{a
   background:linear-gradient(145deg,#dec49a,#fff0cf);box-shadow:inset 0 0 0 3px #e8d2ac;
 }
 .bag-detail-art :is(img,svg){display:block;width:85%;height:85%;object-fit:contain;image-rendering:pixelated}
+.bag-detail-art{position:relative}
+.bag-detail-art:has(.grade-frame){border-color:transparent;box-shadow:none}
+.bag-detail-art .grade-frame{inset:-2px;border-image-width:15px;border-image-outset:2px;clip-path:none}
 .bag-book-actions{grid-column:1/-1;justify-self:center;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;width:min(100%,300px)}
 .bag-book-actions button:disabled{opacity:.55;filter:none;cursor:default}
 .bag-detail:has(.bag-book-actions) .bag-detail-heading{padding-right:0}
@@ -2141,7 +2150,7 @@ body.in-guest-debut .board-site::before,body.in-guest-debut .board-site::after{a
   <nav id="tabs" aria-label="메뉴"></nav>
 </div>
 <nav id="event-dock" aria-label="이벤트" hidden>
-  <button type="button" class="dock-button" data-act="attendance" aria-haspopup="dialog" aria-label="출석 체크"><img src="img/attendance/icon.webp?h=1cda2c46" alt="" draggable="false"><span>출석</span></button>
+  <button type="button" class="dock-button" data-act="attendance" aria-haspopup="dialog" aria-label="출석 체크"><img src="img/attendance/icon.webp?h=1cda2c46" alt="" draggable="false"></button>
 </nav>
 <section id="opening" aria-label="도도링과의 첫 만남" tabindex="-1" hidden>
   <button type="button" class="opening-start" aria-label="이야기 시작"></button>
@@ -2175,6 +2184,7 @@ body.in-guest-debut .board-site::before,body.in-guest-debut .board-site::after{a
   <symbol id="book-icon-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M10 11h2v6m-2 0h4"/><circle cx="12" cy="7.4" r="1" fill="currentColor" stroke="none"/></symbol>
   <symbol id="book-unknown" viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" fill="#c5a571" fill-opacity=".16" stroke="currentColor"/><circle cx="50" cy="50" r="40" fill="none" stroke="currentColor" stroke-opacity=".45" stroke-dasharray="2 3"/><path d="M38 38c0-15 27-16 27 0 0 8-6 11-11 15-4 3-5 6-5 10" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round"/><circle cx="49" cy="74" r="4" fill="currentColor"/></symbol>
   <symbol id="book-icon-leaf" viewBox="0 0 24 24"><path d="M4 16c1.5-8.3 8.2-12 15.9-12-.6 9.6-4.3 16.5-14.1 13.7M3.2 21c3.3-5.3 7.9-9.2 12.7-13.2m-6.7 7 .1-4.1m2.6 1 3.5.1"/></symbol>
+  <symbol id="book-icon-paw" viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M12 11.6c-3 0-5.8 3.1-5.8 5.8 0 1.8 1.3 2.9 3 2.9 1.1 0 1.8-.6 2.8-.6s1.7.6 2.8.6c1.7 0 3-1.1 3-2.9 0-2.7-2.8-5.8-5.8-5.8z"/><ellipse cx="4.9" cy="10.7" rx="1.9" ry="2.5" transform="rotate(-24 4.9 10.7)"/><ellipse cx="9.1" cy="6.3" rx="2" ry="2.7" transform="rotate(-8 9.1 6.3)"/><ellipse cx="14.9" cy="6.3" rx="2" ry="2.7" transform="rotate(8 14.9 6.3)"/><ellipse cx="19.1" cy="10.7" rx="1.9" ry="2.5" transform="rotate(24 19.1 10.7)"/></symbol>
   <symbol id="book-icon-left" viewBox="0 0 24 24"><path d="m14.7 5-7 7 7 7"/></symbol>
   <symbol id="book-icon-right" viewBox="0 0 24 24"><path d="m9.3 5 7 7-7 7"/></symbol>
 </defs></svg>
@@ -2189,7 +2199,7 @@ const EDITION='dev';
 const PUBLIC=EDITION==='public';
 // 공개판은 개업이 1.0이고 올릴 때마다 1.1, 1.2…로 오른다. 개발판은 공개판을 올릴 때마다 1.0으로 돌아가
 // 그 공개판과 같은 게임에서 다시 시작하고, 다음 공개판에는 개발판 1.0부터 마지막 버전까지의 내용이 들어간다.
-const PUBLIC_VERSION='1.2',DEV_VERSION='1.7';
+const PUBLIC_VERSION='1.2',DEV_VERSION='1.8';
 // 개업 이후의 저장만 공개판에서 이어 한다. 올리면 공개판 진행 기록이 한 번 모두 새로 시작된다.
 const SAVE_SEASON=1;
 const RES=['gold','food','wood','herb','ore'];
@@ -2397,31 +2407,60 @@ const GRAVEL={id:'gravel',name:'자갈돌'};
 const ROPE={id:'rope',name:'밧줄'};
 const SLIME_JELLY={id:'slime-jelly',name:'슬라임 젤리',source:'E등급 모험 보상'};
 /* DEV_ONLY_START */
+// E등급 모험에서 얻는 재료(b묶음). 얻을 수 있는 곳이 E등급 모험뿐이라 개발판에만 있다.
+const WOLF_TOOTH={id:'wolf-tooth',name:'늑대 이빨'};
+const BAT_WING={id:'bat-wing',name:'박쥐 날개'};
+const SPIDER_SILK={id:'spider-silk',name:'거미줄'};
+const BROKEN_ARROW={id:'broken-arrow',name:'부러진 화살'};
+const WORN_GLOVE={id:'worn-glove',name:'낡은 가죽 장갑'};
+const WILD_MUSHROOM={id:'wild-mushroom',name:'야생 버섯'};
+/* DEV_ONLY_END */
+/* DEV_ONLY_START */
 const TUTORIAL_BOOK={id:'tutorial-recipe-book',name:'요리 레시피북',kind:'recipe-book',grade:'일반',
   description:'차무새가 선물한 첫 요리책. 사용하면 조리법을 배운다.'};
 /* DEV_ONLY_END */
 const SLIME_PUDDING={
-  id:'slime-pudding',name:'슬라임 푸딩',recipeItem:'recipe-slime-pudding',grade:'일반',category:'간식',price:200,gold:100,ms:30*60000,
+  id:'slime-pudding',name:'슬라임 푸딩',recipeItem:'recipe-slime-pudding',grade:'일반',category:'간식',price:200,gold:100,ms:15*60000,
   materials:[{...SLIME_JELLY,amount:1},{...LEAF,amount:2},{...TWIG,amount:2}],
-  description:'슬라임으로 만든 푸딩. 입에서 살살 녹고 아주 부드럽다. 의외로 맛은 포도맛이다.',
+  description:'슬라임으로 만든 푸딩. 입에서 살살 녹고 아주 부드럽다. 의외로 맛은 포도 맛이다.',
   art:'img/restaurant/order-tickets/slime-pudding.webp?h=bc7a50eb',icon:'chill'
 };
-const RECIPE_CATALOG=[SLIME_PUDDING];
+/* DEV_ONLY_START */
+const MUSHROOM_PUDDING={
+  id:'mushroom-pudding',name:'버섯 푸딩',recipeItem:'recipe-mushroom-pudding',grade:'일반',category:'간식',price:250,gold:100,ms:20*60000,
+  materials:[{...WILD_MUSHROOM,amount:1},{...SLIME_JELLY,amount:2}],
+  art:'img/restaurant/order-tickets/mushroom-pudding.webp?h=8dca65e5',icon:'chill'
+};
+/* DEV_ONLY_END */
+const RECIPE_CATALOG=[
+  SLIME_PUDDING
+  /* DEV_ONLY_START */
+  ,MUSHROOM_PUDDING
+  /* DEV_ONLY_END */
+];
 const ITEM_CATALOG=new Map([
-  {...TWIG,grade:'일반',description:'여관 입구부터 모험지 곳곳에 떨어져있는 나뭇가지이다. 어딘가 많이 쓰일 것 같다.'},
-  {...LEAF,grade:'일반',description:'숲길에서 모은 나뭇잎. 두 장을 모으면 슬라임 푸딩의 재료로 쓸 수 있다.'},
+  {...TWIG,grade:'일반',description:'여관 입구부터 모험지 곳곳에 떨어져 있는 나뭇가지이다. 어딘가 많이 쓰일 것 같다.'},
+  {...LEAF,grade:'일반',description:'모험지 곳곳에 떨어져 있는 나뭇잎이다. 어딘가 많이 쓰일지도...?'},
   {...PEBBLE,grade:'일반',description:'적당한 크기의 돌멩이이다. 이걸로 맞으면 아프다.'},
-  {...LEATHER,grade:'일반',description:'모험가들의 생필품을 배달하거나 여관 입구의 늑대를 쫓는 모험에서 얻는 가죽.'},
-  {...BONE,grade:'일반',description:'여관 입구의 강아지를 돌보는 모험에서 얻을 수 있는 뼈다귀.'},
+  {...LEATHER,grade:'일반',description:'뭔가 따듯해 보이는 작은 가죽이다. 누구 거지...??'},
+  {...BONE,grade:'일반',description:'치와와 정도의 사이즈 강아지가 좋아할 사이즈의 뼈다귀다. 소름이 끼친다.'},
   {...GRAVEL,grade:'일반',description:'길에 난 구멍을 메우는 모험에서 얻을 수 있는 작은 돌.'},
-  {...ROPE,grade:'일반',description:'식당을 2레벨로 올릴 때 두 개가 필요한 밧줄.'},
-  {...SLIME_JELLY,grade:'일반',description:'E등급 모험에서 얻는 젤리. 슬라임 푸딩 한 개를 만들 때 하나가 필요하다.'},
+  {...ROPE,grade:'일반',description:'실뜨기를 할 수 있을 정도의 길이이다. 이걸 어디다가 쓰지...?'},
+  {...SLIME_JELLY,grade:'일반',description:'물컹물컹한 촉감이고 의외로 점도가 있어서 쏟아지지 않는다.'},
+  /* DEV_ONLY_START */
+  {...WOLF_TOOTH,grade:'일반',description:'밤마다 울리는 소리의 주인이다. 여관에서도 가끔 들린다.'},
+  {...BAT_WING,grade:'일반',description:'동굴 입구에 살고 있는 박쥐의 날개이다. 맛은 없을 것 같다.'},
+  {...SPIDER_SILK,grade:'일반',description:'손에 달라붙어서 기분 나쁘다.'},
+  {...BROKEN_ARROW,grade:'일반'},
+  {...WORN_GLOVE,grade:'일반',description:'누군가의 장갑이다. 많이 낡아서 재활용은 불가하다.'},
+  {...WILD_MUSHROOM,grade:'일반',description:'먹어도 되겠지...?'},
+  /* DEV_ONLY_END */
   /* DEV_ONLY_START */
   TUTORIAL_BOOK,
   /* DEV_ONLY_END */
   ...[...GUEST_RARITIES].map(grade=>({
     id:'recipe-book:'+grade,name:grade+' 레시피북',kind:'recipe-book',grade,
-    description:'같은 등급의 레시피 중 아직 배우지 않은 조리법 하나를 얻는다.'
+    description:grade+' 등급의 요리가 무작위로 나온다.'
   })),
   ...RECIPE_CATALOG.map(recipe=>({
     id:recipe.recipeItem,name:recipe.name+' 레시피',kind:'recipe',grade:recipe.grade,
@@ -2434,7 +2473,10 @@ const PORTIONS_PER_PLATE=999;
 const COOKING_ENHANCE_CHANCES=[0.5,0.25,0.1,0.05,0.01,0.001];
 // 강화는 시도할 때마다 성공·실패와 상관없이 골드를 낸다.
 const COOKING_ENHANCE_COST=100;
-function ownsRecipe(s,recipe){return countOf(s.guestWorld.items[recipe.recipeItem])>0;}
+// 레시피는 가방 아이템이 아니다. 레시피북(뽑기권)을 사용하면 배운 레시피가 저장(guestWorld.recipes)에 기록되고 책은 사라진다.
+// 레시피북(뽑기권)과 레시피는 가방에만 들어가고 아이템 도감에는 등록하지 않는다.
+function inItemCatalog(id){const kind=ITEM_CATALOG.get(id)?.kind;return kind!=='recipe-book'&&kind!=='recipe';}
+function ownsRecipe(s,recipe){return s.guestWorld.recipes.includes(recipe.id);}
 function learnedRecipes(s){return RECIPE_CATALOG.filter(recipe=>ownsRecipe(s,recipe));}
 function recipeBookChoices(s,book){
   let recipes=RECIPE_CATALOG;
@@ -2446,6 +2488,24 @@ function recipeBookChoices(s,book){
 // 업데이트 뉴스는 최신 기사가 맨 위.
 /* DEV_ONLY_START */
 const DEV_NEWS=[
+  {v:'1.8',id:'dev-p1.2-v1.8',date:'2026.12.09',time:'01:15',sections:[
+    {title:'E등급 모험',subtitle:'애니모을의 모험가들이 모험을 다녀옵니다',notes:[
+      '차무새와 숭이가 방문을 마치면 E등급 모험지 21곳 중 한 곳을 다녀옵니다. 모험 등급이 높을수록 오래 걸리고 더 많은 보상을 가져옵니다.',
+      '늑대 이빨, 박쥐 날개, 거미줄, 부러진 화살, 낡은 가죽 장갑, 야생 버섯이 새로 생겼습니다. 가방에서 설명과 그림을 볼 수 있습니다.']},
+    {title:'새로운 요리',subtitle:'버섯 푸딩',notes:[
+      '야생 버섯 1개, 슬라임 젤리 2개, 100골드로 20분 동안 만듭니다. 판매가는 250골드입니다.',
+      '슬라임 푸딩의 조리 시간이 15분으로 줄었습니다.']},
+    {title:'레시피북',notes:[
+      '레시피북은 사용하면 사라지는 뽑기권이 되었습니다. 같은 등급의 요리 중 아직 배우지 않은 하나가 무작위로 나오고, 배운 레시피는 가방에 남지 않습니다.',
+      '레시피북은 가방에만 들어가고 아이템 도감에는 등록되지 않습니다.',
+      '식당의 요리 분류 버튼은 레시피가 있는 분류만 보입니다.']},
+    {title:'아이템 정보',notes:[
+      '나뭇잎, 가죽, 뼈다귀, 밧줄, 슬라임 젤리의 설명을 새로 썼습니다.',
+      '가방 상세 창에도 등급 테두리가 표시되고, 최근 행적지의 작은 글씨에서는 희귀 이상 아이템의 이름이 등급 색으로 표시됩니다.']},
+    {title:'손님과 화면',notes:[
+      '새로 찾아오는 손님은 모두 처음 등장할 때 알림이 뜹니다. 여울, 버서, 단홍, 차무새, 숭이도 포함됩니다.',
+      '숭이의 명함 그림이 상반신까지 나오도록 바뀌었고, 애니모을에 발바닥 심볼이 생겼습니다.',
+      '출석 아이콘이 박스 없이 아이콘만 표시됩니다.']}]},
   {v:'1.7',id:'dev-p1.2-v1.7',date:'2026.12.08',time:'23:33',sections:[
     {title:'손님 도감 개선',notes:[
       '명함의 X 버튼을 없애고 새 소식 빨간 점을 오른쪽 위로 옮겼습니다.',
@@ -2612,6 +2672,13 @@ function itemName(id,recordedName){return recordedName||ITEM_CATALOG.get(id)?.na
 function fAdventure(id,name,rarity,loot){
   return {id,name,rank:'F',rarity,placeId:id,placeName:name,loot};
 }
+/* DEV_ONLY_START */
+// E등급 모험지는 한 칸에 일반·희귀 재료와 골드가 함께 들어 있어 loot의 '일반' 줄에 모두 넣고, 희귀 재료만 grade를 따로 적는다.
+function eAdventure(id,name,rarity,rows){
+  return {id,name,rank:'E',rarity,placeId:id,placeName:name,loot:{일반:rows}};
+}
+function rareItem(item){return {...item,grade:'희귀'};}
+/* DEV_ONLY_END */
 const GUEST_ADVENTURES=[
   fAdventure('clean-forest-path','숲길 청소','일반',{일반:[TWIG,LEAF,{id:'gold',amount:30}]}),
   fAdventure('pack-dirt-path','흙 길 다지기','일반',{일반:[LEAF,PEBBLE,{id:'gold',amount:30}]}),
@@ -2631,6 +2698,31 @@ const GUEST_ADVENTURES=[
   fAdventure('drive-wolves-from-gate','입구로 오는 늑대 쫓아내기','고급',{일반:[LEATHER,BONE,TWIG,{id:'gold',amount:200}]}),
   fAdventure('guide-field-trip','현장체험학습 온 아이들 가이드하기','고급',{일반:[{id:'gold',amount:300},TWIG,PEBBLE,ROPE]}),
   fAdventure('clear-monster-remains','몬스터 시체 치우기','고급',{일반:[LEATHER,BONE,LEAF,TWIG,ROPE,{id:'gold',amount:300}]})
+  /* DEV_ONLY_START */
+  ,
+  // E등급 모험지 21곳. 한 곳의 보상 후보를 한 칸씩 같은 확률로 뽑고, 희귀 등급 재료는 후보마다 grade로 표시한다.
+  eAdventure('sort-loot','전리품 정리하기','일반',[TWIG,PEBBLE,{id:'gold',amount:100}]),
+  eAdventure('deliver-food','음식 배달하기','일반',[{id:'gold',amount:200}]),
+  eAdventure('maintain-weapons','무기 손질하기','일반',[PEBBLE,TWIG,{id:'gold',amount:100}]),
+  eAdventure('survey-monsters','몬스터 조사하기','일반',[LEAF,TWIG,PEBBLE,{id:'gold',amount:150}]),
+  eAdventure('guild-recruiting','모험가 길드 모집하기','일반',[LEAF,TWIG,{id:'gold',amount:100}]),
+  eAdventure('clear-slime-puddle','슬라임 웅덩이 치우기','희귀',[SLIME_JELLY,LEAF,PEBBLE,{id:'gold',amount:120}]),
+  eAdventure('check-hunter-traps','사냥꾼 덫 점검하기','희귀',[WOLF_TOOTH,ROPE,{id:'gold',amount:120}]),
+  eAdventure('set-training-targets','훈련장 과녁 세우기','희귀',[BROKEN_ARROW,rareItem(TWIG),{id:'gold',amount:100}]),
+  eAdventure('support-injured-adventurer','다친 모험가 부축하기','희귀',[WORN_GLOVE,rareItem(LEAF),{id:'gold',amount:150}]),
+  eAdventure('post-guild-requests','길드 게시판에 의뢰서 붙이기','희귀',[{id:'gold',amount:200}]),
+  eAdventure('clean-battlefield','전투가 끝난 들판 정리하기','레어',[BROKEN_ARROW,WILD_MUSHROOM,rareItem(LEATHER),{id:'gold',amount:200}]),
+  eAdventure('watch-wolf-pack','늑대 무리 망보기','레어',[WOLF_TOOTH,rareItem(BONE),{id:'gold',amount:200}]),
+  eAdventure('replace-dungeon-torches','던전 입구 횃불 갈기','레어',[BAT_WING,SPIDER_SILK,rareItem(TWIG),{id:'gold',amount:180}]),
+  eAdventure('count-guild-stock','길드 창고 재고 세기','레어',[{id:'gold',amount:300}]),
+  eAdventure('carry-party-bags','모험가 파티 짐꾼 하기','고급',[WORN_GLOVE,WILD_MUSHROOM,TWIG,rareItem(ROPE),rareItem(LEATHER),{id:'gold',amount:300}]),
+  eAdventure('butcher-monsters','쓰러진 몬스터 해체 돕기','고급',[WOLF_TOOTH,SLIME_JELLY,rareItem(BONE),rareItem(LEATHER),{id:'gold',amount:250}]),
+  eAdventure('map-dungeon-floor','던전 1층 지도 그리기 돕기','고급',[BAT_WING,SPIDER_SILK,rareItem(PEBBLE),rareItem(GRAVEL),{id:'gold',amount:300}]),
+  eAdventure('night-watch-camp','야영지 밤 보초 서기','고급',[WOLF_TOOTH,WILD_MUSHROOM,ROPE,rareItem(TWIG),rareItem(LEAF),{id:'gold',amount:300}]),
+  eAdventure('hunt-slime-alone','슬라임 한 마리 혼자 잡기','영웅',[SLIME_JELLY,SPIDER_SILK,rareItem(LEAF),{id:'gold',amount:400}]),
+  eAdventure('find-lost-party','길 잃은 파티 찾아오기','영웅',[WORN_GLOVE,WILD_MUSHROOM,rareItem(ROPE),rareItem(LEATHER),{id:'gold',amount:500}]),
+  eAdventure('first-commission','첫 의뢰 완수하기','영웅',[WOLF_TOOTH,BAT_WING,BROKEN_ARROW,rareItem(BONE),rareItem(LEATHER),rareItem(PEBBLE),{id:'gold',amount:500}])
+  /* DEV_ONLY_END */
 ];
 // The merchant buys from adventurers. Source rank and item grade are independent.
 const MERCHANT={id:'gangdam',name:'강담',innLevel:4,bundle:5,stayMs:3600000,awayMs:4*3600000};
@@ -2743,7 +2835,22 @@ const F_ADVENTURE_RULES={
   레어:   {chance:12,   minutes:50,  xp:250,  itemRanges:{일반:[1,3]}},
   고급:   {chance:5,    minutes:60,  xp:300,  itemRanges:{일반:[1,4]}}
 };
-const GUEST_ADVENTURE_RULES={F:F_ADVENTURE_RULES};
+/* DEV_ONLY_START */
+// E등급: 일반·희귀 재료와 골드가 한 칸씩 같은 확률로 뽑힌다. 골드도 한 칸이라 추첨이 0번이면 골드도 받지 못한다(goldIsDraw).
+const E_ADVENTURE_RULES={
+  일반:   {chance:50,   minutes:20,  xp:200,  itemRanges:{일반:[0,2]},goldIsDraw:true},
+  희귀:   {chance:26,   minutes:40,  xp:250,  itemRanges:{일반:[0,3]},goldIsDraw:true},
+  레어:   {chance:14,   minutes:60,  xp:300,  itemRanges:{일반:[1,3]},goldIsDraw:true},
+  고급:   {chance:7,    minutes:70,  xp:350,  itemRanges:{일반:[1,4]},goldIsDraw:true},
+  영웅:   {chance:3,    minutes:90,  xp:400,  itemRanges:{일반:[2,4]},goldIsDraw:true}
+};
+/* DEV_ONLY_END */
+const GUEST_ADVENTURE_RULES={
+  F:F_ADVENTURE_RULES
+  /* DEV_ONLY_START */
+  ,E:E_ADVENTURE_RULES
+  /* DEV_ONLY_END */
+};
 // Older saves can contain a journey already underway on the previous F table.
 const LEGACY_F_REWARDS={
   영웅:{xp:400,itemRanges:{일반:[2,4]}},
@@ -3158,7 +3265,7 @@ function resumeAwayBacklog(){
 }
 function savedKeys(keys){return Array.isArray(keys)?[...new Set(keys.filter(k=>typeof k==='string'&&k))]:[];}
 function catalogIds(s,group){
-  return group==='recipes'?learnedRecipes(s).map(recipe=>recipe.id):s.guestWorld.discoveredItems.filter(id=>ITEM_CATALOG.has(id));
+  return group==='recipes'?learnedRecipes(s).map(recipe=>recipe.id):s.guestWorld.discoveredItems.filter(id=>ITEM_CATALOG.has(id)&&inItemCatalog(id));
 }
 function unreadEntry(s,group,id){
   const read=s.guestWorld.readCatalog[group];
@@ -3187,7 +3294,12 @@ function previousItemGrade(trip,id){
   if(GUEST_RARITIES.has(trip.itemGrades?.[id]))return trip.itemGrades[id];
   // Older trips saved the item ID but not its grade. Prefer the original route's loot table.
   const route=GUEST_ADVENTURES.find(a=>a.id===(trip.id||trip.placeId));
-  const findGrade=loot=>Object.keys(loot||{}).find(grade=>GUEST_RARITIES.has(grade)&&loot[grade].some(item=>item.id===id));
+  const findGrade=loot=>{
+    for(const [grade,rows] of Object.entries(loot||{})){
+      const row=GUEST_RARITIES.has(grade)?rows.find(item=>item.id===id):null;
+      if(row)return row.grade||grade;
+    }
+  };
   const original=findGrade(route?.loot);
   if(original)return original;
   for(const adventure of GUEST_ADVENTURES){
@@ -3227,7 +3339,7 @@ function lootTableFrom(loot){
       const weight=row.weight??1;
       if(!amount||!Number.isFinite(weight)||weight<=0)continue;
       const name=typeof row.name==='string'&&row.name.trim()?row.name:RES_N[row.id]||row.id;
-      table[grade].push({id:row.id,name,amount,weight});
+      table[grade].push({id:row.id,name,amount,weight,...(GUEST_RARITIES.has(row.grade)?{grade:row.grade}:{})});
     }
   }
   return table;
@@ -3264,11 +3376,18 @@ function guestWorldFrom(saved){
     }
   }
   const items=itemCounts(saved?.items);
-  for(const {recipeItem} of RECIPE_CATALOG)if(items[recipeItem])items[recipeItem]=1;
+  const discovered=savedKeys(saved?.discoveredItems);
+  // 배운 레시피. 예전 저장은 레시피를 가방 아이템으로 들고 있었으므로 배운 레시피로 옮기고 아이템은 지운다.
+  const recipes=savedKeys(saved?.recipes).filter(id=>RECIPE_CATALOG.some(recipe=>recipe.id===id));
+  for(const {id,recipeItem} of RECIPE_CATALOG){
+    if(items[recipeItem]&&!recipes.includes(id))recipes.push(id);
+    delete items[recipeItem];
+  }
   const names=saved?.itemNames;
   const nameEntries=names&&typeof names==='object'&&!Array.isArray(names)?Object.entries(names):[];
+  const recipeItems=RECIPE_CATALOG.map(recipe=>recipe.recipeItem);
   const itemNames=Object.fromEntries(nameEntries.filter(([id,name])=>
-    id&&!(id in Object.prototype)&&typeof name==='string'&&name.trim()));
+    id&&!(id in Object.prototype)&&typeof name==='string'&&name.trim()&&!recipeItems.includes(id)));
   // Developer backups can contain a gift that is unavailable in this edition.
   if(PUBLIC){delete items['tutorial-recipe-book'];delete itemNames['tutorial-recipe-book'];}
   /* DEV_ONLY_START */
@@ -3288,7 +3407,7 @@ function guestWorldFrom(saved){
   const savedGuide=typeof saved?.guestbookGuide==='string'?saved.guestbookGuide.replace(/-text$/,''):'';
   const guestbookGuide=GUESTBOOK_GUIDE_STEPS.includes(savedGuide)?savedGuide:'intro';
   return {guestbookGuide,merchantGuide,waiting,introduced:savedKeys(saved?.introduced),unlocks:savedKeys(saved?.unlocks),invitations:savedKeys(saved?.invitations),
-    items,itemNames,itemGrades,discoveredItems:savedKeys(saved?.discoveredItems),relics,bagUnlocked,relicsUnlocked,preferenceGuide,itemGuide,
+    items,itemNames,itemGrades,discoveredItems:discovered.filter(id=>!recipeItems.includes(id)),recipes,relics,bagUnlocked,relicsUnlocked,preferenceGuide,itemGuide,
     unread:{bag:[],notes:[],bonds:[],relics:[]},notesWithoutTrips:true,readCatalog:{items:[],recipes:[]},
     readNews:typeof saved?.readNews==='string'?saved.readNews:''};
 }
@@ -3665,13 +3784,15 @@ function givePlayerItem(id,name,amount,grade){
   if(!countOf(amount))return;
   const world=state.guestWorld;
   if(ITEM_CATALOG.get(id)?.kind==='recipe'){
-    if(world.items[id])return;
-    amount=1;
+    // 레시피는 가방에 쌓지 않고 배운 레시피로만 기록한다.
+    const recipe=RECIPE_CATALOG.find(r=>r.recipeItem===id);
+    if(recipe&&!world.recipes.includes(recipe.id))world.recipes.push(recipe.id);
+    return;
   }
   world.items[id]=(world.items[id]||0)+amount;
   if(id!=='gold'){
     markUnread(state,'bag',id);
-    if(!world.discoveredItems.includes(id))world.discoveredItems.push(id);
+    if(inItemCatalog(id)&&!world.discoveredItems.includes(id))world.discoveredItems.push(id);
     if(!world.bagUnlocked){world.bagUnlocked=true;world.itemGuide='bag';}
   }
   if(name)world.itemNames[id]=name;
@@ -3760,11 +3881,11 @@ function resolveGuestLoot(trip){
       const item=pickWeighted(trip.items.gold?withoutGold:pool);
       if(!item)break;
       trip.items[item.id]=(trip.items[item.id]||0)+item.amount;
-      if(item.id!=='gold'){names[item.id]=item.name;grades[item.id]=grade;}
+      if(item.id!=='gold'){names[item.id]=item.name;grades[item.id]=item.grade||grade;}
     }
   }
-  // A gold-only destination pays one bundle even when every quantity roll was zero.
-  if(!Object.keys(trip.items).length){
+  // A gold-only destination pays one bundle even when every quantity roll was zero (F rank only).
+  if(!rule?.goldIsDraw&&!Object.keys(trip.items).length){
     const candidates=draws.flatMap(draw=>draw.pool);
     if(candidates.length&&candidates.every(item=>item.id==='gold')){
       trip.items.gold=pickWeighted(candidates).amount;
@@ -3861,7 +3982,7 @@ function formatTripReport(trip,renderLabel=text=>text,renderReport=(place,result
     if(id==='gold')continue;
     const name=itemName(id,trip.itemNames?.[id]||(GUEST_RARITIES.has(id)?id+' 아이템':''));
     const label=gold&&n===1?name:name+' '+n.toLocaleString('ko-KR')+'개';
-    rewards.push(renderLabel(label,id));
+    rewards.push(renderLabel(label,id,trip.itemGrades?.[id]));
   }
   if(gold)rewards.push(renderLabel(gold.toLocaleString('ko-KR')+'골드','gold'));
   let result;
@@ -3949,7 +4070,8 @@ function checkIn(guest,service=LODGING_SERVICE,firstVisit=false,walks){
   const trip=state.guestJournals[guest.id]?.trip;
   const ready = firstVisit ? !trip : trip?.leftMs===0;
   const firstAdmission=firstVisit&&guest.firstVisitUsesFacility&&awaitsFirstVisit(state,guest);
-  const welcome=firstAdmission&&!guest.joinsQueueOnUnlock;
+  // 따로 연출이 없는 손님은 모두 첫 입장 때 ‘새로운 손님이 등장했어요!’ 알림을 띄운다(대기열로 들어오는 손님도 같다).
+  const welcome=firstAdmission;
   if(!ready||(welcome&&state.newGuestNotice)||!canVisit(state,guest,firstAdmission))return false;
   if(firstAdmission&&guest.firstVisitService&&service.id!==guest.firstVisitService)return false;
   const lodging=service===LODGING_SERVICE;
@@ -4705,8 +4827,9 @@ function normalize(s){
   const paidRestaurantLevel=s.restaurantLevel+(s.restaurantBuildEnd?1:0);
   for(let level=1;level<=paidRestaurantLevel;level++)acquired.push(...RESTAURANT_LEVELS[level].materials.map(item=>item.id));
   if(s.hotSpringLevel||s.hotSpringBuildEnd)acquired.push(...SPRING_MATERIALS.map(item=>item.id));
-  world.discoveredItems=savedKeys(acquired).filter(id=>id!=='gold'&&!(id in Object.prototype));
-  if(world.discoveredItems.length)world.bagUnlocked=true;
+  const found=savedKeys(acquired).filter(id=>id!=='gold'&&!(id in Object.prototype));
+  world.discoveredItems=found.filter(inItemCatalog);
+  if(found.length)world.bagUnlocked=true;
   world.itemGuide=world.bagUnlocked?(world.itemGuide||'read'):'';
   // Restore unread flags only for entries the player can actually open. Older collections start read.
   const available={bag:Object.keys(world.items).filter(id=>id!=='gold'),notes:s.discovered,bonds:Object.keys(world.relics),relics:Object.keys(world.relics)};
@@ -4721,7 +4844,7 @@ function normalize(s){
   s.merchant=merchantFrom(s.inn>=MERCHANT.innLevel?s.merchant:null,s.guestWorld.merchantGuide==='read'?Date.now():0);
   scheduleBamiDebut(s);
   scheduleMerchantDebut(s);
-  if(!GUESTS.some(g=>g.id===s.newGuestNotice&&!g.joinsQueueOnUnlock&&hasMetGuest(s,g)))s.newGuestNotice='';
+  if(!GUESTS.some(g=>g.id===s.newGuestNotice&&hasMetGuest(s,g)))s.newGuestNotice='';
   restoreDodoringLetter(s);
   restoreStays(s);
   if(!canEvolveDodoring(s)||!s.guestWorld.introduced.includes('dodoring')||
@@ -4998,12 +5121,12 @@ function rememberRelease(){
 }
 // ===== WORLD DATA START =====
 // tools/prep-art.py 가 만든 값. 손으로 고치지 말고 도구를 다시 돌린다.
-const WORLD={"phases":{"dawn":{"bg":"img/sky/dawn/bg.webp?h=bd87ecd8","top":"#10172e","moon":{"src":"img/sky/dawn/moon.webp?h=33686ccb","w":96,"h":96},"stars":[{"src":"img/sky/dawn/star-1.webp?h=b79f9617","x":167,"y":169,"w":12,"h":12},{"src":"img/sky/dawn/star-2.webp?h=16dafc7c","x":276,"y":356,"w":12,"h":12},{"src":"img/sky/dawn/star-3.webp?h=16dafc7c","x":526,"y":185,"w":12,"h":12},{"src":"img/sky/dawn/star-4.webp?h=c5168399","x":730,"y":112,"w":12,"h":12},{"src":"img/sky/dawn/star-5.webp?h=71619cba","x":995,"y":199,"w":12,"h":12},{"src":"img/sky/dawn/star-6.webp?h=71619cba","x":1104,"y":324,"w":12,"h":12},{"src":"img/sky/dawn/star-7.webp?h=13ce5b4c","x":416,"y":450,"w":12,"h":12},{"src":"img/sky/dawn/star-8.webp?h=3fcc593c","x":1229,"y":246,"w":12,"h":12},{"src":"img/sky/dawn/star-9.webp?h=314dbc46","x":599,"y":379,"w":12,"h":12},{"src":"img/sky/dawn/star-10.webp?h=ab0cac79","x":850,"y":214,"w":12,"h":12},{"src":"img/sky/dawn/star-11.webp?h=71619cba","x":438,"y":128,"w":12,"h":12},{"src":"img/sky/dawn/star-12.webp?h=71619cba","x":90,"y":315,"w":12,"h":12},{"src":"img/sky/dawn/star-13.webp?h=30349fd4","x":896,"y":450,"w":12,"h":12},{"src":"img/sky/dawn/star-14.webp?h=16dafc7c","x":712,"y":293,"w":12,"h":12},{"src":"img/sky/dawn/star-15.webp?h=71619cba","x":1147,"y":120,"w":12,"h":12}],"clouds":[{"src":"img/sky/dawn/cloud-1.webp?h=75b9e77f","x":74,"y":286,"w":352,"h":48},{"src":"img/sky/dawn/cloud-2.webp?h=b701f431","x":871,"y":483,"w":352,"h":48},{"src":"img/sky/dawn/cloud-3.webp?h=23bdf67b","x":48,"y":509,"w":352,"h":48},{"src":"img/sky/dawn/cloud-4.webp?h=40c81a0d","x":337,"y":543,"w":352,"h":48}],"cloudOp":1},"daybreak":{"bg":"img/sky/daybreak/bg.webp?h=445e27c5","top":"#64799f","glow":{"src":"img/sky/daybreak/glow.webp?h=653dcc90","op":1},"sun":{"src":"img/sky/daybreak/sun.webp?h=19b24a57","w":96,"h":96},"stars":[],"clouds":[{"src":"img/sky/daybreak/cloud-1.webp?h=5f51109b","x":73,"y":152,"w":384,"h":64},{"src":"img/sky/daybreak/cloud-2.webp?h=68c750dc","x":742,"y":196,"w":384,"h":64},{"src":"img/sky/daybreak/cloud-3.webp?h=6f80fc4a","x":33,"y":501,"w":384,"h":64},{"src":"img/sky/daybreak/cloud-4.webp?h=2b892d21","x":136,"y":523,"w":384,"h":64},{"src":"img/sky/daybreak/cloud-5.webp?h=53b0aed1","x":741,"y":466,"w":384,"h":64},{"src":"img/sky/daybreak/cloud-6.webp?h=e8dc5177","x":991,"y":493,"w":384,"h":64}],"cloudOp":1},"morning":{"bg":"img/sky/morning/bg.webp?h=190a179c","top":"#67a9d1","glow":{"src":"img/sky/morning/glow.webp?h=4a68e90e","op":1},"sun":{"src":"img/sky/morning/sun.webp?h=f83dc7ae","w":96,"h":96},"stars":[],"clouds":[{"src":"img/sky/morning/cloud-1.webp?h=4c82307e","x":91,"y":80,"w":384,"h":96},{"src":"img/sky/morning/cloud-2.webp?h=04089ad9","x":-37,"y":391,"w":384,"h":96},{"src":"img/sky/morning/cloud-3.webp?h=bca56c92","x":688,"y":161,"w":384,"h":96},{"src":"img/sky/morning/cloud-4.webp?h=d0a42bde","x":939,"y":317,"w":384,"h":96},{"src":"img/sky/morning/cloud-5.webp?h=94240e3e","x":425,"y":456,"w":384,"h":96}],"cloudOp":1},"noon":{"bg":"img/sky/noon/bg.webp?h=11c05dc3","top":"#397fb7","glow":{"src":"img/sky/noon/glow.webp?h=2e95a898","op":1},"sun":{"src":"img/sky/noon/sun.webp?h=05852644","w":96,"h":96},"stars":[],"clouds":[{"src":"img/sky/noon/cloud-1.webp?h=53b3dbce","x":6,"y":207,"w":384,"h":160},{"src":"img/sky/noon/cloud-2.webp?h=c76dc39b","x":92,"y":295,"w":384,"h":96},{"src":"img/sky/noon/cloud-3.webp?h=44a68a7a","x":377,"y":55,"w":384,"h":96},{"src":"img/sky/noon/cloud-4.webp?h=81712edb","x":866,"y":298,"w":384,"h":136},{"src":"img/sky/noon/cloud-5.webp?h=184b16c7","x":669,"y":448,"w":384,"h":96}],"cloudOp":1},"sunset":{"bg":"img/sky/sunset/bg.webp?h=276aa40d","top":"#534e87","glow":{"src":"img/sky/sunset/glow.webp?h=3e9de4c0","op":1},"afterglow":{"src":"img/sky/sunset/afterglow.webp?h=f11c8ca4","op":1},"sun":{"src":"img/sky/sunset/sun.webp?h=5d36d14f","w":96,"h":96},"stars":[],"clouds":[{"src":"img/sky/sunset/cloud-1.webp?h=5f814d24","x":72,"y":107,"w":384,"h":96},{"src":"img/sky/sunset/cloud-2.webp?h=db51b742","x":15,"y":264,"w":496,"h":96},{"src":"img/sky/sunset/cloud-3.webp?h=9563e048","x":257,"y":326,"w":384,"h":96},{"src":"img/sky/sunset/cloud-4.webp?h=5a1ac654","x":778,"y":146,"w":384,"h":96},{"src":"img/sky/sunset/cloud-5.webp?h=fbf2d5fc","x":803,"y":483,"w":384,"h":96},{"src":"img/sky/sunset/cloud-6.webp?h=a6df6718","x":102,"y":507,"w":384,"h":96}],"cloudOp":1},"evening":{"bg":"img/sky/evening/bg.webp?h=e5421cdc","top":"#28294e","glow":{"src":"img/sky/evening/glow.webp?h=5f432658","op":1},"moon":{"src":"img/sky/evening/moon.webp?h=6770582c","w":96,"h":96},"stars":[{"src":"img/sky/evening/star-1.webp?h=db17f3c5","x":167,"y":169,"w":12,"h":12},{"src":"img/sky/evening/star-2.webp?h=b99a4034","x":276,"y":356,"w":12,"h":12},{"src":"img/sky/evening/star-3.webp?h=b99a4034","x":526,"y":185,"w":12,"h":12},{"src":"img/sky/evening/star-4.webp?h=b6308dbb","x":730,"y":112,"w":12,"h":12},{"src":"img/sky/evening/star-5.webp?h=b99a4034","x":995,"y":199,"w":12,"h":12},{"src":"img/sky/evening/star-6.webp?h=b99a4034","x":1104,"y":324,"w":12,"h":12},{"src":"img/sky/evening/star-7.webp?h=1938aedb","x":416,"y":450,"w":12,"h":12}],"clouds":[{"src":"img/sky/evening/cloud-1.webp?h=092f1bcd","x":21,"y":241,"w":384,"h":96},{"src":"img/sky/evening/cloud-2.webp?h=cb7532f7","x":777,"y":340,"w":384,"h":96},{"src":"img/sky/evening/cloud-3.webp?h=53439fea","x":76,"y":456,"w":384,"h":96},{"src":"img/sky/evening/cloud-4.webp?h=3dcaaade","x":937,"y":484,"w":384,"h":96}],"cloudOp":1},"night":{"bg":"img/sky/night/bg.webp?h=df86f9fe","top":"#0b0d2d","glow":{"src":"img/sky/night/glow.webp?h=6c19eca8","op":0.35},"moonGlow":{"src":"img/sky/night/moonglow.webp?h=558ba164","w":192,"h":192,"op":0.6},"moon":{"src":"img/sky/night/moon.webp?h=242c6a34","w":96,"h":96},"stars":[{"src":"img/sky/night/star-1.webp?h=61f2ff05","x":115,"y":157,"w":12,"h":12},{"src":"img/sky/night/star-2.webp?h=5e50db12","x":502,"y":318,"w":12,"h":12},{"src":"img/sky/night/star-3.webp?h=43dd2cea","x":799,"y":103,"w":12,"h":12},{"src":"img/sky/night/star-4.webp?h=2e10b662","x":1047,"y":172,"w":12,"h":12},{"src":"img/sky/night/star-5.webp?h=bd37d696","x":1197,"y":325,"w":12,"h":12}],"clouds":[{"src":"img/sky/night/cloud-1.webp?h=aabccb41","x":21,"y":241,"w":384,"h":96},{"src":"img/sky/night/cloud-2.webp?h=01644ab2","x":777,"y":340,"w":384,"h":96},{"src":"img/sky/night/cloud-3.webp?h=0ef1c067","x":76,"y":456,"w":384,"h":96},{"src":"img/sky/night/cloud-4.webp?h=15754011","x":937,"y":484,"w":384,"h":96}],"cloudOp":0.15}},"groundOffset":10,"groundBottom":"#413026","soilTop":622,"grass":{"src":"img/grass-sheet.webp?h=7206e22e","y":420,"h":154,"frames":24},"tent":{"day":"img/tent-day.webp?h=acbc801b","moon":"img/tent-moon.webp?h=ec4fe768","frames":12,"w":320,"h":256},"tent2":{"frames":12,"w":320,"h":256,"empty":{"day":"img/tent-2-empty-day.webp?h=ae5b3ac2","moon":"img/tent-2-empty-moon.webp?h=5b5ff0ea"},"occupied":{"day":"img/tent-2-occupied-day.webp?h=9f96f669","moon":"img/tent-2-occupied-moon.webp?h=2d5655f2"}},"guests":{"dodoring":{"walk":{"w":256,"h":256,"columns":4,"frames":12,"left":"img/guests/dodoring/walk-left.webp?h=0f18b757","right":"img/guests/dodoring/walk-right.webp?h=40e340b3"},"sideWalk":{"w":256,"h":256,"columns":4,"frames":12,"left":"img/guests/dodoring/side-left.webp?h=7cf2c925","right":"img/guests/dodoring/side-right.webp?h=b7f95a96"},"idle":{"w":256,"h":256,"columns":4,"frames":12,"src":"img/guests/dodoring/idle.webp?h=169b4be7"},"blink":{"w":256,"h":256,"columns":4,"frames":4,"src":"img/guests/dodoring/blink.webp?h=cd99a427"},"arrive":{"w":256,"h":256,"columns":3,"frames":6,"left":"img/guests/dodoring/arrive-left.webp?h=c6b3d4a7","right":"img/guests/dodoring/arrive-right.webp?h=5e91f437"},"depart":{"w":256,"h":256,"columns":3,"frames":6,"left":"img/guests/dodoring/depart-left.webp?h=bc5dfc92","right":"img/guests/dodoring/depart-right.webp?h=52a0a09e"},"front":{"w":256,"h":256,"columns":1,"frames":1,"src":"img/guests/dodoring/front.webp?h=98821f54"}},"bami":{"front":{"w":256,"h":256,"columns":1,"frames":1,"src":"img/guests/bami/front.webp?h=cd958a34"},"idle":{"w":256,"h":256,"columns":4,"frames":12,"src":"img/guests/bami/idle.webp?h=e146434d"},"blink":{"w":256,"h":256,"columns":4,"frames":4,"src":"img/guests/bami/blink.webp?h=0737f70d"},"walk":{"w":256,"h":256,"columns":4,"frames":12,"left":"img/guests/bami/walk-left.webp?h=0f3bddef","right":"img/guests/bami/walk-right.webp?h=ba365e4c"},"sideWalk":{"w":256,"h":256,"columns":4,"frames":12,"left":"img/guests/bami/side-left.webp?h=f7f1d142","right":"img/guests/bami/side-right.webp?h=cc8a649d"},"arrive":{"w":256,"h":256,"columns":3,"frames":6,"left":"img/guests/bami/arrive-left.webp?h=09cc5867","right":"img/guests/bami/arrive-right.webp?h=223ba2b3"},"depart":{"w":256,"h":256,"columns":3,"frames":6,"left":"img/guests/bami/depart-left.webp?h=98f9d0c2","right":"img/guests/bami/depart-right.webp?h=57106a02"}},"haeba":{"front":{"w":256,"h":256,"columns":1,"frames":1,"src":"img/guests/haeba/front.webp?h=f56b09be"},"idle":{"w":256,"h":256,"columns":4,"frames":12,"src":"img/guests/haeba/idle.webp?h=35eab986"},"blink":{"w":256,"h":256,"columns":4,"frames":4,"src":"img/guests/haeba/blink.webp?h=99256a5e"},"walk":{"w":256,"h":256,"columns":4,"frames":12,"left":"img/guests/haeba/walk-left.webp?h=b2e75d03","right":"img/guests/haeba/walk-right.webp?h=48581c99"},"sideWalk":{"w":256,"h":256,"columns":4,"frames":12,"left":"img/guests/haeba/side-left.webp?h=5d6b423e","right":"img/guests/haeba/side-right.webp?h=590c4624"},"arrive":{"w":256,"h":256,"columns":3,"frames":6,"left":"img/guests/haeba/arrive-left.webp?h=65ef0ed3","right":"img/guests/haeba/arrive-right.webp?h=b532286e"},"depart":{"w":256,"h":256,"columns":3,"frames":6,"left":"img/guests/haeba/depart-left.webp?h=f7df45bd","right":"img/guests/haeba/depart-right.webp?h=1c3e481f"}},"puru":{"front":{"w":256,"h":256,"columns":1,"frames":1,"src":"img/guests/puru/front.webp?h=06bc34dd"},"idle":{"w":256,"h":256,"columns":4,"frames":12,"src":"img/guests/puru/idle.webp?h=e64aa25b"},"blink":{"w":256,"h":256,"columns":4,"frames":4,"src":"img/guests/puru/blink.webp?h=87d0e2d9"},"walk":{"w":256,"h":256,"columns":4,"frames":12,"left":"img/guests/puru/walk-left.webp?h=58d0f25e","right":"img/guests/puru/walk-right.webp?h=38ee5e0d"},"sideWalk":{"w":256,"h":256,"columns":4,"frames":12,"left":"img/guests/puru/side-left.webp?h=60de9dc4","right":"img/guests/puru/side-right.webp?h=96faa6e6"},"arrive":{"w":256,"h":256,"columns":3,"frames":6,"left":"img/guests/puru/arrive-left.webp?h=a61393fc","right":"img/guests/puru/arrive-right.webp?h=23668a68"},"depart":{"w":256,"h":256,"columns":3,"frames":6,"left":"img/guests/puru/depart-left.webp?h=835f9ce9","right":"img/guests/puru/depart-right.webp?h=5c107c82"}},"dor":{"front":{"w":256,"h":256,"columns":1,"frames":1,"src":"img/guests/dor/front.webp?h=0e04fede"},"idle":{"w":256,"h":256,"columns":4,"frames":12,"src":"img/guests/dor/idle.webp?h=724e735d"},"blink":{"w":256,"h":256,"columns":4,"frames":4,"src":"img/guests/dor/blink.webp?h=4bb552f8"},"walk":{"w":256,"h":256,"columns":4,"frames":12,"left":"img/guests/dor/walk-left.webp?h=134e3034","right":"img/guests/dor/walk-right.webp?h=22aaf5ad"},"sideWalk":{"w":256,"h":256,"columns":4,"frames":12,"left":"img/guests/dor/side-left.webp?h=26643953","right":"img/guests/dor/side-right.webp?h=746e2f2e"},"arrive":{"w":256,"h":256,"columns":3,"frames":6,"left":"img/guests/dor/arrive-left.webp?h=dcf83fc6","right":"img/guests/dor/arrive-right.webp?h=9192b86f"},"depart":{"w":256,"h":256,"columns":3,"frames":6,"left":"img/guests/dor/depart-left.webp?h=32a9e616","right":"img/guests/dor/depart-right.webp?h=6f59e2d2"}},"gangdam":{"front":{"w":256,"h":256,"columns":1,"frames":1,"src":"img/guests/gangdam/front.webp?h=6edf9c1d"},"idle":{"w":256,"h":256,"columns":4,"frames":12,"src":"img/guests/gangdam/idle.webp?h=d691520c"},"blink":{"w":256,"h":256,"columns":4,"frames":4,"src":"img/guests/gangdam/blink.webp?h=b13ea587"},"walk":{"w":256,"h":256,"columns":4,"frames":12,"left":"img/guests/gangdam/walk-left.webp?h=834b753b","right":"img/guests/gangdam/walk-right.webp?h=a0fe993a"},"sideWalk":{"w":256,"h":256,"columns":4,"frames":12,"left":"img/guests/gangdam/side-left.webp?h=1e8ce4d9","right":"img/guests/gangdam/side-right.webp?h=a7efb158"},"arrive":{"w":256,"h":256,"columns":3,"frames":6,"left":"img/guests/gangdam/arrive-left.webp?h=d6058dd8","right":"img/guests/gangdam/arrive-right.webp?h=03847568"},"depart":{"w":256,"h":256,"columns":3,"frames":6,"left":"img/guests/gangdam/depart-left.webp?h=6bc4cf85","right":"img/guests/gangdam/depart-right.webp?h=e0c2a9da"}},"namuna":{"front":{"w":256,"h":256,"columns":1,"frames":1,"src":"img/guests/namuna/front.webp?h=88fcee39"},"idle":{"w":256,"h":256,"columns":4,"frames":12,"src":"img/guests/namuna/idle.webp?h=b0db76d5"},"blink":{"w":256,"h":256,"columns":4,"frames":4,"src":"img/guests/namuna/blink.webp?h=f4487204"},"walk":{"w":256,"h":256,"columns":4,"frames":12,"left":"img/guests/namuna/walk-left.webp?h=8c8bcdc9","right":"img/guests/namuna/walk-right.webp?h=ca5d3e2f"},"sideWalk":{"w":256,"h":256,"columns":4,"frames":12,"left":"img/guests/namuna/side-left.webp?h=c9893204","right":"img/guests/namuna/side-right.webp?h=eb79c8cf"},"arrive":{"w":256,"h":256,"columns":3,"frames":6,"left":"img/guests/namuna/arrive-left.webp?h=2f92a808","right":"img/guests/namuna/arrive-right.webp?h=f5762dcc"},"depart":{"w":256,"h":256,"columns":3,"frames":6,"left":"img/guests/namuna/depart-left.webp?h=ee625dda","right":"img/guests/namuna/depart-right.webp?h=27ecaba3"},"portrait":{"w":256,"h":256,"columns":1,"frames":1,"src":"img/guests/namuna/portrait.webp?h=48eb77a3"}},"dodoring-2":{"front":{"w":256,"h":256,"columns":1,"frames":1,"src":"img/guests/dodoring-2/front.webp?h=143c1526"},"idle":{"w":256,"h":256,"columns":4,"frames":12,"src":"img/guests/dodoring-2/idle.webp?h=dccbc25a"},"blink":{"w":256,"h":256,"columns":4,"frames":4,"src":"img/guests/dodoring-2/blink.webp?h=44e68054"},"walk":{"w":256,"h":256,"columns":4,"frames":12,"left":"img/guests/dodoring-2/walk-left.webp?h=91d5dc27","right":"img/guests/dodoring-2/walk-right.webp?h=11f12d73"},"sideWalk":{"w":256,"h":256,"columns":4,"frames":12,"left":"img/guests/dodoring-2/side-left.webp?h=7da90b8d","right":"img/guests/dodoring-2/side-right.webp?h=cca6b6aa"},"arrive":{"w":256,"h":256,"columns":3,"frames":6,"left":"img/guests/dodoring-2/arrive-left.webp?h=be0c561b","right":"img/guests/dodoring-2/arrive-right.webp?h=a05ed982"},"depart":{"w":256,"h":256,"columns":3,"frames":6,"left":"img/guests/dodoring-2/depart-left.webp?h=8e1450f2","right":"img/guests/dodoring-2/depart-right.webp?h=1e1e40a4"},"walkFront":{"w":256,"h":256,"columns":4,"frames":12,"src":"img/guests/dodoring-2/walk-front.webp?h=69002647"},"walkBack":{"w":256,"h":256,"columns":4,"frames":12,"src":"img/guests/dodoring-2/walk-back.webp?h=ad0c1da4"},"lookAround":{"w":256,"h":256,"columns":4,"frames":12,"src":"img/guests/dodoring-2/look-around.webp?h=95166537"},"turn":{"w":256,"h":256,"columns":4,"frames":4,"left":"img/guests/dodoring-2/turn-left.webp?h=2b74bb8e","right":"img/guests/dodoring-2/turn-right.webp?h=653ab8de"},"soakBlink":{"w":256,"h":256,"columns":4,"frames":4,"src":"img/guests/dodoring-2/soak-blink.webp?h=41489022"}},"jinuk":{"front":{"w":256,"h":256,"columns":1,"frames":1,"src":"img/guests/jinuk/front.webp?h=633ad3c1"},"idle":{"w":256,"h":256,"columns":4,"frames":12,"src":"img/guests/jinuk/idle.webp?h=8ffef67f"},"blink":{"w":256,"h":256,"columns":4,"frames":4,"src":"img/guests/jinuk/blink.webp?h=61c97f0f"},"walk":{"w":256,"h":256,"columns":4,"frames":12,"left":"img/guests/jinuk/walk-left.webp?h=2eb236c1","right":"img/guests/jinuk/walk-right.webp?h=b70df48f"},"sideWalk":{"w":256,"h":256,"columns":4,"frames":12,"left":"img/guests/jinuk/side-left.webp?h=51409d14","right":"img/guests/jinuk/side-right.webp?h=d6afcb18"},"arrive":{"w":256,"h":256,"columns":3,"frames":6,"left":"img/guests/jinuk/arrive-left.webp?h=6ca0804d","right":"img/guests/jinuk/arrive-right.webp?h=8a982715"},"depart":{"w":256,"h":256,"columns":3,"frames":6,"left":"img/guests/jinuk/depart-left.webp?h=e406cd00","right":"img/guests/jinuk/depart-right.webp?h=929b28c9"},"portrait":{"w":256,"h":256,"columns":1,"frames":1,"src":"img/guests/jinuk/portrait.webp?h=5f2d7c07"},"walkFront":{"w":256,"h":256,"columns":4,"frames":12,"src":"img/guests/jinuk/walk-front.webp?h=f858c7ae"},"walkBack":{"w":256,"h":256,"columns":4,"frames":12,"src":"img/guests/jinuk/walk-back.webp?h=ad7a8137"},"lookAround":{"w":256,"h":256,"columns":4,"frames":12,"src":"img/guests/jinuk/look-around.webp?h=c65abc67"},"turn":{"w":256,"h":256,"columns":4,"frames":4,"left":"img/guests/jinuk/turn-left.webp?h=048e1726","right":"img/guests/jinuk/turn-right.webp?h=35bbb198"}},"bosong":{"front":{"w":256,"h":256,"columns":1,"frames":1,"src":"img/guests/bosong/front.webp?h=471f2756"},"idle":{"w":256,"h":256,"columns":4,"frames":12,"src":"img/guests/bosong/idle.webp?h=bf46cc26"},"blink":{"w":256,"h":256,"columns":4,"frames":4,"src":"img/guests/bosong/blink.webp?h=abc87309"},"walk":{"w":256,"h":256,"columns":4,"frames":12,"left":"img/guests/bosong/walk-left.webp?h=ad32acc3","right":"img/guests/bosong/walk-right.webp?h=5b2f2aff"},"sideWalk":{"w":256,"h":256,"columns":4,"frames":12,"left":"img/guests/bosong/side-left.webp?h=d71b1416","right":"img/guests/bosong/side-right.webp?h=ccf4a660"},"arrive":{"w":256,"h":256,"columns":3,"frames":6,"left":"img/guests/bosong/arrive-left.webp?h=eddcbf34","right":"img/guests/bosong/arrive-right.webp?h=7d98ca33"},"depart":{"w":256,"h":256,"columns":3,"frames":6,"left":"img/guests/bosong/depart-left.webp?h=38af0cc8","right":"img/guests/bosong/depart-right.webp?h=d963b34e"},"portrait":{"w":256,"h":256,"columns":1,"frames":1,"src":"img/guests/bosong/portrait.webp?h=c1384693"},"walkFront":{"w":256,"h":256,"columns":4,"frames":12,"src":"img/guests/bosong/walk-front.webp?h=8bde870b"},"walkBack":{"w":256,"h":256,"columns":4,"frames":12,"src":"img/guests/bosong/walk-back.webp?h=63d90f47"},"lookAround":{"w":256,"h":256,"columns":4,"frames":12,"src":"img/guests/bosong/look-around.webp?h=1e6bcab2"},"turn":{"w":256,"h":256,"columns":4,"frames":4,"left":"img/guests/bosong/turn-left.webp?h=622da445","right":"img/guests/bosong/turn-right.webp?h=f84e8982"}},"yeoul":{"front":{"w":256,"h":256,"columns":1,"frames":1,"src":"img/guests/yeoul/front.webp?h=7cdec3d1"},"idle":{"w":256,"h":256,"columns":4,"frames":12,"src":"img/guests/yeoul/idle.webp?h=04028f8a"},"blink":{"w":256,"h":256,"columns":4,"frames":4,"src":"img/guests/yeoul/blink.webp?h=c3be36db"},"walk":{"w":256,"h":256,"columns":4,"frames":12,"left":"img/guests/yeoul/walk-left.webp?h=3c8cc8c2","right":"img/guests/yeoul/walk-right.webp?h=8ddbbacd"},"sideWalk":{"w":256,"h":256,"columns":4,"frames":12,"left":"img/guests/yeoul/side-left.webp?h=04acb311","right":"img/guests/yeoul/side-right.webp?h=86eee425"},"arrive":{"w":256,"h":256,"columns":3,"frames":6,"left":"img/guests/yeoul/arrive-left.webp?h=fdd4bf0e","right":"img/guests/yeoul/arrive-right.webp?h=d7e5c530"},"depart":{"w":256,"h":256,"columns":3,"frames":6,"left":"img/guests/yeoul/depart-left.webp?h=18ee5e72","right":"img/guests/yeoul/depart-right.webp?h=06c41a5d"},"portrait":{"w":256,"h":256,"columns":1,"frames":1,"src":"img/guests/yeoul/portrait.webp?h=7cdec3d1"},"walkFront":{"w":256,"h":256,"columns":4,"frames":12,"src":"img/guests/yeoul/walk-front.webp?h=1fccd7ff"},"walkBack":{"w":256,"h":256,"columns":4,"frames":12,"src":"img/guests/yeoul/walk-back.webp?h=17383788"},"lookAround":{"w":256,"h":256,"columns":4,"frames":12,"src":"img/guests/yeoul/look-around.webp?h=55b95e47"},"turn":{"w":256,"h":256,"columns":4,"frames":4,"left":"img/guests/yeoul/turn-left.webp?h=aadecb3c","right":"img/guests/yeoul/turn-right.webp?h=f9764679"}},"beoseo":{"front":{"w":256,"h":256,"columns":1,"frames":1,"src":"img/guests/beoseo/front.webp?h=8215928a"},"idle":{"w":256,"h":256,"columns":4,"frames":12,"src":"img/guests/beoseo/idle.webp?h=03a12ed7"},"blink":{"w":256,"h":256,"columns":4,"frames":4,"src":"img/guests/beoseo/blink.webp?h=7d861347"},"walk":{"w":256,"h":256,"columns":4,"frames":12,"left":"img/guests/beoseo/walk-left.webp?h=6600ac2a","right":"img/guests/beoseo/walk-right.webp?h=070a8a2e"},"sideWalk":{"w":256,"h":256,"columns":4,"frames":12,"left":"img/guests/beoseo/side-left.webp?h=263a6e08","right":"img/guests/beoseo/side-right.webp?h=53660213"},"arrive":{"w":256,"h":256,"columns":3,"frames":6,"left":"img/guests/beoseo/arrive-left.webp?h=435aeaaa","right":"img/guests/beoseo/arrive-right.webp?h=de08cc99"},"depart":{"w":256,"h":256,"columns":3,"frames":6,"left":"img/guests/beoseo/depart-left.webp?h=fe1a2fe6","right":"img/guests/beoseo/depart-right.webp?h=5d3b890d"},"portrait":{"w":256,"h":256,"columns":1,"frames":1,"src":"img/guests/beoseo/portrait.webp?h=8215928a"},"walkFront":{"w":256,"h":256,"columns":4,"frames":12,"src":"img/guests/beoseo/walk-front.webp?h=e1f2b1ac"},"walkBack":{"w":256,"h":256,"columns":4,"frames":12,"src":"img/guests/beoseo/walk-back.webp?h=af1d45a6"},"lookAround":{"w":256,"h":256,"columns":4,"frames":12,"src":"img/guests/beoseo/look-around.webp?h=00182e86"},"turn":{"w":256,"h":256,"columns":4,"frames":4,"left":"img/guests/beoseo/turn-left.webp?h=9a8658e0","right":"img/guests/beoseo/turn-right.webp?h=924592f6"}},"chamusae":{"front":{"w":256,"h":256,"columns":1,"frames":1,"src":"img/guests/chamusae/front.webp?h=5848a8ba"},"idle":{"w":256,"h":256,"columns":4,"frames":12,"src":"img/guests/chamusae/idle.webp?h=f569edf7"},"blink":{"w":256,"h":256,"columns":4,"frames":4,"src":"img/guests/chamusae/blink.webp?h=d83277ab"},"walk":{"w":256,"h":256,"columns":4,"frames":12,"left":"img/guests/chamusae/walk-left.webp?h=907bbeb5","right":"img/guests/chamusae/walk-right.webp?h=62c8302a"},"sideWalk":{"w":256,"h":256,"columns":4,"frames":12,"left":"img/guests/chamusae/side-left.webp?h=2a8dae13","right":"img/guests/chamusae/side-right.webp?h=2be8f909"},"arrive":{"w":256,"h":256,"columns":3,"frames":6,"left":"img/guests/chamusae/arrive-left.webp?h=ae26e8f5","right":"img/guests/chamusae/arrive-right.webp?h=ff709a85"},"depart":{"w":256,"h":256,"columns":3,"frames":6,"left":"img/guests/chamusae/depart-left.webp?h=6868bf89","right":"img/guests/chamusae/depart-right.webp?h=6260c87b"},"portrait":{"w":256,"h":256,"columns":1,"frames":1,"src":"img/guests/chamusae/portrait.webp?h=6687acd7"},"walkFront":{"w":256,"h":256,"columns":4,"frames":12,"src":"img/guests/chamusae/walk-front.webp?h=857f6168"},"walkBack":{"w":256,"h":256,"columns":4,"frames":12,"src":"img/guests/chamusae/walk-back.webp?h=d7d604d9"},"lookAround":{"w":256,"h":256,"columns":4,"frames":12,"src":"img/guests/chamusae/look-around.webp?h=a03f41e8"},"turn":{"w":256,"h":256,"columns":4,"frames":4,"left":"img/guests/chamusae/turn-left.webp?h=692ffc2c","right":"img/guests/chamusae/turn-right.webp?h=5f81be75"}},"danhong":{"front":{"w":256,"h":256,"columns":1,"frames":1,"src":"img/guests/danhong/front.webp?h=7bb09ae8"},"idle":{"w":256,"h":256,"columns":4,"frames":12,"src":"img/guests/danhong/idle.webp?h=1138de59"},"blink":{"w":256,"h":256,"columns":4,"frames":4,"src":"img/guests/danhong/blink.webp?h=834c0a69"},"walk":{"w":256,"h":256,"columns":4,"frames":12,"left":"img/guests/danhong/walk-left.webp?h=af102104","right":"img/guests/danhong/walk-right.webp?h=ff637139"},"sideWalk":{"w":256,"h":256,"columns":4,"frames":12,"left":"img/guests/danhong/side-left.webp?h=b37e9ee1","right":"img/guests/danhong/side-right.webp?h=154d18ab"},"arrive":{"w":256,"h":256,"columns":3,"frames":6,"left":"img/guests/danhong/arrive-left.webp?h=03fdcb79","right":"img/guests/danhong/arrive-right.webp?h=4294656d"},"depart":{"w":256,"h":256,"columns":3,"frames":6,"left":"img/guests/danhong/depart-left.webp?h=aeceec1c","right":"img/guests/danhong/depart-right.webp?h=7662fde6"},"portrait":{"w":256,"h":256,"columns":1,"frames":1,"src":"img/guests/danhong/portrait.webp?h=664cf5bf"},"walkFront":{"w":256,"h":256,"columns":4,"frames":12,"src":"img/guests/danhong/walk-front.webp?h=9e3db7c4"},"walkBack":{"w":256,"h":256,"columns":4,"frames":12,"src":"img/guests/danhong/walk-back.webp?h=1738e228"},"lookAround":{"w":256,"h":256,"columns":4,"frames":12,"src":"img/guests/danhong/look-around.webp?h=50b4330f"},"checkCloth":{"w":256,"h":256,"columns":4,"frames":12,"src":"img/guests/danhong/check-cloth.webp?h=896290af"},"turn":{"w":256,"h":256,"columns":4,"frames":4,"left":"img/guests/danhong/turn-left.webp?h=cdd4b526","right":"img/guests/danhong/turn-right.webp?h=423eb14e"},"soakBlink":{"w":256,"h":256,"columns":4,"frames":4,"src":"img/guests/danhong/soak-blink.webp?h=834c0a69"}},"soongi":{"front":{"w":256,"h":256,"columns":1,"frames":1,"src":"img/guests/soongi/front.webp?h=89510e2a"},"idle":{"w":256,"h":256,"columns":4,"frames":12,"src":"img/guests/soongi/idle.webp?h=be37eb1a"},"blink":{"w":256,"h":256,"columns":4,"frames":4,"src":"img/guests/soongi/blink.webp?h=e7da1043"},"walk":{"w":256,"h":256,"columns":4,"frames":12,"left":"img/guests/soongi/walk-left.webp?h=55b187e0","right":"img/guests/soongi/walk-right.webp?h=1211b213"},"sideWalk":{"w":256,"h":256,"columns":4,"frames":12,"left":"img/guests/soongi/side-left.webp?h=500ec621","right":"img/guests/soongi/side-right.webp?h=cc495db5"},"arrive":{"w":256,"h":256,"columns":3,"frames":6,"left":"img/guests/soongi/arrive-left.webp?h=a9d0a7d6","right":"img/guests/soongi/arrive-right.webp?h=65f01408"},"depart":{"w":256,"h":256,"columns":3,"frames":6,"left":"img/guests/soongi/depart-left.webp?h=5abf561b","right":"img/guests/soongi/depart-right.webp?h=14540223"},"portrait":{"w":256,"h":256,"columns":1,"frames":1,"src":"img/guests/soongi/portrait.webp?h=e3c83980"},"walkFront":{"w":256,"h":256,"columns":4,"frames":12,"src":"img/guests/soongi/walk-front.webp?h=1822cb12"},"walkBack":{"w":256,"h":256,"columns":4,"frames":12,"src":"img/guests/soongi/walk-back.webp?h=928ff1fc"},"lookAround":{"w":256,"h":256,"columns":4,"frames":12,"src":"img/guests/soongi/look-around.webp?h=fb8ceef5"},"turn":{"w":256,"h":256,"columns":4,"frames":4,"left":"img/guests/soongi/turn-left.webp?h=e0073421","right":"img/guests/soongi/turn-right.webp?h=2f771b8a"},"soakBlink":{"w":256,"h":256,"columns":4,"frames":4,"src":"img/guests/soongi/soak-blink.webp?h=ec429c8d"}}},"hotSpring":{"src":"img/hot-spring/level1-hot-spring.webp?h=e1470498","level2":{"src":"img/hot-spring/stone-steps.webp?h=998a2677","sheet":"img/hot-spring/stone-steps-flow.webp?h=c2547b50"},"guests":{"bami":{"src":"img/hot-spring/soak-bami.webp?h=d87ed581","columns":4,"frames":12},"beoseo":{"src":"img/hot-spring/soak-beoseo.webp?h=b713d2c6","columns":4,"frames":12},"bosong":{"src":"img/hot-spring/soak-bosong.webp?h=86aadc2b","columns":4,"frames":12},"chamusae":{"src":"img/hot-spring/soak-chamusae.webp?h=b11204ed","columns":4,"frames":12},"danhong":{"src":"img/hot-spring/soak-danhong.webp?h=64f6f87c","columns":4,"frames":12},"dodoring-2":{"src":"img/hot-spring/soak-dodoring-2.webp?h=0ca00fe8","columns":4,"frames":12},"dodoring":{"src":"img/hot-spring/soak-dodoring.webp?h=82224a8f","columns":4,"frames":12},"dor":{"src":"img/hot-spring/soak-dor.webp?h=4766ec36","columns":4,"frames":12},"haeba":{"src":"img/hot-spring/soak-haeba.webp?h=831d547b","columns":4,"frames":12},"jinuk":{"src":"img/hot-spring/soak-jinuk.webp?h=bbd624aa","columns":4,"frames":12},"namuna":{"src":"img/hot-spring/soak-namuna.webp?h=70193c23","columns":4,"frames":12},"puru":{"src":"img/hot-spring/soak-puru.webp?h=2687de46","columns":4,"frames":12},"soongi":{"src":"img/hot-spring/soak-soongi.webp?h=8a29db7a","columns":4,"frames":12},"yeoul":{"src":"img/hot-spring/soak-yeoul.webp?h=820757a2","columns":4,"frames":12}}},"inn3":{"w":320,"h":256,"doorX":147,"frames":12,"empty":{"day":"img/tent-3-empty-day.webp?h=602269b7","moon":"img/tent-3-empty-moon.webp?h=778a24d2"},"occupied":{"day":"img/tent-3-occupied-day.webp?h=9574598b","moon":"img/tent-3-occupied-moon.webp?h=674c2a0b"}},"inn4":{"w":320,"h":256,"doorX":156,"frames":12,"empty":{"day":"img/tent-4-empty-day.webp?h=e9efc4e7","moon":"img/tent-4-empty-moon.webp?h=a36ee386"},"occupied":{"day":"img/tent-4-occupied-day.webp?h=c2ce36a7","moon":"img/tent-4-occupied-moon.webp?h=af927f2a"}},"inn5":{"w":320,"h":256,"doorX":196,"frames":12,"empty":{"day":"img/tent-5-empty-day.webp?h=f7aedee9","moon":"img/tent-5-empty-moon.webp?h=bea65c9c"},"occupied":{"day":"img/tent-5-occupied-day.webp?h=277249b2","moon":"img/tent-5-occupied-moon.webp?h=4a62c1dc"}},"restaurant":{"w":320,"h":256,"frames":24,"extraSeat":{"day":"img/restaurant/extra-seat-day.webp?h=0540392d","moon":"img/restaurant/extra-seat-moon.webp?h=c2b147ec"},"day":"img/restaurant/level-1-day.webp?h=20b1d32e","portrait":"img/restaurant/level-1.webp?h=80f9badf","moon":"img/restaurant/level-1-moon.webp?h=040162ed","guests":{"bami":{"src":"img/restaurant/dining/bami.webp?h=474ed5ae","columns":1,"frames":24,"moodBottom":76},"beoseo":{"src":"img/restaurant/dining/beoseo.webp?h=ae7d5d66","columns":1,"frames":24,"moodBottom":69},"bosong":{"src":"img/restaurant/dining/bosong.webp?h=8fd9d004","columns":1,"frames":24,"moodBottom":58},"chamusae":{"src":"img/restaurant/dining/chamusae.webp?h=6b6d112e","columns":1,"frames":24,"moodBottom":67},"danhong":{"src":"img/restaurant/dining/danhong.webp?h=2b9c2834","columns":1,"frames":24,"moodBottom":79},"dodoring-2":{"src":"img/restaurant/dining/dodoring-2.webp?h=f21bc4ea","columns":1,"frames":24,"moodBottom":95},"dodoring":{"src":"img/restaurant/dining/dodoring.webp?h=7cf60eee","columns":1,"frames":24,"moodBottom":72},"dor":{"src":"img/restaurant/dining/dor.webp?h=74f8e708","columns":1,"frames":24,"moodBottom":76},"haeba":{"src":"img/restaurant/dining/haeba.webp?h=432ce145","columns":1,"frames":24,"moodBottom":77},"jinuk":{"src":"img/restaurant/dining/jinuk.webp?h=344baf03","columns":1,"frames":24,"moodBottom":48},"namuna":{"src":"img/restaurant/dining/namuna.webp?h=dbcd1fa9","columns":1,"frames":24,"moodBottom":79},"puru":{"src":"img/restaurant/dining/puru.webp?h=6313f3c4","columns":1,"frames":24,"moodBottom":83},"soongi":{"src":"img/restaurant/dining/soongi.webp?h=1d77739d","columns":1,"frames":24,"moodBottom":81},"yeoul":{"src":"img/restaurant/dining/yeoul.webp?h=e39c4e2e","columns":1,"frames":24,"moodBottom":68}}}};
+const WORLD={"phases":{"dawn":{"bg":"img/sky/dawn/bg.webp?h=bd87ecd8","top":"#10172e","moon":{"src":"img/sky/dawn/moon.webp?h=33686ccb","w":96,"h":96},"stars":[{"src":"img/sky/dawn/star-1.webp?h=b79f9617","x":167,"y":169,"w":12,"h":12},{"src":"img/sky/dawn/star-2.webp?h=16dafc7c","x":276,"y":356,"w":12,"h":12},{"src":"img/sky/dawn/star-3.webp?h=16dafc7c","x":526,"y":185,"w":12,"h":12},{"src":"img/sky/dawn/star-4.webp?h=c5168399","x":730,"y":112,"w":12,"h":12},{"src":"img/sky/dawn/star-5.webp?h=71619cba","x":995,"y":199,"w":12,"h":12},{"src":"img/sky/dawn/star-6.webp?h=71619cba","x":1104,"y":324,"w":12,"h":12},{"src":"img/sky/dawn/star-7.webp?h=13ce5b4c","x":416,"y":450,"w":12,"h":12},{"src":"img/sky/dawn/star-8.webp?h=3fcc593c","x":1229,"y":246,"w":12,"h":12},{"src":"img/sky/dawn/star-9.webp?h=314dbc46","x":599,"y":379,"w":12,"h":12},{"src":"img/sky/dawn/star-10.webp?h=ab0cac79","x":850,"y":214,"w":12,"h":12},{"src":"img/sky/dawn/star-11.webp?h=71619cba","x":438,"y":128,"w":12,"h":12},{"src":"img/sky/dawn/star-12.webp?h=71619cba","x":90,"y":315,"w":12,"h":12},{"src":"img/sky/dawn/star-13.webp?h=30349fd4","x":896,"y":450,"w":12,"h":12},{"src":"img/sky/dawn/star-14.webp?h=16dafc7c","x":712,"y":293,"w":12,"h":12},{"src":"img/sky/dawn/star-15.webp?h=71619cba","x":1147,"y":120,"w":12,"h":12}],"clouds":[{"src":"img/sky/dawn/cloud-1.webp?h=75b9e77f","x":74,"y":286,"w":352,"h":48},{"src":"img/sky/dawn/cloud-2.webp?h=b701f431","x":871,"y":483,"w":352,"h":48},{"src":"img/sky/dawn/cloud-3.webp?h=23bdf67b","x":48,"y":509,"w":352,"h":48},{"src":"img/sky/dawn/cloud-4.webp?h=40c81a0d","x":337,"y":543,"w":352,"h":48}],"cloudOp":1},"daybreak":{"bg":"img/sky/daybreak/bg.webp?h=445e27c5","top":"#64799f","glow":{"src":"img/sky/daybreak/glow.webp?h=653dcc90","op":1},"sun":{"src":"img/sky/daybreak/sun.webp?h=19b24a57","w":96,"h":96},"stars":[],"clouds":[{"src":"img/sky/daybreak/cloud-1.webp?h=5f51109b","x":73,"y":152,"w":384,"h":64},{"src":"img/sky/daybreak/cloud-2.webp?h=68c750dc","x":742,"y":196,"w":384,"h":64},{"src":"img/sky/daybreak/cloud-3.webp?h=6f80fc4a","x":33,"y":501,"w":384,"h":64},{"src":"img/sky/daybreak/cloud-4.webp?h=2b892d21","x":136,"y":523,"w":384,"h":64},{"src":"img/sky/daybreak/cloud-5.webp?h=53b0aed1","x":741,"y":466,"w":384,"h":64},{"src":"img/sky/daybreak/cloud-6.webp?h=e8dc5177","x":991,"y":493,"w":384,"h":64}],"cloudOp":1},"morning":{"bg":"img/sky/morning/bg.webp?h=190a179c","top":"#67a9d1","glow":{"src":"img/sky/morning/glow.webp?h=4a68e90e","op":1},"sun":{"src":"img/sky/morning/sun.webp?h=f83dc7ae","w":96,"h":96},"stars":[],"clouds":[{"src":"img/sky/morning/cloud-1.webp?h=4c82307e","x":91,"y":80,"w":384,"h":96},{"src":"img/sky/morning/cloud-2.webp?h=04089ad9","x":-37,"y":391,"w":384,"h":96},{"src":"img/sky/morning/cloud-3.webp?h=bca56c92","x":688,"y":161,"w":384,"h":96},{"src":"img/sky/morning/cloud-4.webp?h=d0a42bde","x":939,"y":317,"w":384,"h":96},{"src":"img/sky/morning/cloud-5.webp?h=94240e3e","x":425,"y":456,"w":384,"h":96}],"cloudOp":1},"noon":{"bg":"img/sky/noon/bg.webp?h=11c05dc3","top":"#397fb7","glow":{"src":"img/sky/noon/glow.webp?h=2e95a898","op":1},"sun":{"src":"img/sky/noon/sun.webp?h=05852644","w":96,"h":96},"stars":[],"clouds":[{"src":"img/sky/noon/cloud-1.webp?h=53b3dbce","x":6,"y":207,"w":384,"h":160},{"src":"img/sky/noon/cloud-2.webp?h=c76dc39b","x":92,"y":295,"w":384,"h":96},{"src":"img/sky/noon/cloud-3.webp?h=44a68a7a","x":377,"y":55,"w":384,"h":96},{"src":"img/sky/noon/cloud-4.webp?h=81712edb","x":866,"y":298,"w":384,"h":136},{"src":"img/sky/noon/cloud-5.webp?h=184b16c7","x":669,"y":448,"w":384,"h":96}],"cloudOp":1},"sunset":{"bg":"img/sky/sunset/bg.webp?h=276aa40d","top":"#534e87","glow":{"src":"img/sky/sunset/glow.webp?h=3e9de4c0","op":1},"afterglow":{"src":"img/sky/sunset/afterglow.webp?h=f11c8ca4","op":1},"sun":{"src":"img/sky/sunset/sun.webp?h=5d36d14f","w":96,"h":96},"stars":[],"clouds":[{"src":"img/sky/sunset/cloud-1.webp?h=5f814d24","x":72,"y":107,"w":384,"h":96},{"src":"img/sky/sunset/cloud-2.webp?h=db51b742","x":15,"y":264,"w":496,"h":96},{"src":"img/sky/sunset/cloud-3.webp?h=9563e048","x":257,"y":326,"w":384,"h":96},{"src":"img/sky/sunset/cloud-4.webp?h=5a1ac654","x":778,"y":146,"w":384,"h":96},{"src":"img/sky/sunset/cloud-5.webp?h=fbf2d5fc","x":803,"y":483,"w":384,"h":96},{"src":"img/sky/sunset/cloud-6.webp?h=a6df6718","x":102,"y":507,"w":384,"h":96}],"cloudOp":1},"evening":{"bg":"img/sky/evening/bg.webp?h=e5421cdc","top":"#28294e","glow":{"src":"img/sky/evening/glow.webp?h=5f432658","op":1},"moon":{"src":"img/sky/evening/moon.webp?h=6770582c","w":96,"h":96},"stars":[{"src":"img/sky/evening/star-1.webp?h=db17f3c5","x":167,"y":169,"w":12,"h":12},{"src":"img/sky/evening/star-2.webp?h=b99a4034","x":276,"y":356,"w":12,"h":12},{"src":"img/sky/evening/star-3.webp?h=b99a4034","x":526,"y":185,"w":12,"h":12},{"src":"img/sky/evening/star-4.webp?h=b6308dbb","x":730,"y":112,"w":12,"h":12},{"src":"img/sky/evening/star-5.webp?h=b99a4034","x":995,"y":199,"w":12,"h":12},{"src":"img/sky/evening/star-6.webp?h=b99a4034","x":1104,"y":324,"w":12,"h":12},{"src":"img/sky/evening/star-7.webp?h=1938aedb","x":416,"y":450,"w":12,"h":12}],"clouds":[{"src":"img/sky/evening/cloud-1.webp?h=092f1bcd","x":21,"y":241,"w":384,"h":96},{"src":"img/sky/evening/cloud-2.webp?h=cb7532f7","x":777,"y":340,"w":384,"h":96},{"src":"img/sky/evening/cloud-3.webp?h=53439fea","x":76,"y":456,"w":384,"h":96},{"src":"img/sky/evening/cloud-4.webp?h=3dcaaade","x":937,"y":484,"w":384,"h":96}],"cloudOp":1},"night":{"bg":"img/sky/night/bg.webp?h=df86f9fe","top":"#0b0d2d","glow":{"src":"img/sky/night/glow.webp?h=6c19eca8","op":0.35},"moonGlow":{"src":"img/sky/night/moonglow.webp?h=558ba164","w":192,"h":192,"op":0.6},"moon":{"src":"img/sky/night/moon.webp?h=242c6a34","w":96,"h":96},"stars":[{"src":"img/sky/night/star-1.webp?h=61f2ff05","x":115,"y":157,"w":12,"h":12},{"src":"img/sky/night/star-2.webp?h=5e50db12","x":502,"y":318,"w":12,"h":12},{"src":"img/sky/night/star-3.webp?h=43dd2cea","x":799,"y":103,"w":12,"h":12},{"src":"img/sky/night/star-4.webp?h=2e10b662","x":1047,"y":172,"w":12,"h":12},{"src":"img/sky/night/star-5.webp?h=bd37d696","x":1197,"y":325,"w":12,"h":12}],"clouds":[{"src":"img/sky/night/cloud-1.webp?h=aabccb41","x":21,"y":241,"w":384,"h":96},{"src":"img/sky/night/cloud-2.webp?h=01644ab2","x":777,"y":340,"w":384,"h":96},{"src":"img/sky/night/cloud-3.webp?h=0ef1c067","x":76,"y":456,"w":384,"h":96},{"src":"img/sky/night/cloud-4.webp?h=15754011","x":937,"y":484,"w":384,"h":96}],"cloudOp":0.15}},"groundOffset":10,"groundBottom":"#413026","soilTop":622,"grass":{"src":"img/grass-sheet.webp?h=7206e22e","y":420,"h":154,"frames":24},"tent":{"day":"img/tent-day.webp?h=acbc801b","moon":"img/tent-moon.webp?h=ec4fe768","frames":12,"w":320,"h":256},"tent2":{"frames":12,"w":320,"h":256,"empty":{"day":"img/tent-2-empty-day.webp?h=ae5b3ac2","moon":"img/tent-2-empty-moon.webp?h=5b5ff0ea"},"occupied":{"day":"img/tent-2-occupied-day.webp?h=9f96f669","moon":"img/tent-2-occupied-moon.webp?h=2d5655f2"}},"guests":{"dodoring":{"walk":{"w":256,"h":256,"columns":4,"frames":12,"left":"img/guests/dodoring/walk-left.webp?h=0f18b757","right":"img/guests/dodoring/walk-right.webp?h=40e340b3"},"sideWalk":{"w":256,"h":256,"columns":4,"frames":12,"left":"img/guests/dodoring/side-left.webp?h=7cf2c925","right":"img/guests/dodoring/side-right.webp?h=b7f95a96"},"idle":{"w":256,"h":256,"columns":4,"frames":12,"src":"img/guests/dodoring/idle.webp?h=169b4be7"},"blink":{"w":256,"h":256,"columns":4,"frames":4,"src":"img/guests/dodoring/blink.webp?h=cd99a427"},"arrive":{"w":256,"h":256,"columns":3,"frames":6,"left":"img/guests/dodoring/arrive-left.webp?h=c6b3d4a7","right":"img/guests/dodoring/arrive-right.webp?h=5e91f437"},"depart":{"w":256,"h":256,"columns":3,"frames":6,"left":"img/guests/dodoring/depart-left.webp?h=bc5dfc92","right":"img/guests/dodoring/depart-right.webp?h=52a0a09e"},"front":{"w":256,"h":256,"columns":1,"frames":1,"src":"img/guests/dodoring/front.webp?h=98821f54"}},"bami":{"front":{"w":256,"h":256,"columns":1,"frames":1,"src":"img/guests/bami/front.webp?h=cd958a34"},"idle":{"w":256,"h":256,"columns":4,"frames":12,"src":"img/guests/bami/idle.webp?h=e146434d"},"blink":{"w":256,"h":256,"columns":4,"frames":4,"src":"img/guests/bami/blink.webp?h=0737f70d"},"walk":{"w":256,"h":256,"columns":4,"frames":12,"left":"img/guests/bami/walk-left.webp?h=0f3bddef","right":"img/guests/bami/walk-right.webp?h=ba365e4c"},"sideWalk":{"w":256,"h":256,"columns":4,"frames":12,"left":"img/guests/bami/side-left.webp?h=f7f1d142","right":"img/guests/bami/side-right.webp?h=cc8a649d"},"arrive":{"w":256,"h":256,"columns":3,"frames":6,"left":"img/guests/bami/arrive-left.webp?h=09cc5867","right":"img/guests/bami/arrive-right.webp?h=223ba2b3"},"depart":{"w":256,"h":256,"columns":3,"frames":6,"left":"img/guests/bami/depart-left.webp?h=98f9d0c2","right":"img/guests/bami/depart-right.webp?h=57106a02"}},"haeba":{"front":{"w":256,"h":256,"columns":1,"frames":1,"src":"img/guests/haeba/front.webp?h=f56b09be"},"idle":{"w":256,"h":256,"columns":4,"frames":12,"src":"img/guests/haeba/idle.webp?h=35eab986"},"blink":{"w":256,"h":256,"columns":4,"frames":4,"src":"img/guests/haeba/blink.webp?h=99256a5e"},"walk":{"w":256,"h":256,"columns":4,"frames":12,"left":"img/guests/haeba/walk-left.webp?h=b2e75d03","right":"img/guests/haeba/walk-right.webp?h=48581c99"},"sideWalk":{"w":256,"h":256,"columns":4,"frames":12,"left":"img/guests/haeba/side-left.webp?h=5d6b423e","right":"img/guests/haeba/side-right.webp?h=590c4624"},"arrive":{"w":256,"h":256,"columns":3,"frames":6,"left":"img/guests/haeba/arrive-left.webp?h=65ef0ed3","right":"img/guests/haeba/arrive-right.webp?h=b532286e"},"depart":{"w":256,"h":256,"columns":3,"frames":6,"left":"img/guests/haeba/depart-left.webp?h=f7df45bd","right":"img/guests/haeba/depart-right.webp?h=1c3e481f"}},"puru":{"front":{"w":256,"h":256,"columns":1,"frames":1,"src":"img/guests/puru/front.webp?h=06bc34dd"},"idle":{"w":256,"h":256,"columns":4,"frames":12,"src":"img/guests/puru/idle.webp?h=e64aa25b"},"blink":{"w":256,"h":256,"columns":4,"frames":4,"src":"img/guests/puru/blink.webp?h=87d0e2d9"},"walk":{"w":256,"h":256,"columns":4,"frames":12,"left":"img/guests/puru/walk-left.webp?h=58d0f25e","right":"img/guests/puru/walk-right.webp?h=38ee5e0d"},"sideWalk":{"w":256,"h":256,"columns":4,"frames":12,"left":"img/guests/puru/side-left.webp?h=60de9dc4","right":"img/guests/puru/side-right.webp?h=96faa6e6"},"arrive":{"w":256,"h":256,"columns":3,"frames":6,"left":"img/guests/puru/arrive-left.webp?h=a61393fc","right":"img/guests/puru/arrive-right.webp?h=23668a68"},"depart":{"w":256,"h":256,"columns":3,"frames":6,"left":"img/guests/puru/depart-left.webp?h=835f9ce9","right":"img/guests/puru/depart-right.webp?h=5c107c82"}},"dor":{"front":{"w":256,"h":256,"columns":1,"frames":1,"src":"img/guests/dor/front.webp?h=0e04fede"},"idle":{"w":256,"h":256,"columns":4,"frames":12,"src":"img/guests/dor/idle.webp?h=724e735d"},"blink":{"w":256,"h":256,"columns":4,"frames":4,"src":"img/guests/dor/blink.webp?h=4bb552f8"},"walk":{"w":256,"h":256,"columns":4,"frames":12,"left":"img/guests/dor/walk-left.webp?h=134e3034","right":"img/guests/dor/walk-right.webp?h=22aaf5ad"},"sideWalk":{"w":256,"h":256,"columns":4,"frames":12,"left":"img/guests/dor/side-left.webp?h=26643953","right":"img/guests/dor/side-right.webp?h=746e2f2e"},"arrive":{"w":256,"h":256,"columns":3,"frames":6,"left":"img/guests/dor/arrive-left.webp?h=dcf83fc6","right":"img/guests/dor/arrive-right.webp?h=9192b86f"},"depart":{"w":256,"h":256,"columns":3,"frames":6,"left":"img/guests/dor/depart-left.webp?h=32a9e616","right":"img/guests/dor/depart-right.webp?h=6f59e2d2"}},"gangdam":{"front":{"w":256,"h":256,"columns":1,"frames":1,"src":"img/guests/gangdam/front.webp?h=6edf9c1d"},"idle":{"w":256,"h":256,"columns":4,"frames":12,"src":"img/guests/gangdam/idle.webp?h=d691520c"},"blink":{"w":256,"h":256,"columns":4,"frames":4,"src":"img/guests/gangdam/blink.webp?h=b13ea587"},"walk":{"w":256,"h":256,"columns":4,"frames":12,"left":"img/guests/gangdam/walk-left.webp?h=834b753b","right":"img/guests/gangdam/walk-right.webp?h=a0fe993a"},"sideWalk":{"w":256,"h":256,"columns":4,"frames":12,"left":"img/guests/gangdam/side-left.webp?h=1e8ce4d9","right":"img/guests/gangdam/side-right.webp?h=a7efb158"},"arrive":{"w":256,"h":256,"columns":3,"frames":6,"left":"img/guests/gangdam/arrive-left.webp?h=d6058dd8","right":"img/guests/gangdam/arrive-right.webp?h=03847568"},"depart":{"w":256,"h":256,"columns":3,"frames":6,"left":"img/guests/gangdam/depart-left.webp?h=6bc4cf85","right":"img/guests/gangdam/depart-right.webp?h=e0c2a9da"}},"namuna":{"front":{"w":256,"h":256,"columns":1,"frames":1,"src":"img/guests/namuna/front.webp?h=88fcee39"},"idle":{"w":256,"h":256,"columns":4,"frames":12,"src":"img/guests/namuna/idle.webp?h=b0db76d5"},"blink":{"w":256,"h":256,"columns":4,"frames":4,"src":"img/guests/namuna/blink.webp?h=f4487204"},"walk":{"w":256,"h":256,"columns":4,"frames":12,"left":"img/guests/namuna/walk-left.webp?h=8c8bcdc9","right":"img/guests/namuna/walk-right.webp?h=ca5d3e2f"},"sideWalk":{"w":256,"h":256,"columns":4,"frames":12,"left":"img/guests/namuna/side-left.webp?h=c9893204","right":"img/guests/namuna/side-right.webp?h=eb79c8cf"},"arrive":{"w":256,"h":256,"columns":3,"frames":6,"left":"img/guests/namuna/arrive-left.webp?h=2f92a808","right":"img/guests/namuna/arrive-right.webp?h=f5762dcc"},"depart":{"w":256,"h":256,"columns":3,"frames":6,"left":"img/guests/namuna/depart-left.webp?h=ee625dda","right":"img/guests/namuna/depart-right.webp?h=27ecaba3"},"portrait":{"w":256,"h":256,"columns":1,"frames":1,"src":"img/guests/namuna/portrait.webp?h=48eb77a3"}},"dodoring-2":{"front":{"w":256,"h":256,"columns":1,"frames":1,"src":"img/guests/dodoring-2/front.webp?h=143c1526"},"idle":{"w":256,"h":256,"columns":4,"frames":12,"src":"img/guests/dodoring-2/idle.webp?h=dccbc25a"},"blink":{"w":256,"h":256,"columns":4,"frames":4,"src":"img/guests/dodoring-2/blink.webp?h=44e68054"},"walk":{"w":256,"h":256,"columns":4,"frames":12,"left":"img/guests/dodoring-2/walk-left.webp?h=91d5dc27","right":"img/guests/dodoring-2/walk-right.webp?h=11f12d73"},"sideWalk":{"w":256,"h":256,"columns":4,"frames":12,"left":"img/guests/dodoring-2/side-left.webp?h=7da90b8d","right":"img/guests/dodoring-2/side-right.webp?h=cca6b6aa"},"arrive":{"w":256,"h":256,"columns":3,"frames":6,"left":"img/guests/dodoring-2/arrive-left.webp?h=be0c561b","right":"img/guests/dodoring-2/arrive-right.webp?h=a05ed982"},"depart":{"w":256,"h":256,"columns":3,"frames":6,"left":"img/guests/dodoring-2/depart-left.webp?h=8e1450f2","right":"img/guests/dodoring-2/depart-right.webp?h=1e1e40a4"},"walkFront":{"w":256,"h":256,"columns":4,"frames":12,"src":"img/guests/dodoring-2/walk-front.webp?h=69002647"},"walkBack":{"w":256,"h":256,"columns":4,"frames":12,"src":"img/guests/dodoring-2/walk-back.webp?h=ad0c1da4"},"lookAround":{"w":256,"h":256,"columns":4,"frames":12,"src":"img/guests/dodoring-2/look-around.webp?h=95166537"},"turn":{"w":256,"h":256,"columns":4,"frames":4,"left":"img/guests/dodoring-2/turn-left.webp?h=2b74bb8e","right":"img/guests/dodoring-2/turn-right.webp?h=653ab8de"},"soakBlink":{"w":256,"h":256,"columns":4,"frames":4,"src":"img/guests/dodoring-2/soak-blink.webp?h=41489022"}},"jinuk":{"front":{"w":256,"h":256,"columns":1,"frames":1,"src":"img/guests/jinuk/front.webp?h=633ad3c1"},"idle":{"w":256,"h":256,"columns":4,"frames":12,"src":"img/guests/jinuk/idle.webp?h=8ffef67f"},"blink":{"w":256,"h":256,"columns":4,"frames":4,"src":"img/guests/jinuk/blink.webp?h=61c97f0f"},"walk":{"w":256,"h":256,"columns":4,"frames":12,"left":"img/guests/jinuk/walk-left.webp?h=2eb236c1","right":"img/guests/jinuk/walk-right.webp?h=b70df48f"},"sideWalk":{"w":256,"h":256,"columns":4,"frames":12,"left":"img/guests/jinuk/side-left.webp?h=51409d14","right":"img/guests/jinuk/side-right.webp?h=d6afcb18"},"arrive":{"w":256,"h":256,"columns":3,"frames":6,"left":"img/guests/jinuk/arrive-left.webp?h=6ca0804d","right":"img/guests/jinuk/arrive-right.webp?h=8a982715"},"depart":{"w":256,"h":256,"columns":3,"frames":6,"left":"img/guests/jinuk/depart-left.webp?h=e406cd00","right":"img/guests/jinuk/depart-right.webp?h=929b28c9"},"portrait":{"w":256,"h":256,"columns":1,"frames":1,"src":"img/guests/jinuk/portrait.webp?h=5f2d7c07"},"walkFront":{"w":256,"h":256,"columns":4,"frames":12,"src":"img/guests/jinuk/walk-front.webp?h=f858c7ae"},"walkBack":{"w":256,"h":256,"columns":4,"frames":12,"src":"img/guests/jinuk/walk-back.webp?h=ad7a8137"},"lookAround":{"w":256,"h":256,"columns":4,"frames":12,"src":"img/guests/jinuk/look-around.webp?h=c65abc67"},"turn":{"w":256,"h":256,"columns":4,"frames":4,"left":"img/guests/jinuk/turn-left.webp?h=048e1726","right":"img/guests/jinuk/turn-right.webp?h=35bbb198"}},"bosong":{"front":{"w":256,"h":256,"columns":1,"frames":1,"src":"img/guests/bosong/front.webp?h=471f2756"},"idle":{"w":256,"h":256,"columns":4,"frames":12,"src":"img/guests/bosong/idle.webp?h=bf46cc26"},"blink":{"w":256,"h":256,"columns":4,"frames":4,"src":"img/guests/bosong/blink.webp?h=abc87309"},"walk":{"w":256,"h":256,"columns":4,"frames":12,"left":"img/guests/bosong/walk-left.webp?h=ad32acc3","right":"img/guests/bosong/walk-right.webp?h=5b2f2aff"},"sideWalk":{"w":256,"h":256,"columns":4,"frames":12,"left":"img/guests/bosong/side-left.webp?h=d71b1416","right":"img/guests/bosong/side-right.webp?h=ccf4a660"},"arrive":{"w":256,"h":256,"columns":3,"frames":6,"left":"img/guests/bosong/arrive-left.webp?h=eddcbf34","right":"img/guests/bosong/arrive-right.webp?h=7d98ca33"},"depart":{"w":256,"h":256,"columns":3,"frames":6,"left":"img/guests/bosong/depart-left.webp?h=38af0cc8","right":"img/guests/bosong/depart-right.webp?h=d963b34e"},"portrait":{"w":256,"h":256,"columns":1,"frames":1,"src":"img/guests/bosong/portrait.webp?h=c1384693"},"walkFront":{"w":256,"h":256,"columns":4,"frames":12,"src":"img/guests/bosong/walk-front.webp?h=8bde870b"},"walkBack":{"w":256,"h":256,"columns":4,"frames":12,"src":"img/guests/bosong/walk-back.webp?h=63d90f47"},"lookAround":{"w":256,"h":256,"columns":4,"frames":12,"src":"img/guests/bosong/look-around.webp?h=1e6bcab2"},"turn":{"w":256,"h":256,"columns":4,"frames":4,"left":"img/guests/bosong/turn-left.webp?h=622da445","right":"img/guests/bosong/turn-right.webp?h=f84e8982"}},"yeoul":{"front":{"w":256,"h":256,"columns":1,"frames":1,"src":"img/guests/yeoul/front.webp?h=7cdec3d1"},"idle":{"w":256,"h":256,"columns":4,"frames":12,"src":"img/guests/yeoul/idle.webp?h=04028f8a"},"blink":{"w":256,"h":256,"columns":4,"frames":4,"src":"img/guests/yeoul/blink.webp?h=c3be36db"},"walk":{"w":256,"h":256,"columns":4,"frames":12,"left":"img/guests/yeoul/walk-left.webp?h=3c8cc8c2","right":"img/guests/yeoul/walk-right.webp?h=8ddbbacd"},"sideWalk":{"w":256,"h":256,"columns":4,"frames":12,"left":"img/guests/yeoul/side-left.webp?h=04acb311","right":"img/guests/yeoul/side-right.webp?h=86eee425"},"arrive":{"w":256,"h":256,"columns":3,"frames":6,"left":"img/guests/yeoul/arrive-left.webp?h=fdd4bf0e","right":"img/guests/yeoul/arrive-right.webp?h=d7e5c530"},"depart":{"w":256,"h":256,"columns":3,"frames":6,"left":"img/guests/yeoul/depart-left.webp?h=18ee5e72","right":"img/guests/yeoul/depart-right.webp?h=06c41a5d"},"portrait":{"w":256,"h":256,"columns":1,"frames":1,"src":"img/guests/yeoul/portrait.webp?h=7cdec3d1"},"walkFront":{"w":256,"h":256,"columns":4,"frames":12,"src":"img/guests/yeoul/walk-front.webp?h=1fccd7ff"},"walkBack":{"w":256,"h":256,"columns":4,"frames":12,"src":"img/guests/yeoul/walk-back.webp?h=17383788"},"lookAround":{"w":256,"h":256,"columns":4,"frames":12,"src":"img/guests/yeoul/look-around.webp?h=55b95e47"},"turn":{"w":256,"h":256,"columns":4,"frames":4,"left":"img/guests/yeoul/turn-left.webp?h=aadecb3c","right":"img/guests/yeoul/turn-right.webp?h=f9764679"}},"beoseo":{"front":{"w":256,"h":256,"columns":1,"frames":1,"src":"img/guests/beoseo/front.webp?h=8215928a"},"idle":{"w":256,"h":256,"columns":4,"frames":12,"src":"img/guests/beoseo/idle.webp?h=03a12ed7"},"blink":{"w":256,"h":256,"columns":4,"frames":4,"src":"img/guests/beoseo/blink.webp?h=7d861347"},"walk":{"w":256,"h":256,"columns":4,"frames":12,"left":"img/guests/beoseo/walk-left.webp?h=6600ac2a","right":"img/guests/beoseo/walk-right.webp?h=070a8a2e"},"sideWalk":{"w":256,"h":256,"columns":4,"frames":12,"left":"img/guests/beoseo/side-left.webp?h=263a6e08","right":"img/guests/beoseo/side-right.webp?h=53660213"},"arrive":{"w":256,"h":256,"columns":3,"frames":6,"left":"img/guests/beoseo/arrive-left.webp?h=435aeaaa","right":"img/guests/beoseo/arrive-right.webp?h=de08cc99"},"depart":{"w":256,"h":256,"columns":3,"frames":6,"left":"img/guests/beoseo/depart-left.webp?h=fe1a2fe6","right":"img/guests/beoseo/depart-right.webp?h=5d3b890d"},"portrait":{"w":256,"h":256,"columns":1,"frames":1,"src":"img/guests/beoseo/portrait.webp?h=8215928a"},"walkFront":{"w":256,"h":256,"columns":4,"frames":12,"src":"img/guests/beoseo/walk-front.webp?h=e1f2b1ac"},"walkBack":{"w":256,"h":256,"columns":4,"frames":12,"src":"img/guests/beoseo/walk-back.webp?h=af1d45a6"},"lookAround":{"w":256,"h":256,"columns":4,"frames":12,"src":"img/guests/beoseo/look-around.webp?h=00182e86"},"turn":{"w":256,"h":256,"columns":4,"frames":4,"left":"img/guests/beoseo/turn-left.webp?h=9a8658e0","right":"img/guests/beoseo/turn-right.webp?h=924592f6"}},"chamusae":{"front":{"w":256,"h":256,"columns":1,"frames":1,"src":"img/guests/chamusae/front.webp?h=5848a8ba"},"idle":{"w":256,"h":256,"columns":4,"frames":12,"src":"img/guests/chamusae/idle.webp?h=f569edf7"},"blink":{"w":256,"h":256,"columns":4,"frames":4,"src":"img/guests/chamusae/blink.webp?h=d83277ab"},"walk":{"w":256,"h":256,"columns":4,"frames":12,"left":"img/guests/chamusae/walk-left.webp?h=907bbeb5","right":"img/guests/chamusae/walk-right.webp?h=62c8302a"},"sideWalk":{"w":256,"h":256,"columns":4,"frames":12,"left":"img/guests/chamusae/side-left.webp?h=2a8dae13","right":"img/guests/chamusae/side-right.webp?h=2be8f909"},"arrive":{"w":256,"h":256,"columns":3,"frames":6,"left":"img/guests/chamusae/arrive-left.webp?h=ae26e8f5","right":"img/guests/chamusae/arrive-right.webp?h=ff709a85"},"depart":{"w":256,"h":256,"columns":3,"frames":6,"left":"img/guests/chamusae/depart-left.webp?h=6868bf89","right":"img/guests/chamusae/depart-right.webp?h=6260c87b"},"portrait":{"w":256,"h":256,"columns":1,"frames":1,"src":"img/guests/chamusae/portrait.webp?h=6687acd7"},"walkFront":{"w":256,"h":256,"columns":4,"frames":12,"src":"img/guests/chamusae/walk-front.webp?h=857f6168"},"walkBack":{"w":256,"h":256,"columns":4,"frames":12,"src":"img/guests/chamusae/walk-back.webp?h=d7d604d9"},"lookAround":{"w":256,"h":256,"columns":4,"frames":12,"src":"img/guests/chamusae/look-around.webp?h=a03f41e8"},"turn":{"w":256,"h":256,"columns":4,"frames":4,"left":"img/guests/chamusae/turn-left.webp?h=692ffc2c","right":"img/guests/chamusae/turn-right.webp?h=5f81be75"}},"danhong":{"front":{"w":256,"h":256,"columns":1,"frames":1,"src":"img/guests/danhong/front.webp?h=7bb09ae8"},"idle":{"w":256,"h":256,"columns":4,"frames":12,"src":"img/guests/danhong/idle.webp?h=1138de59"},"blink":{"w":256,"h":256,"columns":4,"frames":4,"src":"img/guests/danhong/blink.webp?h=834c0a69"},"walk":{"w":256,"h":256,"columns":4,"frames":12,"left":"img/guests/danhong/walk-left.webp?h=af102104","right":"img/guests/danhong/walk-right.webp?h=ff637139"},"sideWalk":{"w":256,"h":256,"columns":4,"frames":12,"left":"img/guests/danhong/side-left.webp?h=b37e9ee1","right":"img/guests/danhong/side-right.webp?h=154d18ab"},"arrive":{"w":256,"h":256,"columns":3,"frames":6,"left":"img/guests/danhong/arrive-left.webp?h=03fdcb79","right":"img/guests/danhong/arrive-right.webp?h=4294656d"},"depart":{"w":256,"h":256,"columns":3,"frames":6,"left":"img/guests/danhong/depart-left.webp?h=aeceec1c","right":"img/guests/danhong/depart-right.webp?h=7662fde6"},"portrait":{"w":256,"h":256,"columns":1,"frames":1,"src":"img/guests/danhong/portrait.webp?h=664cf5bf"},"walkFront":{"w":256,"h":256,"columns":4,"frames":12,"src":"img/guests/danhong/walk-front.webp?h=9e3db7c4"},"walkBack":{"w":256,"h":256,"columns":4,"frames":12,"src":"img/guests/danhong/walk-back.webp?h=1738e228"},"lookAround":{"w":256,"h":256,"columns":4,"frames":12,"src":"img/guests/danhong/look-around.webp?h=50b4330f"},"checkCloth":{"w":256,"h":256,"columns":4,"frames":12,"src":"img/guests/danhong/check-cloth.webp?h=896290af"},"turn":{"w":256,"h":256,"columns":4,"frames":4,"left":"img/guests/danhong/turn-left.webp?h=cdd4b526","right":"img/guests/danhong/turn-right.webp?h=423eb14e"},"soakBlink":{"w":256,"h":256,"columns":4,"frames":4,"src":"img/guests/danhong/soak-blink.webp?h=834c0a69"}},"soongi":{"front":{"w":256,"h":256,"columns":1,"frames":1,"src":"img/guests/soongi/front.webp?h=89510e2a"},"idle":{"w":256,"h":256,"columns":4,"frames":12,"src":"img/guests/soongi/idle.webp?h=be37eb1a"},"blink":{"w":256,"h":256,"columns":4,"frames":4,"src":"img/guests/soongi/blink.webp?h=e7da1043"},"walk":{"w":256,"h":256,"columns":4,"frames":12,"left":"img/guests/soongi/walk-left.webp?h=55b187e0","right":"img/guests/soongi/walk-right.webp?h=1211b213"},"sideWalk":{"w":256,"h":256,"columns":4,"frames":12,"left":"img/guests/soongi/side-left.webp?h=500ec621","right":"img/guests/soongi/side-right.webp?h=cc495db5"},"arrive":{"w":256,"h":256,"columns":3,"frames":6,"left":"img/guests/soongi/arrive-left.webp?h=a9d0a7d6","right":"img/guests/soongi/arrive-right.webp?h=65f01408"},"depart":{"w":256,"h":256,"columns":3,"frames":6,"left":"img/guests/soongi/depart-left.webp?h=5abf561b","right":"img/guests/soongi/depart-right.webp?h=14540223"},"portrait":{"w":256,"h":256,"columns":1,"frames":1,"src":"img/guests/soongi/portrait.webp?h=1132e5e9"},"walkFront":{"w":256,"h":256,"columns":4,"frames":12,"src":"img/guests/soongi/walk-front.webp?h=1822cb12"},"walkBack":{"w":256,"h":256,"columns":4,"frames":12,"src":"img/guests/soongi/walk-back.webp?h=928ff1fc"},"lookAround":{"w":256,"h":256,"columns":4,"frames":12,"src":"img/guests/soongi/look-around.webp?h=fb8ceef5"},"turn":{"w":256,"h":256,"columns":4,"frames":4,"left":"img/guests/soongi/turn-left.webp?h=e0073421","right":"img/guests/soongi/turn-right.webp?h=2f771b8a"},"soakBlink":{"w":256,"h":256,"columns":4,"frames":4,"src":"img/guests/soongi/soak-blink.webp?h=ec429c8d"}}},"hotSpring":{"src":"img/hot-spring/level1-hot-spring.webp?h=e1470498","level2":{"src":"img/hot-spring/stone-steps.webp?h=998a2677","sheet":"img/hot-spring/stone-steps-flow.webp?h=c2547b50"},"guests":{"bami":{"src":"img/hot-spring/soak-bami.webp?h=d87ed581","columns":4,"frames":12},"beoseo":{"src":"img/hot-spring/soak-beoseo.webp?h=b713d2c6","columns":4,"frames":12},"bosong":{"src":"img/hot-spring/soak-bosong.webp?h=86aadc2b","columns":4,"frames":12},"chamusae":{"src":"img/hot-spring/soak-chamusae.webp?h=b11204ed","columns":4,"frames":12},"danhong":{"src":"img/hot-spring/soak-danhong.webp?h=64f6f87c","columns":4,"frames":12},"dodoring-2":{"src":"img/hot-spring/soak-dodoring-2.webp?h=0ca00fe8","columns":4,"frames":12},"dodoring":{"src":"img/hot-spring/soak-dodoring.webp?h=82224a8f","columns":4,"frames":12},"dor":{"src":"img/hot-spring/soak-dor.webp?h=4766ec36","columns":4,"frames":12},"haeba":{"src":"img/hot-spring/soak-haeba.webp?h=831d547b","columns":4,"frames":12},"jinuk":{"src":"img/hot-spring/soak-jinuk.webp?h=bbd624aa","columns":4,"frames":12},"namuna":{"src":"img/hot-spring/soak-namuna.webp?h=70193c23","columns":4,"frames":12},"puru":{"src":"img/hot-spring/soak-puru.webp?h=2687de46","columns":4,"frames":12},"soongi":{"src":"img/hot-spring/soak-soongi.webp?h=8a29db7a","columns":4,"frames":12},"yeoul":{"src":"img/hot-spring/soak-yeoul.webp?h=820757a2","columns":4,"frames":12}}},"inn3":{"w":320,"h":256,"doorX":147,"frames":12,"empty":{"day":"img/tent-3-empty-day.webp?h=602269b7","moon":"img/tent-3-empty-moon.webp?h=778a24d2"},"occupied":{"day":"img/tent-3-occupied-day.webp?h=9574598b","moon":"img/tent-3-occupied-moon.webp?h=674c2a0b"}},"inn4":{"w":320,"h":256,"doorX":156,"frames":12,"empty":{"day":"img/tent-4-empty-day.webp?h=e9efc4e7","moon":"img/tent-4-empty-moon.webp?h=a36ee386"},"occupied":{"day":"img/tent-4-occupied-day.webp?h=c2ce36a7","moon":"img/tent-4-occupied-moon.webp?h=af927f2a"}},"inn5":{"w":320,"h":256,"doorX":196,"frames":12,"empty":{"day":"img/tent-5-empty-day.webp?h=f7aedee9","moon":"img/tent-5-empty-moon.webp?h=bea65c9c"},"occupied":{"day":"img/tent-5-occupied-day.webp?h=277249b2","moon":"img/tent-5-occupied-moon.webp?h=4a62c1dc"}},"restaurant":{"w":320,"h":256,"frames":24,"extraSeat":{"day":"img/restaurant/extra-seat-day.webp?h=0540392d","moon":"img/restaurant/extra-seat-moon.webp?h=c2b147ec"},"day":"img/restaurant/level-1-day.webp?h=20b1d32e","portrait":"img/restaurant/level-1.webp?h=80f9badf","moon":"img/restaurant/level-1-moon.webp?h=040162ed","guests":{"bami":{"src":"img/restaurant/dining/bami.webp?h=474ed5ae","columns":1,"frames":24,"moodBottom":76},"beoseo":{"src":"img/restaurant/dining/beoseo.webp?h=ae7d5d66","columns":1,"frames":24,"moodBottom":69},"bosong":{"src":"img/restaurant/dining/bosong.webp?h=8fd9d004","columns":1,"frames":24,"moodBottom":58},"chamusae":{"src":"img/restaurant/dining/chamusae.webp?h=6b6d112e","columns":1,"frames":24,"moodBottom":67},"danhong":{"src":"img/restaurant/dining/danhong.webp?h=2b9c2834","columns":1,"frames":24,"moodBottom":79},"dodoring-2":{"src":"img/restaurant/dining/dodoring-2.webp?h=f21bc4ea","columns":1,"frames":24,"moodBottom":95},"dodoring":{"src":"img/restaurant/dining/dodoring.webp?h=7cf60eee","columns":1,"frames":24,"moodBottom":72},"dor":{"src":"img/restaurant/dining/dor.webp?h=74f8e708","columns":1,"frames":24,"moodBottom":76},"haeba":{"src":"img/restaurant/dining/haeba.webp?h=432ce145","columns":1,"frames":24,"moodBottom":77},"jinuk":{"src":"img/restaurant/dining/jinuk.webp?h=344baf03","columns":1,"frames":24,"moodBottom":48},"namuna":{"src":"img/restaurant/dining/namuna.webp?h=dbcd1fa9","columns":1,"frames":24,"moodBottom":79},"puru":{"src":"img/restaurant/dining/puru.webp?h=6313f3c4","columns":1,"frames":24,"moodBottom":83},"soongi":{"src":"img/restaurant/dining/soongi.webp?h=1d77739d","columns":1,"frames":24,"moodBottom":81},"yeoul":{"src":"img/restaurant/dining/yeoul.webp?h=e39c4e2e","columns":1,"frames":24,"moodBottom":68}}}};
 // ===== WORLD DATA END =====
 // ===== ASSET HASH START =====
 // tools/prep-assets.py 가 만든 값. 손으로 고치지 말고 도구를 다시 돌린다.
-const ASSET_HASH={"img/items/bone.webp":"229e396b","img/items/borders/border-hero.webp":"3420e809","img/items/borders/border-high.webp":"4a7086e0","img/items/borders/border-legend.webp":"a8837052","img/items/borders/border-legendary.webp":"ea04d188","img/items/borders/border-rare.webp":"b83136f1","img/items/borders/border-uncommon.webp":"2fc9b550","img/items/borders/border-unique.webp":"4ed4fb85","img/items/gravel.webp":"be6cafaa","img/items/leaf.webp":"2dc55012","img/items/leather.webp":"83e3d5c2","img/items/pebble.webp":"bb421cfb","img/items/rope.webp":"d5efab0c","img/items/slime-jelly.webp":"b143caac","img/items/twig.webp":"90b243ce","img/guestbook/catalog/anonymous-guest.webp":"5697e2fe","img/guestbook/catalog/bag.webp":"5ce37547","img/guestbook/catalog/chest.webp":"82af622d","img/guestbook/catalog/mushroom-soup.webp":"9d455d96","img/guestbook/catalog/oakleaf-potion.webp":"5baa3213","img/guestbook/catalog/wooden-cookbook.webp":"bd7a9b3b","img/tutorial/bag-items.webp":"c3bcd972","img/tutorial/bathing.webp":"cdc91759","img/tutorial/guest-cards.webp":"0db8839f","img/tutorial/item-sale.webp":"d454b4b7","img/tutorial/merchant-level.webp":"3f2b55f7","img/tutorial/merchant-loot.webp":"37206ff0","img/tutorial/merchant-shelf.webp":"fdba49d0","img/tutorial/merchant-visit.webp":"119f0df1","img/tutorial/return-gift.webp":"7e9337f1","img/tutorial/spring-hours.webp":"d473d2b6","img/tutorial/walking.webp":"78d61a86","img/restaurant/order-tickets/chill.webp":"48a30df4","img/restaurant/order-tickets/coin.webp":"ba502254","img/restaurant/order-tickets/cookbook.webp":"cf108762","img/restaurant/order-tickets/crate.webp":"3e7a6121","img/restaurant/order-tickets/flip.webp":"afcb85ec","img/restaurant/order-tickets/frame.webp":"18f30c34","img/restaurant/order-tickets/header.webp":"9d32e7ee","img/restaurant/order-tickets/lock.webp":"1ac7faff","img/restaurant/order-tickets/panel-wood.webp":"67f85474","img/restaurant/order-tickets/restaurant-lv1.webp":"def92d42","img/restaurant/order-tickets/restaurant-lv2-preview.webp":"98a3a91c","img/restaurant/order-tickets/shelf-frame.webp":"815c8ce7","img/restaurant/order-tickets/shelf-plate.webp":"b5f3e466","img/restaurant/order-tickets/shelf-wood.webp":"819897cb","img/restaurant/order-tickets/slime-pudding.webp":"bc7a50eb","img/restaurant/order-tickets/stir.webp":"98c30fe7","img/restaurant/order-tickets/upgrade.webp":"297a80b2","audio/inn-theme-2.mp3":"3c5fddea","audio/inn-theme-3.mp3":"2f6fef2f","audio/inn-theme-4.mp3":"e2fbff2a","audio/inn-theme-5.mp3":"8a6a6a20","audio/inn-theme.mp3":"ff016350"};
-const BUILD='046d390ef296';
+const ASSET_HASH={"img/items/bat-wing.webp":"ee4920fd","img/items/bone.webp":"229e396b","img/items/borders/border-hero.webp":"3420e809","img/items/borders/border-high.webp":"4a7086e0","img/items/borders/border-legend.webp":"a8837052","img/items/borders/border-legendary.webp":"ea04d188","img/items/borders/border-rare.webp":"b83136f1","img/items/borders/border-uncommon.webp":"2fc9b550","img/items/borders/border-unique.webp":"4ed4fb85","img/items/broken-arrow.webp":"c4513f2e","img/items/gravel.webp":"be6cafaa","img/items/leaf.webp":"2dc55012","img/items/leather.webp":"83e3d5c2","img/items/pebble.webp":"bb421cfb","img/items/rope.webp":"d5efab0c","img/items/slime-jelly.webp":"b143caac","img/items/spider-silk.webp":"05276df5","img/items/twig.webp":"90b243ce","img/items/wild-mushroom.webp":"adb7aefd","img/items/wolf-tooth.webp":"ab453918","img/items/worn-glove.webp":"1db7593b","img/guestbook/catalog/anonymous-guest.webp":"5697e2fe","img/guestbook/catalog/bag.webp":"5ce37547","img/guestbook/catalog/chest.webp":"82af622d","img/guestbook/catalog/mushroom-soup.webp":"9d455d96","img/guestbook/catalog/oakleaf-potion.webp":"5baa3213","img/guestbook/catalog/wooden-cookbook.webp":"bd7a9b3b","img/tutorial/bag-items.webp":"c3bcd972","img/tutorial/bathing.webp":"cdc91759","img/tutorial/guest-cards.webp":"0db8839f","img/tutorial/item-sale.webp":"d454b4b7","img/tutorial/merchant-level.webp":"3f2b55f7","img/tutorial/merchant-loot.webp":"37206ff0","img/tutorial/merchant-shelf.webp":"fdba49d0","img/tutorial/merchant-visit.webp":"119f0df1","img/tutorial/return-gift.webp":"7e9337f1","img/tutorial/spring-hours.webp":"d473d2b6","img/tutorial/walking.webp":"78d61a86","img/restaurant/order-tickets/chill.webp":"48a30df4","img/restaurant/order-tickets/coin.webp":"ba502254","img/restaurant/order-tickets/cookbook.webp":"cf108762","img/restaurant/order-tickets/crate.webp":"3e7a6121","img/restaurant/order-tickets/flip.webp":"afcb85ec","img/restaurant/order-tickets/frame.webp":"18f30c34","img/restaurant/order-tickets/header.webp":"9d32e7ee","img/restaurant/order-tickets/lock.webp":"1ac7faff","img/restaurant/order-tickets/mushroom-pudding.webp":"8dca65e5","img/restaurant/order-tickets/panel-wood.webp":"67f85474","img/restaurant/order-tickets/restaurant-lv1.webp":"def92d42","img/restaurant/order-tickets/restaurant-lv2-preview.webp":"98a3a91c","img/restaurant/order-tickets/shelf-frame.webp":"815c8ce7","img/restaurant/order-tickets/shelf-plate.webp":"b5f3e466","img/restaurant/order-tickets/shelf-wood.webp":"819897cb","img/restaurant/order-tickets/slime-pudding.webp":"bc7a50eb","img/restaurant/order-tickets/stir.webp":"98c30fe7","img/restaurant/order-tickets/upgrade.webp":"297a80b2","audio/inn-theme-2.mp3":"3c5fddea","audio/inn-theme-3.mp3":"2f6fef2f","audio/inn-theme-4.mp3":"e2fbff2a","audio/inn-theme-5.mp3":"8a6a6a20","audio/inn-theme.mp3":"ff016350"};
+const BUILD='53a47c500f8c';
 // ===== ASSET HASH END =====
 // Every picture and font address carries a fingerprint of the file, so a changed file is fetched
 // at once and an unchanged one stays cached. Addresses written in this file are stamped by the tool;
@@ -5909,15 +6032,18 @@ function kitchenChoice(label,action,id,selected){
   return '<button type="button" class="tab"'+kitchenAction(action,id)+' aria-pressed="'+selected+'">'+esc(label)+'</button>';
 }
 function kitchenMenu(){
-  const categories=['전체','고기류','생선류','야채류','간식'];
+  // 레시피가 있는 분류의 버튼만 보인다. 분류가 하나뿐이면 '전체'도 숨기고, 둘 이상이 되면 '전체'가 앞에 붙는다.
+  const kinds=['고기류','생선류','야채류','간식'].filter(c=>RECIPE_CATALOG.some(r=>r.category===c));
+  const categories=kinds.length>1?['전체',...kinds]:kinds;
+  const active=categories.includes(kitchen.category)?kitchen.category:categories[0]||'전체';
   const known=learnedRecipes(state);
-  const menu=known.filter(r=>kitchen.category==='전체'||r.category===kitchen.category);
+  const menu=known.filter(r=>active==='전체'||r.category===active);
   const cards=menu.map(r=>{
     const info=r.materials.map(m=>esc(m.name)).join(' · ');
     const time='조리 '+formatElapsedTime(workDuration(r.ms));
     return '<button class="recipe"'+kitchenAction('recipe',r.id)+'>'+dishPhoto(r)+'<span class="recipe-copy"><span class="tech">'+kitchenArt(r.icon)+esc(r.category)+'</span><strong>'+esc(r.name)+'</strong><small>'+info+'</small><small>'+time+'</small></span><span class="price"><small>판매</small>'+kitchenArt('coin','coin')+'<b>'+r.price+' G</b></span></button>';
   }).join('');
-  return '<div class="recipes-head"><div class="heading-row"><h2>요리 선택</h2><span class="count">'+menu.length+'가지 요리</span>'+kitchenButton('보유 요리','stock','','mobile-stock')+'</div><div class="filters" role="group" aria-label="요리 분류">'+categories.map(c=>kitchenChoice(c,'filter',c,kitchen.category===c)).join('')+'</div></div><div class="scroll recipes">'+(cards||'<p class="empty-menu">'+(known.length?'이 분류에는 요리가 없어요.':'아직 획득한 레시피가 없어요.')+'</p>')+'</div>';
+  return '<div class="recipes-head"><div class="heading-row"><h2>요리 선택</h2><span class="count">'+menu.length+'가지 요리</span>'+kitchenButton('보유 요리','stock','','mobile-stock')+'</div><div class="filters" role="group" aria-label="요리 분류">'+categories.map(c=>kitchenChoice(c,'filter',c,active===c)).join('')+'</div></div><div class="scroll recipes">'+(cards||'<p class="empty-menu">'+(known.length?'이 분류에는 요리가 없어요.':'아직 획득한 레시피가 없어요.')+'</p>')+'</div>';
 }
 function kitchenShelf(){
   const ids=Object.keys(state.preparedDishes),cap=plateCapacity(state);
@@ -6664,7 +6790,6 @@ function guestFieldEntry(g,linkToBook=false){
 }
 function registeredGuests(){return GUESTS.filter(g=>state.discovered.includes(g.id));}
 const compactQuantity=new Intl.NumberFormat('ko-KR',{notation:'compact',maximumSignificantDigits:2});
-const recipeBookOdds=new Intl.NumberFormat('ko-KR',{style:'percent',maximumFractionDigits:2});
 const GRID_GRADE_BORDERS=new Map([
   ['희귀','uncommon'],['레어','rare'],['고급','high'],['영웅','hero'],
   ['전설','legendary'],['유니크','unique'],['레전드','legend']
@@ -6693,23 +6818,27 @@ function openBagItem(button){
   const {name,grade,description}=bagItemInfo(id);
   const item=ITEM_CATALOG.get(id);
   const recipeBook=item?.kind==='recipe-book';
-  let showOdds=recipeBook;
-  /* DEV_ONLY_START */
-  if(id===TUTORIAL_BOOK.id)showOdds=false;
-  /* DEV_ONLY_END */
   const choices=recipeBook?recipeBookChoices(state,item).length:0;
-  const odds=showOdds
-    ?'<span class="bag-book-odds"><small>획득 확률</small><b>개당 '+recipeBookOdds.format(choices?1/choices:0)+'</b></span>':'';
   const status=recipeBook&&!choices?'<span class="bag-book-odds">배울 수 있는 레시피가 없어요.</span>':'';
   const controls=recipeBook
     ?'<div class="bag-book-actions"><button type="button" class="register-button" data-act="close">닫기</button>'
       +'<button type="button" class="register-button primary" data-act="read-recipe-book" data-id="'+esc(id)+'"'+(choices?'':' disabled')+'>사용</button></div>'
     :'<button type="button" class="inn-close" data-act="close" aria-label="닫기">×</button>';
   button.focus({preventScroll:true});
-  openModal('<article class="bag-detail"><div class="bag-detail-art" aria-hidden="true">'+itemIcon(id)+'</div>'
+  openModal('<article class="bag-detail"><div class="bag-detail-art" aria-hidden="true">'+gridGradeFrame(recipeBook?item.grade:grade)+itemIcon(id)+'</div>'
     +'<div class="bag-detail-copy"><div class="bag-detail-heading"><h2 id="bag-item-title">'+esc(name)+'</h2>'
-    +'<span class="bag-detail-grade">['+esc(recipeBook?item.grade:grade||'등급 미정')+']</span></div><p id="bag-item-description">'+esc(description)+odds+status+'</p></div>'
+    +'<span class="bag-detail-grade">['+esc(recipeBook?item.grade:grade||'등급 미정')+']</span></div><p id="bag-item-description">'+esc(description)+status+'</p></div>'
     +controls+'</article>','bag-item-title');
+  $('#layer .sheet').setAttribute('aria-describedby','bag-item-description');
+  $('#layer .bag-detail [data-act="close"]').focus({preventScroll:true});
+}
+// 레시피북을 쓰면 책은 사라지고, 배운 레시피를 알려 주는 창이 뜬다. 레시피는 요리 도감과 식당에서 본다.
+function showLearnedRecipe(recipe){
+  openModal('<article class="bag-detail"><div class="bag-detail-art" aria-hidden="true">'+catalogImage('wooden-cookbook','')+'</div>'
+    +'<div class="bag-detail-copy"><div class="bag-detail-heading"><h2 id="bag-item-title">'+esc(recipe.name)+' 레시피</h2>'
+    +'<span class="bag-detail-grade">['+esc(recipe.grade)+']</span></div>'
+    +'<p id="bag-item-description">새 레시피를 배웠어요. 식당에서 이 요리를 만들 수 있어요.</p></div>'
+    +'<button type="button" class="inn-close" data-act="close" aria-label="닫기">×</button></article>','bag-item-title');
   $('#layer .sheet').setAttribute('aria-describedby','bag-item-description');
   $('#layer .bag-detail [data-act="close"]').focus({preventScroll:true});
 }
@@ -6732,7 +6861,7 @@ const BOOKMARKS=[
   {id:'all',short:'전체',label:'전체 손님',icon:'book',color:'#845545'},
   {id:'forest',short:'네이처',label:'네이처 마을',icon:'leaf',color:'#526746'},
   /* DEV_ONLY_START */
-  {id:'animoeul',short:'애니모을',label:'애니모을',icon:'book',color:'#8a633a',hiddenUntilMet:true}
+  {id:'animoeul',short:'애니모을',label:'애니모을',icon:'paw',color:'#4a5a3a',hiddenUntilMet:true}
   /* DEV_ONLY_END */
 ];
 let guideSection='',book=null;
@@ -6805,7 +6934,7 @@ function viewGuide(){
   const heading=section?bookHeading(section.name+' 도감','guide-home','도감 선택으로 돌아가기'):bookHeading('모량여관 도감');
   if(section){
     const tiles=guideSection==='items'
-      ?[...ITEM_CATALOG.values()].filter(item=>state.guestWorld.discoveredItems.includes(item.id)).map(item=>itemIcon(item.id,item.name)
+      ?[...ITEM_CATALOG.values()].filter(item=>inItemCatalog(item.id)&&state.guestWorld.discoveredItems.includes(item.id)).map(item=>itemIcon(item.id,item.name)
         +gridGradeFrame(bagItemInfo(item.id).grade)+entryCheck('items',item.id,item.name+' 확인'))
       :learnedRecipes(state).map(item=>'<img src="'+esc(item.art)+'" alt="'+esc(item.name)+'" draggable="false">'
         +gridGradeFrame(item.grade)+entryCheck('recipes',item.id,item.name+' 확인'));
@@ -6874,11 +7003,13 @@ function itemIcon(id,alt=''){
   if(ITEM_CATALOG.has(id)&&Object.hasOwn(ASSET_HASH,path))return '<img src="'+asset(path)+'" alt="'+esc(alt)+'" draggable="false">';
   return Object.hasOwn(ICO,id)?ICO[id]:ICO.item;
 }
-function rewardLabel(text,itemId){
+// 작은 글씨 줄에서는 테두리 대신 희귀 이상 아이템의 글자 색을 등급 색으로 바꾼다(가방·도감 칸은 테두리).
+function rewardLabel(text,itemId,grade=''){
   const label=esc(text);
   if(!itemId)return label;
+  const tint=itemId!=='gold'&&GRID_GRADE_BORDERS.has(grade)?' data-grade="'+grade+'"':'';
   return '<span class="book-reward"><span class="book-reward-icon" aria-hidden="true">'+itemIcon(itemId)+'</span>'
-    +'<span class="book-reward-label">'+label+'</span></span>';
+    +'<span class="book-reward-label"'+tint+'>'+label+'</span></span>';
 }
 function bookGuestNotes(guest){
   const journal=state.guestJournals[guest.id];
@@ -6896,13 +7027,13 @@ function bookGuestNotes(guest){
   const records=journal.recent.map(trip=>formatTripReport(trip,rewardLabel,(place,result)=>
     '<li><strong>'+place+'</strong><small>'+formatTripTime(trip.durationMs)+'</small>'
     +(result?'<span class="book-trip-result">'+result+'</span>':'')
-    +(trip.gift?'<span class="book-trip-gift">받은 선물 · '+rewardLabel(itemName(trip.gift,trip.itemNames?.[trip.gift]||state.guestWorld.itemNames[trip.gift]),trip.gift)+' 1개</span>':'')+'</li>'));
+    +(trip.gift?'<span class="book-trip-gift">받은 선물 · '+rewardLabel(itemName(trip.gift,trip.itemNames?.[trip.gift]||state.guestWorld.itemNames[trip.gift]),trip.gift,trip.itemGrades?.[trip.gift])+' 1개</span>':'')+'</li>'));
   return tastes+'<section class="book-travel"><h3>최근 행적지</h3>'+(records.length?'<ol>'+records.join('')+'</ol>':'<p>?</p>')+'</section>';
 }
 function eventDetails(event){
   if(!event)return '';
   const companion=GUESTS.find(g=>g.id===event.companion);
-  return [event.item?rewardLabel(itemName(event.item.id,event.item.name),event.item.id)+' '+(event.item.amount??1)+'개':null,
+  return [event.item?rewardLabel(itemName(event.item.id,event.item.name),event.item.id,event.item.grade)+' '+(event.item.amount??1)+'개':null,
     companion?esc(companion.name)+' 동행':null,event.staffRequest?'직원 지원':null].filter(Boolean).join(' · ');
 }
 function relicName(guest){return guest.relic?.name||guest.name+'의 유물';}
@@ -7385,7 +7516,7 @@ function showAffinityNotice(notice=nextAffinityNotice(state)){
   openGuestNotice('친밀도가 올랐어요!',profile+'<div class="field-affinity" role="img" aria-label="친밀도 '+hearts+' / '+MAX_AFFINITY+'">'
     +ratingIcons('affinity-heart',hearts,MAX_AFFINITY)+'</div><p class="visit-count">'+(notice.afterVisit+1)+'번째 방문</p></div><div class="milestone-benefits">'
     +AFFINITY_BENEFITS[hearts].map(line=>'<p class="milestone-reward">'+line+'</p>').join('')
-    +(gift?'<p class="milestone-scene">받은 선물 · '+rewardLabel(gift.name,gift.id)+' 1개</p>':'')+'</div></div>');
+    +(gift?'<p class="milestone-scene">받은 선물 · '+rewardLabel(gift.name,gift.id,gift.grade)+' 1개</p>':'')+'</div></div>');
 }
 function showDodoringLetter(){
   const layer=$('#layer');
@@ -8105,8 +8236,7 @@ document.addEventListener('click',function(e){
      const recipe=readRecipeBook(id);
      if(!recipe)break;
      save(lastTick);closeModal();render();
-     const recipeButton=$('[data-group="bag"][data-id="'+CSS.escape(recipe.recipeItem)+'"]');
-     if(recipeButton)openBagItem(recipeButton);
+     showLearnedRecipe(recipe);
      break;}
    case 'book-open':openGuestbook(id);break;
    case 'book-section':if(book&&(id==='notes'||id==='bonds')){book.section=id;drawBook(0,true);}break;
