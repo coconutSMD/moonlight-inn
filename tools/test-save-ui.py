@@ -166,6 +166,13 @@ def check(browser, public, *, locks=True):
 
     page = ctx.new_page()
     page.goto(public)
+    ledger = page.get_by_role("dialog", name="모량여관 숙박부")
+    expect(ledger).to_be_visible()
+    expect(page.locator("#opening")).to_be_hidden()
+    page.keyboard.press("Escape")
+    expect(ledger).to_be_visible()
+    ledger.get_by_role("textbox", name="주인장").fill("솔잎")
+    ledger.get_by_role("button", name="서명하기").click()
     expect(page.get_by_role("region", name="도도링과의 첫 만남")).to_be_visible()
     page.goto(dev)
     expect(page.locator(".village-board")).to_have_attribute("data-stage", "building")

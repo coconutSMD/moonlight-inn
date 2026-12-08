@@ -1344,7 +1344,7 @@ body.page #view.reading{
 .book-sections button{--dot-size:9px;--dot-top:3px;--dot-right:1px}
 .news-button{--dot-size:10px;--dot-top:1px;--dot-right:0}
 #event-dock{position:fixed;z-index:3;top:72px;right:max(8px,env(safe-area-inset-right));display:flex;flex-direction:column;gap:6px}
-body.page #event-dock{display:none}
+#event-dock[hidden],body.page #event-dock{display:none}
 .dock-button{
   --dot-size:11px;--dot-top:1px;--dot-right:1px;position:relative;display:flex;align-items:center;gap:5px;
   min-height:44px;padding:2px 10px 2px 5px;border:1px solid #a8814f;border-radius:3px;
@@ -3016,13 +3016,16 @@ function recordAwayReceipt(changes,elapsedMs){
   return true;
 }
 // Away time held back by a guest scene. It is simulated once the scene ends.
-// The innkeeper signs the ledger once, after Dodoring's tutorial.
+// Ask once, after the first tutorial or when returning to an unsigned save.
 const INNKEEPER_MAX=10;
 function innkeeperName(text){
-  const name=String(text??'').normalize('NFC').replace(/\s+/g,' ').replace(/[\p{C}]/gu,'').trim();
+  if(typeof text!=='string')return '';
+  const name=text.normalize('NFC').replace(/\s+/g,' ').replace(/[\p{C}]/gu,'').trim();
   return [...name].slice(0,INNKEEPER_MAX).join('').trim();
 }
-function needsInnkeeper(s){return !s.innkeeper&&!s.openingCue&&s.guestWorld.introduced.includes('dodoring');}
+function needsInnkeeper(s,returningToSave=false){
+  return !s.innkeeper&&(returningToSave||(!s.openingCue&&s.guestWorld.introduced.includes('dodoring')));
+}
 // ===== 출석 이벤트 =====
 // 한국 시간 0시에 하루가 바뀐다. 달력은 7일 한 바퀴이고 처음 출석한 날이 1일차다. 빠진 날은 빈 칸으로 남고 다시 받을 수 없다.
 // 출석하면 보상 하나를 뽑는다. ‘좋은 보상’이 나올 확률은 연속으로 출석할수록 오르고(ATTENDANCE_GOOD_CHANCES),
@@ -4835,6 +4838,7 @@ const storageKey=location.pathname.startsWith('/moonlight-inn/dev/')?'dev:'+KEY:
 const sessionKey=storageKey+':active-window';
 const windowId=Array.from(crypto.getRandomValues(new Uint32Array(4))).join('-');
 let sharedStorage=true,ownsSession=false,sessionPending=false,sessionParked=false,releaseSession=null;
+let returningToSave=false;
 function activeWindow(){
   try{return localStorage.getItem(sessionKey);}catch{return null;}
 }
@@ -4965,7 +4969,7 @@ const WORLD={"phases":{"dawn":{"bg":"img/sky/dawn/bg.webp?h=bd87ecd8","top":"#10
 // ===== ASSET HASH START =====
 // tools/prep-assets.py 가 만든 값. 손으로 고치지 말고 도구를 다시 돌린다.
 const ASSET_HASH={"img/items/bone.webp":"229e396b","img/items/borders/border-hero.webp":"3420e809","img/items/borders/border-high.webp":"4a7086e0","img/items/borders/border-legend.webp":"a8837052","img/items/borders/border-legendary.webp":"ea04d188","img/items/borders/border-rare.webp":"b83136f1","img/items/borders/border-uncommon.webp":"2fc9b550","img/items/borders/border-unique.webp":"4ed4fb85","img/items/gravel.webp":"be6cafaa","img/items/leaf.webp":"2dc55012","img/items/leather.webp":"83e3d5c2","img/items/pebble.webp":"bb421cfb","img/items/rope.webp":"d5efab0c","img/items/slime-jelly.webp":"b143caac","img/items/twig.webp":"90b243ce","img/guestbook/catalog/anonymous-guest.webp":"5697e2fe","img/guestbook/catalog/bag.webp":"5ce37547","img/guestbook/catalog/chest.webp":"82af622d","img/guestbook/catalog/mushroom-soup.webp":"9d455d96","img/guestbook/catalog/oakleaf-potion.webp":"5baa3213","img/guestbook/catalog/wooden-cookbook.webp":"bd7a9b3b","img/tutorial/bag-items.webp":"c3bcd972","img/tutorial/bathing.webp":"cdc91759","img/tutorial/guest-cards.webp":"0db8839f","img/tutorial/item-sale.webp":"d454b4b7","img/tutorial/merchant-level.webp":"3f2b55f7","img/tutorial/merchant-loot.webp":"37206ff0","img/tutorial/merchant-shelf.webp":"fdba49d0","img/tutorial/merchant-visit.webp":"119f0df1","img/tutorial/return-gift.webp":"7e9337f1","img/tutorial/spring-hours.webp":"d473d2b6","img/tutorial/walking.webp":"78d61a86","img/restaurant/order-tickets/chill.webp":"48a30df4","img/restaurant/order-tickets/coin.webp":"ba502254","img/restaurant/order-tickets/cookbook.webp":"cf108762","img/restaurant/order-tickets/crate.webp":"3e7a6121","img/restaurant/order-tickets/flip.webp":"afcb85ec","img/restaurant/order-tickets/frame.webp":"18f30c34","img/restaurant/order-tickets/header.webp":"9d32e7ee","img/restaurant/order-tickets/lock.webp":"1ac7faff","img/restaurant/order-tickets/panel-wood.webp":"67f85474","img/restaurant/order-tickets/restaurant-lv1.webp":"def92d42","img/restaurant/order-tickets/restaurant-lv2-preview.webp":"98a3a91c","img/restaurant/order-tickets/shelf-frame.webp":"815c8ce7","img/restaurant/order-tickets/shelf-plate.webp":"b5f3e466","img/restaurant/order-tickets/shelf-wood.webp":"819897cb","img/restaurant/order-tickets/slime-pudding.webp":"bc7a50eb","img/restaurant/order-tickets/stir.webp":"98c30fe7","img/restaurant/order-tickets/upgrade.webp":"297a80b2","audio/inn-theme-2.mp3":"3c5fddea","audio/inn-theme-3.mp3":"2f6fef2f","audio/inn-theme-4.mp3":"e2fbff2a","audio/inn-theme-5.mp3":"8a6a6a20","audio/inn-theme.mp3":"ff016350"};
-const BUILD='72dc2df20a5c';
+const BUILD='abb3c977fa4e';
 // ===== ASSET HASH END =====
 // Every picture and font address carries a fingerprint of the file, so a changed file is fetched
 // at once and an unchanged one stays cached. Addresses written in this file are stamped by the tool;
@@ -7102,6 +7106,7 @@ function openSystemDialog(title,body='',actions='<button class="register-button"
 }
 function closeModal(acknowledge=false){
   const l=$('#layer'),wasBoard=l.classList.contains('village-dialog')||Boolean(l.querySelector('#board-build-title'));
+  if(l.querySelector('[data-innkeeper]')&&!state.innkeeper)return;
   if(acknowledge&&l.querySelector('.guestbook-lesson'))return;
   if(acknowledge&&releaseNoticePending&&l.querySelector('#release-notice-copy')){
     if(!ownsSession)return;
@@ -7367,13 +7372,15 @@ function showDodoringLetter(){
   button.textContent='편지 접기';button.focus({preventScroll:true});
 }
 function showInnkeeperSign(){
+  const instruction=returningToSave?'이어서 하려면 서명해 주세요. ':'';
   openModal('<form class="innkeeper-sign" data-innkeeper tabindex="-1" novalidate><h2 id="innkeeper-title">모량여관 숙박부</h2>'
     +'<label class="innkeeper-line"><span>주인장</span><input name="innkeeper" maxlength="'+INNKEEPER_MAX+'" placeholder="별명 ('+INNKEEPER_MAX+'글자까지)"'
     +' autocomplete="nickname" autocapitalize="off" spellcheck="false" enterkeyhint="done"></label>'
-    +'<p class="innkeeper-note">별명은 한 번 서명하면 바꿀 수 없어요.</p>'
+    +'<p class="innkeeper-note" id="innkeeper-note">'+instruction+'별명은 한 번 서명하면 바꿀 수 없어요.</p>'
     +'<div class="innkeeper-actions"><button type="submit" class="register-button primary" disabled>서명하기</button></div></form>','innkeeper-title');
   const layer=$('#layer'),form=layer.querySelector('[data-innkeeper]'),input=form.querySelector('input'),button=form.querySelector('button');
   layer.classList.add('innkeeper-dialog');
+  layer.querySelector('.sheet').setAttribute('aria-describedby','innkeeper-note');
   // The ledger stays open until it is signed.
   layer.querySelector('.back').removeAttribute('data-act');
   input.addEventListener('input',()=>{button.disabled=!innkeeperName(input.value);});
@@ -7381,8 +7388,13 @@ function showInnkeeperSign(){
     e.preventDefault();
     const name=innkeeperName(input.value);
     if(!name||!ownsSession||state.innkeeper)return;
-    state.innkeeper=name;save(lastTick,true);
+    state.innkeeper=name;
+    lastTick=Date.now();
+    const resumedBacklog=resumeAwayBacklog();
+    save(lastTick,true);
+    if(resumedBacklog){render();placeCamera(false);}
     closeModal(true);
+    syncEventDock();
   });
   // A touch keyboard waits for the player's tap instead of covering the ledger at once.
   (inputMode.input==='pointer'?form:input).focus({preventScroll:true});
@@ -7491,7 +7503,7 @@ function claimAttendanceClick(){
 function syncEventDock(){
   const dock=$('#event-dock');
   if(!dock)return;
-  const show=Boolean(state.innkeeper)&&!openingGuest;
+  const show=Boolean(state.innkeeper)&&!state.openingCue&&!openingGuest;
   dock.hidden=!show;
   if(!show)return;
   // 강담 방문 시간표가 떠 있으면 그 아래로 내려 겹치지 않게 한다.
@@ -7550,6 +7562,10 @@ function awayModal(a){
 function presentGameEvents(celebrateInn=false){
   if(openingGuest||sessionParked||document.hidden||guideTarget)return;
   const layer=$('#layer');
+  if(needsInnkeeper(state,returningToSave)){
+    if(layer.hidden)showInnkeeperSign();
+    return;
+  }
   if(releaseNoticePending){
     if(layer.hidden){
       openSystemDialog('게임이 v'+GAME_VERSION+' 버전으로 <span>업데이트 되었습니다!</span>',
@@ -7570,14 +7586,10 @@ function presentGameEvents(celebrateInn=false){
     return;
   }
   if(!layer.hidden)return;
-  if(guestbookGuideDue()&&!state.openingCue){
-    if(needsInnkeeper(state))showInnkeeperSign();
-    else showGuestbookGuide();
-  }
+  if(guestbookGuideDue()&&!state.openingCue)showGuestbookGuide();
   else if(Object.hasOwn(LESSON_GUIDES.merchantGuide.pages,state.guestWorld.merchantGuide))drawLessonGuide('merchantGuide');
   else if(state.newGuestNotice)showNewGuestNotice();
   else if(state.openingCue||activeDebut(state))beginOpening(celebrateInn);
-  else if(needsInnkeeper(state))showInnkeeperSign();
   else if(state.dodoringEvolutionCue){
     const notice=nextAffinityNotice(state);
     if(notice)showAffinityNotice(notice);
@@ -7927,7 +7939,7 @@ function tick(fromBackground=false){
   if(!state||!ownsSession)return;
   const now=Date.now(),dt=now-lastTick;lastTick=now;
   // 주인장이 숙박부에 서명하기 전에는 게임 시간이 흐르지 않는다.
-  if(needsInnkeeper(state)){presentGameEvents();return;}
+  if(needsInnkeeper(state,returningToSave)){presentGameEvents();return;}
   const innBefore=state.inn,springBefore=state.hotSpringLevel,noticeCount=state.buildNotices.length,receipt=state.awayReceipt;
   const cookingBefore=state.cookingEnd;
   const debutBefore=activeDebut(state);
@@ -7949,7 +7961,10 @@ function tick(fromBackground=false){
   if(state.inn!==innBefore||state.hotSpringLevel!==springBefore)placeCamera(true);
   presentGameEvents();
 }
-function resetGame(){clearWorldGuests();state=newState();ensureParties();save();closeModal();tab='inn';render();beginOpening();}
+function resetGame(){
+  returningToSave=false;
+  clearWorldGuests();state=newState();ensureParties();save();closeModal();tab='inn';render();beginOpening();
+}
 
 // Backup code fields keep native text selection and copy/paste.
 for(const type of ['selectstart','dragstart','contextmenu','dblclick']){
@@ -8620,12 +8635,15 @@ function openingInput(e){
   if(cue.id==='scenery'||cue.text){e.preventDefault();nextOpeningCue();}
 }
 
-function resumeSavedGame(){
+function resumeSavedGame(savedGame=true){
+  returningToSave=savedGame;
   lastTick=Date.now();
   const away=Math.max(0,lastTick-state.lastSeen);
-  if(away>0&&!needsInnkeeper(state))settleAwayTime(advance(away,true,undefined,lastTick),away,away>30000);
-  // A scene that ended in an earlier session leaves nothing to wait for.
-  resumeAwayBacklog();
+  if(!needsInnkeeper(state,returningToSave)){
+    if(away>0)settleAwayTime(advance(away,true,undefined,lastTick),away,away>30000);
+    // A scene that ended in an earlier session leaves nothing to wait for.
+    resumeAwayBacklog();
+  }
   save(lastTick);
   render();placeCamera(false);
   presentGameEvents();
@@ -8646,7 +8664,7 @@ function start(){
   $('#tabs').innerHTML=TABS.map(([id],column)=>
     '<button type="button" data-tab="'+id+'" style="--menu-x:'+column*25+'%"></button>'
   ).join('');
-  buildWorld();resumeSavedGame();
+  buildWorld();resumeSavedGame(Boolean(s));
   updateDyn();
   setInterval(tick,1000);
   setInterval(gust,GUST_EVERY);
