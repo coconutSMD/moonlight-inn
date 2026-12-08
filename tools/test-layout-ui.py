@@ -928,7 +928,7 @@ def check_first_item(browser, url):
     stack.press("Enter")
     detail = page.get_by_role("dialog", name="나뭇가지")
     expect(detail.locator(".bag-detail-grade")).to_have_text("[일반]")
-    expect(detail).to_have_accessible_description("여관 입구부터 모험지 곳곳에 떨어져있는 나뭇가지이다. 어딘가 많이 쓰일 것 같다.")
+    expect(detail).to_have_accessible_description("여관 입구부터 모험지 곳곳에 떨어져 있는 나뭇가지이다. 어딘가 많이 쓰일 것 같다.")
     expect(detail.get_by_role("button", name="닫기")).to_be_focused()
     page.keyboard.press("Escape")
     expect(stack).to_be_focused()

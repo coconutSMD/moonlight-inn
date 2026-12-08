@@ -353,7 +353,9 @@ def prepare_guestbook(art, check_only):
     write_dev_images(images, set_portraits)
 
 def prepare_item_icons(art, check_only):
-    for name in ('twig', 'pebble', 'leaf', 'leather', 'bone', 'gravel', 'rope', 'slime-jelly'):
+    # 마지막 여섯 개는 E등급 재료로, 얻을 수 있는 모험이 생길 때까지 개발판에서도 쓰지 않는다(그림만 준비).
+    for name in ('twig', 'pebble', 'leaf', 'leather', 'bone', 'gravel', 'rope', 'slime-jelly',
+                 'wolf-tooth', 'bat-wing', 'spider-silk', 'broken-arrow', 'worn-glove', 'wild-mushroom'):
         source = Path(art) / 'items' / f'{name}.png'
         with Image.open(source) as icon:
             if icon.size != (128, 128) or icon.mode != 'RGBA' or icon.getchannel('A').getextrema() != (0, 255):
