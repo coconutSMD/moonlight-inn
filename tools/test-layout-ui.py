@@ -277,7 +277,12 @@ def check(browser, url):
     expect(dialog.get_by_role("button", name="게시판으로 돌아가기")).to_have_count(0)
     paper = dialog.get_by_role("region", name="업데이트 내역")
     version = page.locator("#app-version").inner_text()
-    expect(paper.get_by_role("heading").first).to_have_text(re.compile(r"^" + re.escape(version) + r" · .+"))
+    latest = paper.locator("article").first
+    expect(latest.get_by_role("heading", level=3)).to_have_text(
+        re.compile(r"^" + re.escape(version) + r" / \d{4}\.\d{2}\.\d{2} / \d{2}:\d{2}$"))
+    danhong_news = paper.locator("article").filter(has_text="여관 4레벨부터 F등급 손님 단홍이")
+    expect(danhong_news.get_by_role("heading", level=4)).to_have_text(
+        ["<새로운 손님이 왔습니다!>", "<아이템 등급 표시>"])
     expect(paper.get_by_role("heading", name="v1.5 · 객실 현황과 도감 정리", exact=True)).to_have_count(1)
     expect(paper.get_by_role("heading", name="v1.4 · 재단사 보송과 손님 도감 안내", exact=True)).to_have_count(1)
     expect(paper.get_by_role("heading", name="v1.3 · 온천과 공사 팻말 위치 조정", exact=True)).to_have_count(1)
@@ -381,7 +386,7 @@ def check(browser, url):
     owned = page.get_by_title("도도링의 유물 · 2성")
     expect(owned.locator(".relic-art img")).to_be_visible()
     expect(owned.get_by_role("img", name="유물 2성")).to_have_text("★★☆")
-    undiscovered = ["바미", "해바", "푸루", "도르", "나무나", "지눅", "보송", "여울", "버서", "차무새"]
+    undiscovered = ["바미", "해바", "푸루", "도르", "나무나", "지눅", "보송", "여울", "버서", "차무새", "단홍"]
     expect(page.locator(".relic-unfound")).to_have_text(["?"] * len(undiscovered))
     assert all(name not in page.locator(".relic-collection").inner_html() for name in undiscovered)
     page.reload()
@@ -1217,7 +1222,7 @@ def check_spring_upgrade(browser, url, captures=None):
         page.goto(game_url + "manifest.webmanifest")
         page.evaluate("""([key, inn, gold]) => {
             const ids=['dodoring','bami','haeba','puru','dor','namuna','jinuk'], m=60000;
-            if(inn>=4)ids.push('bosong','yeoul','beoseo');
+            if(inn>=4)ids.push('bosong','yeoul','beoseo','danhong');
             const trip={id:'observe-ants',name:'개미 관찰하기',rarity:'일반',durationMs:15*m,leftMs:0,xp:150,items:{}};
             localStorage.setItem(key, JSON.stringify({v:1,season:1,heroes:{},parties:[],innkeeper:'솔잎',inn,gold,hotSpringLevel:1,
                 boardBuilt:true,openingCue:'',dodoringLetter:'read',discovered:ids,seen:{바미:3,지눅:2},nextGuest:88*m,
