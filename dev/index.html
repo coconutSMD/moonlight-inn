@@ -1276,9 +1276,17 @@ body.page #view.reading{
 }
 .catalog-slot[aria-hidden="true"]{background:var(--book-grain),linear-gradient(140deg,#e9d9b6,#f6e8ca)}
 .catalog-slot img{display:block;width:96%;aspect-ratio:1;object-fit:contain;image-rendering:pixelated}
-.bag-stack{position:absolute;inset:2px;container-type:inline-size;color:#4b341f;text-align:center}
-.bag-stack .book-reward{display:grid;grid-template-rows:minmax(0,1fr) clamp(12px,23cqi,20px);justify-items:center;gap:0;width:100%;height:100%}
+.catalog-slot:has(>.grade-frame){container-type:inline-size}
+.catalog-slot:has(>.grade-frame)>img{width:84%}
+.grade-frame{
+  position:absolute;inset:0;pointer-events:none;image-rendering:pixelated;
+  border:0 solid transparent;border-image-slice:23;border-image-width:clamp(6px,17cqi,24px);
+}
+.bag-stack .grade-frame{bottom:var(--bag-caption-height)}
+.bag-stack{position:absolute;inset:2px;container-type:inline-size;color:#4b341f;text-align:center;--bag-caption-height:clamp(12px,23cqi,20px)}
+.bag-stack .book-reward{display:grid;grid-template-rows:minmax(0,1fr) var(--bag-caption-height);justify-items:center;gap:0;width:100%;height:100%}
 .bag-stack .book-reward-icon{width:80%;height:100%;margin:0;transform:translateX(-4%)}
+.bag-stack:has(.grade-frame) .book-reward-icon{height:86%;align-self:center}
 .bag-stack .book-reward-label{width:100%;max-width:100%;align-self:stretch;align-content:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
   border-top:1px solid #bc9b6566;background:linear-gradient(#d8bc8926,#d6b47c55);font:650 clamp(10px,17cqi,14px)/1.1 var(--book-ui)}
 .bag-count{
@@ -1288,8 +1296,9 @@ body.page #view.reading{
   font:700 clamp(10px,16cqi,14px)/1.1 var(--book-ui);font-variant-numeric:tabular-nums;white-space:nowrap;
 }
 .bag-count::before{content:'×' / '';font:700 .8em/1 Georgia,serif;color:#51351c}
+.grade-frame+.bag-count{right:3px;top:3px}
 @container(max-width:54px){
-  .bag-stack .book-reward{grid-template-rows:minmax(0,1fr) 11px}
+  .bag-stack .book-reward,.bag-stack .grade-frame{--bag-caption-height:11px}
   .bag-stack .book-reward-icon{justify-self:start;width:82%;transform:translate(-2%,-4%)}
   .bag-count{padding:0 2px;gap:0;font-size:10px;border-radius:3px 1px}
   .bag-count::before{display:none}
@@ -4628,8 +4637,8 @@ const WORLD={"phases":{"dawn":{"bg":"img/sky/dawn/bg.webp?h=bd87ecd8","top":"#10
 // ===== WORLD DATA END =====
 // ===== ASSET HASH START =====
 // tools/prep-assets.py 가 만든 값. 손으로 고치지 말고 도구를 다시 돌린다.
-const ASSET_HASH={"img/items/bone.webp":"229e396b","img/items/gravel.webp":"be6cafaa","img/items/leaf.webp":"2dc55012","img/items/leather.webp":"83e3d5c2","img/items/pebble.webp":"bb421cfb","img/items/rope.webp":"d5efab0c","img/items/slime-jelly.webp":"b143caac","img/items/twig.webp":"90b243ce","img/guestbook/catalog/anonymous-guest.webp":"5697e2fe","img/guestbook/catalog/bag.webp":"5ce37547","img/guestbook/catalog/chest.webp":"82af622d","img/guestbook/catalog/mushroom-soup.webp":"9d455d96","img/guestbook/catalog/oakleaf-potion.webp":"5baa3213","img/guestbook/catalog/wooden-cookbook.webp":"bd7a9b3b","img/tutorial/bag-items.webp":"c3bcd972","img/tutorial/bathing.webp":"cdc91759","img/tutorial/guest-cards.webp":"0db8839f","img/tutorial/item-sale.webp":"d454b4b7","img/tutorial/merchant-level.webp":"3f2b55f7","img/tutorial/merchant-loot.webp":"37206ff0","img/tutorial/merchant-shelf.webp":"fdba49d0","img/tutorial/merchant-visit.webp":"119f0df1","img/tutorial/return-gift.webp":"7e9337f1","img/tutorial/spring-hours.webp":"d473d2b6","img/tutorial/walking.webp":"78d61a86","img/restaurant/order-tickets/chill.webp":"48a30df4","img/restaurant/order-tickets/coin.webp":"ba502254","img/restaurant/order-tickets/cookbook.webp":"cf108762","img/restaurant/order-tickets/crate.webp":"3e7a6121","img/restaurant/order-tickets/flip.webp":"afcb85ec","img/restaurant/order-tickets/frame.webp":"18f30c34","img/restaurant/order-tickets/header.webp":"9d32e7ee","img/restaurant/order-tickets/lock.webp":"1ac7faff","img/restaurant/order-tickets/panel-wood.webp":"67f85474","img/restaurant/order-tickets/restaurant-lv1.webp":"def92d42","img/restaurant/order-tickets/restaurant-lv2-preview.webp":"98a3a91c","img/restaurant/order-tickets/shelf-frame.webp":"815c8ce7","img/restaurant/order-tickets/shelf-plate.webp":"b5f3e466","img/restaurant/order-tickets/shelf-wood.webp":"819897cb","img/restaurant/order-tickets/slime-pudding.webp":"bc7a50eb","img/restaurant/order-tickets/stir.webp":"98c30fe7","img/restaurant/order-tickets/upgrade.webp":"297a80b2"};
-const BUILD='db926eb54441';
+const ASSET_HASH={"img/items/bone.webp":"229e396b","img/items/borders/border-hero.webp":"3420e809","img/items/borders/border-high.webp":"4a7086e0","img/items/borders/border-legend.webp":"a8837052","img/items/borders/border-legendary.webp":"ea04d188","img/items/borders/border-rare.webp":"b83136f1","img/items/borders/border-uncommon.webp":"2fc9b550","img/items/borders/border-unique.webp":"4ed4fb85","img/items/gravel.webp":"be6cafaa","img/items/leaf.webp":"2dc55012","img/items/leather.webp":"83e3d5c2","img/items/pebble.webp":"bb421cfb","img/items/rope.webp":"d5efab0c","img/items/slime-jelly.webp":"b143caac","img/items/twig.webp":"90b243ce","img/guestbook/catalog/anonymous-guest.webp":"5697e2fe","img/guestbook/catalog/bag.webp":"5ce37547","img/guestbook/catalog/chest.webp":"82af622d","img/guestbook/catalog/mushroom-soup.webp":"9d455d96","img/guestbook/catalog/oakleaf-potion.webp":"5baa3213","img/guestbook/catalog/wooden-cookbook.webp":"bd7a9b3b","img/tutorial/bag-items.webp":"c3bcd972","img/tutorial/bathing.webp":"cdc91759","img/tutorial/guest-cards.webp":"0db8839f","img/tutorial/item-sale.webp":"d454b4b7","img/tutorial/merchant-level.webp":"3f2b55f7","img/tutorial/merchant-loot.webp":"37206ff0","img/tutorial/merchant-shelf.webp":"fdba49d0","img/tutorial/merchant-visit.webp":"119f0df1","img/tutorial/return-gift.webp":"7e9337f1","img/tutorial/spring-hours.webp":"d473d2b6","img/tutorial/walking.webp":"78d61a86","img/restaurant/order-tickets/chill.webp":"48a30df4","img/restaurant/order-tickets/coin.webp":"ba502254","img/restaurant/order-tickets/cookbook.webp":"cf108762","img/restaurant/order-tickets/crate.webp":"3e7a6121","img/restaurant/order-tickets/flip.webp":"afcb85ec","img/restaurant/order-tickets/frame.webp":"18f30c34","img/restaurant/order-tickets/header.webp":"9d32e7ee","img/restaurant/order-tickets/lock.webp":"1ac7faff","img/restaurant/order-tickets/panel-wood.webp":"67f85474","img/restaurant/order-tickets/restaurant-lv1.webp":"def92d42","img/restaurant/order-tickets/restaurant-lv2-preview.webp":"98a3a91c","img/restaurant/order-tickets/shelf-frame.webp":"815c8ce7","img/restaurant/order-tickets/shelf-plate.webp":"b5f3e466","img/restaurant/order-tickets/shelf-wood.webp":"819897cb","img/restaurant/order-tickets/slime-pudding.webp":"bc7a50eb","img/restaurant/order-tickets/stir.webp":"98c30fe7","img/restaurant/order-tickets/upgrade.webp":"297a80b2"};
+const BUILD='a44eb8a0ef2a';
 // ===== ASSET HASH END =====
 // Every picture and font address carries a fingerprint of the file, so a changed file is fetched
 // at once and an unchanged one stays cached. Addresses written in this file are stamped by the tool;
@@ -5939,6 +5948,16 @@ function guestFieldEntry(g,linkToBook=false){
 function registeredGuests(){return GUESTS.filter(g=>state.discovered.includes(g.id));}
 const compactQuantity=new Intl.NumberFormat('ko-KR',{notation:'compact',maximumSignificantDigits:2});
 const recipeBookOdds=new Intl.NumberFormat('ko-KR',{style:'percent',maximumFractionDigits:2});
+const GRID_GRADE_BORDERS=new Map([
+  ['희귀','uncommon'],['레어','rare'],['고급','high'],['영웅','hero'],
+  ['전설','legendary'],['유니크','unique'],['레전드','legend']
+]);
+function gridGradeFrame(grade){
+  const border=GRID_GRADE_BORDERS.get(grade);
+  if(!border)return '';
+  return '<span class="grade-frame" role="img" aria-label="'+grade+' 등급" style="border-image-source:url('
+    +asset('img/items/borders/border-'+border+'.webp')+')"></span>';
+}
 function entryCheck(group,id,label){
   const attrs=unreadAttrs(group,id);
   if(!attrs&&group!=='bag')return '';
@@ -5981,7 +6000,7 @@ function viewBag(){
   const tiles=Object.entries(state.guestWorld.items).filter(([,count])=>count>0).map(([id,count])=>{
     const {name,grade}=bagItemInfo(id),amount=count.toLocaleString('ko-KR');
     const quantity=count<10000?amount+'<span class="book-sr">개</span>':'<span aria-hidden="true">'+compactQuantity.format(count)+'</span><span class="book-sr">'+amount+'개</span>';
-    return '<div class="bag-stack" title="'+esc(name+(grade?' ('+grade+')':'')+' '+amount+'개')+'">'+rewardLabel(name,id)
+    return '<div class="bag-stack" title="'+esc(name+(grade?' ('+grade+')':'')+' '+amount+'개')+'">'+rewardLabel(name,id)+gridGradeFrame(grade)
       +'<b class="bag-count'+(count>=1000?' long':'')+'">'+quantity+'</b></div>'+entryCheck('bag',id,name+' '+amount+'개');
   });
   return catalogBoard(bookHeading('가방'),tiles.length?'가방 속 아이템':'가방이 비어 있어요.',tiles,'bag-board');
@@ -6070,8 +6089,10 @@ function viewGuide(){
   const heading=section?bookHeading(section.name+' 도감','guide-home','도감 선택으로 돌아가기'):bookHeading('모량여관 도감');
   if(section){
     const tiles=guideSection==='items'
-      ?[...ITEM_CATALOG.values()].filter(item=>state.guestWorld.discoveredItems.includes(item.id)).map(item=>itemIcon(item.id,item.name)+entryCheck('items',item.id,item.name+' 확인'))
-      :learnedRecipes(state).map(item=>'<img src="'+esc(item.art)+'" alt="'+esc(item.name)+'" draggable="false">'+entryCheck('recipes',item.id,item.name+' 확인'));
+      ?[...ITEM_CATALOG.values()].filter(item=>state.guestWorld.discoveredItems.includes(item.id)).map(item=>itemIcon(item.id,item.name)
+        +gridGradeFrame(bagItemInfo(item.id).grade)+entryCheck('items',item.id,item.name+' 확인'))
+      :learnedRecipes(state).map(item=>'<img src="'+esc(item.art)+'" alt="'+esc(item.name)+'" draggable="false">'
+        +gridGradeFrame(item.grade)+entryCheck('recipes',item.id,item.name+' 확인'));
     return catalogBoard(heading,section.name+' 그림',tiles,'collection-page');
   }
   return '<section class="guestbook catalog-book" aria-labelledby="book-title">'+heading+bookBinding(guideChoices())+'</section>';
