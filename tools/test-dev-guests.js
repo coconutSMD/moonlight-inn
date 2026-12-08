@@ -31,7 +31,8 @@ const yeoul = game.GUESTS.find(g => g.id === 'yeoul');
 const beoseo = game.GUESTS.find(g => g.id === 'beoseo');
 const chamusae = game.GUESTS.find(g => g.id === 'chamusae');
 const danhong = game.GUESTS.find(g => g.id === 'danhong');
-const initialGuestStats = { dodoring: 1, bami: 1, haeba: 1, puru: 1, dor: 1, namuna: 1, jinuk: 1, bosong: 1, yeoul: 1, beoseo: 1, chamusae: 1, danhong: 1 };
+const soongi = game.GUESTS.find(g => g.id === 'soongi');
+const initialGuestStats = { dodoring: 1, bami: 1, haeba: 1, puru: 1, dor: 1, namuna: 1, jinuk: 1, bosong: 1, yeoul: 1, beoseo: 1, chamusae: 1, danhong: 1, soongi: 1 };
 assert.deepEqual([jinuk.number, jinuk.name, jinuk.village], [7, '지눅', '네이처 마을']);
 assert.equal(jinuk.adventureRank, 'F');
 assert.deepEqual(jinuk.likes, ['service:hot-spring']);
@@ -685,10 +686,10 @@ assert.equal(draws, 0);
 }
 // Danhong enters the ordinary draw at level four and returns from an F-rank adventure.
 {
-  assert.deepEqual([danhong.number,danhong.adventureRank,danhong.village],[12,'F','네이처 마을']);
+  assert.deepEqual([danhong.number,danhong.adventureRank,danhong.village],[11,'F','네이처 마을']);
   const originalRoll=roll;
   let inn=finishedOpening(3);
-  for(const guest of game.GUESTS.filter(g=>g!==danhong&&g!==chamusae))prepareReturn(inn,guest,8*hour);
+  for(const guest of game.GUESTS.filter(g=>g!==danhong&&g!==chamusae&&g!==soongi))prepareReturn(inn,guest,8*hour);
   inn.dodoringLetter='read';inn.guestWorld.merchantGuide='read';
   inn.hotSpringLevel=1;inn.nextGuest=1e12;inn.gold=5000;
   roll=0.9;
@@ -739,11 +740,11 @@ assert.equal(draws, 0);
 
 // Chamusae's first admission reveals the north village and gives one tutorial book.
 {
-  assert.deepEqual([chamusae.number,chamusae.adventureRank,chamusae.village],[11,'E','애니모을']);
+  assert.deepEqual([chamusae.number,chamusae.adventureRank,chamusae.village],[12,'E','애니모을']);
   const place=game.ATLAS_PLACES.find(p=>p.name===chamusae.village);
   assert.ok(place.y<game.ATLAS_PLACES.find(p=>p.id==='nature').y);
   let inn=finishedOpening(4);
-  for(const guest of game.GUESTS.filter(g=>g!==chamusae))prepareReturn(inn,guest,8*hour);
+  for(const guest of game.GUESTS.filter(g=>g!==chamusae&&g!==soongi))prepareReturn(inn,guest,8*hour);
   inn.dodoringLetter='read';inn.guestWorld.merchantGuide='read';
   const visible=()=>game.visibleAtlasPlaces(inn).includes(place);
   firstRoom(chamusae);
@@ -772,6 +773,37 @@ assert.equal(draws, 0);
   inn=game.load(JSON.stringify(inn));
   assert.deepEqual(inn.guestWorld.items,{'recipe-slime-pudding':1,'slime-jelly':1,leaf:5,twig:2});
   assert.equal(inn.recipeGiftFrom,'');assert.ok(visible());
+}
+
+// Soongi joins the level-five queue without a gift or event, and guest numbers follow the rank rule.
+{
+  const numbers=game.GUESTS.map(g=>g.number).sort((a,b)=>a-b);
+  assert.deepEqual(numbers,numbers.map((_,i)=>i+1));
+  const order=['F','E'],sorted=[...game.GUESTS].sort((a,b)=>a.number-b.number);
+  for(let i=1;i<sorted.length;i++)assert.ok(order.indexOf(sorted[i-1].adventureRank)<=order.indexOf(sorted[i].adventureRank),'F 다음에 E 순서여야 해요');
+  assert.deepEqual([danhong,chamusae,soongi].map(g=>g.number),[11,12,13]);
+  assert.deepEqual([soongi.name,soongi.village,soongi.occupation,soongi.adventureRank],['숭이','애니모을','초보 모험가','E']);
+  assert.deepEqual(soongi.likes,['service:restaurant','guest:bosong']);
+  assert.deepEqual(soongi.dislikes,['guest:chamusae']);
+  assert.equal(soongi.lodging.weight,1);
+  assert.equal(soongi.guide.intro,'다른 모험가들에게 보호를 받는 모험가이다.\n너무 순하고 착해서 가끔 속이는 모험가들도 있다.');
+  assert.equal(chamusae.guide.intro,'모험가들의 긴급 편지를 전달해 주는 의뢰를 주로 맡는다.\n자신이 언젠가는 용이 될 것이라고 믿는다.');
+  assert.equal(soongi.stayActivities.length,danhong.stayActivities.length-3+5);
+  assert.deepEqual(soongi.stayActivities.slice(0,26),danhong.stayActivities.slice(0,26));
+  assert.equal(new Set(soongi.stayActivities).size,soongi.stayActivities.length);
+  assert.equal(soongi.firstVisitWhen({inn:4}),false);
+  assert.equal(soongi.firstVisitWhen({inn:5}),true);
+  assert.ok(worldArt.guests.soongi.portrait&&worldArt.hotSpring.guests.soongi&&worldArt.restaurant.guests.soongi);
+  let inn=finishedOpening(5);
+  for(const guest of game.GUESTS.filter(g=>g!==soongi&&g!==chamusae))prepareReturn(inn,guest,8*hour);
+  inn.dodoringLetter='read';inn.guestWorld.merchantGuide='read';
+  const itemsBefore=JSON.stringify(inn.guestWorld.items);
+  firstRoom(soongi);
+  assert.ok(inn.discovered.includes(soongi.id));
+  assert.equal(inn.recipeGiftFrom,'');
+  assert.equal(JSON.stringify(inn.guestWorld.items),itemsBefore);
+  inn=game.load(JSON.stringify(inn));
+  assert.ok(inn.discovered.includes(soongi.id)&&inn.guestJournals.soongi);
 }
 
 // Graded books choose evenly from unlearned recipes and are kept if the pool is empty.

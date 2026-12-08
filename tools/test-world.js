@@ -81,11 +81,12 @@ if (api.PUBLIC !== undefined) {
   const fresh = api.newState();
   assert.strictEqual(fresh.guestWorld.readNews, api.LATEST_NEWS, '새로 시작하면 뉴스 점이 없어야 해요');
   assert.strictEqual(fresh.season, api.SAVE_SEASON, '새 저장에 개업 이후 표시가 있어야 해요');
-  assert.doesNotMatch(html, /grantDevGold|setQuickWork|dev-gold|dev-quick|show me the money|no time no mercy|chamusae|차무새|animoeul|애니모을|TUTORIAL_BOOK/i);
+  assert.doesNotMatch(html, /grantDevGold|setQuickWork|dev-gold|dev-quick|show me the money|no time no mercy|chamusae|차무새|soongi|숭이|animoeul|애니모을|TUTORIAL_BOOK/i);
   assert.ok(['yeoul', 'beoseo'].every(id => api.GUESTS.some(guest => guest.id === id)));
   assert.strictEqual(api.ATLAS_PLACES.length, 2);
   assert.ok(!api.ITEM_CATALOG.has('tutorial-recipe-book'));
-  for (const asset of ['guests/chamusae', 'hot-spring/soak-chamusae.webp', 'restaurant/dining/chamusae.webp']) {
+  for (const asset of ['guests/chamusae', 'hot-spring/soak-chamusae.webp', 'restaurant/dining/chamusae.webp',
+    'guests/soongi', 'hot-spring/soak-soongi.webp', 'restaurant/dining/soongi.webp']) {
     assert.ok(!fs.existsSync(path.join(__dirname, '..', 'img', asset)), asset);
   }
   const hour = 3600000;
