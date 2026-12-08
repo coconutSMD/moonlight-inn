@@ -1355,7 +1355,7 @@ body.page #event-dock{display:none}
 @media(hover:hover){.dock-button:hover{filter:brightness(1.12)}}
 .dock-button:active img{transform:translateY(1px)}
 #layer .sheet:has([data-attendance]){
-  position:relative;width:min(100%,532px);border:9px solid transparent;border-radius:0;
+  position:relative;width:min(100%,720px);max-width:none;border:9px solid transparent;border-radius:0;
   border-image:url(img/menu/frame.webp?h=07274099) 16 24 fill / 1 / 0 repeat;background:#422c20;
   box-shadow:0 9px 28px #110a0780;
 }
@@ -1368,7 +1368,7 @@ body.page #event-dock{display:none}
 .att-header .inn-close{border:1px solid transparent;border-radius:2px}
 @media(hover:hover){.att-header .inn-close:hover{border-color:#9c744d;background:#6c492e}}
 .att-body{
-  --seal-size:43px;display:grid;gap:12px;padding:clamp(10px,3vw,17px);
+  display:grid;gap:12px;padding:clamp(7px,2.4vw,17px);
   background:url(img/guestbook/paper.webp?h=b3a7c065),linear-gradient(140deg,#f6e8c7,#efd7a3);
   color:#4a301c;box-shadow:inset 0 0 0 1px #b08a56,inset 0 0 12px #9b6b3338;
 }
@@ -1378,32 +1378,26 @@ body.page #event-dock{display:none}
 }
 .att-chance>div+div{border-inline-start:1px solid #a6815075}
 .att-chance dd{margin:1px 0 0;color:#694019;font:700 clamp(18px,4vw,24px)/1.1 Paperlogy,sans-serif;font-variant-numeric:tabular-nums}
-.att-grid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(4px,1.5vw,8px)}
+.att-grid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:clamp(2px,.85vw,6px)}
 .att-day{
-  position:relative;display:grid;grid-template-rows:auto minmax(22px,1fr) auto;justify-items:center;align-items:center;
-  gap:2px;min-height:108px;padding:5px 2px 4px;border:1px solid #ac8a59;
-  background:linear-gradient(155deg,#fff1ce80,#cf9e4e29);box-shadow:inset 0 0 0 1px #fffae5aa;
-  text-align:center;
+  display:grid;grid-template-rows:29% minmax(0,1fr);min-width:0;min-height:0;aspect-ratio:1;
+  overflow:hidden;border:1px solid #a27d50;background:linear-gradient(150deg,#fff4d9,#e8d2a4);
+  box-shadow:inset 0 0 0 1px #fff8dc;text-align:center;
 }
 .att-day-head{
-  display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:1px 4px;
-  width:100%;padding:1px 0 4px;border-bottom:1px solid #b28a5575;
-  color:#684625;font:500 clamp(11px,2.7vw,14px)/1.16 Paperlogy,sans-serif;
+  display:grid;place-items:center;border-bottom:1px solid #5c3d26;background:linear-gradient(#886341,#6e4b2f);
+  box-shadow:inset 0 1px #bc9464;color:#fff1d1;white-space:nowrap;font:700 clamp(9px,2vw,14px)/1 Paperlogy,sans-serif;
 }
-.att-day-head b{font-weight:700}
-.att-today{padding:1px 3px;background:#704125;color:#fff0cd;border-radius:2px;font-size:10px;white-space:nowrap}
-.att-day.last{grid-column:span 2}
-.att-day.today{border-color:#89572b;box-shadow:inset 0 0 0 1px #ab713c;background-color:#f7e5b7}
-.att-day.good{background:linear-gradient(145deg,#fff6cc,#f2cd80);border-color:#aa7229;color:#68401b}
-.att-day.missed{background:#c1a3763b;color:#71583b;border:1px dashed #a68b65;box-shadow:none}
-.att-missed-label{font:500 clamp(11px,2.8vw,13px)/1.2 Paperlogy,sans-serif}
-.att-mystery{width:36px;height:36px;image-rendering:pixelated;opacity:.73}
-.att-gift{display:grid;place-items:center;max-width:100%;font:700 clamp(11px,2.7vw,14px)/1.2 Paperlogy,sans-serif}
-.att-day:not(.stamped) .att-gift{grid-row:2 / 4}
-.att-reward{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:1px 3px;overflow-wrap:anywhere}
-.att-reward img,.att-reward svg{width:21px;height:21px;object-fit:contain;image-rendering:pixelated}
-.att-seal{display:block;width:var(--seal-size);height:auto;pointer-events:none}
-.att-day.pressing .att-gift{visibility:hidden}
+.att-day-mark{
+  display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr);place-items:center;min-width:0;min-height:0;
+  color:#69472e;font:600 clamp(8px,2.6vw,12px)/1 Paperlogy,sans-serif;
+}
+.att-day.missed{background:#dfd0b3;border-color:#a28c68}
+.att-day.missed .att-day-head{background:#827158;border-color:#6d5d46;box-shadow:inset 0 1px #a69478}
+.att-day.good{background:linear-gradient(145deg,#fff5c6,#f1cf82);border-color:#9c6b31}
+.att-day.today{border-color:#844b22;box-shadow:inset 0 0 0 1px #b87e3d;background:#ffe9ae}
+.att-day.today .att-day-head{background:linear-gradient(#a25d32,#7a4226);border-color:#713f20;box-shadow:inset 0 1px #d9a066}
+.att-seal{display:block;height:96%;width:auto;max-width:96%;aspect-ratio:1;object-fit:contain;pointer-events:none}
 .att-claim{
   min-height:46px;width:100%;border-color:#99622d;border-radius:2px;font:21px/1.15 SignHeading,sans-serif;
   background:linear-gradient(#ffdf9c,#e6ae64);box-shadow:inset 0 1px #fff2c7,inset 0 -2px #a66d36,0 1px 2px #5a34193f;
@@ -1446,23 +1440,26 @@ body.page #event-dock{display:none}
   .att-popup-card{animation:attPopup .22s ease-out both}
 }
 @media(max-height:420px){
-  .att-body{--seal-size:25px;gap:7px;padding:7px 10px 9px}
+  .att-body{gap:7px;padding:7px 10px 9px}
   .att-chance{padding-bottom:5px}
   .att-chance>div{display:flex;justify-content:center;align-items:baseline;gap:2px 5px;flex-wrap:wrap}
   .att-chance dd{font-size:16px}
-  .att-grid{gap:5px}
-  .att-day{min-height:70px;padding-block:2px;gap:1px;grid-template-rows:auto minmax(16px,1fr) auto}
-  .att-day-head{padding:0 0 2px}
-  .att-mystery{width:25px;height:25px}
-  .att-reward img,.att-reward svg{width:16px;height:16px}
   .att-claim{min-height:44px}
+}
+@media(max-width:460px),(max-height:420px){
   .att-popup-card{--reward-size:63px;padding:7px 12px;gap:4px}
+}
+@media(max-width:460px){
+  #layer.inn-dialog:has([data-attendance]){padding-inline:max(6px,env(safe-area-inset-left)) max(6px,env(safe-area-inset-right))}
+  #layer .sheet:has([data-attendance]){border-width:6px}
+  .att-body{gap:9px}
 }
 @media(max-height:350px){
   .inn-dialog .att-header{padding-block:0}
-  .att-body{--seal-size:21px;gap:6px;padding:6px 8px}
-  .att-grid{gap:4px}
-  .att-day{min-height:60px}
+  .att-body{gap:6px;padding:6px 8px}
+  .att-popup{padding:4px}
+  .att-popup-card{--reward-size:43px;padding-block:5px;gap:3px}
+  .att-popup-card h3{font-size:22px}
 }
 
 @media(forced-colors:active){
@@ -4968,7 +4965,7 @@ const WORLD={"phases":{"dawn":{"bg":"img/sky/dawn/bg.webp?h=bd87ecd8","top":"#10
 // ===== ASSET HASH START =====
 // tools/prep-assets.py 가 만든 값. 손으로 고치지 말고 도구를 다시 돌린다.
 const ASSET_HASH={"img/items/bone.webp":"229e396b","img/items/borders/border-hero.webp":"3420e809","img/items/borders/border-high.webp":"4a7086e0","img/items/borders/border-legend.webp":"a8837052","img/items/borders/border-legendary.webp":"ea04d188","img/items/borders/border-rare.webp":"b83136f1","img/items/borders/border-uncommon.webp":"2fc9b550","img/items/borders/border-unique.webp":"4ed4fb85","img/items/gravel.webp":"be6cafaa","img/items/leaf.webp":"2dc55012","img/items/leather.webp":"83e3d5c2","img/items/pebble.webp":"bb421cfb","img/items/rope.webp":"d5efab0c","img/items/slime-jelly.webp":"b143caac","img/items/twig.webp":"90b243ce","img/guestbook/catalog/anonymous-guest.webp":"5697e2fe","img/guestbook/catalog/bag.webp":"5ce37547","img/guestbook/catalog/chest.webp":"82af622d","img/guestbook/catalog/mushroom-soup.webp":"9d455d96","img/guestbook/catalog/oakleaf-potion.webp":"5baa3213","img/guestbook/catalog/wooden-cookbook.webp":"bd7a9b3b","img/tutorial/bag-items.webp":"c3bcd972","img/tutorial/bathing.webp":"cdc91759","img/tutorial/guest-cards.webp":"0db8839f","img/tutorial/item-sale.webp":"d454b4b7","img/tutorial/merchant-level.webp":"3f2b55f7","img/tutorial/merchant-loot.webp":"37206ff0","img/tutorial/merchant-shelf.webp":"fdba49d0","img/tutorial/merchant-visit.webp":"119f0df1","img/tutorial/return-gift.webp":"7e9337f1","img/tutorial/spring-hours.webp":"d473d2b6","img/tutorial/walking.webp":"78d61a86","img/restaurant/order-tickets/chill.webp":"48a30df4","img/restaurant/order-tickets/coin.webp":"ba502254","img/restaurant/order-tickets/cookbook.webp":"cf108762","img/restaurant/order-tickets/crate.webp":"3e7a6121","img/restaurant/order-tickets/flip.webp":"afcb85ec","img/restaurant/order-tickets/frame.webp":"18f30c34","img/restaurant/order-tickets/header.webp":"9d32e7ee","img/restaurant/order-tickets/lock.webp":"1ac7faff","img/restaurant/order-tickets/panel-wood.webp":"67f85474","img/restaurant/order-tickets/restaurant-lv1.webp":"def92d42","img/restaurant/order-tickets/restaurant-lv2-preview.webp":"98a3a91c","img/restaurant/order-tickets/shelf-frame.webp":"815c8ce7","img/restaurant/order-tickets/shelf-plate.webp":"b5f3e466","img/restaurant/order-tickets/shelf-wood.webp":"819897cb","img/restaurant/order-tickets/slime-pudding.webp":"bc7a50eb","img/restaurant/order-tickets/stir.webp":"98c30fe7","img/restaurant/order-tickets/upgrade.webp":"297a80b2","audio/inn-theme-2.mp3":"3c5fddea","audio/inn-theme-3.mp3":"2f6fef2f","audio/inn-theme-4.mp3":"e2fbff2a","audio/inn-theme.mp3":"ff016350"};
-const BUILD='d1df904e40ee';
+const BUILD='eb3685bf3111';
 // ===== ASSET HASH END =====
 // Every picture and font address carries a fingerprint of the file, so a changed file is fetched
 // at once and an unchanged one stays cached. Addresses written in this file are stamped by the tool;
@@ -7397,11 +7394,6 @@ function attendancePrizeText(prize){
   const item=ITEM_CATALOG.get(prize.id);
   return item?.kind==='recipe-book'?(item.name||'레시피북')+' '+prize.n+'권':(item?.name||prize.id)+' ×'+prize.n;
 }
-function attendancePrizeHtml(prize){
-  const art=prize.gold?ICO.gold:itemIcon(prize.id);
-  const amount=prize.gold?prize.gold.toLocaleString('ko-KR'):ITEM_CATALOG.get(prize.id)?.kind==='recipe-book'?'':'×'+prize.n;
-  return '<span class="book-sr">'+esc(attendancePrizeText(prize))+'</span><span class="att-reward" aria-hidden="true">'+art+amount+'</span>';
-}
 function attendanceChanceText(chance){return (chance*100).toLocaleString('ko-KR',{maximumFractionDigits:1})+'%';}
 // pressing: 방금 인장이 찍히는 칸의 번호.
 function attendancePanel(pressing=-1){
@@ -7409,20 +7401,20 @@ function attendancePanel(pressing=-1){
   attendanceViewDay=status.today;
   const cells=status.prizes.map((prize,i)=>{
     const stamped=status.stamps[i]===1&&prize,today=!status.rewound&&i===status.index,missed=!stamped&&!status.rewound&&i<status.index;
-    const sealArt=prize?.g?ATT_SEAL_ART.good:ATT_SEAL_ART.normal;
-    const seal=stamped?'<img class="att-seal" src="'+sealArt+'" alt="'+(prize.g?'출석 완료 · 좋은 보상':'출석 완료')+'" draggable="false">':'';
-    const content=stamped?attendancePrizeHtml(prize):missed?'<span class="att-missed-label">미출석</span>'
-      :'<img class="att-mystery" src="img/attendance/mystery.webp?h=6c4aa83c" alt="아직 뽑지 않았어요" draggable="false">';
-    return '<li class="att-day'+(stamped?' stamped':'')+(stamped&&prize.g?' good':'')+(today?' today':'')+(missed?' missed':'')+(i===ATTENDANCE_DAYS-1?' last':'')+(i===pressing?' pressing':'')+'"'
+    const good=stamped&&prize.g;
+    const sealArt=good?ATT_SEAL_ART.good:ATT_SEAL_ART.normal;
+    const content=stamped?'<img class="att-seal" src="'+sealArt+'" alt="'+(good?'출석 완료 · 좋은 보상':'출석 완료')+'" draggable="false">'
+      :missed?'미출석':today?'오늘':'';
+    return '<li class="att-day'+(good?' good':'')+(today?' today':'')+(missed?' missed':'')+(i===pressing?' pressing':'')+'"'
       +(today?' aria-current="date"':'')+'>'
-      +'<span class="att-day-head"><b>'+(i+1)+'일차</b>'+(today?'<span class="att-today">오늘</span>':'')+'</span>'
-      +'<span class="att-gift">'+content+'</span>'+seal+'</li>';
+      +'<span class="att-day-head">'+(i+1)+'일차</span>'
+      +'<span class="att-day-mark">'+content+'</span></li>';
   }).join('');
   const label=status.rewound?'날짜를 확인해 주세요':status.claimedToday?'오늘은 출석했어요':'출석하기';
   const chance=status.rewound?'':'<dl class="att-chance"><div><dt>연속 출석</dt><dd>'+status.streak+'일</dd></div>'
     +'<div><dt>'+(status.claimedToday?'내일':'오늘')+' 좋은 보상 확률</dt><dd>'+attendanceChanceText(status.chance)+'</dd></div></dl>';
   return chance
-    +'<ol class="att-grid" aria-label="출석 달력">'+cells+'</ol>'
+    +'<ol class="att-grid" role="list" aria-label="출석 달력">'+cells+'</ol>'
     +'<button type="button" class="register-button att-claim" data-act="attendance-claim"'+(status.canClaim?'':' disabled')+'>'+label+'</button>';
 }
 // 스프라이트 시트(그림 한 장에 프레임이 격자로 놓인 것)를 정해진 속도로 한 번 재생한다.
