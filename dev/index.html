@@ -13,9 +13,9 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
 <!-- The first screen uses these three fonts; start them with the page instead of after the styles. -->
-<link rel="preload" href="fonts/Paperlogy-4Regular.woff2?h=53fcbf66" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="fonts/Paperlogy-5Medium.woff2?h=60fd6630" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="fonts/heading.woff2?h=7ec537a4" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/Paperlogy-4Regular.woff2?h=6220cedf" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/Paperlogy-5Medium.woff2?h=fbf598a8" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/heading.woff2?h=308b09ca" as="font" type="font/woff2" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Jua&display=swap" rel="stylesheet">
@@ -111,11 +111,11 @@ textarea{
 #world .grass{background-position:0 0}
 #world .grass.gust{animation:gust 2.4s steps(24,jump-none) 1}
 @keyframes gust{from{background-position-y:0}to{background-position-y:var(--gend)}}
-@font-face{font-family:SignHeading;src:url(fonts/heading.woff2?h=7ec537a4) format('woff2');font-display:swap}
-@font-face{font-family:SignCountdown;src:url(fonts/countdown.woff2?h=fa31a39f) format('woff2');font-display:swap}
-@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-3Light.woff2?h=c1322c48) format('woff2');font-weight:300;font-display:swap}
-@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-4Regular.woff2?h=53fcbf66) format('woff2');font-weight:400;font-display:swap}
-@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-5Medium.woff2?h=60fd6630) format('woff2');font-weight:500;font-display:swap}
+@font-face{font-family:SignHeading;src:url(fonts/heading.woff2?h=308b09ca) format('woff2');font-display:swap}
+@font-face{font-family:SignCountdown;src:url(fonts/countdown.woff2?h=4e3d8a57) format('woff2');font-display:swap}
+@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-3Light.woff2?h=ba0a645d) format('woff2');font-weight:300;font-display:swap}
+@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-4Regular.woff2?h=6220cedf) format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-5Medium.woff2?h=fbf598a8) format('woff2');font-weight:500;font-display:swap}
 .build-sign{
   position:absolute;left:618px;top:607px;transform:translate(-50%,-100%);width:9.5em;aspect-ratio:264/167;
   background:url(img/build-sign.webp?h=6266943f) center/contain no-repeat;image-rendering:pixelated;pointer-events:none;
@@ -2087,10 +2087,8 @@ body.in-guest-debut .board-site::before,body.in-guest-debut .board-site::after{a
   .mk .veil{padding:4px 12px}
   .mk .dish-photo,.mk .dish-photo img{height:105px}
 }
-/* DEV_ONLY_START */
 .recipe-gift{display:flex;align-items:center;justify-content:center;gap:16px}
 .recipe-gift img{width:70px;height:70px;object-fit:contain;image-rendering:pixelated}
-/* DEV_ONLY_END */
 .bag-board .book-cover{container-type:inline-size}
 .bag-board .catalog-album{
   --bag-rows:5;--bag-cell:max(44px,calc((100cqi - 2px - 2 * var(--inset) - 7 * var(--cell-gap)) / 8));
@@ -2199,7 +2197,7 @@ const EDITION='dev';
 const PUBLIC=EDITION==='public';
 // 공개판은 개업이 1.0이고 올릴 때마다 1.1, 1.2…로 오른다. 개발판은 공개판을 올릴 때마다 1.0으로 돌아가
 // 그 공개판과 같은 게임에서 다시 시작하고, 다음 공개판에는 개발판 1.0부터 마지막 버전까지의 내용이 들어간다.
-const PUBLIC_VERSION='1.2',DEV_VERSION='1.8';
+const PUBLIC_VERSION='1.3',DEV_VERSION='1.0';
 // 개업 이후의 저장만 공개판에서 이어 한다. 올리면 공개판 진행 기록이 한 번 모두 새로 시작된다.
 const SAVE_SEASON=1;
 const RES=['gold','food','wood','herb','ore'];
@@ -2320,7 +2318,6 @@ const GUESTS=[
   stayActivities:[...STAY_ACTIVITIES,'찻잔 옆에 솔방울을 세워 숲길을 설명하는 중','창문 너머로 들리는 새소리를 흉내 내는 중','저녁밥 냄새를 따라 부엌 앞을 서성이는 중'],
   guide:{intro:'숲에서 만난 여행자를 여관 문 앞까지 데려다주는 숲길 안내인. 문틈으로 따뜻한 밥 냄새가 새어 나오면 버서도 하룻밤 묵어 간다.',unlock:'여관 4레벨부터 찾아오는 버서를 만난다.'},
   firstVisitWhen:s=>s.inn>=4,firstVisitUsesFacility:true,lodging:{level:4,weight:1,tier:0,food:0}},
- /* DEV_ONLY_START */
  {id:'danhong',name:'단홍',village:'네이처 마을',occupation:'마을 주민',adventureRank:'F',
   likes:['service:hot-spring','guest:dor','guest:bami'],
   stayActivities:[...STAY_ACTIVITIES,'쪽빛 천을 접는 중','차를 우리는 중','안부 편지를 쓰는 중'],
@@ -2337,7 +2334,6 @@ const GUESTS=[
   guide:{intro:'다른 모험가들에게 보호를 받는 모험가이다.\n너무 순하고 착해서 가끔 속이는 모험가들도 있다.',unlock:'여관 5레벨에 찾아오는 숭이를 만난다.'},
   firstVisitWhen:s=>s.inn>=ANNEX_LEVEL,joinsQueueOnUnlock:true,firstVisitUsesFacility:true,
   lodging:{level:5,weight:1,tier:0,food:0}}
- /* DEV_ONLY_END */
 ];
 // 도감 번호는 등급이 낮은 순서(F → E → D …)로, 같은 등급은 이 목록에 적은 출시 순서대로 이어서 매긴다.
 // F 손님이 늘면 E 손님의 번호가 한 칸씩 밀린다. 번호는 저장하지 않고 항상 여기서 정한다.
@@ -2367,10 +2363,8 @@ const ATLAS_PLACES=[
    area:'M548 229 Q552 221 559 225 Q559 218 568 218 Q573 211 579 215 Q585 204 592 211 Q601 205 605 213 Q616 209 616 219 Q626 220 620 228 Q632 235 620 241 Q626 250 615 253 Q612 263 603 257 Q595 267 588 258 Q583 263 575 257 Q564 264 560 254 Q549 259 550 249 Q541 249 545 240 Q537 234 548 229 Z'},
   {id:'nature',name:'네이처 마을',x:512,y:247,initial:true,
    area:'M436 277 Q444 280 448 273 Q455 274 454 266 Q463 265 460 257 Q468 253 462 249 Q466 244 464 236 Q458 232 465 226 Q461 221 468 217 Q468 206 479 208 Q482 198 490 205 Q498 207 502 199 Q500 193 507 194 Q515 191 519 202 Q527 205 534 199 Q538 198 543 206 Q549 208 545 216 Q557 216 554 223 Q562 223 563 232 Q574 233 569 241 Q561 239 558 246 Q550 247 552 256 Q543 258 547 266 Q540 269 541 277 Q532 278 535 286 Q528 289 533 296 Q537 307 526 305 Q523 314 514 308 Q509 317 502 308 Q496 310 495 301 Q488 304 486 297 Q478 292 474 300 Q466 301 464 294 Q457 295 456 286 Q449 286 446 282 Q440 286 436 277 Z'},
-  /* DEV_ONLY_START */
   {id:'animoeul',name:'애니모을',x:496,y:158,
    area:'M423 177 Q432 166 431 152 Q443 151 447 137 Q450 131 461 129 Q469 124 473 115 Q483 115 493 120 Q505 124 515 120 Q526 114 534 128 Q543 132 545 146 Q541 153 551 157 Q562 162 559 172 Q546 178 553 190 Q548 201 539 197 Q528 191 521 198 Q513 202 506 193 Q494 194 487 190 Q476 197 468 190 Q456 188 449 193 Q439 186 430 188 Z'}
-  /* DEV_ONLY_END */
 ];
 function visibleAtlasPlaces(s){
   return ATLAS_PLACES.filter(p=>p.initial||s.guestWorld.unlocks.includes('country:'+p.id)
@@ -2406,37 +2400,29 @@ const BONE={id:'bone',name:'뼈다귀'};
 const GRAVEL={id:'gravel',name:'자갈돌'};
 const ROPE={id:'rope',name:'밧줄'};
 const SLIME_JELLY={id:'slime-jelly',name:'슬라임 젤리',source:'E등급 모험 보상'};
-/* DEV_ONLY_START */
-// E등급 모험에서 얻는 재료(b묶음). 얻을 수 있는 곳이 E등급 모험뿐이라 개발판에만 있다.
+// E등급 모험에서 얻는 재료(b묶음).
 const WOLF_TOOTH={id:'wolf-tooth',name:'늑대 이빨'};
 const BAT_WING={id:'bat-wing',name:'박쥐 날개'};
 const SPIDER_SILK={id:'spider-silk',name:'거미줄'};
 const BROKEN_ARROW={id:'broken-arrow',name:'부러진 화살'};
 const WORN_GLOVE={id:'worn-glove',name:'낡은 가죽 장갑'};
 const WILD_MUSHROOM={id:'wild-mushroom',name:'야생 버섯'};
-/* DEV_ONLY_END */
-/* DEV_ONLY_START */
 const TUTORIAL_BOOK={id:'tutorial-recipe-book',name:'요리 레시피북',kind:'recipe-book',grade:'일반',
   description:'차무새가 선물한 첫 요리책. 사용하면 조리법을 배운다.'};
-/* DEV_ONLY_END */
 const SLIME_PUDDING={
   id:'slime-pudding',name:'슬라임 푸딩',recipeItem:'recipe-slime-pudding',grade:'일반',category:'간식',price:200,gold:100,ms:15*60000,
   materials:[{...SLIME_JELLY,amount:1},{...LEAF,amount:2},{...TWIG,amount:2}],
   description:'슬라임으로 만든 푸딩. 입에서 살살 녹고 아주 부드럽다. 의외로 맛은 포도 맛이다.',
   art:'img/restaurant/order-tickets/slime-pudding.webp?h=bc7a50eb',icon:'chill'
 };
-/* DEV_ONLY_START */
 const MUSHROOM_PUDDING={
   id:'mushroom-pudding',name:'버섯 푸딩',recipeItem:'recipe-mushroom-pudding',grade:'일반',category:'간식',price:250,gold:100,ms:20*60000,
   materials:[{...WILD_MUSHROOM,amount:1},{...SLIME_JELLY,amount:2}],
   art:'img/restaurant/order-tickets/mushroom-pudding.webp?h=8dca65e5',icon:'chill'
 };
-/* DEV_ONLY_END */
 const RECIPE_CATALOG=[
   SLIME_PUDDING
-  /* DEV_ONLY_START */
   ,MUSHROOM_PUDDING
-  /* DEV_ONLY_END */
 ];
 const ITEM_CATALOG=new Map([
   {...TWIG,grade:'일반',description:'여관 입구부터 모험지 곳곳에 떨어져 있는 나뭇가지이다. 어딘가 많이 쓰일 것 같다.'},
@@ -2447,17 +2433,13 @@ const ITEM_CATALOG=new Map([
   {...GRAVEL,grade:'일반',description:'길에 난 구멍을 메우는 모험에서 얻을 수 있는 작은 돌.'},
   {...ROPE,grade:'일반',description:'실뜨기를 할 수 있을 정도의 길이이다. 이걸 어디다가 쓰지...?'},
   {...SLIME_JELLY,grade:'일반',description:'물컹물컹한 촉감이고 의외로 점도가 있어서 쏟아지지 않는다.'},
-  /* DEV_ONLY_START */
   {...WOLF_TOOTH,grade:'일반',description:'밤마다 울리는 소리의 주인이다. 여관에서도 가끔 들린다.'},
   {...BAT_WING,grade:'일반',description:'동굴 입구에 살고 있는 박쥐의 날개이다. 맛은 없을 것 같다.'},
   {...SPIDER_SILK,grade:'일반',description:'손에 달라붙어서 기분 나쁘다.'},
   {...BROKEN_ARROW,grade:'일반'},
   {...WORN_GLOVE,grade:'일반',description:'누군가의 장갑이다. 많이 낡아서 재활용은 불가하다.'},
   {...WILD_MUSHROOM,grade:'일반',description:'먹어도 되겠지...?'},
-  /* DEV_ONLY_END */
-  /* DEV_ONLY_START */
   TUTORIAL_BOOK,
-  /* DEV_ONLY_END */
   ...[...GUEST_RARITIES].map(grade=>({
     id:'recipe-book:'+grade,name:grade+' 레시피북',kind:'recipe-book',grade,
     description:grade+' 등급의 요리가 무작위로 나온다.'
@@ -2480,14 +2462,13 @@ function ownsRecipe(s,recipe){return s.guestWorld.recipes.includes(recipe.id);}
 function learnedRecipes(s){return RECIPE_CATALOG.filter(recipe=>ownsRecipe(s,recipe));}
 function recipeBookChoices(s,book){
   let recipes=RECIPE_CATALOG;
-  /* DEV_ONLY_START */
   if(book.id===TUTORIAL_BOOK.id)recipes=[SLIME_PUDDING];
-  /* DEV_ONLY_END */
   return recipes.filter(recipe=>recipe.grade===book.grade&&!ownsRecipe(s,recipe));
 }
 // 업데이트 뉴스는 최신 기사가 맨 위.
 /* DEV_ONLY_START */
 const DEV_NEWS=[
+  {v:'1.0',id:'dev-p1.3-v1.0',title:'공개판 1.3과 같은 시작점',body:['공개판 1.3 배포에 맞춰 개발판 버전을 1.0부터 다시 시작해요. 개발판 도구와 저장은 그대로 이어져요.']},
   {v:'1.8',id:'dev-p1.2-v1.8',date:'2026.12.09',time:'01:15',sections:[
     {title:'E등급 모험',subtitle:'애니모을의 모험가들이 모험을 다녀옵니다',notes:[
       '차무새와 숭이가 방문을 마치면 E등급 모험지 21곳 중 한 곳을 다녀옵니다. 모험 등급이 높을수록 오래 걸리고 더 많은 보상을 가져옵니다.',
@@ -2643,6 +2624,14 @@ const DEV_NEWS=[
 ];
 /* DEV_ONLY_END */
 const PUBLIC_NEWS=[
+  {v:'1.3',date:'2026.12.09',time:'03:34',sections:[
+    {title:'새로운 손님이 왔습니다!',subtitle:'새로운 손님 3종이 추가되었습니다.',notes:['이제 조금 유명한 여관이 된 것 같군요.']},
+    {title:'출석 이벤트를 시작합니다!',subtitle:'출석해서 꼭 좋은 아이템을 받아 가세요!',notes:['연속으로 출석할수록 좋은 아이템을 받을 확률이 늘어납니다.']},
+    {title:'배경음악이 추가되었습니다',notes:['이제 지루하지 않은 여관이 될 거예요.']},
+    {title:'시스템 개선',notes:[
+      '아이템 등급 표시 개선','강화 시스템 그래픽 개선','음향 시스템 설정 개선','도감 시스템 개선',
+      '손님 도감 그래픽 개선','밸런스 조절','아이템 설명 개선']},
+    {title:'버그 수정',notes:['닉네임을 정하지 않아도 게임이 진행되는 버그를 수정했습니다.']}]},
   {v:'1.2',date:'2026.12.08',time:'00:36',sections:[
     {title:'새로운 모험가가 왔습니다!',subtitle:'새로운 모험가 2명이 등록되었습니다.',body:['새로운 모험가가 여관에 들릴지도 모르겠군요!']},
     {title:'여관 최대 레벨 상향',subtitle:'여관 5레벨이 해금되었습니다',notes:['여관 5레벨로 업그레이드하여 새로운 시설과 모험가들을 만나보세요!']},
@@ -2672,13 +2661,11 @@ function itemName(id,recordedName){return recordedName||ITEM_CATALOG.get(id)?.na
 function fAdventure(id,name,rarity,loot){
   return {id,name,rank:'F',rarity,placeId:id,placeName:name,loot};
 }
-/* DEV_ONLY_START */
 // E등급 모험지는 한 칸에 일반·희귀 재료와 골드가 함께 들어 있어 loot의 '일반' 줄에 모두 넣고, 희귀 재료만 grade를 따로 적는다.
 function eAdventure(id,name,rarity,rows){
   return {id,name,rank:'E',rarity,placeId:id,placeName:name,loot:{일반:rows}};
 }
 function rareItem(item){return {...item,grade:'희귀'};}
-/* DEV_ONLY_END */
 const GUEST_ADVENTURES=[
   fAdventure('clean-forest-path','숲길 청소','일반',{일반:[TWIG,LEAF,{id:'gold',amount:30}]}),
   fAdventure('pack-dirt-path','흙 길 다지기','일반',{일반:[LEAF,PEBBLE,{id:'gold',amount:30}]}),
@@ -2698,7 +2685,6 @@ const GUEST_ADVENTURES=[
   fAdventure('drive-wolves-from-gate','입구로 오는 늑대 쫓아내기','고급',{일반:[LEATHER,BONE,TWIG,{id:'gold',amount:200}]}),
   fAdventure('guide-field-trip','현장체험학습 온 아이들 가이드하기','고급',{일반:[{id:'gold',amount:300},TWIG,PEBBLE,ROPE]}),
   fAdventure('clear-monster-remains','몬스터 시체 치우기','고급',{일반:[LEATHER,BONE,LEAF,TWIG,ROPE,{id:'gold',amount:300}]})
-  /* DEV_ONLY_START */
   ,
   // E등급 모험지 21곳. 한 곳의 보상 후보를 한 칸씩 같은 확률로 뽑고, 희귀 등급 재료는 후보마다 grade로 표시한다.
   eAdventure('sort-loot','전리품 정리하기','일반',[TWIG,PEBBLE,{id:'gold',amount:100}]),
@@ -2722,7 +2708,6 @@ const GUEST_ADVENTURES=[
   eAdventure('hunt-slime-alone','슬라임 한 마리 혼자 잡기','영웅',[SLIME_JELLY,SPIDER_SILK,rareItem(LEAF),{id:'gold',amount:400}]),
   eAdventure('find-lost-party','길 잃은 파티 찾아오기','영웅',[WORN_GLOVE,WILD_MUSHROOM,rareItem(ROPE),rareItem(LEATHER),{id:'gold',amount:500}]),
   eAdventure('first-commission','첫 의뢰 완수하기','영웅',[WOLF_TOOTH,BAT_WING,BROKEN_ARROW,rareItem(BONE),rareItem(LEATHER),rareItem(PEBBLE),{id:'gold',amount:500}])
-  /* DEV_ONLY_END */
 ];
 // The merchant buys from adventurers. Source rank and item grade are independent.
 const MERCHANT={id:'gangdam',name:'강담',innLevel:4,bundle:5,stayMs:3600000,awayMs:4*3600000};
@@ -2835,7 +2820,6 @@ const F_ADVENTURE_RULES={
   레어:   {chance:12,   minutes:50,  xp:250,  itemRanges:{일반:[1,3]}},
   고급:   {chance:5,    minutes:60,  xp:300,  itemRanges:{일반:[1,4]}}
 };
-/* DEV_ONLY_START */
 // E등급: 일반·희귀 재료와 골드가 한 칸씩 같은 확률로 뽑힌다. 골드도 한 칸이라 추첨이 0번이면 골드도 받지 못한다(goldIsDraw).
 const E_ADVENTURE_RULES={
   일반:   {chance:50,   minutes:20,  xp:200,  itemRanges:{일반:[0,2]},goldIsDraw:true},
@@ -2844,12 +2828,9 @@ const E_ADVENTURE_RULES={
   고급:   {chance:7,    minutes:70,  xp:350,  itemRanges:{일반:[1,4]},goldIsDraw:true},
   영웅:   {chance:3,    minutes:90,  xp:400,  itemRanges:{일반:[2,4]},goldIsDraw:true}
 };
-/* DEV_ONLY_END */
 const GUEST_ADVENTURE_RULES={
   F:F_ADVENTURE_RULES
-  /* DEV_ONLY_START */
   ,E:E_ADVENTURE_RULES
-  /* DEV_ONLY_END */
 };
 // Older saves can contain a journey already underway on the previous F table.
 const LEGACY_F_REWARDS={
@@ -3021,8 +3002,9 @@ function normalizeGuestLevels(saved,maxLevel=Number.MAX_SAFE_INTEGER){
 }
 function newState(){
   const s={v:1,t:0,gold:0,food:20,wood:12,herb:0,ore:0,inn:1,buildEnd:0,boardBuilt:false,boardBuildEnd:0,
+    recipeGiftFrom:'',
     /* DEV_ONLY_START */
-    quickTimers:false,quickWorkBase:{},recipeGiftFrom:'',
+    quickTimers:false,quickWorkBase:{},
     /* DEV_ONLY_END */
     restaurantBuilt:false,restaurantBuildEnd:0,restaurantLevel:0,preparedDishes:{},dishSales:[],cookingRecipe:'',cookingEnd:0,cookingQuantity:1,cookingStep:0,cookingEnhanceDone:false,hotSpringLevel:0,hotSpringBuildEnd:0,buildNotices:[],awayReceipt:null,awayBacklog:awayBacklogFrom(),gangdamCue:'',merchant:merchantFrom(),
     heroes:{},discovered:[],openingCue:'scenery',bamiCue:'',haebaCue:'',puruCue:'',dorCue:'',dorMaterialsGiven:false,newGuestNotice:'',dodoringLetter:'',upgradeGuide:'',
@@ -3388,11 +3370,7 @@ function guestWorldFrom(saved){
   const recipeItems=RECIPE_CATALOG.map(recipe=>recipe.recipeItem);
   const itemNames=Object.fromEntries(nameEntries.filter(([id,name])=>
     id&&!(id in Object.prototype)&&typeof name==='string'&&name.trim()&&!recipeItems.includes(id)));
-  // Developer backups can contain a gift that is unavailable in this edition.
-  if(PUBLIC){delete items['tutorial-recipe-book'];delete itemNames['tutorial-recipe-book'];}
-  /* DEV_ONLY_START */
-  else if(Object.hasOwn(itemNames,TUTORIAL_BOOK.id))itemNames[TUTORIAL_BOOK.id]=TUTORIAL_BOOK.name;
-  /* DEV_ONLY_END */
+  if(Object.hasOwn(itemNames,TUTORIAL_BOOK.id))itemNames[TUTORIAL_BOOK.id]=TUTORIAL_BOOK.name;
   const itemGrades=Object.fromEntries(Object.keys(items).map(id=>[id,previousItemGrade(saved||{},id)]).filter(([,grade])=>grade));
   const relics={};
   for(const {id} of GUESTS){
@@ -3725,14 +3703,12 @@ function guestAffinityEvent(guest,hearts){
   if(event&&(event.cues?.length||event.title||event.line||event.mood||event.item?.id||event.companion||event.staffRequest))return event;
 }
 function recordGuestVisit(guest){
-  /* DEV_ONLY_START */
   if(guest.id==='chamusae'&&!state.seen[guest.name]){
     givePlayerItem(TUTORIAL_BOOK.id,TUTORIAL_BOOK.name,1,TUTORIAL_BOOK.grade);
     for(const item of SLIME_PUDDING.materials)givePlayerItem(item.id,item.name,item.amount);
     state.recipeGiftFrom=guest.id;
     log(guest.name+'의 첫 방문 · '+TUTORIAL_BOOK.name+'과 슬라임 푸딩 재료를 받았다.','info',true);
   }
-  /* DEV_ONLY_END */
   // A newly authored scene also reaches players who passed its milestone in an older version.
   const previous=countOf(state.seen[guest.name]),known=state.guestJournals[guest.id].known;
   for(let hearts=2;hearts<=state.affinity[guest.id];hearts++){
@@ -4753,10 +4729,7 @@ function normalize(s){
   const oldOpeningComplete=!Object.hasOwn(s.guestWorld||{},'introduced')&&s.discovered.includes('dodoring')&&
     (s.openingCue===''||(s.openingCue==null&&s.seen?.['도도링']>0));
   s.guestWorld=guestWorldFrom(s.guestWorld);
-  if(PUBLIC)delete s.recipeGiftFrom;
-  /* DEV_ONLY_START */
-  else if(s.recipeGiftFrom!=='chamusae'||!s.guestWorld.introduced.includes('chamusae'))s.recipeGiftFrom='';
-  /* DEV_ONLY_END */
+  if(s.recipeGiftFrom!=='chamusae'||!s.guestWorld.introduced.includes('chamusae'))s.recipeGiftFrom='';
   if(!s.guestWorld.preferenceGuide&&GUESTS.some(g=>s.guestJournals[g.id].known.some(key=>definedPreference(g,key)!=='neutral'))){
     s.guestWorld.preferenceGuide='discovery';
   }
@@ -5126,7 +5099,7 @@ const WORLD={"phases":{"dawn":{"bg":"img/sky/dawn/bg.webp?h=bd87ecd8","top":"#10
 // ===== ASSET HASH START =====
 // tools/prep-assets.py 가 만든 값. 손으로 고치지 말고 도구를 다시 돌린다.
 const ASSET_HASH={"img/items/bat-wing.webp":"ee4920fd","img/items/bone.webp":"229e396b","img/items/borders/border-hero.webp":"3420e809","img/items/borders/border-high.webp":"4a7086e0","img/items/borders/border-legend.webp":"a8837052","img/items/borders/border-legendary.webp":"ea04d188","img/items/borders/border-rare.webp":"b83136f1","img/items/borders/border-uncommon.webp":"2fc9b550","img/items/borders/border-unique.webp":"4ed4fb85","img/items/broken-arrow.webp":"c4513f2e","img/items/gravel.webp":"be6cafaa","img/items/leaf.webp":"2dc55012","img/items/leather.webp":"83e3d5c2","img/items/pebble.webp":"bb421cfb","img/items/rope.webp":"d5efab0c","img/items/slime-jelly.webp":"b143caac","img/items/spider-silk.webp":"05276df5","img/items/twig.webp":"90b243ce","img/items/wild-mushroom.webp":"adb7aefd","img/items/wolf-tooth.webp":"ab453918","img/items/worn-glove.webp":"1db7593b","img/guestbook/catalog/anonymous-guest.webp":"5697e2fe","img/guestbook/catalog/bag.webp":"5ce37547","img/guestbook/catalog/chest.webp":"82af622d","img/guestbook/catalog/mushroom-soup.webp":"9d455d96","img/guestbook/catalog/oakleaf-potion.webp":"5baa3213","img/guestbook/catalog/wooden-cookbook.webp":"bd7a9b3b","img/tutorial/bag-items.webp":"c3bcd972","img/tutorial/bathing.webp":"cdc91759","img/tutorial/guest-cards.webp":"0db8839f","img/tutorial/item-sale.webp":"d454b4b7","img/tutorial/merchant-level.webp":"3f2b55f7","img/tutorial/merchant-loot.webp":"37206ff0","img/tutorial/merchant-shelf.webp":"fdba49d0","img/tutorial/merchant-visit.webp":"119f0df1","img/tutorial/return-gift.webp":"7e9337f1","img/tutorial/spring-hours.webp":"d473d2b6","img/tutorial/walking.webp":"78d61a86","img/restaurant/order-tickets/chill.webp":"48a30df4","img/restaurant/order-tickets/coin.webp":"ba502254","img/restaurant/order-tickets/cookbook.webp":"cf108762","img/restaurant/order-tickets/crate.webp":"3e7a6121","img/restaurant/order-tickets/flip.webp":"afcb85ec","img/restaurant/order-tickets/frame.webp":"18f30c34","img/restaurant/order-tickets/header.webp":"9d32e7ee","img/restaurant/order-tickets/lock.webp":"1ac7faff","img/restaurant/order-tickets/mushroom-pudding.webp":"8dca65e5","img/restaurant/order-tickets/panel-wood.webp":"67f85474","img/restaurant/order-tickets/restaurant-lv1.webp":"def92d42","img/restaurant/order-tickets/restaurant-lv2-preview.webp":"98a3a91c","img/restaurant/order-tickets/shelf-frame.webp":"815c8ce7","img/restaurant/order-tickets/shelf-plate.webp":"b5f3e466","img/restaurant/order-tickets/shelf-wood.webp":"819897cb","img/restaurant/order-tickets/slime-pudding.webp":"bc7a50eb","img/restaurant/order-tickets/stir.webp":"98c30fe7","img/restaurant/order-tickets/upgrade.webp":"297a80b2","audio/inn-theme-2.mp3":"3c5fddea","audio/inn-theme-3.mp3":"2f6fef2f","audio/inn-theme-4.mp3":"e2fbff2a","audio/inn-theme-5.mp3":"8a6a6a20","audio/inn-theme.mp3":"ff016350"};
-const BUILD='53a47c500f8c';
+const BUILD='97bdc1167e97';
 // ===== ASSET HASH END =====
 // Every picture and font address carries a fingerprint of the file, so a changed file is fetched
 // at once and an unchanged one stays cached. Addresses written in this file are stamped by the tool;
@@ -5326,9 +5299,7 @@ const GUEST_WALK_SIZE=112, WALK_CYCLE_MS=800;
 // Standing silhouette's longest edge [source pixels, target world pixels].
 // Use the same scale for every pose of that form, preserving the original proportions.
 const GUEST_WORLD_SIZE={
-  /* DEV_ONLY_START */
   danhong:[224,68],
-  /* DEV_ONLY_END */
   'dodoring-2':[224,92],namuna:[216,86],dor:[224,80],jinuk:[186,74],haeba:[224,74],
   bami:[224,68],dodoring:[224,68],puru:[218,68],bosong:[204,60]
 };
@@ -5782,9 +5753,7 @@ function nextUnlocks(L,completed=false){
   if(L===ANNEX_LEVEL)unlocks.push('식당'+construction,'식당 완공 후 요리 해금');
   if(L===RESTAURANT_LEVELS[2].inn)unlocks.push('식당 2레벨 업그레이드 '+(completed?'해금':'가능'));
   if(newGuest)unlocks.push('새로운 손님 해금');
-  /* DEV_ONLY_START */
   if(L===ANNEX_LEVEL)unlocks.push('E등급 손님 등장','새 지역 출신 손님을 만나면 지도에 출신지 표시');
-  /* DEV_ONLY_END */
   return unlocks;
 }
 function buildingStock(k){return RES.includes(k)?state[k]:countOf(state.guestWorld.items[k]);}
@@ -6860,9 +6829,7 @@ const GUIDE_SECTIONS={
 const BOOKMARKS=[
   {id:'all',short:'전체',label:'전체 손님',icon:'book',color:'#845545'},
   {id:'forest',short:'네이처',label:'네이처 마을',icon:'leaf',color:'#526746'},
-  /* DEV_ONLY_START */
   {id:'animoeul',short:'애니모을',label:'애니모을',icon:'paw',color:'#4a5a3a',hiddenUntilMet:true}
-  /* DEV_ONLY_END */
 ];
 let guideSection='',book=null;
 function bookGuests(mark=book.mark){
@@ -7281,9 +7248,7 @@ function closeModal(acknowledge=false){
     settings.hidden=false;settings.querySelector('[data-act="reset"]').focus({preventScroll:true});
     return;
   }
-  /* DEV_ONLY_START */
   if(acknowledge&&l.querySelector('.recipe-gift')){state.recipeGiftFrom='';save(lastTick);}
-  /* DEV_ONLY_END */
   const completed=l.querySelector('[data-build-notice]')?.dataset.buildNotice;
   if(acknowledge&&completed&&state.buildNotices[0]===completed){
     state.buildNotices.shift();save(lastTick);
@@ -7759,7 +7724,6 @@ function presentGameEvents(celebrateInn=false){
     else beginOpening(false,null,true);
   }
   else if(state.upgradeGuide)resumeUpgradeGuide();
-  /* DEV_ONLY_START */
   else if(state.recipeGiftFrom){
     const giver=GUESTS.find(g=>g.id===state.recipeGiftFrom);
     const ingredients=SLIME_PUDDING.materials.map(item=>item.name+' '+item.amount+'개').join(' · ');
@@ -7767,7 +7731,6 @@ function presentGameEvents(celebrateInn=false){
       +'<div><p><strong>'+esc(TUTORIAL_BOOK.name)+' 1권</strong></p><p>'+ingredients+'</p></div></div>'
       +'<p>가방에서 책을 펼치면 슬라임 푸딩 만드는 법을 배워요.</p><p>세계지도에 애니모을이 표시됐어요.</p>');
   }
-  /* DEV_ONLY_END */
   else if(state.dodoringLetter==='unread')showDodoringLetter();
   else if(state.awayReceipt)awayModal(state.awayReceipt);
   else showPendingGuide();

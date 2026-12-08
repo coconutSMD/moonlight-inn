@@ -17,7 +17,7 @@ const api = new Function(script.slice(a, b) + `;return {
   NEWS: typeof NEWS!=='undefined'?NEWS:undefined,
   LATEST_NEWS: typeof LATEST_NEWS!=='undefined'?LATEST_NEWS:undefined,
   newState: typeof newState!=='undefined'?newState:undefined,
-  parseSave, workDuration, GUESTS, ATLAS_PLACES, ITEM_CATALOG,
+  parseSave, workDuration, GUESTS, ATLAS_PLACES, ITEM_CATALOG, RECIPE_CATALOG, GUEST_ADVENTURE_RULES,
   SAVE_SEASON: typeof SAVE_SEASON!=='undefined'?SAVE_SEASON:undefined,
   innkeeperName: typeof innkeeperName!=='undefined'?innkeeperName:undefined,
   needsInnkeeper: typeof needsInnkeeper!=='undefined'?needsInnkeeper:undefined
@@ -67,27 +67,31 @@ assert.deepStrictEqual(api.innArtSize(1), { w: 320, h: 256 });
 if (api.PUBLIC !== undefined) {
   assert.strictEqual(api.PUBLIC, true, '루트 index.html은 공개판이어야 해요');
   const versions = api.NEWS.map(news => news.v);
-  assert.ok(['1.2', '1.1.1', '1.1', '1.0.1'].every(version => versions.includes(version)));
+  assert.ok(['1.3', '1.2', '1.1.1', '1.1', '1.0.1'].every(version => versions.includes(version)));
   for (const news of api.NEWS) {
     assert.match(news.date, /^\d{4}\.\d{2}\.\d{2}$/);
     assert.match(news.time, /^\d{2}:\d{2}$/);
     assert.ok(news.sections.length && news.sections.every(section => section.title));
   }
-  const release = api.NEWS.find(news => news.v === '1.2');
+  const release = api.NEWS.find(news => news.v === '1.3');
   assert.deepStrictEqual(release.sections.map(section => section.title), [
-    '새로운 모험가가 왔습니다!', '여관 최대 레벨 상향', '시스템 개선 및 버그 수정'
+    '새로운 손님이 왔습니다!', '출석 이벤트를 시작합니다!', '배경음악이 추가되었습니다', '시스템 개선', '버그 수정'
   ]);
   assert.strictEqual(api.LATEST_NEWS, api.NEWS[0].v);
   const fresh = api.newState();
   assert.strictEqual(fresh.guestWorld.readNews, api.LATEST_NEWS, '새로 시작하면 뉴스 점이 없어야 해요');
   assert.strictEqual(fresh.season, api.SAVE_SEASON, '새 저장에 개업 이후 표시가 있어야 해요');
-  assert.doesNotMatch(html, /grantDevGold|setQuickWork|dev-gold|dev-quick|show me the money|no time no mercy|chamusae|차무새|soongi|숭이|animoeul|애니모을|TUTORIAL_BOOK|wolf-tooth|늑대 이빨|mushroom-pudding|버섯 푸딩|eAdventure/i);
-  assert.ok(['yeoul', 'beoseo'].every(id => api.GUESTS.some(guest => guest.id === id)));
-  assert.strictEqual(api.ATLAS_PLACES.length, 2);
-  assert.ok(!api.ITEM_CATALOG.has('tutorial-recipe-book'));
+  // 개발판 도구는 공개판에 없고, 공개판 1.3부터 모든 손님·재료·요리는 공개판에도 있다.
+  assert.doesNotMatch(html, /grantDevGold|setQuickWork|dev-gold|dev-quick|dev-controls|devAttendance|DEV_NEWS|show me the money|no time no mercy/i);
+  assert.ok(['yeoul', 'beoseo', 'danhong', 'chamusae', 'soongi'].every(id => api.GUESTS.some(guest => guest.id === id)));
+  assert.strictEqual(api.ATLAS_PLACES.length, 3);
+  assert.ok(api.ITEM_CATALOG.has('tutorial-recipe-book') && api.ITEM_CATALOG.has('wolf-tooth'));
+  assert.ok(api.RECIPE_CATALOG.some(recipe => recipe.id === 'mushroom-pudding'));
+  assert.ok(api.GUEST_ADVENTURE_RULES.E);
   for (const asset of ['guests/chamusae', 'hot-spring/soak-chamusae.webp', 'restaurant/dining/chamusae.webp',
-    'guests/soongi', 'hot-spring/soak-soongi.webp', 'restaurant/dining/soongi.webp']) {
-    assert.ok(!fs.existsSync(path.join(__dirname, '..', 'img', asset)), asset);
+    'guests/soongi', 'hot-spring/soak-soongi.webp', 'restaurant/dining/soongi.webp', 'guests/danhong',
+    'items/wolf-tooth.webp', 'restaurant/order-tickets/mushroom-pudding.webp']) {
+    assert.ok(fs.existsSync(path.join(__dirname, '..', 'img', asset)), asset);
   }
   const hour = 3600000;
   const imported = api.parseSave(JSON.stringify({ ...fresh, t: 1000, inn: 4, buildEnd: 3500,
@@ -101,9 +105,9 @@ if (api.PUBLIC !== undefined) {
   assert.strictEqual(api.workDuration(5 * hour, { quickTimers: true }), 5 * hour);
   assert.strictEqual(imported.gold, 420);
   assert.ok(!Object.hasOwn(imported, 'quickTimers'));
-  assert.ok(!Object.hasOwn(imported, 'recipeGiftFrom'));
-  assert.deepStrictEqual(imported.discovered, ['dodoring']);
-  assert.deepStrictEqual(imported.guestWorld.items, { twig: 2 });
+  assert.strictEqual(imported.recipeGiftFrom, '', '차무새를 아직 만나지 않았으면 선물 안내를 지워요');
+  assert.deepStrictEqual(imported.discovered, ['dodoring', 'chamusae']);
+  assert.deepStrictEqual(imported.guestWorld.items, { 'tutorial-recipe-book': 1, twig: 2 });
   // 숙박부 서명: 처음에는 튜토리얼 뒤에, 이어 할 때는 서명하지 않은 경우 바로 묻는다.
   assert.strictEqual(fresh.innkeeper, '', '새 저장은 아직 서명 전');
   assert.strictEqual(api.needsInnkeeper(fresh), false, '튜토리얼 중에는 묻지 않아요');

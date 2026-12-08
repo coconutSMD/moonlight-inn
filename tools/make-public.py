@@ -20,16 +20,10 @@ SWAPS = [
 ]
 FOLDERS = ['img', 'fonts', 'audio']
 FILES = ['version.json']
-DEV_ONLY_GUESTS = ('chamusae', 'danhong', 'soongi')
-DEV_ONLY_ART = {
-    Path(pattern.format(guest))
-    for guest in DEV_ONLY_GUESTS
-    for pattern in ('guests/{}', 'hot-spring/soak-{}.webp', 'restaurant/dining/{}.webp')
-}
-# E등급 재료 그림은 해당 모험이 공개될 때까지 공개판에 넣지 않는다.
-DEV_ONLY_ART |= {Path('items/' + name + '.webp') for name in (
-    'wolf-tooth', 'bat-wing', 'spider-silk', 'broken-arrow', 'worn-glove', 'wild-mushroom')}
-DEV_ONLY_ART.add(Path('restaurant/order-tickets/mushroom-pudding.webp'))
+# 개발판에만 있는 손님과 그림. 공개판 1.3부터 모든 손님과 재료를 공개판에도 넣는다.
+# 다시 개발판에만 두고 싶은 손님이나 그림이 생기면 여기에 적는다.
+DEV_ONLY_GUESTS = ()
+DEV_ONLY_ART = set()
 DEV_START = '/* DEV_ONLY_START */'
 DEV_END = '/* DEV_ONLY_END */'
 
