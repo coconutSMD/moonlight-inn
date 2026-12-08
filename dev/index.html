@@ -13,9 +13,9 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
 <!-- The first screen uses these three fonts; start them with the page instead of after the styles. -->
-<link rel="preload" href="fonts/Paperlogy-4Regular.woff2?h=07afd884" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="fonts/Paperlogy-5Medium.woff2?h=9561692c" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="fonts/heading.woff2?h=e236ac24" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/Paperlogy-4Regular.woff2?h=3b0089ea" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/Paperlogy-5Medium.woff2?h=a4d6edde" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/heading.woff2?h=64947290" as="font" type="font/woff2" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Jua&display=swap" rel="stylesheet">
@@ -111,11 +111,11 @@ textarea{
 #world .grass{background-position:0 0}
 #world .grass.gust{animation:gust 2.4s steps(24,jump-none) 1}
 @keyframes gust{from{background-position-y:0}to{background-position-y:var(--gend)}}
-@font-face{font-family:SignHeading;src:url(fonts/heading.woff2?h=e236ac24) format('woff2');font-display:swap}
-@font-face{font-family:SignCountdown;src:url(fonts/countdown.woff2?h=fa47c835) format('woff2');font-display:swap}
-@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-3Light.woff2?h=3bfe918e) format('woff2');font-weight:300;font-display:swap}
-@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-4Regular.woff2?h=07afd884) format('woff2');font-weight:400;font-display:swap}
-@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-5Medium.woff2?h=9561692c) format('woff2');font-weight:500;font-display:swap}
+@font-face{font-family:SignHeading;src:url(fonts/heading.woff2?h=64947290) format('woff2');font-display:swap}
+@font-face{font-family:SignCountdown;src:url(fonts/countdown.woff2?h=e5e4f368) format('woff2');font-display:swap}
+@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-3Light.woff2?h=e8281145) format('woff2');font-weight:300;font-display:swap}
+@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-4Regular.woff2?h=3b0089ea) format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-5Medium.woff2?h=a4d6edde) format('woff2');font-weight:500;font-display:swap}
 .build-sign{
   position:absolute;left:618px;top:607px;transform:translate(-50%,-100%);width:9.5em;aspect-ratio:264/167;
   background:url(img/build-sign.webp?h=6266943f) center/contain no-repeat;image-rendering:pixelated;pointer-events:none;
@@ -326,6 +326,19 @@ body.page #view .hcard,body.page #view .relic{background:#2a1d13}
 .lodging-header h2{font:clamp(17px,1.7vw,24px)/1.15 SignHeading,sans-serif}
 .settings-body{padding:clamp(14px,2.5vw,26px);min-height:0;overflow-y:auto;overscroll-behavior:contain}
 .settings-body>p,.system-copy{color:#eadac0;font:400 15px/1.6 Paperlogy,sans-serif}
+.music-control{margin-bottom:18px;padding:12px 15px 6px;border:1px solid #957149;background:#483326;color:#f4e6ca}
+.music-control>div{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.music-control label{font:22px/1.2 SignHeading,sans-serif;color:#ffe5b2}
+.music-control span{font:600 16px/1.3 Paperlogy,sans-serif;font-variant-numeric:tabular-nums}
+.music-volume{display:block;width:100%;height:44px;margin:0;appearance:none;-webkit-appearance:none;background:transparent;cursor:pointer;
+  --music-track:linear-gradient(90deg,#edbd79 0 var(--volume),#2a1c13 var(--volume) 100%)}
+.music-volume:focus-visible{outline:2px solid #ffdc9a;outline-offset:2px}
+.music-volume::-webkit-slider-runnable-track{height:8px;border:1px solid #a47b53;background:var(--music-track)}
+.music-volume::-moz-range-track{height:6px;border:1px solid #a47b53;background:var(--music-track)}
+.music-volume::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;width:22px;height:24px;margin-top:-9px;border:2px solid #663e23;
+  border-radius:3px;background:#f4d391;box-shadow:inset 0 0 0 1px #ffe7af,0 2px #2a1c13}
+.music-volume::-moz-range-thumb{width:18px;height:20px;border:2px solid #663e23;border-radius:3px;background:#f4d391;
+  box-shadow:inset 0 0 0 1px #ffe7af,0 2px #2a1c13}
 /* DEV_ONLY_START */
 .dev-controls{margin-bottom:18px;padding:12px 15px;border:1px solid #957149;background:#483326;color:#f4e6ca}
 .dev-controls h3{font:23px/1.2 SignHeading,sans-serif;color:#ffdb99;margin:0 0 6px}
@@ -945,8 +958,8 @@ table.materials-table :is(th,td):last-child{text-align:right;white-space:nowrap;
 .field-open{position:absolute;inset:0;width:100%;height:100%;border-radius:4px}
 
 /* Guestbook. The game keeps its own header and navigation around the open book. */
-@font-face{font-family:GuestbookSerif;src:url(fonts/guestbook-serif.woff2?h=4c64c815) format('woff2');font-display:swap}
-@font-face{font-family:GuestbookSans;src:url(fonts/guestbook-sans.woff2?h=6b12e61c) format('woff2');font-display:swap}
+@font-face{font-family:GuestbookSerif;src:url(fonts/guestbook-serif.woff2?h=5c32836e) format('woff2');font-display:swap}
+@font-face{font-family:GuestbookSans;src:url(fonts/guestbook-sans.woff2?h=be83a195) format('woff2');font-display:swap}
 @font-face{font-family:MemomentKkukkukk;src:url(fonts/dodoring-letter.woff2?h=f064e0de) format('woff2');font-display:swap}
 body.page #view.reading{
   --book-grain:url(img/guestbook/paper.webp?h=b3a7c065);
@@ -4949,13 +4962,63 @@ const WORLD={"phases":{"dawn":{"bg":"img/sky/dawn/bg.webp?h=bd87ecd8","top":"#10
 // ===== ASSET HASH START =====
 // tools/prep-assets.py 가 만든 값. 손으로 고치지 말고 도구를 다시 돌린다.
 const ASSET_HASH={"img/items/bone.webp":"229e396b","img/items/borders/border-hero.webp":"3420e809","img/items/borders/border-high.webp":"4a7086e0","img/items/borders/border-legend.webp":"a8837052","img/items/borders/border-legendary.webp":"ea04d188","img/items/borders/border-rare.webp":"b83136f1","img/items/borders/border-uncommon.webp":"2fc9b550","img/items/borders/border-unique.webp":"4ed4fb85","img/items/gravel.webp":"be6cafaa","img/items/leaf.webp":"2dc55012","img/items/leather.webp":"83e3d5c2","img/items/pebble.webp":"bb421cfb","img/items/rope.webp":"d5efab0c","img/items/slime-jelly.webp":"b143caac","img/items/twig.webp":"90b243ce","img/guestbook/catalog/anonymous-guest.webp":"5697e2fe","img/guestbook/catalog/bag.webp":"5ce37547","img/guestbook/catalog/chest.webp":"82af622d","img/guestbook/catalog/mushroom-soup.webp":"9d455d96","img/guestbook/catalog/oakleaf-potion.webp":"5baa3213","img/guestbook/catalog/wooden-cookbook.webp":"bd7a9b3b","img/tutorial/bag-items.webp":"c3bcd972","img/tutorial/bathing.webp":"cdc91759","img/tutorial/guest-cards.webp":"0db8839f","img/tutorial/item-sale.webp":"d454b4b7","img/tutorial/merchant-level.webp":"3f2b55f7","img/tutorial/merchant-loot.webp":"37206ff0","img/tutorial/merchant-shelf.webp":"fdba49d0","img/tutorial/merchant-visit.webp":"119f0df1","img/tutorial/return-gift.webp":"7e9337f1","img/tutorial/spring-hours.webp":"d473d2b6","img/tutorial/walking.webp":"78d61a86","img/restaurant/order-tickets/chill.webp":"48a30df4","img/restaurant/order-tickets/coin.webp":"ba502254","img/restaurant/order-tickets/cookbook.webp":"cf108762","img/restaurant/order-tickets/crate.webp":"3e7a6121","img/restaurant/order-tickets/flip.webp":"afcb85ec","img/restaurant/order-tickets/frame.webp":"18f30c34","img/restaurant/order-tickets/header.webp":"9d32e7ee","img/restaurant/order-tickets/lock.webp":"1ac7faff","img/restaurant/order-tickets/panel-wood.webp":"67f85474","img/restaurant/order-tickets/restaurant-lv1.webp":"def92d42","img/restaurant/order-tickets/restaurant-lv2-preview.webp":"98a3a91c","img/restaurant/order-tickets/shelf-frame.webp":"815c8ce7","img/restaurant/order-tickets/shelf-plate.webp":"b5f3e466","img/restaurant/order-tickets/shelf-wood.webp":"819897cb","img/restaurant/order-tickets/slime-pudding.webp":"bc7a50eb","img/restaurant/order-tickets/stir.webp":"98c30fe7","img/restaurant/order-tickets/upgrade.webp":"297a80b2"};
-const BUILD='7762003e39e9';
+const BUILD='95f7d8e573a1';
 // ===== ASSET HASH END =====
 // Every picture and font address carries a fingerprint of the file, so a changed file is fetched
 // at once and an unchanged one stays cached. Addresses written in this file are stamped by the tool;
 // addresses built at run time look theirs up here.
 function asset(path){const h=ASSET_HASH[path];return h?path+'?h='+h:path;}
 const $=s=>document.querySelector(s);
+const musicPath='audio/inn-theme.mp3',musicKey=KEY+':'+EDITION+':music-volume';
+let musicVolume=35,music,musicContext,musicGain;
+try{
+  const saved=localStorage.getItem(musicKey);
+  if(/^(?:\d{1,2}|100)$/.test(saved))musicVolume=Number(saved);
+}catch{}
+function syncMusic(fromGesture=false){
+  if(!ownsSession||document.hidden||musicVolume===0){music?.pause();return;}
+  if(!music){
+    if(!fromGesture||!ASSET_HASH[musicPath])return;
+    music=new Audio();
+    music.loop=true;
+    // Use gain for platforms that leave media element volume under system control.
+    const AudioEngine=window.AudioContext||window.webkitAudioContext;
+    if(AudioEngine){
+      try{
+        const context=new AudioEngine(),gain=context.createGain();
+        gain.connect(context.destination);
+        context.createMediaElementSource(music).connect(gain);
+        musicContext=context;musicGain=gain;
+      }catch{}
+    }
+    music.src=asset(musicPath);
+  }
+  if(musicGain)musicGain.gain.value=musicVolume/100;
+  else music.volume=musicVolume/100;
+  if(musicContext&&musicContext.state!=='running')musicContext.resume().catch(()=>{});
+  if(music.paused)music.play().catch(()=>{});
+}
+function unlockMusic(event){
+  if(event.isTrusted)syncMusic(true);
+}
+document.addEventListener('click',unlockMusic,true);
+document.addEventListener('keydown',event=>{
+  if(!event.repeat&&!event.altKey&&!event.ctrlKey&&!event.metaKey&&event.key!=='Escape')unlockMusic(event);
+},true);
+$('#layer').addEventListener('pointerup',event=>{
+  if(event.target.id==='music-volume')unlockMusic(event);
+});
+$('#layer').addEventListener('input',event=>{
+  const range=event.target;
+  if(!ownsSession||range.id!=='music-volume')return;
+  musicVolume=range.valueAsNumber;
+  const percent=musicVolume+'%';
+  range.style.setProperty('--volume',percent);
+  range.setAttribute('aria-valuetext',percent);
+  $('#music-level').textContent=percent;
+  try{localStorage.setItem(musicKey,String(musicVolume));}catch{}
+  syncMusic(event.isTrusted);
+});
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function fmt(n){
   n=Math.floor(n);
@@ -6962,6 +7025,9 @@ function settingsFields(){
     +'<button type="button" class="register-button" data-act="dev-att-reset">출석 기록 지우기</button></div></div></section>';
   /* DEV_ONLY_END */
   return '<div class="settings-body">'
+   +'<div class="music-control"><div><label for="music-volume">배경음악</label><span id="music-level" aria-hidden="true">'+musicVolume+'%</span></div>'
+   +'<input class="music-volume" id="music-volume" type="range" min="0" max="100" step="1" value="'+musicVolume+'"'
+   +' aria-valuetext="'+musicVolume+'%" style="--volume:'+musicVolume+'%"></div>'
    /* DEV_ONLY_START */
    +dev
    /* DEV_ONLY_END */
@@ -8571,6 +8637,7 @@ function leaveSession(){
   if(ownsSession&&state)save(lastTick,true);
   playArchive?.leave();
   ownsSession=false;
+  syncMusic();
   if(releaseSession){releaseSession();releaseSession=null;}
 }
 function parkSession(){
@@ -8597,6 +8664,7 @@ function enterSession(){
     playArchive?.enter();
     if(!state)start();
     else{tick(true);updateSkyClock();}
+    syncMusic();
     return held;
   }
   if(sharedStorage&&navigator.locks)navigator.locks.request(sessionKey,play).catch(error=>{
