@@ -20,10 +20,11 @@ SWAPS = [
 ]
 FOLDERS = ['img', 'fonts']
 FILES = ['version.json']
+DEV_ONLY_GUESTS = ('chamusae', 'danhong')
 DEV_ONLY_ART = {
-    Path('guests/chamusae'),
-    Path('hot-spring/soak-chamusae.webp'),
-    Path('restaurant/dining/chamusae.webp'),
+    Path(pattern.format(guest))
+    for guest in DEV_ONLY_GUESTS
+    for pattern in ('guests/{}', 'hot-spring/soak-{}.webp', 'restaurant/dining/{}.webp')
 }
 DEV_START = '/* DEV_ONLY_START */'
 DEV_END = '/* DEV_ONLY_END */'
@@ -50,7 +51,8 @@ def strip_dev_code(html):
 def exclude_dev_guest(match):
     world = json.loads(match[1])
     for guests in (world['guests'], world['hotSpring']['guests'], world['restaurant']['guests']):
-        guests.pop('chamusae', None)
+        for guest in DEV_ONLY_GUESTS:
+            guests.pop(guest, None)
     return 'const WORLD=' + json.dumps(world, ensure_ascii=False, separators=(',', ':')) + ';'
 
 
