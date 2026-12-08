@@ -2552,6 +2552,26 @@ function dayVisit(state, guest, service, nextRoll) {
   return state.guests.find(stay => stay.characterId === guest.id);
 }
 
+// Return reports stay visible without adding a guestbook dot. Legacy flags can include trip alerts.
+{
+  let inn = hotel();
+  lodge(inn, dodoring);
+  assert.equal(inn.guestJournals.dodoring.recent.length, 1);
+  assert.equal(game.unreadEntry(inn, 'notes', dodoring.id), false);
+  assert.equal(game.unreadEntry(inn, 'notes', bami.id), true);
+
+  delete inn.guestWorld.notesWithoutTrips;
+  inn.guestWorld.unread.notes.push(dodoring.id);
+  inn = load(inn);
+  assert.equal(inn.guestJournals.dodoring.recent.length, 1);
+  assert.equal(game.unreadEntry(inn, 'notes', dodoring.id), false);
+  assert.equal(game.unreadEntry(inn, 'notes', bami.id), true);
+
+  dodoring.likes = ['service:a'];
+  game.discoverPreference(dodoring, 'service:a', inn);
+  assert.equal(game.unreadEntry(load(inn), 'notes', dodoring.id), true);
+}
+
 // The level-two meeting interrupts the real construction deadline online and after a long absence.
 for (const absence of [1, 13 * hour]) {
   let s = hotel(1);
