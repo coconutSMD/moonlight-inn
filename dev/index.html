@@ -1355,7 +1355,7 @@ body.page #event-dock{display:none}
 .att-header .inn-close{border:1px solid transparent;border-radius:2px}
 @media(hover:hover){.att-header .inn-close:hover{border-color:#9c744d;background:#6c492e}}
 .att-body{
-  --seal-size:43px;--stamp-scale:.62;display:grid;gap:12px;padding:clamp(10px,3vw,17px);
+  --seal-size:43px;display:grid;gap:12px;padding:clamp(10px,3vw,17px);
   background:url(img/guestbook/paper.webp?h=b3a7c065),linear-gradient(140deg,#f6e8c7,#efd7a3);
   color:#4a301c;box-shadow:inset 0 0 0 1px #b08a56,inset 0 0 12px #9b6b3338;
 }
@@ -1390,13 +1390,7 @@ body.page #event-dock{display:none}
 .att-reward{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:1px 3px;overflow-wrap:anywhere}
 .att-reward img,.att-reward svg{width:21px;height:21px;object-fit:contain;image-rendering:pixelated}
 .att-seal{display:block;width:var(--seal-size);height:auto;pointer-events:none}
-.att-stamp-fx{
-  position:absolute;z-index:2;left:50%;bottom:4px;width:calc(128px * var(--stamp-scale));height:calc(160px * var(--stamp-scale));
-  transform:translateX(-50%);background:url(img/attendance/stamp-normal.webp?h=667f6e87) 0 0 / 800% 300% no-repeat;pointer-events:none;
-}
-.att-stamp-fx.gold{background-image:url(img/attendance/stamp-gold.webp?h=b6b0d8cb)}
-.att-day.slam .att-seal{visibility:hidden}
-.att-day.slam:not(.reveal) .att-gift{visibility:hidden}
+.att-day.pressing .att-gift{visibility:hidden}
 .att-claim{
   min-height:46px;width:100%;border-color:#99622d;border-radius:2px;font:21px/1.15 SignHeading,sans-serif;
   background:linear-gradient(#ffdf9c,#e6ae64);box-shadow:inset 0 1px #fff2c7,inset 0 -2px #a66d36,0 1px 2px #5a34193f;
@@ -1428,11 +1422,18 @@ body.page #event-dock{display:none}
 .att-popup-name{margin:0;color:#5c351b;font:700 clamp(14px,3.8vw,17px)/1.25 Paperlogy,sans-serif;overflow-wrap:anywhere}
 .att-popup-card .att-claim{min-width:110px;width:auto;min-height:44px;margin-top:3px}
 @media(prefers-reduced-motion:no-preference){
+  @keyframes attInkPress{
+    0%,14%{opacity:0;transform:scale(1.16)}
+    24%{opacity:1;transform:scale(.92)}
+    55%{opacity:1;transform:scale(1.025)}
+    100%{opacity:1;transform:none}
+  }
+  .att-day.pressing .att-seal{animation:attInkPress 300ms ease-out both}
   @keyframes attPopup{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
   .att-popup-card{animation:attPopup .22s ease-out both}
 }
 @media(max-height:420px){
-  .att-body{--seal-size:25px;--stamp-scale:.4;gap:7px;padding:7px 10px 9px}
+  .att-body{--seal-size:25px;gap:7px;padding:7px 10px 9px}
   .att-chance{padding-bottom:5px}
   .att-chance>div{display:flex;justify-content:center;align-items:baseline;gap:2px 5px;flex-wrap:wrap}
   .att-chance dd{font-size:16px}
@@ -1446,7 +1447,7 @@ body.page #event-dock{display:none}
 }
 @media(max-height:350px){
   .inn-dialog .att-header{padding-block:0}
-  .att-body{--seal-size:21px;--stamp-scale:.34;gap:6px;padding:6px 8px}
+  .att-body{--seal-size:21px;gap:6px;padding:6px 8px}
   .att-grid{gap:4px}
   .att-day{min-height:60px}
 }
@@ -4948,7 +4949,7 @@ const WORLD={"phases":{"dawn":{"bg":"img/sky/dawn/bg.webp?h=bd87ecd8","top":"#10
 // ===== ASSET HASH START =====
 // tools/prep-assets.py 가 만든 값. 손으로 고치지 말고 도구를 다시 돌린다.
 const ASSET_HASH={"img/items/bone.webp":"229e396b","img/items/borders/border-hero.webp":"3420e809","img/items/borders/border-high.webp":"4a7086e0","img/items/borders/border-legend.webp":"a8837052","img/items/borders/border-legendary.webp":"ea04d188","img/items/borders/border-rare.webp":"b83136f1","img/items/borders/border-uncommon.webp":"2fc9b550","img/items/borders/border-unique.webp":"4ed4fb85","img/items/gravel.webp":"be6cafaa","img/items/leaf.webp":"2dc55012","img/items/leather.webp":"83e3d5c2","img/items/pebble.webp":"bb421cfb","img/items/rope.webp":"d5efab0c","img/items/slime-jelly.webp":"b143caac","img/items/twig.webp":"90b243ce","img/guestbook/catalog/anonymous-guest.webp":"5697e2fe","img/guestbook/catalog/bag.webp":"5ce37547","img/guestbook/catalog/chest.webp":"82af622d","img/guestbook/catalog/mushroom-soup.webp":"9d455d96","img/guestbook/catalog/oakleaf-potion.webp":"5baa3213","img/guestbook/catalog/wooden-cookbook.webp":"bd7a9b3b","img/tutorial/bag-items.webp":"c3bcd972","img/tutorial/bathing.webp":"cdc91759","img/tutorial/guest-cards.webp":"0db8839f","img/tutorial/item-sale.webp":"d454b4b7","img/tutorial/merchant-level.webp":"3f2b55f7","img/tutorial/merchant-loot.webp":"37206ff0","img/tutorial/merchant-shelf.webp":"fdba49d0","img/tutorial/merchant-visit.webp":"119f0df1","img/tutorial/return-gift.webp":"7e9337f1","img/tutorial/spring-hours.webp":"d473d2b6","img/tutorial/walking.webp":"78d61a86","img/restaurant/order-tickets/chill.webp":"48a30df4","img/restaurant/order-tickets/coin.webp":"ba502254","img/restaurant/order-tickets/cookbook.webp":"cf108762","img/restaurant/order-tickets/crate.webp":"3e7a6121","img/restaurant/order-tickets/flip.webp":"afcb85ec","img/restaurant/order-tickets/frame.webp":"18f30c34","img/restaurant/order-tickets/header.webp":"9d32e7ee","img/restaurant/order-tickets/lock.webp":"1ac7faff","img/restaurant/order-tickets/panel-wood.webp":"67f85474","img/restaurant/order-tickets/restaurant-lv1.webp":"def92d42","img/restaurant/order-tickets/restaurant-lv2-preview.webp":"98a3a91c","img/restaurant/order-tickets/shelf-frame.webp":"815c8ce7","img/restaurant/order-tickets/shelf-plate.webp":"b5f3e466","img/restaurant/order-tickets/shelf-wood.webp":"819897cb","img/restaurant/order-tickets/slime-pudding.webp":"bc7a50eb","img/restaurant/order-tickets/stir.webp":"98c30fe7","img/restaurant/order-tickets/upgrade.webp":"297a80b2"};
-const BUILD='7b08510259c4';
+const BUILD='7762003e39e9';
 // ===== ASSET HASH END =====
 // Every picture and font address carries a fingerprint of the file, so a changed file is fetched
 // at once and an unchanged one stays cached. Addresses written in this file are stamped by the tool;
@@ -7298,6 +7299,7 @@ function showInnkeeperSign(){
 }
 // ===== 출석 이벤트 화면 =====
 let attendanceViewDay=0;
+const ATT_SEAL_ART={normal:'img/attendance/seal-normal.webp?h=3c204637',good:'img/attendance/seal-gold.webp?h=26f84771'};
 function attendancePrizeText(prize){
   if(prize.gold)return prize.gold.toLocaleString('ko-KR')+'골드';
   const item=ITEM_CATALOG.get(prize.id);
@@ -7309,17 +7311,17 @@ function attendancePrizeHtml(prize){
   return '<span class="book-sr">'+esc(attendancePrizeText(prize))+'</span><span class="att-reward" aria-hidden="true">'+art+amount+'</span>';
 }
 function attendanceChanceText(chance){return (chance*100).toLocaleString('ko-KR',{maximumFractionDigits:1})+'%';}
-// slam: 방금 도장을 찍는 칸의 번호(연출용). 좋은 보상은 금빛 도장, 일반 보상은 붉은 도장이다.
-function attendancePanel(slam=-1){
+// pressing: 방금 인장이 찍히는 칸의 번호.
+function attendancePanel(pressing=-1){
   const status=attendanceStatus(state);
   attendanceViewDay=status.today;
   const cells=status.prizes.map((prize,i)=>{
     const stamped=status.stamps[i]===1&&prize,today=!status.rewound&&i===status.index,missed=!stamped&&!status.rewound&&i<status.index;
-    const sealArt=prize?.g?'img/attendance/seal-gold.webp?h=26f84771':'img/attendance/seal-normal.webp?h=3c204637';
+    const sealArt=prize?.g?ATT_SEAL_ART.good:ATT_SEAL_ART.normal;
     const seal=stamped?'<img class="att-seal" src="'+sealArt+'" alt="'+(prize.g?'출석 완료 · 좋은 보상':'출석 완료')+'" draggable="false">':'';
     const content=stamped?attendancePrizeHtml(prize):missed?'<span class="att-missed-label">미출석</span>'
       :'<img class="att-mystery" src="img/attendance/mystery.webp?h=6c4aa83c" alt="아직 뽑지 않았어요" draggable="false">';
-    return '<li class="att-day'+(stamped?' stamped':'')+(stamped&&prize.g?' good':'')+(today?' today':'')+(missed?' missed':'')+(i===ATTENDANCE_DAYS-1?' last':'')+(i===slam?' slam':'')+'"'
+    return '<li class="att-day'+(stamped?' stamped':'')+(stamped&&prize.g?' good':'')+(today?' today':'')+(missed?' missed':'')+(i===ATTENDANCE_DAYS-1?' last':'')+(i===pressing?' pressing':'')+'"'
       +(today?' aria-current="date"':'')+'>'
       +'<span class="att-day-head"><b>'+(i+1)+'일차</b>'+(today?'<span class="att-today">오늘</span>':'')+'</span>'
       +'<span class="att-gift">'+content+'</span>'+seal+'</li>';
@@ -7332,9 +7334,8 @@ function attendancePanel(slam=-1){
     +'<button type="button" class="register-button att-claim" data-act="attendance-claim"'+(status.canClaim?'':' disabled')+'>'+label+'</button>';
 }
 // 스프라이트 시트(그림 한 장에 프레임이 격자로 놓인 것)를 정해진 속도로 한 번 재생한다.
-const ATT_STAMP={frames:22,cols:8,rows:3,frameMs:1000/30,impactMs:330};
 const ATT_BURST={frames:25,cols:8,rows:4,frameMs:32};
-const ATT_POPUP_AFTER_IMPACT_MS=245;
+const ATT_INK_BEFORE_POPUP_MS=390;
 function playAttendanceSprite(el,spec,done){
   let start=0;
   const step=now=>{
@@ -7361,7 +7362,6 @@ function showAttendancePopup(prize,calm){
   if(!calendar||sheet.querySelector('[data-att-popup]'))return;
   calendar.inert=true;
   sheet.insertAdjacentHTML('beforeend',attendancePopupHtml(prize,calm));
-  sheet.querySelector('.att-day.slam')?.classList.add('reveal');
   const burst=sheet.querySelector('.att-burst');
   if(burst)playAttendanceSprite(burst,ATT_BURST,()=>burst.remove());
   sheet.querySelector('[data-act="attendance-popup-close"]').focus({preventScroll:true});
@@ -7371,19 +7371,17 @@ function closeAttendancePopup(){
   if(!popup)return;
   popup.remove();
   $('#layer .att-calendar').inert=false;
-  const cell=$('#layer .att-day.slam');
-  if(cell){cell.classList.remove('slam','reveal');cell.querySelector('.att-stamp-fx')?.remove();}
   $('#layer .inn-close')?.focus({preventScroll:true});
 }
 function openAttendance(){
-  // 첫 도장 연출에서 그림이 늦게 뜨지 않도록 미리 받아 둔다.
-  for(const path of ['img/attendance/stamp-normal.webp?h=667f6e87','img/attendance/stamp-gold.webp?h=b6b0d8cb','img/attendance/reward-burst.webp?h=e49c136a'])new Image().src=path;
+  // 인장 이미지를 미리 받아 둔다.
+  for(const path of [...Object.values(ATT_SEAL_ART),'img/attendance/reward-burst.webp?h=e49c136a'])new Image().src=path;
   openModal('<div class="att-calendar"><header class="att-header"><img src="img/attendance/icon.webp?h=1cda2c46" alt="" draggable="false">'
     +'<h2 id="attendance-title">출석 체크</h2><button type="button" class="inn-close" data-act="close" aria-label="닫기">×</button></header>'
     +'<div class="att-body" data-attendance>'+attendancePanel()+'</div></div>','attendance-title');
   ($('#layer .att-claim:not(:disabled)')||$('#layer .inn-close')).focus({preventScroll:true});
 }
-// 출석하면 결과를 바로 정해 저장하고, 화면은 나무 도장이 쾅 찍힌 뒤 보상 창을 보여 준다.
+// 출석 결과는 바로 저장하고, 인장이 찍힌 뒤 보상 창을 보여 준다.
 function claimAttendanceClick(){
   if(!ownsSession||!$('#layer [data-attendance]'))return;
   tick();
@@ -7391,23 +7389,18 @@ function claimAttendanceClick(){
   if(!result)return;
   save(lastTick);updateDyn();
   const body=$('#layer [data-attendance]');
-  body.innerHTML=attendancePanel(result.index);
-  const calm=fxMuted(),cell=body.querySelector('.att-day.slam');
-  if(calm||!cell){
-    cell?.classList.remove('slam');
+  const calm=fxMuted();
+  body.innerHTML=attendancePanel(calm?-1:result.index);
+  if(calm){
     showAttendancePopup(result.prize,true);
     return;
   }
-  body.querySelector('.att-claim').blur();
-  const fx=document.createElement('span');
-  fx.className='att-stamp-fx'+(result.prize.g?' gold':'');
-  fx.setAttribute('aria-hidden','true');
-  cell.append(fx);
-  playAttendanceSprite(fx,ATT_STAMP,()=>{
-    if(!fx.isConnected)return;
-    fx.remove();cell.classList.remove('slam');
-  });
-  setTimeout(()=>{if(body.isConnected)showAttendancePopup(result.prize,false);},ATT_STAMP.impactMs+ATT_POPUP_AFTER_IMPACT_MS);
+  const cell=body.querySelector('.att-day.pressing');
+  setTimeout(()=>{
+    if(!cell?.isConnected)return;
+    cell.classList.remove('pressing');
+    showAttendancePopup(result.prize,false);
+  },ATT_INK_BEFORE_POPUP_MS);
 }
 // 오른쪽 위에 떠 있는 이벤트 아이콘. 서명한 뒤에 보이고, 오늘 출석하지 않았으면 빨간 점이 붙는다.
 function syncEventDock(){
