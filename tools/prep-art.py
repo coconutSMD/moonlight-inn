@@ -16,6 +16,7 @@
 #        python -I tools/prep-art.py --dev-merchant-shop art   (강담의 보따리 상점 그림 갱신)
 #        python -I tools/prep-art.py --dev-items art  (가방·도감에서 함께 쓰는 아이템 그림 갱신)
 #        python -I tools/prep-art.py --dev-currency art  (금화·캐시 티켓 아이콘 갱신)
+#        python -I tools/prep-art.py --dev-attendance art  (출석 아이콘·도장 갱신)
 # 그림을 만든 뒤에는 python tools/prep-assets.py 로 주소 지문과 새 버전 표시를 다시 붙인다.
 # 사용자 그림은 2배 픽셀(2x2)이라 NEAREST 로 절반 크기(세계 좌표 1px)로 줄여 저장한다.
 # 배치 파일(JSON)에서는 그림 위치·칸 크기·기준점·그리는 순서만 쓴다. 시간·속도·경로 같은 시스템 값은 쓰지 않는다.
@@ -383,6 +384,30 @@ def prepare_currency_icons(art, check_only):
                 if size == 96 and not check_only:
                     save(icon, Path('dev/img/currency') / f'{name}.webp', exact=True)
 
+def prepare_attendance_art(art, check_only):
+    """출석 이벤트 그림. 아이콘은 2배 픽셀이라 NEAREST로 절반, 도장·효과 시트는 부드러운 그림이라 LANCZOS로 절반 크기로 저장한다.
+    시트 셀 크기: 도장 256×320(8열×3행, 22프레임), 보상 효과 352×352(8열×4행, 25프레임)."""
+    plan = (
+        ('icon', (256, 256), Image.Resampling.NEAREST),
+        ('mystery', (24, 24), None),
+        ('seal-normal', (144, 144), Image.Resampling.LANCZOS),
+        ('seal-gold', (144, 144), Image.Resampling.LANCZOS),
+        ('stamp-normal', (2048, 960), Image.Resampling.LANCZOS),
+        ('stamp-gold', (2048, 960), Image.Resampling.LANCZOS),
+        ('reward-burst', (2816, 1408), Image.Resampling.LANCZOS),
+    )
+    for name, size, method in plan:
+        source = Path(art) / 'ui' / 'attendance' / f'{name}.png'
+        with Image.open(source) as original:
+            image = original.convert('RGBA')
+        if image.size != size or image.getchannel('A').getextrema()[0] != 0:
+            sys.exit(f'{source}은 {size[0]}×{size[1]}px 투명 PNG여야 해요')
+        if check_only:
+            continue
+        if method is not None:
+            image = image.resize((size[0] // 2, size[1] // 2), method)
+        save(image, Path('dev/img/attendance') / f'{name}.webp', exact=True)
+
 def prepare_menu_icon(art, name, check_only):
     source = Path(art) / 'menu' / f'{name}.png'
     with Image.open(source) as original:
@@ -568,6 +593,9 @@ def main():
     art = args[0] if args else 'art'
     if '--dev-currency' in sys.argv:
         prepare_currency_icons(art, check_only)
+        return
+    if '--dev-attendance' in sys.argv:
+        prepare_attendance_art(art, check_only)
         return
     if '--dev-items' in sys.argv:
         prepare_item_icons(art, check_only)

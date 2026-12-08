@@ -14,7 +14,7 @@ const game = new Function('Math', logic + `
   return { storePreparedDish, learnedRecipes, dishSalesReport, recentDishSales, diningPortions, grantDevGold, setQuickWork, MERCHANT, MERCHANT_LEVELS, roomRate, roomCap, merchantLevel, merchantGoods, merchantSchedule, stockMerchant, buyMerchantBundle, GUESTS, GUEST_ADVENTURES, GUEST_ADVENTURE_RULES, GUEST_VISIT_RANK_WEIGHTS, GUEST_LEVEL_COSTS, INN_SERVICES, LODGING_SERVICE, HOT_SPRING, startHotSpringConstruction, formatTripReport, ATLAS_PLACES, visibleAtlasPlaces,
     checkIn, spawnGuest, extraServiceChance, serviceMood, completeGuestIntroduction, startGuestTrip, occupiedRooms, upgradeInn, startBoardConstruction, startRestaurantConstruction, DODORING_CARD_CUES, BAMI_CUES, HAEBA_CUES, PURU_CUES, DOR_CUES, giveDorMaterials, finishGuestDebut, settleAwayTime, resumeAwayBacklog, advance, formatElapsedTime, formatTripTime, activitiesFor, stayActivityAt,
     nextAffinityNotice, promoteAffinity, dismissAffinityNotice, GUEST_AFFINITY, GIFT_GRADE_WEIGHTS, GUEST_RARITIES, chooseTripGift, givePlayerItem, completeAffinityEvent, discoverPreference, updateGuestGrowth, finishDodoringEvolution,
-    unreadEntry, markRead, recipeBookChoices, readRecipeBook, acknowledgeGuestNotice, visitBill, ITEM_CATALOG, RECIPE_CATALOG, startCooking, collectCookedDish, COOKING_ENHANCE_CHANCES, COOKING_ENHANCE_COST, enhanceBlock, cookedQuantity, nextEnhanceChance, canEnhanceCookedDish, enhanceCookedDish,
+    unreadEntry, markRead, recipeBookChoices, readRecipeBook, acknowledgeGuestNotice, visitBill, ITEM_CATALOG, RECIPE_CATALOG, startCooking, collectCookedDish, kstDay, attendanceStatus, claimAttendance, attendanceFrom, attendanceItemPool, ATTENDANCE_GOOD_CHANCES, ATTENDANCE_NORMAL, ATTENDANCE_GOOD, ATTENDANCE_DAYS, COOKING_ENHANCE_CHANCES, COOKING_ENHANCE_COST, enhanceBlock, cookedQuantity, nextEnhanceChance, canEnhanceCookedDish, enhanceCookedDish,
     classifyReturns() { queueReadyReturns(state); },
     start() { state = newState(); return state; },
     load(raw) { state = parseSave(raw); return state; }
@@ -3577,3 +3577,139 @@ console.log('재획득·최초 발견·재료 소모·기존 저장·새 도감 
   assert.deepEqual(load(inn).awayBacklog, { ms: 0, elapsedMs: 0 });
 }
 console.log('첫 만남 때문에 멈춘 자리 비운 시간 이어 계산 검사 통과');
+
+// 출석 이벤트: 한국 시간 0시에 하루가 바뀌고, 7일 한 바퀴이며, 빠진 날은 빈 칸으로 남는다.
+// 출석하면 보상을 뽑는다. 연속 출석할수록 좋은 보상 확률이 오르고, 연속이 끊기거나 좋은 보상이 나오면 처음으로 돌아간다.
+{
+  const hourMs = 60 * minute, dayMs = 24 * hourMs;
+  // 2026-12-10 00:00 한국 시간 = 2026-12-09 15:00 UTC
+  const midnight = Date.UTC(2026, 11, 9, 15);
+  const at = (day, hour = 1) => midnight + day * dayMs + hour * hourMs;
+  const originalRoll = roll;
+  // claim은 난수를 차례로 쓴다: ① 좋은 보상인지 ② 줄 안의 항목 ③ (재료일 때) 재료 종류
+  const claim = (day, ...rolls) => { roll = 0.5; queuedRolls = [...rolls]; return game.claimAttendance(at(day)); };
+  const fresh = () => { const s = game.start(); s.gold = 0; return s; };
+  const NOT_GOOD = 0.9999, GOOD = 0;
+  assert.equal(game.kstDay(midnight - 1), game.kstDay(midnight) - 1);
+  assert.equal(game.kstDay(midnight + dayMs - 1), game.kstDay(midnight));
+  assert.equal(game.ATTENDANCE_DAYS, 7);
+  assert.deepEqual(game.ATTENDANCE_GOOD_CHANCES, [0.05, 0.15, 0.25, 0.4, 0.55, 0.75, 1]);
+  assert.deepEqual(game.ATTENDANCE_NORMAL, [{ item: 1 }, { item: 2 }, { item: 3 }, { gold: 100 }, { gold: 300 }, { gold: 500 }]);
+  assert.deepEqual(game.ATTENDANCE_GOOD, [{ item: 5 }, { gold: 1000 }, { book: 'recipe-book:일반' }]);
+  // 뽑을 수 있는 아이템은 일반 등급 재료뿐이다(레시피와 레시피북은 제외).
+  const poolIds = game.attendanceItemPool().map(item => item.id);
+  for (const id of ['twig', 'leaf', 'pebble', 'leather', 'bone', 'gravel', 'rope', 'slime-jelly']) assert.ok(poolIds.includes(id), id);
+  assert.ok(!poolIds.some(id => id.startsWith('recipe') || id === 'tutorial-recipe-book'));
+  const pool = game.attendanceItemPool();
+
+  // 첫 출석: 1일차, 좋은 보상 확률 5%. 같은 날 두 번 받을 수 없다.
+  let s = fresh();
+  let status = game.attendanceStatus(s, at(0));
+  assert.deepEqual([status.index, status.chance, status.streak, status.canClaim, status.stamps], [0, 0.05, 0, true, [0, 0, 0, 0, 0, 0, 0]]);
+  const first = claim(0, NOT_GOOD, 0, 0);          // 일반 줄 첫 항목(재료 1개), 첫 재료
+  assert.deepEqual([first.index, first.good, first.chance], [0, false, 0.05]);
+  assert.deepEqual(first.prize, { g: 0, id: pool[0].id, n: 1 });
+  assert.equal(s.guestWorld.items[pool[0].id], 1);
+  assert.deepEqual([s.attendance.streak, s.attendance.tier, s.attendance.stamps[0]], [1, 1, 1]);
+  assert.equal(game.claimAttendance(at(0, 20)), null);
+  status = game.attendanceStatus(s, at(0, 20));
+  assert.deepEqual([status.claimedToday, status.chance, status.streak], [true, 0.15, 1]); // 오늘 칸의 chance는 내일의 확률
+  // 한국 시간 0시를 넘기는 순간 다시 받을 수 있다.
+  assert.equal(game.attendanceStatus(s, midnight + dayMs - 1).canClaim, false);
+  assert.equal(game.attendanceStatus(s, midnight + dayMs).canClaim, true);
+
+  // 일반 보상 줄은 여섯 항목이 같은 확률이다.
+  const seen = [];
+  for (let i = 0; i < 6; i++) {
+    s = fresh();
+    const result = claim(0, NOT_GOOD, (i + 0.5) / 6, 0.5);
+    seen.push(result.prize.gold ? 'gold' + result.prize.gold : 'item' + result.prize.n);
+  }
+  assert.deepEqual(seen, ['item1', 'item2', 'item3', 'gold100', 'gold300', 'gold500']);
+  // 골드는 바로 들어온다.
+  s = fresh();
+  claim(0, NOT_GOOD, 0.99, 0.5);
+  assert.equal(s.gold, 500);
+
+  // 좋은 보상 줄: 재료 5개 · 1,000골드 · 일반 레시피북.
+  s = fresh();
+  assert.deepEqual(claim(0, GOOD, 0, 0.5).prize, { g: 1, id: pool[Math.floor(0.5 * pool.length)].id, n: 5 });
+  s = fresh();
+  assert.deepEqual(claim(0, GOOD, 0.4).prize, { g: 1, gold: 1000 });
+  assert.equal(s.gold, 1000);
+  s = fresh();
+  assert.deepEqual(claim(0, GOOD, 0.9).prize, { g: 1, id: 'recipe-book:일반', n: 1 });
+  assert.equal(s.guestWorld.items['recipe-book:일반'], 1);
+  // 배울 레시피가 없으면 레시피북은 뽑지 않는다(두 항목 중에서 뽑는다).
+  s = fresh();
+  s.guestWorld.items['recipe-slime-pudding'] = 1;
+  assert.deepEqual(claim(0, GOOD, 0.9, 0.5).prize, { g: 1, gold: 1000 });
+  assert.equal(s.guestWorld.items['recipe-book:일반'] ?? 0, 0);
+
+  // 연속으로 출석하면 확률이 5→15→25→40→55→75→100%로 오르고, 7일째에는 좋은 보상이 확정이다.
+  s = fresh();
+  const chances = [];
+  for (let day = 0; day < 7; day++) {
+    const result = claim(day, NOT_GOOD, 0.5, 0.5);
+    chances.push(result.chance);
+    assert.equal(result.index, day);
+    assert.equal(s.attendance.streak, day + 1);
+  }
+  assert.deepEqual(chances, [0.05, 0.15, 0.25, 0.4, 0.55, 0.75, 1]);
+  assert.equal(s.attendance.stamps.join(''), '1111111');
+  assert.ok(s.attendance.prizes[6].g === 1, '7일째는 좋은 보상');
+  // 좋은 보상을 받으면 확률은 처음으로 돌아가고 연속 일수는 이어진다. 7일이 지나면 새 달력이다.
+  assert.equal(s.attendance.tier, 0);
+  status = game.attendanceStatus(s, at(7));
+  assert.deepEqual([status.cycle, status.index, status.stamps, status.chance, status.streak], [1, 0, [0, 0, 0, 0, 0, 0, 0], 0.05, 7]);
+  const eighth = claim(7, NOT_GOOD, 0.5, 0.5);
+  assert.deepEqual([eighth.cycle, eighth.index, eighth.chance], [1, 0, 0.05]);
+  assert.deepEqual(s.attendance.stamps, [1, 0, 0, 0, 0, 0, 0]);
+  assert.equal(s.attendance.streak, 8);
+
+  // 도중에 좋은 보상이 나와도 확률만 처음으로 돌아가고 연속은 끊기지 않는다.
+  s = fresh();
+  claim(0, NOT_GOOD, 0.5, 0.5);
+  const goodAtTwo = claim(1, GOOD, 0.4);
+  assert.deepEqual([goodAtTwo.good, goodAtTwo.chance, s.attendance.tier, s.attendance.streak], [true, 0.15, 0, 2]);
+  assert.equal(claim(2, NOT_GOOD, 0.5, 0.5).chance, 0.05);
+
+  // 하루를 빠뜨리면 연속이 끊겨 확률이 처음으로 돌아가고, 빠진 칸은 비어 있다.
+  s = fresh();
+  claim(0, NOT_GOOD, 0.5, 0.5);
+  claim(1, NOT_GOOD, 0.5, 0.5);
+  assert.equal(s.attendance.tier, 2);
+  status = game.attendanceStatus(s, at(3));
+  assert.deepEqual([status.streak, status.chance, status.index], [0, 0.05, 3]);
+  const afterBreak = claim(3, NOT_GOOD, 0.5, 0.5);
+  assert.deepEqual([afterBreak.index, afterBreak.chance, s.attendance.streak, s.attendance.tier], [3, 0.05, 1, 1]);
+  assert.deepEqual(s.attendance.stamps, [1, 1, 0, 1, 0, 0, 0]);
+
+  // 기기 시계를 과거로 돌리면 출석할 수 없고 아무것도 바뀌지 않는다.
+  const snapshot = JSON.stringify(s.attendance), gold = s.gold;
+  assert.equal(game.attendanceStatus(s, at(1)).rewound, true);
+  assert.equal(game.attendanceStatus(s, at(1)).canClaim, false);
+  assert.equal(game.claimAttendance(at(1)), null);
+  assert.equal(JSON.stringify(s.attendance), snapshot);
+  assert.equal(s.gold, gold);
+
+  // 저장과 복원: 뽑은 보상까지 이어지고, 이상한 값은 고쳐 읽는다.
+  s = fresh();
+  claim(0, NOT_GOOD, 0.99, 0.5);
+  claim(1, GOOD, 0.9);
+  const loaded = game.load(JSON.stringify(s));
+  assert.deepEqual(loaded.attendance, s.attendance);
+  const empty = { first: 0, cycle: 0, stamps: [0, 0, 0, 0, 0, 0, 0], prizes: [null, null, null, null, null, null, null], last: 0, streak: 0, tier: 0 };
+  assert.deepEqual(game.attendanceFrom(undefined), empty);
+  assert.deepEqual(game.attendanceFrom({ first: 'x', cycle: 5, stamps: [1, 1], last: 9 }), empty);
+  const messy = game.attendanceFrom({ first: 100, cycle: -1, last: 110, streak: 99, tier: 99,
+    prizes: [{ g: 1, gold: 1000 }, { gold: -5 }, { id: 'nope', n: 3 }, { id: 'twig', n: 0 }, { id: 'twig', n: 2 }, 'x', null, { gold: 1 }] });
+  assert.deepEqual(messy.prizes, [{ g: 1, gold: 1000 }, null, null, null, { g: 0, id: 'twig', n: 2 }, null, null]);
+  assert.deepEqual(messy.stamps, [1, 0, 0, 0, 1, 0, 0]);
+  assert.deepEqual([messy.cycle, messy.streak, messy.tier], [0, 99, 6]);
+  const old = JSON.parse(JSON.stringify(s));
+  delete old.attendance;
+  assert.deepEqual(game.load(JSON.stringify(old)).attendance, empty);
+  roll = originalRoll; queuedRolls = [];
+}
+console.log('출석 이벤트(한국 시간 0시·7일 한 바퀴·보상 뽑기·연속 확률·빠진 날·시계 되돌리기·저장 복원) 검사 통과');
