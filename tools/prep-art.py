@@ -141,6 +141,7 @@ def load_dev_guests(art):
             ('walkFront', 4, 12, {'src': 'walk-front'}),
             ('walkBack', 4, 12, {'src': 'walk-back'}),
             ('lookAround', 4, 12, {'src': 'look-around'}),
+            ('checkCloth', 4, 12, {'src': 'check-cloth'}),
             ('turn', 4, 4, {'left': 'turn-left', 'right': 'turn-right'}),
             ('soakBlink', 4, 4, {'src': 'soak-blink'}),
         )
@@ -361,6 +362,15 @@ def prepare_item_icons(art, check_only):
                 sys.exit(f'{source}은 정확한 2배 픽셀 그림이어야 해요')
             if not check_only:
                 save(native, Path('dev/img/items') / f'{name}.webp', exact=True)
+
+    for tier in ('uncommon', 'rare', 'high', 'hero', 'legendary', 'unique', 'legend'):
+        filename = f'border-{tier}'
+        source = Path(art) / 'items' / 'borders' / f'{filename}.png'
+        with Image.open(source) as border:
+            if border.size != (64, 64) or border.mode != 'RGBA' or border.getpixel((32, 32))[3] != 0:
+                sys.exit(f'{source}은 가운데가 투명한 64×64px 등급 테두리여야 해요')
+            if not check_only:
+                save(border, Path('dev/img/items/borders') / f'{filename}.webp', exact=True)
 
 def prepare_currency_icons(art, check_only):
     for name in ('oak-leaf-coin', 'inn-voucher'):
