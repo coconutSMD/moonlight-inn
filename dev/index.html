@@ -13,9 +13,9 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
 <!-- The first screen uses these three fonts; start them with the page instead of after the styles. -->
-<link rel="preload" href="fonts/Paperlogy-4Regular.woff2?h=6ddb969b" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="fonts/Paperlogy-5Medium.woff2?h=e21026df" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="fonts/heading.woff2?h=bc96ea12" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/Paperlogy-4Regular.woff2?h=2cdbda27" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/Paperlogy-5Medium.woff2?h=db1eda37" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/heading.woff2?h=630be498" as="font" type="font/woff2" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Jua&display=swap" rel="stylesheet">
@@ -111,11 +111,11 @@ textarea{
 #world .grass{background-position:0 0}
 #world .grass.gust{animation:gust 2.4s steps(24,jump-none) 1}
 @keyframes gust{from{background-position-y:0}to{background-position-y:var(--gend)}}
-@font-face{font-family:SignHeading;src:url(fonts/heading.woff2?h=bc96ea12) format('woff2');font-display:swap}
-@font-face{font-family:SignCountdown;src:url(fonts/countdown.woff2?h=b36ac624) format('woff2');font-display:swap}
-@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-3Light.woff2?h=c498a0fc) format('woff2');font-weight:300;font-display:swap}
-@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-4Regular.woff2?h=6ddb969b) format('woff2');font-weight:400;font-display:swap}
-@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-5Medium.woff2?h=e21026df) format('woff2');font-weight:500;font-display:swap}
+@font-face{font-family:SignHeading;src:url(fonts/heading.woff2?h=630be498) format('woff2');font-display:swap}
+@font-face{font-family:SignCountdown;src:url(fonts/countdown.woff2?h=39743078) format('woff2');font-display:swap}
+@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-3Light.woff2?h=7bb582b5) format('woff2');font-weight:300;font-display:swap}
+@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-4Regular.woff2?h=2cdbda27) format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-5Medium.woff2?h=db1eda37) format('woff2');font-weight:500;font-display:swap}
 .build-sign{
   position:absolute;left:618px;top:607px;transform:translate(-50%,-100%);width:9.5em;aspect-ratio:264/167;
   background:url(img/build-sign.webp?h=6266943f) center/contain no-repeat;image-rendering:pixelated;pointer-events:none;
@@ -944,8 +944,8 @@ table.materials-table :is(th,td):last-child{text-align:right;white-space:nowrap;
 .field-open{position:absolute;inset:0;width:100%;height:100%;border-radius:4px}
 
 /* Guestbook. The game keeps its own header and navigation around the open book. */
-@font-face{font-family:GuestbookSerif;src:url(fonts/guestbook-serif.woff2?h=c2e288be) format('woff2');font-display:swap}
-@font-face{font-family:GuestbookSans;src:url(fonts/guestbook-sans.woff2?h=43101ea6) format('woff2');font-display:swap}
+@font-face{font-family:GuestbookSerif;src:url(fonts/guestbook-serif.woff2?h=4c64c815) format('woff2');font-display:swap}
+@font-face{font-family:GuestbookSans;src:url(fonts/guestbook-sans.woff2?h=6b12e61c) format('woff2');font-display:swap}
 @font-face{font-family:MemomentKkukkukk;src:url(fonts/dodoring-letter.woff2?h=f064e0de) format('woff2');font-display:swap}
 body.page #view.reading{
   --book-grain:url(img/guestbook/paper.webp?h=b3a7c065);
@@ -1882,8 +1882,36 @@ body.in-guest-debut .board-site::before,body.in-guest-debut .board-site::after{a
 .mk .stove h2{font-size:clamp(22px,3vw,38px)}
 .mk .cooking-result{display:grid;justify-items:center;gap:8px;width:min(100%,420px);padding:clamp(12px,2.5dvh,24px);color:#3d291a}
 .mk .cooking-result h2{font-size:clamp(21px,3vw,31px)}
-.mk .cooking-result .dish-preview{position:relative;container-type:inline-size;width:min(100%,230px);height:clamp(110px,29dvh,132px)}
 .mk .cooking-result .btn{min-width:132px;margin-top:4px}
+.mk .cooking-result{position:relative;overflow:hidden;overflow:clip}
+.mk .cooking-result>h2,.mk .cooking-result>p{position:relative;z-index:1}
+.mk .cooking-result .result-actions{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:center;gap:8px}
+.mk .cooking-result .enhance-col{display:grid;justify-items:center;gap:2px}
+.mk .cooking-result .enhance-col .btn{margin-top:4px}
+.mk .cooking-result .enhance-col small{font-size:12px;line-height:1.2;color:#6b4a2a}
+.mk .cooking-result .enhance-col .enhance-cost{display:inline-flex;align-items:center;gap:3px;margin-left:6px;font-size:13px;white-space:nowrap}
+.mk .cooking-result .enhance-col .enhance-cost .coin{width:14px;height:14px}
+.mk .cooking-result .enhance-note{max-width:100%;font-size:clamp(12px,1.6dvh + 4px,14px);line-height:1.35;word-break:keep-all;overflow-wrap:anywhere}
+.mk .cooking-result .enhance-result b{font-weight:700;color:#7a3f1b}
+.mk .cooking-result .enhance-warn{max-width:100%;font-size:12px;line-height:1.35;color:#b3261e;word-break:keep-all;overflow-wrap:anywhere}
+.mk .cooking-result .lose-text b{font-size:17px;color:#b3261e}
+.mk .cooking-result .fx-skip{position:absolute;inset:0;z-index:5;width:100%;height:100%;padding:0;border:0;background:transparent;opacity:0;cursor:pointer}
+.mk .cooking-result .enhance-stage{position:relative;width:min(100%,calc(40dvh * 1.673));overflow:hidden;background:#20130e;border:1px solid #9b6a43}
+.mk .cooking-result .enhance-stage::after{content:"";position:absolute;inset:0;box-shadow:inset 0 0 0 3px #21140e;pointer-events:none}
+.mk .cooking-result .enhance-stage.lose{border-color:#616076}
+.mk .cooking-result .enhance-canvas{display:block;width:100%;height:auto;aspect-ratio:512 / 306;image-rendering:pixelated}
+.mk .cooking-result .enhance-qty{position:absolute;top:8px;right:8px;z-index:1;min-width:44px;padding:2px 8px;border:1px solid #8d633d;background:#362316;
+  color:#f6cf8b;font-size:14px;font-weight:800;line-height:1.2;text-align:center;font-variant-numeric:tabular-nums}
+.mk .cooking-result .enhance-stage.win .enhance-qty{background:#5c3b19;border-color:#f5c470;color:#fff0c2}
+.mk .cooking-result .enhance-stage.lose .enhance-qty{background:#282532;border-color:#6a647b;color:#ded8e6}
+@media(max-height:420px){
+  .mk .cooking-result .enhance-stage{width:min(100%,calc(30dvh * 1.673))}
+  .mk .cooking-result .result-name{display:none}
+  .mk .stove{padding:6px}
+  .mk .cooking-result{gap:3px;padding:8px 12px}
+  .mk .cooking-result h2{font-size:19px}
+  .mk .cooking-result .btn{margin-top:2px}
+}
 .mk progress{width:100%;height:12px;appearance:none;border:1px solid #b78857;border-radius:2px;background:#38281d;overflow:hidden;color:#ebb164;accent-color:#ebb164}
 .mk progress::-webkit-progress-bar{background:#38281d}
 .mk progress::-webkit-progress-value{background:linear-gradient(#edc07d,#be7f45)}
@@ -2254,6 +2282,11 @@ const ITEM_CATALOG=new Map([
   }))
 ].map(item=>[item.id,item]));
 const PORTIONS_PER_PLATE=999;
+// 요리가 완성되면 강화로 수량을 2배씩 늘릴 수 있다. 단계마다 성공 확률이 다르고, 성공하면 다음 단계로 넘어가며,
+// 실패하면 수량이 1개로 돌아가고 강화가 끝난다. 마지막 단계까지 성공해도 더 할 수 없다.
+const COOKING_ENHANCE_CHANCES=[0.5,0.25,0.1,0.05,0.01,0.001];
+// 강화는 시도할 때마다 성공·실패와 상관없이 골드를 낸다.
+const COOKING_ENHANCE_COST=100;
 function ownsRecipe(s,recipe){return countOf(s.guestWorld.items[recipe.recipeItem])>0;}
 function learnedRecipes(s){return RECIPE_CATALOG.filter(recipe=>ownsRecipe(s,recipe));}
 function recipeBookChoices(s,book){
@@ -2695,7 +2728,7 @@ function newState(){
     /* DEV_ONLY_START */
     quickTimers:false,quickWorkBase:{},recipeGiftFrom:'',
     /* DEV_ONLY_END */
-    restaurantBuilt:false,restaurantBuildEnd:0,restaurantLevel:0,preparedDishes:{},dishSales:[],cookingRecipe:'',cookingEnd:0,hotSpringLevel:0,hotSpringBuildEnd:0,buildNotices:[],awayReceipt:null,awayBacklog:awayBacklogFrom(),gangdamCue:'',merchant:merchantFrom(),
+    restaurantBuilt:false,restaurantBuildEnd:0,restaurantLevel:0,preparedDishes:{},dishSales:[],cookingRecipe:'',cookingEnd:0,cookingQuantity:1,cookingStep:0,cookingEnhanceDone:false,hotSpringLevel:0,hotSpringBuildEnd:0,buildNotices:[],awayReceipt:null,awayBacklog:awayBacklogFrom(),gangdamCue:'',merchant:merchantFrom(),
     heroes:{},discovered:[],openingCue:'scenery',bamiCue:'',haebaCue:'',puruCue:'',dorCue:'',dorMaterialsGiven:false,newGuestNotice:'',dodoringLetter:'',upgradeGuide:'',
     guestLevels:normalizeGuestLevels(),affinity:normalizeGuestLevels(),evolution:normalizeGuestLevels(),dodoringEvolutionCue:'',
     guestJournals:guestJournalsFrom(),guestWorld:guestWorldFrom({readNews:LATEST_NEWS}),affinityNotices:[],
@@ -3050,13 +3083,46 @@ function startCooking(id){
   payGoldAndMaterials(recipe);
   state.cookingRecipe=id;
   state.cookingEnd=state.t+workDuration(recipe.ms);
+  resetCookingEnhance(state);
   return true;
+}
+function resetCookingEnhance(s){s.cookingQuantity=1;s.cookingStep=0;s.cookingEnhanceDone=false;}
+function cookedQuantity(s=state){return Math.max(1,countOf(s.cookingQuantity));}
+// 다음 강화의 성공 확률. 더 할 수 없으면 0이다.
+function nextEnhanceChance(s=state){
+  if(s.cookingEnhanceDone)return 0;
+  return COOKING_ENHANCE_CHANCES[countOf(s.cookingStep)]||0;
+}
+// 강화할 수 없는 이유: 'space'(2배가 된 수량이 접시 한 칸에 안 담김), 'gold'(골드 부족), 강화할 수 있으면 ''.
+function enhanceBlock(s=state){
+  const id=s.cookingRecipe;
+  if(!id||s.cookingEnd||!nextEnhanceChance(s))return 'none';
+  if(dishSpaceLeft(s,id)+1<cookedQuantity(s)*2)return 'space';
+  if(!(s.gold>=COOKING_ENHANCE_COST))return 'gold';
+  return '';
+}
+function canEnhanceCookedDish(s=state){return enhanceBlock(s)==='';}
+function enhanceCookedDish(id){
+  if(!id||id!==state.cookingRecipe||!canEnhanceCookedDish())return null;
+  const step=countOf(state.cookingStep),chance=COOKING_ENHANCE_CHANCES[step];
+  state.gold-=COOKING_ENHANCE_COST;
+  const success=Math.random()<chance;
+  if(success){
+    state.cookingQuantity=cookedQuantity()*2;
+    state.cookingStep=step+1;
+    if(state.cookingStep>=COOKING_ENHANCE_CHANCES.length)state.cookingEnhanceDone=true;
+  }else{
+    state.cookingQuantity=1;
+    state.cookingEnhanceDone=true;
+  }
+  return {success,chance,cost:COOKING_ENHANCE_COST,quantity:cookedQuantity(),done:state.cookingEnhanceDone};
 }
 function collectCookedDish(id){
   if(!id||id!==state.cookingRecipe||state.cookingEnd)return false;
   // The finished dish still reserves its portion until it goes on the shelf.
+  const quantity=cookedQuantity();
   state.cookingRecipe='';
-  if(storePreparedDish(state,id,1))return true;
+  if(storePreparedDish(state,id,quantity)){resetCookingEnhance(state);return true;}
   state.cookingRecipe=id;
   return false;
 }
@@ -4325,6 +4391,14 @@ function normalize(s){
     s.cookingRecipe=recipe.id;
     s.cookingEnd=Math.min(s.cookingEnd,s.t+workDuration(recipe.ms,s));
   }else s.cookingEnd=0;
+  {
+    // 강화 기록은 완성되어 수령을 기다리는 요리에만 남는다. 옛 저장의 완성 요리는 1개, 0단계로 시작한다.
+    const ready=Boolean(s.cookingRecipe&&!s.cookingEnd);
+    const step=ready?Math.min(COOKING_ENHANCE_CHANCES.length,countOf(s.cookingStep)):0;
+    s.cookingStep=step;
+    s.cookingQuantity=ready?Math.min(2**step,dishSpaceLeft(s,s.cookingRecipe)+1,Math.max(1,countOf(s.cookingQuantity))):1;
+    s.cookingEnhanceDone=ready&&(s.cookingEnhanceDone===true||step>=COOKING_ENHANCE_CHANCES.length);
+  }
   const nextRestaurant=RESTAURANT_LEVELS[s.restaurantLevel+1];
   s.restaurantBuildEnd=nextRestaurant&&s.inn>=nextRestaurant.inn&&Number.isFinite(s.restaurantBuildEnd)&&s.restaurantBuildEnd>0
     ?Math.min(s.restaurantBuildEnd,s.t+workDuration(nextRestaurant.ms,s)):0;
@@ -4652,7 +4726,7 @@ const WORLD={"phases":{"dawn":{"bg":"img/sky/dawn/bg.webp?h=bd87ecd8","top":"#10
 // ===== ASSET HASH START =====
 // tools/prep-assets.py 가 만든 값. 손으로 고치지 말고 도구를 다시 돌린다.
 const ASSET_HASH={"img/items/bone.webp":"229e396b","img/items/borders/border-hero.webp":"3420e809","img/items/borders/border-high.webp":"4a7086e0","img/items/borders/border-legend.webp":"a8837052","img/items/borders/border-legendary.webp":"ea04d188","img/items/borders/border-rare.webp":"b83136f1","img/items/borders/border-uncommon.webp":"2fc9b550","img/items/borders/border-unique.webp":"4ed4fb85","img/items/gravel.webp":"be6cafaa","img/items/leaf.webp":"2dc55012","img/items/leather.webp":"83e3d5c2","img/items/pebble.webp":"bb421cfb","img/items/rope.webp":"d5efab0c","img/items/slime-jelly.webp":"b143caac","img/items/twig.webp":"90b243ce","img/guestbook/catalog/anonymous-guest.webp":"5697e2fe","img/guestbook/catalog/bag.webp":"5ce37547","img/guestbook/catalog/chest.webp":"82af622d","img/guestbook/catalog/mushroom-soup.webp":"9d455d96","img/guestbook/catalog/oakleaf-potion.webp":"5baa3213","img/guestbook/catalog/wooden-cookbook.webp":"bd7a9b3b","img/tutorial/bag-items.webp":"c3bcd972","img/tutorial/bathing.webp":"cdc91759","img/tutorial/guest-cards.webp":"0db8839f","img/tutorial/item-sale.webp":"d454b4b7","img/tutorial/merchant-level.webp":"3f2b55f7","img/tutorial/merchant-loot.webp":"37206ff0","img/tutorial/merchant-shelf.webp":"fdba49d0","img/tutorial/merchant-visit.webp":"119f0df1","img/tutorial/return-gift.webp":"7e9337f1","img/tutorial/spring-hours.webp":"d473d2b6","img/tutorial/walking.webp":"78d61a86","img/restaurant/order-tickets/chill.webp":"48a30df4","img/restaurant/order-tickets/coin.webp":"ba502254","img/restaurant/order-tickets/cookbook.webp":"cf108762","img/restaurant/order-tickets/crate.webp":"3e7a6121","img/restaurant/order-tickets/flip.webp":"afcb85ec","img/restaurant/order-tickets/frame.webp":"18f30c34","img/restaurant/order-tickets/header.webp":"9d32e7ee","img/restaurant/order-tickets/lock.webp":"1ac7faff","img/restaurant/order-tickets/panel-wood.webp":"67f85474","img/restaurant/order-tickets/restaurant-lv1.webp":"def92d42","img/restaurant/order-tickets/restaurant-lv2-preview.webp":"98a3a91c","img/restaurant/order-tickets/shelf-frame.webp":"815c8ce7","img/restaurant/order-tickets/shelf-plate.webp":"b5f3e466","img/restaurant/order-tickets/shelf-wood.webp":"819897cb","img/restaurant/order-tickets/slime-pudding.webp":"bc7a50eb","img/restaurant/order-tickets/stir.webp":"98c30fe7","img/restaurant/order-tickets/upgrade.webp":"297a80b2"};
-const BUILD='34793907fe65';
+const BUILD='f92f531efcb8';
 // ===== ASSET HASH END =====
 // Every picture and font address carries a fingerprint of the file, so a changed file is fetched
 // at once and an unchanged one stays cached. Addresses written in this file are stamped by the tool;
@@ -5464,7 +5538,7 @@ function openRestaurant(){
     openInfoPanel('restaurant-build-title','식당 건설','<div class="board-construction"><img class="board-portrait" src="'+WORLD.restaurant.portrait+'" alt=""><h3 class="inn-name">식당 · 1레벨</h3>'+action+'</div>');
     $('#layer .inn-close').focus();return;
   }
-  kitchen={view:'menu',category:'전체',dialog:'',id:'',days:7,metric:'gold',stamp:'',returnButton:null,ready:false};
+  kitchen={view:'menu',category:'전체',dialog:'',id:'',days:7,metric:'gold',stamp:'',returnButton:null,ready:false,enhanceNote:'',fx:null};
   openModal('<div class="mk"><section class="shell"><div class="top">'+kitchenArt('cookbook','brand')+'<h1 id="restaurant-title">주문표 주방</h1><span class="sub">모량여관 식당</span><button class="cross" data-act="close" aria-label="식당 닫기">×</button></div><div class="columns"><section class="work"></section><aside class="side" aria-label="식당 관리"></aside></div><div class="veil" role="dialog" aria-modal="true" aria-labelledby="kitchen-dialog-title" hidden></div></section></div>','restaurant-title');
   refreshKitchen();
   $('#layer .cross').focus({preventScroll:true});
@@ -5515,10 +5589,274 @@ function kitchenTimer(recipe,main){
   if(!main)return '<section class="timer"><strong class="timer-title">요리 제작 중</strong><div class="timer-food">'+dishPhoto(recipe)+esc(recipe.name)+'</div>'+progress+'<div class="timer-foot">남은 시간 <b class="timer-left"></b></div></section>';
   return '<div class="stove"><picture><source media="(prefers-reduced-motion:reduce)" srcset="img/restaurant/kitchen/cauldron-still.webp?h=17995d24"><img src="img/restaurant/kitchen/cauldron.webp?h=c1f9ead2" alt="장작불 위에서 끓는 솥"></picture><h2>'+esc(recipe.name)+' 조리 중</h2>'+progress+'<p>남은 시간 <b class="timer-left" role="timer"></b></p><span>예상 완성 수량 1개</span></div>';
 }
+function enhanceChanceText(chance){return (chance*100).toLocaleString('ko-KR',{maximumFractionDigits:1})+'%';}
+// 강화 연출: 결과는 누른 순간 정해 저장하고, 화면은 빛(charge)을 보여 준 뒤 결과(result)를 보여 준다.
+// ===== 요리 강화 연출 (캔버스) =====
+// 512×306 캔버스에 화덕·음식·빛·입자를 직접 그린다. 원본은 ChatGPT가 만든 ‘요리 강화 연출 소스’의 데모 렌더러이고,
+// Safari에 없는 canvas filter 대신 미리 만든 어두운 그림을 섞고, 투명 그라데이션의 어두운 테두리를 없애도록 고쳤다.
+// 결과는 버튼을 누를 때 이미 정해져 저장돼 있다. 이 장면은 보여 주기만 한다.
+const FX_W=512,FX_H=306,FX_X=256,FX_Y=150,FX_PLAY_MS=1900,FX_REVEAL=.48;
+const FX_PALETTE={
+  amber:['#9c4926','#d16f38','#ed9e52','#fad782'],
+  gold:['#dc8e36','#ffc157','#ffe090','#fff2c0'],
+  ash:['#625b70','#82788e','#aea0bc','#ccc0d5']
+};
+const FX_MOTES=Array.from({length:28},(_,n)=>({angle:(n*2.399963)%(Math.PI*2),reach:57+(n*31)%112,delay:(n*19)%13/50,size:n%7===0?6:n%3===0?4:2}));
+const FX_GOLD_MOTES=Array.from({length:64},(_,i)=>({angle:i*2.399963,reach:72+(i*47)%143,delay:(i*13%23)/98,size:i%11===0?8:i%4===0?6:i%3===0?4:2}));
+const FX_STARS=[[103,124,6],[120,181,4],[141,88,8],[160,208,4],[184,70,4],[209,224,2],[229,65,4],[283,70,6],[307,211,4],[330,87,6],[357,192,8],[383,117,4],[406,153,6]];
+const fxDot=v=>Math.round(v/2)*2;
+const fxClamp=n=>Math.max(0,Math.min(n,1));
+const fxMuted=()=>Boolean(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
+function fxFade(hex){const n=parseInt(hex.slice(1),16);return 'rgba('+(n>>16)+','+((n>>8)&255)+','+(n&255)+',0)';}
+function fxRect(c,color,x,y,w,h){c.fillStyle=color;c.fillRect(fxDot(x),fxDot(y),w,h);}
+function fxPoly(c,color,points){
+  c.fillStyle=color;c.beginPath();
+  points.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));
+  c.closePath();c.fill();
+}
+function fxLight(c,x,y,radius,color,intensity){
+  c.save();c.globalAlpha=intensity;
+  const glow=c.createRadialGradient(x,y,0,x,y,radius);
+  glow.addColorStop(0,color);glow.addColorStop(1,fxFade(color));
+  c.fillStyle=glow;c.fillRect(0,0,FX_W,FX_H);c.restore();
+}
+function fxSparkle(c,x,y,size,color,opacity=1){
+  c.globalAlpha=opacity;
+  fxRect(c,color,x-size/2,y-size/2,size,size);
+  if(size>=6){fxRect(c,color,x-1,y-size,2,size*2);fxRect(c,color,x-size,y-1,size*2,2);}
+  c.globalAlpha=1;
+}
+// 벽돌과 화덕 받침은 변하지 않으므로 한 번만 그려 둔다.
+let fxStaticLayer=null;
+function fxStatic(){
+  if(fxStaticLayer)return fxStaticLayer;
+  const cv=document.createElement('canvas');cv.width=FX_W;cv.height=FX_H;
+  const c=cv.getContext('2d');
+  for(let row=0;row<9;row++){
+    for(let col=0;col<14;col++){
+      const x=col*42+row%2*20-12,y=row*32+52,edge=Math.abs(x-FX_X)/275;
+      c.globalAlpha=.18+edge*.39;
+      fxRect(c,'#21140d',x,y,38,2);fxRect(c,'#21140d',x,y,2,26);
+      if((row*7+col)%4===1)fxRect(c,'#915838',x+8,y+4,10,2);
+    }
+  }
+  c.globalAlpha=1;
+  fxPoly(c,'#190e0a',[[86,251],[110,272],[402,272],[426,251],[412,287],[100,287]]);
+  fxPoly(c,'#41251a',[[86,246],[114,226],[398,226],[426,246],[400,264],[112,264]]);
+  fxPoly(c,'#4e2e20',[[92,244],[118,228],[394,228],[418,244],[396,258],[116,258]]);
+  fxPoly(c,'#6f4228',[[92,244],[118,228],[394,228],[398,230],[122,230],[96,246]]);
+  fxPoly(c,'#2e1c15',[[122,250],[146,233],[366,233],[390,250],[370,256],[142,256]]);
+  fxPoly(c,'#24130f',[[87,250],[113,262],[399,262],[425,250],[412,272],[100,272]]);
+  fxRect(c,'#704329',128,264,256,2);
+  for(let i=0;i<9;i++)fxRect(c,'#150d09',145+i*27,259,4,14);
+  return fxStaticLayer=cv;
+}
+function fxHearth(c,level,tone,cold){
+  c.fillStyle='#1d120e';c.fillRect(0,0,FX_W,FX_H);
+  fxLight(c,FX_X,180,244,'#6d3924',.84);
+  fxLight(c,FX_X,176,154,tone,level*.7);
+  c.drawImage(fxStatic(),0,0);
+  for(let i=0;i<9;i++)fxRect(c,tone,145+i*27+5,264,8,2);
+  if(cold){
+    c.fillStyle='rgba(13,15,25,'+(.77*cold)+')';c.fillRect(0,0,FX_W,FX_H);
+    fxLight(c,FX_X,192,154,'#726284',.23*cold);
+  }
+}
+// 실패하면 음식이 어두워지고 색이 빠진다. 같은 모양의 어두운 그림을 한 번 만들어 두고 원본과 섞는다.
+function fxMakeDimmed(img){
+  try{
+    const n=img.naturalWidth,cv=document.createElement('canvas');cv.width=cv.height=n;
+    const c=cv.getContext('2d',{willReadFrequently:true});c.drawImage(img,0,0);
+    const data=c.getImageData(0,0,n,n),p=data.data;
+    for(let i=0;i<p.length;i+=4){
+      const gray=.213*p[i]+.715*p[i+1]+.072*p[i+2];
+      for(let k=0;k<3;k++)p[i+k]=(gray+(p[i+k]-gray)*.35)*.75;
+    }
+    c.putImageData(data,0,0);return cv;
+  }catch(error){return null;}
+}
+function fxFood(st,c,x,y,glow,dim){
+  const img=st.img;
+  if(!img||!img.complete||!img.naturalWidth)return;
+  const size=192,dx=fxDot(x-size/2),dy=fxDot(y-size/2);
+  c.save();
+  c.globalAlpha=1-.24*dim;
+  c.shadowBlur=glow?14+glow*12:0;
+  c.shadowColor=glow>.7?'#ffe69b':glow?'#bf5c29':'transparent';
+  if(dim>.001){
+    const tc=st.tmp.getContext('2d');
+    tc.clearRect(0,0,size,size);tc.imageSmoothingEnabled=false;
+    tc.drawImage(img,0,0,size,size);
+    if(st.dimmed){tc.globalAlpha=Math.min(1,dim);tc.drawImage(st.dimmed,0,0,size,size);tc.globalAlpha=1;}
+    else{tc.globalCompositeOperation='source-atop';tc.fillStyle='rgba(30,28,45,'+(.5*dim)+')';tc.fillRect(0,0,size,size);tc.globalCompositeOperation='source-over';}
+    c.drawImage(st.tmp,dx,dy);
+  }else c.drawImage(img,dx,dy,size,size);
+  c.restore();
+}
+function fxHalo(c,y,progress,muted){
+  const wave=Math.sin(Math.PI*Math.min(1,progress*2.4));
+  fxLight(c,FX_X,y-8,218,'#ee9b39',.58+.21*wave);
+  fxLight(c,FX_X,y-7,132,'#ffe39a',.67+.28*wave);
+  if(muted)return;
+  c.globalAlpha=.14+.22*wave;
+  for(let i=0;i<7;i++){
+    const angle=i*2*Math.PI/7-1.38+progress*.22,length=132+i*37%57,spread=.078+(i%2)*.08;
+    const edge=a=>[fxDot(FX_X+length*Math.cos(a)),fxDot(y+length*.68*Math.sin(a))];
+    fxPoly(c,i%2===0?'#ffd577':'#fff0a6',[[FX_X,y],edge(angle-spread),edge(angle+spread)]);
+  }
+  c.globalAlpha=1;
+}
+function fxGoldParticles(c,y,progress){
+  FX_GOLD_MOTES.forEach((p,i)=>{
+    const flight=fxClamp((progress-p.delay)/.76);
+    if(flight<=0||flight>=1)return;
+    const spread=1-(1-flight)**3,span=p.reach*(.36+.73*spread);
+    const fade=fxClamp(flight*9)*Math.min(1,(1-flight)*2.4);
+    fxSparkle(c,FX_X+Math.cos(p.angle)*span,y+Math.sin(p.angle)*span*.58+13*flight**2,p.size,FX_PALETTE.gold[i%4],fade);
+  });
+  const lingering=fxClamp((progress-.06)*3.5);
+  FX_STARS.forEach(([x,py,size],i)=>{
+    const twinkle=.62+.38*Math.sin(21*progress+i*1.7);
+    fxSparkle(c,x,py,size,FX_PALETTE.gold[(i+2)%4],lingering*twinkle);
+  });
+}
+function fxAsh(c,progress){
+  FX_MOTES.forEach((p,i)=>{
+    const fall=fxClamp((progress-p.delay*.75)/.74);
+    if(fall<=0)return;
+    fxSparkle(c,FX_X+Math.cos(p.angle)*(.55+.33*fall)*p.reach,134+Math.sin(p.angle)*56+fall**2*85,p.size>=6?4:p.size,FX_PALETTE.ash[i%4],.72*(1-fall));
+  });
+  for(let i=0;i<8;i++){
+    const drift=fxClamp((progress-i*.023)*1.18);
+    const x=FX_X+(i%2===0?-1:1)*(33+i*8+12*drift),y=237-i*3-drift*(36+i*5),size=4+2*(i%3);
+    c.globalAlpha=Math.sin(drift*Math.PI)*(.38+i%3*.1);
+    fxRect(c,FX_PALETTE.ash[i%2],x,y,size*2,size);
+    fxRect(c,FX_PALETTE.ash[(i+1)%3],x+2,y-2,size,size);
+  }
+  c.globalAlpha=1;
+}
+// kind: 'ready'(대기)·'heating'(강화 중)·'success'·'failure', amount: 0~1(전체 연출 중 위치)
+function fxRender(st,kind,amount,muted){
+  const c=st.ctx,t=fxClamp(amount),success=kind==='success',failure=kind==='failure',revealed=success||failure;
+  const branch=revealed?fxClamp(1-(1-t)/(1-FX_REVEAL)):0;
+  const heating=kind==='ready'?0:fxClamp((t-.055)/(FX_REVEAL-.055));
+  const fall=1-(1-branch)**4,dim=failure?fxClamp(branch*4.6):0;
+  const tone=success?'#ffc16e':failure&&branch>.08?'#51465d':'#bd6134';
+  let y=FX_Y;
+  if(!muted){
+    if(success)y=128+fxDot(10*fall-7*Math.sin(branch*Math.PI));
+    else if(failure)y=128+fxDot(40*fall+6*Math.sin(2*branch*Math.PI)*(1-branch));
+    else y=FX_Y-fxDot(22*heating)+fxDot(Math.sin(t*68)*heating*2*(1-heating));
+  }
+  c.imageSmoothingEnabled=false;
+  fxHearth(c,.23+(1-dim)*heating*.65,tone,dim);
+  if(!muted&&!revealed&&heating>0){
+    FX_MOTES.forEach((p,i)=>{
+      const sweep=Math.max(0,heating-p.delay),orbit=p.angle+t*2.1,span=p.reach*(1-.65*sweep);
+      fxSparkle(c,FX_X+Math.cos(orbit)*span,y+Math.sin(orbit)*span*.52,p.size,FX_PALETTE.amber[i%4],fxClamp(sweep*1.7));
+    });
+  }
+  if(success)fxHalo(c,y,branch,muted);
+  fxFood(st,c,FX_X,y,success?1:heating*.48*(1-dim),dim);
+  if(!muted&&success)fxGoldParticles(c,y,branch);
+  if(!muted&&failure)fxAsh(c,branch);
+}
+const enhanceStage={canvas:null,ctx:null,tmp:null,img:null,src:'',dimmed:null,loop:0,began:0,revealed:false,scene:'',safety:0};
+function enhanceStageEnsure(recipe){
+  const st=enhanceStage;
+  if(!st.canvas){
+    st.canvas=document.createElement('canvas');st.canvas.width=FX_W;st.canvas.height=FX_H;
+    st.canvas.className='enhance-canvas';st.canvas.setAttribute('aria-hidden','true');
+    st.ctx=st.canvas.getContext('2d');
+    st.tmp=document.createElement('canvas');st.tmp.width=st.tmp.height=192;
+  }
+  if(st.src!==recipe.art){
+    st.src=recipe.art;st.dimmed=null;st.scene='';
+    const img=new Image();st.img=img;
+    img.onload=()=>{if(st.img!==img)return;st.dimmed=fxMakeDimmed(img);st.scene='';enhanceStageIdle();};
+    img.src=recipe.art;
+  }
+}
+// 대기 중에 보여 줄 장면: 실패한 요리는 어두운 장면, 방금 성공했으면 빛이 남은 장면, 그 밖에는 화덕에 놓인 음식.
+function enhanceStageScene(){
+  if(state.cookingEnhanceDone&&countOf(state.cookingStep)<COOKING_ENHANCE_CHANCES.length)return 'failure';
+  if(kitchen?.fx?.success&&kitchen.fx.phase==='result')return 'success';
+  return 'ready';
+}
+function enhanceStageIdle(){
+  const st=enhanceStage;
+  if(st.loop||!st.canvas)return;
+  const scene=enhanceStageScene();
+  if(st.scene===scene)return;
+  st.scene=scene;
+  fxRender(st,scene,scene==='ready'?0:1,fxMuted());
+}
+function mountEnhanceStage(root,recipe){
+  const slot=root.querySelector('.enhance-stage');
+  if(!slot||!recipe)return;
+  enhanceStageEnsure(recipe);
+  slot.prepend(enhanceStage.canvas);
+  enhanceStageIdle();
+}
+function enhanceStagePlay(success,calm){
+  const st=enhanceStage,kind=success?'success':'failure';
+  cancelAnimationFrame(st.loop);clearTimeout(st.safety);
+  st.scene=kind;st.loop=0;
+  if(calm){fxRender(st,kind,1,true);return;}
+  st.began=performance.now();st.revealed=false;
+  // 탭이 가려져 화면 갱신이 멈춰도 결과 화면으로 넘어가도록 한다.
+  st.safety=setTimeout(()=>{
+    cancelAnimationFrame(st.loop);st.loop=0;
+    fxRender(st,kind,1,false);kitchenFxResult();refreshKitchen();
+  },FX_PLAY_MS+250);
+  const step=now=>{
+    if(!st.canvas.isConnected){st.loop=0;clearTimeout(st.safety);return;}
+    const t=fxClamp((now-st.began)/FX_PLAY_MS);
+    if(t>=FX_REVEAL&&!st.revealed){st.revealed=true;kitchenFxResult();}
+    fxRender(st,st.revealed?kind:'heating',t,false);
+    if(t<1){st.loop=requestAnimationFrame(step);return;}
+    st.loop=0;clearTimeout(st.safety);refreshKitchen();
+  };
+  st.loop=requestAnimationFrame(step);
+}
+function enhanceStageSkip(){
+  const st=enhanceStage;
+  if(st.loop&&!st.revealed)st.began=performance.now()-FX_PLAY_MS*FX_REVEAL;
+  else kitchenFxResult();
+}
+function kitchenFxResult(){
+  if(!kitchen?.fx||kitchen.fx.phase!=='charge')return;
+  kitchen.fx.phase='result';
+  refreshKitchen();
+}
 function kitchenCookingResult(recipe){
-  return '<div class="stove"><section class="dialog ticket cooking-result" aria-labelledby="cooking-result-title">'
-    +'<h2 id="cooking-result-title">요리가 완성되었습니다.</h2><div class="dish-preview" aria-hidden="true">'+platedDish(recipe)+'</div>'
-    +'<p>'+esc(recipe.name)+'</p><p>완성 수량 <b>1개</b></p>'+kitchenButton('완성하기','collect',recipe.id,'solid')+'</section></div>';
+  const fx=kitchen.fx,charging=fx?.phase==='charge',total=COOKING_ENHANCE_CHANCES.length;
+  const quantity=charging?fx.from.quantity:cookedQuantity();
+  const chance=charging?fx.from.chance:nextEnhanceChance();
+  const failed=!charging&&state.cookingEnhanceDone&&countOf(state.cookingStep)<total;
+  const busy=charging||Boolean(enhanceStage.loop);  // 연출이 끝날 때까지 버튼을 잠근다.
+  const block=charging?'':enhanceBlock(),possible=chance>0&&block==='',canEnhance=!busy&&possible;
+  const win=!charging&&fx?.success===true;
+  let lines='';
+  if(charging)lines='<p class="enhance-note">강화 중…</p>';
+  else if(failed)lines='<p class="enhance-note lose-text" role="status"><b>실패하였습니다.</b></p>';
+  else{
+    if(kitchen.enhanceNote)lines+='<p class="enhance-note enhance-result" role="status"><b>'+esc(kitchen.enhanceNote)+'</b></p>';
+    if(possible)lines+='<p class="enhance-warn">강화하시겠습니까? 실패하면 1개만 받을 수 있습니다.</p>';
+    else if(block==='gold')lines+='<p class="enhance-warn">골드가 부족해요. 강화에는 '+COOKING_ENHANCE_COST+'골드가 필요해요.</p>';
+    else if(chance)lines+='<p class="enhance-note">접시 자리가 부족해 더 강화할 수 없어요.</p>';
+    else if(!kitchen.enhanceNote)lines+='<p class="enhance-note">강화가 끝났어요.</p>';
+  }
+  const enhance=chance?'<div class="enhance-col">'
+    +kitchenButton('강화하기 <span class="enhance-cost">'+kitchenArt('coin','coin')+' '+COOKING_ENHANCE_COST+'골드</span>','enhance',recipe.id,'',!canEnhance)
+    +'<small>2배 확률: '+enhanceChanceText(chance)+'</small></div>':'';
+  return '<div class="stove"><section class="dialog ticket cooking-result" aria-labelledby="cooking-result-title"'+(charging?' aria-busy="true"':'')+'>'
+    +'<h2 id="cooking-result-title">요리가 완성되었습니다.</h2>'
+    +'<div class="enhance-stage'+(failed?' lose':'')+(win?' win':'')+'" aria-hidden="true"><span class="enhance-qty">×'+quantity+'</span></div>'
+    +'<p class="result-name">'+esc(recipe.name)+'</p><p>완성 수량 <b>'+quantity+'개</b></p>'+lines
+    +'<div class="result-actions">'+kitchenButton(failed?'1개 받기':'완성하기','collect',recipe.id,'solid',busy)+enhance+'</div>'
+    +(charging?'<button type="button" class="fx-skip" aria-label="연출 건너뛰기"'+kitchenAction('fx-skip')+'></button>':'')
+    +'</section></div>';
 }
 function kitchenSide(recipe){
   const level=state.restaurantLevel,plan=RESTAURANT_LEVELS[level+1],today=dishSalesReport(state,1);
@@ -5576,7 +5914,7 @@ function refreshKitchen(){
   const recipe=RECIPE_CATALOG.find(r=>r.id===state.cookingRecipe);
   const cooking=Boolean(recipe&&state.cookingEnd),ready=Boolean(recipe&&!cooking);
   if(ready&&!kitchen.ready){
-    kitchen.view='menu';
+    kitchen.view='menu';kitchen.enhanceNote='';kitchen.fx=null;enhanceStage.scene='';
     root.querySelector('.columns').scrollTop=0;
   }
   kitchen.ready=ready;
@@ -5587,7 +5925,7 @@ function refreshKitchen(){
     /* DEV_ONLY_START */
     state.quickTimers,
     /* DEV_ONLY_END */
-    catalogIds(state,'recipes'),state.preparedDishes,state.cookingRecipe,cooking,state.dishSales,firstSaleHour(Date.now()),dialog==='recipe'||dialog==='upgrade'?[state.gold,state.guestWorld.items]:null]);
+    catalogIds(state,'recipes'),state.preparedDishes,state.cookingRecipe,cooking,state.cookingQuantity,state.cookingStep,state.cookingEnhanceDone,kitchen.enhanceNote,kitchen.fx?.phase,enhanceBlock(),Boolean(enhanceStage.loop),state.dishSales,firstSaleHour(Date.now()),dialog==='recipe'||dialog==='upgrade'?[state.gold,state.guestWorld.items]:null]);
   if(stamp!==kitchen.stamp){
     const active=document.activeElement,last=active?.dataset;
     const main=root.querySelector('.work'),side=root.querySelector('.side'),veil=root.querySelector('.veil'),columns=root.querySelector('.columns');
@@ -5595,6 +5933,7 @@ function refreshKitchen(){
     const moveFocus=dialogChanged||root.contains(active);
     const sideTop=side.scrollTop,mainTop=main.querySelector('.scroll')?.scrollTop||0,dialogTop=veil.querySelector('.dialog')?.scrollTop||0;
     main.innerHTML=view==='stock'?kitchenShelf():cooking?kitchenTimer(recipe,true):ready?kitchenCookingResult(recipe):kitchenMenu();
+    if(ready&&view!=='stock')mountEnhanceStage(main,recipe);
     side.innerHTML=kitchenSide(cooking?recipe:null);veil.innerHTML=kitchenTicket();
     root.querySelector('.top').inert=columns.inert=!!dialog;veil.hidden=!dialog;
     if(main.querySelector('.scroll'))main.querySelector('.scroll').scrollTop=mainTop;
@@ -5637,8 +5976,22 @@ function kitchenClick(button){
   else if(action==='discard'&&kitchen.dialog==='detail'){kitchen.dialog='discard';}
   else if(action==='cook'&&kitchen.dialog==='recipe'&&kitchen.id===id&&startCooking(id)){
     kitchen.dialog='';kitchen.view='menu';save(lastTick);
+  }else if(action==='enhance'&&!kitchen.dialog&&kitchen.fx?.phase!=='charge'){
+    const from={quantity:cookedQuantity(),chance:nextEnhanceChance()};
+    const result=enhanceCookedDish(id);
+    if(result){
+      kitchen.enhanceNote=!result.success?'':result.done?'모든 단계에 성공했어요! 수량 '+result.quantity+'개.'
+        :'성공! 수량이 '+result.quantity+'개가 됐어요.';
+      save(lastTick);updateDyn();
+      const calm=fxMuted();
+      kitchen.fx={phase:calm?'result':'charge',from,success:result.success};
+      enhanceStageEnsure(RECIPE_CATALOG.find(r=>r.id===id));
+      enhanceStagePlay(result.success,calm);
+    }
+  }else if(action==='fx-skip'){
+    enhanceStageSkip();
   }else if(action==='collect'&&!kitchen.dialog&&collectCookedDish(id)){
-    kitchen.view='stock';save(lastTick);
+    kitchen.view='stock';kitchen.enhanceNote='';kitchen.fx=null;enhanceStage.scene='';save(lastTick);
   }else if(action==='discard-confirm'&&kitchen.dialog==='discard'&&kitchen.id===id&&takePreparedDish(state,id)){
     kitchen.dialog='';save(lastTick);
   }else if(action==='build'&&kitchen.dialog==='upgrade'&&startRestaurantConstruction()){
