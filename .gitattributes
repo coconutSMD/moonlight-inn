@@ -1,0 +1,12 @@
+# 줄바꿈은 항상 LF로 맞춘다. Windows에서 CRLF로 받으면 tools/make-public.py, tools/test-dev-guests.js가 실패한다.
+* text=auto eol=lf
+*.png binary
+*.webp binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.woff2 binary
+*.woff binary
+*.ttf binary
+*.otf binary
