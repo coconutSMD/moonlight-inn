@@ -20,7 +20,7 @@ SWAPS = [
 ]
 FOLDERS = ['img', 'fonts', 'audio']
 FILES = ['version.json']
-DEV_ONLY_GUESTS = ('chamusae', 'danhong')
+DEV_ONLY_GUESTS = ('chamusae', 'danhong', 'soongi')
 DEV_ONLY_ART = {
     Path(pattern.format(guest))
     for guest in DEV_ONLY_GUESTS
