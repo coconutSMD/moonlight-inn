@@ -4,7 +4,7 @@
 # 공개판은 개발판 dev/index.html에서 판 이름과 제목을 바꾸고 개발판 전용 구간을 뺀다.
 #   1. const EDITION='dev' → 'public'  (공개판 뉴스·버전, 건너뛰기 없음, 시각 고정 주소 없음, 개업 전 기록 새로 시작)
 #   2. 화면 제목과 아이폰 홈 화면 이름의 '모량여관 개발판' → '모량여관'
-# 공개 허용 그림과 글꼴만 루트 img/, fonts/ 로 옮긴다.
+# 공개 허용 그림·글꼴·음원을 루트 img/, fonts/, audio/ 로 옮긴다.
 # 새 버전 표시 dev/version.json 도 루트로 옮긴다. 먼저 tools/prep-assets.py 가 최신이어야 한다.
 # 루트 manifest.webmanifest 와 아이콘은 공개판 것을 그대로 둔다.
 import sys, shutil, filecmp, importlib.util, json, re
@@ -18,7 +18,7 @@ SWAPS = [
     ('<meta name="apple-mobile-web-app-title" content="모량여관 개발판">',
      '<meta name="apple-mobile-web-app-title" content="모량여관">'),
 ]
-FOLDERS = ['img', 'fonts']
+FOLDERS = ['img', 'fonts', 'audio']
 FILES = ['version.json']
 DEV_ONLY_GUESTS = ('chamusae', 'danhong')
 DEV_ONLY_ART = {
@@ -88,7 +88,7 @@ def public_files(source, name):
 
 def same_folder(name):
     source, target = DEV / name, ROOT / name
-    if not source.is_dir() or not target.is_dir():
+    if name != 'audio' and (not source.is_dir() or not target.is_dir()):
         return False
     files = public_files(source, name)
     installed = {path.relative_to(target) for path in target.rglob('*') if path.is_file()}
@@ -120,7 +120,8 @@ def build():
     for name in FILES:
         shutil.copyfile(DEV / name, ROOT / name)
     total = sum(f.stat().st_size for name in FOLDERS for f in (ROOT / name).rglob('*') if f.is_file())
-    print('공개판을 만들었어요: index.html, img/, fonts/ (그림·글꼴', round(total / 1024), 'KB)')
+    folders = ', '.join(name + '/' for name in FOLDERS if (ROOT / name).is_dir())
+    print(f'공개판을 만들었어요: index.html, {folders} (자료 {round(total / 1024)} KB)')
 
 
 if __name__ == '__main__':

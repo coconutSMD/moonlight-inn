@@ -13,9 +13,9 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
 <!-- The first screen uses these three fonts; start them with the page instead of after the styles. -->
-<link rel="preload" href="fonts/Paperlogy-4Regular.woff2?h=07afd884" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="fonts/Paperlogy-5Medium.woff2?h=9561692c" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="fonts/heading.woff2?h=e236ac24" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/Paperlogy-4Regular.woff2?h=1455f899" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/Paperlogy-5Medium.woff2?h=4e7e2dc0" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/heading.woff2?h=2b7c85b2" as="font" type="font/woff2" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Jua&display=swap" rel="stylesheet">
@@ -111,11 +111,11 @@ textarea{
 #world .grass{background-position:0 0}
 #world .grass.gust{animation:gust 2.4s steps(24,jump-none) 1}
 @keyframes gust{from{background-position-y:0}to{background-position-y:var(--gend)}}
-@font-face{font-family:SignHeading;src:url(fonts/heading.woff2?h=e236ac24) format('woff2');font-display:swap}
-@font-face{font-family:SignCountdown;src:url(fonts/countdown.woff2?h=fa47c835) format('woff2');font-display:swap}
-@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-3Light.woff2?h=3bfe918e) format('woff2');font-weight:300;font-display:swap}
-@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-4Regular.woff2?h=07afd884) format('woff2');font-weight:400;font-display:swap}
-@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-5Medium.woff2?h=9561692c) format('woff2');font-weight:500;font-display:swap}
+@font-face{font-family:SignHeading;src:url(fonts/heading.woff2?h=2b7c85b2) format('woff2');font-display:swap}
+@font-face{font-family:SignCountdown;src:url(fonts/countdown.woff2?h=53940793) format('woff2');font-display:swap}
+@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-3Light.woff2?h=cdc43eb4) format('woff2');font-weight:300;font-display:swap}
+@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-4Regular.woff2?h=1455f899) format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-5Medium.woff2?h=4e7e2dc0) format('woff2');font-weight:500;font-display:swap}
 .build-sign{
   position:absolute;left:618px;top:607px;transform:translate(-50%,-100%);width:9.5em;aspect-ratio:264/167;
   background:url(img/build-sign.webp?h=6266943f) center/contain no-repeat;image-rendering:pixelated;pointer-events:none;
@@ -326,6 +326,19 @@ body.page #view .hcard,body.page #view .relic{background:#2a1d13}
 .lodging-header h2{font:clamp(17px,1.7vw,24px)/1.15 SignHeading,sans-serif}
 .settings-body{padding:clamp(14px,2.5vw,26px);min-height:0;overflow-y:auto;overscroll-behavior:contain}
 .settings-body>p,.system-copy{color:#eadac0;font:400 15px/1.6 Paperlogy,sans-serif}
+.music-control{margin-bottom:18px;padding:12px 15px 6px;border:1px solid #957149;background:#483326;color:#f4e6ca}
+.music-control>div{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.music-control label{font:22px/1.2 SignHeading,sans-serif;color:#ffe5b2}
+.music-control span{font:600 16px/1.3 Paperlogy,sans-serif;font-variant-numeric:tabular-nums}
+.music-volume{display:block;width:100%;height:44px;margin:0;appearance:none;-webkit-appearance:none;background:transparent;cursor:pointer;
+  --music-track:linear-gradient(90deg,#edbd79 0 var(--volume),#2a1c13 var(--volume) 100%)}
+.music-volume:focus-visible{outline:2px solid #ffdc9a;outline-offset:2px}
+.music-volume::-webkit-slider-runnable-track{height:8px;border:1px solid #a47b53;background:var(--music-track)}
+.music-volume::-moz-range-track{height:6px;border:1px solid #a47b53;background:var(--music-track)}
+.music-volume::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;width:22px;height:24px;margin-top:-9px;border:2px solid #663e23;
+  border-radius:3px;background:#f4d391;box-shadow:inset 0 0 0 1px #ffe7af,0 2px #2a1c13}
+.music-volume::-moz-range-thumb{width:18px;height:20px;border:2px solid #663e23;border-radius:3px;background:#f4d391;
+  box-shadow:inset 0 0 0 1px #ffe7af,0 2px #2a1c13}
 /* DEV_ONLY_START */
 .dev-controls{margin-bottom:18px;padding:12px 15px;border:1px solid #957149;background:#483326;color:#f4e6ca}
 .dev-controls h3{font:23px/1.2 SignHeading,sans-serif;color:#ffdb99;margin:0 0 6px}
@@ -945,8 +958,8 @@ table.materials-table :is(th,td):last-child{text-align:right;white-space:nowrap;
 .field-open{position:absolute;inset:0;width:100%;height:100%;border-radius:4px}
 
 /* Guestbook. The game keeps its own header and navigation around the open book. */
-@font-face{font-family:GuestbookSerif;src:url(fonts/guestbook-serif.woff2?h=4c64c815) format('woff2');font-display:swap}
-@font-face{font-family:GuestbookSans;src:url(fonts/guestbook-sans.woff2?h=6b12e61c) format('woff2');font-display:swap}
+@font-face{font-family:GuestbookSerif;src:url(fonts/guestbook-serif.woff2?h=5c32836e) format('woff2');font-display:swap}
+@font-face{font-family:GuestbookSans;src:url(fonts/guestbook-sans.woff2?h=be83a195) format('woff2');font-display:swap}
 @font-face{font-family:MemomentKkukkukk;src:url(fonts/dodoring-letter.woff2?h=f064e0de) format('woff2');font-display:swap}
 body.page #view.reading{
   --book-grain:url(img/guestbook/paper.webp?h=b3a7c065);
@@ -1332,59 +1345,124 @@ body.page #view.reading{
 .news-button{--dot-size:10px;--dot-top:1px;--dot-right:0}
 #event-dock{position:fixed;z-index:3;top:72px;right:max(8px,env(safe-area-inset-right));display:flex;flex-direction:column;gap:6px}
 body.page #event-dock{display:none}
-.dock-button{--dot-size:13px;--dot-top:2px;--dot-right:3px;position:relative;display:grid;justify-items:center;gap:0;min-width:60px;min-height:60px;padding:2px 4px 3px;border:0;background:transparent;
-  color:#fff4d6;font:700 12px/1.1 Paperlogy,sans-serif;text-shadow:0 1px 2px #2a1a0c,0 0 4px #2a1a0c;cursor:pointer}
-.dock-button img{width:52px;height:52px;image-rendering:pixelated;filter:drop-shadow(0 2px 2px #0007);pointer-events:none}
+.dock-button{
+  --dot-size:11px;--dot-top:1px;--dot-right:1px;position:relative;display:flex;align-items:center;gap:5px;
+  min-height:44px;padding:2px 10px 2px 5px;border:1px solid #a8814f;border-radius:3px;
+  background:linear-gradient(#60452e,#3c2b21);box-shadow:inset 0 1px #b0834e,inset 0 -2px #2e2018,0 2px 3px #23180f70;
+  color:#ffeac3;font:16px/1 SignHeading,sans-serif;cursor:pointer;
+}
+.dock-button img{width:32px;height:32px;image-rendering:pixelated;pointer-events:none}
+@media(hover:hover){.dock-button:hover{filter:brightness(1.12)}}
 .dock-button:active img{transform:translateY(1px)}
-#layer .sheet:has([data-attendance]){position:relative;width:min(100%,440px)}
-.att-body{--k:.7;display:grid;gap:12px;padding:4px 2px 2px}
-.att-chance{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 12px;margin:0;padding:6px 10px;border:1px solid #6a4a2a;background:#2a1b10;font:500 13px/1.4 Paperlogy,sans-serif;color:#d9c6a2}
-.att-chance b{color:#ffd98a;font-weight:800}
-.att-grid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
-.att-day{position:relative;display:grid;grid-template-rows:auto 1fr;justify-items:center;align-items:center;gap:4px;min-height:104px;padding:7px 4px 6px;
-  border:2px solid #8a6a43;background:linear-gradient(#f6e6c3,#e7cf9f);color:#4a331c;text-align:center;box-shadow:inset 0 0 0 1px #fff3d466}
-.att-day b{font:700 13px/1.1 Paperlogy,sans-serif}
+#layer .sheet:has([data-attendance]){
+  position:relative;width:min(100%,532px);border:9px solid transparent;border-radius:0;
+  border-image:url(img/menu/frame.webp?h=07274099) 16 24 fill / 1 / 0 repeat;background:#422c20;
+  box-shadow:0 9px 28px #110a0780;
+}
+.inn-dialog .att-header{
+  display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:5px;padding:2px 4px;
+  background:linear-gradient(110deg,#3c291d,#5c402a 50%,#3c291d);box-shadow:inset 0 1px #ae8050,inset 0 -2px #231711;
+}
+.att-header h2{text-align:center;font-size:clamp(23px,4.5vw,31px)}
+.att-header>img{width:36px;height:36px;justify-self:center;image-rendering:pixelated}
+.att-header .inn-close{border:1px solid transparent;border-radius:2px}
+@media(hover:hover){.att-header .inn-close:hover{border-color:#9c744d;background:#6c492e}}
+.att-body{
+  --seal-size:43px;display:grid;gap:12px;padding:clamp(10px,3vw,17px);
+  background:url(img/guestbook/paper.webp?h=b3a7c065),linear-gradient(140deg,#f6e8c7,#efd7a3);
+  color:#4a301c;box-shadow:inset 0 0 0 1px #b08a56,inset 0 0 12px #9b6b3338;
+}
+.att-chance{
+  display:grid;grid-template-columns:1fr 1.5fr;margin:0;padding:0 0 9px;
+  border-bottom:1px solid #a68150;font:500 clamp(11px,2.8vw,14px)/1.3 Paperlogy,sans-serif;color:#634427;text-align:center;
+}
+.att-chance>div+div{border-inline-start:1px solid #a6815075}
+.att-chance dd{margin:1px 0 0;color:#694019;font:700 clamp(18px,4vw,24px)/1.1 Paperlogy,sans-serif;font-variant-numeric:tabular-nums}
+.att-grid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(4px,1.5vw,8px)}
+.att-day{
+  position:relative;display:grid;grid-template-rows:auto minmax(22px,1fr) auto;justify-items:center;align-items:center;
+  gap:2px;min-height:108px;padding:5px 2px 4px;border:1px solid #ac8a59;
+  background:linear-gradient(155deg,#fff1ce80,#cf9e4e29);box-shadow:inset 0 0 0 1px #fffae5aa;
+  text-align:center;
+}
+.att-day-head{
+  display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:1px 4px;
+  width:100%;padding:1px 0 4px;border-bottom:1px solid #b28a5575;
+  color:#684625;font:500 clamp(11px,2.7vw,14px)/1.16 Paperlogy,sans-serif;
+}
+.att-day-head b{font-weight:700}
+.att-today{padding:1px 3px;background:#704125;color:#fff0cd;border-radius:2px;font-size:10px;white-space:nowrap}
 .att-day.last{grid-column:span 2}
-.att-day.today{border-color:#c4512a;box-shadow:0 0 0 2px #f2b46a,inset 0 0 0 1px #fff3d466}
-.att-day.missed{opacity:.5;filter:grayscale(.55)}
-.att-day.good{background:linear-gradient(#fff3c4,#f1cd7c);border-color:#c9922e}
-.att-mystery{width:36px;height:36px;image-rendering:pixelated}
-.att-gift{display:inline-flex;flex-wrap:wrap;align-items:center;justify-content:center;align-self:start;gap:2px 6px;font:700 13px/1.2 Paperlogy,sans-serif}
-.att-day:not(.stamped) .att-gift{align-self:center}
-.att-reward{display:inline-flex;align-items:center;gap:3px}
-.att-reward img{width:20px;height:20px;image-rendering:pixelated}
-.att-seal{position:absolute;left:50%;bottom:6px;width:calc(72px * var(--k));height:auto;margin-left:calc(-36px * var(--k));pointer-events:none}
-.att-stamp-fx{position:absolute;z-index:2;left:50%;bottom:5px;width:calc(128px * var(--k));height:calc(160px * var(--k));margin-left:calc(-64px * var(--k));
-  background:url(img/attendance/stamp-normal.webp?h=667f6e87) 0 0 / 800% 300% no-repeat;pointer-events:none}
-.att-stamp-fx.gold{background-image:url(img/attendance/stamp-gold.webp?h=b6b0d8cb)}
-.att-day.slam .att-seal{visibility:hidden}
-.att-day.slam:not(.reveal) .att-gift{visibility:hidden}
-.att-claim{min-height:48px;width:100%}
-.att-popup{position:absolute;inset:0;z-index:8;display:grid;place-items:center;padding:8px;background:#2b1a12d0}
-.att-popup-card{position:relative;width:min(100%,300px);padding:14px 16px 16px;text-align:center;color:#57351d;border:2px solid #c38e54;
-  background:radial-gradient(ellipse at 50% 34%,#fff3c8,#e7c58f 86%);box-shadow:inset 0 0 0 3px #edd2a1,0 9px 30px #21110c75}
-.att-popup-card h3{margin:0;font:800 clamp(18px,3.4vw,22px)/1.25 Paperlogy,sans-serif;color:#58331b}
-.att-popup-art{position:relative;display:grid;place-items:center;width:96px;height:96px;margin:8px auto 4px}
-.att-popup-art>img{position:relative;z-index:1;width:72px;height:72px;image-rendering:pixelated;filter:drop-shadow(0 3px 2px #9e5e30a0)}
-.att-burst{position:absolute;z-index:2;left:50%;top:50%;width:calc(176px * .85);height:calc(176px * .85);margin:calc(-88px * .85) 0 0 calc(-88px * .85);
+.att-day.today{border-color:#89572b;box-shadow:inset 0 0 0 1px #ab713c;background-color:#f7e5b7}
+.att-day.good{background:linear-gradient(145deg,#fff6cc,#f2cd80);border-color:#aa7229;color:#68401b}
+.att-day.missed{background:#c1a3763b;color:#71583b;border:1px dashed #a68b65;box-shadow:none}
+.att-missed-label{font:500 clamp(11px,2.8vw,13px)/1.2 Paperlogy,sans-serif}
+.att-mystery{width:36px;height:36px;image-rendering:pixelated;opacity:.73}
+.att-gift{display:grid;place-items:center;max-width:100%;font:700 clamp(11px,2.7vw,14px)/1.2 Paperlogy,sans-serif}
+.att-day:not(.stamped) .att-gift{grid-row:2 / 4}
+.att-reward{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:1px 3px;overflow-wrap:anywhere}
+.att-reward img,.att-reward svg{width:21px;height:21px;object-fit:contain;image-rendering:pixelated}
+.att-seal{display:block;width:var(--seal-size);height:auto;pointer-events:none}
+.att-day.pressing .att-gift{visibility:hidden}
+.att-claim{
+  min-height:46px;width:100%;border-color:#99622d;border-radius:2px;font:21px/1.15 SignHeading,sans-serif;
+  background:linear-gradient(#ffdf9c,#e6ae64);box-shadow:inset 0 1px #fff2c7,inset 0 -2px #a66d36,0 1px 2px #5a34193f;
+  color:#502c15;
+}
+.att-claim:disabled{background:#ddcca7;border-color:#aa9068;color:#654c30;box-shadow:inset 0 1px #f0e1bd;filter:none;cursor:default}
+.att-popup{position:absolute;inset:0;z-index:8;display:grid;place-items:center;padding:8px;background:#2e1c13b8}
+.att-popup-card{
+  --reward-size:88px;position:relative;isolation:isolate;display:grid;justify-items:center;gap:6px;width:min(100%,310px);
+  padding:14px 16px;text-align:center;color:#57351d;border:8px solid transparent;
+  border-image:url(img/menu/frame.webp?h=07274099) 16 24 fill / 1 / 0 repeat;
+  box-shadow:0 9px 24px #21110c90;
+}
+.att-popup-card::before{
+  content:"";position:absolute;inset:0;z-index:-1;
+  background:url(img/guestbook/paper.webp?h=b3a7c065),radial-gradient(ellipse at 50% 40%,#fff2ce,#edd3a3 95%);
+  box-shadow:inset 0 0 0 1px #a07b4b;
+}
+.att-popup-card.good::before{background:url(img/guestbook/paper.webp?h=b3a7c065),radial-gradient(ellipse at 50% 43%,#fff6cf,#e9bd68 95%)}
+.att-popup-card h3{margin:0;color:#59371e;font:clamp(20px,4.6vw,25px)/1.12 SignHeading,sans-serif}
+.att-popup-tier{padding:2px 8px;background:#734716;color:#fff0bf;font:500 12px/1.15 Paperlogy,sans-serif}
+.att-popup-art{position:relative;display:grid;place-items:center;width:var(--reward-size);height:var(--reward-size)}
+.att-popup-art>img,.att-popup-art>svg{
+  position:relative;z-index:1;width:70%;height:70%;object-fit:contain;
+  image-rendering:pixelated;filter:drop-shadow(0 3px 2px #9e5e3080);
+}
+.att-burst{position:absolute;z-index:2;left:50%;top:50%;width:calc(var(--reward-size) * 1.52);aspect-ratio:1;transform:translate(-50%,-50%);
   background:url(img/attendance/reward-burst.webp?h=e49c136a) 0 0 / 800% 400% no-repeat;pointer-events:none}
-.att-popup-name{margin:0 0 10px;font:800 16px/1.3 Paperlogy,sans-serif}
-.att-popup-card .btn{min-width:96px;min-height:44px}
+.att-popup-name{margin:0;color:#5c351b;font:700 clamp(14px,3.8vw,17px)/1.25 Paperlogy,sans-serif;overflow-wrap:anywhere}
+.att-popup-card .att-claim{min-width:110px;width:auto;min-height:44px;margin-top:3px}
 @media(prefers-reduced-motion:no-preference){
-  @keyframes attPopup{from{opacity:0;transform:translateY(6px) scale(.95)}to{opacity:1;transform:none}}
+  @keyframes attInkPress{
+    0%,14%{opacity:0;transform:scale(1.16)}
+    24%{opacity:1;transform:scale(.92)}
+    55%{opacity:1;transform:scale(1.025)}
+    100%{opacity:1;transform:none}
+  }
+  .att-day.pressing .att-seal{animation:attInkPress 300ms ease-out both}
+  @keyframes attPopup{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
   .att-popup-card{animation:attPopup .22s ease-out both}
 }
 @media(max-height:420px){
-  .att-body{--k:.5;gap:8px}
-  .att-chance{padding:3px 8px;font-size:12px}
-  .att-grid{gap:6px}
-  .att-day{min-height:64px;padding:4px 4px 2px;gap:1px}
-  .att-mystery{width:24px;height:24px}
-  .att-reward img{width:16px;height:16px}
+  .att-body{--seal-size:25px;gap:7px;padding:7px 10px 9px}
+  .att-chance{padding-bottom:5px}
+  .att-chance>div{display:flex;justify-content:center;align-items:baseline;gap:2px 5px;flex-wrap:wrap}
+  .att-chance dd{font-size:16px}
+  .att-grid{gap:5px}
+  .att-day{min-height:70px;padding-block:2px;gap:1px;grid-template-rows:auto minmax(16px,1fr) auto}
+  .att-day-head{padding:0 0 2px}
+  .att-mystery{width:25px;height:25px}
+  .att-reward img,.att-reward svg{width:16px;height:16px}
   .att-claim{min-height:44px}
-  .att-popup-art{width:78px;height:78px;margin:2px auto}
-  .att-popup-art>img{width:56px;height:56px}
-  .att-popup-card{padding:8px 14px 10px}
+  .att-popup-card{--reward-size:63px;padding:7px 12px;gap:4px}
+}
+@media(max-height:350px){
+  .inn-dialog .att-header{padding-block:0}
+  .att-body{--seal-size:21px;gap:6px;padding:6px 8px}
+  .att-grid{gap:4px}
+  .att-day{min-height:60px}
 }
 
 @media(forced-colors:active){
@@ -2115,7 +2193,7 @@ const EDITION='dev';
 const PUBLIC=EDITION==='public';
 // 공개판은 개업이 1.0이고 올릴 때마다 1.1, 1.2…로 오른다. 개발판은 공개판을 올릴 때마다 1.0으로 돌아가
 // 그 공개판과 같은 게임에서 다시 시작하고, 다음 공개판에는 개발판 1.0부터 마지막 버전까지의 내용이 들어간다.
-const PUBLIC_VERSION='1.2',DEV_VERSION='1.3';
+const PUBLIC_VERSION='1.2',DEV_VERSION='1.4';
 // 개업 이후의 저장만 공개판에서 이어 한다. 올리면 공개판 진행 기록이 한 번 모두 새로 시작된다.
 const SAVE_SEASON=1;
 const RES=['gold','food','wood','herb','ore'];
@@ -2360,6 +2438,12 @@ function recipeBookChoices(s,book){
 // 업데이트 뉴스는 최신 기사가 맨 위.
 /* DEV_ONLY_START */
 const DEV_NEWS=[
+  {v:'1.4',id:'dev-p1.2-v1.4',date:'2026.12.08',time:'22:42',sections:[
+    {title:'배경음악',notes:[
+      '게임에서 화면을 처음 누르면 모량여관 브금 1이 재생됩니다.',
+      '설정에서 배경음악 볼륨을 0~100%로 조절할 수 있습니다. 조절한 값은 이 기기에 저장됩니다.']},
+    {title:'출석 화면 개선',notes:[
+      '오늘 칸이 더 잘 보이도록 달력을 다듬었습니다. 출석하면 오늘 칸에 인장이 찍히고 보상 창이 열립니다.']}]},
   {v:'1.3',id:'dev-p1.2-v1.3',date:'2026.12.08',time:'22:15',sections:[
     {title:'출석 이벤트',subtitle:'매일 출석하고 보상을 받으세요',notes:[
       '숙박부에 서명하면 화면 오른쪽 위에 달력 아이콘이 나타납니다. 누르면 출석 체크 창이 열립니다.',
@@ -4883,14 +4967,64 @@ const WORLD={"phases":{"dawn":{"bg":"img/sky/dawn/bg.webp?h=bd87ecd8","top":"#10
 // ===== WORLD DATA END =====
 // ===== ASSET HASH START =====
 // tools/prep-assets.py 가 만든 값. 손으로 고치지 말고 도구를 다시 돌린다.
-const ASSET_HASH={"img/items/bone.webp":"229e396b","img/items/borders/border-hero.webp":"3420e809","img/items/borders/border-high.webp":"4a7086e0","img/items/borders/border-legend.webp":"a8837052","img/items/borders/border-legendary.webp":"ea04d188","img/items/borders/border-rare.webp":"b83136f1","img/items/borders/border-uncommon.webp":"2fc9b550","img/items/borders/border-unique.webp":"4ed4fb85","img/items/gravel.webp":"be6cafaa","img/items/leaf.webp":"2dc55012","img/items/leather.webp":"83e3d5c2","img/items/pebble.webp":"bb421cfb","img/items/rope.webp":"d5efab0c","img/items/slime-jelly.webp":"b143caac","img/items/twig.webp":"90b243ce","img/guestbook/catalog/anonymous-guest.webp":"5697e2fe","img/guestbook/catalog/bag.webp":"5ce37547","img/guestbook/catalog/chest.webp":"82af622d","img/guestbook/catalog/mushroom-soup.webp":"9d455d96","img/guestbook/catalog/oakleaf-potion.webp":"5baa3213","img/guestbook/catalog/wooden-cookbook.webp":"bd7a9b3b","img/tutorial/bag-items.webp":"c3bcd972","img/tutorial/bathing.webp":"cdc91759","img/tutorial/guest-cards.webp":"0db8839f","img/tutorial/item-sale.webp":"d454b4b7","img/tutorial/merchant-level.webp":"3f2b55f7","img/tutorial/merchant-loot.webp":"37206ff0","img/tutorial/merchant-shelf.webp":"fdba49d0","img/tutorial/merchant-visit.webp":"119f0df1","img/tutorial/return-gift.webp":"7e9337f1","img/tutorial/spring-hours.webp":"d473d2b6","img/tutorial/walking.webp":"78d61a86","img/restaurant/order-tickets/chill.webp":"48a30df4","img/restaurant/order-tickets/coin.webp":"ba502254","img/restaurant/order-tickets/cookbook.webp":"cf108762","img/restaurant/order-tickets/crate.webp":"3e7a6121","img/restaurant/order-tickets/flip.webp":"afcb85ec","img/restaurant/order-tickets/frame.webp":"18f30c34","img/restaurant/order-tickets/header.webp":"9d32e7ee","img/restaurant/order-tickets/lock.webp":"1ac7faff","img/restaurant/order-tickets/panel-wood.webp":"67f85474","img/restaurant/order-tickets/restaurant-lv1.webp":"def92d42","img/restaurant/order-tickets/restaurant-lv2-preview.webp":"98a3a91c","img/restaurant/order-tickets/shelf-frame.webp":"815c8ce7","img/restaurant/order-tickets/shelf-plate.webp":"b5f3e466","img/restaurant/order-tickets/shelf-wood.webp":"819897cb","img/restaurant/order-tickets/slime-pudding.webp":"bc7a50eb","img/restaurant/order-tickets/stir.webp":"98c30fe7","img/restaurant/order-tickets/upgrade.webp":"297a80b2"};
-const BUILD='ecc29b716f97';
+const ASSET_HASH={"img/items/bone.webp":"229e396b","img/items/borders/border-hero.webp":"3420e809","img/items/borders/border-high.webp":"4a7086e0","img/items/borders/border-legend.webp":"a8837052","img/items/borders/border-legendary.webp":"ea04d188","img/items/borders/border-rare.webp":"b83136f1","img/items/borders/border-uncommon.webp":"2fc9b550","img/items/borders/border-unique.webp":"4ed4fb85","img/items/gravel.webp":"be6cafaa","img/items/leaf.webp":"2dc55012","img/items/leather.webp":"83e3d5c2","img/items/pebble.webp":"bb421cfb","img/items/rope.webp":"d5efab0c","img/items/slime-jelly.webp":"b143caac","img/items/twig.webp":"90b243ce","img/guestbook/catalog/anonymous-guest.webp":"5697e2fe","img/guestbook/catalog/bag.webp":"5ce37547","img/guestbook/catalog/chest.webp":"82af622d","img/guestbook/catalog/mushroom-soup.webp":"9d455d96","img/guestbook/catalog/oakleaf-potion.webp":"5baa3213","img/guestbook/catalog/wooden-cookbook.webp":"bd7a9b3b","img/tutorial/bag-items.webp":"c3bcd972","img/tutorial/bathing.webp":"cdc91759","img/tutorial/guest-cards.webp":"0db8839f","img/tutorial/item-sale.webp":"d454b4b7","img/tutorial/merchant-level.webp":"3f2b55f7","img/tutorial/merchant-loot.webp":"37206ff0","img/tutorial/merchant-shelf.webp":"fdba49d0","img/tutorial/merchant-visit.webp":"119f0df1","img/tutorial/return-gift.webp":"7e9337f1","img/tutorial/spring-hours.webp":"d473d2b6","img/tutorial/walking.webp":"78d61a86","img/restaurant/order-tickets/chill.webp":"48a30df4","img/restaurant/order-tickets/coin.webp":"ba502254","img/restaurant/order-tickets/cookbook.webp":"cf108762","img/restaurant/order-tickets/crate.webp":"3e7a6121","img/restaurant/order-tickets/flip.webp":"afcb85ec","img/restaurant/order-tickets/frame.webp":"18f30c34","img/restaurant/order-tickets/header.webp":"9d32e7ee","img/restaurant/order-tickets/lock.webp":"1ac7faff","img/restaurant/order-tickets/panel-wood.webp":"67f85474","img/restaurant/order-tickets/restaurant-lv1.webp":"def92d42","img/restaurant/order-tickets/restaurant-lv2-preview.webp":"98a3a91c","img/restaurant/order-tickets/shelf-frame.webp":"815c8ce7","img/restaurant/order-tickets/shelf-plate.webp":"b5f3e466","img/restaurant/order-tickets/shelf-wood.webp":"819897cb","img/restaurant/order-tickets/slime-pudding.webp":"bc7a50eb","img/restaurant/order-tickets/stir.webp":"98c30fe7","img/restaurant/order-tickets/upgrade.webp":"297a80b2","audio/inn-theme.mp3":"ff016350"};
+const BUILD='e913b593a8dd';
 // ===== ASSET HASH END =====
 // Every picture and font address carries a fingerprint of the file, so a changed file is fetched
 // at once and an unchanged one stays cached. Addresses written in this file are stamped by the tool;
 // addresses built at run time look theirs up here.
 function asset(path){const h=ASSET_HASH[path];return h?path+'?h='+h:path;}
 const $=s=>document.querySelector(s);
+const musicPath='audio/inn-theme.mp3',musicKey=KEY+':'+EDITION+':music-volume';
+let musicVolume=35,music,musicContext,musicGain;
+try{
+  const saved=localStorage.getItem(musicKey);
+  if(/^(?:\d{1,2}|100)$/.test(saved))musicVolume=Number(saved);
+}catch{}
+function syncMusic(fromGesture=false){
+  if(!ownsSession||document.hidden||musicVolume===0){music?.pause();return;}
+  if(!music){
+    if(!fromGesture||!ASSET_HASH[musicPath])return;
+    music=new Audio();
+    music.loop=true;
+    // Use gain for platforms that leave media element volume under system control.
+    const AudioEngine=window.AudioContext||window.webkitAudioContext;
+    if(AudioEngine){
+      try{
+        const context=new AudioEngine(),gain=context.createGain();
+        gain.connect(context.destination);
+        context.createMediaElementSource(music).connect(gain);
+        musicContext=context;musicGain=gain;
+      }catch{}
+    }
+    music.src=asset(musicPath);
+  }
+  if(musicGain)musicGain.gain.value=musicVolume/100;
+  else music.volume=musicVolume/100;
+  if(musicContext&&musicContext.state!=='running')musicContext.resume().catch(()=>{});
+  if(music.paused)music.play().catch(()=>{});
+}
+function unlockMusic(event){
+  if(event.isTrusted)syncMusic(true);
+}
+document.addEventListener('click',unlockMusic,true);
+document.addEventListener('keydown',event=>{
+  if(!event.repeat&&!event.altKey&&!event.ctrlKey&&!event.metaKey&&event.key!=='Escape')unlockMusic(event);
+},true);
+$('#layer').addEventListener('pointerup',event=>{
+  if(event.target.id==='music-volume')unlockMusic(event);
+});
+$('#layer').addEventListener('input',event=>{
+  const range=event.target;
+  if(!ownsSession||range.id!=='music-volume')return;
+  musicVolume=range.valueAsNumber;
+  const percent=musicVolume+'%';
+  range.style.setProperty('--volume',percent);
+  range.setAttribute('aria-valuetext',percent);
+  $('#music-level').textContent=percent;
+  try{localStorage.setItem(musicKey,String(musicVolume));}catch{}
+  syncMusic(event.isTrusted);
+});
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function fmt(n){
   n=Math.floor(n);
@@ -6897,6 +7031,9 @@ function settingsFields(){
     +'<button type="button" class="register-button" data-act="dev-att-reset">출석 기록 지우기</button></div></div></section>';
   /* DEV_ONLY_END */
   return '<div class="settings-body">'
+   +'<div class="music-control"><div><label for="music-volume">배경음악</label><span id="music-level" aria-hidden="true">'+musicVolume+'%</span></div>'
+   +'<input class="music-volume" id="music-volume" type="range" min="0" max="100" step="1" value="'+musicVolume+'"'
+   +' aria-valuetext="'+musicVolume+'%" style="--volume:'+musicVolume+'%"></div>'
    /* DEV_ONLY_START */
    +dev
    /* DEV_ONLY_END */
@@ -7234,36 +7371,43 @@ function showInnkeeperSign(){
 }
 // ===== 출석 이벤트 화면 =====
 let attendanceViewDay=0;
+const ATT_SEAL_ART={normal:'img/attendance/seal-normal.webp?h=3c204637',good:'img/attendance/seal-gold.webp?h=26f84771'};
 function attendancePrizeText(prize){
   if(prize.gold)return prize.gold.toLocaleString('ko-KR')+'골드';
   const item=ITEM_CATALOG.get(prize.id);
   return item?.kind==='recipe-book'?(item.name||'레시피북')+' '+prize.n+'권':(item?.name||prize.id)+' ×'+prize.n;
 }
 function attendancePrizeHtml(prize){
-  if(prize.gold)return '<span class="att-reward">'+ICO.gold+prize.gold.toLocaleString('ko-KR')+'</span>';
-  return '<span class="att-reward">'+itemIcon(prize.id)+(ITEM_CATALOG.get(prize.id)?.kind==='recipe-book'?'':'×'+prize.n)+'</span>';
+  const art=prize.gold?ICO.gold:itemIcon(prize.id);
+  const amount=prize.gold?prize.gold.toLocaleString('ko-KR'):ITEM_CATALOG.get(prize.id)?.kind==='recipe-book'?'':'×'+prize.n;
+  return '<span class="book-sr">'+esc(attendancePrizeText(prize))+'</span><span class="att-reward" aria-hidden="true">'+art+amount+'</span>';
 }
 function attendanceChanceText(chance){return (chance*100).toLocaleString('ko-KR',{maximumFractionDigits:1})+'%';}
-// slam: 방금 도장을 찍는 칸의 번호(연출용). 좋은 보상은 금빛 도장, 일반 보상은 붉은 도장이다.
-function attendancePanel(slam=-1){
+// pressing: 방금 인장이 찍히는 칸의 번호.
+function attendancePanel(pressing=-1){
   const status=attendanceStatus(state);
   attendanceViewDay=status.today;
   const cells=status.prizes.map((prize,i)=>{
     const stamped=status.stamps[i]===1&&prize,today=!status.rewound&&i===status.index,missed=!stamped&&!status.rewound&&i<status.index;
-    const seal=stamped?'<img class="att-seal" src="img/attendance/seal-'+(prize.g?'gold':'normal')+'.webp" alt="출석 완료" draggable="false">':'';
-    return '<li class="att-day'+(stamped?' stamped':'')+(stamped&&prize.g?' good':'')+(today?' today':'')+(missed?' missed':'')+(i===ATTENDANCE_DAYS-1?' last':'')+(i===slam?' slam':'')+'"'+(i===slam?' data-tier="'+(prize.g?'gold':'normal')+'"':'')+'>'
-      +'<b>'+(i+1)+'일차</b><span class="att-gift">'+(stamped?attendancePrizeHtml(prize):'<img class="att-mystery" src="img/attendance/mystery.webp?h=6c4aa83c" alt="아직 뽑지 않았어요" draggable="false">')+'</span>'+seal+'</li>';
+    const sealArt=prize?.g?ATT_SEAL_ART.good:ATT_SEAL_ART.normal;
+    const seal=stamped?'<img class="att-seal" src="'+sealArt+'" alt="'+(prize.g?'출석 완료 · 좋은 보상':'출석 완료')+'" draggable="false">':'';
+    const content=stamped?attendancePrizeHtml(prize):missed?'<span class="att-missed-label">미출석</span>'
+      :'<img class="att-mystery" src="img/attendance/mystery.webp?h=6c4aa83c" alt="아직 뽑지 않았어요" draggable="false">';
+    return '<li class="att-day'+(stamped?' stamped':'')+(stamped&&prize.g?' good':'')+(today?' today':'')+(missed?' missed':'')+(i===ATTENDANCE_DAYS-1?' last':'')+(i===pressing?' pressing':'')+'"'
+      +(today?' aria-current="date"':'')+'>'
+      +'<span class="att-day-head"><b>'+(i+1)+'일차</b>'+(today?'<span class="att-today">오늘</span>':'')+'</span>'
+      +'<span class="att-gift">'+content+'</span>'+seal+'</li>';
   }).join('');
   const label=status.rewound?'날짜를 확인해 주세요':status.claimedToday?'오늘은 출석했어요':'출석하기';
-  const chance=status.rewound?'':'<p class="att-chance"><span>연속 출석 <b>'+status.streak+'일</b></span><span>'+(status.claimedToday?'내일':'오늘')+' 좋은 보상 확률 <b>'+attendanceChanceText(status.chance)+'</b></span></p>';
+  const chance=status.rewound?'':'<dl class="att-chance"><div><dt>연속 출석</dt><dd>'+status.streak+'일</dd></div>'
+    +'<div><dt>'+(status.claimedToday?'내일':'오늘')+' 좋은 보상 확률</dt><dd>'+attendanceChanceText(status.chance)+'</dd></div></dl>';
   return chance
     +'<ol class="att-grid" aria-label="출석 달력">'+cells+'</ol>'
-    +'<button type="button" class="btn primary att-claim" data-act="attendance-claim"'+(status.canClaim?'':' disabled')+'>'+label+'</button>';
+    +'<button type="button" class="register-button att-claim" data-act="attendance-claim"'+(status.canClaim?'':' disabled')+'>'+label+'</button>';
 }
 // 스프라이트 시트(그림 한 장에 프레임이 격자로 놓인 것)를 정해진 속도로 한 번 재생한다.
-const ATT_STAMP={frames:22,cols:8,rows:3,frameMs:1000/30,impactMs:330};
 const ATT_BURST={frames:25,cols:8,rows:4,frameMs:32};
-const ATT_POPUP_AFTER_IMPACT_MS=245;
+const ATT_INK_BEFORE_POPUP_MS=390;
 function playAttendanceSprite(el,spec,done){
   let start=0;
   const step=now=>{
@@ -7276,38 +7420,40 @@ function playAttendanceSprite(el,spec,done){
   };
   requestAnimationFrame(step);
 }
-function attendancePopupHtml(prize){
-  const item=prize.gold?null:ITEM_CATALOG.get(prize.id);
+function attendancePopupHtml(prize,calm){
   const art=prize.gold?ICO.gold:itemIcon(prize.id);
-  return '<div class="att-popup" data-att-popup><div class="att-popup-card" role="dialog" aria-modal="true" aria-labelledby="att-popup-title">'
-    +'<h3 id="att-popup-title">보상을 받았습니다!</h3><div class="att-popup-art">'+art+(prize.g?'<span class="att-burst" aria-hidden="true"></span>':'')+'</div>'
-    +'<p class="att-popup-name">'+esc(attendancePrizeText(prize))+'</p>'
-    +'<button type="button" class="btn primary" data-act="attendance-popup-close">확인</button></div></div>';
+  return '<div class="att-popup" data-att-popup><div class="att-popup-card'+(prize.g?' good':'')+'" role="dialog" aria-modal="true" aria-labelledby="att-popup-title" aria-describedby="att-popup-name">'
+    +'<h3 id="att-popup-title">보상을 받았습니다!</h3>'+(prize.g?'<span class="att-popup-tier">좋은 보상</span>':'')
+    +'<div class="att-popup-art" aria-hidden="true">'+art+(prize.g&&!calm?'<span class="att-burst"></span>':'')+'</div>'
+    +'<p class="att-popup-name" id="att-popup-name">'+esc(attendancePrizeText(prize))+'</p>'
+    +'<button type="button" class="register-button att-claim" data-act="attendance-popup-close">확인</button></div></div>';
 }
 function showAttendancePopup(prize,calm){
   const sheet=$('#layer .sheet');
-  if(!sheet||!$('#layer [data-attendance]')||sheet.querySelector('[data-att-popup]'))return;
-  sheet.insertAdjacentHTML('beforeend',attendancePopupHtml(prize));
-  sheet.querySelector('.att-day.slam')?.classList.add('reveal');
+  const calendar=sheet?.querySelector('.att-calendar');
+  if(!calendar||sheet.querySelector('[data-att-popup]'))return;
+  calendar.inert=true;
+  sheet.insertAdjacentHTML('beforeend',attendancePopupHtml(prize,calm));
   const burst=sheet.querySelector('.att-burst');
-  if(burst&&!calm)playAttendanceSprite(burst,ATT_BURST,()=>burst.remove());
+  if(burst)playAttendanceSprite(burst,ATT_BURST,()=>burst.remove());
   sheet.querySelector('[data-act="attendance-popup-close"]').focus({preventScroll:true});
 }
 function closeAttendancePopup(){
   const popup=$('#layer [data-att-popup]');
   if(!popup)return;
   popup.remove();
-  const cell=$('#layer .att-day.slam');
-  if(cell){cell.classList.remove('slam','reveal');cell.querySelector('.att-stamp-fx')?.remove();}
+  $('#layer .att-calendar').inert=false;
   $('#layer .inn-close')?.focus({preventScroll:true});
 }
 function openAttendance(){
-  // 첫 도장 연출에서 그림이 늦게 뜨지 않도록 미리 받아 둔다.
-  for(const name of ['stamp-normal','stamp-gold','reward-burst'])new Image().src='img/attendance/'+name+'.webp';
-  openInfoPanel('attendance-title','출석 체크','<div class="att-body" data-attendance>'+attendancePanel()+'</div>');
-  $('#layer .att-claim:not(:disabled)')?.focus({preventScroll:true});
+  // 인장 이미지를 미리 받아 둔다.
+  for(const path of [...Object.values(ATT_SEAL_ART),'img/attendance/reward-burst.webp?h=e49c136a'])new Image().src=path;
+  openModal('<div class="att-calendar"><header class="att-header"><img src="img/attendance/icon.webp?h=1cda2c46" alt="" draggable="false">'
+    +'<h2 id="attendance-title">출석 체크</h2><button type="button" class="inn-close" data-act="close" aria-label="닫기">×</button></header>'
+    +'<div class="att-body" data-attendance>'+attendancePanel()+'</div></div>','attendance-title');
+  ($('#layer .att-claim:not(:disabled)')||$('#layer .inn-close')).focus({preventScroll:true});
 }
-// 출석하면 결과를 바로 정해 저장하고, 화면은 나무 도장이 쾅 찍힌 뒤 보상 창을 보여 준다.
+// 출석 결과는 바로 저장하고, 인장이 찍힌 뒤 보상 창을 보여 준다.
 function claimAttendanceClick(){
   if(!ownsSession||!$('#layer [data-attendance]'))return;
   tick();
@@ -7315,23 +7461,18 @@ function claimAttendanceClick(){
   if(!result)return;
   save(lastTick);updateDyn();
   const body=$('#layer [data-attendance]');
-  body.innerHTML=attendancePanel(result.index);
-  const calm=fxMuted(),cell=body.querySelector('.att-day.slam');
-  if(calm||!cell){
-    cell?.classList.remove('slam');
+  const calm=fxMuted();
+  body.innerHTML=attendancePanel(calm?-1:result.index);
+  if(calm){
     showAttendancePopup(result.prize,true);
     return;
   }
-  body.querySelector('.att-claim').blur();
-  const fx=document.createElement('span');
-  fx.className='att-stamp-fx'+(result.prize.g?' gold':'');
-  fx.setAttribute('aria-hidden','true');
-  cell.append(fx);
-  playAttendanceSprite(fx,ATT_STAMP,()=>{
-    if(!fx.isConnected)return;
-    fx.remove();cell.classList.remove('slam');
-  });
-  setTimeout(()=>showAttendancePopup(result.prize,false),ATT_STAMP.impactMs+ATT_POPUP_AFTER_IMPACT_MS);
+  const cell=body.querySelector('.att-day.pressing');
+  setTimeout(()=>{
+    if(!cell?.isConnected)return;
+    cell.classList.remove('pressing');
+    showAttendancePopup(result.prize,false);
+  },ATT_INK_BEFORE_POPUP_MS);
 }
 // 오른쪽 위에 떠 있는 이벤트 아이콘. 서명한 뒤에 보이고, 오늘 출석하지 않았으면 빨간 점이 붙는다.
 function syncEventDock(){
@@ -7874,7 +8015,10 @@ document.addEventListener('click',function(e){
   if(!b)return;
   const act=b.dataset.act,i=+b.dataset.i,id=b.dataset.id;
   switch(act){
-   case 'close':closeModal(true);break;
+   case 'close':
+     if($('#layer [data-att-popup]'))closeAttendancePopup();
+     else closeModal(true);
+     break;
    case 'guestbook-guide-next':advanceGuestbookGuide(id);break;
    case 'lesson-page':{
      const lesson=$('#layer').dataset.lesson;
@@ -8078,6 +8222,7 @@ document.addEventListener('keydown',e=>{
     }
     if(e.key==='Escape'){
       if(sessionParked||$('#layer [data-innkeeper]')){e.preventDefault();return;}
+      if($('#layer [data-att-popup]')){e.preventDefault();closeAttendancePopup();return;}
       if($('#layer .mk')&&kitchen.dialog){e.preventDefault();kitchenBack();return;}
       const shop=$('#layer .merchant-shop');
       if(closeMerchantConfirm(shop)){shop.querySelector('.merchant-buy').focus({preventScroll:true});return;}
@@ -8498,6 +8643,7 @@ function leaveSession(){
   if(ownsSession&&state)save(lastTick,true);
   playArchive?.leave();
   ownsSession=false;
+  syncMusic();
   if(releaseSession){releaseSession();releaseSession=null;}
 }
 function parkSession(){
@@ -8524,6 +8670,7 @@ function enterSession(){
     playArchive?.enter();
     if(!state)start();
     else{tick(true);updateSkyClock();}
+    syncMusic();
     return held;
   }
   if(sharedStorage&&navigator.locks)navigator.locks.request(sessionKey,play).catch(error=>{
