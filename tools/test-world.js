@@ -103,16 +103,19 @@ if (api.PUBLIC !== undefined) {
   assert.ok(!Object.hasOwn(imported, 'recipeGiftFrom'));
   assert.deepStrictEqual(imported.discovered, ['dodoring']);
   assert.deepStrictEqual(imported.guestWorld.items, { twig: 2 });
-  // 숙박부 서명: 튜토리얼을 마친 뒤에만, 한 번만 묻는다.
+  // 숙박부 서명: 처음에는 튜토리얼 뒤에, 이어 할 때는 서명하지 않은 경우 바로 묻는다.
   assert.strictEqual(fresh.innkeeper, '', '새 저장은 아직 서명 전');
   assert.strictEqual(api.needsInnkeeper(fresh), false, '튜토리얼 중에는 묻지 않아요');
+  assert.strictEqual(api.needsInnkeeper(fresh, true), true, '서명 없이 저장한 튜토리얼도 다음 접속에는 서명부터 해요');
   const done = { ...fresh, openingCue: '', guestWorld: { ...fresh.guestWorld, introduced: ['dodoring'] } };
   assert.strictEqual(api.needsInnkeeper(done), true, '튜토리얼이 끝나면 서명을 받아요');
   assert.strictEqual(api.needsInnkeeper({ ...done, innkeeper: '코코넛' }), false, '서명은 한 번만');
+  assert.strictEqual(api.needsInnkeeper({ ...fresh, innkeeper: '코코넛' }, true), false, '이미 서명한 기록은 이어서 해요');
   assert.strictEqual(api.innkeeperName('  코코\t\t넛  '), '코코 넛');
   assert.strictEqual(api.innkeeperName('   '), '');
   assert.strictEqual(api.innkeeperName('가나다라마바사아자차카타'), '가나다라마바사아자차', '10글자까지');
   assert.strictEqual(api.innkeeperName(undefined), '');
+  assert.strictEqual(api.innkeeperName({}), '', '별명 저장값이 잘못되면 다시 서명해요');
 }
 
 console.log('world OK');
