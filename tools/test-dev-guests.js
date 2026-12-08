@@ -14,7 +14,7 @@ const game = new Function('Math', logic + `
   return { storePreparedDish, learnedRecipes, dishSalesReport, recentDishSales, diningPortions, grantDevGold, setQuickWork, MERCHANT, MERCHANT_LEVELS, roomRate, roomCap, merchantLevel, merchantGoods, merchantSchedule, stockMerchant, buyMerchantBundle, GUESTS, GUEST_ADVENTURES, GUEST_ADVENTURE_RULES, GUEST_VISIT_RANK_WEIGHTS, GUEST_LEVEL_COSTS, INN_SERVICES, LODGING_SERVICE, HOT_SPRING, startHotSpringConstruction, formatTripReport, ATLAS_PLACES, visibleAtlasPlaces,
     checkIn, spawnGuest, extraServiceChance, serviceMood, completeGuestIntroduction, startGuestTrip, occupiedRooms, upgradeInn, startBoardConstruction, startRestaurantConstruction, DODORING_CARD_CUES, BAMI_CUES, HAEBA_CUES, PURU_CUES, DOR_CUES, giveDorMaterials, finishGuestDebut, settleAwayTime, resumeAwayBacklog, advance, formatElapsedTime, formatTripTime, activitiesFor, stayActivityAt,
     nextAffinityNotice, promoteAffinity, dismissAffinityNotice, GUEST_AFFINITY, GIFT_GRADE_WEIGHTS, GUEST_RARITIES, chooseTripGift, givePlayerItem, completeAffinityEvent, discoverPreference, updateGuestGrowth, finishDodoringEvolution,
-    unreadEntry, markRead, recipeBookChoices, readRecipeBook, acknowledgeGuestNotice, visitBill, ITEM_CATALOG, RECIPE_CATALOG, startCooking, collectCookedDish,
+    unreadEntry, markRead, recipeBookChoices, readRecipeBook, acknowledgeGuestNotice, visitBill, ITEM_CATALOG, RECIPE_CATALOG, startCooking, collectCookedDish, COOKING_ENHANCE_CHANCES, COOKING_ENHANCE_COST, enhanceBlock, cookedQuantity, nextEnhanceChance, canEnhanceCookedDish, enhanceCookedDish,
     classifyReturns() { queueReadyReturns(state); },
     start() { state = newState(); return state; },
     load(raw) { state = parseSave(raw); return state; }
@@ -196,6 +196,117 @@ function prepareReturn(state, guest, leftMs = 0) {
   assert.equal(kitchen.cookingEnd-kitchen.t,15*minute);
   game.setQuickWork(true);game.setQuickWork(false);
   assert.equal(kitchen.cookingEnd-kitchen.t,15*minute);
+  // 요리 강화: 단계마다 확률이 낮아지고, 성공하면 수량이 2배, 실패하면 1개가 되며 강화가 끝난다.
+  {
+    const oldRoll=roll;
+    assert.deepEqual(game.COOKING_ENHANCE_CHANCES,[0.5,0.25,0.1,0.05,0.01,0.001]);
+    const finished=(prepare)=>{
+      kitchen=game.load(stockedKitchen);
+      if(prepare)prepare(kitchen);
+      assert.ok(game.startCooking(pudding.id));
+      assert.deepEqual([kitchen.cookingQuantity,kitchen.cookingStep,kitchen.cookingEnhanceDone],[1,0,false]);
+      assert.equal(game.canEnhanceCookedDish(),false);
+      assert.equal(game.enhanceCookedDish(pudding.id),null);
+      game.advance(30*minute,true);kitchen=game.load(JSON.stringify(kitchen));
+      assert.equal(game.cookedQuantity(),1);
+      kitchen.gold=100000;
+      return kitchen;
+    };
+    // 전부 성공하면 64개가 되고 더는 강화할 수 없다.
+    roll=0;queuedRolls=[];
+    finished();
+    const chances=[];
+    for(let step=0;step<6;step++){
+      assert.equal(game.canEnhanceCookedDish(),true);
+      chances.push(game.nextEnhanceChance());
+      const result=game.enhanceCookedDish(pudding.id);
+      assert.deepEqual(result,{success:true,chance:game.COOKING_ENHANCE_CHANCES[step],cost:100,quantity:2**(step+1),done:step===5});
+    }
+    assert.deepEqual(chances,game.COOKING_ENHANCE_CHANCES);
+    assert.deepEqual([game.cookedQuantity(),game.nextEnhanceChance(),game.canEnhanceCookedDish()],[64,0,false]);
+    assert.equal(game.enhanceCookedDish(pudding.id),null);
+    assert.equal(game.enhanceCookedDish('unknown'),null);
+    kitchen=game.load(JSON.stringify(kitchen));
+    assert.deepEqual([kitchen.cookingQuantity,kitchen.cookingStep,kitchen.cookingEnhanceDone],[64,6,true]);
+    assert.ok(game.collectCookedDish(pudding.id));
+    assert.deepEqual(kitchen.preparedDishes,{[pudding.id]:64});
+    assert.deepEqual([kitchen.cookingQuantity,kitchen.cookingStep,kitchen.cookingEnhanceDone],[1,0,false]);
+    // 첫 시도에 실패하면 1개로 끝난다. 확률과 같은 값은 실패다.
+    for(const failRoll of [0.5,0.99]){
+      roll=failRoll;queuedRolls=[];
+      finished();
+      assert.deepEqual(game.enhanceCookedDish(pudding.id),{success:false,chance:0.5,cost:100,quantity:1,done:true});
+      assert.deepEqual([game.nextEnhanceChance(),game.canEnhanceCookedDish(),game.enhanceCookedDish(pudding.id)],[0,false,null]);
+      assert.ok(game.collectCookedDish(pudding.id));
+      assert.deepEqual(kitchen.preparedDishes,{[pudding.id]:1});
+    }
+    // 두 번 성공한 뒤 실패하면 모아 둔 수량도 잃고 1개가 된다. 저장하고 다시 열어도 이어진다.
+    roll=.5;queuedRolls=[0.49,0.24];
+    finished();
+    assert.equal(game.enhanceCookedDish(pudding.id).quantity,2);
+    assert.equal(game.enhanceCookedDish(pudding.id).quantity,4);
+    kitchen=game.load(JSON.stringify(kitchen));
+    assert.deepEqual([kitchen.cookingQuantity,kitchen.cookingStep,kitchen.cookingEnhanceDone,game.nextEnhanceChance()],[4,2,false,0.1]);
+    queuedRolls=[0.1];
+    assert.deepEqual(game.enhanceCookedDish(pudding.id),{success:false,chance:0.1,cost:100,quantity:1,done:true});
+    kitchen=game.load(JSON.stringify(kitchen));
+    assert.deepEqual([kitchen.cookingQuantity,kitchen.cookingEnhanceDone,game.canEnhanceCookedDish()],[1,true,false]);
+    assert.ok(game.collectCookedDish(pudding.id));
+    assert.deepEqual(kitchen.preparedDishes,{[pudding.id]:1});
+    // 강화한 수량이 접시 한 칸(999개)에 다 담길 때만 강화할 수 있다.
+    roll=0;queuedRolls=[];
+    finished(k=>game.storePreparedDish(k,pudding.id,990));
+    for(const quantity of [2,4,8])assert.equal(game.enhanceCookedDish(pudding.id).quantity,quantity);
+    assert.deepEqual([game.canEnhanceCookedDish(),game.enhanceCookedDish(pudding.id)],[false,null]);
+    assert.ok(game.collectCookedDish(pudding.id));
+    assert.equal(kitchen.preparedDishes[pudding.id],998);
+    // 강화는 시도할 때마다 100골드를 낸다(성공·실패와 상관없이). 골드가 모자라면 아무것도 바뀌지 않는다.
+    assert.equal(game.COOKING_ENHANCE_COST,100);
+    roll=0;queuedRolls=[];
+    finished();kitchen.gold=250;
+    assert.equal(game.enhanceBlock(),'');
+    assert.equal(game.enhanceCookedDish(pudding.id).cost,100);assert.equal(kitchen.gold,150);
+    assert.equal(game.enhanceCookedDish(pudding.id).success,true);assert.equal(kitchen.gold,50);
+    assert.deepEqual([game.canEnhanceCookedDish(),game.enhanceBlock()],[false,'gold']);
+    {
+      const before=JSON.stringify(kitchen),beforeDraws=draws;
+      assert.equal(game.enhanceCookedDish(pudding.id),null);
+      assert.equal(JSON.stringify(kitchen),before);assert.equal(draws,beforeDraws);
+    }
+    kitchen.gold=99;assert.equal(game.enhanceBlock(),'gold');
+    kitchen.gold=100;assert.equal(game.enhanceBlock(),'');
+    assert.ok(game.enhanceCookedDish(pudding.id));assert.equal(kitchen.gold,0);
+    assert.ok(game.collectCookedDish(pudding.id));
+    roll=0.99;queuedRolls=[];
+    finished();kitchen.gold=100;
+    assert.equal(game.enhanceCookedDish(pudding.id).success,false);assert.equal(kitchen.gold,0);
+    assert.equal(game.enhanceBlock(),'none');
+    assert.ok(game.collectCookedDish(pudding.id));
+    // 접시 자리가 모자라면 골드는 그대로 두고 막힌다.
+    roll=0;queuedRolls=[];
+    finished(k=>game.storePreparedDish(k,pudding.id,998));kitchen.gold=1000;
+    assert.deepEqual([game.enhanceBlock(),game.enhanceCookedDish(pudding.id),kitchen.gold],['space',null,1000]);
+    assert.ok(game.collectCookedDish(pudding.id));
+    // 옛 저장의 완성 요리는 1개·0단계로 시작하고, 잘못된 값은 범위 안으로 고쳐 읽는다.
+    finished();
+    const legacy=JSON.parse(JSON.stringify(kitchen));
+    delete legacy.cookingQuantity;delete legacy.cookingStep;delete legacy.cookingEnhanceDone;
+    kitchen=game.load(JSON.stringify(legacy));
+    assert.deepEqual([kitchen.cookingQuantity,kitchen.cookingStep,kitchen.cookingEnhanceDone,game.canEnhanceCookedDish()],[1,0,false,true]);
+    for(const bad of [{cookingQuantity:9999,cookingStep:99,cookingEnhanceDone:false},{cookingQuantity:-3,cookingStep:'x',cookingEnhanceDone:'yes'},{cookingQuantity:64,cookingStep:1,cookingEnhanceDone:false}]){
+      kitchen=game.load(JSON.stringify({...legacy,...bad}));
+      assert.ok(kitchen.cookingQuantity>=1&&kitchen.cookingQuantity<=2**kitchen.cookingStep);
+      assert.ok(kitchen.cookingStep>=0&&kitchen.cookingStep<=6);
+      assert.equal(kitchen.cookingEnhanceDone,kitchen.cookingStep>=6);
+    }
+    kitchen=game.load(JSON.stringify({...legacy,cookingQuantity:9999,cookingStep:99}));
+    assert.deepEqual([kitchen.cookingQuantity,kitchen.cookingStep,kitchen.cookingEnhanceDone],[64,6,true]);
+    // 조리 중이거나 요리가 없으면 강화 기록은 남기지 않는다.
+    kitchen=game.load(JSON.stringify({...legacy,cookingRecipe:'',cookingQuantity:8,cookingStep:3,cookingEnhanceDone:true}));
+    assert.deepEqual([kitchen.cookingQuantity,kitchen.cookingStep,kitchen.cookingEnhanceDone],[1,0,false]);
+    roll=oldRoll;queuedRolls=[];
+    console.log('요리 강화(2배·단계별 확률·실패 시 1개·접시 한도·저장 복원) 검사 통과');
+  }
   game.RECIPE_CATALOG.push(fish,rice,soup);
   bami.likes=['dish:test-fish'];bami.dislikes=['dish:test-soup'];
   const fishId=fish.id,soupId=soup.id;
