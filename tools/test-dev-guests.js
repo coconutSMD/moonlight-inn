@@ -30,7 +30,8 @@ const bosong = game.GUESTS.find(g => g.id === 'bosong');
 const yeoul = game.GUESTS.find(g => g.id === 'yeoul');
 const beoseo = game.GUESTS.find(g => g.id === 'beoseo');
 const chamusae = game.GUESTS.find(g => g.id === 'chamusae');
-const initialGuestStats = { dodoring: 1, bami: 1, haeba: 1, puru: 1, dor: 1, namuna: 1, jinuk: 1, bosong: 1, yeoul: 1, beoseo: 1, chamusae: 1 };
+const danhong = game.GUESTS.find(g => g.id === 'danhong');
+const initialGuestStats = { dodoring: 1, bami: 1, haeba: 1, puru: 1, dor: 1, namuna: 1, jinuk: 1, bosong: 1, yeoul: 1, beoseo: 1, chamusae: 1, danhong: 1 };
 assert.deepEqual([jinuk.number, jinuk.name, jinuk.village], [7, '지눅', '네이처 마을']);
 assert.equal(jinuk.adventureRank, 'F');
 assert.deepEqual(jinuk.likes, ['service:hot-spring']);
@@ -571,6 +572,51 @@ assert.equal(draws, 0);
   assert.equal(inn.restaurantLevel,2);
   game.RECIPE_CATALOG.pop();
 }
+// Danhong enters the ordinary draw at level four and learns her tastes through a visit.
+{
+  assert.deepEqual([danhong.number,danhong.adventureRank,danhong.village],[12,'E','네이처 마을']);
+  const originalRoll=roll;
+  let inn=finishedOpening(3);
+  for(const guest of game.GUESTS.filter(g=>g!==danhong&&g!==chamusae))prepareReturn(inn,guest,8*hour);
+  inn.dodoringLetter='read';inn.guestWorld.merchantGuide='read';
+  inn.hotSpringLevel=1;inn.nextGuest=1e12;inn.gold=5000;
+  roll=0.9;
+  assert.equal(game.spawnGuest(),false);
+  assert.ok(!inn.guestWorld.waiting.some(entry=>entry.id===danhong.id));
+  game.setQuickWork(true);
+  assert.ok(game.upgradeInn());
+  game.advance(4999,false);
+  assert.ok(!inn.guestWorld.waiting.some(entry=>entry.id===danhong.id));
+  game.advance(1,false);
+  const danhongEntries=()=>inn.guestWorld.waiting.filter(entry=>entry.id===danhong.id);
+  assert.equal(inn.inn,4);
+  assert.deepEqual(danhongEntries().map(entry=>entry.kind),['service']);
+  assert.ok(!inn.guestWorld.waiting.some(entry=>entry.id===chamusae.id));
+  inn=game.load(JSON.stringify(inn));
+  assert.equal(danhongEntries().length,1);
+  assert.ok(!inn.discovered.includes(danhong.id));
+  for(const guest of [dor,bami]){
+    prepareReturn(inn,guest);
+    assert.ok(game.checkIn(guest,game.LODGING_SERVICE));
+  }
+  const walks=[];
+  assert.ok(game.spawnGuest(walks));
+  assert.deepEqual(walks.map(walk=>[walk.stay.characterId,walk.entering]),[[danhong.id,true]]);
+  const stay=inn.guests.find(g=>g.characterId===danhong.id);
+  assert.equal(stay.service.id,game.HOT_SPRING.id);
+  assert.equal(game.serviceMood(stay),'기쁨');
+  assert.ok(danhong.likes.every(key=>inn.guestJournals.danhong.known.includes(key)));
+  assert.ok(inn.discovered.includes(danhong.id));
+  assert.equal(inn.newGuestNotice,'');
+  assert.equal(inn.recipeGiftFrom,'');
+  assert.ok(!inn.danhongCue);
+  inn=game.load(JSON.stringify(inn));
+  assert.equal(inn.seen.단홍,1);
+  assert.ok(inn.guests.some(g=>g.characterId===danhong.id));
+  assert.equal(danhongEntries().length,0);
+  roll=originalRoll;
+}
+
 // Chamusae's first admission reveals the north village and gives one tutorial book.
 {
   assert.deepEqual([chamusae.number,chamusae.adventureRank,chamusae.village],[11,'E','애니모을']);
