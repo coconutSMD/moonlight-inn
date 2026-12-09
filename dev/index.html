@@ -13,9 +13,9 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
 <!-- The first screen uses these three fonts; start them with the page instead of after the styles. -->
-<link rel="preload" href="fonts/Paperlogy-4Regular.woff2?h=28875e3c" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="fonts/Paperlogy-5Medium.woff2?h=fd0d909b" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="fonts/heading.woff2?h=3d84a752" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/Paperlogy-4Regular.woff2?h=66effeda" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/Paperlogy-5Medium.woff2?h=72f187ef" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/heading.woff2?h=f2ec7075" as="font" type="font/woff2" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Jua&display=swap" rel="stylesheet">
@@ -111,11 +111,11 @@ textarea{
 #world .grass{background-position:0 0}
 #world .grass.gust{animation:gust 2.4s steps(24,jump-none) 1}
 @keyframes gust{from{background-position-y:0}to{background-position-y:var(--gend)}}
-@font-face{font-family:SignHeading;src:url(fonts/heading.woff2?h=3d84a752) format('woff2');font-display:swap}
-@font-face{font-family:SignCountdown;src:url(fonts/countdown.woff2?h=8e836e8d) format('woff2');font-display:swap}
-@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-3Light.woff2?h=856b8fa8) format('woff2');font-weight:300;font-display:swap}
-@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-4Regular.woff2?h=28875e3c) format('woff2');font-weight:400;font-display:swap}
-@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-5Medium.woff2?h=fd0d909b) format('woff2');font-weight:500;font-display:swap}
+@font-face{font-family:SignHeading;src:url(fonts/heading.woff2?h=f2ec7075) format('woff2');font-display:swap}
+@font-face{font-family:SignCountdown;src:url(fonts/countdown.woff2?h=5d35b63b) format('woff2');font-display:swap}
+@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-3Light.woff2?h=7b81f101) format('woff2');font-weight:300;font-display:swap}
+@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-4Regular.woff2?h=66effeda) format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-5Medium.woff2?h=72f187ef) format('woff2');font-weight:500;font-display:swap}
 .build-sign{
   position:absolute;left:618px;top:607px;transform:translate(-50%,-100%);width:9.5em;aspect-ratio:264/167;
   background:url(img/build-sign.webp?h=6266943f) center/contain no-repeat;image-rendering:pixelated;pointer-events:none;
@@ -1553,12 +1553,18 @@ body.page #view.reading{
 .adv-guide-icons i{width:44px;height:44px;background:center/contain no-repeat}
 .adv-guide-page .adv-actions{margin-top:auto}
 .adv-pop.adv-guide-pop{width:min(100%,460px)}
+/* 설명서는 스크롤 없이 한 화면에 보인다: 놀이 화면 크기(컨테이너)에서 글·버튼 높이(--rest)를 뺀 만큼 사진을 줄인다. */
+.adv-pop-back:has(.adv-guide-pop){container-type:size;overflow:hidden}
+.adv-pop.adv-guide-pop{--rest:330px;max-height:100%}
+.adv-guide-pop .adv-guide-shot{width:min(100%,calc((100cqh - var(--rest)) * 1.49))}
+@media(max-width:520px){.adv-pop.adv-guide-pop{--rest:322px}.adv-guide-icons{flex-wrap:nowrap;gap:4px 8px}.adv-guide-icons i{width:36px;height:36px}.adv-guide-text{font-size:15px}}
 /* 가로로 눕힌 폰처럼 낮은 화면: 사진은 왼쪽, 글과 버튼은 오른쪽 */
 @media(max-height:520px) and (orientation:landscape){
   .adv-pop.adv-guide-pop{width:min(100%,680px);gap:4px}
   .adv-guide-pop h3{font-size:18px}
   .adv-guide-page{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);grid-template-rows:auto auto auto 1fr auto;column-gap:12px;row-gap:6px;align-items:start;justify-items:center}
-  .adv-guide-page .adv-guide-shot{grid-column:1;grid-row:1/6;align-self:center;width:min(100%,calc((100vh - 200px) * 1.49))}
+  .adv-guide-page .adv-guide-shot{grid-column:1;grid-row:1/6;align-self:center}
+  .adv-pop.adv-guide-pop{--rest:96px}
   .adv-guide-page .adv-pop-divider{display:none}
   .adv-pop-back:has(.adv-guide-pop){padding:4px}
   .adv-guide-page>:not(.adv-guide-shot){grid-column:2}
@@ -2855,6 +2861,9 @@ function recipeBookChoices(s,book){
 /* DEV_ONLY_START */
 const DEV_NEWS=[
   {v:'1.1',id:'dev-p1.4-v1.1',date:'2026.12.10',time:'00:28',sections:[
+    {title:'미니게임 설명서',notes:[
+      '처음 하는 미니게임은 놀이 화면을 먼저 열고, 멈춘 화면 위에 설명서를 띄웁니다. 시작하기를 누르면 시간이 흐릅니다.',
+      '설명서가 화면 크기에 맞게 줄어들어 스크롤 없이 한 번에 보입니다.']},
     {title:'내 정보',notes:[
       '왼쪽 위 내 정보 칸에 체력 막대(빨간색)를 경험치 위에 더했습니다.',
       '체력이 차는 중이면 다음 1이 찰 때까지 남은 시간이 나옵니다. 체력은 10분에 1씩 찹니다.']},
@@ -5735,7 +5744,7 @@ const WORLD={"phases":{"dawn":{"bg":"img/sky/dawn/bg.webp?h=bd87ecd8","top":"#10
 // ===== ASSET HASH START =====
 // tools/prep-assets.py 가 만든 값. 손으로 고치지 말고 도구를 다시 돌린다.
 const ASSET_HASH={"img/items/bat-wing.webp":"ee4920fd","img/items/bone.webp":"229e396b","img/items/borders/border-hero.webp":"3420e809","img/items/borders/border-high.webp":"4a7086e0","img/items/borders/border-legend.webp":"a8837052","img/items/borders/border-legendary.webp":"ea04d188","img/items/borders/border-rare.webp":"b83136f1","img/items/borders/border-uncommon.webp":"2fc9b550","img/items/borders/border-unique.webp":"4ed4fb85","img/items/broken-arrow.webp":"c4513f2e","img/items/gravel.webp":"be6cafaa","img/items/leaf.webp":"2dc55012","img/items/leather.webp":"83e3d5c2","img/items/pebble.webp":"bb421cfb","img/items/rope.webp":"d5efab0c","img/items/slime-jelly.webp":"b143caac","img/items/spider-silk.webp":"05276df5","img/items/twig.webp":"90b243ce","img/items/wild-mushroom.webp":"adb7aefd","img/items/wolf-tooth.webp":"ab453918","img/items/worn-glove.webp":"1db7593b","img/guestbook/catalog/anonymous-guest.webp":"5697e2fe","img/guestbook/catalog/bag.webp":"5ce37547","img/guestbook/catalog/chest.webp":"82af622d","img/guestbook/catalog/mushroom-soup.webp":"9d455d96","img/guestbook/catalog/oakleaf-potion.webp":"5baa3213","img/guestbook/catalog/wooden-cookbook.webp":"bd7a9b3b","img/tutorial/bag-items.webp":"c3bcd972","img/tutorial/bathing.webp":"cdc91759","img/tutorial/guest-cards.webp":"0db8839f","img/tutorial/item-sale.webp":"d454b4b7","img/tutorial/merchant-level.webp":"3f2b55f7","img/tutorial/merchant-loot.webp":"37206ff0","img/tutorial/merchant-shelf.webp":"fdba49d0","img/tutorial/merchant-visit.webp":"119f0df1","img/tutorial/return-gift.webp":"7e9337f1","img/tutorial/spring-hours.webp":"d473d2b6","img/tutorial/walking.webp":"78d61a86","img/restaurant/order-tickets/chill.webp":"48a30df4","img/restaurant/order-tickets/coin.webp":"ba502254","img/restaurant/order-tickets/cookbook.webp":"cf108762","img/restaurant/order-tickets/crate.webp":"3e7a6121","img/restaurant/order-tickets/flip.webp":"afcb85ec","img/restaurant/order-tickets/frame.webp":"18f30c34","img/restaurant/order-tickets/header.webp":"9d32e7ee","img/restaurant/order-tickets/lock.webp":"1ac7faff","img/restaurant/order-tickets/mushroom-pudding.webp":"8dca65e5","img/restaurant/order-tickets/panel-wood.webp":"67f85474","img/restaurant/order-tickets/restaurant-lv1.webp":"def92d42","img/restaurant/order-tickets/restaurant-lv2-preview.webp":"98a3a91c","img/restaurant/order-tickets/shelf-frame.webp":"815c8ce7","img/restaurant/order-tickets/shelf-plate.webp":"b5f3e466","img/restaurant/order-tickets/shelf-wood.webp":"819897cb","img/restaurant/order-tickets/slime-pudding.webp":"bc7a50eb","img/restaurant/order-tickets/stir.webp":"98c30fe7","img/restaurant/order-tickets/upgrade.webp":"297a80b2","audio/inn-theme-2.mp3":"3c5fddea","audio/inn-theme-3.mp3":"2f6fef2f","audio/inn-theme-4.mp3":"e2fbff2a","audio/inn-theme-5.mp3":"8a6a6a20","audio/inn-theme.mp3":"ff016350"};
-const BUILD='dea86b020e22';
+const BUILD='e95a4d4bc690';
 // ===== ASSET HASH END =====
 // Every picture and font address carries a fingerprint of the file, so a changed file is fetched
 // at once and an unchanged one stays cached. Addresses written in this file are stamped by the tool;
@@ -8578,9 +8587,9 @@ function startAdventureGame(){
   advRun=run;
   $('#layer [data-adventure]').setAttribute('data-adventure-playing','');
   $('#layer .inn-close').hidden=true;
-  // 처음 하는 미니게임이면 설명서를 먼저 보여 주고, ‘시작하기’를 눌러야 놀이가 시작된다(체력은 이미 썼다).
-  if(!state.minigameGuides[run.gameId]&&MINIGAME_GUIDES[run.gameId]){showMinigameGuide(run.gameId,0,'first');return;}
+  // 놀이 화면을 먼저 연다. 처음 하는 미니게임이면 멈춘 놀이 화면 위에 설명서를 띄우고, ‘시작하기’를 눌러야 시간이 흐른다(체력은 이미 썼다).
   beginAdventureGame();
+  if(!state.minigameGuides[run.gameId]&&MINIGAME_GUIDES[run.gameId]){advGame?.pause?.();showMinigameGuide(run.gameId,0,'first');}
 }
 function beginAdventureGame(){
   const run=advRun;
@@ -8630,8 +8639,8 @@ function closeMinigameGuide(){
   const id=box.dataset.guide,mode=box.dataset.mode;
   closeAdvPopup();
   if(!state.minigameGuides[id]){state.minigameGuides[id]=true;save(lastTick);}
-  if(mode==='first')beginAdventureGame();
-  else advGame?.resume?.();
+  if(advGame)advGame.resume?.();
+  else if(mode==='first')beginAdventureGame();
 }
 // 오른쪽 위에 떠 있는 이벤트 아이콘. 서명한 뒤에 보이고, 오늘 출석하지 않았으면 빨간 점이 붙는다.
 function syncEventDock(){
