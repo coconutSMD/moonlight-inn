@@ -1,0 +1,8 @@
+Moryang / Moonlight Inn – Broom sweep start
+12 frames, 256x256 RGBA PNG each, 4 columns x 3 rows, row-major order.
+1024x768 sheet. 2x2 exact pixel blocks, alpha 0/255.
+Pivot (128,240), y down; normalized bottom-left pivot (0.5,0.0625).
+Suggested playback: 12 FPS, once (not loop); hold last frame until next sweeping animation begins.
+The exact head pixels and base torso/feet derive from supplied sprites/right.png. Arms and broom are reposed on the original logical pixel grid. Original charcoal palette is kept; broom uses a separate warm palette.
+Frames 1–3: decelerate and stop; 4–6: lean and notice ground; 7–9: lift/turn broom; 10–12: lower bristles to begin sweeping.
+No visual effects baked in. No cast shadow.

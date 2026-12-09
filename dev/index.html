@@ -13,9 +13,9 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
 <!-- The first screen uses these three fonts; start them with the page instead of after the styles. -->
-<link rel="preload" href="fonts/Paperlogy-4Regular.woff2?h=bcc855ce" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="fonts/Paperlogy-5Medium.woff2?h=7222195b" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="fonts/heading.woff2?h=96310f1c" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/Paperlogy-4Regular.woff2?h=1cc27850" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/Paperlogy-5Medium.woff2?h=0d788a6c" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/heading.woff2?h=51d4e6aa" as="font" type="font/woff2" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Jua&display=swap" rel="stylesheet">
@@ -111,11 +111,11 @@ textarea{
 #world .grass{background-position:0 0}
 #world .grass.gust{animation:gust 2.4s steps(24,jump-none) 1}
 @keyframes gust{from{background-position-y:0}to{background-position-y:var(--gend)}}
-@font-face{font-family:SignHeading;src:url(fonts/heading.woff2?h=96310f1c) format('woff2');font-display:swap}
-@font-face{font-family:SignCountdown;src:url(fonts/countdown.woff2?h=2a4c00ea) format('woff2');font-display:swap}
-@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-3Light.woff2?h=db5b78fe) format('woff2');font-weight:300;font-display:swap}
-@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-4Regular.woff2?h=bcc855ce) format('woff2');font-weight:400;font-display:swap}
-@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-5Medium.woff2?h=7222195b) format('woff2');font-weight:500;font-display:swap}
+@font-face{font-family:SignHeading;src:url(fonts/heading.woff2?h=51d4e6aa) format('woff2');font-display:swap}
+@font-face{font-family:SignCountdown;src:url(fonts/countdown.woff2?h=26c7d3f9) format('woff2');font-display:swap}
+@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-3Light.woff2?h=624b15fd) format('woff2');font-weight:300;font-display:swap}
+@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-4Regular.woff2?h=1cc27850) format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-5Medium.woff2?h=0d788a6c) format('woff2');font-weight:500;font-display:swap}
 .build-sign{
   position:absolute;left:618px;top:607px;transform:translate(-50%,-100%);width:9.5em;aspect-ratio:264/167;
   background:url(img/build-sign.webp?h=6266943f) center/contain no-repeat;image-rendering:pixelated;pointer-events:none;
@@ -1413,8 +1413,13 @@ body.page #view.reading{
 .adv-field{position:relative;flex:1;min-height:200px;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
 /* 임시 그림: 걷는 길 */
 .adv-field.walk{background:linear-gradient(#bfe0ef 0 38%,#6e9b46 38% 46%,#a47b4c 46% 78%,#6e9b46 78%)}
-.adv-walker{position:absolute;left:0;top:30%;width:96px;height:96px;image-rendering:pixelated;animation:adv-bob .32s steps(2) infinite;pointer-events:none}
-@keyframes adv-bob{50%{translate:0 -3px}}
+/* 빗자루를 든 여관 주인: 128×128 칸 12장을 가로로 이은 시트. 칸 안에서 발바닥은 아래에서 1/16 위(y=120). */
+.adv-walker{position:absolute;left:0;bottom:24%;width:min(144px,46%);aspect-ratio:1;pointer-events:none;image-rendering:pixelated;
+  background:url(img/minigames/sweep/keeper-broom-walk.webp?h=d7d87f39) 0 0/1200% 100% no-repeat;animation:adv-walk 1s steps(12) infinite}
+@keyframes adv-walk{to{background-position-x:109.0909%}}
+/* 멈춰서 쓸기 시작: 12장을 초당 12장으로 한 번 재생하고 마지막 장에서 멈춘다. */
+.adv-walker.sweeping{background-image:url(img/minigames/sweep/keeper-sweep-start.webp?h=c077c304);animation:adv-sweep-start .9167s steps(11,end) forwards}
+@keyframes adv-sweep-start{from{background-position-x:0}to{background-position-x:100%}}
 .adv-stop{position:absolute;font:700 34px/1 Paperlogy,sans-serif;color:#fff2b0;text-shadow:0 2px #4a2a12;pointer-events:none}
 .adv-banner{position:absolute;inset:auto 0 12%;text-align:center;font:500 20px/1.3 Paperlogy,sans-serif;color:#fff;text-shadow:0 2px 3px #000;pointer-events:none}
 /* 임시 그림: 바닥 */
@@ -1441,7 +1446,7 @@ body.page #view.reading{
   filter:drop-shadow(0 5px 3px #0005);animation:sw-walk .48s steps(4) infinite}
 .sw-passer.left{transform:scaleX(-1)}
 @keyframes sw-walk{to{background-position-x:133.333%}}
-@media (prefers-reduced-motion:reduce){.adv-walker,.sw-passer{animation:none}}
+@media (prefers-reduced-motion:reduce){.adv-walker,.sw-passer{animation:none}.adv-walker.sweeping{background-position-x:100%}}
 /* 왼쪽 위 여관 주인 정보 패널(282×90, 도트 2px). 좌표는 art/ui/innkeeper-hud/layout.json을 따른다. */
 #keeper-hud{
   position:fixed;z-index:3;top:72px;left:max(8px,env(safe-area-inset-left));width:282px;height:90px;padding:0;
@@ -2361,7 +2366,7 @@ const EDITION='dev';
 const PUBLIC=EDITION==='public';
 // 공개판은 개업이 1.0이고 올릴 때마다 1.1, 1.2…로 오른다. 개발판은 공개판을 올릴 때마다 1.0으로 돌아가
 // 그 공개판과 같은 게임에서 다시 시작하고, 다음 공개판에는 개발판 1.0부터 마지막 버전까지의 내용이 들어간다.
-const PUBLIC_VERSION='1.3',DEV_VERSION='1.5';
+const PUBLIC_VERSION='1.3',DEV_VERSION='1.6';
 // 개업 이후의 저장만 공개판에서 이어 한다. 올리면 공개판 진행 기록이 한 번 모두 새로 시작된다.
 const SAVE_SEASON=1;
 const RES=['gold','food','wood','herb','ore'];
@@ -2632,6 +2637,10 @@ function recipeBookChoices(s,book){
 // 업데이트 뉴스는 최신 기사가 맨 위.
 /* DEV_ONLY_START */
 const DEV_NEWS=[
+  {v:'1.6',id:'dev-p1.3-v1.6',date:'2026.12.09',time:'19:50',sections:[
+    {title:'숲길 청소',notes:[
+      '여관 주인이 빗자루를 들고 길을 걸어갑니다.',
+      '멈추면 바닥을 살피고 빗자루를 내려 청소를 시작합니다.']}]},
   {v:'1.5',id:'dev-p1.3-v1.5',date:'2026.12.09',time:'14:30',sections:[
     {title:'숲길 청소',notes:[
       '치울 물건이 쓰레기·흙먼지·돌·잎사귀 그림으로 바뀌었습니다. 새싹도 새 그림입니다.',
@@ -5428,7 +5437,7 @@ const WORLD={"phases":{"dawn":{"bg":"img/sky/dawn/bg.webp?h=bd87ecd8","top":"#10
 // ===== ASSET HASH START =====
 // tools/prep-assets.py 가 만든 값. 손으로 고치지 말고 도구를 다시 돌린다.
 const ASSET_HASH={"img/items/bat-wing.webp":"ee4920fd","img/items/bone.webp":"229e396b","img/items/borders/border-hero.webp":"3420e809","img/items/borders/border-high.webp":"4a7086e0","img/items/borders/border-legend.webp":"a8837052","img/items/borders/border-legendary.webp":"ea04d188","img/items/borders/border-rare.webp":"b83136f1","img/items/borders/border-uncommon.webp":"2fc9b550","img/items/borders/border-unique.webp":"4ed4fb85","img/items/broken-arrow.webp":"c4513f2e","img/items/gravel.webp":"be6cafaa","img/items/leaf.webp":"2dc55012","img/items/leather.webp":"83e3d5c2","img/items/pebble.webp":"bb421cfb","img/items/rope.webp":"d5efab0c","img/items/slime-jelly.webp":"b143caac","img/items/spider-silk.webp":"05276df5","img/items/twig.webp":"90b243ce","img/items/wild-mushroom.webp":"adb7aefd","img/items/wolf-tooth.webp":"ab453918","img/items/worn-glove.webp":"1db7593b","img/guestbook/catalog/anonymous-guest.webp":"5697e2fe","img/guestbook/catalog/bag.webp":"5ce37547","img/guestbook/catalog/chest.webp":"82af622d","img/guestbook/catalog/mushroom-soup.webp":"9d455d96","img/guestbook/catalog/oakleaf-potion.webp":"5baa3213","img/guestbook/catalog/wooden-cookbook.webp":"bd7a9b3b","img/tutorial/bag-items.webp":"c3bcd972","img/tutorial/bathing.webp":"cdc91759","img/tutorial/guest-cards.webp":"0db8839f","img/tutorial/item-sale.webp":"d454b4b7","img/tutorial/merchant-level.webp":"3f2b55f7","img/tutorial/merchant-loot.webp":"37206ff0","img/tutorial/merchant-shelf.webp":"fdba49d0","img/tutorial/merchant-visit.webp":"119f0df1","img/tutorial/return-gift.webp":"7e9337f1","img/tutorial/spring-hours.webp":"d473d2b6","img/tutorial/walking.webp":"78d61a86","img/restaurant/order-tickets/chill.webp":"48a30df4","img/restaurant/order-tickets/coin.webp":"ba502254","img/restaurant/order-tickets/cookbook.webp":"cf108762","img/restaurant/order-tickets/crate.webp":"3e7a6121","img/restaurant/order-tickets/flip.webp":"afcb85ec","img/restaurant/order-tickets/frame.webp":"18f30c34","img/restaurant/order-tickets/header.webp":"9d32e7ee","img/restaurant/order-tickets/lock.webp":"1ac7faff","img/restaurant/order-tickets/mushroom-pudding.webp":"8dca65e5","img/restaurant/order-tickets/panel-wood.webp":"67f85474","img/restaurant/order-tickets/restaurant-lv1.webp":"def92d42","img/restaurant/order-tickets/restaurant-lv2-preview.webp":"98a3a91c","img/restaurant/order-tickets/shelf-frame.webp":"815c8ce7","img/restaurant/order-tickets/shelf-plate.webp":"b5f3e466","img/restaurant/order-tickets/shelf-wood.webp":"819897cb","img/restaurant/order-tickets/slime-pudding.webp":"bc7a50eb","img/restaurant/order-tickets/stir.webp":"98c30fe7","img/restaurant/order-tickets/upgrade.webp":"297a80b2","audio/inn-theme-2.mp3":"3c5fddea","audio/inn-theme-3.mp3":"2f6fef2f","audio/inn-theme-4.mp3":"e2fbff2a","audio/inn-theme-5.mp3":"8a6a6a20","audio/inn-theme.mp3":"ff016350"};
-const BUILD='3e2bf10e8e5a';
+const BUILD='702693f64026';
 // ===== ASSET HASH END =====
 // Every picture and font address carries a fingerprint of the file, so a changed file is fetched
 // at once and an unchanged one stays cached. Addresses written in this file are stamped by the tool;
@@ -8114,14 +8123,18 @@ function playSweep(run){
     const r=minigameRound(game,run.grade,round);
     phase='walk';elapsed=0;phaseEnd=r.walkMs;
     field.className='adv-field walk';
-    field.innerHTML='<img class="adv-walker" src="img/keeper/stand-right.webp?h=beb31730" alt="" draggable="false">';
+    field.innerHTML='<div class="adv-walker"></div>';
     bar.style.transform='scaleX(1)';timer.classList.remove('low');
     hud();
   }
+  // 멈춰서 바닥을 보고 빗자루를 내리는 동작(약 0.9초)을 다 보여 준 뒤 청소를 시작한다.
   function stop(){
-    phase='stop';elapsed=0;phaseEnd=500;
+    phase='stop';elapsed=0;phaseEnd=1300;
     const w=field.querySelector('.adv-walker');
-    if(w){w.style.animation='none';field.insertAdjacentHTML('beforeend','<span class="adv-stop" style="left:'+(parseFloat(w.style.left)+60)+'px;top:22%">!</span><span class="adv-banner">멈췄어요! 바닥을 살펴봐요</span>');}
+    if(w){
+      w.classList.add('sweeping');
+      field.insertAdjacentHTML('beforeend','<span class="adv-stop" style="left:'+Math.round(w.offsetLeft+w.offsetWidth*0.62)+'px;top:'+Math.max(0,w.offsetTop-8)+'px">!</span><span class="adv-banner">멈췄어요! 바닥을 살펴봐요</span>');
+    }
   }
   function sweep(){
     const r=minigameRound(game,run.grade,round);
@@ -8183,7 +8196,7 @@ function playSweep(run){
     elapsed+=dt;
     if(phase==='walk'){
       const wk=field.querySelector('.adv-walker');
-      if(wk){const x=(field.clientWidth*0.5-48)*Math.min(1,elapsed/phaseEnd);wk.style.left=Math.round(x)+'px';}
+      if(wk){const x=(field.clientWidth-wk.offsetWidth)*0.5*Math.min(1,elapsed/phaseEnd);wk.style.left=Math.round(x)+'px';}
       if(elapsed>=phaseEnd)stop();
     }else if(phase==='stop'){
       if(elapsed>=phaseEnd)sweep();
