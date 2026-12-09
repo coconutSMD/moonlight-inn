@@ -1,0 +1,589 @@
+{
+  "project": "Moonlight Inn",
+  "pack": "Offline inn operation log UI",
+  "version": "1.0.0",
+  "art_method": "New independent native-pixel drawings (no cropping from any generated UI concept sheet).",
+  "grid": {
+    "physical_pixel_block": [
+      2,
+      2
+    ],
+    "base_scale": 2,
+    "sampling": "nearest",
+    "alpha_values": [
+      0,
+      255
+    ],
+    "outline_reference": "#2F1815",
+    "forbidden_visible_rgb": [
+      "#000000",
+      "#FFFFFF"
+    ]
+  },
+  "assets": {
+    "panels/window_frame": {
+      "file": "assets/panels/window_frame.png",
+      "width": 1280,
+      "height": 840,
+      "logical_width": 640,
+      "logical_height": 420,
+      "category": "panel",
+      "pixel_scale": 2,
+      "notes": "Outer frame only; transparent center. Keep ornaments in the corner slice zones.",
+      "nine_slice_px": {
+        "left": 110,
+        "top": 88,
+        "right": 110,
+        "bottom": 88
+      },
+      "edge_mode": "stretch or tile; nearest only"
+    },
+    "panels/parchment": {
+      "file": "assets/panels/parchment.png",
+      "width": 1216,
+      "height": 776,
+      "logical_width": 608,
+      "logical_height": 388,
+      "category": "panel",
+      "pixel_scale": 2,
+      "notes": "Place behind window_frame; text-free.",
+      "nine_slice_px": {
+        "left": 24,
+        "top": 24,
+        "right": 24,
+        "bottom": 24
+      },
+      "edge_mode": "stretch or tile; nearest only"
+    },
+    "panels/title_plaque": {
+      "file": "assets/panels/title_plaque.png",
+      "width": 660,
+      "height": 96,
+      "logical_width": 330,
+      "logical_height": 48,
+      "category": "panel",
+      "pixel_scale": 2,
+      "notes": "Text and crescent ornament are separate.",
+      "nine_slice_px": {
+        "left": 32,
+        "top": 24,
+        "right": 32,
+        "bottom": 24
+      },
+      "edge_mode": "stretch or tile; nearest only"
+    },
+    "panels/gold_reward_board": {
+      "file": "assets/panels/gold_reward_board.png",
+      "width": 480,
+      "height": 172,
+      "logical_width": 240,
+      "logical_height": 86,
+      "category": "panel",
+      "pixel_scale": 2,
+      "notes": "Dark gold-highlighted reward board; icon, label and amount are separate.",
+      "nine_slice_px": {
+        "left": 32,
+        "top": 24,
+        "right": 32,
+        "bottom": 24
+      },
+      "edge_mode": "stretch or tile; nearest only"
+    },
+    "panels/reward_label_ribbon": {
+      "file": "assets/panels/reward_label_ribbon.png",
+      "width": 280,
+      "height": 56,
+      "logical_width": 140,
+      "logical_height": 28,
+      "category": "panel",
+      "pixel_scale": 2,
+      "notes": "Blank ribbon above reward board."
+    },
+    "panels/greeting_bubble": {
+      "file": "assets/panels/greeting_bubble.png",
+      "width": 368,
+      "height": 140,
+      "logical_width": 184,
+      "logical_height": 70,
+      "category": "panel",
+      "pixel_scale": 2,
+      "notes": "Speech bubble with left-pointing tail. Fixed height; if needed stretch only the center horizontally."
+    },
+    "panels/stats_panel": {
+      "file": "assets/panels/stats_panel.png",
+      "width": 1160,
+      "height": 132,
+      "logical_width": 580,
+      "logical_height": 66,
+      "category": "panel",
+      "pixel_scale": 2,
+      "notes": "Shared row for time, guest count and optional stats.",
+      "nine_slice_px": {
+        "left": 24,
+        "top": 24,
+        "right": 24,
+        "bottom": 24
+      },
+      "edge_mode": "stretch or tile; nearest only"
+    },
+    "panels/detail_rewards_panel": {
+      "file": "assets/panels/detail_rewards_panel.png",
+      "width": 1160,
+      "height": 228,
+      "logical_width": 580,
+      "logical_height": 114,
+      "category": "panel",
+      "pixel_scale": 2,
+      "notes": "Detailed reward list panel.",
+      "nine_slice_px": {
+        "left": 24,
+        "top": 24,
+        "right": 24,
+        "bottom": 24
+      },
+      "edge_mode": "stretch or tile; nearest only"
+    },
+    "panels/reward_slot": {
+      "file": "assets/panels/reward_slot.png",
+      "width": 212,
+      "height": 168,
+      "logical_width": 106,
+      "logical_height": 84,
+      "category": "panel",
+      "pixel_scale": 2,
+      "notes": "One independent reward card, repeat only for available rewards.",
+      "nine_slice_px": {
+        "left": 24,
+        "top": 24,
+        "right": 24,
+        "bottom": 24
+      },
+      "edge_mode": "stretch or tile; nearest only"
+    },
+    "panels/section_tag": {
+      "file": "assets/panels/section_tag.png",
+      "width": 300,
+      "height": 64,
+      "logical_width": 150,
+      "logical_height": 32,
+      "category": "panel",
+      "pixel_scale": 2,
+      "notes": "Blank heading tag for detailed rewards.",
+      "nine_slice_px": {
+        "left": 32,
+        "top": 20,
+        "right": 32,
+        "bottom": 20
+      },
+      "edge_mode": "stretch or tile; nearest only"
+    },
+    "panels/vertical_divider": {
+      "file": "assets/panels/vertical_divider.png",
+      "width": 8,
+      "height": 96,
+      "logical_width": 4,
+      "logical_height": 48,
+      "category": "panel",
+      "pixel_scale": 2,
+      "notes": "Optional separator between stat columns."
+    },
+    "panels/horizontal_divider": {
+      "file": "assets/panels/horizontal_divider.png",
+      "width": 420,
+      "height": 16,
+      "logical_width": 210,
+      "logical_height": 8,
+      "category": "panel",
+      "pixel_scale": 2,
+      "notes": "Optional decorative horizontal rule."
+    },
+    "buttons/confirm_normal": {
+      "file": "assets/buttons/confirm_normal.png",
+      "width": 340,
+      "height": 72,
+      "logical_width": 170,
+      "logical_height": 36,
+      "category": "button",
+      "pixel_scale": 2,
+      "notes": "Blank primary button; draw label as live text.",
+      "nine_slice_px": {
+        "left": 32,
+        "top": 20,
+        "right": 32,
+        "bottom": 20
+      },
+      "edge_mode": "stretch or tile; nearest only"
+    },
+    "buttons/close_normal": {
+      "file": "assets/buttons/close_normal.png",
+      "width": 72,
+      "height": 72,
+      "logical_width": 36,
+      "logical_height": 36,
+      "category": "button",
+      "pixel_scale": 2,
+      "notes": "Close X symbol is part of this icon; no localized text."
+    },
+    "buttons/confirm_hover": {
+      "file": "assets/buttons/confirm_hover.png",
+      "width": 340,
+      "height": 72,
+      "logical_width": 170,
+      "logical_height": 36,
+      "category": "button",
+      "pixel_scale": 2,
+      "notes": "Blank primary button; draw label as live text.",
+      "nine_slice_px": {
+        "left": 32,
+        "top": 20,
+        "right": 32,
+        "bottom": 20
+      },
+      "edge_mode": "stretch or tile; nearest only"
+    },
+    "buttons/close_hover": {
+      "file": "assets/buttons/close_hover.png",
+      "width": 72,
+      "height": 72,
+      "logical_width": 36,
+      "logical_height": 36,
+      "category": "button",
+      "pixel_scale": 2,
+      "notes": "Close X symbol is part of this icon; no localized text."
+    },
+    "buttons/confirm_pressed": {
+      "file": "assets/buttons/confirm_pressed.png",
+      "width": 340,
+      "height": 72,
+      "logical_width": 170,
+      "logical_height": 36,
+      "category": "button",
+      "pixel_scale": 2,
+      "notes": "Blank primary button; draw label as live text.",
+      "nine_slice_px": {
+        "left": 32,
+        "top": 20,
+        "right": 32,
+        "bottom": 20
+      },
+      "edge_mode": "stretch or tile; nearest only"
+    },
+    "buttons/close_pressed": {
+      "file": "assets/buttons/close_pressed.png",
+      "width": 72,
+      "height": 72,
+      "logical_width": 36,
+      "logical_height": 36,
+      "category": "button",
+      "pixel_scale": 2,
+      "notes": "Close X symbol is part of this icon; no localized text."
+    },
+    "buttons/confirm_disabled": {
+      "file": "assets/buttons/confirm_disabled.png",
+      "width": 340,
+      "height": 72,
+      "logical_width": 170,
+      "logical_height": 36,
+      "category": "button",
+      "pixel_scale": 2,
+      "notes": "Blank primary button; draw label as live text.",
+      "nine_slice_px": {
+        "left": 32,
+        "top": 20,
+        "right": 32,
+        "bottom": 20
+      },
+      "edge_mode": "stretch or tile; nearest only"
+    },
+    "buttons/close_disabled": {
+      "file": "assets/buttons/close_disabled.png",
+      "width": 72,
+      "height": 72,
+      "logical_width": 36,
+      "logical_height": 36,
+      "category": "button",
+      "pixel_scale": 2,
+      "notes": "Close X symbol is part of this icon; no localized text."
+    },
+    "decor/title_roof": {
+      "file": "assets/decor/title_roof.png",
+      "width": 212,
+      "height": 84,
+      "logical_width": 106,
+      "logical_height": 42,
+      "category": "decor",
+      "pixel_scale": 2,
+      "notes": "Place behind title plaque."
+    },
+    "decor/crescent": {
+      "file": "assets/decor/crescent.png",
+      "width": 64,
+      "height": 64,
+      "logical_width": 32,
+      "logical_height": 32,
+      "category": "decor",
+      "pixel_scale": 2,
+      "notes": ""
+    },
+    "decor/sparkle": {
+      "file": "assets/decor/sparkle.png",
+      "width": 32,
+      "height": 32,
+      "logical_width": 16,
+      "logical_height": 16,
+      "category": "decor",
+      "pixel_scale": 2,
+      "notes": ""
+    },
+    "decor/leaf_sprig_left": {
+      "file": "assets/decor/leaf_sprig_left.png",
+      "width": 108,
+      "height": 80,
+      "logical_width": 54,
+      "logical_height": 40,
+      "category": "decor",
+      "pixel_scale": 2,
+      "notes": ""
+    },
+    "decor/leaf_sprig_right": {
+      "file": "assets/decor/leaf_sprig_right.png",
+      "width": 108,
+      "height": 80,
+      "logical_width": 54,
+      "logical_height": 40,
+      "category": "decor",
+      "pixel_scale": 2,
+      "notes": ""
+    },
+    "decor/laurel_left": {
+      "file": "assets/decor/laurel_left.png",
+      "width": 92,
+      "height": 72,
+      "logical_width": 46,
+      "logical_height": 36,
+      "category": "decor",
+      "pixel_scale": 2,
+      "notes": ""
+    },
+    "decor/laurel_right": {
+      "file": "assets/decor/laurel_right.png",
+      "width": 92,
+      "height": 72,
+      "logical_width": 46,
+      "logical_height": 36,
+      "category": "decor",
+      "pixel_scale": 2,
+      "notes": ""
+    },
+    "icons/gold_coin": {
+      "file": "assets/icons/gold_coin.png",
+      "width": 96,
+      "height": 96,
+      "logical_width": 48,
+      "logical_height": 48,
+      "category": "icon",
+      "pixel_scale": 2,
+      "notes": "Standalone 96px icon. No label or count."
+    },
+    "icons/time": {
+      "file": "assets/icons/time.png",
+      "width": 96,
+      "height": 96,
+      "logical_width": 48,
+      "logical_height": 48,
+      "category": "icon",
+      "pixel_scale": 2,
+      "notes": "Standalone 96px icon. No label or count."
+    },
+    "icons/time_small": {
+      "file": "assets/icons/time_small.png",
+      "width": 56,
+      "height": 56,
+      "logical_width": 28,
+      "logical_height": 28,
+      "category": "icon",
+      "pixel_scale": 2,
+      "notes": "56px UI variant with the same exact 2px grid."
+    },
+    "icons/guests": {
+      "file": "assets/icons/guests.png",
+      "width": 96,
+      "height": 96,
+      "logical_width": 48,
+      "logical_height": 48,
+      "category": "icon",
+      "pixel_scale": 2,
+      "notes": "Standalone 96px icon. No label or count."
+    },
+    "icons/guests_small": {
+      "file": "assets/icons/guests_small.png",
+      "width": 56,
+      "height": 56,
+      "logical_width": 28,
+      "logical_height": 28,
+      "category": "icon",
+      "pixel_scale": 2,
+      "notes": "56px UI variant with the same exact 2px grid."
+    },
+    "icons/bed": {
+      "file": "assets/icons/bed.png",
+      "width": 96,
+      "height": 96,
+      "logical_width": 48,
+      "logical_height": 48,
+      "category": "icon",
+      "pixel_scale": 2,
+      "notes": "Standalone 96px icon. No label or count."
+    },
+    "icons/bed_small": {
+      "file": "assets/icons/bed_small.png",
+      "width": 56,
+      "height": 56,
+      "logical_width": 28,
+      "logical_height": 28,
+      "category": "icon",
+      "pixel_scale": 2,
+      "notes": "56px UI variant with the same exact 2px grid."
+    },
+    "icons/affinity": {
+      "file": "assets/icons/affinity.png",
+      "width": 96,
+      "height": 96,
+      "logical_width": 48,
+      "logical_height": 48,
+      "category": "icon",
+      "pixel_scale": 2,
+      "notes": "Standalone 96px icon. No label or count."
+    },
+    "icons/affinity_small": {
+      "file": "assets/icons/affinity_small.png",
+      "width": 56,
+      "height": 56,
+      "logical_width": 28,
+      "logical_height": 28,
+      "category": "icon",
+      "pixel_scale": 2,
+      "notes": "56px UI variant with the same exact 2px grid."
+    },
+    "icons/experience": {
+      "file": "assets/icons/experience.png",
+      "width": 96,
+      "height": 96,
+      "logical_width": 48,
+      "logical_height": 48,
+      "category": "icon",
+      "pixel_scale": 2,
+      "notes": "Standalone 96px icon. No label or count."
+    },
+    "icons/wood": {
+      "file": "assets/icons/wood.png",
+      "width": 96,
+      "height": 96,
+      "logical_width": 48,
+      "logical_height": 48,
+      "category": "icon",
+      "pixel_scale": 2,
+      "notes": "Standalone 96px icon. No label or count."
+    },
+    "icons/herb": {
+      "file": "assets/icons/herb.png",
+      "width": 96,
+      "height": 96,
+      "logical_width": 48,
+      "logical_height": 48,
+      "category": "icon",
+      "pixel_scale": 2,
+      "notes": "Standalone 96px icon. No label or count."
+    },
+    "icons/mushroom": {
+      "file": "assets/icons/mushroom.png",
+      "width": 96,
+      "height": 96,
+      "logical_width": 48,
+      "logical_height": 48,
+      "category": "icon",
+      "pixel_scale": 2,
+      "notes": "Standalone 96px icon. No label or count."
+    },
+    "icons/reward_chest": {
+      "file": "assets/icons/reward_chest.png",
+      "width": 96,
+      "height": 96,
+      "logical_width": 48,
+      "logical_height": 48,
+      "category": "icon",
+      "pixel_scale": 2,
+      "notes": "Standalone 96px icon. No label or count."
+    },
+    "icons/reward_chest_small": {
+      "file": "assets/icons/reward_chest_small.png",
+      "width": 56,
+      "height": 56,
+      "logical_width": 28,
+      "logical_height": 28,
+      "category": "icon",
+      "pixel_scale": 2,
+      "notes": "56px UI variant with the same exact 2px grid."
+    },
+    "icons/gold_bag": {
+      "file": "assets/icons/gold_bag.png",
+      "width": 144,
+      "height": 144,
+      "logical_width": 72,
+      "logical_height": 72,
+      "category": "icon",
+      "pixel_scale": 2,
+      "notes": "Standalone gold-bag reward illustration."
+    },
+    "illustrations/night_window": {
+      "file": "assets/illustrations/night_window.png",
+      "width": 290,
+      "height": 200,
+      "logical_width": 145,
+      "logical_height": 100,
+      "category": "illustration",
+      "pixel_scale": 2,
+      "notes": "Optional night-window backdrop, separate from mascot and props."
+    },
+    "illustrations/sleeping_mascot": {
+      "file": "assets/illustrations/sleeping_mascot.png",
+      "width": 232,
+      "height": 172,
+      "logical_width": 116,
+      "logical_height": 86,
+      "category": "illustration",
+      "pixel_scale": 2,
+      "notes": "Original sleeping cream mascot on a cushion, new drawing. No text."
+    },
+    "illustrations/book_stack": {
+      "file": "assets/illustrations/book_stack.png",
+      "width": 92,
+      "height": 64,
+      "logical_width": 46,
+      "logical_height": 32,
+      "category": "illustration",
+      "pixel_scale": 2,
+      "notes": "Independent decorative books."
+    },
+    "illustrations/lantern": {
+      "file": "assets/illustrations/lantern.png",
+      "width": 68,
+      "height": 108,
+      "logical_width": 34,
+      "logical_height": 54,
+      "category": "illustration",
+      "pixel_scale": 2,
+      "notes": "Independent warm lantern, opaque pixel light only."
+    },
+    "illustrations/quill_note": {
+      "file": "assets/illustrations/quill_note.png",
+      "width": 92,
+      "height": 92,
+      "logical_width": 46,
+      "logical_height": 46,
+      "category": "illustration",
+      "pixel_scale": 2,
+      "notes": "Independent small note and quill; marks are decorative, not readable text."
+    }
+  }
+}

@@ -1,0 +1,613 @@
+{
+  "canvas_px": [
+    1280,
+    896
+  ],
+  "coordinate_origin": "top-left",
+  "scale_for_logical_pixels": 0.5,
+  "draw_order": "array order, then dynamic text",
+  "elements": [
+    {
+      "asset": "panels/parchment",
+      "x": 32,
+      "y": 80,
+      "width": 1216,
+      "height": 776
+    },
+    {
+      "asset": "panels/window_frame",
+      "x": 0,
+      "y": 48,
+      "width": 1280,
+      "height": 840
+    },
+    {
+      "asset": "decor/title_roof",
+      "x": 534,
+      "y": 0,
+      "width": 212,
+      "height": 84
+    },
+    {
+      "asset": "panels/title_plaque",
+      "x": 310,
+      "y": 48,
+      "width": 660,
+      "height": 96
+    },
+    {
+      "asset": "decor/crescent",
+      "x": 340,
+      "y": 64,
+      "width": 64,
+      "height": 64
+    },
+    {
+      "asset": "decor/sparkle",
+      "x": 902,
+      "y": 80,
+      "width": 32,
+      "height": 32
+    },
+    {
+      "asset": "decor/laurel_left",
+      "x": 242,
+      "y": 64,
+      "width": 92,
+      "height": 72
+    },
+    {
+      "asset": "decor/laurel_right",
+      "x": 946,
+      "y": 64,
+      "width": 92,
+      "height": 72
+    },
+    {
+      "asset": "decor/leaf_sprig_left",
+      "x": 138,
+      "y": 34,
+      "width": 108,
+      "height": 80
+    },
+    {
+      "asset": "decor/leaf_sprig_right",
+      "x": 1038,
+      "y": 34,
+      "width": 108,
+      "height": 80
+    },
+    {
+      "asset": "buttons/close_normal",
+      "x": 1190,
+      "y": 56,
+      "width": 72,
+      "height": 72
+    },
+    {
+      "asset": "illustrations/night_window",
+      "x": 56,
+      "y": 154,
+      "width": 290,
+      "height": 200
+    },
+    {
+      "asset": "illustrations/lantern",
+      "x": 60,
+      "y": 158,
+      "width": 68,
+      "height": 108
+    },
+    {
+      "asset": "illustrations/book_stack",
+      "x": 60,
+      "y": 290,
+      "width": 92,
+      "height": 64
+    },
+    {
+      "asset": "illustrations/sleeping_mascot",
+      "x": 108,
+      "y": 192,
+      "width": 232,
+      "height": 172
+    },
+    {
+      "asset": "illustrations/quill_note",
+      "x": 270,
+      "y": 264,
+      "width": 92,
+      "height": 92
+    },
+    {
+      "asset": "panels/greeting_bubble",
+      "x": 352,
+      "y": 188,
+      "width": 368,
+      "height": 140
+    },
+    {
+      "asset": "panels/gold_reward_board",
+      "x": 744,
+      "y": 184,
+      "width": 480,
+      "height": 172
+    },
+    {
+      "asset": "panels/reward_label_ribbon",
+      "x": 844,
+      "y": 158,
+      "width": 280,
+      "height": 56
+    },
+    {
+      "asset": "icons/gold_bag",
+      "x": 766,
+      "y": 208,
+      "width": 144,
+      "height": 144
+    },
+    {
+      "asset": "decor/sparkle",
+      "x": 908,
+      "y": 232,
+      "width": 32,
+      "height": 32
+    },
+    {
+      "asset": "decor/sparkle",
+      "x": 1172,
+      "y": 222,
+      "width": 32,
+      "height": 32
+    },
+    {
+      "asset": "panels/stats_panel",
+      "x": 60,
+      "y": 382,
+      "width": 1160,
+      "height": 132
+    },
+    {
+      "asset": "icons/time_small",
+      "x": 86,
+      "y": 404,
+      "width": 56,
+      "height": 56
+    },
+    {
+      "asset": "icons/guests_small",
+      "x": 376,
+      "y": 404,
+      "width": 56,
+      "height": 56
+    },
+    {
+      "asset": "panels/vertical_divider",
+      "x": 346,
+      "y": 400,
+      "width": 8,
+      "height": 96
+    },
+    {
+      "asset": "icons/bed_small",
+      "x": 666,
+      "y": 404,
+      "width": 56,
+      "height": 56
+    },
+    {
+      "asset": "panels/vertical_divider",
+      "x": 636,
+      "y": 400,
+      "width": 8,
+      "height": 96
+    },
+    {
+      "asset": "icons/affinity_small",
+      "x": 956,
+      "y": 404,
+      "width": 56,
+      "height": 56
+    },
+    {
+      "asset": "panels/vertical_divider",
+      "x": 926,
+      "y": 400,
+      "width": 8,
+      "height": 96
+    },
+    {
+      "asset": "panels/detail_rewards_panel",
+      "x": 60,
+      "y": 552,
+      "width": 1160,
+      "height": 228
+    },
+    {
+      "asset": "panels/section_tag",
+      "x": 80,
+      "y": 526,
+      "width": 300,
+      "height": 64
+    },
+    {
+      "asset": "icons/reward_chest_small",
+      "x": 94,
+      "y": 528,
+      "width": 56,
+      "height": 56
+    },
+    {
+      "asset": "panels/reward_slot",
+      "x": 86,
+      "y": 600,
+      "width": 212,
+      "height": 168
+    },
+    {
+      "asset": "icons/gold_coin",
+      "x": 144,
+      "y": 604,
+      "width": 96,
+      "height": 96
+    },
+    {
+      "asset": "panels/reward_slot",
+      "x": 310,
+      "y": 600,
+      "width": 212,
+      "height": 168
+    },
+    {
+      "asset": "icons/experience",
+      "x": 368,
+      "y": 604,
+      "width": 96,
+      "height": 96
+    },
+    {
+      "asset": "panels/reward_slot",
+      "x": 534,
+      "y": 600,
+      "width": 212,
+      "height": 168
+    },
+    {
+      "asset": "icons/wood",
+      "x": 592,
+      "y": 604,
+      "width": 96,
+      "height": 96
+    },
+    {
+      "asset": "panels/reward_slot",
+      "x": 758,
+      "y": 600,
+      "width": 212,
+      "height": 168
+    },
+    {
+      "asset": "icons/herb",
+      "x": 816,
+      "y": 604,
+      "width": 96,
+      "height": 96
+    },
+    {
+      "asset": "panels/reward_slot",
+      "x": 982,
+      "y": 600,
+      "width": 212,
+      "height": 168
+    },
+    {
+      "asset": "icons/mushroom",
+      "x": 1040,
+      "y": 604,
+      "width": 96,
+      "height": 96
+    },
+    {
+      "asset": "buttons/confirm_normal",
+      "x": 470,
+      "y": 806,
+      "width": 340,
+      "height": 72
+    },
+    {
+      "asset": "decor/laurel_left",
+      "x": 384,
+      "y": 808,
+      "width": 92,
+      "height": 72
+    },
+    {
+      "asset": "decor/laurel_right",
+      "x": 804,
+      "y": 808,
+      "width": 92,
+      "height": 72
+    },
+    {
+      "asset": "decor/leaf_sprig_left",
+      "x": 14,
+      "y": 808,
+      "width": 108,
+      "height": 80
+    },
+    {
+      "asset": "decor/leaf_sprig_right",
+      "x": 1158,
+      "y": 808,
+      "width": 108,
+      "height": 80
+    }
+  ],
+  "example_text": [
+    {
+      "text_example": "자리를 비운 동안",
+      "x": 644,
+      "y": 94,
+      "font_px": 42,
+      "anchor": "mm",
+      "color": "#F8E6C1",
+      "bold": true
+    },
+    {
+      "text_example": "여관에 돌아오셨군요!",
+      "x": 540,
+      "y": 228,
+      "font_px": 24,
+      "anchor": "mm",
+      "color": "#573520",
+      "bold": true
+    },
+    {
+      "text_example": "자리를 비운 동안에도",
+      "x": 540,
+      "y": 270,
+      "font_px": 20,
+      "anchor": "mm",
+      "color": "#573520",
+      "bold": false
+    },
+    {
+      "text_example": "여관은 열심히 운영됐어요.",
+      "x": 540,
+      "y": 300,
+      "font_px": 20,
+      "anchor": "mm",
+      "color": "#573520",
+      "bold": false
+    },
+    {
+      "text_example": "받은 골드",
+      "x": 984,
+      "y": 180,
+      "font_px": 24,
+      "anchor": "mm",
+      "color": "#573520",
+      "bold": true
+    },
+    {
+      "text_example": "+245",
+      "x": 1062,
+      "y": 278,
+      "font_px": 68,
+      "anchor": "mm",
+      "color": "#FFD68D",
+      "bold": true
+    },
+    {
+      "text_example": "G",
+      "x": 1172,
+      "y": 316,
+      "font_px": 24,
+      "anchor": "mm",
+      "color": "#F4CC86",
+      "bold": true
+    },
+    {
+      "text_example": "비운 시간",
+      "x": 150,
+      "y": 426,
+      "font_px": 24,
+      "anchor": "lm",
+      "color": "#573520",
+      "bold": true
+    },
+    {
+      "text_example": "18분",
+      "x": 206,
+      "y": 480,
+      "font_px": 38,
+      "anchor": "mm",
+      "color": "#573520",
+      "bold": true
+    },
+    {
+      "text_example": "정산한 손님",
+      "x": 440,
+      "y": 426,
+      "font_px": 24,
+      "anchor": "lm",
+      "color": "#573520",
+      "bold": true
+    },
+    {
+      "text_example": "2명",
+      "x": 496,
+      "y": 480,
+      "font_px": 38,
+      "anchor": "mm",
+      "color": "#573520",
+      "bold": true
+    },
+    {
+      "text_example": "숙박 이용",
+      "x": 730,
+      "y": 426,
+      "font_px": 24,
+      "anchor": "lm",
+      "color": "#573520",
+      "bold": true
+    },
+    {
+      "text_example": "—",
+      "x": 786,
+      "y": 480,
+      "font_px": 38,
+      "anchor": "mm",
+      "color": "#573520",
+      "bold": true
+    },
+    {
+      "text_example": "친밀도 변화",
+      "x": 1020,
+      "y": 426,
+      "font_px": 24,
+      "anchor": "lm",
+      "color": "#573520",
+      "bold": true
+    },
+    {
+      "text_example": "—",
+      "x": 1076,
+      "y": 480,
+      "font_px": 38,
+      "anchor": "mm",
+      "color": "#573520",
+      "bold": true
+    },
+    {
+      "text_example": "상세 보상",
+      "x": 244,
+      "y": 556,
+      "font_px": 26,
+      "anchor": "mm",
+      "color": "#F8E5C0",
+      "bold": true
+    },
+    {
+      "text_example": "골드",
+      "x": 192,
+      "y": 710,
+      "font_px": 22,
+      "anchor": "mm",
+      "color": "#573520",
+      "bold": true
+    },
+    {
+      "text_example": "+245",
+      "x": 192,
+      "y": 746,
+      "font_px": 28,
+      "anchor": "mm",
+      "color": "#573520",
+      "bold": true
+    },
+    {
+      "text_example": "경험치",
+      "x": 416,
+      "y": 710,
+      "font_px": 22,
+      "anchor": "mm",
+      "color": "#573520",
+      "bold": true
+    },
+    {
+      "text_example": "—",
+      "x": 416,
+      "y": 746,
+      "font_px": 28,
+      "anchor": "mm",
+      "color": "#573520",
+      "bold": true
+    },
+    {
+      "text_example": "목재",
+      "x": 640,
+      "y": 710,
+      "font_px": 22,
+      "anchor": "mm",
+      "color": "#573520",
+      "bold": true
+    },
+    {
+      "text_example": "—",
+      "x": 640,
+      "y": 746,
+      "font_px": 28,
+      "anchor": "mm",
+      "color": "#573520",
+      "bold": true
+    },
+    {
+      "text_example": "허브",
+      "x": 864,
+      "y": 710,
+      "font_px": 22,
+      "anchor": "mm",
+      "color": "#573520",
+      "bold": true
+    },
+    {
+      "text_example": "—",
+      "x": 864,
+      "y": 746,
+      "font_px": 28,
+      "anchor": "mm",
+      "color": "#573520",
+      "bold": true
+    },
+    {
+      "text_example": "버섯",
+      "x": 1088,
+      "y": 710,
+      "font_px": 22,
+      "anchor": "mm",
+      "color": "#573520",
+      "bold": true
+    },
+    {
+      "text_example": "—",
+      "x": 1088,
+      "y": 746,
+      "font_px": 28,
+      "anchor": "mm",
+      "color": "#573520",
+      "bold": true
+    },
+    {
+      "text_example": "닫기",
+      "x": 640,
+      "y": 840,
+      "font_px": 34,
+      "anchor": "mm",
+      "color": "#58351E",
+      "bold": true
+    }
+  ],
+  "example_data": {
+    "gold": 245,
+    "away_minutes": 18,
+    "settled_guests": 2,
+    "lodging_uses": null,
+    "affinity_delta": null,
+    "experience": null,
+    "wood": null,
+    "herb": null,
+    "mushroom": null
+  },
+  "data_note": "Null = unknown; not zero. Optional stat/reward slots should be omitted or reflowed in actual game if data not recorded. Gold total and gold detail represent the same reward, not additive.",
+  "excluded_sections": [
+    "여관 소식",
+    "주요 활동 요약"
+  ],
+  "actions": {
+    "buttons/confirm_normal": "close dialog (gold is already settled in example)",
+    "buttons/close_normal": "close dialog"
+  },
+  "preview_only": "All text, including values, is drawn at runtime. PNG assets are text-free except the X close symbol and non-text icon marks."
+}

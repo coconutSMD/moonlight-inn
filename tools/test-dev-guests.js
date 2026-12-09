@@ -3772,10 +3772,17 @@ console.log('재획득·최초 발견·재료 소모·기존 저장·새 도감 
   assert.deepEqual(inn.awayBacklog, { ms: 0, elapsedMs: 0 });
   assert.ok(inn.gold > 0);
   assert.equal(inn.awayReceipt.elapsedMs, away);
+  // 자리를 비운 동안 창: 방문·숙박·서비스 이용 횟수를 함께 기록한다.
+  for (const k of ['visits', 'stays', 'services']) assert.ok(Number.isSafeInteger(inn.awayReceipt[k]) && inn.awayReceipt[k] >= 0, k);
+  assert.ok(inn.awayReceipt.stays > 0); // 이미 묵던 손님이 퇴실했다.
+  assert.ok(inn.stats.stays >= inn.awayReceipt.stays && inn.stats.services >= inn.awayReceipt.services);
   assert.equal(game.resumeAwayBacklog(), false);
   inn.awayBacklog = { ms: 5000, elapsedMs: 7000 };
   inn = load(inn);
   assert.deepEqual(inn.awayBacklog, { ms: 5000, elapsedMs: 7000 });
+  // 이 기능 전의 저장은 숙박·서비스 이용 횟수를 0부터 센다.
+  { const old = JSON.parse(JSON.stringify(inn)); delete old.stats.stays; delete old.stats.services;
+    const restored = load(old); assert.deepEqual([restored.stats.stays, restored.stats.services], [0, 0]); inn = restored; }
   // Old saves start with nothing held.
   delete inn.awayBacklog;
   assert.deepEqual(load(inn).awayBacklog, { ms: 0, elapsedMs: 0 });

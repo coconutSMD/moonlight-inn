@@ -21,6 +21,7 @@
 #        python -I tools/prep-art.py --dev-minigames art  (플레이어 모험 미니게임 그림 갱신)
 #        python -I tools/prep-art.py --dev-adventure-ui art  (모험 창 액자·양피지·체력·등급·시작 버튼 갱신)
 #        python -I tools/prep-art.py --dev-minigame-ui art  (미니게임 중 라운드·기회·시간·포기·안내판 그림 갱신)
+#        python -I tools/prep-art.py --dev-away-log art  (자리를 비운 동안 창 액자·양피지·판·버튼·아이콘 갱신)
 #        python -I tools/prep-art.py --dev-minigame-guide art  (미니게임 첫 플레이 설명서 사진 갱신)
 #        python -I tools/prep-art.py --dev-adventure-popup art  (모험 작은 창 액자·버튼·보상 줄·구분선·아이콘 갱신)
 # 그림을 만든 뒤에는 python tools/prep-assets.py 로 주소 지문과 새 버전 표시를 다시 붙인다.
@@ -592,6 +593,32 @@ def prepare_adventure_ui(art, check_only):
     for name, im in parts.items():
         save(half(im), out / f'{name}.webp', exact=True)
 
+def prepare_away_log(art, check_only):
+    """자리를 비운 동안 창. art/ui/away-log/assets/ (2배 픽셀) → dev/img/away/*.webp (절반).
+    창·양피지·제목판·지붕·초승달·반짝임·통계판·보상판·보상 칸·소제목 태그·세로 구분선, 확인·닫기 버튼 4상태,
+    시계·손님·침대 아이콘만 쓴다. 금화·재료·경험치·버섯 등 게임에 이미 있는 그림과
+    잠자는 마스코트·말풍선·랜턴·금화 주머니·친밀도 하트·월계수·잎 가지는 보관만 한다."""
+    base = Path(art) / 'ui' / 'away-log' / 'assets'
+    use = {name: f'panels/{name.replace("-", "_")}.png' for name in (
+        'window-frame', 'parchment', 'title-plaque', 'stats-panel', 'detail-rewards-panel', 'reward-slot', 'section-tag', 'vertical-divider')}
+    use.update({'title-roof': 'decor/title_roof.png', 'crescent': 'decor/crescent.png', 'sparkle': 'decor/sparkle.png',
+                'time': 'icons/time.png', 'guests': 'icons/guests.png', 'bed': 'icons/bed.png'})
+    for kind in ('confirm', 'close'):
+        for state in ('normal', 'hover', 'pressed', 'disabled'):
+            use[f'{kind}-{state}'] = f'buttons/{kind}_{state}.png'
+    parts = {}
+    for name, rel in use.items():
+        source = base / rel
+        with Image.open(source) as original:
+            im = original.convert('RGBA')
+        if im.width % 2 or im.height % 2 or not is_2x(im):
+            sys.exit(f'{source}은 2배 픽셀 PNG여야 해요')
+        parts[name] = im
+    if check_only:
+        return
+    for name, im in parts.items():
+        save(half(im), Path('dev/img/away') / f'{name}.webp', exact=True)
+
 def prepare_minigame_guide(art, check_only):
     """미니게임 첫 플레이 설명서 사진. art/minigames/sweep/guide/ 의 실제 플레이 캡처(2배 화면, 16:10 근처)를
     가로 864px로 줄여 dev/img/minigames/sweep/guide-1~3.webp 로 만든다. 캡처라 2배 픽셀 검사는 하지 않는다."""
@@ -896,6 +923,9 @@ def main():
         return
     if '--dev-adventure-ui' in sys.argv:
         prepare_adventure_ui(art, check_only)
+        return
+    if '--dev-away-log' in sys.argv:
+        prepare_away_log(art, check_only)
         return
     if '--dev-minigame-guide' in sys.argv:
         prepare_minigame_guide(art, check_only)
