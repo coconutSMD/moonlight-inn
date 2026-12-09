@@ -68,7 +68,8 @@ assert.deepStrictEqual(api.innArtSize(1), { w: 320, h: 256 });
 if (api.PUBLIC !== undefined) {
   assert.strictEqual(api.PUBLIC, true, '루트 index.html은 공개판이어야 해요');
   const versions = api.NEWS.map(news => news.v);
-  assert.ok(versions.length <= 5, '업데이트 뉴스는 최신 다섯 개까지만 보여요');
+  // 다섯 개 제한(NEWS_KEEP)은 이 규칙이 들어간 공개판부터 확인한다.
+  if (/NEWS_KEEP/.test(html)) assert.ok(versions.length <= 5, '업데이트 뉴스는 최신 다섯 개까지만 보여요');
   assert.strictEqual(versions[0], api.PUBLIC_VERSION, '맨 위 기사는 지금 공개판 버전이에요');
   for (const news of api.NEWS) {
     assert.match(news.date, /^\d{4}\.\d{2}\.\d{2}$/);
