@@ -3986,7 +3986,7 @@ console.log('여관 주인 레벨·경험치·스탯·개업 일수·저장 복�
 }
 // 앞 시험들이 GUEST_ADVENTURES를 바꿔 두었으므로 원래 목록을 쓰는 새 인스턴스에서 확인한다.
 const pg = new Function('Math', logic + `
-  return { startPlayerAdventure, finishPlayerAdventure, playerAdventureOpen, playerAdventurePlaces, minigameRound, MINIGAMES,
+  return { startPlayerAdventure, finishPlayerAdventure, playerAdventureOpen, playerAdventurePlaces, minigameRound, minigameLives, MINIGAMES, scalePlayerReward,
     PLAYER_ADVENTURE_GRADES, PLAYER_ADVENTURE_COST, PLAYER_ADVENTURE_EXP, keeperNeed, GUEST_ADVENTURES, resolveGuestLoot,
     start() { state = newState(); return state; } };`)(Math);
 {
@@ -4017,6 +4017,11 @@ const pg = new Function('Math', logic + `
   const gold = s.gold, exp = s.keeper.exp;
   assert.equal(pg.finishPlayerAdventure(s, run, false), null);
   assert.deepEqual([s.gold, s.keeper.exp], [gold, exp]);
+  // 직접 떠나는 모험 보상은 1.5배: 골드는 반올림, 재료 1개는 50%로 2개.
+  { const seen = new Set(); for (let i = 0; i < 200; i++) seen.add(pg.scalePlayerReward('leaf', 1)); assert.deepEqual([...seen].sort(), [1, 2]); }
+  assert.equal(pg.scalePlayerReward('gold', 30), 45);
+  assert.equal(pg.scalePlayerReward('gold', 50), 75);
+  assert.equal(pg.scalePlayerReward('leaf', 2), 3);
   // 성공: 모험지 보상(재료는 1개씩 센다)과 경험치.
   for (let i = 0; i < 40; i++) {
     const r = { grade: '고급', gameId: 'sweep', placeId: 'fill-road-holes', placeName: '길 구멍 메우기' };
@@ -4034,9 +4039,11 @@ const pg = new Function('Math', logic + `
 {
   // 미니게임 난이도: 등급이 오를수록, 라운드가 갈수록 빡빡해진다.
   const sweep = pg.MINIGAMES.find(m => m.id === 'sweep');
+  const grades0 = pg.PLAYER_ADVENTURE_GRADES;
   assert.deepEqual([sweep.rounds, sweep.lives], [5, 2]);
-  assert.deepEqual(pg.minigameRound(sweep, '일반', 0), { seconds: 6, targets: 4, sprouts: 1, passers: 0, walkMs: 1600 });
-  assert.deepEqual(pg.minigameRound(sweep, '고급', 4), { seconds: 3, targets: 10, sprouts: 4, passers: 3, walkMs: 800 });
+  assert.deepEqual(pg.minigameRound(sweep, '일반', 0), { seconds: 7, targets: 3, sprouts: 0, passers: 0, walkMs: 1600 });
+  assert.deepEqual(pg.minigameRound(sweep, '고급', 4), { seconds: 3.4, targets: 9, sprouts: 4, passers: 2, walkMs: 800 });
+  assert.deepEqual(grades0.map(g => pg.minigameLives(sweep, g)), [3, 2, 2, 2]);
   const grades = pg.PLAYER_ADVENTURE_GRADES;
   for (let round = 0; round < sweep.rounds; round++) {
     const rate = grades.map(g => { const r = pg.minigameRound(sweep, g, round); return r.targets / r.seconds; });

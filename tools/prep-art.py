@@ -21,6 +21,7 @@
 #        python -I tools/prep-art.py --dev-minigames art  (플레이어 모험 미니게임 그림 갱신)
 #        python -I tools/prep-art.py --dev-adventure-ui art  (모험 창 액자·양피지·체력·등급·시작 버튼 갱신)
 #        python -I tools/prep-art.py --dev-minigame-ui art  (미니게임 중 라운드·기회·시간·포기·안내판 그림 갱신)
+#        python -I tools/prep-art.py --dev-adventure-popup art  (모험 작은 창 액자·버튼·보상 줄·구분선·아이콘 갱신)
 # 그림을 만든 뒤에는 python tools/prep-assets.py 로 주소 지문과 새 버전 표시를 다시 붙인다.
 # 사용자 그림은 2배 픽셀(2x2)이라 NEAREST 로 절반 크기(세계 좌표 1px)로 줄여 저장한다.
 # 배치 파일(JSON)에서는 그림 위치·칸 크기·기준점·그리는 순서만 쓴다. 시간·속도·경로 같은 시스템 값은 쓰지 않는다.
@@ -576,6 +577,9 @@ def prepare_adventure_ui(art, check_only):
         'stamina-fill': load('adventure/stamina_fill.png', (416, 16)),
         'stamina-icon': load('icons/stamina.png', (28, 38)),
         'stamina-icon-off': load('icons/stamina_disabled.png', (28, 38)),
+        # 체력 하트(모험 창 체력 아이콘). 묶음에 없어 따로 그린 14×13 픽셀 하트.
+        'heart-icon': load('heart_icon.png', (28, 26)),
+        'heart-icon-off': load('heart_icon_off.png', (28, 26)),
     }
     for state in ('normal', 'hover', 'pressed', 'disabled'):
         parts[f'start-{state}'] = load(f'adventure/start_{state}.png', (656, 80))
@@ -586,6 +590,31 @@ def prepare_adventure_ui(art, check_only):
         return
     for name, im in parts.items():
         save(half(im), out / f'{name}.webp', exact=True)
+
+def prepare_adventure_popup(art, check_only):
+    """모험 작은 창(출발 안내·성공·실패). art/ui/adventure-popup/ (2배 픽셀) → dev/img/adventure/pop-*.webp (절반).
+    작은 창에 맞는 것만 쓴다: 늘어나는 나무 창(panel_9slice), 금색·갈색 9조각 버튼 4상태, 보상 줄, 구분선, 성공 종·경험치 책·반짝임.
+    큰 액자·양피지·제목판·랜턴·월계수·숲 바닥 띠·고정 크기 버튼은 보관만 한다."""
+    base = Path(art) / 'ui' / 'adventure-popup'
+    use = {
+        'panel': 'panels/panel_9slice.png', 'row': 'panels/reward_row.png', 'divider': 'decorations/divider_long.png',
+        'bell': 'icons/success_bell.png', 'book': 'icons/xp_book.png', 'sparkle': 'decorations/sparkle.png',
+    }
+    for kind in ('primary', 'secondary'):
+        for state in ('normal', 'hover', 'pressed', 'disabled'):
+            use[f'{kind}-{state}'] = f'buttons/{kind}_9slice_{state}.png'
+    parts = {}
+    for name, rel in use.items():
+        source = base / rel
+        with Image.open(source) as original:
+            im = original.convert('RGBA')
+        if im.width % 2 or im.height % 2 or not is_2x(im):
+            sys.exit(f'{source}은 2배 픽셀 PNG여야 해요')
+        parts[name] = im
+    if check_only:
+        return
+    for name, im in parts.items():
+        save(half(im), Path('dev/img/adventure') / f'pop-{name}.webp', exact=True)
 
 def prepare_minigame_ui(art, check_only):
     """미니게임 진행 화면 UI. art/ui/minigame/ (2배 픽셀) → dev/img/adventure/play-*.webp (절반).
@@ -848,6 +877,9 @@ def main():
         return
     if '--dev-adventure-ui' in sys.argv:
         prepare_adventure_ui(art, check_only)
+        return
+    if '--dev-adventure-popup' in sys.argv:
+        prepare_adventure_popup(art, check_only)
         return
     if '--dev-minigame-ui' in sys.argv:
         prepare_minigame_ui(art, check_only)

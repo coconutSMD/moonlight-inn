@@ -1,0 +1,579 @@
+{
+  "project": "Moonlight Inn",
+  "logical_pixel_scale": 2,
+  "filter": "nearest",
+  "assets": {
+    "panels/frame_forest_decorated.png": {
+      "size_px": [
+        1500,
+        1024
+      ],
+      "logical_size": [
+        750,
+        512
+      ],
+      "alpha": "binary",
+      "colors": 96,
+      "note": "Fixed-size decorative frame. Title and close button separate. No 9-slice: preserve ivy, lanterns and central gem."
+    },
+    "panels/parchment_plain.png": {
+      "size_px": [
+        1500,
+        1024
+      ],
+      "logical_size": [
+        750,
+        512
+      ],
+      "alpha": "binary",
+      "colors": 32,
+      "note": "Fixed-size parchment underlay; use with decorated frame, or alone under a custom frame."
+    },
+    "panels/parchment_forest_footer.png": {
+      "size_px": [
+        1500,
+        1024
+      ],
+      "logical_size": [
+        750,
+        512
+      ],
+      "alpha": "binary",
+      "colors": 96,
+      "note": "Fixed-size illustrated parchment underlay; replace with plain variant for other dialogs."
+    },
+    "decorations/forest_footer_strip.png": {
+      "size_px": [
+        1328,
+        168
+      ],
+      "logical_size": [
+        664,
+        84
+      ],
+      "alpha": "binary",
+      "colors": 96,
+      "reference_position_px": [
+        86,
+        806
+      ],
+      "note": "Opaque parchment illustration strip; not a transparent cutout. Use with matching parchment."
+    },
+    "headers/title_plaque.png": {
+      "size_px": [
+        484,
+        122
+      ],
+      "logical_size": [
+        242,
+        61
+      ],
+      "alpha": "binary",
+      "colors": 64,
+      "reference_position_px": [
+        506,
+        48
+      ],
+      "note": "Fixed-size decorative header; add game title as text. No stretching across leaves."
+    },
+    "decorations/moon_badge.png": {
+      "size_px": [
+        84,
+        58
+      ],
+      "logical_size": [
+        42,
+        29
+      ],
+      "alpha": "binary",
+      "colors": 32,
+      "reference_position_px": [
+        708,
+        158
+      ]
+    },
+    "buttons/close_normal.png": {
+      "size_px": [
+        80,
+        82
+      ],
+      "logical_size": [
+        40,
+        41
+      ],
+      "alpha": "binary",
+      "colors": 40,
+      "reference_position_px": [
+        1350,
+        56
+      ]
+    },
+    "buttons/primary_normal.png": {
+      "size_px": [
+        1074,
+        150
+      ],
+      "logical_size": [
+        537,
+        75
+      ],
+      "alpha": "binary",
+      "colors": 72,
+      "reference_position_px": [
+        206,
+        662
+      ],
+      "note": "Wide fixed decorative gold action button; no text. Keep aspect ratio to retain flower ornament and center gem."
+    },
+    "buttons/secondary_normal.png": {
+      "size_px": [
+        336,
+        92
+      ],
+      "logical_size": [
+        168,
+        46
+      ],
+      "alpha": "binary",
+      "colors": 56,
+      "reference_position_px": [
+        582,
+        560
+      ],
+      "note": "Fixed decorative wood button, no text."
+    },
+    "buttons/primary_hover.png": {
+      "size_px": [
+        1074,
+        150
+      ],
+      "logical_size": [
+        537,
+        75
+      ],
+      "alpha": "binary",
+      "colors": 66,
+      "note": "Same geometry as normal state."
+    },
+    "buttons/primary_pressed.png": {
+      "size_px": [
+        1074,
+        150
+      ],
+      "logical_size": [
+        537,
+        75
+      ],
+      "alpha": "binary",
+      "colors": 68,
+      "note": "Same geometry as normal state."
+    },
+    "buttons/primary_disabled.png": {
+      "size_px": [
+        1074,
+        150
+      ],
+      "logical_size": [
+        537,
+        75
+      ],
+      "alpha": "binary",
+      "colors": 61,
+      "note": "Same geometry as normal state."
+    },
+    "buttons/secondary_hover.png": {
+      "size_px": [
+        336,
+        92
+      ],
+      "logical_size": [
+        168,
+        46
+      ],
+      "alpha": "binary",
+      "colors": 56,
+      "note": "Same geometry as normal state."
+    },
+    "buttons/secondary_pressed.png": {
+      "size_px": [
+        336,
+        92
+      ],
+      "logical_size": [
+        168,
+        46
+      ],
+      "alpha": "binary",
+      "colors": 56,
+      "note": "Same geometry as normal state."
+    },
+    "buttons/secondary_disabled.png": {
+      "size_px": [
+        336,
+        92
+      ],
+      "logical_size": [
+        168,
+        46
+      ],
+      "alpha": "binary",
+      "colors": 55,
+      "note": "Same geometry as normal state."
+    },
+    "buttons/close_hover.png": {
+      "size_px": [
+        80,
+        82
+      ],
+      "logical_size": [
+        40,
+        41
+      ],
+      "alpha": "binary",
+      "colors": 40,
+      "note": "Same geometry as normal state."
+    },
+    "buttons/close_pressed.png": {
+      "size_px": [
+        80,
+        82
+      ],
+      "logical_size": [
+        40,
+        41
+      ],
+      "alpha": "binary",
+      "colors": 40,
+      "note": "Same geometry as normal state."
+    },
+    "buttons/close_disabled.png": {
+      "size_px": [
+        80,
+        82
+      ],
+      "logical_size": [
+        40,
+        41
+      ],
+      "alpha": "binary",
+      "colors": 40,
+      "note": "Same geometry as normal state."
+    },
+    "panels/reward_row.png": {
+      "size_px": [
+        1212,
+        88
+      ],
+      "logical_size": [
+        606,
+        44
+      ],
+      "alpha": "binary",
+      "colors": 48,
+      "nine_slice_px": {
+        "left": 56,
+        "top": 20,
+        "right": 56,
+        "bottom": 20
+      },
+      "reference_position_px": [
+        144,
+        396
+      ],
+      "note": "Text and icon removed. 9-slice corners remain fixed."
+    },
+    "icons/xp_book.png": {
+      "size_px": [
+        80,
+        72
+      ],
+      "logical_size": [
+        40,
+        36
+      ],
+      "alpha": "binary",
+      "colors": 32,
+      "reference_position_px": [
+        192,
+        402
+      ]
+    },
+    "icons/success_bell.png": {
+      "size_px": [
+        70,
+        54
+      ],
+      "logical_size": [
+        35,
+        27
+      ],
+      "alpha": "binary",
+      "colors": 28,
+      "reference_position_px": [
+        714,
+        222
+      ]
+    },
+    "decorations/laurel_left.png": {
+      "size_px": [
+        100,
+        92
+      ],
+      "logical_size": [
+        50,
+        46
+      ],
+      "alpha": "binary",
+      "colors": 32,
+      "reference_position_px": [
+        466,
+        274
+      ]
+    },
+    "decorations/laurel_right.png": {
+      "size_px": [
+        100,
+        92
+      ],
+      "logical_size": [
+        50,
+        46
+      ],
+      "alpha": "binary",
+      "colors": 32
+    },
+    "decorations/sparkle.png": {
+      "size_px": [
+        40,
+        40
+      ],
+      "logical_size": [
+        20,
+        20
+      ],
+      "alpha": "binary",
+      "colors": 18,
+      "reference_position_px": [
+        514,
+        266
+      ]
+    },
+    "decorations/divider_long.png": {
+      "size_px": [
+        408,
+        28
+      ],
+      "logical_size": [
+        204,
+        14
+      ],
+      "alpha": "binary",
+      "colors": 20,
+      "reference_position_px": [
+        550,
+        364
+      ],
+      "note": "Center diamond is fixed art: prefer fixed aspect; for arbitrary widths use divider_plain."
+    },
+    "decorations/divider_plain.png": {
+      "size_px": [
+        384,
+        16
+      ],
+      "logical_size": [
+        192,
+        8
+      ],
+      "alpha": "binary",
+      "colors": 2,
+      "nine_slice_px": {
+        "left": 4,
+        "top": 4,
+        "right": 4,
+        "bottom": 4
+      }
+    },
+    "panels/panel_9slice.png": {
+      "size_px": [
+        320,
+        320
+      ],
+      "logical_size": [
+        160,
+        160
+      ],
+      "alpha": "binary",
+      "colors": 18,
+      "nine_slice_px": {
+        "left": 48,
+        "top": 48,
+        "right": 48,
+        "bottom": 48
+      },
+      "note": "Generic scalable panel for all windows; resize with 9-slice and nearest filtering. Center fill is solid parchment."
+    },
+    "buttons/primary_9slice_normal.png": {
+      "size_px": [
+        224,
+        68
+      ],
+      "logical_size": [
+        112,
+        34
+      ],
+      "alpha": "binary",
+      "colors": 8,
+      "nine_slice_px": {
+        "left": 26,
+        "top": 24,
+        "right": 26,
+        "bottom": 24
+      },
+      "note": "Stretch-safe simple button, no center ornament."
+    },
+    "buttons/primary_9slice_hover.png": {
+      "size_px": [
+        224,
+        68
+      ],
+      "logical_size": [
+        112,
+        34
+      ],
+      "alpha": "binary",
+      "colors": 8,
+      "nine_slice_px": {
+        "left": 26,
+        "top": 24,
+        "right": 26,
+        "bottom": 24
+      }
+    },
+    "buttons/primary_9slice_pressed.png": {
+      "size_px": [
+        224,
+        68
+      ],
+      "logical_size": [
+        112,
+        34
+      ],
+      "alpha": "binary",
+      "colors": 8,
+      "nine_slice_px": {
+        "left": 26,
+        "top": 24,
+        "right": 26,
+        "bottom": 24
+      }
+    },
+    "buttons/primary_9slice_disabled.png": {
+      "size_px": [
+        224,
+        68
+      ],
+      "logical_size": [
+        112,
+        34
+      ],
+      "alpha": "binary",
+      "colors": 8,
+      "nine_slice_px": {
+        "left": 26,
+        "top": 24,
+        "right": 26,
+        "bottom": 24
+      }
+    },
+    "buttons/secondary_9slice_normal.png": {
+      "size_px": [
+        224,
+        68
+      ],
+      "logical_size": [
+        112,
+        34
+      ],
+      "alpha": "binary",
+      "colors": 8,
+      "nine_slice_px": {
+        "left": 26,
+        "top": 24,
+        "right": 26,
+        "bottom": 24
+      },
+      "note": "Stretch-safe simple button, no center ornament."
+    },
+    "buttons/secondary_9slice_hover.png": {
+      "size_px": [
+        224,
+        68
+      ],
+      "logical_size": [
+        112,
+        34
+      ],
+      "alpha": "binary",
+      "colors": 8,
+      "nine_slice_px": {
+        "left": 26,
+        "top": 24,
+        "right": 26,
+        "bottom": 24
+      }
+    },
+    "buttons/secondary_9slice_pressed.png": {
+      "size_px": [
+        224,
+        68
+      ],
+      "logical_size": [
+        112,
+        34
+      ],
+      "alpha": "binary",
+      "colors": 8,
+      "nine_slice_px": {
+        "left": 26,
+        "top": 24,
+        "right": 26,
+        "bottom": 24
+      }
+    },
+    "buttons/secondary_9slice_disabled.png": {
+      "size_px": [
+        224,
+        68
+      ],
+      "logical_size": [
+        112,
+        34
+      ],
+      "alpha": "binary",
+      "colors": 8,
+      "nine_slice_px": {
+        "left": 26,
+        "top": 24,
+        "right": 26,
+        "bottom": 24
+      }
+    },
+    "decorations/inn_roof_crest.png": {
+      "size_px": [
+        152,
+        68
+      ],
+      "logical_size": [
+        76,
+        34
+      ],
+      "alpha": "binary",
+      "colors": 9,
+      "reference_position_px": [
+        674,
+        0
+      ],
+      "note": "Reconstructed independent inn crest; original concept roof was clipped at image top."
+    }
+  }
+}
