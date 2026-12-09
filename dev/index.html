@@ -13,9 +13,9 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
 <!-- The first screen uses these three fonts; start them with the page instead of after the styles. -->
-<link rel="preload" href="fonts/Paperlogy-4Regular.woff2?h=411b1b96" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="fonts/Paperlogy-5Medium.woff2?h=3f7b8c86" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="fonts/heading.woff2?h=f61a00b3" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/Paperlogy-4Regular.woff2?h=201c5f79" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/Paperlogy-5Medium.woff2?h=fa245a38" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/heading.woff2?h=0075aec2" as="font" type="font/woff2" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Jua&display=swap" rel="stylesheet">
@@ -111,11 +111,11 @@ textarea{
 #world .grass{background-position:0 0}
 #world .grass.gust{animation:gust 2.4s steps(24,jump-none) 1}
 @keyframes gust{from{background-position-y:0}to{background-position-y:var(--gend)}}
-@font-face{font-family:SignHeading;src:url(fonts/heading.woff2?h=f61a00b3) format('woff2');font-display:swap}
-@font-face{font-family:SignCountdown;src:url(fonts/countdown.woff2?h=4ca2cb5c) format('woff2');font-display:swap}
-@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-3Light.woff2?h=3d24efb4) format('woff2');font-weight:300;font-display:swap}
-@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-4Regular.woff2?h=411b1b96) format('woff2');font-weight:400;font-display:swap}
-@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-5Medium.woff2?h=3f7b8c86) format('woff2');font-weight:500;font-display:swap}
+@font-face{font-family:SignHeading;src:url(fonts/heading.woff2?h=0075aec2) format('woff2');font-display:swap}
+@font-face{font-family:SignCountdown;src:url(fonts/countdown.woff2?h=189f82bf) format('woff2');font-display:swap}
+@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-3Light.woff2?h=c006d0d2) format('woff2');font-weight:300;font-display:swap}
+@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-4Regular.woff2?h=201c5f79) format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-5Medium.woff2?h=fa245a38) format('woff2');font-weight:500;font-display:swap}
 .build-sign{
   position:absolute;left:618px;top:607px;transform:translate(-50%,-100%);width:9.5em;aspect-ratio:264/167;
   background:url(img/build-sign.webp?h=6266943f) center/contain no-repeat;image-rendering:pixelated;pointer-events:none;
@@ -2765,6 +2765,10 @@ const DEV_NEWS=[
     {title:'모험 결과',notes:[
       '성공·실패는 놀이 화면 위 작은 창으로 알려 줍니다. 작은 창은 나무 틀, 보상 줄, 금색·갈색 버튼 그림을 씁니다.',
       '다시하기는 같은 등급으로 바로 다시 시작하고, 떠나기는 등급 선택으로 돌아갑니다.']},
+    {title:'난이도와 보상',notes:[
+      '숲길 청소 난이도를 다시 맞췄습니다. 일반은 쉽게 깨고, 희귀는 조금 집중, 레어는 집중, 고급은 도전입니다.',
+      '일반 모험은 기회가 3번입니다.',
+      '직접 떠나는 모험의 보상이 손님 F등급 모험지의 1.5배가 되었습니다.']},
     {title:'화면 깜빡임',notes:[
       '모험 창의 버튼을 누르거나 등급을 바꿀 때 테두리가 사라지거나 깜빡이던 문제를 고쳤습니다.',
       '체력·시간 막대의 무늬가 흔들려 보이던 문제를 고쳤습니다.']}]},
@@ -3575,15 +3579,19 @@ const PLAYER_ADVENTURE_EXP=Object.fromEntries(PLAYER_ADVENTURE_GRADES.map(g=>[g,
 // 숲길 청소: 다섯 라운드. 값은 [첫 라운드, 마지막 라운드]이고 사이는 고르게 바뀐다.
 //   seconds 제한시간, targets 치울 것(쓰레기·흙먼지·돌·잎사귀) 수, sprouts 치우면 안 되는 새싹 수,
 //   passers 화면을 가리며 지나가는 큰 벌레 수, walkMs 라운드 사이에 걷는 시간.
-// 실수(새싹 터치·시간 초과) 두 번이면 실패한다.
+//   lives 기회 수(없으면 미니게임 기본값). 기회를 다 잃으면(새싹 터치·시간 초과) 실패한다.
+// 체감 목표(물건 하나에 쓸 수 있는 시간, 첫→마지막 라운드):
+//   일반 쉽게 깬다(약 2.3→1.1초, 새싹 0~1, 기회 3) · 희귀 조금 집중(1.5→0.75초) ·
+//   레어 집중(1.0→0.57초, 벌레 0~1) · 고급 도전(0.77→0.38초, 새싹 3~4, 벌레 1~2).
 const MINIGAMES=[
   {id:'sweep',name:'숲길 청소',rounds:5,lives:2,levels:{
-    일반:{seconds:[6,4],targets:[4,6],sprouts:[1,2],passers:[0,0],walkMs:[1600,1200]},
-    희귀:{seconds:[5,3.6],targets:[5,8],sprouts:[2,3],passers:[0,1],walkMs:[1400,1000]},
-    레어:{seconds:[4.6,3.2],targets:[6,9],sprouts:[3,3],passers:[1,2],walkMs:[1200,900]},
-    고급:{seconds:[4.2,3],targets:[7,10],sprouts:[3,4],passers:[2,3],walkMs:[1000,800]}
+    일반:{seconds:[7,5.5],targets:[3,5],sprouts:[0,1],passers:[0,0],walkMs:[1600,1300],lives:3},
+    희귀:{seconds:[6,4.5],targets:[4,6],sprouts:[1,2],passers:[0,0],walkMs:[1400,1100]},
+    레어:{seconds:[5.2,4],targets:[5,7],sprouts:[2,3],passers:[0,1],walkMs:[1200,950]},
+    고급:{seconds:[4.6,3.4],targets:[6,9],sprouts:[3,4],passers:[1,2],walkMs:[1000,800]}
   }}
 ];
+function minigameLives(game,grade){return game.levels[grade]?.lives??game.lives;}
 // round는 0부터. 첫 라운드에서 마지막 라운드까지 고르게 바뀌고, 개수는 반올림한다.
 function minigameRound(game,grade,round){
   const level=game.levels[grade],t=game.rounds>1?round/(game.rounds-1):0;
@@ -3615,11 +3623,20 @@ function startPlayerAdventure(s,grade){
   return {grade,gameId:game.id,placeId:place.id,placeName:place.placeName};
 }
 // 성공하면 보상을 주고 받은 내역을 돌려준다. 실패하면 null.
+// 직접 떠나는 모험은 손님 F등급 모험지 보상의 1.5배를 받는다. 1.5개처럼 끝수가 남으면 그 확률로 하나를 더 준다(골드는 반올림).
+const PLAYER_ADVENTURE_REWARD_MULT=1.5;
+function scalePlayerReward(id,n){
+  const v=n*PLAYER_ADVENTURE_REWARD_MULT;
+  if(id==='gold')return Math.round(v);
+  const base=Math.floor(v);
+  return base+(Math.random()<v-base?1:0);
+}
 function finishPlayerAdventure(s,run,success){
   if(!success)return null;
   const place=GUEST_ADVENTURES.find(a=>a.id===run.placeId);
   const trip={rarity:run.grade,pendingLoot:{rank:'F',table:place?.loot||{}}};
   resolveGuestLoot(trip);
+  for(const id of Object.keys(trip.items))trip.items[id]=scalePlayerReward(id,countOf(trip.items[id]));
   const items=[];
   for(const [id,n] of Object.entries(trip.items)){
     if(!countOf(n))continue;
@@ -5588,7 +5605,7 @@ const WORLD={"phases":{"dawn":{"bg":"img/sky/dawn/bg.webp?h=bd87ecd8","top":"#10
 // ===== ASSET HASH START =====
 // tools/prep-assets.py 가 만든 값. 손으로 고치지 말고 도구를 다시 돌린다.
 const ASSET_HASH={"img/items/bat-wing.webp":"ee4920fd","img/items/bone.webp":"229e396b","img/items/borders/border-hero.webp":"3420e809","img/items/borders/border-high.webp":"4a7086e0","img/items/borders/border-legend.webp":"a8837052","img/items/borders/border-legendary.webp":"ea04d188","img/items/borders/border-rare.webp":"b83136f1","img/items/borders/border-uncommon.webp":"2fc9b550","img/items/borders/border-unique.webp":"4ed4fb85","img/items/broken-arrow.webp":"c4513f2e","img/items/gravel.webp":"be6cafaa","img/items/leaf.webp":"2dc55012","img/items/leather.webp":"83e3d5c2","img/items/pebble.webp":"bb421cfb","img/items/rope.webp":"d5efab0c","img/items/slime-jelly.webp":"b143caac","img/items/spider-silk.webp":"05276df5","img/items/twig.webp":"90b243ce","img/items/wild-mushroom.webp":"adb7aefd","img/items/wolf-tooth.webp":"ab453918","img/items/worn-glove.webp":"1db7593b","img/guestbook/catalog/anonymous-guest.webp":"5697e2fe","img/guestbook/catalog/bag.webp":"5ce37547","img/guestbook/catalog/chest.webp":"82af622d","img/guestbook/catalog/mushroom-soup.webp":"9d455d96","img/guestbook/catalog/oakleaf-potion.webp":"5baa3213","img/guestbook/catalog/wooden-cookbook.webp":"bd7a9b3b","img/tutorial/bag-items.webp":"c3bcd972","img/tutorial/bathing.webp":"cdc91759","img/tutorial/guest-cards.webp":"0db8839f","img/tutorial/item-sale.webp":"d454b4b7","img/tutorial/merchant-level.webp":"3f2b55f7","img/tutorial/merchant-loot.webp":"37206ff0","img/tutorial/merchant-shelf.webp":"fdba49d0","img/tutorial/merchant-visit.webp":"119f0df1","img/tutorial/return-gift.webp":"7e9337f1","img/tutorial/spring-hours.webp":"d473d2b6","img/tutorial/walking.webp":"78d61a86","img/restaurant/order-tickets/chill.webp":"48a30df4","img/restaurant/order-tickets/coin.webp":"ba502254","img/restaurant/order-tickets/cookbook.webp":"cf108762","img/restaurant/order-tickets/crate.webp":"3e7a6121","img/restaurant/order-tickets/flip.webp":"afcb85ec","img/restaurant/order-tickets/frame.webp":"18f30c34","img/restaurant/order-tickets/header.webp":"9d32e7ee","img/restaurant/order-tickets/lock.webp":"1ac7faff","img/restaurant/order-tickets/mushroom-pudding.webp":"8dca65e5","img/restaurant/order-tickets/panel-wood.webp":"67f85474","img/restaurant/order-tickets/restaurant-lv1.webp":"def92d42","img/restaurant/order-tickets/restaurant-lv2-preview.webp":"98a3a91c","img/restaurant/order-tickets/shelf-frame.webp":"815c8ce7","img/restaurant/order-tickets/shelf-plate.webp":"b5f3e466","img/restaurant/order-tickets/shelf-wood.webp":"819897cb","img/restaurant/order-tickets/slime-pudding.webp":"bc7a50eb","img/restaurant/order-tickets/stir.webp":"98c30fe7","img/restaurant/order-tickets/upgrade.webp":"297a80b2","audio/inn-theme-2.mp3":"3c5fddea","audio/inn-theme-3.mp3":"2f6fef2f","audio/inn-theme-4.mp3":"e2fbff2a","audio/inn-theme-5.mp3":"8a6a6a20","audio/inn-theme.mp3":"ff016350"};
-const BUILD='4e568352a372';
+const BUILD='05db7c844b88';
 // ===== ASSET HASH END =====
 // Every picture and font address carries a fingerprint of the file, so a changed file is fetched
 // at once and an unchanged one stays cached. Addresses written in this file are stamped by the tool;
@@ -8282,20 +8299,21 @@ function finishAdventure(success){
 // 숲길 청소. 시간은 화면이 보일 때만 흐른다(한 프레임 최대 0.1초).
 function playSweep(run){
   const game=MINIGAMES.find(g=>g.id==='sweep');
+  const maxLives=minigameLives(game,run.grade);
   const body=advBody();
   body.innerHTML='<div class="adv-play"><div class="adv-head"><div class="adv-hud"><span class="adv-round" data-sw-round></span><span class="adv-left" data-sw-left></span><span class="adv-lives" data-sw-lives></span>'
     +'<button type="button" class="register-button adv-giveup" data-act="adv-quit">포기</button></div>'
     +'<div class="adv-timer" aria-hidden="true"><i></i></div></div><div class="adv-field" aria-live="polite"></div></div>';
   const field=body.querySelector('.adv-field'),bar=body.querySelector('.adv-timer i'),timer=body.querySelector('.adv-timer');
   const q=sel=>body.querySelector(sel);
-  let lives=game.lives,round=0,phase='',scroll=0,raf=0,last=0,elapsed=0,limit=0,left=0,stopped=false,phaseEnd=0,passers=[];
+  let lives=maxLives,round=0,phase='',scroll=0,raf=0,last=0,elapsed=0,limit=0,left=0,stopped=false,phaseEnd=0,passers=[];
   const KINDS=[['trash','쓰레기'],['dust','흙먼지'],['rock','돌'],['leaf','잎사귀']];
   function hud(){
     q('[data-sw-round]').textContent='라운드 '+(round+1)+' / '+game.rounds;
     q('[data-sw-left]').textContent=phase==='sweep'?'남은 것 '+left:'';
     const lv=q('[data-sw-lives]');
-    lv.innerHTML='<span>기회</span>'+'<i class="on"></i>'.repeat(lives)+'<i></i>'.repeat(game.lives-lives);
-    lv.setAttribute('aria-label','기회 '+lives+' / '+game.lives);
+    lv.innerHTML='<span>기회</span>'+'<i class="on"></i>'.repeat(lives)+'<i></i>'.repeat(maxLives-lives);
+    lv.setAttribute('aria-label','기회 '+lives+' / '+maxLives);
   }
   function walk(){
     const r=minigameRound(game,run.grade,round);
