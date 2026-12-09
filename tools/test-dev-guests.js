@@ -4065,4 +4065,13 @@ const pg = new Function('Math', logic + `
   }
   queuedRolls = [];
 }
-console.log('여관 주인 체력 회복·오프라인 한도, 플레이어 모험 출발·보상, 미니게임 난이도, 모험 재료 개수 검사 통과');
+{
+  // 미니게임 첫 플레이 설명서를 본 기록: 새 게임은 비어 있고, 옛 저장·이상한 값은 정리한다.
+  assert.deepEqual(game.start().minigameGuides, {});
+  const raw = JSON.parse(JSON.stringify(game.start()));
+  delete raw.minigameGuides;
+  assert.deepEqual(game.load(JSON.stringify(raw)).minigameGuides, {});
+  raw.minigameGuides = { sweep: true, bad: 'x' };
+  assert.deepEqual(game.load(JSON.stringify(raw)).minigameGuides, { sweep: true });
+}
+console.log('여관 주인 체력 회복·오프라인 한도, 플레이어 모험 출발·보상, 미니게임 난이도·설명서 기록, 모험 재료 개수 검사 통과');
