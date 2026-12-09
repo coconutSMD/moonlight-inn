@@ -18,6 +18,7 @@
 #        python -I tools/prep-art.py --dev-currency art  (금화·캐시 티켓 아이콘 갱신)
 #        python -I tools/prep-art.py --dev-attendance art  (출석 아이콘·도장 갱신)
 #        python -I tools/prep-art.py --dev-keeper-hud art  (여관 주인 정보 패널·플레이어 서 있는 그림 갱신)
+#        python -I tools/prep-art.py --dev-minigames art  (플레이어 모험 미니게임 그림 갱신)
 # 그림을 만든 뒤에는 python tools/prep-assets.py 로 주소 지문과 새 버전 표시를 다시 붙인다.
 # 사용자 그림은 2배 픽셀(2x2)이라 NEAREST 로 절반 크기(세계 좌표 1px)로 줄여 저장한다.
 # 배치 파일(JSON)에서는 그림 위치·칸 크기·기준점·그리는 순서만 쓴다. 시간·속도·경로 같은 시스템 값은 쓰지 않는다.
@@ -440,6 +441,27 @@ def prepare_keeper_hud(art, check_only):
         if not check_only:
             save(image.resize((128, 128), Image.Resampling.NEAREST), Path('dev/img/keeper') / f'stand-{name}.webp', exact=True)
 
+def prepare_minigames(art, check_only):
+    """플레이어 모험 미니게임 그림. art/minigames/<게임>/ → dev/img/minigames/<게임>/."""
+    base = Path(art) / 'minigames' / 'sweep'
+    # 지나가며 화면을 가리는 무당벌레: 512×256 칸 4장이 가로로 이어진 2배 픽셀 시트 → 절반(1024×128).
+    source = base / 'ladybug-walk-right.png'
+    with Image.open(source) as original:
+        sheet = original.convert('RGBA')
+    if sheet.size != (2048, 256) or not is_2x(sheet):
+        sys.exit(f'{source}은 2048×256px(512×256 칸 4장) 2배 픽셀 PNG여야 해요')
+    if not check_only:
+        save(half(sheet), Path('dev/img/minigames/sweep') / 'ladybug-walk-right.webp', exact=True)
+    # 청소할 길 바닥: 화면을 채우는 불투명 배경. 가로:세로 16:10이면 세계 크기 1280×800으로 맞춘다.
+    source = base / 'ground.png'
+    with Image.open(source) as original:
+        ground = original.convert('RGB')
+    if abs(ground.width / ground.height - 1.6) > 0.02 or ground.width < 1280:
+        sys.exit(f'{source}은 가로 1280px 이상, 가로:세로 16:10 그림이어야 해요')
+    if not check_only:
+        ground = ground.resize((1280, 800), Image.Resampling.LANCZOS)
+        save(ground, Path('dev/img/minigames/sweep') / 'ground.webp', lossless=False)
+
 def prepare_menu_icon(art, name, check_only):
     source = Path(art) / 'menu' / f'{name}.png'
     with Image.open(source) as original:
@@ -628,6 +650,9 @@ def main():
         return
     if '--dev-attendance' in sys.argv:
         prepare_attendance_art(art, check_only)
+        return
+    if '--dev-minigames' in sys.argv:
+        prepare_minigames(art, check_only)
         return
     if '--dev-keeper-hud' in sys.argv:
         prepare_keeper_hud(art, check_only)
