@@ -1,0 +1,402 @@
+{
+  "frame/outer_frame.png": {
+    "width": 984,
+    "height": 720,
+    "type": "ui",
+    "notes": "984×720. Transparent central aperture; place over header/world/footer.",
+    "alpha": "binary",
+    "visible_colors": 93
+  },
+  "frame/header_panel.png": {
+    "width": 940,
+    "height": 78,
+    "type": "ui",
+    "notes": "Blank wooden strip for round, chance and time.",
+    "alpha": "opaque",
+    "visible_colors": 17
+  },
+  "frame/footer_panel.png": {
+    "width": 940,
+    "height": 106,
+    "type": "ui",
+    "notes": "Blank wood footer with corner ornaments.",
+    "alpha": "opaque",
+    "visible_colors": 29
+  },
+  "frame/title_crest_blank.png": {
+    "width": 514,
+    "height": 98,
+    "type": "ui",
+    "notes": "Compass, foliage and blank title plaque; title is dynamic.",
+    "alpha": "binary",
+    "visible_colors": 70
+  },
+  "buttons/close_normal.png": {
+    "width": 54,
+    "height": 52,
+    "type": "ui",
+    "notes": "Text-free normal state.",
+    "alpha": "binary",
+    "visible_colors": 48
+  },
+  "buttons/close_hover.png": {
+    "width": 54,
+    "height": 52,
+    "type": "ui",
+    "notes": "Text-free hover state.",
+    "alpha": "binary",
+    "visible_colors": 48
+  },
+  "buttons/close_pressed.png": {
+    "width": 54,
+    "height": 52,
+    "type": "ui",
+    "notes": "Text-free pressed state.",
+    "alpha": "binary",
+    "visible_colors": 48
+  },
+  "buttons/close_disabled.png": {
+    "width": 54,
+    "height": 52,
+    "type": "ui",
+    "notes": "Text-free disabled state.",
+    "alpha": "binary",
+    "visible_colors": 45
+  },
+  "status/round_ribbon_blank.png": {
+    "width": 196,
+    "height": 44,
+    "type": "ui",
+    "notes": "Place mountain icon and dynamic round text on top.",
+    "alpha": "binary",
+    "visible_colors": 26
+  },
+  "icons/mountain.png": {
+    "width": 34,
+    "height": 28,
+    "type": "ui",
+    "notes": "",
+    "alpha": "binary",
+    "visible_colors": 24
+  },
+  "status/chance_full.png": {
+    "width": 24,
+    "height": 24,
+    "type": "ui",
+    "notes": "",
+    "alpha": "binary",
+    "visible_colors": 4
+  },
+  "status/chance_empty.png": {
+    "width": 24,
+    "height": 24,
+    "type": "ui",
+    "notes": "",
+    "alpha": "binary",
+    "visible_colors": 4
+  },
+  "status/timer_track.png": {
+    "width": 908,
+    "height": 20,
+    "type": "ui",
+    "notes": "",
+    "alpha": "binary",
+    "visible_colors": 3
+  },
+  "status/timer_fill_gold.png": {
+    "width": 900,
+    "height": 12,
+    "type": "ui",
+    "notes": "Crop horizontally by time remaining; do not stretch at runtime.",
+    "alpha": "binary",
+    "visible_colors": 4
+  },
+  "status/timer_fill_warning.png": {
+    "width": 900,
+    "height": 12,
+    "type": "ui",
+    "notes": "Crop horizontally by time remaining; do not stretch at runtime.",
+    "alpha": "binary",
+    "visible_colors": 4
+  },
+  "status/timer_fill_danger.png": {
+    "width": 900,
+    "height": 12,
+    "type": "ui",
+    "notes": "Crop horizontally by time remaining; do not stretch at runtime.",
+    "alpha": "binary",
+    "visible_colors": 4
+  },
+  "buttons/give_up_normal.png": {
+    "width": 90,
+    "height": 46,
+    "type": "ui",
+    "notes": "Text-free normal state.",
+    "alpha": "binary",
+    "visible_colors": 31
+  },
+  "buttons/give_up_hover.png": {
+    "width": 90,
+    "height": 46,
+    "type": "ui",
+    "notes": "Text-free hover state.",
+    "alpha": "binary",
+    "visible_colors": 33
+  },
+  "buttons/give_up_pressed.png": {
+    "width": 90,
+    "height": 46,
+    "type": "ui",
+    "notes": "Text-free pressed state.",
+    "alpha": "binary",
+    "visible_colors": 27
+  },
+  "buttons/give_up_disabled.png": {
+    "width": 90,
+    "height": 46,
+    "type": "ui",
+    "notes": "Text-free disabled state.",
+    "alpha": "binary",
+    "visible_colors": 25
+  },
+  "buttons/investigate_normal.png": {
+    "width": 242,
+    "height": 70,
+    "type": "ui",
+    "notes": "Text-free normal state.",
+    "alpha": "binary",
+    "visible_colors": 46
+  },
+  "buttons/investigate_hover.png": {
+    "width": 242,
+    "height": 70,
+    "type": "ui",
+    "notes": "Text-free hover state.",
+    "alpha": "binary",
+    "visible_colors": 42
+  },
+  "buttons/investigate_pressed.png": {
+    "width": 242,
+    "height": 70,
+    "type": "ui",
+    "notes": "Text-free pressed state.",
+    "alpha": "binary",
+    "visible_colors": 45
+  },
+  "buttons/investigate_disabled.png": {
+    "width": 242,
+    "height": 70,
+    "type": "ui",
+    "notes": "Text-free disabled state.",
+    "alpha": "binary",
+    "visible_colors": 39
+  },
+  "prompt/hint_plate_blank.png": {
+    "width": 502,
+    "height": 74,
+    "type": "ui",
+    "notes": "",
+    "alpha": "binary",
+    "visible_colors": 39
+  },
+  "rewards/reward_label_blank.png": {
+    "width": 168,
+    "height": 56,
+    "type": "ui",
+    "notes": "",
+    "alpha": "binary",
+    "visible_colors": 17
+  },
+  "rewards/slot_normal.png": {
+    "width": 74,
+    "height": 76,
+    "type": "ui",
+    "notes": "",
+    "alpha": "binary",
+    "visible_colors": 23
+  },
+  "rewards/slot_hover.png": {
+    "width": 74,
+    "height": 76,
+    "type": "ui",
+    "notes": "",
+    "alpha": "binary",
+    "visible_colors": 24
+  },
+  "rewards/slot_disabled.png": {
+    "width": 74,
+    "height": 76,
+    "type": "ui",
+    "notes": "",
+    "alpha": "binary",
+    "visible_colors": 21
+  },
+  "rewards/slot_selected.png": {
+    "width": 74,
+    "height": 76,
+    "type": "ui",
+    "notes": "",
+    "alpha": "binary",
+    "visible_colors": 25
+  },
+  "icons/broom.png": {
+    "width": 52,
+    "height": 52,
+    "type": "icon",
+    "notes": "",
+    "alpha": "binary",
+    "visible_colors": 32
+  },
+  "icons/chest.png": {
+    "width": 40,
+    "height": 38,
+    "type": "icon",
+    "notes": "",
+    "alpha": "binary",
+    "visible_colors": 32
+  },
+  "icons/magnifier.png": {
+    "width": 46,
+    "height": 46,
+    "type": "icon",
+    "notes": "",
+    "alpha": "binary",
+    "visible_colors": 31
+  },
+  "icons/reward_leaf.png": {
+    "width": 52,
+    "height": 52,
+    "type": "icon",
+    "notes": "",
+    "alpha": "binary",
+    "visible_colors": 32
+  },
+  "icons/reward_mushroom.png": {
+    "width": 52,
+    "height": 54,
+    "type": "icon",
+    "notes": "",
+    "alpha": "binary",
+    "visible_colors": 32
+  },
+  "icons/reward_crystal.png": {
+    "width": 56,
+    "height": 54,
+    "type": "icon",
+    "notes": "",
+    "alpha": "binary",
+    "visible_colors": 32
+  },
+  "icons/reward_coin.png": {
+    "width": 58,
+    "height": 58,
+    "type": "icon",
+    "notes": "",
+    "alpha": "binary",
+    "visible_colors": 37
+  },
+  "markers/notice.png": {
+    "width": 60,
+    "height": 60,
+    "type": "ui",
+    "notes": "",
+    "alpha": "binary",
+    "visible_colors": 23
+  },
+  "markers/target_01.png": {
+    "width": 100,
+    "height": 88,
+    "type": "ui",
+    "notes": "Overlay centered on target; no baked footprints.",
+    "alpha": "binary",
+    "visible_colors": 2
+  },
+  "markers/target_02.png": {
+    "width": 100,
+    "height": 88,
+    "type": "ui",
+    "notes": "Overlay centered on target; no baked footprints.",
+    "alpha": "binary",
+    "visible_colors": 2
+  },
+  "markers/target_03.png": {
+    "width": 100,
+    "height": 88,
+    "type": "ui",
+    "notes": "Overlay centered on target; no baked footprints.",
+    "alpha": "binary",
+    "visible_colors": 2
+  },
+  "markers/rays_gold.png": {
+    "width": 48,
+    "height": 32,
+    "type": "ui",
+    "notes": "",
+    "alpha": "binary",
+    "visible_colors": 1
+  },
+  "markers/rays_dim.png": {
+    "width": 48,
+    "height": 32,
+    "type": "ui",
+    "notes": "",
+    "alpha": "binary",
+    "visible_colors": 1
+  },
+  "frame/footer_divider.png": {
+    "width": 8,
+    "height": 52,
+    "type": "ui",
+    "notes": "",
+    "alpha": "binary",
+    "visible_colors": 2
+  },
+  "world/forest_day.png": {
+    "width": 2560,
+    "height": 1600,
+    "type": "world",
+    "notes": "Existing approved background, reused without resizing.",
+    "alpha": "opaque",
+    "visible_colors": 112
+  },
+  "world/forest_night.png": {
+    "width": 2560,
+    "height": 1600,
+    "type": "world",
+    "notes": "Existing approved background, reused without resizing.",
+    "alpha": "opaque",
+    "visible_colors": 112
+  },
+  "world/player_broom_sample.png": {
+    "width": 256,
+    "height": 256,
+    "type": "sample",
+    "notes": "Existing sample frame only; replace with runtime player animation.",
+    "alpha": "binary",
+    "visible_colors": 17
+  },
+  "world/target_trash.png": {
+    "width": 128,
+    "height": 128,
+    "type": "sample",
+    "notes": "Existing object asset; optional demo target.",
+    "alpha": "binary",
+    "visible_colors": 22
+  },
+  "world/target_dust.png": {
+    "width": 128,
+    "height": 128,
+    "type": "sample",
+    "notes": "Existing object asset; optional demo target.",
+    "alpha": "binary",
+    "visible_colors": 7
+  },
+  "world/target_sprout.png": {
+    "width": 128,
+    "height": 128,
+    "type": "sample",
+    "notes": "Existing object asset; optional demo target.",
+    "alpha": "binary",
+    "visible_colors": 11
+  }
+}

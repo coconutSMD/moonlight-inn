@@ -33,6 +33,7 @@
 - `tools/sim.js`: 공개판 파일의 문법과 풍경 계산을 확인하는 스크립트.
 - 출석 이벤트 그림 원본은 `art/ui/attendance/`에 있고 `python -I tools/prep-art.py --dev-attendance art`로 게임용 그림을 만든다. [출석 이벤트 규칙](docs/출석-이벤트.md)
 - 모험 창 UI 원본은 `art/ui/adventure/`에 있고 `python -I tools/prep-art.py --dev-adventure-ui art`로 `dev/img/adventure/`를 만든다. 액자는 위 가운데 장식(`frame-crest`)과 늘어나는 9조각 액자(`frame`)로 나눈다.
+- 미니게임 진행 화면 UI 원본은 `art/ui/minigame/`에 있고 `python -I tools/prep-art.py --dev-minigame-ui art`로 `dev/img/adventure/play-*.webp`를 만든다.
 - 여관 주인(플레이어) 내정보 패널 원본은 `art/ui/innkeeper-hud/`, 플레이어 8방향 서 있는 그림은 `art/player/standing/`에 있고 `python -I tools/prep-art.py --dev-keeper-hud art`로 `dev/img/keeper/`를 만든다. [여관 주인 규칙](docs/여관-주인.md)
 
 `index.html`의 `<script>` 안은 두 구역이다.
@@ -105,7 +106,8 @@ node tools/test-dev-guests.js   # 개발판 빈방, 방문 확률, 투숙 기록
   - 도도링이 풀밭과 천막 주변을 무작위로 오가며 살핀다(개발판의 도도링 그림을 재사용).
   - 자원이 쌓이지 않고, 예전 진행 기록은 접속 시 초기화된다.
 
-### 개발판 (현재 v1.8, 기준 공개판 v1.3, dev/)
+### 개발판 (현재 v1.9, 기준 공개판 v1.3, dev/)
+- v1.9 (2026-12-09, 태그 `dev-p1.3-v1.9`): 미니게임 진행 화면에 사용자 UI 그림을 적용했다. 위쪽 나무 띠에 라운드 리본·산 아이콘, 남은 것, 기회 구슬, 포기 버튼(보통·마우스·누름)을 놓고, 시간 막대는 40% 초과 금색·20~40% 주황·20% 이하 빨강 채움을 남은 비율만큼 보여 준다. 멈출 때 ! 말풍선과 빗자루 안내판을 띄운다. 폭 520px 이하에서는 위쪽 띠를 두 줄로 나눈다. 원본 `art/ui/minigame/`(조사하기 버튼·보상 칸·대상 표시·바깥 액자는 보관만), 변환 `python -I tools/prep-art.py --dev-minigame-ui art`.
 - v1.8 (2026-12-09, 태그 `dev-p1.3-v1.8`): 모험 창에 사용자 UI 그림(나무 액자·지붕 명패·닫기, 양피지, 체력 명패·막대, 등급 버튼 4종×상태, 금색 떠나기 버튼)을 적용했다. 액자와 양피지는 9조각으로 늘리고, 그림 1픽셀 크기 `--p`를 화면에 맞춘다. 폭 520px 이하에서는 등급 버튼을 2×2로 놓는다. 원본 `art/ui/adventure/`(상단 띠·하단 메뉴·손님 현황 그림도 보관, 아직 미사용), 변환 `python -I tools/prep-art.py --dev-adventure-ui art`.
 - v1.7 (2026-12-09, 태그 `dev-p1.3-v1.7`): 숲길 청소의 걷는 장면 배경을 사용자 숲길 그림(낮·밤, 가로 반복)으로 바꿨다. 여관 주인은 제자리에서 걷고 길이 흐르며, 밤 그림은 여관 풍경의 어둠 비율(`DARK`)만큼 겹친다. 원본 `art/minigames/sweep/forest/`. 걷기 그림에서 사람 부분(몸·머리·테두리)을 쓸기 그림의 숯색으로 바꿔 색을 맞췄다. 빗자루 색은 그대로. 원본은 두고 `prep-art.py`가 변환할 때 바꾼다.
 - v1.6 (2026-12-09, 태그 `dev-p1.3-v1.6`): 숲길 청소의 걷는 장면에 빗자루를 든 여관 주인(걷기 12장)과 멈춰서 쓸기 시작 동작(12장, 한 번 재생)을 넣었다. 원본 `art/minigames/sweep/keeper/`.
