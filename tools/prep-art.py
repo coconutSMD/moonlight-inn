@@ -21,6 +21,7 @@
 #        python -I tools/prep-art.py --dev-minigames art  (플레이어 모험 미니게임 그림 갱신)
 #        python -I tools/prep-art.py --dev-adventure-ui art  (모험 창 액자·양피지·체력·등급·시작 버튼 갱신)
 #        python -I tools/prep-art.py --dev-minigame-ui art  (미니게임 중 라운드·기회·시간·포기·안내판 그림 갱신)
+#        python -I tools/prep-art.py --dev-minigame-guide art  (미니게임 첫 플레이 설명서 사진 갱신)
 #        python -I tools/prep-art.py --dev-adventure-popup art  (모험 작은 창 액자·버튼·보상 줄·구분선·아이콘 갱신)
 # 그림을 만든 뒤에는 python tools/prep-assets.py 로 주소 지문과 새 버전 표시를 다시 붙인다.
 # 사용자 그림은 2배 픽셀(2x2)이라 NEAREST 로 절반 크기(세계 좌표 1px)로 줄여 저장한다.
@@ -591,6 +592,24 @@ def prepare_adventure_ui(art, check_only):
     for name, im in parts.items():
         save(half(im), out / f'{name}.webp', exact=True)
 
+def prepare_minigame_guide(art, check_only):
+    """미니게임 첫 플레이 설명서 사진. art/minigames/sweep/guide/ 의 실제 플레이 캡처(2배 화면, 16:10 근처)를
+    가로 864px로 줄여 dev/img/minigames/sweep/guide-1~3.webp 로 만든다. 캡처라 2배 픽셀 검사는 하지 않는다."""
+    base = Path(art) / 'minigames' / 'sweep' / 'guide'
+    files = ['1-stop.png', '2-chance.png', '3-rounds-ladybug.png']
+    shots = []
+    for name in files:
+        with Image.open(base / name) as original:
+            im = original.convert('RGB')
+        if im.width < 864:
+            sys.exit(f'{base / name}은 가로 864px 이상이어야 해요')
+        shots.append(im)
+    if check_only:
+        return
+    for i, im in enumerate(shots, 1):
+        out = im.resize((864, round(im.height * 864 / im.width)), Image.LANCZOS)
+        save(out, Path('dev/img/minigames/sweep') / f'guide-{i}.webp', lossless=False)
+
 def prepare_adventure_popup(art, check_only):
     """모험 작은 창(출발 안내·성공·실패). art/ui/adventure-popup/ (2배 픽셀) → dev/img/adventure/pop-*.webp (절반).
     작은 창에 맞는 것만 쓴다: 늘어나는 나무 창(panel_9slice), 금색·갈색 9조각 버튼 4상태, 보상 줄, 구분선, 성공 종·경험치 책·반짝임.
@@ -877,6 +896,9 @@ def main():
         return
     if '--dev-adventure-ui' in sys.argv:
         prepare_adventure_ui(art, check_only)
+        return
+    if '--dev-minigame-guide' in sys.argv:
+        prepare_minigame_guide(art, check_only)
         return
     if '--dev-adventure-popup' in sys.argv:
         prepare_adventure_popup(art, check_only)
