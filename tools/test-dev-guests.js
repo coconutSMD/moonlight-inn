@@ -3919,23 +3919,23 @@ console.log('첫 만남 때문에 멈춘 자리 비운 시간 이어 계산 검�
 console.log('출석 이벤트(한국 시간 0시·7일 한 바퀴·보상 뽑기·연속 확률·빠진 날·시계 되돌리기·저장 복원) 검사 통과');
 
 {
-  // 여관 주인 성장: Lv 1 체력 10·공격력 3·운 0, 레벨마다 체력 +1~2·공격력 +1, 필요 경험치 20·30·40…
+  // 여관 주인 성장: Lv 1 체력 10·공격력 3·운 0, 레벨마다 체력 +1~2·공격력 +1, 필요 경험치 150·225·300…
   const s = game.start();
   assert.deepEqual({ lv: s.keeper.lv, exp: s.keeper.exp, hpUps: s.keeper.hpUps }, { lv: 1, exp: 0, hpUps: '' });
   assert.equal(s.keeper.since, game.kstDay());
   assert.deepEqual(game.keeperStats(s.keeper), { hp: 10, atk: 3, luck: 0 });
-  assert.deepEqual([1, 2, 3, 9, 11].map(game.keeperNeed), [20, 30, 40, 100, 120]);
+  assert.deepEqual([1, 2, 3, 9, 11].map(game.keeperNeed), [150, 225, 300, 750, 900]);
   const rolls = [0.1, 0.9];
   let i = 0;
-  assert.equal(game.gainKeeperExp(s, 19, () => rolls[i++ % 2]), 0);
-  assert.equal(game.gainKeeperExp(s, 1 + 30 + 5, () => rolls[i++ % 2]), 2);
+  assert.equal(game.gainKeeperExp(s, 149, () => rolls[i++ % 2]), 0);
+  assert.equal(game.gainKeeperExp(s, 1 + 225 + 5, () => rolls[i++ % 2]), 2);
   assert.deepEqual({ lv: s.keeper.lv, exp: s.keeper.exp, hpUps: s.keeper.hpUps }, { lv: 3, exp: 5, hpUps: '12' });
   assert.deepEqual(game.keeperStats(s.keeper), { hp: 13, atk: 5, luck: 0 });
-  // Lv 10까지 누적 540, Lv 12까지 770.
+  // Lv 10까지 누적 4,050, Lv 12까지 5,775.
   const t = game.start();
-  game.gainKeeperExp(t, 539); assert.equal(t.keeper.lv, 9);
+  game.gainKeeperExp(t, 4049); assert.equal(t.keeper.lv, 9);
   game.gainKeeperExp(t, 1); assert.equal(t.keeper.lv, 10);
-  game.gainKeeperExp(t, 230); assert.deepEqual([t.keeper.lv, t.keeper.exp, t.keeper.hpUps.length], [12, 0, 11]);
+  game.gainKeeperExp(t, 1725); assert.deepEqual([t.keeper.lv, t.keeper.exp, t.keeper.hpUps.length], [12, 0, 11]);
   const st = game.keeperStats(t.keeper);
   assert.equal(st.atk, 14); assert.ok(st.hp >= 21 && st.hp <= 32); assert.equal(st.luck, 0);
   // 저장 복원: 망가진 값은 고치고, 이 기능 전의 저장은 첫 출석일(없으면 오늘)을 개업일로 삼는다.
@@ -3946,7 +3946,11 @@ console.log('출석 이벤트(한국 시간 0시·7일 한 바퀴·보상 뽑기
   const old = game.load(JSON.stringify(saved));
   assert.deepEqual({ lv: old.keeper.lv, exp: old.keeper.exp }, { lv: 1, exp: 0 });
   assert.equal(game.keeperOpenDays(old), 5);
-  assert.deepEqual(game.keeperFrom({ lv: 4, exp: 999, hpUps: 'x2' }), game.keeperFrom({ lv: 4, exp: 49, hpUps: '212' }));
+  assert.deepEqual(game.keeperFrom({ lv: 4, exp: 9999, hpUps: 'x2', expScale: 2 }), game.keeperFrom({ lv: 4, exp: 374, hpUps: '212', expScale: 2 }));
+  // 옛 눈금(필요 경험치 20, 30…)의 저장: 경험치를 7.5배로 옮긴다. 50/70 → 375/450.
+  assert.deepEqual([game.keeperFrom({ lv: 6, exp: 50 }).exp, game.keeperNeed(6)], [375, 525]);
+  assert.equal(game.keeperFrom({ lv: 6, exp: 375, expScale: 2 }).exp, 375);
+  assert.equal(game.keeperFrom({ lv: 6, exp: 69 }).exp, 517);
   const top = game.keeperFrom({ lv: game.KEEPER_MAX_LEVEL });
   const maxed = { keeper: top };
   assert.equal(game.gainKeeperExp(maxed, 1000), 0); assert.equal(top.exp, 0);
@@ -3968,7 +3972,7 @@ console.log('여관 주인 레벨·경험치·스탯·개업 일수·저장 복�
   s.keeper.hp -= 3; s.t += game.KEEPER_HP_REGEN_MS - 1; game.regenKeeperHp(s);
   assert.equal(s.keeper.hp, 7);
   // 레벨이 오르면 늘어난 최대 체력만큼 지금 체력도 오른다.
-  game.gainKeeperExp(s, 20, () => 0.9);
+  game.gainKeeperExp(s, 150, () => 0.9);
   assert.deepEqual([s.keeper.hp, game.keeperStats(s.keeper).hp], [9, 12]);
   // 앱을 닫은 동안: advance는 최대 8시간까지만 게임 시간을 흘린다.
   const o = game.start();
@@ -3994,7 +3998,7 @@ const pg = new Function('Math', logic + `
   s.inn = 3;
   assert.equal(pg.playerAdventureOpen(s), true);
   assert.deepEqual(pg.PLAYER_ADVENTURE_GRADES.map(g => pg.PLAYER_ADVENTURE_COST[g]), [3, 5, 7, 9]);
-  assert.deepEqual(pg.PLAYER_ADVENTURE_GRADES.map(g => pg.PLAYER_ADVENTURE_EXP[g]), [20, 30, 40, 50]);
+  assert.deepEqual(pg.PLAYER_ADVENTURE_GRADES.map(g => pg.PLAYER_ADVENTURE_EXP[g]), [150, 200, 250, 300]);
   for (const g of pg.PLAYER_ADVENTURE_GRADES) {
     assert.ok(pg.playerAdventurePlaces(g).length >= 4, g);
     for (const m of pg.MINIGAMES) assert.ok(m.levels[g], m.id + ' ' + g);
@@ -4018,7 +4022,7 @@ const pg = new Function('Math', logic + `
     const r = { grade: '고급', gameId: 'sweep', placeId: 'fill-road-holes', placeName: '길 구멍 메우기' };
     const before = { ...s.guestWorld.items }, goldBefore = s.gold, expBefore = s.keeper.exp + pg.keeperNeed(s.keeper.lv) * 0;
     const reward = pg.finishPlayerAdventure(s, r, true);
-    assert.equal(reward.exp, 50);
+    assert.equal(reward.exp, 300);
     assert.ok(reward.items.length >= 1);
     for (const it of reward.items) {
       assert.ok(Number.isSafeInteger(it.amount) && it.amount > 0, JSON.stringify(it));
