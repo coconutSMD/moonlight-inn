@@ -576,6 +576,9 @@ def prepare_adventure_ui(art, check_only):
         'stamina-fill': load('adventure/stamina_fill.png', (416, 16)),
         'stamina-icon': load('icons/stamina.png', (28, 38)),
         'stamina-icon-off': load('icons/stamina_disabled.png', (28, 38)),
+        # 체력 하트(모험 창 체력 아이콘). 묶음에 없어 따로 그린 14×13 픽셀 하트.
+        'heart-icon': load('heart_icon.png', (28, 26)),
+        'heart-icon-off': load('heart_icon_off.png', (28, 26)),
     }
     for state in ('normal', 'hover', 'pressed', 'disabled'):
         parts[f'start-{state}'] = load(f'adventure/start_{state}.png', (656, 80))

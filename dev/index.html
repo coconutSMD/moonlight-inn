@@ -13,9 +13,9 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
 <!-- The first screen uses these three fonts; start them with the page instead of after the styles. -->
-<link rel="preload" href="fonts/Paperlogy-4Regular.woff2?h=1b8c7b2a" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="fonts/Paperlogy-5Medium.woff2?h=473e14ad" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="fonts/heading.woff2?h=d3a494a0" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/Paperlogy-4Regular.woff2?h=411b1b96" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/Paperlogy-5Medium.woff2?h=3f7b8c86" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/heading.woff2?h=f61a00b3" as="font" type="font/woff2" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Jua&display=swap" rel="stylesheet">
@@ -111,11 +111,11 @@ textarea{
 #world .grass{background-position:0 0}
 #world .grass.gust{animation:gust 2.4s steps(24,jump-none) 1}
 @keyframes gust{from{background-position-y:0}to{background-position-y:var(--gend)}}
-@font-face{font-family:SignHeading;src:url(fonts/heading.woff2?h=d3a494a0) format('woff2');font-display:swap}
-@font-face{font-family:SignCountdown;src:url(fonts/countdown.woff2?h=43f36443) format('woff2');font-display:swap}
-@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-3Light.woff2?h=a8073cb0) format('woff2');font-weight:300;font-display:swap}
-@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-4Regular.woff2?h=1b8c7b2a) format('woff2');font-weight:400;font-display:swap}
-@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-5Medium.woff2?h=473e14ad) format('woff2');font-weight:500;font-display:swap}
+@font-face{font-family:SignHeading;src:url(fonts/heading.woff2?h=f61a00b3) format('woff2');font-display:swap}
+@font-face{font-family:SignCountdown;src:url(fonts/countdown.woff2?h=4ca2cb5c) format('woff2');font-display:swap}
+@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-3Light.woff2?h=3d24efb4) format('woff2');font-weight:300;font-display:swap}
+@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-4Regular.woff2?h=411b1b96) format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-5Medium.woff2?h=3f7b8c86) format('woff2');font-weight:500;font-display:swap}
 .build-sign{
   position:absolute;left:618px;top:607px;transform:translate(-50%,-100%);width:9.5em;aspect-ratio:264/167;
   background:url(img/build-sign.webp?h=6266943f) center/contain no-repeat;image-rendering:pixelated;pointer-events:none;
@@ -1394,7 +1394,7 @@ body.page #view.reading{
 .adv-hp{display:flex;align-items:center;gap:calc(var(--p)*6);min-height:max(40px,calc(var(--p)*40));margin:0;color:#f8e3b4;
   font:700 max(15px,calc(var(--p)*16))/1.2 Paperlogy,sans-serif;image-rendering:pixelated;
   border-style:solid;border-color:transparent;border-width:calc(var(--p)*10) calc(var(--p)*17);border-image:url(img/adventure/stamina-panel.webp?h=535df8be) 10 17 fill stretch;padding:0}
-.adv-hp::before{content:'';flex:none;width:calc(var(--p)*14);height:calc(var(--p)*19);background:url(img/adventure/stamina-icon.webp?h=71ff371d) center/100% 100%;image-rendering:pixelated}
+.adv-hp::before{content:'';flex:none;width:calc(var(--p)*14);height:calc(var(--p)*13);background:url(img/adventure/heart-icon.webp?h=76fd7ec4) center/100% 100%;image-rendering:pixelated}
 .adv-hp-label{flex:none;text-shadow:0 1px #2a170c}
 .adv-hp-bar{position:relative;flex:1;min-width:0;height:max(12px,calc(var(--p)*15));image-rendering:pixelated;
   border-style:solid;border-color:transparent;border-width:calc(var(--p)*4) calc(var(--p)*6);border-image:url(img/adventure/stamina-track.webp?h=f9f0223b) 4 6 fill stretch}
@@ -1425,11 +1425,11 @@ body.page #view.reading{
   border-style:solid;border-color:transparent;border-width:calc(var(--p)*10) calc(var(--p)*30);border-image:url(img/adventure/start-normal.webp?h=8cf38a14) 10 30 fill stretch;
   image-rendering:pixelated;color:#4e2f14;font:700 max(16px,calc(var(--p)*19))/1.2 Paperlogy,sans-serif;text-shadow:0 1px #f8dc9a;filter:none
 }
-.adv .adv-go::before{content:'';flex:none;width:calc(var(--p)*12);height:calc(var(--p)*16);background:url(img/adventure/stamina-icon.webp?h=71ff371d) center/100% 100%;image-rendering:pixelated}
+.adv .adv-go::before{content:'';flex:none;width:calc(var(--p)*13);height:calc(var(--p)*12);background:url(img/adventure/heart-icon.webp?h=76fd7ec4) center/100% 100%;image-rendering:pixelated}
 @media(hover:hover){.adv .adv-go:not(:disabled):hover,.adv .adv-actions .register-button.primary:hover{border-image-source:url(img/adventure/start-hover.webp?h=1dd9061a);filter:none}}
 .adv .adv-go:not(:disabled):active,.adv .adv-actions .register-button.primary:active{border-image-source:url(img/adventure/start-pressed.webp?h=f02911f3);box-shadow:none}
 .adv .adv-go:disabled{border-image-source:url(img/adventure/start-disabled.webp?h=fac426a2);color:#9a7d5e;text-shadow:none;cursor:default}
-.adv .adv-go:disabled::before{background-image:url(img/adventure/stamina-icon-off.webp?h=7bc185c3)}
+.adv .adv-go:disabled::before{background-image:url(img/adventure/heart-icon-off.webp?h=f68ca93b)}
 .adv-note{margin:0;font:400 14px/1.5 Paperlogy,sans-serif;color:#6d5a43;text-align:center;word-break:keep-all}
 .adv-card h3{margin:0;text-align:center;font:500 clamp(24px,5vw,32px)/1.2 Paperlogy,sans-serif;color:#3f2814}
 .adv-card dl{margin:0;display:grid;gap:0}
@@ -1445,9 +1445,27 @@ body.page #view.reading{
 .adv-brief dl{width:min(100%,360px);justify-self:center;margin:0 auto}
 .adv .adv-actions .adv-start{flex:1;max-width:calc(var(--p)*420);min-width:min(100%,190px)}
 .adv-cost{display:inline-flex;align-items:center;gap:calc(var(--p)*2);margin-left:calc(var(--p)*10);padding:0 calc(var(--p)*6);font-size:.85em;color:#5a3618}
-.adv-cost::before{content:'';width:calc(var(--p)*11);height:calc(var(--p)*15);background:url(img/adventure/stamina-icon.webp?h=71ff371d) center/100% 100%;image-rendering:pixelated}
+.adv-cost::before{content:'';width:calc(var(--p)*13);height:calc(var(--p)*12);background:url(img/adventure/heart-icon.webp?h=76fd7ec4) center/100% 100%;image-rendering:pixelated}
 .adv .adv-actions .adv-start:disabled{border-image-source:url(img/adventure/start-disabled.webp?h=fac426a2);color:#7d6a52;cursor:default}
 .adv-result-ok{color:#4d6a1f}.adv-result-fail{color:#8b2f22}
+.adv-heart{display:inline-block;width:calc(var(--p)*12);height:calc(var(--p)*11);margin-right:calc(var(--p)*3);vertical-align:-.05em;background:url(img/adventure/heart-icon.webp?h=76fd7ec4) center/100% 100%;image-rendering:pixelated}
+/* 작은 창: 등급 선택이나 놀이 화면 위에 띄운다(출발 안내, 성공·실패). 모험 창과 같은 나무 액자를 얇게 두른다. */
+.adv-pop-back{position:absolute;inset:0;z-index:5;display:grid;place-items:center;padding:12px;background:#2a170c80;animation:adv-pop-in .15s ease-out}
+.adv-pop{width:min(100%,440px);min-width:0;box-sizing:border-box;display:grid;gap:10px;justify-items:center;padding:8px 10px 12px;text-align:center;color:#4b2e18;
+  background:linear-gradient(#f6e2b6,#ecd3a0) padding-box;border-style:solid;border-color:transparent;border-width:calc(var(--p)*20);
+  border-image:url(img/adventure/frame.webp?h=4b71f0a9) 36 35 35 stretch;image-rendering:pixelated;filter:drop-shadow(0 6px 8px #0008)}
+.adv .adv-pop .adv-actions button{white-space:nowrap}
+.adv-pop h3{margin:0;font:700 max(20px,calc(var(--p)*22))/1.2 Paperlogy,sans-serif;color:#3f2814}
+.adv-pop-exp{margin:0;font:500 15px/1.4 Paperlogy,sans-serif;color:#6d4c2e}.adv-pop-exp b{color:#3f2814}
+.adv-pop .adv-brief-label{margin:0}
+.adv-pop ul.adv-brief-loot,.adv-pop ul.adv-loot{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
+.adv-pop .adv-loot li{display:block;padding:5px 10px;background:#fff8e6b3;border:1px solid #c8a87899;font-size:15px;line-height:1.4}
+.adv-pop .adv-actions{width:100%;gap:8px}
+.adv .adv-pop .adv-actions button{min-width:min(100%,96px);flex:1 1 auto}
+.adv .adv-pop .adv-actions .adv-start{flex:1.6 1 auto}
+@media(max-width:520px){.adv-pop{border-width:calc(var(--p)*14);padding:6px 6px 10px}}
+@keyframes adv-pop-in{from{opacity:0}}
+@media(prefers-reduced-motion:reduce){.adv-pop-back{animation:none}}
 .adv-loot{list-style:none;margin:0;padding:0 !important;display:grid;gap:6px}
 .adv-loot li{display:flex;justify-content:space-between;padding:6px 10px;background:#fff8e6;border:1px solid #c8a878}
 /* 놀이 화면 */
@@ -2720,8 +2738,12 @@ function recipeBookChoices(s,book){
 const DEV_NEWS=[
   {v:'1.10',id:'dev-p1.3-v1.10',date:'2026.12.09',time:'23:30',sections:[
     {title:'모험 출발 안내',notes:[
-      '모험 떠나기를 누르면 그 등급의 성공 경험치와 얻을 수 있는 보상이 나옵니다. 미니게임은 미리 알려 주지 않습니다.',
-      '시작하기 옆에 쓸 체력이 나오고, 체력은 시작하기를 누를 때 씁니다. 뒤로를 누르면 등급 선택으로 돌아갑니다.']},
+      '모험 떠나기를 누르면 작은 창에 그 등급의 성공 경험치와 얻을 수 있는 보상이 나옵니다. 미니게임은 미리 알려 주지 않습니다.',
+      '시작하기 옆에 쓸 체력이 나오고, 체력은 시작하기를 누를 때 씁니다. 뒤로를 누르면 등급 선택으로 돌아갑니다.',
+      '체력 아이콘이 하트가 되었습니다.']},
+    {title:'모험 결과',notes:[
+      '성공·실패는 놀이 화면 위 작은 창으로 알려 줍니다.',
+      '다시하기는 같은 등급으로 바로 다시 시작하고, 떠나기는 등급 선택으로 돌아갑니다.']},
     {title:'화면 깜빡임',notes:[
       '모험 창의 버튼을 누르거나 등급을 바꿀 때 테두리가 사라지거나 깜빡이던 문제를 고쳤습니다.',
       '체력·시간 막대의 무늬가 흔들려 보이던 문제를 고쳤습니다.']}]},
@@ -5545,7 +5567,7 @@ const WORLD={"phases":{"dawn":{"bg":"img/sky/dawn/bg.webp?h=bd87ecd8","top":"#10
 // ===== ASSET HASH START =====
 // tools/prep-assets.py 가 만든 값. 손으로 고치지 말고 도구를 다시 돌린다.
 const ASSET_HASH={"img/items/bat-wing.webp":"ee4920fd","img/items/bone.webp":"229e396b","img/items/borders/border-hero.webp":"3420e809","img/items/borders/border-high.webp":"4a7086e0","img/items/borders/border-legend.webp":"a8837052","img/items/borders/border-legendary.webp":"ea04d188","img/items/borders/border-rare.webp":"b83136f1","img/items/borders/border-uncommon.webp":"2fc9b550","img/items/borders/border-unique.webp":"4ed4fb85","img/items/broken-arrow.webp":"c4513f2e","img/items/gravel.webp":"be6cafaa","img/items/leaf.webp":"2dc55012","img/items/leather.webp":"83e3d5c2","img/items/pebble.webp":"bb421cfb","img/items/rope.webp":"d5efab0c","img/items/slime-jelly.webp":"b143caac","img/items/spider-silk.webp":"05276df5","img/items/twig.webp":"90b243ce","img/items/wild-mushroom.webp":"adb7aefd","img/items/wolf-tooth.webp":"ab453918","img/items/worn-glove.webp":"1db7593b","img/guestbook/catalog/anonymous-guest.webp":"5697e2fe","img/guestbook/catalog/bag.webp":"5ce37547","img/guestbook/catalog/chest.webp":"82af622d","img/guestbook/catalog/mushroom-soup.webp":"9d455d96","img/guestbook/catalog/oakleaf-potion.webp":"5baa3213","img/guestbook/catalog/wooden-cookbook.webp":"bd7a9b3b","img/tutorial/bag-items.webp":"c3bcd972","img/tutorial/bathing.webp":"cdc91759","img/tutorial/guest-cards.webp":"0db8839f","img/tutorial/item-sale.webp":"d454b4b7","img/tutorial/merchant-level.webp":"3f2b55f7","img/tutorial/merchant-loot.webp":"37206ff0","img/tutorial/merchant-shelf.webp":"fdba49d0","img/tutorial/merchant-visit.webp":"119f0df1","img/tutorial/return-gift.webp":"7e9337f1","img/tutorial/spring-hours.webp":"d473d2b6","img/tutorial/walking.webp":"78d61a86","img/restaurant/order-tickets/chill.webp":"48a30df4","img/restaurant/order-tickets/coin.webp":"ba502254","img/restaurant/order-tickets/cookbook.webp":"cf108762","img/restaurant/order-tickets/crate.webp":"3e7a6121","img/restaurant/order-tickets/flip.webp":"afcb85ec","img/restaurant/order-tickets/frame.webp":"18f30c34","img/restaurant/order-tickets/header.webp":"9d32e7ee","img/restaurant/order-tickets/lock.webp":"1ac7faff","img/restaurant/order-tickets/mushroom-pudding.webp":"8dca65e5","img/restaurant/order-tickets/panel-wood.webp":"67f85474","img/restaurant/order-tickets/restaurant-lv1.webp":"def92d42","img/restaurant/order-tickets/restaurant-lv2-preview.webp":"98a3a91c","img/restaurant/order-tickets/shelf-frame.webp":"815c8ce7","img/restaurant/order-tickets/shelf-plate.webp":"b5f3e466","img/restaurant/order-tickets/shelf-wood.webp":"819897cb","img/restaurant/order-tickets/slime-pudding.webp":"bc7a50eb","img/restaurant/order-tickets/stir.webp":"98c30fe7","img/restaurant/order-tickets/upgrade.webp":"297a80b2","audio/inn-theme-2.mp3":"3c5fddea","audio/inn-theme-3.mp3":"2f6fef2f","audio/inn-theme-4.mp3":"e2fbff2a","audio/inn-theme-5.mp3":"8a6a6a20","audio/inn-theme.mp3":"ff016350"};
-const BUILD='54262454bc96';
+const BUILD='aab62a04d584';
 // ===== ASSET HASH END =====
 // Every picture and font address carries a fingerprint of the file, so a changed file is fetched
 // at once and an unchanged one stays cached. Addresses written in this file are stamped by the tool;
@@ -8148,8 +8170,8 @@ function advSelect(){
   const cost=PLAYER_ADVENTURE_COST[advGrade],short=state.keeper.hp<cost;
   return '<div class="adv-select"><p class="adv-hp" data-adv-hp role="img" aria-label="체力 '+state.keeper.hp+' / '+keeperStats(state.keeper).hp+'">'+advHpText()+'</p>'
     +'<div class="adv-grades" role="radiogroup" aria-label="모험 등급">'
-    +PLAYER_ADVENTURE_GRADES.map(g=>'<button type="button" role="radio" class="adv-grade" data-act="adv-grade" data-id="'+g+'" data-grade="'+g+'" aria-checked="'+(g===advGrade)+'">'
-      +'<span class="adv-grade-name">'+g+'</span><small>체력 '+PLAYER_ADVENTURE_COST[g]+'</small></button>').join('')+'</div>'
+    +PLAYER_ADVENTURE_GRADES.map(g=>'<button type="button" role="radio" class="adv-grade" data-act="adv-grade" data-id="'+g+'" data-grade="'+g+'" aria-label="'+g+', 체력 '+PLAYER_ADVENTURE_COST[g]+'" aria-checked="'+(g===advGrade)+'">'
+      +'<span class="adv-grade-name">'+g+'</span><small><i class="adv-heart" aria-hidden="true"></i>'+PLAYER_ADVENTURE_COST[g]+'</small></button>').join('')+'</div>'
     +'<button type="button" class="register-button primary adv-go" data-act="adv-go"'+(short?' disabled':'')+'>'+(short?'체력이 모자라요':'모험 떠나기')+'</button></div>';
 }
 // 모험 창과 미니게임 그림은 누름·선택·시간 경고·멈춤처럼 상태가 바뀔 때 처음 쓰인다.
@@ -8190,23 +8212,32 @@ function syncAdventure(){
 }
 // 출발 전 안내: 그 등급의 성공 경험치와 나올 수 있는 보상만 보여 준다(미니게임은 미리 알려 주지 않는다).
 // 체력은 ‘시작하기’를 누를 때 쓴다. ‘뒤로’를 누르면 등급 선택으로 돌아간다.
-function advBriefing(){
-  const g=advGrade,cost=PLAYER_ADVENTURE_COST[g],short=state.keeper.hp<cost;
-  return '<div class="adv-card adv-brief"><h3>'+g+' 모험</h3>'
-    +'<dl><div><dt>성공 경험치</dt><dd>+'+PLAYER_ADVENTURE_EXP[g]+'</dd></div></dl>'
-    +'<p class="adv-brief-label">얻을 수 있는 보상</p><ul class="adv-brief-loot">'
-    +playerAdventureLoot(g).map(it=>'<li>'+rewardLabel(it.id==='gold'?'골드':itemName(it.id,it.name),it.id,it.grade||'')+'</li>').join('')+'</ul>'
-    +'<div class="adv-actions"><button type="button" class="register-button adv-back" data-act="adv-back">뒤로</button>'
-    +'<button type="button" class="register-button primary adv-start" data-act="adv-play" aria-label="시작하기, 체력 '+cost+' 사용"'+(short?' disabled':'')+'>'
-    +'시작하기<span class="adv-cost" aria-hidden="true">'+cost+'</span></button></div></div>';
+// 쓸 체력을 붙인 금색 버튼(시작하기·다시하기). 체력이 모자라면 잠긴다.
+function advStartButton(act,label){
+  const cost=PLAYER_ADVENTURE_COST[advGrade],short=state.keeper.hp<cost;
+  return '<button type="button" class="register-button primary adv-start" data-act="'+act+'" aria-label="'+label+', 체력 '+cost+' 사용"'+(short?' disabled':'')+'>'
+    +label+'<span class="adv-cost" aria-hidden="true">'+cost+'</span></button>';
 }
+// 모험 창 안에 작은 창을 띄운다. 아래 화면(등급 선택·놀이)은 그대로 두고 어둡게 가린다.
+function advPopup(html,label){
+  const body=advBody();if(!body)return;
+  body.querySelector('.adv-pop-back')?.remove();
+  body.scrollTop=0;
+  body.insertAdjacentHTML('beforeend','<div class="adv-pop-back"><div class="adv-pop" role="dialog" aria-modal="true" aria-label="'+esc(label)+'">'+html+'</div></div>');
+  (body.querySelector('.adv-pop .adv-start:not(:disabled)')||body.querySelector('.adv-pop button')).focus({preventScroll:true});
+}
+function closeAdvPopup(){advBody()?.querySelector('.adv-pop-back')?.remove();}
 function departAdventure(){
   if(!ownsSession||!advBody())return;
   tick();
   if(state.keeper.hp<PLAYER_ADVENTURE_COST[advGrade]){syncAdventure();return;}
-  advBody().innerHTML=advBriefing();
-  $('#layer [data-act="adv-play"]').focus({preventScroll:true});
+  const g=advGrade;
+  advPopup('<h3>'+g+' 모험</h3><p class="adv-pop-exp">성공 경험치 <b>+'+PLAYER_ADVENTURE_EXP[g]+'</b></p>'
+    +'<p class="adv-brief-label">얻을 수 있는 보상</p><ul class="adv-brief-loot">'
+    +playerAdventureLoot(g).map(it=>'<li>'+rewardLabel(it.id==='gold'?'골드':itemName(it.id,it.name),it.id,it.grade||'')+'</li>').join('')+'</ul>'
+    +'<div class="adv-actions"><button type="button" class="register-button adv-back" data-act="adv-back">뒤로</button>'+advStartButton('adv-play','시작하기')+'</div>',g+' 모험 안내');
 }
+// 성공·실패 모두 놀이 화면 위 작은 창으로 알린다. ‘다시하기’는 같은 등급으로 바로 다시 시작하고(체력을 다시 쓴다), ‘떠나기’는 등급 선택으로 돌아간다.
 function finishAdventure(success){
   const run=advRun;advRun=null;
   if(advGame){advGame.stop();advGame=null;}
@@ -8214,19 +8245,15 @@ function finishAdventure(success){
   tick();
   const reward=finishPlayerAdventure(state,run,success);
   save(lastTick);updateDyn();
-  const body=advBody();if(!body)return;
-  $('#layer [data-adventure]').removeAttribute('data-adventure-playing');
-  $('#layer .inn-close').hidden=false;
-  let html='<div class="adv-card"><h3 class="'+(success?'adv-result-ok':'adv-result-fail')+'">'+(success?'모험 성공!':'모험 실패')+'</h3>';
+  if(!advBody())return;
+  let html='<h3 class="'+(success?'adv-result-ok':'adv-result-fail')+'">'+(success?'모험 성공!':'모험 실패')+'</h3>';
   if(reward){
-    html+='<ul class="adv-loot">'+reward.items.map(it=>'<li><span>'+esc(it.name)+'</span><b>'+(it.id==='gold'?it.amount.toLocaleString('ko-KR')+'골드':it.amount+'개')+'</b></li>').join('')
-      +'<li><span>여관 주인 경험치</span><b>+'+reward.exp+'</b></li></ul>'
+    html+='<ul class="adv-loot">'+reward.items.map(it=>'<li>'+rewardLabel((it.id==='gold'?'골드 ':it.name+' ')+(it.id==='gold'?it.amount.toLocaleString('ko-KR'):'×'+it.amount),it.id,it.grade||'')+'</li>').join('')
+      +'<li>경험치 +'+reward.exp+'</li></ul>'
       +(reward.ups?'<p class="adv-note">레벨이 올랐어요! Lv. '+state.keeper.lv+'</p>':'');
   }else html+='<p class="adv-note">이번에는 보상을 받지 못했어요.</p>';
-  html+='<div class="adv-actions"><button type="button" class="register-button" data-act="close">닫기</button>'
-    +'<button type="button" class="register-button primary" data-act="adv-again">다시 떠나기</button></div></div>';
-  body.innerHTML=html;
-  body.querySelector('[data-act="adv-again"]').focus({preventScroll:true});
+  html+='<div class="adv-actions">'+advStartButton('adv-retry','다시하기')+'<button type="button" class="register-button adv-back" data-act="adv-leave">떠나기</button></div>';
+  advPopup(html,success?'모험 성공':'모험 실패');
 }
 // 숲길 청소. 시간은 화면이 보일 때만 흐른다(한 프레임 최대 0.1초).
 function playSweep(run){
@@ -9029,7 +9056,9 @@ document.addEventListener('click',function(e){
      break;
    case 'adv-go':departAdventure();break;
    case 'adv-play':startAdventureGame();break;
-   case 'adv-back':showAdventureSelect();break;
+   case 'adv-back':closeAdvPopup();$('#layer .adv-go')?.focus({preventScroll:true});break;
+   case 'adv-retry':startAdventureGame();break;
+   case 'adv-leave':showAdventureSelect();break;
    case 'adv-quit':if(advRun)finishAdventure(false);break;
    case 'adv-again':showAdventureSelect();break;
    case 'attendance':
