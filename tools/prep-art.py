@@ -548,6 +548,15 @@ def prepare_minigames(art, check_only):
     if not check_only:
         save(half(sheet), Path('dev/img/minigames/sweep') / 'ladybug-walk-right.webp', exact=True)
     prepare_sweep_keeper(base / 'keeper', check_only)
+    # 걷는 숲길: 낮·밤 2560×1600 2배 픽셀, 가로로 이어 붙는 그림 → 절반(1280×800).
+    for name in ('day', 'night'):
+        source = base / 'forest' / f'forest_{name}.png'
+        with Image.open(source) as original:
+            forest = original.convert('RGB')
+        if forest.size != (2560, 1600) or not is_2x(forest):
+            sys.exit(f'{source}은 2560×1600px 2배 픽셀 그림이어야 해요')
+        if not check_only:
+            save(half(forest), Path('dev/img/minigames/sweep') / f'forest-{name}.webp')
     # 치울 물건(쓰레기·흙먼지·돌·잎사귀)과 치우면 안 되는 새싹: 정사각형 투명 PNG → 128×128.
     for name in ('trash', 'dust', 'rock', 'leaf', 'sprout'):
         source = base / 'objects' / f'{name}.png'

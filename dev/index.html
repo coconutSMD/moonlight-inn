@@ -13,9 +13,9 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
 <!-- The first screen uses these three fonts; start them with the page instead of after the styles. -->
-<link rel="preload" href="fonts/Paperlogy-4Regular.woff2?h=1cc27850" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="fonts/Paperlogy-5Medium.woff2?h=0d788a6c" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="fonts/heading.woff2?h=51d4e6aa" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/Paperlogy-4Regular.woff2?h=8aced9d8" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/Paperlogy-5Medium.woff2?h=bde81838" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/heading.woff2?h=eeb9172f" as="font" type="font/woff2" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Jua&display=swap" rel="stylesheet">
@@ -111,11 +111,11 @@ textarea{
 #world .grass{background-position:0 0}
 #world .grass.gust{animation:gust 2.4s steps(24,jump-none) 1}
 @keyframes gust{from{background-position-y:0}to{background-position-y:var(--gend)}}
-@font-face{font-family:SignHeading;src:url(fonts/heading.woff2?h=51d4e6aa) format('woff2');font-display:swap}
-@font-face{font-family:SignCountdown;src:url(fonts/countdown.woff2?h=26c7d3f9) format('woff2');font-display:swap}
-@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-3Light.woff2?h=624b15fd) format('woff2');font-weight:300;font-display:swap}
-@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-4Regular.woff2?h=1cc27850) format('woff2');font-weight:400;font-display:swap}
-@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-5Medium.woff2?h=0d788a6c) format('woff2');font-weight:500;font-display:swap}
+@font-face{font-family:SignHeading;src:url(fonts/heading.woff2?h=eeb9172f) format('woff2');font-display:swap}
+@font-face{font-family:SignCountdown;src:url(fonts/countdown.woff2?h=d1e0a417) format('woff2');font-display:swap}
+@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-3Light.woff2?h=5b59226f) format('woff2');font-weight:300;font-display:swap}
+@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-4Regular.woff2?h=8aced9d8) format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-5Medium.woff2?h=bde81838) format('woff2');font-weight:500;font-display:swap}
 .build-sign{
   position:absolute;left:618px;top:607px;transform:translate(-50%,-100%);width:9.5em;aspect-ratio:264/167;
   background:url(img/build-sign.webp?h=6266943f) center/contain no-repeat;image-rendering:pixelated;pointer-events:none;
@@ -1411,10 +1411,13 @@ body.page #view.reading{
 .adv-timer i{display:block;height:100%;width:100%;background:#e2b968;transform-origin:0 50%}
 .adv-timer.low i{background:#d96b4a}
 .adv-field{position:relative;flex:1;min-height:200px;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
-/* 임시 그림: 걷는 길 */
-.adv-field.walk{background:linear-gradient(#bfe0ef 0 38%,#6e9b46 38% 46%,#a47b4c 46% 78%,#6e9b46 78%)}
+/* 걷는 숲길: 가로로 이어 붙는 낮·밤 그림. 여관 주인은 제자리에서 걷고 길이 왼쪽으로 흐른다(--scroll).
+   밤 그림은 여관 풍경과 같은 어둠 비율(--moonlight)만큼 겹친다. */
+.adv-field.walk{image-rendering:pixelated;background:#5f7a35 url(img/minigames/sweep/forest-day.webp?h=98cfc415) var(--scroll,0px) 50%/auto 100% repeat-x}
+.adv-field.walk::before{content:'';position:absolute;inset:0;opacity:var(--moonlight,0);pointer-events:none;
+  background:url(img/minigames/sweep/forest-night.webp?h=7a96c61c) var(--scroll,0px) 50%/auto 100% repeat-x}
 /* 빗자루를 든 여관 주인: 128×128 칸 12장을 가로로 이은 시트. 칸 안에서 발바닥은 아래에서 1/16 위(y=120). */
-.adv-walker{position:absolute;left:0;bottom:24%;width:min(144px,46%);aspect-ratio:1;pointer-events:none;image-rendering:pixelated;
+.adv-walker{position:absolute;left:0;bottom:27%;filter:var(--guest-light,none);width:min(144px,46%);aspect-ratio:1;pointer-events:none;image-rendering:pixelated;
   background:url(img/minigames/sweep/keeper-broom-walk.webp?h=9e6e7524) 0 0/1200% 100% no-repeat;animation:adv-walk 1s steps(12) infinite}
 @keyframes adv-walk{to{background-position-x:109.0909%}}
 /* 멈춰서 쓸기 시작: 12장을 초당 12장으로 한 번 재생하고 마지막 장에서 멈춘다. */
@@ -2639,6 +2642,8 @@ function recipeBookChoices(s,book){
 const DEV_NEWS=[
   {v:'1.7',id:'dev-p1.3-v1.7',date:'2026.12.09',time:'20:30',sections:[
     {title:'숲길 청소',notes:[
+      '걷는 길이 숲길 그림으로 바뀌었습니다. 여관 주인이 걷는 동안 길이 흘러가고, 멈추면 함께 멈춥니다.',
+      '밤에는 숲길도 밤 풍경이 됩니다.',
       '걸을 때와 멈췄을 때 여관 주인의 색이 같아졌습니다.']}]},
   {v:'1.6',id:'dev-p1.3-v1.6',date:'2026.12.09',time:'19:50',sections:[
     {title:'숲길 청소',notes:[
@@ -5440,7 +5445,7 @@ const WORLD={"phases":{"dawn":{"bg":"img/sky/dawn/bg.webp?h=bd87ecd8","top":"#10
 // ===== ASSET HASH START =====
 // tools/prep-assets.py 가 만든 값. 손으로 고치지 말고 도구를 다시 돌린다.
 const ASSET_HASH={"img/items/bat-wing.webp":"ee4920fd","img/items/bone.webp":"229e396b","img/items/borders/border-hero.webp":"3420e809","img/items/borders/border-high.webp":"4a7086e0","img/items/borders/border-legend.webp":"a8837052","img/items/borders/border-legendary.webp":"ea04d188","img/items/borders/border-rare.webp":"b83136f1","img/items/borders/border-uncommon.webp":"2fc9b550","img/items/borders/border-unique.webp":"4ed4fb85","img/items/broken-arrow.webp":"c4513f2e","img/items/gravel.webp":"be6cafaa","img/items/leaf.webp":"2dc55012","img/items/leather.webp":"83e3d5c2","img/items/pebble.webp":"bb421cfb","img/items/rope.webp":"d5efab0c","img/items/slime-jelly.webp":"b143caac","img/items/spider-silk.webp":"05276df5","img/items/twig.webp":"90b243ce","img/items/wild-mushroom.webp":"adb7aefd","img/items/wolf-tooth.webp":"ab453918","img/items/worn-glove.webp":"1db7593b","img/guestbook/catalog/anonymous-guest.webp":"5697e2fe","img/guestbook/catalog/bag.webp":"5ce37547","img/guestbook/catalog/chest.webp":"82af622d","img/guestbook/catalog/mushroom-soup.webp":"9d455d96","img/guestbook/catalog/oakleaf-potion.webp":"5baa3213","img/guestbook/catalog/wooden-cookbook.webp":"bd7a9b3b","img/tutorial/bag-items.webp":"c3bcd972","img/tutorial/bathing.webp":"cdc91759","img/tutorial/guest-cards.webp":"0db8839f","img/tutorial/item-sale.webp":"d454b4b7","img/tutorial/merchant-level.webp":"3f2b55f7","img/tutorial/merchant-loot.webp":"37206ff0","img/tutorial/merchant-shelf.webp":"fdba49d0","img/tutorial/merchant-visit.webp":"119f0df1","img/tutorial/return-gift.webp":"7e9337f1","img/tutorial/spring-hours.webp":"d473d2b6","img/tutorial/walking.webp":"78d61a86","img/restaurant/order-tickets/chill.webp":"48a30df4","img/restaurant/order-tickets/coin.webp":"ba502254","img/restaurant/order-tickets/cookbook.webp":"cf108762","img/restaurant/order-tickets/crate.webp":"3e7a6121","img/restaurant/order-tickets/flip.webp":"afcb85ec","img/restaurant/order-tickets/frame.webp":"18f30c34","img/restaurant/order-tickets/header.webp":"9d32e7ee","img/restaurant/order-tickets/lock.webp":"1ac7faff","img/restaurant/order-tickets/mushroom-pudding.webp":"8dca65e5","img/restaurant/order-tickets/panel-wood.webp":"67f85474","img/restaurant/order-tickets/restaurant-lv1.webp":"def92d42","img/restaurant/order-tickets/restaurant-lv2-preview.webp":"98a3a91c","img/restaurant/order-tickets/shelf-frame.webp":"815c8ce7","img/restaurant/order-tickets/shelf-plate.webp":"b5f3e466","img/restaurant/order-tickets/shelf-wood.webp":"819897cb","img/restaurant/order-tickets/slime-pudding.webp":"bc7a50eb","img/restaurant/order-tickets/stir.webp":"98c30fe7","img/restaurant/order-tickets/upgrade.webp":"297a80b2","audio/inn-theme-2.mp3":"3c5fddea","audio/inn-theme-3.mp3":"2f6fef2f","audio/inn-theme-4.mp3":"e2fbff2a","audio/inn-theme-5.mp3":"8a6a6a20","audio/inn-theme.mp3":"ff016350"};
-const BUILD='22ef1f2a9a87';
+const BUILD='609fc2c04f27';
 // ===== ASSET HASH END =====
 // Every picture and font address carries a fingerprint of the file, so a changed file is fetched
 // at once and an unchanged one stays cached. Addresses written in this file are stamped by the tool;
@@ -8115,7 +8120,7 @@ function playSweep(run){
     +'<div class="adv-timer" aria-hidden="true"><i></i></div><div class="adv-field" aria-live="polite"></div></div>';
   const field=body.querySelector('.adv-field'),bar=body.querySelector('.adv-timer i'),timer=body.querySelector('.adv-timer');
   const q=sel=>body.querySelector(sel);
-  let lives=game.lives,round=0,phase='',raf=0,last=0,elapsed=0,limit=0,left=0,stopped=false,phaseEnd=0,passers=[];
+  let lives=game.lives,round=0,phase='',scroll=0,raf=0,last=0,elapsed=0,limit=0,left=0,stopped=false,phaseEnd=0,passers=[];
   const KINDS=[['trash','쓰레기'],['dust','흙먼지'],['rock','돌'],['leaf','잎사귀']];
   function hud(){
     q('[data-sw-round]').textContent='라운드 '+(round+1)+' / '+game.rounds;
@@ -8127,6 +8132,12 @@ function playSweep(run){
     phase='walk';elapsed=0;phaseEnd=r.walkMs;
     field.className='adv-field walk';
     field.innerHTML='<div class="adv-walker"></div>';
+    // 여관 풍경과 같은 시간대 밝기. 라운드마다 길의 다른 곳에서 걷기 시작한다.
+    field.style.setProperty('--moonlight',W&&W.cam.style.getPropertyValue('--moonlight')||0);
+    field.style.setProperty('--guest-light',W&&W.cam.style.getPropertyValue('--guest-light')||'none');
+    scroll=-Math.random()*field.clientHeight*1.6;
+    field.style.setProperty('--scroll',Math.round(scroll)+'px');
+    const wk=field.querySelector('.adv-walker');wk.style.left=Math.round((field.clientWidth-wk.offsetWidth)*0.4)+'px';
     bar.style.transform='scaleX(1)';timer.classList.remove('low');
     hud();
   }
@@ -8198,8 +8209,9 @@ function playSweep(run){
     const dt=Math.min(100,now-(last||now));last=now;
     elapsed+=dt;
     if(phase==='walk'){
+      // 걸음 한 번(1초)에 길이 여관 주인 키의 약 0.8배만큼 흐른다. 멈추면 길도 멈춘다.
       const wk=field.querySelector('.adv-walker');
-      if(wk){const x=(field.clientWidth-wk.offsetWidth)*0.5*Math.min(1,elapsed/phaseEnd);wk.style.left=Math.round(x)+'px';}
+      if(wk){scroll-=wk.offsetWidth*0.8*dt/1000;field.style.setProperty('--scroll',Math.round(scroll/2)*2+'px');}
       if(elapsed>=phaseEnd)stop();
     }else if(phase==='stop'){
       if(elapsed>=phaseEnd)sweep();
