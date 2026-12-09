@@ -1,0 +1,402 @@
+{
+  "asset_count": 36,
+  "blocks_checked": 1519417,
+  "results": {
+    "panels/frame_forest_decorated.png": {
+      "size": [
+        1500,
+        1024
+      ],
+      "rgba": true,
+      "blocks": 384000,
+      "bad_blocks": 0,
+      "semi_transparent": 0,
+      "pure_black_white_visible_pixels": 0
+    },
+    "panels/parchment_plain.png": {
+      "size": [
+        1500,
+        1024
+      ],
+      "rgba": true,
+      "blocks": 384000,
+      "bad_blocks": 0,
+      "semi_transparent": 0,
+      "pure_black_white_visible_pixels": 0
+    },
+    "panels/parchment_forest_footer.png": {
+      "size": [
+        1500,
+        1024
+      ],
+      "rgba": true,
+      "blocks": 384000,
+      "bad_blocks": 0,
+      "semi_transparent": 0,
+      "pure_black_white_visible_pixels": 0
+    },
+    "decorations/forest_footer_strip.png": {
+      "size": [
+        1328,
+        168
+      ],
+      "rgba": true,
+      "blocks": 55776,
+      "bad_blocks": 0,
+      "semi_transparent": 0,
+      "pure_black_white_visible_pixels": 0
+    },
+    "headers/title_plaque.png": {
+      "size": [
+        484,
+        122
+      ],
+      "rgba": true,
+      "blocks": 14762,
+      "bad_blocks": 0,
+      "semi_transparent": 0,
+      "pure_black_white_visible_pixels": 0
+    },
+    "decorations/moon_badge.png": {
+      "size": [
+        84,
+        58
+      ],
+      "rgba": true,
+      "blocks": 1218,
+      "bad_blocks": 0,
+      "semi_transparent": 0,
+      "pure_black_white_visible_pixels": 0
+    },
+    "buttons/close_normal.png": {
+      "size": [
+        80,
+        82
+      ],
+      "rgba": true,
+      "blocks": 1640,
+      "bad_blocks": 0,
+      "semi_transparent": 0,
+      "pure_black_white_visible_pixels": 0
+    },
+    "buttons/primary_normal.png": {
+      "size": [
+        1074,
+        150
+      ],
+      "rgba": true,
+      "blocks": 40275,
+      "bad_blocks": 0,
+      "semi_transparent": 0,
+      "pure_black_white_visible_pixels": 0
+    },
+    "buttons/secondary_normal.png": {
+      "size": [
+        336,
+        92
+      ],
+      "rgba": true,
+      "blocks": 7728,
+      "bad_blocks": 0,
+      "semi_transparent": 0,
+      "pure_black_white_visible_pixels": 0
+    },
+    "buttons/primary_hover.png": {
+      "size": [
+        1074,
+        150
+      ],
+      "rgba": true,
+      "blocks": 40275,
+      "bad_blocks": 0,
+      "semi_transparent": 0,
+      "pure_black_white_visible_pixels": 0
+    },
+    "buttons/primary_pressed.png": {
+      "size": [
+        1074,
+        150
+      ],
+      "rgba": true,
+      "blocks": 40275,
+      "bad_blocks": 0,
+      "semi_transparent": 0,
+      "pure_black_white_visible_pixels": 0
+    },
+    "buttons/primary_disabled.png": {
+      "size": [
+        1074,
+        150
+      ],
+      "rgba": true,
+      "blocks": 40275,
+      "bad_blocks": 0,
+      "semi_transparent": 0,
+      "pure_black_white_visible_pixels": 0
+    },
+    "buttons/secondary_hover.png": {
+      "size": [
+        336,
+        92
+      ],
+      "rgba": true,
+      "blocks": 7728,
+      "bad_blocks": 0,
+      "semi_transparent": 0,
+      "pure_black_white_visible_pixels": 0
+    },
+    "buttons/secondary_pressed.png": {
+      "size": [
+        336,
+        92
+      ],
+      "rgba": true,
+      "blocks": 7728,
+      "bad_blocks": 0,
+      "semi_transparent": 0,
+      "pure_black_white_visible_pixels": 0
+    },
+    "buttons/secondary_disabled.png": {
+      "size": [
+        336,
+        92
+      ],
+      "rgba": true,
+      "blocks": 7728,
+      "bad_blocks": 0,
+      "semi_transparent": 0,
+      "pure_black_white_visible_pixels": 0
+    },
+    "buttons/close_hover.png": {
+      "size": [
+        80,
+        82
+      ],
+      "rgba": true,
+      "blocks": 1640,
+      "bad_blocks": 0,
+      "semi_transparent": 0,
+      "pure_black_white_visible_pixels": 0
+    },
+    "buttons/close_pressed.png": {
+      "size": [
+        80,
+        82
+      ],
+      "rgba": true,
+      "blocks": 1640,
+      "bad_blocks": 0,
+      "semi_transparent": 0,
+      "pure_black_white_visible_pixels": 0
+    },
+    "buttons/close_disabled.png": {
+      "size": [
+        80,
+        82
+      ],
+      "rgba": true,
+      "blocks": 1640,
+      "bad_blocks": 0,
+      "semi_transparent": 0,
+      "pure_black_white_visible_pixels": 0
+    },
+    "panels/reward_row.png": {
+      "size": [
+        1212,
+        88
+      ],
+      "rgba": true,
+      "blocks": 26664,
+      "bad_blocks": 0,
+      "semi_transparent": 0,
+      "pure_black_white_visible_pixels": 0
+    },
+    "icons/xp_book.png": {
+      "size": [
+        80,
+        72
+      ],
+      "rgba": true,
+      "blocks": 1440,
+      "bad_blocks": 0,
+      "semi_transparent": 0,
+      "pure_black_white_visible_pixels": 0
+    },
+    "icons/success_bell.png": {
+      "size": [
+        70,
+        54
+      ],
+      "rgba": true,
+      "blocks": 945,
+      "bad_blocks": 0,
+      "semi_transparent": 0,
+      "pure_black_white_visible_pixels": 0
+    },
+    "decorations/laurel_left.png": {
+      "size": [
+        100,
+        92
+      ],
+      "rgba": true,
+      "blocks": 2300,
+      "bad_blocks": 0,
+      "semi_transparent": 0,
+      "pure_black_white_visible_pixels": 0
+    },
+    "decorations/laurel_right.png": {
+      "size": [
+        100,
+        92
+      ],
+      "rgba": true,
+      "blocks": 2300,
+      "bad_blocks": 0,
+      "semi_transparent": 0,
+      "pure_black_white_visible_pixels": 0
+    },
+    "decorations/sparkle.png": {
+      "size": [
+        40,
+        40
+      ],
+      "rgba": true,
+      "blocks": 400,
+      "bad_blocks": 0,
+      "semi_transparent": 0,
+      "pure_black_white_visible_pixels": 0
+    },
+    "decorations/divider_long.png": {
+      "size": [
+        408,
+        28
+      ],
+      "rgba": true,
+      "blocks": 2856,
+      "bad_blocks": 0,
+      "semi_transparent": 0,
+      "pure_black_white_visible_pixels": 0
+    },
+    "decorations/divider_plain.png": {
+      "size": [
+        384,
+        16
+      ],
+      "rgba": true,
+      "blocks": 1536,
+      "bad_blocks": 0,
+      "semi_transparent": 0,
+      "pure_black_white_visible_pixels": 0
+    },
+    "panels/panel_9slice.png": {
+      "size": [
+        320,
+        320
+      ],
+      "rgba": true,
+      "blocks": 25600,
+      "bad_blocks": 0,
+      "semi_transparent": 0,
+      "pure_black_white_visible_pixels": 0
+    },
+    "buttons/primary_9slice_normal.png": {
+      "size": [
+        224,
+        68
+      ],
+      "rgba": true,
+      "blocks": 3808,
+      "bad_blocks": 0,
+      "semi_transparent": 0,
+      "pure_black_white_visible_pixels": 0
+    },
+    "buttons/primary_9slice_hover.png": {
+      "size": [
+        224,
+        68
+      ],
+      "rgba": true,
+      "blocks": 3808,
+      "bad_blocks": 0,
+      "semi_transparent": 0,
+      "pure_black_white_visible_pixels": 0
+    },
+    "buttons/primary_9slice_pressed.png": {
+      "size": [
+        224,
+        68
+      ],
+      "rgba": true,
+      "blocks": 3808,
+      "bad_blocks": 0,
+      "semi_transparent": 0,
+      "pure_black_white_visible_pixels": 0
+    },
+    "buttons/primary_9slice_disabled.png": {
+      "size": [
+        224,
+        68
+      ],
+      "rgba": true,
+      "blocks": 3808,
+      "bad_blocks": 0,
+      "semi_transparent": 0,
+      "pure_black_white_visible_pixels": 0
+    },
+    "buttons/secondary_9slice_normal.png": {
+      "size": [
+        224,
+        68
+      ],
+      "rgba": true,
+      "blocks": 3808,
+      "bad_blocks": 0,
+      "semi_transparent": 0,
+      "pure_black_white_visible_pixels": 0
+    },
+    "buttons/secondary_9slice_hover.png": {
+      "size": [
+        224,
+        68
+      ],
+      "rgba": true,
+      "blocks": 3808,
+      "bad_blocks": 0,
+      "semi_transparent": 0,
+      "pure_black_white_visible_pixels": 0
+    },
+    "buttons/secondary_9slice_pressed.png": {
+      "size": [
+        224,
+        68
+      ],
+      "rgba": true,
+      "blocks": 3808,
+      "bad_blocks": 0,
+      "semi_transparent": 0,
+      "pure_black_white_visible_pixels": 0
+    },
+    "buttons/secondary_9slice_disabled.png": {
+      "size": [
+        224,
+        68
+      ],
+      "rgba": true,
+      "blocks": 3808,
+      "bad_blocks": 0,
+      "semi_transparent": 0,
+      "pure_black_white_visible_pixels": 0
+    },
+    "decorations/inn_roof_crest.png": {
+      "size": [
+        152,
+        68
+      ],
+      "rgba": true,
+      "blocks": 2584,
+      "bad_blocks": 0,
+      "semi_transparent": 0,
+      "pure_black_white_visible_pixels": 0
+    }
+  }
+}

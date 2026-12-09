@@ -1449,21 +1449,42 @@ body.page #view.reading{
 .adv .adv-actions .adv-start:disabled{border-image-source:url(img/adventure/start-disabled.webp?h=fac426a2);color:#7d6a52;cursor:default}
 .adv-result-ok{color:#4d6a1f}.adv-result-fail{color:#8b2f22}
 .adv-heart{display:inline-block;width:calc(var(--p)*12);height:calc(var(--p)*11);margin-right:calc(var(--p)*3);vertical-align:-.05em;background:url(img/adventure/heart-icon.webp?h=76fd7ec4) center/100% 100%;image-rendering:pixelated}
-/* 작은 창: 등급 선택이나 놀이 화면 위에 띄운다(출발 안내, 성공·실패). 모험 창과 같은 나무 액자를 얇게 두른다. */
+/* 작은 창: 등급 선택이나 놀이 화면 위에 띄운다(출발 안내, 성공·실패). 그림 art/ui/adventure-popup/ (pop-*.webp). */
 .adv-pop-back{position:absolute;inset:0;z-index:5;display:grid;place-items:center;padding:12px;background:#2a170c80;animation:adv-pop-in .15s ease-out}
-.adv-pop{width:min(100%,440px);min-width:0;box-sizing:border-box;display:grid;gap:10px;justify-items:center;padding:8px 10px 12px;text-align:center;color:#4b2e18;
-  background:linear-gradient(#f6e2b6,#ecd3a0) padding-box;border-style:solid;border-color:transparent;border-width:calc(var(--p)*20);
-  border-image:url(img/adventure/frame.webp?h=4b71f0a9) 36 35 35 stretch;image-rendering:pixelated;filter:drop-shadow(0 6px 8px #0008)}
-.adv .adv-pop .adv-actions button{white-space:nowrap}
-.adv-pop h3{margin:0;font:700 max(20px,calc(var(--p)*22))/1.2 Paperlogy,sans-serif;color:#3f2814}
-.adv-pop-exp{margin:0;font:500 15px/1.4 Paperlogy,sans-serif;color:#6d4c2e}.adv-pop-exp b{color:#3f2814}
-.adv-pop .adv-brief-label{margin:0}
-.adv-pop ul.adv-brief-loot,.adv-pop ul.adv-loot{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
-.adv-pop .adv-loot li{display:block;padding:5px 10px;background:#fff8e6b3;border:1px solid #c8a87899;font-size:15px;line-height:1.4}
-.adv-pop .adv-actions{width:100%;gap:8px}
-.adv .adv-pop .adv-actions button{min-width:min(100%,96px);flex:1 1 auto}
-.adv .adv-pop .adv-actions .adv-start{flex:1.6 1 auto}
-@media(max-width:520px){.adv-pop{border-width:calc(var(--p)*14);padding:6px 6px 10px}}
+.adv-pop{width:min(100%,440px);min-width:0;box-sizing:border-box;display:grid;gap:8px;justify-items:center;padding:4px 6px 6px;text-align:center;color:#4b2e18;
+  border-style:solid;border-color:transparent;border-width:calc(var(--p)*24);border-image:url(img/adventure/pop-panel.webp?h=aee0fe01) 24 fill stretch;image-rendering:pixelated;filter:drop-shadow(0 6px 8px #0008)}
+.adv-pop h3{display:flex;align-items:center;gap:calc(var(--p)*8);margin:0;font:700 max(20px,calc(var(--p)*24))/1.2 Paperlogy,sans-serif;color:#3f2814}
+.adv-pop h3.adv-result-ok{color:#3f2814}.adv-pop h3.adv-result-fail{color:#8b2f22}
+.adv-pop h3.adv-result-ok::before,.adv-pop h3.adv-result-ok::after{content:'';width:calc(var(--p)*14);height:calc(var(--p)*14);background:url(img/adventure/pop-sparkle.webp?h=94d9e81d) center/100% 100%;image-rendering:pixelated}
+.adv-pop-bell{width:calc(var(--p)*35);height:calc(var(--p)*27);margin-bottom:calc(var(--p)*-4);background:url(img/adventure/pop-bell.webp?h=f1e79e9a) center/100% 100%;image-rendering:pixelated}
+.adv-pop-divider{width:min(100%,calc(var(--p)*204));height:calc(var(--p)*14);margin-top:calc(var(--p)*-4);background:url(img/adventure/pop-divider.webp?h=ed5798e7) center/100% 100%;image-rendering:pixelated}
+/* 보상 줄: 아이콘 · 이름 · 값. 끝 장식이 있는 크림색 줄 그림을 9조각으로 늘린다. */
+.adv-pop-rows{display:grid;gap:4px;width:100%}
+.adv-pop-row{display:flex;align-items:center;gap:8px;margin:0;width:100%;box-sizing:border-box;min-height:40px;padding:0 2px;text-align:left;
+  border-style:solid;border-color:transparent;border-width:calc(var(--p)*8) calc(var(--p)*22);border-image:url(img/adventure/pop-row.webp?h=e00b0933) 10 28 fill stretch;image-rendering:pixelated;
+  font:500 15px/1.3 Paperlogy,sans-serif;color:#4b2e18}
+.adv-pop-row>:first-child{flex:1;min-width:0}
+.adv-pop-row b{flex:none;font:700 17px/1 Paperlogy,sans-serif;font-variant-numeric:tabular-nums;color:#3f2814}
+.adv-pop-row .book-reward{align-items:center;gap:6px}
+.adv-pop-row .book-reward-icon{width:24px;height:24px;margin:0}
+.adv-pop-exp-label{display:flex;align-items:center;gap:6px}
+.adv-pop-exp-label::before{content:'';flex:none;width:calc(var(--p)*22);height:calc(var(--p)*20);background:url(img/adventure/pop-book.webp?h=00352b8e) center/100% 100%;image-rendering:pixelated}
+.adv-pop .adv-brief-label{margin:2px 0 0}
+.adv-pop ul.adv-brief-loot{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
+.adv-pop .adv-brief-loot li{background:#fff4dc;border:1px solid #d9b37a}
+.adv-pop .adv-lvup{margin:0;font:600 14px/1.4 Paperlogy,sans-serif;color:#7a4a1c}
+/* 버튼: 금색(시작하기·다시하기)과 갈색(뒤로·떠나기) 9조각 그림, 보통·마우스·누름·끔 */
+.adv-pop .adv-actions{width:100%;gap:8px;margin-top:2px}
+.adv .adv-pop .adv-actions button{min-width:min(100%,96px);flex:1 1 auto;white-space:nowrap;min-height:46px;padding:0 4px;border-radius:0;box-shadow:none;background:none;filter:none;
+  border-style:solid;border-color:transparent;border-width:calc(var(--p)*12) calc(var(--p)*13);image-rendering:pixelated;font:700 max(16px,calc(var(--p)*17))/1 Paperlogy,sans-serif}
+.adv .adv-pop .adv-actions .adv-start{flex:1.6 1 auto;width:auto;min-width:min(100%,150px);max-width:none;min-height:46px;border-width:calc(var(--p)*12) calc(var(--p)*13);font:700 max(16px,calc(var(--p)*17))/1 Paperlogy,sans-serif;color:#4e2f14;text-shadow:0 1px #f8dc9a;border-image:url(img/adventure/pop-primary-normal.webp?h=e324f568) 12 13 fill stretch}
+@media(hover:hover){.adv .adv-pop .adv-actions .adv-start:not(:disabled):hover{border-image-source:url(img/adventure/pop-primary-hover.webp?h=b2f21e1e)}}
+.adv .adv-pop .adv-actions .adv-start:not(:disabled):active{border-image-source:url(img/adventure/pop-primary-pressed.webp?h=a95fc4bf)}
+.adv .adv-pop .adv-actions .adv-start:disabled{border-image-source:url(img/adventure/pop-primary-disabled.webp?h=54363d8c);color:#7d6a52;text-shadow:none;cursor:default}
+.adv .adv-pop .adv-actions .adv-back{color:#f8e3b4;text-shadow:0 1px #2a170c;border-image:url(img/adventure/pop-secondary-normal.webp?h=e2ede320) 12 13 fill stretch}
+@media(hover:hover){.adv .adv-pop .adv-actions .adv-back:hover{border-image-source:url(img/adventure/pop-secondary-hover.webp?h=27b1c670)}}
+.adv .adv-pop .adv-actions .adv-back:active{border-image-source:url(img/adventure/pop-secondary-pressed.webp?h=44b3da6b)}
+@media(max-width:520px){.adv-pop{border-width:calc(var(--p)*18);padding:2px 2px 4px}}
 @keyframes adv-pop-in{from{opacity:0}}
 @media(prefers-reduced-motion:reduce){.adv-pop-back{animation:none}}
 .adv-loot{list-style:none;margin:0;padding:0 !important;display:grid;gap:6px}
@@ -2742,7 +2763,7 @@ const DEV_NEWS=[
       '시작하기 옆에 쓸 체력이 나오고, 체력은 시작하기를 누를 때 씁니다. 뒤로를 누르면 등급 선택으로 돌아갑니다.',
       '체력 아이콘이 하트가 되었습니다.']},
     {title:'모험 결과',notes:[
-      '성공·실패는 놀이 화면 위 작은 창으로 알려 줍니다.',
+      '성공·실패는 놀이 화면 위 작은 창으로 알려 줍니다. 작은 창은 나무 틀, 보상 줄, 금색·갈색 버튼 그림을 씁니다.',
       '다시하기는 같은 등급으로 바로 다시 시작하고, 떠나기는 등급 선택으로 돌아갑니다.']},
     {title:'화면 깜빡임',notes:[
       '모험 창의 버튼을 누르거나 등급을 바꿀 때 테두리가 사라지거나 깜빡이던 문제를 고쳤습니다.',
@@ -5567,7 +5588,7 @@ const WORLD={"phases":{"dawn":{"bg":"img/sky/dawn/bg.webp?h=bd87ecd8","top":"#10
 // ===== ASSET HASH START =====
 // tools/prep-assets.py 가 만든 값. 손으로 고치지 말고 도구를 다시 돌린다.
 const ASSET_HASH={"img/items/bat-wing.webp":"ee4920fd","img/items/bone.webp":"229e396b","img/items/borders/border-hero.webp":"3420e809","img/items/borders/border-high.webp":"4a7086e0","img/items/borders/border-legend.webp":"a8837052","img/items/borders/border-legendary.webp":"ea04d188","img/items/borders/border-rare.webp":"b83136f1","img/items/borders/border-uncommon.webp":"2fc9b550","img/items/borders/border-unique.webp":"4ed4fb85","img/items/broken-arrow.webp":"c4513f2e","img/items/gravel.webp":"be6cafaa","img/items/leaf.webp":"2dc55012","img/items/leather.webp":"83e3d5c2","img/items/pebble.webp":"bb421cfb","img/items/rope.webp":"d5efab0c","img/items/slime-jelly.webp":"b143caac","img/items/spider-silk.webp":"05276df5","img/items/twig.webp":"90b243ce","img/items/wild-mushroom.webp":"adb7aefd","img/items/wolf-tooth.webp":"ab453918","img/items/worn-glove.webp":"1db7593b","img/guestbook/catalog/anonymous-guest.webp":"5697e2fe","img/guestbook/catalog/bag.webp":"5ce37547","img/guestbook/catalog/chest.webp":"82af622d","img/guestbook/catalog/mushroom-soup.webp":"9d455d96","img/guestbook/catalog/oakleaf-potion.webp":"5baa3213","img/guestbook/catalog/wooden-cookbook.webp":"bd7a9b3b","img/tutorial/bag-items.webp":"c3bcd972","img/tutorial/bathing.webp":"cdc91759","img/tutorial/guest-cards.webp":"0db8839f","img/tutorial/item-sale.webp":"d454b4b7","img/tutorial/merchant-level.webp":"3f2b55f7","img/tutorial/merchant-loot.webp":"37206ff0","img/tutorial/merchant-shelf.webp":"fdba49d0","img/tutorial/merchant-visit.webp":"119f0df1","img/tutorial/return-gift.webp":"7e9337f1","img/tutorial/spring-hours.webp":"d473d2b6","img/tutorial/walking.webp":"78d61a86","img/restaurant/order-tickets/chill.webp":"48a30df4","img/restaurant/order-tickets/coin.webp":"ba502254","img/restaurant/order-tickets/cookbook.webp":"cf108762","img/restaurant/order-tickets/crate.webp":"3e7a6121","img/restaurant/order-tickets/flip.webp":"afcb85ec","img/restaurant/order-tickets/frame.webp":"18f30c34","img/restaurant/order-tickets/header.webp":"9d32e7ee","img/restaurant/order-tickets/lock.webp":"1ac7faff","img/restaurant/order-tickets/mushroom-pudding.webp":"8dca65e5","img/restaurant/order-tickets/panel-wood.webp":"67f85474","img/restaurant/order-tickets/restaurant-lv1.webp":"def92d42","img/restaurant/order-tickets/restaurant-lv2-preview.webp":"98a3a91c","img/restaurant/order-tickets/shelf-frame.webp":"815c8ce7","img/restaurant/order-tickets/shelf-plate.webp":"b5f3e466","img/restaurant/order-tickets/shelf-wood.webp":"819897cb","img/restaurant/order-tickets/slime-pudding.webp":"bc7a50eb","img/restaurant/order-tickets/stir.webp":"98c30fe7","img/restaurant/order-tickets/upgrade.webp":"297a80b2","audio/inn-theme-2.mp3":"3c5fddea","audio/inn-theme-3.mp3":"2f6fef2f","audio/inn-theme-4.mp3":"e2fbff2a","audio/inn-theme-5.mp3":"8a6a6a20","audio/inn-theme.mp3":"ff016350"};
-const BUILD='aab62a04d584';
+const BUILD='4e568352a372';
 // ===== ASSET HASH END =====
 // Every picture and font address carries a fingerprint of the file, so a changed file is fetched
 // at once and an unchanged one stays cached. Addresses written in this file are stamped by the tool;
@@ -8232,7 +8253,8 @@ function departAdventure(){
   tick();
   if(state.keeper.hp<PLAYER_ADVENTURE_COST[advGrade]){syncAdventure();return;}
   const g=advGrade;
-  advPopup('<h3>'+g+' 모험</h3><p class="adv-pop-exp">성공 경험치 <b>+'+PLAYER_ADVENTURE_EXP[g]+'</b></p>'
+  advPopup('<h3>'+g+' 모험</h3><i class="adv-pop-divider" aria-hidden="true"></i>'
+    +'<p class="adv-pop-row"><span class="adv-pop-exp-label">성공 경험치</span><b>+'+PLAYER_ADVENTURE_EXP[g]+'</b></p>'
     +'<p class="adv-brief-label">얻을 수 있는 보상</p><ul class="adv-brief-loot">'
     +playerAdventureLoot(g).map(it=>'<li>'+rewardLabel(it.id==='gold'?'골드':itemName(it.id,it.name),it.id,it.grade||'')+'</li>').join('')+'</ul>'
     +'<div class="adv-actions"><button type="button" class="register-button adv-back" data-act="adv-back">뒤로</button>'+advStartButton('adv-play','시작하기')+'</div>',g+' 모험 안내');
@@ -8246,11 +8268,13 @@ function finishAdventure(success){
   const reward=finishPlayerAdventure(state,run,success);
   save(lastTick);updateDyn();
   if(!advBody())return;
-  let html='<h3 class="'+(success?'adv-result-ok':'adv-result-fail')+'">'+(success?'모험 성공!':'모험 실패')+'</h3>';
+  let html=(success?'<i class="adv-pop-bell" aria-hidden="true"></i>':'')
+    +'<h3 class="'+(success?'adv-result-ok':'adv-result-fail')+'">'+(success?'모험 성공!':'모험 실패')+'</h3><i class="adv-pop-divider" aria-hidden="true"></i>';
   if(reward){
-    html+='<ul class="adv-loot">'+reward.items.map(it=>'<li>'+rewardLabel((it.id==='gold'?'골드 ':it.name+' ')+(it.id==='gold'?it.amount.toLocaleString('ko-KR'):'×'+it.amount),it.id,it.grade||'')+'</li>').join('')
-      +'<li>경험치 +'+reward.exp+'</li></ul>'
-      +(reward.ups?'<p class="adv-note">레벨이 올랐어요! Lv. '+state.keeper.lv+'</p>':'');
+    html+='<div class="adv-pop-rows"><p class="adv-pop-row"><span class="adv-pop-exp-label">경험치</span><b>+'+reward.exp+'</b></p>'
+      +reward.items.map(it=>'<p class="adv-pop-row">'+rewardLabel(it.id==='gold'?'골드':it.name,it.id,it.grade||'')
+        +'<b>'+(it.id==='gold'?'+'+it.amount.toLocaleString('ko-KR'):'×'+it.amount)+'</b></p>').join('')+'</div>'
+      +(reward.ups?'<p class="adv-lvup">레벨이 올랐어요! Lv. '+state.keeper.lv+'</p>':'');
   }else html+='<p class="adv-note">이번에는 보상을 받지 못했어요.</p>';
   html+='<div class="adv-actions">'+advStartButton('adv-retry','다시하기')+'<button type="button" class="register-button adv-back" data-act="adv-leave">떠나기</button></div>';
   advPopup(html,success?'모험 성공':'모험 실패');
