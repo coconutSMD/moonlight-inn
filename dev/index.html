@@ -13,9 +13,9 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
 <!-- The first screen uses these three fonts; start them with the page instead of after the styles. -->
-<link rel="preload" href="fonts/Paperlogy-4Regular.woff2?h=8aced9d8" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="fonts/Paperlogy-5Medium.woff2?h=bde81838" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="fonts/heading.woff2?h=eeb9172f" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/Paperlogy-4Regular.woff2?h=5613cfa6" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/Paperlogy-5Medium.woff2?h=d2c30e59" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/heading.woff2?h=a4b6e231" as="font" type="font/woff2" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Jua&display=swap" rel="stylesheet">
@@ -111,11 +111,11 @@ textarea{
 #world .grass{background-position:0 0}
 #world .grass.gust{animation:gust 2.4s steps(24,jump-none) 1}
 @keyframes gust{from{background-position-y:0}to{background-position-y:var(--gend)}}
-@font-face{font-family:SignHeading;src:url(fonts/heading.woff2?h=eeb9172f) format('woff2');font-display:swap}
-@font-face{font-family:SignCountdown;src:url(fonts/countdown.woff2?h=d1e0a417) format('woff2');font-display:swap}
-@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-3Light.woff2?h=5b59226f) format('woff2');font-weight:300;font-display:swap}
-@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-4Regular.woff2?h=8aced9d8) format('woff2');font-weight:400;font-display:swap}
-@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-5Medium.woff2?h=bde81838) format('woff2');font-weight:500;font-display:swap}
+@font-face{font-family:SignHeading;src:url(fonts/heading.woff2?h=a4b6e231) format('woff2');font-display:swap}
+@font-face{font-family:SignCountdown;src:url(fonts/countdown.woff2?h=9de590e3) format('woff2');font-display:swap}
+@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-3Light.woff2?h=9336c73e) format('woff2');font-weight:300;font-display:swap}
+@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-4Regular.woff2?h=5613cfa6) format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-5Medium.woff2?h=d2c30e59) format('woff2');font-weight:500;font-display:swap}
 .build-sign{
   position:absolute;left:618px;top:607px;transform:translate(-50%,-100%);width:9.5em;aspect-ratio:264/167;
   background:url(img/build-sign.webp?h=6266943f) center/contain no-repeat;image-rendering:pixelated;pointer-events:none;
@@ -1361,36 +1361,75 @@ body.page #view.reading{
 @media(hover:hover){.dock-button:hover img{filter:drop-shadow(0 2px 2px #0007) brightness(1.12)}}
 .dock-button:active img{transform:translateY(1px)}
 /* ===== 플레이어 모험 ===== */
+/* 모험 창 그림(art/ui/adventure/, 게임용 dev/img/adventure/는 절반 크기). --p는 그림 1픽셀의 화면 크기.
+   액자는 9조각(frame)으로 늘리고 지붕·명패(frame-crest)를 위 가운데에 겹친다. 양피지도 9조각으로 늘린다. */
 #layer .sheet:has([data-adventure]){
-  position:relative;display:flex;flex-direction:column;width:min(100%,920px);max-width:none;height:min(100%,660px);max-height:none;padding:0;overflow:hidden;
-  border:9px solid transparent;border-radius:0;border-image:url(img/menu/frame.webp?h=07274099) 16 24 fill / 1 / 0 repeat;background:#422c20;box-shadow:0 9px 28px #110a0780;
+  --p:clamp(.8px,min(100vmin/560,100vw/400),1.7px);
+  position:relative;display:flex;flex-direction:column;width:min(100%,920px);max-width:none;height:min(100%,700px);max-height:none;
+  padding:calc(var(--p)*44) 0 0;overflow:visible;border:0;border-radius:0;border-image:none;background:none;box-shadow:none;
 }
-.adv{display:flex;flex-direction:column;flex:1;min-height:0;font-family:Paperlogy,sans-serif}
+.adv{position:relative;display:flex;flex-direction:column;flex:1;min-height:0;font-family:Paperlogy,sans-serif;
+  padding:calc(var(--p)*26) calc(var(--p)*20) calc(var(--p)*18)}
+.adv::before{content:'';position:absolute;inset:calc(var(--p)*6);box-shadow:0 9px 28px #110a07a0;pointer-events:none}
+.adv::after{content:'';position:absolute;inset:0;z-index:3;pointer-events:none;image-rendering:pixelated;
+  border-style:solid;border-color:transparent;border-width:calc(var(--p)*36) calc(var(--p)*35) calc(var(--p)*35);
+  border-image:url(img/adventure/frame.webp?h=4b71f0a9) 36 35 35 stretch}
 .adv [hidden]{display:none!important}
-.adv-body{flex:1;min-height:0;display:flex;flex-direction:column;background:url(img/guestbook/paper.webp?h=b3a7c065),linear-gradient(140deg,#f6e8c7,#efd7a3);color:#4a301c;overflow:auto}
-.adv-select,.adv-card{display:grid;align-content:center;gap:clamp(10px,2.4vh,18px);width:min(100%,560px);margin:auto;padding:clamp(12px,3vw,24px)}
-.adv-hp{display:flex;align-items:center;gap:10px;margin:0;padding:10px 12px;background:#4b3220;color:#fae5bd;font:500 16px/1.3 Paperlogy,sans-serif;box-shadow:inset 0 0 0 1px #8a6440}
-.adv-hp-label{flex:none}
-.adv-hp-bar{position:relative;flex:1;min-width:0;height:14px;background:#2a1b12;box-shadow:inset 0 0 0 2px #1d120c}
-.adv-hp-bar>span{position:absolute;inset:2px auto 2px 2px;max-width:calc(100% - 4px);background:linear-gradient(#e8695a 0 50%,#c8443a 50%);transition:width .3s}
-.adv-hp b{flex:none;min-width:4.2em;text-align:right;font-size:20px;font-variant-numeric:tabular-nums}
-.adv-grades{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(4px,1.4vw,10px)}
+.adv-crest{position:absolute;z-index:4;left:50%;top:calc(var(--p)*-44);width:calc(var(--p)*340);height:calc(var(--p)*70);translate:-50% 0;
+  background:url(img/adventure/frame-crest.webp?h=8493906d) 0 0/100% 100% no-repeat;image-rendering:pixelated;pointer-events:none}
+.inn-dialog .adv-crest h2{position:absolute;left:0;right:0;top:calc(var(--p)*26);height:calc(var(--p)*38);margin:0;
+  font:700 max(17px,calc(var(--p)*21))/calc(var(--p)*38) Paperlogy,sans-serif;color:#f6dfae;text-align:center;text-shadow:0 2px #2a170c}
+.adv>.inn-close{position:absolute;z-index:5;top:calc(var(--p)*-10);right:calc(var(--p)*13);width:max(44px,calc(var(--p)*31));height:max(44px,calc(var(--p)*31));
+  margin:calc((var(--p)*31 - max(44px,var(--p)*31))/2);padding:0;border:0;border-radius:50%;font-size:0;color:transparent;box-shadow:none;
+  background:url(img/adventure/close.webp?h=0802ce67) center/calc(var(--p)*31) no-repeat;image-rendering:pixelated;cursor:pointer}
+@media(hover:hover){.adv>.inn-close:hover{filter:brightness(1.15)}}
+.adv>.inn-close:active{translate:0 1px}
+.adv-body{position:relative;isolation:isolate;flex:1;min-height:0;display:flex;flex-direction:column;color:#4a301c;overflow:auto}
+.adv-body::before{content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;image-rendering:pixelated;
+  border-style:solid;border-color:transparent;border-width:calc(var(--p)*20) calc(var(--p)*90) calc(var(--p)*65) calc(var(--p)*150);
+  border-image:url(img/adventure/parchment.webp?h=9faddd08) 20 90 65 150 fill stretch}
+.adv-select,.adv-card{display:grid;align-content:center;gap:clamp(10px,calc(var(--p)*14),22px);width:min(100%,calc(var(--p)*480));margin:auto;
+  padding:calc(var(--p)*16) calc(var(--p)*14) calc(var(--p)*30)}
+/* 체력 명패: 아이콘 · 체력 · 막대 · 지금/최대 */
+.adv-hp{display:flex;align-items:center;gap:calc(var(--p)*6);min-height:max(40px,calc(var(--p)*40));margin:0;color:#f8e3b4;
+  font:700 max(15px,calc(var(--p)*16))/1.2 Paperlogy,sans-serif;image-rendering:pixelated;
+  border-style:solid;border-color:transparent;border-width:calc(var(--p)*10) calc(var(--p)*17);border-image:url(img/adventure/stamina-panel.webp?h=535df8be) 10 17 fill stretch;padding:0}
+.adv-hp::before{content:'';flex:none;width:calc(var(--p)*14);height:calc(var(--p)*19);background:url(img/adventure/stamina-icon.webp?h=71ff371d) center/100% 100%;image-rendering:pixelated}
+.adv-hp-label{flex:none;text-shadow:0 1px #2a170c}
+.adv-hp-bar{position:relative;flex:1;min-width:0;height:max(12px,calc(var(--p)*15));image-rendering:pixelated;
+  border-style:solid;border-color:transparent;border-width:calc(var(--p)*4) calc(var(--p)*6);border-image:url(img/adventure/stamina-track.webp?h=f9f0223b) 4 6 fill stretch}
+.adv-hp-bar>span{position:absolute;top:calc(var(--p)*-.5);bottom:calc(var(--p)*-.5);left:calc(var(--p)*-2);width:calc((100% + var(--p)*4)*var(--hp,0));
+  background:url(img/adventure/stamina-fill.webp?h=53f5783a) 0 0/100% 100% no-repeat;image-rendering:pixelated;transition:width .3s}
+.adv-hp b{flex:none;min-width:4.2em;text-align:right;font-size:max(18px,calc(var(--p)*20));font-variant-numeric:tabular-nums;text-shadow:0 1px #2a170c}
+/* 등급 버튼: 등급별 그림의 보통·마우스·선택·누름 상태. 글자는 코드로 쓴다. */
+.adv-grades{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:calc(var(--p)*8)}
+@media(max-width:520px){.adv-grades{grid-template-columns:repeat(2,minmax(0,1fr));width:min(100%,280px);justify-self:center}}
 .adv-grade{
-  display:grid;gap:3px;min-height:76px;padding:8px 2px;border:2px solid #8a6440;border-radius:3px;background:#fff4da;color:#4a301c;
-  font:500 clamp(15px,3.8vw,19px)/1.2 Paperlogy,sans-serif;cursor:pointer;box-shadow:none;text-align:center;
+  position:relative;display:block;aspect-ratio:93/72;width:100%;min-height:0;padding:0;border:0;border-radius:0;box-shadow:none;cursor:pointer;
+  background:var(--rank-normal) center/100% 100% no-repeat;image-rendering:pixelated;font-family:Paperlogy,sans-serif;text-align:center;
 }
-/* 등급 고정 색: 일반 회갈색(테두리 없는 등급), 희귀 초록, 레어 파랑, 고급 보라 — 아이템 등급 글자색과 같다. */
-.adv-grade[data-grade="일반"]{--gc:#6f665b;--gb:#f3ede3}
-.adv-grade[data-grade="희귀"]{--gc:#3d7326;--gb:#e7f1dc}
-.adv-grade[data-grade="레어"]{--gc:#2c6cae;--gb:#e0ecf7}
-.adv-grade[data-grade="고급"]{--gc:#7a4aa8;--gb:#eee3f6}
-.adv-grade{border-color:var(--gc);background:var(--gb);color:var(--gc)}
-.adv-grade-name{font-weight:700}
-.adv-grade small{font-size:clamp(11px,2.8vw,13px);color:#6d5a43}
-.adv-grade[aria-checked="true"]{background:var(--gc);border-color:#2f1f16;color:#fff8ea;box-shadow:0 0 0 2px var(--gc)}
-.adv-grade[aria-checked="true"] small{color:#fff1d6}
-.adv-go{min-height:52px;font-size:19px}
-.adv-go:disabled{opacity:.5;cursor:default;filter:grayscale(.5)}
+.adv-grade[data-grade="일반"]{--rank-normal:url(img/adventure/rank-common-normal.webp?h=62de4020);--rank-hover:url(img/adventure/rank-common-hover.webp?h=9c228ff7);--rank-selected:url(img/adventure/rank-common-selected.webp?h=8d01d75e);--rank-pressed:url(img/adventure/rank-common-pressed.webp?h=2fd853ee);--rank-ink:#4b2e18;--rank-sub:#76552f;--rank-shadow:transparent}
+.adv-grade[data-grade="희귀"]{--rank-normal:url(img/adventure/rank-uncommon-normal.webp?h=d17c73b1);--rank-hover:url(img/adventure/rank-uncommon-hover.webp?h=86b98f7c);--rank-selected:url(img/adventure/rank-uncommon-selected.webp?h=c310895c);--rank-pressed:url(img/adventure/rank-uncommon-pressed.webp?h=383adcbb)}
+.adv-grade[data-grade="레어"]{--rank-normal:url(img/adventure/rank-rare-normal.webp?h=026f9331);--rank-hover:url(img/adventure/rank-rare-hover.webp?h=07a28bcd);--rank-selected:url(img/adventure/rank-rare-selected.webp?h=fa3f476c);--rank-pressed:url(img/adventure/rank-rare-pressed.webp?h=bda08777)}
+.adv-grade[data-grade="고급"]{--rank-normal:url(img/adventure/rank-advanced-normal.webp?h=23dc3aa6);--rank-hover:url(img/adventure/rank-advanced-hover.webp?h=b19e3e0a);--rank-selected:url(img/adventure/rank-advanced-selected.webp?h=679f46b8);--rank-pressed:url(img/adventure/rank-advanced-pressed.webp?h=d76ea0da)}
+.adv-grade>*{position:absolute;left:0;right:0;pointer-events:none}
+.adv-grade-name{top:37%;font:700 max(14px,calc(var(--p)*21))/1.2 Paperlogy,sans-serif;color:var(--rank-ink,#fff6e0);text-shadow:0 2px var(--rank-shadow,#0000004d)}
+.adv-grade small{top:72%;font:500 max(11px,calc(var(--p)*13))/1.2 Paperlogy,sans-serif;color:var(--rank-sub,#f6ead0);text-shadow:0 1px var(--rank-shadow,#00000040)}
+@media(hover:hover){.adv-grade:hover{background-image:var(--rank-hover)}}
+.adv-grade[aria-checked="false"]{filter:brightness(.86) saturate(.8)}
+.adv-grade[aria-checked="true"]{background-image:var(--rank-selected);translate:0 calc(var(--p)*-3);filter:drop-shadow(0 0 calc(var(--p)*4) #ffe08a) drop-shadow(0 calc(var(--p)*3) calc(var(--p)*2) #5a361a66)}
+.adv-grade:active{background-image:var(--rank-pressed);translate:0 1px}
+/* 시작 버튼: 금색 명패(보통·마우스·누름·끔). */
+.adv .adv-go,.adv .adv-actions .register-button.primary{
+  gap:calc(var(--p)*6);justify-self:center;width:min(100%,calc(var(--p)*420));min-height:max(44px,calc(var(--p)*46));padding:0;border-radius:0;box-shadow:none;background:none;
+  border-style:solid;border-color:transparent;border-width:calc(var(--p)*10) calc(var(--p)*30);border-image:url(img/adventure/start-normal.webp?h=8cf38a14) 10 30 fill stretch;
+  image-rendering:pixelated;color:#4e2f14;font:700 max(16px,calc(var(--p)*19))/1.2 Paperlogy,sans-serif;text-shadow:0 1px #f8dc9a;filter:none
+}
+.adv .adv-go::before{content:'';flex:none;width:calc(var(--p)*12);height:calc(var(--p)*16);background:url(img/adventure/stamina-icon.webp?h=71ff371d) center/100% 100%;image-rendering:pixelated}
+@media(hover:hover){.adv .adv-go:not(:disabled):hover,.adv .adv-actions .register-button.primary:hover{border-image-source:url(img/adventure/start-hover.webp?h=1dd9061a);filter:none}}
+.adv .adv-go:not(:disabled):active,.adv .adv-actions .register-button.primary:active{border-image-source:url(img/adventure/start-pressed.webp?h=f02911f3);box-shadow:none}
+.adv .adv-go:disabled{border-image-source:url(img/adventure/start-disabled.webp?h=fac426a2);color:#9a7d5e;text-shadow:none;cursor:default}
+.adv .adv-go:disabled::before{background-image:url(img/adventure/stamina-icon-off.webp?h=7bc185c3)}
 .adv-note{margin:0;font:400 14px/1.5 Paperlogy,sans-serif;color:#6d5a43;text-align:center;word-break:keep-all}
 .adv-card h3{margin:0;text-align:center;font:500 clamp(24px,5vw,32px)/1.2 Paperlogy,sans-serif;color:#3f2814}
 .adv-card dl{margin:0;display:grid;gap:0}
@@ -1404,10 +1443,10 @@ body.page #view.reading{
 .adv-loot li{display:flex;justify-content:space-between;padding:6px 10px;background:#fff8e6;border:1px solid #c8a878}
 /* 놀이 화면 */
 .adv-play{flex:1;min-height:0;display:flex;flex-direction:column;background:#2d1f16;color:#f6e1b7}
-.adv-hud{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 8px;font-size:15px;font-variant-numeric:tabular-nums}
+.adv-hud{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px calc(8px + var(--p)*14);font-size:15px;font-variant-numeric:tabular-nums}
 .adv-hud .adv-lives{letter-spacing:2px;color:#f0b8a8}
 .adv-hud button{min-height:44px;padding:0 12px;font-size:14px}
-.adv-timer{height:10px;margin:0 8px 6px;background:#120c08;border:1px solid #000}
+.adv-timer{height:10px;margin:0 calc(8px + var(--p)*14) 6px;background:#120c08;border:1px solid #000}
 .adv-timer i{display:block;height:100%;width:100%;background:#e2b968;transform-origin:0 50%}
 .adv-timer.low i{background:#d96b4a}
 .adv-field{position:relative;flex:1;min-height:200px;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
@@ -2369,7 +2408,7 @@ const EDITION='dev';
 const PUBLIC=EDITION==='public';
 // 공개판은 개업이 1.0이고 올릴 때마다 1.1, 1.2…로 오른다. 개발판은 공개판을 올릴 때마다 1.0으로 돌아가
 // 그 공개판과 같은 게임에서 다시 시작하고, 다음 공개판에는 개발판 1.0부터 마지막 버전까지의 내용이 들어간다.
-const PUBLIC_VERSION='1.3',DEV_VERSION='1.7';
+const PUBLIC_VERSION='1.3',DEV_VERSION='1.8';
 // 개업 이후의 저장만 공개판에서 이어 한다. 올리면 공개판 진행 기록이 한 번 모두 새로 시작된다.
 const SAVE_SEASON=1;
 const RES=['gold','food','wood','herb','ore'];
@@ -2640,6 +2679,10 @@ function recipeBookChoices(s,book){
 // 업데이트 뉴스는 최신 기사가 맨 위.
 /* DEV_ONLY_START */
 const DEV_NEWS=[
+  {v:'1.8',id:'dev-p1.3-v1.8',date:'2026.12.09',time:'21:30',sections:[
+    {title:'모험 창',notes:[
+      '모험 창이 지붕과 명패가 달린 나무 액자와 양피지로 바뀌었습니다.',
+      '체력 막대, 등급 버튼, 떠나기 버튼이 새 그림이 되었습니다. 고른 등급은 살짝 떠오릅니다.']}]},
   {v:'1.7',id:'dev-p1.3-v1.7',date:'2026.12.09',time:'20:30',sections:[
     {title:'숲길 청소',notes:[
       '걷는 길이 숲길 그림으로 바뀌었습니다. 여관 주인이 걷는 동안 길이 흘러가고, 멈추면 함께 멈춥니다.',
@@ -5445,7 +5488,7 @@ const WORLD={"phases":{"dawn":{"bg":"img/sky/dawn/bg.webp?h=bd87ecd8","top":"#10
 // ===== ASSET HASH START =====
 // tools/prep-assets.py 가 만든 값. 손으로 고치지 말고 도구를 다시 돌린다.
 const ASSET_HASH={"img/items/bat-wing.webp":"ee4920fd","img/items/bone.webp":"229e396b","img/items/borders/border-hero.webp":"3420e809","img/items/borders/border-high.webp":"4a7086e0","img/items/borders/border-legend.webp":"a8837052","img/items/borders/border-legendary.webp":"ea04d188","img/items/borders/border-rare.webp":"b83136f1","img/items/borders/border-uncommon.webp":"2fc9b550","img/items/borders/border-unique.webp":"4ed4fb85","img/items/broken-arrow.webp":"c4513f2e","img/items/gravel.webp":"be6cafaa","img/items/leaf.webp":"2dc55012","img/items/leather.webp":"83e3d5c2","img/items/pebble.webp":"bb421cfb","img/items/rope.webp":"d5efab0c","img/items/slime-jelly.webp":"b143caac","img/items/spider-silk.webp":"05276df5","img/items/twig.webp":"90b243ce","img/items/wild-mushroom.webp":"adb7aefd","img/items/wolf-tooth.webp":"ab453918","img/items/worn-glove.webp":"1db7593b","img/guestbook/catalog/anonymous-guest.webp":"5697e2fe","img/guestbook/catalog/bag.webp":"5ce37547","img/guestbook/catalog/chest.webp":"82af622d","img/guestbook/catalog/mushroom-soup.webp":"9d455d96","img/guestbook/catalog/oakleaf-potion.webp":"5baa3213","img/guestbook/catalog/wooden-cookbook.webp":"bd7a9b3b","img/tutorial/bag-items.webp":"c3bcd972","img/tutorial/bathing.webp":"cdc91759","img/tutorial/guest-cards.webp":"0db8839f","img/tutorial/item-sale.webp":"d454b4b7","img/tutorial/merchant-level.webp":"3f2b55f7","img/tutorial/merchant-loot.webp":"37206ff0","img/tutorial/merchant-shelf.webp":"fdba49d0","img/tutorial/merchant-visit.webp":"119f0df1","img/tutorial/return-gift.webp":"7e9337f1","img/tutorial/spring-hours.webp":"d473d2b6","img/tutorial/walking.webp":"78d61a86","img/restaurant/order-tickets/chill.webp":"48a30df4","img/restaurant/order-tickets/coin.webp":"ba502254","img/restaurant/order-tickets/cookbook.webp":"cf108762","img/restaurant/order-tickets/crate.webp":"3e7a6121","img/restaurant/order-tickets/flip.webp":"afcb85ec","img/restaurant/order-tickets/frame.webp":"18f30c34","img/restaurant/order-tickets/header.webp":"9d32e7ee","img/restaurant/order-tickets/lock.webp":"1ac7faff","img/restaurant/order-tickets/mushroom-pudding.webp":"8dca65e5","img/restaurant/order-tickets/panel-wood.webp":"67f85474","img/restaurant/order-tickets/restaurant-lv1.webp":"def92d42","img/restaurant/order-tickets/restaurant-lv2-preview.webp":"98a3a91c","img/restaurant/order-tickets/shelf-frame.webp":"815c8ce7","img/restaurant/order-tickets/shelf-plate.webp":"b5f3e466","img/restaurant/order-tickets/shelf-wood.webp":"819897cb","img/restaurant/order-tickets/slime-pudding.webp":"bc7a50eb","img/restaurant/order-tickets/stir.webp":"98c30fe7","img/restaurant/order-tickets/upgrade.webp":"297a80b2","audio/inn-theme-2.mp3":"3c5fddea","audio/inn-theme-3.mp3":"2f6fef2f","audio/inn-theme-4.mp3":"e2fbff2a","audio/inn-theme-5.mp3":"8a6a6a20","audio/inn-theme.mp3":"ff016350"};
-const BUILD='609fc2c04f27';
+const BUILD='595d08af20fc';
 // ===== ASSET HASH END =====
 // Every picture and font address carries a fingerprint of the file, so a changed file is fetched
 // at once and an unchanged one stays cached. Addresses written in this file are stamped by the tool;
@@ -8036,13 +8079,13 @@ function syncKeeperHud(){
 // 큰 창 하나에서 등급 선택 → 안내 → 놀이(걷기·청소 라운드) → 결과 순서로 바꾼다. 놀이 중에는 창을 닫을 수 없고 ‘포기’만 할 수 있다.
 let advGrade='일반',advRun=null,advGame=null;
 function advShell(inner){
-  return '<div class="adv" data-adventure><header class="keeper-header"><h2 id="adventure-title">모험</h2>'
-    +'<button type="button" class="inn-close" data-act="close" aria-label="닫기">×</button></header><div class="adv-body">'+inner+'</div></div>';
+  return '<div class="adv" data-adventure><div class="adv-crest"><h2 id="adventure-title">모험</h2></div>'
+    +'<button type="button" class="inn-close" data-act="close" aria-label="닫기">×</button><div class="adv-body">'+inner+'</div></div>';
 }
 function advBody(){return $('#layer [data-adventure] .adv-body');}
 function advHpText(){
   const k=state.keeper,max=keeperStats(k).hp,pct=max?Math.round(Math.min(1,k.hp/max)*1000)/10:0;
-  return '<span class="adv-hp-label">체력</span><span class="adv-hp-bar"><span style="width:'+pct+'%"></span></span><b>'+k.hp+' / '+max+'</b>';
+  return '<span class="adv-hp-label">체력</span><span class="adv-hp-bar"><span style="--hp:'+pct/100+'"></span></span><b>'+k.hp+' / '+max+'</b>';
 }
 function advSelect(){
   const cost=PLAYER_ADVENTURE_COST[advGrade],short=state.keeper.hp<cost;

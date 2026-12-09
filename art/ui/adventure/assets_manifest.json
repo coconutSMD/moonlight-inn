@@ -1,0 +1,726 @@
+{
+  "modal/adventure_frame.png": {
+    "width": 960,
+    "height": 758,
+    "palette_colors": 100,
+    "notes": "고정형 모험 창 목재 프레임. 제목과 닫기 버튼은 별도. 중앙 투명, 지붕·월계수 장식 포함.",
+    "reference_position_px": [
+      224,
+      138
+    ]
+  },
+  "modal/parchment_adventure.png": {
+    "width": 880,
+    "height": 582,
+    "palette_colors": 46,
+    "notes": "양피지 배경 및 하단 풍경 장식. 컨트롤/문자 없음.",
+    "reference_position_px": [
+      264,
+      278
+    ]
+  },
+  "materials/parchment_tile.png": {
+    "width": 128,
+    "height": 64,
+    "palette_colors": 18,
+    "notes": "원본의 빈 양피지 부분에서 추출한 재질 샘플. 반복 타일용 경계 미보장."
+  },
+  "materials/wood_tile.png": {
+    "width": 124,
+    "height": 20,
+    "palette_colors": 17,
+    "notes": "목재 질감 샘플. 반복 타일용 경계 미보장."
+  },
+  "modal/close_button.png": {
+    "width": 62,
+    "height": 62,
+    "palette_colors": 44,
+    "notes": "닫기 버튼, 원형 X 포함.",
+    "reference_position_px": [
+      1096,
+      206
+    ]
+  },
+  "modal/title_plaque_blank.png": {
+    "width": 258,
+    "height": 78,
+    "palette_colors": 39,
+    "notes": "선택적 독립 타이틀 명패. 모험 프레임에는 명패가 이미 포함되어 있으므로 대체용.",
+    "reference_position_px": [
+      576,
+      190
+    ]
+  },
+  "ornaments/roof_crest.png": {
+    "width": 122,
+    "height": 58,
+    "palette_colors": 40,
+    "notes": "선택적 지붕 문양. 기본 프레임에 포함.",
+    "reference_position_px": [
+      644,
+      138
+    ]
+  },
+  "ornaments/laurel_left.png": {
+    "width": 58,
+    "height": 66,
+    "palette_colors": 30,
+    "notes": "왼쪽 월계수 장식. 기본 프레임에 포함.",
+    "reference_position_px": [
+      528,
+      198
+    ]
+  },
+  "ornaments/laurel_right.png": {
+    "width": 58,
+    "height": 66,
+    "palette_colors": 30,
+    "notes": "왼쪽 월계수 반전. 선택적 장식."
+  },
+  "adventure/stamina_panel.png": {
+    "width": 720,
+    "height": 76,
+    "palette_colors": 52,
+    "notes": "체력바용 나무 명패. 모든 수치·라벨·게이지를 제거.",
+    "nine_slice_px": [
+      34,
+      20,
+      34,
+      20
+    ],
+    "reference_position_px": [
+      344,
+      372
+    ]
+  },
+  "adventure/stamina_track.png": {
+    "width": 432,
+    "height": 30,
+    "palette_colors": 21,
+    "notes": "체력 빈 게이지. fill을 안쪽으로 클리핑.",
+    "nine_slice_px": [
+      12,
+      8,
+      12,
+      8
+    ],
+    "reference_position_px": [
+      486,
+      394
+    ]
+  },
+  "adventure/stamina_fill.png": {
+    "width": 416,
+    "height": 16,
+    "palette_colors": 4,
+    "notes": "좌측부터 비율에 맞춰 클리핑하는 게이지 채움."
+  },
+  "hud/xp_fill.png": {
+    "width": 182,
+    "height": 10,
+    "palette_colors": 3,
+    "notes": "좌측부터 비율에 맞춰 클리핑하는 게이지 채움."
+  },
+  "adventure/ranks/common_normal.png": {
+    "width": 190,
+    "height": 142,
+    "palette_colors": 53,
+    "notes": "등급 버튼, 문장만 비움. 등급 심볼 장식 포함.",
+    "reference_position_px": [
+      324,
+      468
+    ]
+  },
+  "adventure/ranks/common_hover.png": {
+    "width": 190,
+    "height": 142,
+    "palette_colors": 50,
+    "notes": "등급 버튼 hover 상태."
+  },
+  "adventure/ranks/common_selected.png": {
+    "width": 190,
+    "height": 142,
+    "palette_colors": 52,
+    "notes": "등급 버튼 selected 상태."
+  },
+  "adventure/ranks/common_pressed.png": {
+    "width": 190,
+    "height": 142,
+    "palette_colors": 53,
+    "notes": "등급 버튼 pressed 상태."
+  },
+  "adventure/ranks/common_disabled.png": {
+    "width": 190,
+    "height": 142,
+    "palette_colors": 51,
+    "notes": "등급 버튼 disabled 상태."
+  },
+  "adventure/ranks/uncommon_normal.png": {
+    "width": 182,
+    "height": 144,
+    "palette_colors": 53,
+    "notes": "등급 버튼, 문장만 비움. 등급 심볼 장식 포함.",
+    "reference_position_px": [
+      520,
+      466
+    ]
+  },
+  "adventure/ranks/uncommon_hover.png": {
+    "width": 182,
+    "height": 144,
+    "palette_colors": 53,
+    "notes": "등급 버튼 hover 상태."
+  },
+  "adventure/ranks/uncommon_selected.png": {
+    "width": 182,
+    "height": 144,
+    "palette_colors": 54,
+    "notes": "등급 버튼 selected 상태."
+  },
+  "adventure/ranks/uncommon_pressed.png": {
+    "width": 182,
+    "height": 144,
+    "palette_colors": 53,
+    "notes": "등급 버튼 pressed 상태."
+  },
+  "adventure/ranks/uncommon_disabled.png": {
+    "width": 182,
+    "height": 144,
+    "palette_colors": 51,
+    "notes": "등급 버튼 disabled 상태."
+  },
+  "adventure/ranks/rare_normal.png": {
+    "width": 182,
+    "height": 144,
+    "palette_colors": 52,
+    "notes": "등급 버튼, 문장만 비움. 등급 심볼 장식 포함.",
+    "reference_position_px": [
+      708,
+      466
+    ]
+  },
+  "adventure/ranks/rare_hover.png": {
+    "width": 182,
+    "height": 144,
+    "palette_colors": 52,
+    "notes": "등급 버튼 hover 상태."
+  },
+  "adventure/ranks/rare_selected.png": {
+    "width": 182,
+    "height": 144,
+    "palette_colors": 53,
+    "notes": "등급 버튼 selected 상태."
+  },
+  "adventure/ranks/rare_pressed.png": {
+    "width": 182,
+    "height": 144,
+    "palette_colors": 52,
+    "notes": "등급 버튼 pressed 상태."
+  },
+  "adventure/ranks/rare_disabled.png": {
+    "width": 182,
+    "height": 144,
+    "palette_colors": 52,
+    "notes": "등급 버튼 disabled 상태."
+  },
+  "adventure/ranks/advanced_normal.png": {
+    "width": 186,
+    "height": 144,
+    "palette_colors": 54,
+    "notes": "등급 버튼, 문장만 비움. 등급 심볼 장식 포함.",
+    "reference_position_px": [
+      896,
+      466
+    ]
+  },
+  "adventure/ranks/advanced_hover.png": {
+    "width": 186,
+    "height": 144,
+    "palette_colors": 54,
+    "notes": "등급 버튼 hover 상태."
+  },
+  "adventure/ranks/advanced_selected.png": {
+    "width": 186,
+    "height": 144,
+    "palette_colors": 55,
+    "notes": "등급 버튼 selected 상태."
+  },
+  "adventure/ranks/advanced_pressed.png": {
+    "width": 186,
+    "height": 144,
+    "palette_colors": 54,
+    "notes": "등급 버튼 pressed 상태."
+  },
+  "adventure/ranks/advanced_disabled.png": {
+    "width": 186,
+    "height": 144,
+    "palette_colors": 53,
+    "notes": "등급 버튼 disabled 상태."
+  },
+  "adventure/emblems/common.png": {
+    "width": 58,
+    "height": 42,
+    "palette_colors": 31,
+    "notes": "독립 등급 문장. 버튼에 이미 포함되어 있어 대체/재사용용.",
+    "reference_position_px": [
+      392,
+      470
+    ]
+  },
+  "adventure/emblems/uncommon.png": {
+    "width": 60,
+    "height": 48,
+    "palette_colors": 32,
+    "notes": "독립 등급 문장. 버튼에 이미 포함되어 있어 대체/재사용용.",
+    "reference_position_px": [
+      582,
+      466
+    ]
+  },
+  "adventure/emblems/rare.png": {
+    "width": 60,
+    "height": 48,
+    "palette_colors": 30,
+    "notes": "독립 등급 문장. 버튼에 이미 포함되어 있어 대체/재사용용.",
+    "reference_position_px": [
+      772,
+      466
+    ]
+  },
+  "adventure/emblems/advanced.png": {
+    "width": 62,
+    "height": 48,
+    "palette_colors": 32,
+    "notes": "독립 등급 문장. 버튼에 이미 포함되어 있어 대체/재사용용.",
+    "reference_position_px": [
+      958,
+      466
+    ]
+  },
+  "adventure/start_disabled.png": {
+    "width": 656,
+    "height": 80,
+    "palette_colors": 36,
+    "notes": "체력 부족 시 버튼. 중앙 텍스트는 코드에서 표시.",
+    "nine_slice_px": [
+      36,
+      24,
+      36,
+      24
+    ],
+    "reference_position_px": [
+      376,
+      648
+    ]
+  },
+  "adventure/start_normal.png": {
+    "width": 656,
+    "height": 80,
+    "palette_colors": 28,
+    "notes": "모험 시작 버튼 normal 상태.",
+    "nine_slice_px": [
+      36,
+      24,
+      36,
+      24
+    ]
+  },
+  "adventure/start_hover.png": {
+    "width": 656,
+    "height": 80,
+    "palette_colors": 30,
+    "notes": "모험 시작 버튼 hover 상태.",
+    "nine_slice_px": [
+      36,
+      24,
+      36,
+      24
+    ]
+  },
+  "adventure/start_pressed.png": {
+    "width": 656,
+    "height": 80,
+    "palette_colors": 27,
+    "notes": "모험 시작 버튼 pressed 상태.",
+    "nine_slice_px": [
+      36,
+      24,
+      36,
+      24
+    ]
+  },
+  "hud/player_panel.png": {
+    "width": 302,
+    "height": 92,
+    "palette_colors": 42,
+    "notes": "플레이어 HUD 바탕. 초상화·레벨·경험치 별도.",
+    "nine_slice_px": [
+      20,
+      18,
+      20,
+      18
+    ],
+    "reference_position_px": [
+      6,
+      128
+    ]
+  },
+  "hud/avatar_frame.png": {
+    "width": 68,
+    "height": 68,
+    "palette_colors": 28,
+    "notes": "빈 초상화 액자.",
+    "reference_position_px": [
+      20,
+      142
+    ]
+  },
+  "hud/level_badge.png": {
+    "width": 66,
+    "height": 30,
+    "palette_colors": 30,
+    "notes": "레벨 배지 배경. Lv. 텍스트는 동적으로 표시.",
+    "nine_slice_px": [
+      12,
+      6,
+      12,
+      6
+    ],
+    "reference_position_px": [
+      228,
+      140
+    ]
+  },
+  "hud/xp_track.png": {
+    "width": 192,
+    "height": 18,
+    "palette_colors": 4,
+    "notes": "빈 경험치 게이지.",
+    "nine_slice_px": [
+      8,
+      4,
+      8,
+      4
+    ],
+    "reference_position_px": [
+      98,
+      190
+    ]
+  },
+  "hud/top_banner.png": {
+    "width": 1408,
+    "height": 80,
+    "palette_colors": 36,
+    "notes": "상단 HUD 목재 띠. 로고, 재화, 뉴스, 설정 버튼 분리.",
+    "nine_slice_px": [
+      28,
+      16,
+      28,
+      16
+    ],
+    "reference_position_px": [
+      0,
+      30
+    ]
+  },
+  "hud/coin_button.png": {
+    "width": 108,
+    "height": 42,
+    "palette_colors": 39,
+    "notes": "빈 목재 버튼 배경. 아이콘과 텍스트 별도.",
+    "nine_slice_px": [
+      14,
+      10,
+      14,
+      10
+    ],
+    "reference_position_px": [
+      206,
+      58
+    ]
+  },
+  "hud/news_button.png": {
+    "width": 174,
+    "height": 46,
+    "palette_colors": 37,
+    "notes": "빈 목재 버튼 배경. 아이콘과 텍스트 별도.",
+    "nine_slice_px": [
+      14,
+      10,
+      14,
+      10
+    ],
+    "reference_position_px": [
+      1104,
+      54
+    ]
+  },
+  "hud/settings_button.png": {
+    "width": 106,
+    "height": 46,
+    "palette_colors": 39,
+    "notes": "빈 목재 버튼 배경. 아이콘과 텍스트 별도.",
+    "nine_slice_px": [
+      14,
+      10,
+      14,
+      10
+    ],
+    "reference_position_px": [
+      1288,
+      54
+    ]
+  },
+  "navigation/bar.png": {
+    "width": 1400,
+    "height": 76,
+    "palette_colors": 35,
+    "notes": "하단 메뉴 목재 바탕. 메뉴 아이콘·텍스트·선택 배경·구분선 별도.",
+    "nine_slice_px": [
+      30,
+      16,
+      30,
+      16
+    ],
+    "reference_position_px": [
+      4,
+      972
+    ]
+  },
+  "navigation/tab_selected.png": {
+    "width": 264,
+    "height": 68,
+    "palette_colors": 42,
+    "notes": "선택된 하단 탭 금빛 배경. 아이콘 및 문자 별도.",
+    "nine_slice_px": [
+      24,
+      14,
+      24,
+      14
+    ],
+    "reference_position_px": [
+      572,
+      976
+    ]
+  },
+  "navigation/divider.png": {
+    "width": 6,
+    "height": 42,
+    "palette_colors": 8,
+    "notes": "메뉴 사이 황동 구분선.",
+    "reference_position_px": [
+      292,
+      988
+    ]
+  },
+  "guest/guest_panel.png": {
+    "width": 1380,
+    "height": 288,
+    "palette_colors": 26,
+    "notes": "독립 목재 프레임. 가려진 원본 영역은 재구성.",
+    "nine_slice_px": [
+      12,
+      12,
+      12,
+      12
+    ]
+  },
+  "guest/guest_header.png": {
+    "width": 1360,
+    "height": 44,
+    "palette_colors": 13,
+    "notes": "독립 목재 프레임. 가려진 원본 영역은 재구성.",
+    "nine_slice_px": [
+      12,
+      12,
+      12,
+      12
+    ]
+  },
+  "guest/slot_locked.png": {
+    "width": 196,
+    "height": 112,
+    "palette_colors": 49,
+    "notes": "잠금 객실 슬롯. X 목재 판자 포함.",
+    "reference_position_px": [
+      28,
+      838
+    ]
+  },
+  "guest/slot_empty.png": {
+    "width": 196,
+    "height": 112,
+    "palette_colors": 22,
+    "notes": "독립 목재 프레임. 가려진 원본 영역은 재구성.",
+    "nine_slice_px": [
+      12,
+      12,
+      12,
+      12
+    ]
+  },
+  "guest/slot_occupied.png": {
+    "width": 196,
+    "height": 114,
+    "palette_colors": 26,
+    "notes": "손님이 있는 슬롯. 이름, 체류시간, 상태, 초상화 별도.",
+    "nine_slice_px": [
+      12,
+      12,
+      12,
+      12
+    ],
+    "reference_position_px": [
+      28,
+      722
+    ]
+  },
+  "icons/lantern.png": {
+    "width": 34,
+    "height": 52,
+    "palette_colors": 28,
+    "notes": "시안에서 분리한 독립 UI 아이콘. 2×2 격자 및 불투명 팔레트 보정.",
+    "reference_position_px": [
+      20,
+      50
+    ]
+  },
+  "icons/coin.png": {
+    "width": 24,
+    "height": 24,
+    "palette_colors": 28,
+    "notes": "시안에서 분리한 독립 UI 아이콘. 2×2 격자 및 불투명 팔레트 보정.",
+    "reference_position_px": [
+      222,
+      66
+    ]
+  },
+  "icons/news_book.png": {
+    "width": 32,
+    "height": 26,
+    "palette_colors": 28,
+    "notes": "시안에서 분리한 독립 UI 아이콘. 2×2 격자 및 불투명 팔레트 보정.",
+    "reference_position_px": [
+      1122,
+      62
+    ]
+  },
+  "icons/settings_gear.png": {
+    "width": 34,
+    "height": 34,
+    "palette_colors": 28,
+    "notes": "시안에서 분리한 독립 UI 아이콘. 2×2 격자 및 불투명 팔레트 보정.",
+    "reference_position_px": [
+      1304,
+      60
+    ]
+  },
+  "icons/calendar.png": {
+    "width": 50,
+    "height": 50,
+    "palette_colors": 28,
+    "notes": "시안에서 분리한 독립 UI 아이콘. 2×2 격자 및 불투명 팔레트 보정.",
+    "reference_position_px": [
+      1346,
+      134
+    ]
+  },
+  "icons/stamina.png": {
+    "width": 28,
+    "height": 38,
+    "palette_colors": 28,
+    "notes": "시안에서 분리한 독립 UI 아이콘. 2×2 격자 및 불투명 팔레트 보정.",
+    "reference_position_px": [
+      380,
+      390
+    ]
+  },
+  "icons/bag.png": {
+    "width": 38,
+    "height": 48,
+    "palette_colors": 28,
+    "notes": "시안에서 분리한 독립 UI 아이콘. 2×2 격자 및 불투명 팔레트 보정.",
+    "reference_position_px": [
+      108,
+      984
+    ]
+  },
+  "icons/guestbook.png": {
+    "width": 46,
+    "height": 44,
+    "palette_colors": 28,
+    "notes": "시안에서 분리한 독립 UI 아이콘. 2×2 격자 및 불투명 팔레트 보정.",
+    "reference_position_px": [
+      376,
+      986
+    ]
+  },
+  "icons/inn.png": {
+    "width": 54,
+    "height": 50,
+    "palette_colors": 28,
+    "notes": "시안에서 분리한 독립 UI 아이콘. 2×2 격자 및 불투명 팔레트 보정.",
+    "reference_position_px": [
+      646,
+      982
+    ]
+  },
+  "icons/guest_key.png": {
+    "width": 20,
+    "height": 28,
+    "palette_colors": 28,
+    "notes": "시안에서 분리한 독립 UI 아이콘. 2×2 격자 및 불투명 팔레트 보정.",
+    "reference_position_px": [
+      40,
+      682
+    ]
+  },
+  "icons/bed.png": {
+    "width": 28,
+    "height": 22,
+    "palette_colors": 26,
+    "notes": "시안에서 분리한 독립 UI 아이콘. 2×2 격자 및 불투명 팔레트 보정.",
+    "reference_position_px": [
+      1256,
+      684
+    ]
+  },
+  "icons/sunflower.png": {
+    "width": 30,
+    "height": 48,
+    "palette_colors": 28,
+    "notes": "시안에서 분리한 독립 UI 아이콘. 2×2 격자 및 불투명 팔레트 보정.",
+    "reference_position_px": [
+      44,
+      738
+    ]
+  },
+  "icons/notification.png": {
+    "width": 20,
+    "height": 20,
+    "palette_colors": 27,
+    "notes": "시안에서 분리한 독립 UI 아이콘. 2×2 격자 및 불투명 팔레트 보정.",
+    "reference_position_px": [
+      136,
+      984
+    ]
+  },
+  "icons/stamina_disabled.png": {
+    "width": 28,
+    "height": 38,
+    "palette_colors": 1,
+    "notes": "체력 부족 버튼용 단색 번개 아이콘."
+  },
+  "icons/clock.png": {
+    "width": 24,
+    "height": 24,
+    "palette_colors": 2,
+    "notes": "체류 시간 아이콘."
+  },
+  "icons/player_avatar_sample.png": {
+    "width": 64,
+    "height": 64,
+    "palette_colors": 13,
+    "notes": "첨부 원본 차콜 플레이어를 잘라 만든 예시 초상화. 실제 사용자 초상으로 교체."
+  }
+}

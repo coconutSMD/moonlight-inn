@@ -19,6 +19,7 @@
 #        python -I tools/prep-art.py --dev-attendance art  (출석 아이콘·도장 갱신)
 #        python -I tools/prep-art.py --dev-keeper-hud art  (여관 주인 정보 패널·플레이어 서 있는 그림 갱신)
 #        python -I tools/prep-art.py --dev-minigames art  (플레이어 모험 미니게임 그림 갱신)
+#        python -I tools/prep-art.py --dev-adventure-ui art  (모험 창 액자·양피지·체력·등급·시작 버튼 갱신)
 # 그림을 만든 뒤에는 python tools/prep-assets.py 로 주소 지문과 새 버전 표시를 다시 붙인다.
 # 사용자 그림은 2배 픽셀(2x2)이라 NEAREST 로 절반 크기(세계 좌표 1px)로 줄여 저장한다.
 # 배치 파일(JSON)에서는 그림 위치·칸 크기·기준점·그리는 순서만 쓴다. 시간·속도·경로 같은 시스템 값은 쓰지 않는다.
@@ -536,6 +537,55 @@ def prepare_sweep_keeper(base, check_only):
             row.paste(frame, (i * 128, 0))
         save(row, out / 'keeper-broom-walk.webp', exact=True)
 
+def prepare_adventure_ui(art, check_only):
+    """모험 창 UI. art/ui/adventure/ (2배 픽셀) → dev/img/adventure/ (절반).
+    액자는 화면 크기에 맞춰 늘어나도록 둘로 나눈다.
+      frame.webp: 위쪽 가운데 장식을 걷어 내고 위 테두리를 평평하게 이은 9조각용 액자(480×335).
+      frame-crest.webp: 지붕·명패·월계수가 있는 위쪽 가운데 장식(340×70). 액자 위 가운데에 겹친다."""
+    base = Path(art) / 'ui' / 'adventure'
+    out = Path('dev/img/adventure')
+    def load(rel, size=None):
+        source = base / rel
+        with Image.open(source) as original:
+            im = original.convert('RGBA')
+        if (size and im.size != size) or not is_2x(im):
+            sys.exit(f'{source}은 ' + (f'{size[0]}×{size[1]}px ' if size else '') + '2배 픽셀 PNG여야 해요')
+        return im
+    frame = load('modal/adventure_frame.png', (960, 758))
+    plain = frame.crop((0, 88, 960, 758))
+    # 위 테두리(왼쪽 모서리 장식과 계단 사이의 평평한 나무 띠, x 70~130)를 가운데에 이어 붙인다.
+    tile = plain.crop((70, 0, 130, 72))
+    for x in range(66, 894, 60):
+        piece = tile.crop((0, 0, min(60, 894 - x), 72))
+        plain.paste(piece, (x, 0))
+    crest = frame.crop((140, 0, 820, 140))
+    # 양피지: 위·아래 가운데의 작은 마름모는 가로로 늘어나면 찌그러지므로 옆의 선으로 덮는다.
+    parchment = load('modal/parchment_adventure.png', (880, 582))
+    parchment.paste(parchment.crop((300, 0, 380, 44)), (400, 0))
+    parchment.paste(parchment.crop((300, 0, 380, 44)), (460, 0))
+    parchment.paste(parchment.crop((300, 544, 380, 582)), (400, 544))
+    parchment.paste(parchment.crop((300, 544, 380, 582)), (460, 544))
+    parts = {
+        'frame': plain,
+        'frame-crest': crest,
+        'parchment': parchment,
+        'close': load('modal/close_button.png', (62, 62)),
+        'stamina-panel': load('adventure/stamina_panel.png', (720, 76)),
+        'stamina-track': load('adventure/stamina_track.png', (432, 30)),
+        'stamina-fill': load('adventure/stamina_fill.png', (416, 16)),
+        'stamina-icon': load('icons/stamina.png', (28, 38)),
+        'stamina-icon-off': load('icons/stamina_disabled.png', (28, 38)),
+    }
+    for state in ('normal', 'hover', 'pressed', 'disabled'):
+        parts[f'start-{state}'] = load(f'adventure/start_{state}.png', (656, 80))
+    for grade in ('common', 'uncommon', 'rare', 'advanced'):
+        for state in ('normal', 'hover', 'selected', 'pressed'):
+            parts[f'rank-{grade}-{state}'] = load(f'adventure/ranks/{grade}_{state}.png')
+    if check_only:
+        return
+    for name, im in parts.items():
+        save(half(im), out / f'{name}.webp', exact=True)
+
 def prepare_minigames(art, check_only):
     """플레이어 모험 미니게임 그림. art/minigames/<게임>/ → dev/img/minigames/<게임>/."""
     base = Path(art) / 'minigames' / 'sweep'
@@ -767,6 +817,9 @@ def main():
         return
     if '--dev-minigames' in sys.argv:
         prepare_minigames(art, check_only)
+        return
+    if '--dev-adventure-ui' in sys.argv:
+        prepare_adventure_ui(art, check_only)
         return
     if '--dev-keeper-hud' in sys.argv:
         prepare_keeper_hud(art, check_only)
