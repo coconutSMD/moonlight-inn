@@ -1,0 +1,30 @@
+{
+  "id": "moryang-innkeeper-hud",
+  "canvasPx": [282, 90],
+  "screenAnchor": "top-left",
+  "defaultMarginPx": [24, 24],
+  "pixelBlockPx": [2, 2],
+  "textureFilter": "nearest",
+  "coordinates": "top-left, x/y/width/height, design pixels",
+  "layers": {
+    "panel": {"file": "assets/panel.png", "rect": [0, 0, 282, 90], "slice": [12, 14, 16, 12]},
+    "portraitFrame": {"file": "assets/portrait_frame.png", "rect": [10, 10, 64, 64]},
+    "portraitClip": {"rect": [14, 14, 56, 56]},
+    "levelBadge": {"file": "assets/level_badge.png", "rect": [216, 12, 50, 22]},
+    "xpTrack": {"file": "assets/xp_track.png", "rect": [86, 58, 180, 14]},
+    "xpFill": {"file": "assets/xp_fill.png", "rect": [88, 60, 176, 10]},
+    "xpEnd": {"file": "assets/xp_end.png", "sizePx": [2, 8]}
+  },
+  "text": {
+    "nickname": {"rect": [86, 8, 124, 28], "sizePx": 19, "weight": 800, "color": "#fae5bd", "align": "left"},
+    "level": {"rect": [216, 12, 50, 22], "sizePx": 12, "weight": 800, "color": "#46301a", "align": "center"},
+    "xpLabel": {"rect": [86, 42, 42, 16], "sizePx": 11, "weight": 600, "color": "#d6b991", "align": "left"},
+    "xpValue": {"rect": [132, 42, 134, 16], "sizePx": 12, "weight": 800, "color": "#f6e1b7", "align": "right"}
+  },
+  "runtime": {
+    "portraitOptional": true,
+    "xpFields": ["currentXp", "nextXp"],
+    "fillWidthFormula": "clamp(round((currentXp / nextXp) * 88) * 2, 0, 176)",
+    "emptyOrUnknownTargetFillPx": 0
+  }
+}

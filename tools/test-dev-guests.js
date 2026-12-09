@@ -15,6 +15,7 @@ const game = new Function('Math', logic + `
     resolveGuestLoot, checkIn, spawnGuest, extraServiceChance, serviceMood, completeGuestIntroduction, startGuestTrip, occupiedRooms, upgradeInn, startBoardConstruction, startRestaurantConstruction, DODORING_CARD_CUES, BAMI_CUES, HAEBA_CUES, PURU_CUES, DOR_CUES, giveDorMaterials, finishGuestDebut, settleAwayTime, resumeAwayBacklog, advance, formatElapsedTime, formatTripTime, activitiesFor, stayActivityAt,
     nextAffinityNotice, promoteAffinity, dismissAffinityNotice, GUEST_AFFINITY, GIFT_GRADE_WEIGHTS, GUEST_RARITIES, chooseTripGift, givePlayerItem, completeAffinityEvent, discoverPreference, updateGuestGrowth, finishDodoringEvolution,
     unreadEntry, markRead, recipeBookChoices, readRecipeBook, acknowledgeGuestNotice, visitBill, ITEM_CATALOG, RECIPE_CATALOG, startCooking, collectCookedDish, kstDay, attendanceStatus, claimAttendance, attendanceFrom, attendanceItemPool, ATTENDANCE_GOOD_CHANCES, ATTENDANCE_NORMAL, ATTENDANCE_GOOD, ATTENDANCE_DAYS, COOKING_ENHANCE_CHANCES, COOKING_ENHANCE_COST, enhanceBlock, cookedQuantity, nextEnhanceChance, canEnhanceCookedDish, enhanceCookedDish,
+    keeperFrom, keeperStats, keeperNeed, gainKeeperExp, keeperOpenDays, KEEPER_MAX_LEVEL,
     classifyReturns() { queueReadyReturns(state); },
     start() { state = newState(); return state; },
     load(raw) { state = parseSave(raw); return state; }
@@ -3915,3 +3916,38 @@ console.log('첫 만남 때문에 멈춘 자리 비운 시간 이어 계산 검�
   roll = originalRoll; queuedRolls = [];
 }
 console.log('출석 이벤트(한국 시간 0시·7일 한 바퀴·보상 뽑기·연속 확률·빠진 날·시계 되돌리기·저장 복원) 검사 통과');
+
+{
+  // 여관 주인 성장: Lv 1 체력 10·공격력 3·운 0, 레벨마다 체력 +1~2·공격력 +1, 필요 경험치 20·30·40…
+  const s = game.start();
+  assert.deepEqual({ lv: s.keeper.lv, exp: s.keeper.exp, hpUps: s.keeper.hpUps }, { lv: 1, exp: 0, hpUps: '' });
+  assert.equal(s.keeper.since, game.kstDay());
+  assert.deepEqual(game.keeperStats(s.keeper), { hp: 10, atk: 3, luck: 0 });
+  assert.deepEqual([1, 2, 3, 9, 11].map(game.keeperNeed), [20, 30, 40, 100, 120]);
+  const rolls = [0.1, 0.9];
+  let i = 0;
+  assert.equal(game.gainKeeperExp(s, 19, () => rolls[i++ % 2]), 0);
+  assert.equal(game.gainKeeperExp(s, 1 + 30 + 5, () => rolls[i++ % 2]), 2);
+  assert.deepEqual({ lv: s.keeper.lv, exp: s.keeper.exp, hpUps: s.keeper.hpUps }, { lv: 3, exp: 5, hpUps: '12' });
+  assert.deepEqual(game.keeperStats(s.keeper), { hp: 13, atk: 5, luck: 0 });
+  // Lv 10까지 누적 540, Lv 12까지 770.
+  const t = game.start();
+  game.gainKeeperExp(t, 539); assert.equal(t.keeper.lv, 9);
+  game.gainKeeperExp(t, 1); assert.equal(t.keeper.lv, 10);
+  game.gainKeeperExp(t, 230); assert.deepEqual([t.keeper.lv, t.keeper.exp, t.keeper.hpUps.length], [12, 0, 11]);
+  const st = game.keeperStats(t.keeper);
+  assert.equal(st.atk, 14); assert.ok(st.hp >= 21 && st.hp <= 32); assert.equal(st.luck, 0);
+  // 저장 복원: 망가진 값은 고치고, 이 기능 전의 저장은 첫 출석일(없으면 오늘)을 개업일로 삼는다.
+  const saved = JSON.parse(JSON.stringify(t));
+  const restored = game.load(JSON.stringify(saved)).keeper;
+  assert.deepEqual(restored, t.keeper);
+  delete saved.keeper; saved.attendance = { first: game.kstDay() - 4 };
+  const old = game.load(JSON.stringify(saved));
+  assert.deepEqual({ lv: old.keeper.lv, exp: old.keeper.exp }, { lv: 1, exp: 0 });
+  assert.equal(game.keeperOpenDays(old), 5);
+  assert.deepEqual(game.keeperFrom({ lv: 4, exp: 999, hpUps: 'x2' }), game.keeperFrom({ lv: 4, exp: 49, hpUps: '212' }));
+  const top = game.keeperFrom({ lv: game.KEEPER_MAX_LEVEL });
+  const maxed = { keeper: top };
+  assert.equal(game.gainKeeperExp(maxed, 1000), 0); assert.equal(top.exp, 0);
+}
+console.log('여관 주인 레벨·경험치·스탯·개업 일수·저장 복원 검사 통과');
