@@ -13,9 +13,9 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
 <!-- The first screen uses these three fonts; start them with the page instead of after the styles. -->
-<link rel="preload" href="fonts/Paperlogy-4Regular.woff2?h=6eb2cdfa" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="fonts/Paperlogy-5Medium.woff2?h=252d2014" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="fonts/heading.woff2?h=faec8fed" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/Paperlogy-4Regular.woff2?h=b69fd0a8" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/Paperlogy-5Medium.woff2?h=9b10e572" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/heading.woff2?h=d6dfaeb4" as="font" type="font/woff2" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Jua&display=swap" rel="stylesheet">
@@ -111,11 +111,11 @@ textarea{
 #world .grass{background-position:0 0}
 #world .grass.gust{animation:gust 2.4s steps(24,jump-none) 1}
 @keyframes gust{from{background-position-y:0}to{background-position-y:var(--gend)}}
-@font-face{font-family:SignHeading;src:url(fonts/heading.woff2?h=faec8fed) format('woff2');font-display:swap}
-@font-face{font-family:SignCountdown;src:url(fonts/countdown.woff2?h=d25b5b4f) format('woff2');font-display:swap}
-@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-3Light.woff2?h=d65bb8d0) format('woff2');font-weight:300;font-display:swap}
-@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-4Regular.woff2?h=6eb2cdfa) format('woff2');font-weight:400;font-display:swap}
-@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-5Medium.woff2?h=252d2014) format('woff2');font-weight:500;font-display:swap}
+@font-face{font-family:SignHeading;src:url(fonts/heading.woff2?h=d6dfaeb4) format('woff2');font-display:swap}
+@font-face{font-family:SignCountdown;src:url(fonts/countdown.woff2?h=4256d768) format('woff2');font-display:swap}
+@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-3Light.woff2?h=1d503987) format('woff2');font-weight:300;font-display:swap}
+@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-4Regular.woff2?h=b69fd0a8) format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-5Medium.woff2?h=9b10e572) format('woff2');font-weight:500;font-display:swap}
 .build-sign{
   position:absolute;left:618px;top:607px;transform:translate(-50%,-100%);width:9.5em;aspect-ratio:264/167;
   background:url(img/build-sign.webp?h=6266943f) center/contain no-repeat;image-rendering:pixelated;pointer-events:none;
@@ -1360,6 +1360,79 @@ body.page #view.reading{
 .dock-button img{display:block;width:52px;height:52px;image-rendering:pixelated;pointer-events:none;filter:drop-shadow(0 2px 2px #0007)}
 @media(hover:hover){.dock-button:hover img{filter:drop-shadow(0 2px 2px #0007) brightness(1.12)}}
 .dock-button:active img{transform:translateY(1px)}
+/* ===== 플레이어 모험 ===== */
+#layer .sheet:has([data-adventure]){
+  position:relative;display:flex;flex-direction:column;width:min(100%,920px);max-width:none;height:min(100%,660px);max-height:none;padding:0;overflow:hidden;
+  border:9px solid transparent;border-radius:0;border-image:url(img/menu/frame.webp?h=07274099) 16 24 fill / 1 / 0 repeat;background:#422c20;box-shadow:0 9px 28px #110a0780;
+}
+.adv{display:flex;flex-direction:column;flex:1;min-height:0;font-family:Paperlogy,sans-serif}
+.adv [hidden]{display:none!important}
+.adv-body{flex:1;min-height:0;display:flex;flex-direction:column;background:url(img/guestbook/paper.webp?h=b3a7c065),linear-gradient(140deg,#f6e8c7,#efd7a3);color:#4a301c;overflow:auto}
+.adv-select,.adv-card{display:grid;align-content:center;gap:clamp(10px,2.4vh,18px);width:min(100%,560px);margin:auto;padding:clamp(12px,3vw,24px)}
+.adv-hp{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 12px;margin:0;padding:8px 12px;background:#4b3220;color:#fae5bd;font:500 16px/1.3 Paperlogy,sans-serif;box-shadow:inset 0 0 0 1px #8a6440}
+.adv-hp b{font-size:20px;font-variant-numeric:tabular-nums}
+.adv-hp small{color:#d6b991;font-size:13px}
+.adv-grades{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(4px,1.4vw,10px)}
+.adv-grade{
+  display:grid;gap:3px;min-height:76px;padding:8px 2px;border:2px solid #8a6440;border-radius:3px;background:#fff4da;color:#4a301c;
+  font:500 clamp(15px,3.8vw,19px)/1.2 Paperlogy,sans-serif;cursor:pointer;box-shadow:none;text-align:center;
+}
+.adv-grade small{font-size:clamp(11px,2.8vw,13px);color:#7a5a3a}
+.adv-grade[aria-checked="true"]{background:#6b4a2c;border-color:#3c291d;color:#fae5bd}
+.adv-grade[aria-checked="true"] small{color:#e8cf9f}
+.adv-go{min-height:52px;font-size:19px}
+.adv-go:disabled{opacity:.5;cursor:default;filter:grayscale(.5)}
+.adv-note{margin:0;font:400 14px/1.5 Paperlogy,sans-serif;color:#6d5a43;text-align:center;word-break:keep-all}
+.adv-card h3{margin:0;text-align:center;font:500 clamp(24px,5vw,32px)/1.2 Paperlogy,sans-serif;color:#3f2814}
+.adv-card dl{margin:0;display:grid;gap:0}
+.adv-card dl>div{display:flex;justify-content:space-between;gap:8px;padding:7px 2px;border-bottom:1px solid #a6815075;font-size:15px}
+.adv-card dt{color:#6d4c2e}.adv-card dd{margin:0;color:#3f2814;text-align:right}
+.adv-card ul{margin:0;padding:0 0 0 18px;font:400 15px/1.6 Paperlogy,sans-serif;word-break:keep-all}
+.adv-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
+.adv-actions button{min-width:130px}
+.adv-result-ok{color:#4d6a1f}.adv-result-fail{color:#8b2f22}
+.adv-loot{list-style:none;margin:0;padding:0 !important;display:grid;gap:6px}
+.adv-loot li{display:flex;justify-content:space-between;padding:6px 10px;background:#fff8e6;border:1px solid #c8a878}
+/* 놀이 화면 */
+.adv-play{flex:1;min-height:0;display:flex;flex-direction:column;background:#2d1f16;color:#f6e1b7}
+.adv-hud{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 8px;font-size:15px;font-variant-numeric:tabular-nums}
+.adv-hud .adv-lives{letter-spacing:2px;color:#f0b8a8}
+.adv-hud button{min-height:44px;padding:0 12px;font-size:14px}
+.adv-timer{height:10px;margin:0 8px 6px;background:#120c08;border:1px solid #000}
+.adv-timer i{display:block;height:100%;width:100%;background:#e2b968;transform-origin:0 50%}
+.adv-timer.low i{background:#d96b4a}
+.adv-field{position:relative;flex:1;min-height:200px;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+/* 임시 그림: 걷는 길 */
+.adv-field.walk{background:linear-gradient(#bfe0ef 0 38%,#6e9b46 38% 46%,#a47b4c 46% 78%,#6e9b46 78%)}
+.adv-walker{position:absolute;left:0;top:30%;width:96px;height:96px;image-rendering:pixelated;animation:adv-bob .32s steps(2) infinite;pointer-events:none}
+@keyframes adv-bob{50%{translate:0 -3px}}
+.adv-stop{position:absolute;font:700 34px/1 Paperlogy,sans-serif;color:#fff2b0;text-shadow:0 2px #4a2a12;pointer-events:none}
+.adv-banner{position:absolute;inset:auto 0 12%;text-align:center;font:500 20px/1.3 Paperlogy,sans-serif;color:#fff;text-shadow:0 2px 3px #000;pointer-events:none}
+/* 임시 그림: 바닥 */
+.adv-field.ground{background:radial-gradient(#9c7448 1px,transparent 1.6px) 0 0/13px 13px,radial-gradient(#7a5638 1px,transparent 1.6px) 6px 7px/17px 17px,#8b6745}
+.sw-obj{
+  position:absolute;display:grid;place-items:center;width:56px;height:56px;margin:-28px 0 0 -28px;padding:0;border:0;border-radius:50%;
+  background:none;box-shadow:none;cursor:pointer;touch-action:none;
+}
+.sw-obj i{display:block;pointer-events:none}
+.sw-obj span{position:absolute;bottom:-4px;font:500 11px/1 Paperlogy,sans-serif;color:#fff;text-shadow:0 1px 2px #000;white-space:nowrap;pointer-events:none}
+.sw-stone i{width:34px;height:26px;border-radius:48% 52% 44% 56%;background:radial-gradient(circle at 35% 30%,#d4c7b6,#8f7f72 55%,#5b4d45);box-shadow:0 0 0 2px #2b201a}
+.sw-dust i{width:38px;height:28px;border-radius:50%;background:radial-gradient(circle at 30% 50%,#ece0c4 0 30%,transparent 32%),radial-gradient(circle at 68% 45%,#dcc6a3 0 34%,transparent 36%),radial-gradient(circle at 50% 70%,#c9ad88 0 34%,transparent 36%)}
+.sw-trash i{width:30px;height:30px;background:linear-gradient(135deg,#f7f6f1,#a9a7a2);clip-path:polygon(18% 30%,45% 6%,80% 14%,96% 48%,80% 86%,40% 94%,8% 70%);box-shadow:inset 0 0 0 2px #6d6a66}
+.sw-bug i{width:24px;height:30px;border-radius:50% 50% 45% 45%;background:linear-gradient(90deg,#3f5530 48%,#2b201a 48% 52%,#3f5530 52%);box-shadow:0 0 0 2px #2b201a,-9px 2px 0 -8px #2b201a,9px 2px 0 -8px #2b201a}
+.sw-sprout i{width:34px;height:30px;background:radial-gradient(ellipse 34% 22% at 28% 40%,#78c24f 90%,transparent),radial-gradient(ellipse 34% 22% at 72% 34%,#78c24f 90%,transparent),linear-gradient(#3f6a2e,#3f6a2e) 50% 100%/3px 60% no-repeat}
+.sw-sprout i::after{content:'';position:absolute;left:50%;top:6px;width:6px;height:6px;margin-left:-3px;border-radius:50%;background:#fff;box-shadow:0 0 0 1px #f5d76e}
+.sw-obj.gone{pointer-events:none;animation:sw-gone .22s ease-in forwards}
+@keyframes sw-gone{to{scale:.3;opacity:0;rotate:40deg}}
+.sw-obj.wrong{animation:sw-wrong .4s ease-out forwards;pointer-events:none}
+@keyframes sw-wrong{0%{scale:1.3;filter:drop-shadow(0 0 6px #ff4a2a)}100%{scale:1;opacity:0}}
+.adv-field.miss{animation:adv-miss .35s}
+@keyframes adv-miss{0%,100%{box-shadow:inset 0 0 0 0 #ff3a2a00}40%{box-shadow:inset 0 0 0 8px #ff3a2acc}}
+.sw-passer{position:absolute;z-index:3;width:46%;aspect-ratio:1.4;border-radius:50%;pointer-events:none;
+  background:radial-gradient(ellipse 30% 40% at 30% 50%,#5c4a6e 96%,transparent),radial-gradient(ellipse 30% 40% at 70% 50%,#5c4a6e 96%,transparent),radial-gradient(ellipse 12% 34% at 50% 50%,#2b201a 96%,transparent);
+  filter:drop-shadow(0 6px 4px #0006);animation:sw-flap .2s steps(2) infinite}
+@keyframes sw-flap{50%{scale:1 .82}}
+@media (prefers-reduced-motion:reduce){.adv-walker,.sw-passer{animation:none}}
 /* 왼쪽 위 여관 주인 정보 패널(282×90, 도트 2px). 좌표는 art/ui/innkeeper-hud/layout.json을 따른다. */
 #keeper-hud{
   position:fixed;z-index:3;top:72px;left:max(8px,env(safe-area-inset-left));width:282px;height:90px;padding:0;
@@ -2279,7 +2352,7 @@ const EDITION='dev';
 const PUBLIC=EDITION==='public';
 // 공개판은 개업이 1.0이고 올릴 때마다 1.1, 1.2…로 오른다. 개발판은 공개판을 올릴 때마다 1.0으로 돌아가
 // 그 공개판과 같은 게임에서 다시 시작하고, 다음 공개판에는 개발판 1.0부터 마지막 버전까지의 내용이 들어간다.
-const PUBLIC_VERSION='1.3',DEV_VERSION='1.1';
+const PUBLIC_VERSION='1.3',DEV_VERSION='1.2';
 // 개업 이후의 저장만 공개판에서 이어 한다. 올리면 공개판 진행 기록이 한 번 모두 새로 시작된다.
 const SAVE_SEASON=1;
 const RES=['gold','food','wood','herb','ore'];
@@ -2550,6 +2623,17 @@ function recipeBookChoices(s,book){
 // 업데이트 뉴스는 최신 기사가 맨 위.
 /* DEV_ONLY_START */
 const DEV_NEWS=[
+  {v:'1.2',id:'dev-p1.3-v1.2',date:'2026.12.09',time:'13:00',sections:[
+    {title:'모험',subtitle:'여관 주인이 직접 떠나는 모험',notes:[
+      '여관 3레벨부터 마을 게시판의 [모험]이 열립니다. 일반·희귀·레어·고급 중 등급을 골라 떠납니다.',
+      '떠날 때 체력을 씁니다(일반 3, 희귀 5, 레어 7, 고급 9). 체력은 10분에 1씩 차고, 자리를 비운 동안에도 찹니다.',
+      '고른 등급의 모험지와 미니게임이 무작위로 정해집니다. 성공하면 모험지 보상과 경험치를 받고, 실패하면 보상이 없습니다.']},
+    {title:'숲길 청소',subtitle:'첫 번째 미니게임',notes:[
+      '길을 걷다 멈추면 바닥의 돌멩이·흙먼지·쓰레기·벌레를 시간 안에 모두 눌러 치웁니다. 새싹은 누르면 안 됩니다.',
+      '다섯 라운드를 버티면 성공입니다. 실수(새싹 누르기·시간 초과)는 한 번까지 괜찮습니다.']},
+    {title:'바뀐 점',notes:[
+      '내 정보의 체력이 지금 체력과 최대 체력으로 표시됩니다.',
+      '손님이 F·E등급 모험에서 얻은 재료가 제대로 기록됩니다.']}]},
   {v:'1.1',id:'dev-p1.3-v1.1',date:'2026.12.09',time:'11:10',sections:[
     {title:'내 정보',subtitle:'여관 주인의 레벨과 능력치',notes:[
       '서명을 마치면 여관 화면 왼쪽 위에 내 정보 패널이 나타납니다. 별명, 레벨, 경험치를 볼 수 있습니다.',
@@ -3248,7 +3332,12 @@ function keeperFrom(saved,since=kstDay()){
   while(hpUps.length<lv-1)hpUps+=hpUps.length%2?'1':'2';
   hpUps=hpUps.slice(0,lv-1);
   const exp=lv>=KEEPER_MAX_LEVEL?0:Math.min(countOf(saved?.exp),keeperNeed(lv)-1);
-  return {lv,exp,hpUps,since:countOf(saved?.since)||since};
+  const k={lv,exp,hpUps,since:countOf(saved?.since)||since};
+  // 지금 체력(hp)은 처음에 가득 차 있다. hpAt은 다음 회복을 세기 시작한 게임 시각(state.t)이다.
+  const max=keeperStats(k).hp;
+  k.hp=Number.isSafeInteger(saved?.hp)&&saved.hp>=0?Math.min(saved.hp,max):max;
+  k.hpAt=Number.isFinite(saved?.hpAt)&&saved.hpAt>=0?saved.hpAt:0;
+  return k;
 }
 function keeperStats(k){
   let hp=KEEPER_BASE.hp;
@@ -3264,12 +3353,95 @@ function gainKeeperExp(s,amount,rand=Math.random){
   while(k.lv<KEEPER_MAX_LEVEL&&k.exp>=keeperNeed(k.lv)){
     k.exp-=keeperNeed(k.lv);
     k.lv++;ups++;
-    k.hpUps+=rand()<0.5?'1':'2';
+    const up=rand()<0.5?1:2;
+    k.hpUps+=String(up);
+    // 늘어난 최대 체력만큼 지금 체력도 오른다.
+    if(Number.isSafeInteger(k.hp))k.hp+=up;
   }
   if(k.lv>=KEEPER_MAX_LEVEL)k.exp=0;
   return ups;
 }
 function keeperOpenDays(s,now=Date.now()){return Math.max(1,kstDay(now)-s.keeper.since+1);}
+// 체력은 게임 시간(state.t)으로 10분에 1씩 최대 체력까지 찬다. 앱을 닫은 동안은 오프라인 진행처럼 최대 8시간만 반영된다.
+const KEEPER_HP_REGEN_MS=10*60*1000;
+function regenKeeperHp(s){
+  const k=s.keeper,max=keeperStats(k).hp;
+  if(k.hpAt>s.t)k.hpAt=s.t;
+  if(k.hp>=max){k.hp=max;k.hpAt=s.t;return;}
+  const n=Math.floor((s.t-k.hpAt)/KEEPER_HP_REGEN_MS);
+  if(n<=0)return;
+  k.hp=Math.min(max,k.hp+n);
+  k.hpAt=k.hp>=max?s.t:k.hpAt+n*KEEPER_HP_REGEN_MS;
+}
+// 다음 1이 찰 때까지 남은 게임 시간(ms). 가득 찼으면 0.
+function keeperHpNextMs(s){
+  const k=s.keeper;
+  return k.hp>=keeperStats(k).hp?0:Math.max(0,KEEPER_HP_REGEN_MS-(s.t-k.hpAt));
+}
+
+// ===== 플레이어 모험 =====
+// 마을 게시판의 [모험]. 여관 3레벨부터 열린다. 등급을 고르고 떠나면 체력을 쓰고,
+// 그 등급의 F등급 모험지 하나(보상표)와 미니게임 하나(그 등급 난이도)를 무작위로 정한다.
+// 성공하면 모험지 보상(손님 F등급과 같은 뽑기)과 여관 주인 경험치를 받는다. 실패하면 보상이 없고 체력은 돌려주지 않는다.
+const PLAYER_ADVENTURE_INN=3;
+const PLAYER_ADVENTURE_GRADES=['일반','희귀','레어','고급'];
+const PLAYER_ADVENTURE_COST={일반:3,희귀:5,레어:7,고급:9};
+const PLAYER_ADVENTURE_EXP={일반:20,희귀:30,레어:40,고급:50};
+const PLAYER_ADVENTURE_LABEL={일반:'쉬움',희귀:'보통',레어:'어려움',고급:'매우 어려움'};
+// 미니게임마다 네 등급의 난이도를 모두 정해 둔다. 고른 등급의 난이도로 미니게임 하나가 무작위로 나온다.
+// 숲길 청소: 다섯 라운드. 값은 [첫 라운드, 마지막 라운드]이고 사이는 고르게 바뀐다.
+//   seconds 제한시간, targets 치울 것(돌멩이·흙먼지·쓰레기·벌레) 수, sprouts 치우면 안 되는 새싹 수,
+//   passers 화면을 가리며 지나가는 큰 벌레 수, walkMs 라운드 사이에 걷는 시간.
+// 실수(새싹 터치·시간 초과) 두 번이면 실패한다.
+const MINIGAMES=[
+  {id:'sweep',name:'숲길 청소',rounds:5,lives:2,levels:{
+    일반:{seconds:[6,4],targets:[4,6],sprouts:[1,2],passers:[0,0],walkMs:[1600,1200]},
+    희귀:{seconds:[5,3.6],targets:[5,8],sprouts:[2,3],passers:[0,1],walkMs:[1400,1000]},
+    레어:{seconds:[4.6,3.2],targets:[6,9],sprouts:[3,3],passers:[1,2],walkMs:[1200,900]},
+    고급:{seconds:[4.2,3],targets:[7,10],sprouts:[3,4],passers:[2,3],walkMs:[1000,800]}
+  }}
+];
+// round는 0부터. 첫 라운드에서 마지막 라운드까지 고르게 바뀌고, 개수는 반올림한다.
+function minigameRound(game,grade,round){
+  const level=game.levels[grade],t=game.rounds>1?round/(game.rounds-1):0;
+  const at=([a,b])=>a+(b-a)*t;
+  return {seconds:Math.round(at(level.seconds)*10)/10,targets:Math.round(at(level.targets)),
+    sprouts:Math.round(at(level.sprouts)),passers:Math.round(at(level.passers)),walkMs:Math.round(at(level.walkMs))};
+}
+function playerAdventureOpen(s){return s.boardBuilt&&s.inn>=PLAYER_ADVENTURE_INN;}
+function playerAdventurePlaces(grade){
+  return GUEST_ADVENTURES.filter(a=>a.rank==='F'&&a.rarity===grade&&!a.event&&!a.requires&&a.loot);
+}
+// 떠날 수 있으면 체력을 쓰고 이번 모험(미니게임·모험지)을 돌려준다.
+function startPlayerAdventure(s,grade){
+  if(!playerAdventureOpen(s)||!PLAYER_ADVENTURE_GRADES.includes(grade))return null;
+  regenKeeperHp(s);
+  const cost=PLAYER_ADVENTURE_COST[grade],k=s.keeper;
+  const places=playerAdventurePlaces(grade),games=MINIGAMES.filter(g=>g.levels[grade]);
+  if(k.hp<cost||!places.length||!games.length)return null;
+  // 가득 찬 상태에서 쓰면 그때부터 회복을 센다.
+  if(k.hp>=keeperStats(k).hp)k.hpAt=s.t;
+  k.hp-=cost;
+  const place=pick(places),game=pick(games);
+  return {grade,gameId:game.id,placeId:place.id,placeName:place.placeName};
+}
+// 성공하면 보상을 주고 받은 내역을 돌려준다. 실패하면 null.
+function finishPlayerAdventure(s,run,success){
+  if(!success)return null;
+  const place=GUEST_ADVENTURES.find(a=>a.id===run.placeId);
+  const trip={rarity:run.grade,pendingLoot:{rank:'F',table:place?.loot||{}}};
+  resolveGuestLoot(trip);
+  const items=[];
+  for(const [id,n] of Object.entries(trip.items)){
+    if(!countOf(n))continue;
+    if(id==='gold'){s.gold+=n;s.stats.earned+=n;}
+    else givePlayerItem(id,trip.itemNames?.[id],n,trip.itemGrades?.[id]);
+    items.push({id,name:id==='gold'?'골드':itemName(id,trip.itemNames?.[id]),amount:n,grade:trip.itemGrades?.[id]});
+  }
+  const exp=PLAYER_ADVENTURE_EXP[run.grade]||0;
+  const ups=gainKeeperExp(s,exp);
+  return {exp,ups,items};
+}
 // ===== 출석 이벤트 =====
 // 한국 시간 0시에 하루가 바뀐다. 달력은 7일 한 바퀴이고 처음 출석한 날이 1일차다. 빠진 날은 빈 칸으로 남고 다시 받을 수 없다.
 // 출석하면 보상 하나를 뽑는다. ‘좋은 보상’이 나올 확률은 연속으로 출석할수록 오르고(ATTENDANCE_GOOD_CHANCES),
@@ -3979,7 +4151,8 @@ function resolveGuestLoot(trip){
     for(let i=0;i<count;i++){
       const item=pickWeighted(trip.items.gold?withoutGold:pool);
       if(!item)break;
-      trip.items[item.id]=(trip.items[item.id]||0)+item.amount;
+      // 재료 칸에는 개수를 적지 않았다. 한 번 뽑히면 1개다.
+      trip.items[item.id]=(trip.items[item.id]||0)+(item.amount??1);
       if(item.id!=='gold'){names[item.id]=item.name;grades[item.id]=item.grade||grade;}
     }
   }
@@ -4463,6 +4636,7 @@ function advanceGuests(ms,arrivalDue=false,now=state.t,walks,wallStart=Date.now(
 function step(dt,walks,wallStart=Date.now()-dt){
   const start=state.t;
   state.t+=dt;
+  regenKeeperHp(state);
   const arrivalDue=!state.openingCue&&state.t>=state.nextGuest;
   const unspent=advanceGuests(dt,arrivalDue,start,walks,wallStart);
   state.t-=unspent;
@@ -4984,6 +5158,7 @@ function normalize(s){
   s.attendance=attendanceFrom(s.attendance);
   // 이 기능 전의 저장은 첫 출석일(없으면 오늘)을 개업일로 삼는다.
   s.keeper=keeperFrom(s.keeper,s.attendance.first||kstDay());
+  if(s.keeper.hpAt>s.t)s.keeper.hpAt=s.t;
   const lastSeen=Number(s.lastSeen);
   s.lastSeen=Number.isSafeInteger(lastSeen)&&lastSeen>0?lastSeen:Date.now();
   return s;
@@ -5224,7 +5399,7 @@ const WORLD={"phases":{"dawn":{"bg":"img/sky/dawn/bg.webp?h=bd87ecd8","top":"#10
 // ===== ASSET HASH START =====
 // tools/prep-assets.py 가 만든 값. 손으로 고치지 말고 도구를 다시 돌린다.
 const ASSET_HASH={"img/items/bat-wing.webp":"ee4920fd","img/items/bone.webp":"229e396b","img/items/borders/border-hero.webp":"3420e809","img/items/borders/border-high.webp":"4a7086e0","img/items/borders/border-legend.webp":"a8837052","img/items/borders/border-legendary.webp":"ea04d188","img/items/borders/border-rare.webp":"b83136f1","img/items/borders/border-uncommon.webp":"2fc9b550","img/items/borders/border-unique.webp":"4ed4fb85","img/items/broken-arrow.webp":"c4513f2e","img/items/gravel.webp":"be6cafaa","img/items/leaf.webp":"2dc55012","img/items/leather.webp":"83e3d5c2","img/items/pebble.webp":"bb421cfb","img/items/rope.webp":"d5efab0c","img/items/slime-jelly.webp":"b143caac","img/items/spider-silk.webp":"05276df5","img/items/twig.webp":"90b243ce","img/items/wild-mushroom.webp":"adb7aefd","img/items/wolf-tooth.webp":"ab453918","img/items/worn-glove.webp":"1db7593b","img/guestbook/catalog/anonymous-guest.webp":"5697e2fe","img/guestbook/catalog/bag.webp":"5ce37547","img/guestbook/catalog/chest.webp":"82af622d","img/guestbook/catalog/mushroom-soup.webp":"9d455d96","img/guestbook/catalog/oakleaf-potion.webp":"5baa3213","img/guestbook/catalog/wooden-cookbook.webp":"bd7a9b3b","img/tutorial/bag-items.webp":"c3bcd972","img/tutorial/bathing.webp":"cdc91759","img/tutorial/guest-cards.webp":"0db8839f","img/tutorial/item-sale.webp":"d454b4b7","img/tutorial/merchant-level.webp":"3f2b55f7","img/tutorial/merchant-loot.webp":"37206ff0","img/tutorial/merchant-shelf.webp":"fdba49d0","img/tutorial/merchant-visit.webp":"119f0df1","img/tutorial/return-gift.webp":"7e9337f1","img/tutorial/spring-hours.webp":"d473d2b6","img/tutorial/walking.webp":"78d61a86","img/restaurant/order-tickets/chill.webp":"48a30df4","img/restaurant/order-tickets/coin.webp":"ba502254","img/restaurant/order-tickets/cookbook.webp":"cf108762","img/restaurant/order-tickets/crate.webp":"3e7a6121","img/restaurant/order-tickets/flip.webp":"afcb85ec","img/restaurant/order-tickets/frame.webp":"18f30c34","img/restaurant/order-tickets/header.webp":"9d32e7ee","img/restaurant/order-tickets/lock.webp":"1ac7faff","img/restaurant/order-tickets/mushroom-pudding.webp":"8dca65e5","img/restaurant/order-tickets/panel-wood.webp":"67f85474","img/restaurant/order-tickets/restaurant-lv1.webp":"def92d42","img/restaurant/order-tickets/restaurant-lv2-preview.webp":"98a3a91c","img/restaurant/order-tickets/shelf-frame.webp":"815c8ce7","img/restaurant/order-tickets/shelf-plate.webp":"b5f3e466","img/restaurant/order-tickets/shelf-wood.webp":"819897cb","img/restaurant/order-tickets/slime-pudding.webp":"bc7a50eb","img/restaurant/order-tickets/stir.webp":"98c30fe7","img/restaurant/order-tickets/upgrade.webp":"297a80b2","audio/inn-theme-2.mp3":"3c5fddea","audio/inn-theme-3.mp3":"2f6fef2f","audio/inn-theme-4.mp3":"e2fbff2a","audio/inn-theme-5.mp3":"8a6a6a20","audio/inn-theme.mp3":"ff016350"};
-const BUILD='2b43e7f8524b';
+const BUILD='1efe1d36563c';
 // ===== ASSET HASH END =====
 // Every picture and font address carries a fingerprint of the file, so a changed file is fetched
 // at once and an unchanged one stays cached. Addresses written in this file are stamped by the tool;
@@ -5869,6 +6044,7 @@ function nextUnlocks(L,completed=false){
   if(L===2)unlocks.push('마을 게시판'+construction);
   if(L===SPRING_LEVELS[1].inn)unlocks.push('온천'+construction);
   if(L===SPRING_LEVELS[2].inn)unlocks.push('온천 2레벨 업그레이드 '+(completed?'해금':'가능'));
+  if(L===PLAYER_ADVENTURE_INN)unlocks.push('마을 게시판 모험 '+(completed?'해금':'가능'));
   if(L===MERCHANT.innLevel)unlocks.push('방랑 상인 강담 방문');
   const before={...state,inn:L-1},after={...state,inn:L};
   const newGuest=GUESTS.some(g=>{
@@ -6694,9 +6870,11 @@ function openVillageBoard(page=''){
     html=worldMapPage(back,title,close);
   }else{
     const unknown='<div class="board-unknown"><span class="notice-plaque">???</span></div>';
+    // 아래 칸은 여관 3레벨부터 [모험]이 된다.
+    const adventure=playerAdventureOpen(state)?'<button type="button" class="board-unknown" data-act="adventure" aria-haspopup="dialog"><span class="notice-plaque">모험</span></button>':unknown;
     html='<header>'+title+close+'</header><div class="board-notices">'
       +'<button type="button" data-act="board-page" data-id="map"><span class="notice-plaque">지도</span></button>'
-      +unknown.repeat(2)+'</div>';
+      +unknown+adventure+'</div>';
   }
   openModal(html,'village-board-title','게시판 닫기');
   if(map)setupWorldMap(layer.querySelector('.sheet'));
@@ -7293,7 +7471,7 @@ function devAttendanceStatusText(){
 }
 /* DEV_ONLY_END */
 /* DEV_ONLY_START */
-function devKeeperText(){const k=state.keeper;return 'Lv. '+k.lv+' · '+keeperExpText(k);}
+function devKeeperText(){const k=state.keeper;return 'Lv. '+k.lv+' · '+keeperExpText(k)+' · 체력 '+k.hp+'/'+keeperStats(k).hp;}
 /* DEV_ONLY_END */
 function settingsFields(){
   /* DEV_ONLY_START */
@@ -7301,7 +7479,8 @@ function settingsFields(){
     +'<div class="dev-control"><div><strong>보유 골드</strong><small><span id="dev-wallet">'+state.gold.toLocaleString('ko-KR')+'</span>골드</small></div>'
     +'<button type="button" class="register-button primary" data-act="dev-gold">10,000골드 받기</button></div>'
     +'<div class="dev-control"><div><strong>여관 주인 경험치</strong><small id="dev-keeper">'+devKeeperText()+'</small></div>'
-    +'<button type="button" class="register-button" data-act="dev-keeper-exp">경험치 50 받기</button></div>'
+    +'<div class="dev-att-buttons"><button type="button" class="register-button" data-act="dev-keeper-exp">경험치 50 받기</button>'
+    +'<button type="button" class="register-button" data-act="dev-keeper-hp">체력 채우기</button></div></div>'
     +'<div class="dev-control"><div><strong id="dev-work-label">작업 시간 5초</strong><small id="dev-work-scope">건설 · 업그레이드 · 요리 제작</small></div>'
     +'<button type="button" role="switch" class="register-button dev-switch" data-act="dev-quick" aria-labelledby="dev-work-label" aria-describedby="dev-work-scope" aria-checked="'+state.quickTimers+'">'
     +'<i aria-hidden="true"></i><span>'+(state.quickTimers?'켬':'끔')+'</span></button></div>'
@@ -7366,6 +7545,8 @@ function openSystemDialog(title,body='',actions='<button class="register-button"
 }
 function closeModal(acknowledge=false){
   const l=$('#layer'),wasBoard=l.classList.contains('village-dialog')||Boolean(l.querySelector('#board-build-title'));
+  // 모험 중에는 창을 닫지 않는다. 그만두려면 ‘포기’를 누른다.
+  if(l.querySelector('[data-adventure-playing]'))return;
   if(l.querySelector('[data-innkeeper]')&&!state.innkeeper)return;
   if(acknowledge&&l.querySelector('.guestbook-lesson'))return;
   if(acknowledge&&releaseNoticePending&&l.querySelector('#release-notice-copy')){
@@ -7769,9 +7950,9 @@ function keeperPanel(){
     +'<div class="keeper-right"><p class="keeper-name">'+esc(state.innkeeper)+'</p><dl>'
     +'<div><dt>레벨</dt><dd>Lv. '+k.lv+'</dd></div>'
     +'<div class="keeper-exp"><dt>경험치</dt><dd>'+keeperExpText(k)+'</dd><span class="keeper-bar" aria-hidden="true"><i style="width:'+(keeperExpRatio(k)*100).toFixed(1)+'%"></i></span></div>'
-    +'<div><dt>체력</dt><dd>'+st.hp+'</dd></div><div><dt>공격력</dt><dd>'+st.atk+'</dd></div><div><dt>운</dt><dd>'+st.luck+'</dd></div></dl></div>';
+    +'<div><dt>체력</dt><dd>'+k.hp+' / '+st.hp+'</dd></div><div><dt>공격력</dt><dd>'+st.atk+'</dd></div><div><dt>운</dt><dd>'+st.luck+'</dd></div></dl></div>';
 }
-function keeperSig(){const k=state.keeper;return [state.innkeeper,state.inn,k.lv,k.exp,k.hpUps,keeperOpenDays(state)].join('|');}
+function keeperSig(){const k=state.keeper;return [state.innkeeper,state.inn,k.lv,k.exp,k.hpUps,k.hp,keeperOpenDays(state)].join('|');}
 function openKeeperInfo(){
   openModal('<div class="keeper-card"><header class="keeper-header"><h2 id="keeper-title">내 정보</h2>'
     +'<button type="button" class="inn-close" data-act="close" aria-label="닫기">×</button></header>'
@@ -7804,6 +7985,208 @@ function syncKeeperHud(){
   fill.style.width=width+'px';
   fill.hidden=width===0;
   fill.querySelector('.kh-cap').style.left=Math.max(0,width-2)+'px';
+}
+// ===== 플레이어 모험 화면 =====
+// 큰 창 하나에서 등급 선택 → 안내 → 놀이(걷기·청소 라운드) → 결과 순서로 바꾼다. 놀이 중에는 창을 닫을 수 없고 ‘포기’만 할 수 있다.
+let advGrade='일반',advRun=null,advGame=null;
+function advShell(inner){
+  return '<div class="adv" data-adventure><header class="keeper-header"><h2 id="adventure-title">모험</h2>'
+    +'<button type="button" class="inn-close" data-act="close" aria-label="닫기">×</button></header><div class="adv-body">'+inner+'</div></div>';
+}
+function advBody(){return $('#layer [data-adventure] .adv-body');}
+function advHpText(){
+  const k=state.keeper,max=keeperStats(k).hp,next=keeperHpNextMs(state);
+  return '<span>체력 <b>'+k.hp+' / '+max+'</b></span><small>'+(next?'1 회복까지 '+Math.ceil(next/60000)+'분 · 10분에 1씩 회복':'가득 찼어요 · 10분에 1씩 회복')+'</small>';
+}
+function advSelect(){
+  const cost=PLAYER_ADVENTURE_COST[advGrade],short=state.keeper.hp<cost;
+  return '<div class="adv-select"><p class="adv-hp" data-adv-hp>'+advHpText()+'</p>'
+    +'<div class="adv-grades" role="radiogroup" aria-label="모험 등급">'
+    +PLAYER_ADVENTURE_GRADES.map(g=>'<button type="button" role="radio" class="adv-grade" data-act="adv-grade" data-id="'+g+'" aria-checked="'+(g===advGrade)+'">'
+      +g+'<small>'+PLAYER_ADVENTURE_LABEL[g]+'</small><small>체력 '+PLAYER_ADVENTURE_COST[g]+'</small></button>').join('')+'</div>'
+    +'<button type="button" class="register-button primary adv-go" data-act="adv-go"'+(short?' disabled':'')+'>'+(short?'체력이 모자라요':'모험 떠나기')+'</button>'
+    +'<p class="adv-note">떠나면 이 등급의 모험지와 미니게임이 무작위로 정해져요. 성공하면 모험지 보상과 경험치 '+PLAYER_ADVENTURE_EXP[advGrade]+'을 받아요.</p></div>';
+}
+function openAdventure(){
+  if(!playerAdventureOpen(state))return;
+  tick();
+  openModal(advShell(advSelect()),'adventure-title');
+  $('#layer .adv-grade[aria-checked="true"]').focus({preventScroll:true});
+}
+function showAdventureSelect(){
+  const body=advBody();if(!body)return;
+  body.innerHTML=advSelect();
+  $('#layer [data-adventure]').removeAttribute('data-adventure-playing');
+  $('#layer .inn-close').hidden=false;
+  (body.querySelector('.adv-go:not(:disabled)')||body.querySelector('.adv-grade[aria-checked="true"]')).focus({preventScroll:true});
+}
+function syncAdventure(){
+  const hp=$('#layer [data-adv-hp]');
+  if(!hp)return;
+  const html=advHpText();
+  if(hp.innerHTML!==html)hp.innerHTML=html;
+  const go=$('#layer .adv-go'),short=state.keeper.hp<PLAYER_ADVENTURE_COST[advGrade];
+  if(go&&go.disabled!==short){go.disabled=short;go.textContent=short?'체력이 모자라요':'모험 떠나기';}
+}
+function departAdventure(){
+  if(!ownsSession||!advBody())return;
+  tick();
+  const run=startPlayerAdventure(state,advGrade);
+  if(!run){syncAdventure();return;}
+  save(lastTick);updateDyn();
+  advRun=run;
+  const game=MINIGAMES.find(g=>g.id===run.gameId);
+  advBody().innerHTML='<div class="adv-card"><h3>'+esc(game.name)+'</h3><dl>'
+    +'<div><dt>모험지</dt><dd>'+esc(run.placeName)+'</dd></div><div><dt>등급</dt><dd>'+run.grade+' · '+PLAYER_ADVENTURE_LABEL[run.grade]+'</dd></div>'
+    +'<div><dt>라운드</dt><dd>'+game.rounds+'</dd></div></dl>'
+    +'<ul><li>길을 걷다 멈추면 바닥을 살펴요.</li><li>돌멩이·흙먼지·쓰레기·벌레를 시간 안에 모두 눌러 치워요.</li><li>새싹은 누르면 안 돼요. 시간이 지나도 실수예요.</li><li>실수는 한 번까지 괜찮아요.</li></ul>'
+    +'<div class="adv-actions"><button type="button" class="register-button primary" data-act="adv-play">시작하기</button></div></div>';
+  $('#layer [data-adventure]').setAttribute('data-adventure-playing','');
+  $('#layer .inn-close').hidden=true;
+  $('#layer [data-act="adv-play"]').focus({preventScroll:true});
+}
+function finishAdventure(success){
+  const run=advRun;advRun=null;
+  if(advGame){advGame.stop();advGame=null;}
+  if(!run)return;
+  tick();
+  const reward=finishPlayerAdventure(state,run,success);
+  save(lastTick);updateDyn();
+  const body=advBody();if(!body)return;
+  $('#layer [data-adventure]').removeAttribute('data-adventure-playing');
+  $('#layer .inn-close').hidden=false;
+  let html='<div class="adv-card"><h3 class="'+(success?'adv-result-ok':'adv-result-fail')+'">'+(success?'모험 성공!':'모험 실패')+'</h3>';
+  if(reward){
+    html+='<ul class="adv-loot">'+reward.items.map(it=>'<li><span>'+esc(it.name)+'</span><b>'+(it.id==='gold'?it.amount.toLocaleString('ko-KR')+'골드':it.amount+'개')+'</b></li>').join('')
+      +'<li><span>여관 주인 경험치</span><b>+'+reward.exp+'</b></li></ul>'
+      +(reward.ups?'<p class="adv-note">레벨이 올랐어요! Lv. '+state.keeper.lv+'</p>':'');
+  }else html+='<p class="adv-note">이번에는 보상을 받지 못했어요.</p>';
+  html+='<div class="adv-actions"><button type="button" class="register-button" data-act="close">닫기</button>'
+    +'<button type="button" class="register-button primary" data-act="adv-again">다시 떠나기</button></div></div>';
+  body.innerHTML=html;
+  body.querySelector('[data-act="adv-again"]').focus({preventScroll:true});
+}
+// 숲길 청소. 시간은 화면이 보일 때만 흐른다(한 프레임 최대 0.1초).
+function playSweep(run){
+  const game=MINIGAMES.find(g=>g.id==='sweep');
+  const body=advBody();
+  body.innerHTML='<div class="adv-play"><div class="adv-hud"><span data-sw-round></span><span data-sw-left></span><span class="adv-lives" data-sw-lives></span>'
+    +'<button type="button" class="register-button" data-act="adv-quit">포기</button></div>'
+    +'<div class="adv-timer" aria-hidden="true"><i></i></div><div class="adv-field" aria-live="polite"></div></div>';
+  const field=body.querySelector('.adv-field'),bar=body.querySelector('.adv-timer i'),timer=body.querySelector('.adv-timer');
+  const q=sel=>body.querySelector(sel);
+  let lives=game.lives,round=0,phase='',raf=0,last=0,elapsed=0,limit=0,left=0,stopped=false,phaseEnd=0,passers=[];
+  const KINDS=[['stone','돌멩이'],['dust','흙먼지'],['trash','쓰레기'],['bug','벌레']];
+  function hud(){
+    q('[data-sw-round]').textContent='라운드 '+(round+1)+' / '+game.rounds;
+    q('[data-sw-left]').textContent=phase==='sweep'?'남은 것 '+left:'';
+    q('[data-sw-lives]').textContent='기회 '+'●'.repeat(lives)+'○'.repeat(game.lives-lives);
+  }
+  function walk(){
+    const r=minigameRound(game,run.grade,round);
+    phase='walk';elapsed=0;phaseEnd=r.walkMs;
+    field.className='adv-field walk';
+    field.innerHTML='<img class="adv-walker" src="img/keeper/stand-right.webp?h=beb31730" alt="" draggable="false">';
+    bar.style.transform='scaleX(1)';timer.classList.remove('low');
+    hud();
+  }
+  function stop(){
+    phase='stop';elapsed=0;phaseEnd=500;
+    const w=field.querySelector('.adv-walker');
+    if(w){w.style.animation='none';field.insertAdjacentHTML('beforeend','<span class="adv-stop" style="left:'+(parseFloat(w.style.left)+60)+'px;top:22%">!</span><span class="adv-banner">멈췄어요! 바닥을 살펴봐요</span>');}
+  }
+  function sweep(){
+    const r=minigameRound(game,run.grade,round);
+    phase='sweep';elapsed=0;limit=r.seconds*1000;left=r.targets;
+    field.className='adv-field ground';field.innerHTML='';
+    const w=field.clientWidth,h=field.clientHeight,cell=Math.max(60,Math.min(96,Math.sqrt(w*h/((r.targets+r.sprouts)*2.2))));
+    const cols=Math.max(1,Math.floor(w/cell)),rows=Math.max(1,Math.floor(h/cell));
+    const cells=[];for(let y=0;y<rows;y++)for(let x=0;x<cols;x++)cells.push([x,y]);
+    for(let i=cells.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[cells[i],cells[j]]=[cells[j],cells[i]];}
+    const total=Math.min(cells.length,r.targets+r.sprouts);
+    left=Math.min(r.targets,total);
+    const html=[];
+    for(let i=0;i<total;i++){
+      const [cx,cy]=cells[i],jit=cell*0.18;
+      // 물건(56px)과 이름표가 칸 밖으로 나가지 않게 가장자리에서 띄운다.
+      const x=Math.round(Math.min(w-32,Math.max(32,(cx+0.5)*(w/cols)+(Math.random()*2-1)*jit)));
+      const y=Math.round(Math.min(h-36,Math.max(30,(cy+0.5)*(h/rows)+(Math.random()*2-1)*jit)));
+      const [kind,name]=i<left?KINDS[Math.floor(Math.random()*KINDS.length)]:['sprout','새싹'];
+      html.push('<button type="button" class="sw-obj sw-'+kind+'" data-kind="'+kind+'" style="left:'+x+'px;top:'+y+'px" aria-label="'+name+'"><i></i><span>'+name+'</span></button>');
+    }
+    field.innerHTML=html.join('');
+    passers=Array.from({length:r.passers},()=>({at:Math.random()*limit*0.6,dur:1400+Math.random()*600,el:null,dir:Math.random()<0.5?1:-1,y:10+Math.random()*50}));
+    hud();
+  }
+  function mistake(){
+    lives--;
+    field.classList.remove('miss');void field.offsetWidth;field.classList.add('miss');
+    hud();
+    if(lives<=0){end(false);return true;}
+    return false;
+  }
+  function nextRound(){
+    round++;
+    if(round>=game.rounds){end(true);return;}
+    walk();
+  }
+  function end(ok){
+    if(stopped)return;
+    stopped=true;cancelAnimationFrame(raf);
+    phase='end';
+    setTimeout(()=>finishAdventure(ok),ok?400:700);
+  }
+  field.addEventListener('pointerdown',e=>{
+    const obj=e.target.closest('.sw-obj');
+    if(!obj||phase!=='sweep'||obj.classList.contains('gone')||obj.classList.contains('wrong'))return;
+    e.preventDefault();
+    if(obj.dataset.kind==='sprout'){
+      obj.classList.add('wrong');
+      mistake();
+      return;
+    }
+    obj.classList.add('gone');
+    left--;hud();
+    if(left<=0){phase='clear';elapsed=0;phaseEnd=350;}
+  });
+  function frame(now){
+    if(stopped)return;
+    const dt=Math.min(100,now-(last||now));last=now;
+    elapsed+=dt;
+    if(phase==='walk'){
+      const wk=field.querySelector('.adv-walker');
+      if(wk){const x=(field.clientWidth*0.5-48)*Math.min(1,elapsed/phaseEnd);wk.style.left=Math.round(x)+'px';}
+      if(elapsed>=phaseEnd)stop();
+    }else if(phase==='stop'){
+      if(elapsed>=phaseEnd)sweep();
+    }else if(phase==='sweep'){
+      const rest=Math.max(0,1-elapsed/limit);
+      bar.style.transform='scaleX('+rest.toFixed(3)+')';
+      timer.classList.toggle('low',rest<0.3);
+      for(const p of passers){
+        const t=(elapsed-p.at)/p.dur;
+        if(t<0)continue;
+        if(!p.el){p.el=document.createElement('div');p.el.className='sw-passer';p.el.style.top=p.y+'%';field.append(p.el);}
+        const span=field.clientWidth*1.5;
+        p.el.style.left=Math.round(p.dir>0?-field.clientWidth*0.5+span*t:field.clientWidth-span*t)+'px';
+        if(t>=1){p.el.remove();p.at=Infinity;}
+      }
+      if(elapsed>=limit){
+        phase='timeout';
+        if(!mistake())setTimeout(()=>{if(!stopped)nextRound();},500);
+      }
+    }else if(phase==='clear'){
+      if(elapsed>=phaseEnd)nextRound();
+    }
+    raf=requestAnimationFrame(frame);
+  }
+  walk();
+  raf=requestAnimationFrame(frame);
+  return {stop(){stopped=true;cancelAnimationFrame(raf);}};
+}
+function startAdventureGame(){
+  if(!advRun||advGame||!advBody())return;
+  if(advRun.gameId==='sweep')advGame=playSweep(advRun);
 }
 // 오른쪽 위에 떠 있는 이벤트 아이콘. 서명한 뒤에 보이고, 오늘 출석하지 않았으면 빨간 점이 붙는다.
 function syncEventDock(){
@@ -7964,6 +8347,7 @@ function updateDyn(){
   syncTabs();
   syncEventDock();
   syncKeeperHud();
+  syncAdventure();
   const wallet=$('#dev-wallet');
   if(wallet)wallet.textContent=state.gold.toLocaleString('ko-KR');
   const atlas=$('#layer .board-map');if(atlas)syncAtlasPlaces(atlas);
@@ -8414,11 +8798,17 @@ document.addEventListener('click',function(e){
      }
      $('#code').value='';
      save(lastTick);updateDyn();break;}
-   case 'dev-keeper-exp':{
+   case 'dev-keeper-exp':
+   case 'dev-keeper-hp':{
      if(PUBLIC||!ownsSession||!b.closest('.dev-controls'))break;
      tick();if(!b.isConnected)break;
-     const ups=gainKeeperExp(state,50);
-     toast(ups?'레벨이 올랐어요. Lv. '+state.keeper.lv:'경험치 50을 받았어요.');
+     if(b.dataset.act==='dev-keeper-hp'){
+       state.keeper.hp=keeperStats(state.keeper).hp;state.keeper.hpAt=state.t;
+       toast('체력을 가득 채웠어요.');
+     }else{
+       const ups=gainKeeperExp(state,50);
+       toast(ups?'레벨이 올랐어요. Lv. '+state.keeper.lv:'경험치 50을 받았어요.');
+     }
      const label=$('#dev-keeper');
      if(label)label.textContent=devKeeperText();
      $('#code').value='';
@@ -8446,6 +8836,16 @@ document.addEventListener('click',function(e){
      b.focus({preventScroll:true});
      openKeeperInfo();
      break;
+   case 'adventure':openAdventure();break;
+   case 'adv-grade':
+     advGrade=PLAYER_ADVENTURE_GRADES.includes(id)?id:'일반';
+     showAdventureSelect();
+     $('#layer .adv-grade[aria-checked="true"]').focus({preventScroll:true});
+     break;
+   case 'adv-go':departAdventure();break;
+   case 'adv-play':startAdventureGame();break;
+   case 'adv-quit':if(advRun)finishAdventure(false);break;
+   case 'adv-again':showAdventureSelect();break;
    case 'attendance':
      b.focus({preventScroll:true});
      openAttendance();
