@@ -1651,18 +1651,18 @@ body.page #view.reading{
 .sw-passer.left{transform:scaleX(-1)}
 @keyframes sw-walk{to{background-position-x:133.333%}}
 @media (prefers-reduced-motion:reduce){.adv-walker,.sw-passer{animation:none}.adv-walker.sweeping{background-position-x:100%}}
-/* 왼쪽 위 여관 주인 정보 패널(282×90, 도트 2px). 좌표는 art/ui/innkeeper-hud/layout.json을 따른다. */
+/* 왼쪽 위 여관 주인 정보 패널(282×126, 도트 2px). 좌표는 art/ui/innkeeper-hud/layout.json을 따르고, 체력 줄(빨간 막대)을 경험치 위에 더해 패널을 늘렸다. */
 #keeper-hud{
-  position:fixed;z-index:3;top:72px;left:max(8px,env(safe-area-inset-left));width:282px;height:90px;padding:0;
+  position:fixed;z-index:3;top:72px;left:max(8px,env(safe-area-inset-left));width:282px;height:126px;padding:0;
   border:0;border-radius:0;background:none;box-shadow:none;cursor:pointer;transform-origin:0 0;transform:scale(var(--kh-scale,1));
   font-family:Paperlogy,sans-serif;font-weight:500;line-height:1;font-variant-numeric:tabular-nums;text-align:left;
 }
 #keeper-hud[hidden],body.page #keeper-hud{display:none}
 #keeper-hud>*{position:absolute;display:block;pointer-events:none}
 #keeper-hud img{image-rendering:pixelated}
-#keeper-hud .kh-panel{left:0;top:0;width:282px;height:90px}
-#keeper-hud .kh-frame{left:10px;top:10px;width:64px;height:64px}
-#keeper-hud .kh-portrait{left:14px;top:14px;width:56px;height:56px;overflow:hidden}
+#keeper-hud .kh-panel{left:0;top:0;width:282px;height:126px;box-sizing:border-box;border-style:solid;border-color:transparent;border-width:14px 16px 12px 12px;border-image:url(img/keeper/panel.webp?h=34ff7d36) 14 16 12 12 fill stretch;image-rendering:pixelated}
+#keeper-hud .kh-frame{left:10px;top:31px;width:64px;height:64px}
+#keeper-hud .kh-portrait{left:14px;top:35px;width:56px;height:56px;overflow:hidden}
 #keeper-hud .kh-portrait img{position:absolute;left:-20px;top:-8px;width:96px;height:96px;image-rendering:auto}
 #keeper-hud .kh-name{left:86px;top:8px;width:124px;height:28px;font-size:19px;line-height:28px;color:#fae5bd;text-shadow:1px 2px #291b13;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #keeper-hud .kh-badge{left:216px;top:12px;width:50px;height:22px}
@@ -1674,9 +1674,17 @@ body.page #view.reading{
 #keeper-hud .kh-fill[hidden]{display:none}
 #keeper-hud .kh-fill img{position:absolute;left:0;top:0;width:176px;height:10px}
 #keeper-hud .kh-fill .kh-cap{top:2px;width:2px;height:8px}
+/* 경험치 줄은 체력 줄 아래(36px 아래)로 내린다. */
+#keeper-hud .kh-xp-label.xp,#keeper-hud .kh-xp-value.xp{top:78px}
+#keeper-hud .kh-track.xp{top:94px}
+#keeper-hud .kh-fill.xp{top:96px}
+/* 체력이 차는 중이면 다음 1이 찰 때까지 남은 시간을 이름표 옆에 작게 보여 준다. */
+#keeper-hud .kh-hp-timer{left:116px;top:42px;width:86px;height:16px;font-size:11px;line-height:16px;color:#e39a84;white-space:nowrap}
+#keeper-hud .kh-hp-timer[hidden]{display:none}
 @media(hover:hover){#keeper-hud:hover .kh-panel{filter:brightness(1.1)}}
 #keeper-hud:active{translate:0 1px}
 @media(max-width:480px){#keeper-hud{--kh-scale:.8}}
+@media(orientation:landscape) and (max-height:500px){#keeper-hud{--kh-scale:.7}}
 #layer .sheet:has([data-keeper-info]){
   position:relative;width:min(100%,600px);max-width:none;border:9px solid transparent;border-radius:0;
   border-image:url(img/menu/frame.webp?h=07274099) 16 24 fill / 1 / 0 repeat;background:#422c20;
@@ -2516,14 +2524,17 @@ body.in-guest-debut .board-site::before,body.in-guest-debut .board-site::after{a
   <button type="button" class="dock-button" data-act="attendance" aria-haspopup="dialog" aria-label="출석 체크"><img src="img/attendance/icon.webp?h=1cda2c46" alt="" draggable="false"></button>
 </nav>
 <button type="button" id="keeper-hud" data-act="keeper" aria-haspopup="dialog" aria-label="내 정보" hidden>
-  <img class="kh-panel" src="img/keeper/panel.webp?h=34ff7d36" alt="" draggable="false">
+  <span class="kh-panel"></span>
   <img class="kh-frame" src="img/keeper/portrait-frame.webp?h=f64dce33" alt="" draggable="false">
   <span class="kh-portrait"><img src="img/keeper/stand-front.webp?h=0e2a7401" alt="" draggable="false"></span>
   <span class="kh-name"></span>
   <img class="kh-badge" src="img/keeper/level-badge.webp?h=2c08e374" alt="" draggable="false"><span class="kh-lv"></span>
-  <span class="kh-xp-label">경험치</span><span class="kh-xp-value"></span>
-  <img class="kh-track" src="img/keeper/xp-track.webp?h=732fb7b4" alt="" draggable="false">
-  <span class="kh-fill"><img src="img/keeper/xp-fill.webp?h=735e2b4b" alt="" draggable="false"><img class="kh-cap" src="img/keeper/xp-end.webp?h=bc76ecf3" alt="" draggable="false"></span>
+  <span class="kh-xp-label hp">체력</span><span class="kh-hp-timer" hidden></span><span class="kh-xp-value hp"></span>
+  <img class="kh-track hp" src="img/keeper/xp-track.webp?h=732fb7b4" alt="" draggable="false">
+  <span class="kh-fill hp"><img src="img/keeper/hp-fill.webp?h=3602444a" alt="" draggable="false"><img class="kh-cap" src="img/keeper/hp-end.webp?h=c7c261c9" alt="" draggable="false"></span>
+  <span class="kh-xp-label xp">경험치</span><span class="kh-xp-value xp"></span>
+  <img class="kh-track xp" src="img/keeper/xp-track.webp?h=732fb7b4" alt="" draggable="false">
+  <span class="kh-fill xp"><img src="img/keeper/xp-fill.webp?h=735e2b4b" alt="" draggable="false"><img class="kh-cap" src="img/keeper/xp-end.webp?h=bc76ecf3" alt="" draggable="false"></span>
 </button>
 <section id="opening" aria-label="도도링과의 첫 만남" tabindex="-1" hidden>
   <button type="button" class="opening-start" aria-label="이야기 시작"></button>
@@ -2844,6 +2855,9 @@ function recipeBookChoices(s,book){
 /* DEV_ONLY_START */
 const DEV_NEWS=[
   {v:'1.1',id:'dev-p1.4-v1.1',date:'2026.12.10',time:'00:28',sections:[
+    {title:'내 정보',notes:[
+      '왼쪽 위 내 정보 칸에 체력 막대(빨간색)를 경험치 위에 더했습니다.',
+      '체력이 차는 중이면 다음 1이 찰 때까지 남은 시간이 나옵니다. 체력은 10분에 1씩 찹니다.']},
     {title:'도감',notes:['아이템·요리 도감의 칸을 작게 줄여 한 줄에 더 많이 보입니다. 폰에서는 이전처럼 여덟 칸입니다.']}]},
   {v:'1.0',id:'dev-p1.4-v1.0',title:'공개판 1.4와 같은 시작점',body:['공개판 1.4 배포에 맞춰 개발판 버전을 1.0부터 다시 시작해요. 개발판 도구와 저장은 그대로 이어져요.']},
   {v:'1.12',id:'dev-p1.3-v1.12',date:'2026.12.10',time:'00:30',sections:[
@@ -5721,7 +5735,7 @@ const WORLD={"phases":{"dawn":{"bg":"img/sky/dawn/bg.webp?h=bd87ecd8","top":"#10
 // ===== ASSET HASH START =====
 // tools/prep-assets.py 가 만든 값. 손으로 고치지 말고 도구를 다시 돌린다.
 const ASSET_HASH={"img/items/bat-wing.webp":"ee4920fd","img/items/bone.webp":"229e396b","img/items/borders/border-hero.webp":"3420e809","img/items/borders/border-high.webp":"4a7086e0","img/items/borders/border-legend.webp":"a8837052","img/items/borders/border-legendary.webp":"ea04d188","img/items/borders/border-rare.webp":"b83136f1","img/items/borders/border-uncommon.webp":"2fc9b550","img/items/borders/border-unique.webp":"4ed4fb85","img/items/broken-arrow.webp":"c4513f2e","img/items/gravel.webp":"be6cafaa","img/items/leaf.webp":"2dc55012","img/items/leather.webp":"83e3d5c2","img/items/pebble.webp":"bb421cfb","img/items/rope.webp":"d5efab0c","img/items/slime-jelly.webp":"b143caac","img/items/spider-silk.webp":"05276df5","img/items/twig.webp":"90b243ce","img/items/wild-mushroom.webp":"adb7aefd","img/items/wolf-tooth.webp":"ab453918","img/items/worn-glove.webp":"1db7593b","img/guestbook/catalog/anonymous-guest.webp":"5697e2fe","img/guestbook/catalog/bag.webp":"5ce37547","img/guestbook/catalog/chest.webp":"82af622d","img/guestbook/catalog/mushroom-soup.webp":"9d455d96","img/guestbook/catalog/oakleaf-potion.webp":"5baa3213","img/guestbook/catalog/wooden-cookbook.webp":"bd7a9b3b","img/tutorial/bag-items.webp":"c3bcd972","img/tutorial/bathing.webp":"cdc91759","img/tutorial/guest-cards.webp":"0db8839f","img/tutorial/item-sale.webp":"d454b4b7","img/tutorial/merchant-level.webp":"3f2b55f7","img/tutorial/merchant-loot.webp":"37206ff0","img/tutorial/merchant-shelf.webp":"fdba49d0","img/tutorial/merchant-visit.webp":"119f0df1","img/tutorial/return-gift.webp":"7e9337f1","img/tutorial/spring-hours.webp":"d473d2b6","img/tutorial/walking.webp":"78d61a86","img/restaurant/order-tickets/chill.webp":"48a30df4","img/restaurant/order-tickets/coin.webp":"ba502254","img/restaurant/order-tickets/cookbook.webp":"cf108762","img/restaurant/order-tickets/crate.webp":"3e7a6121","img/restaurant/order-tickets/flip.webp":"afcb85ec","img/restaurant/order-tickets/frame.webp":"18f30c34","img/restaurant/order-tickets/header.webp":"9d32e7ee","img/restaurant/order-tickets/lock.webp":"1ac7faff","img/restaurant/order-tickets/mushroom-pudding.webp":"8dca65e5","img/restaurant/order-tickets/panel-wood.webp":"67f85474","img/restaurant/order-tickets/restaurant-lv1.webp":"def92d42","img/restaurant/order-tickets/restaurant-lv2-preview.webp":"98a3a91c","img/restaurant/order-tickets/shelf-frame.webp":"815c8ce7","img/restaurant/order-tickets/shelf-plate.webp":"b5f3e466","img/restaurant/order-tickets/shelf-wood.webp":"819897cb","img/restaurant/order-tickets/slime-pudding.webp":"bc7a50eb","img/restaurant/order-tickets/stir.webp":"98c30fe7","img/restaurant/order-tickets/upgrade.webp":"297a80b2","audio/inn-theme-2.mp3":"3c5fddea","audio/inn-theme-3.mp3":"2f6fef2f","audio/inn-theme-4.mp3":"e2fbff2a","audio/inn-theme-5.mp3":"8a6a6a20","audio/inn-theme.mp3":"ff016350"};
-const BUILD='d18138e07ace';
+const BUILD='dea86b020e22';
 // ===== ASSET HASH END =====
 // Every picture and font address carries a fingerprint of the file, so a changed file is fetched
 // at once and an unchanged one stays cached. Addresses written in this file are stamped by the tool;
@@ -8283,6 +8297,7 @@ function openKeeperInfo(){
   $('#layer .inn-close').focus({preventScroll:true});
 }
 let keeperHudSig='';
+function formatCountdown(ms){const t=Math.ceil(ms/1000);return Math.floor(t/60)+':'+String(t%60).padStart(2,'0');}
 function syncKeeperHud(){
   const hud=$('#keeper-hud');
   if(!hud)return;
@@ -8294,19 +8309,26 @@ function syncKeeperHud(){
   const sig=keeperSig();
   const body=$('#layer [data-keeper-info]');
   if(body&&body.dataset.sig!==sig){body.innerHTML=keeperPanel();body.dataset.sig=sig;}
+  // 체력 회복 시계는 1초마다 바뀐다.
+  const k=state.keeper,maxHp=keeperStats(k).hp,next=keeperHpNextMs(state);
+  const timer=hud.querySelector('.kh-hp-timer'),clock=next?'+1까지 '+formatCountdown(next):'';
+  if(timer.textContent!==clock){timer.textContent=clock;timer.hidden=!next;}
   if(sig===keeperHudSig)return;
   keeperHudSig=sig;
-  const k=state.keeper;
   hud.querySelector('.kh-name').textContent=state.innkeeper;
   hud.querySelector('.kh-lv').textContent='Lv. '+k.lv;
-  hud.querySelector('.kh-xp-value').textContent=keeperExpText(k);
-  hud.setAttribute('aria-label','내 정보: '+state.innkeeper+', 레벨 '+k.lv+', 경험치 '+keeperExpText(k));
+  hud.querySelector('.kh-xp-value.hp').textContent=k.hp+' / '+maxHp;
+  hud.querySelector('.kh-xp-value.xp').textContent=keeperExpText(k);
+  hud.setAttribute('aria-label','내 정보: '+state.innkeeper+', 레벨 '+k.lv+', 체력 '+k.hp+' / '+maxHp+', 경험치 '+keeperExpText(k));
   // 채움은 2px 도트 단위로 자르고, 밝은 끝선은 채움의 오른쪽 끝에 둔다.
-  const width=Math.min(176,Math.max(0,Math.round(keeperExpRatio(k)*88)*2));
-  const fill=hud.querySelector('.kh-fill');
-  fill.style.width=width+'px';
-  fill.hidden=width===0;
-  fill.querySelector('.kh-cap').style.left=Math.max(0,width-2)+'px';
+  const setFill=(fill,ratio)=>{
+    const width=Math.min(176,Math.max(0,Math.round(ratio*88)*2));
+    fill.style.width=width+'px';
+    fill.hidden=width===0;
+    fill.querySelector('.kh-cap').style.left=Math.max(0,width-2)+'px';
+  };
+  setFill(hud.querySelector('.kh-fill.hp'),maxHp?k.hp/maxHp:0);
+  setFill(hud.querySelector('.kh-fill.xp'),keeperExpRatio(k));
 }
 // ===== 플레이어 모험 화면 =====
 // 큰 창 하나에서 등급 선택 → 안내 → 놀이(걷기·청소 라운드) → 결과 순서로 바꾼다. 놀이 중에는 창을 닫을 수 없고 ‘포기’만 할 수 있다.
