@@ -436,6 +436,13 @@ def prepare_keeper_hud(art, check_only):
             sys.exit(f'{source}은 {size[0]}×{size[1]}px PNG여야 해요')
         if not check_only:
             save(image, Path('dev/img/keeper') / f"{name.replace('_', '-')}.webp", exact=True)
+        # 체력 막대: 경험치 막대(초록)와 같은 그림을 빨간 팔레트로 바꿔 hp-fill·hp-end를 만든다.
+        if name in ('xp_fill', 'xp_end'):
+            red = {(128, 155, 84): (184, 58, 48), (83, 107, 56): (122, 32, 30), (178, 201, 123): (230, 106, 84), (180, 198, 125): (238, 124, 100)}
+            hp = image.copy()
+            hp.putdata([(*red.get(px[:3], px[:3]), px[3]) for px in image.getdata()])
+            if not check_only:
+                save(hp, Path('dev/img/keeper') / f"{name.replace('xp_', 'hp-')}.webp", exact=True)
     # 플레이어 8방향 서 있는 그림: 256×256 2배 픽셀 → 128×128. 기준점(발밑)은 원본 (128, 240).
     for name in ('front', 'front-left', 'left', 'back-left', 'back', 'back-right', 'right', 'front-right'):
         source = Path(art) / 'player' / 'standing' / f'{name}.png'
