@@ -452,6 +452,15 @@ def prepare_minigames(art, check_only):
         sys.exit(f'{source}은 2048×256px(512×256 칸 4장) 2배 픽셀 PNG여야 해요')
     if not check_only:
         save(half(sheet), Path('dev/img/minigames/sweep') / 'ladybug-walk-right.webp', exact=True)
+    # 치울 물건(쓰레기·흙먼지·돌·잎사귀)과 치우면 안 되는 새싹: 정사각형 투명 PNG → 128×128.
+    for name in ('trash', 'dust', 'rock', 'leaf', 'sprout'):
+        source = base / 'objects' / f'{name}.png'
+        with Image.open(source) as original:
+            icon = original.convert('RGBA')
+        if icon.width != icon.height or icon.width < 128 or icon.getchannel('A').getextrema()[0] != 0:
+            sys.exit(f'{source}은 가로세로 128px 이상인 정사각형 투명 PNG여야 해요')
+        if not check_only:
+            save(icon.resize((128, 128), Image.Resampling.LANCZOS), Path('dev/img/minigames/sweep') / f'{name}.webp', exact=True)
     # 청소할 길 바닥: 화면을 채우는 불투명 배경. 가로:세로 16:10이면 세계 크기 1280×800으로 맞춘다.
     source = base / 'ground.png'
     with Image.open(source) as original:
