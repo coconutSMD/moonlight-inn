@@ -14,6 +14,7 @@ const api = new Function(script.slice(a, b) + `;return {
   camScale: typeof camScale!=='undefined'?camScale:undefined,
   innArtSize: typeof innArtSize!=='undefined'?innArtSize:undefined,
   PUBLIC: typeof PUBLIC!=='undefined'?PUBLIC:undefined,
+  PUBLIC_VERSION: typeof PUBLIC_VERSION!=='undefined'?PUBLIC_VERSION:undefined,
   NEWS: typeof NEWS!=='undefined'?NEWS:undefined,
   LATEST_NEWS: typeof LATEST_NEWS!=='undefined'?LATEST_NEWS:undefined,
   newState: typeof newState!=='undefined'?newState:undefined,
@@ -67,14 +68,16 @@ assert.deepStrictEqual(api.innArtSize(1), { w: 320, h: 256 });
 if (api.PUBLIC !== undefined) {
   assert.strictEqual(api.PUBLIC, true, '루트 index.html은 공개판이어야 해요');
   const versions = api.NEWS.map(news => news.v);
-  assert.ok(['1.3', '1.2', '1.1.1', '1.1', '1.0.1'].every(version => versions.includes(version)));
+  assert.ok(versions.length <= 5, '업데이트 뉴스는 최신 다섯 개까지만 보여요');
+  assert.strictEqual(versions[0], api.PUBLIC_VERSION, '맨 위 기사는 지금 공개판 버전이에요');
   for (const news of api.NEWS) {
     assert.match(news.date, /^\d{4}\.\d{2}\.\d{2}$/);
     assert.match(news.time, /^\d{2}:\d{2}$/);
     assert.ok(news.sections.length && news.sections.every(section => section.title));
   }
   const release = api.NEWS.find(news => news.v === '1.3');
-  assert.deepStrictEqual(release.sections.map(section => section.title), [
+  // 1.3 기사는 뉴스가 다섯 개를 넘으면 빠지므로, 남아 있을 때만 확인한다.
+  if (release) assert.deepStrictEqual(release.sections.map(section => section.title), [
     '새로운 손님이 왔습니다!', '출석 이벤트를 시작합니다!', '배경음악이 추가되었습니다', '시스템 개선', '버그 수정'
   ]);
   assert.strictEqual(api.LATEST_NEWS, api.NEWS[0].v);
