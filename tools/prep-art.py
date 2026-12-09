@@ -441,6 +441,48 @@ def prepare_keeper_hud(art, check_only):
         if not check_only:
             save(image.resize((128, 128), Image.Resampling.NEAREST), Path('dev/img/keeper') / f'stand-{name}.webp', exact=True)
 
+def recolor_broom_walk(sheet):
+    """걷기 시트의 사람 부분(몸·머리·테두리)을 쓸기 시트의 숯색 팔레트로 바꾼다. 빗자루 색은 그대로 둔다."""
+    import colorsys
+    w, h = sheet.size
+    px = list(sheet.getdata())
+    kind = bytearray(w * h)  # 0 투명, 1 몸, 2 빗자루, 3 어두운 테두리
+    for i, (r, g, b, a) in enumerate(px):
+        if a == 0:
+            continue
+        hue, sat, val = colorsys.rgb_to_hsv(r / 255, g / 255, b / 255)
+        hue *= 360
+        if val < 0.36:
+            kind[i] = 3
+        elif sat > 0.35 and (15 <= hue <= 55 or ((hue < 15 or hue > 340) and val > 0.5)):
+            # 손잡이·솔(주황~노랑)과 밝은 빨간 띠. 어두운 적갈색 테두리는 여기에 들지 않는다.
+            kind[i] = 2
+        else:
+            kind[i] = 1
+    # 테두리는 주변(반지름 6px)에 몸이 더 많으면 사람 테두리, 아니면 빗자루 테두리로 본다.
+    mask = lambda k: Image.frombytes('L', (w, h), bytes(255 if v == k else 0 for v in kind)).filter(ImageFilter.BoxBlur(6))
+    near_body, near_broom = list(mask(1).getdata()), list(mask(2).getdata())
+    # 밝기(0~255) → 쓸기 시트의 색. 사이는 직선으로 섞는다.
+    ramp = [(30, (32, 30, 36)), (60, (45, 43, 50)), (68, (60, 58, 65)), (76, (69, 66, 73)), (112, (93, 88, 97))]
+    def tone(lum):
+        if lum <= ramp[0][0]:
+            return ramp[0][1]
+        for (l0, c0), (l1, c1) in zip(ramp, ramp[1:]):
+            if lum <= l1:
+                t = (lum - l0) / (l1 - l0)
+                return tuple(round(a + (b - a) * t) for a, b in zip(c0, c1))
+        return ramp[-1][1]
+    out = []
+    for i, (r, g, b, a) in enumerate(px):
+        k = kind[i]
+        if k == 1 or (k == 3 and near_body[i] >= near_broom[i]):
+            out.append(tone(0.299 * r + 0.587 * g + 0.114 * b) + (a,))
+        else:
+            out.append((r, g, b, a))
+    result = Image.new('RGBA', (w, h))
+    result.putdata(out)
+    return result
+
 def prepare_sweep_keeper(base, check_only):
     """빗자루를 든 여관 주인(오른쪽 보기). 두 시트 모두 128×128 칸 12장을 가로 한 줄로 이은 그림이 된다.
     칸 안에서 발바닥은 y=120, 머리 가운데는 x=64(쓰레기 시트 원본의 기준점 (128,240)의 절반)."""
@@ -463,6 +505,8 @@ def prepare_sweep_keeper(base, check_only):
         sheet = original.convert('RGBA')
     if sheet.width < 1024 or abs(sheet.width / sheet.height - 4 / 3) > 0.02:
         sys.exit(f'{source}은 4열×3줄 칸, 가로 1024px 이상 그림이어야 해요')
+    if not check_only:
+        sheet = recolor_broom_walk(sheet)
     cw, ch = sheet.width / 4, sheet.height / 3
     cells = [sheet.crop((round(c * cw), round(r * ch), round((c + 1) * cw), round((r + 1) * ch))) for r in range(3) for c in range(4)]
     solid = lambda im: im.getchannel('A').point(lambda v: 255 if v > 128 else 0)
