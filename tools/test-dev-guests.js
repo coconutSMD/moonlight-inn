@@ -16,6 +16,7 @@ const game = new Function('Math', logic + `
     nextAffinityNotice, promoteAffinity, dismissAffinityNotice, GUEST_AFFINITY, GIFT_GRADE_WEIGHTS, GUEST_RARITIES, chooseTripGift, givePlayerItem, completeAffinityEvent, discoverPreference, updateGuestGrowth, finishDodoringEvolution,
     unreadEntry, markRead, recipeBookChoices, readRecipeBook, acknowledgeGuestNotice, visitBill, ITEM_CATALOG, RECIPE_CATALOG, startCooking, collectCookedDish, kstDay, attendanceStatus, claimAttendance, attendanceFrom, attendanceItemPool, ATTENDANCE_GOOD_CHANCES, ATTENDANCE_NORMAL, ATTENDANCE_GOOD, ATTENDANCE_DAYS, COOKING_ENHANCE_CHANCES, COOKING_ENHANCE_COST, enhanceBlock, cookedQuantity, nextEnhanceChance, canEnhanceCookedDish, enhanceCookedDish,
     keeperFrom, keeperStats, keeperNeed, gainKeeperExp, keeperOpenDays, KEEPER_MAX_LEVEL,
+    regenKeeperHp, keeperHpNextMs, KEEPER_HP_REGEN_MS, startPlayerAdventure, finishPlayerAdventure, playerAdventureOpen, playerAdventurePlaces, minigameRound, MINIGAMES, PLAYER_ADVENTURE_GRADES, PLAYER_ADVENTURE_COST, PLAYER_ADVENTURE_EXP,
     classifyReturns() { queueReadyReturns(state); },
     start() { state = newState(); return state; },
     load(raw) { state = parseSave(raw); return state; }
@@ -3951,3 +3952,106 @@ console.log('출석 이벤트(한국 시간 0시·7일 한 바퀴·보상 뽑기
   assert.equal(game.gainKeeperExp(maxed, 1000), 0); assert.equal(top.exp, 0);
 }
 console.log('여관 주인 레벨·경험치·스탯·개업 일수·저장 복원 검사 통과');
+
+{
+  // 여관 주인 체력: 처음엔 가득, 10분에 1씩 찬다. 오프라인은 8시간까지만(게임 시간 state.t 기준).
+  const s = game.start();
+  assert.equal(s.keeper.hp, 10);
+  s.keeper.hp = 2; s.keeper.hpAt = s.t;
+  s.t += game.KEEPER_HP_REGEN_MS * 3 + 5000; game.regenKeeperHp(s);
+  assert.equal(s.keeper.hp, 5);
+  assert.equal(game.keeperHpNextMs(s), game.KEEPER_HP_REGEN_MS - 5000);
+  s.t += game.KEEPER_HP_REGEN_MS * 100; game.regenKeeperHp(s);
+  assert.equal(s.keeper.hp, 10); assert.equal(s.keeper.hpAt, s.t);
+  // 가득 찬 동안은 회복이 쌓이지 않는다.
+  s.t += game.KEEPER_HP_REGEN_MS * 5; game.regenKeeperHp(s);
+  s.keeper.hp -= 3; s.t += game.KEEPER_HP_REGEN_MS - 1; game.regenKeeperHp(s);
+  assert.equal(s.keeper.hp, 7);
+  // 레벨이 오르면 늘어난 최대 체력만큼 지금 체력도 오른다.
+  game.gainKeeperExp(s, 20, () => 0.9);
+  assert.deepEqual([s.keeper.hp, game.keeperStats(s.keeper).hp], [9, 12]);
+  // 앱을 닫은 동안: advance는 최대 8시간까지만 게임 시간을 흘린다.
+  const o = game.start();
+  o.keeper.hp = 0; o.keeper.hpAt = o.t;
+  game.advance(30 * 3600 * 1000, true);
+  assert.equal(o.keeper.hp, 10);
+  const p = game.start();
+  p.openingCue = ''; p.keeper = game.keeperFrom({ lv: 30 }); p.keeper.hp = 0; p.keeper.hpAt = p.t;
+  game.advance(30 * 3600 * 1000, true);
+  assert.equal(p.keeper.hp, 48, '8시간이면 48 회복');
+}
+// 앞 시험들이 GUEST_ADVENTURES를 바꿔 두었으므로 원래 목록을 쓰는 새 인스턴스에서 확인한다.
+const pg = new Function('Math', logic + `
+  return { startPlayerAdventure, finishPlayerAdventure, playerAdventureOpen, playerAdventurePlaces, minigameRound, MINIGAMES,
+    PLAYER_ADVENTURE_GRADES, PLAYER_ADVENTURE_COST, PLAYER_ADVENTURE_EXP, keeperNeed, GUEST_ADVENTURES, resolveGuestLoot,
+    start() { state = newState(); return state; } };`)(Math);
+{
+  // [모험]: 게시판이 있고 여관 3레벨이어야 열린다. 떠나면 체력을 쓰고, 그 등급의 F등급 모험지와 미니게임을 고른다.
+  const s = pg.start();
+  assert.equal(pg.startPlayerAdventure(s, '일반'), null);
+  s.boardBuilt = true; s.inn = 2;
+  assert.equal(pg.playerAdventureOpen(s), false);
+  s.inn = 3;
+  assert.equal(pg.playerAdventureOpen(s), true);
+  assert.deepEqual(pg.PLAYER_ADVENTURE_GRADES.map(g => pg.PLAYER_ADVENTURE_COST[g]), [3, 5, 7, 9]);
+  assert.deepEqual(pg.PLAYER_ADVENTURE_GRADES.map(g => pg.PLAYER_ADVENTURE_EXP[g]), [20, 30, 40, 50]);
+  for (const g of pg.PLAYER_ADVENTURE_GRADES) {
+    assert.ok(pg.playerAdventurePlaces(g).length >= 4, g);
+    for (const m of pg.MINIGAMES) assert.ok(m.levels[g], m.id + ' ' + g);
+  }
+  assert.equal(pg.startPlayerAdventure(s, '전설'), null);
+  assert.equal(pg.startPlayerAdventure(s, '고급').grade, '고급');
+  assert.equal(s.keeper.hp, 1);
+  assert.equal(pg.startPlayerAdventure(s, '일반'), null, '체력이 모자라면 못 떠난다');
+  assert.equal(s.keeper.hp, 1);
+  s.keeper.hp = 10;
+  const run = pg.startPlayerAdventure(s, '레어');
+  assert.equal(s.keeper.hp, 3);
+  const place = pg.playerAdventurePlaces('레어').find(a => a.id === run.placeId);
+  assert.ok(place && run.placeName === place.placeName && run.gameId === 'sweep');
+  // 실패: 보상 없음.
+  const gold = s.gold, exp = s.keeper.exp;
+  assert.equal(pg.finishPlayerAdventure(s, run, false), null);
+  assert.deepEqual([s.gold, s.keeper.exp], [gold, exp]);
+  // 성공: 모험지 보상(재료는 1개씩 센다)과 경험치.
+  for (let i = 0; i < 40; i++) {
+    const r = { grade: '고급', gameId: 'sweep', placeId: 'fill-road-holes', placeName: '길 구멍 메우기' };
+    const before = { ...s.guestWorld.items }, goldBefore = s.gold, expBefore = s.keeper.exp + pg.keeperNeed(s.keeper.lv) * 0;
+    const reward = pg.finishPlayerAdventure(s, r, true);
+    assert.equal(reward.exp, 50);
+    assert.ok(reward.items.length >= 1);
+    for (const it of reward.items) {
+      assert.ok(Number.isSafeInteger(it.amount) && it.amount > 0, JSON.stringify(it));
+      if (it.id === 'gold') assert.equal(s.gold - goldBefore, it.amount);
+      else assert.equal((s.guestWorld.items[it.id] || 0) - (before[it.id] || 0), it.amount);
+    }
+  }
+}
+{
+  // 미니게임 난이도: 등급이 오를수록, 라운드가 갈수록 빡빡해진다.
+  const sweep = pg.MINIGAMES.find(m => m.id === 'sweep');
+  assert.deepEqual([sweep.rounds, sweep.lives], [5, 2]);
+  assert.deepEqual(pg.minigameRound(sweep, '일반', 0), { seconds: 6, targets: 4, sprouts: 1, passers: 0, walkMs: 1600 });
+  assert.deepEqual(pg.minigameRound(sweep, '고급', 4), { seconds: 3, targets: 10, sprouts: 4, passers: 3, walkMs: 800 });
+  const grades = pg.PLAYER_ADVENTURE_GRADES;
+  for (let round = 0; round < sweep.rounds; round++) {
+    const rate = grades.map(g => { const r = pg.minigameRound(sweep, g, round); return r.targets / r.seconds; });
+    for (let i = 1; i < rate.length; i++) assert.ok(rate[i] > rate[i - 1], 'round ' + round);
+  }
+  for (const g of grades) {
+    const first = pg.minigameRound(sweep, g, 0), last = pg.minigameRound(sweep, g, 4);
+    assert.ok(last.seconds < first.seconds && last.targets >= first.targets, g);
+  }
+}
+{
+  // 손님 F등급 모험의 재료 칸에는 개수가 없다. 뽑히면 1개로 센다.
+  const route = pg.GUEST_ADVENTURES.find(a => a.id === 'clear-monster-remains');
+  for (let i = 0; i < 30; i++) {
+    queuedRolls = Array.from({ length: 20 }, () => Math.random());
+    const trip = { rarity: '고급', pendingLoot: { rank: 'F', table: route.loot } };
+    pg.resolveGuestLoot(trip);
+    for (const n of Object.values(trip.items)) assert.ok(Number.isSafeInteger(n) && n > 0);
+  }
+  queuedRolls = [];
+}
+console.log('여관 주인 체력 회복·오프라인 한도, 플레이어 모험 출발·보상, 미니게임 난이도, 모험 재료 개수 검사 통과');
