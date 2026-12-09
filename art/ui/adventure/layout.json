@@ -1,0 +1,965 @@
+{
+  "design_canvas": [
+    1408,
+    1056
+  ],
+  "layout": [
+    {
+      "kind": "image",
+      "asset": "hud/top_banner.png",
+      "x": 0,
+      "y": 30,
+      "w": 1408,
+      "h": 80,
+      "id": null
+    },
+    {
+      "kind": "image",
+      "asset": "icons/lantern.png",
+      "x": 20,
+      "y": 50,
+      "w": 34,
+      "h": 52,
+      "id": null
+    },
+    {
+      "kind": "text",
+      "text": "모량여관",
+      "x": 58,
+      "y": 50,
+      "w": 100,
+      "h": 46,
+      "size": 25,
+      "color": "#F8E3B4",
+      "align": "left",
+      "bold": true,
+      "id": null
+    },
+    {
+      "kind": "text",
+      "text": "v1.7",
+      "x": 154,
+      "y": 59,
+      "w": 47,
+      "h": 32,
+      "size": 15,
+      "color": "#F8E3B4",
+      "align": "left",
+      "bold": false,
+      "id": null
+    },
+    {
+      "kind": "image",
+      "asset": "hud/coin_button.png",
+      "x": 206,
+      "y": 58,
+      "w": 108,
+      "h": 42,
+      "id": null
+    },
+    {
+      "kind": "image",
+      "asset": "icons/coin.png",
+      "x": 222,
+      "y": 66,
+      "w": 24,
+      "h": 24,
+      "id": null
+    },
+    {
+      "kind": "text",
+      "text": "1.4만",
+      "x": 247,
+      "y": 63,
+      "w": 57,
+      "h": 31,
+      "size": 20,
+      "color": "#F8E3B4",
+      "align": "center",
+      "bold": true,
+      "id": null
+    },
+    {
+      "kind": "image",
+      "asset": "hud/news_button.png",
+      "x": 1104,
+      "y": 54,
+      "w": 174,
+      "h": 46,
+      "id": null
+    },
+    {
+      "kind": "image",
+      "asset": "icons/news_book.png",
+      "x": 1122,
+      "y": 62,
+      "w": 32,
+      "h": 26,
+      "id": null
+    },
+    {
+      "kind": "text",
+      "text": "업데이트 뉴스",
+      "x": 1156,
+      "y": 60,
+      "w": 115,
+      "h": 32,
+      "size": 17,
+      "color": "#F8E3B4",
+      "align": "center",
+      "bold": true,
+      "id": null
+    },
+    {
+      "kind": "image",
+      "asset": "hud/settings_button.png",
+      "x": 1288,
+      "y": 54,
+      "w": 106,
+      "h": 46,
+      "id": null
+    },
+    {
+      "kind": "image",
+      "asset": "icons/settings_gear.png",
+      "x": 1304,
+      "y": 60,
+      "w": 34,
+      "h": 34,
+      "id": null
+    },
+    {
+      "kind": "text",
+      "text": "설정",
+      "x": 1340,
+      "y": 60,
+      "w": 49,
+      "h": 32,
+      "size": 18,
+      "color": "#F8E3B4",
+      "align": "center",
+      "bold": true,
+      "id": null
+    },
+    {
+      "kind": "image",
+      "asset": "hud/player_panel.png",
+      "x": 6,
+      "y": 128,
+      "w": 302,
+      "h": 92,
+      "id": null
+    },
+    {
+      "kind": "image",
+      "asset": "hud/avatar_frame.png",
+      "x": 20,
+      "y": 142,
+      "w": 68,
+      "h": 68,
+      "id": null
+    },
+    {
+      "kind": "image",
+      "asset": "icons/player_avatar_sample.png",
+      "x": 22,
+      "y": 144,
+      "w": 64,
+      "h": 64,
+      "id": null
+    },
+    {
+      "kind": "text",
+      "text": "개발자",
+      "x": 97,
+      "y": 141,
+      "w": 126,
+      "h": 24,
+      "size": 21,
+      "color": "#F8E3B4",
+      "align": "left",
+      "bold": true,
+      "id": null
+    },
+    {
+      "kind": "image",
+      "asset": "hud/level_badge.png",
+      "x": 228,
+      "y": 140,
+      "w": 66,
+      "h": 30,
+      "id": null
+    },
+    {
+      "kind": "text",
+      "text": "Lv. 3",
+      "x": 230,
+      "y": 142,
+      "w": 62,
+      "h": 26,
+      "size": 15,
+      "color": "#513322",
+      "align": "center",
+      "bold": true,
+      "id": null
+    },
+    {
+      "kind": "text",
+      "text": "경험치",
+      "x": 100,
+      "y": 174,
+      "w": 87,
+      "h": 18,
+      "size": 13,
+      "color": "#F8E3B4",
+      "align": "left",
+      "bold": false,
+      "id": null
+    },
+    {
+      "kind": "text",
+      "text": "75 / 300",
+      "x": 199,
+      "y": 171,
+      "w": 91,
+      "h": 21,
+      "size": 16,
+      "color": "#F8E3B4",
+      "align": "right",
+      "bold": false,
+      "id": null
+    },
+    {
+      "kind": "image",
+      "asset": "hud/xp_track.png",
+      "x": 98,
+      "y": 190,
+      "w": 192,
+      "h": 18,
+      "id": null
+    },
+    {
+      "kind": "image",
+      "asset": "hud/xp_fill.png",
+      "x": 102,
+      "y": 194,
+      "w": 46,
+      "h": 10,
+      "id": null
+    },
+    {
+      "kind": "image",
+      "asset": "icons/calendar.png",
+      "x": 1346,
+      "y": 134,
+      "w": 50,
+      "h": 50,
+      "id": null
+    },
+    {
+      "kind": "image",
+      "asset": "guest/guest_panel.png",
+      "x": 14,
+      "y": 672,
+      "w": 1380,
+      "h": 288,
+      "id": null
+    },
+    {
+      "kind": "image",
+      "asset": "guest/guest_header.png",
+      "x": 24,
+      "y": 678,
+      "w": 1360,
+      "h": 44,
+      "id": null
+    },
+    {
+      "kind": "image",
+      "asset": "icons/guest_key.png",
+      "x": 40,
+      "y": 682,
+      "w": 20,
+      "h": 28,
+      "id": null
+    },
+    {
+      "kind": "text",
+      "text": "손님 현황",
+      "x": 68,
+      "y": 680,
+      "w": 180,
+      "h": 36,
+      "size": 22,
+      "color": "#F8E3B4",
+      "align": "left",
+      "bold": true,
+      "id": null
+    },
+    {
+      "kind": "image",
+      "asset": "icons/bed.png",
+      "x": 1256,
+      "y": 684,
+      "w": 28,
+      "h": 22,
+      "id": null
+    },
+    {
+      "kind": "text",
+      "text": "객실 4/4",
+      "x": 1285,
+      "y": 680,
+      "w": 95,
+      "h": 36,
+      "size": 20,
+      "color": "#F8E3B4",
+      "align": "center",
+      "bold": true,
+      "id": null
+    },
+    {
+      "kind": "image",
+      "asset": "guest/slot_occupied.png",
+      "x": 28,
+      "y": 724,
+      "w": 196,
+      "h": 112,
+      "id": null
+    },
+    {
+      "kind": "image",
+      "asset": "guest/slot_locked.png",
+      "x": 222,
+      "y": 724,
+      "w": 196,
+      "h": 112,
+      "id": null
+    },
+    {
+      "kind": "image",
+      "asset": "guest/slot_locked.png",
+      "x": 416,
+      "y": 724,
+      "w": 196,
+      "h": 112,
+      "id": null
+    },
+    {
+      "kind": "image",
+      "asset": "guest/slot_locked.png",
+      "x": 610,
+      "y": 724,
+      "w": 196,
+      "h": 112,
+      "id": null
+    },
+    {
+      "kind": "image",
+      "asset": "guest/slot_locked.png",
+      "x": 804,
+      "y": 724,
+      "w": 196,
+      "h": 112,
+      "id": null
+    },
+    {
+      "kind": "image",
+      "asset": "guest/slot_locked.png",
+      "x": 998,
+      "y": 724,
+      "w": 196,
+      "h": 112,
+      "id": null
+    },
+    {
+      "kind": "image",
+      "asset": "guest/slot_locked.png",
+      "x": 1192,
+      "y": 724,
+      "w": 196,
+      "h": 112,
+      "id": null
+    },
+    {
+      "kind": "image",
+      "asset": "guest/slot_locked.png",
+      "x": 28,
+      "y": 838,
+      "w": 196,
+      "h": 112,
+      "id": null
+    },
+    {
+      "kind": "image",
+      "asset": "guest/slot_locked.png",
+      "x": 222,
+      "y": 838,
+      "w": 196,
+      "h": 112,
+      "id": null
+    },
+    {
+      "kind": "image",
+      "asset": "guest/slot_locked.png",
+      "x": 416,
+      "y": 838,
+      "w": 196,
+      "h": 112,
+      "id": null
+    },
+    {
+      "kind": "image",
+      "asset": "guest/slot_locked.png",
+      "x": 610,
+      "y": 838,
+      "w": 196,
+      "h": 112,
+      "id": null
+    },
+    {
+      "kind": "image",
+      "asset": "guest/slot_locked.png",
+      "x": 804,
+      "y": 838,
+      "w": 196,
+      "h": 112,
+      "id": null
+    },
+    {
+      "kind": "image",
+      "asset": "guest/slot_locked.png",
+      "x": 998,
+      "y": 838,
+      "w": 196,
+      "h": 112,
+      "id": null
+    },
+    {
+      "kind": "image",
+      "asset": "guest/slot_locked.png",
+      "x": 1192,
+      "y": 838,
+      "w": 196,
+      "h": 112,
+      "id": null
+    },
+    {
+      "kind": "image",
+      "asset": "icons/sunflower.png",
+      "x": 44,
+      "y": 738,
+      "w": 30,
+      "h": 48,
+      "id": null
+    },
+    {
+      "kind": "text",
+      "text": "해바라기 10",
+      "x": 81,
+      "y": 736,
+      "w": 129,
+      "h": 25,
+      "size": 16,
+      "color": "#F8E3B4",
+      "align": "left",
+      "bold": false,
+      "id": null
+    },
+    {
+      "kind": "image",
+      "asset": "icons/clock.png",
+      "x": 84,
+      "y": 764,
+      "w": 16,
+      "h": 16,
+      "id": null
+    },
+    {
+      "kind": "text",
+      "text": "49시간 34분",
+      "x": 104,
+      "y": 760,
+      "w": 106,
+      "h": 25,
+      "size": 14,
+      "color": "#F8E3B4",
+      "align": "left",
+      "bold": false,
+      "id": null
+    },
+    {
+      "kind": "text",
+      "text": "온천욕 중..",
+      "x": 40,
+      "y": 797,
+      "w": 169,
+      "h": 25,
+      "size": 15,
+      "color": "#F8E3B4",
+      "align": "left",
+      "bold": false,
+      "id": null
+    },
+    {
+      "kind": "image",
+      "asset": "navigation/bar.png",
+      "x": 4,
+      "y": 972,
+      "w": 1400,
+      "h": 76,
+      "id": null
+    },
+    {
+      "kind": "image",
+      "asset": "navigation/tab_selected.png",
+      "x": 572,
+      "y": 976,
+      "w": 264,
+      "h": 68,
+      "id": null
+    },
+    {
+      "kind": "image",
+      "asset": "ornaments/laurel_left.png",
+      "x": 542,
+      "y": 980,
+      "w": 40,
+      "h": 54,
+      "id": null
+    },
+    {
+      "kind": "image",
+      "asset": "ornaments/laurel_right.png",
+      "x": 828,
+      "y": 980,
+      "w": 40,
+      "h": 54,
+      "id": null
+    },
+    {
+      "kind": "image",
+      "asset": "navigation/divider.png",
+      "x": 292,
+      "y": 988,
+      "w": 6,
+      "h": 42,
+      "id": null
+    },
+    {
+      "kind": "image",
+      "asset": "navigation/divider.png",
+      "x": 566,
+      "y": 988,
+      "w": 6,
+      "h": 42,
+      "id": null
+    },
+    {
+      "kind": "image",
+      "asset": "navigation/divider.png",
+      "x": 1112,
+      "y": 988,
+      "w": 6,
+      "h": 42,
+      "id": null
+    },
+    {
+      "kind": "image",
+      "asset": "icons/bag.png",
+      "x": 108,
+      "y": 984,
+      "w": 38,
+      "h": 48,
+      "id": null
+    },
+    {
+      "kind": "image",
+      "asset": "icons/notification.png",
+      "x": 136,
+      "y": 984,
+      "w": 20,
+      "h": 20,
+      "id": null
+    },
+    {
+      "kind": "text",
+      "text": "가방",
+      "x": 156,
+      "y": 984,
+      "w": 75,
+      "h": 48,
+      "size": 24,
+      "color": "#F8E3B4",
+      "align": "center",
+      "bold": true,
+      "id": null
+    },
+    {
+      "kind": "image",
+      "asset": "icons/guestbook.png",
+      "x": 376,
+      "y": 986,
+      "w": 46,
+      "h": 44,
+      "id": null
+    },
+    {
+      "kind": "image",
+      "asset": "icons/notification.png",
+      "x": 408,
+      "y": 984,
+      "w": 20,
+      "h": 20,
+      "id": null
+    },
+    {
+      "kind": "text",
+      "text": "도감",
+      "x": 428,
+      "y": 984,
+      "w": 82,
+      "h": 48,
+      "size": 24,
+      "color": "#F8E3B4",
+      "align": "center",
+      "bold": true,
+      "id": null
+    },
+    {
+      "kind": "image",
+      "asset": "icons/inn.png",
+      "x": 646,
+      "y": 982,
+      "w": 54,
+      "h": 50,
+      "id": null
+    },
+    {
+      "kind": "text",
+      "text": "여관",
+      "x": 708,
+      "y": 984,
+      "w": 87,
+      "h": 48,
+      "size": 24,
+      "color": "#513322",
+      "align": "center",
+      "bold": true,
+      "id": null
+    },
+    {
+      "kind": "text",
+      "text": "???",
+      "x": 923,
+      "y": 984,
+      "w": 110,
+      "h": 48,
+      "size": 24,
+      "color": "#F8E3B4",
+      "align": "center",
+      "bold": false,
+      "id": null
+    },
+    {
+      "kind": "text",
+      "text": "???",
+      "x": 1193,
+      "y": 984,
+      "w": 110,
+      "h": 48,
+      "size": 24,
+      "color": "#F8E3B4",
+      "align": "center",
+      "bold": false,
+      "id": null
+    },
+    {
+      "kind": "image",
+      "asset": "modal/parchment_adventure.png",
+      "x": 264,
+      "y": 278,
+      "w": 880,
+      "h": 582,
+      "id": null
+    },
+    {
+      "kind": "image",
+      "asset": "modal/adventure_frame.png",
+      "x": 224,
+      "y": 138,
+      "w": 960,
+      "h": 758,
+      "id": null
+    },
+    {
+      "kind": "image",
+      "asset": "modal/close_button.png",
+      "x": 1096,
+      "y": 206,
+      "w": 62,
+      "h": 62,
+      "id": "close"
+    },
+    {
+      "kind": "text",
+      "text": "모험",
+      "x": 601,
+      "y": 194,
+      "w": 210,
+      "h": 66,
+      "size": 42,
+      "color": "#F8E3B4",
+      "align": "center",
+      "bold": true,
+      "id": null
+    },
+    {
+      "kind": "image",
+      "asset": "adventure/stamina_panel.png",
+      "x": 344,
+      "y": 372,
+      "w": 720,
+      "h": 76,
+      "id": null
+    },
+    {
+      "kind": "image",
+      "asset": "icons/stamina.png",
+      "x": 380,
+      "y": 390,
+      "w": 28,
+      "h": 38,
+      "id": null
+    },
+    {
+      "kind": "text",
+      "text": "체력",
+      "x": 415,
+      "y": 389,
+      "w": 71,
+      "h": 38,
+      "size": 25,
+      "color": "#F8E3B4",
+      "align": "center",
+      "bold": true,
+      "id": null
+    },
+    {
+      "kind": "image",
+      "asset": "adventure/stamina_track.png",
+      "x": 486,
+      "y": 394,
+      "w": 432,
+      "h": 30,
+      "id": null
+    },
+    {
+      "kind": "image",
+      "asset": "adventure/stamina_fill.png",
+      "x": 494,
+      "y": 402,
+      "w": 416,
+      "h": 16,
+      "id": "staminaFill"
+    },
+    {
+      "kind": "text",
+      "text": "0 / 14",
+      "x": 929,
+      "y": 388,
+      "w": 118,
+      "h": 42,
+      "size": 30,
+      "color": "#F8E3B4",
+      "align": "center",
+      "bold": true,
+      "id": "staminaText"
+    },
+    {
+      "kind": "image",
+      "asset": "adventure/ranks/common_normal.png",
+      "x": 324,
+      "y": 468,
+      "w": 190,
+      "h": 142,
+      "id": "common"
+    },
+    {
+      "kind": "text",
+      "text": "일반",
+      "x": 339,
+      "y": 510,
+      "w": 160,
+      "h": 42,
+      "size": 31,
+      "color": "#4F2D1C",
+      "align": "center",
+      "bold": true,
+      "id": null
+    },
+    {
+      "kind": "text",
+      "text": "체력 3",
+      "x": 339,
+      "y": 557,
+      "w": 160,
+      "h": 32,
+      "size": 20,
+      "color": "#633E23",
+      "align": "center",
+      "bold": true,
+      "id": null
+    },
+    {
+      "kind": "image",
+      "asset": "adventure/ranks/uncommon_normal.png",
+      "x": 520,
+      "y": 466,
+      "w": 182,
+      "h": 144,
+      "id": "uncommon"
+    },
+    {
+      "kind": "text",
+      "text": "희귀",
+      "x": 535,
+      "y": 508,
+      "w": 152,
+      "h": 42,
+      "size": 31,
+      "color": "#F3E4B2",
+      "align": "center",
+      "bold": true,
+      "id": null
+    },
+    {
+      "kind": "text",
+      "text": "체력 5",
+      "x": 535,
+      "y": 555,
+      "w": 152,
+      "h": 32,
+      "size": 20,
+      "color": "#EDF2DF",
+      "align": "center",
+      "bold": true,
+      "id": null
+    },
+    {
+      "kind": "image",
+      "asset": "adventure/ranks/rare_normal.png",
+      "x": 708,
+      "y": 466,
+      "w": 182,
+      "h": 144,
+      "id": "rare"
+    },
+    {
+      "kind": "text",
+      "text": "레어",
+      "x": 723,
+      "y": 508,
+      "w": 152,
+      "h": 42,
+      "size": 31,
+      "color": "#E0F0FF",
+      "align": "center",
+      "bold": true,
+      "id": null
+    },
+    {
+      "kind": "text",
+      "text": "체력 7",
+      "x": 723,
+      "y": 555,
+      "w": 152,
+      "h": 32,
+      "size": 20,
+      "color": "#EDF2DF",
+      "align": "center",
+      "bold": true,
+      "id": null
+    },
+    {
+      "kind": "image",
+      "asset": "adventure/ranks/advanced_normal.png",
+      "x": 896,
+      "y": 466,
+      "w": 186,
+      "h": 144,
+      "id": "advanced"
+    },
+    {
+      "kind": "text",
+      "text": "고급",
+      "x": 911,
+      "y": 508,
+      "w": 156,
+      "h": 42,
+      "size": 31,
+      "color": "#F5E1FA",
+      "align": "center",
+      "bold": true,
+      "id": null
+    },
+    {
+      "kind": "text",
+      "text": "체력 9",
+      "x": 911,
+      "y": 555,
+      "w": 156,
+      "h": 32,
+      "size": 20,
+      "color": "#EDF2DF",
+      "align": "center",
+      "bold": true,
+      "id": null
+    },
+    {
+      "kind": "image",
+      "asset": "adventure/start_disabled.png",
+      "x": 376,
+      "y": 648,
+      "w": 656,
+      "h": 80,
+      "id": "startButton"
+    },
+    {
+      "kind": "image",
+      "asset": "icons/stamina_disabled.png",
+      "x": 590,
+      "y": 664,
+      "w": 28,
+      "h": 38,
+      "id": "startIcon"
+    },
+    {
+      "kind": "text",
+      "text": "체력이 모자라요",
+      "x": 619,
+      "y": 653,
+      "w": 250,
+      "h": 63,
+      "size": 28,
+      "color": "#916D48",
+      "align": "center",
+      "bold": true,
+      "id": "startText"
+    }
+  ],
+  "modal_bounds": [
+    224,
+    138,
+    960,
+    758
+  ],
+  "rank_costs": {
+    "common": 3,
+    "uncommon": 5,
+    "rare": 7,
+    "advanced": 9
+  },
+  "stamina_max": 14,
+  "runtime_dimmer": "rgba(14,10,22,0.41) on world only; optional"
+}
