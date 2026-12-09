@@ -441,6 +441,57 @@ def prepare_keeper_hud(art, check_only):
         if not check_only:
             save(image.resize((128, 128), Image.Resampling.NEAREST), Path('dev/img/keeper') / f'stand-{name}.webp', exact=True)
 
+def prepare_sweep_keeper(base, check_only):
+    """빗자루를 든 여관 주인(오른쪽 보기). 두 시트 모두 128×128 칸 12장을 가로 한 줄로 이은 그림이 된다.
+    칸 안에서 발바닥은 y=120, 머리 가운데는 x=64(쓰레기 시트 원본의 기준점 (128,240)의 절반)."""
+    out = Path('dev/img/minigames/sweep')
+    # 멈춰서 쓸기 시작: 256×256 칸 4열×3줄, 2배 픽셀 → 절반.
+    source = base / 'broom-sweep-start.png'
+    with Image.open(source) as original:
+        sheet = original.convert('RGBA')
+    if sheet.size != (1024, 768) or not is_2x(sheet):
+        sys.exit(f'{source}은 1024×768px(256×256 칸 4열×3줄) 2배 픽셀 PNG여야 해요')
+    if not check_only:
+        row = Image.new('RGBA', (128 * 12, 128), (0, 0, 0, 0))
+        for i in range(12):
+            cell = sheet.crop((i % 4 * 256, i // 4 * 256, i % 4 * 256 + 256, i // 4 * 256 + 256))
+            row.alpha_composite(half(cell), (i * 128, 0))
+        save(row, out / 'keeper-sweep-start.webp', exact=True)
+    # 빗자루 들고 걷기: 4열×3줄 칸(원본은 흐릿한 확대본). 쓸기 시트와 키를 맞춰 줄인다.
+    source = base / 'broom-walk.png'
+    with Image.open(source) as original:
+        sheet = original.convert('RGBA')
+    if sheet.width < 1024 or abs(sheet.width / sheet.height - 4 / 3) > 0.02:
+        sys.exit(f'{source}은 4열×3줄 칸, 가로 1024px 이상 그림이어야 해요')
+    cw, ch = sheet.width / 4, sheet.height / 3
+    cells = [sheet.crop((round(c * cw), round(r * ch), round((c + 1) * cw), round((r + 1) * ch))) for r in range(3) for c in range(4)]
+    solid = lambda im: im.getchannel('A').point(lambda v: 255 if v > 128 else 0)
+    boxes = [solid(cell).getbbox() for cell in cells]
+    # 12장 공통 기준: 가장 높은 머리 꼭대기부터 평균 발바닥까지 = 쓸기 그림의 키(104px).
+    top = min(b[1] for b in boxes)
+    feet = sum(b[3] for b in boxes) / 12
+    scale = 104 / (feet - top)
+    # 머리 가운데: 각 칸의 머리 줄(꼭대기 아래 30%)에서 칠해진 가로 범위의 가운데를 평균.
+    heads = []
+    for cell, b in zip(cells, boxes):
+        y = round(b[1] + (feet - top) * 0.3)
+        line = solid(cell).crop((0, y, cell.width, y + 1)).getbbox()
+        heads.append((line[0] + line[2]) / 2)
+    head = sum(heads) / 12
+    if not check_only:
+        row = Image.new('RGBA', (128 * 12, 128), (0, 0, 0, 0))
+        for i, cell in enumerate(cells):
+            # 원본 바깥의 옅은 얼룩은 지운다.
+            cell = cell.copy()
+            cell.putalpha(cell.getchannel('A').point(lambda v: 0 if v < 24 else v))
+            small = cell.resize((round(cell.width * scale), round(cell.height * scale)), Image.Resampling.LANCZOS)
+            # 칸 하나에 따로 놓아 이웃 칸으로 넘치지 않게 한다.
+            frame = Image.new('RGBA', (128, 128), (0, 0, 0, 0))
+            x, y = round(64 - head * scale), round(120 - feet * scale)
+            frame.alpha_composite(small, (max(0, x), max(0, y)), (max(0, -x), max(0, -y)))
+            row.paste(frame, (i * 128, 0))
+        save(row, out / 'keeper-broom-walk.webp', exact=True)
+
 def prepare_minigames(art, check_only):
     """플레이어 모험 미니게임 그림. art/minigames/<게임>/ → dev/img/minigames/<게임>/."""
     base = Path(art) / 'minigames' / 'sweep'
@@ -452,6 +503,7 @@ def prepare_minigames(art, check_only):
         sys.exit(f'{source}은 2048×256px(512×256 칸 4장) 2배 픽셀 PNG여야 해요')
     if not check_only:
         save(half(sheet), Path('dev/img/minigames/sweep') / 'ladybug-walk-right.webp', exact=True)
+    prepare_sweep_keeper(base / 'keeper', check_only)
     # 치울 물건(쓰레기·흙먼지·돌·잎사귀)과 치우면 안 되는 새싹: 정사각형 투명 PNG → 128×128.
     for name in ('trash', 'dust', 'rock', 'leaf', 'sprout'):
         source = base / 'objects' / f'{name}.png'
