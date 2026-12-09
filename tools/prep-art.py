@@ -20,6 +20,7 @@
 #        python -I tools/prep-art.py --dev-keeper-hud art  (여관 주인 정보 패널·플레이어 서 있는 그림 갱신)
 #        python -I tools/prep-art.py --dev-minigames art  (플레이어 모험 미니게임 그림 갱신)
 #        python -I tools/prep-art.py --dev-adventure-ui art  (모험 창 액자·양피지·체력·등급·시작 버튼 갱신)
+#        python -I tools/prep-art.py --dev-minigame-ui art  (미니게임 중 라운드·기회·시간·포기·안내판 그림 갱신)
 # 그림을 만든 뒤에는 python tools/prep-assets.py 로 주소 지문과 새 버전 표시를 다시 붙인다.
 # 사용자 그림은 2배 픽셀(2x2)이라 NEAREST 로 절반 크기(세계 좌표 1px)로 줄여 저장한다.
 # 배치 파일(JSON)에서는 그림 위치·칸 크기·기준점·그리는 순서만 쓴다. 시간·속도·경로 같은 시스템 값은 쓰지 않는다.
@@ -586,6 +587,33 @@ def prepare_adventure_ui(art, check_only):
     for name, im in parts.items():
         save(half(im), out / f'{name}.webp', exact=True)
 
+def prepare_minigame_ui(art, check_only):
+    """미니게임 진행 화면 UI. art/ui/minigame/ (2배 픽셀) → dev/img/adventure/play-*.webp (절반).
+    지금 놀이에 맞는 것만 쓴다: 위쪽 나무 띠, 라운드 리본·산 아이콘, 기회 구슬, 시간 막대, 포기 버튼, ! 말풍선, 안내판·빗자루.
+    조사하기 버튼, 보상 칸·아이콘, 대상 표시, 바깥 액자·제목 장식은 보관만 한다."""
+    base = Path(art) / 'ui' / 'minigame'
+    use = {
+        'header': 'frame/header_panel.png', 'ribbon': 'status/round_ribbon_blank.png', 'mountain': 'icons/mountain.png',
+        'chance-on': 'status/chance_full.png', 'chance-off': 'status/chance_empty.png',
+        'timer-track': 'status/timer_track.png', 'timer-gold': 'status/timer_fill_gold.png',
+        'timer-warning': 'status/timer_fill_warning.png', 'timer-danger': 'status/timer_fill_danger.png',
+        'notice': 'markers/notice.png', 'hint': 'prompt/hint_plate_blank.png', 'broom': 'icons/broom.png',
+    }
+    for state in ('normal', 'hover', 'pressed'):
+        use[f'giveup-{state}'] = f'buttons/give_up_{state}.png'
+    parts = {}
+    for name, rel in use.items():
+        source = base / rel
+        with Image.open(source) as original:
+            im = original.convert('RGBA')
+        if im.width % 2 or im.height % 2 or not is_2x(im):
+            sys.exit(f'{source}은 2배 픽셀 PNG여야 해요')
+        parts[name] = im
+    if check_only:
+        return
+    for name, im in parts.items():
+        save(half(im), Path('dev/img/adventure') / f'play-{name}.webp', exact=True)
+
 def prepare_minigames(art, check_only):
     """플레이어 모험 미니게임 그림. art/minigames/<게임>/ → dev/img/minigames/<게임>/."""
     base = Path(art) / 'minigames' / 'sweep'
@@ -820,6 +848,9 @@ def main():
         return
     if '--dev-adventure-ui' in sys.argv:
         prepare_adventure_ui(art, check_only)
+        return
+    if '--dev-minigame-ui' in sys.argv:
+        prepare_minigame_ui(art, check_only)
         return
     if '--dev-keeper-hud' in sys.argv:
         prepare_keeper_hud(art, check_only)

@@ -1,0 +1,221 @@
+{
+  "canvas": {
+    "width": 984,
+    "height": 782,
+    "pixel_grid": 2
+  },
+  "rects": {
+    "outer_frame": [
+      0,
+      62,
+      984,
+      720
+    ],
+    "title_crest": [
+      228,
+      0,
+      514,
+      98
+    ],
+    "close": [
+      924,
+      42,
+      54,
+      52
+    ],
+    "header": [
+      22,
+      98,
+      940,
+      78
+    ],
+    "round_ribbon": [
+      30,
+      100,
+      196,
+      44
+    ],
+    "round_icon": [
+      52,
+      110,
+      34,
+      28
+    ],
+    "round_text": [
+      88,
+      100,
+      130,
+      44
+    ],
+    "chance_label": [
+      674,
+      106,
+      60,
+      32
+    ],
+    "chance_1": [
+      722,
+      110,
+      24,
+      24
+    ],
+    "chance_2": [
+      748,
+      110,
+      24,
+      24
+    ],
+    "give_up": [
+      856,
+      100,
+      90,
+      46
+    ],
+    "timer_track": [
+      40,
+      146,
+      908,
+      20
+    ],
+    "timer_fill": [
+      44,
+      150,
+      900,
+      12
+    ],
+    "world": [
+      22,
+      176,
+      940,
+      482
+    ],
+    "footer": [
+      22,
+      658,
+      940,
+      106
+    ],
+    "hint": [
+      240,
+      580,
+      502,
+      74
+    ],
+    "hint_icon": [
+      294,
+      592,
+      52,
+      52
+    ],
+    "hint_text": [
+      350,
+      580,
+      380,
+      74
+    ],
+    "reward_label": [
+      40,
+      684,
+      168,
+      56
+    ],
+    "chest": [
+      48,
+      694,
+      40,
+      38
+    ],
+    "reward_text": [
+      92,
+      684,
+      116,
+      56
+    ],
+    "footer_divider": [
+      220,
+      686,
+      8,
+      52
+    ],
+    "slot_1": [
+      244,
+      674,
+      74,
+      76
+    ],
+    "slot_2": [
+      324,
+      674,
+      74,
+      76
+    ],
+    "slot_3": [
+      404,
+      674,
+      74,
+      76
+    ],
+    "slot_4": [
+      484,
+      674,
+      74,
+      76
+    ],
+    "investigate": [
+      692,
+      676,
+      242,
+      70
+    ],
+    "magnifier": [
+      740,
+      688,
+      46,
+      46
+    ],
+    "investigate_text": [
+      792,
+      676,
+      132,
+      70
+    ],
+    "player_sample": [
+      338,
+      378,
+      150,
+      150
+    ],
+    "target": [
+      482,
+      428,
+      100,
+      88
+    ],
+    "notice": [
+      426,
+      334,
+      60,
+      60
+    ],
+    "rays": [
+      504,
+      402,
+      48,
+      32
+    ]
+  },
+  "origin_in_reference": [
+    212,
+    142
+  ],
+  "layer_order": [
+    "world",
+    "header/footer",
+    "frame",
+    "crest",
+    "hud",
+    "world overlays",
+    "buttons"
+  ],
+  "note": "Reference stage coordinates; fit into your own modal. Existing world images unchanged. Display text via game engine."
+}
