@@ -13,9 +13,9 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
 <!-- The first screen uses these three fonts; start them with the page instead of after the styles. -->
-<link rel="preload" href="fonts/Paperlogy-4Regular.woff2?h=6220cedf" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="fonts/Paperlogy-5Medium.woff2?h=fbf598a8" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="fonts/heading.woff2?h=308b09ca" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/Paperlogy-4Regular.woff2?h=6eb2cdfa" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/Paperlogy-5Medium.woff2?h=252d2014" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/heading.woff2?h=faec8fed" as="font" type="font/woff2" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Jua&display=swap" rel="stylesheet">
@@ -111,11 +111,11 @@ textarea{
 #world .grass{background-position:0 0}
 #world .grass.gust{animation:gust 2.4s steps(24,jump-none) 1}
 @keyframes gust{from{background-position-y:0}to{background-position-y:var(--gend)}}
-@font-face{font-family:SignHeading;src:url(fonts/heading.woff2?h=308b09ca) format('woff2');font-display:swap}
-@font-face{font-family:SignCountdown;src:url(fonts/countdown.woff2?h=4e3d8a57) format('woff2');font-display:swap}
-@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-3Light.woff2?h=ba0a645d) format('woff2');font-weight:300;font-display:swap}
-@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-4Regular.woff2?h=6220cedf) format('woff2');font-weight:400;font-display:swap}
-@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-5Medium.woff2?h=fbf598a8) format('woff2');font-weight:500;font-display:swap}
+@font-face{font-family:SignHeading;src:url(fonts/heading.woff2?h=faec8fed) format('woff2');font-display:swap}
+@font-face{font-family:SignCountdown;src:url(fonts/countdown.woff2?h=d25b5b4f) format('woff2');font-display:swap}
+@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-3Light.woff2?h=d65bb8d0) format('woff2');font-weight:300;font-display:swap}
+@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-4Regular.woff2?h=6eb2cdfa) format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-5Medium.woff2?h=252d2014) format('woff2');font-weight:500;font-display:swap}
 .build-sign{
   position:absolute;left:618px;top:607px;transform:translate(-50%,-100%);width:9.5em;aspect-ratio:264/167;
   background:url(img/build-sign.webp?h=6266943f) center/contain no-repeat;image-rendering:pixelated;pointer-events:none;
@@ -1360,6 +1360,78 @@ body.page #view.reading{
 .dock-button img{display:block;width:52px;height:52px;image-rendering:pixelated;pointer-events:none;filter:drop-shadow(0 2px 2px #0007)}
 @media(hover:hover){.dock-button:hover img{filter:drop-shadow(0 2px 2px #0007) brightness(1.12)}}
 .dock-button:active img{transform:translateY(1px)}
+/* 왼쪽 위 여관 주인 정보 패널(282×90, 도트 2px). 좌표는 art/ui/innkeeper-hud/layout.json을 따른다. */
+#keeper-hud{
+  position:fixed;z-index:3;top:72px;left:max(8px,env(safe-area-inset-left));width:282px;height:90px;padding:0;
+  border:0;border-radius:0;background:none;box-shadow:none;cursor:pointer;transform-origin:0 0;transform:scale(var(--kh-scale,1));
+  font-family:Paperlogy,sans-serif;font-weight:500;line-height:1;font-variant-numeric:tabular-nums;text-align:left;
+}
+#keeper-hud[hidden],body.page #keeper-hud{display:none}
+#keeper-hud>*{position:absolute;display:block;pointer-events:none}
+#keeper-hud img{image-rendering:pixelated}
+#keeper-hud .kh-panel{left:0;top:0;width:282px;height:90px}
+#keeper-hud .kh-frame{left:10px;top:10px;width:64px;height:64px}
+#keeper-hud .kh-portrait{left:14px;top:14px;width:56px;height:56px;overflow:hidden}
+#keeper-hud .kh-portrait img{position:absolute;left:-20px;top:-8px;width:96px;height:96px;image-rendering:auto}
+#keeper-hud .kh-name{left:86px;top:8px;width:124px;height:28px;font-size:19px;line-height:28px;color:#fae5bd;text-shadow:1px 2px #291b13;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#keeper-hud .kh-badge{left:216px;top:12px;width:50px;height:22px}
+#keeper-hud .kh-lv{left:216px;top:12px;width:50px;height:22px;font-size:12px;line-height:22px;color:#46301a;text-align:center;white-space:nowrap}
+#keeper-hud .kh-xp-label{left:86px;top:42px;width:42px;height:16px;font-size:11px;line-height:16px;color:#d6b991}
+#keeper-hud .kh-xp-value{left:132px;top:42px;width:134px;height:16px;font-size:12px;line-height:16px;color:#f6e1b7;text-align:right;white-space:nowrap}
+#keeper-hud .kh-track{left:86px;top:58px;width:180px;height:14px}
+#keeper-hud .kh-fill{left:88px;top:60px;width:0;height:10px;overflow:hidden}
+#keeper-hud .kh-fill[hidden]{display:none}
+#keeper-hud .kh-fill img{position:absolute;left:0;top:0;width:176px;height:10px}
+#keeper-hud .kh-fill .kh-cap{top:2px;width:2px;height:8px}
+@media(hover:hover){#keeper-hud:hover .kh-panel{filter:brightness(1.1)}}
+#keeper-hud:active{translate:0 1px}
+@media(max-width:480px){#keeper-hud{--kh-scale:.8}}
+#layer .sheet:has([data-keeper-info]){
+  position:relative;width:min(100%,600px);max-width:none;border:9px solid transparent;border-radius:0;
+  border-image:url(img/menu/frame.webp?h=07274099) 16 24 fill / 1 / 0 repeat;background:#422c20;
+  box-shadow:0 9px 28px #110a0780;
+}
+.inn-dialog .keeper-header{
+  display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:5px;padding:2px 4px;
+  background:linear-gradient(110deg,#3c291d,#5c402a 50%,#3c291d);box-shadow:inset 0 1px #ae8050,inset 0 -2px #231711;
+}
+.keeper-header h2{grid-column:2;text-align:center;font-size:clamp(23px,4.5vw,31px)}
+.keeper-header .inn-close{grid-column:3;border:1px solid transparent;border-radius:2px}
+@media(hover:hover){.keeper-header .inn-close:hover{border-color:#9c744d;background:#6c492e}}
+.keeper-body{
+  display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(10px,3vw,22px);padding:clamp(10px,3vw,20px);
+  background:url(img/guestbook/paper.webp?h=b3a7c065),linear-gradient(140deg,#f6e8c7,#efd7a3);
+  color:#4a301c;box-shadow:inset 0 0 0 1px #b08a56,inset 0 0 12px #9b6b3338;font-family:Paperlogy,sans-serif;
+}
+.keeper-left{display:grid;align-content:start;gap:10px;min-width:0}
+.keeper-figure-wrap{container:keeper-figure/inline-size}
+/* 세로로 긴 칸 아래쪽에 캐릭터가 비스듬히 서 있고 발밑에 그림자만 둔다. 그림의 발밑은 원본 256칸의 y=240(아래 1/16 여백). */
+.keeper-figure{
+  --ledge:12cqw;--body:104cqw;position:relative;aspect-ratio:3/4;overflow:hidden;border:2px solid #6b4a2c;
+  background:radial-gradient(ellipse 70% 45% at 50% 38%,#fffdf1d0,#fffdf100),linear-gradient(#cfe7ef,#e9eedf 58%,#f3ead0);
+  box-shadow:inset 0 0 0 2px #f8ecd0;
+}
+.keeper-figure::after{
+  content:'';position:absolute;left:50%;bottom:calc(var(--ledge) - 2cqw);width:52cqw;height:5cqw;z-index:1;
+  translate:-50% 0;border-radius:50%;background:#3b25156b;
+}
+/* 캐릭터는 칸 너비에 맞춰 키운다. 그림 아래 1/16은 빈칸이라 그만큼 내려 발이 그림자 위에 놓이게 한다. */
+.keeper-figure img{
+  position:absolute;left:50%;bottom:calc(var(--ledge) - var(--body) / 16);z-index:2;translate:-50% 0;
+  display:block;width:var(--body);height:var(--body);image-rendering:pixelated;
+}
+.keeper-body dl{margin:0;display:grid;gap:0}
+.keeper-body dl>div{display:flex;align-items:baseline;justify-content:space-between;gap:8px;padding:7px 2px;border-bottom:1px solid #a6815075}
+.keeper-body dt{font:500 clamp(13px,3.2vw,15px)/1.3 Paperlogy,sans-serif;color:#6d4c2e;white-space:nowrap}
+.keeper-body dd{margin:0;font:500 clamp(15px,3.8vw,19px)/1.2 Paperlogy,sans-serif;color:#3f2814;font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+.keeper-right{display:grid;align-content:start;gap:4px;min-width:0}
+.keeper-name{
+  margin:0 0 4px;padding:6px 10px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  background:#4b3220;box-shadow:inset 0 0 0 1px #8a6440;color:#fae5bd;font:500 clamp(18px,4.4vw,23px)/1.25 Paperlogy,sans-serif;
+}
+.keeper-body .keeper-exp{flex-wrap:wrap}
+.keeper-bar{flex-basis:100%;height:10px;margin-top:5px;border:2px solid #4b3220;background:#2f2117;overflow:hidden}
+.keeper-bar i{display:block;height:100%;background:linear-gradient(#a8c46a,#6f8f3b);box-shadow:inset -2px 0 #d8eaa0}
 #layer .sheet:has([data-attendance]){
   position:relative;width:min(100%,720px);max-width:none;border:9px solid transparent;border-radius:0;
   border-image:url(img/menu/frame.webp?h=07274099) 16 24 fill / 1 / 0 repeat;background:#422c20;
@@ -2150,6 +2222,16 @@ body.in-guest-debut .board-site::before,body.in-guest-debut .board-site::after{a
 <nav id="event-dock" aria-label="이벤트" hidden>
   <button type="button" class="dock-button" data-act="attendance" aria-haspopup="dialog" aria-label="출석 체크"><img src="img/attendance/icon.webp?h=1cda2c46" alt="" draggable="false"></button>
 </nav>
+<button type="button" id="keeper-hud" data-act="keeper" aria-haspopup="dialog" aria-label="내 정보" hidden>
+  <img class="kh-panel" src="img/keeper/panel.webp?h=34ff7d36" alt="" draggable="false">
+  <img class="kh-frame" src="img/keeper/portrait-frame.webp?h=f64dce33" alt="" draggable="false">
+  <span class="kh-portrait"><img src="img/keeper/stand-front.webp?h=0e2a7401" alt="" draggable="false"></span>
+  <span class="kh-name"></span>
+  <img class="kh-badge" src="img/keeper/level-badge.webp?h=2c08e374" alt="" draggable="false"><span class="kh-lv"></span>
+  <span class="kh-xp-label">경험치</span><span class="kh-xp-value"></span>
+  <img class="kh-track" src="img/keeper/xp-track.webp?h=732fb7b4" alt="" draggable="false">
+  <span class="kh-fill"><img src="img/keeper/xp-fill.webp?h=735e2b4b" alt="" draggable="false"><img class="kh-cap" src="img/keeper/xp-end.webp?h=bc76ecf3" alt="" draggable="false"></span>
+</button>
 <section id="opening" aria-label="도도링과의 첫 만남" tabindex="-1" hidden>
   <button type="button" class="opening-start" aria-label="이야기 시작"></button>
   <div class="opening-actor" hidden><span class="guest-sprite" aria-hidden="true"><i hidden></i></span><span class="mood-bubble" role="img" hidden></span></div>
@@ -2197,7 +2279,7 @@ const EDITION='dev';
 const PUBLIC=EDITION==='public';
 // 공개판은 개업이 1.0이고 올릴 때마다 1.1, 1.2…로 오른다. 개발판은 공개판을 올릴 때마다 1.0으로 돌아가
 // 그 공개판과 같은 게임에서 다시 시작하고, 다음 공개판에는 개발판 1.0부터 마지막 버전까지의 내용이 들어간다.
-const PUBLIC_VERSION='1.3',DEV_VERSION='1.0';
+const PUBLIC_VERSION='1.3',DEV_VERSION='1.1';
 // 개업 이후의 저장만 공개판에서 이어 한다. 올리면 공개판 진행 기록이 한 번 모두 새로 시작된다.
 const SAVE_SEASON=1;
 const RES=['gold','food','wood','herb','ore'];
@@ -2468,6 +2550,11 @@ function recipeBookChoices(s,book){
 // 업데이트 뉴스는 최신 기사가 맨 위.
 /* DEV_ONLY_START */
 const DEV_NEWS=[
+  {v:'1.1',id:'dev-p1.3-v1.1',date:'2026.12.09',time:'11:10',sections:[
+    {title:'내 정보',subtitle:'여관 주인의 레벨과 능력치',notes:[
+      '서명을 마치면 여관 화면 왼쪽 위에 내 정보 패널이 나타납니다. 별명, 레벨, 경험치를 볼 수 있습니다.',
+      '패널을 누르면 여관 주인의 모습, 여관 레벨, 개업 일수와 체력·공격력·운을 볼 수 있습니다.',
+      '경험치는 앞으로 직접 떠나는 모험에서 얻습니다. 레벨이 오르면 체력과 공격력이 오릅니다.']}]},
   {v:'1.0',id:'dev-p1.3-v1.0',title:'공개판 1.3과 같은 시작점',body:['공개판 1.3 배포에 맞춰 개발판 버전을 1.0부터 다시 시작해요. 개발판 도구와 저장은 그대로 이어져요.']},
   {v:'1.8',id:'dev-p1.2-v1.8',date:'2026.12.09',time:'01:15',sections:[
     {title:'E등급 모험',subtitle:'애니모을의 모험가들이 모험을 다녀옵니다',notes:[
@@ -3011,7 +3098,7 @@ function newState(){
     guestLevels:normalizeGuestLevels(),affinity:normalizeGuestLevels(),evolution:normalizeGuestLevels(),dodoringEvolutionCue:'',
     guestJournals:guestJournalsFrom(),guestWorld:guestWorldFrom({readNews:LATEST_NEWS}),affinityNotices:[],
     parties:[newParty()],guests:[],nextGuest:4000,gid:1,relics:[],seen:{},log:[],
-    stats:{adv:0,guests:0,earned:0,pulls:0,great:0},lastSeen:Date.now(),season:SAVE_SEASON,innkeeper:'',attendance:attendanceFrom()};
+    stats:{adv:0,guests:0,earned:0,pulls:0,great:0},lastSeen:Date.now(),season:SAVE_SEASON,innkeeper:'',attendance:attendanceFrom(),keeper:keeperFrom()};
   return s;
 }
 const tierOf=lv=>{let t=0;TIER_AT.forEach((l,i)=>{if(lv>=l)t=i;});return t;};
@@ -3147,6 +3234,42 @@ function innkeeperName(text){
 function needsInnkeeper(s,returningToSave=false){
   return !s.innkeeper&&(returningToSave||(!s.openingCue&&s.guestWorld.introduced.includes('dodoring')));
 }
+// ===== 여관 주인 성장 =====
+// 경험치는 플레이어가 직접 떠나는 모험에서 얻는다(모험은 추후). 레벨이 오를 때마다 체력 +1~2(무작위), 공격력 +1.
+// 운은 레벨로 오르지 않는다(나중에 코스튬으로 올린다). 기준: Lv 12 무렵 E등급 일반 전투를 겨우 이긴다.
+// hpUps는 레벨업마다 뽑은 체력 상승량('1'/'2')을 차례로 적은 글자열이라 다시 계산해도 같은 값이 나온다.
+// since는 여관을 연 날(한국 시간 기준 날짜 번호). 개업 일수는 그날을 1일째로 센다.
+const KEEPER_BASE={hp:10,atk:3,luck:0};
+const KEEPER_MAX_LEVEL=99;
+const keeperNeed=lv=>10+10*lv; // 다음 레벨까지 필요한 경험치: 20, 30, 40…
+function keeperFrom(saved,since=kstDay()){
+  const lv=Math.max(1,Math.min(KEEPER_MAX_LEVEL,countOf(saved?.lv)||1));
+  let hpUps=typeof saved?.hpUps==='string'?saved.hpUps.replace(/[^12]/g,''):'';
+  while(hpUps.length<lv-1)hpUps+=hpUps.length%2?'1':'2';
+  hpUps=hpUps.slice(0,lv-1);
+  const exp=lv>=KEEPER_MAX_LEVEL?0:Math.min(countOf(saved?.exp),keeperNeed(lv)-1);
+  return {lv,exp,hpUps,since:countOf(saved?.since)||since};
+}
+function keeperStats(k){
+  let hp=KEEPER_BASE.hp;
+  for(const up of k.hpUps)hp+=Number(up);
+  return {hp,atk:KEEPER_BASE.atk+k.lv-1,luck:KEEPER_BASE.luck};
+}
+// 경험치를 더하고 오른 레벨 수를 돌려준다.
+function gainKeeperExp(s,amount,rand=Math.random){
+  const k=s.keeper;
+  if(k.lv>=KEEPER_MAX_LEVEL)return 0;
+  k.exp+=countOf(amount);
+  let ups=0;
+  while(k.lv<KEEPER_MAX_LEVEL&&k.exp>=keeperNeed(k.lv)){
+    k.exp-=keeperNeed(k.lv);
+    k.lv++;ups++;
+    k.hpUps+=rand()<0.5?'1':'2';
+  }
+  if(k.lv>=KEEPER_MAX_LEVEL)k.exp=0;
+  return ups;
+}
+function keeperOpenDays(s,now=Date.now()){return Math.max(1,kstDay(now)-s.keeper.since+1);}
 // ===== 출석 이벤트 =====
 // 한국 시간 0시에 하루가 바뀐다. 달력은 7일 한 바퀴이고 처음 출석한 날이 1일차다. 빠진 날은 빈 칸으로 남고 다시 받을 수 없다.
 // 출석하면 보상 하나를 뽑는다. ‘좋은 보상’이 나올 확률은 연속으로 출석할수록 오르고(ATTENDANCE_GOOD_CHANCES),
@@ -4859,6 +4982,8 @@ function normalize(s){
     if(p.last)p.last.ups=(p.last.ups||[]).filter(owned);
   });
   s.attendance=attendanceFrom(s.attendance);
+  // 이 기능 전의 저장은 첫 출석일(없으면 오늘)을 개업일로 삼는다.
+  s.keeper=keeperFrom(s.keeper,s.attendance.first||kstDay());
   const lastSeen=Number(s.lastSeen);
   s.lastSeen=Number.isSafeInteger(lastSeen)&&lastSeen>0?lastSeen:Date.now();
   return s;
@@ -5099,7 +5224,7 @@ const WORLD={"phases":{"dawn":{"bg":"img/sky/dawn/bg.webp?h=bd87ecd8","top":"#10
 // ===== ASSET HASH START =====
 // tools/prep-assets.py 가 만든 값. 손으로 고치지 말고 도구를 다시 돌린다.
 const ASSET_HASH={"img/items/bat-wing.webp":"ee4920fd","img/items/bone.webp":"229e396b","img/items/borders/border-hero.webp":"3420e809","img/items/borders/border-high.webp":"4a7086e0","img/items/borders/border-legend.webp":"a8837052","img/items/borders/border-legendary.webp":"ea04d188","img/items/borders/border-rare.webp":"b83136f1","img/items/borders/border-uncommon.webp":"2fc9b550","img/items/borders/border-unique.webp":"4ed4fb85","img/items/broken-arrow.webp":"c4513f2e","img/items/gravel.webp":"be6cafaa","img/items/leaf.webp":"2dc55012","img/items/leather.webp":"83e3d5c2","img/items/pebble.webp":"bb421cfb","img/items/rope.webp":"d5efab0c","img/items/slime-jelly.webp":"b143caac","img/items/spider-silk.webp":"05276df5","img/items/twig.webp":"90b243ce","img/items/wild-mushroom.webp":"adb7aefd","img/items/wolf-tooth.webp":"ab453918","img/items/worn-glove.webp":"1db7593b","img/guestbook/catalog/anonymous-guest.webp":"5697e2fe","img/guestbook/catalog/bag.webp":"5ce37547","img/guestbook/catalog/chest.webp":"82af622d","img/guestbook/catalog/mushroom-soup.webp":"9d455d96","img/guestbook/catalog/oakleaf-potion.webp":"5baa3213","img/guestbook/catalog/wooden-cookbook.webp":"bd7a9b3b","img/tutorial/bag-items.webp":"c3bcd972","img/tutorial/bathing.webp":"cdc91759","img/tutorial/guest-cards.webp":"0db8839f","img/tutorial/item-sale.webp":"d454b4b7","img/tutorial/merchant-level.webp":"3f2b55f7","img/tutorial/merchant-loot.webp":"37206ff0","img/tutorial/merchant-shelf.webp":"fdba49d0","img/tutorial/merchant-visit.webp":"119f0df1","img/tutorial/return-gift.webp":"7e9337f1","img/tutorial/spring-hours.webp":"d473d2b6","img/tutorial/walking.webp":"78d61a86","img/restaurant/order-tickets/chill.webp":"48a30df4","img/restaurant/order-tickets/coin.webp":"ba502254","img/restaurant/order-tickets/cookbook.webp":"cf108762","img/restaurant/order-tickets/crate.webp":"3e7a6121","img/restaurant/order-tickets/flip.webp":"afcb85ec","img/restaurant/order-tickets/frame.webp":"18f30c34","img/restaurant/order-tickets/header.webp":"9d32e7ee","img/restaurant/order-tickets/lock.webp":"1ac7faff","img/restaurant/order-tickets/mushroom-pudding.webp":"8dca65e5","img/restaurant/order-tickets/panel-wood.webp":"67f85474","img/restaurant/order-tickets/restaurant-lv1.webp":"def92d42","img/restaurant/order-tickets/restaurant-lv2-preview.webp":"98a3a91c","img/restaurant/order-tickets/shelf-frame.webp":"815c8ce7","img/restaurant/order-tickets/shelf-plate.webp":"b5f3e466","img/restaurant/order-tickets/shelf-wood.webp":"819897cb","img/restaurant/order-tickets/slime-pudding.webp":"bc7a50eb","img/restaurant/order-tickets/stir.webp":"98c30fe7","img/restaurant/order-tickets/upgrade.webp":"297a80b2","audio/inn-theme-2.mp3":"3c5fddea","audio/inn-theme-3.mp3":"2f6fef2f","audio/inn-theme-4.mp3":"e2fbff2a","audio/inn-theme-5.mp3":"8a6a6a20","audio/inn-theme.mp3":"ff016350"};
-const BUILD='97bdc1167e97';
+const BUILD='2b43e7f8524b';
 // ===== ASSET HASH END =====
 // Every picture and font address carries a fingerprint of the file, so a changed file is fetched
 // at once and an unchanged one stays cached. Addresses written in this file are stamped by the tool;
@@ -7167,11 +7292,16 @@ function devAttendanceStatusText(){
   return (s.claimedToday?'오늘 출석함':'오늘 출석 가능')+' · 연속 '+s.streak+'일 · 좋은 보상 '+attendanceChanceText(s.chance);
 }
 /* DEV_ONLY_END */
+/* DEV_ONLY_START */
+function devKeeperText(){const k=state.keeper;return 'Lv. '+k.lv+' · '+keeperExpText(k);}
+/* DEV_ONLY_END */
 function settingsFields(){
   /* DEV_ONLY_START */
   const dev=PUBLIC?'':'<section class="dev-controls"><h3>개발판 도구</h3>'
     +'<div class="dev-control"><div><strong>보유 골드</strong><small><span id="dev-wallet">'+state.gold.toLocaleString('ko-KR')+'</span>골드</small></div>'
     +'<button type="button" class="register-button primary" data-act="dev-gold">10,000골드 받기</button></div>'
+    +'<div class="dev-control"><div><strong>여관 주인 경험치</strong><small id="dev-keeper">'+devKeeperText()+'</small></div>'
+    +'<button type="button" class="register-button" data-act="dev-keeper-exp">경험치 50 받기</button></div>'
     +'<div class="dev-control"><div><strong id="dev-work-label">작업 시간 5초</strong><small id="dev-work-scope">건설 · 업그레이드 · 요리 제작</small></div>'
     +'<button type="button" role="switch" class="register-button dev-switch" data-act="dev-quick" aria-labelledby="dev-work-label" aria-describedby="dev-work-scope" aria-checked="'+state.quickTimers+'">'
     +'<i aria-hidden="true"></i><span>'+(state.quickTimers?'켬':'끔')+'</span></button></div>'
@@ -7523,6 +7653,7 @@ function showInnkeeperSign(){
     if(resumedBacklog){render();placeCamera(false);}
     closeModal(true);
     syncEventDock();
+    syncKeeperHud();
   });
   // A touch keyboard waits for the player's tap instead of covering the ledger at once.
   (inputMode.input==='pointer'?form:input).focus({preventScroll:true});
@@ -7626,6 +7757,53 @@ function claimAttendanceClick(){
     cell.classList.remove('pressing');
     showAttendancePopup(result.prize,false);
   },ATT_INK_BEFORE_POPUP_MS);
+}
+// ===== 여관 주인 정보 =====
+// 왼쪽 위 패널은 출석 아이콘과 같은 때(서명 뒤, 첫 장면이 아닐 때) 보인다.
+function keeperExpText(k){return k.lv>=KEEPER_MAX_LEVEL?'최고 레벨':k.exp.toLocaleString('ko-KR')+' / '+keeperNeed(k.lv).toLocaleString('ko-KR');}
+function keeperExpRatio(k){return k.lv>=KEEPER_MAX_LEVEL?1:Math.min(1,k.exp/keeperNeed(k.lv));}
+function keeperPanel(){
+  const k=state.keeper,st=keeperStats(k);
+  return '<div class="keeper-left"><div class="keeper-figure-wrap"><div class="keeper-figure"><img src="img/keeper/stand-front-right.webp?h=e32e81ea" alt="여관 주인 모습" draggable="false"></div></div>'
+    +'<dl><div><dt>여관 레벨</dt><dd>Lv. '+state.inn+'</dd></div><div><dt>개업</dt><dd>'+keeperOpenDays(state).toLocaleString('ko-KR')+'일째</dd></div></dl></div>'
+    +'<div class="keeper-right"><p class="keeper-name">'+esc(state.innkeeper)+'</p><dl>'
+    +'<div><dt>레벨</dt><dd>Lv. '+k.lv+'</dd></div>'
+    +'<div class="keeper-exp"><dt>경험치</dt><dd>'+keeperExpText(k)+'</dd><span class="keeper-bar" aria-hidden="true"><i style="width:'+(keeperExpRatio(k)*100).toFixed(1)+'%"></i></span></div>'
+    +'<div><dt>체력</dt><dd>'+st.hp+'</dd></div><div><dt>공격력</dt><dd>'+st.atk+'</dd></div><div><dt>운</dt><dd>'+st.luck+'</dd></div></dl></div>';
+}
+function keeperSig(){const k=state.keeper;return [state.innkeeper,state.inn,k.lv,k.exp,k.hpUps,keeperOpenDays(state)].join('|');}
+function openKeeperInfo(){
+  openModal('<div class="keeper-card"><header class="keeper-header"><h2 id="keeper-title">내 정보</h2>'
+    +'<button type="button" class="inn-close" data-act="close" aria-label="닫기">×</button></header>'
+    +'<div class="keeper-body" data-keeper-info>'+keeperPanel()+'</div></div>','keeper-title');
+  $('#layer [data-keeper-info]').dataset.sig=keeperSig();
+  $('#layer .inn-close').focus({preventScroll:true});
+}
+let keeperHudSig='';
+function syncKeeperHud(){
+  const hud=$('#keeper-hud');
+  if(!hud)return;
+  const show=Boolean(state.innkeeper)&&!state.openingCue&&!openingGuest;
+  hud.hidden=!show;
+  if(!show)return;
+  const top=Math.round($('#top').getBoundingClientRect().bottom+8)+'px';
+  if(hud.style.top!==top)hud.style.top=top;
+  const sig=keeperSig();
+  const body=$('#layer [data-keeper-info]');
+  if(body&&body.dataset.sig!==sig){body.innerHTML=keeperPanel();body.dataset.sig=sig;}
+  if(sig===keeperHudSig)return;
+  keeperHudSig=sig;
+  const k=state.keeper;
+  hud.querySelector('.kh-name').textContent=state.innkeeper;
+  hud.querySelector('.kh-lv').textContent='Lv. '+k.lv;
+  hud.querySelector('.kh-xp-value').textContent=keeperExpText(k);
+  hud.setAttribute('aria-label','내 정보: '+state.innkeeper+', 레벨 '+k.lv+', 경험치 '+keeperExpText(k));
+  // 채움은 2px 도트 단위로 자르고, 밝은 끝선은 채움의 오른쪽 끝에 둔다.
+  const width=Math.min(176,Math.max(0,Math.round(keeperExpRatio(k)*88)*2));
+  const fill=hud.querySelector('.kh-fill');
+  fill.style.width=width+'px';
+  fill.hidden=width===0;
+  fill.querySelector('.kh-cap').style.left=Math.max(0,width-2)+'px';
 }
 // 오른쪽 위에 떠 있는 이벤트 아이콘. 서명한 뒤에 보이고, 오늘 출석하지 않았으면 빨간 점이 붙는다.
 function syncEventDock(){
@@ -7785,6 +7963,7 @@ function render(){
 function updateDyn(){
   syncTabs();
   syncEventDock();
+  syncKeeperHud();
   const wallet=$('#dev-wallet');
   if(wallet)wallet.textContent=state.gold.toLocaleString('ko-KR');
   const atlas=$('#layer .board-map');if(atlas)syncAtlasPlaces(atlas);
@@ -8235,6 +8414,15 @@ document.addEventListener('click',function(e){
      }
      $('#code').value='';
      save(lastTick);updateDyn();break;}
+   case 'dev-keeper-exp':{
+     if(PUBLIC||!ownsSession||!b.closest('.dev-controls'))break;
+     tick();if(!b.isConnected)break;
+     const ups=gainKeeperExp(state,50);
+     toast(ups?'레벨이 올랐어요. Lv. '+state.keeper.lv:'경험치 50을 받았어요.');
+     const label=$('#dev-keeper');
+     if(label)label.textContent=devKeeperText();
+     $('#code').value='';
+     save(lastTick);updateDyn();break;}
    case 'dev-att-next':
    case 'dev-att-skip':
    case 'dev-att-good':
@@ -8254,6 +8442,10 @@ document.addEventListener('click',function(e){
      if(status)status.textContent=devAttendanceStatusText();
      save(lastTick);updateDyn();break;}
    /* DEV_ONLY_END */
+   case 'keeper':
+     b.focus({preventScroll:true});
+     openKeeperInfo();
+     break;
    case 'attendance':
      b.focus({preventScroll:true});
      openAttendance();

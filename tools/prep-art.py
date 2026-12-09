@@ -17,6 +17,7 @@
 #        python -I tools/prep-art.py --dev-items art  (가방·도감에서 함께 쓰는 아이템 그림 갱신)
 #        python -I tools/prep-art.py --dev-currency art  (금화·캐시 티켓 아이콘 갱신)
 #        python -I tools/prep-art.py --dev-attendance art  (출석 아이콘·도장 갱신)
+#        python -I tools/prep-art.py --dev-keeper-hud art  (여관 주인 정보 패널·플레이어 서 있는 그림 갱신)
 # 그림을 만든 뒤에는 python tools/prep-assets.py 로 주소 지문과 새 버전 표시를 다시 붙인다.
 # 사용자 그림은 2배 픽셀(2x2)이라 NEAREST 로 절반 크기(세계 좌표 1px)로 줄여 저장한다.
 # 배치 파일(JSON)에서는 그림 위치·칸 크기·기준점·그리는 순서만 쓴다. 시간·속도·경로 같은 시스템 값은 쓰지 않는다.
@@ -410,6 +411,35 @@ def prepare_attendance_art(art, check_only):
             image = image.resize((size[0] // 2, size[1] // 2), method)
         save(image, Path('dev/img/attendance') / f'{name}.webp', exact=True)
 
+def prepare_keeper_hud(art, check_only):
+    """여관 주인 정보 패널. 원본이 이미 화면 1배 크기(도트 2×2px)라 크기를 그대로 두고 무손실 WebP로 저장한다.
+    배치 좌표는 art/ui/innkeeper-hud/layout.json을 참고해 index.html의 CSS에 옮겼다."""
+    plan = (
+        ('panel', (282, 90)),
+        ('portrait_frame', (64, 64)),
+        ('level_badge', (50, 22)),
+        ('xp_track', (180, 14)),
+        ('xp_fill', (176, 10)),
+        ('xp_end', (2, 8)),
+    )
+    for name, size in plan:
+        source = Path(art) / 'ui' / 'innkeeper-hud' / f'{name}.png'
+        with Image.open(source) as original:
+            image = original.convert('RGBA')
+        if image.size != size:
+            sys.exit(f'{source}은 {size[0]}×{size[1]}px PNG여야 해요')
+        if not check_only:
+            save(image, Path('dev/img/keeper') / f"{name.replace('_', '-')}.webp", exact=True)
+    # 플레이어 8방향 서 있는 그림: 256×256 2배 픽셀 → 128×128. 기준점(발밑)은 원본 (128, 240).
+    for name in ('front', 'front-left', 'left', 'back-left', 'back', 'back-right', 'right', 'front-right'):
+        source = Path(art) / 'player' / 'standing' / f'{name}.png'
+        with Image.open(source) as original:
+            image = original.convert('RGBA')
+        if image.size != (256, 256) or not is_2x(image):
+            sys.exit(f'{source}은 256×256px 2배 픽셀 PNG여야 해요')
+        if not check_only:
+            save(image.resize((128, 128), Image.Resampling.NEAREST), Path('dev/img/keeper') / f'stand-{name}.webp', exact=True)
+
 def prepare_menu_icon(art, name, check_only):
     source = Path(art) / 'menu' / f'{name}.png'
     with Image.open(source) as original:
@@ -598,6 +628,9 @@ def main():
         return
     if '--dev-attendance' in sys.argv:
         prepare_attendance_art(art, check_only)
+        return
+    if '--dev-keeper-hud' in sys.argv:
+        prepare_keeper_hud(art, check_only)
         return
     if '--dev-items' in sys.argv:
         prepare_item_icons(art, check_only)
