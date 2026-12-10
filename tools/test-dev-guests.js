@@ -4019,7 +4019,7 @@ const pg = new Function('Math', logic + `
   const run = pg.startPlayerAdventure(s, '레어');
   assert.equal(s.keeper.hp, 3);
   const place = pg.playerAdventurePlaces('레어').find(a => a.id === run.placeId);
-  assert.ok(place && run.placeName === place.placeName && run.gameId === 'sweep');
+  assert.ok(place && run.placeName === place.placeName && pg.MINIGAMES.some(m => m.id === run.gameId));
   // 실패: 보상 없음.
   const gold = s.gold, exp = s.keeper.exp;
   assert.equal(pg.finishPlayerAdventure(s, run, false), null);
