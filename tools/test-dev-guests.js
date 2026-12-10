@@ -615,6 +615,32 @@ assert.equal(draws, 0);
   roll=oldRoll;
 }
 
+// 5→6레벨: 6,000골드·나뭇가지 3·돌 3·밧줄 2, 5시간. 6레벨 숙박 값은 정해질 때까지 5레벨과 같다.
+{
+  let inn=finishedOpening(5);
+  inn.discovered=game.GUESTS.map(g=>g.id);
+  inn.guestWorld.introduced=[...inn.discovered];
+  inn.guestWorld.merchantGuide='read';
+  inn.dodoringLetter='read';
+  inn.nextGuest=1e12;
+  for(const [gold,twig,pebble,rope] of [[5999,3,3,2],[6000,2,3,2],[6000,3,2,2],[6000,3,3,1]]){
+    inn.gold=gold;inn.guestWorld.items={twig,pebble,rope};
+    assert.equal(game.upgradeInn(),false);
+    assert.deepEqual([inn.gold,inn.guestWorld.items,inn.buildEnd],[gold,{twig,pebble,rope},0]);
+  }
+  inn.gold=6100;inn.guestWorld.items={twig:3,pebble:4,rope:2};
+  assert.ok(game.upgradeInn());
+  assert.deepEqual([inn.gold,inn.guestWorld.items,inn.buildEnd-inn.t],[100,{pebble:1},5*hour]);
+  inn=game.load(JSON.stringify(inn));
+  game.advance(5*hour,true);
+  assert.equal(inn.inn,6);
+  assert.ok(inn.buildNotices.includes('inn:6'));
+  assert.deepEqual([game.roomCap(),game.roomRate()],[4,9]);
+  inn.gold=1e9;
+  assert.equal(game.upgradeInn(),false);
+  assert.equal(game.ITEM_CATALOG.get('pebble').name,'돌');
+}
+
 // A level-five plot charges inventory items once and survives a mid-build reload.
 {
   let inn=finishedOpening(4);
@@ -1902,15 +1928,15 @@ for (const guest of [dodoring, bami]) {
 const supplyDelivery=game.GUEST_ADVENTURES.find(r=>r.id==='deliver-adventurer-supplies');
 const newDestinations = {
   레어: [
-    ['모험가들의 생필품 배달', ['가죽', '나뭇가지', '돌멩이', 100]],
-    ['입구에 있는 강아지 돌봐주기', ['뼈다귀', '돌멩이', 100]],
+    ['모험가들의 생필품 배달', ['가죽', '나뭇가지', '돌', 100]],
+    ['입구에 있는 강아지 돌봐주기', ['뼈다귀', '돌', 100]],
     ['모험을 마친 파티 사진찍어주기', ['가죽', 150]],
     ['영웅들의 이야기를 들어주기', [200]]
   ],
   고급: [
-    ['길 구멍 메우기', ['돌멩이', '나뭇가지', '자갈돌', '나뭇잎', '밧줄', 200]],
+    ['길 구멍 메우기', ['돌', '나뭇가지', '자갈돌', '나뭇잎', '밧줄', 200]],
     ['입구로 오는 늑대 쫓아내기', ['가죽', '뼈다귀', '나뭇가지', 200]],
-    ['현장체험학습 온 아이들 가이드하기', [300, '나뭇가지', '돌멩이', '밧줄']],
+    ['현장체험학습 온 아이들 가이드하기', [300, '나뭇가지', '돌', '밧줄']],
     ['몬스터 시체 치우기', ['가죽', '뼈다귀', '나뭇잎', '나뭇가지', '밧줄', 300]]
   ]
 };
@@ -1937,7 +1963,7 @@ for (const [rarity, gradeRoll, name, rewardRolls, expected] of [
   ['레어', .90, '모험을 마친 파티 사진찍어주기', [.99, .99, .99, .99], '가죽 2개, 150골드를 획득했다.'],
   ['레어', .90, '입구에 있는 강아지 돌봐주기', [.99, 0, 0, .99], '뼈다귀 2개, 100골드를 획득했다.'],
   ['고급', .99, '길 구멍 메우기', [.99, .4, .4, .72, .99], '자갈돌 2개, 밧줄, 200골드를 획득했다.'],
-  ['고급', .99, '현장체험학습 온 아이들 가이드하기', [.99, 0, 0, .5, .99], '나뭇가지, 돌멩이, 밧줄, 300골드를 획득했다.']
+  ['고급', .99, '현장체험학습 온 아이들 가이드하기', [.99, 0, 0, .5, .99], '나뭇가지, 돌, 밧줄, 300골드를 획득했다.']
 ]) {
   const places = game.GUEST_ADVENTURES.filter(route => route.rank === 'F' && route.rarity === rarity);
   const index = places.findIndex(route => route.placeName === name);
@@ -3722,7 +3748,7 @@ game.givePlayerItem('gold','골드',30);
 game.givePlayerItem('twig','나뭇가지',0);
 assert.ok(!game.unreadEntry(inventory,'bag')&&!game.unreadEntry(inventory,'items'));
 game.givePlayerItem('twig','나뭇가지',2);
-game.givePlayerItem('pebble','돌멩이',2);
+game.givePlayerItem('pebble','돌',2);
 assert.ok(game.markRead(inventory,'items','twig'));
 assert.ok(game.markRead(inventory,'bag','twig'));
 game.givePlayerItem('twig','나뭇가지',1);
