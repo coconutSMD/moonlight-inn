@@ -13,9 +13,9 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
 <!-- The first screen uses these three fonts; start them with the page instead of after the styles. -->
-<link rel="preload" href="fonts/Paperlogy-4Regular.woff2?h=ecc6c73c" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="fonts/Paperlogy-5Medium.woff2?h=6c94d1ad" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="fonts/heading.woff2?h=11dafc58" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/Paperlogy-4Regular.woff2?h=f57b8fbb" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/Paperlogy-5Medium.woff2?h=cb48a86e" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/heading.woff2?h=8c937aa1" as="font" type="font/woff2" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Jua&display=swap" rel="stylesheet">
@@ -111,11 +111,11 @@ textarea{
 #world .grass{background-position:0 0}
 #world .grass.gust{animation:gust 2.4s steps(24,jump-none) 1}
 @keyframes gust{from{background-position-y:0}to{background-position-y:var(--gend)}}
-@font-face{font-family:SignHeading;src:url(fonts/heading.woff2?h=11dafc58) format('woff2');font-display:swap}
-@font-face{font-family:SignCountdown;src:url(fonts/countdown.woff2?h=e2cb3663) format('woff2');font-display:swap}
-@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-3Light.woff2?h=5128016e) format('woff2');font-weight:300;font-display:swap}
-@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-4Regular.woff2?h=ecc6c73c) format('woff2');font-weight:400;font-display:swap}
-@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-5Medium.woff2?h=6c94d1ad) format('woff2');font-weight:500;font-display:swap}
+@font-face{font-family:SignHeading;src:url(fonts/heading.woff2?h=8c937aa1) format('woff2');font-display:swap}
+@font-face{font-family:SignCountdown;src:url(fonts/countdown.woff2?h=b9914934) format('woff2');font-display:swap}
+@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-3Light.woff2?h=f995be66) format('woff2');font-weight:300;font-display:swap}
+@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-4Regular.woff2?h=f57b8fbb) format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-5Medium.woff2?h=cb48a86e) format('woff2');font-weight:500;font-display:swap}
 .build-sign{
   position:absolute;left:618px;top:607px;transform:translate(-50%,-100%);width:9.5em;aspect-ratio:264/167;
   background:url(img/build-sign.webp?h=6266943f) center/contain no-repeat;image-rendering:pixelated;pointer-events:none;
@@ -495,6 +495,18 @@ ul.plain li::before{content:"·";color:var(--lantern);margin-right:7px}
 .kv{display:grid;grid-template-columns:1fr 1fr;gap:6px 14px;font-size:14px}
 .kv span:nth-child(odd){color:var(--mute)}
 #layer{position:absolute;inset:0;z-index:20;display:flex;align-items:flex-end;justify-content:center}
+/* 기기 안내: 휴대폰은 게임을 열지 않고, 패드는 가로 화면만 쓴다(세로일 때는 시간이 멈춘다). */
+#device-gate{position:fixed;inset:0;z-index:100;display:grid;place-items:center;padding:24px;background:radial-gradient(ellipse at 50% 30%,#2b3452,#0b0f1d 80%)}
+#device-gate.rotate{background:rgba(5,8,18,.86)}
+#device-gate[hidden]{display:none}
+.gate-card{width:min(100%,340px);box-sizing:border-box;padding:24px 22px 26px;text-align:center;background:#f4e6ca url(img/guestbook/paper.webp?h=b3a7c065) center/300px;color:#3b2a1c;
+  border:2px solid #805737;box-shadow:0 6px 18px #000a;font:400 15px/1.6 Paperlogy,sans-serif;word-break:break-all}
+.gate-card h2{margin:6px 0 8px;font:400 21px/1.3 var(--display);color:#4b2e18}
+.gate-card p{margin:0}
+.gate-turn{display:block;width:34px;height:54px;margin:4px auto 10px;border:4px solid #6b4426;border-radius:7px;box-sizing:border-box}
+#device-gate.rotate .gate-turn{animation:gate-turn 2.4s ease-in-out infinite}
+@keyframes gate-turn{0%,25%{rotate:0deg}55%,100%{rotate:-90deg}}
+@media(prefers-reduced-motion:reduce){#device-gate.rotate .gate-turn{animation:none;rotate:-90deg}}
 #layer[hidden]{display:none}
 .back{position:absolute;inset:0;background:rgba(5,8,18,.7)}
 .sheet{position:relative;width:100%;max-width:760px;max-height:88%;overflow-y:auto;background:var(--panel);border:1px solid var(--line);border-bottom:0;border-radius:20px 20px 0 0;padding:18px 16px calc(16px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:12px}
@@ -1726,6 +1738,23 @@ body.page #view.reading{
 .sw-passer.left{transform:scaleX(-1)}
 @keyframes sw-walk{to{background-position-x:133.333%}}
 @media (prefers-reduced-motion:reduce){.adv-walker,.sw-passer{animation:none}.adv-walker.sweeping{background-position-x:100%}}
+/* 카드 짝 맞추기(임시 그림): 나무 탁자 위 3:4 카드. 뒤집기는 3D 회전. */
+.adv-field.cards{display:grid;place-items:center;background:#4b3829 url(img/guestbook/oak.webp?h=045d6f17) center/360px}
+.cd-grid{display:grid;justify-content:center;align-content:center}
+.cd-card{position:relative;width:var(--cw);height:calc(var(--cw)*4/3);padding:0;border:0;background:none;box-shadow:none;border-radius:0;perspective:600px;cursor:pointer;touch-action:none}
+.cd-in{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .28s ease-out}
+.cd-card.up .cd-in{transform:rotateY(180deg)}
+.cd-back,.cd-face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;box-sizing:border-box;border:max(3px,calc(var(--cw)*.05)) solid #6b4426;border-radius:max(4px,calc(var(--cw)*.07));box-shadow:0 3px 4px #0007}
+.cd-back{background:radial-gradient(circle at 50% 50%,#f3d27a 0 14%,transparent 15%),radial-gradient(circle at 50% 50%,#7a2f22 0 24%,transparent 25%),
+  repeating-linear-gradient(45deg,#8e3a29 0 6px,#a4472f 6px 12px);outline:2px solid #e9c77f;outline-offset:calc(max(3px,var(--cw)*.05)*-1 - 4px)}
+.cd-face{display:grid;place-items:center;transform:rotateY(180deg);background:#f4e6ca url(img/guestbook/paper.webp?h=b3a7c065) center/200px}
+.cd-face img{width:78%;height:auto;image-rendering:pixelated;pointer-events:none;filter:drop-shadow(0 2px 1px #0004)}
+.cd-face.guest img{width:118%;max-width:none;margin-top:-6%}
+.cd-face.guest{overflow:hidden}
+.cd-card.done{pointer-events:none}
+.cd-card.done .cd-face{border-color:#d9a72c;box-shadow:0 0 0 2px #ffe08a,0 0 12px #ffd05acc}
+.cd-card.wrong .cd-face{border-color:#c0392b;box-shadow:0 0 0 2px #ff7a6a}
+@media (prefers-reduced-motion:reduce){.cd-in{transition:none}}
 /* 왼쪽 위 여관 주인 정보 패널(282×126, 도트 2px). 좌표는 art/ui/innkeeper-hud/layout.json을 따르고, 체력 줄(빨간 막대)을 경험치 위에 더해 패널을 늘렸다. */
 #keeper-hud{
   position:fixed;z-index:3;top:72px;left:max(8px,env(safe-area-inset-left));width:282px;height:126px;padding:0;
@@ -2622,6 +2651,7 @@ body.in-guest-debut .board-site::before,body.in-guest-debut .board-site::after{a
   <button type="button" id="opening-skip"></button>
 </section>
 <div id="layer" hidden></div>
+<div id="device-gate" role="alertdialog" aria-modal="true" aria-labelledby="gate-title" hidden><div class="gate-card"><i class="gate-turn" aria-hidden="true"></i><h2 id="gate-title"></h2><p></p></div></div>
 <div id="skip-confirm" class="inn-dialog" hidden>
   <div class="back" data-skip="cancel"></div>
   <div class="sheet" role="alertdialog" aria-modal="true" aria-labelledby="skip-confirm-title" aria-describedby="skip-confirm-copy">
@@ -2658,7 +2688,7 @@ const EDITION='dev';
 const PUBLIC=EDITION==='public';
 // 공개판은 개업이 1.0이고 올릴 때마다 1.1, 1.2…로 오른다. 개발판은 공개판을 올릴 때마다 1.0으로 돌아가
 // 그 공개판과 같은 게임에서 다시 시작하고, 다음 공개판에는 개발판 1.0부터 마지막 버전까지의 내용이 들어간다.
-const PUBLIC_VERSION='1.4.2',DEV_VERSION='1.2';
+const PUBLIC_VERSION='1.4.2',DEV_VERSION='1.3';
 // 개업 이후의 저장만 공개판에서 이어 한다. 올리면 공개판 진행 기록이 한 번 모두 새로 시작된다.
 const SAVE_SEASON=1;
 const RES=['gold','food','wood','herb','ore'];
@@ -2929,6 +2959,9 @@ function recipeBookChoices(s,book){
 // 업데이트 뉴스는 최신 기사가 맨 위.
 /* DEV_ONLY_START */
 const DEV_NEWS=[
+  {v:'1.3',id:'dev-p1.4.2-v1.3',date:'2026.12.10',time:'04:25',sections:[
+    {title:'새 미니게임 카드 짝 맞추기',notes:['모험에서 숲길 청소와 함께 카드 짝 맞추기가 무작위로 나옵니다.','카드를 잠깐 모두 보여 준 뒤 덮습니다. 시간 안에 정해진 수만큼 같은 그림 짝을 찾으면 성공입니다.','등급이 오를수록 카드가 12·16·20·24장으로 늘고, 맞출 짝은 3·4·5·6쌍, 틀릴 기회는 4·3·2·2번입니다.']},
+    {title:'태블릿·컴퓨터 전용',notes:['이제 휴대폰에서는 게임을 열 수 없습니다. 기록은 그대로 남아 있습니다.','태블릿은 가로 화면에서만 할 수 있고, 세로로 들면 여관 시간이 멈춥니다.']}]},
   {v:'1.2',id:'dev-p1.4.2-v1.2',date:'2026.12.10',time:'01:29',sections:[
     {title:'상점 아이콘',notes:['아래 메뉴와 상점 제목의 아이콘을 빨간 차양 가판대 그림으로 바꿨습니다.']},
     {title:'티켓 교환',notes:['상점 교환 탭 맨 위에 티켓 교환을 더했습니다. 골드로 여관 티켓 1·5·10·30·50·100장을 사며, 많이 살수록 한 장 값이 싸집니다.','장수가 많을수록 티켓 더미 그림이 높게 쌓입니다. 가격은 예시이고 아직 살 수 없습니다.']}]},
@@ -3810,8 +3843,26 @@ const MINIGAMES=[
     희귀:{seconds:[5.5,4],targets:[5,7],sprouts:[1,3],passers:[0,1],walkMs:[1400,1100]},
     레어:{seconds:[5.2,3.8],targets:[6,8],sprouts:[2,4],passers:[1,1],walkMs:[1200,950]},
     고급:{seconds:[4.6,3.4],targets:[6,9],sprouts:[3,4],passers:[1,2],walkMs:[1000,800]}
+  }},
+  // 카드 짝 맞추기: 한 판. 카드를 showSec초 동안 모두 보여 준 뒤 덮고, seconds초 안에 판 위의 짝 중 goal쌍을 맞추면 성공.
+  //   cols×rows 카드(모두 짝), lives 틀릴 수 있는 횟수. 그림은 손님 얼굴과 아이템 아이콘.
+  {id:'cards',name:'카드 짝 맞추기',levels:{
+    일반:{cols:4,rows:3,goal:3,lives:4,showSec:8,seconds:60},
+    희귀:{cols:4,rows:4,goal:4,lives:3,showSec:7,seconds:50},
+    레어:{cols:5,rows:4,goal:5,lives:2,showSec:6,seconds:45},
+    고급:{cols:6,rows:4,goal:6,lives:2,showSec:5,seconds:40}
   }}
 ];
+// 카드 짝 맞추기의 판. faces에서 필요한 짝 수만큼 골라 두 장씩 섞어 돌려준다(그림이 모자라면 null).
+function dealMemoryCards(level,faces){
+  const pairs=level.cols*level.rows/2;
+  if(faces.length<pairs)return null;
+  const pool=[...faces];
+  for(let i=pool.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]];}
+  const deck=pool.slice(0,pairs).flatMap(f=>[f,f]);
+  for(let i=deck.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[deck[i],deck[j]]=[deck[j],deck[i]];}
+  return deck;
+}
 function minigameLives(game,grade){return game.levels[grade]?.lives??game.lives;}
 // round는 0부터. 첫 라운드에서 마지막 라운드까지 고르게 바뀌고, 개수는 반올림한다.
 function minigameRound(game,grade,round){
@@ -5832,7 +5883,7 @@ const WORLD={"phases":{"dawn":{"bg":"img/sky/dawn/bg.webp?h=bd87ecd8","top":"#10
 // ===== ASSET HASH START =====
 // tools/prep-assets.py 가 만든 값. 손으로 고치지 말고 도구를 다시 돌린다.
 const ASSET_HASH={"img/items/bat-wing.webp":"ee4920fd","img/items/bone.webp":"229e396b","img/items/borders/border-hero.webp":"3420e809","img/items/borders/border-high.webp":"4a7086e0","img/items/borders/border-legend.webp":"a8837052","img/items/borders/border-legendary.webp":"ea04d188","img/items/borders/border-rare.webp":"b83136f1","img/items/borders/border-uncommon.webp":"2fc9b550","img/items/borders/border-unique.webp":"4ed4fb85","img/items/broken-arrow.webp":"c4513f2e","img/items/gravel.webp":"be6cafaa","img/items/leaf.webp":"2dc55012","img/items/leather.webp":"83e3d5c2","img/items/pebble.webp":"bb421cfb","img/items/rope.webp":"d5efab0c","img/items/slime-jelly.webp":"b143caac","img/items/spider-silk.webp":"05276df5","img/items/twig.webp":"90b243ce","img/items/wild-mushroom.webp":"adb7aefd","img/items/wolf-tooth.webp":"ab453918","img/items/worn-glove.webp":"1db7593b","img/guestbook/catalog/anonymous-guest.webp":"5697e2fe","img/guestbook/catalog/bag.webp":"5ce37547","img/guestbook/catalog/chest.webp":"82af622d","img/guestbook/catalog/mushroom-soup.webp":"9d455d96","img/guestbook/catalog/oakleaf-potion.webp":"5baa3213","img/guestbook/catalog/wooden-cookbook.webp":"bd7a9b3b","img/tutorial/bag-items.webp":"c3bcd972","img/tutorial/bathing.webp":"cdc91759","img/tutorial/guest-cards.webp":"0db8839f","img/tutorial/item-sale.webp":"d454b4b7","img/tutorial/merchant-level.webp":"3f2b55f7","img/tutorial/merchant-loot.webp":"37206ff0","img/tutorial/merchant-shelf.webp":"fdba49d0","img/tutorial/merchant-visit.webp":"119f0df1","img/tutorial/return-gift.webp":"7e9337f1","img/tutorial/spring-hours.webp":"d473d2b6","img/tutorial/walking.webp":"78d61a86","img/restaurant/order-tickets/chill.webp":"48a30df4","img/restaurant/order-tickets/coin.webp":"ba502254","img/restaurant/order-tickets/cookbook.webp":"cf108762","img/restaurant/order-tickets/crate.webp":"3e7a6121","img/restaurant/order-tickets/flip.webp":"afcb85ec","img/restaurant/order-tickets/frame.webp":"18f30c34","img/restaurant/order-tickets/header.webp":"9d32e7ee","img/restaurant/order-tickets/lock.webp":"1ac7faff","img/restaurant/order-tickets/mushroom-pudding.webp":"8dca65e5","img/restaurant/order-tickets/panel-wood.webp":"67f85474","img/restaurant/order-tickets/restaurant-lv1.webp":"def92d42","img/restaurant/order-tickets/restaurant-lv2-preview.webp":"98a3a91c","img/restaurant/order-tickets/shelf-frame.webp":"815c8ce7","img/restaurant/order-tickets/shelf-plate.webp":"b5f3e466","img/restaurant/order-tickets/shelf-wood.webp":"819897cb","img/restaurant/order-tickets/slime-pudding.webp":"bc7a50eb","img/restaurant/order-tickets/stir.webp":"98c30fe7","img/restaurant/order-tickets/upgrade.webp":"297a80b2","audio/inn-theme-2.mp3":"3c5fddea","audio/inn-theme-3.mp3":"2f6fef2f","audio/inn-theme-4.mp3":"e2fbff2a","audio/inn-theme-5.mp3":"8a6a6a20","audio/inn-theme.mp3":"ff016350"};
-const BUILD='48ff757b56e0';
+const BUILD='9125833fc535';
 // ===== ASSET HASH END =====
 // Every picture and font address carries a fingerprint of the file, so a changed file is fetched
 // at once and an unchanged one stays cached. Addresses written in this file are stamped by the tool;
@@ -8545,6 +8596,7 @@ function preloadAdventureArt(){
     let rules;try{rules=sheet.cssRules;}catch(e){continue;}
     for(const r of rules)for(const m of r.cssText.matchAll(/url\("?(img\/(?:adventure|minigames\/sweep)\/[^")]+)"?\)/g))urls.add(m[1]);
   }
+  for(const f of memoryCardFaces())urls.add(f.src);
   urls.forEach(u=>{const im=new Image();im.decoding='async';im.src=u;if(im.decode)im.decode().catch(()=>{});advArtKeep.push(im);});
 }
 setTimeout(()=>{try{if(playerAdventureOpen(state))preloadAdventureArt();}catch(e){}},2500);
@@ -8753,6 +8805,114 @@ function playSweep(run){
   raf=requestAnimationFrame(frame);
   return {stop(){stopped=true;cancelAnimationFrame(raf);},pause(){paused=true;},resume(){paused=false;}};
 }
+// 카드 그림 후보: 아이템 아이콘 전부와 만난 손님의 앞모습(못 만난 손님은 나오지 않는다).
+function memoryCardFaces(){
+  const faces=[];
+  for(const path of Object.keys(ASSET_HASH)){
+    const m=path.match(/^img\/items\/([a-z0-9-]+)\.webp$/);
+    if(m&&ITEM_CATALOG.has(m[1]))faces.push({id:'item:'+m[1],src:asset(path),name:itemName(m[1]),kind:'item'});
+  }
+  for(const id of state?.discovered||[]){
+    const src=WORLD.guests?.[id]?.front?.src;
+    if(src)faces.push({id:'guest:'+id,src,name:GUESTS.find(g=>g.id===id)?.name||'',kind:'guest'});
+  }
+  return faces;
+}
+// 카드 짝 맞추기. 손님 얼굴을 짝의 절반까지 섞고 나머지는 아이템. 시간은 화면이 보일 때만 흐른다.
+function playCards(run){
+  const game=MINIGAMES.find(g=>g.id==='cards'),level=game.levels[run.grade];
+  const maxLives=minigameLives(game,run.grade),pairs=level.cols*level.rows/2;
+  const all=memoryCardFaces(),guests=all.filter(f=>f.kind==='guest'),items=all.filter(f=>f.kind==='item');
+  const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+  const chosen=[...shuffle(guests).slice(0,Math.floor(pairs/2))];
+  chosen.push(...shuffle(items).slice(0,pairs-chosen.length));
+  const deck=dealMemoryCards(level,chosen)||dealMemoryCards(level,all);
+  const body=advBody();
+  body.innerHTML='<div class="adv-play"><div class="adv-head"><div class="adv-hud"><span class="adv-round" data-cd-goal></span><span class="adv-left" data-cd-msg></span><span class="adv-lives" data-cd-lives></span>'
+    +'<button type="button" class="register-button adv-giveup" data-act="adv-quit">포기</button></div>'
+    +'<div class="adv-timer" aria-hidden="true"><i></i></div></div><div class="adv-field cards"><div class="cd-grid" role="group" aria-label="카드">'
+    +deck.map((f,i)=>'<button type="button" class="cd-card up" data-i="'+i+'" aria-label="'+esc(f.name)+'"><span class="cd-in"><span class="cd-back"></span>'
+      +'<span class="cd-face '+f.kind+'"><img src="'+f.src+'" alt="" draggable="false" decoding="async"></span></span></button>').join('')
+    +'</div></div></div>';
+  const field=body.querySelector('.adv-field'),grid=field.querySelector('.cd-grid'),bar=body.querySelector('.adv-timer i'),timer=body.querySelector('.adv-timer');
+  const cards=[...grid.children],q=sel=>body.querySelector(sel);
+  let lives=maxLives,matched=0,phase='load',elapsed=0,raf=0,last=0,stopped=false,paused=false,first=null,busy=false;
+  function hud(){
+    q('[data-cd-goal]').textContent='짝 '+matched+' / '+level.goal;
+    q('[data-cd-msg]').textContent=phase==='show'?'외워요! '+Math.ceil(level.showSec-elapsed/1000)+'초':phase==='play'?'같은 그림을 찾아요':'';
+    const lv=q('[data-cd-lives]');
+    lv.innerHTML='<span>기회</span>'+'<i class="on"></i>'.repeat(lives)+'<i></i>'.repeat(maxLives-lives);
+    lv.setAttribute('aria-label','기회 '+lives+' / '+maxLives);
+  }
+  // 카드는 3:4. 판이 장면 안에 다 들어가는 가장 큰 크기로 놓는다.
+  function layout(){
+    const w=field.clientWidth,h=field.clientHeight;if(!w||!h)return;
+    const gap=Math.round(Math.max(6,Math.min(16,Math.min(w,h)*0.02))),pad=gap*1.5;
+    const cw=Math.floor(Math.min((w-pad*2-gap*(level.cols-1))/level.cols,(h-pad*2-gap*(level.rows-1))/level.rows*0.75));
+    grid.style.cssText='--cw:'+Math.max(30,cw)+'px;gap:'+gap+'px;grid-template-columns:repeat('+level.cols+',var(--cw))';
+  }
+  const ro=window.ResizeObserver?new ResizeObserver(layout):null;ro?.observe(field);layout();
+  function mistake(){
+    lives--;
+    field.classList.remove('miss');void field.offsetWidth;field.classList.add('miss');
+    hud();
+    if(lives<=0)end(false);
+  }
+  function end(ok){
+    if(stopped)return;
+    stopped=true;cancelAnimationFrame(raf);ro?.disconnect();
+    phase='end';hud();
+    if(!ok)cards.forEach(c=>c.classList.add('up'));
+    setTimeout(()=>finishAdventure(ok),ok?600:1200);
+  }
+  grid.addEventListener('pointerdown',e=>{
+    const c=e.target.closest('.cd-card');
+    if(!c||paused||busy||phase!=='play'||c.classList.contains('up'))return;
+    e.preventDefault();
+    c.classList.add('up');
+    if(first===null){first=c;return;}
+    const a=first,b=c;first=null;
+    if(deck[a.dataset.i].id===deck[b.dataset.i].id){
+      a.classList.add('done');b.classList.add('done');
+      matched++;hud();
+      if(matched>=level.goal)end(true);
+      return;
+    }
+    busy=true;
+    a.classList.add('wrong');b.classList.add('wrong');
+    setTimeout(()=>{
+      if(stopped)return;
+      a.classList.remove('up','wrong');b.classList.remove('up','wrong');busy=false;
+      mistake();
+    },750);
+  });
+  function frame(now){
+    if(stopped)return;
+    if(paused||phase==='load'){last=now;raf=requestAnimationFrame(frame);return;}
+    const dt=Math.min(100,now-(last||now));last=now;
+    elapsed+=dt;
+    if(phase==='show'){
+      bar.style.setProperty('--t',Math.max(0,1-elapsed/(level.showSec*1000)).toFixed(3));
+      hud();
+      if(elapsed>=level.showSec*1000){
+        cards.forEach(c=>c.classList.remove('up'));
+        phase='play';elapsed=0;hud();
+      }
+    }else if(phase==='play'){
+      const rest=Math.max(0,1-elapsed/(level.seconds*1000));
+      bar.style.setProperty('--t',rest.toFixed(3));
+      timer.classList.toggle('warn',rest<=0.4&&rest>0.2);timer.classList.toggle('danger',rest<=0.2);
+      if(rest<=0)end(false);
+    }
+    raf=requestAnimationFrame(frame);
+  }
+  hud();bar.style.setProperty('--t',1);
+  // 그림을 다 받은 뒤 외우는 시간을 센다(최대 1.5초 기다림).
+  const ready=Promise.all([...grid.querySelectorAll('img')].map(im=>im.decode?im.decode().catch(()=>{}):Promise.resolve()));
+  Promise.race([ready,new Promise(r=>setTimeout(r,1500))]).then(()=>{if(!stopped&&phase==='load'){phase='show';elapsed=0;hud();}});
+  raf=requestAnimationFrame(frame);
+  return {stop(){stopped=true;cancelAnimationFrame(raf);ro?.disconnect();},pause(){paused=true;},resume(){paused=false;}};
+}
 function startAdventureGame(){
   if(!ownsSession||advRun||advGame||!advBody())return;
   tick();
@@ -8770,6 +8930,7 @@ function beginAdventureGame(){
   const run=advRun;
   if(!run||advGame)return;
   if(run.gameId==='sweep')advGame=playSweep(run);
+  else if(run.gameId==='cards')advGame=playCards(run);
 }
 // 미니게임 첫 플레이 설명서. 장마다 실제 플레이 캡처(art/minigames/sweep/guide/)와 짧은 글.
 // marks: 사진 위 표시 [모양(ring·box), 왼쪽%, 위%, 너비%, 높이%, 빨강 여부]
@@ -9301,6 +9462,8 @@ let lastTick=Date.now(),ticks=0;
 function tick(fromBackground=false){
   if(!state||!ownsSession)return;
   const now=Date.now(),dt=now-lastTick;lastTick=now;
+  // 패드를 세로로 든 동안에는 게임 시간이 흐르지 않는다.
+  if(rotateHeld)return;
   // 주인장이 숙박부에 서명하기 전에는 게임 시간이 흐르지 않는다.
   if(needsInnkeeper(state,returningToSave)){presentGameEvents();return;}
   const innBefore=state.inn,springBefore=state.hotSpringLevel,noticeCount=state.buildNotices.length,receipt=state.awayReceipt;
@@ -10116,7 +10279,38 @@ window.addEventListener('storage',e=>{
   const active=activeWindow();
   if(active&&active!==windowId)parkSession();
 });
+// 기기 안내. 휴대폰(터치 화면의 짧은 쪽이 600px 미만, 가로로 눕혀도 같음)에서는 게임을 열지 않는다.
+// 패드(터치)는 가로 화면만 쓴다. 세로로 들면 안내를 띄우고 시간을 멈춘다. 컴퓨터(마우스)는 막지 않는다.
+const touchDevice=matchMedia('(pointer:coarse)').matches;
+const PHONE_GATE=touchDevice&&Math.min(screen.width,screen.height)<600;
+let rotateHeld=false;
+function syncDeviceGate(){
+  const gate=$('#device-gate');
+  if(PHONE_GATE){
+    if(!gate.hidden)return;
+    gate.querySelector('h2').textContent='태블릿에서 만나요';
+    gate.querySelector('p').textContent='모량여관은 태블릿과 컴퓨터의 가로 화면에서 즐길 수 있어요. 진행 기록은 그대로 남아 있어요.';
+    gate.hidden=false;$('#app').inert=true;$('#world').inert=true;
+    return;
+  }
+  const hold=touchDevice&&innerHeight>innerWidth;
+  if(hold===rotateHeld)return;
+  if(hold&&state&&ownsSession)tick();
+  rotateHeld=hold;
+  gate.classList.add('rotate');
+  gate.querySelector('h2').textContent='화면을 가로로 돌려 주세요';
+  gate.querySelector('p').textContent='가로 화면에서 이어서 할 수 있어요. 그동안 여관 시간은 멈춰 있어요.';
+  gate.hidden=!hold;
+  if(hold)advGame?.pause?.();
+  else{
+    lastTick=Date.now();
+    if(advGame&&!advBody()?.querySelector('.adv-pop-back'))advGame.resume?.();
+  }
+}
+syncDeviceGate();
+window.addEventListener('resize',syncDeviceGate);
 function claimSession(){
+  if(PHONE_GATE)return;
   // Tell the previous window to flush and release its lock before loading this game's save.
   try{localStorage.setItem(sessionKey,windowId);}catch{sharedStorage=false;}
   enterSession();
