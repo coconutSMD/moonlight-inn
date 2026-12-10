@@ -615,7 +615,7 @@ assert.equal(draws, 0);
   roll=oldRoll;
 }
 
-// 5→6레벨: 6,000골드·나뭇가지 3·돌 3·밧줄 2, 5시간. 6레벨 숙박 값은 정해질 때까지 5레벨과 같다.
+// 5→6레벨: 6,000골드·나뭇가지 3·돌 3·밧줄 2, 5시간. 6레벨은 객실 5개, 숙박비는 정해질 때까지 5레벨과 같다.
 {
   let inn=finishedOpening(5);
   inn.discovered=game.GUESTS.map(g=>g.id);
@@ -635,7 +635,7 @@ assert.equal(draws, 0);
   game.advance(5*hour,true);
   assert.equal(inn.inn,6);
   assert.ok(inn.buildNotices.includes('inn:6'));
-  assert.deepEqual([game.roomCap(),game.roomRate()],[4,9]);
+  assert.deepEqual([game.roomCap(),game.roomRate()],[5,9]);
   inn.gold=1e9;
   assert.equal(game.upgradeInn(),false);
   assert.equal(game.ITEM_CATALOG.get('pebble').name,'돌');
