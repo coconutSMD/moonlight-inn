@@ -131,7 +131,7 @@ def check(browser, url):
     ctx.route("https://fonts.googleapis.com/**", lambda route: route.abort())
     page = ctx.new_page()
     open_fixture_storage(page, url + "dev/")
-    materials = {"twig": "나뭇가지", "pebble": "돌멩이", "leaf": "나뭇잎", "leather": "가죽",
+    materials = {"twig": "나뭇가지", "pebble": "돌", "leaf": "나뭇잎", "leather": "가죽",
                  "bone": "뼈다귀", "gravel": "자갈돌", "rope": "밧줄"}
     stock = dict.fromkeys(materials, 1)
     stock.update(twig=3, leaf=2)
@@ -623,7 +623,7 @@ def check_dor_debut(browser, url, captures=None):
     expect(line).to_have_text("참, 여관을 꾸리는 데 이 자재가 요긴하겠군.")
     assert saved()["guestWorld"]["items"] == {}
     speech.tap()
-    expect(gift.locator(".opening-material")).to_have_text(["돌멩이2개","나뭇가지2개"])
+    expect(gift.locator(".opening-material")).to_have_text(["돌2개","나뭇가지2개"])
     assert saved()["guestWorld"]["items"] == {"pebble":2,"twig":2}
     page.reload()
     expect(gift).to_be_visible()
@@ -656,7 +656,7 @@ def check_dor_debut(browser, url, captures=None):
     notice.get_by_role("button", name="확인").tap()
     expect(guide).to_have_attribute("data-step", "bag")
     page.locator('#tabs [data-tab="bag"]').tap()
-    for name in ["돌멩이", "나뭇가지"]:
+    for name in ["돌", "나뭇가지"]:
         expect(page.locator(".bag-stack").filter(has_text=name)).to_have_text(name+"2개")
     ctx.close()
 
@@ -1396,7 +1396,7 @@ def check_hot_spring(browser, url):
     materials = panel.locator(".materials-table tbody")
     expect(materials.get_by_role("row")).to_have_count(3)
     expect(materials.get_by_role("row").filter(has_text="골드").get_by_role("cell", name="700 / 700")).to_be_visible()
-    for item, name in [("pebble", "돌멩이"), ("twig", "나뭇가지")]:
+    for item, name in [("pebble", "돌"), ("twig", "나뭇가지")]:
         row = materials.get_by_role("row").filter(has_text=name)
         expect(row.get_by_role("cell", name="2 / 2")).to_be_visible()
         expect(row.locator("img")).to_have_attribute("src", asset_url(f"img/items/{item}.webp"))
@@ -1410,7 +1410,7 @@ def check_hot_spring(browser, url):
     page.locator('[data-tab=guide]').tap()
     page.get_by_role("button", name="아이템", exact=True).tap()
     expect(page.locator(".catalog-slot img")).to_have_count(2)
-    for name, item in [("나뭇가지", "twig"), ("돌멩이", "pebble")]:
+    for name, item in [("나뭇가지", "twig"), ("돌", "pebble")]:
         expect(page.get_by_role("img", name=name)).to_have_attribute("src", asset_url(f"img/items/{item}.webp"))
     page.locator('[data-tab=inn]').tap()
     spring.tap()
