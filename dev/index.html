@@ -2688,7 +2688,7 @@ const EDITION='dev';
 const PUBLIC=EDITION==='public';
 // 공개판은 개업이 1.0이고 올릴 때마다 1.1, 1.2…로 오른다. 개발판은 공개판을 올릴 때마다 1.0으로 돌아가
 // 그 공개판과 같은 게임에서 다시 시작하고, 다음 공개판에는 개발판 1.0부터 마지막 버전까지의 내용이 들어간다.
-const PUBLIC_VERSION='1.4.2',DEV_VERSION='1.4';
+const PUBLIC_VERSION='1.4.2',DEV_VERSION='1.5';
 // 개업 이후의 저장만 공개판에서 이어 한다. 올리면 공개판 진행 기록이 한 번 모두 새로 시작된다.
 const SAVE_SEASON=1;
 const RES=['gold','food','wood','herb','ore'];
@@ -2959,6 +2959,9 @@ function recipeBookChoices(s,book){
 // 업데이트 뉴스는 최신 기사가 맨 위.
 /* DEV_ONLY_START */
 const DEV_NEWS=[
+  {v:'1.5',id:'dev-p1.4.2-v1.5',date:'2026.12.10',time:'13:01',sections:[
+    {title:'여관 6레벨',notes:['6레벨이 되면 객실이 5개로 늘어납니다.','6레벨부터 아래 메뉴의 상점이 열립니다. 상점은 아직 준비 중입니다.']},
+    {title:'개발판 도구',notes:['설정에서 도도링 진화 장면을 다시 볼 수 있습니다. 도도링의 별과 기록은 바뀌지 않습니다.']}]},
   {v:'1.4',id:'dev-p1.4.2-v1.4',date:'2026.12.10',time:'12:56',sections:[
     {title:'여관 6레벨',notes:['5레벨 여관 위에 2층 객실이 올라간 6레벨 여관을 지을 수 있습니다.','6,000골드와 나뭇가지 3개, 돌 3개, 밧줄 2개가 들고 공사는 5시간 걸립니다.','6레벨에서 새로 열리는 것은 아직 준비 중입니다.']},
     {title:'바뀐 점',notes:['아이템 돌멩이의 이름이 돌로 바뀌었습니다.']}]},
@@ -3635,10 +3638,11 @@ const INN_LODGING={
   4:{rooms:4,ratePerBlock:8,stayHours:[1,4]},
   5:{rooms:4,ratePerBlock:9,stayHours:[1,5]},
   /* DEV_ONLY_START */
-  // 6레벨 해금 내용은 아직 미정이라 5레벨 값을 그대로 이어 쓴다.
-  6:{rooms:4,ratePerBlock:9,stayHours:[1,5]},
+  // 6레벨: 객실 5개, 상점 이용. 숙박비·숙박 시간은 아직 미정이라 5레벨 값을 이어 쓴다.
+  6:{rooms:5,ratePerBlock:9,stayHours:[1,5]},
   /* DEV_ONLY_END */
 };
+const SHOP_INN=6;
 const LAST_BUILDABLE_INN=Math.max(...Object.keys(INN_LODGING).map(Number));
 const roomCap=(inn=state.inn)=>INN_LODGING[inn]?.rooms??(inn+2);
 const roomRate=(inn=state.inn)=>INN_LODGING[inn]?.ratePerBlock??6;
@@ -5896,7 +5900,7 @@ const WORLD={"phases":{"dawn":{"bg":"img/sky/dawn/bg.webp?h=bd87ecd8","top":"#10
 // ===== ASSET HASH START =====
 // tools/prep-assets.py 가 만든 값. 손으로 고치지 말고 도구를 다시 돌린다.
 const ASSET_HASH={"img/items/bat-wing.webp":"ee4920fd","img/items/bone.webp":"229e396b","img/items/borders/border-hero.webp":"3420e809","img/items/borders/border-high.webp":"4a7086e0","img/items/borders/border-legend.webp":"a8837052","img/items/borders/border-legendary.webp":"ea04d188","img/items/borders/border-rare.webp":"b83136f1","img/items/borders/border-uncommon.webp":"2fc9b550","img/items/borders/border-unique.webp":"4ed4fb85","img/items/broken-arrow.webp":"c4513f2e","img/items/gravel.webp":"be6cafaa","img/items/leaf.webp":"2dc55012","img/items/leather.webp":"83e3d5c2","img/items/pebble.webp":"bb421cfb","img/items/rope.webp":"d5efab0c","img/items/slime-jelly.webp":"b143caac","img/items/spider-silk.webp":"05276df5","img/items/twig.webp":"90b243ce","img/items/wild-mushroom.webp":"adb7aefd","img/items/wolf-tooth.webp":"ab453918","img/items/worn-glove.webp":"1db7593b","img/guestbook/catalog/anonymous-guest.webp":"5697e2fe","img/guestbook/catalog/bag.webp":"5ce37547","img/guestbook/catalog/chest.webp":"82af622d","img/guestbook/catalog/mushroom-soup.webp":"9d455d96","img/guestbook/catalog/oakleaf-potion.webp":"5baa3213","img/guestbook/catalog/wooden-cookbook.webp":"bd7a9b3b","img/tutorial/bag-items.webp":"c3bcd972","img/tutorial/bathing.webp":"cdc91759","img/tutorial/guest-cards.webp":"0db8839f","img/tutorial/item-sale.webp":"d454b4b7","img/tutorial/merchant-level.webp":"3f2b55f7","img/tutorial/merchant-loot.webp":"37206ff0","img/tutorial/merchant-shelf.webp":"fdba49d0","img/tutorial/merchant-visit.webp":"119f0df1","img/tutorial/return-gift.webp":"7e9337f1","img/tutorial/spring-hours.webp":"d473d2b6","img/tutorial/walking.webp":"78d61a86","img/restaurant/order-tickets/chill.webp":"48a30df4","img/restaurant/order-tickets/coin.webp":"ba502254","img/restaurant/order-tickets/cookbook.webp":"cf108762","img/restaurant/order-tickets/crate.webp":"3e7a6121","img/restaurant/order-tickets/flip.webp":"afcb85ec","img/restaurant/order-tickets/frame.webp":"18f30c34","img/restaurant/order-tickets/header.webp":"9d32e7ee","img/restaurant/order-tickets/lock.webp":"1ac7faff","img/restaurant/order-tickets/mushroom-pudding.webp":"8dca65e5","img/restaurant/order-tickets/panel-wood.webp":"67f85474","img/restaurant/order-tickets/restaurant-lv1.webp":"def92d42","img/restaurant/order-tickets/restaurant-lv2-preview.webp":"98a3a91c","img/restaurant/order-tickets/shelf-frame.webp":"815c8ce7","img/restaurant/order-tickets/shelf-plate.webp":"b5f3e466","img/restaurant/order-tickets/shelf-wood.webp":"819897cb","img/restaurant/order-tickets/slime-pudding.webp":"bc7a50eb","img/restaurant/order-tickets/stir.webp":"98c30fe7","img/restaurant/order-tickets/upgrade.webp":"297a80b2","audio/inn-theme-2.mp3":"3c5fddea","audio/inn-theme-3.mp3":"2f6fef2f","audio/inn-theme-4.mp3":"e2fbff2a","audio/inn-theme-5.mp3":"8a6a6a20","audio/inn-theme.mp3":"ff016350"};
-const BUILD='883b7e39f6fe';
+const BUILD='bc3af6a6dde5';
 // ===== ASSET HASH END =====
 // Every picture and font address carries a fingerprint of the file, so a changed file is fetched
 // at once and an unchanged one stays cached. Addresses written in this file are stamped by the tool;
@@ -6009,8 +6013,8 @@ const TABS=[['bag','가방'],['guide','도감'],['inn','여관'],['relic','유�
 function tabUnlocked(id){
   if(id==='bag')return state.guestWorld.bagUnlocked;
   if(id==='relic')return state.guestWorld.relicsUnlocked;
-  // 상점은 개발판에서만 미리 열어 본다(화면 시안, 구매는 아직 준비 중).
-  return id!=='shop'||!PUBLIC;
+  // 상점은 개발판 여관 6레벨부터 연다(화면 시안, 구매는 아직 준비 중).
+  return id!=='shop'||(!PUBLIC&&state.inn>=SHOP_INN);
 }
 function hasUnread(group,id){
   if(group==='guide')return hasUnread('guests')||hasUnread('items')||hasUnread('recipes');
@@ -6544,6 +6548,7 @@ function nextUnlocks(L,completed=false){
   if(L===SPRING_LEVELS[2].inn)unlocks.push('온천 2레벨 업그레이드 '+(completed?'해금':'가능'));
   if(L===PLAYER_ADVENTURE_INN)unlocks.push('마을 게시판 모험 '+(completed?'해금':'가능'));
   if(L===MERCHANT.innLevel)unlocks.push('방랑 상인 강담 방문');
+  if(L===SHOP_INN&&!PUBLIC)unlocks.push('상점 '+(completed?'해금':'이용 가능'));
   const before={...state,inn:L-1},after={...state,inn:L};
   const newGuest=GUESTS.some(g=>{
     if(g.lodging?.level!==L||g.lodging.byInvitation||g.lodging.requires?.length)return false;
@@ -7969,6 +7974,9 @@ function devAttendanceStatusText(){
 }
 /* DEV_ONLY_END */
 /* DEV_ONLY_START */
+function canReplayEvolution(){
+  return !PUBLIC&&state.discovered.includes('dodoring')&&!state.openingCue&&!activeDebut(state)&&!state.dodoringEvolutionCue&&!openingGuest;
+}
 function devKeeperText(){const k=state.keeper;return 'Lv. '+k.lv+' · '+keeperExpText(k)+' · 체력 '+k.hp+'/'+keeperStats(k).hp;}
 /* DEV_ONLY_END */
 function settingsFields(){
@@ -7979,6 +7987,8 @@ function settingsFields(){
     +'<div class="dev-control"><div><strong>여관 주인 경험치</strong><small id="dev-keeper">'+devKeeperText()+'</small></div>'
     +'<div class="dev-att-buttons"><button type="button" class="register-button" data-act="dev-keeper-exp">경험치 150 받기</button>'
     +'<button type="button" class="register-button" data-act="dev-keeper-hp">체력 채우기</button></div></div>'
+    +'<div class="dev-control"><div><strong>도도링 진화 장면</strong><small>도도링의 별과 기록은 그대로예요</small></div>'
+    +'<button type="button" class="register-button" data-act="dev-evolution-replay"'+(canReplayEvolution()?'':' disabled')+'>다시 보기</button></div>'
     +'<div class="dev-control"><div><strong id="dev-work-label">작업 시간 5초</strong><small id="dev-work-scope">건설 · 업그레이드 · 요리 제작</small></div>'
     +'<button type="button" role="switch" class="register-button dev-switch" data-act="dev-quick" aria-labelledby="dev-work-label" aria-describedby="dev-work-scope" aria-checked="'+state.quickTimers+'">'
     +'<i aria-hidden="true"></i><span>'+(state.quickTimers?'켬':'끔')+'</span></button></div>'
@@ -9663,6 +9673,13 @@ document.addEventListener('click',function(e){
      if(label)label.textContent=devKeeperText();
      $('#code').value='';
      save(lastTick);updateDyn();break;}
+   case 'dev-evolution-replay':
+     if(PUBLIC||!ownsSession||!b.closest('.dev-controls'))break;
+     tick();
+     if(!b.isConnected||!canReplayEvolution())break;
+     evolutionReplay=true;
+     beginOpening(false,null,true);
+     break;
    case 'dev-att-next':
    case 'dev-att-skip':
    case 'dev-att-good':
@@ -9961,7 +9978,7 @@ const DODORING_CUES=[
   {id:'business-card',text:'아, 제 소개가 늦었네요. 네이처 마을에서 온 기자 도도링입니다. 제 명함이에요!',pose:'front'},
   ...DODORING_CARD_CUES
 ];
-let openingGuest=null,openingAffinity=null,openingEvolution=false,openingIndex=0,cueElapsed=0,openingFrame=0,openingLast=null;
+let evolutionReplay=false,openingGuest=null,openingAffinity=null,openingEvolution=false,openingIndex=0,cueElapsed=0,openingFrame=0,openingLast=null;
 let openingLayout=null,walkCycles=0,cueDuration=0;
 let openingCues=DODORING_CUES,openingArt=WORLD.guests.dodoring;
 const crossingCue=DODORING_CUES.findIndex(c=>c.id==='cross');
@@ -10086,7 +10103,8 @@ function setOpeningCue(index){
     handoff.innerHTML=guestFieldEntry(guest);
   }
   if(cue.register)discoverGuest(state,openingGuest);
-  if(openingEvolution)state.dodoringEvolutionCue=cue.id;
+  if(evolutionReplay){}
+  else if(openingEvolution)state.dodoringEvolutionCue=cue.id;
   else if(openingAffinity)openingAffinity.cue=cue.id;
   else state[openingGuest==='dodoring'?'openingCue':openingGuest+'Cue']=cue.id;
   save(lastTick);
@@ -10151,7 +10169,7 @@ function beginOpening(animateCamera=false,affinity=null,evolution=false){
   const guest=openingGuest===MERCHANT.id?MERCHANT:GUESTS.find(g=>g.id===openingGuest),el=$('#opening');
   el.querySelector('.opening-actor').dataset.character=openingGuest;
   openingCues=evolution?DODORING_EVOLUTION_CUES:affinity?affinityEventFor(guest,affinity).cues:DEBUT_CUES[openingGuest]||DODORING_CUES;
-  openingArt=WORLD.guests[guestArtKey(openingGuest,state.openingCue?1:state.evolution[openingGuest])];
+  openingArt=WORLD.guests[guestArtKey(openingGuest,evolution||state.openingCue?1:state.evolution[openingGuest])];
   el.setAttribute('aria-label',evolution?'도도링 2성 진화':affinity?guest.name+'의 친밀도 이야기':debut?guest.name+(openingGuest===MERCHANT.id?'과의':'와의')+' 첫 만남':'도도링과의 첫 만남');
   el.querySelector('.opening-name').textContent=guest.name;
   document.body.classList.add('in-opening');
@@ -10166,7 +10184,7 @@ function beginOpening(animateCamera=false,affinity=null,evolution=false){
     const form=WORLD.guests[guestArtKey('dodoring',2)];
     for(const path of [form.turn.left,form.lookAround.src,form.idle.src,form.blink.src,form.front.src])new Image().src=path;
   }
-  const savedCue=evolution?state.dodoringEvolutionCue:affinity?affinity.cue:debut?state[debut+'Cue']:state.openingCue;
+  const savedCue=evolutionReplay?'':evolution?state.dodoringEvolutionCue:affinity?affinity.cue:debut?state[debut+'Cue']:state.openingCue;
   setOpeningCue(Math.max(0,openingCues.findIndex(c=>c.id===savedCue)));
 }
 function endOpening(){
@@ -10175,7 +10193,9 @@ function endOpening(){
   const affinity=openingAffinity;
   let companion;
   tick();
-  if(openingEvolution){
+  if(evolutionReplay){
+    // 개발판 다시 보기는 도도링의 별과 저장을 바꾸지 않는다.
+  }else if(openingEvolution){
     finishDodoringEvolution();
     resumeAwayBacklog();
   }else if(affinity){
@@ -10190,7 +10210,7 @@ function endOpening(){
     state.nextGuest=state.t+spawnInterval();
     scheduleBamiDebut(state);
   }
-  openingGuest=null;openingAffinity=null;openingEvolution=false;
+  openingGuest=null;openingAffinity=null;openingEvolution=false;evolutionReplay=false;
   const pausedFor=performance.now()-guestWalkPausedAt;
   for(const walk of guestWalks)walk.start+=pausedFor;
   if(!$('#layer').hidden)closeModal();
@@ -10258,7 +10278,7 @@ function parkSession(){
   leaveSession();
   if(sessionParked)return;
   sessionParked=true;
-  cancelAnimationFrame(openingFrame);openingGuest=null;openingAffinity=null;openingEvolution=false;
+  cancelAnimationFrame(openingFrame);openingGuest=null;openingAffinity=null;openingEvolution=false;evolutionReplay=false;
   $('#opening').hidden=true;document.body.classList.remove('in-opening','in-guest-debut');
   pointGuideAt(null);
   const layer=$('#layer');
