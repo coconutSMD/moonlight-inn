@@ -3993,7 +3993,7 @@ console.log('여관 주인 레벨·경험치·스탯·개업 일수·저장 복�
 }
 // 앞 시험들이 GUEST_ADVENTURES를 바꿔 두었으므로 원래 목록을 쓰는 새 인스턴스에서 확인한다.
 const pg = new Function('Math', logic + `
-  return { startPlayerAdventure, finishPlayerAdventure, playerAdventureOpen, playerAdventurePlaces, minigameRound, minigameLives, MINIGAMES, scalePlayerReward,
+  return { startPlayerAdventure, finishPlayerAdventure, playerAdventureOpen, playerAdventurePlaces, minigameRound, minigameLives, MINIGAMES, scalePlayerReward, dealMemoryCards,
     PLAYER_ADVENTURE_GRADES, PLAYER_ADVENTURE_COST, PLAYER_ADVENTURE_EXP, keeperNeed, GUEST_ADVENTURES, resolveGuestLoot,
     start() { state = newState(); return state; } };`)(Math);
 {
@@ -4081,4 +4081,23 @@ const pg = new Function('Math', logic + `
   raw.minigameGuides = { sweep: true, bad: 'x' };
   assert.deepEqual(game.load(JSON.stringify(raw)).minigameGuides, { sweep: true });
 }
-console.log('여관 주인 체력 회복·오프라인 한도, 플레이어 모험 출발·보상, 미니게임 난이도·설명서 기록, 모험 재료 개수 검사 통과');
+{
+  // 카드 짝 맞추기: 등급마다 카드 12·16·20·24장, 맞출 짝 3·4·5·6, 기회 4·3·2·2, 시간은 줄어든다. 판은 모두 짝이다.
+  const cards = pg.MINIGAMES.find(m => m.id === 'cards');
+  const want = { 일반: [12, 3, 4], 희귀: [16, 4, 3], 레어: [20, 5, 2], 고급: [24, 6, 2] };
+  let prev = null;
+  for (const g of pg.PLAYER_ADVENTURE_GRADES) {
+    const lv = cards.levels[g];
+    assert.deepEqual([lv.cols * lv.rows, lv.goal, pg.minigameLives(cards, g)], want[g], g);
+    if (prev) assert.ok(lv.showSec < prev.showSec && lv.seconds < prev.seconds, g + ' 시간 감소');
+    prev = lv;
+    const faces = Array.from({ length: 20 }, (_, i) => ({ id: 'f' + i }));
+    const deck = pg.dealMemoryCards(lv, faces);
+    assert.equal(deck.length, lv.cols * lv.rows);
+    const counts = {};
+    for (const f of deck) counts[f.id] = (counts[f.id] || 0) + 1;
+    assert.ok(Object.values(counts).every(n => n === 2), g + ' 모두 짝');
+    assert.equal(pg.dealMemoryCards(lv, faces.slice(0, lv.cols * lv.rows / 2 - 1)), null, '그림이 모자라면 null');
+  }
+}
+console.log('여관 주인 체력 회복·오프라인 한도, 플레이어 모험 출발·보상, 미니게임 난이도·카드 짝 맞추기·설명서 기록, 모험 재료 개수 검사 통과');
