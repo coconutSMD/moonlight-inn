@@ -26,6 +26,7 @@
 #        python -I tools/prep-art.py --dev-away-log art  (자리를 비운 동안 창 액자·양피지·판·버튼·아이콘 갱신)
 #        python -I tools/prep-art.py --dev-minigame-guide art  (미니게임 첫 플레이 설명서 사진 갱신)
 #        python -I tools/prep-art.py --dev-adventure-popup art  (모험 작은 창 액자·버튼·보상 줄·구분선·아이콘 갱신)
+#        python -I tools/prep-art.py --dev-cards-ui art  (카드 짝 맞추기 카드 앞면 틀·뒷면·짝 배너 갱신)
 # 그림을 만든 뒤에는 python tools/prep-assets.py 로 주소 지문과 새 버전 표시를 다시 붙인다.
 # 사용자 그림은 2배 픽셀(2x2)이라 NEAREST 로 절반 크기(세계 좌표 1px)로 줄여 저장한다.
 # 배치 파일(JSON)에서는 그림 위치·칸 크기·기준점·그리는 순서만 쓴다. 시간·속도·경로 같은 시스템 값은 쓰지 않는다.
@@ -724,6 +725,41 @@ def prepare_minigame_ui(art, check_only):
     for name, im in parts.items():
         save(half(im), Path('dev/img/adventure') / f'play-{name}.webp', exact=True)
 
+def prepare_cards_ui(art, check_only):
+    """카드 짝 맞추기 그림. art/ui/cards/ → dev/img/minigames/cards/.
+    원본은 2배 픽셀이 아닌 큰 픽셀아트(한 픽셀 약 10px, 고르지 않음)라 내용만 잘라 LANCZOS로 줄인다.
+    가장자리 반투명은 알파 128 기준으로 정리한다(원본 알파 최대값이 254라 그대로 두면 살짝 비친다).
+      card-front.png(빈 카드 틀) · card-back.png(침대 뒷면) → 320×480(2:3, 게임 카드 비율)
+      pair-banner.png('짝 0/5'가 그려진 배너) → 글자를 걷어 낸 빈 배너(왼쪽 도토리·잎 | 늘어나는 양피지 | 오른쪽 잎), 높이 104"""
+    base = Path(art) / 'ui' / 'cards'
+    out = Path('dev/img/minigames/cards')
+    def load(name, size):
+        source = base / name
+        with Image.open(source) as original:
+            im = original.convert('RGBA')
+        if im.size != size:
+            sys.exit(f'{source}은 {size[0]}×{size[1]}px PNG여야 해요')
+        im.putalpha(im.getchannel('A').point(lambda v: 255 if v >= 128 else 0))
+        return im
+    front = load('card-front.png', (1536, 1024))
+    back = load('card-back.png', (1024, 1536))
+    banner = load('pair-banner.png', (2172, 724))
+    for name, im, box in (('card-front.png', front, (445, 26, 1092, 978)), ('card-back.png', back, (80, 110, 944, 1444))):
+        if im.getbbox() is None or not all(abs(a - b) <= 2 for a, b in zip(im.getchannel('A').getbbox(), box)):
+            sys.exit(f'{base / name}의 카드 위치가 달라졌어요(예상 {box}, 실제 {im.getchannel("A").getbbox()}). 자를 곳을 다시 정해야 해요')
+    # 배너: 글자('짝 0/5', x 930~1605)를 빼고 왼쪽 끝~도토리(197~880), 맑은 양피지 띠(880~920), 오른쪽 잎~끝(1630~1976)을 잇는다.
+    top, bottom = 155, 568
+    blank = Image.new('RGBA', (683 + 40 + 346, bottom - top), (0, 0, 0, 0))
+    blank.paste(banner.crop((197, top, 880, bottom)), (0, 0))
+    blank.paste(banner.crop((880, top, 920, bottom)), (683, 0))
+    blank.paste(banner.crop((1630, top, 1976, bottom)), (723, 0))
+    if check_only:
+        return
+    save(front.crop((445, 26, 1092, 978)).resize((320, 480), Image.Resampling.LANCZOS), out / 'card-front.webp', exact=True)
+    save(back.crop((80, 110, 944, 1444)).resize((320, 480), Image.Resampling.LANCZOS), out / 'card-back.webp', exact=True)
+    h = 104
+    save(blank.resize((round(blank.width * h / blank.height), h), Image.Resampling.LANCZOS), out / 'pair-banner.webp', exact=True)
+
 def prepare_minigames(art, check_only):
     """플레이어 모험 미니게임 그림. art/minigames/<게임>/ → dev/img/minigames/<게임>/."""
     base = Path(art) / 'minigames' / 'sweep'
@@ -973,6 +1009,9 @@ def main():
         return
     if '--dev-minigame-ui' in sys.argv:
         prepare_minigame_ui(art, check_only)
+        return
+    if '--dev-cards-ui' in sys.argv:
+        prepare_cards_ui(art, check_only)
         return
     if '--dev-keeper-hud' in sys.argv:
         prepare_keeper_hud(art, check_only)
