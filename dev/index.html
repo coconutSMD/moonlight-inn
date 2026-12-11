@@ -2721,7 +2721,7 @@ const EDITION='dev';
 const PUBLIC=EDITION==='public';
 // 공개판은 개업이 1.0이고 올릴 때마다 1.1, 1.2…로 오른다. 개발판은 공개판을 올릴 때마다 1.0으로 돌아가
 // 그 공개판과 같은 게임에서 다시 시작하고, 다음 공개판에는 개발판 1.0부터 마지막 버전까지의 내용이 들어간다.
-const PUBLIC_VERSION='1.4.2',DEV_VERSION='1.10';
+const PUBLIC_VERSION='1.4.3',DEV_VERSION='1.0';
 // 개업 이후의 저장만 공개판에서 이어 한다. 올리면 공개판 진행 기록이 한 번 모두 새로 시작된다.
 const SAVE_SEASON=1;
 const RES=['gold','food','wood','herb','ore'];
@@ -2992,6 +2992,7 @@ function recipeBookChoices(s,book){
 // 업데이트 뉴스는 최신 기사가 맨 위.
 /* DEV_ONLY_START */
 const DEV_NEWS=[
+  {v:'1.0',id:'dev-p1.4.3-v1.0',title:'공개판 1.4.3과 같은 시작점',body:['공개판 1.4.3 배포에 맞춰 개발판 버전을 1.0부터 다시 시작해요. 카드 짝 맞추기, 여관 6레벨, 개발판 도구와 저장은 그대로 이어져요.']},
   {v:'1.10',id:'dev-p1.4.2-v1.10',date:'2026.12.11',time:'12:54',sections:[
     {title:'버벅임 측정기',notes:['설정의 개발판 도구에서 측정기를 켜면 화면 위에 초당 장면 수와 멈칫한 횟수가 나옵니다.','평소처럼 플레이한 뒤 ‘결과 복사’를 눌러 어느 화면에서 얼마나 멈칫했는지 확인할 수 있습니다.']},
     {title:'포기 확인 창',notes:['‘포기할까요?’를 가운데 크게 보여 주고, 계속하기·포기하기 버튼을 나란히 놓았습니다.']}]},
@@ -3271,6 +3272,16 @@ const DEV_NEWS=[
 ];
 /* DEV_ONLY_END */
 const PUBLIC_NEWS=[
+  {v:'1.4.3',date:'2026.12.11',time:'13:09',sections:[
+    {title:'버그 수정',notes:[
+      '게임을 열 때 로딩 화면이 나오고, 그림을 모두 받은 뒤 시작해 플레이 중 끊김이 줄었습니다.',
+      '아이패드에서 화면이 더 부드럽게 움직입니다.',
+      '태블릿을 세로로 든 채 앱을 나갔다 오면 자리를 비운 시간이 사라지던 문제를 수정했습니다.',
+      '미니게임 도중 앱이 다시 열리면 그 판에 쓴 체력을 돌려받습니다.',
+      '모험에 성공하면 재료를 반드시 하나 이상 받습니다.',
+      '모험을 포기하기 전에 한 번 더 묻습니다.',
+      '배경음악 용량을 줄이고, ‘돌멩이’ 이름을 ‘돌’로 바꿨습니다.',
+      '휴대폰과 태블릿 세로 화면은 지원하지 않습니다. 태블릿 가로 화면이나 컴퓨터에서 즐겨 주세요.']}]},
   {v:'1.4.2',date:'2026.12.10',time:'01:02',sections:[
     {title:'버그 수정',notes:['아이패드에서 미니게임 설명서가 화면 아래로 잘리던 문제를 수정했습니다.','업데이트 뉴스는 최신 소식 다섯 개만 보여 줍니다.']}]},
   {v:'1.4.1',date:'2026.12.10',time:'00:48',sections:[
@@ -3901,7 +3912,8 @@ const MINIGAMES=[
     레어:{seconds:[5.2,3.8],targets:[6,8],sprouts:[2,4],passers:[1,1],walkMs:[1200,950]},
     고급:{seconds:[4.6,3.4],targets:[6,9],sprouts:[3,4],passers:[1,2],walkMs:[1000,800]}
   }},
-  // 카드 짝 맞추기: 한 판. 카드를 showSec초 동안 모두 보여 준 뒤 덮고, seconds초 안에 판 위의 짝 중 goal쌍을 맞추면 성공.
+  /* DEV_ONLY_START */
+  // 카드 짝 맞추기(개발판에서 먼저 시험, 공개판에는 아직 넣지 않음): 한 판. 카드를 showSec초 동안 모두 보여 준 뒤 덮고, seconds초 안에 판 위의 짝 중 goal쌍을 맞추면 성공.
   //   cols×rows 카드(모두 짝), lives 틀릴 수 있는 횟수. 그림은 손님 얼굴과 아이템 아이콘.
   {id:'cards',name:'카드 짝 맞추기',levels:{
     일반:{cols:4,rows:3,goal:3,lives:3,showSec:5,seconds:60},
@@ -3909,6 +3921,7 @@ const MINIGAMES=[
     레어:{cols:5,rows:4,goal:5,lives:3,showSec:3.5,seconds:45},
     고급:{cols:6,rows:4,goal:6,lives:3,showSec:3,seconds:40}
   }}
+  /* DEV_ONLY_END */
 ];
 // 카드 짝 맞추기의 판. faces에서 필요한 짝 수만큼 골라 두 장씩 섞어 돌려준다(그림이 모자라면 null).
 function dealMemoryCards(level,faces){
@@ -5975,7 +5988,7 @@ const WORLD={"phases":{"dawn":{"bg":"img/sky/dawn/bg.webp?h=bd87ecd8","top":"#10
 // ===== ASSET HASH START =====
 // tools/prep-assets.py 가 만든 값. 손으로 고치지 말고 도구를 다시 돌린다.
 const ASSET_HASH={"img/items/bat-wing.webp":"ee4920fd","img/items/bone.webp":"229e396b","img/items/borders/border-hero.webp":"3420e809","img/items/borders/border-high.webp":"4a7086e0","img/items/borders/border-legend.webp":"a8837052","img/items/borders/border-legendary.webp":"ea04d188","img/items/borders/border-rare.webp":"b83136f1","img/items/borders/border-uncommon.webp":"2fc9b550","img/items/borders/border-unique.webp":"4ed4fb85","img/items/broken-arrow.webp":"c4513f2e","img/items/gravel.webp":"be6cafaa","img/items/leaf.webp":"2dc55012","img/items/leather.webp":"83e3d5c2","img/items/pebble.webp":"bb421cfb","img/items/rope.webp":"d5efab0c","img/items/slime-jelly.webp":"b143caac","img/items/spider-silk.webp":"05276df5","img/items/twig.webp":"90b243ce","img/items/wild-mushroom.webp":"adb7aefd","img/items/wolf-tooth.webp":"ab453918","img/items/worn-glove.webp":"1db7593b","img/guestbook/catalog/anonymous-guest.webp":"5697e2fe","img/guestbook/catalog/bag.webp":"5ce37547","img/guestbook/catalog/chest.webp":"82af622d","img/guestbook/catalog/mushroom-soup.webp":"9d455d96","img/guestbook/catalog/oakleaf-potion.webp":"5baa3213","img/guestbook/catalog/wooden-cookbook.webp":"bd7a9b3b","img/tutorial/bag-items.webp":"c3bcd972","img/tutorial/bathing.webp":"cdc91759","img/tutorial/guest-cards.webp":"0db8839f","img/tutorial/item-sale.webp":"d454b4b7","img/tutorial/merchant-level.webp":"3f2b55f7","img/tutorial/merchant-loot.webp":"37206ff0","img/tutorial/merchant-shelf.webp":"fdba49d0","img/tutorial/merchant-visit.webp":"119f0df1","img/tutorial/return-gift.webp":"7e9337f1","img/tutorial/spring-hours.webp":"d473d2b6","img/tutorial/walking.webp":"78d61a86","img/restaurant/order-tickets/chill.webp":"48a30df4","img/restaurant/order-tickets/coin.webp":"ba502254","img/restaurant/order-tickets/cookbook.webp":"cf108762","img/restaurant/order-tickets/crate.webp":"3e7a6121","img/restaurant/order-tickets/flip.webp":"afcb85ec","img/restaurant/order-tickets/frame.webp":"18f30c34","img/restaurant/order-tickets/header.webp":"9d32e7ee","img/restaurant/order-tickets/lock.webp":"1ac7faff","img/restaurant/order-tickets/mushroom-pudding.webp":"8dca65e5","img/restaurant/order-tickets/panel-wood.webp":"67f85474","img/restaurant/order-tickets/restaurant-lv1.webp":"def92d42","img/restaurant/order-tickets/restaurant-lv2-preview.webp":"98a3a91c","img/restaurant/order-tickets/shelf-frame.webp":"815c8ce7","img/restaurant/order-tickets/shelf-plate.webp":"b5f3e466","img/restaurant/order-tickets/shelf-wood.webp":"819897cb","img/restaurant/order-tickets/slime-pudding.webp":"bc7a50eb","img/restaurant/order-tickets/stir.webp":"98c30fe7","img/restaurant/order-tickets/upgrade.webp":"297a80b2","audio/inn-theme-2.mp3":"de4b79db","audio/inn-theme-3.mp3":"cd58d405","audio/inn-theme-4.mp3":"67d60e5f","audio/inn-theme-5.mp3":"94db9525","audio/inn-theme.mp3":"4001084b"};
-const BUILD='efd7b8a69929';
+const BUILD='69cb15d4c869';
 // ===== ASSET HASH END =====
 // Every picture and font address carries a fingerprint of the file, so a changed file is fetched
 // at once and an unchanged one stays cached. Addresses written in this file are stamped by the tool;
@@ -8730,7 +8743,7 @@ function preloadAdventureArt(){
     let rules;try{rules=sheet.cssRules;}catch(e){continue;}
     for(const r of rules)for(const m of r.cssText.matchAll(/url\("?(img\/(?:adventure|minigames\/sweep)\/[^")]+)"?\)/g))urls.add(m[1]);
   }
-  for(const f of memoryCardFaces())urls.add(f.src);
+  if(MINIGAMES.some(m=>m.id==='cards'))for(const f of memoryCardFaces())urls.add(f.src);
   urls.forEach(u=>{const im=new Image();im.decoding='async';im.src=u;if(im.decode)im.decode().catch(()=>{});advArtKeep.push(im);});
 }
 setTimeout(()=>{try{if(playerAdventureOpen(state))preloadAdventureArt();}catch(e){}},2500);
