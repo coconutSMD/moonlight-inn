@@ -2692,7 +2692,7 @@ const EDITION='dev';
 const PUBLIC=EDITION==='public';
 // 공개판은 개업이 1.0이고 올릴 때마다 1.1, 1.2…로 오른다. 개발판은 공개판을 올릴 때마다 1.0으로 돌아가
 // 그 공개판과 같은 게임에서 다시 시작하고, 다음 공개판에는 개발판 1.0부터 마지막 버전까지의 내용이 들어간다.
-const PUBLIC_VERSION='1.4.2',DEV_VERSION='1.5';
+const PUBLIC_VERSION='1.4.2',DEV_VERSION='1.6';
 // 개업 이후의 저장만 공개판에서 이어 한다. 올리면 공개판 진행 기록이 한 번 모두 새로 시작된다.
 const SAVE_SEASON=1;
 const RES=['gold','food','wood','herb','ore'];
@@ -2963,6 +2963,8 @@ function recipeBookChoices(s,book){
 // 업데이트 뉴스는 최신 기사가 맨 위.
 /* DEV_ONLY_START */
 const DEV_NEWS=[
+  {v:'1.6',id:'dev-p1.4.2-v1.6',date:'2026.12.11',time:'02:53',sections:[
+    {title:'버그 수정',notes:['태블릿을 세로로 든 채 앱을 떠났다가 돌아오면 그동안의 시간이 반영되지 않던 문제를 고쳤습니다. 세로 화면을 보고 있는 동안에만 시간이 멈춥니다.']}]},
   {v:'1.5',id:'dev-p1.4.2-v1.5',date:'2026.12.10',time:'22:18',sections:[
     {title:'여관 6레벨',notes:['6레벨이 되면 객실이 5개로 늘어납니다.','6레벨부터 아래 메뉴의 상점이 열립니다. 상점은 아직 준비 중입니다.']},
     {title:'개발판 도구',notes:['설정에서 도도링 진화 장면을 다시 볼 수 있습니다. 도도링의 별과 기록은 바뀌지 않습니다.']},
@@ -5905,7 +5907,7 @@ const WORLD={"phases":{"dawn":{"bg":"img/sky/dawn/bg.webp?h=bd87ecd8","top":"#10
 // ===== ASSET HASH START =====
 // tools/prep-assets.py 가 만든 값. 손으로 고치지 말고 도구를 다시 돌린다.
 const ASSET_HASH={"img/items/bat-wing.webp":"ee4920fd","img/items/bone.webp":"229e396b","img/items/borders/border-hero.webp":"3420e809","img/items/borders/border-high.webp":"4a7086e0","img/items/borders/border-legend.webp":"a8837052","img/items/borders/border-legendary.webp":"ea04d188","img/items/borders/border-rare.webp":"b83136f1","img/items/borders/border-uncommon.webp":"2fc9b550","img/items/borders/border-unique.webp":"4ed4fb85","img/items/broken-arrow.webp":"c4513f2e","img/items/gravel.webp":"be6cafaa","img/items/leaf.webp":"2dc55012","img/items/leather.webp":"83e3d5c2","img/items/pebble.webp":"bb421cfb","img/items/rope.webp":"d5efab0c","img/items/slime-jelly.webp":"b143caac","img/items/spider-silk.webp":"05276df5","img/items/twig.webp":"90b243ce","img/items/wild-mushroom.webp":"adb7aefd","img/items/wolf-tooth.webp":"ab453918","img/items/worn-glove.webp":"1db7593b","img/guestbook/catalog/anonymous-guest.webp":"5697e2fe","img/guestbook/catalog/bag.webp":"5ce37547","img/guestbook/catalog/chest.webp":"82af622d","img/guestbook/catalog/mushroom-soup.webp":"9d455d96","img/guestbook/catalog/oakleaf-potion.webp":"5baa3213","img/guestbook/catalog/wooden-cookbook.webp":"bd7a9b3b","img/tutorial/bag-items.webp":"c3bcd972","img/tutorial/bathing.webp":"cdc91759","img/tutorial/guest-cards.webp":"0db8839f","img/tutorial/item-sale.webp":"d454b4b7","img/tutorial/merchant-level.webp":"3f2b55f7","img/tutorial/merchant-loot.webp":"37206ff0","img/tutorial/merchant-shelf.webp":"fdba49d0","img/tutorial/merchant-visit.webp":"119f0df1","img/tutorial/return-gift.webp":"7e9337f1","img/tutorial/spring-hours.webp":"d473d2b6","img/tutorial/walking.webp":"78d61a86","img/restaurant/order-tickets/chill.webp":"48a30df4","img/restaurant/order-tickets/coin.webp":"ba502254","img/restaurant/order-tickets/cookbook.webp":"cf108762","img/restaurant/order-tickets/crate.webp":"3e7a6121","img/restaurant/order-tickets/flip.webp":"afcb85ec","img/restaurant/order-tickets/frame.webp":"18f30c34","img/restaurant/order-tickets/header.webp":"9d32e7ee","img/restaurant/order-tickets/lock.webp":"1ac7faff","img/restaurant/order-tickets/mushroom-pudding.webp":"8dca65e5","img/restaurant/order-tickets/panel-wood.webp":"67f85474","img/restaurant/order-tickets/restaurant-lv1.webp":"def92d42","img/restaurant/order-tickets/restaurant-lv2-preview.webp":"98a3a91c","img/restaurant/order-tickets/shelf-frame.webp":"815c8ce7","img/restaurant/order-tickets/shelf-plate.webp":"b5f3e466","img/restaurant/order-tickets/shelf-wood.webp":"819897cb","img/restaurant/order-tickets/slime-pudding.webp":"bc7a50eb","img/restaurant/order-tickets/stir.webp":"98c30fe7","img/restaurant/order-tickets/upgrade.webp":"297a80b2","audio/inn-theme-2.mp3":"de4b79db","audio/inn-theme-3.mp3":"cd58d405","audio/inn-theme-4.mp3":"67d60e5f","audio/inn-theme-5.mp3":"94db9525","audio/inn-theme.mp3":"4001084b"};
-const BUILD='a4d0a94fb695';
+const BUILD='bcf90c7d1de1';
 // ===== ASSET HASH END =====
 // Every picture and font address carries a fingerprint of the file, so a changed file is fetched
 // at once and an unchanged one stays cached. Addresses written in this file are stamped by the tool;
@@ -9502,8 +9504,9 @@ let lastTick=Date.now(),ticks=0;
 function tick(fromBackground=false){
   if(!state||!ownsSession)return;
   const now=Date.now(),dt=now-lastTick;lastTick=now;
-  // 패드를 세로로 든 동안에는 게임 시간이 흐르지 않는다.
-  if(rotateHeld)return;
+  // 패드를 세로로 들고 화면을 보는 동안에는 게임 시간이 흐르지 않는다(매초 그 1초를 버린다).
+  // 앱을 떠났다 돌아온 첫 계산(fromBackground)은 세로여도 비운 시간을 그대로 반영한다.
+  if(rotateHeld&&!fromBackground)return;
   // 주인장이 숙박부에 서명하기 전에는 게임 시간이 흐르지 않는다.
   if(needsInnkeeper(state,returningToSave)){presentGameEvents();return;}
   const innBefore=state.inn,springBefore=state.hotSpringLevel,noticeCount=state.buildNotices.length,receipt=state.awayReceipt;
@@ -10367,7 +10370,8 @@ window.addEventListener('storage',e=>{
   if(active&&active!==windowId)parkSession();
 });
 // 기기 안내. 휴대폰(터치 화면의 짧은 쪽이 600px 미만, 가로로 눕혀도 같음)에서는 게임을 열지 않는다.
-// 패드(터치)는 가로 화면만 쓴다. 세로로 들면 안내를 띄우고 시간을 멈춘다. 컴퓨터(마우스)는 막지 않는다.
+// 패드(터치)는 가로 화면만 쓴다. 세로로 들고 보는 동안에는 안내를 띄우고 시간을 멈춘다(앱을 떠나 있던 시간은 멈추지 않는다).
+// 컴퓨터(마우스)는 막지 않는다.
 const touchDevice=matchMedia('(pointer:coarse)').matches;
 const PHONE_GATE=touchDevice&&Math.min(screen.width,screen.height)<600;
 let rotateHeld=false;
@@ -10388,11 +10392,10 @@ function syncDeviceGate(){
   gate.querySelector('h2').textContent='화면을 가로로 돌려 주세요';
   gate.querySelector('p').textContent='가로 화면에서 이어서 할 수 있어요. 그동안 여관 시간은 멈춰 있어요.';
   gate.hidden=!hold;
+  // 멈춘 동안 tick()이 매초 lastTick을 당겨 두므로 가로로 돌릴 때 따로 맞추지 않는다.
+  // (앱이 숨겨진 사이에 돌렸다면 lastTick은 떠난 시각 그대로라, 돌아왔을 때 비운 시간이 반영된다.)
   if(hold)advGame?.pause?.();
-  else{
-    lastTick=Date.now();
-    if(advGame&&!advBody()?.querySelector('.adv-pop-back'))advGame.resume?.();
-  }
+  else if(advGame&&!advBody()?.querySelector('.adv-pop-back'))advGame.resume?.();
 }
 syncDeviceGate();
 window.addEventListener('resize',syncDeviceGate);

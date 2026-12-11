@@ -32,7 +32,7 @@
 ## 점검 (코드를 바꿨으면 매번)
 - `python tools/prep-assets.py` → 글꼴·주소 지문·새 버전 표시를 최신으로(`--check`는 검사만, `-I`로도 된다)
 - `python -I tools/make-public.py` → 공개판을 개발판에 맞춘다(배포 전에는 `--check`로 같은지 확인)
-- `node tools/sim.js --check` → `문법 OK` (공개판 파일 검사)
+- `node tools/sim.js --check` → 공개판·개발판 각각 `문법 OK` (스크립트 전체 검사)
 - `node tools/sim.js 8` → 8시간 풍경 확인
 - `node tools/test-world.js` → `world OK` (공개판 뉴스 형식과 개발판 전용 기능 제외 검사 포함)
 - `node tools/test-dev-guests.js` → 개발판 손님 규칙 검사 통과
