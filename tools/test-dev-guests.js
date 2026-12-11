@@ -4021,6 +4021,7 @@ console.log('여관 주인 레벨·경험치·스탯·개업 일수·저장 복�
 const pg = new Function('Math', logic + `
   return { startPlayerAdventure, finishPlayerAdventure, playerAdventureOpen, playerAdventurePlaces, minigameRound, minigameLives, MINIGAMES, scalePlayerReward, dealMemoryCards,
     PLAYER_ADVENTURE_GRADES, PLAYER_ADVENTURE_COST, PLAYER_ADVENTURE_EXP, keeperNeed, GUEST_ADVENTURES, resolveGuestLoot,
+    refundInterruptedAdventure, playerAdventureLoot, keeperStats,
     start() { state = newState(); return state; } };`)(Math);
 {
   // [모험]: 게시판이 있고 여관 3레벨이어야 열린다. 떠나면 체력을 쓰고, 그 등급의 F등급 모험지와 미니게임을 고른다.
@@ -4126,4 +4127,46 @@ const pg = new Function('Math', logic + `
     assert.equal(pg.dealMemoryCards(lv, faces.slice(0, lv.cols * lv.rows / 2 - 1)), null, '그림이 모자라면 null');
   }
 }
-console.log('여관 주인 체력 회복·오프라인 한도, 플레이어 모험 출발·보상, 미니게임 난이도·카드 짝 맞추기·설명서 기록, 모험 재료 개수 검사 통과');
+{
+  // 직접 떠나는 모험은 성공하면 재료(골드 아닌 아이템)를 반드시 하나 이상 받는다. 보장 재료는 그 등급 보상 목록에 있는 것이다.
+  for (const g of pg.PLAYER_ADVENTURE_GRADES) {
+    const allowed = new Set(pg.playerAdventureLoot(g).map(it => it.id));
+    for (let i = 0; i < 400; i++) {
+      const s = pg.start(); s.boardBuilt = true; s.inn = 3; s.keeper.hp = 50;
+      const run = pg.startPlayerAdventure(s, g);
+      const reward = pg.finishPlayerAdventure(s, run, true);
+      const mats = reward.items.filter(it => it.id !== 'gold' && it.amount > 0);
+      assert.ok(mats.length >= 1, g + ' 재료 보장');
+      for (const it of reward.items) assert.ok(allowed.has(it.id), g + ' 목록 밖 보상 ' + it.id);
+      for (const it of mats) assert.ok(countOfItem(s, it.id) >= it.amount, g + ' 가방에 들어감 ' + it.id);
+    }
+  }
+  function countOfItem(s, id) { const v = s.guestWorld.items[id]; return typeof v === 'number' ? v : (v && v.count) || 0; }
+}
+{
+  // 진행 중인 판: 시작하면 표시가 남고, 끝나면(성공·실패) 지워진다. 끝나지 않은 채 다시 열면 체력을 최대 체력까지 돌려준다.
+  const s = pg.start(); s.boardBuilt = true; s.inn = 3; s.keeper.hp = 10;
+  const run = pg.startPlayerAdventure(s, '희귀');
+  assert.deepEqual(s.adventureRun, { grade: '희귀' });
+  assert.equal(s.keeper.hp, 5);
+  assert.equal(pg.refundInterruptedAdventure(s), 5);
+  assert.equal(s.keeper.hp, 10);
+  assert.equal(s.adventureRun, null);
+  assert.equal(pg.refundInterruptedAdventure(s), 0, '두 번 돌려주지 않는다');
+  pg.startPlayerAdventure(s, '일반');
+  pg.finishPlayerAdventure(s, run, false);
+  assert.equal(s.adventureRun, null, '실패해도 표시를 지운다');
+  assert.equal(pg.refundInterruptedAdventure(s), 0);
+  pg.startPlayerAdventure(s, '일반');
+  s.keeper.hp = pg.keeperStats(s.keeper).hp - 1;
+  assert.equal(pg.refundInterruptedAdventure(s), 1, '최대 체력을 넘지 않는다');
+  // 저장 복원: 이상한 값은 지우고, 올바른 등급만 남긴다.
+  const raw = JSON.parse(JSON.stringify(game.start()));
+  raw.adventureRun = { grade: '전설', cost: 99 };
+  assert.equal(game.load(JSON.stringify(raw)).adventureRun, null);
+  raw.adventureRun = { grade: '레어', cost: 99 };
+  assert.deepEqual(game.load(JSON.stringify(raw)).adventureRun, { grade: '레어' });
+  delete raw.adventureRun;
+  assert.equal(game.load(JSON.stringify(raw)).adventureRun, null);
+}
+console.log('여관 주인 체력 회복·오프라인 한도, 플레이어 모험 출발·보상·재료 보장·중단 판 환불, 미니게임 난이도·카드 짝 맞추기·설명서 기록, 모험 재료 개수 검사 통과');
