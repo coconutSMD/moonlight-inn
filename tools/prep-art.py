@@ -27,6 +27,7 @@
 #        python -I tools/prep-art.py --dev-minigame-guide art  (미니게임 첫 플레이 설명서 사진 갱신: 숲길 청소·카드 짝 맞추기)
 #        python -I tools/prep-art.py --dev-adventure-popup art  (모험 작은 창 액자·버튼·보상 줄·구분선·아이콘 갱신)
 #        python -I tools/prep-art.py --dev-cards-ui art  (카드 짝 맞추기 카드 앞면 틀·뒷면·짝 배너 갱신)
+#        python -I tools/prep-art.py --dev-shop-ui art  (상점 메뉴판·버튼·아이콘·배너·카드·진열 배경 갱신)
 # 그림을 만든 뒤에는 python tools/prep-assets.py 로 주소 지문과 새 버전 표시를 다시 붙인다.
 # 사용자 그림은 2배 픽셀(2x2)이라 NEAREST 로 절반 크기(세계 좌표 1px)로 줄여 저장한다.
 # 배치 파일(JSON)에서는 그림 위치·칸 크기·기준점·그리는 순서만 쓴다. 시간·속도·경로 같은 시스템 값은 쓰지 않는다.
@@ -764,6 +765,101 @@ def prepare_cards_ui(art, check_only):
     h = 104
     save(blank.resize((round(blank.width * h / blank.height), h), Image.Resampling.LANCZOS), out / 'pair-banner.webp', exact=True)
 
+def prepare_shop_ui(art, check_only):
+    """상점 화면 그림. art/ui/shop/ → dev/img/shop/ (개발판 전용).
+    menu-sheet.png(메뉴판 시안, 2배 픽셀 아님)에서 알파 128 기준으로 조각을 잘라 쓴다:
+      메뉴판(위 침대 장식 + 늘어나는 가운데 + 아래 도토리), 메뉴 버튼 보통·선택, 갈래 제목의 별·줄, 오른쪽 진열판, 메뉴 아이콘 7개.
+    글자는 그림의 것을 쓰지 않고 게임 글꼴로 쓴다. banner.png·costume-orb.png 는 잘라서 LANCZOS로 줄인다.
+    card-*.png·ticket-stack.png·slots/ 는 2배 픽셀이라 절반으로 줄인다."""
+    base = Path(art) / 'ui' / 'shop'
+    out = Path('dev/img/shop')
+    def load(name, size, solid=True):
+        source = base / name
+        with Image.open(source) as original:
+            im = original.convert('RGBA')
+        if im.size != size:
+            sys.exit(f'{source}은 {size[0]}×{size[1]}px PNG여야 해요')
+        if solid:
+            im.putalpha(im.getchannel('A').point(lambda v: 255 if v >= 128 else 0))
+        return im
+    def stack(parts, vertical):
+        w = parts[0].width if vertical else sum(p.width for p in parts)
+        h = sum(p.height for p in parts) if vertical else parts[0].height
+        joined, at = Image.new('RGBA', (w, h), (0, 0, 0, 0)), 0
+        for part in parts:
+            joined.paste(part, (0, at) if vertical else (at, 0))
+            at += part.height if vertical else part.width
+        return joined
+    def cut_icon(im, box):
+        """버튼 바탕 위의 아이콘만 남긴다. 줄마다 양옆 바탕색과 많이 다른 곳이 그림이고, 안에 갇힌 구멍은 채운다."""
+        crop = im.crop(box)
+        w, h = crop.size
+        px = crop.load()
+        mask = [[False] * w for _ in range(h)]
+        for y in range(h):
+            edge = [px[x, y] for x in (0, 1, 2, w - 3, w - 2, w - 1)]
+            bg = [sorted(c[i] for c in edge)[3] for i in range(3)]
+            for x in range(w):
+                mask[y][x] = max(abs(px[x, y][i] - bg[i]) for i in range(3)) > 30
+        outside, todo = set(), [(x, y) for x in range(w) for y in range(h) if x in (0, w - 1) or y in (0, h - 1)]
+        while todo:
+            x, y = todo.pop()
+            if (x, y) in outside or not (0 <= x < w and 0 <= y < h) or mask[y][x]:
+                continue
+            outside.add((x, y))
+            todo += [(x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)]
+        icon = Image.new('RGBA', (w, h), (0, 0, 0, 0))
+        left = {(x, y) for x in range(w) for y in range(h) if (x, y) not in outside}
+        while left:
+            group, todo = [], [left.pop()]
+            while todo:
+                x, y = todo.pop()
+                group.append((x, y))
+                for near in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)):
+                    if near in left:
+                        left.remove(near)
+                        todo.append(near)
+            if len(group) >= 12:  # 바탕의 얼룩은 버린다
+                for x, y in group:
+                    icon.putpixel((x, y), px[x, y][:3] + (255,))
+        icon = icon.crop(icon.getbbox())
+        side = max(icon.size)
+        square = Image.new('RGBA', (side, side), (0, 0, 0, 0))
+        square.paste(icon, ((side - icon.width) // 2, (side - icon.height) // 2))
+        return square
+
+    sheet = load('menu-sheet.png', (1024, 1536))
+    parts = {
+        'menu-panel': stack([sheet.crop((17, 28, 451, 174)), sheet.crop((17, 560, 451, 568)), sheet.crop((17, 1038, 451, 1170))], True),
+        'menu-button': stack([sheet.crop((488, 366, 508, 448)), sheet.crop((640, 366, 680, 448)), sheet.crop((790, 366, 810, 448))], False),
+        'menu-button-on': stack([sheet.crop((488, 457, 508, 540)), sheet.crop((640, 457, 680, 540)), sheet.crop((790, 457, 810, 540))], False),
+        'menu-star': sheet.crop((500, 256, 529, 285)),
+        # 줄은 원본이 고르지 않아 맑은 한 열을 늘이고 끝 마름모만 붙인다.
+        'menu-line': stack([sheet.crop((700, 256, 701, 285)).resize((320, 29), Image.Resampling.NEAREST), sheet.crop((876, 256, 906, 285))], False),
+        'board': sheet.crop((483, 722, 766, 1123)),
+    }
+    for name, box in (('recipe', (76, 246, 160, 324)), ('costume', (80, 360, 158, 424)), ('staff', (80, 466, 158, 530)),
+                      ('ticket', (80, 646, 158, 716)), ('goods', (80, 744, 158, 814)), ('deal', (80, 846, 158, 918)),
+                      ('piece', (80, 946, 158, 1018))):
+        parts[f'icon-{name}'] = cut_icon(sheet, box)
+    banner = load('banner.png', (2172, 724)).crop((173, 129, 1999, 566))
+    parts['banner'] = banner.resize((round(banner.width * 144 / banner.height), 144), Image.Resampling.LANCZOS)
+    orb = load('costume-orb.png', (1536, 1024)).crop((468, 65, 1063, 936))
+    parts['costume-orb'] = orb.resize((round(orb.width * 440 / orb.height), 440), Image.Resampling.LANCZOS)
+    doubles = {'card-wide': ('card-horizontal.png', (640, 212)), 'card-tall': ('card-vertical.png', (320, 432)),
+               'ticket-stack': ('ticket-stack.png', (256, 256))}
+    for number, color in ((1, 'olive'), (2, 'fern'), (4, 'umber'), (6, 'navy'), (7, 'wine'), (8, 'plum')):
+        doubles[f'slot-{color}'] = (f'slots/moryang_slot_0{number}_{color}.png', (256, 256))
+    for name, (rel, size) in doubles.items():
+        im = load(rel, size, solid=False)
+        if not is_2x(im):
+            sys.exit(f'{base / rel}은 2배 픽셀 PNG여야 해요')
+        parts[name] = half(im)
+    if check_only:
+        return
+    for name, im in parts.items():
+        save(im, out / f'{name}.webp', exact=True)
+
 def prepare_minigames(art, check_only):
     """플레이어 모험 미니게임 그림. art/minigames/<게임>/ → dev/img/minigames/<게임>/."""
     base = Path(art) / 'minigames' / 'sweep'
@@ -1016,6 +1112,9 @@ def main():
         return
     if '--dev-cards-ui' in sys.argv:
         prepare_cards_ui(art, check_only)
+        return
+    if '--dev-shop-ui' in sys.argv:
+        prepare_shop_ui(art, check_only)
         return
     if '--dev-keeper-hud' in sys.argv:
         prepare_keeper_hud(art, check_only)

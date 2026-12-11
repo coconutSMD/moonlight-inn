@@ -1127,7 +1127,7 @@ body.page #view.reading{
 .shop2-ticket-art{position:relative;aspect-ratio:1;border:2px solid #a28450;border-radius:5px;
   background:radial-gradient(circle at 50% 70%,#5a4a2c,#2b241a 72%);box-shadow:inset 0 0 0 2px #33271c;overflow:hidden}
 .shop2-pile{position:absolute;inset:0}
-.shop2-pile img{position:absolute;left:calc(50% - var(--t) / 2);bottom:calc(var(--t) * -.12);width:var(--t);height:auto;translate:calc(var(--x) * 2.5) calc(var(--y) * 5);rotate:var(--r);filter:drop-shadow(0 2px 1px #0009)}
+.shop2-pile>*{position:absolute;left:calc(50% - var(--t) / 2);bottom:calc(var(--t) * -.06);width:var(--t);height:auto;aspect-ratio:1;object-fit:contain;translate:var(--x) var(--y);rotate:var(--r);filter:drop-shadow(0 2px 1px #0009)}
 .shop2-ticket-n{position:absolute;z-index:1;right:5px;top:3px;color:#fff3c4;font:700 clamp(18px,2.6vmin,24px)/1 Paperlogy,sans-serif;
   text-shadow:2px 0 #4a2a10,-2px 0 #4a2a10,0 2px #4a2a10,0 -2px #4a2a10,0 3px 3px #000a}
 .shop2-ticket-info{display:grid;gap:4px;min-width:0}
@@ -1149,6 +1149,52 @@ body.page #view.reading{
   .shop2-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
   .shop2-pull>span{font-size:14px}
 }
+/* DEV_ONLY_START */
+/* 상점 그림(art/ui/shop/ → img/shop/, --dev-shop-ui). 글자는 게임 글꼴로 쓰고 그림은 틀·장식·아이콘에만 쓴다. */
+.shop2{--menu-w:clamp(172px,19vw,220px);padding-bottom:4px;gap:6px}
+.shop2-rate{position:relative}.shop2-rate::after{content:'';position:absolute;inset:-9px}
+.shop2-top h1{width:clamp(180px,23vw,250px);aspect-ratio:602/144;background:url(img/shop/banner.webp?h=213fdb8c) left center/contain no-repeat;font-size:0;text-shadow:none}
+.shop2-top h1 img{display:none}
+.shop2-body{grid-template-columns:var(--menu-w) minmax(0,1fr)}
+.shop2-tabs button{display:flex;align-items:center;gap:8px;min-height:46px;padding:0 2px;border:11px solid transparent;border-width:11px;border-radius:0;
+  border-image:url(img/shop/menu-button.webp?h=dd5e23ef) 20 fill stretch;background:none;box-shadow:none;line-height:1.15}
+.shop2-tabs button[aria-current]{border-color:transparent;border-image-source:url(img/shop/menu-button-on.webp?h=388c4ae8);background:none;box-shadow:none}
+@media(hover:hover){.shop2-tabs button:not([aria-current]):hover{background:none;filter:brightness(1.18)}}
+.shop2-tabs button::before{content:'';flex:none;width:26px;height:26px;margin-block:-4px;background:center/contain no-repeat}
+.shop2-tabs button[data-id="recipe"]::before{background-image:url(img/shop/icon-recipe.webp?h=cfd7025d)}
+.shop2-tabs button[data-id="costume"]::before{background-image:url(img/shop/icon-costume.webp?h=a25e4212)}
+.shop2-tabs button[data-id="staff"]::before{background-image:url(img/shop/icon-staff.webp?h=bd43e429)}
+.shop2-tabs button[data-id="ticket"]::before{background-image:url(img/shop/icon-ticket.webp?h=393a8d61)}
+.shop2-tabs button[data-id="goods"]::before{background-image:url(img/shop/icon-goods.webp?h=7cfaae52)}
+.shop2-tabs button[data-id="deal"]::before{background-image:url(img/shop/icon-deal.webp?h=8a5fde76)}
+.shop2-tabs button[data-id="piece"]::before{background-image:url(img/shop/icon-piece.webp?h=40c1b9f8)}
+@media(min-width:641px){
+  /* 메뉴판: 위 침대 장식과 아래 도토리는 그대로 두고 가운데만 늘인다. --u는 원본 그림 1픽셀. */
+  .shop2-tabs{--u:calc(var(--menu-w) / 434);align-content:start;gap:8px;padding:0 calc(38 * var(--u));border:solid transparent;
+    border-width:calc(146 * var(--u)) 0 calc(132 * var(--u));border-image:url(img/shop/menu-panel.webp?h=675832cb) 146 0 132 0 fill stretch;border-radius:0;background:none;box-shadow:none}
+  .shop2-tabs p{display:flex;align-items:center;gap:6px;padding:0 2px;font-size:15px}
+  .shop2-tabs p::before{content:'';flex:none;width:13px;height:13px;background:url(img/shop/menu-star.webp?h=63ab8360) center/contain no-repeat}
+  .shop2-tabs p::after{content:'';flex:1;height:13px;background:url(img/shop/menu-line.webp?h=bdc2b132) right center/auto 13px no-repeat}
+}
+/* 오른쪽 진열판: 모서리 잎은 그대로 두고 가운데만 늘인다. */
+.shop2-main{position:relative;isolation:isolate;padding:clamp(16px,2vw,24px);border:0;border-radius:0;background:none;box-shadow:none}
+.shop2-main::before{content:'';position:absolute;inset:0;z-index:-1;border:solid transparent;border-width:84px 81px;border-image:url(img/shop/board.webp?h=0f0136eb) 140 135 fill stretch;pointer-events:none}
+/* 진열 칸: 갈래마다 색이 다르다(뽑기 고사리, 잡화 올리브, 특가 적갈, 조각 자주, 티켓 남색, 누적 보상 흙갈). 정사각형을 지킨다. */
+.shop2-pool-slot>img,.shop2-pool-slot>.shop2-unknown{padding:10px;border:0;border-radius:0;background:url(img/shop/slot-fern.webp?h=4dbe3c95) center/100% 100% no-repeat;box-shadow:none}
+.shop2-mark-box{border:0;border-radius:0;background:url(img/shop/slot-umber.webp?h=5878fd79) center/100% 100% no-repeat}
+.shop2-card-art{justify-self:center;width:clamp(80px,13.5vh,108px);max-width:100%;height:auto;aspect-ratio:1;border:0;border-radius:0;background:url(img/shop/slot-olive.webp?h=d6cdcd97) center/100% 100% no-repeat;box-shadow:none}
+.shop2-exchange[data-id="deal"] .shop2-card-art{background-image:url(img/shop/slot-wine.webp?h=7db6ed53)}
+.shop2-exchange[data-id="piece"] .shop2-card-art{background-image:url(img/shop/slot-plum.webp?h=0a0902a4)}
+.shop2-ticket-art{border:0;border-radius:0;background:url(img/shop/slot-navy.webp?h=6c83d96b) center/100% 100% no-repeat;box-shadow:none}
+.shop2-pile i{background:url(img/shop/ticket-stack.webp?h=d25d0b34) center/contain no-repeat}
+.shop2-card{padding:2px;border:8px solid transparent;border-radius:0;border-image:url(img/shop/card-tall.webp?h=540cdee6) 8 fill stretch;background:none;box-shadow:none}
+.shop2-ticket{padding:2px;border:8px solid transparent;border-radius:0;border-image:url(img/shop/card-wide.webp?h=56de3249) 8 fill stretch;background:none;box-shadow:none}
+/* 의상 뽑기 대표 그림 */
+.shop2-gacha[data-id="costume"] .shop2-hero{border:0;background:url(img/shop/costume-orb.webp?h=a47299e1) center/contain no-repeat}
+.shop2-gacha[data-id="costume"] .shop2-hero>*,.shop2-gacha[data-id="costume"] .shop2-mark-box>*{display:none}
+.shop2-gacha[data-id="costume"] .shop2-mark-box{background-image:url(img/shop/costume-orb.webp?h=a47299e1),url(img/shop/slot-umber.webp?h=5878fd79);background-position:center;background-repeat:no-repeat;background-size:auto 84%,100% 100%}
+@media(max-width:640px){.shop2-body{grid-template-columns:minmax(0,1fr)}.shop2-tabs button{justify-content:center;gap:4px;padding:0;border-width:9px}.shop2-tabs button::before{width:20px;height:20px}.shop2-ticket-art{aspect-ratio:1;justify-self:center;width:min(100%,120px)}}
+/* DEV_ONLY_END */
 .guestbook{
   --book-serif:GuestbookSerif,'Nanum Myeongjo',serif;
   --book-ui:GuestbookSans,Paperlogy,sans-serif;
@@ -2749,7 +2795,7 @@ const EDITION='dev';
 const PUBLIC=EDITION==='public';
 // 공개판은 개업이 1.0이고 올릴 때마다 1.1, 1.2…로 오른다. 개발판은 공개판을 올릴 때마다 1.0으로 돌아가
 // 그 공개판과 같은 게임에서 다시 시작하고, 다음 공개판에는 개발판 1.0부터 마지막 버전까지의 내용이 들어간다.
-const PUBLIC_VERSION='1.4.3',DEV_VERSION='1.7';
+const PUBLIC_VERSION='1.4.3',DEV_VERSION='1.8';
 // 개업 이후의 저장만 공개판에서 이어 한다. 올리면 공개판 진행 기록이 한 번 모두 새로 시작된다.
 const SAVE_SEASON=1;
 const RES=['gold','food','wood','herb','ore'];
@@ -3020,6 +3066,8 @@ function recipeBookChoices(s,book){
 // 업데이트 뉴스는 최신 기사가 맨 위.
 /* DEV_ONLY_START */
 const DEV_NEWS=[
+  {v:'1.8',id:'dev-p1.4.3-v1.8',date:'2026.12.12',time:'00:57',sections:[
+    {title:'디자인 개선',notes:['상점이 새 단장했습니다. 간판, 메뉴판, 진열 칸, 코스튬 뽑기 구슬과 티켓 묶음 그림을 새로 넣었습니다.']}]},
   {v:'1.7',id:'dev-p1.4.3-v1.7',date:'2026.12.11',time:'13:56',sections:[
     {title:'버그 수정',notes:['태블릿에서 창이 위쪽 설정 줄과 아래 메뉴를 가리지 않고 그 사이에 뜹니다.']}]},
   {v:'1.6',id:'dev-p1.4.3-v1.6',date:'2026.12.11',time:'13:52',sections:[
@@ -6030,7 +6078,7 @@ const WORLD={"phases":{"dawn":{"bg":"img/sky/dawn/bg.webp?h=bd87ecd8","top":"#10
 // ===== ASSET HASH START =====
 // tools/prep-assets.py 가 만든 값. 손으로 고치지 말고 도구를 다시 돌린다.
 const ASSET_HASH={"img/items/bat-wing.webp":"ee4920fd","img/items/bone.webp":"229e396b","img/items/borders/border-hero.webp":"3420e809","img/items/borders/border-high.webp":"4a7086e0","img/items/borders/border-legend.webp":"a8837052","img/items/borders/border-legendary.webp":"ea04d188","img/items/borders/border-rare.webp":"b83136f1","img/items/borders/border-uncommon.webp":"2fc9b550","img/items/borders/border-unique.webp":"4ed4fb85","img/items/broken-arrow.webp":"c4513f2e","img/items/gravel.webp":"be6cafaa","img/items/leaf.webp":"2dc55012","img/items/leather.webp":"83e3d5c2","img/items/pebble.webp":"bb421cfb","img/items/rope.webp":"d5efab0c","img/items/slime-jelly.webp":"b143caac","img/items/spider-silk.webp":"05276df5","img/items/twig.webp":"90b243ce","img/items/wild-mushroom.webp":"adb7aefd","img/items/wolf-tooth.webp":"ab453918","img/items/worn-glove.webp":"1db7593b","img/guestbook/catalog/anonymous-guest.webp":"5697e2fe","img/guestbook/catalog/bag.webp":"5ce37547","img/guestbook/catalog/chest.webp":"82af622d","img/guestbook/catalog/mushroom-soup.webp":"9d455d96","img/guestbook/catalog/oakleaf-potion.webp":"5baa3213","img/guestbook/catalog/wooden-cookbook.webp":"bd7a9b3b","img/tutorial/bag-items.webp":"c3bcd972","img/tutorial/bathing.webp":"cdc91759","img/tutorial/guest-cards.webp":"0db8839f","img/tutorial/item-sale.webp":"d454b4b7","img/tutorial/merchant-level.webp":"3f2b55f7","img/tutorial/merchant-loot.webp":"37206ff0","img/tutorial/merchant-shelf.webp":"fdba49d0","img/tutorial/merchant-visit.webp":"119f0df1","img/tutorial/return-gift.webp":"7e9337f1","img/tutorial/spring-hours.webp":"d473d2b6","img/tutorial/walking.webp":"78d61a86","img/restaurant/order-tickets/chill.webp":"48a30df4","img/restaurant/order-tickets/coin.webp":"ba502254","img/restaurant/order-tickets/cookbook.webp":"cf108762","img/restaurant/order-tickets/crate.webp":"3e7a6121","img/restaurant/order-tickets/flip.webp":"afcb85ec","img/restaurant/order-tickets/frame.webp":"18f30c34","img/restaurant/order-tickets/header.webp":"9d32e7ee","img/restaurant/order-tickets/lock.webp":"1ac7faff","img/restaurant/order-tickets/mushroom-pudding.webp":"8dca65e5","img/restaurant/order-tickets/panel-wood.webp":"67f85474","img/restaurant/order-tickets/restaurant-lv1.webp":"def92d42","img/restaurant/order-tickets/restaurant-lv2-preview.webp":"98a3a91c","img/restaurant/order-tickets/shelf-frame.webp":"815c8ce7","img/restaurant/order-tickets/shelf-plate.webp":"b5f3e466","img/restaurant/order-tickets/shelf-wood.webp":"819897cb","img/restaurant/order-tickets/slime-pudding.webp":"bc7a50eb","img/restaurant/order-tickets/stir.webp":"98c30fe7","img/restaurant/order-tickets/upgrade.webp":"297a80b2","audio/inn-theme-2.mp3":"de4b79db","audio/inn-theme-3.mp3":"cd58d405","audio/inn-theme-4.mp3":"67d60e5f","audio/inn-theme-5.mp3":"94db9525","audio/inn-theme.mp3":"4001084b"};
-const BUILD='c49dae7fdbe2';
+const BUILD='8622fc5fb4b5';
 // ===== ASSET HASH END =====
 // Every picture and font address carries a fingerprint of the file, so a changed file is fetched
 // at once and an unchanged one stays cached. Addresses written in this file are stamped by the tool;
@@ -8212,15 +8260,16 @@ const SHOP_EXCHANGE=[
     {name:'직원 ???',qty:'영구',limit:'',price:['piece',150]}]}
 ];
 let shopTab='recipe';
-// 티켓이 쌓인 그림: 장수가 많을수록 더 높고 넓게 쌓는다(임시, 티켓 그림 한 장을 겹쳐 그린다).
+// 티켓이 쌓인 그림: 1장은 티켓 한 장, 5장부터는 겹친 티켓 묶음 그림(img/shop/ticket-stack)을 장수만큼 높고 넓게 쌓는다.
 function shopTicketPile(n){
   // 단계마다 줄을 하나씩 더 쌓는다: 아래 줄이 넓고 위로 갈수록 좁아지는 더미.
-  const rows=n>=100?[5,4,3,2,1]:n>=50?[4,3,2,1]:n>=30?[4,3,2]:n>=10?[3,2]:n>=5?[2,1]:[1];
-  const size=n>=100?24:n>=50?27:n>=30?30:n>=10?34:n>=5?40:50;
+  const rows=n>=100?[3,2,1]:n>=50?[3,2]:n>=30?[2,1]:n>=10?[2]:[1];
+  const size=n>=50?42:n>=10?52:n>=5?76:70;
   const imgs=[];
   rows.forEach((k,row)=>{for(let i=0;i<k;i++){
-    const x=(i-(k-1)/2)*30,y=-row*13,r=((i+row)%3-1)*5;
-    imgs.push('<img src="img/currency/inn-voucher.webp?h=1c4d6cce" alt="" draggable="false" style="--x:'+x+'%;--y:'+y+'%;--r:'+r+'deg">');
+    const x=(i-(k-1)/2)*62,y=-row*38,r=((i+row)%3-1)*4;
+    const at=' style="--x:'+x+'%;--y:'+y+'%;--r:'+r+'deg"';
+    imgs.push(n>1?'<i'+at+'></i>':'<img src="img/currency/inn-voucher.webp?h=1c4d6cce" alt="" draggable="false"'+at+'>');
   }});
   return '<span class="shop2-pile" style="--t:'+size+'%" aria-hidden="true">'+imgs.join('')+'</span>';
 }
@@ -8243,7 +8292,7 @@ function shopGachaView(g){
     return '<li class="shop2-pool-slot">'+(p?shopArt(p.img,p.name)+'<span>'+esc(p.name)+'</span>':'<i class="shop2-unknown" aria-hidden="true">?</i><span>???</span>')+'</li>';}).join('');
   const count=0,goal=SHOP_MILESTONES.at(-1);
   const marks=SHOP_MILESTONES.map(m=>'<li style="--at:'+(m/goal*100)+'%"><span class="shop2-mark-box">'+shopArt(g.art)+'</span><small>'+m+'회</small></li>').join('');
-  return '<section class="shop2-gacha" aria-labelledby="shop2-head"><div class="shop2-gacha-info">'
+  return '<section class="shop2-gacha" data-id="'+g.id+'" aria-labelledby="shop2-head"><div class="shop2-gacha-info">'
     +'<h2 id="shop2-head">'+esc(g.title)+' <button type="button" class="shop2-rate" data-act="shop-soon" aria-label="뽑기 확률 보기">?</button></h2>'
     +'<p>'+esc(g.note)+'</p><h3>나올 수 있는 것</h3><ul class="shop2-pool">'+slots+'</ul></div>'
     +'<div class="shop2-hero" aria-hidden="true">'+shopArt(g.art)+'</div>'
@@ -8261,7 +8310,7 @@ function shopExchangeView(t){
       +'<p class="shop2-limit">'+esc(it.limit||' ')+'</p>'
       +'<button type="button" class="shop2-buy" data-act="shop-soon"'+(it.sold?' disabled':'')+'>'+(it.was?'<s>'+fmt(it.was)+'</s>':'')+shopPrice(it.price)+'</button></article>';
   }).join('');
-  return '<section class="shop2-exchange" aria-labelledby="shop2-head"><header><h2 id="shop2-head">'+esc(t.name)+'</h2><p>'+esc(t.note)+'</p></header>'
+  return '<section class="shop2-exchange" data-id="'+t.id+'" aria-labelledby="shop2-head"><header><h2 id="shop2-head">'+esc(t.name)+'</h2><p>'+esc(t.note)+'</p></header>'
     +'<div class="shop2-grid">'+cards+'</div></section>';
 }
 function viewShop(){
@@ -10752,7 +10801,7 @@ function loadingList(){
 }
 // 도감·가방·내 정보에 쓰는 작은 그림은 로딩 때 미리 풀어(해독) 두고 계속 잡아 둔다(약 10MB). 창을 열 때 하나씩 뜨지 않게 한다.
 // 풍경·손님 움직임 그림은 너무 커서(모두 풀면 1GB 가까이) 미리 풀지 않는다.
-const UI_ART=/^img\/(guestbook|items|currency|menu|keeper)\/|^img\/guests\/[^/]+\/(front|portrait)\.webp/;
+const UI_ART=/^img\/(guestbook|items|currency|menu|keeper|shop)\/|^img\/guests\/[^/]+\/(front|portrait)\.webp/;
 let uiArtKeep=[],cardArtKeep=new Map();
 // 손님 명함은 서 있는 움직임 그림(idle, 한 장 약 3MB로 풀림)을 쓴다. 만난 손님 것만 게임이 시작된 뒤 풀어 잡아 둔다.
 function keepGuestCardArt(){
