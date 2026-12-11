@@ -4109,9 +4109,9 @@ const pg = new Function('Math', logic + `
   assert.deepEqual(game.load(JSON.stringify(raw)).minigameGuides, { sweep: true });
 }
 {
-  // 카드 짝 맞추기: 등급마다 카드 12·16·20·24장, 맞출 짝 3·4·5·6, 기회 4·3·2·2, 시간은 줄어든다. 판은 모두 짝이다.
+  // 카드 짝 맞추기: 등급마다 카드 12·16·20·24장, 맞출 짝 3·4·5·6, 기회는 모두 3, 시간은 줄어든다. 판은 모두 짝이다.
   const cards = pg.MINIGAMES.find(m => m.id === 'cards');
-  const want = { 일반: [12, 3, 4], 희귀: [16, 4, 3], 레어: [20, 5, 2], 고급: [24, 6, 2] };
+  const want = { 일반: [12, 3, 3], 희귀: [16, 4, 3], 레어: [20, 5, 3], 고급: [24, 6, 3] };
   let prev = null;
   for (const g of pg.PLAYER_ADVENTURE_GRADES) {
     const lv = cards.levels[g];
