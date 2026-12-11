@@ -1598,6 +1598,11 @@ body.page #view.reading{
 .adv-pop h3.adv-result-ok{color:#3f2814}.adv-pop h3.adv-result-fail{color:#8b2f22}
 .adv-pop h3.adv-result-ok::before,.adv-pop h3.adv-result-ok::after{content:'';width:calc(var(--p)*14);height:calc(var(--p)*14);background:url(img/adventure/pop-sparkle.webp?h=94d9e81d) center/100% 100%;image-rendering:pixelated}
 .adv-pop-bell{width:calc(var(--p)*35);height:calc(var(--p)*27);margin-bottom:calc(var(--p)*-4);background:url(img/adventure/pop-bell.webp?h=f1e79e9a) center/100% 100%;image-rendering:pixelated}
+/* 포기 확인: 제목은 가운데 크게, 버튼은 그 아래 좌우로. */
+.adv-quit-confirm{width:100%;display:grid;justify-items:center;gap:calc(var(--p)*10);padding:calc(var(--p)*4) 0 calc(var(--p)*2)}
+.adv-pop .adv-quit-confirm h3{justify-content:center;font-size:max(26px,calc(var(--p)*32))}
+.adv .adv-pop .adv-quit-confirm .adv-actions{flex-wrap:nowrap}
+.adv .adv-pop .adv-quit-confirm .adv-actions button{flex:1 1 0;width:auto;min-width:0;max-width:none}
 .adv-pop-divider{width:min(100%,calc(var(--p)*204));height:calc(var(--p)*14);margin-top:calc(var(--p)*-4);background:url(img/adventure/pop-divider.webp?h=ed5798e7) center/100% 100%;image-rendering:pixelated}
 /* 보상 줄: 아이콘 · 이름 · 값. 끝 장식이 있는 크림색 줄 그림을 9조각으로 늘린다. */
 .adv-pop-rows{display:grid;gap:4px;width:100%}
@@ -2988,7 +2993,8 @@ function recipeBookChoices(s,book){
 /* DEV_ONLY_START */
 const DEV_NEWS=[
   {v:'1.10',id:'dev-p1.4.2-v1.10',date:'2026.12.11',time:'12:54',sections:[
-    {title:'버벅임 측정기',notes:['설정의 개발판 도구에서 측정기를 켜면 화면 위에 초당 장면 수와 멈칫한 횟수가 나옵니다.','평소처럼 플레이한 뒤 ‘결과 복사’를 눌러 어느 화면에서 얼마나 멈칫했는지 확인할 수 있습니다.']}]},
+    {title:'버벅임 측정기',notes:['설정의 개발판 도구에서 측정기를 켜면 화면 위에 초당 장면 수와 멈칫한 횟수가 나옵니다.','평소처럼 플레이한 뒤 ‘결과 복사’를 눌러 어느 화면에서 얼마나 멈칫했는지 확인할 수 있습니다.']},
+    {title:'포기 확인 창',notes:['‘포기할까요?’를 가운데 크게 보여 주고, 계속하기·포기하기 버튼을 나란히 놓았습니다.']}]},
   {v:'1.9',id:'dev-p1.4.2-v1.9',date:'2026.12.11',time:'12:45',sections:[
     {title:'로딩 화면',notes:['게임을 열면 로딩 일러스트와 진행 막대가 나옵니다.','게임 그림을 모두 받은 뒤에 시작해서 플레이 중 그림이 늦게 뜨지 않습니다.','두 번째부터는 받아 둔 그림을 써서 빨리 끝납니다.']}]},
   {v:'1.8',id:'dev-p1.4.2-v1.8',date:'2026.12.11',time:'12:38',sections:[
@@ -5969,7 +5975,7 @@ const WORLD={"phases":{"dawn":{"bg":"img/sky/dawn/bg.webp?h=bd87ecd8","top":"#10
 // ===== ASSET HASH START =====
 // tools/prep-assets.py 가 만든 값. 손으로 고치지 말고 도구를 다시 돌린다.
 const ASSET_HASH={"img/items/bat-wing.webp":"ee4920fd","img/items/bone.webp":"229e396b","img/items/borders/border-hero.webp":"3420e809","img/items/borders/border-high.webp":"4a7086e0","img/items/borders/border-legend.webp":"a8837052","img/items/borders/border-legendary.webp":"ea04d188","img/items/borders/border-rare.webp":"b83136f1","img/items/borders/border-uncommon.webp":"2fc9b550","img/items/borders/border-unique.webp":"4ed4fb85","img/items/broken-arrow.webp":"c4513f2e","img/items/gravel.webp":"be6cafaa","img/items/leaf.webp":"2dc55012","img/items/leather.webp":"83e3d5c2","img/items/pebble.webp":"bb421cfb","img/items/rope.webp":"d5efab0c","img/items/slime-jelly.webp":"b143caac","img/items/spider-silk.webp":"05276df5","img/items/twig.webp":"90b243ce","img/items/wild-mushroom.webp":"adb7aefd","img/items/wolf-tooth.webp":"ab453918","img/items/worn-glove.webp":"1db7593b","img/guestbook/catalog/anonymous-guest.webp":"5697e2fe","img/guestbook/catalog/bag.webp":"5ce37547","img/guestbook/catalog/chest.webp":"82af622d","img/guestbook/catalog/mushroom-soup.webp":"9d455d96","img/guestbook/catalog/oakleaf-potion.webp":"5baa3213","img/guestbook/catalog/wooden-cookbook.webp":"bd7a9b3b","img/tutorial/bag-items.webp":"c3bcd972","img/tutorial/bathing.webp":"cdc91759","img/tutorial/guest-cards.webp":"0db8839f","img/tutorial/item-sale.webp":"d454b4b7","img/tutorial/merchant-level.webp":"3f2b55f7","img/tutorial/merchant-loot.webp":"37206ff0","img/tutorial/merchant-shelf.webp":"fdba49d0","img/tutorial/merchant-visit.webp":"119f0df1","img/tutorial/return-gift.webp":"7e9337f1","img/tutorial/spring-hours.webp":"d473d2b6","img/tutorial/walking.webp":"78d61a86","img/restaurant/order-tickets/chill.webp":"48a30df4","img/restaurant/order-tickets/coin.webp":"ba502254","img/restaurant/order-tickets/cookbook.webp":"cf108762","img/restaurant/order-tickets/crate.webp":"3e7a6121","img/restaurant/order-tickets/flip.webp":"afcb85ec","img/restaurant/order-tickets/frame.webp":"18f30c34","img/restaurant/order-tickets/header.webp":"9d32e7ee","img/restaurant/order-tickets/lock.webp":"1ac7faff","img/restaurant/order-tickets/mushroom-pudding.webp":"8dca65e5","img/restaurant/order-tickets/panel-wood.webp":"67f85474","img/restaurant/order-tickets/restaurant-lv1.webp":"def92d42","img/restaurant/order-tickets/restaurant-lv2-preview.webp":"98a3a91c","img/restaurant/order-tickets/shelf-frame.webp":"815c8ce7","img/restaurant/order-tickets/shelf-plate.webp":"b5f3e466","img/restaurant/order-tickets/shelf-wood.webp":"819897cb","img/restaurant/order-tickets/slime-pudding.webp":"bc7a50eb","img/restaurant/order-tickets/stir.webp":"98c30fe7","img/restaurant/order-tickets/upgrade.webp":"297a80b2","audio/inn-theme-2.mp3":"de4b79db","audio/inn-theme-3.mp3":"cd58d405","audio/inn-theme-4.mp3":"67d60e5f","audio/inn-theme-5.mp3":"94db9525","audio/inn-theme.mp3":"4001084b"};
-const BUILD='a83be1af05e1';
+const BUILD='efd7b8a69929';
 // ===== ASSET HASH END =====
 // Every picture and font address carries a fingerprint of the file, so a changed file is fetched
 // at once and an unchanged one stays cached. Addresses written in this file are stamped by the tool;
@@ -8772,8 +8778,7 @@ function closeAdvPopup(){guideFit?.disconnect();advBody()?.querySelector('.adv-p
 function confirmQuitAdventure(){
   if(!advRun||!advGame||advBody()?.querySelector('.adv-quit-confirm'))return;
   advGame.pause?.();
-  advPopup('<div class="adv-quit-confirm"><h3>포기할까요?</h3><i class="adv-pop-divider" aria-hidden="true"></i>'
-    +'<p class="adv-note">쓴 체력은 돌아오지 않아요.</p>'
+  advPopup('<div class="adv-quit-confirm"><h3>포기할까요?</h3>'
     +'<div class="adv-actions"><button type="button" class="register-button primary adv-start" data-act="adv-quit-no">계속하기</button>'
     +'<button type="button" class="register-button adv-back" data-act="adv-quit-yes">포기하기</button></div></div>','포기 확인');
 }
