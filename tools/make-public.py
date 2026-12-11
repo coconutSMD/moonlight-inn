@@ -24,8 +24,8 @@ FILES = ['version.json', 'sw.js']
 # 개발판에만 있는 손님과 그림. 공개판 1.3부터 모든 손님과 재료를 공개판에도 넣는다.
 # 다시 개발판에만 두고 싶은 손님이나 그림이 생기면 여기에 적는다.
 DEV_ONLY_GUESTS = ()
-# 여관 6레벨은 개발판에서 먼저 시험한다.
-DEV_ONLY_ART = {Path(f'tent-6-{room}-{light}.webp') for room in ('empty', 'occupied') for light in ('day', 'moon')}
+# 여관 6레벨은 개발판에서 먼저 시험한다. 상점 화면(img/shop/)은 개발판에서만 열린다.
+DEV_ONLY_ART = {Path(f'tent-6-{room}-{light}.webp') for room in ('empty', 'occupied') for light in ('day', 'moon')} | {Path('shop')}
 DEV_ONLY_WORLD = ('inn6',)
 DEV_START = '/* DEV_ONLY_START */'
 DEV_END = '/* DEV_ONLY_END */'
