@@ -13,9 +13,9 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
 <!-- The first screen uses these three fonts; start them with the page instead of after the styles. -->
-<link rel="preload" href="fonts/Paperlogy-4Regular.woff2?h=82aba175" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="fonts/Paperlogy-5Medium.woff2?h=201a2718" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="fonts/heading.woff2?h=fd759769" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/Paperlogy-4Regular.woff2?h=fedfafa1" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/Paperlogy-5Medium.woff2?h=4dd678a2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/heading.woff2?h=a512dff1" as="font" type="font/woff2" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Jua&display=swap" rel="stylesheet">
@@ -111,11 +111,11 @@ textarea{
 #world .grass{background-position:0 0}
 #world .grass.gust{animation:gust 2.4s steps(24,jump-none) 1}
 @keyframes gust{from{background-position-y:0}to{background-position-y:var(--gend)}}
-@font-face{font-family:SignHeading;src:url(fonts/heading.woff2?h=fd759769) format('woff2');font-display:swap}
-@font-face{font-family:SignCountdown;src:url(fonts/countdown.woff2?h=68a6e728) format('woff2');font-display:swap}
-@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-3Light.woff2?h=67b3023d) format('woff2');font-weight:300;font-display:swap}
-@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-4Regular.woff2?h=82aba175) format('woff2');font-weight:400;font-display:swap}
-@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-5Medium.woff2?h=201a2718) format('woff2');font-weight:500;font-display:swap}
+@font-face{font-family:SignHeading;src:url(fonts/heading.woff2?h=a512dff1) format('woff2');font-display:swap}
+@font-face{font-family:SignCountdown;src:url(fonts/countdown.woff2?h=689182e0) format('woff2');font-display:swap}
+@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-3Light.woff2?h=b84cac0b) format('woff2');font-weight:300;font-display:swap}
+@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-4Regular.woff2?h=fedfafa1) format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-5Medium.woff2?h=4dd678a2) format('woff2');font-weight:500;font-display:swap}
 .build-sign{
   position:absolute;left:618px;top:607px;transform:translate(-50%,-100%);width:9.5em;aspect-ratio:264/167;
   background:url(img/build-sign.webp?h=6266943f) center/contain no-repeat;image-rendering:pixelated;pointer-events:none;
@@ -351,6 +351,11 @@ body.page #view .hcard,body.page #view .relic{background:#2a1d13}
 .dev-control small{display:block;font:14px/1.5 Paperlogy,sans-serif;color:#e7d1b2}
 .dev-control strong{font:19px/1.3 SignHeading,sans-serif}
 .dev-switch{gap:8px;min-width:94px}
+#perf-badge{position:fixed;left:50%;top:calc(4px + env(safe-area-inset-top));translate:-50% 0;z-index:95;pointer-events:none;
+  padding:3px 9px;border-radius:6px;background:#000b;color:#cfe8b8;font:12px/1.4 ui-monospace,Menlo,monospace;white-space:nowrap}
+#perf-badge.bad{color:#ffb39a}
+#perf-badge[hidden]{display:none}
+.perf-report{margin-top:8px;height:9em;font-size:11px}
 .dev-att-buttons{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;width:100%}
 .dev-switch i{display:block;width:34px;height:20px;border-radius:12px;padding:2px;border:1px solid #ab926d;background:#392b23}
 .dev-switch i::after{content:"";display:block;width:14px;height:14px;border-radius:50%;background:#e1ceb0}
@@ -1593,6 +1598,11 @@ body.page #view.reading{
 .adv-pop h3.adv-result-ok{color:#3f2814}.adv-pop h3.adv-result-fail{color:#8b2f22}
 .adv-pop h3.adv-result-ok::before,.adv-pop h3.adv-result-ok::after{content:'';width:calc(var(--p)*14);height:calc(var(--p)*14);background:url(img/adventure/pop-sparkle.webp?h=94d9e81d) center/100% 100%;image-rendering:pixelated}
 .adv-pop-bell{width:calc(var(--p)*35);height:calc(var(--p)*27);margin-bottom:calc(var(--p)*-4);background:url(img/adventure/pop-bell.webp?h=f1e79e9a) center/100% 100%;image-rendering:pixelated}
+/* 포기 확인: 제목은 가운데 크게, 버튼은 그 아래 좌우로. */
+.adv-quit-confirm{width:100%;display:grid;justify-items:center;gap:calc(var(--p)*10);padding:calc(var(--p)*4) 0 calc(var(--p)*2)}
+.adv-pop .adv-quit-confirm h3{justify-content:center;font-size:max(26px,calc(var(--p)*32))}
+.adv .adv-pop .adv-quit-confirm .adv-actions{flex-wrap:nowrap}
+.adv .adv-pop .adv-quit-confirm .adv-actions button{flex:1 1 0;width:auto;min-width:0;max-width:none}
 .adv-pop-divider{width:min(100%,calc(var(--p)*204));height:calc(var(--p)*14);margin-top:calc(var(--p)*-4);background:url(img/adventure/pop-divider.webp?h=ed5798e7) center/100% 100%;image-rendering:pixelated}
 /* 보상 줄: 아이콘 · 이름 · 값. 끝 장식이 있는 크림색 줄 그림을 9조각으로 늘린다. */
 .adv-pop-rows{display:grid;gap:4px;width:100%}
@@ -2632,6 +2642,7 @@ body.in-guest-debut .board-site::before,body.in-guest-debut .board-site::after{a
   <div class="loading-box"><span class="loading-text">불러오는 중 <b>0</b>%</span><div class="loading-bar"><div class="loading-fill"></div></div></div>
 </div>
 <span id="unread-description" hidden>새 소식</span>
+<div id="perf-badge" aria-hidden="true" hidden></div>
 <div id="world"></div>
 <div id="app">
   <header id="top">
@@ -2710,7 +2721,7 @@ const EDITION='dev';
 const PUBLIC=EDITION==='public';
 // 공개판은 개업이 1.0이고 올릴 때마다 1.1, 1.2…로 오른다. 개발판은 공개판을 올릴 때마다 1.0으로 돌아가
 // 그 공개판과 같은 게임에서 다시 시작하고, 다음 공개판에는 개발판 1.0부터 마지막 버전까지의 내용이 들어간다.
-const PUBLIC_VERSION='1.4.2',DEV_VERSION='1.9';
+const PUBLIC_VERSION='1.4.2',DEV_VERSION='1.10';
 // 개업 이후의 저장만 공개판에서 이어 한다. 올리면 공개판 진행 기록이 한 번 모두 새로 시작된다.
 const SAVE_SEASON=1;
 const RES=['gold','food','wood','herb','ore'];
@@ -2981,14 +2992,17 @@ function recipeBookChoices(s,book){
 // 업데이트 뉴스는 최신 기사가 맨 위.
 /* DEV_ONLY_START */
 const DEV_NEWS=[
-  {v:'1.9',id:'dev-p1.4.2-v1.9',date:'2026.12.11',time:'03:45',sections:[
+  {v:'1.10',id:'dev-p1.4.2-v1.10',date:'2026.12.11',time:'12:54',sections:[
+    {title:'버벅임 측정기',notes:['설정의 개발판 도구에서 측정기를 켜면 화면 위에 초당 장면 수와 멈칫한 횟수가 나옵니다.','평소처럼 플레이한 뒤 ‘결과 복사’를 눌러 어느 화면에서 얼마나 멈칫했는지 확인할 수 있습니다.']},
+    {title:'포기 확인 창',notes:['‘포기할까요?’를 가운데 크게 보여 주고, 계속하기·포기하기 버튼을 나란히 놓았습니다.']}]},
+  {v:'1.9',id:'dev-p1.4.2-v1.9',date:'2026.12.11',time:'12:45',sections:[
     {title:'로딩 화면',notes:['게임을 열면 로딩 일러스트와 진행 막대가 나옵니다.','게임 그림을 모두 받은 뒤에 시작해서 플레이 중 그림이 늦게 뜨지 않습니다.','두 번째부터는 받아 둔 그림을 써서 빨리 끝납니다.']}]},
-  {v:'1.8',id:'dev-p1.4.2-v1.8',date:'2026.12.11',time:'03:38',sections:[
+  {v:'1.8',id:'dev-p1.4.2-v1.8',date:'2026.12.11',time:'12:38',sections:[
     {title:'카드 짝 맞추기 조정',notes:['기회는 모든 등급에서 3번입니다.','외우는 시간이 일반 5초부터 고급 3초까지 줄어듭니다.']}]},
-  {v:'1.7',id:'dev-p1.4.2-v1.7',date:'2026.12.11',time:'03:12',sections:[
+  {v:'1.7',id:'dev-p1.4.2-v1.7',date:'2026.12.11',time:'12:12',sections:[
     {title:'모험 개선',notes:['모험에 성공하면 재료를 반드시 하나 이상 받습니다.','포기 버튼을 누르면 한 번 더 묻습니다. 묻는 동안 놀이가 멈추고 카드는 가려집니다.','미니게임 도중 앱이 다시 열리면 그 판에 쓴 체력을 돌려받습니다.']},
     {title:'더 가볍게',notes:['하늘 그림을 지금 시간대부터 차례로 받고, 아직 열리지 않은 시설 그림은 나중에 받습니다.']}]},
-  {v:'1.6',id:'dev-p1.4.2-v1.6',date:'2026.12.11',time:'02:53',sections:[
+  {v:'1.6',id:'dev-p1.4.2-v1.6',date:'2026.12.11',time:'11:53',sections:[
     {title:'버그 수정',notes:['태블릿을 세로로 든 채 앱을 떠났다가 돌아오면 그동안의 시간이 반영되지 않던 문제를 고쳤습니다. 세로 화면을 보고 있는 동안에만 시간이 멈춥니다.']}]},
   {v:'1.5',id:'dev-p1.4.2-v1.5',date:'2026.12.10',time:'22:18',sections:[
     {title:'여관 6레벨',notes:['6레벨이 되면 객실이 5개로 늘어납니다.','6레벨부터 아래 메뉴의 상점이 열립니다. 상점은 아직 준비 중입니다.']},
@@ -2997,7 +3011,7 @@ const DEV_NEWS=[
   {v:'1.4',id:'dev-p1.4.2-v1.4',date:'2026.12.10',time:'21:56',sections:[
     {title:'여관 6레벨',notes:['5레벨 여관 위에 2층 객실이 올라간 6레벨 여관을 지을 수 있습니다.','6,000골드와 나뭇가지 3개, 돌 3개, 밧줄 2개가 들고 공사는 5시간 걸립니다.','6레벨에서 새로 열리는 것은 아직 준비 중입니다.']},
     {title:'바뀐 점',notes:['아이템 돌멩이의 이름이 돌로 바뀌었습니다.']}]},
-  {v:'1.3',id:'dev-p1.4.2-v1.3',date:'2026.12.10',time:'04:25',sections:[
+  {v:'1.3',id:'dev-p1.4.2-v1.3',date:'2026.12.10',time:'13:25',sections:[
     {title:'새 미니게임 카드 짝 맞추기',notes:['모험에서 숲길 청소와 함께 카드 짝 맞추기가 무작위로 나옵니다.','카드를 잠깐 모두 보여 준 뒤 덮습니다. 시간 안에 정해진 수만큼 같은 그림 짝을 찾으면 성공입니다.','등급이 오를수록 카드가 12·16·20·24장으로 늘고, 맞출 짝은 3·4·5·6쌍, 틀릴 기회는 4·3·2·2번입니다.']},
     {title:'태블릿·컴퓨터 전용',notes:['이제 휴대폰에서는 게임을 열 수 없습니다. 기록은 그대로 남아 있습니다.','태블릿은 가로 화면에서만 할 수 있고, 세로로 들면 여관 시간이 멈춥니다.']}]},
   {v:'1.2',id:'dev-p1.4.2-v1.2',date:'2026.12.10',time:'01:29',sections:[
@@ -5961,7 +5975,7 @@ const WORLD={"phases":{"dawn":{"bg":"img/sky/dawn/bg.webp?h=bd87ecd8","top":"#10
 // ===== ASSET HASH START =====
 // tools/prep-assets.py 가 만든 값. 손으로 고치지 말고 도구를 다시 돌린다.
 const ASSET_HASH={"img/items/bat-wing.webp":"ee4920fd","img/items/bone.webp":"229e396b","img/items/borders/border-hero.webp":"3420e809","img/items/borders/border-high.webp":"4a7086e0","img/items/borders/border-legend.webp":"a8837052","img/items/borders/border-legendary.webp":"ea04d188","img/items/borders/border-rare.webp":"b83136f1","img/items/borders/border-uncommon.webp":"2fc9b550","img/items/borders/border-unique.webp":"4ed4fb85","img/items/broken-arrow.webp":"c4513f2e","img/items/gravel.webp":"be6cafaa","img/items/leaf.webp":"2dc55012","img/items/leather.webp":"83e3d5c2","img/items/pebble.webp":"bb421cfb","img/items/rope.webp":"d5efab0c","img/items/slime-jelly.webp":"b143caac","img/items/spider-silk.webp":"05276df5","img/items/twig.webp":"90b243ce","img/items/wild-mushroom.webp":"adb7aefd","img/items/wolf-tooth.webp":"ab453918","img/items/worn-glove.webp":"1db7593b","img/guestbook/catalog/anonymous-guest.webp":"5697e2fe","img/guestbook/catalog/bag.webp":"5ce37547","img/guestbook/catalog/chest.webp":"82af622d","img/guestbook/catalog/mushroom-soup.webp":"9d455d96","img/guestbook/catalog/oakleaf-potion.webp":"5baa3213","img/guestbook/catalog/wooden-cookbook.webp":"bd7a9b3b","img/tutorial/bag-items.webp":"c3bcd972","img/tutorial/bathing.webp":"cdc91759","img/tutorial/guest-cards.webp":"0db8839f","img/tutorial/item-sale.webp":"d454b4b7","img/tutorial/merchant-level.webp":"3f2b55f7","img/tutorial/merchant-loot.webp":"37206ff0","img/tutorial/merchant-shelf.webp":"fdba49d0","img/tutorial/merchant-visit.webp":"119f0df1","img/tutorial/return-gift.webp":"7e9337f1","img/tutorial/spring-hours.webp":"d473d2b6","img/tutorial/walking.webp":"78d61a86","img/restaurant/order-tickets/chill.webp":"48a30df4","img/restaurant/order-tickets/coin.webp":"ba502254","img/restaurant/order-tickets/cookbook.webp":"cf108762","img/restaurant/order-tickets/crate.webp":"3e7a6121","img/restaurant/order-tickets/flip.webp":"afcb85ec","img/restaurant/order-tickets/frame.webp":"18f30c34","img/restaurant/order-tickets/header.webp":"9d32e7ee","img/restaurant/order-tickets/lock.webp":"1ac7faff","img/restaurant/order-tickets/mushroom-pudding.webp":"8dca65e5","img/restaurant/order-tickets/panel-wood.webp":"67f85474","img/restaurant/order-tickets/restaurant-lv1.webp":"def92d42","img/restaurant/order-tickets/restaurant-lv2-preview.webp":"98a3a91c","img/restaurant/order-tickets/shelf-frame.webp":"815c8ce7","img/restaurant/order-tickets/shelf-plate.webp":"b5f3e466","img/restaurant/order-tickets/shelf-wood.webp":"819897cb","img/restaurant/order-tickets/slime-pudding.webp":"bc7a50eb","img/restaurant/order-tickets/stir.webp":"98c30fe7","img/restaurant/order-tickets/upgrade.webp":"297a80b2","audio/inn-theme-2.mp3":"de4b79db","audio/inn-theme-3.mp3":"cd58d405","audio/inn-theme-4.mp3":"67d60e5f","audio/inn-theme-5.mp3":"94db9525","audio/inn-theme.mp3":"4001084b"};
-const BUILD='4fd34a64656c';
+const BUILD='efd7b8a69929';
 // ===== ASSET HASH END =====
 // Every picture and font address carries a fingerprint of the file, so a changed file is fetched
 // at once and an unchanged one stays cached. Addresses written in this file are stamped by the tool;
@@ -8083,6 +8097,12 @@ function settingsFields(){
     +'<div class="dev-control"><div><strong id="dev-work-label">작업 시간 5초</strong><small id="dev-work-scope">건설 · 업그레이드 · 요리 제작</small></div>'
     +'<button type="button" role="switch" class="register-button dev-switch" data-act="dev-quick" aria-labelledby="dev-work-label" aria-describedby="dev-work-scope" aria-checked="'+state.quickTimers+'">'
     +'<i aria-hidden="true"></i><span>'+(state.quickTimers?'켬':'끔')+'</span></button></div>'
+    +'<div class="dev-control"><div><strong id="dev-perf-label">버벅임 측정기</strong><small id="dev-perf-sum">'+perfSummary()+'</small></div>'
+    +'<div class="dev-att-buttons"><button type="button" role="switch" class="register-button dev-switch" data-act="dev-perf" aria-labelledby="dev-perf-label" aria-checked="'+Boolean(perf.on)+'">'
+    +'<i aria-hidden="true"></i><span>'+(perf.on?'켬':'끔')+'</span></button>'
+    +'<button type="button" class="register-button" data-act="dev-perf-copy">결과 복사</button>'
+    +'<button type="button" class="register-button" data-act="dev-perf-clear">기록 지우기</button></div>'
+    +'<textarea class="perf-report" id="perf-report" readonly hidden aria-label="측정 결과"></textarea></div>'
     +'<div class="dev-control"><div><strong>출석 시험</strong><small id="dev-att-status">'+devAttendanceStatusText()+'</small></div>'
     +'<div class="dev-att-buttons">'
     +'<button type="button" class="register-button" data-act="dev-att-next">하루 지나기</button>'
@@ -8758,8 +8778,7 @@ function closeAdvPopup(){guideFit?.disconnect();advBody()?.querySelector('.adv-p
 function confirmQuitAdventure(){
   if(!advRun||!advGame||advBody()?.querySelector('.adv-quit-confirm'))return;
   advGame.pause?.();
-  advPopup('<div class="adv-quit-confirm"><h3>포기할까요?</h3><i class="adv-pop-divider" aria-hidden="true"></i>'
-    +'<p class="adv-note">쓴 체력은 돌아오지 않아요.</p>'
+  advPopup('<div class="adv-quit-confirm"><h3>포기할까요?</h3>'
     +'<div class="adv-actions"><button type="button" class="register-button primary adv-start" data-act="adv-quit-no">계속하기</button>'
     +'<button type="button" class="register-button adv-back" data-act="adv-quit-yes">포기하기</button></div></div>','포기 확인');
 }
@@ -9774,6 +9793,28 @@ document.addEventListener('click',function(e){
      }
      $('#code').value='';
      save(lastTick);updateDyn();break;}
+   case 'dev-perf':
+     if(PUBLIC||!b.closest('.dev-controls'))break;
+     setPerf(!perf.on);
+     b.setAttribute('aria-checked',String(perf.on));
+     b.querySelector('span').textContent=perf.on?'켬':'끔';
+     toast(perf.on?'측정을 시작했어요. 평소처럼 플레이해 주세요.':'측정을 멈췄어요. 기록은 남아 있어요.');
+     break;
+   case 'dev-perf-copy':{
+     if(PUBLIC||!b.closest('.dev-controls'))break;
+     const text=perfReport(),box=$('#perf-report');
+     if(box){box.hidden=false;box.value=text;box.scrollTop=0;}
+     navigator.clipboard?.writeText(text).then(()=>toast('측정 결과를 복사했어요. 대화창에 붙여 넣어 주세요.'),
+       ()=>{if(box){box.focus();box.select();}toast('아래 칸의 글을 길게 눌러 복사해 주세요.');})
+       ??(box&&(box.focus(),box.select()));
+     break;}
+   case 'dev-perf-clear':
+     if(PUBLIC||!b.closest('.dev-controls'))break;
+     perfReset();
+     if($('#dev-perf-sum'))$('#dev-perf-sum').textContent=perfSummary();
+     if($('#perf-report'))$('#perf-report').hidden=true;
+     toast('측정 기록을 지웠어요.');
+     break;
    case 'dev-keeper-exp':
    case 'dev-keeper-hp':{
      if(PUBLIC||!ownsSession||!b.closest('.dev-controls'))break;
@@ -10504,6 +10545,106 @@ function syncDeviceGate(){
 }
 syncDeviceGate();
 window.addEventListener('resize',syncDeviceGate);
+/* DEV_ONLY_START */
+// 버벅임 측정기(개발판). 켜 두면 화면을 그리는 간격을 매번 재서, 50ms(세 장면 이상 놓침)를 넘으면 ‘멈칫’으로 센다.
+// 그때 보던 화면과, 그 사이에 돈 게임 함수(tick·render 등)의 시간을 함께 남긴다. 함수 시간으로 잡히지 않는 몫은 브라우저가 화면을 다시 그린 시간이다.
+// 기록은 이 기기에만 따로 둔다(게임 저장과 백업에는 넣지 않음). 켜 둔 채 앱을 닫아도 다음에 열 때 이어서 잰다.
+const PERF_KEY='moonlight-inn-perf',PERF_HITCH=50,PERF_FNS=['tick','advance','render','updateDyn','applySky','updateSkyClock','gust','placeCamera','updateSites','setInnArt','openModal','drawGuestWalks','syncMerchantWorld','stepOpening','paintOpening'];
+function perfBlank(on){return {on,since:Date.now(),ms:0,frames:0,buckets:[0,0,0,0],scenes:{},fns:{},worst:[]};}
+let perf=(()=>{try{const p=JSON.parse(localStorage.getItem(PERF_KEY));if(p&&p.scenes&&Array.isArray(p.worst))return p;}catch{}return perfBlank(false);})();
+let perfLast=0,perfFrameFns={},perfRaf=0,perfSaved=0,perfShown=0,perfWin={t:0,frames:0,hitches:0};
+function perfSave(){try{localStorage.setItem(PERF_KEY,JSON.stringify(perf));}catch{}perfSaved=Date.now();}
+function perfScene(){
+  if(!$('#loading').hidden)return '로딩';
+  if(rotateHeld)return '세로 멈춤';
+  if(advRun)return '미니게임:'+(MINIGAMES.find(m=>m.id===advRun.gameId)?.name||advRun.gameId)+(advBody()?.querySelector('.adv-pop-back')?'(멈춤 창)':'');
+  if(openingGuest)return '장면:'+((GUESTS.find(g=>g.id===openingGuest)||{}).name||openingGuest);
+  const l=$('#layer');
+  if(l&&!l.hidden){
+    const id=l.querySelector('[aria-labelledby]')?.getAttribute('aria-labelledby');
+    const title=(id&&document.getElementById(id)?.textContent)||l.querySelector('h2,h3')?.textContent||'';
+    return '창:'+title.replace(/\s+/g,' ').trim().slice(0,14);
+  }
+  return '탭:'+({inn:'여관',bag:'가방',guide:'도감',relic:'유물',shop:'상점'}[tab]||tab);
+}
+function perfFrame(now){
+  perfRaf=requestAnimationFrame(perfFrame);
+  const gap=perfLast?now-perfLast:0;perfLast=now;
+  const fns=perfFrameFns;perfFrameFns={};
+  if(!gap||gap>10000||document.hidden)return;
+  const scene=perfScene(),sc=perf.scenes[scene]||(perf.scenes[scene]={ms:0,frames:0,hitches:0,worst:0});
+  perf.ms+=gap;perf.frames++;sc.ms+=gap;sc.frames++;
+  perfWin.t+=gap;perfWin.frames++;
+  if(gap>PERF_HITCH){
+    perfWin.hitches++;sc.hitches++;sc.worst=Math.max(sc.worst,Math.round(gap));
+    perf.buckets[gap<100?0:gap<250?1:gap<500?2:3]++;
+    const top=Object.entries(fns).filter(f=>f[1]>=1).sort((a,b)=>b[1]-a[1]).slice(0,3).map(([n,ms])=>n+' '+Math.round(ms)+'ms').join(', ');
+    perf.worst.push({at:Date.now(),gap:Math.round(gap),scene,fns:top});
+    perf.worst.sort((a,b)=>b.gap-a.gap);perf.worst.length=Math.min(perf.worst.length,15);
+  }
+  if(perfWin.t>=500){
+    const badge=$('#perf-badge'),fps=Math.round(perfWin.frames*1000/perfWin.t),total=perf.buckets.reduce((a,b)=>a+b,0);
+    badge.textContent=fps+'fps · 멈칫 '+total+(perfWin.hitches?' (+'+perfWin.hitches+')':'');
+    badge.classList.toggle('bad',fps<45||perfWin.hitches>0);
+    perfWin={t:0,frames:0,hitches:0};
+  }
+  if(Date.now()-perfSaved>10000)perfSave();
+}
+function perfWrap(name,fn){
+  return function(...args){
+    if(!perf.on)return fn.apply(this,args);
+    const t=performance.now();
+    try{return fn.apply(this,args);}
+    finally{
+      const d=performance.now()-t,f=perf.fns[name]||(perf.fns[name]={n:0,ms:0,max:0});
+      f.n++;f.ms+=d;if(d>f.max)f.max=d;
+      perfFrameFns[name]=(perfFrameFns[name]||0)+d;
+    }
+  };
+}
+// 함수 이름을 감싼 함수로 바꾼다(호출할 때 이름을 다시 찾으므로 이후 모든 호출이 재진다). 측정기가 꺼져 있으면 그냥 통과한다.
+if(!PUBLIC){
+  tick=perfWrap('tick',tick);advance=perfWrap('advance',advance);render=perfWrap('render',render);updateDyn=perfWrap('updateDyn',updateDyn);
+  applySky=perfWrap('applySky',applySky);updateSkyClock=perfWrap('updateSkyClock',updateSkyClock);gust=perfWrap('gust',gust);
+  placeCamera=perfWrap('placeCamera',placeCamera);updateSites=perfWrap('updateSites',updateSites);setInnArt=perfWrap('setInnArt',setInnArt);
+  openModal=perfWrap('openModal',openModal);drawGuestWalks=perfWrap('drawGuestWalks',drawGuestWalks);syncMerchantWorld=perfWrap('syncMerchantWorld',syncMerchantWorld);
+  stepOpening=perfWrap('stepOpening',stepOpening);paintOpening=perfWrap('paintOpening',paintOpening);
+}
+function setPerf(on){
+  perf.on=on;
+  cancelAnimationFrame(perfRaf);perfLast=0;perfFrameFns={};perfWin={t:0,frames:0,hitches:0};
+  $('#perf-badge').hidden=!on;
+  if(on){$('#perf-badge').textContent='측정 중';perfRaf=requestAnimationFrame(perfFrame);}
+  perfSave();
+}
+function perfReset(){const on=perf.on;perf=perfBlank(on);setPerf(on);}
+function perfTime(ms){const m=Math.floor(ms/60000),sec=Math.round(ms%60000/1000);return m?m+'분 '+sec+'초':sec+'초';}
+function perfSummary(){
+  if(!perf.frames)return perf.on?'측정 중 · 아직 기록 없음':'켜 두고 플레이하면 멈칫한 순간을 기록해요';
+  const hitches=perf.buckets.reduce((a,b)=>a+b,0);
+  return '측정 '+perfTime(perf.ms)+' · 평균 '+Math.round(perf.frames*1000/perf.ms)+'fps · 멈칫 '+hitches+'번';
+}
+function perfReport(){
+  const hitches=perf.buckets.reduce((a,b)=>a+b,0),clock=t=>new Date(t).toLocaleTimeString('ko-KR',{hour12:false});
+  const lines=['[모량여관 버벅임 측정] 개발판 v'+DEV_VERSION+' · '+new Date().toLocaleString('ko-KR',{hour12:false}),
+    '기기: 화면 '+innerWidth+'×'+innerHeight+' · 배율 '+devicePixelRatio+' · '+(touchDevice?'터치':'마우스')+' · 터치점 '+navigator.maxTouchPoints+' · '+(matchMedia('(display-mode: standalone)').matches?'홈 화면 앱':'브라우저'),
+    '  '+navigator.userAgent.replace(/\s+\(KHTML, like Gecko\)/,''),
+    '여관: '+(state?state.inn+'레벨 · 손님 '+state.discovered.length+'명 · 걷는 손님 '+(typeof guestWalks!=='undefined'?guestWalks.length:'?'):'시작 전')+' · 페이지 요소 '+document.getElementsByTagName('*').length+'개',
+    '측정: '+perfTime(perf.ms)+' · 장면 '+perf.frames.toLocaleString('ko-KR')+'번 · 평균 '+(perf.ms?Math.round(perf.frames*1000/perf.ms):0)+'fps (측정 시작 '+new Date(perf.since).toLocaleString('ko-KR',{hour12:false})+')',
+    '멈칫(50ms 넘음): '+hitches+'번 · 50~100ms '+perf.buckets[0]+' · 100~250ms '+perf.buckets[1]+' · 250~500ms '+perf.buckets[2]+' · 500ms 넘음 '+perf.buckets[3],
+    '화면별:'];
+  for(const [name,sc] of Object.entries(perf.scenes).sort((a,b)=>b[1].ms-a[1].ms))
+    lines.push('  '+name+' · '+perfTime(sc.ms)+' · '+Math.round(sc.frames*1000/sc.ms)+'fps · 멈칫 '+sc.hitches+'번'+(sc.hitches?' (최대 '+sc.worst+'ms)':''));
+  lines.push('게임 함수(횟수 · 합계 · 평균 · 최대):');
+  for(const [name,f] of Object.entries(perf.fns).sort((a,b)=>b[1].ms-a[1].ms))
+    lines.push('  '+name+' · '+f.n+'번 · '+Math.round(f.ms)+'ms · '+(f.ms/f.n).toFixed(2)+'ms · '+f.max.toFixed(1)+'ms');
+  lines.push('가장 긴 멈칫:');
+  perf.worst.forEach((w,i)=>lines.push('  '+(i+1)+') '+w.gap+'ms · '+w.scene+' · '+clock(w.at)+(w.fns?' · '+w.fns:' · 게임 함수 없음(화면 그리기)')));
+  return lines.join('\n');
+}
+document.addEventListener('visibilitychange',()=>{perfLast=0;if(document.hidden&&perf.on)perfSave();});
+if(!PUBLIC&&perf.on)setPerf(true);
+/* DEV_ONLY_END */
 // 로딩 화면. 처음 열 때 게임이 쓰는 그림·글꼴을 모두 받아 둔 뒤에 게임을 시작한다(끊김 없이).
 // 주소 뒤 지문(?h=)이 내용이 바뀔 때만 달라지므로, 이미 받은 파일은 기기에 남은 것을 그대로 쓴다(두 번째부터 빠르다).
 // 받지 못한 파일(연결 끊김 등)은 건너뛰고 게임을 연다. 배경음악은 재생하면서 받으므로 넣지 않는다.
