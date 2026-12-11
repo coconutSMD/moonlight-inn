@@ -848,7 +848,7 @@ def prepare_shop_ui(art, check_only):
     parts['costume-orb'] = orb.resize((round(orb.width * 440 / orb.height), 440), Image.Resampling.LANCZOS)
     doubles = {'card-wide': ('card-horizontal.png', (640, 212)), 'card-tall': ('card-vertical.png', (320, 432)),
                'ticket-stack': ('ticket-stack.png', (256, 256))}
-    for number, color in ((1, 'olive'), (2, 'fern'), (4, 'umber'), (6, 'navy'), (7, 'wine'), (8, 'plum')):
+    for number, color in ((1, 'olive'), (2, 'fern'), (3, 'teal'), (5, 'sand'), (6, 'navy'), (7, 'wine'), (8, 'plum')):
         doubles[f'slot-{color}'] = (f'slots/moryang_slot_0{number}_{color}.png', (256, 256))
     for name, (rel, size) in doubles.items():
         im = load(rel, size, solid=False)
