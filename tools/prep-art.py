@@ -17,6 +17,7 @@
 #        python -I tools/prep-art.py --dev-merchant-shop art   (강담의 보따리 상점 그림 갱신)
 #        python -I tools/prep-art.py --dev-items art  (가방·도감에서 함께 쓰는 아이템 그림 갱신)
 #        python -I tools/prep-art.py --dev-currency art  (금화·캐시 티켓 아이콘 갱신)
+#        python -I tools/prep-art.py --dev-loading art  (로딩 화면 일러스트 갱신)
 #        python -I tools/prep-art.py --dev-attendance art  (출석 아이콘·도장 갱신)
 #        python -I tools/prep-art.py --dev-keeper-hud art  (여관 주인 정보 패널·플레이어 서 있는 그림 갱신)
 #        python -I tools/prep-art.py --dev-minigames art  (플레이어 모험 미니게임 그림 갱신)
@@ -382,6 +383,32 @@ def prepare_item_icons(art, check_only):
                 sys.exit(f'{source}은 가운데가 투명한 64×64px 등급 테두리여야 해요')
             if not check_only:
                 save(border, Path('dev/img/items/borders') / f'{filename}.webp', exact=True)
+
+def prepare_loading_art(art, check_only):
+    """로딩 화면 일러스트. 픽셀 격자가 없는 회화풍 그림이라 부드럽게(LANCZOS) 다루고 손실 WebP로 가볍게 저장한다.
+    원본: art/ui/loading/loading.png(있으면 우선) 또는 loading.webp. 화면에는 자르지 않고 맞춰 줄여 보여 주고,
+    남는 위아래·양옆은 같은 그림을 흐리게 깐 작은 그림(loading-blur.webp)으로 채운다."""
+    folder = Path(art) / 'ui' / 'loading'
+    source = next((folder / n for n in ('loading.png', 'loading.webp') if (folder / n).exists()), None)
+    if not source:
+        sys.exit(f'{folder}/loading.png 또는 loading.webp가 필요해요')
+    with Image.open(source) as im:
+        im = im.convert('RGB')
+        w, h = im.size
+        print(f'{source.name}: {w}×{h}px, 비율 {w / h:.3f}')
+        if w < 1280 or h < 720:
+            sys.exit('로딩 그림은 1280×720px 이상이어야 해요')
+        if check_only:
+            return
+        if w > 1920:
+            im = im.resize((1920, round(h * 1920 / w)), Image.Resampling.LANCZOS)
+        out = Path('dev/img/loading')
+        out.mkdir(parents=True, exist_ok=True)
+        im.save(out / 'loading.webp', 'WEBP', quality=82, method=6)
+        blur = im.resize((96, round(96 * im.height / im.width)), Image.Resampling.LANCZOS).filter(ImageFilter.GaussianBlur(3))
+        blur.save(out / 'loading-blur.webp', 'WEBP', quality=70, method=6)
+        for f in ('loading.webp', 'loading-blur.webp'):
+            print(f'  dev/img/loading/{f}: {(out / f).stat().st_size // 1024}KB')
 
 def prepare_currency_icons(art, check_only):
     for name in ('oak-leaf-coin', 'inn-voucher'):
@@ -922,6 +949,9 @@ def main():
     art = args[0] if args else 'art'
     if '--dev-currency' in sys.argv:
         prepare_currency_icons(art, check_only)
+        return
+    if '--dev-loading' in sys.argv:
+        prepare_loading_art(art, check_only)
         return
     if '--dev-attendance' in sys.argv:
         prepare_attendance_art(art, check_only)

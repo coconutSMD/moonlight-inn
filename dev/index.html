@@ -13,9 +13,9 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
 <!-- The first screen uses these three fonts; start them with the page instead of after the styles. -->
-<link rel="preload" href="fonts/Paperlogy-4Regular.woff2?h=5895c994" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="fonts/Paperlogy-5Medium.woff2?h=0c262507" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="fonts/heading.woff2?h=a75a6e11" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/Paperlogy-4Regular.woff2?h=82aba175" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/Paperlogy-5Medium.woff2?h=201a2718" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/heading.woff2?h=fd759769" as="font" type="font/woff2" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Jua&display=swap" rel="stylesheet">
@@ -111,11 +111,11 @@ textarea{
 #world .grass{background-position:0 0}
 #world .grass.gust{animation:gust 2.4s steps(24,jump-none) 1}
 @keyframes gust{from{background-position-y:0}to{background-position-y:var(--gend)}}
-@font-face{font-family:SignHeading;src:url(fonts/heading.woff2?h=a75a6e11) format('woff2');font-display:swap}
-@font-face{font-family:SignCountdown;src:url(fonts/countdown.woff2?h=f70bea87) format('woff2');font-display:swap}
-@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-3Light.woff2?h=4ca1352b) format('woff2');font-weight:300;font-display:swap}
-@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-4Regular.woff2?h=5895c994) format('woff2');font-weight:400;font-display:swap}
-@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-5Medium.woff2?h=0c262507) format('woff2');font-weight:500;font-display:swap}
+@font-face{font-family:SignHeading;src:url(fonts/heading.woff2?h=fd759769) format('woff2');font-display:swap}
+@font-face{font-family:SignCountdown;src:url(fonts/countdown.woff2?h=68a6e728) format('woff2');font-display:swap}
+@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-3Light.woff2?h=67b3023d) format('woff2');font-weight:300;font-display:swap}
+@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-4Regular.woff2?h=82aba175) format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-5Medium.woff2?h=201a2718) format('woff2');font-weight:500;font-display:swap}
 .build-sign{
   position:absolute;left:618px;top:607px;transform:translate(-50%,-100%);width:9.5em;aspect-ratio:264/167;
   background:url(img/build-sign.webp?h=6266943f) center/contain no-repeat;image-rendering:pixelated;pointer-events:none;
@@ -502,6 +502,19 @@ ul.plain li::before{content:"·";color:var(--lantern);margin-right:7px}
 /* 기기 안내: 휴대폰은 게임을 열지 않고, 패드는 가로 화면만 쓴다(세로일 때는 시간이 멈춘다). */
 #device-gate{position:fixed;inset:0;z-index:100;display:grid;place-items:center;padding:24px;background:radial-gradient(ellipse at 50% 30%,#2b3452,#0b0f1d 80%)}
 #device-gate.rotate{background:rgba(5,8,18,.86)}
+/* 로딩 화면: 일러스트는 자르지 않고 화면에 맞춰 줄이고, 남는 곳은 같은 그림을 흐리게 깐다. 게임 그림을 모두 받으면 사라진다. */
+#loading{position:fixed;inset:0;z-index:90;overflow:hidden;background:#1d140d url(img/loading/loading-blur.webp?h=3d4547ca) center/cover;transition:opacity .45s}
+#loading::before{content:"";position:absolute;inset:0;background:#0006}
+#loading.done{opacity:0;pointer-events:none}
+#loading[hidden]{display:none}
+.loading-art{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;-webkit-user-drag:none;user-select:none}
+.loading-box{position:absolute;left:50%;bottom:max(4.5vh,14px);translate:-50% 0;width:min(60vw,520px);text-align:center}
+.loading-text{display:block;margin-bottom:7px;font:400 clamp(15px,2.2vw,21px)/1.2 var(--display);color:#fff4d6;
+  text-shadow:0 2px 0 #3b2412,2px 0 0 #3b2412,-2px 0 0 #3b2412,0 -2px 0 #3b2412,0 3px 6px #000c}
+.loading-bar{position:relative;height:clamp(14px,1.8vw,20px);padding:3px;background:#2b1a0e;border:3px solid #6e4524;
+  box-shadow:0 0 0 2px #2b1a0e,0 4px 10px #000a,inset 0 2px 0 #0008}
+.loading-fill{height:100%;transform-origin:left center;transform:scaleX(var(--p,0));
+  background:linear-gradient(#ffe08a 0 30%,#f2b33d 30% 75%,#c97a1f 75%);box-shadow:inset 0 -2px 0 #9b5a14}
 #device-gate[hidden]{display:none}
 .gate-card{width:min(100%,340px);box-sizing:border-box;padding:24px 22px 26px;text-align:center;background:#f4e6ca url(img/guestbook/paper.webp?h=b3a7c065) center/300px;color:#3b2a1c;
   border:2px solid #805737;box-shadow:0 6px 18px #000a;font:400 15px/1.6 Paperlogy,sans-serif;word-break:break-all}
@@ -2614,6 +2627,10 @@ body.in-guest-debut .board-site::before,body.in-guest-debut .board-site::after{a
 </style>
 </head>
 <body>
+<div id="loading" role="progressbar" aria-label="게임 불러오는 중" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+  <img class="loading-art" src="img/loading/loading.webp?h=966df614" alt="모량여관" draggable="false">
+  <div class="loading-box"><span class="loading-text">불러오는 중 <b>0</b>%</span><div class="loading-bar"><div class="loading-fill"></div></div></div>
+</div>
 <span id="unread-description" hidden>새 소식</span>
 <div id="world"></div>
 <div id="app">
@@ -2693,7 +2710,7 @@ const EDITION='dev';
 const PUBLIC=EDITION==='public';
 // 공개판은 개업이 1.0이고 올릴 때마다 1.1, 1.2…로 오른다. 개발판은 공개판을 올릴 때마다 1.0으로 돌아가
 // 그 공개판과 같은 게임에서 다시 시작하고, 다음 공개판에는 개발판 1.0부터 마지막 버전까지의 내용이 들어간다.
-const PUBLIC_VERSION='1.4.2',DEV_VERSION='1.7';
+const PUBLIC_VERSION='1.4.2',DEV_VERSION='1.9';
 // 개업 이후의 저장만 공개판에서 이어 한다. 올리면 공개판 진행 기록이 한 번 모두 새로 시작된다.
 const SAVE_SEASON=1;
 const RES=['gold','food','wood','herb','ore'];
@@ -2964,6 +2981,10 @@ function recipeBookChoices(s,book){
 // 업데이트 뉴스는 최신 기사가 맨 위.
 /* DEV_ONLY_START */
 const DEV_NEWS=[
+  {v:'1.9',id:'dev-p1.4.2-v1.9',date:'2026.12.11',time:'03:45',sections:[
+    {title:'로딩 화면',notes:['게임을 열면 로딩 일러스트와 진행 막대가 나옵니다.','게임 그림을 모두 받은 뒤에 시작해서 플레이 중 그림이 늦게 뜨지 않습니다.','두 번째부터는 받아 둔 그림을 써서 빨리 끝납니다.']}]},
+  {v:'1.8',id:'dev-p1.4.2-v1.8',date:'2026.12.11',time:'03:38',sections:[
+    {title:'카드 짝 맞추기 조정',notes:['기회는 모든 등급에서 3번입니다.','외우는 시간이 일반 5초부터 고급 3초까지 줄어듭니다.']}]},
   {v:'1.7',id:'dev-p1.4.2-v1.7',date:'2026.12.11',time:'03:12',sections:[
     {title:'모험 개선',notes:['모험에 성공하면 재료를 반드시 하나 이상 받습니다.','포기 버튼을 누르면 한 번 더 묻습니다. 묻는 동안 놀이가 멈추고 카드는 가려집니다.','미니게임 도중 앱이 다시 열리면 그 판에 쓴 체력을 돌려받습니다.']},
     {title:'더 가볍게',notes:['하늘 그림을 지금 시간대부터 차례로 받고, 아직 열리지 않은 시설 그림은 나중에 받습니다.']}]},
@@ -3869,10 +3890,10 @@ const MINIGAMES=[
   // 카드 짝 맞추기: 한 판. 카드를 showSec초 동안 모두 보여 준 뒤 덮고, seconds초 안에 판 위의 짝 중 goal쌍을 맞추면 성공.
   //   cols×rows 카드(모두 짝), lives 틀릴 수 있는 횟수. 그림은 손님 얼굴과 아이템 아이콘.
   {id:'cards',name:'카드 짝 맞추기',levels:{
-    일반:{cols:4,rows:3,goal:3,lives:4,showSec:8,seconds:60},
-    희귀:{cols:4,rows:4,goal:4,lives:3,showSec:7,seconds:50},
-    레어:{cols:5,rows:4,goal:5,lives:2,showSec:6,seconds:45},
-    고급:{cols:6,rows:4,goal:6,lives:2,showSec:5,seconds:40}
+    일반:{cols:4,rows:3,goal:3,lives:3,showSec:5,seconds:60},
+    희귀:{cols:4,rows:4,goal:4,lives:3,showSec:4,seconds:50},
+    레어:{cols:5,rows:4,goal:5,lives:3,showSec:3.5,seconds:45},
+    고급:{cols:6,rows:4,goal:6,lives:3,showSec:3,seconds:40}
   }}
 ];
 // 카드 짝 맞추기의 판. faces에서 필요한 짝 수만큼 골라 두 장씩 섞어 돌려준다(그림이 모자라면 null).
@@ -5940,7 +5961,7 @@ const WORLD={"phases":{"dawn":{"bg":"img/sky/dawn/bg.webp?h=bd87ecd8","top":"#10
 // ===== ASSET HASH START =====
 // tools/prep-assets.py 가 만든 값. 손으로 고치지 말고 도구를 다시 돌린다.
 const ASSET_HASH={"img/items/bat-wing.webp":"ee4920fd","img/items/bone.webp":"229e396b","img/items/borders/border-hero.webp":"3420e809","img/items/borders/border-high.webp":"4a7086e0","img/items/borders/border-legend.webp":"a8837052","img/items/borders/border-legendary.webp":"ea04d188","img/items/borders/border-rare.webp":"b83136f1","img/items/borders/border-uncommon.webp":"2fc9b550","img/items/borders/border-unique.webp":"4ed4fb85","img/items/broken-arrow.webp":"c4513f2e","img/items/gravel.webp":"be6cafaa","img/items/leaf.webp":"2dc55012","img/items/leather.webp":"83e3d5c2","img/items/pebble.webp":"bb421cfb","img/items/rope.webp":"d5efab0c","img/items/slime-jelly.webp":"b143caac","img/items/spider-silk.webp":"05276df5","img/items/twig.webp":"90b243ce","img/items/wild-mushroom.webp":"adb7aefd","img/items/wolf-tooth.webp":"ab453918","img/items/worn-glove.webp":"1db7593b","img/guestbook/catalog/anonymous-guest.webp":"5697e2fe","img/guestbook/catalog/bag.webp":"5ce37547","img/guestbook/catalog/chest.webp":"82af622d","img/guestbook/catalog/mushroom-soup.webp":"9d455d96","img/guestbook/catalog/oakleaf-potion.webp":"5baa3213","img/guestbook/catalog/wooden-cookbook.webp":"bd7a9b3b","img/tutorial/bag-items.webp":"c3bcd972","img/tutorial/bathing.webp":"cdc91759","img/tutorial/guest-cards.webp":"0db8839f","img/tutorial/item-sale.webp":"d454b4b7","img/tutorial/merchant-level.webp":"3f2b55f7","img/tutorial/merchant-loot.webp":"37206ff0","img/tutorial/merchant-shelf.webp":"fdba49d0","img/tutorial/merchant-visit.webp":"119f0df1","img/tutorial/return-gift.webp":"7e9337f1","img/tutorial/spring-hours.webp":"d473d2b6","img/tutorial/walking.webp":"78d61a86","img/restaurant/order-tickets/chill.webp":"48a30df4","img/restaurant/order-tickets/coin.webp":"ba502254","img/restaurant/order-tickets/cookbook.webp":"cf108762","img/restaurant/order-tickets/crate.webp":"3e7a6121","img/restaurant/order-tickets/flip.webp":"afcb85ec","img/restaurant/order-tickets/frame.webp":"18f30c34","img/restaurant/order-tickets/header.webp":"9d32e7ee","img/restaurant/order-tickets/lock.webp":"1ac7faff","img/restaurant/order-tickets/mushroom-pudding.webp":"8dca65e5","img/restaurant/order-tickets/panel-wood.webp":"67f85474","img/restaurant/order-tickets/restaurant-lv1.webp":"def92d42","img/restaurant/order-tickets/restaurant-lv2-preview.webp":"98a3a91c","img/restaurant/order-tickets/shelf-frame.webp":"815c8ce7","img/restaurant/order-tickets/shelf-plate.webp":"b5f3e466","img/restaurant/order-tickets/shelf-wood.webp":"819897cb","img/restaurant/order-tickets/slime-pudding.webp":"bc7a50eb","img/restaurant/order-tickets/stir.webp":"98c30fe7","img/restaurant/order-tickets/upgrade.webp":"297a80b2","audio/inn-theme-2.mp3":"de4b79db","audio/inn-theme-3.mp3":"cd58d405","audio/inn-theme-4.mp3":"67d60e5f","audio/inn-theme-5.mp3":"94db9525","audio/inn-theme.mp3":"4001084b"};
-const BUILD='a489889923ee';
+const BUILD='4fd34a64656c';
 // ===== ASSET HASH END =====
 // Every picture and font address carries a fingerprint of the file, so a changed file is fetched
 // at once and an unchanged one stays cached. Addresses written in this file are stamped by the tool;
@@ -10483,13 +10504,57 @@ function syncDeviceGate(){
 }
 syncDeviceGate();
 window.addEventListener('resize',syncDeviceGate);
+// 로딩 화면. 처음 열 때 게임이 쓰는 그림·글꼴을 모두 받아 둔 뒤에 게임을 시작한다(끊김 없이).
+// 주소 뒤 지문(?h=)이 내용이 바뀔 때만 달라지므로, 이미 받은 파일은 기기에 남은 것을 그대로 쓴다(두 번째부터 빠르다).
+// 받지 못한 파일(연결 끊김 등)은 건너뛰고 게임을 연다. 배경음악은 재생하면서 받으므로 넣지 않는다.
+let loadingDone=false;
+function loadingList(){
+  const urls=new Set();
+  for(const m of document.documentElement.innerHTML.matchAll(/(?:img|fonts)\/[\w\/.-]+\.(?:webp|png|jpe?g|gif|svg|woff2)\?h=[0-9a-f]+/g))urls.add(m[0]);
+  for(const path of Object.keys(ASSET_HASH))urls.add(asset(path));
+  return [...urls];
+}
+async function runLoading(){
+  const box=$('#loading');
+  if(PHONE_GATE){box.hidden=true;return;}
+  $('#app').inert=true;$('#world').inert=true;
+  const urls=loadingList(),total=urls.length+1;
+  let done=0,shown=-1;
+  const show=()=>{
+    const pct=Math.floor(done/total*100);
+    if(pct===shown)return;shown=pct;
+    box.style.setProperty('--p',(done/total).toFixed(3));
+    box.querySelector('b').textContent=pct;
+    box.setAttribute('aria-valuenow',pct);
+  };
+  const getOne=async url=>{
+    const stop=new AbortController(),timer=setTimeout(()=>stop.abort(),30000);
+    try{const r=await fetch(url,{cache:'force-cache',signal:stop.signal});if(r.ok)await r.blob();}catch{}
+    clearTimeout(timer);done++;show();
+  };
+  let next=0;
+  await Promise.all(Array.from({length:8},async()=>{while(next<urls.length)await getOne(urls[next++]);}));
+  // 글꼴과 지금 화면에 놓인 그림을 해독까지 마친 뒤 연다(최대 5초).
+  await Promise.race([Promise.all([
+    document.fonts?.ready,
+    ...[...document.images].filter(im=>im.getAttribute('src')&&im.decode).map(im=>im.decode().catch(()=>{}))
+  ]),new Promise(ok=>setTimeout(ok,5000))]);
+  done=total;show();
+  await new Promise(ok=>setTimeout(ok,250));
+  $('#app').inert=false;$('#world').inert=false;
+  box.classList.add('done');
+  setTimeout(()=>{box.hidden=true;},500);
+}
 function claimSession(){
-  if(PHONE_GATE)return;
+  if(PHONE_GATE||!loadingDone)return;
   // Tell the previous window to flush and release its lock before loading this game's save.
   try{localStorage.setItem(sessionKey,windowId);}catch{sharedStorage=false;}
   enterSession();
 }
-if(!document.hidden)claimSession();
+runLoading().catch(()=>{$('#loading').hidden=true;$('#app').inert=false;$('#world').inert=false;}).finally(()=>{
+  loadingDone=true;
+  if(!document.hidden)claimSession();
+});
 // ===== UI END =====
 })();
 </script>
