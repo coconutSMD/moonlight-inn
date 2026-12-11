@@ -782,7 +782,8 @@ button.back{width:100%;height:100%}
 .merchant-confirm-art{width:40px;height:40px;display:grid;place-items:center}
 .merchant-confirm-art img{width:100%;height:100%;object-fit:contain}
 .merchant-confirm-item .merchant-total{border:0;padding:0;font-size:17px}
-.merchant-confirm-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.merchant-confirm-actions{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.merchant-confirm-actions>button{width:100%;min-width:0;max-width:none;box-sizing:border-box}
 @media(orientation:landscape) and (max-height:440px){
   /* Keep Gangdam below the gold counter in the game header. */
   #layer.inn-dialog:has(.merchant-shop){padding-block:calc(env(safe-area-inset-top) + 48px) max(5px,env(safe-area-inset-bottom))}
@@ -1605,9 +1606,6 @@ body.page #view.reading{
 /* 포기 확인: 제목은 가운데 크게, 버튼은 그 아래 좌우로. */
 .adv-quit-confirm{width:100%;display:grid;justify-items:center;gap:calc(var(--p)*10);padding:calc(var(--p)*4) 0 calc(var(--p)*2)}
 .adv-pop .adv-quit-confirm h3{justify-content:center;font-size:max(26px,calc(var(--p)*32))}
-/* 두 버튼은 늘 좌우로, 정확히 같은 너비(두 칸 격자). */
-.adv .adv-pop .adv-quit-confirm .adv-actions,.adv .adv-pop .adv-actions.adv-result-actions{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
-.adv .adv-pop .adv-quit-confirm .adv-actions button,.adv .adv-pop .adv-actions.adv-result-actions button{width:100%;min-width:0;max-width:none;box-sizing:border-box}
 /* 모험 실패: 제목만 가운데 크게. 다시하기·떠나기는 성공·실패 모두 같은 크기로 좌우에 둔다. */
 .adv-pop h3.adv-result-fail{justify-content:center;font-size:max(26px,calc(var(--p)*32))}
 .adv-pop-divider{width:min(100%,calc(var(--p)*204));height:calc(var(--p)*14);margin-top:calc(var(--p)*-4);background:url(img/adventure/pop-divider.webp?h=ed5798e7) center/100% 100%;image-rendering:pixelated}
@@ -2645,6 +2643,18 @@ body.in-guest-debut .board-site::before,body.in-guest-debut .board-site::after{a
   margin:9px 0 0;padding:8px 10px;border:1px solid #bda176;background:#fff4da;
   color:#503b29;font:15px/1.55 Paperlogy,sans-serif;word-break:keep-all;
 }
+/* 한 창 안에서 좌우로 놓인 버튼은 모두 같은 너비로 둔다(버튼 수만큼 같은 칸, 위아래로 쌓지 않음).
+   버튼이 하나뿐인 줄은 그대로 둔다. 시스템 창·모험 작은 창(출발 안내·설명서·포기 확인·결과)·식당 창·요리 완성·상인 구매 확인. */
+.system-actions:has(>:nth-child(2)),
+.adv .adv-actions:has(>:nth-child(2)),
+.mk .dialog-actions:has(>:nth-child(2)),
+.mk .cooking-result .result-actions:has(>:nth-child(2)){display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);grid-template-columns:none;align-items:start}
+.system-actions:has(>:nth-child(2))>button,
+.adv .adv-pop .adv-actions:has(>:nth-child(2))>button,
+.adv .adv-actions:has(>:nth-child(2))>button,
+.mk .dialog-actions:has(>:nth-child(2))>.btn,
+.mk .cooking-result .result-actions:has(>:nth-child(2)) .btn{width:100%;min-width:0;max-width:none;flex:none;box-sizing:border-box}
+.mk .cooking-result .result-actions:has(>:nth-child(2)){width:100%}
 </style>
 </head>
 <body>
@@ -2732,7 +2742,7 @@ const EDITION='dev';
 const PUBLIC=EDITION==='public';
 // 공개판은 개업이 1.0이고 올릴 때마다 1.1, 1.2…로 오른다. 개발판은 공개판을 올릴 때마다 1.0으로 돌아가
 // 그 공개판과 같은 게임에서 다시 시작하고, 다음 공개판에는 개발판 1.0부터 마지막 버전까지의 내용이 들어간다.
-const PUBLIC_VERSION='1.4.3',DEV_VERSION='1.5';
+const PUBLIC_VERSION='1.4.3',DEV_VERSION='1.6';
 // 개업 이후의 저장만 공개판에서 이어 한다. 올리면 공개판 진행 기록이 한 번 모두 새로 시작된다.
 const SAVE_SEASON=1;
 const RES=['gold','food','wood','herb','ore'];
@@ -3003,6 +3013,8 @@ function recipeBookChoices(s,book){
 // 업데이트 뉴스는 최신 기사가 맨 위.
 /* DEV_ONLY_START */
 const DEV_NEWS=[
+  {v:'1.6',id:'dev-p1.4.3-v1.6',date:'2026.12.11',time:'13:52',sections:[
+    {title:'디자인 개선',notes:['한 창 안에 나란히 놓인 버튼을 모두 같은 크기로 맞췄습니다.']}]},
   {v:'1.5',id:'dev-p1.4.3-v1.5',date:'2026.12.11',time:'13:44',sections:[
     {title:'디자인 개선',notes:['모험 결과 창의 다시하기·떠나기 버튼을 같은 크기로 나란히 놓았습니다.','카드 짝 맞추기에서 손님 그림이 잘리지 않습니다.']}]},
   {v:'1.4',id:'dev-p1.4.3-v1.4',date:'2026.12.11',time:'13:41',sections:[
@@ -6009,7 +6021,7 @@ const WORLD={"phases":{"dawn":{"bg":"img/sky/dawn/bg.webp?h=bd87ecd8","top":"#10
 // ===== ASSET HASH START =====
 // tools/prep-assets.py 가 만든 값. 손으로 고치지 말고 도구를 다시 돌린다.
 const ASSET_HASH={"img/items/bat-wing.webp":"ee4920fd","img/items/bone.webp":"229e396b","img/items/borders/border-hero.webp":"3420e809","img/items/borders/border-high.webp":"4a7086e0","img/items/borders/border-legend.webp":"a8837052","img/items/borders/border-legendary.webp":"ea04d188","img/items/borders/border-rare.webp":"b83136f1","img/items/borders/border-uncommon.webp":"2fc9b550","img/items/borders/border-unique.webp":"4ed4fb85","img/items/broken-arrow.webp":"c4513f2e","img/items/gravel.webp":"be6cafaa","img/items/leaf.webp":"2dc55012","img/items/leather.webp":"83e3d5c2","img/items/pebble.webp":"bb421cfb","img/items/rope.webp":"d5efab0c","img/items/slime-jelly.webp":"b143caac","img/items/spider-silk.webp":"05276df5","img/items/twig.webp":"90b243ce","img/items/wild-mushroom.webp":"adb7aefd","img/items/wolf-tooth.webp":"ab453918","img/items/worn-glove.webp":"1db7593b","img/guestbook/catalog/anonymous-guest.webp":"5697e2fe","img/guestbook/catalog/bag.webp":"5ce37547","img/guestbook/catalog/chest.webp":"82af622d","img/guestbook/catalog/mushroom-soup.webp":"9d455d96","img/guestbook/catalog/oakleaf-potion.webp":"5baa3213","img/guestbook/catalog/wooden-cookbook.webp":"bd7a9b3b","img/tutorial/bag-items.webp":"c3bcd972","img/tutorial/bathing.webp":"cdc91759","img/tutorial/guest-cards.webp":"0db8839f","img/tutorial/item-sale.webp":"d454b4b7","img/tutorial/merchant-level.webp":"3f2b55f7","img/tutorial/merchant-loot.webp":"37206ff0","img/tutorial/merchant-shelf.webp":"fdba49d0","img/tutorial/merchant-visit.webp":"119f0df1","img/tutorial/return-gift.webp":"7e9337f1","img/tutorial/spring-hours.webp":"d473d2b6","img/tutorial/walking.webp":"78d61a86","img/restaurant/order-tickets/chill.webp":"48a30df4","img/restaurant/order-tickets/coin.webp":"ba502254","img/restaurant/order-tickets/cookbook.webp":"cf108762","img/restaurant/order-tickets/crate.webp":"3e7a6121","img/restaurant/order-tickets/flip.webp":"afcb85ec","img/restaurant/order-tickets/frame.webp":"18f30c34","img/restaurant/order-tickets/header.webp":"9d32e7ee","img/restaurant/order-tickets/lock.webp":"1ac7faff","img/restaurant/order-tickets/mushroom-pudding.webp":"8dca65e5","img/restaurant/order-tickets/panel-wood.webp":"67f85474","img/restaurant/order-tickets/restaurant-lv1.webp":"def92d42","img/restaurant/order-tickets/restaurant-lv2-preview.webp":"98a3a91c","img/restaurant/order-tickets/shelf-frame.webp":"815c8ce7","img/restaurant/order-tickets/shelf-plate.webp":"b5f3e466","img/restaurant/order-tickets/shelf-wood.webp":"819897cb","img/restaurant/order-tickets/slime-pudding.webp":"bc7a50eb","img/restaurant/order-tickets/stir.webp":"98c30fe7","img/restaurant/order-tickets/upgrade.webp":"297a80b2","audio/inn-theme-2.mp3":"de4b79db","audio/inn-theme-3.mp3":"cd58d405","audio/inn-theme-4.mp3":"67d60e5f","audio/inn-theme-5.mp3":"94db9525","audio/inn-theme.mp3":"4001084b"};
-const BUILD='af0def9d3a39';
+const BUILD='82c3fb45f3aa';
 // ===== ASSET HASH END =====
 // Every picture and font address carries a fingerprint of the file, so a changed file is fetched
 // at once and an unchanged one stays cached. Addresses written in this file are stamped by the tool;

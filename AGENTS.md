@@ -16,6 +16,7 @@
 - 저장 키 `moonlight-inn-v1`과 저장 구조(`state.v === 1`)를 바꾸지 않는다. 새 저장 필드는 `normalize()`에서 기본값을 채운다. `SAVE_SEASON`을 올리면 공개판 기록이 모두 처음부터 시작되므로 사용자 허락 없이 바꾸지 않는다.
 - `// ===== LOGIC START =====` ~ `LOGIC END` 구역에는 `document`, `window`를 쓰지 않는다(Node에서 시험함).
 - 화면 문구는 짧은 한국어. 버튼 높이 44px 이상, 가로 스크롤 금지, `alert/confirm/prompt` 금지(모달은 `openModal`).
+- 한 창 안에서 좌우로 놓인 버튼은 모두 같은 너비로 늘 나란히 둔다(위아래로 쌓지 않음). 공통 규칙은 `dev/index.html`의 `</style>` 바로 앞.
 - 게임에 부가 안내를 넣고 싶을 때는 문구와 표시 위치를 사용자와 먼저 정한다.
 - `dev/img/`, `dev/fonts/`, `dev/version.json`과 `dev/index.html`의 `WORLD DATA`·`ASSET HASH` 구역, 주소 뒤의 `?h=` 지문은 손으로 고치지 않는다. 그림이나 `dev/index.html`을 바꾼 뒤에는 `python tools/prep-assets.py`(`-I` 없이, fontTools 필요)로 글꼴·지문·새 버전 표시를 다시 만든다. 원본 글꼴은 `art/fonts/`. 그림 원본은 `art/`에 두고 `python -I tools/prep-art.py --dev-… art` 로 만든다. 옵션 없는 `prep-art.py art`는 옛 공개판 풍경용이라 루트를 덮어쓰니 쓰지 않는다.
 - 사용자가 준 그림 재료에서는 **그림·이미지·애니메이션만** 쓴다. 재료 안 JSON의 시간·속도·경로·전환 방식 같은 시스템 값은 따르지 않고 사용자와 대화로 정한다.
