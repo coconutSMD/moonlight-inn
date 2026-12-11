@@ -17,6 +17,14 @@ if (process.argv[2] === '--check') {
     try { new Function(src[1]); console.log(file + ' 문법 OK'); }
     catch (e) { console.error(file + ' 문법 오류:', e.message); failed = true; }
   }
+  // 그림 보관함(서비스 워커)도 문법을 확인한다.
+  for (const file of ['sw.js', path.join('dev', 'sw.js')]) {
+    const full = path.join(__dirname, '..', file);
+    // 공개판 sw.js는 그림 보관함이 들어간 공개판부터 있다.
+    if (!fs.existsSync(full)) { if (file === 'sw.js') continue; console.error(file + ': 파일이 없어요'); failed = true; continue; }
+    try { new Function(fs.readFileSync(full, 'utf8')); console.log(file + ' 문법 OK'); }
+    catch (e) { console.error(file + ' 문법 오류:', e.message); failed = true; }
+  }
   process.exit(failed ? 1 : 0);
 }
 
