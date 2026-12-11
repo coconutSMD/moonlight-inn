@@ -24,7 +24,7 @@
 #        python -I tools/prep-art.py --dev-adventure-ui art  (모험 창 액자·양피지·체력·등급·시작 버튼 갱신)
 #        python -I tools/prep-art.py --dev-minigame-ui art  (미니게임 중 라운드·기회·시간·포기·안내판 그림 갱신)
 #        python -I tools/prep-art.py --dev-away-log art  (자리를 비운 동안 창 액자·양피지·판·버튼·아이콘 갱신)
-#        python -I tools/prep-art.py --dev-minigame-guide art  (미니게임 첫 플레이 설명서 사진 갱신)
+#        python -I tools/prep-art.py --dev-minigame-guide art  (미니게임 첫 플레이 설명서 사진 갱신: 숲길 청소·카드 짝 맞추기)
 #        python -I tools/prep-art.py --dev-adventure-popup art  (모험 작은 창 액자·버튼·보상 줄·구분선·아이콘 갱신)
 #        python -I tools/prep-art.py --dev-cards-ui art  (카드 짝 맞추기 카드 앞면 틀·뒷면·짝 배너 갱신)
 # 그림을 만든 뒤에는 python tools/prep-assets.py 로 주소 지문과 새 버전 표시를 다시 붙인다.
@@ -656,22 +656,26 @@ def prepare_away_log(art, check_only):
         save(half(im), Path('dev/img/away') / f'{name}.webp', exact=True)
 
 def prepare_minigame_guide(art, check_only):
-    """미니게임 첫 플레이 설명서 사진. art/minigames/sweep/guide/ 의 실제 플레이 캡처(2배 화면, 16:10 근처)를
-    가로 864px로 줄여 dev/img/minigames/sweep/guide-1~3.webp 로 만든다. 캡처라 2배 픽셀 검사는 하지 않는다."""
-    base = Path(art) / 'minigames' / 'sweep' / 'guide'
-    files = ['1-stop.png', '2-chance.png', '3-rounds-ladybug.png']
-    shots = []
-    for name in files:
-        with Image.open(base / name) as original:
-            im = original.convert('RGB')
-        if im.width < 864:
-            sys.exit(f'{base / name}은 가로 864px 이상이어야 해요')
-        shots.append(im)
-    if check_only:
-        return
-    for i, im in enumerate(shots, 1):
-        out = im.resize((864, round(im.height * 864 / im.width)), Image.LANCZOS)
-        save(out, Path('dev/img/minigames/sweep') / f'guide-{i}.webp', lossless=False)
+    """미니게임 첫 플레이 설명서 사진. art/minigames/<게임>/guide/ 의 실제 플레이 캡처(2배 화면, 3:2 근처)를
+    864×579(설명서 사진 칸 비율)로 줄여 dev/img/minigames/<게임>/guide-1~3.webp 로 만든다. 캡처라 2배 픽셀 검사는 하지 않는다.
+    카드 짝 맞추기 캡처는 tools/capture-cards-guide.py 로 다시 찍을 수 있다."""
+    games = {
+        'sweep': ['1-stop.png', '2-chance.png', '3-rounds-ladybug.png'],
+        'cards': ['1-memorize.png', '2-match.png', '3-fail.png'],
+    }
+    for game, files in games.items():
+        base = Path(art) / 'minigames' / game / 'guide'
+        shots = []
+        for name in files:
+            with Image.open(base / name) as original:
+                im = original.convert('RGB')
+            if im.width < 864 or not 1.4 <= im.width / im.height <= 1.6:
+                sys.exit(f'{base / name}은 가로 864px 이상, 가로:세로 약 3:2인 캡처여야 해요')
+            shots.append(im)
+        if check_only:
+            continue
+        for i, im in enumerate(shots, 1):
+            save(im.resize((864, 579), Image.LANCZOS), Path('dev/img/minigames') / game / f'guide-{i}.webp', lossless=False)
 
 def prepare_adventure_popup(art, check_only):
     """모험 작은 창(출발 안내·성공·실패). art/ui/adventure-popup/ (2배 픽셀) → dev/img/adventure/pop-*.webp (절반).
