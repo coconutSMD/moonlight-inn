@@ -1515,7 +1515,10 @@ body.page #view.reading{
 .adv::before{content:'';position:absolute;inset:calc(var(--p)*6);box-shadow:0 9px 28px #110a07a0;pointer-events:none}
 .adv::after{content:'';position:absolute;inset:0;z-index:3;pointer-events:none;image-rendering:pixelated;
   border-style:solid;border-color:transparent;border-width:calc(var(--p)*36) calc(var(--p)*35) calc(var(--p)*35);
-  border-image:url(img/adventure/frame.webp?h=4b71f0a9) 36 35 35 stretch}
+  border-image:url(img/adventure/frame.webp?h=4b71f0a9) 36 35 35 stretch;
+  /* 아이패드: 미니게임 안에서 물건·카드가 움직이기 시작하면 위에 겹친 액자를 새 레이어로 다시 그리다 비워 버린다.
+     처음부터 따로 그려 두어 놀이 중에 다시 그리지 않게 한다. */
+  transform:translateZ(0);will-change:transform}
 .adv [hidden]{display:none!important}
 .adv-crest{position:absolute;z-index:4;left:50%;top:calc(var(--p)*-44);width:calc(var(--p)*340);height:calc(var(--p)*70);translate:-50% 0;
   background:url(img/adventure/frame-crest.webp?h=8493906d) 0 0/100% 100% no-repeat;image-rendering:pixelated;pointer-events:none}
@@ -1721,7 +1724,7 @@ body.page #view.reading{
   background:url(img/adventure/play-timer-gold.webp?h=1a7136e6) 0 0/100% 100% no-repeat;image-rendering:pixelated}
 .adv-timer.warn i{background-image:url(img/adventure/play-timer-warning.webp?h=10cde9af)}
 .adv-timer.danger i{background-image:url(img/adventure/play-timer-danger.webp?h=74026ec2)}
-.adv-field{position:relative;flex:1;min-height:200px;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+.adv-field{position:relative;isolation:isolate;flex:1;min-height:200px;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
 /* 걷는 숲길: 가로로 이어 붙는 낮·밤 그림. 여관 주인은 제자리에서 걷고 길이 왼쪽으로 흐른다(--scroll).
    밤 그림은 여관 풍경과 같은 어둠 비율(--moonlight)만큼 겹친다. */
 .adv-field.walk{image-rendering:pixelated;background:#5f7a35 url(img/minigames/sweep/forest-day.webp?h=98cfc415) var(--scroll,0px) 50%/auto 100% repeat-x}
@@ -2726,7 +2729,7 @@ const EDITION='dev';
 const PUBLIC=EDITION==='public';
 // 공개판은 개업이 1.0이고 올릴 때마다 1.1, 1.2…로 오른다. 개발판은 공개판을 올릴 때마다 1.0으로 돌아가
 // 그 공개판과 같은 게임에서 다시 시작하고, 다음 공개판에는 개발판 1.0부터 마지막 버전까지의 내용이 들어간다.
-const PUBLIC_VERSION='1.4.3',DEV_VERSION='1.2';
+const PUBLIC_VERSION='1.4.3',DEV_VERSION='1.3';
 // 개업 이후의 저장만 공개판에서 이어 한다. 올리면 공개판 진행 기록이 한 번 모두 새로 시작된다.
 const SAVE_SEASON=1;
 const RES=['gold','food','wood','herb','ore'];
@@ -2997,6 +3000,8 @@ function recipeBookChoices(s,book){
 // 업데이트 뉴스는 최신 기사가 맨 위.
 /* DEV_ONLY_START */
 const DEV_NEWS=[
+  {v:'1.3',id:'dev-p1.4.3-v1.3',date:'2026.12.11',time:'13:32',sections:[
+    {title:'버그 수정',notes:['아이패드에서 미니게임 중 화면을 누르면 모험 창 테두리가 사라지던 문제를 수정했습니다.']}]},
   {v:'1.2',id:'dev-p1.4.3-v1.2',date:'2026.12.11',time:'13:29',sections:[
     {title:'카드 짝 맞추기',notes:['카드 앞면·뒷면과 짝 수 배너를 새 그림으로 바꿨습니다.']}]},
   {v:'1.1',id:'dev-p1.4.3-v1.1',date:'2026.12.11',time:'13:20',sections:[
@@ -5997,7 +6002,7 @@ const WORLD={"phases":{"dawn":{"bg":"img/sky/dawn/bg.webp?h=bd87ecd8","top":"#10
 // ===== ASSET HASH START =====
 // tools/prep-assets.py 가 만든 값. 손으로 고치지 말고 도구를 다시 돌린다.
 const ASSET_HASH={"img/items/bat-wing.webp":"ee4920fd","img/items/bone.webp":"229e396b","img/items/borders/border-hero.webp":"3420e809","img/items/borders/border-high.webp":"4a7086e0","img/items/borders/border-legend.webp":"a8837052","img/items/borders/border-legendary.webp":"ea04d188","img/items/borders/border-rare.webp":"b83136f1","img/items/borders/border-uncommon.webp":"2fc9b550","img/items/borders/border-unique.webp":"4ed4fb85","img/items/broken-arrow.webp":"c4513f2e","img/items/gravel.webp":"be6cafaa","img/items/leaf.webp":"2dc55012","img/items/leather.webp":"83e3d5c2","img/items/pebble.webp":"bb421cfb","img/items/rope.webp":"d5efab0c","img/items/slime-jelly.webp":"b143caac","img/items/spider-silk.webp":"05276df5","img/items/twig.webp":"90b243ce","img/items/wild-mushroom.webp":"adb7aefd","img/items/wolf-tooth.webp":"ab453918","img/items/worn-glove.webp":"1db7593b","img/guestbook/catalog/anonymous-guest.webp":"5697e2fe","img/guestbook/catalog/bag.webp":"5ce37547","img/guestbook/catalog/chest.webp":"82af622d","img/guestbook/catalog/mushroom-soup.webp":"9d455d96","img/guestbook/catalog/oakleaf-potion.webp":"5baa3213","img/guestbook/catalog/wooden-cookbook.webp":"bd7a9b3b","img/tutorial/bag-items.webp":"c3bcd972","img/tutorial/bathing.webp":"cdc91759","img/tutorial/guest-cards.webp":"0db8839f","img/tutorial/item-sale.webp":"d454b4b7","img/tutorial/merchant-level.webp":"3f2b55f7","img/tutorial/merchant-loot.webp":"37206ff0","img/tutorial/merchant-shelf.webp":"fdba49d0","img/tutorial/merchant-visit.webp":"119f0df1","img/tutorial/return-gift.webp":"7e9337f1","img/tutorial/spring-hours.webp":"d473d2b6","img/tutorial/walking.webp":"78d61a86","img/restaurant/order-tickets/chill.webp":"48a30df4","img/restaurant/order-tickets/coin.webp":"ba502254","img/restaurant/order-tickets/cookbook.webp":"cf108762","img/restaurant/order-tickets/crate.webp":"3e7a6121","img/restaurant/order-tickets/flip.webp":"afcb85ec","img/restaurant/order-tickets/frame.webp":"18f30c34","img/restaurant/order-tickets/header.webp":"9d32e7ee","img/restaurant/order-tickets/lock.webp":"1ac7faff","img/restaurant/order-tickets/mushroom-pudding.webp":"8dca65e5","img/restaurant/order-tickets/panel-wood.webp":"67f85474","img/restaurant/order-tickets/restaurant-lv1.webp":"def92d42","img/restaurant/order-tickets/restaurant-lv2-preview.webp":"98a3a91c","img/restaurant/order-tickets/shelf-frame.webp":"815c8ce7","img/restaurant/order-tickets/shelf-plate.webp":"b5f3e466","img/restaurant/order-tickets/shelf-wood.webp":"819897cb","img/restaurant/order-tickets/slime-pudding.webp":"bc7a50eb","img/restaurant/order-tickets/stir.webp":"98c30fe7","img/restaurant/order-tickets/upgrade.webp":"297a80b2","audio/inn-theme-2.mp3":"de4b79db","audio/inn-theme-3.mp3":"cd58d405","audio/inn-theme-4.mp3":"67d60e5f","audio/inn-theme-5.mp3":"94db9525","audio/inn-theme.mp3":"4001084b"};
-const BUILD='259eaffbbbb3';
+const BUILD='f72a66323766';
 // ===== ASSET HASH END =====
 // Every picture and font address carries a fingerprint of the file, so a changed file is fetched
 // at once and an unchanged one stays cached. Addresses written in this file are stamped by the tool;
