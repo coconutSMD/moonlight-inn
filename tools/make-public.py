@@ -5,7 +5,7 @@
 #   1. const EDITION='dev' → 'public'  (공개판 뉴스·버전, 건너뛰기 없음, 시각 고정 주소 없음, 개업 전 기록 새로 시작)
 #   2. 화면 제목과 아이폰 홈 화면 이름의 '모량여관 개발판' → '모량여관'
 # 공개 허용 그림·글꼴·음원을 루트 img/, fonts/, audio/ 로 옮긴다.
-# 새 버전 표시 dev/version.json 도 루트로 옮긴다. 먼저 tools/prep-assets.py 가 최신이어야 한다.
+# 새 버전 표시 dev/version.json 과 그림 보관함 dev/sw.js 도 루트로 옮긴다. 먼저 tools/prep-assets.py 가 최신이어야 한다.
 # 루트 manifest.webmanifest 와 아이콘은 공개판 것을 그대로 둔다.
 import sys, shutil, filecmp, importlib.util, json, re
 from pathlib import Path
@@ -19,7 +19,8 @@ SWAPS = [
      '<meta name="apple-mobile-web-app-title" content="모량여관">'),
 ]
 FOLDERS = ['img', 'fonts', 'audio']
-FILES = ['version.json']
+# sw.js: 지문 붙은 그림·글꼴만 보관하는 그림 보관함(서비스 워커). 게임 페이지와 version.json은 보관하지 않는다.
+FILES = ['version.json', 'sw.js']
 # 개발판에만 있는 손님과 그림. 공개판 1.3부터 모든 손님과 재료를 공개판에도 넣는다.
 # 다시 개발판에만 두고 싶은 손님이나 그림이 생기면 여기에 적는다.
 DEV_ONLY_GUESTS = ()

@@ -13,9 +13,9 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
 <!-- The first screen uses these three fonts; start them with the page instead of after the styles. -->
-<link rel="preload" href="fonts/Paperlogy-4Regular.woff2?h=fedfafa1" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="fonts/Paperlogy-5Medium.woff2?h=4dd678a2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="fonts/heading.woff2?h=a512dff1" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/Paperlogy-4Regular.woff2?h=1c29646a" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/Paperlogy-5Medium.woff2?h=8368dc2f" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/heading.woff2?h=51129d86" as="font" type="font/woff2" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Jua&display=swap" rel="stylesheet">
@@ -111,11 +111,11 @@ textarea{
 #world .grass{background-position:0 0}
 #world .grass.gust{animation:gust 2.4s steps(24,jump-none) 1}
 @keyframes gust{from{background-position-y:0}to{background-position-y:var(--gend)}}
-@font-face{font-family:SignHeading;src:url(fonts/heading.woff2?h=a512dff1) format('woff2');font-display:swap}
-@font-face{font-family:SignCountdown;src:url(fonts/countdown.woff2?h=689182e0) format('woff2');font-display:swap}
-@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-3Light.woff2?h=b84cac0b) format('woff2');font-weight:300;font-display:swap}
-@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-4Regular.woff2?h=fedfafa1) format('woff2');font-weight:400;font-display:swap}
-@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-5Medium.woff2?h=4dd678a2) format('woff2');font-weight:500;font-display:swap}
+@font-face{font-family:SignHeading;src:url(fonts/heading.woff2?h=51129d86) format('woff2');font-display:swap}
+@font-face{font-family:SignCountdown;src:url(fonts/countdown.woff2?h=625d69c7) format('woff2');font-display:swap}
+@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-3Light.woff2?h=9e49752c) format('woff2');font-weight:300;font-display:swap}
+@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-4Regular.woff2?h=1c29646a) format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-5Medium.woff2?h=8368dc2f) format('woff2');font-weight:500;font-display:swap}
 .build-sign{
   position:absolute;left:618px;top:607px;transform:translate(-50%,-100%);width:9.5em;aspect-ratio:264/167;
   background:url(img/build-sign.webp?h=6266943f) center/contain no-repeat;image-rendering:pixelated;pointer-events:none;
@@ -1402,6 +1402,7 @@ body.page #view.reading{
 .catalog-choice-label .book-icon{width:15px;height:15px}
 @media(hover:hover){.catalog-choice:hover{box-shadow:inset 0 0 0 3px #ffedc7,inset 0 0 0 5px #ab814b,0 3px 0 #775332,0 7px 10px #60432036}}
 .catalog-choice:active{transform:translateY(2px)}
+#view.art-wait>*{visibility:hidden}
 #view.reading:has(.catalog-display){container-type:size;scroll-padding-block-start:52px}
 .catalog-display{
   --board-ratio:1.6;--cell-gap:clamp(2px,.32vw,4px);--inset:clamp(5px,1vmin,9px);
@@ -2721,7 +2722,7 @@ const EDITION='dev';
 const PUBLIC=EDITION==='public';
 // 공개판은 개업이 1.0이고 올릴 때마다 1.1, 1.2…로 오른다. 개발판은 공개판을 올릴 때마다 1.0으로 돌아가
 // 그 공개판과 같은 게임에서 다시 시작하고, 다음 공개판에는 개발판 1.0부터 마지막 버전까지의 내용이 들어간다.
-const PUBLIC_VERSION='1.4.3',DEV_VERSION='1.0';
+const PUBLIC_VERSION='1.4.3',DEV_VERSION='1.1';
 // 개업 이후의 저장만 공개판에서 이어 한다. 올리면 공개판 진행 기록이 한 번 모두 새로 시작된다.
 const SAVE_SEASON=1;
 const RES=['gold','food','wood','herb','ore'];
@@ -2992,6 +2993,8 @@ function recipeBookChoices(s,book){
 // 업데이트 뉴스는 최신 기사가 맨 위.
 /* DEV_ONLY_START */
 const DEV_NEWS=[
+  {v:'1.1',id:'dev-p1.4.3-v1.1',date:'2026.12.11',time:'13:20',sections:[
+    {title:'그림 보관함',notes:['한 번 받은 그림을 기기에 보관해 두고 바로 꺼내 씁니다. 두 번째부터는 로딩이 거의 바로 끝납니다.','도감·가방 그림을 미리 준비해 두어 창을 열 때 하나씩 늦게 뜨지 않습니다.']}]},
   {v:'1.0',id:'dev-p1.4.3-v1.0',title:'공개판 1.4.3과 같은 시작점',body:['공개판 1.4.3 배포에 맞춰 개발판 버전을 1.0부터 다시 시작해요. 카드 짝 맞추기, 여관 6레벨, 개발판 도구와 저장은 그대로 이어져요.']},
   {v:'1.10',id:'dev-p1.4.2-v1.10',date:'2026.12.11',time:'12:54',sections:[
     {title:'버벅임 측정기',notes:['설정의 개발판 도구에서 측정기를 켜면 화면 위에 초당 장면 수와 멈칫한 횟수가 나옵니다.','평소처럼 플레이한 뒤 ‘결과 복사’를 눌러 어느 화면에서 얼마나 멈칫했는지 확인할 수 있습니다.']},
@@ -5988,7 +5991,7 @@ const WORLD={"phases":{"dawn":{"bg":"img/sky/dawn/bg.webp?h=bd87ecd8","top":"#10
 // ===== ASSET HASH START =====
 // tools/prep-assets.py 가 만든 값. 손으로 고치지 말고 도구를 다시 돌린다.
 const ASSET_HASH={"img/items/bat-wing.webp":"ee4920fd","img/items/bone.webp":"229e396b","img/items/borders/border-hero.webp":"3420e809","img/items/borders/border-high.webp":"4a7086e0","img/items/borders/border-legend.webp":"a8837052","img/items/borders/border-legendary.webp":"ea04d188","img/items/borders/border-rare.webp":"b83136f1","img/items/borders/border-uncommon.webp":"2fc9b550","img/items/borders/border-unique.webp":"4ed4fb85","img/items/broken-arrow.webp":"c4513f2e","img/items/gravel.webp":"be6cafaa","img/items/leaf.webp":"2dc55012","img/items/leather.webp":"83e3d5c2","img/items/pebble.webp":"bb421cfb","img/items/rope.webp":"d5efab0c","img/items/slime-jelly.webp":"b143caac","img/items/spider-silk.webp":"05276df5","img/items/twig.webp":"90b243ce","img/items/wild-mushroom.webp":"adb7aefd","img/items/wolf-tooth.webp":"ab453918","img/items/worn-glove.webp":"1db7593b","img/guestbook/catalog/anonymous-guest.webp":"5697e2fe","img/guestbook/catalog/bag.webp":"5ce37547","img/guestbook/catalog/chest.webp":"82af622d","img/guestbook/catalog/mushroom-soup.webp":"9d455d96","img/guestbook/catalog/oakleaf-potion.webp":"5baa3213","img/guestbook/catalog/wooden-cookbook.webp":"bd7a9b3b","img/tutorial/bag-items.webp":"c3bcd972","img/tutorial/bathing.webp":"cdc91759","img/tutorial/guest-cards.webp":"0db8839f","img/tutorial/item-sale.webp":"d454b4b7","img/tutorial/merchant-level.webp":"3f2b55f7","img/tutorial/merchant-loot.webp":"37206ff0","img/tutorial/merchant-shelf.webp":"fdba49d0","img/tutorial/merchant-visit.webp":"119f0df1","img/tutorial/return-gift.webp":"7e9337f1","img/tutorial/spring-hours.webp":"d473d2b6","img/tutorial/walking.webp":"78d61a86","img/restaurant/order-tickets/chill.webp":"48a30df4","img/restaurant/order-tickets/coin.webp":"ba502254","img/restaurant/order-tickets/cookbook.webp":"cf108762","img/restaurant/order-tickets/crate.webp":"3e7a6121","img/restaurant/order-tickets/flip.webp":"afcb85ec","img/restaurant/order-tickets/frame.webp":"18f30c34","img/restaurant/order-tickets/header.webp":"9d32e7ee","img/restaurant/order-tickets/lock.webp":"1ac7faff","img/restaurant/order-tickets/mushroom-pudding.webp":"8dca65e5","img/restaurant/order-tickets/panel-wood.webp":"67f85474","img/restaurant/order-tickets/restaurant-lv1.webp":"def92d42","img/restaurant/order-tickets/restaurant-lv2-preview.webp":"98a3a91c","img/restaurant/order-tickets/shelf-frame.webp":"815c8ce7","img/restaurant/order-tickets/shelf-plate.webp":"b5f3e466","img/restaurant/order-tickets/shelf-wood.webp":"819897cb","img/restaurant/order-tickets/slime-pudding.webp":"bc7a50eb","img/restaurant/order-tickets/stir.webp":"98c30fe7","img/restaurant/order-tickets/upgrade.webp":"297a80b2","audio/inn-theme-2.mp3":"de4b79db","audio/inn-theme-3.mp3":"cd58d405","audio/inn-theme-4.mp3":"67d60e5f","audio/inn-theme-5.mp3":"94db9525","audio/inn-theme.mp3":"4001084b"};
-const BUILD='69cb15d4c869';
+const BUILD='bb96c1815918';
 // ===== ASSET HASH END =====
 // Every picture and font address carries a fingerprint of the file, so a changed file is fetched
 // at once and an unchanged one stays cached. Addresses written in this file are stamped by the tool;
@@ -9313,6 +9316,17 @@ function sigOf(){
   if(tab==='shop')return 'shop';
   return state.log.length+'|'+(state.log[0]?state.log[0].t:0);
 }
+// 도감·가방·유물·상점으로 넘어갈 때, 새 화면의 그림이 아직 풀리지 않았으면 다 풀릴 때까지(최대 0.45초) 가렸다가 한 번에 보여 준다.
+// 같은 화면을 새로 그릴 때(숫자가 바뀌는 등)는 가리지 않는다.
+let lastRenderPage='',artWaitToken=0;
+function revealWhenArtReady(view){
+  const pending=[...view.querySelectorAll('img')].filter(im=>!im.complete&&im.decode);
+  if(!pending.length)return;
+  const token=++artWaitToken;
+  view.classList.add('art-wait');
+  Promise.race([Promise.all(pending.map(im=>im.decode().catch(()=>{}))),new Promise(ok=>setTimeout(ok,450))])
+    .then(()=>{if(token===artWaitToken)view.classList.remove('art-wait');});
+}
 function render(){
   const view=$('#view'), previousAlbum=view.querySelector(tab==='bag'?'.bag-board .catalog-album':'.collection-page .catalog-album');
   const albumScroll=previousAlbum?.scrollTop||0;
@@ -9336,6 +9350,12 @@ function render(){
   }
   const scrollAlbum=album||view.querySelector('.bag-board .catalog-album');
   if(scrollAlbum&&albumScroll)scrollAlbum.scrollTop=albumScroll;
+  const page=tab+':'+guideSection+':'+(book?book.guestId:'');
+  if(page!==lastRenderPage){
+    lastRenderPage=page;
+    if(tab==='inn'){artWaitToken++;view.classList.remove('art-wait');}
+    else revealWhenArtReady(view);
+  }
   setInnArt();
   lastSig=sigOf();
   updateDyn();
@@ -10659,19 +10679,42 @@ document.addEventListener('visibilitychange',()=>{perfLast=0;if(document.hidden&
 if(!PUBLIC&&perf.on)setPerf(true);
 /* DEV_ONLY_END */
 // 로딩 화면. 처음 열 때 게임이 쓰는 그림·글꼴을 모두 받아 둔 뒤에 게임을 시작한다(끊김 없이).
-// 주소 뒤 지문(?h=)이 내용이 바뀔 때만 달라지므로, 이미 받은 파일은 기기에 남은 것을 그대로 쓴다(두 번째부터 빠르다).
+// 받은 파일은 그림 보관함(Cache, 이름은 sw.js와 같게)에 넣고, 그림 보관함 서비스 워커(sw.js)가 다음부터 서버에 묻지 않고 꺼내 준다.
+// 주소 뒤 지문(?h=)은 내용이 바뀔 때만 달라지므로 보관한 파일이 옛것일 일은 없다. 게임 페이지·version.json은 보관하지 않는다.
 // 받지 못한 파일(연결 끊김 등)은 건너뛰고 게임을 연다. 배경음악은 재생하면서 받으므로 넣지 않는다.
 let loadingDone=false;
+const ASSET_CACHE='moonlight-assets:'+new URL('./',location.href).pathname;
 function loadingList(){
   const urls=new Set();
   for(const m of document.documentElement.innerHTML.matchAll(/(?:img|fonts)\/[\w\/.-]+\.(?:webp|png|jpe?g|gif|svg|woff2)\?h=[0-9a-f]+/g))urls.add(m[0]);
-  for(const path of Object.keys(ASSET_HASH))urls.add(asset(path));
+  for(const path of Object.keys(ASSET_HASH))if(/^(img|fonts)\//.test(path))urls.add(asset(path));
   return [...urls];
+}
+// 도감·가방·내 정보에 쓰는 작은 그림은 로딩 때 미리 풀어(해독) 두고 계속 잡아 둔다(약 10MB). 창을 열 때 하나씩 뜨지 않게 한다.
+// 풍경·손님 움직임 그림은 너무 커서(모두 풀면 1GB 가까이) 미리 풀지 않는다.
+const UI_ART=/^img\/(guestbook|items|currency|menu|keeper)\/|^img\/guests\/[^/]+\/(front|portrait)\.webp/;
+let uiArtKeep=[],cardArtKeep=new Map();
+// 손님 명함은 서 있는 움직임 그림(idle, 한 장 약 3MB로 풀림)을 쓴다. 만난 손님 것만 게임이 시작된 뒤 풀어 잡아 둔다.
+function keepGuestCardArt(){
+  if(!state)return;
+  for(const id of state.discovered){
+    const src=WORLD.guests[guestArtKey(id)]?.idle?.src;
+    if(!src||cardArtKeep.has(src))continue;
+    const im=new Image();im.decoding='async';im.src=src;im.decode?.().catch(()=>{});
+    cardArtKeep.set(src,im);
+  }
+}
+// 쓰지 않게 된 옛 지문 파일을 보관함에서 지운다(업데이트 뒤 쌓이지 않게).
+async function pruneAssetCache(store,urls){
+  const keep=new Set(urls.map(u=>new URL(u,location.href).href));
+  for(const req of await store.keys())if(!keep.has(req.url))await store.delete(req);
 }
 async function runLoading(){
   const box=$('#loading');
   if(PHONE_GATE){box.hidden=true;return;}
   $('#app').inert=true;$('#world').inert=true;
+  if(isSecureContext&&navigator.serviceWorker)navigator.serviceWorker.register('sw.js').catch(()=>{});
+  const store=isSecureContext&&window.caches?await caches.open(ASSET_CACHE).catch(()=>null):null;
   const urls=loadingList(),total=urls.length+1;
   let done=0,shown=-1;
   const show=()=>{
@@ -10683,16 +10726,24 @@ async function runLoading(){
   };
   const getOne=async url=>{
     const stop=new AbortController(),timer=setTimeout(()=>stop.abort(),30000);
-    try{const r=await fetch(url,{cache:'force-cache',signal:stop.signal});if(r.ok)await r.blob();}catch{}
+    try{
+      const abs=new URL(url,location.href).href;
+      if(!(store&&await store.match(abs))){
+        const r=await fetch(abs,{cache:'force-cache',signal:stop.signal});
+        if(r.ok){if(store)await store.put(abs,r);else await r.blob();}
+      }
+    }catch{}
     clearTimeout(timer);done++;show();
   };
   let next=0;
   await Promise.all(Array.from({length:8},async()=>{while(next<urls.length)await getOne(urls[next++]);}));
-  // 글꼴과 지금 화면에 놓인 그림을 해독까지 마친 뒤 연다(최대 5초).
+  // 글꼴, 지금 화면에 놓인 그림, 도감·가방의 작은 그림을 해독까지 마친 뒤 연다(최대 5초, 남은 것은 들어간 뒤에도 계속 푼다).
+  uiArtKeep=urls.filter(u=>UI_ART.test(u)).map(u=>{const im=new Image();im.decoding='async';im.src=u;return im;});
   await Promise.race([Promise.all([
     document.fonts?.ready,
-    ...[...document.images].filter(im=>im.getAttribute('src')&&im.decode).map(im=>im.decode().catch(()=>{}))
+    ...[...document.images,...uiArtKeep].filter(im=>im.getAttribute('src')&&im.decode).map(im=>im.decode().catch(()=>{}))
   ]),new Promise(ok=>setTimeout(ok,5000))]);
+  if(store)setTimeout(()=>pruneAssetCache(store,urls).catch(()=>{}),8000);
   done=total;show();
   await new Promise(ok=>setTimeout(ok,250));
   $('#app').inert=false;$('#world').inert=false;
@@ -10708,6 +10759,8 @@ function claimSession(){
 runLoading().catch(()=>{$('#loading').hidden=true;$('#app').inert=false;$('#world').inert=false;}).finally(()=>{
   loadingDone=true;
   if(!document.hidden)claimSession();
+  // 새 손님을 만나면 그 명함 그림도 더한다(이미 잡아 둔 것은 건너뛴다).
+  setTimeout(keepGuestCardArt,1500);setInterval(keepGuestCardArt,60000);
 });
 // ===== UI END =====
 })();
