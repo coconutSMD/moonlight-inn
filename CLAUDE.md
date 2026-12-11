@@ -34,6 +34,7 @@
 - 출석 이벤트 그림 원본은 `art/ui/attendance/`에 있고 `python -I tools/prep-art.py --dev-attendance art`로 게임용 그림을 만든다. [출석 이벤트 규칙](docs/출석-이벤트.md)
 - 모험 창 UI 원본은 `art/ui/adventure/`에 있고 `python -I tools/prep-art.py --dev-adventure-ui art`로 `dev/img/adventure/`를 만든다. 액자는 위 가운데 장식(`frame-crest`)과 늘어나는 9조각 액자(`frame`)로 나눈다.
 - 미니게임 진행 화면 UI 원본은 `art/ui/minigame/`에 있고 `python -I tools/prep-art.py --dev-minigame-ui art`로 `dev/img/adventure/play-*.webp`를 만든다.
+- 로딩 화면 일러스트 원본은 `art/ui/loading/`에 있고 `python -I tools/prep-art.py --dev-loading art`로 `dev/img/loading/`을 만든다. 화면에서는 자르지 않고 맞춰 줄인다.
 - 여관 주인(플레이어) 내정보 패널 원본은 `art/ui/innkeeper-hud/`, 플레이어 8방향 서 있는 그림은 `art/player/standing/`에 있고 `python -I tools/prep-art.py --dev-keeper-hud art`로 `dev/img/keeper/`를 만든다. [여관 주인 규칙](docs/여관-주인.md)
 
 `index.html`의 `<script>` 안은 두 구역이다.
@@ -110,7 +111,8 @@ node tools/test-dev-guests.js   # 개발판 빈방, 방문 확률, 투숙 기록
   - 도도링이 풀밭과 천막 주변을 무작위로 오가며 살핀다(개발판의 도도링 그림을 재사용).
   - 자원이 쌓이지 않고, 예전 진행 기록은 접속 시 초기화된다.
 
-### 개발판 (현재 v1.8, 기준 공개판 v1.4.2, dev/)
+### 개발판 (현재 v1.9, 기준 공개판 v1.4.2, dev/)
+- v1.9 (2026-12-11, 태그 `dev-p1.4.2-v1.9` 예정): 로딩 화면. 페이지를 열면 `#loading`(일러스트를 자르지 않고 `object-fit:contain`으로 맞추고, 남는 곳은 흐린 작은 그림 `loading-blur.webp`)과 진행 막대를 띄우고, `runLoading()`이 게임이 쓰는 그림·글꼴(페이지 안의 모든 `img/…?h=`, `fonts/…?h=` 주소와 `ASSET_HASH`)을 8개씩 `fetch(…,{cache:'force-cache'})`로 받은 뒤 글꼴과 화면의 그림 해독까지 기다렸다가(최대 5초) 사라진다. 그 전에는 `claimSession()`이 게임을 시작하지 않는다(`loadingDone`). 받지 못한 파일은 건너뛰고(파일마다 30초 제한) 배경음악은 넣지 않는다. 휴대폰은 로딩 없이 안내만. 원본 `art/ui/loading/loading.png`(없으면 `loading.webp`, 지금은 대화창에 붙인 사본), 변환 `python -I tools/prep-art.py --dev-loading art`(손실 WebP, 가로 1920px 넘으면 줄임).
 - v1.8 (2026-12-11, 태그 `dev-p1.4.2-v1.8` 예정): 카드 짝 맞추기의 기회를 모든 등급 3번으로, 보여 주는 시간을 일반 5·희귀 4·레어 3.5·고급 3초로 줄였다(카드 수·맞출 짝·맞추는 시간은 그대로).
 - v1.7 (2026-12-11, 태그 `dev-p1.4.2-v1.7`): 점검 보고서 3~7번. ③ 직접 떠나는 모험은 성공하면 재료를 반드시 1개 이상 받는다: 결과에 재료가 없으면 그 등급 보상 목록(`playerAdventureLoot`, 골드 제외)에서 1개(`playerGuaranteedMaterial`, `finishPlayerAdventure` 안에서만, 손님 모험에는 적용 안 함). ④ 포기는 확인 작은 창(계속하기/포기하기, `confirmQuitAdventure`), 멈춘 동안 카드 짝 맞추기의 카드를 가린다. ⑤ 시작할 때 저장에 진행 중인 판 `adventureRun:{grade}`을 남기고 끝나면 지운다. 끝나지 않은 채 다시 열리면 `refundInterruptedAdventure`가 그 등급 체력을 최대 체력까지 돌려주고 알린다. 미니게임 중에는 새 버전 새로고침을 미룬다. 다른 창이 이어받으면 이 창의 미니게임을 멈춘다. ⑥ 설명서 크기 감시기 하나(`guideFit`)를 다시 쓰고 작은 창을 바꾸거나 닫을 때 끊는다. ⑦ 하늘 그림은 시간대별로 받는다(`lazySky`·`loadSkyPhase`: 지금 섞이는 두 시간대와 다음 시간대는 바로, 나머지는 4초 뒤부터 1.5초 간격). 게시판·자재·온천 그림은 그 자리가 처음 보일 때 받는다(`updateSite`의 `data-src`). 글꼴은 건드리지 않았다. 8번(카드 이름)은 카드 게임 완성 뒤에.
 - v1.6 (2026-12-11, 태그 `dev-p1.4.2-v1.6` 예정): 점검 보고서(`docs/점검-2026-12-11.md`) 심각도 상 두 가지를 고쳤다. ① 태블릿을 세로로 든 채 앱을 떠났다 돌아오면 비운 시간이 사라지던 문제: 세로 멈춤은 화면을 보는 동안만 적용하고, 돌아온 첫 계산(`tick(true)`)은 세로여도 비운 시간을 반영하며, 가로로 돌릴 때 `lastTick`을 덮지 않는다. ② `node tools/sim.js --check`가 공개판뿐 아니라 개발판 스크립트 전체(UI 구역 포함)도 검사한다. 지원 기기는 태블릿 가로 화면(컴퓨터는 막지 않음), 태블릿 세로와 휴대폰은 지원하지 않는다.
