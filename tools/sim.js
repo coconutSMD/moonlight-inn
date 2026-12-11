@@ -1,4 +1,4 @@
-// 사용법: node tools/sim.js --check   (문법 확인)
+// 사용법: node tools/sim.js --check   (공개판·개발판 문법 확인)
 //        node tools/sim.js 8          (공개판 풍경의 8시간 변화 확인)
 const fs = require('fs');
 const path = require('path');
@@ -9,9 +9,15 @@ if (!m) { console.error('script 구역을 찾지 못했어요'); process.exit(1)
 const script = m[1];
 
 if (process.argv[2] === '--check') {
-  try { new Function(script); console.log('문법 OK'); }
-  catch (e) { console.error('문법 오류:', e.message); process.exit(1); }
-  process.exit(0);
+  // 공개판(index.html)과 개발판(dev/index.html)의 스크립트 전체(LOGIC·UI 구역)를 모두 검사한다.
+  let failed = false;
+  for (const file of ['index.html', path.join('dev', 'index.html')]) {
+    const src = fs.readFileSync(path.join(__dirname, '..', file), 'utf8').match(/<script>([\s\S]*?)<\/script>/);
+    if (!src) { console.error(file + ': script 구역을 찾지 못했어요'); failed = true; continue; }
+    try { new Function(src[1]); console.log(file + ' 문법 OK'); }
+    catch (e) { console.error(file + ' 문법 오류:', e.message); failed = true; }
+  }
+  process.exit(failed ? 1 : 0);
 }
 
 const a = script.indexOf('// ===== LOGIC START =====');
