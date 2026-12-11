@@ -18,6 +18,7 @@ const api = new Function(script.slice(a, b) + `;return {
   NEWS: typeof NEWS!=='undefined'?NEWS:undefined,
   LATEST_NEWS: typeof LATEST_NEWS!=='undefined'?LATEST_NEWS:undefined,
   newState: typeof newState!=='undefined'?newState:undefined,
+  MINIGAMES: typeof MINIGAMES!=='undefined'?MINIGAMES:undefined,
   parseSave, workDuration, GUESTS, ATLAS_PLACES, ITEM_CATALOG, RECIPE_CATALOG, GUEST_ADVENTURE_RULES,
   SAVE_SEASON: typeof SAVE_SEASON!=='undefined'?SAVE_SEASON:undefined,
   innkeeperName: typeof innkeeperName!=='undefined'?innkeeperName:undefined,
@@ -86,7 +87,10 @@ if (api.PUBLIC !== undefined) {
   assert.strictEqual(fresh.guestWorld.readNews, api.LATEST_NEWS, '새로 시작하면 뉴스 점이 없어야 해요');
   assert.strictEqual(fresh.season, api.SAVE_SEASON, '새 저장에 개업 이후 표시가 있어야 해요');
   // 개발판 도구는 공개판에 없고, 공개판 1.3부터 모든 손님·재료·요리는 공개판에도 있다.
-  assert.doesNotMatch(html, /grantDevGold|setQuickWork|dev-gold|dev-quick|dev-controls|devAttendance|DEV_NEWS|show me the money|no time no mercy/i);
+  assert.doesNotMatch(html, /grantDevGold|setQuickWork|dev-gold|dev-quick|dev-controls|devAttendance|DEV_NEWS|show me the money|no time no mercy|perfWrap|dev-perf|moonlight-inn-perf/i);
+  // 카드 짝 맞추기와 여관 6레벨은 아직 개발판에서만 시험한다.
+  if (api.MINIGAMES) assert.deepStrictEqual(api.MINIGAMES.map(game => game.id), ['sweep'], '공개판 미니게임은 숲길 청소만');
+  assert.doesNotMatch(html, /tent-6-|"inn6"/, '여관 6레벨 그림은 공개판에 없어요');
   assert.ok(['yeoul', 'beoseo', 'danhong', 'chamusae', 'soongi'].every(id => api.GUESTS.some(guest => guest.id === id)));
   assert.strictEqual(api.ATLAS_PLACES.length, 3);
   assert.ok(api.ITEM_CATALOG.has('tutorial-recipe-book') && api.ITEM_CATALOG.has('wolf-tooth'));
