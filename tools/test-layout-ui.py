@@ -2,6 +2,7 @@
 from datetime import datetime, timedelta, timezone
 from functools import cache, partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from io import BytesIO
 from pathlib import Path
 import re
 import shutil
@@ -1621,6 +1622,88 @@ def check_market_targets(page):
         inn.get_by_role("button", name="닫기", exact=True).tap()
 
 
+def check_adventure_frame(browser, url):
+    """Keep the modal opaque before, during and after painting the minigame on a tablet."""
+    for game in ("cards", "sweep"):
+        ctx = browser.new_context(viewport={"width": 1280, "height": 960}, device_scale_factor=2,
+                                  is_mobile=True, has_touch=True, locale="ko-KR", service_workers="block")
+        ctx.route("https://**/*", lambda route: route.abort())
+        page = ctx.new_page()
+        errors, pending = [], []
+        page.on("pageerror", lambda error: errors.append(str(error)))
+        # Hold the two images that used to leave the inn visible behind the controls.
+        asset_pattern = re.compile(r"/img/adventure/(frame|parchment)\.webp\?")
+        def delay_or_fail(route):
+            if game == "cards":
+                pending.append(route)
+            else:
+                route.abort()
+
+        page.route(asset_pattern, delay_or_fail)
+        page.goto(url + "dev/manifest.webmanifest")
+        page.evaluate("""() => {
+            const ids=['dodoring','bami','haeba','puru','dor','namuna','jinuk'];
+            localStorage.setItem('moonlight-inn-v1:dev:confirmed-release','999.0/999.0');
+            localStorage.setItem('dev:moonlight-inn-v1',JSON.stringify({
+                v:1,season:1,inn:3,innkeeper:'솔잎',boardBuilt:true,gold:500,heroes:{},parties:[],guests:[],
+                openingCue:'',dodoringLetter:'read',discovered:ids,nextGuest:1e12,lastSeen:Date.now(),
+                guestWorld:{guestbookGuide:'read',itemGuide:'read',introduced:ids}
+            }));
+        }""")
+        page.goto(url + "dev/?t=17:08")
+        expect(page.locator("#loading")).to_be_hidden(timeout=30000)
+
+        def tap(action):
+            page.locator(f'[data-act="{action}"]:visible').tap()
+
+        def colors():
+            # Read painted pixels, not just computed styles. The old rules could look correct in CSS.
+            box = page.locator("[data-adventure]").bounding_box()
+            x, y, w, h = (round(box[k]) for k in ("x", "y", "width", "height"))
+            image = Image.open(BytesIO(page.screenshot(scale="css"))).convert("RGB")
+            return (image.getpixel((x+12, y+h//2)), image.getpixel((x+w-12, y+h//2)),
+                    image.getpixel((x+w//2, y+66)))
+
+        tap("village-board")
+        tap("adventure")
+        expect(page.locator(".adv-go")).to_be_visible()
+        fallback = colors()
+        assert fallback == ((99, 55, 30), (99, 55, 30), (241, 211, 166)), fallback
+        if game == "cards":
+            assert len(pending) >= 2
+            for route in pending:
+                route.continue_()
+            page.unroute(asset_pattern)
+            page.wait_for_function("""() => ['frame','parchment'].every(name =>
+                performance.getEntriesByType('resource').some(e => e.name.includes('/img/adventure/'+name+'.webp?')))""")
+        ready = colors()
+        if game == "cards":
+            assert ready[:2] != fallback[:2] and ready[2] != fallback[2], ready
+        else:
+            assert ready == fallback
+        tap("adv-go")
+        assert colors()[:2] == ready[:2]
+        # Pick a predictable game for this one start. Other randomness stays untouched.
+        page.evaluate("""roll => {
+            const random=Math.random;
+            Math.random=()=>roll;
+            try {document.querySelector('[data-act=adv-play]').click()} finally {Math.random=random}
+        }""", 0.8 if game == "cards" else 0.2)
+        expect(page.locator(".adv-guide")).to_have_attribute("data-guide", game)
+        assert colors()[:2] == ready[:2]
+        for _ in range(2):
+            page.locator(".adv-guide-page.on .adv-start").tap()
+        tap("adv-guide-done")
+        expect(page.locator(".adv-field canvas")).to_be_visible(timeout=15000)
+        assert colors()[:2] == ready[:2]
+        tap("adv-quit")
+        tap("adv-quit-yes")
+        tap("adv-leave")
+        assert colors() == ready
+        assert not errors, errors
+        ctx.close()
+
+
 def check_merchant(browser, url):
     ctx = browser.new_context(locale="ko-KR", timezone_id="Asia/Seoul", has_touch=True,
                               viewport={"width": 1280, "height": 800}, reduced_motion="reduce")
@@ -1794,6 +1877,7 @@ if __name__ == "__main__":
         check_visit_bills(browser, url)
         check_first_guest_timing(browser, url)
         check_inn_center(browser, url)
+        check_adventure_frame(browser, url)
         check_merchant(browser, url)
         browser.close()
         server.shutdown()
