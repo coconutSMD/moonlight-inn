@@ -4913,15 +4913,17 @@ const pg = new Function('Math', logic + `
   assert.deepEqual(game.load(JSON.stringify(raw)).minigameGuides, { sweep: true });
 }
 {
-  // 카드 짝 맞추기: 등급마다 카드 12·16·20·24장, 맞출 짝 3·4·5·6, 기회는 모두 3, 시간은 줄어든다. 판은 모두 짝이다.
+  // 카드 수, 목표 짝 수, 기회, 외우는 시간과 짝을 맞추는 시간(초)을 각각 검사한다.
   const cards = pg.MINIGAMES.find(m => m.id === 'cards');
-  const want = { 일반: [12, 3, 3], 희귀: [16, 4, 3], 레어: [20, 5, 3], 고급: [24, 6, 3] };
-  let prev = null;
+  const want = {
+    일반: [12, 3, 3, 5, 25],
+    희귀: [16, 4, 3, 4, 20],
+    레어: [20, 5, 3, 3.5, 17],
+    고급: [24, 6, 3, 3, 13]
+  };
   for (const g of pg.PLAYER_ADVENTURE_GRADES) {
     const lv = cards.levels[g];
-    assert.deepEqual([lv.cols * lv.rows, lv.goal, pg.minigameLives(cards, g)], want[g], g);
-    if (prev) assert.ok(lv.showSec < prev.showSec && lv.seconds < prev.seconds, g + ' 시간 감소');
-    prev = lv;
+    assert.deepEqual([lv.cols * lv.rows, lv.goal, pg.minigameLives(cards, g), lv.showSec, lv.seconds], want[g], g);
     const faces = Array.from({ length: 20 }, (_, i) => ({ id: 'f' + i }));
     const deck = pg.dealMemoryCards(lv, faces);
     assert.equal(deck.length, lv.cols * lv.rows);
