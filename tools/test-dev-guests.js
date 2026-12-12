@@ -100,16 +100,16 @@ const game = new Function('Math', logic + `
   for(const n of [0,-1,2,6,10,'1',NaN])assert.equal(game.drawCostumes(s,n),null);
   assert.equal(game.exchangeCostumeTicket(s),false);
   assert.equal(JSON.stringify(s),before);
-  // 먼저 등급을 뽑고 같은 등급 안에서 균등하게 고른다.
+  // 웰컴 이벤트 전용 애플북은 어떤 등급 난수가 나와도 뽑히지 않는다.
   assert.deepEqual(game.COSTUMES.map(item=>item.id),Array.from({length:10},(_,i)=>'costume-'+String(i+1).padStart(3,'0')));
   const [,shorts,skirt,paint]=game.COSTUMES;
   assert.deepEqual([shorts.number,shorts.name,shorts.grade,shorts.slot],[2,'검정 반바지','일반','bottom']);
   assert.deepEqual([skirt.number,skirt.name,skirt.grade,skirt.slot],[3,'올리브 롱 스커트','일반','bottom']);
   assert.deepEqual([paint.number,paint.name,paint.grade,paint.slot],[4,'살구색 페인트','일반','accessory']);
-  for(let i=0;i<447;i++){
+  for(let i=0;i<1000;i++){
     for(let j=0;j<9;j++){
-      const rolls=[(i+.5)/447,(j+.5)/9];
-      assert.equal(game.rollCostume(()=>rolls.shift()),game.COSTUMES[i<417?j:9]);
+      const rolls=[i/1000,(j+.5)/9];
+      assert.equal(game.rollCostume(()=>rolls.shift()),game.COSTUMES[j]);
     }
   }
   const draws=game.drawCostumes(s,5,()=>0);
@@ -126,7 +126,7 @@ const game = new Function('Math', logic + `
   assert.equal(game.drawCostumes(s,1,()=>0)[0].pieces,1);
   assert.equal(game.drawCostumes(s,1),null);
   s=game.load(JSON.stringify(s));
-  assert.deepEqual(s.costume,{tickets:0,pieces:6,owned:[first.id],equipped:{[first.slot]:first.id}});
+  assert.deepEqual(s.costume,{tickets:0,pieces:6,owned:[first.id,'costume-010'],equipped:{[first.slot]:first.id}});
   assert.ok(game.applyCostume(s,{}));
   assert.deepEqual(s.costume.equipped,{});
   // 예전 착용 기록에서는 단종 의상만 제외한다.
@@ -134,7 +134,7 @@ const game = new Function('Math', logic + `
   legacy.inn=6;
   legacy.costume={tickets:5,pieces:10,owned:['demo-crown',first.id,'demo-ocean'],equipped:{hat:'demo-crown',top:first.id}};
   const trial=game.load(JSON.stringify(legacy));
-  assert.deepEqual(trial.costume,{tickets:5,pieces:10,owned:[first.id],equipped:{top:first.id}});
+  assert.deepEqual(trial.costume,{tickets:5,pieces:10,owned:[first.id,'costume-010'],equipped:{top:first.id}});
   assert.equal(game.applyCostume(trial,{hat:'demo-crown'}),false);
   assert.deepEqual(game.drawCostumes(trial,5,()=>0.5).map(r=>r.pieces),[0,1,1,1,1,1]);
   assert.equal(trial.costume.tickets,0);
@@ -145,7 +145,7 @@ const game = new Function('Math', logic + `
   assert.deepEqual(trial.guestWorld.items,{});
   const dirty=JSON.parse(JSON.stringify(trial));
   Object.assign(dirty.costume,{tickets:-1,pieces:0.5,owned:['unknown',first.id,first.id],equipped:{hat:first.id,hand:'unknown'}});
-  assert.deepEqual(game.load(dirty).costume,{tickets:0,pieces:0,owned:[first.id],equipped:{}});
+  assert.deepEqual(game.load(dirty).costume,{tickets:0,pieces:0,owned:[first.id,'costume-010'],equipped:{}});
 }
 // 상의 한 분류에서 두 벌을 입는다. 시험용 외투는 조회용 목록에만 넣는다.
 {
@@ -665,6 +665,46 @@ assert.equal(game.checkIn(dodoring), false);
 assert.equal(game.spawnGuest(), false);
 assert.equal(draws, 0);
 
+// 여관 2레벨 완공 직후 보유한다. 주인 성장이나 공사 시작만으로는 지급하지 않는다.
+for(const offline of [false,true]){
+  let s=finishedOpening(1);
+  s.gold=500;s.dodoringLetter='read';s.nextGuest=1e9;
+  s.costume.tickets=3;s.costume.pieces=8;
+  game.gainKeeperExp(s,150,()=>0);
+  assert.equal(s.keeper.lv,2);
+  assert.ok(game.upgradeInn());
+  game.advance(minute-1,offline);
+  s=game.load(JSON.stringify(s));
+  assert.equal(game.wardrobeOpen(s),false);
+  assert.equal(s.welcomeGiftPending,false);
+  game.advance(1,offline);
+  assert.equal(s.inn,2);
+  assert.ok(game.wardrobeOpen(s));
+  assert.equal(s.welcomeGiftPending,true);
+  assert.equal(game.drawCostumes(s,1),null);
+  assert.deepEqual(s.costume,{tickets:3,pieces:8,owned:['costume-010'],equipped:{}});
+  s=game.load(JSON.stringify(s));
+  assert.equal(s.welcomeGiftPending,true);
+  assert.ok(game.applyCostume(s,{hand:'costume-010'}));
+  assert.equal(s.keeper.hp,16);
+  s.welcomeGiftPending=false;
+  const restored=game.load(JSON.stringify(s));
+  assert.deepEqual(restored.costume,s.costume);
+  assert.equal(restored.welcomeGiftPending,false);
+  assert.equal(restored.keeper.hp,16);
+}
+{
+  const s=finishedOpening(1);
+  s.gold=500;s.dodoringLetter='read';s.nextGuest=1e9;
+  game.grantDevCostumes(s);
+  assert.ok(game.applyCostume(s,{hand:'costume-010'}));
+  const before=JSON.stringify(s.costume);
+  assert.ok(game.upgradeInn());
+  game.advance(minute,true);
+  assert.equal(s.inn,2);
+  assert.equal(s.welcomeGiftPending,false);
+  assert.equal(JSON.stringify(s.costume),before);
+}
 // 장식에서 페인트와 손장식은 독립적이다. 착용 조건과 체력 변화는 불러와도 같다.
 {
   let s=game.start();
@@ -673,12 +713,15 @@ assert.equal(draws, 0);
   assert.deepEqual([book.number,book.name,book.grade,book.slot],[10,'애플북','영웅','hand']);
   assert.equal(game.costumeCategory(book),'accessory');
   assert.equal(game.applyCostume(s,{hand:book.id}),false);
+  s=game.load(JSON.stringify(s));
+  assert.deepEqual(s.costume.owned,[book.id]);
+  assert.equal(s.welcomeGiftPending,false);
   s.costume.tickets=6;
   const rolls=tops.flatMap((_,i)=>[0,(4.5+i)/9]).concat([.99,0]);
   const draws=game.drawCostumes(s,5,()=>rolls.shift());
-  assert.deepEqual(draws.map(r=>r.item),[...tops,book]);
-  assert.equal(game.drawCostumes(s,1,()=>.99)[0].pieces,8);
-  assert.deepEqual([s.costume.tickets,s.costume.pieces],[0,8]);
+  assert.deepEqual(draws.map(r=>r.item),[...tops,game.COSTUMES[0]]);
+  assert.equal(game.drawCostumes(s,1,()=>.99)[0].pieces,1);
+  assert.deepEqual([s.costume.tickets,s.costume.pieces],[0,1]);
   const stats=()=>[s.keeper.hp,...Object.values(game.keeperStats(s.keeper))];
   assert.deepEqual(stats(),[10,10,3,0]);
   game.grantDevCostumes(s);
@@ -718,7 +761,7 @@ assert.equal(draws, 0);
   game.regenKeeperHp(s);
   assert.deepEqual(stats(),[6,16,7,1]);
 }
-console.log('상·하의와 장식 동시 착용, 영웅 등급 중복 보상, 애플북 착용·해제·저장 및 체력 검사 통과');
+console.log('여관 2레벨 웰컴 이벤트, 뽑기 제외, 상·하의와 장식 동시 착용, 애플북 착용·해제·저장 및 체력 검사 통과');
 
 // Development controls update the current inn, including work already paid for.
 {

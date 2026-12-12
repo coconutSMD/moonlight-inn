@@ -53,7 +53,17 @@ def play(browser, url, width, height, level, captures):
         expect(page.locator(".guestbook-lesson")).to_have_count(0)
         page.clock.run_for(1000)
         complete = page.get_by_role("dialog", name="여관 2레벨 업그레이드 완료!")
+        expect(complete).not_to_contain_text("애플북")
         complete.get_by_role("button", name="확인").tap()
+        welcome = page.get_by_role("dialog", name="웰컴 이벤트")
+        expect(welcome.locator('.welcome-gift > [data-item-grade="영웅"]:last-child')).to_have_text("애플북")
+        expect(welcome.locator('.grade-frame')).to_have_attribute('aria-label', '영웅 등급')
+        assert page.evaluate("k=>JSON.parse(localStorage.getItem(k)).costume.owned", key) == ['costume-010']
+        page.reload()
+        expect(welcome).to_be_visible()
+        welcome.get_by_role("button", name="확인").tap()
+        assert not page.evaluate("k=>JSON.parse(localStorage.getItem(k)).welcomeGiftPending", key)
+    assert page.evaluate("k=>JSON.parse(localStorage.getItem(k)).costume.owned", key) == ['costume-010']
     intro = page.get_by_role("dialog", name="여관 주인 안내")
     lesson = page.locator(".guestbook-lesson")
     expect(lesson).to_have_text("이제부터 당신은 여관 주인입니다.")

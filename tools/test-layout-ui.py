@@ -634,12 +634,13 @@ def check_puru_debut(browser, url):
     page.clock.install(time=now)
     page.clock.pause_at(now + timedelta(seconds=1))
     open_fixture_storage(page, url + "dev/")
-    page.evaluate("""() => localStorage.setItem('moonlight-inn-v1', JSON.stringify({
-        v:1, innkeeper:'솔잎', inn:1, buildEnd:1000, heroes:{}, parties:[], openingCue:'', discovered:['dodoring'],
+    page.evaluate("""() => localStorage.setItem('dev:moonlight-inn-v1', JSON.stringify({
+        v:1, innkeeper:'솔잎', inn:1, gold:0, buildEnd:1000, heroes:{}, parties:[], openingCue:'', discovered:['dodoring'],
         guestWorld:{guestbookGuide:'read',introduced:['dodoring']}, seen:{도도링:1}, nextGuest:5000,
         dodoringLetter:'read', lastSeen:Date.now()
     }))""")
     page.goto(url + "dev/?t=15:00")
+    page.locator("#loading.done").wait_for(state="attached")
     scene = page.get_by_role("region", name="푸루와의 첫 만남")
     speech = scene.locator(".opening-speech")
     line = speech.locator(".opening-line")
@@ -649,6 +650,10 @@ def check_puru_debut(browser, url):
     expect(notice).to_have_accessible_name("여관 2레벨 업그레이드 완료!")
     expect(notice).to_contain_text("5골드 → 6골드")
     expect(notice).to_contain_text("마을 게시판 건설 해금")
+    notice.get_by_role("button", name="확인").tap()
+    expect(notice).to_have_accessible_name("웰컴 이벤트")
+    expect(notice).to_contain_text("애플북")
+    expect(page.get_by_role("region", name="바미와의 첫 만남")).to_be_hidden()
     notice.get_by_role("button", name="확인").tap()
     expect(page.get_by_role("region", name="바미와의 첫 만남")).to_be_visible()
     expect(scene).to_be_hidden()
@@ -676,7 +681,7 @@ def check_puru_debut(browser, url):
     page.reload()
     expect(line).to_have_text("나를 위한 쉼터가 여기 있었다니!")
     expect(scene.get_by_role("button", name="장면 건너뛰기", exact=True)).to_be_visible()
-    assert page.evaluate("!JSON.parse(localStorage.getItem('moonlight-inn-v1')).discovered.includes('puru')")
+    assert page.evaluate("!JSON.parse(localStorage.getItem('dev:moonlight-inn-v1')).discovered.includes('puru')")
     speech.tap()
     page.clock.run_for(1000)
     expect(speech).to_be_hidden()
@@ -699,7 +704,7 @@ def check_puru_debut(browser, url):
     expect(scene).to_be_hidden()
     expect(page.locator(".room-count b")).to_have_text("1 / 2")
     expect(page.locator(".guest-name", has_text="푸루")).to_be_visible()
-    saved = page.evaluate("JSON.parse(localStorage.getItem('moonlight-inn-v1'))")
+    saved = page.evaluate("JSON.parse(localStorage.getItem('dev:moonlight-inn-v1'))")
     assert saved["seen"]["푸루"] == saved["discovered"].count("puru") == 1
     assert saved["guestJournals"]["puru"]["trip"] is None
     page.locator('[data-tab=guide]').tap()
