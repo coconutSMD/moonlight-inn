@@ -277,7 +277,25 @@ def check_costume(browser, url):
     click('ticket-confirm')
     expect(wallet).to_have_text(['0', '10'])
     expect(offers.first).to_be_disabled()
-    page.locator('[data-act="shop-tab"][data-id="costume"]').tap()
+
+    # Changing the shelf must not move the sign, balances, menu or the start of the display.
+    def shop_layout(tab):
+        page.locator(f'[data-act="shop-tab"][data-id="{tab}"]').tap()
+        return page.locator('.shop2').evaluate("""shop=>{
+            const panel=shop.querySelector('.shop2-gacha') || shop.querySelector('.shop2-main');
+            const fixed=shop.querySelectorAll('#shop-title, .shop2-wallet, .shop2-tabs, .shop2-tabs button');
+            const origin=panel.getBoundingClientRect();
+            return [origin.left,origin.top,...Array.from(fixed,el=>{
+                const {left,top,width,height}=el.getBoundingClientRect();
+                return [left,top,width,height];
+            })];
+        }""")
+
+    for width, height in [(1920, 1080), (1024, 600)]:
+        page.set_viewport_size(dict(width=width, height=height))
+        reference = shop_layout('ticket')
+        assert shop_layout('piece') == reference
+        assert shop_layout('costume') == reference
     expect(page.locator('.costume-wallet')).to_contain_text('5장')
     # The controls stay over the artwork, including on short landscape screens.
     stage = page.locator('.shop2-gacha')
