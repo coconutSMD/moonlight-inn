@@ -355,6 +355,7 @@ body.page #view .hcard,body.page #view .relic{background:#2a1d13}
 #perf-badge[hidden]{display:none}
 .perf-report{margin-top:8px;height:9em;font-size:11px}
 .dev-att-buttons{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;width:100%}
+.dev-grants{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;width:min(100%,328px)}
 .dev-switch i{flex:none;display:block;width:34px;height:20px;border-radius:12px;padding:2px;border:1px solid #ab926d;background:#392b23}
 .dev-switch i::after{content:"";display:block;width:14px;height:14px;border-radius:50%;background:#e1ceb0}
 .dev-switch[aria-checked=true] i{background:#55734b;border-color:#b2c594}
@@ -6902,7 +6903,7 @@ const WORLD={"phases":{"dawn":{"bg":"img/sky/dawn/bg.webp?h=bd87ecd8","top":"#10
 // ===== ASSET HASH START =====
 // tools/prep-assets.py 가 만든 값. 손으로 고치지 말고 도구를 다시 돌린다.
 const ASSET_HASH={"img/items/bat-wing.webp":"ee4920fd","img/items/bone.webp":"229e396b","img/items/borders/border-hero.webp":"3420e809","img/items/borders/border-high.webp":"4a7086e0","img/items/borders/border-legend.webp":"a8837052","img/items/borders/border-legendary.webp":"ea04d188","img/items/borders/border-rare.webp":"b83136f1","img/items/borders/border-uncommon.webp":"2fc9b550","img/items/borders/border-unique.webp":"4ed4fb85","img/items/broken-arrow.webp":"c4513f2e","img/items/gravel.webp":"be6cafaa","img/items/leaf.webp":"2dc55012","img/items/leather.webp":"83e3d5c2","img/items/pebble.webp":"bb421cfb","img/items/rope.webp":"d5efab0c","img/items/slime-jelly.webp":"b143caac","img/items/spider-silk.webp":"05276df5","img/items/twig.webp":"90b243ce","img/items/wild-mushroom.webp":"adb7aefd","img/items/wolf-tooth.webp":"ab453918","img/items/worn-glove.webp":"1db7593b","img/guestbook/catalog/anonymous-guest.webp":"5697e2fe","img/guestbook/catalog/bag.webp":"5ce37547","img/guestbook/catalog/chest.webp":"82af622d","img/guestbook/catalog/mushroom-soup.webp":"9d455d96","img/guestbook/catalog/oakleaf-potion.webp":"5baa3213","img/guestbook/catalog/wooden-cookbook.webp":"bd7a9b3b","img/tutorial/bag-items.webp":"c3bcd972","img/tutorial/bathing.webp":"cdc91759","img/tutorial/guest-cards.webp":"0db8839f","img/tutorial/item-sale.webp":"d454b4b7","img/tutorial/merchant-level.webp":"1d96952d","img/tutorial/merchant-loot.webp":"37206ff0","img/tutorial/merchant-shelf.webp":"fdba49d0","img/tutorial/merchant-visit.webp":"119f0df1","img/tutorial/return-gift.webp":"7e9337f1","img/tutorial/spring-hours.webp":"d473d2b6","img/tutorial/walking.webp":"78d61a86","img/restaurant/order-tickets/chill.webp":"48a30df4","img/restaurant/order-tickets/coin.webp":"ba502254","img/restaurant/order-tickets/cookbook.webp":"cf108762","img/restaurant/order-tickets/crate.webp":"3e7a6121","img/restaurant/order-tickets/flip.webp":"afcb85ec","img/restaurant/order-tickets/frame.webp":"18f30c34","img/restaurant/order-tickets/header.webp":"9d32e7ee","img/restaurant/order-tickets/lock.webp":"1ac7faff","img/restaurant/order-tickets/mushroom-pudding.webp":"8dca65e5","img/restaurant/order-tickets/panel-wood.webp":"67f85474","img/restaurant/order-tickets/restaurant-lv1.webp":"def92d42","img/restaurant/order-tickets/restaurant-lv2-preview.webp":"98a3a91c","img/restaurant/order-tickets/shelf-frame.webp":"815c8ce7","img/restaurant/order-tickets/shelf-plate.webp":"b5f3e466","img/restaurant/order-tickets/shelf-wood.webp":"819897cb","img/restaurant/order-tickets/slime-pudding.webp":"bc7a50eb","img/restaurant/order-tickets/stir.webp":"98c30fe7","img/restaurant/order-tickets/upgrade.webp":"297a80b2","audio/inn-theme-2.mp3":"de4b79db","audio/inn-theme-3.mp3":"cd58d405","audio/inn-theme-4.mp3":"67d60e5f","audio/inn-theme-5.mp3":"94db9525","audio/inn-theme.mp3":"4001084b"};
-const BUILD='f2d4e2848546';
+const BUILD='be0929199e53';
 // ===== ASSET HASH END =====
 // Every picture and font address carries a fingerprint of the file, so a changed file is fetched
 // at once and an unchanged one stays cached. Addresses written in this file are stamped by the tool;
@@ -8991,6 +8992,8 @@ function devAttendanceStatusText(){
   if(!a.first)return '아직 출석한 적 없음';
   return (s.claimedToday?'오늘 출석함':'오늘 출석 가능')+' · 연속 '+s.streak+'일 · 좋은 보상 '+attendanceChanceText(s.chance);
 }
+const DEV_DRAW_TICKETS=10;
+function devDrawBalanceText(){return '뽑기권 '+state.costume.tickets.toLocaleString('ko-KR')+'장';}
 function devCostumeText(){return state.costume.owned.length+' / '+COSTUMES.length;}
 function devKeeperText(){const k=state.keeper;return 'Lv. '+k.lv+' · '+keeperExpText(k)+' · 체력 '+k.hp+'/'+keeperStats(k).hp;}
 /* DEV_ONLY_END */
@@ -9139,8 +9142,10 @@ document.addEventListener('change',async e=>{
 function settingsFields(){
   /* DEV_ONLY_START */
   const dev=PUBLIC?'':'<section class="dev-controls"><h3>개발판 도구</h3>'
-    +'<div class="dev-control"><div><strong>보유 골드</strong><small><span id="dev-wallet">'+state.gold.toLocaleString('ko-KR')+'</span>골드</small></div>'
-    +'<button type="button" class="register-button primary" data-act="dev-gold">10,000골드 받기</button></div>'
+    +'<div class="dev-control"><div><strong>보유 재화</strong><small><span id="dev-wallet">'+state.gold.toLocaleString('ko-KR')+'</span>골드 · '
+    +'<span id="dev-draw-balance" aria-live="polite">'+devDrawBalanceText()+'</span></small></div>'
+    +'<div class="dev-grants"><button type="button" class="register-button primary" data-act="dev-gold">10,000골드 받기</button>'
+    +'<button type="button" class="register-button primary" data-act="dev-draw-tickets">뽑기권 '+DEV_DRAW_TICKETS+'장 받기</button></div></div>'
     +'<div class="dev-control"><div><strong>여관 주인 경험치</strong><small id="dev-keeper">'+devKeeperText()+'</small></div>'
     +'<div class="dev-att-buttons"><button type="button" class="register-button" data-act="dev-keeper-exp">경험치 150 받기</button>'
     +'<button type="button" class="register-button" data-act="dev-keeper-hp">체력 채우기</button></div></div>'
@@ -12317,12 +12322,18 @@ document.addEventListener('click',function(e){
      if(label)label.textContent=devKeeperText();
      $('#code').value='';
      save(lastTick);updateDyn();break;}
+   case 'dev-draw-tickets':
    case 'dev-costumes':
      if(PUBLIC||!activeWriter()||!b.closest('.dev-controls'))break;
      tick();if(!b.isConnected)break;
-     grantDevCostumes(state);
-     $('#dev-costume-count').textContent=devCostumeText();
-     b.disabled=true;
+     if(act==='dev-draw-tickets'){
+       state.costume.tickets+=DEV_DRAW_TICKETS;
+       $('#dev-draw-balance').textContent=devDrawBalanceText();
+     }else{
+       grantDevCostumes(state);
+       $('#dev-costume-count').textContent=devCostumeText();
+       b.disabled=true;
+     }
      $('#code').value='';
      save(lastTick);
      if(tab==='shop')render();

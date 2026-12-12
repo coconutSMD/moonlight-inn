@@ -216,6 +216,20 @@ def check(browser, url):
     assert awarded['costume'] == dict(owned=['costume-001','costume-002','costume-003','costume-004'],
                                       equipped={}, tickets=0, pieces=0)
     assert awarded['inn'] == 2 and awarded['gold'] == 12310
+    tickets = page.get_by_role('button', name='뽑기권 10장 받기')
+    assert tickets.evaluate("""button=>{
+        const gold=button.previousElementSibling, a=gold.getBoundingClientRect(), b=button.getBoundingClientRect();
+        return gold.dataset.act==='dev-gold' && a.right<=b.left && a.top===b.top &&
+            a.width===b.width && a.height===b.height && b.height>=44;
+    }""")
+    for total in (10, 20):
+        tickets.click()
+        expect(page.locator('#dev-draw-balance')).to_have_text(f'뽑기권 {total}장')
+        expect(page.locator('#code')).to_have_value('')
+    click('export')
+    credited = json.loads(b64decode(page.locator('#code').input_value()))['save']
+    assert credited['costume'] == dict(awarded['costume'], tickets=20)
+    assert credited['gold'] == awarded['gold'] and credited['innTickets'] == awarded['innTickets']
     click('close')
     click('keeper')
     click('wardrobe')
@@ -227,6 +241,7 @@ def check(browser, url):
     assert page.evaluate('key=>JSON.parse(localStorage.getItem(key)).costume.equipped', KEY) == {'bottom':'costume-003'}
     click('settings')
     expect(grant).to_be_disabled()
+    expect(page.locator('#dev-draw-balance')).to_have_text('뽑기권 20장')
     print('OK all costumes before shop unlock, export, equip and reload')
     assert not errors, errors
     ctx.close()
