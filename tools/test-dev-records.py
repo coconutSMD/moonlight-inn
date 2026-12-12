@@ -273,7 +273,24 @@ def check_costume(browser, url):
     expect(page.locator('.wardrobe-slot')).to_have_count(1)
     expect(page.locator('.wardrobe-slot .costume-icon')).to_have_attribute('src', icon)
     expect(panel.locator('.wardrobe-list h3')).to_have_text('내 의상 (1)')
+    slot = panel.locator('.wardrobe-slot')
+    preview = panel.locator('.wardrobe-preview img')
+
+    def check_tee(saved, wearing):
+        # The glow tracks saved equipment. The pressed border tracks the preview.
+        assert wardrobe()['equipped'] == ({'top': 'costume-001'} if saved else {})
+        expect(slot).to_have_attribute('aria-pressed', 'true' if wearing else 'false')
+        expect(panel.locator('.wardrobe-slot[data-equipped]')).to_have_count(int(saved))
+        expect(preview).to_have_attribute('src', re.compile('^data:image/' if wearing else 'stand-'))
+        for action in ('wardrobe-clear', 'wardrobe-apply'):
+            expect(panel.locator(f'[data-act="{action}"]')).to_be_enabled(enabled=saved != wearing)
+
     before = wardrobe()
+    check_tee(False, False)
+    click('wardrobe-pick')
+    check_tee(False, True)
+    click('wardrobe-clear')
+    check_tee(False, False)
     click('wardrobe-pick')
     expect(grid.locator('li:first-child button')).to_have_accessible_name('흰 티 · 일반 · 상의')
     expect(grid.locator('li[aria-hidden="true"]')).to_have_count(14)
@@ -291,8 +308,7 @@ def check_costume(browser, url):
                     Math.abs(cell.width-first.width)<1 && cell.x===cells[i%5].x &&
                     cell.y===cells[i-i%5].y);
         }""")
-    preview = page.locator('.wardrobe-preview img')
-    expect(preview).to_have_attribute('src', re.compile('^data:image/'))
+    check_tee(False, True)
     # Compare the game canvas with each original 2x reference, including the wraparound.
     poses = ('front-right', 'right', 'back-right', 'back', 'back-left', 'left', 'front-left', 'front')
     turn = page.locator('.wardrobe-facing [data-step="1"]')
@@ -322,6 +338,7 @@ def check_costume(browser, url):
     assert wardrobe() == before
     expect(panel.locator('[data-act="wardrobe-apply"]')).to_be_enabled()
     click('wardrobe-apply')
+    assert wardrobe()['equipped'] == {'top': 'costume-001'}
     expect(page.locator('[data-act="costume-draw"]').first).to_be_disabled()
     page.locator('[data-act="shop-tab"][data-id="piece"]').click()
     click('costume-exchange')
@@ -360,9 +377,17 @@ def check_costume(browser, url):
         return Math.abs(box.left-name.left)<1 && box.width<name.width && box.height>=44;
     }""")
     closet.tap()
+    check_tee(True, True)
+    click('wardrobe-pick')
+    check_tee(True, False)
     click('wardrobe-clear')
+    check_tee(True, True)
+    click('wardrobe-pick')
+    check_tee(True, False)
     click('wardrobe-apply')
     assert wardrobe()['equipped'] == {}
+    closet.tap()
+    check_tee(False, False)
     click('close')
     click('settings')
     page.locator('#import').fill(code)
