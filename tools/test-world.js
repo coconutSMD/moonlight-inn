@@ -87,7 +87,7 @@ if (api.PUBLIC !== undefined) {
   assert.strictEqual(fresh.guestWorld.readNews, api.LATEST_NEWS, '새로 시작하면 뉴스 점이 없어야 해요');
   assert.strictEqual(fresh.season, api.SAVE_SEASON, '새 저장에 개업 이후 표시가 있어야 해요');
   // 개발판 도구는 공개판에 없고, 공개판 1.3부터 모든 손님·재료·요리는 공개판에도 있다.
-  assert.doesNotMatch(html, /grantDevGold|setQuickWork|dev-gold|dev-quick|dev-controls|devAttendance|DEV_NEWS|show me the money|no time no mercy|perfWrap|dev-perf|moonlight-inn-perf/i);
+  assert.doesNotMatch(html, /grantDevGold|grantDevCostumes|setQuickWork|dev-gold|dev-costumes|dev-quick|dev-controls|devAttendance|DEV_NEWS|show me the money|no time no mercy|perfWrap|dev-perf|moonlight-inn-perf/i);
   // 카드 짝 맞추기와 여관 6레벨은 아직 개발판에서만 시험한다.
   if (api.MINIGAMES) assert.deepStrictEqual(api.MINIGAMES.map(game => game.id), ['sweep'], '공개판 미니게임은 숲길 청소만');
   assert.doesNotMatch(html, /tent-6-|"inn6"/, '여관 6레벨 그림은 공개판에 없어요');

@@ -960,6 +960,24 @@ def prepare_shop_ui(art, check_only):
     for category, size in (('general-goods', (176, 44)), ('ticket-exchange', (250, 44)), ('costume-draw', (400, 50))):
         for state in ('normal', 'pressed', 'disabled'):
             doubles[f'buy-{category}-{state}'] = (f'buy-buttons/{category}/{state}.png', size)
+    # Keep the full transparent canvas on both halves of the capsule and each light layer.
+    scene = (1632, 1116)
+    draw = {
+        'ready/panel': scene, 'scene': scene,
+        'layers/background': scene, 'layers/frame': scene, 'layers/machine': (608, 800),
+        'layers/aura': (896, 844), 'layers/shadow': (672, 56), 'layers/reflection': (824, 128),
+        'ui/balance': (220, 76), 'ui/skip': (254, 76), 'ui/flourish': (408, 36), 'ui/wardrobe': (96, 32),
+        'fx/burst': (792, 792), 'fx/spark': (28, 28), 'fx/star': (56, 56),
+        'capsule_top': (512, 512), 'capsule_base': (512, 512),
+    }
+    for button in ('one', 'six', 'help'):
+        for state in ('normal', 'hover', 'pressed', 'disabled'):
+            draw[f'ready/{button}_{state}'] = (76, 76) if button == 'help' else (472, 200)
+    for level, grade in enumerate(('common', 'uncommon', 'rare', 'advanced', 'hero', 'unique', 'legend'), 1):
+        for light in ('aura', 'seam'):
+            draw[f'lights/{level}_{grade}_{light}'] = scene
+    for key, size in draw.items():
+        doubles[f'draw/{key}'] = (f'draw/{key}.png', size)
     for name, (rel, size) in doubles.items():
         im = load(rel, size, solid=False)
         if not is_2x(im):

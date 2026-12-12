@@ -66,7 +66,7 @@ def check(browser, url):
         assert page.evaluate("localStorage.getItem('moonlight-inn-v1')") == 'public sentinel'
 
     def click(action):
-        page.locator(f'[data-act="{action}"]:visible').first.click()
+        page.locator(f'button[data-act="{action}"]:visible').first.click()
 
     open_game(1234)
     click('settings')
@@ -199,6 +199,35 @@ def check(browser, url):
     page.goto(idle)
     open_game(12310)
     print('OK small save with IndexedDB unavailable')
+    # A developer can try the complete wardrobe before the shop opens.
+    click('keeper')
+    expect(page.locator('.keeper-closet')).to_have_count(0)
+    click('close')
+    click('settings')
+    expect(page.locator('.dev-controls')).not_to_contain_text('도도링 진화 장면')
+    grant = page.get_by_role('button', name='코스튬 모두 받기')
+    click('export')
+    grant.click()
+    expect(page.locator('#code')).to_have_value('')
+    expect(page.locator('#dev-costume-count')).to_have_text('4 / 4')
+    expect(grant).to_be_disabled()
+    click('export')
+    awarded = json.loads(b64decode(page.locator('#code').input_value()))['save']
+    assert awarded['costume'] == dict(owned=['costume-001','costume-002','costume-003','costume-004'],
+                                      equipped={}, tickets=0, pieces=0)
+    assert awarded['inn'] == 2 and awarded['gold'] == 12310
+    click('close')
+    click('keeper')
+    click('wardrobe')
+    page.locator('[data-act="wardrobe-category"][data-id="bottom"]').click()
+    expect(page.locator('.wardrobe-slot')).to_have_count(2)
+    page.locator('.wardrobe-slot[data-id="costume-003"]').click()
+    click('wardrobe-apply')
+    open_game(12310)
+    assert page.evaluate('key=>JSON.parse(localStorage.getItem(key)).costume.equipped', KEY) == {'bottom':'costume-003'}
+    click('settings')
+    expect(grant).to_be_disabled()
+    print('OK all costumes before shop unlock, export, equip and reload')
     assert not errors, errors
     ctx.close()
 
@@ -250,20 +279,35 @@ def check_costume(browser, url):
     expect(offers.first).to_be_disabled()
     page.locator('[data-act="shop-tab"][data-id="costume"]').tap()
     expect(page.locator('.costume-wallet')).to_contain_text('5장')
-    expect(page.locator('.shop2-pool-slot')).to_have_text(['흰 티', '검정 반바지', '올리브 롱 스커트', '살구색 페인트'])
+    # The controls stay over the artwork, including on short landscape screens.
+    stage = page.locator('.shop2-gacha')
+    expect(stage.locator('.draw-panel')).to_have_attribute('src', re.compile(r'/draw/ready/panel\.webp\?h='))
+    assert stage.evaluate("""el=>{
+        const r=el.getBoundingClientRect(), view=document.querySelector('#view').getBoundingClientRect();
+        const [a,b]=[...el.querySelectorAll('.shop2-pull')].map(btn=>btn.getBoundingClientRect());
+        return Math.abs(r.width/r.height-816/558)<.01 && r.top>=view.top && r.bottom<=view.bottom+1 &&
+            a.right<b.left && Math.abs(a.width-b.width)<1 && a.top===b.top &&
+            [...el.querySelectorAll('button')].every(btn=>{
+                const p=btn.getBoundingClientRect();
+                return p.height>=44 && p.bottom<=r.bottom && p.left>=r.left && p.right<=r.right;
+            });
+    }""")
+    expect(stage.locator('.costume-samples, .shop2-pool, [data-act=wardrobe], [data-act=costume-preview]')).to_have_count(0)
     click('costume-rates')
     expect(page.locator('.wardrobe-back')).to_have_count(0)
     expect(page.locator('.costume-rates tbody tr')).to_have_count(1)
     expect(page.locator('.costume-rates tbody tr > *')).to_have_text(['일반', '100%', '1개'])
     click('close')
-    icons = page.locator('.shop2-pool-slot .costume-icon')
-    icon, shorts_icon, skirt_icon, paint_icon = icons.evaluate_all("images=>images.map(img=>img.getAttribute('src'))")
-    assert '001-white-tee/icon.webp' in icon and '002-black-shorts/icon.webp' in shorts_icon
-    assert '003-olive-skirt/icon.webp' in skirt_icon
-    assert '004-peach-paint/icon.webp' in paint_icon
-    expect(page.locator('[data-act="costume-preview"]')).to_have_count(0)
     assert wardrobe() == dict(tickets=5, pieces=5, owned=[], equipped={})
-    click('wardrobe')
+
+    def open_wardrobe():
+        page.locator('#tabs [data-tab="inn"]').tap()
+        click('keeper')
+        click('wardrobe')
+
+    folders = ('001-white-tee', '002-black-shorts', '003-olive-skirt', '004-peach-paint')
+    icon, shorts_icon, skirt_icon, paint_icon = [re.compile('/'+folder+r'/icon\.webp\?h=') for folder in folders]
+    open_wardrobe()
     panel = page.locator('.wardrobe')
     back = panel.get_by_role('button', name='내 정보로 돌아가기')
     assert back.evaluate("""button=>{
@@ -321,21 +365,66 @@ def check_costume(browser, url):
     expect(page.locator('.keeper-closet')).to_be_focused()
     click('close')
 
-    def draw(cost, roll):
+    page.locator('#tabs [data-tab="shop"]').tap()
+
+    def draw(cost, roll, *, skip=False, reduced=False):
+        page.emulate_media(reduced_motion='reduce' if reduced else 'no-preference')
         button = page.locator(f'[data-act="costume-draw"][data-i="{cost}"]')
         expect(button).to_be_enabled()
         button.evaluate("""(btn,roll)=>{
             const random=Math.random;
             try{Math.random=()=>roll;btn.click();}finally{Math.random=random;}
         }""", roll)
+        result = page.locator('.costume-results')
+        paid = wardrobe()
+        expect(result.locator('[data-act=wardrobe], .costume-tile')).to_have_count(0)
+        expect(result).not_to_contain_text('새 의상')
+        if not reduced:
+            expect(result).to_have_attribute('data-reveal', 'playing')
+            page.keyboard.press('Escape')
+            expect(result).to_be_visible()
+            if skip:
+                result.get_by_role('button', name='건너뛰기').tap()
+        expect(result).to_have_attribute('data-reveal', 'result', timeout=11000)
+        expect(result.locator('.draw-skip')).to_have_count(0)
+        expect(result.locator('.costume-prizes li')).to_have_count(6 if cost == 5 else 1)
+        assert wardrobe() == paid
+        assert result.evaluate("""el=>{
+            const box=el.getBoundingClientRect(), stage=document.querySelector('.shop2-gacha').getBoundingClientRect();
+            const cv=el.querySelector('canvas');
+            const data=cv.getContext('2d').getImageData(0,0,cv.width,cv.height).data;
+            return ['top','left','width','height'].every(k=>Math.abs(box[k]-stage[k])<1) &&
+                cv.width===816 && cv.height===558 && !data[3] && data.some((v,i)=>i%4===3&&v>0);
+        }""")
+
+    def dismiss_rewards():
+        page.wait_for_timeout(170)  # A tap that skipped the animation cannot also dismiss the result.
+        page.locator('.draw-action').tap()
+        expect(page.locator('.costume-results')).to_have_count(0)
 
     # The first tee goes into the closet and five duplicates earn a piece each.
     draw(5, 0.1)
-    expect(page.locator('.costume-prizes li strong')).to_have_text(['흰 티']*6)
+    # Inspect the actual six drawings too. Only the five converted gems have blue facets.
+    assert page.locator('.costume-results canvas').evaluate("""canvas=>{
+        const ctx=canvas.getContext('2d');
+        return Array.from({length:6},(_,i)=>{
+            const x=184+(i%3)*224, y=171+Math.floor(i/3)*216;
+            const pixels=ctx.getImageData(x-85,y-85,170,170).data;
+            let blue=0, opaque=0;
+            for(let p=0;p<pixels.length;p+=4){
+                if(pixels[p+3]<200)continue;
+                opaque++;
+                if(pixels[p+2]>pixels[p]+15)blue++;
+            }
+            return opaque>1000 && (i===0 ? blue===0 : blue>opaque*.1);
+        }).every(Boolean);
+    }""")
+    expect(page.locator('.costume-prizes li:not(.is-duplicate) span')).to_have_text('흰 티')
     expect(page.locator('.costume-prizes .is-duplicate')).to_have_count(5)
     expect(page.locator('.costume-prizes .is-duplicate').first).to_contain_text('마법의 조각 +1')
     assert wardrobe() == dict(tickets=0, pieces=10, owned=['costume-001'], equipped={})
-    click('wardrobe')
+    dismiss_rewards()
+    open_wardrobe()
     expect_hats()
     for name in labels:
         choose(name)
@@ -423,6 +512,8 @@ def check_costume(browser, url):
     expect(panel.locator('[data-act="wardrobe-apply"]')).to_be_enabled()
     click('wardrobe-apply')
     assert wardrobe()['equipped'] == {'top': 'costume-001'}
+    click('close')
+    page.locator('#tabs [data-tab="shop"]').tap()
     expect(page.locator('[data-act="costume-draw"]').first).to_be_disabled()
     page.locator('[data-act="shop-tab"][data-id="piece"]').click()
     click('costume-exchange')
@@ -431,13 +522,14 @@ def check_costume(browser, url):
     assert equipped == dict(tickets=1, pieces=0, owned=['costume-001'], equipped={'top':'costume-001'})
     # The exchange ticket yields shorts. Previewing them must keep the tee on.
     page.locator('[data-act="shop-tab"][data-id="costume"]').click()
-    draw(1, 0.4)
-    expect(page.locator('.costume-prizes li strong')).to_have_text('검정 반바지')
+    draw(1, 0.4, skip=True)
+    expect(page.locator('.costume-prizes li span')).to_have_text('검정 반바지')
     expect(page.locator('.costume-prizes .costume-icon')).to_have_attribute('src', shorts_icon)
-    expect(page.locator('.costume-prizes small')).to_contain_text('하의')
     expect(page.locator('.costume-prizes .is-duplicate')).to_have_count(0)
-    click('close')
-    page.locator('[data-act="costume-preview"][data-id="costume-002"]').click()
+    dismiss_rewards()
+    open_wardrobe()
+    choose('하의')
+    grid.locator('[data-id="costume-002"]').tap()
     expect(active).to_have_accessible_name('하의')
     expect(slot).to_have_accessible_name('검정 반바지 · 일반 · 하의')
     expect(slot.locator('img')).to_have_attribute('src', shorts_icon)
@@ -464,7 +556,7 @@ def check_costume(browser, url):
     legacy['save']['costume']['equipped']['hat'] = 'demo-crown'
     legacy['save']['costume']['tickets'] = 2
     code = b64encode(json.dumps(legacy).encode()).decode()
-    page.keyboard.press('Escape')
+    click('close')
     click('keeper')
     closet = page.locator('[data-keeper-info]').get_by_role('button', name='코스튬', exact=True)
     expect(closet).to_be_visible()
@@ -481,7 +573,7 @@ def check_costume(browser, url):
     click('wardrobe-pick')
     check_tee(True, False, shorts=True)
     expect(preview).not_to_have_attribute('src', together)
-    back.press('Enter')
+    back.tap()
     expect(closet).to_be_focused()
     assert wardrobe() == equipped
     closet.tap()
@@ -520,11 +612,13 @@ def check_costume(browser, url):
     expect(page.locator('.kh-portrait img')).to_have_attribute('src', re.compile('^data:image/'))
     # Switching bottoms leaves the shirt on, with the skirt's bow above it in all eight poses.
     page.locator('#tabs [data-tab="shop"]').click()
-    draw(1, 0.6)
-    expect(page.locator('.costume-prizes li strong')).to_have_text('올리브 롱 스커트')
+    draw(1, 0.6, reduced=True)
+    expect(page.locator('.costume-prizes li span')).to_have_text('올리브 롱 스커트')
     expect(page.locator('.costume-prizes .costume-icon')).to_have_attribute('src', skirt_icon)
-    click('close')
-    page.locator('[data-act="costume-preview"][data-id="costume-003"]').click()
+    dismiss_rewards()
+    open_wardrobe()
+    choose('하의')
+    grid.locator('[data-id="costume-003"]').tap()
     expect(active).to_have_accessible_name('하의')
     expect(slot).to_have_count(2)
     expect(slot.first).to_have_attribute('aria-pressed', 'false')
@@ -536,12 +630,15 @@ def check_costume(browser, url):
     unpainted = preview.get_attribute('src')
     assert wardrobe()['equipped'] == equipped['equipped']
     click('wardrobe-apply')
-    draw(1, 0.9)
-    expect(page.locator('.costume-prizes li strong')).to_have_text('살구색 페인트')
-    expect(page.locator('.costume-prizes small')).to_contain_text('장식')
-    expect(page.locator('.costume-prizes .costume-icon')).to_have_attribute('src', paint_icon)
     click('close')
-    page.locator('[data-act="costume-preview"][data-id="costume-004"]').click()
+    page.locator('#tabs [data-tab="shop"]').tap()
+    draw(1, 0.9)
+    expect(page.locator('.costume-prizes li span')).to_have_text('살구색 페인트')
+    expect(page.locator('.costume-prizes .costume-icon')).to_have_attribute('src', paint_icon)
+    dismiss_rewards()
+    open_wardrobe()
+    choose('장식')
+    grid.locator('[data-id="costume-004"]').tap()
     expect(active).to_have_accessible_name('장식')
     expect(slot).to_have_accessible_name('살구색 페인트 · 일반 · 장식')
     expect(slot.locator('img')).to_have_attribute('src', paint_icon)

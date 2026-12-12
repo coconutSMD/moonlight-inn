@@ -79,8 +79,8 @@ def play(browser, url, width, height, level, captures):
     expect(spot.locator("img")).to_be_visible()
     tap_center('#top [data-act="settings"]')
     assert stored_step() == "catalog"
-    page.keyboard.press("Tab")
-    expect(page.locator('#tabs [data-tab="guide"]')).to_be_focused()
+    page.keyboard.press("Enter")
+    assert stored_step() == "catalog"
     page.locator('#tabs [data-tab="guide"]').tap()
     expect(spot).to_have_attribute("data-step", "card")
     expect(spot.locator("img")).to_be_visible()
@@ -162,10 +162,9 @@ def play(browser, url, width, height, level, captures):
             expect(copy).to_contain_text("더 높은 모험을 떠날 수도 있습니다.")
         if step == "affinity":
             expect(copy).to_have_text("모험가와의 친밀도는 방문 횟수 또는 숨겨진 조건을 달성하면 올라갑니다.")
-            page.keyboard.press("Tab")
-            expect(note).to_be_focused()
-            expect(note).to_have_css("outline-color", "rgb(118, 149, 170)")
-            page.keyboard.press("Enter")
+            note.press("Enter")
+            assert stored_step() == "affinity"
+            note.tap()
             assert stored_step() == "affinity-benefits"
             expect(copy).to_have_text("친밀도가 올라가면 모험가는 모험에서 얻은 아이템을 주거나 숙박하면서 다른 서비스를 이용할 확률이 올라갑니다.")
             expect(spot).to_have_attribute("data-step","affinity-benefits")
