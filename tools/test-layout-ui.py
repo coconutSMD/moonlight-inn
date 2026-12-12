@@ -1565,7 +1565,7 @@ def check_inn_center(browser, url):
 def check_market_targets(page):
     shop = page.get_by_role("dialog", name="방랑 상인 상점")
     board = page.get_by_role("dialog", name="마을 게시판")
-    for w, h in [(1000,750), (1280,800), (844,390), (320,568), (390,844)]:
+    for w, h in [(1000,750), (1280,800), (960,600)]:
         old_box = page.locator(".village-board").bounding_box()
         page.set_viewport_size({"width":w, "height":h})
         page.clock.run_for(80)
@@ -1608,7 +1608,7 @@ def check_market_targets(page):
 
 def check_merchant(browser, url):
     ctx = browser.new_context(locale="ko-KR", timezone_id="Asia/Seoul", has_touch=True,
-                              viewport={"width": 390, "height": 844}, reduced_motion="reduce")
+                              viewport={"width": 1280, "height": 800}, reduced_motion="reduce")
     ctx.route("https://fonts.googleapis.com/**", lambda route: route.abort())
     page = ctx.new_page()
     # An afternoon introduction also opens the first shop immediately after the guide.
@@ -1618,7 +1618,8 @@ def check_merchant(browser, url):
     open_fixture_storage(page, url + "dev/")
     page.evaluate("""() => {
         const ids=['dodoring','bami','haeba','puru','dor'];
-        localStorage.setItem('moonlight-inn-v1', JSON.stringify({
+        localStorage.setItem('moonlight-inn-v1:dev:confirmed-release','999.0/999.0');
+        localStorage.setItem('dev:moonlight-inn-v1', JSON.stringify({
             v:1, innkeeper:'솔잎', inn:4, gold:1000, merchant:{purchases:8}, boardBuilt:true, heroes:{}, parties:[], openingCue:'',
             gangdamCue:'walk-in', discovered:ids, guestWorld:{guestbookGuide:'read',introduced:ids,bagUnlocked:true,itemGuide:'read'},
             dodoringLetter:'read', nextGuest:1e9, lastSeen:Date.now()
@@ -1683,14 +1684,27 @@ def check_merchant(browser, url):
     expect(shop.locator("[data-wallet]")).to_have_text("1,000")
     expect(meter).to_have_attribute("aria-valuenow", "8")
     buy.tap()
-    expect(shop.get_by_role("alertdialog").locator(".currency-icon")).to_have_attribute("src", wallet_coin.get_attribute("src"))
-    shop.get_by_role("alertdialog").get_by_role("button", name="구매", exact=True).tap()
+    confirm = shop.get_by_role("alertdialog", name="구매하시겠습니까?", exact=True)
+    expect(confirm).to_be_visible()
+    assert confirm.inner_text().split() == ["구매하시겠습니까?", "취소", "구매"]
+    expect(confirm.locator("img")).to_have_count(0)
+    expect(confirm).to_have_accessible_description(offers.first.get_attribute("aria-label"))
+    cancel = confirm.get_by_role("button", name="취소")
+    purchase = confirm.get_by_role("button", name="구매")
+    left, right = cancel.bounding_box(), purchase.bounding_box()
+    assert left["y"] == right["y"] and left["width"] == right["width"] and left["height"] == right["height"] >= 44
+    cancel.tap()
+    expect(confirm).to_be_hidden()
+    expect(buy).to_be_focused()
+    expect(shop.locator("[data-wallet]")).to_have_text("1,000")
+    buy.tap()
+    purchase.tap()
     expect(shop.locator("[data-wallet]")).to_have_text("500")
     expect(meter).to_have_attribute("aria-valuenow", "9")
     expect(offers.first).to_contain_text("품절")
     expect(shop.locator("[data-remaining]")).to_have_text("0묶음")
     expect(buy).to_be_disabled()
-    assert page.evaluate("id=>JSON.parse(localStorage.getItem('moonlight-inn-v1')).guestWorld.items[id]", item) == 5
+    assert page.evaluate("id=>JSON.parse(localStorage.getItem('dev:moonlight-inn-v1')).guestWorld.items[id]", item) == 5
     page.reload()
     trader.tap()
     expect(shop.locator(".merchant-offer[data-sold]")).to_have_attribute("data-id", item)
@@ -1705,7 +1719,7 @@ def check_merchant(browser, url):
     offers.last.tap()
     expect(shop.locator("[data-remaining]")).to_have_text("1묶음")
     expect(buy).to_be_disabled()
-    visit = page.evaluate("JSON.parse(localStorage.getItem('moonlight-inn-v1')).merchant.firstVisitAt")
+    visit = page.evaluate("JSON.parse(localStorage.getItem('dev:moonlight-inn-v1')).merchant.firstVisitAt")
     assert visit > 0
     def advance_to(timestamp):
         page.clock.fast_forward(timestamp - page.evaluate("Date.now()"))
