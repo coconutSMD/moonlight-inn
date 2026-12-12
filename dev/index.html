@@ -13,9 +13,9 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
 <!-- The first screen uses these three fonts; start them with the page instead of after the styles. -->
-<link rel="preload" href="fonts/Paperlogy-4Regular.woff2?h=9b2079c3" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="fonts/Paperlogy-5Medium.woff2?h=57550b74" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="fonts/heading.woff2?h=93fd2c3e" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/Paperlogy-4Regular.woff2?h=bcb58b36" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/Paperlogy-5Medium.woff2?h=506a6b7d" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/heading.woff2?h=4bf72cb1" as="font" type="font/woff2" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Jua&display=swap" rel="stylesheet">
@@ -117,11 +117,11 @@ textarea{
 #world .grass{background-position:0 0}
 #world .grass.gust{animation:gust 2.4s steps(24,jump-none) 1}
 @keyframes gust{from{background-position-y:0}to{background-position-y:var(--gend)}}
-@font-face{font-family:SignHeading;src:url(fonts/heading.woff2?h=93fd2c3e) format('woff2');font-display:swap}
-@font-face{font-family:SignCountdown;src:url(fonts/countdown.woff2?h=486aaf16) format('woff2');font-display:swap}
-@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-3Light.woff2?h=0aab594c) format('woff2');font-weight:300;font-display:swap}
-@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-4Regular.woff2?h=9b2079c3) format('woff2');font-weight:400;font-display:swap}
-@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-5Medium.woff2?h=57550b74) format('woff2');font-weight:500;font-display:swap}
+@font-face{font-family:SignHeading;src:url(fonts/heading.woff2?h=4bf72cb1) format('woff2');font-display:swap}
+@font-face{font-family:SignCountdown;src:url(fonts/countdown.woff2?h=3c67853d) format('woff2');font-display:swap}
+@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-3Light.woff2?h=39915afa) format('woff2');font-weight:300;font-display:swap}
+@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-4Regular.woff2?h=bcb58b36) format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-5Medium.woff2?h=506a6b7d) format('woff2');font-weight:500;font-display:swap}
 .build-sign{
   position:absolute;left:618px;top:607px;transform:translate(-50%,-100%);width:9.5em;aspect-ratio:264/167;
   background:url(img/build-sign.webp?h=6266943f) center/contain no-repeat;image-rendering:pixelated;pointer-events:none;
@@ -3116,7 +3116,7 @@ const GUESTS=[
  {id:'solpangu',name:'솔팡우',village:'네이처 마을',occupation:'치안 담당관',adventureRank:'E',
   likes:['guest:chamusae','service:restaurant'],dislikes:['guest:dodoring'],
   guide:{intro:'네이처 마을 치안 담당관.\n단단한 몸과 날렵한 몸을 가지고 있다.',unlock:'여관 4레벨부터 온천을 2레벨로 올리면 솔팡우가 찾아온다.'},
-  firstVisitWhen:s=>s.inn>=4&&s.hotSpringLevel>=2,firstVisitOnUnlock:true,
+  firstVisitWhen:s=>s.inn>=4&&s.hotSpringLevel>=2,firstVisitOnUnlock:true,firstVisitLodges:true,
   lodging:{level:4,weight:1,tier:0,food:0}}
 ];
 // 도감 번호는 등급이 낮은 순서(F → E → D …)로, 같은 등급은 이 목록에 적은 출시 순서대로 이어서 매긴다.
@@ -3988,10 +3988,22 @@ const GANGDAM_CUES=[
   {id:'wares',at:'merchant',text:'여관을 꾸리는 데 쓸 만한 물건도 많답니다. 자주 들러 주세요.'},
   {id:'hours',at:'merchant',text:'여기서 한 시간쯤 장사를 할 거예요. 떠나더라도 네 시간 뒤에 다시 들를게요.'}
 ];
-// 솔팡우의 대사와 전용 연출은 별도 기획 전까지 넣지 않고 온천 앞에 도착하는 동작만 쓴다.
 const SOLPANGU_CUES=[
   {id:'walk-to-spring',walk:true,dir:'left',from:'edge',to:'beforeSpring'},
-  {id:'stop-at-spring',pose:'arrive',dir:'left',from:'beforeSpring',to:'spring',ms:540}
+  {id:'stop-at-spring',pose:'arrive',dir:'left',from:'beforeSpring',to:'spring',frames:[0,1],ms:360},
+  {id:'notice-inn',at:'spring',pose:'arrive',dir:'left',frame:1,text:'아니 이런 곳에 여관이??'},
+  {id:'face-player',at:'spring',pose:'arrive',dir:'left',frames:[1,2,3,4,5],ms:550},
+  {id:'ask-permit',at:'spring',text:'이거 신고는 되어있는 겁니까?'},
+  {id:'get-angry',at:'spring',pose:'front',mood:'불만',shake:true,ms:850},
+  {id:'warn',at:'spring',pose:'front',mood:'불만',text:'흠... 불법이면 저 솔팡우가 가만히 두지 않을 겁니다!'},
+  {id:'cozy',at:'spring',pose:'lookAround',frame:3,text:'그래도 되게 아늑해 보이는군요'},
+  {id:'relax',at:'spring',pose:'lookAround',frames:[3,4,5,5,5,5],mood:'미소',ms:1200},
+  {id:'tired',at:'spring',text:'오늘은 의뢰 2개를 하고 와서 좀 피곤하네요'},
+  {id:'look-around',at:'spring',pose:'lookAround',ms:1680},
+  {id:'just-today',at:'spring',text:'오...늘...만... 쉬고 갈게요...'},
+  {id:'turn-to-door',at:'spring',pose:'depart',dir:'left',ms:540},
+  {id:'enter-inn',walk:true,dir:'left',from:'spring',to:'entrance'},
+  {id:'enter-room',at:'entrance',pose:'sideWalk',dir:'left',frame:0,ms:600,fadeMs:480}
 ];
 const DEBUT_CUES={bami:BAMI_CUES,haeba:HAEBA_CUES,puru:PURU_CUES,dor:DOR_CUES,gangdam:GANGDAM_CUES,solpangu:SOLPANGU_CUES};
 const DEBUT_IDS=Object.keys(DEBUT_CUES);
@@ -4626,7 +4638,7 @@ function guestJournalsFrom(saved){
 function guestWorldFrom(saved){
   const waiting=[];
   for(const entry of Array.isArray(saved?.waiting)?saved.waiting:[]){
-    if(entry&&['room','service','debut'].includes(entry.kind)&&GUESTS.some(g=>g.id===entry.id)&&!waiting.some(row=>row.id===entry.id)){
+    if(entry&&['room','service','debut','first-room'].includes(entry.kind)&&GUESTS.some(g=>g.id===entry.id)&&!waiting.some(row=>row.id===entry.id)){
       const row={id:entry.id,kind:entry.kind,misses:Math.min(MAX_VISIT_MISSES,countOf(entry.misses))};
       // Older queue entries already held their place for the next free seat.
       if(entry.awaitingSeat===true||!Object.hasOwn(entry,'misses'))row.awaitingSeat=true;
@@ -5112,6 +5124,7 @@ function chooseGuestAdventure(adventures,rank,journal){
 function startGuestTrip(guest){
   const journal=state.guestJournals[guest.id];
   if(!GUEST_ADVENTURES.length||journal.trip||!hasMetGuest(state,guest)||state.guests.some(stay=>stay.characterId===guest.id))return;
+  if(state.guestWorld.waiting.some(row=>row.id===guest.id&&row.kind==='first-room'))return;
   const available=GUEST_ADVENTURES.filter(a=>(a.requires||[]).every(key=>state.guestWorld.unlocks.includes(key)));
   const events=available.filter(a=>countOf(a.durationMs)&&a.event?.(state,guest));
   let adventure;
@@ -5290,6 +5303,12 @@ function registerGuest(guest){
 function completeGuestIntroduction(guest,firstService){
   if(!guestLevelReached(state,guest)||state.guestWorld.introduced.includes(guest.id)||(guest.firstVisitWhen&&!guest.firstVisitWhen(state)))return;
   registerGuest(guest);
+  // 완공 직후의 만남은 만실이어도 진행한다. 첫 방문을 기록하고 실제 숙박만 빈자리가 날 때까지 미룬다.
+  if(guest.firstVisitOnUnlock&&firstService===LODGING_SERVICE&&occupiedRooms()>=roomCap()){
+    recordGuestVisit(guest);
+    assignVisitPurpose(state,guest,'first-room').awaitingSeat=true;
+    return;
+  }
   if(!firstService||!checkIn(guest,firstService,true)){
     recordGuestVisit(guest);
     startGuestTrip(guest);
@@ -5345,7 +5364,8 @@ function checkIn(guest,service=LODGING_SERVICE,firstVisit=false,walks){
   if(firstAdmission&&guest.firstVisitService&&service.id!==guest.firstVisitService)return false;
   const lodging=service===LODGING_SERVICE;
   const waiting=state.guestWorld.waiting.find(entry=>entry.id===guest.id);
-  if(waiting&&waiting.kind!==(lodging?'room':'service'))return false;
+  const reserved=firstVisit&&lodging&&waiting?.kind==='first-room';
+  if(waiting&&!reserved&&waiting.kind!==(lodging?'room':'service'))return false;
   if(occupiedRooms()>=roomCap()||(!lodging&&!availableServices(state,guest).includes(service)))return false;
   let total=0;
   if(lodging){
@@ -5377,7 +5397,7 @@ function checkIn(guest,service=LODGING_SERVICE,firstVisit=false,walks){
   reactToCompany(guest,stay);
   const first=!state.seen[guest.name];
   const returnHearts=state.affinity[guest.id];
-  recordGuestVisit(guest);
+  if(!reserved)recordGuestVisit(guest);
   const milestones=state.affinityNotices.filter(n=>n.guestId===guest.id&&n.afterVisit+1===state.seen[guest.name]);
   const events=milestones.map(n=>affinityEventFor(guest,n)).filter(Boolean);
   const storyWalk=events.some(event=>event.cues?.length);
@@ -5438,6 +5458,9 @@ function spawnGuest(walks,scheduled=true){
   if(scheduled)queueReadyReturns(state);
   const candidates=[],reopened=new Set(),waiting=new Map(state.guestWorld.waiting.map(row=>[row.id,row]));
   const roomFree=occupiedRooms()<roomCap();
+  // 첫 만남으로 이미 여관에 들어온 손님은 다시 추첨하거나 입장 모션을 재생하지 않는다.
+  const booked=roomFree&&state.guestWorld.waiting.find(row=>row.kind==='first-room');
+  if(booked)return checkIn(GUESTS.find(g=>g.id===booked.id),LODGING_SERVICE,true);
   for(const guest of GUESTS){
     if(!(GUEST_VISIT_RANK_WEIGHTS[guest.adventureRank]>0)||!(guest.lodging?.weight>0))continue;
     const debut=!guest.firstVisitOnUnlock&&!state.newGuestNotice&&awaitsFirstVisit(state,guest);
@@ -6175,12 +6198,14 @@ function normalize(s){
     if(!guest.firstVisitWhen||!DEBUT_CUES[guest.id])continue;
     const key=guest.id+'Cue';
     if(scene||!awaitsFirstVisit(s,guest)||!DEBUT_CUES[guest.id]?.some(c=>c.id===s[key])||
-      (guest.firstVisitLodges&&occupiedRooms(s)>=roomCap(s.inn)))s[key]='';
+      (guest.firstVisitLodges&&!guest.firstVisitOnUnlock&&occupiedRooms(s)>=roomCap(s.inn)))s[key]='';
     else scene=s[key];
   }
   restoreUpgradeGuide(s);
   s.guestWorld.waiting=s.guestWorld.waiting.filter(entry=>{
     const guest=GUESTS.find(g=>g.id===entry.id);
+    if(entry.kind==='first-room')return guest.firstVisitOnUnlock&&guest.firstVisitLodges&&guest.firstVisitWhen(s)&&
+      hasMetGuest(s,guest)&&s.seen[guest.name]===1&&!s.guestJournals[entry.id].trip&&!s.guests.some(stay=>stay.characterId===entry.id);
     if(entry.kind==='debut')return !guest.firstVisitUsesFacility&&!guest.firstVisitLodges&&awaitsFirstVisit(s,guest)&&!s[guest.id+'Cue'];
     if(guest.firstVisitLodges&&awaitsFirstVisit(s,guest))return entry.kind==='room'&&!s.openingCue;
     // Old service-only reservations fall back to a room until a service actually opens.
@@ -6635,7 +6660,7 @@ const WORLD={"phases":{"dawn":{"bg":"img/sky/dawn/bg.webp?h=bd87ecd8","top":"#10
 // ===== ASSET HASH START =====
 // tools/prep-assets.py 가 만든 값. 손으로 고치지 말고 도구를 다시 돌린다.
 const ASSET_HASH={"img/items/bat-wing.webp":"ee4920fd","img/items/bone.webp":"229e396b","img/items/borders/border-hero.webp":"3420e809","img/items/borders/border-high.webp":"4a7086e0","img/items/borders/border-legend.webp":"a8837052","img/items/borders/border-legendary.webp":"ea04d188","img/items/borders/border-rare.webp":"b83136f1","img/items/borders/border-uncommon.webp":"2fc9b550","img/items/borders/border-unique.webp":"4ed4fb85","img/items/broken-arrow.webp":"c4513f2e","img/items/gravel.webp":"be6cafaa","img/items/leaf.webp":"2dc55012","img/items/leather.webp":"83e3d5c2","img/items/pebble.webp":"bb421cfb","img/items/rope.webp":"d5efab0c","img/items/slime-jelly.webp":"b143caac","img/items/spider-silk.webp":"05276df5","img/items/twig.webp":"90b243ce","img/items/wild-mushroom.webp":"adb7aefd","img/items/wolf-tooth.webp":"ab453918","img/items/worn-glove.webp":"1db7593b","img/guestbook/catalog/anonymous-guest.webp":"5697e2fe","img/guestbook/catalog/bag.webp":"5ce37547","img/guestbook/catalog/chest.webp":"82af622d","img/guestbook/catalog/mushroom-soup.webp":"9d455d96","img/guestbook/catalog/oakleaf-potion.webp":"5baa3213","img/guestbook/catalog/wooden-cookbook.webp":"bd7a9b3b","img/tutorial/bag-items.webp":"c3bcd972","img/tutorial/bathing.webp":"cdc91759","img/tutorial/guest-cards.webp":"0db8839f","img/tutorial/item-sale.webp":"d454b4b7","img/tutorial/merchant-level.webp":"3f2b55f7","img/tutorial/merchant-loot.webp":"37206ff0","img/tutorial/merchant-shelf.webp":"fdba49d0","img/tutorial/merchant-visit.webp":"119f0df1","img/tutorial/return-gift.webp":"7e9337f1","img/tutorial/spring-hours.webp":"d473d2b6","img/tutorial/walking.webp":"78d61a86","img/restaurant/order-tickets/chill.webp":"48a30df4","img/restaurant/order-tickets/coin.webp":"ba502254","img/restaurant/order-tickets/cookbook.webp":"cf108762","img/restaurant/order-tickets/crate.webp":"3e7a6121","img/restaurant/order-tickets/flip.webp":"afcb85ec","img/restaurant/order-tickets/frame.webp":"18f30c34","img/restaurant/order-tickets/header.webp":"9d32e7ee","img/restaurant/order-tickets/lock.webp":"1ac7faff","img/restaurant/order-tickets/mushroom-pudding.webp":"8dca65e5","img/restaurant/order-tickets/panel-wood.webp":"67f85474","img/restaurant/order-tickets/restaurant-lv1.webp":"def92d42","img/restaurant/order-tickets/restaurant-lv2-preview.webp":"98a3a91c","img/restaurant/order-tickets/shelf-frame.webp":"815c8ce7","img/restaurant/order-tickets/shelf-plate.webp":"b5f3e466","img/restaurant/order-tickets/shelf-wood.webp":"819897cb","img/restaurant/order-tickets/slime-pudding.webp":"bc7a50eb","img/restaurant/order-tickets/stir.webp":"98c30fe7","img/restaurant/order-tickets/upgrade.webp":"297a80b2","audio/inn-theme-2.mp3":"de4b79db","audio/inn-theme-3.mp3":"cd58d405","audio/inn-theme-4.mp3":"67d60e5f","audio/inn-theme-5.mp3":"94db9525","audio/inn-theme.mp3":"4001084b"};
-const BUILD='1813c74db7ad';
+const BUILD='31b4425b01a1';
 // ===== ASSET HASH END =====
 // Every picture and font address carries a fingerprint of the file, so a changed file is fetched
 // at once and an unchanged one stays cached. Addresses written in this file are stamped by the tool;
@@ -11711,7 +11736,11 @@ function paintOpening(){
   const side=openingGuest==='dodoring'&&openingIndex>=crossingCue?'left':'right';
   const fraction=cue.pose==='arrive'?1-(1-p)*(1-p):p;
   const x=cue.from?from+(to-from)*fraction:openingLayout[cue.at||side];
-  const sway=cue.ms&&cue.pose==='front'&&!reducedCharacterMotion.matches?Math.round(Math.sin(cueElapsed/400)*1.5):0;
+  let sway=0;
+  if(cue.ms&&!reducedCharacterMotion.matches){
+    if(cue.shake)sway=Math.round(Math.sin(p*8*Math.PI)*4*(1-p));
+    else if(cue.pose==='front')sway=Math.round(Math.sin(cueElapsed/400)*1.5);
+  }
   actor.style.setProperty('--actor-x',(x+sway)+'px');
   actor.style.opacity=cue.fadeMs?Math.min(1,cueDuration*(1-p)/cue.fadeMs):1;
   if(cue.handoff){
@@ -11756,7 +11785,7 @@ function setOpeningCue(index){
   const artKey=guestArtKey(openingGuest,form),actor=el.querySelector('.opening-actor');
   openingArt=WORLD.guests[artKey];
   actor.style.setProperty('--guest-scale',worldGuestScale(artKey));
-  setGuestMood(el.querySelector('.mood-bubble'),el.querySelector('.opening-name').textContent,cue.text||cue.walk?null:cue.mood);
+  setGuestMood(el.querySelector('.mood-bubble'),el.querySelector('.opening-name').textContent,cue.walk?null:cue.mood);
   const handoff=el.querySelector('.opening-handoff');
   handoff.hidden=!cue.handoff;
   if(cue.handoff==='spring-materials'){

@@ -1078,6 +1078,11 @@ assert.equal(draws, 0);
   assert.equal(worldArt.guests.solpangu.portrait.w,256);
   assert.equal(worldArt.hotSpring.guests.solpangu.frames,12);
   assert.equal(worldArt.guests.solpangu.soakBlink.frames,4);
+  assert.deepEqual(game.SOLPANGU_CUES.filter(c=>c.text).map(c=>c.text),[
+    '아니 이런 곳에 여관이??','이거 신고는 되어있는 겁니까?',
+    '흠... 불법이면 저 솔팡우가 가만히 두지 않을 겁니다!','그래도 되게 아늑해 보이는군요',
+    '오늘은 의뢰 2개를 하고 와서 좀 피곤하네요','오...늘...만... 쉬고 갈게요...'
+  ]);
   let s=finishedOpening(4);
   s.dodoringLetter='read';s.guestWorld.merchantGuide='read';s.hotSpringLevel=1;s.gold=1000;s.nextGuest=1e12;
   for(const g of game.GUESTS.filter(g=>g.adventureRank==='F'))prepareReturn(s,g,8*hour);
@@ -1102,18 +1107,22 @@ assert.equal(draws, 0);
     s.solpanguCue=cue.id;
     s=game.load(JSON.stringify(s));
     assert.equal(s.solpanguCue,cue.id);
+    assert.equal(game.advance(minute,true).ms,0);
     assert.ok(!s.discovered.includes(solpangu.id));
     assert.equal(game.scheduleFacilityDebut(s),false);
   }
   game.finishGuestDebut(solpangu.id);
   game.finishGuestDebut(solpangu.id);
   assert.deepEqual([s.seen.솔팡우,s.newGuestNotice,s.recipeGiftFrom],[1,'solpangu','']);
-  assert.equal(s.guestJournals.solpangu.trip.pendingLoot.rank,'E');
+  assert.equal(s.guestJournals.solpangu.trip,null);
+  assert.deepEqual(s.guests.map(g=>[g.characterId,g.roomRate]),[['solpangu',8]]);
   assert.deepEqual(s.guestJournals.solpangu.known,[]);
   game.acknowledgeGuestNotice();
   s=game.load(JSON.stringify(s));
   assert.equal(game.scheduleFacilityDebut(s),false);
   assert.deepEqual(game.visibleAtlasPlaces(s).map(p=>p.id),['inn','nature','forest_gate']);
+  game.advance(s.guests[0].left,true);
+  assert.equal(s.guestJournals.solpangu.trip.pendingLoot.rank,'E');
   s.guestJournals.solpangu.trip.leftMs=0;
   assert.ok(game.checkIn(solpangu,game.HOT_SPRING));
   assert.equal(s.seen.솔팡우,2);
@@ -1133,6 +1142,37 @@ assert.equal(draws, 0);
   assert.ok(game.checkIn(solpangu,dining));
   assert.ok(s.guestJournals.solpangu.known.includes('service:restaurant'));
   assert.equal(game.serviceMood(s.guests[0]),'기쁨');
+}
+
+// 만실에도 첫 만남과 도감 등록은 즉시 한다. 첫 빈자리에 숙박하고 한 번만 집계한다.
+{
+  let s=finishedOpening(4);
+  s.dodoringLetter='read';s.guestWorld.merchantGuide='read';s.hotSpringLevel=2;
+  for(const g of game.GUESTS.filter(g=>g.adventureRank==='F'))prepareReturn(s,g,8*hour);
+  for(const g of [bami,haeba,puru,dor]){
+    prepareReturn(s,g);
+    assert.ok(game.checkIn(g));
+  }
+  assert.ok(game.scheduleFacilityDebut(s));
+  s.solpanguCue='look-around';
+  s=game.load(JSON.stringify(s));
+  assert.equal(s.solpanguCue,'look-around');
+  game.finishGuestDebut('solpangu');
+  game.acknowledgeGuestNotice();
+  s.guests[0].left=2000;
+  s.nextGuest=s.t+1000;
+  s=game.load(JSON.stringify(s));
+  assert.deepEqual([s.seen.솔팡우,game.occupiedRooms(),s.discovered.includes('solpangu')],[1,4,true]);
+  assert.equal(game.scheduleFacilityDebut(s),false);
+  game.advance(1000,true);
+  assert.equal(s.guestJournals.solpangu.trip,null);
+  assert.ok(!s.guests.some(g=>g.characterId==='solpangu'));
+  s=game.load(JSON.stringify(s));
+  game.advance(1000,true);
+  assert.equal(game.occupiedRooms(),4);
+  assert.equal(s.guests.find(g=>g.characterId==='solpangu').roomRate,8);
+  assert.ok(!s.guestWorld.waiting.some(row=>row.id==='solpangu'));
+  assert.deepEqual([s.seen.솔팡우,s.newGuestNotice,s.solpanguCue,s.guestJournals.solpangu.trip],[1,'','',null]);
 }
 
 // Every guest without a dedicated debut scene announces the first appearance with the welcome notice.
