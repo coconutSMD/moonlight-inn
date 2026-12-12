@@ -768,7 +768,7 @@ def prepare_cards_ui(art, check_only):
 def compose_shop_banner(ban):
     """‘상점’ 간판. 원본은 그림·글씨가 왼쪽에 쏠리고 덩굴이 오른쪽에 있어서, 틀만 남기고 다시 조립한다.
     틀은 왼쪽 끝(모서리 잎 포함)을 뒤집어 오른쪽 끝으로 쓰고 가운데는 맑은 바탕을 이어 붙인다.
-    아이콘은 글씨 높이에 맞춰 둘을 가운데에 놓고, 덩굴은 줄여서 양쪽 끝에 마주 보게 둔다(왼쪽은 뒤집은 것).
+    아이콘과 글씨는 양쪽 테두리에서 같은 간격을 두고, 덩굴은 줄여서 둘 사이에 둔다.
     좌표는 간판을 자른 그림(1826×437) 기준이다."""
     bg = (62, 39, 25)
     w, h = ban.size
@@ -810,15 +810,17 @@ def compose_shop_banner(ban):
     text, _ = piece((619, 60, 985, 385), True)
     vine, vine_y = piece((1180, 60, 1690, 385), False)
     icon = icon.resize((round(icon.width * text.height / icon.height), text.height), Image.Resampling.LANCZOS)
-    gap = 70
-    left = (w - (icon.width + gap + text.width)) // 2
+    inset = cap.width
+    text_left = w - inset - text.width
     top = (h - text.height) // 2
-    base.alpha_composite(icon, (left, top))
-    base.alpha_composite(text, (left + icon.width + gap, top))
-    small = vine.resize((round(vine.width * .62), round(vine.height * .62)), Image.Resampling.LANCZOS)
+    base.alpha_composite(icon, (inset, top))
+    base.alpha_composite(text, (text_left, top))
+    small = vine.resize((round(vine.width * .48), round(vine.height * .48)), Image.Resampling.LANCZOS)
     y = vine_y + (vine.height - small.height) // 2
-    base.alpha_composite(small, (w - 170 - small.width, y))
-    base.alpha_composite(small.transpose(flip), (170, y))
+    vine_midpoint = (inset + icon.width + text_left) // 2
+    vine_gap = 48
+    base.alpha_composite(small.transpose(flip), (vine_midpoint - vine_gap // 2 - small.width, y))
+    base.alpha_composite(small, (vine_midpoint + vine_gap // 2, y))
     return base
 
 def prepare_shop_ui(art, check_only):
