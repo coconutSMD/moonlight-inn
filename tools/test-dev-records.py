@@ -233,14 +233,15 @@ def check_costume(browser, url):
 
     page.locator('#tabs [data-tab="shop"]').click()
     expect(page.locator('.costume-wallet')).to_contain_text('5장')
-    expect(page.locator('.shop2-pool-slot')).to_have_count(1)
+    expect(page.locator('.shop2-pool-slot')).to_have_text(['흰 티', '검정 반바지'])
     click('costume-rates')
     expect(page.locator('.wardrobe-back')).to_have_count(0)
     expect(page.locator('.costume-rates tbody tr')).to_have_count(1)
     expect(page.locator('.costume-rates tbody tr > *')).to_have_text(['일반', '100%', '1개'])
     click('close')
-    icon = page.locator('.shop2-pool-slot .costume-icon').get_attribute('src')
-    assert '001-white-tee/icon.webp' in icon
+    icons = page.locator('.shop2-pool-slot .costume-icon')
+    icon, shorts_icon = icons.evaluate_all("images=>images.map(img=>img.getAttribute('src'))")
+    assert '001-white-tee/icon.webp' in icon and '002-black-shorts/icon.webp' in shorts_icon
     expect(page.locator('[data-act="costume-preview"]')).to_have_count(0)
     assert wardrobe() == dict(tickets=5, pieces=5, owned=[], equipped={})
     click('wardrobe')
@@ -300,10 +301,20 @@ def check_costume(browser, url):
     expect(page.locator('#keeper-title')).to_have_text('내 정보')
     expect(page.locator('.keeper-closet')).to_be_focused()
     click('close')
+
+    def draw(cost, roll):
+        button = page.locator(f'[data-act="costume-draw"][data-i="{cost}"]')
+        expect(button).to_be_enabled()
+        button.evaluate("""(btn,roll)=>{
+            const random=Math.random;
+            try{Math.random=()=>roll;btn.click();}finally{Math.random=random;}
+        }""", roll)
+
     # The first tee goes into the closet and five duplicates earn a piece each.
-    page.locator('[data-act="costume-draw"][data-i="5"]').click()
+    draw(5, 0.1)
     expect(page.locator('.costume-prizes li strong')).to_have_text(['흰 티']*6)
     expect(page.locator('.costume-prizes .is-duplicate')).to_have_count(5)
+    expect(page.locator('.costume-prizes .is-duplicate').first).to_contain_text('마법의 조각 +1')
     assert wardrobe() == dict(tickets=0, pieces=10, owned=['costume-001'], equipped={})
     click('wardrobe')
     expect_hats()
@@ -316,12 +327,15 @@ def check_costume(browser, url):
     slot = panel.locator('.wardrobe-slot')
     preview = panel.locator('.wardrobe-preview img')
 
-    def check_tee(saved, wearing):
+    def check_tee(saved, wearing, shorts=False):
         # The glow tracks saved equipment. The pressed border tracks the preview.
-        assert wardrobe()['equipped'] == ({'top': 'costume-001'} if saved else {})
+        expected = {'top': 'costume-001'} if saved else {}
+        if shorts:
+            expected['bottom'] = 'costume-002'
+        assert wardrobe()['equipped'] == expected
         expect(slot).to_have_attribute('aria-pressed', 'true' if wearing else 'false')
         expect(panel.locator('.wardrobe-slot[data-equipped]')).to_have_count(int(saved))
-        expect(preview).to_have_attribute('src', re.compile('^data:image/' if wearing else 'stand-'))
+        expect(preview).to_have_attribute('src', re.compile('^data:image/' if wearing or shorts else 'stand-'))
         for action in ('wardrobe-clear', 'wardrobe-apply'):
             expect(panel.locator(f'[data-act="{action}"]')).to_be_enabled(enabled=saved != wearing)
 
@@ -358,28 +372,33 @@ def check_costume(browser, url):
     expect(preview).to_have_attribute('src', first)
     choose('상의')
     check_tee(False, True)
-    for pose in poses:
-        reference = ROOT / 'art/player/costumes/001-white-tee/on-player' / f'{pose}.png'
-        assert preview.evaluate("""async (img,png)=>{
-            const ref=new Image();
-            ref.src='data:image/png;base64,'+png;
-            await Promise.all([img.decode(),ref.decode()]);
-            const canvas=document.createElement('canvas');
-            canvas.width=canvas.height=128;
-            const ctx=canvas.getContext('2d',{willReadFrequently:true});
-            ctx.imageSmoothingEnabled=false;
-            ctx.drawImage(ref,0,0,128,128);
-            const expected=ctx.getImageData(0,0,128,128).data;
-            ctx.clearRect(0,0,128,128);
-            ctx.drawImage(img,0,0);
-            const actual=ctx.getImageData(0,0,128,128).data;
-            return actual.every((v,i)=>v===expected[i]);
-        }""", b64encode(reference.read_bytes()).decode()), pose
-        previous = preview.get_attribute('src')
-        turn.click()
-        expect(preview).not_to_have_attribute('src', previous)
-    expect(preview).to_have_attribute('src', first)
-    expect(preview).to_have_attribute('alt', '의상 미리보기 · 앞오른쪽')
+
+    def check_poses(folder):
+        first = preview.get_attribute('src')
+        for pose in poses:
+            reference = ROOT / 'art/player/costumes' / folder / 'on-player' / f'{pose}.png'
+            assert preview.evaluate("""async (img,png)=>{
+                const ref=new Image();
+                ref.src='data:image/png;base64,'+png;
+                await Promise.all([img.decode(),ref.decode()]);
+                const canvas=document.createElement('canvas');
+                canvas.width=canvas.height=128;
+                const ctx=canvas.getContext('2d',{willReadFrequently:true});
+                ctx.imageSmoothingEnabled=false;
+                ctx.drawImage(ref,0,0,128,128);
+                const expected=ctx.getImageData(0,0,128,128).data;
+                ctx.clearRect(0,0,128,128);
+                ctx.drawImage(img,0,0);
+                const actual=ctx.getImageData(0,0,128,128).data;
+                return actual.every((v,i)=>v===expected[i]);
+            }""", b64encode(reference.read_bytes()).decode()), pose
+            previous = preview.get_attribute('src')
+            turn.click()
+            expect(preview).not_to_have_attribute('src', previous)
+        expect(preview).to_have_attribute('src', first)
+        expect(preview).to_have_attribute('alt', '의상 미리보기 · 앞오른쪽')
+
+    check_poses('001-white-tee')
     assert wardrobe() == before
     choose('배경')
     expect(panel.locator('[data-act="wardrobe-apply"]')).to_be_enabled()
@@ -391,15 +410,26 @@ def check_costume(browser, url):
     click('costume-confirm')
     equipped = wardrobe()
     assert equipped == dict(tickets=1, pieces=0, owned=['costume-001'], equipped={'top':'costume-001'})
-    # A single draw after the exchange must also give a duplicate, preserving the outfit.
+    # The exchange ticket yields the other item. Previewing it must keep the tee on.
     page.locator('[data-act="shop-tab"][data-id="costume"]').click()
-    page.locator('[data-act="costume-draw"][data-i="1"]').click()
-    expect(page.locator('.costume-prizes li strong')).to_have_text('흰 티')
-    expect(page.locator('.costume-prizes .costume-icon')).to_have_attribute('src', icon)
-    expect(page.locator('.costume-prizes .is-duplicate')).to_contain_text('마법의 조각 +1')
+    draw(1, 0.9)
+    expect(page.locator('.costume-prizes li strong')).to_have_text('검정 반바지')
+    expect(page.locator('.costume-prizes .costume-icon')).to_have_attribute('src', shorts_icon)
+    expect(page.locator('.costume-prizes small')).to_contain_text('하의')
+    expect(page.locator('.costume-prizes .is-duplicate')).to_have_count(0)
     click('close')
+    page.locator('[data-act="costume-preview"][data-id="costume-002"]').click()
+    expect(active).to_have_accessible_name('하의')
+    expect(slot).to_have_accessible_name('검정 반바지 · 일반 · 하의')
+    expect(slot.locator('img')).to_have_attribute('src', shorts_icon)
+    expect(slot).to_have_attribute('aria-pressed', 'true')
+    expect(preview).to_have_attribute('src', re.compile('^data:image/'))
+    check_poses('002-black-shorts')
+    assert wardrobe()['equipped'] == {'top': 'costume-001'}
+    click('wardrobe-apply')
     equipped = wardrobe()
-    assert equipped == dict(tickets=0, pieces=1, owned=['costume-001'], equipped={'top':'costume-001'})
+    assert equipped == dict(tickets=0, pieces=0, owned=['costume-001', 'costume-002'],
+                            equipped={'top':'costume-001', 'bottom':'costume-002'})
     page.reload()
     expect(page.locator('#loading')).to_be_hidden()
     expect(page.locator('.kh-portrait img')).to_have_attribute('src', re.compile('^data:image/'))
@@ -425,23 +455,33 @@ def check_costume(browser, url):
     closet.tap()
     expect_hats()
     choose('상의')
-    check_tee(True, True)
+    check_tee(True, True, shorts=True)
+    together = preview.get_attribute('src')
     click('wardrobe-pick')
-    check_tee(True, False)
+    check_tee(True, False, shorts=True)
+    expect(preview).not_to_have_attribute('src', together)
     back.press('Enter')
     expect(closet).to_be_focused()
     assert wardrobe() == equipped
     closet.tap()
     expect_hats()
     choose('상의')
-    check_tee(True, True)
+    check_tee(True, True, shorts=True)
     click('wardrobe-pick')
     choose('등')
     click('wardrobe-clear')
     choose('상의')
-    check_tee(True, True)
+    check_tee(True, True, shorts=True)
     click('wardrobe-pick')
-    check_tee(True, False)
+    check_tee(True, False, shorts=True)
+    click('wardrobe-apply')
+    assert wardrobe()['equipped'] == {'bottom':'costume-002'}
+    expect(page.locator('[data-keeper-info] .keeper-figure img')).to_have_attribute('src', re.compile('^data:image/'))
+    closet.tap()
+    choose('하의')
+    expect(panel.locator('.wardrobe-slot[data-equipped]')).to_have_count(1)
+    click('wardrobe-pick')
+    expect(preview).to_have_attribute('src', re.compile('stand-'))
     click('wardrobe-apply')
     assert wardrobe()['equipped'] == {}
     closet.tap()

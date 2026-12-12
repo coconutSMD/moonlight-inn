@@ -1213,7 +1213,7 @@ body.page #view.reading{
 .costume-samples,.costume-wallet,.costume-wallet>span,.costume-trade,.shop2-exchange[data-id="piece"] header p{display:flex;align-items:center;gap:6px}
 .costume-samples{min-height:44px;padding-top:8px}
 .costume-samples h3{font-size:14px;margin:0}
-.shop2-pool>li:only-child{grid-column:1/-1;justify-self:center;width:min(100%,84px)}
+.shop2-pool{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(0,84px);justify-content:center}
 .shop2-pool-slot{width:100%;font-family:Paperlogy,sans-serif;font-weight:500}
 .shop2-pool-slot [data-item-grade],.costume-prizes [data-item-grade]{color:var(--item-shine)}
 .costume-icon{display:block;width:68%;max-height:68%;object-fit:contain;image-rendering:pixelated}
@@ -3233,6 +3233,7 @@ const COSTUME_CATEGORIES={hat:'모자',face:'얼굴',top:'상의',bottom:'하의
   back:'등',background:'배경',accessory:'장식',effect:'효과'};
 // 흰 티의 기존 저장 키 top을 유지한다. 같은 상의 분류에서 외투는 항상 나중에 그린다.
 const TOP_LAYERS=['top','outer'];
+const KEEPER_LAYERS=['bottom',...TOP_LAYERS];
 const COSTUME_SLOTS=Object.keys(COSTUME_CATEGORIES).flatMap(key=>key==='top'?TOP_LAYERS:[key]);
 function costumeCategory(item){return TOP_LAYERS.includes(item.slot)?'top':item.slot;}
 // 등록된 의상이 있는 등급끼리만 가중치를 나눠 쓴다. 전체 등급의 합은 1,000이다.
@@ -3249,11 +3250,19 @@ const COSTUMES=[
       right:'img/shop/costumes/001-white-tee/right.webp?h=3121564b','back-right':'img/shop/costumes/001-white-tee/back-right.webp?h=552ba5b4',
       back:'img/shop/costumes/001-white-tee/back.webp?h=c8a21fd0','back-left':'img/shop/costumes/001-white-tee/back-left.webp?h=3b65b35d',
       left:'img/shop/costumes/001-white-tee/left.webp?h=b3816016','front-left':'img/shop/costumes/001-white-tee/front-left.webp?h=ca8563cb'
+    }},
+  {id:'costume-002',number:2,featured:2,slot:'bottom',name:'검정 반바지',grade:'일반',art:'shorts',
+    icon:'img/shop/costumes/002-black-shorts/icon.webp?h=fff94de4',
+    overlay:{
+      front:'img/shop/costumes/002-black-shorts/front.webp?h=4759439c','front-right':'img/shop/costumes/002-black-shorts/front-right.webp?h=6ed16690',
+      right:'img/shop/costumes/002-black-shorts/right.webp?h=954e919c','back-right':'img/shop/costumes/002-black-shorts/back-right.webp?h=9bf8776b',
+      back:'img/shop/costumes/002-black-shorts/back.webp?h=2cdaa3ad','back-left':'img/shop/costumes/002-black-shorts/back-left.webp?h=410de8d5',
+      left:'img/shop/costumes/002-black-shorts/left.webp?h=44224cf4','front-left':'img/shop/costumes/002-black-shorts/front-left.webp?h=2d37b436'
     }}
 ];
 const COSTUME_BY_ID=new Map(COSTUMES.map(item=>[item.id,item]));
-function wornTops(outfit){
-  return TOP_LAYERS.map(slot=>COSTUME_BY_ID.get(outfit[slot])).filter(Boolean);
+function wornLayers(outfit){
+  return KEEPER_LAYERS.map(slot=>COSTUME_BY_ID.get(outfit[slot])).filter(Boolean);
 }
 const COSTUME_POOLS=COSTUME_GRADES.map(rule=>({...rule,items:COSTUMES.filter(item=>item.grade===rule.grade)}))
   .filter(pool=>pool.items.length);
@@ -6608,7 +6617,7 @@ const WORLD={"phases":{"dawn":{"bg":"img/sky/dawn/bg.webp?h=bd87ecd8","top":"#10
 // ===== ASSET HASH START =====
 // tools/prep-assets.py 가 만든 값. 손으로 고치지 말고 도구를 다시 돌린다.
 const ASSET_HASH={"img/items/bat-wing.webp":"ee4920fd","img/items/bone.webp":"229e396b","img/items/borders/border-hero.webp":"3420e809","img/items/borders/border-high.webp":"4a7086e0","img/items/borders/border-legend.webp":"a8837052","img/items/borders/border-legendary.webp":"ea04d188","img/items/borders/border-rare.webp":"b83136f1","img/items/borders/border-uncommon.webp":"2fc9b550","img/items/borders/border-unique.webp":"4ed4fb85","img/items/broken-arrow.webp":"c4513f2e","img/items/gravel.webp":"be6cafaa","img/items/leaf.webp":"2dc55012","img/items/leather.webp":"83e3d5c2","img/items/pebble.webp":"bb421cfb","img/items/rope.webp":"d5efab0c","img/items/slime-jelly.webp":"b143caac","img/items/spider-silk.webp":"05276df5","img/items/twig.webp":"90b243ce","img/items/wild-mushroom.webp":"adb7aefd","img/items/wolf-tooth.webp":"ab453918","img/items/worn-glove.webp":"1db7593b","img/guestbook/catalog/anonymous-guest.webp":"5697e2fe","img/guestbook/catalog/bag.webp":"5ce37547","img/guestbook/catalog/chest.webp":"82af622d","img/guestbook/catalog/mushroom-soup.webp":"9d455d96","img/guestbook/catalog/oakleaf-potion.webp":"5baa3213","img/guestbook/catalog/wooden-cookbook.webp":"bd7a9b3b","img/tutorial/bag-items.webp":"c3bcd972","img/tutorial/bathing.webp":"cdc91759","img/tutorial/guest-cards.webp":"0db8839f","img/tutorial/item-sale.webp":"d454b4b7","img/tutorial/merchant-level.webp":"3f2b55f7","img/tutorial/merchant-loot.webp":"37206ff0","img/tutorial/merchant-shelf.webp":"fdba49d0","img/tutorial/merchant-visit.webp":"119f0df1","img/tutorial/return-gift.webp":"7e9337f1","img/tutorial/spring-hours.webp":"d473d2b6","img/tutorial/walking.webp":"78d61a86","img/restaurant/order-tickets/chill.webp":"48a30df4","img/restaurant/order-tickets/coin.webp":"ba502254","img/restaurant/order-tickets/cookbook.webp":"cf108762","img/restaurant/order-tickets/crate.webp":"3e7a6121","img/restaurant/order-tickets/flip.webp":"afcb85ec","img/restaurant/order-tickets/frame.webp":"18f30c34","img/restaurant/order-tickets/header.webp":"9d32e7ee","img/restaurant/order-tickets/lock.webp":"1ac7faff","img/restaurant/order-tickets/mushroom-pudding.webp":"8dca65e5","img/restaurant/order-tickets/panel-wood.webp":"67f85474","img/restaurant/order-tickets/restaurant-lv1.webp":"def92d42","img/restaurant/order-tickets/restaurant-lv2-preview.webp":"98a3a91c","img/restaurant/order-tickets/shelf-frame.webp":"815c8ce7","img/restaurant/order-tickets/shelf-plate.webp":"b5f3e466","img/restaurant/order-tickets/shelf-wood.webp":"819897cb","img/restaurant/order-tickets/slime-pudding.webp":"bc7a50eb","img/restaurant/order-tickets/stir.webp":"98c30fe7","img/restaurant/order-tickets/upgrade.webp":"297a80b2","audio/inn-theme-2.mp3":"de4b79db","audio/inn-theme-3.mp3":"cd58d405","audio/inn-theme-4.mp3":"67d60e5f","audio/inn-theme-5.mp3":"94db9525","audio/inn-theme.mp3":"4001084b"};
-const BUILD='97d757d91e28';
+const BUILD='a8a1dadfebb5';
 // ===== ASSET HASH END =====
 // Every picture and font address carries a fingerprint of the file, so a changed file is fetched
 // at once and an unchanged one stays cached. Addresses written in this file are stamped by the tool;
@@ -8985,6 +8994,32 @@ function teeMotionSheet(source,pose){
   });
   return sheet;
 }
+// 반바지의 오른쪽 그림(15×8)을 허리에 맞추고, 걸음에 따라 바짓단을 벌린다.
+function shortsMotionSheet(source,pose,right){
+  const walk=pose==='walk';
+  const frames=walk
+    ?[[57,99,4],[58,101,2],[58,101,1],[58,96,4],[57,99,4],[58,101,2],
+      [58,101,1],[58,96,4],[56,100,3],[58,101,2],[58,100,1],[57,99,4]]
+    :Array(12).fill([58,101,0]);
+  const sheet=layerKeeperArt(source,[]);
+  const ctx=sheet.getContext('2d');
+  ctx.imageSmoothingEnabled=false;
+  frames.forEach(([left,y,step],i)=>{
+    const x=i*128+left-step,w=15+step*2;
+    const base=ctx.getImageData(x,y,w,8);
+    for(let row=0;row<8;row++){
+      const spread=Math.round(step*row/7);
+      ctx.drawImage(right,58,102+row,15,1,x+step-spread,y+row,15+2*spread,1);
+    }
+    // 몸 밖과 빗자루는 원래 그림을 유지한다.
+    const rect=ctx.getImageData(x,y,w,8),pixels=base.data;
+    for(let j=0;j<pixels.length;j+=4){
+      if(pixels[j+3]<96||Math.abs(pixels[j]-pixels[j+1])>16)rect.data.set(pixels.subarray(j,j+4),j);
+    }
+    ctx.putImageData(rect,x,y);
+  });
+  return sheet;
+}
 const keeperSources=new Map();
 function keeperSource(path){
   if(!keeperSources.has(path)){
@@ -9010,8 +9045,8 @@ function showKeeperLook(host,pose,outfit){
   if(image.dataset.look===key)return;
   image.dataset.look=key;
   const path=KEEPER_STANDING[pose].src;
-  const overlays=wornTops(outfit).map(item=>item.overlay?.[pose]).filter(Boolean);
-  host.classList.toggle('with-top',overlays.length>0);
+  const overlays=wornLayers(outfit).map(item=>item.overlay?.[pose]).filter(Boolean);
+  host.classList.toggle('with-top',TOP_LAYERS.some(slot=>outfit[slot]));
   if(!overlays.length){image.src=path;return;}
   Promise.all([path,...overlays].map(keeperSource)).then(([base,...layers])=>{
     if(!image.isConnected||image.dataset.look!==key)return;
@@ -9881,7 +9916,7 @@ function sweepStage(host,pick){
   const ready=new Promise(r=>{resolveReady=r;});
   const art=name=>asset('img/minigames/sweep/'+name+'.webp');
   const [w0,h0]=size();
-  const tops=costumeOpen(state)?wornTops(state.costume.equipped):[];
+  const layers=costumeOpen(state)?wornLayers(state.costume.equipped):[];
   const sheets={walk:'walk',sweep:'sweep'};
   const game=new Phaser.Game({type:Phaser.AUTO,parent:host,width:w0,height:h0,transparent:true,banner:false,audio:{noAudio:true},
     scale:{mode:Phaser.Scale.NONE,zoom:1/dpr},render:{antialias:true},loader:{imageLoadType:'HTMLImageElement'},
@@ -9890,8 +9925,11 @@ function sweepStage(host,pick){
         for(const n of ['forest-day','forest-night','ground',...KINDS])this.load.image(n,art(n));
         this.load.spritesheet('walk',art('keeper-broom-walk'),{frameWidth:128,frameHeight:128});
         this.load.spritesheet('sweep',art('keeper-sweep-start'),{frameWidth:128,frameHeight:128});
-        for(const item of tops)for(const pose of Object.keys(sheets)){
-          if(item.overlay?.[pose])this.load.image(item.id+'-'+pose,item.overlay[pose]);
+        for(const item of layers){
+          if(item.art==='shorts')this.load.image(item.id+'-right',item.overlay.right);
+          for(const pose of Object.keys(sheets)){
+            if(item.overlay?.[pose])this.load.image(item.id+'-'+pose,item.overlay[pose]);
+          }
         }
         this.load.spritesheet('bug',art('ladybug-walk-right'),{frameWidth:256,frameHeight:128});
       },
@@ -9900,9 +9938,12 @@ function sweepStage(host,pick){
         for(const pose of Object.keys(sheets)){
           const base=this.textures.get(pose).getSourceImage();
           let sheet=base;
-          for(const item of tops){
+          for(const item of layers){
             const key=item.id+'-'+pose;
             if(this.textures.exists(key))sheet=layerKeeperArt(sheet,[this.textures.get(key).getSourceImage()]);
+            else if(item.art==='shorts'&&this.textures.exists(item.id+'-right')){
+              sheet=shortsMotionSheet(sheet,pose,this.textures.get(item.id+'-right').getSourceImage());
+            }
             else if(item.art==='tee')sheet=teeMotionSheet(sheet,pose);
           }
           if(sheet===base)continue;

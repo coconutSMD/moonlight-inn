@@ -473,6 +473,10 @@ def prepare_costumes(art, check_only):
     player = Path(art) / 'player'
     for folder in sorted((player / 'costumes').glob('[0-9][0-9][0-9]-*')):
         out = dest / folder.name
+        # 반바지 착용본에는 흰 티도 들어 있다. 검증에만 쓰고 게임용 하의는 따로 저장한다.
+        base = player / 'standing'
+        if folder.name == '002-black-shorts':
+            base = player / 'costumes' / '001-white-tee' / 'on-player'
         icon_path = folder / 'icon.png'
         if icon_path.is_file():
             prepare_ui_icon(icon_path, out / 'icon.webp', check_only)
@@ -481,7 +485,7 @@ def prepare_costumes(art, check_only):
                 layer = source.convert('RGBA')
             if layer.size != (256, 256) or not layer.getbbox() or not is_2x(layer):
                 sys.exit(f'{folder}/{pose} 레이어는 256×256px 2배 픽셀 그림이어야 해요')
-            with Image.open(player / 'standing' / f'{pose}.png') as body, \
+            with Image.open(base / f'{pose}.png') as body, \
                  Image.open(folder / 'on-player' / f'{pose}.png') as reference:
                 worn = Image.alpha_composite(body.convert('RGBA'), layer)
                 if worn.size != reference.size or worn.tobytes() != reference.convert('RGBA').tobytes():
