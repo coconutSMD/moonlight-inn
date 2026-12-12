@@ -1171,29 +1171,31 @@ console.log('여관 5레벨 일반 레시피북 지급·정산·복원·사용 �
 // A recipe book is a draw ticket: using it removes the book and records the learned recipe, never a bag item.
 {
   let inn=finishedOpening(5);
-  const menu=['slime-pudding','mushroom-pudding','fried-bat-wings'];
-  game.givePlayerItem('recipe-book:일반','일반 레시피북',menu.length+1,'일반');
-  assert.equal(inn.guestWorld.items['recipe-book:일반'],menu.length+1);
-  assert.ok(!inn.guestWorld.discoveredItems.includes('recipe-book:일반'),'레시피북은 아이템 도감에 등록하지 않아요');
+  const book='recipe-book:일반',tutorial='tutorial-recipe-book';
+  const menu=['mushroom-pudding','fried-bat-wings'];
+  game.givePlayerItem(book,'일반 레시피북',menu.length+1,'일반');
+  assert.equal(inn.guestWorld.items[book],menu.length+1);
+  assert.ok(!inn.guestWorld.discoveredItems.includes(book),'레시피북은 아이템 도감에 등록하지 않아요');
   assert.ok(inn.guestWorld.bagUnlocked,'가방은 열려요');
-  assert.deepEqual(game.recipeBookChoices(inn,game.ITEM_CATALOG.get('recipe-book:일반')).map(r=>r.id),menu);
-  queuedRolls=[0,0];
-  assert.equal(game.readRecipeBook('recipe-book:일반').id,'slime-pudding');
-  assert.equal(inn.guestWorld.items['recipe-book:일반'],menu.length,'책은 한 권만 사라져요');
-  assert.equal(inn.guestWorld.items['recipe-slime-pudding'],undefined);
-  assert.deepEqual(inn.guestWorld.recipes,['slime-pudding']);
-  assert.equal(game.readRecipeBook('recipe-book:일반').id,'mushroom-pudding','이미 배운 요리는 나오지 않아요');
-  assert.deepEqual(inn.guestWorld.recipes,['slime-pudding','mushroom-pudding']);
-  assert.equal(game.readRecipeBook('recipe-book:일반').id,'fried-bat-wings');
+  assert.deepEqual(game.recipeBookChoices(inn,game.ITEM_CATALOG.get(book)).map(r=>r.id),menu);
+  queuedRolls=[0];
+  assert.equal(game.readRecipeBook(book).id,'mushroom-pudding');
+  assert.equal(inn.guestWorld.items[book],menu.length,'책은 한 권만 사라져요');
+  assert.equal(inn.guestWorld.items['recipe-mushroom-pudding'],undefined);
+  assert.deepEqual(inn.guestWorld.recipes,['mushroom-pudding']);
+  assert.equal(game.readRecipeBook(book).id,'fried-bat-wings','이미 배운 요리는 나오지 않아요');
   assert.deepEqual(inn.guestWorld.recipes,menu);
-  assert.equal(game.readRecipeBook('recipe-book:일반'),null,'배울 레시피가 없으면 책이 남아요');
-  assert.equal(inn.guestWorld.items['recipe-book:일반'],1);
-  game.givePlayerItem('recipe-slime-pudding','슬라임 푸딩 레시피',1,'일반');
-  assert.deepEqual(inn.guestWorld.recipes,menu,'같은 레시피를 다시 받아도 한 번만 기록해요');
-  assert.equal(inn.guestWorld.items['recipe-slime-pudding'],undefined);
+  assert.equal(game.readRecipeBook(book),null,'차무새의 요리만 남으면 일반 책은 쓰지 않아요');
+  assert.equal(inn.guestWorld.items[book],1);
   inn=game.load(JSON.stringify(inn));
   assert.deepEqual(game.learnedRecipes(inn).map(r=>r.id),menu);
-  assert.equal(inn.guestWorld.items['recipe-book:일반'],1);
+  firstRoom(chamusae);
+  assert.equal(game.readRecipeBook(tutorial).id,'slime-pudding');
+  assert.equal(game.readRecipeBook(tutorial),null);
+  game.givePlayerItem('recipe-slime-pudding','슬라임 푸딩 레시피',1,'일반');
+  assert.deepEqual(inn.guestWorld.recipes,[...menu,'slime-pudding'],'같은 레시피를 다시 받아도 한 번만 기록해요');
+  assert.equal(inn.guestWorld.items['recipe-slime-pudding'],undefined);
+  assert.equal(inn.guestWorld.items[book],1);
   // 예전 저장은 레시피를 가방 아이템으로 들고 있었다. 배운 레시피로 옮기고 가방·도감 기록에서 지운다.
   const legacy=JSON.parse(JSON.stringify(inn));
   legacy.guestWorld.recipes=undefined;
@@ -1338,6 +1340,27 @@ for(const [visits,hearts] of [[30,2],[50,3],[70,4]]){
   assert.ok(inn.discovered.includes(soongi.id)&&inn.guestJournals.soongi);
 }
 
+// v1.21에서 일반 책으로 푸딩을 배운 뒤 차무새를 만났거나 아직 만나지 않은 기록.
+for(const alreadyVisited of [false,true]){
+  const tutorial='tutorial-recipe-book',book='recipe-book:일반';
+  let inn=finishedOpening(5);
+  if(alreadyVisited)firstRoom(chamusae);
+  game.givePlayerItem(book,'일반 레시피북',1,'일반');
+  inn.guestWorld.recipes=['slime-pudding'];
+  inn=game.load(JSON.stringify(inn));
+  if(!alreadyVisited)firstRoom(chamusae);
+  for(let i=0;i<2;i++){
+    inn=game.load(JSON.stringify(inn));
+    assert.equal(inn.guestWorld.items[tutorial],undefined);
+    assert.equal(inn.guestWorld.items[book],2);
+    assert.equal(inn.guestWorld.items['slime-jelly'],1);
+    assert.ok(!game.unreadEntry(inn,'bag',tutorial));
+    assert.deepEqual(inn.guestWorld.recipes,['slime-pudding']);
+  }
+  const learned=new Set([game.readRecipeBook(book).id,game.readRecipeBook(book).id]);
+  assert.deepEqual(learned,new Set(['mushroom-pudding','fried-bat-wings']));
+}
+
 // Graded books choose evenly from unlearned recipes and are kept if the pool is empty.
 {
   const pudding=game.RECIPE_CATALOG.find(recipe=>recipe.id==='slime-pudding');
@@ -1353,10 +1376,10 @@ for(const [visits,hearts] of [[30,2],[50,3],[70,4]]){
     game.ITEM_CATALOG.set(recipe.recipeItem,{id:recipe.recipeItem,name:recipe.name+' 레시피',grade:recipe.grade,kind:'recipe'});
   }
   const common=game.ITEM_CATALOG.get('recipe-book:일반'),rare=game.ITEM_CATALOG.get('recipe-book:희귀');
-  for(const [value,expected] of [[0,pudding],[1/3,soup],[2/3,pie]]){
+  for(const [value,expected] of [[0,soup],[0.499,soup],[0.5,pie],[0.999,pie]]){
     const inn=finishedOpening(5);inn.guestWorld.recipes.push(...otherRecipes);
     game.givePlayerItem(common.id,common.name,1,common.grade);
-    assert.deepEqual(game.recipeBookChoices(inn,common),[pudding,soup,pie]);
+    assert.deepEqual(game.recipeBookChoices(inn,common),[soup,pie]);
     queuedRolls=[value];
     assert.equal(game.readRecipeBook(common.id),expected);
     assert.equal(inn.guestWorld.items[common.id],undefined);
@@ -4647,7 +4670,10 @@ console.log('첫 만남 때문에 멈춘 자리 비운 시간 이어 계산 검�
   assert.equal(s.attendance.prizes[0].id, 'costume-gacha-ticket');
   assert.equal(s.costume.tickets, 1);
   assert.ok(!s.guestWorld.discoveredItems.includes('costume-gacha-ticket'));
-  // 배울 레시피가 없으면 레시피북은 뽑지 않는다(남은 세 항목 중에서 뽑는다).
+  // 차무새의 요리만 남았거나 모두 배웠으면 일반 책이 출석 보상에 섞이지 않는다.
+  s = fresh(); s.inn = 6;
+  s.guestWorld.recipes = game.RECIPE_CATALOG.filter(r=>r.grade==='일반'&&r.id!=='slime-pudding').map(r=>r.id);
+  assert.deepEqual(claim(0, GOOD, 0.5).prize, { g: 1, gold: 1000 });
   s = fresh(); s.inn = 6;
   s.guestWorld.recipes = game.RECIPE_CATALOG.filter(r=>r.grade==='일반').map(r=>r.id);
   assert.deepEqual(claim(0, GOOD, 0.5).prize, { g: 1, gold: 1000 });

@@ -594,6 +594,81 @@ def check_offline_build_notices(browser, public):
         ctx.close()
 
 
+def check_adventure_start(browser, public):
+    """Do not charge for an unplayable round, or skip an interrupted first guide."""
+    for game, roll in (("cards", 0.8), ("sweep", 0.2)):
+        ctx = browser.new_context(locale="ko-KR", has_touch=True, is_mobile=True, service_workers="block",
+                                  viewport={"width": 1024, "height": 600})
+        page = ctx.new_page()
+        page.clock.install()
+        url = public + "dev/"
+        open_fixture_storage(page, url)
+        ids = ["dodoring", "bami", "haeba", "puru", "dor", "namuna", "jinuk"]
+        progress = {"v": 1, "innkeeper": "솔잎", "inn": 3, "gold": 500, "heroes": {}, "parties": [],
+                    "openingCue": "", "dodoringLetter": "read", "boardBuilt": True, "nextGuest": 10**12,
+                    "discovered": ids, "guestWorld": {"guestbookGuide": "read", "itemGuide": "read", "introduced": ids}}
+        page.evaluate("([k,s])=>{s.lastSeen=Date.now();localStorage.setItem(k,JSON.stringify(s))}", [DEV_KEY, progress])
+        page.goto(url)
+        expect(page.locator("#loading")).to_be_hidden(timeout=30000)
+        pending = []
+        page.route("**/phaser.min.js*", lambda route: pending.append(route))
+
+        def tap(action):
+            page.locator(f'[data-act="{action}"]:visible').tap()
+
+        def start():
+            tap("adv-go")
+            page.evaluate("""roll => {
+                const random = Math.random;
+                Math.random = () => roll;
+                try {document.querySelector('[data-act=adv-play]').click()} finally {Math.random = random}
+            }""", roll)
+
+        def saved():
+            return page.evaluate("k => JSON.parse(localStorage.getItem(k))", DEV_KEY)
+
+        def refunded():
+            expect(page.locator(".adv-go")).to_be_visible()
+            s = saved()
+            assert s["adventureRun"] is None and s["keeper"]["hp"] == hp and s["keeper"]["exp"] == 0
+
+        hp = saved()["keeper"]["hp"]
+        tap("village-board")
+        tap("adventure")
+        start()
+        expect(page.locator(".adv-guide")).to_have_attribute("data-guide", game)
+        page.locator(".adv-guide-page.on .adv-start").tap()
+        tap("adv-quit")
+        tap("adv-quit-no")
+        expect(page.locator(".adv-guide-page.on .adv-guide-count")).to_have_text("2 / 3")
+        assert not saved()["minigameGuides"].get(game)
+        tap("adv-quit")
+        tap("adv-quit-yes")
+        refunded()
+        start()
+        for _ in range(3):
+            page.locator(".adv-guide-page.on .adv-start").tap()
+        assert pending and saved()["keeper"]["hp"] == hp - 3
+        page.clock.fast_forward(16000)
+        refunded()
+        # A late engine response must not restart an abandoned scene or refund a second time.
+        for request in pending:
+            request.continue_()
+        page.unroute("**/phaser.min.js*")
+        page.wait_for_function("() => !!window.Phaser")
+        expect(page.locator(".adv-field canvas")).to_have_count(0)
+        start()
+        expect(page.locator(".cd-control" if game == "cards" else ".sw-stage[data-objects]").first).to_be_attached(timeout=15000)
+        tap("adv-quit")
+        tap("adv-quit-yes")
+        expect(page.locator("[data-act=adv-leave]")).to_be_visible()
+        assert saved()["keeper"]["hp"] == hp - 3
+        page.reload()
+        expect(page.locator("#loading")).to_be_hidden(timeout=30000)
+        assert saved()["keeper"]["hp"] == hp - 3
+        ctx.close()
+
+
 def check_recipe_welcome(browser, public):
     ctx = browser.new_context(locale="ko-KR", has_touch=True, viewport={"width": 1000, "height": 750})
     page = ctx.new_page()
@@ -807,6 +882,7 @@ if __name__ == "__main__":
         check_return_and_backup(browser, public)
         check_offline_build_notices(browser, public)
         check_recipe_welcome(browser, public)
+        check_adventure_start(browser, public)
         check_construction_during_dialogue(browser, public)
         check_overlapping_events(browser, public)
         check_return_settlements(browser, public)
