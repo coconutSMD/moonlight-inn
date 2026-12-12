@@ -1777,11 +1777,11 @@ def check_merchant(browser, url):
     expect(meter).to_have_attribute("aria-valuemax", "10")
     expect(shop.locator(".merchant-shelf")).not_to_contain_text("급 모험")
     expect(shop.locator(".merchant-shelf")).not_to_contain_text("일반")
-    expect(shop.locator(".merchant-units")).to_have_text("5개 묶음")
+    expect(offers.locator(".merchant-tag-name span")).to_have_text(["×5"] * 3)
     item = offers.first.get_attribute("data-id")
     offers.first.tap()
     expect(buy).to_have_attribute("data-id", item)
-    expect(shop.locator("#merchant-product-name")).to_have_text(offers.first.locator("strong").inner_text())
+    expect(shop.locator(".merchant-product")).to_have_text(offers.first.locator("strong").inner_text())
     expect(shop.locator("[data-wallet]")).to_have_text("1,000")
     expect(meter).to_have_attribute("aria-valuenow", "8")
     buy.tap()
@@ -1864,8 +1864,8 @@ def check_merchant(browser, url):
     expect(shop.locator(".merchant-offer[data-sold]")).to_have_count(0)
     for offer in offers.all():
         offer.tap()
-        expect(shop.locator("#merchant-product-name")).to_have_text(offer.locator("strong").inner_text())
-        expect(shop.locator(".merchant-units")).to_have_text("5개 묶음")
+        expect(offer.locator(".merchant-tag-name span")).to_have_text("×5")
+        expect(shop.locator(".merchant-product")).to_have_text(offer.locator("strong").inner_text())
     ctx.close()
 
 

@@ -809,7 +809,6 @@ button.back{width:100%;height:100%}
 .merchant-medallion{width:clamp(48px,13.6cqi,140px);aspect-ratio:107/91;display:grid;place-items:center;background:url(img/merchant-shop/item-medallion.webp?h=31d76698) center/contain no-repeat}
 .merchant-medallion img{width:65%;height:82%}
 .merchant-product h3{font:clamp(19px,3.1cqi,32px)/1.2 SignHeading,sans-serif}
-.merchant-units{font-size:clamp(13px,1.7cqi,17px)}
 .merchant-remaining{display:flex;align-items:center;justify-content:space-between;padding:1.2cqi 0 .6cqi;gap:5px;background:url(img/merchant-shop/detail-divider.webp?h=adb8aac7) center top/100% auto no-repeat;font-size:clamp(12px,1.6cqi,17px)}
 .merchant-buy{display:flex;justify-content:space-evenly;align-items:center;min-height:max(44px,5.3cqi);width:100%;padding:3px 5%;color:#4b3019;
   background:url(img/merchant-shop/buy-normal.webp?h=0c23ce00) center/100% 100% no-repeat;font:clamp(16px,2.25cqi,24px)/1 SignHeading,sans-serif}
@@ -6762,7 +6761,7 @@ const WORLD={"phases":{"dawn":{"bg":"img/sky/dawn/bg.webp?h=bd87ecd8","top":"#10
 // ===== ASSET HASH START =====
 // tools/prep-assets.py 가 만든 값. 손으로 고치지 말고 도구를 다시 돌린다.
 const ASSET_HASH={"img/items/bat-wing.webp":"ee4920fd","img/items/bone.webp":"229e396b","img/items/borders/border-hero.webp":"3420e809","img/items/borders/border-high.webp":"4a7086e0","img/items/borders/border-legend.webp":"a8837052","img/items/borders/border-legendary.webp":"ea04d188","img/items/borders/border-rare.webp":"b83136f1","img/items/borders/border-uncommon.webp":"2fc9b550","img/items/borders/border-unique.webp":"4ed4fb85","img/items/broken-arrow.webp":"c4513f2e","img/items/gravel.webp":"be6cafaa","img/items/leaf.webp":"2dc55012","img/items/leather.webp":"83e3d5c2","img/items/pebble.webp":"bb421cfb","img/items/rope.webp":"d5efab0c","img/items/slime-jelly.webp":"b143caac","img/items/spider-silk.webp":"05276df5","img/items/twig.webp":"90b243ce","img/items/wild-mushroom.webp":"adb7aefd","img/items/wolf-tooth.webp":"ab453918","img/items/worn-glove.webp":"1db7593b","img/guestbook/catalog/anonymous-guest.webp":"5697e2fe","img/guestbook/catalog/bag.webp":"5ce37547","img/guestbook/catalog/chest.webp":"82af622d","img/guestbook/catalog/mushroom-soup.webp":"9d455d96","img/guestbook/catalog/oakleaf-potion.webp":"5baa3213","img/guestbook/catalog/wooden-cookbook.webp":"bd7a9b3b","img/tutorial/bag-items.webp":"c3bcd972","img/tutorial/bathing.webp":"cdc91759","img/tutorial/guest-cards.webp":"0db8839f","img/tutorial/item-sale.webp":"d454b4b7","img/tutorial/merchant-level.webp":"3f2b55f7","img/tutorial/merchant-loot.webp":"37206ff0","img/tutorial/merchant-shelf.webp":"fdba49d0","img/tutorial/merchant-visit.webp":"119f0df1","img/tutorial/return-gift.webp":"7e9337f1","img/tutorial/spring-hours.webp":"d473d2b6","img/tutorial/walking.webp":"78d61a86","img/restaurant/order-tickets/chill.webp":"48a30df4","img/restaurant/order-tickets/coin.webp":"ba502254","img/restaurant/order-tickets/cookbook.webp":"cf108762","img/restaurant/order-tickets/crate.webp":"3e7a6121","img/restaurant/order-tickets/flip.webp":"afcb85ec","img/restaurant/order-tickets/frame.webp":"18f30c34","img/restaurant/order-tickets/header.webp":"9d32e7ee","img/restaurant/order-tickets/lock.webp":"1ac7faff","img/restaurant/order-tickets/mushroom-pudding.webp":"8dca65e5","img/restaurant/order-tickets/panel-wood.webp":"67f85474","img/restaurant/order-tickets/restaurant-lv1.webp":"def92d42","img/restaurant/order-tickets/restaurant-lv2-preview.webp":"98a3a91c","img/restaurant/order-tickets/shelf-frame.webp":"815c8ce7","img/restaurant/order-tickets/shelf-plate.webp":"b5f3e466","img/restaurant/order-tickets/shelf-wood.webp":"819897cb","img/restaurant/order-tickets/slime-pudding.webp":"bc7a50eb","img/restaurant/order-tickets/stir.webp":"98c30fe7","img/restaurant/order-tickets/upgrade.webp":"297a80b2","audio/inn-theme-2.mp3":"de4b79db","audio/inn-theme-3.mp3":"cd58d405","audio/inn-theme-4.mp3":"67d60e5f","audio/inn-theme-5.mp3":"94db9525","audio/inn-theme.mp3":"4001084b"};
-const BUILD='9e903f74be73';
+const BUILD='6d050016f904';
 // ===== ASSET HASH END =====
 // Every picture and font address carries a fingerprint of the file, so a changed file is fetched
 // at once and an unchanged one stays cached. Addresses written in this file are stamped by the tool;
@@ -7554,7 +7553,7 @@ function merchantShelf(shop){
   return shop.stock.map(id=>{
     const item=goods.get(id),price=merchantBundlePrice(item,shop.purchases),sold=shop.sold.includes(id);
     return '<button type="button" class="merchant-offer" data-act="merchant-select" data-id="'+esc(id)+'"'
-      +' aria-pressed="false" aria-controls="merchant-detail" aria-label="'+esc(gradedItemLabel(item))+' '+MERCHANT.bundle+'개 묶음, '
+      +' aria-pressed="false" aria-controls="merchant-detail" aria-label="'+esc(gradedItemLabel(item))+' '+MERCHANT.bundle+'개, '
       +(sold?'품절':fmt(price)+'골드')+'"'+(sold?' data-sold':'')+'>'
       +'<span class="merchant-item-art">'+itemIcon(item.id)+'</span><span class="merchant-tag"><span class="merchant-tag-name"><strong'+itemTint(item.grade)+'>'+esc(item.name)+'</strong><span>×'+MERCHANT.bundle+'</span></span>'
       +'<small>'+(sold?'품절':ICO.gold+fmt(price))+'</small></span></button>';
@@ -7591,7 +7590,7 @@ function openMerchantShop(){
     +'<button type="button" class="inn-close merchant-close" data-act="close" aria-label="닫기"></button></div>'
     +'<div class="merchant-frame"><div class="merchant-shelf" role="group" aria-label="판매 품목"></div>'
     +'<section id="merchant-detail" class="merchant-detail" aria-labelledby="merchant-product-name" hidden>'
-    +'<div class="merchant-product"><div class="merchant-medallion"></div><h3 id="merchant-product-name"></h3><span class="merchant-units">'+MERCHANT.bundle+'개 묶음</span></div>'
+    +'<div class="merchant-product"><div class="merchant-medallion"></div><h3 id="merchant-product-name"></h3></div>'
     +'<div class="merchant-remaining">남은 수량 <b data-remaining></b></div>'
     +'<button type="button" class="merchant-buy" data-act="merchant-buy" disabled><span data-buy-label></span>'
     +'<span class="merchant-total">'+ICO.gold+'<b data-buy-price></b></span></button></section></div>'
@@ -7609,7 +7608,7 @@ function askMerchantPurchase(panel,id){
   const item=merchantGoods(shop.stockLevel).get(id),price=merchantBundlePrice(item,shop.purchases);
   if(state.gold<price)return;
   const confirm=panel.querySelector('.merchant-confirm');
-  confirm.querySelector('[role="alertdialog"]').setAttribute('aria-description',gradedItemLabel(item)+' '+MERCHANT.bundle+'개 묶음, '+fmt(price)+'골드');
+  confirm.querySelector('[role="alertdialog"]').setAttribute('aria-description',gradedItemLabel(item)+' '+MERCHANT.bundle+'개, '+fmt(price)+'골드');
   confirm.querySelector('[data-act="merchant-confirm"]').dataset.id=id;
   for(const part of panel.querySelectorAll('.merchant-counter,.merchant-frame'))part.inert=true;
   confirm.hidden=false;
