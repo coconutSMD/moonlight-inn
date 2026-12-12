@@ -1079,9 +1079,9 @@ assert.equal(draws, 0);
   assert.equal(worldArt.hotSpring.guests.solpangu.frames,12);
   assert.equal(worldArt.guests.solpangu.soakBlink.frames,4);
   assert.deepEqual(game.SOLPANGU_CUES.filter(c=>c.text).map(c=>c.text),[
-    '아니 이런 곳에 여관이??','이거 신고는 되어있는 겁니까?',
-    '흠... 불법이면 저 솔팡우가 가만히 두지 않을 겁니다!','그래도 되게 아늑해 보이는군요',
-    '오늘은 의뢰 2개를 하고 와서 좀 피곤하네요','오...늘...만... 쉬고 갈게요...'
+    '아니, 이런 곳에 여관이?','이거 신고는 되어 있는 겁니까?',
+    '흠… 불법이면 저 솔팡우가 가만히 두지 않을 겁니다!','그래도 되게 아늑해 보이는군요.',
+    '오늘은 의뢰 2개를 하고 와서 좀 피곤하네요.','오…늘…만… 쉬고 갈게요…'
   ]);
   let s=finishedOpening(4);
   s.dodoringLetter='read';s.guestWorld.merchantGuide='read';s.hotSpringLevel=1;s.gold=1000;s.nextGuest=1e12;
