@@ -15,12 +15,84 @@ const game = new Function('Math', logic + `
     resolveGuestLoot, checkIn, spawnGuest, extraServiceChance, serviceMood, completeGuestIntroduction, startGuestTrip, occupiedRooms, upgradeInn, startBoardConstruction, startRestaurantConstruction, DODORING_CARD_CUES, BAMI_CUES, HAEBA_CUES, PURU_CUES, DOR_CUES, giveDorMaterials, finishGuestDebut, settleAwayTime, resumeAwayBacklog, advance, formatElapsedTime, formatTripTime, activitiesFor, stayActivityAt,
     nextAffinityNotice, promoteAffinity, dismissAffinityNotice, GUEST_AFFINITY, GIFT_GRADE_WEIGHTS, GUEST_RARITIES, chooseTripGift, givePlayerItem, completeAffinityEvent, discoverPreference, updateGuestGrowth, finishDodoringEvolution,
     unreadEntry, markRead, recipeBookChoices, readRecipeBook, acknowledgeGuestNotice, visitBill, ITEM_CATALOG, RECIPE_CATALOG, startCooking, collectCookedDish, kstDay, attendanceStatus, claimAttendance, attendanceFrom, attendanceItemPool, ATTENDANCE_GOOD_CHANCES, ATTENDANCE_NORMAL, ATTENDANCE_GOOD, ATTENDANCE_DAYS, COOKING_ENHANCE_CHANCES, COOKING_ENHANCE_COST, enhanceBlock, cookedQuantity, nextEnhanceChance, canEnhanceCookedDish, enhanceCookedDish,
+    drawCostumes, rollCostume, applyCostume, exchangeCostumeTicket,
     keeperFrom, keeperStats, keeperNeed, gainKeeperExp, keeperOpenDays, KEEPER_MAX_LEVEL,
     regenKeeperHp, keeperHpNextMs, KEEPER_HP_REGEN_MS, startPlayerAdventure, finishPlayerAdventure, playerAdventureOpen, playerAdventurePlaces, minigameRound, MINIGAMES, PLAYER_ADVENTURE_GRADES, PLAYER_ADVENTURE_COST, PLAYER_ADVENTURE_EXP,
     classifyReturns() { queueReadyReturns(state); },
     start() { state = newState(); return state; },
     load(raw) { state = parseSave(raw); return state; }
   };`)(math);
+// 개발판 옷장. 가방에서 옮길 때, 아직 열리지 않은 여관도 보유량을 잃지 않는다.
+{
+  const old=game.start(),ticket='costume-gacha-ticket';
+  delete old.costume;
+  old.guestWorld.items[ticket]=6;
+  old.guestWorld.itemNames[ticket]='코스튬 뽑기권';
+  old.guestWorld.itemGrades[ticket]='일반';
+  old.guestWorld.discoveredItems.push(ticket);
+  old.guestWorld.unread.bag.push(ticket);
+  let s=game.load(JSON.stringify(old));
+  assert.deepEqual(s.costume,{tickets:6,pieces:0,owned:[],equipped:{}});
+  for(const key of ['items','itemNames','itemGrades'])assert.ok(!(ticket in s.guestWorld[key]));
+  assert.ok(!s.guestWorld.unread.bag.includes(ticket)&&!s.guestWorld.discoveredItems.includes(ticket));
+  s=game.load(JSON.stringify(s));
+  assert.equal(s.costume.tickets,6);
+  s.inn=5;
+  game.givePlayerItem(ticket,'뽑기권',1);
+  assert.equal(s.costume.tickets,6);
+  s.costume.pieces=10;
+  assert.equal(game.drawCostumes(s,5),null);
+  assert.equal(game.exchangeCostumeTicket(s),false);
+  assert.equal(game.applyCostume(s,{}),false);
+  s.inn=6;
+  s.costume.pieces=0;
+  const before=JSON.stringify(s);
+  for(const n of [0,-1,2,6,10,'1',NaN])assert.equal(game.drawCostumes(s,n),null);
+  assert.equal(game.exchangeCostumeTicket(s),false);
+  assert.equal(JSON.stringify(s),before);
+  // 등급 경계 1,000칸을 빠짐없이 확인하고 모든 부위를 뽑아 본다.
+  const probabilities={},seen=new Set();
+  for(let i=0;i<1000;i++){
+    const next=which=>{let j=0;return game.rollCostume(()=>j++?which:i/1000);};
+    const {grade}=next(0);
+    probabilities[grade]=(probabilities[grade]||0)+1;
+    for(let j=0;j<15;j++)seen.add(next(j/15).slot);
+  }
+  assert.deepEqual(probabilities,{'일반':417,'희귀':280,'레어':170,'고급':90,'영웅':30,'유니크':10,'레전드':3});
+  assert.equal(seen.size,13);
+  const draws=game.drawCostumes(s,5,()=>0);
+  assert.deepEqual(draws.map(r=>r.pieces),[0,1,1,1,1,1]);
+  assert.equal(s.costume.tickets,1);
+  assert.equal(s.costume.pieces,5);
+  assert.equal(game.drawCostumes(s,5),null);
+  const first=draws[0].item;
+  assert.equal(game.applyCostume(s,{hat:first.id}),false);
+  assert.equal(game.applyCostume(s,{[first.slot]:first.id}),true);
+  assert.equal(game.applyCostume(s,{hat:'not-owned'}),false);
+  assert.deepEqual(s.costume.equipped,{[first.slot]:first.id});
+  assert.equal(game.drawCostumes(s,1,()=>0)[0].pieces,1);
+  assert.equal(game.drawCostumes(s,1),null);
+  s=game.load(JSON.stringify(s));
+  assert.deepEqual(s.costume,{tickets:0,pieces:6,owned:[first.id],equipped:{[first.slot]:first.id}});
+  assert.ok(game.applyCostume(s,{}));
+  assert.deepEqual(s.costume.equipped,{});
+  const trial=game.start();
+  trial.inn=6;
+  trial.costume.tickets=14;
+  for(const [roll,count] of [[0,1],[0.417,2],[0.697,3],[0.867,5],[0.957,8],[0.987,12],[0.997,20]]){
+    assert.equal(game.drawCostumes(trial,1,()=>roll)[0].pieces,0);
+    assert.equal(game.drawCostumes(trial,1,()=>roll)[0].pieces,count);
+  }
+  assert.equal(trial.costume.tickets,0);
+  assert.equal(trial.costume.pieces,51);
+  assert.ok(game.exchangeCostumeTicket(trial));
+  assert.equal(trial.costume.tickets,1);
+  assert.equal(trial.costume.pieces,41);
+  assert.deepEqual(trial.guestWorld.items,{});
+  const dirty=JSON.parse(JSON.stringify(trial));
+  Object.assign(dirty.costume,{tickets:-1,pieces:0.5,owned:['unknown',first.id,first.id],equipped:{hat:first.id,hand:'unknown'}});
+  assert.deepEqual(game.load(dirty).costume,{tickets:0,pieces:0,owned:[first.id],equipped:{}});
+}
 const dodoring = game.GUESTS.find(g => g.id === 'dodoring');
 const bami = game.GUESTS.find(g => g.id === 'bami');
 const haeba = game.GUESTS.find(g => g.id === 'haeba');
@@ -3890,22 +3962,32 @@ console.log('첫 만남 때문에 멈춘 자리 비운 시간 이어 계산 검�
   claim(0, NOT_GOOD, 0.99, 0.5);
   assert.equal(s.gold, 500);
 
+  // 6레벨 전에는 뽑기권을 제외한 후보에서 고른다.
+  s = fresh();
+  s.inn = 5;
+  assert.equal(claim(0, GOOD, 0.999).prize.id, 'recipe-book:일반');
+  assert.equal(s.costume.tickets, 0);
   // 좋은 보상 줄: 재료 5개 · 1,000골드 · 일반 레시피북 · 코스튬 뽑기권.
-  s = fresh();
+  s = fresh(); s.inn = 6;
   assert.deepEqual(claim(0, GOOD, 0, 0.5).prize, { g: 1, id: pool[Math.floor(0.5 * pool.length)].id, n: 5 });
-  s = fresh();
+  s = fresh(); s.inn = 6;
   assert.deepEqual(claim(0, GOOD, 0.4).prize, { g: 1, gold: 1000 });
   assert.equal(s.gold, 1000);
-  s = fresh();
+  s = fresh(); s.inn = 6;
   assert.deepEqual(claim(0, GOOD, 0.6).prize, { g: 1, id: 'recipe-book:일반', n: 1 });
   assert.equal(s.guestWorld.items['recipe-book:일반'], 1);
-  // 코스튬 뽑기권은 가방에만 쌓이고 아이템 도감에는 등록하지 않는다.
-  s = fresh();
+  // 코스튬 뽑기권은 재화로만 쌓이며 가방을 열지 않는다.
+  s = fresh(); s.inn = 6;
   assert.deepEqual(claim(0, GOOD, 0.9).prize, { g: 1, id: 'costume-gacha-ticket', n: 1 });
-  assert.equal(s.guestWorld.items['costume-gacha-ticket'], 1);
+  assert.equal(s.guestWorld.items['costume-gacha-ticket'], undefined);
+  assert.equal(s.costume.tickets, 1);
+  assert.equal(s.guestWorld.bagUnlocked, false);
+  s = game.load(JSON.stringify(s));
+  assert.equal(s.attendance.prizes[0].id, 'costume-gacha-ticket');
+  assert.equal(s.costume.tickets, 1);
   assert.ok(!s.guestWorld.discoveredItems.includes('costume-gacha-ticket'));
   // 배울 레시피가 없으면 레시피북은 뽑지 않는다(남은 세 항목 중에서 뽑는다).
-  s = fresh();
+  s = fresh(); s.inn = 6;
   s.guestWorld.recipes = ['slime-pudding', 'mushroom-pudding'];
   assert.deepEqual(claim(0, GOOD, 0.5).prize, { g: 1, gold: 1000 });
   assert.equal(s.guestWorld.items['recipe-book:일반'] ?? 0, 0);

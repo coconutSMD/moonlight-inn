@@ -84,6 +84,13 @@ def check(browser, url):
         expect(page.locator('#r-gold')).to_have_text('1,234')
 
     preview(envelope, True)
+    legacy = deepcopy(envelope)
+    del legacy['save']['costume']
+    preview(legacy, True)
+    for invalid in [dict(pieces=-1), dict(equipped={'hat':'demo-crown'}), dict(tickets=0.1)]:
+        broken = deepcopy(envelope)
+        broken['save']['costume'].update(invalid)
+        preview(broken, False)
     preview(dict(backup, archiveEdition='dev'), True)  # v1.13
     preview(backup, True)  # older developer code
     preview({k:v for k,v in backup.items() if k not in ('quickTimers','quickWorkBase')}, False)
@@ -194,10 +201,88 @@ def check(browser, url):
     ctx.close()
 
 
+def check_costume(browser, url):
+    """Move old tickets, draw, dress up and restore the same clothes from a code."""
+    ctx = browser.new_context(locale='ko-KR', viewport={'width': 1024, 'height': 600}, has_touch=True)
+    page = ctx.new_page()
+    errors = []
+    page.on('pageerror', lambda e: errors.append(str(e)))
+    page.set_default_timeout(12000)
+    page.goto(url+'version.json')
+    page.evaluate("""key=>{
+        const ids=['dodoring','bami','haeba','puru','dor','namuna','jinuk','bosong','yeoul','beoseo','danhong','chamusae','soongi'];
+        localStorage.setItem('moonlight-inn-v1:dev:confirmed-release','999.0/999.0');
+        localStorage.setItem('moonlight-inn-v1:dev:music-volume','0');
+        localStorage.setItem(key,JSON.stringify({
+          v:1,season:1,inn:6,innkeeper:'솔잎',openingCue:'',dodoringLetter:'read',nextGuest:1e12,
+          heroes:{},parties:[],guests:[],gold:1500,lastSeen:Date.now(),discovered:ids,boardBuilt:true,
+          merchant:{firstVisitAt:Date.now()-300000},guestWorld:{items:{'costume-gacha-ticket':5},
+          introduced:ids,merchantGuide:'read',guestbookGuide:'read',itemGuide:'read',preferenceGuide:'read'}
+        }));
+    }""", KEY)
+    page.goto(url)
+    expect(page.locator('#loading')).to_be_hidden()
+
+    def click(action):
+        page.locator(f'button[data-act="{action}"]:visible').last.click()
+
+    def wardrobe():
+        return page.evaluate('key=>JSON.parse(localStorage.getItem(key)).costume', KEY)
+
+    page.locator('#tabs [data-tab="shop"]').click()
+    expect(page.locator('.costume-wallet')).to_contain_text('5장')
+    click('costume-preview')
+    expect(page.locator('[data-act="wardrobe-apply"]')).to_be_disabled()
+    click('close')
+    # Six copies of the same unique hat. Only the first one goes into the closet.
+    page.locator('[data-act="costume-draw"][data-i="5"]').evaluate("""button=>{
+        const original=Math.random;
+        try{Math.random=()=>0.99;button.click();}finally{Math.random=original;}
+    }""")
+    expect(page.locator('.costume-prizes li')).to_have_count(6)
+    assert wardrobe() == dict(tickets=0, pieces=60, owned=['demo-crown'], equipped={})
+    click('wardrobe')
+    click('wardrobe-pick')
+    assert wardrobe()['equipped'] == {}
+    click('wardrobe-apply')
+    expect(page.locator('[data-act="costume-draw"]').first).to_be_disabled()
+    page.locator('[data-act="shop-tab"][data-id="piece"]').click()
+    click('costume-exchange')
+    click('costume-confirm')
+    equipped = wardrobe()
+    assert equipped == dict(tickets=1, pieces=50, owned=['demo-crown'], equipped={'hat': 'demo-crown'})
+    page.reload()
+    expect(page.locator('#loading')).to_be_hidden()
+    expect(page.locator('.kh-portrait img')).to_have_attribute('src', re.compile('^data:image/'))
+    assert wardrobe() == equipped
+    click('settings')
+    click('export')
+    code = page.locator('#code').input_value()
+    assert json.loads(b64decode(code))['save']['costume'] == equipped
+    page.keyboard.press('Escape')
+    click('keeper')
+    click('wardrobe')
+    click('wardrobe-clear')
+    click('wardrobe-apply')
+    assert wardrobe()['equipped'] == {}
+    click('close')
+    click('settings')
+    page.locator('#import').fill(code)
+    click('import')
+    page.locator('#record-yes').click()
+    expect(page.locator('#record-confirm')).to_be_hidden()
+    assert wardrobe() == equipped
+    expect(page.locator('.kh-portrait img')).to_have_attribute('src', re.compile('^data:image/'))
+    assert not errors, errors
+    ctx.close()
+    print('OK costume migration, 5+1, duplicates, manual exchange, changes and backup restore')
+
+
 if __name__ == '__main__':
     with ThreadingHTTPServer(('127.0.0.1',0),partial(Local,directory=ROOT)) as server, sync_playwright() as pw:
         Thread(target=server.serve_forever,daemon=True).start()
         browser = pw.chromium.launch(executable_path=shutil.which('chromium'))
         check(browser, f'http://127.0.0.1:{server.server_port}/dev/')
+        check_costume(browser, f'http://127.0.0.1:{server.server_port}/dev/')
         browser.close()
         server.shutdown()
