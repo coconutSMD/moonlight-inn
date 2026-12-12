@@ -464,6 +464,26 @@ def prepare_ui_icon(path, dest, check_only, *, size=(128, 128)):
         save(icon, dest, exact=True)
 
 
+def prepare_costume_sheets(folder, out, check_only):
+    """원본의 2배 픽셀과 256px 프레임을 확인한다. 착용 그림의 원점은 그대로 둔다."""
+    for name, cols, rows in [('icon', 1, 1), ('standing', 4, 2), ('walk', 12, 1), ('sweep-start', 12, 1)]:
+        path = folder / 'icon.png' if name == 'icon' else folder / 'sheets' / f'{name}.png'
+        with Image.open(path) as source:
+            sheet = source.convert('RGBA')
+        reduced = half(sheet)
+        if sheet.size != (cols * 256, rows * 256) or reduced.resize(sheet.size, Image.NEAREST).tobytes() != sheet.tobytes():
+            sys.exit(f'{path}은 2배 픽셀 그림 {cols}×{rows}칸이어야 해요')
+        for i in range(cols * rows):
+            x, y = i % cols * 128, i // cols * 128
+            frame = reduced.crop((x, y, x + 128, y + 128))
+            if not frame.getbbox():
+                sys.exit(f'{path}의 {i+1}번 그림이 비어 있어요')
+            if name == 'standing' and not check_only:
+                save(frame, out / f'{KEEPER_POSES[i]}.webp', exact=True)
+        if not check_only and name != 'standing':
+            save(reduced.crop(reduced.getbbox()) if name == 'icon' else reduced, out / f'{name}.webp', exact=True)
+
+
 def prepare_costumes(art, check_only):
     """착용본으로 좌표를 검증한다. 착용 레이어는 원점을 유지하고 아이콘만 여백을 뺀다."""
     ui = Path(art) / 'ui' / 'wardrobe'
@@ -473,6 +493,9 @@ def prepare_costumes(art, check_only):
     player = Path(art) / 'player'
     for folder in sorted((player / 'costumes').glob('[0-9][0-9][0-9]-*')):
         out = dest / folder.name
+        if (folder / 'sheets').is_dir():
+            prepare_costume_sheets(folder, out, check_only)
+            continue
         # 페인트는 의상 아래에 쓰는 전신 그림이라 기본 몸과 윤곽이 같아야 한다.
         paint = (folder / 'standing').is_dir()
         # 두 하의의 착용본에는 흰 티도 들어 있다. 검증에만 쓰고 게임용 하의는 따로 저장한다.
