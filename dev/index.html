@@ -717,28 +717,32 @@ button.back{width:100%;height:100%}
 .board-notices button:active .notice-plaque{transform:translateY(1px)}
 /* The map has its own edge-to-edge viewport. Only its controls respect the safe area. */
 #layer.village-dialog:has(.board-map){padding:0}
-#layer.village-dialog:has(.board-map) .sheet{width:100%;height:100%;max-width:none;max-height:none;border:0;border-image:none;overflow:hidden;isolation:isolate;background:#383123}
+#layer.village-dialog:has(.board-map) .sheet{width:100%;height:100%;max-width:none;max-height:none;border:0;border-radius:0;border-image:none;overflow:hidden;isolation:isolate;background:#cccdbd;box-shadow:none}
 #layer:has(.board-map)>.back{display:none}
-.board-map{position:absolute;inset:0;display:flex;overflow:auto;overscroll-behavior:contain;scrollbar-width:none;container-type:size;cursor:grab}
+.board-map{position:absolute;inset:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:none;container-type:size;cursor:grab;touch-action:none}
 .board-map::-webkit-scrollbar{display:none}
 .board-map.dragging{cursor:grabbing}
-/* The eastern forest and visible places are painted over the cloud layer. */
-.atlas-surface{position:relative;flex:none;margin:auto;width:max(100cqw,200cqh);aspect-ratio:2;background:#cccdbd url(img/village/clouds.webp?h=b334d2ef) center/100% 100% no-repeat;image-rendering:pixelated;user-select:none;-webkit-user-select:none}
-.board-map.overview{background:#4b3829 url(img/guestbook/oak.webp?h=045d6f17) center/360px;cursor:default}
-.board-map.overview .atlas-surface{width:min(100cqw,200cqh)}
+.atlas-surface{position:relative;width:calc(max(100cqw,100cqh * 1672 / 940) * var(--zoom,1));aspect-ratio:1672/940;user-select:none;-webkit-user-select:none}
 .atlas-surface canvas,.atlas-marks{position:absolute;inset:0;display:block;width:100%;height:100%;pointer-events:none}
-.atlas-mark{position:absolute;left:var(--x);top:var(--y);color:#fff2cd;font:500 clamp(13px,1.4vw,17px)/1.2 Paperlogy,sans-serif;white-space:nowrap}
-.atlas-mark::before{content:"";position:absolute;transform:translate(-50%,-50%) rotate(45deg);width:8px;height:8px;background:#95bc7d;border:2px solid #34553f;box-shadow:0 0 0 1px #f9ebc8}
-.atlas-mark span{position:absolute;top:9px;transform:translateX(-65%);padding:4px 8px;background:#304e3cf2;border:1px solid #c9c48c;border-radius:3px;box-shadow:0 1px 3px #37281880}
-.atlas-mark[data-place="inn"]::before{background:#efc26e;border-color:#765122}
-.atlas-mark[data-place="inn"] span{top:auto;bottom:9px;transform:translateX(-35%);background:#634526f2;border-color:#e4c594}
-.village-dialog .atlas-toolbar{position:absolute;z-index:2;inset:max(8px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) auto max(8px,env(safe-area-inset-left));display:flex;justify-content:space-between;align-items:flex-start;gap:4px;padding:0;background:none;box-shadow:none;pointer-events:none}
-.atlas-heading,.atlas-actions{display:flex;align-items:center;pointer-events:auto;background:#34271fee;border:1px solid #9b784c;border-radius:4px;color:#fae7be;box-shadow:0 2px 5px #24190e66}
+.atlas-surface canvas{image-rendering:pixelated}
+.atlas-mark{position:absolute;transform:translateX(-50%);padding:4px 10px 5px;white-space:nowrap;color:#ffefc7;
+  font:600 clamp(13px,1.32vw,20px)/1.15 Paperlogy,sans-serif;letter-spacing:.035em;text-shadow:0 1px #211607;
+  background:#384824;border:2px solid #382516;box-shadow:inset 0 0 0 1px #d3b477,0 2px 2px #24150566}
+.atlas-mark[data-place="inn"]{background:#50331f}
+.atlas-mark[data-place="forest_gate"]{background:#344027}
+.atlas-mark[data-place="animoeul"]{background:#444026;transform:translate(-50%,-8%)}
+.village-dialog .atlas-toolbar{position:absolute;z-index:2;inset:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) auto max(12px,env(safe-area-inset-left));display:flex;justify-content:space-between;align-items:flex-start;gap:4px;padding:0;background:none;box-shadow:none;pointer-events:none}
+.atlas-heading,.atlas-actions{display:flex;align-items:center;pointer-events:auto;border:2px solid #412913;border-radius:5px;color:#ffe6ae;
+  background:linear-gradient(#674328,#432816);box-shadow:inset 0 0 0 1px #d7ac62,inset 0 3px #87603d,0 2px 4px #24190e66}
 .atlas-heading .board-back{margin:0}
-.atlas-heading h2{font-size:clamp(16px,2.2vw,25px);padding-right:12px;white-space:nowrap}
-.atlas-actions .atlas-fit{display:grid;place-items:center;min-width:44px;height:44px;padding:0 12px;font:500 clamp(12px,1.2vw,15px)/1 Paperlogy,sans-serif}
-.atlas-actions .inn-close{border-left:1px solid #7d6144}
-@media(max-width:480px){.board-map.overview .atlas-mark{font-size:11px}}
+.atlas-heading h2{font-size:clamp(17px,1.8vw,24px);padding-right:16px;white-space:nowrap}
+.atlas-toolbar button{display:grid;place-items:center;width:44px;height:44px;font:24px/1 sans-serif;color:inherit}
+.atlas-toolbar .board-back{font-size:30px}
+.atlas-actions button+button{border-left:1px solid #a27d4d}
+.atlas-actions button:disabled{opacity:.44;cursor:default}
+.atlas-toolbar button:enabled:active{background:#1d0e0655}
+@media(hover:hover){.atlas-toolbar button:enabled:hover{background:#ffdb8a24}}
+@media(max-width:380px){.atlas-heading h2{padding-right:8px;font-size:15px}}
 .inn-dialog .sheet:has(.notice-paper){width:min(100%,652px);display:flex;flex-direction:column;gap:0;overflow:hidden}
 .inn-dialog .sheet:has(.notice-paper)>header{flex:none}
 .inn-dialog .sheet:has(.settings-body){width:min(100%,660px);display:flex;flex-direction:column;gap:0;overflow:hidden}
@@ -2864,12 +2868,9 @@ body.in-guest-debut .board-site::before,body.in-guest-debut .board-site::after{a
 .mk .dialog-actions:has(>:nth-child(2))>.btn,
 .mk .cooking-result .result-actions:has(>:nth-child(2)) .btn{width:100%;min-width:0;max-width:none;flex:none;box-sizing:border-box}
 .mk .cooking-result .result-actions:has(>:nth-child(2)){width:100%}
-/* 태블릿(터치 가로): 창은 위쪽 설정 줄과 아래 메뉴 줄 사이에만 띄운다(--frame-top/bottom은 syncModalFrame이 잰다).
-   어두운 바탕은 그대로 화면 전체를 덮어 두 줄을 누를 수 없게 한다. 세계지도·식당·상인처럼 화면을 채우는 창도 같다. */
+/* 태블릿에서 세계지도만 위아래 메뉴까지 덮는다. 다른 창은 어두운 바탕만 화면을 채운다. */
 @media (pointer:coarse) and (min-width:700px) and (min-height:501px){
-  #layer:not([hidden]){padding-top:var(--frame-top,12px)!important;padding-bottom:var(--frame-bottom,12px)!important}
-  /* 세계지도는 원래 화면을 채워 바탕을 숨기지만, 사이에 띄우면 위아래 줄이 눌릴 것처럼 보이므로 바탕을 다시 깐다. */
-  #layer:has(.board-map)>.back{display:block}
+  #layer:not([hidden]):not(:has(.board-map)){padding-top:var(--frame-top,12px)!important;padding-bottom:var(--frame-bottom,12px)!important}
 }
 </style>
 </head>
@@ -3115,30 +3116,20 @@ const GUEST_RANK_ORDER=['F','E','D','C','B','A','S'];
 [...GUESTS].sort((x,y)=>GUEST_RANK_ORDER.indexOf(x.adventureRank)-GUEST_RANK_ORDER.indexOf(y.adventureRank))
   .forEach((guest,i)=>{guest.number=i+1;});
 
-// Reveal boundaries use the supplied atlas's 900 × 450 layout coordinates.
-// Follow the western tree line from north to south, then close along the eastern map edge.
-const ATLAS_FOREST_AREA=`M543 0
-  Q548 7 555 11 Q560 12 560 20 Q567 20 569 25 Q579 27 574 35 Q568 41 576 47
-  Q578 50 572 53 Q568 55 566 64 Q567 70 561 72 Q553 71 550 77 Q542 79 544 85
-  Q542 90 549 93 Q554 94 553 100 Q558 105 553 110 Q550 114 537 113 Q529 114 531 123
-  Q533 129 529 133 Q532 137 538 137 Q548 141 545 147 Q540 154 548 157 Q552 158 558 157
-  Q560 163 566 162 Q577 164 571 170 Q563 172 563 179 Q558 181 554 180 Q548 183 553 191
-  Q544 195 551 201 Q555 203 550 207 Q542 212 553 215 Q560 216 565 223
-  Q556 226 560 232 Q564 236 578 237 Q572 243 560 246 Q559 252 554 257
-  Q552 261 547 266 Q545 272 553 272 Q550 279 545 284 Q540 286 539 293
-  Q534 297 539 303 Q541 306 537 310 Q535 314 544 315 Q542 322 548 325
-  Q555 328 558 334 Q556 340 550 341 Q544 344 546 352 Q535 352 532 359
-  Q533 364 530 368 Q526 375 535 378 Q543 379 546 385 Q549 390 540 393
-  Q535 397 536 400 Q531 402 536 406 Q536 411 526 411 Q523 416 517 414
-  Q511 415 512 421 Q508 425 514 430 Q514 435 505 434 Q499 438 494 436
-  Q488 436 487 442 Q484 447 484 450 H900 V0 Z`;
+// HD atlas coordinates use the native 1672 × 940 pixel grid. Labels sit clear of the buildings.
 const ATLAS_PLACES=[
-  {id:'inn',name:'모량여관',x:592,y:236,initial:true,
-   area:'M548 229 Q552 221 559 225 Q559 218 568 218 Q573 211 579 215 Q585 204 592 211 Q601 205 605 213 Q616 209 616 219 Q626 220 620 228 Q632 235 620 241 Q626 250 615 253 Q612 263 603 257 Q595 267 588 258 Q583 263 575 257 Q564 264 560 254 Q549 259 550 249 Q541 249 545 240 Q537 234 548 229 Z'},
-  {id:'nature',name:'네이처 마을',x:512,y:247,initial:true,
-   area:'M436 277 Q444 280 448 273 Q455 274 454 266 Q463 265 460 257 Q468 253 462 249 Q466 244 464 236 Q458 232 465 226 Q461 221 468 217 Q468 206 479 208 Q482 198 490 205 Q498 207 502 199 Q500 193 507 194 Q515 191 519 202 Q527 205 534 199 Q538 198 543 206 Q549 208 545 216 Q557 216 554 223 Q562 223 563 232 Q574 233 569 241 Q561 239 558 246 Q550 247 552 256 Q543 258 547 266 Q540 269 541 277 Q532 278 535 286 Q528 289 533 296 Q537 307 526 305 Q523 314 514 308 Q509 317 502 308 Q496 310 495 301 Q488 304 486 297 Q478 292 474 300 Q466 301 464 294 Q457 295 456 286 Q449 286 446 282 Q440 286 436 277 Z'},
-  {id:'animoeul',name:'애니모을',x:496,y:158,
-   area:'M423 177 Q432 166 431 152 Q443 151 447 137 Q450 131 461 129 Q469 124 473 115 Q483 115 493 120 Q505 124 515 120 Q526 114 534 128 Q543 132 545 146 Q541 153 551 157 Q562 162 559 172 Q546 178 553 190 Q548 201 539 197 Q528 191 521 198 Q513 202 506 193 Q494 194 487 190 Q476 197 468 190 Q456 188 449 193 Q439 186 430 188 Z'}
+  {id:'inn',name:'모량여관',x:1098,y:510,initial:true},
+  {id:'nature',name:'네이처 마을',x:518,y:538,initial:true,road:'img/village/road-nature.webp?h=66f2c664'},
+  {id:'forest_gate',name:'숲 입구',x:1372,y:508,initial:true},
+  {id:'animoeul',name:'애니모을',x:448,y:154,road:'img/village/road-animoeul.webp?h=1c717684',
+   // Follow the tree line and keep the village south of the bend under the fog.
+   area:`M340 234 Q339 205 382 196 Q385 178 421 174 Q462 144 488 169 Q532 168 540 198
+     Q576 196 583 237 Q602 251 632 247 Q663 254 678 284 Q712 278 730 300
+     Q756 317 785 304 Q826 307 835 329 Q877 328 888 365 Q927 358 947 392
+     Q974 386 1020 425 L1102 479 L1070 506 L980 481 Q934 480 916 451
+     Q875 441 861 410 Q837 405 824 385 Q804 359 777 360 Q756 378 726 379
+     Q686 375 665 357 Q630 361 608 338 Q574 340 558 312 Q534 301 507 315
+     Q472 323 449 313 Q412 302 386 303 Q347 293 345 272 Q320 249 340 234 Z`}
 ];
 function visibleAtlasPlaces(s){
   return ATLAS_PLACES.filter(p=>p.initial||s.guestWorld.unlocks.includes('country:'+p.id)
@@ -6617,7 +6608,7 @@ const WORLD={"phases":{"dawn":{"bg":"img/sky/dawn/bg.webp?h=bd87ecd8","top":"#10
 // ===== ASSET HASH START =====
 // tools/prep-assets.py 가 만든 값. 손으로 고치지 말고 도구를 다시 돌린다.
 const ASSET_HASH={"img/items/bat-wing.webp":"ee4920fd","img/items/bone.webp":"229e396b","img/items/borders/border-hero.webp":"3420e809","img/items/borders/border-high.webp":"4a7086e0","img/items/borders/border-legend.webp":"a8837052","img/items/borders/border-legendary.webp":"ea04d188","img/items/borders/border-rare.webp":"b83136f1","img/items/borders/border-uncommon.webp":"2fc9b550","img/items/borders/border-unique.webp":"4ed4fb85","img/items/broken-arrow.webp":"c4513f2e","img/items/gravel.webp":"be6cafaa","img/items/leaf.webp":"2dc55012","img/items/leather.webp":"83e3d5c2","img/items/pebble.webp":"bb421cfb","img/items/rope.webp":"d5efab0c","img/items/slime-jelly.webp":"b143caac","img/items/spider-silk.webp":"05276df5","img/items/twig.webp":"90b243ce","img/items/wild-mushroom.webp":"adb7aefd","img/items/wolf-tooth.webp":"ab453918","img/items/worn-glove.webp":"1db7593b","img/guestbook/catalog/anonymous-guest.webp":"5697e2fe","img/guestbook/catalog/bag.webp":"5ce37547","img/guestbook/catalog/chest.webp":"82af622d","img/guestbook/catalog/mushroom-soup.webp":"9d455d96","img/guestbook/catalog/oakleaf-potion.webp":"5baa3213","img/guestbook/catalog/wooden-cookbook.webp":"bd7a9b3b","img/tutorial/bag-items.webp":"c3bcd972","img/tutorial/bathing.webp":"cdc91759","img/tutorial/guest-cards.webp":"0db8839f","img/tutorial/item-sale.webp":"d454b4b7","img/tutorial/merchant-level.webp":"3f2b55f7","img/tutorial/merchant-loot.webp":"37206ff0","img/tutorial/merchant-shelf.webp":"fdba49d0","img/tutorial/merchant-visit.webp":"119f0df1","img/tutorial/return-gift.webp":"7e9337f1","img/tutorial/spring-hours.webp":"d473d2b6","img/tutorial/walking.webp":"78d61a86","img/restaurant/order-tickets/chill.webp":"48a30df4","img/restaurant/order-tickets/coin.webp":"ba502254","img/restaurant/order-tickets/cookbook.webp":"cf108762","img/restaurant/order-tickets/crate.webp":"3e7a6121","img/restaurant/order-tickets/flip.webp":"afcb85ec","img/restaurant/order-tickets/frame.webp":"18f30c34","img/restaurant/order-tickets/header.webp":"9d32e7ee","img/restaurant/order-tickets/lock.webp":"1ac7faff","img/restaurant/order-tickets/mushroom-pudding.webp":"8dca65e5","img/restaurant/order-tickets/panel-wood.webp":"67f85474","img/restaurant/order-tickets/restaurant-lv1.webp":"def92d42","img/restaurant/order-tickets/restaurant-lv2-preview.webp":"98a3a91c","img/restaurant/order-tickets/shelf-frame.webp":"815c8ce7","img/restaurant/order-tickets/shelf-plate.webp":"b5f3e466","img/restaurant/order-tickets/shelf-wood.webp":"819897cb","img/restaurant/order-tickets/slime-pudding.webp":"bc7a50eb","img/restaurant/order-tickets/stir.webp":"98c30fe7","img/restaurant/order-tickets/upgrade.webp":"297a80b2","audio/inn-theme-2.mp3":"de4b79db","audio/inn-theme-3.mp3":"cd58d405","audio/inn-theme-4.mp3":"67d60e5f","audio/inn-theme-5.mp3":"94db9525","audio/inn-theme.mp3":"4001084b"};
-const BUILD='a8a1dadfebb5';
+const BUILD='d0b0dd3052be';
 // ===== ASSET HASH END =====
 // Every picture and font address carries a fingerprint of the file, so a changed file is fetched
 // at once and an unchanged one stays cached. Addresses written in this file are stamped by the tool;
@@ -8038,24 +8029,33 @@ function updateNewsPage(){
 }
 function worldMapPage(back,title,close){
   return '<header class="atlas-toolbar"><div class="atlas-heading">'+back+title+'</div><div class="atlas-actions">'
-    +'<button type="button" class="atlas-fit" aria-pressed="false">전체 보기</button>'+close+'</div></header>'
+    +'<button type="button" data-zoom="-1" aria-label="지도 축소" disabled>&minus;</button>'
+    +'<button type="button" data-zoom="1" aria-label="지도 확대">+</button>'+close+'</div></header>'
     +'<div class="board-map" tabindex="0" role="region" aria-label="세계지도 이동"><div class="atlas-surface">'
-    +'<img src="img/village/map.webp?h=5cdfd7c3" alt="" hidden><canvas width="768" height="384" role="img" aria-label="모량여관에서 동쪽의 미지의 모험 숲으로 이어지는 길"></canvas>'
+    +'<canvas width="1672" height="940" role="img" aria-label="모량여관과 마을, 숲 입구로 이어지는 길"></canvas>'
     +'<div class="atlas-marks" role="list" aria-label="지도에 표시된 장소"></div></div></div>';
 }
-function paintAtlasTerrain(view,places){
-  const image=view.querySelector('img');
-  if(!image.complete||!image.naturalWidth)return;
+async function paintAtlasTerrain(view,places,key){
+  const paths=['img/village/map.webp?h=eab14573','img/village/clouds.webp?h=f4b1aa9e',...places.map(p=>p.road).filter(Boolean)];
+  const images=paths.map(path=>{const img=new Image();img.src=path;return img;});
+  await Promise.all(images.map(img=>img.decode().catch(()=>{})));
+  if(!view.isConnected||view.dataset.places!==key)return;
+  const [terrain,fog,...roads]=images;
+  if(!fog.naturalWidth||!terrain.naturalWidth)return;
   const canvas=view.querySelector('canvas'),ctx=canvas.getContext('2d');
   ctx.clearRect(0,0,canvas.width,canvas.height);
   ctx.save();
-  ctx.scale(canvas.width/900,canvas.height/450);
-  ctx.fillStyle='#fff';ctx.shadowColor='#fff';ctx.shadowBlur=5;
-  ctx.fill(new Path2D(ATLAS_FOREST_AREA));
-  for(const place of places)ctx.fill(new Path2D(place.area));
-  ctx.shadowBlur=0;ctx.shadowColor='transparent';
-  ctx.globalCompositeOperation='source-in';
-  ctx.drawImage(image,0,0,900,450);
+  ctx.drawImage(fog,0,0);
+  // The initial fog already exposes the inn, Nature and forest entrance.
+  ctx.globalCompositeOperation='destination-out';
+  if('filter' in ctx)ctx.filter='blur(6px)';
+  else{ctx.shadowColor='#000';ctx.shadowBlur=10;}
+  for(const place of places)if(place.area)ctx.fill(new Path2D(place.area));
+  ctx.restore();
+  ctx.save();
+  ctx.globalCompositeOperation='destination-over';
+  for(const road of roads)if(road.naturalWidth)ctx.drawImage(road,0,0);
+  ctx.drawImage(terrain,0,0);
   ctx.restore();
 }
 function syncAtlasPlaces(view){
@@ -8063,28 +8063,38 @@ function syncAtlasPlaces(view){
   if(view.dataset.places===key)return;
   view.dataset.places=key;
   const marks=view.querySelector('.atlas-marks');
-  marks.innerHTML=places.map(p=>'<span class="atlas-mark" role="listitem" data-place="'+esc(p.id)+'" style="--x:'+p.x/900*100+'%;--y:'+p.y/450*100+'%"><span>'+esc(p.name)+'</span></span>').join('');
-  paintAtlasTerrain(view,places);
+  marks.innerHTML=places.map(p=>'<span class="atlas-mark" role="listitem" data-place="'+esc(p.id)+'" style="left:'+p.x/1672*100+'%;top:'+p.y/940*100+'%">'+esc(p.name)+'</span>').join('');
+  paintAtlasTerrain(view,places,key);
 }
 function centerAtlas(view){
-  // Open on the inn and its neighbouring village, including on narrow screens.
-  const inn=view.querySelector('[data-place="inn"]'),nature=view.querySelector('[data-place="nature"]');
-  if(!inn||!nature)return;
-  view.scrollLeft=(inn.offsetLeft+nature.offsetLeft-view.clientWidth)/2;
-  view.scrollTop=(inn.offsetTop+nature.offsetTop-view.clientHeight)/2;
+  // On a narrow window, frame the inn and villages first, then pan to the forest.
+  const surface=view.querySelector('.atlas-surface');
+  const inn=view.querySelector('[data-place="inn"]'),north=view.querySelector('[data-place="animoeul"]');
+  const west=north||view.querySelector('[data-place="nature"]'),east=view.querySelector('[data-place="forest_gate"]');
+  let center=(west.offsetLeft+east.offsetLeft)/2;
+  if(east.offsetLeft-west.offsetLeft+112>view.clientWidth)center=(west.offsetLeft+inn.offsetLeft)/2;
+  if(inn.offsetLeft-west.offsetLeft+72>view.clientWidth)center=inn.offsetLeft;
+  view.scrollLeft=center-view.clientWidth/2;
+  view.scrollTop=surface.offsetHeight*(north?0.45:0.5)-view.clientHeight/2;
 }
 function setupWorldMap(sheet){
-  const view=sheet.querySelector('.board-map'),fit=sheet.querySelector('.atlas-fit');
-  view.querySelector('img').addEventListener('load',()=>paintAtlasTerrain(view,visibleAtlasPlaces(state)),{once:true});
+  const view=sheet.querySelector('.board-map'),surface=view.querySelector('.atlas-surface');
   syncAtlasPlaces(view);centerAtlas(view);
-  fit.addEventListener('click',()=>{
-    const overview=view.classList.toggle('overview');
-    fit.setAttribute('aria-pressed',String(overview));fit.textContent=overview?'화면 채우기':'전체 보기';centerAtlas(view);
+  let zoom=1;
+  const buttons=sheet.querySelectorAll('[data-zoom]');
+  for(const button of buttons)button.addEventListener('click',()=>{
+    const x=(view.scrollLeft+view.clientWidth/2)/surface.offsetWidth;
+    const y=(view.scrollTop+view.clientHeight/2)/surface.offsetHeight;
+    zoom=Math.max(1,Math.min(2,zoom+Number(button.dataset.zoom)*0.5));
+    view.style.setProperty('--zoom',zoom);
+    view.scrollLeft=x*surface.offsetWidth-view.clientWidth/2;
+    view.scrollTop=y*surface.offsetHeight-view.clientHeight/2;
+    for(const b of buttons)b.disabled=b.dataset.zoom==='1'?zoom===2:zoom===1;
   });
-  // Touch and trackpads use native scrolling. A mouse can also grab the paper directly.
+  // Drag freely in both axes, including on tablets that lock native scrolling to one axis.
   let drag=null;
   view.addEventListener('pointerdown',e=>{
-    if(e.pointerType!=='mouse'||e.button!==0||view.classList.contains('overview'))return;
+    if(!e.isPrimary||e.button!==0)return;
     drag={id:e.pointerId,x:e.clientX,y:e.clientY,left:view.scrollLeft,top:view.scrollTop};
     view.setPointerCapture(e.pointerId);view.classList.add('dragging');
   });

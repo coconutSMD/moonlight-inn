@@ -1053,14 +1053,13 @@ def prepare_build_sign(art, check_only):
 def prepare_village_board(art, check_only):
     out = Path('dev/img/village')
     sources = [('town-hall-bulletin-board-large', 'board', (1024, 896)),
-               ('bulletin-window-frame', 'frame', (1024, 512)), ('world-map', 'map', (1536, 768))]
+               ('bulletin-window-frame', 'frame', (1024, 512))]
     for filename, name, size in sources:
         path = Path(art) / 'notice' / f'{filename}.png'
         with Image.open(path) as original:
             art_image = original.convert('RGBA')
             native = half(art_image)
-            alpha = (255, 255) if name == 'map' else (0, 255)
-            if art_image.size != size or art_image.getchannel('A').getextrema() != alpha:
+            if art_image.size != size or art_image.getchannel('A').getextrema() != (0, 255):
                 sys.exit(f'{path}의 크기나 투명도를 확인해 주세요')
             if native.resize(size, Image.Resampling.NEAREST).tobytes() != art_image.tobytes():
                 sys.exit(f'{path}은 정확한 2배 픽셀 그림이어야 해요')
@@ -1069,12 +1068,20 @@ def prepare_village_board(art, check_only):
                 if name == 'board':
                     # All three clickable notices share the paper positions in this close-up.
                     save(native.crop((60, 118, 452, 340)).convert('RGB'), out / 'notices.webp')
-    clouds = Path(art) / 'notice' / 'world-map-clouds.png'
-    with Image.open(clouds) as source:
-        if source.width < 768 or source.height < 384 or source.convert('RGBA').getchannel('A').getextrema() != (255, 255):
-            sys.exit(f'{clouds}은 지도 전체를 덮을 수 있는 불투명한 구름 그림이어야 해요')
-        if not check_only:
-            save(source.convert('RGB').resize((768, 384), Image.Resampling.BOX), out / 'clouds.webp')
+    # Keep the full 1672×940 pixel grid and the shared origin of the terrain, fog and roads.
+    for filename, name in [('world_base', 'map'), ('fog_initial', 'clouds'),
+                           ('roads/nature', 'road-nature'), ('roads/animoul', 'road-animoeul')]:
+        path = Path(art) / 'notice' / 'atlas' / f'{filename}.png'
+        with Image.open(path) as source:
+            image = source.convert('RGBA')
+            alpha = (255, 255) if name == 'map' else (0, 255)
+            if image.size != (3344, 1880) or image.getchannel('A').getextrema() != alpha:
+                sys.exit(f'{path}의 크기나 투명도를 확인해 주세요')
+            native = half(image)
+            if native.resize(image.size, Image.Resampling.NEAREST).tobytes() != image.tobytes():
+                sys.exit(f'{path}은 정확한 2배 픽셀 그림이어야 해요')
+            if not check_only:
+                save(native, out / f'{name}.webp')
     with Image.open(Path(art) / 'notice' / 'bulletin-construction-pile.png') as pile:
         if pile.mode != 'RGBA' or pile.getchannel('A').getextrema() != (0, 255):
             sys.exit('게시판 건설 자재는 배경이 투명해야 해요')
