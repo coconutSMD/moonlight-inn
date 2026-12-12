@@ -279,6 +279,19 @@ def check_costume(browser, url):
     expect(offers.first).to_be_disabled()
     page.locator('[data-act="shop-tab"][data-id="costume"]').tap()
     expect(page.locator('.costume-wallet')).to_contain_text('5장')
+    # The controls stay over the artwork, including on short landscape screens.
+    stage = page.locator('.shop2-gacha')
+    expect(stage.locator('.draw-machine img')).to_have_attribute('src', re.compile(r'/draw/layers/machine\.webp\?h='))
+    assert stage.evaluate("""el=>{
+        const r=el.getBoundingClientRect(), view=document.querySelector('#view').getBoundingClientRect();
+        const [a,b]=[...el.querySelectorAll('.shop2-pull')].map(btn=>btn.getBoundingClientRect());
+        return Math.abs(r.width/r.height-816/558)<.01 && r.top>=view.top && r.bottom<=view.bottom+1 &&
+            a.right<b.left && Math.abs(a.width-b.width)<1 && a.top===b.top &&
+            [...el.querySelectorAll('button')].every(btn=>{
+                const p=btn.getBoundingClientRect();
+                return p.height>=44 && p.bottom<=r.bottom && p.left>=r.left && p.right<=r.right;
+            });
+    }""")
     expect(page.locator('.shop2-pool-slot')).to_have_text(['흰 티', '검정 반바지', '올리브 롱 스커트', '살구색 페인트'])
     click('costume-rates')
     expect(page.locator('.wardrobe-back')).to_have_count(0)
@@ -350,13 +363,35 @@ def check_costume(browser, url):
     expect(page.locator('.keeper-closet')).to_be_focused()
     click('close')
 
-    def draw(cost, roll):
+    def draw(cost, roll, *, skip=False, reduced=False):
+        page.emulate_media(reduced_motion='reduce' if reduced else 'no-preference')
         button = page.locator(f'[data-act="costume-draw"][data-i="{cost}"]')
         expect(button).to_be_enabled()
         button.evaluate("""(btn,roll)=>{
             const random=Math.random;
             try{Math.random=()=>roll;btn.click();}finally{Math.random=random;}
         }""", roll)
+        result = page.locator('.costume-results')
+        paid = wardrobe()
+        if reduced:
+            expect(result.locator('.draw-reveal,.draw-skip')).to_have_count(0)
+        else:
+            expect(result).to_have_attribute('data-reveal', 'playing')
+            expect(result.locator('.draw-capsule')).to_have_count(6 if cost == 5 else 1)
+            expect(result.locator('.draw-light').first).to_have_attribute('src', re.compile('1_common_aura'))
+            page.keyboard.press('Escape')
+            expect(result).to_be_visible()
+            if skip:
+                result.get_by_role('button', name='건너뛰기').tap()
+        expect(result.locator('.costume-actions')).to_be_visible()
+        expect(result.locator('.draw-reveal,.draw-skip')).to_have_count(0)
+        assert wardrobe() == paid
+        assert result.evaluate("""el=>{
+            const box=el.getBoundingClientRect();
+            return box.top>=document.querySelector('#top').getBoundingClientRect().bottom &&
+                box.bottom<=document.querySelector('#tabs').getBoundingClientRect().top &&
+                [...el.querySelectorAll('li,button')].every(node=>node.scrollHeight<=node.clientHeight+1);
+        }""")
 
     # The first tee goes into the closet and five duplicates earn a piece each.
     draw(5, 0.1)
@@ -460,7 +495,7 @@ def check_costume(browser, url):
     assert equipped == dict(tickets=1, pieces=0, owned=['costume-001'], equipped={'top':'costume-001'})
     # The exchange ticket yields shorts. Previewing them must keep the tee on.
     page.locator('[data-act="shop-tab"][data-id="costume"]').click()
-    draw(1, 0.4)
+    draw(1, 0.4, skip=True)
     expect(page.locator('.costume-prizes li strong')).to_have_text('검정 반바지')
     expect(page.locator('.costume-prizes .costume-icon')).to_have_attribute('src', shorts_icon)
     expect(page.locator('.costume-prizes small')).to_contain_text('하의')
@@ -549,7 +584,7 @@ def check_costume(browser, url):
     expect(page.locator('.kh-portrait img')).to_have_attribute('src', re.compile('^data:image/'))
     # Switching bottoms leaves the shirt on, with the skirt's bow above it in all eight poses.
     page.locator('#tabs [data-tab="shop"]').click()
-    draw(1, 0.6)
+    draw(1, 0.6, reduced=True)
     expect(page.locator('.costume-prizes li strong')).to_have_text('올리브 롱 스커트')
     expect(page.locator('.costume-prizes .costume-icon')).to_have_attribute('src', skirt_icon)
     click('close')
