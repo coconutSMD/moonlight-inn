@@ -255,17 +255,28 @@ def check_costume(browser, url):
     }""")
     categories = panel.get_by_role('group', name='의상 분류')
     labels = ['모자', '얼굴', '상의', '하의', '신발', '장갑', '등', '배경', '장식', '효과']
-    expect(categories.locator('button')).to_have_text(labels)
+    bookmarks = categories.locator('button')
+    assert bookmarks.evaluate_all("tabs=>tabs.map(b=>b.getAttribute('aria-label'))") == labels
+    assert bookmarks.evaluate_all("""tabs=>{
+        const grid=document.querySelector('.wardrobe-grid').getBoundingClientRect();
+        return new Set(tabs.map(b=>b.querySelector('path').getAttribute('d'))).size===tabs.length &&
+            tabs.every(b=>{
+                const rect=b.getBoundingClientRect();
+                return !b.textContent.trim() && b.title===b.getAttribute('aria-label') &&
+                    b.querySelector('svg').getBoundingClientRect().width>0 && rect.height>=44 &&
+                    (Math.abs(rect.bottom-grid.top)<1 || Math.abs(rect.top-grid.bottom)<1);
+            });
+    }""")
     active = categories.locator('[aria-pressed="true"]')
     grid = panel.locator('.wardrobe-grid')
 
     def expect_hats():
-        expect(active).to_have_text('모자')
+        expect(active).to_have_accessible_name('모자')
         expect(grid.locator('button')).to_have_count(0)
 
     def choose(name):
         categories.get_by_role('button', name=name, exact=True).tap()
-        expect(active).to_have_text(name)
+        expect(active).to_have_accessible_name(name)
 
     expect_hats()
     choose('상의')
