@@ -963,6 +963,7 @@ def prepare_shop_ui(art, check_only):
     # Keep the full transparent canvas on both halves of the capsule and each light layer.
     scene = (1632, 1116)
     draw = {
+        'ready/panel': scene, 'scene': scene,
         'layers/background': scene, 'layers/frame': scene, 'layers/machine': (608, 800),
         'layers/aura': (896, 844), 'layers/shadow': (672, 56), 'layers/reflection': (824, 128),
         'ui/balance': (220, 76), 'ui/skip': (254, 76), 'ui/flourish': (408, 36), 'ui/wardrobe': (96, 32),
