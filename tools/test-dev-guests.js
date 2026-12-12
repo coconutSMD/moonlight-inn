@@ -15,7 +15,7 @@ const game = new Function('Math', logic + `
     resolveGuestLoot, checkIn, spawnGuest, extraServiceChance, serviceMood, completeGuestIntroduction, startGuestTrip, occupiedRooms, upgradeInn, startBoardConstruction, startRestaurantConstruction, DODORING_CARD_CUES, BAMI_CUES, HAEBA_CUES, PURU_CUES, DOR_CUES, giveDorMaterials, finishGuestDebut, settleAwayTime, resumeAwayBacklog, advance, formatElapsedTime, formatTripTime, activitiesFor, stayActivityAt,
     nextAffinityNotice, promoteAffinity, dismissAffinityNotice, GUEST_AFFINITY, GIFT_GRADE_WEIGHTS, GUEST_RARITIES, chooseTripGift, givePlayerItem, completeAffinityEvent, discoverPreference, updateGuestGrowth, finishDodoringEvolution,
     unreadEntry, markRead, recipeBookChoices, readRecipeBook, acknowledgeGuestNotice, visitBill, ITEM_CATALOG, RECIPE_CATALOG, startCooking, collectCookedDish, kstDay, attendanceStatus, claimAttendance, attendanceFrom, attendanceItemPool, ATTENDANCE_GOOD_CHANCES, ATTENDANCE_NORMAL, ATTENDANCE_GOOD, ATTENDANCE_DAYS, COOKING_ENHANCE_CHANCES, COOKING_ENHANCE_COST, enhanceBlock, cookedQuantity, nextEnhanceChance, canEnhanceCookedDish, enhanceCookedDish,
-    drawCostumes, rollCostume, applyCostume, exchangeCostumeTicket,
+    COSTUMES, COSTUME_BY_ID, costumeCategory, wornLayers, drawCostumes, rollCostume, applyCostume, exchangeCostumeTicket,
     keeperFrom, keeperStats, keeperNeed, gainKeeperExp, keeperOpenDays, KEEPER_MAX_LEVEL,
     regenKeeperHp, keeperHpNextMs, KEEPER_HP_REGEN_MS, startPlayerAdventure, finishPlayerAdventure, playerAdventureOpen, playerAdventurePlaces, minigameRound, MINIGAMES, PLAYER_ADVENTURE_GRADES, PLAYER_ADVENTURE_COST, PLAYER_ADVENTURE_EXP,
     classifyReturns() { queueReadyReturns(state); },
@@ -50,16 +50,11 @@ const game = new Function('Math', logic + `
   for(const n of [0,-1,2,6,10,'1',NaN])assert.equal(game.drawCostumes(s,n),null);
   assert.equal(game.exchangeCostumeTicket(s),false);
   assert.equal(JSON.stringify(s),before);
-  // 등급 경계 1,000칸을 빠짐없이 확인하고 모든 부위를 뽑아 본다.
-  const probabilities={},seen=new Set();
-  for(let i=0;i<1000;i++){
-    const next=which=>{let j=0;return game.rollCostume(()=>j++?which:i/1000);};
-    const {grade}=next(0);
-    probabilities[grade]=(probabilities[grade]||0)+1;
-    for(let j=0;j<15;j++)seen.add(next(j/15).slot);
-  }
-  assert.deepEqual(probabilities,{'일반':417,'희귀':280,'레어':170,'고급':90,'영웅':30,'유니크':10,'레전드':3});
-  assert.equal(seen.size,13);
+  // 일반 두 벌의 경계와 중복 보상.
+  assert.deepEqual(game.COSTUMES.map(item=>item.id),['costume-001','costume-002']);
+  const shorts=game.COSTUMES[1];
+  assert.deepEqual([shorts.number,shorts.name,shorts.grade,shorts.slot],[2,'검정 반바지','일반','bottom']);
+  for(let i=0;i<1000;i++)assert.equal(game.rollCostume(()=>i/1000),game.COSTUMES[i<500?0:1]);
   const draws=game.drawCostumes(s,5,()=>0);
   assert.deepEqual(draws.map(r=>r.pieces),[0,1,1,1,1,1]);
   assert.equal(s.costume.tickets,1);
@@ -77,22 +72,53 @@ const game = new Function('Math', logic + `
   assert.deepEqual(s.costume,{tickets:0,pieces:6,owned:[first.id],equipped:{[first.slot]:first.id}});
   assert.ok(game.applyCostume(s,{}));
   assert.deepEqual(s.costume.equipped,{});
-  const trial=game.start();
-  trial.inn=6;
-  trial.costume.tickets=14;
-  for(const [roll,count] of [[0,1],[0.417,2],[0.697,3],[0.867,5],[0.957,8],[0.987,12],[0.997,20]]){
-    assert.equal(game.drawCostumes(trial,1,()=>roll)[0].pieces,0);
-    assert.equal(game.drawCostumes(trial,1,()=>roll)[0].pieces,count);
-  }
+  // 예전 착용 기록에서는 단종 의상만 제외한다.
+  const legacy=game.start();
+  legacy.inn=6;
+  legacy.costume={tickets:5,pieces:10,owned:['demo-crown',first.id,'demo-ocean'],equipped:{hat:'demo-crown',top:first.id}};
+  const trial=game.load(JSON.stringify(legacy));
+  assert.deepEqual(trial.costume,{tickets:5,pieces:10,owned:[first.id],equipped:{top:first.id}});
+  assert.equal(game.applyCostume(trial,{hat:'demo-crown'}),false);
+  assert.deepEqual(game.drawCostumes(trial,5,()=>0.5).map(r=>r.pieces),[0,1,1,1,1,1]);
   assert.equal(trial.costume.tickets,0);
-  assert.equal(trial.costume.pieces,51);
+  assert.equal(trial.costume.pieces,15);
   assert.ok(game.exchangeCostumeTicket(trial));
   assert.equal(trial.costume.tickets,1);
-  assert.equal(trial.costume.pieces,41);
+  assert.equal(trial.costume.pieces,5);
   assert.deepEqual(trial.guestWorld.items,{});
   const dirty=JSON.parse(JSON.stringify(trial));
   Object.assign(dirty.costume,{tickets:-1,pieces:0.5,owned:['unknown',first.id,first.id],equipped:{hat:first.id,hand:'unknown'}});
   assert.deepEqual(game.load(dirty).costume,{tickets:0,pieces:0,owned:[first.id],equipped:{}});
+}
+// 상의 한 분류에서 두 벌을 입는다. 시험용 외투는 조회용 목록에만 넣는다.
+{
+  const [tee,shorts]=game.COSTUMES,coat={id:'test-outer',slot:'outer'};
+  game.COSTUME_BY_ID.set(coat.id,coat);
+  assert.equal(game.costumeCategory(tee),'top');
+  assert.equal(game.costumeCategory(coat),'top');
+  const both={outer:coat.id,top:tee.id};
+  assert.deepEqual(game.wornLayers(both),[tee,coat]);
+  let s=game.start();
+  s.inn=6;
+  s.costume.owned=[tee.id];
+  assert.equal(game.applyCostume(s,both),false);
+  s.costume.owned.push(coat.id);
+  assert.ok(game.applyCostume(s,both));
+  s=game.load(JSON.stringify(s));
+  assert.deepEqual(s.costume.equipped,both);
+  assert.equal(game.applyCostume(s,{top:coat.id,outer:tee.id}),false);
+  assert.deepEqual(s.costume.equipped,both);
+  assert.equal(game.applyCostume(s,{bottom:shorts.id}),false);
+  s.costume.owned.push(shorts.id);
+  assert.ok(game.applyCostume(s,{...both,bottom:shorts.id}));
+  s=game.load(JSON.stringify(s));
+  assert.deepEqual(game.wornLayers(s.costume.equipped),[shorts,tee,coat]);
+  for(const item of [coat,tee,shorts]){
+    assert.ok(game.applyCostume(s,{[item.slot]:item.id}));
+    s=game.load(JSON.stringify(s));
+    assert.deepEqual(game.wornLayers(s.costume.equipped),[item]);
+  }
+  game.COSTUME_BY_ID.delete(coat.id);
 }
 const dodoring = game.GUESTS.find(g => g.id === 'dodoring');
 const bami = game.GUESTS.find(g => g.id === 'bami');
@@ -2596,9 +2622,9 @@ const eventTrip = { ...outing, id: 'test-event', rank: 'test-other', event: s =>
 game.ATLAS_PLACES.push({ id: 'test', name: '검사용 마을', x: 130, y: 85, area: 'M120 80h20v10h-20z' });
 game.GUEST_ADVENTURES.push(lockedTrip, { ...outing, id: 'wrong-rank', rank: 'test-other' }, eventTrip, outing);
 let journey = quietInn();
-assert.deepEqual(game.visibleAtlasPlaces(journey).map(p => p.name), ['모량여관', '네이처 마을']);
+assert.deepEqual(game.visibleAtlasPlaces(journey).map(p => p.name), ['모량여관', '네이처 마을', '숲 입구']);
 const otherUnlocks = { ...journey, guestWorld: { ...journey.guestWorld, unlocks: ['place:test', 'guest:test'] } };
-assert.deepEqual(game.visibleAtlasPlaces(otherUnlocks).map(p => p.id), ['inn', 'nature']);
+assert.deepEqual(game.visibleAtlasPlaces(otherUnlocks).map(p => p.id), ['inn', 'nature', 'forest_gate']);
 assert.equal(game.checkIn(invitee), false);
 firstRoom(dodoring);
 game.advance(journey.guests[0].left, false);
@@ -2639,11 +2665,11 @@ assert.deepEqual(journey.guestWorld.items, { souvenir: 1 });
 assert.deepEqual(journey.guestWorld.itemGrades, { souvenir: '희귀' });
 roll = 0.5;
 assert.deepEqual(journey.guestWorld.unlocks, ['country:test', 'place:test', 'guest:test-companion']);
-assert.deepEqual(game.visibleAtlasPlaces(journey).map(p => p.id), ['inn', 'nature', 'test']);
+assert.deepEqual(game.visibleAtlasPlaces(journey).map(p => p.id), ['inn', 'nature', 'forest_gate', 'test']);
 assert.deepEqual(journey.guests.map(g => g.characterId), ['dodoring']);
 assert.deepEqual(journey.guestWorld.invitations, [invitee.id]);
 journey = game.load(JSON.stringify(journey));
-assert.deepEqual(game.visibleAtlasPlaces(journey).map(p => p.id), ['inn', 'nature', 'test']);
+assert.deepEqual(game.visibleAtlasPlaces(journey).map(p => p.id), ['inn', 'nature', 'forest_gate', 'test']);
 game.ATLAS_PLACES.pop();
 assert.equal(game.checkIn(dodoring), false);
 assert.equal(journey.gold, roomIncome + 3);

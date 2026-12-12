@@ -125,6 +125,60 @@ def check_board(page, entries):
         }""")
 
 
+def check_world_map(browser, url):
+    """The atlas alone covers the menu bars, including at minimum zoom."""
+    for touch, level in [(True, 2), (False, 5)]:
+        ctx = browser.new_context(viewport={"width": 1000, "height": 750}, locale="ko-KR",
+                                  is_mobile=touch, has_touch=touch)
+        page = ctx.new_page()
+        # Seed a fresh browser before the first game load, so no previous save can compete.
+        page.goto(url + "dev/version.json")
+        page.evaluate("""inn=>{
+            const ids=['dodoring','bami'];
+            if(inn>=5)ids.push('haeba','puru','dor','namuna','jinuk','bosong','yeoul','beoseo','danhong','chamusae','soongi');
+            localStorage.setItem('moonlight-inn-v1:dev:confirmed-release','999.0/999.0');
+            localStorage.setItem('dev:moonlight-inn-v1',JSON.stringify({
+                v:1,season:1,inn,innkeeper:'주인장',boardBuilt:true,openingCue:'',dodoringLetter:'read',
+                heroes:{},parties:[],guests:[],gold:1500,nextGuest:1e12,lastSeen:Date.now(),discovered:ids,
+                merchant:{firstVisitAt:Date.now()-300000},
+                guestWorld:{items:{},introduced:ids,merchantGuide:'read',guestbookGuide:'read',itemGuide:'read'}
+            }));
+        }""", level)
+        page.goto(url + "dev/")
+        expect(page.locator("#loading")).to_be_hidden()
+        page.locator('button[data-act="village-board"]:visible').click()
+        launch = page.get_by_role("button", name="지도", exact=True)
+        launch.tap() if touch else launch.click()
+        atlas = page.locator(".board-map")
+        labels = ["모량여관", "네이처 마을", "숲 입구"]
+        expect(atlas.locator(".atlas-mark")).to_have_text(labels + (["애니모을"] if level >= 5 else []))
+        page.wait_for_function("""()=>document.querySelector('.board-map canvas')
+            .getContext('2d').getImageData(0,0,1,1).data[3]===255""")
+        # The center of Animoeul should be either untouched fog or the original village.
+        layer = "world_base.png" if level >= 5 else "fog_initial.png"
+        with Image.open(Path(__file__).resolve().parents[1] / "art/notice/atlas" / layer) as source:
+            expected = list(source.getpixel((910, 476)))
+        assert atlas.locator("canvas").evaluate("""map=>
+            Array.from(map.getContext('2d').getImageData(455,238,1,1).data)""") == expected
+        plus = page.get_by_role("button", name="지도 확대")
+        minus = page.get_by_role("button", name="지도 축소")
+        expect(minus).to_be_disabled()
+        for width, height in [(1000, 750), (1280, 800), (1600, 640)]:
+            page.set_viewport_size({"width": width, "height": height})
+            for action in (plus, minus):
+                action.tap() if touch else action.click()
+                assert atlas.evaluate("""el=>{
+                    const v=el.getBoundingClientRect(),canvas=el.querySelector('canvas'),art=canvas.getBoundingClientRect();
+                    return canvas.width===1672 && canvas.height===940 &&
+                        !v.x && !v.y && v.width===innerWidth && v.height===innerHeight &&
+                        art.x<=0 && art.y<=0 && art.right>=innerWidth-0.5 && art.bottom>=innerHeight-0.5 &&
+                        Math.abs(art.width/art.height-1672/940)<0.001;
+                }""")
+        page.get_by_role("button", name="게시판으로 돌아가기").click()
+        expect(launch).to_be_focused()
+        ctx.close()
+
+
 def check(browser, url):
     ctx = browser.new_context(viewport={"width": 568, "height": 320}, locale="ko-KR",
                               has_touch=True, is_mobile=True, reduced_motion="reduce")
@@ -1696,6 +1750,7 @@ if __name__ == "__main__":
         Thread(target=server.serve_forever, daemon=True).start()
         browser = pw.chromium.launch(executable_path=shutil.which("chromium"))
         url = f"http://127.0.0.1:{server.server_port}/"
+        check_world_map(browser, url)
         check_innkeeper_sign(browser, url)
         check(browser, url)
         check_first_item(browser, url)

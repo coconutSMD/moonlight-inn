@@ -92,7 +92,7 @@ if (api.PUBLIC !== undefined) {
   if (api.MINIGAMES) assert.deepStrictEqual(api.MINIGAMES.map(game => game.id), ['sweep'], '공개판 미니게임은 숲길 청소만');
   assert.doesNotMatch(html, /tent-6-|"inn6"/, '여관 6레벨 그림은 공개판에 없어요');
   assert.ok(['yeoul', 'beoseo', 'danhong', 'chamusae', 'soongi'].every(id => api.GUESTS.some(guest => guest.id === id)));
-  assert.strictEqual(api.ATLAS_PLACES.length, 3);
+  for (const id of ['inn', 'nature', 'animoeul']) assert.ok(api.ATLAS_PLACES.some(p => p.id === id), id);
   assert.ok(api.ITEM_CATALOG.has('tutorial-recipe-book') && api.ITEM_CATALOG.has('wolf-tooth'));
   assert.ok(api.RECIPE_CATALOG.some(recipe => recipe.id === 'mushroom-pudding'));
   assert.ok(api.GUEST_ADVENTURE_RULES.E);

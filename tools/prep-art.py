@@ -20,10 +20,10 @@
 #        python -I tools/prep-art.py --dev-loading art  (로딩 화면 일러스트 갱신)
 #        python -I tools/prep-art.py --dev-attendance art  (출석 아이콘·도장 갱신)
 #        python -I tools/prep-art.py --dev-keeper-hud art  (여관 주인 정보 패널·플레이어 서 있는 그림 갱신)
-#        python -I tools/prep-art.py --dev-costumes art  (코스튬 착용 레이어와 옷장 아이콘 갱신)
+#        python -I tools/prep-art.py --dev-costumes art  (코스튬 착용 레이어·아이콘과 내 정보의 옷장 버튼 갱신)
 #        python -I tools/prep-art.py --dev-minigames art  (플레이어 모험 미니게임 그림 갱신)
 #        python -I tools/prep-art.py --dev-adventure-ui art  (모험 창 액자·양피지·체력·등급·시작 버튼 갱신)
-#        python -I tools/prep-art.py --dev-minigame-ui art  (미니게임 중 라운드·기회·시간·포기·안내판 그림 갱신)
+#        python -I tools/prep-art.py --dev-minigame-ui art  (미니게임 진행 화면과 공통 도움말 버튼 그림 갱신)
 #        python -I tools/prep-art.py --dev-away-log art  (자리를 비운 동안 창 액자·양피지·판·버튼·아이콘 갱신)
 #        python -I tools/prep-art.py --dev-minigame-guide art  (미니게임 첫 플레이 설명서 사진 갱신: 숲길 청소·카드 짝 맞추기)
 #        python -I tools/prep-art.py --dev-adventure-popup art  (모험 작은 창 액자·버튼·보상 줄·구분선·아이콘 갱신)
@@ -448,17 +448,44 @@ def prepare_attendance_art(art, check_only):
             image = image.resize((size[0] // 2, size[1] // 2), method)
         save(image, Path('dev/img/attendance') / f'{name}.webp', exact=True)
 
+KEEPER_POSES = ('front', 'front-right', 'right', 'back-right', 'back', 'back-left', 'left', 'front-left')
+
+
+def prepare_ui_icon(path, dest, check_only, *, size=(128, 128)):
+    """여백의 거의 투명한 점은 경계 계산에서만 제외하고 아이콘 비율을 유지한다."""
+    with Image.open(path) as source:
+        icon = source.convert('RGBA')
+    bounds = icon.getchannel('A').point(lambda a: a if a >= 5 else 0).getbbox()
+    if not bounds:
+        sys.exit(f'{path}에 아이콘 그림이 필요해요')
+    if not check_only:
+        icon = icon.crop(bounds)
+        icon.thumbnail(size, Image.Resampling.LANCZOS)
+        save(icon, dest, exact=True)
+
+
 def prepare_costumes(art, check_only):
     """착용본으로 좌표를 검증한다. 착용 레이어는 원점을 유지하고 아이콘만 여백을 뺀다."""
+    ui = Path(art) / 'ui' / 'wardrobe'
+    dest = Path('dev/img/shop/costumes')
+    prepare_ui_icon(ui / 'frame.png', dest / 'frame.webp', check_only, size=(384, 128))
+    prepare_ui_icon(ui / 'hanger.png', dest / 'hanger.webp', check_only)
     player = Path(art) / 'player'
     for folder in sorted((player / 'costumes').glob('[0-9][0-9][0-9]-*')):
-        out = Path('dev/img/shop/costumes') / folder.name
-        for pose in ('front', 'front-right'):
+        out = dest / folder.name
+        # 반바지 착용본에는 흰 티도 들어 있다. 검증에만 쓰고 게임용 하의는 따로 저장한다.
+        base = player / 'standing'
+        if folder.name == '002-black-shorts':
+            base = player / 'costumes' / '001-white-tee' / 'on-player'
+        icon_path = folder / 'icon.png'
+        if icon_path.is_file():
+            prepare_ui_icon(icon_path, out / 'icon.webp', check_only)
+        for pose in KEEPER_POSES:
             with Image.open(folder / 'overlay' / f'{pose}.png') as source:
                 layer = source.convert('RGBA')
             if layer.size != (256, 256) or not layer.getbbox() or not is_2x(layer):
                 sys.exit(f'{folder}/{pose} 레이어는 256×256px 2배 픽셀 그림이어야 해요')
-            with Image.open(player / 'standing' / f'{pose}.png') as body, \
+            with Image.open(base / f'{pose}.png') as body, \
                  Image.open(folder / 'on-player' / f'{pose}.png') as reference:
                 worn = Image.alpha_composite(body.convert('RGBA'), layer)
                 if worn.size != reference.size or worn.tobytes() != reference.convert('RGBA').tobytes():
@@ -466,7 +493,7 @@ def prepare_costumes(art, check_only):
             if not check_only:
                 sprite = half(layer)
                 save(sprite, out / f'{pose}.webp', exact=True)
-                if pose == 'front':
+                if pose == 'front' and not icon_path.is_file():
                     save(sprite.crop(sprite.getbbox()), out / 'icon.webp', exact=True)
 
 
@@ -497,7 +524,7 @@ def prepare_keeper_hud(art, check_only):
             if not check_only:
                 save(hp, Path('dev/img/keeper') / f"{name.replace('xp_', 'hp-')}.webp", exact=True)
     # 플레이어 8방향 서 있는 그림: 256×256 2배 픽셀 → 128×128. 기준점(발밑)은 원본 (128, 240).
-    for name in ('front', 'front-left', 'left', 'back-left', 'back', 'back-right', 'right', 'front-right'):
+    for name in KEEPER_POSES:
         source = Path(art) / 'player' / 'standing' / f'{name}.png'
         with Image.open(source) as original:
             image = original.convert('RGBA')
@@ -731,6 +758,8 @@ def prepare_minigame_ui(art, check_only):
     지금 놀이에 맞는 것만 쓴다: 위쪽 나무 띠, 라운드 리본·산 아이콘, 기회 구슬, 시간 막대, 포기 버튼, ! 말풍선, 안내판·빗자루.
     조사하기 버튼, 보상 칸·아이콘, 대상 표시, 바깥 액자·제목 장식은 보관만 한다."""
     base = Path(art) / 'ui' / 'minigame'
+    # 설명서와 뽑기 확률에 공통으로 쓰는 버튼은 별도 고해상도 원본이다.
+    prepare_ui_icon(base / 'buttons/help.png', Path('dev/img/adventure/play-help.webp'), check_only)
     use = {
         'header': 'frame/header_panel.png', 'ribbon': 'status/round_ribbon_blank.png', 'mountain': 'icons/mountain.png',
         'chance-on': 'status/chance_full.png', 'chance-off': 'status/chance_empty.png',
@@ -1024,14 +1053,13 @@ def prepare_build_sign(art, check_only):
 def prepare_village_board(art, check_only):
     out = Path('dev/img/village')
     sources = [('town-hall-bulletin-board-large', 'board', (1024, 896)),
-               ('bulletin-window-frame', 'frame', (1024, 512)), ('world-map', 'map', (1536, 768))]
+               ('bulletin-window-frame', 'frame', (1024, 512))]
     for filename, name, size in sources:
         path = Path(art) / 'notice' / f'{filename}.png'
         with Image.open(path) as original:
             art_image = original.convert('RGBA')
             native = half(art_image)
-            alpha = (255, 255) if name == 'map' else (0, 255)
-            if art_image.size != size or art_image.getchannel('A').getextrema() != alpha:
+            if art_image.size != size or art_image.getchannel('A').getextrema() != (0, 255):
                 sys.exit(f'{path}의 크기나 투명도를 확인해 주세요')
             if native.resize(size, Image.Resampling.NEAREST).tobytes() != art_image.tobytes():
                 sys.exit(f'{path}은 정확한 2배 픽셀 그림이어야 해요')
@@ -1040,12 +1068,20 @@ def prepare_village_board(art, check_only):
                 if name == 'board':
                     # All three clickable notices share the paper positions in this close-up.
                     save(native.crop((60, 118, 452, 340)).convert('RGB'), out / 'notices.webp')
-    clouds = Path(art) / 'notice' / 'world-map-clouds.png'
-    with Image.open(clouds) as source:
-        if source.width < 768 or source.height < 384 or source.convert('RGBA').getchannel('A').getextrema() != (255, 255):
-            sys.exit(f'{clouds}은 지도 전체를 덮을 수 있는 불투명한 구름 그림이어야 해요')
-        if not check_only:
-            save(source.convert('RGB').resize((768, 384), Image.Resampling.BOX), out / 'clouds.webp')
+    # Keep the full 1672×940 pixel grid and the shared origin of the terrain, fog and roads.
+    for filename, name in [('world_base', 'map'), ('fog_initial', 'clouds'),
+                           ('roads/nature', 'road-nature'), ('roads/animoul', 'road-animoeul')]:
+        path = Path(art) / 'notice' / 'atlas' / f'{filename}.png'
+        with Image.open(path) as source:
+            image = source.convert('RGBA')
+            alpha = (255, 255) if name == 'map' else (0, 255)
+            if image.size != (3344, 1880) or image.getchannel('A').getextrema() != alpha:
+                sys.exit(f'{path}의 크기나 투명도를 확인해 주세요')
+            native = half(image)
+            if native.resize(image.size, Image.Resampling.NEAREST).tobytes() != image.tobytes():
+                sys.exit(f'{path}은 정확한 2배 픽셀 그림이어야 해요')
+            if not check_only:
+                save(native, out / f'{name}.webp')
     with Image.open(Path(art) / 'notice' / 'bulletin-construction-pile.png') as pile:
         if pile.mode != 'RGBA' or pile.getchannel('A').getextrema() != (0, 255):
             sys.exit('게시판 건설 자재는 배경이 투명해야 해요')
