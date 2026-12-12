@@ -3832,7 +3832,7 @@ console.log('첫 만남 때문에 멈춘 자리 비운 시간 이어 계산 검�
   assert.equal(game.ATTENDANCE_DAYS, 7);
   assert.deepEqual(game.ATTENDANCE_GOOD_CHANCES, [0.05, 0.15, 0.25, 0.4, 0.55, 0.75, 1]);
   assert.deepEqual(game.ATTENDANCE_NORMAL, [{ item: 1 }, { item: 2 }, { item: 3 }, { gold: 100 }, { gold: 300 }, { gold: 500 }]);
-  assert.deepEqual(game.ATTENDANCE_GOOD, [{ item: 5 }, { gold: 1000 }, { book: 'recipe-book:일반' }]);
+  assert.deepEqual(game.ATTENDANCE_GOOD, [{ item: 5 }, { gold: 1000 }, { book: 'recipe-book:일반' }, { id: 'costume-gacha-ticket' }]);
   // 뽑을 수 있는 아이템은 일반 등급 재료뿐이다(레시피와 레시피북은 제외).
   const poolIds = game.attendanceItemPool().map(item => item.id);
   for (const id of ['twig', 'leaf', 'pebble', 'leather', 'bone', 'gravel', 'rope', 'slime-jelly']) assert.ok(poolIds.includes(id), id);
@@ -3868,19 +3868,24 @@ console.log('첫 만남 때문에 멈춘 자리 비운 시간 이어 계산 검�
   claim(0, NOT_GOOD, 0.99, 0.5);
   assert.equal(s.gold, 500);
 
-  // 좋은 보상 줄: 재료 5개 · 1,000골드 · 일반 레시피북.
+  // 좋은 보상 줄: 재료 5개 · 1,000골드 · 일반 레시피북 · 코스튬 뽑기권.
   s = fresh();
   assert.deepEqual(claim(0, GOOD, 0, 0.5).prize, { g: 1, id: pool[Math.floor(0.5 * pool.length)].id, n: 5 });
   s = fresh();
   assert.deepEqual(claim(0, GOOD, 0.4).prize, { g: 1, gold: 1000 });
   assert.equal(s.gold, 1000);
   s = fresh();
-  assert.deepEqual(claim(0, GOOD, 0.9).prize, { g: 1, id: 'recipe-book:일반', n: 1 });
+  assert.deepEqual(claim(0, GOOD, 0.6).prize, { g: 1, id: 'recipe-book:일반', n: 1 });
   assert.equal(s.guestWorld.items['recipe-book:일반'], 1);
-  // 배울 레시피가 없으면 레시피북은 뽑지 않는다(두 항목 중에서 뽑는다).
+  // 코스튬 뽑기권은 가방에만 쌓이고 아이템 도감에는 등록하지 않는다.
+  s = fresh();
+  assert.deepEqual(claim(0, GOOD, 0.9).prize, { g: 1, id: 'costume-gacha-ticket', n: 1 });
+  assert.equal(s.guestWorld.items['costume-gacha-ticket'], 1);
+  assert.ok(!s.guestWorld.discoveredItems.includes('costume-gacha-ticket'));
+  // 배울 레시피가 없으면 레시피북은 뽑지 않는다(남은 세 항목 중에서 뽑는다).
   s = fresh();
   s.guestWorld.recipes = ['slime-pudding', 'mushroom-pudding'];
-  assert.deepEqual(claim(0, GOOD, 0.9, 0.5).prize, { g: 1, gold: 1000 });
+  assert.deepEqual(claim(0, GOOD, 0.5).prize, { g: 1, gold: 1000 });
   assert.equal(s.guestWorld.items['recipe-book:일반'] ?? 0, 0);
 
   // 연속으로 출석하면 확률이 5→15→25→40→55→75→100%로 오르고, 7일째에는 좋은 보상이 확정이다.
