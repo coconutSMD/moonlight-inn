@@ -18,6 +18,7 @@ const game = new Function('Math', logic + `
     COSTUMES, COSTUME_BY_ID, costumeCategory, wornLayers, drawCostumes, rollCostume, applyCostume, exchangeCostumeTicket,
     keeperFrom, keeperStats, keeperNeed, gainKeeperExp, keeperOpenDays, KEEPER_MAX_LEVEL,
     regenKeeperHp, keeperHpNextMs, KEEPER_HP_REGEN_MS, startPlayerAdventure, finishPlayerAdventure, playerAdventureOpen, playerAdventurePlaces, minigameRound, MINIGAMES, PLAYER_ADVENTURE_GRADES, PLAYER_ADVENTURE_COST, PLAYER_ADVENTURE_EXP,
+    scheduleFacilityDebut, SOLPANGU_CUES,
     classifyReturns() { queueReadyReturns(state); },
     start() { state = newState(); return state; },
     load(raw) { state = parseSave(raw); return state; }
@@ -133,7 +134,8 @@ const beoseo = game.GUESTS.find(g => g.id === 'beoseo');
 const chamusae = game.GUESTS.find(g => g.id === 'chamusae');
 const danhong = game.GUESTS.find(g => g.id === 'danhong');
 const soongi = game.GUESTS.find(g => g.id === 'soongi');
-const initialGuestStats = { dodoring: 1, bami: 1, haeba: 1, puru: 1, dor: 1, namuna: 1, jinuk: 1, bosong: 1, yeoul: 1, beoseo: 1, chamusae: 1, danhong: 1, soongi: 1 };
+const solpangu = game.GUESTS.find(g => g.id === 'solpangu');
+const initialGuestStats = { dodoring: 1, bami: 1, haeba: 1, puru: 1, dor: 1, namuna: 1, jinuk: 1, bosong: 1, yeoul: 1, beoseo: 1, chamusae: 1, danhong: 1, soongi: 1, solpangu: 1 };
 assert.deepEqual([jinuk.number, jinuk.name, jinuk.village], [7, '지눅', '네이처 마을']);
 assert.equal(jinuk.adventureRank, 'F');
 assert.deepEqual(jinuk.likes, ['service:hot-spring']);
@@ -1067,10 +1069,76 @@ assert.equal(draws, 0);
   queuedRolls=[];
 }
 
+// 온천 2레벨 완공 후 솔팡우의 첫 방문은 일반 방문 추첨과 별개로 한 번만 열린다.
+{
+  assert.deepEqual([solpangu.number,solpangu.name,solpangu.village,solpangu.occupation,solpangu.adventureRank],
+    [14,'솔팡우','네이처 마을','치안 담당관','E']);
+  assert.deepEqual(solpangu.likes,['guest:chamusae','service:restaurant']);
+  assert.deepEqual(solpangu.dislikes,['guest:dodoring']);
+  assert.equal(worldArt.guests.solpangu.portrait.w,256);
+  assert.equal(worldArt.hotSpring.guests.solpangu.frames,12);
+  assert.equal(worldArt.guests.solpangu.soakBlink.frames,4);
+  let s=finishedOpening(4);
+  s.dodoringLetter='read';s.guestWorld.merchantGuide='read';s.hotSpringLevel=1;s.gold=1000;s.nextGuest=1e12;
+  for(const g of game.GUESTS.filter(g=>g.adventureRank==='F'))prepareReturn(s,g,8*hour);
+  assert.equal(solpangu.firstVisitWhen({inn:3,hotSpringLevel:2}),false);
+  assert.ok(game.startHotSpringConstruction(2));
+  game.advance(90*minute-1,true);
+  assert.equal(game.scheduleFacilityDebut(s),false);
+  game.advance(1,true);
+  assert.deepEqual(s.buildNotices,['spring:2']);
+  assert.equal(game.scheduleFacilityDebut(s),false);
+  s.buildNotices.shift();
+  s.guestWorld.merchantGuide='stock';
+  assert.equal(game.scheduleFacilityDebut(s),false);
+  s.guestWorld.merchantGuide='read';s.newGuestNotice='dor';
+  assert.equal(game.scheduleFacilityDebut(s),false);
+  s.newGuestNotice='';
+  s=game.load(JSON.stringify(s));
+  assert.equal(game.spawnGuest(),false);
+  assert.ok(game.scheduleFacilityDebut(s));
+  assert.equal(s.solpanguCue,'walk-to-spring');
+  for(const cue of game.SOLPANGU_CUES){
+    s.solpanguCue=cue.id;
+    s=game.load(JSON.stringify(s));
+    assert.equal(s.solpanguCue,cue.id);
+    assert.ok(!s.discovered.includes(solpangu.id));
+    assert.equal(game.scheduleFacilityDebut(s),false);
+  }
+  game.finishGuestDebut(solpangu.id);
+  game.finishGuestDebut(solpangu.id);
+  assert.deepEqual([s.seen.솔팡우,s.newGuestNotice,s.recipeGiftFrom],[1,'solpangu','']);
+  assert.equal(s.guestJournals.solpangu.trip.pendingLoot.rank,'E');
+  assert.deepEqual(s.guestJournals.solpangu.known,[]);
+  game.acknowledgeGuestNotice();
+  s=game.load(JSON.stringify(s));
+  assert.equal(game.scheduleFacilityDebut(s),false);
+  assert.deepEqual(game.visibleAtlasPlaces(s).map(p=>p.id),['inn','nature','forest_gate']);
+  s.guestJournals.solpangu.trip.leftMs=0;
+  assert.ok(game.checkIn(solpangu,game.HOT_SPRING));
+  assert.equal(s.seen.솔팡우,2);
+  prepareReturn(s,dodoring);
+  assert.ok(game.checkIn(dodoring));
+  assert.ok(s.guestJournals.solpangu.known.includes('guest:dodoring'));
+  s.inn=5;
+  prepareReturn(s,chamusae);
+  assert.ok(game.checkIn(chamusae));
+  assert.ok(s.guestJournals.solpangu.known.includes('guest:chamusae'));
+  assert.ok(!s.guestJournals.solpangu.known.includes('service:restaurant'));
+  s=finishedOpening(5);
+  s.guestWorld.merchantGuide='read';s.hotSpringLevel=2;
+  s.restaurantBuilt=true;s.restaurantLevel=1;s.preparedDishes={'slime-pudding':1};
+  prepareReturn(s,solpangu);
+  const dining=game.INN_SERVICES.find(service=>service.id==='restaurant');
+  assert.ok(game.checkIn(solpangu,dining));
+  assert.ok(s.guestJournals.solpangu.known.includes('service:restaurant'));
+  assert.equal(game.serviceMood(s.guests[0]),'기쁨');
+}
+
 // Every guest without a dedicated debut scene announces the first appearance with the welcome notice.
 {
   // A new character must either have its own debut scene or use the facility flow that shows the notice.
-  assert.deepEqual(game.GUESTS.filter(g=>!g.firstVisitUsesFacility).map(g=>g.id),['dodoring','bami','haeba','puru','dor']);
+  assert.deepEqual(game.GUESTS.filter(g=>!g.firstVisitUsesFacility).map(g=>g.id),['dodoring','bami','haeba','puru','dor','solpangu']);
   for(const guest of game.GUESTS.filter(g=>g.firstVisitUsesFacility)){
     let inn=finishedOpening(7);
     inn.dodoringLetter='read';inn.guestWorld.merchantGuide='read';inn.hotSpringLevel=1;
