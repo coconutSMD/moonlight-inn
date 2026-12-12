@@ -231,10 +231,42 @@ def check_costume(browser, url):
 
     page.locator('#tabs [data-tab="shop"]').click()
     expect(page.locator('.costume-wallet')).to_contain_text('5장')
-    page.locator('[data-act="costume-preview"][data-id="costume-001"]').click()
+    tee = page.locator('[data-act="costume-preview"][data-id="costume-001"]')
+    icon = tee.locator('.costume-icon').get_attribute('src')
+    assert '001-white-tee/icon.webp' in icon
+    before = wardrobe()
+    tee.click()
     expect(page.locator('.wardrobe-label')).to_contain_text('001 · 흰 티')
     expect(page.locator('.wardrobe-label')).to_contain_text('일반 · 상의')
-    expect(page.locator('.wardrobe-preview img')).to_have_attribute('src', re.compile('^data:image/'))
+    preview = page.locator('.wardrobe-preview img')
+    expect(preview).to_have_attribute('src', re.compile('^data:image/'))
+    # Compare the game canvas with each original 2x reference, including the wraparound.
+    poses = ('front-right', 'right', 'back-right', 'back', 'back-left', 'left', 'front-left', 'front')
+    turn = page.locator('.wardrobe-facing [data-step="1"]')
+    first = preview.get_attribute('src')
+    for pose in poses:
+        reference = ROOT / 'art/player/costumes/001-white-tee/on-player' / f'{pose}.png'
+        assert preview.evaluate("""async (img,png)=>{
+            const ref=new Image();
+            ref.src='data:image/png;base64,'+png;
+            await Promise.all([img.decode(),ref.decode()]);
+            const canvas=document.createElement('canvas');
+            canvas.width=canvas.height=128;
+            const ctx=canvas.getContext('2d',{willReadFrequently:true});
+            ctx.imageSmoothingEnabled=false;
+            ctx.drawImage(ref,0,0,128,128);
+            const expected=ctx.getImageData(0,0,128,128).data;
+            ctx.clearRect(0,0,128,128);
+            ctx.drawImage(img,0,0);
+            const actual=ctx.getImageData(0,0,128,128).data;
+            return actual.every((v,i)=>v===expected[i]);
+        }""", b64encode(reference.read_bytes()).decode()), pose
+        previous = preview.get_attribute('src')
+        turn.click()
+        expect(preview).not_to_have_attribute('src', previous)
+    expect(preview).to_have_attribute('src', first)
+    expect(page.locator('.wardrobe-facing output')).to_have_text('앞오른쪽')
+    assert wardrobe() == before
     expect(page.locator('[data-act="wardrobe-apply"]')).to_be_disabled()
     click('close')
     # Six copies of the same unique hat. Only the first one goes into the closet.
@@ -261,8 +293,11 @@ def check_costume(browser, url):
         try{Math.random=()=>0;button.click();}finally{Math.random=original;}
     }""")
     expect(page.locator('.costume-prizes li strong')).to_have_text('흰 티')
+    expect(page.locator('.costume-prizes .costume-icon')).to_have_attribute('src', icon)
     click('wardrobe')
-    page.locator('[data-act="wardrobe-pick"][data-id="costume-001"]').click()
+    shirt = page.locator('[data-act="wardrobe-pick"][data-id="costume-001"]')
+    expect(shirt.locator('.costume-icon')).to_have_attribute('src', icon)
+    shirt.click()
     click('wardrobe-apply')
     equipped = wardrobe()
     assert equipped == dict(tickets=0, pieces=50, owned=['demo-crown','costume-001'],

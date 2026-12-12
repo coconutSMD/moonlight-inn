@@ -448,12 +448,27 @@ def prepare_attendance_art(art, check_only):
             image = image.resize((size[0] // 2, size[1] // 2), method)
         save(image, Path('dev/img/attendance') / f'{name}.webp', exact=True)
 
+KEEPER_POSES = ('front', 'front-right', 'right', 'back-right', 'back', 'back-left', 'left', 'front-left')
+
+
 def prepare_costumes(art, check_only):
     """착용본으로 좌표를 검증한다. 착용 레이어는 원점을 유지하고 아이콘만 여백을 뺀다."""
     player = Path(art) / 'player'
     for folder in sorted((player / 'costumes').glob('[0-9][0-9][0-9]-*')):
         out = Path('dev/img/shop/costumes') / folder.name
-        for pose in ('front', 'front-right'):
+        icon_path = folder / 'icon.png'
+        if icon_path.is_file():
+            with Image.open(icon_path) as source:
+                icon = source.convert('RGBA')
+            # 여백의 거의 투명한 점은 경계 계산에서만 제외한다.
+            bounds = icon.getchannel('A').point(lambda a: a if a >= 5 else 0).getbbox()
+            if not bounds:
+                sys.exit(f'{icon_path}에 의상 그림이 필요해요')
+            if not check_only:
+                icon = icon.crop(bounds)
+                icon.thumbnail((128, 128), Image.Resampling.LANCZOS)
+                save(icon, out / 'icon.webp', exact=True)
+        for pose in KEEPER_POSES:
             with Image.open(folder / 'overlay' / f'{pose}.png') as source:
                 layer = source.convert('RGBA')
             if layer.size != (256, 256) or not layer.getbbox() or not is_2x(layer):
@@ -466,7 +481,7 @@ def prepare_costumes(art, check_only):
             if not check_only:
                 sprite = half(layer)
                 save(sprite, out / f'{pose}.webp', exact=True)
-                if pose == 'front':
+                if pose == 'front' and not icon_path.is_file():
                     save(sprite.crop(sprite.getbbox()), out / 'icon.webp', exact=True)
 
 
@@ -497,7 +512,7 @@ def prepare_keeper_hud(art, check_only):
             if not check_only:
                 save(hp, Path('dev/img/keeper') / f"{name.replace('xp_', 'hp-')}.webp", exact=True)
     # 플레이어 8방향 서 있는 그림: 256×256 2배 픽셀 → 128×128. 기준점(발밑)은 원본 (128, 240).
-    for name in ('front', 'front-left', 'left', 'back-left', 'back', 'back-right', 'right', 'front-right'):
+    for name in KEEPER_POSES:
         source = Path(art) / 'player' / 'standing' / f'{name}.png'
         with Image.open(source) as original:
             image = original.convert('RGBA')
