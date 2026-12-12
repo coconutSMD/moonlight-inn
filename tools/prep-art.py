@@ -20,7 +20,7 @@
 #        python -I tools/prep-art.py --dev-loading art  (로딩 화면 일러스트 갱신)
 #        python -I tools/prep-art.py --dev-attendance art  (출석 아이콘·도장 갱신)
 #        python -I tools/prep-art.py --dev-keeper-hud art  (여관 주인 정보 패널·플레이어 서 있는 그림 갱신)
-#        python -I tools/prep-art.py --dev-costumes art  (코스튬 착용 레이어와 옷장 아이콘 갱신)
+#        python -I tools/prep-art.py --dev-costumes art  (코스튬 착용 레이어·아이콘과 내 정보의 옷장 버튼 갱신)
 #        python -I tools/prep-art.py --dev-minigames art  (플레이어 모험 미니게임 그림 갱신)
 #        python -I tools/prep-art.py --dev-adventure-ui art  (모험 창 액자·양피지·체력·등급·시작 버튼 갱신)
 #        python -I tools/prep-art.py --dev-minigame-ui art  (미니게임 진행 화면과 공통 도움말 버튼 그림 갱신)
@@ -451,7 +451,7 @@ def prepare_attendance_art(art, check_only):
 KEEPER_POSES = ('front', 'front-right', 'right', 'back-right', 'back', 'back-left', 'left', 'front-left')
 
 
-def prepare_ui_icon(path, dest, check_only):
+def prepare_ui_icon(path, dest, check_only, *, size=(128, 128)):
     """여백의 거의 투명한 점은 경계 계산에서만 제외하고 아이콘 비율을 유지한다."""
     with Image.open(path) as source:
         icon = source.convert('RGBA')
@@ -460,15 +460,19 @@ def prepare_ui_icon(path, dest, check_only):
         sys.exit(f'{path}에 아이콘 그림이 필요해요')
     if not check_only:
         icon = icon.crop(bounds)
-        icon.thumbnail((128, 128), Image.Resampling.LANCZOS)
+        icon.thumbnail(size, Image.Resampling.LANCZOS)
         save(icon, dest, exact=True)
 
 
 def prepare_costumes(art, check_only):
     """착용본으로 좌표를 검증한다. 착용 레이어는 원점을 유지하고 아이콘만 여백을 뺀다."""
+    ui = Path(art) / 'ui' / 'wardrobe'
+    dest = Path('dev/img/shop/costumes')
+    prepare_ui_icon(ui / 'frame.png', dest / 'frame.webp', check_only, size=(384, 128))
+    prepare_ui_icon(ui / 'hanger.png', dest / 'hanger.webp', check_only)
     player = Path(art) / 'player'
     for folder in sorted((player / 'costumes').glob('[0-9][0-9][0-9]-*')):
-        out = Path('dev/img/shop/costumes') / folder.name
+        out = dest / folder.name
         icon_path = folder / 'icon.png'
         if icon_path.is_file():
             prepare_ui_icon(icon_path, out / 'icon.webp', check_only)

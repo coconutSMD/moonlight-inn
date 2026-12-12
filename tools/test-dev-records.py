@@ -319,7 +319,14 @@ def check_costume(browser, url):
     code = b64encode(json.dumps(legacy).encode()).decode()
     page.keyboard.press('Escape')
     click('keeper')
-    click('wardrobe')
+    closet = page.locator('[data-keeper-info]').get_by_role('button', name='코스튬', exact=True)
+    expect(closet).to_be_visible()
+    assert closet.evaluate("""button=>{
+        const box=button.getBoundingClientRect();
+        const name=button.parentElement.querySelector('.keeper-name').getBoundingClientRect();
+        return Math.abs(box.left-name.left)<1 && box.width<name.width && box.height>=44;
+    }""")
+    closet.tap()
     click('wardrobe-clear')
     click('wardrobe-apply')
     assert wardrobe()['equipped'] == {}
