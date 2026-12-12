@@ -200,6 +200,7 @@ def check(browser, url):
     open_game(12310)
     print('OK small save with IndexedDB unavailable')
     # The level-two gift in a legacy save opens the closet before the shop.
+    expect(page.locator('#tabs [data-tab="shop"]')).to_be_disabled()
     click('keeper')
     click('wardrobe')
     page.locator('[data-act="wardrobe-category"][data-id="accessory"]').click()
@@ -264,7 +265,7 @@ def check_costume(browser, url):
         localStorage.setItem('moonlight-inn-v1:dev:confirmed-release','999.0/999.0');
         localStorage.setItem('moonlight-inn-v1:dev:music-volume','0');
         localStorage.setItem(key,JSON.stringify({
-          v:1,season:1,inn:6,innkeeper:'솔잎',openingCue:'',dodoringLetter:'read',nextGuest:1e12,
+          v:1,season:1,inn:3,innkeeper:'솔잎',openingCue:'',dodoringLetter:'read',nextGuest:1e12,
           heroes:{},parties:[],guests:[],gold:50000,lastSeen:Date.now(),discovered:ids,boardBuilt:true,
           costume:{tickets:0,pieces:5,owned:['demo-forest'],equipped:{hat:'demo-forest'}},
           merchant:{firstVisitAt:Date.now()-300000},guestWorld:{items:{'costume-gacha-ticket':5},

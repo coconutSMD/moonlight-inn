@@ -989,8 +989,8 @@ def check_inn_windows(page, url, level):
     open_fixture_storage(page, url + "dev/")
     page.evaluate("""level => {
         const ids=['dodoring','bami','haeba','puru','dor','namuna'];
-        localStorage.setItem('moonlight-inn-v1', JSON.stringify({
-            v:1, innkeeper:'솔잎', inn:level, boardBuilt:true, hotSpringLevel:1, heroes:{}, parties:[], openingCue:'',
+        localStorage.setItem('dev:moonlight-inn-v1', JSON.stringify({
+            v:1, innkeeper:'솔잎', inn:level, gold:0, boardBuilt:true, hotSpringLevel:1, heroes:{}, parties:[], openingCue:'',
             dodoringLetter:'read', discovered:ids, seen:{도도링:2,바미:2,해바:2},
             guestWorld:{guestbookGuide:'read',introduced:ids,merchantGuide:'read',waiting:[{id:'bami',kind:'room'}]},
             guestJournals:{bami:{trip:{id:'observe-ants',name:'개미 관찰하기',durationMs:900000,leftMs:0,items:{},xp:0}}},
@@ -998,6 +998,7 @@ def check_inn_windows(page, url, level):
         }));
     }""", level)
     page.goto(url + "dev/?t=23:00")
+    page.locator("#loading.done").wait_for(state="attached")
     expect_inn_windows(page, level, "empty")
     expect(page.locator(".inn .moon")).to_have_css("opacity", "1")
     page.evaluate("Math.random = () => 0.2")
@@ -1005,8 +1006,9 @@ def check_inn_windows(page, url, level):
     expect(page.locator(".room-count")).to_contain_text(f"1 / {level}")
     expect_inn_windows(page, level, "occupied")
     page.reload()
+    page.locator("#loading.done").wait_for(state="attached")
     expect_inn_windows(page, level, "occupied")
-    stay = page.evaluate("JSON.parse(localStorage.getItem('moonlight-inn-v1')).guests[0]")
+    stay = page.evaluate("JSON.parse(localStorage.getItem('dev:moonlight-inn-v1')).guests[0]")
     page.clock.fast_forward(stay["left"]-2000)
     page.clock.run_for(3000)
     expect(page.locator(".room-count")).to_contain_text(f"0 / {level}")
@@ -1531,7 +1533,7 @@ def check_hot_spring(browser, url):
     open_fixture_storage(page, url + "dev/")
     page.evaluate("""() => {
         const ids=['dodoring','bami','haeba','puru','dor','namuna','jinuk'];
-        localStorage.setItem('moonlight-inn-v1',JSON.stringify({
+        localStorage.setItem('dev:moonlight-inn-v1',JSON.stringify({
             v:1, innkeeper:'솔잎', inn:2, gold:1700, wood:0, ore:0, heroes:{}, parties:[], boardBuilt:true,
             openingCue:'', dodoringLetter:'read', discovered:ids, seen:{도도링:2,바미:2,해바:1},
             guestWorld:{guestbookGuide:'read',introduced:ids,items:{pebble:2,twig:2}}, nextGuest:9015000, lastSeen:Date.now(),
@@ -1550,7 +1552,7 @@ def check_hot_spring(browser, url):
     panel = page.get_by_role("dialog")
     expect(panel).to_contain_text("2시간")
     unlocks = panel.locator(".inn-next li")
-    expect(unlocks).to_have_text(["온천 건설 가능", "새로운 손님 해금"])
+    expect(unlocks).to_have_text(["온천 건설 가능", "마을 게시판 모험 가능", "상점·코스튬 뽑기 이용 가능", "새로운 손님 해금"])
     upgraded_rooms = panel.get_by_text("3개", exact=True)
     for prop in ("font-family", "font-size", "font-weight", "color"):
         value = upgraded_rooms.evaluate("(el, prop) => getComputedStyle(el).getPropertyValue(prop)", prop)
@@ -1567,15 +1569,20 @@ def check_hot_spring(browser, url):
     expect(page.locator("#build-countdown")).to_contain_text("2시간")
     page.clock.fast_forward(3600000)
     page.reload()
+    page.locator("#loading.done").wait_for(state="attached")
     expect(spring).to_be_hidden()
     expect(page.locator("#build-countdown")).to_contain_text("1시간")
+    shop = page.locator('#tabs [data-tab="shop"]')
+    expect(shop).to_be_disabled()
     page.clock.fast_forward(3600000)
     expect(spring).to_have_accessible_name("온천 건설")
+    expect(shop).to_be_enabled()
+    expect(shop).to_have_text("상점")
     inn = page.get_by_role("button", name="여관 정보와 업그레이드")
     expect_inn_windows(page, 3, "empty")
     expect(panel).to_have_accessible_name("여관 3레벨 업그레이드 완료!")
     expect(panel.locator(".completion-stats dd")).to_have_text(["2개 → 3개", "6골드 → 7골드", "1~3시간 → 1~4시간"])
-    expect(panel.locator(".completion-unlocks li")).to_have_text(["온천 건설 해금", "새로운 손님 해금"])
+    expect(panel.locator(".completion-unlocks li")).to_have_text(["온천 건설 해금", "마을 게시판 모험 해금", "상점·코스튬 뽑기 해금", "새로운 손님 해금"])
     panel.get_by_role("button", name="확인").tap()
     inn.tap()
     expect(panel.locator(".inn-current")).to_contain_text("객실 3개")
@@ -1640,19 +1647,21 @@ def check_hot_spring(browser, url):
                 && Math.abs(g.width-guestWidth)<1 && Math.abs(rippleY-(pool.top+pool.height*168/256))<1
                 && g.left>=s.left && g.right<=s.right+1 && document.body.scrollWidth<=innerWidth;
         }""")
+    page.set_viewport_size({"width": 1000, "height": 750})
     page.reload()
+    page.locator("#loading.done").wait_for(state="attached")
     expect(bather).to_have_attribute("data-sheet", asset_url("img/hot-spring/soak-haeba.webp"))
-    saved = page.evaluate("JSON.parse(localStorage.getItem('moonlight-inn-v1'))")
+    saved = page.evaluate("JSON.parse(localStorage.getItem('dev:moonlight-inn-v1'))")
     assert saved["gold"] == 0 and saved["guestWorld"]["items"] == {} and saved["hotSpringLevel"] == 1
     stay = next(guest for guest in saved["guests"] if guest["characterId"] == "haeba")
     page.clock.fast_forward(stay["left"]-2000)
     page.clock.run_for(3000)
     leaving = page.locator(f'.guest-walk[data-departing="{stay["id"]}"]')
     expect(leaving).to_be_visible()
-    start_x = leaving.evaluate("el => parseFloat(el.style.left)")
+    start_x = leaving.evaluate("el => parseFloat(el.style.translate)")
     assert start_x >= spring.evaluate("el => parseFloat(el.style.left)")
     page.clock.run_for(600)
-    assert leaving.evaluate("el => parseFloat(el.style.left)") > start_x
+    assert leaving.evaluate("el => parseFloat(el.style.translate)") > start_x
     expect(page.locator("#r-gold")).to_have_text("30")
     page.clock.run_for(8000)
     expect(leaving).to_have_count(0)

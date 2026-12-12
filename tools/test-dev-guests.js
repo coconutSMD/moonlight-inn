@@ -30,9 +30,9 @@ const game = new Function('Math', logic + `
   delete old.innTickets;
   const s=game.load(old);
   assert.equal(s.innTickets,0);
-  s.inn=5;s.gold=480000;s.costume.tickets=7;
+  s.inn=2;s.gold=480000;s.costume.tickets=7;
   assert.equal(game.buyInnTickets(s,1),false);
-  s.inn=6;
+  s.inn=3;
   for(const n of [-1,0,2,1.5,'1',NaN,100])assert.equal(game.buyInnTickets(s,n),false);
   assert.deepEqual([s.gold,s.innTickets],[480000,0]);
   for(const n of [1,5,10,30,50]){
@@ -49,7 +49,7 @@ const game = new Function('Math', logic + `
 // 개발판에서 코스튬만 미리 지급해도 상점과 뽑기 조건은 유지한다.
 {
   const s=game.start(),ids=game.COSTUMES.map(item=>item.id);
-  s.inn=4;s.gold=10000;
+  s.inn=2;s.gold=10000;
   s.costume.tickets=5;s.costume.pieces=10;
   assert.equal(game.wardrobeOpen(s),false);
   game.grantDevCostumes(s);
@@ -87,14 +87,14 @@ const game = new Function('Math', logic + `
   assert.ok(!s.guestWorld.unread.bag.includes(ticket)&&!s.guestWorld.discoveredItems.includes(ticket));
   s=game.load(JSON.stringify(s));
   assert.equal(s.costume.tickets,6);
-  s.inn=5;
+  s.inn=2;
   game.givePlayerItem(ticket,'뽑기권',1);
   assert.equal(s.costume.tickets,6);
   s.costume.pieces=10;
   assert.equal(game.drawCostumes(s,5),null);
   assert.equal(game.exchangeCostumeTicket(s),false);
   assert.equal(game.applyCostume(s,{}),false);
-  s.inn=6;
+  s.inn=3;
   s.costume.pieces=0;
   const before=JSON.stringify(s);
   for(const n of [0,-1,2,6,10,'1',NaN])assert.equal(game.drawCostumes(s,n),null);
@@ -4395,9 +4395,9 @@ console.log('첫 만남 때문에 멈춘 자리 비운 시간 이어 계산 검�
   claim(0, NOT_GOOD, 0.99, 0.5);
   assert.equal(s.gold, 500);
 
-  // 6레벨 전에는 뽑기권을 제외한 후보에서 고른다.
+  // 상점이 열리기 전에는 뽑기권을 제외한 후보에서 고른다.
   s = fresh();
-  s.inn = 5;
+  s.inn = 2;
   assert.equal(claim(0, GOOD, 0.999).prize.id, 'recipe-book:일반');
   assert.equal(s.costume.tickets, 0);
   // 좋은 보상 줄: 재료 5개 · 1,000골드 · 일반 레시피북 · 코스튬 뽑기권.
@@ -4410,7 +4410,7 @@ console.log('첫 만남 때문에 멈춘 자리 비운 시간 이어 계산 검�
   assert.deepEqual(claim(0, GOOD, 0.6).prize, { g: 1, id: 'recipe-book:일반', n: 1 });
   assert.equal(s.guestWorld.items['recipe-book:일반'], 1);
   // 코스튬 뽑기권은 재화로만 쌓이며 가방을 열지 않는다.
-  s = fresh(); s.inn = 6;
+  s = fresh(); s.inn = 3;
   assert.deepEqual(claim(0, GOOD, 0.9).prize, { g: 1, id: 'costume-gacha-ticket', n: 1 });
   assert.equal(s.guestWorld.items['costume-gacha-ticket'], undefined);
   assert.equal(s.costume.tickets, 1);
