@@ -18,7 +18,7 @@ const game = new Function('Math', logic + `
     buyInnTickets, COSTUMES, COSTUME_BY_ID, costumeCategory, keeperPaint, wornLayers, drawCostumes, rollCostume, applyCostume, exchangeCostumeTicket,
     keeperFrom, keeperStats, keeperNeed, gainKeeperExp, keeperOpenDays, KEEPER_MAX_LEVEL,
     regenKeeperHp, keeperHpNextMs, KEEPER_HP_REGEN_MS, startPlayerAdventure, finishPlayerAdventure, playerAdventureOpen, playerAdventurePlaces, minigameRound, MINIGAMES, PLAYER_ADVENTURE_GRADES, PLAYER_ADVENTURE_COST, PLAYER_ADVENTURE_EXP,
-    scheduleFacilityDebut, SOLPANGU_CUES, merchantVisitLevel, merchantBundlePrice,
+    scheduleFacilityDebut, SOLPANGU_CUES, merchantVisitLevel, merchantBundlePrice, merchantProgress,
     classifyReturns() { queueReadyReturns(state); },
     start() { state = newState(); return state; },
     load(raw) { state = parseSave(raw); return state; }
@@ -1397,6 +1397,12 @@ for(const visit of [secondVisit,firstVisit+2*cycle,firstVisit+3*cycle]){
 }
 assert.equal(merchandise.purchases,10);
 assert.equal(game.merchantLevel(merchandise.purchases),2);
+for(const [total,level,points,goal] of [
+  [0,1,0,10],[9,1,9,10],[10,2,0,20],[11,2,1,20],[20,2,10,20],
+  [29,2,19,20],[30,2,20,20],[31,2,20,20],[100,2,20,20]
+]){
+  assert.deepEqual(game.merchantProgress(total),{level,points,goal});
+}
 assert.equal(merchandise.stockLevel,1);
 assert.ok(merchandise.stock.every(key=>firstGoods.has(key)));
 const nextVisit = firstVisit+4*cycle;
@@ -1417,7 +1423,7 @@ assert.ok(buy(merchandise.stock[0],nextVisit));
 assert.equal(beforePurchase-merchantState.gold,cartGoods.get(merchandise.stock[0]).unit*5);
 // No future balance is shipped. Exercise the configurable fields against an isolated test offer.
 const savedTerms=game.MERCHANT_LEVELS[1];
-game.MERCHANT_LEVELS[1]={purchases:10,ranks:['F','E','D'],grades:['일반','희귀'],slots:4,discount:10};
+game.MERCHANT_LEVELS[1]={...savedTerms,ranks:['F','E','D'],slots:4,discount:10};
 game.GUEST_ADVENTURES.push({rank:'D',loot:{희귀:[{id:'test-shop-drop',unitGold:150}]}});
 assert.equal(game.merchantGoods(1).has('test-shop-drop'),false);
 assert.ok(game.merchantGoods(2).has('test-shop-drop'));
@@ -1443,8 +1449,10 @@ game.MERCHANT_LEVELS[1]=savedTerms;
     const key=keys[0],item=cartGoods.get(key);
     seen.add(key);
     const amount=merchantState.guestWorld.items[item.id]||0;
+    const purchases=merchandise.purchases;
     merchantState.gold=item.unit*5-1;
     assert.equal(buy(key,time),false);
+    assert.equal(merchandise.purchases,purchases);
     merchantState.gold++;
     assert.ok(buy(key,time));
     assert.equal(merchantState.gold,0);
@@ -1452,6 +1460,9 @@ game.MERCHANT_LEVELS[1]=savedTerms;
     assert.ok(merchantState.guestWorld.discoveredItems.includes(item.id));
     merchantState=game.load(JSON.stringify(merchantState));
     merchandise=merchantState.merchant;
+    assert.equal(merchandise.purchases,purchases+1);
+    assert.equal(merchandise.stockLevel,2);
+    assert.deepEqual(game.merchantProgress(merchandise.purchases),{level:2,points:Math.min(20,purchases+1-10),goal:20});
     assert.equal(merchantState.guestWorld.itemGrades[key],item.grade);
     assert.deepEqual(merchandise.stock,keys);
     assert.deepEqual(merchandise.sold,[key]);

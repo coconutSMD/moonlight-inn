@@ -1815,7 +1815,9 @@ def check_merchant(browser, url):
     shop.get_by_role("alertdialog").get_by_role("button", name="구매", exact=True).tap()
     expect(shop.locator("[data-merchant-level]")).to_have_text("Lv. 2")
     expect(sprite).to_have_attribute("data-sheet", asset_url("img/guests/gangdam/idle.webp"))
-    expect(meter).to_have_attribute("aria-valuenow", "10")
+    expect(shop.locator("[data-merchant-xp]")).to_have_text("0 / 20")
+    expect(meter).to_have_attribute("aria-valuenow", "0")
+    expect(meter).to_have_attribute("aria-valuemax", "20")
     expect(shop.locator(".merchant-offer[data-sold]")).to_have_count(2)
     expect(shop.locator("[data-wallet]")).to_have_text("0")
     offers.last.tap()
@@ -1861,6 +1863,7 @@ def check_merchant(browser, url):
     expect(sprite).to_have_attribute("data-sheet", asset_url("img/guests/gangdam-2/idle.webp"))
     trader.tap()
     expect(offers).to_have_count(3)
+    expect(shop.locator("[data-merchant-xp]")).to_have_text("0 / 20")
     expect(shop.locator(".merchant-offer[data-sold]")).to_have_count(0)
     for offer in offers.all():
         offer.tap()
