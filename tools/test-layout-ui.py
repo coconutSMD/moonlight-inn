@@ -1777,6 +1777,7 @@ def check_merchant(browser, url):
     expect(meter).to_have_attribute("aria-valuemax", "10")
     expect(shop.locator(".merchant-shelf")).not_to_contain_text("급 모험")
     expect(shop.locator(".merchant-shelf")).not_to_contain_text("일반")
+    expect(shop.locator(".merchant-units")).to_have_text("5개 묶음")
     item = offers.first.get_attribute("data-id")
     offers.first.tap()
     expect(buy).to_have_attribute("data-id", item)
@@ -1861,6 +1862,10 @@ def check_merchant(browser, url):
     trader.tap()
     expect(offers).to_have_count(3)
     expect(shop.locator(".merchant-offer[data-sold]")).to_have_count(0)
+    for offer in offers.all():
+        offer.tap()
+        expect(shop.locator("#merchant-product-name")).to_have_text(offer.locator("strong").inner_text())
+        expect(shop.locator(".merchant-units")).to_have_text("5개 묶음")
     ctx.close()
 
 
