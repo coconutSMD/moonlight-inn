@@ -1263,28 +1263,28 @@ body.page #view.reading{
 .costume-tile{display:grid;place-items:center;aspect-ratio:1;background:url(img/shop/slot-wine.webp?h=7db6ed53) center/100% 100%;position:relative}
 .costume-tile[data-item-grade]::after{content:'';position:absolute;inset:3%;border:2px solid var(--item-shine);border-radius:5px}
 .wardrobe-body{display:grid;grid-template-columns:min(48%,264px) minmax(0,1fr);gap:clamp(10px,2.2vw,20px)}
-.wardrobe-preview{align-self:center;text-align:center;min-width:0}
+.wardrobe-preview{align-self:center;display:grid;gap:10px;text-align:center;min-width:0}
 .wardrobe-preview .keeper-figure-wrap{width:min(100%,29dvh);margin:auto}
 .wardrobe-facing{position:absolute;z-index:3;inset:2px 2px auto;display:flex;align-items:center;justify-content:space-between;--focus-offset:-4px}
-.wardrobe-facing output{font-size:13px;white-space:nowrap;color:#513b29}
 .wardrobe-facing .book-form-arrow::before{background:#fff3d9e6;border-color:#967247;box-shadow:0 2px #6b492c4d}
 .wardrobe-facing .book-form-arrow:active{transform:translateY(1px)}
-.wardrobe-label{display:grid;gap:2px;align-content:center;min-height:54px;padding-top:5px}
-.wardrobe-label strong{font-size:18px}
-.wardrobe-label small{font-size:13px}
 .wardrobe-preview .wardrobe-button{text-align:center;font-size:15px}
-.wardrobe-list{display:grid;grid-template-rows:auto minmax(0,1fr);min-width:0;gap:10px}
+.wardrobe-list{align-self:center;display:grid;min-width:0;gap:10px;container-type:inline-size}
 .wardrobe-list h3{display:flex;align-items:center;gap:10px;font-size:17px;margin:0}
 .wardrobe-list h3::after{content:'';height:1px;flex:1;background:#b88955}
-.wardrobe-grid{display:grid;grid-auto-rows:max-content;align-content:start;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px 6px;overflow:auto;overscroll-behavior:contain;
-  contain:size;padding:10px;border:1px solid #b88955;border-radius:5px;background:#85512818}
-.wardrobe-grid:has(>:only-child){align-content:center}
-.wardrobe-slot:only-child{grid-column:1/-1}
-.wardrobe-grid p{grid-column:1/-1;text-align:center;color:#765335;font-size:14px;word-break:keep-all}
-.wardrobe-slot{position:relative;justify-self:center;width:100%;max-width:84px;display:flex;flex-direction:column;align-items:center;min-width:0;min-height:44px;gap:3px;color:#53351f;font:500 12px/1.25 Paperlogy,sans-serif}
-.wardrobe-slot .costume-tile{width:min(100%,clamp(54px,9.5dvh,78px));flex:none}
-.wardrobe-slot[aria-pressed="true"] .costume-tile{outline:3px solid #864413;border-radius:5px}
-.wardrobe-slot[aria-pressed="true"]::after{content:'✓';position:absolute;top:0;right:0;background:#ffe093;color:#543217;border:1px solid #743c1f;font:bold 14px/18px sans-serif;width:20px;height:20px;border-radius:50%}
+.wardrobe-grid{
+  --cols:5;--rows:4;--gap:8px;--pad:10px;--edges:calc(2 * (var(--pad) + 1px) - var(--gap));
+  height:calc((100cqi - var(--edges)) / var(--cols) * var(--rows) + var(--edges));padding:var(--pad);
+  overflow-y:auto;overscroll-behavior:contain;scrollbar-color:#9d764b #e5cda1;
+  border:1px solid #b88955;border-radius:5px;background:#85512818;box-shadow:inset 0 1px 4px #75421a30;
+}
+.wardrobe-grid ul{display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));gap:var(--gap);list-style:none}
+.wardrobe-grid li{min-width:0;aspect-ratio:1}
+.wardrobe-grid .catalog-slot[aria-hidden]{border:1px solid #bb9765;border-radius:5px;background:#ffefce70;box-shadow:inset 2px 2px #ae82513b,0 1px #fff5da}
+.wardrobe-slot{position:relative;display:block;width:100%;min-height:44px}
+.wardrobe-slot .costume-tile{width:100%}
+.wardrobe-slot[aria-pressed="true"] .costume-tile{outline:2px solid #864413;border-radius:5px}
+.wardrobe-slot[aria-pressed="true"]::after{content:'✓';position:absolute;top:-4px;right:-4px;background:#ffe093;color:#543217;border:1px solid #743c1f;font:bold 14px/18px sans-serif;width:20px;height:20px;border-radius:50%;text-align:center}
 @media(hover:hover){:is(button.shop2-pool-slot,.wardrobe-slot):hover img{filter:brightness(1.2)}}
 @media(max-height:680px){
   .shop2-main{min-height:0}
@@ -1292,9 +1292,7 @@ body.page #view.reading{
   .shop2-pool-art{max-width:62px}
   .costume-samples{padding-top:0}
   .wardrobe-preview .keeper-figure-wrap{width:min(100%,25dvh)}
-  .wardrobe-grid{gap:6px;padding:8px}
-  .wardrobe-slot .costume-tile{width:min(100%,clamp(44px,7.6dvh,52px))}
-  .wardrobe-slot{max-width:72px}
+  .wardrobe-grid{--rows:3}
   .keeper-card:has(.keeper-closet) .keeper-body{padding:12px 20px}
   .keeper-card:has(.keeper-closet) .keeper-figure-wrap{width:min(100%,27dvh);margin:auto}
   .keeper-card:has(.keeper-closet) .keeper-body dl>div{padding-block:5px}
@@ -1306,11 +1304,12 @@ body.page #view.reading{
 @media(max-width:860px){
   .costume-wallet{font-size:12px;padding:5px}
   .costume-wallet .register-button{padding-inline:8px}
-  .wardrobe-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
 }
+@container(max-width:305px){.wardrobe-grid{--cols:4}}
+@container(max-width:230px){.wardrobe-grid{--cols:3}}
+@container(max-width:175px){.wardrobe-grid{--cols:2}}
 @media(max-width:640px){
   .shop2-gacha{grid-template-columns:minmax(0,1fr)}
-  .wardrobe-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
   .costume-prizes{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 /* DEV_ONLY_END */
@@ -6562,7 +6561,7 @@ const WORLD={"phases":{"dawn":{"bg":"img/sky/dawn/bg.webp?h=bd87ecd8","top":"#10
 // ===== ASSET HASH START =====
 // tools/prep-assets.py 가 만든 값. 손으로 고치지 말고 도구를 다시 돌린다.
 const ASSET_HASH={"img/items/bat-wing.webp":"ee4920fd","img/items/bone.webp":"229e396b","img/items/borders/border-hero.webp":"3420e809","img/items/borders/border-high.webp":"4a7086e0","img/items/borders/border-legend.webp":"a8837052","img/items/borders/border-legendary.webp":"ea04d188","img/items/borders/border-rare.webp":"b83136f1","img/items/borders/border-uncommon.webp":"2fc9b550","img/items/borders/border-unique.webp":"4ed4fb85","img/items/broken-arrow.webp":"c4513f2e","img/items/gravel.webp":"be6cafaa","img/items/leaf.webp":"2dc55012","img/items/leather.webp":"83e3d5c2","img/items/pebble.webp":"bb421cfb","img/items/rope.webp":"d5efab0c","img/items/slime-jelly.webp":"b143caac","img/items/spider-silk.webp":"05276df5","img/items/twig.webp":"90b243ce","img/items/wild-mushroom.webp":"adb7aefd","img/items/wolf-tooth.webp":"ab453918","img/items/worn-glove.webp":"1db7593b","img/guestbook/catalog/anonymous-guest.webp":"5697e2fe","img/guestbook/catalog/bag.webp":"5ce37547","img/guestbook/catalog/chest.webp":"82af622d","img/guestbook/catalog/mushroom-soup.webp":"9d455d96","img/guestbook/catalog/oakleaf-potion.webp":"5baa3213","img/guestbook/catalog/wooden-cookbook.webp":"bd7a9b3b","img/tutorial/bag-items.webp":"c3bcd972","img/tutorial/bathing.webp":"cdc91759","img/tutorial/guest-cards.webp":"0db8839f","img/tutorial/item-sale.webp":"d454b4b7","img/tutorial/merchant-level.webp":"3f2b55f7","img/tutorial/merchant-loot.webp":"37206ff0","img/tutorial/merchant-shelf.webp":"fdba49d0","img/tutorial/merchant-visit.webp":"119f0df1","img/tutorial/return-gift.webp":"7e9337f1","img/tutorial/spring-hours.webp":"d473d2b6","img/tutorial/walking.webp":"78d61a86","img/restaurant/order-tickets/chill.webp":"48a30df4","img/restaurant/order-tickets/coin.webp":"ba502254","img/restaurant/order-tickets/cookbook.webp":"cf108762","img/restaurant/order-tickets/crate.webp":"3e7a6121","img/restaurant/order-tickets/flip.webp":"afcb85ec","img/restaurant/order-tickets/frame.webp":"18f30c34","img/restaurant/order-tickets/header.webp":"9d32e7ee","img/restaurant/order-tickets/lock.webp":"1ac7faff","img/restaurant/order-tickets/mushroom-pudding.webp":"8dca65e5","img/restaurant/order-tickets/panel-wood.webp":"67f85474","img/restaurant/order-tickets/restaurant-lv1.webp":"def92d42","img/restaurant/order-tickets/restaurant-lv2-preview.webp":"98a3a91c","img/restaurant/order-tickets/shelf-frame.webp":"815c8ce7","img/restaurant/order-tickets/shelf-plate.webp":"b5f3e466","img/restaurant/order-tickets/shelf-wood.webp":"819897cb","img/restaurant/order-tickets/slime-pudding.webp":"bc7a50eb","img/restaurant/order-tickets/stir.webp":"98c30fe7","img/restaurant/order-tickets/upgrade.webp":"297a80b2","audio/inn-theme-2.mp3":"de4b79db","audio/inn-theme-3.mp3":"cd58d405","audio/inn-theme-4.mp3":"67d60e5f","audio/inn-theme-5.mp3":"94db9525","audio/inn-theme.mp3":"4001084b"};
-const BUILD='c5b43d3385e4';
+const BUILD='97c597203ff1';
 // ===== ASSET HASH END =====
 // Every picture and font address carries a fingerprint of the file, so a changed file is fetched
 // at once and an unchanged one stays cached. Addresses written in this file are stamped by the tool;
@@ -9075,43 +9074,41 @@ function confirmCostumeExchange(button){
 }
 // 미리보기는 창 안의 사본으로만 한다. 선택한 부위를 다시 누르면 벗는다.
 let fitting=null;
+function fillWardrobeGrid(){
+  const grid=$('#layer .wardrobe-grid');
+  if(grid)fillCollectionGrid(grid);
+}
+window.addEventListener('resize',fillWardrobeGrid);
 function openWardrobe(id=''){
   if(!costumeOpen(state))return;
   const player=state.costume;
   const items=COSTUMES.filter(it=>player.owned.includes(it.id));
   const selected=items.find(it=>it.id===id);
-  fitting={look:wearablePieces(player.owned,player.equipped),selected:selected?.id||'',pose:'front-right'};
+  fitting={look:wearablePieces(player.owned,player.equipped),pose:'front-right'};
   if(selected)fitting.look[selected.slot]=selected.id;
-  const slots=items.map(it=>'<button type="button" class="wardrobe-slot" data-act="wardrobe-pick" data-id="'+it.id+'"'
-    +' aria-label="'+esc(it.name)+' · '+COSTUME_SLOTS[it.slot]+'">'
-    +'<span class="costume-tile"'+itemTint(it.grade)+'>'+costumeIcon(it)+'</span><span>'+esc(it.name)+'</span></button>'
-  ).join('')||'<p>아직 보유한 의상이 없어요.</p>';
+  const slots=items.map(it=>'<li><button type="button" class="wardrobe-slot" data-act="wardrobe-pick" data-id="'+it.id+'"'
+    +' aria-label="'+esc(it.name)+' · '+it.grade+' · '+COSTUME_SLOTS[it.slot]+'">'
+    +'<span class="costume-tile"'+itemTint(it.grade)+'>'+costumeIcon(it)+'</span></button></li>'
+  ).join('')||'<li class="catalog-slot" aria-hidden="true"></li>';
   costumeDialog('여관 주인의 옷장','<div class="wardrobe-body"><div class="wardrobe-preview">'
     +'<div class="keeper-figure-wrap"><div class="keeper-figure"><img src="'+KEEPER_STANDING[fitting.pose].src+'" alt="의상 미리보기" draggable="false">'
     +'<div class="wardrobe-facing"><button type="button" class="book-form-arrow" data-act="wardrobe-turn" data-step="-1" aria-label="왼쪽으로 돌리기">'+bookIcon('left')+'</button>'
-    +'<output aria-label="보는 방향"></output>'
     +'<button type="button" class="book-form-arrow" data-act="wardrobe-turn" data-step="1" aria-label="오른쪽으로 돌리기">'+bookIcon('right')+'</button></div></div></div>'
-    +'<div class="wardrobe-label" aria-live="polite"></div>'
     +'<div class="costume-actions"><button type="button" class="wardrobe-button" data-act="wardrobe-clear">기본 모습</button>'
     +'<button type="button" class="wardrobe-button" data-act="wardrobe-apply">적용</button></div></div>'
-    +'<div class="wardrobe-list"><h3>내 의상 ('+items.length+')</h3><div class="wardrobe-grid">'+slots+'</div></div></div>','wardrobe');
+    +'<div class="wardrobe-list"><h3>내 의상 ('+items.length+')</h3><div class="wardrobe-grid"><ul>'+slots+'</ul></div></div></div>','wardrobe');
+  fillWardrobeGrid();
   refreshWardrobe();
 }
 function refreshWardrobe(){
   const panel=$('#layer .wardrobe');
   if(!panel||!fitting)return;
-  const {look,selected}=fitting,player=state.costume;
+  const {look}=fitting,player=state.costume;
   for(const b of panel.querySelectorAll('.wardrobe-slot')){
     const it=COSTUME_BY_ID.get(b.dataset.id);
     b.setAttribute('aria-pressed',String(look[it.slot]===it.id));
   }
-  const item=COSTUME_BY_ID.get(selected);
   const changed=Object.keys(COSTUME_SLOTS).some(slot=>look[slot]!==player.equipped[slot]);
-  const number=item?.number?String(item.number).padStart(3,'0')+' · ':'';
-  const status=changed?'미리보기':'현재 모습';
-  panel.querySelector('.wardrobe-label').innerHTML=item
-    ?'<strong>'+number+itemText(item.name,item.grade)+'</strong><small>'+itemText(item.grade,item.grade)+' · '+COSTUME_SLOTS[item.slot]+' · '+status+'</small>'
-    :'<strong>'+esc(state.innkeeper)+'</strong><small>'+status+'</small>';
   panel.querySelector('[data-act="wardrobe-clear"]').disabled=!Object.keys(look).length;
   panel.querySelector('[data-act="wardrobe-apply"]').disabled=!changed;
   showWardrobePose(panel);
@@ -9122,7 +9119,7 @@ function showWardrobePose(panel,step=0){
     fitting.pose=KEEPER_POSES[(KEEPER_POSES.indexOf(fitting.pose)+step+n)%n];
   }
   const {pose,look}=fitting;
-  panel.querySelector('.wardrobe-facing output').textContent=KEEPER_STANDING[pose].label;
+  panel.querySelector('.keeper-figure img').alt='의상 미리보기 · '+KEEPER_STANDING[pose].label;
   showKeeperLook(panel.querySelector('.keeper-figure'),pose,look);
 }
 function editWardrobe(action,id){
@@ -9134,12 +9131,11 @@ function editWardrobe(action,id){
     toast('옷을 갈아입었어요.');
     return;
   }
-  fitting.selected='';
   if(action==='wardrobe-pick'){
     const item=COSTUME_BY_ID.get(id);
     if(!item||!state.costume.owned.includes(id))return;
     if(fitting.look[item.slot]===id)delete fitting.look[item.slot];
-    else{fitting.look[item.slot]=id;fitting.selected=id;}
+    else fitting.look[item.slot]=id;
   }else if(action==='wardrobe-clear')fitting.look={};
   refreshWardrobe();
 }

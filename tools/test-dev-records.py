@@ -248,7 +248,9 @@ def check_costume(browser, url):
     expect(panel.locator('.wardrobe-list h3')).to_have_text('내 의상 (0)')
     expect(panel).not_to_contain_text('흰 티')
     expect(panel).not_to_contain_text('전체 보기')
-    expect(panel.locator('.wardrobe-grid')).to_contain_text('아직 보유한 의상이 없어요.')
+    grid = panel.locator('.wardrobe-grid')
+    expect(grid.locator('li[aria-hidden="true"]')).to_have_count(15)
+    expect(grid.locator('button')).to_have_count(0)
     expect(panel.locator('[data-act="wardrobe-apply"]')).to_be_disabled()
     expect(panel.locator('[data-act="wardrobe-clear"]')).to_be_disabled()
     actions = panel.locator('.wardrobe-preview .costume-actions button')
@@ -273,8 +275,22 @@ def check_costume(browser, url):
     expect(panel.locator('.wardrobe-list h3')).to_have_text('내 의상 (1)')
     before = wardrobe()
     click('wardrobe-pick')
-    expect(page.locator('.wardrobe-label')).to_contain_text('001 · 흰 티')
-    expect(page.locator('.wardrobe-label')).to_contain_text('일반 · 상의')
+    expect(grid.locator('li:first-child button')).to_have_accessible_name('흰 티 · 일반 · 상의')
+    expect(grid.locator('li[aria-hidden="true"]')).to_have_count(14)
+    expect(grid).to_have_text('')
+    expect(panel.locator('.wardrobe-label, .wardrobe-facing output')).to_have_count(0)
+    # The first piece and the empty spaces share one square grid, even after resizing.
+    for width, height, rows in [(1280, 800, 4), (1024, 600, 3)]:
+        page.set_viewport_size(dict(width=width, height=height))
+        expect(grid.locator('li')).to_have_count(5 * rows)
+        assert grid.evaluate("""grid=>{
+            const cells=[...grid.querySelectorAll('li')].map(el=>el.getBoundingClientRect());
+            const first=cells[0];
+            return grid.scrollWidth<=grid.clientWidth+1 && grid.scrollHeight<=grid.clientHeight+1 &&
+                cells.every((cell,i)=>Math.abs(cell.width-cell.height)<1 &&
+                    Math.abs(cell.width-first.width)<1 && cell.x===cells[i%5].x &&
+                    cell.y===cells[i-i%5].y);
+        }""")
     preview = page.locator('.wardrobe-preview img')
     expect(preview).to_have_attribute('src', re.compile('^data:image/'))
     # Compare the game canvas with each original 2x reference, including the wraparound.
@@ -302,7 +318,7 @@ def check_costume(browser, url):
         turn.click()
         expect(preview).not_to_have_attribute('src', previous)
     expect(preview).to_have_attribute('src', first)
-    expect(page.locator('.wardrobe-facing output')).to_have_text('앞오른쪽')
+    expect(preview).to_have_attribute('alt', '의상 미리보기 · 앞오른쪽')
     assert wardrobe() == before
     expect(panel.locator('[data-act="wardrobe-apply"]')).to_be_enabled()
     click('wardrobe-apply')
