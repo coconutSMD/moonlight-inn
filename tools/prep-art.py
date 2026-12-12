@@ -824,7 +824,7 @@ def prepare_shop_ui(art, check_only):
     menu-sheet.png(메뉴판 시안, 2배 픽셀 아님)에서 알파 128 기준으로 조각을 잘라 쓴다:
       메뉴판(위 침대 장식 + 늘어나는 가운데 + 아래 도토리), 메뉴 버튼 보통·선택, 갈래 제목의 별·줄, 오른쪽 진열판, 메뉴 아이콘 7개.
     글자는 그림의 것을 쓰지 않고 게임 글꼴로 쓴다. banner.png·costume-orb.png 는 잘라서 LANCZOS로 줄인다.
-    card-*.png·ticket-stack.png·slots/ 는 2배 픽셀이라 절반으로 줄인다."""
+    카드·진열 칸·티켓 아이콘·구매 버튼의 2배 픽셀 원본은 절반으로 줄인다."""
     base = Path(art) / 'ui' / 'shop'
     out = Path('dev/img/shop')
     def load(name, size, solid=True):
@@ -904,6 +904,11 @@ def prepare_shop_ui(art, check_only):
                'ticket-stack': ('ticket-stack.png', (256, 256))}
     for number, color in ((1, 'olive'), (2, 'fern'), (3, 'teal'), (5, 'sand'), (6, 'navy'), (7, 'wine'), (8, 'plum')):
         doubles[f'slot-{color}'] = (f'slots/moryang_slot_0{number}_{color}.png', (256, 256))
+    for count in (1, 5, 10, 30, 50):
+        doubles[f'ticket-{count:02d}'] = (f'tickets/ticket_{count:02d}.png', (256, 256))
+    for category, size in (('general-goods', (176, 44)), ('ticket-exchange', (250, 44)), ('costume-draw', (400, 50))):
+        for state in ('normal', 'pressed', 'disabled'):
+            doubles[f'buy-{category}-{state}'] = (f'buy-buttons/{category}/{state}.png', size)
     for name, (rel, size) in doubles.items():
         im = load(rel, size, solid=False)
         if not is_2x(im):
