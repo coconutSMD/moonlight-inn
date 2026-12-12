@@ -573,6 +573,14 @@ def check_costume(browser, url):
         expect(preview).to_have_attribute('src', first)
         expect(preview).to_have_attribute('alt', '의상 미리보기 · 앞오른쪽')
 
+    def preview_bottom(item):
+        choose('하의')
+        # Both outfits use data URLs. Wait for the new layers before recording the first pose.
+        expect(preview).to_have_attribute('src', re.compile('^data:image/'))
+        previous = preview.get_attribute('src')
+        grid.locator(f'[data-id="{item}"]').tap()
+        expect(preview).not_to_have_attribute('src', previous)
+
     check_poses('001-white-tee')
     assert wardrobe() == before
     choose('배경')
@@ -602,8 +610,7 @@ def check_costume(browser, url):
     expect(page.locator('.costume-prizes .is-duplicate')).to_have_count(0)
     dismiss_rewards()
     open_wardrobe()
-    choose('하의')
-    grid.locator('[data-id="costume-002"]').tap()
+    preview_bottom('costume-002')
     expect(active).to_have_accessible_name('하의')
     expect(slot).to_have_accessible_name('검정 반바지 · 일반 · 하의')
     expect(slot.locator('img')).to_have_attribute('src', shorts_icon)
@@ -693,8 +700,7 @@ def check_costume(browser, url):
     expect(page.locator('.costume-prizes .costume-icon')).to_have_attribute('src', skirt_icon)
     dismiss_rewards()
     open_wardrobe()
-    choose('하의')
-    grid.locator('[data-id="costume-003"]').tap()
+    preview_bottom('costume-003')
     expect(active).to_have_accessible_name('하의')
     expect(slot).to_have_count(2)
     expect(slot.first).to_have_attribute('aria-pressed', 'false')

@@ -706,6 +706,38 @@ for(const offline of [false,true]){
   assert.equal(s.welcomeGiftPending,false);
   assert.equal(JSON.stringify(s.costume),before);
 }
+// 상점 해금은 2레벨 애플북 보유와 별개다. 뽑기권을 쓴 뒤에도 같은 선물을 다시 받지 않는다.
+for(const offline of [false,true]){
+  let s=finishedOpening(2);
+  s.nextGuest=1e9;s.gold=3000;s.dodoringLetter='read';
+  s.costume.owned=['costume-010'];
+  s.costume.tickets=offline?4:0;
+  s.costume.pieces=7;s.innTickets=8;
+  const before=s.costume.tickets;
+  assert.ok(game.upgradeInn());
+  game.advance(2*hour-1,offline);
+  s=game.load(JSON.stringify(s));
+  assert.deepEqual([s.inn,s.shopWelcomePending,s.costume.tickets],[2,false,before]);
+  game.advance(1,offline);
+  assert.deepEqual([s.inn,s.shopWelcomePending,s.welcomeGiftPending],[3,true,false]);
+  assert.deepEqual([s.costume.tickets,s.costume.pieces,s.innTickets],[before+1,7,8]);
+  assert.ok(!('costume-gacha-ticket' in s.guestWorld.items));
+  s=game.load(JSON.stringify(s));
+  assert.deepEqual([s.shopWelcomePending,s.costume.tickets],[true,before+1]);
+  s.shopWelcomePending=false;
+  assert.equal(game.drawCostumes(s,1,()=>0).length,1);
+  s=game.load(JSON.stringify(s));
+  assert.deepEqual([s.shopWelcomePending,s.costume.tickets],[false,before]);
+  assert.ok(game.upgradeInn());
+  game.advance(3*hour,offline);
+  assert.deepEqual([s.inn,s.shopWelcomePending,s.costume.tickets],[4,false,before]);
+}
+{
+  const old=finishedOpening(3);
+  delete old.shopWelcomePending;
+  const s=game.load(JSON.stringify(old));
+  assert.deepEqual([s.shopWelcomePending,s.costume.tickets],[false,0]);
+}
 // 장식에서 페인트와 손장식은 독립적이다. 착용 조건과 체력 변화는 불러와도 같다.
 {
   let s=game.start();
@@ -897,6 +929,51 @@ console.log('여관 2레벨 웰컴 이벤트, 뽑기 제외, 상·하의와 장�
   roll=oldRoll;
 }
 
+// 5레벨 완공은 차무새의 첫 방문과 별개로 일반 레시피북을 한 권만 더한다.
+for(const offline of [false,true]){
+  const book='recipe-book:일반';
+  let s=finishedOpening(4);
+  s.nextGuest=1e12;s.gold=5000;s.dodoringLetter='read';
+  s.guestWorld.merchantGuide='read';
+  s.discovered=game.GUESTS.map(g=>g.id);
+  s.guestWorld.introduced=[...s.discovered];
+  s.guestWorld.recipes=['slime-pudding','mushroom-pudding'];
+  const before=offline?2:0;
+  if(before)game.givePlayerItem(book,'일반 레시피북',before,'일반');
+  assert.ok(game.upgradeInn());
+  game.advance(5*hour-1,offline);
+  assert.deepEqual([s.inn,s.recipeWelcomePending,s.guestWorld.items[book]||0],[4,false,before]);
+  game.advance(1,offline);
+  assert.deepEqual([s.inn,s.recipeWelcomePending,s.guestWorld.items[book]],[5,true,before+1]);
+  assert.ok(s.guestWorld.bagUnlocked&&game.unreadEntry(s,'bag',book));
+  assert.ok(!s.guestWorld.discoveredItems.includes(book));
+  assert.equal(s.guestWorld.items['tutorial-recipe-book'],undefined);
+  assert.equal(s.recipeGiftFrom,'');
+  s=game.load(JSON.stringify(s));
+  assert.deepEqual([s.recipeWelcomePending,s.guestWorld.items[book]],[true,before+1]);
+  s.recipeWelcomePending=false;
+  assert.equal(game.readRecipeBook(book).id,'fried-bat-wings');
+  s=game.load(JSON.stringify(s));
+  assert.deepEqual([s.recipeWelcomePending,s.guestWorld.items[book]||0],[false,before]);
+  assert.equal(game.readRecipeBook(book),null);
+  assert.equal(s.guestWorld.items[book]||0,before);
+}
+{
+  const book='recipe-book:일반',original=finishedOpening(4);
+  const overdue=JSON.parse(JSON.stringify(original));
+  overdue.t=overdue.buildEnd=hour;
+  delete overdue.recipeWelcomePending;
+  const s=game.load(overdue);
+  assert.equal(original.guestWorld.items[book],undefined);
+  assert.equal(s.guestWorld.items[book],1);
+  assert.ok(s.recipeWelcomePending&&game.unreadEntry(s,'bag',book));
+  const old=finishedOpening(5);
+  delete old.recipeWelcomePending;
+  const loaded=game.load(JSON.stringify(old));
+  assert.deepEqual([loaded.recipeWelcomePending,loaded.guestWorld.items[book]],[false,undefined]);
+}
+console.log('여관 5레벨 일반 레시피북 지급·정산·복원·사용 검사 통과');
+
 // 5→6레벨: 6,000골드·나뭇가지 3·돌 3·밧줄 2, 5시간. 6레벨은 객실 5개, 숙박비는 정해질 때까지 5레벨과 같다.
 {
   let inn=finishedOpening(5);
@@ -917,6 +994,8 @@ console.log('여관 2레벨 웰컴 이벤트, 뽑기 제외, 상·하의와 장�
   game.advance(5*hour,true);
   assert.equal(inn.inn,6);
   assert.ok(inn.buildNotices.includes('inn:6'));
+  assert.equal(inn.guestWorld.items['recipe-book:일반'],undefined);
+  assert.equal(inn.recipeWelcomePending,false);
   assert.deepEqual([game.roomCap(),game.roomRate()],[5,9]);
   inn.gold=1e9;
   assert.equal(game.upgradeInn(),false);
@@ -3522,7 +3601,9 @@ delete overdueConstruction.buildNotices;
 let restoredBuildings = load(overdueConstruction);
 assert.deepEqual(restoredBuildings.buildNotices, ['board','inn:3']);
 assert.equal(restoredBuildings.inn, 3);
+assert.deepEqual([restoredBuildings.shopWelcomePending,restoredBuildings.costume.tickets],[true,1]);
 restoredBuildings = load(restoredBuildings);
+assert.deepEqual([restoredBuildings.shopWelcomePending,restoredBuildings.costume.tickets],[true,1]);
 assert.deepEqual(restoredBuildings.buildNotices, ['board','inn:3']);
 restoredBuildings.buildNotices = ['inn:3','spring','inn:80','inn:3'];
 assert.deepEqual(load(restoredBuildings).buildNotices, ['inn:3']);
