@@ -452,11 +452,12 @@ def check_return_and_backup(browser, public):
         else:
             # Offline time pauses at Haeba's first draw after the board is built.
             scene = page.get_by_role("region", name="해바와의 첫 만남")
-            expect(scene).to_be_hidden()
-            page.get_by_role("dialog", name="마을 게시판 건설 완료!").get_by_role("button", name="확인").click()
+            expect(dialog).to_have_count(0)
             expect(scene).to_be_visible()
+            expect(page.get_by_role("dialog")).to_have_count(0)
             scene.get_by_role("button", name="장면 건너뛰기", exact=True).click()
             page.get_by_role("alertdialog").get_by_role("button", name="건너뛰기", exact=True).click()
+            page.get_by_role("dialog", name="마을 게시판 건설 완료!").get_by_role("button", name="확인").click()
             notice = page.get_by_role("dialog")
             expect(notice.get_by_role("heading", name="해바", exact=True)).to_be_visible()
             notice.get_by_role("button", name="확인").click()
@@ -559,6 +560,13 @@ def check_offline_build_notices(browser, public):
         titles = ["여관 3레벨 업그레이드 완료!", "마을 게시판 건설 완료!"]
         if board_finish < 60:
             titles.reverse()
+        expect(scene).to_be_visible()
+        expect(dialog).to_have_count(0)
+        page.reload()
+        expect(scene).to_be_visible()
+        expect(dialog).to_have_count(0)
+        scene.get_by_role("button", name="장면 건너뛰기", exact=True).click()
+        page.get_by_role("alertdialog").get_by_role("button", name="건너뛰기", exact=True).click()
         for title in titles:
             expect(dialog).to_have_accessible_name(title)
             expect(scene).to_be_hidden()
@@ -570,9 +578,6 @@ def check_offline_build_notices(browser, public):
             confirm = dialog.get_by_role("button", name="확인")
             expect(confirm).to_be_focused()
             confirm.click()
-        expect(scene).to_be_visible()
-        scene.get_by_role("button", name="장면 건너뛰기", exact=True).click()
-        page.get_by_role("alertdialog").get_by_role("button", name="건너뛰기", exact=True).click()
         expect(dialog.get_by_role("heading", name=guest, exact=True)).to_be_visible()
         dialog.get_by_role("button", name="확인").click()
         page.reload()
@@ -616,12 +621,77 @@ def check_construction_during_dialogue(browser, public):
     assert page.get_by_role("dialog").count() == 0
     scene.get_by_role("button", name="장면 건너뛰기").click()
     page.get_by_role("alertdialog").get_by_role("button", name="건너뛰기", exact=True).click()
+    merchant = page.get_by_role("region", name="강담과의 첫 만남")
+    expect(merchant).to_be_visible()
+    expect(page.get_by_role("dialog")).to_have_count(0)
+    merchant.get_by_role("button", name="장면 건너뛰기").click()
+    page.get_by_role("alertdialog").get_by_role("button", name="건너뛰기", exact=True).click()
     for title in ["온천 1레벨 건설 완료!", "마을 게시판 건설 완료!", "여관 4레벨 업그레이드 완료!"]:
         notice = page.get_by_role("dialog", name=title)
         expect(notice).to_be_visible()
         notice.get_by_role("button", name="확인").click()
     progress = page.evaluate("key=>JSON.parse(localStorage.getItem(key))", DEV_KEY)
     assert [progress[key] for key in ("hotSpringLevel", "boardBuilt", "inn", "buildNotices")] == [1, True, 4, []]
+    expect(page.get_by_role("heading", name="푸루", exact=True)).to_be_visible()
+    page.get_by_role("dialog").get_by_role("button", name="확인").click()
+    expect(page.get_by_role("dialog", name="방랑 상인 안내")).to_be_visible()
+    ctx.close()
+
+
+def check_overlapping_events(browser, public):
+    # A returning save has two introductions, an affinity story, an evolution and unread notices.
+    ctx = browser.new_context(locale="ko-KR", has_touch=True, viewport={"width": 1000, "height": 750})
+    page = ctx.new_page()
+    now = datetime(2026, 12, 12, 8, tzinfo=timezone.utc)
+    page.clock.install(time=now)
+    page.clock.pause_at(now + timedelta(seconds=1))
+    url = public + "dev/"
+    open_fixture_storage(page, url)
+    page.evaluate("""key=>{
+        const ids=['dodoring','bami','puru','dor'];
+        localStorage.setItem(key, JSON.stringify({
+            v:1,innkeeper:'솔잎',inn:5,gold:100,heroes:{},parties:[],openingCue:'',dodoringLetter:'read',
+            discovered:ids,seen:{도도링:31,바미:1,푸루:1,도르:1},guestWorld:{introduced:ids,guestbookGuide:'read'},
+            hotSpringLevel:2,buildNotices:['spring:2'],newGuestNotice:'dor',
+            guestJournals:{dodoring:{xp:3465}},dodoringEvolutionCue:'before',
+            affinityNotices:[{guestId:'dodoring',hearts:2,afterVisit:30}],nextGuest:1e9,lastSeen:Date.now()
+        }));
+    }""", DEV_KEY)
+    page.goto(url)
+    dialog = page.get_by_role("dialog")
+    for name in ["강담과의 첫 만남", "솔팡우와의 첫 만남", "도도링의 친밀도 이야기"]:
+        scene = page.get_by_role("region", name=name)
+        expect(scene).to_be_visible()
+        expect(dialog).to_have_count(0)
+        if name == "솔팡우와의 첫 만남":
+            page.reload()
+            expect(scene).to_be_visible()
+            expect(dialog).to_have_count(0)
+        scene.get_by_role("button", name="장면 건너뛰기").tap()
+        page.get_by_role("alertdialog").get_by_role("button", name="건너뛰기", exact=True).tap()
+    expect(page.get_by_role("region", name="도도링 2성 진화")).to_be_visible()
+    expect(dialog).to_have_count(0)
+    advance_until_visible(page, dialog)
+    for title in ["도도링 2성 진화", "온천 2레벨 업그레이드 완료!"]:
+        expect(dialog).to_have_accessible_name(title)
+        dialog.get_by_role("button", name="확인").tap()
+    for guest in ["도르", "솔팡우"]:
+        page.reload()
+        expect(dialog.get_by_role("heading", name=guest, exact=True)).to_be_visible()
+        dialog.get_by_role("button", name="확인").tap()
+    expect(dialog).to_have_accessible_name("방랑 상인 안내")
+    dialog.get_by_role("button", name="넘기기", exact=False).tap()
+    dialog.get_by_role("button", name="확인").tap()
+    expect(dialog).to_have_accessible_name("친밀도가 올랐어요!")
+    dialog.get_by_role("button", name="확인").tap()
+    page.reload()
+    page.locator("#loading.done").wait_for(state="attached")
+    expect(dialog).to_have_count(0)
+    expect(page.locator("#opening")).to_be_hidden()
+    saved = page.evaluate("k=>JSON.parse(localStorage.getItem(k))", DEV_KEY)
+    assert saved["seen"]["솔팡우"] == 1
+    assert saved["affinity"]["dodoring"] == saved["evolution"]["dodoring"] == 2
+    assert not any(saved[k] for k in ("newGuestNotice", "guestNoticeQueue", "buildNotices", "affinityNotices"))
     ctx.close()
 
 
@@ -697,6 +767,7 @@ if __name__ == "__main__":
         check_return_and_backup(browser, public)
         check_offline_build_notices(browser, public)
         check_construction_during_dialogue(browser, public)
+        check_overlapping_events(browser, public)
         check_return_settlements(browser, public)
         browser.close()
         server.shutdown()
