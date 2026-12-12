@@ -9,7 +9,7 @@ from threading import Thread
 
 from playwright.sync_api import expect, sync_playwright
 
-from ui_fixtures import open_fixture_storage
+from ui_fixtures import clear_fixture_database, open_fixture_storage
 
 
 class GameServer(SimpleHTTPRequestHandler):
@@ -27,14 +27,15 @@ def play(browser, url, width, height, level, captures):
     page.clock.install(time=now)
     page.clock.pause_at(now + timedelta(seconds=1))
     open_fixture_storage(page, url + "dev/")
-    key = "moonlight-inn-v1"
+    key = "dev:moonlight-inn-v1"
     page.evaluate("""([key,inn])=>{
         const ids=inn===1?['dodoring']:['dodoring','bami','puru'];
-        localStorage.setItem(key,JSON.stringify({v:1,inn,innkeeper:'솔잎',heroes:{},parties:[],discovered:ids,
+        localStorage.setItem(key,JSON.stringify({v:1,inn,gold:0,innkeeper:'솔잎',heroes:{},parties:[],discovered:ids,
             openingCue:'',dodoringLetter:'read',guestWorld:{introduced:ids},buildEnd:inn===1?1000:0,
             nextGuest:1e9,lastSeen:Date.now()}));
     }""", [key, level])
     page.goto(url + "dev/?t=12:00")
+    page.locator("#loading.done").wait_for(state="attached")
     page.evaluate("document.fonts.ready")
 
     def stored_step():
@@ -147,6 +148,7 @@ def play(browser, url, width, height, level, captures):
             expect(copy).to_have_text("모험가마다 선호도가 다릅니다. 선호도는 솔잎님께 돈을 더 벌 수 있는 힌트입니다.")
             # Reload an older save from the reading phase of this same page.
             page.goto(url + "dev/manifest.webmanifest")
+            clear_fixture_database(page, url + "dev/")
             page.evaluate("""key=>{
                 const save=JSON.parse(localStorage.getItem(key));
                 save.guestWorld.guestbookGuide='tastes-text';
@@ -232,8 +234,19 @@ if __name__ == "__main__":
     with ThreadingHTTPServer(("127.0.0.1", 0), partial(GameServer, directory=root)) as server, sync_playwright() as pw:
         Thread(target=server.serve_forever, daemon=True).start()
         browser = pw.chromium.launch(executable_path=shutil.which("chromium"))
-        for w, h, level in [(1000, 750, 2), (1280, 800, 1), (844, 390, 3), (390, 844, 2)]:
+        for w, h, level in [(1000, 750, 2), (1280, 800, 1), (1024, 600, 3), (1180, 820, 2)]:
             play(browser, f"http://127.0.0.1:{server.server_port}/", w, h, level, capture_dir)
+        for w,h in [(844,390),(390,844),(820,1180)]:
+            ctx = browser.new_context(viewport={"width": w, "height": h}, has_touch=True, is_mobile=True)
+            page = ctx.new_page()
+            page.goto(f"http://127.0.0.1:{server.server_port}/dev/")
+            expect(page.locator("#device-gate")).to_be_visible()
+            assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+            if min(w,h) < 600:
+                assert not page.evaluate("localStorage.getItem('dev:moonlight-inn-v1')")
+            else:
+                expect(page.locator("#device-gate")).to_have_class("rotate")
+            ctx.close()
         browser.close()
         server.shutdown()
-    print("2레벨 완공·기존 저장·다섯 스포트라이트의 즉시 넘기기·재접속·도감 정보와 하단 버튼 검사 통과")
+    print("가로 태블릿 2레벨 완공·기존 저장·다섯 스포트라이트의 즉시 넘기기·재접속·도감 정보와 하단 버튼 검사 통과")

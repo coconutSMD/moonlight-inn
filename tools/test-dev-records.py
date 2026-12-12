@@ -1,0 +1,171 @@
+"""Run with Playwright and Chromium. All storage and network traffic stay in a fresh local context."""
+import re
+import shutil
+from functools import partial
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from threading import Thread
+
+from playwright.sync_api import expect, sync_playwright
+
+ROOT = Path(__file__).resolve().parents[1]
+KEY = "dev:moonlight-inn-v1"
+
+
+class Local(SimpleHTTPRequestHandler):
+    def log_message(self, *args):
+        pass
+
+
+# Database edits in this test are made on a static page after the game has released its lock.
+def database(page, script):
+    return page.evaluate("""key => new Promise((resolve,reject)=>{
+        const q=indexedDB.open(key+':records');
+        q.onerror=()=>reject(q.error);
+        q.onsuccess=()=>{
+          const db=q.result,tx=db.transaction('saves','readwrite'),table=tx.objectStore('saves');
+          const history=table.get('history'),slots=[0,1,2].map(i=>table.get('backup-'+i)),current=table.get(key);
+          let answer;
+          current.onsuccess=()=>{
+            const s=JSON.parse(current.result),rows=history.result;
+            const gold=row=>JSON.parse(slots[row.slot].result).gold;
+            """ + script + """
+          };
+          tx.oncomplete=()=>{db.close();resolve(answer);};
+          tx.onabort=()=>reject(tx.error);
+        };
+    })""", KEY)
+
+
+def check(browser, url):
+    ctx = browser.new_context(locale='ko-KR', viewport={'width': 1000, 'height': 750})
+    page = ctx.new_page()
+    errors = []
+    page.on('pageerror', lambda e: errors.append(str(e)))
+    page.set_default_timeout(10000)
+    idle = url+'version.json'
+    page.goto(idle)
+    page.evaluate("""key=>{
+        localStorage.setItem('moonlight-inn-v1','public sentinel');
+        localStorage.setItem('moonlight-inn-v1:dev:confirmed-release','999.0/999.0');
+        localStorage.setItem('moonlight-inn-v1:dev:music-volume','0');
+        localStorage.setItem(key,JSON.stringify({
+          v:1,season:1,innkeeper:'솔잎',inn:2,gold:1234,heroes:{},parties:[],nextGuest:1e9,
+          openingCue:'',dodoringLetter:'read',discovered:['dodoring','bami'],lastSeen:Date.now(),
+          guestWorld:{guestbookGuide:'read',introduced:['dodoring','bami']}
+        }));
+    }""", KEY)
+
+    def open_game(gold):
+        page.goto(url)
+        page.locator('#loading').wait_for(state='hidden')
+        expect(page.locator('#r-gold')).to_have_text(f'{gold:,}' if gold<10000 else f'{gold/10000:.1f}만')
+        assert page.evaluate("localStorage.getItem('moonlight-inn-v1')") == 'public sentinel'
+
+    def click(action):
+        page.locator(f'[data-act="{action}"]:visible').first.click()
+
+    open_game(1234)
+    click('settings')
+    click('light-art')
+    click('dev-gold')
+    page.goto(idle)
+    assert database(page, 'answer=[s.v,s.gold,rows.length,gold(rows[0])];') == [1,11234,1,1234]
+    # Advance only the time of the last checkpoint to exercise rotation without a ten-minute wait.
+    for gold in (11234,21234,31234):
+        database(page, "rows[0].at-=601000;table.put(rows,'history');")
+        page.evaluate("key=>localStorage.removeItem(key)", KEY)
+        open_game(gold)
+        expect(page.locator('html')).to_have_class(re.compile('light-art'))
+        click('settings')
+        click('dev-gold')
+        page.goto(idle)
+    assert database(page, 'answer=rows.map(gold);') == [31234,21234,11234]
+    open_game(41234)
+    click('settings')
+    click('review-save')
+    expect(page.locator('#record-current')).to_contain_text('41,234')
+    expect(page.locator('#record-next')).to_contain_text('31,234')
+    page.locator('#record-cancel').click()
+    expect(page.locator('#r-gold')).to_have_text('4.1만')
+    click('review-save')
+    page.locator('#record-yes').click()
+    expect(page.locator('#r-gold')).to_have_text('3.1만')
+    page.goto(idle)
+    assert database(page, 'answer=gold(rows[0]);') == 41234
+    print('OK migration, three slots, restore preview, cancellation, undo, edition isolation')
+
+    # An unknown future field is preserved even beyond the localStorage quota.
+    database(page, "s.testData='a'.repeat(6*1024*1024);table.put(JSON.stringify(s),key);")
+    open_game(31234)
+    click('settings')
+    click('dev-gold')
+    page.goto(idle)
+    assert database(page, 'answer=[s.gold,s.testData.length];') == [41234,6*1024*1024]
+    open_game(41234)
+    click('settings')
+    with page.expect_download() as download:
+        click('export-file')
+    saved_file = download.value.path()
+    assert saved_file.stat().st_size > 6*1024*1024
+    page.locator('#record-file').set_input_files(str(saved_file))
+    expect(page.locator('#record-next')).to_contain_text('41,234')
+    page.locator('#record-yes').click()
+    page.locator('#record-confirm').wait_for(state='hidden')
+    page.goto(idle)
+    assert database(page, 'answer=s.testData.length;') == 6*1024*1024
+    print('OK 6 MiB record, reload, export and reimport by file')
+
+    database(page, "table.put('{bad',key);")
+    page.goto(url)
+    expect(page.locator('#system-title')).to_have_text('여관을 열지 못했어요')
+    click('review-save')
+    page.locator('#record-yes').click()
+    expect(page.locator('#r-gold')).to_have_text('4.1만')
+    page.locator('#loading').wait_for(state='hidden')
+    click('settings')
+    page.evaluate("""key=>{
+        const put=IDBObjectStore.prototype.put,set=Storage.prototype.setItem;
+        const quota=()=>{throw new DOMException('test','QuotaExceededError')};
+        IDBObjectStore.prototype.put=quota;
+        Storage.prototype.setItem=function(k,v){if(k===key)quota();return set.call(this,k,v)};
+        window.allowSaving=()=>{IDBObjectStore.prototype.put=put;Storage.prototype.setItem=set};
+    }""", KEY)
+    click('dev-gold')
+    expect(page.locator('#save-error')).to_be_visible()
+    page.keyboard.press('Escape')
+    expect(page.locator('#save-error')).to_be_visible()
+    page.evaluate('allowSaving()')
+    page.locator('#save-retry').click()
+    expect(page.locator('#save-error')).to_be_hidden()
+    page.goto(idle)
+    assert database(page, 'answer=s.gold;') == 51234
+    print('OK damaged primary, recovery, simulated full disk and retry')
+    # When the browser temporarily blocks IndexedDB, an existing small mirror still works.
+    page.goto(idle)
+    page.evaluate("""key=>{
+        const legacy={v:1,season:1,innkeeper:'솔잎',inn:2,gold:2310,heroes:{},parties:[],
+          nextGuest:1e9,openingCue:'',dodoringLetter:'read',lastSeen:Date.now(),
+          discovered:['dodoring','bami'],guestWorld:{guestbookGuide:'read',introduced:['dodoring','bami']}};
+        localStorage.setItem(key,JSON.stringify(legacy));
+        localStorage.setItem(key+':db-only','0');
+    }""", KEY)
+    page.add_init_script("Object.defineProperty(window,'indexedDB',{value:undefined})")
+    open_game(2310)
+    click('settings')
+    expect(page.locator('#saved-slots')).to_contain_text('자동 백업을 쓸 수 없어요')
+    click('dev-gold')
+    page.goto(idle)
+    open_game(12310)
+    print('OK small save with IndexedDB unavailable')
+    assert not errors, errors
+    ctx.close()
+
+
+if __name__ == '__main__':
+    with ThreadingHTTPServer(('127.0.0.1',0),partial(Local,directory=ROOT)) as server, sync_playwright() as pw:
+        Thread(target=server.serve_forever,daemon=True).start()
+        browser = pw.chromium.launch(executable_path=shutil.which('chromium'))
+        check(browser, f'http://127.0.0.1:{server.server_port}/dev/')
+        browser.close()
+        server.shutdown()
