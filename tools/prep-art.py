@@ -20,6 +20,7 @@
 #        python -I tools/prep-art.py --dev-loading art  (로딩 화면 일러스트 갱신)
 #        python -I tools/prep-art.py --dev-attendance art  (출석 아이콘·도장 갱신)
 #        python -I tools/prep-art.py --dev-keeper-hud art  (여관 주인 정보 패널·플레이어 서 있는 그림 갱신)
+#        python -I tools/prep-art.py --dev-costumes art  (코스튬 착용 레이어와 옷장 아이콘 갱신)
 #        python -I tools/prep-art.py --dev-minigames art  (플레이어 모험 미니게임 그림 갱신)
 #        python -I tools/prep-art.py --dev-adventure-ui art  (모험 창 액자·양피지·체력·등급·시작 버튼 갱신)
 #        python -I tools/prep-art.py --dev-minigame-ui art  (미니게임 중 라운드·기회·시간·포기·안내판 그림 갱신)
@@ -446,6 +447,28 @@ def prepare_attendance_art(art, check_only):
         if method is not None:
             image = image.resize((size[0] // 2, size[1] // 2), method)
         save(image, Path('dev/img/attendance') / f'{name}.webp', exact=True)
+
+def prepare_costumes(art, check_only):
+    """착용본으로 좌표를 검증한다. 착용 레이어는 원점을 유지하고 아이콘만 여백을 뺀다."""
+    player = Path(art) / 'player'
+    for folder in sorted((player / 'costumes').glob('[0-9][0-9][0-9]-*')):
+        out = Path('dev/img/shop/costumes') / folder.name
+        for pose in ('front', 'front-right'):
+            with Image.open(folder / 'overlay' / f'{pose}.png') as source:
+                layer = source.convert('RGBA')
+            if layer.size != (256, 256) or not layer.getbbox() or not is_2x(layer):
+                sys.exit(f'{folder}/{pose} 레이어는 256×256px 2배 픽셀 그림이어야 해요')
+            with Image.open(player / 'standing' / f'{pose}.png') as body, \
+                 Image.open(folder / 'on-player' / f'{pose}.png') as reference:
+                worn = Image.alpha_composite(body.convert('RGBA'), layer)
+                if worn.size != reference.size or worn.tobytes() != reference.convert('RGBA').tobytes():
+                    sys.exit(f'{folder}/{pose} 레이어를 합친 모습이 착용본과 달라요')
+            if not check_only:
+                sprite = half(layer)
+                save(sprite, out / f'{pose}.webp', exact=True)
+                if pose == 'front':
+                    save(sprite.crop(sprite.getbbox()), out / 'icon.webp', exact=True)
+
 
 def prepare_keeper_hud(art, check_only):
     """여관 주인 정보 패널. 원본이 이미 화면 1배 크기(도트 2×2px)라 크기를 그대로 두고 무손실 WebP로 저장한다.
@@ -1166,6 +1189,9 @@ def main():
         return
     if '--dev-shop-ui' in sys.argv:
         prepare_shop_ui(art, check_only)
+        return
+    if '--dev-costumes' in sys.argv:
+        prepare_costumes(art, check_only)
         return
     if '--dev-keeper-hud' in sys.argv:
         prepare_keeper_hud(art, check_only)

@@ -66,6 +66,7 @@ const game = new Function('Math', logic + `
   assert.equal(s.costume.pieces,5);
   assert.equal(game.drawCostumes(s,5),null);
   const first=draws[0].item;
+  assert.deepEqual([first.id,first.number,first.name,first.grade,first.slot],['costume-001',1,'흰 티','일반','top']);
   assert.equal(game.applyCostume(s,{hat:first.id}),false);
   assert.equal(game.applyCostume(s,{[first.slot]:first.id}),true);
   assert.equal(game.applyCostume(s,{hat:'not-owned'}),false);

@@ -13,9 +13,9 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
 <!-- The first screen uses these three fonts; start them with the page instead of after the styles. -->
-<link rel="preload" href="fonts/Paperlogy-4Regular.woff2?h=71040a72" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="fonts/Paperlogy-5Medium.woff2?h=d0a3ca1d" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="fonts/heading.woff2?h=2379f513" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/Paperlogy-4Regular.woff2?h=ba3ba030" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/Paperlogy-5Medium.woff2?h=a93f88a8" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/heading.woff2?h=a7189f6b" as="font" type="font/woff2" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Jua&display=swap" rel="stylesheet">
@@ -111,11 +111,11 @@ textarea{
 #world .grass{background-position:0 0}
 #world .grass.gust{animation:gust 2.4s steps(24,jump-none) 1}
 @keyframes gust{from{background-position-y:0}to{background-position-y:var(--gend)}}
-@font-face{font-family:SignHeading;src:url(fonts/heading.woff2?h=2379f513) format('woff2');font-display:swap}
-@font-face{font-family:SignCountdown;src:url(fonts/countdown.woff2?h=f73b9f09) format('woff2');font-display:swap}
-@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-3Light.woff2?h=2ea31a1f) format('woff2');font-weight:300;font-display:swap}
-@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-4Regular.woff2?h=71040a72) format('woff2');font-weight:400;font-display:swap}
-@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-5Medium.woff2?h=d0a3ca1d) format('woff2');font-weight:500;font-display:swap}
+@font-face{font-family:SignHeading;src:url(fonts/heading.woff2?h=a7189f6b) format('woff2');font-display:swap}
+@font-face{font-family:SignCountdown;src:url(fonts/countdown.woff2?h=17a2f2b1) format('woff2');font-display:swap}
+@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-3Light.woff2?h=fdab8505) format('woff2');font-weight:300;font-display:swap}
+@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-4Regular.woff2?h=ba3ba030) format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-5Medium.woff2?h=a93f88a8) format('woff2');font-weight:500;font-display:swap}
 .build-sign{
   position:absolute;left:618px;top:607px;transform:translate(-50%,-100%);width:9.5em;aspect-ratio:264/167;
   background:url(img/build-sign.webp?h=6266943f) center/contain no-repeat;image-rendering:pixelated;pointer-events:none;
@@ -1223,6 +1223,8 @@ body.page #view.reading{
 .costume-trade{justify-content:center;flex-wrap:wrap;font-size:15px}
 .costume-trade b{margin:0 6px;color:#ffcb77}
 #keeper-hud .kh-portrait.dressed img{top:1px;left:-12px;width:80px;height:80px}
+#keeper-hud .kh-portrait.with-top img{top:-7px;left:-11px;width:78px;height:78px}
+#keeper-hud .kh-portrait.with-top.dressed img{top:0;left:-7px;width:70px;height:70px}
 .keeper-closet{margin-top:12px;gap:8px}
 .keeper-closet::before{content:'';width:28px;height:28px;background:url(img/shop/icon-costume.webp?h=a25e4212) center/contain no-repeat}
 .keeper-figure.keeper-sunset,.kh-portrait.keeper-sunset{
@@ -3186,12 +3188,15 @@ const COSTUME_GRADES=[
   {grade:'고급',rate:90,pieces:5},{grade:'영웅',rate:30,pieces:8},{grade:'유니크',rate:10,pieces:12},
   {grade:'레전드',rate:3,pieces:20}
 ];
-// 개발판 시험 목록. 정식 디자인·수량·등급 내 가중치·능력은 미정이다. 저장에는 고정 ID만 쓴다.
+// 정식 의상만 번호를 매긴다. 기존 시험 의상도 저장에는 고정 ID를 쓴다.
 const COSTUMES=[
-  {id:'demo-maple',featured:2,slot:'top',name:'단풍 재킷',grade:'일반',art:'coat',color:'#d95739'},
+  {id:'costume-001',number:1,featured:1,slot:'top',name:'흰 티',grade:'일반',art:'tee',
+    icon:'img/shop/costumes/001-white-tee/icon.webp?h=337f0e2a',
+    overlay:{front:'img/shop/costumes/001-white-tee/front.webp?h=3a6272b5','front-right':'img/shop/costumes/001-white-tee/front-right.webp?h=ca5e9b15'}},
+  {id:'demo-maple',slot:'top',name:'단풍 재킷',grade:'일반',art:'coat',color:'#d95739'},
   {id:'demo-chestnut',slot:'bottom',name:'밤색 바지',grade:'일반',art:'pants',color:'#995039'},
   {id:'demo-trail',slot:'shoes',name:'산길 장화',grade:'일반',art:'boots',color:'#b07542'},
-  {id:'demo-forest',featured:1,slot:'hat',name:'숲빛 베레모',grade:'희귀',art:'beret',color:'#448f68'},
+  {id:'demo-forest',featured:2,slot:'hat',name:'숲빛 베레모',grade:'희귀',art:'beret',color:'#448f68'},
   {id:'demo-gloves',slot:'gloves',name:'꿀빛 장갑',grade:'희귀',art:'mittens',color:'#efa544'},
   {id:'demo-round',slot:'face',name:'동글 안경',grade:'희귀',art:'glasses',color:'#76d6cf'},
   {id:'demo-star',featured:3,slot:'hand',name:'별빛 등불',grade:'레어',art:'lantern',color:'#ee893e'},
@@ -3237,7 +3242,7 @@ function rollCostume(rand){
   let roll=Math.floor(rand()*1000);
   for(const rule of COSTUME_GRADES){
     if(roll<rule.rate){
-      // 같은 등급의 시험 의상은 임시로 균등 추첨한다.
+      // 같은 등급의 의상은 임시로 균등 추첨한다.
       const pool=COSTUME_POOLS.get(rule.grade);
       return pool[Math.floor(rand()*pool.length)];
     }
@@ -6556,7 +6561,7 @@ const WORLD={"phases":{"dawn":{"bg":"img/sky/dawn/bg.webp?h=bd87ecd8","top":"#10
 // ===== ASSET HASH START =====
 // tools/prep-assets.py 가 만든 값. 손으로 고치지 말고 도구를 다시 돌린다.
 const ASSET_HASH={"img/items/bat-wing.webp":"ee4920fd","img/items/bone.webp":"229e396b","img/items/borders/border-hero.webp":"3420e809","img/items/borders/border-high.webp":"4a7086e0","img/items/borders/border-legend.webp":"a8837052","img/items/borders/border-legendary.webp":"ea04d188","img/items/borders/border-rare.webp":"b83136f1","img/items/borders/border-uncommon.webp":"2fc9b550","img/items/borders/border-unique.webp":"4ed4fb85","img/items/broken-arrow.webp":"c4513f2e","img/items/gravel.webp":"be6cafaa","img/items/leaf.webp":"2dc55012","img/items/leather.webp":"83e3d5c2","img/items/pebble.webp":"bb421cfb","img/items/rope.webp":"d5efab0c","img/items/slime-jelly.webp":"b143caac","img/items/spider-silk.webp":"05276df5","img/items/twig.webp":"90b243ce","img/items/wild-mushroom.webp":"adb7aefd","img/items/wolf-tooth.webp":"ab453918","img/items/worn-glove.webp":"1db7593b","img/guestbook/catalog/anonymous-guest.webp":"5697e2fe","img/guestbook/catalog/bag.webp":"5ce37547","img/guestbook/catalog/chest.webp":"82af622d","img/guestbook/catalog/mushroom-soup.webp":"9d455d96","img/guestbook/catalog/oakleaf-potion.webp":"5baa3213","img/guestbook/catalog/wooden-cookbook.webp":"bd7a9b3b","img/tutorial/bag-items.webp":"c3bcd972","img/tutorial/bathing.webp":"cdc91759","img/tutorial/guest-cards.webp":"0db8839f","img/tutorial/item-sale.webp":"d454b4b7","img/tutorial/merchant-level.webp":"3f2b55f7","img/tutorial/merchant-loot.webp":"37206ff0","img/tutorial/merchant-shelf.webp":"fdba49d0","img/tutorial/merchant-visit.webp":"119f0df1","img/tutorial/return-gift.webp":"7e9337f1","img/tutorial/spring-hours.webp":"d473d2b6","img/tutorial/walking.webp":"78d61a86","img/restaurant/order-tickets/chill.webp":"48a30df4","img/restaurant/order-tickets/coin.webp":"ba502254","img/restaurant/order-tickets/cookbook.webp":"cf108762","img/restaurant/order-tickets/crate.webp":"3e7a6121","img/restaurant/order-tickets/flip.webp":"afcb85ec","img/restaurant/order-tickets/frame.webp":"18f30c34","img/restaurant/order-tickets/header.webp":"9d32e7ee","img/restaurant/order-tickets/lock.webp":"1ac7faff","img/restaurant/order-tickets/mushroom-pudding.webp":"8dca65e5","img/restaurant/order-tickets/panel-wood.webp":"67f85474","img/restaurant/order-tickets/restaurant-lv1.webp":"def92d42","img/restaurant/order-tickets/restaurant-lv2-preview.webp":"98a3a91c","img/restaurant/order-tickets/shelf-frame.webp":"815c8ce7","img/restaurant/order-tickets/shelf-plate.webp":"b5f3e466","img/restaurant/order-tickets/shelf-wood.webp":"819897cb","img/restaurant/order-tickets/slime-pudding.webp":"bc7a50eb","img/restaurant/order-tickets/stir.webp":"98c30fe7","img/restaurant/order-tickets/upgrade.webp":"297a80b2","audio/inn-theme-2.mp3":"de4b79db","audio/inn-theme-3.mp3":"cd58d405","audio/inn-theme-4.mp3":"67d60e5f","audio/inn-theme-5.mp3":"94db9525","audio/inn-theme.mp3":"4001084b"};
-const BUILD='de6fe54c0127';
+const BUILD='37d8d5c8b973';
 // ===== ASSET HASH END =====
 // Every picture and font address carries a fingerprint of the file, so a changed file is fetched
 // at once and an unchanged one stays cached. Addresses written in this file are stamped by the tool;
@@ -8896,27 +8901,55 @@ function stampPart(ctx,item,x,y,scale){
 }
 const costumeIcons=new Map();
 function costumeIcon(item){
-  if(!costumeIcons.has(item.id)){
+  if(!item.icon&&!costumeIcons.has(item.id)){
     const tile=document.createElement('canvas'),rows=COSTUME_PIXELS[item.art];
     tile.width=tile.height=64;
     stampPart(tile.getContext('2d'),item,32,32,Math.floor(60/Math.max(rows.length,rows[0].length)));
     costumeIcons.set(item.id,tile.toDataURL());
   }
-  return '<img class="costume-icon" src="'+costumeIcons.get(item.id)+'" alt="" draggable="false">';
+  return '<img class="costume-icon" src="'+(item.icon||costumeIcons.get(item.id))+'" alt="" draggable="false">';
 }
+// 숲길 청소는 옆모습이다. 정지 그림의 옷감 색으로 어깨부터 소매 끝까지만 덮고
+// 팔꿈치와 손은 원래 동작을 따라 드러낸다. 점은 옷을 입히지 않는 칸이다.
+const TEE_COLORS={w:[250,248,243],x:[243,241,235],s:[230,228,223],d:[211,208,202]};
+const TEE_MOTION={
+  walk:[
+    '...........ssssss....ss','.........swwwwxxxssssxxs','........swwwwwxxxxxxxxxxs',
+    '.......swwwwwxxxxxxxxxxxs','......swwwwwxxxxxxxxxxxxs','.....swwwwwxxxxxxsxxxxxxs',
+    '....swwwwwxxxxxxssxxxxxs','....swwwwxxxxxxxddssxxs','...swwwswwxxxxxxxsdddd',
+    '...swwsswwxxxxxxxxxss','..sxxxdswwxxxxxxxxxxs','..sxxxd.swwxxxxxxxxs',
+    '..xxxxd.sxwwxxxxxxs','.sxxxxd..sxwxxxxxs','.sxxxxsd..sxxxxxs',
+    '.sxxxxsd...sxxss','.sxxxsd.....sdd','..sxxsd','..sxxsd','..sxxsd','..sxxsd','..sddd'
+  ],
+  sweep:[
+    '......sssss.....','.....swwxxxsssss','....swwwwxxxxxxxs',
+    '...swwwwxxxxxxxxxs','..swwwxxxxxxsxxxxs','..swwxxxxxxxsxxxxs',
+    '..swwxswwxxxdsxxs','..swxswwwxxxdsxs','..sxxswwwxxxxds',
+    '..sxxswwxxxxxsd','..sxxswwxxxxxs','..sxxdswxxxxxs',
+    '..sxxdsxxxxxxs','..sxxddssxxxxs','..sxxd..ssddd',
+    '...sxxd','...sxxd','...sxxd','...sxxd','....sxd','....sdd'
+  ]
+};
 // 128칸짜리 기본 몸에서 옷만 입힌다. 명암과 실제 다리 모양, 빗자루는 원본 프레임을 따른다.
-function dressBody(ctx,parts,pose,offset){
+function dressBody(ctx,parts,pose,offset,frameIndex){
   if(!parts.top&&!parts.bottom&&!parts.shoes&&!parts.gloves)return;
   const rect=ctx.getImageData(32,76,64,48),pixels=rect.data;
   const colors={};
   for(const key of ['top','bottom','shoes','gloves']){
-    if(parts[key])colors[key]=parts[key].color.slice(1).match(/../g).map(v=>parseInt(v,16));
+    if(parts[key]?.color)colors[key]=parts[key].color.slice(1).match(/../g).map(v=>parseInt(v,16));
   }
   const side=pose==='walk'||pose==='sweep',front=pose==='front';
+  const sleeve=parts.top?.art==='tee'&&TEE_MOTION[pose];
+  const left=pose==='walk'?45:[53,53,53,53,54,55,55,54,54,55,55,56][frameIndex];
+  const shoulder=(pose==='walk'?75:77)+offset;
   for(let i=0;i<pixels.length;i+=4){
-    if(pixels[i+3]<96||Math.abs(pixels[i]-pixels[i+1])>16||pixels[i]<38)continue;
+    if(pixels[i+3]<96||Math.abs(pixels[i]-pixels[i+1])>16)continue;
     const x=32+i/4%64,y=76+Math.floor(i/256);
-    if(y<80+offset)continue;
+    if(sleeve){
+      const cloth=TEE_COLORS[sleeve[y-shoulder]?.[x-left]];
+      if(cloth){pixels.set(cloth,i);continue;}
+    }
+    if(pixels[i]<38||y<80+offset)continue;
     const glove=side?(y>=87+offset&&y<96+offset&&x>=64&&x<81):
       (y>=94&&y<104&&(x<53||x>=(front?75:76)));
     const slot=glove?'gloves':y>=110?'shoes':y>=100+offset?'bottom':'top';
@@ -8932,7 +8965,7 @@ function dressBody(ctx,parts,pose,offset){
 }
 // 서 있는 2방향과 걷기·쓸기 각 12장 모두 같은 옷장 데이터를 쓴다.
 // 장식은 기본 몸의 머리·손 위치를 따라가고 프로필 전용 소품은 놀이에 나타나지 않는다.
-function keeperSheet(source,pose,equipped){
+function keeperSheet(source,pose,equipped,topLayer){
   const parts=Object.fromEntries(Object.entries(equipped).map(([slot,id])=>[slot,COSTUME_BY_ID.get(id)]));
   const walk=pose==='walk',sweep=pose==='sweep',side=walk||sweep,front=pose==='front';
   const sheet=document.createElement('canvas'),frame=document.createElement('canvas');
@@ -8944,7 +8977,8 @@ function keeperSheet(source,pose,equipped){
     const place=(slot,cx,cy,scale)=>{if(parts[slot])stampPart(ctx,parts[slot],cx,cy,scale);};
     ctx.clearRect(0,0,128,128);
     ctx.drawImage(source,i*128,0,128,128,0,0,128,128);
-    dressBody(ctx,parts,pose,dy);
+    dressBody(ctx,parts,pose,dy,i);
+    if(topLayer)ctx.drawImage(topLayer,0,0);
     ctx.globalCompositeOperation='destination-over';
     place('back',side?48:front?64:59,87+dy,5);
     ctx.globalCompositeOperation='source-over';
@@ -8964,25 +8998,33 @@ function keeperSheet(source,pose,equipped){
   return sheet;
 }
 const keeperSources=new Map();
+function keeperSource(path){
+  if(!keeperSources.has(path)){
+    keeperSources.set(path,new Promise(resolve=>{
+      const source=new Image();
+      source.onload=()=>resolve(source);
+      source.onerror=()=>{keeperSources.delete(path);resolve(null);};
+      source.src=path;
+    }));
+  }
+  return keeperSources.get(path);
+}
 function showKeeperLook(host,pose,outfit){
   const image=host.querySelector('img'),key=JSON.stringify(outfit);
   if(image.dataset.look===key)return;
   image.dataset.look=key;
   host.classList.toggle('dressed',Boolean(outfit.hat));
+  host.classList.toggle('with-top',Boolean(outfit.top));
   host.classList.toggle('keeper-sunset',Boolean(outfit.sky));
   host.classList.toggle('keeper-grass',Boolean(outfit.floor));
   const path=pose==='front'?'img/keeper/stand-front.webp?h=0e2a7401':'img/keeper/stand-front-right.webp?h=e32e81ea';
   if(!Object.keys(outfit).length){image.src=path;return;}
-  if(!keeperSources.has(pose)){
-    const base=new Image();
-    base.src=path;
-    keeperSources.set(pose,base);
-  }
-  const base=keeperSources.get(pose);
-  const paint=()=>{
-    if(image.isConnected&&image.dataset.look===key)image.src=keeperSheet(base,pose,outfit).toDataURL();
-  };
-  if(base.naturalWidth)paint();else base.addEventListener('load',paint,{once:true});
+  const overlay=COSTUME_BY_ID.get(outfit.top)?.overlay?.[pose];
+  Promise.all([keeperSource(path),overlay&&keeperSource(overlay)]).then(([base,topLayer])=>{
+    if(!image.isConnected||image.dataset.look!==key)return;
+    image.src=base?keeperSheet(base,pose,outfit,topLayer).toDataURL():path;
+    if(!base||(overlay&&!topLayer))delete image.dataset.look;
+  });
 }
 
 // 여관 6레벨 상점
@@ -9024,7 +9066,7 @@ function shopCostumeView(){
   }
   return '<section class="shop2-gacha" data-id="costume" aria-labelledby="shop2-head"><div class="shop2-gacha-info">'
     +'<h2 id="shop2-head">여관 주인 코스튬 뽑기 <button type="button" class="shop2-rate" data-act="costume-rates" aria-label="뽑기 확률 보기">?</button></h2>'
-    +'<p>부위별 시험 의상 · 1회에 한 개</p>'
+    +'<p>부위별 의상 · 1회에 한 개</p>'
     +'<div class="costume-samples"><h3>나올 수 있는 의상</h3><button data-act="costume-preview">전체 보기 ›</button></div>'
     +'<ul class="shop2-pool">'+slots+'</ul></div><div class="shop2-hero" aria-hidden="true"></div>'
     +'<div class="costume-wallet"><span>'+COSTUME_ORB+'코스튬 뽑기권 <b>'+tickets.toLocaleString('ko-KR')+'장</b></span>'
@@ -9054,7 +9096,7 @@ function costumeDialog(title,html,mode){
 function showCostumeRates(){
   const rows=COSTUME_GRADES.map(r=>'<tr><th scope="row">'+itemText(r.grade,r.grade)+'</th><td>'+r.rate/10+'%</td><td>'+r.pieces+'개</td></tr>').join('');
   costumeDialog('코스튬 뽑기 확률','<div class="costume-paper"><table><thead><tr><th>등급</th><th>1회 확률</th><th>중복 시 마법의 조각</th></tr></thead><tbody>'
-    +rows+'</tbody></table><p>5+1회도 한 개씩 같은 확률로 뽑아요.<br>같은 등급의 시험 의상은 모두 확률이 같아요.</p></div>','costume-rates');
+    +rows+'</tbody></table><p>5+1회도 한 개씩 같은 확률로 뽑아요.<br>같은 등급의 의상은 모두 확률이 같아요.</p></div>','costume-rates');
 }
 function showCostumeResults(cost){
   if(tab!=='shop'||shopTab!=='costume'||!$('#layer').hidden||!activeWriter())return;
@@ -9120,7 +9162,8 @@ function refreshWardrobe(rebuild=false){
   const item=COSTUME_BY_ID.get(selected);
   const trial=Object.values(look).some(id=>!player.owned.includes(id));
   const changed=Object.keys(COSTUME_SLOTS).some(slot=>look[slot]!==player.equipped[slot]);
-  panel.querySelector('.wardrobe-label').innerHTML=(item?'<strong>'+itemText(item.name,item.grade)+'</strong><small>'+itemText(item.grade,item.grade)+' · '+COSTUME_SLOTS[item.slot]+'</small>':
+  const number=item?.number?String(item.number).padStart(3,'0')+' · ':'';
+  panel.querySelector('.wardrobe-label').innerHTML=(item?'<strong>'+number+itemText(item.name,item.grade)+'</strong><small>'+itemText(item.grade,item.grade)+' · '+COSTUME_SLOTS[item.slot]+'</small>':
     '<strong>'+(Object.keys(look).length?'여관 주인':'기본 모습')+'</strong>')+'<small>'+(trial?'미보유 의상 미리보기':changed?'미리보기':'현재 모습')+'</small>';
   panel.querySelector('[data-act="wardrobe-apply"]').disabled=trial||!changed;
   showKeeperLook(panel.querySelector('.keeper-figure'),'front-right',look);

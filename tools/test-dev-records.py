@@ -231,7 +231,10 @@ def check_costume(browser, url):
 
     page.locator('#tabs [data-tab="shop"]').click()
     expect(page.locator('.costume-wallet')).to_contain_text('5장')
-    click('costume-preview')
+    page.locator('[data-act="costume-preview"][data-id="costume-001"]').click()
+    expect(page.locator('.wardrobe-label')).to_contain_text('001 · 흰 티')
+    expect(page.locator('.wardrobe-label')).to_contain_text('일반 · 상의')
+    expect(page.locator('.wardrobe-preview img')).to_have_attribute('src', re.compile('^data:image/'))
     expect(page.locator('[data-act="wardrobe-apply"]')).to_be_disabled()
     click('close')
     # Six copies of the same unique hat. Only the first one goes into the closet.
@@ -251,6 +254,19 @@ def check_costume(browser, url):
     click('costume-confirm')
     equipped = wardrobe()
     assert equipped == dict(tickets=1, pieces=50, owned=['demo-crown'], equipped={'hat': 'demo-crown'})
+    # Use the exchanged ticket for the white tee and wear it with the existing hat.
+    page.locator('[data-act="shop-tab"][data-id="costume"]').click()
+    page.locator('[data-act="costume-draw"][data-i="1"]').evaluate("""button=>{
+        const original=Math.random;
+        try{Math.random=()=>0;button.click();}finally{Math.random=original;}
+    }""")
+    expect(page.locator('.costume-prizes li strong')).to_have_text('흰 티')
+    click('wardrobe')
+    page.locator('[data-act="wardrobe-pick"][data-id="costume-001"]').click()
+    click('wardrobe-apply')
+    equipped = wardrobe()
+    assert equipped == dict(tickets=0, pieces=50, owned=['demo-crown','costume-001'],
+                            equipped={'hat': 'demo-crown', 'top': 'costume-001'})
     page.reload()
     expect(page.locator('#loading')).to_be_hidden()
     expect(page.locator('.kh-portrait img')).to_have_attribute('src', re.compile('^data:image/'))
