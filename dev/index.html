@@ -13,9 +13,9 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
 <!-- The first screen uses these three fonts; start them with the page instead of after the styles. -->
-<link rel="preload" href="fonts/Paperlogy-4Regular.woff2?h=54a4d0e0" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="fonts/Paperlogy-5Medium.woff2?h=9f3bf476" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="fonts/heading.woff2?h=4e66a24d" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/Paperlogy-4Regular.woff2?h=7d46a186" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/Paperlogy-5Medium.woff2?h=56c4c64c" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/heading.woff2?h=caa7076b" as="font" type="font/woff2" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Jua&display=swap" rel="stylesheet">
@@ -111,11 +111,11 @@ textarea{
 #world .grass{background-position:0 0}
 #world .grass.gust{animation:gust 2.4s steps(24,jump-none) 1}
 @keyframes gust{from{background-position-y:0}to{background-position-y:var(--gend)}}
-@font-face{font-family:SignHeading;src:url(fonts/heading.woff2?h=4e66a24d) format('woff2');font-display:swap}
-@font-face{font-family:SignCountdown;src:url(fonts/countdown.woff2?h=1a1a2f60) format('woff2');font-display:swap}
-@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-3Light.woff2?h=0dfc145e) format('woff2');font-weight:300;font-display:swap}
-@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-4Regular.woff2?h=54a4d0e0) format('woff2');font-weight:400;font-display:swap}
-@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-5Medium.woff2?h=9f3bf476) format('woff2');font-weight:500;font-display:swap}
+@font-face{font-family:SignHeading;src:url(fonts/heading.woff2?h=caa7076b) format('woff2');font-display:swap}
+@font-face{font-family:SignCountdown;src:url(fonts/countdown.woff2?h=63e6ea01) format('woff2');font-display:swap}
+@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-3Light.woff2?h=e360728a) format('woff2');font-weight:300;font-display:swap}
+@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-4Regular.woff2?h=7d46a186) format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-5Medium.woff2?h=56c4c64c) format('woff2');font-weight:500;font-display:swap}
 .build-sign{
   position:absolute;left:618px;top:607px;transform:translate(-50%,-100%);width:9.5em;aspect-ratio:264/167;
   background:url(img/build-sign.webp?h=6266943f) center/contain no-repeat;image-rendering:pixelated;pointer-events:none;
@@ -1153,10 +1153,8 @@ body.page #view.reading{
 /* 상점 그림(art/ui/shop/ → img/shop/, --dev-shop-ui). 글자는 게임 글꼴로 쓰고 그림은 틀·장식·아이콘에만 쓴다. */
 .shop2{--menu-w:clamp(172px,19vw,220px);padding-bottom:4px;gap:6px}
 .shop2-rate{position:relative}.shop2-rate::after{content:'';position:absolute;inset:-9px}
-.shop2-top{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)}
-.shop2-top h1{grid-column:2;width:clamp(180px,23vw,250px);aspect-ratio:602/144;background:url(img/shop/banner.webp?h=213fdb8c) left center/contain no-repeat;font-size:0;text-shadow:none}
+.shop2-top h1{width:clamp(180px,23vw,250px);aspect-ratio:602/144;background:url(img/shop/banner.webp?h=d9ac4cde) left center/contain no-repeat;font-size:0;text-shadow:none}
 .shop2-top h1 img{display:none}
-.shop2-wallet{grid-column:3;justify-self:end}
 .shop2-body{grid-template-columns:var(--menu-w) minmax(0,1fr)}
 .shop2-tabs button{display:flex;align-items:center;gap:8px;min-height:46px;padding:0 2px;border:11px solid transparent;border-width:11px;border-radius:0;
   border-image:url(img/shop/menu-button.webp?h=dd5e23ef) 20 fill stretch;background:none;box-shadow:none;line-height:1.15}
@@ -1200,7 +1198,7 @@ body.page #view.reading{
 .shop2-gacha[data-id="costume"] .shop2-hero{border:0;background:url(img/shop/costume-orb.webp?h=a47299e1) center/contain no-repeat}
 .shop2-gacha[data-id="costume"] .shop2-hero>*,.shop2-gacha[data-id="costume"] .shop2-mark-box>*{display:none}
 .shop2-gacha[data-id="costume"] .shop2-mark-box{background-image:url(img/shop/costume-orb.webp?h=a47299e1),var(--floor);background-position:center;background-repeat:no-repeat;background-size:auto 84%,100% 100%}
-@media(max-width:640px){.shop2-top{grid-template-columns:minmax(0,1fr)}.shop2-top h1{grid-column:1;justify-self:center}.shop2-wallet{grid-column:1;justify-self:center}.shop2-body{grid-template-columns:minmax(0,1fr)}.shop2-tabs button{justify-content:center;gap:4px;padding:0;border-width:9px;white-space:nowrap;font-size:13px}.shop2-tabs button::before{width:18px;height:18px}.shop2-ticket-art{aspect-ratio:1;justify-self:center;width:min(100%,120px)}}
+@media(max-width:640px){.shop2-body{grid-template-columns:minmax(0,1fr)}.shop2-tabs button{justify-content:center;gap:4px;padding:0;border-width:9px;white-space:nowrap;font-size:13px}.shop2-tabs button::before{width:18px;height:18px}.shop2-ticket-art{aspect-ratio:1;justify-self:center;width:min(100%,120px)}}
 @media(max-width:560px){.shop2-tabs button::before{display:none}}
 /* DEV_ONLY_END */
 .guestbook{
@@ -1826,28 +1824,15 @@ body.page #view.reading{
 .sw-passer.left{transform:scaleX(-1)}
 @keyframes sw-walk{to{background-position-x:133.333%}}
 @media (prefers-reduced-motion:reduce){.adv-walker,.sw-passer{animation:none}.adv-walker.sweeping{background-position-x:100%}}
-/* 카드 짝 맞추기(임시 그림): 나무 탁자 위 3:4 카드. 뒤집기는 3D 회전. */
-.adv-field.cards{display:grid;place-items:center;background:#4b3829 url(img/guestbook/oak.webp?h=045d6f17) center/360px}
-.cd-grid{display:grid;justify-content:center;align-content:center}
-.adv-field.cards.paused .cd-grid{visibility:hidden}
-.cd-card{position:relative;width:var(--cw);height:calc(var(--cw)*1.5);padding:0;border:0;background:none;box-shadow:none;border-radius:0;perspective:600px;cursor:pointer;touch-action:none}
-.cd-in{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .28s ease-out}
-.cd-card.up .cd-in{transform:rotateY(180deg)}
-.cd-back,.cd-face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:calc(var(--cw)*.05);box-shadow:0 3px 4px #0007}
-/* 카드 그림(art/ui/cards/): 뒷면은 침대 무늬, 앞면은 빈 종이 틀 안에 손님·아이템 그림 */
-.cd-back{background:url(img/minigames/cards/card-back.webp?h=8ac97e4b) center/100% 100% no-repeat}
-.cd-face{transform:rotateY(180deg);background:url(img/minigames/cards/card-front.webp?h=046bacde) center/100% 100% no-repeat}
-.cd-pic{position:absolute;inset:10% 11%;display:grid;place-items:center;overflow:hidden}
-.cd-pic img{width:80%;height:auto;image-rendering:pixelated;pointer-events:none;filter:drop-shadow(0 2px 1px #0004)}
-.cd-face.guest .cd-pic img{width:100%}
-.cd-card.done{pointer-events:none}
-.cd-card.done .cd-face{box-shadow:0 0 0 2px #ffe08a,0 0 12px #ffd05acc}
-.cd-card.wrong .cd-face{box-shadow:0 0 0 2px #ff7a6a,0 0 10px #ff5a4acc}
+/* 카드 짝 맞추기: 나무 탁자 위에 Phaser 캔버스(.cd-stage)가 카드를 그린다(cardsStage). */
+.adv-field.cards{background:#4b3829 url(img/guestbook/oak.webp?h=045d6f17) center/360px}
+.cd-stage{position:absolute;inset:0;touch-action:none}
+.cd-stage canvas{display:block;touch-action:none}
+.adv-field.cards.paused .cd-stage{visibility:hidden}
 /* 짝 수 배너: 도토리·잎이 그려진 양피지(가운데만 늘어남)에 '짝 0 / 5'를 쓴다 */
 .adv-round.cd-goal{height:calc(var(--q)*26);padding:0 calc(var(--q)*2) 0 0;border-width:0 calc(var(--q)*26*87/104) 0 calc(var(--q)*26*172/104);
   border-image:url(img/minigames/cards/pair-banner.webp?h=ac50d16e) 0 87 0 172 fill stretch;image-rendering:auto;justify-content:center;font-size:max(15px,calc(var(--q)*12))}
 .adv-round.cd-goal::before{content:none}
-@media (prefers-reduced-motion:reduce){.cd-in{transition:none}}
 /* 왼쪽 위 여관 주인 정보 패널(282×126, 도트 2px). 좌표는 art/ui/innkeeper-hud/layout.json을 따르고, 체력 줄(빨간 막대)을 경험치 위에 더해 패널을 늘렸다. */
 #keeper-hud{
   position:fixed;z-index:3;top:72px;left:max(8px,env(safe-area-inset-left));width:282px;height:126px;padding:0;
@@ -2805,7 +2790,7 @@ const EDITION='dev';
 const PUBLIC=EDITION==='public';
 // 공개판은 개업이 1.0이고 올릴 때마다 1.1, 1.2…로 오른다. 개발판은 공개판을 올릴 때마다 1.0으로 돌아가
 // 그 공개판과 같은 게임에서 다시 시작하고, 다음 공개판에는 개발판 1.0부터 마지막 버전까지의 내용이 들어간다.
-const PUBLIC_VERSION='1.4.3',DEV_VERSION='1.9';
+const PUBLIC_VERSION='1.4.3',DEV_VERSION='1.11';
 // 개업 이후의 저장만 공개판에서 이어 한다. 올리면 공개판 진행 기록이 한 번 모두 새로 시작된다.
 const SAVE_SEASON=1;
 const RES=['gold','food','wood','herb','ore'];
@@ -3076,6 +3061,8 @@ function recipeBookChoices(s,book){
 // 업데이트 뉴스는 최신 기사가 맨 위.
 /* DEV_ONLY_START */
 const DEV_NEWS=[
+  {v:'1.10',id:'dev-p1.4.3-v1.10',date:'2026.12.12',time:'14:16',sections:[
+    {title:'디자인 개선',notes:['상점 간판 안의 그림과 글씨를 가운데로 모았습니다.']}]},
   {v:'1.9',id:'dev-p1.4.3-v1.9',date:'2026.12.12',time:'01:38',sections:[
     {title:'디자인 개선',notes:['상점 간판을 가운데에 놓았습니다.','상점마다 진열 바닥 색이 다릅니다.']},
     {title:'버그 수정',notes:['모험 창의 다시하기·시작하기 글씨가 버튼 밖으로 나가던 문제를 고쳤습니다.']}]},
@@ -6091,7 +6078,7 @@ const WORLD={"phases":{"dawn":{"bg":"img/sky/dawn/bg.webp?h=bd87ecd8","top":"#10
 // ===== ASSET HASH START =====
 // tools/prep-assets.py 가 만든 값. 손으로 고치지 말고 도구를 다시 돌린다.
 const ASSET_HASH={"img/items/bat-wing.webp":"ee4920fd","img/items/bone.webp":"229e396b","img/items/borders/border-hero.webp":"3420e809","img/items/borders/border-high.webp":"4a7086e0","img/items/borders/border-legend.webp":"a8837052","img/items/borders/border-legendary.webp":"ea04d188","img/items/borders/border-rare.webp":"b83136f1","img/items/borders/border-uncommon.webp":"2fc9b550","img/items/borders/border-unique.webp":"4ed4fb85","img/items/broken-arrow.webp":"c4513f2e","img/items/gravel.webp":"be6cafaa","img/items/leaf.webp":"2dc55012","img/items/leather.webp":"83e3d5c2","img/items/pebble.webp":"bb421cfb","img/items/rope.webp":"d5efab0c","img/items/slime-jelly.webp":"b143caac","img/items/spider-silk.webp":"05276df5","img/items/twig.webp":"90b243ce","img/items/wild-mushroom.webp":"adb7aefd","img/items/wolf-tooth.webp":"ab453918","img/items/worn-glove.webp":"1db7593b","img/guestbook/catalog/anonymous-guest.webp":"5697e2fe","img/guestbook/catalog/bag.webp":"5ce37547","img/guestbook/catalog/chest.webp":"82af622d","img/guestbook/catalog/mushroom-soup.webp":"9d455d96","img/guestbook/catalog/oakleaf-potion.webp":"5baa3213","img/guestbook/catalog/wooden-cookbook.webp":"bd7a9b3b","img/tutorial/bag-items.webp":"c3bcd972","img/tutorial/bathing.webp":"cdc91759","img/tutorial/guest-cards.webp":"0db8839f","img/tutorial/item-sale.webp":"d454b4b7","img/tutorial/merchant-level.webp":"3f2b55f7","img/tutorial/merchant-loot.webp":"37206ff0","img/tutorial/merchant-shelf.webp":"fdba49d0","img/tutorial/merchant-visit.webp":"119f0df1","img/tutorial/return-gift.webp":"7e9337f1","img/tutorial/spring-hours.webp":"d473d2b6","img/tutorial/walking.webp":"78d61a86","img/restaurant/order-tickets/chill.webp":"48a30df4","img/restaurant/order-tickets/coin.webp":"ba502254","img/restaurant/order-tickets/cookbook.webp":"cf108762","img/restaurant/order-tickets/crate.webp":"3e7a6121","img/restaurant/order-tickets/flip.webp":"afcb85ec","img/restaurant/order-tickets/frame.webp":"18f30c34","img/restaurant/order-tickets/header.webp":"9d32e7ee","img/restaurant/order-tickets/lock.webp":"1ac7faff","img/restaurant/order-tickets/mushroom-pudding.webp":"8dca65e5","img/restaurant/order-tickets/panel-wood.webp":"67f85474","img/restaurant/order-tickets/restaurant-lv1.webp":"def92d42","img/restaurant/order-tickets/restaurant-lv2-preview.webp":"98a3a91c","img/restaurant/order-tickets/shelf-frame.webp":"815c8ce7","img/restaurant/order-tickets/shelf-plate.webp":"b5f3e466","img/restaurant/order-tickets/shelf-wood.webp":"819897cb","img/restaurant/order-tickets/slime-pudding.webp":"bc7a50eb","img/restaurant/order-tickets/stir.webp":"98c30fe7","img/restaurant/order-tickets/upgrade.webp":"297a80b2","audio/inn-theme-2.mp3":"de4b79db","audio/inn-theme-3.mp3":"cd58d405","audio/inn-theme-4.mp3":"67d60e5f","audio/inn-theme-5.mp3":"94db9525","audio/inn-theme.mp3":"4001084b"};
-const BUILD='5862afa2a560';
+const BUILD='6312e187582f';
 // ===== ASSET HASH END =====
 // Every picture and font address carries a fingerprint of the file, so a changed file is fetched
 // at once and an unchanged one stays cached. Addresses written in this file are stamped by the tool;
@@ -8861,6 +8848,7 @@ function openAdventure(){
 function showAdventureSelect(){
   const body=advBody();if(!body)return;
   body.innerHTML=advSelect();
+  if(typeof loadPhaser==='function')loadPhaser().catch(()=>{});// 개발판: 카드 놀이 엔진을 미리 받아 둔다
   $('#layer [data-adventure]').removeAttribute('data-adventure-playing');
   $('#layer .inn-close').hidden=false;
   (body.querySelector('.adv-go:not(:disabled)')||body.querySelector('.adv-grade[aria-checked="true"]')).focus({preventScroll:true});
@@ -9081,7 +9069,119 @@ function memoryCardFaces(){
   }
   return faces;
 }
+/* DEV_ONLY_START */
+// ===== 카드 짝 맞추기 Phaser 시험 =====
+// 시험 삼아 이 미니게임의 카드 판(그림 그리기·뒤집기·누르기)만 Phaser(웹 게임 엔진)로 옮겼다. 위쪽 띠·시간 막대·포기·설명서와 게임 규칙은 그대로 HTML·위 playCards가 맡는다.
+// 엔진은 dev/lib/phaser.min.js(3.90, 개발판 전용)이고, 카드 놀이를 처음 시작할 때 불러온다(모험 창을 열면 미리 받아 둔다).
+let phaserLoad=null;
+function loadPhaser(){
+  if(window.Phaser)return Promise.resolve();
+  return phaserLoad||(phaserLoad=new Promise((ok,no)=>{
+    const s=document.createElement('script');
+    s.src='lib/phaser.min.js?v=3.90.0';
+    s.onload=()=>ok();
+    s.onerror=()=>{phaserLoad=null;s.remove();no(new Error('phaser'));};
+    document.head.append(s);
+  }));
+}
+// 카드 판 하나. host 안에 캔버스를 만들고 deck(카드 그림들)을 놓는다. 처음에는 모두 앞면이다.
+// cb.pick(i): i번 카드를 눌렀다. 돌려주는 값: ready(그림을 다 받아 놓은 뒤 풀림), flip, flipAll, mark, resize, destroy.
+function cardsStage(host,deck,cols,rows,cb){
+  const dpr=Math.min(2,window.devicePixelRatio||1),calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+  const urls=[...new Set(deck.map(f=>f.src))],key=src=>'face'+urls.indexOf(src);
+  const size=()=>[Math.max(1,Math.round(host.clientWidth*dpr)),Math.max(1,Math.round(host.clientHeight*dpr))];
+  const cells=[];let scene=null,gone=false,resolveReady;
+  const ready=new Promise(r=>{resolveReady=r;});
+  const [w0,h0]=size();
+  // 캔버스는 화면 픽셀(dpr배)로 그리고 CSS 크기로 줄여 보여 선명하게 한다.
+  const game=new Phaser.Game({type:Phaser.AUTO,parent:host,width:w0,height:h0,transparent:true,banner:false,audio:{noAudio:true},
+    scale:{mode:Phaser.Scale.NONE,zoom:1/dpr},render:{antialias:true},loader:{imageLoadType:'HTMLImageElement'},
+    scene:{
+      preload(){
+        this.load.image('back',asset('img/minigames/cards/card-back.webp?h=8ac97e4b'));
+        this.load.image('front',asset('img/minigames/cards/card-front.webp?h=046bacde'));
+        urls.forEach(u=>this.load.image(key(u),u));
+      },
+      create(){
+        scene=this;
+        for(const u of urls)this.textures.get(key(u)).setFilter(Phaser.Textures.FilterMode.NEAREST);
+        deck.forEach((f,i)=>{
+          const shadow=this.add.graphics(),back=this.add.image(0,0,'back'),front=this.add.image(0,0,'front'),pic=this.add.image(0,0,key(f.src)),ring=this.add.graphics();
+          const box=this.add.container(0,0,[shadow,back,front,pic,ring]);
+          const hit=this.add.zone(0,0,10,10).setInteractive({useHandCursor:true});
+          hit.on('pointerdown',()=>{if(!gone)cb.pick(i);});
+          cells.push({f,box,shadow,back,front,pic,ring,hit,up:true,tween:null});
+          back.setVisible(false);
+        });
+        layout();
+        resolveReady();
+      }
+    }});
+  // 카드는 2:3. 판이 장면 안에 다 들어가는 가장 큰 크기로 놓는다(CSS 픽셀로 계산해 dpr을 곱한다).
+  function layout(){
+    if(gone||!scene)return;
+    const W=game.scale.width/dpr,H=game.scale.height/dpr;
+    const gap=Math.round(Math.max(6,Math.min(16,Math.min(W,H)*0.02))),pad=gap*1.5;
+    const cwCss=Math.max(30,Math.floor(Math.min((W-pad*2-gap*(cols-1))/cols,(H-pad*2-gap*(rows-1))/rows/1.5)));
+    const cw=cwCss*dpr,ch=cw*1.5,g=gap*dpr,x0=(game.scale.width-(cols*cw+(cols-1)*g))/2+cw/2,y0=(game.scale.height-(rows*ch+(rows-1)*g))/2+ch/2;
+    cells.forEach((c,i)=>{
+      const x=x0+(i%cols)*(cw+g),y=y0+Math.floor(i/cols)*(ch+g);
+      c.box.setPosition(x,y);c.hit.setPosition(x,y).setSize(cw,ch);c.hit.input.hitArea.setTo(0,0,cw,ch);
+      c.back.setDisplaySize(cw,ch);c.front.setDisplaySize(cw,ch);
+      const r=cw*0.05;
+      c.shadow.clear().fillStyle(0x000000,0.4).fillRoundedRect(-cw/2,-ch/2+3*dpr,cw,ch,r);
+      // 그림 칸은 카드 안쪽(위아래 10%, 좌우 11%). 손님은 칸 너비에 맞추고 아이템은 80%로 줄인다. 칸을 넘으면 칸에 맞춘다.
+      const tex=c.pic.texture.getSourceImage(),picW=cw*0.78,picH=ch*0.8;
+      let s=picW*(c.f.kind==='guest'?1:0.8)/tex.width;
+      if(tex.height*s>picH)s=picH/tex.height;
+      c.pic.setScale(s);
+      c.c={cw,ch,r};
+      paint(c);
+    });
+    // 시험 도구(tools/capture-cards-guide.py)가 카드를 찾아 누르도록 카드 이름과 중심(CSS 픽셀)을 적어 둔다.
+    host.dataset.cards=JSON.stringify(cells.map(c=>[c.f.id,Math.round(c.box.x/dpr),Math.round(c.box.y/dpr)]));
+  }
+  function paint(c){
+    const {cw,ch,r}=c.c;
+    c.ring.clear();
+    if(c.mark==='done'){c.ring.lineStyle(2*dpr,0xffe08a,1).strokeRoundedRect(-cw/2,-ch/2,cw,ch,r);c.ring.lineStyle(6*dpr,0xffd05a,0.35).strokeRoundedRect(-cw/2-3*dpr,-ch/2-3*dpr,cw+6*dpr,ch+6*dpr,r+3*dpr);}
+    else if(c.mark==='wrong'){c.ring.lineStyle(2*dpr,0xff7a6a,1).strokeRoundedRect(-cw/2,-ch/2,cw,ch,r);c.ring.lineStyle(6*dpr,0xff5a4a,0.35).strokeRoundedRect(-cw/2-3*dpr,-ch/2-3*dpr,cw+6*dpr,ch+6*dpr,r+3*dpr);}
+  }
+  function show(c){c.back.setVisible(!c.up);c.front.setVisible(c.up);c.pic.setVisible(c.up);}
+  // 뒤집기: 가로로 접었다가(앞뒤 그림 바꿈) 다시 펴는 두 번의 움직임.
+  function flip(i,up){
+    const c=cells[i];
+    if(gone||!scene||!c||c.up===up)return;
+    c.up=up;c.tween?.stop();
+    const t=calm?1:120;
+    c.tween=scene.tweens.add({targets:c.box,scaleX:0,duration:t,ease:'Sine.easeIn',onComplete:()=>{show(c);c.tween=scene.tweens.add({targets:c.box,scaleX:1,duration:t,ease:'Sine.easeOut'});}});
+  }
+  const api={
+    ready,
+    flip,
+    flipAll(up){cells.forEach((c,i)=>flip(i,up));},
+    // kind: 'done'(맞춤, 금빛) · 'wrong'(틀림, 붉은빛) · ''(지움)
+    mark(i,kind){
+      const c=cells[i];if(gone||!c)return;
+      c.mark=kind;paint(c);
+      if(kind==='done'&&!calm)scene.tweens.add({targets:c.box,scale:1.07,duration:110,yoyo:true,ease:'Sine.easeOut'});
+    },
+    resize(){
+      if(gone)return;
+      const [w,h]=size();
+      if(w!==game.scale.width||h!==game.scale.height){game.scale.resize(w,h);layout();}
+    },
+    destroy(){
+      if(gone)return;
+      gone=true;cells.forEach(c=>c.tween?.stop());
+      game.destroy(true);
+    }
+  };
+  return api;
+}
+/* DEV_ONLY_END */
 // 카드 짝 맞추기. 손님 얼굴을 짝의 절반까지 섞고 나머지는 아이템. 시간은 화면이 보일 때만 흐른다.
+// 카드 판은 위 cardsStage(Phaser)가 그리고, 이 함수는 규칙·시간·위쪽 띠를 맡는다.
 function playCards(run){
   const game=MINIGAMES.find(g=>g.id==='cards'),level=game.levels[run.grade];
   const maxLives=minigameLives(game,run.grade),pairs=level.cols*level.rows/2;
@@ -9093,28 +9193,18 @@ function playCards(run){
   const body=advBody();
   body.innerHTML='<div class="adv-play"><div class="adv-head"><div class="adv-hud"><span class="adv-round cd-goal" data-cd-goal></span><span class="adv-left" data-cd-msg></span><span class="adv-lives" data-cd-lives></span>'
     +'<button type="button" class="register-button adv-giveup adv-help" data-act="adv-help" aria-label="설명서">?</button><button type="button" class="register-button adv-giveup" data-act="adv-quit">포기</button></div>'
-    +'<div class="adv-timer" aria-hidden="true"><i></i></div></div><div class="adv-field cards"><div class="cd-grid" role="group" aria-label="카드">'
-    +deck.map((f,i)=>'<button type="button" class="cd-card up" data-i="'+i+'" aria-label="'+esc(f.name)+'"><span class="cd-in"><span class="cd-back"></span>'
-      +'<span class="cd-face '+f.kind+'"><span class="cd-pic"><img src="'+f.src+'" alt="" draggable="false" decoding="async"></span></span></span></button>').join('')
-    +'</div></div></div>';
-  const field=body.querySelector('.adv-field'),grid=field.querySelector('.cd-grid'),bar=body.querySelector('.adv-timer i'),timer=body.querySelector('.adv-timer');
-  const cards=[...grid.children],q=sel=>body.querySelector(sel);
-  let lives=maxLives,matched=0,phase='load',elapsed=0,raf=0,last=0,stopped=false,paused=false,first=null,busy=false;
+    +'<div class="adv-timer" aria-hidden="true"><i></i></div></div><div class="adv-field cards"><div class="cd-stage" role="img" aria-label="카드 판"></div></div></div>';
+  const field=body.querySelector('.adv-field'),host=field.querySelector('.cd-stage'),bar=body.querySelector('.adv-timer i'),timer=body.querySelector('.adv-timer');
+  const q=sel=>body.querySelector(sel);
+  const up=deck.map(()=>true);
+  let lives=maxLives,matched=0,phase='load',elapsed=0,raf=0,last=0,stopped=false,paused=false,first=-1,busy=false,stage=null,ro=null;
   function hud(){
     q('[data-cd-goal]').textContent='짝 '+matched+' / '+level.goal;
-    q('[data-cd-msg]').textContent=phase==='show'?'외워요! '+Math.ceil(level.showSec-elapsed/1000)+'초':phase==='play'?'같은 그림을 찾아요':'';
+    q('[data-cd-msg]').textContent=phase==='load'?'불러오는 중…':phase==='show'?'외워요! '+Math.ceil(level.showSec-elapsed/1000)+'초':phase==='play'?'같은 그림을 찾아요':'';
     const lv=q('[data-cd-lives]');
     lv.innerHTML='<span>기회</span>'+'<i class="on"></i>'.repeat(lives)+'<i></i>'.repeat(maxLives-lives);
     lv.setAttribute('aria-label','기회 '+lives+' / '+maxLives);
   }
-  // 카드는 2:3(카드 그림 비율). 판이 장면 안에 다 들어가는 가장 큰 크기로 놓는다.
-  function layout(){
-    const w=field.clientWidth,h=field.clientHeight;if(!w||!h)return;
-    const gap=Math.round(Math.max(6,Math.min(16,Math.min(w,h)*0.02))),pad=gap*1.5;
-    const cw=Math.floor(Math.min((w-pad*2-gap*(level.cols-1))/level.cols,(h-pad*2-gap*(level.rows-1))/level.rows/1.5));
-    grid.style.cssText='--cw:'+Math.max(30,cw)+'px;gap:'+gap+'px;grid-template-columns:repeat('+level.cols+',var(--cw))';
-  }
-  const ro=window.ResizeObserver?new ResizeObserver(layout):null;ro?.observe(field);layout();
   function mistake(){
     lives--;
     field.classList.remove('miss');void field.offsetWidth;field.classList.add('miss');
@@ -9123,32 +9213,30 @@ function playCards(run){
   }
   function end(ok){
     if(stopped)return;
-    stopped=true;cancelAnimationFrame(raf);ro?.disconnect();
+    stopped=true;cancelAnimationFrame(raf);
     phase='end';hud();
-    if(!ok)cards.forEach(c=>c.classList.add('up'));
+    if(!ok)stage?.flipAll(true);
     setTimeout(()=>finishAdventure(ok),ok?600:1200);
   }
-  grid.addEventListener('pointerdown',e=>{
-    const c=e.target.closest('.cd-card');
-    if(!c||paused||busy||phase!=='play'||c.classList.contains('up'))return;
-    e.preventDefault();
-    c.classList.add('up');
-    if(first===null){first=c;return;}
-    const a=first,b=c;first=null;
-    if(deck[a.dataset.i].id===deck[b.dataset.i].id){
-      a.classList.add('done');b.classList.add('done');
+  function pick(i){
+    if(stopped||paused||busy||phase!=='play'||up[i])return;
+    up[i]=true;stage.flip(i,true);
+    if(first<0){first=i;return;}
+    const a=first,b=i;first=-1;
+    if(deck[a].id===deck[b].id){
+      stage.mark(a,'done');stage.mark(b,'done');
       matched++;hud();
       if(matched>=level.goal)end(true);
       return;
     }
     busy=true;
-    a.classList.add('wrong');b.classList.add('wrong');
+    stage.mark(a,'wrong');stage.mark(b,'wrong');
     setTimeout(()=>{
       if(stopped)return;
-      a.classList.remove('up','wrong');b.classList.remove('up','wrong');busy=false;
+      up[a]=up[b]=false;stage.flip(a,false);stage.flip(b,false);stage.mark(a,'');stage.mark(b,'');busy=false;
       mistake();
     },750);
-  });
+  }
   function frame(now){
     if(stopped)return;
     if(paused||phase==='load'){last=now;raf=requestAnimationFrame(frame);return;}
@@ -9158,7 +9246,7 @@ function playCards(run){
       bar.style.setProperty('--t',Math.max(0,1-elapsed/(level.showSec*1000)).toFixed(3));
       hud();
       if(elapsed>=level.showSec*1000){
-        cards.forEach(c=>c.classList.remove('up'));
+        up.fill(false);stage.flipAll(false);
         phase='play';elapsed=0;hud();
       }
     }else if(phase==='play'){
@@ -9169,13 +9257,26 @@ function playCards(run){
     }
     raf=requestAnimationFrame(frame);
   }
+  // 엔진을 받지 못하면 이번 판을 없던 일로 하고(쓴 체력을 돌려줌) 등급 선택으로 돌아간다.
+  function giveUp(){
+    if(stopped)return;
+    stopped=true;cancelAnimationFrame(raf);
+    advRun=null;advGame=null;stage?.destroy();ro?.disconnect();
+    refundInterruptedAdventure(state);save(lastTick);updateDyn();
+    toast('카드 놀이를 불러오지 못했어요. 체력은 돌려드렸어요.');
+    if(advBody())showAdventureSelect();
+  }
   hud();bar.style.setProperty('--t',1);
-  // 그림을 다 받은 뒤 외우는 시간을 센다(최대 1.5초 기다림).
-  const ready=Promise.all([...grid.querySelectorAll('img')].map(im=>im.decode?im.decode().catch(()=>{}):Promise.resolve()));
-  Promise.race([ready,new Promise(r=>setTimeout(r,1500))]).then(()=>{if(!stopped&&phase==='load'){phase='show';elapsed=0;hud();}});
+  // 엔진과 카드 그림을 다 받은 뒤 외우는 시간을 센다(15초 안에 못 받으면 없던 일로).
+  loadPhaser().then(()=>{
+    if(stopped)return;
+    stage=cardsStage(host,deck,level.cols,level.rows,{pick});
+    ro=window.ResizeObserver?new ResizeObserver(()=>stage?.resize()):null;ro?.observe(field);
+    return Promise.race([stage.ready,new Promise((_,no)=>setTimeout(()=>no(new Error('timeout')),15000))]);
+  }).then(()=>{if(!stopped&&phase==='load'){phase='show';elapsed=0;hud();}}).catch(giveUp);
   raf=requestAnimationFrame(frame);
   // 멈춘 동안(포기 확인·세로 화면)에는 카드를 가려서, 멈춰 놓고 외우지 못하게 한다.
-  return {stop(){stopped=true;cancelAnimationFrame(raf);ro?.disconnect();},
+  return {stop(){stopped=true;cancelAnimationFrame(raf);ro?.disconnect();stage?.destroy();},
     pause(){paused=true;field.classList.add('paused');},resume(){paused=false;field.classList.remove('paused');}};
 }
 function startAdventureGame(){

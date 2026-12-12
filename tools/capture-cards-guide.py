@@ -47,11 +47,15 @@ with sync_playwright() as p:
     page.wait_for_function('document.querySelector("[data-cd-msg]").textContent.includes("찾아요")', timeout=20000)
     page.wait_for_timeout(500)
     start = time.time()
-    labels = page.eval_on_selector_all('.cd-card', 'cs => cs.map(c => c.getAttribute("aria-label"))')
+    # 카드 판은 Phaser 캔버스라 카드 요소가 없다. 판이 data-cards에 적어 둔 [이름, 중심 x, y](CSS 픽셀)로 누른다.
+    cards = json.loads(page.get_attribute('.cd-stage', 'data-cards'))
+    stage = page.locator('.cd-stage').bounding_box()
     by = {}
-    for i, n in enumerate(labels): by.setdefault(n, []).append(i)
+    for i, (n, _, _) in enumerate(cards): by.setdefault(n, []).append(i)
     pairs = list(by.values())
-    card = lambda i: page.locator('.cd-card').nth(i)
+    class card:
+        def __init__(self, i): self.i = i
+        def click(self): page.mouse.click(stage['x'] + cards[self.i][1], stage['y'] + cards[self.i][2])
     card(pairs[0][0]).click(); page.wait_for_timeout(250); card(pairs[0][1]).click(); page.wait_for_timeout(500)
     card(pairs[1][0]).click(); page.wait_for_timeout(450)
     play.screenshot(path=OUT + '/2-match.png')
