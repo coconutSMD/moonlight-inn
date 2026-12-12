@@ -18,7 +18,7 @@ const game = new Function('Math', logic + `
     buyInnTickets, COSTUMES, COSTUME_BY_ID, costumeCategory, keeperPaint, wornLayers, drawCostumes, rollCostume, applyCostume, exchangeCostumeTicket,
     keeperFrom, keeperStats, keeperNeed, gainKeeperExp, keeperOpenDays, KEEPER_MAX_LEVEL,
     regenKeeperHp, keeperHpNextMs, KEEPER_HP_REGEN_MS, startPlayerAdventure, finishPlayerAdventure, playerAdventureOpen, playerAdventurePlaces, minigameRound, MINIGAMES, PLAYER_ADVENTURE_GRADES, PLAYER_ADVENTURE_COST, PLAYER_ADVENTURE_EXP,
-    scheduleFacilityDebut, SOLPANGU_CUES,
+    scheduleFacilityDebut, SOLPANGU_CUES, merchantVisitLevel,
     classifyReturns() { queueReadyReturns(state); },
     start() { state = newState(); return state; },
     load(raw) { state = parseSave(raw); return state; }
@@ -1387,7 +1387,17 @@ for(const visit of [secondVisit,firstVisit+2*cycle,firstVisit+3*cycle]){
 assert.equal(merchandise.purchases,10);
 assert.equal(game.merchantLevel(merchandise.purchases),2);
 const nextVisit = firstVisit+4*cycle;
+// The tenth bundle changes the counter immediately, but the cart comes on the next visit.
+assert.equal(game.merchantVisitLevel(merchandise,merchandise.visit+minute),1);
+merchantState=game.load(JSON.stringify(merchantState));
+merchandise=merchantState.merchant;
+assert.equal(game.merchantVisitLevel(merchandise,merchandise.visit+hour),1);
+assert.equal(game.merchantVisitLevel(merchandise,nextVisit-1),1);
+assert.equal(game.merchantVisitLevel(merchandise,nextVisit),2);
+assert.equal(game.merchantVisitLevel(merchandise,nextVisit+cycle+hour),2);
 assert.ok(game.stockMerchant(merchantState,nextVisit));
+assert.equal(merchandise.stockLevel,2);
+assert.equal(game.merchantVisitLevel(merchandise,nextVisit+hour),2);
 assert.equal(merchandise.stock.length,3);
 const beforePurchase = merchantState.gold;
 assert.ok(buy(merchandise.stock[0],nextVisit));
