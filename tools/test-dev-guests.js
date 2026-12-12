@@ -1225,8 +1225,12 @@ console.log('여관 2레벨 웰컴 이벤트, 뽑기 제외, 상·하의와 장�
   for(const route of eRoutes){
     for(const row of route.loot['일반']){
       if(row.id==='gold')continue;
-      assert.ok(game.ITEM_CATALOG.has(row.id),route.id+' '+row.id);
-      if(row.grade)assert.ok(row.grade==='희귀'&&rareA.has(row.baseId)&&row.id!==row.baseId,route.id+' '+row.id);
+      const item=game.ITEM_CATALOG.get(row.id);
+      assert.ok(item?.description?.trim(),route.id+' '+row.id);
+      if(row.grade){
+        assert.ok(row.grade==='희귀'&&rareA.has(row.baseId)&&row.id!==row.baseId,route.id+' '+row.id);
+        assert.equal(item.description,game.ITEM_CATALOG.get(row.baseId).description,row.id);
+      }
     }
   }
   const countOf=id=>eRoutes.filter(a=>a.loot['일반'].some(row=>row.id===id)).length;
