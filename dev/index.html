@@ -3229,8 +3229,12 @@ const COSTUME_TICKET='costume-gacha-ticket';
 ITEM_CATALOG.set(COSTUME_TICKET,{id:COSTUME_TICKET,name:'코스튬 뽑기권',kind:'gacha-ticket',grade:'일반',
   icon:'img/shop/costume-orb.webp?h=a47299e1'});
 const COSTUME_EXCHANGE=10;
-const COSTUME_SLOTS={hat:'모자',face:'얼굴',top:'상의',bottom:'하의',shoes:'신발',gloves:'장갑',
+const COSTUME_CATEGORIES={hat:'모자',face:'얼굴',top:'상의',bottom:'하의',shoes:'신발',gloves:'장갑',
   back:'등',background:'배경',accessory:'장식',effect:'효과'};
+// 흰 티의 기존 저장 키 top을 유지한다. 같은 상의 분류에서 외투는 항상 나중에 그린다.
+const TOP_LAYERS=['top','outer'];
+const COSTUME_SLOTS=Object.keys(COSTUME_CATEGORIES).flatMap(key=>key==='top'?TOP_LAYERS:[key]);
+function costumeCategory(item){return TOP_LAYERS.includes(item.slot)?'top':item.slot;}
 // 등록된 의상이 있는 등급끼리만 가중치를 나눠 쓴다. 전체 등급의 합은 1,000이다.
 const COSTUME_GRADES=[
   {grade:'일반',rate:417,pieces:1},{grade:'희귀',rate:280,pieces:2},{grade:'레어',rate:170,pieces:3},
@@ -3248,13 +3252,16 @@ const COSTUMES=[
     }}
 ];
 const COSTUME_BY_ID=new Map(COSTUMES.map(item=>[item.id,item]));
+function wornTops(outfit){
+  return TOP_LAYERS.map(slot=>COSTUME_BY_ID.get(outfit[slot])).filter(Boolean);
+}
 const COSTUME_POOLS=COSTUME_GRADES.map(rule=>({...rule,items:COSTUMES.filter(item=>item.grade===rule.grade)}))
   .filter(pool=>pool.items.length);
 const COSTUME_WEIGHT=COSTUME_POOLS.reduce((sum,pool)=>sum+pool.rate,0);
 function costumeOpen(s){return !PUBLIC&&s.inn>=SHOP_INN;}
 function wearablePieces(owned,outfit){
   const worn={};
-  for(const slot of Object.keys(COSTUME_SLOTS)){
+  for(const slot of COSTUME_SLOTS){
     const id=outfit?.[slot];
     if(COSTUME_BY_ID.get(id)?.slot===slot&&owned.includes(id))worn[slot]=id;
   }
@@ -6601,7 +6608,7 @@ const WORLD={"phases":{"dawn":{"bg":"img/sky/dawn/bg.webp?h=bd87ecd8","top":"#10
 // ===== ASSET HASH START =====
 // tools/prep-assets.py 가 만든 값. 손으로 고치지 말고 도구를 다시 돌린다.
 const ASSET_HASH={"img/items/bat-wing.webp":"ee4920fd","img/items/bone.webp":"229e396b","img/items/borders/border-hero.webp":"3420e809","img/items/borders/border-high.webp":"4a7086e0","img/items/borders/border-legend.webp":"a8837052","img/items/borders/border-legendary.webp":"ea04d188","img/items/borders/border-rare.webp":"b83136f1","img/items/borders/border-uncommon.webp":"2fc9b550","img/items/borders/border-unique.webp":"4ed4fb85","img/items/broken-arrow.webp":"c4513f2e","img/items/gravel.webp":"be6cafaa","img/items/leaf.webp":"2dc55012","img/items/leather.webp":"83e3d5c2","img/items/pebble.webp":"bb421cfb","img/items/rope.webp":"d5efab0c","img/items/slime-jelly.webp":"b143caac","img/items/spider-silk.webp":"05276df5","img/items/twig.webp":"90b243ce","img/items/wild-mushroom.webp":"adb7aefd","img/items/wolf-tooth.webp":"ab453918","img/items/worn-glove.webp":"1db7593b","img/guestbook/catalog/anonymous-guest.webp":"5697e2fe","img/guestbook/catalog/bag.webp":"5ce37547","img/guestbook/catalog/chest.webp":"82af622d","img/guestbook/catalog/mushroom-soup.webp":"9d455d96","img/guestbook/catalog/oakleaf-potion.webp":"5baa3213","img/guestbook/catalog/wooden-cookbook.webp":"bd7a9b3b","img/tutorial/bag-items.webp":"c3bcd972","img/tutorial/bathing.webp":"cdc91759","img/tutorial/guest-cards.webp":"0db8839f","img/tutorial/item-sale.webp":"d454b4b7","img/tutorial/merchant-level.webp":"3f2b55f7","img/tutorial/merchant-loot.webp":"37206ff0","img/tutorial/merchant-shelf.webp":"fdba49d0","img/tutorial/merchant-visit.webp":"119f0df1","img/tutorial/return-gift.webp":"7e9337f1","img/tutorial/spring-hours.webp":"d473d2b6","img/tutorial/walking.webp":"78d61a86","img/restaurant/order-tickets/chill.webp":"48a30df4","img/restaurant/order-tickets/coin.webp":"ba502254","img/restaurant/order-tickets/cookbook.webp":"cf108762","img/restaurant/order-tickets/crate.webp":"3e7a6121","img/restaurant/order-tickets/flip.webp":"afcb85ec","img/restaurant/order-tickets/frame.webp":"18f30c34","img/restaurant/order-tickets/header.webp":"9d32e7ee","img/restaurant/order-tickets/lock.webp":"1ac7faff","img/restaurant/order-tickets/mushroom-pudding.webp":"8dca65e5","img/restaurant/order-tickets/panel-wood.webp":"67f85474","img/restaurant/order-tickets/restaurant-lv1.webp":"def92d42","img/restaurant/order-tickets/restaurant-lv2-preview.webp":"98a3a91c","img/restaurant/order-tickets/shelf-frame.webp":"815c8ce7","img/restaurant/order-tickets/shelf-plate.webp":"b5f3e466","img/restaurant/order-tickets/shelf-wood.webp":"819897cb","img/restaurant/order-tickets/slime-pudding.webp":"bc7a50eb","img/restaurant/order-tickets/stir.webp":"98c30fe7","img/restaurant/order-tickets/upgrade.webp":"297a80b2","audio/inn-theme-2.mp3":"de4b79db","audio/inn-theme-3.mp3":"cd58d405","audio/inn-theme-4.mp3":"67d60e5f","audio/inn-theme-5.mp3":"94db9525","audio/inn-theme.mp3":"4001084b"};
-const BUILD='7a85f9a33946';
+const BUILD='97d757d91e28';
 // ===== ASSET HASH END =====
 // Every picture and font address carries a fingerprint of the file, so a changed file is fetched
 // at once and an unchanged one stays cached. Addresses written in this file are stamped by the tool;
@@ -8990,23 +8997,27 @@ function keeperSource(path){
   }
   return keeperSources.get(path);
 }
+function layerKeeperArt(base,layers){
+  const frame=document.createElement('canvas');
+  frame.width=base.width;frame.height=base.height;
+  const ctx=frame.getContext('2d');
+  ctx.drawImage(base,0,0);
+  for(const layer of layers)if(layer)ctx.drawImage(layer,0,0);
+  return frame;
+}
 function showKeeperLook(host,pose,outfit){
   const image=host.querySelector('img'),key=pose+JSON.stringify(outfit);
   if(image.dataset.look===key)return;
   image.dataset.look=key;
   const path=KEEPER_STANDING[pose].src;
-  const overlay=COSTUME_BY_ID.get(outfit.top)?.overlay?.[pose];
-  host.classList.toggle('with-top',Boolean(overlay));
-  if(!overlay){image.src=path;return;}
-  Promise.all([keeperSource(path),keeperSource(overlay)]).then(([base,topLayer])=>{
+  const overlays=wornTops(outfit).map(item=>item.overlay?.[pose]).filter(Boolean);
+  host.classList.toggle('with-top',overlays.length>0);
+  if(!overlays.length){image.src=path;return;}
+  Promise.all([path,...overlays].map(keeperSource)).then(([base,...layers])=>{
     if(!image.isConnected||image.dataset.look!==key)return;
-    if(!base||!topLayer){image.src=path;delete image.dataset.look;return;}
-    const frame=document.createElement('canvas');
-    frame.width=frame.height=128;
-    const ctx=frame.getContext('2d');
-    ctx.drawImage(base,0,0);
-    ctx.drawImage(topLayer,0,0);
-    image.src=frame.toDataURL();
+    if(!base){image.src=path;delete image.dataset.look;return;}
+    if(layers.includes(null))delete image.dataset.look;
+    image.src=layerKeeperArt(base,layers).toDataURL();
   });
 }
 
@@ -9099,7 +9110,7 @@ function showCostumeResults(cost){
   save(lastTick);
   render();
   const cards=drawn.map(({item,pieces})=>'<li><div class="costume-tile"'+itemTint(item.grade)+'>'+costumeIcon(item)+'</div>'
-    +'<small>'+itemText(item.grade,item.grade)+' · '+COSTUME_SLOTS[item.slot]+'</small><strong>'+esc(item.name)+'</strong>'
+    +'<small>'+itemText(item.grade,item.grade)+' · '+COSTUME_CATEGORIES[costumeCategory(item)]+'</small><strong>'+esc(item.name)+'</strong>'
     +(pieces?'<span class="is-duplicate">'+MAGIC_PIECE+'마법의 조각 +'+pieces+'</span>':'<span>새 의상</span>')+'</li>').join('');
   costumeDialog('뽑기 결과','<ul class="costume-prizes">'+cards+'</ul><div class="costume-actions">'
     +'<button class="register-button" data-act="close">확인</button><button class="register-button primary" data-act="wardrobe">옷장 열기</button></div>','costume-results');
@@ -9116,7 +9127,7 @@ function confirmCostumeExchange(button){
   modalReturn=$('#view [data-act="shop-tab"][aria-current]');
   closeModal(true);toast('코스튬 뽑기권 1장을 받았어요.');
 }
-// 옷장 책갈피에 쓰는 32×32 선 그림. 이름과 표시 순서는 COSTUME_SLOTS를 따른다.
+// 옷장 책갈피에 쓰는 32×32 선 그림. 이름과 표시 순서는 COSTUME_CATEGORIES를 따른다.
 const WARDROBE_ICONS={
   hat:'M6.5 19.5Q7.3 12 11 7.2Q12 6 13.5 7L16 8.3L18.5 7Q20 6 21 7.2Q24.7 12 25.5 19.5Q16 25.5 6.5 19.5Z M6.8 17.5C-3 20.1 3 25.5 16 25.5S35 20.1 25.2 17.5',
   face:'M5.5 13C6 1 26 1 26.5 13C30 13 30 20 26.5 20C25 30.5 7 30.5 5.5 20C2 20 2 13 5.5 13Z M12 14v2m8-2v2m-7 4q3 3 6 0',
@@ -9142,7 +9153,7 @@ function openWardrobe(id=''){
   const selected=player.owned.includes(id)?COSTUME_BY_ID.get(id):null;
   fitting={look:wearablePieces(player.owned,player.equipped),pose:'front-right'};
   if(selected)fitting.look[selected.slot]=selected.id;
-  const categories=Object.entries(COSTUME_SLOTS).map(([key,name])=>
+  const categories=Object.entries(COSTUME_CATEGORIES).map(([key,name])=>
     '<button type="button" data-act="wardrobe-category" data-id="'+key+'" aria-controls="wardrobe-items" aria-label="'+name+'" title="'+name+'">'
     +'<svg viewBox="0 0 32 32" aria-hidden="true"><path d="'+WARDROBE_ICONS[key]+'"/></svg></button>'
   ).join('');
@@ -9154,22 +9165,23 @@ function openWardrobe(id=''){
     +'<button type="button" class="wardrobe-button" data-act="wardrobe-apply">적용</button></div></div>'
     +'<div class="wardrobe-list"><div class="wardrobe-categories" role="group" aria-label="의상 분류">'+categories+'</div>'
     +'<div class="wardrobe-grid"><ul id="wardrobe-items"></ul></div></div></div>','wardrobe');
-  showWardrobeCategory(selected?.slot||'hat');
+  showWardrobeCategory(selected?costumeCategory(selected):'hat');
 }
-function showWardrobeCategory(slot){
+function showWardrobeCategory(category){
   const panel=$('#layer .wardrobe');
-  if(!panel||!fitting||!Object.hasOwn(COSTUME_SLOTS,slot)||slot===fitting.category)return;
-  fitting.category=slot;
+  if(!panel||!fitting||!Object.hasOwn(COSTUME_CATEGORIES,category)||category===fitting.category)return;
+  fitting.category=category;
   for(const button of panel.querySelectorAll('.wardrobe-categories button')){
-    button.setAttribute('aria-pressed',String(button.dataset.id===slot));
+    button.setAttribute('aria-pressed',String(button.dataset.id===category));
   }
   const player=state.costume;
-  const items=COSTUMES.filter(it=>it.slot===slot&&player.owned.includes(it.id));
+  const items=COSTUMES.filter(it=>costumeCategory(it)===category&&player.owned.includes(it.id));
   const list=panel.querySelector('#wardrobe-items');
-  list.setAttribute('aria-label',COSTUME_SLOTS[slot]+' ('+items.length+')');
+  const label=COSTUME_CATEGORIES[category];
+  list.setAttribute('aria-label',label+' ('+items.length+')');
   list.innerHTML=items.map(it=>'<li><button type="button" class="wardrobe-slot" data-act="wardrobe-pick" data-id="'+it.id+'"'
-    +(player.equipped[slot]===it.id?' data-equipped aria-description="현재 착용 중"':'')
-    +' aria-label="'+esc(it.name)+' · '+it.grade+' · '+COSTUME_SLOTS[slot]+'">'
+    +(player.equipped[it.slot]===it.id?' data-equipped aria-description="현재 착용 중"':'')
+    +' aria-label="'+esc(it.name)+' · '+it.grade+' · '+label+'">'
     +'<span class="costume-tile"'+itemTint(it.grade)+'>'+costumeIcon(it)+'</span></button></li>'
   ).join('')||'<li class="catalog-slot" aria-hidden="true"></li>';
   list.parentElement.scrollTop=0;
@@ -9184,7 +9196,7 @@ function refreshWardrobe(){
     const it=COSTUME_BY_ID.get(b.dataset.id);
     b.setAttribute('aria-pressed',String(look[it.slot]===it.id));
   }
-  const changed=Object.keys(COSTUME_SLOTS).some(slot=>look[slot]!==player.equipped[slot]);
+  const changed=COSTUME_SLOTS.some(slot=>look[slot]!==player.equipped[slot]);
   for(const button of panel.querySelectorAll('.costume-actions button'))button.disabled=!changed;
   showWardrobePose(panel);
 }
@@ -9208,7 +9220,7 @@ function editWardrobe(action,id){
   }
   if(action==='wardrobe-pick'){
     const item=COSTUME_BY_ID.get(id);
-    if(!item||item.slot!==fitting.category||!state.costume.owned.includes(id))return;
+    if(!item||costumeCategory(item)!==fitting.category||!state.costume.owned.includes(id))return;
     if(fitting.look[item.slot]===id)delete fitting.look[item.slot];
     else fitting.look[item.slot]=id;
   }else if(action==='wardrobe-clear'){
@@ -9869,8 +9881,8 @@ function sweepStage(host,pick){
   const ready=new Promise(r=>{resolveReady=r;});
   const art=name=>asset('img/minigames/sweep/'+name+'.webp');
   const [w0,h0]=size();
-  const dressed=costumeOpen(state)&&COSTUME_BY_ID.get(state.costume.equipped.top)?.art==='tee';
-  const sheetKey=pose=>dressed?pose+'-outfit':pose;
+  const tops=costumeOpen(state)?wornTops(state.costume.equipped):[];
+  const sheets={walk:'walk',sweep:'sweep'};
   const game=new Phaser.Game({type:Phaser.AUTO,parent:host,width:w0,height:h0,transparent:true,banner:false,audio:{noAudio:true},
     scale:{mode:Phaser.Scale.NONE,zoom:1/dpr},render:{antialias:true},loader:{imageLoadType:'HTMLImageElement'},
     scene:{
@@ -9878,18 +9890,27 @@ function sweepStage(host,pick){
         for(const n of ['forest-day','forest-night','ground',...KINDS])this.load.image(n,art(n));
         this.load.spritesheet('walk',art('keeper-broom-walk'),{frameWidth:128,frameHeight:128});
         this.load.spritesheet('sweep',art('keeper-sweep-start'),{frameWidth:128,frameHeight:128});
+        for(const item of tops)for(const pose of Object.keys(sheets)){
+          if(item.overlay?.[pose])this.load.image(item.id+'-'+pose,item.overlay[pose]);
+        }
         this.load.spritesheet('bug',art('ladybug-walk-right'),{frameWidth:256,frameHeight:128});
       },
       create(){
         scene=this;
-        if(dressed){
-          for(const pose of ['walk','sweep']){
-            const base=this.textures.get(pose).getSourceImage();
-            this.textures.addSpriteSheet(sheetKey(pose),teeMotionSheet(base,pose),{frameWidth:128,frameHeight:128});
+        for(const pose of Object.keys(sheets)){
+          const base=this.textures.get(pose).getSourceImage();
+          let sheet=base;
+          for(const item of tops){
+            const key=item.id+'-'+pose;
+            if(this.textures.exists(key))sheet=layerKeeperArt(sheet,[this.textures.get(key).getSourceImage()]);
+            else if(item.art==='tee')sheet=teeMotionSheet(sheet,pose);
           }
+          if(sheet===base)continue;
+          sheets[pose]=pose+'-outfit';
+          this.textures.addSpriteSheet(sheets[pose],sheet,{frameWidth:128,frameHeight:128});
         }
-        for(const n of ['forest-day','forest-night',sheetKey('walk'),sheetKey('sweep'),'bug'])this.textures.get(n).setFilter(Phaser.Textures.FilterMode.NEAREST);
-        const anim=(key,end,frameRate,repeat)=>this.anims.create({key,frames:this.anims.generateFrameNumbers(key==='bug'?key:sheetKey(key),{start:0,end}),frameRate,repeat});
+        for(const n of ['forest-day','forest-night',sheets.walk,sheets.sweep,'bug'])this.textures.get(n).setFilter(Phaser.Textures.FilterMode.NEAREST);
+        const anim=(key,end,frameRate,repeat)=>this.anims.create({key,frames:this.anims.generateFrameNumbers(sheets[key]||key,{start:0,end}),frameRate,repeat});
         anim('walk',11,12,-1);anim('sweep',11,12,0);anim('bug',3,4/0.48,-1);
         resolveReady();
       }
@@ -9931,7 +9952,7 @@ function sweepStage(host,pick){
       clear();mode='walk';scroll=start;moon=look.moon;light=look.light;
       placeForest();
       const v=Math.round(255*light);
-      walker=scene.add.sprite(0,0,sheetKey('walk'),0).setOrigin(0,0).setDepth(2).setTint(Phaser.Display.Color.GetColor(v,v,v));
+      walker=scene.add.sprite(0,0,sheets.walk,0).setOrigin(0,0).setDepth(2).setTint(Phaser.Display.Color.GetColor(v,v,v));
       if(!calm)walker.play('walk');
       placeWalker();
     },
@@ -9939,7 +9960,7 @@ function sweepStage(host,pick){
     // 멈춰서 쓸기 시작. 돌려주는 값: 말풍선을 놓을 주인의 왼쪽·위·너비(CSS 픽셀).
     halt(){
       if(gone||!walker)return null;
-      if(calm)walker.setTexture(sheetKey('sweep'),11);else walker.play('sweep');
+      if(calm)walker.setTexture(sheets.sweep,11);else walker.play('sweep');
       return {left:walker.x/dpr,top:walker.y/dpr,width:walker.displayWidth/dpr};
     },
     // list: [{kind,x,y}] (CSS 픽셀 중심)

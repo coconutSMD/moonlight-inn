@@ -15,7 +15,7 @@ const game = new Function('Math', logic + `
     resolveGuestLoot, checkIn, spawnGuest, extraServiceChance, serviceMood, completeGuestIntroduction, startGuestTrip, occupiedRooms, upgradeInn, startBoardConstruction, startRestaurantConstruction, DODORING_CARD_CUES, BAMI_CUES, HAEBA_CUES, PURU_CUES, DOR_CUES, giveDorMaterials, finishGuestDebut, settleAwayTime, resumeAwayBacklog, advance, formatElapsedTime, formatTripTime, activitiesFor, stayActivityAt,
     nextAffinityNotice, promoteAffinity, dismissAffinityNotice, GUEST_AFFINITY, GIFT_GRADE_WEIGHTS, GUEST_RARITIES, chooseTripGift, givePlayerItem, completeAffinityEvent, discoverPreference, updateGuestGrowth, finishDodoringEvolution,
     unreadEntry, markRead, recipeBookChoices, readRecipeBook, acknowledgeGuestNotice, visitBill, ITEM_CATALOG, RECIPE_CATALOG, startCooking, collectCookedDish, kstDay, attendanceStatus, claimAttendance, attendanceFrom, attendanceItemPool, ATTENDANCE_GOOD_CHANCES, ATTENDANCE_NORMAL, ATTENDANCE_GOOD, ATTENDANCE_DAYS, COOKING_ENHANCE_CHANCES, COOKING_ENHANCE_COST, enhanceBlock, cookedQuantity, nextEnhanceChance, canEnhanceCookedDish, enhanceCookedDish,
-    COSTUMES, drawCostumes, rollCostume, applyCostume, exchangeCostumeTicket,
+    COSTUMES, COSTUME_BY_ID, costumeCategory, wornTops, drawCostumes, rollCostume, applyCostume, exchangeCostumeTicket,
     keeperFrom, keeperStats, keeperNeed, gainKeeperExp, keeperOpenDays, KEEPER_MAX_LEVEL,
     regenKeeperHp, keeperHpNextMs, KEEPER_HP_REGEN_MS, startPlayerAdventure, finishPlayerAdventure, playerAdventureOpen, playerAdventurePlaces, minigameRound, MINIGAMES, PLAYER_ADVENTURE_GRADES, PLAYER_ADVENTURE_COST, PLAYER_ADVENTURE_EXP,
     classifyReturns() { queueReadyReturns(state); },
@@ -87,6 +87,31 @@ const game = new Function('Math', logic + `
   const dirty=JSON.parse(JSON.stringify(trial));
   Object.assign(dirty.costume,{tickets:-1,pieces:0.5,owned:['unknown',first.id,first.id],equipped:{hat:first.id,hand:'unknown'}});
   assert.deepEqual(game.load(dirty).costume,{tickets:0,pieces:0,owned:[first.id],equipped:{}});
+}
+// 상의 한 분류에서 두 벌을 입는다. 시험용 외투는 조회용 목록에만 넣는다.
+{
+  const tee=game.COSTUMES[0],coat={id:'test-outer',slot:'outer'};
+  game.COSTUME_BY_ID.set(coat.id,coat);
+  assert.equal(game.costumeCategory(tee),'top');
+  assert.equal(game.costumeCategory(coat),'top');
+  const both={outer:coat.id,top:tee.id};
+  assert.deepEqual(game.wornTops(both),[tee,coat]);
+  let s=game.start();
+  s.inn=6;
+  s.costume.owned=[tee.id];
+  assert.equal(game.applyCostume(s,both),false);
+  s.costume.owned.push(coat.id);
+  assert.ok(game.applyCostume(s,both));
+  s=game.load(JSON.stringify(s));
+  assert.deepEqual(s.costume.equipped,both);
+  assert.equal(game.applyCostume(s,{top:coat.id,outer:tee.id}),false);
+  assert.deepEqual(s.costume.equipped,both);
+  for(const item of [coat,tee]){
+    assert.ok(game.applyCostume(s,{[item.slot]:item.id}));
+    s=game.load(JSON.stringify(s));
+    assert.deepEqual(game.wornTops(s.costume.equipped),[item]);
+  }
+  game.COSTUME_BY_ID.delete(coat.id);
 }
 const dodoring = game.GUESTS.find(g => g.id === 'dodoring');
 const bami = game.GUESTS.find(g => g.id === 'bami');
