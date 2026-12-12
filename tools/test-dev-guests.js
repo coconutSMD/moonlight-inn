@@ -19,6 +19,7 @@ const game = new Function('Math', logic + `
     keeperFrom, keeperStats, keeperNeed, gainKeeperExp, keeperOpenDays, KEEPER_MAX_LEVEL,
     regenKeeperHp, keeperHpNextMs, KEEPER_HP_REGEN_MS, startPlayerAdventure, finishPlayerAdventure, playerAdventureOpen, playerAdventurePlaces, minigameRound, MINIGAMES, PLAYER_ADVENTURE_GRADES, PLAYER_ADVENTURE_COST, PLAYER_ADVENTURE_EXP,
     scheduleFacilityDebut, SOLPANGU_CUES, merchantVisitLevel, merchantBundlePrice, merchantProgress,
+    GUEST_CATALOG, compareGuestCards,
     classifyReturns() { queueReadyReturns(state); },
     start() { state = newState(); return state; },
     load(raw) { state = parseSave(raw); return state; }
@@ -208,21 +209,21 @@ assert.equal(jinukArt.turn.frames, 4);
 for (const dir of ['left', 'right']) assert.ok(jinukArt.turn[dir].includes('/jinuk/turn-' + dir));
 assert.equal(worldArt.hotSpring.guests.jinuk.frames, 12);
 assert.deepEqual([namuna.number,namuna.name,namuna.village,namuna.occupation,namuna.adventureRank,namuna.lodging.weight],
-  [6,'나무나','네이처 마을','카페 주인','F',1]);
-assert.equal(dor.number, 5);
+  [5,'나무나','네이처 마을','카페 주인','F',1]);
+assert.equal(dor.number, 6);
 assert.equal(dor.name, '도르');
 assert.equal(dor.village, '네이처 마을');
 assert.equal(dor.occupation, '베테랑 공사 인부');
 assert.equal(dor.adventureRank, 'F');
 assert.equal(dor.lodging.weight, dodoring.lodging.weight);
-assert.equal(puru.number, 4);
+assert.equal(puru.number, 3);
 assert.equal(puru.name, '푸루');
 assert.equal(puru.village, '네이처 마을');
 assert.equal(puru.occupation, '약초 채집꾼');
 assert.equal(puru.adventureRank, 'F');
 assert.equal(dodoring.number, 1);
 assert.equal(bami.number, 2);
-assert.equal(haeba.number, 3);
+assert.equal(haeba.number, 4);
 assert.equal(haeba.name, '해바');
 assert.equal(haeba.village, '네이처 마을');
 assert.equal(haeba.adventureRank, 'F');
@@ -866,7 +867,7 @@ assert.equal(draws, 0);
 }
 // Danhong enters the ordinary draw at level four and returns from an F-rank adventure.
 {
-  assert.deepEqual([danhong.number,danhong.adventureRank,danhong.village],[11,'F','네이처 마을']);
+  assert.deepEqual([danhong.number,danhong.adventureRank,danhong.village],[8,'F','네이처 마을']);
   const originalRoll=roll;
   let inn=finishedOpening(3);
   for(const guest of game.GUESTS.filter(g=>g!==danhong&&g!==chamusae&&g!==soongi))prepareReturn(inn,guest,8*hour);
@@ -923,7 +924,7 @@ assert.equal(draws, 0);
 
 // Chamusae's first admission reveals the north village and gives one tutorial book.
 {
-  assert.deepEqual([chamusae.number,chamusae.adventureRank,chamusae.village],[12,'E','애니모을']);
+  assert.deepEqual([chamusae.number,chamusae.adventureRank,chamusae.village],[14,'E','애니모을']);
   const place=game.ATLAS_PLACES.find(p=>p.name===chamusae.village);
   assert.ok(place.y<game.ATLAS_PLACES.find(p=>p.id==='nature').y);
   let inn=finishedOpening(4);
@@ -1000,13 +1001,18 @@ assert.equal(draws, 0);
   assert.ok(!game.unreadEntry(moved,'items','recipe-book:일반'));  assert.deepEqual(game.learnedRecipes(moved).map(r=>r.id),['slime-pudding']);
 }
 
-// Soongi joins the level-five queue without a gift or event, and guest numbers follow the rank rule.
+// Full catalog order is independent of discovery order and visit selection.
 {
-  const numbers=game.GUESTS.map(g=>g.number).sort((a,b)=>a-b);
-  assert.deepEqual(numbers,numbers.map((_,i)=>i+1));
-  const order=['F','E'],sorted=[...game.GUESTS].sort((a,b)=>a.number-b.number);
-  for(let i=1;i<sorted.length;i++)assert.ok(order.indexOf(sorted[i-1].adventureRank)<=order.indexOf(sorted[i].adventureRank),'F 다음에 E 순서여야 해요');
-  assert.deepEqual([danhong,chamusae,soongi].map(g=>g.number),[11,12,13]);
+  const expected=[dodoring,bami,puru,haeba,namuna,dor,jinuk,danhong,beoseo,bosong,yeoul,solpangu,soongi,chamusae];
+  assert.deepEqual(game.GUEST_CATALOG,expected);
+  expected.forEach((guest,i)=>assert.equal(guest.number,i+1));
+  assert.deepEqual([...expected].reverse().sort(game.compareGuestCards),expected);
+  assert.ok(game.compareGuestCards(solpangu,{...dodoring,village:'애니모을'})<0);
+  assert.ok(game.compareGuestCards(yeoul,{...dodoring,adventureRank:'E'})<0);
+  assert.ok(game.compareGuestCards({...bami,name:'하'},puru)>0);
+}
+// Soongi joins the level-five queue without a gift or event.
+{
   assert.deepEqual([soongi.name,soongi.village,soongi.occupation,soongi.adventureRank],['숭이','애니모을','초보 모험가','E']);
   assert.deepEqual(soongi.likes,['service:restaurant','guest:bosong']);
   assert.deepEqual(soongi.dislikes,['guest:chamusae']);
@@ -1123,7 +1129,7 @@ assert.equal(draws, 0);
 // 온천 2레벨 완공 후 솔팡우의 첫 방문은 일반 방문 추첨과 별개로 한 번만 열린다.
 {
   assert.deepEqual([solpangu.number,solpangu.name,solpangu.village,solpangu.occupation,solpangu.adventureRank],
-    [14,'솔팡우','네이처 마을','치안 담당관','E']);
+    [12,'솔팡우','네이처 마을','치안 담당관','E']);
   assert.deepEqual(solpangu.likes,['guest:chamusae','service:restaurant']);
   assert.deepEqual(solpangu.dislikes,['guest:dodoring']);
   assert.equal(worldArt.guests.solpangu.portrait.w,256);

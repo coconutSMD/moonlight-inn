@@ -3055,6 +3055,7 @@ const STAY_ACTIVITIES=[
   '발가락 꼼지락거리는 중',
   '하품하다 눈물 닦는 중'
 ];
+const BAMI_DEBUT_LEVEL=2;
 const GUESTS=[
  {id:'dodoring',name:'도도링',village:'네이처 마을',occupation:'기자',adventureRank:'F',likes:[],dislikes:[],
   affinityEvents:{2:{title:'우리 여관',cues:[
@@ -3075,7 +3076,7 @@ const GUESTS=[
     '인터뷰 질문 고르는 중'
   ],
   lodging:{level:1,weight:1,tier:0,food:0}},
- {id:'bami',name:'바미',village:'네이처 마을',occupation:'수리공',adventureRank:'F',likes:[],dislikes:[],
+ {id:'bami',name:'바미',village:'네이처 마을',occupation:'수리공',adventureRank:'F',debutLevel:BAMI_DEBUT_LEVEL,likes:[],dislikes:[],
   guide:{intro:'누구와도 같이 일하지 못하는 성격이다.\n동료들이 하나같이 바미의 가시에 찔렸기 때문이다.',unlock:'여관을 2레벨로 업그레이드하고 바미를 만난다.'},
   stayActivities:[...STAY_ACTIVITIES,'렌치 닦는 중','나사 조이는 중','부품 정리 중'],
   lodging:{level:1,weight:1,tier:0,food:0}},
@@ -3138,11 +3139,22 @@ const GUESTS=[
   firstVisitWhen:s=>s.inn>=4&&s.hotSpringLevel>=2,firstVisitOnUnlock:true,firstVisitLodges:true,
   lodging:{level:4,weight:1,tier:0,food:0}}
 ];
-// 도감 번호는 등급이 낮은 순서(F → E → D …)로, 같은 등급은 이 목록에 적은 출시 순서대로 이어서 매긴다.
-// F 손님이 늘면 E 손님의 번호가 한 칸씩 밀린다. 번호는 저장하지 않고 항상 여기서 정한다.
+// 방문 추첨에 쓰는 GUESTS 순서는 유지하고, 도감에서만 마을 책갈피 → 등급 → 첫 등장 레벨 → 이름순으로 번호를 매긴다.
+const GUEST_VILLAGES=[
+  {id:'forest',short:'네이처',label:'네이처 마을',icon:'leaf',color:'#526746'},
+  {id:'animoeul',short:'애니모을',label:'애니모을',icon:'paw',color:'#4a5a3a',hiddenUntilMet:true}
+];
 const GUEST_RANK_ORDER=['F','E','D','C','B','A','S'];
-[...GUESTS].sort((x,y)=>GUEST_RANK_ORDER.indexOf(x.adventureRank)-GUEST_RANK_ORDER.indexOf(y.adventureRank))
-  .forEach((guest,i)=>{guest.number=i+1;});
+const villageOrder=new Map(GUEST_VILLAGES.map((v,i)=>[v.label,i]));
+function compareGuestCards(a,b){
+  return (villageOrder.get(a.village)??villageOrder.size)-(villageOrder.get(b.village)??villageOrder.size)
+    ||a.village.localeCompare(b.village,'ko')
+    ||GUEST_RANK_ORDER.indexOf(a.adventureRank)-GUEST_RANK_ORDER.indexOf(b.adventureRank)
+    ||(a.debutLevel??a.lodging.level)-(b.debutLevel??b.lodging.level)
+    ||a.name.localeCompare(b.name,'ko');
+}
+const GUEST_CATALOG=GUESTS.filter(g=>g.guide).sort(compareGuestCards);
+GUEST_CATALOG.forEach((guest,i)=>{guest.number=i+1;});
 
 // HD atlas coordinates use the native 1672 × 940 pixel grid. Labels sit clear of the buildings.
 const ATLAS_PLACES=[
@@ -5408,7 +5420,7 @@ function completeGuestIntroduction(guest,firstService){
 }
 function awaitsBami(s){return !s.openingCue&&!s.guestWorld.introduced.includes('bami');}
 function scheduleBamiDebut(s){
-  if(s.inn<2||!awaitsBami(s)){s.bamiCue='';return;}
+  if(s.inn<BAMI_DEBUT_LEVEL||!awaitsBami(s)){s.bamiCue='';return;}
   if(!BAMI_CUES.some(c=>c.id===s.bamiCue))s.bamiCue=BAMI_CUES[0].id;
 }
 function scheduleMerchantDebut(s){
@@ -5963,7 +5975,7 @@ function finishBuilding(s,building){
     s.buildEnd=0;s.inn++;ensureParties(s);
     s.buildNotices.push('inn:'+s.inn);
     log('여관이 Lv '+s.inn+'로 커졌다!','up',true,s);
-    if(s.inn===2)scheduleBamiDebut(s);
+    if(s.inn===BAMI_DEBUT_LEVEL)scheduleBamiDebut(s);
     if(s.inn===MERCHANT.innLevel)scheduleMerchantDebut(s);
     queueUnlockedVisitors(s);
   }else if(building==='restaurant'){
@@ -6774,7 +6786,7 @@ const WORLD={"phases":{"dawn":{"bg":"img/sky/dawn/bg.webp?h=bd87ecd8","top":"#10
 // ===== ASSET HASH START =====
 // tools/prep-assets.py 가 만든 값. 손으로 고치지 말고 도구를 다시 돌린다.
 const ASSET_HASH={"img/items/bat-wing.webp":"ee4920fd","img/items/bone.webp":"229e396b","img/items/borders/border-hero.webp":"3420e809","img/items/borders/border-high.webp":"4a7086e0","img/items/borders/border-legend.webp":"a8837052","img/items/borders/border-legendary.webp":"ea04d188","img/items/borders/border-rare.webp":"b83136f1","img/items/borders/border-uncommon.webp":"2fc9b550","img/items/borders/border-unique.webp":"4ed4fb85","img/items/broken-arrow.webp":"c4513f2e","img/items/gravel.webp":"be6cafaa","img/items/leaf.webp":"2dc55012","img/items/leather.webp":"83e3d5c2","img/items/pebble.webp":"bb421cfb","img/items/rope.webp":"d5efab0c","img/items/slime-jelly.webp":"b143caac","img/items/spider-silk.webp":"05276df5","img/items/twig.webp":"90b243ce","img/items/wild-mushroom.webp":"adb7aefd","img/items/wolf-tooth.webp":"ab453918","img/items/worn-glove.webp":"1db7593b","img/guestbook/catalog/anonymous-guest.webp":"5697e2fe","img/guestbook/catalog/bag.webp":"5ce37547","img/guestbook/catalog/chest.webp":"82af622d","img/guestbook/catalog/mushroom-soup.webp":"9d455d96","img/guestbook/catalog/oakleaf-potion.webp":"5baa3213","img/guestbook/catalog/wooden-cookbook.webp":"bd7a9b3b","img/tutorial/bag-items.webp":"c3bcd972","img/tutorial/bathing.webp":"cdc91759","img/tutorial/guest-cards.webp":"0db8839f","img/tutorial/item-sale.webp":"d454b4b7","img/tutorial/merchant-level.webp":"1d96952d","img/tutorial/merchant-loot.webp":"37206ff0","img/tutorial/merchant-shelf.webp":"fdba49d0","img/tutorial/merchant-visit.webp":"119f0df1","img/tutorial/return-gift.webp":"7e9337f1","img/tutorial/spring-hours.webp":"d473d2b6","img/tutorial/walking.webp":"78d61a86","img/restaurant/order-tickets/chill.webp":"48a30df4","img/restaurant/order-tickets/coin.webp":"ba502254","img/restaurant/order-tickets/cookbook.webp":"cf108762","img/restaurant/order-tickets/crate.webp":"3e7a6121","img/restaurant/order-tickets/flip.webp":"afcb85ec","img/restaurant/order-tickets/frame.webp":"18f30c34","img/restaurant/order-tickets/header.webp":"9d32e7ee","img/restaurant/order-tickets/lock.webp":"1ac7faff","img/restaurant/order-tickets/mushroom-pudding.webp":"8dca65e5","img/restaurant/order-tickets/panel-wood.webp":"67f85474","img/restaurant/order-tickets/restaurant-lv1.webp":"def92d42","img/restaurant/order-tickets/restaurant-lv2-preview.webp":"98a3a91c","img/restaurant/order-tickets/shelf-frame.webp":"815c8ce7","img/restaurant/order-tickets/shelf-plate.webp":"b5f3e466","img/restaurant/order-tickets/shelf-wood.webp":"819897cb","img/restaurant/order-tickets/slime-pudding.webp":"bc7a50eb","img/restaurant/order-tickets/stir.webp":"98c30fe7","img/restaurant/order-tickets/upgrade.webp":"297a80b2","audio/inn-theme-2.mp3":"de4b79db","audio/inn-theme-3.mp3":"cd58d405","audio/inn-theme-4.mp3":"67d60e5f","audio/inn-theme-5.mp3":"94db9525","audio/inn-theme.mp3":"4001084b"};
-const BUILD='38cfa153858c';
+const BUILD='ae22d063e58f';
 // ===== ASSET HASH END =====
 // Every picture and font address carries a fingerprint of the file, so a changed file is fetched
 // at once and an unchanged one stays cached. Addresses written in this file are stamped by the tool;
@@ -8437,10 +8449,6 @@ function guestFieldEntry(g,linkToBook=false){
     +'</div><div class="field-caption"><h2>'+esc(g.name)+'</h2>'+affinity+'</div>'
     +(linkToBook?'<button type="button" class="field-open" data-act="book-open" data-id="'+esc(g.id)+'" aria-label="'+esc(g.name)+' 상세 도감 열기"'+unreadAttrs('guests',g.id)+'></button>':'')+'</article>';
 }
-function registeredGuests(){
-  const seen=new Set(state.discovered);
-  return GUESTS.filter(g=>seen.has(g.id));
-}
 const compactQuantity=new Intl.NumberFormat('ko-KR',{notation:'compact',maximumSignificantDigits:2});
 const GRID_GRADE_BORDERS=new Map([
   ['희귀','uncommon'],['레어','rare'],['고급','high'],['영웅','hero'],
@@ -8523,12 +8531,12 @@ const GUIDE_SECTIONS={
 };
 const BOOKMARKS=[
   {id:'all',short:'전체',label:'전체 손님',icon:'book',color:'#845545'},
-  {id:'forest',short:'네이처',label:'네이처 마을',icon:'leaf',color:'#526746'},
-  {id:'animoeul',short:'애니모을',label:'애니모을',icon:'paw',color:'#4a5a3a',hiddenUntilMet:true}
+  ...GUEST_VILLAGES
 ];
 let guideSection='',book=null;
 function bookGuests(mark=book.mark){
-  return registeredGuests().filter(g=>g.guide&&(mark.id==='all'||g.village===mark.label));
+  const seen=new Set(state.discovered);
+  return GUEST_CATALOG.filter(g=>seen.has(g.id)&&(mark.id==='all'||g.village===mark.label));
 }
 function bookIcon(name,filled=false){
   return '<svg class="book-icon'+(filled?' filled':'')+'" viewBox="0 0 24 24" aria-hidden="true" focusable="false">'
@@ -8568,8 +8576,10 @@ function catalogBoard(heading,label,tiles,boardClass=''){
     +'<div class="catalog-album"><ul class="catalog-grid" aria-label="'+esc(label)+'">'+slots.join('')+'</ul></div></div></section>';
 }
 function guestCardPage(){
-  const cards=bookGuests(BOOKMARKS[0]).map(g=>'<li class="business-card">'+lazyPictures(guestFieldEntry(g,true))+'</li>');
-  if(!cards.length)cards.push('<li class="catalog-slot" aria-hidden="true"></li>');
+  const seen=new Set(state.discovered);
+  const cards=GUEST_CATALOG.map(g=>seen.has(g.id)
+    ?'<li class="business-card">'+lazyPictures(guestFieldEntry(g,true))+'</li>'
+    :'<li class="catalog-slot" aria-hidden="true"></li>');
   return '<section class="guestbook catalog-display collection-page guest-card-page" aria-labelledby="book-title"><div class="book-cover">'
     +bookHeading('손님 도감','guide-home','도감 선택으로 돌아가기')+'<div class="catalog-album">'
     +'<ul class="field-guide" role="list" aria-label="손님 명함">'+cards.join('')+'</ul></div></div></section>';
@@ -8581,7 +8591,9 @@ function fillCollectionGrid(album){
   if(!(row>0))return;
   const gap=parseFloat(tracks.rowGap), style=getComputedStyle(album);
   const height=album.clientHeight-parseFloat(style.paddingTop)-parseFloat(style.paddingBottom);
-  const entries=grid.querySelectorAll(':scope > li:not([aria-hidden])').length;
+  // 중간의 빈칸도 자리를 차지한다. 마지막 명함 뒤의 여백만 화면 크기에 맞춰 줄인다.
+  let entries=grid.children.length;
+  while(entries&&grid.children[entries-1].hasAttribute('aria-hidden'))entries--;
   const usedRows=Math.ceil(entries/columns);
   album.classList.toggle('scrollable',usedRows*(row+gap)-gap>height+1);
   const rows=Math.max(1,Math.ceil((height+gap-1)/(row+gap)),usedRows);

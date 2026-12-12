@@ -195,6 +195,60 @@ def check_world_map(browser, url):
         ctx.close()
 
 
+def check_guest_card_order(browser, url):
+    """Skipped discoveries reserve blank cells, including after a resize or reload."""
+    ctx = browser.new_context(viewport={"width": 1000, "height": 750}, locale="ko-KR",
+                              has_touch=True, is_mobile=True, reduced_motion="reduce")
+    page = ctx.new_page()
+    page.goto(url + "dev/version.json")
+    slots = ["dodoring", "bami", None, "haeba", None, "dor", None, "danhong",
+             None, "bosong", None, "solpangu", None, "chamusae"]
+    page.evaluate("""ids => {
+        localStorage.setItem('moonlight-inn-v1:dev:confirmed-release','999.0/999.0');
+        localStorage.setItem('dev:moonlight-inn-v1',JSON.stringify({
+            v:1,season:1,innkeeper:'솔잎',inn:5,boardBuilt:true,hotSpringLevel:2,
+            heroes:{},parties:[],guests:[],gold:1000,openingCue:'',dodoringLetter:'read',
+            nextGuest:1e12,lastSeen:Date.now(),discovered:ids,
+            guestWorld:{introduced:ids,guestbookGuide:'read',merchantGuide:'read',itemGuide:'read'}
+        }));
+    }""", [key for key in reversed(slots) if key])
+    page.goto(url + "dev/")
+    gallery = page.locator(".field-guide")
+    def verify_slots():
+        expect(gallery.locator(".field-open")).to_have_count(8)
+        assert gallery.evaluate("""grid => [...grid.children].slice(0,14).map(cell=>{
+            if(cell.matches('.catalog-slot[aria-hidden=true]:empty'))return null;
+            return cell.querySelector('.field-open').dataset.id;
+        })""") == slots
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    for attempt, (width, height) in enumerate([(1280, 800), (1000, 750)]):
+        if attempt:
+            page.reload()
+        expect(page.locator("#loading")).to_be_hidden()
+        page.locator('#tabs [data-tab="guide"]').tap()
+        page.locator('[data-act="guide-open"][data-id="guests"]').tap()
+        verify_slots()
+        page.set_viewport_size({"width": width, "height": height})
+        page.wait_for_function("""width => {
+            const grid = document.querySelector('.field-guide');
+            const columns = getComputedStyle(grid).gridTemplateColumns.split(' ').length;
+            return innerWidth === width && grid.children.length % columns === 0;
+        }""", arg=width)
+        verify_slots()
+    gallery.locator('[data-id="haeba"]').tap()
+    expect(page.locator(".book-folio b")).to_have_text("004")
+    for step, number in [(-1, "002"), (1, "004"), (1, "006")]:
+        page.locator(f'.book-flip[data-step="{step}"]').tap()
+        expect(page.locator(".book-folio b")).to_have_text(number)
+    page.get_by_role("button", name="애니모을 책갈피").tap()
+    expect(page.locator(".book-folio b")).to_have_text("014")
+    expect(page.locator(".book-name h2")).to_have_text("차무새")
+    page.locator('[data-act="book-close"]').tap()
+    expect(gallery.locator('[data-id="chamusae"]')).to_be_focused()
+    verify_slots()
+    ctx.close()
+
+
 def check(browser, url):
     ctx = browser.new_context(viewport={"width": 568, "height": 320}, locale="ko-KR",
                               has_touch=True, is_mobile=True, reduced_motion="reduce")
@@ -1883,6 +1937,7 @@ if __name__ == "__main__":
         browser = pw.chromium.launch(executable_path=shutil.which("chromium"))
         url = f"http://127.0.0.1:{server.server_port}/"
         check_world_map(browser, url)
+        check_guest_card_order(browser, url)
         check_innkeeper_sign(browser, url)
         check(browser, url)
         check_first_item(browser, url)
