@@ -1209,6 +1209,7 @@ body.page #view.reading{
 .costume-samples{justify-content:space-between;padding-top:8px}
 .costume-samples h3{font-size:14px;margin:0}
 .costume-samples button{min-height:44px;color:#ffdfa4;font-size:13px}
+.shop2-pool>li:only-child{grid-column:1/-1;justify-self:center;width:min(100%,84px)}
 .shop2-pool-slot{width:100%;font-family:Paperlogy,sans-serif;font-weight:500}
 .shop2-pool-slot [data-item-grade],.costume-prizes [data-item-grade]{color:var(--item-shine)}
 .costume-icon{display:block;width:68%;max-height:68%;object-fit:contain;image-rendering:pixelated}
@@ -1222,15 +1223,9 @@ body.page #view.reading{
 .shop2-exchange[data-id="piece"] .shop2-card{padding:8px}
 .costume-trade{justify-content:center;flex-wrap:wrap;font-size:15px}
 .costume-trade b{margin:0 6px;color:#ffcb77}
-#keeper-hud .kh-portrait.dressed img{top:1px;left:-12px;width:80px;height:80px}
 #keeper-hud .kh-portrait.with-top img{top:-7px;left:-11px;width:78px;height:78px}
-#keeper-hud .kh-portrait.with-top.dressed img{top:0;left:-7px;width:70px;height:70px}
 .keeper-closet{margin-top:12px;gap:8px}
 .keeper-closet::before{content:'';width:28px;height:28px;background:url(img/shop/icon-costume.webp?h=a25e4212) center/contain no-repeat}
-.keeper-figure.keeper-sunset,.kh-portrait.keeper-sunset{
-  background:radial-gradient(circle at 76% 24%,#fff7b4 0 9%,#ffe3ac66 9.5%,transparent 26%),linear-gradient(#6e5993,#e38069 41%,#ffdc93 72%,#d28b6d)}
-.keeper-figure.keeper-grass::before{content:'';position:absolute;inset:84% 0 0;background:radial-gradient(ellipse at 10px 9px,#ffe59b 0 2px,transparent 3px) 0 0/34px 22px,
-  linear-gradient(#b0cf63 6%,#7eaf55 6% 38%,#669344 38% 78%,#507c42 78%);border-top:3px solid #557542}
 #layer .sheet:has(.costume-dialog){width:min(100%,820px);max-width:none;border:8px solid transparent;border-image:url(img/menu/frame.webp?h=07274099) 16 24 fill / 1 / 0 repeat;background:#422c20}
 #layer .sheet:has(.costume-rates){width:min(100%,455px)}
 #layer .sheet:has(.costume-results){width:min(100%,640px)}
@@ -1261,7 +1256,6 @@ body.page #view.reading{
 .wardrobe-preview .keeper-figure-wrap{width:min(100%,29dvh);margin:auto}
 .wardrobe-facing{position:absolute;z-index:3;inset:2px 2px auto;display:flex;align-items:center;justify-content:space-between;--focus-offset:-4px}
 .wardrobe-facing output{font-size:13px;white-space:nowrap;color:#513b29}
-.keeper-sunset .wardrobe-facing output{color:#fff5d9;text-shadow:0 1px 2px #251f36}
 .wardrobe-facing .book-form-arrow::before{background:#fff3d9e6;border-color:#967247;box-shadow:0 2px #6b492c4d}
 .wardrobe-facing .book-form-arrow:active{transform:translateY(1px)}
 .wardrobe-label{display:grid;gap:2px;align-content:center;min-height:72px;padding-top:6px}
@@ -1272,6 +1266,8 @@ body.page #view.reading{
 .wardrobe-list [aria-pressed="false"].register-button{background:#edd4ac;color:#6b4524;box-shadow:inset 0 1px #fff5cb,inset 0 -2px #c79a65}
 .wardrobe-grid{display:grid;grid-auto-rows:max-content;align-content:start;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px 6px;overflow:auto;overscroll-behavior:contain;
   max-height:min(42dvh,380px);min-height:120px;padding:7px;border:1px solid #b88955;border-radius:5px;background:#85512818}
+.wardrobe-grid:has(>.wardrobe-slot:only-child){align-content:center}
+.wardrobe-slot:only-child{grid-column:1/-1}
 .wardrobe-grid p{grid-column:1/-1;text-align:center;margin:24px 0}
 .wardrobe-slot{position:relative;justify-self:center;width:100%;max-width:84px;display:flex;flex-direction:column;align-items:center;min-width:0;min-height:44px;gap:3px;color:#53351f;font:500 12px/1.25 Paperlogy,sans-serif}
 .wardrobe-slot .costume-tile{width:min(100%,clamp(54px,9.5dvh,78px));flex:none}
@@ -3187,13 +3183,12 @@ ITEM_CATALOG.set(COSTUME_TICKET,{id:COSTUME_TICKET,name:'코스튬 뽑기권',ki
 const COSTUME_EXCHANGE=10;
 const COSTUME_SLOTS={hat:'모자',face:'얼굴',top:'상의',bottom:'하의',shoes:'신발',gloves:'장갑',
   hand:'손에 드는 장식',hair:'머리 장식',back:'등 장식',sky:'프로필 배경',prop:'프로필 소품',floor:'프로필 바닥',effect:'캐릭터 이펙트'};
-// 확률은 1,000분율. 부위와 상관없이 등급을 먼저 뽑는다.
+// 등록된 의상이 있는 등급끼리만 가중치를 나눠 쓴다. 전체 등급의 합은 1,000이다.
 const COSTUME_GRADES=[
   {grade:'일반',rate:417,pieces:1},{grade:'희귀',rate:280,pieces:2},{grade:'레어',rate:170,pieces:3},
   {grade:'고급',rate:90,pieces:5},{grade:'영웅',rate:30,pieces:8},{grade:'유니크',rate:10,pieces:12},
   {grade:'레전드',rate:3,pieces:20}
 ];
-// 정식 의상만 번호를 매긴다. 기존 시험 의상도 저장에는 고정 ID를 쓴다.
 const COSTUMES=[
   {id:'costume-001',number:1,featured:1,slot:'top',name:'흰 티',grade:'일반',art:'tee',
     icon:'img/shop/costumes/001-white-tee/icon.webp?h=1ed91cbb',
@@ -3202,25 +3197,12 @@ const COSTUMES=[
       right:'img/shop/costumes/001-white-tee/right.webp?h=3121564b','back-right':'img/shop/costumes/001-white-tee/back-right.webp?h=552ba5b4',
       back:'img/shop/costumes/001-white-tee/back.webp?h=c8a21fd0','back-left':'img/shop/costumes/001-white-tee/back-left.webp?h=3b65b35d',
       left:'img/shop/costumes/001-white-tee/left.webp?h=b3816016','front-left':'img/shop/costumes/001-white-tee/front-left.webp?h=ca8563cb'
-    }},
-  {id:'demo-maple',slot:'top',name:'단풍 재킷',grade:'일반',art:'coat',color:'#d95739'},
-  {id:'demo-chestnut',slot:'bottom',name:'밤색 바지',grade:'일반',art:'pants',color:'#995039'},
-  {id:'demo-trail',slot:'shoes',name:'산길 장화',grade:'일반',art:'boots',color:'#b07542'},
-  {id:'demo-forest',featured:2,slot:'hat',name:'숲빛 베레모',grade:'희귀',art:'beret',color:'#448f68'},
-  {id:'demo-gloves',slot:'gloves',name:'꿀빛 장갑',grade:'희귀',art:'mittens',color:'#efa544'},
-  {id:'demo-round',slot:'face',name:'동글 안경',grade:'희귀',art:'glasses',color:'#76d6cf'},
-  {id:'demo-star',featured:3,slot:'hand',name:'별빛 등불',grade:'레어',art:'lantern',color:'#ee893e'},
-  {id:'demo-bloom',slot:'hair',name:'들꽃 핀',grade:'레어',art:'flower',color:'#fa7283'},
-  {id:'demo-grass',slot:'floor',name:'풀꽃 언덕',grade:'레어',art:'grass',color:'#68a950'},
-  {id:'demo-dusk',slot:'sky',name:'저녁 노을',grade:'고급',art:'sunset',color:'#eb7c60'},
-  {id:'demo-cat',slot:'prop',name:'낮잠 고양이',grade:'고급',art:'cat',color:'#e39946'},
-  {id:'demo-ocean',slot:'top',name:'바다 제복',grade:'영웅',art:'coat',color:'#3885c3'},
-  {id:'demo-wing',featured:4,slot:'back',name:'새벽 날개',grade:'영웅',art:'wings',color:'#8bcfee'},
-  {id:'demo-crown',featured:5,slot:'hat',name:'별빛 왕관',grade:'유니크',art:'crown',color:'#f1ae29'},
-  {id:'demo-stars',slot:'effect',name:'은하수',grade:'레전드',art:'spark',color:'#f6b44c'}
+    }}
 ];
 const COSTUME_BY_ID=new Map(COSTUMES.map(item=>[item.id,item]));
-const COSTUME_POOLS=new Map(COSTUME_GRADES.map(({grade})=>[grade,COSTUMES.filter(item=>item.grade===grade)]));
+const COSTUME_POOLS=COSTUME_GRADES.map(rule=>({...rule,items:COSTUMES.filter(item=>item.grade===rule.grade)}))
+  .filter(pool=>pool.items.length);
+const COSTUME_WEIGHT=COSTUME_POOLS.reduce((sum,pool)=>sum+pool.rate,0);
 function costumeOpen(s){return !PUBLIC&&s.inn>=SHOP_INN;}
 function wearablePieces(owned,outfit){
   const worn={};
@@ -3249,14 +3231,10 @@ function exchangeCostumeTicket(s){
   return true;
 }
 function rollCostume(rand){
-  let roll=Math.floor(rand()*1000);
-  for(const rule of COSTUME_GRADES){
-    if(roll<rule.rate){
-      // 같은 등급의 의상은 임시로 균등 추첨한다.
-      const pool=COSTUME_POOLS.get(rule.grade);
-      return pool[Math.floor(rand()*pool.length)];
-    }
-    roll-=rule.rate;
+  let roll=Math.floor(rand()*COSTUME_WEIGHT);
+  for(const {rate,items} of COSTUME_POOLS){
+    if(roll<rate)return items[Math.floor(rand()*items.length)];
+    roll-=rate;
   }
 }
 function drawCostumes(s,cost,rand=Math.random){
@@ -3267,7 +3245,7 @@ function drawCostumes(s,cost,rand=Math.random){
   wallet.tickets-=cost;
   // 같은 묶음 안에서 두 번째로 나온 것도 중복으로 처리한다.
   return draws.map(item=>{
-    const pieces=wallet.owned.includes(item.id)?COSTUME_GRADES.find(r=>r.grade===item.grade).pieces:0;
+    const pieces=wallet.owned.includes(item.id)?COSTUME_POOLS.find(r=>r.grade===item.grade).pieces:0;
     if(pieces)wallet.pieces+=pieces;
     else wallet.owned.push(item.id);
     return {item,pieces};
@@ -3294,7 +3272,7 @@ function recipeBookChoices(s,book){
 /* DEV_ONLY_START */
 const DEV_NEWS=[
   {v:'1.15',id:'dev-p1.4.3-v1.15',date:'2026.12.12',time:'19:23',sections:[
-    {title:'여관 주인의 옷장',notes:['여관 6레벨부터 상점에서 코스튬을 뽑고 내 정보에서 옷장을 열 수 있어요.','첫 번째 코스튬은 일반 등급 상의인 흰 티예요. 옷장 전체 보기에서 시험 의상 15종도 함께 입어 보세요.','갈아입은 옷은 초상화와 숲길 청소에도 보여요.']},
+    {title:'여관 주인의 옷장',notes:['여관 6레벨부터 상점에서 코스튬을 뽑고 내 정보에서 옷장을 열 수 있어요.','첫 번째 코스튬은 일반 등급 상의인 흰 티예요.','갈아입은 옷은 초상화와 숲길 청소에도 보여요.']},
     {title:'코스튬 뽑기와 조각 교환',notes:['출석으로 모은 뽑기권은 상점에서 확인할 수 있어요. 1장으로 한 번, 5장으로 여섯 번 뽑아요.','이미 가진 의상이 나오면 마법의 조각을 받아요. 조각 10개를 뽑기권 1장으로 교환할 수 있어요.']},
     {title:'상점과 카드 짝 맞추기',notes:['상점에는 코스튬, 캐시, 조각 교환이 있어요. 캐시에서 여관 티켓 묶음을 볼 수 있고 구매는 준비 중이에요.','카드 짝 맞추기에서 방향키로 이동하고 Enter나 스페이스바로 카드를 뒤집을 수 있어요.']}]},
   {v:'1.14',id:'dev-p1.4.3-v1.14',date:'2026.12.12',time:'17:19',sections:[
@@ -6575,7 +6553,7 @@ const WORLD={"phases":{"dawn":{"bg":"img/sky/dawn/bg.webp?h=bd87ecd8","top":"#10
 // ===== ASSET HASH START =====
 // tools/prep-assets.py 가 만든 값. 손으로 고치지 말고 도구를 다시 돌린다.
 const ASSET_HASH={"img/items/bat-wing.webp":"ee4920fd","img/items/bone.webp":"229e396b","img/items/borders/border-hero.webp":"3420e809","img/items/borders/border-high.webp":"4a7086e0","img/items/borders/border-legend.webp":"a8837052","img/items/borders/border-legendary.webp":"ea04d188","img/items/borders/border-rare.webp":"b83136f1","img/items/borders/border-uncommon.webp":"2fc9b550","img/items/borders/border-unique.webp":"4ed4fb85","img/items/broken-arrow.webp":"c4513f2e","img/items/gravel.webp":"be6cafaa","img/items/leaf.webp":"2dc55012","img/items/leather.webp":"83e3d5c2","img/items/pebble.webp":"bb421cfb","img/items/rope.webp":"d5efab0c","img/items/slime-jelly.webp":"b143caac","img/items/spider-silk.webp":"05276df5","img/items/twig.webp":"90b243ce","img/items/wild-mushroom.webp":"adb7aefd","img/items/wolf-tooth.webp":"ab453918","img/items/worn-glove.webp":"1db7593b","img/guestbook/catalog/anonymous-guest.webp":"5697e2fe","img/guestbook/catalog/bag.webp":"5ce37547","img/guestbook/catalog/chest.webp":"82af622d","img/guestbook/catalog/mushroom-soup.webp":"9d455d96","img/guestbook/catalog/oakleaf-potion.webp":"5baa3213","img/guestbook/catalog/wooden-cookbook.webp":"bd7a9b3b","img/tutorial/bag-items.webp":"c3bcd972","img/tutorial/bathing.webp":"cdc91759","img/tutorial/guest-cards.webp":"0db8839f","img/tutorial/item-sale.webp":"d454b4b7","img/tutorial/merchant-level.webp":"3f2b55f7","img/tutorial/merchant-loot.webp":"37206ff0","img/tutorial/merchant-shelf.webp":"fdba49d0","img/tutorial/merchant-visit.webp":"119f0df1","img/tutorial/return-gift.webp":"7e9337f1","img/tutorial/spring-hours.webp":"d473d2b6","img/tutorial/walking.webp":"78d61a86","img/restaurant/order-tickets/chill.webp":"48a30df4","img/restaurant/order-tickets/coin.webp":"ba502254","img/restaurant/order-tickets/cookbook.webp":"cf108762","img/restaurant/order-tickets/crate.webp":"3e7a6121","img/restaurant/order-tickets/flip.webp":"afcb85ec","img/restaurant/order-tickets/frame.webp":"18f30c34","img/restaurant/order-tickets/header.webp":"9d32e7ee","img/restaurant/order-tickets/lock.webp":"1ac7faff","img/restaurant/order-tickets/mushroom-pudding.webp":"8dca65e5","img/restaurant/order-tickets/panel-wood.webp":"67f85474","img/restaurant/order-tickets/restaurant-lv1.webp":"def92d42","img/restaurant/order-tickets/restaurant-lv2-preview.webp":"98a3a91c","img/restaurant/order-tickets/shelf-frame.webp":"815c8ce7","img/restaurant/order-tickets/shelf-plate.webp":"b5f3e466","img/restaurant/order-tickets/shelf-wood.webp":"819897cb","img/restaurant/order-tickets/slime-pudding.webp":"bc7a50eb","img/restaurant/order-tickets/stir.webp":"98c30fe7","img/restaurant/order-tickets/upgrade.webp":"297a80b2","audio/inn-theme-2.mp3":"de4b79db","audio/inn-theme-3.mp3":"cd58d405","audio/inn-theme-4.mp3":"67d60e5f","audio/inn-theme-5.mp3":"94db9525","audio/inn-theme.mp3":"4001084b"};
-const BUILD='6289bc743e03';
+const BUILD='d53801da7799';
 // ===== ASSET HASH END =====
 // Every picture and font address carries a fingerprint of the file, so a changed file is fetched
 // at once and an unchanged one stays cached. Addresses written in this file are stamped by the tool;
@@ -8747,11 +8725,19 @@ function validBackup(s){
   /* DEV_ONLY_START */
   // 뽑기권을 가방에 담던 구버전은 옷장 없이도 복원한다.
   if(s.costume!==undefined){
+    // v1.15의 단종 의상은 백업 검증에만 쓰고, 복원할 때 costumeFrom에서 제외한다.
+    const retired=new Map([
+      ['demo-maple','top'],['demo-chestnut','bottom'],['demo-trail','shoes'],['demo-forest','hat'],
+      ['demo-gloves','gloves'],['demo-round','face'],['demo-star','hand'],['demo-bloom','hair'],
+      ['demo-grass','floor'],['demo-dusk','sky'],['demo-cat','prop'],['demo-ocean','top'],
+      ['demo-wing','back'],['demo-crown','hat'],['demo-stars','effect']
+    ]);
+    const slotOf=id=>COSTUME_BY_ID.get(id)?.slot??retired.get(id);
     const c=s.costume;
     if(!object(c)||![c.tickets,c.pieces].every(n=>Number.isSafeInteger(n)&&n>=0)||
       !keys(c.owned)||!object(c.equipped)||new Set(c.owned).size!==c.owned.length||
-      c.owned.some(id=>!COSTUME_BY_ID.has(id))||
-      Object.keys(wearablePieces(c.owned,c.equipped)).length!==Object.keys(c.equipped).length)return false;
+      c.owned.some(id=>!slotOf(id))||
+      Object.entries(c.equipped).some(([slot,id])=>!c.owned.includes(id)||slotOf(id)!==slot))return false;
   }
   /* DEV_ONLY_END */
   const w=s.guestWorld;
@@ -8884,44 +8870,8 @@ function settingsFields(){
    +'<footer class="settings-footer"><button class="register-button danger" data-act="reset">처음부터 다시 시작</button></footer></div>';
 }
 /* DEV_ONLY_START */
-// 시험 의상 도트. 옷장 아이콘과 실제 착용 그림이 같은 도안을 사용한다.
-// 머리 장식은 머리 위 14칸 이내. 모자는 몸의 배율 계산에 포함시키지 않는다.
-const COSTUME_PIXELS={
-  beret:['......###......','.....#gg#......','...###gg####...','..#wwxxxxxxx##.','.#wxxxxxxxxxxx#','#xxxxxxxxxxxxd#','#xxxxxxxxxxxdd#','.##ggggggggd##.','..##########...'],
-  crown:['.......#.......','.#....#w#....#.','#g#..#wxg#..#g#','#wx##wxgxg##xx#','#xgxxgxrxgxxgx#','.gxxgggrgggxxg.','.#gwggggggggg#.','.#xxxxxxxxxxx#.','..###########..'],
-  glasses:['.####...####.','#wxxx#.#wxxx#','#wxxx###wxxx#','#xxxd#.#xxxd#','.####...####.'],
-  coat:['...##..##...','..#xg##gx#..','.#xxwggwxx#.','#xxxxggxxxx#','#xxx#gg#xxx#','#ggx#xx#xgg#','.##x#gg#x##.','...#xxxx#...','...#xggx#...','...#xxxx#...','...#gggg#...','....####....'],
-  pants:['.#########.','.#gggwggg#.','.#xxxxxxd#.','.#xxxxxxd#.','.#xxx#xxd#.','.#xxx#xxd#.','#xxxd.#xxd#','#xxxd.#xxd#','#ggg#.#ggg#','.###...###.'],
-  boots:['.####...####.','#gggg#.#gggg#','#xxxx#.#xxxx#','.xxxd...xxxd.','.xxxd...xxxd.','.xxxx#..xxxx#','.#xxxx#.#xxx#','.#####..####.'],
-  mittens:['..##....##..','.#wx#..#wx#.','#wxxx##wxxx#','#xxxx##xxxx#','#xxxd##xxxd#','.#xx#..#xx#.','.#gg#..#gg#.','..##....##..'],
-  lantern:['...###...','..#...#..','..#...#..','.#######.','#ggggggg#','.#######.','.#xgwgx#.','.#gwwwg#.','.#xgwgx#.','.#xxxxx#.','..#####..','...#g#...','....#....'],
-  flower:['...##...','..#ww#..','##wxxw##','#xxggxx#','#xxggxx#','##xxxx##','..#xx#..','...##...'],
-  wings:['##.........##','#w##.....##w#','#www#...#www#','.wxxx#.#xxxw.','#wwwxx#xxwww#','.wwxxx#xxxww.','..#wxx#xxw#..','...#wx#xw#...','....##.##....'],
-  spark:['........#....','...g...#w#...','..gwg...#....','...g....x....','.......xwx...','......xwwwx..','..x..xwwwwwx.','.xwx..xwwwx..','xwwwx..xwx...','.xwx....x....','..x..........'],
-  sunset:['#############','#ppppppppppp#','#ppppppppwww#','#xxxxxxxxxxx#','#xxxxxgggxxx#','#xxxxgwwwgxx#','#xxxgwwwwwgx#','#gxxxxxxxxxx#','#dggggggggdd#','#dddddggdddd#','#############'],
-  grass:['...w.........','..wgw....w...','...l....wgw..','.l.l..l..l.l.','lxllxlxlxllxl','#xxxxxxxxxxx#','.ddxxddxxdd#.','..#########..'],
-  cat:['.#...#.....','.#x##x#....','.#xxxx#....','#x#xx#x###.','#wwrrwwxxx#','.##wwxxxxd#','.#w##w##xd#','..########.']
-};
-function stampPart(ctx,item,x,y,scale){
-  const lines=COSTUME_PIXELS[item.art];
-  const palette={'#':'#352031',x:item.color,d:'#713c37',w:'#fff4cc',g:'#ffcf66',r:'#eb5261',p:'#836199',l:'#bae276'};
-  const left=Math.round(x-lines[0].length*scale/2),top=Math.round(y-lines.length*scale/2);
-  lines.forEach((row,j)=>{
-    for(let i=0;i<row.length;i++){
-      const fill=palette[row[i]];
-      if(fill){ctx.fillStyle=fill;ctx.fillRect(left+i*scale,top+j*scale,scale,scale);}
-    }
-  });
-}
-const costumeIcons=new Map();
 function costumeIcon(item){
-  if(!item.icon&&!costumeIcons.has(item.id)){
-    const tile=document.createElement('canvas'),rows=COSTUME_PIXELS[item.art];
-    tile.width=tile.height=64;
-    stampPart(tile.getContext('2d'),item,32,32,Math.floor(60/Math.max(rows.length,rows[0].length)));
-    costumeIcons.set(item.id,tile.toDataURL());
-  }
-  return '<img class="costume-icon" src="'+(item.icon||costumeIcons.get(item.id))+'" alt="" draggable="false">';
+  return '<img class="costume-icon" src="'+item.icon+'" alt="" draggable="false">';
 }
 // 숲길 청소는 옆모습이다. 정지 그림의 옷감 색으로 어깨부터 소매 끝까지만 덮고
 // 팔꿈치와 손은 원래 동작을 따라 드러낸다. 점은 옷을 입히지 않는 칸이다.
@@ -8944,85 +8894,40 @@ const TEE_MOTION={
     '...sxxd','...sxxd','...sxxd','...sxxd','....sxd','....sdd'
   ]
 };
-// 오른쪽 화살표 순서. 시험 장식의 얼굴 방향과 손 위치는 128칸 기준이다.
+// 옷장에서 오른쪽 화살표를 누를 때의 순서.
 const KEEPER_STANDING={
-  front:        {label:'정면',     src:'img/keeper/stand-front.webp?h=0e2a7401',      dx:0, hand:42,gloves:[48,79]},
-  'front-right':{label:'앞오른쪽', src:'img/keeper/stand-front-right.webp?h=e32e81ea',dx:10,hand:42,gloves:[51,80]},
-  right:        {label:'오른쪽',   src:'img/keeper/stand-right.webp?h=beb31730',     dx:22,hand:57,gloves:[62]},
-  'back-right': {label:'뒤오른쪽', src:'img/keeper/stand-back-right.webp?h=7c26dc25',dx:10,hand:79,gloves:[74]},
-  back:         {label:'뒷면',     src:'img/keeper/stand-back.webp?h=2b3387a6',      dx:0, hand:85,gloves:[46,80]},
-  'back-left':  {label:'뒤왼쪽',   src:'img/keeper/stand-back-left.webp?h=36296885', dx:-10,hand:48,gloves:[53]},
-  left:         {label:'왼쪽',     src:'img/keeper/stand-left.webp?h=c3835640',      dx:-22,hand:56,gloves:[63]},
-  'front-left': {label:'앞왼쪽',   src:'img/keeper/stand-front-left.webp?h=dca2316a',dx:-10,hand:42,gloves:[47,76]}
+  front:        {label:'정면',     src:'img/keeper/stand-front.webp?h=0e2a7401'},
+  'front-right':{label:'앞오른쪽', src:'img/keeper/stand-front-right.webp?h=e32e81ea'},
+  right:        {label:'오른쪽',   src:'img/keeper/stand-right.webp?h=beb31730'},
+  'back-right': {label:'뒤오른쪽', src:'img/keeper/stand-back-right.webp?h=7c26dc25'},
+  back:         {label:'뒷면',     src:'img/keeper/stand-back.webp?h=2b3387a6'},
+  'back-left':  {label:'뒤왼쪽',   src:'img/keeper/stand-back-left.webp?h=36296885'},
+  left:         {label:'왼쪽',     src:'img/keeper/stand-left.webp?h=c3835640'},
+  'front-left': {label:'앞왼쪽',   src:'img/keeper/stand-front-left.webp?h=dca2316a'}
 };
 const KEEPER_POSES=Object.keys(KEEPER_STANDING);
-// 128칸짜리 기본 몸에서 옷만 입힌다. 명암과 실제 다리 모양, 빗자루는 원본 프레임을 따른다.
-function dressBody(ctx,parts,pose,offset,frameIndex){
-  const sleeve=parts.top?.art==='tee'&&TEE_MOTION[pose];
-  if(!parts.top?.color&&!sleeve&&!parts.bottom&&!parts.shoes&&!parts.gloves)return;
-  const standing=KEEPER_STANDING[pose];
-  const seam=standing?64+Math.round(standing.dx*.4):71;
-  const rect=ctx.getImageData(32,76,64,48),pixels=rect.data;
-  const colors={};
-  for(const key of ['top','bottom','shoes','gloves']){
-    if(parts[key]?.color)colors[key]=parts[key].color.slice(1).match(/../g).map(v=>parseInt(v,16));
-  }
-  const left=pose==='sweep'?[53,53,53,53,54,55,55,54,54,55,55,56][frameIndex]:45;
-  const shoulder=(pose==='walk'?75:77)+offset;
-  for(let i=0;i<pixels.length;i+=4){
-    if(pixels[i+3]<96||Math.abs(pixels[i]-pixels[i+1])>16)continue;
-    const x=32+i/4%64,y=76+Math.floor(i/256);
-    if(sleeve){
-      const cloth=TEE_COLORS[sleeve[y-shoulder]?.[x-left]];
-      if(cloth){pixels.set(cloth,i);continue;}
-    }
-    if(pixels[i]<38||y<80+offset)continue;
-    const glove=standing?(y>=94&&y<(pose==='front'?103:101)&&standing.gloves.some(cx=>Math.abs(x-cx)<=4)):
-      (y>=87+offset&&y<96+offset&&x>=64&&x<81);
-    const slot=glove?'gloves':y>=110?'shoes':y>=100+offset?'bottom':'top';
-    let rgb=colors[slot];
-    if(!rgb)continue;
-    if((slot==='top'&&(y===97+offset||Math.abs(x-seam)<=1&&y%6<3||y===81+offset))||
-       (slot==='shoes'&&y===110)||(slot==='bottom'&&y===100+offset))rgb=[255,205,100];
-    const shade=Math.min(1.16,(pixels[i]+pixels[i+1])/121);
-    for(let k=0;k<3;k++)pixels[i+k]=rgb[k]*shade;
-  }
-  ctx.putImageData(rect,32,76);
-}
-// 서 있는 8방향과 걷기·쓸기 각 12장 모두 같은 옷장 데이터를 쓴다.
-// 장식은 기본 몸의 머리·손 위치를 따라가고 프로필 전용 소품은 놀이에 나타나지 않는다.
-function keeperSheet(source,pose,equipped,topLayer){
-  const parts=Object.fromEntries(Object.entries(equipped).map(([slot,id])=>[slot,COSTUME_BY_ID.get(id)]));
-  const walk=pose==='walk',sweep=pose==='sweep',side=walk||sweep;
-  const standing=KEEPER_STANDING[pose],rear=pose.startsWith('back'),dx=standing?.dx??20;
-  const sheet=document.createElement('canvas'),frame=document.createElement('canvas');
-  frame.width=frame.height=sheet.height=128;sheet.width=128*(side?12:1);
-  const dst=sheet.getContext('2d'),ctx=frame.getContext('2d',{willReadFrequently:true});
-  for(let i=0;i<sheet.width/128;i++){
-    const dy=walk?[3,5,5,1,3,5,5,1,4,5,4,3][i]:sweep?[0,0,0,1,2,3,3,2,1,2,3,3][i]:0;
-    const x=sweep?[64,64,64,65,67,68,68,67,66,67,68,69][i]:64;
-    const place=(slot,cx,cy,scale)=>{if(parts[slot])stampPart(ctx,parts[slot],cx,cy,scale);};
-    ctx.clearRect(0,0,128,128);
-    ctx.drawImage(source,i*128,0,128,128,0,0,128,128);
-    dressBody(ctx,parts,pose,dy,i);
-    if(topLayer)ctx.drawImage(topLayer,0,0);
-    if(!rear)ctx.globalCompositeOperation='destination-over';
-    place('back',side?48:64-dx/2,87+dy,5);
-    ctx.globalCompositeOperation='source-over';
-    if(!side){
-      place('prop',102,109,3);
-      place('hand',standing.hand,109,2);
-    }else{
-      place('hand',sweep?77:72,101+dy,1);
-    }
-    if(!rear)place('face',x+dx,55+dy,Math.abs(dx)>=20?2:4);
-    place('hat',x,21+dy,4);
-    const flower=22-Math.round(Math.abs(dx)*.6);
-    place('hair',x+(side?4:rear?20:dx<0?flower:-flower),39+dy,2);
-    place('effect',26,49+dy,2);
-    place('effect',104,71-dy,2);
-    dst.drawImage(frame,i*128,0);
-  }
+// 걷기와 쓸기 각 12장의 어깨 위치에 맞춰 흰 티를 입힌다.
+function teeMotionSheet(source,pose){
+  const walk=pose==='walk',sleeve=TEE_MOTION[pose];
+  const offsets=walk?[3,5,5,1,3,5,5,1,4,5,4,3]:[0,0,0,1,2,3,3,2,1,2,3,3];
+  const width=Math.max(...sleeve.map(row=>row.length));
+  const sheet=document.createElement('canvas');
+  sheet.width=128*offsets.length;sheet.height=128;
+  const ctx=sheet.getContext('2d',{willReadFrequently:true});
+  ctx.drawImage(source,0,0);
+  offsets.forEach((dy,i)=>{
+    const left=walk?45:[53,53,53,53,54,55,55,54,54,55,55,56][i];
+    const x=i*128+left,y=(walk?75:77)+dy;
+    const rect=ctx.getImageData(x,y,width,sleeve.length);
+    const pixels=rect.data;
+    sleeve.forEach((row,r)=>{
+      for(let c=0;c<row.length;c++){
+        const cloth=TEE_COLORS[row[c]],j=4*(r*width+c);
+        if(cloth&&pixels[j+3]>=96&&Math.abs(pixels[j]-pixels[j+1])<=16)pixels.set(cloth,j);
+      }
+    });
+    ctx.putImageData(rect,x,y);
+  });
   return sheet;
 }
 const keeperSources=new Map();
@@ -9041,17 +8946,19 @@ function showKeeperLook(host,pose,outfit){
   const image=host.querySelector('img'),key=pose+JSON.stringify(outfit);
   if(image.dataset.look===key)return;
   image.dataset.look=key;
-  host.classList.toggle('dressed',Boolean(outfit.hat));
-  host.classList.toggle('with-top',Boolean(outfit.top));
-  host.classList.toggle('keeper-sunset',Boolean(outfit.sky));
-  host.classList.toggle('keeper-grass',Boolean(outfit.floor));
   const path=KEEPER_STANDING[pose].src;
-  if(!Object.keys(outfit).length){image.src=path;return;}
   const overlay=COSTUME_BY_ID.get(outfit.top)?.overlay?.[pose];
-  Promise.all([keeperSource(path),overlay&&keeperSource(overlay)]).then(([base,topLayer])=>{
+  host.classList.toggle('with-top',Boolean(overlay));
+  if(!overlay){image.src=path;return;}
+  Promise.all([keeperSource(path),keeperSource(overlay)]).then(([base,topLayer])=>{
     if(!image.isConnected||image.dataset.look!==key)return;
-    image.src=base?keeperSheet(base,pose,outfit,topLayer).toDataURL():path;
-    if(!base||(overlay&&!topLayer))delete image.dataset.look;
+    if(!base||!topLayer){image.src=path;delete image.dataset.look;return;}
+    const frame=document.createElement('canvas');
+    frame.width=frame.height=128;
+    const ctx=frame.getContext('2d');
+    ctx.drawImage(base,0,0);
+    ctx.drawImage(topLayer,0,0);
+    image.src=frame.toDataURL();
   });
 }
 
@@ -9122,7 +9029,10 @@ function costumeDialog(title,html,mode){
   $('#layer .inn-close').focus({preventScroll:true});
 }
 function showCostumeRates(){
-  const rows=COSTUME_GRADES.map(r=>'<tr><th scope="row">'+itemText(r.grade,r.grade)+'</th><td>'+r.rate/10+'%</td><td>'+r.pieces+'개</td></tr>').join('');
+  const rows=COSTUME_POOLS.map(({grade,rate,pieces})=>{
+    const percent=Math.round(rate*1000/COSTUME_WEIGHT)/10;
+    return '<tr><th scope="row">'+itemText(grade,grade)+'</th><td>'+percent+'%</td><td>'+pieces+'개</td></tr>';
+  }).join('');
   costumeDialog('코스튬 뽑기 확률','<div class="costume-paper"><table><thead><tr><th>등급</th><th>1회 확률</th><th>중복 시 마법의 조각</th></tr></thead><tbody>'
     +rows+'</tbody></table><p>5+1회도 한 개씩 같은 확률로 뽑아요.<br>같은 등급의 의상은 모두 확률이 같아요.</p></div>','costume-rates');
 }
@@ -9883,8 +9793,7 @@ function sweepStage(host,pick){
   const ready=new Promise(r=>{resolveReady=r;});
   const art=name=>asset('img/minigames/sweep/'+name+'.webp');
   const [w0,h0]=size();
-  const outfit=costumeOpen(state)?state.costume.equipped:{};
-  const dressed=Object.keys(outfit).some(slot=>!['sky','floor','prop'].includes(slot));
+  const dressed=costumeOpen(state)&&COSTUME_BY_ID.get(state.costume.equipped.top)?.art==='tee';
   const sheetKey=pose=>dressed?pose+'-outfit':pose;
   const game=new Phaser.Game({type:Phaser.AUTO,parent:host,width:w0,height:h0,transparent:true,banner:false,audio:{noAudio:true},
     scale:{mode:Phaser.Scale.NONE,zoom:1/dpr},render:{antialias:true},loader:{imageLoadType:'HTMLImageElement'},
@@ -9900,7 +9809,7 @@ function sweepStage(host,pick){
         if(dressed){
           for(const pose of ['walk','sweep']){
             const base=this.textures.get(pose).getSourceImage();
-            this.textures.addSpriteSheet(sheetKey(pose),keeperSheet(base,pose,outfit),{frameWidth:128,frameHeight:128});
+            this.textures.addSpriteSheet(sheetKey(pose),teeMotionSheet(base,pose),{frameWidth:128,frameHeight:128});
           }
         }
         for(const n of ['forest-day','forest-night',sheetKey('walk'),sheetKey('sweep'),'bug'])this.textures.get(n).setFilter(Phaser.Textures.FilterMode.NEAREST);
@@ -9955,7 +9864,7 @@ function sweepStage(host,pick){
     halt(){
       if(gone||!walker)return null;
       if(calm)walker.setTexture(sheetKey('sweep'),11);else walker.play('sweep');
-      return {left:walker.x/dpr,top:walker.y/dpr,width:walker.displayWidth/dpr,hat:outfit.hat};
+      return {left:walker.x/dpr,top:walker.y/dpr,width:walker.displayWidth/dpr};
     },
     // list: [{kind,x,y}] (CSS 픽셀 중심)
     items(list){
@@ -10064,7 +9973,7 @@ function playSweep(run){
       const w=field.querySelector('.adv-walker');
       if(w){w.classList.add('sweeping');at={left:w.offsetLeft,top:w.offsetTop,width:w.offsetWidth};}
     }
-    if(at)field.insertAdjacentHTML('beforeend','<span class="adv-stop" aria-hidden="true" style="left:'+Math.round(at.left+at.width*(at.hat?0.84:0.62))+'px;top:'+Math.round(at.top+at.width*(at.hat?0.03:0.14))+'px"></span><span class="adv-banner"><span>멈췄어요! 바닥을 살펴봐요</span></span>');
+    if(at)field.insertAdjacentHTML('beforeend','<span class="adv-stop" aria-hidden="true" style="left:'+Math.round(at.left+at.width*0.62)+'px;top:'+Math.round(at.top+at.width*0.14)+'px"></span><span class="adv-banner"><span>멈췄어요! 바닥을 살펴봐요</span></span>');
   }
   function sweep(){
     const r=minigameRound(game,run.grade,round);

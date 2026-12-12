@@ -87,7 +87,8 @@ def check(browser, url):
     legacy = deepcopy(envelope)
     del legacy['save']['costume']
     preview(legacy, True)
-    for invalid in [dict(pieces=-1), dict(equipped={'hat':'demo-crown'}), dict(tickets=0.1)]:
+    for invalid in [dict(pieces=-1), dict(equipped={'hat':'demo-crown'}), dict(tickets=0.1),
+                    dict(owned=['demo-unknown']), dict(owned=['demo-crown'], equipped={'top':'demo-crown'})]:
         broken = deepcopy(envelope)
         broken['save']['costume'].update(invalid)
         preview(broken, False)
@@ -216,6 +217,7 @@ def check_costume(browser, url):
         localStorage.setItem(key,JSON.stringify({
           v:1,season:1,inn:6,innkeeper:'솔잎',openingCue:'',dodoringLetter:'read',nextGuest:1e12,
           heroes:{},parties:[],guests:[],gold:1500,lastSeen:Date.now(),discovered:ids,boardBuilt:true,
+          costume:{tickets:0,pieces:5,owned:['demo-forest'],equipped:{hat:'demo-forest'}},
           merchant:{firstVisitAt:Date.now()-300000},guestWorld:{items:{'costume-gacha-ticket':5},
           introduced:ids,merchantGuide:'read',guestbookGuide:'read',itemGuide:'read',preferenceGuide:'read'}
         }));
@@ -231,11 +233,18 @@ def check_costume(browser, url):
 
     page.locator('#tabs [data-tab="shop"]').click()
     expect(page.locator('.costume-wallet')).to_contain_text('5장')
+    expect(page.locator('.shop2-pool-slot')).to_have_count(1)
+    click('costume-rates')
+    expect(page.locator('.costume-rates tbody tr')).to_have_count(1)
+    expect(page.locator('.costume-rates tbody tr > *')).to_have_text(['일반', '100%', '1개'])
+    click('close')
     tee = page.locator('[data-act="costume-preview"][data-id="costume-001"]')
     icon = tee.locator('.costume-icon').get_attribute('src')
     assert '001-white-tee/icon.webp' in icon
     before = wardrobe()
+    assert before == dict(tickets=5, pieces=5, owned=[], equipped={})
     tee.click()
+    expect(page.locator('.wardrobe-slot')).to_have_count(1)
     expect(page.locator('.wardrobe-label')).to_contain_text('001 · 흰 티')
     expect(page.locator('.wardrobe-label')).to_contain_text('일반 · 상의')
     preview = page.locator('.wardrobe-preview img')
@@ -269,14 +278,14 @@ def check_costume(browser, url):
     assert wardrobe() == before
     expect(page.locator('[data-act="wardrobe-apply"]')).to_be_disabled()
     click('close')
-    # Six copies of the same unique hat. Only the first one goes into the closet.
-    page.locator('[data-act="costume-draw"][data-i="5"]').evaluate("""button=>{
-        const original=Math.random;
-        try{Math.random=()=>0.99;button.click();}finally{Math.random=original;}
-    }""")
-    expect(page.locator('.costume-prizes li')).to_have_count(6)
-    assert wardrobe() == dict(tickets=0, pieces=60, owned=['demo-crown'], equipped={})
+    # The first tee goes into the closet and five duplicates earn a piece each.
+    page.locator('[data-act="costume-draw"][data-i="5"]').click()
+    expect(page.locator('.costume-prizes li strong')).to_have_text(['흰 티']*6)
+    expect(page.locator('.costume-prizes .is-duplicate')).to_have_count(5)
+    assert wardrobe() == dict(tickets=0, pieces=10, owned=['costume-001'], equipped={})
     click('wardrobe')
+    expect(page.locator('.wardrobe-slot')).to_have_count(1)
+    expect(page.locator('.wardrobe-slot .costume-icon')).to_have_attribute('src', icon)
     click('wardrobe-pick')
     assert wardrobe()['equipped'] == {}
     click('wardrobe-apply')
@@ -285,23 +294,16 @@ def check_costume(browser, url):
     click('costume-exchange')
     click('costume-confirm')
     equipped = wardrobe()
-    assert equipped == dict(tickets=1, pieces=50, owned=['demo-crown'], equipped={'hat': 'demo-crown'})
-    # Use the exchanged ticket for the white tee and wear it with the existing hat.
+    assert equipped == dict(tickets=1, pieces=0, owned=['costume-001'], equipped={'top':'costume-001'})
+    # A single draw after the exchange must also give a duplicate, preserving the outfit.
     page.locator('[data-act="shop-tab"][data-id="costume"]').click()
-    page.locator('[data-act="costume-draw"][data-i="1"]').evaluate("""button=>{
-        const original=Math.random;
-        try{Math.random=()=>0;button.click();}finally{Math.random=original;}
-    }""")
+    page.locator('[data-act="costume-draw"][data-i="1"]').click()
     expect(page.locator('.costume-prizes li strong')).to_have_text('흰 티')
     expect(page.locator('.costume-prizes .costume-icon')).to_have_attribute('src', icon)
-    click('wardrobe')
-    shirt = page.locator('[data-act="wardrobe-pick"][data-id="costume-001"]')
-    expect(shirt.locator('.costume-icon')).to_have_attribute('src', icon)
-    shirt.click()
-    click('wardrobe-apply')
+    expect(page.locator('.costume-prizes .is-duplicate')).to_contain_text('마법의 조각 +1')
+    click('close')
     equipped = wardrobe()
-    assert equipped == dict(tickets=0, pieces=50, owned=['demo-crown','costume-001'],
-                            equipped={'hat': 'demo-crown', 'top': 'costume-001'})
+    assert equipped == dict(tickets=0, pieces=1, owned=['costume-001'], equipped={'top':'costume-001'})
     page.reload()
     expect(page.locator('#loading')).to_be_hidden()
     expect(page.locator('.kh-portrait img')).to_have_attribute('src', re.compile('^data:image/'))
@@ -309,7 +311,12 @@ def check_costume(browser, url):
     click('settings')
     click('export')
     code = page.locator('#code').input_value()
-    assert json.loads(b64decode(code))['save']['costume'] == equipped
+    legacy = json.loads(b64decode(code))
+    assert legacy['save']['costume'] == equipped
+    # A v1.15 backup with retired equipment can still restore the real outfit.
+    legacy['save']['costume']['owned'].extend(['demo-crown', 'demo-ocean'])
+    legacy['save']['costume']['equipped']['hat'] = 'demo-crown'
+    code = b64encode(json.dumps(legacy).encode()).decode()
     page.keyboard.press('Escape')
     click('keeper')
     click('wardrobe')
