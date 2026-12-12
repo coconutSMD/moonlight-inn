@@ -719,18 +719,25 @@ button.back{width:100%;height:100%}
 #layer.village-dialog:has(.board-map){padding:0}
 #layer.village-dialog:has(.board-map) .sheet{width:100%;height:100%;max-width:none;max-height:none;border:0;border-radius:0;border-image:none;overflow:hidden;isolation:isolate;background:#cccdbd;box-shadow:none}
 #layer:has(.board-map)>.back{display:none}
-.board-map{position:absolute;inset:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:none;container-type:size;cursor:grab;touch-action:none}
-.board-map::-webkit-scrollbar{display:none}
-.board-map.dragging{cursor:grabbing}
-.atlas-surface{position:relative;width:calc(max(100cqw,100cqh * 1672 / 940) * var(--zoom,1));aspect-ratio:1672/940;user-select:none;-webkit-user-select:none}
+/* 안개의 투명한 부분(높이 35~63%) 뒤에 같은 크기의 구름을 32% 위로 올려 깐다. */
+.board-map{position:absolute;inset:0;overflow:clip;container-type:size;touch-action:none;user-select:none;-webkit-user-select:none;
+  image-rendering:pixelated;background:url(img/village/clouds.webp?h=f4b1aa9e) center/cover no-repeat,
+    url(img/village/clouds.webp?h=f4b1aa9e) center calc(50% - max(32dvh,18vw))/cover no-repeat}
+/* 지형의 중심은 원본에서 약 (910,460). 애니모을이 열리면 북쪽 마을까지 포함한 (910,370)에 맞춘다. */
+.atlas-surface{position:absolute;left:50%;top:50%;width:min(100cqw,260cqh);aspect-ratio:1672/940;transform:translate(-54.5%,-49%)}
+.atlas-surface:has([data-place="animoeul"]){transform:translate(-54.5%,-39.5%)}
 .atlas-surface canvas,.atlas-marks{position:absolute;inset:0;display:block;width:100%;height:100%;pointer-events:none}
-.atlas-surface canvas{image-rendering:pixelated}
+.atlas-surface canvas{mask-image:radial-gradient(ellipse 50% 50%,#000 87%,transparent)}
 .atlas-mark{position:absolute;transform:translateX(-50%);padding:4px 10px 5px;white-space:nowrap;color:#ffefc7;
   font:600 clamp(13px,1.32vw,20px)/1.15 Paperlogy,sans-serif;letter-spacing:.035em;text-shadow:0 1px #211607;
   background:#384824;border:2px solid #382516;box-shadow:inset 0 0 0 1px #d3b477,0 2px 2px #24150566}
 .atlas-mark[data-place="inn"]{background:#50331f}
 .atlas-mark[data-place="forest_gate"]{background:#344027}
-.atlas-mark[data-place="animoeul"]{background:#444026;transform:translate(-50%,-8%)}
+.atlas-mark[data-place="animoeul"]{background:#444026;transform:translate(-50%,-65%)}
+@container (max-width:520px){
+  .atlas-mark{font-size:12px;padding:3px 5px;letter-spacing:0}
+  .atlas-mark[data-place="forest_gate"]{transform:translateX(-30%)}
+}
 .village-dialog .atlas-toolbar{position:absolute;z-index:2;inset:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) auto max(12px,env(safe-area-inset-left));display:flex;justify-content:space-between;align-items:flex-start;gap:4px;padding:0;background:none;box-shadow:none;pointer-events:none}
 .atlas-heading,.atlas-actions{display:flex;align-items:center;pointer-events:auto;border:2px solid #412913;border-radius:5px;color:#ffe6ae;
   background:linear-gradient(#674328,#432816);box-shadow:inset 0 0 0 1px #d7ac62,inset 0 3px #87603d,0 2px 4px #24190e66}
@@ -738,10 +745,8 @@ button.back{width:100%;height:100%}
 .atlas-heading h2{font-size:clamp(17px,1.8vw,24px);padding-right:16px;white-space:nowrap}
 .atlas-toolbar button{display:grid;place-items:center;width:44px;height:44px;font:24px/1 sans-serif;color:inherit}
 .atlas-toolbar .board-back{font-size:30px}
-.atlas-actions button+button{border-left:1px solid #a27d4d}
-.atlas-actions button:disabled{opacity:.44;cursor:default}
-.atlas-toolbar button:enabled:active{background:#1d0e0655}
-@media(hover:hover){.atlas-toolbar button:enabled:hover{background:#ffdb8a24}}
+.atlas-toolbar button:active{background:#1d0e0655}
+@media(hover:hover){.atlas-toolbar button:hover{background:#ffdb8a24}}
 @media(max-width:380px){.atlas-heading h2{padding-right:8px;font-size:15px}}
 .inn-dialog .sheet:has(.notice-paper){width:min(100%,652px);display:flex;flex-direction:column;gap:0;overflow:hidden}
 .inn-dialog .sheet:has(.notice-paper)>header{flex:none}
@@ -3326,7 +3331,7 @@ function recipeBookChoices(s,book){
 /* DEV_ONLY_START */
 const DEV_NEWS=[
   {v:'1.16',id:'dev-p1.4.3-v1.16',date:'2026.12.12',time:'21:02',sections:[
-    {title:'세계지도',notes:['마을 게시판에서 지도를 열면 화면 전체에 더 선명한 지도가 펼쳐져요.','오른쪽 위의 버튼으로 지도를 확대하거나 축소하고 지도를 끌어서 이동해 보세요. 애니모을이 열리면 여관까지 이어지는 길도 보여요.']},
+    {title:'세계지도',notes:['마을 게시판에서 지도를 열면 화면 전체에 더 선명한 지도가 펼쳐져요.','애니모을이 열리면 여관까지 이어지는 길도 보여요.']},
     {title:'검정 반바지가 추가됐어요',notes:['코스튬 뽑기에서 흰 티와 검정 반바지가 각각 50% 확률로 나와요. 두 옷 모두 일반 등급이에요.','시험용 의상 15종은 뽑기와 옷장에서 빠졌어요. 흰 티와 남은 뽑기권, 마법의 조각은 그대로예요.']},
     {title:'여관 주인의 옷장',notes:['내 정보에서 코스튬을 누르면 가진 옷만 보여요. 책갈피로 종류를 고르고 화살표로 여덟 방향을 살펴보세요.','금빛으로 빛나는 옷이 지금 입은 옷이에요. 기본 모습을 누르면 마지막으로 저장한 옷차림으로 돌아가고, 적용을 누르면 새 옷차림이 저장돼요.']}]},
   {v:'1.15',id:'dev-p1.4.3-v1.15',date:'2026.12.12',time:'19:23',sections:[
@@ -6611,7 +6616,7 @@ const WORLD={"phases":{"dawn":{"bg":"img/sky/dawn/bg.webp?h=bd87ecd8","top":"#10
 // ===== ASSET HASH START =====
 // tools/prep-assets.py 가 만든 값. 손으로 고치지 말고 도구를 다시 돌린다.
 const ASSET_HASH={"img/items/bat-wing.webp":"ee4920fd","img/items/bone.webp":"229e396b","img/items/borders/border-hero.webp":"3420e809","img/items/borders/border-high.webp":"4a7086e0","img/items/borders/border-legend.webp":"a8837052","img/items/borders/border-legendary.webp":"ea04d188","img/items/borders/border-rare.webp":"b83136f1","img/items/borders/border-uncommon.webp":"2fc9b550","img/items/borders/border-unique.webp":"4ed4fb85","img/items/broken-arrow.webp":"c4513f2e","img/items/gravel.webp":"be6cafaa","img/items/leaf.webp":"2dc55012","img/items/leather.webp":"83e3d5c2","img/items/pebble.webp":"bb421cfb","img/items/rope.webp":"d5efab0c","img/items/slime-jelly.webp":"b143caac","img/items/spider-silk.webp":"05276df5","img/items/twig.webp":"90b243ce","img/items/wild-mushroom.webp":"adb7aefd","img/items/wolf-tooth.webp":"ab453918","img/items/worn-glove.webp":"1db7593b","img/guestbook/catalog/anonymous-guest.webp":"5697e2fe","img/guestbook/catalog/bag.webp":"5ce37547","img/guestbook/catalog/chest.webp":"82af622d","img/guestbook/catalog/mushroom-soup.webp":"9d455d96","img/guestbook/catalog/oakleaf-potion.webp":"5baa3213","img/guestbook/catalog/wooden-cookbook.webp":"bd7a9b3b","img/tutorial/bag-items.webp":"c3bcd972","img/tutorial/bathing.webp":"cdc91759","img/tutorial/guest-cards.webp":"0db8839f","img/tutorial/item-sale.webp":"d454b4b7","img/tutorial/merchant-level.webp":"3f2b55f7","img/tutorial/merchant-loot.webp":"37206ff0","img/tutorial/merchant-shelf.webp":"fdba49d0","img/tutorial/merchant-visit.webp":"119f0df1","img/tutorial/return-gift.webp":"7e9337f1","img/tutorial/spring-hours.webp":"d473d2b6","img/tutorial/walking.webp":"78d61a86","img/restaurant/order-tickets/chill.webp":"48a30df4","img/restaurant/order-tickets/coin.webp":"ba502254","img/restaurant/order-tickets/cookbook.webp":"cf108762","img/restaurant/order-tickets/crate.webp":"3e7a6121","img/restaurant/order-tickets/flip.webp":"afcb85ec","img/restaurant/order-tickets/frame.webp":"18f30c34","img/restaurant/order-tickets/header.webp":"9d32e7ee","img/restaurant/order-tickets/lock.webp":"1ac7faff","img/restaurant/order-tickets/mushroom-pudding.webp":"8dca65e5","img/restaurant/order-tickets/panel-wood.webp":"67f85474","img/restaurant/order-tickets/restaurant-lv1.webp":"def92d42","img/restaurant/order-tickets/restaurant-lv2-preview.webp":"98a3a91c","img/restaurant/order-tickets/shelf-frame.webp":"815c8ce7","img/restaurant/order-tickets/shelf-plate.webp":"b5f3e466","img/restaurant/order-tickets/shelf-wood.webp":"819897cb","img/restaurant/order-tickets/slime-pudding.webp":"bc7a50eb","img/restaurant/order-tickets/stir.webp":"98c30fe7","img/restaurant/order-tickets/upgrade.webp":"297a80b2","audio/inn-theme-2.mp3":"de4b79db","audio/inn-theme-3.mp3":"cd58d405","audio/inn-theme-4.mp3":"67d60e5f","audio/inn-theme-5.mp3":"94db9525","audio/inn-theme.mp3":"4001084b"};
-const BUILD='208ff046197b';
+const BUILD='be00cb912630';
 // ===== ASSET HASH END =====
 // Every picture and font address carries a fingerprint of the file, so a changed file is fetched
 // at once and an unchanged one stays cached. Addresses written in this file are stamped by the tool;
@@ -8029,10 +8034,8 @@ function updateNewsPage(){
       +bullets(n.notes)+'</article>').join('')+'</div>';
 }
 function worldMapPage(back,title,close){
-  return '<header class="atlas-toolbar"><div class="atlas-heading">'+back+title+'</div><div class="atlas-actions">'
-    +'<button type="button" data-zoom="-1" aria-label="지도 축소" disabled>&minus;</button>'
-    +'<button type="button" data-zoom="1" aria-label="지도 확대">+</button>'+close+'</div></header>'
-    +'<div class="board-map" tabindex="0" role="region" aria-label="세계지도 이동"><div class="atlas-surface">'
+  return '<header class="atlas-toolbar"><div class="atlas-heading">'+back+title+'</div><div class="atlas-actions">'+close+'</div></header>'
+    +'<div class="board-map" role="region" aria-label="세계지도"><div class="atlas-surface">'
     +'<canvas width="1672" height="940" role="img" aria-label="모량여관과 마을, 숲 입구로 이어지는 길"></canvas>'
     +'<div class="atlas-marks" role="list" aria-label="지도에 표시된 장소"></div></div></div>';
 }
@@ -8067,44 +8070,6 @@ function syncAtlasPlaces(view){
   marks.innerHTML=places.map(p=>'<span class="atlas-mark" role="listitem" data-place="'+esc(p.id)+'" style="left:'+p.x/1672*100+'%;top:'+p.y/940*100+'%">'+esc(p.name)+'</span>').join('');
   paintAtlasTerrain(view,places,key);
 }
-function centerAtlas(view){
-  // On a narrow window, frame the inn and villages first, then pan to the forest.
-  const surface=view.querySelector('.atlas-surface');
-  const inn=view.querySelector('[data-place="inn"]'),north=view.querySelector('[data-place="animoeul"]');
-  const west=north||view.querySelector('[data-place="nature"]'),east=view.querySelector('[data-place="forest_gate"]');
-  let center=(west.offsetLeft+east.offsetLeft)/2;
-  if(east.offsetLeft-west.offsetLeft+112>view.clientWidth)center=(west.offsetLeft+inn.offsetLeft)/2;
-  if(inn.offsetLeft-west.offsetLeft+72>view.clientWidth)center=inn.offsetLeft;
-  view.scrollLeft=center-view.clientWidth/2;
-  view.scrollTop=surface.offsetHeight*(north?0.45:0.5)-view.clientHeight/2;
-}
-function setupWorldMap(sheet){
-  const view=sheet.querySelector('.board-map'),surface=view.querySelector('.atlas-surface');
-  syncAtlasPlaces(view);centerAtlas(view);
-  let zoom=1;
-  const buttons=sheet.querySelectorAll('[data-zoom]');
-  for(const button of buttons)button.addEventListener('click',()=>{
-    const x=(view.scrollLeft+view.clientWidth/2)/surface.offsetWidth;
-    const y=(view.scrollTop+view.clientHeight/2)/surface.offsetHeight;
-    zoom=Math.max(1,Math.min(2,zoom+Number(button.dataset.zoom)*0.5));
-    view.style.setProperty('--zoom',zoom);
-    view.scrollLeft=x*surface.offsetWidth-view.clientWidth/2;
-    view.scrollTop=y*surface.offsetHeight-view.clientHeight/2;
-    for(const b of buttons)b.disabled=b.dataset.zoom==='1'?zoom===2:zoom===1;
-  });
-  // Drag freely in both axes, including on tablets that lock native scrolling to one axis.
-  let drag=null;
-  view.addEventListener('pointerdown',e=>{
-    if(!e.isPrimary||e.button!==0)return;
-    drag={id:e.pointerId,x:e.clientX,y:e.clientY,left:view.scrollLeft,top:view.scrollTop};
-    view.setPointerCapture(e.pointerId);view.classList.add('dragging');
-  });
-  view.addEventListener('pointermove',e=>{
-    if(drag?.id!==e.pointerId)return;
-    view.scrollLeft=drag.left+drag.x-e.clientX;view.scrollTop=drag.top+drag.y-e.clientY;
-  });
-  view.addEventListener('lostpointercapture',()=>{drag=null;view.classList.remove('dragging');});
-}
 function openVillageBoard(page=''){
   const layer=$('#layer');
   if(state.inn<2||tab!=='inn'||openingGuest||(!layer.hidden&&!layer.classList.contains('village-dialog')))return;
@@ -8128,7 +8093,7 @@ function openVillageBoard(page=''){
       +unknown+adventure+'</div>';
   }
   openModal(html,'village-board-title','게시판 닫기');
-  if(map)setupWorldMap(layer.querySelector('.sheet'));
+  if(map)syncAtlasPlaces(layer.querySelector('.board-map'));
   layer.querySelector(map?'#village-board-title':'[data-id="map"]').focus({preventScroll:true});
 }
 
@@ -11603,10 +11568,7 @@ document.addEventListener('visibilitychange',()=>{
   else if(!sharedStorage||activeWindow()===windowId)enterSession();
   else parkSession();
 });
-new ResizeObserver(()=>{
-  placeCamera(false);
-  const map=$('#layer .board-map');if(map)centerAtlas(map);
-}).observe(document.body);
+new ResizeObserver(()=>placeCamera(false)).observe(document.body);
 window.addEventListener('resize',()=>{if(guideTarget||openingGuest)placeCamera(false);});
 document.fonts.addEventListener('loadingdone',positionGuide);
 window.addEventListener('pagehide',leaveSession);

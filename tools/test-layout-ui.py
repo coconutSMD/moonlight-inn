@@ -126,7 +126,7 @@ def check_board(page, entries):
 
 
 def check_world_map(browser, url):
-    """The atlas alone covers the menu bars, including at minimum zoom."""
+    """The fixed full-screen map fits all revealed terrain and labels without panning."""
     for touch, level in [(True, 2), (False, 5)]:
         ctx = browser.new_context(viewport={"width": 1000, "height": 750}, locale="ko-KR",
                                   is_mobile=touch, has_touch=touch)
@@ -160,21 +160,36 @@ def check_world_map(browser, url):
             expected = list(source.getpixel((910, 476)))
         assert atlas.locator("canvas").evaluate("""map=>
             Array.from(map.getContext('2d').getImageData(455,238,1,1).data)""") == expected
-        plus = page.get_by_role("button", name="지도 확대")
-        minus = page.get_by_role("button", name="지도 축소")
-        expect(minus).to_be_disabled()
-        for width, height in [(1000, 750), (1280, 800), (1600, 640)]:
+        expect(page.locator(".atlas-toolbar button")).to_have_count(2)
+        expect(page.locator("[data-zoom]")).to_have_count(0)
+        page.evaluate("document.fonts.ready")
+        sizes = [(1000, 750), (1280, 800), (1600, 640)]
+        if not touch:
+            sizes.extend([(320, 640), (2200, 560)])
+        for width, height in sizes:
             page.set_viewport_size({"width": width, "height": height})
-            for action in (plus, minus):
-                action.tap() if touch else action.click()
-                assert atlas.evaluate("""el=>{
-                    const v=el.getBoundingClientRect(),canvas=el.querySelector('canvas'),art=canvas.getBoundingClientRect();
-                    return canvas.width===1672 && canvas.height===940 &&
-                        !v.x && !v.y && v.width===innerWidth && v.height===innerHeight &&
-                        art.x<=0 && art.y<=0 && art.right>=innerWidth-0.5 && art.bottom>=innerHeight-0.5 &&
-                        Math.abs(art.width/art.height-1672/940)<0.001;
-                }""")
-        page.get_by_role("button", name="게시판으로 돌아가기").click()
+            assert atlas.evaluate("""el=>{
+                const v=el.getBoundingClientRect(),canvas=el.querySelector('canvas'),art=canvas.getBoundingClientRect();
+                const marks=[...el.querySelectorAll('.atlas-mark')].map(m=>m.getBoundingClientRect());
+                const top=el.querySelector('[data-place="animoeul"]')?140:330;
+                // The cloud margins may extend past the viewport, but the roads and villages must fit.
+                return canvas.width===1672 && canvas.height===940 && Math.abs(art.width/art.height-1672/940)<0.001 &&
+                    !v.x && !v.y && v.width===innerWidth && v.height===innerHeight &&
+                    art.x+art.width*310/1672>=0 && art.x+art.width*1500/1672<=v.width &&
+                    art.y+art.height*top/940>=0 && art.y+art.height*590/940<=v.height &&
+                    marks.every((m,i)=>m.left>=0 && m.top>=0 && m.right<=v.width && m.bottom<=v.height &&
+                        marks.slice(0,i).every(r=>r.right<=m.left || r.left>=m.right || r.top>=m.bottom || r.bottom<=m.top));
+            }"""), (width, height, level)
+        before = atlas.locator("canvas").bounding_box()
+        page.mouse.move(width // 2, height // 2)
+        page.mouse.down()
+        page.mouse.move(width // 2 - 150, height // 2 - 80, steps=6)
+        page.mouse.up()
+        page.mouse.wheel(250, 300)
+        page.evaluate("new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)))")
+        assert atlas.locator("canvas").bounding_box() == before
+        back = page.get_by_role("button", name="게시판으로 돌아가기")
+        back.tap() if touch else back.click()
         expect(launch).to_be_focused()
         ctx.close()
 
