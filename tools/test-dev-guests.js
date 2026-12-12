@@ -217,7 +217,8 @@ const chamusae = game.GUESTS.find(g => g.id === 'chamusae');
 const danhong = game.GUESTS.find(g => g.id === 'danhong');
 const soongi = game.GUESTS.find(g => g.id === 'soongi');
 const solpangu = game.GUESTS.find(g => g.id === 'solpangu');
-const initialGuestStats = { dodoring: 1, bami: 1, haeba: 1, puru: 1, dor: 1, namuna: 1, jinuk: 1, bosong: 1, yeoul: 1, beoseo: 1, chamusae: 1, danhong: 1, soongi: 1, solpangu: 1 };
+const eunaeng = game.GUESTS.find(g => g.id === 'eunaeng');
+const initialGuestStats = { dodoring: 1, bami: 1, haeba: 1, puru: 1, dor: 1, namuna: 1, jinuk: 1, bosong: 1, yeoul: 1, beoseo: 1, chamusae: 1, danhong: 1, soongi: 1, solpangu: 1, eunaeng: 1 };
 assert.deepEqual([jinuk.number, jinuk.name, jinuk.village], [7, '지눅', '네이처 마을']);
 assert.equal(jinuk.adventureRank, 'F');
 assert.deepEqual(jinuk.likes, ['service:hot-spring']);
@@ -1052,7 +1053,7 @@ console.log('여관 2레벨 웰컴 이벤트, 뽑기 제외, 상·하의와 장�
 
 // Chamusae's first admission reveals the north village and gives one tutorial book.
 {
-  assert.deepEqual([chamusae.number,chamusae.adventureRank,chamusae.village],[14,'E','애니모을']);
+  assert.deepEqual([chamusae.number,chamusae.adventureRank,chamusae.village],[15,'E','애니모을']);
   const place=game.ATLAS_PLACES.find(p=>p.name===chamusae.village);
   assert.ok(place.y<game.ATLAS_PLACES.find(p=>p.id==='nature').y);
   let inn=finishedOpening(4);
@@ -1134,13 +1135,44 @@ console.log('여관 2레벨 웰컴 이벤트, 뽑기 제외, 상·하의와 장�
 
 // Full catalog order is independent of discovery order and visit selection.
 {
-  const expected=[dodoring,bami,puru,haeba,namuna,dor,jinuk,danhong,beoseo,bosong,yeoul,solpangu,soongi,chamusae];
+  const expected=[dodoring,bami,puru,haeba,namuna,dor,jinuk,danhong,beoseo,bosong,yeoul,eunaeng,solpangu,soongi,chamusae];
   assert.deepEqual(game.GUEST_CATALOG,expected);
   expected.forEach((guest,i)=>assert.equal(guest.number,i+1));
   assert.deepEqual([...expected].reverse().sort(game.compareGuestCards),expected);
   assert.ok(game.compareGuestCards(solpangu,{...dodoring,village:'애니모을'})<0);
   assert.ok(game.compareGuestCards(yeoul,{...dodoring,adventureRank:'E'})<0);
   assert.ok(game.compareGuestCards({...bami,name:'하'},puru)>0);
+}
+// 으냉은 여관 5레벨부터 일반 방문 추첨에 들어가고, 첫 퇴실 뒤 F등급 모험을 떠난다.
+{
+  assert.deepEqual([eunaeng.name,eunaeng.village,eunaeng.occupation,eunaeng.adventureRank],['으냉','네이처 마을','등불지기','F']);
+  const art=worldArt.guests.eunaeng;
+  assert.deepEqual([art.portrait.w,art.welcome.frames,art.soakBlink.frames,worldArt.hotSpring.guests.eunaeng.frames],[256,12,4,12]);
+  assert.ok(art.welcome.src.includes('/eunaeng/lantern-lift.webp'));
+  let inn=finishedOpening(4);
+  inn.dodoringLetter='read';inn.guestWorld.merchantGuide='read';inn.nextGuest=1e12;
+  for(const guest of game.GUESTS)if(guest!==eunaeng)prepareReturn(inn,guest,8*hour);
+  const waiting=()=>inn.guestWorld.waiting.filter(row=>row.id===eunaeng.id);
+  assert.equal(game.spawnGuest(),false);
+  assert.equal(waiting().length,0);
+  inn.buildEnd=inn.t+1000;
+  game.advance(1000,true);
+  assert.equal(inn.inn,5);
+  assert.equal(waiting().length,1);
+  assert.ok(!inn.discovered.includes(eunaeng.id));
+  inn=game.load(JSON.stringify(inn));
+  assert.equal(waiting().length,1);
+  assert.ok(game.spawnGuest());
+  assert.equal(inn.newGuestNotice,eunaeng.id);
+  assert.equal(inn.guests[0].welcome,'arriving');
+  assert.equal(inn.recipeGiftFrom,'');
+  game.acknowledgeGuestNotice();
+  inn=game.load(JSON.stringify(inn));
+  assert.equal(inn.seen.으냉,1);
+  assert.equal(inn.newGuestNotice,'');
+  assert.equal(waiting().length,0);
+  game.advance(inn.guests[0].left,true);
+  assert.equal(inn.guestJournals.eunaeng.trip.pendingLoot.rank,'F');
 }
 // Soongi joins the level-five queue without a gift or event.
 {
@@ -1265,7 +1297,7 @@ console.log('여관 2레벨 웰컴 이벤트, 뽑기 제외, 상·하의와 장�
 // 온천 2레벨 완공 후 솔팡우의 첫 방문은 일반 방문 추첨과 별개로 한 번만 열린다.
 {
   assert.deepEqual([solpangu.number,solpangu.name,solpangu.village,solpangu.occupation,solpangu.adventureRank],
-    [12,'솔팡우','네이처 마을','치안 담당관','E']);
+    [13,'솔팡우','네이처 마을','치안 담당관','E']);
   assert.deepEqual(solpangu.likes,['guest:chamusae','service:restaurant']);
   assert.deepEqual(solpangu.dislikes,['guest:dodoring']);
   assert.equal(worldArt.guests.solpangu.portrait.w,256);

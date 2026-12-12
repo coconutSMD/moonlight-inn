@@ -154,6 +154,7 @@ def load_dev_guests(art):
             ('walkFront', 4, 12, {'src': 'walk-front'}),
             ('walkBack', 4, 12, {'src': 'walk-back'}),
             ('lookAround', 4, 12, {'src': 'look-around'}),
+            ('welcome', 4, 12, {'src': 'lantern-lift'}),
             ('checkCloth', 4, 12, {'src': 'check-cloth'}),
             ('turn', 4, 4, {'left': 'turn-left', 'right': 'turn-right'}),
             ('soakBlink', 4, 4, {'src': 'soak-blink'}),

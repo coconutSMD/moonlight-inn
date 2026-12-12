@@ -249,7 +249,7 @@ def check_guest_card_order(browser, url):
     page = ctx.new_page()
     page.goto(url + "dev/version.json")
     slots = ["dodoring", "bami", None, "haeba", None, "dor", None, "danhong",
-             None, "bosong", None, "solpangu", None, "chamusae"]
+             None, "bosong", None, None, "solpangu", None, "chamusae"]
     page.evaluate("""ids => {
         localStorage.setItem('moonlight-inn-v1:dev:confirmed-release','999.0/999.0');
         localStorage.setItem('dev:moonlight-inn-v1',JSON.stringify({
@@ -264,10 +264,10 @@ def check_guest_card_order(browser, url):
     gallery = page.locator(".field-guide")
     def verify_slots():
         expect(gallery.locator(".field-open")).to_have_count(8)
-        assert gallery.evaluate("""grid => [...grid.children].slice(0,14).map(cell=>{
+        assert gallery.evaluate("""(grid, count) => [...grid.children].slice(0,count).map(cell=>{
             if(cell.matches('.catalog-slot[aria-hidden=true]:empty'))return null;
             return cell.querySelector('.field-open').dataset.id;
-        })""") == slots
+        })""", len(slots)) == slots
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
     for attempt, (width, height) in enumerate([(1280, 800), (1000, 750)]):
         if attempt:
@@ -292,7 +292,7 @@ def check_guest_card_order(browser, url):
         page.locator(f'.book-flip[data-step="{step}"]').tap()
         expect(page.locator(".book-folio b")).to_have_text(number)
     page.get_by_role("button", name="애니모을 책갈피").tap()
-    expect(page.locator(".book-folio b")).to_have_text("014")
+    expect(page.locator(".book-folio b")).to_have_text("015")
     expect(page.locator(".book-name h2")).to_have_text("차무새")
     page.locator('[data-act="book-close"]').tap()
     expect(gallery.locator('[data-id="chamusae"]')).to_be_in_viewport()
