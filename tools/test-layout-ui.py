@@ -1724,17 +1724,21 @@ def check_market_targets(page):
         targets = page.evaluate("""() => {
             const box = sel => document.querySelector(sel).getBoundingClientRect();
             const m=box('.merchant-actor'), b=box('.village-board'), inn=box('#world .inn'), timer=box('.merchant-leaves');
+            const clock=box('.merchant-leaves img'), label=box('.merchant-leaves span');
             const center=m.left+m.width/2, half=Math.max(44,m.width)/2, y=Math.min(m.bottom,b.bottom)-8;
             const left=Math.min(center-half,timer.left), right=Math.max(center+half,timer.right);
             const gap=(right+b.left)/2, innGap=(b.right+inn.left)/2;
             const action=x=>document.elementFromPoint(x,y)?.closest('[data-act]')?.dataset.act;
             const minGap=innerWidth<=430&&innerWidth<innerHeight?7.9:12;
             return {fits: left>=0 && right+minGap<=b.left && b.right+minGap<=inn.left && box('.hot-spring').right<=innerWidth,
+                    readable: timer.height>=43.9 && clock.width>0 && timer.left<clock.left && clock.right<=label.left &&
+                              label.right<timer.right && label.height<=clock.height,
                     departure:[timer.left+timer.width/2,timer.top+3],
                     shop:[center+half-2,y], board:[b.left+2,y], gap:[gap,y], innGap:[innGap,y], inn:[inn.left+2,y],
                     actions:[action(center+half-2),action(gap)||null,action(b.left+2),action(innGap)||null,action(inn.left+2)]};
         }""")
-        assert targets["fits"] and targets["actions"] == ["merchant-shop",None,"village-board",None,"inn-panel"], (w,h,targets)
+        assert targets["fits"] and targets["readable"], (w,h,targets)
+        assert targets["actions"] == ["merchant-shop",None,"village-board",None,"inn-panel"], (w,h,targets)
         page.touchscreen.tap(*targets["shop"])
         expect(shop).to_be_visible()
         shop.get_by_role("button", name="닫기", exact=True).tap()
@@ -1895,12 +1899,12 @@ def check_merchant(browser, url):
     trader = page.get_by_role("button", name="방랑 상인 강담의 상점")
     sprite = page.locator(".merchant-actor .guest-sprite")
     expect(sprite).to_have_attribute("data-sheet", asset_url("img/guests/gangdam/idle.webp"))
-    expect(page.locator('#tabs [data-tab=shop]')).to_be_disabled()
+    expect(page.locator('#tabs [data-tab=shop]')).to_be_enabled()
     departure = trader.locator(".merchant-leaves")
     expect(trader.get_by_text("상점", exact=True)).to_have_count(0)
     expect(departure).to_be_visible()
     expect(departure).to_contain_text("1시간 후 출발")
-    expect(departure.locator("svg")).to_have_count(1)
+    expect(departure.locator("img")).to_have_attribute("src", asset_url("img/away/time.webp"))
     check_market_targets(page)
     trader.tap()
     shop = page.get_by_role("dialog", name="방랑 상인 상점")

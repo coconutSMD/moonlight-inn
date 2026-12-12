@@ -202,10 +202,15 @@ textarea{
 #world .merchant-actor::after{content:"";position:absolute;left:50%;bottom:0;width:max(65%,var(--world-touch));height:max(90%,var(--world-touch));transform:translateX(-50%)}
 #world .merchant-actor[hidden]{display:none}
 #world .merchant-actor:disabled{pointer-events:none;opacity:1}
-.merchant-leaves{position:absolute;left:50%;bottom:96%;display:none;align-items:center;justify-content:center;gap:4px;width:var(--timer-width);min-height:44px;padding:3px 4px;border:1px solid #a18461;border-radius:3px;background:#3c2b20ee;color:#ffedc8;box-shadow:0 1px 2px #31221655;transform:translateX(-50%) scale(var(--timer-scale));transform-origin:bottom center;font:500 10.5px/1.2 Paperlogy,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
-.merchant-actor[data-compact-clock] .merchant-leaves{white-space:normal;line-height:1.05;padding:2px;text-align:center}
-.merchant-actor[data-compact-clock] .merchant-leaves svg{display:none}
-.merchant-leaves svg{width:12px;height:12px;flex:none}
+/* Keep the whole 44px touch target around the smaller wooden sign. */
+.merchant-leaves{position:absolute;left:50%;bottom:96%;display:none;align-items:center;justify-content:center;gap:1px;width:var(--timer-width);height:44px;padding:0 4px 1px 1px;transform:translateX(-50%) scale(var(--timer-scale));transform-origin:bottom center;filter:drop-shadow(0 2px 1px #28140861);font:500 12px/1.1 Paperlogy,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap;color:#ffeac7;text-shadow:0 1px 1px #250c04}
+.merchant-leaves::before{content:"";position:absolute;inset:5px 0 6px;z-index:-1;border-image:url(img/menu/frame.webp?h=07274099) 18 24 fill / 9px 12px stretch;image-rendering:pixelated}
+.merchant-leaves::after{content:"";position:absolute;bottom:1px;left:50%;transform:translateX(-50%);width:12px;height:6px;background:linear-gradient(#da9750 0 2px,#995222 2px 4px,#371c12 4px);clip-path:polygon(0 0,12px 0,12px 2px,10px 2px,10px 4px,8px 4px,8px 6px,4px 6px,4px 4px,2px 4px,2px 2px,0 2px)}
+#world .merchant-leaves img{position:static;flex:none;width:24px;height:24px;image-rendering:auto}
+.merchant-leaves b{font-size:14px;color:#ffda80}
+.merchant-actor[data-compact-clock] .merchant-leaves{white-space:normal;font-size:10.5px;line-height:1.05;padding:2px;text-align:center}
+.merchant-actor[data-compact-clock] .merchant-leaves img{display:none}
+.merchant-actor[data-compact-clock] .merchant-leaves b{display:block;font-size:inherit}
 .merchant-actor[data-phase="open"]:enabled .merchant-leaves{display:inline-flex}
 .merchant-actor[data-cart] .merchant-leaves{bottom:78%}
 @media(prefers-reduced-motion:no-preference){
@@ -7103,7 +7108,7 @@ const WORLD={"phases":{"dawn":{"bg":"img/sky/dawn/bg.webp?h=bd87ecd8","top":"#10
 // ===== ASSET HASH START =====
 // tools/prep-assets.py 가 만든 값. 손으로 고치지 말고 도구를 다시 돌린다.
 const ASSET_HASH={"img/items/bat-wing.webp":"ee4920fd","img/items/bone.webp":"229e396b","img/items/borders/border-hero.webp":"3420e809","img/items/borders/border-high.webp":"4a7086e0","img/items/borders/border-legend.webp":"a8837052","img/items/borders/border-legendary.webp":"ea04d188","img/items/borders/border-rare.webp":"b83136f1","img/items/borders/border-uncommon.webp":"2fc9b550","img/items/borders/border-unique.webp":"4ed4fb85","img/items/broken-arrow.webp":"c4513f2e","img/items/gravel.webp":"be6cafaa","img/items/leaf.webp":"2dc55012","img/items/leather.webp":"83e3d5c2","img/items/pebble.webp":"bb421cfb","img/items/rope.webp":"d5efab0c","img/items/slime-jelly.webp":"b143caac","img/items/spider-silk.webp":"05276df5","img/items/twig.webp":"90b243ce","img/items/wild-mushroom.webp":"adb7aefd","img/items/wolf-tooth.webp":"ab453918","img/items/worn-glove.webp":"1db7593b","img/guestbook/catalog/anonymous-guest.webp":"5697e2fe","img/guestbook/catalog/bag.webp":"5ce37547","img/guestbook/catalog/chest.webp":"82af622d","img/guestbook/catalog/mushroom-soup.webp":"9d455d96","img/guestbook/catalog/oakleaf-potion.webp":"5baa3213","img/guestbook/catalog/wooden-cookbook.webp":"bd7a9b3b","img/tutorial/bag-items.webp":"c3bcd972","img/tutorial/bathing.webp":"cdc91759","img/tutorial/guest-cards.webp":"0db8839f","img/tutorial/item-sale.webp":"d454b4b7","img/tutorial/merchant-level.webp":"1d96952d","img/tutorial/merchant-loot.webp":"37206ff0","img/tutorial/merchant-shelf.webp":"fdba49d0","img/tutorial/merchant-visit.webp":"119f0df1","img/tutorial/return-gift.webp":"7e9337f1","img/tutorial/spring-hours.webp":"d473d2b6","img/tutorial/walking.webp":"78d61a86","img/restaurant/order-tickets/chill.webp":"48a30df4","img/restaurant/order-tickets/coin.webp":"ba502254","img/restaurant/order-tickets/cookbook.webp":"cf108762","img/restaurant/order-tickets/crate.webp":"3e7a6121","img/restaurant/order-tickets/flip.webp":"afcb85ec","img/restaurant/order-tickets/frame.webp":"18f30c34","img/restaurant/order-tickets/header.webp":"9d32e7ee","img/restaurant/order-tickets/lock.webp":"1ac7faff","img/restaurant/order-tickets/mushroom-pudding.webp":"8dca65e5","img/restaurant/order-tickets/panel-wood.webp":"67f85474","img/restaurant/order-tickets/restaurant-lv1.webp":"def92d42","img/restaurant/order-tickets/restaurant-lv2-preview.webp":"98a3a91c","img/restaurant/order-tickets/shelf-frame.webp":"815c8ce7","img/restaurant/order-tickets/shelf-plate.webp":"b5f3e466","img/restaurant/order-tickets/shelf-wood.webp":"819897cb","img/restaurant/order-tickets/slime-pudding.webp":"bc7a50eb","img/restaurant/order-tickets/stir.webp":"98c30fe7","img/restaurant/order-tickets/upgrade.webp":"297a80b2","audio/inn-theme-2.mp3":"de4b79db","audio/inn-theme-3.mp3":"cd58d405","audio/inn-theme-4.mp3":"67d60e5f","audio/inn-theme-5.mp3":"94db9525","audio/inn-theme.mp3":"4001084b"};
-const BUILD='34e221621109';
+const BUILD='2feb8bc104c5';
 // ===== ASSET HASH END =====
 // Every picture and font address carries a fingerprint of the file, so a changed file is fetched
 // at once and an unchanged one stays cached. Addresses written in this file are stamped by the tool;
@@ -7320,7 +7325,7 @@ const RESTAURANT_WIDTH=208;
 const SPRING_GAP=24;
 // Both banks and the restaurant have about 193px of visible width.
 function springWidth(){return state.hotSpringLevel===2?206:208;}
-const MERCHANT_TIMER_WIDTH=84,MERCHANT_TAP_GAP=16; // Screen pixels, including on phones.
+const MERCHANT_TIMER_WIDTH=108,MERCHANT_TAP_GAP=16; // Screen pixels, including on phones.
 const PEAK_Y=180;           // world y of the sun/moon at the top of their arc (keeps them below the top bar)
 const XMIN=0,XMAX=1280;     // east (rise) and west (set) x of the arc
 // How dark each phase is (moonlight tent share), and the ground tint color/strength per phase.
@@ -7412,7 +7417,7 @@ function buildWorld(){
   merchant.setAttribute('aria-describedby','merchant-leaves');
   const departure=mk('span','merchant-leaves');
   departure.id='merchant-leaves';departure.setAttribute('role','timer');
-  departure.innerHTML=ICO.clock+'<span></span>';
+  departure.innerHTML='<img src="img/away/time.webp?h=7b660040" alt=""><span><b></b> 후 출발</span>';
   merchant.append(mk('span','guest-sprite'),departure);
   const sign=makeBuildSign('build-countdown');
   for(const layer of [skyBg,fxA,cel,fxB,ground,grass])layer.setAttribute('aria-hidden','true');
@@ -12124,8 +12129,8 @@ let merchantFrame=0;
 function merchantArtKey(now=Date.now()){
   return guestArtKey(MERCHANT.id,merchantVisitLevel(state.merchant,now));
 }
-function setMerchantTime(value,remaining,suffix=''){
-  const text=formatElapsedTime(Math.ceil(remaining/1000)*1000)+suffix;
+function setMerchantTime(value,remaining){
+  const text=formatElapsedTime(Math.ceil(remaining/1000)*1000);
   if(value.textContent!==text)value.textContent=text;
 }
 function syncMerchantWorld(){
@@ -12159,7 +12164,7 @@ function syncMerchantWorld(){
   }else if(!learning){actor.hidden=true;return;}
   actor.hidden=false;actor.disabled=!open||Boolean(direction);
   actor.dataset.phase=direction==='left'?'arriving':direction==='right'?'departing':'open';
-  if(!actor.disabled)setMerchantTime(actor.querySelector('.merchant-leaves span'),MERCHANT.stayMs-sinceOpen,' 후 출발');
+  if(!actor.disabled)setMerchantTime(actor.querySelector('.merchant-leaves b'),MERCHANT.stayMs-sinceOpen);
   if(!direction){
     setWorldX(actor,W.merchantX);
     showSpriteFrame(actor.firstElementChild,art.idle,art.idle.src,0);
