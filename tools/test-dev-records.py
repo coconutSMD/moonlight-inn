@@ -470,7 +470,7 @@ def check_costume(browser, url):
     preview = panel.locator('.wardrobe-preview img')
 
     def check_tee(saved, wearing, shorts=False):
-        # The glow tracks saved equipment. The pressed border tracks the preview.
+        # The glow tracks saved equipment. The pressed state tracks the preview.
         expected = {'top': 'costume-001'} if saved else {}
         if shorts:
             expected['bottom'] = 'costume-002'
@@ -721,8 +721,20 @@ def check_costume(browser, url):
     expect(slot).to_have_count(2)
     expect(slot.first.locator('.grade-frame')).to_have_count(0)
     expect(slot.last.locator('.grade-frame')).to_have_attribute('style', re.compile('border-hero'))
+
+    def accessory_glow():
+        return grid.locator('.costume-tile').evaluate_all("""tiles=>tiles.map(tile=>{
+            const frame=tile.querySelector('.grade-frame');
+            if(getComputedStyle(tile).boxShadow!=='none')throw Error('Selection adds a second border');
+            if(frame && !(Number(getComputedStyle(frame).zIndex)>0))throw Error('Grade frame behind icon');
+            return getComputedStyle(tile,'::before').backgroundImage;
+        })""")
+
+    assert accessory_glow() == ['none', 'none']
     slot.first.tap()
     slot.last.tap()
+    preview_glow = accessory_glow()
+    assert 'none' not in preview_glow
     expect(grid.locator('[aria-pressed="true"]')).to_have_count(2)
     expect(panel.locator('#costume-title [data-item-grade="영웅"]')).to_have_text('애플북')
     expect(page.locator('.kh-xp-value.hp')).to_have_text('10 / 10')
@@ -746,6 +758,10 @@ def check_costume(browser, url):
     closet.tap()
     choose('장식')
     expect(grid.locator('[data-equipped]')).to_have_count(2)
+    expect(slot.first.locator('.grade-frame')).to_have_count(0)
+    expect(slot.last.locator('.grade-frame')).to_have_attribute('style', re.compile('border-hero'))
+    saved_glow = accessory_glow()
+    assert all(saved != 'none' and saved != preview for saved, preview in zip(saved_glow, preview_glow))
     slot.last.tap()
     click('wardrobe-apply')
     expect(page.locator('.keeper-right dd')).to_have_text(['Lv. 1','0 / 150','10 / 10','3','0'])
