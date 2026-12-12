@@ -1,5 +1,8 @@
 """Run with Playwright and Chromium. All storage and network traffic stay in a fresh local context."""
 import re
+import json
+from base64 import b64decode, b64encode
+from copy import deepcopy
 import shutil
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
@@ -67,6 +70,35 @@ def check(browser, url):
 
     open_game(1234)
     click('settings')
+    click('export')
+    envelope = json.loads(b64decode(page.locator('#code').input_value()))
+    assert envelope['archiveEdition'] == 'dev' and 'v' not in envelope
+    backup = envelope['save']
+
+    def preview(data, allowed):
+        page.locator('#import').fill(b64encode(json.dumps(data).encode()).decode())
+        click('import')
+        assert page.locator('#record-confirm').is_visible() == allowed
+        if allowed:
+            page.locator('#record-cancel').click()
+        expect(page.locator('#r-gold')).to_have_text('1,234')
+
+    preview(envelope, True)
+    preview(dict(backup, archiveEdition='dev'), True)  # v1.13
+    preview(backup, True)  # older developer code
+    preview({k:v for k,v in backup.items() if k not in ('quickTimers','quickWorkBase')}, False)
+    preview(dict(envelope, archiveEdition='public'), False)
+    for patch in [dict(guestWorld={}), dict(guestJournals={}), dict(inn=7), dict(restaurantBuilt=True,restaurantLevel=1),
+                  dict(hotSpringLevel=2), dict(inn=6,buildEnd=1), dict(gold=-1)]:
+        preview(dict(envelope, save={**backup, **patch}), False)
+    for key in ['items','discoveredItems','introduced','readCatalog','recipes']:
+        damaged = deepcopy(envelope)
+        del damaged['save']['guestWorld'][key]
+        preview(damaged, False)
+    damaged = deepcopy(envelope)
+    damaged['save']['guestWorld']['items']['twig'] = -1
+    preview(damaged, False)
+    print('OK backup edition, guest world, levels, missing inventory or catalog and legacy imports')
     click('light-art')
     click('dev-gold')
     page.goto(idle)
