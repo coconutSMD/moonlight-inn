@@ -161,7 +161,12 @@ def check_world_map(browser, url):
             expected = list(source.getpixel((910, 476)))
         assert atlas.locator("canvas").evaluate("""map=>
             Array.from(map.getContext('2d').getImageData(455,238,1,1).data)""") == expected
-        expect(page.locator(".atlas-toolbar button")).to_have_count(2)
+        dialog = page.get_by_role("dialog", name="세계지도")
+        expect(dialog.get_by_role("button")).to_have_count(1)
+        expect(dialog.get_by_text("세계지도", exact=True)).to_have_count(0)
+        back = dialog.get_by_role("button", name="게시판으로 돌아가기")
+        expect(back).to_have_text("×")
+        expect(back).to_be_focused()
         expect(page.locator("[data-zoom]")).to_have_count(0)
         page.evaluate("document.fonts.ready")
         sizes = [(1000, 750), (1280, 800), (1600, 640)]
@@ -169,6 +174,11 @@ def check_world_map(browser, url):
             sizes.extend([(320, 640), (2200, 560)])
         for width, height in sizes:
             page.set_viewport_size({"width": width, "height": height})
+            assert back.evaluate("""button=>{
+                const r=button.getBoundingClientRect();
+                return r.width>=44 && r.height>=44 && r.top>=0 && r.top<30 &&
+                    r.right<=innerWidth && r.right>innerWidth-30;
+            }"""), (width, height)
             assert atlas.evaluate("""el=>{
                 const v=el.getBoundingClientRect(),canvas=el.querySelector('canvas'),art=canvas.getBoundingClientRect();
                 const marks=[...el.querySelectorAll('.atlas-mark')].map(m=>m.getBoundingClientRect());
@@ -189,9 +199,18 @@ def check_world_map(browser, url):
         page.mouse.wheel(250, 300)
         page.evaluate("new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)))")
         assert atlas.locator("canvas").bounding_box() == before
-        back = page.get_by_role("button", name="게시판으로 돌아가기")
         back.tap() if touch else back.click()
+        expect(page.get_by_role("dialog", name="마을 게시판")).to_be_visible()
         expect(launch).to_be_focused()
+        if touch:
+            page.set_viewport_size({"width": 1024, "height": 600})
+            expect(page.locator(".board-notices")).to_be_in_viewport(ratio=1)
+        launch.tap() if touch else launch.click()
+        back.tap() if touch else back.click()
+        close = page.get_by_role("dialog", name="마을 게시판").get_by_role("button", name="닫기")
+        close.tap() if touch else close.click()
+        expect(page.get_by_role("dialog")).to_have_count(0)
+        expect(page.locator('button[data-act="village-board"]:visible')).to_be_focused()
         ctx.close()
 
 

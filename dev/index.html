@@ -683,8 +683,6 @@ ul.plain li::before{content:"·";color:var(--lantern);margin-right:7px}
 button.back{width:100%;height:100%}
 .village-dialog header{gap:8px;background:none;box-shadow:0 1px #966e4080}
 .village-dialog h2{flex:1}
-.village-dialog h2:focus{outline:none}
-.board-back{width:44px;height:44px;display:grid;place-items:center;margin-left:-8px;color:#ebc995;font:30px/1 sans-serif}
 .board-notices{position:relative;isolation:isolate;container-type:inline-size;margin:6px;aspect-ratio:392/222;background:url(img/village/notices.webp?h=a41ea58e) center/100% 100% no-repeat;image-rendering:pixelated}
 .board-notices>*{position:absolute;left:57.4%;top:8%;width:34%;min-height:44px;display:flex;align-items:flex-end;justify-content:center;padding:0 0 2.5%;font:clamp(14px,4.6cqi,24px)/1.12 SignHeading,sans-serif;text-align:center}
 .board-notices button[data-id="map"]{left:9%;width:45%;height:87%;padding:0 9% .9% 0}
@@ -731,16 +729,11 @@ button.back{width:100%;height:100%}
   .atlas-mark{font-size:12px;padding:3px 5px;letter-spacing:0}
   .atlas-mark[data-place="forest_gate"]{transform:translateX(-30%)}
 }
-.village-dialog .atlas-toolbar{position:absolute;z-index:2;inset:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) auto max(12px,env(safe-area-inset-left));display:flex;justify-content:space-between;align-items:flex-start;gap:4px;padding:0;background:none;box-shadow:none;pointer-events:none}
-.atlas-heading,.atlas-actions{display:flex;align-items:center;pointer-events:auto;border:2px solid #412913;border-radius:5px;color:#ffe6ae;
+.atlas-close{position:absolute;z-index:2;top:max(12px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right));
+  display:grid;place-items:center;width:48px;height:48px;font:24px/1 sans-serif;border:2px solid #412913;border-radius:5px;color:#ffe6ae;
   background:linear-gradient(#674328,#432816);box-shadow:inset 0 0 0 1px #d7ac62,inset 0 3px #87603d,0 2px 4px #24190e66}
-.atlas-heading .board-back{margin:0}
-.atlas-heading h2{font-size:clamp(17px,1.8vw,24px);padding-right:16px;white-space:nowrap}
-.atlas-toolbar button{display:grid;place-items:center;width:44px;height:44px;font:24px/1 sans-serif;color:inherit}
-.atlas-toolbar .board-back{font-size:30px}
-.atlas-toolbar button:active{background:#1d0e0655}
-@media(hover:hover){.atlas-toolbar button:hover{background:#ffdb8a24}}
-@media(max-width:380px){.atlas-heading h2{padding-right:8px;font-size:15px}}
+@media(hover:hover){.atlas-close:hover{filter:brightness(1.15)}}
+.atlas-close:active{filter:brightness(.85)}
 .inn-dialog .sheet:has(.notice-paper){width:min(100%,652px);display:flex;flex-direction:column;gap:0;overflow:hidden}
 .inn-dialog .sheet:has(.notice-paper)>header{flex:none}
 .inn-dialog .sheet:has(.settings-body){width:min(100%,660px);display:flex;flex-direction:column;gap:0;overflow:hidden}
@@ -3003,6 +2996,10 @@ body.in-guest-debut .board-site::before,body.in-guest-debut .board-site::after{a
 /* 태블릿에서 세계지도만 위아래 메뉴까지 덮는다. 다른 창은 어두운 바탕만 화면을 채운다. */
 @media (pointer:coarse) and (min-width:700px) and (min-height:501px){
   #layer:not([hidden]):not(:has(.board-map)){padding-top:var(--frame-top,12px)!important;padding-bottom:var(--frame-bottom,12px)!important}
+  /* 게시판의 제목과 테두리, 여백(세로 117px, 가로 40px)을 제외한 그림은 392×222 비율이다. */
+  .village-dialog .sheet:has(.board-notices){
+    max-width:calc((100dvh - var(--frame-top,12px) - var(--frame-bottom,12px) - 117px) * 392 / 222 + 40px)
+  }
 }
 </style>
 </head>
@@ -7097,7 +7094,7 @@ const WORLD={"phases":{"dawn":{"bg":"img/sky/dawn/bg.webp?h=bd87ecd8","top":"#10
 // ===== ASSET HASH START =====
 // tools/prep-assets.py 가 만든 값. 손으로 고치지 말고 도구를 다시 돌린다.
 const ASSET_HASH={"img/items/bat-wing.webp":"ee4920fd","img/items/bone.webp":"229e396b","img/items/borders/border-hero.webp":"3420e809","img/items/borders/border-high.webp":"4a7086e0","img/items/borders/border-legend.webp":"a8837052","img/items/borders/border-legendary.webp":"ea04d188","img/items/borders/border-rare.webp":"b83136f1","img/items/borders/border-uncommon.webp":"2fc9b550","img/items/borders/border-unique.webp":"4ed4fb85","img/items/broken-arrow.webp":"c4513f2e","img/items/gravel.webp":"be6cafaa","img/items/leaf.webp":"2dc55012","img/items/leather.webp":"83e3d5c2","img/items/pebble.webp":"bb421cfb","img/items/rope.webp":"d5efab0c","img/items/slime-jelly.webp":"b143caac","img/items/spider-silk.webp":"05276df5","img/items/twig.webp":"90b243ce","img/items/wild-mushroom.webp":"adb7aefd","img/items/wolf-tooth.webp":"ab453918","img/items/worn-glove.webp":"1db7593b","img/guestbook/catalog/anonymous-guest.webp":"5697e2fe","img/guestbook/catalog/bag.webp":"5ce37547","img/guestbook/catalog/chest.webp":"82af622d","img/guestbook/catalog/mushroom-soup.webp":"9d455d96","img/guestbook/catalog/oakleaf-potion.webp":"5baa3213","img/guestbook/catalog/wooden-cookbook.webp":"bd7a9b3b","img/tutorial/bag-items.webp":"c3bcd972","img/tutorial/bathing.webp":"cdc91759","img/tutorial/guest-cards.webp":"0db8839f","img/tutorial/item-sale.webp":"d454b4b7","img/tutorial/merchant-level.webp":"1d96952d","img/tutorial/merchant-loot.webp":"37206ff0","img/tutorial/merchant-shelf.webp":"fdba49d0","img/tutorial/merchant-visit.webp":"119f0df1","img/tutorial/return-gift.webp":"7e9337f1","img/tutorial/spring-hours.webp":"d473d2b6","img/tutorial/walking.webp":"78d61a86","img/restaurant/order-tickets/chill.webp":"48a30df4","img/restaurant/order-tickets/coin.webp":"ba502254","img/restaurant/order-tickets/cookbook.webp":"cf108762","img/restaurant/order-tickets/crate.webp":"3e7a6121","img/restaurant/order-tickets/flip.webp":"afcb85ec","img/restaurant/order-tickets/frame.webp":"18f30c34","img/restaurant/order-tickets/header.webp":"9d32e7ee","img/restaurant/order-tickets/lock.webp":"1ac7faff","img/restaurant/order-tickets/mushroom-pudding.webp":"8dca65e5","img/restaurant/order-tickets/panel-wood.webp":"67f85474","img/restaurant/order-tickets/restaurant-lv1.webp":"def92d42","img/restaurant/order-tickets/restaurant-lv2-preview.webp":"98a3a91c","img/restaurant/order-tickets/shelf-frame.webp":"815c8ce7","img/restaurant/order-tickets/shelf-plate.webp":"b5f3e466","img/restaurant/order-tickets/shelf-wood.webp":"819897cb","img/restaurant/order-tickets/slime-pudding.webp":"bc7a50eb","img/restaurant/order-tickets/stir.webp":"98c30fe7","img/restaurant/order-tickets/upgrade.webp":"297a80b2","audio/inn-theme-2.mp3":"de4b79db","audio/inn-theme-3.mp3":"cd58d405","audio/inn-theme-4.mp3":"67d60e5f","audio/inn-theme-5.mp3":"94db9525","audio/inn-theme.mp3":"4001084b"};
-const BUILD='e35279152843';
+const BUILD='9bb308584cbd';
 // ===== ASSET HASH END =====
 // Every picture and font address carries a fingerprint of the file, so a changed file is fetched
 // at once and an unchanged one stays cached. Addresses written in this file are stamped by the tool;
@@ -8513,9 +8510,9 @@ function updateNewsPage(){
         +(s.subtitle?'<h5 class="news-subtitle">'+esc(s.subtitle)+'</h5>':'')+paragraphs(s.body)+bullets(s.notes)).join('')
       +bullets(n.notes)+'</article>').join('')+'</div>';
 }
-function worldMapPage(back,title,close){
-  return '<header class="atlas-toolbar"><div class="atlas-heading">'+back+title+'</div><div class="atlas-actions">'+close+'</div></header>'
-    +'<div class="board-map" role="region" aria-label="세계지도"><div class="atlas-surface">'
+function worldMapPage(){
+  return '<button type="button" class="inn-close atlas-close" data-act="board-back" aria-label="게시판으로 돌아가기">×</button>'
+    +'<div class="board-map" id="village-board-title" role="region" aria-label="세계지도"><div class="atlas-surface">'
     +'<canvas width="1672" height="940" role="img" aria-label="모량여관과 마을, 숲 입구로 이어지는 길"></canvas>'
     +'<div class="atlas-marks" role="list" aria-label="지도에 표시된 장소"></div></div></div>';
 }
@@ -8558,25 +8555,23 @@ function openVillageBoard(page=''){
     return;
   }
   const map=page==='map';
-  const title='<h2 id="village-board-title" tabindex="-1">'+(map?'세계지도':'마을 게시판')+'</h2>';
-  const close='<button class="inn-close" data-act="close" aria-label="닫기">×</button>';
   let html;
   if(map){
-    const back='<button class="board-back" data-act="board-back" aria-label="게시판으로 돌아가기">‹</button>';
-    html=worldMapPage(back,title,close);
+    html=worldMapPage();
   }else{
     const unknown='<div class="board-unknown"><span class="notice-plaque">???</span></div>';
     // 게시판에서 모험을 열기 전, 모든 단계에 쓰는 틀부터 준비한다.
     if(playerAdventureOpen(state))warmArt(loadingList().filter(path=>/^img\/adventure\/(frame(-crest)?|parchment)\./.test(path)));
     // 아래 칸은 여관 3레벨부터 [모험]이 된다.
     const adventure=playerAdventureOpen(state)?'<button type="button" class="board-unknown" data-act="adventure" aria-haspopup="dialog"><span class="notice-plaque">모험</span></button>':unknown;
-    html='<header>'+title+close+'</header><div class="board-notices">'
+    html='<header><h2 id="village-board-title">마을 게시판</h2>'
+      +'<button class="inn-close" data-act="close" aria-label="닫기">×</button></header><div class="board-notices">'
       +'<button type="button" data-act="board-page" data-id="map"><span class="notice-plaque">지도</span></button>'
       +unknown+adventure+'</div>';
   }
   openModal(html,'village-board-title','게시판 닫기');
   if(map)syncAtlasPlaces(layer.querySelector('.board-map'));
-  layer.querySelector(map?'#village-board-title':'[data-id="map"]').focus({preventScroll:true});
+  layer.querySelector(map?'.atlas-close':'[data-id="map"]').focus({preventScroll:true});
 }
 
 const guideOverlay=$('#upgrade-guide'),guideResize=new ResizeObserver(()=>{
