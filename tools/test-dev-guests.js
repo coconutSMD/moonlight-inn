@@ -3778,6 +3778,28 @@ assert.ok(game.markRead(inventory,'recipes','example')&&!game.unreadEntry(invent
 game.RECIPE_CATALOG.pop();
 console.log('재획득·최초 발견·재료 소모·기존 저장·새 도감 항목의 빨간 점 검사 통과');
 
+// 강담 첫 만남을 전후해 새로고침해도 12시간 부재 중 여관 운영과 체력 회복은 합쳐서 8시간.
+{
+  let inn=finishedOpening(3);
+  inn.discovered=game.GUESTS.map(g=>g.id);
+  inn.guestWorld.introduced=inn.discovered.slice();
+  inn.dodoringLetter='read';
+  inn.keeper=game.keeperFrom({lv:45,hp:0,hpAt:inn.t});
+  inn.gold=50000;
+  inn.nextGuest=1e12;
+  assert.ok(game.upgradeInn());
+  game.settleAwayTime(game.advance(12*hour,true),12*hour);
+  assert.deepEqual([inn.t,inn.keeper.hp,inn.awayBacklog.ms],[3*hour,18,9*hour]);
+  inn=load(inn);
+  assert.equal(inn.awayBacklog.operatedMs,3*hour);
+  assert.equal(game.resumeAwayBacklog(),false);
+  game.finishGuestDebut(gangdam.id);
+  inn.guestWorld.merchantGuide='read';
+  assert.equal(game.resumeAwayBacklog(),true);
+  assert.deepEqual([inn.t,inn.keeper.hp,inn.awayBacklog.ms],[8*hour,48,0]);
+  assert.equal(game.resumeAwayBacklog(),false);
+}
+
 // Away time held back by a first meeting is simulated after the scene instead of being lost.
 {
   let inn = finishedOpening(2);

@@ -512,7 +512,9 @@ def check_return_and_backup(browser, public):
     page.get_by_role("button", name="설정", exact=True).click()
     page.get_by_role("button", name="코드 만들기 · 복사").click()
     code = page.locator("#code").input_value()
-    exported = json.loads(b64decode(code))
+    backup = json.loads(b64decode(code))
+    assert backup["archiveEdition"] == "dev" and "v" not in backup  # 옛 공개판의 불러오기 차단
+    exported = backup["save"]
     assert exported["t"] == 3000
     assert exported["lastSeen"] == int(start.timestamp() * 1000) + exported["t"]
     page.close()
