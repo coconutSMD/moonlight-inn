@@ -51,11 +51,12 @@ const game = new Function('Math', logic + `
   for(const n of [0,-1,2,6,10,'1',NaN])assert.equal(game.drawCostumes(s,n),null);
   assert.equal(game.exchangeCostumeTicket(s),false);
   assert.equal(JSON.stringify(s),before);
-  // 일반 두 벌의 경계와 중복 보상.
-  assert.deepEqual(game.COSTUMES.map(item=>item.id),['costume-001','costume-002']);
-  const shorts=game.COSTUMES[1];
+  // 일반 세 벌의 경계와 중복 보상.
+  assert.deepEqual(game.COSTUMES.map(item=>item.id),['costume-001','costume-002','costume-003']);
+  const [,shorts,skirt]=game.COSTUMES;
   assert.deepEqual([shorts.number,shorts.name,shorts.grade,shorts.slot],[2,'검정 반바지','일반','bottom']);
-  for(let i=0;i<1000;i++)assert.equal(game.rollCostume(()=>i/1000),game.COSTUMES[i<500?0:1]);
+  assert.deepEqual([skirt.number,skirt.name,skirt.grade,skirt.slot],[3,'올리브 롱 스커트','일반','bottom']);
+  for(let i=0;i<3000;i++)assert.equal(game.rollCostume(()=>i/3000),game.COSTUMES[Math.floor(i/1000)]);
   const draws=game.drawCostumes(s,5,()=>0);
   assert.deepEqual(draws.map(r=>r.pieces),[0,1,1,1,1,1]);
   assert.equal(s.costume.tickets,1);
@@ -93,7 +94,7 @@ const game = new Function('Math', logic + `
 }
 // 상의 한 분류에서 두 벌을 입는다. 시험용 외투는 조회용 목록에만 넣는다.
 {
-  const [tee,shorts]=game.COSTUMES,coat={id:'test-outer',slot:'outer'};
+  const [tee,shorts,skirt]=game.COSTUMES,coat={id:'test-outer',slot:'outer'};
   game.COSTUME_BY_ID.set(coat.id,coat);
   assert.equal(game.costumeCategory(tee),'top');
   assert.equal(game.costumeCategory(coat),'top');
@@ -114,7 +115,14 @@ const game = new Function('Math', logic + `
   assert.ok(game.applyCostume(s,{...both,bottom:shorts.id}));
   s=game.load(JSON.stringify(s));
   assert.deepEqual(game.wornLayers(s.costume.equipped),[shorts,tee,coat]);
-  for(const item of [coat,tee,shorts]){
+  assert.equal(game.applyCostume(s,{bottom:skirt.id}),false);
+  s.costume.tickets=2;
+  assert.equal(game.drawCostumes(s,1,()=>0.9)[0].item,skirt);
+  assert.equal(game.drawCostumes(s,1,()=>0.9)[0].pieces,1);
+  assert.ok(game.applyCostume(s,{...both,bottom:skirt.id}));
+  s=game.load(JSON.stringify(s));
+  assert.deepEqual(game.wornLayers(s.costume.equipped),[tee,skirt,coat]);
+  for(const item of [coat,tee,shorts,skirt]){
     assert.ok(game.applyCostume(s,{[item.slot]:item.id}));
     s=game.load(JSON.stringify(s));
     assert.deepEqual(game.wornLayers(s.costume.equipped),[item]);

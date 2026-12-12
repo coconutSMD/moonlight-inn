@@ -233,15 +233,16 @@ def check_costume(browser, url):
 
     page.locator('#tabs [data-tab="shop"]').click()
     expect(page.locator('.costume-wallet')).to_contain_text('5장')
-    expect(page.locator('.shop2-pool-slot')).to_have_text(['흰 티', '검정 반바지'])
+    expect(page.locator('.shop2-pool-slot')).to_have_text(['흰 티', '검정 반바지', '올리브 롱 스커트'])
     click('costume-rates')
     expect(page.locator('.wardrobe-back')).to_have_count(0)
     expect(page.locator('.costume-rates tbody tr')).to_have_count(1)
     expect(page.locator('.costume-rates tbody tr > *')).to_have_text(['일반', '100%', '1개'])
     click('close')
     icons = page.locator('.shop2-pool-slot .costume-icon')
-    icon, shorts_icon = icons.evaluate_all("images=>images.map(img=>img.getAttribute('src'))")
+    icon, shorts_icon, skirt_icon = icons.evaluate_all("images=>images.map(img=>img.getAttribute('src'))")
     assert '001-white-tee/icon.webp' in icon and '002-black-shorts/icon.webp' in shorts_icon
+    assert '003-olive-skirt/icon.webp' in skirt_icon
     expect(page.locator('[data-act="costume-preview"]')).to_have_count(0)
     assert wardrobe() == dict(tickets=5, pieces=5, owned=[], equipped={})
     click('wardrobe')
@@ -410,9 +411,9 @@ def check_costume(browser, url):
     click('costume-confirm')
     equipped = wardrobe()
     assert equipped == dict(tickets=1, pieces=0, owned=['costume-001'], equipped={'top':'costume-001'})
-    # The exchange ticket yields the other item. Previewing it must keep the tee on.
+    # The exchange ticket yields shorts. Previewing them must keep the tee on.
     page.locator('[data-act="shop-tab"][data-id="costume"]').click()
-    draw(1, 0.9)
+    draw(1, 0.5)
     expect(page.locator('.costume-prizes li strong')).to_have_text('검정 반바지')
     expect(page.locator('.costume-prizes .costume-icon')).to_have_attribute('src', shorts_icon)
     expect(page.locator('.costume-prizes small')).to_contain_text('하의')
@@ -442,6 +443,7 @@ def check_costume(browser, url):
     # A v1.15 backup with retired equipment can still restore the real outfit.
     legacy['save']['costume']['owned'].extend(['demo-crown', 'demo-ocean'])
     legacy['save']['costume']['equipped']['hat'] = 'demo-crown'
+    legacy['save']['costume']['tickets'] = 1
     code = b64encode(json.dumps(legacy).encode()).decode()
     page.keyboard.press('Escape')
     click('keeper')
@@ -494,8 +496,28 @@ def check_costume(browser, url):
     click('import')
     page.locator('#record-yes').click()
     expect(page.locator('#record-confirm')).to_be_hidden()
-    assert wardrobe() == equipped
+    assert wardrobe() == dict(equipped, tickets=1)
     expect(page.locator('.kh-portrait img')).to_have_attribute('src', re.compile('^data:image/'))
+    # Switching bottoms leaves the shirt on, with the skirt's bow above it in all eight poses.
+    page.locator('#tabs [data-tab="shop"]').click()
+    draw(1, 0.9)
+    expect(page.locator('.costume-prizes li strong')).to_have_text('올리브 롱 스커트')
+    expect(page.locator('.costume-prizes .costume-icon')).to_have_attribute('src', skirt_icon)
+    click('close')
+    page.locator('[data-act="costume-preview"][data-id="costume-003"]').click()
+    expect(active).to_have_accessible_name('하의')
+    expect(slot).to_have_count(2)
+    expect(slot.first).to_have_attribute('aria-pressed', 'false')
+    expect(slot.last).to_have_accessible_name('올리브 롱 스커트 · 일반 · 하의')
+    expect(slot.last).to_have_attribute('aria-pressed', 'true')
+    expect(slot.last.locator('img')).to_have_attribute('src', skirt_icon)
+    expect(preview).to_have_attribute('src', re.compile('^data:image/'))
+    check_poses('003-olive-skirt')
+    assert wardrobe()['equipped'] == equipped['equipped']
+    click('wardrobe-apply')
+    page.reload()
+    expect(page.locator('#loading')).to_be_hidden()
+    assert wardrobe()['equipped'] == {'top':'costume-001', 'bottom':'costume-003'}
     assert not errors, errors
     ctx.close()
     print('OK costume migration, 5+1, duplicates, manual exchange, changes and backup restore')

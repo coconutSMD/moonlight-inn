@@ -473,9 +473,9 @@ def prepare_costumes(art, check_only):
     player = Path(art) / 'player'
     for folder in sorted((player / 'costumes').glob('[0-9][0-9][0-9]-*')):
         out = dest / folder.name
-        # 반바지 착용본에는 흰 티도 들어 있다. 검증에만 쓰고 게임용 하의는 따로 저장한다.
+        # 두 하의의 착용본에는 흰 티도 들어 있다. 검증에만 쓰고 게임용 하의는 따로 저장한다.
         base = player / 'standing'
-        if folder.name == '002-black-shorts':
+        if folder.name in ('002-black-shorts', '003-olive-skirt'):
             base = player / 'costumes' / '001-white-tee' / 'on-player'
         icon_path = folder / 'icon.png'
         if icon_path.is_file():
