@@ -560,6 +560,7 @@ def check_offline_build_notices(browser, public):
         titles = ["여관 3레벨 업그레이드 완료!", "마을 게시판 건설 완료!"]
         if board_finish < 60:
             titles.reverse()
+        titles.append("웰컴 이벤트")
         expect(scene).to_be_visible()
         expect(dialog).to_have_count(0)
         page.reload()
@@ -572,9 +573,13 @@ def check_offline_build_notices(browser, public):
             expect(scene).to_be_hidden()
             page.locator("#layer .back").click(position={"x": 3, "y": 3})
             expect(dialog).to_have_accessible_name(title)
-            page.reload()  # Both an unread first notice and an unread second notice survive quitting.
+            page.reload()  # Unconfirmed completion and gift notices survive quitting.
             expect(dialog).to_have_accessible_name(title)
             expect(page.locator("#opening")).to_be_hidden()
+            if title == "웰컴 이벤트":
+                expect(dialog.locator(".welcome-gift")).to_have_text("코스튬 뽑기권 1장")
+                expect(dialog.locator(".costume-icon")).to_have_attribute("src", re.compile(r"^img/shop/costume-orb\.webp"))
+                assert page.evaluate("k=>JSON.parse(localStorage.getItem(k)).costume.tickets", DEV_KEY) == 1
             confirm = dialog.get_by_role("button", name="확인")
             expect(confirm).to_be_focused()
             confirm.click()
@@ -584,6 +589,7 @@ def check_offline_build_notices(browser, public):
         expect(page.locator("[data-build-notice]")).to_have_count(0)
         history = page.evaluate("k => JSON.parse(localStorage.getItem(k))", DEV_KEY)
         assert history["buildNotices"] == [] and history["inn"] == 3 and history["boardBuilt"]
+        assert history["costume"]["tickets"] == 1 and not history["shopWelcomePending"]
         assert history["seen"][guest] == 1
         ctx.close()
 

@@ -706,6 +706,38 @@ for(const offline of [false,true]){
   assert.equal(s.welcomeGiftPending,false);
   assert.equal(JSON.stringify(s.costume),before);
 }
+// 상점 해금은 2레벨 애플북 보유와 별개다. 뽑기권을 쓴 뒤에도 같은 선물을 다시 받지 않는다.
+for(const offline of [false,true]){
+  let s=finishedOpening(2);
+  s.nextGuest=1e9;s.gold=3000;s.dodoringLetter='read';
+  s.costume.owned=['costume-010'];
+  s.costume.tickets=offline?4:0;
+  s.costume.pieces=7;s.innTickets=8;
+  const before=s.costume.tickets;
+  assert.ok(game.upgradeInn());
+  game.advance(2*hour-1,offline);
+  s=game.load(JSON.stringify(s));
+  assert.deepEqual([s.inn,s.shopWelcomePending,s.costume.tickets],[2,false,before]);
+  game.advance(1,offline);
+  assert.deepEqual([s.inn,s.shopWelcomePending,s.welcomeGiftPending],[3,true,false]);
+  assert.deepEqual([s.costume.tickets,s.costume.pieces,s.innTickets],[before+1,7,8]);
+  assert.ok(!('costume-gacha-ticket' in s.guestWorld.items));
+  s=game.load(JSON.stringify(s));
+  assert.deepEqual([s.shopWelcomePending,s.costume.tickets],[true,before+1]);
+  s.shopWelcomePending=false;
+  assert.equal(game.drawCostumes(s,1,()=>0).length,1);
+  s=game.load(JSON.stringify(s));
+  assert.deepEqual([s.shopWelcomePending,s.costume.tickets],[false,before]);
+  assert.ok(game.upgradeInn());
+  game.advance(3*hour,offline);
+  assert.deepEqual([s.inn,s.shopWelcomePending,s.costume.tickets],[4,false,before]);
+}
+{
+  const old=finishedOpening(3);
+  delete old.shopWelcomePending;
+  const s=game.load(JSON.stringify(old));
+  assert.deepEqual([s.shopWelcomePending,s.costume.tickets],[false,0]);
+}
 // 장식에서 페인트와 손장식은 독립적이다. 착용 조건과 체력 변화는 불러와도 같다.
 {
   let s=game.start();
@@ -3522,7 +3554,9 @@ delete overdueConstruction.buildNotices;
 let restoredBuildings = load(overdueConstruction);
 assert.deepEqual(restoredBuildings.buildNotices, ['board','inn:3']);
 assert.equal(restoredBuildings.inn, 3);
+assert.deepEqual([restoredBuildings.shopWelcomePending,restoredBuildings.costume.tickets],[true,1]);
 restoredBuildings = load(restoredBuildings);
+assert.deepEqual([restoredBuildings.shopWelcomePending,restoredBuildings.costume.tickets],[true,1]);
 assert.deepEqual(restoredBuildings.buildNotices, ['board','inn:3']);
 restoredBuildings.buildNotices = ['inn:3','spring','inn:80','inn:3'];
 assert.deepEqual(load(restoredBuildings).buildNotices, ['inn:3']);

@@ -745,7 +745,7 @@ def check_dor_debut(browser, url, captures=None):
     open_fixture_storage(page, url + "dev/")
     page.evaluate("""() => {
         const ids=['dodoring','bami','haeba','puru'];
-        localStorage.setItem('moonlight-inn-v1',JSON.stringify({
+        localStorage.setItem('dev:moonlight-inn-v1',JSON.stringify({
             v:1,innkeeper:'솔잎',inn:2,buildEnd:1000,boardBuilt:true,gold:300,nextGuest:5000,heroes:{},parties:[],
             openingCue:'',dodoringLetter:'read',discovered:ids,guestWorld:{guestbookGuide:'read',introduced:ids},
             seen:{도도링:1,바미:1,해바:1,푸루:1},lastSeen:Date.now()
@@ -761,7 +761,7 @@ def check_dor_debut(browser, url, captures=None):
     gift = scene.get_by_role("group", name="도르가 건네는 온천 재료")
     guide = page.locator("#upgrade-guide")
     def saved():
-        return page.evaluate("JSON.parse(localStorage.getItem('moonlight-inn-v1'))")
+        return page.evaluate("JSON.parse(localStorage.getItem('dev:moonlight-inn-v1'))")
 
     page.clock.run_for(1500)
     expect(spring).to_have_accessible_name("온천 건설")
@@ -770,6 +770,9 @@ def check_dor_debut(browser, url, captures=None):
     expect(scene).to_be_hidden()
     page.get_by_role("dialog", name="여관 3레벨 업그레이드 완료!").get_by_role("button", name="확인").tap()
     page.clock.run_for(500)
+    # 도르가 완공 안내 중 도착했으면 첫 만남을 마친 뒤 선물 창을 연다.
+    expect(page.get_by_role("dialog", name="웰컴 이벤트")).to_have_count(0)
+    assert saved()["shopWelcomePending"] and saved()["costume"]["tickets"] == 1
     expect(sprite).to_have_attribute("data-sheet", asset_url("img/guests/dor/side-left.webp"))
     entry_x = actor.bounding_box()["x"]
     page.clock.run_for(400)
@@ -829,6 +832,10 @@ def check_dor_debut(browser, url, captures=None):
     assert actor.bounding_box()["x"] > exit_x
     page.clock.run_for(7000)
     notice = page.get_by_role("dialog")
+    expect(notice).to_have_accessible_name("웰컴 이벤트")
+    expect(notice.locator(".welcome-gift")).to_have_text("코스튬 뽑기권 1장")
+    notice.get_by_role("button", name="확인").tap()
+    assert not saved()["shopWelcomePending"] and saved()["costume"]["tickets"] == 1
     expect(notice.get_by_role("heading", name="도르", exact=True)).to_be_visible()
     expect(notice.get_by_role("img", name="도르 증명사진")).to_be_visible()
     expect(notice).not_to_contain_text("undefined")
@@ -1583,6 +1590,9 @@ def check_hot_spring(browser, url):
     expect(panel).to_have_accessible_name("여관 3레벨 업그레이드 완료!")
     expect(panel.locator(".completion-stats dd")).to_have_text(["2개 → 3개", "6골드 → 7골드", "1~3시간 → 1~4시간"])
     expect(panel.locator(".completion-unlocks li")).to_have_text(["온천 건설 해금", "마을 게시판 모험 해금", "상점·코스튬 뽑기 해금", "새로운 손님 해금"])
+    panel.get_by_role("button", name="확인").tap()
+    expect(panel).to_have_accessible_name("웰컴 이벤트")
+    expect(panel.locator(".welcome-gift")).to_have_text("코스튬 뽑기권 1장")
     panel.get_by_role("button", name="확인").tap()
     inn.tap()
     expect(panel.locator(".inn-current")).to_contain_text("객실 3개")
