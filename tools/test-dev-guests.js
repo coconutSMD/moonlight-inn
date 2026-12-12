@@ -18,7 +18,7 @@ const game = new Function('Math', logic + `
     buyInnTickets, COSTUMES, COSTUME_BY_ID, costumeCategory, keeperPaint, wornLayers, drawCostumes, rollCostume, applyCostume, exchangeCostumeTicket,
     keeperFrom, keeperStats, keeperNeed, gainKeeperExp, keeperOpenDays, KEEPER_MAX_LEVEL,
     regenKeeperHp, keeperHpNextMs, KEEPER_HP_REGEN_MS, startPlayerAdventure, finishPlayerAdventure, playerAdventureOpen, playerAdventurePlaces, minigameRound, MINIGAMES, PLAYER_ADVENTURE_GRADES, PLAYER_ADVENTURE_COST, PLAYER_ADVENTURE_EXP,
-    scheduleFacilityDebut, SOLPANGU_CUES, merchantVisitLevel,
+    scheduleFacilityDebut, SOLPANGU_CUES, merchantVisitLevel, merchantBundlePrice,
     classifyReturns() { queueReadyReturns(state); },
     start() { state = newState(); return state; },
     load(raw) { state = parseSave(raw); return state; }
@@ -1092,7 +1092,7 @@ assert.equal(draws, 0);
     for(const row of route.loot['일반']){
       if(row.id==='gold')continue;
       assert.ok(game.ITEM_CATALOG.has(row.id),route.id+' '+row.id);
-      if(row.grade)assert.ok(row.grade==='희귀'&&rareA.has(row.id),route.id+' '+row.id);
+      if(row.grade)assert.ok(row.grade==='희귀'&&rareA.has(row.baseId)&&row.id!==row.baseId,route.id+' '+row.id);
     }
   }
   const countOf=id=>eRoutes.filter(a=>a.loot['일반'].some(row=>row.id===id)).length;
@@ -1331,14 +1331,25 @@ for (const [time,visit,nextVisit] of [
 ]) {
   assert.deepEqual(game.merchantSchedule(merchantState.merchant,time),{visit,nextVisit});
 }
-assert.equal(game.merchantGoods(1).size, 7);
-game.GUEST_ADVENTURES.push({rank:'E',loot:{일반:[{id:'awaiting-price'}]}});
-assert.equal(game.merchantGoods(1).has('awaiting-price'),false);
-game.GUEST_ADVENTURES.pop();
-for(const [rank,grade,firstLevel] of [['E','일반',1],['D','희귀',0],['C','일반',0],['F','레어',0]]){
+const basics=['twig','leaf','pebble','leather','bone','gravel','rope'];
+const eMaterials=['slime-jelly','wolf-tooth','bat-wing','spider-silk','broken-arrow','worn-glove','wild-mushroom'];
+const firstGoods=game.merchantGoods(1),cartGoods=game.merchantGoods(2);
+assert.deepEqual([...firstGoods.keys()],basics);
+assert.equal(cartGoods.size,21);
+for(const [ids,rank,grade,unit] of [[basics,'F','일반',100],[basics,'F','희귀',200],[eMaterials,'E','일반',150]]){
+  for(const id of ids){
+    const key=grade==='일반'?id:id+':'+grade;
+    const row=cartGoods.get(key);
+    assert.deepEqual([row.id,row.rank,row.grade,row.unit],[key,rank,grade,unit]);
+    assert.equal(game.ITEM_CATALOG.get(key).grade,grade);
+    assert.equal(game.merchantBundlePrice(row,10),5*unit);
+    if(firstGoods.has(key))assert.deepEqual(firstGoods.get(key),row);
+  }
+}
+for(const [rank,grade,firstLevel] of [['E','일반',2],['D','희귀',0],['C','일반',0],['F','레어',0]]){
   const id='new-merchant-loot';
   game.GUEST_ADVENTURES.push({rank,loot:{[grade]:[{id,name:'시험 전리품',unitGold:200}]}});
-  for(const level of [1,2])assert.equal(game.merchantGoods(level).has(id),firstLevel>0&&level>=firstLevel);
+  for(const level of [1,2])assert.equal([...game.merchantGoods(level).values()].some(it=>it.id===id),firstLevel>0&&level>=firstLevel);
   game.GUEST_ADVENTURES.pop();
 }
 assert.ok(game.stockMerchant(merchantState,firstVisit));
@@ -1386,6 +1397,8 @@ for(const visit of [secondVisit,firstVisit+2*cycle,firstVisit+3*cycle]){
 }
 assert.equal(merchandise.purchases,10);
 assert.equal(game.merchantLevel(merchandise.purchases),2);
+assert.equal(merchandise.stockLevel,1);
+assert.ok(merchandise.stock.every(key=>firstGoods.has(key)));
 const nextVisit = firstVisit+4*cycle;
 // The tenth bundle changes the counter immediately, but the cart comes on the next visit.
 assert.equal(game.merchantVisitLevel(merchandise,merchandise.visit+minute),1);
@@ -1401,7 +1414,7 @@ assert.equal(game.merchantVisitLevel(merchandise,nextVisit+hour),2);
 assert.equal(merchandise.stock.length,3);
 const beforePurchase = merchantState.gold;
 assert.ok(buy(merchandise.stock[0],nextVisit));
-assert.equal(beforePurchase-merchantState.gold,500);
+assert.equal(beforePurchase-merchantState.gold,cartGoods.get(merchandise.stock[0]).unit*5);
 // No future balance is shipped. Exercise the configurable fields against an isolated test offer.
 const savedTerms=game.MERCHANT_LEVELS[1];
 game.MERCHANT_LEVELS[1]={purchases:10,ranks:['F','E','D'],grades:['일반','희귀'],slots:4,discount:10};
@@ -1411,12 +1424,85 @@ assert.ok(game.merchantGoods(2).has('test-shop-drop'));
 const futureVisit=firstVisit+5*cycle;
 assert.ok(game.stockMerchant(merchantState,futureVisit));
 assert.equal(merchandise.stock.length,4);
-const stockedCommon=merchandise.stock.find(id=>id!=='test-shop-drop');
+const discountedKey=merchandise.stock[0];
+const discountedItem=game.merchantGoods(2).get(discountedKey);
 merchantState.gold=1000;
-assert.ok(buy(stockedCommon,futureVisit));
-assert.equal(merchantState.gold,550);
+assert.ok(buy(discountedKey,futureVisit));
+assert.equal(merchantState.gold,1000-Math.ceil(discountedItem.unit*5*.9));
 game.GUEST_ADVENTURES.pop();
 game.MERCHANT_LEVELS[1]=savedTerms;
+// Rotate every possible first pick. Each grade is a distinct item.
+{
+  const savedRoll=roll,seen=new Set();
+  for(let i=0;i<cartGoods.size;i++){
+    roll=(i+.5)/cartGoods.size;
+    const time=futureVisit+(i+1)*cycle;
+    assert.ok(game.stockMerchant(merchantState,time));
+    const keys=merchandise.stock;
+    assert.equal(new Set(keys.map(key=>cartGoods.get(key).id)).size,3);
+    const key=keys[0],item=cartGoods.get(key);
+    seen.add(key);
+    const amount=merchantState.guestWorld.items[item.id]||0;
+    merchantState.gold=item.unit*5-1;
+    assert.equal(buy(key,time),false);
+    merchantState.gold++;
+    assert.ok(buy(key,time));
+    assert.equal(merchantState.gold,0);
+    assert.equal(merchantState.guestWorld.items[item.id],amount+5);
+    assert.ok(merchantState.guestWorld.discoveredItems.includes(item.id));
+    merchantState=game.load(JSON.stringify(merchantState));
+    merchandise=merchantState.merchant;
+    assert.equal(merchantState.guestWorld.itemGrades[key],item.grade);
+    assert.deepEqual(merchandise.stock,keys);
+    assert.deepEqual(merchandise.sold,[key]);
+    merchantState.gold=5000;
+    assert.equal(buy(key,time),false);
+  }
+  assert.equal(seen.size,21);
+  roll=savedRoll;
+}
+// Buying one grade must leave the other grade on the shelf after a reload.
+{
+  const {visit}=merchandise;
+  Object.assign(merchandise,{stock:['twig','twig:희귀','slime-jelly'],sold:[]});
+  const {twig:common,'twig:희귀':rare}=merchantState.guestWorld.items;
+  merchantState.gold=1500;
+  assert.ok(buy('twig:희귀',visit));
+  merchantState=game.load(JSON.stringify(merchantState));
+  assert.deepEqual(merchantState.merchant.sold,['twig:희귀']);
+  assert.equal(merchantState.guestWorld.items.twig,common);
+  assert.ok(buy('twig',visit));
+  assert.equal(merchantState.gold,0);
+  assert.equal(merchantState.guestWorld.items.twig,common+5);
+  assert.equal(merchantState.guestWorld.items['twig:희귀'],rare+5);
+}
+{
+  const old=game.start();
+  Object.assign(old.guestWorld,{items:{twig:4},itemGrades:{twig:'희귀'},itemNames:{twig:'나뭇가지'},discoveredItems:['twig']});
+  old.guestWorld.unread.bag=['twig'];
+  old.guestWorld.readCatalog.items=['twig'];
+  let restored=game.load(JSON.stringify(old));
+  assert.deepEqual(restored.guestWorld.items,{'twig:희귀':4});
+  assert.deepEqual(restored.guestWorld.discoveredItems,['twig:희귀']);
+  assert.ok(game.unreadEntry(restored,'bag','twig:희귀'));
+  assert.ok(!game.unreadEntry(restored,'items','twig:희귀'));
+  game.givePlayerItem('twig','나뭇가지',2,'일반');
+  game.givePlayerItem('twig','나뭇가지',1,'희귀');
+  game.givePlayerItem('pebble','돌',2,'일반');
+  restored=game.load(JSON.stringify(restored));
+  assert.deepEqual(restored.guestWorld.items,{'twig:희귀':5,twig:2,pebble:2});
+  assert.deepEqual(restored.guestWorld.itemGrades,{'twig:희귀':'희귀',twig:'일반',pebble:'일반'});
+  assert.ok(game.unreadEntry(restored,'items','twig'));
+  assert.ok(!game.unreadEntry(restored,'items','twig:희귀'));
+  const spring=finishedOpening(3);
+  spring.gold=1000;
+  game.givePlayerItem('twig','나뭇가지',5,'희귀');
+  game.givePlayerItem('pebble','돌',2,'일반');
+  assert.equal(game.startHotSpringConstruction(),false);
+  game.givePlayerItem('twig','나뭇가지',2,'일반');
+  assert.ok(game.startHotSpringConstruction());
+  assert.deepEqual(spring.guestWorld.items,{'twig:희귀':5});
+}
 // A v2.17 player who read the guide but never saw an open shop gets a full first visit.
 delete legacyMerchant.merchant;
 const beforeMigration=Date.now();

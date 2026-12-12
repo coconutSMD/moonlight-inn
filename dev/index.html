@@ -3243,6 +3243,18 @@ const ITEM_CATALOG=new Map([
     description:recipe.name+' 조리법이 적혀 있다. 식당에서 이 요리를 만들 수 있다.'
   }))
 ].map(item=>[item.id,item]));
+// 일반과 희귀 재료는 이름과 그림만 공유한다. 기존 일반 재료의 ID는 그대로 쓴다.
+const F_MATERIALS=[TWIG,LEAF,PEBBLE,LEATHER,BONE,GRAVEL,ROPE];
+function rareItem(item){return {...item,id:item.id+':희귀',baseId:item.id,grade:'희귀'};}
+for(const {id} of F_MATERIALS){
+  const common=ITEM_CATALOG.get(id);
+  common.rank='F';
+  const rare=rareItem(common);
+  ITEM_CATALOG.set(rare.id,rare);
+}
+function materialId(id,grade){
+  return grade==='희귀'&&ITEM_CATALOG.has(id+':희귀')?id+':희귀':id;
+}
 /* DEV_ONLY_START */
 // 캐시에서 사는 여관 티켓은 코스튬 뽑기권과 별도로 보관한다.
 const INN_TICKET_GOLD=5000;
@@ -3780,7 +3792,6 @@ function fAdventure(id,name,rarity,loot){
 function eAdventure(id,name,rarity,rows){
   return {id,name,rank:'E',rarity,placeId:id,placeName:name,loot:{일반:rows}};
 }
-function rareItem(item){return {...item,grade:'희귀'};}
 const GUEST_ADVENTURES=[
   fAdventure('clean-forest-path','숲길 청소','일반',{일반:[TWIG,LEAF,{id:'gold',amount:30}]}),
   fAdventure('pack-dirt-path','흙 길 다지기','일반',{일반:[LEAF,PEBBLE,{id:'gold',amount:30}]}),
@@ -3827,10 +3838,10 @@ const GUEST_ADVENTURES=[
 // The merchant buys from adventurers. Source rank and item grade are independent.
 const MERCHANT={id:'gangdam',name:'강담',innLevel:4,bundle:5,stayMs:3600000,awayMs:4*3600000};
 const MERCHANT_LEVELS=[
-  {purchases:0,ranks:['F','E'],grades:['일반'],slots:3,discount:0},
-  {purchases:10} // New assortment and discount terms are still to be set.
+  {purchases:0,ranks:['F'],grades:['일반'],slots:3,discount:0},
+  {purchases:10,ranks:['F','E'],grades:['일반','희귀']}
 ];
-const MERCHANT_UNIT_GOLD={F:{일반:100}};
+const MERCHANT_UNIT_GOLD={F:{일반:100,희귀:200},E:{일반:150}};
 function merchantLevel(purchases){
   return MERCHANT_LEVELS.filter(level=>purchases>=level.purchases).length;
 }
@@ -3844,15 +3855,16 @@ function merchantTerms(level){
 }
 function merchantGoods(level){
   const rule=merchantTerms(level),goods=new Map();
-  for(const rank of rule.ranks){
-    for(const route of GUEST_ADVENTURES){
-      if(route.rank!==rank)continue;
-      for(const grade of rule.grades){
-        for(const item of route.loot?.[grade]||[]){
-          const unit=countOf(item.unitGold??MERCHANT_UNIT_GOLD[rank]?.[grade]);
-          if(item.id==='gold'||!unit||goods.has(item.id))continue;
-          goods.set(item.id,{id:item.id,name:itemName(item.id,item.name),rank,grade,unit});
-        }
+  // E 모험의 일반 보상 칸에도 F 재료의 희귀 버전이 있다. 기본 재료의 출처와 각 보상의 등급을 따로 본다.
+  for(const route of GUEST_ADVENTURES){
+    if(!rule.ranks.includes(route.rank))continue;
+    for(const [group,rows] of Object.entries(route.loot||{})){
+      for(const item of rows){
+        const grade=item.grade||group,id=materialId(item.id,grade);
+        if(id==='gold'||goods.has(id)||!rule.grades.includes(grade))continue;
+        const rank=ITEM_CATALOG.get(id)?.rank||route.rank;
+        const unit=countOf(item.unitGold??MERCHANT_UNIT_GOLD[rank]?.[grade]);
+        if(unit)goods.set(id,{id,name:itemName(id,item.name),rank,grade,unit});
       }
     }
   }
@@ -4632,7 +4644,7 @@ function previousItemGrade(trip,id){
   const route=GUEST_ADVENTURES.find(a=>a.id===(trip.id||trip.placeId));
   const findGrade=loot=>{
     for(const [grade,rows] of Object.entries(loot||{})){
-      const row=GUEST_RARITIES.has(grade)?rows.find(item=>item.id===id):null;
+      const row=GUEST_RARITIES.has(grade)?rows.find(item=>item.id===id||item.baseId===id):null;
       if(row)return row.grade||grade;
     }
   };
@@ -5113,6 +5125,7 @@ function dismissAffinityNotice(guest,hearts){
 }
 function givePlayerItem(id,name,amount,grade){
   if(!countOf(amount))return;
+  id=materialId(id,grade);
   /* DEV_ONLY_START */
   if(id===COSTUME_TICKET){
     if(costumeOpen(state))state.costume.tickets+=amount;
@@ -5219,8 +5232,9 @@ function resolveGuestLoot(trip){
       const item=pickWeighted(trip.items.gold?withoutGold:pool);
       if(!item)break;
       // 재료 칸에는 개수를 적지 않았다. 한 번 뽑히면 1개다.
-      trip.items[item.id]=(trip.items[item.id]||0)+(item.amount??1);
-      if(item.id!=='gold'){names[item.id]=item.name;grades[item.id]=item.grade||grade;}
+      const itemGrade=item.grade||grade,id=materialId(item.id,itemGrade);
+      trip.items[id]=(trip.items[id]||0)+(item.amount??1);
+      if(id!=='gold'){names[id]=item.name;grades[id]=itemGrade;}
     }
   }
   // A gold-only destination pays one bundle even when every quantity roll was zero (F rank only).
@@ -6140,6 +6154,26 @@ function restoreStays(s){
     if(stay.company==='roomOnly'||stay.company==='lastService')stay.wantsService=false;
   }
 }
+// 예전 가방에는 한 이름당 수량과 마지막 등급만 남아 있다. 수량을 복제하지 않고 기록된 등급으로 옮긴다.
+function restoreMaterialIds(s){
+  const world=s.guestWorld;
+  for(const {id} of F_MATERIALS){
+    const key=materialId(id,world?.itemGrades?.[id]);
+    if(key===id)continue;
+    for(const counts of [world.items,s.awayReceipt?.items]){
+      if(!countOf(counts?.[id]))continue;
+      counts[key]=countOf(counts[key])+counts[id];
+      delete counts[id];
+    }
+    for(const dict of [world.itemNames,world.itemGrades]){
+      if(!dict||!Object.hasOwn(dict,id))continue;
+      dict[key]=dict[id];delete dict[id];
+    }
+    for(const ids of [world.discoveredItems,world.unread?.bag,world.readCatalog?.items]){
+      if(Array.isArray(ids))for(let i=0;i<ids.length;i++)if(ids[i]===id)ids[i]=key;
+    }
+  }
+}
 function normalize(s){
   s.saveSerial=countOf(s.saveSerial);
   s.season=SAVE_SEASON;
@@ -6148,6 +6182,7 @@ function normalize(s){
   s.innTickets=countOf(s.innTickets);
   /* DEV_ONLY_END */
   s.innkeeper=innkeeperName(s.innkeeper);
+  restoreMaterialIds(s);
   const savedUnread=s.guestWorld?.unread,savedCatalog=s.guestWorld?.readCatalog;
   const notesWithoutTrips=s.guestWorld?.notesWithoutTrips===true;
   s.dorMaterialsGiven=s.dorMaterialsGiven===true;
@@ -6233,7 +6268,7 @@ function normalize(s){
   // Old saves can prove receipt even after the last item was spent or its gift left the journal.
   const world=s.guestWorld, acquired=[...world.discoveredItems,...Object.keys(world.items),...Object.keys(world.itemNames)];
   for(const journal of Object.values(s.guestJournals)){
-    for(const trip of journal.recent)if(trip.gift)acquired.push(trip.gift);
+    for(const trip of journal.recent)if(trip.gift)acquired.push(materialId(trip.gift,previousItemGrade(trip,trip.gift)));
   }
   const paidRestaurantLevel=s.restaurantLevel+(s.restaurantBuildEnd?1:0);
   for(let level=1;level<=paidRestaurantLevel;level++)acquired.push(...RESTAURANT_LEVELS[level].materials.map(item=>item.id));
@@ -6727,7 +6762,7 @@ const WORLD={"phases":{"dawn":{"bg":"img/sky/dawn/bg.webp?h=bd87ecd8","top":"#10
 // ===== ASSET HASH START =====
 // tools/prep-assets.py 가 만든 값. 손으로 고치지 말고 도구를 다시 돌린다.
 const ASSET_HASH={"img/items/bat-wing.webp":"ee4920fd","img/items/bone.webp":"229e396b","img/items/borders/border-hero.webp":"3420e809","img/items/borders/border-high.webp":"4a7086e0","img/items/borders/border-legend.webp":"a8837052","img/items/borders/border-legendary.webp":"ea04d188","img/items/borders/border-rare.webp":"b83136f1","img/items/borders/border-uncommon.webp":"2fc9b550","img/items/borders/border-unique.webp":"4ed4fb85","img/items/broken-arrow.webp":"c4513f2e","img/items/gravel.webp":"be6cafaa","img/items/leaf.webp":"2dc55012","img/items/leather.webp":"83e3d5c2","img/items/pebble.webp":"bb421cfb","img/items/rope.webp":"d5efab0c","img/items/slime-jelly.webp":"b143caac","img/items/spider-silk.webp":"05276df5","img/items/twig.webp":"90b243ce","img/items/wild-mushroom.webp":"adb7aefd","img/items/wolf-tooth.webp":"ab453918","img/items/worn-glove.webp":"1db7593b","img/guestbook/catalog/anonymous-guest.webp":"5697e2fe","img/guestbook/catalog/bag.webp":"5ce37547","img/guestbook/catalog/chest.webp":"82af622d","img/guestbook/catalog/mushroom-soup.webp":"9d455d96","img/guestbook/catalog/oakleaf-potion.webp":"5baa3213","img/guestbook/catalog/wooden-cookbook.webp":"bd7a9b3b","img/tutorial/bag-items.webp":"c3bcd972","img/tutorial/bathing.webp":"cdc91759","img/tutorial/guest-cards.webp":"0db8839f","img/tutorial/item-sale.webp":"d454b4b7","img/tutorial/merchant-level.webp":"3f2b55f7","img/tutorial/merchant-loot.webp":"37206ff0","img/tutorial/merchant-shelf.webp":"fdba49d0","img/tutorial/merchant-visit.webp":"119f0df1","img/tutorial/return-gift.webp":"7e9337f1","img/tutorial/spring-hours.webp":"d473d2b6","img/tutorial/walking.webp":"78d61a86","img/restaurant/order-tickets/chill.webp":"48a30df4","img/restaurant/order-tickets/coin.webp":"ba502254","img/restaurant/order-tickets/cookbook.webp":"cf108762","img/restaurant/order-tickets/crate.webp":"3e7a6121","img/restaurant/order-tickets/flip.webp":"afcb85ec","img/restaurant/order-tickets/frame.webp":"18f30c34","img/restaurant/order-tickets/header.webp":"9d32e7ee","img/restaurant/order-tickets/lock.webp":"1ac7faff","img/restaurant/order-tickets/mushroom-pudding.webp":"8dca65e5","img/restaurant/order-tickets/panel-wood.webp":"67f85474","img/restaurant/order-tickets/restaurant-lv1.webp":"def92d42","img/restaurant/order-tickets/restaurant-lv2-preview.webp":"98a3a91c","img/restaurant/order-tickets/shelf-frame.webp":"815c8ce7","img/restaurant/order-tickets/shelf-plate.webp":"b5f3e466","img/restaurant/order-tickets/shelf-wood.webp":"819897cb","img/restaurant/order-tickets/slime-pudding.webp":"bc7a50eb","img/restaurant/order-tickets/stir.webp":"98c30fe7","img/restaurant/order-tickets/upgrade.webp":"297a80b2","audio/inn-theme-2.mp3":"de4b79db","audio/inn-theme-3.mp3":"cd58d405","audio/inn-theme-4.mp3":"67d60e5f","audio/inn-theme-5.mp3":"94db9525","audio/inn-theme.mp3":"4001084b"};
-const BUILD='f917a27f5df3';
+const BUILD='8096bac1c00a';
 // ===== ASSET HASH END =====
 // Every picture and font address carries a fingerprint of the file, so a changed file is fetched
 // at once and an unchanged one stays cached. Addresses written in this file are stamped by the tool;
@@ -7511,14 +7546,17 @@ function openInnInfo(){
   }else $('#layer .inn-close').focus();
 }
 
+function gradedItemLabel(item){
+  return !item.grade||item.grade==='일반'?item.name:item.grade+' '+item.name;
+}
 function merchantShelf(shop){
   const goods=merchantGoods(shop.stockLevel);
   return shop.stock.map(id=>{
     const item=goods.get(id),price=merchantBundlePrice(item,shop.purchases),sold=shop.sold.includes(id);
     return '<button type="button" class="merchant-offer" data-act="merchant-select" data-id="'+esc(id)+'"'
-      +' aria-pressed="false" aria-controls="merchant-detail" aria-label="'+esc(item.name)+' '+MERCHANT.bundle+'개 묶음, '
+      +' aria-pressed="false" aria-controls="merchant-detail" aria-label="'+esc(gradedItemLabel(item))+' '+MERCHANT.bundle+'개 묶음, '
       +(sold?'품절':fmt(price)+'골드')+'"'+(sold?' data-sold':'')+'>'
-      +'<span class="merchant-item-art">'+itemIcon(id)+'</span><span class="merchant-tag"><span class="merchant-tag-name"><strong'+itemTint(item.grade)+'>'+esc(item.name)+'</strong><span>×'+MERCHANT.bundle+'</span></span>'
+      +'<span class="merchant-item-art">'+itemIcon(item.id)+'</span><span class="merchant-tag"><span class="merchant-tag-name"><strong'+itemTint(item.grade)+'>'+esc(item.name)+'</strong><span>×'+MERCHANT.bundle+'</span></span>'
       +'<small>'+(sold?'품절':ICO.gold+fmt(price))+'</small></span></button>';
   }).join('');
 }
@@ -7528,14 +7566,15 @@ function selectMerchantItem(panel,id){
   if(detail.hidden)return;
   const item=merchantGoods(shop.stockLevel).get(id),price=merchantBundlePrice(item,shop.purchases),sold=shop.sold.includes(id);
   for(const offer of panel.querySelectorAll('.merchant-offer'))offer.setAttribute('aria-pressed',offer.dataset.id===id);
-  detail.querySelector('.merchant-medallion').innerHTML=itemIcon(id);
+  detail.querySelector('.merchant-medallion').innerHTML=itemIcon(item.id);
   detail.querySelector('h3').innerHTML=itemText(item.name,item.grade);
+  detail.querySelector('.merchant-units').innerHTML=(shop.stockLevel>=2?item.rank+' · '+itemText(item.grade,item.grade)+' · ':'')+MERCHANT.bundle+'개 묶음';
   detail.querySelector('[data-remaining]').textContent=(sold?0:1)+'묶음';
   const buy=detail.querySelector('.merchant-buy');
   buy.dataset.id=id;buy.dataset.price=price;
   buy.disabled=sold||state.gold<price;
   buy.toggleAttribute('data-sold',sold);
-  buy.setAttribute('aria-label',item.name+' '+MERCHANT.bundle+'개 '+(sold?'품절':fmt(price)+'골드에 구매'));
+  buy.setAttribute('aria-label',gradedItemLabel(item)+' '+MERCHANT.bundle+'개 '+(sold?'품절':fmt(price)+'골드에 구매'));
   buy.querySelector('[data-buy-label]').textContent=sold?'품절':'구매하기';
   buy.querySelector('[data-buy-price]').textContent=fmt(price);
 }
@@ -7553,7 +7592,7 @@ function openMerchantShop(){
     +'<button type="button" class="inn-close merchant-close" data-act="close" aria-label="닫기"></button></div>'
     +'<div class="merchant-frame"><div class="merchant-shelf" role="group" aria-label="판매 품목"></div>'
     +'<section id="merchant-detail" class="merchant-detail" aria-labelledby="merchant-product-name" hidden>'
-    +'<div class="merchant-product"><div class="merchant-medallion"></div><h3 id="merchant-product-name"></h3><span class="merchant-units">'+MERCHANT.bundle+'개 묶음</span></div>'
+    +'<div class="merchant-product"><div class="merchant-medallion"></div><h3 id="merchant-product-name"></h3><span class="merchant-units"></span></div>'
     +'<div class="merchant-remaining">남은 수량 <b data-remaining></b></div>'
     +'<button type="button" class="merchant-buy" data-act="merchant-buy" disabled><span data-buy-label></span>'
     +'<span class="merchant-total">'+ICO.gold+'<b data-buy-price></b></span></button></section></div>'
@@ -7571,7 +7610,7 @@ function askMerchantPurchase(panel,id){
   const item=merchantGoods(shop.stockLevel).get(id),price=merchantBundlePrice(item,shop.purchases);
   if(state.gold<price)return;
   const confirm=panel.querySelector('.merchant-confirm');
-  confirm.querySelector('[role="alertdialog"]').setAttribute('aria-description',item.name+' '+MERCHANT.bundle+'개 묶음, '+fmt(price)+'골드');
+  confirm.querySelector('[role="alertdialog"]').setAttribute('aria-description',gradedItemLabel(item)+' '+MERCHANT.bundle+'개 묶음, '+fmt(price)+'골드');
   confirm.querySelector('[data-act="merchant-confirm"]').dataset.id=id;
   for(const part of panel.querySelectorAll('.merchant-counter,.merchant-frame'))part.inert=true;
   confirm.hidden=false;
@@ -8463,7 +8502,7 @@ function viewBag(){
     const {name,grade}=bagItemInfo(id),amount=count.toLocaleString('ko-KR');
     const quantity=count<10000?amount+'<span class="book-sr">개</span>':'<span aria-hidden="true">'+compactQuantity.format(count)+'</span><span class="book-sr">'+amount+'개</span>';
     return gridGradeFrame(grade)+'<div class="bag-stack" title="'+esc(name+(grade?' ('+grade+')':'')+' '+amount+'개')+'">'+rewardLabel(name,id,grade)
-      +'<b class="bag-count'+(count>=1000?' long':'')+'">'+quantity+'</b></div>'+entryCheck('bag',id,name+' '+amount+'개');
+      +'<b class="bag-count'+(count>=1000?' long':'')+'">'+quantity+'</b></div>'+entryCheck('bag',id,gradedItemLabel({name,grade})+' '+amount+'개');
   });
   return catalogBoard(bookHeading('가방'),tiles.length?'가방 속 아이템':'가방이 비어 있어요.',tiles,'bag-board');
 }
@@ -8553,8 +8592,8 @@ function viewGuide(){
   if(section){
     const discovered=new Set(state.guestWorld.discoveredItems);
     const tiles=guideSection==='items'
-      ?[...ITEM_CATALOG.values()].filter(item=>inItemCatalog(item.id)&&discovered.has(item.id)).map(item=>itemIcon(item.id,item.name)
-        +gridGradeFrame(bagItemInfo(item.id).grade)+entryCheck('items',item.id,item.name+' 확인'))
+      ?[...ITEM_CATALOG.values()].filter(item=>inItemCatalog(item.id)&&discovered.has(item.id)).map(item=>itemIcon(item.id,gradedItemLabel(item))
+        +gridGradeFrame(bagItemInfo(item.id).grade)+entryCheck('items',item.id,gradedItemLabel(item)+' 확인'))
       :learnedRecipes(state).map(item=>'<img src="'+esc(item.art)+'" alt="'+esc(item.name)+'" draggable="false">'
         +gridGradeFrame(item.grade)+entryCheck('recipes',item.id,item.name+' 확인'));
     return catalogBoard(heading,section.name+' 그림',tiles,'collection-page');
@@ -8620,7 +8659,7 @@ function itemIcon(id,alt=''){
   if(kind==='recipe-book'||kind==='recipe')return catalogImage('wooden-cookbook',alt);
   const icon=ITEM_CATALOG.get(id)?.icon;
   if(icon)return '<img src="'+asset(icon.split('?')[0])+'" alt="'+esc(alt)+'" draggable="false">';
-  const path='img/items/'+id+'.webp';
+  const path='img/items/'+(ITEM_CATALOG.get(id)?.baseId||id)+'.webp';
   if(ITEM_CATALOG.has(id)&&Object.hasOwn(ASSET_HASH,path))return '<img src="'+asset(path)+'" alt="'+esc(alt)+'" draggable="false">';
   return Object.hasOwn(ICO,id)?ICO[id]:ICO.item;
 }
