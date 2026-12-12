@@ -1245,8 +1245,14 @@ console.log('여관 5레벨 일반 레시피북 지급·정산·복원·사용 �
   assert.equal(waiting().length,1);
   assert.ok(game.spawnGuest());
   assert.equal(inn.newGuestNotice,eunaeng.id);
-  assert.equal(inn.guests[0].welcome,'arriving');
+  assert.equal(inn.guests[0].welcome,'ready','으냉은 바로 새 손님 알림을 띄워요');
   assert.equal(inn.recipeGiftFrom,'');
+  // 이전 버전에서 으냉이 걷는 중에 저장한 경우에도 알림부터 한 번만 보여 준다.
+  inn.guests[0].welcome='arriving';
+  inn=game.load(JSON.stringify(inn));
+  assert.equal(inn.newGuestNotice,eunaeng.id);
+  assert.equal(inn.guests[0].welcome,'ready');
+  assert.equal(inn.discovered.filter(id=>id===eunaeng.id).length,1);
   game.acknowledgeGuestNotice();
   inn=game.load(JSON.stringify(inn));
   assert.equal(inn.seen.으냉,1);
@@ -1579,10 +1585,12 @@ for(const alreadyVisited of [false,true]){
     assert.ok(game.checkIn(guest,service,true),guest.id);
     assert.equal(inn.newGuestNotice,guest.id,guest.id+'의 첫 등장 알림');
     const stay=inn.guests.find(s=>s.characterId===guest.id);
-    assert.equal(stay.welcome,'arriving');
+    const phase=guest===eunaeng?'ready':'arriving';
+    assert.equal(stay.welcome,phase);
     assert.equal(inn.recipeGiftFrom,guest===chamusae?'chamusae':'');
     inn=game.load(JSON.stringify(inn));
     assert.equal(inn.newGuestNotice,guest.id,'저장해도 첫 등장 알림이 남아요');
+    assert.equal(inn.guests.find(s=>s.characterId===guest.id).welcome,phase);
     game.acknowledgeGuestNotice();
     assert.equal(inn.newGuestNotice,'');
     assert.equal(inn.guests.find(s=>s.characterId===guest.id).welcome,undefined);
