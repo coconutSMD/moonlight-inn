@@ -301,20 +301,42 @@ def check_costume(browser, url):
     def shop_layout(tab):
         page.locator(f'[data-act="shop-tab"][data-id="{tab}"]').tap()
         return page.locator('.shop2').evaluate("""shop=>{
-            const panel=shop.querySelector('.shop2-gacha') || shop.querySelector('.shop2-main');
+            const main=shop.querySelector('.shop2-main');
+            const panel=shop.querySelector('.shop2-gacha') || main;
             const fixed=shop.querySelectorAll('#shop-title, .shop2-wallet, .shop2-tabs, .shop2-tabs button');
             const origin=panel.getBoundingClientRect();
-            return [origin.left,origin.top,...Array.from(fixed,el=>{
+            return [origin.left,origin.top,main.getBoundingClientRect().width,...Array.from(fixed,el=>{
                 const {left,top,width,height}=el.getBoundingClientRect();
                 return [left,top,width,height];
             })];
         }""")
 
+    # The panel wraps the actual rows, with matching margins on opposite edges.
+    def check_shelf(rows):
+        assert page.locator('.shop2-main').evaluate("""(main,rows)=>{
+            const box=main.getBoundingClientRect(), view=main.closest('#view').getBoundingClientRect();
+            const head=main.querySelector('header').getBoundingClientRect();
+            const grid=main.querySelector('.shop2-grid,.shop2-tickets').getBoundingClientRect();
+            const cards=Array.from(main.querySelectorAll('article'),el=>el.getBoundingClientRect());
+            const top=head.top-box.top, bottom=box.bottom-grid.bottom;
+            const left=grid.left-box.left, right=box.right-grid.right;
+            return new Set(cards.map(c=>c.top)).size===rows && box.bottom<=view.bottom &&
+                Math.abs(cards.at(-1).bottom-grid.bottom)<1 && Math.abs(cards[0].left-grid.left)<1 &&
+                Math.min(top,bottom,left,right)>=15 && Math.abs(top-bottom)<1 && Math.abs(left-right)<1 &&
+                [...main.querySelectorAll('article img:not(.currency-icon)')].every(img=>{
+                    const slot=img.parentElement.getBoundingClientRect(), icon=img.getBoundingClientRect();
+                    return Math.abs(slot.width-slot.height)<1 && getComputedStyle(img).objectFit==='contain' &&
+                        icon.top>slot.top && icon.bottom<slot.bottom && icon.left>slot.left && icon.right<slot.right;
+                });
+        }""", rows)
+
     shelf = page.locator('.shop2-exchange[data-id="piece"]')
-    for width, height in [(1920, 1080), (1024, 600)]:
+    for width, height in [(1920, 1080), (1280, 680), (1024, 600)]:
         page.set_viewport_size(dict(width=width, height=height))
         reference = shop_layout('ticket')
+        check_shelf(3)
         assert shop_layout('piece') == reference
+        check_shelf(1)
         expect(shelf.locator('article')).to_have_count(1)
         expect(shelf.locator('h3')).to_have_text('코스튬 뽑기권')
         expect(shelf.locator('.shop2-qty')).to_have_text('1장')
