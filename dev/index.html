@@ -1824,6 +1824,11 @@ body.page #view.reading{
 .sw-passer.left{transform:scaleX(-1)}
 @keyframes sw-walk{to{background-position-x:133.333%}}
 @media (prefers-reduced-motion:reduce){.adv-walker,.sw-passer{animation:none}.adv-walker.sweeping{background-position-x:100%}}
+/* 숲길 청소의 Phaser 화면(sweepStage). 틀림 표시(붉은 테두리)는 캔버스 위에 다시 그린다. */
+.sw-stage{position:absolute;inset:0;touch-action:none}
+.sw-stage canvas{display:block;touch-action:none}
+.adv-field.sw-on{background:#5f7a35}
+.adv-field.sw-on.miss::after{content:'';position:absolute;inset:0;z-index:1;pointer-events:none;animation:adv-miss .35s}
 /* 카드 짝 맞추기: 나무 탁자 위에 Phaser 캔버스(.cd-stage)가 카드를 그린다(cardsStage). */
 .adv-field.cards{background:#4b3829 url(img/guestbook/oak.webp?h=045d6f17) center/360px}
 .cd-stage{position:absolute;inset:0;touch-action:none}
@@ -2790,7 +2795,7 @@ const EDITION='dev';
 const PUBLIC=EDITION==='public';
 // 공개판은 개업이 1.0이고 올릴 때마다 1.1, 1.2…로 오른다. 개발판은 공개판을 올릴 때마다 1.0으로 돌아가
 // 그 공개판과 같은 게임에서 다시 시작하고, 다음 공개판에는 개발판 1.0부터 마지막 버전까지의 내용이 들어간다.
-const PUBLIC_VERSION='1.4.3',DEV_VERSION='1.11';
+const PUBLIC_VERSION='1.4.3',DEV_VERSION='1.12';
 // 개업 이후의 저장만 공개판에서 이어 한다. 올리면 공개판 진행 기록이 한 번 모두 새로 시작된다.
 const SAVE_SEASON=1;
 const RES=['gold','food','wood','herb','ore'];
@@ -3042,6 +3047,11 @@ const ITEM_CATALOG=new Map([
     description:recipe.name+' 조리법이 적혀 있다. 식당에서 이 요리를 만들 수 있다.'
   }))
 ].map(item=>[item.id,item]));
+/* DEV_ONLY_START */
+// 코스튬 뽑기권(개발판 시험): 지금은 출석의 좋은 보상으로만 받고 가방에 쌓인다. 쓰는 곳(코스튬 뽑기)은 아직 없다. 그림은 상점의 의상 구슬을 빌린 임시(더미)이며 사용자가 나중에 바꾼다.
+ITEM_CATALOG.set('costume-gacha-ticket',{id:'costume-gacha-ticket',name:'코스튬 뽑기권',kind:'gacha-ticket',grade:'일반',
+  icon:'img/shop/costume-orb.webp?h=a47299e1',description:'코스튬을 뽑을 수 있는 표. 코스튬 뽑기는 아직 준비 중이다.'});
+/* DEV_ONLY_END */
 const PORTIONS_PER_PLATE=999;
 // 요리가 완성되면 강화로 수량을 2배씩 늘릴 수 있다. 단계마다 성공 확률이 다르고, 성공하면 다음 단계로 넘어가며,
 // 실패하면 수량이 1개로 돌아가고 강화가 끝난다. 마지막 단계까지 성공해도 더 할 수 없다.
@@ -3050,7 +3060,7 @@ const COOKING_ENHANCE_CHANCES=[0.5,0.25,0.1,0.05,0.01,0.001];
 const COOKING_ENHANCE_COST=100;
 // 레시피는 가방 아이템이 아니다. 레시피북(뽑기권)을 사용하면 배운 레시피가 저장(guestWorld.recipes)에 기록되고 책은 사라진다.
 // 레시피북(뽑기권)과 레시피는 가방에만 들어가고 아이템 도감에는 등록하지 않는다.
-function inItemCatalog(id){const kind=ITEM_CATALOG.get(id)?.kind;return kind!=='recipe-book'&&kind!=='recipe';}
+function inItemCatalog(id){const kind=ITEM_CATALOG.get(id)?.kind;return kind!=='recipe-book'&&kind!=='recipe'&&kind!=='gacha-ticket';}
 function ownsRecipe(s,recipe){return s.guestWorld.recipes.includes(recipe.id);}
 function learnedRecipes(s){return RECIPE_CATALOG.filter(recipe=>ownsRecipe(s,recipe));}
 function recipeBookChoices(s,book){
@@ -3061,6 +3071,9 @@ function recipeBookChoices(s,book){
 // 업데이트 뉴스는 최신 기사가 맨 위.
 /* DEV_ONLY_START */
 const DEV_NEWS=[
+  {v:'1.12',id:'dev-p1.4.3-v1.12',date:'2026.12.12',time:'15:45',sections:[
+    {title:'출석',notes:['좋은 보상에 코스튬 뽑기권이 생겼습니다. 뽑기는 아직 준비 중입니다.']},
+    {title:'시험 중',notes:['숲길 청소와 카드 짝 맞추기의 놀이 화면을 새 방식(Phaser)으로 그립니다. 끊기거나 이상하면 알려 주세요.']}]},
   {v:'1.10',id:'dev-p1.4.3-v1.10',date:'2026.12.12',time:'14:16',sections:[
     {title:'디자인 개선',notes:['상점 간판 안의 그림과 글씨를 가운데로 모았습니다.']}]},
   {v:'1.9',id:'dev-p1.4.3-v1.9',date:'2026.12.12',time:'01:38',sections:[
@@ -4115,9 +4128,12 @@ function finishPlayerAdventure(s,run,success){
 const ATTENDANCE_DAYS=7;
 const KST_OFFSET_MS=9*60*60*1000,DAY_MS=24*60*60*1000;
 const ATTENDANCE_GOOD_CHANCES=[0.05,0.15,0.25,0.4,0.55,0.75,1];
-// item은 일반 등급 아이템 중 하나를 그 개수만큼, gold는 골드, book은 그 레시피북 한 권이다.
+// item은 일반 등급 아이템 중 하나를 그 개수만큼, gold는 골드, book은 그 레시피북 한 권, id는 그 아이템 하나다.
 const ATTENDANCE_NORMAL=[{item:1},{item:2},{item:3},{gold:100},{gold:300},{gold:500}];
 const ATTENDANCE_GOOD=[{item:5},{gold:1000},{book:'recipe-book:일반'}];
+/* DEV_ONLY_START */
+ATTENDANCE_GOOD.push({id:'costume-gacha-ticket'});
+/* DEV_ONLY_END */
 function kstDay(ms=Date.now()){return Math.floor((ms+KST_OFFSET_MS)/DAY_MS);}
 // 뽑을 수 있는 일반 등급 아이템(레시피·레시피북은 제외).
 function attendanceItemPool(){return [...ITEM_CATALOG.values()].filter(item=>item.grade==='일반'&&!item.kind);}
@@ -4155,6 +4171,7 @@ function rollAttendancePrize(good){
   const g=good?1:0;
   if(option.gold)return {g,gold:option.gold};
   if(option.book)return {g,id:option.book,n:1};
+  if(option.id)return {g,id:option.id,n:1};
   const pool=attendanceItemPool();
   return {g,id:pool[Math.floor(Math.random()*pool.length)].id,n:option.item};
 }
@@ -6078,7 +6095,7 @@ const WORLD={"phases":{"dawn":{"bg":"img/sky/dawn/bg.webp?h=bd87ecd8","top":"#10
 // ===== ASSET HASH START =====
 // tools/prep-assets.py 가 만든 값. 손으로 고치지 말고 도구를 다시 돌린다.
 const ASSET_HASH={"img/items/bat-wing.webp":"ee4920fd","img/items/bone.webp":"229e396b","img/items/borders/border-hero.webp":"3420e809","img/items/borders/border-high.webp":"4a7086e0","img/items/borders/border-legend.webp":"a8837052","img/items/borders/border-legendary.webp":"ea04d188","img/items/borders/border-rare.webp":"b83136f1","img/items/borders/border-uncommon.webp":"2fc9b550","img/items/borders/border-unique.webp":"4ed4fb85","img/items/broken-arrow.webp":"c4513f2e","img/items/gravel.webp":"be6cafaa","img/items/leaf.webp":"2dc55012","img/items/leather.webp":"83e3d5c2","img/items/pebble.webp":"bb421cfb","img/items/rope.webp":"d5efab0c","img/items/slime-jelly.webp":"b143caac","img/items/spider-silk.webp":"05276df5","img/items/twig.webp":"90b243ce","img/items/wild-mushroom.webp":"adb7aefd","img/items/wolf-tooth.webp":"ab453918","img/items/worn-glove.webp":"1db7593b","img/guestbook/catalog/anonymous-guest.webp":"5697e2fe","img/guestbook/catalog/bag.webp":"5ce37547","img/guestbook/catalog/chest.webp":"82af622d","img/guestbook/catalog/mushroom-soup.webp":"9d455d96","img/guestbook/catalog/oakleaf-potion.webp":"5baa3213","img/guestbook/catalog/wooden-cookbook.webp":"bd7a9b3b","img/tutorial/bag-items.webp":"c3bcd972","img/tutorial/bathing.webp":"cdc91759","img/tutorial/guest-cards.webp":"0db8839f","img/tutorial/item-sale.webp":"d454b4b7","img/tutorial/merchant-level.webp":"3f2b55f7","img/tutorial/merchant-loot.webp":"37206ff0","img/tutorial/merchant-shelf.webp":"fdba49d0","img/tutorial/merchant-visit.webp":"119f0df1","img/tutorial/return-gift.webp":"7e9337f1","img/tutorial/spring-hours.webp":"d473d2b6","img/tutorial/walking.webp":"78d61a86","img/restaurant/order-tickets/chill.webp":"48a30df4","img/restaurant/order-tickets/coin.webp":"ba502254","img/restaurant/order-tickets/cookbook.webp":"cf108762","img/restaurant/order-tickets/crate.webp":"3e7a6121","img/restaurant/order-tickets/flip.webp":"afcb85ec","img/restaurant/order-tickets/frame.webp":"18f30c34","img/restaurant/order-tickets/header.webp":"9d32e7ee","img/restaurant/order-tickets/lock.webp":"1ac7faff","img/restaurant/order-tickets/mushroom-pudding.webp":"8dca65e5","img/restaurant/order-tickets/panel-wood.webp":"67f85474","img/restaurant/order-tickets/restaurant-lv1.webp":"def92d42","img/restaurant/order-tickets/restaurant-lv2-preview.webp":"98a3a91c","img/restaurant/order-tickets/shelf-frame.webp":"815c8ce7","img/restaurant/order-tickets/shelf-plate.webp":"b5f3e466","img/restaurant/order-tickets/shelf-wood.webp":"819897cb","img/restaurant/order-tickets/slime-pudding.webp":"bc7a50eb","img/restaurant/order-tickets/stir.webp":"98c30fe7","img/restaurant/order-tickets/upgrade.webp":"297a80b2","audio/inn-theme-2.mp3":"de4b79db","audio/inn-theme-3.mp3":"cd58d405","audio/inn-theme-4.mp3":"67d60e5f","audio/inn-theme-5.mp3":"94db9525","audio/inn-theme.mp3":"4001084b"};
-const BUILD='6312e187582f';
+const BUILD='c4d43ddb93e5';
 // ===== ASSET HASH END =====
 // Every picture and font address carries a fingerprint of the file, so a changed file is fetched
 // at once and an unchanged one stays cached. Addresses written in this file are stamped by the tool;
@@ -7980,6 +7997,8 @@ function bookVillageInfo(name){
 function itemIcon(id,alt=''){
   const kind=ITEM_CATALOG.get(id)?.kind;
   if(kind==='recipe-book'||kind==='recipe')return catalogImage('wooden-cookbook',alt);
+  const icon=ITEM_CATALOG.get(id)?.icon;
+  if(icon)return '<img src="'+asset(icon.split('?')[0])+'" alt="'+esc(alt)+'" draggable="false">';
   const path='img/items/'+id+'.webp';
   if(ITEM_CATALOG.has(id)&&Object.hasOwn(ASSET_HASH,path))return '<img src="'+asset(path)+'" alt="'+esc(alt)+'" draggable="false">';
   return Object.hasOwn(ICO,id)?ICO[id]:ICO.item;
@@ -8654,6 +8673,7 @@ const ATT_SEAL_ART={normal:'img/attendance/seal-normal.webp?h=3c204637',good:'im
 function attendancePrizeText(prize){
   if(prize.gold)return prize.gold.toLocaleString('ko-KR')+'골드';
   const item=ITEM_CATALOG.get(prize.id);
+  if(item?.kind==='gacha-ticket')return item.name+' '+prize.n+'장';
   return item?.kind==='recipe-book'?(item.name||'레시피북')+' '+prize.n+'권':(item?.name||prize.id)+' ×'+prize.n;
 }
 function attendanceChanceText(chance){return (chance*100).toLocaleString('ko-KR',{maximumFractionDigits:1})+'%';}
@@ -8918,6 +8938,135 @@ function finishAdventure(success){
   html+='<div class="adv-actions adv-result-actions">'+advStartButton('adv-retry','다시하기')+'<button type="button" class="register-button adv-back" data-act="adv-leave">떠나기</button></div>';
   advPopup(html,success?'모험 성공':'모험 실패');
 }
+/* DEV_ONLY_START */
+// ===== 숲길 청소 Phaser 화면(개발판) =====
+// 놀이 장면(걷는 숲길, 흙바닥, 물건, 무당벌레)만 Phaser 캔버스가 그린다. 규칙·시간·위쪽 띠·멈춤 말풍선·안내판은 playSweep과 HTML이 맡고,
+// 공개판은 이 구간이 빠져 예전 HTML 화면을 그대로 쓴다. 엔진은 카드 짝 맞추기와 같은 loadPhaser()로 불러온다.
+function sweepStage(host,pick){
+  const dpr=Math.min(2,window.devicePixelRatio||1),calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+  const KINDS=['trash','dust','rock','leaf','sprout'];
+  const size=()=>[Math.max(1,Math.round(host.clientWidth*dpr)),Math.max(1,Math.round(host.clientHeight*dpr))];
+  let scene=null,gone=false,resolveReady,mode='',scroll=0,walker=null,light=1,moon=0,day=[],night=[],ground=null,objs=[],bugs=[];
+  const ready=new Promise(r=>{resolveReady=r;});
+  const art=name=>asset('img/minigames/sweep/'+name+'.webp');
+  const [w0,h0]=size();
+  const game=new Phaser.Game({type:Phaser.AUTO,parent:host,width:w0,height:h0,transparent:true,banner:false,audio:{noAudio:true},
+    scale:{mode:Phaser.Scale.NONE,zoom:1/dpr},render:{antialias:true},loader:{imageLoadType:'HTMLImageElement'},
+    scene:{
+      preload(){
+        for(const n of ['forest-day','forest-night','ground',...KINDS])this.load.image(n,art(n));
+        this.load.spritesheet('walk',art('keeper-broom-walk'),{frameWidth:128,frameHeight:128});
+        this.load.spritesheet('sweep',art('keeper-sweep-start'),{frameWidth:128,frameHeight:128});
+        this.load.spritesheet('bug',art('ladybug-walk-right'),{frameWidth:256,frameHeight:128});
+      },
+      create(){
+        scene=this;
+        for(const n of ['forest-day','forest-night','walk','sweep','bug'])this.textures.get(n).setFilter(Phaser.Textures.FilterMode.NEAREST);
+        const anim=(key,end,frameRate,repeat)=>this.anims.create({key,frames:this.anims.generateFrameNumbers(key,{start:0,end}),frameRate,repeat});
+        anim('walk',11,12,-1);anim('sweep',11,12,0);anim('bug',3,4/0.48,-1);
+        resolveReady();
+      }
+    }});
+  // 낮·밤 그림은 장면 높이에 맞춰 가로로 이어 붙인다(--scroll과 같은 CSS 픽셀 값).
+  function placeForest(){
+    const W=game.scale.width,H=game.scale.height,w=H*1.6,n=Math.ceil(W/w)+2;
+    const fill=(list,key,depth,alpha)=>{
+      while(list.length<n)list.push(scene.add.image(0,0,key).setOrigin(0,0).setDepth(depth));
+      const x0=((scroll*dpr)%w+w)%w-w;
+      list.forEach((im,i)=>im.setDisplaySize(Math.ceil(w)+1,H).setPosition(Math.round(x0+w*i),0).setAlpha(alpha).setVisible(mode==='walk'));
+    };
+    fill(day,'forest-day',0,1);fill(night,'forest-night',1,moon);
+  }
+  function placeWalker(){
+    if(!walker)return;
+    const W=game.scale.width,H=game.scale.height,side=Math.min(144*dpr,W*0.46);
+    walker.setDisplaySize(side,side).setPosition(Math.round((W-side)*0.4),Math.round(H*0.73-side));
+  }
+  function placeGround(){
+    if(!ground)return;
+    const W=game.scale.width,H=game.scale.height,k=Math.max(W/1280,H/800);
+    ground.setDisplaySize(1280*k,800*k).setPosition(W/2,H/2);
+  }
+  function clearBugs(){bugs.forEach(b=>b.destroy());bugs=[];}
+  function clear(){
+    objs.forEach(o=>{o.box.destroy();o.hit.destroy();});objs=[];
+    clearBugs();
+    walker?.destroy();walker=null;
+    ground?.destroy();ground=null;
+    day.concat(night).forEach(im=>im.setVisible(false));
+    delete host.dataset.objects;
+  }
+  return {
+    ready,
+    // start: 길을 걷기 시작하는 위치(CSS 픽셀). look: {moon 밤 그림 비율, light 주인 밝기}
+    walk(start,look){
+      if(gone)return;
+      clear();mode='walk';scroll=start;moon=look.moon;light=look.light;
+      placeForest();
+      const v=Math.round(255*light);
+      walker=scene.add.sprite(0,0,'walk',0).setOrigin(0,0).setDepth(2).setTint(Phaser.Display.Color.GetColor(v,v,v));
+      if(!calm)walker.play('walk');
+      placeWalker();
+    },
+    scroll(value){if(gone||mode!=='walk')return;scroll=value;placeForest();},
+    // 멈춰서 쓸기 시작. 돌려주는 값: 말풍선을 놓을 주인의 왼쪽·위·너비(CSS 픽셀).
+    halt(){
+      if(gone||!walker)return null;
+      if(calm)walker.setFrame(11);else walker.play('sweep');
+      return {left:walker.x/dpr,top:walker.y/dpr,width:walker.displayWidth/dpr};
+    },
+    // list: [{kind,x,y}] (CSS 픽셀 중심)
+    items(list){
+      if(gone)return;
+      clear();mode='sweep';
+      ground=scene.add.image(0,0,'ground');placeGround();
+      objs=list.map((o,i)=>{
+        const s=72*dpr,shadow=scene.add.image(0,2*dpr,o.kind).setDisplaySize(s,s).setTintFill(0x000000).setAlpha(0.3);
+        const img=scene.add.image(0,0,o.kind).setDisplaySize(s,s);
+        const box=scene.add.container(o.x*dpr,o.y*dpr,[shadow,img]).setDepth(2);
+        const hit=scene.add.zone(o.x*dpr,o.y*dpr,s,s).setDepth(2).setInteractive({hitArea:new Phaser.Geom.Circle(s/2,s/2,s/2),hitAreaCallback:Phaser.Geom.Circle.Contains,useHandCursor:true});
+        hit.on('pointerdown',()=>{if(!gone)pick(i);});
+        return {box,img,hit};
+      });
+      // 시험 도구가 물건을 찾아 누르도록 [종류, x, y](CSS 픽셀)를 적어 둔다.
+      host.dataset.objects=JSON.stringify(list.map(o=>[o.kind,o.x,o.y]));
+    },
+    remove(i){
+      const o=objs[i];if(gone||!o)return;
+      o.hit.disableInteractive();
+      scene.tweens.add({targets:o.box,scale:0.3,alpha:0,angle:40,duration:calm?1:220,ease:'Sine.easeIn'});
+    },
+    wrong(i){
+      const o=objs[i];if(gone||!o)return;
+      o.hit.disableInteractive();o.img.setTint(0xff6a4a);o.box.setScale(1.3);
+      scene.tweens.add({targets:o.box,scale:1,alpha:0,duration:calm?1:400,ease:'Sine.easeOut'});
+    },
+    // 무당벌레: t(0→1)에 따라 화면 밖 한쪽에서 반대쪽 밖까지 지나간다. 누르기는 막지 않는다.
+    passer(p,t){
+      if(gone||mode!=='sweep')return;
+      const W=game.scale.width,H=game.scale.height,h=Math.min(H*0.5,240*dpr),w=h*2;
+      if(!p.el){
+        p.el=scene.add.sprite(0,0,'bug',0).setOrigin(0,0).setDepth(3).setFlipX(p.dir<0);
+        if(!calm)p.el.play('bug');
+        bugs.push(p.el);
+      }
+      p.el.setDisplaySize(w,h).setPosition(Math.round(p.dir>0?-w+(W+w)*t:W-(W+w)*t),Math.round(H*p.y/100));
+      if(t>=1){p.el.destroy();bugs=bugs.filter(b=>b!==p.el);}
+    },
+    resize(){
+      if(gone||!scene)return;
+      const [w,h]=size();
+      if(w===game.scale.width&&h===game.scale.height)return;
+      game.scale.resize(w,h);
+      if(mode==='walk'){placeForest();placeWalker();}else placeGround();
+    },
+    destroy(){
+      if(gone)return;
+      gone=true;game.destroy(true);
+    }
+  };
+}
+/* DEV_ONLY_END */
 // 숲길 청소. 시간은 화면이 보일 때만 흐른다(한 프레임 최대 0.1초).
 function playSweep(run){
   const game=MINIGAMES.find(g=>g.id==='sweep');
@@ -8929,6 +9078,9 @@ function playSweep(run){
   const field=body.querySelector('.adv-field'),bar=body.querySelector('.adv-timer i'),timer=body.querySelector('.adv-timer');
   const q=sel=>body.querySelector(sel);
   let lives=maxLives,round=0,phase='',scroll=0,raf=0,last=0,elapsed=0,limit=0,left=0,stopped=false,paused=false,phaseEnd=0,passers=[];
+  // 개발판은 놀이 장면을 Phaser(sweepStage)가 그린다. 공개판은 그 구간이 없어 view가 끝까지 null이고 아래 HTML 화면을 쓴다.
+  const engine=typeof sweepStage==='function';
+  let view=null,ro=null,objs=[];
   const KINDS=[['trash','쓰레기'],['dust','흙먼지'],['rock','돌'],['leaf','잎사귀']];
   function hud(){
     q('[data-sw-round]').textContent='라운드 '+(round+1)+' / '+game.rounds;
@@ -8940,6 +9092,16 @@ function playSweep(run){
   function walk(){
     const r=minigameRound(game,run.grade,round);
     phase='walk';elapsed=0;phaseEnd=r.walkMs;
+    if(view){
+      field.className='adv-field sw-on';
+      field.querySelectorAll('.adv-stop,.adv-banner').forEach(el=>el.remove());
+      scroll=-Math.random()*field.clientHeight*1.6;
+      const bright=/brightness\(([\d.]+)\)/.exec(W&&W.cam.style.getPropertyValue('--guest-light')||'');
+      view.walk(scroll,{moon:Number(W&&W.cam.style.getPropertyValue('--moonlight'))||0,light:bright?Math.min(1,Number(bright[1])):1});
+      bar.style.setProperty('--t',1);timer.classList.remove('warn','danger');
+      hud();
+      return;
+    }
     field.className='adv-field walk';
     field.innerHTML='<div class="adv-walker"></div>';
     // 여관 풍경과 같은 시간대 밝기. 라운드마다 길의 다른 곳에서 걷기 시작한다.
@@ -8954,16 +9116,19 @@ function playSweep(run){
   // 멈춰서 바닥을 보고 빗자루를 내리는 동작(약 0.9초)을 다 보여 준 뒤 청소를 시작한다.
   function stop(){
     phase='stop';elapsed=0;phaseEnd=1300;
-    const w=field.querySelector('.adv-walker');
-    if(w){
-      w.classList.add('sweeping');
-      field.insertAdjacentHTML('beforeend','<span class="adv-stop" aria-hidden="true" style="left:'+Math.round(w.offsetLeft+w.offsetWidth*0.62)+'px;top:'+Math.round(w.offsetTop+w.offsetWidth*0.14)+'px"></span><span class="adv-banner"><span>멈췄어요! 바닥을 살펴봐요</span></span>');
+    let at=null;
+    if(view)at=view.halt();
+    else{
+      const w=field.querySelector('.adv-walker');
+      if(w){w.classList.add('sweeping');at={left:w.offsetLeft,top:w.offsetTop,width:w.offsetWidth};}
     }
+    if(at)field.insertAdjacentHTML('beforeend','<span class="adv-stop" aria-hidden="true" style="left:'+Math.round(at.left+at.width*0.62)+'px;top:'+Math.round(at.top+at.width*0.14)+'px"></span><span class="adv-banner"><span>멈췄어요! 바닥을 살펴봐요</span></span>');
   }
   function sweep(){
     const r=minigameRound(game,run.grade,round);
     phase='sweep';elapsed=0;limit=r.seconds*1000;left=r.targets;
-    field.className='adv-field ground';field.innerHTML='';
+    if(view){field.className='adv-field sw-on';field.querySelectorAll('.adv-stop,.adv-banner').forEach(el=>el.remove());}
+    else{field.className='adv-field ground';field.innerHTML='';}
     const w=field.clientWidth,h=field.clientHeight,cell=Math.max(60,Math.min(96,Math.sqrt(w*h/((r.targets+r.sprouts)*2.2))));
     const cols=Math.max(1,Math.floor(w/cell)),rows=Math.max(1,Math.floor(h/cell));
     const cells=[];for(let y=0;y<rows;y++)for(let x=0;x<cols;x++)cells.push([x,y]);
@@ -8971,15 +9136,17 @@ function playSweep(run){
     const total=Math.min(cells.length,r.targets+r.sprouts);
     left=Math.min(r.targets,total);
     const html=[];
+    objs=[];
     for(let i=0;i<total;i++){
       const [cx,cy]=cells[i],jit=cell*0.18;
       // 물건(72px)이 칸 밖으로 나가지 않게 가장자리에서 띄운다.
       const x=Math.round(Math.min(w-36,Math.max(36,(cx+0.5)*(w/cols)+(Math.random()*2-1)*jit)));
       const y=Math.round(Math.min(h-36,Math.max(36,(cy+0.5)*(h/rows)+(Math.random()*2-1)*jit)));
       const [kind,name]=i<left?KINDS[Math.floor(Math.random()*KINDS.length)]:['sprout','새싹'];
+      objs.push({kind,x,y,done:false});
       html.push('<button type="button" class="sw-obj sw-'+kind+'" data-kind="'+kind+'" style="left:'+x+'px;top:'+y+'px" aria-label="'+name+'"><i></i></button>');
     }
-    field.innerHTML=html.join('');
+    if(view)view.items(objs);else field.innerHTML=html.join('');
     passers=Array.from({length:r.passers},()=>({at:Math.random()*limit*0.6,dur:1400+Math.random()*600,el:null,dir:Math.random()<0.5?1:-1,y:4+Math.random()*44}));
     hud();
   }
@@ -9001,6 +9168,16 @@ function playSweep(run){
     phase='end';
     setTimeout(()=>finishAdventure(ok),ok?400:700);
   }
+  // Phaser 화면에서 i번 물건을 눌렀다.
+  function pickObject(i){
+    const o=objs[i];
+    if(!o||o.done||paused||phase!=='sweep')return;
+    o.done=true;
+    if(o.kind==='sprout'){view.wrong(i);mistake();return;}
+    view.remove(i);
+    left--;hud();
+    if(left<=0){phase='clear';elapsed=0;phaseEnd=350;}
+  }
   field.addEventListener('pointerdown',e=>{
     const obj=e.target.closest('.sw-obj');
     if(!obj||paused||phase!=='sweep'||obj.classList.contains('gone')||obj.classList.contains('wrong'))return;
@@ -9017,11 +9194,12 @@ function playSweep(run){
   function frame(now){
     if(stopped)return;
     // 설명서를 보는 동안에는 시간이 흐르지 않는다.
-    if(paused){last=now;raf=requestAnimationFrame(frame);return;}
+    if(paused||phase==='load'){last=now;raf=requestAnimationFrame(frame);return;}
     const dt=Math.min(100,now-(last||now));last=now;
     elapsed+=dt;
     if(phase==='walk'){
       // 걸음 한 번(1초)에 길이 여관 주인 키의 약 0.8배만큼 흐른다. 멈추면 길도 멈춘다.
+      if(view){scroll-=Math.min(144,field.clientWidth*0.46)*0.8*dt/1000;view.scroll(Math.round(scroll/2)*2);}
       const wk=field.querySelector('.adv-walker');
       if(wk){scroll-=wk.offsetWidth*0.8*dt/1000;field.style.setProperty('--scroll',Math.round(scroll/2)*2+'px');}
       if(elapsed>=phaseEnd)stop();
@@ -9033,7 +9211,8 @@ function playSweep(run){
       timer.classList.toggle('warn',rest<=0.4&&rest>0.2);timer.classList.toggle('danger',rest<=0.2);
       for(const p of passers){
         const t=(elapsed-p.at)/p.dur;
-        if(t<0)continue;
+        if(t<0||p.at===Infinity)continue;
+        if(view){view.passer(p,Math.min(1,t));if(t>=1)p.at=Infinity;continue;}
         if(!p.el){
           p.el=document.createElement('div');p.el.className='sw-passer'+(p.dir<0?' left':'');p.el.style.top=p.y+'%';p.el.style.left='0px';field.append(p.el);
           p.fw=field.clientWidth;p.ew=p.el.offsetWidth;
@@ -9052,9 +9231,28 @@ function playSweep(run){
     }
     raf=requestAnimationFrame(frame);
   }
-  walk();
+  // 엔진을 받지 못하면 이번 판을 없던 일로 하고(쓴 체력을 돌려줌) 등급 선택으로 돌아간다.
+  function giveUp(){
+    if(stopped)return;
+    stopped=true;cancelAnimationFrame(raf);ro?.disconnect();view?.destroy();view=null;
+    advRun=null;advGame=null;
+    refundInterruptedAdventure(state);save(lastTick);updateDyn();
+    toast('숲길 청소를 불러오지 못했어요. 체력은 돌려드렸어요.');
+    if(advBody())showAdventureSelect();
+  }
+  if(engine){
+    phase='load';hud();q('[data-sw-left]').textContent='불러오는 중…';bar.style.setProperty('--t',1);
+    loadPhaser().then(()=>{
+      if(stopped)return;
+      field.insertAdjacentHTML('afterbegin','<div class="sw-stage" role="img" aria-label="숲길"></div>');
+      const stage=sweepStage(field.querySelector('.sw-stage'),pickObject);
+      view=stage;
+      ro=window.ResizeObserver?new ResizeObserver(()=>stage.resize()):null;ro?.observe(field);
+      return Promise.race([stage.ready,new Promise((_,no)=>setTimeout(()=>no(new Error('timeout')),15000))]);
+    }).then(()=>{if(!stopped&&phase==='load')walk();}).catch(giveUp);
+  }else walk();
   raf=requestAnimationFrame(frame);
-  return {stop(){stopped=true;cancelAnimationFrame(raf);},pause(){paused=true;},resume(){paused=false;}};
+  return {stop(){stopped=true;cancelAnimationFrame(raf);ro?.disconnect();view?.destroy();},pause(){paused=true;},resume(){paused=false;}};
 }
 // 카드 그림 후보: 아이템 아이콘 전부와 만난 손님의 앞모습(못 만난 손님은 나오지 않는다).
 function memoryCardFaces(){
