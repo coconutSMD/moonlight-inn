@@ -1174,6 +1174,65 @@ console.log('여관 2레벨 웰컴 이벤트, 뽑기 제외, 상·하의와 장�
   game.advance(inn.guests[0].left,true);
   assert.equal(inn.guestJournals.eunaeng.trip.pendingLoot.rank,'F');
 }
+// 으냉의 취향은 해당 동료나 시설을 직접 접한 뒤에만 기록한다.
+{
+  assert.deepEqual(eunaeng.likes,['guest:solpangu','guest:yeoul','service:restaurant']);
+  assert.deepEqual(eunaeng.dislikes,['service:hot-spring','guest:dor','guest:dodoring']);
+  for(const other of [solpangu,yeoul,dor,dodoring]){
+    const s=finishedOpening(5);
+    s.dodoringLetter='read';
+    if(other!==dodoring)prepareReturn(s,dodoring,8*hour);
+    prepareReturn(s,eunaeng);
+    prepareReturn(s,other);
+    assert.ok(game.checkIn(eunaeng));
+    assert.deepEqual(s.guestJournals.eunaeng.known,[]);
+    assert.ok(game.checkIn(other));
+    const restored=game.load(JSON.stringify(s));
+    assert.deepEqual(restored.guestJournals.eunaeng.known,['guest:'+other.id]);
+    assert.equal(restored.guests[0].company,[dor,dodoring].includes(other)?'roomOnly':'like');
+  }
+  for(const [id,mood] of [['restaurant','기쁨'],['hot-spring','불만']]){
+    const s=finishedOpening(5);
+    s.hotSpringLevel=2;s.restaurantBuilt=true;s.restaurantLevel=1;s.preparedDishes={'slime-pudding':1};
+    prepareReturn(s,eunaeng);
+    assert.ok(game.checkIn(eunaeng,game.INN_SERVICES.find(service=>service.id===id)));
+    assert.deepEqual(s.guestJournals.eunaeng.known,['service:'+id]);
+    assert.equal(game.serviceMood(s.guests[0]),mood);
+  }
+}
+// 방문 기준을 넘긴 다음 방문에만 이야기를 열고, 대사 저장과 유물 승급을 확인한다.
+for(const [visits,hearts] of [[30,2],[50,3],[70,4]]){
+  let s=finishedOpening(5);
+  s.dodoringLetter='read';s.guestWorld.merchantGuide='read';s.nextGuest=1e12;
+  prepareReturn(s,dodoring,8*hour);
+  prepareReturn(s,eunaeng);
+  s.seen.으냉=visits-1;s.affinity.eunaeng=hearts-1;
+  for(let i=2;i<hearts;i++)s.guestJournals.eunaeng.known.push('affinity:'+i);
+  assert.ok(game.checkIn(eunaeng));
+  assert.equal(game.nextAffinityNotice(s),undefined);
+  game.advance(s.guests[0].left,true);
+  prepareReturn(s,eunaeng);
+  assert.ok(game.checkIn(eunaeng));
+  const story=eunaeng.affinityEvents[hearts];
+  assert.equal(new Set(story.cues.map(c=>c.id)).size,story.cues.length);
+  for(const cue of story.cues){
+    assert.ok(worldArt.guests.eunaeng[cue.walk?'sideWalk':cue.pose]);
+    game.nextAffinityNotice(s).cue=cue.id;
+    s=game.load(JSON.stringify(s));
+    assert.equal(game.nextAffinityNotice(s).cue,cue.id);
+    assert.equal(game.promoteAffinity(eunaeng,game.nextAffinityNotice(s)),false);
+  }
+  game.completeAffinityEvent(eunaeng,hearts);
+  game.completeAffinityEvent(eunaeng,hearts);
+  assert.ok(game.promoteAffinity(eunaeng,game.nextAffinityNotice(s)));
+  game.dismissAffinityNotice(eunaeng,hearts);
+  s=game.load(JSON.stringify(s));
+  assert.equal(s.seen.으냉,visits+1);
+  assert.equal(s.affinity.eunaeng,hearts);
+  assert.equal(s.guestWorld.relics.eunaeng||0,hearts-2);
+  assert.equal(s.guestJournals.eunaeng.known.filter(k=>k==='affinity:'+hearts).length,1);
+  assert.equal(game.nextAffinityNotice(s),undefined);
+}
 // Soongi joins the level-five queue without a gift or event.
 {
   assert.deepEqual([soongi.name,soongi.village,soongi.occupation,soongi.adventureRank],['숭이','애니모을','초보 모험가','E']);
@@ -2407,6 +2466,21 @@ const expandedRoster = game.load(JSON.stringify(pair));
 assert.equal(expandedRoster.guestLevels[other.id], 1);
 assert.equal(expandedRoster.guestLevels.bami, 12);
 const common = game.activitiesFor(other.id);
+for(const guest of [jinuk,chamusae,solpangu,eunaeng]){
+  const rows=game.activitiesFor(guest.id);
+  assert.deepEqual(rows.slice(0,common.length),common);
+  assert.equal(rows.length,common.length+(guest===eunaeng?4:3));
+  assert.equal(new Set(rows).size,rows.length);
+}
+{
+  const plain=game.activitiesFor(eunaeng.id);
+  const stay={characterId:eunaeng.id,seed:plain.indexOf('지도 접다가 헤매는 중')};
+  expandedRoster.guests.push({characterId:solpangu.id});
+  assert.equal(game.stayActivityAt(stay,0),'솔팡우와 순찰길 짚는 중');
+  assert.equal(game.stayActivityAt(stay,5*minute),plain[stay.seed+1]);
+  expandedRoster.guests.pop();
+  assert.equal(game.stayActivityAt(stay,0),plain[stay.seed]);
+}
 {
   const alone=game.activitiesFor(bosong.id);
   assert.deepEqual(alone,[...common,'단추로 웃는 얼굴 만드는 중','천 조각으로 만든 콧수염을 대 보는 중']);
