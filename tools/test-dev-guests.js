@@ -15,7 +15,7 @@ const game = new Function('Math', logic + `
     resolveGuestLoot, checkIn, spawnGuest, extraServiceChance, serviceMood, completeGuestIntroduction, startGuestTrip, occupiedRooms, upgradeInn, startBoardConstruction, startRestaurantConstruction, DODORING_CARD_CUES, BAMI_CUES, HAEBA_CUES, PURU_CUES, DOR_CUES, giveDorMaterials, finishGuestDebut, settleAwayTime, resumeAwayBacklog, advance, formatElapsedTime, formatTripTime, activitiesFor, stayActivityAt,
     nextAffinityNotice, promoteAffinity, dismissAffinityNotice, GUEST_AFFINITY, GIFT_GRADE_WEIGHTS, GUEST_RARITIES, chooseTripGift, givePlayerItem, completeAffinityEvent, discoverPreference, updateGuestGrowth, finishDodoringEvolution,
     unreadEntry, markRead, recipeBookChoices, readRecipeBook, acknowledgeGuestNotice, visitBill, ITEM_CATALOG, RECIPE_CATALOG, startCooking, collectCookedDish, kstDay, attendanceStatus, claimAttendance, attendanceFrom, attendanceItemPool, ATTENDANCE_GOOD_CHANCES, ATTENDANCE_NORMAL, ATTENDANCE_GOOD, ATTENDANCE_DAYS, COOKING_ENHANCE_CHANCES, COOKING_ENHANCE_COST, enhanceBlock, cookedQuantity, nextEnhanceChance, canEnhanceCookedDish, enhanceCookedDish,
-    COSTUMES, COSTUME_BY_ID, costumeCategory, keeperPaint, wornLayers, drawCostumes, rollCostume, applyCostume, exchangeCostumeTicket,
+    buyInnTickets, COSTUMES, COSTUME_BY_ID, costumeCategory, keeperPaint, wornLayers, drawCostumes, rollCostume, applyCostume, exchangeCostumeTicket,
     keeperFrom, keeperStats, keeperNeed, gainKeeperExp, keeperOpenDays, KEEPER_MAX_LEVEL,
     regenKeeperHp, keeperHpNextMs, KEEPER_HP_REGEN_MS, startPlayerAdventure, finishPlayerAdventure, playerAdventureOpen, playerAdventurePlaces, minigameRound, MINIGAMES, PLAYER_ADVENTURE_GRADES, PLAYER_ADVENTURE_COST, PLAYER_ADVENTURE_EXP,
     scheduleFacilityDebut, SOLPANGU_CUES,
@@ -23,6 +23,28 @@ const game = new Function('Math', logic + `
     start() { state = newState(); return state; },
     load(raw) { state = parseSave(raw); return state; }
   };`)(math);
+// 캐시의 여관 티켓은 골드로 구매하며 코스튬 뽑기권과 별개다.
+{
+  const old=game.start();
+  delete old.innTickets;
+  const s=game.load(old);
+  assert.equal(s.innTickets,0);
+  s.inn=5;s.gold=480000;s.costume.tickets=7;
+  assert.equal(game.buyInnTickets(s,1),false);
+  s.inn=6;
+  for(const n of [-1,0,2,1.5,'1',NaN,100])assert.equal(game.buyInnTickets(s,n),false);
+  assert.deepEqual([s.gold,s.innTickets],[480000,0]);
+  for(const n of [1,5,10,30,50]){
+    const {gold,innTickets}=s;
+    assert.ok(game.buyInnTickets(s,n));
+    assert.deepEqual([s.gold,s.innTickets],[gold-n*5000,innTickets+n]);
+  }
+  const saved=game.load(JSON.stringify(s));
+  assert.deepEqual([saved.gold,saved.innTickets,saved.costume.tickets],[0,96,7]);
+  saved.gold=4999;
+  assert.equal(game.buyInnTickets(saved,1),false);
+  assert.deepEqual([saved.gold,saved.innTickets],[4999,96]);
+}
 // 개발판 옷장. 가방에서 옮길 때, 아직 열리지 않은 여관도 보유량을 잃지 않는다.
 {
   const old=game.start(),ticket='costume-gacha-ticket';

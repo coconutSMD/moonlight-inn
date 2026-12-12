@@ -86,6 +86,7 @@ def check(browser, url):
     preview(envelope, True)
     legacy = deepcopy(envelope)
     del legacy['save']['costume']
+    del legacy['save']['innTickets']
     preview(legacy, True)
     for invalid in [dict(pieces=-1), dict(equipped={'hat':'demo-crown'}), dict(tickets=0.1),
                     dict(owned=['demo-unknown']), dict(owned=['demo-crown'], equipped={'top':'demo-crown'})]:
@@ -97,7 +98,7 @@ def check(browser, url):
     preview({k:v for k,v in backup.items() if k not in ('quickTimers','quickWorkBase')}, False)
     preview(dict(envelope, archiveEdition='public'), False)
     for patch in [dict(guestWorld={}), dict(guestJournals={}), dict(inn=7), dict(restaurantBuilt=True,restaurantLevel=1),
-                  dict(hotSpringLevel=2), dict(inn=6,buildEnd=1), dict(gold=-1)]:
+                  dict(hotSpringLevel=2), dict(inn=6,buildEnd=1), dict(gold=-1), dict(innTickets=-1), dict(innTickets=0.5)]:
         preview(dict(envelope, save={**backup, **patch}), False)
     for key in ['items','discoveredItems','introduced','readCatalog','recipes']:
         damaged = deepcopy(envelope)
@@ -216,7 +217,7 @@ def check_costume(browser, url):
         localStorage.setItem('moonlight-inn-v1:dev:music-volume','0');
         localStorage.setItem(key,JSON.stringify({
           v:1,season:1,inn:6,innkeeper:'솔잎',openingCue:'',dodoringLetter:'read',nextGuest:1e12,
-          heroes:{},parties:[],guests:[],gold:1500,lastSeen:Date.now(),discovered:ids,boardBuilt:true,
+          heroes:{},parties:[],guests:[],gold:50000,lastSeen:Date.now(),discovered:ids,boardBuilt:true,
           costume:{tickets:0,pieces:5,owned:['demo-forest'],equipped:{hat:'demo-forest'}},
           merchant:{firstVisitAt:Date.now()-300000},guestWorld:{items:{'costume-gacha-ticket':5},
           introduced:ids,merchantGuide:'read',guestbookGuide:'read',itemGuide:'read',preferenceGuide:'read'}
@@ -232,6 +233,22 @@ def check_costume(browser, url):
         return page.evaluate('key=>JSON.parse(localStorage.getItem(key)).costume', KEY)
 
     page.locator('#tabs [data-tab="shop"]').click()
+    # Buying inn tickets must not spend or grant costume draws.
+    page.locator('[data-act="shop-tab"][data-id="ticket"]').tap()
+    wallet = page.locator('.shop2-wallet b')
+    offers = page.locator('[data-act="ticket-buy"]')
+    expect(wallet).to_have_text(['50,000', '0'])
+    expect(offers).to_have_text(['5,000', '25,000', '50,000', '150,000', '250,000'])
+    expect(offers.nth(3)).to_be_disabled()
+    offers.nth(2).tap()
+    expect(page.locator('#ticket-confirm-title')).to_have_text('구매하시겠습니까?')
+    click('close')
+    expect(wallet).to_have_text(['50,000', '0'])
+    offers.nth(2).tap()
+    click('ticket-confirm')
+    expect(wallet).to_have_text(['0', '10'])
+    expect(offers.first).to_be_disabled()
+    page.locator('[data-act="shop-tab"][data-id="costume"]').tap()
     expect(page.locator('.costume-wallet')).to_contain_text('5장')
     expect(page.locator('.shop2-pool-slot')).to_have_text(['흰 티', '검정 반바지', '올리브 롱 스커트', '살구색 페인트'])
     click('costume-rates')
@@ -441,6 +458,7 @@ def check_costume(browser, url):
     code = page.locator('#code').input_value()
     legacy = json.loads(b64decode(code))
     assert legacy['save']['costume'] == equipped
+    assert legacy['save']['innTickets'] == 10 and legacy['save']['gold'] == 0
     # A v1.15 backup with retired equipment can still restore the real outfit.
     legacy['save']['costume']['owned'].extend(['demo-crown', 'demo-ocean'])
     legacy['save']['costume']['equipped']['hat'] = 'demo-crown'
@@ -498,6 +516,7 @@ def check_costume(browser, url):
     page.locator('#record-yes').click()
     expect(page.locator('#record-confirm')).to_be_hidden()
     assert wardrobe() == dict(equipped, tickets=2)
+    assert page.evaluate('key=>JSON.parse(localStorage.getItem(key)).innTickets', KEY) == 10
     expect(page.locator('.kh-portrait img')).to_have_attribute('src', re.compile('^data:image/'))
     # Switching bottoms leaves the shirt on, with the skirt's bow above it in all eight poses.
     page.locator('#tabs [data-tab="shop"]').click()
