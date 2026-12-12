@@ -11,7 +11,7 @@ import shutil
 
 from playwright.sync_api import expect, sync_playwright
 
-from ui_fixtures import advance_until_visible, open_fixture_storage
+from ui_fixtures import advance_until_visible, clear_fixture_database, open_fixture_storage
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -57,6 +57,7 @@ def check_release_notice(browser, game_url, save_key, captures=None):
 
     # A returning player also has an offline construction notice waiting.
     page.goto(game_url + "manifest.webmanifest")
+    clear_fixture_database(page, game_url)
     page.evaluate("""key => localStorage.setItem(key, JSON.stringify({
         v:1,season:1,innkeeper:'솔잎',inn:2,gold:416,heroes:{},parties:[],boardBuilt:true,buildNotices:['board'],
         openingCue:'',dodoringLetter:'read',discovered:['dodoring','bami'],guestWorld:{guestbookGuide:'read',
@@ -85,6 +86,7 @@ def check_release_notice(browser, game_url, save_key, captures=None):
         }"""), (w, h)
         if captures and w in (1000, 390):
             page.screenshot(path=captures / f"moryang-update-notice-{w}.png")
+    page.set_viewport_size({"width": 1000, "height": 750})  # Leave the rotate-device overlay before tapping.
     page.keyboard.press("Tab")
     expect(confirm).to_be_focused()
     expect(confirm).to_have_css("outline-style", "solid")
@@ -229,7 +231,7 @@ def check_affinity_notice(browser, public):
     page = ctx.new_page()
     open_fixture_storage(page, public + "dev/")
     page.evaluate("""k => localStorage.setItem(k, JSON.stringify({
-        v:1, innkeeper:'솔잎', heroes:{}, parties:[], inn:2, openingCue:'', lastSeen:Date.now(), nextGuest:1e9,
+        v:1, innkeeper:'솔잎', gold:0, heroes:{}, parties:[], inn:2, openingCue:'', lastSeen:Date.now(), nextGuest:1e9,
         discovered:['dodoring','bami'], guestWorld:{guestbookGuide:'read',introduced:['dodoring','bami']},
         seen:{도도링:30,바미:51}, affinity:{dodoring:2,bami:3}, dodoringLetter:'read',
         affinityNotices:[{guestId:'dodoring',hearts:2,afterVisit:30},{guestId:'bami',hearts:3,afterVisit:50}]
@@ -256,12 +258,12 @@ def check_affinity_return(browser, public, *, authored=False, article=False, cap
         # Only this browser gets a test scene. Published character stories stay as authored.
         def with_test_scene(route):
             response = route.fetch()
-            marker = "{id:'bami',number:2,"
+            marker = "{id:'bami',name:'바미',"
             html = response.text()
             assert html.count(marker) == 1
             event = "affinityEvents:{2:{title:'검사용 만남',line:'검사용 대사',item:{id:'pebble',grade:'일반'}}},"
             route.fulfill(response=response, body=html.replace(marker, marker + event))
-        ctx.route("**/dev/?*", with_test_scene)
+        ctx.route(public + 'dev/?t=10:00', with_test_scene)
     page = ctx.new_page()
     now = datetime(2026, 12, 6, 1, tzinfo=timezone.utc)
     page.clock.install(time=now)
@@ -276,6 +278,7 @@ def check_affinity_return(browser, public, *, authored=False, article=False, cap
             name:'숲길 청소',rarity:'일반',durationMs:900000,leftMs:0,xp:150,items:{twig:1},itemGrades:{twig:'일반'}}}}
     }))""", [DEV_KEY, guest_id, name])
     page.goto(public + "dev/?t=10:00")
+    page.locator("#loading.done").wait_for(state="attached")
     notice = page.get_by_role("dialog", name="친밀도가 올랐어요!")
     def saved():
         return page.evaluate("key=>JSON.parse(localStorage.getItem(key))", DEV_KEY)
@@ -327,7 +330,7 @@ def check_affinity_return(browser, public, *, authored=False, article=False, cap
             page.screenshot(path=story_captures / "모량여관-도도링-우리여관-미소.png")
         page.clock.run_for(1400)
     else:
-        expect(page.locator("[data-arriving]")).to_be_visible()
+        advance_until_visible(page, page.locator("[data-arriving]"))
         page.clock.run_for(11000)
     if authored:
         scene = page.get_by_role("dialog", name="검사용 만남")
@@ -368,6 +371,7 @@ def check_affinity_return(browser, public, *, authored=False, article=False, cap
             page.clock.run_for(48)
             assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
             expect(notice.get_by_role("button", name="확인")).to_be_in_viewport()
+        page.set_viewport_size({"width": 1000, "height": 750})
     page.reload()
     expect(notice).to_be_visible()
     expect(notice.get_by_text("나뭇가지", exact=True)).to_be_visible()
@@ -402,7 +406,7 @@ def check_inn_focus(browser, public):
     page = ctx.new_page()
     open_fixture_storage(page, public + "dev/")
     page.evaluate("""k => localStorage.setItem(k, JSON.stringify({
-        v:1, innkeeper:'솔잎', inn:2, heroes:{}, parties:[], openingCue:'', lastSeen:Date.now(), nextGuest:1e9,
+        v:1, innkeeper:'솔잎', gold:0, inn:2, heroes:{}, parties:[], openingCue:'', lastSeen:Date.now(), nextGuest:1e9,
         discovered:['dodoring','bami'], guestWorld:{guestbookGuide:'read',introduced:['dodoring','bami']},
         seen:{도도링:1,바미:1}, dodoringLetter:'read', newGuestNotice:'bami'
     }))""", DEV_KEY)
@@ -485,6 +489,7 @@ def check_return_and_backup(browser, public):
         reloaded = page.evaluate("k => JSON.parse(localStorage.getItem(k))", DEV_KEY)
         # Loading orders discoveries by guestbook number, regardless of when each guest arrived.
         assert sorted(reloaded.pop("discovered")) == sorted(progress.pop("discovered"))
+        assert reloaded.pop("saveSerial") > progress.pop("saveSerial")
         assert reloaded == progress
 
     source = browser.new_context()
@@ -533,6 +538,7 @@ def check_return_and_backup(browser, public):
         restored.get_by_role("button", name="설정", exact=True).click()
         restored.locator("#import").fill(code)
         restored.get_by_role("button", name="코드로 불러오기").click()
+        restored.locator("#record-yes").click()
         check_progress(restored, minutes)
         target.close()
 
@@ -548,7 +554,7 @@ def check_offline_build_notices(browser, public):
         page.clock.install()
         open_fixture_storage(page, public + "dev/")
         saved = {
-            "v": 1, "innkeeper": "솔잎", "inn": 2, "heroes": {}, "parties": [], "openingCue": "", "dodoringLetter": "read",
+            "v": 1, "innkeeper": "솔잎", "inn": 2, "gold": 0, "heroes": {}, "parties": [], "openingCue": "", "dodoringLetter": "read",
             "buildEnd": 60*minute, "boardBuildEnd": board_finish*minute, "nextGuest": 60*minute,
             "discovered": ids, "seen": {"도도링": 1, "바미": 1, "푸루": 1}, "guestWorld": {"guestbookGuide": "read", "introduced": ids},
         }
@@ -594,7 +600,7 @@ def check_construction_during_dialogue(browser, public):
     open_fixture_storage(page, url)
     minute = 60_000
     saved = {
-        "v": 1, "innkeeper": "솔잎", "inn": 3, "openingCue": "", "puruCue": "surprised",
+        "v": 1, "innkeeper": "솔잎", "gold": 0, "inn": 3, "openingCue": "", "puruCue": "surprised",
         "dodoringLetter": "read", "heroes": {}, "parties": [], "nextGuest": 1e9,
         "discovered": ["dodoring", "bami"], "guestWorld": {"introduced": ["dodoring", "bami"], "guestbookGuide": "read"},
         "boardBuildEnd": 30*minute, "hotSpringBuildEnd": 25*minute, "buildEnd": 45*minute,
@@ -665,13 +671,12 @@ def check_return_settlements(browser, public):
             page.reload()
             completed.get_by_role("button", name="확인").click()
         if rate or gift:
-            labels = (["받은 골드"] if rate else []) + ["비운 시간", "정산한 손님"]
-            values = (["+72"] if rate else []) + ["2분" if gift else "8시간", "1명"]
-            expect(report.locator("dt")).to_have_text(labels)
+            expect(report.locator("dt")).to_have_text(["운영 시간", "방문한 손님", "숙박 이용", "서비스 이용"])
+            values = ["2분" if gift else "8시간", "1명", "1건", "0건"]
             expect(report.locator("dd")).to_have_text(values)
-            expect(report.locator("li")).to_have_text(["나뭇가지 +1", "모험 소식 1건"] if gift else [])
-            assert report.inner_text().count("동안") == 1
-            report.get_by_role("button", name="닫기").click()
+            rewards = (["골드+72"] if rate else []) + (["나뭇가지+1"] if gift else [])
+            expect(report.locator("li")).to_have_text(rewards)
+            report.locator(".away-ok").click()
         else:
             expect(report).to_have_count(0)
         progress = page.evaluate("k => JSON.parse(localStorage.getItem(k))", DEV_KEY)

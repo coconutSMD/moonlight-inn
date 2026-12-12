@@ -1,11 +1,23 @@
 """Prepare an existing player's browser before replacing their progress in a UI test."""
 
 
+def clear_fixture_database(page, game_url):
+    # Only after leaving the test game. A new localStorage fixture has no serial yet
+    # and must not compete with the newer IndexedDB record of the initial visit.
+    if game_url.endswith("/dev/"):
+        page.evaluate("""() => new Promise((resolve,reject)=>{
+          const req=indexedDB.deleteDatabase('dev:moonlight-inn-v1:records');
+          req.onsuccess=()=>resolve();
+          req.onerror=req.onblocked=()=>reject(Error('Fixture database still open'));
+        })""")
+
+
 def open_fixture_storage(page, game_url):
     page.goto(game_url)
     page.locator("#tabs button").first.wait_for(state="attached")
     # The edition is installed. Leave the game so it cannot autosave over the fixture.
     page.goto(game_url + "manifest.webmanifest")
+    clear_fixture_database(page, game_url)
 
 
 def advance_until_visible(page, locator, timeout_ms=30000):
