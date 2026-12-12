@@ -20,6 +20,7 @@
 #        python -I tools/prep-art.py --dev-loading art  (로딩 화면 일러스트 갱신)
 #        python -I tools/prep-art.py --dev-attendance art  (출석 아이콘·도장 갱신)
 #        python -I tools/prep-art.py --dev-keeper-hud art  (여관 주인 정보 패널·플레이어 서 있는 그림 갱신)
+#        python -I tools/prep-art.py --dev-costumes art  (코스튬 착용 레이어와 옷장 아이콘 갱신)
 #        python -I tools/prep-art.py --dev-minigames art  (플레이어 모험 미니게임 그림 갱신)
 #        python -I tools/prep-art.py --dev-adventure-ui art  (모험 창 액자·양피지·체력·등급·시작 버튼 갱신)
 #        python -I tools/prep-art.py --dev-minigame-ui art  (미니게임 중 라운드·기회·시간·포기·안내판 그림 갱신)
@@ -447,6 +448,28 @@ def prepare_attendance_art(art, check_only):
             image = image.resize((size[0] // 2, size[1] // 2), method)
         save(image, Path('dev/img/attendance') / f'{name}.webp', exact=True)
 
+def prepare_costumes(art, check_only):
+    """착용본으로 좌표를 검증한다. 착용 레이어는 원점을 유지하고 아이콘만 여백을 뺀다."""
+    player = Path(art) / 'player'
+    for folder in sorted((player / 'costumes').glob('[0-9][0-9][0-9]-*')):
+        out = Path('dev/img/shop/costumes') / folder.name
+        for pose in ('front', 'front-right'):
+            with Image.open(folder / 'overlay' / f'{pose}.png') as source:
+                layer = source.convert('RGBA')
+            if layer.size != (256, 256) or not layer.getbbox() or not is_2x(layer):
+                sys.exit(f'{folder}/{pose} 레이어는 256×256px 2배 픽셀 그림이어야 해요')
+            with Image.open(player / 'standing' / f'{pose}.png') as body, \
+                 Image.open(folder / 'on-player' / f'{pose}.png') as reference:
+                worn = Image.alpha_composite(body.convert('RGBA'), layer)
+                if worn.size != reference.size or worn.tobytes() != reference.convert('RGBA').tobytes():
+                    sys.exit(f'{folder}/{pose} 레이어를 합친 모습이 착용본과 달라요')
+            if not check_only:
+                sprite = half(layer)
+                save(sprite, out / f'{pose}.webp', exact=True)
+                if pose == 'front':
+                    save(sprite.crop(sprite.getbbox()), out / 'icon.webp', exact=True)
+
+
 def prepare_keeper_hud(art, check_only):
     """여관 주인 정보 패널. 원본이 이미 화면 1배 크기(도트 2×2px)라 크기를 그대로 두고 무손실 WebP로 저장한다.
     배치 좌표는 art/ui/innkeeper-hud/layout.json을 참고해 index.html의 CSS에 옮겼다."""
@@ -768,7 +791,7 @@ def prepare_cards_ui(art, check_only):
 def compose_shop_banner(ban):
     """‘상점’ 간판. 원본은 그림·글씨가 왼쪽에 쏠리고 덩굴이 오른쪽에 있어서, 틀만 남기고 다시 조립한다.
     틀은 왼쪽 끝(모서리 잎 포함)을 뒤집어 오른쪽 끝으로 쓰고 가운데는 맑은 바탕을 이어 붙인다.
-    아이콘과 글씨는 가운데로 모으고, 덩굴은 줄여서 양쪽 끝에 마주 보게 둔다(왼쪽은 뒤집은 것).
+    스케치에 맞춰 아이콘·‘상’·‘점’을 가로로 같은 간격에 한 칸씩 배치한다.
     좌표는 간판을 자른 그림(1826×437) 기준이다."""
     bg = (62, 39, 25)
     w, h = ban.size
@@ -780,43 +803,35 @@ def compose_shop_banner(ban):
         middle.paste(strip if (i // strip.width) % 2 == 0 else strip.transpose(flip), (i, 0))
     base = Image.new('RGBA', (w, h))
     base.paste(cap, (0, 0)); base.paste(middle, (200, 0)); base.paste(cap.transpose(flip), (w - 200, 0))
-    def piece(box, solid):
-        """바탕과 다른 부분만 잘라 낸다. solid면 안쪽 구멍까지 채운다(아이콘·글씨), 아니면 연하게 섞는다(덩굴)."""
+    def piece(box):
+        """가장자리에서 이어진 바탕을 제거해 아이콘이나 글씨를 잘라 낸다."""
         crop = ban.crop(box)
         pw, ph = crop.size
         px = crop.load()
         dist = [[max(abs(px[x, y][i] - bg[i]) for i in range(3)) for x in range(pw)] for y in range(ph)]
         alpha = Image.new('L', (pw, ph), 0)
-        if solid:
-            out, todo = set(), [(x, y) for x in range(pw) for y in range(ph) if x in (0, pw - 1) or y in (0, ph - 1)]
-            while todo:
-                x, y = todo.pop()
-                if (x, y) in out or not (0 <= x < pw and 0 <= y < ph) or dist[y][x] > 10:
-                    continue
-                out.add((x, y))
-                todo += [(x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)]
-            for y in range(ph):
-                for x in range(pw):
-                    if (x, y) not in out:
-                        alpha.putpixel((x, y), 255)
-        else:
-            for y in range(ph):
-                for x in range(pw):
-                    alpha.putpixel((x, y), max(0, min(255, int((dist[y][x] - 5) * 22))))
+        out, todo = set(), [(x, y) for x in range(pw) for y in range(ph) if x in (0, pw - 1) or y in (0, ph - 1)]
+        while todo:
+            x, y = todo.pop()
+            if (x, y) in out or not (0 <= x < pw and 0 <= y < ph) or dist[y][x] > 10:
+                continue
+            out.add((x, y))
+            todo += [(x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)]
+        for y in range(ph):
+            for x in range(pw):
+                if (x, y) not in out:
+                    alpha.putpixel((x, y), 255)
         crop.putalpha(alpha)
-        top = min((y for y in range(ph) for x in range(pw) if alpha.getpixel((x, y))), default=0)
-        return crop.crop(crop.getbbox()), box[1] + top
-    icon, icon_y = piece((205, 60, 565, 385), True)
-    text, text_y = piece((619, 60, 985, 385), True)
-    vine, vine_y = piece((1180, 60, 1690, 385), False)
-    gap = 70
-    left = (w - (icon.width + gap + text.width)) // 2
-    base.alpha_composite(icon, (left, icon_y))
-    base.alpha_composite(text, (left + icon.width + gap, text_y))
-    small = vine.resize((round(vine.width * .62), round(vine.height * .62)), Image.Resampling.LANCZOS)
-    y = vine_y + (vine.height - small.height) // 2
-    base.alpha_composite(small, (w - 170 - small.width, y))
-    base.alpha_composite(small.transpose(flip), (170, y))
+        return crop.crop(alpha.getbbox())
+    icon = piece((205, 60, 565, 385))
+    sang = piece((619, 60, 813, 385))
+    jeom = piece((813, 60, 985, 385))
+    title_height = max(sang.height, jeom.height)
+    icon_scale = title_height / max(icon.size)
+    icon = icon.resize((round(icon.width * icon_scale), round(icon.height * icon_scale)), Image.Resampling.LANCZOS)
+    for art, center in ((icon, .14), (sang, .44), (jeom, .74)):
+        x = round(w * center - art.width / 2)
+        base.alpha_composite(art, (x, (h - art.height) // 2))
     return base
 
 def prepare_shop_ui(art, check_only):
@@ -824,7 +839,7 @@ def prepare_shop_ui(art, check_only):
     menu-sheet.png(메뉴판 시안, 2배 픽셀 아님)에서 알파 128 기준으로 조각을 잘라 쓴다:
       메뉴판(위 침대 장식 + 늘어나는 가운데 + 아래 도토리), 메뉴 버튼 보통·선택, 갈래 제목의 별·줄, 오른쪽 진열판, 메뉴 아이콘 7개.
     글자는 그림의 것을 쓰지 않고 게임 글꼴로 쓴다. banner.png·costume-orb.png 는 잘라서 LANCZOS로 줄인다.
-    card-*.png·ticket-stack.png·slots/ 는 2배 픽셀이라 절반으로 줄인다."""
+    카드·진열 칸·티켓 아이콘·구매 버튼의 2배 픽셀 원본은 절반으로 줄인다."""
     base = Path(art) / 'ui' / 'shop'
     out = Path('dev/img/shop')
     def load(name, size, solid=True):
@@ -904,6 +919,11 @@ def prepare_shop_ui(art, check_only):
                'ticket-stack': ('ticket-stack.png', (256, 256))}
     for number, color in ((1, 'olive'), (2, 'fern'), (3, 'teal'), (5, 'sand'), (6, 'navy'), (7, 'wine'), (8, 'plum')):
         doubles[f'slot-{color}'] = (f'slots/moryang_slot_0{number}_{color}.png', (256, 256))
+    for count in (1, 5, 10, 30, 50):
+        doubles[f'ticket-{count:02d}'] = (f'tickets/ticket_{count:02d}.png', (256, 256))
+    for category, size in (('general-goods', (176, 44)), ('ticket-exchange', (250, 44)), ('costume-draw', (400, 50))):
+        for state in ('normal', 'pressed', 'disabled'):
+            doubles[f'buy-{category}-{state}'] = (f'buy-buttons/{category}/{state}.png', size)
     for name, (rel, size) in doubles.items():
         im = load(rel, size, solid=False)
         if not is_2x(im):
@@ -1169,6 +1189,9 @@ def main():
         return
     if '--dev-shop-ui' in sys.argv:
         prepare_shop_ui(art, check_only)
+        return
+    if '--dev-costumes' in sys.argv:
+        prepare_costumes(art, check_only)
         return
     if '--dev-keeper-hud' in sys.argv:
         prepare_keeper_hud(art, check_only)
