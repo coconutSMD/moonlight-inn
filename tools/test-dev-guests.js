@@ -15,13 +15,36 @@ const game = new Function('Math', logic + `
     resolveGuestLoot, checkIn, spawnGuest, extraServiceChance, serviceMood, completeGuestIntroduction, startGuestTrip, occupiedRooms, upgradeInn, startBoardConstruction, startRestaurantConstruction, DODORING_CARD_CUES, BAMI_CUES, HAEBA_CUES, PURU_CUES, DOR_CUES, giveDorMaterials, finishGuestDebut, settleAwayTime, resumeAwayBacklog, advance, formatElapsedTime, formatTripTime, activitiesFor, stayActivityAt,
     nextAffinityNotice, promoteAffinity, dismissAffinityNotice, GUEST_AFFINITY, GIFT_GRADE_WEIGHTS, GUEST_RARITIES, chooseTripGift, givePlayerItem, completeAffinityEvent, discoverPreference, updateGuestGrowth, finishDodoringEvolution,
     unreadEntry, markRead, recipeBookChoices, readRecipeBook, acknowledgeGuestNotice, visitBill, ITEM_CATALOG, RECIPE_CATALOG, startCooking, collectCookedDish, kstDay, attendanceStatus, claimAttendance, attendanceFrom, attendanceItemPool, ATTENDANCE_GOOD_CHANCES, ATTENDANCE_NORMAL, ATTENDANCE_GOOD, ATTENDANCE_DAYS, COOKING_ENHANCE_CHANCES, COOKING_ENHANCE_COST, enhanceBlock, cookedQuantity, nextEnhanceChance, canEnhanceCookedDish, enhanceCookedDish,
-    COSTUMES, COSTUME_BY_ID, costumeCategory, wornLayers, drawCostumes, rollCostume, applyCostume, exchangeCostumeTicket,
+    buyInnTickets, COSTUMES, COSTUME_BY_ID, costumeCategory, keeperPaint, wornLayers, drawCostumes, rollCostume, applyCostume, exchangeCostumeTicket,
     keeperFrom, keeperStats, keeperNeed, gainKeeperExp, keeperOpenDays, KEEPER_MAX_LEVEL,
     regenKeeperHp, keeperHpNextMs, KEEPER_HP_REGEN_MS, startPlayerAdventure, finishPlayerAdventure, playerAdventureOpen, playerAdventurePlaces, minigameRound, MINIGAMES, PLAYER_ADVENTURE_GRADES, PLAYER_ADVENTURE_COST, PLAYER_ADVENTURE_EXP,
+    scheduleFacilityDebut, SOLPANGU_CUES, merchantVisitLevel, merchantBundlePrice, merchantProgress,
     classifyReturns() { queueReadyReturns(state); },
     start() { state = newState(); return state; },
     load(raw) { state = parseSave(raw); return state; }
   };`)(math);
+// 캐시의 여관 티켓은 골드로 구매하며 코스튬 뽑기권과 별개다.
+{
+  const old=game.start();
+  delete old.innTickets;
+  const s=game.load(old);
+  assert.equal(s.innTickets,0);
+  s.inn=5;s.gold=480000;s.costume.tickets=7;
+  assert.equal(game.buyInnTickets(s,1),false);
+  s.inn=6;
+  for(const n of [-1,0,2,1.5,'1',NaN,100])assert.equal(game.buyInnTickets(s,n),false);
+  assert.deepEqual([s.gold,s.innTickets],[480000,0]);
+  for(const n of [1,5,10,30,50]){
+    const {gold,innTickets}=s;
+    assert.ok(game.buyInnTickets(s,n));
+    assert.deepEqual([s.gold,s.innTickets],[gold-n*5000,innTickets+n]);
+  }
+  const saved=game.load(JSON.stringify(s));
+  assert.deepEqual([saved.gold,saved.innTickets,saved.costume.tickets],[0,96,7]);
+  saved.gold=4999;
+  assert.equal(game.buyInnTickets(saved,1),false);
+  assert.deepEqual([saved.gold,saved.innTickets],[4999,96]);
+}
 // 개발판 옷장. 가방에서 옮길 때, 아직 열리지 않은 여관도 보유량을 잃지 않는다.
 {
   const old=game.start(),ticket='costume-gacha-ticket';
@@ -50,11 +73,14 @@ const game = new Function('Math', logic + `
   for(const n of [0,-1,2,6,10,'1',NaN])assert.equal(game.drawCostumes(s,n),null);
   assert.equal(game.exchangeCostumeTicket(s),false);
   assert.equal(JSON.stringify(s),before);
-  // 일반 두 벌의 경계와 중복 보상.
-  assert.deepEqual(game.COSTUMES.map(item=>item.id),['costume-001','costume-002']);
-  const shorts=game.COSTUMES[1];
+  // 일반 네 종류의 경계와 중복 보상.
+  assert.deepEqual(game.COSTUMES.map(item=>item.id),['costume-001','costume-002','costume-003','costume-004']);
+  const [,shorts,skirt,paint]=game.COSTUMES;
   assert.deepEqual([shorts.number,shorts.name,shorts.grade,shorts.slot],[2,'검정 반바지','일반','bottom']);
-  for(let i=0;i<1000;i++)assert.equal(game.rollCostume(()=>i/1000),game.COSTUMES[i<500?0:1]);
+  assert.deepEqual([skirt.number,skirt.name,skirt.grade,skirt.slot],[3,'올리브 롱 스커트','일반','bottom']);
+  assert.deepEqual([paint.number,paint.name,paint.grade,paint.slot],[4,'살구색 페인트','일반','accessory']);
+  const total=game.COSTUMES.length*1000;
+  for(let i=0;i<total;i++)assert.equal(game.rollCostume(()=>i/total),game.COSTUMES[Math.floor(i/1000)]);
   const draws=game.drawCostumes(s,5,()=>0);
   assert.deepEqual(draws.map(r=>r.pieces),[0,1,1,1,1,1]);
   assert.equal(s.costume.tickets,1);
@@ -92,7 +118,7 @@ const game = new Function('Math', logic + `
 }
 // 상의 한 분류에서 두 벌을 입는다. 시험용 외투는 조회용 목록에만 넣는다.
 {
-  const [tee,shorts]=game.COSTUMES,coat={id:'test-outer',slot:'outer'};
+  const [tee,shorts,skirt]=game.COSTUMES,coat={id:'test-outer',slot:'outer'};
   game.COSTUME_BY_ID.set(coat.id,coat);
   assert.equal(game.costumeCategory(tee),'top');
   assert.equal(game.costumeCategory(coat),'top');
@@ -113,12 +139,38 @@ const game = new Function('Math', logic + `
   assert.ok(game.applyCostume(s,{...both,bottom:shorts.id}));
   s=game.load(JSON.stringify(s));
   assert.deepEqual(game.wornLayers(s.costume.equipped),[shorts,tee,coat]);
-  for(const item of [coat,tee,shorts]){
+  assert.equal(game.applyCostume(s,{bottom:skirt.id}),false);
+  s.costume.tickets=2;
+  assert.equal(game.drawCostumes(s,1,()=>0.6)[0].item,skirt);
+  assert.equal(game.drawCostumes(s,1,()=>0.6)[0].pieces,1);
+  assert.ok(game.applyCostume(s,{...both,bottom:skirt.id}));
+  s=game.load(JSON.stringify(s));
+  assert.deepEqual(game.wornLayers(s.costume.equipped),[tee,skirt,coat]);
+  for(const item of [coat,tee,shorts,skirt]){
     assert.ok(game.applyCostume(s,{[item.slot]:item.id}));
     s=game.load(JSON.stringify(s));
     assert.deepEqual(game.wornLayers(s.costume.equipped),[item]);
   }
   game.COSTUME_BY_ID.delete(coat.id);
+}
+// 페인트는 장식 한 칸을 쓰고 옷을 벗거나 색을 빼도 나머지 착장은 유지한다.
+{
+  const [tee,,skirt,paint]=game.COSTUMES;
+  const clothes={top:tee.id,bottom:skirt.id},look={...clothes,accessory:paint.id};
+  let s=game.start();
+  s.inn=6;
+  s.costume.owned=[tee.id,skirt.id];
+  assert.equal(game.applyCostume(s,look),false);
+  s.costume.tickets=2;
+  assert.equal(game.drawCostumes(s,1,()=>0.9)[0].item,paint);
+  assert.equal(game.drawCostumes(s,1,()=>0.9)[0].pieces,1);
+  assert.ok(game.applyCostume(s,look));
+  s=game.load(JSON.stringify(s));
+  assert.equal(game.keeperPaint(s.costume.equipped),paint);
+  assert.deepEqual(game.wornLayers(s.costume.equipped),[tee,skirt]);
+  assert.ok(game.applyCostume(s,clothes));
+  assert.equal(game.keeperPaint(s.costume.equipped),null);
+  assert.deepEqual(game.wornLayers(s.costume.equipped),[tee,skirt]);
 }
 const dodoring = game.GUESTS.find(g => g.id === 'dodoring');
 const bami = game.GUESTS.find(g => g.id === 'bami');
@@ -133,7 +185,8 @@ const beoseo = game.GUESTS.find(g => g.id === 'beoseo');
 const chamusae = game.GUESTS.find(g => g.id === 'chamusae');
 const danhong = game.GUESTS.find(g => g.id === 'danhong');
 const soongi = game.GUESTS.find(g => g.id === 'soongi');
-const initialGuestStats = { dodoring: 1, bami: 1, haeba: 1, puru: 1, dor: 1, namuna: 1, jinuk: 1, bosong: 1, yeoul: 1, beoseo: 1, chamusae: 1, danhong: 1, soongi: 1 };
+const solpangu = game.GUESTS.find(g => g.id === 'solpangu');
+const initialGuestStats = { dodoring: 1, bami: 1, haeba: 1, puru: 1, dor: 1, namuna: 1, jinuk: 1, bosong: 1, yeoul: 1, beoseo: 1, chamusae: 1, danhong: 1, soongi: 1, solpangu: 1 };
 assert.deepEqual([jinuk.number, jinuk.name, jinuk.village], [7, '지눅', '네이처 마을']);
 assert.equal(jinuk.adventureRank, 'F');
 assert.deepEqual(jinuk.likes, ['service:hot-spring']);
@@ -1039,7 +1092,7 @@ assert.equal(draws, 0);
     for(const row of route.loot['일반']){
       if(row.id==='gold')continue;
       assert.ok(game.ITEM_CATALOG.has(row.id),route.id+' '+row.id);
-      if(row.grade)assert.ok(row.grade==='희귀'&&rareA.has(row.id),route.id+' '+row.id);
+      if(row.grade)assert.ok(row.grade==='희귀'&&rareA.has(row.baseId)&&row.id!==row.baseId,route.id+' '+row.id);
     }
   }
   const countOf=id=>eRoutes.filter(a=>a.loot['일반'].some(row=>row.id===id)).length;
@@ -1067,10 +1120,116 @@ assert.equal(draws, 0);
   queuedRolls=[];
 }
 
+// 온천 2레벨 완공 후 솔팡우의 첫 방문은 일반 방문 추첨과 별개로 한 번만 열린다.
+{
+  assert.deepEqual([solpangu.number,solpangu.name,solpangu.village,solpangu.occupation,solpangu.adventureRank],
+    [14,'솔팡우','네이처 마을','치안 담당관','E']);
+  assert.deepEqual(solpangu.likes,['guest:chamusae','service:restaurant']);
+  assert.deepEqual(solpangu.dislikes,['guest:dodoring']);
+  assert.equal(worldArt.guests.solpangu.portrait.w,256);
+  assert.equal(worldArt.hotSpring.guests.solpangu.frames,12);
+  assert.equal(worldArt.guests.solpangu.soakBlink.frames,4);
+  assert.deepEqual(game.SOLPANGU_CUES.filter(c=>c.text).map(c=>c.text),[
+    '아니, 이런 곳에 여관이?','이거 신고는 되어 있는 겁니까?',
+    '흠… 불법이면 저 솔팡우가 가만히 두지 않을 겁니다!','그래도 되게 아늑해 보이는군요.',
+    '오늘은 의뢰 2개를 하고 와서 좀 피곤하네요.','오…늘…만… 쉬고 갈게요…'
+  ]);
+  let s=finishedOpening(4);
+  s.dodoringLetter='read';s.guestWorld.merchantGuide='read';s.hotSpringLevel=1;s.gold=1000;s.nextGuest=1e12;
+  for(const g of game.GUESTS.filter(g=>g.adventureRank==='F'))prepareReturn(s,g,8*hour);
+  assert.equal(solpangu.firstVisitWhen({inn:3,hotSpringLevel:2}),false);
+  assert.ok(game.startHotSpringConstruction(2));
+  game.advance(90*minute-1,true);
+  assert.equal(game.scheduleFacilityDebut(s),false);
+  game.advance(1,true);
+  assert.deepEqual(s.buildNotices,['spring:2']);
+  assert.equal(game.scheduleFacilityDebut(s),false);
+  s.buildNotices.shift();
+  s.guestWorld.merchantGuide='stock';
+  assert.equal(game.scheduleFacilityDebut(s),false);
+  s.guestWorld.merchantGuide='read';s.newGuestNotice='dor';
+  assert.equal(game.scheduleFacilityDebut(s),false);
+  s.newGuestNotice='';
+  s=game.load(JSON.stringify(s));
+  assert.equal(game.spawnGuest(),false);
+  assert.ok(game.scheduleFacilityDebut(s));
+  assert.equal(s.solpanguCue,'walk-to-spring');
+  for(const cue of game.SOLPANGU_CUES){
+    s.solpanguCue=cue.id;
+    s=game.load(JSON.stringify(s));
+    assert.equal(s.solpanguCue,cue.id);
+    assert.equal(game.advance(minute,true).ms,0);
+    assert.ok(!s.discovered.includes(solpangu.id));
+    assert.equal(game.scheduleFacilityDebut(s),false);
+  }
+  game.finishGuestDebut(solpangu.id);
+  game.finishGuestDebut(solpangu.id);
+  assert.deepEqual([s.seen.솔팡우,s.newGuestNotice,s.recipeGiftFrom],[1,'solpangu','']);
+  assert.equal(s.guestJournals.solpangu.trip,null);
+  assert.deepEqual(s.guests.map(g=>[g.characterId,g.roomRate]),[['solpangu',8]]);
+  assert.deepEqual(s.guestJournals.solpangu.known,[]);
+  game.acknowledgeGuestNotice();
+  s=game.load(JSON.stringify(s));
+  assert.equal(game.scheduleFacilityDebut(s),false);
+  assert.deepEqual(game.visibleAtlasPlaces(s).map(p=>p.id),['inn','nature','forest_gate']);
+  game.advance(s.guests[0].left,true);
+  assert.equal(s.guestJournals.solpangu.trip.pendingLoot.rank,'E');
+  s.guestJournals.solpangu.trip.leftMs=0;
+  assert.ok(game.checkIn(solpangu,game.HOT_SPRING));
+  assert.equal(s.seen.솔팡우,2);
+  prepareReturn(s,dodoring);
+  assert.ok(game.checkIn(dodoring));
+  assert.ok(s.guestJournals.solpangu.known.includes('guest:dodoring'));
+  s.inn=5;
+  prepareReturn(s,chamusae);
+  assert.ok(game.checkIn(chamusae));
+  assert.ok(s.guestJournals.solpangu.known.includes('guest:chamusae'));
+  assert.ok(!s.guestJournals.solpangu.known.includes('service:restaurant'));
+  s=finishedOpening(5);
+  s.guestWorld.merchantGuide='read';s.hotSpringLevel=2;
+  s.restaurantBuilt=true;s.restaurantLevel=1;s.preparedDishes={'slime-pudding':1};
+  prepareReturn(s,solpangu);
+  const dining=game.INN_SERVICES.find(service=>service.id==='restaurant');
+  assert.ok(game.checkIn(solpangu,dining));
+  assert.ok(s.guestJournals.solpangu.known.includes('service:restaurant'));
+  assert.equal(game.serviceMood(s.guests[0]),'기쁨');
+}
+
+// 만실에도 첫 만남과 도감 등록은 즉시 한다. 첫 빈자리에 숙박하고 한 번만 집계한다.
+{
+  let s=finishedOpening(4);
+  s.dodoringLetter='read';s.guestWorld.merchantGuide='read';s.hotSpringLevel=2;
+  for(const g of game.GUESTS.filter(g=>g.adventureRank==='F'))prepareReturn(s,g,8*hour);
+  for(const g of [bami,haeba,puru,dor]){
+    prepareReturn(s,g);
+    assert.ok(game.checkIn(g));
+  }
+  assert.ok(game.scheduleFacilityDebut(s));
+  s.solpanguCue='look-around';
+  s=game.load(JSON.stringify(s));
+  assert.equal(s.solpanguCue,'look-around');
+  game.finishGuestDebut('solpangu');
+  game.acknowledgeGuestNotice();
+  s.guests[0].left=2000;
+  s.nextGuest=s.t+1000;
+  s=game.load(JSON.stringify(s));
+  assert.deepEqual([s.seen.솔팡우,game.occupiedRooms(),s.discovered.includes('solpangu')],[1,4,true]);
+  assert.equal(game.scheduleFacilityDebut(s),false);
+  game.advance(1000,true);
+  assert.equal(s.guestJournals.solpangu.trip,null);
+  assert.ok(!s.guests.some(g=>g.characterId==='solpangu'));
+  s=game.load(JSON.stringify(s));
+  game.advance(1000,true);
+  assert.equal(game.occupiedRooms(),4);
+  assert.equal(s.guests.find(g=>g.characterId==='solpangu').roomRate,8);
+  assert.ok(!s.guestWorld.waiting.some(row=>row.id==='solpangu'));
+  assert.deepEqual([s.seen.솔팡우,s.newGuestNotice,s.solpanguCue,s.guestJournals.solpangu.trip],[1,'','',null]);
+}
+
 // Every guest without a dedicated debut scene announces the first appearance with the welcome notice.
 {
   // A new character must either have its own debut scene or use the facility flow that shows the notice.
-  assert.deepEqual(game.GUESTS.filter(g=>!g.firstVisitUsesFacility).map(g=>g.id),['dodoring','bami','haeba','puru','dor']);
+  assert.deepEqual(game.GUESTS.filter(g=>!g.firstVisitUsesFacility).map(g=>g.id),['dodoring','bami','haeba','puru','dor','solpangu']);
   for(const guest of game.GUESTS.filter(g=>g.firstVisitUsesFacility)){
     let inn=finishedOpening(7);
     inn.dodoringLetter='read';inn.guestWorld.merchantGuide='read';inn.hotSpringLevel=1;
@@ -1172,14 +1331,25 @@ for (const [time,visit,nextVisit] of [
 ]) {
   assert.deepEqual(game.merchantSchedule(merchantState.merchant,time),{visit,nextVisit});
 }
-assert.equal(game.merchantGoods(1).size, 7);
-game.GUEST_ADVENTURES.push({rank:'E',loot:{일반:[{id:'awaiting-price'}]}});
-assert.equal(game.merchantGoods(1).has('awaiting-price'),false);
-game.GUEST_ADVENTURES.pop();
-for(const [rank,grade,firstLevel] of [['E','일반',1],['D','희귀',0],['C','일반',0],['F','레어',0]]){
+const basics=['twig','leaf','pebble','leather','bone','gravel','rope'];
+const eMaterials=['slime-jelly','wolf-tooth','bat-wing','spider-silk','broken-arrow','worn-glove','wild-mushroom'];
+const firstGoods=game.merchantGoods(1),cartGoods=game.merchantGoods(2);
+assert.deepEqual([...firstGoods.keys()],basics);
+assert.equal(cartGoods.size,21);
+for(const [ids,rank,grade,unit] of [[basics,'F','일반',100],[basics,'F','희귀',200],[eMaterials,'E','일반',150]]){
+  for(const id of ids){
+    const key=grade==='일반'?id:id+':'+grade;
+    const row=cartGoods.get(key);
+    assert.deepEqual([row.id,row.rank,row.grade,row.unit],[key,rank,grade,unit]);
+    assert.equal(game.ITEM_CATALOG.get(key).grade,grade);
+    assert.equal(game.merchantBundlePrice(row,10),5*unit);
+    if(firstGoods.has(key))assert.deepEqual(firstGoods.get(key),row);
+  }
+}
+for(const [rank,grade,firstLevel] of [['E','일반',2],['D','희귀',0],['C','일반',0],['F','레어',0]]){
   const id='new-merchant-loot';
   game.GUEST_ADVENTURES.push({rank,loot:{[grade]:[{id,name:'시험 전리품',unitGold:200}]}});
-  for(const level of [1,2])assert.equal(game.merchantGoods(level).has(id),firstLevel>0&&level>=firstLevel);
+  for(const level of [1,2])assert.equal([...game.merchantGoods(level).values()].some(it=>it.id===id),firstLevel>0&&level>=firstLevel);
   game.GUEST_ADVENTURES.pop();
 }
 assert.ok(game.stockMerchant(merchantState,firstVisit));
@@ -1227,27 +1397,123 @@ for(const visit of [secondVisit,firstVisit+2*cycle,firstVisit+3*cycle]){
 }
 assert.equal(merchandise.purchases,10);
 assert.equal(game.merchantLevel(merchandise.purchases),2);
+for(const [total,level,points,goal] of [
+  [0,1,0,10],[9,1,9,10],[10,2,0,20],[11,2,1,20],[20,2,10,20],
+  [29,2,19,20],[30,2,20,20],[31,2,20,20],[100,2,20,20]
+]){
+  assert.deepEqual(game.merchantProgress(total),{level,points,goal});
+}
+assert.equal(merchandise.stockLevel,1);
+assert.ok(merchandise.stock.every(key=>firstGoods.has(key)));
 const nextVisit = firstVisit+4*cycle;
+// The tenth bundle changes the counter immediately, but the cart comes on the next visit.
+assert.equal(game.merchantVisitLevel(merchandise,merchandise.visit+minute),1);
+merchantState=game.load(JSON.stringify(merchantState));
+merchandise=merchantState.merchant;
+assert.equal(game.merchantVisitLevel(merchandise,merchandise.visit+hour),1);
+assert.equal(game.merchantVisitLevel(merchandise,nextVisit-1),1);
+assert.equal(game.merchantVisitLevel(merchandise,nextVisit),2);
+assert.equal(game.merchantVisitLevel(merchandise,nextVisit+cycle+hour),2);
 assert.ok(game.stockMerchant(merchantState,nextVisit));
+assert.equal(merchandise.stockLevel,2);
+assert.equal(game.merchantVisitLevel(merchandise,nextVisit+hour),2);
 assert.equal(merchandise.stock.length,3);
 const beforePurchase = merchantState.gold;
 assert.ok(buy(merchandise.stock[0],nextVisit));
-assert.equal(beforePurchase-merchantState.gold,500);
+assert.equal(beforePurchase-merchantState.gold,cartGoods.get(merchandise.stock[0]).unit*5);
 // No future balance is shipped. Exercise the configurable fields against an isolated test offer.
 const savedTerms=game.MERCHANT_LEVELS[1];
-game.MERCHANT_LEVELS[1]={purchases:10,ranks:['F','E','D'],grades:['일반','희귀'],slots:4,discount:10};
+game.MERCHANT_LEVELS[1]={...savedTerms,ranks:['F','E','D'],slots:4,discount:10};
 game.GUEST_ADVENTURES.push({rank:'D',loot:{희귀:[{id:'test-shop-drop',unitGold:150}]}});
 assert.equal(game.merchantGoods(1).has('test-shop-drop'),false);
 assert.ok(game.merchantGoods(2).has('test-shop-drop'));
 const futureVisit=firstVisit+5*cycle;
 assert.ok(game.stockMerchant(merchantState,futureVisit));
 assert.equal(merchandise.stock.length,4);
-const stockedCommon=merchandise.stock.find(id=>id!=='test-shop-drop');
+const discountedKey=merchandise.stock[0];
+const discountedItem=game.merchantGoods(2).get(discountedKey);
 merchantState.gold=1000;
-assert.ok(buy(stockedCommon,futureVisit));
-assert.equal(merchantState.gold,550);
+assert.ok(buy(discountedKey,futureVisit));
+assert.equal(merchantState.gold,1000-Math.ceil(discountedItem.unit*5*.9));
 game.GUEST_ADVENTURES.pop();
 game.MERCHANT_LEVELS[1]=savedTerms;
+// Rotate every possible first pick. Each grade is a distinct item.
+{
+  const savedRoll=roll,seen=new Set();
+  for(let i=0;i<cartGoods.size;i++){
+    roll=(i+.5)/cartGoods.size;
+    const time=futureVisit+(i+1)*cycle;
+    assert.ok(game.stockMerchant(merchantState,time));
+    const keys=merchandise.stock;
+    assert.equal(new Set(keys.map(key=>cartGoods.get(key).id)).size,3);
+    const key=keys[0],item=cartGoods.get(key);
+    seen.add(key);
+    const amount=merchantState.guestWorld.items[item.id]||0;
+    const purchases=merchandise.purchases;
+    merchantState.gold=item.unit*5-1;
+    assert.equal(buy(key,time),false);
+    assert.equal(merchandise.purchases,purchases);
+    merchantState.gold++;
+    assert.ok(buy(key,time));
+    assert.equal(merchantState.gold,0);
+    assert.equal(merchantState.guestWorld.items[item.id],amount+5);
+    assert.ok(merchantState.guestWorld.discoveredItems.includes(item.id));
+    merchantState=game.load(JSON.stringify(merchantState));
+    merchandise=merchantState.merchant;
+    assert.equal(merchandise.purchases,purchases+1);
+    assert.equal(merchandise.stockLevel,2);
+    assert.deepEqual(game.merchantProgress(merchandise.purchases),{level:2,points:Math.min(20,purchases+1-10),goal:20});
+    assert.equal(merchantState.guestWorld.itemGrades[key],item.grade);
+    assert.deepEqual(merchandise.stock,keys);
+    assert.deepEqual(merchandise.sold,[key]);
+    merchantState.gold=5000;
+    assert.equal(buy(key,time),false);
+  }
+  assert.equal(seen.size,21);
+  roll=savedRoll;
+}
+// Buying one grade must leave the other grade on the shelf after a reload.
+{
+  const {visit}=merchandise;
+  Object.assign(merchandise,{stock:['twig','twig:희귀','slime-jelly'],sold:[]});
+  const {twig:common,'twig:희귀':rare}=merchantState.guestWorld.items;
+  merchantState.gold=1500;
+  assert.ok(buy('twig:희귀',visit));
+  merchantState=game.load(JSON.stringify(merchantState));
+  assert.deepEqual(merchantState.merchant.sold,['twig:희귀']);
+  assert.equal(merchantState.guestWorld.items.twig,common);
+  assert.ok(buy('twig',visit));
+  assert.equal(merchantState.gold,0);
+  assert.equal(merchantState.guestWorld.items.twig,common+5);
+  assert.equal(merchantState.guestWorld.items['twig:희귀'],rare+5);
+}
+{
+  const old=game.start();
+  Object.assign(old.guestWorld,{items:{twig:4},itemGrades:{twig:'희귀'},itemNames:{twig:'나뭇가지'},discoveredItems:['twig']});
+  old.guestWorld.unread.bag=['twig'];
+  old.guestWorld.readCatalog.items=['twig'];
+  let restored=game.load(JSON.stringify(old));
+  assert.deepEqual(restored.guestWorld.items,{'twig:희귀':4});
+  assert.deepEqual(restored.guestWorld.discoveredItems,['twig:희귀']);
+  assert.ok(game.unreadEntry(restored,'bag','twig:희귀'));
+  assert.ok(!game.unreadEntry(restored,'items','twig:희귀'));
+  game.givePlayerItem('twig','나뭇가지',2,'일반');
+  game.givePlayerItem('twig','나뭇가지',1,'희귀');
+  game.givePlayerItem('pebble','돌',2,'일반');
+  restored=game.load(JSON.stringify(restored));
+  assert.deepEqual(restored.guestWorld.items,{'twig:희귀':5,twig:2,pebble:2});
+  assert.deepEqual(restored.guestWorld.itemGrades,{'twig:희귀':'희귀',twig:'일반',pebble:'일반'});
+  assert.ok(game.unreadEntry(restored,'items','twig'));
+  assert.ok(!game.unreadEntry(restored,'items','twig:희귀'));
+  const spring=finishedOpening(3);
+  spring.gold=1000;
+  game.givePlayerItem('twig','나뭇가지',5,'희귀');
+  game.givePlayerItem('pebble','돌',2,'일반');
+  assert.equal(game.startHotSpringConstruction(),false);
+  game.givePlayerItem('twig','나뭇가지',2,'일반');
+  assert.ok(game.startHotSpringConstruction());
+  assert.deepEqual(spring.guestWorld.items,{'twig:희귀':5});
+}
 // A v2.17 player who read the guide but never saw an open shop gets a full first visit.
 delete legacyMerchant.merchant;
 const beforeMigration=Date.now();

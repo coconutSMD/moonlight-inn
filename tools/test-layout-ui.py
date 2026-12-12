@@ -2,6 +2,7 @@
 from datetime import datetime, timedelta, timezone
 from functools import cache, partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from io import BytesIO
 from pathlib import Path
 import re
 import shutil
@@ -126,7 +127,7 @@ def check_board(page, entries):
 
 
 def check_world_map(browser, url):
-    """The atlas alone covers the menu bars, including at minimum zoom."""
+    """The fixed full-screen map fits all revealed terrain and labels without panning."""
     for touch, level in [(True, 2), (False, 5)]:
         ctx = browser.new_context(viewport={"width": 1000, "height": 750}, locale="ko-KR",
                                   is_mobile=touch, has_touch=touch)
@@ -160,21 +161,36 @@ def check_world_map(browser, url):
             expected = list(source.getpixel((910, 476)))
         assert atlas.locator("canvas").evaluate("""map=>
             Array.from(map.getContext('2d').getImageData(455,238,1,1).data)""") == expected
-        plus = page.get_by_role("button", name="지도 확대")
-        minus = page.get_by_role("button", name="지도 축소")
-        expect(minus).to_be_disabled()
-        for width, height in [(1000, 750), (1280, 800), (1600, 640)]:
+        expect(page.locator(".atlas-toolbar button")).to_have_count(2)
+        expect(page.locator("[data-zoom]")).to_have_count(0)
+        page.evaluate("document.fonts.ready")
+        sizes = [(1000, 750), (1280, 800), (1600, 640)]
+        if not touch:
+            sizes.extend([(320, 640), (2200, 560)])
+        for width, height in sizes:
             page.set_viewport_size({"width": width, "height": height})
-            for action in (plus, minus):
-                action.tap() if touch else action.click()
-                assert atlas.evaluate("""el=>{
-                    const v=el.getBoundingClientRect(),canvas=el.querySelector('canvas'),art=canvas.getBoundingClientRect();
-                    return canvas.width===1672 && canvas.height===940 &&
-                        !v.x && !v.y && v.width===innerWidth && v.height===innerHeight &&
-                        art.x<=0 && art.y<=0 && art.right>=innerWidth-0.5 && art.bottom>=innerHeight-0.5 &&
-                        Math.abs(art.width/art.height-1672/940)<0.001;
-                }""")
-        page.get_by_role("button", name="게시판으로 돌아가기").click()
+            assert atlas.evaluate("""el=>{
+                const v=el.getBoundingClientRect(),canvas=el.querySelector('canvas'),art=canvas.getBoundingClientRect();
+                const marks=[...el.querySelectorAll('.atlas-mark')].map(m=>m.getBoundingClientRect());
+                const top=el.querySelector('[data-place="animoeul"]')?140:330;
+                // The cloud margins may extend past the viewport, but the roads and villages must fit.
+                return canvas.width===1672 && canvas.height===940 && Math.abs(art.width/art.height-1672/940)<0.001 &&
+                    !v.x && !v.y && v.width===innerWidth && v.height===innerHeight &&
+                    art.x+art.width*310/1672>=0 && art.x+art.width*1500/1672<=v.width &&
+                    art.y+art.height*top/940>=0 && art.y+art.height*590/940<=v.height &&
+                    marks.every((m,i)=>m.left>=0 && m.top>=0 && m.right<=v.width && m.bottom<=v.height &&
+                        marks.slice(0,i).every(r=>r.right<=m.left || r.left>=m.right || r.top>=m.bottom || r.bottom<=m.top));
+            }"""), (width, height, level)
+        before = atlas.locator("canvas").bounding_box()
+        page.mouse.move(width // 2, height // 2)
+        page.mouse.down()
+        page.mouse.move(width // 2 - 150, height // 2 - 80, steps=6)
+        page.mouse.up()
+        page.mouse.wheel(250, 300)
+        page.evaluate("new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)))")
+        assert atlas.locator("canvas").bounding_box() == before
+        back = page.get_by_role("button", name="게시판으로 돌아가기")
+        back.tap() if touch else back.click()
         expect(launch).to_be_focused()
         ctx.close()
 
@@ -1565,7 +1581,7 @@ def check_inn_center(browser, url):
 def check_market_targets(page):
     shop = page.get_by_role("dialog", name="방랑 상인 상점")
     board = page.get_by_role("dialog", name="마을 게시판")
-    for w, h in [(1000,750), (1280,800), (844,390), (320,568), (390,844)]:
+    for w, h in [(1000,750), (1280,800), (960,600)]:
         old_box = page.locator(".village-board").bounding_box()
         page.set_viewport_size({"width":w, "height":h})
         page.clock.run_for(80)
@@ -1606,9 +1622,91 @@ def check_market_targets(page):
         inn.get_by_role("button", name="닫기", exact=True).tap()
 
 
+def check_adventure_frame(browser, url):
+    """Keep the modal opaque before, during and after painting the minigame on a tablet."""
+    for game in ("cards", "sweep"):
+        ctx = browser.new_context(viewport={"width": 1280, "height": 960}, device_scale_factor=2,
+                                  is_mobile=True, has_touch=True, locale="ko-KR", service_workers="block")
+        ctx.route("https://**/*", lambda route: route.abort())
+        page = ctx.new_page()
+        errors, pending = [], []
+        page.on("pageerror", lambda error: errors.append(str(error)))
+        # Hold the two images that used to leave the inn visible behind the controls.
+        asset_pattern = re.compile(r"/img/adventure/(frame|parchment)\.webp\?")
+        def delay_or_fail(route):
+            if game == "cards":
+                pending.append(route)
+            else:
+                route.abort()
+
+        page.route(asset_pattern, delay_or_fail)
+        page.goto(url + "dev/manifest.webmanifest")
+        page.evaluate("""() => {
+            const ids=['dodoring','bami','haeba','puru','dor','namuna','jinuk'];
+            localStorage.setItem('moonlight-inn-v1:dev:confirmed-release','999.0/999.0');
+            localStorage.setItem('dev:moonlight-inn-v1',JSON.stringify({
+                v:1,season:1,inn:3,innkeeper:'솔잎',boardBuilt:true,gold:500,heroes:{},parties:[],guests:[],
+                openingCue:'',dodoringLetter:'read',discovered:ids,nextGuest:1e12,lastSeen:Date.now(),
+                guestWorld:{guestbookGuide:'read',itemGuide:'read',introduced:ids}
+            }));
+        }""")
+        page.goto(url + "dev/?t=17:08")
+        expect(page.locator("#loading")).to_be_hidden(timeout=30000)
+
+        def tap(action):
+            page.locator(f'[data-act="{action}"]:visible').tap()
+
+        def colors():
+            # Read painted pixels, not just computed styles. The old rules could look correct in CSS.
+            box = page.locator("[data-adventure]").bounding_box()
+            x, y, w, h = (round(box[k]) for k in ("x", "y", "width", "height"))
+            image = Image.open(BytesIO(page.screenshot(scale="css"))).convert("RGB")
+            return (image.getpixel((x+12, y+h//2)), image.getpixel((x+w-12, y+h//2)),
+                    image.getpixel((x+w//2, y+66)))
+
+        tap("village-board")
+        tap("adventure")
+        expect(page.locator(".adv-go")).to_be_visible()
+        fallback = colors()
+        assert fallback == ((99, 55, 30), (99, 55, 30), (241, 211, 166)), fallback
+        if game == "cards":
+            assert len(pending) >= 2
+            for route in pending:
+                route.continue_()
+            page.unroute(asset_pattern)
+            page.wait_for_function("""() => ['frame','parchment'].every(name =>
+                performance.getEntriesByType('resource').some(e => e.name.includes('/img/adventure/'+name+'.webp?')))""")
+        ready = colors()
+        if game == "cards":
+            assert ready[:2] != fallback[:2] and ready[2] != fallback[2], ready
+        else:
+            assert ready == fallback
+        tap("adv-go")
+        assert colors()[:2] == ready[:2]
+        # Pick a predictable game for this one start. Other randomness stays untouched.
+        page.evaluate("""roll => {
+            const random=Math.random;
+            Math.random=()=>roll;
+            try {document.querySelector('[data-act=adv-play]').click()} finally {Math.random=random}
+        }""", 0.8 if game == "cards" else 0.2)
+        expect(page.locator(".adv-guide")).to_have_attribute("data-guide", game)
+        assert colors()[:2] == ready[:2]
+        for _ in range(2):
+            page.locator(".adv-guide-page.on .adv-start").tap()
+        tap("adv-guide-done")
+        expect(page.locator(".adv-field canvas")).to_be_visible(timeout=15000)
+        assert colors()[:2] == ready[:2]
+        tap("adv-quit")
+        tap("adv-quit-yes")
+        tap("adv-leave")
+        assert colors() == ready
+        assert not errors, errors
+        ctx.close()
+
+
 def check_merchant(browser, url):
     ctx = browser.new_context(locale="ko-KR", timezone_id="Asia/Seoul", has_touch=True,
-                              viewport={"width": 390, "height": 844}, reduced_motion="reduce")
+                              viewport={"width": 1280, "height": 800}, reduced_motion="reduce")
     ctx.route("https://fonts.googleapis.com/**", lambda route: route.abort())
     page = ctx.new_page()
     # An afternoon introduction also opens the first shop immediately after the guide.
@@ -1618,7 +1716,8 @@ def check_merchant(browser, url):
     open_fixture_storage(page, url + "dev/")
     page.evaluate("""() => {
         const ids=['dodoring','bami','haeba','puru','dor'];
-        localStorage.setItem('moonlight-inn-v1', JSON.stringify({
+        localStorage.setItem('moonlight-inn-v1:dev:confirmed-release','999.0/999.0');
+        localStorage.setItem('dev:moonlight-inn-v1', JSON.stringify({
             v:1, innkeeper:'솔잎', inn:4, gold:1000, merchant:{purchases:8}, boardBuilt:true, heroes:{}, parties:[], openingCue:'',
             gangdamCue:'walk-in', discovered:ids, guestWorld:{guestbookGuide:'read',introduced:ids,bagUnlocked:true,itemGuide:'read'},
             dodoringLetter:'read', nextGuest:1e9, lastSeen:Date.now()
@@ -1653,6 +1752,8 @@ def check_merchant(browser, url):
     expect(guide).to_contain_text("2 / 2")
     guide.get_by_role("button", name="확인").tap()
     trader = page.get_by_role("button", name="방랑 상인 강담의 상점")
+    sprite = page.locator(".merchant-actor .guest-sprite")
+    expect(sprite).to_have_attribute("data-sheet", asset_url("img/guests/gangdam/idle.webp"))
     expect(page.locator('#tabs [data-tab=shop]')).to_be_disabled()
     departure = trader.locator(".merchant-leaves")
     expect(trader.get_by_text("상점", exact=True)).to_have_count(0)
@@ -1662,7 +1763,9 @@ def check_merchant(browser, url):
     check_market_targets(page)
     trader.tap()
     shop = page.get_by_role("dialog", name="방랑 상인 상점")
-    meter = shop.get_by_role("progressbar", name="강담 경험치")
+    meter = shop.get_by_role("progressbar", name="강담 상점 구매 횟수")
+    expect(shop.locator(".merchant-xp-label")).to_contain_text("구매 횟수")
+    expect(shop).not_to_contain_text("경험치")
     offers = shop.locator("[data-act=merchant-select]")
     buy = shop.locator("[data-act=merchant-buy]")
     expect(offers).to_have_count(3)
@@ -1674,23 +1777,38 @@ def check_merchant(browser, url):
     expect(shop.locator(".merchant-offer[aria-pressed=true]")).to_have_count(1)
     expect(meter).to_have_attribute("aria-valuenow", "8")
     expect(meter).to_have_attribute("aria-valuemax", "10")
+    expect(meter).to_have_attribute("aria-valuetext", "10회 중 8회")
     expect(shop.locator(".merchant-shelf")).not_to_contain_text("급 모험")
     expect(shop.locator(".merchant-shelf")).not_to_contain_text("일반")
+    expect(offers.locator(".merchant-tag-name span")).to_have_text(["×5"] * 3)
     item = offers.first.get_attribute("data-id")
     offers.first.tap()
     expect(buy).to_have_attribute("data-id", item)
-    expect(shop.locator("#merchant-product-name")).to_have_text(offers.first.locator("strong").inner_text())
+    expect(shop.locator(".merchant-product")).to_have_text(offers.first.locator("strong").inner_text())
     expect(shop.locator("[data-wallet]")).to_have_text("1,000")
     expect(meter).to_have_attribute("aria-valuenow", "8")
     buy.tap()
-    expect(shop.get_by_role("alertdialog").locator(".currency-icon")).to_have_attribute("src", wallet_coin.get_attribute("src"))
-    shop.get_by_role("alertdialog").get_by_role("button", name="구매", exact=True).tap()
+    confirm = shop.get_by_role("alertdialog", name="구매하시겠습니까?", exact=True)
+    expect(confirm).to_be_visible()
+    assert confirm.inner_text().split() == ["구매하시겠습니까?", "취소", "구매"]
+    expect(confirm.locator("img")).to_have_count(0)
+    expect(confirm).to_have_accessible_description(offers.first.get_attribute("aria-label"))
+    cancel = confirm.get_by_role("button", name="취소")
+    purchase = confirm.get_by_role("button", name="구매")
+    left, right = cancel.bounding_box(), purchase.bounding_box()
+    assert left["y"] == right["y"] and left["width"] == right["width"] and left["height"] == right["height"] >= 44
+    cancel.tap()
+    expect(confirm).to_be_hidden()
+    expect(buy).to_be_focused()
+    expect(shop.locator("[data-wallet]")).to_have_text("1,000")
+    buy.tap()
+    purchase.tap()
     expect(shop.locator("[data-wallet]")).to_have_text("500")
     expect(meter).to_have_attribute("aria-valuenow", "9")
     expect(offers.first).to_contain_text("품절")
     expect(shop.locator("[data-remaining]")).to_have_text("0묶음")
     expect(buy).to_be_disabled()
-    assert page.evaluate("id=>JSON.parse(localStorage.getItem('moonlight-inn-v1')).guestWorld.items[id]", item) == 5
+    assert page.evaluate("id=>JSON.parse(localStorage.getItem('dev:moonlight-inn-v1')).guestWorld.items[id]", item) == 5
     page.reload()
     trader.tap()
     expect(shop.locator(".merchant-offer[data-sold]")).to_have_attribute("data-id", item)
@@ -1699,13 +1817,17 @@ def check_merchant(browser, url):
     buy.tap()
     shop.get_by_role("alertdialog").get_by_role("button", name="구매", exact=True).tap()
     expect(shop.locator("[data-merchant-level]")).to_have_text("Lv. 2")
-    expect(meter).to_have_attribute("aria-valuenow", "10")
+    expect(sprite).to_have_attribute("data-sheet", asset_url("img/guests/gangdam/idle.webp"))
+    expect(shop.locator("[data-merchant-xp]")).to_have_text("0 / 20")
+    expect(meter).to_have_attribute("aria-valuenow", "0")
+    expect(meter).to_have_attribute("aria-valuemax", "20")
+    expect(meter).to_have_attribute("aria-valuetext", "20회 중 0회")
     expect(shop.locator(".merchant-offer[data-sold]")).to_have_count(2)
     expect(shop.locator("[data-wallet]")).to_have_text("0")
     offers.last.tap()
     expect(shop.locator("[data-remaining]")).to_have_text("1묶음")
     expect(buy).to_be_disabled()
-    visit = page.evaluate("JSON.parse(localStorage.getItem('moonlight-inn-v1')).merchant.firstVisitAt")
+    visit = page.evaluate("JSON.parse(localStorage.getItem('dev:moonlight-inn-v1')).merchant.firstVisitAt")
     assert visit > 0
     def advance_to(timestamp):
         page.clock.fast_forward(timestamp - page.evaluate("Date.now()"))
@@ -1718,6 +1840,7 @@ def check_merchant(browser, url):
     advance_to(visit + 3600000)
     expect(shop).to_have_count(0)
     expect(page.locator(".merchant-actor")).to_have_attribute("data-phase", "departing")
+    expect(sprite).to_have_attribute("data-sheet", asset_url("img/guests/gangdam/side-right.webp"))
     expect(departure).to_be_hidden()
     expect(timer).to_contain_text("강담 방문까지")
     page.clock.fast_forward(30000)
@@ -1734,13 +1857,22 @@ def check_merchant(browser, url):
     expect(trader).to_be_hidden()
     advance_to(visit + 5 * 3600000)
     expect(trader).to_have_attribute("data-phase", "arriving")
+    expect(sprite).to_have_attribute("data-sheet", asset_url("img/guests/gangdam-2/side-left.webp"))
     expect(trader).to_be_disabled()
     expect(timer).to_be_hidden()
     advance_until_visible(page, departure)
     expect(departure).to_be_visible()
+    expect(sprite).to_have_attribute("data-sheet", asset_url("img/guests/gangdam-2/idle.webp"))
+    page.reload()
+    expect(sprite).to_have_attribute("data-sheet", asset_url("img/guests/gangdam-2/idle.webp"))
     trader.tap()
     expect(offers).to_have_count(3)
+    expect(shop.locator("[data-merchant-xp]")).to_have_text("0 / 20")
     expect(shop.locator(".merchant-offer[data-sold]")).to_have_count(0)
+    for offer in offers.all():
+        offer.tap()
+        expect(offer.locator(".merchant-tag-name span")).to_have_text("×5")
+        expect(shop.locator(".merchant-product")).to_have_text(offer.locator("strong").inner_text())
     ctx.close()
 
 
@@ -1765,6 +1897,7 @@ if __name__ == "__main__":
         check_visit_bills(browser, url)
         check_first_guest_timing(browser, url)
         check_inn_center(browser, url)
+        check_adventure_frame(browser, url)
         check_merchant(browser, url)
         browser.close()
         server.shutdown()
