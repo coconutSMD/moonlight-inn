@@ -13,9 +13,9 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
 <!-- The first screen uses these three fonts; start them with the page instead of after the styles. -->
-<link rel="preload" href="fonts/Paperlogy-4Regular.woff2?h=d6809e38" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="fonts/Paperlogy-5Medium.woff2?h=41b97999" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="fonts/heading.woff2?h=19ea1124" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/Paperlogy-4Regular.woff2?h=60f5e5ac" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/Paperlogy-5Medium.woff2?h=a3af9045" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/heading.woff2?h=ed2065a0" as="font" type="font/woff2" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Jua&display=swap" rel="stylesheet">
@@ -114,11 +114,11 @@ textarea{
 #world .grass{background-position:0 0}
 #world .grass.gust{animation:gust 2.4s steps(24,jump-none) 1}
 @keyframes gust{from{background-position-y:0}to{background-position-y:var(--gend)}}
-@font-face{font-family:SignHeading;src:url(fonts/heading.woff2?h=19ea1124) format('woff2');font-display:swap}
-@font-face{font-family:SignCountdown;src:url(fonts/countdown.woff2?h=1de1b733) format('woff2');font-display:swap}
-@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-3Light.woff2?h=a525ab8e) format('woff2');font-weight:300;font-display:swap}
-@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-4Regular.woff2?h=d6809e38) format('woff2');font-weight:400;font-display:swap}
-@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-5Medium.woff2?h=41b97999) format('woff2');font-weight:500;font-display:swap}
+@font-face{font-family:SignHeading;src:url(fonts/heading.woff2?h=ed2065a0) format('woff2');font-display:swap}
+@font-face{font-family:SignCountdown;src:url(fonts/countdown.woff2?h=8cd981e1) format('woff2');font-display:swap}
+@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-3Light.woff2?h=23686f7c) format('woff2');font-weight:300;font-display:swap}
+@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-4Regular.woff2?h=60f5e5ac) format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-5Medium.woff2?h=a3af9045) format('woff2');font-weight:500;font-display:swap}
 .build-sign{
   position:absolute;left:618px;top:607px;transform:translate(-50%,-100%);width:9.5em;aspect-ratio:264/167;
   background:url(img/build-sign.webp?h=6266943f) center/contain no-repeat;image-rendering:pixelated;pointer-events:none;
@@ -1318,19 +1318,63 @@ body:has(.costume-results:not([data-reveal="loading"])) .shop2-gacha{visibility:
 .costume-tile{display:grid;place-items:center;aspect-ratio:1;background:url(img/shop/slot-wine.webp?h=7db6ed53) center/100% 100%;position:relative}
 .costume-tile[data-item-grade]{background-size:120% 120%}
 .costume-tile .grade-frame{z-index:1;inset:0;border-image-width:clamp(10px,4cqw,18px);clip-path:none}
-#layer .sheet:has(.welcome-gift){
-  width:min(100%,346px);border:8px solid transparent;border-image:url(img/menu/frame.webp?h=07274099) 16 24 fill / 1 / 0 repeat;
-  background:#422c20
+#layer:has(.welcome-gift) .back{
+  background:radial-gradient(ellipse 440px 240px at center,#ba682982,#582c1e99 50%,transparent),
+    radial-gradient(ellipse at center,#2915228a,#100d1cde)
 }
-.sheet:has(.welcome-gift) header{justify-content:center;padding:6px 0}
+#layer:has(.welcome-gift) .back::before{
+  content:'';position:absolute;inset:0;opacity:.72;
+  background:url(img/shop/draw/fx/star.webp?h=e73ee6cb) calc(50% - 219px) calc(50% - 69px)/14px 14px,
+    url(img/shop/draw/fx/spark.webp?h=2d526b25) calc(50% - 241px) calc(50% - 43px)/6px 6px,
+    url(img/shop/draw/fx/spark.webp?h=2d526b25) calc(50% - 213px) calc(50% + 79px)/8px 8px,
+    url(img/shop/draw/fx/spark.webp?h=2d526b25) calc(50% + 208px) calc(50% - 87px)/8px 8px,
+    url(img/shop/draw/fx/spark.webp?h=2d526b25) calc(50% + 246px) calc(50% + 21px)/6px 6px,
+    url(img/shop/draw/fx/star.webp?h=e73ee6cb) calc(50% + 216px) calc(50% + 39px)/14px 14px;
+  background-repeat:no-repeat
+}
+#layer .sheet:has(.welcome-gift){
+  width:min(100%,380px);isolation:isolate;border:0;border-radius:0;box-shadow:none;background:none;
+  filter:drop-shadow(0 8px 12px #130917ad)
+}
+.sheet:has(.welcome-gift)::before{
+  content:'';position:absolute;inset:54px 0 0;z-index:-1;pointer-events:none;
+  border:14px solid transparent;border-image:url(img/away/window-frame.webp?h=929b6314) 44 55 stretch;
+  border-image-width:36px 45px;
+  background:#60381e url(img/adventure/parchment.webp?h=9faddd08) center/100% 100% no-repeat padding-box;
+  image-rendering:pixelated
+}
+.sheet:has(.welcome-gift) header{
+  justify-content:center;aspect-ratio:340/70;padding:5.9% 0 0;box-shadow:none;
+  background:url(img/adventure/frame-crest.webp?h=8493906d) center/contain no-repeat;image-rendering:pixelated
+}
+.sheet:has(.welcome-gift) #system-title{font-size:21px;padding:0;text-shadow:0 2px #2a170c}
 .sheet:has(.welcome-gift) .system-copy{padding:0}
 .welcome-gift{
-  display:grid;justify-items:center;gap:12px;padding:20px;
-  background:#f6e8c7 url(img/guestbook/paper.webp?h=b3a7c065);font:700 21px/1.2 Paperlogy,sans-serif
+  --gift-size:clamp(84px,16dvh,116px);
+  display:grid;justify-items:center;gap:14px;padding:30px 20px 0;position:relative;isolation:isolate;
+  font:700 21px/1.2 Paperlogy,sans-serif
 }
-.welcome-gift .costume-tile{width:clamp(84px,16dvh,116px);border-radius:5px}
-.sheet:has(.welcome-gift) .system-actions{justify-content:center;padding:8px}
-.sheet:has(.welcome-gift) .wardrobe-button{width:154px;text-align:center}
+.welcome-gift::before{
+  content:'';position:absolute;z-index:-1;inset:0 14px 1.2em;
+  mask-image:linear-gradient(transparent,#000 24% 70%,transparent);
+  background:url(img/adventure/pop-sparkle.webp?h=94d9e81d) 23% 37%/20px 20px,
+    url(img/adventure/pop-sparkle.webp?h=94d9e81d) 29% 65%/12px 12px,
+    url(img/adventure/pop-sparkle.webp?h=94d9e81d) 72% 28%/12px 12px,
+    url(img/adventure/pop-sparkle.webp?h=94d9e81d) 77% 58%/20px 20px,
+    url(img/shop/draw/fx/burst.webp?h=04ae6adf) 50% calc(50% + 8px)/calc(var(--gift-size)*2.8) auto,
+    radial-gradient(ellipse closest-side,#fff7c2,#ffdc7d55 72%,transparent);
+  background-repeat:no-repeat
+}
+.welcome-gift .costume-tile{width:var(--gift-size);border-radius:5px;box-shadow:0 6px 10px #7933136b}
+.welcome-gift>span:last-child{display:flex;align-items:center;gap:10px;text-shadow:0 1px #fff2cc}
+.welcome-gift>span:last-child::before,.welcome-gift>span:last-child::after{
+  content:'';width:62px;height:10px;background:url(img/shop/menu-line.webp?h=bdc2b132) right center/auto 100% no-repeat
+}
+.welcome-gift>span:last-child::after{transform:scaleX(-1)}
+.sheet:has(.welcome-gift) .system-actions{justify-content:center;padding:10px 8px 30px}
+.sheet:has(.welcome-gift) .wardrobe-button{
+  display:grid;place-items:center;width:7em;max-width:100%;padding:0;text-align:center;
+}
 .wardrobe-body{display:grid;grid-template-columns:min(48%,264px) minmax(0,1fr);gap:clamp(10px,2.2vw,20px)}
 .wardrobe-preview{align-self:center;display:grid;gap:10px;text-align:center;min-width:0}
 .wardrobe-preview .keeper-figure-wrap{width:min(100%,29dvh);margin:auto}
@@ -4405,7 +4449,7 @@ function newState(){
     quickTimers:false,quickWorkBase:{},innTickets:0,costume:costumeFrom(),welcomeGiftPending:false,
     /* DEV_ONLY_END */
     restaurantBuilt:false,restaurantBuildEnd:0,restaurantLevel:0,preparedDishes:{},dishSales:[],cookingRecipe:'',cookingEnd:0,cookingQuantity:1,cookingStep:0,cookingEnhanceDone:false,hotSpringLevel:0,hotSpringBuildEnd:0,buildNotices:[],awayReceipt:null,awayBacklog:awayBacklogFrom(),gangdamCue:'',merchant:merchantFrom(),
-    heroes:{},discovered:[],openingCue:'scenery',bamiCue:'',haebaCue:'',puruCue:'',dorCue:'',solpanguCue:'',dorMaterialsGiven:false,newGuestNotice:'',dodoringLetter:'',upgradeGuide:'',
+    heroes:{},discovered:[],openingCue:'scenery',bamiCue:'',haebaCue:'',puruCue:'',dorCue:'',solpanguCue:'',dorMaterialsGiven:false,newGuestNotice:'',guestNoticeQueue:[],dodoringLetter:'',upgradeGuide:'',
     guestLevels:normalizeGuestLevels(),affinity:normalizeGuestLevels(),evolution:normalizeGuestLevels(),dodoringEvolutionCue:'',
     guestJournals:guestJournalsFrom(),guestWorld:guestWorldFrom({readNews:LATEST_NEWS}),affinityNotices:[],
     parties:[newParty()],guests:[],nextGuest:4000,gid:1,relics:[],seen:{},log:[],
@@ -5354,12 +5398,14 @@ function affinityEventFor(guest,notice){
   if(notice&&!notice.shown&&!state.guestJournals[guest.id].known.includes('affinity:'+notice.hearts))
     return guestAffinityEvent(guest,notice.hearts);
 }
-function guestSceneDue(){
-  if(activeDebut(state)||state.dodoringEvolutionCue)return true;
-  return state.affinityNotices.some(notice=>{
+function nextAffinityScene(){
+  return state.affinityNotices.find(n=>n.cue)||state.affinityNotices.find(notice=>{
     const guest=GUESTS.find(g=>g.id===notice.guestId);
     return state.seen[guest.name]>notice.afterVisit&&affinityEventFor(guest,notice)?.cues?.length;
   });
+}
+function guestSceneDue(){
+  return Boolean(activeDebut(state)||state.dodoringEvolutionCue||nextAffinityScene());
 }
 function promoteAffinity(guest,notice){
   if(!notice||notice.guestId!==guest.id||!state.affinityNotices.includes(notice)||notice.eventOnly||
@@ -5660,9 +5706,9 @@ function scheduleMerchantDebut(s){
   if(s.inn<MERCHANT.innLevel||s.guestWorld.merchantGuide){s.gangdamCue='';return;}
   if(!GANGDAM_CUES.some(c=>c.id===s.gangdamCue))s.gangdamCue=GANGDAM_CUES[0].id;
 }
-// 완공 안내와 앞선 만남이 끝난 뒤에만 시작한다. 이미 완공한 저장도 같은 조건으로 한 번만 만난다.
+// 앞선 만남이 끝나면 다음 만남을 잇는다. 완공 창과 상인 안내는 장면을 모두 마친 뒤에 연다.
 function scheduleFacilityDebut(s){
-  if(s.buildNotices.length||s.openingCue||activeDebut(s)||s.newGuestNotice||s.guestWorld.merchantGuide!=='read')return false;
+  if(s.openingCue||activeDebut(s))return false;
   const guest=GUESTS.find(g=>g.firstVisitOnUnlock&&awaitsFirstVisit(s,g));
   if(!guest)return false;
   s[guest.id+'Cue']=DEBUT_CUES[guest.id][0].id;
@@ -5678,7 +5724,9 @@ function finishGuestDebut(id){
   state[id+'Cue']='';
   const guest=GUESTS.find(g=>g.id===id);
   completeGuestIntroduction(guest,guest.firstVisitLodges?LODGING_SERVICE:undefined);
-  state.newGuestNotice=id;
+  // 연달아 만난 손님의 알림은 먼저 만난 순서대로 남겨 둔다.
+  if(state.newGuestNotice)state.guestNoticeQueue.push(id);
+  else state.newGuestNotice=id;
 }
 function acknowledgeGuestNotice(){
   const stay=state.guests.find(stay=>stay.characterId===state.newGuestNotice&&stay.welcome);
@@ -5689,7 +5737,7 @@ function acknowledgeGuestNotice(){
       startServiceUse(GUESTS.find(g=>g.id===stay.characterId),stay);
     }
   }
-  state.newGuestNotice='';
+  state.newGuestNotice=state.guestNoticeQueue.shift()||'';
 }
 function checkIn(guest,service=LODGING_SERVICE,firstVisit=false,walks){
   const trip=state.guestJournals[guest.id]?.trip;
@@ -6554,7 +6602,10 @@ function normalize(s){
   s.merchant=merchantFrom(s.inn>=MERCHANT.innLevel?s.merchant:null,s.guestWorld.merchantGuide==='read'?Date.now():0);
   scheduleBamiDebut(s);
   scheduleMerchantDebut(s);
-  if(!GUESTS.some(g=>g.id===s.newGuestNotice&&hasMetGuest(s,g)))s.newGuestNotice='';
+  const notices=savedKeys([s.newGuestNotice,...savedKeys(s.guestNoticeQueue)])
+    .filter(id=>GUESTS.some(g=>g.id===id&&hasMetGuest(s,g)));
+  s.newGuestNotice=notices.shift()||'';
+  s.guestNoticeQueue=notices;
   restoreDodoringLetter(s);
   restoreStays(s);
   if(!canEvolveDodoring(s)||!s.guestWorld.introduced.includes('dodoring')||
@@ -7044,7 +7095,7 @@ const WORLD={"phases":{"dawn":{"bg":"img/sky/dawn/bg.webp?h=bd87ecd8","top":"#10
 // ===== ASSET HASH START =====
 // tools/prep-assets.py 가 만든 값. 손으로 고치지 말고 도구를 다시 돌린다.
 const ASSET_HASH={"img/items/bat-wing.webp":"ee4920fd","img/items/bone.webp":"229e396b","img/items/borders/border-hero.webp":"3420e809","img/items/borders/border-high.webp":"4a7086e0","img/items/borders/border-legend.webp":"a8837052","img/items/borders/border-legendary.webp":"ea04d188","img/items/borders/border-rare.webp":"b83136f1","img/items/borders/border-uncommon.webp":"2fc9b550","img/items/borders/border-unique.webp":"4ed4fb85","img/items/broken-arrow.webp":"c4513f2e","img/items/gravel.webp":"be6cafaa","img/items/leaf.webp":"2dc55012","img/items/leather.webp":"83e3d5c2","img/items/pebble.webp":"bb421cfb","img/items/rope.webp":"d5efab0c","img/items/slime-jelly.webp":"b143caac","img/items/spider-silk.webp":"05276df5","img/items/twig.webp":"90b243ce","img/items/wild-mushroom.webp":"adb7aefd","img/items/wolf-tooth.webp":"ab453918","img/items/worn-glove.webp":"1db7593b","img/guestbook/catalog/anonymous-guest.webp":"5697e2fe","img/guestbook/catalog/bag.webp":"5ce37547","img/guestbook/catalog/chest.webp":"82af622d","img/guestbook/catalog/mushroom-soup.webp":"9d455d96","img/guestbook/catalog/oakleaf-potion.webp":"5baa3213","img/guestbook/catalog/wooden-cookbook.webp":"bd7a9b3b","img/tutorial/bag-items.webp":"c3bcd972","img/tutorial/bathing.webp":"cdc91759","img/tutorial/guest-cards.webp":"0db8839f","img/tutorial/item-sale.webp":"d454b4b7","img/tutorial/merchant-level.webp":"1d96952d","img/tutorial/merchant-loot.webp":"37206ff0","img/tutorial/merchant-shelf.webp":"fdba49d0","img/tutorial/merchant-visit.webp":"119f0df1","img/tutorial/return-gift.webp":"7e9337f1","img/tutorial/spring-hours.webp":"d473d2b6","img/tutorial/walking.webp":"78d61a86","img/restaurant/order-tickets/chill.webp":"48a30df4","img/restaurant/order-tickets/coin.webp":"ba502254","img/restaurant/order-tickets/cookbook.webp":"cf108762","img/restaurant/order-tickets/crate.webp":"3e7a6121","img/restaurant/order-tickets/flip.webp":"afcb85ec","img/restaurant/order-tickets/frame.webp":"18f30c34","img/restaurant/order-tickets/header.webp":"9d32e7ee","img/restaurant/order-tickets/lock.webp":"1ac7faff","img/restaurant/order-tickets/mushroom-pudding.webp":"8dca65e5","img/restaurant/order-tickets/panel-wood.webp":"67f85474","img/restaurant/order-tickets/restaurant-lv1.webp":"def92d42","img/restaurant/order-tickets/restaurant-lv2-preview.webp":"98a3a91c","img/restaurant/order-tickets/shelf-frame.webp":"815c8ce7","img/restaurant/order-tickets/shelf-plate.webp":"b5f3e466","img/restaurant/order-tickets/shelf-wood.webp":"819897cb","img/restaurant/order-tickets/slime-pudding.webp":"bc7a50eb","img/restaurant/order-tickets/stir.webp":"98c30fe7","img/restaurant/order-tickets/upgrade.webp":"297a80b2","audio/inn-theme-2.mp3":"de4b79db","audio/inn-theme-3.mp3":"cd58d405","audio/inn-theme-4.mp3":"67d60e5f","audio/inn-theme-5.mp3":"94db9525","audio/inn-theme.mp3":"4001084b"};
-const BUILD='f04c0d342223';
+const BUILD='8683b974f94c';
 // ===== ASSET HASH END =====
 // Every picture and font address carries a fingerprint of the file, so a changed file is fetched
 // at once and an unchanged one stays cached. Addresses written in this file are stamped by the tool;
@@ -7775,7 +7826,6 @@ function showBuildCompletion(key){
     const level=Number(key.slice(4)),previous=level-1,building=INN_ART[level];
     title='여관 '+level+'레벨 업그레이드 완료!';
     if(building)art='<div class="completion-art" aria-hidden="true" style="background-image:url('+(building.empty||building).day+')"></div>';
-    if(level===2)prepareCompletionArt();
     const change=(label,before,after)=>{if(before!==after)facts.push([label,after,before]);};
     change('객실',roomCap(previous)+'개',roomCap(level)+'개');
     change(BILLING_MINUTES+'분당 숙박 수익',roomRate(previous)+'골드',roomRate(level)+'골드');
@@ -10509,7 +10559,6 @@ function closeModal(acknowledge=false){
   }
   const wasInn=Boolean(l.querySelector('#inn-panel-title')),wasSpring=Boolean(l.querySelector('#spring-panel-title'));
   const greeting=l.querySelector('.affinity-greeting');
-  let promotion;
   let returnTo=modalReturn;modalReturn=null;
   if(returnTo?.dataset.group==='bag'&&!returnTo.isConnected){
     returnTo=document.querySelector('[data-group="bag"][data-id="'+CSS.escape(returnTo.dataset.id)+'"]');
@@ -10524,16 +10573,18 @@ function closeModal(acknowledge=false){
     l.classList.remove('guest-notice');
     if(l.classList.contains('evolution-result-open')){
       l.classList.remove('evolution-result-open');
-      if(acknowledge&&openingEvolution)endOpening();
-      return;
-    }
-    if(greeting){
+      if(acknowledge){
+        finishDodoringEvolution();
+        resumeAwayBacklog();
+        save(lastTick);
+        render();updateSkyClock();
+      }
+    }else if(greeting){
       if(acknowledge){
         const guest=GUESTS.find(g=>g.id===greeting.dataset.guest);
         const hearts=Number(greeting.dataset.hearts);
         if(greeting.dataset.phase==='scene'){
           const companion=completeAffinityEvent(guest,hearts);
-          promotion=state.affinityNotices.find(n=>n.guestId===guest.id&&n.hearts===hearts);
           if(companion&&W)playGuestWalks([companionWalk(companion,false)]);
         }else dismissAffinityNotice(guest,hearts);
         syncTabs();
@@ -10552,14 +10603,12 @@ function closeModal(acknowledge=false){
   const world=$('#world');
   if(!openingGuest&&world.inert){
     $('#app').inert=false;world.inert=false;
-    if(readLetter&&state.upgradeGuide)resumeUpgradeGuide();
-    else if(wasInn)W.inn.focus({preventScroll:true});
+    if(wasInn)W.inn.focus({preventScroll:true});
     else if(wasBoard)W.board.focus({preventScroll:true});
     else if(wasSpring)W.spring.focus({preventScroll:true});
     else if(returnTo?.isConnected&&returnTo!==document.body&&!returnTo.closest('[hidden],[inert]'))returnTo.focus({preventScroll:true});
   }
-  if(promotion)showAffinityNotice(promotion);
-  else if(acknowledge)presentGameEvents(completed==='inn:2'&&state.inn===2);
+  if(acknowledge)presentGameEvents();
 }
 function openGuestNotice(title,profile,action='확인'){
   openModal('<h2 id="guest-notice-title">'+title+'</h2>'+profile);
@@ -10568,17 +10617,18 @@ function openGuestNotice(title,profile,action='확인'){
   layer.querySelector('.sheet').setAttribute('aria-labelledby','guest-notice-title');
   button.textContent=action;button.focus({preventScroll:true});
 }
+function playNewGuestArrival(){
+  const arrival=state.guests.find(stay=>stay.characterId===state.newGuestNotice&&stay.welcome==='arriving');
+  if(!arrival)return false;
+  if(tab!=='inn')setTab('inn');
+  if(!guestWalks.some(w=>w.stay===arrival))playGuestWalks([{stay:arrival,entering:true}]);
+  if(guestWalks.some(w=>w.stay===arrival))return true;
+  arrival.welcome='ready';
+  return false;
+}
 function showNewGuestNotice(){
   const guest=GUESTS.find(g=>g.id===state.newGuestNotice);
   if(!guest)return;
-  const arrival=state.guests.find(stay=>stay.characterId===guest.id&&stay.welcome==='arriving');
-  if(arrival){
-    if(guestWalks.some(w=>w.stay===arrival))return;
-    if(tab!=='inn')setTab('inn');
-    playGuestWalks([{stay:arrival,entering:true}]);
-    if(guestWalks.some(w=>w.stay===arrival))return;
-    arrival.welcome='ready';
-  }
   openGuestNotice('새로운 손님이 등장했어요!','<div class="guest-notice-profile">'+bookPortrait(guest,guest.name+' 증명사진')
     +'<div><h3>'+esc(guest.name)+'</h3>'+bookVillageInfo(guest.village)
     +(guest.guide.intro?'<p>'+esc(guest.guide.intro)+'</p>':'')+'</div></div>');
@@ -10661,10 +10711,8 @@ function advanceGuestbookGuide(step){
   }else showGuestbookGuide();
 }
 function showPendingGuide(){
-  if(guestbookGuideDue()||guideTarget||!$('#layer').hidden||document.hidden||openingGuest||state.openingCue||activeDebut(state)||state.dodoringEvolutionCue||
-    state.buildNotices.length||state.newGuestNotice||state.upgradeGuide||state.dodoringLetter==='unread')return;
-  showAffinityNotice();
-  if(openingGuest||!$('#layer').hidden)return;
+  const notice=nextAffinityNotice(state);
+  if(notice){showAffinityNotice(notice);return;}
   const world=state.guestWorld;
   if(world.itemGuide==='bag'){
     if(tab==='inn'&&guestWalks.some(w=>w.entering&&w.gift))return;
@@ -10698,17 +10746,17 @@ const AFFINITY_BENEFITS={
   4:['높은 등급의 전리품을 선물할 확률이 더 올랐어요.','고유 유물이 2성이 됐어요.','3성 진화에 필요한 하트를 모았어요.'],
   5:['전리품을 선물할 확률이 50%에서 60%로 올랐어요.','고유 유물이 3성이 됐어요.']
 };
-function showAffinityNotice(notice=nextAffinityNotice(state)){
-  if(!notice)return;
+function showAffinityNotice(notice){
   const guest=GUESTS.find(g=>g.id===notice.guestId),hearts=notice.hearts;
   const event=affinityEventFor(guest,notice);
   if(!notice.shown&&guestWalks.some(w=>w.entering&&(w.characterId===guest.id||w.characterId===event?.companion)))return;
   if(event?.cues?.length){beginOpening(false,notice);return;}
   if(!event){
     if(!promoteAffinity(guest,notice))return;
-    resumeAwayBacklog();
+    const resumed=resumeAwayBacklog();
     save(lastTick);
     if(sigOf()!==lastSig)render();else syncTabs();
+    if(resumed&&playPendingScene())return;
   }
   const portrait=bookPortrait(guest,guest.name,state.evolution[guest.id])||bookPortrait(guest,guest.name);
   const profile='<div class="guest-notice-profile affinity-greeting" data-guest="'+esc(guest.id)+'" data-hearts="'+hearts
@@ -11839,46 +11887,58 @@ function awayModal(a){
   openModal(html,'away-title');
   $('#layer .away-ok').focus({preventScroll:true});
 }
-function presentGameEvents(celebrateInn=false){
+// 한 번에 한 장면만 진행한다. 장면이 끝날 때마다 다시 확인해서 중간에 생긴 연출도 창보다 먼저 보여 준다.
+function playPendingScene(){
+  const story=nextAffinityScene();
+  if(story?.cue){showAffinityNotice(story);return true;}
+  if(state.openingCue||activeDebut(state)||scheduleFacilityDebut(state)){
+    const celebrate=state.bamiCue===BAMI_CUES[0].id&&state.buildNotices.includes('inn:2');
+    if(tab!=='inn')setTab('inn');
+    beginOpening(celebrate);
+    if(celebrate)playInnCompletion();
+    return true;
+  }
+  if(story){showAffinityNotice(story);return true;}
+  if(state.dodoringEvolutionCue&&state.dodoringEvolutionCue!=='evolved'){
+    beginOpening(false,null,true);
+    return true;
+  }
+  if(state.newGuestNotice&&playNewGuestArrival())return true;
+  // 배경에서 오가는 보통 손님은 기다리지 않는다.
+  return guestWalks.some(w=>w.gift||w.greeting||w.stay.id==='companion-'+w.characterId||
+    (w.entering?state.affinityNotices.some(n=>n.guestId===w.characterId&&state.seen[w.stay.name]>n.afterVisit)
+      :w.characterId==='dodoring'&&state.dodoringLetter==='unread'));
+}
+function presentGameEvents(){
   if(openingGuest||sessionParked||document.hidden||guideTarget)return;
   const layer=$('#layer');
   if(needsInnkeeper(state,returningToSave)){
     if(layer.hidden)showInnkeeperSign();
     return;
   }
-  if(releaseNoticePending){
-    if(layer.hidden){
-      openSystemDialog('게임이 v'+GAME_VERSION+' 버전으로 <span>업데이트 되었습니다!</span>',
-        '<p id="release-notice-copy">자세한 내용은 업데이트 뉴스를 확인해주세요</p>',
-        '<button type="button" class="register-button primary" data-act="close">확인</button>');
-      layer.querySelector('.sheet').setAttribute('aria-describedby','release-notice-copy');
-    }
-    return;
-  }
-  const interrupted=state.affinityNotices.find(n=>n.cue);
-  if(layer.hidden&&interrupted&&!guestbookGuideDue()){showAffinityNotice(interrupted);return;}
-  if(state.buildNotices.length){
-    // Building panels can yield immediately. The player's open stories and guides keep their place.
+  // 공사 현황과 정산은 완공 시 자리를 내준다. 이미 읽는 이야기나 진행 중인 게임은 끊지 않는다.
+  if(!layer.hidden){
     const restaurantHome=layer.querySelector('#restaurant-title')&&kitchen.view==='menu'&&!kitchen.dialog;
-    if(layer.hidden||restaurantHome||layer.querySelector('#inn-panel-title,#board-build-title,#spring-panel-title,#restaurant-build-title,.away-stats')){
-      showBuildCompletion(state.buildNotices[0]);
-    }
+    if(!state.buildNotices.length||!(restaurantHome||layer.querySelector('#inn-panel-title,#board-build-title,#spring-panel-title,#restaurant-build-title,.away-stats')))return;
+    closeModal();
+    if(!layer.hidden)return;
+  }
+  if(playPendingScene())return;
+  if(releaseNoticePending){
+    openSystemDialog('게임이 v'+GAME_VERSION+' 버전으로 <span>업데이트 되었습니다!</span>',
+      '<p id="release-notice-copy">자세한 내용은 업데이트 뉴스를 확인해주세요</p>',
+      '<button type="button" class="register-button primary" data-act="close">확인</button>');
+    layer.querySelector('.sheet').setAttribute('aria-describedby','release-notice-copy');
     return;
   }
-  if(!layer.hidden)return;
+  if(state.dodoringEvolutionCue==='evolved'){showEvolutionResult();return;}
+  if(state.buildNotices.length){showBuildCompletion(state.buildNotices[0]);return;}
   /* DEV_ONLY_START */
-  if(state.welcomeGiftPending)showWelcomeGift();
-  else
+  if(state.welcomeGiftPending){showWelcomeGift();return;}
   /* DEV_ONLY_END */
-  if(guestbookGuideDue()&&!state.openingCue)showGuestbookGuide();
+  if(state.newGuestNotice)showNewGuestNotice();
+  else if(guestbookGuideDue())showGuestbookGuide();
   else if(Object.hasOwn(LESSON_GUIDES.merchantGuide.pages,state.guestWorld.merchantGuide))drawLessonGuide('merchantGuide');
-  else if(state.newGuestNotice)showNewGuestNotice();
-  else if(state.openingCue||activeDebut(state))beginOpening(celebrateInn);
-  else if(state.dodoringEvolutionCue){
-    const notice=nextAffinityNotice(state);
-    if(notice)showAffinityNotice(notice);
-    else beginOpening(false,null,true);
-  }
   else if(state.upgradeGuide)resumeUpgradeGuide();
   else if(state.recipeGiftFrom){
     const giver=GUESTS.find(g=>g.id===state.recipeGiftFrom);
@@ -11888,10 +11948,8 @@ function presentGameEvents(celebrateInn=false){
       +'<p>가방에서 책을 펼치면 슬라임 푸딩 만드는 법을 배워요.</p><p>세계지도에 애니모을이 표시됐어요.</p>');
   }
   else if(state.dodoringLetter==='unread')showDodoringLetter();
-  else if(scheduleFacilityDebut(state))beginOpening();
   else if(state.awayReceipt)awayModal(state.awayReceipt);
   else showPendingGuide();
-  if(celebrateInn)playInnCompletion();
 }
 
 /* ---- render / tick ---- */
@@ -11971,7 +12029,7 @@ function updateDyn(){
   if(W){
     updateWorldGuests();
     updateBuildSign(W.sign,state.buildEnd,innBuildDuration(state.inn));
-    if(state.inn===1&&state.buildEnd)prepareCompletionArt();
+    if((state.inn===1&&state.buildEnd)||state.buildNotices.includes('inn:2'))prepareCompletionArt();
     updateSites();
   }
   syncMerchantWorld();
@@ -12260,10 +12318,9 @@ function drawGuestWalks(now){
   }
   if(guestWalks.length<previousCount){
     updateDyn();
-    if(state.newGuestNotice)presentGameEvents();
-    if(state.affinityNotices.length||state.guestWorld.itemGuide==='bag')showPendingGuide();
+    presentGameEvents();
   }
-  if(guestWalks.length)guestWalkFrame=requestAnimationFrame(drawGuestWalks);
+  if(guestWalks.length&&!guestWalkFrame&&!openingGuest)guestWalkFrame=requestAnimationFrame(drawGuestWalks);
 }
 let lastTick=Date.now(),ticks=0;
 function tick(fromBackground=false){
@@ -12283,7 +12340,7 @@ function tick(fromBackground=false){
   const changes=advance(dt,away,walks,now);
   if(walks?.length)playGuestWalks(walks);
   if(away)settleAwayTime(changes,dt);
-  if(state.awayReceipt!==receipt&&$('#layer .away-stats')&&!state.buildNotices.length)awayModal(state.awayReceipt);
+  if(state.awayReceipt!==receipt&&$('#layer .away-stats'))closeModal();
   if(state.cookingEnd!==cookingBefore||state.buildNotices.length!==noticeCount||state.awayReceipt!==receipt||activeDebut(state)!==debutBefore||
     walks?.length||state.discovered.length>known||state.guestWorld.waiting.length!==queued||changes.visits||changes.guests||changes.adv||
     tripFinishes||guideBefore!==state.guestWorld.preferenceGuide||++ticks%10===0){
@@ -12926,7 +12983,7 @@ function setOpeningCue(index){
   else if(openingAffinity)openingAffinity.cue=cue.id;
   else state[openingGuest==='dodoring'?'openingCue':openingGuest+'Cue']=cue.id;
   save(lastTick);
-  if(cue.id==='evolved'){showEvolutionResult();return;}
+  if(cue.id==='evolved'){endOpening();return;}
   if(atOpeningCard()){showOpeningCard(cue.register);return;}
   el.hidden=false;
   const waiting=cue.id==='scenery';
@@ -12969,7 +13026,6 @@ function showEvolutionResult(){
   const guest=GUESTS.find(g=>g.id==='dodoring');
   const forms=[1,2].map(stage=>'<div>'+bookPortrait(guest,guest.name+' '+stage+'성',stage)
     +'<span aria-hidden="true">'+ratingIcons('evolution-star',stage,MAX_EVOLUTION)+'</span></div>');
-  $('#opening').hidden=true;
   openGuestNotice('도도링 2성 진화','<div class="evolution-result">'+forms.join('<b aria-hidden="true">→</b>')+'</div>');
   $('#layer').classList.add('evolution-result-open');
 }
@@ -13012,8 +13068,11 @@ function endOpening(){
   let companion;
   tick();
   if(openingEvolution){
-    finishDodoringEvolution();
-    resumeAwayBacklog();
+    // 마지막 장면은 결과 창을 확인할 때까지 저장한다. 건너뛴 경우는 즉시 반영한다.
+    if(state.dodoringEvolutionCue!=='evolved'){
+      finishDodoringEvolution();
+      resumeAwayBacklog();
+    }
   }else if(affinity){
     companion=completeAffinityEvent(GUESTS.find(g=>g.id===affinity.guestId),affinity.hearts);
     if(affinity.eventOnly)resumeAwayBacklog();
@@ -13035,9 +13094,8 @@ function endOpening(){
   $('#world').inert=false;$('#app').inert=false;
   setTab('inn');placeCamera(false);updateSkyClock();
   $('#tabs [aria-current="page"]').focus({preventScroll:true});
-  if(affinity&&!affinity.eventOnly)showAffinityNotice(affinity);
-  else presentGameEvents();
   playGuestWalks(companion?[companionWalk(companion,false)]:[]);
+  presentGameEvents();
 }
 function openingInput(e){
   if(!openingGuest||atOpeningCard()||e.target===openingSkip||!skipConfirm.hidden)return;
@@ -13090,6 +13148,7 @@ async function start(){
       }
       resumeAwayBacklog();
     }
+    if(state.buildNotices.includes('inn:2'))prepareCompletionArt();
     await prepareFiles(store,sceneAssets(),'손님 맞을 준비 중',75,97,alive);
     if(!alive())return;
     reportLoading('여관 문 여는 중',98);

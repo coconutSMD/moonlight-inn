@@ -11,7 +11,7 @@ from threading import Thread
 from PIL import Image
 from playwright.sync_api import expect, sync_playwright
 
-from ui_fixtures import advance_until_visible, open_fixture_storage
+from ui_fixtures import advance_until_visible, clear_fixture_database, open_fixture_storage
 
 
 class QuietServer(SimpleHTTPRequestHandler):
@@ -647,6 +647,11 @@ def check_puru_debut(browser, url):
     actor = scene.locator(".opening-actor")
     notice = page.get_by_role("dialog")
     page.clock.run_for(2000)
+    expect(page.get_by_role("region", name="바미와의 첫 만남")).to_be_visible()
+    expect(notice).to_have_count(0)
+    expect(scene).to_be_hidden()
+    page.get_by_role("button", name="장면 건너뛰기", exact=True).tap()
+    page.get_by_role("alertdialog", name="장면을 건너뛸까요?").get_by_role("button", name="건너뛰기", exact=True).tap()
     expect(notice).to_have_accessible_name("여관 2레벨 업그레이드 완료!")
     expect(notice).to_contain_text("5골드 → 6골드")
     expect(notice).to_contain_text("마을 게시판 건설 해금")
@@ -655,10 +660,6 @@ def check_puru_debut(browser, url):
     expect(notice).to_contain_text("애플북")
     expect(page.get_by_role("region", name="바미와의 첫 만남")).to_be_hidden()
     notice.get_by_role("button", name="확인").tap()
-    expect(page.get_by_role("region", name="바미와의 첫 만남")).to_be_visible()
-    expect(scene).to_be_hidden()
-    page.get_by_role("button", name="장면 건너뛰기", exact=True).tap()
-    page.get_by_role("alertdialog", name="장면을 건너뛸까요?").get_by_role("button", name="건너뛰기", exact=True).tap()
     page.clock.run_for(6000)
     expect(notice.get_by_role("heading", name="바미", exact=True)).to_be_visible()
     notice.get_by_role("button", name="확인").tap()
@@ -1310,6 +1311,7 @@ def check_dodoring_evolution(browser, url):
             }));
         }""", purpose)
         page.goto(url + "dev/?t=15:00")
+        page.locator("#loading.done").wait_for(state="attached")
         page.clock.run_for(1450)
         scene = page.get_by_role("region", name="도도링 2성 진화")
         expect(scene.locator(".guest-sprite")).to_have_attribute("data-sheet", asset_url("img/guests/dodoring/side-left.webp"))
@@ -1378,12 +1380,13 @@ def check_spring_upgrade(browser, url, captures=None):
     page.clock.pause_at(now + timedelta(seconds=1))
     game_url = url + "dev/"
     open_fixture_storage(page, game_url)
-    key = ("dev:" if "/moonlight-inn/" in url else "") + "moonlight-inn-v1"
+    key = "dev:moonlight-inn-v1"
     pool = page.locator(".hot-spring")
     panel = page.get_by_role("dialog")
 
     def open_pool(inn, gold):
         page.goto(game_url + "manifest.webmanifest")
+        clear_fixture_database(page, game_url)
         page.evaluate("""([key, inn, gold]) => {
             const ids=['dodoring','bami','haeba','puru','dor','namuna','jinuk'], m=60000;
             if(inn>=4)ids.push('bosong','yeoul','beoseo','danhong');
@@ -1411,10 +1414,10 @@ def check_spring_upgrade(browser, url, captures=None):
         }"""), (w,h)
         if captures and w in (1000,390):
             page.screenshot(path=captures / f"moryang-spring-locked-{w}.png")
+    page.set_viewport_size({"width":1000,"height":750})
     lock.tap()
     expect(lock).to_be_visible()
     expect(page.locator("#r-gold")).to_have_text("1,000")
-    page.set_viewport_size({"width":1000,"height":750})
 
     upgrade = panel.get_by_role("button", name=re.compile("2레벨 업그레이드"))
     materials = panel.locator(".materials-table tbody")
@@ -1453,11 +1456,18 @@ def check_spring_upgrade(browser, url, captures=None):
     expect(panel.locator("#spring-panel-time")).to_have_text("1분")
     expect(panel.locator("#spring-occupancy")).to_contain_text("1 / 1")
     page.clock.fast_forward(60000)
+    scene = page.get_by_role("region", name="솔팡우와의 첫 만남")
+    expect(scene).to_be_visible()
+    expect(panel).to_have_count(0)
+    scene.get_by_role("button", name="장면 건너뛰기").tap()
+    page.get_by_role("alertdialog").get_by_role("button", name="건너뛰기", exact=True).tap()
     expect(panel).to_have_accessible_name("온천 2레벨 업그레이드 완료!")
     expect(panel.locator(".completion-stats dd")).to_have_text("1명 → 2명")
     expect(panel.locator(".completion-art")).to_have_attribute("src", asset_url("img/hot-spring/stone-steps.webp"))
     if captures:
         page.screenshot(path=captures / "moryang-spring2-complete.png")
+    panel.get_by_role("button", name="확인").tap()
+    expect(panel.get_by_role("heading", name="솔팡우", exact=True)).to_be_visible()
     panel.get_by_role("button", name="확인").tap()
     page.clock.run_for(14000)
     bath = pool.locator(".spring-basin")
@@ -1479,6 +1489,7 @@ def check_spring_upgrade(browser, url, captures=None):
                 && b.every(g=>g.left>=r.left && g.right<=r.right && Math.abs(g.top+g.height*172/256-r.top-r.height*.6)<1)
                 && document.body.scrollWidth<=innerWidth;
         }"""), (w,h)
+    page.set_viewport_size({"width":1000,"height":750})
     page.reload()
     pool.tap()
     expect(panel.locator("#spring-occupancy")).to_contain_text("2 / 2")

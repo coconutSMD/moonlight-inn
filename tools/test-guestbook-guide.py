@@ -52,6 +52,15 @@ def play(browser, url, width, height, level, captures):
     if level == 1:
         expect(page.locator(".guestbook-lesson")).to_have_count(0)
         page.clock.run_for(1000)
+        bami = page.get_by_role("region", name="바미와의 첫 만남")
+        expect(bami).to_be_visible()
+        expect(page.get_by_role("dialog")).to_have_count(0)
+        assert page.evaluate("k=>JSON.parse(localStorage.getItem(k)).costume.owned", key) == ['costume-010']
+        page.reload()
+        expect(bami).to_be_visible()
+        expect(page.get_by_role("dialog")).to_have_count(0)
+        bami.get_by_role("button", name="장면 건너뛰기").tap()
+        page.get_by_role("alertdialog").get_by_role("button", name="건너뛰기", exact=True).tap()
         complete = page.get_by_role("dialog", name="여관 2레벨 업그레이드 완료!")
         expect(complete).not_to_contain_text("애플북")
         complete.get_by_role("button", name="확인").tap()
@@ -61,8 +70,23 @@ def play(browser, url, width, height, level, captures):
         assert page.evaluate("k=>JSON.parse(localStorage.getItem(k)).costume.owned", key) == ['costume-010']
         page.reload()
         expect(welcome).to_be_visible()
-        welcome.get_by_role("button", name="확인").tap()
+        confirm = welcome.get_by_role("button", name="확인")
+        page.evaluate("document.fonts.ready")
+        assert confirm.evaluate("""button=>{
+            const range=document.createRange();
+            range.selectNodeContents(button);
+            const text=range.getBoundingClientRect(), box=button.getBoundingClientRect();
+            const style=getComputedStyle(button);
+            return box.height>=44 && box.width<154 && style.backgroundSize==='contain'
+                && Math.abs(text.left+text.width/2-box.left-box.width/2)<=1
+                && Math.abs(text.top+text.height/2-box.top-box.height/2)<=1
+                && text.width<box.width && text.height<box.width*100/384;
+        }""")
+        confirm.tap()
         assert not page.evaluate("k=>JSON.parse(localStorage.getItem(k)).welcomeGiftPending", key)
+        guest = page.get_by_role("dialog", name="새로운 손님이 등장했어요!")
+        expect(guest.get_by_role("heading", name="바미", exact=True)).to_be_visible()
+        guest.get_by_role("button", name="확인").tap()
     assert page.evaluate("k=>JSON.parse(localStorage.getItem(k)).costume.owned", key) == ['costume-010']
     intro = page.get_by_role("dialog", name="여관 주인 안내")
     lesson = page.locator(".guestbook-lesson")
@@ -203,7 +227,9 @@ def play(browser, url, width, height, level, captures):
     expect(spot).to_be_hidden()
     expect(page.locator(".guestbook-lesson")).to_have_count(0)
     if level == 1:
-        expect(page.get_by_role("region", name="바미와의 첫 만남")).to_be_visible()
+        expect(bami).to_be_hidden()
+        expect(page.get_by_role("dialog")).to_have_count(0)
+        assert page.evaluate("k=>JSON.parse(localStorage.getItem(k)).seen['바미']", key) == 1
     else:
         page.locator('#tabs [data-tab="guide"]').tap()
         page.get_by_role("button", name="손님", exact=True).tap()

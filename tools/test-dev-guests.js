@@ -1277,14 +1277,13 @@ console.log('여관 2레벨 웰컴 이벤트, 뽑기 제외, 상·하의와 장�
   assert.equal(game.scheduleFacilityDebut(s),false);
   game.advance(1,true);
   assert.deepEqual(s.buildNotices,['spring:2']);
+  s.gangdamCue='walk-in';
   assert.equal(game.scheduleFacilityDebut(s),false);
-  s.buildNotices.shift();
-  s.guestWorld.merchantGuide='stock';
-  assert.equal(game.scheduleFacilityDebut(s),false);
-  s.guestWorld.merchantGuide='read';s.newGuestNotice='dor';
-  assert.equal(game.scheduleFacilityDebut(s),false);
-  s.newGuestNotice='';
+  game.finishGuestDebut('gangdam');
+  assert.equal(s.guestWorld.merchantGuide,'visits');
+  s.newGuestNotice='dor';
   s=game.load(JSON.stringify(s));
+  assert.equal(s.newGuestNotice,'dor');
   assert.equal(game.spawnGuest(),false);
   assert.ok(game.scheduleFacilityDebut(s));
   assert.equal(s.solpanguCue,'walk-to-spring');
@@ -1298,6 +1297,13 @@ console.log('여관 2레벨 웰컴 이벤트, 뽑기 제외, 상·하의와 장�
   }
   game.finishGuestDebut(solpangu.id);
   game.finishGuestDebut(solpangu.id);
+  s=game.load(JSON.stringify(s));
+  assert.deepEqual(s.buildNotices,['spring:2']);
+  assert.equal(s.guestWorld.merchantGuide,'visits');
+  assert.deepEqual([s.newGuestNotice,s.guestNoticeQueue],['dor',['solpangu']]);
+  s.buildNotices.shift();
+  s.guestWorld.merchantGuide='read';
+  game.acknowledgeGuestNotice();
   assert.deepEqual([s.seen.솔팡우,s.newGuestNotice,s.recipeGiftFrom],[1,'solpangu','']);
   assert.equal(s.guestJournals.solpangu.trip,null);
   assert.deepEqual(s.guests.map(g=>[g.characterId,g.roomRate]),[['solpangu',8]]);
