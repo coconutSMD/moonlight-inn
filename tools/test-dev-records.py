@@ -238,13 +238,41 @@ def check_costume(browser, url):
     expect(page.locator('.costume-rates tbody tr')).to_have_count(1)
     expect(page.locator('.costume-rates tbody tr > *')).to_have_text(['일반', '100%', '1개'])
     click('close')
-    tee = page.locator('[data-act="costume-preview"][data-id="costume-001"]')
-    icon = tee.locator('.costume-icon').get_attribute('src')
+    icon = page.locator('.shop2-pool-slot .costume-icon').get_attribute('src')
     assert '001-white-tee/icon.webp' in icon
-    before = wardrobe()
-    assert before == dict(tickets=5, pieces=5, owned=[], equipped={})
-    tee.click()
+    expect(page.locator('[data-act="costume-preview"]')).to_have_count(0)
+    assert wardrobe() == dict(tickets=5, pieces=5, owned=[], equipped={})
+    click('wardrobe')
+    panel = page.locator('.wardrobe')
+    expect(panel.locator('.wardrobe-slot')).to_have_count(0)
+    expect(panel.locator('.wardrobe-list h3')).to_have_text('내 의상 (0)')
+    expect(panel).not_to_contain_text('흰 티')
+    expect(panel).not_to_contain_text('전체 보기')
+    expect(panel.locator('.wardrobe-grid')).to_contain_text('아직 보유한 의상이 없어요.')
+    expect(panel.locator('[data-act="wardrobe-apply"]')).to_be_disabled()
+    expect(panel.locator('[data-act="wardrobe-clear"]')).to_be_disabled()
+    actions = panel.locator('.wardrobe-preview .costume-actions button')
+    expect(actions).to_have_text(['기본 모습', '적용'])
+    assert actions.evaluate_all("""buttons=>{
+        const [a,b]=buttons.map(el=>el.getBoundingClientRect());
+        const preview=buttons[0].closest('.wardrobe-preview');
+        const portrait=preview.querySelector('.keeper-figure').getBoundingClientRect();
+        return a.top>=portrait.bottom && a.right<=b.left && b.right<=preview.getBoundingClientRect().right+1 &&
+            a.top===b.top && Math.abs(a.width-b.width)<1 && a.height===b.height && a.height>=44 &&
+            buttons.every(el=>getComputedStyle(el).backgroundImage.includes('/costumes/frame.webp'));
+    }""")
+    click('close')
+    # The first tee goes into the closet and five duplicates earn a piece each.
+    page.locator('[data-act="costume-draw"][data-i="5"]').click()
+    expect(page.locator('.costume-prizes li strong')).to_have_text(['흰 티']*6)
+    expect(page.locator('.costume-prizes .is-duplicate')).to_have_count(5)
+    assert wardrobe() == dict(tickets=0, pieces=10, owned=['costume-001'], equipped={})
+    click('wardrobe')
     expect(page.locator('.wardrobe-slot')).to_have_count(1)
+    expect(page.locator('.wardrobe-slot .costume-icon')).to_have_attribute('src', icon)
+    expect(panel.locator('.wardrobe-list h3')).to_have_text('내 의상 (1)')
+    before = wardrobe()
+    click('wardrobe-pick')
     expect(page.locator('.wardrobe-label')).to_contain_text('001 · 흰 티')
     expect(page.locator('.wardrobe-label')).to_contain_text('일반 · 상의')
     preview = page.locator('.wardrobe-preview img')
@@ -276,18 +304,7 @@ def check_costume(browser, url):
     expect(preview).to_have_attribute('src', first)
     expect(page.locator('.wardrobe-facing output')).to_have_text('앞오른쪽')
     assert wardrobe() == before
-    expect(page.locator('[data-act="wardrobe-apply"]')).to_be_disabled()
-    click('close')
-    # The first tee goes into the closet and five duplicates earn a piece each.
-    page.locator('[data-act="costume-draw"][data-i="5"]').click()
-    expect(page.locator('.costume-prizes li strong')).to_have_text(['흰 티']*6)
-    expect(page.locator('.costume-prizes .is-duplicate')).to_have_count(5)
-    assert wardrobe() == dict(tickets=0, pieces=10, owned=['costume-001'], equipped={})
-    click('wardrobe')
-    expect(page.locator('.wardrobe-slot')).to_have_count(1)
-    expect(page.locator('.wardrobe-slot .costume-icon')).to_have_attribute('src', icon)
-    click('wardrobe-pick')
-    assert wardrobe()['equipped'] == {}
+    expect(panel.locator('[data-act="wardrobe-apply"]')).to_be_enabled()
     click('wardrobe-apply')
     expect(page.locator('[data-act="costume-draw"]').first).to_be_disabled()
     page.locator('[data-act="shop-tab"][data-id="piece"]').click()
