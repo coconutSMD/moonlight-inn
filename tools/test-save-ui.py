@@ -87,9 +87,9 @@ def check_release_notice(browser, game_url, save_key, captures=None):
         if captures and w in (1000, 390):
             page.screenshot(path=captures / f"moryang-update-notice-{w}.png")
     page.set_viewport_size({"width": 1000, "height": 750})  # Leave the rotate-device overlay before tapping.
-    page.keyboard.press("Tab")
-    expect(confirm).to_be_focused()
-    expect(confirm).to_have_css("outline-style", "solid")
+    for key in ("Enter", "Space", "Escape"):
+        confirm.press(key)
+        expect(dialog).to_be_visible()
     confirm.tap()
     page.get_by_role("dialog", name="마을 게시판 건설 완료!").get_by_role("button", name="확인").tap()
     expect(page.locator("#r-gold")).to_have_text("416")
@@ -191,19 +191,16 @@ def check(browser, public, *, locks=True):
     cancel = modal.get_by_role("button", name="닫기")
     confirm = modal.get_by_role("button", name="네, 새로 시작해요")
     expect(cancel).to_be_focused()
-    for _ in range(2):
-        page.keyboard.press("Tab")
-        expect(confirm).to_be_focused()
-        page.keyboard.press("Shift+Tab")
-        expect(cancel).to_be_focused()
-    cancel.press("Enter")
+    for key in ("Enter", "Space", "Escape"):
+        confirm.press(key)
+        expect(modal).to_be_visible()
+    cancel.click()
     expect(modal).to_have_count(0)
     expect(reset).to_be_focused()
     expect(settings.get_by_label("불러올 코드")).to_have_value("작성 중인 코드")
-    reset.click()
     page.keyboard.press("Escape")
-    expect(reset).to_be_focused()
-    page.keyboard.press("Escape")
+    expect(settings).to_be_visible()
+    settings.get_by_role("button", name="닫기", exact=True).click()
     expect(settings).to_have_count(0)
     expect(settings_button).to_be_focused()
     expect(page.locator("[data-tab=inn]")).to_have_attribute("aria-current", "page")
@@ -241,7 +238,7 @@ def check_affinity_notice(browser, public):
     expect(notice.get_by_role("heading", name="바미")).to_be_visible()
     page.reload()
     expect(notice.get_by_role("img", name="친밀도 3 / 5")).to_be_visible()
-    notice.get_by_role("button", name="확인").press("Enter")
+    notice.get_by_role("button", name="확인").click()
     assert page.evaluate("k=>JSON.parse(localStorage.getItem(k)).affinityNotices", DEV_KEY) == [
         {"guestId": "dodoring", "hearts": 2, "afterVisit": 30}]
     page.reload()
@@ -339,7 +336,10 @@ def check_affinity_return(browser, public, *, authored=False, article=False, cap
         page.reload()
         expect(scene).to_be_visible()
         assert saved()["affinity"][guest_id] == 1
-        scene.get_by_role("button", name="다음").press("Enter")
+        for key in ("Enter", "Space", "ArrowRight"):
+            scene.get_by_role("button", name="다음").press(key)
+            expect(scene).to_be_visible()
+        scene.get_by_role("button", name="다음").click()
     expect(notice.get_by_text("31번째 방문")).to_be_visible()
     expect(notice.get_by_role("img", name="친밀도 2 / 5")).to_be_visible()
     expect(notice.get_by_text("이제 모험에서 얻은 전리품을 가끔 나눠 줘요.")).to_be_visible()
@@ -355,9 +355,8 @@ def check_affinity_return(browser, public, *, authored=False, article=False, cap
     expect(confirm).to_be_focused()
     if not authored:
         expect(confirm).to_have_css("outline-style", "none")
-        page.keyboard.press("Tab")
-        expect(confirm).to_be_focused()
-        expect(confirm).to_have_css("outline-style", "solid")
+        confirm.press("Space")
+        expect(notice).to_be_visible()
         notice.get_by_role("heading", name="친밀도가 올랐어요!").tap()
         expect(confirm).to_have_css("outline-style", "none")
     if capture:
@@ -377,7 +376,7 @@ def check_affinity_return(browser, public, *, authored=False, article=False, cap
     expect(notice.get_by_text("나뭇가지", exact=True)).to_be_visible()
     assert saved()["guestWorld"]["items"] == items
     if authored:
-        confirm.press("Enter")
+        confirm.click()
     else:
         expect(confirm).to_have_css("outline-style", "none")
         confirm.tap()
@@ -416,21 +415,13 @@ def check_inn_focus(browser, public):
     dialog.get_by_role("button", name="확인").click()
     expect(inn).not_to_be_focused()
 
-    inn.click()
-    page.keyboard.press("Escape")
-    expect(inn).to_be_focused()
-    expect(inn).to_have_css("outline-style", "none")
-    expect(inn).to_have_css("filter", "none")
+    for key in ("Enter", "Space"):
+        inn.press(key)
+        expect(dialog).to_have_count(0)
     for dismiss in ("click", "tap"):
-        page.keyboard.press("Tab")
-        page.keyboard.press("Shift+Tab")
-        expect(inn).to_be_focused()
-        expect(inn).not_to_have_css("filter", "none")
-        page.keyboard.press("Enter")
+        inn.click()
         page.keyboard.press("Escape")
-        expect(inn).to_be_focused()
-        expect(inn).not_to_have_css("filter", "none")
-        page.keyboard.press("Enter")
+        expect(dialog).to_be_visible()
         close = dialog.get_by_role("button", name="닫기", exact=True)
         if dismiss == "tap":
             close.tap()
@@ -578,7 +569,7 @@ def check_offline_build_notices(browser, public):
             expect(page.locator("#opening")).to_be_hidden()
             confirm = dialog.get_by_role("button", name="확인")
             expect(confirm).to_be_focused()
-            confirm.press("Enter")
+            confirm.click()
         expect(scene).to_be_visible()
         scene.get_by_role("button", name="장면 건너뛰기", exact=True).click()
         page.get_by_role("alertdialog").get_by_role("button", name="건너뛰기", exact=True).click()
@@ -709,4 +700,4 @@ if __name__ == "__main__":
         check_return_settlements(browser, public)
         browser.close()
         server.shutdown()
-    print("두 창 저장·개발판/공개판 기록 분리·확인창 키보드·친밀도 알림·복귀 정산·백업 경과 시간 검사 통과")
+    print("두 창 저장·개발판/공개판 기록 분리·확인창 클릭·터치·친밀도 알림·복귀 정산·백업 경과 시간 검사 통과")

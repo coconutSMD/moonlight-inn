@@ -195,6 +195,34 @@ def check_world_map(browser, url):
         ctx.close()
 
 
+def check_catalog_covers(page):
+    """All three volumes fit above the menu and open by touch."""
+    shelf = page.get_by_role("navigation", name="도감 선택")
+    covers = shelf.get_by_role("button")
+    expect(covers).to_have_text(["손님", "아이템", "요리"])
+    expect(shelf.locator('[data-id="items"][data-unread]')).to_have_count(1)
+    page.evaluate("document.fonts.ready")
+    assert covers.evaluate_all("""buttons => {
+        const view = document.querySelector('#view').getBoundingClientRect();
+        const mast = document.querySelector('.book-mast').getBoundingClientRect();
+        const boxes = buttons.map(b=>b.getBoundingClientRect());
+        return boxes.every((r,i)=>r.width>=44 && r.height>=44 && r.top>mast.bottom &&
+            r.left>=view.left && r.right<=view.right && r.bottom<=view.bottom &&
+            Math.abs(r.bottom-boxes[0].bottom)<1 && (!i || r.left>boxes[i-1].right));
+    }""")
+    for name in ("아이템", "요리", "손님"):
+        button = shelf.get_by_role("button", name=name, exact=True)
+        for key in ("Enter", "Space", "Control+Space"):
+            button.press(key)
+            expect(shelf).to_be_visible()
+        button.tap()
+        expect(page.locator("#book-title")).to_have_text(name + " 도감")
+        page.keyboard.press("Escape")
+        expect(page.locator("#book-title")).to_have_text(name + " 도감")
+        page.get_by_role("button", name="도감 선택으로 돌아가기").tap()
+        expect(button).to_be_visible()
+
+
 def check_guest_card_order(browser, url):
     """Skipped discoveries reserve blank cells, including after a resize or reload."""
     ctx = browser.new_context(viewport={"width": 1000, "height": 750}, locale="ko-KR",
@@ -209,7 +237,8 @@ def check_guest_card_order(browser, url):
             v:1,season:1,innkeeper:'솔잎',inn:5,boardBuilt:true,hotSpringLevel:2,
             heroes:{},parties:[],guests:[],gold:1000,openingCue:'',dodoringLetter:'read',
             nextGuest:1e12,lastSeen:Date.now(),discovered:ids,
-            guestWorld:{introduced:ids,guestbookGuide:'read',merchantGuide:'read',itemGuide:'read'}
+            guestWorld:{introduced:ids,guestbookGuide:'read',merchantGuide:'read',itemGuide:'read',
+                        items:{twig:1},readCatalog:{items:[]}}
         }));
     }""", [key for key in reversed(slots) if key])
     page.goto(url + "dev/")
@@ -224,8 +253,9 @@ def check_guest_card_order(browser, url):
     for attempt, (width, height) in enumerate([(1280, 800), (1000, 750)]):
         if attempt:
             page.reload()
-        expect(page.locator("#loading")).to_be_hidden()
+        expect(page.locator("#loading")).to_be_hidden(timeout=20000)
         page.locator('#tabs [data-tab="guide"]').tap()
+        check_catalog_covers(page)
         page.locator('[data-act="guide-open"][data-id="guests"]').tap()
         verify_slots()
         page.set_viewport_size({"width": width, "height": height})
@@ -236,7 +266,9 @@ def check_guest_card_order(browser, url):
         }""", arg=width)
         verify_slots()
     gallery.locator('[data-id="haeba"]').tap()
-    expect(page.locator(".book-folio b")).to_have_text("004")
+    for key in ("ArrowRight", "ArrowLeft", "Escape"):
+        page.keyboard.press(key)
+        expect(page.locator(".book-folio b")).to_have_text("004")
     for step, number in [(-1, "002"), (1, "004"), (1, "006")]:
         page.locator(f'.book-flip[data-step="{step}"]').tap()
         expect(page.locator(".book-folio b")).to_have_text(number)
@@ -244,7 +276,7 @@ def check_guest_card_order(browser, url):
     expect(page.locator(".book-folio b")).to_have_text("014")
     expect(page.locator(".book-name h2")).to_have_text("차무새")
     page.locator('[data-act="book-close"]').tap()
-    expect(gallery.locator('[data-id="chamusae"]')).to_be_focused()
+    expect(gallery.locator('[data-id="chamusae"]')).to_be_in_viewport()
     verify_slots()
     ctx.close()
 
@@ -320,7 +352,7 @@ def check(browser, url):
     assert 2 == columns[390] < columns[568] < columns[1000]
     expect(gallery.get_by_role("button", name="도감 선택으로 돌아가기")).to_have_count(0)
     page.get_by_role("button", name="도감 선택으로 돌아가기").tap()
-    expect(guests).to_be_focused()
+    expect(guests).to_be_visible()
     guests.tap()
     bami = cards.last.get_by_role("button", name="바미 상세 도감 열기")
     bami.tap()
@@ -337,7 +369,7 @@ def check(browser, url):
     card_list = page.get_by_role("button", name="명함 목록으로 돌아가기")
     expect(page.get_by_role("button", name="손님 목록", exact=True)).to_have_count(0)
     card_list.tap()
-    expect(bami).to_be_focused()
+    expect(bami).to_be_in_viewport()
     page.get_by_role("button", name="도도링 상세 도감 열기").tap()
     expect(page.locator(".book-name")).to_contain_text("도도링")
     page.evaluate("document.fonts.ready")
@@ -375,7 +407,7 @@ def check(browser, url):
     page.get_by_role("button", name="네이처 마을 책갈피").tap()
     page.get_by_role("button", name="다음 장", exact=True).tap()
     card_list.tap()
-    expect(bami).to_be_focused()
+    expect(bami).to_be_in_viewport()
 
     page.locator('[data-tab=inn]').tap()
     page.locator(".village-board").tap()
@@ -415,7 +447,7 @@ def check(browser, url):
     for release in ["v1.1 · 나무나의 첫 방문과 손님 이용 요금", "v1.0 · 공개판 1.0과 같은 시작점", "v2.18 · 강담의 방문과 손님 친밀도", "v2.17 · 4레벨 여관과 방랑 상인 강담", "v2.16 · 푸루와 도르의 첫 방문",
                     "v2.15 · 정원사 해바와 온천", "v2.12 · 가방과 모험 기록"]:
         expect(paper.get_by_role("heading", name=release, exact=True)).to_have_count(1)
-    paper.press("Control+End")
+    paper.evaluate("el => el.scrollTop = el.scrollHeight")
     page.wait_for_function("""el => el.scrollTop > 0 && el.scrollTop + el.clientHeight >= el.scrollHeight - 2""",
                            arg=paper.element_handle())
     dialog.get_by_role("button", name="닫기", exact=True).tap()
@@ -423,6 +455,8 @@ def check(browser, url):
     expect(news).to_be_focused()
     news.tap()
     page.keyboard.press("Escape")
+    expect(dialog).to_be_visible()
+    dialog.get_by_role("button", name="닫기", exact=True).tap()
     expect(news).to_be_focused()
 
     shop = page.locator('#tabs button').last
@@ -1019,7 +1053,6 @@ def check_first_item(browser, url):
         box = page.locator('#tabs [data-tab="guide"]').bounding_box()
         page.touchscreen.tap(box["x"] + box["width"]/2, box["y"] + box["height"]/2)
         page.keyboard.press("Escape")
-        page.keyboard.press("Shift+Tab")
         expect(bag).to_be_focused()
         expect(page.locator('#tabs [data-tab="inn"]')).to_have_attribute("aria-current", "page")
 
@@ -1049,12 +1082,12 @@ def check_first_item(browser, url):
     expect(bag).to_have_accessible_description("새 소식")
     stack = page.get_by_role("button", name="나뭇가지 1개", exact=True)
     expect(stack).to_have_accessible_description("새 소식")
-    stack.press("Enter")
+    stack.tap()
     detail = page.get_by_role("dialog", name="나뭇가지")
     expect(detail.locator(".bag-detail-grade")).to_have_text("[일반]")
     expect(detail).to_have_accessible_description("여관 입구부터 모험지 곳곳에 떨어져 있는 나뭇가지이다. 어딘가 많이 쓰일 것 같다.")
     expect(detail.get_by_role("button", name="닫기")).to_be_focused()
-    page.keyboard.press("Escape")
+    detail.get_by_role("button", name="닫기").tap()
     expect(stack).to_be_focused()
     stack.tap()
     detail.get_by_role("button", name="닫기").tap()
@@ -1750,6 +1783,15 @@ def check_adventure_frame(browser, url):
             page.locator(".adv-guide-page.on .adv-start").tap()
         tap("adv-guide-done")
         expect(page.locator(".adv-field canvas")).to_be_visible(timeout=15000)
+        if game == "cards":
+            first = page.locator(".cd-control").first
+            expect(first).to_have_attribute("aria-disabled", "false", timeout=15000)
+            for key in ("ArrowRight", "ArrowDown", "Enter", "Space"):
+                first.press(key)
+                expect(first).to_be_focused()
+                expect(first).to_have_attribute("aria-disabled", "false")
+            first.tap()
+            expect(first).to_have_attribute("aria-disabled", "true")
         assert colors()[:2] == ready[:2]
         tap("adv-quit")
         tap("adv-quit-yes")

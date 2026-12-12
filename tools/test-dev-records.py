@@ -66,7 +66,7 @@ def check(browser, url):
         assert page.evaluate("localStorage.getItem('moonlight-inn-v1')") == 'public sentinel'
 
     def click(action):
-        page.locator(f'[data-act="{action}"]:visible').first.click()
+        page.locator(f'button[data-act="{action}"]:visible').first.click()
 
     open_game(1234)
     click('settings')
@@ -202,7 +202,7 @@ def check(browser, url):
     # A developer can try the complete wardrobe before the shop opens.
     click('keeper')
     expect(page.locator('.keeper-closet')).to_have_count(0)
-    page.keyboard.press('Escape')
+    click('close')
     click('settings')
     expect(page.locator('.dev-controls')).not_to_contain_text('도도링 진화 장면')
     grant = page.get_by_role('button', name='코스튬 모두 받기')
@@ -216,7 +216,7 @@ def check(browser, url):
     assert awarded['costume'] == dict(owned=['costume-001','costume-002','costume-003','costume-004'],
                                       equipped={}, tickets=0, pieces=0)
     assert awarded['inn'] == 2 and awarded['gold'] == 12310
-    page.keyboard.press('Escape')
+    click('close')
     click('keeper')
     click('wardrobe')
     page.locator('[data-act="wardrobe-category"][data-id="bottom"]').click()
@@ -493,7 +493,7 @@ def check_costume(browser, url):
     legacy['save']['costume']['equipped']['hat'] = 'demo-crown'
     legacy['save']['costume']['tickets'] = 2
     code = b64encode(json.dumps(legacy).encode()).decode()
-    page.keyboard.press('Escape')
+    click('close')
     click('keeper')
     closet = page.locator('[data-keeper-info]').get_by_role('button', name='코스튬', exact=True)
     expect(closet).to_be_visible()
@@ -510,7 +510,7 @@ def check_costume(browser, url):
     click('wardrobe-pick')
     check_tee(True, False, shorts=True)
     expect(preview).not_to_have_attribute('src', together)
-    back.press('Enter')
+    back.tap()
     expect(closet).to_be_focused()
     assert wardrobe() == equipped
     closet.tap()
