@@ -13,9 +13,9 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
 <!-- The first screen uses these three fonts; start them with the page instead of after the styles. -->
-<link rel="preload" href="fonts/Paperlogy-4Regular.woff2?h=60f5e5ac" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="fonts/Paperlogy-5Medium.woff2?h=a3af9045" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="fonts/heading.woff2?h=ed2065a0" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/Paperlogy-4Regular.woff2?h=d667dbde" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/Paperlogy-5Medium.woff2?h=e458cb24" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/heading.woff2?h=0a3c829f" as="font" type="font/woff2" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Jua&display=swap" rel="stylesheet">
@@ -114,11 +114,11 @@ textarea{
 #world .grass{background-position:0 0}
 #world .grass.gust{animation:gust 2.4s steps(24,jump-none) 1}
 @keyframes gust{from{background-position-y:0}to{background-position-y:var(--gend)}}
-@font-face{font-family:SignHeading;src:url(fonts/heading.woff2?h=ed2065a0) format('woff2');font-display:swap}
-@font-face{font-family:SignCountdown;src:url(fonts/countdown.woff2?h=8cd981e1) format('woff2');font-display:swap}
-@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-3Light.woff2?h=23686f7c) format('woff2');font-weight:300;font-display:swap}
-@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-4Regular.woff2?h=60f5e5ac) format('woff2');font-weight:400;font-display:swap}
-@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-5Medium.woff2?h=a3af9045) format('woff2');font-weight:500;font-display:swap}
+@font-face{font-family:SignHeading;src:url(fonts/heading.woff2?h=0a3c829f) format('woff2');font-display:swap}
+@font-face{font-family:SignCountdown;src:url(fonts/countdown.woff2?h=348c17c9) format('woff2');font-display:swap}
+@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-3Light.woff2?h=cf670944) format('woff2');font-weight:300;font-display:swap}
+@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-4Regular.woff2?h=d667dbde) format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-5Medium.woff2?h=e458cb24) format('woff2');font-weight:500;font-display:swap}
 .build-sign{
   position:absolute;left:618px;top:607px;transform:translate(-50%,-100%);width:9.5em;aspect-ratio:264/167;
   background:url(img/build-sign.webp?h=6266943f) center/contain no-repeat;image-rendering:pixelated;pointer-events:none;
@@ -2762,11 +2762,11 @@ body.in-guest-debut .board-site::before,body.in-guest-debut .board-site::after{a
 .mk .dialog-head {display:flex;justify-content:space-between;align-items:center;gap:8px;border-bottom:2px solid #9c7b54;padding-bottom:11px;margin-bottom:19px;font-size:16px;color:#5b432e}
 .mk .dialog-head span {font-size:12px}
 .mk .dish-details {display:grid;grid-template-columns:minmax(160px,36%) minmax(0,1fr);gap:22px;align-items:center}
-.mk .dish-photo {background:radial-gradient(ellipse at center,#fff2cd,#e5c89a);height:201px;display:grid;place-items:center;outline:1px dashed #b2976b;outline-offset:-7px;border:1px solid #c1a270}
-.mk .dish-photo img {width:100%;height:200px;object-fit:contain;transform:scale(1.16)}
+.mk .dish-photo {background:radial-gradient(ellipse at center,#fff2cd,#e5c89a);height:201px;padding:9px;outline:1px dashed #b2976b;outline-offset:-7px;border:1px solid #c1a270}
+.mk .dish-photo img {display:block;width:100%;height:100%;object-fit:contain}
 .mk .detail-meta {display:grid;gap:7px}
 .mk .detail-meta h2 {font-size:clamp(23px,3.1vw,38px);font-weight:600;line-height:1.12}
-.mk .description {font-size:14px;color:#654e37;margin-top:3px!important}
+.mk .description {font-size:14px;color:#654e37;margin-top:3px!important;word-break:keep-all}
 .mk .facts {display:flex;flex-wrap:wrap;margin:5px 0 0;gap:10px 16px;border-top:1px solid #c6ae85;padding-top:10px}
 .mk .facts div {border-right:1px solid #ceb693;padding-right:14px}
 .mk .facts div:last-child {border-right:0}
@@ -2836,7 +2836,7 @@ body.in-guest-debut .board-site::before,body.in-guest-debut .board-site::after{a
   .mk .veil {position:fixed;inset:0;padding:10px;overscroll-behavior:contain}
   .mk .dialog {padding:19px 14px}
   .mk .dish-details {gap:12px;grid-template-columns:35% minmax(0,1fr)}
-  .mk .dish-photo,.mk .dish-photo img {height:123px}
+  .mk .dish-photo {height:123px}
   .mk .facts {gap:4px 7px}
   .mk .facts div {padding-right:6px}
   .mk dd {font-size:14px}
@@ -2858,7 +2858,7 @@ body.in-guest-debut .board-site::before,body.in-guest-debut .board-site::after{a
 #layer .sheet:has(.mk){width:100%;height:100%;max-width:1600px;max-height:none;background:none;padding:0;border:0;border-radius:0;box-shadow:none;overflow:hidden}
 .mk,.mk .shell{width:100%;height:100%;min-width:0;min-height:0}
 .mk{font-family:Paperlogy,sans-serif;text-align:left}
-.mk .shell{grid-template-rows:clamp(60px,11dvh,96px) minmax(0,1fr)}
+.mk .shell{container:kitchen / size;grid-template-rows:clamp(60px,11dvh,96px) minmax(0,1fr)}
 .mk h2{color:inherit}
 .mk .top{justify-content:flex-start}
 .mk h1,.mk h2,.mk h3,.mk .recipe strong{font-family:SignHeading,Paperlogy,sans-serif;font-weight:400}
@@ -2903,7 +2903,7 @@ body.in-guest-debut .board-site::before,body.in-guest-debut .board-site::after{a
 .mk .cooking-result .enhance-stage{position:relative;width:min(100%,calc(40dvh * 1.673));overflow:hidden;background:#20130e;border:1px solid #9b6a43}
 .mk .cooking-result .enhance-stage::after{content:"";position:absolute;inset:0;box-shadow:inset 0 0 0 3px #21140e;pointer-events:none}
 .mk .cooking-result .enhance-stage.lose{border-color:#616076}
-.mk .cooking-result .enhance-canvas{display:block;width:100%;height:auto;aspect-ratio:512 / 306;image-rendering:pixelated}
+.mk .cooking-result .enhance-canvas{display:block;width:100%;height:100%;aspect-ratio:512 / 306;object-fit:contain;image-rendering:pixelated}
 .mk .cooking-result .enhance-qty{position:absolute;top:8px;right:8px;z-index:1;min-width:44px;padding:2px 8px;border:1px solid #8d633d;background:#362316;
   color:#f6cf8b;font-size:14px;font-weight:800;line-height:1.2;text-align:center;font-variant-numeric:tabular-nums}
 .mk .cooking-result .enhance-stage.win .enhance-qty{background:#5c3b19;border-color:#f5c470;color:#fff0c2}
@@ -2951,7 +2951,30 @@ body.in-guest-debut .board-site::before,body.in-guest-debut .board-site::after{a
   .mk .recipes-head{padding-block:4px 8px}
   .mk .side{padding-block:9px}
   .mk .veil{padding:4px 12px}
-  .mk .dish-photo,.mk .dish-photo img{height:105px}
+  .mk .dish-photo{height:105px}
+}
+/* On tablets the kitchen fits between the HUD and tabs. Keep the costs and actions in view. */
+@container kitchen (max-height:665px) and (min-width:710px){
+  .mk .veil:has(.dish-details){padding:10px}
+  .mk .dialog:has(.dish-details){padding:18px 24px 14px}
+  .mk .dialog:has(.dish-details) .dialog-head{margin-bottom:12px;padding-bottom:7px}
+  .mk .dialog:has(.ingredients){display:grid;grid-template-columns:1.55fr 1fr;column-gap:22px;align-items:center}
+  .mk .dialog:has(.ingredients) :is(.dialog-head,.dialog-actions){grid-column:1/-1}
+  .mk .dialog:has(.ingredients) .dish-details{grid-row:span 2;grid-template-columns:35% minmax(0,1fr);gap:14px}
+  .mk .dish-photo{height:185px}
+  .mk .detail-meta{gap:4px}
+  .mk .detail-meta h2{font-size:clamp(22px,5.5cqh,30px)}
+  .mk .ingredients{margin:0;padding:0;border:0}
+  .mk .dialog:has(.ingredients) .shortage{align-self:start;margin-top:4px}
+  .mk .facts{gap:6px 10px}
+  .mk .facts div{padding-right:10px}
+  .mk .dialog:has(.ingredients) .dialog-actions{border-top:1px dashed #aa9069;padding-top:12px}
+  .mk .dialog:has(.dish-details) .dialog-actions{margin-top:12px}
+}
+@container kitchen (max-height:570px){
+  .mk .cooking-result{gap:4px;padding:12px 15px}
+  .mk .cooking-result h2{font-size:22px}
+  .mk .cooking-result .enhance-stage{width:min(100%,max(160px,(100cqh - 306px)*1.673))}
 }
 .recipe-gift{display:flex;align-items:center;justify-content:center;gap:16px}
 .recipe-gift img{width:70px;height:70px;object-fit:contain;image-rendering:pixelated}
@@ -3415,10 +3438,13 @@ const MUSHROOM_PUDDING={
   materials:[{...WILD_MUSHROOM,amount:1},{...SLIME_JELLY,amount:2}],
   art:'img/restaurant/order-tickets/mushroom-pudding.webp?h=8dca65e5',icon:'chill'
 };
-const RECIPE_CATALOG=[
-  SLIME_PUDDING
-  ,MUSHROOM_PUDDING
-];
+const FRIED_BAT_WINGS={
+  id:'fried-bat-wings',name:'박쥐 날개 튀김',recipeItem:'recipe-fried-bat-wings',grade:'일반',category:'고기류',price:250,gold:120,ms:10*60000,
+  materials:[{...BAT_WING,amount:2},{...ROPE,amount:1},{...LEAF,amount:1}],
+  description:'튀김옷을 입혀 맛있게 만들었다. 오도독뼈 같은 게 많아서 먹기 쉽지는 않지만 별미다.',
+  art:'img/restaurant/order-tickets/fried-bat-wings.webp?h=e3facc88',icon:'flip'
+};
+const RECIPE_CATALOG=[SLIME_PUDDING,MUSHROOM_PUDDING,FRIED_BAT_WINGS];
 const ITEM_CATALOG=new Map([
   {...TWIG,grade:'일반',description:'여관 입구부터 모험지 곳곳에 떨어져 있는 나뭇가지이다. 어딘가 많이 쓰일 것 같다.'},
   {...LEAF,grade:'일반',description:'모험지 곳곳에 떨어져 있는 나뭇잎이다. 어딘가 많이 쓰일지도...?'},
@@ -7107,8 +7133,8 @@ const WORLD={"phases":{"dawn":{"bg":"img/sky/dawn/bg.webp?h=bd87ecd8","top":"#10
 // ===== WORLD DATA END =====
 // ===== ASSET HASH START =====
 // tools/prep-assets.py 가 만든 값. 손으로 고치지 말고 도구를 다시 돌린다.
-const ASSET_HASH={"img/items/bat-wing.webp":"ee4920fd","img/items/bone.webp":"229e396b","img/items/borders/border-hero.webp":"3420e809","img/items/borders/border-high.webp":"4a7086e0","img/items/borders/border-legend.webp":"a8837052","img/items/borders/border-legendary.webp":"ea04d188","img/items/borders/border-rare.webp":"b83136f1","img/items/borders/border-uncommon.webp":"2fc9b550","img/items/borders/border-unique.webp":"4ed4fb85","img/items/broken-arrow.webp":"c4513f2e","img/items/gravel.webp":"be6cafaa","img/items/leaf.webp":"2dc55012","img/items/leather.webp":"83e3d5c2","img/items/pebble.webp":"bb421cfb","img/items/rope.webp":"d5efab0c","img/items/slime-jelly.webp":"b143caac","img/items/spider-silk.webp":"05276df5","img/items/twig.webp":"90b243ce","img/items/wild-mushroom.webp":"adb7aefd","img/items/wolf-tooth.webp":"ab453918","img/items/worn-glove.webp":"1db7593b","img/guestbook/catalog/anonymous-guest.webp":"5697e2fe","img/guestbook/catalog/bag.webp":"5ce37547","img/guestbook/catalog/chest.webp":"82af622d","img/guestbook/catalog/mushroom-soup.webp":"9d455d96","img/guestbook/catalog/oakleaf-potion.webp":"5baa3213","img/guestbook/catalog/wooden-cookbook.webp":"bd7a9b3b","img/tutorial/bag-items.webp":"c3bcd972","img/tutorial/bathing.webp":"cdc91759","img/tutorial/guest-cards.webp":"0db8839f","img/tutorial/item-sale.webp":"d454b4b7","img/tutorial/merchant-level.webp":"1d96952d","img/tutorial/merchant-loot.webp":"37206ff0","img/tutorial/merchant-shelf.webp":"fdba49d0","img/tutorial/merchant-visit.webp":"119f0df1","img/tutorial/return-gift.webp":"7e9337f1","img/tutorial/spring-hours.webp":"d473d2b6","img/tutorial/walking.webp":"78d61a86","img/restaurant/order-tickets/chill.webp":"48a30df4","img/restaurant/order-tickets/coin.webp":"ba502254","img/restaurant/order-tickets/cookbook.webp":"cf108762","img/restaurant/order-tickets/crate.webp":"3e7a6121","img/restaurant/order-tickets/flip.webp":"afcb85ec","img/restaurant/order-tickets/frame.webp":"18f30c34","img/restaurant/order-tickets/header.webp":"9d32e7ee","img/restaurant/order-tickets/lock.webp":"1ac7faff","img/restaurant/order-tickets/mushroom-pudding.webp":"8dca65e5","img/restaurant/order-tickets/panel-wood.webp":"67f85474","img/restaurant/order-tickets/restaurant-lv1.webp":"def92d42","img/restaurant/order-tickets/restaurant-lv2-preview.webp":"98a3a91c","img/restaurant/order-tickets/shelf-frame.webp":"815c8ce7","img/restaurant/order-tickets/shelf-plate.webp":"b5f3e466","img/restaurant/order-tickets/shelf-wood.webp":"819897cb","img/restaurant/order-tickets/slime-pudding.webp":"bc7a50eb","img/restaurant/order-tickets/stir.webp":"98c30fe7","img/restaurant/order-tickets/upgrade.webp":"297a80b2","audio/inn-theme-2.mp3":"de4b79db","audio/inn-theme-3.mp3":"cd58d405","audio/inn-theme-4.mp3":"67d60e5f","audio/inn-theme-5.mp3":"94db9525","audio/inn-theme.mp3":"4001084b"};
-const BUILD='540ecf083766';
+const ASSET_HASH={"img/items/bat-wing.webp":"ee4920fd","img/items/bone.webp":"229e396b","img/items/borders/border-hero.webp":"3420e809","img/items/borders/border-high.webp":"4a7086e0","img/items/borders/border-legend.webp":"a8837052","img/items/borders/border-legendary.webp":"ea04d188","img/items/borders/border-rare.webp":"b83136f1","img/items/borders/border-uncommon.webp":"2fc9b550","img/items/borders/border-unique.webp":"4ed4fb85","img/items/broken-arrow.webp":"c4513f2e","img/items/gravel.webp":"be6cafaa","img/items/leaf.webp":"2dc55012","img/items/leather.webp":"83e3d5c2","img/items/pebble.webp":"bb421cfb","img/items/rope.webp":"d5efab0c","img/items/slime-jelly.webp":"b143caac","img/items/spider-silk.webp":"05276df5","img/items/twig.webp":"90b243ce","img/items/wild-mushroom.webp":"adb7aefd","img/items/wolf-tooth.webp":"ab453918","img/items/worn-glove.webp":"1db7593b","img/guestbook/catalog/anonymous-guest.webp":"5697e2fe","img/guestbook/catalog/bag.webp":"5ce37547","img/guestbook/catalog/chest.webp":"82af622d","img/guestbook/catalog/mushroom-soup.webp":"9d455d96","img/guestbook/catalog/oakleaf-potion.webp":"5baa3213","img/guestbook/catalog/wooden-cookbook.webp":"bd7a9b3b","img/tutorial/bag-items.webp":"c3bcd972","img/tutorial/bathing.webp":"cdc91759","img/tutorial/guest-cards.webp":"0db8839f","img/tutorial/item-sale.webp":"d454b4b7","img/tutorial/merchant-level.webp":"1d96952d","img/tutorial/merchant-loot.webp":"37206ff0","img/tutorial/merchant-shelf.webp":"fdba49d0","img/tutorial/merchant-visit.webp":"119f0df1","img/tutorial/return-gift.webp":"7e9337f1","img/tutorial/spring-hours.webp":"d473d2b6","img/tutorial/walking.webp":"78d61a86","img/restaurant/order-tickets/chill.webp":"48a30df4","img/restaurant/order-tickets/coin.webp":"ba502254","img/restaurant/order-tickets/cookbook.webp":"cf108762","img/restaurant/order-tickets/crate.webp":"3e7a6121","img/restaurant/order-tickets/flip.webp":"afcb85ec","img/restaurant/order-tickets/frame.webp":"18f30c34","img/restaurant/order-tickets/fried-bat-wings.webp":"e3facc88","img/restaurant/order-tickets/header.webp":"9d32e7ee","img/restaurant/order-tickets/lock.webp":"1ac7faff","img/restaurant/order-tickets/mushroom-pudding.webp":"8dca65e5","img/restaurant/order-tickets/panel-wood.webp":"67f85474","img/restaurant/order-tickets/restaurant-lv1.webp":"def92d42","img/restaurant/order-tickets/restaurant-lv2-preview.webp":"98a3a91c","img/restaurant/order-tickets/shelf-frame.webp":"815c8ce7","img/restaurant/order-tickets/shelf-plate.webp":"b5f3e466","img/restaurant/order-tickets/shelf-wood.webp":"819897cb","img/restaurant/order-tickets/slime-pudding.webp":"bc7a50eb","img/restaurant/order-tickets/stir.webp":"98c30fe7","img/restaurant/order-tickets/upgrade.webp":"297a80b2","audio/inn-theme-2.mp3":"de4b79db","audio/inn-theme-3.mp3":"cd58d405","audio/inn-theme-4.mp3":"67d60e5f","audio/inn-theme-5.mp3":"94db9525","audio/inn-theme.mp3":"4001084b"};
+const BUILD='e348443ae225';
 // ===== ASSET HASH END =====
 // Every picture and font address carries a fingerprint of the file, so a changed file is fetched
 // at once and an unchanged one stays cached. Addresses written in this file are stamped by the tool;
