@@ -1149,7 +1149,7 @@ body.page #view.reading{
 /* PC에서 한 탭에만 세로 스크롤이 생겨도 상점 중심을 유지한다. */
 #view.reading:has(>.shop2){scrollbar-gutter:stable both-edges}
 #view>.shop2{
-  --menu-w:clamp(172px,19vw,220px);
+  --menu-w:clamp(172px,min(19vw,29dvh),220px);
   /* 스크롤바 여백은 기존 바깥 여백과 안쪽 여백에 포함한다. */
   --shop-width:min(1080px,100vw - env(safe-area-inset-left) - env(safe-area-inset-right) - 24px);
   width:min(100%,var(--shop-width) - 2 * clamp(6px,2vw,18px));
@@ -1165,6 +1165,7 @@ body.page #view.reading{
 .shop2-tabs button::before{content:'';flex:none;width:26px;height:26px;margin-block:-4px;background:center/contain no-repeat}
 .shop2-tabs button[data-id="costume"]::before{background-image:url(img/shop/costume-orb.webp?h=a47299e1)}
 .shop2-tabs button[data-id="ticket"]::before{background-image:url(img/shop/icon-ticket.webp?h=393a8d61)}
+.shop2-tabs button[data-id="cash"]::before{background-image:url(img/currency/inn-voucher.webp?h=1c4d6cce)}
 .shop2-tabs button[data-id="piece"]::before{background-image:url(img/shop/icon-piece.webp?h=40c1b9f8)}
 @media(min-width:641px){
   /* 메뉴판: 위 침대 장식과 아래 도토리는 그대로 두고 가운데만 늘인다. --u는 원본 그림 1픽셀. */
@@ -1177,7 +1178,7 @@ body.page #view.reading{
 /* 진열판 너비는 유지하고, 제목과 상품 행을 감싼 만큼만 테두리를 늘린다. */
 .shop2-main{position:relative;isolation:isolate;padding:clamp(16px,2vw,24px);border:0;border-radius:0;background:none;box-shadow:none}
 .shop2-main::before{content:'';position:absolute;inset:0;z-index:-1;border:solid transparent;border-width:84px 81px;border-image:url(img/shop/board.webp?h=0f0136eb) 140 135 fill stretch;pointer-events:none}
-/* 진열 바닥: 캐시 남색, 조각 자주. */
+.shop2-main>section[data-id="cash"]{--floor:url(img/shop/slot-teal.webp?h=abff156f)}
 .shop2-main>section[data-id="ticket"]{--floor:url(img/shop/slot-navy.webp?h=6c83d96b)}
 .shop2-main>section[data-id="piece"]{--floor:url(img/shop/slot-plum.webp?h=0a0902a4)}
 .shop2-card-art{--slot-size:clamp(76px,12dvh,96px);justify-self:center;width:var(--slot-size);height:var(--slot-size);padding-bottom:16px;
@@ -1197,6 +1198,8 @@ body.page #view.reading{
 .shop2 .shop2-buy-art:disabled{border-image-source:var(--shop-buy-disabled);color:#d7c2ac;cursor:default}
 .shop2-ticket-info .shop2-buy-art{min-width:0;white-space:nowrap;font-variant-numeric:tabular-nums}
 @media(min-width:641px) and (max-height:710px){
+  .shop2-tabs{gap:4px}
+  .shop2-tabs>div{gap:3px}
   .shop2-main:has(.shop2-tickets){padding-block:clamp(16px,8dvh - 32px,24px)}
   .shop2-exchange[data-id="ticket"] header{margin-bottom:8px}
   .shop2-tickets{row-gap:8px}
@@ -1206,7 +1209,7 @@ body.page #view.reading{
 @media(max-width:640px){.shop2-body{grid-template-columns:minmax(0,1fr)}.shop2-tabs button{justify-content:center;gap:4px;padding:0;border-width:9px;white-space:nowrap;font-size:13px}.shop2-tabs button::before{width:18px;height:18px}}
 @media(max-width:560px){.shop2-tabs button::before{display:none}}
 /* 개발판 의상. 표시는 상점 안에서만, 착용은 내 정보와 옷장에서 함께 쓴다. */
-/* 세 탭의 간판과 메뉴는 같은 자리에 두고, 오른쪽 진열판 안에서 뽑기 그림만 줄인다. */
+/* 상점 간판과 메뉴는 같은 자리에 두고, 오른쪽 진열판 안에서 뽑기 그림만 줄인다. */
 .shop2-main:has(.shop2-gacha){align-self:stretch;min-height:315px;padding:0;container-type:size}
 .shop2-main:has(.shop2-gacha)::before{display:none}
 .shop2-gacha,.costume-results{position:relative;isolation:isolate;aspect-ratio:816/558;container-type:inline-size}
@@ -1259,12 +1262,13 @@ body.page #view.reading{
 .shop2-pull:enabled:active>*{transform:translateY(.48cqw)}
 :is(.shop2-pull,.draw-help):disabled{background-image:var(--disabled);cursor:default;color:#f2e2cc;text-shadow:0 1px 2px #2c170b}
 .shop2-pull:disabled .currency-icon{filter:grayscale(1)}
-.costume-trade,.shop2-exchange[data-id="piece"] header p{display:flex;align-items:center;gap:6px}
-.shop2-exchange[data-id="piece"] header b{color:#fff4c2;font-size:16px}
-.costume-trade img,.shop2-exchange[data-id="piece"] header img{width:26px;height:30px;object-fit:contain}
+.costume-trade,.shop2-trade header p{display:flex;align-items:center;gap:6px}
+.shop2-trade header b{color:#fff4c2;font-size:16px}
+.costume-trade img,.shop2-trade header img{width:26px;height:30px;object-fit:contain}
 .costume-actions .register-button{font-size:14px}
-.shop2-exchange[data-id="piece"]{--shop-buy:url(img/shop/buy-general-goods-normal.webp?h=3ebe42d7);--shop-buy-pressed:url(img/shop/buy-general-goods-pressed.webp?h=8a94b936);--shop-buy-disabled:url(img/shop/buy-general-goods-disabled.webp?h=e0df025e)}
-.shop2-exchange[data-id="piece"] .shop2-card{padding:8px}
+.shop2-trade{--shop-buy:url(img/shop/buy-general-goods-normal.webp?h=3ebe42d7);--shop-buy-pressed:url(img/shop/buy-general-goods-pressed.webp?h=8a94b936);--shop-buy-disabled:url(img/shop/buy-general-goods-disabled.webp?h=e0df025e)}
+.shop2-trade .shop2-card{padding:8px}
+.shop2-trade[data-id="cash"] .shop2-limit{display:flex;align-items:center;justify-content:center;gap:4px;color:#f5d399;font-size:13px}
 .costume-trade{justify-content:center;flex-wrap:wrap;font-size:15px}
 .costume-trade b{margin:0 6px;color:#ffcb77}
 #keeper-hud .kh-portrait.with-top img{top:-7px;left:-11px;width:78px;height:78px}
@@ -3515,7 +3519,7 @@ function materialId(id,grade){
   return grade==='희귀'&&ITEM_CATALOG.has(id+':희귀')?id+':희귀':id;
 }
 /* DEV_ONLY_START */
-// 캐시에서 사는 여관 티켓은 코스튬 뽑기권과 별도로 보관한다.
+// 여관 티켓은 상점의 캐시다. 코스튬 뽑기권과 별도로 보관한다.
 const INN_TICKET_GOLD=5000;
 const INN_TICKET_PACKS=[
   {n:1,img:'img/shop/ticket-01.webp?h=bd62b5a6'},{n:5,img:'img/shop/ticket-05.webp?h=132c4492'},{n:10,img:'img/shop/ticket-10.webp?h=90cf503d'},
@@ -3538,7 +3542,10 @@ function buyInnTickets(s,n){
 const COSTUME_TICKET='costume-gacha-ticket';
 ITEM_CATALOG.set(COSTUME_TICKET,{id:COSTUME_TICKET,name:'코스튬 뽑기권',kind:'gacha-ticket',grade:'일반',
   icon:'img/shop/costume-orb.webp?h=a47299e1'});
-const COSTUME_EXCHANGE=10;
+const COSTUME_EXCHANGES=[
+  {id:'cash',name:'캐시 상점',currency:'여관 티켓',cost:1,unit:'장'},
+  {id:'piece',name:'조각 교환',currency:'마법의 조각',cost:10,unit:'개'}
+];
 const COSTUME_CATEGORIES={hat:'모자',face:'얼굴',top:'상의',bottom:'하의',shoes:'신발',gloves:'장갑',
   back:'등',background:'배경',accessory:'장식',effect:'효과'};
 // 티셔츠와 페인트는 기존 저장 키를 유지하고 외투와 손장식은 따로 착용한다.
@@ -3710,9 +3717,17 @@ function applyCostume(s,outfit){
   }
   return true;
 }
-function exchangeCostumeTicket(s){
-  if(!costumeOpen(s)||s.costume.pieces<COSTUME_EXCHANGE)return false;
-  s.costume.pieces-=COSTUME_EXCHANGE;
+function availableCostumeExchange(s,source){
+  const offer=COSTUME_EXCHANGES.find(t=>t.id===source);
+  if(!offer||!costumeOpen(s)||!Number.isSafeInteger(s.costume.tickets+1))return null;
+  const balance=source==='cash'?s.innTickets:s.costume.pieces;
+  return countOf(balance)>=offer.cost?offer:null;
+}
+function exchangeCostumeTicket(s,source='piece'){
+  const offer=availableCostumeExchange(s,source);
+  if(!offer)return false;
+  if(source==='cash')s.innTickets-=offer.cost;
+  else s.costume.pieces-=offer.cost;
   s.costume.tickets++;
   return true;
 }
@@ -7208,7 +7223,7 @@ const WORLD={"phases":{"dawn":{"bg":"img/sky/dawn/bg.webp?h=bd87ecd8","top":"#10
 // ===== ASSET HASH START =====
 // tools/prep-assets.py 가 만든 값. 손으로 고치지 말고 도구를 다시 돌린다.
 const ASSET_HASH={"img/items/bat-wing.webp":"ee4920fd","img/items/bone.webp":"229e396b","img/items/borders/border-hero.webp":"3420e809","img/items/borders/border-high.webp":"4a7086e0","img/items/borders/border-legend.webp":"a8837052","img/items/borders/border-legendary.webp":"ea04d188","img/items/borders/border-rare.webp":"b83136f1","img/items/borders/border-uncommon.webp":"2fc9b550","img/items/borders/border-unique.webp":"4ed4fb85","img/items/broken-arrow.webp":"c4513f2e","img/items/gravel.webp":"be6cafaa","img/items/leaf.webp":"2dc55012","img/items/leather.webp":"83e3d5c2","img/items/pebble.webp":"bb421cfb","img/items/rope.webp":"d5efab0c","img/items/slime-jelly.webp":"b143caac","img/items/spider-silk.webp":"05276df5","img/items/twig.webp":"90b243ce","img/items/wild-mushroom.webp":"adb7aefd","img/items/wolf-tooth.webp":"ab453918","img/items/worn-glove.webp":"1db7593b","img/guestbook/catalog/anonymous-guest.webp":"5697e2fe","img/guestbook/catalog/bag.webp":"5ce37547","img/guestbook/catalog/chest.webp":"82af622d","img/guestbook/catalog/mushroom-soup.webp":"9d455d96","img/guestbook/catalog/oakleaf-potion.webp":"5baa3213","img/guestbook/catalog/wooden-cookbook.webp":"bd7a9b3b","img/tutorial/bag-items.webp":"c3bcd972","img/tutorial/bathing.webp":"cdc91759","img/tutorial/guest-cards.webp":"0db8839f","img/tutorial/item-sale.webp":"d454b4b7","img/tutorial/merchant-level.webp":"1d96952d","img/tutorial/merchant-loot.webp":"37206ff0","img/tutorial/merchant-shelf.webp":"fdba49d0","img/tutorial/merchant-visit.webp":"119f0df1","img/tutorial/return-gift.webp":"7e9337f1","img/tutorial/spring-hours.webp":"d473d2b6","img/tutorial/walking.webp":"78d61a86","img/restaurant/order-tickets/chill.webp":"48a30df4","img/restaurant/order-tickets/coin.webp":"ba502254","img/restaurant/order-tickets/cookbook.webp":"cf108762","img/restaurant/order-tickets/crate.webp":"3e7a6121","img/restaurant/order-tickets/flip.webp":"afcb85ec","img/restaurant/order-tickets/frame.webp":"18f30c34","img/restaurant/order-tickets/fried-bat-wings.webp":"e3facc88","img/restaurant/order-tickets/header.webp":"9d32e7ee","img/restaurant/order-tickets/lock.webp":"1ac7faff","img/restaurant/order-tickets/mushroom-pudding.webp":"8dca65e5","img/restaurant/order-tickets/panel-wood.webp":"67f85474","img/restaurant/order-tickets/restaurant-lv1.webp":"def92d42","img/restaurant/order-tickets/restaurant-lv2-preview.webp":"98a3a91c","img/restaurant/order-tickets/shelf-frame.webp":"815c8ce7","img/restaurant/order-tickets/shelf-plate.webp":"b5f3e466","img/restaurant/order-tickets/shelf-wood.webp":"819897cb","img/restaurant/order-tickets/slime-pudding.webp":"bc7a50eb","img/restaurant/order-tickets/stir.webp":"98c30fe7","img/restaurant/order-tickets/upgrade.webp":"297a80b2","audio/inn-theme-2.mp3":"de4b79db","audio/inn-theme-3.mp3":"cd58d405","audio/inn-theme-4.mp3":"67d60e5f","audio/inn-theme-5.mp3":"94db9525","audio/inn-theme.mp3":"4001084b"};
-const BUILD='a03a2d64ccc2';
+const BUILD='38899814f02f';
 // ===== ASSET HASH END =====
 // Every picture and font address carries a fingerprint of the file, so a changed file is fetched
 // at once and an unchanged one stays cached. Addresses written in this file are stamped by the tool;
@@ -9655,8 +9670,8 @@ function showKeeperLook(host,pose,outfit){
 // 여관 상점
 const SHOP_COSTUME={id:'costume',name:'코스튬'};
 const SHOP_EXCHANGE=[
-  {id:'ticket',name:'캐시',note:'여관 티켓',items:INN_TICKET_PACKS},
-  {id:'piece',name:'조각 교환'}
+  {id:'ticket',name:'캐시 충전',note:'여관 티켓',items:INN_TICKET_PACKS},
+  ...COSTUME_EXCHANGES
 ];
 let shopTab=SHOP_COSTUME.id;
 function shopTicketView(t){
@@ -9728,15 +9743,21 @@ function shopCostumeView(){
     +'<div class="costume-wallet">'+balance(COSTUME_ORB,'코스튬 뽑기권',tickets,'장')+balance(MAGIC_PIECE,'마법의 조각',pieces,'개')+'</div>'
     +'<div class="shop2-pulls">'+pull(1,'1회')+pull(5,'5+1회')+'</div></section>';
 }
-function shopPieceView(t){
-  const pieces=state.costume.pieces,ticket=ITEM_CATALOG.get(COSTUME_TICKET);
-  return '<section class="shop2-exchange" data-id="piece" aria-labelledby="shop2-head"><header><h2 id="shop2-head">'+esc(t.name)+'</h2>'
-    +'<p>'+MAGIC_PIECE+' 마법의 조각 <b>'+pieces.toLocaleString('ko-KR')+'개</b></p></header>'
+function costumeExchangePrice(t){
+  return t.currency+' '+t.cost+t.unit;
+}
+function shopCostumeExchangeView(t){
+  const ticket=ITEM_CATALOG.get(COSTUME_TICKET);
+  const balance=t.id==='cash'
+    ?COSTUME_ORB+' 보유 뽑기권 <b>'+state.costume.tickets.toLocaleString('ko-KR')+'장</b>'
+    :MAGIC_PIECE+' 마법의 조각 <b>'+state.costume.pieces.toLocaleString('ko-KR')+'개</b>';
+  return '<section class="shop2-exchange shop2-trade" data-id="'+t.id+'" aria-labelledby="shop2-head"><header><h2 id="shop2-head">'+esc(t.name)+'</h2>'
+    +'<p>'+balance+'</p></header>'
     +'<div class="shop2-grid"><article class="shop2-card"><h3>'+esc(ticket.name)+'</h3>'
     +'<div class="shop2-card-art">'+shopArt(ticket.icon)+'<span class="shop2-qty">1장</span></div>'
-    +'<p class="shop2-limit">마법의 조각 '+COSTUME_EXCHANGE+'개</p>'
+    +'<p class="shop2-limit">'+(t.id==='cash'?SHOP_TICKET:'')+costumeExchangePrice(t)+'</p>'
     +'<button type="button" class="shop2-buy shop2-buy-art" data-act="costume-exchange"'
-    +(pieces<COSTUME_EXCHANGE?' disabled':'')+'>교환하기</button></article></div></section>';
+    +(availableCostumeExchange(state,t.id)?'':' disabled')+'>교환하기</button></article></div></section>';
 }
 function costumeDialog(title,html,mode){
   const back=mode==='wardrobe'
@@ -10464,12 +10485,17 @@ function showCostumeResults(cost){
   revealCostumes($('#layer .costume-results'),drawn);
 }
 function askCostumeExchange(){
-  if(tab!=='shop'||shopTab!=='piece'||!$('#layer').hidden||state.costume.pieces<COSTUME_EXCHANGE)return;
-  openSystemDialog('조각 교환','<p class="costume-trade">'+MAGIC_PIECE+'마법의 조각 '+COSTUME_EXCHANGE+'개 <b>→</b> '+COSTUME_ORB+'코스튬 뽑기권 1장</p>',
-    '<button class="register-button" data-act="close">취소</button><button class="register-button primary" data-act="costume-confirm">교환하기</button>');
+  if(tab!=='shop'||!$('#layer').hidden||!activeWriter())return;
+  const offer=availableCostumeExchange(state,shopTab);
+  if(!offer)return;
+  const icon=offer.id==='cash'?SHOP_TICKET:MAGIC_PIECE;
+  openSystemDialog(offer.name,'<p class="costume-trade">'+icon+costumeExchangePrice(offer)+' <b>→</b> '+COSTUME_ORB+'코스튬 뽑기권 1장</p>',
+    '<button class="register-button" data-act="close">취소</button><button class="register-button primary" data-act="costume-confirm" data-id="'+offer.id+'">교환하기</button>');
 }
 function confirmCostumeExchange(button){
-  if(tab!=='shop'||shopTab!=='piece'||!button.closest('#layer .sheet')||!activeWriter()||!exchangeCostumeTicket(state))return;
+  const source=button.dataset.id;
+  if(tab!=='shop'||shopTab!==source||!button.closest('#layer .sheet')||!activeWriter())return;
+  if(!exchangeCostumeTicket(state,source)){closeModal();return;}
   save(lastTick);render();
   modalReturn=$('#view [data-act="shop-tab"][aria-current]');
   closeModal(true);toast('코스튬 뽑기권 1장을 받았어요.');
@@ -10577,7 +10603,7 @@ function editWardrobe(action,id){
 function viewShop(){
   const exchange=SHOP_EXCHANGE.find(t=>t.id===shopTab),active=exchange?.id??SHOP_COSTUME.id;
   const tabBtn=t=>'<button type="button" data-act="shop-tab" data-id="'+t.id+'"'+(t.id===active?' aria-current="page"':'')+'>'+esc(t.name)+'</button>';
-  const content=!exchange?shopCostumeView():exchange.id==='ticket'?shopTicketView(exchange):shopPieceView(exchange);
+  const content=!exchange?shopCostumeView():exchange.id==='ticket'?shopTicketView(exchange):shopCostumeExchangeView(exchange);
   return '<section class="shop2" aria-labelledby="shop-title"><header class="shop2-top">'
     +'<h1 id="shop-title"><img src="img/menu/shop.webp?h=2a260eb3" alt="">상점</h1>'
     +'<div class="shop2-wallet"><span>'+ICO.gold+'<b data-shop-balance="gold"></b><span class="book-sr">골드</span></span>'

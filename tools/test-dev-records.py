@@ -282,6 +282,9 @@ def check_costume(browser, url):
         return page.evaluate('key=>JSON.parse(localStorage.getItem(key)).costume', KEY)
 
     page.locator('#tabs [data-tab="shop"]').click()
+    # Pieces and gold cannot pay for a cash offer.
+    page.locator('[data-act="shop-tab"][data-id="cash"]').tap()
+    expect(page.locator('[data-act="costume-exchange"]')).to_be_disabled()
     # Buying inn tickets must not spend or grant costume draws.
     page.locator('[data-act="shop-tab"][data-id="ticket"]').tap()
     wallet = page.locator('.shop2-wallet b')
@@ -336,6 +339,14 @@ def check_costume(browser, url):
         page.set_viewport_size(dict(width=width, height=height))
         reference = shop_layout('ticket')
         check_shelf(3)
+        assert shop_layout('cash') == reference
+        check_shelf(1)
+        cash = page.locator('.shop2-exchange[data-id="cash"]')
+        expect(cash.locator('article')).to_have_count(1)
+        expect(cash.locator('h3')).to_have_text('코스튬 뽑기권')
+        expect(cash.locator('.shop2-qty')).to_have_text('1장')
+        expect(cash.locator('.shop2-limit')).to_have_text('여관 티켓 1장')
+        expect(cash.locator('[data-act="costume-exchange"]')).to_be_enabled()
         assert shop_layout('piece') == reference
         check_shelf(1)
         expect(shelf.locator('article')).to_have_count(1)
@@ -841,6 +852,27 @@ def check_costume(browser, url):
     expect(page.locator('#record-confirm')).to_be_hidden()
     click('keeper')
     check_book()
+    # Spend one restored inn ticket. Cancel leaves both balances alone.
+    click('close')
+    page.locator('#tabs [data-tab="shop"]').tap()
+    page.locator('[data-act="shop-tab"][data-id="cash"]').tap()
+    before = wardrobe()
+    expect(wallet).to_have_text(['0', '10'])
+    click('costume-exchange')
+    expect(page.locator('.costume-trade')).to_have_text('여관 티켓 1장 → 코스튬 뽑기권 1장')
+    click('close')
+    expect(wallet).to_have_text(['0', '10'])
+    assert wardrobe() == before
+    click('costume-exchange')
+    click('costume-confirm')
+    after = dict(before, tickets=before['tickets'] + 1)
+    expect(wallet).to_have_text(['0', '9'])
+    expect(cash.locator('header b')).to_have_text(f"{after['tickets']}장")
+    assert wardrobe() == after
+    page.reload()
+    expect(page.locator('#loading')).to_be_hidden()
+    assert wardrobe() == after
+    assert page.evaluate('key=>JSON.parse(localStorage.getItem(key)).innTickets', KEY) == 9
     assert not errors, errors
     ctx.close()
     print('OK costume migration, 5+1, duplicates, manual exchange, changes and backup restore')

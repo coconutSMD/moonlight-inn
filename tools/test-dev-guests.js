@@ -46,6 +46,29 @@ const game = new Function('Math', logic + `
   assert.equal(game.buyInnTickets(saved,1),false);
   assert.deepEqual([saved.gold,saved.innTickets],[4999,96]);
 }
+// 캐시 상점과 조각 교환은 같은 뽑기권을 지급하고 선택한 재화만 차감한다.
+{
+  let s=game.start();
+  s.inn=2;s.gold=5000;s.innTickets=1;s.costume.pieces=10;
+  assert.equal(game.exchangeCostumeTicket(s,'cash'),false);
+  s.inn=3;
+  assert.equal(game.exchangeCostumeTicket(s,'ticket'),false);
+  const balances=()=>[s.gold,s.innTickets,s.costume.pieces,s.costume.tickets];
+  assert.deepEqual(balances(),[5000,1,10,0]);
+  assert.ok(game.exchangeCostumeTicket(s,'cash'));
+  assert.equal(game.exchangeCostumeTicket(s,'cash'),false);
+  s=game.load(JSON.stringify(s));
+  assert.deepEqual(balances(),[5000,0,10,1]);
+  assert.ok(game.buyInnTickets(s,1));
+  assert.ok(game.exchangeCostumeTicket(s,'piece'));
+  assert.deepEqual(balances(),[0,1,0,2]);
+  assert.ok(game.exchangeCostumeTicket(s,'cash'));
+  assert.equal(game.drawCostumes(s,1,()=>0).length,1);
+  assert.deepEqual(balances(),[0,0,0,2]);
+  s.innTickets=1;s.costume.tickets=Number.MAX_SAFE_INTEGER;
+  assert.equal(game.exchangeCostumeTicket(s,'cash'),false);
+  assert.equal(s.innTickets,1);
+}
 // 개발판에서 코스튬만 미리 지급해도 상점과 뽑기 조건은 유지한다.
 {
   const s=game.start(),ids=game.COSTUMES.map(item=>item.id);
