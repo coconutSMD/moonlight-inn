@@ -253,11 +253,24 @@ def check_costume(browser, url):
         return box.width>=44 && box.height>=44 && box.top===close.top &&
             box.right<=title.left && title.right<=close.left;
     }""")
-    expect(panel.locator('.wardrobe-slot')).to_have_count(0)
-    expect(panel.locator('.wardrobe-list h3')).to_have_text('내 의상 (0)')
+    categories = panel.get_by_role('group', name='의상 분류')
+    labels = ['모자', '얼굴', '상의', '하의', '신발', '장갑', '등', '배경', '장식', '효과']
+    expect(categories.locator('button')).to_have_text(labels)
+    active = categories.locator('[aria-pressed="true"]')
+    grid = panel.locator('.wardrobe-grid')
+
+    def expect_hats():
+        expect(active).to_have_text('모자')
+        expect(grid.locator('button')).to_have_count(0)
+
+    def choose(name):
+        categories.get_by_role('button', name=name, exact=True).tap()
+        expect(active).to_have_text(name)
+
+    expect_hats()
+    choose('상의')
     expect(panel).not_to_contain_text('흰 티')
     expect(panel).not_to_contain_text('전체 보기')
-    grid = panel.locator('.wardrobe-grid')
     expect(grid.locator('li[aria-hidden="true"]')).to_have_count(15)
     expect(grid.locator('button')).to_have_count(0)
     expect(panel.locator('[data-act="wardrobe-apply"]')).to_be_disabled()
@@ -282,9 +295,13 @@ def check_costume(browser, url):
     expect(page.locator('.costume-prizes .is-duplicate')).to_have_count(5)
     assert wardrobe() == dict(tickets=0, pieces=10, owned=['costume-001'], equipped={})
     click('wardrobe')
+    expect_hats()
+    for name in labels:
+        choose(name)
+        expect(grid.locator('button')).to_have_count(1 if name == '상의' else 0)
+    choose('상의')
     expect(page.locator('.wardrobe-slot')).to_have_count(1)
     expect(page.locator('.wardrobe-slot .costume-icon')).to_have_attribute('src', icon)
-    expect(panel.locator('.wardrobe-list h3')).to_have_text('내 의상 (1)')
     slot = panel.locator('.wardrobe-slot')
     preview = panel.locator('.wardrobe-preview img')
 
@@ -325,6 +342,11 @@ def check_costume(browser, url):
     poses = ('front-right', 'right', 'back-right', 'back', 'back-left', 'left', 'front-left', 'front')
     turn = page.locator('.wardrobe-facing [data-step="1"]')
     first = preview.get_attribute('src')
+    choose('장갑')
+    expect(slot).to_have_count(0)
+    expect(preview).to_have_attribute('src', first)
+    choose('상의')
+    check_tee(False, True)
     for pose in poses:
         reference = ROOT / 'art/player/costumes/001-white-tee/on-player' / f'{pose}.png'
         assert preview.evaluate("""async (img,png)=>{
@@ -348,6 +370,7 @@ def check_costume(browser, url):
     expect(preview).to_have_attribute('src', first)
     expect(preview).to_have_attribute('alt', '의상 미리보기 · 앞오른쪽')
     assert wardrobe() == before
+    choose('배경')
     expect(panel.locator('[data-act="wardrobe-apply"]')).to_be_enabled()
     click('wardrobe-apply')
     assert wardrobe()['equipped'] == {'top': 'costume-001'}
@@ -389,6 +412,8 @@ def check_costume(browser, url):
         return Math.abs(box.left-name.left)<1 && box.width<name.width && box.height>=44;
     }""")
     closet.tap()
+    expect_hats()
+    choose('상의')
     check_tee(True, True)
     click('wardrobe-pick')
     check_tee(True, False)
@@ -396,15 +421,21 @@ def check_costume(browser, url):
     expect(closet).to_be_focused()
     assert wardrobe() == equipped
     closet.tap()
+    expect_hats()
+    choose('상의')
     check_tee(True, True)
     click('wardrobe-pick')
+    choose('등')
     click('wardrobe-clear')
+    choose('상의')
     check_tee(True, True)
     click('wardrobe-pick')
     check_tee(True, False)
     click('wardrobe-apply')
     assert wardrobe()['equipped'] == {}
     closet.tap()
+    expect_hats()
+    choose('상의')
     check_tee(False, False)
     click('close')
     click('settings')
