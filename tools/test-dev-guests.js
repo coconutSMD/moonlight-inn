@@ -15,7 +15,7 @@ const game = new Function('Math', logic + `
     resolveGuestLoot, checkIn, spawnGuest, extraServiceChance, serviceMood, completeGuestIntroduction, startGuestTrip, occupiedRooms, upgradeInn, startBoardConstruction, startRestaurantConstruction, DODORING_CARD_CUES, BAMI_CUES, HAEBA_CUES, PURU_CUES, DOR_CUES, giveDorMaterials, finishGuestDebut, settleAwayTime, resumeAwayBacklog, advance, formatElapsedTime, formatTripTime, activitiesFor, stayActivityAt,
     nextAffinityNotice, promoteAffinity, dismissAffinityNotice, GUEST_AFFINITY, GIFT_GRADE_WEIGHTS, GUEST_RARITIES, chooseTripGift, givePlayerItem, completeAffinityEvent, discoverPreference, updateGuestGrowth, finishDodoringEvolution,
     unreadEntry, markRead, recipeBookChoices, readRecipeBook, acknowledgeGuestNotice, visitBill, ITEM_CATALOG, RECIPE_CATALOG, startCooking, collectCookedDish, kstDay, attendanceStatus, claimAttendance, attendanceFrom, attendanceItemPool, ATTENDANCE_GOOD_CHANCES, ATTENDANCE_NORMAL, ATTENDANCE_GOOD, ATTENDANCE_DAYS, COOKING_ENHANCE_CHANCES, COOKING_ENHANCE_COST, enhanceBlock, cookedQuantity, nextEnhanceChance, canEnhanceCookedDish, enhanceCookedDish,
-    COSTUMES, COSTUME_BY_ID, costumeCategory, wornLayers, drawCostumes, rollCostume, applyCostume, exchangeCostumeTicket,
+    COSTUMES, COSTUME_BY_ID, costumeCategory, keeperPaint, wornLayers, drawCostumes, rollCostume, applyCostume, exchangeCostumeTicket,
     keeperFrom, keeperStats, keeperNeed, gainKeeperExp, keeperOpenDays, KEEPER_MAX_LEVEL,
     regenKeeperHp, keeperHpNextMs, KEEPER_HP_REGEN_MS, startPlayerAdventure, finishPlayerAdventure, playerAdventureOpen, playerAdventurePlaces, minigameRound, MINIGAMES, PLAYER_ADVENTURE_GRADES, PLAYER_ADVENTURE_COST, PLAYER_ADVENTURE_EXP,
     scheduleFacilityDebut, SOLPANGU_CUES,
@@ -51,12 +51,14 @@ const game = new Function('Math', logic + `
   for(const n of [0,-1,2,6,10,'1',NaN])assert.equal(game.drawCostumes(s,n),null);
   assert.equal(game.exchangeCostumeTicket(s),false);
   assert.equal(JSON.stringify(s),before);
-  // 일반 세 벌의 경계와 중복 보상.
-  assert.deepEqual(game.COSTUMES.map(item=>item.id),['costume-001','costume-002','costume-003']);
-  const [,shorts,skirt]=game.COSTUMES;
+  // 일반 네 종류의 경계와 중복 보상.
+  assert.deepEqual(game.COSTUMES.map(item=>item.id),['costume-001','costume-002','costume-003','costume-004']);
+  const [,shorts,skirt,paint]=game.COSTUMES;
   assert.deepEqual([shorts.number,shorts.name,shorts.grade,shorts.slot],[2,'검정 반바지','일반','bottom']);
   assert.deepEqual([skirt.number,skirt.name,skirt.grade,skirt.slot],[3,'올리브 롱 스커트','일반','bottom']);
-  for(let i=0;i<3000;i++)assert.equal(game.rollCostume(()=>i/3000),game.COSTUMES[Math.floor(i/1000)]);
+  assert.deepEqual([paint.number,paint.name,paint.grade,paint.slot],[4,'살구색 페인트','일반','accessory']);
+  const total=game.COSTUMES.length*1000;
+  for(let i=0;i<total;i++)assert.equal(game.rollCostume(()=>i/total),game.COSTUMES[Math.floor(i/1000)]);
   const draws=game.drawCostumes(s,5,()=>0);
   assert.deepEqual(draws.map(r=>r.pieces),[0,1,1,1,1,1]);
   assert.equal(s.costume.tickets,1);
@@ -117,8 +119,8 @@ const game = new Function('Math', logic + `
   assert.deepEqual(game.wornLayers(s.costume.equipped),[shorts,tee,coat]);
   assert.equal(game.applyCostume(s,{bottom:skirt.id}),false);
   s.costume.tickets=2;
-  assert.equal(game.drawCostumes(s,1,()=>0.9)[0].item,skirt);
-  assert.equal(game.drawCostumes(s,1,()=>0.9)[0].pieces,1);
+  assert.equal(game.drawCostumes(s,1,()=>0.6)[0].item,skirt);
+  assert.equal(game.drawCostumes(s,1,()=>0.6)[0].pieces,1);
   assert.ok(game.applyCostume(s,{...both,bottom:skirt.id}));
   s=game.load(JSON.stringify(s));
   assert.deepEqual(game.wornLayers(s.costume.equipped),[tee,skirt,coat]);
@@ -128,6 +130,25 @@ const game = new Function('Math', logic + `
     assert.deepEqual(game.wornLayers(s.costume.equipped),[item]);
   }
   game.COSTUME_BY_ID.delete(coat.id);
+}
+// 페인트는 장식 한 칸을 쓰고 옷을 벗거나 색을 빼도 나머지 착장은 유지한다.
+{
+  const [tee,,skirt,paint]=game.COSTUMES;
+  const clothes={top:tee.id,bottom:skirt.id},look={...clothes,accessory:paint.id};
+  let s=game.start();
+  s.inn=6;
+  s.costume.owned=[tee.id,skirt.id];
+  assert.equal(game.applyCostume(s,look),false);
+  s.costume.tickets=2;
+  assert.equal(game.drawCostumes(s,1,()=>0.9)[0].item,paint);
+  assert.equal(game.drawCostumes(s,1,()=>0.9)[0].pieces,1);
+  assert.ok(game.applyCostume(s,look));
+  s=game.load(JSON.stringify(s));
+  assert.equal(game.keeperPaint(s.costume.equipped),paint);
+  assert.deepEqual(game.wornLayers(s.costume.equipped),[tee,skirt]);
+  assert.ok(game.applyCostume(s,clothes));
+  assert.equal(game.keeperPaint(s.costume.equipped),null);
+  assert.deepEqual(game.wornLayers(s.costume.equipped),[tee,skirt]);
 }
 const dodoring = game.GUESTS.find(g => g.id === 'dodoring');
 const bami = game.GUESTS.find(g => g.id === 'bami');

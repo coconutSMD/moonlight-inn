@@ -473,23 +473,30 @@ def prepare_costumes(art, check_only):
     player = Path(art) / 'player'
     for folder in sorted((player / 'costumes').glob('[0-9][0-9][0-9]-*')):
         out = dest / folder.name
+        # 페인트는 의상 아래에 쓰는 전신 그림이라 기본 몸과 윤곽이 같아야 한다.
+        paint = (folder / 'standing').is_dir()
         # 두 하의의 착용본에는 흰 티도 들어 있다. 검증에만 쓰고 게임용 하의는 따로 저장한다.
         base = player / 'standing'
         if folder.name in ('002-black-shorts', '003-olive-skirt'):
             base = player / 'costumes' / '001-white-tee' / 'on-player'
         icon_path = folder / 'icon.png'
-        if icon_path.is_file():
+        if paint or icon_path.is_file():
             prepare_ui_icon(icon_path, out / 'icon.webp', check_only)
         for pose in KEEPER_POSES:
-            with Image.open(folder / 'overlay' / f'{pose}.png') as source:
+            with Image.open(folder / ('standing' if paint else 'overlay') / f'{pose}.png') as source:
                 layer = source.convert('RGBA')
             if layer.size != (256, 256) or not layer.getbbox() or not is_2x(layer):
                 sys.exit(f'{folder}/{pose} 레이어는 256×256px 2배 픽셀 그림이어야 해요')
-            with Image.open(base / f'{pose}.png') as body, \
-                 Image.open(folder / 'on-player' / f'{pose}.png') as reference:
-                worn = Image.alpha_composite(body.convert('RGBA'), layer)
-                if worn.size != reference.size or worn.tobytes() != reference.convert('RGBA').tobytes():
-                    sys.exit(f'{folder}/{pose} 레이어를 합친 모습이 착용본과 달라요')
+            with Image.open(base / f'{pose}.png') as original:
+                body = original.convert('RGBA')
+            if paint:
+                if layer.getchannel('A').tobytes() != body.getchannel('A').tobytes():
+                    sys.exit(f'{folder}/{pose} 페인트의 윤곽이 기본 모습과 달라요')
+            else:
+                with Image.open(folder / 'on-player' / f'{pose}.png') as reference:
+                    worn = Image.alpha_composite(body, layer)
+                    if worn.size != reference.size or worn.tobytes() != reference.convert('RGBA').tobytes():
+                        sys.exit(f'{folder}/{pose} 레이어를 합친 모습이 착용본과 달라요')
             if not check_only:
                 sprite = half(layer)
                 save(sprite, out / f'{pose}.webp', exact=True)

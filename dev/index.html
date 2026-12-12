@@ -13,9 +13,9 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
 <!-- The first screen uses these three fonts; start them with the page instead of after the styles. -->
-<link rel="preload" href="fonts/Paperlogy-4Regular.woff2?h=56742efc" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="fonts/Paperlogy-5Medium.woff2?h=c2b84630" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="fonts/heading.woff2?h=ccc4fc39" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/Paperlogy-4Regular.woff2?h=348d4ff6" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/Paperlogy-5Medium.woff2?h=c197697f" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/heading.woff2?h=be77566e" as="font" type="font/woff2" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Jua&display=swap" rel="stylesheet">
@@ -117,11 +117,11 @@ textarea{
 #world .grass{background-position:0 0}
 #world .grass.gust{animation:gust 2.4s steps(24,jump-none) 1}
 @keyframes gust{from{background-position-y:0}to{background-position-y:var(--gend)}}
-@font-face{font-family:SignHeading;src:url(fonts/heading.woff2?h=ccc4fc39) format('woff2');font-display:swap}
-@font-face{font-family:SignCountdown;src:url(fonts/countdown.woff2?h=c8b027bb) format('woff2');font-display:swap}
-@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-3Light.woff2?h=9128d83c) format('woff2');font-weight:300;font-display:swap}
-@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-4Regular.woff2?h=56742efc) format('woff2');font-weight:400;font-display:swap}
-@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-5Medium.woff2?h=c2b84630) format('woff2');font-weight:500;font-display:swap}
+@font-face{font-family:SignHeading;src:url(fonts/heading.woff2?h=be77566e) format('woff2');font-display:swap}
+@font-face{font-family:SignCountdown;src:url(fonts/countdown.woff2?h=27696578) format('woff2');font-display:swap}
+@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-3Light.woff2?h=64abb895) format('woff2');font-weight:300;font-display:swap}
+@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-4Regular.woff2?h=348d4ff6) format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-5Medium.woff2?h=c197697f) format('woff2');font-weight:500;font-display:swap}
 .build-sign{
   position:absolute;left:618px;top:607px;transform:translate(-50%,-100%);width:9.5em;aspect-ratio:264/167;
   background:url(img/build-sign.webp?h=6266943f) center/contain no-repeat;image-rendering:pixelated;pointer-events:none;
@@ -3277,9 +3277,22 @@ const COSTUMES=[
       right:'img/shop/costumes/003-olive-skirt/right.webp?h=209f6e93','back-right':'img/shop/costumes/003-olive-skirt/back-right.webp?h=9bf604c3',
       back:'img/shop/costumes/003-olive-skirt/back.webp?h=5808d13d','back-left':'img/shop/costumes/003-olive-skirt/back-left.webp?h=5253ef82',
       left:'img/shop/costumes/003-olive-skirt/left.webp?h=eddbef79','front-left':'img/shop/costumes/003-olive-skirt/front-left.webp?h=dc621abe'
+    }},
+  {id:'costume-004',number:4,featured:4,slot:'accessory',name:'살구색 페인트',grade:'일반',art:'paint',
+    icon:'img/shop/costumes/004-peach-paint/icon.webp?h=4c982d13',
+    tones:[[47,24,21],[228,139,101],[248,181,141],[255,208,166]],
+    standing:{
+      front:'img/shop/costumes/004-peach-paint/front.webp?h=066f81c8','front-right':'img/shop/costumes/004-peach-paint/front-right.webp?h=a242e55b',
+      right:'img/shop/costumes/004-peach-paint/right.webp?h=51b1290a','back-right':'img/shop/costumes/004-peach-paint/back-right.webp?h=07a17bca',
+      back:'img/shop/costumes/004-peach-paint/back.webp?h=7e9bcd22','back-left':'img/shop/costumes/004-peach-paint/back-left.webp?h=2a1ecd6c',
+      left:'img/shop/costumes/004-peach-paint/left.webp?h=4cbca452','front-left':'img/shop/costumes/004-peach-paint/front-left.webp?h=bb5fc14f'
     }}
 ];
 const COSTUME_BY_ID=new Map(COSTUMES.map(item=>[item.id,item]));
+function keeperPaint(outfit){
+  const item=COSTUME_BY_ID.get(outfit.accessory);
+  return item?.art==='paint'?item:null;
+}
 function wornLayers(outfit){
   // 허리 리본은 티셔츠 위에 보이고, 외투는 항상 가장 바깥에 온다.
   const order=COSTUME_BY_ID.get(outfit.bottom)?.highWaist?['top','bottom','outer']:KEEPER_LAYERS;
@@ -6681,7 +6694,7 @@ const WORLD={"phases":{"dawn":{"bg":"img/sky/dawn/bg.webp?h=bd87ecd8","top":"#10
 // ===== ASSET HASH START =====
 // tools/prep-assets.py 가 만든 값. 손으로 고치지 말고 도구를 다시 돌린다.
 const ASSET_HASH={"img/items/bat-wing.webp":"ee4920fd","img/items/bone.webp":"229e396b","img/items/borders/border-hero.webp":"3420e809","img/items/borders/border-high.webp":"4a7086e0","img/items/borders/border-legend.webp":"a8837052","img/items/borders/border-legendary.webp":"ea04d188","img/items/borders/border-rare.webp":"b83136f1","img/items/borders/border-uncommon.webp":"2fc9b550","img/items/borders/border-unique.webp":"4ed4fb85","img/items/broken-arrow.webp":"c4513f2e","img/items/gravel.webp":"be6cafaa","img/items/leaf.webp":"2dc55012","img/items/leather.webp":"83e3d5c2","img/items/pebble.webp":"bb421cfb","img/items/rope.webp":"d5efab0c","img/items/slime-jelly.webp":"b143caac","img/items/spider-silk.webp":"05276df5","img/items/twig.webp":"90b243ce","img/items/wild-mushroom.webp":"adb7aefd","img/items/wolf-tooth.webp":"ab453918","img/items/worn-glove.webp":"1db7593b","img/guestbook/catalog/anonymous-guest.webp":"5697e2fe","img/guestbook/catalog/bag.webp":"5ce37547","img/guestbook/catalog/chest.webp":"82af622d","img/guestbook/catalog/mushroom-soup.webp":"9d455d96","img/guestbook/catalog/oakleaf-potion.webp":"5baa3213","img/guestbook/catalog/wooden-cookbook.webp":"bd7a9b3b","img/tutorial/bag-items.webp":"c3bcd972","img/tutorial/bathing.webp":"cdc91759","img/tutorial/guest-cards.webp":"0db8839f","img/tutorial/item-sale.webp":"d454b4b7","img/tutorial/merchant-level.webp":"3f2b55f7","img/tutorial/merchant-loot.webp":"37206ff0","img/tutorial/merchant-shelf.webp":"fdba49d0","img/tutorial/merchant-visit.webp":"119f0df1","img/tutorial/return-gift.webp":"7e9337f1","img/tutorial/spring-hours.webp":"d473d2b6","img/tutorial/walking.webp":"78d61a86","img/restaurant/order-tickets/chill.webp":"48a30df4","img/restaurant/order-tickets/coin.webp":"ba502254","img/restaurant/order-tickets/cookbook.webp":"cf108762","img/restaurant/order-tickets/crate.webp":"3e7a6121","img/restaurant/order-tickets/flip.webp":"afcb85ec","img/restaurant/order-tickets/frame.webp":"18f30c34","img/restaurant/order-tickets/header.webp":"9d32e7ee","img/restaurant/order-tickets/lock.webp":"1ac7faff","img/restaurant/order-tickets/mushroom-pudding.webp":"8dca65e5","img/restaurant/order-tickets/panel-wood.webp":"67f85474","img/restaurant/order-tickets/restaurant-lv1.webp":"def92d42","img/restaurant/order-tickets/restaurant-lv2-preview.webp":"98a3a91c","img/restaurant/order-tickets/shelf-frame.webp":"815c8ce7","img/restaurant/order-tickets/shelf-plate.webp":"b5f3e466","img/restaurant/order-tickets/shelf-wood.webp":"819897cb","img/restaurant/order-tickets/slime-pudding.webp":"bc7a50eb","img/restaurant/order-tickets/stir.webp":"98c30fe7","img/restaurant/order-tickets/upgrade.webp":"297a80b2","audio/inn-theme-2.mp3":"de4b79db","audio/inn-theme-3.mp3":"cd58d405","audio/inn-theme-4.mp3":"67d60e5f","audio/inn-theme-5.mp3":"94db9525","audio/inn-theme.mp3":"4001084b"};
-const BUILD='a72a0ada6257';
+const BUILD='94a7ed97f932';
 // ===== ASSET HASH END =====
 // Every picture and font address carries a fingerprint of the file, so a changed file is fetched
 // at once and an unchanged one stays cached. Addresses written in this file are stamped by the tool;
@@ -9014,7 +9027,7 @@ const KEEPER_STANDING={
 };
 const KEEPER_POSES=Object.keys(KEEPER_STANDING);
 // 걷기와 쓸기 각 12장의 어깨 위치에 맞춰 흰 티를 입힌다.
-function teeMotionSheet(source,pose){
+function teeMotionSheet(source,pose,mask){
   const walk=pose==='walk',sleeve=TEE_MOTION[pose];
   const offsets=walk?[3,5,5,1,3,5,5,1,4,5,4,3]:[0,0,0,1,2,3,3,2,1,2,3,3];
   const width=Math.max(...sleeve.map(row=>row.length));
@@ -9027,10 +9040,11 @@ function teeMotionSheet(source,pose){
     const x=i*128+left,y=(walk?75:77)+dy;
     const rect=ctx.getImageData(x,y,width,sleeve.length);
     const pixels=rect.data;
+    const body=mask?mask.getImageData(x,y,width,sleeve.length).data:pixels;
     sleeve.forEach((row,r)=>{
       for(let c=0;c<row.length;c++){
         const cloth=TEE_COLORS[row[c]],j=4*(r*width+c);
-        if(cloth&&pixels[j+3]>=96&&Math.abs(pixels[j]-pixels[j+1])<=16)pixels.set(cloth,j);
+        if(cloth&&body[j+3]>=96&&Math.abs(body[j]-body[j+1])<=16)pixels.set(cloth,j);
       }
     });
     ctx.putImageData(rect,x,y);
@@ -9038,7 +9052,7 @@ function teeMotionSheet(source,pose){
   return sheet;
 }
 // 옆모습의 허리 위치와 보폭은 두 하의가 공유한다.
-function bottomMotionSheet(source,pose,right,art){
+function bottomMotionSheet(source,pose,right,art,mask){
   const walk=pose==='walk',skirt=art==='skirt';
   const frames=walk
     ?[[57,99,4],[58,101,2],[58,101,1],[58,96,4],[57,99,4],[58,101,2],
@@ -9052,6 +9066,7 @@ function bottomMotionSheet(source,pose,right,art){
   frames.forEach(([left,y,step],i)=>{
     const start=left-step-(skirt?7:0),x=i*128+start,w=width+step*2;
     const base=ctx.getImageData(x,y,w,h);
+    const body=mask?mask.getImageData(x,y,w,h).data:base.data;
     // 허리 폭은 고정하고 보폭에 따라 밑단을 펼친다.
     for(let row=0;row<h;row++){
       const inset=Math.round((step+waistInset)*(h-1-row)/(h-1));
@@ -9063,12 +9078,29 @@ function bottomMotionSheet(source,pose,right,art){
       const outside=pixels[j+3]<96;
       // 걷는 그림에서는 왼쪽 아래로 뻗은 빗자루 근처만 판별해 다리의 갈색 점을 제외한다.
       const inReach=!skirt||!walk||start+(j/4)%w+Math.floor(j/4/w)<=62;
-      const broom=inReach&&!outside&&Math.abs(pixels[j]-pixels[j+1])>16;
+      const broom=inReach&&!outside&&Math.abs(body[j]-body[j+1])>16;
       if(broom||(!skirt&&outside))rect.data.set(pixels.subarray(j,j+4),j);
     }
     ctx.putImageData(rect,x,y);
   });
   return sheet;
+}
+// 옷을 입히기 전에 숯색만 칠한다. 갈색 빗자루는 파란색보다 빨간색 값이 크다.
+function paintMotionSheet(mask,pose,tones){
+  const {width,height}=mask.canvas;
+  const result=mask.getImageData(0,0,width,height);
+  const pixels=result.data;
+  // 걷기 그림은 축소 과정에서 윤곽이 조금 밝아진다.
+  const edge=pose==='walk'?45:39;
+  for(let j=0;j<pixels.length;j+=4){
+    const r=pixels[j];
+    if(!pixels[j+3]||pixels[j+2]<r)continue;
+    pixels.set(tones[r<edge?0:r<56?1:r<84?2:3],j);
+  }
+  const frame=document.createElement('canvas');
+  frame.width=width;frame.height=height;
+  frame.getContext('2d').putImageData(result,0,0);
+  return frame;
 }
 const keeperSources=new Map();
 function keeperSource(path){
@@ -9094,7 +9126,7 @@ function showKeeperLook(host,pose,outfit){
   const image=host.querySelector('img'),key=pose+JSON.stringify(outfit);
   if(image.dataset.look===key)return;
   image.dataset.look=key;
-  const path=KEEPER_STANDING[pose].src;
+  const path=keeperPaint(outfit)?.standing[pose]||KEEPER_STANDING[pose].src;
   const overlays=wornLayers(outfit).map(item=>item.overlay?.[pose]).filter(Boolean);
   host.classList.toggle('with-top',TOP_LAYERS.some(slot=>outfit[slot]));
   if(!overlays.length){image.src=path;return;}
@@ -9968,7 +10000,8 @@ function sweepStage(host,pick){
   const ready=new Promise(r=>{resolveReady=r;});
   const art=name=>asset('img/minigames/sweep/'+name+'.webp');
   const [w0,h0]=size();
-  const layers=costumeOpen(state)?wornLayers(state.costume.equipped):[];
+  const outfit=costumeOpen(state)?state.costume.equipped:{};
+  const layers=wornLayers(outfit),paint=keeperPaint(outfit);
   const sheets={walk:'walk',sweep:'sweep'};
   const game=new Phaser.Game({type:Phaser.AUTO,parent:host,width:w0,height:h0,transparent:true,banner:false,audio:{noAudio:true},
     scale:{mode:Phaser.Scale.NONE,zoom:1/dpr},render:{antialias:true},loader:{imageLoadType:'HTMLImageElement'},
@@ -9989,14 +10022,16 @@ function sweepStage(host,pick){
         scene=this;
         for(const pose of Object.keys(sheets)){
           const base=this.textures.get(pose).getSourceImage();
-          let sheet=base;
+          // 페인트와 빗자루가 비슷한 색이어도 의상의 경계는 원래 그림에서 판별한다.
+          const mask=paint?layerKeeperArt(base,[]).getContext('2d'):null;
+          let sheet=paint?paintMotionSheet(mask,pose,paint.tones):base;
           for(const item of layers){
             const key=item.id+'-'+pose;
             if(this.textures.exists(key))sheet=layerKeeperArt(sheet,[this.textures.get(key).getSourceImage()]);
             else if(this.textures.exists(item.id+'-right')){
-              sheet=bottomMotionSheet(sheet,pose,this.textures.get(item.id+'-right').getSourceImage(),item.art);
+              sheet=bottomMotionSheet(sheet,pose,this.textures.get(item.id+'-right').getSourceImage(),item.art,mask);
             }
-            else if(item.art==='tee')sheet=teeMotionSheet(sheet,pose);
+            else if(item.art==='tee')sheet=teeMotionSheet(sheet,pose,mask);
           }
           if(sheet===base)continue;
           sheets[pose]=pose+'-outfit';
