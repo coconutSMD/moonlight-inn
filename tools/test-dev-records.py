@@ -199,6 +199,35 @@ def check(browser, url):
     page.goto(idle)
     open_game(12310)
     print('OK small save with IndexedDB unavailable')
+    # A developer can try the complete wardrobe before the shop opens.
+    click('keeper')
+    expect(page.locator('.keeper-closet')).to_have_count(0)
+    page.keyboard.press('Escape')
+    click('settings')
+    expect(page.locator('.dev-controls')).not_to_contain_text('도도링 진화 장면')
+    grant = page.get_by_role('button', name='코스튬 모두 받기')
+    click('export')
+    grant.click()
+    expect(page.locator('#code')).to_have_value('')
+    expect(page.locator('#dev-costume-count')).to_have_text('4 / 4')
+    expect(grant).to_be_disabled()
+    click('export')
+    awarded = json.loads(b64decode(page.locator('#code').input_value()))['save']
+    assert awarded['costume'] == dict(owned=['costume-001','costume-002','costume-003','costume-004'],
+                                      equipped={}, tickets=0, pieces=0)
+    assert awarded['inn'] == 2 and awarded['gold'] == 12310
+    page.keyboard.press('Escape')
+    click('keeper')
+    click('wardrobe')
+    page.locator('[data-act="wardrobe-category"][data-id="bottom"]').click()
+    expect(page.locator('.wardrobe-slot')).to_have_count(2)
+    page.locator('.wardrobe-slot[data-id="costume-003"]').click()
+    click('wardrobe-apply')
+    open_game(12310)
+    assert page.evaluate('key=>JSON.parse(localStorage.getItem(key)).costume.equipped', KEY) == {'bottom':'costume-003'}
+    click('settings')
+    expect(grant).to_be_disabled()
+    print('OK all costumes before shop unlock, export, equip and reload')
     assert not errors, errors
     ctx.close()
 

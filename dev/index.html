@@ -358,6 +358,7 @@ body.page #view .hcard,body.page #view .relic{background:#2a1d13}
 .dev-control+.dev-control{border-top:1px solid #71553c}
 .dev-control small{display:block;font:14px/1.5 Paperlogy,sans-serif;color:#e7d1b2}
 .dev-control strong{font:19px/1.3 SignHeading,sans-serif}
+.dev-control .register-button:disabled{opacity:.55;filter:none;cursor:default}
 .dev-switch{gap:8px;min-width:94px}
 #perf-badge{position:fixed;left:50%;top:calc(4px + env(safe-area-inset-top));translate:-50% 0;z-index:95;pointer-events:none;
   padding:3px 9px;border-radius:6px;background:#000b;color:#cfe8b8;font:12px/1.4 ui-monospace,Menlo,monospace;white-space:nowrap}
@@ -3353,6 +3354,8 @@ const COSTUME_POOLS=COSTUME_GRADES.map(rule=>({...rule,items:COSTUMES.filter(ite
   .filter(pool=>pool.items.length);
 const COSTUME_WEIGHT=COSTUME_POOLS.reduce((sum,pool)=>sum+pool.rate,0);
 function costumeOpen(s){return !PUBLIC&&s.inn>=SHOP_INN;}
+// 개발판 도구로 받은 옷은 상점이 열리기 전에도 입을 수 있다.
+function wardrobeOpen(s){return costumeOpen(s)||(!PUBLIC&&s.costume.owned.length>0);}
 function wearablePieces(owned,outfit){
   const worn={};
   for(const slot of COSTUME_SLOTS){
@@ -3367,7 +3370,7 @@ function costumeFrom(saved,oldTickets=0){
     equipped:wearablePieces(owned,saved?.equipped)};
 }
 function applyCostume(s,outfit){
-  if(!costumeOpen(s)||!outfit||typeof outfit!=='object')return false;
+  if(!wardrobeOpen(s)||!outfit||typeof outfit!=='object')return false;
   const equipped=wearablePieces(s.costume.owned,outfit);
   if(Object.keys(equipped).length!==Object.keys(outfit).length)return false;
   s.costume.equipped=equipped;
@@ -6409,6 +6412,12 @@ function restoreWorkTimers(s){
 function grantDevGold(){
   if(!PUBLIC)state.gold+=10000;
 }
+function grantDevCostumes(s){
+  if(PUBLIC)return;
+  const owned=new Set(s.costume.owned);
+  for(const {id} of COSTUMES)owned.add(id);
+  s.costume.owned=[...owned];
+}
 function setQuickWork(enabled,s=state){
   if(s.quickTimers===enabled||(PUBLIC&&enabled))return;
   for(const [,field,duration] of WORK_TIMERS){
@@ -6786,7 +6795,7 @@ const WORLD={"phases":{"dawn":{"bg":"img/sky/dawn/bg.webp?h=bd87ecd8","top":"#10
 // ===== ASSET HASH START =====
 // tools/prep-assets.py 가 만든 값. 손으로 고치지 말고 도구를 다시 돌린다.
 const ASSET_HASH={"img/items/bat-wing.webp":"ee4920fd","img/items/bone.webp":"229e396b","img/items/borders/border-hero.webp":"3420e809","img/items/borders/border-high.webp":"4a7086e0","img/items/borders/border-legend.webp":"a8837052","img/items/borders/border-legendary.webp":"ea04d188","img/items/borders/border-rare.webp":"b83136f1","img/items/borders/border-uncommon.webp":"2fc9b550","img/items/borders/border-unique.webp":"4ed4fb85","img/items/broken-arrow.webp":"c4513f2e","img/items/gravel.webp":"be6cafaa","img/items/leaf.webp":"2dc55012","img/items/leather.webp":"83e3d5c2","img/items/pebble.webp":"bb421cfb","img/items/rope.webp":"d5efab0c","img/items/slime-jelly.webp":"b143caac","img/items/spider-silk.webp":"05276df5","img/items/twig.webp":"90b243ce","img/items/wild-mushroom.webp":"adb7aefd","img/items/wolf-tooth.webp":"ab453918","img/items/worn-glove.webp":"1db7593b","img/guestbook/catalog/anonymous-guest.webp":"5697e2fe","img/guestbook/catalog/bag.webp":"5ce37547","img/guestbook/catalog/chest.webp":"82af622d","img/guestbook/catalog/mushroom-soup.webp":"9d455d96","img/guestbook/catalog/oakleaf-potion.webp":"5baa3213","img/guestbook/catalog/wooden-cookbook.webp":"bd7a9b3b","img/tutorial/bag-items.webp":"c3bcd972","img/tutorial/bathing.webp":"cdc91759","img/tutorial/guest-cards.webp":"0db8839f","img/tutorial/item-sale.webp":"d454b4b7","img/tutorial/merchant-level.webp":"1d96952d","img/tutorial/merchant-loot.webp":"37206ff0","img/tutorial/merchant-shelf.webp":"fdba49d0","img/tutorial/merchant-visit.webp":"119f0df1","img/tutorial/return-gift.webp":"7e9337f1","img/tutorial/spring-hours.webp":"d473d2b6","img/tutorial/walking.webp":"78d61a86","img/restaurant/order-tickets/chill.webp":"48a30df4","img/restaurant/order-tickets/coin.webp":"ba502254","img/restaurant/order-tickets/cookbook.webp":"cf108762","img/restaurant/order-tickets/crate.webp":"3e7a6121","img/restaurant/order-tickets/flip.webp":"afcb85ec","img/restaurant/order-tickets/frame.webp":"18f30c34","img/restaurant/order-tickets/header.webp":"9d32e7ee","img/restaurant/order-tickets/lock.webp":"1ac7faff","img/restaurant/order-tickets/mushroom-pudding.webp":"8dca65e5","img/restaurant/order-tickets/panel-wood.webp":"67f85474","img/restaurant/order-tickets/restaurant-lv1.webp":"def92d42","img/restaurant/order-tickets/restaurant-lv2-preview.webp":"98a3a91c","img/restaurant/order-tickets/shelf-frame.webp":"815c8ce7","img/restaurant/order-tickets/shelf-plate.webp":"b5f3e466","img/restaurant/order-tickets/shelf-wood.webp":"819897cb","img/restaurant/order-tickets/slime-pudding.webp":"bc7a50eb","img/restaurant/order-tickets/stir.webp":"98c30fe7","img/restaurant/order-tickets/upgrade.webp":"297a80b2","audio/inn-theme-2.mp3":"de4b79db","audio/inn-theme-3.mp3":"cd58d405","audio/inn-theme-4.mp3":"67d60e5f","audio/inn-theme-5.mp3":"94db9525","audio/inn-theme.mp3":"4001084b"};
-const BUILD='ae22d063e58f';
+const BUILD='e9e4e562a0f1';
 // ===== ASSET HASH END =====
 // Every picture and font address carries a fingerprint of the file, so a changed file is fetched
 // at once and an unchanged one stays cached. Addresses written in this file are stamped by the tool;
@@ -7454,7 +7463,9 @@ function nextUnlocks(L,completed=false){
   if(L===SPRING_LEVELS[2].inn)unlocks.push('온천 2레벨 업그레이드 '+(completed?'해금':'가능'));
   if(L===PLAYER_ADVENTURE_INN)unlocks.push('마을 게시판 모험 '+(completed?'해금':'가능'));
   if(L===MERCHANT.innLevel)unlocks.push('방랑 상인 강담 방문');
-  if(L===SHOP_INN&&!PUBLIC)unlocks.push('상점·옷장 '+(completed?'해금':'이용 가능'));
+  /* DEV_ONLY_START */
+  if(L===SHOP_INN&&!PUBLIC)unlocks.push((state.costume.owned.length?'상점':'상점·옷장')+' '+(completed?'해금':'이용 가능'));
+  /* DEV_ONLY_END */
   const before={...state,inn:L-1},after={...state,inn:L};
   const newGuest=GUESTS.some(g=>{
     if(g.lodging?.level!==L||g.lodging.byInvitation||g.lodging.requires?.length)return false;
@@ -8885,11 +8896,7 @@ function devAttendanceStatusText(){
   if(!a.first)return '아직 출석한 적 없음';
   return (s.claimedToday?'오늘 출석함':'오늘 출석 가능')+' · 연속 '+s.streak+'일 · 좋은 보상 '+attendanceChanceText(s.chance);
 }
-/* DEV_ONLY_END */
-/* DEV_ONLY_START */
-function canReplayEvolution(){
-  return !PUBLIC&&state.discovered.includes('dodoring')&&!state.openingCue&&!activeDebut(state)&&!state.dodoringEvolutionCue&&!openingGuest;
-}
+function devCostumeText(){return state.costume.owned.length+' / '+COSTUMES.length;}
 function devKeeperText(){const k=state.keeper;return 'Lv. '+k.lv+' · '+keeperExpText(k)+' · 체력 '+k.hp+'/'+keeperStats(k).hp;}
 /* DEV_ONLY_END */
 function recordLabel(s){
@@ -9042,8 +9049,9 @@ function settingsFields(){
     +'<div class="dev-control"><div><strong>여관 주인 경험치</strong><small id="dev-keeper">'+devKeeperText()+'</small></div>'
     +'<div class="dev-att-buttons"><button type="button" class="register-button" data-act="dev-keeper-exp">경험치 150 받기</button>'
     +'<button type="button" class="register-button" data-act="dev-keeper-hp">체력 채우기</button></div></div>'
-    +'<div class="dev-control"><div><strong>도도링 진화 장면</strong><small>도도링의 별과 기록은 그대로예요</small></div>'
-    +'<button type="button" class="register-button" data-act="dev-evolution-replay"'+(canReplayEvolution()?'':' disabled')+'>다시 보기</button></div>'
+    +'<div class="dev-control"><div><strong>코스튬</strong><small id="dev-costume-count" aria-live="polite">'+devCostumeText()+'</small></div>'
+    +'<button type="button" class="register-button" data-act="dev-costumes" aria-label="코스튬 모두 받기"'
+    +(state.costume.owned.length===COSTUMES.length?' disabled':'')+'>모두 받기</button></div>'
     +'<div class="dev-control"><div><strong id="dev-work-label">작업 시간 5초</strong><small id="dev-work-scope">건설 · 업그레이드 · 요리 제작</small></div>'
     +'<button type="button" role="switch" class="register-button dev-switch" data-act="dev-quick" aria-labelledby="dev-work-label" aria-describedby="dev-work-scope" aria-checked="'+state.quickTimers+'">'
     +'<i aria-hidden="true"></i><span>'+(state.quickTimers?'켬':'끔')+'</span></button></div>'
@@ -9387,7 +9395,7 @@ function fillWardrobeGrid(){
 }
 window.addEventListener('resize',fillWardrobeGrid);
 function openWardrobe(id=''){
-  if(!costumeOpen(state))return;
+  if(!wardrobeOpen(state))return;
   const player=state.costume;
   const selected=player.owned.includes(id)?COSTUME_BY_ID.get(id):null;
   fitting={look:wearablePieces(player.owned,player.equipped),pose:'front-right'};
@@ -9449,7 +9457,7 @@ function showWardrobePose(panel,step=0){
   showKeeperLook(panel.querySelector('.keeper-figure'),pose,look);
 }
 function editWardrobe(action,id){
-  if(!fitting||!$('#layer .wardrobe')||!costumeOpen(state))return;
+  if(!fitting||!$('#layer .wardrobe')||!wardrobeOpen(state))return;
   if(action==='wardrobe-apply'){
     if(!activeWriter()||!applyCostume(state,fitting.look))return;
     save(lastTick);syncKeeperHud();
@@ -9927,7 +9935,7 @@ function keeperPanel(){
     +'<div class="keeper-exp"><dt>경험치</dt><dd>'+keeperExpText(k)+'</dd><span class="keeper-bar" aria-hidden="true"><i style="width:'+(keeperExpRatio(k)*100).toFixed(1)+'%"></i></span></div>'
     +'<div><dt>체력</dt><dd>'+k.hp+' / '+st.hp+'</dd></div><div><dt>공격력</dt><dd>'+st.atk+'</dd></div><div><dt>운</dt><dd>'+st.luck+'</dd></div></dl>'
     /* DEV_ONLY_START */
-    +(costumeOpen(state)?'<button type="button" class="wardrobe-button keeper-closet" data-act="wardrobe" aria-haspopup="dialog">코스튬</button>':'')
+    +(wardrobeOpen(state)?'<button type="button" class="wardrobe-button keeper-closet" data-act="wardrobe" aria-haspopup="dialog">코스튬</button>':'')
     /* DEV_ONLY_END */
     +'</div>';
 }
@@ -9939,7 +9947,7 @@ function keeperSig(){const k=state.keeper;return [state.innkeeper,state.inn,k.lv
 function updateKeeperInfo(body,sig){
   body.innerHTML=keeperPanel();body.dataset.sig=sig;
   /* DEV_ONLY_START */
-  if(costumeOpen(state))showKeeperLook(body.querySelector('.keeper-figure'),'front-right',state.costume.equipped);
+  if(wardrobeOpen(state))showKeeperLook(body.querySelector('.keeper-figure'),'front-right',state.costume.equipped);
   /* DEV_ONLY_END */
 }
 function openKeeperInfo(){
@@ -9969,7 +9977,7 @@ function syncKeeperHud(){
   if(sig===keeperHudSig)return;
   keeperHudSig=sig;
   /* DEV_ONLY_START */
-  showKeeperLook(hud.querySelector('.kh-portrait'),'front',costumeOpen(state)?state.costume.equipped:{});
+  showKeeperLook(hud.querySelector('.kh-portrait'),'front',wardrobeOpen(state)?state.costume.equipped:{});
   /* DEV_ONLY_END */
   hud.querySelector('.kh-name').textContent=state.innkeeper;
   hud.querySelector('.kh-lv').textContent='Lv. '+k.lv;
@@ -10123,7 +10131,7 @@ function sweepStage(host,pick){
   const ready=new Promise(r=>{resolveReady=r;});
   const art=name=>asset('img/minigames/sweep/'+name+'.webp');
   const [w0,h0]=size();
-  const outfit=costumeOpen(state)?state.costume.equipped:{};
+  const outfit=wardrobeOpen(state)?state.costume.equipped:{};
   const layers=wornLayers(outfit),paint=keeperPaint(outfit);
   const sheets={walk:'walk',sweep:'sweep'};
   const game=new Phaser.Game({type:Phaser.AUTO,parent:host,width:w0,height:h0,transparent:true,banner:false,audio:{noAudio:true},
@@ -11537,12 +11545,15 @@ document.addEventListener('click',function(e){
      if(label)label.textContent=devKeeperText();
      $('#code').value='';
      save(lastTick);updateDyn();break;}
-   case 'dev-evolution-replay':
-     if(PUBLIC||!ownsSession||!b.closest('.dev-controls'))break;
-     tick();
-     if(!b.isConnected||!canReplayEvolution())break;
-     evolutionReplay=true;
-     beginOpening(false,null,true);
+   case 'dev-costumes':
+     if(PUBLIC||!activeWriter()||!b.closest('.dev-controls'))break;
+     tick();if(!b.isConnected)break;
+     grantDevCostumes(state);
+     $('#dev-costume-count').textContent=devCostumeText();
+     b.disabled=true;
+     $('#code').value='';
+     save(lastTick);
+     if(tab==='shop')render();
      break;
    case 'dev-att-next':
    case 'dev-att-skip':
@@ -11865,7 +11876,7 @@ const DODORING_CUES=[
   {id:'business-card',text:'아, 제 소개가 늦었네요. 네이처 마을에서 온 기자 도도링입니다. 제 명함이에요!',pose:'front'},
   ...DODORING_CARD_CUES
 ];
-let evolutionReplay=false,openingGuest=null,openingAffinity=null,openingEvolution=false,openingIndex=0,cueElapsed=0,openingFrame=0,openingLast=null;
+let openingGuest=null,openingAffinity=null,openingEvolution=false,openingIndex=0,cueElapsed=0,openingFrame=0,openingLast=null;
 let openingLayout=null,walkCycles=0,cueDuration=0;
 let openingCues=DODORING_CUES,openingArt=WORLD.guests.dodoring;
 const crossingCue=DODORING_CUES.findIndex(c=>c.id==='cross');
@@ -12015,8 +12026,7 @@ function setOpeningCue(index){
     handoff.innerHTML=guestFieldEntry(guest);
   }
   if(cue.register)discoverGuest(state,openingGuest);
-  if(evolutionReplay){}
-  else if(openingEvolution)state.dodoringEvolutionCue=cue.id;
+  if(openingEvolution)state.dodoringEvolutionCue=cue.id;
   else if(openingAffinity)openingAffinity.cue=cue.id;
   else state[openingGuest==='dodoring'?'openingCue':openingGuest+'Cue']=cue.id;
   save(lastTick);
@@ -12096,7 +12106,7 @@ function beginOpening(animateCamera=false,affinity=null,evolution=false){
     const form=WORLD.guests[guestArtKey('dodoring',2)];
     warmArt([form.turn.left,form.lookAround.src,form.idle.src,form.blink.src,form.front.src]);
   }
-  const savedCue=evolutionReplay?'':evolution?state.dodoringEvolutionCue:affinity?affinity.cue:debut?state[debut+'Cue']:state.openingCue;
+  const savedCue=evolution?state.dodoringEvolutionCue:affinity?affinity.cue:debut?state[debut+'Cue']:state.openingCue;
   setOpeningCue(Math.max(0,openingCues.findIndex(c=>c.id===savedCue)));
 }
 function endOpening(){
@@ -12105,9 +12115,7 @@ function endOpening(){
   const affinity=openingAffinity;
   let companion;
   tick();
-  if(evolutionReplay){
-    // 개발판 다시 보기는 도도링의 별과 저장을 바꾸지 않는다.
-  }else if(openingEvolution){
+  if(openingEvolution){
     finishDodoringEvolution();
     resumeAwayBacklog();
   }else if(affinity){
@@ -12122,7 +12130,7 @@ function endOpening(){
     state.nextGuest=state.t+spawnInterval();
     scheduleBamiDebut(state);
   }
-  openingGuest=null;openingAffinity=null;openingEvolution=false;evolutionReplay=false;
+  openingGuest=null;openingAffinity=null;openingEvolution=false;
   const pausedFor=performance.now()-guestWalkPausedAt;
   for(const walk of guestWalks)walk.start+=pausedFor;
   if(!$('#layer').hidden)closeModal();
@@ -12266,7 +12274,7 @@ function parkSession(){
   // 다른 창이 이어받으면 이 창의 미니게임은 멈춘다(그 창이 체력을 돌려준다).
   if(advGame){advGame.stop();advGame=null;}
   clearTimeout(advRun?.showTimer);advRun=null;
-  cancelAnimationFrame(openingFrame);openingGuest=null;openingAffinity=null;openingEvolution=false;evolutionReplay=false;
+  cancelAnimationFrame(openingFrame);openingGuest=null;openingAffinity=null;openingEvolution=false;
   $('#opening').hidden=true;document.body.classList.remove('in-opening','in-guest-debut');
   pointGuideAt(null);
   const layer=$('#layer');

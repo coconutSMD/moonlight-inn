@@ -1263,8 +1263,9 @@ def check_dodoring_evolution(browser, url):
             const ids=['dodoring','bami','haeba','puru','dor','namuna'];
             const trip={id:'observe-ants', name:'개미 관찰하기', rarity:'일반',
                 durationMs:900000, leftMs:0, xp:150, items:{}};
-            localStorage.setItem('moonlight-inn-v1', JSON.stringify({
-                v:1, innkeeper:'솔잎', inn:5, heroes:{}, parties:[], boardBuilt:true, hotSpringLevel:1,
+            localStorage.setItem('moonlight-inn-v1:dev:confirmed-release','999.0/999.0');
+            localStorage.setItem('dev:moonlight-inn-v1', JSON.stringify({
+                v:1, season:1, innkeeper:'솔잎', inn:5, gold:1000, heroes:{}, parties:[], boardBuilt:true, hotSpringLevel:1,
                 openingCue:'', dodoringLetter:'read', discovered:ids, seen:{도도링:20},
                 guestWorld:{guestbookGuide:'read',introduced:ids, merchantGuide:'read', waiting:[{id:'dodoring',kind,misses:20}]},
                 guestJournals:{dodoring:{xp:3465,trip}}, nextGuest:1000, lastSeen:Date.now()
@@ -1283,7 +1284,7 @@ def check_dodoring_evolution(browser, url):
             expect(dialog).to_be_visible()
         dialog.get_by_role("button", name="확인").tap()
         page.clock.run_for(500)
-        saved = page.evaluate("JSON.parse(localStorage.getItem('moonlight-inn-v1'))")
+        saved = page.evaluate("JSON.parse(localStorage.getItem('dev:moonlight-inn-v1'))")
         assert (saved["seen"]["도도링"], saved["evolution"]["dodoring"], saved["dodoringEvolutionCue"]) == (21, 2, "")
         if purpose == "service":
             bath = page.locator(".spring-basin .guest-service")
