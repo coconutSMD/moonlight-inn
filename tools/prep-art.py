@@ -765,6 +765,60 @@ def prepare_cards_ui(art, check_only):
     h = 104
     save(blank.resize((round(blank.width * h / blank.height), h), Image.Resampling.LANCZOS), out / 'pair-banner.webp', exact=True)
 
+def compose_shop_banner(ban):
+    """‘상점’ 간판. 원본은 그림·글씨가 왼쪽에 쏠리고 덩굴이 오른쪽에 있어서, 틀만 남기고 다시 조립한다.
+    틀은 왼쪽 끝(모서리 잎 포함)을 뒤집어 오른쪽 끝으로 쓰고 가운데는 맑은 바탕을 이어 붙인다.
+    아이콘과 글씨는 가운데로 모으고, 덩굴은 줄여서 양쪽 끝에 마주 보게 둔다(왼쪽은 뒤집은 것).
+    좌표는 간판을 자른 그림(1826×437) 기준이다."""
+    bg = (62, 39, 25)
+    w, h = ban.size
+    flip = Image.Transpose.FLIP_LEFT_RIGHT
+    cap = ban.crop((0, 0, 200, h))
+    strip = ban.crop((990, 0, 1170, h))
+    middle = Image.new('RGBA', (w - 400, h))
+    for i in range(0, w - 400, strip.width):
+        middle.paste(strip if (i // strip.width) % 2 == 0 else strip.transpose(flip), (i, 0))
+    base = Image.new('RGBA', (w, h))
+    base.paste(cap, (0, 0)); base.paste(middle, (200, 0)); base.paste(cap.transpose(flip), (w - 200, 0))
+    def piece(box, solid):
+        """바탕과 다른 부분만 잘라 낸다. solid면 안쪽 구멍까지 채운다(아이콘·글씨), 아니면 연하게 섞는다(덩굴)."""
+        crop = ban.crop(box)
+        pw, ph = crop.size
+        px = crop.load()
+        dist = [[max(abs(px[x, y][i] - bg[i]) for i in range(3)) for x in range(pw)] for y in range(ph)]
+        alpha = Image.new('L', (pw, ph), 0)
+        if solid:
+            out, todo = set(), [(x, y) for x in range(pw) for y in range(ph) if x in (0, pw - 1) or y in (0, ph - 1)]
+            while todo:
+                x, y = todo.pop()
+                if (x, y) in out or not (0 <= x < pw and 0 <= y < ph) or dist[y][x] > 10:
+                    continue
+                out.add((x, y))
+                todo += [(x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)]
+            for y in range(ph):
+                for x in range(pw):
+                    if (x, y) not in out:
+                        alpha.putpixel((x, y), 255)
+        else:
+            for y in range(ph):
+                for x in range(pw):
+                    alpha.putpixel((x, y), max(0, min(255, int((dist[y][x] - 5) * 22))))
+        crop.putalpha(alpha)
+        top = min((y for y in range(ph) for x in range(pw) if alpha.getpixel((x, y))), default=0)
+        return crop.crop(crop.getbbox()), box[1] + top
+    icon, icon_y = piece((205, 60, 565, 385), True)
+    text, text_y = piece((619, 60, 985, 385), True)
+    vine, vine_y = piece((1180, 60, 1690, 385), False)
+    gap = 70
+    left = (w - (icon.width + gap + text.width)) // 2
+    base.alpha_composite(icon, (left, icon_y))
+    base.alpha_composite(text, (left + icon.width + gap, text_y))
+    small = vine.resize((round(vine.width * .62), round(vine.height * .62)), Image.Resampling.LANCZOS)
+    y = vine_y + (vine.height - small.height) // 2
+    base.alpha_composite(small, (w - 170 - small.width, y))
+    base.alpha_composite(small.transpose(flip), (170, y))
+    return base
+
 def prepare_shop_ui(art, check_only):
     """상점 화면 그림. art/ui/shop/ → dev/img/shop/ (개발판 전용).
     menu-sheet.png(메뉴판 시안, 2배 픽셀 아님)에서 알파 128 기준으로 조각을 잘라 쓴다:
@@ -842,7 +896,7 @@ def prepare_shop_ui(art, check_only):
                       ('ticket', (80, 646, 158, 716)), ('goods', (80, 744, 158, 814)), ('deal', (80, 846, 158, 918)),
                       ('piece', (80, 946, 158, 1018))):
         parts[f'icon-{name}'] = cut_icon(sheet, box)
-    banner = load('banner.png', (2172, 724)).crop((173, 129, 1999, 566))
+    banner = compose_shop_banner(load('banner.png', (2172, 724)).crop((173, 129, 1999, 566)))
     parts['banner'] = banner.resize((round(banner.width * 144 / banner.height), 144), Image.Resampling.LANCZOS)
     orb = load('costume-orb.png', (1536, 1024)).crop((468, 65, 1063, 936))
     parts['costume-orb'] = orb.resize((round(orb.width * 440 / orb.height), 440), Image.Resampling.LANCZOS)
