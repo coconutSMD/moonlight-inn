@@ -310,10 +310,16 @@ def check_costume(browser, url):
             })];
         }""")
 
+    shelf = page.locator('.shop2-exchange[data-id="piece"]')
     for width, height in [(1920, 1080), (1024, 600)]:
         page.set_viewport_size(dict(width=width, height=height))
         reference = shop_layout('ticket')
         assert shop_layout('piece') == reference
+        expect(shelf.locator('article')).to_have_count(1)
+        expect(shelf.locator('h3')).to_have_text('코스튬 뽑기권')
+        expect(shelf.locator('.shop2-qty')).to_have_text('1장')
+        expect(shelf.locator('.shop2-limit')).to_have_text('마법의 조각 10개')
+        expect(shelf.get_by_role('button', name='교환하기')).to_be_disabled()
         assert shop_layout('costume') == reference
     expect(page.locator('.costume-wallet')).to_contain_text('5장')
     # The controls stay over the artwork, including on short landscape screens.
@@ -561,6 +567,8 @@ def check_costume(browser, url):
     page.locator('[data-act="shop-tab"][data-id="piece"]').click()
     click('costume-exchange')
     click('costume-confirm')
+    expect(shelf.locator('article')).to_have_count(1)
+    expect(shelf.get_by_role('button', name='교환하기')).to_be_disabled()
     equipped = wardrobe()
     assert equipped == dict(tickets=1, pieces=0, owned=['costume-010','costume-001'], equipped={'top':'costume-001'})
     # The exchange ticket yields shorts. Previewing them must keep the tee on.

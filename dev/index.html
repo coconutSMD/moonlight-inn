@@ -1106,7 +1106,6 @@ body.page #view.reading{
   background:linear-gradient(#2e2119,#3b2a1f);box-shadow:inset 0 0 0 1px #5f452f,0 3px 6px #160e09}
 .shop2-main h2{display:flex;align-items:center;gap:8px;margin:0;color:#fff1c7;font:700 clamp(18px,2.6vmin,23px)/1.25 Paperlogy,sans-serif}
 .shop2-main header p{margin:3px 0 0;color:#cdb48c;font-size:14px}
-.shop2-unknown{display:grid;place-items:center;width:100%;height:100%;color:#a88d67;font:700 22px/1 Paperlogy,sans-serif;font-style:normal}
 /* 뽑기 */
 .shop2-buy{display:flex;align-items:center;justify-content:center;gap:6px;min-height:48px;border:2px solid #8a5a26;border-radius:7px;cursor:pointer;
   background:linear-gradient(#f3cd73,#d7952f);color:#3a2210;font:700 16px/1.2 Paperlogy,sans-serif;box-shadow:inset 0 2px #ffe9a8,inset 0 -3px #a8651d,0 3px 4px #140b06}
@@ -7095,7 +7094,7 @@ const WORLD={"phases":{"dawn":{"bg":"img/sky/dawn/bg.webp?h=bd87ecd8","top":"#10
 // ===== ASSET HASH START =====
 // tools/prep-assets.py 가 만든 값. 손으로 고치지 말고 도구를 다시 돌린다.
 const ASSET_HASH={"img/items/bat-wing.webp":"ee4920fd","img/items/bone.webp":"229e396b","img/items/borders/border-hero.webp":"3420e809","img/items/borders/border-high.webp":"4a7086e0","img/items/borders/border-legend.webp":"a8837052","img/items/borders/border-legendary.webp":"ea04d188","img/items/borders/border-rare.webp":"b83136f1","img/items/borders/border-uncommon.webp":"2fc9b550","img/items/borders/border-unique.webp":"4ed4fb85","img/items/broken-arrow.webp":"c4513f2e","img/items/gravel.webp":"be6cafaa","img/items/leaf.webp":"2dc55012","img/items/leather.webp":"83e3d5c2","img/items/pebble.webp":"bb421cfb","img/items/rope.webp":"d5efab0c","img/items/slime-jelly.webp":"b143caac","img/items/spider-silk.webp":"05276df5","img/items/twig.webp":"90b243ce","img/items/wild-mushroom.webp":"adb7aefd","img/items/wolf-tooth.webp":"ab453918","img/items/worn-glove.webp":"1db7593b","img/guestbook/catalog/anonymous-guest.webp":"5697e2fe","img/guestbook/catalog/bag.webp":"5ce37547","img/guestbook/catalog/chest.webp":"82af622d","img/guestbook/catalog/mushroom-soup.webp":"9d455d96","img/guestbook/catalog/oakleaf-potion.webp":"5baa3213","img/guestbook/catalog/wooden-cookbook.webp":"bd7a9b3b","img/tutorial/bag-items.webp":"c3bcd972","img/tutorial/bathing.webp":"cdc91759","img/tutorial/guest-cards.webp":"0db8839f","img/tutorial/item-sale.webp":"d454b4b7","img/tutorial/merchant-level.webp":"1d96952d","img/tutorial/merchant-loot.webp":"37206ff0","img/tutorial/merchant-shelf.webp":"fdba49d0","img/tutorial/merchant-visit.webp":"119f0df1","img/tutorial/return-gift.webp":"7e9337f1","img/tutorial/spring-hours.webp":"d473d2b6","img/tutorial/walking.webp":"78d61a86","img/restaurant/order-tickets/chill.webp":"48a30df4","img/restaurant/order-tickets/coin.webp":"ba502254","img/restaurant/order-tickets/cookbook.webp":"cf108762","img/restaurant/order-tickets/crate.webp":"3e7a6121","img/restaurant/order-tickets/flip.webp":"afcb85ec","img/restaurant/order-tickets/frame.webp":"18f30c34","img/restaurant/order-tickets/header.webp":"9d32e7ee","img/restaurant/order-tickets/lock.webp":"1ac7faff","img/restaurant/order-tickets/mushroom-pudding.webp":"8dca65e5","img/restaurant/order-tickets/panel-wood.webp":"67f85474","img/restaurant/order-tickets/restaurant-lv1.webp":"def92d42","img/restaurant/order-tickets/restaurant-lv2-preview.webp":"98a3a91c","img/restaurant/order-tickets/shelf-frame.webp":"815c8ce7","img/restaurant/order-tickets/shelf-plate.webp":"b5f3e466","img/restaurant/order-tickets/shelf-wood.webp":"819897cb","img/restaurant/order-tickets/slime-pudding.webp":"bc7a50eb","img/restaurant/order-tickets/stir.webp":"98c30fe7","img/restaurant/order-tickets/upgrade.webp":"297a80b2","audio/inn-theme-2.mp3":"de4b79db","audio/inn-theme-3.mp3":"cd58d405","audio/inn-theme-4.mp3":"67d60e5f","audio/inn-theme-5.mp3":"94db9525","audio/inn-theme.mp3":"4001084b"};
-const BUILD='09a0a27cea59';
+const BUILD='9d9f7cec5b7a';
 // ===== ASSET HASH END =====
 // Every picture and font address carries a fingerprint of the file, so a changed file is fetched
 // at once and an unchanged one stays cached. Addresses written in this file are stamped by the tool;
@@ -9545,10 +9544,7 @@ function showKeeperLook(host,pose,outfit){
 const SHOP_COSTUME={id:'costume',name:'코스튬'};
 const SHOP_EXCHANGE=[
   {id:'ticket',name:'캐시',note:'여관 티켓',items:INN_TICKET_PACKS},
-  {id:'piece',name:'조각 교환',items:[
-    {id:COSTUME_TICKET,name:'코스튬 뽑기권',img:ITEM_CATALOG.get(COSTUME_TICKET).icon,qty:'1장'},
-    {name:'요리 레시피북',img:'img/restaurant/order-tickets/cookbook.webp?h=cf108762',qty:'x1'},
-    {name:'직원 ???',qty:'영구'}]}
+  {id:'piece',name:'조각 교환'}
 ];
 let shopTab=SHOP_COSTUME.id;
 function shopTicketView(t){
@@ -9593,7 +9589,7 @@ function confirmTicketPurchase(button,n){
   toast('여관 티켓 '+n+'장을 구매했어요.');
 }
 const SHOP_TICKET='<img class="currency-icon" src="img/currency/inn-voucher.webp?h=1c4d6cce" alt="" draggable="false">';
-function shopArt(src,alt=''){return src?'<img src="'+asset(src)+'" alt="'+esc(alt)+'" draggable="false">':'<i class="shop2-unknown" aria-hidden="true">?</i>';}
+function shopArt(src){return '<img src="'+asset(src)+'" alt="" draggable="false">';}
 const COSTUME_ORB='<img class="currency-icon" src="img/shop/costume-orb.webp?h=a47299e1" alt="" draggable="false">';
 const MAGIC_PIECE='<img class="currency-icon" src="img/shop/icon-piece.webp?h=40c1b9f8" alt="" draggable="false">';
 // The supplied 816 × 558 panel already includes the machine, flourish and both balance frames.
@@ -9621,18 +9617,14 @@ function shopCostumeView(){
     +'<div class="shop2-pulls">'+pull(1,'1회')+pull(5,'5+1회')+'</div></section>';
 }
 function shopPieceView(t){
-  const pieces=state.costume.pieces;
-  const cards=t.items.map(it=>{
-    const ticket=it.id===COSTUME_TICKET;
-    return '<article class="shop2-card"><h3>'+esc(it.name)+'</h3>'
-      +'<div class="shop2-card-art">'+shopArt(it.img)+'<span class="shop2-qty">'+esc(it.qty)+'</span></div>'
-      +'<p class="shop2-limit">'+(ticket?'마법의 조각 '+COSTUME_EXCHANGE+'개':'준비 중')+'</p>'
-      +'<button type="button" class="shop2-buy shop2-buy-art"'+(ticket?' data-act="costume-exchange"':'')
-      +(!ticket||pieces<COSTUME_EXCHANGE?' disabled':'')+'>'+(ticket?'교환하기':'미정')+'</button></article>';
-  }).join('');
-  return '<section class="shop2-exchange" data-id="piece" aria-labelledby="shop2-head"><header><h2 id="shop2-head">조각 교환</h2>'
+  const pieces=state.costume.pieces,ticket=ITEM_CATALOG.get(COSTUME_TICKET);
+  return '<section class="shop2-exchange" data-id="piece" aria-labelledby="shop2-head"><header><h2 id="shop2-head">'+esc(t.name)+'</h2>'
     +'<p>'+MAGIC_PIECE+' 마법의 조각 <b>'+pieces.toLocaleString('ko-KR')+'개</b></p></header>'
-    +'<div class="shop2-grid">'+cards+'</div></section>';
+    +'<div class="shop2-grid"><article class="shop2-card"><h3>'+esc(ticket.name)+'</h3>'
+    +'<div class="shop2-card-art">'+shopArt(ticket.icon)+'<span class="shop2-qty">1장</span></div>'
+    +'<p class="shop2-limit">마법의 조각 '+COSTUME_EXCHANGE+'개</p>'
+    +'<button type="button" class="shop2-buy shop2-buy-art" data-act="costume-exchange"'
+    +(pieces<COSTUME_EXCHANGE?' disabled':'')+'>교환하기</button></article></div></section>';
 }
 function costumeDialog(title,html,mode){
   const back=mode==='wardrobe'
