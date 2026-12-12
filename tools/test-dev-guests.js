@@ -929,6 +929,51 @@ console.log('여관 2레벨 웰컴 이벤트, 뽑기 제외, 상·하의와 장�
   roll=oldRoll;
 }
 
+// 5레벨 완공은 차무새의 첫 방문과 별개로 일반 레시피북을 한 권만 더한다.
+for(const offline of [false,true]){
+  const book='recipe-book:일반';
+  let s=finishedOpening(4);
+  s.nextGuest=1e12;s.gold=5000;s.dodoringLetter='read';
+  s.guestWorld.merchantGuide='read';
+  s.discovered=game.GUESTS.map(g=>g.id);
+  s.guestWorld.introduced=[...s.discovered];
+  s.guestWorld.recipes=['slime-pudding','mushroom-pudding'];
+  const before=offline?2:0;
+  if(before)game.givePlayerItem(book,'일반 레시피북',before,'일반');
+  assert.ok(game.upgradeInn());
+  game.advance(5*hour-1,offline);
+  assert.deepEqual([s.inn,s.recipeWelcomePending,s.guestWorld.items[book]||0],[4,false,before]);
+  game.advance(1,offline);
+  assert.deepEqual([s.inn,s.recipeWelcomePending,s.guestWorld.items[book]],[5,true,before+1]);
+  assert.ok(s.guestWorld.bagUnlocked&&game.unreadEntry(s,'bag',book));
+  assert.ok(!s.guestWorld.discoveredItems.includes(book));
+  assert.equal(s.guestWorld.items['tutorial-recipe-book'],undefined);
+  assert.equal(s.recipeGiftFrom,'');
+  s=game.load(JSON.stringify(s));
+  assert.deepEqual([s.recipeWelcomePending,s.guestWorld.items[book]],[true,before+1]);
+  s.recipeWelcomePending=false;
+  assert.equal(game.readRecipeBook(book).id,'fried-bat-wings');
+  s=game.load(JSON.stringify(s));
+  assert.deepEqual([s.recipeWelcomePending,s.guestWorld.items[book]||0],[false,before]);
+  assert.equal(game.readRecipeBook(book),null);
+  assert.equal(s.guestWorld.items[book]||0,before);
+}
+{
+  const book='recipe-book:일반',original=finishedOpening(4);
+  const overdue=JSON.parse(JSON.stringify(original));
+  overdue.t=overdue.buildEnd=hour;
+  delete overdue.recipeWelcomePending;
+  const s=game.load(overdue);
+  assert.equal(original.guestWorld.items[book],undefined);
+  assert.equal(s.guestWorld.items[book],1);
+  assert.ok(s.recipeWelcomePending&&game.unreadEntry(s,'bag',book));
+  const old=finishedOpening(5);
+  delete old.recipeWelcomePending;
+  const loaded=game.load(JSON.stringify(old));
+  assert.deepEqual([loaded.recipeWelcomePending,loaded.guestWorld.items[book]],[false,undefined]);
+}
+console.log('여관 5레벨 일반 레시피북 지급·정산·복원·사용 검사 통과');
+
 // 5→6레벨: 6,000골드·나뭇가지 3·돌 3·밧줄 2, 5시간. 6레벨은 객실 5개, 숙박비는 정해질 때까지 5레벨과 같다.
 {
   let inn=finishedOpening(5);
@@ -949,6 +994,8 @@ console.log('여관 2레벨 웰컴 이벤트, 뽑기 제외, 상·하의와 장�
   game.advance(5*hour,true);
   assert.equal(inn.inn,6);
   assert.ok(inn.buildNotices.includes('inn:6'));
+  assert.equal(inn.guestWorld.items['recipe-book:일반'],undefined);
+  assert.equal(inn.recipeWelcomePending,false);
   assert.deepEqual([game.roomCap(),game.roomRate()],[5,9]);
   inn.gold=1e9;
   assert.equal(game.upgradeInn(),false);

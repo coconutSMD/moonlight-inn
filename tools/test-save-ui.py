@@ -594,6 +594,40 @@ def check_offline_build_notices(browser, public):
         ctx.close()
 
 
+def check_recipe_welcome(browser, public):
+    ctx = browser.new_context(locale="ko-KR", has_touch=True, viewport={"width": 1000, "height": 750})
+    page = ctx.new_page()
+    url = public + "dev/"
+    open_fixture_storage(page, url)
+    ids = ["dodoring", "bami", "puru", "haeba", "dor"]
+    progress = {
+        "v": 1, "innkeeper": "솔잎", "inn": 4, "gold": 0, "heroes": {}, "parties": [], "openingCue": "", "dodoringLetter": "read",
+        "buildEnd": 1000, "boardBuilt": True, "nextGuest": 10**12, "discovered": ids,
+        "guestWorld": {"guestbookGuide": "read", "merchantGuide": "read", "itemGuide": "read", "introduced": ids,
+                       "items": {"twig": 1}, "recipes": ["slime-pudding", "mushroom-pudding"]},
+    }
+    page.evaluate("""([k,s])=>{s.lastSeen=Date.now()-2000;localStorage.setItem(k,JSON.stringify(s))}""", [DEV_KEY, progress])
+    page.goto(url)
+    page.get_by_role("dialog", name="여관 5레벨 업그레이드 완료!").get_by_role("button", name="확인").tap()
+    welcome = page.get_by_role("dialog", name="웰컴 이벤트")
+    expect(welcome.locator(".welcome-gift")).to_have_text("일반 레시피북 1권")
+    expect(welcome.locator(".costume-tile img")).to_have_attribute("src", re.compile("wooden-cookbook"))
+    page.reload()
+    expect(welcome).to_be_visible()
+    welcome.get_by_role("button", name="확인").tap()
+    page.locator('#tabs [data-tab="bag"]').tap()
+    page.locator('[data-group="bag"][data-id="recipe-book:일반"]').tap()
+    page.locator('[data-act="read-recipe-book"]').tap()
+    expect(page.locator("#bag-item-title")).to_have_text("박쥐 날개 튀김 레시피")
+    page.reload()
+    expect(page.locator("#loading")).to_be_hidden()
+    expect(welcome).to_have_count(0)
+    saved = page.evaluate("k=>JSON.parse(localStorage.getItem(k))", DEV_KEY)
+    assert not saved["recipeWelcomePending"] and "recipe-book:일반" not in saved["guestWorld"]["items"]
+    assert "fried-bat-wings" in saved["guestWorld"]["recipes"]
+    ctx.close()
+
+
 def check_construction_during_dialogue(browser, public):
     ctx = browser.new_context(locale="ko-KR")
     page = ctx.new_page()
@@ -772,6 +806,7 @@ if __name__ == "__main__":
         check_inn_focus(browser, public)
         check_return_and_backup(browser, public)
         check_offline_build_notices(browser, public)
+        check_recipe_welcome(browser, public)
         check_construction_during_dialogue(browser, public)
         check_overlapping_events(browser, public)
         check_return_settlements(browser, public)
