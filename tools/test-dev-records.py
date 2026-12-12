@@ -235,6 +235,7 @@ def check_costume(browser, url):
     expect(page.locator('.costume-wallet')).to_contain_text('5장')
     expect(page.locator('.shop2-pool-slot')).to_have_count(1)
     click('costume-rates')
+    expect(page.locator('.wardrobe-back')).to_have_count(0)
     expect(page.locator('.costume-rates tbody tr')).to_have_count(1)
     expect(page.locator('.costume-rates tbody tr > *')).to_have_text(['일반', '100%', '1개'])
     click('close')
@@ -244,6 +245,14 @@ def check_costume(browser, url):
     assert wardrobe() == dict(tickets=5, pieces=5, owned=[], equipped={})
     click('wardrobe')
     panel = page.locator('.wardrobe')
+    back = panel.get_by_role('button', name='내 정보로 돌아가기')
+    assert back.evaluate("""button=>{
+        const box=button.getBoundingClientRect(), header=button.closest('header');
+        const title=header.querySelector('h2').getBoundingClientRect();
+        const close=header.querySelector('.inn-close').getBoundingClientRect();
+        return box.width>=44 && box.height>=44 && box.top===close.top &&
+            box.right<=title.left && title.right<=close.left;
+    }""")
     expect(panel.locator('.wardrobe-slot')).to_have_count(0)
     expect(panel.locator('.wardrobe-list h3')).to_have_text('내 의상 (0)')
     expect(panel).not_to_contain_text('흰 티')
@@ -263,6 +272,9 @@ def check_costume(browser, url):
             a.top===b.top && Math.abs(a.width-b.width)<1 && a.height===b.height && a.height>=44 &&
             buttons.every(el=>getComputedStyle(el).backgroundImage.includes('/costumes/frame.webp'));
     }""")
+    back.tap()
+    expect(page.locator('#keeper-title')).to_have_text('내 정보')
+    expect(page.locator('.keeper-closet')).to_be_focused()
     click('close')
     # The first tee goes into the closet and five duplicates earn a piece each.
     page.locator('[data-act="costume-draw"][data-i="5"]').click()
@@ -380,6 +392,12 @@ def check_costume(browser, url):
     check_tee(True, True)
     click('wardrobe-pick')
     check_tee(True, False)
+    back.press('Enter')
+    expect(closet).to_be_focused()
+    assert wardrobe() == equipped
+    closet.tap()
+    check_tee(True, True)
+    click('wardrobe-pick')
     click('wardrobe-clear')
     check_tee(True, True)
     click('wardrobe-pick')
