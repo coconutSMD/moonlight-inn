@@ -23,7 +23,7 @@
 #        python -I tools/prep-art.py --dev-costumes art  (코스튬 착용 레이어와 옷장 아이콘 갱신)
 #        python -I tools/prep-art.py --dev-minigames art  (플레이어 모험 미니게임 그림 갱신)
 #        python -I tools/prep-art.py --dev-adventure-ui art  (모험 창 액자·양피지·체력·등급·시작 버튼 갱신)
-#        python -I tools/prep-art.py --dev-minigame-ui art  (미니게임 중 라운드·기회·시간·포기·안내판 그림 갱신)
+#        python -I tools/prep-art.py --dev-minigame-ui art  (미니게임 진행 화면과 공통 도움말 버튼 그림 갱신)
 #        python -I tools/prep-art.py --dev-away-log art  (자리를 비운 동안 창 액자·양피지·판·버튼·아이콘 갱신)
 #        python -I tools/prep-art.py --dev-minigame-guide art  (미니게임 첫 플레이 설명서 사진 갱신: 숲길 청소·카드 짝 맞추기)
 #        python -I tools/prep-art.py --dev-adventure-popup art  (모험 작은 창 액자·버튼·보상 줄·구분선·아이콘 갱신)
@@ -451,6 +451,19 @@ def prepare_attendance_art(art, check_only):
 KEEPER_POSES = ('front', 'front-right', 'right', 'back-right', 'back', 'back-left', 'left', 'front-left')
 
 
+def prepare_ui_icon(path, dest, check_only):
+    """여백의 거의 투명한 점은 경계 계산에서만 제외하고 아이콘 비율을 유지한다."""
+    with Image.open(path) as source:
+        icon = source.convert('RGBA')
+    bounds = icon.getchannel('A').point(lambda a: a if a >= 5 else 0).getbbox()
+    if not bounds:
+        sys.exit(f'{path}에 아이콘 그림이 필요해요')
+    if not check_only:
+        icon = icon.crop(bounds)
+        icon.thumbnail((128, 128), Image.Resampling.LANCZOS)
+        save(icon, dest, exact=True)
+
+
 def prepare_costumes(art, check_only):
     """착용본으로 좌표를 검증한다. 착용 레이어는 원점을 유지하고 아이콘만 여백을 뺀다."""
     player = Path(art) / 'player'
@@ -458,16 +471,7 @@ def prepare_costumes(art, check_only):
         out = Path('dev/img/shop/costumes') / folder.name
         icon_path = folder / 'icon.png'
         if icon_path.is_file():
-            with Image.open(icon_path) as source:
-                icon = source.convert('RGBA')
-            # 여백의 거의 투명한 점은 경계 계산에서만 제외한다.
-            bounds = icon.getchannel('A').point(lambda a: a if a >= 5 else 0).getbbox()
-            if not bounds:
-                sys.exit(f'{icon_path}에 의상 그림이 필요해요')
-            if not check_only:
-                icon = icon.crop(bounds)
-                icon.thumbnail((128, 128), Image.Resampling.LANCZOS)
-                save(icon, out / 'icon.webp', exact=True)
+            prepare_ui_icon(icon_path, out / 'icon.webp', check_only)
         for pose in KEEPER_POSES:
             with Image.open(folder / 'overlay' / f'{pose}.png') as source:
                 layer = source.convert('RGBA')
@@ -746,6 +750,8 @@ def prepare_minigame_ui(art, check_only):
     지금 놀이에 맞는 것만 쓴다: 위쪽 나무 띠, 라운드 리본·산 아이콘, 기회 구슬, 시간 막대, 포기 버튼, ! 말풍선, 안내판·빗자루.
     조사하기 버튼, 보상 칸·아이콘, 대상 표시, 바깥 액자·제목 장식은 보관만 한다."""
     base = Path(art) / 'ui' / 'minigame'
+    # 설명서와 뽑기 확률에 공통으로 쓰는 버튼은 별도 고해상도 원본이다.
+    prepare_ui_icon(base / 'buttons/help.png', Path('dev/img/adventure/play-help.webp'), check_only)
     use = {
         'header': 'frame/header_panel.png', 'ribbon': 'status/round_ribbon_blank.png', 'mountain': 'icons/mountain.png',
         'chance-on': 'status/chance_full.png', 'chance-off': 'status/chance_empty.png',

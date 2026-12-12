@@ -48,6 +48,12 @@ img{-webkit-user-drag:none;pointer-events:none}
 /* Home Screen WebKit can report a shorter fixed viewport than the app window. */
 @media(display-mode:standalone){body{min-height:100vh}}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;text-align:inherit}
+/* 설명서와 확률 안내는 그림 주변 여백까지 누를 수 있다. */
+.help-button{--help-size:44px;flex:none;width:var(--help-size);height:var(--help-size);
+  background:url(img/adventure/play-help.webp?h=d2d8bf51) center/auto 82% no-repeat;image-rendering:auto}
+@media(hover:hover){.help-button:enabled:hover{filter:brightness(1.14)}}
+.help-button:enabled:active{filter:brightness(.88);transform:translateY(1px)}
+.help-button:disabled{opacity:.6;cursor:default}
 textarea{
   width:100%;background:#0d1327;color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:8px;
   font:12px/1.4 ui-monospace,Menlo,monospace;resize:vertical;-webkit-touch-callout:default;-webkit-user-select:text;user-select:text;
@@ -1204,7 +1210,6 @@ body.page #view.reading{
 @media(max-width:560px){.shop2-tabs button::before{display:none}}
 /* 개발판 의상. 표시는 상점 안에서만, 착용은 내 정보와 옷장에서 함께 쓴다. */
 .shop2-gacha{align-items:center;gap:clamp(10px,2.4vh,20px) 14px}
-.shop2-rate{width:44px;height:44px;display:grid;place-items:center;border:none;background:radial-gradient(circle,#4b3524 12px,#946335 13px 14px,transparent 15px)}
 .costume-samples,.costume-wallet,.costume-wallet>span,.costume-trade,.shop2-exchange[data-id="piece"] header p{display:flex;align-items:center;gap:6px}
 .costume-samples{justify-content:space-between;padding-top:8px}
 .costume-samples h3{font-size:14px;margin:0}
@@ -1866,8 +1871,7 @@ body.page #view.reading{
   image-rendering:pixelated;color:#f8e3b4;font:600 max(14px,calc(var(--q)*10))/1 Paperlogy,sans-serif;text-shadow:0 1px #2a170c}
 @media(hover:hover){.adv .adv-hud .adv-giveup:hover{border-image-source:url(img/adventure/play-giveup-hover.webp?h=e97106ac)}}
 .adv .adv-hud .adv-giveup:active{border-image-source:url(img/adventure/play-giveup-pressed.webp?h=657bde2f);box-shadow:none}
-/* ? 설명서 버튼: 포기 버튼과 같은 그림의 정사각형 */
-.adv .adv-hud .adv-help{width:max(44px,calc(var(--q)*23));font-size:max(17px,calc(var(--q)*12))}
+.adv-hud .adv-help{--help-size:max(44px,calc(var(--q)*23))}
 @media(max-width:520px){
   .adv-hud{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 6px}
   .adv-round{justify-self:start}
@@ -6553,7 +6557,7 @@ const WORLD={"phases":{"dawn":{"bg":"img/sky/dawn/bg.webp?h=bd87ecd8","top":"#10
 // ===== ASSET HASH START =====
 // tools/prep-assets.py 가 만든 값. 손으로 고치지 말고 도구를 다시 돌린다.
 const ASSET_HASH={"img/items/bat-wing.webp":"ee4920fd","img/items/bone.webp":"229e396b","img/items/borders/border-hero.webp":"3420e809","img/items/borders/border-high.webp":"4a7086e0","img/items/borders/border-legend.webp":"a8837052","img/items/borders/border-legendary.webp":"ea04d188","img/items/borders/border-rare.webp":"b83136f1","img/items/borders/border-uncommon.webp":"2fc9b550","img/items/borders/border-unique.webp":"4ed4fb85","img/items/broken-arrow.webp":"c4513f2e","img/items/gravel.webp":"be6cafaa","img/items/leaf.webp":"2dc55012","img/items/leather.webp":"83e3d5c2","img/items/pebble.webp":"bb421cfb","img/items/rope.webp":"d5efab0c","img/items/slime-jelly.webp":"b143caac","img/items/spider-silk.webp":"05276df5","img/items/twig.webp":"90b243ce","img/items/wild-mushroom.webp":"adb7aefd","img/items/wolf-tooth.webp":"ab453918","img/items/worn-glove.webp":"1db7593b","img/guestbook/catalog/anonymous-guest.webp":"5697e2fe","img/guestbook/catalog/bag.webp":"5ce37547","img/guestbook/catalog/chest.webp":"82af622d","img/guestbook/catalog/mushroom-soup.webp":"9d455d96","img/guestbook/catalog/oakleaf-potion.webp":"5baa3213","img/guestbook/catalog/wooden-cookbook.webp":"bd7a9b3b","img/tutorial/bag-items.webp":"c3bcd972","img/tutorial/bathing.webp":"cdc91759","img/tutorial/guest-cards.webp":"0db8839f","img/tutorial/item-sale.webp":"d454b4b7","img/tutorial/merchant-level.webp":"3f2b55f7","img/tutorial/merchant-loot.webp":"37206ff0","img/tutorial/merchant-shelf.webp":"fdba49d0","img/tutorial/merchant-visit.webp":"119f0df1","img/tutorial/return-gift.webp":"7e9337f1","img/tutorial/spring-hours.webp":"d473d2b6","img/tutorial/walking.webp":"78d61a86","img/restaurant/order-tickets/chill.webp":"48a30df4","img/restaurant/order-tickets/coin.webp":"ba502254","img/restaurant/order-tickets/cookbook.webp":"cf108762","img/restaurant/order-tickets/crate.webp":"3e7a6121","img/restaurant/order-tickets/flip.webp":"afcb85ec","img/restaurant/order-tickets/frame.webp":"18f30c34","img/restaurant/order-tickets/header.webp":"9d32e7ee","img/restaurant/order-tickets/lock.webp":"1ac7faff","img/restaurant/order-tickets/mushroom-pudding.webp":"8dca65e5","img/restaurant/order-tickets/panel-wood.webp":"67f85474","img/restaurant/order-tickets/restaurant-lv1.webp":"def92d42","img/restaurant/order-tickets/restaurant-lv2-preview.webp":"98a3a91c","img/restaurant/order-tickets/shelf-frame.webp":"815c8ce7","img/restaurant/order-tickets/shelf-plate.webp":"b5f3e466","img/restaurant/order-tickets/shelf-wood.webp":"819897cb","img/restaurant/order-tickets/slime-pudding.webp":"bc7a50eb","img/restaurant/order-tickets/stir.webp":"98c30fe7","img/restaurant/order-tickets/upgrade.webp":"297a80b2","audio/inn-theme-2.mp3":"de4b79db","audio/inn-theme-3.mp3":"cd58d405","audio/inn-theme-4.mp3":"67d60e5f","audio/inn-theme-5.mp3":"94db9525","audio/inn-theme.mp3":"4001084b"};
-const BUILD='d53801da7799';
+const BUILD='4a142bf17f80';
 // ===== ASSET HASH END =====
 // Every picture and font address carries a fingerprint of the file, so a changed file is fetched
 // at once and an unchanged one stays cached. Addresses written in this file are stamped by the tool;
@@ -9000,7 +9004,7 @@ function shopCostumeView(){
       +(tickets<cost?' disabled':'')+'><span>'+label+' 뽑기</span>'+COSTUME_ORB+'<b>'+cost+'장</b></button>';
   }
   return '<section class="shop2-gacha" data-id="costume" aria-labelledby="shop2-head"><div class="shop2-gacha-info">'
-    +'<h2 id="shop2-head">여관 주인 코스튬 뽑기 <button type="button" class="shop2-rate" data-act="costume-rates" aria-label="뽑기 확률 보기">?</button></h2>'
+    +'<h2 id="shop2-head">여관 주인 코스튬 뽑기 <button type="button" class="help-button" data-act="costume-rates" aria-label="뽑기 확률 보기"></button></h2>'
     +'<p>부위별 의상 · 1회에 한 개</p>'
     +'<div class="costume-samples"><h3>나올 수 있는 의상</h3><button data-act="costume-preview">전체 보기 ›</button></div>'
     +'<ul class="shop2-pool">'+slots+'</ul></div><div class="shop2-hero" aria-hidden="true"></div>'
@@ -9757,7 +9761,7 @@ function finishAdventure(success,run=advRun,delay=0){
   if(!run||run!==advRun||run.closed||!ownsSession)return;
   // 결과는 판정과 함께 한 번만 확정한다. 예약 작업은 해당 판의 연출만 끝낸다.
   run.closed=true;
-  advBody()?.querySelectorAll('.adv-giveup').forEach(b=>b.disabled=true);
+  advBody()?.querySelectorAll('.adv-hud button').forEach(b=>b.disabled=true);
   tick();
   const reward=finishPlayerAdventure(state,run,success);
   save(lastTick);updateDyn();
@@ -9918,13 +9922,15 @@ function sweepStage(host,pick){
   };
 }
 /* DEV_ONLY_END */
+const ADV_PLAY_BUTTONS='<button type="button" class="help-button adv-help" data-act="adv-help" aria-label="설명서"></button>'
+  +'<button type="button" class="register-button adv-giveup" data-act="adv-quit">포기</button>';
 // 숲길 청소. 시간은 화면이 보일 때만 흐른다(한 프레임 최대 0.1초).
 function playSweep(run){
   const game=MINIGAMES.find(g=>g.id==='sweep');
   const maxLives=minigameLives(game,run.grade);
   const body=advBody();
   body.innerHTML='<div class="adv-play"><div class="adv-head"><div class="adv-hud"><span class="adv-round" data-sw-round></span><span class="adv-left" data-sw-left></span><span class="adv-lives" data-sw-lives></span>'
-    +'<button type="button" class="register-button adv-giveup adv-help" data-act="adv-help" aria-label="설명서">?</button><button type="button" class="register-button adv-giveup" data-act="adv-quit">포기</button></div>'
+    +ADV_PLAY_BUTTONS+'</div>'
     +'<div class="adv-timer" aria-hidden="true"><i></i></div></div><div class="adv-field" aria-live="polite"></div></div>';
   const field=body.querySelector('.adv-field'),bar=body.querySelector('.adv-timer i'),timer=body.querySelector('.adv-timer');
   const q=sel=>body.querySelector(sel);
@@ -10259,7 +10265,7 @@ function playCards(run){
   const deck=dealMemoryCards(level,chosen)||dealMemoryCards(level,all);
   const body=advBody();
   body.innerHTML='<div class="adv-play"><div class="adv-head"><div class="adv-hud"><span class="adv-round cd-goal" data-cd-goal></span><span class="adv-left" data-cd-msg></span><span class="adv-lives" data-cd-lives></span>'
-    +'<button type="button" class="register-button adv-giveup adv-help" data-act="adv-help" aria-label="설명서">?</button><button type="button" class="register-button adv-giveup" data-act="adv-quit">포기</button></div>'
+    +ADV_PLAY_BUTTONS+'</div>'
     +'<div class="adv-timer" aria-hidden="true"><i></i></div></div><div class="adv-field cards"><div class="cd-stage" role="group" aria-label="카드 판"></div></div></div>';
   const field=body.querySelector('.adv-field'),host=field.querySelector('.cd-stage'),bar=body.querySelector('.adv-timer i'),timer=body.querySelector('.adv-timer');
   const q=sel=>body.querySelector(sel);
