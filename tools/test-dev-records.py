@@ -415,6 +415,21 @@ def check_costume(browser, url):
     expect(proposed).to_have_count(0)
     expect(comparison.locator('dd')).to_have_text(['3', '10', '0'])
     expect(comparison.locator('em')).to_have_count(0)
+    stats = comparison.locator('[data-stat]')
+    colors = """rows=>rows.map(row=>['dt','dd','b','em'].map(tag=>{
+        const el=row.querySelector(tag);
+        return el ? getComputedStyle(el).color : null;
+    }))"""
+    neutral = stats.evaluate_all(colors)
+
+    def check_stat_change(kind, amounts, totals):
+        expect(comparison.locator('em.' + kind)).to_have_text(amounts)
+        expect(comparison.locator('dd b')).to_have_text(totals)
+        for old, (label, current_value, result, delta) in zip(neutral, stats.evaluate_all(colors), strict=True):
+            assert label == result == delta and label != old[0] and current_value == old[1]
+            red, green, blue = map(int, re.findall(r'\d+', delta))
+            assert green > max(red, blue) if kind == 'gain' else red > max(green, blue)
+
     back = panel.get_by_role('button', name='내 정보로 돌아가기')
     assert back.evaluate("""button=>{
         const box=button.getBoundingClientRect(), header=button.closest('header');
@@ -856,8 +871,7 @@ def check_costume(browser, url):
     title = panel.locator('#costume-title')
     expect(title).to_have_text('여관 주인의 옷장')
     expect(slot.last).to_have_accessible_name('애플북 · 영웅 · 장식')
-    expect(comparison.locator('.gain')).to_have_text(['+3', '+5', '+1'])
-    expect(comparison.locator('dd b')).to_have_text(['6', '15', '1'])
+    check_stat_change('gain', ['+3', '+5', '+1'], ['6', '15', '1'])
     expect(proposed.locator('[data-slot="hand"] .grade-frame')).to_have_count(1)
     expect(current.locator('[data-slot="hand"] .wardrobe-empty')).to_have_count(1)
     slots = "els=>els.map(e=>e.dataset.slot)"
@@ -867,6 +881,7 @@ def check_costume(browser, url):
     expect(proposed).to_have_count(0)
     expect(comparison.locator('dd')).to_have_text(['6', '15', '1'])
     expect(comparison.locator('em')).to_have_count(0)
+    assert stats.evaluate_all(colors) == neutral
     expect(title).to_have_text('여관 주인의 옷장')
     expect(active).to_have_accessible_name('장식')
     expect(grid.locator('[data-equipped]')).to_have_count(2)
@@ -898,12 +913,13 @@ def check_costume(browser, url):
     expect(slot.last.locator('.grade-frame')).to_have_attribute('style', re.compile('border-hero'))
     assert accessory_glow() == saved_glow
     slot.last.tap()
-    expect(comparison.locator('.loss')).to_have_text(['-3', '-5', '-1'])
+    check_stat_change('loss', ['-3', '-5', '-1'], ['3', '10', '0'])
     expect(current.locator('strong [data-item-grade="영웅"]')).to_have_text('애플북')
     expect(proposed.locator('[data-slot="hand"] .wardrobe-empty')).to_have_count(1)
     click('wardrobe-clear')
     expect(proposed).to_have_count(0)
     expect(comparison.locator('dd')).to_have_text(['6', '15', '1'])
+    assert stats.evaluate_all(colors) == neutral
     slot.last.tap()
     click('wardrobe-apply')
     expect(grid.locator('[data-equipped]')).to_have_attribute('data-id', 'costume-004')
