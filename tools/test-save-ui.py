@@ -866,6 +866,49 @@ def check_overlapping_events(browser, public):
     ctx.close()
 
 
+def check_live_return_gift(browser, public, *, capture=None):
+    url = public + "dev/"
+    ctx = browser.new_context(locale="ko-KR", has_touch=True, viewport={"width": 1000, "height": 750})
+    ctx.route("https://fonts.googleapis.com/**", lambda route: route.abort())
+    ctx.add_init_script("Math.random = () => 0.1")
+    page = ctx.new_page()
+    page.clock.install()
+    open_fixture_storage(page, url)
+    page.evaluate("""key => localStorage.setItem(key, JSON.stringify({
+        v:1, innkeeper:'솔잎', inn:2, welcomeLevels:[2], heroes:{}, parties:[], gold:185, lastSeen:Date.now(), openingCue:'',
+        dodoringLetter:'read', nextGuest:15000, discovered:['dodoring','bami','puru'],
+        seen:{도도링:1,바미:31,푸루:1}, affinity:{bami:2},
+        guestWorld:{guestbookGuide:'read', introduced:['dodoring','bami','puru'],
+            items:{twig:1}, bagUnlocked:true, itemGuide:'read'},
+        guestJournals:{bami:{known:['affinity:2'], items:{twig:1}, trip:{
+            id:'clean-forest-path', placeId:'clean-forest-path', name:'숲길 청소', rarity:'일반',
+            durationMs:900000, leftMs:0, xp:150, items:{twig:1}, itemGrades:{twig:'일반'}}}}
+    }))""", DEV_KEY)
+    page.goto(url + "?t=10:00")
+    page.locator("#loading.done").wait_for(state="attached")
+    notice = page.get_by_role("dialog", name="선물을 받았어요!")
+    expect(notice).to_have_count(0)
+    page.locator('#top [data-act="settings"]').click()
+    page.clock.fast_forward(16000)
+    expect(notice).to_have_count(0)
+    assert page.evaluate("key=>JSON.parse(localStorage.getItem(key)).guestWorld.items.twig", DEV_KEY) == 2
+    page.locator('#layer button[data-act="close"]').click()
+    advance_until_visible(page, notice)
+    expect(notice).to_contain_text("바미의 모험 선물")
+    expect(notice).to_contain_text("나뭇가지 1개")
+    assert page.evaluate("document.documentElement.scrollWidth === innerWidth")
+    if capture:
+        page.screenshot(path=capture)
+    for width, height in [(1280, 800), (844, 390), (390, 844)]:
+        page.set_viewport_size({"width": width, "height": height})
+        assert page.evaluate("document.documentElement.scrollWidth === innerWidth")
+    page.set_viewport_size({"width": 1000, "height": 750})
+    notice.get_by_role("button", name="확인").click()
+    page.clock.run_for(2000)
+    expect(notice).to_have_count(0)
+    ctx.close()
+
+
 def check_return_settlements(browser, public):
     minute = 60_000
     ids = ["dodoring", "bami", "puru"]
@@ -913,6 +956,7 @@ def check_return_settlements(browser, public):
             report.locator(".away-ok").click()
         else:
             expect(report).to_have_count(0)
+        expect(page.get_by_role("dialog", name="선물을 받았어요!")).to_have_count(0)
         progress = page.evaluate("k => JSON.parse(localStorage.getItem(k))", DEV_KEY)
         assert progress["stats"]["guests"] == 1
         assert progress["guestWorld"]["items"]["twig"] == (4 if gift else 3)
@@ -944,6 +988,7 @@ if __name__ == "__main__":
         check_adventure_start(browser, public, dev=False)
         check_construction_during_dialogue(browser, public)
         check_overlapping_events(browser, public)
+        check_live_return_gift(browser, public)
         check_return_settlements(browser, public)
         browser.close()
         server.shutdown()
