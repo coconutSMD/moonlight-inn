@@ -509,6 +509,19 @@ def check_costume(browser, url):
     page.locator('#tabs [data-tab="shop"]').tap()
 
     def draw(cost, numbers, *, skip=False, reduced=False):
+        page.wait_for_function('!!window.Phaser')
+        # Track the actual Phaser instances across consecutive draws and reloads.
+        page.evaluate('''()=>{
+            if(window.drawGames!==undefined)return;
+            window.drawGames=0;
+            Phaser.Game=class extends Phaser.Game {
+                constructor(config){
+                    super(config);
+                    window.drawGames++;
+                    this.events.once('destroy',()=>window.drawGames--);
+                }
+            };
+        }''')
         page.emulate_media(reduced_motion='reduce' if reduced else 'no-preference')
         button = page.locator(f'[data-act="costume-draw"][data-i="{cost}"]')
         expect(button).to_be_enabled()
@@ -531,6 +544,8 @@ def check_costume(browser, url):
         expect(result.locator('.draw-skip')).to_have_count(0)
         expect(result.locator('.costume-prizes li')).to_have_count(6 if cost == 5 else 1)
         assert wardrobe() == paid
+        assert page.evaluate('window.drawGames') == 1
+        expect(result.locator('.draw-stage canvas')).to_have_count(1)
         assert result.evaluate("""el=>{
             const box=el.getBoundingClientRect(), stage=document.querySelector('.shop2-gacha').getBoundingClientRect();
             const cv=el.querySelector('canvas');
@@ -543,6 +558,7 @@ def check_costume(browser, url):
         page.wait_for_timeout(170)  # A tap that skipped the animation cannot also dismiss the result.
         page.locator('.draw-action').tap()
         expect(page.locator('.costume-results')).to_have_count(0)
+        page.wait_for_function('window.drawGames===0')
 
     # The first tee goes into the closet and five duplicates earn a piece each.
     draw(5, [1]*6)
@@ -1017,6 +1033,23 @@ def check_costume(browser, url):
     expect(page.locator('#loading')).to_be_hidden()
     assert wardrobe() == after
     assert page.evaluate('key=>JSON.parse(localStorage.getItem(key)).innTickets', KEY) == 9
+    # A failed engine load still shows the paid draw exactly once and can be closed.
+    page.route('**/lib/phaser.min.js*', lambda route: route.abort())
+    page.reload()
+    expect(page.locator('#loading')).to_be_hidden()
+    page.locator('#tabs [data-tab="shop"]').tap()
+    page.locator('[data-act="costume-draw"][data-i="1"]').tap()
+    expect(page.locator('.costume-results')).to_have_attribute('data-reveal','fallback')
+    expect(page.locator('.costume-prizes li')).to_have_count(1)
+    fallback = wardrobe()
+    assert fallback['tickets'] == after['tickets']-1
+    assert len(fallback['owned'])+fallback['pieces'] == len(after['owned'])+after['pieces']+1
+    page.wait_for_timeout(170)
+    page.locator('.draw-action').tap()
+    expect(page.locator('.costume-results')).to_have_count(0)
+    page.reload()
+    expect(page.locator('#loading')).to_be_hidden()
+    assert wardrobe() == fallback
     assert not errors, errors
     ctx.close()
     print('OK costume migration, 5+1, duplicates, manual exchange, changes and backup restore')

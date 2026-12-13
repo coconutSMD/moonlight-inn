@@ -13,9 +13,9 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
 <!-- The first screen uses these three fonts; start them with the page instead of after the styles. -->
-<link rel="preload" href="fonts/Paperlogy-4Regular.woff2?h=47552f90" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="fonts/Paperlogy-5Medium.woff2?h=6a76030c" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="fonts/heading.woff2?h=0acf9259" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/Paperlogy-4Regular.woff2?h=f25e0f64" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/Paperlogy-5Medium.woff2?h=65758ae1" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/heading.woff2?h=cde26014" as="font" type="font/woff2" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Jua&display=swap" rel="stylesheet">
@@ -114,11 +114,11 @@ textarea{
 #world .grass{background-position:0 0}
 #world .grass.gust{animation:gust 2.4s steps(24,jump-none) 1}
 @keyframes gust{from{background-position-y:0}to{background-position-y:var(--gend)}}
-@font-face{font-family:SignHeading;src:url(fonts/heading.woff2?h=0acf9259) format('woff2');font-display:swap}
-@font-face{font-family:SignCountdown;src:url(fonts/countdown.woff2?h=7aa5717a) format('woff2');font-display:swap}
-@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-3Light.woff2?h=e5e28abc) format('woff2');font-weight:300;font-display:swap}
-@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-4Regular.woff2?h=47552f90) format('woff2');font-weight:400;font-display:swap}
-@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-5Medium.woff2?h=6a76030c) format('woff2');font-weight:500;font-display:swap}
+@font-face{font-family:SignHeading;src:url(fonts/heading.woff2?h=cde26014) format('woff2');font-display:swap}
+@font-face{font-family:SignCountdown;src:url(fonts/countdown.woff2?h=e49e0c22) format('woff2');font-display:swap}
+@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-3Light.woff2?h=b19c348d) format('woff2');font-weight:300;font-display:swap}
+@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-4Regular.woff2?h=f25e0f64) format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-5Medium.woff2?h=65758ae1) format('woff2');font-weight:500;font-display:swap}
 .build-sign{
   position:absolute;left:618px;top:607px;transform:translate(-50%,-100%);width:9.5em;aspect-ratio:264/167;
   background:url(img/build-sign.webp?h=6266943f) center/contain no-repeat;image-rendering:pixelated;pointer-events:none;
@@ -1071,8 +1071,8 @@ table.materials-table :is(th,td):last-child{text-align:right;white-space:nowrap;
 .field-open{position:absolute;inset:0;width:100%;height:100%;border-radius:4px}
 
 /* Guestbook. The game keeps its own header and navigation around the open book. */
-@font-face{font-family:GuestbookSerif;src:url(fonts/guestbook-serif.woff2?h=4c64c815) format('woff2');font-display:swap}
-@font-face{font-family:GuestbookSans;src:url(fonts/guestbook-sans.woff2?h=6b12e61c) format('woff2');font-display:swap}
+@font-face{font-family:GuestbookSerif;src:url(fonts/guestbook-serif.woff2?h=1715bba0) format('woff2');font-display:swap}
+@font-face{font-family:GuestbookSans;src:url(fonts/guestbook-sans.woff2?h=504ed479) format('woff2');font-display:swap}
 @font-face{font-family:MemomentKkukkukk;src:url(fonts/dodoring-letter.woff2?h=f064e0de) format('woff2');font-display:swap}
 body.page #view.reading{
   --book-grain:url(img/guestbook/paper.webp?h=b3a7c065);
@@ -1295,7 +1295,8 @@ body:has(.costume-results:not([data-reveal="loading"])) .shop2-gacha{visibility:
 #layer:has(.costume-results) .back{background:transparent}
 #layer .sheet:has(>.costume-results){position:absolute;max-width:none;max-height:none;border:none;background:none;box-shadow:none;overflow:hidden}
 .costume-results{overflow:hidden;image-rendering:pixelated;font-family:Paperlogy,sans-serif}
-.costume-results canvas{display:block;width:100%;height:auto}
+.draw-stage{position:absolute;inset:0;pointer-events:none}
+.draw-stage canvas{display:block;width:100%!important;height:100%!important}
 .draw-action{position:absolute;inset:0;width:100%;height:100%;touch-action:manipulation;background:transparent}
 .draw-action.draw-skip{inset:7.17% auto auto 89.28%;transform:translate(-50%,-50%);width:16.79%;height:8.24%;min-height:44px;
   color:#ffedc2;font:600 clamp(12px,2.15cqw,18px)/1 Paperlogy,sans-serif;text-align:center;text-shadow:0 1px 2px #130904}
@@ -3284,7 +3285,7 @@ const EDITION='dev';
 const PUBLIC=EDITION==='public';
 // 공개판은 개업이 1.0이고 올릴 때마다 1.1, 1.2…로 오른다. 개발판은 공개판을 올릴 때마다 1.0으로 돌아가
 // 그 공개판과 같은 게임에서 다시 시작하고, 다음 공개판에는 개발판 1.0부터 마지막 버전까지의 내용이 들어간다.
-const PUBLIC_VERSION='1.4.3',DEV_VERSION='1.23';
+const PUBLIC_VERSION='1.4.3',DEV_VERSION='1.24';
 // 개업 이후의 저장만 공개판에서 이어 한다. 올리면 공개판 진행 기록이 한 번 모두 새로 시작된다.
 const SAVE_SEASON=1;
 const RES=['gold','food','wood','herb','ore'];
@@ -3852,6 +3853,10 @@ function chamusaeBook(s){
 // 업데이트 뉴스는 최신 기사가 맨 위.
 /* DEV_ONLY_START */
 const DEV_NEWS=[
+  {v:'1.24',id:'dev-p1.4.3-v1.24',date:'2026.12.13',time:'14:34',sections:[
+    {title:'코스튬 뽑기',notes:['구슬이 돌고 캡슐이 열리는 장면을 더 부드럽게 다듬었어요.']},
+    {title:'옷장',notes:['의상을 누르면 착용 비교가 나타나요. 기본 모습을 누르면 입고 있던 옷과 처음 바라보던 방향으로 돌아가요.']},
+    {title:'손님의 입맛',notes:['보송, 숭이, 여울, 차무새에게 뼈다귀 스프와 박쥐 날개 튀김에 대한 취향이 생겼어요.']}]},
   {v:'1.23',id:'dev-p1.4.3-v1.23',date:'2026.12.13',time:'13:47',sections:[
     {title:'옷장에서 한 벌씩 비교하기',notes:['여러 벌을 함께 입어 봐도 마지막으로 바꾼 부위만 비교해요. 오른쪽 의상 아이콘을 누르면 이름과 등급, 착용 효과를 볼 수 있어요.','능력치가 오르면 초록색으로, 내리면 빨간색으로 변화량을 표시해요.']},
     {title:'지난 웰컴 이벤트',notes:['여관 2·3·5레벨을 지났어도 웰컴 이벤트를 차례로 볼 수 있어요. 이미 받은 선물은 다시 지급되지 않아요.']}]},
@@ -7319,7 +7324,7 @@ const WORLD={"phases":{"dawn":{"bg":"img/sky/dawn/bg.webp?h=bd87ecd8","top":"#10
 // ===== ASSET HASH START =====
 // tools/prep-assets.py 가 만든 값. 손으로 고치지 말고 도구를 다시 돌린다.
 const ASSET_HASH={"img/items/bat-wing.webp":"ee4920fd","img/items/bone.webp":"229e396b","img/items/borders/border-hero.webp":"3420e809","img/items/borders/border-high.webp":"4a7086e0","img/items/borders/border-legend.webp":"a8837052","img/items/borders/border-legendary.webp":"ea04d188","img/items/borders/border-rare.webp":"b83136f1","img/items/borders/border-uncommon.webp":"2fc9b550","img/items/borders/border-unique.webp":"4ed4fb85","img/items/broken-arrow.webp":"c4513f2e","img/items/gravel.webp":"be6cafaa","img/items/leaf.webp":"2dc55012","img/items/leather.webp":"83e3d5c2","img/items/pebble.webp":"bb421cfb","img/items/rope.webp":"d5efab0c","img/items/slime-jelly.webp":"b143caac","img/items/spider-silk.webp":"05276df5","img/items/twig.webp":"90b243ce","img/items/wild-mushroom.webp":"adb7aefd","img/items/wolf-tooth.webp":"ab453918","img/items/worn-glove.webp":"1db7593b","img/guestbook/catalog/anonymous-guest.webp":"5697e2fe","img/guestbook/catalog/bag.webp":"5ce37547","img/guestbook/catalog/chest.webp":"82af622d","img/guestbook/catalog/mushroom-soup.webp":"9d455d96","img/guestbook/catalog/oakleaf-potion.webp":"5baa3213","img/guestbook/catalog/wooden-cookbook.webp":"bd7a9b3b","img/tutorial/bag-items.webp":"c3bcd972","img/tutorial/bathing.webp":"cdc91759","img/tutorial/guest-cards.webp":"0db8839f","img/tutorial/item-sale.webp":"d454b4b7","img/tutorial/merchant-level.webp":"1d96952d","img/tutorial/merchant-loot.webp":"37206ff0","img/tutorial/merchant-shelf.webp":"fdba49d0","img/tutorial/merchant-visit.webp":"119f0df1","img/tutorial/return-gift.webp":"7e9337f1","img/tutorial/spring-hours.webp":"d473d2b6","img/tutorial/walking.webp":"78d61a86","img/restaurant/order-tickets/bone-soup.webp":"a6143b28","img/restaurant/order-tickets/chill.webp":"48a30df4","img/restaurant/order-tickets/coin.webp":"ba502254","img/restaurant/order-tickets/cookbook.webp":"cf108762","img/restaurant/order-tickets/crate.webp":"3e7a6121","img/restaurant/order-tickets/flip.webp":"afcb85ec","img/restaurant/order-tickets/frame.webp":"18f30c34","img/restaurant/order-tickets/fried-bat-wings.webp":"e3facc88","img/restaurant/order-tickets/header.webp":"9d32e7ee","img/restaurant/order-tickets/lock.webp":"1ac7faff","img/restaurant/order-tickets/mushroom-pudding.webp":"8dca65e5","img/restaurant/order-tickets/panel-wood.webp":"67f85474","img/restaurant/order-tickets/restaurant-lv1.webp":"def92d42","img/restaurant/order-tickets/restaurant-lv2-preview.webp":"98a3a91c","img/restaurant/order-tickets/shelf-frame.webp":"815c8ce7","img/restaurant/order-tickets/shelf-plate.webp":"b5f3e466","img/restaurant/order-tickets/shelf-wood.webp":"819897cb","img/restaurant/order-tickets/slime-pudding.webp":"bc7a50eb","img/restaurant/order-tickets/stir.webp":"98c30fe7","img/restaurant/order-tickets/upgrade.webp":"297a80b2","audio/inn-theme-2.mp3":"de4b79db","audio/inn-theme-3.mp3":"cd58d405","audio/inn-theme-4.mp3":"67d60e5f","audio/inn-theme-5.mp3":"94db9525","audio/inn-theme.mp3":"4001084b"};
-const BUILD='b88b34607c68';
+const BUILD='c709e612bcf1';
 // ===== ASSET HASH END =====
 // Every picture and font address carries a fingerprint of the file, so a changed file is fetched
 // at once and an unchanged one stays cached. Addresses written in this file are stamped by the tool;
@@ -9845,6 +9850,7 @@ function costumeBalances(){
   return shopBalance('tickets',COSTUME_ORB,'코스튬 뽑기권')+shopBalance('pieces',MAGIC_PIECE,'마법의 조각');
 }
 function shopCostumeView(){
+  if(state.costume.tickets)loadPhaser().catch(()=>{});
   function pull(cost,label){
     return '<button type="button" class="shop2-pull" data-act="costume-draw" data-i="'+cost+'"'
       +(state.costume.tickets<cost?' disabled':'')+' aria-label="'+label+' 뽑기, 코스튬 뽑기권 '+cost+'장">'
@@ -9884,22 +9890,18 @@ function showCostumeRates(){
   costumeDialog('코스튬 뽑기 확률','<div class="costume-paper"><table><thead><tr><th>등급</th><th>1회 확률</th><th>중복 시 마법의 조각</th></tr></thead><tbody>'
     +rows+'</tbody></table><p>5+1회도 한 개씩 같은 확률로 뽑아요.<br>같은 등급의 의상은 모두 확률이 같아요.</p></div>','costume-rates');
 }
-// Visual portion of Moryang_Shop_Clean_Source/loom.js, scoped to one draw.
-// The original sprite grid is preserved. Our lossless WebP assets are already at 1×.
-function createCostumeLoom(sprites){
-  const W=816,H=558,M=W*H,{min,max,floor,round,ceil,sin,cos,sqrt,abs,pow,PI,exp,hypot}=Math,T=PI*2;
+// 원본 loom.js의 구슬 물리와 조각 변환을 유지한다. 추첨과 저장은 장면을 만들기 전에 끝난다.
+function createCostumeLoom(scene,sprites,list,grade,amounts){
+  const W=816,H=558,{min,max,floor,round,ceil,sin,cos,sqrt,abs,pow,PI,exp,hypot}=Math,T=PI*2;
   const clamp=v=>min(1,max(0,v)), part=(t,a,b)=>clamp((t-a)/(b-a)),smooth=u=>u*u*(3-2*u),inout=(t,a,b)=>smooth(part(t,a,b)),out=u=>1-(1-u)**3;
   const mix=(a,b,u)=>{const f=clamp(u)*256|0;return ((((a&0xff00ff)*(256-f)+(b&0xff00ff)*f)>>>8)&0xff00ff)|((((a&65280)*(256-f)+(b&65280)*f)>>>8)&65280)};
-  function gradient(stops,v){
-    const x=(stops.length-1)*clamp(v),i=floor(x);return i===stops.length-1?stops[i]:mix(stops[i],stops[i+1],x-i)
-  }
   function random(k){let v=sin(78.41*k+55.7)*87561.178;return v-floor(v)}
-  function decode(data,w,h,step=1){
-   const p=new Uint32Array((w/step)*(h/step));let k=0;
-   for(let y=0;y<h;y+=step)for(let x=0;x<w;x+=step){
-     const j=(x+y*w)*4;p[k++]=(data[j+3]<<24)|(data[j]<<16)|(data[j+1]<<8)|data[j+2]
-   }
-   return {p,w:w/step,h:h/step}
+  function decode(data,w,h){
+    const p=new Uint32Array(w*h);
+    for(let k=0,j=0;k<p.length;k++,j+=4){
+      p[k]=(data[j+3]<<24)|(data[j]<<16)|(data[j+1]<<8)|data[j+2];
+    }
+    return {p,w,h};
   }
   function buildMix(){
    // Independent rigid circles, gravity, rotating impulse, wall and contact constraints, 120 Hz
@@ -9934,14 +9936,14 @@ function createCostumeLoom(sprites){
   const motion=buildMix();
   const onset=(n,i=0)=>n===1?3.22:3.73+i*.075;
   const duration=(n,amounts=[])=>amounts.some(a=>a>0)?onset(n,n-1)+2.1:n===6?3.36:2.78;
-  function transmutation(gem){
+  function transmutation(gem,side){
    const cache=new WeakMap();
    let canvas,midX,midY,limit;
    const rgb=c=>((c&255)<<16)|(c&65280)|((c>>16)&255);
    function pixel(x,y,c,a=1){
      x=round(x);y=round(y);
-     if(a<=.002||abs(x-midX)>limit||abs(y-midY)>limit||x<0||y<0||x>=W||y>=H)return;
-     const j=y*W+x;
+     if(a<=.002||abs(x-midX)>limit||abs(y-midY)>limit||x<0||y<0||x>=side||y>=side)return;
+     const j=y*side+x;
      if(a>=.999){canvas[j]=0xff000000|rgb(c);return}
      const prev=canvas[j],oa=a+(1-a)*(prev>>>24)/255;
      canvas[j]=(round(oa*255)<<24)|mix(prev&0xffffff,rgb(c),a/oa)
@@ -10129,357 +10131,263 @@ function createCostumeLoom(sprites){
     '유니크':[0xda80af,0xff328a,0xff8ac3,0xffe3f1],
     '레전드':[0x9de0d2,0x05d4bc,0x53ffed,0xe6fffd]
   });
-  function lightAt(grade,t){
-    const [accent,base,halo,core]=grades[grade]||grades['일반'];
-    const k=inout(t,1.04,1.43)*(1-inout(t,2.18,2.59));
-    return {k,base:mix(0xffb532,base,k),halo:mix(0xffc75d,halo,k),core:mix(0xfff7cd,core,k),accent};
+  // 확대와 빛 합성은 Phaser가 맡는다. 고정 그림과 빛살은 시작할 때 한 번만 준비한다.
+  const colors=grades[grade]||grades['일반'];
+  const [,base,halo,core]=colors;
+  const css=color=>'#'+color.toString(16).padStart(6,'0');
+  const frame=scene.add.container(0,0);
+  const machine=scene.add.container(408,207);
+  frame.add(machine);
+  function image(parent,key,x=0,y=0){
+    const obj=scene.add.image(x,y,key);
+    if(parent)parent.add(obj);
+    return obj;
   }
-
-  function engine(images){
-   function radiance(l,t,x,y,r,open){
-      if(l.k<=0||r<2)return;
-      const energy=l.k*(.85+.11*sin(t*14.7)+.17*open);
-      glow(x,y,3.0*r,l.base,.83*energy,2.63*r);
-      glow(x,y,1.67*r,l.halo,1.58*energy,1.67*r);
-      const wave=sin(t*5);
-      // Sparse long and short shafts behind the lid. All radii and timing are grade-independent.
-      for(let i=0;i<32;i++){
-        const a=i*T/32+t*.155+.14*random(i+8),puls=.5+.5*sin(t*6+17*i);
-        const length=r*(1.4+.96*random(i+31)+.21*wave);
-        const u=cos(a),v=sin(a);
-        const width=1+2.7*random(i+56);
-        for(let j=round(.87*r);j<length;j++){
-          const q=(j-.87*r)/(length-.87*r),power=(1-q)*energy*(.27+.27*puls);
-          const d=width*(.6+.7*q);
-          if(abs(v)>.68)line(x+u*j-d,y+v*j,2*d,l.halo,power);
-          else for(let k=-floor(d);k<=floor(d);k++)pt(x+u*j,y+v*j+k,l.halo,power);
+  function bake(key,w,h,paint){
+    const cv=document.createElement('canvas');cv.width=w;cv.height=h;
+    paint(cv.getContext('2d'));
+    scene.textures.addCanvas(key,cv);
+  }
+  for(const [key,img] of Object.entries(sprites)){
+    if(key!=='magic_shard')scene.textures.addImage(key,img).setFilter(Phaser.Textures.FilterMode.NEAREST);
+  }
+  function radial(ctx,r,stops){
+    const g=ctx.createRadialGradient(r,r,0,r,r,r);
+    for(const [p,c] of stops)g.addColorStop(p,c);
+    ctx.fillStyle=g;ctx.fillRect(0,0,2*r,2*r);
+  }
+  for(const [key,c] of [['gold',0xffb532],['base',base],['halo',halo],['core',core]]){
+    bake('light-'+key,192,192,ctx=>radial(ctx,96,Array.from({length:17},(_,i)=>{
+      const f=i/16;
+      return [f,css(c)+round(255*(1-f*f)**2).toString(16).padStart(2,'0')];
+    })));
+  }
+  bake('star',48,48,ctx=>{
+    radial(ctx,24,[[0,css(halo)+'ef'],[1,css(halo)+'00']]);
+    ctx.fillStyle=css(core);
+    for(let j=-13;j<=13;j++){
+      const d=round(6*(1-abs(j)/13)**3);
+      ctx.fillRect(24-d,24+j,2*d+1,1);
+    }
+    ctx.fillRect(14,24,21,1);
+  });
+  bake('spark',8,8,ctx=>radial(ctx,4,[[0,'#fffcdd'],[.64,css(halo)],[1,css(base)+'00']]));
+  bake('beam',128,8,ctx=>{
+    const g=ctx.createLinearGradient(0,0,128,0);
+    g.addColorStop(0,css(core));g.addColorStop(1,css(halo)+'00');
+    ctx.fillStyle=g;ctx.beginPath();ctx.moveTo(0,3);ctx.lineTo(128,0);ctx.lineTo(128,8);ctx.lineTo(0,5);ctx.fill();
+  });
+  // 구슬 통 내부의 회전·충돌 궤적과 반사광. 좌표 원점은 기계 안쪽 (408, 207).
+  image(machine,'scene',0,H/2-207);
+  bake('globe',224,168,ctx=>{
+    const g=ctx.createLinearGradient(0,0,0,168);
+    ['#331b3c','#50263d','#75303b','#8b3a32','#e27729','#ffd552'].forEach((c,i)=>g.addColorStop(i/5,c));
+    ctx.fillStyle=g;ctx.beginPath();ctx.ellipse(112,96,109,94,0,0,T);ctx.fill();
+  });
+  bake('bead',44,44,ctx=>{
+    const g=ctx.createLinearGradient(0,0,5,44);
+    ['#ffeca9','#ffbd72','#ea7862','#cf5532','#f99022','#ffca26','#fff36f'].forEach((c,i)=>g.addColorStop(i/6,c));
+    ctx.fillStyle=g;ctx.strokeStyle='#ffe4a4';ctx.beginPath();ctx.arc(22,22,21,0,T);ctx.fill();ctx.stroke();
+    ctx.fillStyle='#fffcee';ctx.beginPath();ctx.arc(13,11,4,0,T);ctx.fill();
+    ctx.drawImage(scene.textures.get('star').getSourceImage(),2,2,40,40);
+  });
+  const globe=scene.add.container(0,0);
+  machine.add(globe);
+  image(globe,'globe',0,-12);
+  const beads=motion[0].map(([, ,r])=>image(globe,'bead').setDisplaySize(2*r,2*r));
+  image(globe,'light-core',-56,-40).setDisplaySize(39,84).setAngle(33).setAlpha(.85);
+  const trails=Array.from({length:3},()=>Array.from({length:24},(_,i)=>image(globe,i===23?'star':'spark')));
+  const shade=scene.add.rectangle(408,279,W,H,0x160e19);
+  frame.add(shade);
+  const poolLight=image(frame,'light-gold',408,263).setDisplaySize(335,190);
+  function mixBeads(t){
+    const k=inout(t,0,1.36),move=inout(t,.15,.5)*(1-inout(t,.96,1.39));
+    poolLight.setAlpha(.36*move);
+    machine.setAlpha(1-.98*inout(t,2.10,2.41)).setScale(1+.28*k).setPosition(408+round(2*sin(t*47)*move),207+k*46+round(2.1*sin(t*66)*move));
+    shade.setAlpha(.39*inout(t,.02,.92)+.42*inout(t,1.1,1.6)+.08*inout(t,2,2.55));
+    globe.setVisible(t<1.60);
+    if(!globe.visible)return;
+    globe.setAlpha(inout(t,0,.18));
+    const sample=motion[min(192,floor(t*120))];
+    beads.forEach((obj,i)=>obj.setPosition(sample[i][0],sample[i][1]));
+    trails.forEach((trail,id)=>trail.forEach((obj,i)=>{
+      const f=i/23,a=2.7*t+3.5*t*t+id*T/3+(f-1)*2.8;
+      const x=(124+id*8+9*cos(a*2))*cos(a),y=43*sin(a)+.19*x*(id===1?-1:1)-8*id;
+      obj.setPosition(x,y-1).setAlpha(f*inout(t,.16,.56)*(1-inout(t,1.17,1.54))*(.67+.33*sin(a)));
+      if(i===23)obj.setDisplaySize(25,25);else obj.setDisplaySize(13,2+2*f).setRotation(Math.atan2(43*cos(a),-125*sin(a)));
+    }));
+  }
+  // 각도별 밝기 계산은 고정 광선 세 장으로 구워 두고 회전과 투명도만 바꾼다.
+  const rays=[[17,.9,6,.18],[11,-.65,4,.14],[31,1.65,12,.15]].map(([n,speed,power,strength])=>{
+    const key='rays-'+n;
+    bake(key,512,512,ctx=>{
+      ctx.translate(256,256);
+      const g=ctx.createRadialGradient(0,0,0,0,0,256);
+      g.addColorStop(0,css(base));g.addColorStop(.56,css(base)+'60');g.addColorStop(1,css(base)+'00');
+      ctx.fillStyle=g;
+      for(let i=0;i<n;i++){
+        ctx.rotate(T/n);
+        for(let j=0;j<16;j++){
+          const a=PI*j/32/n;
+          ctx.globalAlpha=pow(cos(a*n),power);
+          for(const sign of [-1,1]){
+            ctx.beginPath();ctx.moveTo(0,0);ctx.arc(0,0,256,sign*a,sign*(a+PI/30/n),sign<0);ctx.fill();
+          }
         }
-        if(i%2===0){
-          const px=x+u*length*.88,py=y+v*length*.88;
-          glow(px,py,11+puls*13,l.base,.46*energy);
-          star(px,py,3+6*puls,energy*(.5+.46*puls),l.core,l.halo)
-        }
       }
-      glow(x,y+12,2.92*r,l.base,.38*energy,23);
-      glow(x,y+12,2.73*r,l.halo,.55*energy,7)
-   }
-   function seamLight(l,t,x,y,r,open){
-      // Focus the light at the brass seam before the halves pull apart.
-      const f=inout(t,1.55,1.87)*(1-inout(t,1.95,2.13));
-      if(f<=0)return;
-      const y0=y+(19*r/106)*(1-open);
-      const extent=1.48*r+22;
-      glow(x,y0,extent,l.base,.84*f,15+open*42);
-      glow(x,y0,extent*.88,l.halo,1.14*f,5+open*14);
-      glow(x,y0,extent*.9,l.core,f,2+open*4);
-      for(let sign of [-1,1]){
-        const u=x+sign*r*(1-.89*inout(t,1.64,1.92));
-        star(u,y0,12+5*f,.94*f,l.core,l.halo)
-      }
-   }
-
-   let p=new Uint32Array(M),outPixels=new Uint32Array(M),temp=new Uint32Array(M);
-   const pic=name=>typeof name==='string'?images[name]:name;
-   function line(x,y,w,c,a=1){
-     y=round(y);if(y<0||y>=H||a<=0)return;
-     const l=max(0,round(x)),r=min(W,round(x+w));if(r<=l)return;
-     if(a>=1)p.fill(c,l+y*W,r+y*W);else for(let i=l+y*W,z=r+y*W;i<z;i++)p[i]=mix(p[i],c,a)
-   }
-   function pt(x,y,c,a=1){x=round(x);y=round(y);if(x>=0&&x<W&&y>=0&&y<H&&a>0){let i=y*W+x;p[i]=a>=1?c:mix(p[i],c,a)}}
-   function disk(x,y,rx,ry,c,a=1){if(rx<.4||ry<.4||a<=0)return;
-     for(let j=max(0,ceil(y-ry));j<=min(H-1,floor(y+ry));j++){const d=sqrt(max(0,1-((j-y)/ry)**2))*rx;line(x-d,j,2*d+1,c,a)}
-   }
-   function draw(id,x,y,w,h,alpha=1){
-     const s=pic(id);if(!s||alpha<=0)return;w=round(w??s.w);h=round(h??s.h);x=round(x);y=round(y);
-     if(w<1||h<1)return;
-     const u=s.w/w,v=s.h/h,left=max(0,x),right=min(W,x+w);
-     for(let j=max(0,y),z=min(H,y+h);j<z;j++){
-      const source=floor((j-y+.5)*v)*s.w;
-      for(let i=left,dst=j*W+left;i<right;i++,dst++){
-       const pix=s.p[source+floor((i-x+.5)*u)],a=(pix>>>24)*alpha;
-       if(a>=255)p[dst]=pix&0xffffff;else if(a>0)p[dst]=mix(p[dst],pix,a/255)
-      }
-     }
-   }
-   function glow(x,y,r,colour,a=1,v=r){
-    if(a<=.002||r<1||v<1)return;
-    const r2=1/(r*r),v2=1/(v*v);
-    for(let j=max(0,ceil(y-v)),z=min(H-1,floor(y+v));j<=z;j++){
-      const d=1-(j-y)**2*v2,w=sqrt(max(0,d))*r;
-      for(let i=max(0,ceil(x-w)),right=min(W-1,floor(x+w)),idx=i+j*W;i<=right;i++,idx++){
-        let k=d-(i-x)**2*r2;p[idx]=mix(p[idx],colour,a*k*k)
+    });
+    return {obj:image(frame,key,408,251).setDisplaySize(870,870),speed:-speed/n,strength};
+  });
+  function particles(burst){
+    return Array.from({length:108},(_,index)=>{
+      const i=index+1,star=i%(burst?5:6)===0;
+      return {i,star,seed:random(i+130),obj:image(frame,star?'star':'spark'),
+        ray:burst?image(frame,'beam',408,251).setOrigin(0,.5):null};
+    });
+  }
+  function motes(pool,t,energy){
+    for(const {i,star,obj,seed,ray} of pool){
+      const a=random(i)*T+t*.16,dx=cos(a),dy=sin(a);
+      if(ray){
+        const u=part(t,2.01,2.69+1.46*random(252+i)),r=out(u)*(153+seed*292);
+        const size=star?12+random(i)*28:i%3===0?8:4;
+        obj.setPosition(408+dx*r,251+dy*r+u*u*120).setDisplaySize(size,size).setAlpha((1-u)*energy);
+        ray.setVisible(u<.34);
+        if(ray.visible)ray.setPosition(408+dx*r,251+dy*r).setRotation(a+PI).setDisplaySize(min(r,65*(1-3*u)),2).setAlpha(energy);
+      }else{
+        const r=45+seed*344,f=.5+.5*cos(t*(3+random(i)*3)+i*21);
+        const size=star?8+24*f:2+2*f;
+        obj.setPosition(408+dx*r*1.25,251+dy*r-t*3).setDisplaySize(size,size).setAlpha(f*energy);
       }
     }
-   }
-   function star(x,y,s,a=1,col=0xfff9c5,light=0xffbf32){
-      if(a<=0||s<.5)return;
-      glow(x,y,2.1*s,light,.46*a);
-      for(let k=-floor(s);k<=s;k++){
-        const d=.46*s*(1-abs(k)/s)**3;
-        line(x-d,y+k,d*2+1,col,a)
-      }
-      if(s>=5)line(x-.72*s,y,1.44*s+1,col,a)
-   }
-   function ray(x,y,angle,r0,r1,c,a){
-     let u=cos(angle),v=sin(angle);
-     for(let i=round(r0);i<r1;i++)pt(x+u*i,y+v*i,c,a*(i-r0)/(r1-r0))
-   }
-   function finish(){
-     draw('frame',0,0);
-     for(let i=0;i<M;i++){let n=p[i],a=images.frame.p[i]>>>24;
-       if((i%W<10||i%W>805)&&(i<8160||i>=M-8160)&&!a&&(images.scene.p[i]>>>24)===0)n=0x1b1010;
-       outPixels[i]=0xff000000|((n&255)<<16)|(n&65280)|(n>>>16&255)}
-     return outPixels
-   }
-   const globe=(()=>{let points=[];
-    for(let j=-95;j<=71;j++)for(let i=-112;i<=112;i++){
-      const q=i*i/12100+j*j/9025,alpha=clamp((1-q)*9)*clamp((j+94)/14)*clamp((j+74-(i-38)*.76)/8);
-      if(alpha>0){
-       let c=gradient([0x331b3c,0x50263d,0x75303b,0x8b3a32,0xe27729,0xffd552],(j+80)/155);
-       c=mix(c,0xffb858,.24*clamp(1-q));c=mix(c,0xffb176,.45*pow(q,7));
-       let f=(i+64+(j+48)*.46)**2/154+(j+48)**2/792;
-       let z=clamp((1-f)*5)*.87+(f<1.7?.14:0);
-       points.push([(j+207)*W+i+408,c,alpha,z]);
-      }
-    }return points})();
-   function bead(x,y,r,i,t){
-     const shift=sin(t*4+i)*.08,shimmer=(i%3)*.06;
-     for(let j=-r;j<=r;j++)for(let k=-r;k<=r;k++){
-       const u=k/r,v=j/r,d=u*u+v*v;if(d>1)continue;
-       let c=gradient([0xffeca9,0xffbd72,0xea7862,0xcf5532,0xf99022,0xffca26,0xfff36f],.5+.5*v+u*.08+shimmer);
-       c=mix(c,0xfffbee,clamp((d-.76)*4)*(v<0?.97:.56));
-       if((u+.42+shift)**2*1.65+(v+.52)**2<.049)c=0xfffcec;
-       pt(x+k,y+j,c)
-     }
-     star(x,y+1,r*.46,.9)
-   }
-   function swirl(t){
-      temp.set(p);
-      for(const [idx,c] of globe)p[idx]=c;
-      motion[min(192,floor(t*120))].forEach(([x,y,r],i)=>bead(round(408+x),round(207+y),round(r),i,t));
-      for(const [idx,,m,f] of globe)temp[idx]=mix(temp[idx],mix(p[idx],0xfff8ed,f),m*inout(t,0,.18));
-      p.set(temp);
-      for(let id=0;id<3;id++)for(let j=0;j<92;j++){
-        const f=j/91,phi=2.7*t+3.5*t*t+id*T/3+(f-1)*2.8;
-        const radius=124+id*8+9*cos(phi*2),x=408+radius*cos(phi),y=206+43*sin(phi)+.19*(x-408)*(id===1?-1:1)-8*id;
-        const power=inout(t,.16,.56)*(1-inout(t,1.17,1.54))*(.67+.33*sin(phi));
-        if(j===91)star(x,y,7,power);
-        else disk(x,y,.6+1.25*f,.55+.8*f,j%6===0?0xffe891:0xffbf45,power*f*f)
-      }
-   }
-   function camera(t){
-     const k=inout(t,0,1.36),s=1+.28*k,dx=408,dy=207+k*46;
-     const move=inout(t,.15,.5)*(1-inout(t,.96,1.39));
-     const jitter=round(2.1*sin(t*66)*move);
-     const shiftX=round(2*sin(t*47)*move);
-     let dim=.39*inout(t,.02,.92)+.42*inout(t,1.1,1.6)+.08*inout(t,2,2.55);
-     temp.set(p);const copy=temp;
-     for(let j=0,idx=0;j<H;j++){
-       const v=floor((j-dy-jitter)/s+207),r=clamp(1-abs(j-dy)/(130*s)),idx0=v*W;
-       for(let i=0;i<W;i++,idx++){
-         let u=floor((i-dx-shiftX)/s+408),m=dim-.31*r*clamp(1-abs(i-dx)/(155*s))*(1-inout(t,1,1.34));
-         p[idx]=mix(copy[idx0+u]||0x120914,0x160e19,m)
-       }
-     }
-   }
-
-   // Glass lid and walnut bowl. Both front projections share the same origin and the join at y = 147.
-   function capsule(x,y,r,t,open,l){
-     const roll=-.82*(1-inout(t,1.08,1.67))+.04*sin((t-1.67)*18)*(1-inout(t,1.66,1.92));
-     const sweep=part(t,1.12,1.81);
-     const pitch=.69*open,cp=cos(pitch),sp=sin(pitch),depth=sp>0?1/sp:0;
-     const lift=19*r/106,span=ceil(1.36*r)+2;
-     for(const side of [1,-1]){
-        const tex=pic(side<0?'capsule_top':'capsule_base');
-        const theta=roll+side*open*.95,ca=cos(theta),sa=sin(theta);
-        // Rotate each shell about the circular joint, then separate on the original two release arcs.
-        const cx=x-lift*sin(roll)-side*open*126;
-        const cy=y+lift*cos(roll)+side*open*195+open*open*(side>0?43:67);
-        for(let sy=max(0,ceil(cy-span));sy<=min(H-1,cy+span);sy++)for(let sx=max(0,ceil(cx-span));sx<=min(W-1,cx+span);sx++){
-           let u=((sx-cx)*ca+(sy-cy)*sa)/r,v=((sy-cy)*ca-(sx-cx)*sa)/r;
-           if(abs(u)>=1.001)continue;
-           const d2=u*u+v*v,z=sqrt(max(0,1-d2));
-           // Inverse projection into the local shell. The bow rises above the glass dome.
-           const vy=v-side*sp*z+(cp-1)*v*clamp(3*(1-d2));
-           let c;
-           if(side*vy<0&&open>.001){
-              // A foreshortened brass ring frames the open interior of each hemisphere.
-              const rho=sqrt(u*u+(v*depth)**2);
-              if(rho>=1)continue;
-              if(rho>.94)c=mix(0xe89220,0xfff6a3,(1-rho)*16);
-              else if(rho>.88)c=mix(0x722a0f,0xf29b25,(rho-.88)*16);
-              else c=mix(l.core,l.base,rho*rho);
-              c=mix(c,l.core,.74*clamp(open*2.2)*(1-rho*rho));
-           }else{
-              const X=floor(128+u*106),Y=floor(147+vy*106);
-              if(X<0||X>=tex.w||Y<0||Y>=tex.h)continue;
-              const pixel=tex.p[Y*tex.w+X];
-              if((pixel>>>24)<128)continue;
-              c=pixel&0xffffff;
-              // Glass reflections and the brass catch move independently from the inlaid ornament.
-              const bx=u+.34*vy+1.41-2.88*sweep;
-              if(side<0&&vy>-.68&&vy<-.13&&abs(bx)<.16)
-                c=mix(c,0xfff4d8,.27*clamp((.16-abs(bx))*9)*z);
-              if(abs(vy)<.097){
-                const shine=clamp(.7-abs(bx)*12)+.64*inout(t,1.65,1.88)*clamp(1-abs(vy)*13);
-                c=mix(c,0xffffb7,shine)
-              }
-              c=mix(c,0xffcc49,open*.2*clamp(1-abs(vy)*2));
-           }
-           p[sy*W+sx]=c
-        }
-        function glint(u,v,size,amp){
-          const zv=sqrt(max(0,1-u*u-v*v));
-          const b=v+side*sp*zv;
-          star(cx+r*(u*ca-b*sa),cy+r*(u*sa+b*ca),size*r/106,amp*(1-open))
-        }
-        if(side===-1){
-          glint(.03,-.541,13,.38+.46*cos((t-1.45)*11));
-          glint(-.57,-.98,8,.56*inout(t,1.18,1.43));
-          glint(.41,-.308,9,.47+.33*sin(t*14));
-        }else{
-          glint(.223,.16,9,.2+.8*inout(t,1.54,1.76));
-          glint(-.42,.55,6,.63*inout(t,1.37,1.67))
-        }
-     }
-   }
-
-   const rayMap=(()=>{
-     let m=new Uint16Array(M),rad=new Uint16Array(M);
-     for(let i=0;i<M;i++){
-      let x=i%W-408,y=floor(i/W)-251;
-      m[i]=floor((Math.atan2(y,x)+PI)*1024/T)&1023;rad[i]=hypot(x,y)
-     }
-     return [m,rad]
-   })();
-   function rays(t,amp,l){
-     if(amp<=0)return;
-     let table=new Float32Array(1024),fall=new Float32Array(540);
-     for(let j=0;j<1024;j++){
-        let a=j*T/1024;
-        table[j]=.048+.18*pow(max(0,cos(a*17+t*.9)),6)+.14*pow(max(0,cos(a*11-t*.65)),4)+.15*pow(max(0,cos(a*31+t*1.65)),12)
-     }
-     for(let i=0;i<540;i++)fall[i]=amp*clamp(1-i/435)**1.22;
-     for(let i=0;i<M;i++)p[i]=mix(p[i],l.base,fall[rayMap[1][i]]*table[rayMap[0][i]]);
-   }
-   function motes(t,am,burst,l){
-     for(let i=1;i<=108;i++){
-       let f=random(i+130),a=random(i)*T+t*.16,r=(45+f*344),x=408+cos(a)*r*1.25,y=251+sin(a)*r-t*3;
-       if(burst){
-         let u=part(t,2.01,2.69+1.46*random(252+i));r=out(u)*(153+f*292);
-         x=408+cos(a)*r;y=251+sin(a)*r+u*u*120;
-         if(u<.34)ray(408,251,a,max(1,r-65*(1-3*u)),r,mix(0xfff7ab,l.halo,l.k),am);
-         if(i%5===0)star(x,y,3+random(i)*7,am*(1-u),mix(0xfff9c5,l.core,l.k),mix(0xffbf32,l.base,l.k));
-         else if(i%3===0)disk(x,y,abs(sin(u*13+i))*4+1,3,mix(i%2===0?0xf05431:0xffbf39,i%2===0?l.base:l.halo,l.k),(1-u)*am);
-         else disk(x,y,1+random(i+13),1.75,mix(0xffed81,l.core,l.k),am*(1-u))
-       }else{
-         let f=.5+.5*cos(t*(3+random(i)*3)+i*21);
-         if(i%6===0)star(x,y,2+6*f,f*am,mix(0xfff9c5,l.core,l.k),mix(0xffbf32,l.base,l.k));
-         else disk(x,y,1+f,1+f,mix(i%3===0?0xffaf49:0xffeb9e,i%3===0?l.halo:l.core,l.k),f*am)
-       }
-     }
-   }
-   // Straight-alpha RGBA. Once the opening has faded, only garment pixels are written.
-   const layer=new Uint32Array(M),bounds=new Map();
-   function cropFor(key){
-      if(bounds.has(key))return bounds.get(key);
-      const {p,w,h}=images[key];let left=w,top=h,right=-1,bottom=-1;
-      for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(p[y*w+x]>>>24){
-         left=min(left,x);right=max(right,x);top=min(top,y);bottom=max(bottom,y);
-      }
-      if(right<0)throw new Error('의상 이미지가 비어 있습니다. '+key);
-      const rect={left,top,bw:right-left+1,bh:bottom-top+1};
-      bounds.set(key,rect);return rect
-   }
-   const transmute=transmutation(images.magic_shard);
-   function costumes(t,list,amounts=[],grade='일반'){
-     layer.fill(0);
-     const multi=list.length===6;
-     for(let i=0;i<list.length;i++){
-       const delay=2.13+i*.124+(i===5?.10:0),k=part(t,delay,delay+.42);
-       if(!k)continue;
-       const source=images[list[i]],{left,top,bw,bh}=cropFor(list[i]);
-       const y0=multi?171+floor(i/3)*216:279;
-       const cx=multi?184+(i%3)*224:408;
-       const bob=sin((t-2.13)*T/2.8-i*.72)*(multi?4:6);
-       const u=out(k),cy=y0+23*(1-u)-6*sin(k*PI)+bob*u;
-       const zoom=(.48+.52*u+.09*sin(k*PI))*(multi?154:272)/max(bw,bh);
-       const w=max(1,round(bw*zoom)),h=max(1,round(bh*zoom)),x0=round(cx-w/2),y1=round(cy-h/2);
-       if(amounts[i]>0&&t>=onset(list.length,i)){
-         transmute(layer,source,cropFor(list[i]),w,h,cx,cy,t-onset(list.length,i),i,multi,grades[grade]);continue
-       }
-       const opacity=smooth(clamp(3*k));
-       for(let y=0;y<h;y++){
-         const row=(top+floor((y+.5)*bh/h))*source.w+left,dst=(y1+y)*W+x0;
-         for(let x=0;x<w;x++){
-           const v=source.p[row+floor((x+.5)*bw/w)],a=round((v>>>24)*opacity);
-           if(a)layer[dst+x]=(a<<24)|((v&255)<<16)|(v&65280)|((v>>>16)&255);
-         }
-       }
-     }
-     return layer
-   }
-   function fadeToClothes(frame,t,list){
-     if(t<=2.13)return frame;
-     const alpha=1-inout(t,2.13,2.61),front=costumes(t,list);
-     for(let i=0;i<M;i++){
-        const a=(front[i]>>>24)/255,opacity=a+(1-a)*alpha;
-        frame[i]=opacity>0?((round(opacity*255)<<24)|mix(frame[i]&0xffffff,front[i]&0xffffff,a/opacity)):0;
-     }
-     return frame
-   }
-   function render(t,list,grade='일반',amounts=[]){
-      if(t>=2.61)return costumes(t,list,amounts,grade);
-      const l=lightAt(grade,t);
-      p.fill(0x130c12);
-      draw('scene',0,0);
-      if(t<1.60)swirl(t);
-      camera(t);
-      const energy=inout(t,.46,1.19),hit=exp(-(((t-2.105)/.112)**2));
-      rays(t,(energy*(.77+.38*sin(t*2.4))+hit*3)*(1+2.23*l.k),l);
-      motes(t,energy*.96,false,l);
-      let shrink=1-inout(t,2.02,2.32);
-      if(t<2.29){
-        glow(408,250,186,mix(0xff9829,l.base,l.k),(.45+.13*sin(t*16))*energy,170);
-        glow(408,252,138,mix(0xffe486,l.halo,l.k),exp(-(((t-1.17)/.17)**2)));
-        for(let i=0;i<14;i++){
-         let a=i*T/14+t*3,r=178-151*part(t,.43+random(i)*.3,1.14);
-         star(408+r*cos(a),246+r*sin(a),5*random(i)+2,energy*shrink)
-        }
-        if(t>=1.04){
-          const prog=part(t,1.04,1.72),f=out(prog);
-          const r=(17+f*89+sin(prog*PI)*11-6*inout(t,1.81,1.97))*shrink;
-          const open=inout(t,1.79,2.25);
-          const y=260-43*sin(prog*PI)+sin(8*t)*2;
-          disk(408,407,r*.8,r*.128,0x0d0714,.46*shrink);
-          glow(408,y+4,r*1.61,l.halo,.7*shrink);
-          radiance(l,t,408,y+1,r,open);
-          if(r>1)capsule(408,y,r,t,open,l);
-          seamLight(l,t,408,y,r,open);
-          glow(408,253,186,l.base,open*1.44,261*open);
-          glow(408,253,147,l.halo,open*1.61,183*open);
-          star(408,253,111*open,clamp(open*3.7),l.core,l.halo);
-        }
-      }
-      if(t>2.0)motes(t,1,true,l);
-
-      if(hit>.001){glow(408,251,520,l.halo,hit*.98,396);glow(408,251,352,l.core,1.25*hit,302)}
-      if(t<2.4)draw('skip',665,21);
-      return fadeToClothes(finish(),t,list)
-   }
-   return render;
   }
-  const textures={},buffer=document.createElement('canvas');
-  const context=buffer.getContext('2d',{willReadFrequently:true});
-  for(const [id,img] of Object.entries(sprites)){
-    buffer.width=img.naturalWidth;
-    buffer.height=img.naturalHeight;
-    context.drawImage(img,0,0);
-    textures[id]=decode(context.getImageData(0,0,buffer.width,buffer.height).data,buffer.width,buffer.height);
+  const dust=particles(false);
+  function light(key){return image(frame,'light-'+key);}
+  function glow(obj,x,y,r,a,v=r){
+    obj.setPosition(x,y).setDisplaySize(2*r,2*v).setAlpha(clamp(a));
   }
-  return {render:engine(textures),duration};
+  const center=light('gold'),aura=light('base'),bloom=light('halo');
+  const spokes=Array.from({length:32},(_,i)=>({
+    ray:image(frame,'beam').setOrigin(0,.5),tip:i%2?null:image(frame,'star')
+  }));
+  bake('inner',224,224,ctx=>radial(ctx,112,[[0,css(core)],[.87,css(halo)],[.88,'#722a0f'],[.94,'#f29b25'],[.99,'#fff6a3'],[1,'#e8922000']]));
+  // 그림 두 장의 이음새는 (128,147). 뚜껑과 받침을 이 점 중심으로 회전시킨다.
+  const shells=[1,-1].map(side=>({
+    side,body:image(frame,side<0?'capsule_top':'capsule_base').setOrigin(.5,147/256),
+    rim:image(frame,'inner'),glints:(side<0?[[.03,-.541,13],[-.57,-.98,8],[.41,-.308,9]]:[[.223,.16,9],[-.42,.55,6]])
+      .map(([u,v,size])=>({u,v,size,obj:image(frame,'star')}))
+  }));
+  const seam=[light('base'),light('halo'),light('core')],ends=[image(frame,'star'),image(frame,'star')];
+  const flare=light('halo'),flash=light('core'),hotspot=light('core'),cross=image(frame,'star');
+  const burst=particles(true);
+  const skip=image(frame,'skip',665,21).setOrigin(0);
+  image(frame,'frame',408,279);
+  function capsule(t,energy){
+    const prog=part(t,1.04,1.72),shrink=1-inout(t,2.02,2.32);
+    const r=t<1.04||t>=2.29?0:(17+out(prog)*89+sin(prog*PI)*11-6*inout(t,1.81,1.97))*shrink;
+    const open=inout(t,1.79,2.25),x=408,y=260-43*sin(prog*PI)+sin(8*t)*2;
+    const k=inout(t,1.04,1.43)*(1-inout(t,2.18,2.59));
+    const hit=exp(-(((t-2.105)/.112)**2));
+    rays.forEach(({obj,speed,strength})=>obj.setRotation(t*speed)
+      .setAlpha(clamp(strength*(energy*(.77+.38*sin(t*2.4))+hit*3)*(1+2.23*k))));
+    glow(center,408,250,186,(.45+.13*sin(t*16))*energy*(1-k),170);
+    glow(aura,x,y,3*r,.95*k,2.63*r);
+    glow(bloom,x,y,1.84*r,1.1*k);
+    spokes.forEach(({ray,tip},i)=>{
+      const a=i*T/32+t*.155+.14*random(i+8),pulse=.5+.5*sin(t*6+17*i);
+      const length=r*(1.4+.96*random(i+31)+.21*sin(t*5));
+      ray.setPosition(x+cos(a)*r*.87,y+sin(a)*r*.87).setDisplaySize(length-.87*r,3+6*random(i+56))
+        .setRotation(a).setAlpha(k*(.27+.27*pulse)*shrink);
+      if(tip)tip.setPosition(x+cos(a)*length*.88,y+sin(a)*length*.88).setScale(.25+.52*pulse).setAlpha(k*(.5+.46*pulse)*shrink);
+    });
+    const roll=-.82*(1-inout(t,1.08,1.67))+.04*sin((t-1.67)*18)*(1-inout(t,1.66,1.92));
+    const pitch=.69*open,lift=19*r/106;
+    for(const {side,body,rim,glints} of shells){
+      const cx=x-lift*sin(roll)-side*open*126,cy=y+lift*cos(roll)+side*open*195+open*open*(side>0?43:67);
+      const angle=roll+side*open*.95;
+      body.setPosition(cx,cy).setScale(r/106,r*cos(pitch)/106).setRotation(angle);
+      rim.setPosition(cx,cy).setDisplaySize(2*r,2*r*sin(pitch)).setRotation(angle);
+      glints.forEach(({obj,u,v,size},i)=>{
+        const a=angle+Math.atan2(v,u),d=hypot(u,v)*r;
+        obj.setPosition(cx+d*cos(a),cy+d*sin(a)).setScale(size*r/1350).setAlpha((1-open)*(.57+.41*cos((t-1.45)*11+i)));
+      });
+    }
+    const f=inout(t,1.55,1.87)*(1-inout(t,1.95,2.13));
+    const line=y+lift*(1-open),width=1.48*r+22;
+    glow(seam[0],x,line,width,.84*f,15+open*42);
+    glow(seam[1],x,line,width*.88,1.14*f,5+open*14);
+    glow(seam[2],x,line,width*.9,f,2+open*4);
+    ends.forEach((obj,i)=>obj.setPosition(x+(2*i-1)*r*(1-.89*inout(t,1.64,1.92)),line).setScale(1+.45*f).setAlpha(.94*f));
+    glow(flare,408,251,max(186*open,520*hit),max(open*shrink,hit),max(261*open,396*hit));
+    glow(flash,408,251,352,hit);
+    glow(hotspot,408,251,238,1.4*hit);
+    cross.setPosition(x,253).setScale(9*open).setAlpha(clamp(open*3.7)*shrink);
+  }
+  // 중복 의상만 각 칸 안에서 원본 실루엣을 따라 녹인다. 완성된 칸은 Phaser의 질감으로 합성한다.
+  const multi=list.length===6,side=multi?208:448;
+  const decoded=new Map();
+  function pixels(key){
+    if(!decoded.has(key)){
+      const img=sprites[key],c=document.createElement('canvas');
+      c.width=img.naturalWidth;c.height=img.naturalHeight;
+      const ctx=c.getContext('2d',{willReadFrequently:true});
+      ctx.drawImage(img,0,0);
+      decoded.set(key,decode(ctx.getImageData(0,0,c.width,c.height).data,c.width,c.height));
+    }
+    return decoded.get(key);
+  }
+  const transmute=amounts.some(Boolean)?transmutation(pixels('magic_shard'),side):null;
+  const prizes=list.map((key,i)=>{
+    const texture=scene.textures.get(key),src=pixels(key);
+    if(!texture.has('item')){
+      let left=src.w,top=src.h,right=-1,bottom=-1;
+      for(let j=0;j<src.p.length;j++)if(src.p[j]>>>24){
+        const x=j%src.w,y=floor(j/src.w);
+        left=min(left,x);right=max(right,x);top=min(top,y);bottom=max(bottom,y);
+      }
+      if(right<0)throw new Error('empty costume');
+      texture.add('item',0,left,top,right-left+1,bottom-top+1);
+    }
+    const cx=multi?184+(i%3)*224:408,cy=multi?171+floor(i/3)*216:279;
+    const obj=scene.add.image(cx,cy,key,'item');
+    const {cutX:left,cutY:top,cutWidth:bw,cutHeight:bh}=obj.frame;
+    const rect={left,top,bw,bh},size=(multi?154:272)/max(bw,bh);
+    const delay=2.13+i*.124+(i===5?.10:0),begin=onset(list.length,i);
+    let shard=null;
+    if(amounts[i]){
+      const tex=scene.textures.createCanvas('shard-'+i,side,side);
+      const canvas=tex.context.createImageData(side,side);
+      shard={tex,canvas,buf:new Uint32Array(canvas.data.buffer),obj:scene.add.image(cx,cy,tex).setVisible(false)};
+    }
+    return t=>{
+      const k=part(t,delay,delay+.42),u=out(k);
+      const bob=sin((t-2.13)*T/2.8-i*.72)*(multi?4:6);
+      const y=cy+23*(1-u)-6*sin(k*PI)+bob*u;
+      const converting=shard&&t>=begin;
+      obj.setVisible(k>0&&!converting);
+      if(obj.visible)obj.setY(y).setScale((.48+.52*u+.09*sin(k*PI))*size).setAlpha(smooth(clamp(3*k)));
+      if(!converting)return;
+      shard.buf.fill(0);
+      transmute(shard.buf,src,rect,round(bw*size),round(bh*size),side/2,side/2,t-begin,i,multi,colors);
+      shard.tex.context.putImageData(shard.canvas,0,0);
+      shard.tex.refresh();
+      shard.obj.setVisible(true).setY(round(y));
+    };
+  });
+  return {end:duration(list.length,amounts),paint(t){
+    frame.setVisible(t<2.61);
+    if(frame.visible){
+      const energy=inout(t,.46,1.19);
+      frame.setAlpha(1-inout(t,2.13,2.61));
+      mixBeads(t);
+      motes(dust,t,energy*.96);
+      capsule(t,energy);
+      motes(burst,t,t>2?energy:0);
+      skip.setVisible(t<2.4);
+    }
+    for(const paint of prizes)paint(t);
+  }};
 }
-// Only the supplied visual renderer lives here. The game has already saved the draw and any duplicate rewards.
 const DRAW_ART={
   scene:'img/shop/draw/scene.webp?h=5f84a37c',frame:'img/shop/draw/layers/frame.webp?h=148c1b80',
   skip:'img/shop/draw/ui/skip.webp?h=b0fae215',capsule_top:'img/shop/draw/capsule_top.webp?h=4a9dcb61',capsule_base:'img/shop/draw/capsule_base.webp?h=42e0f0cd',
@@ -10494,87 +10402,100 @@ function alignCostumeReveal(){
   Object.assign(sheet.style,{left:stage.left-parent.left+'px',top:stage.top-parent.top+'px',width:stage.width+'px'});
 }
 async function revealCostumes(panel,drawn){
-  const canvas=panel.querySelector('canvas'),action=panel.querySelector('.draw-action'),back=$('#layer .back');
+  const host=panel.querySelector('.draw-stage'),action=panel.querySelector('.draw-action'),back=$('#layer .back');
   const list=drawn.map(row=>row.item.id),amounts=drawn.map(row=>row.pieces);
   const grade=COSTUME_GRADES.filter(rule=>drawn.some(row=>row.item.grade===rule.grade)).at(-1).grade;
   const sources={...DRAW_ART};
   for(const {item} of drawn)sources[item.id]=item.icon;
   if(!amounts.some(Boolean))delete sources.magic_shard;
-  let start,last=-Infinity,doneAt=null,timeout,loom,ctx,pixels,view,end;
+  let game,loom,start,doneAt=null,skipped=false,last=-Infinity,disposed=false;
   back.inert=true;
   alignCostumeReveal();
+  const timeout=setTimeout(fallback,ADVENTURE_LOAD_MS);
+  // 닫기, 다른 창으로 교체, 저장 불러오기 모두 장면과 텍스처를 해제한다.
+  const observer=new MutationObserver(()=>{if(!panel.isConnected)dispose();});
+  observer.observe($('#layer'),{childList:true,subtree:true});
+  function dispose(){
+    disposed=true;
+    clearTimeout(timeout);
+    observer.disconnect();
+    if(game){
+      game.canvas?.removeEventListener('contextlost',fallback);
+      game.destroy(true);
+      game=null;
+    }
+  }
   function widen(){
     action.classList.remove('draw-skip');
     action.textContent='';
   }
-  function complete(fallback=false){
+  function complete(failed=false){
     doneAt=performance.now();
     widen();
     back.inert=false;
     action.setAttribute('aria-label','확인');
-    panel.dataset.reveal=fallback?'fallback':'result';
-    const prizes=panel.querySelector('.costume-prizes');
-    prizes.hidden=false;
+    panel.dataset.reveal=failed?'fallback':'result';
+    panel.querySelector('.costume-prizes').hidden=false;
     action.focus({preventScroll:true});
   }
-  function paint(time){
-    view.set(loom.render(time,list,grade,amounts));
-    ctx.putImageData(pixels,0,0);
-  }
-  function tick(now){
-    if(!panel.isConnected)return;
-    const time=Math.max(0,(now-start)/1000);
-    if(doneAt===null&&time>=end){
-      complete();
-      last=-Infinity;
-    }else if(time>=2.4&&action.classList.contains('draw-skip'))widen();
-    if(now-last>=1000/(doneAt===null?40:18)){
-      paint(time);
-      last=now;
-    }
-    requestAnimationFrame(tick);
+  function fallback(){
+    if(disposed)return;
+    dispose();
+    if(panel.isConnected)complete(true);
   }
   action.onclick=()=>{
     if(doneAt!==null){
       if(performance.now()-doneAt>140)closeModal(true);
-    }else if(loom){
-      start=performance.now()-(end+.76)*1000;
-      paint(end+.76);
-      complete();
-    }
+    }else if(loom)skipped=true;
   };
   try{
     const images={};
-    await Promise.race([
-      Promise.all(Object.entries(sources).map(async ([key,path])=>{
-        const img=new Image();
-        img.src=path;
-        await img.decode();
-        images[key]=img;
-      })),
-      new Promise((_,reject)=>{timeout=setTimeout(reject,4000);})
-    ]);
-    if(!panel.isConnected)return;
-    loom=createCostumeLoom(images);
-    ctx=canvas.getContext('2d');
-    pixels=ctx.createImageData(canvas.width,canvas.height);
-    view=new Uint32Array(pixels.data.buffer);
-    end=loom.duration(list.length,amounts);
-    start=performance.now();
-    if(reducedCharacterMotion.matches){
-      paint(end+.76);
-      complete();
-    }else{
-      panel.dataset.reveal='playing';
-      action.focus({preventScroll:true});
-      tick(start);
-    }
-  }catch{
-    // Even offline, dismissing a missing illustration never calls drawCostumes again.
-    if(panel.isConnected)complete(true);
-  }finally{
-    clearTimeout(timeout);
-  }
+    await Promise.all([loadPhaser(),...Object.entries(sources).map(async ([key,path])=>{
+      const img=new Image();
+      img.src=path;
+      await img.decode();
+      images[key]=img;
+    })]);
+    if(disposed||!panel.isConnected)return;
+    // Phaser Canvas는 조각 변환용 질감을 그대로 그리므로 매 프레임 GPU에 다시 올릴 필요가 없다.
+    game=new Phaser.Game({
+      type:Phaser.CANVAS,parent:host,width:816,height:558,transparent:true,banner:false,
+      audio:{noAudio:true},input:{keyboard:false,mouse:false,touch:false,gamepad:false},
+      scale:{mode:Phaser.Scale.NONE},fps:{limit:reducedCharacterMotion.matches?12:lightArt?40:60},
+      scene:{
+        create(){
+          if(disposed)return;
+          try{
+            this.game.canvas.addEventListener('contextlost',fallback);
+            loom=createCostumeLoom(this,images,list,grade,amounts);
+            start=performance.now();
+            host.dataset.renderer='phaser';
+          }catch{fallback();}
+        },
+        update(){
+          if(disposed||!loom)return;
+          const now=performance.now(),calm=reducedCharacterMotion.matches;
+          if(doneAt!==null&&(calm||now-last<1000/18))return;
+          if(skipped||calm){
+            start=now-(loom.end+.76)*1000;
+            skipped=false;
+          }
+          const t=Math.max(0,(now-start)/1000);
+          try{
+            loom.paint(t);
+            if(panel.dataset.reveal==='loading'){
+              clearTimeout(timeout);
+              panel.dataset.reveal='playing';
+              action.focus({preventScroll:true});
+            }
+            last=now;
+            if(doneAt===null&&t>=loom.end)complete();
+            else if(t>=2.4&&action.classList.contains('draw-skip'))widen();
+          }catch{fallback();}
+        }
+      }
+    });
+  }catch{fallback();}
 }
 function showCostumeResults(cost){
   if(tab!=='shop'||shopTab!=='costume'||!$('#layer').hidden||!activeWriter())return;
@@ -10586,7 +10507,7 @@ function showCostumeResults(cost){
     ?'<li class="is-duplicate">'+MAGIC_PIECE+'<span>마법의 조각 +'+pieces+'</span></li>'
     :'<li>'+costumeIcon(item)+gridGradeFrame(item.grade)+'<span'+itemTint(item.grade)+'>'+esc(item.name)+'</span></li>').join('');
   openModal('<div class="costume-results" data-reveal="loading">'
-    +'<h2 class="book-sr" id="costume-title">뽑기 결과</h2><canvas width="816" height="558" aria-hidden="true"></canvas>'
+    +'<h2 class="book-sr" id="costume-title">뽑기 결과</h2><div class="draw-stage" aria-hidden="true"></div>'
     +'<ul class="costume-prizes" aria-live="polite" hidden>'+prizes+'</ul>'
     +'<button type="button" class="draw-action draw-skip" aria-label="건너뛰기">건너뛰기</button></div>','costume-title');
   modalReturn=$('#view .shop2-pull:enabled')||$('#view [data-act="shop-tab"][aria-current]');
