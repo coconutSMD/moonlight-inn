@@ -406,6 +406,13 @@ def check_costume(browser, url):
     icon, shorts_icon, skirt_icon, paint_icon = [re.compile('/'+folder+r'/icon\.webp\?h=') for folder in folders]
     open_wardrobe()
     panel = page.locator('.wardrobe')
+    comparison = panel.locator('.wardrobe-comparison')
+    current = comparison.locator('.worn')
+    proposed = comparison.locator('.proposed')
+    expect(current.locator('.wardrobe-empty')).to_have_count(1)
+    expect(proposed).to_have_count(0)
+    expect(comparison.locator('dd')).to_have_text(['3', '10', '0'])
+    expect(comparison.locator('em')).to_have_count(0)
     back = panel.get_by_role('button', name='내 정보로 돌아가기')
     assert back.evaluate("""button=>{
         const box=button.getBoundingClientRect(), header=button.closest('header');
@@ -455,7 +462,8 @@ def check_costume(browser, url):
         const portrait=preview.querySelector('.keeper-figure').getBoundingClientRect();
         return a.top>=portrait.bottom && a.right<=b.left && b.right<=preview.getBoundingClientRect().right+1 &&
             a.top===b.top && Math.abs(a.width-b.width)<1 && a.height===b.height && a.height>=44 &&
-            buttons.every(el=>getComputedStyle(el).backgroundImage.includes('/costumes/frame.webp'));
+            buttons.every((el,i)=>getComputedStyle(el).borderImageSource.includes('/adventure/pop-'+(i?'primary':'secondary')+'-normal.webp') &&
+                el.clientWidth+1>=el.scrollWidth && el.clientHeight+1>=el.scrollHeight);
     }""")
     back.tap()
     expect(page.locator('#keeper-title')).to_have_text('내 정보')
@@ -549,7 +557,11 @@ def check_costume(browser, url):
     check_tee(False, False)
     click('wardrobe-pick')
     check_tee(False, True)
+    expect(current.locator('[data-slot="top"] .wardrobe-empty')).to_have_count(1)
+    expect(proposed.locator('strong')).to_have_text('흰 티')
+    expect(comparison.locator('em')).to_have_count(0)
     click('wardrobe-clear')
+    expect(proposed).to_have_count(0)
     check_tee(False, False)
     click('wardrobe-pick')
     expect(grid.locator('li:first-child button')).to_have_accessible_name('흰 티 · 일반 · 상의')
@@ -557,17 +569,25 @@ def check_costume(browser, url):
     expect(grid).to_have_text('')
     expect(panel.locator('.wardrobe-label, .wardrobe-facing output')).to_have_count(0)
     # The first piece and the empty spaces share one square grid, even after resizing.
-    for width, height, rows in [(1280, 800, 4), (1024, 600, 3)]:
+    for width, height, cols, rows in [(1280, 800, 5, 4), (1024, 540, 5, 2), (740, 600, 4, 3), (1024, 600, 5, 3)]:
         page.set_viewport_size(dict(width=width, height=height))
-        expect(grid.locator('li')).to_have_count(5 * rows)
-        assert grid.evaluate("""grid=>{
+        expect(grid.locator('li')).to_have_count(cols * rows)
+        assert panel.evaluate("""panel=>{
+            const [left,middle,right]=[...panel.querySelector('.wardrobe-body').children].map(el=>el.getBoundingClientRect());
+            const sheet=panel.closest('.sheet');
+            return left.right<middle.left && middle.right<right.left &&
+                Math.abs((middle.left-left.right)-(right.left-middle.right))<1 &&
+                [left,right].every(rect=>Math.abs(rect.top-middle.top)<1 && Math.abs(rect.bottom-middle.bottom)<1) &&
+                sheet.scrollHeight<=sheet.clientHeight+1 && sheet.scrollWidth<=sheet.clientWidth+1;
+        }""")
+        assert grid.evaluate("""(grid,cols)=>{
             const cells=[...grid.querySelectorAll('li')].map(el=>el.getBoundingClientRect());
             const first=cells[0];
             return grid.scrollWidth<=grid.clientWidth+1 && grid.scrollHeight<=grid.clientHeight+1 &&
                 cells.every((cell,i)=>Math.abs(cell.width-cell.height)<1 &&
-                    Math.abs(cell.width-first.width)<1 && cell.x===cells[i%5].x &&
-                    cell.y===cells[i-i%5].y);
-        }""")
+                    Math.abs(cell.width-first.width)<1 && cell.x===cells[i%cols].x &&
+                    cell.y===cells[i-i%cols].y);
+        }""", cols)
     check_tee(False, True)
     # Compare the game canvas with each original 2x reference, including the wraparound.
     poses = ('front-right', 'right', 'back-right', 'back', 'back-left', 'left', 'front-left', 'front')
@@ -829,8 +849,17 @@ def check_costume(browser, url):
     title = panel.locator('#costume-title')
     expect(title).to_have_text('여관 주인의 옷장')
     expect(slot.last).to_have_accessible_name('애플북 · 영웅 · 장식')
+    expect(comparison.locator('.gain')).to_have_text(['+3', '+5', '+1'])
+    expect(comparison.locator('dd b')).to_have_text(['6', '15', '1'])
+    expect(proposed.locator('[data-slot="hand"] .grade-frame')).to_have_count(1)
+    expect(current.locator('[data-slot="hand"] .wardrobe-empty')).to_have_count(1)
+    slots = "els=>els.map(e=>e.dataset.slot)"
+    assert proposed.locator('li').evaluate_all(slots) == current.locator('li').evaluate_all(slots)
     expect(page.locator('.kh-xp-value.hp')).to_have_text('10 / 10')
     click('wardrobe-apply')
+    expect(proposed).to_have_count(0)
+    expect(comparison.locator('dd')).to_have_text(['6', '15', '1'])
+    expect(comparison.locator('em')).to_have_count(0)
     expect(title).to_have_text('여관 주인의 옷장')
     expect(active).to_have_accessible_name('장식')
     expect(grid.locator('[data-equipped]')).to_have_count(2)
@@ -861,6 +890,13 @@ def check_costume(browser, url):
     expect(slot.first.locator('.grade-frame')).to_have_count(0)
     expect(slot.last.locator('.grade-frame')).to_have_attribute('style', re.compile('border-hero'))
     assert accessory_glow() == saved_glow
+    slot.last.tap()
+    expect(comparison.locator('.loss')).to_have_text(['-3', '-5', '-1'])
+    expect(current.locator('strong [data-item-grade="영웅"]')).to_have_text('애플북')
+    expect(proposed.locator('[data-slot="hand"] .wardrobe-empty')).to_have_count(1)
+    click('wardrobe-clear')
+    expect(proposed).to_have_count(0)
+    expect(comparison.locator('dd')).to_have_text(['6', '15', '1'])
     slot.last.tap()
     click('wardrobe-apply')
     expect(grid.locator('[data-equipped]')).to_have_attribute('data-id', 'costume-004')
