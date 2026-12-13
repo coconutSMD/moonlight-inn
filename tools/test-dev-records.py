@@ -53,7 +53,7 @@ def check(browser, url):
         localStorage.setItem('moonlight-inn-v1:dev:confirmed-release','999.0/999.0');
         localStorage.setItem('moonlight-inn-v1:dev:music-volume','0');
         localStorage.setItem(key,JSON.stringify({
-          v:1,season:1,innkeeper:'솔잎',inn:2,gold:1234,heroes:{},parties:[],nextGuest:1e9,
+          v:1,season:1,innkeeper:'솔잎',inn:2,welcomeLevels:[2],gold:1234,heroes:{},parties:[],nextGuest:1e9,
           openingCue:'',dodoringLetter:'read',discovered:['dodoring','bami'],lastSeen:Date.now(),
           guestWorld:{guestbookGuide:'read',introduced:['dodoring','bami']}
         }));
@@ -193,6 +193,8 @@ def check(browser, url):
     }""", KEY)
     page.add_init_script("Object.defineProperty(window,'indexedDB',{value:undefined})")
     open_game(2310)
+    expect(page.locator('.welcome-gift')).to_have_text('애플북')
+    click('close')
     click('settings')
     expect(page.locator('#saved-slots')).to_contain_text('자동 백업을 쓸 수 없어요')
     click('dev-gold')
@@ -265,7 +267,7 @@ def check_costume(browser, url):
         localStorage.setItem('moonlight-inn-v1:dev:confirmed-release','999.0/999.0');
         localStorage.setItem('moonlight-inn-v1:dev:music-volume','0');
         localStorage.setItem(key,JSON.stringify({
-          v:1,season:1,inn:3,innkeeper:'솔잎',openingCue:'',dodoringLetter:'read',nextGuest:1e12,
+          v:1,season:1,inn:3,welcomeLevels:[2,3],innkeeper:'솔잎',openingCue:'',dodoringLetter:'read',nextGuest:1e12,
           heroes:{},parties:[],guests:[],gold:50000,lastSeen:Date.now(),discovered:ids,boardBuilt:true,
           costume:{tickets:0,pieces:5,owned:['demo-forest'],equipped:{hat:'demo-forest'}},
           merchant:{firstVisitAt:Date.now()-300000},guestWorld:{items:{'costume-gacha-ticket':5},
@@ -413,6 +415,38 @@ def check_costume(browser, url):
     expect(proposed).to_have_count(0)
     expect(comparison.locator('dd')).to_have_text(['3', '10', '0'])
     expect(comparison.locator('em')).to_have_count(0)
+    stats = comparison.locator('[data-stat]')
+    colors = """rows=>rows.map(row=>['dt','dd','b','em'].map(tag=>{
+        const el=row.querySelector(tag);
+        return el ? getComputedStyle(el).color : null;
+    }))"""
+    neutral = stats.evaluate_all(colors)
+
+    def check_stat_change(kind, amounts, totals):
+        expect(comparison.locator('em.' + kind)).to_have_text(amounts)
+        expect(comparison.locator('dd b')).to_have_text(totals)
+        for old, (label, current_value, result, delta) in zip(neutral, stats.evaluate_all(colors), strict=True):
+            assert label == result == delta and label != old[0] and current_value == old[1]
+            red, green, blue = map(int, re.findall(r'\d+', delta))
+            assert green > max(red, blue) if kind == 'gain' else red > max(green, blue)
+
+    def inspect_piece(name, grade, bonuses=()):
+        saved = wardrobe()
+        source = comparison.get_by_role('button', name=name + ' 정보', exact=True)
+        source.tap()
+        info = comparison.locator('.wardrobe-info')
+        expect(info.locator('.wardrobe-caption')).to_have_text(f'{name} [{grade}]')
+        expect(info.locator('.wardrobe-description')).to_have_count(0)
+        expect(info.locator('dd')).to_have_text(list(bonuses))
+        if bonuses:
+            expect(info.locator('dt')).to_have_text(['공격력', '최대 체력', '운'])
+            expect(info.locator('.gain')).to_have_text(list(bonuses))
+            assert stats.evaluate_all("""rows=>rows.every((row,i)=>
+                !i||rows[i-1].getBoundingClientRect().bottom<=row.getBoundingClientRect().top+.5)""")
+        info.get_by_role('button', name='착용 비교로 돌아가기').tap()
+        expect(source).to_be_focused()
+        assert wardrobe() == saved
+
     back = panel.get_by_role('button', name='내 정보로 돌아가기')
     assert back.evaluate("""button=>{
         const box=button.getBoundingClientRect(), header=button.closest('header');
@@ -462,7 +496,7 @@ def check_costume(browser, url):
         const portrait=preview.querySelector('.keeper-figure').getBoundingClientRect();
         return a.top>=portrait.bottom && a.right<=b.left && b.right<=preview.getBoundingClientRect().right+1 &&
             a.top===b.top && Math.abs(a.width-b.width)<1 && a.height===b.height && a.height>=44 &&
-            buttons.every((el,i)=>getComputedStyle(el).borderImageSource.includes('/adventure/pop-'+(i?'primary':'secondary')+'-normal.webp') &&
+            buttons.every(el=>getComputedStyle(el).backgroundImage.includes('/costumes/frame.webp') &&
                 el.clientWidth+1>=el.scrollWidth && el.clientHeight+1>=el.scrollHeight);
     }""")
     back.tap()
@@ -559,7 +593,9 @@ def check_costume(browser, url):
     check_tee(False, True)
     expect(current.locator('[data-slot="top"] .wardrobe-empty')).to_have_count(1)
     expect(proposed.locator('strong')).to_have_text('흰 티')
-    expect(comparison.locator('em')).to_have_count(0)
+    expect(proposed.locator('.wardrobe-grade')).to_have_text('[일반]')
+    expect(comparison.locator('.wardrobe-stats')).to_have_count(0)
+    inspect_piece('흰 티', '일반')
     click('wardrobe-clear')
     expect(proposed).to_have_count(0)
     check_tee(False, False)
@@ -575,7 +611,12 @@ def check_costume(browser, url):
         assert panel.evaluate("""panel=>{
             const [left,middle,right]=[...panel.querySelector('.wardrobe-body').children].map(el=>el.getBoundingClientRect());
             const sheet=panel.closest('.sheet');
-            return left.right<middle.left && middle.right<right.left &&
+            const portrait=panel.querySelector('.keeper-figure').getBoundingClientRect();
+            const arrows=panel.querySelectorAll('.wardrobe-facing button');
+            const paper=getComputedStyle(panel.querySelector('.wardrobe-body')).backgroundImage;
+            return paper.includes('/guestbook/paper.webp') && Math.abs(portrait.width*4/3-portrait.height)<1 &&
+                arrows.length===2 && [...arrows].every(button=>Math.abs(button.getBoundingClientRect().top-portrait.top)<6) &&
+                left.right<middle.left && middle.right<right.left &&
                 Math.abs((middle.left-left.right)-(right.left-middle.right))<1 &&
                 [left,right].every(rect=>Math.abs(rect.top-middle.top)<1 && Math.abs(rect.bottom-middle.bottom)<1) &&
                 sheet.scrollHeight<=sheet.clientHeight+1 && sheet.scrollWidth<=sheet.clientWidth+1;
@@ -849,17 +890,33 @@ def check_costume(browser, url):
     title = panel.locator('#costume-title')
     expect(title).to_have_text('여관 주인의 옷장')
     expect(slot.last).to_have_accessible_name('애플북 · 영웅 · 장식')
-    expect(comparison.locator('.gain')).to_have_text(['+3', '+5', '+1'])
-    expect(comparison.locator('dd b')).to_have_text(['6', '15', '1'])
+    check_stat_change('gain', ['+3', '+5', '+1'], ['6', '15', '1'])
     expect(proposed.locator('[data-slot="hand"] .grade-frame')).to_have_count(1)
     expect(current.locator('[data-slot="hand"] .wardrobe-empty')).to_have_count(1)
-    slots = "els=>els.map(e=>e.dataset.slot)"
-    assert proposed.locator('li').evaluate_all(slots) == current.locator('li').evaluate_all(slots)
+    # Top and paint remain previewed, but the comparison follows the last changed equipment slot.
+    expect(comparison.locator('li')).to_have_count(2)
+    expect(proposed.locator('.wardrobe-caption')).to_have_text('애플북 [영웅]')
+    page.set_viewport_size(dict(width=1024, height=540))
+    assert proposed.locator('button').evaluate("""button=>{
+        const b=button.getBoundingClientRect(), cell=button.closest('li').getBoundingClientRect();
+        return b.width>=44 && b.height>=44 && b.top>=cell.top-1 && b.bottom<=cell.bottom+1;
+    }""")
+    inspect_piece('애플북', '영웅', ['+3', '+5', '+1'])
+    page.set_viewport_size(dict(width=1024, height=600))
+    slot.first.tap()
+    expect(comparison.locator('li')).to_have_count(2)
+    expect(proposed.locator('strong')).to_have_text('애플북')
+    slot.first.tap()
+    expect(proposed.locator('strong')).to_have_text('살구색 페인트')
+    expect(comparison.locator('li')).to_have_count(2)
+    expect(comparison.locator('.wardrobe-stats')).to_have_count(0)
     expect(page.locator('.kh-xp-value.hp')).to_have_text('10 / 10')
     click('wardrobe-apply')
     expect(proposed).to_have_count(0)
     expect(comparison.locator('dd')).to_have_text(['6', '15', '1'])
     expect(comparison.locator('em')).to_have_count(0)
+    assert stats.evaluate_all(colors) == neutral
+    inspect_piece('애플북', '영웅', ['+3', '+5', '+1'])
     expect(title).to_have_text('여관 주인의 옷장')
     expect(active).to_have_accessible_name('장식')
     expect(grid.locator('[data-equipped]')).to_have_count(2)
@@ -891,12 +948,15 @@ def check_costume(browser, url):
     expect(slot.last.locator('.grade-frame')).to_have_attribute('style', re.compile('border-hero'))
     assert accessory_glow() == saved_glow
     slot.last.tap()
-    expect(comparison.locator('.loss')).to_have_text(['-3', '-5', '-1'])
+    check_stat_change('loss', ['-3', '-5', '-1'], ['3', '10', '0'])
+    inspect_piece('애플북', '영웅', ['+3', '+5', '+1'])
+    check_stat_change('loss', ['-3', '-5', '-1'], ['3', '10', '0'])
     expect(current.locator('strong [data-item-grade="영웅"]')).to_have_text('애플북')
     expect(proposed.locator('[data-slot="hand"] .wardrobe-empty')).to_have_count(1)
     click('wardrobe-clear')
     expect(proposed).to_have_count(0)
     expect(comparison.locator('dd')).to_have_text(['6', '15', '1'])
+    assert stats.evaluate_all(colors) == neutral
     slot.last.tap()
     click('wardrobe-apply')
     expect(grid.locator('[data-equipped]')).to_have_attribute('data-id', 'costume-004')
