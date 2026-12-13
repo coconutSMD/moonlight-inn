@@ -271,7 +271,7 @@ def check_guest_card_order(browser, url):
             return cell.querySelector('.field-open').dataset.id;
         })""", len(slots)) == slots
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
-    for attempt, (width, height) in enumerate([(1280, 800), (1000, 750)]):
+    for attempt, (width, height) in enumerate([(1280, 800), (1000, 750), (960, 600)]):
         if attempt:
             page.reload()
         expect(page.locator("#loading")).to_be_hidden(timeout=20000)
@@ -286,6 +286,9 @@ def check_guest_card_order(browser, url):
             return innerWidth === width && grid.children.length % columns === 0;
         }""", arg=width)
         verify_slots()
+        assert gallery.locator("..").evaluate("""album =>
+            album.scrollHeight <= album.clientHeight + 1
+        """), (width, height)
     gallery.locator('[data-id="haeba"]').tap()
     for key in ("ArrowRight", "ArrowLeft", "Escape"):
         page.keyboard.press(key)
