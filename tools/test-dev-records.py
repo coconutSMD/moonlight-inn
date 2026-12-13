@@ -411,22 +411,24 @@ def check_costume(browser, url):
     comparison = panel.locator('.wardrobe-comparison')
     current = comparison.locator('.worn')
     proposed = comparison.locator('.proposed')
-    expect(current.locator('.wardrobe-empty')).to_have_count(1)
-    expect(proposed).to_have_count(0)
-    expect(comparison.locator('dd')).to_have_text(['3', '10', '0'])
-    expect(comparison.locator('em')).to_have_count(0)
+
+    def expect_empty_comparison():
+        expect(comparison).to_be_visible()
+        expect(comparison).to_be_empty()
+        expect(comparison.locator('*')).to_have_count(0)
+
+    expect_empty_comparison()
+    reset = panel.locator('[data-act="wardrobe-clear"]')
+    apply = panel.locator('[data-act="wardrobe-apply"]')
     stats = comparison.locator('[data-stat]')
-    colors = """rows=>rows.map(row=>['dt','dd','b','em'].map(tag=>{
-        const el=row.querySelector(tag);
-        return el ? getComputedStyle(el).color : null;
-    }))"""
-    neutral = stats.evaluate_all(colors)
+    colors = """rows=>rows.map(row=>['dt','dd','b','em'].map(tag=>getComputedStyle(row.querySelector(tag)).color))"""
 
     def check_stat_change(kind, amounts, totals):
         expect(comparison.locator('em.' + kind)).to_have_text(amounts)
         expect(comparison.locator('dd b')).to_have_text(totals)
-        for old, (label, current_value, result, delta) in zip(neutral, stats.evaluate_all(colors), strict=True):
-            assert label == result == delta and label != old[0] and current_value == old[1]
+        expect(stats).to_have_count(len(amounts))
+        for label, current_value, result, delta in stats.evaluate_all(colors):
+            assert label == result == delta and label != current_value
             red, green, blue = map(int, re.findall(r'\d+', delta))
             assert green > max(red, blue) if kind == 'gain' else red > max(green, blue)
 
@@ -507,6 +509,19 @@ def check_costume(browser, url):
     page.locator('#tabs [data-tab="shop"]').tap()
 
     def draw(cost, numbers, *, skip=False, reduced=False):
+        page.wait_for_function('!!window.Phaser')
+        # Track the actual Phaser instances across consecutive draws and reloads.
+        page.evaluate('''()=>{
+            if(window.drawGames!==undefined)return;
+            window.drawGames=0;
+            Phaser.Game=class extends Phaser.Game {
+                constructor(config){
+                    super(config);
+                    window.drawGames++;
+                    this.events.once('destroy',()=>window.drawGames--);
+                }
+            };
+        }''')
         page.emulate_media(reduced_motion='reduce' if reduced else 'no-preference')
         button = page.locator(f'[data-act="costume-draw"][data-i="{cost}"]')
         expect(button).to_be_enabled()
@@ -529,6 +544,8 @@ def check_costume(browser, url):
         expect(result.locator('.draw-skip')).to_have_count(0)
         expect(result.locator('.costume-prizes li')).to_have_count(6 if cost == 5 else 1)
         assert wardrobe() == paid
+        assert page.evaluate('window.drawGames') == 1
+        expect(result.locator('.draw-stage canvas')).to_have_count(1)
         assert result.evaluate("""el=>{
             const box=el.getBoundingClientRect(), stage=document.querySelector('.shop2-gacha').getBoundingClientRect();
             const cv=el.querySelector('canvas');
@@ -541,6 +558,7 @@ def check_costume(browser, url):
         page.wait_for_timeout(170)  # A tap that skipped the animation cannot also dismiss the result.
         page.locator('.draw-action').tap()
         expect(page.locator('.costume-results')).to_have_count(0)
+        page.wait_for_function('window.drawGames===0')
 
     # The first tee goes into the closet and five duplicates earn a piece each.
     draw(5, [1]*6)
@@ -584,8 +602,11 @@ def check_costume(browser, url):
         expect(slot).to_have_attribute('aria-pressed', 'true' if wearing else 'false')
         expect(panel.locator('.wardrobe-slot[data-equipped]')).to_have_count(int(saved))
         expect(preview).to_have_attribute('src', re.compile('^data:image/' if wearing or shorts else 'stand-'))
-        for action in ('wardrobe-clear', 'wardrobe-apply'):
-            expect(panel.locator(f'[data-act="{action}"]')).to_be_enabled(enabled=saved != wearing)
+        expect(apply).to_be_enabled(enabled=saved != wearing)
+        turned = preview.get_attribute('alt') != '의상 미리보기 · 앞오른쪽'
+        expect(reset).to_be_enabled(enabled=saved != wearing or turned)
+        if saved == wearing:
+            expect_empty_comparison()
 
     before = wardrobe()
     check_tee(False, False)
@@ -684,6 +705,13 @@ def check_costume(browser, url):
     expect(preview).to_have_attribute('alt', '의상 미리보기 · 오른쪽')
     choose('상의')
     check_tee(True, True)
+    expect(reset).to_be_enabled()
+    expect(apply).to_be_disabled()
+    reset.tap()
+    expect(preview).to_have_attribute('src', first)
+    expect(preview).to_have_attribute('alt', '의상 미리보기 · 앞오른쪽')
+    expect(reset).to_be_disabled()
+    check_tee(True, True)
     click('close')
     page.locator('#tabs [data-tab="shop"]').tap()
     expect(page.locator('[data-act="costume-draw"]').first).to_be_disabled()
@@ -746,6 +774,17 @@ def check_costume(browser, url):
     choose('상의')
     check_tee(True, True, shorts=True)
     together = preview.get_attribute('src')
+    # Rotation alone enables reset without changing the outfit or opening a comparison.
+    turn.tap()
+    expect(preview).not_to_have_attribute('src', together)
+    expect(reset).to_be_enabled()
+    expect(apply).to_be_disabled()
+    expect_empty_comparison()
+    reset.tap()
+    expect(preview).to_have_attribute('src', together)
+    expect(reset).to_be_disabled()
+    expect_empty_comparison()
+    assert wardrobe() == equipped
     click('wardrobe-pick')
     check_tee(True, False, shorts=True)
     expect(preview).not_to_have_attribute('src', together)
@@ -758,7 +797,13 @@ def check_costume(browser, url):
     check_tee(True, True, shorts=True)
     click('wardrobe-pick')
     choose('등')
+    turn.tap()
+    expect(preview).to_have_attribute('alt', '의상 미리보기 · 오른쪽')
     click('wardrobe-clear')
+    expect(preview).to_have_attribute('src', together)
+    expect(preview).to_have_attribute('alt', '의상 미리보기 · 앞오른쪽')
+    expect(active).to_have_accessible_name('등')
+    expect_empty_comparison()
     choose('상의')
     check_tee(True, True, shorts=True)
     click('wardrobe-pick')
@@ -894,29 +939,25 @@ def check_costume(browser, url):
     expect(proposed.locator('[data-slot="hand"] .grade-frame')).to_have_count(1)
     expect(current.locator('[data-slot="hand"] .wardrobe-empty')).to_have_count(1)
     # Top and paint remain previewed, but the comparison follows the last changed equipment slot.
-    expect(comparison.locator('li')).to_have_count(2)
+    expect(comparison.locator('[data-slot]')).to_have_count(2)
     expect(proposed.locator('.wardrobe-caption')).to_have_text('애플북 [영웅]')
     page.set_viewport_size(dict(width=1024, height=540))
     assert proposed.locator('button').evaluate("""button=>{
-        const b=button.getBoundingClientRect(), cell=button.closest('li').getBoundingClientRect();
+        const b=button.getBoundingClientRect(), cell=button.closest('[data-slot]').getBoundingClientRect();
         return b.width>=44 && b.height>=44 && b.top>=cell.top-1 && b.bottom<=cell.bottom+1;
     }""")
     inspect_piece('애플북', '영웅', ['+3', '+5', '+1'])
     page.set_viewport_size(dict(width=1024, height=600))
     slot.first.tap()
-    expect(comparison.locator('li')).to_have_count(2)
+    expect(comparison.locator('[data-slot]')).to_have_count(2)
     expect(proposed.locator('strong')).to_have_text('애플북')
     slot.first.tap()
     expect(proposed.locator('strong')).to_have_text('살구색 페인트')
-    expect(comparison.locator('li')).to_have_count(2)
+    expect(comparison.locator('[data-slot]')).to_have_count(2)
     expect(comparison.locator('.wardrobe-stats')).to_have_count(0)
     expect(page.locator('.kh-xp-value.hp')).to_have_text('10 / 10')
     click('wardrobe-apply')
-    expect(proposed).to_have_count(0)
-    expect(comparison.locator('dd')).to_have_text(['6', '15', '1'])
-    expect(comparison.locator('em')).to_have_count(0)
-    assert stats.evaluate_all(colors) == neutral
-    inspect_piece('애플북', '영웅', ['+3', '+5', '+1'])
+    expect_empty_comparison()
     expect(title).to_have_text('여관 주인의 옷장')
     expect(active).to_have_accessible_name('장식')
     expect(grid.locator('[data-equipped]')).to_have_count(2)
@@ -954,9 +995,7 @@ def check_costume(browser, url):
     expect(current.locator('strong [data-item-grade="영웅"]')).to_have_text('애플북')
     expect(proposed.locator('[data-slot="hand"] .wardrobe-empty')).to_have_count(1)
     click('wardrobe-clear')
-    expect(proposed).to_have_count(0)
-    expect(comparison.locator('dd')).to_have_text(['6', '15', '1'])
-    assert stats.evaluate_all(colors) == neutral
+    expect_empty_comparison()
     slot.last.tap()
     click('wardrobe-apply')
     expect(grid.locator('[data-equipped]')).to_have_attribute('data-id', 'costume-004')
@@ -994,6 +1033,23 @@ def check_costume(browser, url):
     expect(page.locator('#loading')).to_be_hidden()
     assert wardrobe() == after
     assert page.evaluate('key=>JSON.parse(localStorage.getItem(key)).innTickets', KEY) == 9
+    # A failed engine load still shows the paid draw exactly once and can be closed.
+    page.route('**/lib/phaser.min.js*', lambda route: route.abort())
+    page.reload()
+    expect(page.locator('#loading')).to_be_hidden()
+    page.locator('#tabs [data-tab="shop"]').tap()
+    page.locator('[data-act="costume-draw"][data-i="1"]').tap()
+    expect(page.locator('.costume-results')).to_have_attribute('data-reveal','fallback')
+    expect(page.locator('.costume-prizes li')).to_have_count(1)
+    fallback = wardrobe()
+    assert fallback['tickets'] == after['tickets']-1
+    assert len(fallback['owned'])+fallback['pieces'] == len(after['owned'])+after['pieces']+1
+    page.wait_for_timeout(170)
+    page.locator('.draw-action').tap()
+    expect(page.locator('.costume-results')).to_have_count(0)
+    page.reload()
+    expect(page.locator('#loading')).to_be_hidden()
+    assert wardrobe() == fallback
     assert not errors, errors
     ctx.close()
     print('OK costume migration, 5+1, duplicates, manual exchange, changes and backup restore')

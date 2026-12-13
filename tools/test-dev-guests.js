@@ -11,7 +11,7 @@ let draws = 0;
 let queuedRolls = [];
 math.random = () => { draws++; return queuedRolls.length ? queuedRolls.shift() : roll; };
 const game = new Function('Math', logic + `
-  return { storePreparedDish, learnedRecipes, dishSalesReport, recentDishSales, diningPortions, grantDevGold, setQuickWork, MERCHANT, MERCHANT_LEVELS, roomRate, roomCap, merchantLevel, merchantGoods, merchantSchedule, stockMerchant, buyMerchantBundle, GUESTS, GUEST_ADVENTURES, GUEST_ADVENTURE_RULES, GUEST_VISIT_RANK_WEIGHTS, GUEST_LEVEL_COSTS, INN_SERVICES, LODGING_SERVICE, HOT_SPRING, startHotSpringConstruction, formatTripReport, ATLAS_PLACES, visibleAtlasPlaces,
+  return { TASTE_SLOTS, diningChoices, storePreparedDish, learnedRecipes, dishSalesReport, recentDishSales, diningPortions, grantDevGold, setQuickWork, MERCHANT, MERCHANT_LEVELS, roomRate, roomCap, merchantLevel, merchantGoods, merchantSchedule, stockMerchant, buyMerchantBundle, GUESTS, GUEST_ADVENTURES, GUEST_ADVENTURE_RULES, GUEST_VISIT_RANK_WEIGHTS, GUEST_LEVEL_COSTS, INN_SERVICES, LODGING_SERVICE, HOT_SPRING, startHotSpringConstruction, formatTripReport, ATLAS_PLACES, visibleAtlasPlaces,
     resolveGuestLoot, checkIn, spawnGuest, extraServiceChance, serviceMood, completeGuestIntroduction, startGuestTrip, occupiedRooms, upgradeInn, startBoardConstruction, startRestaurantConstruction, DODORING_CARD_CUES, BAMI_CUES, HAEBA_CUES, PURU_CUES, DOR_CUES, giveDorMaterials, finishGuestDebut, settleAwayTime, resumeAwayBacklog, advance, formatElapsedTime, formatTripTime, activitiesFor, stayActivityAt,
     nextAffinityNotice, promoteAffinity, dismissAffinityNotice, GUEST_AFFINITY, GIFT_GRADE_WEIGHTS, GUEST_RARITIES, chooseTripGift, givePlayerItem, completeAffinityEvent, discoverPreference, updateGuestGrowth, finishDodoringEvolution,
     unreadEntry, markRead, recipeBookChoices, readRecipeBook, acknowledgeGuestNotice, visitBill, ITEM_CATALOG, RECIPE_CATALOG, startCooking, collectCookedDish, kstDay, attendanceStatus, claimAttendance, attendanceFrom, attendanceItemPool, ATTENDANCE_GOOD_CHANCES, ATTENDANCE_NORMAL, ATTENDANCE_GOOD, ATTENDANCE_DAYS, COOKING_ENHANCE_CHANCES, COOKING_ENHANCE_COST, enhanceBlock, cookedQuantity, nextEnhanceChance, canEnhanceCookedDish, enhanceCookedDish,
@@ -241,6 +241,14 @@ const danhong = game.GUESTS.find(g => g.id === 'danhong');
 const soongi = game.GUESTS.find(g => g.id === 'soongi');
 const solpangu = game.GUESTS.find(g => g.id === 'solpangu');
 const eunaeng = game.GUESTS.find(g => g.id === 'eunaeng');
+// 동료·시설·요리를 모두 합쳐 각 줄은 세 칸까지만 쓴다.
+assert.equal(game.TASTE_SLOTS,3);
+for(const guest of game.GUESTS){
+  for(const [field,label] of [['likes','좋아하는 것'],['dislikes','싫어하는 것']]){
+    const tastes=guest[field]||[];
+    assert.ok(tastes.length<=game.TASTE_SLOTS,guest.name+' '+label+' 한도 초과 '+tastes.join(', '));
+  }
+}
 const initialGuestStats = { dodoring: 1, bami: 1, haeba: 1, puru: 1, dor: 1, namuna: 1, jinuk: 1, bosong: 1, yeoul: 1, beoseo: 1, chamusae: 1, danhong: 1, soongi: 1, solpangu: 1, eunaeng: 1 };
 assert.deepEqual([jinuk.number, jinuk.name, jinuk.village], [7, '지눅', '네이처 마을']);
 assert.equal(jinuk.adventureRank, 'F');
@@ -518,6 +526,28 @@ function prepareReturn(state, guest, leftMs = 0) {
     roll=oldRoll;queuedRolls=[];
     console.log('요리 강화(2배·단계별 확률·실패 시 1개·접시 한도·저장 복원) 검사 통과');
   }
+  // 도감에서 발견하기 전에도 좋아하는 요리를 먼저 주문하고, 싫어하는 요리는 재고에 남긴다.
+  for(const [guest,id] of [[bosong,'bone-soup'],[soongi,'fried-bat-wings'],[yeoul,'fried-bat-wings']]){
+    const inn=diningInn(2);
+    prepareReturn(inn,guest);
+    assert.ok(stock(inn,pudding,1)&&game.storePreparedDish(inn,id,1));
+    assert.deepEqual(game.diningChoices(inn,guest).map(d=>d.id),[id]);
+    roll=.99;
+    assert.ok(game.checkIn(guest,dining));
+    assert.deepEqual(inn.guests[0].meals.map(d=>d.id),[id]);
+    assert.deepEqual(inn.preparedDishes,{[pudding.id]:1});
+    assert.ok(game.load(JSON.stringify(inn)).guestJournals[guest.id].known.includes('dish:'+id));
+  }
+  for(const [guest,id] of [[soongi,'bone-soup'],[chamusae,'bone-soup'],[chamusae,'fried-bat-wings']]){
+    const inn=diningInn(2);
+    prepareReturn(inn,guest);
+    assert.ok(game.storePreparedDish(inn,id,1));
+    assert.equal(game.checkIn(guest,dining),false);
+    assert.ok(stock(inn,pudding,1));
+    assert.ok(game.checkIn(guest,dining));
+    assert.deepEqual(inn.preparedDishes,{[id]:1});
+  }
+  roll=originalRoll;
   game.RECIPE_CATALOG.push(fish,rice,soup);
   bami.likes=['dish:test-fish'];bami.dislikes=['dish:test-soup'];
   const fishId=fish.id,soupId=soup.id;
@@ -1400,8 +1430,8 @@ for(const [visits,hearts] of [[30,2],[50,3],[70,4]]){
 // Soongi joins the level-five queue without a gift or event.
 {
   assert.deepEqual([soongi.name,soongi.village,soongi.occupation,soongi.adventureRank],['숭이','애니모을','초보 모험가','E']);
-  assert.deepEqual(soongi.likes,['service:restaurant','guest:bosong']);
-  assert.deepEqual(soongi.dislikes,['guest:chamusae']);
+  assert.deepEqual(soongi.likes,['service:restaurant','guest:bosong','dish:fried-bat-wings']);
+  assert.deepEqual(soongi.dislikes,['guest:chamusae','dish:bone-soup']);
   assert.equal(soongi.lodging.weight,1);
   assert.equal(soongi.guide.intro,'다른 모험가들에게 보호를 받는 모험가이다.\n너무 순하고 착해서 가끔 속이는 모험가들도 있다.');
   assert.equal(chamusae.guide.intro,'모험가들의 긴급 편지를 전달해 주는 의뢰를 주로 맡는다.\n자신이 언젠가는 용이 될 것이라고 믿는다.');
@@ -2192,7 +2222,7 @@ for(const newcomer of [bosong,yeoul,beoseo]){
   const entry={...waiting()[0]};
   inn=game.load(JSON.stringify(inn));
   assert.deepEqual(waiting(),[entry]);
-  assert.deepEqual(yeoul.likes,['guest:bosong']);
+  assert.deepEqual(yeoul.likes,['guest:bosong','dish:fried-bat-wings']);
   assert.deepEqual(yeoul.dislikes,['service:hot-spring','guest:jinuk']);
 }
 
