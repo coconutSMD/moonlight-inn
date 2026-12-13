@@ -430,6 +430,23 @@ def check_costume(browser, url):
             red, green, blue = map(int, re.findall(r'\d+', delta))
             assert green > max(red, blue) if kind == 'gain' else red > max(green, blue)
 
+    def inspect_piece(name, grade, bonuses=()):
+        saved = wardrobe()
+        source = comparison.get_by_role('button', name=name + ' 정보', exact=True)
+        source.tap()
+        info = comparison.locator('.wardrobe-info')
+        expect(info.locator('.wardrobe-caption')).to_have_text(f'{name} [{grade}]')
+        expect(info.locator('.wardrobe-description')).to_have_count(0)
+        expect(info.locator('dd')).to_have_text(list(bonuses))
+        if bonuses:
+            expect(info.locator('dt')).to_have_text(['공격력', '최대 체력', '운'])
+            expect(info.locator('.gain')).to_have_text(list(bonuses))
+            assert stats.evaluate_all("""rows=>rows.every((row,i)=>
+                !i||rows[i-1].getBoundingClientRect().bottom<=row.getBoundingClientRect().top+.5)""")
+        info.get_by_role('button', name='착용 비교로 돌아가기').tap()
+        expect(source).to_be_focused()
+        assert wardrobe() == saved
+
     back = panel.get_by_role('button', name='내 정보로 돌아가기')
     assert back.evaluate("""button=>{
         const box=button.getBoundingClientRect(), header=button.closest('header');
@@ -576,7 +593,9 @@ def check_costume(browser, url):
     check_tee(False, True)
     expect(current.locator('[data-slot="top"] .wardrobe-empty')).to_have_count(1)
     expect(proposed.locator('strong')).to_have_text('흰 티')
-    expect(comparison.locator('em')).to_have_count(0)
+    expect(proposed.locator('.wardrobe-grade')).to_have_text('[일반]')
+    expect(comparison.locator('.wardrobe-stats')).to_have_count(0)
+    inspect_piece('흰 티', '일반')
     click('wardrobe-clear')
     expect(proposed).to_have_count(0)
     check_tee(False, False)
@@ -874,14 +893,30 @@ def check_costume(browser, url):
     check_stat_change('gain', ['+3', '+5', '+1'], ['6', '15', '1'])
     expect(proposed.locator('[data-slot="hand"] .grade-frame')).to_have_count(1)
     expect(current.locator('[data-slot="hand"] .wardrobe-empty')).to_have_count(1)
-    slots = "els=>els.map(e=>e.dataset.slot)"
-    assert proposed.locator('li').evaluate_all(slots) == current.locator('li').evaluate_all(slots)
+    # Top and paint remain previewed, but the comparison follows the last changed equipment slot.
+    expect(comparison.locator('li')).to_have_count(2)
+    expect(proposed.locator('.wardrobe-caption')).to_have_text('애플북 [영웅]')
+    page.set_viewport_size(dict(width=1024, height=540))
+    assert proposed.locator('button').evaluate("""button=>{
+        const b=button.getBoundingClientRect(), cell=button.closest('li').getBoundingClientRect();
+        return b.width>=44 && b.height>=44 && b.top>=cell.top-1 && b.bottom<=cell.bottom+1;
+    }""")
+    inspect_piece('애플북', '영웅', ['+3', '+5', '+1'])
+    page.set_viewport_size(dict(width=1024, height=600))
+    slot.first.tap()
+    expect(comparison.locator('li')).to_have_count(2)
+    expect(proposed.locator('strong')).to_have_text('애플북')
+    slot.first.tap()
+    expect(proposed.locator('strong')).to_have_text('살구색 페인트')
+    expect(comparison.locator('li')).to_have_count(2)
+    expect(comparison.locator('.wardrobe-stats')).to_have_count(0)
     expect(page.locator('.kh-xp-value.hp')).to_have_text('10 / 10')
     click('wardrobe-apply')
     expect(proposed).to_have_count(0)
     expect(comparison.locator('dd')).to_have_text(['6', '15', '1'])
     expect(comparison.locator('em')).to_have_count(0)
     assert stats.evaluate_all(colors) == neutral
+    inspect_piece('애플북', '영웅', ['+3', '+5', '+1'])
     expect(title).to_have_text('여관 주인의 옷장')
     expect(active).to_have_accessible_name('장식')
     expect(grid.locator('[data-equipped]')).to_have_count(2)
@@ -913,6 +948,8 @@ def check_costume(browser, url):
     expect(slot.last.locator('.grade-frame')).to_have_attribute('style', re.compile('border-hero'))
     assert accessory_glow() == saved_glow
     slot.last.tap()
+    check_stat_change('loss', ['-3', '-5', '-1'], ['3', '10', '0'])
+    inspect_piece('애플북', '영웅', ['+3', '+5', '+1'])
     check_stat_change('loss', ['-3', '-5', '-1'], ['3', '10', '0'])
     expect(current.locator('strong [data-item-grade="영웅"]')).to_have_text('애플북')
     expect(proposed.locator('[data-slot="hand"] .wardrobe-empty')).to_have_count(1)
