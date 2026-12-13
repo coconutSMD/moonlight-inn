@@ -328,7 +328,7 @@ def prepare_kitchen(art, check_only):
             if check_only:
                 sprite.verify()
             else:
-                if source.stem in ('slime-pudding', 'mushroom-pudding', 'fried-bat-wings'):
+                if source.stem in ('slime-pudding', 'mushroom-pudding', 'fried-bat-wings', 'bone-soup'):
                     sprite.thumbnail((256, 256), Image.Resampling.LANCZOS)
                 save(sprite, dest.parent / 'order-tickets' / (source.stem + '.webp'))
     source = Path(art) / 'restaurant' / 'recipes' / 'slime-pudding.png'

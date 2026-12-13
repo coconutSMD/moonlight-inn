@@ -679,7 +679,7 @@ def check_recipe_welcome(browser, public):
         "v": 1, "innkeeper": "솔잎", "inn": 4, "gold": 0, "heroes": {}, "parties": [], "openingCue": "", "dodoringLetter": "read",
         "buildEnd": 1000, "boardBuilt": True, "nextGuest": 10**12, "discovered": ids,
         "guestWorld": {"guestbookGuide": "read", "merchantGuide": "read", "itemGuide": "read", "introduced": ids,
-                       "items": {"twig": 1}, "recipes": ["slime-pudding", "mushroom-pudding"]},
+                       "items": {"twig": 1}, "recipes": ["slime-pudding", "mushroom-pudding", "fried-bat-wings"]},
     }
     page.evaluate("""([k,s])=>{s.lastSeen=Date.now()-2000;localStorage.setItem(k,JSON.stringify(s))}""", [DEV_KEY, progress])
     page.goto(url)
@@ -693,13 +693,13 @@ def check_recipe_welcome(browser, public):
     page.locator('#tabs [data-tab="bag"]').tap()
     page.locator('[data-group="bag"][data-id="recipe-book:일반"]').tap()
     page.locator('[data-act="read-recipe-book"]').tap()
-    expect(page.locator("#bag-item-title")).to_have_text("박쥐 날개 튀김 레시피")
+    expect(page.locator("#bag-item-title")).to_have_text("뼈다귀 스프 레시피")
     page.reload()
     expect(page.locator("#loading")).to_be_hidden()
     expect(welcome).to_have_count(0)
     saved = page.evaluate("k=>JSON.parse(localStorage.getItem(k))", DEV_KEY)
     assert not saved["recipeWelcomePending"] and "recipe-book:일반" not in saved["guestWorld"]["items"]
-    assert "fried-bat-wings" in saved["guestWorld"]["recipes"]
+    assert "bone-soup" in saved["guestWorld"]["recipes"]
     ctx.close()
 
 

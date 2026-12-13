@@ -960,7 +960,7 @@ for(const offline of [false,true]){
   s.guestWorld.merchantGuide='read';
   s.discovered=game.GUESTS.map(g=>g.id);
   s.guestWorld.introduced=[...s.discovered];
-  s.guestWorld.recipes=['slime-pudding','mushroom-pudding'];
+  s.guestWorld.recipes=['slime-pudding','mushroom-pudding','bone-soup'];
   const before=offline?2:0;
   if(before)game.givePlayerItem(book,'일반 레시피북',before,'일반');
   assert.ok(game.upgradeInn());
@@ -1195,18 +1195,19 @@ console.log('여관 5레벨 일반 레시피북 지급·정산·복원·사용 �
 {
   let inn=finishedOpening(5);
   const book='recipe-book:일반',tutorial='tutorial-recipe-book';
-  const menu=['mushroom-pudding','fried-bat-wings'];
+  const menu=['mushroom-pudding','fried-bat-wings','bone-soup'];
   game.givePlayerItem(book,'일반 레시피북',menu.length+1,'일반');
   assert.equal(inn.guestWorld.items[book],menu.length+1);
   assert.ok(!inn.guestWorld.discoveredItems.includes(book),'레시피북은 아이템 도감에 등록하지 않아요');
   assert.ok(inn.guestWorld.bagUnlocked,'가방은 열려요');
   assert.deepEqual(game.recipeBookChoices(inn,game.ITEM_CATALOG.get(book)).map(r=>r.id),menu);
-  queuedRolls=[0];
+  queuedRolls=[0,0];
   assert.equal(game.readRecipeBook(book).id,'mushroom-pudding');
   assert.equal(inn.guestWorld.items[book],menu.length,'책은 한 권만 사라져요');
   assert.equal(inn.guestWorld.items['recipe-mushroom-pudding'],undefined);
   assert.deepEqual(inn.guestWorld.recipes,['mushroom-pudding']);
   assert.equal(game.readRecipeBook(book).id,'fried-bat-wings','이미 배운 요리는 나오지 않아요');
+  assert.equal(game.readRecipeBook(book).id,'bone-soup');
   assert.deepEqual(inn.guestWorld.recipes,menu);
   assert.equal(game.readRecipeBook(book),null,'차무새의 요리만 남으면 일반 책은 쓰지 않아요');
   assert.equal(inn.guestWorld.items[book],1);
@@ -1387,7 +1388,8 @@ for(const alreadyVisited of [false,true]){
     assert.deepEqual(inn.guestWorld.recipes,['slime-pudding']);
   }
   const learned=new Set([game.readRecipeBook(book).id,game.readRecipeBook(book).id]);
-  assert.deepEqual(learned,new Set(['mushroom-pudding','fried-bat-wings']));
+  assert.equal(learned.size,2);
+  assert.ok([...learned].every(id=>['mushroom-pudding','fried-bat-wings','bone-soup'].includes(id)));
 }
 
 // Graded books choose evenly from unlearned recipes and are kept if the pool is empty.
@@ -1658,37 +1660,47 @@ for(const alreadyVisited of [false,true]){
   assert.equal(game.cookedQuantity(),1);
 }
 
-// 박쥐 날개 튀김은 일반 재료만 쓰고, 손님이 떠날 때 한 접시 값을 정산한다.
-{
-  const wings=game.RECIPE_CATALOG.find(r=>r.id==='fried-bat-wings');
-  assert.deepEqual([wings.name,wings.grade,wings.category,wings.gold,wings.price,wings.ms],['박쥐 날개 튀김','일반','고기류',120,250,10*minute]);
-  assert.deepEqual(wings.materials.map(m=>[m.id,m.amount]),[['bat-wing',2],['rope',1],['leaf',1]]);
+// 고기류는 일반 재료만 쓰고, 손님이 떠날 때 한 접시 값을 정산한다.
+for(const [id,name,cost,price,minutes,materials] of [
+  ['fried-bat-wings','박쥐 날개 튀김',120,250,10,{'bat-wing':2,rope:1,leaf:1}],
+  ['bone-soup','뼈다귀 스프',80,200,30,{bone:3,twig:1}]
+]){
+  const dish=game.RECIPE_CATALOG.find(r=>r.id===id);
+  assert.deepEqual([dish.name,dish.grade,dish.category,dish.gold,dish.price,dish.ms],[name,'일반','고기류',cost,price,minutes*minute]);
+  assert.deepEqual(dish.materials.map(m=>[m.id,m.amount]),Object.entries(materials));
   let kitchen=diningInn(1);
   prepareReturn(kitchen,bami,8*hour);
-  game.givePlayerItem(wings.recipeItem,wings.name+' 레시피',1);
-  const rare={'rope:희귀':1,'leaf:희귀':1};
-  kitchen.guestWorld.items={'bat-wing':2,...rare};
-  kitchen.gold=120;
-  assert.equal(game.startCooking(wings.id),false);
-  Object.assign(kitchen.guestWorld.items,{rope:1,leaf:1});
-  kitchen.gold=119;
-  assert.equal(game.startCooking(wings.id),false);
-  kitchen.gold=120;
-  assert.ok(game.startCooking(wings.id));
+  game.givePlayerItem(dish.recipeItem,name+' 레시피',1);
+  const rare=Object.fromEntries(Object.entries(materials).map(([key,count])=>[key+':희귀',count]));
+  kitchen.gold=cost;
+  for(const key of Object.keys(materials)){
+    const short={...materials,...rare,[key]:materials[key]-1};
+    kitchen.guestWorld.items={...short};
+    assert.equal(game.startCooking(id),false);
+    assert.deepEqual(kitchen.guestWorld.items,short);
+    assert.equal(kitchen.gold,cost);
+  }
+  kitchen.guestWorld.items={...materials,...rare};
+  kitchen.gold=cost-1;
+  assert.equal(game.startCooking(id),false);
+  assert.deepEqual(kitchen.guestWorld.items,{...materials,...rare});
+  assert.equal(kitchen.gold,cost-1);
+  kitchen.gold=cost;
+  assert.ok(game.startCooking(id));
   assert.deepEqual(kitchen.guestWorld.items,rare);
   assert.equal(kitchen.gold,0);
-  game.advance(10*minute-1,true);
+  game.advance(minutes*minute-1,true);
   kitchen=game.load(JSON.stringify(kitchen));
-  assert.equal(game.collectCookedDish(wings.id),false);
+  assert.equal(game.collectCookedDish(id),false);
   game.advance(1,true);
-  assert.ok(game.collectCookedDish(wings.id));
-  assert.deepEqual(kitchen.preparedDishes,{[wings.id]:1});
+  assert.ok(game.collectCookedDish(id));
+  assert.deepEqual(kitchen.preparedDishes,{[id]:1});
   prepareReturn(kitchen,bami);
   assert.ok(game.checkIn(bami,game.INN_SERVICES.find(s=>s.id==='restaurant')));
   assert.deepEqual(kitchen.preparedDishes,{});
   game.advance(kitchen.guests[0].left,true);
-  assert.equal(kitchen.gold,250);
-  assert.deepEqual(game.dishSalesReport(kitchen,7).rows,[{id:wings.id,quantity:1,gold:250}]);
+  assert.equal(kitchen.gold,price);
+  assert.deepEqual(game.dishSalesReport(kitchen,7).rows,[{id,quantity:1,gold:price}]);
 }
 
 // Gangdam uses calendar visits and never takes a guest slot or earns guest experience.
