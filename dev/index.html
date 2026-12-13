@@ -3730,13 +3730,6 @@ const COSTUME_WEIGHT=COSTUME_POOLS.reduce((sum,pool)=>sum+pool.rate,0);
 function costumeOpen(s){return !PUBLIC&&s.inn>=SHOP_INN;}
 // 여관 보상과 개발판 도구로 받은 옷은 상점이 열리기 전에도 입을 수 있다.
 function wardrobeOpen(s){return costumeOpen(s)||(!PUBLIC&&s.costume.owned.length>0);}
-function grantWelcomeCostume(s){
-  const {id,welcomeInn}=WELCOME_COSTUME;
-  if(s.inn<welcomeInn||s.costume.owned.includes(id))return;
-  s.costume.owned.push(id);
-  // 이전에 완공 창을 확인한 기록에는 보상만 채우고, 진행 중인 장면을 끊지 않는다.
-  s.welcomeGiftPending=s.buildNotices.includes('inn:'+welcomeInn);
-}
 function wearablePieces(owned,outfit){
   const worn={};
   for(const slot of COSTUME_SLOTS){
@@ -4617,7 +4610,7 @@ function newState(){
     recipeGiftFrom:'',
     /* DEV_ONLY_START */
     quickTimers:false,quickWorkBase:{},innTickets:0,costume:costumeFrom(),
-    welcomeGiftPending:false,shopWelcomePending:false,recipeWelcomePending:false,
+    welcomeLevels:[],welcomeGiftPending:false,shopWelcomePending:false,recipeWelcomePending:false,
     /* DEV_ONLY_END */
     restaurantBuilt:false,restaurantBuildEnd:0,restaurantLevel:0,preparedDishes:{},dishSales:[],cookingRecipe:'',cookingEnd:0,cookingQuantity:1,cookingStep:0,cookingEnhanceDone:false,hotSpringLevel:0,hotSpringBuildEnd:0,buildNotices:[],awayReceipt:null,awayBacklog:awayBacklogFrom(),gangdamCue:'',merchant:merchantFrom(),
     heroes:{},discovered:[],openingCue:'scenery',bamiCue:'',haebaCue:'',puruCue:'',dorCue:'',solpanguCue:'',dorMaterialsGiven:false,newGuestNotice:'',guestNoticeQueue:[],dodoringLetter:'',upgradeGuide:'',
@@ -4649,6 +4642,25 @@ const WELCOME_GIFTS=[
   {inn:SHOP_INN,item:ITEM_CATALOG.get(COSTUME_TICKET),pending:'shopWelcomePending'},
   {inn:ANNEX_LEVEL,item:ITEM_CATALOG.get('recipe-book:일반'),pending:'recipeWelcomePending'}
 ];
+// 지급한 레벨과 아직 확인하지 않은 창을 따로 보관한다. 보유 수량은 사용 후 달라진다.
+function syncWelcomeGifts(s){
+  const history=Array.isArray(s.welcomeLevels)?s.welcomeLevels:null;
+  s.welcomeLevels=[];
+  for(const {inn,item,pending} of WELCOME_GIFTS){
+    if(s.inn<inn){s[pending]=false;continue;}
+    s.welcomeLevels.push(inn);
+    if(item===WELCOME_COSTUME&&!s.costume.owned.includes(item.id))s.costume.owned.push(item.id);
+    if(history?.includes(inn)){
+      s[pending]=s[pending]===true;
+      continue;
+    }
+    // 이전 저장의 true는 지급 후 확인 대기, false는 확인했거나 당시 대상에서 빠진 경우다.
+    if(item!==WELCOME_COSTUME&&s[pending]!==true&&(history||!Object.hasOwn(s,pending))){
+      givePlayerItem(item.id,item.name,1,item.grade,s);
+    }
+    s[pending]=true;
+  }
+}
 /* DEV_ONLY_END */
 const LAST_BUILDABLE_INN=Math.max(...Object.keys(INN_LODGING).map(Number));
 const roomCap=(inn=state.inn)=>INN_LODGING[inn]?.rooms??(inn+2);
@@ -6438,14 +6450,7 @@ function finishBuilding(s,building){
     s.buildEnd=0;s.inn++;ensureParties(s);
     s.buildNotices.push('inn:'+s.inn);
     /* DEV_ONLY_START */
-    // 소모품은 완공 순간에만 지급한다. 확인 전 재접속하면 창만 다시 연다.
-    const gift=WELCOME_GIFTS.find(g=>g.inn===s.inn);
-    if(gift?.item===WELCOME_COSTUME)grantWelcomeCostume(s);
-    else if(gift){
-      const {item,pending}=gift;
-      givePlayerItem(item.id,item.name,1,item.grade,s);
-      s[pending]=true;
-    }
+    syncWelcomeGifts(s);
     /* DEV_ONLY_END */
     log('여관이 Lv '+s.inn+'로 커졌다!','up',true,s);
     if(s.inn===BAMI_DEBUT_LEVEL)scheduleBamiDebut(s);
@@ -6769,8 +6774,7 @@ function normalize(s){
   });
   s.awayReceipt=restoreAwayReceipt(s.awayReceipt);
   /* DEV_ONLY_START */
-  for(const {inn,pending} of WELCOME_GIFTS)s[pending]=s[pending]===true&&s.inn>=inn;
-  grantWelcomeCostume(s);
+  syncWelcomeGifts(s);
   /* DEV_ONLY_END */
   s.awayBacklog=awayBacklogFrom(s.awayBacklog);
   s.log=Array.isArray(s.log)?s.log.filter(keepJournalEntry):[];
@@ -7293,7 +7297,7 @@ const WORLD={"phases":{"dawn":{"bg":"img/sky/dawn/bg.webp?h=bd87ecd8","top":"#10
 // ===== ASSET HASH START =====
 // tools/prep-assets.py 가 만든 값. 손으로 고치지 말고 도구를 다시 돌린다.
 const ASSET_HASH={"img/items/bat-wing.webp":"ee4920fd","img/items/bone.webp":"229e396b","img/items/borders/border-hero.webp":"3420e809","img/items/borders/border-high.webp":"4a7086e0","img/items/borders/border-legend.webp":"a8837052","img/items/borders/border-legendary.webp":"ea04d188","img/items/borders/border-rare.webp":"b83136f1","img/items/borders/border-uncommon.webp":"2fc9b550","img/items/borders/border-unique.webp":"4ed4fb85","img/items/broken-arrow.webp":"c4513f2e","img/items/gravel.webp":"be6cafaa","img/items/leaf.webp":"2dc55012","img/items/leather.webp":"83e3d5c2","img/items/pebble.webp":"bb421cfb","img/items/rope.webp":"d5efab0c","img/items/slime-jelly.webp":"b143caac","img/items/spider-silk.webp":"05276df5","img/items/twig.webp":"90b243ce","img/items/wild-mushroom.webp":"adb7aefd","img/items/wolf-tooth.webp":"ab453918","img/items/worn-glove.webp":"1db7593b","img/guestbook/catalog/anonymous-guest.webp":"5697e2fe","img/guestbook/catalog/bag.webp":"5ce37547","img/guestbook/catalog/chest.webp":"82af622d","img/guestbook/catalog/mushroom-soup.webp":"9d455d96","img/guestbook/catalog/oakleaf-potion.webp":"5baa3213","img/guestbook/catalog/wooden-cookbook.webp":"bd7a9b3b","img/tutorial/bag-items.webp":"c3bcd972","img/tutorial/bathing.webp":"cdc91759","img/tutorial/guest-cards.webp":"0db8839f","img/tutorial/item-sale.webp":"d454b4b7","img/tutorial/merchant-level.webp":"1d96952d","img/tutorial/merchant-loot.webp":"37206ff0","img/tutorial/merchant-shelf.webp":"fdba49d0","img/tutorial/merchant-visit.webp":"119f0df1","img/tutorial/return-gift.webp":"7e9337f1","img/tutorial/spring-hours.webp":"d473d2b6","img/tutorial/walking.webp":"78d61a86","img/restaurant/order-tickets/bone-soup.webp":"a6143b28","img/restaurant/order-tickets/chill.webp":"48a30df4","img/restaurant/order-tickets/coin.webp":"ba502254","img/restaurant/order-tickets/cookbook.webp":"cf108762","img/restaurant/order-tickets/crate.webp":"3e7a6121","img/restaurant/order-tickets/flip.webp":"afcb85ec","img/restaurant/order-tickets/frame.webp":"18f30c34","img/restaurant/order-tickets/fried-bat-wings.webp":"e3facc88","img/restaurant/order-tickets/header.webp":"9d32e7ee","img/restaurant/order-tickets/lock.webp":"1ac7faff","img/restaurant/order-tickets/mushroom-pudding.webp":"8dca65e5","img/restaurant/order-tickets/panel-wood.webp":"67f85474","img/restaurant/order-tickets/restaurant-lv1.webp":"def92d42","img/restaurant/order-tickets/restaurant-lv2-preview.webp":"98a3a91c","img/restaurant/order-tickets/shelf-frame.webp":"815c8ce7","img/restaurant/order-tickets/shelf-plate.webp":"b5f3e466","img/restaurant/order-tickets/shelf-wood.webp":"819897cb","img/restaurant/order-tickets/slime-pudding.webp":"bc7a50eb","img/restaurant/order-tickets/stir.webp":"98c30fe7","img/restaurant/order-tickets/upgrade.webp":"297a80b2","audio/inn-theme-2.mp3":"de4b79db","audio/inn-theme-3.mp3":"cd58d405","audio/inn-theme-4.mp3":"67d60e5f","audio/inn-theme-5.mp3":"94db9525","audio/inn-theme.mp3":"4001084b"};
-const BUILD='c18ecb597bb8';
+const BUILD='daba22501ca9';
 // ===== ASSET HASH END =====
 // Every picture and font address carries a fingerprint of the file, so a changed file is fetched
 // at once and an unchanged one stays cached. Addresses written in this file are stamped by the tool;

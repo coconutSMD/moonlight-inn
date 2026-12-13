@@ -87,6 +87,13 @@ def play(browser, url, width, height, level, captures):
         guest = page.get_by_role("dialog", name="새로운 손님이 등장했어요!")
         expect(guest.get_by_role("heading", name="바미", exact=True)).to_be_visible()
         guest.get_by_role("button", name="확인").tap()
+    else:
+        # Returning saves must see all missed gifts before the guide starts.
+        welcome = page.get_by_role("dialog", name="웰컴 이벤트")
+        for label in (["애플북", "코스튬 뽑기권 1장"] if level == 3 else ["애플북"]):
+            expect(welcome.locator(".welcome-gift")).to_have_text(label)
+            welcome.get_by_role("button", name="확인").tap()
+        expect(welcome).to_have_count(0)
     assert page.evaluate("k=>JSON.parse(localStorage.getItem(k)).costume.owned", key) == ['costume-010']
     intro = page.get_by_role("dialog", name="여관 주인 안내")
     lesson = page.locator(".guestbook-lesson")

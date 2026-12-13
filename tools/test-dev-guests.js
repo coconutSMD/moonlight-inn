@@ -32,7 +32,7 @@ const game = new Function('Math', logic + `
   assert.equal(s.innTickets,0);
   s.inn=2;s.gold=480000;s.costume.tickets=7;
   assert.equal(game.buyInnTickets(s,1),false);
-  s.inn=3;
+  s.inn=3;s.welcomeLevels=[2,3];
   for(const n of [-1,0,2,1.5,'1',NaN,100])assert.equal(game.buyInnTickets(s,n),false);
   assert.deepEqual([s.gold,s.innTickets],[480000,0]);
   for(const n of [1,5,10,30,50]){
@@ -51,7 +51,7 @@ const game = new Function('Math', logic + `
   let s=game.start();
   s.inn=2;s.gold=5000;s.innTickets=1;s.costume.pieces=10;
   assert.equal(game.exchangeCostumeTicket(s,'cash'),false);
-  s.inn=3;
+  s.inn=3;s.welcomeLevels=[2,3];
   assert.equal(game.exchangeCostumeTicket(s,'ticket'),false);
   const balances=()=>[s.gold,s.innTickets,s.costume.pieces,s.costume.tickets];
   assert.deepEqual(balances(),[5000,1,10,0]);
@@ -117,7 +117,7 @@ const game = new Function('Math', logic + `
   assert.equal(game.drawCostumes(s,5),null);
   assert.equal(game.exchangeCostumeTicket(s),false);
   assert.equal(game.applyCostume(s,{}),false);
-  s.inn=3;
+  s.inn=3;s.welcomeLevels=[2,3];
   s.costume.pieces=0;
   const before=JSON.stringify(s);
   for(const n of [0,-1,2,6,10,'1',NaN])assert.equal(game.drawCostumes(s,n),null);
@@ -154,7 +154,7 @@ const game = new Function('Math', logic + `
   assert.deepEqual(s.costume.equipped,{});
   // 예전 착용 기록에서는 단종 의상만 제외한다.
   const legacy=game.start();
-  legacy.inn=6;
+  legacy.inn=6;legacy.welcomeLevels=[2,3,5];
   legacy.costume={tickets:5,pieces:10,owned:['demo-crown',first.id,'demo-ocean'],equipped:{hat:'demo-crown',top:first.id}};
   const trial=game.load(JSON.stringify(legacy));
   assert.deepEqual(trial.costume,{tickets:5,pieces:10,owned:[first.id,'costume-010'],equipped:{top:first.id}});
@@ -300,6 +300,7 @@ for (const [ms, expected] of [[0, '0초'], [1000, '1초'], [59999, '59초'], [mi
 function finishedOpening(level = 1) {
   const state = game.start();
   state.inn = level;
+  state.welcomeLevels = [2, 3, 5].filter(n=>n<=level);
   state.openingCue = '';
   return state;
 }
@@ -726,7 +727,7 @@ for(const offline of [false,true]){
   assert.ok(game.upgradeInn());
   game.advance(minute,true);
   assert.equal(s.inn,2);
-  assert.equal(s.welcomeGiftPending,false);
+  assert.equal(s.welcomeGiftPending,true);
   assert.equal(JSON.stringify(s.costume),before);
 }
 // 상점 해금은 2레벨 애플북 보유와 별개다. 뽑기권을 쓴 뒤에도 같은 선물을 다시 받지 않는다.
@@ -756,10 +757,60 @@ for(const offline of [false,true]){
   assert.deepEqual([s.inn,s.shopWelcomePending,s.costume.tickets],[4,false,before]);
 }
 {
-  const old=finishedOpening(3);
-  delete old.shopWelcomePending;
-  const s=game.load(JSON.stringify(old));
-  assert.deepEqual([s.shopWelcomePending,s.costume.tickets],[false,0]);
+  // 아직 웰컴 이벤트가 없던 시절의 기록과 2·3·5레벨을 이미 지난 기록.
+  const book='recipe-book:일반';
+  for(const level of [1,2,3,4,5,6]){
+    const old=finishedOpening(level);
+    delete old.welcomeLevels;
+    delete old.welcomeGiftPending;
+    delete old.shopWelcomePending;
+    delete old.recipeWelcomePending;
+    old.costume.tickets=2;
+    old.guestWorld.items[book]=3;
+    let s=game.load(JSON.stringify(old));
+    const eligible=[level>=2,level>=3,level>=5];
+    const pending=()=>[s.welcomeGiftPending,s.shopWelcomePending,s.recipeWelcomePending];
+    const amounts=()=>[s.costume.owned.length,s.costume.tickets,s.guestWorld.items[book]];
+    const expected=[Number(level>=2),2+Number(level>=3),3+Number(level>=5)];
+    assert.deepEqual(s.welcomeLevels,[2,3,5].filter(n=>n<=level));
+    assert.deepEqual(pending(),eligible);
+    assert.deepEqual(amounts(),expected);
+    s=game.load(JSON.stringify(s));
+    assert.deepEqual(pending(),eligible);
+    assert.deepEqual(amounts(),expected);
+    s.welcomeGiftPending=s.shopWelcomePending=s.recipeWelcomePending=false;
+    s.costume.tickets=0;
+    delete s.guestWorld.items[book];
+    s=game.load(JSON.stringify(s));
+    assert.deepEqual(pending(),[false,false,false]);
+    assert.deepEqual(amounts(),[Number(level>=2),0,undefined]);
+  }
+  // v1.22의 false만으로는 조용히 넘어간 기록과 확인 완료를 구별할 수 없다.
+  const previous=finishedOpening(6);
+  delete previous.welcomeLevels;
+  previous.costume.owned=['costume-010'];
+  previous.costume.equipped={hand:'costume-010'};
+  let migrated=game.load(JSON.stringify(previous));
+  assert.ok(migrated.welcomeGiftPending&&migrated.shopWelcomePending&&migrated.recipeWelcomePending);
+  assert.deepEqual(migrated.costume,previous.costume);
+  assert.equal(migrated.guestWorld.items[book],undefined);
+  migrated.welcomeGiftPending=false;
+  migrated=game.load(JSON.stringify(migrated));
+  assert.deepEqual([migrated.welcomeGiftPending,migrated.shopWelcomePending,migrated.recipeWelcomePending],[false,true,true]);
+  assert.deepEqual(migrated.costume,previous.costume);
+  assert.equal(migrated.guestWorld.items[book],undefined);
+  // 구버전에서 지급 후 창을 닫지 않은 보상은 재지급하지 않는다.
+  const waiting=finishedOpening(6);
+  delete waiting.welcomeLevels;
+  waiting.costume.owned=['costume-010'];
+  waiting.costume.tickets=1;
+  waiting.guestWorld.items[book]=1;
+  waiting.shopWelcomePending=waiting.recipeWelcomePending=true;
+  const restored=game.load(waiting);
+  assert.deepEqual(restored.welcomeLevels,[2,3,5]);
+  assert.deepEqual(restored.costume.owned,['costume-010']);
+  assert.ok(restored.welcomeGiftPending&&restored.shopWelcomePending&&restored.recipeWelcomePending);
+  assert.deepEqual([restored.costume.tickets,restored.guestWorld.items[book]],[1,1]);
 }
 // 장식에서 페인트와 손장식은 독립적이다. 착용 조건과 체력 변화는 불러와도 같다.
 {
@@ -771,7 +822,7 @@ for(const offline of [false,true]){
   assert.equal(game.applyCostume(s,{hand:book.id}),false);
   s=game.load(JSON.stringify(s));
   assert.deepEqual(s.costume.owned,[book.id]);
-  assert.equal(s.welcomeGiftPending,false);
+  assert.equal(s.welcomeGiftPending,true);
   s.costume.tickets=6;
   const rolls=tops.flatMap((_,i)=>[0,(4.5+i)/9]).concat([.99,0]);
   const draws=game.drawCostumes(s,5,()=>rolls.shift());
@@ -991,9 +1042,10 @@ for(const offline of [false,true]){
   assert.equal(s.guestWorld.items[book],1);
   assert.ok(s.recipeWelcomePending&&game.unreadEntry(s,'bag',book));
   const old=finishedOpening(5);
+  delete old.welcomeLevels;
   delete old.recipeWelcomePending;
   const loaded=game.load(JSON.stringify(old));
-  assert.deepEqual([loaded.recipeWelcomePending,loaded.guestWorld.items[book]],[false,undefined]);
+  assert.deepEqual([loaded.recipeWelcomePending,loaded.guestWorld.items[book]],[true,1]);
 }
 console.log('여관 5레벨 일반 레시피북 지급·정산·복원·사용 검사 통과');
 
@@ -1038,6 +1090,7 @@ console.log('여관 5레벨 일반 레시피북 지급·정산·복원·사용 �
     assert.equal(game.startRestaurantConstruction(),false);
     assert.deepEqual([inn.gold,inn.guestWorld.items,inn.restaurantBuildEnd],[gold,{twig,pebble},0]);
   }
+  inn.welcomeLevels=[2,3,5];
   inn.guestWorld.items={twig:4,pebble:2};
   assert.ok(game.startRestaurantConstruction());
   assert.deepEqual([inn.gold,inn.guestWorld.items,inn.restaurantBuildEnd-inn.t],[0,{twig:1},2*hour]);
@@ -1164,7 +1217,7 @@ console.log('여관 5레벨 일반 레시피북 지급·정산·복원·사용 �
   const visible=()=>game.visibleAtlasPlaces(inn).includes(place);
   firstRoom(chamusae);
   assert.ok(!inn.discovered.includes(chamusae.id)&&!visible());
-  inn.inn=5;
+  inn.inn=5;inn.welcomeLevels=[2,3,5];
   assert.ok(!visible());
   const tutorialBook='tutorial-recipe-book';
   assert.equal(game.readRecipeBook(tutorialBook),null);
@@ -4704,7 +4757,7 @@ console.log('첫 만남 때문에 멈춘 자리 비운 시간 이어 계산 검�
   assert.deepEqual(claim(0, GOOD, 0.6).prize, { g: 1, id: 'recipe-book:일반', n: 1 });
   assert.equal(s.guestWorld.items['recipe-book:일반'], 1);
   // 코스튬 뽑기권은 재화로만 쌓이며 가방을 열지 않는다.
-  s = fresh(); s.inn = 3;
+  s = fresh(); s.inn = 3; s.welcomeLevels = [2, 3];
   assert.deepEqual(claim(0, GOOD, 0.9).prize, { g: 1, id: 'costume-gacha-ticket', n: 1 });
   assert.equal(s.guestWorld.items['costume-gacha-ticket'], undefined);
   assert.equal(s.costume.tickets, 1);

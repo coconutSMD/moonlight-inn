@@ -53,7 +53,7 @@ def check(browser, url):
         localStorage.setItem('moonlight-inn-v1:dev:confirmed-release','999.0/999.0');
         localStorage.setItem('moonlight-inn-v1:dev:music-volume','0');
         localStorage.setItem(key,JSON.stringify({
-          v:1,season:1,innkeeper:'솔잎',inn:2,gold:1234,heroes:{},parties:[],nextGuest:1e9,
+          v:1,season:1,innkeeper:'솔잎',inn:2,welcomeLevels:[2],gold:1234,heroes:{},parties:[],nextGuest:1e9,
           openingCue:'',dodoringLetter:'read',discovered:['dodoring','bami'],lastSeen:Date.now(),
           guestWorld:{guestbookGuide:'read',introduced:['dodoring','bami']}
         }));
@@ -193,6 +193,8 @@ def check(browser, url):
     }""", KEY)
     page.add_init_script("Object.defineProperty(window,'indexedDB',{value:undefined})")
     open_game(2310)
+    expect(page.locator('.welcome-gift')).to_have_text('애플북')
+    click('close')
     click('settings')
     expect(page.locator('#saved-slots')).to_contain_text('자동 백업을 쓸 수 없어요')
     click('dev-gold')
@@ -265,7 +267,7 @@ def check_costume(browser, url):
         localStorage.setItem('moonlight-inn-v1:dev:confirmed-release','999.0/999.0');
         localStorage.setItem('moonlight-inn-v1:dev:music-volume','0');
         localStorage.setItem(key,JSON.stringify({
-          v:1,season:1,inn:3,innkeeper:'솔잎',openingCue:'',dodoringLetter:'read',nextGuest:1e12,
+          v:1,season:1,inn:3,welcomeLevels:[2,3],innkeeper:'솔잎',openingCue:'',dodoringLetter:'read',nextGuest:1e12,
           heroes:{},parties:[],guests:[],gold:50000,lastSeen:Date.now(),discovered:ids,boardBuilt:true,
           costume:{tickets:0,pieces:5,owned:['demo-forest'],equipped:{hat:'demo-forest'}},
           merchant:{firstVisitAt:Date.now()-300000},guestWorld:{items:{'costume-gacha-ticket':5},
