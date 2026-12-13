@@ -287,13 +287,21 @@ def check_costume(browser, url):
     expect(page.locator('[data-act="costume-exchange"]')).to_be_disabled()
     # Buying inn tickets must not spend or grant costume draws.
     page.locator('[data-act="shop-tab"][data-id="ticket"]').tap()
-    wallet = page.locator('.shop2-wallet b')
+    wallet = page.locator('[data-shop-balance="gold"],[data-shop-balance="innTickets"]')
+    draws = page.locator('[data-shop-balance="tickets"]')
+    pieces = page.locator('[data-shop-balance="pieces"]')
+    expect(page.locator('#r-gold')).to_be_hidden()
+    expect(draws).to_have_text('5')
+    expect(pieces).to_have_text('5')
     offers = page.locator('[data-act="ticket-buy"]')
     expect(wallet).to_have_text(['50,000', '0'])
     expect(offers).to_have_text(['5,000', '25,000', '50,000', '150,000', '250,000'])
+    expect(offers.locator('img.currency-icon')).to_have_count(5)
     expect(offers.nth(3)).to_be_disabled()
     offers.nth(2).tap()
     expect(page.locator('#ticket-confirm-title')).to_have_text('구매하시겠습니까?')
+    expect(page.locator('[data-act="ticket-confirm"]')).to_have_text('50,000')
+    expect(page.locator('[data-act="ticket-confirm"] img')).to_have_attribute('src', re.compile('oak-leaf-coin'))
     click('close')
     expect(wallet).to_have_text(['50,000', '0'])
     offers.nth(2).tap()
@@ -307,7 +315,7 @@ def check_costume(browser, url):
         return page.locator('.shop2').evaluate("""shop=>{
             const main=shop.querySelector('.shop2-main');
             const panel=shop.querySelector('.shop2-gacha') || main;
-            const fixed=shop.querySelectorAll('#shop-title, .shop2-wallet, .shop2-tabs, .shop2-tabs button');
+            const fixed=shop.querySelectorAll('#shop-title, [data-shop-balance="gold"], [data-shop-balance="innTickets"], .shop2-tabs, .shop2-tabs button');
             const origin=panel.getBoundingClientRect();
             return [origin.left,origin.top,main.getBoundingClientRect().width,...Array.from(fixed,el=>{
                 const {left,top,width,height}=el.getBoundingClientRect();
@@ -319,10 +327,9 @@ def check_costume(browser, url):
     def check_shelf(rows):
         assert page.locator('.shop2-main').evaluate("""(main,rows)=>{
             const box=main.getBoundingClientRect(), view=main.closest('#view').getBoundingClientRect();
-            const head=main.querySelector('header').getBoundingClientRect();
             const grid=main.querySelector('.shop2-grid,.shop2-tickets').getBoundingClientRect();
             const cards=Array.from(main.querySelectorAll('article'),el=>el.getBoundingClientRect());
-            const top=head.top-box.top, bottom=box.bottom-grid.bottom;
+            const top=grid.top-box.top, bottom=box.bottom-grid.bottom;
             const left=grid.left-box.left, right=box.right-grid.right;
             return new Set(cards.map(c=>c.top)).size===rows && box.bottom<=view.bottom &&
                 Math.abs(cards.at(-1).bottom-grid.bottom)<1 && Math.abs(cards[0].left-grid.left)<1 &&
@@ -334,28 +341,41 @@ def check_costume(browser, url):
                 });
         }""", rows)
 
-    shelf = page.locator('.shop2-exchange[data-id="piece"]')
+    def check_exchange(tab, price, icon):
+        shelf = page.locator(f'.shop2-exchange[data-id="{tab}"]')
+        expect(shelf.locator('article')).to_have_count(1)
+        expect(shelf.locator('h3')).to_have_text('코스튬 뽑기권')
+        expect(shelf.locator('.shop2-qty')).to_have_text('×1')
+        expect(shelf.locator('p')).to_have_count(0)
+        button = shelf.locator('[data-act="costume-exchange"]')
+        expect(button).to_have_text(price)
+        expect(button.locator('img')).to_have_attribute('src', re.compile(icon))
+        expect(page.locator('.shop2-top [data-shop-balance="tickets"]')).to_have_text('5')
+        expect(page.locator('.shop2-top [data-shop-balance="pieces"]')).to_have_text('5')
+        assert page.locator('.shop2-top').evaluate('''header=>{
+            const bar=header.querySelector('.shop2-wallet').getBoundingClientRect();
+            const r=header.getBoundingClientRect();
+            return Math.abs(bar.right-r.right)<1 && bar.height<=r.height &&
+                [...header.querySelectorAll('b')].every(b=>b.getBoundingClientRect().top<bar.top+18);
+        }''')
+        return button
+
     for width, height in [(1920, 1080), (1280, 680), (1024, 600)]:
         page.set_viewport_size(dict(width=width, height=height))
         reference = shop_layout('ticket')
         check_shelf(3)
         assert shop_layout('cash') == reference
         check_shelf(1)
-        cash = page.locator('.shop2-exchange[data-id="cash"]')
-        expect(cash.locator('article')).to_have_count(1)
-        expect(cash.locator('h3')).to_have_text('코스튬 뽑기권')
-        expect(cash.locator('.shop2-qty')).to_have_text('1장')
-        expect(cash.locator('.shop2-limit')).to_have_text('여관 티켓 1장')
-        expect(cash.locator('[data-act="costume-exchange"]')).to_be_enabled()
+        expect(check_exchange('cash', '×1', 'inn-voucher')).to_be_enabled()
         assert shop_layout('piece') == reference
         check_shelf(1)
-        expect(shelf.locator('article')).to_have_count(1)
-        expect(shelf.locator('h3')).to_have_text('코스튬 뽑기권')
-        expect(shelf.locator('.shop2-qty')).to_have_text('1장')
-        expect(shelf.locator('.shop2-limit')).to_have_text('마법의 조각 10개')
-        expect(shelf.get_by_role('button', name='교환하기')).to_be_disabled()
+        expect(check_exchange('piece', '×10', 'icon-piece')).to_be_disabled()
         assert shop_layout('costume') == reference
-    expect(page.locator('.costume-wallet')).to_contain_text('5장')
+    expect(draws).to_have_text('5')
+    expect(pieces).to_have_text('5')
+    expect(page.locator('.shop2-pull')).to_have_text(['×1', '×5'])
+    expect(page.locator('.shop2-pull img.currency-icon')).to_have_count(2)
+    expect(page.locator('.draw-bonus')).to_have_text('5+1')
     # The controls stay over the artwork, including on short landscape screens.
     stage = page.locator('.shop2-gacha')
     expect(stage.locator('.draw-panel')).to_have_attribute('src', re.compile(r'/draw/ready/panel\.webp\?h='))
@@ -608,9 +628,12 @@ def check_costume(browser, url):
     expect(page.locator('[data-act="costume-draw"]').first).to_be_disabled()
     page.locator('[data-act="shop-tab"][data-id="piece"]').click()
     click('costume-exchange')
+    expect(page.locator('[data-act="costume-confirm"]')).to_have_text('×10')
+    expect(page.locator('[data-act="costume-confirm"] img')).to_have_attribute('src', re.compile('icon-piece'))
     click('costume-confirm')
-    expect(shelf.locator('article')).to_have_count(1)
-    expect(shelf.get_by_role('button', name='교환하기')).to_be_disabled()
+    expect(draws).to_have_text('1')
+    expect(pieces).to_have_text('0')
+    expect(page.locator('[data-act="costume-exchange"]')).to_be_disabled()
     equipped = wardrobe()
     assert equipped == dict(tickets=1, pieces=0, owned=['costume-010','costume-001'], equipped={'top':'costume-001'})
     # The exchange ticket yields shorts. Previewing them must keep the tee on.
@@ -859,7 +882,9 @@ def check_costume(browser, url):
     before = wardrobe()
     expect(wallet).to_have_text(['0', '10'])
     click('costume-exchange')
-    expect(page.locator('.costume-trade')).to_have_text('여관 티켓 1장 → 코스튬 뽑기권 1장')
+    expect(page.locator('#exchange-confirm-title')).to_have_text('교환하시겠습니까?')
+    expect(page.locator('[data-act="costume-confirm"]')).to_have_text('×1')
+    expect(page.locator('[data-act="costume-confirm"] img')).to_have_attribute('src', re.compile('inn-voucher'))
     click('close')
     expect(wallet).to_have_text(['0', '10'])
     assert wardrobe() == before
@@ -867,7 +892,7 @@ def check_costume(browser, url):
     click('costume-confirm')
     after = dict(before, tickets=before['tickets'] + 1)
     expect(wallet).to_have_text(['0', '9'])
-    expect(cash.locator('header b')).to_have_text(f"{after['tickets']}장")
+    expect(draws).to_have_text(str(after['tickets']))
     assert wardrobe() == after
     page.reload()
     expect(page.locator('#loading')).to_be_hidden()
