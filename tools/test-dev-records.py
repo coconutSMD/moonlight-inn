@@ -462,7 +462,7 @@ def check_costume(browser, url):
         const portrait=preview.querySelector('.keeper-figure').getBoundingClientRect();
         return a.top>=portrait.bottom && a.right<=b.left && b.right<=preview.getBoundingClientRect().right+1 &&
             a.top===b.top && Math.abs(a.width-b.width)<1 && a.height===b.height && a.height>=44 &&
-            buttons.every((el,i)=>getComputedStyle(el).borderImageSource.includes('/adventure/pop-'+(i?'primary':'secondary')+'-normal.webp') &&
+            buttons.every(el=>getComputedStyle(el).backgroundImage.includes('/costumes/frame.webp') &&
                 el.clientWidth+1>=el.scrollWidth && el.clientHeight+1>=el.scrollHeight);
     }""")
     back.tap()
@@ -575,7 +575,12 @@ def check_costume(browser, url):
         assert panel.evaluate("""panel=>{
             const [left,middle,right]=[...panel.querySelector('.wardrobe-body').children].map(el=>el.getBoundingClientRect());
             const sheet=panel.closest('.sheet');
-            return left.right<middle.left && middle.right<right.left &&
+            const portrait=panel.querySelector('.keeper-figure').getBoundingClientRect();
+            const arrows=panel.querySelectorAll('.wardrobe-facing button');
+            const paper=getComputedStyle(panel.querySelector('.wardrobe-body')).backgroundImage;
+            return paper.includes('/guestbook/paper.webp') && Math.abs(portrait.width*4/3-portrait.height)<1 &&
+                arrows.length===2 && [...arrows].every(button=>Math.abs(button.getBoundingClientRect().top-portrait.top)<6) &&
+                left.right<middle.left && middle.right<right.left &&
                 Math.abs((middle.left-left.right)-(right.left-middle.right))<1 &&
                 [left,right].every(rect=>Math.abs(rect.top-middle.top)<1 && Math.abs(rect.bottom-middle.bottom)<1) &&
                 sheet.scrollHeight<=sheet.clientHeight+1 && sheet.scrollWidth<=sheet.clientWidth+1;
