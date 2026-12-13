@@ -3399,13 +3399,13 @@ const GUESTS=[
   firstVisitWhen:s=>s.hotSpringLevel>=1,firstVisitUsesFacility:true,firstVisitService:'hot-spring',
   lodging:{level:3,weight:1,tier:0,food:0}},
  {id:'bosong',name:'보송',village:'네이처 마을',occupation:'재단사',adventureRank:'F',
-  likes:['guest:jinuk'],dislikes:['guest:dor'],
+  likes:['guest:jinuk','dish:bone-soup'],dislikes:['guest:dor'],
   stayActivities:[...STAY_ACTIVITIES,'단추로 웃는 얼굴 만드는 중','천 조각으로 만든 콧수염을 대 보는 중'],
   companionActivity:{guestId:'jinuk',replaces:'망토에 단추 다는 중',text:'실로 지눅 손가락에 맞을 반지 만드는 중'},
   guide:{intro:'네이처 마을의 재단사이자 늘 밝은 장난꾸러기. 요즘 모량여관이 유명하다길래 놀러 왔다.',unlock:'여관 4레벨부터 찾아오는 보송을 만난다.'},
   firstVisitWhen:s=>s.inn>=4,firstVisitUsesFacility:true,lodging:{level:4,weight:1,tier:0,food:0}},
  {id:'yeoul',name:'여울',village:'네이처 마을',occupation:'뱃사공',adventureRank:'F',
-  likes:['guest:bosong'],dislikes:['service:hot-spring','guest:jinuk'],joinsQueueOnUnlock:true,
+  likes:['guest:bosong','dish:fried-bat-wings'],dislikes:['service:hot-spring','guest:jinuk'],joinsQueueOnUnlock:true,
   stayActivities:[...STAY_ACTIVITIES,'젖은 뱃줄을 말리는 중','노에 박힌 가시를 빼는 중','창가에서 내일의 물안개를 점치는 중'],
   guide:{intro:'해 질 무렵 마지막 손님을 강 건너로 데려다주는 뱃사공. 나루에 배를 매어 두고 모량여관에서 하룻밤 쉰다.',unlock:'여관 4레벨부터 찾아오는 여울을 만난다.'},
   firstVisitWhen:s=>s.inn>=4,firstVisitUsesFacility:true,lodging:{level:4,weight:1,tier:0,food:0}},
@@ -3421,12 +3421,13 @@ const GUESTS=[
   firstVisitWhen:s=>s.inn>=4,joinsQueueOnUnlock:true,firstVisitUsesFacility:true,
   lodging:{level:4,weight:1,tier:0,food:0}},
  {id:'chamusae',name:'차무새',village:'애니모을',occupation:'모험가',adventureRank:'E',
+  dislikes:['dish:bone-soup','dish:fried-bat-wings'],
   stayActivities:[...STAY_ACTIVITIES,'편지 배달 순서 짜는 중','봉투에 묻은 흙 터는 중','용 울음소리 연습 중'],
   guide:{intro:'모험가들의 긴급 편지를 전달해 주는 의뢰를 주로 맡는다.\n자신이 언젠가는 용이 될 것이라고 믿는다.',unlock:'여관 5레벨에 찾아오는 차무새를 만난다.'},
   firstVisitWhen:s=>s.inn>=ANNEX_LEVEL,joinsQueueOnUnlock:true,firstVisitUsesFacility:true,
   lodging:{level:5,weight:1,tier:0,food:0}},
  {id:'soongi',name:'숭이',village:'애니모을',occupation:'초보 모험가',adventureRank:'E',
-  likes:['service:restaurant','guest:bosong'],dislikes:['guest:chamusae'],
+  likes:['service:restaurant','guest:bosong','dish:fried-bat-wings'],dislikes:['guest:chamusae','dish:bone-soup'],
   stayActivities:[...STAY_ACTIVITIES,'목검을 두 손으로 닦는 중','선배의 장난을 철석같이 믿는 중','받은 돌멩이를 보물인 줄 아는 중','창밖의 모험가들을 말없이 보는 중','첫 모험 수첩에 별을 그리는 중'],
   guide:{intro:'다른 모험가들에게 보호를 받는 모험가이다.\n너무 순하고 착해서 가끔 속이는 모험가들도 있다.',unlock:'여관 5레벨에 찾아오는 숭이를 만난다.'},
   firstVisitWhen:s=>s.inn>=ANNEX_LEVEL,joinsQueueOnUnlock:true,firstVisitUsesFacility:true,
@@ -7318,7 +7319,7 @@ const WORLD={"phases":{"dawn":{"bg":"img/sky/dawn/bg.webp?h=bd87ecd8","top":"#10
 // ===== ASSET HASH START =====
 // tools/prep-assets.py 가 만든 값. 손으로 고치지 말고 도구를 다시 돌린다.
 const ASSET_HASH={"img/items/bat-wing.webp":"ee4920fd","img/items/bone.webp":"229e396b","img/items/borders/border-hero.webp":"3420e809","img/items/borders/border-high.webp":"4a7086e0","img/items/borders/border-legend.webp":"a8837052","img/items/borders/border-legendary.webp":"ea04d188","img/items/borders/border-rare.webp":"b83136f1","img/items/borders/border-uncommon.webp":"2fc9b550","img/items/borders/border-unique.webp":"4ed4fb85","img/items/broken-arrow.webp":"c4513f2e","img/items/gravel.webp":"be6cafaa","img/items/leaf.webp":"2dc55012","img/items/leather.webp":"83e3d5c2","img/items/pebble.webp":"bb421cfb","img/items/rope.webp":"d5efab0c","img/items/slime-jelly.webp":"b143caac","img/items/spider-silk.webp":"05276df5","img/items/twig.webp":"90b243ce","img/items/wild-mushroom.webp":"adb7aefd","img/items/wolf-tooth.webp":"ab453918","img/items/worn-glove.webp":"1db7593b","img/guestbook/catalog/anonymous-guest.webp":"5697e2fe","img/guestbook/catalog/bag.webp":"5ce37547","img/guestbook/catalog/chest.webp":"82af622d","img/guestbook/catalog/mushroom-soup.webp":"9d455d96","img/guestbook/catalog/oakleaf-potion.webp":"5baa3213","img/guestbook/catalog/wooden-cookbook.webp":"bd7a9b3b","img/tutorial/bag-items.webp":"c3bcd972","img/tutorial/bathing.webp":"cdc91759","img/tutorial/guest-cards.webp":"0db8839f","img/tutorial/item-sale.webp":"d454b4b7","img/tutorial/merchant-level.webp":"1d96952d","img/tutorial/merchant-loot.webp":"37206ff0","img/tutorial/merchant-shelf.webp":"fdba49d0","img/tutorial/merchant-visit.webp":"119f0df1","img/tutorial/return-gift.webp":"7e9337f1","img/tutorial/spring-hours.webp":"d473d2b6","img/tutorial/walking.webp":"78d61a86","img/restaurant/order-tickets/bone-soup.webp":"a6143b28","img/restaurant/order-tickets/chill.webp":"48a30df4","img/restaurant/order-tickets/coin.webp":"ba502254","img/restaurant/order-tickets/cookbook.webp":"cf108762","img/restaurant/order-tickets/crate.webp":"3e7a6121","img/restaurant/order-tickets/flip.webp":"afcb85ec","img/restaurant/order-tickets/frame.webp":"18f30c34","img/restaurant/order-tickets/fried-bat-wings.webp":"e3facc88","img/restaurant/order-tickets/header.webp":"9d32e7ee","img/restaurant/order-tickets/lock.webp":"1ac7faff","img/restaurant/order-tickets/mushroom-pudding.webp":"8dca65e5","img/restaurant/order-tickets/panel-wood.webp":"67f85474","img/restaurant/order-tickets/restaurant-lv1.webp":"def92d42","img/restaurant/order-tickets/restaurant-lv2-preview.webp":"98a3a91c","img/restaurant/order-tickets/shelf-frame.webp":"815c8ce7","img/restaurant/order-tickets/shelf-plate.webp":"b5f3e466","img/restaurant/order-tickets/shelf-wood.webp":"819897cb","img/restaurant/order-tickets/slime-pudding.webp":"bc7a50eb","img/restaurant/order-tickets/stir.webp":"98c30fe7","img/restaurant/order-tickets/upgrade.webp":"297a80b2","audio/inn-theme-2.mp3":"de4b79db","audio/inn-theme-3.mp3":"cd58d405","audio/inn-theme-4.mp3":"67d60e5f","audio/inn-theme-5.mp3":"94db9525","audio/inn-theme.mp3":"4001084b"};
-const BUILD='34a27e853d78';
+const BUILD='b88b34607c68';
 // ===== ASSET HASH END =====
 // Every picture and font address carries a fingerprint of the file, so a changed file is fetched
 // at once and an unchanged one stays cached. Addresses written in this file are stamped by the tool;
