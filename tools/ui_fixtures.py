@@ -4,12 +4,12 @@
 def clear_fixture_database(page, game_url):
     # Only after leaving the test game. A new localStorage fixture has no serial yet
     # and must not compete with the newer IndexedDB record of the initial visit.
-    if game_url.endswith("/dev/"):
-        page.evaluate("""() => new Promise((resolve,reject)=>{
-          const req=indexedDB.deleteDatabase('dev:moonlight-inn-v1:records');
-          req.onsuccess=()=>resolve();
-          req.onerror=req.onblocked=()=>reject(Error('Fixture database still open'));
-        })""")
+    key = "dev:moonlight-inn-v1" if game_url.endswith("/dev/") else "moonlight-inn-v1"
+    page.evaluate("""key => new Promise((resolve,reject)=>{
+      const req=indexedDB.deleteDatabase(key + ':records');
+      req.onsuccess=()=>resolve();
+      req.onerror=req.onblocked=()=>reject(Error('Fixture database still open'));
+    })""", key)
 
 
 def open_fixture_storage(page, game_url):

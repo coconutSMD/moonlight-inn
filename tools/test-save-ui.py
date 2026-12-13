@@ -594,20 +594,21 @@ def check_offline_build_notices(browser, public):
         ctx.close()
 
 
-def check_adventure_start(browser, public):
+def check_adventure_start(browser, public, *, dev=True):
     """Do not charge for an unplayable round, or skip an interrupted first guide."""
     for game, roll in (("cards", 0.8), ("sweep", 0.2)):
         ctx = browser.new_context(locale="ko-KR", has_touch=True, is_mobile=True, service_workers="block",
                                   viewport={"width": 1024, "height": 600})
         page = ctx.new_page()
         page.clock.install()
-        url = public + "dev/"
+        url = public + "dev/" if dev else public
+        save_key = DEV_KEY if dev else PUBLIC_KEY
         open_fixture_storage(page, url)
         ids = ["dodoring", "bami", "haeba", "puru", "dor", "namuna", "jinuk"]
-        progress = {"v": 1, "innkeeper": "솔잎", "inn": 3, "welcomeLevels": [2, 3], "gold": 500, "heroes": {}, "parties": [],
+        progress = {"v": 1, "season": 1, "innkeeper": "솔잎", "inn": 3, "welcomeLevels": [2, 3], "gold": 500, "heroes": {}, "parties": [],
                     "openingCue": "", "dodoringLetter": "read", "boardBuilt": True, "nextGuest": 10**12,
                     "discovered": ids, "guestWorld": {"guestbookGuide": "read", "itemGuide": "read", "introduced": ids}}
-        page.evaluate("([k,s])=>{s.lastSeen=Date.now();localStorage.setItem(k,JSON.stringify(s))}", [DEV_KEY, progress])
+        page.evaluate("([k,s])=>{s.lastSeen=Date.now();localStorage.setItem(k,JSON.stringify(s))}", [save_key, progress])
         page.goto(url)
         expect(page.locator("#loading")).to_be_hidden(timeout=30000)
         pending = []
@@ -625,7 +626,7 @@ def check_adventure_start(browser, public):
             }""", roll)
 
         def saved():
-            return page.evaluate("k => JSON.parse(localStorage.getItem(k))", DEV_KEY)
+            return page.evaluate("k => JSON.parse(localStorage.getItem(k))", save_key)
 
         def refunded():
             expect(page.locator(".adv-go")).to_be_visible()
@@ -926,6 +927,7 @@ if __name__ == "__main__":
         Thread(target=server.serve_forever, daemon=True).start()
         browser = pw.chromium.launch(executable_path=shutil.which("chromium"))
         public = f"http://127.0.0.1:{server.server_port}/moonlight-inn/"
+        check_release_notice(browser, public, PUBLIC_KEY)
         check_release_notice(browser, public + "dev/", DEV_KEY)
         for locks in (True, False):
             check(browser, public, locks=locks)
@@ -939,6 +941,7 @@ if __name__ == "__main__":
         check_recipe_welcome(browser, public)
         check_overdue_welcome(browser, public)
         check_adventure_start(browser, public)
+        check_adventure_start(browser, public, dev=False)
         check_construction_during_dialogue(browser, public)
         check_overlapping_events(browser, public)
         check_return_settlements(browser, public)
