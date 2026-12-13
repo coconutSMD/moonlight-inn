@@ -1400,15 +1400,14 @@ body:has(.costume-results:not([data-reveal="loading"])) .shop2-gacha{visibility:
   --inset:clamp(6px,min(4cqw,2.8cqh),12px);min-width:0;
 }
 .wardrobe-comparison:not(:has(.wardrobe-stats)){grid-template-rows:repeat(2,minmax(0,1fr))}
-.wardrobe-outfit{
-  display:grid;grid-template-rows:auto minmax(0,1fr);gap:5px;min-width:0;padding:var(--inset);
+.wardrobe-comparison:empty,.wardrobe-outfit{
   border:1px solid #b88955;border-radius:5px;background:#fff3d766;
   box-shadow:inset 0 0 0 2px #fff5da80,inset 0 1px 5px #75421a26;
 }
+.wardrobe-outfit{display:grid;grid-template-rows:auto minmax(0,1fr);gap:5px;min-width:0;padding:var(--inset)}
 @container (max-height:260px){
   .wardrobe-outfit{padding-block:3px;gap:2px}
 }
-.wardrobe-outfit.worn:only-of-type{grid-row:span 2}
 .wardrobe-outfit.proposed{border-color:#b77c30;background:linear-gradient(#ffe9afaa,#ffefce70);box-shadow:inset 0 0 0 2px #fff7d4aa,inset 0 0 12px #d8923350}
 .wardrobe-outfit h3{
   display:flex;justify-content:center;align-items:center;gap:8px;color:#604025;
@@ -1418,30 +1417,21 @@ body:has(.costume-results:not([data-reveal="loading"])) .shop2-gacha{visibility:
   content:'';flex:1;height:9px;background:url(img/shop/menu-line.webp?h=bdc2b132) right center/auto 100% no-repeat;
 }
 .wardrobe-outfit h3::after{transform:scaleX(-1)}
-.wardrobe-outfit ul{
-  container-type:size;display:flex;justify-content:space-evenly;align-items:center;gap:5px;margin:0;list-style:none;
-  padding:0;min-height:0;min-width:0;
-}
-.wardrobe-outfit li{flex:1;display:grid;place-items:center;min-width:0;min-height:0;height:100%;grid-template:minmax(0,1fr)/minmax(0,1fr)}
+.wardrobe-outfit [data-slot]{container-type:size;display:grid;place-items:center;min-width:0;min-height:0;grid-template:minmax(0,1fr)/minmax(0,1fr)}
 .wardrobe-outfit button{
-  display:flex;align-items:center;justify-content:center;gap:clamp(6px,4cqw,15px);
+  display:flex;align-items:center;gap:clamp(6px,4cqw,15px);
   width:100%;height:100%;min-height:44px;--focus-offset:-2px;
 }
 .wardrobe-outfit button:active .costume-tile{transform:translateY(1px)}
 @media(hover:hover){.wardrobe-outfit button:hover .costume-tile{filter:brightness(1.1)}}
-.wardrobe-outfit:only-of-type ul:has(li:nth-child(4):last-child){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr))}
-.wardrobe-outfit:only-of-type ul:has(li:nth-child(4):last-child) .costume-tile{width:min(80%,42cqh)}
-.wardrobe-outfit .single button{justify-content:start}
 .wardrobe-caption{
   display:block;min-width:0;max-height:100%;overflow:auto;overscroll-behavior:contain;
   font:500 clamp(13px,6.1cqw,17px)/1.35 Paperlogy,sans-serif;word-break:keep-all;overflow-wrap:anywhere;
 }
 .wardrobe-grade{white-space:nowrap;color:#785336;font-size:.88em}
 .wardrobe-description{display:block;margin-top:5px;white-space:pre-line;font-size:clamp(13px,5.6cqw,15px);line-height:1.4}
-.wardrobe-empty{display:block;aspect-ratio:1;background:url(img/shop/costumes/hanger.webp?h=f091b50e) center/55% auto no-repeat;opacity:.55}
-.wardrobe-outfit>.wardrobe-empty{place-self:center;width:min(36cqw,28cqh)}
-.wardrobe-outfit :is(.costume-tile,li .wardrobe-empty){flex:none;width:min(100%,96cqh,27cqw);border-radius:4px}
-.wardrobe-outfit li .wardrobe-empty{border:1px dashed #ad834f;background-color:#85512818;opacity:.85}
+.wardrobe-empty{display:block;aspect-ratio:1;background:#85512818 url(img/shop/costumes/hanger.webp?h=f091b50e) center/55% auto no-repeat;border:1px dashed #ad834f;opacity:.85}
+.wardrobe-outfit :is(.costume-tile,.wardrobe-empty){flex:none;width:min(100%,96cqh,27cqw);border-radius:4px}
 .wardrobe-comparison .grade-frame{border-image-width:clamp(7px,4cqw,14px);border-image-outset:1px}
 .wardrobe-info{
   position:relative;grid-row:1/-1;min-width:0;min-height:0;padding:var(--inset);
@@ -7328,7 +7318,7 @@ const WORLD={"phases":{"dawn":{"bg":"img/sky/dawn/bg.webp?h=bd87ecd8","top":"#10
 // ===== ASSET HASH START =====
 // tools/prep-assets.py 가 만든 값. 손으로 고치지 말고 도구를 다시 돌린다.
 const ASSET_HASH={"img/items/bat-wing.webp":"ee4920fd","img/items/bone.webp":"229e396b","img/items/borders/border-hero.webp":"3420e809","img/items/borders/border-high.webp":"4a7086e0","img/items/borders/border-legend.webp":"a8837052","img/items/borders/border-legendary.webp":"ea04d188","img/items/borders/border-rare.webp":"b83136f1","img/items/borders/border-uncommon.webp":"2fc9b550","img/items/borders/border-unique.webp":"4ed4fb85","img/items/broken-arrow.webp":"c4513f2e","img/items/gravel.webp":"be6cafaa","img/items/leaf.webp":"2dc55012","img/items/leather.webp":"83e3d5c2","img/items/pebble.webp":"bb421cfb","img/items/rope.webp":"d5efab0c","img/items/slime-jelly.webp":"b143caac","img/items/spider-silk.webp":"05276df5","img/items/twig.webp":"90b243ce","img/items/wild-mushroom.webp":"adb7aefd","img/items/wolf-tooth.webp":"ab453918","img/items/worn-glove.webp":"1db7593b","img/guestbook/catalog/anonymous-guest.webp":"5697e2fe","img/guestbook/catalog/bag.webp":"5ce37547","img/guestbook/catalog/chest.webp":"82af622d","img/guestbook/catalog/mushroom-soup.webp":"9d455d96","img/guestbook/catalog/oakleaf-potion.webp":"5baa3213","img/guestbook/catalog/wooden-cookbook.webp":"bd7a9b3b","img/tutorial/bag-items.webp":"c3bcd972","img/tutorial/bathing.webp":"cdc91759","img/tutorial/guest-cards.webp":"0db8839f","img/tutorial/item-sale.webp":"d454b4b7","img/tutorial/merchant-level.webp":"1d96952d","img/tutorial/merchant-loot.webp":"37206ff0","img/tutorial/merchant-shelf.webp":"fdba49d0","img/tutorial/merchant-visit.webp":"119f0df1","img/tutorial/return-gift.webp":"7e9337f1","img/tutorial/spring-hours.webp":"d473d2b6","img/tutorial/walking.webp":"78d61a86","img/restaurant/order-tickets/bone-soup.webp":"a6143b28","img/restaurant/order-tickets/chill.webp":"48a30df4","img/restaurant/order-tickets/coin.webp":"ba502254","img/restaurant/order-tickets/cookbook.webp":"cf108762","img/restaurant/order-tickets/crate.webp":"3e7a6121","img/restaurant/order-tickets/flip.webp":"afcb85ec","img/restaurant/order-tickets/frame.webp":"18f30c34","img/restaurant/order-tickets/fried-bat-wings.webp":"e3facc88","img/restaurant/order-tickets/header.webp":"9d32e7ee","img/restaurant/order-tickets/lock.webp":"1ac7faff","img/restaurant/order-tickets/mushroom-pudding.webp":"8dca65e5","img/restaurant/order-tickets/panel-wood.webp":"67f85474","img/restaurant/order-tickets/restaurant-lv1.webp":"def92d42","img/restaurant/order-tickets/restaurant-lv2-preview.webp":"98a3a91c","img/restaurant/order-tickets/shelf-frame.webp":"815c8ce7","img/restaurant/order-tickets/shelf-plate.webp":"b5f3e466","img/restaurant/order-tickets/shelf-wood.webp":"819897cb","img/restaurant/order-tickets/slime-pudding.webp":"bc7a50eb","img/restaurant/order-tickets/stir.webp":"98c30fe7","img/restaurant/order-tickets/upgrade.webp":"297a80b2","audio/inn-theme-2.mp3":"de4b79db","audio/inn-theme-3.mp3":"cd58d405","audio/inn-theme-4.mp3":"67d60e5f","audio/inn-theme-5.mp3":"94db9525","audio/inn-theme.mp3":"4001084b"};
-const BUILD='64d6613d453c';
+const BUILD='34a27e853d78';
 // ===== ASSET HASH END =====
 // Every picture and font address carries a fingerprint of the file, so a changed file is fetched
 // at once and an unchanged one stays cached. Addresses written in this file are stamped by the tool;
@@ -10630,6 +10620,7 @@ const WARDROBE_ICONS={
   effect:'M13 5Q14 16 24 17Q14 18 13 29Q12 18 2 17Q12 16 13 5Z M24 3Q24.5 8 29 8.5Q24.5 9 24 14Q23.5 9 19 8.5Q23.5 8 24 3Z M25 22V28M22 25H28'
 };
 // 미리보기는 창 안의 사본으로만 한다. 선택한 부위를 다시 누르면 벗는다.
+const WARDROBE_START_POSE='front-right';
 let fitting=null;
 function fillWardrobeGrid(){
   const grid=$('#layer .wardrobe-grid');
@@ -10638,7 +10629,7 @@ function fillWardrobeGrid(){
 function openWardrobe(){
   if(!wardrobeOpen(state))return;
   const player=state.costume;
-  fitting={look:wearablePieces(player.owned,player.equipped),pose:'front-right',order:[]};
+  fitting={look:wearablePieces(player.owned,player.equipped),pose:WARDROBE_START_POSE,order:[]};
   const categories=Object.entries(COSTUME_CATEGORIES).map(([key,name])=>
     '<button type="button" data-act="wardrobe-category" data-id="'+key+'" aria-controls="wardrobe-items" aria-label="'+name+'" title="'+name+'">'
     +'<svg viewBox="0 0 32 32" aria-hidden="true"><path d="'+WARDROBE_ICONS[key]+'"/></svg></button>'
@@ -10686,28 +10677,25 @@ function wardrobeCaption(item){
     +(description?'<span class="wardrobe-description">설명: '+esc(description)+'</span>':'')+'</span>';
 }
 function wardrobeComparison(equipped,look,slot){
-  const slots=slot?[slot]:COSTUME_SLOTS.filter(key=>equipped[key]);
+  if(!slot)return '';
   function card(label,kind,outfit){
-    const tiles=slots.map(key=>{
-      const item=COSTUME_BY_ID.get(outfit[key]);
-      const content=item
-        ?'<button type="button" data-act="wardrobe-info" data-id="'+item.id+'" aria-label="'+esc(item.name)+' 정보">'
-          +costumeTile(item)+(slots.length===1?wardrobeCaption(item):'')+'</button>'
-        :'<span class="wardrobe-empty" role="img" aria-label="미착용"></span>';
-      return '<li data-slot="'+key+'">'+content+'</li>';
-    }).join('');
+    const item=COSTUME_BY_ID.get(outfit[slot]);
+    const content=item
+      ?'<button type="button" data-act="wardrobe-info" data-id="'+item.id+'" aria-label="'+esc(item.name)+' 정보">'
+        +costumeTile(item)+wardrobeCaption(item)+'</button>'
+      :'<span class="wardrobe-empty" role="img" aria-label="미착용"></span>';
     return '<div class="wardrobe-outfit '+kind+'"><h3>'+label+'</h3>'
-      +(tiles?'<ul class="'+(slots.length===1?'single':'')+'">'+tiles+'</ul>':'<span class="wardrobe-empty" role="img" aria-label="미착용"></span>')+'</div>';
+      +'<div data-slot="'+slot+'">'+content+'</div></div>';
   }
   const current=keeperStats(state.keeper);
   const before=COSTUME_BY_ID.get(equipped[slot])?.bonus,after=COSTUME_BY_ID.get(look[slot])?.bonus;
   const stats=WARDROBE_STATS.map(([key,label])=>{
     const diff=(after?.[key]||0)-(before?.[key]||0);
-    if(slot&&!diff)return '';
-    const delta=diff?'<span aria-hidden="true">→</span><b>'+(current[key]+diff)+'</b>'+wardrobeChange(diff):'';
+    if(!diff)return '';
+    const delta='<span aria-hidden="true">→</span><b>'+(current[key]+diff)+'</b>'+wardrobeChange(diff);
     return '<div data-stat="'+key+'"><dt>'+label+'</dt><dd>'+current[key]+delta+'</dd></div>';
   }).join('');
-  return card('착용 중','worn',equipped)+(slot?card('착용 후','proposed',look):'')
+  return card('착용 중','worn',equipped)+card('착용 후','proposed',look)
     +(stats?'<dl class="wardrobe-stats">'+stats+'</dl>':'');
 }
 // 비교 칸에서 누른 의상의 고유 효과만 보여 준다. 벗을 때의 증감량과 구별한다.
@@ -10735,9 +10723,9 @@ function refreshWardrobe(){
     else b.removeAttribute('aria-description');
     b.setAttribute('aria-pressed',String(look[it.slot]===it.id));
   }
-  const slot=fitting.order.find(key=>look[key]!==player.equipped[key]);
-  panel.querySelector('.wardrobe-comparison').innerHTML=wardrobeComparison(player.equipped,look,slot);
-  for(const button of panel.querySelectorAll('.costume-actions button'))button.disabled=!slot;
+  fitting.order=fitting.order.filter(key=>look[key]!==player.equipped[key]);
+  panel.querySelector('.wardrobe-comparison').innerHTML=wardrobeComparison(player.equipped,look,fitting.order[0]);
+  panel.querySelector('[data-act="wardrobe-apply"]').disabled=!fitting.order.length;
   showWardrobePose(panel);
 }
 function showWardrobePose(panel,step=0){
@@ -10746,6 +10734,7 @@ function showWardrobePose(panel,step=0){
     fitting.pose=KEEPER_POSES[(KEEPER_POSES.indexOf(fitting.pose)+step+n)%n];
   }
   const {pose,look}=fitting;
+  panel.querySelector('[data-act="wardrobe-clear"]').disabled=!fitting.order.length&&pose===WARDROBE_START_POSE;
   panel.querySelector('.keeper-figure img').alt='의상 미리보기 · '+KEEPER_STANDING[pose].label;
   showKeeperLook(panel.querySelector('.keeper-figure'),pose,look);
 }
@@ -10763,6 +10752,7 @@ function editWardrobe(action,id){
   }else if(action==='wardrobe-clear'){
     const {owned,equipped}=state.costume;
     fitting.look=wearablePieces(owned,equipped);
+    fitting.pose=WARDROBE_START_POSE;
   }
   refreshWardrobe();
 }
