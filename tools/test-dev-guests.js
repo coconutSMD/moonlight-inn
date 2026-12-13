@@ -46,6 +46,29 @@ const game = new Function('Math', logic + `
   assert.equal(game.buyInnTickets(saved,1),false);
   assert.deepEqual([saved.gold,saved.innTickets],[4999,96]);
 }
+// 캐시 상점과 조각 교환은 같은 뽑기권을 지급하고 선택한 재화만 차감한다.
+{
+  let s=game.start();
+  s.inn=2;s.gold=5000;s.innTickets=1;s.costume.pieces=10;
+  assert.equal(game.exchangeCostumeTicket(s,'cash'),false);
+  s.inn=3;
+  assert.equal(game.exchangeCostumeTicket(s,'ticket'),false);
+  const balances=()=>[s.gold,s.innTickets,s.costume.pieces,s.costume.tickets];
+  assert.deepEqual(balances(),[5000,1,10,0]);
+  assert.ok(game.exchangeCostumeTicket(s,'cash'));
+  assert.equal(game.exchangeCostumeTicket(s,'cash'),false);
+  s=game.load(JSON.stringify(s));
+  assert.deepEqual(balances(),[5000,0,10,1]);
+  assert.ok(game.buyInnTickets(s,1));
+  assert.ok(game.exchangeCostumeTicket(s,'piece'));
+  assert.deepEqual(balances(),[0,1,0,2]);
+  assert.ok(game.exchangeCostumeTicket(s,'cash'));
+  assert.equal(game.drawCostumes(s,1,()=>0).length,1);
+  assert.deepEqual(balances(),[0,0,0,2]);
+  s.innTickets=1;s.costume.tickets=Number.MAX_SAFE_INTEGER;
+  assert.equal(game.exchangeCostumeTicket(s,'cash'),false);
+  assert.equal(s.innTickets,1);
+}
 // 개발판에서 코스튬만 미리 지급해도 상점과 뽑기 조건은 유지한다.
 {
   const s=game.start(),ids=game.COSTUMES.map(item=>item.id);
@@ -937,7 +960,7 @@ for(const offline of [false,true]){
   s.guestWorld.merchantGuide='read';
   s.discovered=game.GUESTS.map(g=>g.id);
   s.guestWorld.introduced=[...s.discovered];
-  s.guestWorld.recipes=['slime-pudding','mushroom-pudding'];
+  s.guestWorld.recipes=['slime-pudding','mushroom-pudding','bone-soup'];
   const before=offline?2:0;
   if(before)game.givePlayerItem(book,'일반 레시피북',before,'일반');
   assert.ok(game.upgradeInn());
@@ -1171,29 +1194,32 @@ console.log('여관 5레벨 일반 레시피북 지급·정산·복원·사용 �
 // A recipe book is a draw ticket: using it removes the book and records the learned recipe, never a bag item.
 {
   let inn=finishedOpening(5);
-  const menu=['slime-pudding','mushroom-pudding','fried-bat-wings'];
-  game.givePlayerItem('recipe-book:일반','일반 레시피북',menu.length+1,'일반');
-  assert.equal(inn.guestWorld.items['recipe-book:일반'],menu.length+1);
-  assert.ok(!inn.guestWorld.discoveredItems.includes('recipe-book:일반'),'레시피북은 아이템 도감에 등록하지 않아요');
+  const book='recipe-book:일반',tutorial='tutorial-recipe-book';
+  const menu=['mushroom-pudding','fried-bat-wings','bone-soup'];
+  game.givePlayerItem(book,'일반 레시피북',menu.length+1,'일반');
+  assert.equal(inn.guestWorld.items[book],menu.length+1);
+  assert.ok(!inn.guestWorld.discoveredItems.includes(book),'레시피북은 아이템 도감에 등록하지 않아요');
   assert.ok(inn.guestWorld.bagUnlocked,'가방은 열려요');
-  assert.deepEqual(game.recipeBookChoices(inn,game.ITEM_CATALOG.get('recipe-book:일반')).map(r=>r.id),menu);
+  assert.deepEqual(game.recipeBookChoices(inn,game.ITEM_CATALOG.get(book)).map(r=>r.id),menu);
   queuedRolls=[0,0];
-  assert.equal(game.readRecipeBook('recipe-book:일반').id,'slime-pudding');
-  assert.equal(inn.guestWorld.items['recipe-book:일반'],menu.length,'책은 한 권만 사라져요');
-  assert.equal(inn.guestWorld.items['recipe-slime-pudding'],undefined);
-  assert.deepEqual(inn.guestWorld.recipes,['slime-pudding']);
-  assert.equal(game.readRecipeBook('recipe-book:일반').id,'mushroom-pudding','이미 배운 요리는 나오지 않아요');
-  assert.deepEqual(inn.guestWorld.recipes,['slime-pudding','mushroom-pudding']);
-  assert.equal(game.readRecipeBook('recipe-book:일반').id,'fried-bat-wings');
+  assert.equal(game.readRecipeBook(book).id,'mushroom-pudding');
+  assert.equal(inn.guestWorld.items[book],menu.length,'책은 한 권만 사라져요');
+  assert.equal(inn.guestWorld.items['recipe-mushroom-pudding'],undefined);
+  assert.deepEqual(inn.guestWorld.recipes,['mushroom-pudding']);
+  assert.equal(game.readRecipeBook(book).id,'fried-bat-wings','이미 배운 요리는 나오지 않아요');
+  assert.equal(game.readRecipeBook(book).id,'bone-soup');
   assert.deepEqual(inn.guestWorld.recipes,menu);
-  assert.equal(game.readRecipeBook('recipe-book:일반'),null,'배울 레시피가 없으면 책이 남아요');
-  assert.equal(inn.guestWorld.items['recipe-book:일반'],1);
-  game.givePlayerItem('recipe-slime-pudding','슬라임 푸딩 레시피',1,'일반');
-  assert.deepEqual(inn.guestWorld.recipes,menu,'같은 레시피를 다시 받아도 한 번만 기록해요');
-  assert.equal(inn.guestWorld.items['recipe-slime-pudding'],undefined);
+  assert.equal(game.readRecipeBook(book),null,'차무새의 요리만 남으면 일반 책은 쓰지 않아요');
+  assert.equal(inn.guestWorld.items[book],1);
   inn=game.load(JSON.stringify(inn));
   assert.deepEqual(game.learnedRecipes(inn).map(r=>r.id),menu);
-  assert.equal(inn.guestWorld.items['recipe-book:일반'],1);
+  firstRoom(chamusae);
+  assert.equal(game.readRecipeBook(tutorial).id,'slime-pudding');
+  assert.equal(game.readRecipeBook(tutorial),null);
+  game.givePlayerItem('recipe-slime-pudding','슬라임 푸딩 레시피',1,'일반');
+  assert.deepEqual(inn.guestWorld.recipes,[...menu,'slime-pudding'],'같은 레시피를 다시 받아도 한 번만 기록해요');
+  assert.equal(inn.guestWorld.items['recipe-slime-pudding'],undefined);
+  assert.equal(inn.guestWorld.items[book],1);
   // 예전 저장은 레시피를 가방 아이템으로 들고 있었다. 배운 레시피로 옮기고 가방·도감 기록에서 지운다.
   const legacy=JSON.parse(JSON.stringify(inn));
   legacy.guestWorld.recipes=undefined;
@@ -1243,8 +1269,14 @@ console.log('여관 5레벨 일반 레시피북 지급·정산·복원·사용 �
   assert.equal(waiting().length,1);
   assert.ok(game.spawnGuest());
   assert.equal(inn.newGuestNotice,eunaeng.id);
-  assert.equal(inn.guests[0].welcome,'arriving');
+  assert.equal(inn.guests[0].welcome,'ready','으냉은 바로 새 손님 알림을 띄워요');
   assert.equal(inn.recipeGiftFrom,'');
+  // 이전 버전에서 으냉이 걷는 중에 저장한 경우에도 알림부터 한 번만 보여 준다.
+  inn.guests[0].welcome='arriving';
+  inn=game.load(JSON.stringify(inn));
+  assert.equal(inn.newGuestNotice,eunaeng.id);
+  assert.equal(inn.guests[0].welcome,'ready');
+  assert.equal(inn.discovered.filter(id=>id===eunaeng.id).length,1);
   game.acknowledgeGuestNotice();
   inn=game.load(JSON.stringify(inn));
   assert.equal(inn.seen.으냉,1);
@@ -1338,6 +1370,28 @@ for(const [visits,hearts] of [[30,2],[50,3],[70,4]]){
   assert.ok(inn.discovered.includes(soongi.id)&&inn.guestJournals.soongi);
 }
 
+// v1.21에서 일반 책으로 푸딩을 배운 뒤 차무새를 만났거나 아직 만나지 않은 기록.
+for(const alreadyVisited of [false,true]){
+  const tutorial='tutorial-recipe-book',book='recipe-book:일반';
+  let inn=finishedOpening(5);
+  if(alreadyVisited)firstRoom(chamusae);
+  game.givePlayerItem(book,'일반 레시피북',1,'일반');
+  inn.guestWorld.recipes=['slime-pudding'];
+  inn=game.load(JSON.stringify(inn));
+  if(!alreadyVisited)firstRoom(chamusae);
+  for(let i=0;i<2;i++){
+    inn=game.load(JSON.stringify(inn));
+    assert.equal(inn.guestWorld.items[tutorial],undefined);
+    assert.equal(inn.guestWorld.items[book],2);
+    assert.equal(inn.guestWorld.items['slime-jelly'],1);
+    assert.ok(!game.unreadEntry(inn,'bag',tutorial));
+    assert.deepEqual(inn.guestWorld.recipes,['slime-pudding']);
+  }
+  const learned=new Set([game.readRecipeBook(book).id,game.readRecipeBook(book).id]);
+  assert.equal(learned.size,2);
+  assert.ok([...learned].every(id=>['mushroom-pudding','fried-bat-wings','bone-soup'].includes(id)));
+}
+
 // Graded books choose evenly from unlearned recipes and are kept if the pool is empty.
 {
   const pudding=game.RECIPE_CATALOG.find(recipe=>recipe.id==='slime-pudding');
@@ -1353,10 +1407,10 @@ for(const [visits,hearts] of [[30,2],[50,3],[70,4]]){
     game.ITEM_CATALOG.set(recipe.recipeItem,{id:recipe.recipeItem,name:recipe.name+' 레시피',grade:recipe.grade,kind:'recipe'});
   }
   const common=game.ITEM_CATALOG.get('recipe-book:일반'),rare=game.ITEM_CATALOG.get('recipe-book:희귀');
-  for(const [value,expected] of [[0,pudding],[1/3,soup],[2/3,pie]]){
+  for(const [value,expected] of [[0,soup],[0.499,soup],[0.5,pie],[0.999,pie]]){
     const inn=finishedOpening(5);inn.guestWorld.recipes.push(...otherRecipes);
     game.givePlayerItem(common.id,common.name,1,common.grade);
-    assert.deepEqual(game.recipeBookChoices(inn,common),[pudding,soup,pie]);
+    assert.deepEqual(game.recipeBookChoices(inn,common),[soup,pie]);
     queuedRolls=[value];
     assert.equal(game.readRecipeBook(common.id),expected);
     assert.equal(inn.guestWorld.items[common.id],undefined);
@@ -1556,10 +1610,12 @@ for(const [visits,hearts] of [[30,2],[50,3],[70,4]]){
     assert.ok(game.checkIn(guest,service,true),guest.id);
     assert.equal(inn.newGuestNotice,guest.id,guest.id+'의 첫 등장 알림');
     const stay=inn.guests.find(s=>s.characterId===guest.id);
-    assert.equal(stay.welcome,'arriving');
+    const phase=guest===eunaeng?'ready':'arriving';
+    assert.equal(stay.welcome,phase);
     assert.equal(inn.recipeGiftFrom,guest===chamusae?'chamusae':'');
     inn=game.load(JSON.stringify(inn));
     assert.equal(inn.newGuestNotice,guest.id,'저장해도 첫 등장 알림이 남아요');
+    assert.equal(inn.guests.find(s=>s.characterId===guest.id).welcome,phase);
     game.acknowledgeGuestNotice();
     assert.equal(inn.newGuestNotice,'');
     assert.equal(inn.guests.find(s=>s.characterId===guest.id).welcome,undefined);
@@ -1604,37 +1660,47 @@ for(const [visits,hearts] of [[30,2],[50,3],[70,4]]){
   assert.equal(game.cookedQuantity(),1);
 }
 
-// 박쥐 날개 튀김은 일반 재료만 쓰고, 손님이 떠날 때 한 접시 값을 정산한다.
-{
-  const wings=game.RECIPE_CATALOG.find(r=>r.id==='fried-bat-wings');
-  assert.deepEqual([wings.name,wings.grade,wings.category,wings.gold,wings.price,wings.ms],['박쥐 날개 튀김','일반','고기류',120,250,10*minute]);
-  assert.deepEqual(wings.materials.map(m=>[m.id,m.amount]),[['bat-wing',2],['rope',1],['leaf',1]]);
+// 고기류는 일반 재료만 쓰고, 손님이 떠날 때 한 접시 값을 정산한다.
+for(const [id,name,cost,price,minutes,materials] of [
+  ['fried-bat-wings','박쥐 날개 튀김',120,250,10,{'bat-wing':2,rope:1,leaf:1}],
+  ['bone-soup','뼈다귀 스프',80,200,30,{bone:3,twig:1}]
+]){
+  const dish=game.RECIPE_CATALOG.find(r=>r.id===id);
+  assert.deepEqual([dish.name,dish.grade,dish.category,dish.gold,dish.price,dish.ms],[name,'일반','고기류',cost,price,minutes*minute]);
+  assert.deepEqual(dish.materials.map(m=>[m.id,m.amount]),Object.entries(materials));
   let kitchen=diningInn(1);
   prepareReturn(kitchen,bami,8*hour);
-  game.givePlayerItem(wings.recipeItem,wings.name+' 레시피',1);
-  const rare={'rope:희귀':1,'leaf:희귀':1};
-  kitchen.guestWorld.items={'bat-wing':2,...rare};
-  kitchen.gold=120;
-  assert.equal(game.startCooking(wings.id),false);
-  Object.assign(kitchen.guestWorld.items,{rope:1,leaf:1});
-  kitchen.gold=119;
-  assert.equal(game.startCooking(wings.id),false);
-  kitchen.gold=120;
-  assert.ok(game.startCooking(wings.id));
+  game.givePlayerItem(dish.recipeItem,name+' 레시피',1);
+  const rare=Object.fromEntries(Object.entries(materials).map(([key,count])=>[key+':희귀',count]));
+  kitchen.gold=cost;
+  for(const key of Object.keys(materials)){
+    const short={...materials,...rare,[key]:materials[key]-1};
+    kitchen.guestWorld.items={...short};
+    assert.equal(game.startCooking(id),false);
+    assert.deepEqual(kitchen.guestWorld.items,short);
+    assert.equal(kitchen.gold,cost);
+  }
+  kitchen.guestWorld.items={...materials,...rare};
+  kitchen.gold=cost-1;
+  assert.equal(game.startCooking(id),false);
+  assert.deepEqual(kitchen.guestWorld.items,{...materials,...rare});
+  assert.equal(kitchen.gold,cost-1);
+  kitchen.gold=cost;
+  assert.ok(game.startCooking(id));
   assert.deepEqual(kitchen.guestWorld.items,rare);
   assert.equal(kitchen.gold,0);
-  game.advance(10*minute-1,true);
+  game.advance(minutes*minute-1,true);
   kitchen=game.load(JSON.stringify(kitchen));
-  assert.equal(game.collectCookedDish(wings.id),false);
+  assert.equal(game.collectCookedDish(id),false);
   game.advance(1,true);
-  assert.ok(game.collectCookedDish(wings.id));
-  assert.deepEqual(kitchen.preparedDishes,{[wings.id]:1});
+  assert.ok(game.collectCookedDish(id));
+  assert.deepEqual(kitchen.preparedDishes,{[id]:1});
   prepareReturn(kitchen,bami);
   assert.ok(game.checkIn(bami,game.INN_SERVICES.find(s=>s.id==='restaurant')));
   assert.deepEqual(kitchen.preparedDishes,{});
   game.advance(kitchen.guests[0].left,true);
-  assert.equal(kitchen.gold,250);
-  assert.deepEqual(game.dishSalesReport(kitchen,7).rows,[{id:wings.id,quantity:1,gold:250}]);
+  assert.equal(kitchen.gold,price);
+  assert.deepEqual(game.dishSalesReport(kitchen,7).rows,[{id,quantity:1,gold:price}]);
 }
 
 // Gangdam uses calendar visits and never takes a guest slot or earns guest experience.
@@ -4647,7 +4713,10 @@ console.log('첫 만남 때문에 멈춘 자리 비운 시간 이어 계산 검�
   assert.equal(s.attendance.prizes[0].id, 'costume-gacha-ticket');
   assert.equal(s.costume.tickets, 1);
   assert.ok(!s.guestWorld.discoveredItems.includes('costume-gacha-ticket'));
-  // 배울 레시피가 없으면 레시피북은 뽑지 않는다(남은 세 항목 중에서 뽑는다).
+  // 차무새의 요리만 남았거나 모두 배웠으면 일반 책이 출석 보상에 섞이지 않는다.
+  s = fresh(); s.inn = 6;
+  s.guestWorld.recipes = game.RECIPE_CATALOG.filter(r=>r.grade==='일반'&&r.id!=='slime-pudding').map(r=>r.id);
+  assert.deepEqual(claim(0, GOOD, 0.5).prize, { g: 1, gold: 1000 });
   s = fresh(); s.inn = 6;
   s.guestWorld.recipes = game.RECIPE_CATALOG.filter(r=>r.grade==='일반').map(r=>r.id);
   assert.deepEqual(claim(0, GOOD, 0.5).prize, { g: 1, gold: 1000 });
@@ -4879,15 +4948,17 @@ const pg = new Function('Math', logic + `
   assert.deepEqual(game.load(JSON.stringify(raw)).minigameGuides, { sweep: true });
 }
 {
-  // 카드 짝 맞추기: 등급마다 카드 12·16·20·24장, 맞출 짝 3·4·5·6, 기회는 모두 3, 시간은 줄어든다. 판은 모두 짝이다.
+  // 카드 수, 목표 짝 수, 기회, 외우는 시간과 짝을 맞추는 시간(초)을 각각 검사한다.
   const cards = pg.MINIGAMES.find(m => m.id === 'cards');
-  const want = { 일반: [12, 3, 3], 희귀: [16, 4, 3], 레어: [20, 5, 3], 고급: [24, 6, 3] };
-  let prev = null;
+  const want = {
+    일반: [12, 3, 3, 5, 25],
+    희귀: [16, 4, 3, 4, 20],
+    레어: [20, 5, 3, 3.5, 17],
+    고급: [24, 6, 3, 3, 13]
+  };
   for (const g of pg.PLAYER_ADVENTURE_GRADES) {
     const lv = cards.levels[g];
-    assert.deepEqual([lv.cols * lv.rows, lv.goal, pg.minigameLives(cards, g)], want[g], g);
-    if (prev) assert.ok(lv.showSec < prev.showSec && lv.seconds < prev.seconds, g + ' 시간 감소');
-    prev = lv;
+    assert.deepEqual([lv.cols * lv.rows, lv.goal, pg.minigameLives(cards, g), lv.showSec, lv.seconds], want[g], g);
     const faces = Array.from({ length: 20 }, (_, i) => ({ id: 'f' + i }));
     const deck = pg.dealMemoryCards(lv, faces);
     assert.equal(deck.length, lv.cols * lv.rows);

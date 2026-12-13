@@ -1751,6 +1751,12 @@ def check_market_targets(page):
         assert targets["actions"] == ["merchant-shop",None,"village-board",None,"inn-panel"], (w,h,targets)
         page.touchscreen.tap(*targets["shop"])
         expect(shop).to_be_visible()
+        assert shop.evaluate("""sheet=>{
+            const buy=sheet.querySelector('.merchant-buy').getBoundingClientRect();
+            const box=sheet.getBoundingClientRect();
+            return sheet.scrollHeight<=sheet.clientHeight+1 && buy.height>=44 &&
+                buy.bottom<=box.bottom && box.bottom<=document.querySelector('#tabs').getBoundingClientRect().top;
+        }"""), (w, h)
         shop.get_by_role("button", name="닫기", exact=True).tap()
         page.touchscreen.tap(*targets["departure"])
         expect(shop).to_be_visible()
@@ -1945,8 +1951,10 @@ def check_merchant(browser, url):
     buy.tap()
     confirm = shop.get_by_role("alertdialog", name="구매하시겠습니까?", exact=True)
     expect(confirm).to_be_visible()
-    assert confirm.inner_text().split() == ["구매하시겠습니까?", "취소", "구매"]
-    expect(confirm.locator("img")).to_have_count(0)
+    expect(buy).to_have_text("500")
+    expect(buy.locator("img")).to_have_attribute("src", asset_url("img/currency/oak-leaf-coin.webp"))
+    assert confirm.inner_text().split() == ["구매하시겠습니까?", "취소", "500"]
+    expect(confirm.locator("img")).to_have_attribute("src", asset_url("img/currency/oak-leaf-coin.webp"))
     expect(confirm).to_have_accessible_description(offers.first.get_attribute("aria-label"))
     cancel = confirm.get_by_role("button", name="취소")
     purchase = confirm.get_by_role("button", name="구매")
