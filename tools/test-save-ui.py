@@ -872,10 +872,15 @@ def check_overlapping_events(browser, public):
             expect(dialog).to_have_count(0)
         scene.get_by_role("button", name="장면 건너뛰기").tap()
         page.get_by_role("alertdialog").get_by_role("button", name="건너뛰기", exact=True).tap()
-    expect(page.get_by_role("region", name="도도링 2성 진화")).to_be_visible()
+    evolution = page.get_by_role("region", name="도도링 2성 진화")
+    expect(evolution).to_be_visible()
     expect(dialog).to_have_count(0)
+    # Both scenes use the same arrival. The promotion starts with the article.
+    expect(evolution.locator(".opening-line")).to_have_text("주인님, 제 기사가 마을 신문 1면에 실렸어요!")
+    for _ in range(3):
+        evolution.locator(".opening-speech").tap()
     advance_until_visible(page, dialog)
-    for title in ["도도링 2성 진화", "온천 2레벨 업그레이드 완료!"]:
+    for title in ["진화했어요!", "온천 2레벨 업그레이드 완료!"]:
         expect(dialog).to_have_accessible_name(title)
         dialog.get_by_role("button", name="확인").tap()
     for guest in ["도르", "솔팡우"]:

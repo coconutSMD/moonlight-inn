@@ -13,9 +13,9 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
 <!-- The first screen uses these three fonts; start them with the page instead of after the styles. -->
-<link rel="preload" href="fonts/Paperlogy-4Regular.woff2?h=78e8b591" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="fonts/Paperlogy-5Medium.woff2?h=60768c31" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="fonts/heading.woff2?h=c1dc19dc" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/Paperlogy-4Regular.woff2?h=722ae046" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/Paperlogy-5Medium.woff2?h=2e12f6b6" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/heading.woff2?h=2b076e68" as="font" type="font/woff2" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Jua&display=swap" rel="stylesheet">
@@ -114,11 +114,11 @@ textarea{
 #world .grass{background-position:0 0}
 #world .grass.gust{animation:gust 2.4s steps(24,jump-none) 1}
 @keyframes gust{from{background-position-y:0}to{background-position-y:var(--gend)}}
-@font-face{font-family:SignHeading;src:url(fonts/heading.woff2?h=c1dc19dc) format('woff2');font-display:swap}
-@font-face{font-family:SignCountdown;src:url(fonts/countdown.woff2?h=376d5c1e) format('woff2');font-display:swap}
-@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-3Light.woff2?h=3cfc135a) format('woff2');font-weight:300;font-display:swap}
-@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-4Regular.woff2?h=78e8b591) format('woff2');font-weight:400;font-display:swap}
-@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-5Medium.woff2?h=60768c31) format('woff2');font-weight:500;font-display:swap}
+@font-face{font-family:SignHeading;src:url(fonts/heading.woff2?h=2b076e68) format('woff2');font-display:swap}
+@font-face{font-family:SignCountdown;src:url(fonts/countdown.woff2?h=81032a15) format('woff2');font-display:swap}
+@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-3Light.woff2?h=b1a5bbac) format('woff2');font-weight:300;font-display:swap}
+@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-4Regular.woff2?h=722ae046) format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-5Medium.woff2?h=2e12f6b6) format('woff2');font-weight:500;font-display:swap}
 .build-sign{
   position:absolute;left:618px;top:607px;transform:translate(-50%,-100%);width:9.5em;aspect-ratio:264/167;
   background:url(img/build-sign.webp?h=6266943f) center/contain no-repeat;image-rendering:pixelated;pointer-events:none;
@@ -2796,6 +2796,10 @@ body.in-guest-debut .board-site::before,body.in-guest-debut .board-site::after{a
   pointer-events:none}
 .opening-actor .guest-sprite{filter:var(--actor-light)}
 .opening-actor i{display:block;width:100%;height:100%;background-size:400% 100%;image-rendering:pixelated}
+.evolution-light{
+  position:absolute;left:50%;bottom:0;transform:translate(-50%,27%);
+  width:calc(var(--actor-size) * 2.15);height:auto;image-rendering:pixelated
+}
 .opening-handoff{position:absolute;max-width:calc(100% - 24px);pointer-events:none}
 .opening-materials{
   display:grid;grid-template-columns:repeat(2,1fr);width:min(270px,78vw);padding:12px 8px;
@@ -3462,7 +3466,11 @@ body.in-guest-debut .board-site::before,body.in-guest-debut .board-site::after{a
 </button>
 <section id="opening" aria-label="도도링과의 첫 만남" tabindex="-1" hidden>
   <button type="button" class="opening-start" aria-label="이야기 시작"></button>
-  <div class="opening-actor" hidden><span class="guest-sprite" aria-hidden="true"><i hidden></i></span><span class="mood-bubble" role="img" hidden></span></div>
+  <div class="opening-actor" hidden>
+    <span class="guest-sprite" aria-hidden="true"><i hidden></i></span>
+    <span class="mood-bubble" role="img" hidden></span>
+    <canvas class="evolution-light" width="192" height="192" aria-hidden="true" hidden></canvas>
+  </div>
   <div class="opening-handoff" hidden></div>
   <button type="button" class="opening-speech" hidden>
     <span class="opening-portrait" aria-hidden="true"></span>
@@ -3836,8 +3844,11 @@ const DODORING_SECOND_STAR={inn:5,level:19,hearts:1};
 const DODORING_EVOLUTION_CUES=[
   {id:'approach',walk:true,dir:'left',from:'edge',to:'beforeEntrance'},
   {id:'arrive',pose:'arrive',dir:'left',from:'beforeEntrance',to:'entrance',ms:540},
-  {id:'before',pose:'idle',at:'entrance',ms:740},
-  {id:'sprout',form:2,pose:'turn',dir:'left',at:'entrance',ms:480},
+  {id:'before',pose:'front',at:'entrance',text:'주인님, 제 기사가 마을 신문 1면에 실렸어요!'},
+  {id:'reporter',pose:'front',at:'entrance',text:'이제 신입 기자 딱지는 뗐답니다.'},
+  {id:'new-hat',pose:'front',at:'entrance',text:'새 모자도 장만했어요. 어때요, 좀 기자 같아 보여요?'},
+  {id:'shine',pose:'idle',at:'entrance',light:'gather',ms:740},
+  {id:'sprout',form:2,pose:'turn',dir:'left',at:'entrance',light:'release',ms:480},
   {id:'observe',form:2,pose:'lookAround',at:'entrance',ms:1380},
   {id:'smile',form:2,pose:'idle',at:'entrance',mood:'미소',ms:850},
   {id:'evolved',form:2}
@@ -7836,7 +7847,7 @@ const WORLD={"phases":{"dawn":{"bg":"img/sky/dawn/bg.webp?h=bd87ecd8","top":"#10
 // ===== ASSET HASH START =====
 // tools/prep-assets.py 가 만든 값. 손으로 고치지 말고 도구를 다시 돌린다.
 const ASSET_HASH={"img/items/bat-wing.webp":"ee4920fd","img/items/bone.webp":"229e396b","img/items/borders/border-hero.webp":"3420e809","img/items/borders/border-high.webp":"4a7086e0","img/items/borders/border-legend.webp":"a8837052","img/items/borders/border-legendary.webp":"ea04d188","img/items/borders/border-rare.webp":"b83136f1","img/items/borders/border-uncommon.webp":"2fc9b550","img/items/borders/border-unique.webp":"4ed4fb85","img/items/broken-arrow.webp":"c4513f2e","img/items/gravel.webp":"be6cafaa","img/items/leaf.webp":"2dc55012","img/items/leather.webp":"83e3d5c2","img/items/pebble.webp":"bb421cfb","img/items/rope.webp":"d5efab0c","img/items/slime-jelly.webp":"b143caac","img/items/spider-silk.webp":"05276df5","img/items/twig.webp":"90b243ce","img/items/wild-mushroom.webp":"adb7aefd","img/items/wolf-tooth.webp":"ab453918","img/items/worn-glove.webp":"1db7593b","img/guestbook/catalog/anonymous-guest.webp":"5697e2fe","img/guestbook/catalog/bag.webp":"5ce37547","img/guestbook/catalog/chest.webp":"82af622d","img/guestbook/catalog/mushroom-soup.webp":"9d455d96","img/guestbook/catalog/oakleaf-potion.webp":"5baa3213","img/guestbook/catalog/wooden-cookbook.webp":"bd7a9b3b","img/tutorial/bag-items.webp":"c3bcd972","img/tutorial/bathing.webp":"cdc91759","img/tutorial/guest-cards.webp":"0db8839f","img/tutorial/item-sale.webp":"d454b4b7","img/tutorial/merchant-level.webp":"1d96952d","img/tutorial/merchant-loot.webp":"37206ff0","img/tutorial/merchant-shelf.webp":"fdba49d0","img/tutorial/merchant-visit.webp":"119f0df1","img/tutorial/return-gift.webp":"7e9337f1","img/tutorial/spring-hours.webp":"d473d2b6","img/tutorial/walking.webp":"78d61a86","img/restaurant/order-tickets/bone-soup.webp":"a6143b28","img/restaurant/order-tickets/chill.webp":"48a30df4","img/restaurant/order-tickets/coin.webp":"ba502254","img/restaurant/order-tickets/cookbook.webp":"cf108762","img/restaurant/order-tickets/crate.webp":"3e7a6121","img/restaurant/order-tickets/flip.webp":"afcb85ec","img/restaurant/order-tickets/frame.webp":"18f30c34","img/restaurant/order-tickets/fried-bat-wings.webp":"e3facc88","img/restaurant/order-tickets/header.webp":"9d32e7ee","img/restaurant/order-tickets/lock.webp":"1ac7faff","img/restaurant/order-tickets/mushroom-pudding.webp":"8dca65e5","img/restaurant/order-tickets/panel-wood.webp":"67f85474","img/restaurant/order-tickets/restaurant-lv1.webp":"def92d42","img/restaurant/order-tickets/restaurant-lv2-preview.webp":"98a3a91c","img/restaurant/order-tickets/shelf-frame.webp":"815c8ce7","img/restaurant/order-tickets/shelf-plate.webp":"b5f3e466","img/restaurant/order-tickets/shelf-wood.webp":"819897cb","img/restaurant/order-tickets/slime-pudding.webp":"bc7a50eb","img/restaurant/order-tickets/stir.webp":"98c30fe7","img/restaurant/order-tickets/upgrade.webp":"297a80b2","audio/inn-theme-2.mp3":"de4b79db","audio/inn-theme-3.mp3":"cd58d405","audio/inn-theme-4.mp3":"67d60e5f","audio/inn-theme-5.mp3":"94db9525","audio/inn-theme.mp3":"4001084b"};
-const BUILD='ffc655519adc';
+const BUILD='f1dc0dd3a9db';
 // ===== ASSET HASH END =====
 // Every picture and font address carries a fingerprint of the file, so a changed file is fetched
 // at once and an unchanged one stays cached. Addresses written in this file are stamped by the tool;
@@ -13934,6 +13945,24 @@ function setGuestMood(bubble,name,mood){
   showSpriteFrame(bubble,MOOD_SHEET,MOOD_SHEET.src,MOOD_FRAMES[mood]);
   bubble.setAttribute('aria-label',label);
 }
+// 진화 전후에 같은 자리에서 빛이 모였다가 퍼진다. 장면이 멈추면 빛도 멈춘다.
+function paintEvolutionLight(canvas,phase,p){
+  const c=canvas.getContext('2d');
+  if(!c)return;
+  const still=reducedCharacterMotion.matches;
+  const gathering=phase==='gather';
+  const strength=still ? .4 : Math.sin((gathering?p:1-p)*Math.PI/2);
+  const spread=still ? .6 : gathering ? 1-p : p;
+  c.clearRect(0,0,canvas.width,canvas.height);
+  fxLight(c,96,96,92,'#ffb636',strength);
+  fxLight(c,96,96,64,'#ffe68a',strength);
+  fxLight(c,96,96,52,'#fffde5',strength);
+  for(const mote of FX_MOTES){
+    const radius=24+spread*mote.reach*.42;
+    const x=96+Math.cos(mote.angle)*radius,y=96+Math.sin(mote.angle)*radius;
+    fxSparkle(c,x,y,mote.size,mote.size>=4?'#fffbd2':'#ffda68',Math.min(1,strength*1.7));
+  }
+}
 function paintOpening(){
   const cue=openingCues[openingIndex],actor=$('#opening .opening-actor');
   if(cue.id==='scenery')return;
@@ -13967,6 +13996,7 @@ function paintOpening(){
   else if(art.frames>1)frame=Math.min(art.frames-1,Math.floor(p*art.frames));
   const sprite=actor.firstElementChild,blink=sprite.firstElementChild;
   showSpriteFrame(sprite,art,art.src||art[dir],frame);
+  if(cue.light)paintEvolutionLight(actor.querySelector('.evolution-light'),cue.light,p);
   const blinkTime=cueElapsed%4320;
   blink.hidden=motion!=='idle'||blinkTime<2140||blinkTime>=2280;
   if(!blink.hidden)showSpriteFrame(blink,openingArt.blink,openingArt.blink.src,blinkTime<2200?1:2);
@@ -13991,6 +14021,7 @@ function setOpeningCue(index){
   const artKey=guestArtKey(openingGuest,form),actor=el.querySelector('.opening-actor');
   openingArt=WORLD.guests[artKey];
   actor.style.setProperty('--guest-scale',worldGuestScale(artKey));
+  actor.querySelector('.evolution-light').hidden=!cue.light;
   setGuestMood(el.querySelector('.mood-bubble'),el.querySelector('.opening-name').textContent,cue.walk?null:cue.mood);
   const handoff=el.querySelector('.opening-handoff');
   handoff.hidden=!cue.handoff;
@@ -14056,7 +14087,7 @@ function showEvolutionResult(){
   const guest=GUESTS.find(g=>g.id==='dodoring');
   const forms=[1,2].map(stage=>'<div>'+bookPortrait(guest,guest.name+' '+stage+'성',stage)
     +'<span aria-hidden="true">'+ratingIcons('evolution-star',stage,MAX_EVOLUTION)+'</span></div>');
-  openGuestNotice('도도링 2성 진화','<div class="evolution-result">'+forms.join('<b aria-hidden="true">→</b>')+'</div>');
+  openGuestNotice('진화했어요!','<div class="evolution-result">'+forms.join('<b aria-hidden="true">→</b>')+'</div>');
   $('#layer').classList.add('evolution-result-open');
 }
 function beginOpening(animateCamera=false,affinity=null,evolution=false){
