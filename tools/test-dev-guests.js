@@ -11,6 +11,7 @@ let draws = 0;
 let queuedRolls = [];
 math.random = () => { draws++; return queuedRolls.length ? queuedRolls.shift() : roll; };
 const game = new Function('Math', logic + `
+  const GAME_VERSION=DEV_VERSION;
   return { TASTE_SLOTS, diningChoices, storePreparedDish, learnedRecipes, dishSalesReport, recentDishSales, diningPortions, grantDevGold, setQuickWork, MERCHANT, MERCHANT_LEVELS, roomRate, roomCap, merchantLevel, merchantGoods, merchantSchedule, stockMerchant, buyMerchantBundle, GUESTS, GUEST_ADVENTURES, GUEST_ADVENTURE_RULES, GUEST_VISIT_RANK_WEIGHTS, GUEST_LEVEL_COSTS, INN_SERVICES, LODGING_SERVICE, HOT_SPRING, startHotSpringConstruction, formatTripReport, ATLAS_PLACES, visibleAtlasPlaces,
     resolveGuestLoot, checkIn, spawnGuest, extraServiceChance, serviceMood, completeGuestIntroduction, startGuestTrip, occupiedRooms, upgradeInn, startBoardConstruction, startRestaurantConstruction, DODORING_CARD_CUES, BAMI_CUES, HAEBA_CUES, PURU_CUES, DOR_CUES, giveDorMaterials, finishGuestDebut, settleAwayTime, resumeAwayBacklog, advance, formatElapsedTime, formatTripTime, activitiesFor, stayActivityAt,
     nextAffinityNotice, promoteAffinity, dismissAffinityNotice, GUEST_AFFINITY, GIFT_GRADE_WEIGHTS, GUEST_RARITIES, chooseTripGift, givePlayerItem, completeAffinityEvent, discoverPreference, updateGuestGrowth, finishDodoringEvolution,
@@ -19,7 +20,7 @@ const game = new Function('Math', logic + `
     keeperFrom, keeperStats, keeperNeed, gainKeeperExp, keeperOpenDays, KEEPER_MAX_LEVEL,
     regenKeeperHp, keeperHpNextMs, KEEPER_HP_REGEN_MS, startPlayerAdventure, finishPlayerAdventure, playerAdventureOpen, playerAdventurePlaces, minigameRound, MINIGAMES, PLAYER_ADVENTURE_GRADES, PLAYER_ADVENTURE_COST, PLAYER_ADVENTURE_EXP,
     scheduleFacilityDebut, SOLPANGU_CUES, merchantVisitLevel, merchantBundlePrice, merchantProgress,
-    GUEST_CATALOG, compareGuestCards,
+    GUEST_CATALOG, compareGuestCards, prepareRequests, deliverRequest, exportCode,
     classifyReturns() { queueReadyReturns(state); },
     start() { state = newState(); return state; },
     load(raw) { state = parseSave(raw); return state; }
@@ -5097,3 +5098,118 @@ const pg = new Function('Math', logic + `
   assert.equal(game.load(JSON.stringify(raw)).adventureRun, null);
 }
 console.log('여관 주인 체력 회복·오프라인 한도, 플레이어 모험 출발·보상·재료 보장·중단 판 환불, 미니게임 난이도·카드 짝 맞추기·설명서 기록, 모험 재료 개수 검사 통과');
+
+// 의뢰는 손님을 처음 만난 범위에서만 뽑는다. 저장을 읽거나 날짜를 돌려도 추가 추첨하지 않는다.
+{
+  const midnight=Date.parse('2026-12-15T00:00:00+09:00'),dayMs=86400000;
+  const clients=['namuna','beoseo','bosong','yeoul','danhong','soongi','solpangu','bami'];
+  const fCommon=['leaf','twig','pebble'],fScarce=['leather','bone','rope','gravel'];
+  const eCommon=['wolf-tooth','twig:희귀','broken-arrow','leather:희귀','leaf:희귀','worn-glove'];
+  const eScarce=['wild-mushroom','bone:희귀','slime-jelly','spider-silk','bat-wing','rope:희귀','pebble:희귀','gravel:희귀'];
+  const prices={일반:60,희귀:80,영웅:90};
+  function fixture(ids){
+    const s=finishedOpening(6);
+    s.boardBuilt=true;
+    s.discovered=['dodoring',...ids];
+    s.guestWorld.introduced=s.discovered.slice();
+    return s;
+  }
+  const old=fixture([]);
+  delete old.requests;
+  assert.equal(game.load(JSON.stringify(old)).requests,null);
+  assert.equal(game.prepareRequests(old,midnight),false);
+  let s=fixture(['bami','namuna']);
+  s.inn=5;
+  assert.equal(game.prepareRequests(s,midnight),false);
+  s.inn=6;s.boardBuilt=false;
+  assert.equal(game.prepareRequests(s,midnight),false);
+  s.boardBuilt=true;
+  const originalRandom=math.random;
+  try{
+    let seed=42142;
+    math.random=()=>((seed=(Math.imul(1664525,seed)+1013904223)>>>0)/4294967296);
+    for(const unlocked of [false,true]){
+      const known=unlocked?clients:['bami','namuna'];
+      const items=new Set(),titles=new Set(),grades={일반:0,희귀:0,영웅:0};
+      s=fixture(known);
+      for(let day=0;day<1000;day++){
+        const now=midnight+day*dayMs;
+        assert.ok(game.prepareRequests(s,now));
+        const {cards}=s.requests;
+        assert.equal(cards.length,6);
+        const n=Math.min(6,known.length);
+        assert.equal(new Set(cards.slice(0,n).map(c=>c.guestId)).size,n);
+        for(const card of cards){
+          const {guestId,grade,materials,gold,story,title}=card;
+          assert.ok(known.includes(guestId));
+          assert.equal(card.solved,false);
+          titles.add(title);grades[grade]++;
+          assert.ok(({일반:[1,2],희귀:[2],영웅:[3,4]})[grade].includes(materials.length));
+          assert.equal(new Set(materials.map(m=>m.id)).size,materials.length);
+          const needs=materials.map(({id,amount},index)=>{
+            items.add(id);
+            const common=fCommon.includes(id)||eCommon.includes(id);
+            assert.ok((common?[3,4,5]:[1,2,3]).includes(amount));
+            if(!unlocked)assert.ok(fCommon.includes(id)||fScarce.includes(id));
+            if(grade==='일반'||grade==='희귀'&&!index)assert.ok(fCommon.includes(id));
+            if(grade==='희귀'&&index)assert.ok(!fCommon.includes(id));
+            if(grade==='영웅'&&!index)assert.ok(!common);
+            const item=game.ITEM_CATALOG.get(id);
+            return (item.grade==='희귀'?'희귀 ':'')+item.name+' '+amount+'개';
+          }).join(', ');
+          assert.ok(story.includes(needs)&&!story.includes('〔'));
+          const sum=materials.reduce((t,m)=>t+m.amount,0);
+          assert.equal(gold,sum*prices[grade]);
+          assert.ok(gold<sum*100);
+        }
+        const before=seed;
+        assert.equal(game.prepareRequests(s,now),false);
+        assert.equal(seed,before);
+      }
+      assert.equal(titles.size,known.length*4);
+      assert.deepEqual(items,new Set([...fCommon,...fScarce,...(unlocked?[...eCommon,...eScarce]:[])]));
+      for(const [grade,p] of Object.entries({일반:.6,희귀:.3,영웅:.1}))assert.ok(Math.abs(grades[grade]/6000-p)<.025);
+    }
+  }finally{math.random=originalRandom;}
+  // 첫 장은 나뭇가지와 희귀 나뭇가지. 같은 재료의 두 품질은 서로 대신할 수 없다.
+  s=fixture(['bami','chamusae']);
+  queuedRolls=[.7,0,0,0,0,.4,.5,.5,.2,0];
+  assert.ok(game.prepareRequests(s,midnight-1));
+  const {day,cards}=s.requests,card=cards[0];
+  assert.deepEqual(card.materials,[{id:'twig',amount:4},{id:'twig:희귀',amount:3}]);
+  assert.equal(card.gold,560);
+  assert.ok(card.story.includes('나뭇가지 4개, 희귀 나뭇가지 3개'));
+  const world=s.guestWorld;
+  world.items={twig:12,'twig:희귀':2};
+  world.unread.bag=['twig','twig:희귀'];
+  world.discoveredItems=['twig','twig:희귀'];
+  const before=JSON.stringify(s);
+  assert.equal(game.deliverRequest(s,day,0,midnight-1),false);
+  assert.equal(JSON.stringify(s),before);
+  world.items['twig:희귀']=3;
+  assert.equal(game.deliverRequest(s,day,0,midnight),false);
+  assert.equal(game.deliverRequest(s,day+1,0,midnight),false);
+  assert.equal(s.gold,0);
+  assert.ok(game.deliverRequest(s,day,0,midnight-1));
+  assert.deepEqual(world.items,{twig:8});
+  assert.deepEqual(world.unread.bag,['twig']);
+  assert.deepEqual(world.discoveredItems,['twig','twig:희귀']);
+  assert.equal(s.gold,560);
+  assert.ok(card.solved);
+  assert.equal(game.deliverRequest(s,day,0,midnight-1),false);
+  const backup=JSON.parse(Buffer.from(game.exportCode(),'base64').toString()).save;
+  s=game.load(backup);
+  assert.deepEqual(s.requests,{day,cards});
+  assert.equal(game.prepareRequests(s,midnight-dayMs-1),false);
+  assert.equal(game.deliverRequest(s,day,0,midnight-1),false);
+  assert.equal(s.gold,560);
+  const bad=JSON.parse(JSON.stringify(s));
+  bad.requests.cards[0].gold=99999;
+  assert.equal(game.load(bad).requests,null);
+  assert.ok(game.prepareRequests(s,midnight));
+  assert.equal(s.requests.day,day+1);
+  assert.ok(s.requests.cards.every(c=>!c.solved));
+  assert.equal(game.deliverRequest(s,day,0,midnight),false);
+  assert.equal(s.gold,560);
+}
+console.log('마을 의뢰 2,000일 추첨·해금·일반/희귀 재료 구분·자정·중복 수령 방지·백업 복원 검사 통과');
