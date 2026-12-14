@@ -5214,7 +5214,8 @@ console.log('여관 주인 체력 회복·오프라인 한도, 플레이어 모�
   const fCommon=['leaf','twig','pebble'],fScarce=['leather','bone','rope','gravel'];
   const eCommon=['wolf-tooth','twig:희귀','broken-arrow','leather:희귀','leaf:희귀','worn-glove'];
   const eScarce=['wild-mushroom','bone:희귀','slime-jelly','spider-silk','bat-wing','rope:희귀','pebble:희귀','gravel:희귀'];
-  const prices={일반:60,희귀:80,영웅:90};
+  const bonuses={일반:0,희귀:60,영웅:120};
+  const bounds={일반:[30,100],희귀:[110,170],영웅:[180,360]};
   function fixture(ids,level=6){
     const s=finishedOpening(level);
     s.boardBuilt=true;
@@ -5240,11 +5241,24 @@ console.log('여관 주인 체력 회복·오프라인 한도, 플레이어 모�
   }
   const originalRandom=math.random;
   try{
+    // 수량과 종류를 양 끝으로 고정한다. 영웅은 귀한 재료만 3종 또는 4종이다.
+    for(const [grade,roll] of Object.entries({일반:.1,희귀:.7,영웅:.95})){
+      for(const end of [0,1]){
+        s=fixture(['bami'],4);
+        const size=end*.999;
+        queuedRolls=[roll,0,0,size,...Array(4).fill([.999,0,size]).flat()];
+        assert.ok(game.prepareRequests(s,midnight));
+        const card=s.requests.cards[0];
+        assert.equal(card.grade,grade);
+        assert.equal(card.gold,bounds[grade][end]);
+      }
+    }
     let seed=42142;
     math.random=()=>((seed=(Math.imul(1664525,seed)+1013904223)>>>0)/4294967296);
     for(const unlocked of [false,true]){
       const known=unlocked?clients:['bami','namuna'];
       const items=new Set(),titles=new Set(),grades={일반:0,희귀:0,영웅:0};
+      let totalGold=0;
       s=fixture(known,unlocked?6:4);
       for(let day=0;day<1000;day++){
         const now=midnight+day*dayMs;
@@ -5273,14 +5287,18 @@ console.log('여관 주인 체력 회복·오프라인 한도, 플레이어 모�
           }).join(', ');
           assert.ok(story.includes(needs)&&!story.includes('〔'));
           const sum=materials.reduce((t,m)=>t+m.amount,0);
-          assert.equal(gold,sum*prices[grade]);
-          assert.ok(gold<sum*100);
+          const scarce=materials.filter(m=>fScarce.includes(m.id)||eScarce.includes(m.id));
+          assert.equal(gold,bonuses[grade]+10*(sum+scarce.reduce((t,m)=>t+m.amount,0)));
+          assert.ok(gold>=bounds[grade][0]&&gold<=bounds[grade][1]);
+          assert.ok(gold<sum*100); // 강담에게 전부 사서 납품해도 이익이 없다.
+          totalGold+=gold;
         }
         const before=seed;
         assert.equal(game.prepareRequests(s,now),false);
         assert.equal(seed,before);
       }
       assert.equal(titles.size,known.length*4);
+      assert.ok(Math.abs(totalGold/1000-624)<15, '하루 6장 평균 보상 '+totalGold/1000);
       assert.deepEqual(items,new Set([...fCommon,...fScarce,...(unlocked?[...eCommon,...eScarce]:[])]));
       for(const [grade,p] of Object.entries({일반:.6,희귀:.3,영웅:.1}))assert.ok(Math.abs(grades[grade]/6000-p)<.025);
     }
@@ -5291,7 +5309,7 @@ console.log('여관 주인 체력 회복·오프라인 한도, 플레이어 모�
   assert.ok(game.prepareRequests(s,midnight-1));
   const {day,cards}=s.requests,card=cards[0];
   assert.deepEqual(card.materials,[{id:'twig',amount:4},{id:'twig:희귀',amount:3}]);
-  assert.equal(card.gold,560);
+  assert.equal(card.gold,130);
   assert.ok(card.story.includes('나뭇가지 4개, 희귀 나뭇가지 3개'));
   const world=s.guestWorld;
   world.items={twig:12,'twig:희귀':2};
@@ -5308,22 +5326,47 @@ console.log('여관 주인 체력 회복·오프라인 한도, 플레이어 모�
   assert.deepEqual(world.items,{twig:8});
   assert.deepEqual(world.unread.bag,['twig']);
   assert.deepEqual(world.discoveredItems,['twig','twig:희귀']);
-  assert.equal(s.gold,560);
+  assert.equal(s.gold,130);
   assert.ok(card.solved);
   assert.equal(game.deliverRequest(s,day,0,midnight-1),false);
   const backup=JSON.parse(Buffer.from(game.exportCode(),'base64').toString()).save;
-  s=game.load(backup);
-  assert.deepEqual(s.requests,{day,cards});
+  s=game.load(JSON.stringify(backup));
+  assert.deepEqual(s.requests,{day,cards,rewardVersion:2});
   assert.equal(game.prepareRequests(s,midnight-dayMs-1),false);
   assert.equal(game.deliverRequest(s,day,0,midnight-1),false);
-  assert.equal(s.gold,560);
+  assert.equal(s.gold,130);
   const bad=JSON.parse(JSON.stringify(s));
   bad.requests.cards[0].gold=99999;
-  assert.equal(game.load(bad).requests,null);
+  assert.equal(game.load(JSON.stringify(bad)).requests,null);
+  bad.requests.cards[0].gold=560;
+  assert.equal(game.load(bad).requests,null); // 새 의뢰에 옛 금액을 섞을 수 없다.
   assert.ok(game.prepareRequests(s,midnight));
   assert.equal(s.requests.day,day+1);
   assert.ok(s.requests.cards.every(c=>!c.solved));
   assert.equal(game.deliverRequest(s,day,0,midnight),false);
-  assert.equal(s.gold,560);
+  assert.equal(s.gold,130);
+
+  // 변경 전에 한 장을 해결한 저장. 의뢰와 약속한 금액을 보존하고 다음 날부터 새로 계산한다.
+  const legacy=JSON.parse(JSON.stringify(backup));
+  delete legacy.requests.rewardVersion;
+  legacy.gold=560;
+  for(const c of legacy.requests.cards){
+    c.gold=c.materials.reduce((n,m)=>n+m.amount,0)*({일반:60,희귀:80,영웅:90})[c.grade];
+  }
+  s=game.load(JSON.stringify(legacy));
+  assert.deepEqual(s.requests,legacy.requests);
+  assert.equal(game.prepareRequests(s,midnight-1),false);
+  assert.equal(game.deliverRequest(s,day,0,midnight-1),false);
+  const owed=s.requests.cards[1];
+  for(const m of owed.materials)s.guestWorld.items[m.id]=m.amount;
+  assert.ok(game.deliverRequest(s,day,1,midnight-1));
+  s=game.load(JSON.stringify(s));
+  assert.equal(s.gold,560+owed.gold);
+  assert.equal(game.deliverRequest(s,day,1,midnight-1),false);
+  assert.ok(game.prepareRequests(s,midnight));
+  assert.equal(s.requests.rewardVersion,2);
+  assert.ok(s.requests.cards.every(c=>!c.solved&&c.gold<=bounds[c.grade][1]));
+  legacy.requests.cards[0].gold++;
+  assert.equal(game.load(legacy).requests,null);
 }
 console.log('마을 의뢰 2,000일 추첨·해금·일반/희귀 재료 구분·자정·중복 수령 방지·백업 복원 검사 통과');
