@@ -1685,7 +1685,15 @@ def check_first_guest_timing(browser, url):
 
 
 def check_dodoring_evolution(browser, url, captures=None):
-    for purpose in ("room", "service"):
+    lines = {
+        2: ("주인님, 제 기사가 마을 신문 1면에 실렸어요!", "이제 신입 기자 딱지는 뗐답니다.",
+            "새 모자도 장만했어요. 어때요, 좀 기자 같아 보여요?"),
+        3: ("주인님, 저 이번에 편집장이 됐어요!", "처음 이 텐트 앞에서 만났던 날 기억나세요? 그날 쓴 기사가 제 첫 특종이었어요.",
+            "앞으로도 우리 여관 소식은 제가 제일 먼저 쓸게요!"),
+    }
+    for target, purpose in [(2, "room"), (2, "service"), (3, "room"), (3, "service")]:
+        before = "dodoring" if target == 2 else "dodoring-2"
+        after = f"dodoring-{target}"
         ctx = browser.new_context(viewport={"width": 1000, "height": 750}, locale="ko-KR", has_touch=True)
         page = ctx.new_page()
         errors = []
@@ -1694,22 +1702,24 @@ def check_dodoring_evolution(browser, url, captures=None):
         page.clock.install(time=now)
         page.clock.pause_at(now + timedelta(seconds=1))
         open_fixture_storage(page, url + "dev/")
-        page.evaluate("""kind => {
+        page.evaluate("""([kind,target]) => {
             const ids=['dodoring','bami','haeba','puru','dor','namuna'];
             const trip={id:'observe-ants', name:'개미 관찰하기', rarity:'일반',
                 durationMs:900000, leftMs:0, xp:150, items:{}};
             localStorage.setItem('moonlight-inn-v1:dev:confirmed-release','999.0/999.0');
             localStorage.setItem('dev:moonlight-inn-v1', JSON.stringify({
                 v:1, season:1, innkeeper:'솔잎', inn:5,welcomeLevels:[2,3,5], gold:1000, heroes:{}, parties:[], boardBuilt:true, hotSpringLevel:1,
-                openingCue:'', dodoringLetter:'read', discovered:ids, seen:{도도링:20},
+                openingCue:'', dodoringLetter:'read', discovered:ids, seen:{도도링:target===2?20:71},
+                evolution:{dodoring:target-1}, affinity:{dodoring:target===2?1:4},
                 guestWorld:{guestbookGuide:'read',introduced:ids, merchantGuide:'read', waiting:[{id:'dodoring',kind,misses:20}]},
-                guestJournals:{dodoring:{xp:3465,trip}}, nextGuest:1000, lastSeen:Date.now()
+                guestJournals:{dodoring:{xp:target===2?3465:22080,trip,known:target===2?[]:['affinity:2']}},
+                nextGuest:1000, lastSeen:Date.now()
             }));
-        }""", purpose)
+        }""", [purpose, target])
         page.goto(url + "dev/?t=15:00")
         page.locator("#loading.done").wait_for(state="attached")
         page.clock.run_for(1450)
-        scene = page.get_by_role("region", name="도도링 2성 진화")
+        scene = page.get_by_role("region", name=f"도도링 {target}성 진화")
         actor = scene.locator(".guest-sprite")
         speech = scene.locator(".opening-speech")
         line = speech.locator(".opening-line")
@@ -1717,22 +1727,22 @@ def check_dodoring_evolution(browser, url, captures=None):
         dialog = page.get_by_role("dialog", name="진화했어요!")
         def capture(name):
             if captures and purpose == "room":
-                page.screenshot(path=captures / f"dodoring-evolution-{name}.png")
-        expect(actor).to_have_attribute("data-sheet", asset_url("img/guests/dodoring/side-left.webp"))
+                page.screenshot(path=captures / f"{after}-evolution-{name}.png")
+        expect(actor).to_have_attribute("data-sheet", asset_url(f"img/guests/{before}/side-left.webp"))
         advance_until_visible(page, speech)
-        expect(line).to_have_text("주인님, 제 기사가 마을 신문 1면에 실렸어요!")
-        expect(actor).to_have_attribute("data-sheet", asset_url("img/guests/dodoring/front.webp"))
-        capture("article")
+        expect(line).to_have_text(lines[target][0])
+        expect(actor).to_have_attribute("data-sheet", asset_url(f"img/guests/{before}/front.webp"))
+        capture("intro")
         speech.tap()
-        expect(line).to_have_text("이제 신입 기자 딱지는 뗐답니다.")
+        expect(line).to_have_text(lines[target][1])
         if purpose == "room":
             page.reload()
-            expect(line).to_have_text("이제 신입 기자 딱지는 뗐답니다.")
+            expect(line).to_have_text(lines[target][1])
             page.clock.run_for(550)
         speech.tap()
-        expect(line).to_have_text("새 모자도 장만했어요. 어때요, 좀 기자 같아 보여요?")
+        expect(line).to_have_text(lines[target][2])
         expect(light).to_be_hidden()
-        capture("hat")
+        capture("last-line")
         speech.tap()
         expect(speech).to_be_hidden()
         page.clock.run_for(640)
@@ -1740,38 +1750,51 @@ def check_dodoring_evolution(browser, url, captures=None):
         assert light.evaluate("el=>el.getContext('2d').getImageData(96,96,1,1).data[3]>0")
         capture("glow")
         page.clock.run_for(250)
-        expect(actor).to_have_attribute("data-sheet", asset_url("img/guests/dodoring-2/turn-left.webp"))
+        expect(actor).to_have_attribute("data-sheet", asset_url(f"img/guests/{after}/turn-left.webp"))
         page.clock.run_for(550)
         expect(light).to_be_hidden()
-        expect(actor).to_have_attribute("data-sheet", asset_url("img/guests/dodoring-2/look-around.webp"))
+        expect(actor).to_have_attribute("data-sheet", asset_url(f"img/guests/{after}/look-around.webp"))
         advance_until_visible(page, scene.get_by_role("img", name="도도링 · 미소"))
         capture("smile")
         advance_until_visible(page, dialog)
         capture("result")
-        for stage, folder in [(1,"dodoring"), (2,"dodoring-2")]:
+        for index, folder in enumerate([before, after]):
+            stage = target - 1 + index
             expect(dialog.get_by_role("img", name=f"도도링 {stage}성")).to_have_attribute("src", asset_url(f"img/guests/{folder}/front.webp"))
-            expect(dialog.locator(".evolution-result > div").nth(stage-1).locator(".evolution-star.filled")).to_have_count(stage)
+            expect(dialog.locator(".evolution-result > div").nth(index).locator(".evolution-star.filled")).to_have_count(stage)
         if purpose == "room":
             page.reload()
             expect(dialog).to_be_visible()
         dialog.get_by_role("button", name="확인").tap()
         page.clock.run_for(500)
         saved = page.evaluate("JSON.parse(localStorage.getItem('dev:moonlight-inn-v1'))")
-        assert (saved["seen"]["도도링"], saved["evolution"]["dodoring"], saved["dodoringEvolutionCue"]) == (21, 2, "")
+        assert (saved["seen"]["도도링"], saved["evolution"]["dodoring"], saved["dodoringEvolutionCue"]) == (21 if target == 2 else 72, target, "")
+        if target == 3:
+            expect(page.locator(".guest-portrait")).to_have_attribute("style", re.compile(r"dodoring-3/portrait\.webp"))
         if purpose == "service":
             bath = page.locator(".spring-basin .guest-service")
-            expect(bath.locator(".guest-sprite")).to_have_attribute("data-sheet", asset_url("img/hot-spring/soak-dodoring-2.webp"))
-            expect(bath.locator(".bath-blink")).to_have_attribute("data-sheet", asset_url("img/guests/dodoring-2/soak-blink.webp"))
+            expect(bath.locator(".guest-sprite")).to_have_attribute("data-sheet", asset_url(f"img/hot-spring/soak-{after}.webp"))
+            expect(bath.locator(".bath-blink")).to_have_attribute("data-sheet", asset_url(f"img/guests/{after}/soak-blink.webp"))
+            if captures:
+                page.screenshot(path=captures / f"{after}-bath.png")
         page.locator("[data-tab=guide]").tap()
         page.get_by_role("button", name="손님", exact=True).tap()
         page.get_by_role("button", name="도도링 상세 도감 열기").tap()
         portrait = page.locator(".book-form-art img")
-        expect(portrait).to_have_attribute("src", asset_url("img/guests/dodoring-2/front.webp"))
+        expect(portrait).to_have_attribute("src", asset_url(f"img/guests/{after}/front.webp"))
+        expect(page.locator(".book-intro p").first).to_have_text("마을 신문 편집장." if target == 3 else "용감한 신입 기자.")
+        if captures and purpose == "room":
+            portrait.evaluate("img => img.decode()")
+            page.screenshot(path=captures / f"{after}-book.png")
         page.locator('.book-form-arrow[data-step="-1"]').tap()
-        expect(portrait).to_have_attribute("src", asset_url("img/guests/dodoring/front.webp"))
+        expect(portrait).to_have_attribute("src", asset_url(f"img/guests/{before}/front.webp"))
         page.locator('.book-form-arrow[data-step="1"]').tap()
-        page.locator('.book-form-arrow[data-step="1"]').tap()
-        expect(portrait).to_have_count(0)
+        if target == 2:
+            page.locator('.book-form-arrow[data-step="1"]').tap()
+            expect(portrait).to_have_count(0)
+            expect(page.get_by_role("img", name="3성 외형 미발견")).to_be_visible()
+        else:
+            expect(page.locator('.book-form-arrow[data-step="1"]')).to_be_disabled()
         assert not errors, errors
         ctx.close()
 

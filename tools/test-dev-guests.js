@@ -259,13 +259,13 @@ assert.deepEqual(jinuk.likes, ['service:hot-spring']);
 assert.equal(jinuk.firstVisitWhen({ hotSpringLevel: 0, hotSpringBuildEnd: 1 }), false);
 assert.equal(jinuk.firstVisitWhen({ hotSpringLevel: 1 }), true);
 const worldArt = JSON.parse(html.match(/const WORLD=(.*);\n\/\/ ===== WORLD DATA END/)[1]);
-for(const id of [...Object.keys(initialGuestStats),'dodoring-2','bami-2','bami-3']){
+for(const id of [...Object.keys(initialGuestStats),'dodoring-2','dodoring-3','bami-2','bami-3']){
   const pose=worldArt.restaurant.guests[id];
   assert.equal(pose.columns,1,id);
   assert.equal(pose.frames,24,id);
   assert.equal(pose.src.split('?')[0],'img/restaurant/dining/'+id+'.webp');
 }
-for(const id of ['bami-2','bami-3']){
+for(const id of ['dodoring-3','bami-2','bami-3']){
   const art=worldArt.guests[id];
   for(const pose of ['front','portrait','idle','blink','walkFront','walkBack','lookAround','soakBlink'])
     assert.ok(art[pose].src.startsWith('img/guests/'+id+'/'),id+' '+pose);
@@ -2995,6 +2995,43 @@ for (const service of [game.LODGING_SERVICE, game.HOT_SPRING]) {
   assert.equal(s.dodoringEvolutionCue, '');
 }
 
+// A previous second-star save is still a reporter until the editor scene is confirmed.
+for(const [xp,hearts,ready] of [[22079,4,false],[22080,3,false],[22080,4,true]]){
+  let s=finishedOpening(5);
+  s.dodoringLetter='read';
+  s.guestWorld.merchantGuide='read';
+  s.guestWorld.introduced=game.GUESTS.map(g=>g.id);
+  s.discovered=[...s.guestWorld.introduced];
+  s.seen[dodoring.name]=hearts===4?71:51;
+  s.guestJournals.dodoring.known=['affinity:2'];
+  s.guestJournals.dodoring.xp=xp;
+  s.affinity.dodoring=hearts;
+  s.evolution.dodoring=2;
+  s.dodoringEvolutionCue='evolved'; // Stale 1 → 2 result.
+  s=game.load(JSON.stringify(s));
+  assert.deepEqual([s.evolution.dodoring,s.dodoringEvolutionCue],[2,'']);
+  prepareReturn(s,dodoring);
+  const walks=[];
+  assert.ok(game.checkIn(dodoring,game.LODGING_SERVICE,false,walks));
+  assert.equal(walks.length,ready?0:1);
+  assert.equal(s.dodoringEvolutionCue,ready?'3-approach':'');
+  if(!ready)continue;
+  assert.equal(game.advance(hour,true).ms,0);
+  for(const cue of ['3-arrive','3-editor','3-scoop','3-promise','3-shine','3-sprout','3-observe','3-smile','3-evolved']){
+    s.dodoringEvolutionCue=cue;
+    s=game.load(JSON.stringify(s));
+    assert.deepEqual([s.evolution.dodoring,s.dodoringEvolutionCue],[2,cue]);
+  }
+  game.finishDodoringEvolution();
+  game.finishDodoringEvolution();
+  assert.deepEqual([s.evolution.dodoring,s.dodoringEvolutionCue,s.seen[dodoring.name]],[3,'',72]);
+  assert.deepEqual([s.guestJournals.dodoring.xp,s.affinity.dodoring],[xp,hearts]);
+  assert.ok(game.unreadEntry(s,'notes','dodoring'));
+  s.dodoringEvolutionCue='3-scoop';
+  s=game.load(JSON.stringify(s));
+  assert.deepEqual([s.evolution.dodoring,s.dodoringEvolutionCue],[3,'']);
+}
+
 // A stray cue from an older save must never replay a completed evolution or lower its star count.
 for (const stars of [2, 3]) {
   let s = finishedOpening(5);
@@ -3560,7 +3597,7 @@ game.advance(1000, false);
 assert.equal(frequent.evolution.dodoring, 1);
 frequent.evolution.dodoring = 2; // An earned second star still uses the common third-star gate.
 game.advance(1000, false);
-assert.equal(frequent.evolution.dodoring, 3);
+assert.equal(frequent.evolution.dodoring, 2); // No silent promotion in the middle of a stay.
 assert.equal(frequent.dodoringEvolutionCue, '');
 assert.deepEqual(frequent.guestJournals.bami.recent, []);
 const previousItems = { ...frequent.guestJournals.dodoring.items };
@@ -3571,6 +3608,9 @@ game.GUEST_ADVENTURES.splice(0, 1, { ...outing, items: {}, durationMs: minute, o
 game.advance(frequent.guests[0].left + minute, false);
 const beforeGift = frequent.gold;
 game.checkIn(dodoring);
+assert.equal(frequent.dodoringEvolutionCue, '3-approach');
+game.finishDodoringEvolution();
+assert.equal(frequent.evolution.dodoring, 3);
 assert.equal(frequent.stats.adv, 5);
 assert.equal(frequent.gold, beforeGift + 3);
 assert.equal(frequent.guestJournals.dodoring.items.gold, previousItems.gold - 3);
@@ -4380,11 +4420,16 @@ for (const [visits, hearts, level, stars] of [[30, 2, 40, 1], [50, 3, 50, 2], [7
     assert.equal(game.resumeAwayBacklog(),false);
   }
   assert.equal(s.affinity.dodoring,hearts);
-  assert.equal(s.evolution.dodoring,stars);
+  assert.equal(s.evolution.dodoring,Math.min(stars,2));
   assert.equal(s.guestWorld.relics.dodoring||0,hearts-2);
   s=load(s);
   assert.ok(game.nextAffinityNotice(s).shown);
   game.dismissAffinityNotice(dodoring,hearts);
+  if(hearts===4){
+    assert.equal(s.dodoringEvolutionCue,'3-editor'); // The visitor already walked in.
+    game.finishDodoringEvolution();
+  }
+  assert.equal(s.evolution.dodoring,stars);
   assert.equal(game.nextAffinityNotice(s),undefined);
 }
 
