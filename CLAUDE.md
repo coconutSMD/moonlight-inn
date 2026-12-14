@@ -37,7 +37,7 @@
 - 출석 이벤트 그림 원본은 `art/ui/attendance/`에 있고 `python -I tools/prep-art.py --dev-attendance art`로 게임용 그림을 만든다. [출석 이벤트 규칙](docs/출석-이벤트.md)
 - 모험 창 UI 원본은 `art/ui/adventure/`에 있고 `python -I tools/prep-art.py --dev-adventure-ui art`로 `dev/img/adventure/`를 만든다. 액자는 위 가운데 장식(`frame-crest`)과 늘어나는 9조각 액자(`frame`)로 나눈다.
 - 카드 짝 맞추기 그림 원본은 `art/ui/cards/`에 있고 `python -I tools/prep-art.py --dev-cards-ui art`로 `dev/img/minigames/cards/`를 만든다.
-- 미니게임 첫 플레이 설명서 캡처는 `art/minigames/<sweep|cards>/guide/`에 있고 `python -I tools/prep-art.py --dev-minigame-guide art`로 게임용 사진을 만든다. 카드 짝 맞추기 캡처는 `python -I tools/capture-cards-guide.py`가 실제 게임에서 다시 찍는다.
+- 미니게임 첫 플레이 설명서 캡처는 `art/minigames/<sweep|cards|dance>/guide/`에 있고 `python -I tools/prep-art.py --dev-minigame-guide art`로 게임용 사진을 만든다. 카드 짝 맞추기 캡처는 `python -I tools/capture-cards-guide.py`가 실제 게임에서 다시 찍는다.
 - 미니게임 진행 화면 UI 원본은 `art/ui/minigame/`에 있고 `python -I tools/prep-art.py --dev-minigame-ui art`로 `dev/img/adventure/play-*.webp`를 만든다.
 - 로딩 화면 일러스트 원본은 `art/ui/loading/`에 있고 `python -I tools/prep-art.py --dev-loading art`로 `dev/img/loading/`을 만든다. 화면에서는 자르지 않고 맞춰 줄인다.
 - 여관 주인(플레이어) 내정보 패널 원본은 `art/ui/innkeeper-hud/`, 플레이어 8방향 서 있는 그림은 `art/player/standing/`에 있고 `python -I tools/prep-art.py --dev-keeper-hud art`로 `dev/img/keeper/`를 만든다. [여관 주인 규칙](docs/여관-주인.md)

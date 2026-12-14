@@ -13,9 +13,9 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
 <!-- The first screen uses these three fonts; start them with the page instead of after the styles. -->
-<link rel="preload" href="fonts/Paperlogy-4Regular.woff2?h=71dd0587" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="fonts/Paperlogy-5Medium.woff2?h=6bdbc66a" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="fonts/heading.woff2?h=737bbdee" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/Paperlogy-4Regular.woff2?h=30f341c4" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/Paperlogy-5Medium.woff2?h=af6f69dd" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/heading.woff2?h=0cf2405e" as="font" type="font/woff2" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Jua&display=swap" rel="stylesheet">
@@ -116,12 +116,12 @@ textarea{
 #world .grass.gust{animation:gust 2.4s steps(24,jump-none) 1}
 @keyframes gust{from{background-position-y:0}to{background-position-y:var(--gend)}}
 /* Gmarket Sans Medium · short labels and figures */
-@font-face{font-family:InnDisplay;src:url(fonts/GmarketSansTTFMedium.woff2?h=33e240f0) format('woff2');font-weight:500;font-display:swap}
-@font-face{font-family:SignHeading;src:url(fonts/heading.woff2?h=737bbdee) format('woff2');font-display:swap}
-@font-face{font-family:SignCountdown;src:url(fonts/countdown.woff2?h=8ac165dd) format('woff2');font-display:swap}
-@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-3Light.woff2?h=de5b46a0) format('woff2');font-weight:300;font-display:swap}
-@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-4Regular.woff2?h=71dd0587) format('woff2');font-weight:400;font-display:swap}
-@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-5Medium.woff2?h=6bdbc66a) format('woff2');font-weight:500;font-display:swap}
+@font-face{font-family:InnDisplay;src:url(fonts/GmarketSansTTFMedium.woff2?h=526577c9) format('woff2');font-weight:500;font-display:swap}
+@font-face{font-family:SignHeading;src:url(fonts/heading.woff2?h=0cf2405e) format('woff2');font-display:swap}
+@font-face{font-family:SignCountdown;src:url(fonts/countdown.woff2?h=92fad76d) format('woff2');font-display:swap}
+@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-3Light.woff2?h=9dcccced) format('woff2');font-weight:300;font-display:swap}
+@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-4Regular.woff2?h=30f341c4) format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-5Medium.woff2?h=af6f69dd) format('woff2');font-weight:500;font-display:swap}
 .build-sign{
   position:absolute;left:618px;top:607px;transform:translate(-50%,-100%);width:9.5em;aspect-ratio:264/167;
   background:url(img/build-sign.webp?h=6266943f) center/contain no-repeat;image-rendering:pixelated;pointer-events:none;
@@ -2407,6 +2407,50 @@ body:has(.costume-results:not([data-reveal="loading"])) .shop2-gacha{visibility:
 .adv-timer.warn i{background-image:url(img/adventure/play-timer-warning.webp?h=10cde9af)}
 .adv-timer.danger i{background-image:url(img/adventure/play-timer-danger.webp?h=74026ec2)}
 .adv-field{position:relative;isolation:isolate;flex:1;min-height:200px;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+/* DEV_ONLY_START */
+.dance-play .adv-help{order:1}
+.dance-play .adv-lives{order:2}
+.dance-play .adv-giveup{order:3}
+.dance-play .adv-lives i{width:max(18px,calc(var(--q)*13));height:max(17px,calc(var(--q)*12));background-image:url(img/adventure/heart-icon.webp?h=76fd7ec4);filter:grayscale(1) brightness(.6)}
+.dance-play .adv-lives i.on{filter:none}
+.dance-play .adv-left{color:#ffe39a;font:500 max(14px,calc(var(--q)*10))/1.2 var(--ui-accent)}
+.dance-time{display:flex;align-items:center;gap:calc(var(--q)*3);margin-top:calc(var(--q)*2);font:600 max(14px,calc(var(--q)*9))/1 Paperlogy,sans-serif;white-space:nowrap}
+.dance-time img{height:max(16px,calc(var(--q)*11))}
+.dance-time span{min-width:3em;font-variant-numeric:tabular-nums}
+.dance-time .adv-timer{flex:1;margin:0}
+.dance-field{container-type:size;display:flex;flex-direction:column;min-height:0}
+.dance-stage{position:relative;isolation:isolate;flex:1;min-height:0;overflow:hidden;background:#221730;container-type:size}
+.dance-stage canvas,.dance-keys canvas{image-rendering:pixelated;pointer-events:none}
+.dance-set{position:absolute;inset:0;width:100%;height:100%}
+.dance-side{position:absolute;inset:0 auto 0 25%;width:min(44%,91cqh);translate:-50% 0}
+.dance-side.player{left:75%}
+.dance-side::before,.dance-side::after,.dance-lamp::before,.dance-lamp::after{content:"";position:absolute;left:50%;translate:-50% 0}
+.dance-stage::after{content:"";position:absolute;inset:0;z-index:1;background:rgba(7,5,22,.76);pointer-events:none}
+.dance-stage:has(.lit)::after{background:radial-gradient(ellipse 34% 85% at var(--spot,25%) 70%,#09051a77 0%,#08051ac7 82%,#07051ed1 100%)}
+.dance-stage:has(.player.lit){--spot:75%}
+.dance-side.lit{z-index:2}
+.dance-side::before{top:13%;bottom:10%;width:96%;clip-path:polygon(42% 0,58% 0,100% 100%,0 100%);background:linear-gradient(#fff5bbb8,#ffdb8757);opacity:0}
+.dance-side::after{bottom:3%;width:96%;height:14%;border-radius:50%;background:#ffe28585;box-shadow:0 0 20px #ffc26091;opacity:0}
+.dance-side.lit::before,.dance-side.lit::after{opacity:1}
+.dance-lamp{position:absolute;left:50%;translate:-50% 0;top:0;width:2.2cqh;height:10%;background:linear-gradient(90deg,#180f20 25%,#ad7343 25% 56%,#422031 56%)}
+.dance-lamp::before{bottom:-4cqh;width:20cqh;height:10cqh;clip-path:polygon(26% 0,74% 0,74% 12%,82% 12%,82% 33%,90% 33%,90% 56%,100% 56%,100% 100%,0 100%,0 56%,10% 56%,10% 33%,18% 33%,18% 12%,26% 12%);
+  background:linear-gradient(#291624 9%,#ffc462 9% 18%,#ae592a 18% 26%,#441e22 26% 36%,#663533 36% 63%,#eb9146 63% 74%,#803934 74% 84%,#281721 84%)}
+.dance-lamp::after{bottom:-4.5cqh;width:16cqh;height:1.8cqh;background:#8f6244}
+.lit .dance-lamp::after{background:#ffffcd;box-shadow:0 .6cqh 2.8cqh 1.4cqh #ffc243}
+.dance-shadow{position:absolute;z-index:1;bottom:7%;left:50%;translate:-50% 0;width:46%;height:7%;background:#29152488;border-radius:50%}
+.dance-figure{position:absolute;z-index:2;left:50%;bottom:5%;height:min(83%,40cqw);width:auto;translate:-50% 0;filter:brightness(.77)}
+.lit .dance-figure{filter:brightness(1.08) drop-shadow(0 0 4px #ffcf76)}
+.dance-keys{display:grid;grid-template-columns:repeat(4,1fr);gap:1.4cqw;padding:clamp(5px,2cqh,12px) 2.5cqw;flex:none;height:clamp(56px,25cqh,138px);
+  border-top:3px solid #a96536;background:linear-gradient(#4a2524,#311b21);box-shadow:inset 0 3px #301916}
+.adv .dance-keys button{position:relative;min-width:0;min-height:44px;padding:0;border:2px solid #24111a;border-radius:7px;
+  background:linear-gradient(180deg,#743f35,#47212b);box-shadow:inset 0 0 0 2px #d98a42,inset 0 4px #ffce77,inset 0 -5px #7e3725,0 2px #1c1017;
+  touch-action:manipulation;opacity:1}
+.dance-keys canvas{position:absolute;top:50%;left:50%;translate:-50% -50%;height:82%;max-width:90%;object-fit:contain}
+.adv .dance-keys button:disabled{cursor:default;filter:saturate(.65) brightness(.8)}
+@media(hover:hover){.adv .dance-keys button:enabled:hover{background:#92513a}}
+.adv .dance-keys button:enabled:active,.adv .dance-keys button.flash{background:#bf7530;box-shadow:inset 0 0 0 3px #fff398,0 0 10px #ffad47}
+@media(max-height:480px){.dance-play .adv-head{padding-block:0 3px}.dance-time{margin-top:0}}
+/* DEV_ONLY_END */
 /* 걷는 숲길: 가로로 이어 붙는 낮·밤 그림. 여관 주인은 제자리에서 걷고 길이 왼쪽으로 흐른다(--scroll).
    밤 그림은 여관 풍경과 같은 어둠 비율(--moonlight)만큼 겹친다. */
 .adv-field.walk{image-rendering:pixelated;background:#5f7a35 url(img/minigames/sweep/forest-day.webp?h=98cfc415) var(--scroll,0px) 50%/auto 100% repeat-x}
@@ -5287,6 +5331,12 @@ const PLAYER_ADVENTURE_EXP=Object.fromEntries(PLAYER_ADVENTURE_GRADES.map(g=>[g,
 // 체감 목표(물건 하나에 쓸 수 있는 시간, 첫→마지막 라운드):
 //   일반 쉽게 깬다(약 2.3→1.1초, 새싹 0~1, 기회 3) · 희귀 집중(1.1→0.57초, 새싹 1~3, 벌레 0~1) ·
 //   레어 꽤 집중(0.87→0.48초, 새싹 2~4, 벌레 1) · 고급 도전(0.77→0.38초, 새싹 3~4, 벌레 1~2).
+/* DEV_ONLY_START */
+const DANCE_ROUNDS=5;
+function danceLevel(count,seconds,beatMs){
+  return Array.from({length:DANCE_ROUNDS},(_,i)=>({count:count+i,inputMs:(seconds-i)*1000,beatMs:beatMs-50*i}));
+}
+/* DEV_ONLY_END */
 const MINIGAMES=[
   {id:'sweep',name:'숲길 청소',rounds:5,lives:2,levels:{
     일반:{seconds:[7,5.5],targets:[3,5],sprouts:[0,1],passers:[0,0],walkMs:[1600,1300],lives:3},
@@ -5294,6 +5344,11 @@ const MINIGAMES=[
     레어:{seconds:[5.2,3.8],targets:[6,8],sprouts:[2,4],passers:[1,1],walkMs:[1200,950]},
     고급:{seconds:[4.6,3.4],targets:[6,9],sprouts:[3,4],passers:[1,2],walkMs:[1000,800]}
   }},
+/* DEV_ONLY_START */
+  {id:'dance',name:'댄스 연습',rounds:DANCE_ROUNDS,lives:3,levels:{
+    일반:danceLevel(2,15,1050),희귀:danceLevel(3,13,950),레어:danceLevel(3,11,840),고급:danceLevel(4,9,750)
+  }},
+/* DEV_ONLY_END */
   // 카드 짝 맞추기: 한 판. 카드를 showSec초 동안 모두 보여 준 뒤 덮고, seconds초 안에 판 위의 짝 중 goal쌍을 맞추면 성공.
   //   cols×rows 카드(모두 짝), lives 틀릴 수 있는 횟수. 그림은 손님 얼굴과 아이템 아이콘.
   {id:'cards',name:'카드 짝 맞추기',levels:{
@@ -5316,7 +5371,6 @@ function dealMemoryCards(level,faces){
 /* DEV_ONLY_START */
 // 댄스 연습
 // 시범과 입력은 같은 순서표를 사용한다. 한 판 동안 경과 시간은 놀이 화면에서만 넘겨준다.
-const DANCE_ROUNDS=5;
 function danceSequence(count,rand=Math.random){
   const steps=[];
   for(let i=0;i<count;i++){
@@ -7960,7 +8014,7 @@ const WORLD={"phases":{"dawn":{"bg":"img/sky/dawn/bg.webp?h=bd87ecd8","top":"#10
 // ===== ASSET HASH START =====
 // tools/prep-assets.py 가 만든 값. 손으로 고치지 말고 도구를 다시 돌린다.
 const ASSET_HASH={"img/items/bat-wing.webp":"ee4920fd","img/items/bone.webp":"229e396b","img/items/borders/border-hero.webp":"3420e809","img/items/borders/border-high.webp":"4a7086e0","img/items/borders/border-legend.webp":"a8837052","img/items/borders/border-legendary.webp":"ea04d188","img/items/borders/border-rare.webp":"b83136f1","img/items/borders/border-uncommon.webp":"2fc9b550","img/items/borders/border-unique.webp":"4ed4fb85","img/items/broken-arrow.webp":"c4513f2e","img/items/gravel.webp":"be6cafaa","img/items/leaf.webp":"2dc55012","img/items/leather.webp":"83e3d5c2","img/items/pebble.webp":"bb421cfb","img/items/rope.webp":"d5efab0c","img/items/slime-jelly.webp":"b143caac","img/items/spider-silk.webp":"05276df5","img/items/twig.webp":"90b243ce","img/items/wild-mushroom.webp":"adb7aefd","img/items/wolf-tooth.webp":"ab453918","img/items/worn-glove.webp":"1db7593b","img/guestbook/catalog/anonymous-guest.webp":"5697e2fe","img/guestbook/catalog/bag.webp":"5ce37547","img/guestbook/catalog/chest.webp":"82af622d","img/guestbook/catalog/mushroom-soup.webp":"9d455d96","img/guestbook/catalog/oakleaf-potion.webp":"5baa3213","img/guestbook/catalog/wooden-cookbook.webp":"bd7a9b3b","img/tutorial/bag-items.webp":"c3bcd972","img/tutorial/bathing.webp":"cdc91759","img/tutorial/guest-cards.webp":"0db8839f","img/tutorial/item-sale.webp":"d454b4b7","img/tutorial/merchant-level.webp":"1d96952d","img/tutorial/merchant-loot.webp":"37206ff0","img/tutorial/merchant-shelf.webp":"fdba49d0","img/tutorial/merchant-visit.webp":"119f0df1","img/tutorial/return-gift.webp":"7e9337f1","img/tutorial/spring-hours.webp":"d473d2b6","img/tutorial/walking.webp":"78d61a86","img/restaurant/order-tickets/bone-soup.webp":"a6143b28","img/restaurant/order-tickets/chill.webp":"48a30df4","img/restaurant/order-tickets/coin.webp":"ba502254","img/restaurant/order-tickets/cookbook.webp":"cf108762","img/restaurant/order-tickets/crate.webp":"3e7a6121","img/restaurant/order-tickets/flip.webp":"afcb85ec","img/restaurant/order-tickets/frame.webp":"18f30c34","img/restaurant/order-tickets/fried-bat-wings.webp":"e3facc88","img/restaurant/order-tickets/header.webp":"9d32e7ee","img/restaurant/order-tickets/lock.webp":"1ac7faff","img/restaurant/order-tickets/mushroom-pudding.webp":"8dca65e5","img/restaurant/order-tickets/panel-wood.webp":"67f85474","img/restaurant/order-tickets/restaurant-lv1.webp":"def92d42","img/restaurant/order-tickets/restaurant-lv2-preview.webp":"98a3a91c","img/restaurant/order-tickets/shelf-frame.webp":"815c8ce7","img/restaurant/order-tickets/shelf-plate.webp":"b5f3e466","img/restaurant/order-tickets/shelf-wood.webp":"819897cb","img/restaurant/order-tickets/slime-pudding.webp":"bc7a50eb","img/restaurant/order-tickets/stir.webp":"98c30fe7","img/restaurant/order-tickets/upgrade.webp":"297a80b2","audio/inn-theme-2.mp3":"de4b79db","audio/inn-theme-3.mp3":"cd58d405","audio/inn-theme-4.mp3":"67d60e5f","audio/inn-theme-5.mp3":"94db9525","audio/inn-theme.mp3":"4001084b"};
-const BUILD='0b296c9cbf7a';
+const BUILD='a94db53e90b3';
 // ===== ASSET HASH END =====
 // Every picture and font address carries a fingerprint of the file, so a changed file is fetched
 // at once and an unchanged one stays cached. Addresses written in this file are stamped by the tool;
@@ -12046,6 +12100,9 @@ function openAdventure(){
 }
 function showAdventureSelect(){
   const body=advBody();if(!body)return;
+/* DEV_ONLY_START */
+  $('#adventure-title').textContent='모험';
+/* DEV_ONLY_END */
   body.innerHTML=advSelect();
   if(typeof loadPhaser==='function')loadPhaser().catch(()=>{});// 미니게임 엔진을 미리 받아 둔다
   $('#layer [data-adventure]').removeAttribute('data-adventure-playing');
@@ -12120,7 +12177,7 @@ function cancelAdventureStart(run,failed=false){
   closeAdvPopup();
   refundInterruptedAdventure(state);save(lastTick);updateDyn();
   showAdventureSelect();
-  if(failed)toast(run.gameId==='sweep'?'숲길 청소를 불러오지 못했어요. 체력은 돌려드렸어요.':'카드 놀이를 불러오지 못했어요. 체력은 돌려드렸어요.');
+  if(failed)toast(MINIGAMES.find(g=>g.id===run.gameId).name+' 미니게임을 불러오지 못했어요. 체력은 돌려드렸어요.');
 }
 // 성공·실패 모두 놀이 화면 위 작은 창으로 알린다. ‘다시하기’는 같은 등급으로 바로 다시 시작하고(체력을 다시 쓴다), ‘떠나기’는 등급 선택으로 돌아간다.
 function finishAdventure(success,run=advRun,delay=0){
@@ -12521,10 +12578,10 @@ function loadPhaser(){
   }));
 }
 // 엔진과 장면 그림을 합쳐 15초만 기다린다. 첫 설명을 읽는 시간에는 제한이 없다.
-async function loadAdventureStage(run,build,start){
+async function loadAdventureStage(run,build,start,needsEngine=true){
   run.loadTimer=setTimeout(()=>cancelAdventureStart(run,true),ADVENTURE_LOAD_MS);
   try{
-    await loadPhaser();
+    if(needsEngine)await loadPhaser();
     if(run!==advRun||run.closed)return;
     await build();
     if(run===advRun&&!run.closed)start();
@@ -12729,6 +12786,375 @@ function playCards(run){
   return {stop(){stopped=true;clearTimeout(run.loadTimer);cancelAnimationFrame(raf);ro?.disconnect();stage?.destroy();},
     pause(){paused=true;field.classList.add('paused');},resume(){paused=false;field.classList.remove('paused');}};
 }
+/* DEV_ONLY_START */
+// 한 판에서 쓸 조교와 여관 주인의 다섯 자세만 만든다. 128×128 원화 격자 그대로 합성한다.
+async function danceFigures(outfit){
+  const coach=[5,2,0,0],player=['top','bottom','accessory','hand'].map(slot=>COSTUME_BY_ID.get(outfit[slot])?.number||0);
+  const sources={};
+  function canvas(w){
+    const c=document.createElement('canvas');c.width=c.height=w;return c;
+  }
+  function ctx(c){const g=c.getContext('2d');g.imageSmoothingEnabled=false;return g;}
+  await Promise.all([...new Set([0,...coach,...player])].map(async id=>{
+    const item=COSTUMES.find(c=>c.number===id);
+    const source=await keeperSource(id?(item.overlay||item.standing).front:KEEPER_STANDING.front.src);
+    if(!source)throw Error('댄스 연습 그림을 불러올 수 없어요.');
+    const g=ctx(canvas(128));g.drawImage(source,0,0);
+    sources[id]=new Uint32Array(g.getImageData(0,0,128,128).data.buffer);
+  }));
+  const rgba=(r,g,b)=>(r|g<<8|b<<16|255<<24)>>>0;
+  const charcoal=[rgba(32,30,36),rgba(45,43,50),rgba(69,66,73),rgba(93,88,97)];
+  const peach=[rgba(47,24,21),rgba(228,139,101),rgba(248,181,141),rgba(255,208,166)];
+  const skin=paint=>paint?peach:charcoal;
+  // 정면 원화의 소매 안쪽 경계(왼쪽·오른쪽), 어깨와 소맷단 높이, 소매 반폭.
+  const seams={
+    1:[54,74,81,94,4.3],5:[53,75,81,96,3.8],6:[53,75,82,98,5.8],
+    7:[53,75,81,98,4.6],8:[53,75,86,98,5.2],9:[53,75,81,98,5.9]
+  };
+  // 왼팔을 기준으로 한 어깨·팔꿈치·손목. 동작마다 손 모양과 손목에서 뻗는 방향도 바꾼다.
+  const gestures=[
+    null,
+    {elbow:[23,72],wrist:[31,16],hand:'roof',head:[4,5],knee:true},
+    {elbow:[21,89],wrist:[76,86],hand:'flat',head:[-11,0],lean:9},
+    {elbow:[9,59],wrist:[37,50],hand:'point',head:[0,1],both:true},
+    {elbow:[23,69],wrist:[21,29],hand:'up',head:[0,0],both:true}
+  ];
+  const I=(x,y)=>128*y+x;
+  const pick=(arr,p)=>Math.min(arr.length-1,Math.max(0,Math.round(p*(arr.length-1))));
+  const sleeveBins={};
+  function sleeveRows(top,side){
+    const key=top+'_'+side;
+    if(sleeveBins[key])return sleeveBins[key];
+    const [a,b,y1,y2]=seams[top],rows=[];
+    for(let y=y1;y<=y2;y++){
+      const from=side<0?36:b, to=side<0?a:91;
+      const row=[];
+      for(let x=from;x<to;x++){const c=sources[top][I(x,y)];if(c)row.push(c)}
+      if(row.length>=3)rows.push(row);
+    }
+    return sleeveBins[key]=rows;
+  }
+  // 팔의 길이와 중심선까지의 거리에 해당하는 소매 원단을 좌우 각각 원화에서 가져온다.
+  function armLayer(dst,side,pose,top,paint){
+    const mirror=([x,y])=>[side<0?x:127-x,y];
+    const S=mirror([53-(pose.lean||0),86]),E=mirror(pose.elbow),H=mirror(pose.wrist);
+    const cols=skin(paint),material=seams[top]&&sleeveRows(top,side);
+    const length=(a,b)=>Math.hypot(b[0]-a[0],b[1]-a[1]);
+    const u=length(S,E),v=length(E,H),full=u+v;
+    const clothEnd=top===1?u*.62:top===5?u+v*.1:u+v*.43;
+    const clothStart=top===8||top===7&&side>0?2:-2.6;
+    const ink=cols[0];
+    const widthAt=t=>Math.min(1,Math.max(0,t/clothEnd));
+    const closest=(x,y,p,q,off,len)=>{
+      const dx=(q[0]-p[0])/len,dy=(q[1]-p[1])/len;
+      const t=(x-p[0])*dx+(y-p[1])*dy;
+      const a=Math.min(len,Math.max(0,t));
+      const U=x-p[0]-a*dx,V=y-p[1]-a*dy;
+      return [Math.hypot(U,V),off+a,side*(V*dx-U*dy),off+t];
+    };
+    const x0=Math.min(S[0],E[0],H[0])-8,x1=Math.max(S[0],E[0],H[0])+8;
+    for(let y=H[1]-9;y<102;y++)for(let x=x0;x<=x1;x++){
+      const aa=closest(x,y,S,E,0,u),bb=closest(x,y,E,H,u,v);
+      const [d,t,n,raw]=(aa[0]<bb[0]?aa:bb);
+      const s=widthAt(t),height=material?seams[top][4]:0;
+      const radius=height*(top===6?(.86+.24*Math.sin(s*3.14)-.14*s):top===9?(.92+.15*Math.sin(s*3.14)):(.95+.06*s));
+      const isCloth=material&&raw>=clothStart-1&&raw<=clothEnd+.65&&d<=radius+.95;
+      const baseWidth=t<full-4?4.35-.56*t/full:4.6;
+      if(d<=baseWidth)dst[I(x,y)]=d>=baseWidth-1.35?ink:n>1.2?cols[1]:n< -1.85?cols[3]:cols[2];
+      if(isCloth){
+        const f=(raw-clothStart)/(clothEnd-clothStart);
+        const row=material[pick(material,f)];
+        const w=(side<0?1:-1)*n/radius;
+        let c=row[pick(row,.5+.46*w)];
+        if(d>radius||raw>=clothEnd+.15||(raw<clothStart&&d>3.6))c=ink;
+        dst[I(x,y)]=c;
+      }
+    }
+  }
+  function bodyPart(x,y,side,top){
+    if(y<80||y>103)return true;
+    if(seams[top]){
+      const [a,b,,cuff]=seams[top];
+      if(y>cuff) return true;
+      return side<0?x>=a:x<b;
+    }
+    const left=y<=82?53:y<89?52:y<96?52:51;
+    return side<0?x>=left:x<=127-left;
+  }
+  // 작은 손바닥, 손끝과 엄지를 원화와 같은 명암으로 찍는다.
+  function palm(dst,pose,side,paint){
+    const [hx,hy]=pose.wrist,colors=skin(paint);
+    const finger=(x1,y1,x2,y2,r)=>{
+      for(let y=Math.min(y1,y2)-r;y<=Math.max(y1,y2)+r;y++){
+        for(let x=Math.min(x1,x2)-r;x<=Math.max(x1,x2)+r;x++){
+          const dx=x2-x1,dy=y2-y1,t=Math.max(0,Math.min(1,((x-x1)*dx+(y-y1)*dy)/(dx*dx+dy*dy)));
+          const dist=Math.hypot(x-x1-t*dx,y-y1-t*dy);
+          if(dist<=r)dst[I(side<0?hx+x:127-hx-x,hy+y)]=colors[dist>r-1.2?0:y<y1?3:2];
+        }
+      }
+    };
+    if(pose.hand==='point'){
+      finger(1,0,10,1,2);finger(1,1,1,13,2);finger(-2,0,2,1,4);
+    }else if(pose.hand==='roof'){
+      finger(0,-1,6,-5,3);finger(5,-6,24,-6,3);
+    }else if(pose.hand==='flat'){
+      finger(0,0,17,-3,3);
+    }else{
+      finger(0,1,-1,-6,4);finger(1,0,5,-3,2);
+    }
+  }
+  function rig(look,p,teacher=false){
+    const [top,bottom,paint,hand]=look,pose=gestures[p];
+    const dst=new Uint32Array(128*128),body=sources[paint];
+    const layers=bottom===3?[top]:[bottom,top];
+    // 1·2번은 옆을 보며 빈손을 들고 책은 반대 손으로 받친다. 3·4번은 양쪽 손목을 함께 움직인다.
+    if(pose?.both)for(const side of [-1,1])armLayer(dst,side,pose,top,paint);
+    const [headX,headY]=pose?.head||[0,0];
+    for(let y=0;y<120;y++)for(let x=0;x<128;x++){
+      const j=I(x,y),side=x<64?-1:1,arm=pose&&(side<0||pose.both);
+      const shift=pose?.lean?-Math.round(Math.min(1,Math.max(0,(105-y)/19))*pose.lean):0;
+      const knee=pose?.knee&&side<0&&y>=105?Math.min(5,Math.floor((y-103)/2)):0;
+      const at=I(x+shift-knee,y-Math.floor(knee*.8));
+      if(body[j]&&(!arm||bodyPart(x,y,side,0))){
+        const edge=arm&&y>=91&&y<=103&&!bodyPart(x+side,y,side,0);
+        dst[y<80?I(x+headX,y+headY):at]=edge?skin(paint)[0]:body[j];
+      }
+      for(const id of layers){
+        if(!id||!sources[id][j]||id===top&&arm&&!bodyPart(x,y,side,top))continue;
+        dst[at]=sources[id][j];
+      }
+    }
+    // 긴 치마의 앞자락이 무릎을 덮고, 다리를 들면 그쪽 옷단도 살짝 따라 올라간다.
+    if(bottom===3)for(let y=94;y<116;y++)for(let x=45;x<83;x++){
+      const color=sources[bottom][I(x,y)];
+      const lift=pose?.knee&&x<64&&y>=105?Math.min(4,Math.floor((y-103)/3)):0;
+      const shift=pose?.lean?-Math.round(Math.max(0,(105-y)/19)*pose.lean):0;
+      if(color)dst[I(x+shift,y-lift)]=color;
+    }
+    if(pose&&!pose.both)armLayer(dst,-1,pose,top,paint);
+    if(hand){
+      const [hx,hy]=pose?.both?pose.wrist:[47,99],book=sources[hand];
+      for(let y=85;y<=116;y++)for(let x=28;x<=49;x++)if(book[I(x,y)]){
+        const bx=pose&&!pose.both?127-x:x+hx-47;
+        dst[I(bx,y+hy-99+(p===3?9:0))]=book[I(x,y)];
+      }
+    }
+    if(pose){
+      palm(dst,pose,-1,paint);
+      if(pose.both)palm(dst,pose,1,paint);
+    }
+    const out=canvas(128),g=ctx(out);
+    g.putImageData(new ImageData(new Uint8ClampedArray(dst.buffer),128,128),0,0);
+    if(teacher){g.translate(headX,headY);band(g);}
+    return out;
+  }
+  function band(g){
+    function box(x,y,w,h,col){g.fillStyle=col;g.fillRect(x,y,w,h)}
+    const dark='#491c2a',red='#b82c36',gold='#ffbf55';
+    for(let i=0;i<18;i++){
+      const x=33-i,y=30-Math.round(3*Math.sin(i*.24))-Math.floor(i/6);
+      if(i<16){box(x,y,1,7,dark);box(x,y+1,1,4,red);box(x,y+1,1,1,'#fd6a3d')}
+      const yy=31+Math.floor(i*.75);
+      box(31-i,yy,1,7,dark);box(31-i,yy+1,1,4,red);box(31-i,yy+2,1,1,'#ef5243');
+    }
+    for(let x=29;x<99;x++){
+      const n=Math.abs(63-x),y=29+Math.round((1-(n/35)**2)*4);
+      box(x,y,1,10,dark);box(x,y+1,1,7,red);box(x,y+1,1,1,'#ff7846');box(x,y+6,1,1,'#e34532');
+    }
+    for(let i=-6;i<=6;i++){
+      const a=6-Math.abs(i);
+      box(64-a,37+i,1+a*2,1,dark);
+      if(a>0)box(65-a,37+i,2*a-1,1,gold);
+      if(a>2)box(67-a,37+i,2*a-5,1,'#fff5c5');
+    }
+  }
+  return [coach,player].map((look,i)=>gestures.map((_,p)=>rig(look,p,i===0)));
+}
+// 무대 배경은 가로 세로 비율이 바뀔 때만 다시 찍는다.
+function drawDanceStage(scene){
+  const h=192,w=Math.round(scene.clientWidth/scene.clientHeight*h);
+  if(!Number.isFinite(w)||w<=0||scene.width===w&&scene.height===h)return;
+  scene.width=w;scene.height=h;
+  const g=scene.getContext('2d'),px=Math.round;
+  let seed=4823;
+  const rnd=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;};
+  function r(x,y,b,d,c){g.fillStyle=c;g.fillRect(px(x),px(y),b,d);}
+  function glow(x,y,radius,tone){
+    const grad=g.createRadialGradient(x,y,0,x,y,radius);
+    grad.addColorStop(0,tone);grad.addColorStop(1,'#ffcb5600');
+    g.fillStyle=grad;g.fillRect(x-radius,y-radius,2*radius,2*radius);
+  }
+  const dark='#2b192e';
+  const sky=g.createLinearGradient(0,0,0,143);
+  sky.addColorStop(0,'#151630');sky.addColorStop(.6,'#39436d');sky.addColorStop(1,'#9c6176');
+  r(0,0,w,145,sky);
+  for(let i=0;i<w/4;i++){
+    const x=px(rnd()*w),y=px(15+rnd()*107);
+    if(i%9===0){
+      r(x-2,y,5,1,'#ffc188');r(x,y-3,1,7,'#ffc188');glow(x,y,7,'#fda53694');
+    }
+    r(x,y,1,1,'#ffefb7');
+  }
+  for(let x=0;x<w;x++){
+    const t=x/w,roof=128-px(12*Math.sin(t*17)**2+7*Math.cos(t*34)**2);
+    r(x,roof,1,145-roof,'#392943');
+    const y=px(12+22*Math.abs(Math.sin(t*Math.PI*3)));
+    r(x,y,1,2,dark);r(x,y,1,1,'#9a6247');
+    if(x%14===0){
+      r(x-1,y,3,3,dark);glow(x,y+4,10,'#ffc02ebc');r(x-1,y+2,3,4,'#ffb632');r(x,y+2,1,3,'#fffbd0');
+    }
+  }
+  for(let x=0;x<w;x+=17){
+    r(x,130,5,16,dark);r(x+1,130,2,16,'#854538');r(x+1,133,1,13,'#b9673d');
+  }
+  r(0,126,w,7,dark);r(0,127,w,4,'#754036');r(0,127,w,1,'#da9852');
+  // 두꺼운 벨벳 주름, 금실 술과 양옆으로 걷은 막.
+  const velvet=['#39162c','#54182e','#731b34','#962438','#b43643','#d74e4b'];
+  for(let x=0;x<w;x++){
+    const t=x/w,d=px(11+Math.abs(Math.sin(t*Math.PI*3))*14);
+    r(x,0,1,d,velvet[px(2+2*Math.sin(x*.28))]);
+    r(x,d-3,1,5,dark);r(x,d-3,1,3,'#ae5830');r(x,d-2,1,1,'#ffd56a');
+  }
+  for(let y=0;y<153;y++){
+    const a=px(13+43*((y-103)/110)**2);
+    for(let x=0;x<a;x++){
+      const t=x/a,c=t>.94?dark:velvet[px(2.5+2.5*Math.cos(21*t-y*.03))];
+      for(const l of [x,w-1-x])r(l,y,1,1,y>=98&&y<=106?['#491c28','#c67735','#ffda71','#b76033'][(y-98)%4]:c);
+    }
+  }
+  r(0,145,w,47,dark);
+  let y=146;
+  for(const height of [5,7,9,11,14]){
+    const width=45+height*4;
+    let x=-px(rnd()*width);
+    while(x<w){
+      const b=width+px(rnd()*22);
+      r(x+1,y,b-1,height-1,['#854631','#965333','#965834','#a6603a','#915033'][Math.floor(rnd()*5)]);
+      r(x+1,y,b-1,1,'#d3884a');r(x+2,y+height-2,b-2,1,'#633735');
+      for(let n=0;n<10;n++)r(x+2+Math.floor(rnd()*(b-23)),y+1+Math.floor(rnd()*(height-3)),px(rnd()*17)+3,1,n%2?'#f0a45232':'#3e202a3c');
+      r(x+3,y+2,1,1,'#40282b');r(x+b-3,y+2,1,1,'#40282b');
+      x+=b;
+    }
+    y+=height;
+  }
+}
+// 작은 아이콘에서도 팔과 다리의 방향이 또렷하도록 단순화한 네 가지 자세.
+function danceIcon(canvas,i){
+  const poses=[
+    [[27,15],[26,23],[27,30],[[17,32,21,37],[28,37]],[[10,20,11,5,24,4],[33,26,33,30]]],
+    [[19,10],[21,19],[26,28],[[23,37],[31,37]],[[8,22,37,20,41,18],[31,25]]],
+    [[24,11],[24,21],[24,28],[[21,37],[27,37]],[[5,13,15,11,15,17],[43,13,33,11,33,17]]],
+    [[24,12],[24,21],[24,28],[[18,37],[30,37]],[[12,14,9,4],[36,14,39,4]]]
+  ];
+  const [head,neck,hips,legs,arms]=poses[i],g=canvas.getContext('2d');
+  g.lineJoin=g.lineCap='round';
+  function line(a,b,width){
+    g.lineWidth=width;g.beginPath();g.moveTo(...a);
+    for(let j=0;j<b.length;j+=2)g.lineTo(b[j],b[j+1]);
+    g.stroke();
+  }
+  for(const [color,edge] of [['#211222',3],['#ffe7a2',0]]){
+    g.strokeStyle=g.fillStyle=color;
+    line(neck,hips,9+edge);
+    for(const leg of legs)line(hips,leg,4.5+edge);
+    for(const arm of arms)line(neck,arm,3.5+edge);
+    g.beginPath();g.arc(...head,6.5+edge/2,0,Math.PI*2);g.fill();
+  }
+}
+function playDance(run){
+  const game=MINIGAMES.find(g=>g.id==='dance'),body=advBody();
+  const d=dancePractice(game.levels[run.grade],game.lives-1);
+  const poses=['머리 위 지붕','가슴 앞 손 펴기','볼 옆에서 아래 가리키기','양팔 만세'];
+  const side=(type,name)=>'<div class="dance-side '+type+'"><i class="dance-lamp"></i><i class="dance-shadow"></i>'
+    +'<canvas width="128" height="128" class="dance-figure" role="img" aria-label="'+name+'"></canvas></div>';
+  body.innerHTML='<div class="adv-play dance-play"><div class="adv-head"><div class="adv-hud"><span class="adv-round"></span>'
+    +'<span class="adv-left" role="status"></span><span class="adv-lives"><span>기회</span>'+'<i></i>'.repeat(game.lives)+'</span>'+ADV_PLAY_BUTTONS+'</div>'
+    +'<div class="dance-time"><img src="'+asset('img/adventure/clock.webp?h=9450bc91')+'" alt=""><span></span><div class="adv-timer" aria-hidden="true"><i></i></div></div></div>'
+    +'<div class="adv-field dance-field"><div class="dance-stage"><canvas class="dance-set" aria-hidden="true"></canvas>'+side('coach','조교')+side('player','여관 주인')+'</div>'
+    +'<div class="dance-keys">'+poses.map((name,i)=>'<button type="button" disabled data-act="dance-pose" data-i="'+(i+1)+'" aria-label="'+name+'"><canvas width="48" height="40"></canvas></button>').join('')+'</div></div></div>';
+  const q=sel=>body.querySelector(sel),field=q('.dance-field'),timer=q('.adv-timer'),bar=q('.adv-timer i'),time=q('.dance-time span');
+  const keys=[...field.querySelectorAll('.dance-keys button')],figures=[...field.querySelectorAll('.dance-figure')];
+  const hearts=[...body.querySelectorAll('.adv-lives i')],scene=q('.dance-set');
+  const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+  const ro=new ResizeObserver(()=>drawDanceStage(scene));
+  ro.observe(scene);drawDanceStage(scene);
+  keys.forEach((key,i)=>danceIcon(key.firstElementChild,i));
+  let frames,paused=false,stopped=false,raf=0,last=0,drawn='',flash=0;
+  function enabled(){
+    return !stopped&&!run.closed&&!paused&&!document.hidden&&!rotateHeld&&d.phase==='play';
+  }
+  function syncKeys(){keys.forEach(key=>key.disabled=!enabled());}
+  function clock(){
+    const ms=d.error==='time'?0:d.phase==='play'?Math.max(0,d.limit-d.elapsed):d.limit;
+    const rest=ms/d.limit,label=Math.ceil(ms/1000)+'초';
+    if(time.textContent!==label)time.textContent=label;
+    bar.style.setProperty('--t',rest.toFixed(3));
+    timer.classList.toggle('warn',rest<=.4&&rest>.2);timer.classList.toggle('danger',rest<=.2);
+  }
+  function render(){
+    if(d.phase==='play')clock();
+    const signature=[d.round,d.phase,d.step,d.pose,!!frames].join('/');
+    if(signature===drawn)return;
+    drawn=signature;
+    if(d.phase!=='play')clock();
+    field.dataset.phase=d.phase;
+    const demo=d.phase==='demo'||d.phase==='ready',lives=d.phase==='lost'?0:d.retries+1;
+    const count=' '+(d.step+(d.phase==='demo'?1:0))+'/'+d.sequence.length;
+    q('.adv-round').textContent='Round '+(d.round+1);
+    q('.adv-left').textContent=({ready:'시범 준비',demo:'기억해요'+count,play:'따라 해요'+count,
+      retry:d.error==='time'?'시간 초과!':'다시 해 봐요!',clear:'성공!',won:'연습 완료!',lost:d.error==='time'?'시간 초과!':'기회 소진'})[d.phase];
+    hearts.forEach((h,i)=>h.classList.toggle('on',i<lives));
+    q('.adv-lives').setAttribute('aria-label','남은 기회 '+lives+'개');
+    syncKeys();
+    if(!frames)return;
+    figures.forEach((el,i)=>{
+      const lit=i===0?demo:!demo,pose=lit?d.pose:0;
+      el.parentElement.classList.toggle('lit',lit);
+      el.dataset.pose=pose;
+      el.setAttribute('aria-label',(i===0?'조교':'여관 주인')+' · '+(poses[pose-1]||'기본 자세'));
+      const g=el.getContext('2d');g.clearRect(0,0,128,128);g.drawImage(frames[i][pose],0,0);
+      if(pose&&!calm)el.animate([{transform:'translateY(4%)'},{transform:'translateY(-3%)',offset:.4},{transform:'none'}],{duration:190,easing:'ease-out'});
+    });
+    if(d.phase==='won'||d.phase==='lost')finishAdventure(d.phase==='won',run,600);
+  }
+  function advance(now){
+    const dt=last?Math.max(0,Math.min(100,now-last)):0;
+    last=Math.max(last,now);
+    d.advance(dt);
+  }
+  function frame(now){
+    if(stopped||run.closed)return;
+    if(!paused&&!document.hidden&&!rotateHeld){
+      run.started=true;
+      advance(now);render();
+    }
+    if(!run.closed)raf=requestAnimationFrame(frame);
+  }
+  function visibility(){last=0;syncKeys();}
+  document.addEventListener('visibilitychange',visibility);
+  render();
+  loadAdventureStage(run,async()=>{
+    frames=await danceFigures(wardrobeOpen(state)?state.costume.equipped:{});
+  },()=>{render();raf=requestAnimationFrame(frame);},false);
+  return {
+    press(pose){
+      if(!enabled())return;
+      advance(performance.now());
+      if(!d.press(pose)){render();return;}
+      const key=keys[pose-1];
+      clearTimeout(flash);keys.forEach(k=>k.classList.toggle('flash',k===key));
+      flash=setTimeout(()=>key.classList.remove('flash'),160);
+      render();
+    },
+    pause(){paused=true;syncKeys();},
+    resume(){paused=false;last=0;syncKeys();},
+    stop(){
+      stopped=true;clearTimeout(run.loadTimer);clearTimeout(flash);cancelAnimationFrame(raf);ro.disconnect();
+      document.removeEventListener('visibilitychange',visibility);syncKeys();
+    }
+  };
+}
+/* DEV_ONLY_END */
 function startAdventureGame(){
   if(!ownsSession||advRun||advGame||!advBody())return;
   tick();
@@ -12736,6 +13162,9 @@ function startAdventureGame(){
   if(!run){showAdventureSelect();return;}
   save(lastTick);updateDyn();
   advRun=run;
+/* DEV_ONLY_START */
+  $('#adventure-title').textContent=run.gameId==='dance'?'댄스 연습':'모험';
+/* DEV_ONLY_END */
   $('#layer [data-adventure]').setAttribute('data-adventure-playing','');
   $('#layer .inn-close').hidden=true;
   // 놀이 화면을 먼저 연다. 처음 하는 미니게임이면 멈춘 놀이 화면 위에 설명서를 띄우고, ‘시작하기’를 눌러야 시간이 흐른다(체력은 이미 썼다).
@@ -12747,10 +13176,22 @@ function beginAdventureGame(){
   if(!run||advGame)return;
   if(run.gameId==='sweep')advGame=playSweep(run);
   else if(run.gameId==='cards')advGame=playCards(run);
+/* DEV_ONLY_START */
+  else if(run.gameId==='dance')advGame=playDance(run);
+/* DEV_ONLY_END */
 }
 // 미니게임 첫 플레이 설명서. 장마다 실제 플레이 캡처(art/minigames/sweep/guide/)와 짧은 글.
 // marks: 사진 위 표시 [모양(ring·box), 왼쪽%, 위%, 너비%, 높이%, 빨강 여부]
 const MINIGAME_GUIDES={
+/* DEV_ONLY_START */
+  dance:{name:'댄스 연습',pages:[
+    {img:'img/minigames/dance/guide-1.webp?h=7022c43d',text:'왼쪽 <b>조교</b>가 보여 주는 동작을<br>끝까지 보고 순서를 기억해요.'},
+    {img:'img/minigames/dance/guide-2.webp?h=d5e7e56e',text:'오른쪽에 불이 켜지면 <b>시간 안에</b><br>아래 그림을 <b>같은 순서</b>로 눌러요.',
+      marks:[['box',2,80,96,19]]},
+    {img:'img/minigames/dance/guide-3.webp?h=4339416c',text:'틀리거나 시간이 다 되면 <b class="no">기회</b>가 하나 줄어요.<br>기회가 남으면 같은 시범을 다시 보여 줘요.<br><b>5라운드</b>를 끝내면 성공이에요!',
+      marks:[['box',70,1,16,9,1]]}
+  ]},
+/* DEV_ONLY_END */
   sweep:{name:'숲길 청소',pages:[
     {img:'img/minigames/sweep/guide-1.webp?h=401dab63',text:'캐릭터가 <b>멈추면</b> 바닥의 물건을 눌러서 치워 주세요.',
       icons:[['img/minigames/sweep/trash.webp?h=cb938090','쓰레기'],['img/minigames/sweep/dust.webp?h=d5f851f1','흙먼지'],['img/minigames/sweep/rock.webp?h=04a34471','돌'],['img/minigames/sweep/leaf.webp?h=1566f1df','잎사귀']]},
@@ -13762,6 +14203,9 @@ document.addEventListener('click',function(e){
    case 'ticket-confirm':confirmTicketPurchase(b,i);break;
    case 'adv-go':departAdventure();break;
    case 'adv-play':startAdventureGame();break;
+/* DEV_ONLY_START */
+   case 'dance-pose':advGame?.press?.(i);break;
+/* DEV_ONLY_END */
    case 'adv-back':closeAdvPopup();$('#layer .adv-go')?.focus({preventScroll:true});break;
    case 'adv-retry':startAdventureGame();break;
    case 'adv-leave':showAdventureSelect();break;

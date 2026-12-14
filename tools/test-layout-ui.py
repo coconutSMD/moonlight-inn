@@ -2256,7 +2256,7 @@ def check_market_targets(page):
 
 def check_adventure_frame(browser, url):
     """Keep the modal opaque before, during and after painting the minigame on a tablet."""
-    for game in ("cards", "sweep"):
+    for game in ("cards", "sweep", "dance"):
         ctx = browser.new_context(viewport={"width": 1280, "height": 960}, device_scale_factor=2,
                                   is_mobile=True, has_touch=True, locale="ko-KR", service_workers="block")
         ctx.route("https://**/*", lambda route: route.abort())
@@ -2335,13 +2335,36 @@ def check_adventure_frame(browser, url):
             const random=Math.random;
             Math.random=()=>roll;
             try {document.querySelector('[data-act=adv-play]').click()} finally {Math.random=random}
-        }""", 0.8 if game == "cards" else 0.2)
+        }""", {"cards": 0.8, "sweep": 0.2, "dance": 0.5}[game])
         expect(page.locator(".adv-guide")).to_have_attribute("data-guide", game)
         assert colors()[:2] == ready[:2]
         for _ in range(2):
             page.locator(".adv-guide-page.on .adv-start").tap()
         tap("adv-guide-done")
-        expect(page.locator(".adv-field canvas")).to_be_visible(timeout=15000)
+        expect(page.locator(".adv-field canvas").first).to_be_visible(timeout=15000)
+        if game == "dance":
+            keys = page.locator(".dance-keys button")
+            boxes = [button.bounding_box() for button in keys.all()]
+            assert len(boxes) == 4 and min(box["height"] for box in boxes) >= 44
+            for dim in ("y", "width", "height"):
+                assert max(box[dim] for box in boxes) - min(box[dim] for box in boxes) < 1
+            expect(page.locator(".coach.lit")).to_be_visible()
+            expect(page.locator(".dance-keys button:disabled")).to_have_count(4)
+            expect(page.locator(".dance-time span")).to_have_text("15초")
+            expect(page.locator(".player.lit")).to_be_visible(timeout=8000)
+            expect(page.locator(".dance-keys button:enabled")).to_have_count(4)
+            # The fixed roll deals pose 3, then pose 2. First check the matching pose, then a mistake.
+            keys.nth(2).tap()
+            expect(page.locator(".player canvas")).to_have_attribute("data-pose", "3")
+            keys.first.tap()
+            expect(page.locator(".adv-lives .on")).to_have_count(2)
+            expect(page.locator(".dance-keys button:disabled")).to_have_count(4)
+            expect(page.locator(".coach.lit")).to_be_visible()
+            expect(page.locator(".player.lit")).to_be_visible(timeout=8000)
+            keys.nth(2).tap()
+            keys.nth(1).tap()
+            expect(page.locator(".adv-round")).to_have_text("Round 2")
+            expect(page.locator(".dance-time span")).to_have_text("14초")
         if game == "cards":
             first = page.locator(".cd-control").first
             expect(first).to_have_attribute("aria-disabled", "false", timeout=15000)
