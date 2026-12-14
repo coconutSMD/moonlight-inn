@@ -13,9 +13,9 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
 <!-- The first screen uses these three fonts; start them with the page instead of after the styles. -->
-<link rel="preload" href="fonts/Paperlogy-4Regular.woff2?h=6a78be76" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="fonts/Paperlogy-5Medium.woff2?h=9b4c064e" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="fonts/heading.woff2?h=00ae15e9" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/Paperlogy-4Regular.woff2?h=78e8b591" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/Paperlogy-5Medium.woff2?h=60768c31" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/heading.woff2?h=c1dc19dc" as="font" type="font/woff2" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Jua&display=swap" rel="stylesheet">
@@ -114,11 +114,11 @@ textarea{
 #world .grass{background-position:0 0}
 #world .grass.gust{animation:gust 2.4s steps(24,jump-none) 1}
 @keyframes gust{from{background-position-y:0}to{background-position-y:var(--gend)}}
-@font-face{font-family:SignHeading;src:url(fonts/heading.woff2?h=00ae15e9) format('woff2');font-display:swap}
-@font-face{font-family:SignCountdown;src:url(fonts/countdown.woff2?h=f51adae4) format('woff2');font-display:swap}
-@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-3Light.woff2?h=6fad2a60) format('woff2');font-weight:300;font-display:swap}
-@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-4Regular.woff2?h=6a78be76) format('woff2');font-weight:400;font-display:swap}
-@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-5Medium.woff2?h=9b4c064e) format('woff2');font-weight:500;font-display:swap}
+@font-face{font-family:SignHeading;src:url(fonts/heading.woff2?h=c1dc19dc) format('woff2');font-display:swap}
+@font-face{font-family:SignCountdown;src:url(fonts/countdown.woff2?h=376d5c1e) format('woff2');font-display:swap}
+@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-3Light.woff2?h=3cfc135a) format('woff2');font-weight:300;font-display:swap}
+@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-4Regular.woff2?h=78e8b591) format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-5Medium.woff2?h=60768c31) format('woff2');font-weight:500;font-display:swap}
 .build-sign{
   position:absolute;left:618px;top:607px;transform:translate(-50%,-100%);width:9.5em;aspect-ratio:264/167;
   background:url(img/build-sign.webp?h=6266943f) center/contain no-repeat;image-rendering:pixelated;pointer-events:none;
@@ -3665,10 +3665,14 @@ const GUESTS=[
   affinityEvents:{2:{title:'우리 여관',cues:[
     {id:'article-arrive',walk:true,from:'edge',to:'beforeEntrance',dir:'left'},
     {id:'article-stop',pose:'arrive',from:'beforeEntrance',to:'entrance',dir:'left',ms:540},
+    {id:'article-hello',at:'entrance',pose:'front',text:'안녕하세요! 잘 지내셨나요?'},
     {id:'article-draft',at:'entrance',pose:'front',text:'주인님, 오늘 쓴 기사 좀 들어 보세요. ‘모험길 입구에 자리 잡은 우리 여관은…’'},
     {id:'article-our-inn',at:'entrance',pose:'front',text:'어라? 또 ‘우리 여관’이라고 썼네요.'},
-    {id:'article-investor',at:'entrance',pose:'front',text:'뭐, 저도 초기 투자자잖아요. 이대로 실어도 되죠?'},
-    {id:'article-smile',at:'entrance',pose:'front',mood:'미소',ms:1100}
+    // 부끄러워서 잠시 시선을 피했다가 다시 주인을 바라본다.
+    {id:'article-shy',at:'entrance',pose:'depart',dir:'left',frames:[0,1,2,3,3,3,3,2,1,0],ms:1000},
+    {id:'article-praise',at:'entrance',pose:'front',text:'여기 여관 진짜 좋은 것 같아요. 제가 매일 홍보하고 있다니까요!'},
+    {id:'article-smile',at:'entrance',pose:'front',mood:'미소',ms:1100},
+    {id:'article-goodbye',at:'entrance',pose:'front',text:'앞으로도 잘 부탁해요!'}
   ]}},
   guide:{intro:'용감한 신입 기자.\n자신감과 열정은 이 숲에서 최강이다.',unlock:'여관을 열고 첫 손님 도도링을 만난다.'},
   stayActivities:[
@@ -7095,8 +7099,10 @@ function restoreVisitAffinity(s){
         if(s.seen[guest.name]>afterVisit&&typeof gift?.id==='string'&&gift.id.trim()&&gift.id!=='gold'&&!(gift.id in Object.prototype)&&GUEST_RARITIES.has(gift.grade))
           entry.returnGift={id:gift.id,name:itemName(gift.id,typeof gift.name==='string'?gift.name:''),grade:gift.grade};
       }
+      // 예전 마지막 대사에서 저장했으면 공통 대사 직후의 연출부터 이어 간다.
+      const cue=guest.id==='dodoring'&&hearts===2&&notice.cue==='article-investor'?'article-shy':notice.cue;
       if(!entry.shown&&s.seen[guest.name]>afterVisit&&!s.guestJournals[guest.id].known.includes('affinity:'+hearts)
-        &&guestAffinityEvent(guest,hearts)?.cues?.some(c=>c.id===notice.cue))entry.cue=notice.cue;
+        &&guestAffinityEvent(guest,hearts)?.cues?.some(c=>c.id===cue))entry.cue=cue;
       s.affinityNotices.push(entry);
     }
   }
@@ -7830,7 +7836,7 @@ const WORLD={"phases":{"dawn":{"bg":"img/sky/dawn/bg.webp?h=bd87ecd8","top":"#10
 // ===== ASSET HASH START =====
 // tools/prep-assets.py 가 만든 값. 손으로 고치지 말고 도구를 다시 돌린다.
 const ASSET_HASH={"img/items/bat-wing.webp":"ee4920fd","img/items/bone.webp":"229e396b","img/items/borders/border-hero.webp":"3420e809","img/items/borders/border-high.webp":"4a7086e0","img/items/borders/border-legend.webp":"a8837052","img/items/borders/border-legendary.webp":"ea04d188","img/items/borders/border-rare.webp":"b83136f1","img/items/borders/border-uncommon.webp":"2fc9b550","img/items/borders/border-unique.webp":"4ed4fb85","img/items/broken-arrow.webp":"c4513f2e","img/items/gravel.webp":"be6cafaa","img/items/leaf.webp":"2dc55012","img/items/leather.webp":"83e3d5c2","img/items/pebble.webp":"bb421cfb","img/items/rope.webp":"d5efab0c","img/items/slime-jelly.webp":"b143caac","img/items/spider-silk.webp":"05276df5","img/items/twig.webp":"90b243ce","img/items/wild-mushroom.webp":"adb7aefd","img/items/wolf-tooth.webp":"ab453918","img/items/worn-glove.webp":"1db7593b","img/guestbook/catalog/anonymous-guest.webp":"5697e2fe","img/guestbook/catalog/bag.webp":"5ce37547","img/guestbook/catalog/chest.webp":"82af622d","img/guestbook/catalog/mushroom-soup.webp":"9d455d96","img/guestbook/catalog/oakleaf-potion.webp":"5baa3213","img/guestbook/catalog/wooden-cookbook.webp":"bd7a9b3b","img/tutorial/bag-items.webp":"c3bcd972","img/tutorial/bathing.webp":"cdc91759","img/tutorial/guest-cards.webp":"0db8839f","img/tutorial/item-sale.webp":"d454b4b7","img/tutorial/merchant-level.webp":"1d96952d","img/tutorial/merchant-loot.webp":"37206ff0","img/tutorial/merchant-shelf.webp":"fdba49d0","img/tutorial/merchant-visit.webp":"119f0df1","img/tutorial/return-gift.webp":"7e9337f1","img/tutorial/spring-hours.webp":"d473d2b6","img/tutorial/walking.webp":"78d61a86","img/restaurant/order-tickets/bone-soup.webp":"a6143b28","img/restaurant/order-tickets/chill.webp":"48a30df4","img/restaurant/order-tickets/coin.webp":"ba502254","img/restaurant/order-tickets/cookbook.webp":"cf108762","img/restaurant/order-tickets/crate.webp":"3e7a6121","img/restaurant/order-tickets/flip.webp":"afcb85ec","img/restaurant/order-tickets/frame.webp":"18f30c34","img/restaurant/order-tickets/fried-bat-wings.webp":"e3facc88","img/restaurant/order-tickets/header.webp":"9d32e7ee","img/restaurant/order-tickets/lock.webp":"1ac7faff","img/restaurant/order-tickets/mushroom-pudding.webp":"8dca65e5","img/restaurant/order-tickets/panel-wood.webp":"67f85474","img/restaurant/order-tickets/restaurant-lv1.webp":"def92d42","img/restaurant/order-tickets/restaurant-lv2-preview.webp":"98a3a91c","img/restaurant/order-tickets/shelf-frame.webp":"815c8ce7","img/restaurant/order-tickets/shelf-plate.webp":"b5f3e466","img/restaurant/order-tickets/shelf-wood.webp":"819897cb","img/restaurant/order-tickets/slime-pudding.webp":"bc7a50eb","img/restaurant/order-tickets/stir.webp":"98c30fe7","img/restaurant/order-tickets/upgrade.webp":"297a80b2","audio/inn-theme-2.mp3":"de4b79db","audio/inn-theme-3.mp3":"cd58d405","audio/inn-theme-4.mp3":"67d60e5f","audio/inn-theme-5.mp3":"94db9525","audio/inn-theme.mp3":"4001084b"};
-const BUILD='46b7ca5b173a';
+const BUILD='ffc655519adc';
 // ===== ASSET HASH END =====
 // Every picture and font address carries a fingerprint of the file, so a changed file is fetched
 // at once and an unchanged one stays cached. Addresses written in this file are stamped by the tool;
@@ -14063,6 +14069,7 @@ function beginOpening(animateCamera=false,affinity=null,evolution=false){
   openingAffinity=affinity;
   openingEvolution=evolution;
   openingGuest=affinity?.guestId||debut||'dodoring';
+  syncEventDock();syncKeeperHud();
   openingSkip.textContent=evolution||affinity||debut?'장면 건너뛰기':'튜토리얼 건너뛰기';
   openingIndex=0;
   const guest=openingGuest===MERCHANT.id?MERCHANT:GUESTS.find(g=>g.id===openingGuest),el=$('#opening');
