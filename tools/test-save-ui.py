@@ -894,8 +894,15 @@ def check_live_return_gift(browser, public, *, capture=None):
     assert page.evaluate("key=>JSON.parse(localStorage.getItem(key)).guestWorld.items.twig", DEV_KEY) == 2
     page.locator('#layer button[data-act="close"]').click()
     advance_until_visible(page, notice)
-    expect(notice).to_contain_text("바미의 모험 선물")
-    expect(notice).to_contain_text("나뭇가지 1개")
+    expect(notice.locator("figcaption")).to_have_text("바미")
+    expect(notice.locator("blockquote")).to_have_text("“챙겨 두게. 제법 쓸 만할 걸세.”")
+    expect(notice).not_to_contain_text("바미의 모험 선물")
+    portrait = notice.locator("figure img")
+    expect(portrait).to_have_attribute("src", re.compile(r"img/guests/bami/front\.webp\?h="))
+    portrait.evaluate("im => im.decode()")
+    assert portrait.bounding_box()["x"] + portrait.bounding_box()["width"] <= notice.locator("blockquote").bounding_box()["x"]
+    expect(notice.locator(".milestone-scene")).to_have_text("나뭇가지 1개")
+    expect(notice.locator(".book-reward-icon img")).to_have_attribute("src", re.compile(r"img/items/twig\.webp\?h="))
     assert page.evaluate("document.documentElement.scrollWidth === innerWidth")
     if capture:
         page.screenshot(path=capture)

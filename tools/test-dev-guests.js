@@ -241,6 +241,8 @@ const danhong = game.GUESTS.find(g => g.id === 'danhong');
 const soongi = game.GUESTS.find(g => g.id === 'soongi');
 const solpangu = game.GUESTS.find(g => g.id === 'solpangu');
 const eunaeng = game.GUESTS.find(g => g.id === 'eunaeng');
+for(const guest of game.GUESTS)assert.ok(guest.giftLine?.trim(),guest.name+' 선물 대사 누락');
+assert.equal(new Set(game.GUESTS.map(g=>g.giftLine)).size,game.GUESTS.length,'손님별 선물 대사 중복');
 // 동료·시설·요리를 모두 합쳐 각 줄은 세 칸까지만 쓴다.
 assert.equal(game.TASTE_SLOTS,3);
 for(const guest of game.GUESTS){

@@ -335,10 +335,17 @@ def check_guest_card_order(browser, url):
             return innerWidth === width && grid.children.length % columns === 0;
         }""", arg=width)
         verify_slots()
-        assert gallery.locator("..").evaluate("""album =>
-            album.scrollHeight <= album.clientHeight + 1
-        """), (width, height)
+    # Cards keep their natural size. On a short tablet the list scrolls, the open book fits.
+    assert gallery.locator("..").evaluate("""album =>
+        getComputedStyle(album).overflowY === 'auto' && album.scrollHeight > album.clientHeight
+    """)
     gallery.locator('[data-id="haeba"]').tap()
+    for section in ("notes", "bonds", "notes"):
+        page.locator(f'.book-sections [data-id="{section}"]').tap()
+        expect(page.locator(".book-intro" if section == "notes" else ".book-facts")).to_be_visible()
+        assert page.locator(".book-content").evaluate("""book =>
+            book.scrollHeight <= book.clientHeight + 1 && book.scrollWidth <= book.clientWidth + 1
+        """), section
     for key in ("ArrowRight", "ArrowLeft", "Escape"):
         page.keyboard.press(key)
         expect(page.locator(".book-folio b")).to_have_text("004")
