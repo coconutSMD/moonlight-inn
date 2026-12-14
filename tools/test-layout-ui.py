@@ -28,7 +28,7 @@ def check_innkeeper_sign(browser, url):
     page = ctx.new_page()
     open_fixture_storage(page, url)
     page.evaluate("""() => localStorage.setItem('moonlight-inn-v1', JSON.stringify({
-        v:1, season:1, inn:1, heroes:{}, parties:[], openingCue:'', dodoringLetter:'staying',
+        v:1, season:1, inn:1, gold:0, heroes:{}, parties:[], openingCue:'', dodoringLetter:'staying',
         discovered:['dodoring'], guestWorld:{guestbookGuide:'read',introduced:['dodoring']}, nextGuest:1e9, lastSeen:Date.now()
     }))""")
     page.goto(url)
@@ -139,7 +139,7 @@ def check_window_pictures(browser, url):
         localStorage.setItem('moonlight-inn-v1:dev:confirmed-release','999.0/999.0');
         localStorage.setItem('moonlight-inn-v1:dev:music-volume','0');
         localStorage.setItem('dev:moonlight-inn-v1',JSON.stringify({
-            v:1,season:1,inn:4,gold:1500,welcomeLevels:[2,3],innkeeper:'솔잎',boardBuilt:true,openingCue:'',
+            v:1,season:1,inn:3,gold:1500,welcomeLevels:[2,3],innkeeper:'솔잎',boardBuilt:true,openingCue:'',
             dodoringLetter:'read',heroes:{},parties:[],nextGuest:1e12,lastSeen:Date.now(),discovered:ids,
             costume:{tickets:1},merchant:{firstVisitAt:Date.now()-60000},
             guestWorld:{items:{twig:2},introduced:ids,merchantGuide:'read',guestbookGuide:'read',itemGuide:'read'}
@@ -173,6 +173,231 @@ def check_window_pictures(browser, url):
     with page.expect_request(atlas):
         page.locator(".village-board").tap()
     expect(page.locator(".board-notices")).to_be_visible()
+    expect(page.locator(".board-requests")).to_be_disabled()
+    expect(page.locator(".board-requests")).to_contain_text("여관 4레벨에 열려요")
+    assert not errors, errors
+    ctx.close()
+
+
+def check_village_requests(browser, url, captures=None):
+    """A day of village requests persists, spends once and expires at KST midnight."""
+    size = {"width": 1280, "height": 800}
+    ctx = browser.new_context(viewport=size, screen=size, has_touch=True, is_mobile=True, locale="ko-KR",
+                              reduced_motion="reduce")
+    page = ctx.new_page()
+    errors = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    page.clock.install()
+    midnight = datetime(2026, 12, 15, tzinfo=timezone(timedelta(hours=9)))
+    page.clock.set_fixed_time(midnight - timedelta(minutes=1))
+    page.goto(url + "dev/version.json")
+    page.evaluate("""() => {
+        const ids=['dodoring','bami','haeba','puru','dor','namuna','jinuk','bosong','yeoul','beoseo','danhong','solpangu'];
+        const common=['twig','pebble','leaf','leather','rope','bone','gravel'];
+        const items=Object.fromEntries([...common,...common.map(k=>k+':희귀'),'wolf-tooth','broken-arrow',
+            'worn-glove','wild-mushroom','slime-jelly','spider-silk','bat-wing'].map(k=>[k,30]));
+        localStorage.setItem('moonlight-inn-v1:dev:confirmed-release','999.0/999.0');
+        localStorage.setItem('dev:moonlight-inn-v1',JSON.stringify({
+            v:1,season:1,innkeeper:'솔잎',inn:4,welcomeLevels:[2,3],boardBuilt:true,hotSpringLevel:2,
+            heroes:{},parties:[],guests:[],gold:4500,openingCue:'',dodoringLetter:'read',
+            nextGuest:1e12,lastSeen:Date.now(),discovered:ids,
+            guestWorld:{introduced:ids,guestbookGuide:'read',merchantGuide:'read',itemGuide:'read',preferenceGuide:'read',items}
+        }));
+    }""")
+    page.goto(url + "dev/?t=13:00")
+    page.set_default_timeout(6500)
+
+    def stored():
+        return page.evaluate("JSON.parse(localStorage.getItem('dev:moonlight-inn-v1'))")
+
+    def capture(name):
+        if captures:
+            page.evaluate("document.fonts.ready")
+            expect(page.locator("#toast.show")).to_have_count(0)
+            page.screenshot(path=str(captures / ("requests-" + name + ".png")))
+
+    def enter():
+        expect(page.locator("#loading")).to_be_hidden(timeout=25000)
+        page.locator(".village-board").tap()
+        expect(page.locator(".board-requests")).to_be_enabled()
+        page.locator(".board-requests").tap()
+        expect(page.locator(".request-slip[aria-pressed=false]")).to_have_count(6)
+        expect(detail).to_be_hidden()
+        expect(give).to_have_count(0)
+
+    slips = page.locator(".request-slip")
+    detail = page.locator(".request-detail")
+    timer = page.locator(".request-reset")
+    message = page.locator(".request-message")
+    give = page.locator('[data-act="request-give"]')
+    confirm = page.locator('[data-act="request-confirm"]')
+    dismiss = page.locator('[data-act="request-dismiss"]')
+    enter()
+    expect(message).to_contain_text("의뢰서는 매일 0시에 새로 붙어요.")
+    capture("guide")
+    dismiss.tap()
+    expect(detail).to_be_hidden()
+    expect(page.locator(".request-panel header")).not_to_contain_text("남은 의뢰")
+    expect(timer).to_have_text("초기화 까지 [00:01:00]")
+    clock = timer.locator("img")
+    expect(clock).to_be_visible()
+    expect(clock).to_have_js_property("complete", True)
+    assert clock.evaluate("img => img.naturalWidth > 0")
+    capture("initial")
+    page.clock.set_fixed_time(midnight - timedelta(seconds=59))
+    expect(timer).to_have_text("초기화 까지 [00:00:59]")
+    expect(detail).to_be_hidden()
+    board = stored()["requests"]
+    longest = max(range(6), key=lambda i: len(board["cards"][i]["materials"]))
+    slips.nth(longest).tap()
+    expect(page.locator(".request-slip[aria-pressed=true]")).to_have_count(1)
+    expect(page.locator(".request-copy p")).to_have_text(board["cards"][longest]["story"])
+    expect(give).to_have_text("완료")
+    expect(detail.locator(".request-shortage")).to_be_hidden()
+    capture("board")
+    for w,h in [(960,600),(1000,750),(844,390),(390,844),(1280,800)]:
+        page.set_viewport_size({"width":w,"height":h})
+        if h>w:
+            expect(page.locator("#device-gate.rotate")).to_be_visible()
+            assert page.evaluate("document.body.scrollWidth<=innerWidth")
+            continue
+        expect(page.locator("#device-gate")).to_be_hidden()
+        assert page.evaluate("document.body.scrollWidth<=innerWidth")
+        expect(give).to_be_in_viewport(ratio=1)
+        expect(detail.locator(".request-heading img")).to_be_in_viewport(ratio=1)
+        assert detail.evaluate("""el => {
+            const box=selector=>el.querySelector(selector).getBoundingClientRect();
+            const reward=box('.request-reward'), button=box('button');
+            return Math.abs(reward.right-box('footer').right)<1 &&
+                (reward.bottom+2<=button.top || reward.left>=button.right) &&
+                el.querySelector('.request-copy').scrollWidth<=el.querySelector('.request-copy').clientWidth;
+        }"""), (w,h)
+        assert page.locator(".request-panel").evaluate("""el => {
+            const rect=el.getBoundingClientRect();
+            const timer=el.querySelector('[role=timer]').getBoundingClientRect();
+            if(Math.abs((timer.left+timer.right-rect.left-rect.right)/2)>1)return false;
+            return el.scrollWidth<=el.clientWidth && [...el.querySelectorAll('button')].every(b=>{
+                const r=b.getBoundingClientRect();
+                return r.top>=rect.top && r.bottom<=rect.bottom+1 && r.height>=44 && b.scrollWidth<=b.clientWidth+1;
+            }) && (innerHeight<501 || rect.top>=document.querySelector('#top').getBoundingClientRect().bottom &&
+                rect.bottom<=document.querySelector('#tabs').getBoundingClientRect().top);
+        }"""), (w,h)
+    give.tap()
+    expect(message).to_contain_text("골드를 받을까요?")
+    assert abs(confirm.bounding_box()["width"]-dismiss.bounding_box()["width"])<1
+    capture("confirm")
+    dismiss.tap()
+    assert stored()["requests"] == board and stored()["gold"] == 4500
+    coins = 4500
+    stock = stored()["guestWorld"]["items"]
+    grade_colors = {}
+    for n,index in enumerate([longest]+[i for i in range(6) if i!=longest]):
+        card = board["cards"][index]
+        slips.nth(index).tap()
+        author = slips.nth(index).locator(".request-author")
+        name = author.locator("span").first.evaluate("el => el.firstChild.textContent")
+        portrait = author.locator(":scope > img").get_attribute("src")
+        expect(detail.locator(".request-heading img")).to_have_attribute("src", portrait)
+        expect(detail.locator("h3")).to_have_text(card["title"])
+        expect(detail.locator(".request-byline")).to_have_text(f'[{card["grade"]}] {name}')
+        expect(author.locator(".request-coins")).to_have_text(f'{card["gold"]:,}')
+        expect(detail.locator(".request-reward")).to_have_text(f'보상 {card["gold"]:,}골드')
+        color = detail.locator(".request-grade").evaluate("el => getComputedStyle(el).color")
+        expect(detail.locator("h3")).to_have_css("color", color)
+        expect(slips.nth(index).locator(":scope > b")).to_have_css("color", color)
+        assert grade_colors.setdefault(card["grade"], color) == color
+        assert len(set(grade_colors.values())) == len(grade_colors)
+        give.tap()
+        confirm.tap()
+        expect(message).to_contain_text(f'{card["gold"]:,}골드를 받았어요.')
+        if n==0:
+            capture("success")
+        dismiss.tap()
+        coins += card["gold"]
+        for material in card["materials"]:
+            stock[material["id"]] -= material["amount"]
+            if not stock[material["id"]]:
+                del stock[material["id"]]
+        card["solved"] = True
+        current = stored()
+        assert current["gold"] == coins and current["guestWorld"]["items"] == stock
+        assert current["requests"] == board
+        expect(slips.locator(".request-stamp")).to_have_count(n+1)
+        expect(give).to_have_count(0)
+        if n==0:
+            capture("stamp")
+            page.reload()
+            enter()
+            expect(message).to_have_count(0)
+            assert stored()["requests"] == board
+            page.locator(".request-back").tap()
+            expect(page.locator(".board-requests")).to_be_focused()
+            page.locator(".inn-close").tap()
+            page.locator('#top [data-act="settings"]').tap()
+            page.locator('[data-act="export"]').tap()
+            code = page.locator("#code").input_value()
+            page.locator('.sheet [data-act="close"]').first.tap()
+            enter()
+    expect(page.locator(".request-finished")).to_have_text("오늘 의뢰를 모두 해결했어요. 내일 0시에 새 의뢰서가 붙어요.")
+    capture("finished")
+    page.locator(".request-panel .inn-close").tap()
+    page.locator('#top [data-act="settings"]').tap()
+    page.locator("#import").fill(code)
+    page.locator('[data-act="import"]').tap()
+    page.locator("#record-yes").tap()
+    expect(page.locator("#record-confirm")).to_be_hidden()
+    enter()
+    expect(slips.locator(".request-stamp")).to_have_count(1)
+    expect(message).to_have_count(0)
+    restored = stored()
+    for i,card in enumerate(board["cards"]):
+        card["solved"] = i==longest
+    assert restored["requests"] == board
+    slips.nth((longest+1)%6).tap()
+    give.tap()
+    page.clock.set_fixed_time(midnight)
+    expect(timer).to_have_text("초기화 까지 [00:00:00]")
+    expect(give).to_be_disabled()
+    confirm.tap()
+    expect(page.locator(".board-requests")).to_be_visible()
+    assert stored()["requests"] == board and stored()["gold"] == restored["gold"]
+    page.locator(".board-requests").tap()
+    expect(slips).to_have_count(6)
+    expect(timer).to_have_text("초기화 까지 [24:00:00]")
+    expect(detail).to_be_hidden()
+    expect(slips.locator(".request-stamp")).to_have_count(0)
+    expect(message).to_have_count(0)
+    tomorrow = stored()
+    assert tomorrow["requests"]["day"] == board["day"]+1
+    assert not errors, errors
+    ctx.close()
+
+    # Open the same day with an empty bag on desktop. An unavailable hand-in must be inert.
+    ctx = browser.new_context(viewport=size, locale="ko-KR")
+    page = ctx.new_page()
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    page.clock.install()
+    page.clock.set_fixed_time(midnight)
+    page.goto(url + "dev/version.json")
+    tomorrow["guestWorld"]["items"] = {}
+    page.evaluate("""record => {
+        localStorage.setItem('moonlight-inn-v1:dev:confirmed-release','999.0/999.0');
+        localStorage.setItem('dev:moonlight-inn-v1',JSON.stringify(record));
+    }""", tomorrow)
+    page.goto(url + "dev/?t=13:00")
+    expect(page.locator("#loading")).to_be_hidden(timeout=25000)
+    page.locator(".village-board").click()
+    page.locator(".board-requests").click()
+    expect(page.locator(".request-detail")).to_be_hidden()
+    page.locator(".request-slip").first.click()
+    empty = page.get_by_role("button", name="완료", exact=True)
+    expect(empty).to_be_disabled()
+    expect(empty).to_have_text("완료")
+    expect(page.locator(".request-shortage")).to_be_visible()
+    expect(page.locator(".request-shortage")).to_have_text("재료가 모자라요")
+    expect(page.locator(".request-copy li.missing")).to_have_count(len(tomorrow["requests"]["cards"][0]["materials"]))
+    capture("empty")
+    assert stored()["requests"] == tomorrow["requests"] and stored()["gold"] == tomorrow["gold"]
     assert not errors, errors
     ctx.close()
 
@@ -307,6 +532,8 @@ def check_guest_card_order(browser, url):
             v:1,season:1,innkeeper:'솔잎',inn:5,welcomeLevels:[2,3,5],boardBuilt:true,hotSpringLevel:2,
             heroes:{},parties:[],guests:[],gold:1000,openingCue:'',dodoringLetter:'read',
             nextGuest:1e12,lastSeen:Date.now(),discovered:ids,
+            guestJournals:{haeba:{recent:['숲길 청소','숲 주변 감시 초소 확인하기','오래된 늑대 굴 근처 살펴보기']
+                .map(name=>({name,durationMs:5400000,rarity:'일반',xp:400,items:{twig:2,pebble:1,gold:350},gift:'twig'}))}},
             guestWorld:{introduced:ids,guestbookGuide:'read',merchantGuide:'read',itemGuide:'read',
                         items:{twig:1},readCatalog:{items:[]}}
         }));
@@ -340,9 +567,23 @@ def check_guest_card_order(browser, url):
         getComputedStyle(album).overflowY === 'auto' && album.scrollHeight > album.clientHeight
     """)
     gallery.locator('[data-id="haeba"]').tap()
+    expect(page.locator(".book-left .book-portrait")).to_be_visible()
+    expect(page.locator(".book-right .book-travel li")).to_have_count(3)
+    expect(page.locator(".book-right .book-tastes")).to_be_visible()
+    expect(page.locator(".book-right .book-sections")).to_be_visible()
+    page.evaluate("document.fonts.ready")
+    original = page.locator(".book-binding").bounding_box()
     for section in ("notes", "bonds", "notes"):
         page.locator(f'.book-sections [data-id="{section}"]').tap()
-        expect(page.locator(".book-intro" if section == "notes" else ".book-facts")).to_be_visible()
+        expect(page.locator(".book-right .book-intro" if section == "notes" else ".book-right .book-facts")).to_be_visible()
+        assert page.locator(".book-binding").bounding_box() == original
+        assert page.locator(".guest-records").evaluate("""book => {
+            const box = book.getBoundingClientRect(), view = document.querySelector('#view').getBoundingClientRect();
+            const scale = box.width / book.offsetWidth;
+            return scale < 1 && Math.abs(scale - box.height / book.offsetHeight) < .001
+                && box.top >= view.top - 1 && box.bottom <= view.bottom + 1
+                && box.left >= view.left - 1 && box.right <= view.right + 1;
+        }"""), section
         assert page.locator(".book-content").evaluate("""book =>
             book.scrollHeight <= book.clientHeight + 1 && book.scrollWidth <= book.clientWidth + 1
         """), section
@@ -492,9 +733,10 @@ def check(browser, url):
     page.locator('[data-tab=inn]').tap()
     page.locator(".village-board").tap()
     board = page.get_by_role("dialog", name="마을 게시판")
-    expect(board.locator(".board-notices button")).to_have_text(["지도"])
+    expect(board.locator(".board-notices button:enabled")).to_have_text(["지도"])
+    expect(board.locator(".board-requests")).to_be_disabled()
     placeholders = board.get_by_text("???", exact=True)
-    expect(placeholders).to_have_count(2)
+    expect(placeholders).to_have_count(1)
     for placeholder in placeholders.all():
         placeholder.tap()
         expect(board).to_be_visible()
@@ -912,6 +1154,23 @@ def check_dor_debut(browser, url, captures=None):
     ctx.close()
 
 
+def check_arrival_controls(page):
+    for panel in ("#top", "#view", "#tabs", "#keeper-hud", "#event-dock"):
+        expect(page.locator(panel)).to_be_hidden()
+    assert page.evaluate("""() => ['#app','#world','#keeper-hud','#event-dock'].every(s=>document.querySelector(s).inert)""")
+    page.keyboard.press("Tab")
+    assert not page.evaluate("document.activeElement.closest('#app,#world,#keeper-hud,#event-dock') !== null")
+    for selector in ('.village-board', '#world .inn', '#keeper-hud', '[data-act="attendance"]',
+                     '#top [data-act="settings"]', '#tabs [data-tab="guide"]', '#tabs [data-tab="shop"]'):
+        x, y = page.locator(selector).evaluate("""el=>{
+            const r=el.getBoundingClientRect();
+            return [r.x+r.width/2,r.y+r.height/2];
+        }""")
+        page.touchscreen.tap(x, y)
+        expect(page.locator("#layer")).to_be_hidden()
+        expect(page.locator('#tabs [data-tab="inn"]')).to_have_attribute("aria-current", "page")
+
+
 def check_jinuk_visit(browser, url, captures=None):
     ctx = browser.new_context(viewport={"width": 1000, "height": 750}, has_touch=True, locale="ko-KR")
     page = ctx.new_page()
@@ -921,29 +1180,40 @@ def check_jinuk_visit(browser, url, captures=None):
     page.clock.install(time=now)
     page.clock.pause_at(now + timedelta(seconds=1))
     open_fixture_storage(page, url + "dev/")
-    key = ("dev:" if "/moonlight-inn/" in url else "") + "moonlight-inn-v1"
+    key = "dev:moonlight-inn-v1"
     page.evaluate("""key => {
         const ids=['dodoring','bami','haeba','puru','dor','namuna'];
-        localStorage.setItem(key, JSON.stringify({v:1,innkeeper:'솔잎',inn:3,welcomeLevels:[2,3],boardBuilt:true,hotSpringLevel:1,
+        localStorage.setItem(key, JSON.stringify({v:1,innkeeper:'솔잎',inn:3,gold:1200,welcomeLevels:[2,3],boardBuilt:true,hotSpringLevel:1,
             heroes:{},parties:[],openingCue:'',dodoringLetter:'read',discovered:ids,nextGuest:2000,lastSeen:Date.now(),
             guestWorld:{guestbookGuide:'read',introduced:ids,preferenceGuide:'read'}}));
     }""", key)
     page.goto(url + "dev/?t=13:00")
-    page.clock.run_for(2800)
+    page.locator("#loading.done").wait_for(state="attached")
     walker = page.locator('.guest-walk[data-arriving] .guest-sprite[data-sheet*="/jinuk/side-left"]')
-    expect(walker).to_be_visible()
+    # An open dialog finishes first. The walk takes over when the player closes it.
+    page.clock.run_for(600)
+    page.locator('#top [data-act="settings"]').tap()
+    page.clock.run_for(2500)
+    expect(page.locator("#settings-title")).to_be_visible()
+    expect(walker).to_have_count(0)
+    page.locator('#layer button[data-act="close"]').tap()
+    advance_until_visible(page, walker)
+    check_arrival_controls(page)
     start_x = walker.bounding_box()["x"]
-    page.clock.run_for(1000)
+    page.clock.run_for(2000)
     assert walker.bounding_box()["x"] < start_x
     if captures:
         page.screenshot(path=captures / "모량여관-지눅-입장.png")
     notice = page.get_by_role("dialog", name="새로운 손님이 등장했어요!")
     advance_until_visible(page, notice)
     expect(notice.get_by_role("heading", name="지눅")).to_be_visible()
+    expect(page.locator("#tabs")).to_be_visible()
     expect(notice).to_contain_text("온천 냄새")
     expect(notice.get_by_alt_text("지눅 증명사진")).to_have_attribute("src", asset_url("img/guests/jinuk/portrait.webp"))
     expect(page.locator(".spring-basin .guest-service")).to_have_count(0)
     page.reload()
+    page.locator("#loading.done").wait_for(state="attached")
+    page.clock.run_for(600)
     expect(notice).to_be_visible()
     if captures:
         page.screenshot(path=captures / "모량여관-지눅-새손님.png")
@@ -975,7 +1245,7 @@ def check_namuna_visit(browser, url, captures=None):
         page.clock.install(time=now)
         page.clock.pause_at(now + timedelta(seconds=1))
         open_fixture_storage(page, url + "dev/")
-        key = ("dev:" if "/moonlight-inn/" in url else "") + "moonlight-inn-v1"
+        key = "dev:moonlight-inn-v1"
         page.evaluate("""([key,spring]) => {
             const ids=['dodoring','bami','haeba','puru','dor'];
             if(spring)ids.push('jinuk');
@@ -983,18 +1253,30 @@ def check_namuna_visit(browser, url, captures=None):
             const guests=residents.map((characterId,i)=>({id:i+1,characterId,total:7200000,left:7200000,
                 roomRate:7,extraRolls:1,wantsService:false}));
             localStorage.setItem(key,JSON.stringify({v:1,innkeeper:'솔잎',inn:3,welcomeLevels:[2,3],boardBuilt:true,hotSpringLevel:Number(spring),quickTimers:!spring,
-                heroes:{},parties:[],guests,discovered:ids,guestWorld:{guestbookGuide:'read',introduced:ids},openingCue:'',
+                gold:1200,heroes:{},parties:[],guests,discovered:ids,guestWorld:{guestbookGuide:'read',introduced:ids},openingCue:'',
                 dodoringLetter:'read',nextGuest:2000,lastSeen:Date.now()}));
         }""", [key, spring])
         page.goto(url + "dev/?t=14:30")
-        page.clock.run_for(2600)
+        page.locator("#loading.done").wait_for(state="attached")
+        if not spring:
+            page.clock.run_for(600)
+            page.locator('#tabs [data-tab="guide"]').tap()
+            expect(page.locator('#tabs [data-tab="guide"]')).to_have_attribute("aria-current", "page")
         walker = page.locator('.guest-walk[data-arriving]').filter(has=page.locator('[data-sheet*="/namuna/side-left"]'))
-        expect(walker).to_be_visible()
+        advance_until_visible(page, walker)
+        check_arrival_controls(page)
+        if not spring:
+            page.reload()
+            page.locator("#loading.done").wait_for(state="attached")
+            page.clock.run_for(600)
+            advance_until_visible(page, walker)
+            check_arrival_controls(page)
         x = walker.bounding_box()["x"]
         page.clock.run_for(850)
         assert walker.bounding_box()["x"] < x
         expect(page.locator("#opening")).to_be_hidden()
         if captures and spring:
+            page.clock.run_for(3000)
             page.screenshot(path=captures / "나무나-입장.png")
         if not spring:
             page.clock.run_for(3000)
@@ -1006,6 +1288,8 @@ def check_namuna_visit(browser, url, captures=None):
         expect(photo).to_have_attribute("src", asset_url("img/guests/namuna/portrait.webp"))
         expect(page.locator(".guest-service")).to_have_count(0)
         page.reload()
+        page.locator("#loading.done").wait_for(state="attached")
+        page.clock.run_for(600)
         expect(notice).to_be_visible()
         expect(page.locator(".guest-walk[data-arriving]")).to_have_count(0)
         for width, height in [(1280,800),(844,390),(390,844),(1000,750)]:
@@ -1016,6 +1300,7 @@ def check_namuna_visit(browser, url, captures=None):
             page.screenshot(path=captures / "나무나-새손님.png")
         notice.get_by_role("button", name="확인").tap()
         expect(notice).to_be_hidden()
+        assert page.evaluate("""() => ['#app','#world','#keeper-hud','#event-dock'].every(s=>!document.querySelector(s).inert)""")
         page.clock.run_for(2000)
         card = page.locator("article.guest").filter(has=page.get_by_role("heading", name="나무나", exact=True))
         expect(card.locator(".guest-portrait")).to_have_css("background-image", re.compile(r"namuna/portrait\.webp"))
@@ -2108,6 +2393,7 @@ if __name__ == "__main__":
         browser = pw.chromium.launch(executable_path=shutil.which("chromium"))
         url = f"http://127.0.0.1:{server.server_port}/"
         check_window_pictures(browser, url)
+        check_village_requests(browser, url)
         check_world_map(browser, url)
         check_guest_card_order(browser, url)
         check_innkeeper_sign(browser, url)
