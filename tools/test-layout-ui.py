@@ -128,6 +128,55 @@ def check_board(page, entries):
         }""")
 
 
+def check_window_pictures(browser, url):
+    """A slow shop image must not hold up startup or trap the user in the shop."""
+    ctx = browser.new_context(viewport={"width": 960, "height": 600}, has_touch=True,
+                              is_mobile=True, locale="ko-KR", service_workers="block")
+    page = ctx.new_page()
+    page.goto(url + "dev/version.json")
+    page.evaluate("""() => {
+        const ids=['dodoring','bami','haeba','puru','dor'];
+        localStorage.setItem('moonlight-inn-v1:dev:confirmed-release','999.0/999.0');
+        localStorage.setItem('moonlight-inn-v1:dev:music-volume','0');
+        localStorage.setItem('dev:moonlight-inn-v1',JSON.stringify({
+            v:1,season:1,inn:4,gold:1500,welcomeLevels:[2,3],innkeeper:'솔잎',boardBuilt:true,openingCue:'',
+            dodoringLetter:'read',heroes:{},parties:[],nextGuest:1e12,lastSeen:Date.now(),discovered:ids,
+            costume:{tickets:1},merchant:{firstVisitAt:Date.now()-60000},
+            guestWorld:{items:{twig:2},introduced:ids,merchantGuide:'read',guestbookGuide:'read',itemGuide:'read'}
+        }));
+    }""")
+    panel = re.compile(r"/img/shop/draw/ready/panel\.webp\?h=")
+    atlas = re.compile(r"/img/village/map\.webp\?h=")
+    held, requests, errors = [], [], []
+    page.route(panel, lambda route: held.append(route))
+    page.on("request", lambda request: requests.append(request.url))
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    with page.expect_request(panel):
+        page.goto(url + "dev/", wait_until="domcontentloaded")
+    expect(page.locator("#loading")).to_be_hidden(timeout=20000)
+    page.wait_for_function("""() => ['village/frame','village/notices','items/twig','guests/dodoring/front']
+        .every(path => performance.getEntriesByType('resource').some(e => e.name.includes('/img/'+path+'.webp?h=')))""")
+    assert held and not any(atlas.search(path) or "phaser.min.js" in path for path in requests)
+    shop = page.locator('#tabs [data-tab="shop"]')
+    inn = page.locator('#tabs [data-tab="inn"]')
+    shop.tap()
+    expect(page.locator("#view.art-wait")).to_have_count(1)
+    inn.tap()
+    expect(page.locator("#view.art-wait")).to_have_count(0)
+    for route in held:
+        route.continue_()
+    page.unroute(panel)
+    shop.tap()
+    expect(page.locator(".draw-panel")).to_be_visible()
+    assert page.locator(".draw-panel").evaluate("image => image.naturalWidth > 0")
+    inn.tap()
+    with page.expect_request(atlas):
+        page.locator(".village-board").tap()
+    expect(page.locator(".board-notices")).to_be_visible()
+    assert not errors, errors
+    ctx.close()
+
+
 def check_world_map(browser, url):
     """The fixed full-screen map fits all revealed terrain and labels without panning."""
     for touch, level in [(True, 2), (False, 5)]:
@@ -1739,14 +1788,15 @@ def check_market_targets(page):
         targets = page.evaluate("""() => {
             const box = sel => document.querySelector(sel).getBoundingClientRect();
             const m=box('.merchant-actor'), b=box('.village-board'), inn=box('#world .inn'), timer=box('.merchant-leaves');
-            const clock=box('.merchant-leaves img'), label=box('.merchant-leaves span');
+            const clock=box('.merchant-leaves img'), label=box('.merchant-leaves span'), hud=box('#keeper-hud');
             const center=m.left+m.width/2, half=Math.max(44,m.width)/2, y=Math.min(m.bottom,b.bottom)-8;
             const left=Math.min(center-half,timer.left), right=Math.max(center+half,timer.right);
             const gap=(right+b.left)/2, innGap=(b.right+inn.left)/2;
             const action=x=>document.elementFromPoint(x,y)?.closest('[data-act]')?.dataset.act;
             const minGap=innerWidth<=430&&innerWidth<innerHeight?7.9:12;
             return {fits: left>=0 && right+minGap<=b.left && b.right+minGap<=inn.left && box('.hot-spring').right<=innerWidth,
-                    readable: timer.height>=43.9 && clock.width>0 && timer.left<clock.left && clock.right<=label.left &&
+                    readable: (hud.bottom<=timer.top || hud.right<=timer.left) &&
+                              timer.height>=43.9 && clock.width>0 && timer.left<clock.left && clock.right<=label.left &&
                               label.right<timer.right && label.height<=clock.height,
                     departure:[timer.left+timer.width/2,timer.top+3],
                     shop:[center+half-2,y], board:[b.left+2,y], gap:[gap,y], innGap:[innGap,y], inn:[inn.left+2,y],
@@ -2050,6 +2100,7 @@ if __name__ == "__main__":
         Thread(target=server.serve_forever, daemon=True).start()
         browser = pw.chromium.launch(executable_path=shutil.which("chromium"))
         url = f"http://127.0.0.1:{server.server_port}/"
+        check_window_pictures(browser, url)
         check_world_map(browser, url)
         check_guest_card_order(browser, url)
         check_innkeeper_sign(browser, url)
