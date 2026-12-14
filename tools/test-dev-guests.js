@@ -5053,7 +5053,7 @@ console.log('여관 주인 레벨·경험치·스탯·개업 일수·저장 복�
 }
 // 앞 시험들이 GUEST_ADVENTURES를 바꿔 두었으므로 원래 목록을 쓰는 새 인스턴스에서 확인한다.
 const pg = new Function('Math', logic + `
-  return { startPlayerAdventure, finishPlayerAdventure, playerAdventureOpen, playerAdventurePlaces, minigameRound, minigameLives, MINIGAMES, scalePlayerReward, dealMemoryCards,
+  return { startPlayerAdventure, finishPlayerAdventure, playerAdventureOpen, playerAdventurePlaces, minigameRound, minigameLives, MINIGAMES, scalePlayerReward, dealMemoryCards, dancePractice,
     PLAYER_ADVENTURE_GRADES, PLAYER_ADVENTURE_COST, PLAYER_ADVENTURE_EXP, keeperNeed, GUEST_ADVENTURES, resolveGuestLoot,
     refundInterruptedAdventure, playerAdventureLoot, keeperStats,
     start() { state = newState(); return state; } };`)(Math);
@@ -5161,6 +5161,63 @@ const pg = new Function('Math', logic + `
     for (const f of deck) counts[f.id] = (counts[f.id] || 0) + 1;
     assert.ok(Object.values(counts).every(n => n === 2), g + ' 모두 짝');
     assert.equal(pg.dealMemoryCards(lv, faces.slice(0, lv.cols * lv.rows / 2 - 1)), null, '그림이 모자라면 null');
+  }
+}
+{
+  // 검사용 시간표와 재도전 수. 무대나 포즈 그림 없이 다섯 라운드의 순서와 입력 경계를 확인한다.
+  const levels = Array.from({length: 5}, (_, i) => ({ count: 2+i, beatMs: 900-50*i, inputMs: 7000-500*i }));
+  function watch(d) {
+    assert.equal(d.phase, 'ready');
+    assert.equal(d.press(1), false);
+    d.advance(700);
+    for (const pose of d.sequence) {
+      assert.equal(d.phase, 'demo');
+      assert.equal(d.pose, pose);
+      assert.equal(d.press(pose), false);
+      d.advance(d.beat-1);
+      assert.equal(d.pose, 0, '이어지는 동작 사이에 잠깐 쉰다');
+      assert.equal(d.press(pose), false);
+      d.advance(1);
+    }
+    assert.equal(d.phase, 'play');
+    assert.equal(d.elapsed, 0);
+    assert.equal(d.step, 0);
+  }
+  const d = pg.dancePractice(levels, 2, () => 0);
+  for (const [round, level] of levels.entries()) {
+    if (round) d.advance(750);
+    assert.equal(d.round, round);
+    assert.equal(d.sequence.length, level.count);
+    assert.equal(d.limit, level.inputMs);
+    assert.notEqual(d.sequence[0], d.sequence[1]);
+    assert.ok(d.sequence.every((p,i,a) => p>=1 && p<=4 && (i<2 || p!==a[i-1] || p!==a[i-2])));
+    watch(d);
+    if (round === 1 || round === 3) {
+      const original = [...d.sequence];
+      if (round === 1) d.press(d.sequence[0]%4+1);
+      else d.advance(d.limit);
+      assert.equal(d.phase, 'retry');
+      assert.equal(d.error, round === 1 ? 'order' : 'time');
+      assert.equal(d.retries, round === 1 ? 1 : 0);
+      assert.equal(d.press(d.sequence[0]), false);
+      d.advance(950);
+      watch(d);
+      assert.deepEqual(d.sequence, original);
+    }
+    d.advance(d.limit-1);
+    for (const pose of d.sequence) assert.equal(d.press(pose), true);
+    assert.equal(d.phase, round === 4 ? 'won' : 'clear');
+    assert.equal(d.press(1), false);
+  }
+  for (const error of ['time', 'order']) {
+    const failed = pg.dancePractice(levels, 0, () => .99);
+    watch(failed);
+    if (error === 'time') failed.advance(failed.limit);
+    else failed.press(failed.sequence[0]%4+1);
+    failed.advance(10000);
+    assert.equal(failed.phase, 'lost');
+    assert.equal(failed.error, error);
+    assert.equal(failed.press(failed.sequence[0]), false);
   }
 }
 {
