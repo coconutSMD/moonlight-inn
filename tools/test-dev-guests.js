@@ -259,12 +259,22 @@ assert.deepEqual(jinuk.likes, ['service:hot-spring']);
 assert.equal(jinuk.firstVisitWhen({ hotSpringLevel: 0, hotSpringBuildEnd: 1 }), false);
 assert.equal(jinuk.firstVisitWhen({ hotSpringLevel: 1 }), true);
 const worldArt = JSON.parse(html.match(/const WORLD=(.*);\n\/\/ ===== WORLD DATA END/)[1]);
-for(const id of [...Object.keys(initialGuestStats),'dodoring-2']){
+for(const id of [...Object.keys(initialGuestStats),'dodoring-2','bami-2','bami-3']){
   const pose=worldArt.restaurant.guests[id];
   assert.equal(pose.columns,1,id);
   assert.equal(pose.frames,24,id);
   assert.equal(pose.src.split('?')[0],'img/restaurant/dining/'+id+'.webp');
 }
+for(const id of ['bami-2','bami-3']){
+  const art=worldArt.guests[id];
+  for(const pose of ['front','portrait','idle','blink','walkFront','walkBack','lookAround','soakBlink'])
+    assert.ok(art[pose].src.startsWith('img/guests/'+id+'/'),id+' '+pose);
+  for(const pose of ['walk','sideWalk','arrive','depart','turn']){
+    for(const dir of ['left','right'])assert.ok(art[pose][dir].includes('/'+id+'/') && art[pose][dir].includes('-'+dir+'.webp'));
+  }
+  assert.equal(worldArt.hotSpring.guests[id].src.split('?')[0],'img/hot-spring/soak-'+id+'.webp');
+}
+assert.equal(worldArt.guests['bami-3'].attack.frames,8);
 const jinukArt = worldArt.guests.jinuk;
 for (const pose of ['walkFront', 'walkBack', 'lookAround']) {
   assert.equal(jinukArt[pose].frames, 12);

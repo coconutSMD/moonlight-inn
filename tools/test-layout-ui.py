@@ -1776,6 +1776,58 @@ def check_dodoring_evolution(browser, url, captures=None):
         ctx.close()
 
 
+def check_bami_forms(browser, url, captures=None):
+    """Use earned stars from a save without a stored form or a scripted evolution."""
+    for stage, service in [(2, "hot-spring"), (3, "restaurant")]:
+        ctx = browser.new_context(viewport={"width": 1000, "height": 750}, locale="ko-KR", has_touch=True)
+        page = ctx.new_page()
+        page.goto(url + "dev/version.json")
+        page.evaluate("""([stage,service])=>{
+            const ids=['dodoring','bami','haeba','puru','dor','namuna','solpangu'];
+            const stay={id:1,characterId:'bami',total:3600000,left:3300000,roomRate:8,
+                extraRolls:1,wantsService:false,service:{id:service,started:180000,until:780000}};
+            localStorage.setItem('moonlight-inn-v1:dev:confirmed-release','999.0/999.0');
+            localStorage.setItem('dev:moonlight-inn-v1',JSON.stringify({
+                v:1,season:1,innkeeper:'솔잎',inn:5,welcomeLevels:[2,3,5],boardBuilt:true,
+                hotSpringLevel:2,restaurantBuilt:true,heroes:{},parties:[],guests:[stay],gold:4500,
+                openingCue:'',dodoringLetter:'read',nextGuest:1e12,lastSeen:Date.now(),discovered:ids,
+                guestWorld:{introduced:ids,guestbookGuide:'read',merchantGuide:'read',preferenceGuide:'read'},
+                guestJournals:{bami:{xp:stage===2?9555:22080}},affinity:{bami:stage===2?2:4},
+                seen:{바미:stage===2?31:71}
+            }));
+        }""", [stage, service])
+        page.goto(url + "dev/?t=15:00")
+        expect(page.locator("#loading")).to_be_hidden(timeout=20000)
+        folder = f"img/guests/bami-{stage}"
+        expect(page.locator(".guest-portrait")).to_have_attribute("style", re.compile(folder + r"/portrait\.webp"))
+        actor = page.locator('.guest-service[data-character="bami"]')
+        sheet = "hot-spring/soak-" if service == "hot-spring" else "restaurant/dining/"
+        expect(actor.locator(".guest-sprite")).to_have_attribute("data-sheet", asset_url(f"img/{sheet}bami-{stage}.webp"))
+        if service == "hot-spring":
+            expect(actor.locator(".bath-blink")).to_have_attribute("data-sheet", asset_url(folder + "/soak-blink.webp"))
+        if captures:
+            page.screenshot(path=captures / f"bami-{stage}-inn.png")
+        page.locator('#tabs [data-tab="guide"]').tap()
+        page.get_by_role("button", name="손님", exact=True).tap()
+        card = page.locator('.field-entry[aria-label="바미"]')
+        expect(card.locator(".field-character img")).to_have_attribute("src", asset_url(folder + "/front.webp"))
+        card.locator(".field-open").tap()
+        artwork = page.locator(".book-form-art img")
+        expect(artwork).to_have_attribute("src", asset_url(folder + "/front.webp"))
+        if captures:
+            page.evaluate("document.fonts.ready")
+            artwork.evaluate("img => img.decode()")
+            page.screenshot(path=captures / f"bami-{stage}.png")
+        if stage == 2:
+            page.locator('.book-form-arrow[data-step="1"]').tap()
+            expect(page.get_by_role("img", name="3성 외형 미발견")).to_be_visible()
+            expect(artwork).to_have_count(0)
+        for name in ("bami-2", "bami"):
+            page.locator('.book-form-arrow[data-step="-1"]').tap()
+            expect(artwork).to_have_attribute("src", asset_url(f"img/guests/{name}/front.webp"))
+        ctx.close()
+
+
 @cache
 def spring_rock_rows(level):
     art = Path(__file__).resolve().parents[1] / "dev/img/hot-spring"
@@ -2465,6 +2517,7 @@ if __name__ == "__main__":
         check_hot_spring(browser, url)
         check_spring_upgrade(browser, url)
         check_dodoring_evolution(browser, url)
+        check_bami_forms(browser, url)
         check_visit_bills(browser, url)
         check_first_guest_timing(browser, url)
         check_inn_center(browser, url)

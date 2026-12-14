@@ -157,6 +157,7 @@ def load_dev_guests(art):
             ('welcome', 4, 12, {'src': 'lantern-lift'}),
             ('checkCloth', 4, 12, {'src': 'check-cloth'}),
             ('turn', 4, 4, {'left': 'turn-left', 'right': 'turn-right'}),
+            ('attack', 4, 8, {'left': 'attack-left', 'right': 'attack-right'}),
             ('soakBlink', 4, 4, {'src': 'soak-blink'}),
         )
         four_way = all((folder / f'walk-{direction}.png').is_file() for direction in ('front', 'back'))
