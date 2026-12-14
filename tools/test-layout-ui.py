@@ -240,6 +240,10 @@ def check_village_requests(browser, url, captures=None):
     expect(detail).to_be_hidden()
     expect(page.locator(".request-panel header")).not_to_contain_text("남은 의뢰")
     expect(timer).to_have_text("초기화 까지 [00:01:00]")
+    clock = timer.locator("img")
+    expect(clock).to_be_visible()
+    expect(clock).to_have_js_property("complete", True)
+    assert clock.evaluate("img => img.naturalWidth > 0")
     capture("initial")
     page.clock.set_fixed_time(midnight - timedelta(seconds=59))
     expect(timer).to_have_text("초기화 까지 [00:00:59]")
@@ -263,8 +267,10 @@ def check_village_requests(browser, url, captures=None):
         expect(give).to_be_in_viewport(ratio=1)
         expect(detail.locator(".request-heading img")).to_be_in_viewport(ratio=1)
         assert detail.evaluate("""el => {
-            const right=selector=>el.querySelector(selector).getBoundingClientRect().right;
-            return Math.abs(right('.request-reward')-right('footer'))<1 &&
+            const box=selector=>el.querySelector(selector).getBoundingClientRect();
+            const reward=box('.request-reward'), button=box('button');
+            return Math.abs(reward.right-box('footer').right)<1 &&
+                (reward.bottom+2<=button.top || reward.left>=button.right) &&
                 el.querySelector('.request-copy').scrollWidth<=el.querySelector('.request-copy').clientWidth;
         }"""), (w,h)
         assert page.locator(".request-panel").evaluate("""el => {
@@ -295,6 +301,7 @@ def check_village_requests(browser, url, captures=None):
         expect(detail.locator(".request-heading img")).to_have_attribute("src", portrait)
         expect(detail.locator("h3")).to_have_text(card["title"])
         expect(detail.locator(".request-byline")).to_have_text(f'[{card["grade"]}] {name}')
+        expect(author.locator(".request-coins")).to_have_text(f'{card["gold"]:,}')
         expect(detail.locator(".request-reward")).to_have_text(f'보상 {card["gold"]:,}골드')
         color = detail.locator(".request-grade").evaluate("el => getComputedStyle(el).color")
         expect(detail.locator("h3")).to_have_css("color", color)
