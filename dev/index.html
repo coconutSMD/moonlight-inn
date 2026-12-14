@@ -758,15 +758,15 @@ button.back{width:100%;height:100%}
 .request-slip[aria-pressed=true]::before{inset:-2px 2px;translate:none;background:#ffc54a}
 .request-slip[aria-pressed=true]::after{outline-color:#a25916;box-shadow:inset 0 0 0 3px #97440a,inset 0 0 16px 4px #ef9b27ac}
 .request-slip:focus-visible{outline:3px solid white;outline-offset:3px}
-@media(hover:hover){.request-slip:hover::after,.request-detail button:enabled:hover{filter:brightness(1.07)}}
+@media(hover:hover){.request-slip:hover::after{filter:brightness(1.07)}}
 /* 황동 압정과 모서리에 접어 넣은 등급 리본 */
 .request-author::before,.request-detail::before,.request-detail::after{content:"";position:absolute;top:-2px;left:50%;translate:-50% 0;
   width:clamp(12px,3.1cqh,18px);aspect-ratio:1;box-sizing:border-box;z-index:1;border:1px solid #431f0d;border-radius:50%;
   background:radial-gradient(circle at 35% 24%,#fffbca 0 9%,#ffdf8a80 12%,transparent 38%),radial-gradient(circle at 40% 40%,var(--pin,#b67c35) 36%,#5b2709 75%);
   box-shadow:0 2px #471e0c,1px 4px 2px #4e220977,inset 0 1px 1px #ffde8c;pointer-events:none}
-.request-grade{display:inline-block;padding:2px 9px 3px;background:linear-gradient(100deg,#0002,transparent 45%,#0002),var(--ink);
-  color:#fff4d1;font:500 clamp(13px,1.55cqw,15px)/1.2 Paperlogy,sans-serif;text-shadow:0 1px #271505}
 .request-slip .request-grade{position:absolute;left:6%;top:0;clip-path:polygon(0 0,100% 0,100% 100%,50% 83%,0 100%);
+  background:linear-gradient(100deg,#0002,transparent 45%,#0002),var(--ink);
+  color:#fff4d1;font:500 clamp(13px,1.55cqw,15px)/1.2 Paperlogy,sans-serif;text-shadow:0 1px #271505;
   padding:4px 9px 8px;box-shadow:inset 0 3px 3px #12090280,inset 0 0 0 2px var(--ink),inset 3px 0 #e7c580b0,inset -3px 0 #e7c580b0}
 .request-slip>b{position:relative;color:#3f210f;font:clamp(15px,2.15cqw,22px)/1.2 SignHeading,sans-serif;word-break:keep-all}
 .request-slip>b::before,.request-slip>b::after,.request-copy h3::before,.request-copy h3::after,.request-message h3::before,.request-message h3::after{
@@ -774,7 +774,7 @@ button.back{width:100%;height:100%}
   clip-path:polygon(0 40%,68% 40%,82% 0,100% 50%,82% 100%,68% 60%,0 60%);background:linear-gradient(90deg,transparent,#834118 60%)}
 .request-slip>b::after,.request-copy h3::after,.request-message h3::after{scale:-1 1}
 .request-author{display:flex;align-items:center;gap:clamp(5px,1.6cqw,16px);font-size:clamp(14px,1.7cqw,17px);text-align:left}
-.request-author>img{height:clamp(35px,10.5cqh,64px);aspect-ratio:1;object-fit:contain;image-rendering:pixelated;
+.request-author>img,.request-heading>img{height:clamp(35px,10.5cqh,64px);aspect-ratio:1;object-fit:contain;image-rendering:pixelated;
   background:repeating-linear-gradient(-40deg,transparent 0 2px,#49240626 2px 3px),radial-gradient(ellipse at 50% 68%,#e0b974,#8b623c 70%,#523320);
   border:2px solid #6a421f;outline:1px solid #8a5e32;outline-offset:2px;box-shadow:0 1px 0 2px #fff2cb}
 .request-author>span{color:#4a2a15;font-weight:600}
@@ -793,8 +793,13 @@ button.back{width:100%;height:100%}
 .request-detail::before,.request-detail::after{left:10%;top:2%;width:clamp(9px,1.45cqw,13px)}
 .request-detail::after{left:90%}
 .request-copy{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-color:#a67848 transparent;scrollbar-width:thin}
+.request-heading{display:flex;align-items:center;justify-content:center;gap:clamp(10px,1.6cqw,16px);text-align:center}
+.request-heading>img{flex:none;margin:3px;height:clamp(38px,9.6cqh,58px)}
 .request-copy h3,.request-message h3{color:#442211;text-align:center;font:clamp(21px,3cqw,29px)/1.25 SignHeading,sans-serif}
-.request-byline{display:flex;align-items:center;justify-content:center;gap:10px;margin:1.4cqh 0 0;color:#623f22}
+.request-copy h3{color:var(--ink);word-break:keep-all}
+.request-copy h3::before,.request-copy h3::after{width:1em;margin-inline:.25em}
+.request-byline{display:flex;align-items:center;justify-content:center;gap:10px;margin:1.4cqh 0 0;color:#4a2a15;font-weight:600}
+.request-byline .request-grade{color:var(--ink);font-weight:700}
 .request-copy p{margin:1.4cqh 0;padding:1.4cqh 0;border-block:1px dashed #a07a4f;line-height:1.48;word-break:keep-all}
 .request-copy h4{margin:0 0 1cqh;font:clamp(16px,2cqw,20px)/1.2 SignHeading,sans-serif}
 .request-copy ul{list-style:none;padding:0;display:grid;gap:.4cqh}
@@ -804,17 +809,19 @@ button.back{width:100%;height:100%}
 .request-copy li b{margin-left:auto;white-space:nowrap;font-variant-numeric:tabular-nums;color:#31592e}
 .request-copy li.missing b{color:#a52a22}
 .request-detail footer{display:flex;flex-direction:column;align-items:center;gap:1.2cqh;padding-top:1.5cqh;border-top:1px solid #a87e4b}
-.request-reward{font-size:clamp(16px,2.2cqw,22px)}
-.request-detail button{display:block;position:relative;width:100%;min-height:46px;border:2px solid #3d2814;border-radius:4px;
-  background:linear-gradient(#558164,#2a513f);box-shadow:inset 0 1px #ffe4a6,inset 0 -3px #21382d,0 1px 2px #4020097a;
-  outline:1px solid #edcf8f91;outline-offset:-6px;
-  color:#fff4ce;text-shadow:0 1px #29180e;font:clamp(17px,2.25cqw,22px)/1.2 SignHeading,sans-serif;text-align:center}
-.request-detail button::before,.request-detail button::after{content:"";position:absolute;left:12px;top:calc(50% - 3px);width:6px;height:6px;
-  rotate:45deg;background:#e8c283;box-shadow:0 0 0 1px #462c16,inset 1px 1px #fff1c9,inset -1px -1px #ae6b2c}
-.request-detail button::after{left:auto;right:12px}
-.request-detail button:focus-visible{outline:2px solid #ffeb9a}
-.request-detail button:enabled:active{box-shadow:inset 0 3px 6px #112319}
-.request-detail button:disabled{cursor:default;background:#79674e;box-shadow:inset 0 2px #ad9779,inset 0 -3px #504335;color:#fff4dd}
+.request-payment{display:flex;align-self:stretch;align-items:center;text-shadow:0 1px #ffe9bf,0 0 3px #ffe9bf}
+.request-shortage{color:#922216;font-size:.9em;font-weight:600}
+.request-reward{margin-left:auto;font-size:clamp(16px,2.2cqw,22px)}
+.request-detail button{display:flex;justify-content:center;align-items:center;gap:.45em;width:100%;min-height:46px;
+  border:solid transparent;border-width:10px 30px;border-image:url(img/adventure/start-normal.webp?h=8cf38a14) 10 30 fill stretch;
+  image-rendering:pixelated;color:#43250e;text-shadow:0 1px #f8dc9a;font:700 clamp(17px,2.25cqw,21px)/1.2 Paperlogy,sans-serif}
+.request-detail button::before{content:"";width:.72em;height:.37em;margin-top:-.18em;rotate:-45deg;
+  border:solid currentColor;border-width:0 0 3px 3px}
+.request-detail button:focus-visible{outline:2px solid #512b11;outline-offset:1px}
+@media(hover:hover){.request-detail button:enabled:hover{border-image-source:url(img/adventure/start-hover.webp?h=1dd9061a)}}
+.request-detail button:enabled:active{border-image-source:url(img/adventure/start-pressed.webp?h=f02911f3)}
+.request-detail button:disabled{border-image-source:url(img/adventure/start-disabled.webp?h=fac426a2);color:#664931;text-shadow:none;cursor:default}
+.request-detail button:disabled::before{display:none}
 .request-finished{text-align:center;color:#ffe19a;padding:6px 0;font-size:clamp(13px,1.85cqw,18px)}
 .request-message{position:absolute;inset:0;display:grid;place-items:center;padding:8px;background:#1f1014a6}
 .request-message section{width:min(100%,410px);max-height:100%;overflow-y:auto;padding:24px;color:#452813;background:url(img/away/parchment.webp?h=e56bbacf) center/100% 100%;text-align:center;box-shadow:0 5px 10px #24100299}
@@ -826,7 +833,7 @@ button.back{width:100%;height:100%}
 .request-message button{min-width:120px}
 @container requests (max-width:800px){
   .request-slip>b::before,.request-slip>b::after{width:.9em;margin-inline:.2em}
-  .request-detail button::before,.request-detail button::after{display:none}
+  .request-copy h3::before,.request-copy h3::after{width:.65em;margin-inline:.15em}
 }
 @container requests (max-height:565px){
   .request-copy ul:has(li:nth-child(3)){grid-template-columns:repeat(2,minmax(0,1fr));column-gap:14px}
@@ -839,6 +846,7 @@ button.back{width:100%;height:100%}
   .request-slip>b{font-size:clamp(14px,2.05cqw,19px)}
   .request-author{line-height:1.1;font-size:14px}
   .request-detail{font-size:clamp(14px,1.65cqw,16px);padding-block:13px}
+  .request-heading>img{height:42px}
   .request-byline{margin-top:4px}
   .request-copy h3{font-size:22px}
   .request-copy p{margin:6px 0;padding:6px 0;line-height:1.4}
@@ -855,7 +863,9 @@ button.back{width:100%;height:100%}
   .request-copy h4{font-size:16px}
   .request-coins{padding:0;margin:0;border:0}
   .request-author>img{height:35px}
-  .request-detail footer{flex-direction:row;justify-content:space-around}
+  .request-detail footer{flex-direction:row-reverse;justify-content:space-between}
+  .request-payment{flex:1;flex-direction:column;align-items:flex-end;justify-content:center}
+  .request-reward{color:#562805}
   .request-detail button{width:48%;font-size:16px;min-height:44px}
   .request-finished{padding:2px 0}
 }
@@ -867,6 +877,7 @@ button.back{width:100%;height:100%}
   .request-slip{padding-top:10px}
   .request-coins{font-size:14px}
   .request-detail{padding-block:10px}
+  .request-heading>img{height:28px}
   .request-copy h3{display:inline;font-size:17px}
   .request-byline{display:inline-flex;margin:0 0 0 8px;gap:5px;vertical-align:top}
   .request-copy p{margin:3px 0;padding:4px 0;line-height:1.32}
@@ -5350,11 +5361,10 @@ const REQUEST_TEXT={
   title:'오늘의 의뢰',
   remaining:'남은 의뢰 〔남은 수〕/6',
   grades:'일반 · 희귀 · 영웅',
-  client:'의뢰자 〔손님 이름〕',
   heading:'필요한 재료',
   material:'〔재료 이름〕 〔가진 개수〕/〔필요 개수〕',
   reward:'보상 〔골드〕골드',
-  give:'건네주기',
+  give:'완료',
   shortage:'재료가 모자라요',
   confirm:'〔필요한 것〕를 건네고 〔골드〕골드를 받을까요?',
   actions:'건네주기 · 그만두기',
@@ -7784,7 +7794,7 @@ const WORLD={"phases":{"dawn":{"bg":"img/sky/dawn/bg.webp?h=bd87ecd8","top":"#10
 // ===== ASSET HASH START =====
 // tools/prep-assets.py 가 만든 값. 손으로 고치지 말고 도구를 다시 돌린다.
 const ASSET_HASH={"img/items/bat-wing.webp":"ee4920fd","img/items/bone.webp":"229e396b","img/items/borders/border-hero.webp":"3420e809","img/items/borders/border-high.webp":"4a7086e0","img/items/borders/border-legend.webp":"a8837052","img/items/borders/border-legendary.webp":"ea04d188","img/items/borders/border-rare.webp":"b83136f1","img/items/borders/border-uncommon.webp":"2fc9b550","img/items/borders/border-unique.webp":"4ed4fb85","img/items/broken-arrow.webp":"c4513f2e","img/items/gravel.webp":"be6cafaa","img/items/leaf.webp":"2dc55012","img/items/leather.webp":"83e3d5c2","img/items/pebble.webp":"bb421cfb","img/items/rope.webp":"d5efab0c","img/items/slime-jelly.webp":"b143caac","img/items/spider-silk.webp":"05276df5","img/items/twig.webp":"90b243ce","img/items/wild-mushroom.webp":"adb7aefd","img/items/wolf-tooth.webp":"ab453918","img/items/worn-glove.webp":"1db7593b","img/guestbook/catalog/anonymous-guest.webp":"5697e2fe","img/guestbook/catalog/bag.webp":"5ce37547","img/guestbook/catalog/chest.webp":"82af622d","img/guestbook/catalog/mushroom-soup.webp":"9d455d96","img/guestbook/catalog/oakleaf-potion.webp":"5baa3213","img/guestbook/catalog/wooden-cookbook.webp":"bd7a9b3b","img/tutorial/bag-items.webp":"c3bcd972","img/tutorial/bathing.webp":"cdc91759","img/tutorial/guest-cards.webp":"0db8839f","img/tutorial/item-sale.webp":"d454b4b7","img/tutorial/merchant-level.webp":"1d96952d","img/tutorial/merchant-loot.webp":"37206ff0","img/tutorial/merchant-shelf.webp":"fdba49d0","img/tutorial/merchant-visit.webp":"119f0df1","img/tutorial/return-gift.webp":"7e9337f1","img/tutorial/spring-hours.webp":"d473d2b6","img/tutorial/walking.webp":"78d61a86","img/restaurant/order-tickets/bone-soup.webp":"a6143b28","img/restaurant/order-tickets/chill.webp":"48a30df4","img/restaurant/order-tickets/coin.webp":"ba502254","img/restaurant/order-tickets/cookbook.webp":"cf108762","img/restaurant/order-tickets/crate.webp":"3e7a6121","img/restaurant/order-tickets/flip.webp":"afcb85ec","img/restaurant/order-tickets/frame.webp":"18f30c34","img/restaurant/order-tickets/fried-bat-wings.webp":"e3facc88","img/restaurant/order-tickets/header.webp":"9d32e7ee","img/restaurant/order-tickets/lock.webp":"1ac7faff","img/restaurant/order-tickets/mushroom-pudding.webp":"8dca65e5","img/restaurant/order-tickets/panel-wood.webp":"67f85474","img/restaurant/order-tickets/restaurant-lv1.webp":"def92d42","img/restaurant/order-tickets/restaurant-lv2-preview.webp":"98a3a91c","img/restaurant/order-tickets/shelf-frame.webp":"815c8ce7","img/restaurant/order-tickets/shelf-plate.webp":"b5f3e466","img/restaurant/order-tickets/shelf-wood.webp":"819897cb","img/restaurant/order-tickets/slime-pudding.webp":"bc7a50eb","img/restaurant/order-tickets/stir.webp":"98c30fe7","img/restaurant/order-tickets/upgrade.webp":"297a80b2","audio/inn-theme-2.mp3":"de4b79db","audio/inn-theme-3.mp3":"cd58d405","audio/inn-theme-4.mp3":"67d60e5f","audio/inn-theme-5.mp3":"94db9525","audio/inn-theme.mp3":"4001084b"};
-const BUILD='3999a655db52';
+const BUILD='5722fa61564f';
 // ===== ASSET HASH END =====
 // Every picture and font address carries a fingerprint of the file, so a changed file is fetched
 // at once and an unchanged one stays cached. Addresses written in this file are stamped by the tool;
@@ -9292,14 +9302,15 @@ function selectRequest(index){
   if(!panel||panel.inert||!card)return;
   panel.dataset.i=index;
   panel.querySelectorAll('.request-slip').forEach((el,i)=>el.setAttribute('aria-pressed',i===index));
-  const detail=panel.querySelector('.request-detail');
+  const detail=panel.querySelector('.request-detail'),guest=requestGuest(card);
   detail.dataset.grade=card.grade;
-  detail.innerHTML='<div class="request-copy"><h3>'+esc(card.title)+'</h3>'
-    +'<div class="request-byline"><span class="request-grade">'+esc(card.grade)+'</span>'
-    +esc(requestText(REQUEST_TEXT.client,{'손님 이름':requestGuest(card).name}))+'</div>'
+  detail.innerHTML='<div class="request-copy"><div class="request-heading">'+currentGuestPortrait(guest,'')
+    +'<div><h3>'+esc(card.title)+'</h3><div class="request-byline"><span class="request-grade">['+esc(card.grade)+']</span>'
+    +' <span>'+esc(guest.name)+'</span></div></div></div>'
     +'<p>'+esc(card.story)+'</p><h4>'+esc(REQUEST_TEXT.heading)+'</h4><ul></ul></div>'
-    +'<footer><div class="request-reward">'+ICO.gold+esc(requestText(REQUEST_TEXT.reward,{'골드':card.gold.toLocaleString('ko-KR')}))+'</div>'
-    +(card.solved?requestStamp():'<button type="button" data-act="request-give" aria-label="'+esc(REQUEST_TEXT.give)+'"></button>')+'</footer>';
+    +'<footer><div class="request-payment"><span class="request-shortage" hidden>'+esc(REQUEST_TEXT.shortage)+'</span>'
+    +'<div class="request-reward">'+ICO.gold+esc(requestText(REQUEST_TEXT.reward,{'골드':card.gold.toLocaleString('ko-KR')}))+'</div></div>'
+    +(card.solved?requestStamp():'<button type="button" data-act="request-give">'+esc(REQUEST_TEXT.give)+'</button>')+'</footer>';
   delete panel.dataset.stock;
   syncRequestStock(panel);
   panel.querySelector('[aria-pressed=true]').focus({preventScroll:true});
@@ -9321,7 +9332,7 @@ function syncRequestStock(panel){
   if(give){
     const enough=hasRequestMaterials(state,card);
     give.disabled=!today||!enough;
-    give.textContent=enough?REQUEST_TEXT.give:REQUEST_TEXT.shortage;
+    panel.querySelector('.request-shortage').hidden=enough;
     if(!enough)give.setAttribute('aria-description',REQUEST_TEXT.shortage);
     else give.removeAttribute('aria-description');
   }
@@ -12814,7 +12825,7 @@ function menuPictures(){
   if(pictureGroups)return pictureGroups;
   const pick=pattern=>loadingList().filter(path=>pattern.test(path));
   return pictureGroups={
-    requests:pick(/^img\/(away\/parchment|guestbook\/paper|adventure\/parchment|restaurant\/order-tickets\/shelf-wood)\./),
+    requests:pick(/^img\/(away\/parchment|guestbook\/paper|adventure\/(parchment|start-(normal|disabled|hover|pressed))|restaurant\/order-tickets\/shelf-wood)\./),
     board:pick(/^img\/village\/(frame|notices)\./),
     shop:pick(/^img\/shop\/(banner|menu-[\w-]+|costume-orb|icon-ticket|icon-piece)\./),
     draw:[...pick(/^img\/shop\/draw\/ready\/panel\./),

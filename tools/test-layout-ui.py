@@ -225,6 +225,7 @@ def check_village_requests(browser, url, captures=None):
         expect(page.locator(".request-slip")).to_have_count(6)
 
     slips = page.locator(".request-slip")
+    detail = page.locator(".request-detail")
     message = page.locator(".request-message")
     give = page.locator('[data-act="request-give"]')
     confirm = page.locator('[data-act="request-confirm"]')
@@ -237,6 +238,8 @@ def check_village_requests(browser, url, captures=None):
     longest = max(range(6), key=lambda i: len(board["cards"][i]["materials"]))
     slips.nth(longest).tap()
     expect(page.locator(".request-copy p")).to_have_text(board["cards"][longest]["story"])
+    expect(give).to_have_text("완료")
+    expect(detail.locator(".request-shortage")).to_be_hidden()
     capture("board")
     for w,h in [(960,600),(1000,750),(844,390),(390,844),(1280,800)]:
         page.set_viewport_size({"width":w,"height":h})
@@ -247,6 +250,12 @@ def check_village_requests(browser, url, captures=None):
         expect(page.locator("#device-gate")).to_be_hidden()
         assert page.evaluate("document.body.scrollWidth<=innerWidth")
         expect(give).to_be_in_viewport(ratio=1)
+        expect(detail.locator(".request-heading img")).to_be_in_viewport(ratio=1)
+        assert detail.evaluate("""el => {
+            const right=selector=>el.querySelector(selector).getBoundingClientRect().right;
+            return Math.abs(right('.request-reward')-right('footer'))<1 &&
+                el.querySelector('.request-copy').scrollWidth<=el.querySelector('.request-copy').clientWidth;
+        }"""), (w,h)
         assert page.locator(".request-panel").evaluate("""el => {
             const rect=el.getBoundingClientRect();
             return el.scrollWidth<=el.clientWidth && [...el.querySelectorAll('button')].every(b=>{
@@ -263,9 +272,21 @@ def check_village_requests(browser, url, captures=None):
     assert stored()["requests"] == board and stored()["gold"] == 4500
     coins = 4500
     stock = stored()["guestWorld"]["items"]
+    grade_colors = {}
     for n,index in enumerate([longest]+[i for i in range(6) if i!=longest]):
         card = board["cards"][index]
         slips.nth(index).tap()
+        author = slips.nth(index).locator(".request-author")
+        name = author.locator("span").first.evaluate("el => el.firstChild.textContent")
+        portrait = author.locator(":scope > img").get_attribute("src")
+        expect(detail.locator(".request-heading img")).to_have_attribute("src", portrait)
+        expect(detail.locator("h3")).to_have_text(card["title"])
+        expect(detail.locator(".request-byline")).to_have_text(f'[{card["grade"]}] {name}')
+        expect(detail.locator(".request-reward")).to_have_text(f'보상 {card["gold"]:,}골드')
+        color = detail.locator(".request-grade").evaluate("el => getComputedStyle(el).color")
+        expect(detail.locator("h3")).to_have_css("color", color)
+        assert grade_colors.setdefault(card["grade"], color) == color
+        assert len(set(grade_colors.values())) == len(grade_colors)
         give.tap()
         confirm.tap()
         expect(message).to_contain_text(f'{card["gold"]:,}골드를 받았어요.')
@@ -343,9 +364,11 @@ def check_village_requests(browser, url, captures=None):
     expect(page.locator("#loading")).to_be_hidden(timeout=25000)
     page.locator(".village-board").click()
     page.locator(".board-requests").click()
-    empty = page.get_by_role("button", name="건네주기", exact=True)
+    empty = page.get_by_role("button", name="완료", exact=True)
     expect(empty).to_be_disabled()
-    expect(empty).to_have_text("재료가 모자라요")
+    expect(empty).to_have_text("완료")
+    expect(page.locator(".request-shortage")).to_be_visible()
+    expect(page.locator(".request-shortage")).to_have_text("재료가 모자라요")
     expect(page.locator(".request-copy li.missing")).to_have_count(len(tomorrow["requests"]["cards"][0]["materials"]))
     capture("empty")
     assert stored()["requests"] == tomorrow["requests"] and stored()["gold"] == tomorrow["gold"]
