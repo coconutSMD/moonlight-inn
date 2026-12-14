@@ -912,6 +912,23 @@ def check_dor_debut(browser, url, captures=None):
     ctx.close()
 
 
+def check_arrival_controls(page):
+    for panel in ("#top", "#view", "#tabs", "#keeper-hud", "#event-dock"):
+        expect(page.locator(panel)).to_be_hidden()
+    assert page.evaluate("""() => ['#app','#world','#keeper-hud','#event-dock'].every(s=>document.querySelector(s).inert)""")
+    page.keyboard.press("Tab")
+    assert not page.evaluate("document.activeElement.closest('#app,#world,#keeper-hud,#event-dock') !== null")
+    for selector in ('.village-board', '#world .inn', '#keeper-hud', '[data-act="attendance"]',
+                     '#top [data-act="settings"]', '#tabs [data-tab="guide"]', '#tabs [data-tab="shop"]'):
+        x, y = page.locator(selector).evaluate("""el=>{
+            const r=el.getBoundingClientRect();
+            return [r.x+r.width/2,r.y+r.height/2];
+        }""")
+        page.touchscreen.tap(x, y)
+        expect(page.locator("#layer")).to_be_hidden()
+        expect(page.locator('#tabs [data-tab="inn"]')).to_have_attribute("aria-current", "page")
+
+
 def check_jinuk_visit(browser, url, captures=None):
     ctx = browser.new_context(viewport={"width": 1000, "height": 750}, has_touch=True, locale="ko-KR")
     page = ctx.new_page()
@@ -921,29 +938,40 @@ def check_jinuk_visit(browser, url, captures=None):
     page.clock.install(time=now)
     page.clock.pause_at(now + timedelta(seconds=1))
     open_fixture_storage(page, url + "dev/")
-    key = ("dev:" if "/moonlight-inn/" in url else "") + "moonlight-inn-v1"
+    key = "dev:moonlight-inn-v1"
     page.evaluate("""key => {
         const ids=['dodoring','bami','haeba','puru','dor','namuna'];
-        localStorage.setItem(key, JSON.stringify({v:1,innkeeper:'솔잎',inn:3,welcomeLevels:[2,3],boardBuilt:true,hotSpringLevel:1,
+        localStorage.setItem(key, JSON.stringify({v:1,innkeeper:'솔잎',inn:3,gold:1200,welcomeLevels:[2,3],boardBuilt:true,hotSpringLevel:1,
             heroes:{},parties:[],openingCue:'',dodoringLetter:'read',discovered:ids,nextGuest:2000,lastSeen:Date.now(),
             guestWorld:{guestbookGuide:'read',introduced:ids,preferenceGuide:'read'}}));
     }""", key)
     page.goto(url + "dev/?t=13:00")
-    page.clock.run_for(2800)
+    page.locator("#loading.done").wait_for(state="attached")
     walker = page.locator('.guest-walk[data-arriving] .guest-sprite[data-sheet*="/jinuk/side-left"]')
-    expect(walker).to_be_visible()
+    # An open dialog finishes first. The walk takes over when the player closes it.
+    page.clock.run_for(600)
+    page.locator('#top [data-act="settings"]').tap()
+    page.clock.run_for(2500)
+    expect(page.locator("#settings-title")).to_be_visible()
+    expect(walker).to_have_count(0)
+    page.locator('#layer button[data-act="close"]').tap()
+    advance_until_visible(page, walker)
+    check_arrival_controls(page)
     start_x = walker.bounding_box()["x"]
-    page.clock.run_for(1000)
+    page.clock.run_for(2000)
     assert walker.bounding_box()["x"] < start_x
     if captures:
         page.screenshot(path=captures / "모량여관-지눅-입장.png")
     notice = page.get_by_role("dialog", name="새로운 손님이 등장했어요!")
     advance_until_visible(page, notice)
     expect(notice.get_by_role("heading", name="지눅")).to_be_visible()
+    expect(page.locator("#tabs")).to_be_visible()
     expect(notice).to_contain_text("온천 냄새")
     expect(notice.get_by_alt_text("지눅 증명사진")).to_have_attribute("src", asset_url("img/guests/jinuk/portrait.webp"))
     expect(page.locator(".spring-basin .guest-service")).to_have_count(0)
     page.reload()
+    page.locator("#loading.done").wait_for(state="attached")
+    page.clock.run_for(600)
     expect(notice).to_be_visible()
     if captures:
         page.screenshot(path=captures / "모량여관-지눅-새손님.png")
@@ -975,7 +1003,7 @@ def check_namuna_visit(browser, url, captures=None):
         page.clock.install(time=now)
         page.clock.pause_at(now + timedelta(seconds=1))
         open_fixture_storage(page, url + "dev/")
-        key = ("dev:" if "/moonlight-inn/" in url else "") + "moonlight-inn-v1"
+        key = "dev:moonlight-inn-v1"
         page.evaluate("""([key,spring]) => {
             const ids=['dodoring','bami','haeba','puru','dor'];
             if(spring)ids.push('jinuk');
@@ -983,18 +1011,30 @@ def check_namuna_visit(browser, url, captures=None):
             const guests=residents.map((characterId,i)=>({id:i+1,characterId,total:7200000,left:7200000,
                 roomRate:7,extraRolls:1,wantsService:false}));
             localStorage.setItem(key,JSON.stringify({v:1,innkeeper:'솔잎',inn:3,welcomeLevels:[2,3],boardBuilt:true,hotSpringLevel:Number(spring),quickTimers:!spring,
-                heroes:{},parties:[],guests,discovered:ids,guestWorld:{guestbookGuide:'read',introduced:ids},openingCue:'',
+                gold:1200,heroes:{},parties:[],guests,discovered:ids,guestWorld:{guestbookGuide:'read',introduced:ids},openingCue:'',
                 dodoringLetter:'read',nextGuest:2000,lastSeen:Date.now()}));
         }""", [key, spring])
         page.goto(url + "dev/?t=14:30")
-        page.clock.run_for(2600)
+        page.locator("#loading.done").wait_for(state="attached")
+        if not spring:
+            page.clock.run_for(600)
+            page.locator('#tabs [data-tab="guide"]').tap()
+            expect(page.locator('#tabs [data-tab="guide"]')).to_have_attribute("aria-current", "page")
         walker = page.locator('.guest-walk[data-arriving]').filter(has=page.locator('[data-sheet*="/namuna/side-left"]'))
-        expect(walker).to_be_visible()
+        advance_until_visible(page, walker)
+        check_arrival_controls(page)
+        if not spring:
+            page.reload()
+            page.locator("#loading.done").wait_for(state="attached")
+            page.clock.run_for(600)
+            advance_until_visible(page, walker)
+            check_arrival_controls(page)
         x = walker.bounding_box()["x"]
         page.clock.run_for(850)
         assert walker.bounding_box()["x"] < x
         expect(page.locator("#opening")).to_be_hidden()
         if captures and spring:
+            page.clock.run_for(3000)
             page.screenshot(path=captures / "나무나-입장.png")
         if not spring:
             page.clock.run_for(3000)
@@ -1006,6 +1046,8 @@ def check_namuna_visit(browser, url, captures=None):
         expect(photo).to_have_attribute("src", asset_url("img/guests/namuna/portrait.webp"))
         expect(page.locator(".guest-service")).to_have_count(0)
         page.reload()
+        page.locator("#loading.done").wait_for(state="attached")
+        page.clock.run_for(600)
         expect(notice).to_be_visible()
         expect(page.locator(".guest-walk[data-arriving]")).to_have_count(0)
         for width, height in [(1280,800),(844,390),(390,844),(1000,750)]:
@@ -1016,6 +1058,7 @@ def check_namuna_visit(browser, url, captures=None):
             page.screenshot(path=captures / "나무나-새손님.png")
         notice.get_by_role("button", name="확인").tap()
         expect(notice).to_be_hidden()
+        assert page.evaluate("""() => ['#app','#world','#keeper-hud','#event-dock'].every(s=>!document.querySelector(s).inert)""")
         page.clock.run_for(2000)
         card = page.locator("article.guest").filter(has=page.get_by_role("heading", name="나무나", exact=True))
         expect(card.locator(".guest-portrait")).to_have_css("background-image", re.compile(r"namuna/portrait\.webp"))

@@ -2575,6 +2575,8 @@ body:has(.costume-results:not([data-reveal="loading"])) .shop2-gacha{visibility:
 /* Opening scene: the scenery stays visible under the dialogue. */
 body.in-opening #app,body.in-opening #toast,body.in-opening .build-sign,body.in-opening .world-guest{visibility:hidden}
 body.in-opening #world{visibility:visible}
+/* 첫 방문 손님이 걷는 동안 풍경과 손님은 남기고 메뉴의 자리는 유지한다. */
+body.in-guest-arrival :is(#app,#event-dock,#keeper-hud,#toast,#perf-badge,.build-sign,.merchant-leaves){visibility:hidden}
 body.in-guest-debut #world .drift,body.in-guest-debut #world .grass,body.in-guest-debut #world .tent,
 body.in-guest-debut .board-site::before,body.in-guest-debut .board-site::after{animation-play-state:paused}
 #opening[hidden],#opening [hidden]{display:none}
@@ -3584,7 +3586,7 @@ const GUESTS=[
       {id:'home',text:'주인님, 저 다녀왔어요!',mood:'미소'})
   },
   guide:{intro:'밤마다 마을의 밤길을 책임지는 등불지기.',unlock:'여관 5레벨부터 찾아오는 으냉을 만난다.'},
-  firstVisitWhen:s=>s.inn>=ANNEX_LEVEL,joinsQueueOnUnlock:true,firstVisitUsesFacility:true,firstVisitNoticeOnly:true,
+  firstVisitWhen:s=>s.inn>=ANNEX_LEVEL,joinsQueueOnUnlock:true,firstVisitUsesFacility:true,
   lodging:{level:5,weight:1,tier:0,food:0}}
 ];
 // 방문 추첨에 쓰는 GUESTS 순서는 유지하고, 도감에서만 마을 책갈피 → 등급 → 첫 등장 레벨 → 이름순으로 번호를 매긴다.
@@ -6086,9 +6088,6 @@ function finishGuestDebut(id){
   if(state.newGuestNotice)state.guestNoticeQueue.push(id);
   else state.newGuestNotice=id;
 }
-function guestWelcomePhase(guest,saved){
-  return guest.firstVisitNoticeOnly||saved==='ready'?'ready':'arriving';
-}
 function acknowledgeGuestNotice(){
   const stay=state.guests.find(stay=>stay.characterId===state.newGuestNotice&&stay.welcome);
   if(stay){
@@ -6128,7 +6127,7 @@ function checkIn(guest,service=LODGING_SERVICE,firstVisit=false,walks){
   if(firstAdmission)registerGuest(guest);
   if(welcome){
     state.newGuestNotice=guest.id;
-    stay.welcome=guestWelcomePhase(guest);
+    stay.welcome='arriving';
   }
   if(lodging)stay.roomRate=roomRate();
   else stay.kind='service';
@@ -6766,7 +6765,7 @@ function restoreStays(s){
     const seed=Number.isSafeInteger(stay.seed)&&stay.seed>=0?stay.seed:0;
     const restored=makeStay(guest,{id,total,left:Math.max(0,total-elapsed),seed});
     if(guest.firstVisitUsesFacility&&s.newGuestNotice===guest.id)
-      restored.welcome=guestWelcomePhase(guest,stay.welcome);
+      restored.welcome=stay.welcome==='ready'?'ready':'arriving';
     for(const key of ['pay','food','tier']){
       if(Number.isSafeInteger(stay[key])&&stay[key]>=0)restored[key]=stay[key];
     }
@@ -7454,7 +7453,7 @@ const WORLD={"phases":{"dawn":{"bg":"img/sky/dawn/bg.webp?h=bd87ecd8","top":"#10
 // ===== ASSET HASH START =====
 // tools/prep-assets.py 가 만든 값. 손으로 고치지 말고 도구를 다시 돌린다.
 const ASSET_HASH={"img/items/bat-wing.webp":"ee4920fd","img/items/bone.webp":"229e396b","img/items/borders/border-hero.webp":"3420e809","img/items/borders/border-high.webp":"4a7086e0","img/items/borders/border-legend.webp":"a8837052","img/items/borders/border-legendary.webp":"ea04d188","img/items/borders/border-rare.webp":"b83136f1","img/items/borders/border-uncommon.webp":"2fc9b550","img/items/borders/border-unique.webp":"4ed4fb85","img/items/broken-arrow.webp":"c4513f2e","img/items/gravel.webp":"be6cafaa","img/items/leaf.webp":"2dc55012","img/items/leather.webp":"83e3d5c2","img/items/pebble.webp":"bb421cfb","img/items/rope.webp":"d5efab0c","img/items/slime-jelly.webp":"b143caac","img/items/spider-silk.webp":"05276df5","img/items/twig.webp":"90b243ce","img/items/wild-mushroom.webp":"adb7aefd","img/items/wolf-tooth.webp":"ab453918","img/items/worn-glove.webp":"1db7593b","img/guestbook/catalog/anonymous-guest.webp":"5697e2fe","img/guestbook/catalog/bag.webp":"5ce37547","img/guestbook/catalog/chest.webp":"82af622d","img/guestbook/catalog/mushroom-soup.webp":"9d455d96","img/guestbook/catalog/oakleaf-potion.webp":"5baa3213","img/guestbook/catalog/wooden-cookbook.webp":"bd7a9b3b","img/tutorial/bag-items.webp":"c3bcd972","img/tutorial/bathing.webp":"cdc91759","img/tutorial/guest-cards.webp":"0db8839f","img/tutorial/item-sale.webp":"d454b4b7","img/tutorial/merchant-level.webp":"1d96952d","img/tutorial/merchant-loot.webp":"37206ff0","img/tutorial/merchant-shelf.webp":"fdba49d0","img/tutorial/merchant-visit.webp":"119f0df1","img/tutorial/return-gift.webp":"7e9337f1","img/tutorial/spring-hours.webp":"d473d2b6","img/tutorial/walking.webp":"78d61a86","img/restaurant/order-tickets/bone-soup.webp":"a6143b28","img/restaurant/order-tickets/chill.webp":"48a30df4","img/restaurant/order-tickets/coin.webp":"ba502254","img/restaurant/order-tickets/cookbook.webp":"cf108762","img/restaurant/order-tickets/crate.webp":"3e7a6121","img/restaurant/order-tickets/flip.webp":"afcb85ec","img/restaurant/order-tickets/frame.webp":"18f30c34","img/restaurant/order-tickets/fried-bat-wings.webp":"e3facc88","img/restaurant/order-tickets/header.webp":"9d32e7ee","img/restaurant/order-tickets/lock.webp":"1ac7faff","img/restaurant/order-tickets/mushroom-pudding.webp":"8dca65e5","img/restaurant/order-tickets/panel-wood.webp":"67f85474","img/restaurant/order-tickets/restaurant-lv1.webp":"def92d42","img/restaurant/order-tickets/restaurant-lv2-preview.webp":"98a3a91c","img/restaurant/order-tickets/shelf-frame.webp":"815c8ce7","img/restaurant/order-tickets/shelf-plate.webp":"b5f3e466","img/restaurant/order-tickets/shelf-wood.webp":"819897cb","img/restaurant/order-tickets/slime-pudding.webp":"bc7a50eb","img/restaurant/order-tickets/stir.webp":"98c30fe7","img/restaurant/order-tickets/upgrade.webp":"297a80b2","audio/inn-theme-2.mp3":"de4b79db","audio/inn-theme-3.mp3":"cd58d405","audio/inn-theme-4.mp3":"67d60e5f","audio/inn-theme-5.mp3":"94db9525","audio/inn-theme.mp3":"4001084b"};
-const BUILD='703891e86fc4';
+const BUILD='4db06ee80456';
 // ===== ASSET HASH END =====
 // Every picture and font address carries a fingerprint of the file, so a changed file is fetched
 // at once and an unchanged one stays cached. Addresses written in this file are stamped by the tool;
@@ -10858,6 +10857,7 @@ const VIEWS={bag:viewBag,inn:viewInn,quest:viewQuest,guide:viewGuide,relic:viewR
 /* ---- modals ---- */
 let modalReturn=null;
 function openModal(html,titleId='',backLabel=''){
+  watchArrival(null);
   const l=$('#layer');
   if(titleId!=='village-board-title')atlasPictures.clear();
   if(l.hidden)modalReturn=document.activeElement;
@@ -10980,12 +10980,25 @@ function openGuestNotice(title,profile,action='확인'){
   layer.querySelector('.sheet').setAttribute('aria-labelledby','guest-notice-title');
   button.textContent=action;button.focus({preventScroll:true});
 }
+// 첫 방문에만 조작을 잠근다. 다음 알림이나 별도 장면이 화면을 넘겨받을 때까지 유지한다.
+let watchedArrival=null;
+function watchArrival(stay){
+  if(watchedArrival===stay)return;
+  watchedArrival=stay;
+  const active=Boolean(stay);
+  document.body.classList.toggle('in-guest-arrival',active);
+  $('#app').inert=$('#world').inert=active||!!openingGuest||!$('#layer').hidden;
+  $('#keeper-hud').inert=$('#event-dock').inert=active;
+}
 function playNewGuestArrival(){
   const arrival=state.guests.find(stay=>stay.characterId===state.newGuestNotice&&stay.welcome==='arriving');
   if(!arrival)return false;
   if(tab!=='inn')setTab('inn');
   if(!guestWalks.some(w=>w.stay===arrival))playGuestWalks([{stay:arrival,entering:true}]);
-  if(guestWalks.some(w=>w.stay===arrival))return true;
+  if(guestWalks.some(w=>w.stay===arrival)){
+    watchArrival(arrival);
+    return true;
+  }
   arrival.welcome='ready';
   return false;
 }
@@ -12289,7 +12302,7 @@ function playPendingScene(){
       :w.characterId==='dodoring'&&state.dodoringLetter==='unread'));
 }
 function presentGameEvents(){
-  if(openingGuest||sessionParked||document.hidden||guideTarget)return;
+  if(openingGuest||watchedArrival?.welcome==='arriving'||sessionParked||document.hidden||guideTarget)return;
   const layer=$('#layer');
   if(needsInnkeeper(state,returningToSave)){
     if(layer.hidden)showInnkeeperSign();
@@ -12667,6 +12680,7 @@ const guestGiftNotices=[];
 const serviceGuests=new Map();
 let guestWalkFrame=0,guestWalkPausedAt=0;
 function clearWorldGuests(){
+  watchArrival(null);
   cancelAnimationFrame(guestWalkFrame);guestWalkFrame=0;
   for(const walk of guestWalks)walk.actor.remove();
   guestWalks.length=0;
@@ -12908,7 +12922,7 @@ document.addEventListener('click',function(e){
     if(e.target.closest('[data-act="resume-session"]'))location.reload();
     return;
   }
-  if(writeFailed||restoring||starting)return;
+  if(writeFailed||restoring||starting||watchedArrival)return;
   if(!state){
     if(e.target.closest('[data-act="resume-session"]'))location.reload();
     if(e.target.closest('[data-act="import-file"]'))$('#record-file').click();
@@ -13521,6 +13535,7 @@ function showEvolutionResult(){
   $('#layer').classList.add('evolution-result-open');
 }
 function beginOpening(animateCamera=false,affinity=null,evolution=false){
+  watchArrival(null);
   cancelAnimationFrame(guestWalkFrame);guestWalkFrame=0;
   guestWalkPausedAt=performance.now();
   if(guideTarget)pointGuideAt(null);

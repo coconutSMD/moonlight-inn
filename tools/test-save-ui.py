@@ -328,6 +328,8 @@ def check_affinity_return(browser, public, *, authored=False, article=False, cap
         page.clock.run_for(1400)
     else:
         advance_until_visible(page, page.locator("[data-arriving]"))
+        expect(page.locator("#tabs")).to_be_visible()
+        assert page.evaluate("!document.querySelector('#app').inert && !document.querySelector('#world').inert")
         page.clock.run_for(11000)
     if authored:
         scene = page.get_by_role("dialog", name="검사용 만남")
