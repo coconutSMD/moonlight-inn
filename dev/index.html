@@ -13,9 +13,9 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
 <!-- The first screen uses these three fonts; start them with the page instead of after the styles. -->
-<link rel="preload" href="fonts/Paperlogy-4Regular.woff2?h=30f341c4" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="fonts/Paperlogy-5Medium.woff2?h=af6f69dd" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="fonts/heading.woff2?h=0cf2405e" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/Paperlogy-4Regular.woff2?h=c5389015" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/Paperlogy-5Medium.woff2?h=3ec77225" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/heading.woff2?h=38c8b776" as="font" type="font/woff2" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Jua&display=swap" rel="stylesheet">
@@ -116,12 +116,12 @@ textarea{
 #world .grass.gust{animation:gust 2.4s steps(24,jump-none) 1}
 @keyframes gust{from{background-position-y:0}to{background-position-y:var(--gend)}}
 /* Gmarket Sans Medium · short labels and figures */
-@font-face{font-family:InnDisplay;src:url(fonts/GmarketSansTTFMedium.woff2?h=526577c9) format('woff2');font-weight:500;font-display:swap}
-@font-face{font-family:SignHeading;src:url(fonts/heading.woff2?h=0cf2405e) format('woff2');font-display:swap}
-@font-face{font-family:SignCountdown;src:url(fonts/countdown.woff2?h=92fad76d) format('woff2');font-display:swap}
-@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-3Light.woff2?h=9dcccced) format('woff2');font-weight:300;font-display:swap}
-@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-4Regular.woff2?h=30f341c4) format('woff2');font-weight:400;font-display:swap}
-@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-5Medium.woff2?h=af6f69dd) format('woff2');font-weight:500;font-display:swap}
+@font-face{font-family:InnDisplay;src:url(fonts/GmarketSansTTFMedium.woff2?h=471b829b) format('woff2');font-weight:500;font-display:swap}
+@font-face{font-family:SignHeading;src:url(fonts/heading.woff2?h=38c8b776) format('woff2');font-display:swap}
+@font-face{font-family:SignCountdown;src:url(fonts/countdown.woff2?h=7e867274) format('woff2');font-display:swap}
+@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-3Light.woff2?h=2292d643) format('woff2');font-weight:300;font-display:swap}
+@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-4Regular.woff2?h=c5389015) format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-5Medium.woff2?h=3ec77225) format('woff2');font-weight:500;font-display:swap}
 .build-sign{
   position:absolute;left:618px;top:607px;transform:translate(-50%,-100%);width:9.5em;aspect-ratio:264/167;
   background:url(img/build-sign.webp?h=6266943f) center/contain no-repeat;image-rendering:pixelated;pointer-events:none;
@@ -5332,6 +5332,56 @@ const PLAYER_ADVENTURE_EXP=Object.fromEntries(PLAYER_ADVENTURE_GRADES.map(g=>[g,
 //   일반 쉽게 깬다(약 2.3→1.1초, 새싹 0~1, 기회 3) · 희귀 집중(1.1→0.57초, 새싹 1~3, 벌레 0~1) ·
 //   레어 꽤 집중(0.87→0.48초, 새싹 2~4, 벌레 1) · 고급 도전(0.77→0.38초, 새싹 3~4, 벌레 1~2).
 /* DEV_ONLY_START */
+// 128칸 원화의 정면 팔은 어깨(53,86)에서 손(47,99)까지 약 14.3칸이다.
+// 화면 왼쪽·오른쪽의 팔은 바깥 수평선, 다리는 아래 수직선에서 잰 각도 두 개로만 움직인다.
+const DANCE_POSES=[
+  {name:'기본 자세',arms:[[56,75],[56,75]],legs:[[0,0],[0,0]],lean:0,nod:0,shift:0},
+  {name:'한 손 지붕',arms:[[-21,-89],[33,80]],legs:[[81,36],[-11,-8]],lean:13,nod:14,shift:2},
+  {name:'가슴 앞 손 펴기',arms:[[16,47],[41,168]],legs:[[-7,3],[59,42]],lean:-20,nod:-8,shift:0},
+  {name:'볼 옆에서 아래 가리키기',arms:[[-25,-105],[-25,-105]],legs:[[47,-29],[47,-29]],lean:0,nod:0,shift:0},
+  {name:'양팔 만세',arms:[[-18,-48],[-18,-48]],legs:[[45,32],[45,32]],lean:0,nod:0,shift:0,jump:10}
+];
+function danceJoints(p,t=1,air=0,bend=0){
+  const pose=DANCE_POSES[p],rest=DANCE_POSES[0],rad=Math.PI/180;
+  const tilt=pose.lean*t*rad,head=pose.nod*t*rad;
+  const sin=Math.sin(tilt),cos=Math.cos(tilt);
+  const angles=(part,i)=>pose[part][i].map((to,j)=>{
+    const from=rest[part][i][j];
+    return (from+(to-from)*t)*rad;
+  });
+  const waistX=63.5+pose.shift*t;
+  const legs=[-1,1].map((side,i)=>{
+    const [thigh,shin]=angles('legs',i),hip=waistX+side*6.5;
+    const a=thigh+bend*rad,b=shin-bend*rad;
+    const knee=hip+side*6*Math.sin(a),ankle=knee+side*5.5*Math.sin(b);
+    const y=6*Math.cos(a);
+    return {hip,knee,ankle,kneeY:y,ankleY:y+5.5*Math.cos(b),turn:-side*a};
+  });
+  // 몸을 지탱하는 발의 밑창을 바닥에 고정한다. 만세일 때만 두 발이 함께 뜬다.
+  const lift=(pose.jump||0)*air;
+  const waistY=115.5-Math.max(...legs.map(l=>l.ankleY))-lift;
+  const body=(x,y)=>[waistX+x*cos-y*sin,waistY+x*sin+y*cos];
+  const arms=[-1,1].map((side,i)=>{
+    const [a,b]=angles('arms',i),S=body(side*10.5,-18);
+    const E=[S[0]+side*7.5*Math.cos(a),S[1]+7.5*Math.sin(a)];
+    const H=[E[0]+side*7*Math.cos(b),E[1]+7*Math.sin(b)];
+    return [S,E,H];
+  });
+  return {arms,legs,waistX,waistY,tilt,neck:body(0,-24),head,t};
+}
+const DANCE_FRAME_MS=32;
+// 일반 동작은 96ms에 도달한다. 만세는 무릎을 굽힌 뒤 뛰고 가장 짧은 시범(407ms) 안에 착지한다.
+function danceFrames(p,animated){
+  if(!p||!animated)return [danceJoints(p)];
+  if(!DANCE_POSES[p].jump)return [.25,.55,.82,1].map(t=>danceJoints(p,t));
+  const frames=[danceJoints(p,.25,0,32),danceJoints(p,.55)];
+  for(let i=1;i<8;i++){
+    const f=i/8;
+    frames.push(danceJoints(p,Math.min(1,.55+2*f),4*f*(1-f)));
+  }
+  frames.push(danceJoints(p,1,0,24),danceJoints(p));
+  return frames;
+}
 const DANCE_ROUNDS=5;
 function danceLevel(count,seconds,beatMs){
   return Array.from({length:DANCE_ROUNDS},(_,i)=>({count:count+i,inputMs:(seconds-i)*1000,beatMs:beatMs-50*i}));
@@ -8014,7 +8064,7 @@ const WORLD={"phases":{"dawn":{"bg":"img/sky/dawn/bg.webp?h=bd87ecd8","top":"#10
 // ===== ASSET HASH START =====
 // tools/prep-assets.py 가 만든 값. 손으로 고치지 말고 도구를 다시 돌린다.
 const ASSET_HASH={"img/items/bat-wing.webp":"ee4920fd","img/items/bone.webp":"229e396b","img/items/borders/border-hero.webp":"3420e809","img/items/borders/border-high.webp":"4a7086e0","img/items/borders/border-legend.webp":"a8837052","img/items/borders/border-legendary.webp":"ea04d188","img/items/borders/border-rare.webp":"b83136f1","img/items/borders/border-uncommon.webp":"2fc9b550","img/items/borders/border-unique.webp":"4ed4fb85","img/items/broken-arrow.webp":"c4513f2e","img/items/gravel.webp":"be6cafaa","img/items/leaf.webp":"2dc55012","img/items/leather.webp":"83e3d5c2","img/items/pebble.webp":"bb421cfb","img/items/rope.webp":"d5efab0c","img/items/slime-jelly.webp":"b143caac","img/items/spider-silk.webp":"05276df5","img/items/twig.webp":"90b243ce","img/items/wild-mushroom.webp":"adb7aefd","img/items/wolf-tooth.webp":"ab453918","img/items/worn-glove.webp":"1db7593b","img/guestbook/catalog/anonymous-guest.webp":"5697e2fe","img/guestbook/catalog/bag.webp":"5ce37547","img/guestbook/catalog/chest.webp":"82af622d","img/guestbook/catalog/mushroom-soup.webp":"9d455d96","img/guestbook/catalog/oakleaf-potion.webp":"5baa3213","img/guestbook/catalog/wooden-cookbook.webp":"bd7a9b3b","img/tutorial/bag-items.webp":"c3bcd972","img/tutorial/bathing.webp":"cdc91759","img/tutorial/guest-cards.webp":"0db8839f","img/tutorial/item-sale.webp":"d454b4b7","img/tutorial/merchant-level.webp":"1d96952d","img/tutorial/merchant-loot.webp":"37206ff0","img/tutorial/merchant-shelf.webp":"fdba49d0","img/tutorial/merchant-visit.webp":"119f0df1","img/tutorial/return-gift.webp":"7e9337f1","img/tutorial/spring-hours.webp":"d473d2b6","img/tutorial/walking.webp":"78d61a86","img/restaurant/order-tickets/bone-soup.webp":"a6143b28","img/restaurant/order-tickets/chill.webp":"48a30df4","img/restaurant/order-tickets/coin.webp":"ba502254","img/restaurant/order-tickets/cookbook.webp":"cf108762","img/restaurant/order-tickets/crate.webp":"3e7a6121","img/restaurant/order-tickets/flip.webp":"afcb85ec","img/restaurant/order-tickets/frame.webp":"18f30c34","img/restaurant/order-tickets/fried-bat-wings.webp":"e3facc88","img/restaurant/order-tickets/header.webp":"9d32e7ee","img/restaurant/order-tickets/lock.webp":"1ac7faff","img/restaurant/order-tickets/mushroom-pudding.webp":"8dca65e5","img/restaurant/order-tickets/panel-wood.webp":"67f85474","img/restaurant/order-tickets/restaurant-lv1.webp":"def92d42","img/restaurant/order-tickets/restaurant-lv2-preview.webp":"98a3a91c","img/restaurant/order-tickets/shelf-frame.webp":"815c8ce7","img/restaurant/order-tickets/shelf-plate.webp":"b5f3e466","img/restaurant/order-tickets/shelf-wood.webp":"819897cb","img/restaurant/order-tickets/slime-pudding.webp":"bc7a50eb","img/restaurant/order-tickets/stir.webp":"98c30fe7","img/restaurant/order-tickets/upgrade.webp":"297a80b2","audio/inn-theme-2.mp3":"de4b79db","audio/inn-theme-3.mp3":"cd58d405","audio/inn-theme-4.mp3":"67d60e5f","audio/inn-theme-5.mp3":"94db9525","audio/inn-theme.mp3":"4001084b"};
-const BUILD='a94db53e90b3';
+const BUILD='93c4b4fc8260';
 // ===== ASSET HASH END =====
 // Every picture and font address carries a fingerprint of the file, so a changed file is fetched
 // at once and an unchanged one stays cached. Addresses written in this file are stamped by the tool;
@@ -12788,7 +12838,7 @@ function playCards(run){
 }
 /* DEV_ONLY_START */
 // 한 판에서 쓸 조교와 여관 주인의 다섯 자세만 만든다. 128×128 원화 격자 그대로 합성한다.
-async function danceFigures(outfit){
+async function danceFigures(outfit,animated=true){
   const coach=[5,2,0,0],player=['top','bottom','accessory','hand'].map(slot=>COSTUME_BY_ID.get(outfit[slot])?.number||0);
   const sources={};
   function canvas(w){
@@ -12808,17 +12858,9 @@ async function danceFigures(outfit){
   const skin=paint=>paint?peach:charcoal;
   // 정면 원화의 소매 안쪽 경계(왼쪽·오른쪽), 어깨와 소맷단 높이, 소매 반폭.
   const seams={
-    1:[54,74,81,94,4.3],5:[53,75,81,96,3.8],6:[53,75,82,98,5.8],
-    7:[53,75,81,98,4.6],8:[53,75,86,98,5.2],9:[53,75,81,98,5.9]
+    1:[54,74,81,94,4.3],5:[53,75,81,96,3.8],6:[53,75,82,99,5.8],
+    7:[53,75,81,98,4.6],8:[53,75,86,99,5.2],9:[53,75,81,98,5.9]
   };
-  // 왼팔을 기준으로 한 어깨·팔꿈치·손목. 동작마다 손 모양과 손목에서 뻗는 방향도 바꾼다.
-  const gestures=[
-    null,
-    {elbow:[23,72],wrist:[31,16],hand:'roof',head:[4,5],knee:true},
-    {elbow:[21,89],wrist:[76,86],hand:'flat',head:[-11,0],lean:9},
-    {elbow:[9,59],wrist:[37,50],hand:'point',head:[0,1],both:true},
-    {elbow:[23,69],wrist:[21,29],hand:'up',head:[0,0],both:true}
-  ];
   const I=(x,y)=>128*y+x;
   const pick=(arr,p)=>Math.min(arr.length-1,Math.max(0,Math.round(p*(arr.length-1))));
   const sleeveBins={};
@@ -12835,13 +12877,11 @@ async function danceFigures(outfit){
     return sleeveBins[key]=rows;
   }
   // 팔의 길이와 중심선까지의 거리에 해당하는 소매 원단을 좌우 각각 원화에서 가져온다.
-  function armLayer(dst,side,pose,top,paint){
-    const mirror=([x,y])=>[side<0?x:127-x,y];
-    const S=mirror([53-(pose.lean||0),86]),E=mirror(pose.elbow),H=mirror(pose.wrist);
+  function armLayer(dst,side,[S,E,H],top,paint){
     const cols=skin(paint),material=seams[top]&&sleeveRows(top,side);
     const length=(a,b)=>Math.hypot(b[0]-a[0],b[1]-a[1]);
     const u=length(S,E),v=length(E,H),full=u+v;
-    const clothEnd=top===1?u*.62:top===5?u+v*.1:u+v*.43;
+    const clothEnd=top===1?7.8:top===5?10.2:11.6;
     const clothStart=top===8||top===7&&side>0?2:-2.6;
     const ink=cols[0];
     const widthAt=t=>Math.min(1,Math.max(0,t/clothEnd));
@@ -12852,8 +12892,9 @@ async function danceFigures(outfit){
       const U=x-p[0]-a*dx,V=y-p[1]-a*dy;
       return [Math.hypot(U,V),off+a,side*(V*dx-U*dy),off+t];
     };
-    const x0=Math.min(S[0],E[0],H[0])-8,x1=Math.max(S[0],E[0],H[0])+8;
-    for(let y=H[1]-9;y<102;y++)for(let x=x0;x<=x1;x++){
+    const x0=Math.floor(Math.min(S[0],E[0],H[0]))-8,x1=Math.max(S[0],E[0],H[0])+8;
+    const y0=Math.floor(Math.min(S[1],E[1],H[1]))-8,y1=Math.max(S[1],E[1],H[1])+8;
+    for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){
       const aa=closest(x,y,S,E,0,u),bb=closest(x,y,E,H,u,v);
       const [d,t,n,raw]=(aa[0]<bb[0]?aa:bb);
       const s=widthAt(t),height=material?seams[top][4]:0;
@@ -12872,80 +12913,116 @@ async function danceFigures(outfit){
     }
   }
   function bodyPart(x,y,side,top){
-    if(y<80||y>103)return true;
+    if(y>103)return true;
     if(seams[top]){
       const [a,b,,cuff]=seams[top];
       if(y>cuff) return true;
       return side<0?x>=a:x<b;
     }
-    const left=y<=82?53:y<89?52:y<96?52:51;
+    const left=y<=82?53:y<96?52:51;
     return side<0?x>=left:x<=127-left;
   }
-  // 작은 손바닥, 손끝과 엄지를 원화와 같은 명암으로 찍는다.
-  function palm(dst,pose,side,paint){
-    const [hx,hy]=pose.wrist,colors=skin(paint);
-    const finger=(x1,y1,x2,y2,r)=>{
-      for(let y=Math.min(y1,y2)-r;y<=Math.max(y1,y2)+r;y++){
-        for(let x=Math.min(x1,x2)-r;x<=Math.max(x1,x2)+r;x++){
-          const dx=x2-x1,dy=y2-y1,t=Math.max(0,Math.min(1,((x-x1)*dx+(y-y1)*dy)/(dx*dx+dy*dy)));
-          const dist=Math.hypot(x-x1-t*dx,y-y1-t*dy);
-          if(dist<=r)dst[I(side<0?hx+x:127-hx-x,hy+y)]=colors[dist>r-1.2?0:y<y1?3:2];
+  // 자주 쓰는 몸통과 머리는 한 번만 분리한다. 기본 자세와 옷 무늬는 원화를 그대로 쓴다.
+  function parts(look,teacher){
+    const [top,bottom,paint,hand]=look;
+    const body=sources[paint],layers=(bottom===3?[bottom,top]:[top,bottom]).filter(Boolean);
+    const result={};
+    function part(name,pixel){
+      const pixels=new Uint32Array(128*128);
+      for(let y=0;y<120;y++)for(let x=0;x<128;x++){
+        const j=I(x,y);
+        pixels[j]=pixel(x,y,j)||0;
+      }
+      const c=canvas(128),g=ctx(c);
+      g.putImageData(new ImageData(new Uint8ClampedArray(pixels.buffer),128,128),0,0);
+      result[name]=c;
+    }
+    part('rest',(x,y,j)=>{
+      if(hand&&sources[hand][j])return sources[hand][j];
+      for(const id of layers)if(sources[id][j])return sources[id][j];
+      return body[j];
+    });
+    part('head',(x,y,j)=>y<80&&body[j]);
+    if(teacher){band(ctx(result.rest));result.band=canvas(128);band(ctx(result.band));}
+    part('body',(x,y,j)=>{
+      if(y<80)return 0;
+      const side=x<64?-1:1;
+      if(top&&bodyPart(x,y,side,top)&&sources[top][j])return sources[top][j];
+      if(y>105||!bodyPart(x,y,side,0))return 0;
+      return body[j]&&y>=91&&y<=103&&!bodyPart(x+side,y,side,0)?skin(paint)[0]:body[j];
+    });
+    part('feet',(x,y,j)=>y>=112&&body[j]);
+    if(bottom)part('bottom',(x,y,j)=>sources[bottom][j]);
+    if(hand)part('book',(x,y,j)=>sources[hand][j]);
+    return result;
+  }
+  // 원화의 손과 같은 굵기. 손 모양만 바꿔 손목 바깥으로 길게 늘어나는 것을 막는다.
+  const glove=[...charcoal.slice(0,3),rgba(143,133,136)];
+  const palms={
+    fist:['..00000..','.0333320.','032222220','032222220','022222220','022222210','012222110','.0111110.','..00000..'],
+    flat:['...00000000..','..0333333330.','.032222222220','032222222210.','03222221100..','022211100....','0211100......','.0000........'],
+    point:['.00000.....','0333320000.','03222233330','03222222210','0222221000.','01222210...','.0003210...','...03210...','...02110...','....000....']
+  };
+  function palm(dst,H,side,name,paint){
+    const [hx,hy]=H.map(Math.round),colors=paint?peach:glove;
+    palms[name].forEach((row,y)=>{
+      for(let x=0;x<row.length;x++)if(row[x]!=='.')dst[I(hx-side*(x-4),hy+y-4)]=colors[Number(row[x])];
+    });
+  }
+  function legs(dst,j,paint){
+    const colors=skin(paint);
+    for(const l of j.legs){
+      const top=j.waistY,low=top+l.ankleY;
+      for(let y=Math.floor(top-4);y<=Math.floor(low);y++){
+        const dy=Math.max(0,y-top),r=Math.min(1,dy/l.kneeY);
+        const mid=dy<=l.kneeY?l.hip+(l.knee-l.hip)*r:
+          l.knee+(l.ankle-l.knee)*(dy-l.kneeY)/(l.ankleY-l.kneeY);
+        const radius=dy<l.kneeY?6:5;
+        for(let x=Math.round(mid)-radius;x<=Math.round(mid)+radius;x++){
+          const d=x-mid;
+          dst[I(x,y)]=colors[Math.abs(d)>radius-1.5?0:d>2?1:d< -3?3:2];
         }
       }
-    };
-    if(pose.hand==='point'){
-      finger(1,0,10,1,2);finger(1,1,1,13,2);finger(-2,0,2,1,4);
-    }else if(pose.hand==='roof'){
-      finger(0,-1,6,-5,3);finger(5,-6,24,-6,3);
-    }else if(pose.hand==='flat'){
-      finger(0,0,17,-3,3);
-    }else{
-      finger(0,1,-1,-6,4);finger(1,0,5,-3,2);
     }
   }
-  function rig(look,p,teacher=false){
-    const [top,bottom,paint,hand]=look,pose=gestures[p];
-    const dst=new Uint32Array(128*128),body=sources[paint];
-    const layers=bottom===3?[top]:[bottom,top];
-    // 1·2번은 옆을 보며 빈손을 들고 책은 반대 손으로 받친다. 3·4번은 양쪽 손목을 함께 움직인다.
-    if(pose?.both)for(const side of [-1,1])armLayer(dst,side,pose,top,paint);
-    const [headX,headY]=pose?.head||[0,0];
-    for(let y=0;y<120;y++)for(let x=0;x<128;x++){
-      const j=I(x,y),side=x<64?-1:1,arm=pose&&(side<0||pose.both);
-      const shift=pose?.lean?-Math.round(Math.min(1,Math.max(0,(105-y)/19))*pose.lean):0;
-      const knee=pose?.knee&&side<0&&y>=105?Math.min(5,Math.floor((y-103)/2)):0;
-      const at=I(x+shift-knee,y-Math.floor(knee*.8));
-      if(body[j]&&(!arm||bodyPart(x,y,side,0))){
-        const edge=arm&&y>=91&&y<=103&&!bodyPart(x+side,y,side,0);
-        dst[y<80?I(x+headX,y+headY):at]=edge?skin(paint)[0]:body[j];
-      }
-      for(const id of layers){
-        if(!id||!sources[id][j]||id===top&&arm&&!bodyPart(x,y,side,top))continue;
-        dst[at]=sources[id][j];
-      }
+  const overlay=canvas(128);
+  function rig(look,art,p,j){
+    const [top,bottom,paint,hand]=look,{t}=j;
+    const out=canvas(128),g=ctx(out),pixels=new Uint32Array(128*128);
+    const image=new ImageData(new Uint8ClampedArray(pixels.buffer),128,128);
+    // 새 위치에 중심점을 고정하고 그 점을 축으로 회전한다.
+    function place(c,x,y,fromX,fromY,angle=0,half=-1){
+      g.save();g.translate(Math.round(x),Math.round(y));g.rotate(angle);
+      if(half<0)g.drawImage(c,-fromX,-fromY);
+      else g.drawImage(c,64*half,0,64,128,64*half-fromX,-fromY,64,128);
+      g.restore();
     }
-    // 긴 치마의 앞자락이 무릎을 덮고, 다리를 들면 그쪽 옷단도 살짝 따라 올라간다.
-    if(bottom===3)for(let y=94;y<116;y++)for(let x=45;x<83;x++){
-      const color=sources[bottom][I(x,y)];
-      const lift=pose?.knee&&x<64&&y>=105?Math.min(4,Math.floor((y-103)/3)):0;
-      const shift=pose?.lean?-Math.round(Math.max(0,(105-y)/19)*pose.lean):0;
-      if(color)dst[I(x+shift,y-lift)]=color;
+    legs(pixels,j,paint);g.putImageData(image,0,0);
+    j.legs.forEach((l,i)=>{
+      const origin=i?70:57;
+      place(art.feet,l.ankle,j.waistY+l.ankleY,origin,116,0,i);
+      if(bottom===2)place(art.bottom,l.hip,j.waistY,origin,104,l.turn*.5,i);
+    });
+    place(art.body,j.waistX,j.waistY,64,104,j.tilt);
+    if(bottom===3){
+      const lift=[0,2,1,3,1][p]*t;
+      place(art.bottom,j.waistX,j.waistY-lift,64,104,[0,.24,-.2,0,0][p]*t);
     }
-    if(pose&&!pose.both)armLayer(dst,-1,pose,top,paint);
-    if(hand){
-      const [hx,hy]=pose?.both?pose.wrist:[47,99],book=sources[hand];
-      for(let y=85;y<=116;y++)for(let x=28;x<=49;x++)if(book[I(x,y)]){
-        const bx=pose&&!pose.both?127-x:x+hx-47;
-        dst[I(bx,y+hy-99+(p===3?9:0))]=book[I(x,y)];
-      }
-    }
-    if(pose){
-      palm(dst,pose,-1,paint);
-      if(pose.both)palm(dst,pose,1,paint);
-    }
-    const out=canvas(128),g=ctx(out);
-    g.putImageData(new ImageData(new Uint8ClampedArray(dst.buffer),128,128),0,0);
-    if(teacher){g.translate(headX,headY);band(g);}
+    // 둥근 머리 윤곽을 유지한 채 목을 중심으로 움직인다. 머리띠는 고개 각도를 따른다.
+    const cx=j.neck[0]+32*Math.sin(j.head),cy=j.neck[1]-32*Math.cos(j.head);
+    place(art.head,cx,cy,64,48);
+    if(art.band)place(art.band,cx,cy,64,48,j.head);
+    if(hand)place(art.book,...j.arms[0][2],47,99,-.13*t);
+    // 양팔은 항상 몸과 얼굴 앞에 둔다. 애플북의 손잡이는 같은 쪽 손에 고정한다.
+    pixels.fill(0);
+    j.arms.forEach((points,i)=>{
+      const side=i?1:-1;
+      armLayer(pixels,side,points,top,paint);
+      const flat=(p===1&&i===0)||(p===2&&i===1);
+      const name=t<.65?'fist':p===3?'point':flat?'flat':'fist';
+      palm(pixels,points[2],side,name,paint);
+    });
+    ctx(overlay).putImageData(image,0,0);g.drawImage(overlay,0,0);
     return out;
   }
   function band(g){
@@ -12968,7 +13045,11 @@ async function danceFigures(outfit){
       if(a>2)box(67-a,37+i,2*a-5,1,'#fff5c5');
     }
   }
-  return [coach,player].map((look,i)=>gestures.map((_,p)=>rig(look,p,i===0)));
+  const poses=DANCE_POSES.map((_,p)=>danceFrames(p,animated));
+  return [coach,player].map((look,i)=>{
+    const art=parts(look,i===0);
+    return poses.map((steps,p)=>p?steps.map(j=>rig(look,art,p,j)):[art.rest]);
+  });
 }
 // 무대 배경은 가로 세로 비율이 바뀔 때만 다시 찍는다.
 function drawDanceStage(scene){
@@ -13041,30 +13122,36 @@ function drawDanceStage(scene){
 // 작은 아이콘에서도 팔과 다리의 방향이 또렷하도록 단순화한 네 가지 자세.
 function danceIcon(canvas,i){
   const poses=[
-    [[27,15],[26,23],[27,30],[[17,32,21,37],[28,37]],[[10,20,11,5,24,4],[33,26,33,30]]],
-    [[19,10],[21,19],[26,28],[[23,37],[31,37]],[[8,22,37,20,41,18],[31,25]]],
-    [[24,11],[24,21],[24,28],[[21,37],[27,37]],[[5,13,15,11,15,17],[43,13,33,11,33,17]]],
-    [[24,12],[24,21],[24,28],[[18,37],[30,37]],[[12,14,9,4],[36,14,39,4]]]
+    [[28,11],[24,21],[23,29],[[13,29,13,33],[25,37]],[[15,22,14,14,20,14],[32,28]]],
+    [[19,11],[23,20],[26,28],[[24,37],[35,31,38,34]],[[13,26],[33,23,23,24]]],
+    [[24,13],[24,23],[24,30],[[18,33,20,37],[30,33,28,37]],[[12,22,16,17,16,21],[36,22,32,17,32,21]]],
+    [[24,10],[24,20],[24,27],[[17,30,13,34],[31,30,35,34]],[[15,18,10,11],[33,18,38,11]]]
   ];
   const [head,neck,hips,legs,arms]=poses[i],g=canvas.getContext('2d');
+  const ink='#251527',light='#ffe7a2';
   g.lineJoin=g.lineCap='round';
   function line(a,b,width){
     g.lineWidth=width;g.beginPath();g.moveTo(...a);
     for(let j=0;j<b.length;j+=2)g.lineTo(b[j],b[j+1]);
     g.stroke();
   }
-  for(const [color,edge] of [['#211222',3],['#ffe7a2',0]]){
-    g.strokeStyle=g.fillStyle=color;
-    line(neck,hips,9+edge);
-    for(const leg of legs)line(hips,leg,4.5+edge);
-    for(const arm of arms)line(neck,arm,3.5+edge);
-    g.beginPath();g.arc(...head,6.5+edge/2,0,Math.PI*2);g.fill();
+  for(const edge of [3,0]){
+    g.strokeStyle=g.fillStyle=edge?ink:light;
+    line(neck,hips,10+edge);
+    for(const leg of legs)line(hips,leg,4+edge);
+    for(const arm of arms)line(neck,arm,4+edge);
+    g.beginPath();g.arc(...head,8+edge/2,0,Math.PI*2);g.fill();
+  }
+  // 볼과 가슴 앞에 겹치는 손도 실루엣에서 읽히도록 테두리를 남긴다.
+  for(const arm of arms)if(arm.length>2){
+    g.strokeStyle=ink;line(arm,arm.slice(2),6.5);
+    g.strokeStyle=light;line(neck,arm,3.8);
   }
 }
 function playDance(run){
   const game=MINIGAMES.find(g=>g.id==='dance'),body=advBody();
   const d=dancePractice(game.levels[run.grade],game.lives-1);
-  const poses=['머리 위 지붕','가슴 앞 손 펴기','볼 옆에서 아래 가리키기','양팔 만세'];
+  const poses=DANCE_POSES.slice(1).map(p=>p.name);
   const side=(type,name)=>'<div class="dance-side '+type+'"><i class="dance-lamp"></i><i class="dance-shadow"></i>'
     +'<canvas width="128" height="128" class="dance-figure" role="img" aria-label="'+name+'"></canvas></div>';
   body.innerHTML='<div class="adv-play dance-play"><div class="adv-head"><div class="adv-hud"><span class="adv-round"></span>'
@@ -13080,6 +13167,33 @@ function playDance(run){
   ro.observe(scene);drawDanceStage(scene);
   keys.forEach((key,i)=>danceIcon(key.firstElementChild,i));
   let frames,paused=false,stopped=false,raf=0,last=0,drawn='',flash=0;
+  // 시범과 입력 모두 미리 만든 관절 동작을 같은 속도로 재생한다.
+  // 게임 시계로 진행하므로 설명서·회전·탭 전환 때 같은 프레임에서 멈춘다.
+  let motion=null;
+  function drawFigure(i,sprite){
+    const g=figures[i].getContext('2d');
+    g.clearRect(0,0,128,128);g.drawImage(sprite,0,0);
+  }
+  function nextFrame(dt){
+    if(!motion)return;
+    motion.ms+=dt;
+    const {i,images,ms}=motion;
+    const n=Math.min(images.length-1,Math.floor(ms/DANCE_FRAME_MS));
+    if(n!==motion.frame)drawFigure(i,images[n]);
+    motion.frame=n;
+    if(n===images.length-1)motion=null;
+  }
+  function move(i,pose,previous,lit){
+    const images=frames[i];
+    if(!lit||calm||d.phase==='won'||d.phase==='lost'){
+      drawFigure(i,images[pose].at(-1));return;
+    }
+    // 점프를 거꾸로 재생하지 않고 땅을 딛는 그림으로만 돌아온다.
+    const back=DANCE_POSES[previous].jump?2:images[previous].length-1;
+    const sequence=pose?images[pose]:[...images[previous].slice(0,back).reverse(),images[0][0]];
+    motion={i,images:sequence,ms:0,frame:-1};
+    nextFrame(0);
+  }
   function enabled(){
     return !stopped&&!run.closed&&!paused&&!document.hidden&&!rotateHeld&&d.phase==='play';
   }
@@ -13107,20 +13221,21 @@ function playDance(run){
     q('.adv-lives').setAttribute('aria-label','남은 기회 '+lives+'개');
     syncKeys();
     if(!frames)return;
+    motion=null;
     figures.forEach((el,i)=>{
       const lit=i===0?demo:!demo,pose=lit?d.pose:0;
       el.parentElement.classList.toggle('lit',lit);
+      const previous=Number(el.dataset.pose)||0;
       el.dataset.pose=pose;
       el.setAttribute('aria-label',(i===0?'조교':'여관 주인')+' · '+(poses[pose-1]||'기본 자세'));
-      const g=el.getContext('2d');g.clearRect(0,0,128,128);g.drawImage(frames[i][pose],0,0);
-      if(pose&&!calm)el.animate([{transform:'translateY(4%)'},{transform:'translateY(-3%)',offset:.4},{transform:'none'}],{duration:190,easing:'ease-out'});
+      move(i,pose,previous,lit);
     });
     if(d.phase==='won'||d.phase==='lost')finishAdventure(d.phase==='won',run,600);
   }
   function advance(now){
     const dt=last?Math.max(0,Math.min(100,now-last)):0;
     last=Math.max(last,now);
-    d.advance(dt);
+    nextFrame(dt);d.advance(dt);
   }
   function frame(now){
     if(stopped||run.closed)return;
@@ -13134,7 +13249,7 @@ function playDance(run){
   document.addEventListener('visibilitychange',visibility);
   render();
   loadAdventureStage(run,async()=>{
-    frames=await danceFigures(wardrobeOpen(state)?state.costume.equipped:{});
+    frames=await danceFigures(wardrobeOpen(state)?state.costume.equipped:{},!calm);
   },()=>{render();raf=requestAnimationFrame(frame);},false);
   return {
     press(pose){
@@ -13185,10 +13300,10 @@ function beginAdventureGame(){
 const MINIGAME_GUIDES={
 /* DEV_ONLY_START */
   dance:{name:'댄스 연습',pages:[
-    {img:'img/minigames/dance/guide-1.webp?h=7022c43d',text:'왼쪽 <b>조교</b>가 보여 주는 동작을<br>끝까지 보고 순서를 기억해요.'},
-    {img:'img/minigames/dance/guide-2.webp?h=d5e7e56e',text:'오른쪽에 불이 켜지면 <b>시간 안에</b><br>아래 그림을 <b>같은 순서</b>로 눌러요.',
+    {img:'img/minigames/dance/guide-1.webp?h=f90224d5',text:'왼쪽 <b>조교</b>가 보여 주는 동작을<br>끝까지 보고 순서를 기억해요.'},
+    {img:'img/minigames/dance/guide-2.webp?h=f7dcab9d',text:'오른쪽에 불이 켜지면 <b>시간 안에</b><br>아래 그림을 <b>같은 순서</b>로 눌러요.',
       marks:[['box',2,80,96,19]]},
-    {img:'img/minigames/dance/guide-3.webp?h=4339416c',text:'틀리거나 시간이 다 되면 <b class="no">기회</b>가 하나 줄어요.<br>기회가 남으면 같은 시범을 다시 보여 줘요.<br><b>5라운드</b>를 끝내면 성공이에요!',
+    {img:'img/minigames/dance/guide-3.webp?h=cb43b1fc',text:'틀리거나 시간이 다 되면 <b class="no">기회</b>가 하나 줄어요.<br>기회가 남으면 같은 시범을 다시 보여 줘요.<br><b>5라운드</b>를 끝내면 성공이에요!',
       marks:[['box',70,1,16,9,1]]}
   ]},
 /* DEV_ONLY_END */

@@ -5053,7 +5053,7 @@ console.log('여관 주인 레벨·경험치·스탯·개업 일수·저장 복�
 }
 // 앞 시험들이 GUEST_ADVENTURES를 바꿔 두었으므로 원래 목록을 쓰는 새 인스턴스에서 확인한다.
 const pg = new Function('Math', logic + `
-  return { startPlayerAdventure, finishPlayerAdventure, playerAdventureOpen, playerAdventurePlaces, minigameRound, minigameLives, MINIGAMES, scalePlayerReward, dealMemoryCards, dancePractice,
+  return { startPlayerAdventure, finishPlayerAdventure, playerAdventureOpen, playerAdventurePlaces, minigameRound, minigameLives, MINIGAMES, scalePlayerReward, dealMemoryCards, dancePractice, danceFrames, DANCE_FRAME_MS,
     PLAYER_ADVENTURE_GRADES, PLAYER_ADVENTURE_COST, PLAYER_ADVENTURE_EXP, keeperNeed, GUEST_ADVENTURES, resolveGuestLoot,
     refundInterruptedAdventure, playerAdventureLoot, keeperStats,
     start() { state = newState(); return state; } };`)(Math);
@@ -5168,6 +5168,25 @@ const pg = new Function('Math', logic + `
   const dance = pg.MINIGAMES.find(m => m.id === 'dance');
   assert.equal(dance.rounds, 5);
   assert.equal(dance.lives, 3);
+  // 완성된 자세와 중간 그림 모두 같은 팔 길이를 쓴다. 만세도 다음 박자 전에 두 발이 돌아온다.
+  const distance = (a, b) => Math.hypot(a[0]-b[0], a[1]-b[1]);
+  const ankleY = f => f.legs.map(l => f.waistY + l.ankleY);
+  const shortestDemo = Math.min(...Object.values(dance.levels).flat().map(l => l.beatMs)) * .74;
+  for (let p = 0; p <= 4; p++) {
+    const frames = pg.danceFrames(p, true);
+    assert.deepEqual(pg.danceFrames(p, false), [frames.at(-1)], '동작 줄이기는 마지막 자세만 표시');
+    assert.ok((frames.length-1) * pg.DANCE_FRAME_MS < shortestDemo);
+    for (const frame of frames) {
+      for (const [shoulder, elbow, hand] of frame.arms) {
+        assert.ok(Math.abs(distance(shoulder, elbow)-7.5) < 1e-6);
+        assert.ok(Math.abs(distance(elbow, hand)-7) < 1e-6);
+        assert.ok(distance(shoulder, hand) >= 6, '팔꿈치가 접혀 위팔과 아래팔이 겹치지 않는다');
+      }
+      assert.ok(Math.max(...ankleY(frame)) <= 115.5 + 1e-6);
+    }
+    assert.equal(frames.some(f => Math.max(...ankleY(f)) < 115), p === 4);
+    assert.ok(Math.abs(Math.max(...ankleY(frames.at(-1)))-115.5) < 1e-6);
+  }
   const levels = dance.levels.일반;
   assert.equal(levels[0].inputMs, 15000);
   for (const [i, grade] of pg.PLAYER_ADVENTURE_GRADES.entries()) {
