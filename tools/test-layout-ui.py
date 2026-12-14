@@ -2315,6 +2315,11 @@ def check_adventure_frame(browser, url):
             assert ready == fallback
         tap("adv-go")
         assert colors()[:2] == ready[:2]
+        brief = page.locator(".adv-pop")
+        expect(brief.locator(".adv-pop-row")).to_have_text("성공 경험치+150")
+        expect(brief).not_to_contain_text("얻을 수 있는 보상")
+        expect(brief.locator("ul, .book-reward")).to_have_count(0)
+        expect(brief.locator(".adv-cost")).to_have_text("3")
         # Pick a predictable game for this one start. Other randomness stays untouched.
         page.evaluate("""roll => {
             const random=Math.random;

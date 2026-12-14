@@ -2266,11 +2266,7 @@ body:has(.costume-results:not([data-reveal="loading"])) .shop2-gacha{visibility:
 .adv-card ul{margin:0;padding:0 0 0 18px;font:400 15px/1.6 Paperlogy,sans-serif;word-break:keep-all}
 .adv-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
 .adv-actions button{min-width:130px}
-.adv-brief-label{margin:4px 0 0;font:600 15px/1.3 Paperlogy,sans-serif;color:#6d4c2e;text-align:center}
-.adv-card ul.adv-brief-loot{list-style:none;padding:0;display:flex;flex-wrap:wrap;justify-content:center;gap:6px 8px}
-.adv-brief-loot li{padding:5px 10px;background:#fff8e6b3;border:1px solid #c8a87899;font-size:15px;line-height:1.4}
 .adv .adv-actions .adv-back{min-width:96px;flex:none;min-height:max(44px,calc(var(--p)*46))}
-.adv-brief dl{width:min(100%,360px);justify-self:center;margin:0 auto}
 .adv .adv-actions .adv-start{flex:1;max-width:calc(var(--p)*420);min-width:min(100%,190px)}
 .adv-cost{display:inline-flex;align-items:center;gap:.15em;margin-left:.45em;font-size:.85em;color:#5a3618}
 .adv-cost::before{content:'';width:.9em;height:.83em;background:url(img/adventure/heart-icon.webp?h=76fd7ec4) center/100% 100%;image-rendering:pixelated}
@@ -2302,9 +2298,6 @@ body:has(.costume-results:not([data-reveal="loading"])) .shop2-gacha{visibility:
 .adv-pop-row .book-reward-icon{width:24px;height:24px;margin:0}
 .adv-pop-exp-label{display:flex;align-items:center;gap:6px}
 .adv-pop-exp-label::before{content:'';flex:none;width:calc(var(--p)*22);height:calc(var(--p)*20);background:url(img/adventure/pop-book.webp?h=00352b8e) center/100% 100%;image-rendering:pixelated}
-.adv-pop .adv-brief-label{margin:2px 0 0}
-.adv-pop ul.adv-brief-loot{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;justify-content:center;gap:4px 16px}
-.adv-pop .adv-brief-loot li{padding:2px 0;background:none;border:0}
 .adv-pop .adv-lvup{margin:0;font:600 14px/1.4 Paperlogy,sans-serif;color:#7a4a1c}
 /* 버튼: 금색(시작하기·다시하기)과 갈색(뒤로·떠나기) 9조각 그림, 보통·마우스·누름·끔 */
 /* 작은 창은 440px까지라 큰 화면에서 글자만 커지면 반 칸 버튼을 넘는다. 글자 크기를 버튼 줄 너비(6cqi)로 묶는다. */
@@ -5329,7 +5322,7 @@ function playerAdventureOpen(s){return s.boardBuilt&&s.inn>=PLAYER_ADVENTURE_INN
 function playerAdventurePlaces(grade){
   return GUEST_ADVENTURES.filter(a=>a.rank==='F'&&a.rarity===grade&&!a.event&&!a.requires&&a.loot);
 }
-// 그 등급 모험지들에서 나올 수 있는 보상(아이템 먼저, 골드는 마지막). 출발 전 안내에 보여 준다.
+// 그 등급 모험지들에서 나올 수 있는 보상. 성공 시 보장 재료를 고르는 데 쓴다.
 function playerAdventureLoot(grade){
   const seen=new Map();
   for(const place of playerAdventurePlaces(grade))for(const row of Object.values(place.loot))for(const it of row)if(!seen.has(it.id))seen.set(it.id,it);
@@ -5381,7 +5374,7 @@ function finishPlayerAdventure(s,run,success){
   const trip={rarity:run.grade,pendingLoot:{rank:'F',table:place?.loot||{}}};
   resolveGuestLoot(trip);
   for(const id of Object.keys(trip.items))trip.items[id]=scalePlayerReward(id,countOf(trip.items[id]));
-  // 직접 떠나는 모험만의 보장: 재료가 하나도 나오지 않았으면 그 등급 보상 목록(출발 안내에 보이는 것)의 재료 1개를 준다.
+  // 직접 떠나는 모험에서 재료가 하나도 나오지 않았으면 그 등급 보상 목록의 재료 1개를 준다.
   // 손님 모험(resolveGuestLoot을 쓰는 다른 곳)에는 적용하지 않는다.
   if(!Object.entries(trip.items).some(([id,n])=>id!=='gold'&&countOf(n)>0)){
     const m=playerGuaranteedMaterial(run.grade);
@@ -7892,7 +7885,7 @@ const WORLD={"phases":{"dawn":{"bg":"img/sky/dawn/bg.webp?h=bd87ecd8","top":"#10
 // ===== ASSET HASH START =====
 // tools/prep-assets.py 가 만든 값. 손으로 고치지 말고 도구를 다시 돌린다.
 const ASSET_HASH={"img/items/bat-wing.webp":"ee4920fd","img/items/bone.webp":"229e396b","img/items/borders/border-hero.webp":"3420e809","img/items/borders/border-high.webp":"4a7086e0","img/items/borders/border-legend.webp":"a8837052","img/items/borders/border-legendary.webp":"ea04d188","img/items/borders/border-rare.webp":"b83136f1","img/items/borders/border-uncommon.webp":"2fc9b550","img/items/borders/border-unique.webp":"4ed4fb85","img/items/broken-arrow.webp":"c4513f2e","img/items/gravel.webp":"be6cafaa","img/items/leaf.webp":"2dc55012","img/items/leather.webp":"83e3d5c2","img/items/pebble.webp":"bb421cfb","img/items/rope.webp":"d5efab0c","img/items/slime-jelly.webp":"b143caac","img/items/spider-silk.webp":"05276df5","img/items/twig.webp":"90b243ce","img/items/wild-mushroom.webp":"adb7aefd","img/items/wolf-tooth.webp":"ab453918","img/items/worn-glove.webp":"1db7593b","img/guestbook/catalog/anonymous-guest.webp":"5697e2fe","img/guestbook/catalog/bag.webp":"5ce37547","img/guestbook/catalog/chest.webp":"82af622d","img/guestbook/catalog/mushroom-soup.webp":"9d455d96","img/guestbook/catalog/oakleaf-potion.webp":"5baa3213","img/guestbook/catalog/wooden-cookbook.webp":"bd7a9b3b","img/tutorial/bag-items.webp":"c3bcd972","img/tutorial/bathing.webp":"cdc91759","img/tutorial/guest-cards.webp":"0db8839f","img/tutorial/item-sale.webp":"d454b4b7","img/tutorial/merchant-level.webp":"1d96952d","img/tutorial/merchant-loot.webp":"37206ff0","img/tutorial/merchant-shelf.webp":"fdba49d0","img/tutorial/merchant-visit.webp":"119f0df1","img/tutorial/return-gift.webp":"7e9337f1","img/tutorial/spring-hours.webp":"d473d2b6","img/tutorial/walking.webp":"78d61a86","img/restaurant/order-tickets/bone-soup.webp":"a6143b28","img/restaurant/order-tickets/chill.webp":"48a30df4","img/restaurant/order-tickets/coin.webp":"ba502254","img/restaurant/order-tickets/cookbook.webp":"cf108762","img/restaurant/order-tickets/crate.webp":"3e7a6121","img/restaurant/order-tickets/flip.webp":"afcb85ec","img/restaurant/order-tickets/frame.webp":"18f30c34","img/restaurant/order-tickets/fried-bat-wings.webp":"e3facc88","img/restaurant/order-tickets/header.webp":"9d32e7ee","img/restaurant/order-tickets/lock.webp":"1ac7faff","img/restaurant/order-tickets/mushroom-pudding.webp":"8dca65e5","img/restaurant/order-tickets/panel-wood.webp":"67f85474","img/restaurant/order-tickets/restaurant-lv1.webp":"def92d42","img/restaurant/order-tickets/restaurant-lv2-preview.webp":"98a3a91c","img/restaurant/order-tickets/shelf-frame.webp":"815c8ce7","img/restaurant/order-tickets/shelf-plate.webp":"b5f3e466","img/restaurant/order-tickets/shelf-wood.webp":"819897cb","img/restaurant/order-tickets/slime-pudding.webp":"bc7a50eb","img/restaurant/order-tickets/stir.webp":"98c30fe7","img/restaurant/order-tickets/upgrade.webp":"297a80b2","audio/inn-theme-2.mp3":"de4b79db","audio/inn-theme-3.mp3":"cd58d405","audio/inn-theme-4.mp3":"67d60e5f","audio/inn-theme-5.mp3":"94db9525","audio/inn-theme.mp3":"4001084b"};
-const BUILD='b0040dcd3e6a';
+const BUILD='73effa6d9274';
 // ===== ASSET HASH END =====
 // Every picture and font address carries a fingerprint of the file, so a changed file is fetched
 // at once and an unchanged one stays cached. Addresses written in this file are stamped by the tool;
@@ -11996,7 +11989,7 @@ function syncAdventure(){
     if(go&&go.disabled!==short){go.disabled=short;go.textContent=short?'체력이 모자라요':'모험 떠나기';}
   }
 }
-// 출발 전 안내: 그 등급의 성공 경험치와 나올 수 있는 보상만 보여 준다(미니게임은 미리 알려 주지 않는다).
+// 출발 전에는 성공 경험치와 필요한 체력을 보여 주고, 획득한 보상은 결과 창에서 보여 준다.
 // 체력은 ‘시작하기’를 누를 때 쓴다. ‘뒤로’를 누르면 등급 선택으로 돌아간다.
 // 쓸 체력을 붙인 금색 버튼(시작하기·다시하기). 체력이 모자라면 잠긴다.
 function advStartButton(act,label){
@@ -12039,8 +12032,6 @@ function departAdventure(){
   const g=advGrade;
   advPopup('<h3>'+g+' 모험</h3><i class="adv-pop-divider" aria-hidden="true"></i>'
     +'<p class="adv-pop-row"><span class="adv-pop-exp-label">성공 경험치</span><b>+'+PLAYER_ADVENTURE_EXP[g]+'</b></p>'
-    +'<p class="adv-brief-label">얻을 수 있는 보상</p><ul class="adv-brief-loot">'
-    +playerAdventureLoot(g).map(it=>'<li>'+rewardLabel(it.id==='gold'?'골드':itemName(it.id,it.name),it.id,it.grade||'')+'</li>').join('')+'</ul>'
     +'<div class="adv-actions"><button type="button" class="register-button adv-back" data-act="adv-back">뒤로</button>'+advStartButton('adv-play','시작하기')+'</div>',g+' 모험 안내');
 }
 // 아직 한 프레임도 진행하지 못한 판은 실패 처리하지 않는다. 이전 판에서 늦게 끝난 작업은 무시한다.
