@@ -687,37 +687,59 @@ body:has(#device-gate.rotate:not([hidden])) #app{overflow:clip}
 .inn-close{width:44px;height:44px;text-align:center;font:27px/1 sans-serif;color:#ebc995}
 :is(.village-dialog,.lesson-guide) .sheet{width:min(100%,652px);border:solid transparent;border-width:clamp(21px,3.5vw,32px) 14px 15px;border-image:url(img/village/frame.webp?h=2a2dc46a) 31 16 18 fill / 1 / 0 stretch;background:none;border-radius:0;box-shadow:none}
 button.back{width:100%;height:100%}
-.village-dialog .sheet:has(.board-notices){background:#593019 padding-box}
+/* 태블릿 메뉴와 안전 여백을 뺀 공간에 744×513 게시판을 통째로 맞춘다. */
+#layer.village-dialog:has(.board-notices){container-type:size}
+.village-dialog .sheet:has(.board-notices){
+  --board-px:min(1px,100cqw / 744,100cqh / 513);
+  width:calc(744 * var(--board-px));max-width:none;background:#593019 padding-box;
+  border-width:calc(32 * var(--board-px)) calc(14 * var(--board-px)) calc(15 * var(--board-px));
+  white-space:nowrap;word-break:keep-all
+}
 .village-dialog header{gap:8px;background:none;box-shadow:0 1px #966e4080}
 .village-dialog h2{flex:1}
-.board-notices{position:relative;isolation:isolate;container-type:inline-size;margin:6px;aspect-ratio:392/222;background:url(img/village/notices.webp?h=a41ea58e) center/100% 100% no-repeat;image-rendering:pixelated}
-.board-notices>*{position:absolute;left:57.4%;top:8%;width:34%;min-height:44px;display:flex;align-items:flex-end;justify-content:center;padding:0 0 2.5%;font:clamp(14px,4.6cqi,24px)/1.12 SignHeading,sans-serif;text-align:center}
-.board-notices button[data-id="map"]{left:9%;width:45%;height:87%;padding:0 9% .9% 0}
-.board-unknown{height:40%}
-.board-unknown+.board-unknown{top:54%;height:39%;padding-bottom:2.8%}
-.notice-plaque{
-  position:relative;min-width:4.6em;padding:.21em .76em .25em;white-space:nowrap;
-  border-image:url(img/menu/frame.webp?h=07274099) 18 24 fill / .42em .55em / 0 stretch;
-  background-color:#49301f;color:#fff0ca;text-shadow:0 1px #29180e;filter:drop-shadow(0 2px 0 #51331680);
+.village-dialog .board-heading{position:relative;padding:0;height:calc(58 * var(--board-px))}
+.board-heading .inn-close{
+  position:absolute;right:calc(12 * var(--board-px));font-size:max(19px,calc(27 * var(--board-px)))
 }
-.board-notices [data-id="map"] .notice-plaque{padding-block:.13em .18em}
+.board-heading h2{
+  display:flex;align-items:center;justify-content:center;gap:calc(14 * var(--board-px));
+  font-size:max(16px,calc(30 * var(--board-px)));text-shadow:0 2px #281307
+}
+.board-heading h2::before,.board-heading h2::after{
+  content:"";flex:0 1 calc(96 * var(--board-px));height:max(1px,calc(2 * var(--board-px)));
+  background:linear-gradient(90deg,transparent,#bb823b 90%,#ffe1a4)
+}
+.board-heading h2::after{transform:scaleX(-1)}
+.board-notices{
+  display:grid;grid-template:45% 55% / 51.5% 48.5%;isolation:isolate;
+  margin:calc(6 * var(--board-px)) auto;width:calc(704 * var(--board-px));aspect-ratio:16/9;
+  background:url(img/village/notices.webp?h=b2f581ea) center/100% 100% no-repeat;image-rendering:pixelated
+}
+.board-notices>*{
+  display:flex;flex-direction:column;align-items:center;justify-content:flex-end;min-height:44px;
+  padding:0 0 calc(10 * var(--board-px));font:max(14px,calc(26 * var(--board-px)))/1.12 SignHeading,sans-serif;text-align:center
+}
+.board-notices [data-id="map"]{grid-row:span 2}
+.board-notices .board-requests{gap:calc(4 * var(--board-px));padding-bottom:calc(5 * var(--board-px))}
+.board-notices>:is(button:disabled,div){cursor:default;background:#30180952;backdrop-filter:saturate(.4)}
+.notice-plaque{
+  position:relative;min-width:5.1em;padding:.24em .76em .28em;white-space:nowrap;
+  border-image:url(img/menu/frame.webp?h=07274099) 18 24 fill / .42em .55em / 0 stretch;
+  background-color:#49301f;color:#fff0ca;text-shadow:0 2px #29180e;filter:drop-shadow(0 2px 0 #32180699);
+}
 .notice-plaque::before,.notice-plaque::after{
   content:"";position:absolute;top:50%;box-sizing:border-box;width:.28em;height:.28em;transform:translateY(-50%);
   border:1px solid #795122;border-radius:50%;background:#c5964c;box-shadow:inset 1px 1px #ffe1a0,0 1px #301e12;
 }
 .notice-plaque::before{left:.38em}.notice-plaque::after{right:.38em}
-@container (max-width:285px){
-  .notice-plaque{padding-inline:.38em}
-  .notice-plaque::before,.notice-plaque::after{display:none}
-  .board-notices [data-id="map"] .notice-plaque{padding-block:.06em .12em;line-height:1}
-}
-@media(hover:hover){.board-notices button:hover .notice-plaque{filter:brightness(1.16) drop-shadow(0 2px 0 #51331680)}}
-.board-notices button:active .notice-plaque{transform:translateY(1px)}
+@media(hover:hover){.board-notices button:enabled:hover .notice-plaque{transform:translateY(-2px);filter:brightness(1.2) drop-shadow(0 4px 0 #32180699)}}
+.board-notices button:focus-visible .notice-plaque{outline:2px solid #fff5c3;outline-offset:2px}
+.board-notices button:enabled:active .notice-plaque{transform:translateY(1px)}
 /* 마을 의뢰판 */
-.board-requests{flex-direction:column;align-items:center;justify-content:flex-end;gap:4px}
-.board-requests:disabled{cursor:default}
-.board-requests:disabled .notice-plaque{filter:grayscale(.45)}
-.board-requests small{background:#e8e5be;color:#463a21;font:600 clamp(11px,2.7cqi,15px)/1.3 Paperlogy,sans-serif;padding:1px 4px;white-space:nowrap}
+.board-requests small{
+  background:#ffedbc;color:#462715;font:600 max(11px,calc(15 * var(--board-px)))/1.3 Paperlogy,sans-serif;
+  padding:.13em .4em;white-space:nowrap;box-shadow:0 0 0 1px #754717,0 2px #301a0b
+}
 #layer .sheet:has(.request-panel){width:min(100%,1040px);height:min(100%,658px);max-width:none;overflow:hidden}
 .request-panel{container:requests / size;display:flex;flex-direction:column;width:100%;height:100%;font:500 16px/1.4 Paperlogy,sans-serif}
 .request-panel header{position:relative;flex:none;padding:4px 8px}
@@ -1042,7 +1064,6 @@ button.back{width:100%;height:100%}
   .lesson-note figcaption{font-size:15px}
   .lesson-guide footer{padding-block:0}
 }
-@media(orientation:landscape) and (max-height:490px){.village-dialog .sheet:has(.board-notices){width:min(100%,calc((100dvh - 118px)*1.77))}}
 .inn-columns{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:28px;padding:24px 28px 26px}
 .inn-current{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center}
 .inn-portrait{width:160px;aspect-ratio:5/4;flex:none;display:grid;place-items:center;background-size:100% auto;background-repeat:no-repeat;image-rendering:pixelated}
@@ -3398,10 +3419,6 @@ body.in-guest-debut .board-site::before,body.in-guest-debut .board-site::after{a
   /* 강담과 진열대가 차지하는 높이는 창 너비의 약 58%다. 구매 버튼까지 한 화면에 띄운다. */
   #layer .sheet:has(.merchant-shop){
     max-width:calc((100dvh - var(--frame-top,12px) - var(--frame-bottom,12px)) * 1.7)
-  }
-  /* 게시판의 제목과 테두리, 여백(세로 117px, 가로 40px)을 제외한 그림은 392×222 비율이다. */
-  .village-dialog .sheet:has(.board-notices){
-    max-width:calc((100dvh - var(--frame-top,12px) - var(--frame-bottom,12px) - 117px) * 392 / 222 + 40px)
   }
 }
 </style>
@@ -7813,7 +7830,7 @@ const WORLD={"phases":{"dawn":{"bg":"img/sky/dawn/bg.webp?h=bd87ecd8","top":"#10
 // ===== ASSET HASH START =====
 // tools/prep-assets.py 가 만든 값. 손으로 고치지 말고 도구를 다시 돌린다.
 const ASSET_HASH={"img/items/bat-wing.webp":"ee4920fd","img/items/bone.webp":"229e396b","img/items/borders/border-hero.webp":"3420e809","img/items/borders/border-high.webp":"4a7086e0","img/items/borders/border-legend.webp":"a8837052","img/items/borders/border-legendary.webp":"ea04d188","img/items/borders/border-rare.webp":"b83136f1","img/items/borders/border-uncommon.webp":"2fc9b550","img/items/borders/border-unique.webp":"4ed4fb85","img/items/broken-arrow.webp":"c4513f2e","img/items/gravel.webp":"be6cafaa","img/items/leaf.webp":"2dc55012","img/items/leather.webp":"83e3d5c2","img/items/pebble.webp":"bb421cfb","img/items/rope.webp":"d5efab0c","img/items/slime-jelly.webp":"b143caac","img/items/spider-silk.webp":"05276df5","img/items/twig.webp":"90b243ce","img/items/wild-mushroom.webp":"adb7aefd","img/items/wolf-tooth.webp":"ab453918","img/items/worn-glove.webp":"1db7593b","img/guestbook/catalog/anonymous-guest.webp":"5697e2fe","img/guestbook/catalog/bag.webp":"5ce37547","img/guestbook/catalog/chest.webp":"82af622d","img/guestbook/catalog/mushroom-soup.webp":"9d455d96","img/guestbook/catalog/oakleaf-potion.webp":"5baa3213","img/guestbook/catalog/wooden-cookbook.webp":"bd7a9b3b","img/tutorial/bag-items.webp":"c3bcd972","img/tutorial/bathing.webp":"cdc91759","img/tutorial/guest-cards.webp":"0db8839f","img/tutorial/item-sale.webp":"d454b4b7","img/tutorial/merchant-level.webp":"1d96952d","img/tutorial/merchant-loot.webp":"37206ff0","img/tutorial/merchant-shelf.webp":"fdba49d0","img/tutorial/merchant-visit.webp":"119f0df1","img/tutorial/return-gift.webp":"7e9337f1","img/tutorial/spring-hours.webp":"d473d2b6","img/tutorial/walking.webp":"78d61a86","img/restaurant/order-tickets/bone-soup.webp":"a6143b28","img/restaurant/order-tickets/chill.webp":"48a30df4","img/restaurant/order-tickets/coin.webp":"ba502254","img/restaurant/order-tickets/cookbook.webp":"cf108762","img/restaurant/order-tickets/crate.webp":"3e7a6121","img/restaurant/order-tickets/flip.webp":"afcb85ec","img/restaurant/order-tickets/frame.webp":"18f30c34","img/restaurant/order-tickets/fried-bat-wings.webp":"e3facc88","img/restaurant/order-tickets/header.webp":"9d32e7ee","img/restaurant/order-tickets/lock.webp":"1ac7faff","img/restaurant/order-tickets/mushroom-pudding.webp":"8dca65e5","img/restaurant/order-tickets/panel-wood.webp":"67f85474","img/restaurant/order-tickets/restaurant-lv1.webp":"def92d42","img/restaurant/order-tickets/restaurant-lv2-preview.webp":"98a3a91c","img/restaurant/order-tickets/shelf-frame.webp":"815c8ce7","img/restaurant/order-tickets/shelf-plate.webp":"b5f3e466","img/restaurant/order-tickets/shelf-wood.webp":"819897cb","img/restaurant/order-tickets/slime-pudding.webp":"bc7a50eb","img/restaurant/order-tickets/stir.webp":"98c30fe7","img/restaurant/order-tickets/upgrade.webp":"297a80b2","audio/inn-theme-2.mp3":"de4b79db","audio/inn-theme-3.mp3":"cd58d405","audio/inn-theme-4.mp3":"67d60e5f","audio/inn-theme-5.mp3":"94db9525","audio/inn-theme.mp3":"4001084b"};
-const BUILD='283542072f01';
+const BUILD='46b7ca5b173a';
 // ===== ASSET HASH END =====
 // Every picture and font address carries a fingerprint of the file, so a changed file is fetched
 // at once and an unchanged one stays cached. Addresses written in this file are stamped by the tool;
@@ -9281,7 +9298,7 @@ function syncAtlasPlaces(view){
 }
 function requestNotice(){
   const locked=state.inn<REQUEST_LEVEL;
-  return '<button type="button" class="board-unknown board-requests" data-act="requests" aria-haspopup="dialog"'
+  return '<button type="button" class="board-requests" data-act="requests" aria-haspopup="dialog"'
     +(locked||!requestClients(state).length?' disabled':'')+'><span class="notice-plaque">'+esc(REQUEST_TEXT.label)+'</span>'
     +(locked?'<small>'+esc(REQUEST_TEXT.locked)+'</small>':'')+'</button>';
 }
@@ -9419,10 +9436,10 @@ function openVillageBoard(page=''){
   if(map){
     html=worldMapPage();
   }else{
-    const unknown='<div class="board-unknown"><span class="notice-plaque">???</span></div>';
+    const unknown='<div><span class="notice-plaque">???</span></div>';
     // 아래 칸은 여관 3레벨부터 [모험]이 된다.
-    const adventure=playerAdventureOpen(state)?'<button type="button" class="board-unknown" data-act="adventure" aria-haspopup="dialog"><span class="notice-plaque">모험</span></button>':unknown;
-    html='<header><h2 id="village-board-title">마을 게시판</h2>'
+    const adventure=playerAdventureOpen(state)?'<button type="button" data-act="adventure" aria-haspopup="dialog"><span class="notice-plaque">모험</span></button>':unknown;
+    html='<header class="board-heading"><h2 id="village-board-title">마을 게시판</h2>'
       +'<button class="inn-close" data-act="close" aria-label="닫기">×</button></header><div class="board-notices">'
       +'<button type="button" data-act="board-page" data-id="map"><span class="notice-plaque">지도</span></button>'
       +requestNotice()+adventure+'</div>';

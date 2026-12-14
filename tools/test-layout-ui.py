@@ -478,9 +478,25 @@ def check_world_map(browser, url):
         back.tap() if touch else back.click()
         expect(page.get_by_role("dialog", name="마을 게시판")).to_be_visible()
         expect(launch).to_be_focused()
-        if touch:
-            page.set_viewport_size({"width": 1024, "height": 600})
-            expect(page.locator(".board-notices")).to_be_in_viewport(ratio=1)
+        board = page.locator(".board-notices")
+        for width, height in ([(1280, 800), (1024, 600)] if touch else [(1000, 750), (844, 390)]):
+            page.set_viewport_size({"width": width, "height": height})
+            expect(board).to_be_in_viewport(ratio=1)
+            # The compass, quill and backpack are clickable even far from their labels.
+            assert board.evaluate("""el=>{
+                const rect=el.getBoundingClientRect(), sheet=el.closest('.sheet'), frame=sheet.getBoundingClientRect();
+                const hit=(x,y)=>document.elementFromPoint(rect.x+rect.width*x,rect.y+rect.height*y);
+                const singleLine=e=>{
+                    const r=document.createRange();r.selectNodeContents(e);
+                    return r.getClientRects().length===1 && e.scrollWidth<=e.clientWidth+1;
+                };
+                return Math.abs(frame.height-frame.width*513/744)<3 && Math.abs(rect.height-rect.width*9/16)<1 &&
+                    [...sheet.querySelectorAll('h2,.notice-plaque,small')].every(singleLine) &&
+                    sheet.scrollHeight<=sheet.clientHeight+1 &&
+                    sheet.scrollWidth<=sheet.clientWidth && [...el.children].every(e=>e.clientHeight>=44) &&
+                    el.children[0].contains(hit(.10,.79)) && el.children[1].contains(hit(.92,.14)) &&
+                    el.children[2].contains(hit(.61,.75));
+            }"""), (width, height)
         launch.tap() if touch else launch.click()
         back.tap() if touch else back.click()
         close = page.get_by_role("dialog", name="마을 게시판").get_by_role("button", name="닫기")

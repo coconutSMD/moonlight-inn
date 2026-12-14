@@ -1104,22 +1104,20 @@ def prepare_build_sign(art, check_only):
 
 def prepare_village_board(art, check_only):
     out = Path('dev/img/village')
-    sources = [('town-hall-bulletin-board-large', 'board', (1024, 896)),
-               ('bulletin-window-frame', 'frame', (1024, 512))]
-    for filename, name, size in sources:
+    sources = [('town-hall-bulletin-board-large', 'board', (1024, 896), (0, 255)),
+               ('bulletin-window-frame', 'frame', (1024, 512), (0, 255)),
+               ('bulletin-notices', 'notices', (1408, 792), (255, 255))]
+    for filename, name, size, alpha in sources:
         path = Path(art) / 'notice' / f'{filename}.png'
         with Image.open(path) as original:
             art_image = original.convert('RGBA')
             native = half(art_image)
-            if art_image.size != size or art_image.getchannel('A').getextrema() != (0, 255):
+            if art_image.size != size or art_image.getchannel('A').getextrema() != alpha:
                 sys.exit(f'{path}의 크기나 투명도를 확인해 주세요')
             if native.resize(size, Image.Resampling.NEAREST).tobytes() != art_image.tobytes():
                 sys.exit(f'{path}은 정확한 2배 픽셀 그림이어야 해요')
             if not check_only:
                 save(native.crop(native.getchannel('A').getbbox()), out / f'{name}.webp')
-                if name == 'board':
-                    # All three clickable notices share the paper positions in this close-up.
-                    save(native.crop((60, 118, 452, 340)).convert('RGB'), out / 'notices.webp')
     # Keep the full 1672×940 pixel grid and the shared origin of the terrain, fog and roads.
     for filename, name in [('world_base', 'map'), ('fog_initial', 'clouds'),
                            ('roads/nature', 'road-nature'), ('roads/animoul', 'road-animoeul')]:
