@@ -69,6 +69,13 @@ def build_fonts(html):
         sub = subset.Subsetter(opt)
         sub.populate(text=text)
         sub.subset(font)
+        if src.name == 'GmarketSansTTFMedium.ttf':
+            # Keep the original intact and give the web subset its own name under the OFL.
+            names = {1: 'Inn Display Medium', 3: 'InnDisplay-Medium-' + fingerprint(src),
+                     4: 'Inn Display Medium', 6: 'InnDisplay-Medium'}
+            for record in font['name'].names:
+                if record.nameID in names:
+                    record.string = names[record.nameID].encode(record.getEncoding())
         out = DEV / 'fonts' / (src.stem + '.woff2')
         subset.save_font(font, str(out), opt)
         print(f'  {src.name} {round(src.stat().st_size / 1024)}KB → {out.name} {round(out.stat().st_size / 1024)}KB')

@@ -13,7 +13,8 @@
 ## 파일
 - `dev/index.html`: 게임 전체 (CSS, 로직, UI가 한 파일). 외부 라이브러리 없음. 글꼴은 `dev/fonts/`와 Google Fonts(Jua, Gowun Dodum).
 - `tools/prep-assets.py`: 그림·글꼴 최적화. 그림을 바꾸거나 `dev/index.html`을 고친 뒤 `python tools/prep-assets.py`(fontTools 필요, `-I` 없이)를 돌린다.
-  - 글꼴: 원본은 `art/fonts/`에 두고, 게임에 실제로 나오는 글자만 남긴 `dev/fonts/*.woff2`를 만든다(7.3MB → 0.5MB). 남긴 글자와 원본 지문은 `art/fonts/subset.json`. 대사가 늘면 다시 만든다.
+  - 글꼴 원본은 `art/fonts/`에 두고, 게임에 실제로 나오는 글자만 남긴 `dev/fonts/*.woff2`를 만든다. 남긴 글자와 원본 지문은 `art/fonts/subset.json`. 대사가 늘면 다시 만든다.
+  - Gmarket Sans Medium(`var(--ui-accent)`, 굵기 500)은 모험 등급과 짧은 제목, 체력·경험치 수치에 쓴다. 게임용 글꼴은 OFL에 따라 내부 이름을 `Inn Display Medium`으로 바꾸고 이용 조건을 함께 담는다.
   - 지문: 모든 `img/…`, `fonts/…` 주소 뒤에 파일 내용 지문 `?h=…`를 붙인다. 바뀐 파일만 폰이 새로 받는다. 실행 중에 만드는 주소는 `asset()`이 `ASSET_HASH`에서 찾는다. `ASSET HASH START/END` 구역은 손으로 고치지 않는다.
   - 새 버전 표시: 페이지의 `BUILD`와 `dev/version.json`. 켜 둔 앱이 돌아올 때(그리고 10분마다) 서버의 `version.json`이 다르면 저장 후 새로고침한다. 플레이 중에는 새로고침하지 않는다.
 - `index.html`, `img/`, `fonts/`, `audio/`, `lib/`, `sw.js`, `version.json`(루트)은 `python -I tools/make-public.py`가 개발판에서 생성한다. 손으로 고치지 않는다. `--check`로 판 이름과 제목을 바꾸고 개발판 전용 구간을 제외한 결과와 일치하는지 검사한다.

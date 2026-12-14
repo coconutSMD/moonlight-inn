@@ -2272,6 +2272,9 @@ def check_adventure_frame(browser, url):
                 route.abort()
 
         page.route(asset_pattern, delay_or_fail)
+        accent_requests = []
+        page.on("request", lambda req: accent_requests.append(req.url)
+                if "/fonts/GmarketSansTTFMedium.woff2" in req.url else None)
         page.goto(url + "dev/manifest.webmanifest")
         page.evaluate("""() => {
             const ids=['dodoring','bami','haeba','puru','dor','namuna','jinuk'];
@@ -2296,9 +2299,14 @@ def check_adventure_frame(browser, url):
             return (image.getpixel((x+12, y+h//2)), image.getpixel((x+w-12, y+h//2)),
                     image.getpixel((x+w//2, y+66)))
 
+        assert not accent_requests, accent_requests
         tap("village-board")
         tap("adventure")
         expect(page.locator(".adv-go")).to_be_visible()
+        page.evaluate("document.fonts.ready")
+        assert len(accent_requests) == 1, accent_requests
+        assert page.evaluate("document.fonts.check('500 20px InnDisplay', '일반 모험 +150')")
+        expect(page.locator(".adv-grade-name").first).to_have_css("font-family", re.compile(r"^InnDisplay\b"))
         fallback = colors()
         assert fallback == ((99, 55, 30), (99, 55, 30), (241, 211, 166)), fallback
         if game == "cards":
@@ -2316,6 +2324,8 @@ def check_adventure_frame(browser, url):
         tap("adv-go")
         assert colors()[:2] == ready[:2]
         brief = page.locator(".adv-pop")
+        for selector in ("h3", ".adv-pop-row b", ".adv-cost"):
+            expect(brief.locator(selector)).to_have_css("font-family", re.compile(r"^InnDisplay\b"))
         expect(brief.locator(".adv-pop-row")).to_have_text("성공 경험치+150")
         expect(brief).not_to_contain_text("얻을 수 있는 보상")
         expect(brief.locator("ul, .book-reward")).to_have_count(0)
