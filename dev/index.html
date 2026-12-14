@@ -720,10 +720,12 @@ button.back{width:100%;height:100%}
 .board-requests small{background:#e8e5be;color:#463a21;font:600 clamp(11px,2.7cqi,15px)/1.3 Paperlogy,sans-serif;padding:1px 4px;white-space:nowrap}
 #layer .sheet:has(.request-panel){width:min(100%,1040px);height:min(100%,658px);max-width:none;overflow:hidden}
 .request-panel{container:requests / size;display:flex;flex-direction:column;width:100%;height:100%;font:500 16px/1.4 Paperlogy,sans-serif}
-.request-panel header{flex:none;padding:4px 8px}
+.request-panel header{position:relative;flex:none;padding:4px 8px}
 .request-back{display:grid;place-items:center;width:44px;height:44px;font-size:24px;color:#f5d8a0}
 .request-panel h2{font-size:clamp(22px,3cqw,29px)}
-.request-remaining{font:clamp(15px,2.2cqw,20px)/1.2 SignHeading,sans-serif;color:#ffdb8c}
+.request-reset{position:absolute;left:50%;top:50%;translate:-50% -50%;white-space:nowrap;
+  font:clamp(15px,2.2cqw,20px)/1.2 SignHeading,sans-serif;color:#fbe8bb}
+.request-reset b{color:#ffda7d;font:700 1em/1.2 Paperlogy,sans-serif;font-variant-numeric:tabular-nums}
 /* 종이만 기울여 글자와 터치 영역은 고정한다. */
 .request-layout{--gap:clamp(10px,3cqh,18px);flex:1;min-height:0;display:grid;grid-template-columns:1.06fr 1fr;gap:var(--gap);padding:var(--gap);
   margin:3px;color:#402411;
@@ -768,7 +770,7 @@ button.back{width:100%;height:100%}
   background:linear-gradient(100deg,#0002,transparent 45%,#0002),var(--ink);
   color:#fff4d1;font:500 clamp(13px,1.55cqw,15px)/1.2 Paperlogy,sans-serif;text-shadow:0 1px #271505;
   padding:4px 9px 8px;box-shadow:inset 0 3px 3px #12090280,inset 0 0 0 2px var(--ink),inset 3px 0 #e7c580b0,inset -3px 0 #e7c580b0}
-.request-slip>b{position:relative;color:#3f210f;font:clamp(15px,2.15cqw,22px)/1.2 SignHeading,sans-serif;word-break:keep-all}
+.request-slip>b{position:relative;color:var(--ink);font:clamp(15px,2.15cqw,22px)/1.2 SignHeading,sans-serif;word-break:keep-all}
 .request-slip>b::before,.request-slip>b::after,.request-copy h3::before,.request-copy h3::after,.request-message h3::before,.request-message h3::after{
   content:"";display:inline-block;width:1.4em;height:.45em;margin:0 .32em;vertical-align:.08em;
   clip-path:polygon(0 40%,68% 40%,82% 0,100% 50%,82% 100%,68% 60%,0 60%);background:linear-gradient(90deg,transparent,#834118 60%)}
@@ -778,7 +780,8 @@ button.back{width:100%;height:100%}
   background:repeating-linear-gradient(-40deg,transparent 0 2px,#49240626 2px 3px),radial-gradient(ellipse at 50% 68%,#e0b974,#8b623c 70%,#523320);
   border:2px solid #6a421f;outline:1px solid #8a5e32;outline-offset:2px;box-shadow:0 1px 0 2px #fff2cb}
 .request-author>span{color:#4a2a15;font-weight:600}
-.request-coins,.request-reward{display:flex;align-items:center;gap:5px;font:clamp(15px,1.85cqw,19px)/1.3 SignHeading,sans-serif;color:#743807}
+.request-coins,.request-reward{display:flex;align-items:center;gap:5px;font:700 clamp(15px,1.85cqw,19px)/1.3 Paperlogy,sans-serif;
+  color:#28170d;text-shadow:0 1px #fff4d1,0 0 3px #fff4d1}
 .request-coins{border-top:1px solid #87502173;padding-top:2px;margin-top:2px}
 .request-coins img,.request-reward img{width:1.22em;height:1.22em}
 .request-stamp{display:inline-block;transform:rotate(-10deg);color:#aa2c1a;border:4px double currentColor;border-radius:3px;
@@ -786,6 +789,7 @@ button.back{width:100%;height:100%}
 .request-stamp::before,.request-stamp::after{content:"";display:inline-block;vertical-align:.25em;width:.22em;aspect-ratio:1;rotate:45deg;background:currentColor;margin:0 .2em}
 .request-slip:has(.request-stamp) :is(.request-grade,b,.request-author>*){opacity:.48}
 .request-slip .request-stamp{position:absolute;transform:rotate(-16deg);border-width:5px;box-shadow:0 0 0 1px #92200d59}
+.request-detail:empty{display:none}
 .request-detail{display:flex;flex-direction:column;
   background:url(img/guestbook/paper.webp?h=b3a7c065),url(img/adventure/parchment.webp?h=9faddd08) center/100% 100% no-repeat,
     linear-gradient(#f6dcaf,#f0cd99) center/96% 96% no-repeat;
@@ -865,7 +869,6 @@ button.back{width:100%;height:100%}
   .request-author>img{height:35px}
   .request-detail footer{flex-direction:row-reverse;justify-content:space-between}
   .request-payment{flex:1;flex-direction:column;align-items:flex-end;justify-content:center}
-  .request-reward{color:#562805}
   .request-detail button{width:48%;font-size:16px;min-height:44px}
   .request-finished{padding:2px 0}
 }
@@ -5359,7 +5362,7 @@ const REQUEST_TEXT={
   locked:'여관 6레벨에 열려요',
   guide:'마을 주민들이 부탁을 붙여 두는 곳이에요. 필요한 재료를 건네주면 골드로 사례해요. 의뢰서는 매일 0시에 새로 붙어요.',
   title:'오늘의 의뢰',
-  remaining:'남은 의뢰 〔남은 수〕/6',
+  reset:'초기화 까지',
   grades:'일반 · 희귀 · 영웅',
   heading:'필요한 재료',
   material:'〔재료 이름〕 〔가진 개수〕/〔필요 개수〕',
@@ -7794,7 +7797,7 @@ const WORLD={"phases":{"dawn":{"bg":"img/sky/dawn/bg.webp?h=bd87ecd8","top":"#10
 // ===== ASSET HASH START =====
 // tools/prep-assets.py 가 만든 값. 손으로 고치지 말고 도구를 다시 돌린다.
 const ASSET_HASH={"img/items/bat-wing.webp":"ee4920fd","img/items/bone.webp":"229e396b","img/items/borders/border-hero.webp":"3420e809","img/items/borders/border-high.webp":"4a7086e0","img/items/borders/border-legend.webp":"a8837052","img/items/borders/border-legendary.webp":"ea04d188","img/items/borders/border-rare.webp":"b83136f1","img/items/borders/border-uncommon.webp":"2fc9b550","img/items/borders/border-unique.webp":"4ed4fb85","img/items/broken-arrow.webp":"c4513f2e","img/items/gravel.webp":"be6cafaa","img/items/leaf.webp":"2dc55012","img/items/leather.webp":"83e3d5c2","img/items/pebble.webp":"bb421cfb","img/items/rope.webp":"d5efab0c","img/items/slime-jelly.webp":"b143caac","img/items/spider-silk.webp":"05276df5","img/items/twig.webp":"90b243ce","img/items/wild-mushroom.webp":"adb7aefd","img/items/wolf-tooth.webp":"ab453918","img/items/worn-glove.webp":"1db7593b","img/guestbook/catalog/anonymous-guest.webp":"5697e2fe","img/guestbook/catalog/bag.webp":"5ce37547","img/guestbook/catalog/chest.webp":"82af622d","img/guestbook/catalog/mushroom-soup.webp":"9d455d96","img/guestbook/catalog/oakleaf-potion.webp":"5baa3213","img/guestbook/catalog/wooden-cookbook.webp":"bd7a9b3b","img/tutorial/bag-items.webp":"c3bcd972","img/tutorial/bathing.webp":"cdc91759","img/tutorial/guest-cards.webp":"0db8839f","img/tutorial/item-sale.webp":"d454b4b7","img/tutorial/merchant-level.webp":"1d96952d","img/tutorial/merchant-loot.webp":"37206ff0","img/tutorial/merchant-shelf.webp":"fdba49d0","img/tutorial/merchant-visit.webp":"119f0df1","img/tutorial/return-gift.webp":"7e9337f1","img/tutorial/spring-hours.webp":"d473d2b6","img/tutorial/walking.webp":"78d61a86","img/restaurant/order-tickets/bone-soup.webp":"a6143b28","img/restaurant/order-tickets/chill.webp":"48a30df4","img/restaurant/order-tickets/coin.webp":"ba502254","img/restaurant/order-tickets/cookbook.webp":"cf108762","img/restaurant/order-tickets/crate.webp":"3e7a6121","img/restaurant/order-tickets/flip.webp":"afcb85ec","img/restaurant/order-tickets/frame.webp":"18f30c34","img/restaurant/order-tickets/fried-bat-wings.webp":"e3facc88","img/restaurant/order-tickets/header.webp":"9d32e7ee","img/restaurant/order-tickets/lock.webp":"1ac7faff","img/restaurant/order-tickets/mushroom-pudding.webp":"8dca65e5","img/restaurant/order-tickets/panel-wood.webp":"67f85474","img/restaurant/order-tickets/restaurant-lv1.webp":"def92d42","img/restaurant/order-tickets/restaurant-lv2-preview.webp":"98a3a91c","img/restaurant/order-tickets/shelf-frame.webp":"815c8ce7","img/restaurant/order-tickets/shelf-plate.webp":"b5f3e466","img/restaurant/order-tickets/shelf-wood.webp":"819897cb","img/restaurant/order-tickets/slime-pudding.webp":"bc7a50eb","img/restaurant/order-tickets/stir.webp":"98c30fe7","img/restaurant/order-tickets/upgrade.webp":"297a80b2","audio/inn-theme-2.mp3":"de4b79db","audio/inn-theme-3.mp3":"cd58d405","audio/inn-theme-4.mp3":"67d60e5f","audio/inn-theme-5.mp3":"94db9525","audio/inn-theme.mp3":"4001084b"};
-const BUILD='5722fa61564f';
+const BUILD='38d35ea04714';
 // ===== ASSET HASH END =====
 // Every picture and font address carries a fingerprint of the file, so a changed file is fetched
 // at once and an unchanged one stays cached. Addresses written in this file are stamped by the tool;
@@ -9271,30 +9274,35 @@ function requestStamp(){
 }
 function requestSlip(card,index){
   const guest=requestGuest(card);
-  return '<button type="button" class="request-slip" data-act="request-select" data-i="'+index+'" data-grade="'+esc(card.grade)+'">'
+  return '<button type="button" class="request-slip" aria-pressed="false" data-act="request-select" data-i="'+index+'" data-grade="'+esc(card.grade)+'">'
     +'<span class="request-grade">'+esc(card.grade)+'</span><b>'+esc(card.title)+'</b>'
     +'<span class="request-author">'+currentGuestPortrait(guest,'')+'<span>'+esc(guest.name)
     +'<span class="request-coins">'+goldPrice(card.gold)+'</span></span></span>'
     +(card.solved?requestStamp():'')+'</button>';
 }
-function openRequests(selected=0){
+function openRequests(selected=null){
   const layer=$('#layer');
   if(!activeWriter()||!layer.classList.contains('village-dialog')||!requestClients(state).length)return;
   const first=!state.requests;
   if(layer.querySelector('.board-notices')&&prepareRequests(state)){
-    selected=0;
+    selected=null;
     save(lastTick,true);
   }
-  const {day,cards}=state.requests,remaining=cards.filter(c=>!c.solved).length;
+  const {day,cards}=state.requests,finished=cards.every(c=>c.solved);
   openModal('<div class="request-panel" data-day="'+day+'"><header>'
     +'<button type="button" class="request-back" data-act="board-back" aria-label="게시판으로 돌아가기">'+bookIcon('left')+'</button>'
     +'<h2 id="village-board-title">'+esc(REQUEST_TEXT.title)+'</h2>'
-    +'<span class="request-remaining">'+esc(requestText(REQUEST_TEXT.remaining,{'남은 수':remaining}))+'</span>'
+    +'<span class="request-reset" role="timer">'+esc(REQUEST_TEXT.reset)+' <b></b></span>'
     +'<button type="button" class="inn-close" data-act="close" aria-label="닫기">×</button></header>'
     +'<div class="request-layout"><div class="request-slips">'+cards.map(requestSlip).join('')+'</div>'
     +'<article class="request-detail" aria-live="polite"></article></div>'
-    +(remaining?'':'<p class="request-finished">'+esc(REQUEST_TEXT.finished)+'</p>')+'</div>','village-board-title','게시판 닫기');
-  selectRequest(selected);
+    +(finished?'<p class="request-finished">'+esc(REQUEST_TEXT.finished)+'</p>':'')+'</div>','village-board-title','게시판 닫기');
+  if(selected!==null)selectRequest(selected);
+  else{
+    const panel=layer.querySelector('.request-panel');
+    syncRequestPanel(panel);
+    panel.querySelector('.request-back').focus({preventScroll:true});
+  }
   if(first)showRequestMessage('guide');
 }
 function selectRequest(index){
@@ -9312,13 +9320,18 @@ function selectRequest(index){
     +'<div class="request-reward">'+ICO.gold+esc(requestText(REQUEST_TEXT.reward,{'골드':card.gold.toLocaleString('ko-KR')}))+'</div></div>'
     +(card.solved?requestStamp():'<button type="button" data-act="request-give">'+esc(REQUEST_TEXT.give)+'</button>')+'</footer>';
   delete panel.dataset.stock;
-  syncRequestStock(panel);
+  syncRequestPanel(panel);
   panel.querySelector('[aria-pressed=true]').focus({preventScroll:true});
 }
-function syncRequestStock(panel){
+function syncRequestPanel(panel){
+  const now=Date.now(),day=+panel.dataset.day,today=day===kstDay(now);
+  const seconds=today?Math.ceil(((day+1)*DAY_MS-KST_OFFSET_MS-now)/1000):0;
+  const clock=[Math.floor(seconds/3600),Math.floor(seconds/60)%60,seconds%60].map(n=>String(n).padStart(2,'0')).join(':');
+  const timer=panel.querySelector('.request-reset b');
+  if(timer.textContent!=='['+clock+']')timer.textContent='['+clock+']';
   const card=state.requests?.cards[+panel.dataset.i];
   if(!card)return;
-  const today=+panel.dataset.day===kstDay(),counts=card.materials.map(m=>countOf(state.guestWorld.items[m.id]));
+  const counts=card.materials.map(m=>countOf(state.guestWorld.items[m.id]));
   const key=today+':'+counts.join(',');
   if(panel.dataset.stock===key)return;
   panel.dataset.stock=key;
@@ -9340,13 +9353,14 @@ function syncRequestStock(panel){
 function showRequestMessage(kind){
   const panel=$('#layer .request-panel');
   if(!panel||panel.inert)return;
-  const card=state.requests.cards[+panel.dataset.i],confirming=kind==='confirm',success=kind==='success';
+  const card=state.requests.cards[+panel.dataset.i],guide=kind==='guide',confirming=kind==='confirm',success=kind==='success';
+  if(!guide&&!card)return;
   if(confirming&&(card.solved||!hasRequestMaterials(state,card)||+panel.dataset.day!==kstDay()))return;
   const [give,cancel]=REQUEST_TEXT.actions.split(' · ');
-  const body=requestText(REQUEST_TEXT[kind],{'필요한 것':requestNeeds(card.materials),'손님 이름':requestGuest(card).name,'골드':card.gold.toLocaleString('ko-KR')});
+  const body=guide?REQUEST_TEXT.guide:requestText(REQUEST_TEXT[kind],{'필요한 것':requestNeeds(card.materials),'손님 이름':requestGuest(card).name,'골드':card.gold.toLocaleString('ko-KR')});
   panel.inert=true;
   panel.insertAdjacentHTML('afterend','<div class="request-message" data-kind="'+kind+'"><section role="dialog" aria-modal="true" aria-labelledby="request-message-title" aria-describedby="request-message-copy">'
-    +(success?currentGuestPortrait(requestGuest(card),''):'')+'<h3 id="request-message-title">'+esc(kind==='guide'?REQUEST_TEXT.label:card.title)+'</h3>'
+    +(success?currentGuestPortrait(requestGuest(card),''):'')+'<h3 id="request-message-title">'+esc(guide?REQUEST_TEXT.label:card.title)+'</h3>'
     +'<p id="request-message-copy">'+esc(body)+'</p><div class="system-actions">'
     +(confirming?'<button type="button" class="register-button primary" data-act="request-confirm">'+esc(give)+'</button>':'')
     +'<button type="button" class="register-button" data-act="request-dismiss">'+(confirming?esc(cancel):'확인')+'</button></div></section></div>');
@@ -9357,9 +9371,9 @@ function dismissRequestMessage(){
   if(!panel||!message)return;
   message.remove();
   panel.inert=false;
-  syncRequestStock(panel);
+  syncRequestPanel(panel);
   const give=panel.querySelector('[data-act="request-give"]:enabled');
-  (message.dataset.kind==='confirm'&&give||panel.querySelector('[aria-pressed=true]')).focus({preventScroll:true});
+  (message.dataset.kind==='confirm'&&give||panel.querySelector('[aria-pressed=true]')||panel.querySelector('.request-back')).focus({preventScroll:true});
 }
 function confirmRequest(){
   const panel=$('#layer .request-panel');
@@ -12982,7 +12996,7 @@ function updateDyn(){
   if(wallet)wallet.textContent=state.gold.toLocaleString('ko-KR');
   if(tab==='shop')syncShopWallet();
   const atlas=$('#layer .board-map');if(atlas)syncAtlasPlaces(atlas);
-  const requests=$('#layer .request-panel');if(requests)syncRequestStock(requests);
+  const requests=$('#layer .request-panel');if(requests)syncRequestPanel(requests);
   if(W){
     updateWorldGuests();
     updateBuildSign(W.sign,state.buildEnd,innBuildDuration(state.inn));

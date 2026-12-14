@@ -222,10 +222,13 @@ def check_village_requests(browser, url, captures=None):
         page.locator(".village-board").tap()
         expect(page.locator(".board-requests")).to_be_enabled()
         page.locator(".board-requests").tap()
-        expect(page.locator(".request-slip")).to_have_count(6)
+        expect(page.locator(".request-slip[aria-pressed=false]")).to_have_count(6)
+        expect(detail).to_be_hidden()
+        expect(give).to_have_count(0)
 
     slips = page.locator(".request-slip")
     detail = page.locator(".request-detail")
+    timer = page.locator(".request-reset")
     message = page.locator(".request-message")
     give = page.locator('[data-act="request-give"]')
     confirm = page.locator('[data-act="request-confirm"]')
@@ -234,9 +237,17 @@ def check_village_requests(browser, url, captures=None):
     expect(message).to_contain_text("의뢰서는 매일 0시에 새로 붙어요.")
     capture("guide")
     dismiss.tap()
+    expect(detail).to_be_hidden()
+    expect(page.locator(".request-panel header")).not_to_contain_text("남은 의뢰")
+    expect(timer).to_have_text("초기화 까지 [00:01:00]")
+    capture("initial")
+    page.clock.set_fixed_time(midnight - timedelta(seconds=59))
+    expect(timer).to_have_text("초기화 까지 [00:00:59]")
+    expect(detail).to_be_hidden()
     board = stored()["requests"]
     longest = max(range(6), key=lambda i: len(board["cards"][i]["materials"]))
     slips.nth(longest).tap()
+    expect(page.locator(".request-slip[aria-pressed=true]")).to_have_count(1)
     expect(page.locator(".request-copy p")).to_have_text(board["cards"][longest]["story"])
     expect(give).to_have_text("완료")
     expect(detail.locator(".request-shortage")).to_be_hidden()
@@ -258,6 +269,8 @@ def check_village_requests(browser, url, captures=None):
         }"""), (w,h)
         assert page.locator(".request-panel").evaluate("""el => {
             const rect=el.getBoundingClientRect();
+            const timer=el.querySelector('[role=timer]').getBoundingClientRect();
+            if(Math.abs((timer.left+timer.right-rect.left-rect.right)/2)>1)return false;
             return el.scrollWidth<=el.clientWidth && [...el.querySelectorAll('button')].every(b=>{
                 const r=b.getBoundingClientRect();
                 return r.top>=rect.top && r.bottom<=rect.bottom+1 && r.height>=44 && b.scrollWidth<=b.clientWidth+1;
@@ -285,6 +298,7 @@ def check_village_requests(browser, url, captures=None):
         expect(detail.locator(".request-reward")).to_have_text(f'보상 {card["gold"]:,}골드')
         color = detail.locator(".request-grade").evaluate("el => getComputedStyle(el).color")
         expect(detail.locator("h3")).to_have_css("color", color)
+        expect(slips.nth(index).locator(":scope > b")).to_have_css("color", color)
         assert grade_colors.setdefault(card["grade"], color) == color
         assert len(set(grade_colors.values())) == len(grade_colors)
         give.tap()
@@ -336,11 +350,15 @@ def check_village_requests(browser, url, captures=None):
     slips.nth((longest+1)%6).tap()
     give.tap()
     page.clock.set_fixed_time(midnight)
+    expect(timer).to_have_text("초기화 까지 [00:00:00]")
+    expect(give).to_be_disabled()
     confirm.tap()
     expect(page.locator(".board-requests")).to_be_visible()
     assert stored()["requests"] == board and stored()["gold"] == restored["gold"]
     page.locator(".board-requests").tap()
     expect(slips).to_have_count(6)
+    expect(timer).to_have_text("초기화 까지 [24:00:00]")
+    expect(detail).to_be_hidden()
     expect(slips.locator(".request-stamp")).to_have_count(0)
     expect(message).to_have_count(0)
     tomorrow = stored()
@@ -364,6 +382,8 @@ def check_village_requests(browser, url, captures=None):
     expect(page.locator("#loading")).to_be_hidden(timeout=25000)
     page.locator(".village-board").click()
     page.locator(".board-requests").click()
+    expect(page.locator(".request-detail")).to_be_hidden()
+    page.locator(".request-slip").first.click()
     empty = page.get_by_role("button", name="완료", exact=True)
     expect(empty).to_be_disabled()
     expect(empty).to_have_text("완료")
