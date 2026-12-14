@@ -478,9 +478,25 @@ def check_world_map(browser, url):
         back.tap() if touch else back.click()
         expect(page.get_by_role("dialog", name="마을 게시판")).to_be_visible()
         expect(launch).to_be_focused()
-        if touch:
-            page.set_viewport_size({"width": 1024, "height": 600})
-            expect(page.locator(".board-notices")).to_be_in_viewport(ratio=1)
+        board = page.locator(".board-notices")
+        for width, height in ([(1280, 800), (1024, 600)] if touch else [(1000, 750), (844, 390)]):
+            page.set_viewport_size({"width": width, "height": height})
+            expect(board).to_be_in_viewport(ratio=1)
+            # The compass, quill and backpack are clickable even far from their labels.
+            assert board.evaluate("""el=>{
+                const rect=el.getBoundingClientRect(), sheet=el.closest('.sheet'), frame=sheet.getBoundingClientRect();
+                const hit=(x,y)=>document.elementFromPoint(rect.x+rect.width*x,rect.y+rect.height*y);
+                const singleLine=e=>{
+                    const r=document.createRange();r.selectNodeContents(e);
+                    return r.getClientRects().length===1 && e.scrollWidth<=e.clientWidth+1;
+                };
+                return Math.abs(frame.height-frame.width*513/744)<3 && Math.abs(rect.height-rect.width*9/16)<1 &&
+                    [...sheet.querySelectorAll('h2,.notice-plaque,small')].every(singleLine) &&
+                    sheet.scrollHeight<=sheet.clientHeight+1 &&
+                    sheet.scrollWidth<=sheet.clientWidth && [...el.children].every(e=>e.clientHeight>=44) &&
+                    el.children[0].contains(hit(.10,.79)) && el.children[1].contains(hit(.92,.14)) &&
+                    el.children[2].contains(hit(.61,.75));
+            }"""), (width, height)
         launch.tap() if touch else launch.click()
         back.tap() if touch else back.click()
         close = page.get_by_role("dialog", name="마을 게시판").get_by_role("button", name="닫기")
@@ -1662,7 +1678,7 @@ def check_first_guest_timing(browser, url):
     ctx.close()
 
 
-def check_dodoring_evolution(browser, url):
+def check_dodoring_evolution(browser, url, captures=None):
     for purpose in ("room", "service"):
         ctx = browser.new_context(viewport={"width": 1000, "height": 750}, locale="ko-KR", has_touch=True)
         page = ctx.new_page()
@@ -1688,11 +1704,47 @@ def check_dodoring_evolution(browser, url):
         page.locator("#loading.done").wait_for(state="attached")
         page.clock.run_for(1450)
         scene = page.get_by_role("region", name="도도링 2성 진화")
-        expect(scene.locator(".guest-sprite")).to_have_attribute("data-sheet", asset_url("img/guests/dodoring/side-left.webp"))
-        dialog = page.get_by_role("dialog", name="도도링 2성 진화")
+        actor = scene.locator(".guest-sprite")
+        speech = scene.locator(".opening-speech")
+        line = speech.locator(".opening-line")
+        light = scene.locator(".evolution-light")
+        dialog = page.get_by_role("dialog", name="진화했어요!")
+        def capture(name):
+            if captures and purpose == "room":
+                page.screenshot(path=captures / f"dodoring-evolution-{name}.png")
+        expect(actor).to_have_attribute("data-sheet", asset_url("img/guests/dodoring/side-left.webp"))
+        advance_until_visible(page, speech)
+        expect(line).to_have_text("주인님, 제 기사가 마을 신문 1면에 실렸어요!")
+        expect(actor).to_have_attribute("data-sheet", asset_url("img/guests/dodoring/front.webp"))
+        capture("article")
+        speech.tap()
+        expect(line).to_have_text("이제 신입 기자 딱지는 뗐답니다.")
+        if purpose == "room":
+            page.reload()
+            expect(line).to_have_text("이제 신입 기자 딱지는 뗐답니다.")
+            page.clock.run_for(550)
+        speech.tap()
+        expect(line).to_have_text("새 모자도 장만했어요. 어때요, 좀 기자 같아 보여요?")
+        expect(light).to_be_hidden()
+        capture("hat")
+        speech.tap()
+        expect(speech).to_be_hidden()
+        page.clock.run_for(640)
+        expect(light).to_be_visible()
+        assert light.evaluate("el=>el.getContext('2d').getImageData(96,96,1,1).data[3]>0")
+        capture("glow")
+        page.clock.run_for(250)
+        expect(actor).to_have_attribute("data-sheet", asset_url("img/guests/dodoring-2/turn-left.webp"))
+        page.clock.run_for(550)
+        expect(light).to_be_hidden()
+        expect(actor).to_have_attribute("data-sheet", asset_url("img/guests/dodoring-2/look-around.webp"))
+        advance_until_visible(page, scene.get_by_role("img", name="도도링 · 미소"))
+        capture("smile")
         advance_until_visible(page, dialog)
+        capture("result")
         for stage, folder in [(1,"dodoring"), (2,"dodoring-2")]:
             expect(dialog.get_by_role("img", name=f"도도링 {stage}성")).to_have_attribute("src", asset_url(f"img/guests/{folder}/front.webp"))
+            expect(dialog.locator(".evolution-result > div").nth(stage-1).locator(".evolution-star.filled")).to_have_count(stage)
         if purpose == "room":
             page.reload()
             expect(dialog).to_be_visible()

@@ -2966,10 +2966,12 @@ for (const service of [game.LODGING_SERVICE, game.HOT_SPRING]) {
   assert.equal(s.dodoringEvolutionCue, 'approach');
   assert.equal(s.evolution.dodoring, 1);
   assert.equal(game.advance(hour, true).ms, 0);
-  s.dodoringEvolutionCue = 'sprout';
-  s = game.load(JSON.stringify(s));
-  assert.equal(s.dodoringEvolutionCue, 'sprout');
-  assert.equal(s.evolution.dodoring, 1);
+  for (const cue of ['arrive', 'before', 'reporter', 'new-hat', 'shine', 'sprout', 'observe', 'smile', 'evolved']) {
+    s.dodoringEvolutionCue = cue;
+    s = game.load(JSON.stringify(s));
+    assert.equal(s.dodoringEvolutionCue, cue);
+    assert.equal(s.evolution.dodoring, 1);
+  }
   game.finishDodoringEvolution();
   game.finishDodoringEvolution();
   assert.deepEqual([s.evolution.dodoring, s.guestLevels.dodoring, s.affinity.dodoring, dodoring.adventureRank], [2, 19, 1, 'F']);
@@ -2981,6 +2983,25 @@ for (const service of [game.LODGING_SERVICE, game.HOT_SPRING]) {
   prepareReturn(s, dodoring);
   assert.ok(game.checkIn(dodoring, service));
   assert.equal(s.dodoringEvolutionCue, '');
+}
+
+// A stray cue from an older save must never replay a completed evolution or lower its star count.
+for (const stars of [2, 3]) {
+  let s = finishedOpening(5);
+  s.dodoringLetter = 'read';
+  s.seen[dodoring.name] = 20;
+  s.guestWorld.merchantGuide = 'read';
+  s.discovered = game.GUESTS.map(guest => guest.id);
+  s.guestWorld.introduced = [...s.discovered];
+  s.guestJournals.dodoring.xp = stars === 2 ? 3465 : 22080;
+  s.affinity.dodoring = stars === 2 ? 1 : 4;
+  s.evolution.dodoring = stars;
+  s.dodoringEvolutionCue = 'before';
+  s = game.load(JSON.stringify(s));
+  assert.equal(s.dodoringEvolutionCue, '');
+  prepareReturn(s, dodoring);
+  assert.ok(game.checkIn(dodoring));
+  assert.deepEqual([s.evolution.dodoring, s.dodoringEvolutionCue], [stars, '']);
 }
 
 for (const [inn, level] of [[4, 70], [5, 18]]) {
@@ -3530,6 +3551,7 @@ assert.equal(frequent.evolution.dodoring, 1);
 frequent.evolution.dodoring = 2; // An earned second star still uses the common third-star gate.
 game.advance(1000, false);
 assert.equal(frequent.evolution.dodoring, 3);
+assert.equal(frequent.dodoringEvolutionCue, '');
 assert.deepEqual(frequent.guestJournals.bami.recent, []);
 const previousItems = { ...frequent.guestJournals.dodoring.items };
 customRule.minutes = 1;
@@ -4623,6 +4645,9 @@ reader=load(reader);
 assert.equal(game.nextAffinityNotice(reader),undefined);
 dayVisit(reader,dodoring,game.INN_SERVICES[0],.99);
 assert.deepEqual(game.nextAffinityNotice(reader),{guestId:'dodoring',hearts:2,afterVisit:37,eventOnly:true});
+reader.affinityNotices[0].cue='article-investor';
+reader=load(reader);
+assert.equal(game.nextAffinityNotice(reader).cue,'article-shy');
 reader.affinityNotices[0].cue='invalid';
 reader=load(reader);
 assert.equal(game.nextAffinityNotice(reader).cue,undefined);

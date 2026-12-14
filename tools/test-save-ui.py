@@ -297,35 +297,63 @@ def check_affinity_return(browser, public, *, authored=False, article=False, cap
         bubble = actor.get_by_role("img", name="도도링 · 미소")
         speech = scene.locator(".opening-speech")
         line = speech.locator(".opening-line")
-        expect(line).to_have_text("주인님, 오늘 쓴 기사 좀 들어 보세요. ‘모험길 입구에 자리 잡은 우리 여관은…’")
-        expect(actor.locator(".guest-sprite")).to_have_attribute("data-sheet", re.compile(r"^img/guests/dodoring/front\.webp\?h=[0-9a-f]{8}$"))
+        sprite = actor.locator(".guest-sprite")
+        front = re.compile(r"^img/guests/dodoring/front\.webp\?h=[0-9a-f]{8}$")
+        turned = re.compile(r"^img/guests/dodoring/depart-left\.webp\?h=[0-9a-f]{8}$")
+        expect(line).to_have_text("안녕하세요! 잘 지내셨나요?")
         expect(bubble).to_have_count(0)
+        speech.tap()
+        expect(line).to_have_text("주인님, 오늘 쓴 기사 좀 들어 보세요. ‘모험길 입구에 자리 잡은 우리 여관은…’")
+        expect(sprite).to_have_attribute("data-sheet", front)
+        expect(bubble).to_have_count(0)
+        if story_captures:
+            page.evaluate("document.fonts.ready")
+            page.screenshot(path=story_captures / "모량여관-도도링-우리여관-기사.png")
         speech.tap()
         expect(line).to_have_text("어라? 또 ‘우리 여관’이라고 썼네요.")
         page.reload()
         expect(line).to_have_text("어라? 또 ‘우리 여관’이라고 썼네요.")
+        page.clock.run_for(550)
+        expect(page.locator("#keeper-hud")).to_be_hidden()
+        expect(page.locator("#event-dock")).to_be_hidden()
         assert saved()["seen"][name] == 31 and saved()["openingCue"] == ""
-        for width, height in [(1280,800),(844,390),(390,844),(1000,750)]:
+        for width, height in [(1280,800),(1024,600),(844,390),(1000,750)]:
             page.set_viewport_size({"width":width,"height":height})
             page.clock.run_for(32)
-            expect(line).to_be_in_viewport()
+            expect(line).to_be_in_viewport(ratio=1)
             assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
         if story_captures:
             page.evaluate("document.fonts.ready")
             page.screenshot(path=story_captures / "모량여관-도도링-우리여관-대사.png")
         speech.tap()
-        expect(line).to_have_text("뭐, 저도 초기 투자자잖아요. 이대로 실어도 되죠?")
+        expect(speech).to_be_hidden()
+        expect(bubble).to_have_count(0)
+        page.clock.run_for(500)
+        expect(sprite).to_have_attribute("data-sheet", turned)
+        assert saved()["affinityNotices"][0]["cue"] == "article-shy"
+        if story_captures:
+            page.screenshot(path=story_captures / "모량여관-도도링-우리여관-부끄러움.png")
+        page.clock.run_for(700)
+        expect(line).to_have_text("여기 여관 진짜 좋은 것 같아요. 제가 매일 홍보하고 있다니까요!")
+        expect(sprite).to_have_attribute("data-sheet", front)
         expect(bubble).to_have_count(0)
         speech.tap()
         expect(bubble).to_be_visible()
         expect(speech).to_be_hidden()
         expect(notice).to_have_count(0)
+        if story_captures:
+            page.screenshot(path=story_captures / "모량여관-도도링-우리여관-미소.png")
         page.reload()
         expect(bubble).to_be_visible()
         assert saved()["affinity"][guest_id] == 1 and saved()["guestWorld"]["items"] == {}
-        if story_captures:
-            page.screenshot(path=story_captures / "모량여관-도도링-우리여관-미소.png")
         page.clock.run_for(1400)
+        expect(line).to_have_text("앞으로도 잘 부탁해요!")
+        expect(bubble).to_have_count(0)
+        expect(notice).to_have_count(0)
+        assert saved()["affinity"][guest_id] == 1 and saved()["guestWorld"]["items"] == {}
+        if story_captures:
+            page.screenshot(path=story_captures / "모량여관-도도링-우리여관-인사.png")
+        speech.tap()
     else:
         advance_until_visible(page, page.locator("[data-arriving]"))
         expect(page.locator("#tabs")).to_be_visible()
@@ -844,10 +872,15 @@ def check_overlapping_events(browser, public):
             expect(dialog).to_have_count(0)
         scene.get_by_role("button", name="장면 건너뛰기").tap()
         page.get_by_role("alertdialog").get_by_role("button", name="건너뛰기", exact=True).tap()
-    expect(page.get_by_role("region", name="도도링 2성 진화")).to_be_visible()
+    evolution = page.get_by_role("region", name="도도링 2성 진화")
+    expect(evolution).to_be_visible()
     expect(dialog).to_have_count(0)
+    # Both scenes use the same arrival. The promotion starts with the article.
+    expect(evolution.locator(".opening-line")).to_have_text("주인님, 제 기사가 마을 신문 1면에 실렸어요!")
+    for _ in range(3):
+        evolution.locator(".opening-speech").tap()
     advance_until_visible(page, dialog)
-    for title in ["도도링 2성 진화", "온천 2레벨 업그레이드 완료!"]:
+    for title in ["진화했어요!", "온천 2레벨 업그레이드 완료!"]:
         expect(dialog).to_have_accessible_name(title)
         dialog.get_by_role("button", name="확인").tap()
     for guest in ["도르", "솔팡우"]:
