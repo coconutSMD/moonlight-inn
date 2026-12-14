@@ -307,6 +307,8 @@ def check_guest_card_order(browser, url):
             v:1,season:1,innkeeper:'솔잎',inn:5,welcomeLevels:[2,3,5],boardBuilt:true,hotSpringLevel:2,
             heroes:{},parties:[],guests:[],gold:1000,openingCue:'',dodoringLetter:'read',
             nextGuest:1e12,lastSeen:Date.now(),discovered:ids,
+            guestJournals:{haeba:{recent:['숲길 청소','숲 주변 감시 초소 확인하기','오래된 늑대 굴 근처 살펴보기']
+                .map(name=>({name,durationMs:5400000,rarity:'일반',xp:400,items:{twig:2,pebble:1,gold:350},gift:'twig'}))}},
             guestWorld:{introduced:ids,guestbookGuide:'read',merchantGuide:'read',itemGuide:'read',
                         items:{twig:1},readCatalog:{items:[]}}
         }));
@@ -340,9 +342,23 @@ def check_guest_card_order(browser, url):
         getComputedStyle(album).overflowY === 'auto' && album.scrollHeight > album.clientHeight
     """)
     gallery.locator('[data-id="haeba"]').tap()
+    expect(page.locator(".book-left .book-portrait")).to_be_visible()
+    expect(page.locator(".book-right .book-travel li")).to_have_count(3)
+    expect(page.locator(".book-right .book-tastes")).to_be_visible()
+    expect(page.locator(".book-right .book-sections")).to_be_visible()
+    page.evaluate("document.fonts.ready")
+    original = page.locator(".book-binding").bounding_box()
     for section in ("notes", "bonds", "notes"):
         page.locator(f'.book-sections [data-id="{section}"]').tap()
-        expect(page.locator(".book-intro" if section == "notes" else ".book-facts")).to_be_visible()
+        expect(page.locator(".book-right .book-intro" if section == "notes" else ".book-right .book-facts")).to_be_visible()
+        assert page.locator(".book-binding").bounding_box() == original
+        assert page.locator(".guest-records").evaluate("""book => {
+            const box = book.getBoundingClientRect(), view = document.querySelector('#view').getBoundingClientRect();
+            const scale = box.width / book.offsetWidth;
+            return scale < 1 && Math.abs(scale - box.height / book.offsetHeight) < .001
+                && box.top >= view.top - 1 && box.bottom <= view.bottom + 1
+                && box.left >= view.left - 1 && box.right <= view.right + 1;
+        }"""), section
         assert page.locator(".book-content").evaluate("""book =>
             book.scrollHeight <= book.clientHeight + 1 && book.scrollWidth <= book.clientWidth + 1
         """), section

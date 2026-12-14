@@ -1603,7 +1603,7 @@ body:has(.costume-results:not([data-reveal="loading"])) .shop2-gacha{visibility:
 .book-stars .book-icon{width:16px;height:16px;stroke-width:1.35}
 .book-stars .filled{fill:#cb8b32}
 .book-botanic{position:absolute;left:-3%;bottom:5%;width:34%;height:35%;object-fit:contain;opacity:.28;transform:rotate(1deg);pointer-events:none}
-.book-portrait{position:relative;isolation:isolate;flex:1;min-height:54px;display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center}
+.book-portrait{position:relative;isolation:isolate;flex:1;min-height:150px;display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center}
 .book-portrait::before{content:"";position:absolute;inset:12% 8% 3%;border-radius:50%;background:radial-gradient(closest-side,#fff1cf80,transparent)}
 .book-form-arrow{position:relative;display:grid;place-items:center;width:44px;height:44px;color:#765337}
 .book-form-arrow::before{content:"";position:absolute;inset:6px;border:1px solid #ad8e63;border-radius:50%;background:#f7ebce80}
@@ -1625,11 +1625,12 @@ body:has(.costume-results:not([data-reveal="loading"])) .shop2-gacha{visibility:
 .book-intro{
   font:400 18px/1.6 var(--book-serif);font-size:clamp(16px,calc(12px + 1.8cqi),19px);
 }
-.book-sections{display:flex;flex:none;gap:6px}
-.book-sections button{display:inline-flex;align-items:center;min-height:44px;gap:5px;padding:0 8px;white-space:nowrap;
-  color:#d4be97;border:1px solid transparent;border-radius:4px;font:600 14px/1.2 var(--book-serif)}
-.book-sections button[aria-pressed="true"]{color:#fff0cf;border-color:#93754d;background:#4e3928}
+.book-sections{display:flex;gap:clamp(8px,2cqi,18px);margin:0 0 12px;border-bottom:1px solid #b69a70}
+.book-sections button{display:inline-flex;align-items:center;gap:.35em;min-height:44px;margin-bottom:-1px;padding:0 .25em;
+  color:#785b3d;border:0;border-bottom:2px solid transparent;border-radius:0;background:transparent;font:600 clamp(14px,4cqi,17px)/1.2 var(--book-serif)}
+.book-sections button[aria-pressed="true"]{border-bottom-color:#865432;color:#4c301d}
 .book-sections .book-icon{width:1em;height:1em}
+.book-panels>[aria-hidden="true"]{display:none}
 .book-facts{margin:0;color:#4f3926;font:clamp(14px,3.6cqi,16px)/1.5 var(--book-ui)}
 .book-facts>div{display:grid;grid-template-columns:minmax(5.5em,30%) minmax(0,1fr);gap:0 8px;padding:.45em 0;border-bottom:1px dotted #b69b75}
 .book-facts dt{color:#64482d;font-weight:700;font-family:var(--book-serif)}
@@ -1694,7 +1695,7 @@ body:has(.costume-results:not([data-reveal="loading"])) .shop2-gacha{visibility:
 .book-flip{gap:7px;background:transparent}
 .book-flip:disabled{opacity:.4}
 .guest-records{height:100%;min-height:0;flex:none;margin:0 auto;display:grid;grid-template-rows:auto minmax(0,1fr) auto}
-.book-content{min-height:0;container-type:size;overflow:auto;overscroll-behavior:contain;scroll-padding:6px;padding:3px 5px 23px}
+.book-content{min-height:0;container-type:size;overflow:auto;overscroll-behavior:contain;scroll-padding:6px;padding:3px 5px 22px}
 .guest-records .book-pager{margin-block:5px 0}
 .guestbook-lesson{color:#4c3321;background:#efdcaf url(img/guestbook/paper.webp?h=b3a7c065);border:1px solid #b49363;
   padding:clamp(14px,3vmin,24px);border-radius:3px;font:clamp(16px,2.4vmin,19px)/1.65 GuestbookSerif,serif}
@@ -1713,66 +1714,61 @@ body:has(.costume-results:not([data-reveal="loading"])) .shop2-gacha{visibility:
   .book-left,.book-right{padding-inline:23px}
   .guestbook .book-mark{padding-left:13px;font-size:12px}
 }
-@media(orientation:landscape) and (min-width:540px) and (max-height:800px){
+/* 가로 태블릿은 책을 원래 배치로 끝까지 펼친 뒤 제목과 책갈피, 넘김 버튼까지 함께 축소한다. */
+.book-frame{height:100%;overflow:clip}
+@media(orientation:landscape) and (min-width:540px) and (any-pointer:coarse){
+  .guest-records{
+    --book-hit:calc(45px / var(--book-fit,1));
+    height:auto;min-height:100%;transform-origin:top center;transform:scale(var(--book-fit,1));
+  }
+  .guest-records .book-content{container-type:normal;overflow:clip;padding-bottom:23px}
+  .guest-records :is(.book-content,.book-binding,.book-cover,.book-paper,.book-panels){display:grid;grid-template-columns:minmax(0,1fr)}
+  .guest-records .book-binding{min-height:min-content;max-height:calc(620px + 34px)}
+  .book-spread{min-height:300px}
+  /* 두 탭 중 더 긴 쪽을 기준으로 잡아 같은 손님의 탭을 오가도 책이 움직이지 않는다. */
+  .book-panels>div{grid-area:1/1}
+  .book-panels>[aria-hidden="true"]{display:block;visibility:hidden}
+  /* 축소와 소수점 반올림을 거쳐도 페이지 넘김의 터치 높이는 44px 이상 남긴다. */
+  .guest-records .book-home,.guest-records .book-flip{position:relative}
+  .guest-records .book-home::before,.book-sections button::before,.guest-records .book-form-arrow::after{
+    content:"";position:absolute;inset-inline:0;top:50%;height:var(--book-hit);transform:translateY(-50%);
+  }
+  .guest-records .book-form-arrow::after{left:50%;width:var(--book-hit);transform:translate(-50%,-50%)}
+  .guest-records .book-pager{height:44px}
+  .guest-records .book-flip{
+    align-self:flex-end;min-height:var(--book-hit);padding-top:calc(var(--book-hit) - 44px);border-color:transparent;
+  }
+  .guest-records .book-flip::before{
+    content:"";position:absolute;inset-inline:-1px;bottom:-1px;height:44px;box-sizing:border-box;
+    border:1px solid #93754d;border-radius:inherit;
+  }
+}
+@media(orientation:landscape) and (min-width:540px) and (max-height:500px){
   .guest-records{--book-tab-space:clamp(64px,8.5vw,84px);padding:4px 8px;grid-template-columns:auto minmax(0,1fr);
     grid-template-rows:minmax(0,1fr) auto;gap:4px 16px}
-  .guest-records .book-content{grid-area:1/1/2/-1;padding-bottom:16px}
+  .guest-records .book-content{grid-area:1/1/2/-1}
   .guest-records .book-mast{grid-area:2/1;margin:0;padding:0;border:0}
   .guest-records .book-mast::after{display:none}
   .guest-records .book-pager{grid-area:2/2;margin:0}
   .book-brand h1{font-size:22px}
   .guest-records .book-cover{padding:6px 7px 10px}
-  .book-spread{min-height:max(0px,calc(100cqh - 22px))}
+  .book-spread{min-height:0}
   .book-left,.book-right{padding:8px clamp(10px,1.8vw,20px)}
   .book-page-head{gap:7px;padding-bottom:5px}
-  .book-form-art img{height:min(100%,150px)}
+  .book-portrait{flex:none;height:clamp(54px,calc(100dvh - 290px),135px);min-height:0}
   .book-name h2{font-size:clamp(23px,3.4vw,32px)}
   .book-hearts{margin:3px 0}
-  .book-intro{font-size:15px;line-height:1.36}
-  .book-tastes{gap:3px 2px;margin-top:6px;padding-block:5px}
-  .book-tastes dt,.book-tastes dd{font-size:13px;line-height:1.3}
-  .book-travel{margin:4px 0 0}
-  .book-travel h3{margin-bottom:3px}
-  .book-travel li{gap:1px 6px;padding-block:3px;font-size:13px;line-height:1.3}
-  .book-travel li>strong{line-height:1.25}
-  .book-ribbon{height:30px}
+  .book-intro{line-height:1.42}
+  .book-tastes{gap:4px 2px;margin-top:8px;padding-block:7px}
+  .book-travel{margin-top:8px}
   .book-marks{top:18px;gap:6px}
   .guestbook .book-mark{justify-content:center;gap:3px;min-height:44px;padding:3px 5px 3px 10px;font-size:12px;white-space:nowrap}
   .book-mark .book-icon,.book-stars .book-icon{width:13px;height:13px}
   .book-stars{gap:1px}.book-folio b{font-size:17px}
 }
-@media(orientation:landscape) and (min-width:700px) and (max-height:585px){
-  .guest-records .book-content{padding-bottom:10px}
-  .guest-records .book-cover{padding-block:3px 5px}
-  .book-spread{min-height:max(0px,calc(100cqh - 14px))}
-  .book-left,.book-right{padding:5px 12px}
-  .book-name h2{font-size:24px}
-  .book-intro{font-size:13px}
-  .book-tastes{margin-top:4px}
-  .book-travel li{font-size:12px;line-height:1.22}
-  .book-ribbon{height:24px}
-  /* 책에 남은 높이가 작아도 최근 행적과 선물 세 줄을 모두 표시한다. */
-  @container (max-height:295px){
-    .book-travel{margin:0}
-    .book-travel h3{margin:0;font-size:13px}
-    .book-travel li{gap:0 4px;padding-block:1px;letter-spacing:-.02em;line-height:1.2}
-    .book-travel .book-reward-icon{width:1em;height:1em;margin-top:0}
-  }
-  @container (max-height:255px){
-    .book-left:has(.book-intro){
-      display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto 1fr 1fr auto auto;
-    }
-    .book-page-head,.book-intro,.book-tastes{grid-column:1/-1}
-    .book-portrait{grid-row:2/4;align-self:stretch}
-    .book-left:has(.book-intro) .book-name{align-self:end}
-    .book-left:has(.book-intro) .book-hearts{justify-self:center;align-self:start}
-    .book-tastes{padding-block:2px}
-  }
-}
 @media(max-width:680px) and (orientation:portrait), (max-width:539px){
   .guestbook{--book-tab-space:46px;padding:10px 10px 17px}
   .book-mast{margin-bottom:12px;padding-bottom:7px}
-  .guest-records .book-mast{flex-wrap:wrap}
   .book-brand{gap:7px}.book-brand h1{font-size:21px}
   .book-home .book-icon{width:20px;height:20px}
   .book-flip{gap:4px;padding:0 8px;font-size:12px}
@@ -7453,7 +7449,7 @@ const WORLD={"phases":{"dawn":{"bg":"img/sky/dawn/bg.webp?h=bd87ecd8","top":"#10
 // ===== ASSET HASH START =====
 // tools/prep-assets.py 가 만든 값. 손으로 고치지 말고 도구를 다시 돌린다.
 const ASSET_HASH={"img/items/bat-wing.webp":"ee4920fd","img/items/bone.webp":"229e396b","img/items/borders/border-hero.webp":"3420e809","img/items/borders/border-high.webp":"4a7086e0","img/items/borders/border-legend.webp":"a8837052","img/items/borders/border-legendary.webp":"ea04d188","img/items/borders/border-rare.webp":"b83136f1","img/items/borders/border-uncommon.webp":"2fc9b550","img/items/borders/border-unique.webp":"4ed4fb85","img/items/broken-arrow.webp":"c4513f2e","img/items/gravel.webp":"be6cafaa","img/items/leaf.webp":"2dc55012","img/items/leather.webp":"83e3d5c2","img/items/pebble.webp":"bb421cfb","img/items/rope.webp":"d5efab0c","img/items/slime-jelly.webp":"b143caac","img/items/spider-silk.webp":"05276df5","img/items/twig.webp":"90b243ce","img/items/wild-mushroom.webp":"adb7aefd","img/items/wolf-tooth.webp":"ab453918","img/items/worn-glove.webp":"1db7593b","img/guestbook/catalog/anonymous-guest.webp":"5697e2fe","img/guestbook/catalog/bag.webp":"5ce37547","img/guestbook/catalog/chest.webp":"82af622d","img/guestbook/catalog/mushroom-soup.webp":"9d455d96","img/guestbook/catalog/oakleaf-potion.webp":"5baa3213","img/guestbook/catalog/wooden-cookbook.webp":"bd7a9b3b","img/tutorial/bag-items.webp":"c3bcd972","img/tutorial/bathing.webp":"cdc91759","img/tutorial/guest-cards.webp":"0db8839f","img/tutorial/item-sale.webp":"d454b4b7","img/tutorial/merchant-level.webp":"1d96952d","img/tutorial/merchant-loot.webp":"37206ff0","img/tutorial/merchant-shelf.webp":"fdba49d0","img/tutorial/merchant-visit.webp":"119f0df1","img/tutorial/return-gift.webp":"7e9337f1","img/tutorial/spring-hours.webp":"d473d2b6","img/tutorial/walking.webp":"78d61a86","img/restaurant/order-tickets/bone-soup.webp":"a6143b28","img/restaurant/order-tickets/chill.webp":"48a30df4","img/restaurant/order-tickets/coin.webp":"ba502254","img/restaurant/order-tickets/cookbook.webp":"cf108762","img/restaurant/order-tickets/crate.webp":"3e7a6121","img/restaurant/order-tickets/flip.webp":"afcb85ec","img/restaurant/order-tickets/frame.webp":"18f30c34","img/restaurant/order-tickets/fried-bat-wings.webp":"e3facc88","img/restaurant/order-tickets/header.webp":"9d32e7ee","img/restaurant/order-tickets/lock.webp":"1ac7faff","img/restaurant/order-tickets/mushroom-pudding.webp":"8dca65e5","img/restaurant/order-tickets/panel-wood.webp":"67f85474","img/restaurant/order-tickets/restaurant-lv1.webp":"def92d42","img/restaurant/order-tickets/restaurant-lv2-preview.webp":"98a3a91c","img/restaurant/order-tickets/shelf-frame.webp":"815c8ce7","img/restaurant/order-tickets/shelf-plate.webp":"b5f3e466","img/restaurant/order-tickets/shelf-wood.webp":"819897cb","img/restaurant/order-tickets/slime-pudding.webp":"bc7a50eb","img/restaurant/order-tickets/stir.webp":"98c30fe7","img/restaurant/order-tickets/upgrade.webp":"297a80b2","audio/inn-theme-2.mp3":"de4b79db","audio/inn-theme-3.mp3":"cd58d405","audio/inn-theme-4.mp3":"67d60e5f","audio/inn-theme-5.mp3":"94db9525","audio/inn-theme.mp3":"4001084b"};
-const BUILD='4db06ee80456';
+const BUILD='5afd1b7bb597';
 // ===== ASSET HASH END =====
 // Every picture and font address carries a fingerprint of the file, so a changed file is fetched
 // at once and an unchanged one stays cached. Addresses written in this file are stamped by the tool;
@@ -9224,9 +9220,9 @@ function bookIcon(name,filled=false){
   return '<svg class="book-icon'+(filled?' filled':'')+'" viewBox="0 0 24 24" aria-hidden="true" focusable="false">'
     +'<use href="#book-icon-'+name+'"></use></svg>';
 }
-function bookHeading(title,backAction='',backLabel='',backText='',controls=''){
+function bookHeading(title,backAction='',backLabel='',backText=''){
   const back=backAction?'<button type="button" class="book-home" data-act="'+backAction+'" aria-label="'+backLabel+'" title="'+backLabel+'">'+bookIcon('left')+backText+'</button>':'';
-  return '<header class="book-mast"><div class="book-brand">'+back+'<h1 id="book-title">'+title+'</h1></div>'+controls+'</header>';
+  return '<header class="book-mast"><div class="book-brand">'+back+'<h1 id="book-title">'+title+'</h1></div></header>';
 }
 function bookBinding(content,marks=''){
   return '<div class="book-binding">'+marks+'<i class="book-ribbon" aria-hidden="true"></i>'
@@ -9312,14 +9308,19 @@ function openGuideSection(id){
 function closeGuideSection(){
   guideSection='';book=null;render();$('#view').scrollTop=0;
 }
+const bookResize=new ResizeObserver(()=>{
+  const frame=$('.book-frame');
+  if(!frame||!frame.clientHeight)return;
+  const records=frame.firstElementChild;
+  // 변환 전 높이를 사용해 글꼴 로딩과 화면 회전 뒤에도 배율이 누적되지 않는다.
+  records.style.setProperty('--book-fit',Math.min(1,frame.clientHeight/records.offsetHeight));
+  if(guideTarget?.isConnected)positionGuide();
+});
 function bookShell(){
   const marks=BOOKMARKS.filter(m=>!m.hiddenUntilMet||bookGuests(m).length).map(m=>'<button type="button" class="book-mark" data-act="book-mark" data-id="'+m.id
     +'" style="--mark-color:'+m.color+'" aria-label="'+m.label+' 책갈피">'+bookIcon(m.icon)+m.short+'</button>').join('');
-  const sections='<nav class="book-sections" aria-label="손님 기록">'
-    +'<button type="button" data-act="book-section" data-id="notes">'+bookIcon('book')+'손님 수첩</button>'
-    +'<button type="button" data-act="book-section" data-id="bonds">'+bookIcon('info')+'정보</button></nav>';
   return '<section class="guestbook guest-records" aria-labelledby="book-title">'
-    +bookHeading('손님 도감','book-close','명함 목록으로 돌아가기','명함 목록',sections)
+    +bookHeading('손님 도감','book-close','명함 목록으로 돌아가기','명함 목록')
     +'<div class="book-content">'+bookBinding('<div class="book-spread" role="region"></div>','<nav class="book-marks" aria-label="마을별 책갈피">'+marks+'</nav>')+'</div>'
     +'<nav class="book-pager" aria-label="도감 넘기기"><button type="button" class="book-flip" data-act="book-step" data-step="-1">'+bookIcon('left')+'이전 장</button>'
     +'<div class="book-counter" role="status" aria-live="polite" aria-atomic="true"><span class="book-category"></span><span aria-hidden="true">·</span>'
@@ -9381,7 +9382,7 @@ function rewardLabel(text,itemId,grade=''){
   return '<span class="book-reward"><span class="book-reward-icon" aria-hidden="true">'+itemIcon(itemId)+'</span>'
     +'<span class="book-reward-label"'+tint+'>'+label+'</span></span>';
 }
-function bookGuestTastes(guest){
+function bookGuestNotes(guest){
   const journal=state.guestJournals[guest.id];
   function tasteRow(label,keys){
     const cells=Array.from({length:TASTE_SLOTS},(_,i)=>{
@@ -9393,15 +9394,12 @@ function bookGuestTastes(guest){
     });
     return '<div><dt>'+label+'</dt><dd>'+cells.join('')+'</dd></div>';
   }
-  return '<dl class="book-tastes">'+tasteRow('좋아하는 것',guest.likes)+tasteRow('싫어하는 것',guest.dislikes)+'</dl>';
-}
-function bookGuestTravel(guest){
-  const journal=state.guestJournals[guest.id];
+  const tastes='<dl class="book-tastes">'+tasteRow('좋아하는 것',guest.likes)+tasteRow('싫어하는 것',guest.dislikes)+'</dl>';
   const records=journal.recent.map(trip=>formatTripReport(trip,rewardLabel,(place,result)=>
     '<li><strong>'+place+'</strong><small>'+formatTripTime(trip.durationMs)+'</small>'
     +(result?'<span class="book-trip-result">'+result+'</span>':'')
     +(trip.gift?'<span class="book-trip-gift">받은 선물 · '+rewardLabel(itemName(trip.gift,trip.itemNames?.[trip.gift]||state.guestWorld.itemNames[trip.gift]),trip.gift,trip.itemGrades?.[trip.gift])+' 1개</span>':'')+'</li>'));
-  return '<section class="book-travel"><h3>최근 행적지</h3>'+(records.length?'<ol>'+records.join('')+'</ol>':'<p>?</p>')+'</section>';
+  return tastes+'<section class="book-travel"><h3>최근 행적지</h3>'+(records.length?'<ol>'+records.join('')+'</ol>':'<p>?</p>')+'</section>';
 }
 function eventDetails(event){
   if(!event)return '';
@@ -9429,17 +9427,21 @@ function bookInfo(guest){
 }
 function bookDetailPages(g){
   const stars=state.evolution[g.id],hearts=state.affinity[g.id];
-  const section=book.section||'notes';
-  const intro=(g.guide.intro||'?').split('\n').map(line=>'<p>'+esc(line)+'</p>').join('');
   const left='<div class="book-page-head"><span class="book-folio">Nº <b>'+String(g.number).padStart(3,'0')+'</b></span>'
     +bookVillageInfo(g.village)+bookRating('stars','star',stars,MAX_EVOLUTION,'진화 단계 '+stars+'성, 최대 '+MAX_EVOLUTION+'성')+'</div>'
     +'<img class="book-botanic" src="img/guestbook/oak.webp?h=045d6f17" alt="" draggable="false">'
     +bookFormSelector(g)
     +'<div class="book-name"><h2>'+esc(g.name)+'</h2>'
     +'<span class="book-level"><span class="book-sr">현재 레벨 </span><span aria-hidden="true">Lv. </span>'+state.guestLevels[g.id]+'</span></div>'
-    +bookRating('hearts','heart',hearts,MAX_AFFINITY,'친밀도 하트 '+MAX_AFFINITY+'개 중 '+hearts+'개')
-    +(section==='notes'?'<div class="book-intro">'+intro+'</div>'+bookGuestTastes(g):'');
-  const right=section==='bonds'?bookInfo(g):bookGuestTravel(g);
+    +bookRating('hearts','heart',hearts,MAX_AFFINITY,'친밀도 하트 '+MAX_AFFINITY+'개 중 '+hearts+'개');
+  const intro=(g.guide.intro||'?').split('\n').map(line=>'<p>'+esc(line)+'</p>').join('');
+  const pages={notes:'손님 수첩',bonds:'정보'};
+  const section=book.section||'notes';
+  const tabs=Object.entries(pages).map(([key,label])=>'<button type="button" data-act="book-section" data-id="'+key
+    +'" aria-pressed="'+(section===key)+'"'+unreadAttrs(key,g.id)+'>'+bookIcon(key==='notes'?'book':'info')+label+'</button>').join('');
+  const right='<nav class="book-sections" aria-label="손님 기록">'+tabs+'</nav>'
+    +'<div class="book-panels"><div aria-hidden="'+(section!=='notes')+'"><div class="book-intro">'+intro+'</div>'+bookGuestNotes(g)+'</div>'
+    +'<div aria-hidden="'+(section!=='bonds')+'">'+bookInfo(g)+'</div></div>';
   return [left,right];
 }
 function animateBookTurn(spread,previous,direction){
@@ -9478,10 +9480,6 @@ function drawBook(direction=0,reading=false){
   spread.innerHTML='<div class="book-page book-left">'+left+'</div><div class="book-page book-right">'+right+'</div>';
   drawBookForm(spread.querySelector('.book-portrait'),guest);
   spread.setAttribute('aria-label',guest.name+' 상세 도감');
-  for(const button of document.querySelectorAll('.book-sections button')){
-    button.setAttribute('aria-pressed',String(button.dataset.id===(book.section||'notes')));
-    syncUnreadDot(button,hasUnread(button.dataset.id,guest.id));
-  }
   document.querySelectorAll('.book-mark').forEach(b=>{
     const mark=BOOKMARKS.find(m=>m.id===b.dataset.id);
     b.setAttribute('aria-pressed',String(mark===book.mark));
@@ -12481,11 +12479,14 @@ function render(){
   const view=$('#view'), previousAlbum=view.querySelector(tab==='bag'?'.bag-board .catalog-album':'.collection-page .catalog-album');
   const albumScroll=previousAlbum?.scrollTop||0;
   collectionResize.disconnect();
+  bookResize.disconnect();
   if(!tabUnlocked(tab))tab='inn';
   view.classList.toggle('reading',tab==='guide'||tab==='bag'||tab==='relic'||tab==='shop');
   if(tab==='guide'&&book){
-    if(!view.querySelector('.guest-records'))view.innerHTML=bookShell();
+    if(!view.querySelector('.guest-records'))view.innerHTML='<div class="book-frame">'+bookShell()+'</div>';
     drawBook();
+    bookResize.observe(view.querySelector('.book-frame'));
+    bookResize.observe(view.querySelector('.guest-records'));
   }else{
     const scroll=tab==='inn'&&view.querySelector('.guest-register')?.scrollTop;
     view.innerHTML=VIEWS[tab]();
