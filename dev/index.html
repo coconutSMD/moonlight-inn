@@ -2738,6 +2738,7 @@ body:has(.costume-results:not([data-reveal="loading"])) .shop2-gacha{visibility:
 }
 .field-guide>.catalog-slot{aspect-ratio:auto}
 .field-guide:not(:has(.business-card))>.catalog-slot{aspect-ratio:5/6}
+.field-unknown{position:absolute;inset:0;margin:auto;width:min(60%,112px);height:70%;color:#896b43}
 .field-guide .field-entry{height:100%}
 .field-guide>.business-card{position:relative;isolation:isolate;container:guest-card / inline-size;width:100%;min-width:0}
 @media(max-width:600px) and (orientation:portrait){
@@ -7851,7 +7852,7 @@ const WORLD={"phases":{"dawn":{"bg":"img/sky/dawn/bg.webp?h=bd87ecd8","top":"#10
 // ===== ASSET HASH START =====
 // tools/prep-assets.py 가 만든 값. 손으로 고치지 말고 도구를 다시 돌린다.
 const ASSET_HASH={"img/items/bat-wing.webp":"ee4920fd","img/items/bone.webp":"229e396b","img/items/borders/border-hero.webp":"3420e809","img/items/borders/border-high.webp":"4a7086e0","img/items/borders/border-legend.webp":"a8837052","img/items/borders/border-legendary.webp":"ea04d188","img/items/borders/border-rare.webp":"b83136f1","img/items/borders/border-uncommon.webp":"2fc9b550","img/items/borders/border-unique.webp":"4ed4fb85","img/items/broken-arrow.webp":"c4513f2e","img/items/gravel.webp":"be6cafaa","img/items/leaf.webp":"2dc55012","img/items/leather.webp":"83e3d5c2","img/items/pebble.webp":"bb421cfb","img/items/rope.webp":"d5efab0c","img/items/slime-jelly.webp":"b143caac","img/items/spider-silk.webp":"05276df5","img/items/twig.webp":"90b243ce","img/items/wild-mushroom.webp":"adb7aefd","img/items/wolf-tooth.webp":"ab453918","img/items/worn-glove.webp":"1db7593b","img/guestbook/catalog/anonymous-guest.webp":"5697e2fe","img/guestbook/catalog/bag.webp":"5ce37547","img/guestbook/catalog/chest.webp":"82af622d","img/guestbook/catalog/mushroom-soup.webp":"9d455d96","img/guestbook/catalog/oakleaf-potion.webp":"5baa3213","img/guestbook/catalog/wooden-cookbook.webp":"bd7a9b3b","img/tutorial/bag-items.webp":"c3bcd972","img/tutorial/bathing.webp":"cdc91759","img/tutorial/guest-cards.webp":"0db8839f","img/tutorial/item-sale.webp":"d454b4b7","img/tutorial/merchant-level.webp":"1d96952d","img/tutorial/merchant-loot.webp":"37206ff0","img/tutorial/merchant-shelf.webp":"fdba49d0","img/tutorial/merchant-visit.webp":"119f0df1","img/tutorial/return-gift.webp":"7e9337f1","img/tutorial/spring-hours.webp":"d473d2b6","img/tutorial/walking.webp":"78d61a86","img/restaurant/order-tickets/bone-soup.webp":"a6143b28","img/restaurant/order-tickets/chill.webp":"48a30df4","img/restaurant/order-tickets/coin.webp":"ba502254","img/restaurant/order-tickets/cookbook.webp":"cf108762","img/restaurant/order-tickets/crate.webp":"3e7a6121","img/restaurant/order-tickets/flip.webp":"afcb85ec","img/restaurant/order-tickets/frame.webp":"18f30c34","img/restaurant/order-tickets/fried-bat-wings.webp":"e3facc88","img/restaurant/order-tickets/header.webp":"9d32e7ee","img/restaurant/order-tickets/lock.webp":"1ac7faff","img/restaurant/order-tickets/mushroom-pudding.webp":"8dca65e5","img/restaurant/order-tickets/panel-wood.webp":"67f85474","img/restaurant/order-tickets/restaurant-lv1.webp":"def92d42","img/restaurant/order-tickets/restaurant-lv2-preview.webp":"98a3a91c","img/restaurant/order-tickets/shelf-frame.webp":"815c8ce7","img/restaurant/order-tickets/shelf-plate.webp":"b5f3e466","img/restaurant/order-tickets/shelf-wood.webp":"819897cb","img/restaurant/order-tickets/slime-pudding.webp":"bc7a50eb","img/restaurant/order-tickets/stir.webp":"98c30fe7","img/restaurant/order-tickets/upgrade.webp":"297a80b2","audio/inn-theme-2.mp3":"de4b79db","audio/inn-theme-3.mp3":"cd58d405","audio/inn-theme-4.mp3":"67d60e5f","audio/inn-theme-5.mp3":"94db9525","audio/inn-theme.mp3":"4001084b"};
-const BUILD='9f1748253367';
+const BUILD='1177c9a420f0';
 // ===== ASSET HASH END =====
 // Every picture and font address carries a fingerprint of the file, so a changed file is fetched
 // at once and an unchanged one stays cached. Addresses written in this file are stamped by the tool;
@@ -9787,7 +9788,7 @@ function guestCardPage(){
   const seen=new Set(state.discovered);
   const cards=GUEST_CATALOG.map(g=>seen.has(g.id)
     ?'<li class="business-card">'+lazyPictures(guestFieldEntry(g,true))+'</li>'
-    :'<li class="catalog-slot" aria-hidden="true"></li>');
+    :'<li class="catalog-slot" aria-hidden="true"><svg class="field-unknown" viewBox="0 0 100 100" focusable="false"><use href="#book-unknown"></use></svg></li>');
   return '<section class="guestbook catalog-display collection-page guest-card-page" aria-labelledby="book-title"><div class="book-cover">'
     +bookHeading('손님 도감','guide-home','도감 선택으로 돌아가기')+'<div class="catalog-album">'
     +'<ul class="field-guide" role="list" aria-label="손님 명함">'+cards.join('')+'</ul></div></div></section>';
@@ -9799,9 +9800,9 @@ function fillCollectionGrid(album){
   if(!(row>0))return;
   const gap=parseFloat(tracks.rowGap), style=getComputedStyle(album);
   const height=album.clientHeight-parseFloat(style.paddingTop)-parseFloat(style.paddingBottom);
-  // 중간의 빈칸도 자리를 차지한다. 마지막 명함 뒤의 여백만 화면 크기에 맞춰 줄인다.
+  // 물음표도 한 칸을 차지한다. 맨 뒤의 빈칸만 화면 크기에 맞춰 줄인다.
   let entries=grid.children.length;
-  while(entries&&grid.children[entries-1].hasAttribute('aria-hidden'))entries--;
+  while(entries&&grid.children[entries-1].matches('.catalog-slot:empty'))entries--;
   const usedRows=Math.ceil(entries/columns);
   album.classList.toggle('scrollable',usedRows*(row+gap)-gap>height+1);
   const rows=Math.max(1,Math.ceil((height+gap-1)/(row+gap)),usedRows);

@@ -535,7 +535,7 @@ def check_catalog_covers(page):
 
 
 def check_guest_card_order(browser, url):
-    """Skipped discoveries reserve blank cells, including after a resize or reload."""
+    """Undiscovered guests keep their question marks. Only extra grid cells stay blank."""
     ctx = browser.new_context(viewport={"width": 1000, "height": 750}, locale="ko-KR",
                               has_touch=True, is_mobile=True, reduced_motion="reduce")
     page = ctx.new_page()
@@ -558,10 +558,14 @@ def check_guest_card_order(browser, url):
     gallery = page.locator(".field-guide")
     def verify_slots():
         expect(gallery.locator(".field-open")).to_have_count(8)
+        expect(gallery.locator('.field-unknown use[href="#book-unknown"]')).to_have_count(slots.count(None))
+        expect(gallery.locator(".catalog-slot :is(button, img, [data-id])")).to_have_count(0)
         assert gallery.evaluate("""(grid, count) => [...grid.children].slice(0,count).map(cell=>{
-            if(cell.matches('.catalog-slot[aria-hidden=true]:empty'))return null;
+            if(cell.matches('.catalog-slot[aria-hidden=true]') && cell.querySelector('.field-unknown'))return null;
             return cell.querySelector('.field-open').dataset.id;
         })""", len(slots)) == slots
+        assert gallery.evaluate("""(grid, count) => [...grid.children].slice(count).every(cell =>
+            cell.matches('.catalog-slot[aria-hidden=true]:empty'))""", len(slots))
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
     for attempt, (width, height) in enumerate([(1280, 800), (1000, 750), (960, 600)]):
         if attempt:
@@ -673,11 +677,11 @@ def check(browser, url):
         columns[width] = gallery.evaluate("el => getComputedStyle(el).gridTemplateColumns.split(' ').length")
         page.wait_for_function("""grid=>{
             const children=[...grid.children], first=children[0].getBoundingClientRect();
-            const empty=grid.querySelector('[aria-hidden=true]'), cols=getComputedStyle(grid).gridTemplateColumns.split(' ').length;
-            return empty && children.length%cols===0 && children.every(el=>{
+            const cols=getComputedStyle(grid).gridTemplateColumns.split(' ').length;
+            return children.length%cols===0 && children.every(el=>{
                 const box=el.getBoundingClientRect();
                 return Math.abs(box.width-first.width)<1 && Math.abs(box.height-first.height)<1;
-            }) && !empty.children.length;
+            }) && grid.querySelectorAll('.field-unknown').length===13;
         }""", arg=gallery.element_handle())
         assert cards.evaluate_all("""els => {
             const [first, second] = els.map(el => el.getBoundingClientRect());
@@ -860,6 +864,7 @@ def check(browser, url):
     page.get_by_role("button", name="손님", exact=True).tap()
     gallery = page.get_by_role("list", name="손님 명함")
     expect(gallery.get_by_role("listitem")).to_have_count(1)
+    expect(gallery.locator(".field-unknown")).to_have_count(14)
     expect(gallery.get_by_role("heading")).to_have_text("도도링")
     expect(gallery.get_by_role("button", name="바미 상세 도감 열기")).to_have_count(0)
     assert all(name not in gallery.inner_html() for name in ["바미", "bami", "해바", "haeba", "푸루", "puru", "도르", "나무나"])
@@ -1051,6 +1056,7 @@ def check_puru_debut(browser, url):
     gallery = page.get_by_role("list", name="손님 명함")
     expect(gallery.get_by_role("heading")).to_have_text(["도도링", "바미", "푸루"])
     expect(gallery.get_by_role("listitem")).to_have_count(3)
+    expect(gallery.locator(".field-unknown")).to_have_count(12)
     ctx.close()
 
 
