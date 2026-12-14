@@ -139,7 +139,7 @@ def check_window_pictures(browser, url):
         localStorage.setItem('moonlight-inn-v1:dev:confirmed-release','999.0/999.0');
         localStorage.setItem('moonlight-inn-v1:dev:music-volume','0');
         localStorage.setItem('dev:moonlight-inn-v1',JSON.stringify({
-            v:1,season:1,inn:4,gold:1500,welcomeLevels:[2,3],innkeeper:'솔잎',boardBuilt:true,openingCue:'',
+            v:1,season:1,inn:3,gold:1500,welcomeLevels:[2,3],innkeeper:'솔잎',boardBuilt:true,openingCue:'',
             dodoringLetter:'read',heroes:{},parties:[],nextGuest:1e12,lastSeen:Date.now(),discovered:ids,
             costume:{tickets:1},merchant:{firstVisitAt:Date.now()-60000},
             guestWorld:{items:{twig:2},introduced:ids,merchantGuide:'read',guestbookGuide:'read',itemGuide:'read'}
@@ -174,7 +174,7 @@ def check_window_pictures(browser, url):
         page.locator(".village-board").tap()
     expect(page.locator(".board-notices")).to_be_visible()
     expect(page.locator(".board-requests")).to_be_disabled()
-    expect(page.locator(".board-requests")).to_contain_text("여관 6레벨에 열려요")
+    expect(page.locator(".board-requests")).to_contain_text("여관 4레벨에 열려요")
     assert not errors, errors
     ctx.close()
 
@@ -192,14 +192,13 @@ def check_village_requests(browser, url, captures=None):
     page.clock.set_fixed_time(midnight - timedelta(minutes=1))
     page.goto(url + "dev/version.json")
     page.evaluate("""() => {
-        const ids=['dodoring','bami','haeba','puru','dor','namuna','jinuk','bosong','yeoul','beoseo','danhong',
-            'chamusae','soongi','solpangu','eunaeng'];
+        const ids=['dodoring','bami','haeba','puru','dor','namuna','jinuk','bosong','yeoul','beoseo','danhong','solpangu'];
         const common=['twig','pebble','leaf','leather','rope','bone','gravel'];
         const items=Object.fromEntries([...common,...common.map(k=>k+':희귀'),'wolf-tooth','broken-arrow',
             'worn-glove','wild-mushroom','slime-jelly','spider-silk','bat-wing'].map(k=>[k,30]));
         localStorage.setItem('moonlight-inn-v1:dev:confirmed-release','999.0/999.0');
         localStorage.setItem('dev:moonlight-inn-v1',JSON.stringify({
-            v:1,season:1,innkeeper:'솔잎',inn:6,welcomeLevels:[2,3,5],boardBuilt:true,hotSpringLevel:2,restaurantBuilt:true,
+            v:1,season:1,innkeeper:'솔잎',inn:4,welcomeLevels:[2,3],boardBuilt:true,hotSpringLevel:2,
             heroes:{},parties:[],guests:[],gold:4500,openingCue:'',dodoringLetter:'read',
             nextGuest:1e12,lastSeen:Date.now(),discovered:ids,
             guestWorld:{introduced:ids,guestbookGuide:'read',merchantGuide:'read',itemGuide:'read',preferenceGuide:'read',items}

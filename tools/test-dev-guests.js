@@ -1574,6 +1574,28 @@ for(const alreadyVisited of [false,true]){
   queuedRolls=[];
 }
 
+// 손님마다 각 희귀도의 모든 목적지를 골라 본다. 지도 발견과 모험지 해금 기록은 없다.
+for(const guest of game.GUESTS){
+  const rank=guest.adventureRank,s=finishedOpening(guest.lodging.level);
+  s.discovered=[guest.id];
+  s.guestWorld.introduced=[guest.id];
+  assert.deepEqual(s.guestWorld.unlocks,[]);
+  const journal=s.guestJournals[guest.id];
+  for(const rarity of Object.keys(game.GUEST_ADVENTURE_RULES[rank])){
+    const places=game.GUEST_ADVENTURES.filter(route=>route.rank===rank&&route.rarity===rarity&&!route.event);
+    assert.ok(places.length);
+    for(const [index,route] of places.entries()){
+      journal.trip=null;
+      journal.departureRarity=rarity;
+      queuedRolls=[(index+.5)/places.length,0];
+      game.startGuestTrip(guest);
+      assert.equal(journal.trip?.id,route.id,guest.name+' → '+route.name);
+      assert.equal(journal.trip.pendingLoot.rank,rank);
+      assert.deepEqual(queuedRolls,[]);
+    }
+  }
+}
+
 // 온천 2레벨 완공 후 솔팡우의 첫 방문은 일반 방문 추첨과 별개로 한 번만 열린다.
 {
   assert.deepEqual([solpangu.number,solpangu.name,solpangu.village,solpangu.occupation,solpangu.adventureRank],
@@ -1633,9 +1655,15 @@ for(const alreadyVisited of [false,true]){
   assert.equal(game.scheduleFacilityDebut(s),false);
   assert.deepEqual(game.visibleAtlasPlaces(s).map(p=>p.id),['inn','nature','forest_gate']);
   game.advance(s.guests[0].left,true);
-  assert.equal(s.guestJournals.solpangu.trip.pendingLoot.rank,'E');
-  s.guestJournals.solpangu.trip.leftMs=0;
+  assert.equal(s.inn,4);
+  const journal=s.guestJournals.solpangu,trip=journal.trip;
+  assert.equal(game.GUEST_ADVENTURES.find(a=>a.id===trip.id).rank,'E');
+  assert.equal(trip.pendingLoot.rank,'E');
+  game.advance(trip.leftMs,true);
+  assert.equal(trip.leftMs,0);
+  assert.equal(journal.xp,game.GUEST_ADVENTURE_RULES.E[trip.rarity].xp);
   assert.ok(game.checkIn(solpangu,game.HOT_SPRING));
+  assert.equal(journal.recent[0].placeId,trip.placeId);
   assert.equal(s.seen.솔팡우,2);
   prepareReturn(s,dodoring);
   assert.ok(game.checkIn(dodoring));
@@ -3211,7 +3239,6 @@ const allTiers = { id: 'b-all', name: '검사용 공통 모험', rank: 'F', regi
 game.GUEST_ADVENTURES.push(
   { ...firstPlace, id: 'another-mission' }, { ...firstPlace, id: 'another-place', placeId: 'a2', placeWeight: 1 },
   ...tiers.map(([rarity]) => ({ ...allTiers, rarity })),
-  { ...firstPlace, regionId: 'locked', placeId: 'locked1', requires: ['place:locked'] },
   { ...allTiers, regionId: 'other', rank: 'other', rarity: '일반' },
   { ...allTiers, placeId: 'disabled', rarity: '일반', placeWeight: 0 }, { ...allTiers, placeId: 'unassigned' }
 );
@@ -3249,9 +3276,10 @@ assert.equal(depart(dodoring, [0, .499999, .499999]).id, firstPlace.id);
 assert.equal(depart(dodoring, [0, .499999, .5]).id, 'another-mission');
 assert.equal(depart(dodoring, [0, .5, 0]).id, 'another-place');
 assert.equal(depart(dodoring, [0, .75, 0]).id, allTiers.id);
-const unlocked = quietInn();
-unlocked.guestWorld.unlocks.push('place:locked');
-assert.equal(depart(bami, [0, .999999, 0], unlocked).placeId, 'locked1');
+// 예전 장소 조건이 남아 있어도 동급 모험지는 처음부터 선택할 수 있다.
+game.GUEST_ADVENTURES.push({ ...firstPlace, id: 'extra', placeId: 'extra', requires: ['place:extra'] });
+assert.equal(depart(bami, [0, .999999, 0]).placeId, 'extra');
+game.GUEST_ADVENTURES.pop();
 
 // Items can repeat. After the first gold bundle the remaining slots use only item weights.
 firstPlace.placeName = '모험지이름';
@@ -3402,10 +3430,10 @@ const outing = {
     when: (s, guest) => guest.id === dodoring.id && s.affinity[guest.id] >= 2
   }))
 };
-const lockedTrip = { ...outing, id: 'test-locked', requires: ['place:test'] };
-const eventTrip = { ...outing, id: 'test-event', rank: 'test-other', event: s => s.guestWorld.unlocks.includes('country:test') };
+const otherRankEvent = { ...outing, id: 'other-event', rank: 'test-other', event: () => true };
+const eventTrip = { ...outing, id: 'test-event', event: s => s.guestWorld.unlocks.includes('country:test') };
 game.ATLAS_PLACES.push({ id: 'test', name: '검사용 마을', x: 130, y: 85, area: 'M120 80h20v10h-20z' });
-game.GUEST_ADVENTURES.push(lockedTrip, { ...outing, id: 'wrong-rank', rank: 'test-other' }, eventTrip, outing);
+game.GUEST_ADVENTURES.push(otherRankEvent, { ...outing, id: 'wrong-rank', rank: 'test-other' }, eventTrip, outing);
 let journey = quietInn();
 assert.deepEqual(game.visibleAtlasPlaces(journey).map(p => p.name), ['모량여관', '네이처 마을', '숲 입구']);
 const otherUnlocks = { ...journey, guestWorld: { ...journey.guestWorld, unlocks: ['place:test', 'guest:test'] } };
@@ -3523,7 +3551,7 @@ delete game.GUEST_LEVEL_COSTS[fixtureRank];
 for (const guest of [dodoring, bami]) guest.adventureRank = 'F';
 
 // A card, an invitation and visits from an old save cannot stand in for the guest's debut.
-const testEvent = { id: 'gate-trip', name: '검사용 여정', durationMs: minute, xp: 3, items: {}, event: () => true };
+const testEvent = { id: 'gate-trip', name: '검사용 여정', rank: 'F', durationMs: minute, xp: 3, items: {}, event: () => true };
 game.GUEST_ADVENTURES.push(testEvent);
 for (const [eventDone, registered] of [[false, false], [false, true], [true, false]]) {
   const blocked = quietInn();
@@ -5107,8 +5135,8 @@ console.log('여관 주인 체력 회복·오프라인 한도, 플레이어 모�
   const eCommon=['wolf-tooth','twig:희귀','broken-arrow','leather:희귀','leaf:희귀','worn-glove'];
   const eScarce=['wild-mushroom','bone:희귀','slime-jelly','spider-silk','bat-wing','rope:희귀','pebble:희귀','gravel:희귀'];
   const prices={일반:60,희귀:80,영웅:90};
-  function fixture(ids){
-    const s=finishedOpening(6);
+  function fixture(ids,level=6){
+    const s=finishedOpening(level);
     s.boardBuilt=true;
     s.discovered=['dodoring',...ids];
     s.guestWorld.introduced=s.discovered.slice();
@@ -5118,12 +5146,18 @@ console.log('여관 주인 체력 회복·오프라인 한도, 플레이어 모�
   delete old.requests;
   assert.equal(game.load(JSON.stringify(old)).requests,null);
   assert.equal(game.prepareRequests(old,midnight),false);
-  let s=fixture(['bami','namuna']);
-  s.inn=5;
+  let s=fixture(['bami','namuna'],3);
   assert.equal(game.prepareRequests(s,midnight),false);
-  s.inn=6;s.boardBuilt=false;
+  s.inn=4;s.boardBuilt=false;
   assert.equal(game.prepareRequests(s,midnight),false);
   s.boardBuilt=true;
+  assert.ok(game.prepareRequests(s,midnight));
+  assert.equal(s.requests.cards.length,6);
+  for(const level of [4,5,6]){
+    const restored=game.load(JSON.stringify({...s,inn:level}));
+    assert.deepEqual(restored.requests,s.requests);
+    assert.equal(game.prepareRequests(restored,midnight),false);
+  }
   const originalRandom=math.random;
   try{
     let seed=42142;
@@ -5131,7 +5165,7 @@ console.log('여관 주인 체력 회복·오프라인 한도, 플레이어 모�
     for(const unlocked of [false,true]){
       const known=unlocked?clients:['bami','namuna'];
       const items=new Set(),titles=new Set(),grades={일반:0,희귀:0,영웅:0};
-      s=fixture(known);
+      s=fixture(known,unlocked?6:4);
       for(let day=0;day<1000;day++){
         const now=midnight+day*dayMs;
         assert.ok(game.prepareRequests(s,now));

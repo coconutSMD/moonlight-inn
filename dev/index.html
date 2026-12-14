@@ -3574,7 +3574,7 @@ const EDITION='dev';
 const PUBLIC=EDITION==='public';
 // 공개판은 개업이 1.0이고 올릴 때마다 1.1, 1.2…로 오른다. 개발판은 공개판을 올릴 때마다 1.0으로 돌아가
 // 그 공개판과 같은 게임에서 다시 시작하고, 다음 공개판에는 개발판 1.0부터 마지막 버전까지의 내용이 들어간다.
-const PUBLIC_VERSION='1.5',DEV_VERSION='1.2';
+const PUBLIC_VERSION='1.5',DEV_VERSION='2.0';
 // 개업 이후의 저장만 공개판에서 이어 한다. 올리면 공개판 진행 기록이 한 번 모두 새로 시작된다.
 const SAVE_SEASON=1;
 const RES=['gold','food','wood','herb','ore'];
@@ -4155,6 +4155,11 @@ function chamusaeBook(s){
 // 업데이트 뉴스는 최신 기사가 맨 위.
 /* DEV_ONLY_START */
 const DEV_NEWS=[
+  {v:'2.0',id:'dev-p1.5-v2.0',date:'2026.12.14',time:'16:38',sections:[
+    {title:'마을 게시판에 의뢰가 붙었어요',notes:['여관 4레벨부터 마을 게시판의 의뢰판을 열어 보세요. 매일 밤 12시가 되면 새로운 의뢰서 6장이 붙어요.','의뢰서를 누르면 손님의 사연과 필요한 재료, 보상이 보여요. 재료를 다 모았다면 완료를 눌러 건네고 골드를 받으세요.']},
+    {title:'손님의 모험',notes:['손님은 자기 모험가 등급과 같은 모험지로 떠나요. 솔팡우는 여관 4레벨에 온천을 2레벨로 올리면 찾아와요. 첫 숙박을 마치면 바로 E등급 모험을 떠나요.']},
+    {title:'처음 찾아온 손님',notes:['첫 만남 이야기가 따로 없는 손님이 여관에 걸어올 때는 메뉴를 잠시 숨겨요. 손님이 도착하면 새 손님 알림이 떠요.']},
+    {title:'태블릿에서 펼친 손님 도감',notes:['손님 명함을 눌러 여는 책을 원래 배치로 되돌렸어요. 가로 화면이 좁을 때는 책 전체가 같은 비율로 줄어들어 한눈에 볼 수 있어요.']}]},
   {v:'1.2',id:'dev-p1.5-v1.2',date:'2026.12.14',time:'13:50',sections:[
     {title:'선물과 함께 건네는 한마디',notes:['손님이 선물을 주면 얼굴과 이름 옆에 손님마다 다른 대사가 나와요. 대사와 아이템 이름도 더 읽기 쉽게 다듬었어요.']},
     {title:'손님 도감',notes:['손님 명함을 원래 크기로 되돌렸어요. 명함 목록은 위아래로 넘겨 보고, 명함을 눌러 연 책에서는 손님 수첩과 정보를 각각 한 화면에서 볼 수 있어요.']}]},
@@ -5363,11 +5368,11 @@ const REQUEST_GROUPS={
   E흔함:{rank:'E',rarity:'흔함',ids:['wolf-tooth','twig:희귀','broken-arrow','leather:희귀','leaf:희귀','worn-glove']},
   E귀함:{rank:'E',rarity:'귀함',ids:['wild-mushroom','bone:희귀','slime-jelly','spider-silk','bat-wing','rope:희귀','pebble:희귀','gravel:희귀']}
 };
-const REQUEST_LEVEL=6,REQUEST_COUNT=6;
+const REQUEST_LEVEL=4,REQUEST_COUNT=6;
 const REQUEST_AMOUNTS={흔함:[3,4,5],귀함:[1,2,3]};
 const REQUEST_TEXT={
   label:'의뢰판',
-  locked:'여관 6레벨에 열려요',
+  locked:'여관 '+REQUEST_LEVEL+'레벨에 열려요',
   guide:'마을 주민들이 부탁을 붙여 두는 곳이에요. 필요한 재료를 건네주면 골드로 사례해요. 의뢰서는 매일 0시에 새로 붙어요.',
   title:'오늘의 의뢰',
   reset:'초기화 까지',
@@ -6215,14 +6220,17 @@ function startGuestTrip(guest){
   const journal=state.guestJournals[guest.id];
   if(!GUEST_ADVENTURES.length||journal.trip||!hasMetGuest(state,guest)||state.guests.some(stay=>stay.characterId===guest.id))return;
   if(state.guestWorld.waiting.some(row=>row.id===guest.id&&row.kind==='first-room'))return;
-  const available=GUEST_ADVENTURES.filter(a=>(a.requires||[]).every(key=>state.guestWorld.unlocks.includes(key)));
+  // 모험지는 손님의 모험가 등급으로만 구분한다. 특별 이벤트도 같은 등급에서만 고른다.
+  const rank=guest.adventureRank;
+  if(!rank)return;
+  const available=GUEST_ADVENTURES.filter(route=>route.rank===rank);
   const events=available.filter(a=>countOf(a.durationMs)&&a.event?.(state,guest));
   let adventure;
   if(events.length)adventure=pick(events);
   else{
-    const pool=available.filter(route=>!route.event&&guest.adventureRank&&route.rank===guest.adventureRank);
+    const pool=available.filter(route=>!route.event);
     if(!pool.length)return;
-    adventure=chooseGuestAdventure(pool,guest.adventureRank,journal);
+    adventure=chooseGuestAdventure(pool,rank,journal);
   }
   if(!adventure)return;
   journal.trip=activeTripFrom({...adventure,leftMs:adventure.durationMs});
@@ -7805,7 +7813,7 @@ const WORLD={"phases":{"dawn":{"bg":"img/sky/dawn/bg.webp?h=bd87ecd8","top":"#10
 // ===== ASSET HASH START =====
 // tools/prep-assets.py 가 만든 값. 손으로 고치지 말고 도구를 다시 돌린다.
 const ASSET_HASH={"img/items/bat-wing.webp":"ee4920fd","img/items/bone.webp":"229e396b","img/items/borders/border-hero.webp":"3420e809","img/items/borders/border-high.webp":"4a7086e0","img/items/borders/border-legend.webp":"a8837052","img/items/borders/border-legendary.webp":"ea04d188","img/items/borders/border-rare.webp":"b83136f1","img/items/borders/border-uncommon.webp":"2fc9b550","img/items/borders/border-unique.webp":"4ed4fb85","img/items/broken-arrow.webp":"c4513f2e","img/items/gravel.webp":"be6cafaa","img/items/leaf.webp":"2dc55012","img/items/leather.webp":"83e3d5c2","img/items/pebble.webp":"bb421cfb","img/items/rope.webp":"d5efab0c","img/items/slime-jelly.webp":"b143caac","img/items/spider-silk.webp":"05276df5","img/items/twig.webp":"90b243ce","img/items/wild-mushroom.webp":"adb7aefd","img/items/wolf-tooth.webp":"ab453918","img/items/worn-glove.webp":"1db7593b","img/guestbook/catalog/anonymous-guest.webp":"5697e2fe","img/guestbook/catalog/bag.webp":"5ce37547","img/guestbook/catalog/chest.webp":"82af622d","img/guestbook/catalog/mushroom-soup.webp":"9d455d96","img/guestbook/catalog/oakleaf-potion.webp":"5baa3213","img/guestbook/catalog/wooden-cookbook.webp":"bd7a9b3b","img/tutorial/bag-items.webp":"c3bcd972","img/tutorial/bathing.webp":"cdc91759","img/tutorial/guest-cards.webp":"0db8839f","img/tutorial/item-sale.webp":"d454b4b7","img/tutorial/merchant-level.webp":"1d96952d","img/tutorial/merchant-loot.webp":"37206ff0","img/tutorial/merchant-shelf.webp":"fdba49d0","img/tutorial/merchant-visit.webp":"119f0df1","img/tutorial/return-gift.webp":"7e9337f1","img/tutorial/spring-hours.webp":"d473d2b6","img/tutorial/walking.webp":"78d61a86","img/restaurant/order-tickets/bone-soup.webp":"a6143b28","img/restaurant/order-tickets/chill.webp":"48a30df4","img/restaurant/order-tickets/coin.webp":"ba502254","img/restaurant/order-tickets/cookbook.webp":"cf108762","img/restaurant/order-tickets/crate.webp":"3e7a6121","img/restaurant/order-tickets/flip.webp":"afcb85ec","img/restaurant/order-tickets/frame.webp":"18f30c34","img/restaurant/order-tickets/fried-bat-wings.webp":"e3facc88","img/restaurant/order-tickets/header.webp":"9d32e7ee","img/restaurant/order-tickets/lock.webp":"1ac7faff","img/restaurant/order-tickets/mushroom-pudding.webp":"8dca65e5","img/restaurant/order-tickets/panel-wood.webp":"67f85474","img/restaurant/order-tickets/restaurant-lv1.webp":"def92d42","img/restaurant/order-tickets/restaurant-lv2-preview.webp":"98a3a91c","img/restaurant/order-tickets/shelf-frame.webp":"815c8ce7","img/restaurant/order-tickets/shelf-plate.webp":"b5f3e466","img/restaurant/order-tickets/shelf-wood.webp":"819897cb","img/restaurant/order-tickets/slime-pudding.webp":"bc7a50eb","img/restaurant/order-tickets/stir.webp":"98c30fe7","img/restaurant/order-tickets/upgrade.webp":"297a80b2","audio/inn-theme-2.mp3":"de4b79db","audio/inn-theme-3.mp3":"cd58d405","audio/inn-theme-4.mp3":"67d60e5f","audio/inn-theme-5.mp3":"94db9525","audio/inn-theme.mp3":"4001084b"};
-const BUILD='5e7135f5aff3';
+const BUILD='283542072f01';
 // ===== ASSET HASH END =====
 // Every picture and font address carries a fingerprint of the file, so a changed file is fetched
 // at once and an unchanged one stays cached. Addresses written in this file are stamped by the tool;
@@ -8468,6 +8476,7 @@ function nextUnlocks(L,completed=false){
   if(L===SPRING_LEVELS[1].inn)unlocks.push('온천'+construction);
   if(L===SPRING_LEVELS[2].inn)unlocks.push('온천 2레벨 업그레이드 '+(completed?'해금':'가능'));
   if(L===PLAYER_ADVENTURE_INN)unlocks.push('마을 게시판 모험 '+(completed?'해금':'가능'));
+  if(L===REQUEST_LEVEL)unlocks.push(REQUEST_TEXT.label+(completed?' 해금':' 이용 가능'));
   if(L===MERCHANT.innLevel)unlocks.push('방랑 상인 강담 방문');
   if(L===SHOP_INN)unlocks.push('상점·코스튬 뽑기 '+(completed?'해금':'이용 가능'));
   const before={...state,inn:L-1},after={...state,inn:L};
@@ -8478,7 +8487,7 @@ function nextUnlocks(L,completed=false){
   if(L===ANNEX_LEVEL)unlocks.push('식당'+construction,'식당 완공 후 요리 해금');
   if(L===RESTAURANT_LEVELS[2].inn)unlocks.push('식당 2레벨 업그레이드 '+(completed?'해금':'가능'));
   if(newGuest)unlocks.push('새로운 손님 해금');
-  if(L===ANNEX_LEVEL)unlocks.push('E등급 손님 등장','새 지역 출신 손님을 만나면 지도에 출신지 표시');
+  if(L===ANNEX_LEVEL)unlocks.push('새 지역 출신 손님을 만나면 지도에 출신지 표시');
   return unlocks;
 }
 function buildingStock(k){return RES.includes(k)?state[k]:countOf(state.guestWorld.items[k]);}

@@ -802,6 +802,8 @@ def check_construction_during_dialogue(browser, public):
     for title in ["온천 1레벨 건설 완료!", "마을 게시판 건설 완료!", "여관 4레벨 업그레이드 완료!"]:
         notice = page.get_by_role("dialog", name=title)
         expect(notice).to_be_visible()
+        if title.startswith("여관"):
+            expect(notice).to_contain_text("의뢰판 해금")
         notice.get_by_role("button", name="확인").click()
     progress = page.evaluate("key=>JSON.parse(localStorage.getItem(key))", DEV_KEY)
     assert [progress[key] for key in ("hotSpringLevel", "boardBuilt", "inn", "buildNotices")] == [1, True, 4, []]
