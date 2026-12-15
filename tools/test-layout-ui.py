@@ -570,7 +570,7 @@ def check_guest_card_order(browser, url):
     page = ctx.new_page()
     page.goto(url + "dev/version.json")
     slots = ["dodoring", "bami", None, "haeba", None, "dor", None, "danhong",
-             None, "bosong", None, None, "solpangu", None, "chamusae", None]
+             None, "bosong", None, None, "solpangu", None, None, "chamusae", None]
     page.evaluate("""ids => {
         localStorage.setItem('moonlight-inn-v1:dev:confirmed-release','999.0/999.0');
         localStorage.setItem('dev:moonlight-inn-v1',JSON.stringify({
@@ -643,7 +643,7 @@ def check_guest_card_order(browser, url):
         page.locator(f'.book-flip[data-step="{step}"]').tap()
         expect(page.locator(".book-folio b")).to_have_text(number)
     page.get_by_role("button", name="애니모을 책갈피").tap()
-    expect(page.locator(".book-folio b")).to_have_text("015")
+    expect(page.locator(".book-folio b")).to_have_text("016")
     expect(page.locator(".book-name h2")).to_have_text("차무새")
     page.locator('.book-sections [data-id="bonds"]').tap()
     expect(page.locator(".book-facts dt")).to_have_text(["모험가 등급", "고유 유물", "고유 스킬"])
@@ -662,7 +662,7 @@ def check_guest_skill(browser, url, captures=None):
     page = ctx.new_page()
     page.goto(url + "dev/version.json")
     page.evaluate("""() => {
-        const ids=['dodoring','bami','haeba','puru','dor','solpangu','soongi','chamusae','mogu'];
+        const ids=['dodoring','bami','haeba','puru','dor','solpangu','soongi','chamusae','mogu','todok'];
         localStorage.setItem('moonlight-inn-v1:dev:confirmed-release','999.0/999.0');
         localStorage.setItem('dev:moonlight-inn-v1',JSON.stringify({
             v:1,season:1,innkeeper:'솔잎',inn:6,welcomeLevels:[2,3,5],boardBuilt:true,hotSpringLevel:2,
@@ -718,6 +718,11 @@ def check_guest_skill(browser, url, captures=None):
     expect(page.locator(".book-name h2")).to_have_text("숭이")
     check_skill("단검 휘두르기", "wooden-sword",
                 "작은 목검으로 있는 힘껏 내리쳐 (15)의 피해를 입힌다. 치명타가 발생할 수 있다.", "(15)")
+    page.locator('.book-flip[data-step="-1"]').tap()
+    expect(page.locator(".book-name h2")).to_have_text("굴이")
+    expect(page.locator(".book-folio b")).to_have_text("014")
+    expect(page.locator(".book-facts dd")).to_have_text(["F", "?"])
+    expect(skill).to_have_count(0)
     page.locator('.book-flip[data-step="-1"]').tap()
     expect(page.locator(".book-name h2")).to_have_text("솔팡우")
     check_skill("단단해지는 갑옷", "pine-armor",
@@ -2485,6 +2490,7 @@ def check_adventure_frame(browser, url):
             localStorage.setItem('moonlight-inn-v1:dev:confirmed-release','999.0/999.0');
             localStorage.setItem('dev:moonlight-inn-v1',JSON.stringify({
                 v:1,season:1,inn:3,welcomeLevels:[2,3],innkeeper:'솔잎',boardBuilt:true,gold:500,heroes:{},parties:[],guests:[],
+                costume:{owned:['costume-004','costume-012'],equipped:{accessory:'costume-004',bottom:'costume-012'}},
                 openingCue:'',dodoringLetter:'read',discovered:ids,nextGuest:1e12,lastSeen:Date.now(),
                 guestWorld:{guestbookGuide:'read',itemGuide:'read',introduced:ids}
             }));
@@ -2542,10 +2548,26 @@ def check_adventure_frame(browser, url):
         }""", {"cards": 0.8, "sweep": 0.2, "dance": 0.5}[game])
         expect(page.locator(".adv-guide")).to_have_attribute("data-guide", game)
         assert colors()[:2] == ready[:2]
-        for _ in range(2):
-            page.locator(".adv-guide-page.on .adv-start").tap()
-        tap("adv-guide-done")
+        guide_next = page.locator(".adv-guide-page.on .adv-start")
+        guide_next.tap()
+        if game == "sweep":
+            # Tap Next and Start in quick succession at the same spot over a ready scene.
+            expect(page.locator("[data-sw-left]")).to_be_empty()
+            box = guide_next.bounding_box()
+            for _ in range(2):
+                page.touchscreen.tap(box["x"] + box["width"] / 2, box["y"] + box["height"] / 2)
+        else:
+            guide_next.tap()
+            tap("adv-guide-done")
         expect(page.locator(".adv-field canvas").first).to_be_visible(timeout=15000)
+        if game == "sweep":
+            stage = page.locator(".sw-stage[data-objects]")
+            targets = [(x, y) for kind, x, y in json.loads(stage.get_attribute("data-objects")) if kind != "sprout"]
+            left = page.locator("[data-sw-left]")
+            expect(left).to_have_text(f"남은 것 {len(targets)}")
+            x, y = targets[0]
+            stage.locator("canvas").tap(position={"x": x, "y": y})
+            expect(left).to_have_text(f"남은 것 {len(targets) - 1}", timeout=1500)
         if game == "dance":
             keys = page.locator(".dance-keys button")
             boxes = [button.bounding_box() for button in keys.all()]
@@ -2560,6 +2582,23 @@ def check_adventure_frame(browser, url):
             # The fixed roll deals pose 3, then pose 2. First check the matching pose, then a mistake.
             keys.nth(2).tap()
             expect(page.locator(".player canvas")).to_have_attribute("data-pose", "3")
+            # Pose 3 lowers the waist to row 109. Wait for the last frame before checking both cuffs.
+            page.wait_for_function("""() => document.querySelector('.player canvas').getContext('2d')
+                .getImageData(64,109,1,1).data[3] > 0""")
+            exposed = page.locator(".player canvas").evaluate("""canvas => {
+                const ctx = canvas.getContext('2d');
+                return [55,72].map(x => {
+                    const pixels = ctx.getImageData(x-4,110,9,10).data;
+                    let hem = -1, sole = -1;
+                    for (let i=0; i<pixels.length; i+=4) {
+                        if (!pixels[i+3]) continue;
+                        sole = Math.floor(i/36);
+                        if (pixels[i+2] > pixels[i]+10) hem = sole; // blue fabric above peach feet
+                    }
+                    return sole-hem;
+                });
+            }""")
+            assert exposed == [3,3], exposed
             keys.first.tap()
             expect(page.locator(".adv-lives .on")).to_have_count(2)
             expect(page.locator(".dance-keys button:disabled")).to_have_count(4)

@@ -102,7 +102,10 @@ if (api.PUBLIC !== undefined) {
   assert.ok(['solpangu', 'eunaeng'].every(id => api.GUESTS.some(guest => guest.id === id)));
   assert.ok(['fried-bat-wings', 'bone-soup'].every(id => api.RECIPE_CATALOG.some(dish => dish.id === id)));
   assert.deepStrictEqual([1, 2].map(level => api.merchantGoods(level).size), [7, 21]);
-  assert.strictEqual(api.COSTUMES.length, 10);
+  // 현재 공개판과 다음 공개판 생성본에서 각각 실제로 포함한 의상과 등록 목록을 대조한다.
+  const costumeDirs = fs.readdirSync(path.join(__dirname, '..', 'img/shop/costumes')).filter(name => /^\d{3}-/.test(name)).sort();
+  assert.ok(costumeDirs.length >= 10);
+  assert.deepStrictEqual(api.COSTUMES.map(item => item.icon.split('/')[3]), costumeDirs);
   assert.ok(!api.costumeOpen(fresh) && !api.wardrobeOpen(fresh));
   // 공개판 1.4.3은 옷장과 선물 이력이 없었다. 복원하고 뽑기권을 쓴 뒤에도 선물을 다시 주지 않는다.
   const older = { ...fresh, inn: 5, restaurantBuilt: true, gold: 12000, openingCue: '',
