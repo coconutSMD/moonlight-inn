@@ -25,7 +25,8 @@ FILES = ['version.json', 'sw.js']
 # 다시 개발판에만 두고 싶은 손님이나 그림이 생기면 여기에 적는다.
 DEV_ONLY_GUESTS = ()
 # 공개판 1.5부터 여관 6레벨·상점 그림과 Phaser 엔진 및 라이선스를 함께 배포한다.
-DEV_ONLY_ART = {Path('minigames/dance')}
+# 공개판 1.6부터 댄스 연습 설명서도 포함한다.
+DEV_ONLY_ART = set()
 DEV_ONLY_WORLD = ()
 DEV_START = '/* DEV_ONLY_START */'
 DEV_END = '/* DEV_ONLY_END */'
