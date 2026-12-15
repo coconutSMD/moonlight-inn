@@ -205,7 +205,7 @@ def check(browser, url):
     expect(page.locator('#tabs [data-tab="shop"]')).to_be_disabled()
     click('keeper')
     click('wardrobe')
-    page.locator('[data-act="wardrobe-category"][data-id="accessory"]').click()
+    page.locator('[data-act="wardrobe-category"][data-id="hand"]').click()
     expect(page.locator('.wardrobe-slot')).to_have_count(1)
     expect(page.locator('.wardrobe-slot')).to_have_attribute('data-id', 'costume-010')
     expect(page.locator('.wardrobe-slot')).to_have_attribute('aria-pressed', 'false')
@@ -458,7 +458,8 @@ def check_costume(browser, url):
             box.right<=title.left && title.right<=close.left;
     }""")
     categories = panel.get_by_role('group', name='의상 분류')
-    labels = ['모자', '얼굴', '상의', '하의', '신발', '장갑', '등', '배경', '장식', '효과']
+    labels = ['모자', '얼굴', '상의', '하의', '신발', '장갑', '손장식',
+              '머리 장식', '등 장식', '페인트', '프로필 배경', '프로필 소품', '프로필 바닥', '캐릭터 이펙트']
     bookmarks = categories.locator('button')
     assert bookmarks.evaluate_all("tabs=>tabs.map(b=>b.getAttribute('aria-label'))") == labels
     assert bookmarks.evaluate_all("""tabs=>{
@@ -586,7 +587,7 @@ def check_costume(browser, url):
     expect_hats()
     for name in labels:
         choose(name)
-        expect(grid.locator('button')).to_have_count(1 if name in ('상의', '장식') else 0)
+        expect(grid.locator('button')).to_have_count(1 if name in ('상의', '손장식') else 0)
     choose('상의')
     expect(page.locator('.wardrobe-slot')).to_have_count(1)
     expect(page.locator('.wardrobe-slot .costume-icon')).to_have_attribute('src', icon)
@@ -696,12 +697,12 @@ def check_costume(browser, url):
 
     check_poses('001-white-tee')
     assert wardrobe() == before
-    choose('배경')
+    choose('프로필 배경')
     turn.tap()
     expect(preview).to_have_attribute('alt', '의상 미리보기 · 오른쪽')
     expect(panel.locator('[data-act="wardrobe-apply"]')).to_be_enabled()
     click('wardrobe-apply')
-    expect(active).to_have_accessible_name('배경')
+    expect(active).to_have_accessible_name('프로필 배경')
     expect(preview).to_have_attribute('alt', '의상 미리보기 · 오른쪽')
     choose('상의')
     check_tee(True, True)
@@ -796,13 +797,13 @@ def check_costume(browser, url):
     choose('상의')
     check_tee(True, True, shorts=True)
     click('wardrobe-pick')
-    choose('등')
+    choose('등 장식')
     turn.tap()
     expect(preview).to_have_attribute('alt', '의상 미리보기 · 오른쪽')
     click('wardrobe-clear')
     expect(preview).to_have_attribute('src', together)
     expect(preview).to_have_attribute('alt', '의상 미리보기 · 앞오른쪽')
-    expect(active).to_have_accessible_name('등')
+    expect(active).to_have_accessible_name('등 장식')
     expect_empty_comparison()
     choose('상의')
     check_tee(True, True, shorts=True)
@@ -865,11 +866,11 @@ def check_costume(browser, url):
     expect(page.locator('.costume-prizes .costume-icon')).to_have_attribute('src', paint_icon)
     dismiss_rewards()
     open_wardrobe()
-    choose('장식')
+    choose('페인트')
     grid.locator('[data-id="costume-004"]').tap()
-    expect(active).to_have_accessible_name('장식')
-    expect(slot).to_have_count(2)
-    expect(slot.first).to_have_accessible_name('살구색 페인트 · 일반 · 장식')
+    expect(active).to_have_accessible_name('페인트')
+    expect(slot).to_have_count(1)
+    expect(slot.first).to_have_accessible_name('살구색 페인트 · 일반 · 페인트')
     expect(slot.first.locator('img')).to_have_attribute('src', paint_icon)
     expect(preview).to_have_attribute('src', re.compile('^data:image/'))
     expect(preview).not_to_have_attribute('src', unpainted)
@@ -889,7 +890,7 @@ def check_costume(browser, url):
     expect(preview).to_have_attribute('src', re.compile('004-peach-paint/front-right'))
     check_poses('004-peach-paint', 'standing')
     click('wardrobe-clear')
-    choose('장식')
+    choose('페인트')
     expect(preview).to_have_attribute('src', painted)
     slot.first.tap()
     expect(preview).to_have_attribute('src', unpainted)
@@ -913,10 +914,9 @@ def check_costume(browser, url):
     choose('상의')
     expect(slot).to_have_count(6)
     slot.last.tap()
-    choose('장식')
-    expect(slot).to_have_count(2)
-    expect(slot.first.locator('.grade-frame')).to_have_count(0)
-    expect(slot.last.locator('.grade-frame')).to_have_attribute('style', re.compile('border-hero'))
+    choose('페인트')
+    expect(slot).to_have_count(1)
+    expect(slot.locator('.grade-frame')).to_have_count(0)
 
     def accessory_glow():
         return grid.locator('.costume-tile').evaluate_all("""tiles=>tiles.map(tile=>{
@@ -926,15 +926,20 @@ def check_costume(browser, url):
             return getComputedStyle(tile,'::before').backgroundImage;
         })""")
 
-    assert accessory_glow() == ['none', 'none']
-    slot.first.tap()
-    slot.last.tap()
+    assert accessory_glow() == ['none']
+    slot.tap()
     preview_glow = accessory_glow()
+    choose('손장식')
+    expect(slot).to_have_count(1)
+    expect(slot.locator('.grade-frame')).to_have_attribute('style', re.compile('border-hero'))
+    assert accessory_glow() == ['none']
+    slot.tap()
+    preview_glow += accessory_glow()
     assert 'none' not in preview_glow
-    expect(grid.locator('[aria-pressed="true"]')).to_have_count(2)
+    expect(grid.locator('[aria-pressed="true"]')).to_have_count(1)
     title = panel.locator('#costume-title')
     expect(title).to_have_text('여관 주인의 옷장')
-    expect(slot.last).to_have_accessible_name('애플북 · 영웅 · 장식')
+    expect(slot.last).to_have_accessible_name('애플북 · 영웅 · 손장식')
     check_stat_change('gain', ['+3', '+5', '+1'], ['6', '15', '1'])
     expect(proposed.locator('[data-slot="hand"] .grade-frame')).to_have_count(1)
     expect(current.locator('[data-slot="hand"] .wardrobe-empty')).to_have_count(1)
@@ -948,7 +953,9 @@ def check_costume(browser, url):
     }""")
     inspect_piece('애플북', '영웅', ['+3', '+5', '+1'])
     page.set_viewport_size(dict(width=1024, height=600))
-    slot.first.tap()
+    choose('페인트')
+    expect(slot).to_have_attribute('aria-pressed', 'true')
+    slot.tap()
     expect(comparison.locator('[data-slot]')).to_have_count(2)
     expect(proposed.locator('strong')).to_have_text('애플북')
     slot.first.tap()
@@ -959,10 +966,14 @@ def check_costume(browser, url):
     click('wardrobe-apply')
     expect_empty_comparison()
     expect(title).to_have_text('여관 주인의 옷장')
-    expect(active).to_have_accessible_name('장식')
-    expect(grid.locator('[data-equipped]')).to_have_count(2)
+    expect(active).to_have_accessible_name('페인트')
+    expect(grid.locator('[data-equipped]')).to_have_count(1)
     expect(page.locator('.kh-xp-value.hp')).to_have_text('15 / 15')
     saved_glow = accessory_glow()
+    choose('손장식')
+    expect(grid.locator('[data-equipped]')).to_have_count(1)
+    saved_glow += accessory_glow()
+    assert len(saved_glow) == len(preview_glow) == 2
     assert all(saved != 'none' and saved != preview for saved, preview in zip(saved_glow, preview_glow))
     back.tap()
 
@@ -982,12 +993,15 @@ def check_costume(browser, url):
     click('keeper')
     check_book()
     closet.tap()
-    choose('장식')
+    choose('페인트')
     expect(title).to_have_text('여관 주인의 옷장')
-    expect(grid.locator('[data-equipped]')).to_have_count(2)
-    expect(slot.first.locator('.grade-frame')).to_have_count(0)
-    expect(slot.last.locator('.grade-frame')).to_have_attribute('style', re.compile('border-hero'))
-    assert accessory_glow() == saved_glow
+    expect(grid.locator('[data-equipped]')).to_have_count(1)
+    expect(slot.locator('.grade-frame')).to_have_count(0)
+    assert accessory_glow() == saved_glow[:1]
+    choose('손장식')
+    expect(grid.locator('[data-equipped]')).to_have_count(1)
+    expect(slot.locator('.grade-frame')).to_have_attribute('style', re.compile('border-hero'))
+    assert accessory_glow() == saved_glow[1:]
     slot.last.tap()
     check_stat_change('loss', ['-3', '-5', '-1'], ['3', '10', '0'])
     inspect_piece('애플북', '영웅', ['+3', '+5', '+1'])
@@ -998,6 +1012,8 @@ def check_costume(browser, url):
     expect_empty_comparison()
     slot.last.tap()
     click('wardrobe-apply')
+    expect(grid.locator('[data-equipped]')).to_have_count(0)
+    choose('페인트')
     expect(grid.locator('[data-equipped]')).to_have_attribute('data-id', 'costume-004')
     back.tap()
     expect(page.locator('.keeper-right dd')).to_have_text(['Lv. 1','0 / 150','10 / 10','3','0'])

@@ -16,7 +16,7 @@ const createGame = new Function('Math', logic + `
     resolveGuestLoot, checkIn, spawnGuest, extraServiceChance, serviceMood, completeGuestIntroduction, startGuestTrip, occupiedRooms, upgradeInn, startBoardConstruction, startRestaurantConstruction, DODORING_CARD_CUES, BAMI_CUES, HAEBA_CUES, PURU_CUES, DOR_CUES, giveDorMaterials, finishGuestDebut, settleAwayTime, resumeAwayBacklog, advance, formatElapsedTime, formatTripTime, activitiesFor, stayActivityAt,
     nextAffinityNotice, promoteAffinity, dismissAffinityNotice, GUEST_AFFINITY, GIFT_GRADE_WEIGHTS, GUEST_RARITIES, chooseTripGift, givePlayerItem, completeAffinityEvent, discoverPreference, updateGuestGrowth, finishDodoringEvolution,
     unreadEntry, markRead, recipeBookChoices, readRecipeBook, acknowledgeGuestNotice, visitBill, ITEM_CATALOG, RECIPE_CATALOG, startCooking, collectCookedDish, kstDay, attendanceStatus, claimAttendance, attendanceFrom, attendanceItemPool, ATTENDANCE_GOOD_CHANCES, ATTENDANCE_NORMAL, ATTENDANCE_GOOD, ATTENDANCE_DAYS, COOKING_ENHANCE_CHANCES, COOKING_ENHANCE_COST, enhanceBlock, cookedQuantity, nextEnhanceChance, canEnhanceCookedDish, enhanceCookedDish,
-    buyInnTickets, COSTUMES, COSTUME_BY_ID, costumeCategory, keeperPaint, wornLayers, drawCostumes, rollCostume, applyCostume, exchangeCostumeTicket, grantDevCostumes, wardrobeOpen,
+    buyInnTickets, COSTUME_CATEGORIES, COSTUME_GRADES, COSTUME_POOLS, COSTUMES, COSTUME_BY_ID, costumeCategory, keeperPaint, wornLayers, drawCostumes, rollCostume, applyCostume, exchangeCostumeTicket, grantDevCostumes, wardrobeOpen,
     keeperFrom, keeperStats, keeperNeed, gainKeeperExp, keeperOpenDays, KEEPER_MAX_LEVEL,
     regenKeeperHp, keeperHpNextMs, KEEPER_HP_REGEN_MS, startPlayerAdventure, finishPlayerAdventure, playerAdventureOpen, playerAdventurePlaces, minigameRound, MINIGAMES, PLAYER_ADVENTURE_GRADES, PLAYER_ADVENTURE_COST, PLAYER_ADVENTURE_EXP,
     scheduleFacilityDebut, SOLPANGU_CUES, merchantVisitLevel, merchantBundlePrice, merchantProgress,
@@ -70,6 +70,26 @@ const game = createGame(math);
   s.innTickets=1;s.costume.tickets=Number.MAX_SAFE_INTEGER;
   assert.equal(game.exchangeCostumeTicket(s,'cash'),false);
   assert.equal(s.innTickets,1);
+}
+// 공통 8등급, 옷장 14부위. 등록 전인 부위도 시험 의상으로 동시 착용과 복원을 확인한다.
+{
+  assert.deepEqual(game.COSTUME_GRADES,[...game.GUEST_RARITIES]);
+  assert.equal(game.COSTUME_GRADES.length,8);
+  assert.deepEqual(game.COSTUME_POOLS.map(p=>[p.grade,p.items.length,p.pieces]),[['일반',9,1]]);
+  assert.ok(game.COSTUMES.every(item=>game.COSTUME_GRADES.includes(item.grade)&&game.COSTUME_CATEGORIES[game.costumeCategory(item)]));
+  const parts=Object.keys(game.COSTUME_CATEGORIES);
+  assert.equal(parts.length,14);
+  const s=game.start(),look={};
+  s.inn=3;
+  for(const slot of [...parts,'outer']){
+    const id='trial-'+slot;
+    game.COSTUME_BY_ID.set(id,{id,slot});
+    s.costume.owned.push(id);
+    look[slot]=id;
+  }
+  assert.ok(game.applyCostume(s,look));
+  assert.deepEqual(game.load(JSON.stringify(s)).costume.equipped,look);
+  for(const id of s.costume.owned)game.COSTUME_BY_ID.delete(id);
 }
 // 개발판에서 코스튬만 미리 지급해도 상점과 뽑기 조건은 유지한다.
 {
@@ -209,7 +229,7 @@ const game = createGame(math);
   }
   game.COSTUME_BY_ID.delete(coat.id);
 }
-// 페인트는 장식 한 칸을 쓰고 옷을 벗거나 색을 빼도 나머지 착장은 유지한다.
+// 페인트는 독립된 한 칸을 쓰고 옷을 벗거나 색을 빼도 나머지 착장은 유지한다.
 {
   const [tee,,skirt,paint]=game.COSTUMES;
   const clothes={top:tee.id,bottom:skirt.id},look={...clothes,accessory:paint.id};
@@ -858,13 +878,13 @@ for(const offline of [false,true]){
   assert.ok(restored.welcomeGiftPending&&restored.shopWelcomePending&&restored.recipeWelcomePending);
   assert.deepEqual([restored.costume.tickets,restored.guestWorld.items[book]],[1,1]);
 }
-// 장식에서 페인트와 손장식은 독립적이다. 착용 조건과 체력 변화는 불러와도 같다.
+// 페인트와 손장식은 독립적이다. 착용 조건과 체력 변화는 불러와도 같다.
 {
   let s=game.start();
   s.inn=6;
   const tops=game.COSTUMES.slice(4,9),paint=game.COSTUMES[3],book=game.COSTUMES[9];
   assert.deepEqual([book.number,book.name,book.grade,book.slot],[10,'애플북','영웅','hand']);
-  assert.equal(game.costumeCategory(book),'accessory');
+  assert.equal(game.costumeCategory(book),'hand');
   assert.equal(game.applyCostume(s,{hand:book.id}),false);
   s=game.load(JSON.stringify(s));
   assert.deepEqual(s.costume.owned,[book.id]);
