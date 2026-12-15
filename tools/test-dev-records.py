@@ -216,11 +216,11 @@ def check(browser, url):
     click('export')
     grant.click()
     expect(page.locator('#code')).to_have_value('')
-    expect(page.locator('#dev-costume-count')).to_have_text('22 / 22')
+    expect(page.locator('#dev-costume-count')).to_have_text('23 / 23')
     expect(grant).to_be_disabled()
     click('export')
     awarded = json.loads(b64decode(page.locator('#code').input_value()))['save']
-    assert awarded['costume'] == dict(owned=['costume-010']+[f'costume-{n:03d}' for n in range(1, 23) if n != 10],
+    assert awarded['costume'] == dict(owned=['costume-010']+[f'costume-{n:03d}' for n in range(1, 24) if n != 10],
                                       equipped={}, tickets=0, pieces=0)
     assert awarded['inn'] == 2 and awarded['gold'] == 12310
     tickets = page.get_by_role('button', name='뽑기권 10장 받기')
@@ -243,9 +243,17 @@ def check(browser, url):
     page.locator('[data-act="wardrobe-category"][data-id="bottom"]').click()
     expect(page.locator('.wardrobe-slot')).to_have_count(9)
     page.locator('.wardrobe-slot[data-id="costume-003"]').click()
+    page.locator('[data-act="wardrobe-category"][data-id="accessory"]').click()
+    fringe = page.locator('.wardrobe-slot[data-id="costume-023"]')
+    expect(fringe).to_have_accessible_name('블랙 시스루 숏컷 · 일반 · 장식')
+    expect(fringe.locator('.costume-icon')).to_have_attribute('src', re.compile('023-black-fringe/icon'))
+    page.locator('.wardrobe-slot[data-id="costume-004"]').click()
+    fringe.click()
+    expect(page.locator('.wardrobe .proposed')).to_contain_text('블랙 시스루 숏컷')
     click('wardrobe-apply')
     open_game(12310)
-    assert page.evaluate('key=>JSON.parse(localStorage.getItem(key)).costume.equipped', KEY) == {'bottom':'costume-003'}
+    assert page.evaluate('key=>JSON.parse(localStorage.getItem(key)).costume.equipped', KEY) == {
+        'bottom':'costume-003', 'accessory':'costume-004', 'hair':'costume-023'}
     click('settings')
     expect(grant).to_be_disabled()
     expect(page.locator('#dev-draw-balance')).to_have_text('뽑기권 20장')
@@ -547,7 +555,7 @@ def check_costume(browser, url):
         before = wardrobe()
         button.evaluate("""(btn,numbers)=>{
             const random=Math.random;
-            const rolls=numbers.flatMap(n=>n==='퍼'?[.99,.75]:n==='스트링'?[.99,.25]:[0,(n-.5)/19]);
+            const rolls=numbers.flatMap(n=>n==='퍼'?[.99,.75]:n==='스트링'?[.99,.25]:[0,(n-.5)/20]);
             try{Math.random=()=>rolls.shift()??random();btn.click();}finally{Math.random=random;}
         }""", numbers)
         result = page.locator('.costume-results')
