@@ -1925,11 +1925,8 @@ body:has(.costume-results:not([data-reveal="loading"])) .shop2-gacha{visibility:
   background:#af844d;transform:rotate(45deg);box-shadow:0 0 0 3px #f2e2bf}
 .item-illustration>div::before{left:-4px}.item-illustration>div::after{right:-4px}
 .item-illustration img{width:72%;image-rendering:pixelated;filter:drop-shadow(0 5px 2px #6a40182e)}
+.item-records .book-name{margin-bottom:clamp(34px,9cqi,39px)}
 .item-records .book-name h2{font-size:clamp(24px,9.2cqi,42px);white-space:nowrap}
-.item-stock{position:relative;display:flex;align-items:center;justify-content:center;gap:.5em;margin:8px 0 6px;
-  color:#674727;font-size:clamp(14px,3.8cqi,17px);font-variant-numeric:tabular-nums}
-.item-stock::before,.item-stock::after{content:"";height:1px;width:12%;background:#ad8a57}
-.item-stock b{color:#492d19}
 .item-records .book-intro{margin:9px 0 0;white-space:pre-line;word-break:keep-all;line-height:1.5}
 /* 설명 길이가 달라도 장을 넘길 때 책과 버튼 위치를 유지한다. */
 @media(orientation:landscape) and (min-width:540px){
@@ -8103,7 +8100,7 @@ const WORLD={"phases":{"dawn":{"bg":"img/sky/dawn/bg.webp?h=bd87ecd8","top":"#10
 // ===== ASSET HASH START =====
 // tools/prep-assets.py 가 만든 값. 손으로 고치지 말고 도구를 다시 돌린다.
 const ASSET_HASH={"img/items/bat-wing.webp":"ee4920fd","img/items/bone.webp":"229e396b","img/items/borders/border-hero.webp":"3420e809","img/items/borders/border-high.webp":"4a7086e0","img/items/borders/border-legend.webp":"a8837052","img/items/borders/border-legendary.webp":"ea04d188","img/items/borders/border-rare.webp":"b83136f1","img/items/borders/border-uncommon.webp":"2fc9b550","img/items/borders/border-unique.webp":"4ed4fb85","img/items/broken-arrow.webp":"c4513f2e","img/items/gravel.webp":"be6cafaa","img/items/leaf.webp":"2dc55012","img/items/leather.webp":"83e3d5c2","img/items/pebble.webp":"bb421cfb","img/items/rope.webp":"d5efab0c","img/items/slime-jelly.webp":"b143caac","img/items/spider-silk.webp":"05276df5","img/items/twig.webp":"90b243ce","img/items/wild-mushroom.webp":"adb7aefd","img/items/wolf-tooth.webp":"ab453918","img/items/worn-glove.webp":"1db7593b","img/guestbook/catalog/anonymous-guest.webp":"5697e2fe","img/guestbook/catalog/bag.webp":"5ce37547","img/guestbook/catalog/chest.webp":"82af622d","img/guestbook/catalog/mushroom-soup.webp":"9d455d96","img/guestbook/catalog/oakleaf-potion.webp":"5baa3213","img/guestbook/catalog/wooden-cookbook.webp":"bd7a9b3b","img/tutorial/bag-items.webp":"c3bcd972","img/tutorial/bathing.webp":"cdc91759","img/tutorial/guest-cards.webp":"0db8839f","img/tutorial/item-sale.webp":"d454b4b7","img/tutorial/merchant-level.webp":"1d96952d","img/tutorial/merchant-loot.webp":"37206ff0","img/tutorial/merchant-shelf.webp":"fdba49d0","img/tutorial/merchant-visit.webp":"119f0df1","img/tutorial/return-gift.webp":"7e9337f1","img/tutorial/spring-hours.webp":"d473d2b6","img/tutorial/walking.webp":"78d61a86","img/restaurant/order-tickets/bone-soup.webp":"a6143b28","img/restaurant/order-tickets/chill.webp":"48a30df4","img/restaurant/order-tickets/coin.webp":"ba502254","img/restaurant/order-tickets/cookbook.webp":"cf108762","img/restaurant/order-tickets/crate.webp":"3e7a6121","img/restaurant/order-tickets/flip.webp":"afcb85ec","img/restaurant/order-tickets/frame.webp":"18f30c34","img/restaurant/order-tickets/fried-bat-wings.webp":"e3facc88","img/restaurant/order-tickets/header.webp":"9d32e7ee","img/restaurant/order-tickets/lock.webp":"1ac7faff","img/restaurant/order-tickets/mushroom-pudding.webp":"8dca65e5","img/restaurant/order-tickets/panel-wood.webp":"67f85474","img/restaurant/order-tickets/restaurant-lv1.webp":"def92d42","img/restaurant/order-tickets/restaurant-lv2-preview.webp":"98a3a91c","img/restaurant/order-tickets/shelf-frame.webp":"815c8ce7","img/restaurant/order-tickets/shelf-plate.webp":"b5f3e466","img/restaurant/order-tickets/shelf-wood.webp":"819897cb","img/restaurant/order-tickets/slime-pudding.webp":"bc7a50eb","img/restaurant/order-tickets/stir.webp":"98c30fe7","img/restaurant/order-tickets/upgrade.webp":"297a80b2","audio/inn-theme-2.mp3":"de4b79db","audio/inn-theme-3.mp3":"cd58d405","audio/inn-theme-4.mp3":"67d60e5f","audio/inn-theme-5.mp3":"94db9525","audio/inn-theme.mp3":"4001084b"};
-const BUILD='496ea381db2c';
+const BUILD='19eb7b1060b3';
 // ===== ASSET HASH END =====
 // Every picture and font address carries a fingerprint of the file, so a changed file is fetched
 // at once and an unchanged one stays cached. Addresses written in this file are stamped by the tool;
@@ -10244,16 +10241,14 @@ function bookDetailPages(g){
     +'<div aria-hidden="'+(section!=='bonds')+'">'+bookInfo(g)+'</div></div>';
   return [left,right];
 }
-// 일반과 희귀는 그림을 공유하고 보유량은 등급별로 표시한다.
 function bookItemPages(item){
-  const {id,name,grade,description}=item,amount=countOf(state.guestWorld.items[id]);
+  const {id,name,grade,description}=item;
   const number=String(BOOK_ITEMS.indexOf(item)+1).padStart(3,'0');
   const left='<div class="book-page-head"><span class="book-folio">Nº <b>'+number+'</b></span>'
     +'<span class="book-village">'+bookIcon('leaf')+'재료</span><b class="item-grade"'+itemTint(grade)+'>['+esc(grade)+']</b></div>'
     +'<img class="book-botanic" src="img/guestbook/oak.webp?h=045d6f17" alt="" draggable="false">'
     +'<div class="item-illustration"><div>'+itemIcon(id)+'</div></div>'
-    +'<div class="book-name"><h2>'+itemText(name,grade)+'</h2></div>'
-    +'<div class="item-stock">보유 수량 <b>'+amount.toLocaleString('ko-KR')+'개</b></div>';
+    +'<div class="book-name"><h2>'+itemText(name,grade)+'</h2></div>';
   const right='<p class="book-intro">'+esc(description||'')+'</p>';
   return [left,right];
 }
@@ -13631,7 +13626,7 @@ function sigOf(){
   if(tab==='inn'){const c=innCost(state.inn);return [state.inn,occupiedRooms(),state.guests.map(g=>g.id+':'+state.evolution[g.characterId]).join(','),state.gold>=c.gold,state.wood>=c.wood,state.ore>=c.ore,canUpgrade()].join('|');}
   if(tab==='quest')return state.inn+'|'+state.parties.map(p=>[p.running,p.members.join(','),p.zone,p.auto,p.last?p.last.t:0].join(':')).join('|');
   if(tab==='guide'){
-    if(guideSection==='items'&&book)return JSON.stringify([catalogIds(state,'items'),world.items[book.id]]);
+    if(guideSection==='items'&&book)return JSON.stringify(catalogIds(state,'items'));
     if(guideSection==='items'||guideSection==='recipes')return guideSection+'/'+JSON.stringify([catalogIds(state,guideSection),world.readCatalog[guideSection]]);
     if(guideSection!=='guests')return 'guide/'+guideSection+'/'+hasUnread('guests')+'/'+hasUnread('items')+'/'+hasUnread('recipes');
     const journal=book?state.guestJournals[book.id]:null;

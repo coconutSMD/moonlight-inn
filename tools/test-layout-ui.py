@@ -651,7 +651,9 @@ def check_item_book(browser, url):
     tiles.first.tap()
     spread = page.locator('.item-records .book-spread')
     expect(spread).to_have_accessible_name('나뭇가지 상세 도감')
-    expect(spread.locator('.item-stock b')).to_have_text('9개')
+    left_page = spread.locator('.book-left')
+    stock = re.compile(r"보유\s*수량|[0-9]+개")
+    expect(left_page).not_to_contain_text(stock)
     right_page = spread.locator('.book-right')
     twig_description = '여관 입구부터 모험지 곳곳에 떨어져 있는 나뭇가지이다. 어딘가 많이 쓰일 것 같다.'
     expect(right_page).to_have_text(twig_description)
@@ -669,12 +671,12 @@ def check_item_book(browser, url):
     position = spread.bounding_box()
     next_page.tap()
     expect(spread.locator('.book-name h2')).to_have_text('슬라임 젤리')
-    expect(spread.locator('.item-stock b')).to_have_text('0개')
+    expect(left_page).not_to_contain_text(stock)
     expect(right_page).to_have_text('물컹물컹한 촉감이고 의외로 점도가 있어서 쏟아지지 않는다.')
     page.get_by_role("button", name="희귀 책갈피").tap()
     expect(page.locator(".book-count")).to_have_text("1 / 1")
     expect(spread).to_have_accessible_name('희귀 나뭇가지 상세 도감')
-    expect(spread.locator('.item-stock b')).to_have_text('2개')
+    expect(left_page).not_to_contain_text(stock)
     expect(right_page).to_have_text(twig_description)
     assert spread.bounding_box() == position
     expect(prev).to_be_disabled()
@@ -687,7 +689,8 @@ def check_item_book(browser, url):
     expect(page.locator(".book-count")).to_have_text("3 / 3")
     page.get_by_role("button", name="일반 책갈피").tap()
     expect(page.locator(".book-count")).to_have_text("1 / 2")
-    expect(spread.locator('.item-stock b')).to_have_text('9개')
+    expect(left_page.locator('.item-grade')).to_have_text('[일반]')
+    expect(left_page.locator('.book-name h2')).to_have_text('나뭇가지')
     ctx.close()
 
 
