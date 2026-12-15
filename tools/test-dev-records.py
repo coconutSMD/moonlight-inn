@@ -216,11 +216,11 @@ def check(browser, url):
     click('export')
     grant.click()
     expect(page.locator('#code')).to_have_value('')
-    expect(page.locator('#dev-costume-count')).to_have_text('13 / 13')
+    expect(page.locator('#dev-costume-count')).to_have_text('14 / 14')
     expect(grant).to_be_disabled()
     click('export')
     awarded = json.loads(b64decode(page.locator('#code').input_value()))['save']
-    assert awarded['costume'] == dict(owned=['costume-010']+[f'costume-{n:03d}' for n in range(1, 14) if n != 10],
+    assert awarded['costume'] == dict(owned=['costume-010']+[f'costume-{n:03d}' for n in range(1, 15) if n != 10],
                                       equipped={}, tickets=0, pieces=0)
     assert awarded['inn'] == 2 and awarded['gold'] == 12310
     tickets = page.get_by_role('button', name='뽑기권 10장 받기')
@@ -241,7 +241,7 @@ def check(browser, url):
     click('keeper')
     click('wardrobe')
     page.locator('[data-act="wardrobe-category"][data-id="bottom"]').click()
-    expect(page.locator('.wardrobe-slot')).to_have_count(4)
+    expect(page.locator('.wardrobe-slot')).to_have_count(5)
     page.locator('.wardrobe-slot[data-id="costume-003"]').click()
     click('wardrobe-apply')
     open_game(12310)
@@ -536,7 +536,7 @@ def check_costume(browser, url):
         before = wardrobe()
         button.evaluate("""(btn,numbers)=>{
             const random=Math.random;
-            const rolls=numbers.flatMap(n=>[.99,(n-.5)/12]);
+            const rolls=numbers.flatMap(n=>[.99,(n-.5)/13]);
             try{Math.random=()=>rolls.shift()??random();btn.click();}finally{Math.random=random;}
         }""", numbers)
         result = page.locator('.costume-results')
@@ -967,11 +967,24 @@ def check_costume(browser, url):
     expect(page.locator('.costume-award li')).to_have_text('버건디 커브드 팬츠')
     expect(page.locator('.costume-award .costume-icon')).to_have_attribute('src', re.compile('013-burgundy-curved/'))
     dismiss_rewards()
+    draw(1, [13], reduced=True)
+    expect(page.locator('.costume-award li')).to_have_text('연청 워싱 팬츠')
+    expect(page.locator('.costume-award .costume-icon')).to_have_attribute('src', re.compile('014-washed-denim/'))
+    dismiss_rewards()
     open_wardrobe()
     choose('하의')
-    expect(slot).to_have_count(4)
+    expect(slot).to_have_count(5)
     expect(slot.nth(2)).to_have_accessible_name('진청 와이드 팬츠 · 일반 · 하의')
-    expect(slot.last).to_have_accessible_name('버건디 커브드 팬츠 · 일반 · 하의')
+    expect(slot.nth(3)).to_have_accessible_name('버건디 커브드 팬츠 · 일반 · 하의')
+    expect(slot.last).to_have_accessible_name('연청 워싱 팬츠 · 일반 · 하의')
+    # Tall trousers must not stretch the square wardrobe cells after the icons load.
+    assert slot.locator('.costume-tile').evaluate_all("""async tiles=>{
+        await Promise.all(tiles.map(tile=>tile.querySelector('img').decode()));
+        return tiles.every(tile=>{
+            const {width,height}=tile.getBoundingClientRect();
+            return Math.abs(width-height)<1;
+        });
+    }""")
     choose('상의')
     expect(slot).to_have_count(7)
     expect(slot.last).to_have_accessible_name('크림 고양이 맨투맨 · 일반 · 상의')
