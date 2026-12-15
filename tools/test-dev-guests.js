@@ -75,7 +75,7 @@ const game = createGame(math);
 {
   assert.deepEqual(game.COSTUME_GRADES,[...game.GUEST_RARITIES]);
   assert.equal(game.COSTUME_GRADES.length,8);
-  assert.deepEqual(game.COSTUME_POOLS.map(p=>[p.grade,p.items.length,p.pieces]),[['일반',11,1]]);
+  assert.deepEqual(game.COSTUME_POOLS.map(p=>[p.grade,p.rate,p.items.length,p.pieces]),[['일반',417,21,1],['희귀',280,2,2]]);
   assert.ok(game.COSTUMES.every(item=>game.COSTUME_GRADES.includes(item.grade)&&game.COSTUME_CATEGORIES[game.costumeCategory(item)]));
   assert.deepEqual(Object.values(game.COSTUME_CATEGORIES),['모자','얼굴','상의','하의','신발','장갑','등','배경','장식','효과']);
   const parts=game.COSTUME_SLOTS;
@@ -92,6 +92,8 @@ const game = createGame(math);
   }
   assert.ok(game.applyCostume(s,look));
   assert.deepEqual(game.load(JSON.stringify(s)).costume.equipped,look);
+  const layers=game.wornLayers(look).map(item=>item.slot);
+  assert.ok(layers.includes('hair')&&layers.indexOf('hair')<layers.indexOf('hat'));
   for(const id of s.costume.owned)game.COSTUME_BY_ID.delete(id);
 }
 // 개발판에서 코스튬만 미리 지급해도 상점과 뽑기 조건은 유지한다.
@@ -149,16 +151,19 @@ const game = createGame(math);
   assert.equal(game.exchangeCostumeTicket(s),false);
   assert.equal(JSON.stringify(s),before);
   // 웰컴 이벤트 전용 애플북은 어떤 등급 난수가 나와도 뽑히지 않는다.
-  assert.deepEqual(game.COSTUMES.map(item=>item.id),Array.from({length:12},(_,i)=>'costume-'+String(i+1).padStart(3,'0')));
+  assert.deepEqual(game.COSTUMES.map(item=>item.id),Array.from({length:24},(_,i)=>'costume-'+String(i+1).padStart(3,'0')));
   const [,shorts,skirt,paint]=game.COSTUMES;
   assert.deepEqual([shorts.number,shorts.name,shorts.grade,shorts.slot],[2,'검정 반바지','일반','bottom']);
   assert.deepEqual([skirt.number,skirt.name,skirt.grade,skirt.slot],[3,'올리브 롱 스커트','일반','bottom']);
   assert.deepEqual([paint.number,paint.name,paint.grade,paint.slot],[4,'살구색 페인트','일반','accessory']);
-  const drawable=game.COSTUMES.filter(item=>item.id!=='costume-010');
-  for(let i=0;i<1000;i++){
-    for(let j=0;j<drawable.length;j++){
-      const rolls=[i/1000,(j+.5)/drawable.length];
-      assert.equal(game.rollCostume(()=>rolls.shift()),drawable[j]);
+  const drawable=game.COSTUMES.filter(item=>!item.welcomeInn);
+  const common=drawable.filter(item=>item.grade==='일반'),rare=drawable.filter(item=>item.grade==='희귀');
+  assert.deepEqual(rare.map(item=>item.id),['costume-020','costume-022']);
+  for(let i=0;i<697;i++){
+    const pool=i<417?common:rare;
+    for(let j=0;j<pool.length;j++){
+      const rolls=[(i+.5)/697,(j+.5)/pool.length];
+      assert.equal(game.rollCostume(()=>rolls.shift()),pool[j]);
     }
   }
   const draws=game.drawCostumes(s,5,()=>0);
@@ -889,9 +894,9 @@ for(const offline of [false,true]){
   let s=game.start();
   s.inn=6;
   const tops=game.COSTUMES.filter(item=>item.art==='shirt'),paint=game.COSTUMES[3],book=game.COSTUMES[9];
-  const cat=game.COSTUME_BY_ID.get('costume-011'),denim=game.COSTUME_BY_ID.get('costume-012');
-  assert.deepEqual([denim.name,denim.slot,denim.grade,denim.art],['진청 와이드 팬츠','bottom','일반','pants']);
-  assert.deepEqual(Object.keys(denim.overlay),Object.keys(cat.overlay));
+  const cat=game.COSTUME_BY_ID.get('costume-011');
+  const pants=['costume-012','costume-013','costume-014','costume-015','costume-016','costume-017','costume-018'].map(id=>game.COSTUME_BY_ID.get(id));
+  assert.deepEqual(pants.map(item=>item.name),['진청 와이드 팬츠','버건디 커브드 팬츠','연청 워싱 팬츠','아이스 삼선 데님','블랙 카고 데님','카멜 워크 팬츠','버튼 롤업 데님']);
   assert.deepEqual([cat.name,cat.slot,cat.grade],['크림 고양이 맨투맨','top','일반']);
   assert.deepEqual(Object.keys(cat.overlay),['front','front-right','right','back-right','back','back-left','left','front-left','walk','sweep']);
   assert.deepEqual([book.number,book.name,book.grade,book.slot],[10,'애플북','영웅','hand']);
@@ -900,20 +905,114 @@ for(const offline of [false,true]){
   s=game.load(JSON.stringify(s));
   assert.deepEqual(s.costume.owned,[book.id]);
   assert.equal(s.welcomeGiftPending,true);
-  s.costume.tickets=7;
+  s.costume.tickets=5+2*pants.length;
   const pool=game.COSTUME_POOLS[0].items;
-  const rolls=tops.flatMap(top=>[0,(pool.indexOf(top)+.5)/pool.length]);
+  const commonRolls=item=>[0,(pool.indexOf(item)+.5)/pool.length];
+  function pickCommon(item){
+    const rolls=commonRolls(item);
+    return ()=>rolls.shift();
+  }
+  const rolls=tops.flatMap(commonRolls);
   const draws=game.drawCostumes(s,5,()=>rolls.shift());
   assert.deepEqual(draws.map(r=>r.item),tops);
   assert.equal(draws.at(-1).item,cat);
-  assert.deepEqual(game.drawCostumes(s,1,()=>.99)[0],{item:denim,pieces:0});
-  assert.ok(game.applyCostume(s,{top:cat.id,bottom:denim.id}));
+  for(const item of pants){
+    assert.deepEqual([item.slot,item.grade,item.art],['bottom','일반','pants']);
+    assert.deepEqual(Object.keys(item.overlay),Object.keys(cat.overlay));
+    assert.deepEqual(game.drawCostumes(s,1,pickCommon(item))[0],{item,pieces:0});
+    assert.ok(game.applyCostume(s,{top:cat.id,bottom:item.id}));
+    s=game.load(JSON.stringify(s));
+    assert.deepEqual(game.wornLayers(s.costume.equipped),[item,cat]);
+    assert.deepEqual(game.drawCostumes(s,1,pickCommon(item))[0],{item,pieces:1});
+  }
+  assert.deepEqual([s.costume.tickets,s.costume.pieces],[0,pants.length]);
+  const pack=game.COSTUME_BY_ID.get('costume-019');
+  assert.deepEqual([pack.name,pack.grade,game.costumeCategory(pack)],['블랙 트레킹 백팩','일반','back']);
+  assert.deepEqual(Object.keys(pack.overlay),Object.keys(cat.overlay));
+  assert.equal(game.applyCostume(s,{back:pack.id}),false);
+  s.costume.tickets=2;
+  assert.deepEqual(game.drawCostumes(s,1,pickCommon(pack))[0],{item:pack,pieces:0});
+  assert.ok(game.applyCostume(s,{...s.costume.equipped,back:pack.id,hand:book.id}));
   s=game.load(JSON.stringify(s));
-  assert.deepEqual(game.wornLayers(s.costume.equipped),[denim,cat]);
-  assert.equal(game.drawCostumes(s,1,()=>.99)[0].pieces,1);
-  assert.deepEqual([s.costume.tickets,s.costume.pieces],[0,1]);
+  assert.deepEqual(game.wornLayers(s.costume.equipped),[pants.at(-1),cat,pack,book]);
+  assert.deepEqual(game.drawCostumes(s,1,pickCommon(pack))[0],{item:pack,pieces:1});
+  assert.ok(game.applyCostume(s,{back:pack.id}));
   const stats=()=>[s.keeper.hp,...Object.values(game.keeperStats(s.keeper))];
   assert.deepEqual(stats(),[10,10,3,0]);
+  const string=game.COSTUME_BY_ID.get('costume-020');
+  assert.deepEqual([string.name,string.grade,string.slot,string.art],['블랙 스트링 백팩','희귀','back','backpack']);
+  assert.deepEqual(Object.keys(string.overlay),Object.keys(pack.overlay));
+  assert.equal(game.applyCostume(s,{back:string.id}),false);
+  s.costume.tickets=5;
+  const fur=game.COSTUME_BY_ID.get('costume-022');
+  assert.deepEqual([fur.name,fur.grade,fur.slot,fur.art],['베이지 퍼 백팩','희귀','back','backpack']);
+  assert.deepEqual(fur.bonus,{hp:2});
+  assert.deepEqual(Object.keys(fur.overlay),Object.keys(pack.overlay));
+  assert.equal(game.applyCostume(s,{back:fur.id}),false);
+  const rareRolls=[.99,0,.99,.5,.99,.49,.99,.99,.99,.25,.99,.75];
+  const rareDraws=game.drawCostumes(s,5,()=>rareRolls.shift());
+  assert.deepEqual(rareDraws.map(r=>r.item),[string,fur,string,fur,string,fur]);
+  assert.deepEqual(rareDraws.map(r=>r.pieces),[0,0,2,2,2,2]);
+  assert.equal(s.costume.pieces,pants.length+9);
+  assert.deepEqual(stats(),[10,10,3,0]);
+  assert.ok(game.applyCostume(s,{back:string.id}));
+  assert.deepEqual(stats(),[11,11,4,0]);
+  assert.ok(game.applyCostume(s,{back:string.id,hand:book.id}));
+  s=game.load(JSON.stringify(s));
+  assert.deepEqual(game.wornLayers(s.costume.equipped),[string,book]);
+  assert.deepEqual(stats(),[16,16,7,1]);
+  s.keeper.hp=1;
+  assert.ok(game.applyCostume(s,{back:pack.id,hand:book.id}));
+  assert.deepEqual(stats(),[0,15,6,1]);
+  assert.ok(game.applyCostume(s,{}));
+  s=game.load(JSON.stringify(s));
+  assert.ok(game.applyCostume(s,{back:string.id,hand:book.id}));
+  assert.deepEqual(stats(),[1,16,7,1]);
+  s.keeper.hp=16;
+  assert.ok(game.applyCostume(s,{back:pack.id}));
+  assert.deepEqual(stats(),[10,10,3,0]);
+  const bungee=game.COSTUME_BY_ID.get('costume-021');
+  assert.deepEqual([bungee.name,bungee.grade,bungee.slot,bungee.art],['블랙 번지 백팩','일반','back','backpack']);
+  assert.deepEqual(Object.keys(bungee.overlay),Object.keys(pack.overlay));
+  s.costume.tickets=2;
+  assert.deepEqual(game.drawCostumes(s,1,pickCommon(bungee))[0],{item:bungee,pieces:0});
+  assert.deepEqual(game.drawCostumes(s,1,pickCommon(bungee))[0],{item:bungee,pieces:1});
+  assert.ok(game.applyCostume(s,{back:string.id}));
+  assert.deepEqual(stats(),[11,11,4,0]);
+  assert.ok(game.applyCostume(s,{back:bungee.id}));
+  s=game.load(JSON.stringify(s));
+  assert.deepEqual(game.wornLayers(s.costume.equipped),[bungee]);
+  assert.deepEqual(stats(),[10,10,3,0]);
+  assert.ok(game.applyCostume(s,{back:fur.id}));
+  assert.deepEqual(stats(),[12,12,3,0]);
+  assert.ok(game.applyCostume(s,{back:fur.id,hand:book.id}));
+  s=game.load(JSON.stringify(s));
+  assert.deepEqual(game.wornLayers(s.costume.equipped),[fur,book]);
+  assert.deepEqual(stats(),[17,17,6,1]);
+  assert.ok(game.applyCostume(s,{back:string.id}));
+  assert.deepEqual(stats(),[11,11,4,0]);
+  assert.ok(game.applyCostume(s,{back:fur.id}));
+  s.keeper.hp=1;
+  assert.ok(game.applyCostume(s,{back:bungee.id}));
+  assert.deepEqual(stats(),[0,10,3,0]);
+  s=game.load(JSON.stringify(s));
+  assert.ok(game.applyCostume(s,{back:fur.id}));
+  assert.deepEqual(stats(),[1,12,3,0]);
+  s.keeper.hp=12;
+  // 두 헤어스타일을 바꿔도 백팩과 손장식, 능력치는 유지된다.
+  for(const [id,name] of [['costume-023','블랙 시스루 숏컷'],['costume-024','블랙 시스루 단발']]){
+    const hair=game.COSTUME_BY_ID.get(id);
+    assert.deepEqual([hair.name,hair.grade,hair.slot,game.costumeCategory(hair)],[name,'일반','hair','accessory']);
+    assert.deepEqual(Object.keys(hair.overlay),Object.keys(cat.overlay));
+    assert.equal(game.applyCostume(s,{hair:id}),false);
+    s.costume.tickets=2;
+    assert.deepEqual(game.drawCostumes(s,1,pickCommon(hair))[0],{item:hair,pieces:0});
+    assert.deepEqual(game.drawCostumes(s,1,pickCommon(hair))[0],{item:hair,pieces:1});
+    assert.ok(game.applyCostume(s,{back:fur.id,hair:id,hand:book.id}));
+    s=game.load(JSON.stringify(s));
+    assert.deepEqual(game.wornLayers(s.costume.equipped),[fur,hair,book]);
+    assert.deepEqual(stats(),[17,17,6,1]);
+  }
   game.grantDevCostumes(s);
   assert.equal(game.applyCostume(s,{accessory:book.id}),false);
   const pair={accessory:paint.id,hand:book.id};

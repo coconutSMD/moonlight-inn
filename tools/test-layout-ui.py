@@ -2540,6 +2540,13 @@ def check_adventure_frame(browser, url):
         expect(brief).not_to_contain_text("얻을 수 있는 보상")
         expect(brief.locator("ul, .book-reward")).to_have_count(0)
         expect(brief.locator(".adv-cost")).to_have_text("3")
+        if game == "cards":
+            page.wait_for_function("() => !!window.Phaser")
+            page.evaluate("""() => {
+                Phaser.Game = class extends Phaser.Game {
+                    constructor(config) { super(config); window.cardGame = this; }
+                };
+            }""")
         # Pick a predictable game for this one start. Other randomness stays untouched.
         page.evaluate("""roll => {
             const random=Math.random;
@@ -2609,14 +2616,38 @@ def check_adventure_frame(browser, url):
             expect(page.locator(".adv-round")).to_have_text("Round 2")
             expect(page.locator(".dance-time span")).to_have_text("13초")
         if game == "cards":
-            first = page.locator(".cd-control").first
+            cards = page.locator(".cd-control")
+            first = cards.first
+            expect(first).to_have_attribute("aria-label", re.compile(", "))
+            names = cards.evaluate_all("buttons => buttons.map(b => b.getAttribute('aria-label').split(', ')[1])")
+            partner = names.index(names[0], 1)
             expect(first).to_have_attribute("aria-disabled", "false", timeout=15000)
             for key in ("ArrowRight", "ArrowDown", "Enter", "Space"):
                 first.press(key)
                 expect(first).to_be_focused()
                 expect(first).to_have_attribute("aria-disabled", "false")
+            # Match during the flip at a fixed frame, independent of the browser's frame rate.
+            page.wait_for_function("() => !cardGame.scene.scenes[0].tweens.getTweens().length")
+            page.evaluate("cardGame.loop.sleep()")
             first.tap()
             expect(first).to_have_attribute("aria-disabled", "true")
+            widths = cards.nth(partner).evaluate("""button => {
+                const scene = cardGame.scene.scenes[0], tm = scene.tweens;
+                const boxes = scene.children.list.filter(c => c.type === 'Container');
+                const delta = tm.getDelta;
+                try {
+                    tm.getDelta = () => 1000 / 60;
+                    for (let i = 0; i < 9; i++) tm.step();
+                    button.click();
+                    for (let i = 0; i < 60; i++) tm.step();
+                    return boxes.map(c => c.scaleX);
+                } finally {
+                    tm.getDelta = delta;
+                    cardGame.loop.wake();
+                }
+            }""")
+            expect(page.locator("[data-cd-goal]")).to_have_text("짝 1 / 3")
+            assert widths == [1] * len(names), widths
         assert colors()[:2] == ready[:2]
         tap("adv-quit")
         tap("adv-quit-yes")

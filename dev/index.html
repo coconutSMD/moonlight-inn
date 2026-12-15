@@ -13,9 +13,9 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
 <!-- The first screen uses these three fonts; start them with the page instead of after the styles. -->
-<link rel="preload" href="fonts/Paperlogy-4Regular.woff2?h=ce3459f6" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="fonts/Paperlogy-5Medium.woff2?h=e84b6508" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="fonts/heading.woff2?h=09d9aa8e" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/Paperlogy-4Regular.woff2?h=947fcc97" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/Paperlogy-5Medium.woff2?h=ed20571a" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/heading.woff2?h=9b42445e" as="font" type="font/woff2" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Jua&display=swap" rel="stylesheet">
@@ -116,12 +116,12 @@ textarea{
 #world .grass.gust{animation:gust 2.4s steps(24,jump-none) 1}
 @keyframes gust{from{background-position-y:0}to{background-position-y:var(--gend)}}
 /* Gmarket Sans Medium · short labels and figures */
-@font-face{font-family:InnDisplay;src:url(fonts/GmarketSansTTFMedium.woff2?h=7de4c3e0) format('woff2');font-weight:500;font-display:swap}
-@font-face{font-family:SignHeading;src:url(fonts/heading.woff2?h=09d9aa8e) format('woff2');font-display:swap}
-@font-face{font-family:SignCountdown;src:url(fonts/countdown.woff2?h=34e4691c) format('woff2');font-display:swap}
-@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-3Light.woff2?h=ef445c31) format('woff2');font-weight:300;font-display:swap}
-@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-4Regular.woff2?h=ce3459f6) format('woff2');font-weight:400;font-display:swap}
-@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-5Medium.woff2?h=e84b6508) format('woff2');font-weight:500;font-display:swap}
+@font-face{font-family:InnDisplay;src:url(fonts/GmarketSansTTFMedium.woff2?h=cafb4eaf) format('woff2');font-weight:500;font-display:swap}
+@font-face{font-family:SignHeading;src:url(fonts/heading.woff2?h=9b42445e) format('woff2');font-display:swap}
+@font-face{font-family:SignCountdown;src:url(fonts/countdown.woff2?h=ad2f0c46) format('woff2');font-display:swap}
+@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-3Light.woff2?h=decb27e9) format('woff2');font-weight:300;font-display:swap}
+@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-4Regular.woff2?h=947fcc97) format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-5Medium.woff2?h=ed20571a) format('woff2');font-weight:500;font-display:swap}
 .build-sign{
   position:absolute;left:618px;top:607px;transform:translate(-50%,-100%);width:9.5em;aspect-ratio:264/167;
   background:url(img/build-sign.webp?h=6266943f) center/contain no-repeat;image-rendering:pixelated;pointer-events:none;
@@ -1487,8 +1487,10 @@ body.page #view.reading{
 .shop2-pull:disabled .currency-icon{filter:grayscale(1)}
 .shop2-trade{--shop-buy:url(img/shop/buy-general-goods-normal.webp?h=3ebe42d7);--shop-buy-pressed:url(img/shop/buy-general-goods-pressed.webp?h=8a94b936);--shop-buy-disabled:url(img/shop/buy-general-goods-disabled.webp?h=e0df025e)}
 .shop2-trade .shop2-card{padding:8px}
+#keeper-hud .kh-portrait.with-hair img{top:-3px;left:-13px;width:82px;height:82px}
 #keeper-hud .kh-portrait.with-top img{top:-7px;left:-11px;width:78px;height:78px}
 #keeper-hud .kh-portrait.with-hand img{top:-6px;left:-6px;width:68px;height:68px}
+#keeper-hud .kh-portrait.with-hair:is(.with-top,.with-hand) img{top:-3px}
 .wardrobe-button{
   height:44px;min-width:0;background:url(img/shop/costumes/frame.webp?h=9413eb3c) center/contain no-repeat;
   color:#ffebbc;font:600 16px/1 Paperlogy,sans-serif;text-shadow:0 1px #261407;white-space:nowrap;
@@ -1542,8 +1544,13 @@ body:has(.costume-results:not([data-reveal="loading"])) .shop2-gacha{visibility:
   text-shadow:0 1px 3px #1d0e07,0 -1px 3px #1d0e07;white-space:nowrap
 }
 .costume-tile{display:grid;place-items:center;aspect-ratio:1;background:url(img/shop/slot-wine.webp?h=7db6ed53) center/100% 100%;position:relative}
-.costume-tile[data-item-grade]{background-size:120% 120%}
-.costume-tile .grade-frame{z-index:1;inset:0;border-image-width:clamp(10px,4cqw,18px);clip-path:none}
+.costume-tile[data-item-grade]{container-type:inline-size}
+/* 등급 그림의 23px 모서리 중 바깥 10px은 여백이다. 이만큼 내밀어 색 선을 상자 가장자리에 맞춘다. */
+.costume-tile .grade-frame{
+  --frame-pad:clamp(5px,9cqi,10px);
+  z-index:1;inset:0;clip-path:none;
+  border-image-width:calc(var(--frame-pad) * 23 / 10);border-image-outset:var(--frame-pad);
+}
 #layer:has(.welcome-gift,.costume-award) .back{
   background:radial-gradient(ellipse 440px 240px at center,#ba682982,#582c1e99 50%,transparent),
     radial-gradient(ellipse at center,#2915228a,#100d1cde)
@@ -1688,7 +1695,6 @@ body:has(.costume-results:not([data-reveal="loading"])) .shop2-gacha{visibility:
 .wardrobe-description{display:block;margin-top:5px;white-space:pre-line;font-size:clamp(13px,5.6cqw,15px);line-height:1.4}
 .wardrobe-empty{display:block;aspect-ratio:1;background:#85512818 url(img/shop/costumes/hanger.webp?h=f091b50e) center/55% auto no-repeat;border:1px dashed #ad834f;opacity:.85}
 .wardrobe-outfit :is(.costume-tile,.wardrobe-empty){flex:none;width:min(100%,96cqh,27cqw);border-radius:4px}
-.wardrobe-comparison .grade-frame{border-image-width:clamp(7px,4cqw,14px);border-image-outset:1px}
 .wardrobe-info{
   position:relative;grid-row:1/-1;min-width:0;min-height:0;padding:var(--inset);
   border:1px solid #b88955;border-radius:5px;background:#fff3d766;box-shadow:inset 0 0 0 2px #fff5da80;
@@ -1755,6 +1761,7 @@ body:has(.costume-results:not([data-reveal="loading"])) .shop2-gacha{visibility:
 .wardrobe-grid .catalog-slot[aria-hidden]{border:1px solid #bb9765;border-radius:5px;background:#ffefce70;box-shadow:inset 2px 2px #ae82513b,0 1px #fff5da}
 .wardrobe-slot{position:relative;display:block;width:100%;min-height:44px}
 .wardrobe-slot .costume-tile{width:100%;border-radius:5px;isolation:isolate}
+.wardrobe-slot .grade-frame{--frame-pad:clamp(5px,9cqi,6px);clip-path:inset(calc(var(--gap) / -2))}
 /* 테두리는 등급만 표시한다. 미리보기와 저장한 착장은 아이콘 뒤의 빛으로 구분한다. */
 .wardrobe-slot:is([data-equipped],[aria-pressed="true"]) .costume-tile::before{
   content:'';position:absolute;inset:8%;border-radius:4px;
@@ -3796,7 +3803,7 @@ const EDITION='dev';
 const PUBLIC=EDITION==='public';
 // 공개판은 개업이 1.0이고 올릴 때마다 1.1, 1.2…로 오른다. 개발판은 공개판을 올릴 때마다 1.0으로 돌아가
 // 그 공개판과 같은 게임에서 다시 시작하고, 다음 공개판에는 개발판 1.0부터 마지막 버전까지의 내용이 들어간다.
-const PUBLIC_VERSION='1.5',DEV_VERSION='3.2';
+const PUBLIC_VERSION='1.5',DEV_VERSION='3.3';
 // 개업 이후의 저장만 공개판에서 이어 한다. 올리면 공개판 진행 기록이 한 번 모두 새로 시작된다.
 const SAVE_SEASON=1;
 const RES=['gold','food','wood','herb','ore'];
@@ -4320,6 +4327,116 @@ const COSTUMES=[
       back:'img/shop/costumes/012-wide-denim/back.webp?h=ef0a34bd','back-left':'img/shop/costumes/012-wide-denim/back-left.webp?h=95366bd1',
       left:'img/shop/costumes/012-wide-denim/left.webp?h=0bcc3245','front-left':'img/shop/costumes/012-wide-denim/front-left.webp?h=45868b16',
       walk:'img/shop/costumes/012-wide-denim/walk.webp?h=321e5089',sweep:'img/shop/costumes/012-wide-denim/sweep-start.webp?h=30b0be69'
+    }},
+  {id:'costume-013',number:13,slot:'bottom',name:'버건디 커브드 팬츠',grade:'일반',art:'pants',
+    icon:'img/shop/costumes/013-burgundy-curved/icon.webp?h=71ba10f9',
+    overlay:{
+      front:'img/shop/costumes/013-burgundy-curved/front.webp?h=6aa95dd3','front-right':'img/shop/costumes/013-burgundy-curved/front-right.webp?h=e622c2d8',
+      right:'img/shop/costumes/013-burgundy-curved/right.webp?h=efc392d8','back-right':'img/shop/costumes/013-burgundy-curved/back-right.webp?h=1d8661ff',
+      back:'img/shop/costumes/013-burgundy-curved/back.webp?h=57e9c888','back-left':'img/shop/costumes/013-burgundy-curved/back-left.webp?h=8b8ae85a',
+      left:'img/shop/costumes/013-burgundy-curved/left.webp?h=ec4d9f7b','front-left':'img/shop/costumes/013-burgundy-curved/front-left.webp?h=be7b4107',
+      walk:'img/shop/costumes/013-burgundy-curved/walk.webp?h=a269f0e1',sweep:'img/shop/costumes/013-burgundy-curved/sweep-start.webp?h=c9db6f71'
+    }},
+  {id:'costume-014',number:14,slot:'bottom',name:'연청 워싱 팬츠',grade:'일반',art:'pants',
+    icon:'img/shop/costumes/014-washed-denim/icon.webp?h=2d98b96f',
+    overlay:{
+      front:'img/shop/costumes/014-washed-denim/front.webp?h=cdf3a037','front-right':'img/shop/costumes/014-washed-denim/front-right.webp?h=f1d9f628',
+      right:'img/shop/costumes/014-washed-denim/right.webp?h=529352b8','back-right':'img/shop/costumes/014-washed-denim/back-right.webp?h=96ba462c',
+      back:'img/shop/costumes/014-washed-denim/back.webp?h=826949ff','back-left':'img/shop/costumes/014-washed-denim/back-left.webp?h=07f56643',
+      left:'img/shop/costumes/014-washed-denim/left.webp?h=3cbe4669','front-left':'img/shop/costumes/014-washed-denim/front-left.webp?h=42d538ad',
+      walk:'img/shop/costumes/014-washed-denim/walk.webp?h=d8558342',sweep:'img/shop/costumes/014-washed-denim/sweep-start.webp?h=6d6d1413'
+    }},
+  {id:'costume-015',number:15,slot:'bottom',name:'아이스 삼선 데님',grade:'일반',art:'pants',
+    icon:'img/shop/costumes/015-ice-stripe/icon.webp?h=8e4407db',
+    overlay:{
+      front:'img/shop/costumes/015-ice-stripe/front.webp?h=5dd74fb9','front-right':'img/shop/costumes/015-ice-stripe/front-right.webp?h=73429ba7',
+      right:'img/shop/costumes/015-ice-stripe/right.webp?h=be555990','back-right':'img/shop/costumes/015-ice-stripe/back-right.webp?h=57116275',
+      back:'img/shop/costumes/015-ice-stripe/back.webp?h=67b421e7','back-left':'img/shop/costumes/015-ice-stripe/back-left.webp?h=e2dafda4',
+      left:'img/shop/costumes/015-ice-stripe/left.webp?h=a1786c40','front-left':'img/shop/costumes/015-ice-stripe/front-left.webp?h=d28d4e91',
+      walk:'img/shop/costumes/015-ice-stripe/walk.webp?h=e04aa8d9',sweep:'img/shop/costumes/015-ice-stripe/sweep-start.webp?h=7a9b4885'
+    }},
+  {id:'costume-016',number:16,slot:'bottom',name:'블랙 카고 데님',grade:'일반',art:'pants',
+    icon:'img/shop/costumes/016-black-cargo/icon.webp?h=08b1a526',
+    overlay:{
+      front:'img/shop/costumes/016-black-cargo/front.webp?h=2d7c4b9c','front-right':'img/shop/costumes/016-black-cargo/front-right.webp?h=09cb36fc',
+      right:'img/shop/costumes/016-black-cargo/right.webp?h=6a413c1f','back-right':'img/shop/costumes/016-black-cargo/back-right.webp?h=a40aa81a',
+      back:'img/shop/costumes/016-black-cargo/back.webp?h=1ecf1e37','back-left':'img/shop/costumes/016-black-cargo/back-left.webp?h=7ef9f59e',
+      left:'img/shop/costumes/016-black-cargo/left.webp?h=32a1201e','front-left':'img/shop/costumes/016-black-cargo/front-left.webp?h=5750d55c',
+      walk:'img/shop/costumes/016-black-cargo/walk.webp?h=e05ae212',sweep:'img/shop/costumes/016-black-cargo/sweep-start.webp?h=709515c4'
+    }},
+  {id:'costume-017',number:17,slot:'bottom',name:'카멜 워크 팬츠',grade:'일반',art:'pants',
+    icon:'img/shop/costumes/017-camel-work/icon.webp?h=27079adb',
+    overlay:{
+      front:'img/shop/costumes/017-camel-work/front.webp?h=e40930e0','front-right':'img/shop/costumes/017-camel-work/front-right.webp?h=69b9d9e4',
+      right:'img/shop/costumes/017-camel-work/right.webp?h=29eaf95a','back-right':'img/shop/costumes/017-camel-work/back-right.webp?h=f935ccec',
+      back:'img/shop/costumes/017-camel-work/back.webp?h=0a4cb767','back-left':'img/shop/costumes/017-camel-work/back-left.webp?h=3ad2c763',
+      left:'img/shop/costumes/017-camel-work/left.webp?h=4bcb71f7','front-left':'img/shop/costumes/017-camel-work/front-left.webp?h=c0d6a092',
+      walk:'img/shop/costumes/017-camel-work/walk.webp?h=6f12fede',sweep:'img/shop/costumes/017-camel-work/sweep-start.webp?h=0e6b6ff7'
+    }},
+  {id:'costume-018',number:18,slot:'bottom',name:'버튼 롤업 데님',grade:'일반',art:'pants',
+    icon:'img/shop/costumes/018-button-rollup/icon.webp?h=4b3aa9cc',
+    overlay:{
+      front:'img/shop/costumes/018-button-rollup/front.webp?h=6d5ab7d8','front-right':'img/shop/costumes/018-button-rollup/front-right.webp?h=550760cf',
+      right:'img/shop/costumes/018-button-rollup/right.webp?h=6f61f165','back-right':'img/shop/costumes/018-button-rollup/back-right.webp?h=412453b6',
+      back:'img/shop/costumes/018-button-rollup/back.webp?h=861a1338','back-left':'img/shop/costumes/018-button-rollup/back-left.webp?h=d3ace60c',
+      left:'img/shop/costumes/018-button-rollup/left.webp?h=baaf7c6e','front-left':'img/shop/costumes/018-button-rollup/front-left.webp?h=09b7eb14',
+      walk:'img/shop/costumes/018-button-rollup/walk.webp?h=63b6dc26',sweep:'img/shop/costumes/018-button-rollup/sweep-start.webp?h=a237f35e'
+    }},
+  {id:'costume-019',number:19,slot:'back',name:'블랙 트레킹 백팩',grade:'일반',art:'backpack',
+    icon:'img/shop/costumes/019-black-trek/icon.webp?h=f8888f6b',
+    overlay:{
+      front:'img/shop/costumes/019-black-trek/front.webp?h=5c93db67','front-right':'img/shop/costumes/019-black-trek/front-right.webp?h=7b90682f',
+      right:'img/shop/costumes/019-black-trek/right.webp?h=a0e8da06','back-right':'img/shop/costumes/019-black-trek/back-right.webp?h=22978a3a',
+      back:'img/shop/costumes/019-black-trek/back.webp?h=a9da5ba9','back-left':'img/shop/costumes/019-black-trek/back-left.webp?h=c404b6a7',
+      left:'img/shop/costumes/019-black-trek/left.webp?h=4f14281c','front-left':'img/shop/costumes/019-black-trek/front-left.webp?h=284dff4f',
+      walk:'img/shop/costumes/019-black-trek/walk.webp?h=0874820b',sweep:'img/shop/costumes/019-black-trek/sweep-start.webp?h=a2bd6d29'
+    }},
+  {id:'costume-020',number:20,slot:'back',name:'블랙 스트링 백팩',grade:'희귀',art:'backpack',
+    bonus:{hp:1,atk:1},
+    icon:'img/shop/costumes/020-black-string/icon.webp?h=f4bffc2b',
+    overlay:{
+      front:'img/shop/costumes/020-black-string/front.webp?h=4b299342','front-right':'img/shop/costumes/020-black-string/front-right.webp?h=1443d67c',
+      right:'img/shop/costumes/020-black-string/right.webp?h=8b9e511e','back-right':'img/shop/costumes/020-black-string/back-right.webp?h=60e439cb',
+      back:'img/shop/costumes/020-black-string/back.webp?h=b67b0570','back-left':'img/shop/costumes/020-black-string/back-left.webp?h=bca8b19d',
+      left:'img/shop/costumes/020-black-string/left.webp?h=0ff7ed2c','front-left':'img/shop/costumes/020-black-string/front-left.webp?h=df279963',
+      walk:'img/shop/costumes/020-black-string/walk.webp?h=1e937e30',sweep:'img/shop/costumes/020-black-string/sweep-start.webp?h=84b75ad6'
+    }},
+  {id:'costume-021',number:21,slot:'back',name:'블랙 번지 백팩',grade:'일반',art:'backpack',
+    icon:'img/shop/costumes/021-black-bungee/icon.webp?h=591f0d6c',
+    overlay:{
+      front:'img/shop/costumes/021-black-bungee/front.webp?h=8fddd56b','front-right':'img/shop/costumes/021-black-bungee/front-right.webp?h=e4edce6f',
+      right:'img/shop/costumes/021-black-bungee/right.webp?h=79b8c063','back-right':'img/shop/costumes/021-black-bungee/back-right.webp?h=eb6b7ca3',
+      back:'img/shop/costumes/021-black-bungee/back.webp?h=3febec66','back-left':'img/shop/costumes/021-black-bungee/back-left.webp?h=288fc628',
+      left:'img/shop/costumes/021-black-bungee/left.webp?h=303e2b02','front-left':'img/shop/costumes/021-black-bungee/front-left.webp?h=ec18b86b',
+      walk:'img/shop/costumes/021-black-bungee/walk.webp?h=3c263f58',sweep:'img/shop/costumes/021-black-bungee/sweep-start.webp?h=3a20f417'
+    }},
+  {id:'costume-022',number:22,slot:'back',name:'베이지 퍼 백팩',grade:'희귀',art:'backpack',
+    bonus:{hp:2},
+    icon:'img/shop/costumes/022-beige-fur/icon.webp?h=8e0c34e9',
+    overlay:{
+      front:'img/shop/costumes/022-beige-fur/front.webp?h=2a2c3720','front-right':'img/shop/costumes/022-beige-fur/front-right.webp?h=67a44949',
+      right:'img/shop/costumes/022-beige-fur/right.webp?h=8b800acc','back-right':'img/shop/costumes/022-beige-fur/back-right.webp?h=8178c67a',
+      back:'img/shop/costumes/022-beige-fur/back.webp?h=0f9952ed','back-left':'img/shop/costumes/022-beige-fur/back-left.webp?h=2c70c21e',
+      left:'img/shop/costumes/022-beige-fur/left.webp?h=b801f285','front-left':'img/shop/costumes/022-beige-fur/front-left.webp?h=a478a971',
+      walk:'img/shop/costumes/022-beige-fur/walk.webp?h=27126d1a',sweep:'img/shop/costumes/022-beige-fur/sweep-start.webp?h=fb16ae22'
+    }},
+  {id:'costume-023',number:23,slot:'hair',name:'블랙 시스루 숏컷',grade:'일반',art:'hairstyle',
+    icon:'img/shop/costumes/023-black-fringe/icon.webp?h=e87983d8',
+    overlay:{
+      front:'img/shop/costumes/023-black-fringe/front.webp?h=21e35313','front-right':'img/shop/costumes/023-black-fringe/front-right.webp?h=c9eeefc8',
+      right:'img/shop/costumes/023-black-fringe/right.webp?h=0ef4a3a9','back-right':'img/shop/costumes/023-black-fringe/back-right.webp?h=3abd5053',
+      back:'img/shop/costumes/023-black-fringe/back.webp?h=9e7a638b','back-left':'img/shop/costumes/023-black-fringe/back-left.webp?h=e2176f98',
+      left:'img/shop/costumes/023-black-fringe/left.webp?h=618c90b2','front-left':'img/shop/costumes/023-black-fringe/front-left.webp?h=4ec2c9fa',
+      walk:'img/shop/costumes/023-black-fringe/walk.webp?h=8933b88c',sweep:'img/shop/costumes/023-black-fringe/sweep-start.webp?h=ba787692'
+    }},
+  {id:'costume-024',number:24,slot:'hair',name:'블랙 시스루 단발',grade:'일반',art:'hairstyle',
+    icon:'img/shop/costumes/024-black-bob/icon.webp?h=c0fd25ee',
+    overlay:{
+      front:'img/shop/costumes/024-black-bob/front.webp?h=b14b863a','front-right':'img/shop/costumes/024-black-bob/front-right.webp?h=da0fd5a5',
+      right:'img/shop/costumes/024-black-bob/right.webp?h=6bb479eb','back-right':'img/shop/costumes/024-black-bob/back-right.webp?h=8801ff73',
+      back:'img/shop/costumes/024-black-bob/back.webp?h=1ab89b80','back-left':'img/shop/costumes/024-black-bob/back-left.webp?h=2793a4e7',
+      left:'img/shop/costumes/024-black-bob/left.webp?h=4937bc4a','front-left':'img/shop/costumes/024-black-bob/front-left.webp?h=3c48ab77',
+      walk:'img/shop/costumes/024-black-bob/walk.webp?h=0e3ea8c8',sweep:'img/shop/costumes/024-black-bob/sweep-start.webp?h=18ae7377'
     }}
 ];
 const COSTUME_BY_ID=new Map(COSTUMES.map(item=>[item.id,item]));
@@ -4327,10 +4444,17 @@ function keeperPaint(outfit){
   const item=COSTUME_BY_ID.get(outfit.accessory);
   return item?.art==='paint'?item:null;
 }
+// 백팩은 방향별로 옷 위에 드러나는 부분만 그렸다. 나머지 등 장식은 몸 뒤에 둔다.
+function keeperBackLayers(outfit){
+  const item=COSTUME_BY_ID.get(outfit.back);
+  return item?.art==='backpack'?{pack:item}:{behind:item};
+}
 function wornLayers(outfit){
   // 허리 리본은 티셔츠 위, 외투 아래에 보이고 손장식은 옷 위에 놓는다.
   const order=COSTUME_BY_ID.get(outfit.bottom)?.highWaist?['top','bottom','outer']:KEEPER_LAYERS;
-  return ['shoes',...order,'gloves','face','hat','hair','hand','effect'].map(slot=>COSTUME_BY_ID.get(outfit[slot])).filter(Boolean);
+  const item=slot=>COSTUME_BY_ID.get(outfit[slot]);
+  return [...['shoes',...order].map(item),keeperBackLayers(outfit).pack,
+    ...['gloves','hair','face','hat','hand','effect'].map(item)].filter(Boolean);
 }
 const WELCOME_COSTUME=COSTUMES.find(item=>item.welcomeInn);
 const COSTUME_POOLS=COSTUME_GRADES.filter(grade=>COSTUME_DRAW_RULES[grade])
@@ -4443,6 +4567,10 @@ function chamusaeBook(s){
 // 업데이트 뉴스는 최신 기사가 맨 위.
 /* DEV_ONLY_START */
 const DEV_NEWS=[
+  {v:'3.3',id:'dev-p1.5-v3.3',date:'2026.12.15',time:'21:42',sections:[
+    {title:'새 바지와 백팩',notes:['코스튬 뽑기에 바지 6종과 백팩 4종을 추가했어요. 옷장 ‘하의’와 ‘등’에서 입어 보세요.','희귀 등급 블랙 스트링 백팩은 공격력과 체력을 1씩, 베이지 퍼 백팩은 체력을 2 올려 줘요.']},
+    {title:'숏컷과 단발',notes:['옷장 ‘장식’에서 블랙 시스루 숏컷과 블랙 시스루 단발을 바꿔 보세요. 머리를 바꿔도 페인트와 손 장식은 그대로 유지돼요.']},
+    {title:'옷장과 카드 짝 맞추기',notes:['옷장과 코스튬 획득 창에서 등급 테두리를 상자 가장자리에 맞췄어요.','카드 짝을 빠르게 맞추면 첫 카드가 반쯤 접힌 채 남던 문제를 고쳤어요.']}]},
   {v:'3.2',id:'dev-p1.5-v3.2',date:'2026.12.15',time:'16:35',sections:[
     {title:'모험지 배달 전문가 굴이',notes:['여관 6레벨부터 애니모을의 F등급 손님 굴이가 찾아와요. 험한 산길도 척척 찾아가지만 문 앞에서는 꼭 심호흡을 하는 배달 전문가예요.','1성부터 3성까지 진화할 때마다 도감과 온천, 식당에서 달라진 모습을 만나 보세요.']},
     {title:'고양이 맨투맨과 와이드 팬츠',notes:['코스튬 뽑기에 일반 등급 상의 ‘크림 고양이 맨투맨’과 하의 ‘진청 와이드 팬츠’를 추가했어요.','댄스 연습에서 다리를 들거나 점프할 때 바지 밑단이 발목을 따라 자연스럽게 움직여요.']},
@@ -8414,7 +8542,7 @@ const WORLD={"phases":{"dawn":{"bg":"img/sky/dawn/bg.webp?h=bd87ecd8","top":"#10
 // ===== ASSET HASH START =====
 // tools/prep-assets.py 가 만든 값. 손으로 고치지 말고 도구를 다시 돌린다.
 const ASSET_HASH={"img/items/bat-wing.webp":"ee4920fd","img/items/bone.webp":"229e396b","img/items/borders/border-hero.webp":"3420e809","img/items/borders/border-high.webp":"4a7086e0","img/items/borders/border-legend.webp":"a8837052","img/items/borders/border-legendary.webp":"ea04d188","img/items/borders/border-rare.webp":"b83136f1","img/items/borders/border-uncommon.webp":"2fc9b550","img/items/borders/border-unique.webp":"4ed4fb85","img/items/broken-arrow.webp":"c4513f2e","img/items/gravel.webp":"be6cafaa","img/items/leaf.webp":"2dc55012","img/items/leather.webp":"83e3d5c2","img/items/pebble.webp":"bb421cfb","img/items/rope.webp":"d5efab0c","img/items/slime-jelly.webp":"b143caac","img/items/spider-silk.webp":"05276df5","img/items/twig.webp":"90b243ce","img/items/wild-mushroom.webp":"adb7aefd","img/items/wolf-tooth.webp":"ab453918","img/items/worn-glove.webp":"1db7593b","img/guestbook/catalog/anonymous-guest.webp":"5697e2fe","img/guestbook/catalog/bag.webp":"5ce37547","img/guestbook/catalog/chest.webp":"82af622d","img/guestbook/catalog/mushroom-soup.webp":"9d455d96","img/guestbook/catalog/oakleaf-potion.webp":"5baa3213","img/guestbook/catalog/wooden-cookbook.webp":"bd7a9b3b","img/tutorial/bag-items.webp":"c3bcd972","img/tutorial/bathing.webp":"cdc91759","img/tutorial/guest-cards.webp":"0db8839f","img/tutorial/item-sale.webp":"d454b4b7","img/tutorial/merchant-level.webp":"1d96952d","img/tutorial/merchant-loot.webp":"37206ff0","img/tutorial/merchant-shelf.webp":"fdba49d0","img/tutorial/merchant-visit.webp":"119f0df1","img/tutorial/return-gift.webp":"7e9337f1","img/tutorial/spring-hours.webp":"d473d2b6","img/tutorial/walking.webp":"78d61a86","img/restaurant/order-tickets/bone-soup.webp":"a6143b28","img/restaurant/order-tickets/chill.webp":"48a30df4","img/restaurant/order-tickets/coin.webp":"ba502254","img/restaurant/order-tickets/cookbook.webp":"cf108762","img/restaurant/order-tickets/crate.webp":"3e7a6121","img/restaurant/order-tickets/flip.webp":"afcb85ec","img/restaurant/order-tickets/frame.webp":"18f30c34","img/restaurant/order-tickets/fried-bat-wings.webp":"e3facc88","img/restaurant/order-tickets/header.webp":"9d32e7ee","img/restaurant/order-tickets/lock.webp":"1ac7faff","img/restaurant/order-tickets/mushroom-pudding.webp":"8dca65e5","img/restaurant/order-tickets/panel-wood.webp":"67f85474","img/restaurant/order-tickets/restaurant-lv1.webp":"def92d42","img/restaurant/order-tickets/restaurant-lv2-preview.webp":"98a3a91c","img/restaurant/order-tickets/shelf-frame.webp":"815c8ce7","img/restaurant/order-tickets/shelf-plate.webp":"b5f3e466","img/restaurant/order-tickets/shelf-wood.webp":"819897cb","img/restaurant/order-tickets/slime-pudding.webp":"bc7a50eb","img/restaurant/order-tickets/stir.webp":"98c30fe7","img/restaurant/order-tickets/upgrade.webp":"297a80b2","audio/inn-theme-2.mp3":"de4b79db","audio/inn-theme-3.mp3":"cd58d405","audio/inn-theme-4.mp3":"67d60e5f","audio/inn-theme-5.mp3":"94db9525","audio/inn-theme.mp3":"4001084b"};
-const BUILD='f18efc12fd0d';
+const BUILD='24f8577f1dc0';
 // ===== ASSET HASH END =====
 // Every picture and font address carries a fingerprint of the file, so a changed file is fetched
 // at once and an unchanged one stays cached. Addresses written in this file are stamped by the tool;
@@ -11112,8 +11240,10 @@ function showKeeperLook(host,pose,outfit){
   if(image.dataset.look===key)return;
   image.dataset.look=key;
   const path=keeperPaint(outfit)?.standing[pose]||KEEPER_STANDING[pose].src;
-  const behind=['background','floor','back'].map(slot=>COSTUME_BY_ID.get(outfit[slot])?.overlay?.[pose]).filter(Boolean);
+  const behind=[COSTUME_BY_ID.get(outfit.background),COSTUME_BY_ID.get(outfit.floor),keeperBackLayers(outfit).behind]
+    .map(item=>item?.overlay?.[pose]).filter(Boolean);
   const overlays=[...wornLayers(outfit),COSTUME_BY_ID.get(outfit.prop)].map(item=>item?.overlay?.[pose]).filter(Boolean);
+  host.classList.toggle('with-hair',Boolean(outfit.hair));
   host.classList.toggle('with-top',TOP_LAYERS.some(slot=>outfit[slot]));
   host.classList.toggle('with-hand',Boolean(outfit.hand));
   if(!overlays.length&&!behind.length){image.src=path;return;}
@@ -12706,7 +12836,7 @@ function sweepStage(host,pick){
   const art=name=>asset('img/minigames/sweep/'+name+'.webp');
   const [w0,h0]=size();
   const outfit=wardrobeOpen(state)?state.costume.equipped:{};
-  const back=COSTUME_BY_ID.get(outfit.back),paint=keeperPaint(outfit);
+  const back=keeperBackLayers(outfit).behind,paint=keeperPaint(outfit);
   const layers=wornLayers(outfit);
   if(back)layers.unshift(back);
   const sheets={walk:'walk',sweep:'sweep'};
@@ -13172,7 +13302,8 @@ function cardsStage(host,deck,cols,rows,cb){
     mark(i,kind){
       const c=cells[i];if(gone||!c)return;
       c.mark=kind;labelCard(c,i);paint(c);
-      if(kind==='done'&&!calm)scene.tweens.add({targets:c.box,scale:1.07,duration:110,yoyo:true,ease:'Sine.easeOut'});
+      // 뒤집는 도중의 카드 폭이 정답 효과가 끝날 때 복원되지 않도록 테두리만 키운다.
+      if(kind==='done'&&!calm)scene.tweens.add({targets:c.ring,scale:1.07,duration:110,yoyo:true,ease:'Sine.easeOut'});
     },
     resize(){
       if(gone)return;
@@ -13281,6 +13412,7 @@ function playCards(run){
 // 한 판에서 쓸 조교와 여관 주인의 다섯 자세만 만든다. 128×128 원화 격자 그대로 합성한다.
 async function danceFigures(outfit,animated=true){
   const coach=[5,2,0],player=['top','bottom','accessory'].map(slot=>COSTUME_BY_ID.get(outfit[slot])?.number||0);
+  player.push(keeperBackLayers(outfit).pack?.number||0,COSTUME_BY_ID.get(outfit.hair)?.number||0);
   const sources={};
   function canvas(w){
     const c=document.createElement('canvas');c.width=c.height=w;return c;
@@ -13366,7 +13498,7 @@ async function danceFigures(outfit,animated=true){
   }
   // 자주 쓰는 몸통과 머리는 한 번만 분리한다. 기본 자세와 옷 무늬는 원화를 그대로 쓴다.
   function parts(look,teacher){
-    const [top,bottom,paint]=look;
+    const [top,bottom,paint,pack,hair]=look;
     const body=sources[paint],layers=(bottom===3?[bottom,top]:[top,bottom]).filter(Boolean);
     const result={pants:COSTUMES.find(item=>item.number===bottom)?.art==='pants'};
     function part(name,pixel){
@@ -13380,13 +13512,20 @@ async function danceFigures(outfit,animated=true){
       result[name]=c;
     }
     part('rest',(x,y,j)=>{
+      if(pack&&sources[pack][j])return sources[pack][j];
       for(const id of layers)if(sources[id][j])return sources[id][j];
       return body[j];
     });
     part('head',(x,y,j)=>y<80&&body[j]);
-    if(teacher){band(ctx(result.rest));result.band=canvas(128);band(ctx(result.band));}
+    if(teacher||hair){
+      if(teacher){result.headwear=canvas(128);band(ctx(result.headwear));}
+      else part('headwear',(x,y,j)=>sources[hair][j]);
+      ctx(result.rest).drawImage(result.headwear,0,0);
+    }
     part('body',(x,y,j)=>{
       if(y<80)return 0;
+      // 어깨끈은 몸통 기울기를 따르고 춤추는 팔에 가려진다.
+      if(pack&&sources[pack][j])return sources[pack][j];
       const side=x<64?-1:1;
       if(top&&bodyPart(x,y,side,top)&&sources[top][j])return sources[top][j];
       if(y>(result.pants&&top?97:105)||!bodyPart(x,y,side,0))return 0;
@@ -13467,10 +13606,10 @@ async function danceFigures(outfit,animated=true){
       const lift=[0,2,1,3,1][p]*t;
       place(art.bottom,j.waistX,j.waistY-lift,64,104,[0,.24,-.2,0,0][p]*t);
     }
-    // 둥근 머리 윤곽을 유지한 채 목을 중심으로 움직인다. 머리띠는 고개 각도를 따른다.
+    // 둥근 머리 윤곽을 유지한 채 목을 중심으로 움직인다. 머리카락과 머리띠는 고개 각도를 따른다.
     const cx=j.neck[0]+32*Math.sin(j.head),cy=j.neck[1]-32*Math.cos(j.head);
     place(art.head,cx,cy,64,48);
-    if(art.band)place(art.band,cx,cy,64,48,j.head);
+    if(art.headwear)place(art.headwear,cx,cy,64,48,j.head);
     // 양팔은 항상 몸과 얼굴 앞에 둔다.
     pixels.fill(0);
     j.arms.forEach((points,i)=>{
