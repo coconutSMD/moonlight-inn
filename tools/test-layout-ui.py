@@ -662,7 +662,7 @@ def check_guest_skill(browser, url, captures=None):
     page = ctx.new_page()
     page.goto(url + "dev/version.json")
     page.evaluate("""() => {
-        const ids=['dodoring','bami','haeba','puru','dor','solpangu','mogu'];
+        const ids=['dodoring','bami','haeba','puru','dor','solpangu','soongi','mogu'];
         localStorage.setItem('moonlight-inn-v1:dev:confirmed-release','999.0/999.0');
         localStorage.setItem('dev:moonlight-inn-v1',JSON.stringify({
             v:1,season:1,innkeeper:'솔잎',inn:6,welcomeLevels:[2,3,5],boardBuilt:true,hotSpringLevel:2,
@@ -710,6 +710,10 @@ def check_guest_skill(browser, url, captures=None):
                 page.screenshot(path=captures / f"{icon}-skill-{width}.png")
 
     check_skill("빵 먹자!", "bread", "같은 팀 1명에게 자신이 만든 빵을 건네주어 체력을 (10) 회복시켜 준다.", "(10)")
+    page.locator('.book-flip[data-step="-1"]').tap()
+    expect(page.locator(".book-name h2")).to_have_text("숭이")
+    check_skill("단검 휘두르기", "wooden-sword",
+                "작은 목검으로 있는 힘껏 내리쳐 (15)의 피해를 입힌다. 치명타가 발생할 수 있다.", "(15)")
     page.locator('.book-flip[data-step="-1"]').tap()
     expect(page.locator(".book-name h2")).to_have_text("솔팡우")
     check_skill("단단해지는 갑옷", "pine-armor",

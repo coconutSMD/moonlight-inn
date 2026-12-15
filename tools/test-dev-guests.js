@@ -1586,6 +1586,8 @@ for(const [visits,hearts] of [[30,2],[50,3],[70,4]]){
   assert.deepEqual([soongi.name,soongi.village,soongi.occupation,soongi.adventureRank],['숭이','애니모을','초보 모험가','E']);
   assert.deepEqual(soongi.likes,['service:restaurant','guest:bosong','dish:fried-bat-wings']);
   assert.deepEqual(soongi.dislikes,['guest:chamusae','dish:bone-soup']);
+  assert.deepEqual([soongi.skill.name,soongi.skill.damage,soongi.skill.canCrit],['단검 휘두르기',15,true]);
+  assert.deepEqual({...soongi.skill,damage:20,canCrit:false}.description().join(''),'작은 목검으로 있는 힘껏 내리쳐 20의 피해를 입힌다.');
   assert.equal(soongi.lodging.weight,1);
   assert.equal(soongi.guide.intro,'다른 모험가들에게 보호를 받는 모험가이다.\n너무 순하고 착해서 가끔 속이는 모험가들도 있다.');
   assert.equal(chamusae.guide.intro,'모험가들의 긴급 편지를 전달해 주는 의뢰를 주로 맡는다.\n자신이 언젠가는 용이 될 것이라고 믿는다.');
@@ -1599,12 +1601,16 @@ for(const [visits,hearts] of [[30,2],[50,3],[70,4]]){
   for(const guest of game.GUESTS.filter(g=>g.village!==soongi.village))prepareReturn(inn,guest,8*hour);
   inn.dodoringLetter='read';inn.guestWorld.merchantGuide='read';
   const itemsBefore=JSON.stringify(inn.guestWorld.items);
+  assert.ok(!inn.guestJournals.soongi.known.includes('skill'));
   firstRoom(soongi);
   assert.ok(inn.discovered.includes(soongi.id));
+  assert.deepEqual(inn.guestJournals.soongi.known,['skill']);
   assert.equal(inn.recipeGiftFrom,'');
   assert.equal(JSON.stringify(inn.guestWorld.items),itemsBefore);
+  inn.guestJournals.soongi.known=[]; // 스킬이 없던 시점의 저장 기록
   inn=game.load(JSON.stringify(inn));
   assert.ok(inn.discovered.includes(soongi.id)&&inn.guestJournals.soongi);
+  assert.deepEqual(inn.guestJournals.soongi.known,['skill']);
 }
 
 // v1.21에서 일반 책으로 푸딩을 배운 뒤 차무새를 만났거나 아직 만나지 않은 기록.

@@ -13,9 +13,9 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
 <!-- The first screen uses these three fonts; start them with the page instead of after the styles. -->
-<link rel="preload" href="fonts/Paperlogy-4Regular.woff2?h=6ffd9024" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="fonts/Paperlogy-5Medium.woff2?h=ad587427" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="fonts/heading.woff2?h=2727002a" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/Paperlogy-4Regular.woff2?h=23add95f" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/Paperlogy-5Medium.woff2?h=6fbcdf98" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/heading.woff2?h=0d8587d8" as="font" type="font/woff2" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Jua&display=swap" rel="stylesheet">
@@ -116,12 +116,12 @@ textarea{
 #world .grass.gust{animation:gust 2.4s steps(24,jump-none) 1}
 @keyframes gust{from{background-position-y:0}to{background-position-y:var(--gend)}}
 /* Gmarket Sans Medium · short labels and figures */
-@font-face{font-family:InnDisplay;src:url(fonts/GmarketSansTTFMedium.woff2?h=4096935a) format('woff2');font-weight:500;font-display:swap}
-@font-face{font-family:SignHeading;src:url(fonts/heading.woff2?h=2727002a) format('woff2');font-display:swap}
-@font-face{font-family:SignCountdown;src:url(fonts/countdown.woff2?h=5716bc85) format('woff2');font-display:swap}
-@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-3Light.woff2?h=b091a1f3) format('woff2');font-weight:300;font-display:swap}
-@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-4Regular.woff2?h=6ffd9024) format('woff2');font-weight:400;font-display:swap}
-@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-5Medium.woff2?h=ad587427) format('woff2');font-weight:500;font-display:swap}
+@font-face{font-family:InnDisplay;src:url(fonts/GmarketSansTTFMedium.woff2?h=5dc8d0ea) format('woff2');font-weight:500;font-display:swap}
+@font-face{font-family:SignHeading;src:url(fonts/heading.woff2?h=0d8587d8) format('woff2');font-display:swap}
+@font-face{font-family:SignCountdown;src:url(fonts/countdown.woff2?h=c95a93f3) format('woff2');font-display:swap}
+@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-3Light.woff2?h=6b24c150) format('woff2');font-weight:300;font-display:swap}
+@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-4Regular.woff2?h=23add95f) format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-5Medium.woff2?h=6fbcdf98) format('woff2');font-weight:500;font-display:swap}
 .build-sign{
   position:absolute;left:618px;top:607px;transform:translate(-50%,-100%);width:9.5em;aspect-ratio:264/167;
   background:url(img/build-sign.webp?h=6266943f) center/contain no-repeat;image-rendering:pixelated;pointer-events:none;
@@ -3719,6 +3719,22 @@ body.in-guest-debut .board-site::before,body.in-guest-debut .board-site::after{a
   <symbol id="book-icon-paw" viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M12 11.6c-3 0-5.8 3.1-5.8 5.8 0 1.8 1.3 2.9 3 2.9 1.1 0 1.8-.6 2.8-.6s1.7.6 2.8.6c1.7 0 3-1.1 3-2.9 0-2.7-2.8-5.8-5.8-5.8z"/><ellipse cx="4.9" cy="10.7" rx="1.9" ry="2.5" transform="rotate(-24 4.9 10.7)"/><ellipse cx="9.1" cy="6.3" rx="2" ry="2.7" transform="rotate(-8 9.1 6.3)"/><ellipse cx="14.9" cy="6.3" rx="2" ry="2.7" transform="rotate(8 14.9 6.3)"/><ellipse cx="19.1" cy="10.7" rx="1.9" ry="2.5" transform="rotate(24 19.1 10.7)"/></symbol>
   <symbol id="book-icon-left" viewBox="0 0 24 24"><path d="m14.7 5-7 7 7 7"/></symbol>
   <symbol id="book-icon-right" viewBox="0 0 24 24"><path d="m9.3 5 7 7-7 7"/></symbol>
+  <symbol id="book-icon-wooden-sword" viewBox="0 0 24 24" stroke="none" shape-rendering="crispEdges">
+    <path fill="#dc8331" d="M22 10v5h-1v2h-2v2h-3v1h-3v-1h2v-1h2v-1h1v-1h1v-2h1v-2h1v-2z"/>
+    <path fill="#ffcc53" d="M21 11v4h-1v2h-2v1h-2v1h-4v-1h2v-1h2v-1h2v-2h1v-2h1v-1z"/>
+    <path fill="#532c1b" d="M6 12 16 2h6v6L12 18z"/>
+    <path fill="#c67636" d="M7 13 17 3h4v4L11 17z"/>
+    <path fill="#efac58" d="M7 13 17 3h4L9 15z"/>
+    <path fill="#ffe69a" d="M7 13 17 3h2L8 14z"/>
+    <path fill="#a45128" d="M11 15 21 5v2L12 16z"/>
+    <path fill="#ffcf72" d="M10 14 17 7h1l-7 7zM18 5l2-2h1v1l-2 2z"/>
+    <path fill="#4c2a1d" d="M1 19h2l4-4 2 2-4 4v2H1zM3 11h4l6 6v4h-3v-2l-5-5H3z"/>
+    <path fill="#a45930" d="m3 19 4-4 2 2-4 4z"/>
+    <path fill="#f0a344" d="M2 20h2v2H2zM4 12h2l6 6v2h-1v-2l-5-5H4z"/>
+    <path fill="#ffdc83" d="M4 12h2v1H4zM7 14h1v1H7zM8 15h1v1H8zM2 20h1v1H2z"/>
+    <path fill="#f09a28" d="M6 2h1v2h1v1h2v1H8v1H7v2H6V7H5V6H3V5h2V4h1zM1 8h2v2H1zM11 2h1v1h-1z"/>
+    <path fill="#fff9ce" d="M6 4h1v3H6zM5 5h3v1H5z"/>
+  </symbol>
   <symbol id="book-icon-pine-armor" viewBox="0 0 24 24" stroke="none" shape-rendering="crispEdges">
     <path fill="#4b291d" d="M1 7h1V5h2V4h3V3h2v1h1v1h4V4h1V3h2v1h3v1h2v2h1v5h-4v3h-1v3h1v3h-3v1H8v-1H5v-3h1v-3H5v-3H1z"/>
     <path fill="#883e21" d="M6 9h12v5h-1v4h1v2h-3v1H9v-1H6v-2h1v-4H6z"/>
@@ -3921,6 +3937,8 @@ const GUESTS=[
   firstVisitWhen:s=>s.inn>=ANNEX_LEVEL,joinsQueueOnUnlock:true,
   lodging:{level:5,weight:1,tier:0,food:0}},
  {id:'soongi',name:'숭이',village:'애니모을',occupation:'초보 모험가',adventureRank:'E',
+  skill:{name:'단검 휘두르기',icon:'wooden-sword',damage:15,canCrit:true,
+    description(){return ['작은 목검으로 있는 힘껏 내리쳐 ',this.damage,'의 피해를 입힌다.',this.canCrit?' 치명타가 발생할 수 있다.':''];}},
   giftLine:'이거 별거 아닌데 선물이에요!',
   likes:['service:restaurant','guest:bosong','dish:fried-bat-wings'],dislikes:['guest:chamusae','dish:bone-soup'],
   stayActivities:[...STAY_ACTIVITIES,'목검을 두 손으로 닦는 중','선배의 장난을 철석같이 믿는 중','받은 돌멩이를 보물인 줄 아는 중','창밖의 모험가들을 말없이 보는 중','첫 모험 수첩에 별을 그리는 중'],
@@ -8344,7 +8362,7 @@ const WORLD={"phases":{"dawn":{"bg":"img/sky/dawn/bg.webp?h=bd87ecd8","top":"#10
 // ===== ASSET HASH START =====
 // tools/prep-assets.py 가 만든 값. 손으로 고치지 말고 도구를 다시 돌린다.
 const ASSET_HASH={"img/items/bat-wing.webp":"ee4920fd","img/items/bone.webp":"229e396b","img/items/borders/border-hero.webp":"3420e809","img/items/borders/border-high.webp":"4a7086e0","img/items/borders/border-legend.webp":"a8837052","img/items/borders/border-legendary.webp":"ea04d188","img/items/borders/border-rare.webp":"b83136f1","img/items/borders/border-uncommon.webp":"2fc9b550","img/items/borders/border-unique.webp":"4ed4fb85","img/items/broken-arrow.webp":"c4513f2e","img/items/gravel.webp":"be6cafaa","img/items/leaf.webp":"2dc55012","img/items/leather.webp":"83e3d5c2","img/items/pebble.webp":"bb421cfb","img/items/rope.webp":"d5efab0c","img/items/slime-jelly.webp":"b143caac","img/items/spider-silk.webp":"05276df5","img/items/twig.webp":"90b243ce","img/items/wild-mushroom.webp":"adb7aefd","img/items/wolf-tooth.webp":"ab453918","img/items/worn-glove.webp":"1db7593b","img/guestbook/catalog/anonymous-guest.webp":"5697e2fe","img/guestbook/catalog/bag.webp":"5ce37547","img/guestbook/catalog/chest.webp":"82af622d","img/guestbook/catalog/mushroom-soup.webp":"9d455d96","img/guestbook/catalog/oakleaf-potion.webp":"5baa3213","img/guestbook/catalog/wooden-cookbook.webp":"bd7a9b3b","img/tutorial/bag-items.webp":"c3bcd972","img/tutorial/bathing.webp":"cdc91759","img/tutorial/guest-cards.webp":"0db8839f","img/tutorial/item-sale.webp":"d454b4b7","img/tutorial/merchant-level.webp":"1d96952d","img/tutorial/merchant-loot.webp":"37206ff0","img/tutorial/merchant-shelf.webp":"fdba49d0","img/tutorial/merchant-visit.webp":"119f0df1","img/tutorial/return-gift.webp":"7e9337f1","img/tutorial/spring-hours.webp":"d473d2b6","img/tutorial/walking.webp":"78d61a86","img/restaurant/order-tickets/bone-soup.webp":"a6143b28","img/restaurant/order-tickets/chill.webp":"48a30df4","img/restaurant/order-tickets/coin.webp":"ba502254","img/restaurant/order-tickets/cookbook.webp":"cf108762","img/restaurant/order-tickets/crate.webp":"3e7a6121","img/restaurant/order-tickets/flip.webp":"afcb85ec","img/restaurant/order-tickets/frame.webp":"18f30c34","img/restaurant/order-tickets/fried-bat-wings.webp":"e3facc88","img/restaurant/order-tickets/header.webp":"9d32e7ee","img/restaurant/order-tickets/lock.webp":"1ac7faff","img/restaurant/order-tickets/mushroom-pudding.webp":"8dca65e5","img/restaurant/order-tickets/panel-wood.webp":"67f85474","img/restaurant/order-tickets/restaurant-lv1.webp":"def92d42","img/restaurant/order-tickets/restaurant-lv2-preview.webp":"98a3a91c","img/restaurant/order-tickets/shelf-frame.webp":"815c8ce7","img/restaurant/order-tickets/shelf-plate.webp":"b5f3e466","img/restaurant/order-tickets/shelf-wood.webp":"819897cb","img/restaurant/order-tickets/slime-pudding.webp":"bc7a50eb","img/restaurant/order-tickets/stir.webp":"98c30fe7","img/restaurant/order-tickets/upgrade.webp":"297a80b2","audio/inn-theme-2.mp3":"de4b79db","audio/inn-theme-3.mp3":"cd58d405","audio/inn-theme-4.mp3":"67d60e5f","audio/inn-theme-5.mp3":"94db9525","audio/inn-theme.mp3":"4001084b"};
-const BUILD='f9a251278e0e';
+const BUILD='9981bf0efb89';
 // ===== ASSET HASH END =====
 // Every picture and font address carries a fingerprint of the file, so a changed file is fetched
 // at once and an unchanged one stays cached. Addresses written in this file are stamped by the tool;
