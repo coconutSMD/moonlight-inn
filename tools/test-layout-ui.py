@@ -2485,6 +2485,7 @@ def check_adventure_frame(browser, url):
             localStorage.setItem('moonlight-inn-v1:dev:confirmed-release','999.0/999.0');
             localStorage.setItem('dev:moonlight-inn-v1',JSON.stringify({
                 v:1,season:1,inn:3,welcomeLevels:[2,3],innkeeper:'솔잎',boardBuilt:true,gold:500,heroes:{},parties:[],guests:[],
+                costume:{owned:['costume-004','costume-012'],equipped:{accessory:'costume-004',bottom:'costume-012'}},
                 openingCue:'',dodoringLetter:'read',discovered:ids,nextGuest:1e12,lastSeen:Date.now(),
                 guestWorld:{guestbookGuide:'read',itemGuide:'read',introduced:ids}
             }));
@@ -2576,6 +2577,23 @@ def check_adventure_frame(browser, url):
             # The fixed roll deals pose 3, then pose 2. First check the matching pose, then a mistake.
             keys.nth(2).tap()
             expect(page.locator(".player canvas")).to_have_attribute("data-pose", "3")
+            # Pose 3 lowers the waist to row 109. Wait for the last frame before checking both cuffs.
+            page.wait_for_function("""() => document.querySelector('.player canvas').getContext('2d')
+                .getImageData(64,109,1,1).data[3] > 0""")
+            exposed = page.locator(".player canvas").evaluate("""canvas => {
+                const ctx = canvas.getContext('2d');
+                return [55,72].map(x => {
+                    const pixels = ctx.getImageData(x-4,110,9,10).data;
+                    let hem = -1, sole = -1;
+                    for (let i=0; i<pixels.length; i+=4) {
+                        if (!pixels[i+3]) continue;
+                        sole = Math.floor(i/36);
+                        if (pixels[i+2] > pixels[i]+10) hem = sole; // blue fabric above peach feet
+                    }
+                    return sole-hem;
+                });
+            }""")
+            assert exposed == [3,3], exposed
             keys.first.tap()
             expect(page.locator(".adv-lives .on")).to_have_count(2)
             expect(page.locator(".dance-keys button:disabled")).to_have_count(4)
