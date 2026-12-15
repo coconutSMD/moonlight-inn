@@ -623,7 +623,7 @@ def check_guest_card_order(browser, url):
 
 
 def check_item_book(browser, url):
-    """Only discovered materials turn up in the book, including spent and already read entries."""
+    """Browse discovered materials and learned dishes, including spent and already read entries."""
     ctx = browser.new_context(viewport={"width": 1000, "height": 750}, locale="ko-KR",
                               has_touch=True, is_mobile=True, reduced_motion="reduce", service_workers="block")
     ctx.route("https://**/*", lambda route: route.abort())
@@ -638,7 +638,7 @@ def check_item_book(browser, url):
             nextGuest:1e12,lastSeen:Date.now(),discovered:ids,
             guestWorld:{introduced:ids,guestbookGuide:'read',itemGuide:'read',merchantGuide:'read',
                 recipes:['slime-pudding','bone-soup'],items:{twig:9,'twig:희귀':2},
-                discoveredItems:['twig:희귀','slime-jelly','twig'],readCatalog:{items:['twig']}}
+                discoveredItems:['twig:희귀','slime-jelly','twig'],readCatalog:{items:['twig'],recipes:['slime-pudding']}}
         }));
     }""")
     page.goto(url + "dev/")
@@ -696,6 +696,42 @@ def check_item_book(browser, url):
     expect(page.locator(".book-count")).to_have_text("1 / 2")
     expect(left_page.locator('.item-grade')).to_have_text('[일반]')
     expect(left_page.locator('.book-name h2')).to_have_text('나뭇가지')
+
+    # The two learned dishes keep their own numbers even when the middle recipes are missing.
+    page.get_by_role("button", name="아이템 목록으로 돌아가기").tap()
+    page.get_by_role("button", name="도감 선택으로 돌아가기").tap()
+    recipes = page.locator('[data-act=guide-open][data-id=recipes]')
+    expect(recipes).to_have_accessible_description("새 소식")
+    recipes.tap()
+    dishes = page.locator('.catalog-slot [data-group=recipes]')
+    expect(dishes).to_have_count(2)
+    expect(dishes.first).not_to_have_attribute("data-unread", "")
+    expect(dishes.last).to_have_accessible_description("새 소식")
+    dishes.first.tap()
+    expect(spread).to_have_accessible_name('슬라임 푸딩 상세 도감')
+    expect(left_page.locator('.book-village')).to_have_text('간식')
+    expect(left_page.locator('.item-grade')).to_have_text('[일반]')
+    expect(left_page).not_to_contain_text(stock)
+    expect(right_page).to_have_text('슬라임으로 만든 푸딩. 입에서 살살 녹고 아주 부드럽다. 의외로 맛은 포도 맛이다.')
+    expect(page.locator('.book-category')).to_have_text('전체 요리')
+    expect(page.locator('.book-count')).to_have_text('1 / 2')
+    expect(page.get_by_role('button', name='희귀 책갈피')).to_be_disabled()
+    assert spread.bounding_box() == position
+    next_page.tap()
+    expect(spread).to_have_accessible_name('뼈다귀 스프 상세 도감')
+    expect(left_page.locator('.book-folio b')).to_have_text('004')
+    expect(left_page.locator('.book-village')).to_have_text('고기류')
+    expect(left_page.locator('.item-illustration img')).to_have_attribute('src', asset_url('img/restaurant/order-tickets/bone-soup.webp'))
+    expect(right_page).to_have_text('고운 뼈다귀를 우려서 걸쭉하게 만든 스프이다. 그럭저럭 든든하다.')
+    expect(next_page).to_be_disabled()
+    page.get_by_role('button', name='요리 목록으로 돌아가기').tap()
+    expect(dishes.last).to_be_in_viewport()
+    expect(page.locator('[data-group=recipes][data-unread]')).to_have_count(0)
+    dishes.last.tap()
+    expect(page.locator('.book-count')).to_have_text('2 / 2')
+    page.get_by_role('button', name='일반 책갈피').tap()
+    expect(page.locator('.book-count')).to_have_text('1 / 2')
+    expect(spread).to_have_accessible_name('슬라임 푸딩 상세 도감')
     ctx.close()
 
 
