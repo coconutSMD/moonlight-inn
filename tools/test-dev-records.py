@@ -423,6 +423,16 @@ def check_costume(browser, url):
     stats = comparison.locator('[data-stat]')
     colors = """rows=>rows.map(row=>['dt','dd','b','em'].map(tag=>getComputedStyle(row.querySelector(tag)).color))"""
 
+    def check_box_frames(root):
+        # The visible stroke starts 10 source pixels inside each grade image.
+        assert root.locator('.costume-tile > .grade-frame').evaluate_all("""frames=>frames.length>0 && frames.every(frame=>{
+            const css=getComputedStyle(frame), rect=frame.getBoundingClientRect();
+            const box=frame.parentElement.getBoundingClientRect();
+            const margin=10*parseFloat(css.borderImageWidth)/parseFloat(css.borderImageSlice);
+            return Math.abs(parseFloat(css.borderImageOutset)-margin)<.5 &&
+                ['left','top','right','bottom'].every(side=>Math.abs(rect[side]-box[side])<.5);
+        })""")
+
     def check_stat_change(kind, amounts, totals):
         expect(comparison.locator('em.' + kind)).to_have_text(amounts)
         expect(comparison.locator('dd b')).to_have_text(totals)
@@ -441,6 +451,7 @@ def check_costume(browser, url):
         expect(info.locator('.wardrobe-description')).to_have_count(0)
         expect(info.locator('dd')).to_have_text(list(bonuses))
         if bonuses:
+            check_box_frames(info)
             expect(info.locator('dt')).to_have_text(labels or ['공격력', '최대 체력', '운'][:len(bonuses)])
             expect(info.locator('.gain')).to_have_text(list(bonuses))
             assert stats.evaluate_all("""rows=>rows.every((row,i)=>
@@ -983,6 +994,7 @@ def check_costume(browser, url):
     expect(page.locator('.costume-award li')).to_have_text('블랙 스트링 백팩')
     expect(page.locator('.costume-award .costume-icon')).to_have_attribute('src', re.compile('020-black-string/icon'))
     expect(page.locator('.costume-award .grade-frame')).to_have_attribute('style', re.compile('border-uncommon'))
+    check_box_frames(page.locator('.costume-award'))
     dismiss_rewards()
     draw(1, ['스트링'], reduced=True)
     expect(page.locator('.costume-prizes .is-duplicate')).to_contain_text('마법의 조각 +2')
@@ -995,6 +1007,7 @@ def check_costume(browser, url):
     expect(page.locator('.costume-award li')).to_have_text('베이지 퍼 백팩')
     expect(page.locator('.costume-award .costume-icon')).to_have_attribute('src', re.compile('022-beige-fur/icon'))
     expect(page.locator('.costume-award .grade-frame')).to_have_attribute('style', re.compile('border-uncommon'))
+    check_box_frames(page.locator('.costume-award'))
     dismiss_rewards()
     draw(1, ['퍼'], reduced=True)
     expect(page.locator('.costume-prizes .is-duplicate')).to_contain_text('마법의 조각 +2')
@@ -1014,6 +1027,8 @@ def check_costume(browser, url):
     inspect_piece('블랙 번지 백팩', '일반')
     slot.last.tap()
     check_stat_change('gain', ['+2'], ['12'])
+    check_box_frames(grid)
+    check_box_frames(proposed)
     inspect_piece('베이지 퍼 백팩', '희귀', ['+2'], ['최대 체력'])
     slot.first.tap()
     expect(comparison.locator('.wardrobe-stats')).to_have_count(0)
@@ -1040,6 +1055,7 @@ def check_costume(browser, url):
     expect(slot.last.locator('.grade-frame')).to_have_attribute('style', re.compile('border-hero'))
 
     def accessory_glow():
+        check_box_frames(grid)
         return grid.locator('.costume-tile').evaluate_all("""tiles=>tiles.map(tile=>{
             const frame=tile.querySelector('.grade-frame');
             if(getComputedStyle(tile).boxShadow!=='none')throw Error('Selection adds a second border');
