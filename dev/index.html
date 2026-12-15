@@ -13,9 +13,9 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
 <!-- The first screen uses these three fonts; start them with the page instead of after the styles. -->
-<link rel="preload" href="fonts/Paperlogy-4Regular.woff2?h=a8c5e6cf" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="fonts/Paperlogy-5Medium.woff2?h=9c059e3d" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="fonts/heading.woff2?h=c0b5e34f" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/Paperlogy-4Regular.woff2?h=1618def1" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/Paperlogy-5Medium.woff2?h=6545d816" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/heading.woff2?h=0e4e1f5b" as="font" type="font/woff2" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Jua&display=swap" rel="stylesheet">
@@ -116,12 +116,12 @@ textarea{
 #world .grass.gust{animation:gust 2.4s steps(24,jump-none) 1}
 @keyframes gust{from{background-position-y:0}to{background-position-y:var(--gend)}}
 /* Gmarket Sans Medium · short labels and figures */
-@font-face{font-family:InnDisplay;src:url(fonts/GmarketSansTTFMedium.woff2?h=175ab99a) format('woff2');font-weight:500;font-display:swap}
-@font-face{font-family:SignHeading;src:url(fonts/heading.woff2?h=c0b5e34f) format('woff2');font-display:swap}
-@font-face{font-family:SignCountdown;src:url(fonts/countdown.woff2?h=9f77d201) format('woff2');font-display:swap}
-@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-3Light.woff2?h=46303097) format('woff2');font-weight:300;font-display:swap}
-@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-4Regular.woff2?h=a8c5e6cf) format('woff2');font-weight:400;font-display:swap}
-@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-5Medium.woff2?h=9c059e3d) format('woff2');font-weight:500;font-display:swap}
+@font-face{font-family:InnDisplay;src:url(fonts/GmarketSansTTFMedium.woff2?h=7f0ef448) format('woff2');font-weight:500;font-display:swap}
+@font-face{font-family:SignHeading;src:url(fonts/heading.woff2?h=0e4e1f5b) format('woff2');font-display:swap}
+@font-face{font-family:SignCountdown;src:url(fonts/countdown.woff2?h=e4c4ecc4) format('woff2');font-display:swap}
+@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-3Light.woff2?h=ea39762e) format('woff2');font-weight:300;font-display:swap}
+@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-4Regular.woff2?h=1618def1) format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-5Medium.woff2?h=6545d816) format('woff2');font-weight:500;font-display:swap}
 .build-sign{
   position:absolute;left:618px;top:607px;transform:translate(-50%,-100%);width:9.5em;aspect-ratio:264/167;
   background:url(img/build-sign.webp?h=6266943f) center/contain no-repeat;image-rendering:pixelated;pointer-events:none;
@@ -924,6 +924,7 @@ button.back{width:100%;height:100%}
   .request-slip{padding:14px 2px 4px}
   .request-slip .request-grade{font-size:10px;padding:1px 4px 3px;top:0}
   .request-detail{padding-block:10px}
+  .request-detail:has(li:nth-child(5)){padding-block:6px}
   .request-heading>img{height:28px}
   .request-byline{margin:2px 0 0;gap:5px}
   .request-copy p{margin:3px 0;padding:3px 0;line-height:1.3}
@@ -6145,7 +6146,17 @@ const REQUEST_CATALOG=[
   {"id":"Q1507","guestId":"solpangu","grade":"희귀","title":"차무새 님 호위","story":"차무새 님이 먼 모험지로 배달을 가십니다. 차무새 님은 필요 없다고 하셨지만, 제가 호위하겠습니다. 호위 장비를 준비해 주십시오.","materials":[{"id":"wolf-tooth","amount":2},{"id":"worn-glove","amount":1},{"id":"leather:희귀","amount":1},{"id":"bone:희귀","amount":1}],"gold":525},
   {"id":"Q1508","guestId":"solpangu","grade":"레어","title":"순찰 장비 점검","story":"순찰 장비를 점검해 보니 장갑이 전부 한 짝씩입니다. …이거 신고는 되어 있는 겁니까? 짝을 맞춰 주십시오.","materials":[{"id":"worn-glove","amount":4},{"id":"leather:희귀","amount":2},{"id":"rope:희귀","amount":1}],"gold":735},
   {"id":"Q1509","guestId":"solpangu","grade":"레어","title":"야영지 경비","story":"모험가 팀 야영지를 밤새 지키기로 했습니다. 졸지 않으려면 계속 먹어야 합니다. 넉넉히 요청합니다.","materials":[{"id":"wild-mushroom","amount":3},{"id":"slime-jelly","amount":1},{"id":"pebble:희귀","amount":2},{"id":"twig:희귀","amount":1}],"gold":735},
-  {"id":"Q1510","guestId":"solpangu","grade":"레어","title":"차무새 님께 드릴 것","story":"차무새 님께 드릴 감사 표시를 준비하고 있습니다. 무엇인지는 비밀입니다. 이 일은 차무새 님께 비밀로 해 주십시오.","materials":[{"id":"wolf-tooth","amount":2},{"id":"bat-wing","amount":1},{"id":"gravel:희귀","amount":2},{"id":"bone:희귀","amount":2}],"gold":735}
+  {"id":"Q1510","guestId":"solpangu","grade":"레어","title":"차무새 님께 드릴 것","story":"차무새 님께 드릴 감사 표시를 준비하고 있습니다. 무엇인지는 비밀입니다. 이 일은 차무새 님께 비밀로 해 주십시오.","materials":[{"id":"wolf-tooth","amount":2},{"id":"bat-wing","amount":1},{"id":"gravel:희귀","amount":2},{"id":"bone:희귀","amount":2}],"gold":735},
+  {"id":"Q1601","guestId":"mogu","grade":"일반","title":"반죽 주걱","story":"반죽을 젓다가 주걱이 뚝 부러졌어요. 지금은 손으로 젓고 있는데, 이러다 제 손이 빵이 되겠어요. 새 주걱을 만들어 주세요!","materials":[{"id":"twig:희귀","amount":2},{"id":"worn-glove","amount":1}],"gold":315},
+  {"id":"Q1602","guestId":"mogu","grade":"일반","title":"빵 바구니","story":"빵을 품에 안고 배달했더니 동그란 빵이 다 납작해졌어요. 맛은 똑같다고 우겨 봤지만… 빵 바구니가 필요해요.","materials":[{"id":"twig:희귀","amount":2},{"id":"leaf:희귀","amount":2}],"gold":420},
+  {"id":"Q1603","guestId":"mogu","grade":"일반","title":"말랑한 간식빵","story":"숭이가 제 빵이 딱딱해서 이가 아프대요. 빵 속에 말랑한 걸 넣어 보려고요. 이번엔 숭이 이도 무사할 거예요!","materials":[{"id":"slime-jelly","amount":2},{"id":"leaf:희귀","amount":1}],"gold":315},
+  {"id":"Q1604","guestId":"mogu","grade":"일반","title":"오븐 장갑","story":"뜨거운 빵 틀을 맨손으로 꺼냈다가 앗 뜨거! 하고 놓쳤어요. 빵은 무사해요. 제 손이 조금 덜 무사해요.","materials":[{"id":"worn-glove","amount":3},{"id":"leaf:희귀","amount":1}],"gold":420},
+  {"id":"Q1605","guestId":"mogu","grade":"희귀","title":"새 빵 연구","story":"새 빵을 생각해 냈어요! 숲에서 나는 걸 잔뜩 넣은 빵이에요. 맛은… 아직 몰라요. 그래서 구워 봐야 해요!","materials":[{"id":"wild-mushroom","amount":3},{"id":"slime-jelly","amount":2}],"gold":525},
+  {"id":"Q1606","guestId":"mogu","grade":"희귀","title":"밀가루 체","story":"밀가루를 체에 치다가 체에 구멍이 뻥 났어요. 온 부엌이 하얘졌고 저도 하얘졌어요. 촘촘한 새 체가 필요해요.","materials":[{"id":"spider-silk","amount":3},{"id":"twig:희귀","amount":2},{"id":"worn-glove","amount":1}],"gold":630},
+  {"id":"Q1607","guestId":"mogu","grade":"희귀","title":"빵 식힘대","story":"갓 구운 빵을 바닥에 식혀 두었더니 개미들이 줄을 섰어요. 개미 손님도 반갑지만, 빵을 높이 올려 둘 식힘대가 필요해요.","materials":[{"id":"twig:희귀","amount":3},{"id":"bone:희귀","amount":2}],"gold":525},
+  {"id":"Q1608","guestId":"mogu","grade":"레어","title":"모험가 팀 빵","story":"모험가 팀이 먼 모험지로 떠나요. 가는 동안 먹을 빵을 제가 다 굽기로 했어요. 며칠 치인지 세다가 잊어버렸어요. 넉넉히 구해 주세요!","materials":[{"id":"wild-mushroom","amount":3},{"id":"slime-jelly","amount":2},{"id":"leaf:희귀","amount":1},{"id":"rope:희귀","amount":1}],"gold":735},
+  {"id":"Q1609","guestId":"mogu","grade":"레어","title":"빵 화덕","story":"빵 화덕 벽에 금이 갔어요. 그 뒤로 빵이 한쪽만 타요. 오늘 빵도 반은 까맣고 반은 하얘요. 화덕을 다시 쌓아야 해요.","materials":[{"id":"pebble:희귀","amount":3},{"id":"gravel:희귀","amount":2},{"id":"twig:희귀","amount":2}],"gold":735},
+  {"id":"Q1610","guestId":"mogu","grade":"레어","title":"빵 배달 가방","story":"지친 동료에게 빵을 들고 달려가는데 빵이 자꾸 굴러떨어져요. 동료보다 제가 먼저 지쳐요. 빵이 따뜻하게 담기는 튼튼한 가방을 만들어 주세요!","materials":[{"id":"leather:희귀","amount":2},{"id":"worn-glove","amount":2},{"id":"spider-silk","amount":1},{"id":"rope:희귀","amount":1},{"id":"wolf-tooth","amount":1}],"gold":735}
 ];
 const REQUEST_BY_ID=new Map(REQUEST_CATALOG.map(card=>[card.id,card]));
 function requestText(template,values){
@@ -8557,7 +8568,7 @@ const WORLD={"phases":{"dawn":{"bg":"img/sky/dawn/bg.webp?h=bd87ecd8","top":"#10
 // ===== ASSET HASH START =====
 // tools/prep-assets.py 가 만든 값. 손으로 고치지 말고 도구를 다시 돌린다.
 const ASSET_HASH={"img/items/bat-wing.webp":"ee4920fd","img/items/bone.webp":"229e396b","img/items/borders/border-hero.webp":"3420e809","img/items/borders/border-high.webp":"4a7086e0","img/items/borders/border-legend.webp":"a8837052","img/items/borders/border-legendary.webp":"ea04d188","img/items/borders/border-rare.webp":"b83136f1","img/items/borders/border-uncommon.webp":"2fc9b550","img/items/borders/border-unique.webp":"4ed4fb85","img/items/broken-arrow.webp":"c4513f2e","img/items/gravel.webp":"be6cafaa","img/items/leaf.webp":"2dc55012","img/items/leather.webp":"83e3d5c2","img/items/pebble.webp":"bb421cfb","img/items/rope.webp":"d5efab0c","img/items/slime-jelly.webp":"b143caac","img/items/spider-silk.webp":"05276df5","img/items/twig.webp":"90b243ce","img/items/wild-mushroom.webp":"adb7aefd","img/items/wolf-tooth.webp":"ab453918","img/items/worn-glove.webp":"1db7593b","img/guestbook/catalog/anonymous-guest.webp":"5697e2fe","img/guestbook/catalog/bag.webp":"5ce37547","img/guestbook/catalog/chest.webp":"82af622d","img/guestbook/catalog/mushroom-soup.webp":"9d455d96","img/guestbook/catalog/oakleaf-potion.webp":"5baa3213","img/guestbook/catalog/wooden-cookbook.webp":"bd7a9b3b","img/tutorial/bag-items.webp":"c3bcd972","img/tutorial/bathing.webp":"cdc91759","img/tutorial/guest-cards.webp":"0db8839f","img/tutorial/item-sale.webp":"d454b4b7","img/tutorial/merchant-level.webp":"1d96952d","img/tutorial/merchant-loot.webp":"37206ff0","img/tutorial/merchant-shelf.webp":"fdba49d0","img/tutorial/merchant-visit.webp":"119f0df1","img/tutorial/return-gift.webp":"7e9337f1","img/tutorial/spring-hours.webp":"d473d2b6","img/tutorial/walking.webp":"78d61a86","img/restaurant/order-tickets/bone-soup.webp":"a6143b28","img/restaurant/order-tickets/chill.webp":"48a30df4","img/restaurant/order-tickets/coin.webp":"ba502254","img/restaurant/order-tickets/cookbook.webp":"cf108762","img/restaurant/order-tickets/crate.webp":"3e7a6121","img/restaurant/order-tickets/flip.webp":"afcb85ec","img/restaurant/order-tickets/frame.webp":"18f30c34","img/restaurant/order-tickets/fried-bat-wings.webp":"e3facc88","img/restaurant/order-tickets/header.webp":"9d32e7ee","img/restaurant/order-tickets/lock.webp":"1ac7faff","img/restaurant/order-tickets/mushroom-pudding.webp":"8dca65e5","img/restaurant/order-tickets/panel-wood.webp":"67f85474","img/restaurant/order-tickets/restaurant-lv1.webp":"def92d42","img/restaurant/order-tickets/restaurant-lv2-preview.webp":"98a3a91c","img/restaurant/order-tickets/shelf-frame.webp":"815c8ce7","img/restaurant/order-tickets/shelf-plate.webp":"b5f3e466","img/restaurant/order-tickets/shelf-wood.webp":"819897cb","img/restaurant/order-tickets/slime-pudding.webp":"bc7a50eb","img/restaurant/order-tickets/stir.webp":"98c30fe7","img/restaurant/order-tickets/upgrade.webp":"297a80b2","audio/inn-theme-2.mp3":"de4b79db","audio/inn-theme-3.mp3":"cd58d405","audio/inn-theme-4.mp3":"67d60e5f","audio/inn-theme-5.mp3":"94db9525","audio/inn-theme.mp3":"4001084b"};
-const BUILD='5fbd6bf6b9c6';
+const BUILD='f51ea4c162f5';
 // ===== ASSET HASH END =====
 // Every picture and font address carries a fingerprint of the file, so a changed file is fetched
 // at once and an unchanged one stays cached. Addresses written in this file are stamped by the tool;
