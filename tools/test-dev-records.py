@@ -577,6 +577,11 @@ def check_costume(browser, url):
             expect(award).to_have_count(0)
             expect(result.locator('.draw-skip,.costume-icon')).to_have_count(0)
             expect(result.locator('.costume-prizes .is-duplicate')).to_have_count(len(numbers))
+            # The full-size sprite should never come from the 55px shop menu crop.
+            shard = result.locator('.costume-prizes img').first
+            edge = 144 if cost == 5 else 252
+            expect(shard).to_have_js_property('naturalWidth', edge)
+            expect(shard).to_have_js_property('naturalHeight', edge)
             assert page.evaluate('window.drawGames') == 1
             expect(result.locator('.draw-stage canvas')).to_have_count(1)
         assert wardrobe() == paid
@@ -1087,6 +1092,7 @@ def check_costume(browser, url):
     expect(page.locator('.costume-results')).to_have_attribute('data-reveal','fallback')
     expect(page.locator('.costume-award')).to_have_count(0)
     expect(page.locator('.costume-prizes li')).to_have_count(1)
+    expect(page.locator('.costume-prizes img')).to_have_js_property('naturalWidth', 252)
     fallback = wardrobe()
     assert fallback['tickets'] == after['tickets']-1
     assert len(fallback['owned'])+fallback['pieces'] == len(after['owned'])+after['pieces']+1

@@ -998,6 +998,7 @@ def prepare_shop_ui(art, check_only):
         'ui/balance': (220, 76), 'ui/skip': (254, 76), 'ui/flourish': (408, 36), 'ui/wardrobe': (96, 32),
         'fx/burst': (792, 792), 'fx/spark': (28, 28), 'fx/star': (56, 56),
         'capsule_top': (512, 512), 'capsule_base': (512, 512),
+        'shard-one': (504, 504), 'shard-six': (288, 288),
     }
     for button in ('one', 'six', 'help'):
         for state in ('normal', 'hover', 'pressed', 'disabled'):

@@ -1532,8 +1532,8 @@ body:has(.costume-results:not([data-reveal="loading"])) .shop2-gacha{visibility:
   position:absolute;inset:11.29% 8.82%;display:grid;grid-template-columns:repeat(3,1fr);grid-auto-rows:1fr;
   list-style:none;margin:0;padding:0;pointer-events:none
 }
-.costume-prizes li{position:relative;display:grid;place-items:center;text-align:center;color:#ffebc9;--size:18.87cqw}
-.costume-prizes li:only-child{grid-column:1/-1;--size:33.33cqw}
+.costume-prizes li{position:relative;display:grid;place-items:center;text-align:center;color:#ffebc9;--size:calc(100cqw * 144 / 816)}
+.costume-prizes li:only-child{grid-column:1/-1;--size:calc(100cqw * 252 / 816)}
 .costume-prizes img{grid-area:1/1;width:var(--size);height:var(--size);max-height:none;object-fit:contain}
 /* 중복만 뽑은 경우 변환된 조각은 캔버스에 남는다. 그림을 못 불러오면 목록으로 대신 표시한다. */
 .costume-results[data-reveal="result"] .costume-prizes{opacity:0}
@@ -8275,7 +8275,7 @@ const WORLD={"phases":{"dawn":{"bg":"img/sky/dawn/bg.webp?h=bd87ecd8","top":"#10
 // ===== ASSET HASH START =====
 // tools/prep-assets.py 가 만든 값. 손으로 고치지 말고 도구를 다시 돌린다.
 const ASSET_HASH={"img/items/bat-wing.webp":"ee4920fd","img/items/bone.webp":"229e396b","img/items/borders/border-hero.webp":"3420e809","img/items/borders/border-high.webp":"4a7086e0","img/items/borders/border-legend.webp":"a8837052","img/items/borders/border-legendary.webp":"ea04d188","img/items/borders/border-rare.webp":"b83136f1","img/items/borders/border-uncommon.webp":"2fc9b550","img/items/borders/border-unique.webp":"4ed4fb85","img/items/broken-arrow.webp":"c4513f2e","img/items/gravel.webp":"be6cafaa","img/items/leaf.webp":"2dc55012","img/items/leather.webp":"83e3d5c2","img/items/pebble.webp":"bb421cfb","img/items/rope.webp":"d5efab0c","img/items/slime-jelly.webp":"b143caac","img/items/spider-silk.webp":"05276df5","img/items/twig.webp":"90b243ce","img/items/wild-mushroom.webp":"adb7aefd","img/items/wolf-tooth.webp":"ab453918","img/items/worn-glove.webp":"1db7593b","img/guestbook/catalog/anonymous-guest.webp":"5697e2fe","img/guestbook/catalog/bag.webp":"5ce37547","img/guestbook/catalog/chest.webp":"82af622d","img/guestbook/catalog/mushroom-soup.webp":"9d455d96","img/guestbook/catalog/oakleaf-potion.webp":"5baa3213","img/guestbook/catalog/wooden-cookbook.webp":"bd7a9b3b","img/tutorial/bag-items.webp":"c3bcd972","img/tutorial/bathing.webp":"cdc91759","img/tutorial/guest-cards.webp":"0db8839f","img/tutorial/item-sale.webp":"d454b4b7","img/tutorial/merchant-level.webp":"1d96952d","img/tutorial/merchant-loot.webp":"37206ff0","img/tutorial/merchant-shelf.webp":"fdba49d0","img/tutorial/merchant-visit.webp":"119f0df1","img/tutorial/return-gift.webp":"7e9337f1","img/tutorial/spring-hours.webp":"d473d2b6","img/tutorial/walking.webp":"78d61a86","img/restaurant/order-tickets/bone-soup.webp":"a6143b28","img/restaurant/order-tickets/chill.webp":"48a30df4","img/restaurant/order-tickets/coin.webp":"ba502254","img/restaurant/order-tickets/cookbook.webp":"cf108762","img/restaurant/order-tickets/crate.webp":"3e7a6121","img/restaurant/order-tickets/flip.webp":"afcb85ec","img/restaurant/order-tickets/frame.webp":"18f30c34","img/restaurant/order-tickets/fried-bat-wings.webp":"e3facc88","img/restaurant/order-tickets/header.webp":"9d32e7ee","img/restaurant/order-tickets/lock.webp":"1ac7faff","img/restaurant/order-tickets/mushroom-pudding.webp":"8dca65e5","img/restaurant/order-tickets/panel-wood.webp":"67f85474","img/restaurant/order-tickets/restaurant-lv1.webp":"def92d42","img/restaurant/order-tickets/restaurant-lv2-preview.webp":"98a3a91c","img/restaurant/order-tickets/shelf-frame.webp":"815c8ce7","img/restaurant/order-tickets/shelf-plate.webp":"b5f3e466","img/restaurant/order-tickets/shelf-wood.webp":"819897cb","img/restaurant/order-tickets/slime-pudding.webp":"bc7a50eb","img/restaurant/order-tickets/stir.webp":"98c30fe7","img/restaurant/order-tickets/upgrade.webp":"297a80b2","audio/inn-theme-2.mp3":"de4b79db","audio/inn-theme-3.mp3":"cd58d405","audio/inn-theme-4.mp3":"67d60e5f","audio/inn-theme-5.mp3":"94db9525","audio/inn-theme.mp3":"4001084b"};
-const BUILD='eac6d694e6cc';
+const BUILD='5d5b89c0bd4f';
 // ===== ASSET HASH END =====
 // Every picture and font address carries a fingerprint of the file, so a changed file is fetched
 // at once and an unchanged one stays cached. Addresses written in this file are stamped by the tool;
@@ -11190,15 +11190,16 @@ function createCostumeLoom(scene,sprites,list,grade,amounts){
    }
    function crystal(scale,cx,cy,age,phase){
      if(!islands)islands=split();
-     const full=round(252*scale),x0=round(cx-full*.5),y0=round(cy-full*.5);
+     // 각 연출에 맞춰 만든 원본을 마지막 프레임에서 1:1로 그린다.
+     const full=gem.w,x0=round(cx-full*.5),y0=round(cy-full*.5);
      const sweep=part(age,1.39,1.99);
      for(const q of islands){
        const {x0:ox,y0:oy,sw,sh,tex,n}=q;
-       const starlet=n<450,L=starlet?1.43:sw<100?1.19:1.05;
+       const starlet=n<full*full*.007,L=starlet?1.43:sw<full*.4?1.19:1.05;
        const u=part(age,L,L+.43);if(!u)continue;
-       const a=out(u),s=full/gem.w,zoom=s*(.13+.87*a+.115*sin(PI*u));
-       const x=round(x0+s*(gem.w/2+(ox+sw/2-gem.w/2)*a)-sw*zoom/2);
-       const y=round(y0+s*(gem.h/2+(oy+sh/2-gem.h/2)*a)-sh*zoom/2+13*(1-a)*scale);
+       const a=out(u),zoom=.13+.87*a+.115*sin(PI*u);
+       const x=round(x0+full/2+(ox+sw/2-full/2)*a-sw*zoom/2);
+       const y=round(y0+full/2+(oy+sh/2-full/2)*a-sh*zoom/2+13*(1-a)*scale);
        const dx=round(sw*zoom),dy=round(sh*zoom);
        for(let j=0;j<dy;j++)for(let i=0;i<dx;i++){
           const col=tex[floor((j+.5)*sh/dy)*sw+floor((i+.5)*sw/dx)];if(!(col>>>24))continue;
@@ -11593,8 +11594,8 @@ function createCostumeLoom(scene,sprites,list,grade,amounts){
 const DRAW_ART={
   scene:'img/shop/draw/scene.webp?h=5f84a37c',frame:'img/shop/draw/layers/frame.webp?h=148c1b80',
   skip:'img/shop/draw/ui/skip.webp?h=b0fae215',capsule_top:'img/shop/draw/capsule_top.webp?h=4a9dcb61',capsule_base:'img/shop/draw/capsule_base.webp?h=42e0f0cd',
-  magic_shard:'img/shop/icon-piece.webp?h=40c1b9f8'
 };
+const DRAW_SHARDS={1:'img/shop/draw/shard-one.webp?h=7bbec6e2',6:'img/shop/draw/shard-six.webp?h=817e098f'};
 function alignCostumeReveal(){
   const sheet=$('#layer .costume-results')?.parentElement;
   if(!sheet)return;
@@ -11616,7 +11617,7 @@ async function revealCostumes(panel,drawn){
   const grade=COSTUME_GRADES.filter(name=>drawn.some(row=>row.item.grade===name)).at(-1);
   const sources={...DRAW_ART};
   for(const {item} of drawn)sources[item.id]=item.icon;
-  if(!amounts.some(Boolean))delete sources.magic_shard;
+  if(amounts.some(Boolean))sources.magic_shard=DRAW_SHARDS[drawn.length];
   let game,loom,start,doneAt=null,skipped=false,last=-Infinity,disposed=false;
   back.inert=true;
   alignCostumeReveal();
@@ -11648,7 +11649,8 @@ async function revealCostumes(panel,drawn){
     action.setAttribute('aria-label','확인');
     panel.dataset.reveal=failed?'fallback':'result';
     const prizes=panel.querySelector('.costume-prizes');
-    prizes.innerHTML=amounts.map(n=>'<li class="is-duplicate">'+MAGIC_PIECE+'<span>마법의 조각 +'+n+'</span></li>').join('');
+    prizes.innerHTML=amounts.map(n=>'<li class="is-duplicate"><img src="'+sources.magic_shard+'" alt=""><span>마법의 조각 +'+n+'</span></li>').join('');
+    if(failed)for(const img of prizes.querySelectorAll('img'))img.onerror=()=>{img.outerHTML=MAGIC_PIECE;};
     prizes.hidden=false;
     action.focus({preventScroll:true});
   }
