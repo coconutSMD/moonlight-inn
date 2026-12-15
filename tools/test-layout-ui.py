@@ -4,6 +4,7 @@ from functools import cache, partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from io import BytesIO
 from pathlib import Path
+import json
 import re
 import shutil
 from threading import Thread
@@ -181,6 +182,9 @@ def check_window_pictures(browser, url):
 
 def check_village_requests(browser, url, captures=None):
     """A day of village requests persists, spends once and expires at KST midnight."""
+    source = (Path(__file__).resolve().parents[1] / "dev/index.html").read_text(encoding="utf-8")
+    catalog = json.loads(source.split('const REQUEST_CATALOG=', 1)[1].split('\n];', 1)[0] + ']')
+    cards = {card['id']: card for card in catalog}
     size = {"width": 1280, "height": 800}
     ctx = browser.new_context(viewport=size, screen=size, has_touch=True, is_mobile=True, locale="ko-KR",
                               reduced_motion="reduce")
@@ -216,11 +220,37 @@ def check_village_requests(browser, url, captures=None):
             expect(page.locator("#toast.show")).to_have_count(0)
             page.screenshot(path=str(captures / ("requests-" + name + ".png")))
 
-    def enter():
+    def enter(first=False):
         expect(page.locator("#loading")).to_be_hidden(timeout=25000)
         page.locator(".village-board").tap()
         expect(page.locator(".board-requests")).to_be_enabled()
+        note, spot = page.locator("#book-guide-note"), page.locator("#upgrade-guide")
+        if first:
+            expect(spot).to_have_attribute("data-step", "request-notice")
+            expect(note).to_be_hidden()
+            page.locator('[data-id="map"]').first.evaluate("el=>el.click()")
+            expect(page.locator(".board-notices")).to_be_visible()
+            expect(note).to_contain_text("의뢰 시스템이 해금되었어요!")
+            capture("guide")
+            note.tap()
+            expect(spot.locator(".upgrade-hand")).to_be_visible()
+            expect(spot).to_have_attribute("data-step", "request-tap")
+        else:
+            expect(spot).to_be_hidden()
         page.locator(".board-requests").tap()
+        if first:
+            expect(note).to_contain_text("이곳은 마을 손님들이 부탁을 붙여 두는 곳이에요!")
+            note.tap()
+            expect(note).to_be_hidden()
+            page.locator(".request-slip").first.evaluate("el=>el.click()")
+            expect(detail).to_be_hidden()
+            expect(note).to_contain_text("필요한 재료를 건네주면 골드로 사례해 줘요.")
+            capture("guide-slips")
+            note.tap()
+            expect(note).to_contain_text("의뢰서는 매일 0시에 새로 붙어요.")
+            note.tap()
+            expect(spot).to_be_hidden()
+            assert stored()["requestGuideSeen"]
         expect(page.locator(".request-slip[aria-pressed=false]")).to_have_count(6)
         expect(detail).to_be_hidden()
         expect(give).to_have_count(0)
@@ -232,12 +262,8 @@ def check_village_requests(browser, url, captures=None):
     give = page.locator('[data-act="request-give"]')
     confirm = page.locator('[data-act="request-confirm"]')
     dismiss = page.locator('[data-act="request-dismiss"]')
-    enter()
-    expect(message).to_contain_text("의뢰서는 매일 0시에 새로 붙어요.")
-    capture("guide")
-    dismiss.tap()
-    expect(detail).to_be_hidden()
-    expect(page.locator(".request-panel header")).not_to_contain_text("남은 의뢰")
+    enter(first=True)
+    expect(page.locator(".request-left")).to_have_text("남은 의뢰 6/6")
     expect(timer).to_have_text("초기화 까지 [00:01:00]")
     clock = timer.locator("img")
     expect(clock).to_be_visible()
@@ -248,11 +274,13 @@ def check_village_requests(browser, url, captures=None):
     expect(timer).to_have_text("초기화 까지 [00:00:59]")
     expect(detail).to_be_hidden()
     board = stored()["requests"]
-    longest = max(range(6), key=lambda i: len(board["cards"][i]["materials"]))
+    assert all(set(slot) == {"id", "solved"} for slot in board["cards"])
+    today = [cards[c["id"]] for c in board["cards"]]
+    longest = max(range(6), key=lambda i: len(today[i]["materials"]))
     slips.nth(longest).tap()
     expect(page.locator(".request-slip[aria-pressed=true]")).to_have_count(1)
-    expect(page.locator(".request-copy p")).to_have_text(board["cards"][longest]["story"])
-    expect(give).to_have_text("완료")
+    expect(page.locator(".request-copy p")).to_have_text(today[longest]["story"])
+    expect(give).to_have_text("건네주기")
     expect(detail.locator(".request-shortage")).to_be_hidden()
     capture("board")
     for w,h in [(960,600),(1000,750),(844,390),(390,844),(1280,800)]:
@@ -292,14 +320,14 @@ def check_village_requests(browser, url, captures=None):
     stock = stored()["guestWorld"]["items"]
     grade_colors = {}
     for n,index in enumerate([longest]+[i for i in range(6) if i!=longest]):
-        card = board["cards"][index]
+        card = today[index]
         slips.nth(index).tap()
         author = slips.nth(index).locator(".request-author")
         name = author.locator("span").first.evaluate("el => el.firstChild.textContent")
         portrait = author.locator(":scope > img").get_attribute("src")
         expect(detail.locator(".request-heading img")).to_have_attribute("src", portrait)
         expect(detail.locator("h3")).to_have_text(card["title"])
-        expect(detail.locator(".request-byline")).to_have_text(f'[{card["grade"]}] {name}')
+        expect(detail.locator(".request-byline")).to_have_text(f'[{card["grade"]}] 의뢰자 {name}')
         expect(author.locator(".request-coins")).to_have_text(f'{card["gold"]:,}')
         expect(detail.locator(".request-reward")).to_have_text(f'보상 {card["gold"]:,}골드')
         color = detail.locator(".request-grade").evaluate("el => getComputedStyle(el).color")
@@ -318,11 +346,12 @@ def check_village_requests(browser, url, captures=None):
             stock[material["id"]] -= material["amount"]
             if not stock[material["id"]]:
                 del stock[material["id"]]
-        card["solved"] = True
+        board["cards"][index]["solved"] = True
         current = stored()
         assert current["gold"] == coins and current["guestWorld"]["items"] == stock
         assert current["requests"] == board
         expect(slips.locator(".request-stamp")).to_have_count(n+1)
+        expect(page.locator(".request-left")).to_have_text(f"남은 의뢰 {5-n}/6")
         expect(give).to_have_count(0)
         if n==0:
             capture("stamp")
@@ -390,12 +419,12 @@ def check_village_requests(browser, url, captures=None):
     page.locator(".board-requests").click()
     expect(page.locator(".request-detail")).to_be_hidden()
     page.locator(".request-slip").first.click()
-    empty = page.get_by_role("button", name="완료", exact=True)
+    empty = page.get_by_role("button", name="건네주기", exact=True)
     expect(empty).to_be_disabled()
-    expect(empty).to_have_text("완료")
+    expect(empty).to_have_text("건네주기")
     expect(page.locator(".request-shortage")).to_be_visible()
     expect(page.locator(".request-shortage")).to_have_text("재료가 모자라요")
-    expect(page.locator(".request-copy li.missing")).to_have_count(len(tomorrow["requests"]["cards"][0]["materials"]))
+    expect(page.locator(".request-copy li.missing")).to_have_count(len(cards[tomorrow["requests"]["cards"][0]["id"]]["materials"]))
     capture("empty")
     assert stored()["requests"] == tomorrow["requests"] and stored()["gold"] == tomorrow["gold"]
     assert not errors, errors
@@ -415,7 +444,7 @@ def check_world_map(browser, url):
             if(inn>=5)ids.push('haeba','puru','dor','namuna','jinuk','bosong','yeoul','beoseo','danhong','chamusae','soongi');
             localStorage.setItem('moonlight-inn-v1:dev:confirmed-release','999.0/999.0');
             localStorage.setItem('dev:moonlight-inn-v1',JSON.stringify({
-                v:1,season:1,inn,welcomeLevels:[2,3,5].filter(n=>n<=inn),innkeeper:'주인장',boardBuilt:true,openingCue:'',dodoringLetter:'read',
+                v:1,season:1,inn,welcomeLevels:[2,3,5].filter(n=>n<=inn),innkeeper:'주인장',boardBuilt:true,requestGuideSeen:true,openingCue:'',dodoringLetter:'read',
                 heroes:{},parties:[],guests:[],gold:1500,nextGuest:1e12,lastSeen:Date.now(),discovered:ids,
                 merchant:{firstVisitAt:Date.now()-300000},
                 guestWorld:{items:{},introduced:ids,merchantGuide:'read',guestbookGuide:'read',itemGuide:'read'}

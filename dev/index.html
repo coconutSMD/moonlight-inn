@@ -13,9 +13,9 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
 <!-- The first screen uses these three fonts; start them with the page instead of after the styles. -->
-<link rel="preload" href="fonts/Paperlogy-4Regular.woff2?h=c5389015" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="fonts/Paperlogy-5Medium.woff2?h=3ec77225" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="fonts/heading.woff2?h=38c8b776" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/Paperlogy-4Regular.woff2?h=89b1ee26" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/Paperlogy-5Medium.woff2?h=50ca6782" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/heading.woff2?h=b14caf76" as="font" type="font/woff2" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Jua&display=swap" rel="stylesheet">
@@ -116,12 +116,12 @@ textarea{
 #world .grass.gust{animation:gust 2.4s steps(24,jump-none) 1}
 @keyframes gust{from{background-position-y:0}to{background-position-y:var(--gend)}}
 /* Gmarket Sans Medium · short labels and figures */
-@font-face{font-family:InnDisplay;src:url(fonts/GmarketSansTTFMedium.woff2?h=471b829b) format('woff2');font-weight:500;font-display:swap}
-@font-face{font-family:SignHeading;src:url(fonts/heading.woff2?h=38c8b776) format('woff2');font-display:swap}
-@font-face{font-family:SignCountdown;src:url(fonts/countdown.woff2?h=7e867274) format('woff2');font-display:swap}
-@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-3Light.woff2?h=2292d643) format('woff2');font-weight:300;font-display:swap}
-@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-4Regular.woff2?h=c5389015) format('woff2');font-weight:400;font-display:swap}
-@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-5Medium.woff2?h=3ec77225) format('woff2');font-weight:500;font-display:swap}
+@font-face{font-family:InnDisplay;src:url(fonts/GmarketSansTTFMedium.woff2?h=cfb709a9) format('woff2');font-weight:500;font-display:swap}
+@font-face{font-family:SignHeading;src:url(fonts/heading.woff2?h=b14caf76) format('woff2');font-display:swap}
+@font-face{font-family:SignCountdown;src:url(fonts/countdown.woff2?h=60451f57) format('woff2');font-display:swap}
+@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-3Light.woff2?h=ba30d2ca) format('woff2');font-weight:300;font-display:swap}
+@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-4Regular.woff2?h=89b1ee26) format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-5Medium.woff2?h=50ca6782) format('woff2');font-weight:500;font-display:swap}
 .build-sign{
   position:absolute;left:618px;top:607px;transform:translate(-50%,-100%);width:9.5em;aspect-ratio:264/167;
   background:url(img/build-sign.webp?h=6266943f) center/contain no-repeat;image-rendering:pixelated;pointer-events:none;
@@ -758,10 +758,16 @@ button.back{width:100%;height:100%}
   background:radial-gradient(ellipse at 48% 30%,#ffc16b0d 20%,#260c0288),linear-gradient(#461b0424,#30100133),
     url(img/restaurant/order-tickets/shelf-wood.webp?h=819897cb) left top/51% 151% repeat-x,#5a3219;
   box-shadow:inset 0 0 0 2px #2a1109,inset 0 3px 10px 4px #200902c4}
-.request-slips{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(3,minmax(44px,1fr));gap:var(--gap);min-width:0}
-.request-slip,.request-detail{--ink:#3c563a;min-width:0;min-height:0;position:relative;isolation:isolate}
-.request-panel [data-grade="희귀"]{--ink:#234d6b}
-.request-panel [data-grade="영웅"]{--ink:#6a355d}
+.request-slips{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(3,minmax(44px,1fr));gap:var(--gap);min-width:0;min-height:0}
+.request-slip,.request-detail{--ink:var(--item-ink,#402411);min-width:0;min-height:0;position:relative;isolation:isolate}
+.request-panel .request-left{white-space:nowrap;color:#f6daaa;font:500 clamp(13px,1.85cqw,18px)/1.2 Paperlogy,sans-serif}
+.request-panel .request-detail{color:#402411;font-weight:500}
+@container requests (max-width:725px){
+  .request-panel h2{font-size:clamp(14px,3cqw,20px)}
+  .request-panel .request-reset{font-size:clamp(11px,2.25cqw,15px)}
+  .request-panel .request-reset img{width:1.3em;height:1.3em}
+  .request-panel .request-left{font-size:clamp(10px,2cqw,13px)}
+}
 .request-slip{--tilt:-1.2deg;--pin:#bd833b;--paper:#f1d69e;--fold:13px;
   min-height:44px;display:flex;flex-direction:column;gap:clamp(3px,1.4cqh,10px);align-items:center;justify-content:center;padding:24px 4px 6px;
   text-align:center;filter:drop-shadow(1px 4px 2px #1b0904a8)}
@@ -796,7 +802,9 @@ button.back{width:100%;height:100%}
   background:linear-gradient(100deg,#0002,transparent 45%,#0002),var(--ink);
   color:#fff4d1;font:500 clamp(13px,1.55cqw,15px)/1.2 Paperlogy,sans-serif;text-shadow:0 1px #271505;
   padding:4px 9px 8px;box-shadow:inset 0 3px 3px #12090280,inset 0 0 0 2px var(--ink),inset 3px 0 #e7c580b0,inset -3px 0 #e7c580b0}
-.request-slip>b{position:relative;color:var(--ink);font:clamp(15px,2.15cqw,22px)/1.2 SignHeading,sans-serif;word-break:keep-all}
+.request-slip>b{position:relative;color:var(--ink);font:min(2.05cqw,4.25cqh,21px)/1.2 SignHeading,sans-serif;white-space:nowrap}
+.request-slip>b.long{font-size:min(1.94cqw,4.25cqh,20px);letter-spacing:-.035em}
+.request-slip>b.long::before,.request-slip>b.long::after,.request-heading h3.long::before,.request-heading h3.long::after{display:none}
 .request-slip>b::before,.request-slip>b::after,.request-copy h3::before,.request-copy h3::after,.request-message h3::before,.request-message h3::after{
   content:"";display:inline-block;width:1.4em;height:.45em;margin:0 .32em;vertical-align:.08em;
   clip-path:polygon(0 40%,68% 40%,82% 0,100% 50%,82% 100%,68% 60%,0 60%);background:linear-gradient(90deg,transparent,#834118 60%)}
@@ -832,7 +840,8 @@ button.back{width:100%;height:100%}
 .request-heading{display:flex;align-items:center;justify-content:center;gap:clamp(10px,1.6cqw,16px);text-align:center}
 .request-heading>img{flex:none;margin:3px;height:clamp(38px,9.6cqh,58px)}
 .request-copy h3,.request-message h3{color:#442211;text-align:center;font:clamp(21px,3cqw,29px)/1.25 SignHeading,sans-serif}
-.request-copy h3{color:var(--ink);word-break:keep-all}
+.request-copy h3{color:var(--ink);white-space:nowrap;font-size:min(2.65cqw,5.2cqh,27px)}
+.request-copy h3.long{font-size:min(2.28cqw,5.2cqh,24px);letter-spacing:-.03em}
 .request-copy h3::before,.request-copy h3::after{width:1em;margin-inline:.25em}
 .request-byline{display:flex;align-items:center;justify-content:center;gap:10px;margin:1.4cqh 0 0;color:#4a2a15;font-weight:600}
 .request-byline .request-grade{color:var(--ink);font-weight:700}
@@ -879,12 +888,10 @@ button.back{width:100%;height:100%}
   .request-panel header{padding-block:0}
   .request-slip{padding:18px 2px 4px;gap:3px}
   .request-slip .request-grade{font-size:12px;padding:2px 6px 4px;top:2px}
-  .request-slip>b{font-size:clamp(14px,2.05cqw,19px)}
   .request-author{line-height:1.1;font-size:14px}
   .request-detail{font-size:clamp(14px,1.65cqw,16px);padding-block:13px}
   .request-heading>img{height:42px}
   .request-byline{margin-top:4px}
-  .request-copy h3{font-size:22px}
   .request-copy p{margin:6px 0;padding:6px 0;line-height:1.4}
   .request-copy ul{gap:1px}
   .request-detail footer{gap:6px;padding-top:5px}
@@ -905,18 +912,23 @@ button.back{width:100%;height:100%}
   .request-detail button{width:48%;font-size:16px;min-height:44px}
   .request-finished{padding:2px 0}
 }
+@container requests (max-height:415px){
+  .request-slip .request-grade{font-size:11px}
+  .request-author>span{display:flex;align-items:center;gap:7px;font-size:13px}
+  .request-author>img{height:27px}
+  .request-coins{font-size:14px;margin-top:0}
+}
 @container requests (max-height:350px){
   .request-copy h3::before,.request-copy h3::after,.request-detail::before,.request-detail::after{display:none}
-  .request-slip>b{font-size:14px}
-  .request-author>img,.request-slip .request-grade{display:none}
-  .request-author>span{display:flex;align-items:center;gap:8px;font-size:13px}
-  .request-slip{padding-top:10px}
-  .request-coins{font-size:14px;margin-top:0}
+  .request-author>img{display:none}
+  .request-slip{padding:14px 2px 4px}
+  .request-slip .request-grade{font-size:10px;padding:1px 4px 3px;top:0}
   .request-detail{padding-block:10px}
   .request-heading>img{height:28px}
-  .request-copy h3{display:inline;font-size:17px}
-  .request-byline{display:inline-flex;margin:0 0 0 8px;gap:5px;vertical-align:top}
-  .request-copy p{margin:3px 0;padding:4px 0;line-height:1.32}
+  .request-byline{margin:2px 0 0;gap:5px}
+  .request-copy p{margin:3px 0;padding:3px 0;line-height:1.3}
+  .request-copy:has(li:nth-child(5)) p{font-size:13px;word-break:normal;line-height:1.26}
+  .request-copy:has(li:nth-child(5)) li span{width:19px}
   .request-copy h4{margin-bottom:2px}
 }
 /* The map has its own edge-to-edge viewport. Only its controls respect the safe area. */
@@ -1154,6 +1166,9 @@ table.materials-table :is(th,td):last-child{text-align:right;white-space:nowrap;
 }
 #upgrade-guide[data-step="inn"] .upgrade-hand{left:61%;top:59%}
 #upgrade-guide[data-step="bag"] .upgrade-hand{left:35%}
+#upgrade-guide[data-step="request-tap"] .upgrade-hand{left:55%;top:48%}
+#upgrade-guide[data-step="request-welcome"] .upgrade-spot::before{box-shadow:none}
+#upgrade-guide[data-step^="request-"] #book-guide-note{max-width:min(316px,41vw);word-break:keep-all;text-wrap:balance}
 #upgrade-guide.observing{--shade:rgba(27,20,16,.64);pointer-events:auto;touch-action:none}
 #upgrade-guide.observing::before{clip-path:none}
 #upgrade-guide.observing .upgrade-hand{display:none}
@@ -5145,7 +5160,7 @@ function normalizeGuestLevels(saved,maxLevel=Number.MAX_SAFE_INTEGER){
 }
 function newState(){
   const s={v:1,t:0,gold:0,food:20,wood:12,herb:0,ore:0,inn:1,buildEnd:0,boardBuilt:false,boardBuildEnd:0,
-    recipeGiftFrom:'',chamusaeGiftPending:false,requests:null,
+    recipeGiftFrom:'',chamusaeGiftPending:false,requests:null,requestGuideSeen:false,
     /* DEV_ONLY_START */
     quickTimers:false,quickWorkBase:{},
     /* DEV_ONLY_END */
@@ -5672,30 +5687,22 @@ function gradedItemLabel(item){
   return !item.grade||item.grade==='일반'?item.name:item.grade+' '+item.name;
 }
 
-// 마을 의뢰 (2026-12-14). 재료가 처음 나오는 모험 등급은 아이템 자체 등급과 다르다.
-const REQUEST_GROUPS={
-  F흔함:{rank:'F',rarity:'흔함',ids:['leaf','twig','pebble']},
-  F귀함:{rank:'F',rarity:'귀함',ids:['leather','bone','rope','gravel']},
-  E흔함:{rank:'E',rarity:'흔함',ids:['wolf-tooth','twig:희귀','broken-arrow','leather:희귀','leaf:희귀','worn-glove']},
-  E귀함:{rank:'E',rarity:'귀함',ids:['wild-mushroom','bone:희귀','slime-jelly','spider-silk','bat-wing','rope:희귀','pebble:희귀','gravel:희귀']}
-};
+// 마을 의뢰. 번호는 저장에 쓰므로 제목이나 사연을 고쳐도 유지한다.
+// 노션 의뢰서 https://app.notion.com/p/43674200f81581c3b293d9c63c1b7d68
 const REQUEST_LEVEL=4,REQUEST_COUNT=6;
-const REQUEST_AMOUNTS={흔함:[3,4,5],귀함:[1,2,3]};
-// 의뢰의 흔함·귀함은 가방의 품질과 다르다. 두 묶음 모두 한 종류당 평균 40골드다.
-const REQUEST_REWARD_VERSION=2;
-const REQUEST_MATERIAL_GOLD=new Map(Object.values(REQUEST_GROUPS).flatMap(group=>
-  group.ids.map(id=>[id,group.rarity==='귀함'?20:10])));
 const REQUEST_TEXT={
   label:'의뢰판',
   locked:'여관 '+REQUEST_LEVEL+'레벨에 열려요',
-  guide:'마을 주민들이 부탁을 붙여 두는 곳이에요. 필요한 재료를 건네주면 골드로 사례해요. 의뢰서는 매일 0시에 새로 붙어요.',
+  guide:['의뢰 시스템이 해금되었어요!','이곳은 마을 손님들이 부탁을 붙여 두는 곳이에요!',
+    '필요한 재료를 건네주면 골드로 사례해 줘요.','의뢰서는 매일 0시에 새로 붙어요.'],
   title:'오늘의 의뢰',
   reset:'초기화 까지',
-  grades:'일반 · 희귀 · 영웅',
+  left:'남은 의뢰 〔남은 수〕/6',
+  author:'의뢰자 〔손님 이름〕',
   heading:'필요한 재료',
   material:'〔재료 이름〕 〔가진 개수〕/〔필요 개수〕',
   reward:'보상 〔골드〕골드',
-  give:'완료',
+  give:'건네주기',
   shortage:'재료가 모자라요',
   confirm:'〔필요한 것〕를 건네고 〔골드〕골드를 받을까요?',
   actions:'건네주기 · 그만두기',
@@ -5703,146 +5710,221 @@ const REQUEST_TEXT={
   stamp:'해결',
   finished:'오늘 의뢰를 모두 해결했어요. 내일 0시에 새 의뢰서가 붙어요.'
 };
-const REQUEST_GRADES=REQUEST_TEXT.grades.split(' · ');
-const REQUEST_RULES=[
-  {grade:REQUEST_GRADES[0],weight:60,bonus:0,legacyPrice:60,slots:[1,2],first:['F흔함'],rest:['F흔함']},
-  {grade:REQUEST_GRADES[1],weight:30,bonus:60,legacyPrice:80,slots:[2],first:['F흔함'],rest:['F귀함','E흔함','E귀함']},
-  {grade:REQUEST_GRADES[2],weight:10,bonus:120,legacyPrice:90,slots:[3,4],first:['F귀함','E귀함'],rest:['F흔함','F귀함','E흔함','E귀함']}
+// 도감의 희귀도 순서. 고급 이상은 실제 의뢰서가 생기기 전까지 추첨에서 제외한다.
+const REQUEST_WEIGHTS={일반:54,희귀:27,레어:9,고급:4,영웅:3,전설:1.5,유니크:1,레전드:.5};
+const REQUEST_GRADES=[...GUEST_RARITIES];
+const REQUEST_MAX_GRADE={F:'희귀',E:'레어',D:'고급',C:'영웅',B:'전설',A:'유니크',S:'레전드'};
+const REQUEST_CATALOG=[
+  {"id":"Q0101","guestId":"dodoring","grade":"일반","title":"물 수제비 해보고 싶다…","story":"나 물 수제비 던져보고 싶은데 돌멩이 좀 구해다 주세요.","materials":[{"id":"pebble","amount":3}],"gold":210},
+  {"id":"Q0102","guestId":"dodoring","grade":"일반","title":"인터뷰 의자","story":"다람쥐 씨를 인터뷰하기로 했어요. 그런데 의자가 너무 커서 다람쥐 씨가 안 보여요! 다람쥐 크기 의자를 만들어 주세요.","materials":[{"id":"twig","amount":4}],"gold":280},
+  {"id":"Q0103","guestId":"dodoring","grade":"일반","title":"잉크가 똑 떨어졌어요","story":"잉크가 똑 떨어졌어요. 마감은 오늘이에요! 초록색 신문도 나름 멋지지 않을까요? 잉크 대신 쓸 걸 좀 구해 주세요.","materials":[{"id":"leaf","amount":3}],"gold":210},
+  {"id":"Q0104","guestId":"dodoring","grade":"일반","title":"취재 수첩 정리","story":"취재 수첩이 베개만큼 두꺼워졌어요. 어디에 뭘 적었는지 저도 몰라요… 수첩 사이사이 끼워 둘 책갈피를 만들 걸 구해 주세요.","materials":[{"id":"leaf","amount":2},{"id":"twig","amount":1}],"gold":210},
+  {"id":"Q0105","guestId":"dodoring","grade":"희귀","title":"특종의 냄새","story":"숲에서 수상한 걸 주웠어요. 이건 분명 특종이에요! 똑같은 걸 하나 더 구해다 나란히 놓고 비교 사진을 찍어야 해요.","materials":[{"id":"bone","amount":1},{"id":"leather","amount":4}],"gold":350},
+  {"id":"Q0106","guestId":"dodoring","grade":"희귀","title":"기자 가방 끈","story":"특종을 쫓아 뛰다가 가방 끈이 끊어졌어요. 특종도 놓쳤고요… 다음엔 안 놓치게 튼튼한 끈을 달아 주세요.","materials":[{"id":"leather","amount":2},{"id":"rope","amount":4}],"gold":420},
+  {"id":"Q0107","guestId":"dodoring","grade":"희귀","title":"독자 편지","story":"독자 편지가 한 통 왔어요! '사진 배경이 너무 심심해요.' 한 통이지만 소중한 독자예요. 멋진 배경을 꾸밀 걸 구해 주세요.","materials":[{"id":"gravel","amount":2},{"id":"leaf","amount":2},{"id":"twig","amount":1}],"gold":350},
+  {"id":"Q0108","guestId":"dodoring","grade":"희귀","title":"원고 대참사","story":"마감 30분 전에 바람이 원고를 몽땅 날려 버렸어요! 겨우 다 주워 왔는데 또 날아가면 저는 끝이에요. 원고를 눌러 둘 걸 구해 주세요.","materials":[{"id":"pebble","amount":3},{"id":"gravel","amount":3}],"gold":420},
+  {"id":"Q0201","guestId":"bami","grade":"일반","title":"연장이 사라졌네","story":"망치 손잡이가 또 없어졌네. 범인은 아마 도르일세… 아니, 증거는 없네만. 새 손잡이를 깎을 걸 좀 구해 주게.","materials":[{"id":"twig","amount":3}],"gold":210},
+  {"id":"Q0202","guestId":"bami","grade":"일반","title":"삐걱이는 다리","story":"개울 다리 판자가 밟을 때마다 노래를 부르네. 듣기엔 나쁘지 않네만, 무너지기 전에 손봐야지.","materials":[{"id":"twig","amount":3},{"id":"pebble","amount":1}],"gold":280},
+  {"id":"Q0203","guestId":"bami","grade":"일반","title":"숫돌이 닳았네","story":"연장을 하도 갈았더니 숫돌이 다 닳았네. 이러다간 숫돌을 갈 숫돌이 필요하겠어.","materials":[{"id":"pebble","amount":4}],"gold":280},
+  {"id":"Q0204","guestId":"bami","grade":"일반","title":"의자 다리 하나","story":"도르가 의자에 앉자마자 다리 하나가 부러졌네. 도르는 의자가 약했다고 하더군. …새 다리를 만들 걸 부탁하네.","materials":[{"id":"twig","amount":2},{"id":"pebble","amount":1}],"gold":210},
+  {"id":"Q0205","guestId":"bami","grade":"희귀","title":"짐수레 고치기","story":"짐수레 바퀴가 어찌나 덜컹거리는지 엉덩이가 다 얼얼하네. 바퀴를 손볼 걸 좀 구해 주게.","materials":[{"id":"leather","amount":2},{"id":"twig","amount":2},{"id":"pebble","amount":1}],"gold":350},
+  {"id":"Q0206","guestId":"bami","grade":"희귀","title":"연장 걸이","story":"바닥에 둔 연장에 오늘만 세 번 걸려 넘어졌네. 연장을 걸어 둘 데를 만들어야겠어.","materials":[{"id":"twig","amount":3},{"id":"rope","amount":2}],"gold":350},
+  {"id":"Q0207","guestId":"bami","grade":"희귀","title":"모험가 방패 수리","story":"모험가 방패를 고쳐 달라고 들어왔는데 이빨 자국이 가득하네. 몬스터 자국인지 모험가 자국인지는 묻지 않았네.","materials":[{"id":"leather","amount":4},{"id":"twig","amount":2}],"gold":420},
+  {"id":"Q0208","guestId":"bami","grade":"희귀","title":"고쳐 달라는 게 너무 많네","story":"어제 하루 고쳐 달라고 들어온 게 열두 개일세. 의자, 울타리, 지붕, 그리고… 고친 의자를 또 부순 의자. 재료가 산더미로 필요하네.","materials":[{"id":"twig","amount":2},{"id":"pebble","amount":1},{"id":"gravel","amount":1},{"id":"rope","amount":1},{"id":"leather","amount":1}],"gold":420},
+  {"id":"Q0301","guestId":"haeba","grade":"일반","title":"해바라기가 너무 커요","story":"해바라기가 저보다 커져 버렸어요. 이제 제가 해바라기 그늘에서 쉬어요… 쓰러지기 전에 받쳐 줄 게 필요해요.","materials":[{"id":"twig","amount":4}],"gold":280},
+  {"id":"Q0302","guestId":"haeba","grade":"일반","title":"씨앗 화분","story":"씨앗은 많은데 화분은 하나예요. 씨앗들이 서로 자리를 두고 싸울 것 같아요. 화분을 더 만들어 주세요.","materials":[{"id":"pebble","amount":3}],"gold":210},
+  {"id":"Q0303","guestId":"haeba","grade":"일반","title":"그늘 만들기","story":"새싹들이 햇볕에 그을려서 빨개졌어요. 저처럼 해를 좋아할 줄 알았는데… 그늘을 만들어 줄 게 필요해요.","materials":[{"id":"leaf","amount":3},{"id":"twig","amount":1}],"gold":280},
+  {"id":"Q0304","guestId":"haeba","grade":"일반","title":"씨앗 이름표","story":"씨앗을 심었는데 어디에 뭘 심었는지 까먹었어요. 싹이 나면 알겠죠? 다음부턴 이름표를 꽂아 둘래요.","materials":[{"id":"twig","amount":2},{"id":"leaf","amount":1}],"gold":210},
+  {"id":"Q0305","guestId":"haeba","grade":"희귀","title":"씨앗 도둑","story":"새들이 씨앗을 자꾸 훔쳐 먹어요. 딸랑딸랑 소리 나는 걸 달아 두면 도망가겠죠? 제가 먼저 놀라지만 않으면요.","materials":[{"id":"bone","amount":2},{"id":"rope","amount":1},{"id":"twig","amount":2}],"gold":350},
+  {"id":"Q0306","guestId":"haeba","grade":"희귀","title":"정원 사이 작은 길","story":"정원에 길이 없어서 새싹을 자꾸 밟아요. 제가요. 밟지 않게 작은 길을 깔고 싶어요.","materials":[{"id":"gravel","amount":4},{"id":"pebble","amount":2}],"gold":420},
+  {"id":"Q0307","guestId":"haeba","grade":"희귀","title":"씨앗 자루","story":"씨앗 자루에 구멍이 났었나 봐요. 지나간 자리에 싹이 줄줄이 났어요. 덕분에 길은 예뻐졌지만 새 자루가 필요해요.","materials":[{"id":"leather","amount":3},{"id":"rope","amount":1},{"id":"leaf","amount":1}],"gold":350},
+  {"id":"Q0308","guestId":"haeba","grade":"희귀","title":"잎사귀 이불","story":"밤이 되니까 씨앗들이 추워하는 것 같아요. 한 알 한 알 이불을 덮어 주려고요. 씨앗이 좀… 많아요.","materials":[{"id":"leaf","amount":4},{"id":"leather","amount":2}],"gold":420},
+  {"id":"Q0401","guestId":"puru","grade":"일반","title":"약초 빻는 돌","story":"아닛! 약초 빻는 돌이 반으로 쪼개졌어요… 너무 세게 빻았나 봐요. 이건 운명이야… 새 걸 찾으라는 운명!","materials":[{"id":"pebble","amount":3}],"gold":210},
+  {"id":"Q0402","guestId":"puru","grade":"일반","title":"약초 건조대","story":"약초를 말릴 데가 없어서 머리에 얹어 말리고 있어요. 아닛, 목이 아파! 건조대를 만들어 주세요.","materials":[{"id":"twig","amount":3},{"id":"leaf","amount":1}],"gold":280},
+  {"id":"Q0403","guestId":"puru","grade":"일반","title":"약초 바구니","story":"약초를 캐서 오는데 바구니 바닥이 쑥 빠졌어요. 뒤를 보니 약초 길이 생겼어요… 이건 운명이야. 새 바구니가 필요하다는!","materials":[{"id":"twig","amount":2},{"id":"leaf","amount":2}],"gold":280},
+  {"id":"Q0404","guestId":"puru","grade":"일반","title":"약초 향 베개","story":"약초 향을 맡으면 잠이 잘 온대요. 그래서 베개를 만들려고요. 아닛, 만들기도 전에 벌써 졸려요…","materials":[{"id":"leaf","amount":3}],"gold":210},
+  {"id":"Q0405","guestId":"puru","grade":"희귀","title":"해바에게 줄 약초 주머니","story":"해바가 요즘 기침을 해요. 약초 주머니를 만들어 줄 거예요. 아닛, 생각만 해도 너무 멋져서 제가 갖고 싶어요!","materials":[{"id":"leather","amount":2},{"id":"leaf","amount":3}],"gold":350},
+  {"id":"Q0406","guestId":"puru","grade":"희귀","title":"약초 다발","story":"약초가 바람에 다 흩어졌어요. 아닛! 단단히 묶어 둘 걸 구해 주세요. 이번엔 운명도 못 풀게요.","materials":[{"id":"rope","amount":3},{"id":"leaf","amount":2}],"gold":350},
+  {"id":"Q0407","guestId":"puru","grade":"희귀","title":"약초 빻는 막대","story":"돌은 새로 구했는데 이번엔 빻는 막대가 부러졌어요. 아닛… 이건 운명이야. 하나씩 차례로 부러지는 운명.","materials":[{"id":"bone","amount":2},{"id":"twig","amount":4}],"gold":420},
+  {"id":"Q0408","guestId":"puru","grade":"희귀","title":"약초 말리기 대작전","story":"약초를 너무 많이 캐 왔어요. 방바닥까지 약초예요… 건조대를 열 개는 만들어야 해요. 이건 운명이야…!","materials":[{"id":"twig","amount":3},{"id":"rope","amount":2},{"id":"gravel","amount":1}],"gold":420},
+  {"id":"Q0501","guestId":"dor","grade":"일반","title":"디딤돌","story":"개울에 디딤돌을 놓다가 하나를 떨어뜨렸군. 그걸 주우려다 하나 더 떨어뜨렸네. …넉넉히 부탁하네.","materials":[{"id":"pebble","amount":4}],"gold":280},
+  {"id":"Q0502","guestId":"dor","grade":"일반","title":"끌 손잡이","story":"끌 손잡이가 부러졌네. 바미의 망치 손잡이 얘기는 꺼내지 말게. 그건 다른 일일세.","materials":[{"id":"twig","amount":3}],"gold":210},
+  {"id":"Q0503","guestId":"dor","grade":"일반","title":"온천 깔개","story":"온천 바위가 너무 딱딱하군. 나이가 들면 엉덩이가 소중하다네. 깔고 앉을 걸 좀 구해 주게.","materials":[{"id":"leaf","amount":4}],"gold":280},
+  {"id":"Q0504","guestId":"dor","grade":"일반","title":"공사장 표시","story":"공사장에 누가 자꾸 들어오는군. 대부분은 도도링이지. 들어오지 말라는 표시를 세워야겠네.","materials":[{"id":"twig","amount":2},{"id":"pebble","amount":1}],"gold":210},
+  {"id":"Q0505","guestId":"dor","grade":"희귀","title":"안전모 끈","story":"오늘만 안전모가 열두 번 벗겨졌네. 열세 번째엔 머리에 망치가 떨어질 뻔했군. 끈을 새로 달아야겠어.","materials":[{"id":"leather","amount":3},{"id":"rope","amount":2}],"gold":350},
+  {"id":"Q0506","guestId":"dor","grade":"희귀","title":"무거운 짐","story":"짐을 들다가 허리에서 '뚝' 소리가 났네. 짐에서 난 소리였으면 좋겠군. 짐을 묶어 끌고 갈 걸 구해 주게.","materials":[{"id":"rope","amount":4},{"id":"twig","amount":2}],"gold":420},
+  {"id":"Q0507","guestId":"dor","grade":"희귀","title":"앞치마 주머니","story":"앞치마 주머니가 또 터졌네. 보송한테 가면 잔소리를 한 시간은 듣지. 내가 몰래 고칠 테니 재료만 구해 주게.","materials":[{"id":"leather","amount":4},{"id":"bone","amount":1}],"gold":350},
+  {"id":"Q0508","guestId":"dor","grade":"희귀","title":"은퇴는 언제","story":"이번 공사가 정말 마지막일세. …지난번에도 그렇게 말했지만, 이번엔 진짜라네. 마지막이니까 넉넉히 부탁하네.","materials":[{"id":"gravel","amount":3},{"id":"pebble","amount":2},{"id":"rope","amount":1}],"gold":420},
+  {"id":"Q0601","guestId":"namuna","grade":"일반","title":"새 메뉴 시험","story":"새 메뉴 '돌 라테'를 만들어 보려고요. 돌은 장식이에요. …아마도요. 맛보기 전에 재료부터 구해 주세요!","materials":[{"id":"pebble","amount":2},{"id":"leaf","amount":2}],"gold":280},
+  {"id":"Q0602","guestId":"namuna","grade":"일반","title":"카페 창가 꾸미기","story":"카페 창가가 너무 휑해서 손님들이 창밖 말고 저만 봐요. 부끄러우니까 창가 좀 꾸며 주세요.","materials":[{"id":"leaf","amount":2},{"id":"pebble","amount":1}],"gold":210},
+  {"id":"Q0603","guestId":"namuna","grade":"일반","title":"새로 만든 차","story":"새로 만든 차를 맛본 손님이 '나뭇잎 맛이 나요'래요. 칭찬인지 모르겠어요. 일단 더 만들어 볼래요.","materials":[{"id":"leaf","amount":4}],"gold":280},
+  {"id":"Q0604","guestId":"namuna","grade":"일반","title":"의자가 모자라요","story":"손님 한 분이 의자 세 개를 차지하고 주무세요. 깨울 수는 없으니까 의자를 더 만들어야겠어요.","materials":[{"id":"twig","amount":3}],"gold":210},
+  {"id":"Q0605","guestId":"namuna","grade":"희귀","title":"카페 앞 강아지","story":"카페 앞에 매일 오는 강아지가 있어요. 간식을 주면 단골이 돼 주지 않을까요? 손님은 아니고 강아지지만요.","materials":[{"id":"bone","amount":3},{"id":"leaf","amount":2}],"gold":350},
+  {"id":"Q0606","guestId":"namuna","grade":"희귀","title":"메뉴판","story":"메뉴판 글씨가 다 지워져서 손님들이 다 '커피'만 시켜요. 사실 커피밖에 안 남았어요. 새 메뉴판을 만들어야겠어요.","materials":[{"id":"twig","amount":3},{"id":"leather","amount":2}],"gold":350},
+  {"id":"Q0607","guestId":"namuna","grade":"희귀","title":"카페 간판","story":"바람에 카페 간판이 날아갔어요. 옆 마을 지붕 위에 있대요. 가지러 가기 무서우니까 새로 만들래요.","materials":[{"id":"twig","amount":3},{"id":"rope","amount":2},{"id":"gravel","amount":1}],"gold":420},
+  {"id":"Q0608","guestId":"namuna","grade":"희귀","title":"내가 탈모라고?","story":"요즘 너무 머리카락이 많이 빠지는 것 같아요… 아직 결혼도 못했는데… ㅜㅜ 더 빠지기 전에 빨리 붙여야겠어요.","materials":[{"id":"leaf","amount":5},{"id":"leather","amount":1}],"gold":420},
+  {"id":"Q0701","guestId":"jinuk","grade":"일반","title":"수건 걸이","story":"다들 제 머리 위 수건을 제 머리인 줄 알아요. 가끔은 수건을 걸어 두고 싶어요. 수건 걸이를 만들어 주세요.","materials":[{"id":"twig","amount":3},{"id":"pebble","amount":1}],"gold":280},
+  {"id":"Q0702","guestId":"jinuk","grade":"일반","title":"따뜻한 베개","story":"온천에 못 가는 날엔 따뜻하게 데운 걸 안고 자요. 그런데 어젯밤에 그게 굴러서 침대 밑으로 들어갔어요. 하나 더 필요해요.","materials":[{"id":"pebble","amount":3}],"gold":210},
+  {"id":"Q0703","guestId":"jinuk","grade":"일반","title":"온천 부채","story":"온천에서 나오면 너무 더워요. 그래서 또 들어가요. 그러면 또 더워요… 부채가 있으면 이걸 끊을 수 있을 것 같아요.","materials":[{"id":"leaf","amount":3},{"id":"twig","amount":1}],"gold":280},
+  {"id":"Q0704","guestId":"jinuk","grade":"일반","title":"온천 가는 길 표지판","story":"온천 가는 길에 표지판이 없어서 손님들이 자꾸 제 집으로 와요. 제 집에도 따뜻한 물은 있지만요.","materials":[{"id":"twig","amount":2},{"id":"leaf","amount":1}],"gold":210},
+  {"id":"Q0705","guestId":"jinuk","grade":"희귀","title":"온천 냄새 주머니","story":"온천에서 나오면 온천 냄새가 금방 사라져요. 너무 아까워요! 냄새를 담아 들고 다닐 주머니를 만들 거예요.","materials":[{"id":"leather","amount":3},{"id":"rope","amount":1},{"id":"leaf","amount":2}],"gold":420},
+  {"id":"Q0706","guestId":"jinuk","grade":"희귀","title":"수건 끈","story":"수건이 자꾸 흘러내려서 눈을 가려요. 모자 아니에요. 수건이에요. 그래서 끈으로 묶어 둘 거예요.","materials":[{"id":"rope","amount":3},{"id":"leather","amount":2}],"gold":350},
+  {"id":"Q0707","guestId":"jinuk","grade":"희귀","title":"등 긁개","story":"온천에 들어가면 꼭 등이 가려워요. 손이 안 닿아요. 등 긁개를 만들어 주세요.","materials":[{"id":"bone","amount":2},{"id":"twig","amount":3}],"gold":350},
+  {"id":"Q0708","guestId":"jinuk","grade":"희귀","title":"하루 세 번 온천","story":"온천을 하루 세 번 갔더니 발가락이 쪼글쪼글해졌어요. 그래도 내일도 갈 거예요. 온천 옆에 베고 누울 자리를 만들면 최고거든요.","materials":[{"id":"gravel","amount":2},{"id":"leaf","amount":4}],"gold":420},
+  {"id":"Q0801","guestId":"bosong","grade":"일반","title":"단추 실종","story":"누가 단추를 사탕인 줄 알고 몽땅 집어 갔어요! 맛이 없었을 텐데… 단추를 새로 만들 걸 구해 주세요.","materials":[{"id":"pebble","amount":3}],"gold":210},
+  {"id":"Q0802","guestId":"bosong","grade":"일반","title":"새 옷 견본","story":"새 옷 견본을 만들어 보려고요. 이번엔 아무도 안 써 본 걸로 만들 거예요. 이상할 것 같죠? 두고 보세요!","materials":[{"id":"leaf","amount":3},{"id":"twig","amount":1}],"gold":280},
+  {"id":"Q0803","guestId":"bosong","grade":"일반","title":"바늘꽂이","story":"바늘꽂이를 잃어버려서 바늘을 소매에 꽂아 두었어요. 그러고는 팔을 긁었어요. 아야. 바늘꽂이가 필요해요.","materials":[{"id":"leaf","amount":3}],"gold":210},
+  {"id":"Q0804","guestId":"bosong","grade":"일반","title":"옷걸이","story":"옷걸이가 모자라서 옷을 쌓아 두었더니 옷 산이 됐어요. 그 안에 제 가위도 있어요. 옷걸이를 만들어 주세요.","materials":[{"id":"twig","amount":4}],"gold":280},
+  {"id":"Q0805","guestId":"bosong","grade":"희귀","title":"도르의 앞치마","story":"도르가 앞치마를 또 찢었대요. 벌써 일곱 번째예요! 장난은 안 받아 줘도 앞치마는 만들어 줘야죠. 이번엔 절대 안 찢어지게요.","materials":[{"id":"leather","amount":4},{"id":"rope","amount":2}],"gold":420},
+  {"id":"Q0806","guestId":"bosong","grade":"희귀","title":"줄자","story":"줄자가 없어서 손가락으로 재고 있어요. 그래서 요즘 옷은 다 '손가락 서른 개' 크기예요. 새 줄자가 필요해요.","materials":[{"id":"rope","amount":2},{"id":"leather","amount":1},{"id":"twig","amount":2}],"gold":350},
+  {"id":"Q0807","guestId":"bosong","grade":"희귀","title":"지눅에게 줄 신발","story":"지눅이 온천 갈 때 맨발로 다니더라고요. 신발을 만들어 주려고요. 도르는요? 도르는 안 신어도 돼요.","materials":[{"id":"leather","amount":3},{"id":"leaf","amount":2}],"gold":350},
+  {"id":"Q0808","guestId":"bosong","grade":"희귀","title":"숲 패션쇼","story":"올가을 유행은 숲에서 주운 걸로 만든 옷이에요! 누가 정했냐고요? 제가 지금 정했어요. 패션쇼까지 한 벌 다 만들려면 잔뜩 필요해요.","materials":[{"id":"leaf","amount":2},{"id":"leather","amount":1},{"id":"bone","amount":1},{"id":"gravel","amount":1},{"id":"rope","amount":1}],"gold":420},
+  {"id":"Q0901","guestId":"yeoul","grade":"일반","title":"물길 표시","story":"물길이 바뀌었어요. 표시를 새로 해야 해요. …지난번 표시는 오리가 가져갔어요.","materials":[{"id":"twig","amount":2},{"id":"pebble","amount":2}],"gold":280},
+  {"id":"Q0902","guestId":"yeoul","grade":"일반","title":"배 손보기","story":"배에 물이 조금 새요. 조금요. …사실 많이요.","materials":[{"id":"leaf","amount":3}],"gold":210},
+  {"id":"Q0903","guestId":"yeoul","grade":"일반","title":"배 지붕","story":"비 오는 날 배를 몰면 저만 다 젖어요. 손님은 안 젖어요. 저도 안 젖고 싶어요.","materials":[{"id":"leaf","amount":3},{"id":"twig","amount":1}],"gold":280},
+  {"id":"Q0904","guestId":"yeoul","grade":"일반","title":"선착장 말뚝","story":"말뚝이 빠져서 배가 혼자 떠났어요. 다시 데려왔어요. …말뚝이 필요해요.","materials":[{"id":"twig","amount":3}],"gold":210},
+  {"id":"Q0905","guestId":"yeoul","grade":"희귀","title":"끊어진 낚싯줄","story":"아주 큰 물고기였어요. 줄이 끊어졌어요. …다음엔 안 놓쳐요.","materials":[{"id":"rope","amount":3},{"id":"bone","amount":1},{"id":"twig","amount":1}],"gold":350},
+  {"id":"Q0906","guestId":"yeoul","grade":"희귀","title":"닻","story":"배를 세우고 낮잠을 자면 배가 떠내려가요. 일어나면 다른 마을이에요. 닻이 필요해요.","materials":[{"id":"gravel","amount":3},{"id":"rope","amount":2},{"id":"pebble","amount":1}],"gold":420},
+  {"id":"Q0907","guestId":"yeoul","grade":"희귀","title":"노 손잡이","story":"노를 너무 오래 저었어요. 손에 물집이 생겼어요. 손잡이를 감싸고 싶어요.","materials":[{"id":"leather","amount":3},{"id":"twig","amount":2}],"gold":350},
+  {"id":"Q0908","guestId":"yeoul","grade":"희귀","title":"배 위의 낮잠","story":"배 위에서 잠깐 졸았어요. 일어나 보니 노가 둘 다 없었어요. …새로 깎아야 해요. 넉넉히요.","materials":[{"id":"twig","amount":4},{"id":"leather","amount":2}],"gold":420},
+  {"id":"Q1001","guestId":"beoseo","grade":"일반","title":"쓰러진 안내판","story":"숲 안내판이 또 쓰러졌어요! 이번엔 제가 기대서 그런 거 아니에요. 아마도요! 단단하게 받쳐 둘래요!","materials":[{"id":"pebble","amount":3},{"id":"twig","amount":1}],"gold":280},
+  {"id":"Q1002","guestId":"beoseo","grade":"일반","title":"길 안내 막대","story":"길을 안내할 때 쓰던 막대가 부러졌어요! 너무 신나게 휘둘렀나 봐요! 새 막대가 필요해요!","materials":[{"id":"twig","amount":3}],"gold":210},
+  {"id":"Q1003","guestId":"beoseo","grade":"일반","title":"숲속 의자","story":"숲길 안내를 하면서 말을 너무 많이 했더니 다리보다 입이 먼저 지쳐요! 앉아서 말할 수 있게 의자를 만들래요!","materials":[{"id":"twig","amount":2},{"id":"pebble","amount":2}],"gold":280},
+  {"id":"Q1004","guestId":"beoseo","grade":"일반","title":"숲 지도","story":"숲 지도를 만들고 있어요! 지금까지 그린 길은 다 제가 헤맨 길이에요! 그래도 그게 제일 정확해요!","materials":[{"id":"leaf","amount":3}],"gold":210},
+  {"id":"Q1005","guestId":"beoseo","grade":"희귀","title":"숲길 꾸미기","story":"숲길 갈림길마다 다들 헷갈려해요! 사실 저도 가끔 헷갈려요! 길 표시를 해 두면 딱일 거예요!","materials":[{"id":"gravel","amount":2},{"id":"twig","amount":2},{"id":"leaf","amount":1}],"gold":350},
+  {"id":"Q1006","guestId":"beoseo","grade":"희귀","title":"안내 피리","story":"하루 종일 '이쪽이에요!' 하고 외쳤더니 목소리가 안 나와요! …지금 속삭이는 중이에요! 대신 불 피리를 만들래요!","materials":[{"id":"bone","amount":3},{"id":"twig","amount":2}],"gold":350},
+  {"id":"Q1007","guestId":"beoseo","grade":"희귀","title":"흔들다리","story":"개울 건너는 흔들다리가 너무 흔들려요! 재밌긴 한데 다들 무서워해요! 단단하게 고쳐 둘래요!","materials":[{"id":"rope","amount":3},{"id":"twig","amount":3}],"gold":420},
+  {"id":"Q1008","guestId":"beoseo","grade":"희귀","title":"숲속 쉼터","story":"숲길을 하루 종일 안내했더니 다리가 후들후들해요! 중간중간 쉬어 갈 자리를 만들 거예요. 저 혼자 쓰려는 거 아니에요. 아마도요!","materials":[{"id":"gravel","amount":2},{"id":"leather","amount":2},{"id":"leaf","amount":2}],"gold":420},
+  {"id":"Q1101","guestId":"danhong","grade":"일반","title":"온천 나들이","story":"이웃들이랑 온천에 가기로 했어요. 깔고 앉을 걸 챙기려는데, 다들 한번 앉으면 안 일어나서 넉넉히 있어야겠어요. 호호.","materials":[{"id":"leaf","amount":4}],"gold":280},
+  {"id":"Q1102","guestId":"danhong","grade":"일반","title":"고양이 숨숨집","story":"우리 고양이가 숨을 데가 없다고 자꾸 제 이불 속으로 들어와요. 고양이만의 숨숨집을 만들어 주려고요.","materials":[{"id":"twig","amount":3},{"id":"leaf","amount":1}],"gold":280},
+  {"id":"Q1103","guestId":"danhong","grade":"일반","title":"장독 뚜껑","story":"우리 고양이가 장독 뚜껑 위에서 낮잠을 자다가 뚜껑이랑 같이 떨어졌어요. 고양이는 멀쩡하고 뚜껑만 깨졌어요. 호호.","materials":[{"id":"pebble","amount":3}],"gold":210},
+  {"id":"Q1104","guestId":"danhong","grade":"일반","title":"빨래 말리기","story":"오늘 볕이 좋아서 빨래를 잔뜩 했는데 널 데가 없네요. 빨랫줄 받칠 걸 구해 주면 고맙겠어요.","materials":[{"id":"twig","amount":3}],"gold":210},
+  {"id":"Q1105","guestId":"danhong","grade":"희귀","title":"고양이 구하기","story":"우리 집 고양이가 숲으로 뛰어들어간 것 같아요! 제발 찾아주세요. 검은색 고양이고 등에 흰 줄 무늬랑 목에 보라색 목걸이가 걸려있어요.","materials":[{"id":"bone","amount":2},{"id":"rope","amount":1},{"id":"leaf","amount":2}],"gold":350},
+  {"id":"Q1106","guestId":"danhong","grade":"희귀","title":"고양이 방울","story":"우리 고양이가 자꾸 숨어서 찾기가 힘들어요. 방울을 달아 주려는데, 고양이가 방울을 싫어하면 어쩌죠?","materials":[{"id":"bone","amount":2},{"id":"leather","amount":1},{"id":"rope","amount":1},{"id":"pebble","amount":1}],"gold":350},
+  {"id":"Q1107","guestId":"danhong","grade":"희귀","title":"도르와 바미의 도시락","story":"도르랑 바미가 점심도 거르고 일한대요. 도시락을 싸 주려고요. 둘이 사이좋게 나눠 먹으면 좋겠네요. 호호.","materials":[{"id":"leaf","amount":4},{"id":"leather","amount":1}],"gold":350},
+  {"id":"Q1108","guestId":"danhong","grade":"희귀","title":"김장","story":"김장을 조금만 하려고 했는데 또 한 솥이 됐어요. 이웃들한테 나눠 주려면 쌀 것도 누를 것도 많이 필요해요. 아이고, 손이 커서 큰일이에요.","materials":[{"id":"leaf","amount":3},{"id":"gravel","amount":3}],"gold":420},
+  {"id":"Q1201","guestId":"eunaeng","grade":"일반","title":"새 심지","story":"등잔 심지가 다 탔어요. 새로 꼬아 만들려고요. 조용히… 금방 끝낼게요.","materials":[{"id":"leaf","amount":3}],"gold":210},
+  {"id":"Q1202","guestId":"eunaeng","grade":"일반","title":"등불 받침","story":"등불 받침이 흔들려서 그림자가 춤을 춰요. 다들 무섭대요. 저는 조금 재밌었어요… 그래도 고쳐야겠죠.","materials":[{"id":"pebble","amount":4}],"gold":280},
+  {"id":"Q1203","guestId":"eunaeng","grade":"일반","title":"등불 막대","story":"높은 데 등불을 켜려고 폴짝 뛰었다가 넘어졌어요. 긴 막대가 있으면 안 뛰어도 될 것 같아요.","materials":[{"id":"twig","amount":4}],"gold":280},
+  {"id":"Q1204","guestId":"eunaeng","grade":"일반","title":"식당 가는 길","story":"밤에 식당 가는 길이 깜깜해서 다들 배고픈 채로 헤매요. 길가에 등불 놓을 자리를 만들고 싶어요.","materials":[{"id":"pebble","amount":2},{"id":"twig","amount":1}],"gold":210},
+  {"id":"Q1205","guestId":"eunaeng","grade":"희귀","title":"아침 알람 막기","story":"아침마다 도르 님 망치 소리에 깨요. 해 뜨기도 전에요… 창문을 막아 두려고요. 조금만 더 자고 싶어요.","materials":[{"id":"leather","amount":3},{"id":"twig","amount":2}],"gold":350},
+  {"id":"Q1206","guestId":"eunaeng","grade":"희귀","title":"취재 사절","story":"도도링 님이 밤마다 취재하러 와요. '취재 사절' 팻말을 걸어 두려고요. …도도링 님은 그것도 취재할 것 같지만요.","materials":[{"id":"twig","amount":3},{"id":"rope","amount":1},{"id":"leaf","amount":1}],"gold":350},
+  {"id":"Q1207","guestId":"eunaeng","grade":"희귀","title":"등불 덮개","story":"온천 근처 등불이 김 때문에 자꾸 꺼져요. 덮개를 씌워 두면 괜찮을 것 같아요. 지눅 님 말로는 등불도 온천을 좋아한대요.","materials":[{"id":"leather","amount":4},{"id":"bone","amount":2}],"gold":420},
+  {"id":"Q1208","guestId":"eunaeng","grade":"희귀","title":"밤길 등불","story":"솔팡우 님이랑 밤길에 등불을 더 놓기로 했어요. 솔팡우 님이 길마다 다 놓자고 하셔서… 아주 많이 필요해요.","materials":[{"id":"gravel","amount":2},{"id":"twig","amount":2},{"id":"rope","amount":1},{"id":"pebble","amount":1}],"gold":420},
+  {"id":"Q1301","guestId":"chamusae","grade":"일반","title":"편지 배달","story":"편지 가방이 터져서 편지가 숲에 다 흩어졌어요. 주워 오긴 했는데 가방을 다시 묶을 게 필요해요!","materials":[{"id":"twig:희귀","amount":1},{"id":"leaf:희귀","amount":2}],"gold":315},
+  {"id":"Q1302","guestId":"chamusae","grade":"일반","title":"용의 이빨","story":"용이 되려면 이빨이 무서워야 하잖아요! 목걸이로 걸고 다니면 좀 용 같아 보이지 않을까요?","materials":[{"id":"wolf-tooth","amount":3},{"id":"worn-glove","amount":1}],"gold":420},
+  {"id":"Q1303","guestId":"chamusae","grade":"일반","title":"모험가 팀 간식","story":"모험가 팀에 편지 대신 제 간식 봉지를 배달해 버렸어요. 다들 맛있게 먹었대요. 이번엔 제대로 간식을 챙겨 가려고요!","materials":[{"id":"slime-jelly","amount":2},{"id":"leaf:희귀","amount":2}],"gold":420},
+  {"id":"Q1304","guestId":"chamusae","grade":"일반","title":"편지 가방 끈","story":"날면서 배달하다가 가방 끈이 풀려서 편지가 비처럼 쏟아졌어요. 마을에 편지 비가 내렸대요. 끈을 단단히 고쳐야 해요!","materials":[{"id":"worn-glove","amount":2},{"id":"twig:희귀","amount":1}],"gold":315},
+  {"id":"Q1305","guestId":"chamusae","grade":"희귀","title":"날개 연습","story":"언젠가 용이 될 거니까 날개를 미리 연습해 둬야죠! 연습용 날개를 만들어 주세요. 진짜로 날 수 있으면 더 좋고요.","materials":[{"id":"bat-wing","amount":3},{"id":"twig:희귀","amount":2}],"gold":525},
+  {"id":"Q1306","guestId":"chamusae","grade":"희귀","title":"용의 비늘","story":"용 비늘 옷을 만들어 입었는데 비늘이 자꾸 떨어져요. 끈적한 걸로 붙였더니 이번엔 제가 바닥에 붙었어요. 제대로 만들어 주세요!","materials":[{"id":"leather:희귀","amount":3},{"id":"leaf:희귀","amount":2}],"gold":525},
+  {"id":"Q1307","guestId":"chamusae","grade":"희귀","title":"비 오는 날 배달","story":"비 오는 날 편지가 젖어서 '사랑해'가 '사냥해'로 번졌어요. 받은 모험가가 활을 들고 나갔대요… 안 젖는 덮개가 필요해요!","materials":[{"id":"spider-silk","amount":2},{"id":"leather:희귀","amount":2},{"id":"slime-jelly","amount":2}],"gold":630},
+  {"id":"Q1308","guestId":"chamusae","grade":"레어","title":"도시락 배달","story":"모험가 팀 열 명한테 도시락을 배달해야 해요! 열 명이에요! 저는 한 명이고요… 도시락 재료를 잔뜩 구해 주세요.","materials":[{"id":"wild-mushroom","amount":3},{"id":"leaf:희귀","amount":2},{"id":"slime-jelly","amount":1},{"id":"rope:희귀","amount":1}],"gold":735},
+  {"id":"Q1309","guestId":"chamusae","grade":"레어","title":"긴급 편지 백 통","story":"긴급 편지가 백 통 들어왔어요. 전부 '급함'이래요. 다 같이 묶어서 한 번에 날아가야 해요!","materials":[{"id":"rope:희귀","amount":2},{"id":"leather:희귀","amount":3},{"id":"worn-glove","amount":2}],"gold":735},
+  {"id":"Q1310","guestId":"chamusae","grade":"레어","title":"용의 둥지","story":"용에게는 둥지가 필요하잖아요! 틀을 짜고, 푹신하게 깔고, 멋지게 장식할 거예요. 아직 용은 아니지만 둥지부터요!","materials":[{"id":"twig:희귀","amount":2},{"id":"leaf:희귀","amount":2},{"id":"gravel:희귀","amount":1},{"id":"bat-wing","amount":1},{"id":"wolf-tooth","amount":1}],"gold":735},
+  {"id":"Q1401","guestId":"soongi","grade":"일반","title":"짐꾼 첫날","story":"모험가 팀 짐꾼 첫날이에요. 짐이 너무 많아서 짐에 깔렸어요… 짐을 나눠 담을 걸 만들어야 해요.","materials":[{"id":"worn-glove","amount":2},{"id":"twig:희귀","amount":1}],"gold":315},
+  {"id":"Q1402","guestId":"soongi","grade":"일반","title":"물통","story":"모험 가는 길에 물통 물을 다 마셔 버렸어요. 출발한 지 열 걸음 만에요. 물통을 하나 더 챙겨야겠어요.","materials":[{"id":"worn-glove","amount":2},{"id":"slime-jelly","amount":2}],"gold":420},
+  {"id":"Q1403","guestId":"soongi","grade":"일반","title":"과녁","story":"활쏘기 연습용 과녁을 새로 만들려고요. 이번엔 과녁을 맞힐 거예요. …아마요.","materials":[{"id":"twig:희귀","amount":2},{"id":"leaf:희귀","amount":1},{"id":"broken-arrow","amount":1}],"gold":420},
+  {"id":"Q1404","guestId":"soongi","grade":"일반","title":"거미가 무서워요","story":"모험지에 거미줄이 너무 많아요. 거미가 무서워서 못 가겠어요… 거미줄을 걷어 낼 걸 만들어 주세요.","materials":[{"id":"twig:희귀","amount":2},{"id":"worn-glove","amount":1}],"gold":315},
+  {"id":"Q1405","guestId":"soongi","grade":"희귀","title":"슬라임이 무서워요","story":"슬라임을 잡으러 갔는데 손에 끈적한 게 묻어서 울었어요. 장갑이 있으면 안 울 거예요. 아마요.","materials":[{"id":"worn-glove","amount":2},{"id":"leather:희귀","amount":2},{"id":"spider-silk","amount":1}],"gold":525},
+  {"id":"Q1406","guestId":"soongi","grade":"희귀","title":"짐 끈","story":"짐을 묶은 끈이 풀려서 짐이 산 아래로 굴러갔어요. 차무새가 웃었어요. 이번엔 절대 안 풀리게 묶을 거예요.","materials":[{"id":"spider-silk","amount":3},{"id":"worn-glove","amount":1},{"id":"leather:희귀","amount":1}],"gold":525},
+  {"id":"Q1407","guestId":"soongi","grade":"희귀","title":"첫 몬스터","story":"처음으로 몬스터를 잡았어요! 아주 작은 슬라임이었어요. 기념품을 만들어서 차무새한테 자랑할 거예요.","materials":[{"id":"slime-jelly","amount":2},{"id":"bone:희귀","amount":2},{"id":"twig:희귀","amount":2}],"gold":630},
+  {"id":"Q1408","guestId":"soongi","grade":"레어","title":"간식 담당","story":"모험가 팀 간식 담당이 됐어요! 그런데 가는 길에 제가 다 먹어 버렸어요… 이번엔 넉넉히 챙길래요.","materials":[{"id":"wild-mushroom","amount":4},{"id":"leaf:희귀","amount":2},{"id":"rope:희귀","amount":1}],"gold":735},
+  {"id":"Q1409","guestId":"soongi","grade":"레어","title":"모험가 팀 짐 정리","story":"모험가 팀 짐을 정리하다가 다 섞어 버렸어요. 누가 뭘 가져왔는지 아무도 몰라요. 새로 채워 놓아야 해요.","materials":[{"id":"worn-glove","amount":1},{"id":"broken-arrow","amount":2},{"id":"rope:희귀","amount":2},{"id":"leather:희귀","amount":1},{"id":"wolf-tooth","amount":1}],"gold":735},
+  {"id":"Q1410","guestId":"soongi","grade":"레어","title":"몰래 연습","story":"차무새 몰래 연습할 곳을 꾸미고 있어요. 다음 모험에선 저도 멋있게 보이고 싶어요. 비밀이에요!","materials":[{"id":"broken-arrow","amount":3},{"id":"twig:희귀","amount":2},{"id":"gravel:희귀","amount":1},{"id":"pebble:희귀","amount":1}],"gold":735},
+  {"id":"Q1501","guestId":"solpangu","grade":"일반","title":"초소 보수","story":"마을 초소 지붕에 구멍이 났습니다. 지금은 제 모자로 막아 두었습니다. 모자를 돌려받을 수 있게 보수 재료를 정식으로 요청합니다.","materials":[{"id":"twig:희귀","amount":2},{"id":"leaf:희귀","amount":2}],"gold":420},
+  {"id":"Q1502","guestId":"solpangu","grade":"일반","title":"순찰 간식","story":"순찰 중 먹을 간식이 없어졌습니다. 제가 먹었습니다. 보고는 끝냈습니다. 새 간식을 요청합니다.","materials":[{"id":"slime-jelly","amount":2},{"id":"leaf:희귀","amount":1}],"gold":315},
+  {"id":"Q1503","guestId":"solpangu","grade":"일반","title":"신고서 묶음","story":"분실물 신고서를 묶어 둔 끈을 잃어버려서, 분실물 신고서 분실 신고서를 썼습니다. 끈을 구해 주십시오.","materials":[{"id":"worn-glove","amount":2},{"id":"leaf:희귀","amount":1}],"gold":315},
+  {"id":"Q1504","guestId":"solpangu","grade":"일반","title":"수상한 화살","story":"초소 앞에 부러진 화살이 떨어져 있었습니다. …이거 신고는 되어 있는 겁니까? 조사를 위해 같은 것을 더 모아 주십시오.","materials":[{"id":"broken-arrow","amount":4}],"gold":420},
+  {"id":"Q1505","guestId":"solpangu","grade":"희귀","title":"치안대 부적","story":"치안대 신입들에게 부적을 하나씩 나눠 주는 것이 전통입니다. 작년에는 재료가 없어 단추를 나눠 주었습니다. 올해는 제대로 하겠습니다.","materials":[{"id":"wolf-tooth","amount":2},{"id":"bone:희귀","amount":2},{"id":"spider-silk","amount":1}],"gold":525},
+  {"id":"Q1506","guestId":"solpangu","grade":"희귀","title":"치안대 깃발","story":"순찰을 나가면 다들 저를 짐꾼으로 압니다. 치안대 깃발을 들고 다니겠습니다. 깃발을 만들 재료를 요청합니다.","materials":[{"id":"leather:희귀","amount":2},{"id":"twig:희귀","amount":2},{"id":"spider-silk","amount":2}],"gold":630},
+  {"id":"Q1507","guestId":"solpangu","grade":"희귀","title":"차무새 님 호위","story":"차무새 님이 먼 모험지로 배달을 가십니다. 차무새 님은 필요 없다고 하셨지만, 제가 호위하겠습니다. 호위 장비를 준비해 주십시오.","materials":[{"id":"wolf-tooth","amount":2},{"id":"worn-glove","amount":1},{"id":"leather:희귀","amount":1},{"id":"bone:희귀","amount":1}],"gold":525},
+  {"id":"Q1508","guestId":"solpangu","grade":"레어","title":"순찰 장비 점검","story":"순찰 장비를 점검해 보니 장갑이 전부 한 짝씩입니다. …이거 신고는 되어 있는 겁니까? 짝을 맞춰 주십시오.","materials":[{"id":"worn-glove","amount":4},{"id":"leather:희귀","amount":2},{"id":"rope:희귀","amount":1}],"gold":735},
+  {"id":"Q1509","guestId":"solpangu","grade":"레어","title":"야영지 경비","story":"모험가 팀 야영지를 밤새 지키기로 했습니다. 졸지 않으려면 계속 먹어야 합니다. 넉넉히 요청합니다.","materials":[{"id":"wild-mushroom","amount":3},{"id":"slime-jelly","amount":1},{"id":"pebble:희귀","amount":2},{"id":"twig:희귀","amount":1}],"gold":735},
+  {"id":"Q1510","guestId":"solpangu","grade":"레어","title":"차무새 님께 드릴 것","story":"차무새 님께 드릴 감사 표시를 준비하고 있습니다. 무엇인지는 비밀입니다. 이 일은 차무새 님께 비밀로 해 주십시오.","materials":[{"id":"wolf-tooth","amount":2},{"id":"bat-wing","amount":1},{"id":"gravel:희귀","amount":2},{"id":"bone:희귀","amount":2}],"gold":735}
 ];
-const REQUEST_STORIES={
-  namuna:[
-    ['새 메뉴 시험','새 메뉴를 하나 만들어 보려는데요, 〔필요한 것〕가 꼭 있어야 해요. 맛있게 나오면 제일 먼저 맛보게 해 드릴게요!'],
-    ['카페 창가 꾸미기','카페 창가를 조금 꾸며 보고 싶어요. 〔필요한 것〕만 있으면 분위기가 확 살 것 같아요.'],
-    ['강아지 집','카페 앞에서 매일 낑낑대는 강아지가 있어요. 작은 집을 지어 주려는데 〔필요한 것〕가 필요해요.'],
-    ['비밀 재료','손님들한테는 비밀인데요, 인기 메뉴에 몰래 넣는 게 있어요. 이번엔 〔필요한 것〕가 필요해요!']
-  ],
-  beoseo:[
-    ['숲길 꾸미기','갈림길마다 다들 헷갈려해요! 〔필요한 것〕를 써서 길 표시를 해 두면 딱일 거예요!'],
-    ['숲속 쉼터','숲 한가운데 쉬어 갈 자리를 만들려고요! 〔필요한 것〕만 있으면 금방 뚝딱이에요!'],
-    ['쓰러진 안내판','바람 때문에 숲 안내판이 또 쓰러졌어요! 〔필요한 것〕가 있어야 다시 세울 수 있어요.'],
-    ['처음 보는 길','아직 아무도 안 가 본 길을 찾았어요! 들어가 보려면 〔필요한 것〕가 필요해요. 정말 두근두근해요!']
-  ],
-  bosong:[
-    ['도르의 앞치마','도르가 공사하다 앞치마를 또 찢었대요. 장난은 안 받아 줘도 앞치마는 만들어 줘야죠! 〔필요한 것〕가 필요해요.'],
-    ['지눅에게 줄 선물','지눅한테 줄 선물을 만들고 있어요. 아직 비밀이에요! 〔필요한 것〕만 있으면 완성이에요.'],
-    ['새 옷 견본','새 옷 견본을 만들어 보려고요. 이번엔 〔필요한 것〕를 써 볼 거예요. 이상할 것 같죠? 두고 보세요!'],
-    ['단추가 모자라요','단추가 다 떨어졌어요! 〔필요한 것〕를 다듬어서 단추를 만들 거예요.']
-  ],
-  yeoul:[
-    ['배 손보기','배를 손볼 때가 됐어요. 〔필요한 것〕를 구해 줄 수 있어요?'],
-    ['끊어진 낚싯줄','낚싯줄이 또 끊어졌어요. 〔필요한 것〕가 있으면 새로 만들 수 있어요.'],
-    ['물길 표시','물살이 바뀌었어요. 표시를 새로 하려면 〔필요한 것〕가 필요해요.'],
-    ['금 간 노','노에 금이 갔어요. 〔필요한 것〕면 돼요. 부탁해요.']
-  ],
-  danhong:[
-    ['고양이 구하기','우리 집 고양이가 숲으로 뛰어들어간 것 같아요! 검은 고양이고 등에 흰 줄무늬, 목에 보라색 목걸이를 했어요. 찾으러 가려면 〔필요한 것〕가 필요해요.'],
-    ['온천 나들이','오늘은 다 같이 온천에 가려고 해요. 〔필요한 것〕를 챙겨 가면 좋을 것 같아서요. 천천히 구해 줘도 괜찮아요.'],
-    ['겨울 채비','날이 쌀쌀해지네요. 겨울 채비를 하려는데 〔필요한 것〕가 조금 모자라요.'],
-    ['이웃 나눔','이웃들한테 조금씩 나눠 주고 싶어서요. 〔필요한 것〕를 구해 주면 정말 고맙겠어요.']
-  ],
-  soongi:[
-    ['망가진 장비','…연습하다 장비를 또 망가뜨렸어요. 차무새가 보기 전에 〔필요한 것〕를 채워 놔야 해요.'],
-    ['첫 모험 준비','모험 갈 때 챙길 걸 모으고 있어요. 〔필요한 것〕가 있으면… 좀 덜 무서울 것 같아요.'],
-    ['연습용 과녁','과녁을 새로 만들려고요. 〔필요한 것〕가 필요해요. 이번엔 안 부술게요.'],
-    ['몰래 연습','차무새 몰래 연습할 곳을 꾸미고 있어요. 〔필요한 것〕… 구해 줄 수 있어요?']
-  ],
-  solpangu:[
-    ['치안대 부적','치안대 신입들에게 부적을 하나씩 나눠 주는 것이 전통입니다. 올해는 〔필요한 것〕가 필요합니다.'],
-    ['초소 보수','마을 초소에 고칠 곳이 생겼습니다. 〔필요한 것〕를 정식으로 요청합니다.'],
-    ['순찰 장비 점검','순찰 장비를 점검해 보니 모자란 것이 있습니다. 〔필요한 것〕를 구해 주십시오.'],
-    ['선배님께 드릴 것','차무새 선배님께 드릴 감사 표시를 준비하고 있습니다. 〔필요한 것〕가 필요합니다. 이 일은 비밀로 해 주십시오.']
-  ],
-  bami:[
-    ['오래된 장갑','오래 모험을 다니던 친구가 첫 모험 때 끼던 장갑을 고쳐 달라더군. 〔필요한 것〕가 필요하다네.'],
-    ['연장 손질','연장들이 많이 닳았네. 〔필요한 것〕를 좀 구해 주겠나?'],
-    ['삐걱이는 다리','개울 다리 판자가 삐걱거리더군. 〔필요한 것〕만 있으면 내가 손봐 두지.'],
-    ['짐수레 고치기','짐수레 바퀴가 덜컹거리네. 〔필요한 것〕가 있으면 고칠 수 있겠어. 그럼 부탁하네.']
-  ]
-};
-
+const REQUEST_BY_ID=new Map(REQUEST_CATALOG.map(card=>[card.id,card]));
 function requestText(template,values){
   return template.replace(/〔([^〕]+)〕/g,(_,key)=>values[key]);
 }
 function requestNeeds(materials){
   return materials.map(({id,amount})=>gradedItemLabel(ITEM_CATALOG.get(id))+' '+amount+'개').join(', ');
 }
+function requestEligible(guest,card){
+  const grade=REQUEST_GRADES.indexOf(card.grade);
+  return guest&&grade>=0&&grade<=REQUEST_GRADES.indexOf(REQUEST_MAX_GRADE[guest.adventureRank]);
+}
 function requestClients(s){
   if(s.inn<REQUEST_LEVEL||!s.boardBuilt)return [];
-  return GUESTS.filter(g=>Object.hasOwn(REQUEST_STORIES,g.id)&&hasMetGuest(s,g)).map(g=>g.id);
+  return GUESTS.filter(g=>hasMetGuest(s,g)&&REQUEST_CATALOG.some(c=>c.guestId===g.id&&requestEligible(g,c)));
 }
-function requestRanks(s){
-  // E등급 손님을 처음 만난 날에도 이미 붙인 의뢰는 그대로 둔다.
-  return new Set(GUEST_RANK_ORDER.filter(rank=>adventureRankOpen(s,rank)));
+// 먼저 등급을 뽑고 그 등급의 각 의뢰서를 같은 확률로 뽑는다. 후보가 없는
+// 등급의 가중치를 빼면 그 등급이 나올 때마다 다시 뽑는 것과 확률이 같다.
+function drawRequest(clients){
+  const pools=new Map();
+  for(const card of REQUEST_CATALOG){
+    if(!requestEligible(clients.get(card.guestId),card))continue;
+    if(!pools.has(card.grade))pools.set(card.grade,[]);
+    pools.get(card.grade).push(card);
+  }
+  const grade=pickWeighted(REQUEST_GRADES.filter(g=>pools.has(g)),g=>REQUEST_WEIGHTS[g]);
+  return grade&&pick(pools.get(grade));
 }
-function requestGroups(rule,slot,ranks){
-  return (slot?rule.rest:rule.first).map(key=>REQUEST_GROUPS[key]).filter(group=>ranks.has(group.rank));
+// 유효한 장을 먼저 모두 예약해야 번호가 사라진 한 장만 다시 뽑아도 나머지가 유지된다.
+function fillRequestSlots(s,slots){
+  const remaining=new Map(requestClients(s).map(g=>[g.id,g]));
+  for(const slot of slots){
+    const card=REQUEST_BY_ID.get(slot.id);
+    if(card&&requestEligible(remaining.get(card.guestId),card))remaining.delete(card.guestId);
+    else slot.id=null;
+  }
+  for(const slot of slots){
+    if(slot.id)continue;
+    const card=drawRequest(remaining);
+    if(!card)break;
+    slot.id=card.id;
+    remaining.delete(card.guestId);
+  }
+  return slots.filter(slot=>slot.id);
 }
-function drawRequestMaterials(rule,ranks){
-  const used=new Set();
-  return Array.from({length:pick(rule.slots)},(_,slot)=>{
-    const groups=requestGroups(rule,slot,ranks);
-    const group=pick(groups),available=id=>!used.has(id);
-    const choices=group.ids.filter(available);
-    // 뽑은 묶음이 소진되면 나머지 묶음의 재료를 합쳐 균등 추첨한다.
-    const id=pick(choices.length?choices:groups.flatMap(g=>g.ids).filter(available));
-    const {rarity}=groups.find(g=>g.ids.includes(id));
-    used.add(id);
-    return {id,amount:pick(REQUEST_AMOUNTS[rarity])};
-  });
-}
-function requestCard(rule,guestId,[title,template],materials,solved,legacy=false){
-  const story=requestText(template,{'필요한 것':requestNeeds(materials)});
-  const gold=legacy?materials.reduce((total,m)=>total+m.amount,0)*rule.legacyPrice
-    :materials.reduce((total,m)=>total+m.amount*REQUEST_MATERIAL_GOLD.get(m.id),rule.bonus);
-  return {grade:rule.grade,guestId,title,story,materials,gold,solved};
-}
-// 창을 열 때만 추첨한다. 날짜를 되돌려도 이미 뽑은 의뢰와 해결 표시는 지우지 않는다.
 function prepareRequests(s,now=Date.now()){
-  const day=kstDay(now),clients=requestClients(s);
-  if(!clients.length||s.requests?.day>=day)return false;
-  const remaining=clients.slice(),ranks=requestRanks(s);
-  const cards=Array.from({length:REQUEST_COUNT},()=>{
-    const rule=pickWeighted(REQUEST_RULES);
-    const guestId=remaining.length?remaining.splice(ri(0,remaining.length-1),1)[0]:pick(clients);
-    return requestCard(rule,guestId,pick(REQUEST_STORIES[guestId]),drawRequestMaterials(rule,ranks),false);
-  });
-  s.requests={day,cards,rewardVersion:REQUEST_REWARD_VERSION};
+  const day=kstDay(now);
+  if(s.requests?.day>=day)return false;
+  const cards=fillRequestSlots(s,Array.from({length:REQUEST_COUNT},()=>({id:null,solved:false})));
+  if(!cards.length)return false;
+  s.requests={day,cards};
   return true;
 }
+function validRequestSave(saved){
+  if(!Number.isSafeInteger(saved?.day)||saved.day<1||!Array.isArray(saved.cards)||
+     !saved.cards.length||saved.cards.length>REQUEST_COUNT)return false;
+  const legacy=saved.cards[0]?.id===undefined;
+  if(legacy&&(saved.cards.length!==REQUEST_COUNT||![undefined,2].includes(saved.rewardVersion)))return false;
+  return saved.cards.every(c=>typeof c?.solved==='boolean'&&(legacy?
+    c.id===undefined&&typeof c.guestId==='string'&&typeof c.title==='string'&&Array.isArray(c.materials):
+    typeof c.id==='string'&&Object.keys(c).every(key=>key==='id'||key==='solved')));
+}
 function requestsFrom(s,saved){
-  if(!Number.isSafeInteger(saved?.day)||saved.day<1||!Array.isArray(saved.cards)||saved.cards.length!==REQUEST_COUNT)return null;
-  // 단가 변경 전에 붙인 여섯 장은 다음 초기화까지 원래 금액과 해결 표시를 함께 보존한다.
-  const legacy=saved.rewardVersion===undefined;
-  if(!legacy&&saved.rewardVersion!==REQUEST_REWARD_VERSION)return null;
-  const clients=requestClients(s),ranks=requestRanks(s),cards=[];
-  // 추첨 이후에 새 손님을 만날 수 있으므로 그날 의뢰자의 중복 여부는 다시 판단하지 않는다.
-  for(const card of saved.cards){
-    const rule=REQUEST_RULES.find(r=>r.grade===card?.grade);
-    if(!rule||!clients.includes(card.guestId)||typeof card.solved!=='boolean')return null;
-    const pair=REQUEST_STORIES[card.guestId].find(([title])=>title===card.title);
-    if(!pair||!Array.isArray(card.materials)||!rule.slots.includes(card.materials.length))return null;
-    const materials=[];
-    for(const entry of card.materials){
-      const group=requestGroups(rule,materials.length,ranks).find(g=>g.ids.includes(entry?.id));
-      if(!group||!REQUEST_AMOUNTS[group.rarity].includes(entry.amount)||materials.some(m=>m.id===entry.id))return null;
-      materials.push({id:entry.id,amount:entry.amount});
-    }
-    const checked=requestCard(rule,card.guestId,pair,materials,card.solved,legacy);
-    if(checked.gold!==card.gold||checked.story!==card.story)return null;
-    cards.push(checked);
-  }
-  return legacy?{day:saved.day,cards}:{day:saved.day,cards,rewardVersion:REQUEST_REWARD_VERSION};
+  if(!validRequestSave(saved))return null;
+  // 구판에는 번호가 없다. 새 번호를 뽑되 이미 지급한 수만큼은 해결로 남긴다.
+  const slots=saved.cards.map(({id,solved})=>({id,solved}));
+  if(slots[0].id===undefined)slots.sort((a,b)=>Number(b.solved)-Number(a.solved));
+  const cards=fillRequestSlots(s,slots);
+  return cards.length?{day:saved.day,cards}:null;
+}
+function requestCard(slot){
+  const card=REQUEST_BY_ID.get(slot?.id);
+  return card&&{...card,solved:slot.solved};
 }
 function hasRequestMaterials(s,card){
   return card.materials.every(({id,amount})=>countOf(s.guestWorld.items[id])>=amount);
 }
 function deliverRequest(s,day,index,now=Date.now()){
   if(!s.boardBuilt||s.inn<REQUEST_LEVEL||day!==kstDay(now)||s.requests?.day!==day||!Number.isInteger(index))return false;
-  const card=s.requests.cards[index];
+  const slot=s.requests.cards[index],card=requestCard(slot);
   if(!card||card.solved||!hasRequestMaterials(s,card)||!Number.isSafeInteger(s.gold+card.gold))return false;
   spendMaterials(s,card.materials);
   s.gold+=card.gold;
-  card.solved=true;
+  slot.solved=true;
   return true;
 }
 
@@ -7722,6 +7804,7 @@ function normalize(s){
     if(p.last)p.last.ups=(p.last.ups||[]).filter(owned);
   });
   s.attendance=attendanceFrom(s.attendance);
+  s.requestGuideSeen=s.requestGuideSeen===true;
   s.requests=requestsFrom(s,s.requests);
   // 이 기능 전의 저장은 첫 출석일(없으면 오늘)을 개업일로 삼는다.
   const savedKeeper=s.keeper;
@@ -8164,7 +8247,7 @@ const WORLD={"phases":{"dawn":{"bg":"img/sky/dawn/bg.webp?h=bd87ecd8","top":"#10
 // ===== ASSET HASH START =====
 // tools/prep-assets.py 가 만든 값. 손으로 고치지 말고 도구를 다시 돌린다.
 const ASSET_HASH={"img/items/bat-wing.webp":"ee4920fd","img/items/bone.webp":"229e396b","img/items/borders/border-hero.webp":"3420e809","img/items/borders/border-high.webp":"4a7086e0","img/items/borders/border-legend.webp":"a8837052","img/items/borders/border-legendary.webp":"ea04d188","img/items/borders/border-rare.webp":"b83136f1","img/items/borders/border-uncommon.webp":"2fc9b550","img/items/borders/border-unique.webp":"4ed4fb85","img/items/broken-arrow.webp":"c4513f2e","img/items/gravel.webp":"be6cafaa","img/items/leaf.webp":"2dc55012","img/items/leather.webp":"83e3d5c2","img/items/pebble.webp":"bb421cfb","img/items/rope.webp":"d5efab0c","img/items/slime-jelly.webp":"b143caac","img/items/spider-silk.webp":"05276df5","img/items/twig.webp":"90b243ce","img/items/wild-mushroom.webp":"adb7aefd","img/items/wolf-tooth.webp":"ab453918","img/items/worn-glove.webp":"1db7593b","img/guestbook/catalog/anonymous-guest.webp":"5697e2fe","img/guestbook/catalog/bag.webp":"5ce37547","img/guestbook/catalog/chest.webp":"82af622d","img/guestbook/catalog/mushroom-soup.webp":"9d455d96","img/guestbook/catalog/oakleaf-potion.webp":"5baa3213","img/guestbook/catalog/wooden-cookbook.webp":"bd7a9b3b","img/tutorial/bag-items.webp":"c3bcd972","img/tutorial/bathing.webp":"cdc91759","img/tutorial/guest-cards.webp":"0db8839f","img/tutorial/item-sale.webp":"d454b4b7","img/tutorial/merchant-level.webp":"1d96952d","img/tutorial/merchant-loot.webp":"37206ff0","img/tutorial/merchant-shelf.webp":"fdba49d0","img/tutorial/merchant-visit.webp":"119f0df1","img/tutorial/return-gift.webp":"7e9337f1","img/tutorial/spring-hours.webp":"d473d2b6","img/tutorial/walking.webp":"78d61a86","img/restaurant/order-tickets/bone-soup.webp":"a6143b28","img/restaurant/order-tickets/chill.webp":"48a30df4","img/restaurant/order-tickets/coin.webp":"ba502254","img/restaurant/order-tickets/cookbook.webp":"cf108762","img/restaurant/order-tickets/crate.webp":"3e7a6121","img/restaurant/order-tickets/flip.webp":"afcb85ec","img/restaurant/order-tickets/frame.webp":"18f30c34","img/restaurant/order-tickets/fried-bat-wings.webp":"e3facc88","img/restaurant/order-tickets/header.webp":"9d32e7ee","img/restaurant/order-tickets/lock.webp":"1ac7faff","img/restaurant/order-tickets/mushroom-pudding.webp":"8dca65e5","img/restaurant/order-tickets/panel-wood.webp":"67f85474","img/restaurant/order-tickets/restaurant-lv1.webp":"def92d42","img/restaurant/order-tickets/restaurant-lv2-preview.webp":"98a3a91c","img/restaurant/order-tickets/shelf-frame.webp":"815c8ce7","img/restaurant/order-tickets/shelf-plate.webp":"b5f3e466","img/restaurant/order-tickets/shelf-wood.webp":"819897cb","img/restaurant/order-tickets/slime-pudding.webp":"bc7a50eb","img/restaurant/order-tickets/stir.webp":"98c30fe7","img/restaurant/order-tickets/upgrade.webp":"297a80b2","audio/inn-theme-2.mp3":"de4b79db","audio/inn-theme-3.mp3":"cd58d405","audio/inn-theme-4.mp3":"67d60e5f","audio/inn-theme-5.mp3":"94db9525","audio/inn-theme.mp3":"4001084b"};
-const BUILD='da8e2c460a72';
+const BUILD='0cfed79a5b9f';
 // ===== ASSET HASH END =====
 // Every picture and font address carries a fingerprint of the file, so a changed file is fetched
 // at once and an unchanged one stays cached. Addresses written in this file are stamped by the tool;
@@ -9643,8 +9726,8 @@ function requestStamp(){
 }
 function requestSlip(card,index){
   const guest=requestGuest(card);
-  return '<button type="button" class="request-slip" aria-pressed="false" data-act="request-select" data-i="'+index+'" data-grade="'+esc(card.grade)+'">'
-    +'<span class="request-grade">'+esc(card.grade)+'</span><b>'+esc(card.title)+'</b>'
+  return '<button type="button" class="request-slip" aria-pressed="false" data-act="request-select" data-i="'+index+'"'+itemTint(card.grade)+'>'
+    +'<span class="request-grade">'+esc(card.grade)+'</span><b'+(card.title.length>=8?' class="long"':'')+'>'+esc(card.title)+'</b>'
     +'<span class="request-author">'+currentGuestPortrait(guest,'')+'<span>'+esc(guest.name)
     +'<span class="request-coins">'+goldPrice(card.gold)+'</span></span></span>'
     +(card.solved?requestStamp():'')+'</button>';
@@ -9652,39 +9735,44 @@ function requestSlip(card,index){
 function openRequests(selected=null){
   const layer=$('#layer');
   if(!activeWriter()||!layer.classList.contains('village-dialog')||!requestClients(state).length)return;
-  const first=!state.requests;
+  const guiding=guideTarget&&guideOverlay.dataset.step==='request-tap';
+  if(guiding)pointGuideAt(null);
   if(layer.querySelector('.board-notices')&&prepareRequests(state)){
     selected=null;
     save(lastTick,true);
   }
-  const {day,cards}=state.requests,finished=cards.every(c=>c.solved);
+  const {day,cards}=state.requests,remaining=cards.filter(c=>!c.solved).length;
+  const left=requestText(REQUEST_TEXT.left,{'남은 수':remaining});
   openModal('<div class="request-panel" data-day="'+day+'"><header>'
     +'<button type="button" class="request-back" data-act="board-back" aria-label="게시판으로 돌아가기">'+bookIcon('left')+'</button>'
     +'<h2 id="village-board-title">'+esc(REQUEST_TEXT.title)+'</h2>'
     +'<span class="request-reset" role="timer"><img src="img/adventure/clock.webp?h=9450bc91" alt="">'+esc(REQUEST_TEXT.reset)+' <b></b></span>'
+    +'<span class="request-left">'+esc(left)+'</span>'
     +'<button type="button" class="inn-close" data-act="close" aria-label="닫기">×</button></header>'
-    +'<div class="request-layout"><div class="request-slips">'+cards.map(requestSlip).join('')+'</div>'
+    +'<div class="request-layout"><div class="request-slips">'+cards.map(requestCard).map(requestSlip).join('')+'</div>'
     +'<article class="request-detail" aria-live="polite"></article></div>'
-    +(finished?'<p class="request-finished">'+esc(REQUEST_TEXT.finished)+'</p>':'')+'</div>','village-board-title','게시판 닫기');
+    +(!remaining?'<p class="request-finished">'+esc(REQUEST_TEXT.finished)+'</p>':'')+'</div>','village-board-title','게시판 닫기');
   if(selected!==null)selectRequest(selected);
   else{
     const panel=layer.querySelector('.request-panel');
     syncRequestPanel(panel);
     panel.querySelector('.request-back').focus({preventScroll:true});
   }
-  if(first)showRequestMessage('guide');
+  if(guiding)showRequestGuide('welcome');
 }
 function selectRequest(index){
-  const panel=$('#layer .request-panel'),card=state.requests?.cards[index];
+  const panel=$('#layer .request-panel'),card=requestCard(state.requests?.cards[index]);
   if(!panel||panel.inert||!card)return;
   panel.dataset.i=index;
   panel.querySelectorAll('.request-slip').forEach((el,i)=>el.setAttribute('aria-pressed',i===index));
   const detail=panel.querySelector('.request-detail'),guest=requestGuest(card);
   const reward=requestText(esc(REQUEST_TEXT.reward),{'골드':'<strong>'+esc(card.gold.toLocaleString('ko-KR'))+'</strong>'});
-  detail.dataset.grade=card.grade;
+  const author=requestText(REQUEST_TEXT.author,{'손님 이름':guest.name});
+  if(itemTint(card.grade))detail.dataset.itemGrade=card.grade;
+  else delete detail.dataset.itemGrade;
   detail.innerHTML='<div class="request-copy"><div class="request-heading">'+currentGuestPortrait(guest,'')
-    +'<div><h3>'+esc(card.title)+'</h3><div class="request-byline"><span class="request-grade">['+esc(card.grade)+']</span>'
-    +' <span>'+esc(guest.name)+'</span></div></div></div>'
+    +'<div><h3'+(card.title.length>=10?' class="long"':'')+'>'+esc(card.title)+'</h3><div class="request-byline"><span class="request-grade">['+esc(card.grade)+']</span>'
+    +' <span>'+esc(author)+'</span></div></div></div>'
     +'<p>'+esc(card.story)+'</p><h4>'+esc(REQUEST_TEXT.heading)+'</h4><ul></ul></div>'
     +'<footer><div class="request-payment"><span class="request-shortage" hidden>'+esc(REQUEST_TEXT.shortage)+'</span>'
     +'<div class="request-reward">'+ICO.gold+'<span>'+reward+'</span></div></div>'
@@ -9699,7 +9787,7 @@ function syncRequestPanel(panel){
   const clock=[Math.floor(seconds/3600),Math.floor(seconds/60)%60,seconds%60].map(n=>String(n).padStart(2,'0')).join(':');
   const timer=panel.querySelector('.request-reset b');
   if(timer.textContent!=='['+clock+']')timer.textContent='['+clock+']';
-  const card=state.requests?.cards[+panel.dataset.i];
+  const card=requestCard(state.requests?.cards[+panel.dataset.i]);
   if(!card)return;
   const counts=card.materials.map(m=>countOf(state.guestWorld.items[m.id]));
   const key=today+':'+counts.join(',');
@@ -9723,14 +9811,14 @@ function syncRequestPanel(panel){
 function showRequestMessage(kind){
   const panel=$('#layer .request-panel');
   if(!panel||panel.inert)return;
-  const card=state.requests.cards[+panel.dataset.i],guide=kind==='guide',confirming=kind==='confirm',success=kind==='success';
-  if(!guide&&!card)return;
+  const card=requestCard(state.requests.cards[+panel.dataset.i]),confirming=kind==='confirm',success=kind==='success';
+  if(!card)return;
   if(confirming&&(card.solved||!hasRequestMaterials(state,card)||+panel.dataset.day!==kstDay()))return;
   const [give,cancel]=REQUEST_TEXT.actions.split(' · ');
-  const body=guide?REQUEST_TEXT.guide:requestText(REQUEST_TEXT[kind],{'필요한 것':requestNeeds(card.materials),'손님 이름':requestGuest(card).name,'골드':card.gold.toLocaleString('ko-KR')});
+  const body=requestText(REQUEST_TEXT[kind],{'필요한 것':requestNeeds(card.materials),'손님 이름':requestGuest(card).name,'골드':card.gold.toLocaleString('ko-KR')});
   panel.inert=true;
   panel.insertAdjacentHTML('afterend','<div class="request-message" data-kind="'+kind+'"><section role="dialog" aria-modal="true" aria-labelledby="request-message-title" aria-describedby="request-message-copy">'
-    +(success?currentGuestPortrait(requestGuest(card),''):'')+'<h3 id="request-message-title">'+esc(guide?REQUEST_TEXT.label:card.title)+'</h3>'
+    +(success?currentGuestPortrait(requestGuest(card),''):'')+'<h3 id="request-message-title">'+esc(card.title)+'</h3>'
     +'<p id="request-message-copy">'+esc(body)+'</p><div class="system-actions">'
     +(confirming?'<button type="button" class="register-button primary" data-act="request-confirm">'+esc(give)+'</button>':'')
     +'<button type="button" class="register-button" data-act="request-dismiss">'+(confirming?esc(cancel):'확인')+'</button></div></section></div>');
@@ -9782,7 +9870,9 @@ function openVillageBoard(page=''){
   openModal(html,'village-board-title','게시판 닫기');
   if(map)syncAtlasPlaces(layer.querySelector('.board-map'));
   else revealWhenArtReady(layer.querySelector('.sheet'),menuPictures().board).then(shown=>{
-    if(!shown||!canPreparePictures())return;
+    if(!shown)return;
+    if(!state.requestGuideSeen&&layer.querySelector('.board-requests:enabled'))showRequestGuide('notice');
+    if(!canPreparePictures())return;
     if(playerAdventureOpen(state)){
       document.fonts?.load('500 1em InnDisplay','모험').catch(()=>{});
       queuedPictures.unshift(...menuPictures().adventure);
@@ -9801,7 +9891,9 @@ const guideOverlay=$('#upgrade-guide'),guideResize=new ResizeObserver(()=>{
 const guideNote=$('#book-guide-note');
 guideNote.addEventListener('click',e=>{
   e.stopPropagation();
-  advanceGuestbookGuide(guideOverlay.dataset.step);
+  const step=guideOverlay.dataset.step;
+  if(step.startsWith('request-'))advanceRequestGuide(step.slice(8));
+  else advanceGuestbookGuide(step);
 });
 const guideLocks=[];
 let guideTarget=null;
@@ -9845,7 +9937,41 @@ function positionGuide(){
   const hand=guideOverlay.querySelector('.upgrade-hand');
   guideOverlay.classList.toggle('hand-above',y+h*.62+hand.offsetWidth>screen.height-4);
 }
+// 의뢰 안내도 도감과 같은 스포트라이트와 말풍선을 쓴다.
+// 게시판 칸과 의뢰서 묶음을 처음 비출 때만 2초 동안 문구와 입력을 감춘다.
+let requestGuideTimer;
+function showRequestGuide(stage){
+  const tap=stage==='tap',notice=stage==='notice';
+  const target=$(tap||notice?'#layer .board-requests':'#layer .request-slips');
+  if(!target)return;
+  pointGuideAt(target,'request-'+stage);
+  if(tap)return;
+  const show=()=>{
+    if(guideTarget!==target||!target.isConnected)return;
+    const index={notice:0,welcome:1,needs:2,reset:3}[stage];
+    const next=stage==='reset'?'완료':'다음';
+    $('#book-guide-copy').textContent=REQUEST_TEXT.guide[index];
+    $('#book-guide-next').textContent=next;
+    guideNote.setAttribute('aria-label',next);
+    guideNote.hidden=false;
+    guideResize.observe(guideNote);
+    positionGuide();
+    guideNote.focus({preventScroll:true});
+  };
+  if(notice||stage==='needs')requestGuideTimer=setTimeout(show,2000);
+  else show();
+}
+function advanceRequestGuide(stage){
+  if(!activeWriter()||guideNote.hidden||!guideTarget?.isConnected)return;
+  if(stage==='reset'){
+    state.requestGuideSeen=true;
+    pointGuideAt(null);
+    save(lastTick,true);
+    $('#layer .request-slip')?.focus({preventScroll:true});
+  }else showRequestGuide({notice:'tap',welcome:'needs',needs:'reset'}[stage]);
+}
 function pointGuideAt(target,step){
+  clearTimeout(requestGuideTimer);
   guideResize.disconnect();
   if(guideTarget){
     const descriptions=(guideTarget.getAttribute('aria-describedby')||'').split(' ').filter(id=>id&&id!=='upgrade-instruction');
@@ -9857,14 +9983,19 @@ function pointGuideAt(target,step){
   guideTarget=target;
   guideOverlay.hidden=!target;
   const [subject,part]=(step||'').split('-'),topic=BOOK_GUIDE_TOPICS[subject];
-  guideOverlay.classList.toggle('observing',Boolean(topic));
-  guideOverlay.setAttribute('aria-hidden',String(!topic));
+  const observing=Boolean(topic)||subject==='request'&&part!=='tap';
+  guideOverlay.classList.toggle('observing',observing);
+  guideOverlay.setAttribute('aria-hidden',String(!observing));
   guideNote.hidden=!topic;
   const instruction=$('#upgrade-instruction');
   instruction.textContent='';
   if(!target)return;
   let outside;
-  if(step==='catalog'||step==='card'||topic){
+  if(subject==='request'){
+    const layer=$('#layer');
+    outside=observing?[layer.querySelector('.sheet'),layer.querySelector('.back')]:
+      [...layer.querySelectorAll('button')].filter(el=>el!==target);
+  }else if(step==='catalog'||step==='card'||topic){
     const app=$('#app');
     outside=[$('#world')];
     for(let el=target;el!==app;el=el.parentElement){
@@ -9887,7 +10018,7 @@ function pointGuideAt(target,step){
     guideNote.setAttribute('aria-label',next);
     instruction.textContent=topic.title+'. '+copy;
     guideResize.observe(guideNote);
-  }else instruction.textContent=instructions[step];
+  }else instruction.textContent=subject==='request'?REQUEST_TEXT.label:instructions[step];
   const previous=target.getAttribute('aria-describedby');
   target.setAttribute('aria-describedby',previous?previous+' upgrade-instruction':'upgrade-instruction');
   guideResize.observe(target);
@@ -10526,7 +10657,7 @@ function validBackup(s){
     !object(w.relics)||!Array.isArray(w.waiting)||typeof w.bagUnlocked!=='boolean'||
     !Object.values(w.itemGrades).every(g=>GUEST_RARITIES.has(g))||
     !Object.values(w.itemNames).every(name=>typeof name==='string'))return false;
-  if(s.requests!=null&&!requestsFrom(s,s.requests))return false;
+  if(s.requests!=null&&!validRequestSave(s.requests))return false;
   // 레시피를 별도 목록 대신 아이템으로 저장하던 초기 기록을 지원한다.
   if(!keys(w.recipes)&&(w.recipes!==undefined||w.notesWithoutTrips===true))return false;
   if(w.recipes?.some(id=>!RECIPE_CATALOG.some(recipe=>recipe.id===id)))return false;
