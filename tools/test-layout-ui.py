@@ -2735,7 +2735,7 @@ def check_merchant(browser, url):
         const ids=['dodoring','bami','haeba','puru','dor'];
         localStorage.setItem('moonlight-inn-v1:dev:confirmed-release','999.0/999.0');
         localStorage.setItem('dev:moonlight-inn-v1', JSON.stringify({
-            v:1, innkeeper:'솔잎', inn:4,welcomeLevels:[2,3], gold:1000, merchant:{purchases:8}, boardBuilt:true, heroes:{}, parties:[], openingCue:'',
+            v:1, innkeeper:'솔잎', inn:4,welcomeLevels:[2,3], gold:1000, merchant:{purchases:8}, boardBuilt:true, requestGuideSeen:true, heroes:{}, parties:[], openingCue:'',
             gangdamCue:'walk-in', discovered:ids, guestWorld:{guestbookGuide:'read',introduced:ids,bagUnlocked:true,itemGuide:'read'},
             dodoringLetter:'read', nextGuest:1e9, lastSeen:Date.now()
         }));
@@ -2867,10 +2867,20 @@ def check_merchant(browser, url):
     expect(timer).to_contain_text("3시간 59분")
     page.reload()
     expect(timer).to_contain_text("3시간 59분")
+    attendance = page.get_by_role("button", name="출석 체크")
+    expect(attendance).to_be_visible()
+    before = attendance.bounding_box()
+    timer_box = timer.bounding_box()
+    assert before["y"] >= timer_box["y"] + timer_box["height"]
     page.locator('#tabs [data-tab="guide"]').tap()
     expect(timer).to_be_hidden()
+    expect(attendance).to_be_hidden()
     page.locator('#tabs [data-tab="inn"]').tap()
     expect(timer).to_be_visible()
+    # The clock is paused. The icon must already be below the timer before the next tick.
+    assert attendance.bounding_box() == before
+    page.clock.run_for(1000)
+    assert attendance.bounding_box() == before
     advance_to(visit + 5 * 3600000 - 10000)
     expect(timer.locator("strong")).to_contain_text("초")
     expect(trader).to_be_hidden()
