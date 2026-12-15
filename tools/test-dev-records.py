@@ -216,11 +216,11 @@ def check(browser, url):
     click('export')
     grant.click()
     expect(page.locator('#code')).to_have_value('')
-    expect(page.locator('#dev-costume-count')).to_have_text('20 / 20')
+    expect(page.locator('#dev-costume-count')).to_have_text('21 / 21')
     expect(grant).to_be_disabled()
     click('export')
     awarded = json.loads(b64decode(page.locator('#code').input_value()))['save']
-    assert awarded['costume'] == dict(owned=['costume-010']+[f'costume-{n:03d}' for n in range(1, 21) if n != 10],
+    assert awarded['costume'] == dict(owned=['costume-010']+[f'costume-{n:03d}' for n in range(1, 22) if n != 10],
                                       equipped={}, tickets=0, pieces=0)
     assert awarded['inn'] == 2 and awarded['gold'] == 12310
     tickets = page.get_by_role('button', name='뽑기권 10장 받기')
@@ -536,7 +536,7 @@ def check_costume(browser, url):
         before = wardrobe()
         button.evaluate("""(btn,numbers)=>{
             const random=Math.random;
-            const rolls=numbers.flatMap(n=>n==='희귀'?[.99,0]:[0,(n-.5)/18]);
+            const rolls=numbers.flatMap(n=>n==='희귀'?[.99,0]:[0,(n-.5)/19]);
             try{Math.random=()=>rolls.shift()??random();btn.click();}finally{Math.random=random;}
         }""", numbers)
         result = page.locator('.costume-results')
@@ -986,14 +986,22 @@ def check_costume(browser, url):
     draw(1, ['희귀'], reduced=True)
     expect(page.locator('.costume-prizes .is-duplicate')).to_contain_text('마법의 조각 +2')
     dismiss_rewards()
+    draw(1, [19], reduced=True)
+    expect(page.locator('.costume-award li')).to_have_text('블랙 번지 백팩')
+    expect(page.locator('.costume-award .costume-icon')).to_have_attribute('src', re.compile('021-black-bungee/icon'))
+    dismiss_rewards()
     open_wardrobe()
     choose('등')
-    expect(slot).to_have_count(2)
+    expect(slot).to_have_count(3)
     expect(slot.first).to_have_accessible_name('블랙 트레킹 백팩 · 일반 · 등')
-    expect(slot.last).to_have_accessible_name('블랙 스트링 백팩 · 희귀 · 등')
-    slot.last.tap()
+    expect(slot.nth(1)).to_have_accessible_name('블랙 스트링 백팩 · 희귀 · 등')
+    expect(slot.last).to_have_accessible_name('블랙 번지 백팩 · 일반 · 등')
+    slot.nth(1).tap()
     check_stat_change('gain', ['+1', '+1'], ['4', '11'])
     inspect_piece('블랙 스트링 백팩', '희귀', ['+1', '+1'])
+    slot.last.tap()
+    expect(comparison.locator('.wardrobe-stats')).to_have_count(0)
+    inspect_piece('블랙 번지 백팩', '일반')
     slot.first.tap()
     expect(comparison.locator('.wardrobe-stats')).to_have_count(0)
     slot.first.tap()
