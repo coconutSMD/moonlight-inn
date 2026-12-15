@@ -2648,9 +2648,30 @@ def check_adventure_frame(browser, url):
             }""")
             expect(page.locator("[data-cd-goal]")).to_have_text("짝 1 / 3")
             assert widths == [1] * len(names), widths
+            # Leave one life, then open help during the final mismatch's 750 ms reveal.
+            a, b = [names.index(name) for name in dict.fromkeys(names) if name != names[0]][:2]
+            lives = page.locator("[data-cd-lives]")
+            for left in (2, 1):
+                cards.nth(a).tap()
+                cards.nth(b).tap()
+                expect(lives).to_have_attribute("aria-label", f"기회 {left} / 3")
+            cards.evaluate_all("""(buttons, pair) => {
+                for (const index of pair) buttons[index].click();
+                document.querySelector('[data-act="adv-help"]').click();
+            }""", [a, b])
+            guide = page.locator(".adv-guide")
+            expect(guide).to_be_visible()
+            page.wait_for_timeout(1100)
+            expect(lives).to_have_attribute("aria-label", "기회 1 / 3")
+            for _ in range(3):
+                guide_next.tap()
+            expect(guide).to_have_count(0)
+            expect(lives).to_have_attribute("aria-label", "기회 0 / 3")
+            expect(page.locator(".adv-result-fail")).to_be_visible()
         assert colors()[:2] == ready[:2]
-        tap("adv-quit")
-        tap("adv-quit-yes")
+        if game != "cards":
+            tap("adv-quit")
+            tap("adv-quit-yes")
         tap("adv-leave")
         assert colors() == ready
         assert not errors, errors

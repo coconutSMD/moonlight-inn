@@ -5437,11 +5437,14 @@ const pg = new Function('Math', logic + `
   const gold = s.gold, exp = s.keeper.exp;
   assert.equal(pg.finishPlayerAdventure(s, run, false), null);
   assert.deepEqual([s.gold, s.keeper.exp], [gold, exp]);
-  // 직접 떠나는 모험 보상은 1.5배: 골드는 반올림, 재료 1개는 50%로 2개.
+  // 직접 모험의 기본 배율은 1.5배다. 고급 골드만 2배로 지급한다.
   { const seen = new Set(); for (let i = 0; i < 200; i++) seen.add(pg.scalePlayerReward('leaf', 1)); assert.deepEqual([...seen].sort(), [1, 2]); }
   assert.equal(pg.scalePlayerReward('gold', 30), 45);
   assert.equal(pg.scalePlayerReward('gold', 50), 75);
   assert.equal(pg.scalePlayerReward('leaf', 2), 3);
+  for (const grade of ['일반', '희귀', '레어']) assert.equal(pg.scalePlayerReward('gold', 200, grade), 300);
+  assert.equal(pg.scalePlayerReward('gold', 200, '고급'), 400);
+  assert.equal(pg.scalePlayerReward('leaf', 2, '고급'), 3);
   // 성공: 모험지 보상(재료는 1개씩 센다)과 경험치.
   for (let i = 0; i < 40; i++) {
     const r = { grade: '고급', gameId: 'sweep', placeId: 'fill-road-holes', placeName: '길 구멍 메우기' };
@@ -5455,6 +5458,20 @@ const pg = new Function('Math', logic + `
       else assert.equal((s.guestWorld.items[it.id] || 0) - (before[it.id] || 0), it.amount);
     }
   }
+}
+{
+  // 현장체험학습 보상표의 첫 칸(골드 300)을 한 번 뽑아 손님과 직접 모험을 비교한다.
+  const fixed = Object.create(Math), g = createGame(fixed), s = g.start();
+  s.inn = 3;
+  const route = g.playerAdventurePlaces('고급').find(a => a.id === 'guide-field-trip');
+  fixed.random = () => 0;
+  const trip = { rarity: '고급', pendingLoot: { rank: 'F', table: route.loot } };
+  g.resolveGuestLoot(trip, s);
+  assert.equal(trip.items.gold, 300);
+  const gold = s.gold, earned = s.stats.earned;
+  const result = g.finishPlayerAdventure(s, { grade: '고급', placeId: route.id }, true);
+  assert.equal(result.items.find(it => it.id === 'gold').amount, 600);
+  assert.deepEqual([s.gold - gold, s.stats.earned - earned, result.exp], [600, 600, 300]);
 }
 {
   // 미니게임 난이도: 등급이 오를수록, 라운드가 갈수록 빡빡해진다.

@@ -5910,11 +5910,13 @@ function startPlayerAdventure(s,grade){
   return {grade,gameId:game.id,placeId:place.id,placeName:place.placeName};
 }
 // 성공하면 보상을 주고 받은 내역을 돌려준다. 실패하면 null.
-// 직접 떠나는 모험은 손님 F등급 모험지 보상의 1.5배를 받는다. 1.5개처럼 끝수가 남으면 그 확률로 하나를 더 준다(골드는 반올림).
+// 직접 모험의 F등급 보상은 기본 1.5배다. 체력 9를 쓰는 고급은 골드만 2배로 받는다.
 const PLAYER_ADVENTURE_REWARD_MULT=1.5;
-function scalePlayerReward(id,n){
+const PLAYER_ADVENTURE_HIGH_GOLD_MULT=2;
+function scalePlayerReward(id,n,grade){
+  if(id==='gold')return Math.round(n*(grade==='고급'?PLAYER_ADVENTURE_HIGH_GOLD_MULT:PLAYER_ADVENTURE_REWARD_MULT));
+  // 재료는 소수 부분만큼의 확률로 한 개를 더 준다.
   const v=n*PLAYER_ADVENTURE_REWARD_MULT;
-  if(id==='gold')return Math.round(v);
   const base=Math.floor(v);
   return base+(Math.random()<v-base?1:0);
 }
@@ -5939,7 +5941,7 @@ function finishPlayerAdventure(s,run,success){
   const place=GUEST_ADVENTURES.find(a=>a.id===run.placeId);
   const trip={rarity:run.grade,pendingLoot:{rank:'F',table:place?.loot||{}}};
   resolveGuestLoot(trip,s);
-  for(const id of Object.keys(trip.items))trip.items[id]=scalePlayerReward(id,countOf(trip.items[id]));
+  for(const id of Object.keys(trip.items))trip.items[id]=scalePlayerReward(id,countOf(trip.items[id]),run.grade);
   // 직접 떠나는 모험에서 재료가 하나도 나오지 않았으면 그 등급 보상 목록의 재료 1개를 준다.
   // 손님 모험(resolveGuestLoot을 쓰는 다른 곳)에는 적용하지 않는다.
   if(!Object.entries(trip.items).some(([id,n])=>id!=='gold'&&countOf(n)>0)){
@@ -8542,7 +8544,7 @@ const WORLD={"phases":{"dawn":{"bg":"img/sky/dawn/bg.webp?h=bd87ecd8","top":"#10
 // ===== ASSET HASH START =====
 // tools/prep-assets.py 가 만든 값. 손으로 고치지 말고 도구를 다시 돌린다.
 const ASSET_HASH={"img/items/bat-wing.webp":"ee4920fd","img/items/bone.webp":"229e396b","img/items/borders/border-hero.webp":"3420e809","img/items/borders/border-high.webp":"4a7086e0","img/items/borders/border-legend.webp":"a8837052","img/items/borders/border-legendary.webp":"ea04d188","img/items/borders/border-rare.webp":"b83136f1","img/items/borders/border-uncommon.webp":"2fc9b550","img/items/borders/border-unique.webp":"4ed4fb85","img/items/broken-arrow.webp":"c4513f2e","img/items/gravel.webp":"be6cafaa","img/items/leaf.webp":"2dc55012","img/items/leather.webp":"83e3d5c2","img/items/pebble.webp":"bb421cfb","img/items/rope.webp":"d5efab0c","img/items/slime-jelly.webp":"b143caac","img/items/spider-silk.webp":"05276df5","img/items/twig.webp":"90b243ce","img/items/wild-mushroom.webp":"adb7aefd","img/items/wolf-tooth.webp":"ab453918","img/items/worn-glove.webp":"1db7593b","img/guestbook/catalog/anonymous-guest.webp":"5697e2fe","img/guestbook/catalog/bag.webp":"5ce37547","img/guestbook/catalog/chest.webp":"82af622d","img/guestbook/catalog/mushroom-soup.webp":"9d455d96","img/guestbook/catalog/oakleaf-potion.webp":"5baa3213","img/guestbook/catalog/wooden-cookbook.webp":"bd7a9b3b","img/tutorial/bag-items.webp":"c3bcd972","img/tutorial/bathing.webp":"cdc91759","img/tutorial/guest-cards.webp":"0db8839f","img/tutorial/item-sale.webp":"d454b4b7","img/tutorial/merchant-level.webp":"1d96952d","img/tutorial/merchant-loot.webp":"37206ff0","img/tutorial/merchant-shelf.webp":"fdba49d0","img/tutorial/merchant-visit.webp":"119f0df1","img/tutorial/return-gift.webp":"7e9337f1","img/tutorial/spring-hours.webp":"d473d2b6","img/tutorial/walking.webp":"78d61a86","img/restaurant/order-tickets/bone-soup.webp":"a6143b28","img/restaurant/order-tickets/chill.webp":"48a30df4","img/restaurant/order-tickets/coin.webp":"ba502254","img/restaurant/order-tickets/cookbook.webp":"cf108762","img/restaurant/order-tickets/crate.webp":"3e7a6121","img/restaurant/order-tickets/flip.webp":"afcb85ec","img/restaurant/order-tickets/frame.webp":"18f30c34","img/restaurant/order-tickets/fried-bat-wings.webp":"e3facc88","img/restaurant/order-tickets/header.webp":"9d32e7ee","img/restaurant/order-tickets/lock.webp":"1ac7faff","img/restaurant/order-tickets/mushroom-pudding.webp":"8dca65e5","img/restaurant/order-tickets/panel-wood.webp":"67f85474","img/restaurant/order-tickets/restaurant-lv1.webp":"def92d42","img/restaurant/order-tickets/restaurant-lv2-preview.webp":"98a3a91c","img/restaurant/order-tickets/shelf-frame.webp":"815c8ce7","img/restaurant/order-tickets/shelf-plate.webp":"b5f3e466","img/restaurant/order-tickets/shelf-wood.webp":"819897cb","img/restaurant/order-tickets/slime-pudding.webp":"bc7a50eb","img/restaurant/order-tickets/stir.webp":"98c30fe7","img/restaurant/order-tickets/upgrade.webp":"297a80b2","audio/inn-theme-2.mp3":"de4b79db","audio/inn-theme-3.mp3":"cd58d405","audio/inn-theme-4.mp3":"67d60e5f","audio/inn-theme-5.mp3":"94db9525","audio/inn-theme.mp3":"4001084b"};
-const BUILD='24f8577f1dc0';
+const BUILD='c6ff04281690';
 // ===== ASSET HASH END =====
 // Every picture and font address carries a fingerprint of the file, so a changed file is fetched
 // at once and an unchanged one stays cached. Addresses written in this file are stamped by the tool;
@@ -13336,7 +13338,7 @@ function playCards(run){
   const field=body.querySelector('.adv-field'),host=field.querySelector('.cd-stage'),bar=body.querySelector('.adv-timer i'),timer=body.querySelector('.adv-timer');
   const q=sel=>body.querySelector(sel);
   const up=deck.map(()=>true);
-  let lives=maxLives,matched=0,phase='load',elapsed=0,raf=0,last=0,stopped=false,paused=false,first=-1,busy=false,stage=null,ro=null;
+  let lives=maxLives,matched=0,phase='load',elapsed=0,raf=0,last=0,stopped=false,paused=false,first=-1,wrongPair=null,stage=null,ro=null;
   function hud(){
     q('[data-cd-goal]').textContent='짝 '+matched+' / '+level.goal;
     q('[data-cd-msg]').textContent=phase==='load'?'불러오는 중…':phase==='show'?'외워요! '+Math.ceil(level.showSec-elapsed/1000)+'초':phase==='play'?'같은 그림을 찾아요':'';
@@ -13358,7 +13360,7 @@ function playCards(run){
     finishAdventure(ok,run,ok?600:1200);
   }
   function pick(i){
-    if(stopped||paused||busy||phase!=='play'||up[i])return;
+    if(stopped||paused||wrongPair||phase!=='play'||up[i])return;
     up[i]=true;stage.flip(i,true);
     if(first<0){first=i;return;}
     const a=first,b=i;first=-1;
@@ -13368,13 +13370,9 @@ function playCards(run){
       if(matched>=level.goal)end(true);
       return;
     }
-    busy=true;
+    // 오답 표시도 제한 시간과 같은 시계를 써서 설명서·포기 확인·세로 화면에서 함께 멈춘다.
+    wrongPair={a,b,until:elapsed+750};
     stage.mark(a,'wrong');stage.mark(b,'wrong');
-    setTimeout(()=>{
-      if(stopped)return;
-      up[a]=up[b]=false;stage.flip(a,false);stage.flip(b,false);stage.mark(a,'');stage.mark(b,'');busy=false;
-      mistake();
-    },750);
   }
   function frame(now){
     if(stopped)return;
@@ -13394,8 +13392,14 @@ function playCards(run){
       bar.style.setProperty('--t',rest.toFixed(3));
       timer.classList.toggle('warn',rest<=0.4&&rest>0.2);timer.classList.toggle('danger',rest<=0.2);
       if(rest<=0)end(false);
+      else if(wrongPair&&elapsed>=wrongPair.until){
+        const {a,b}=wrongPair;
+        wrongPair=null;
+        up[a]=up[b]=false;stage.flip(a,false);stage.flip(b,false);stage.mark(a,'');stage.mark(b,'');
+        mistake();
+      }
     }
-    raf=requestAnimationFrame(frame);
+    if(!stopped)raf=requestAnimationFrame(frame);
   }
   hud();bar.style.setProperty('--t',1);
   loadAdventureStage(run,()=>{
@@ -13406,7 +13410,7 @@ function playCards(run){
   raf=requestAnimationFrame(frame);
   // 멈춘 동안(포기 확인·세로 화면)에는 카드를 가려서, 멈춰 놓고 외우지 못하게 한다.
   return {stop(){stopped=true;clearTimeout(run.loadTimer);cancelAnimationFrame(raf);ro?.disconnect();stage?.destroy();},
-    pause(){paused=true;field.classList.add('paused');},resume(){paused=false;field.classList.remove('paused');}};
+    pause(){paused=true;field.classList.add('paused');},resume(){paused=false;last=0;field.classList.remove('paused');}};
 }
 /* DEV_ONLY_START */
 // 한 판에서 쓸 조교와 여관 주인의 다섯 자세만 만든다. 128×128 원화 격자 그대로 합성한다.
