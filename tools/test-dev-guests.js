@@ -1330,6 +1330,9 @@ console.log('식당 완공 전후 웰컴 레시피북·차무새 선물 지급, 
 // Chamusae's first admission reveals the north village and gives one tutorial book.
 {
   assert.deepEqual([chamusae.number,chamusae.adventureRank,chamusae.village],[15,'E','애니모을']);
+  assert.deepEqual([chamusae.skill.name,chamusae.skill.damage,chamusae.skill.hits],['쪼기',5,3]);
+  assert.deepEqual({...chamusae.skill,damage:7,hits:4}.description(),
+    ['차무새가 강한 부리로 상대의 이마를 4번 연속 쫀다. 한 번에 ',7,'의 피해를 입힌다.']);
   const place=game.ATLAS_PLACES.find(p=>p.name===chamusae.village);
   assert.ok(place.y<game.ATLAS_PLACES.find(p=>p.id==='nature').y);
   let inn=finishedOpening(4);
@@ -1338,6 +1341,7 @@ console.log('식당 완공 전후 웰컴 레시피북·차무새 선물 지급, 
   const visible=()=>game.visibleAtlasPlaces(inn).includes(place);
   firstRoom(chamusae);
   assert.ok(!inn.discovered.includes(chamusae.id)&&!visible());
+  assert.ok(!inn.guestJournals.chamusae.known.includes('skill'));
   inn.inn=5;inn.welcomeLevels=[2,3,5];
   assert.ok(!visible());
   const tutorialBook='tutorial-recipe-book';
@@ -1346,10 +1350,13 @@ console.log('식당 완공 전후 웰컴 레시피북·차무새 선물 지급, 
   inn.restaurantBuilt=true;
   firstRoom(chamusae);
   assert.ok(visible());assert.equal(inn.recipeGiftFrom,chamusae.id);
+  assert.deepEqual(inn.guestJournals.chamusae.known,['skill']);
   assert.deepEqual(inn.guestWorld.items,{'tutorial-recipe-book':1,'slime-jelly':1,leaf:5,twig:2});
   assert.equal(inn.guestWorld.itemNames[tutorialBook],'요리 레시피북');
   inn.guestWorld.itemNames[tutorialBook]='일반 레시피북';
+  inn.guestJournals.chamusae.known=[]; // 스킬 추가 전 첫 방문을 마친 저장 기록
   inn=game.load(JSON.stringify(inn));
+  assert.deepEqual(inn.guestJournals.chamusae.known,['skill']);
   assert.equal(inn.guestWorld.itemNames[tutorialBook],'요리 레시피북');
   assert.equal(inn.recipeGiftFrom,chamusae.id);assert.deepEqual(game.learnedRecipes(inn),[]);
   assert.ok(visible());assert.equal(game.readRecipeBook(tutorialBook).id,'slime-pudding');
