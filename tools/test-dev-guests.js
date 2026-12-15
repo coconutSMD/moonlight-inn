@@ -1754,6 +1754,8 @@ for(const guest of game.GUESTS){
     [13,'솔팡우','네이처 마을','치안 담당관','E']);
   assert.deepEqual(solpangu.likes,['guest:chamusae','service:restaurant']);
   assert.deepEqual(solpangu.dislikes,['guest:dodoring']);
+  assert.deepEqual([solpangu.skill.name,solpangu.skill.damageReduction,solpangu.skill.unit],['단단해지는 갑옷',10,'%']);
+  assert.equal({...solpangu.skill,damageReduction:15}.description()[1],15);
   assert.equal(worldArt.guests.solpangu.portrait.w,256);
   assert.equal(worldArt.hotSpring.guests.solpangu.frames,12);
   assert.equal(worldArt.guests.solpangu.soakBlink.frames,4);
@@ -1787,6 +1789,7 @@ for(const guest of game.GUESTS){
     assert.equal(s.solpanguCue,cue.id);
     assert.equal(game.advance(minute,true).ms,0);
     assert.ok(!s.discovered.includes(solpangu.id));
+    assert.ok(!s.guestJournals.solpangu.known.includes('skill'));
     assert.equal(game.scheduleFacilityDebut(s),false);
   }
   game.finishGuestDebut(solpangu.id);
@@ -1801,9 +1804,11 @@ for(const guest of game.GUESTS){
   assert.deepEqual([s.seen.솔팡우,s.newGuestNotice,s.recipeGiftFrom],[1,'solpangu','']);
   assert.equal(s.guestJournals.solpangu.trip,null);
   assert.deepEqual(s.guests.map(g=>[g.characterId,g.roomRate]),[['solpangu',8]]);
-  assert.deepEqual(s.guestJournals.solpangu.known,[]);
+  assert.deepEqual(s.guestJournals.solpangu.known,['skill']);
   game.acknowledgeGuestNotice();
+  s.guestJournals.solpangu.known=[]; // 스킬이 추가되기 전에 첫 만남을 마친 저장 기록
   s=game.load(JSON.stringify(s));
+  assert.deepEqual(s.guestJournals.solpangu.known,['skill']);
   assert.equal(game.scheduleFacilityDebut(s),false);
   assert.deepEqual(game.visibleAtlasPlaces(s).map(p=>p.id),['inn','nature','forest_gate']);
   game.advance(s.guests[0].left,true);

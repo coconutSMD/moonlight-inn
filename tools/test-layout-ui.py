@@ -679,31 +679,41 @@ def check_guest_skill(browser, url, captures=None):
     skill = page.locator(".book-skill")
     expect(skill).to_be_hidden()
     page.locator('.book-sections [data-id="bonds"]').tap()
-    expect(skill).to_be_visible()
-    expect(skill.locator(".book-skill-title")).to_have_text("빵 먹자!")
-    expect(skill.locator("use")).to_have_attribute("href", "#book-icon-bread")
-    frame = skill.get_by_role("img", name="일반 등급")
-    expect(frame).to_be_visible()
-    expect(frame).to_have_css("border-top-style", "solid")
-    assert frame.evaluate("""el => {
-        const box=el.getBoundingClientRect(), icon=el.parentElement.querySelector('svg').getBoundingClientRect();
-        return box.left<icon.left && box.top<icon.top && box.right>icon.right && box.bottom>icon.bottom;
-    }""")
-    expect(skill.locator("p")).to_have_text("같은 팀 1명에게 자신이 만든 빵을 건네주어 체력을 (10) 회복시켜 준다.")
-    expect(skill.locator(".book-skill-value")).to_have_text("(10)")
-    expect(skill.locator(".book-skill-value")).to_have_css("color", "rgb(169, 64, 0)")
-    page.evaluate("document.fonts.ready")
-    for width, height in [(1000,750),(1280,800),(960,600)]:
-        page.set_viewport_size({"width":width, "height":height})
-        expect(skill).to_be_in_viewport(ratio=1)
-        page.wait_for_function("""() => {
-            const tab=document.querySelector('.book-skill'), b=tab.getBoundingClientRect();
-            const frame=document.querySelector('#view').getBoundingClientRect();
-            return b.bottom<=frame.bottom+1 && b.right<=frame.right+1 &&
-                tab.scrollWidth<=tab.clientWidth+1 && document.documentElement.scrollWidth<=innerWidth;
+    def check_skill(name, icon, description, value):
+        expect(skill).to_be_visible()
+        expect(skill.locator(".book-skill-title")).to_have_text(name)
+        expect(skill.locator("use")).to_have_attribute("href", "#book-icon-" + icon)
+        frame = skill.get_by_role("img", name="일반 등급")
+        expect(frame).to_be_visible()
+        expect(frame).to_have_css("border-top-style", "solid")
+        assert frame.evaluate("""el => {
+            const box=el.getBoundingClientRect(), icon=el.parentElement.querySelector('svg').getBoundingClientRect();
+            return box.left<icon.left && box.top<icon.top && box.right>icon.right && box.bottom>icon.bottom;
         }""")
-        if captures:
-            page.screenshot(path=captures / f"skill-{width}.png")
+        expect(skill.locator("p")).to_have_text(description)
+        expect(skill.locator(".book-skill-value")).to_have_text(value)
+        expect(skill.locator(".book-skill-value")).to_have_css("color", "rgb(169, 64, 0)")
+        page.evaluate("document.fonts.ready")
+        for width, height in [(1000,750),(1280,800),(960,600)]:
+            page.set_viewport_size({"width":width, "height":height})
+            expect(skill).to_be_in_viewport(ratio=1)
+            assert skill.locator(".book-skill-title").evaluate("""title =>
+                title.scrollWidth<=title.clientWidth+1 && title.offsetHeight===title.querySelector(".skill-icon").offsetHeight
+            """)
+            page.wait_for_function("""() => {
+                const tab=document.querySelector('.book-skill'), b=tab.getBoundingClientRect();
+                const frame=document.querySelector('#view').getBoundingClientRect();
+                return b.bottom<=frame.bottom+1 && b.right<=frame.right+1 &&
+                    tab.scrollWidth<=tab.clientWidth+1 && document.documentElement.scrollWidth<=innerWidth;
+            }""")
+            if captures:
+                page.screenshot(path=captures / f"{icon}-skill-{width}.png")
+
+    check_skill("빵 먹자!", "bread", "같은 팀 1명에게 자신이 만든 빵을 건네주어 체력을 (10) 회복시켜 준다.", "(10)")
+    page.locator('.book-flip[data-step="-1"]').tap()
+    expect(page.locator(".book-name h2")).to_have_text("솔팡우")
+    check_skill("단단해지는 갑옷", "pine-armor",
+                "솔팡우가 마음을 굳게 먹고 갑옷을 고쳐 입는다. 다음에 받는 피해가 1회에 한해 (10%) 감소한다.", "(10%)")
     ctx.close()
 
 
