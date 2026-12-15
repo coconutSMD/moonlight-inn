@@ -570,7 +570,7 @@ def check_guest_card_order(browser, url):
     page = ctx.new_page()
     page.goto(url + "dev/version.json")
     slots = ["dodoring", "bami", None, "haeba", None, "dor", None, "danhong",
-             None, "bosong", None, None, "solpangu", None, "chamusae"]
+             None, "bosong", None, None, "solpangu", None, "chamusae", None]
     page.evaluate("""ids => {
         localStorage.setItem('moonlight-inn-v1:dev:confirmed-release','999.0/999.0');
         localStorage.setItem('dev:moonlight-inn-v1',JSON.stringify({
