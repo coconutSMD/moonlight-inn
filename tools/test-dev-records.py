@@ -468,7 +468,7 @@ def check_costume(browser, url):
                 const rect=b.getBoundingClientRect();
                 return !b.textContent.trim() && b.title===b.getAttribute('aria-label') &&
                     b.querySelector('svg').getBoundingClientRect().width>0 && rect.height>=44 &&
-                    (Math.abs(rect.bottom-grid.top)<1 || Math.abs(rect.top-grid.bottom)<1);
+                    Math.abs(rect.bottom-grid.top)<1;
             });
     }""")
     active = categories.locator('[aria-pressed="true"]')
@@ -486,7 +486,7 @@ def check_costume(browser, url):
     choose('상의')
     expect(panel).not_to_contain_text('흰 티')
     expect(panel).not_to_contain_text('전체 보기')
-    expect(grid.locator('li[aria-hidden="true"]')).to_have_count(15)
+    expect(grid.locator('li[aria-hidden="true"]')).to_have_count(20)
     expect(grid.locator('button')).to_have_count(0)
     expect(panel.locator('[data-act="wardrobe-apply"]')).to_be_disabled()
     expect(panel.locator('[data-act="wardrobe-clear"]')).to_be_disabled()
@@ -518,6 +518,14 @@ def check_costume(browser, url):
                 constructor(config){
                     super(config);
                     window.drawGames++;
+                    // Keep the last painted frame when the new-outfit dialog replaces the canvas.
+                    window.drawFrame=null;
+                    this.events.on('postrender',()=>{
+                        const cv=this.canvas;
+                        if(window.drawFrame || (cv.isConnected && !cv.closest('[data-reveal=result]')))return;
+                        const frame=window.drawFrame=cv.cloneNode();
+                        frame.getContext('2d').drawImage(cv,0,0);
+                    });
                     this.events.once('destroy',()=>window.drawGames--);
                 }
             };
@@ -525,45 +533,75 @@ def check_costume(browser, url):
         page.emulate_media(reduced_motion='reduce' if reduced else 'no-preference')
         button = page.locator(f'[data-act="costume-draw"][data-i="{cost}"]')
         expect(button).to_be_enabled()
+        before = wardrobe()
         button.evaluate("""(btn,numbers)=>{
             const random=Math.random;
             const rolls=numbers.flatMap(n=>[.99,(n-.5)/9]);
             try{Math.random=()=>rolls.shift()??random();btn.click();}finally{Math.random=random;}
         }""", numbers)
         result = page.locator('.costume-results')
+        award = page.get_by_role('dialog', name='코스튬 획득')
         paid = wardrobe()
+        fresh = [key for key in paid['owned'] if key not in before['owned']]
+        assert paid['pieces']-before['pieces'] == len(numbers)-len(fresh)
+        assert paid['tickets'] == before['tickets']-cost
         expect(result.locator('[data-act=wardrobe], .costume-tile')).to_have_count(0)
-        expect(result).not_to_contain_text('새 의상')
         if not reduced:
             expect(result).to_have_attribute('data-reveal', 'playing')
+            expect(award).to_have_count(0)
+            assert result.evaluate("""el=>{
+                const box=el.getBoundingClientRect(), stage=document.querySelector('.shop2-gacha').getBoundingClientRect();
+                return ['top','left','width','height'].every(k=>Math.abs(box[k]-stage[k])<1);
+            }""")
             page.keyboard.press('Escape')
             expect(result).to_be_visible()
             if skip:
                 result.get_by_role('button', name='건너뛰기').tap()
-        expect(result).to_have_attribute('data-reveal', 'result', timeout=11000)
-        expect(result.locator('.draw-skip')).to_have_count(0)
-        expect(result.locator('.costume-prizes li')).to_have_count(6 if cost == 5 else 1)
+        if fresh:
+            expect(award).to_be_visible(timeout=11000)
+            expect(result).to_have_count(0)
+            expect(award.locator('.costume-icon')).to_have_count(len(fresh))
+            expect(award.locator('li')).to_have_count(len(fresh))
+            expect(award).not_to_contain_text('조각')
+            page.wait_for_function('window.drawGames===0')
+            assert award.evaluate("""panel=>{
+                return panel.scrollHeight<=panel.clientHeight+1 && [...panel.querySelectorAll('li')].every(cell=>{
+                    const img=cell.querySelector('img.costume-icon'), label=cell.lastElementChild;
+                    return img.naturalWidth>0 && img.checkVisibility({opacityProperty:true}) &&
+                        label.checkVisibility({opacityProperty:true}) && label.textContent.trim() &&
+                        label.offsetWidth<=cell.offsetWidth+1;
+                });
+            }""")
+        else:
+            expect(result).to_have_attribute('data-reveal', 'result', timeout=11000)
+            expect(award).to_have_count(0)
+            expect(result.locator('.draw-skip,.costume-icon')).to_have_count(0)
+            expect(result.locator('.costume-prizes .is-duplicate')).to_have_count(len(numbers))
+            # The full-size sprite should never come from the 55px shop menu crop.
+            shard = result.locator('.costume-prizes img').first
+            edge = 144 if cost == 5 else 252
+            expect(shard).to_have_js_property('naturalWidth', edge)
+            expect(shard).to_have_js_property('naturalHeight', edge)
+            assert page.evaluate('window.drawGames') == 1
+            expect(result.locator('.draw-stage canvas')).to_have_count(1)
         assert wardrobe() == paid
-        assert page.evaluate('window.drawGames') == 1
-        expect(result.locator('.draw-stage canvas')).to_have_count(1)
-        assert result.evaluate("""el=>{
-            const box=el.getBoundingClientRect(), stage=document.querySelector('.shop2-gacha').getBoundingClientRect();
-            const cv=el.querySelector('canvas');
+        assert page.evaluate("""()=>{
+            const cv=window.drawFrame;
             const data=cv.getContext('2d').getImageData(0,0,cv.width,cv.height).data;
-            return ['top','left','width','height'].every(k=>Math.abs(box[k]-stage[k])<1) &&
-                cv.width===816 && cv.height===558 && !data[3] && data.some((v,i)=>i%4===3&&v>0);
+            return cv.width===816 && cv.height===558 && !data[3] && data.some((v,i)=>i%4===3&&v>0);
         }""")
 
     def dismiss_rewards():
         page.wait_for_timeout(170)  # A tap that skipped the animation cannot also dismiss the result.
-        page.locator('.draw-action').tap()
-        expect(page.locator('.costume-results')).to_have_count(0)
+        page.locator('.draw-action, .sheet:has(.costume-award) [data-act="close"]').tap()
+        expect(page.locator('.costume-results, .costume-award')).to_have_count(0)
         page.wait_for_function('window.drawGames===0')
 
     # The first tee goes into the closet and five duplicates earn a piece each.
     draw(5, [1]*6)
     # Inspect the actual six drawings too. Only the five converted gems have blue facets.
-    assert page.locator('.costume-results canvas').evaluate("""canvas=>{
+    assert page.evaluate("""()=>{
+        const canvas=window.drawFrame;
         const ctx=canvas.getContext('2d');
         return Array.from({length:6},(_,i)=>{
             const x=184+(i%3)*224, y=171+Math.floor(i/3)*216;
@@ -577,9 +615,7 @@ def check_costume(browser, url):
             return opaque>1000 && (i===0 ? blue===0 : blue>opaque*.1);
         }).every(Boolean);
     }""")
-    expect(page.locator('.costume-prizes li:not(.is-duplicate) span')).to_have_text('흰 티')
-    expect(page.locator('.costume-prizes .is-duplicate')).to_have_count(5)
-    expect(page.locator('.costume-prizes .is-duplicate').first).to_contain_text('마법의 조각 +1')
+    expect(page.locator('.costume-award li')).to_have_text('흰 티')
     assert wardrobe() == dict(tickets=0, pieces=10, owned=['costume-010','costume-001'], equipped={})
     dismiss_rewards()
     open_wardrobe()
@@ -622,13 +658,20 @@ def check_costume(browser, url):
     check_tee(False, False)
     click('wardrobe-pick')
     expect(grid.locator('li:first-child button')).to_have_accessible_name('흰 티 · 일반 · 상의')
-    expect(grid.locator('li[aria-hidden="true"]')).to_have_count(14)
+    expect(grid.locator('li[aria-hidden="true"]')).to_have_count(19)
     expect(grid).to_have_text('')
     expect(panel.locator('.wardrobe-label, .wardrobe-facing output')).to_have_count(0)
     # The first piece and the empty spaces share one square grid, even after resizing.
-    for width, height, cols, rows in [(1280, 800, 5, 4), (1024, 540, 5, 2), (740, 600, 4, 3), (1024, 600, 5, 3)]:
+    for width, height in [(1280, 800), (1024, 540), (740, 600), (1024, 600)]:
         page.set_viewport_size(dict(width=width, height=height))
-        expect(grid.locator('li')).to_have_count(cols * rows)
+        expect(grid.locator('li')).to_have_count(20)
+        assert bookmarks.evaluate_all("""tabs=>{
+            const grid=document.querySelector('.wardrobe-grid').getBoundingClientRect();
+            return tabs.length===10 && tabs.every((tab,i)=>{
+                const rect=tab.getBoundingClientRect();
+                return Math.abs(rect.bottom-grid.top)<1 && Math.abs(rect.left-grid.left-i*grid.width/10)<1;
+            });
+        }""")
         assert panel.evaluate("""panel=>{
             const [left,middle,right]=[...panel.querySelector('.wardrobe-body').children].map(el=>el.getBoundingClientRect());
             const sheet=panel.closest('.sheet');
@@ -649,7 +692,7 @@ def check_costume(browser, url):
                 cells.every((cell,i)=>Math.abs(cell.width-cell.height)<1 &&
                     Math.abs(cell.width-first.width)<1 && cell.x===cells[i%cols].x &&
                     cell.y===cells[i-i%cols].y);
-        }""", cols)
+        }""", 5)
     check_tee(False, True)
     # Compare the game canvas with each original 2x reference, including the wraparound.
     poses = ('front-right', 'right', 'back-right', 'back', 'back-left', 'left', 'front-left', 'front')
@@ -728,9 +771,8 @@ def check_costume(browser, url):
     # The exchange ticket yields shorts. Previewing them must keep the tee on.
     page.locator('[data-act="shop-tab"][data-id="costume"]').click()
     draw(1, [2], skip=True)
-    expect(page.locator('.costume-prizes li span')).to_have_text('검정 반바지')
-    expect(page.locator('.costume-prizes .costume-icon')).to_have_attribute('src', shorts_icon)
-    expect(page.locator('.costume-prizes .is-duplicate')).to_have_count(0)
+    expect(page.locator('.costume-award li')).to_have_text('검정 반바지')
+    expect(page.locator('.costume-award .costume-icon')).to_have_attribute('src', shorts_icon)
     dismiss_rewards()
     open_wardrobe()
     preview_bottom('costume-002')
@@ -836,8 +878,8 @@ def check_costume(browser, url):
     # Switching bottoms leaves the shirt on, with the skirt's bow above it in all eight poses.
     page.locator('#tabs [data-tab="shop"]').click()
     draw(1, [3], reduced=True)
-    expect(page.locator('.costume-prizes li span')).to_have_text('올리브 롱 스커트')
-    expect(page.locator('.costume-prizes .costume-icon')).to_have_attribute('src', skirt_icon)
+    expect(page.locator('.costume-award li')).to_have_text('올리브 롱 스커트')
+    expect(page.locator('.costume-award .costume-icon')).to_have_attribute('src', skirt_icon)
     dismiss_rewards()
     open_wardrobe()
     preview_bottom('costume-003')
@@ -861,8 +903,8 @@ def check_costume(browser, url):
     click('close')
     page.locator('#tabs [data-tab="shop"]').tap()
     draw(1, [4])
-    expect(page.locator('.costume-prizes li span')).to_have_text('살구색 페인트')
-    expect(page.locator('.costume-prizes .costume-icon')).to_have_attribute('src', paint_icon)
+    expect(page.locator('.costume-award li')).to_have_text('살구색 페인트')
+    expect(page.locator('.costume-award .costume-icon')).to_have_attribute('src', paint_icon)
     dismiss_rewards()
     open_wardrobe()
     choose('장식')
@@ -897,12 +939,15 @@ def check_costume(browser, url):
     assert wardrobe()['equipped'] == {'top':'costume-001', 'bottom':'costume-003'}
     click('close')
     click('settings')
-    page.get_by_role('button', name='뽑기권 10장 받기').click()
+    for _ in range(2):
+        page.get_by_role('button', name='뽑기권 10장 받기').click()
     click('close')
     page.locator('#tabs [data-tab="shop"]').tap()
-    draw(5, [5, 6, 7, 8, 9, 9], reduced=True)
-    expect(page.locator('.costume-prizes')).not_to_contain_text('애플북')
-    expect(page.locator('.costume-prizes .grade-frame')).to_have_count(0)
+    draw(5, [5, 6, 1, 7, 8, 9], reduced=True)  # Already owns the tee.
+    expect(page.locator('.costume-award li')).to_have_text([
+        '하늘색 스트라이프 셔츠', '흰색 퍼프소매 블라우스', '버건디 사선 오프숄더',
+        '브라운 체크 오프숄더', '코코아 하늘색 줄무늬 니트'])
+    expect(page.locator('.costume-award .grade-frame')).to_have_count(0)
     assert wardrobe()['pieces'] == 1
     dismiss_rewards()
     draw(1, [9], skip=True)
@@ -1033,6 +1078,11 @@ def check_costume(browser, url):
     expect(page.locator('#loading')).to_be_hidden()
     assert wardrobe() == after
     assert page.evaluate('key=>JSON.parse(localStorage.getItem(key)).innTickets', KEY) == 9
+    page.locator('#tabs [data-tab="shop"]').tap()
+    draw(5, [1, 2, 3, 4, 5, 6], reduced=True)
+    assert wardrobe()['pieces'] == after['pieces'] + 6
+    dismiss_rewards()
+    after = wardrobe()
     # A failed engine load still shows the paid draw exactly once and can be closed.
     page.route('**/lib/phaser.min.js*', lambda route: route.abort())
     page.reload()
@@ -1040,7 +1090,9 @@ def check_costume(browser, url):
     page.locator('#tabs [data-tab="shop"]').tap()
     page.locator('[data-act="costume-draw"][data-i="1"]').tap()
     expect(page.locator('.costume-results')).to_have_attribute('data-reveal','fallback')
+    expect(page.locator('.costume-award')).to_have_count(0)
     expect(page.locator('.costume-prizes li')).to_have_count(1)
+    expect(page.locator('.costume-prizes img')).to_have_js_property('naturalWidth', 252)
     fallback = wardrobe()
     assert fallback['tickets'] == after['tickets']-1
     assert len(fallback['owned'])+fallback['pieces'] == len(after['owned'])+after['pieces']+1
