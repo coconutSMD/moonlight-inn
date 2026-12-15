@@ -75,7 +75,7 @@ const game = createGame(math);
 {
   assert.deepEqual(game.COSTUME_GRADES,[...game.GUEST_RARITIES]);
   assert.equal(game.COSTUME_GRADES.length,8);
-  assert.deepEqual(game.COSTUME_POOLS.map(p=>[p.grade,p.items.length,p.pieces]),[['일반',16,1]]);
+  assert.deepEqual(game.COSTUME_POOLS.map(p=>[p.grade,p.items.length,p.pieces]),[['일반',17,1]]);
   assert.ok(game.COSTUMES.every(item=>game.COSTUME_GRADES.includes(item.grade)&&game.COSTUME_CATEGORIES[game.costumeCategory(item)]));
   assert.deepEqual(Object.values(game.COSTUME_CATEGORIES),['모자','얼굴','상의','하의','신발','장갑','등','배경','장식','효과']);
   const parts=game.COSTUME_SLOTS;
@@ -149,7 +149,7 @@ const game = createGame(math);
   assert.equal(game.exchangeCostumeTicket(s),false);
   assert.equal(JSON.stringify(s),before);
   // 웰컴 이벤트 전용 애플북은 어떤 등급 난수가 나와도 뽑히지 않는다.
-  assert.deepEqual(game.COSTUMES.map(item=>item.id),Array.from({length:17},(_,i)=>'costume-'+String(i+1).padStart(3,'0')));
+  assert.deepEqual(game.COSTUMES.map(item=>item.id),Array.from({length:18},(_,i)=>'costume-'+String(i+1).padStart(3,'0')));
   const [,shorts,skirt,paint]=game.COSTUMES;
   assert.deepEqual([shorts.number,shorts.name,shorts.grade,shorts.slot],[2,'검정 반바지','일반','bottom']);
   assert.deepEqual([skirt.number,skirt.name,skirt.grade,skirt.slot],[3,'올리브 롱 스커트','일반','bottom']);
@@ -890,8 +890,8 @@ for(const offline of [false,true]){
   s.inn=6;
   const tops=game.COSTUMES.filter(item=>item.art==='shirt'),paint=game.COSTUMES[3],book=game.COSTUMES[9];
   const cat=game.COSTUME_BY_ID.get('costume-011');
-  const pants=['costume-012','costume-013','costume-014','costume-015','costume-016','costume-017'].map(id=>game.COSTUME_BY_ID.get(id));
-  assert.deepEqual(pants.map(item=>item.name),['진청 와이드 팬츠','버건디 커브드 팬츠','연청 워싱 팬츠','아이스 삼선 데님','블랙 카고 데님','카멜 워크 팬츠']);
+  const pants=['costume-012','costume-013','costume-014','costume-015','costume-016','costume-017','costume-018'].map(id=>game.COSTUME_BY_ID.get(id));
+  assert.deepEqual(pants.map(item=>item.name),['진청 와이드 팬츠','버건디 커브드 팬츠','연청 워싱 팬츠','아이스 삼선 데님','블랙 카고 데님','카멜 워크 팬츠','버튼 롤업 데님']);
   assert.deepEqual([cat.name,cat.slot,cat.grade],['크림 고양이 맨투맨','top','일반']);
   assert.deepEqual(Object.keys(cat.overlay),['front','front-right','right','back-right','back','back-left','left','front-left','walk','sweep']);
   assert.deepEqual([book.number,book.name,book.grade,book.slot],[10,'애플북','영웅','hand']);
