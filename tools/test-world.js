@@ -91,20 +91,23 @@ if (api.PUBLIC !== undefined) {
   assert.strictEqual(fresh.season, api.SAVE_SEASON, '새 저장에 개업 이후 표시가 있어야 해요');
   // 개발판 도구는 공개판에 없고, 공개판 1.3부터 모든 손님·재료·요리는 공개판에도 있다.
   assert.doesNotMatch(html, /grantDevGold|grantDevCostumes|setQuickWork|dev-gold|dev-draw-tickets|DEV_DRAW_TICKETS|dev-costumes|dev-quick|dev-controls|devAttendance|DEV_NEWS|show me the money|no time no mercy|perfWrap|dev-perf|moonlight-inn-perf/i);
-  assert.deepStrictEqual(api.MINIGAMES.map(game => game.id), ['sweep', 'cards']);
+  assert.deepStrictEqual(api.MINIGAMES.map(game => game.id), ['sweep', 'dance', 'cards']);
+  assert.strictEqual(api.MINIGAMES.find(game => game.id === 'dance').rounds, 3);
+  assert.match(html, /advGame=playDance\(run\)/);
   assert.strictEqual(api.LAST_BUILDABLE_INN, 6);
   assert.strictEqual(api.roomCap(6), 5);
   assert.match(html, /"inn6"/);
   for (const file of ['lib/phaser.min.js', 'lib/LICENSE.md', 'img/shop/draw/capsule_top.webp',
-    'img/tent-6-empty-day.webp', 'img/tent-6-occupied-moon.webp', 'img/minigames/cards/guide-1.webp']) {
+    'img/tent-6-empty-day.webp', 'img/tent-6-occupied-moon.webp', 'img/minigames/cards/guide-1.webp',
+    'img/minigames/dance/guide-1.webp', 'img/minigames/dance/guide-2.webp', 'img/minigames/dance/guide-3.webp']) {
     assert.ok(fs.existsSync(path.join(__dirname, '..', file)), file);
   }
-  assert.ok(['solpangu', 'eunaeng'].every(id => api.GUESTS.some(guest => guest.id === id)));
+  assert.ok(['solpangu', 'eunaeng', 'mogu', 'todok'].every(id => api.GUESTS.some(guest => guest.id === id)));
   assert.ok(['fried-bat-wings', 'bone-soup'].every(id => api.RECIPE_CATALOG.some(dish => dish.id === id)));
   assert.deepStrictEqual([1, 2].map(level => api.merchantGoods(level).size), [7, 21]);
   // 현재 공개판과 다음 공개판 생성본에서 각각 실제로 포함한 의상과 등록 목록을 대조한다.
   const costumeDirs = fs.readdirSync(path.join(__dirname, '..', 'img/shop/costumes')).filter(name => /^\d{3}-/.test(name)).sort();
-  assert.ok(costumeDirs.length >= 10);
+  assert.ok(costumeDirs.length >= 24);
   assert.deepStrictEqual(api.COSTUMES.map(item => item.icon.split('/')[3]), costumeDirs);
   assert.ok(!api.costumeOpen(fresh) && !api.wardrobeOpen(fresh));
   // 공개판 1.4.3은 옷장과 선물 이력이 없었다. 복원하고 뽑기권을 쓴 뒤에도 선물을 다시 주지 않는다.
