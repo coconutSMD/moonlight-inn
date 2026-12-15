@@ -1915,6 +1915,36 @@ body:has(.costume-results:not([data-reveal="loading"])) .shop2-gacha{visibility:
 .book-turn>.book-page:last-child{transform:rotateY(180deg)}
 .book-flap{inset:0;overflow:hidden;background:#ecdab6;box-shadow:4px 0 14px #3e291b55}
 
+/* 아이템 수첩도 손님 수첩의 종이, 제본, 책갈피와 넘김을 함께 쓴다. */
+.item-grade{margin-left:auto;color:var(--item-ink,#725035);font:700 clamp(14px,4cqi,18px)/1.4 var(--book-serif)}
+.item-illustration{position:relative;flex:1;min-height:168px;container-type:size;display:grid;place-items:center}
+.item-illustration>div{position:relative;width:min(74cqw,86cqh,254px);aspect-ratio:1;display:grid;place-items:center;
+  border-radius:50%;border:1px solid #ae884d73;outline:1px dashed #ae884d80;outline-offset:-7px;
+  background:radial-gradient(closest-side,#fff6d9 0%,#f9e6b588 72%,#dcb97c1a 100%)}
+.item-illustration>div::before,.item-illustration>div::after{content:"";position:absolute;width:7px;height:7px;
+  background:#af844d;transform:rotate(45deg);box-shadow:0 0 0 3px #f2e2bf}
+.item-illustration>div::before{left:-4px}.item-illustration>div::after{right:-4px}
+.item-illustration img{width:72%;image-rendering:pixelated;filter:drop-shadow(0 5px 2px #6a40182e)}
+.item-records .book-name{margin-bottom:clamp(34px,9cqi,39px)}
+.item-records .book-name h2{font-size:clamp(24px,9.2cqi,42px);white-space:nowrap}
+:where(.item-records) .book-right{justify-content:center;padding:20px 33px}
+.item-records .book-intro{margin:0;text-align:center;white-space:pre-line;word-break:keep-all;text-wrap:balance;line-height:1.5}
+/* 설명 길이가 달라도 장을 넘길 때 책과 버튼 위치를 유지한다. */
+@media(orientation:landscape) and (min-width:540px){
+  .item-records{height:auto;min-height:100%;transform-origin:top center;transform:scale(var(--book-fit,1))}
+  .item-records .book-content{container-type:normal;overflow:clip;padding-bottom:23px}
+  .item-records :is(.book-content,.book-binding,.book-cover,.book-paper){display:grid;grid-template-columns:minmax(0,1fr)}
+  .item-records .book-binding{min-height:min-content;max-height:654px}
+  .item-records .book-spread{min-height:clamp(422px,calc(20vw + 210px),454px)}
+}
+@media(max-height:650px){
+  .item-records .book-spread{min-height:404px}
+  .item-records .book-intro{font-size:15px}
+  .item-illustration{min-height:124px}
+}
+@media(max-height:500px){
+  .item-records .book-spread{min-height:375px}
+}
 @media(max-width:950px){
   .guestbook{--book-tab-space:86px;padding:12px 17px 16px}
   .book-left,.book-right{padding-inline:23px}
@@ -3627,6 +3657,7 @@ body.in-guest-debut .board-site::before,body.in-guest-debut .board-site::after{a
   <symbol id="book-icon-heart" viewBox="0 0 24 24"><path d="M12 20.2 4.4 13C-.8 7.8 5.9.3 12 6.7 18 .3 24.9 7.8 19.7 13z"/></symbol>
   <symbol id="book-icon-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M10 11h2v6m-2 0h4"/><circle cx="12" cy="7.4" r="1" fill="currentColor" stroke="none"/></symbol>
   <symbol id="book-unknown" viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" fill="#c5a571" fill-opacity=".16" stroke="currentColor"/><circle cx="50" cy="50" r="40" fill="none" stroke="currentColor" stroke-opacity=".45" stroke-dasharray="2 3"/><path d="M38 38c0-15 27-16 27 0 0 8-6 11-11 15-4 3-5 6-5 10" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round"/><circle cx="49" cy="74" r="4" fill="currentColor"/></symbol>
+  <symbol id="book-icon-bowl" viewBox="0 0 24 24"><path d="M2.5 11h19a9.5 9.5 0 0 1-19 0ZM8 21h8M7 8c-2-2 2-3 0-5m5 5c-2-2 2-3 0-5m5 5c-2-2 2-3 0-5"/></symbol>
   <symbol id="book-icon-leaf" viewBox="0 0 24 24"><path d="M4 16c1.5-8.3 8.2-12 15.9-12-.6 9.6-4.3 16.5-14.1 13.7M3.2 21c3.3-5.3 7.9-9.2 12.7-13.2m-6.7 7 .1-4.1m2.6 1 3.5.1"/></symbol>
   <symbol id="book-icon-paw" viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M12 11.6c-3 0-5.8 3.1-5.8 5.8 0 1.8 1.3 2.9 3 2.9 1.1 0 1.8-.6 2.8-.6s1.7.6 2.8.6c1.7 0 3-1.1 3-2.9 0-2.7-2.8-5.8-5.8-5.8z"/><ellipse cx="4.9" cy="10.7" rx="1.9" ry="2.5" transform="rotate(-24 4.9 10.7)"/><ellipse cx="9.1" cy="6.3" rx="2" ry="2.7" transform="rotate(-8 9.1 6.3)"/><ellipse cx="14.9" cy="6.3" rx="2" ry="2.7" transform="rotate(8 14.9 6.3)"/><ellipse cx="19.1" cy="10.7" rx="1.9" ry="2.5" transform="rotate(24 19.1 10.7)"/></symbol>
   <symbol id="book-icon-left" viewBox="0 0 24 24"><path d="m14.7 5-7 7 7 7"/></symbol>
@@ -3643,7 +3674,7 @@ const EDITION='dev';
 const PUBLIC=EDITION==='public';
 // 공개판은 개업이 1.0이고 올릴 때마다 1.1, 1.2…로 오른다. 개발판은 공개판을 올릴 때마다 1.0으로 돌아가
 // 그 공개판과 같은 게임에서 다시 시작하고, 다음 공개판에는 개발판 1.0부터 마지막 버전까지의 내용이 들어간다.
-const PUBLIC_VERSION='1.5',DEV_VERSION='2.3';
+const PUBLIC_VERSION='1.5',DEV_VERSION='2.4';
 // 개업 이후의 저장만 공개판에서 이어 한다. 올리면 공개판 진행 기록이 한 번 모두 새로 시작된다.
 const SAVE_SEASON=1;
 const RES=['gold','food','wood','herb','ore'];
@@ -3943,6 +3974,7 @@ const SLIME_PUDDING={
 const MUSHROOM_PUDDING={
   id:'mushroom-pudding',name:'버섯 푸딩',recipeItem:'recipe-mushroom-pudding',grade:'일반',category:'간식',price:250,gold:100,ms:20*60000,
   materials:[{...WILD_MUSHROOM,amount:1},{...SLIME_JELLY,amount:2}],
+  bookDescription:'야생 버섯 한 조각을 올린 푸딩. 접시를 살짝 흔들면 버섯도 함께 춤을 춘다.',
   art:'img/restaurant/order-tickets/mushroom-pudding.webp?h=8dca65e5',icon:'chill'
 };
 const FRIED_BAT_WINGS={
@@ -4247,6 +4279,9 @@ function chamusaeBook(s){
 // 업데이트 뉴스는 최신 기사가 맨 위.
 /* DEV_ONLY_START */
 const DEV_NEWS=[
+  {v:'2.4',id:'dev-p1.5-v2.4',date:'2026.12.15',time:'10:50',sections:[
+    {title:'아이템과 요리 도감',notes:['도감에서 재료나 요리 그림을 누르면 책이 펼쳐져요. 왼쪽에는 그림과 이름, 등급이 보이고 오른쪽에는 설명이 나와요.','한 번 발견한 재료는 다 쓴 뒤에도 다시 볼 수 있어요. 요리 도감에는 레시피를 배운 요리만 나와요.']},
+    {title:'책갈피와 장 넘기기',notes:['책갈피를 누르면 등급별로 모아 볼 수 있어요. 이전 장과 다음 장 버튼을 누르거나 책을 옆으로 밀어 보세요.']}]},
   {v:'2.3',id:'dev-p1.5-v2.3',date:'2026.12.15',time:'10:02',sections:[
     {title:'새 미니게임 · 댄스 연습',notes:['여관 3레벨부터 마을 게시판에서 모험을 떠나면 댄스 연습이 무작위로 등장해요.','왼쪽 조교의 시범을 끝까지 보고 오른쪽에 조명이 켜지면 같은 순서로 동작을 눌러요. 기회는 세 번, 모두 5라운드예요.']},
     {title:'내 옷을 입고 무대에 올라요',notes:['옷장에서 고른 코스튬으로 춤을 춰요. 양손이 잘 보이도록 손장식은 연습하는 동안 옆에 떠 있어요. 착용 효과는 그대로예요.']},
@@ -8071,7 +8106,7 @@ const WORLD={"phases":{"dawn":{"bg":"img/sky/dawn/bg.webp?h=bd87ecd8","top":"#10
 // ===== ASSET HASH START =====
 // tools/prep-assets.py 가 만든 값. 손으로 고치지 말고 도구를 다시 돌린다.
 const ASSET_HASH={"img/items/bat-wing.webp":"ee4920fd","img/items/bone.webp":"229e396b","img/items/borders/border-hero.webp":"3420e809","img/items/borders/border-high.webp":"4a7086e0","img/items/borders/border-legend.webp":"a8837052","img/items/borders/border-legendary.webp":"ea04d188","img/items/borders/border-rare.webp":"b83136f1","img/items/borders/border-uncommon.webp":"2fc9b550","img/items/borders/border-unique.webp":"4ed4fb85","img/items/broken-arrow.webp":"c4513f2e","img/items/gravel.webp":"be6cafaa","img/items/leaf.webp":"2dc55012","img/items/leather.webp":"83e3d5c2","img/items/pebble.webp":"bb421cfb","img/items/rope.webp":"d5efab0c","img/items/slime-jelly.webp":"b143caac","img/items/spider-silk.webp":"05276df5","img/items/twig.webp":"90b243ce","img/items/wild-mushroom.webp":"adb7aefd","img/items/wolf-tooth.webp":"ab453918","img/items/worn-glove.webp":"1db7593b","img/guestbook/catalog/anonymous-guest.webp":"5697e2fe","img/guestbook/catalog/bag.webp":"5ce37547","img/guestbook/catalog/chest.webp":"82af622d","img/guestbook/catalog/mushroom-soup.webp":"9d455d96","img/guestbook/catalog/oakleaf-potion.webp":"5baa3213","img/guestbook/catalog/wooden-cookbook.webp":"bd7a9b3b","img/tutorial/bag-items.webp":"c3bcd972","img/tutorial/bathing.webp":"cdc91759","img/tutorial/guest-cards.webp":"0db8839f","img/tutorial/item-sale.webp":"d454b4b7","img/tutorial/merchant-level.webp":"1d96952d","img/tutorial/merchant-loot.webp":"37206ff0","img/tutorial/merchant-shelf.webp":"fdba49d0","img/tutorial/merchant-visit.webp":"119f0df1","img/tutorial/return-gift.webp":"7e9337f1","img/tutorial/spring-hours.webp":"d473d2b6","img/tutorial/walking.webp":"78d61a86","img/restaurant/order-tickets/bone-soup.webp":"a6143b28","img/restaurant/order-tickets/chill.webp":"48a30df4","img/restaurant/order-tickets/coin.webp":"ba502254","img/restaurant/order-tickets/cookbook.webp":"cf108762","img/restaurant/order-tickets/crate.webp":"3e7a6121","img/restaurant/order-tickets/flip.webp":"afcb85ec","img/restaurant/order-tickets/frame.webp":"18f30c34","img/restaurant/order-tickets/fried-bat-wings.webp":"e3facc88","img/restaurant/order-tickets/header.webp":"9d32e7ee","img/restaurant/order-tickets/lock.webp":"1ac7faff","img/restaurant/order-tickets/mushroom-pudding.webp":"8dca65e5","img/restaurant/order-tickets/panel-wood.webp":"67f85474","img/restaurant/order-tickets/restaurant-lv1.webp":"def92d42","img/restaurant/order-tickets/restaurant-lv2-preview.webp":"98a3a91c","img/restaurant/order-tickets/shelf-frame.webp":"815c8ce7","img/restaurant/order-tickets/shelf-plate.webp":"b5f3e466","img/restaurant/order-tickets/shelf-wood.webp":"819897cb","img/restaurant/order-tickets/slime-pudding.webp":"bc7a50eb","img/restaurant/order-tickets/stir.webp":"98c30fe7","img/restaurant/order-tickets/upgrade.webp":"297a80b2","audio/inn-theme-2.mp3":"de4b79db","audio/inn-theme-3.mp3":"cd58d405","audio/inn-theme-4.mp3":"67d60e5f","audio/inn-theme-5.mp3":"94db9525","audio/inn-theme.mp3":"4001084b"};
-const BUILD='742d093db7ea';
+const BUILD='1d6bbbb64e44';
 // ===== ASSET HASH END =====
 // Every picture and font address carries a fingerprint of the file, so a changed file is fetched
 // at once and an unchanged one stays cached. Addresses written in this file are stamped by the tool;
@@ -8978,7 +9013,7 @@ let kitchen=null;
 function kitchenArt(name,cls='glyph'){
   return '<img class="'+cls+'" src="'+asset('img/restaurant/order-tickets/'+name+'.webp')+'" alt="" draggable="false">';
 }
-function dishPhoto(dish){return '<img class="dish" src="'+esc(dish.art)+'" alt="" draggable="false">';}
+function dishPhoto(dish,alt=''){return '<img class="dish" src="'+esc(dish.art)+'" alt="'+esc(alt)+'" draggable="false">';}
 function platedDish(dish,count=0){
   return kitchenArt('shelf-plate','plate')+'<span class="plated-dish">'+dishPhoto(dish)
     +(count?'<b class="amount">×'+count+'</b>':'')+'</span>';
@@ -9904,7 +9939,7 @@ function gridGradeFrame(grade){
 }
 function entryCheck(group,id,label){
   const attrs=unreadAttrs(group,id);
-  if(!attrs&&group!=='bag')return '';
+  if(!attrs&&group!=='bag'&&!GUIDE_SECTIONS[group]?.catalog)return '';
   return '<button type="button" class="slot-check" data-act="check-entry" data-group="'+group+'" data-id="'+esc(id)
     +'" aria-label="'+esc(label)+'" title="'+esc(label)+'"'+attrs+'></button>';
 }
@@ -9955,16 +9990,34 @@ function viewBag(){
   return catalogBoard(bookHeading('가방'),tiles.length?'가방 속 아이템':'가방이 비어 있어요.',tiles,'bag-board');
 }
 /* Guestbook navigation is local to the guide tab. Discoveries and ratings come from the save. */
-const GUIDE_SECTIONS={
-  guests:{name:'손님',icon:'anonymous-guest'},
-  items:{name:'아이템',icon:'oakleaf-potion'},
-  recipes:{name:'요리',icon:'wooden-cookbook'}
-};
 const BOOKMARKS=[
   {id:'all',short:'전체',label:'전체 손님',icon:'book',color:'#845545'},
   ...GUEST_VILLAGES
 ];
+function gradeMarks(name){
+  return [
+    {...BOOKMARKS[0],label:'전체 '+name},
+    {id:'일반',short:'일반',label:'일반',icon:'leaf',color:'#8a623a'},
+    {id:'희귀',short:'희귀',label:'희귀',icon:'star',color:'#506439'}
+  ];
+}
+// 도감 번호와 목록 순서는 발견 순서나 현재 보유 수량에 따라 바뀌지 않는다.
+const GUIDE_SECTIONS={
+  guests:{name:'손님',icon:'anonymous-guest',marks:BOOKMARKS},
+  items:{name:'아이템',icon:'oakleaf-potion',marks:gradeMarks('아이템'),catalog:[...ITEM_CATALOG.values()].filter(item=>inItemCatalog(item.id))},
+  recipes:{name:'요리',icon:'wooden-cookbook',marks:gradeMarks('요리'),catalog:RECIPE_CATALOG}
+};
 let guideSection='',book=null;
+function bookMarks(){return GUIDE_SECTIONS[guideSection].marks;}
+function bookEntries(mark=book.mark){
+  const {catalog}=GUIDE_SECTIONS[guideSection];
+  if(!catalog)return bookGuests(mark);
+  const found=new Set(catalogIds(state,guideSection));
+  return catalog.filter(entry=>found.has(entry.id)&&(mark.id==='all'||entry.grade===mark.id));
+}
+function bookEntryPicture(entry,alt=''){
+  return guideSection==='recipes'?dishPhoto(entry,alt):itemIcon(entry.id,alt);
+}
 function bookGuests(mark=book.mark){
   const seen=new Set(state.discovered);
   return GUEST_CATALOG.filter(g=>seen.has(g.id)&&(mark.id==='all'||g.village===mark.label));
@@ -10043,12 +10096,8 @@ function viewGuide(){
   const section=GUIDE_SECTIONS[guideSection];
   const heading=section?bookHeading(section.name+' 도감','guide-home','도감 선택으로 돌아가기'):bookHeading('모량여관 도감');
   if(section){
-    const discovered=new Set(state.guestWorld.discoveredItems);
-    const tiles=guideSection==='items'
-      ?[...ITEM_CATALOG.values()].filter(item=>inItemCatalog(item.id)&&discovered.has(item.id)).map(item=>itemIcon(item.id,gradedItemLabel(item))
-        +gridGradeFrame(bagItemInfo(item.id).grade)+entryCheck('items',item.id,gradedItemLabel(item)+' 확인'))
-      :learnedRecipes(state).map(item=>'<img src="'+esc(item.art)+'" alt="'+esc(item.name)+'" draggable="false">'
-        +gridGradeFrame(item.grade)+entryCheck('recipes',item.id,item.name+' 확인'));
+    const tiles=bookEntries(section.marks[0]).map(entry=>bookEntryPicture(entry,gradedItemLabel(entry))
+      +gridGradeFrame(entry.grade)+entryCheck(guideSection,entry.id,gradedItemLabel(entry)+' 상세 도감 열기'));
     return catalogBoard(heading,section.name+' 그림',tiles,'collection-page');
   }
   return '<section class="guestbook catalog-book" aria-labelledby="book-title">'+heading+guideChoices()+'</section>';
@@ -10070,11 +10119,12 @@ const bookResize=new ResizeObserver(()=>{
   if(guideTarget?.isConnected)positionGuide();
 });
 function bookShell(){
-  const marks=BOOKMARKS.filter(m=>!m.hiddenUntilMet||bookGuests(m).length).map(m=>'<button type="button" class="book-mark" data-act="book-mark" data-id="'+m.id
+  const {name,catalog}=GUIDE_SECTIONS[guideSection],list=catalog?name+' 목록':'명함 목록';
+  const marks=bookMarks().filter(m=>!m.hiddenUntilMet||bookEntries(m).length).map(m=>'<button type="button" class="book-mark" data-act="book-mark" data-id="'+m.id
     +'" style="--mark-color:'+m.color+'" aria-label="'+m.label+' 책갈피">'+bookIcon(m.icon)+m.short+'</button>').join('');
-  return '<section class="guestbook guest-records" aria-labelledby="book-title">'
-    +bookHeading('손님 도감','book-close','명함 목록으로 돌아가기','명함 목록')
-    +'<div class="book-content">'+bookBinding('<div class="book-spread" role="region"></div>','<nav class="book-marks" aria-label="마을별 책갈피">'+marks+'</nav>')+'</div>'
+  return '<section class="guestbook guest-records'+(catalog?' item-records':'')+'" aria-labelledby="book-title">'
+    +bookHeading(name+' 도감','book-close',list+'으로 돌아가기',list)
+    +'<div class="book-content">'+bookBinding('<div class="book-spread" role="region"></div>','<nav class="book-marks" aria-label="'+(catalog?'등급':'마을')+'별 책갈피">'+marks+'</nav>')+'</div>'
     +'<nav class="book-pager" aria-label="도감 넘기기"><button type="button" class="book-flip" data-act="book-step" data-step="-1">'+bookIcon('left')+'이전 장</button>'
     +'<div class="book-counter" role="status" aria-live="polite" aria-atomic="true"><span class="book-category"></span><span aria-hidden="true">·</span>'
     +'<b class="book-count"></b><span class="book-sr"></span></div><button type="button" class="book-flip" data-act="book-step" data-step="1">다음 장'+bookIcon('right')+'</button></nav></section>';
@@ -10199,6 +10249,18 @@ function bookDetailPages(g){
     +'<div aria-hidden="'+(section!=='bonds')+'">'+bookInfo(g)+'</div></div>';
   return [left,right];
 }
+function bookItemPages(item){
+  const {name,grade}=item;
+  const number=String(GUIDE_SECTIONS[guideSection].catalog.indexOf(item)+1).padStart(3,'0');
+  const kind=guideSection==='recipes'?bookIcon('bowl')+esc(item.category):bookIcon('leaf')+'재료';
+  const left='<div class="book-page-head"><span class="book-folio">Nº <b>'+number+'</b></span>'
+    +'<span class="book-village">'+kind+'</span><b class="item-grade"'+itemTint(grade)+'>['+esc(grade)+']</b></div>'
+    +'<img class="book-botanic" src="img/guestbook/oak.webp?h=045d6f17" alt="" draggable="false">'
+    +'<div class="item-illustration"><div>'+bookEntryPicture(item)+'</div></div>'
+    +'<div class="book-name"><h2>'+itemText(name,grade)+'</h2></div>';
+  const right='<p class="book-intro">'+esc(item.description||item.bookDescription||'')+'</p>';
+  return [left,right];
+}
 function animateBookTurn(spread,previous,direction){
   if(reducedCharacterMotion.matches||!spread.animate)return;
   const forward=direction>0;
@@ -10221,63 +10283,70 @@ function animateBookTurn(spread,previous,direction){
     {duration:510,easing:'cubic-bezier(.42,.06,.23,.99)'}).onfinish=()=>{still.remove();turn.remove();};
 }
 function readBookPage(){
-  if(markRead(state,book.section||'notes',book.guestId)){save(lastTick);syncTabs();}
+  const group=guideSection==='guests'?(book.section||'notes'):guideSection;
+  if(markRead(state,group,book.id)){save(lastTick);syncTabs();}
 }
 function drawBook(direction=0,reading=false){
-  const spread=$('.book-spread'),guests=bookGuests();
-  const index=Math.max(0,guests.findIndex(g=>g.id===book.guestId)),guest=guests[index];
-  if(!guest){closeGuestbook();return;}
-  if(direction||guest.id!==book.guestId)book.formStage=null;
-  book.guestId=guest.id;
+  const spread=$('.book-spread'),entries=bookEntries(),guest=guideSection==='guests';
+  const index=Math.max(0,entries.findIndex(entry=>entry.id===book.id)),entry=entries[index];
+  if(!entry){closeBook();return;}
+  if(direction||entry.id!==book.id)book.formStage=null;
+  book.id=entry.id;
   if(reading)readBookPage();
   const previous=Array.from(spread.children).slice(0,2);
-  const [left,right]=bookDetailPages(guest);
+  const [left,right]=guest?bookDetailPages(entry):bookItemPages(entry);
   spread.innerHTML='<div class="book-page book-left">'+left+'</div><div class="book-page book-right">'+right+'</div>';
-  drawBookForm(spread.querySelector('.book-portrait'),guest);
-  spread.setAttribute('aria-label',guest.name+' 상세 도감');
+  if(guest)drawBookForm(spread.querySelector('.book-portrait'),entry);
+  const name=guest?entry.name:gradedItemLabel(entry);
+  spread.setAttribute('aria-label',name+' 상세 도감');
   document.querySelectorAll('.book-mark').forEach(b=>{
-    const mark=BOOKMARKS.find(m=>m.id===b.dataset.id);
+    const mark=bookMarks().find(m=>m.id===b.dataset.id);
     b.setAttribute('aria-pressed',String(mark===book.mark));
-    b.disabled=!bookGuests(mark).length;
+    b.disabled=!bookEntries(mark).length;
   });
   const prev=$('.book-flip[data-step="-1"]'),next=$('.book-flip[data-step="1"]');
-  prev.disabled=index===0;next.disabled=index===guests.length-1;
+  prev.disabled=index===0;next.disabled=index===entries.length-1;
   $('.book-category').textContent=book.mark.label;
-  $('.book-count').textContent=(index+1)+' / '+guests.length;
-  $('.book-counter .book-sr').textContent=guest.name;
+  $('.book-count').textContent=(index+1)+' / '+entries.length;
+  $('.book-counter .book-sr').textContent=name;
   if(direction){
     $('.book-content').scrollTop=0;
     if(previous.length===2)animateBookTurn(spread,previous,direction);
   }
   lastSig=sigOf();
 }
-function openGuestbook(id){
-  if(book||tab!=='guide'||guideSection!=='guests'||!bookGuests(BOOKMARKS[0]).some(g=>g.id===id))return;
-  book={mark:BOOKMARKS[0],guestId:id,originScroll:$('.guest-card-page .catalog-album')?.scrollTop||0};
+function openBook(id){
+  if(book||tab!=='guide'||!Object.hasOwn(GUIDE_SECTIONS,guideSection))return;
+  const mark=bookMarks()[0];
+  if(!bookEntries(mark).some(entry=>entry.id===id))return;
+  book={mark,id,originScroll:$('.collection-page .catalog-album')?.scrollTop||0};
   readBookPage();
   render();$('#view').scrollTop=0;
 }
-function closeGuestbook(){
-  const {guestId,originScroll}=book;
-  book=null;render();$('.guest-card-page .catalog-album').scrollTop=originScroll;
-  const target=$('#view [data-act="book-open"][data-id="'+CSS.escape(guestId)+'"]')||$('#book-title');
-  target.scrollIntoView({block:'nearest',inline:'nearest'});
+function closeBook(){
+  if(!book)return;
+  const {id,originScroll}=book;
+  book=null;render();
+  const album=$('.collection-page .catalog-album');
+  album.scrollTop=originScroll;
+  const target=album.querySelector('button[data-id="'+CSS.escape(id)+'"]');
+  target?.scrollIntoView({block:'nearest',inline:'nearest'});
 }
 function chooseBookmark(id){
-  const mark=BOOKMARKS.find(m=>m.id===id);
-  if(!mark||mark===book.mark||!bookGuests(mark).length)return;
-  const direction=BOOKMARKS.indexOf(mark)>BOOKMARKS.indexOf(book.mark)?1:-1;
-  book.mark=mark;book.guestId=null;drawBook(direction,true);
+  const marks=bookMarks(),mark=marks.find(m=>m.id===id);
+  if(!mark||mark===book.mark||!bookEntries(mark).length)return;
+  const direction=marks.indexOf(mark)>marks.indexOf(book.mark)?1:-1;
+  book.mark=mark;book.id=null;drawBook(direction,true);
 }
 function stepBook(direction){
   if(!book)return;
-  const guests=bookGuests(),index=guests.findIndex(g=>g.id===book.guestId);
-  const target=guests[index+direction];
-  if(index>=0&&target){book.guestId=target.id;drawBook(direction,true);}
+  const entries=bookEntries(),index=entries.findIndex(entry=>entry.id===book.id);
+  const target=entries[index+direction];
+  if(index>=0&&target){book.id=target.id;drawBook(direction,true);}
 }
 function stepBookForm(direction){
   if(!book)return;
-  const guest=bookGuests().find(g=>g.id===book.guestId);
+  const guest=bookGuests().find(g=>g.id===book.id);
   if(!guest)return;
   const stage=(book.formStage??state.evolution[guest.id])+direction;
   if(stage<1||stage>MAX_EVOLUTION)return;
@@ -11819,8 +11888,8 @@ function showGuestbookGuide(){
     if(tab!=='inn')setTab('inn');
   }else{
     if(tab!=='guide')setTab('guide');
-    if(guideSection!=='guests'||(book&&(book.guestId!=='dodoring'||step==='card')))openGuideSection('guests');
-    if(step!=='card'&&!book)openGuestbook('dodoring');
+    if(guideSection!=='guests'||(book&&(book.id!=='dodoring'||step==='card')))openGuideSection('guests');
+    if(step!=='card'&&!book)openBook('dodoring');
   }
   if(!intro){
     pointGuestbookGuide(step);return;
@@ -13566,9 +13635,12 @@ function sigOf(){
   if(tab==='inn'){const c=innCost(state.inn);return [state.inn,occupiedRooms(),state.guests.map(g=>g.id+':'+state.evolution[g.characterId]).join(','),state.gold>=c.gold,state.wood>=c.wood,state.ore>=c.ore,canUpgrade()].join('|');}
   if(tab==='quest')return state.inn+'|'+state.parties.map(p=>[p.running,p.members.join(','),p.zone,p.auto,p.last?p.last.t:0].join(':')).join('|');
   if(tab==='guide'){
-    if(guideSection==='items'||guideSection==='recipes')return guideSection+'/'+JSON.stringify([catalogIds(state,guideSection),world.readCatalog[guideSection]]);
+    if(GUIDE_SECTIONS[guideSection]?.catalog){
+      const ids=catalogIds(state,guideSection);
+      return guideSection+'/'+JSON.stringify(book?ids:[ids,world.readCatalog[guideSection]]);
+    }
     if(guideSection!=='guests')return 'guide/'+guideSection+'/'+hasUnread('guests')+'/'+hasUnread('items')+'/'+hasUnread('recipes');
-    const journal=book?state.guestJournals[book.guestId]:null;
+    const journal=book?state.guestJournals[book.id]:null;
     return JSON.stringify([state.discovered.map(id=>[id,state.guestLevels[id],state.evolution[id],state.affinity[id]]),journal?.known,journal?.recent,unread.notes,unread.bonds]);
   }
   if(tab==='relic')return JSON.stringify([world.relics,unread.relics]);
@@ -13720,7 +13792,7 @@ function render(){
   }
   const scrollAlbum=album||view.querySelector('.bag-board .catalog-album');
   if(scrollAlbum&&albumScroll)scrollAlbum.scrollTop=albumScroll;
-  const page=tab==='shop'?'shop:'+shopTab:tab+':'+guideSection+':'+(book?book.guestId:'');
+  const page=tab==='shop'?'shop:'+shopTab:tab+':'+guideSection+':'+(book?book.id:'');
   if(page!==lastRenderPage){
     lastRenderPage=page;
     showTabPictures(view);
@@ -14178,6 +14250,7 @@ document.addEventListener('click',function(e){
    case 'guide-home':closeGuideSection();break;
    case 'check-entry':{
      const group=b.dataset.group;
+     if(GUIDE_SECTIONS[group]?.catalog){openBook(id);break;}
      if(markRead(state,group,id)){
        if(group==='bag')syncUnreadDot(b,false);
        else b.remove();
@@ -14192,9 +14265,9 @@ document.addEventListener('click',function(e){
      save(lastTick);closeModal();render();
      showLearnedRecipe(recipe);
      break;}
-   case 'book-open':openGuestbook(id);break;
+   case 'book-open':openBook(id);break;
    case 'book-section':if(book&&(id==='notes'||id==='bonds')){book.section=id;drawBook(0,true);}break;
-   case 'book-close':closeGuestbook();break;
+   case 'book-close':closeBook();break;
    case 'book-mark':chooseBookmark(id);break;
    case 'book-step':stepBook(Number(b.dataset.step));break;
    case 'book-form':stepBookForm(Number(b.dataset.step));break;
