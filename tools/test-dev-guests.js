@@ -75,7 +75,7 @@ const game = createGame(math);
 {
   assert.deepEqual(game.COSTUME_GRADES,[...game.GUEST_RARITIES]);
   assert.equal(game.COSTUME_GRADES.length,8);
-  assert.deepEqual(game.COSTUME_POOLS.map(p=>[p.grade,p.items.length,p.pieces]),[['일반',18,1]]);
+  assert.deepEqual(game.COSTUME_POOLS.map(p=>[p.grade,p.rate,p.items.length,p.pieces]),[['일반',417,18,1],['희귀',280,1,2]]);
   assert.ok(game.COSTUMES.every(item=>game.COSTUME_GRADES.includes(item.grade)&&game.COSTUME_CATEGORIES[game.costumeCategory(item)]));
   assert.deepEqual(Object.values(game.COSTUME_CATEGORIES),['모자','얼굴','상의','하의','신발','장갑','등','배경','장식','효과']);
   const parts=game.COSTUME_SLOTS;
@@ -149,16 +149,19 @@ const game = createGame(math);
   assert.equal(game.exchangeCostumeTicket(s),false);
   assert.equal(JSON.stringify(s),before);
   // 웰컴 이벤트 전용 애플북은 어떤 등급 난수가 나와도 뽑히지 않는다.
-  assert.deepEqual(game.COSTUMES.map(item=>item.id),Array.from({length:19},(_,i)=>'costume-'+String(i+1).padStart(3,'0')));
+  assert.deepEqual(game.COSTUMES.map(item=>item.id),Array.from({length:20},(_,i)=>'costume-'+String(i+1).padStart(3,'0')));
   const [,shorts,skirt,paint]=game.COSTUMES;
   assert.deepEqual([shorts.number,shorts.name,shorts.grade,shorts.slot],[2,'검정 반바지','일반','bottom']);
   assert.deepEqual([skirt.number,skirt.name,skirt.grade,skirt.slot],[3,'올리브 롱 스커트','일반','bottom']);
   assert.deepEqual([paint.number,paint.name,paint.grade,paint.slot],[4,'살구색 페인트','일반','accessory']);
-  const drawable=game.COSTUMES.filter(item=>item.id!=='costume-010');
-  for(let i=0;i<1000;i++){
-    for(let j=0;j<drawable.length;j++){
-      const rolls=[i/1000,(j+.5)/drawable.length];
-      assert.equal(game.rollCostume(()=>rolls.shift()),drawable[j]);
+  const drawable=game.COSTUMES.filter(item=>!item.welcomeInn);
+  const common=drawable.filter(item=>item.grade==='일반'),rare=drawable.filter(item=>item.grade==='희귀');
+  assert.deepEqual(rare.map(item=>item.id),['costume-020']);
+  for(let i=0;i<697;i++){
+    const pool=i<417?common:rare;
+    for(let j=0;j<pool.length;j++){
+      const rolls=[(i+.5)/697,(j+.5)/pool.length];
+      assert.equal(game.rollCostume(()=>rolls.shift()),pool[j]);
     }
   }
   const draws=game.drawCostumes(s,5,()=>0);
@@ -902,19 +905,23 @@ for(const offline of [false,true]){
   assert.equal(s.welcomeGiftPending,true);
   s.costume.tickets=5+2*pants.length;
   const pool=game.COSTUME_POOLS[0].items;
-  const rolls=tops.flatMap(top=>[0,(pool.indexOf(top)+.5)/pool.length]);
+  const commonRolls=item=>[0,(pool.indexOf(item)+.5)/pool.length];
+  function pickCommon(item){
+    const rolls=commonRolls(item);
+    return ()=>rolls.shift();
+  }
+  const rolls=tops.flatMap(commonRolls);
   const draws=game.drawCostumes(s,5,()=>rolls.shift());
   assert.deepEqual(draws.map(r=>r.item),tops);
   assert.equal(draws.at(-1).item,cat);
   for(const item of pants){
     assert.deepEqual([item.slot,item.grade,item.art],['bottom','일반','pants']);
     assert.deepEqual(Object.keys(item.overlay),Object.keys(cat.overlay));
-    const pick=()=>(pool.indexOf(item)+.5)/pool.length;
-    assert.deepEqual(game.drawCostumes(s,1,pick)[0],{item,pieces:0});
+    assert.deepEqual(game.drawCostumes(s,1,pickCommon(item))[0],{item,pieces:0});
     assert.ok(game.applyCostume(s,{top:cat.id,bottom:item.id}));
     s=game.load(JSON.stringify(s));
     assert.deepEqual(game.wornLayers(s.costume.equipped),[item,cat]);
-    assert.deepEqual(game.drawCostumes(s,1,pick)[0],{item,pieces:1});
+    assert.deepEqual(game.drawCostumes(s,1,pickCommon(item))[0],{item,pieces:1});
   }
   assert.deepEqual([s.costume.tickets,s.costume.pieces],[0,pants.length]);
   const pack=game.COSTUME_BY_ID.get('costume-019');
@@ -922,14 +929,39 @@ for(const offline of [false,true]){
   assert.deepEqual(Object.keys(pack.overlay),Object.keys(cat.overlay));
   assert.equal(game.applyCostume(s,{back:pack.id}),false);
   s.costume.tickets=2;
-  const pickPack=()=>(pool.indexOf(pack)+.5)/pool.length;
-  assert.deepEqual(game.drawCostumes(s,1,pickPack)[0],{item:pack,pieces:0});
+  assert.deepEqual(game.drawCostumes(s,1,pickCommon(pack))[0],{item:pack,pieces:0});
   assert.ok(game.applyCostume(s,{...s.costume.equipped,back:pack.id,hand:book.id}));
   s=game.load(JSON.stringify(s));
   assert.deepEqual(game.wornLayers(s.costume.equipped),[pants.at(-1),cat,pack,book]);
-  assert.deepEqual(game.drawCostumes(s,1,pickPack)[0],{item:pack,pieces:1});
+  assert.deepEqual(game.drawCostumes(s,1,pickCommon(pack))[0],{item:pack,pieces:1});
   assert.ok(game.applyCostume(s,{back:pack.id}));
   const stats=()=>[s.keeper.hp,...Object.values(game.keeperStats(s.keeper))];
+  assert.deepEqual(stats(),[10,10,3,0]);
+  const string=game.COSTUME_BY_ID.get('costume-020');
+  assert.deepEqual([string.name,string.grade,string.slot,string.art],['블랙 스트링 백팩','희귀','back','backpack']);
+  assert.deepEqual(Object.keys(string.overlay),Object.keys(pack.overlay));
+  assert.equal(game.applyCostume(s,{back:string.id}),false);
+  s.costume.tickets=5;
+  const rareDraws=game.drawCostumes(s,5,()=>.99);
+  assert.ok(rareDraws.every(r=>r.item===string));
+  assert.deepEqual(rareDraws.map(r=>r.pieces),[0,2,2,2,2,2]);
+  assert.equal(s.costume.pieces,pants.length+11);
+  assert.deepEqual(stats(),[10,10,3,0]);
+  assert.ok(game.applyCostume(s,{back:string.id}));
+  assert.deepEqual(stats(),[11,11,4,0]);
+  assert.ok(game.applyCostume(s,{back:string.id,hand:book.id}));
+  s=game.load(JSON.stringify(s));
+  assert.deepEqual(game.wornLayers(s.costume.equipped),[string,book]);
+  assert.deepEqual(stats(),[16,16,7,1]);
+  s.keeper.hp=1;
+  assert.ok(game.applyCostume(s,{back:pack.id,hand:book.id}));
+  assert.deepEqual(stats(),[0,15,6,1]);
+  assert.ok(game.applyCostume(s,{}));
+  s=game.load(JSON.stringify(s));
+  assert.ok(game.applyCostume(s,{back:string.id,hand:book.id}));
+  assert.deepEqual(stats(),[1,16,7,1]);
+  s.keeper.hp=16;
+  assert.ok(game.applyCostume(s,{back:pack.id}));
   assert.deepEqual(stats(),[10,10,3,0]);
   game.grantDevCostumes(s);
   assert.equal(game.applyCostume(s,{accessory:book.id}),false);

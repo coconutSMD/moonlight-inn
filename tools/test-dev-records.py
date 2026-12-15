@@ -216,11 +216,11 @@ def check(browser, url):
     click('export')
     grant.click()
     expect(page.locator('#code')).to_have_value('')
-    expect(page.locator('#dev-costume-count')).to_have_text('19 / 19')
+    expect(page.locator('#dev-costume-count')).to_have_text('20 / 20')
     expect(grant).to_be_disabled()
     click('export')
     awarded = json.loads(b64decode(page.locator('#code').input_value()))['save']
-    assert awarded['costume'] == dict(owned=['costume-010']+[f'costume-{n:03d}' for n in range(1, 20) if n != 10],
+    assert awarded['costume'] == dict(owned=['costume-010']+[f'costume-{n:03d}' for n in range(1, 21) if n != 10],
                                       equipped={}, tickets=0, pieces=0)
     assert awarded['inn'] == 2 and awarded['gold'] == 12310
     tickets = page.get_by_role('button', name='뽑기권 10장 받기')
@@ -394,8 +394,8 @@ def check_costume(browser, url):
     expect(stage.locator('.costume-samples, .shop2-pool, [data-act=wardrobe], [data-act=costume-preview]')).to_have_count(0)
     click('costume-rates')
     expect(page.locator('.wardrobe-back')).to_have_count(0)
-    expect(page.locator('.costume-rates tbody tr')).to_have_count(1)
-    expect(page.locator('.costume-rates tbody tr > *')).to_have_text(['일반', '100%', '1개'])
+    expect(page.locator('.costume-rates tbody tr')).to_have_count(2)
+    expect(page.locator('.costume-rates tbody tr > *')).to_have_text(['일반', '59.8%', '1개', '희귀', '40.2%', '2개'])
     click('close')
     assert wardrobe() == dict(tickets=5, pieces=5, owned=['costume-010'], equipped={})
 
@@ -441,7 +441,7 @@ def check_costume(browser, url):
         expect(info.locator('.wardrobe-description')).to_have_count(0)
         expect(info.locator('dd')).to_have_text(list(bonuses))
         if bonuses:
-            expect(info.locator('dt')).to_have_text(['공격력', '최대 체력', '운'])
+            expect(info.locator('dt')).to_have_text(['공격력', '최대 체력', '운'][:len(bonuses)])
             expect(info.locator('.gain')).to_have_text(list(bonuses))
             assert stats.evaluate_all("""rows=>rows.every((row,i)=>
                 !i||rows[i-1].getBoundingClientRect().bottom<=row.getBoundingClientRect().top+.5)""")
@@ -536,14 +536,15 @@ def check_costume(browser, url):
         before = wardrobe()
         button.evaluate("""(btn,numbers)=>{
             const random=Math.random;
-            const rolls=numbers.flatMap(n=>[.99,(n-.5)/18]);
+            const rolls=numbers.flatMap(n=>n==='희귀'?[.99,0]:[0,(n-.5)/18]);
             try{Math.random=()=>rolls.shift()??random();btn.click();}finally{Math.random=random;}
         }""", numbers)
         result = page.locator('.costume-results')
         award = page.get_by_role('dialog', name='코스튬 획득')
         paid = wardrobe()
         fresh = [key for key in paid['owned'] if key not in before['owned']]
-        assert paid['pieces']-before['pieces'] == len(numbers)-len(fresh)
+        rare_duplicates = numbers.count('희귀') - int('costume-020' in fresh)
+        assert paid['pieces']-before['pieces'] == len(numbers)-len(fresh)+rare_duplicates
         assert paid['tickets'] == before['tickets']-cost
         expect(result.locator('[data-act=wardrobe], .costume-tile')).to_have_count(0)
         if not reduced:
@@ -939,7 +940,7 @@ def check_costume(browser, url):
     assert wardrobe()['equipped'] == {'top':'costume-001', 'bottom':'costume-003'}
     click('close')
     click('settings')
-    for _ in range(2):
+    for _ in range(3):
         page.get_by_role('button', name='뽑기권 10장 받기').click()
     click('close')
     page.locator('#tabs [data-tab="shop"]').tap()
@@ -977,10 +978,25 @@ def check_costume(browser, url):
     expect(page.locator('.costume-award li')).to_have_text('블랙 트레킹 백팩')
     expect(page.locator('.costume-award .costume-icon')).to_have_attribute('src', re.compile('019-black-trek/icon'))
     dismiss_rewards()
+    draw(1, ['희귀'], reduced=True)
+    expect(page.locator('.costume-award li')).to_have_text('블랙 스트링 백팩')
+    expect(page.locator('.costume-award .costume-icon')).to_have_attribute('src', re.compile('020-black-string/icon'))
+    expect(page.locator('.costume-award .grade-frame')).to_have_attribute('style', re.compile('border-uncommon'))
+    dismiss_rewards()
+    draw(1, ['희귀'], reduced=True)
+    expect(page.locator('.costume-prizes .is-duplicate')).to_contain_text('마법의 조각 +2')
+    dismiss_rewards()
     open_wardrobe()
     choose('등')
-    expect(slot).to_have_count(1)
+    expect(slot).to_have_count(2)
     expect(slot.first).to_have_accessible_name('블랙 트레킹 백팩 · 일반 · 등')
+    expect(slot.last).to_have_accessible_name('블랙 스트링 백팩 · 희귀 · 등')
+    slot.last.tap()
+    check_stat_change('gain', ['+1', '+1'], ['4', '11'])
+    inspect_piece('블랙 스트링 백팩', '희귀', ['+1', '+1'])
+    slot.first.tap()
+    expect(comparison.locator('.wardrobe-stats')).to_have_count(0)
+    slot.first.tap()
     choose('하의')
     expect(slot).to_have_count(2 + len(pants))
     for index, (name, _) in enumerate(pants, start=2):
@@ -1127,14 +1143,17 @@ def check_costume(browser, url):
     page.reload()
     expect(page.locator('#loading')).to_be_hidden()
     page.locator('#tabs [data-tab="shop"]').tap()
-    page.locator('[data-act="costume-draw"][data-i="1"]').tap()
+    page.locator('[data-act="costume-draw"][data-i="1"]').evaluate("""btn=>{
+        const random=Math.random;
+        try{Math.random=()=>.99;btn.click();}finally{Math.random=random;}
+    }""")
     expect(page.locator('.costume-results')).to_have_attribute('data-reveal','fallback')
     expect(page.locator('.costume-award')).to_have_count(0)
     expect(page.locator('.costume-prizes li')).to_have_count(1)
     expect(page.locator('.costume-prizes img')).to_have_js_property('naturalWidth', 252)
     fallback = wardrobe()
     assert fallback['tickets'] == after['tickets']-1
-    assert len(fallback['owned'])+fallback['pieces'] == len(after['owned'])+after['pieces']+1
+    assert fallback['owned'] == after['owned'] and fallback['pieces'] == after['pieces']+2
     page.wait_for_timeout(170)
     page.locator('.draw-action').tap()
     expect(page.locator('.costume-results')).to_have_count(0)
