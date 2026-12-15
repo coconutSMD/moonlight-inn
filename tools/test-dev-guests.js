@@ -464,7 +464,8 @@ function prepareReturn(state, guest, leftMs = 0) {
   // 요리 강화: 단계마다 확률이 낮아지고, 성공하면 수량이 2배, 실패하면 1개가 되며 강화가 끝난다.
   {
     const oldRoll=roll;
-    assert.deepEqual(game.COOKING_ENHANCE_CHANCES,[0.5,0.25,0.1,0.05,0.01,0.001]);
+    const rates=[0.53,0.27,0.11,0.055,0.011,0.0011];
+    assert.deepEqual(game.COOKING_ENHANCE_CHANCES,rates);
     const finished=(prepare)=>{
       kitchen=game.load(stockedKitchen);
       if(prepare)prepare(kitchen);
@@ -477,17 +478,21 @@ function prepareReturn(state, guest, leftMs = 0) {
       kitchen.gold=100000;
       return kitchen;
     };
-    // 전부 성공하면 64개가 되고 더는 강화할 수 없다.
+    // 각 단계에서 성공 확률과 같은 난수는 실패하고, 바로 아래 값은 성공한다.
     roll=0;queuedRolls=[];
     finished();
-    const chances=[];
-    for(let step=0;step<6;step++){
+    for(const [step,chance] of rates.entries()){
       assert.equal(game.canEnhanceCookedDish(),true);
-      chances.push(game.nextEnhanceChance());
+      assert.equal(game.nextEnhanceChance(),chance);
+      const saved=JSON.stringify(kitchen);
+      queuedRolls=[chance];
+      assert.deepEqual(game.enhanceCookedDish(pudding.id),{success:false,chance,cost:100,quantity:1,done:true});
+      kitchen=game.load(saved);
+      queuedRolls=[chance-Number.EPSILON];
       const result=game.enhanceCookedDish(pudding.id);
-      assert.deepEqual(result,{success:true,chance:game.COOKING_ENHANCE_CHANCES[step],cost:100,quantity:2**(step+1),done:step===5});
+      assert.deepEqual(result,{success:true,chance,cost:100,quantity:2**(step+1),done:step===5});
     }
-    assert.deepEqual(chances,game.COOKING_ENHANCE_CHANCES);
+    // 전부 성공하면 64개가 되고 더는 강화할 수 없다.
     assert.deepEqual([game.cookedQuantity(),game.nextEnhanceChance(),game.canEnhanceCookedDish()],[64,0,false]);
     assert.equal(game.enhanceCookedDish(pudding.id),null);
     assert.equal(game.enhanceCookedDish('unknown'),null);
@@ -496,24 +501,25 @@ function prepareReturn(state, guest, leftMs = 0) {
     assert.ok(game.collectCookedDish(pudding.id));
     assert.deepEqual(kitchen.preparedDishes,{[pudding.id]:64});
     assert.deepEqual([kitchen.cookingQuantity,kitchen.cookingStep,kitchen.cookingEnhanceDone],[1,0,false]);
-    // 첫 시도에 실패하면 1개로 끝난다. 확률과 같은 값은 실패다.
-    for(const failRoll of [0.5,0.99]){
+    // 첫 시도에 실패하면 1개로 끝난다.
+    for(const failRoll of [rates[0],0.99]){
       roll=failRoll;queuedRolls=[];
       finished();
-      assert.deepEqual(game.enhanceCookedDish(pudding.id),{success:false,chance:0.5,cost:100,quantity:1,done:true});
+      assert.deepEqual(game.enhanceCookedDish(pudding.id),{success:false,chance:rates[0],cost:100,quantity:1,done:true});
       assert.deepEqual([game.nextEnhanceChance(),game.canEnhanceCookedDish(),game.enhanceCookedDish(pudding.id)],[0,false,null]);
       assert.ok(game.collectCookedDish(pudding.id));
       assert.deepEqual(kitchen.preparedDishes,{[pudding.id]:1});
     }
     // 두 번 성공한 뒤 실패하면 모아 둔 수량도 잃고 1개가 된다. 저장하고 다시 열어도 이어진다.
-    roll=.5;queuedRolls=[0.49,0.24];
+    roll=.5;queuedRolls=[];
     finished();
+    queuedRolls=[0.52,0.26];
     assert.equal(game.enhanceCookedDish(pudding.id).quantity,2);
     assert.equal(game.enhanceCookedDish(pudding.id).quantity,4);
     kitchen=game.load(JSON.stringify(kitchen));
-    assert.deepEqual([kitchen.cookingQuantity,kitchen.cookingStep,kitchen.cookingEnhanceDone,game.nextEnhanceChance()],[4,2,false,0.1]);
-    queuedRolls=[0.1];
-    assert.deepEqual(game.enhanceCookedDish(pudding.id),{success:false,chance:0.1,cost:100,quantity:1,done:true});
+    assert.deepEqual([kitchen.cookingQuantity,kitchen.cookingStep,kitchen.cookingEnhanceDone,game.nextEnhanceChance()],[4,2,false,rates[2]]);
+    queuedRolls=[rates[2]];
+    assert.deepEqual(game.enhanceCookedDish(pudding.id),{success:false,chance:rates[2],cost:100,quantity:1,done:true});
     kitchen=game.load(JSON.stringify(kitchen));
     assert.deepEqual([kitchen.cookingQuantity,kitchen.cookingEnhanceDone,game.canEnhanceCookedDish()],[1,true,false]);
     assert.ok(game.collectCookedDish(pudding.id));
