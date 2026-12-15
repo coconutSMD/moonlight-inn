@@ -1047,13 +1047,14 @@ def check_haeba_debut(browser, url):
     page.clock.install(time=now)
     page.clock.pause_at(now + timedelta(seconds=1))
     open_fixture_storage(page, url + "dev/")
-    page.evaluate("""() => localStorage.setItem('moonlight-inn-v1', JSON.stringify({
+    page.evaluate("""() => localStorage.setItem('dev:moonlight-inn-v1', JSON.stringify({
         v:1, innkeeper:'솔잎', inn:2,welcomeLevels:[2], gold:70, heroes:{}, parties:[], openingCue:'', discovered:['dodoring','bami'],
         guestWorld:{guestbookGuide:'read',introduced:['dodoring','bami']}, seen:{도도링:1,바미:1},
         guests:['dodoring','bami'].map(characterId=>({characterId,total:10800000,left:10800000,roomRate:6})),
         boardBuildEnd:1000, nextGuest:5000, dodoringLetter:'read', lastSeen:Date.now()
     }))""")
     page.goto(url + "dev/?t=10:00")
+    page.locator("#loading.done").wait_for(state="attached")
     scene = page.get_by_role("region", name="해바와의 첫 만남")
     speech = page.locator("#opening .opening-speech")
     line = speech.locator(".opening-line")
@@ -1093,7 +1094,7 @@ def check_haeba_debut(browser, url):
     speech.tap()
     page.clock.run_for(850)
     expect(scene.locator(".guest-sprite")).to_have_attribute("data-sheet", asset_url("img/guests/haeba/side-right.webp"))
-    assert page.evaluate("!JSON.parse(localStorage.getItem('moonlight-inn-v1')).discovered.includes('haeba')")
+    assert page.evaluate("!JSON.parse(localStorage.getItem('dev:moonlight-inn-v1')).discovered.includes('haeba')")
     for _ in range(35):
         if not scene.is_visible():
             break
@@ -1103,7 +1104,7 @@ def check_haeba_debut(browser, url):
     expect(notice.get_by_role("img", name="해바 증명사진")).to_be_visible()
     notice.get_by_role("button", name="확인").tap()
     page.reload()
-    saved = page.evaluate("JSON.parse(localStorage.getItem('moonlight-inn-v1'))")
+    saved = page.evaluate("JSON.parse(localStorage.getItem('dev:moonlight-inn-v1'))")
     assert saved["seen"]["해바"] == 1 and saved["discovered"].count("haeba") == 1
     assert saved["gold"] == 70 and saved["guestJournals"]["haeba"]["trip"]["leftMs"] > 0
     assert [stay["characterId"] for stay in saved["guests"]] == ["dodoring", "bami"]
@@ -1318,21 +1319,14 @@ def check_dor_debut(browser, url, captures=None):
     ctx.close()
 
 
-def check_arrival_controls(page):
-    for panel in ("#top", "#view", "#tabs", "#keeper-hud", "#event-dock"):
-        expect(page.locator(panel)).to_be_hidden()
-    assert page.evaluate("""() => ['#app','#world','#keeper-hud','#event-dock'].every(s=>document.querySelector(s).inert)""")
-    page.keyboard.press("Tab")
-    assert not page.evaluate("document.activeElement.closest('#app,#world,#keeper-hud,#event-dock') !== null")
-    for selector in ('.village-board', '#world .inn', '#keeper-hud', '[data-act="attendance"]',
-                     '#top [data-act="settings"]', '#tabs [data-tab="guide"]', '#tabs [data-tab="shop"]'):
-        x, y = page.locator(selector).evaluate("""el=>{
-            const r=el.getBoundingClientRect();
-            return [r.x+r.width/2,r.y+r.height/2];
-        }""")
-        page.touchscreen.tap(x, y)
-        expect(page.locator("#layer")).to_be_hidden()
-        expect(page.locator('#tabs [data-tab="inn"]')).to_have_attribute("aria-current", "page")
+def check_instant_guest_notice(page, tab):
+    notice = page.get_by_role("dialog", name="새로운 손님이 등장했어요!")
+    expect(notice).to_be_visible()
+    expect(page.locator('.guest-walk[data-arriving]')).to_have_count(0)
+    expect(page.locator("#opening")).to_be_hidden()
+    expect(page.locator("#tabs")).to_be_visible()
+    expect(page.locator(f'#tabs [data-tab="{tab}"]')).to_have_attribute("aria-current", "page")
+    return notice
 
 
 def check_jinuk_visit(browser, url, captures=None):
@@ -1353,23 +1347,14 @@ def check_jinuk_visit(browser, url, captures=None):
     }""", key)
     page.goto(url + "dev/?t=13:00")
     page.locator("#loading.done").wait_for(state="attached")
-    walker = page.locator('.guest-walk[data-arriving] .guest-sprite[data-sheet*="/jinuk/side-left"]')
-    # An open dialog finishes first. The walk takes over when the player closes it.
+    # An open dialog finishes first. The guest notice must be visible on the same tick it closes.
     page.clock.run_for(600)
     page.locator('#top [data-act="settings"]').tap()
     page.clock.run_for(2500)
     expect(page.locator("#settings-title")).to_be_visible()
-    expect(walker).to_have_count(0)
+    expect(page.locator(".guest-walk[data-arriving]")).to_have_count(0)
     page.locator('#layer button[data-act="close"]').tap()
-    advance_until_visible(page, walker)
-    check_arrival_controls(page)
-    start_x = walker.bounding_box()["x"]
-    page.clock.run_for(2000)
-    assert walker.bounding_box()["x"] < start_x
-    if captures:
-        page.screenshot(path=captures / "모량여관-지눅-입장.png")
-    notice = page.get_by_role("dialog", name="새로운 손님이 등장했어요!")
-    advance_until_visible(page, notice)
+    notice = check_instant_guest_notice(page, "inn")
     expect(notice.get_by_role("heading", name="지눅")).to_be_visible()
     expect(page.locator("#tabs")).to_be_visible()
     expect(notice).to_contain_text("온천 냄새")
@@ -1426,36 +1411,20 @@ def check_namuna_visit(browser, url, captures=None):
             page.clock.run_for(600)
             page.locator('#tabs [data-tab="guide"]').tap()
             expect(page.locator('#tabs [data-tab="guide"]')).to_have_attribute("aria-current", "page")
-        walker = page.locator('.guest-walk[data-arriving]').filter(has=page.locator('[data-sheet*="/namuna/side-left"]'))
-        advance_until_visible(page, walker)
-        check_arrival_controls(page)
-        if not spring:
-            page.reload()
-            page.locator("#loading.done").wait_for(state="attached")
-            page.clock.run_for(600)
-            advance_until_visible(page, walker)
-            check_arrival_controls(page)
-        x = walker.bounding_box()["x"]
-        page.clock.run_for(850)
-        assert walker.bounding_box()["x"] < x
-        expect(page.locator("#opening")).to_be_hidden()
-        if captures and spring:
-            page.clock.run_for(3000)
-            page.screenshot(path=captures / "나무나-입장.png")
-        if not spring:
-            page.clock.run_for(3000)
-            expect(walker).to_be_visible()  # A quick-work save still uses the full walk to the inn.
-        notice = page.get_by_role("dialog", name="새로운 손님이 등장했어요!")
-        advance_until_visible(page, notice)
+        # nextGuest is 2 seconds. Stay on the current tab, without waiting for a walking scene.
+        page.clock.run_for(2500 if not spring else 3100)
+        notice = check_instant_guest_notice(page, "inn" if spring else "guide")
+        if captures and not spring:
+            page.screenshot(path=captures / "namuna-guide.png")
         expect(notice).to_contain_text(intro)
         photo = notice.get_by_alt_text("나무나 증명사진")
         expect(photo).to_have_attribute("src", asset_url("img/guests/namuna/portrait.webp"))
         expect(page.locator(".guest-service")).to_have_count(0)
-        page.reload()
-        page.locator("#loading.done").wait_for(state="attached")
-        page.clock.run_for(600)
-        expect(notice).to_be_visible()
-        expect(page.locator(".guest-walk[data-arriving]")).to_have_count(0)
+        if spring:
+            page.reload()
+            page.locator("#loading.done").wait_for(state="attached")
+            page.clock.run_for(600)
+            check_instant_guest_notice(page, "inn")
         for width, height in [(1280,800),(844,390),(390,844),(1000,750)]:
             page.set_viewport_size({"width":width,"height":height})
             assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
@@ -1465,6 +1434,9 @@ def check_namuna_visit(browser, url, captures=None):
         notice.get_by_role("button", name="확인").tap()
         expect(notice).to_be_hidden()
         assert page.evaluate("""() => ['#app','#world','#keeper-hud','#event-dock'].every(s=>!document.querySelector(s).inert)""")
+        if not spring:
+            expect(page.locator('#tabs [data-tab="guide"]')).to_have_attribute("aria-current", "page")
+            page.locator('#tabs [data-tab="inn"]').tap()
         page.clock.run_for(2000)
         card = page.locator("article.guest").filter(has=page.get_by_role("heading", name="나무나", exact=True))
         expect(card.locator(".guest-portrait")).to_have_css("background-image", re.compile(r"namuna/portrait\.webp"))

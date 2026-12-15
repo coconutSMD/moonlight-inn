@@ -2858,8 +2858,6 @@ body:has(.costume-results:not([data-reveal="loading"])) .shop2-gacha{visibility:
 /* Opening scene: the scenery stays visible under the dialogue. */
 body.in-opening #app,body.in-opening #toast,body.in-opening .build-sign,body.in-opening .world-guest{visibility:hidden}
 body.in-opening #world{visibility:visible}
-/* 첫 방문 손님이 걷는 동안 풍경과 손님은 남기고 메뉴의 자리는 유지한다. */
-body.in-guest-arrival :is(#app,#event-dock,#keeper-hud,#toast,#perf-badge,.build-sign,.merchant-leaves){visibility:hidden}
 body.in-guest-debut #world .drift,body.in-guest-debut #world .grass,body.in-guest-debut #world .tent,
 body.in-guest-debut .board-site::before,body.in-guest-debut .board-site::after{animation-play-state:paused}
 #opening[hidden],#opening [hidden]{display:none}
@@ -3803,12 +3801,12 @@ const GUESTS=[
   giftLine:'찻잔이 그러는데, 이건 주인님 거래요.',
   guide:{intro:'단골마다 좋아하는 차를 기억한다. 가끔은 찻잔에게도 오늘은 어떤 손님과 함께하고 싶은지 물어본다.',unlock:'여관 3레벨부터 시설을 이용하러 찾아오는 나무나를 만난다.'},
   stayActivities:[...STAY_ACTIVITIES,'단골에게 줄 찻잎 고르는 중','안부 쪽지에 작은 잎사귀 그리는 중','찻잔 손잡이에 목도리 둘러 주는 중'],
-  firstVisitWhen:s=>s.inn>=3,firstVisitUsesFacility:true,lodging:{level:3,weight:1,tier:0,food:0}},
+  firstVisitWhen:s=>s.inn>=3,lodging:{level:3,weight:1,tier:0,food:0}},
  {id:'jinuk',name:'지눅',village:'네이처 마을',adventureRank:'F',likes:['service:hot-spring'],
   giftLine:'참, 이거 받아요! 전 온천부터 갈게요.',
   stayActivities:[...STAY_ACTIVITIES,'수건을 돌돌 마는 중','온천 냄새 맡는 중','발가락 사이 말리는 중'],
   guide:{intro:'네이처 마을에서 온천 냄새를 따라 모량여관까지 찾아왔다.',unlock:'온천을 완공한 뒤 지눅을 만난다.'},
-  firstVisitWhen:s=>s.hotSpringLevel>=1,firstVisitUsesFacility:true,firstVisitService:'hot-spring',
+  firstVisitWhen:s=>s.hotSpringLevel>=1,firstVisitService:'hot-spring',
   lodging:{level:3,weight:1,tier:0,food:0}},
  {id:'bosong',name:'보송',village:'네이처 마을',occupation:'재단사',adventureRank:'F',
   giftLine:'어느 손에 있게요? 짠! 선물이에요!',
@@ -3816,39 +3814,39 @@ const GUESTS=[
   stayActivities:[...STAY_ACTIVITIES,'단추로 웃는 얼굴 만드는 중','천 조각으로 만든 콧수염을 대 보는 중'],
   companionActivity:{guestId:'jinuk',replaces:'망토에 단추 다는 중',text:'실로 지눅 손가락에 맞을 반지 만드는 중'},
   guide:{intro:'네이처 마을의 재단사이자 늘 밝은 장난꾸러기. 요즘 모량여관이 유명하다길래 놀러 왔다.',unlock:'여관 4레벨부터 찾아오는 보송을 만난다.'},
-  firstVisitWhen:s=>s.inn>=4,firstVisitUsesFacility:true,lodging:{level:4,weight:1,tier:0,food:0}},
+  firstVisitWhen:s=>s.inn>=4,lodging:{level:4,weight:1,tier:0,food:0}},
  {id:'yeoul',name:'여울',village:'네이처 마을',occupation:'뱃사공',adventureRank:'F',
   giftLine:'강 건너서 가져왔어요. 받으셔요.',
   likes:['guest:bosong','dish:fried-bat-wings'],dislikes:['service:hot-spring','guest:jinuk'],joinsQueueOnUnlock:true,
   stayActivities:[...STAY_ACTIVITIES,'젖은 뱃줄을 말리는 중','노에 박힌 가시를 빼는 중','창가에서 내일의 물안개를 점치는 중'],
   guide:{intro:'해 질 무렵 마지막 손님을 강 건너로 데려다주는 뱃사공. 나루에 배를 매어 두고 모량여관에서 하룻밤 쉰다.',unlock:'여관 4레벨부터 찾아오는 여울을 만난다.'},
-  firstVisitWhen:s=>s.inn>=4,firstVisitUsesFacility:true,lodging:{level:4,weight:1,tier:0,food:0}},
+  firstVisitWhen:s=>s.inn>=4,lodging:{level:4,weight:1,tier:0,food:0}},
  {id:'beoseo',name:'버서',village:'네이처 마을',occupation:'숲길 안내인',adventureRank:'F',joinsQueueOnUnlock:true,
   giftLine:'그 숲길 기억나요? 거기서 찾았어요!',
   likes:['guest:dodoring','guest:yeoul'],dislikes:['guest:dor'],
   stayActivities:[...STAY_ACTIVITIES,'찻잔 옆에 솔방울을 세워 숲길을 설명하는 중','창문 너머로 들리는 새소리를 흉내 내는 중','저녁밥 냄새를 따라 부엌 앞을 서성이는 중'],
   guide:{intro:'숲에서 만난 여행자를 여관 문 앞까지 데려다주는 숲길 안내인. 문틈으로 따뜻한 밥 냄새가 새어 나오면 버서도 하룻밤 묵어 간다.',unlock:'여관 4레벨부터 찾아오는 버서를 만난다.'},
-  firstVisitWhen:s=>s.inn>=4,firstVisitUsesFacility:true,lodging:{level:4,weight:1,tier:0,food:0}},
+  firstVisitWhen:s=>s.inn>=4,lodging:{level:4,weight:1,tier:0,food:0}},
  {id:'danhong',name:'단홍',village:'네이처 마을',occupation:'마을 주민',adventureRank:'F',
   giftLine:'우리 주인장도 좀 챙겨야지요.',
   likes:['service:hot-spring','guest:dor','guest:bami'],
   stayActivities:[...STAY_ACTIVITIES,'쪽빛 천을 접는 중','차를 우리는 중','안부 편지를 쓰는 중'],
   guide:{intro:'네이처 마을에 사는 온화한 주민. 누구에게나 다정한 말투로 인사를 건넨다.',unlock:'여관 4레벨부터 찾아오는 단홍을 만난다.'},
-  firstVisitWhen:s=>s.inn>=4,joinsQueueOnUnlock:true,firstVisitUsesFacility:true,
+  firstVisitWhen:s=>s.inn>=4,joinsQueueOnUnlock:true,
   lodging:{level:4,weight:1,tier:0,food:0}},
  {id:'chamusae',name:'차무새',village:'애니모을',occupation:'모험가',adventureRank:'E',
   giftLine:'미래의 용이 직접 배달 왔다!',
   dislikes:['dish:bone-soup','dish:fried-bat-wings'],
   stayActivities:[...STAY_ACTIVITIES,'편지 배달 순서 짜는 중','봉투에 묻은 흙 터는 중','용 울음소리 연습 중'],
   guide:{intro:'모험가들의 긴급 편지를 전달해 주는 의뢰를 주로 맡는다.\n자신이 언젠가는 용이 될 것이라고 믿는다.',unlock:'여관 5레벨에 찾아오는 차무새를 만난다.'},
-  firstVisitWhen:s=>s.inn>=ANNEX_LEVEL,joinsQueueOnUnlock:true,firstVisitUsesFacility:true,
+  firstVisitWhen:s=>s.inn>=ANNEX_LEVEL,joinsQueueOnUnlock:true,
   lodging:{level:5,weight:1,tier:0,food:0}},
  {id:'soongi',name:'숭이',village:'애니모을',occupation:'초보 모험가',adventureRank:'E',
   giftLine:'이거 별거 아닌데 선물이에요!',
   likes:['service:restaurant','guest:bosong','dish:fried-bat-wings'],dislikes:['guest:chamusae','dish:bone-soup'],
   stayActivities:[...STAY_ACTIVITIES,'목검을 두 손으로 닦는 중','선배의 장난을 철석같이 믿는 중','받은 돌멩이를 보물인 줄 아는 중','창밖의 모험가들을 말없이 보는 중','첫 모험 수첩에 별을 그리는 중'],
   guide:{intro:'다른 모험가들에게 보호를 받는 모험가이다.\n너무 순하고 착해서 가끔 속이는 모험가들도 있다.',unlock:'여관 5레벨에 찾아오는 숭이를 만난다.'},
-  firstVisitWhen:s=>s.inn>=ANNEX_LEVEL,joinsQueueOnUnlock:true,firstVisitUsesFacility:true,
+  firstVisitWhen:s=>s.inn>=ANNEX_LEVEL,joinsQueueOnUnlock:true,
   lodging:{level:5,weight:1,tier:0,food:0}},
  {id:'solpangu',name:'솔팡우',village:'네이처 마을',occupation:'치안 담당관',adventureRank:'E',
   giftLine:'수상한 물건은 아닙니다. 선물입니다!',
@@ -3879,7 +3877,7 @@ const GUESTS=[
       {id:'home',text:'주인님, 저 다녀왔어요!',mood:'미소'})
   },
   guide:{intro:'밤마다 마을의 밤길을 책임지는 등불지기.',unlock:'여관 5레벨부터 찾아오는 으냉을 만난다.'},
-  firstVisitWhen:s=>s.inn>=ANNEX_LEVEL,joinsQueueOnUnlock:true,firstVisitUsesFacility:true,
+  firstVisitWhen:s=>s.inn>=ANNEX_LEVEL,joinsQueueOnUnlock:true,
   lodging:{level:5,weight:1,tier:0,food:0}}
 ];
 // 방문 추첨에 쓰는 GUESTS 순서는 유지하고, 도감에서만 마을 책갈피 → 등급 → 첫 등장 레벨 → 이름순으로 번호를 매긴다.
@@ -5092,7 +5090,9 @@ const SOLPANGU_CUES=[
   {id:'enter-room',at:'entrance',pose:'sideWalk',dir:'left',frame:0,ms:600,fadeMs:480}
 ];
 const DEBUT_CUES={bami:BAMI_CUES,haeba:HAEBA_CUES,puru:PURU_CUES,dor:DOR_CUES,gangdam:GANGDAM_CUES,solpangu:SOLPANGU_CUES};
-const DEBUT_IDS=Object.keys(DEBUT_CUES);
+const DEBUT_IDS=Object.keys(DEBUT_CUES).filter(id=>DEBUT_CUES[id].length);
+// 도도링은 도입부를 쓴다. 그 외 손님은 첫 만남 대본이 있어야 장면을 연다.
+function hasDebutScene(guest){return guest.id==='dodoring'||DEBUT_IDS.includes(guest.id);}
 function activeDebut(s){return DEBUT_IDS.find(id=>s[id+'Cue'])||'';}
 const DODORING_CARD_CUES=[
  {id:'card',register:true},
@@ -6857,7 +6857,7 @@ function scheduleMerchantDebut(s){
 // 앞선 만남이 끝나면 다음 만남을 잇는다. 완공 창과 상인 안내는 장면을 모두 마친 뒤에 연다.
 function scheduleFacilityDebut(s){
   if(s.openingCue||activeDebut(s))return false;
-  const guest=GUESTS.find(g=>g.firstVisitOnUnlock&&awaitsFirstVisit(s,g));
+  const guest=GUESTS.find(g=>g.firstVisitOnUnlock&&hasDebutScene(g)&&awaitsFirstVisit(s,g));
   if(!guest)return false;
   s[guest.id+'Cue']=DEBUT_CUES[guest.id][0].id;
   return true;
@@ -6885,15 +6885,15 @@ function acknowledgeGuestNotice(){
       startServiceUse(GUESTS.find(g=>g.id===stay.characterId),stay);
     }
   }
+  // 차무새의 첫 입장과 함께 지급된 선물은 가방과 기록에 남기고 별도 창을 띄우지 않는다.
+  if(state.recipeGiftFrom===state.newGuestNotice)state.recipeGiftFrom='';
   state.newGuestNotice=state.guestNoticeQueue.shift()||'';
 }
 function checkIn(guest,service=LODGING_SERVICE,firstVisit=false,walks){
   const trip=state.guestJournals[guest.id]?.trip;
   const ready = firstVisit ? !trip : trip?.leftMs===0;
-  const firstAdmission=firstVisit&&guest.firstVisitUsesFacility&&awaitsFirstVisit(state,guest);
-  // 따로 연출이 없는 손님은 모두 첫 입장 때 ‘새로운 손님이 등장했어요!’ 알림을 띄운다(대기열로 들어오는 손님도 같다).
-  const welcome=firstAdmission;
-  if(!ready||(welcome&&state.newGuestNotice)||!canVisit(state,guest,firstAdmission))return false;
+  const firstAdmission=firstVisit&&!hasDebutScene(guest)&&awaitsFirstVisit(state,guest);
+  if(!ready||(firstAdmission&&state.newGuestNotice)||!canVisit(state,guest,firstAdmission))return false;
   if(firstAdmission&&guest.firstVisitService&&service.id!==guest.firstVisitService)return false;
   const lodging=service===LODGING_SERVICE;
   const waiting=state.guestWorld.waiting.find(entry=>entry.id===guest.id);
@@ -6912,10 +6912,11 @@ function checkIn(guest,service=LODGING_SERVICE,firstVisit=false,walks){
   }
   const seed=ri(0,activitiesFor(guest.id).length-1);
   const stay=makeStay(guest,{id:state.gid++,total,left:total,seed,extraRolls:0,wantsService:false});
-  if(firstAdmission)registerGuest(guest);
-  if(welcome){
+  // 자리와 도감은 바로 확보하고, 알림을 확인할 때까지 이 손님의 이용 시간만 멈춘다.
+  if(firstAdmission){
+    registerGuest(guest);
     state.newGuestNotice=guest.id;
-    stay.welcome='arriving';
+    stay.welcome='ready';
   }
   if(lodging)stay.roomRate=roomRate();
   else stay.kind='service';
@@ -6937,7 +6938,7 @@ function checkIn(guest,service=LODGING_SERVICE,firstVisit=false,walks){
   const evolving=trip&&!firstVisit&&guest.id==='dodoring'&&nextDodoringEvolution(state);
   if(evolving)state.dodoringEvolutionCue=storyWalk?evolving.speech:evolving.arrival;
   if(trip)welcomeBack(guest,returnHearts,milestones.find(n=>n.hearts===returnHearts+1));
-  if(walks&&!welcome){
+  if(walks&&!firstAdmission){
     const gift=trip?.gift?{id:trip.gift,name:state.guestWorld.itemNames[trip.gift],grade:previousItemGrade(trip,trip.gift)}:null;
     const skipWalk=storyWalk||Boolean(evolving);
     if(!skipWalk||gift)
@@ -6997,12 +6998,12 @@ function spawnGuest(walks,scheduled=true){
   if(booked)return checkIn(GUESTS.find(g=>g.id===booked.id),LODGING_SERVICE,true);
   for(const guest of GUESTS){
     if(!(GUEST_VISIT_RANK_WEIGHTS[guest.adventureRank]>0)||!(guest.lodging?.weight>0))continue;
-    const debut=!guest.firstVisitOnUnlock&&!state.newGuestNotice&&awaitsFirstVisit(state,guest);
+    const debut=!(guest.firstVisitOnUnlock&&hasDebutScene(guest))&&!state.newGuestNotice&&awaitsFirstVisit(state,guest);
     let entry=waiting.get(guest.id);
     if(!entry&&debut&&scheduled){
       let kind;
       if(guest.firstVisitService)kind='service';
-      else if(!guest.firstVisitUsesFacility)kind=guest.firstVisitLodges?'room':'debut';
+      else if(hasDebutScene(guest))kind=guest.firstVisitLodges?'room':'debut';
       entry=assignVisitPurpose(state,guest,kind);
     }
     if(entry?.kind==='debut'){
@@ -7028,7 +7029,7 @@ function spawnGuest(walks,scheduled=true){
   const winner=pickVisitor(eligible);
   if(!winner)return false;
   const {guest,entry,options}=winner;
-  if(winner.debut&&!guest.firstVisitUsesFacility){
+  if(winner.debut&&hasDebutScene(guest)){
     state[guest.id+'Cue']=DEBUT_CUES[guest.id][0].id;
     if(entry.kind==='debut')state.guestWorld.waiting=state.guestWorld.waiting.filter(row=>row!==entry);
   }else{
@@ -7559,8 +7560,8 @@ function restoreStays(s){
     const id=Number.isSafeInteger(stay.id)&&stay.id>0&&!s.guests.some(g=>g.id===stay.id)?stay.id:s.gid;
     const seed=Number.isSafeInteger(stay.seed)&&stay.seed>=0?stay.seed:0;
     const restored=makeStay(guest,{id,total,left:Math.max(0,total-elapsed),seed});
-    if(guest.firstVisitUsesFacility&&s.newGuestNotice===guest.id)
-      restored.welcome=stay.welcome==='ready'?'ready':'arriving';
+    // 이전 버전에서 입장 중 저장했어도 알림부터 이어 본다.
+    if(!hasDebutScene(guest)&&s.newGuestNotice===guest.id)restored.welcome='ready';
     for(const key of ['pay','food','tier']){
       if(Number.isSafeInteger(stay[key])&&stay[key]>=0)restored[key]=stay[key];
     }
@@ -7774,11 +7775,11 @@ function normalize(s){
     const guest=GUESTS.find(g=>g.id===entry.id);
     if(entry.kind==='first-room')return guest.firstVisitOnUnlock&&guest.firstVisitLodges&&guest.firstVisitWhen(s)&&
       hasMetGuest(s,guest)&&s.seen[guest.name]===1&&!s.guestJournals[entry.id].trip&&!s.guests.some(stay=>stay.characterId===entry.id);
-    if(entry.kind==='debut')return !guest.firstVisitUsesFacility&&!guest.firstVisitLodges&&awaitsFirstVisit(s,guest)&&!s[guest.id+'Cue'];
+    if(entry.kind==='debut')return hasDebutScene(guest)&&!guest.firstVisitLodges&&awaitsFirstVisit(s,guest)&&!s[guest.id+'Cue'];
     if(guest.firstVisitLodges&&awaitsFirstVisit(s,guest))return entry.kind==='room'&&!s.openingCue;
     // Old service-only reservations fall back to a room until a service actually opens.
     if(entry.kind==='service'&&!offeredServices(s).length)entry.kind='room';
-    if(guest.firstVisitUsesFacility&&awaitsFirstVisit(s,guest))return !s.openingCue;
+    if(!hasDebutScene(guest)&&awaitsFirstVisit(s,guest))return !s.openingCue;
     return hasMetGuest(s,guest)&&s.guestJournals[entry.id].trip?.leftMs===0&&!s.guests.some(stay=>stay.characterId===entry.id);
   });
   queueUnlockedVisitors(s);
@@ -8245,7 +8246,7 @@ const WORLD={"phases":{"dawn":{"bg":"img/sky/dawn/bg.webp?h=bd87ecd8","top":"#10
 // ===== ASSET HASH START =====
 // tools/prep-assets.py 가 만든 값. 손으로 고치지 말고 도구를 다시 돌린다.
 const ASSET_HASH={"img/items/bat-wing.webp":"ee4920fd","img/items/bone.webp":"229e396b","img/items/borders/border-hero.webp":"3420e809","img/items/borders/border-high.webp":"4a7086e0","img/items/borders/border-legend.webp":"a8837052","img/items/borders/border-legendary.webp":"ea04d188","img/items/borders/border-rare.webp":"b83136f1","img/items/borders/border-uncommon.webp":"2fc9b550","img/items/borders/border-unique.webp":"4ed4fb85","img/items/broken-arrow.webp":"c4513f2e","img/items/gravel.webp":"be6cafaa","img/items/leaf.webp":"2dc55012","img/items/leather.webp":"83e3d5c2","img/items/pebble.webp":"bb421cfb","img/items/rope.webp":"d5efab0c","img/items/slime-jelly.webp":"b143caac","img/items/spider-silk.webp":"05276df5","img/items/twig.webp":"90b243ce","img/items/wild-mushroom.webp":"adb7aefd","img/items/wolf-tooth.webp":"ab453918","img/items/worn-glove.webp":"1db7593b","img/guestbook/catalog/anonymous-guest.webp":"5697e2fe","img/guestbook/catalog/bag.webp":"5ce37547","img/guestbook/catalog/chest.webp":"82af622d","img/guestbook/catalog/mushroom-soup.webp":"9d455d96","img/guestbook/catalog/oakleaf-potion.webp":"5baa3213","img/guestbook/catalog/wooden-cookbook.webp":"bd7a9b3b","img/tutorial/bag-items.webp":"c3bcd972","img/tutorial/bathing.webp":"cdc91759","img/tutorial/guest-cards.webp":"0db8839f","img/tutorial/item-sale.webp":"d454b4b7","img/tutorial/merchant-level.webp":"1d96952d","img/tutorial/merchant-loot.webp":"37206ff0","img/tutorial/merchant-shelf.webp":"fdba49d0","img/tutorial/merchant-visit.webp":"119f0df1","img/tutorial/return-gift.webp":"7e9337f1","img/tutorial/spring-hours.webp":"d473d2b6","img/tutorial/walking.webp":"78d61a86","img/restaurant/order-tickets/bone-soup.webp":"a6143b28","img/restaurant/order-tickets/chill.webp":"48a30df4","img/restaurant/order-tickets/coin.webp":"ba502254","img/restaurant/order-tickets/cookbook.webp":"cf108762","img/restaurant/order-tickets/crate.webp":"3e7a6121","img/restaurant/order-tickets/flip.webp":"afcb85ec","img/restaurant/order-tickets/frame.webp":"18f30c34","img/restaurant/order-tickets/fried-bat-wings.webp":"e3facc88","img/restaurant/order-tickets/header.webp":"9d32e7ee","img/restaurant/order-tickets/lock.webp":"1ac7faff","img/restaurant/order-tickets/mushroom-pudding.webp":"8dca65e5","img/restaurant/order-tickets/panel-wood.webp":"67f85474","img/restaurant/order-tickets/restaurant-lv1.webp":"def92d42","img/restaurant/order-tickets/restaurant-lv2-preview.webp":"98a3a91c","img/restaurant/order-tickets/shelf-frame.webp":"815c8ce7","img/restaurant/order-tickets/shelf-plate.webp":"b5f3e466","img/restaurant/order-tickets/shelf-wood.webp":"819897cb","img/restaurant/order-tickets/slime-pudding.webp":"bc7a50eb","img/restaurant/order-tickets/stir.webp":"98c30fe7","img/restaurant/order-tickets/upgrade.webp":"297a80b2","audio/inn-theme-2.mp3":"de4b79db","audio/inn-theme-3.mp3":"cd58d405","audio/inn-theme-4.mp3":"67d60e5f","audio/inn-theme-5.mp3":"94db9525","audio/inn-theme.mp3":"4001084b"};
-const BUILD='1bba2555f998';
+const BUILD='f021d07215fe';
 // ===== ASSET HASH END =====
 // Every picture and font address carries a fingerprint of the file, so a changed file is fetched
 // at once and an unchanged one stays cached. Addresses written in this file are stamped by the tool;
@@ -11870,7 +11871,6 @@ const VIEWS={bag:viewBag,inn:viewInn,quest:viewQuest,guide:viewGuide,relic:viewR
 /* ---- modals ---- */
 let modalReturn=null;
 function openModal(html,titleId='',backLabel=''){
-  watchArrival(null);
   const l=$('#layer');
   if(titleId!=='village-board-title')atlasPictures.clear();
   if(l.hidden)modalReturn=document.activeElement;
@@ -11993,28 +11993,6 @@ function openGuestNotice(title,profile,action='확인'){
   layer.querySelector('.sheet').setAttribute('aria-labelledby','guest-notice-title');
   button.textContent=action;button.focus({preventScroll:true});
 }
-// 첫 방문에만 조작을 잠근다. 다음 알림이나 별도 장면이 화면을 넘겨받을 때까지 유지한다.
-let watchedArrival=null;
-function watchArrival(stay){
-  if(watchedArrival===stay)return;
-  watchedArrival=stay;
-  const active=Boolean(stay);
-  document.body.classList.toggle('in-guest-arrival',active);
-  $('#app').inert=$('#world').inert=active||!!openingGuest||!$('#layer').hidden;
-  $('#keeper-hud').inert=$('#event-dock').inert=active;
-}
-function playNewGuestArrival(){
-  const arrival=state.guests.find(stay=>stay.characterId===state.newGuestNotice&&stay.welcome==='arriving');
-  if(!arrival)return false;
-  if(tab!=='inn')setTab('inn');
-  if(!guestWalks.some(w=>w.stay===arrival))playGuestWalks([{stay:arrival,entering:true}]);
-  if(guestWalks.some(w=>w.stay===arrival)){
-    watchArrival(arrival);
-    return true;
-  }
-  arrival.welcome='ready';
-  return false;
-}
 function showNewGuestNotice(){
   const guest=GUESTS.find(g=>g.id===state.newGuestNotice);
   if(!guest)return;
@@ -12095,7 +12073,6 @@ function advanceGuestbookGuide(step){
   const next=GUESTBOOK_GUIDE_STEPS[GUESTBOOK_GUIDE_STEPS.indexOf(step)+1];
   state.guestWorld.guestbookGuide=next;save(lastTick);
   if(next==='read'){
-    if(activeDebut(state)||state.newGuestNotice)setTab('inn');
     presentGameEvents();
   }else showGuestbookGuide();
 }
@@ -13773,14 +13750,13 @@ function playPendingScene(){
     beginOpening(false,null,nextDodoringEvolution(state));
     return true;
   }
-  if(state.newGuestNotice&&playNewGuestArrival())return true;
   // 배경에서 오가는 보통 손님은 기다리지 않는다.
   return guestWalks.some(w=>w.gift||w.greeting||w.stay.id==='companion-'+w.characterId||
     (w.entering?state.affinityNotices.some(n=>n.guestId===w.characterId&&state.seen[w.stay.name]>n.afterVisit)
       :w.characterId==='dodoring'&&state.dodoringLetter==='unread'));
 }
 function presentGameEvents(){
-  if(openingGuest||watchedArrival?.welcome==='arriving'||sessionParked||document.hidden||guideTarget)return;
+  if(openingGuest||sessionParked||document.hidden||guideTarget)return;
   const layer=$('#layer');
   if(needsInnkeeper(state,returningToSave)){
     if(layer.hidden)showInnkeeperSign();
@@ -14041,7 +14017,7 @@ function updateDyn(){
       const inService=g.service&&(service?.activity||(service?.name?service.name+' 이용 중':'서비스 이용 중'));
       const waiting=g.wantsService&&!g.service&&g.kind==='service';
       const arrivalLabel=g.kind==='service'?'여관에 들어오는 중':'입실하는 중';
-      const activity=(g.welcome||arriving)?arrivalLabel:inService||(waiting?'서비스 자리 기다리는 중':stayActivityAt(g,elapsed));
+      const activity=g.welcome?'입장 대기 중':arriving?arrivalLabel:inService||(waiting?'서비스 자리 기다리는 중':stayActivityAt(g,elapsed));
       const label=card.querySelector('.activity-label');
       if(label.textContent!==activity)label.textContent=activity;
       const dots=card.querySelector('.activity-dots');
@@ -14168,7 +14144,6 @@ const guestGiftNotices=[];
 const serviceGuests=new Map();
 let guestWalkFrame=0,guestWalkPausedAt=0;
 function clearWorldGuests(){
-  watchArrival(null);
   cancelAnimationFrame(guestWalkFrame);guestWalkFrame=0;
   for(const walk of guestWalks)walk.actor.remove();
   guestWalks.length=0;
@@ -14289,7 +14264,6 @@ function drawGuestWalks(now){
     }
     if(elapsed>=walkMs+turnMs){
       actor.remove();guestWalks.splice(i,1);
-      if(entering&&stay.welcome==='arriving'){stay.welcome='ready';save(lastTick);}
       continue;
     }
     const walkTime=elapsed-(entering?0:turnMs);
@@ -14410,7 +14384,7 @@ document.addEventListener('click',function(e){
     if(e.target.closest('[data-act="resume-session"]'))location.reload();
     return;
   }
-  if(writeFailed||restoring||starting||watchedArrival)return;
+  if(writeFailed||restoring||starting)return;
   if(!state){
     if(e.target.closest('[data-act="resume-session"]'))location.reload();
     if(e.target.closest('[data-act="import-file"]'))$('#record-file').click();
@@ -15054,7 +15028,6 @@ function showEvolutionResult(){
   $('#layer').classList.add('evolution-result-open');
 }
 function beginOpening(animateCamera=false,affinity=null,evolution=null){
-  watchArrival(null);
   cancelAnimationFrame(guestWalkFrame);guestWalkFrame=0;
   guestWalkPausedAt=performance.now();
   if(guideTarget)pointGuideAt(null);

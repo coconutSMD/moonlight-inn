@@ -19,7 +19,7 @@ const createGame = new Function('Math', logic + `
     buyInnTickets, COSTUME_CATEGORIES, COSTUME_SLOTS, COSTUME_GRADES, COSTUME_POOLS, COSTUMES, COSTUME_BY_ID, costumeCategory, keeperPaint, wornLayers, drawCostumes, rollCostume, applyCostume, exchangeCostumeTicket, grantDevCostumes, wardrobeOpen,
     keeperFrom, keeperStats, keeperNeed, gainKeeperExp, keeperOpenDays, KEEPER_MAX_LEVEL,
     regenKeeperHp, keeperHpNextMs, KEEPER_HP_REGEN_MS, startPlayerAdventure, finishPlayerAdventure, playerAdventureOpen, playerAdventurePlaces, minigameRound, MINIGAMES, PLAYER_ADVENTURE_GRADES, PLAYER_ADVENTURE_COST, PLAYER_ADVENTURE_EXP,
-    scheduleFacilityDebut, SOLPANGU_CUES, merchantVisitLevel, merchantBundlePrice, merchantProgress,
+    scheduleFacilityDebut, hasDebutScene, SOLPANGU_CUES, merchantVisitLevel, merchantBundlePrice, merchantProgress,
     GUEST_CATALOG, compareGuestCards, prepareRequests, deliverRequest, requestCard, REQUEST_CATALOG, REQUEST_GRADES, REQUEST_MAX_GRADE, REQUEST_WEIGHTS, exportCode,
     classifyReturns() { queueReadyReturns(state); },
     start() { state = newState(); return state; },
@@ -1301,7 +1301,7 @@ console.log('식당 완공 전후 웰컴 레시피북·차무새 선물 지급, 
   // 따로 연출이 없는 손님은 첫 입장 때 새 손님 알림을 먼저 띄우고, 확인하면 서비스를 이용한다.
   assert.equal(inn.newGuestNotice,danhong.id);
   const stay=inn.guests.find(g=>g.characterId===danhong.id);
-  assert.equal(stay.welcome,'arriving');
+  assert.equal(stay.welcome,'ready');
   game.acknowledgeGuestNotice();
   assert.equal(stay.service.id,game.HOT_SPRING.id);
   assert.equal(game.serviceMood(stay),'기쁨');
@@ -1444,12 +1444,12 @@ console.log('식당 완공 전후 웰컴 레시피북·차무새 선물 지급, 
   assert.equal(waiting().length,1);
   assert.ok(game.spawnGuest());
   assert.equal(inn.newGuestNotice,eunaeng.id);
-  assert.equal(inn.guests[0].welcome,'arriving','으냉도 첫 방문 때 걸어 들어와요');
+  assert.equal(inn.guests[0].welcome,'ready','으냉의 첫 방문은 바로 알림을 띄워요');
   assert.equal(inn.recipeGiftFrom,'');
-  // 입장 도중 저장과 이전 버전의 알림 대기를 구별한다.
+  // 기존 입장 연출 도중 저장된 기록도 입장 대기 없이 알림을 띄운다.
+  inn.guests[0].welcome='arriving';
   inn=game.load(JSON.stringify(inn));
-  assert.equal(inn.guests[0].welcome,'arriving');
-  inn.guests[0].welcome='ready';
+  assert.equal(inn.guests[0].welcome,'ready');
   inn=game.load(JSON.stringify(inn));
   assert.equal(inn.newGuestNotice,eunaeng.id);
   assert.equal(inn.guests[0].welcome,'ready');
@@ -1809,24 +1809,32 @@ for(const guest of game.GUESTS){
 // Every guest without a dedicated debut scene announces the first appearance with the welcome notice.
 {
   // A new character must either have its own debut scene or use the facility flow that shows the notice.
-  assert.deepEqual(game.GUESTS.filter(g=>!g.firstVisitUsesFacility).map(g=>g.id),['dodoring','bami','haeba','puru','dor','solpangu']);
-  for(const guest of game.GUESTS.filter(g=>g.firstVisitUsesFacility)){
+  assert.deepEqual(game.GUESTS.filter(game.hasDebutScene).map(g=>g.id),['dodoring','bami','haeba','puru','dor','solpangu']);
+  for(const guest of game.GUESTS.filter(g=>!game.hasDebutScene(g))){
     let inn=finishedOpening(7);
     inn.restaurantBuilt=true;
     inn.dodoringLetter='read';inn.guestWorld.merchantGuide='read';inn.hotSpringLevel=1;
     for(const other of game.GUESTS)if(other!==guest)prepareReturn(inn,other,8*hour);
     const service=guest.firstVisitService==='hot-spring'?game.HOT_SPRING:game.LODGING_SERVICE;
-    assert.ok(game.checkIn(guest,service,true),guest.id);
+    const walks=[];
+    assert.ok(game.checkIn(guest,service,true,walks),guest.id);
+    assert.deepEqual(walks,[],guest.id+'의 첫 방문에는 입장 연출이 없어요');
     assert.equal(inn.newGuestNotice,guest.id,guest.id+'의 첫 등장 알림');
     const stay=inn.guests.find(s=>s.characterId===guest.id);
-    assert.equal(stay.welcome,'arriving',guest.id);
+    assert.equal(stay.welcome,'ready',guest.id);
     assert.equal(inn.recipeGiftFrom,guest===chamusae?'chamusae':'');
     inn=game.load(JSON.stringify(inn));
     assert.equal(inn.newGuestNotice,guest.id,'저장해도 첫 등장 알림이 남아요');
-    assert.equal(inn.guests.find(s=>s.characterId===guest.id).welcome,'arriving',guest.id);
+    assert.equal(inn.guests.find(s=>s.characterId===guest.id).welcome,'ready',guest.id);
     game.acknowledgeGuestNotice();
     assert.equal(inn.newGuestNotice,'');
+    assert.equal(inn.recipeGiftFrom,'','새 손님 알림 뒤에 별도 선물 창을 띄우지 않아요');
+    if(guest===chamusae)assert.equal(inn.guestWorld.items['tutorial-recipe-book'],1);
     assert.equal(inn.guests.find(s=>s.characterId===guest.id).welcome,undefined);
+    inn=game.load(JSON.stringify(inn));
+    assert.equal(inn.seen[guest.name],1);
+    assert.equal(inn.newGuestNotice,'');
+    assert.equal(inn.recipeGiftFrom,'');
   }
 }
 
@@ -2404,11 +2412,10 @@ for(const newcomer of [bosong,yeoul,beoseo]){
   assert.ok(game.unreadEntry(inn,'notes','namuna'));
   let stay=inn.guests.find(g=>g.characterId==='namuna');
   const other=inn.guests.find(g=>g.characterId==='dodoring'),before=other.left;
-  assert.equal(stay.welcome,'arriving');
+  assert.equal(stay.welcome,'ready');
   game.advance(minute,true);
   assert.equal(stay.left,stay.total);
   assert.equal(other.left,before-minute);
-  stay.welcome='ready';
   inn=game.load(JSON.stringify(inn));
   stay=inn.guests.find(g=>g.characterId==='namuna');
   assert.equal(stay.welcome,'ready');
@@ -2440,7 +2447,7 @@ for(const newcomer of [bosong,yeoul,beoseo]){
   const otherRooms=inn.guests.filter(g=>g.kind!=='service').map(g=>g.id);
   game.advance(departing.left,false);
   stay=inn.guests.find(g=>g.characterId==='namuna');
-  assert.deepEqual([stay.kind,stay.service.id,stay.welcome],['service','hot-spring','arriving']);
+  assert.deepEqual([stay.kind,stay.service.id,stay.welcome],['service','hot-spring','ready']);
   assert.deepEqual(inn.guests.filter(g=>g.kind!=='service').map(g=>g.id),otherRooms);
   game.advance(65*minute,true);
   assert.equal(stay.left,stay.total);
@@ -2477,11 +2484,10 @@ for(const newcomer of [bosong,yeoul,beoseo]){
   assert.equal(game.occupiedRooms(),1);
   let stay=inn.guests.find(g=>g.characterId==='jinuk');
   assert.equal(stay.service.id,'hot-spring');
-  assert.equal(stay.welcome,'arriving');
+  assert.equal(stay.welcome,'ready');
   assert.deepEqual(inn.guestJournals.jinuk.known,[]);
   game.advance(minute,true);
   assert.equal(stay.left,stay.total);
-  stay.welcome='ready';
   inn=game.load(JSON.stringify(inn));
   stay=inn.guests.find(g=>g.characterId==='jinuk');
   assert.deepEqual(inn.guestJournals.jinuk.known,[]);
