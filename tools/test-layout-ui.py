@@ -2256,7 +2256,7 @@ def check_market_targets(page):
 
 def check_adventure_frame(browser, url):
     """Keep the modal opaque before, during and after painting the minigame on a tablet."""
-    for game in ("cards", "sweep"):
+    for game in ("cards", "sweep", "dance"):
         ctx = browser.new_context(viewport={"width": 1280, "height": 960}, device_scale_factor=2,
                                   is_mobile=True, has_touch=True, locale="ko-KR", service_workers="block")
         ctx.route("https://**/*", lambda route: route.abort())
@@ -2272,6 +2272,9 @@ def check_adventure_frame(browser, url):
                 route.abort()
 
         page.route(asset_pattern, delay_or_fail)
+        accent_requests = []
+        page.on("request", lambda req: accent_requests.append(req.url)
+                if "/fonts/GmarketSansTTFMedium.woff2" in req.url else None)
         page.goto(url + "dev/manifest.webmanifest")
         page.evaluate("""() => {
             const ids=['dodoring','bami','haeba','puru','dor','namuna','jinuk'];
@@ -2296,9 +2299,14 @@ def check_adventure_frame(browser, url):
             return (image.getpixel((x+12, y+h//2)), image.getpixel((x+w-12, y+h//2)),
                     image.getpixel((x+w//2, y+66)))
 
+        assert not accent_requests, accent_requests
         tap("village-board")
         tap("adventure")
         expect(page.locator(".adv-go")).to_be_visible()
+        page.evaluate("document.fonts.ready")
+        assert len(accent_requests) == 1, accent_requests
+        assert page.evaluate("document.fonts.check('500 20px InnDisplay', '일반 모험 +150')")
+        expect(page.locator(".adv-grade-name").first).to_have_css("font-family", re.compile(r"^InnDisplay\b"))
         fallback = colors()
         assert fallback == ((99, 55, 30), (99, 55, 30), (241, 211, 166)), fallback
         if game == "cards":
@@ -2315,18 +2323,48 @@ def check_adventure_frame(browser, url):
             assert ready == fallback
         tap("adv-go")
         assert colors()[:2] == ready[:2]
+        brief = page.locator(".adv-pop")
+        for selector in ("h3", ".adv-pop-row b", ".adv-cost"):
+            expect(brief.locator(selector)).to_have_css("font-family", re.compile(r"^InnDisplay\b"))
+        expect(brief.locator(".adv-pop-row")).to_have_text("성공 경험치+150")
+        expect(brief).not_to_contain_text("얻을 수 있는 보상")
+        expect(brief.locator("ul, .book-reward")).to_have_count(0)
+        expect(brief.locator(".adv-cost")).to_have_text("3")
         # Pick a predictable game for this one start. Other randomness stays untouched.
         page.evaluate("""roll => {
             const random=Math.random;
             Math.random=()=>roll;
             try {document.querySelector('[data-act=adv-play]').click()} finally {Math.random=random}
-        }""", 0.8 if game == "cards" else 0.2)
+        }""", {"cards": 0.8, "sweep": 0.2, "dance": 0.5}[game])
         expect(page.locator(".adv-guide")).to_have_attribute("data-guide", game)
         assert colors()[:2] == ready[:2]
         for _ in range(2):
             page.locator(".adv-guide-page.on .adv-start").tap()
         tap("adv-guide-done")
-        expect(page.locator(".adv-field canvas")).to_be_visible(timeout=15000)
+        expect(page.locator(".adv-field canvas").first).to_be_visible(timeout=15000)
+        if game == "dance":
+            keys = page.locator(".dance-keys button")
+            boxes = [button.bounding_box() for button in keys.all()]
+            assert len(boxes) == 4 and min(box["height"] for box in boxes) >= 44
+            for dim in ("y", "width", "height"):
+                assert max(box[dim] for box in boxes) - min(box[dim] for box in boxes) < 1
+            expect(page.locator(".coach.lit")).to_be_visible()
+            expect(page.locator(".dance-keys button:disabled")).to_have_count(4)
+            expect(page.locator(".dance-time span")).to_have_text("15초")
+            expect(page.locator(".player.lit")).to_be_visible(timeout=8000)
+            expect(page.locator(".dance-keys button:enabled")).to_have_count(4)
+            # The fixed roll deals pose 3, then pose 2. First check the matching pose, then a mistake.
+            keys.nth(2).tap()
+            expect(page.locator(".player canvas")).to_have_attribute("data-pose", "3")
+            keys.first.tap()
+            expect(page.locator(".adv-lives .on")).to_have_count(2)
+            expect(page.locator(".dance-keys button:disabled")).to_have_count(4)
+            expect(page.locator(".coach.lit")).to_be_visible()
+            expect(page.locator(".player.lit")).to_be_visible(timeout=8000)
+            keys.nth(2).tap()
+            keys.nth(1).tap()
+            expect(page.locator(".adv-round")).to_have_text("Round 2")
+            expect(page.locator(".dance-time span")).to_have_text("14초")
         if game == "cards":
             first = page.locator(".cd-control").first
             expect(first).to_have_attribute("aria-disabled", "false", timeout=15000)

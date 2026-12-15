@@ -5053,7 +5053,7 @@ console.log('여관 주인 레벨·경험치·스탯·개업 일수·저장 복�
 }
 // 앞 시험들이 GUEST_ADVENTURES를 바꿔 두었으므로 원래 목록을 쓰는 새 인스턴스에서 확인한다.
 const pg = new Function('Math', logic + `
-  return { startPlayerAdventure, finishPlayerAdventure, playerAdventureOpen, playerAdventurePlaces, minigameRound, minigameLives, MINIGAMES, scalePlayerReward, dealMemoryCards,
+  return { startPlayerAdventure, finishPlayerAdventure, playerAdventureOpen, playerAdventurePlaces, minigameRound, minigameLives, MINIGAMES, scalePlayerReward, dealMemoryCards, dancePractice, danceFrames, DANCE_FRAME_MS,
     PLAYER_ADVENTURE_GRADES, PLAYER_ADVENTURE_COST, PLAYER_ADVENTURE_EXP, keeperNeed, GUEST_ADVENTURES, resolveGuestLoot,
     refundInterruptedAdventure, playerAdventureLoot, keeperStats,
     start() { state = newState(); return state; } };`)(Math);
@@ -5164,6 +5164,98 @@ const pg = new Function('Math', logic + `
   }
 }
 {
+  // 댄스 연습은 네 등급 모두에 있다. 각 라운드마다 동작이 늘고 시간이 줄어든다.
+  const dance = pg.MINIGAMES.find(m => m.id === 'dance');
+  assert.equal(dance.rounds, 5);
+  assert.equal(dance.lives, 3);
+  // 완성된 자세와 중간 그림 모두 같은 팔 길이를 쓴다. 만세도 다음 박자 전에 두 발이 돌아온다.
+  const distance = (a, b) => Math.hypot(a[0]-b[0], a[1]-b[1]);
+  const ankleY = f => f.legs.map(l => f.waistY + l.ankleY);
+  const shortestDemo = Math.min(...Object.values(dance.levels).flat().map(l => l.beatMs)) * .74;
+  for (let p = 0; p <= 4; p++) {
+    const frames = pg.danceFrames(p, true);
+    assert.deepEqual(pg.danceFrames(p, false), [frames.at(-1)], '동작 줄이기는 마지막 자세만 표시');
+    assert.ok((frames.length-1) * pg.DANCE_FRAME_MS < shortestDemo);
+    for (const frame of frames) {
+      for (const [shoulder, elbow, hand] of frame.arms) {
+        assert.ok(Math.abs(distance(shoulder, elbow)-7.5) < 1e-6);
+        assert.ok(Math.abs(distance(elbow, hand)-7) < 1e-6);
+        assert.ok(distance(shoulder, hand) >= 6, '팔꿈치가 접혀 위팔과 아래팔이 겹치지 않는다');
+      }
+      assert.ok(Math.max(...ankleY(frame)) <= 115.5 + 1e-6);
+    }
+    assert.equal(frames.some(f => Math.max(...ankleY(f)) < 115), p === 4);
+    assert.ok(Math.abs(Math.max(...ankleY(frames.at(-1)))-115.5) < 1e-6);
+  }
+  const levels = dance.levels.일반;
+  assert.equal(levels[0].inputMs, 15000);
+  for (const [i, grade] of pg.PLAYER_ADVENTURE_GRADES.entries()) {
+    const rounds = dance.levels[grade];
+    assert.equal(rounds.length, 5);
+    for (const [j, r] of rounds.entries()) {
+      assert.ok(r.inputMs > 0 && r.beatMs > 0 && r.count >= 2);
+      if (j) assert.ok(r.count > rounds[j-1].count && r.inputMs < rounds[j-1].inputMs && r.beatMs < rounds[j-1].beatMs);
+      if (i) {
+        const easier = dance.levels[pg.PLAYER_ADVENTURE_GRADES[i-1]][j];
+        assert.ok(r.count >= easier.count && r.inputMs < easier.inputMs && r.beatMs < easier.beatMs);
+      }
+    }
+  }
+  function watch(d) {
+    assert.equal(d.phase, 'ready');
+    assert.equal(d.press(1), false);
+    d.advance(700);
+    for (const pose of d.sequence) {
+      assert.equal(d.phase, 'demo');
+      assert.equal(d.pose, pose);
+      assert.equal(d.press(pose), false);
+      d.advance(d.beat-1);
+      assert.equal(d.pose, 0, '이어지는 동작 사이에 잠깐 쉰다');
+      assert.equal(d.press(pose), false);
+      d.advance(1);
+    }
+    assert.equal(d.phase, 'play');
+    assert.equal(d.elapsed, 0);
+    assert.equal(d.step, 0);
+  }
+  const d = pg.dancePractice(levels, dance.lives - 1, () => 0);
+  for (const [round, level] of levels.entries()) {
+    if (round) d.advance(750);
+    assert.equal(d.round, round);
+    assert.equal(d.sequence.length, level.count);
+    assert.equal(d.limit, level.inputMs);
+    assert.notEqual(d.sequence[0], d.sequence[1]);
+    assert.ok(d.sequence.every((p,i,a) => p>=1 && p<=4 && (i<2 || p!==a[i-1] || p!==a[i-2])));
+    watch(d);
+    if (round === 1 || round === 3) {
+      const original = [...d.sequence];
+      if (round === 1) d.press(d.sequence[0]%4+1);
+      else d.advance(d.limit);
+      assert.equal(d.phase, 'retry');
+      assert.equal(d.error, round === 1 ? 'order' : 'time');
+      assert.equal(d.retries, round === 1 ? 1 : 0);
+      assert.equal(d.press(d.sequence[0]), false);
+      d.advance(950);
+      watch(d);
+      assert.deepEqual(d.sequence, original);
+    }
+    d.advance(d.limit-1);
+    for (const pose of d.sequence) assert.equal(d.press(pose), true);
+    assert.equal(d.phase, round === 4 ? 'won' : 'clear');
+    assert.equal(d.press(1), false);
+  }
+  for (const error of ['time', 'order']) {
+    const failed = pg.dancePractice(levels, 0, () => .99);
+    watch(failed);
+    if (error === 'time') failed.advance(failed.limit);
+    else failed.press(failed.sequence[0]%4+1);
+    failed.advance(10000);
+    assert.equal(failed.phase, 'lost');
+    assert.equal(failed.error, error);
+    assert.equal(failed.press(failed.sequence[0]), false);
+  }
+}
+{
   // 직접 떠나는 모험은 성공하면 재료(골드 아닌 아이템)를 반드시 하나 이상 받는다. 보장 재료는 그 등급 보상 목록에 있는 것이다.
   for (const g of pg.PLAYER_ADVENTURE_GRADES) {
     const allowed = new Set(pg.playerAdventureLoot(g).map(it => it.id));
@@ -5205,7 +5297,7 @@ const pg = new Function('Math', logic + `
   delete raw.adventureRun;
   assert.equal(game.load(JSON.stringify(raw)).adventureRun, null);
 }
-console.log('여관 주인 체력 회복·오프라인 한도, 플레이어 모험 출발·보상·재료 보장·중단 판 환불, 미니게임 난이도·카드 짝 맞추기·설명서 기록, 모험 재료 개수 검사 통과');
+console.log('여관 주인 체력 회복·오프라인 한도, 플레이어 모험 출발·보상·재료 보장·중단 판 환불, 미니게임 난이도·카드 짝 맞추기·댄스 연습·설명서 기록, 모험 재료 개수 검사 통과');
 
 // 의뢰는 손님을 처음 만난 범위에서만 뽑는다. 저장을 읽거나 날짜를 돌려도 추가 추첨하지 않는다.
 {

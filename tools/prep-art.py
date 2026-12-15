@@ -748,6 +748,7 @@ def prepare_minigame_guide(art, check_only):
     games = {
         'sweep': ['1-stop.png', '2-chance.png', '3-rounds-ladybug.png'],
         'cards': ['1-memorize.png', '2-match.png', '3-fail.png'],
+        'dance': ['1-demo.png', '2-play.png', '3-chance.png'],
     }
     for game, files in games.items():
         base = Path(art) / 'minigames' / game / 'guide'
