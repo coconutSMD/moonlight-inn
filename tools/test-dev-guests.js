@@ -16,7 +16,7 @@ const createGame = new Function('Math', logic + `
     resolveGuestLoot, checkIn, spawnGuest, extraServiceChance, serviceMood, completeGuestIntroduction, startGuestTrip, occupiedRooms, upgradeInn, startBoardConstruction, startRestaurantConstruction, DODORING_CARD_CUES, BAMI_CUES, HAEBA_CUES, PURU_CUES, DOR_CUES, giveDorMaterials, finishGuestDebut, settleAwayTime, resumeAwayBacklog, advance, formatElapsedTime, formatTripTime, activitiesFor, stayActivityAt,
     nextAffinityNotice, promoteAffinity, dismissAffinityNotice, GUEST_AFFINITY, GIFT_GRADE_WEIGHTS, GUEST_RARITIES, chooseTripGift, givePlayerItem, completeAffinityEvent, discoverPreference, updateGuestGrowth, finishDodoringEvolution,
     unreadEntry, markRead, recipeBookChoices, readRecipeBook, acknowledgeGuestNotice, visitBill, ITEM_CATALOG, RECIPE_CATALOG, startCooking, collectCookedDish, kstDay, attendanceStatus, claimAttendance, attendanceFrom, attendanceItemPool, ATTENDANCE_GOOD_CHANCES, ATTENDANCE_NORMAL, ATTENDANCE_GOOD, ATTENDANCE_DAYS, COOKING_ENHANCE_CHANCES, COOKING_ENHANCE_COST, enhanceBlock, cookedQuantity, nextEnhanceChance, canEnhanceCookedDish, enhanceCookedDish,
-    buyInnTickets, COSTUME_CATEGORIES, COSTUME_GRADES, COSTUME_POOLS, COSTUMES, COSTUME_BY_ID, costumeCategory, keeperPaint, wornLayers, drawCostumes, rollCostume, applyCostume, exchangeCostumeTicket, grantDevCostumes, wardrobeOpen,
+    buyInnTickets, COSTUME_CATEGORIES, COSTUME_SLOTS, COSTUME_GRADES, COSTUME_POOLS, COSTUMES, COSTUME_BY_ID, costumeCategory, keeperPaint, wornLayers, drawCostumes, rollCostume, applyCostume, exchangeCostumeTicket, grantDevCostumes, wardrobeOpen,
     keeperFrom, keeperStats, keeperNeed, gainKeeperExp, keeperOpenDays, KEEPER_MAX_LEVEL,
     regenKeeperHp, keeperHpNextMs, KEEPER_HP_REGEN_MS, startPlayerAdventure, finishPlayerAdventure, playerAdventureOpen, playerAdventurePlaces, minigameRound, MINIGAMES, PLAYER_ADVENTURE_GRADES, PLAYER_ADVENTURE_COST, PLAYER_ADVENTURE_EXP,
     scheduleFacilityDebut, SOLPANGU_CUES, merchantVisitLevel, merchantBundlePrice, merchantProgress,
@@ -77,8 +77,11 @@ const game = createGame(math);
   assert.equal(game.COSTUME_GRADES.length,8);
   assert.deepEqual(game.COSTUME_POOLS.map(p=>[p.grade,p.items.length,p.pieces]),[['일반',9,1]]);
   assert.ok(game.COSTUMES.every(item=>game.COSTUME_GRADES.includes(item.grade)&&game.COSTUME_CATEGORIES[game.costumeCategory(item)]));
-  const parts=Object.keys(game.COSTUME_CATEGORIES);
-  assert.equal(parts.length,14);
+  assert.deepEqual(Object.values(game.COSTUME_CATEGORIES),['모자','얼굴','상의','하의','신발','장갑','등','배경','장식','효과']);
+  const parts=game.COSTUME_SLOTS;
+  assert.equal(new Set(parts).size,14);
+  for(const slot of ['accessory','hand','hair'])assert.equal(game.costumeCategory({slot}),'accessory');
+  for(const slot of ['background','prop','floor'])assert.equal(game.costumeCategory({slot}),'background');
   const s=game.start(),look={};
   s.inn=3;
   for(const slot of [...parts,'outer']){
@@ -884,7 +887,7 @@ for(const offline of [false,true]){
   s.inn=6;
   const tops=game.COSTUMES.slice(4,9),paint=game.COSTUMES[3],book=game.COSTUMES[9];
   assert.deepEqual([book.number,book.name,book.grade,book.slot],[10,'애플북','영웅','hand']);
-  assert.equal(game.costumeCategory(book),'hand');
+  assert.equal(game.costumeCategory(book),'accessory');
   assert.equal(game.applyCostume(s,{hand:book.id}),false);
   s=game.load(JSON.stringify(s));
   assert.deepEqual(s.costume.owned,[book.id]);
