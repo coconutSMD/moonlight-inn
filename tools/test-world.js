@@ -105,7 +105,7 @@ if (api.PUBLIC !== undefined) {
   assert.strictEqual(api.COSTUMES.length, 10);
   assert.ok(!api.costumeOpen(fresh) && !api.wardrobeOpen(fresh));
   // 공개판 1.4.3은 옷장과 선물 이력이 없었다. 복원하고 뽑기권을 쓴 뒤에도 선물을 다시 주지 않는다.
-  const older = { ...fresh, inn: 5, gold: 12000, openingCue: '',
+  const older = { ...fresh, inn: 5, restaurantBuilt: true, gold: 12000, openingCue: '',
     guestWorld: { ...fresh.guestWorld, merchantGuide: 'read', items: { twig: 3, pebble: 3, rope: 2 } } };
   for (const key of ['costume','innTickets','welcomeLevels','welcomeGiftPending','shopWelcomePending','recipeWelcomePending']) {
     delete older[key];

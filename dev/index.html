@@ -3946,7 +3946,7 @@ const DODORING_EVOLUTIONS={
 };
 const MAX_EVOLUTION=GUEST_EVOLUTION_REQUIREMENTS.length+1;
 const MAX_GUEST_LEVEL=100;
-const GUEST_LEVEL_COSTS={F:{first:150,increase:5}};
+const GUEST_LEVEL_COSTS={F:{first:150,increase:5},E:{first:240,increase:8}};
 const GUEST_RARITIES=new Set(['일반','희귀','레어','고급','영웅','전설','유니크','레전드']);
 const TWIG={id:'twig',name:'나뭇가지'};
 const LEAF={id:'leaf',name:'나뭇잎'};
@@ -4268,6 +4268,7 @@ function inItemCatalog(id){const kind=ITEM_CATALOG.get(id)?.kind;return kind!=='
 function ownsRecipe(s,recipe){return s.guestWorld.recipes.includes(recipe.id);}
 function learnedRecipes(s){return RECIPE_CATALOG.filter(recipe=>ownsRecipe(s,recipe));}
 function recipeBookChoices(s,book){
+  if(!rewardUnlocked(s,book.id))return [];
   if(book.id===TUTORIAL_BOOK.id)return ownsRecipe(s,SLIME_PUDDING)?[]:[SLIME_PUDDING];
   return RECIPE_CATALOG.filter(recipe=>recipe.id!==SLIME_PUDDING.id
     &&recipe.grade===book.grade&&!ownsRecipe(s,recipe));
@@ -4790,13 +4791,38 @@ const GUEST_ADVENTURES=[
   eAdventure('find-lost-party','길 잃은 파티 찾아오기','영웅',[WORN_GLOVE,WILD_MUSHROOM,rareItem(ROPE),rareItem(LEATHER),{id:'gold',amount:500}]),
   eAdventure('first-commission','첫 의뢰 완수하기','영웅',[WOLF_TOOTH,BAT_WING,BROKEN_ARROW,rareItem(BONE),rareItem(LEATHER),rareItem(PEBBLE),{id:'gold',amount:500}])
 ];
+// 가격은 원재료의 등급, 해금은 그 품질을 처음 얻을 수 있는 모험 등급을 따른다.
+// 예를 들어 나뭇가지는 처음부터, 희귀 나뭇가지는 E등급 손님을 만난 뒤부터 나온다.
+const MATERIAL_DEBUT_RANK=new Map();
+for(const rank of GUEST_RANK_ORDER){
+  for(const route of GUEST_ADVENTURES){
+    if(route.rank!==rank)continue;
+    for(const [grade,items] of Object.entries(route.loot||{})){
+      for(const item of items){
+        const id=materialId(item.id,item.grade||grade);
+        if(id!=='gold'&&!MATERIAL_DEBUT_RANK.has(id))MATERIAL_DEBUT_RANK.set(id,rank);
+      }
+    }
+  }
+}
+function adventureRankOpen(s,rank){
+  return rank==='F'||GUESTS.some(g=>g.adventureRank===rank&&hasMetGuest(s,g));
+}
+function rewardUnlocked(s,id,grade){
+  id=materialId(id,grade);
+  if(id===COSTUME_TICKET)return costumeOpen(s);
+  const kind=ITEM_CATALOG.get(id)?.kind;
+  if(kind==='recipe'||kind==='recipe-book')return s.restaurantBuilt;
+  const rank=MATERIAL_DEBUT_RANK.get(id);
+  return !rank||adventureRankOpen(s,rank);
+}
 // The merchant buys from adventurers. Source rank and item grade are independent.
 const MERCHANT={id:'gangdam',name:'강담',innLevel:4,bundle:5,stayMs:3600000,awayMs:4*3600000};
 const MERCHANT_LEVELS=[
   {goal:10,ranks:['F'],grades:['일반'],slots:3,discount:0},
   {goal:20,ranks:['F','E'],grades:['일반','희귀']}
 ];
-const MERCHANT_UNIT_GOLD={F:{일반:100,희귀:200},E:{일반:150}};
+const MERCHANT_UNIT_GOLD={F:{일반:100,희귀:150},E:{일반:150}};
 function merchantProgress(purchases){
   // 누적 구매 기록은 보존하고, 마지막으로 구현된 레벨에서는 표시만 목표치로 제한한다.
   let level=1,points=purchases;
@@ -4816,7 +4842,7 @@ function merchantTerms(level){
   // A promotion only replaces trading terms that have actually been defined for that level.
   return Object.assign({},...MERCHANT_LEVELS.slice(0,level));
 }
-function merchantGoods(level){
+function merchantGoods(level,s){
   const rule=merchantTerms(level),goods=new Map();
   // E 모험의 일반 보상 칸에도 F 재료의 희귀 버전이 있다. 기본 재료의 출처와 각 보상의 등급을 따로 본다.
   for(const route of GUEST_ADVENTURES){
@@ -4824,7 +4850,7 @@ function merchantGoods(level){
     for(const [group,rows] of Object.entries(route.loot||{})){
       for(const item of rows){
         const grade=item.grade||group,id=materialId(item.id,grade);
-        if(id==='gold'||goods.has(id)||!rule.grades.includes(grade))continue;
+        if(id==='gold'||goods.has(id)||!rule.grades.includes(grade)||(s&&!rewardUnlocked(s,id)))continue;
         const rank=ITEM_CATALOG.get(id)?.rank||route.rank;
         const unit=countOf(item.unitGold??MERCHANT_UNIT_GOLD[rank]?.[grade]);
         if(unit)goods.set(id,{id,name:itemName(id,item.name),rank,grade,unit});
@@ -4833,14 +4859,20 @@ function merchantGoods(level){
   }
   return goods;
 }
-function merchantFrom(saved,firstVisitAt=0){
+function merchantFrom(s,saved,firstVisitAt=0){
   const purchases=countOf(saved?.purchases),visit=countOf(saved?.visit);
   const stockLevel=Math.max(1,Math.min(countOf(saved?.stockLevel)||1,merchantLevel(purchases)));
   const goods=merchantGoods(stockLevel);
   const stock=savedKeys(saved?.stock).filter(id=>goods.has(id)).slice(0,merchantTerms(stockLevel).slots);
+  const sold=savedKeys(saved?.sold).filter(id=>stock.includes(id));
+  // 이전 버전에서 진열된 잠긴 상품만 교체한다. 이미 구매한 칸은 품절 상태로 남긴다.
+  const spare=[...goods.keys()].filter(id=>!stock.includes(id)&&rewardUnlocked(s,id));
+  for(const [i,id] of stock.entries()){
+    if(!sold.includes(id)&&!rewardUnlocked(s,id)&&spare.length)stock[i]=spare.splice(ri(0,spare.length-1),1)[0];
+  }
   // Earlier saves recorded the start of their last stocked visit, even under the old fixed hours.
   return {purchases,firstVisitAt:countOf(saved?.firstVisitAt)||visit||firstVisitAt,visit:stock.length?visit:0,
-    stockLevel,stock,sold:savedKeys(saved?.sold).filter(id=>stock.includes(id))};
+    stockLevel,stock,sold};
 }
 function merchantSchedule(shop,now){
   // A clock correction must not reopen a past visit or restock an already purchased bundle.
@@ -4857,7 +4889,7 @@ function stockMerchant(s,now){
   const shop=s.merchant;
   const {visit}=merchantSchedule(shop,now);
   if(!visit||visit<=shop.visit||!merchantCanTrade(s))return false;
-  const level=merchantLevel(shop.purchases),pool=[...merchantGoods(level).keys()],stock=[];
+  const level=merchantLevel(shop.purchases),pool=[...merchantGoods(level,s).keys()],stock=[];
   const {slots}=merchantTerms(level);
   while(pool.length&&stock.length<slots){
     stock.push(pool.splice(ri(0,pool.length-1),1)[0]);
@@ -4877,7 +4909,7 @@ function buyMerchantBundle(id,visit,now){
   const shop=state.merchant;
   if(!merchantCanTrade(state)||!visit||visit!==merchantSchedule(shop,now).visit||visit!==shop.visit||
     !shop.stock.includes(id)||shop.sold.includes(id))return false;
-  const item=merchantGoods(shop.stockLevel).get(id);
+  const item=merchantGoods(shop.stockLevel,state).get(id);
   if(!item)return false;
   const cost=merchantBundlePrice(item,shop.purchases);
   if(state.gold<cost)return false;
@@ -5113,7 +5145,7 @@ function normalizeGuestLevels(saved,maxLevel=Number.MAX_SAFE_INTEGER){
 }
 function newState(){
   const s={v:1,t:0,gold:0,food:20,wood:12,herb:0,ore:0,inn:1,buildEnd:0,boardBuilt:false,boardBuildEnd:0,
-    recipeGiftFrom:'',requests:null,
+    recipeGiftFrom:'',chamusaeGiftPending:false,requests:null,
     /* DEV_ONLY_START */
     quickTimers:false,quickWorkBase:{},
     /* DEV_ONLY_END */
@@ -5152,6 +5184,13 @@ function syncWelcomeGifts(s){
   s.welcomeLevels=[];
   for(const {inn,item,pending} of WELCOME_GIFTS){
     if(s.inn<inn){s[pending]=false;continue;}
+    if(!rewardUnlocked(s,item.id)){
+      // 과거에 책을 받은 기록은 사용한 뒤에도 보존하고, 새 지급은 식당 완공까지 미룬다.
+      const received=history?history.includes(inn):Object.hasOwn(s,pending);
+      if(received)s.welcomeLevels.push(inn);
+      s[pending]=received&&s[pending]===true;
+      continue;
+    }
     s.welcomeLevels.push(inn);
     if(item===WELCOME_COSTUME&&!s.costume.owned.includes(item.id))s.costume.owned.push(item.id);
     if(history?.includes(inn)){
@@ -5574,8 +5613,8 @@ function scalePlayerReward(id,n){
   const base=Math.floor(v);
   return base+(Math.random()<v-base?1:0);
 }
-function playerGuaranteedMaterial(grade){
-  const pool=playerAdventureLoot(grade).filter(it=>it.id!=='gold');
+function playerGuaranteedMaterial(s,grade){
+  const pool=playerAdventureLoot(grade).filter(it=>it.id!=='gold'&&rewardUnlocked(s,it.id,it.grade));
   return pool.length?pick(pool):null;
 }
 // 미니게임 도중 페이지가 닫혔다 다시 열리면(새로고침·아이패드가 정리) 그 판에 쓴 체력을 돌려준다. 최대 체력을 넘지 않는다.
@@ -5594,12 +5633,12 @@ function finishPlayerAdventure(s,run,success){
   if(!success)return null;
   const place=GUEST_ADVENTURES.find(a=>a.id===run.placeId);
   const trip={rarity:run.grade,pendingLoot:{rank:'F',table:place?.loot||{}}};
-  resolveGuestLoot(trip);
+  resolveGuestLoot(trip,s);
   for(const id of Object.keys(trip.items))trip.items[id]=scalePlayerReward(id,countOf(trip.items[id]));
   // 직접 떠나는 모험에서 재료가 하나도 나오지 않았으면 그 등급 보상 목록의 재료 1개를 준다.
   // 손님 모험(resolveGuestLoot을 쓰는 다른 곳)에는 적용하지 않는다.
   if(!Object.entries(trip.items).some(([id,n])=>id!=='gold'&&countOf(n)>0)){
-    const m=playerGuaranteedMaterial(run.grade);
+    const m=playerGuaranteedMaterial(s,run.grade);
     if(m){
       trip.items[m.id]=1;
       (trip.itemNames||(trip.itemNames={}))[m.id]=m.name;
@@ -5610,7 +5649,7 @@ function finishPlayerAdventure(s,run,success){
   for(const [id,n] of Object.entries(trip.items)){
     if(!countOf(n))continue;
     if(id==='gold'){s.gold+=n;s.stats.earned+=n;}
-    else givePlayerItem(id,trip.itemNames?.[id],n,trip.itemGrades?.[id]);
+    else givePlayerItem(id,trip.itemNames?.[id],n,trip.itemGrades?.[id],s);
     items.push({id,name:id==='gold'?'골드':itemName(id,trip.itemNames?.[id]),amount:n,grade:trip.itemGrades?.[id]});
   }
   const exp=PLAYER_ADVENTURE_EXP[run.grade]||0;
@@ -5733,7 +5772,7 @@ function requestClients(s){
 }
 function requestRanks(s){
   // E등급 손님을 처음 만난 날에도 이미 붙인 의뢰는 그대로 둔다.
-  return new Set(['F',...GUESTS.filter(g=>hasMetGuest(s,g)).map(g=>g.adventureRank)]);
+  return new Set(GUEST_RANK_ORDER.filter(rank=>adventureRankOpen(s,rank)));
 }
 function requestGroups(rule,slot,ranks){
   return (slot?rule.rest:rule.first).map(key=>REQUEST_GROUPS[key]).filter(group=>ranks.has(group.rank));
@@ -5808,7 +5847,9 @@ function deliverRequest(s,day,index,now=Date.now()){
 }
 
 // 뽑을 수 있는 일반 등급 아이템(레시피·레시피북은 제외).
-function attendanceItemPool(){return [...ITEM_CATALOG.values()].filter(item=>item.grade==='일반'&&!item.kind);}
+function attendanceItemPool(s=state){
+  return [...ITEM_CATALOG.values()].filter(item=>item.grade==='일반'&&!item.kind&&rewardUnlocked(s,item.id));
+}
 function attendancePrizeFrom(saved){
   if(!saved||typeof saved!=='object')return null;
   const gold=countOf(saved.gold),n=countOf(saved.n),id=typeof saved.id==='string'&&ITEM_CATALOG.has(saved.id)?saved.id:'';
@@ -5839,7 +5880,7 @@ function attendanceStatus(s,now=Date.now()){
 }
 function rollAttendancePrize(good){
   const row=(good?ATTENDANCE_GOOD:ATTENDANCE_NORMAL).filter(option=>{
-    if(option.id===COSTUME_TICKET)return costumeOpen(state);
+    if(option.id)return rewardUnlocked(state,option.id);
     return !option.book||recipeBookChoices(state,ITEM_CATALOG.get(option.book)).length>0;
   });
   const option=row[Math.floor(Math.random()*row.length)];
@@ -6370,13 +6411,31 @@ function guestAffinityEvent(guest,hearts){
   const event=guest.affinityEvents?.[hearts];
   if(event&&(event.cues?.length||event.title||event.line||event.mood||event.item?.id||event.companion||event.staffRequest))return event;
 }
+// 차무새와 식당 중 어느 쪽이 먼저 열려도 첫 방문 선물은 한 세트만 지급한다.
+function giveChamusaeGift(s){
+  if(!s.chamusaeGiftPending||!s.restaurantBuilt||!SLIME_PUDDING.materials.every(item=>rewardUnlocked(s,item.id)))return;
+  const book=chamusaeBook(s);
+  givePlayerItem(book.id,book.name,1,book.grade,s);
+  for(const item of SLIME_PUDDING.materials)givePlayerItem(item.id,item.name,item.amount,item.grade,s);
+  s.chamusaeGiftPending=false;
+  s.recipeGiftFrom='chamusae';
+  log('차무새의 첫 방문 선물 · '+book.name+'과 슬라임 푸딩 재료를 받았다.','info',true,s);
+}
+function syncRestaurantGifts(s){
+  if(!s.restaurantBuilt)return;
+  // 이미 받은 전용 책이 중복으로 잠긴 경우만 교환한다. 배운 레시피와 다른 책은 유지한다.
+  if(s.guestWorld.items[TUTORIAL_BOOK.id]===1&&ownsRecipe(s,SLIME_PUDDING)){
+    const book=chamusaeBook(s);
+    for(const dict of [s.guestWorld.items,s.guestWorld.itemNames,s.guestWorld.itemGrades])delete dict[TUTORIAL_BOOK.id];
+    markRead(s,'bag',TUTORIAL_BOOK.id);
+    givePlayerItem(book.id,book.name,1,book.grade,s);
+  }
+  giveChamusaeGift(s);
+}
 function recordGuestVisit(guest){
   if(guest.id==='chamusae'&&!state.seen[guest.name]){
-    const book=chamusaeBook(state);
-    givePlayerItem(book.id,book.name,1,book.grade);
-    for(const item of SLIME_PUDDING.materials)givePlayerItem(item.id,item.name,item.amount);
-    state.recipeGiftFrom=guest.id;
-    log(guest.name+'의 첫 방문 · '+book.name+'과 슬라임 푸딩 재료를 받았다.','info',true);
+    state.chamusaeGiftPending=true;
+    giveChamusaeGift(state);
   }
   // A newly authored scene also reaches players who passed its milestone in an older version.
   const previous=countOf(state.seen[guest.name]),known=state.guestJournals[guest.id].known;
@@ -6434,10 +6493,10 @@ function dismissAffinityNotice(guest,hearts){
   }
 }
 function givePlayerItem(id,name,amount,grade,s=state){
-  if(!countOf(amount))return;
+  if(!countOf(amount)||!rewardUnlocked(s,id,grade))return;
   id=materialId(id,grade);
   if(id===COSTUME_TICKET){
-    if(costumeOpen(s))s.costume.tickets+=amount;
+    s.costume.tickets+=amount;
     return;
   }
   const world=s.guestWorld;
@@ -6528,7 +6587,7 @@ function startGuestTrip(guest){
   journal.trip=activeTripFrom({...adventure,leftMs:adventure.durationMs});
   if(journal.trip)delete journal.departureRarity;
 }
-function resolveGuestLoot(trip){
+function resolveGuestLoot(trip,s=state){
   const {rank,table}=trip.pendingLoot;
   const rule=GUEST_ADVENTURE_RULES[rank]?.[trip.rarity]??(rank==='F'?LEGACY_F_REWARDS[trip.rarity]:undefined);
   trip.xp=countOf(rule?.xp);
@@ -6536,7 +6595,8 @@ function resolveGuestLoot(trip){
   const names={},grades={};
   const draws=Object.entries(rule?.itemRanges||{})
     .filter(([,range])=>range[1]>0)
-    .map(([grade,[min,max]])=>({grade,pool:table[grade]||[],count:ri(min,max)}));
+    .map(([grade,[min,max]])=>({grade,count:ri(min,max),
+      pool:(table[grade]||[]).filter(item=>rewardUnlocked(s,item.id,item.grade||grade))}));
   for(const {grade,pool,count} of draws){
     const withoutGold=pool.filter(item=>item.id!=='gold');
     for(let i=0;i<count;i++){
@@ -6575,7 +6635,7 @@ function chooseTripGift(trip,owned,hearts){
   for(const [id,n] of Object.entries(trip.items||{})){
     if(id==='gold'||!countOf(n)||!countOf(owned[id]))continue;
     const grade=previousItemGrade(trip,id);
-    if(!grade)continue;
+    if(!grade||!rewardUnlocked(state,id,grade))continue;
     if(!candidates.has(grade))candidates.set(grade,[]);
     candidates.get(grade).push(id);
   }
@@ -7272,6 +7332,8 @@ function finishBuilding(s,building){
     queueUnlockedVisitors(s);
   }else if(building==='restaurant'){
     s.restaurantBuildEnd=0;s.restaurantBuilt=true;s.restaurantLevel++;
+    syncWelcomeGifts(s);
+    syncRestaurantGifts(s);
     s.buildNotices.push(s.restaurantLevel===1?'restaurant':'restaurant:'+s.restaurantLevel);
     log(s.restaurantLevel===1?'식당이 완공됐어요.':'식당이 '+s.restaurantLevel+'레벨이 됐어요.','up',true,s);
   }else if(building==='board'){
@@ -7521,13 +7583,7 @@ function normalize(s){
   for(const dict of [s.guestWorld.items,s.guestWorld.itemNames,s.guestWorld.itemGrades])delete dict[COSTUME_TICKET];
   s.guestWorld.discoveredItems=s.guestWorld.discoveredItems.filter(id=>id!==COSTUME_TICKET);
   if(s.recipeGiftFrom!=='chamusae'||!s.guestWorld.introduced.includes('chamusae'))s.recipeGiftFrom='';
-  // 이미 받은 전용 책이 중복으로 잠긴 경우만 교환한다. 배운 레시피와 다른 책은 유지한다.
-  if(s.guestWorld.items[TUTORIAL_BOOK.id]===1&&ownsRecipe(s,SLIME_PUDDING)){
-    const book=chamusaeBook(s);
-    for(const dict of [s.guestWorld.items,s.guestWorld.itemNames,s.guestWorld.itemGrades])delete dict[TUTORIAL_BOOK.id];
-    markRead(s,'bag',TUTORIAL_BOOK.id);
-    givePlayerItem(book.id,book.name,1,book.grade,s);
-  }
+  s.chamusaeGiftPending=s.chamusaeGiftPending===true&&!s.recipeGiftFrom&&s.guestWorld.introduced.includes('chamusae');
   if(!s.guestWorld.preferenceGuide&&GUESTS.some(g=>s.guestJournals[g.id].known.some(key=>definedPreference(g,key)!=='neutral'))){
     s.guestWorld.preferenceGuide='discovery';
   }
@@ -7590,6 +7646,7 @@ function normalize(s){
   syncWelcomeGifts(s);
   s.awayBacklog=awayBacklogFrom(s.awayBacklog);
   s.log=Array.isArray(s.log)?s.log.filter(keepJournalEntry):[];
+  syncRestaurantGifts(s);
   finishDueWork(s,s.t);
   // Old saves can prove receipt even after the last item was spent or its gift left the journal.
   const world=s.guestWorld, acquired=[...world.discoveredItems,...Object.keys(world.items),...Object.keys(world.itemNames)];
@@ -7613,7 +7670,7 @@ function normalize(s){
     world.readCatalog[group]=Array.isArray(savedCatalog?.[group])?savedKeys(savedCatalog[group]).filter(id=>ids.includes(id)):ids;
   }
   if(s.inn<MERCHANT.innLevel)s.guestWorld.merchantGuide='';
-  s.merchant=merchantFrom(s.inn>=MERCHANT.innLevel?s.merchant:null,s.guestWorld.merchantGuide==='read'?Date.now():0);
+  s.merchant=merchantFrom(s,s.inn>=MERCHANT.innLevel?s.merchant:null,s.guestWorld.merchantGuide==='read'?Date.now():0);
   scheduleBamiDebut(s);
   scheduleMerchantDebut(s);
   const notices=savedKeys([s.newGuestNotice,...savedKeys(s.guestNoticeQueue)])
@@ -8107,7 +8164,7 @@ const WORLD={"phases":{"dawn":{"bg":"img/sky/dawn/bg.webp?h=bd87ecd8","top":"#10
 // ===== ASSET HASH START =====
 // tools/prep-assets.py 가 만든 값. 손으로 고치지 말고 도구를 다시 돌린다.
 const ASSET_HASH={"img/items/bat-wing.webp":"ee4920fd","img/items/bone.webp":"229e396b","img/items/borders/border-hero.webp":"3420e809","img/items/borders/border-high.webp":"4a7086e0","img/items/borders/border-legend.webp":"a8837052","img/items/borders/border-legendary.webp":"ea04d188","img/items/borders/border-rare.webp":"b83136f1","img/items/borders/border-uncommon.webp":"2fc9b550","img/items/borders/border-unique.webp":"4ed4fb85","img/items/broken-arrow.webp":"c4513f2e","img/items/gravel.webp":"be6cafaa","img/items/leaf.webp":"2dc55012","img/items/leather.webp":"83e3d5c2","img/items/pebble.webp":"bb421cfb","img/items/rope.webp":"d5efab0c","img/items/slime-jelly.webp":"b143caac","img/items/spider-silk.webp":"05276df5","img/items/twig.webp":"90b243ce","img/items/wild-mushroom.webp":"adb7aefd","img/items/wolf-tooth.webp":"ab453918","img/items/worn-glove.webp":"1db7593b","img/guestbook/catalog/anonymous-guest.webp":"5697e2fe","img/guestbook/catalog/bag.webp":"5ce37547","img/guestbook/catalog/chest.webp":"82af622d","img/guestbook/catalog/mushroom-soup.webp":"9d455d96","img/guestbook/catalog/oakleaf-potion.webp":"5baa3213","img/guestbook/catalog/wooden-cookbook.webp":"bd7a9b3b","img/tutorial/bag-items.webp":"c3bcd972","img/tutorial/bathing.webp":"cdc91759","img/tutorial/guest-cards.webp":"0db8839f","img/tutorial/item-sale.webp":"d454b4b7","img/tutorial/merchant-level.webp":"1d96952d","img/tutorial/merchant-loot.webp":"37206ff0","img/tutorial/merchant-shelf.webp":"fdba49d0","img/tutorial/merchant-visit.webp":"119f0df1","img/tutorial/return-gift.webp":"7e9337f1","img/tutorial/spring-hours.webp":"d473d2b6","img/tutorial/walking.webp":"78d61a86","img/restaurant/order-tickets/bone-soup.webp":"a6143b28","img/restaurant/order-tickets/chill.webp":"48a30df4","img/restaurant/order-tickets/coin.webp":"ba502254","img/restaurant/order-tickets/cookbook.webp":"cf108762","img/restaurant/order-tickets/crate.webp":"3e7a6121","img/restaurant/order-tickets/flip.webp":"afcb85ec","img/restaurant/order-tickets/frame.webp":"18f30c34","img/restaurant/order-tickets/fried-bat-wings.webp":"e3facc88","img/restaurant/order-tickets/header.webp":"9d32e7ee","img/restaurant/order-tickets/lock.webp":"1ac7faff","img/restaurant/order-tickets/mushroom-pudding.webp":"8dca65e5","img/restaurant/order-tickets/panel-wood.webp":"67f85474","img/restaurant/order-tickets/restaurant-lv1.webp":"def92d42","img/restaurant/order-tickets/restaurant-lv2-preview.webp":"98a3a91c","img/restaurant/order-tickets/shelf-frame.webp":"815c8ce7","img/restaurant/order-tickets/shelf-plate.webp":"b5f3e466","img/restaurant/order-tickets/shelf-wood.webp":"819897cb","img/restaurant/order-tickets/slime-pudding.webp":"bc7a50eb","img/restaurant/order-tickets/stir.webp":"98c30fe7","img/restaurant/order-tickets/upgrade.webp":"297a80b2","audio/inn-theme-2.mp3":"de4b79db","audio/inn-theme-3.mp3":"cd58d405","audio/inn-theme-4.mp3":"67d60e5f","audio/inn-theme-5.mp3":"94db9525","audio/inn-theme.mp3":"4001084b"};
-const BUILD='be40c8b6400c';
+const BUILD='da8e2c460a72';
 // ===== ASSET HASH END =====
 // Every picture and font address carries a fingerprint of the file, so a changed file is fetched
 // at once and an unchanged one stays cached. Addresses written in this file are stamped by the tool;
@@ -9958,7 +10015,7 @@ function openBagItem(button){
   const recipeBook=item?.kind==='recipe-book';
   const shownGrade=recipeBook?item.grade:grade;
   const choices=recipeBook?recipeBookChoices(state,item).length:0;
-  const status=recipeBook&&!choices?'<span class="bag-book-odds">배울 수 있는 레시피가 없어요.</span>':'';
+  const status=recipeBook&&!choices?'<span class="bag-book-odds">'+(state.restaurantBuilt?'배울 수 있는 레시피가 없어요.':'식당을 완공하면 사용할 수 있어요.')+'</span>':'';
   const controls=recipeBook
     ?'<div class="bag-book-actions"><button type="button" class="register-button" data-act="close">닫기</button>'
       +'<button type="button" class="register-button primary" data-act="read-recipe-book" data-id="'+esc(id)+'"'+(choices?'':' disabled')+'>사용</button></div>'
@@ -13618,10 +13675,10 @@ function presentGameEvents(){
   else if(state.recipeGiftFrom){
     const giver=GUESTS.find(g=>g.id===state.recipeGiftFrom),book=chamusaeBook(state);
     const ingredients=SLIME_PUDDING.materials.map(item=>itemText(item.name,item.grade)+' '+item.amount+'개').join(' · ');
-    openSystemDialog(giver.name+'의 첫 방문','<div class="recipe-gift">'+bookPortrait(giver,giver.name)
+    openSystemDialog(giver.name+'의 첫 방문 선물','<div class="recipe-gift">'+bookPortrait(giver,giver.name)
       +'<div><p><strong>'+itemText(book.name,book.grade)+' 1권</strong></p><p>'+ingredients+'</p></div></div>'
       +(book===TUTORIAL_BOOK?'<p>가방에서 책을 펼치면 슬라임 푸딩 만드는 법을 배워요.</p>':'')
-      +'<p>세계지도에 애니모을이 표시됐어요.</p>');
+      +'<p>세계지도에서 애니모을을 볼 수 있어요.</p>');
   }
   else if(state.dodoringLetter==='unread')showDodoringLetter();
   else if(state.awayReceipt)awayModal(state.awayReceipt);

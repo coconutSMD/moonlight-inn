@@ -713,7 +713,7 @@ def check_overdue_welcome(browser, public, captures=None):
         "v": 1, "season": 1, "innkeeper": "솔잎", "inn": 6, "gold": 200, "heroes": {}, "parties": [],
         "openingCue": "", "dodoringLetter": "read", "boardBuilt": True, "nextGuest": 10**12, "discovered": ids,
         "costume": {"tickets": 4, "pieces": 7, "owned": ["costume-010"], "equipped": {"hand": "costume-010"}},
-        "welcomeGiftPending": False,
+        "welcomeGiftPending": False, "restaurantBuilt": True,
         "guestWorld": {"guestbookGuide": "read", "merchantGuide": "read", "itemGuide": "read",
                        "introduced": ids, "items": {"recipe-book:일반": 2}},
     }
@@ -762,14 +762,14 @@ def check_recipe_welcome(browser, public):
     open_fixture_storage(page, url)
     ids = ["dodoring", "bami", "puru", "haeba", "dor"]
     progress = {
-        "v": 1, "innkeeper": "솔잎", "inn": 4, "welcomeLevels": [2, 3], "gold": 0, "heroes": {}, "parties": [], "openingCue": "", "dodoringLetter": "read",
-        "buildEnd": 1000, "boardBuilt": True, "nextGuest": 10**12, "discovered": ids,
+        "v": 1, "innkeeper": "솔잎", "inn": 5, "welcomeLevels": [2, 3], "gold": 0, "heroes": {}, "parties": [], "openingCue": "", "dodoringLetter": "read",
+        "restaurantBuildEnd": 1000, "boardBuilt": True, "nextGuest": 10**12, "discovered": ids,
         "guestWorld": {"guestbookGuide": "read", "merchantGuide": "read", "itemGuide": "read", "introduced": ids,
                        "items": {"twig": 1}, "recipes": ["slime-pudding", "mushroom-pudding", "fried-bat-wings"]},
     }
     page.evaluate("""([k,s])=>{s.lastSeen=Date.now()-2000;localStorage.setItem(k,JSON.stringify(s))}""", [DEV_KEY, progress])
     page.goto(url)
-    page.get_by_role("dialog", name="여관 5레벨 업그레이드 완료!").get_by_role("button", name="확인").tap()
+    page.get_by_role("dialog", name="식당 1레벨 건설 완료!").get_by_role("button", name="확인").tap()
     welcome = page.get_by_role("dialog", name="웰컴 이벤트")
     expect(welcome.locator(".welcome-gift")).to_have_text("일반 레시피북 1권")
     expect(welcome.locator(".costume-tile img")).to_have_attribute("src", re.compile("wooden-cookbook"))
