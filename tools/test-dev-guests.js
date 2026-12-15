@@ -20,7 +20,7 @@ const createGame = new Function('Math', logic + `
     keeperFrom, keeperStats, keeperNeed, gainKeeperExp, keeperOpenDays, KEEPER_MAX_LEVEL,
     regenKeeperHp, keeperHpNextMs, KEEPER_HP_REGEN_MS, startPlayerAdventure, finishPlayerAdventure, playerAdventureOpen, playerAdventurePlaces, minigameRound, MINIGAMES, PLAYER_ADVENTURE_GRADES, PLAYER_ADVENTURE_COST, PLAYER_ADVENTURE_EXP,
     scheduleFacilityDebut, hasDebutScene, SOLPANGU_CUES, merchantVisitLevel, merchantBundlePrice, merchantProgress,
-    GUEST_CATALOG, compareGuestCards, prepareRequests, deliverRequest, requestCard, REQUEST_CATALOG, REQUEST_GRADES, REQUEST_MAX_GRADE, REQUEST_WEIGHTS, exportCode,
+    GUEST_CATALOG, compareGuestCards, guestSkillGrade, prepareRequests, deliverRequest, requestCard, REQUEST_CATALOG, REQUEST_GRADES, REQUEST_MAX_GRADE, REQUEST_WEIGHTS, exportCode,
     classifyReturns() { queueReadyReturns(state); },
     start() { state = newState(); return state; },
     load(raw) { state = parseSave(raw); return state; }
@@ -1428,6 +1428,12 @@ console.log('식당 완공 전후 웰컴 레시피북·차무새 선물 지급, 
 {
   assert.deepEqual([mogu.name,mogu.village,mogu.occupation,mogu.adventureRank],['두더진','애니모을','제빵사','E']);
   assert.deepEqual([mogu.likes,mogu.dislikes,game.hasDebutScene(mogu)],[[],[],false]);
+  for(const guest of game.GUESTS.filter(g=>g.adventureRank==='E'))assert.equal(game.guestSkillGrade(guest),'일반',guest.name);
+  assert.equal(game.guestSkillGrade({...mogu,skill:{grade:'레어'}}),'일반');
+  assert.equal(game.guestSkillGrade({...mogu,adventureRank:'F'}),null);
+  assert.equal(game.guestSkillGrade({...mogu,adventureRank:'D',skill:{grade:'희귀'}}),'희귀');
+  assert.deepEqual([mogu.skill.name,mogu.skill.heal],['빵 먹자!',10]);
+  assert.deepEqual({...mogu.skill,heal:25}.description(),['같은 팀 1명에게 자신이 만든 빵을 건네주어 체력을 ',25,' 회복시켜 준다.']);
   for(const key of ['mogu','mogu-2','mogu-3']){
     const art=worldArt.guests[key];
     assert.deepEqual([art.front.w,art.portrait.w,art.healServe.frames,art.soakBlink.frames,
@@ -1450,6 +1456,7 @@ console.log('식당 완공 전후 웰컴 레시피북·차무새 선물 지급, 
     assert.equal(inn.inn,6);
     assert.equal(waiting().length,1);
     assert.ok(!inn.discovered.includes(mogu.id));
+    assert.deepEqual(inn.guestJournals.mogu.known,[]);
     inn=game.load(JSON.stringify(inn));
     assert.equal(waiting().length,1);
     const walks=[];
@@ -1458,7 +1465,8 @@ console.log('식당 완공 전후 웰컴 레시피북·차무새 선물 지급, 
     game.acknowledgeGuestNotice();
     game.advance(inn.guests[0].left,true);
     assert.equal(inn.guestJournals.mogu.trip.pendingLoot.rank,'E');
-    assert.deepEqual(inn.guestJournals.mogu.known,[]);
+    assert.deepEqual(inn.guestJournals.mogu.known,['skill']);
+    assert.deepEqual(game.load(JSON.stringify(inn)).guestJournals.mogu.known,['skill']);
     assert.equal(inn.seen.두더진,1);
     assert.equal(waiting().length,0);
   }
@@ -1467,6 +1475,8 @@ console.log('식당 완공 전후 웰컴 레시피북·차무새 선물 지급, 
   assert.ok(!game.visibleAtlasPlaces(inn).includes(village));
   firstRoom(mogu);
   assert.ok(game.visibleAtlasPlaces(inn).includes(village));
+  inn.guestJournals.mogu.known=[];
+  assert.deepEqual(game.load(JSON.stringify(inn)).guestJournals.mogu.known,['skill'],'이미 두더진을 만난 기록에도 스킬을 표시한다');
   for(const [xp,hearts,stars] of [[15287,2,1],[15288,1,1],[15288,2,2],[35327,4,2],[35328,3,2],[35328,4,3]]){
     inn.guestJournals.mogu.xp=xp;
     inn.affinity.mogu=hearts;

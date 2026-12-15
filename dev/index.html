@@ -13,9 +13,9 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
 <!-- The first screen uses these three fonts; start them with the page instead of after the styles. -->
-<link rel="preload" href="fonts/Paperlogy-4Regular.woff2?h=b1c87de4" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="fonts/Paperlogy-5Medium.woff2?h=d48bc1f0" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="fonts/heading.woff2?h=984743e0" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/Paperlogy-4Regular.woff2?h=0672b449" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/Paperlogy-5Medium.woff2?h=e927df55" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/heading.woff2?h=e9974315" as="font" type="font/woff2" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Jua&display=swap" rel="stylesheet">
@@ -116,12 +116,12 @@ textarea{
 #world .grass.gust{animation:gust 2.4s steps(24,jump-none) 1}
 @keyframes gust{from{background-position-y:0}to{background-position-y:var(--gend)}}
 /* Gmarket Sans Medium · short labels and figures */
-@font-face{font-family:InnDisplay;src:url(fonts/GmarketSansTTFMedium.woff2?h=e39342f8) format('woff2');font-weight:500;font-display:swap}
-@font-face{font-family:SignHeading;src:url(fonts/heading.woff2?h=984743e0) format('woff2');font-display:swap}
-@font-face{font-family:SignCountdown;src:url(fonts/countdown.woff2?h=2d28249c) format('woff2');font-display:swap}
-@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-3Light.woff2?h=441109d7) format('woff2');font-weight:300;font-display:swap}
-@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-4Regular.woff2?h=b1c87de4) format('woff2');font-weight:400;font-display:swap}
-@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-5Medium.woff2?h=d48bc1f0) format('woff2');font-weight:500;font-display:swap}
+@font-face{font-family:InnDisplay;src:url(fonts/GmarketSansTTFMedium.woff2?h=c36a4cf4) format('woff2');font-weight:500;font-display:swap}
+@font-face{font-family:SignHeading;src:url(fonts/heading.woff2?h=e9974315) format('woff2');font-display:swap}
+@font-face{font-family:SignCountdown;src:url(fonts/countdown.woff2?h=4372f7da) format('woff2');font-display:swap}
+@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-3Light.woff2?h=963b7f03) format('woff2');font-weight:300;font-display:swap}
+@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-4Regular.woff2?h=0672b449) format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-5Medium.woff2?h=e927df55) format('woff2');font-weight:500;font-display:swap}
 .build-sign{
   position:absolute;left:618px;top:607px;transform:translate(-50%,-100%);width:9.5em;aspect-ratio:264/167;
   background:url(img/build-sign.webp?h=6266943f) center/contain no-repeat;image-rendering:pixelated;pointer-events:none;
@@ -1881,6 +1881,26 @@ body:has(.costume-results:not([data-reveal="loading"])) .shop2-gacha{visibility:
 .book-facts dt{color:#64482d;font-weight:700;font-family:var(--book-serif)}
 .book-facts dd{margin:0;word-break:break-all}
 .book-facts small{display:block;font-size:.82em;color:#795c40}
+.book-skill-title{display:flex;align-items:center;gap:12px;color:#613617;font:700 clamp(17px,5cqi,21px)/1.3 var(--book-serif)}
+.skill-icon{
+  position:relative;display:grid;place-items:center;flex:none;width:60px;height:60px;
+  background:var(--book-grain),linear-gradient(140deg,#ead6af,#fff4da 62%,#f4e4c4);
+}
+.skill-icon .book-icon{width:48px;height:48px}
+.skill-icon .grade-frame{inset:0;border-image-width:17px;border-image-outset:6px;clip-path:none}
+/* 아이템과 달리 스킬은 일반 등급에도 회갈색 테두리를 두른다. */
+.skill-icon .skill-common-frame{
+  border:2px solid #604f3e;box-shadow:inset 0 0 0 2px #cbbda6,inset 0 0 0 4px #8c7960;
+}
+.skill-common-frame::after{
+  content:"";position:absolute;inset:0;--pin:linear-gradient(#fff0cd,#e5d2ad) no-repeat;
+  background:var(--pin) left top,var(--pin) right top,var(--pin) left bottom,var(--pin) right bottom;
+  background-size:4px 4px;
+}
+.book-facts .book-skill dd{word-break:keep-all}
+.book-skill p{margin:8px 0 3px;line-height:1.65;text-wrap:pretty}
+.book-skill-value{color:#a94000;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.book-skill dt{align-self:start;line-height:60px}
 .book-relic-stars{color:#815523;letter-spacing:.06em;white-space:nowrap}
 .book-trip-gift{grid-column:1/-1;color:#49603a;font-size:.88em}
 .book-tastes{
@@ -3699,6 +3719,19 @@ body.in-guest-debut .board-site::before,body.in-guest-debut .board-site::after{a
   <symbol id="book-icon-paw" viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M12 11.6c-3 0-5.8 3.1-5.8 5.8 0 1.8 1.3 2.9 3 2.9 1.1 0 1.8-.6 2.8-.6s1.7.6 2.8.6c1.7 0 3-1.1 3-2.9 0-2.7-2.8-5.8-5.8-5.8z"/><ellipse cx="4.9" cy="10.7" rx="1.9" ry="2.5" transform="rotate(-24 4.9 10.7)"/><ellipse cx="9.1" cy="6.3" rx="2" ry="2.7" transform="rotate(-8 9.1 6.3)"/><ellipse cx="14.9" cy="6.3" rx="2" ry="2.7" transform="rotate(8 14.9 6.3)"/><ellipse cx="19.1" cy="10.7" rx="1.9" ry="2.5" transform="rotate(24 19.1 10.7)"/></symbol>
   <symbol id="book-icon-left" viewBox="0 0 24 24"><path d="m14.7 5-7 7 7 7"/></symbol>
   <symbol id="book-icon-right" viewBox="0 0 24 24"><path d="m9.3 5 7 7-7 7"/></symbol>
+  <symbol id="book-icon-bread" viewBox="0 0 24 24" stroke="none" shape-rendering="crispEdges">
+    <path fill="#67331c" d="M1 15h1v-2h1v-1h1v-1h2v-1h2V9h3V8h5v1h2v1h2v2h1v2h1v4h-1v1h-2v1h-3v1h-4v1H5v-1H3v-1H2v-2H1z"/>
+    <path fill="#b04b20" d="M2 15h1v-2h1v-1h2v-1h2v-1h3V9h5v1h2v1h1v1h1v2h1v4h-2v1h-3v1h-4v1H5v-1H3v-2H2z"/>
+    <path fill="#e9832c" d="M2 15h1v-2h1v-1h2v-1h2v-1h3V9h5v1h2v1h1v2h1v3h-2v1h-3v1h-4v1H5v-1H3v-1H2z"/>
+    <path fill="#ffbd55" d="M3 14h1v-1h1v-1h2v-1h2v-1h3V9h3v1h2v1h1v2h-2v1h-3v1h-3v1H7v1H3z"/>
+    <path fill="#ad4e20" d="M5 12h2v1h1v1h1v3H8v-2H7v-1H6v-1H5zm4-2h2v1h1v1h1v3h-1v-2h-1v-1h-1v-1H9zm4-1h2v1h1v1h1v2h-1v-1h-1v-1h-1v-1h-1z"/>
+    <path fill="#ffedac" d="M4 13h1v1H4zm2-1h2v1h1v1h1v2H9v-2H8v-1H6zm4-2h2v1h1v1h1v2h-1v-2h-1v-1h-2zm4-1h2v1h1v1h1v1h-1v-1h-1v-1h-2z"/>
+    <path fill="#872e24" d="M15 2h3v1h1V2h3v1h1v3h-1v1h-1v1h-1v1h-1v1h-1V9h-1V8h-1V7h-1V6h-1V3h1z"/>
+    <path fill="#e95342" d="M15 3h3v1h1V3h3v3h-1v1h-1v1h-1v1h-1V8h-1V7h-1V6h-1z"/>
+    <path fill="#ffaf92" d="M15 4h1V3h2v1h-1v1h-2z"/>
+    <path fill="#fff4d9" d="M16 4h1v1h-1z"/>
+    <path fill="#d58a26" d="M5 3h1v2h2v1H6v2H5V6H3V5h2zm5 2h1v1h-1zM1 9h1v1H1z"/>
+  </symbol>
 </defs></svg>
 
 <script>
@@ -3909,6 +3942,8 @@ const GUESTS=[
   firstVisitWhen:s=>s.inn>=ANNEX_LEVEL,joinsQueueOnUnlock:true,
   lodging:{level:5,weight:1,tier:0,food:0}},
  {id:'mogu',name:'두더진',village:'애니모을',occupation:'제빵사',adventureRank:'E',likes:[],dislikes:[],
+  skill:{name:'빵 먹자!',icon:'bread',heal:10,
+    description(){return ['같은 팀 1명에게 자신이 만든 빵을 건네주어 체력을 ',this.heal,' 회복시켜 준다.'];}},
   giftLine:'주인장님도 잠깐 쉬세요. 이건 주인장님 몫이에요!',
   stayActivities:[...STAY_ACTIVITIES,'빵 반죽을 치대는 중','앞치마에 묻은 밀가루를 터는 중','지친 동료에게 빵을 나눠 주는 중'],
   guide:{intro:'애니모을에서 온 제빵사.\n지친 동료에게 따끈한 빵을 건네고\n기운을 차릴 때까지 곁을 지킨다.',unlock:'여관 6레벨부터 찾아오는 두더진을 만난다.'},
@@ -6491,6 +6526,10 @@ function finishDodoringEvolution(){
   state.evolution.dodoring=scene.target;
   markUnread(state,'notes','dodoring');
 }
+function guestSkillGrade(guest){
+  if(guest.adventureRank==='F')return null;
+  return guest.adventureRank==='E'?'일반':guest.skill?.grade;
+}
 function updateGuestGrowth(s,guest){
   if(canRaiseAffinity(s,guest)){
     s.affinityNotices.push({guestId:guest.id,hearts:s.affinity[guest.id]+1,afterVisit:s.seen[guest.name]});
@@ -6522,7 +6561,7 @@ function updateGuestGrowth(s,guest){
       markUnread(s,'bonds',guest.id);
     }
     const known=s.guestJournals[guest.id].known;
-    if(guest.adventureRank!=='F'&&guest.skill?.name&&!known.includes('skill')&&(!guest.skill.when||guest.skill.when(s,guest))){
+    if(guestSkillGrade(guest)&&guest.skill?.name&&!known.includes('skill')&&(!guest.skill.when||guest.skill.when(s,guest))){
       known.push('skill');
     }
   }
@@ -8286,7 +8325,7 @@ const WORLD={"phases":{"dawn":{"bg":"img/sky/dawn/bg.webp?h=bd87ecd8","top":"#10
 // ===== ASSET HASH START =====
 // tools/prep-assets.py 가 만든 값. 손으로 고치지 말고 도구를 다시 돌린다.
 const ASSET_HASH={"img/items/bat-wing.webp":"ee4920fd","img/items/bone.webp":"229e396b","img/items/borders/border-hero.webp":"3420e809","img/items/borders/border-high.webp":"4a7086e0","img/items/borders/border-legend.webp":"a8837052","img/items/borders/border-legendary.webp":"ea04d188","img/items/borders/border-rare.webp":"b83136f1","img/items/borders/border-uncommon.webp":"2fc9b550","img/items/borders/border-unique.webp":"4ed4fb85","img/items/broken-arrow.webp":"c4513f2e","img/items/gravel.webp":"be6cafaa","img/items/leaf.webp":"2dc55012","img/items/leather.webp":"83e3d5c2","img/items/pebble.webp":"bb421cfb","img/items/rope.webp":"d5efab0c","img/items/slime-jelly.webp":"b143caac","img/items/spider-silk.webp":"05276df5","img/items/twig.webp":"90b243ce","img/items/wild-mushroom.webp":"adb7aefd","img/items/wolf-tooth.webp":"ab453918","img/items/worn-glove.webp":"1db7593b","img/guestbook/catalog/anonymous-guest.webp":"5697e2fe","img/guestbook/catalog/bag.webp":"5ce37547","img/guestbook/catalog/chest.webp":"82af622d","img/guestbook/catalog/mushroom-soup.webp":"9d455d96","img/guestbook/catalog/oakleaf-potion.webp":"5baa3213","img/guestbook/catalog/wooden-cookbook.webp":"bd7a9b3b","img/tutorial/bag-items.webp":"c3bcd972","img/tutorial/bathing.webp":"cdc91759","img/tutorial/guest-cards.webp":"0db8839f","img/tutorial/item-sale.webp":"d454b4b7","img/tutorial/merchant-level.webp":"1d96952d","img/tutorial/merchant-loot.webp":"37206ff0","img/tutorial/merchant-shelf.webp":"fdba49d0","img/tutorial/merchant-visit.webp":"119f0df1","img/tutorial/return-gift.webp":"7e9337f1","img/tutorial/spring-hours.webp":"d473d2b6","img/tutorial/walking.webp":"78d61a86","img/restaurant/order-tickets/bone-soup.webp":"a6143b28","img/restaurant/order-tickets/chill.webp":"48a30df4","img/restaurant/order-tickets/coin.webp":"ba502254","img/restaurant/order-tickets/cookbook.webp":"cf108762","img/restaurant/order-tickets/crate.webp":"3e7a6121","img/restaurant/order-tickets/flip.webp":"afcb85ec","img/restaurant/order-tickets/frame.webp":"18f30c34","img/restaurant/order-tickets/fried-bat-wings.webp":"e3facc88","img/restaurant/order-tickets/header.webp":"9d32e7ee","img/restaurant/order-tickets/lock.webp":"1ac7faff","img/restaurant/order-tickets/mushroom-pudding.webp":"8dca65e5","img/restaurant/order-tickets/panel-wood.webp":"67f85474","img/restaurant/order-tickets/restaurant-lv1.webp":"def92d42","img/restaurant/order-tickets/restaurant-lv2-preview.webp":"98a3a91c","img/restaurant/order-tickets/shelf-frame.webp":"815c8ce7","img/restaurant/order-tickets/shelf-plate.webp":"b5f3e466","img/restaurant/order-tickets/shelf-wood.webp":"819897cb","img/restaurant/order-tickets/slime-pudding.webp":"bc7a50eb","img/restaurant/order-tickets/stir.webp":"98c30fe7","img/restaurant/order-tickets/upgrade.webp":"297a80b2","audio/inn-theme-2.mp3":"de4b79db","audio/inn-theme-3.mp3":"cd58d405","audio/inn-theme-4.mp3":"67d60e5f","audio/inn-theme-5.mp3":"94db9525","audio/inn-theme.mp3":"4001084b"};
-const BUILD='3d6de6822634';
+const BUILD='6495243ec87e';
 // ===== ASSET HASH END =====
 // Every picture and font address carries a fingerprint of the file, so a changed file is fetched
 // at once and an unchanged one stays cached. Addresses written in this file are stamped by the tool;
@@ -10451,12 +10490,25 @@ function relicArt(guest,stars){
 function relicStars(stars){
   return '<span class="book-relic-stars" role="img" aria-label="유물 '+stars+'성">'+'★'.repeat(stars)+'☆'.repeat(3-stars)+'</span>';
 }
+function skillIcon(icon,grade){
+  const frame=gridGradeFrame(grade)||'<span class="grade-frame skill-common-frame" role="img" aria-label="일반 등급"></span>';
+  return '<span class="skill-icon">'+(icon?bookIcon(icon):'?')+frame+'</span>';
+}
+function bookSkill(guest){
+  const grade=guestSkillGrade(guest);
+  if(!grade)return '';
+  const skill=state.guestJournals[guest.id].known.includes('skill')?guest.skill:null;
+  const description=skill?.description().map(part=>Number.isFinite(part)
+    ?'<strong class="book-skill-value">('+part+')</strong>':esc(part)).join('');
+  return '<div class="book-skill"><dt>고유 스킬</dt><dd><span class="book-skill-title">'
+    +skillIcon(skill?.icon,grade)+esc(skill?.name||'')+'</span>'+(description?'<p>'+description+'</p>':'')+'</dd></div>';
+}
 function bookInfo(guest){
   const stars=state.guestWorld.relics[guest.id];
   const row=(label,value)=>'<div><dt>'+label+'</dt><dd>'+value+'</dd></div>';
   const relic=stars?'<span class="book-owned-relic">'+relicArt(guest,stars)+relicStars(stars)+' '+esc(relicName(guest))+'</span>'
     +(guest.relic?.description?'<small>'+esc(guest.relic.description)+'</small>':''):'?';
-  return '<dl class="book-facts">'+row('모험가 등급',esc(guest.adventureRank||'?'))+row('고유 유물',relic)+'</dl>';
+  return '<dl class="book-facts">'+row('모험가 등급',esc(guest.adventureRank||'?'))+row('고유 유물',relic)+bookSkill(guest)+'</dl>';
 }
 function bookDetailPages(g){
   const stars=state.evolution[g.id],hearts=state.affinity[g.id];
