@@ -15,6 +15,9 @@ from playwright.sync_api import expect, sync_playwright
 from ui_fixtures import advance_until_visible, clear_fixture_database, open_fixture_storage
 
 
+GUEST_COUNT = 18
+
+
 class QuietServer(SimpleHTTPRequestHandler):
     def log_message(self, *args):
         pass
@@ -570,7 +573,7 @@ def check_guest_card_order(browser, url):
     page = ctx.new_page()
     page.goto(url + "dev/version.json")
     slots = ["dodoring", "bami", None, "haeba", None, "dor", None, "danhong",
-             None, "bosong", None, None, "solpangu", None, None, "chamusae", None]
+             None, "bosong", None, None, "solpangu", None, None, None, "chamusae", None]
     page.evaluate("""ids => {
         localStorage.setItem('moonlight-inn-v1:dev:confirmed-release','999.0/999.0');
         localStorage.setItem('dev:moonlight-inn-v1',JSON.stringify({
@@ -643,7 +646,7 @@ def check_guest_card_order(browser, url):
         page.locator(f'.book-flip[data-step="{step}"]').tap()
         expect(page.locator(".book-folio b")).to_have_text(number)
     page.get_by_role("button", name="애니모을 책갈피").tap()
-    expect(page.locator(".book-folio b")).to_have_text("016")
+    expect(page.locator(".book-folio b")).to_have_text("017")
     expect(page.locator(".book-name h2")).to_have_text("차무새")
     page.locator('.book-sections [data-id="bonds"]').tap()
     expect(page.locator(".book-facts dt")).to_have_text(["모험가 등급", "고유 유물", "고유 스킬"])
@@ -662,7 +665,7 @@ def check_guest_skill(browser, url, captures=None):
     page = ctx.new_page()
     page.goto(url + "dev/version.json")
     page.evaluate("""() => {
-        const ids=['dodoring','bami','haeba','puru','dor','solpangu','soongi','chamusae','mogu','todok'];
+        const ids=['dodoring','bami','haeba','puru','dor','solpangu','soongi','chamusae','mogu','todok','miyo'];
         localStorage.setItem('moonlight-inn-v1:dev:confirmed-release','999.0/999.0');
         localStorage.setItem('dev:moonlight-inn-v1',JSON.stringify({
             v:1,season:1,innkeeper:'솔잎',inn:6,welcomeLevels:[2,3,5],boardBuilt:true,hotSpringLevel:2,
@@ -720,9 +723,15 @@ def check_guest_skill(browser, url, captures=None):
                 "작은 목검으로 있는 힘껏 내리쳐 (15)의 피해를 입힌다. 치명타가 발생할 수 있다.", "(15)")
     page.locator('.book-flip[data-step="-1"]').tap()
     expect(page.locator(".book-name h2")).to_have_text("굴이")
-    expect(page.locator(".book-folio b")).to_have_text("014")
+    expect(page.locator(".book-folio b")).to_have_text("015")
     expect(page.locator(".book-facts dd")).to_have_text(["F", "?"])
     expect(skill).to_have_count(0)
+    page.locator('.book-flip[data-step="-1"]').tap()
+    expect(page.locator(".book-name h2")).to_have_text("미연")
+    expect(page.locator(".book-folio b")).to_have_text("014")
+    expect(page.locator(".book-village")).to_contain_text("네이처 마을")
+    expect(page.locator(".book-facts dd")).to_have_text(["E", "?", "?"])
+    expect(skill.get_by_role("img", name="일반 등급")).to_be_visible()
     page.locator('.book-flip[data-step="-1"]').tap()
     expect(page.locator(".book-name h2")).to_have_text("솔팡우")
     check_skill("단단해지는 갑옷", "pine-armor",
@@ -896,14 +905,14 @@ def check(browser, url):
     for width, height in [(1000, 750), (390, 844), (568, 320)]:
         page.set_viewport_size({"width": width, "height": height})
         columns[width] = gallery.evaluate("el => getComputedStyle(el).gridTemplateColumns.split(' ').length")
-        page.wait_for_function("""grid=>{
+        page.wait_for_function("""([grid,unknown])=>{
             const children=[...grid.children], first=children[0].getBoundingClientRect();
             const cols=getComputedStyle(grid).gridTemplateColumns.split(' ').length;
             return children.length%cols===0 && children.every(el=>{
                 const box=el.getBoundingClientRect();
                 return Math.abs(box.width-first.width)<1 && Math.abs(box.height-first.height)<1;
-            }) && grid.querySelectorAll('.field-unknown').length===14;
-        }""", arg=gallery.element_handle())
+            }) && grid.querySelectorAll('.field-unknown').length===unknown;
+        }""", arg=[gallery.element_handle(), GUEST_COUNT - 2])
         assert cards.evaluate_all("""els => {
             const [first, second] = els.map(el => el.getBoundingClientRect());
             const scroller = document.querySelector('#view'), view = scroller.getBoundingClientRect();
@@ -1085,7 +1094,7 @@ def check(browser, url):
     page.get_by_role("button", name="손님", exact=True).tap()
     gallery = page.get_by_role("list", name="손님 명함")
     expect(gallery.get_by_role("listitem")).to_have_count(1)
-    expect(gallery.locator(".field-unknown")).to_have_count(15)
+    expect(gallery.locator(".field-unknown")).to_have_count(GUEST_COUNT - 1)
     expect(gallery.get_by_role("heading")).to_have_text("도도링")
     expect(gallery.get_by_role("button", name="바미 상세 도감 열기")).to_have_count(0)
     assert all(name not in gallery.inner_html() for name in ["바미", "bami", "해바", "haeba", "푸루", "puru", "도르", "나무나"])
@@ -1278,7 +1287,7 @@ def check_puru_debut(browser, url):
     gallery = page.get_by_role("list", name="손님 명함")
     expect(gallery.get_by_role("heading")).to_have_text(["도도링", "바미", "푸루"])
     expect(gallery.get_by_role("listitem")).to_have_count(3)
-    expect(gallery.locator(".field-unknown")).to_have_count(12)
+    expect(gallery.locator(".field-unknown")).to_have_count(GUEST_COUNT - 3)
     ctx.close()
 
 
@@ -2648,9 +2657,30 @@ def check_adventure_frame(browser, url):
             }""")
             expect(page.locator("[data-cd-goal]")).to_have_text("짝 1 / 3")
             assert widths == [1] * len(names), widths
+            # Leave one life, then open help during the final mismatch's 750 ms reveal.
+            a, b = [names.index(name) for name in dict.fromkeys(names) if name != names[0]][:2]
+            lives = page.locator("[data-cd-lives]")
+            for left in (2, 1):
+                cards.nth(a).tap()
+                cards.nth(b).tap()
+                expect(lives).to_have_attribute("aria-label", f"기회 {left} / 3")
+            cards.evaluate_all("""(buttons, pair) => {
+                for (const index of pair) buttons[index].click();
+                document.querySelector('[data-act="adv-help"]').click();
+            }""", [a, b])
+            guide = page.locator(".adv-guide")
+            expect(guide).to_be_visible()
+            page.wait_for_timeout(1100)
+            expect(lives).to_have_attribute("aria-label", "기회 1 / 3")
+            for _ in range(3):
+                guide_next.tap()
+            expect(guide).to_have_count(0)
+            expect(lives).to_have_attribute("aria-label", "기회 0 / 3")
+            expect(page.locator(".adv-result-fail")).to_be_visible()
         assert colors()[:2] == ready[:2]
-        tap("adv-quit")
-        tap("adv-quit-yes")
+        if game != "cards":
+            tap("adv-quit")
+            tap("adv-quit-yes")
         tap("adv-leave")
         assert colors() == ready
         assert not errors, errors

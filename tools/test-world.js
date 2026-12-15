@@ -80,6 +80,10 @@ if (api.PUBLIC !== undefined) {
     assert.match(news.time, /^\d{2}:\d{2}$/);
     assert.ok(news.sections.length && news.sections.every(section => section.title));
   }
+  const patch = api.NEWS.find(news => news.v === '1.6.1');
+  if (patch) assert.deepStrictEqual(patch.sections, [
+    {title:'새로운 캐릭터'}, {title:'요리 상향'}, {title:'카드 버그 수정'}, {title:'밸런스 수정'}
+  ]);
   const release = api.NEWS.find(news => news.v === '1.3');
   // 1.3 기사는 뉴스가 다섯 개를 넘으면 빠지므로, 남아 있을 때만 확인한다.
   if (release) assert.deepStrictEqual(release.sections.map(section => section.title), [
@@ -102,7 +106,7 @@ if (api.PUBLIC !== undefined) {
     'img/minigames/dance/guide-1.webp', 'img/minigames/dance/guide-2.webp', 'img/minigames/dance/guide-3.webp']) {
     assert.ok(fs.existsSync(path.join(__dirname, '..', file)), file);
   }
-  assert.ok(['solpangu', 'eunaeng', 'mogu', 'todok'].every(id => api.GUESTS.some(guest => guest.id === id)));
+  assert.ok(['solpangu', 'eunaeng', 'mogu', 'todok', 'miyo'].every(id => api.GUESTS.some(guest => guest.id === id)));
   assert.ok(['fried-bat-wings', 'bone-soup'].every(id => api.RECIPE_CATALOG.some(dish => dish.id === id)));
   assert.deepStrictEqual([1, 2].map(level => api.merchantGoods(level).size), [7, 21]);
   // 현재 공개판과 다음 공개판 생성본에서 각각 실제로 포함한 의상과 등록 목록을 대조한다.
@@ -149,6 +153,11 @@ if (api.PUBLIC !== undefined) {
     'guests/soongi', 'hot-spring/soak-soongi.webp', 'restaurant/dining/soongi.webp', 'guests/danhong',
     'items/wolf-tooth.webp', 'restaurant/order-tickets/mushroom-pudding.webp']) {
     assert.ok(fs.existsSync(path.join(__dirname, '..', 'img', asset)), asset);
+  }
+  for (const id of ['miyo', 'miyo-2', 'miyo-3']) {
+    for (const asset of [`guests/${id}/portrait.webp`, `hot-spring/soak-${id}.webp`, `restaurant/dining/${id}.webp`]) {
+      assert.ok(fs.existsSync(path.join(__dirname, '..', 'img', asset)), asset);
+    }
   }
   const hour = 3600000;
   const imported = api.parseSave(JSON.stringify({ ...fresh, t: 1000, inn: 4, buildEnd: 3500,
