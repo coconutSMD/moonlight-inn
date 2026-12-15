@@ -2542,10 +2542,26 @@ def check_adventure_frame(browser, url):
         }""", {"cards": 0.8, "sweep": 0.2, "dance": 0.5}[game])
         expect(page.locator(".adv-guide")).to_have_attribute("data-guide", game)
         assert colors()[:2] == ready[:2]
-        for _ in range(2):
-            page.locator(".adv-guide-page.on .adv-start").tap()
-        tap("adv-guide-done")
+        guide_next = page.locator(".adv-guide-page.on .adv-start")
+        guide_next.tap()
+        if game == "sweep":
+            # Tap Next and Start in quick succession at the same spot over a ready scene.
+            expect(page.locator("[data-sw-left]")).to_be_empty()
+            box = guide_next.bounding_box()
+            for _ in range(2):
+                page.touchscreen.tap(box["x"] + box["width"] / 2, box["y"] + box["height"] / 2)
+        else:
+            guide_next.tap()
+            tap("adv-guide-done")
         expect(page.locator(".adv-field canvas").first).to_be_visible(timeout=15000)
+        if game == "sweep":
+            stage = page.locator(".sw-stage[data-objects]")
+            targets = [(x, y) for kind, x, y in json.loads(stage.get_attribute("data-objects")) if kind != "sprout"]
+            left = page.locator("[data-sw-left]")
+            expect(left).to_have_text(f"남은 것 {len(targets)}")
+            x, y = targets[0]
+            stage.locator("canvas").tap(position={"x": x, "y": y})
+            expect(left).to_have_text(f"남은 것 {len(targets) - 1}", timeout=1500)
         if game == "dance":
             keys = page.locator(".dance-keys button")
             boxes = [button.bounding_box() for button in keys.all()]
