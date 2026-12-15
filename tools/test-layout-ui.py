@@ -660,12 +660,17 @@ def check_item_book(browser, url):
     prev, next_page = page.locator('.book-flip').all()
     expect(prev).to_be_disabled()
     page.evaluate('document.fonts.ready')
-    for w, h in [(1280, 800), (1000, 750), (960, 600)]:
+    for w, h in [(1280, 800), (1000, 750), (844, 390), (960, 600)]:
         page.set_viewport_size(dict(width=w, height=h))
         page.wait_for_function("""() => {
           const c=document.querySelector('.book-content'), view=document.querySelector('#view').getBoundingClientRect();
           const r=document.querySelector('.item-records').getBoundingClientRect();
-          return r.bottom<=view.bottom+1 && r.top>=view.top-1 && r.width<=view.width+1 &&
+          const intro=document.querySelector('.item-records .book-right .book-intro');
+          const text=intro.getBoundingClientRect(), paper=intro.parentElement.getBoundingClientRect();
+          return getComputedStyle(intro).textAlign==='center' &&
+            Math.abs(text.left+text.right-paper.left-paper.right)<2 &&
+            Math.abs(text.top+text.bottom-paper.top-paper.bottom)<2 &&
+            r.bottom<=view.bottom+1 && r.top>=view.top-1 && r.width<=view.width+1 &&
             c.scrollHeight<=c.clientHeight+1 && c.scrollWidth<=c.clientWidth+1;
         }""")
     position = spread.bounding_box()
