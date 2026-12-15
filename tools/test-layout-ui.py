@@ -2494,7 +2494,7 @@ def check_adventure_frame(browser, url):
             keys.nth(2).tap()
             keys.nth(1).tap()
             expect(page.locator(".adv-round")).to_have_text("Round 2")
-            expect(page.locator(".dance-time span")).to_have_text("14초")
+            expect(page.locator(".dance-time span")).to_have_text("13초")
         if game == "cards":
             first = page.locator(".cd-control").first
             expect(first).to_have_attribute("aria-disabled", "false", timeout=15000)

@@ -3711,7 +3711,7 @@ const EDITION='dev';
 const PUBLIC=EDITION==='public';
 // 공개판은 개업이 1.0이고 올릴 때마다 1.1, 1.2…로 오른다. 개발판은 공개판을 올릴 때마다 1.0으로 돌아가
 // 그 공개판과 같은 게임에서 다시 시작하고, 다음 공개판에는 개발판 1.0부터 마지막 버전까지의 내용이 들어간다.
-const PUBLIC_VERSION='1.5',DEV_VERSION='2.4';
+const PUBLIC_VERSION='1.5',DEV_VERSION='3.0';
 // 개업 이후의 저장만 공개판에서 이어 한다. 올리면 공개판 진행 기록이 한 번 모두 새로 시작된다.
 const SAVE_SEASON=1;
 const RES=['gold','food','wood','herb','ore'];
@@ -4320,6 +4320,11 @@ function chamusaeBook(s){
 // 업데이트 뉴스는 최신 기사가 맨 위.
 /* DEV_ONLY_START */
 const DEV_NEWS=[
+  {v:'3.0',id:'dev-p1.5-v3.0',date:'2026.12.15',time:'12:46',sections:[
+    {title:'손님들의 의뢰서 126장',notes:['여관 4레벨부터 도감에 등록한 손님이 게시판에 의뢰를 남겨요. 매일 자정에 손님마다 한 장씩, 최대 여섯 장이 붙어요.','이번에 의뢰서가 바뀌어도 오늘 이미 완료한 건수는 유지돼요.']},
+    {title:'코스튬 뽑기와 옷장',notes:['뽑기 연출이 끝나면 처음 얻은 옷의 그림과 이름을 한 번에 보여 드려요. 중복은 마법의 조각으로 바뀌고, 전부 중복이면 조각만 보여요.','옷장 책갈피 10개에서 14개 부위의 코스튬을 골라 입을 수 있어요.']},
+    {title:'댄스 연습은 세 라운드로',notes:['다섯 라운드를 세 라운드로 줄이고 모험 난이도에 맞춰 동작 수와 제한 시간을 조정했어요.']},
+    {title:'첫 방문과 모험 보상',notes:['첫 만남 이야기가 없는 손님은 도착하자마자 새 손님 알림이 떠요.','E등급 손님의 성장에 필요한 경험치를 조정했어요. 강담은 F등급 희귀 재료 5개를 750골드에 팔아요. 해금 조건을 채운 보상만 받을 수 있어요.']}]},
   {v:'2.4',id:'dev-p1.5-v2.4',date:'2026.12.15',time:'10:50',sections:[
     {title:'아이템과 요리 도감',notes:['도감에서 재료나 요리 그림을 누르면 책이 펼쳐져요. 왼쪽에는 그림과 이름, 등급이 보이고 오른쪽에는 설명이 나와요.','한 번 발견한 재료는 다 쓴 뒤에도 다시 볼 수 있어요. 요리 도감에는 레시피를 배운 요리만 나와요.']},
     {title:'책갈피와 장 넘기기',notes:['책갈피를 누르면 등급별로 모아 볼 수 있어요. 이전 장과 다음 장 버튼을 누르거나 책을 옆으로 밀어 보세요.']}]},
@@ -8275,7 +8280,7 @@ const WORLD={"phases":{"dawn":{"bg":"img/sky/dawn/bg.webp?h=bd87ecd8","top":"#10
 // ===== ASSET HASH START =====
 // tools/prep-assets.py 가 만든 값. 손으로 고치지 말고 도구를 다시 돌린다.
 const ASSET_HASH={"img/items/bat-wing.webp":"ee4920fd","img/items/bone.webp":"229e396b","img/items/borders/border-hero.webp":"3420e809","img/items/borders/border-high.webp":"4a7086e0","img/items/borders/border-legend.webp":"a8837052","img/items/borders/border-legendary.webp":"ea04d188","img/items/borders/border-rare.webp":"b83136f1","img/items/borders/border-uncommon.webp":"2fc9b550","img/items/borders/border-unique.webp":"4ed4fb85","img/items/broken-arrow.webp":"c4513f2e","img/items/gravel.webp":"be6cafaa","img/items/leaf.webp":"2dc55012","img/items/leather.webp":"83e3d5c2","img/items/pebble.webp":"bb421cfb","img/items/rope.webp":"d5efab0c","img/items/slime-jelly.webp":"b143caac","img/items/spider-silk.webp":"05276df5","img/items/twig.webp":"90b243ce","img/items/wild-mushroom.webp":"adb7aefd","img/items/wolf-tooth.webp":"ab453918","img/items/worn-glove.webp":"1db7593b","img/guestbook/catalog/anonymous-guest.webp":"5697e2fe","img/guestbook/catalog/bag.webp":"5ce37547","img/guestbook/catalog/chest.webp":"82af622d","img/guestbook/catalog/mushroom-soup.webp":"9d455d96","img/guestbook/catalog/oakleaf-potion.webp":"5baa3213","img/guestbook/catalog/wooden-cookbook.webp":"bd7a9b3b","img/tutorial/bag-items.webp":"c3bcd972","img/tutorial/bathing.webp":"cdc91759","img/tutorial/guest-cards.webp":"0db8839f","img/tutorial/item-sale.webp":"d454b4b7","img/tutorial/merchant-level.webp":"1d96952d","img/tutorial/merchant-loot.webp":"37206ff0","img/tutorial/merchant-shelf.webp":"fdba49d0","img/tutorial/merchant-visit.webp":"119f0df1","img/tutorial/return-gift.webp":"7e9337f1","img/tutorial/spring-hours.webp":"d473d2b6","img/tutorial/walking.webp":"78d61a86","img/restaurant/order-tickets/bone-soup.webp":"a6143b28","img/restaurant/order-tickets/chill.webp":"48a30df4","img/restaurant/order-tickets/coin.webp":"ba502254","img/restaurant/order-tickets/cookbook.webp":"cf108762","img/restaurant/order-tickets/crate.webp":"3e7a6121","img/restaurant/order-tickets/flip.webp":"afcb85ec","img/restaurant/order-tickets/frame.webp":"18f30c34","img/restaurant/order-tickets/fried-bat-wings.webp":"e3facc88","img/restaurant/order-tickets/header.webp":"9d32e7ee","img/restaurant/order-tickets/lock.webp":"1ac7faff","img/restaurant/order-tickets/mushroom-pudding.webp":"8dca65e5","img/restaurant/order-tickets/panel-wood.webp":"67f85474","img/restaurant/order-tickets/restaurant-lv1.webp":"def92d42","img/restaurant/order-tickets/restaurant-lv2-preview.webp":"98a3a91c","img/restaurant/order-tickets/shelf-frame.webp":"815c8ce7","img/restaurant/order-tickets/shelf-plate.webp":"b5f3e466","img/restaurant/order-tickets/shelf-wood.webp":"819897cb","img/restaurant/order-tickets/slime-pudding.webp":"bc7a50eb","img/restaurant/order-tickets/stir.webp":"98c30fe7","img/restaurant/order-tickets/upgrade.webp":"297a80b2","audio/inn-theme-2.mp3":"de4b79db","audio/inn-theme-3.mp3":"cd58d405","audio/inn-theme-4.mp3":"67d60e5f","audio/inn-theme-5.mp3":"94db9525","audio/inn-theme.mp3":"4001084b"};
-const BUILD='5d5b89c0bd4f';
+const BUILD='42ffa4035acb';
 // ===== ASSET HASH END =====
 // Every picture and font address carries a fingerprint of the file, so a changed file is fetched
 // at once and an unchanged one stays cached. Addresses written in this file are stamped by the tool;
