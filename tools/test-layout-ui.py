@@ -622,6 +622,77 @@ def check_guest_card_order(browser, url):
     ctx.close()
 
 
+def check_item_book(browser, url):
+    """Only discovered materials turn up in the book, including spent and already read entries."""
+    ctx = browser.new_context(viewport={"width": 1000, "height": 750}, locale="ko-KR",
+                              has_touch=True, is_mobile=True, reduced_motion="reduce", service_workers="block")
+    ctx.route("https://**/*", lambda route: route.abort())
+    page = ctx.new_page()
+    page.goto(url + "dev/version.json")
+    page.evaluate("""() => {
+        const ids=['dodoring','bami','haeba','puru','dor','namuna','jinuk'];
+        localStorage.setItem('moonlight-inn-v1:dev:confirmed-release','999.0/999.0');
+        localStorage.setItem('dev:moonlight-inn-v1', JSON.stringify({
+            v:1,season:1,innkeeper:'솔잎',inn:3,welcomeLevels:[2,3],boardBuilt:true,
+            heroes:{},parties:[],guests:[],gold:1000,openingCue:'',dodoringLetter:'read',
+            nextGuest:1e12,lastSeen:Date.now(),discovered:ids,
+            guestWorld:{introduced:ids,guestbookGuide:'read',itemGuide:'read',merchantGuide:'read',
+                recipes:['slime-pudding','bone-soup'],items:{twig:9,'twig:희귀':2},
+                discoveredItems:['twig:희귀','slime-jelly','twig'],readCatalog:{items:['twig']}}
+        }));
+    }""")
+    page.goto(url + "dev/")
+    expect(page.locator('#loading')).to_be_hidden(timeout=30000)
+    page.locator('[data-tab=guide]').tap()
+    page.locator('[data-act=guide-open][data-id=items]').tap()
+    tiles = page.locator('.catalog-slot [data-group=items]')
+    expect(tiles).to_have_count(3)
+    expect(page.locator('[data-group=items][data-unread]')).to_have_count(2)
+    tiles.first.tap()
+    spread = page.locator('.item-records .book-spread')
+    expect(spread).to_have_accessible_name('나뭇가지 상세 도감')
+    expect(spread.locator('.item-stock b')).to_have_text('9개')
+    expect(spread).to_contain_text('뼈다귀 스프')
+    expect(spread).to_contain_text('강담 Lv. 1')
+    prev, next_page = page.locator('.book-flip').all()
+    expect(prev).to_be_disabled()
+    page.evaluate('document.fonts.ready')
+    for w, h in [(1280, 800), (1000, 750), (960, 600)]:
+        page.set_viewport_size(dict(width=w, height=h))
+        page.wait_for_function("""() => {
+          const c=document.querySelector('.book-content'), view=document.querySelector('#view').getBoundingClientRect();
+          const r=document.querySelector('.item-records').getBoundingClientRect();
+          return r.bottom<=view.bottom+1 && r.top>=view.top-1 && r.width<=view.width+1 &&
+            c.scrollHeight<=c.clientHeight+1 && c.scrollWidth<=c.clientWidth+1;
+        }""")
+    position = spread.bounding_box()
+    next_page.tap()
+    expect(spread.locator('.book-name h2')).to_have_text('슬라임 젤리')
+    expect(spread.locator('.item-stock b')).to_have_text('0개')
+    expect(spread).not_to_contain_text('직접 모험')
+    expect(spread).to_contain_text('슬라임 푸딩')
+    page.get_by_role("button", name="희귀 책갈피").tap()
+    expect(page.locator(".book-count")).to_have_text("1 / 1")
+    expect(spread).to_have_accessible_name('희귀 나뭇가지 상세 도감')
+    expect(spread.locator('.item-stock b')).to_have_text('2개')
+    expect(spread).to_contain_text('강담 Lv. 2')
+    expect(spread).not_to_contain_text('출석 체크')
+    expect(spread).not_to_contain_text('뼈다귀 스프')
+    assert spread.bounding_box() == position
+    expect(prev).to_be_disabled()
+    expect(next_page).to_be_disabled()
+    page.get_by_role("button", name="아이템 목록으로 돌아가기").tap()
+    expect(tiles.last).to_be_in_viewport()
+    expect(page.locator('[data-group=items][data-unread]')).to_have_count(0)
+    tiles.last.tap()
+    expect(spread.locator('.item-grade')).to_have_text('[희귀]')
+    expect(page.locator(".book-count")).to_have_text("3 / 3")
+    page.get_by_role("button", name="일반 책갈피").tap()
+    expect(page.locator(".book-count")).to_have_text("1 / 2")
+    expect(spread.locator('.item-stock b')).to_have_text('9개')
+    ctx.close()
+
+
 def check(browser, url):
     ctx = browser.new_context(viewport={"width": 568, "height": 320}, locale="ko-KR",
                               has_touch=True, is_mobile=True, reduced_motion="reduce")
@@ -1393,6 +1464,9 @@ def check_inn_windows(page, url, level):
 def check_lesson_layout(page):
     for width, height in [(1000,750),(1280,800),(844,390),(390,844),(320,568),(568,320)]:
         page.set_viewport_size({"width":width,"height":height})
+        if height > width:
+            expect(page.locator("#device-gate.rotate")).to_be_visible()
+            continue
         page.wait_for_function("""() => {
             const sheet = document.querySelector('.lesson-guide .sheet');
             const rect = sheet.getBoundingClientRect();
@@ -1418,11 +1492,12 @@ def check_first_item(browser, url):
     page.clock.install(time=now)
     page.clock.pause_at(now + timedelta(seconds=1))
     open_fixture_storage(page, url + "dev/")
-    key = ("dev:" if "/moonlight-inn/" in url else "") + "moonlight-inn-v1"
+    key = "dev:moonlight-inn-v1"
     page.evaluate("""key => localStorage.setItem(key, JSON.stringify({
         v:1, innkeeper:'솔잎', inn:2,welcomeLevels:[2], gold:165, heroes:{}, parties:[], lastSeen:Date.now(), openingCue:'',
         nextGuest:3500, dodoringLetter:'read', seen:{도도링:31,바미:1,푸루:1}, affinity:{dodoring:2}, affinityNotices:[],
-        discovered:['dodoring','bami','puru'], guestWorld:{guestbookGuide:'read',introduced:['dodoring','bami','puru']},
+        discovered:['dodoring','bami','puru'], guestWorld:{guestbookGuide:'read',introduced:['dodoring','bami','puru'],
+            notesWithoutTrips:true,unread:{notes:['dodoring']}},
         guestJournals:{dodoring:{known:['affinity:2'],items:{twig:1},trip:{id:'clean-forest-path',placeId:'clean-forest-path',
             name:'숲길 청소',rarity:'일반',durationMs:900000,leftMs:0,xp:150,items:{twig:1},
             itemNames:{twig:'나뭇가지'},itemGrades:{twig:'일반'}}}}
@@ -1438,13 +1513,21 @@ def check_first_item(browser, url):
     expect(news).to_be_visible()
     expect(spotlight).to_be_hidden()
     news.get_by_role("button", name="닫기").tap()
+    gift = page.get_by_role("dialog", name="선물을 받았어요!")
+    expect(gift).to_contain_text("나뭇가지 1개")
+    gift.get_by_role("button", name="확인").tap()
     expect(spotlight).to_have_attribute("data-step", "bag")
     expect(bag).to_be_focused()
     page.reload()
     expect(spotlight).to_be_visible()
+    expect(bag).to_be_focused()
     for width, height in [(1280,800),(844,390),(390,844),(320,568),(1000,750)]:
         page.set_viewport_size({"width":width,"height":height})
         page.clock.run_for(48)
+        if height > width:
+            expect(page.locator("#device-gate.rotate")).to_be_visible()
+            continue
+        expect(page.locator("#device-gate")).to_be_hidden()
         page.wait_for_function("""() => {
             const bag=document.querySelector('#tabs [data-tab="bag"]');
             const a=bag.getBoundingClientRect(), b=document.querySelector('.upgrade-spot').getBoundingClientRect();
@@ -1455,7 +1538,8 @@ def check_first_item(browser, url):
         box = page.locator('#tabs [data-tab="guide"]').bounding_box()
         page.touchscreen.tap(box["x"] + box["width"]/2, box["y"] + box["height"]/2)
         page.keyboard.press("Escape")
-        expect(bag).to_be_focused()
+        expect(spotlight).to_have_attribute("data-step", "bag")
+        expect(bag).to_be_enabled()
         expect(page.locator('#tabs [data-tab="inn"]')).to_have_attribute("aria-current", "page")
 
     bag.tap()
@@ -1502,7 +1586,10 @@ def check_first_item(browser, url):
     items.tap()
     expect(page.locator(".catalog-slot img")).to_have_count(1)
     expect(page.get_by_role("img", name="나뭇가지")).to_have_attribute("src", asset_url("img/items/twig.webp"))
-    page.get_by_role("button", name="나뭇가지 확인").tap()
+    page.get_by_role("button", name="나뭇가지 상세 도감 열기").tap()
+    expect(page.locator(".item-records .book-name h2")).to_have_text("나뭇가지")
+    expect(page.get_by_role("button", name="희귀 책갈피")).to_be_disabled()
+    page.get_by_role("button", name="아이템 목록으로 돌아가기").tap()
     page.get_by_role("button", name="도감 선택으로 돌아가기").tap()
     expect(items).not_to_have_attribute("data-unread", "")
     guests = page.get_by_role("button", name="손님", exact=True)
@@ -2567,6 +2654,7 @@ if __name__ == "__main__":
         check_village_requests(browser, url)
         check_world_map(browser, url)
         check_guest_card_order(browser, url)
+        check_item_book(browser, url)
         check_innkeeper_sign(browser, url)
         check(browser, url)
         check_first_item(browser, url)
