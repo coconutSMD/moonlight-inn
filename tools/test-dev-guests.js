@@ -5166,7 +5166,7 @@ const pg = new Function('Math', logic + `
 {
   // 댄스 연습은 네 등급 모두에 있다. 각 라운드마다 동작이 늘고 시간이 줄어든다.
   const dance = pg.MINIGAMES.find(m => m.id === 'dance');
-  assert.equal(dance.rounds, 5);
+  assert.equal(dance.rounds, 3);
   assert.equal(dance.lives, 3);
   // 완성된 자세와 중간 그림 모두 같은 팔 길이를 쓴다. 만세도 다음 박자 전에 두 발이 돌아온다.
   const distance = (a, b) => Math.hypot(a[0]-b[0], a[1]-b[1]);
@@ -5187,18 +5187,16 @@ const pg = new Function('Math', logic + `
     assert.equal(frames.some(f => Math.max(...ankleY(f)) < 115), p === 4);
     assert.ok(Math.abs(Math.max(...ankleY(frames.at(-1)))-115.5) < 1e-6);
   }
-  const levels = dance.levels.일반;
-  assert.equal(levels[0].inputMs, 15000);
+
+  const danceSeconds = {일반:[15,13,11], 희귀:[13,11,9], 레어:[11,9,7], 고급:[9,7,6]};
   for (const [i, grade] of pg.PLAYER_ADVENTURE_GRADES.entries()) {
     const rounds = dance.levels[grade];
-    assert.equal(rounds.length, 5);
+    assert.equal(rounds.length, dance.rounds);
+    assert.deepEqual(rounds.map(r => r.count), [2+i, 3+i, 4+i]);
+    assert.deepEqual(rounds.map(r => r.inputMs / 1000), danceSeconds[grade]);
     for (const [j, r] of rounds.entries()) {
-      assert.ok(r.inputMs > 0 && r.beatMs > 0 && r.count >= 2);
-      if (j) assert.ok(r.count > rounds[j-1].count && r.inputMs < rounds[j-1].inputMs && r.beatMs < rounds[j-1].beatMs);
-      if (i) {
-        const easier = dance.levels[pg.PLAYER_ADVENTURE_GRADES[i-1]][j];
-        assert.ok(r.count >= easier.count && r.inputMs < easier.inputMs && r.beatMs < easier.beatMs);
-      }
+      if (j) assert.equal(r.beatMs, rounds[j-1].beatMs - 100);
+      if (i) assert.ok(r.beatMs < dance.levels[pg.PLAYER_ADVENTURE_GRADES[i-1]][j].beatMs);
     }
   }
   function watch(d) {
@@ -5218,34 +5216,39 @@ const pg = new Function('Math', logic + `
     assert.equal(d.elapsed, 0);
     assert.equal(d.step, 0);
   }
-  const d = pg.dancePractice(levels, dance.lives - 1, () => 0);
-  for (const [round, level] of levels.entries()) {
-    if (round) d.advance(750);
-    assert.equal(d.round, round);
-    assert.equal(d.sequence.length, level.count);
-    assert.equal(d.limit, level.inputMs);
-    assert.notEqual(d.sequence[0], d.sequence[1]);
-    assert.ok(d.sequence.every((p,i,a) => p>=1 && p<=4 && (i<2 || p!==a[i-1] || p!==a[i-2])));
-    watch(d);
-    if (round === 1 || round === 3) {
-      const original = [...d.sequence];
-      if (round === 1) d.press(d.sequence[0]%4+1);
-      else d.advance(d.limit);
-      assert.equal(d.phase, 'retry');
-      assert.equal(d.error, round === 1 ? 'order' : 'time');
-      assert.equal(d.retries, round === 1 ? 1 : 0);
-      assert.equal(d.press(d.sequence[0]), false);
-      d.advance(950);
+  for (const levels of Object.values(dance.levels)) {
+    const d = pg.dancePractice(levels, dance.lives - 1, () => 0);
+    for (const [round, level] of levels.entries()) {
+      if (round) d.advance(750);
+      assert.equal(d.round, round);
+      assert.equal(d.sequence.length, level.count);
+      assert.equal(d.limit, level.inputMs);
+      assert.notEqual(d.sequence[0], d.sequence[1]);
+      assert.ok(d.sequence.every((p,i,a) => p>=1 && p<=4 && (i<2 || p!==a[i-1] || p!==a[i-2])));
       watch(d);
-      assert.deepEqual(d.sequence, original);
+      if (round === 1 || round === 2) {
+        const original = [...d.sequence];
+        if (round === 1) d.press(d.sequence[0]%4+1);
+        else d.advance(d.limit);
+        assert.equal(d.phase, 'retry');
+        assert.equal(d.error, round === 1 ? 'order' : 'time');
+        assert.equal(d.retries, round === 1 ? 1 : 0);
+        assert.equal(d.press(d.sequence[0]), false);
+        d.advance(950);
+        watch(d);
+        assert.deepEqual(d.sequence, original);
+      }
+      d.advance(d.limit-1);
+      for (const pose of d.sequence) assert.equal(d.press(pose), true);
+      assert.equal(d.phase, round === 2 ? 'won' : 'clear');
+      assert.equal(d.press(1), false);
     }
-    d.advance(d.limit-1);
-    for (const pose of d.sequence) assert.equal(d.press(pose), true);
-    assert.equal(d.phase, round === 4 ? 'won' : 'clear');
-    assert.equal(d.press(1), false);
+    d.advance(10000);
+    assert.equal(d.phase, 'won');
+    assert.equal(d.round, 2);
   }
   for (const error of ['time', 'order']) {
-    const failed = pg.dancePractice(levels, 0, () => .99);
+    const failed = pg.dancePractice(dance.levels.일반, 0, () => .99);
     watch(failed);
     if (error === 'time') failed.advance(failed.limit);
     else failed.press(failed.sequence[0]%4+1);
