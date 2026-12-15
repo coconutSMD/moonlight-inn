@@ -624,6 +624,10 @@ def check_guest_card_order(browser, url):
     expect(page.locator(".book-right .book-tastes")).to_be_visible()
     expect(page.locator(".book-right .book-sections")).to_be_visible()
     page.evaluate("document.fonts.ready")
+    # A full travel log uses smaller type within the same spread as a short entry.
+    notes = page.locator(".book-panels")
+    assert notes.evaluate("el => el.scrollHeight <= el.clientHeight + 1 && el.scrollWidth <= el.clientWidth")
+    busy_size = page.locator(".book-intro").evaluate("el => parseFloat(getComputedStyle(el).fontSize)")
     original = page.locator(".book-binding").bounding_box()
     for section in ("notes", "bonds", "notes"):
         page.locator(f'.book-sections [data-id="{section}"]').tap()
@@ -645,6 +649,9 @@ def check_guest_card_order(browser, url):
     for step, number in [(-1, "002"), (1, "004"), (1, "006")]:
         page.locator(f'.book-flip[data-step="{step}"]').tap()
         expect(page.locator(".book-folio b")).to_have_text(number)
+        assert page.locator(".book-binding").bounding_box() == original
+        if number == "006":
+            assert page.locator(".book-intro").evaluate("el => parseFloat(getComputedStyle(el).fontSize)") > busy_size
     page.get_by_role("button", name="애니모을 책갈피").tap()
     expect(page.locator(".book-folio b")).to_have_text("017")
     expect(page.locator(".book-name h2")).to_have_text("차무새")
@@ -736,6 +743,21 @@ def check_guest_skill(browser, url, captures=None):
     expect(page.locator(".book-name h2")).to_have_text("솔팡우")
     check_skill("단단해지는 갑옷", "pine-armor",
                 "솔팡우가 마음을 굳게 먹고 갑옷을 고쳐 입는다. 다음에 받는 피해가 1회에 한해 (10%) 감소한다.", "(10%)")
+    # Simulate a future longer description. Keep the icon inside its frame and the last line reachable.
+    skill.locator("p").evaluate("p => p.textContent = p.textContent.repeat(12)")
+    page.set_viewport_size(dict(width=1000, height=750))
+    page.wait_for_function("""() => {
+        const icon = document.querySelector('.skill-icon'), body = document.querySelector('.book-panels');
+        return icon.offsetWidth < 60 && body.scrollHeight > body.clientHeight;
+    }""")
+    assert page.locator('.book-panels').evaluate("""body => {
+        body.scrollTop = body.scrollHeight;
+        return body.scrollWidth <= body.clientWidth + 1 &&
+            body.querySelector('.book-skill p').getBoundingClientRect().bottom <= body.getBoundingClientRect().bottom + 1;
+    }""")
+    page.locator('.book-sections [data-id="notes"]').tap()
+    page.locator('.book-sections [data-id="bonds"]').tap()
+    expect(skill.locator(".skill-icon")).to_have_css("width", "60px")
     ctx.close()
 
 
@@ -849,6 +871,18 @@ def check_item_book(browser, url):
     page.get_by_role('button', name='일반 책갈피').tap()
     expect(page.locator('.book-count')).to_have_text('1 / 2')
     expect(spread).to_have_accessible_name('슬라임 푸딩 상세 도감')
+    # A longer name and description can shrink independently on a smaller screen.
+    left_page.locator(".book-name h2").evaluate("h => h.textContent = h.textContent.repeat(3)")
+    right_page.locator(".book-intro").evaluate("p => p.textContent = p.textContent.repeat(10)")
+    page.set_viewport_size(dict(width=1000, height=750))
+    page.wait_for_function("""() => {
+        const name = document.querySelector('.book-name h2'), desc = document.querySelector('.book-intro');
+        return parseFloat(getComputedStyle(name).fontSize) < 24 && name.scrollWidth <= name.clientWidth + 1 &&
+            parseFloat(getComputedStyle(desc).fontSize) < 17 && desc.scrollWidth <= desc.clientWidth + 1;
+    }""")
+    next_page.tap()
+    expect(left_page.locator('.book-name h2')).to_have_text('뼈다귀 스프')
+    assert right_page.locator('.book-intro').evaluate("p => parseFloat(getComputedStyle(p).fontSize) > 17")
     ctx.close()
 
 
@@ -2701,7 +2735,7 @@ def check_merchant(browser, url):
         const ids=['dodoring','bami','haeba','puru','dor'];
         localStorage.setItem('moonlight-inn-v1:dev:confirmed-release','999.0/999.0');
         localStorage.setItem('dev:moonlight-inn-v1', JSON.stringify({
-            v:1, innkeeper:'솔잎', inn:4,welcomeLevels:[2,3], gold:1000, merchant:{purchases:8}, boardBuilt:true, heroes:{}, parties:[], openingCue:'',
+            v:1, innkeeper:'솔잎', inn:4,welcomeLevels:[2,3], gold:1000, merchant:{purchases:8}, boardBuilt:true, requestGuideSeen:true, heroes:{}, parties:[], openingCue:'',
             gangdamCue:'walk-in', discovered:ids, guestWorld:{guestbookGuide:'read',introduced:ids,bagUnlocked:true,itemGuide:'read'},
             dodoringLetter:'read', nextGuest:1e9, lastSeen:Date.now()
         }));
@@ -2833,10 +2867,20 @@ def check_merchant(browser, url):
     expect(timer).to_contain_text("3시간 59분")
     page.reload()
     expect(timer).to_contain_text("3시간 59분")
+    attendance = page.get_by_role("button", name="출석 체크")
+    expect(attendance).to_be_visible()
+    before = attendance.bounding_box()
+    timer_box = timer.bounding_box()
+    assert before["y"] >= timer_box["y"] + timer_box["height"]
     page.locator('#tabs [data-tab="guide"]').tap()
     expect(timer).to_be_hidden()
+    expect(attendance).to_be_hidden()
     page.locator('#tabs [data-tab="inn"]').tap()
     expect(timer).to_be_visible()
+    # The clock is paused. The icon must already be below the timer before the next tick.
+    assert attendance.bounding_box() == before
+    page.clock.run_for(1000)
+    assert attendance.bounding_box() == before
     advance_to(visit + 5 * 3600000 - 10000)
     expect(timer.locator("strong")).to_contain_text("초")
     expect(trader).to_be_hidden()
