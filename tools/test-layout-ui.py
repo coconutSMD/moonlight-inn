@@ -570,7 +570,7 @@ def check_guest_card_order(browser, url):
     page = ctx.new_page()
     page.goto(url + "dev/version.json")
     slots = ["dodoring", "bami", None, "haeba", None, "dor", None, "danhong",
-             None, "bosong", None, None, "solpangu", None, "chamusae", None]
+             None, "bosong", None, None, "solpangu", None, None, "chamusae", None]
     page.evaluate("""ids => {
         localStorage.setItem('moonlight-inn-v1:dev:confirmed-release','999.0/999.0');
         localStorage.setItem('dev:moonlight-inn-v1',JSON.stringify({
@@ -643,7 +643,7 @@ def check_guest_card_order(browser, url):
         page.locator(f'.book-flip[data-step="{step}"]').tap()
         expect(page.locator(".book-folio b")).to_have_text(number)
     page.get_by_role("button", name="애니모을 책갈피").tap()
-    expect(page.locator(".book-folio b")).to_have_text("015")
+    expect(page.locator(".book-folio b")).to_have_text("016")
     expect(page.locator(".book-name h2")).to_have_text("차무새")
     page.locator('.book-sections [data-id="bonds"]').tap()
     expect(page.locator(".book-facts dt")).to_have_text(["모험가 등급", "고유 유물", "고유 스킬"])
@@ -662,7 +662,7 @@ def check_guest_skill(browser, url, captures=None):
     page = ctx.new_page()
     page.goto(url + "dev/version.json")
     page.evaluate("""() => {
-        const ids=['dodoring','bami','haeba','puru','dor','solpangu','soongi','chamusae','mogu'];
+        const ids=['dodoring','bami','haeba','puru','dor','solpangu','soongi','chamusae','mogu','todok'];
         localStorage.setItem('moonlight-inn-v1:dev:confirmed-release','999.0/999.0');
         localStorage.setItem('dev:moonlight-inn-v1',JSON.stringify({
             v:1,season:1,innkeeper:'솔잎',inn:6,welcomeLevels:[2,3,5],boardBuilt:true,hotSpringLevel:2,
@@ -718,6 +718,11 @@ def check_guest_skill(browser, url, captures=None):
     expect(page.locator(".book-name h2")).to_have_text("숭이")
     check_skill("단검 휘두르기", "wooden-sword",
                 "작은 목검으로 있는 힘껏 내리쳐 (15)의 피해를 입힌다. 치명타가 발생할 수 있다.", "(15)")
+    page.locator('.book-flip[data-step="-1"]').tap()
+    expect(page.locator(".book-name h2")).to_have_text("굴이")
+    expect(page.locator(".book-folio b")).to_have_text("014")
+    expect(page.locator(".book-facts dd")).to_have_text(["F", "?"])
+    expect(skill).to_have_count(0)
     page.locator('.book-flip[data-step="-1"]').tap()
     expect(page.locator(".book-name h2")).to_have_text("솔팡우")
     check_skill("단단해지는 갑옷", "pine-armor",
