@@ -2422,7 +2422,7 @@ body:has(.costume-results:not([data-reveal="loading"])) .shop2-gacha{visibility:
 .dance-stage{position:relative;isolation:isolate;flex:1;min-height:0;overflow:hidden;background:#221730;container-type:size}
 .dance-stage canvas,.dance-keys canvas{image-rendering:pixelated;pointer-events:none}
 .dance-set{position:absolute;inset:0;width:100%;height:100%}
-.dance-side{position:absolute;inset:0 auto 0 25%;width:min(44%,91cqh);translate:-50% 0}
+.dance-side{position:absolute;inset:0 auto 0 25%;width:min(44%,91cqh);translate:-50% 0;--figure-size:min(83cqh,40cqw)}
 .dance-side.player{left:75%}
 .dance-side::before,.dance-side::after,.dance-lamp::before,.dance-lamp::after{content:"";position:absolute;left:50%;translate:-50% 0}
 .dance-stage::after{content:"";position:absolute;inset:0;z-index:1;background:rgba(7,5,22,.76);pointer-events:none}
@@ -2438,8 +2438,11 @@ body:has(.costume-results:not([data-reveal="loading"])) .shop2-gacha{visibility:
 .dance-lamp::after{bottom:-4.5cqh;width:16cqh;height:1.8cqh;background:#8f6244}
 .lit .dance-lamp::after{background:#ffffcd;box-shadow:0 .6cqh 2.8cqh 1.4cqh #ffc243}
 .dance-shadow{position:absolute;z-index:1;bottom:7%;left:50%;translate:-50% 0;width:46%;height:7%;background:#29152488;border-radius:50%}
-.dance-figure{position:absolute;z-index:2;left:50%;bottom:5%;height:min(83%,40cqw);width:auto;translate:-50% 0;filter:brightness(.77)}
-.lit .dance-figure{filter:brightness(1.08) drop-shadow(0 0 4px #ffcf76)}
+.dance-figure,.dance-charm{position:absolute;z-index:2;filter:brightness(.77)}
+.dance-figure{left:50%;bottom:5%;height:var(--figure-size);width:auto;translate:-50% 0}
+.dance-charm{left:calc(50% - var(--figure-size)*.48);bottom:calc(5% + var(--figure-size)*.4);translate:-50% 50%;
+  width:calc(var(--figure-size)*.22);height:calc(var(--figure-size)*.22);object-fit:contain;image-rendering:pixelated;pointer-events:none}
+.lit .dance-figure,.lit .dance-charm{filter:brightness(1.08) drop-shadow(0 0 4px #ffcf76)}
 .dance-keys{display:grid;grid-template-columns:repeat(4,1fr);gap:1.4cqw;padding:clamp(5px,2cqh,12px) 2.5cqw;flex:none;height:clamp(56px,25cqh,138px);
   border-top:3px solid #a96536;background:linear-gradient(#4a2524,#311b21);box-shadow:inset 0 3px #301916}
 .adv .dance-keys button{position:relative;min-width:0;min-height:44px;padding:0;border:2px solid #24111a;border-radius:7px;
@@ -8064,7 +8067,7 @@ const WORLD={"phases":{"dawn":{"bg":"img/sky/dawn/bg.webp?h=bd87ecd8","top":"#10
 // ===== ASSET HASH START =====
 // tools/prep-assets.py 가 만든 값. 손으로 고치지 말고 도구를 다시 돌린다.
 const ASSET_HASH={"img/items/bat-wing.webp":"ee4920fd","img/items/bone.webp":"229e396b","img/items/borders/border-hero.webp":"3420e809","img/items/borders/border-high.webp":"4a7086e0","img/items/borders/border-legend.webp":"a8837052","img/items/borders/border-legendary.webp":"ea04d188","img/items/borders/border-rare.webp":"b83136f1","img/items/borders/border-uncommon.webp":"2fc9b550","img/items/borders/border-unique.webp":"4ed4fb85","img/items/broken-arrow.webp":"c4513f2e","img/items/gravel.webp":"be6cafaa","img/items/leaf.webp":"2dc55012","img/items/leather.webp":"83e3d5c2","img/items/pebble.webp":"bb421cfb","img/items/rope.webp":"d5efab0c","img/items/slime-jelly.webp":"b143caac","img/items/spider-silk.webp":"05276df5","img/items/twig.webp":"90b243ce","img/items/wild-mushroom.webp":"adb7aefd","img/items/wolf-tooth.webp":"ab453918","img/items/worn-glove.webp":"1db7593b","img/guestbook/catalog/anonymous-guest.webp":"5697e2fe","img/guestbook/catalog/bag.webp":"5ce37547","img/guestbook/catalog/chest.webp":"82af622d","img/guestbook/catalog/mushroom-soup.webp":"9d455d96","img/guestbook/catalog/oakleaf-potion.webp":"5baa3213","img/guestbook/catalog/wooden-cookbook.webp":"bd7a9b3b","img/tutorial/bag-items.webp":"c3bcd972","img/tutorial/bathing.webp":"cdc91759","img/tutorial/guest-cards.webp":"0db8839f","img/tutorial/item-sale.webp":"d454b4b7","img/tutorial/merchant-level.webp":"1d96952d","img/tutorial/merchant-loot.webp":"37206ff0","img/tutorial/merchant-shelf.webp":"fdba49d0","img/tutorial/merchant-visit.webp":"119f0df1","img/tutorial/return-gift.webp":"7e9337f1","img/tutorial/spring-hours.webp":"d473d2b6","img/tutorial/walking.webp":"78d61a86","img/restaurant/order-tickets/bone-soup.webp":"a6143b28","img/restaurant/order-tickets/chill.webp":"48a30df4","img/restaurant/order-tickets/coin.webp":"ba502254","img/restaurant/order-tickets/cookbook.webp":"cf108762","img/restaurant/order-tickets/crate.webp":"3e7a6121","img/restaurant/order-tickets/flip.webp":"afcb85ec","img/restaurant/order-tickets/frame.webp":"18f30c34","img/restaurant/order-tickets/fried-bat-wings.webp":"e3facc88","img/restaurant/order-tickets/header.webp":"9d32e7ee","img/restaurant/order-tickets/lock.webp":"1ac7faff","img/restaurant/order-tickets/mushroom-pudding.webp":"8dca65e5","img/restaurant/order-tickets/panel-wood.webp":"67f85474","img/restaurant/order-tickets/restaurant-lv1.webp":"def92d42","img/restaurant/order-tickets/restaurant-lv2-preview.webp":"98a3a91c","img/restaurant/order-tickets/shelf-frame.webp":"815c8ce7","img/restaurant/order-tickets/shelf-plate.webp":"b5f3e466","img/restaurant/order-tickets/shelf-wood.webp":"819897cb","img/restaurant/order-tickets/slime-pudding.webp":"bc7a50eb","img/restaurant/order-tickets/stir.webp":"98c30fe7","img/restaurant/order-tickets/upgrade.webp":"297a80b2","audio/inn-theme-2.mp3":"de4b79db","audio/inn-theme-3.mp3":"cd58d405","audio/inn-theme-4.mp3":"67d60e5f","audio/inn-theme-5.mp3":"94db9525","audio/inn-theme.mp3":"4001084b"};
-const BUILD='93c4b4fc8260';
+const BUILD='cd4eaafe4ca6';
 // ===== ASSET HASH END =====
 // Every picture and font address carries a fingerprint of the file, so a changed file is fetched
 // at once and an unchanged one stays cached. Addresses written in this file are stamped by the tool;
@@ -12839,7 +12842,7 @@ function playCards(run){
 /* DEV_ONLY_START */
 // 한 판에서 쓸 조교와 여관 주인의 다섯 자세만 만든다. 128×128 원화 격자 그대로 합성한다.
 async function danceFigures(outfit,animated=true){
-  const coach=[5,2,0,0],player=['top','bottom','accessory','hand'].map(slot=>COSTUME_BY_ID.get(outfit[slot])?.number||0);
+  const coach=[5,2,0],player=['top','bottom','accessory'].map(slot=>COSTUME_BY_ID.get(outfit[slot])?.number||0);
   const sources={};
   function canvas(w){
     const c=document.createElement('canvas');c.width=c.height=w;return c;
@@ -12924,7 +12927,7 @@ async function danceFigures(outfit,animated=true){
   }
   // 자주 쓰는 몸통과 머리는 한 번만 분리한다. 기본 자세와 옷 무늬는 원화를 그대로 쓴다.
   function parts(look,teacher){
-    const [top,bottom,paint,hand]=look;
+    const [top,bottom,paint]=look;
     const body=sources[paint],layers=(bottom===3?[bottom,top]:[top,bottom]).filter(Boolean);
     const result={};
     function part(name,pixel){
@@ -12938,7 +12941,6 @@ async function danceFigures(outfit,animated=true){
       result[name]=c;
     }
     part('rest',(x,y,j)=>{
-      if(hand&&sources[hand][j])return sources[hand][j];
       for(const id of layers)if(sources[id][j])return sources[id][j];
       return body[j];
     });
@@ -12953,7 +12955,6 @@ async function danceFigures(outfit,animated=true){
     });
     part('feet',(x,y,j)=>y>=112&&body[j]);
     if(bottom)part('bottom',(x,y,j)=>sources[bottom][j]);
-    if(hand)part('book',(x,y,j)=>sources[hand][j]);
     return result;
   }
   // 원화의 손과 같은 굵기. 손 모양만 바꿔 손목 바깥으로 길게 늘어나는 것을 막는다.
@@ -12987,7 +12988,7 @@ async function danceFigures(outfit,animated=true){
   }
   const overlay=canvas(128);
   function rig(look,art,p,j){
-    const [top,bottom,paint,hand]=look,{t}=j;
+    const [top,bottom,paint]=look,{t}=j;
     const out=canvas(128),g=ctx(out),pixels=new Uint32Array(128*128);
     const image=new ImageData(new Uint8ClampedArray(pixels.buffer),128,128);
     // 새 위치에 중심점을 고정하고 그 점을 축으로 회전한다.
@@ -13012,8 +13013,7 @@ async function danceFigures(outfit,animated=true){
     const cx=j.neck[0]+32*Math.sin(j.head),cy=j.neck[1]-32*Math.cos(j.head);
     place(art.head,cx,cy,64,48);
     if(art.band)place(art.band,cx,cy,64,48,j.head);
-    if(hand)place(art.book,...j.arms[0][2],47,99,-.13*t);
-    // 양팔은 항상 몸과 얼굴 앞에 둔다. 애플북의 손잡이는 같은 쪽 손에 고정한다.
+    // 양팔은 항상 몸과 얼굴 앞에 둔다.
     pixels.fill(0);
     j.arms.forEach((points,i)=>{
       const side=i?1:-1;
@@ -13163,6 +13163,15 @@ function playDance(run){
   const keys=[...field.querySelectorAll('.dance-keys button')],figures=[...field.querySelectorAll('.dance-figure')];
   const hearts=[...body.querySelectorAll('.adv-lives i')],scene=q('.dance-set');
   const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+  // 손동작이 보이도록 손장식은 무대에서만 온전한 아이콘으로 따로 띄운다.
+  const outfit=wardrobeOpen(state)?state.costume.equipped:{},hand=COSTUME_BY_ID.get(outfit.hand);
+  const charm=hand?.icon?new Image():null;
+  let floatMs=0;
+  if(charm){
+    charm.className='dance-charm';charm.alt='';charm.draggable=false;
+    charm.onload=()=>figures[1].after(charm);
+    charm.src=hand.icon;
+  }
   const ro=new ResizeObserver(()=>drawDanceStage(scene));
   ro.observe(scene);drawDanceStage(scene);
   keys.forEach((key,i)=>danceIcon(key.firstElementChild,i));
@@ -13235,6 +13244,10 @@ function playDance(run){
   function advance(now){
     const dt=last?Math.max(0,Math.min(100,now-last)):0;
     last=Math.max(last,now);
+    if(charm&&!calm){
+      floatMs+=dt;
+      charm.style.transform='translateY('+Math.round(9*Math.sin(floatMs/400))+'%)';
+    }
     nextFrame(dt);d.advance(dt);
   }
   function frame(now){
@@ -13249,7 +13262,7 @@ function playDance(run){
   document.addEventListener('visibilitychange',visibility);
   render();
   loadAdventureStage(run,async()=>{
-    frames=await danceFigures(wardrobeOpen(state)?state.costume.equipped:{},!calm);
+    frames=await danceFigures(outfit,!calm);
   },()=>{render();raf=requestAnimationFrame(frame);},false);
   return {
     press(pose){
@@ -13300,10 +13313,10 @@ function beginAdventureGame(){
 const MINIGAME_GUIDES={
 /* DEV_ONLY_START */
   dance:{name:'댄스 연습',pages:[
-    {img:'img/minigames/dance/guide-1.webp?h=f90224d5',text:'왼쪽 <b>조교</b>가 보여 주는 동작을<br>끝까지 보고 순서를 기억해요.'},
-    {img:'img/minigames/dance/guide-2.webp?h=f7dcab9d',text:'오른쪽에 불이 켜지면 <b>시간 안에</b><br>아래 그림을 <b>같은 순서</b>로 눌러요.',
+    {img:'img/minigames/dance/guide-1.webp?h=356cbc4e',text:'왼쪽 <b>조교</b>가 보여 주는 동작을<br>끝까지 보고 순서를 기억해요.'},
+    {img:'img/minigames/dance/guide-2.webp?h=93b5da15',text:'오른쪽에 불이 켜지면 <b>시간 안에</b><br>아래 그림을 <b>같은 순서</b>로 눌러요.',
       marks:[['box',2,80,96,19]]},
-    {img:'img/minigames/dance/guide-3.webp?h=cb43b1fc',text:'틀리거나 시간이 다 되면 <b class="no">기회</b>가 하나 줄어요.<br>기회가 남으면 같은 시범을 다시 보여 줘요.<br><b>5라운드</b>를 끝내면 성공이에요!',
+    {img:'img/minigames/dance/guide-3.webp?h=feb4b089',text:'틀리거나 시간이 다 되면 <b class="no">기회</b>가 하나 줄어요.<br>기회가 남으면 같은 시범을 다시 보여 줘요.<br><b>5라운드</b>를 끝내면 성공이에요!',
       marks:[['box',70,1,16,9,1]]}
   ]},
 /* DEV_ONLY_END */
