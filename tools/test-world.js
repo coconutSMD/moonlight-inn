@@ -82,7 +82,9 @@ if (api.PUBLIC !== undefined) {
   }
   const patch = api.NEWS.find(news => news.v === '1.6.1');
   if (patch) assert.deepStrictEqual(patch.sections, [
-    {title:'새로운 캐릭터'}, {title:'요리 상향'}, {title:'카드 버그 수정'}, {title:'밸런스 수정'}
+    {title:'새로운 모험가 등장!',notes:['새로운 모험가가 추가되었습니다.']},
+    {title:'요리가 잘 안되신다고요?',notes:['요리 강화 확률을 소폭 상향하였습니다.']},
+    {title:'버그 및 밸런스 수정',notes:['각종 버그 및 밸런스가 수정되었습니다.']}
   ]);
   const release = api.NEWS.find(news => news.v === '1.3');
   // 1.3 기사는 뉴스가 다섯 개를 넘으면 빠지므로, 남아 있을 때만 확인한다.
