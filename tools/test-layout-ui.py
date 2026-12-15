@@ -570,7 +570,7 @@ def check_guest_card_order(browser, url):
     page = ctx.new_page()
     page.goto(url + "dev/version.json")
     slots = ["dodoring", "bami", None, "haeba", None, "dor", None, "danhong",
-             None, "bosong", None, None, "solpangu", None, "chamusae"]
+             None, "bosong", None, None, "solpangu", None, "chamusae", None]
     page.evaluate("""ids => {
         localStorage.setItem('moonlight-inn-v1:dev:confirmed-release','999.0/999.0');
         localStorage.setItem('dev:moonlight-inn-v1',JSON.stringify({
@@ -645,9 +645,83 @@ def check_guest_card_order(browser, url):
     page.get_by_role("button", name="애니모을 책갈피").tap()
     expect(page.locator(".book-folio b")).to_have_text("015")
     expect(page.locator(".book-name h2")).to_have_text("차무새")
+    page.locator('.book-sections [data-id="bonds"]').tap()
+    expect(page.locator(".book-facts dt")).to_have_text(["모험가 등급", "고유 유물", "고유 스킬"])
+    expect(page.locator(".book-facts dd")).to_have_text(["E", "?", re.compile("^쪼기")])
+    expect(page.locator(".skill-icon").get_by_role("img", name="일반 등급")).to_be_visible()
     page.locator('[data-act="book-close"]').tap()
     expect(gallery.locator('[data-id="chamusae"]')).to_be_in_viewport()
     verify_slots()
+    ctx.close()
+
+
+def check_guest_skill(browser, url, captures=None):
+    """An existing guest gets the skill in the information tab without needing another visit."""
+    ctx = browser.new_context(viewport={"width": 1000, "height": 750}, locale="ko-KR",
+                              has_touch=True, is_mobile=True, reduced_motion="reduce")
+    page = ctx.new_page()
+    page.goto(url + "dev/version.json")
+    page.evaluate("""() => {
+        const ids=['dodoring','bami','haeba','puru','dor','solpangu','soongi','chamusae','mogu'];
+        localStorage.setItem('moonlight-inn-v1:dev:confirmed-release','999.0/999.0');
+        localStorage.setItem('dev:moonlight-inn-v1',JSON.stringify({
+            v:1,season:1,innkeeper:'솔잎',inn:6,welcomeLevels:[2,3,5],boardBuilt:true,hotSpringLevel:2,
+            heroes:{},parties:[],guests:[],gold:4500,openingCue:'',dodoringLetter:'read',
+            nextGuest:1e12,lastSeen:Date.now(),discovered:ids,seen:{두더진:1},
+            guestWorld:{introduced:ids,guestbookGuide:'read',merchantGuide:'read'}
+        }));
+    }""")
+    page.goto(url + "dev/")
+    expect(page.locator("#loading")).to_be_hidden(timeout=20000)
+    page.locator('#tabs [data-tab="guide"]').tap()
+    page.locator('[data-act="guide-open"][data-id="guests"]').tap()
+    page.locator('.field-open[data-id="mogu"]').tap()
+    skill = page.locator(".book-skill")
+    expect(skill).to_be_hidden()
+    page.locator('.book-sections [data-id="bonds"]').tap()
+    def check_skill(name, icon, description, value):
+        expect(skill).to_be_visible()
+        expect(skill.locator(".book-skill-title")).to_have_text(name)
+        expect(skill.locator("use")).to_have_attribute("href", "#book-icon-" + icon)
+        frame = skill.get_by_role("img", name="일반 등급")
+        expect(frame).to_be_visible()
+        expect(frame).to_have_css("border-top-style", "solid")
+        assert frame.evaluate("""el => {
+            const box=el.getBoundingClientRect(), icon=el.parentElement.querySelector('svg').getBoundingClientRect();
+            return box.left<icon.left && box.top<icon.top && box.right>icon.right && box.bottom>icon.bottom;
+        }""")
+        expect(skill.locator("p")).to_have_text(description)
+        expect(skill.locator(".book-skill-value")).to_have_text(value)
+        expect(skill.locator(".book-skill-value")).to_have_css("color", "rgb(169, 64, 0)")
+        page.evaluate("document.fonts.ready")
+        for width, height in [(1000,750),(1280,800),(960,600)]:
+            page.set_viewport_size({"width":width, "height":height})
+            expect(skill).to_be_in_viewport(ratio=1)
+            assert skill.locator(".book-skill-title").evaluate("""title =>
+                title.scrollWidth<=title.clientWidth+1 && title.offsetHeight===title.querySelector(".skill-icon").offsetHeight
+            """)
+            page.wait_for_function("""() => {
+                const tab=document.querySelector('.book-skill'), b=tab.getBoundingClientRect();
+                const frame=document.querySelector('#view').getBoundingClientRect();
+                return b.bottom<=frame.bottom+1 && b.right<=frame.right+1 &&
+                    tab.scrollWidth<=tab.clientWidth+1 && document.documentElement.scrollWidth<=innerWidth;
+            }""")
+            if captures:
+                page.screenshot(path=captures / f"{icon}-skill-{width}.png")
+
+    check_skill("빵 먹자!", "bread", "같은 팀 1명에게 자신이 만든 빵을 건네주어 체력을 (10) 회복시켜 준다.", "(10)")
+    page.locator('.book-flip[data-step="-1"]').tap()
+    expect(page.locator(".book-name h2")).to_have_text("차무새")
+    check_skill("쪼기", "peck",
+                "차무새가 강한 부리로 상대의 이마를 3번 연속 쫀다. 한 번에 (5)의 피해를 입힌다.", "(5)")
+    page.locator('.book-flip[data-step="-1"]').tap()
+    expect(page.locator(".book-name h2")).to_have_text("숭이")
+    check_skill("단검 휘두르기", "wooden-sword",
+                "작은 목검으로 있는 힘껏 내리쳐 (15)의 피해를 입힌다. 치명타가 발생할 수 있다.", "(15)")
+    page.locator('.book-flip[data-step="-1"]').tap()
+    expect(page.locator(".book-name h2")).to_have_text("솔팡우")
+    check_skill("단단해지는 갑옷", "pine-armor",
+                "솔팡우가 마음을 굳게 먹고 갑옷을 고쳐 입는다. 다음에 받는 피해가 1회에 한해 (10%) 감소한다.", "(10%)")
     ctx.close()
 
 
@@ -823,7 +897,7 @@ def check(browser, url):
             return children.length%cols===0 && children.every(el=>{
                 const box=el.getBoundingClientRect();
                 return Math.abs(box.width-first.width)<1 && Math.abs(box.height-first.height)<1;
-            }) && grid.querySelectorAll('.field-unknown').length===13;
+            }) && grid.querySelectorAll('.field-unknown').length===14;
         }""", arg=gallery.element_handle())
         assert cards.evaluate_all("""els => {
             const [first, second] = els.map(el => el.getBoundingClientRect());
@@ -1006,7 +1080,7 @@ def check(browser, url):
     page.get_by_role("button", name="손님", exact=True).tap()
     gallery = page.get_by_role("list", name="손님 명함")
     expect(gallery.get_by_role("listitem")).to_have_count(1)
-    expect(gallery.locator(".field-unknown")).to_have_count(14)
+    expect(gallery.locator(".field-unknown")).to_have_count(15)
     expect(gallery.get_by_role("heading")).to_have_text("도도링")
     expect(gallery.get_by_role("button", name="바미 상세 도감 열기")).to_have_count(0)
     assert all(name not in gallery.inner_html() for name in ["바미", "bami", "해바", "haeba", "푸루", "puru", "도르", "나무나"])
@@ -2697,6 +2771,7 @@ if __name__ == "__main__":
         check_village_requests(browser, url)
         check_world_map(browser, url)
         check_guest_card_order(browser, url)
+        check_guest_skill(browser, url)
         check_item_book(browser, url)
         check_innkeeper_sign(browser, url)
         check(browser, url)

@@ -156,6 +156,7 @@ def load_dev_guests(art):
             ('lookAround', 4, 12, {'src': 'look-around'}),
             ('welcome', 4, 12, {'src': 'lantern-lift'}),
             ('checkCloth', 4, 12, {'src': 'check-cloth'}),
+            ('healServe', 4, 12, {'src': 'heal-serve'}),
             ('turn', 4, 4, {'left': 'turn-left', 'right': 'turn-right'}),
             ('attack', 4, 8, {'left': 'attack-left', 'right': 'attack-right'}),
             ('soakBlink', 4, 4, {'src': 'soak-blink'}),
