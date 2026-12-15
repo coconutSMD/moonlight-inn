@@ -216,11 +216,11 @@ def check(browser, url):
     click('export')
     grant.click()
     expect(page.locator('#code')).to_have_value('')
-    expect(page.locator('#dev-costume-count')).to_have_text('11 / 11')
+    expect(page.locator('#dev-costume-count')).to_have_text('12 / 12')
     expect(grant).to_be_disabled()
     click('export')
     awarded = json.loads(b64decode(page.locator('#code').input_value()))['save']
-    assert awarded['costume'] == dict(owned=['costume-010']+[f'costume-{n:03d}' for n in range(1, 12) if n != 10],
+    assert awarded['costume'] == dict(owned=['costume-010']+[f'costume-{n:03d}' for n in range(1, 13) if n != 10],
                                       equipped={}, tickets=0, pieces=0)
     assert awarded['inn'] == 2 and awarded['gold'] == 12310
     tickets = page.get_by_role('button', name='뽑기권 10장 받기')
@@ -241,7 +241,7 @@ def check(browser, url):
     click('keeper')
     click('wardrobe')
     page.locator('[data-act="wardrobe-category"][data-id="bottom"]').click()
-    expect(page.locator('.wardrobe-slot')).to_have_count(2)
+    expect(page.locator('.wardrobe-slot')).to_have_count(3)
     page.locator('.wardrobe-slot[data-id="costume-003"]').click()
     click('wardrobe-apply')
     open_game(12310)
@@ -536,7 +536,7 @@ def check_costume(browser, url):
         before = wardrobe()
         button.evaluate("""(btn,numbers)=>{
             const random=Math.random;
-            const rolls=numbers.flatMap(n=>[.99,(n-.5)/10]);
+            const rolls=numbers.flatMap(n=>[.99,(n-.5)/11]);
             try{Math.random=()=>rolls.shift()??random();btn.click();}finally{Math.random=random;}
         }""", numbers)
         result = page.locator('.costume-results')
@@ -959,7 +959,14 @@ def check_costume(browser, url):
     expect(page.locator('.costume-award li')).to_have_text('크림 고양이 맨투맨')
     expect(page.locator('.costume-award .costume-icon')).to_have_attribute('src', re.compile('011-cream-cat-sweatshirt/'))
     dismiss_rewards()
+    draw(1, [11], reduced=True)
+    expect(page.locator('.costume-award li')).to_have_text('진청 와이드 팬츠')
+    expect(page.locator('.costume-award .costume-icon')).to_have_attribute('src', re.compile('012-wide-denim/'))
+    dismiss_rewards()
     open_wardrobe()
+    choose('하의')
+    expect(slot).to_have_count(3)
+    expect(slot.last).to_have_accessible_name('진청 와이드 팬츠 · 일반 · 하의')
     choose('상의')
     expect(slot).to_have_count(7)
     expect(slot.last).to_have_accessible_name('크림 고양이 맨투맨 · 일반 · 상의')

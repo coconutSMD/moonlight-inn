@@ -13,9 +13,9 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
 <!-- The first screen uses these three fonts; start them with the page instead of after the styles. -->
-<link rel="preload" href="fonts/Paperlogy-4Regular.woff2?h=0c4b4555" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="fonts/Paperlogy-5Medium.woff2?h=ffe77b19" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="fonts/heading.woff2?h=51510c5b" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/Paperlogy-4Regular.woff2?h=9bf7a49c" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/Paperlogy-5Medium.woff2?h=eb2ad55f" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/heading.woff2?h=fa625b91" as="font" type="font/woff2" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Jua&display=swap" rel="stylesheet">
@@ -116,12 +116,12 @@ textarea{
 #world .grass.gust{animation:gust 2.4s steps(24,jump-none) 1}
 @keyframes gust{from{background-position-y:0}to{background-position-y:var(--gend)}}
 /* Gmarket Sans Medium · short labels and figures */
-@font-face{font-family:InnDisplay;src:url(fonts/GmarketSansTTFMedium.woff2?h=51848162) format('woff2');font-weight:500;font-display:swap}
-@font-face{font-family:SignHeading;src:url(fonts/heading.woff2?h=51510c5b) format('woff2');font-display:swap}
-@font-face{font-family:SignCountdown;src:url(fonts/countdown.woff2?h=4d065c72) format('woff2');font-display:swap}
-@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-3Light.woff2?h=10f89b12) format('woff2');font-weight:300;font-display:swap}
-@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-4Regular.woff2?h=0c4b4555) format('woff2');font-weight:400;font-display:swap}
-@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-5Medium.woff2?h=ffe77b19) format('woff2');font-weight:500;font-display:swap}
+@font-face{font-family:InnDisplay;src:url(fonts/GmarketSansTTFMedium.woff2?h=4bc2a3fd) format('woff2');font-weight:500;font-display:swap}
+@font-face{font-family:SignHeading;src:url(fonts/heading.woff2?h=fa625b91) format('woff2');font-display:swap}
+@font-face{font-family:SignCountdown;src:url(fonts/countdown.woff2?h=43b91b15) format('woff2');font-display:swap}
+@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-3Light.woff2?h=af3bfd3a) format('woff2');font-weight:300;font-display:swap}
+@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-4Regular.woff2?h=9bf7a49c) format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-5Medium.woff2?h=eb2ad55f) format('woff2');font-weight:500;font-display:swap}
 .build-sign{
   position:absolute;left:618px;top:607px;transform:translate(-50%,-100%);width:9.5em;aspect-ratio:264/167;
   background:url(img/build-sign.webp?h=6266943f) center/contain no-repeat;image-rendering:pixelated;pointer-events:none;
@@ -4305,6 +4305,15 @@ const COSTUMES=[
       back:'img/shop/costumes/011-cream-cat-sweatshirt/back.webp?h=3e38afbc','back-left':'img/shop/costumes/011-cream-cat-sweatshirt/back-left.webp?h=5b82cffb',
       left:'img/shop/costumes/011-cream-cat-sweatshirt/left.webp?h=0ccce743','front-left':'img/shop/costumes/011-cream-cat-sweatshirt/front-left.webp?h=e18c0f90',
       walk:'img/shop/costumes/011-cream-cat-sweatshirt/walk.webp?h=5e98a5a6',sweep:'img/shop/costumes/011-cream-cat-sweatshirt/sweep-start.webp?h=963c471e'
+    }},
+  {id:'costume-012',number:12,slot:'bottom',name:'진청 와이드 팬츠',grade:'일반',art:'pants',
+    icon:'img/shop/costumes/012-wide-denim/icon.webp?h=5d3302df',
+    overlay:{
+      front:'img/shop/costumes/012-wide-denim/front.webp?h=a8f05f49','front-right':'img/shop/costumes/012-wide-denim/front-right.webp?h=33959c8e',
+      right:'img/shop/costumes/012-wide-denim/right.webp?h=ddb6328f','back-right':'img/shop/costumes/012-wide-denim/back-right.webp?h=b02b8229',
+      back:'img/shop/costumes/012-wide-denim/back.webp?h=54f6f3a8','back-left':'img/shop/costumes/012-wide-denim/back-left.webp?h=fd142433',
+      left:'img/shop/costumes/012-wide-denim/left.webp?h=92b85a96','front-left':'img/shop/costumes/012-wide-denim/front-left.webp?h=681bea9b',
+      walk:'img/shop/costumes/012-wide-denim/walk.webp?h=071d4569',sweep:'img/shop/costumes/012-wide-denim/sweep-start.webp?h=8f756e4e'
     }}
 ];
 const COSTUME_BY_ID=new Map(COSTUMES.map(item=>[item.id,item]));
@@ -8395,7 +8404,7 @@ const WORLD={"phases":{"dawn":{"bg":"img/sky/dawn/bg.webp?h=bd87ecd8","top":"#10
 // ===== ASSET HASH START =====
 // tools/prep-assets.py 가 만든 값. 손으로 고치지 말고 도구를 다시 돌린다.
 const ASSET_HASH={"img/items/bat-wing.webp":"ee4920fd","img/items/bone.webp":"229e396b","img/items/borders/border-hero.webp":"3420e809","img/items/borders/border-high.webp":"4a7086e0","img/items/borders/border-legend.webp":"a8837052","img/items/borders/border-legendary.webp":"ea04d188","img/items/borders/border-rare.webp":"b83136f1","img/items/borders/border-uncommon.webp":"2fc9b550","img/items/borders/border-unique.webp":"4ed4fb85","img/items/broken-arrow.webp":"c4513f2e","img/items/gravel.webp":"be6cafaa","img/items/leaf.webp":"2dc55012","img/items/leather.webp":"83e3d5c2","img/items/pebble.webp":"bb421cfb","img/items/rope.webp":"d5efab0c","img/items/slime-jelly.webp":"b143caac","img/items/spider-silk.webp":"05276df5","img/items/twig.webp":"90b243ce","img/items/wild-mushroom.webp":"adb7aefd","img/items/wolf-tooth.webp":"ab453918","img/items/worn-glove.webp":"1db7593b","img/guestbook/catalog/anonymous-guest.webp":"5697e2fe","img/guestbook/catalog/bag.webp":"5ce37547","img/guestbook/catalog/chest.webp":"82af622d","img/guestbook/catalog/mushroom-soup.webp":"9d455d96","img/guestbook/catalog/oakleaf-potion.webp":"5baa3213","img/guestbook/catalog/wooden-cookbook.webp":"bd7a9b3b","img/tutorial/bag-items.webp":"c3bcd972","img/tutorial/bathing.webp":"cdc91759","img/tutorial/guest-cards.webp":"0db8839f","img/tutorial/item-sale.webp":"d454b4b7","img/tutorial/merchant-level.webp":"1d96952d","img/tutorial/merchant-loot.webp":"37206ff0","img/tutorial/merchant-shelf.webp":"fdba49d0","img/tutorial/merchant-visit.webp":"119f0df1","img/tutorial/return-gift.webp":"7e9337f1","img/tutorial/spring-hours.webp":"d473d2b6","img/tutorial/walking.webp":"78d61a86","img/restaurant/order-tickets/bone-soup.webp":"a6143b28","img/restaurant/order-tickets/chill.webp":"48a30df4","img/restaurant/order-tickets/coin.webp":"ba502254","img/restaurant/order-tickets/cookbook.webp":"cf108762","img/restaurant/order-tickets/crate.webp":"3e7a6121","img/restaurant/order-tickets/flip.webp":"afcb85ec","img/restaurant/order-tickets/frame.webp":"18f30c34","img/restaurant/order-tickets/fried-bat-wings.webp":"e3facc88","img/restaurant/order-tickets/header.webp":"9d32e7ee","img/restaurant/order-tickets/lock.webp":"1ac7faff","img/restaurant/order-tickets/mushroom-pudding.webp":"8dca65e5","img/restaurant/order-tickets/panel-wood.webp":"67f85474","img/restaurant/order-tickets/restaurant-lv1.webp":"def92d42","img/restaurant/order-tickets/restaurant-lv2-preview.webp":"98a3a91c","img/restaurant/order-tickets/shelf-frame.webp":"815c8ce7","img/restaurant/order-tickets/shelf-plate.webp":"b5f3e466","img/restaurant/order-tickets/shelf-wood.webp":"819897cb","img/restaurant/order-tickets/slime-pudding.webp":"bc7a50eb","img/restaurant/order-tickets/stir.webp":"98c30fe7","img/restaurant/order-tickets/upgrade.webp":"297a80b2","audio/inn-theme-2.mp3":"de4b79db","audio/inn-theme-3.mp3":"cd58d405","audio/inn-theme-4.mp3":"67d60e5f","audio/inn-theme-5.mp3":"94db9525","audio/inn-theme.mp3":"4001084b"};
-const BUILD='a6764818b183';
+const BUILD='83ef28a4f6b2';
 // ===== ASSET HASH END =====
 // Every picture and font address carries a fingerprint of the file, so a changed file is fetched
 // at once and an unchanged one stays cached. Addresses written in this file are stamped by the tool;
@@ -13349,7 +13358,7 @@ async function danceFigures(outfit,animated=true){
   function parts(look,teacher){
     const [top,bottom,paint]=look;
     const body=sources[paint],layers=(bottom===3?[bottom,top]:[top,bottom]).filter(Boolean);
-    const result={};
+    const result={pants:COSTUMES.find(item=>item.number===bottom)?.art==='pants'};
     function part(name,pixel){
       const pixels=new Uint32Array(128*128);
       for(let y=0;y<120;y++)for(let x=0;x<128;x++){
@@ -13370,10 +13379,10 @@ async function danceFigures(outfit,animated=true){
       if(y<80)return 0;
       const side=x<64?-1:1;
       if(top&&bodyPart(x,y,side,top)&&sources[top][j])return sources[top][j];
-      if(y>105||!bodyPart(x,y,side,0))return 0;
+      if(y>(result.pants&&top?97:105)||!bodyPart(x,y,side,0))return 0;
       return body[j]&&y>=91&&y<=103&&!bodyPart(x+side,y,side,0)?skin(paint)[0]:body[j];
     });
-    part('feet',(x,y,j)=>y>=112&&body[j]);
+    part('feet',(x,y,j)=>y>=(result.pants?115:112)&&body[j]);
     if(bottom)part('bottom',(x,y,j)=>sources[bottom][j]);
     return result;
   }
@@ -13407,6 +13416,21 @@ async function danceFigures(outfit,animated=true){
     }
   }
   const overlay=canvas(128);
+  // 긴바지의 허리는 한 장으로 두고 양쪽 허벅지와 종아리는 각 다리의 보폭에 맞춘다.
+  function placePants(g,cloth,j){
+    const waist=Math.round(j.waistY);
+    j.legs.forEach((leg,i)=>{
+      const origin=i?71:56,knee=waist+leg.kneeY-2,ankle=waist+leg.ankleY;
+      for(let y=waist-4;y<=Math.round(ankle)+1;y++){
+        const thigh=y<knee;
+        const t=thigh?(y-waist+4)/(leg.kneeY+2):Math.min(1,(y-knee)/(ankle-knee));
+        const x=thigh?leg.hip+(leg.knee-leg.hip)*t:leg.knee+(leg.ankle-leg.knee)*t;
+        const row=thigh?107+Math.floor(3*t):Math.round(110+5*t)+(y>Math.round(ankle)?1:0);
+        g.drawImage(cloth,i*64,row,64,1,i*64-origin+Math.round(x),y,64,1);
+      }
+    });
+    g.drawImage(cloth,0,98,128,9,Math.round(j.waistX-63.5),waist-6,128,9);
+  }
   function rig(look,art,p,j){
     const [top,bottom,paint]=look,{t}=j;
     const out=canvas(128),g=ctx(out),pixels=new Uint32Array(128*128);
@@ -13418,13 +13442,15 @@ async function danceFigures(outfit,animated=true){
       else g.drawImage(c,64*half,0,64,128,64*half-fromX,-fromY,64,128);
       g.restore();
     }
-    legs(pixels,j,paint);g.putImageData(image,0,0);
+    if(!art.pants){legs(pixels,j,paint);g.putImageData(image,0,0);}
     j.legs.forEach((l,i)=>{
       const origin=i?70:57;
       place(art.feet,l.ankle,j.waistY+l.ankleY,origin,116,0,i);
       if(bottom===2)place(art.bottom,l.hip,j.waistY,origin,104,l.turn*.5,i);
     });
+    if(art.pants&&top)placePants(g,art.bottom,j);
     place(art.body,j.waistX,j.waistY,64,104,j.tilt);
+    if(art.pants&&!top)placePants(g,art.bottom,j);
     if(bottom===3){
       const lift=[0,2,1,3,1][p]*t;
       place(art.bottom,j.waistX,j.waistY-lift,64,104,[0,.24,-.2,0,0][p]*t);
