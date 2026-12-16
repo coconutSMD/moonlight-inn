@@ -3684,19 +3684,17 @@ body.page #view:has(>.bt-hub,>.bt-fight){padding:0;overflow:hidden}
 .bt-arena{--post:clamp(11px,min(3.55cqh,2.3cqw),44px);
   flex:1;min-width:0;position:relative;display:grid;grid-template-columns:minmax(0,1fr);
   grid-template-rows:auto minmax(0,1fr) auto var(--foot);color:#ffe7b5;background:#382518}
-/* 기둥은 전투 배경과 대화창에만 겹쳐서 판의 크기를 유지한다. */
-.bt-arena::after,.bt-post{position:absolute;inset-block:0;font-size:var(--post);z-index:2;pointer-events:none;
+.bt-post{position:absolute;inset-block:0;right:-.66em;width:1em;font-size:var(--post);z-index:2;pointer-events:none;
   background:linear-gradient(90deg,#241107 5%,#995a29 6%,#e6ab5f 10%,#89451f 13%,#512714 19%,
     #b9753855 23%,#c1804277 35%,#431f0e88 48%,#bb733555 53%,#83472466 70%,#44200f 76%,
     #975523 80%,#c0803a 84%,#522714 89%,#281208 95%),var(--bt-wood);
   box-shadow:-.08em 0 .08em #200e0780,.1em 0 .12em #170e08ab}
-.bt-arena::after{content:"";grid-row:1/2;left:calc(100% - .12em);width:.54em;z-index:1}
-.bt-post{grid-row:2/4;right:-.66em;width:1em}
 .bt-post svg{position:absolute;left:50%;width:160%;transform:translateX(-50%);filter:drop-shadow(0 1px 1px #1c0d07)}
-.bt-post svg:first-child{top:-.16em}
-.bt-post svg:last-child{bottom:0;transform:translateX(-50%) scaleY(-1)}
-.bt-post .bt-stud{top:46%;width:135%;transform:translate(-50%,-50%)}
+.bt-post svg:first-child{top:0}
+.bt-post svg:last-child{bottom:0}
+.bt-post .bt-stud{inset-block:0;margin-block:auto;width:135%}
 .bt-line,.bt-tools{display:flex;gap:clamp(6px,1.6vmin,18px);align-items:center;padding:clamp(5px,1.4vmin,15px);background:var(--bt-wood)}
+.bt-arena .bt-line,.bt-arena .bt-tools{padding-right:calc(.64 * var(--post) + clamp(4px,.8vmin,10px))}
 .bt-line{border-bottom:3px solid #b88b55}
 .bt-line>div{flex:1;text-align:center;min-width:0;display:flex;flex-direction:column;gap:4px}
 .bt-line strong{font:clamp(16px,2.85vmin,30px)/1.18 SignHeading,sans-serif;word-break:keep-all}
@@ -9109,7 +9107,7 @@ const WORLD={"phases":{"dawn":{"bg":"img/sky/dawn/bg.webp?h=bd87ecd8","top":"#10
 // ===== ASSET HASH START =====
 // tools/prep-assets.py 가 만든 값. 손으로 고치지 말고 도구를 다시 돌린다.
 const ASSET_HASH={"img/items/bat-wing.webp":"ee4920fd","img/items/bone.webp":"229e396b","img/items/borders/border-hero.webp":"3420e809","img/items/borders/border-high.webp":"4a7086e0","img/items/borders/border-legend.webp":"a8837052","img/items/borders/border-legendary.webp":"ea04d188","img/items/borders/border-rare.webp":"b83136f1","img/items/borders/border-uncommon.webp":"2fc9b550","img/items/borders/border-unique.webp":"4ed4fb85","img/items/broken-arrow.webp":"c4513f2e","img/items/gravel.webp":"be6cafaa","img/items/leaf.webp":"2dc55012","img/items/leather.webp":"83e3d5c2","img/items/pebble.webp":"bb421cfb","img/items/rope.webp":"d5efab0c","img/items/slime-jelly.webp":"b143caac","img/items/spider-silk.webp":"05276df5","img/items/twig.webp":"90b243ce","img/items/wild-mushroom.webp":"adb7aefd","img/items/wolf-tooth.webp":"ab453918","img/items/worn-glove.webp":"1db7593b","img/guestbook/catalog/anonymous-guest.webp":"5697e2fe","img/guestbook/catalog/bag.webp":"5ce37547","img/guestbook/catalog/chest.webp":"82af622d","img/guestbook/catalog/mushroom-soup.webp":"9d455d96","img/guestbook/catalog/oakleaf-potion.webp":"5baa3213","img/guestbook/catalog/wooden-cookbook.webp":"bd7a9b3b","img/tutorial/bag-items.webp":"c3bcd972","img/tutorial/bathing.webp":"cdc91759","img/tutorial/guest-cards.webp":"0db8839f","img/tutorial/item-sale.webp":"d454b4b7","img/tutorial/merchant-level.webp":"1d96952d","img/tutorial/merchant-loot.webp":"37206ff0","img/tutorial/merchant-shelf.webp":"fdba49d0","img/tutorial/merchant-visit.webp":"119f0df1","img/tutorial/return-gift.webp":"7e9337f1","img/tutorial/spring-hours.webp":"d473d2b6","img/tutorial/walking.webp":"78d61a86","img/restaurant/order-tickets/bone-soup.webp":"a6143b28","img/restaurant/order-tickets/chill.webp":"48a30df4","img/restaurant/order-tickets/coin.webp":"ba502254","img/restaurant/order-tickets/cookbook.webp":"cf108762","img/restaurant/order-tickets/crate.webp":"3e7a6121","img/restaurant/order-tickets/flip.webp":"afcb85ec","img/restaurant/order-tickets/frame.webp":"18f30c34","img/restaurant/order-tickets/fried-bat-wings.webp":"e3facc88","img/restaurant/order-tickets/header.webp":"9d32e7ee","img/restaurant/order-tickets/lock.webp":"1ac7faff","img/restaurant/order-tickets/mushroom-pudding.webp":"8dca65e5","img/restaurant/order-tickets/panel-wood.webp":"67f85474","img/restaurant/order-tickets/restaurant-lv1.webp":"def92d42","img/restaurant/order-tickets/restaurant-lv2-preview.webp":"98a3a91c","img/restaurant/order-tickets/shelf-frame.webp":"815c8ce7","img/restaurant/order-tickets/shelf-plate.webp":"b5f3e466","img/restaurant/order-tickets/shelf-wood.webp":"819897cb","img/restaurant/order-tickets/slime-pudding.webp":"bc7a50eb","img/restaurant/order-tickets/stir.webp":"98c30fe7","img/restaurant/order-tickets/upgrade.webp":"297a80b2","img/battle/axe-1.webp":"475b49b3","img/battle/axe-2.webp":"7c4d43a8","img/battle/axe-3.webp":"007a52b9","img/battle/axe-4.webp":"79cfa707","img/battle/axe-5.webp":"e1a5fcf6","img/battle/axe-6.webp":"c5d17ef1","img/battle/axe-7.webp":"f1d8d36e","img/battle/board.webp":"11431cb1","img/battle/bow-1.webp":"47bdc2b6","img/battle/bow-2.webp":"96b27a70","img/battle/bow-3.webp":"842017eb","img/battle/bow-4.webp":"f2eb921f","img/battle/bow-5.webp":"3a598d2f","img/battle/bow-6.webp":"a174acfd","img/battle/bow-7.webp":"22578dfa","img/battle/punch-1.webp":"9b6f3292","img/battle/punch-2.webp":"8e983fc9","img/battle/punch-3.webp":"22d80460","img/battle/punch-4.webp":"e647d7bc","img/battle/punch-5.webp":"3fbca17b","img/battle/swing-1.webp":"5e8d9e80","img/battle/swing-2.webp":"3769db57","img/battle/swing-3.webp":"93e52044","img/battle/swing-4.webp":"6bd9a348","img/battle/swing-5.webp":"4dcd8298","img/battle/sword-1.webp":"1444c010","img/battle/sword-2.webp":"cf64e1a8","img/battle/sword-3.webp":"a24f12f1","img/battle/sword-4.webp":"8adfa36f","img/battle/sword-5.webp":"90182fc8","img/battle/sword-6.webp":"22227a51","img/battle/sword-7.webp":"cbb62ad3","img/battle/thrust-1.webp":"09c6792e","img/battle/thrust-2.webp":"d1f33fbc","img/battle/thrust-3.webp":"657a81fc","img/battle/thrust-4.webp":"dc4c23b7","img/battle/thrust-5.webp":"c7e26b64","audio/inn-theme-2.mp3":"de4b79db","audio/inn-theme-3.mp3":"cd58d405","audio/inn-theme-4.mp3":"67d60e5f","audio/inn-theme-5.mp3":"94db9525","audio/inn-theme.mp3":"4001084b"};
-const BUILD='57a4b4735814';
+const BUILD='be6239853c2c';
 // ===== ASSET HASH END =====
 // Every picture and font address carries a fingerprint of the file, so a changed file is fetched
 // at once and an unchanged one stays cached. Addresses written in this file are stamped by the tool;
@@ -12954,7 +12952,7 @@ function btCombat(b){
         <path stroke="#ffce67" d="M2 7H8L14 2 20 7H26"/>
         <use href="#bt-jewel" x="14" y="8"/>
       </svg>
-      <svg viewBox="0 0 32 26"><use href="#bt-cap"/></svg>
+      <svg viewBox="0 0 32 26"><use href="#bt-cap" transform="translate(0 26) scale(1 -1)"/></svg>
     </div></div>`
     +'<div class="bt-side"><div class="bt-board"><div class="bt-grid">'+b.board.map((t,i)=>'<div class="bt-cell" data-cell="'+i+'">'+btTile(t)+'</div>').join('')+'</div></div>'
     +'<div class="bt-bottom">'+btButton('summon','소환','primary')+'<div class="bt-trash" data-cell="trash" aria-label="휴지통">휴지통</div></div></div>'
