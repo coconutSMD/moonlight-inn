@@ -1274,6 +1274,34 @@ def prepare_battle(art, check_only):
                 sys.exit(f'{source}: {size} RGBA 확인')
             return half(im)
 
+    # 동료 바는 고정 배경과 개별 초상화로 분리해 발동한 칸만 들어 올린다.
+    def ally(key, size=(80, 80)):
+        return motion('companions/' + key, size)
+
+    bar = ally('bar', (448, 96))
+    socket = Image.alpha_composite(ally('socket'), ally('shadow'))
+    well, rim, mask = ally('well'), ally('rim'), ally('mask').getchannel('A')
+    # 40px 칸 기준 초상화 0~4, 위쪽 테두리 5, 대기 8~55, 발동 56~93.
+    allies = Image.new('RGBA', (8*40, 12*40))
+    for i, name in enumerate(('danhong', 'dodoring', 'puru', 'dor', 'beoseo')):
+        bar.alpha_composite(socket, (8+i*42, 4))
+        face = Image.new('RGBA', well.size)
+        face.paste(ally(name, (68, 68)), (3, 3))
+        face.putalpha(ImageChops.multiply(face.getchannel('A'), mask))
+        tile = Image.alpha_composite(well, face)
+        tile.alpha_composite(rim)
+        allies.paste(tile, (i*40, 0))
+    allies.paste(ally('raised'), (5*40, 0))
+    allies.paste(ally('idle', (640, 480)), (0, 40))
+    allies.paste(ally('skill', (640, 400)), (0, 7*40))
+    bubble = Image.new('RGBA', (32, 33))
+    bubble.paste(ally('bubble', (64, 46)), (0, 0))
+    bubble.paste(ally('tail', (24, 20)), (0, 23))
+    if not check_only:
+        save(bar, Path('dev/img/battle/ally-bar.webp'))
+        save(allies, Path('dev/img/battle/allies.webp'))
+        save(bubble, Path('dev/img/battle/ally-bubble.webp'))
+
     summon = Image.new('RGBA', (10*192, 8*192))
     for key, cols, rows_count, start in [('summon-idle', 8, 6, 0), ('summon-activate', 6, 5, 48)]:
         src = motion(key, (cols*512, rows_count*544))
