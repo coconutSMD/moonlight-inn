@@ -70,7 +70,7 @@ assert.deepStrictEqual(api.innArtSize(1), { w: 320, h: 256 });
 
 // 공개판 뉴스와 개발판 전용 기능 제외를 검증한다.
 if (api.PUBLIC !== undefined) {
-  assert.doesNotMatch(html, /sleepy-duck|dev-duck-stage|devDuckPreview/);
+  assert.doesNotMatch(html, /sleepy-duck|덕철이|lightning-spear|dev-duck-stage|devDuckPreview/);
   for (const id of ['sleepy-duck', 'sleepy-duck-2', 'sleepy-duck-3']) {
     for (const asset of [`guests/${id}`,`hot-spring/soak-${id}.webp`,`restaurant/dining/${id}.webp`]) {
       assert.ok(!fs.existsSync(path.join(__dirname, '..', 'img', asset)), asset);

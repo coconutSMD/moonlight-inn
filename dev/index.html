@@ -13,9 +13,9 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
 <!-- The first screen uses these three fonts; start them with the page instead of after the styles. -->
-<link rel="preload" href="fonts/Paperlogy-4Regular.woff2?h=4211a9ba" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="fonts/Paperlogy-5Medium.woff2?h=56465b30" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="fonts/heading.woff2?h=3a91200a" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/Paperlogy-4Regular.woff2?h=a7b0c4b8" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/Paperlogy-5Medium.woff2?h=a93dafd3" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/heading.woff2?h=cf6da476" as="font" type="font/woff2" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Jua&display=swap" rel="stylesheet">
@@ -116,12 +116,12 @@ textarea{
 #world .grass.gust{animation:gust 2.4s steps(24,jump-none) 1}
 @keyframes gust{from{background-position-y:0}to{background-position-y:var(--gend)}}
 /* Gmarket Sans Medium · short labels and figures */
-@font-face{font-family:InnDisplay;src:url(fonts/GmarketSansTTFMedium.woff2?h=ce42eae1) format('woff2');font-weight:500;font-display:swap}
-@font-face{font-family:SignHeading;src:url(fonts/heading.woff2?h=3a91200a) format('woff2');font-display:swap}
-@font-face{font-family:SignCountdown;src:url(fonts/countdown.woff2?h=0c2b746f) format('woff2');font-display:swap}
-@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-3Light.woff2?h=f1edc1c5) format('woff2');font-weight:300;font-display:swap}
-@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-4Regular.woff2?h=4211a9ba) format('woff2');font-weight:400;font-display:swap}
-@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-5Medium.woff2?h=56465b30) format('woff2');font-weight:500;font-display:swap}
+@font-face{font-family:InnDisplay;src:url(fonts/GmarketSansTTFMedium.woff2?h=0a9e2f73) format('woff2');font-weight:500;font-display:swap}
+@font-face{font-family:SignHeading;src:url(fonts/heading.woff2?h=cf6da476) format('woff2');font-display:swap}
+@font-face{font-family:SignCountdown;src:url(fonts/countdown.woff2?h=7fc1e6a2) format('woff2');font-display:swap}
+@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-3Light.woff2?h=5bdb7c33) format('woff2');font-weight:300;font-display:swap}
+@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-4Regular.woff2?h=a7b0c4b8) format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-5Medium.woff2?h=a93dafd3) format('woff2');font-weight:500;font-display:swap}
 .build-sign{
   position:absolute;left:618px;top:607px;transform:translate(-50%,-100%);width:9.5em;aspect-ratio:264/167;
   background:url(img/build-sign.webp?h=6266943f) center/contain no-repeat;image-rendering:pixelated;pointer-events:none;
@@ -3770,6 +3770,16 @@ body.in-guest-debut .board-site::before,body.in-guest-debut .board-site::after{a
     <path fill="#ffc640" d="M19 17h1v1h2v1h-2v2h-1v-2h-2v-1h2zM16 2h2v1h1v1h1v2h-1V5h-1V4h-1V3h-1zm4 0h1v1h1v2h-1V4h-1z"/>
     <path fill="#fffbe1" d="M19 18h1v1h-1z"/>
   </symbol>
+  <!-- DEV_ONLY_START -->
+  <symbol id="book-icon-lightning-spear" viewBox="0 0 24 24" stroke="none" shape-rendering="crispEdges">
+    <path fill="#392256" d="M1 21h2v-2h2v-2h2v-2h2v-2H5v-2h2V9h2V7h2V5h2V3h2V2h8v2h-2v2h-2v2h-2v1h3v2h-2v2h-3v2h-3v2h-2v2H7v2H4v2H1z"/>
+    <path fill="#e99029" d="M3 21 12 12H7l9-9h5l-7 7h4z"/>
+    <path fill="#ffdb54" d="M4 20 13 11H8l8-8h4l-7 7h4z"/>
+    <path fill="#fff8bc" d="M5 19 14 10h-4l7-7h2l-7 6h4z"/>
+    <path fill="#65379a" d="M3 2h2v2h2v2H5v2H3V6H1V4h2zm15 13h2v2h2v2h-2v2h-2v-2h-2v-2h2zM11 20h2v2h-2zM2 10h2v2H2z"/>
+    <path fill="#ead3ff" d="M3 4h2v2H3zm15 13h2v2h-2z"/>
+  </symbol>
+  <!-- DEV_ONLY_END -->
   <symbol id="book-icon-wooden-sword" viewBox="0 0 24 24" stroke="none" shape-rendering="crispEdges">
     <path fill="#dc8331" d="M22 10v5h-1v2h-2v2h-3v1h-3v-1h2v-1h2v-1h1v-1h1v-2h1v-2h1v-2z"/>
     <path fill="#ffcc53" d="M21 11v4h-1v2h-2v1h-2v1h-4v-1h2v-1h2v-1h2v-2h1v-2h1v-1z"/>
@@ -4050,7 +4060,17 @@ const GUESTS=[
   stayActivities:[...STAY_ACTIVITIES,'잎사귀 밑에 숨어 웃음 참는 중','베개로 가짜 미연을 만드는 중','문 뒤에서 깜짝 인사를 준비하는 중'],
   guide:{intro:'탱커와 딜러를 겸하는 장난꾸러기.\n몰래 숨어서 웃음을 참아도\n들썩이는 잎사귀에 금세 들킨다.\n미연 앤 비연~',unlock:'여관 6레벨부터 찾아오는 미연을 만난다.'},
   firstVisitWhen:s=>s.inn>=6,joinsQueueOnUnlock:true,
-  lodging:{level:6,weight:1,tier:0,food:0}}
+  lodging:{level:6,weight:1,tier:0,food:0}},
+ /* DEV_ONLY_START */
+ {id:'sleepy-duck',name:'덕철이',village:'애니모을',occupation:'마법사',adventureRank:'D',likes:[],dislikes:[],
+  skill:{name:'번개 창',icon:'lightning-spear',grade:'일반',target:'line',damage:50,
+    description(){return ['일직선으로 번개를 쏘아 ',this.damage,'의 데미지를 입힌다.'];}},
+  giftLine:'이거 드리려고… 하암, 안 자고 기다렸어요.',
+  stayActivities:[...STAY_ACTIVITIES,'마법책을 베고 자는 중','잠꼬대로 주문을 외우는 중','꿈속에서 구름을 타는 중'],
+  guide:{intro:'애니모을에서 온 잠꾸러기 마법사.\n주문을 외우다 꾸벅꾸벅 졸아도\n번개만큼은 똑바로 나간다.',unlock:'여관 7레벨부터 찾아오는 덕철이를 만난다.'},
+  firstVisitWhen:s=>s.inn>=7,joinsQueueOnUnlock:true,
+  lodging:{level:7,weight:1,tier:0,food:0}}
+ /* DEV_ONLY_END */
 ];
 // 방문 추첨에 쓰는 GUESTS 순서는 유지하고, 도감에서만 마을 책갈피 → 등급 → 첫 등장 레벨 → 이름순으로 번호를 매긴다.
 const GUEST_VILLAGES=[
@@ -5289,6 +5309,9 @@ const RESTAURANT_LEVELS={
   2:{inn:7,gold:4000,ms:4*60*60000,materials:[{...TWIG,amount:3},{...PEBBLE,amount:3},{...ROPE,amount:2}]}
 };
 const GUEST_VISIT_RANK_WEIGHTS={F:1,E:1};
+/* DEV_ONLY_START */
+GUEST_VISIT_RANK_WEIGHTS.D=1;
+/* DEV_ONLY_END */
 const MAX_VISIT_MISSES=20;
 // Relative service weights and service duration. The room has its own fixed clock.
 const GUEST_PREFERENCES={like:1.5,dislike:0.5,neutral:1};
@@ -8598,7 +8621,7 @@ const WORLD={"phases":{"dawn":{"bg":"img/sky/dawn/bg.webp?h=bd87ecd8","top":"#10
 // ===== ASSET HASH START =====
 // tools/prep-assets.py 가 만든 값. 손으로 고치지 말고 도구를 다시 돌린다.
 const ASSET_HASH={"img/items/bat-wing.webp":"ee4920fd","img/items/bone.webp":"229e396b","img/items/borders/border-hero.webp":"3420e809","img/items/borders/border-high.webp":"4a7086e0","img/items/borders/border-legend.webp":"a8837052","img/items/borders/border-legendary.webp":"ea04d188","img/items/borders/border-rare.webp":"b83136f1","img/items/borders/border-uncommon.webp":"2fc9b550","img/items/borders/border-unique.webp":"4ed4fb85","img/items/broken-arrow.webp":"c4513f2e","img/items/gravel.webp":"be6cafaa","img/items/leaf.webp":"2dc55012","img/items/leather.webp":"83e3d5c2","img/items/pebble.webp":"bb421cfb","img/items/rope.webp":"d5efab0c","img/items/slime-jelly.webp":"b143caac","img/items/spider-silk.webp":"05276df5","img/items/twig.webp":"90b243ce","img/items/wild-mushroom.webp":"adb7aefd","img/items/wolf-tooth.webp":"ab453918","img/items/worn-glove.webp":"1db7593b","img/guestbook/catalog/anonymous-guest.webp":"5697e2fe","img/guestbook/catalog/bag.webp":"5ce37547","img/guestbook/catalog/chest.webp":"82af622d","img/guestbook/catalog/mushroom-soup.webp":"9d455d96","img/guestbook/catalog/oakleaf-potion.webp":"5baa3213","img/guestbook/catalog/wooden-cookbook.webp":"bd7a9b3b","img/tutorial/bag-items.webp":"c3bcd972","img/tutorial/bathing.webp":"cdc91759","img/tutorial/guest-cards.webp":"0db8839f","img/tutorial/item-sale.webp":"d454b4b7","img/tutorial/merchant-level.webp":"1d96952d","img/tutorial/merchant-loot.webp":"37206ff0","img/tutorial/merchant-shelf.webp":"fdba49d0","img/tutorial/merchant-visit.webp":"119f0df1","img/tutorial/return-gift.webp":"7e9337f1","img/tutorial/spring-hours.webp":"d473d2b6","img/tutorial/walking.webp":"78d61a86","img/restaurant/order-tickets/bone-soup.webp":"a6143b28","img/restaurant/order-tickets/chill.webp":"48a30df4","img/restaurant/order-tickets/coin.webp":"ba502254","img/restaurant/order-tickets/cookbook.webp":"cf108762","img/restaurant/order-tickets/crate.webp":"3e7a6121","img/restaurant/order-tickets/flip.webp":"afcb85ec","img/restaurant/order-tickets/frame.webp":"18f30c34","img/restaurant/order-tickets/fried-bat-wings.webp":"e3facc88","img/restaurant/order-tickets/header.webp":"9d32e7ee","img/restaurant/order-tickets/lock.webp":"1ac7faff","img/restaurant/order-tickets/mushroom-pudding.webp":"8dca65e5","img/restaurant/order-tickets/panel-wood.webp":"67f85474","img/restaurant/order-tickets/restaurant-lv1.webp":"def92d42","img/restaurant/order-tickets/restaurant-lv2-preview.webp":"98a3a91c","img/restaurant/order-tickets/shelf-frame.webp":"815c8ce7","img/restaurant/order-tickets/shelf-plate.webp":"b5f3e466","img/restaurant/order-tickets/shelf-wood.webp":"819897cb","img/restaurant/order-tickets/slime-pudding.webp":"bc7a50eb","img/restaurant/order-tickets/stir.webp":"98c30fe7","img/restaurant/order-tickets/upgrade.webp":"297a80b2","audio/inn-theme-2.mp3":"de4b79db","audio/inn-theme-3.mp3":"cd58d405","audio/inn-theme-4.mp3":"67d60e5f","audio/inn-theme-5.mp3":"94db9525","audio/inn-theme.mp3":"4001084b"};
-const BUILD='8136ee96f47d';
+const BUILD='e1f5b8a90864';
 // ===== ASSET HASH END =====
 // Every picture and font address carries a fingerprint of the file, so a changed file is fetched
 // at once and an unchanged one stays cached. Addresses written in this file are stamped by the tool;
@@ -10969,7 +10992,7 @@ function viewLog(){
    +'<button type="button" class="register-button" data-act="settings" aria-haspopup="dialog">백업</button>';
 }
 /* DEV_ONLY_START */
-// 등록 전 모험가의 원화와 동작만 비교한다. 방문·진화·도감 기록은 건드리지 않는다.
+// 덕철이의 동작만 비교한다. 방문·진화·도감 기록은 건드리지 않는다.
 const DUCK_POSES=[
   ['꾸벅꾸벅','doze',100],['숨쉬기','idle'],['눈 깜빡임','blink',90],['두리번거리기','lookAround',140],
   ['앞으로 걷기','walkFront',800/12],['뒤로 걷기','walkBack',800/12],
@@ -10981,7 +11004,7 @@ const DUCK_POSES=[
   ['온천','soak'],['온천 눈 깜빡임','soakBlink',90],['식사','dine'],['정면','front'],['증명사진','portrait']
 ];
 function devDuckPreview(){
-  return '<details class="dev-ducks"><summary>잠꾸러기 오리 · 모션 보기</summary>'
+  return '<details class="dev-ducks"><summary>덕철이 · 모션 보기</summary>'
     +'<select aria-label="오리 동작">'+DUCK_POSES.map(([label])=>'<option>'+label+'</option>').join('')+'</select>'
     +'<div class="dev-duck-stage">'+[1,2,3].map(stage=>'<figure><i class="guest-sprite"></i><figcaption>'+stage+'성</figcaption></figure>').join('')
     +'</div></details>';
