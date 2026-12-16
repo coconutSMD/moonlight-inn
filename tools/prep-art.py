@@ -1248,7 +1248,7 @@ def prepare_tutorial_photos(art, folder, check_only):
 def prepare_battle(art, check_only):
     sizes = {'board': (1152, 1728), 'forest': (1774, 887)}
     # Phaser 장당 128px, 종류별 한 줄. dev/index.html의 BT_ROWS와 같은 순서.
-    rows = ('sword', 'axe', 'bow', 'punch', 'swing', 'thrust', 'stone')
+    rows = ('sword', 'axe', 'bow', 'punch', 'swing', 'thrust', 'stone', 'kick', 'rest', 'heavyPunch', 'heavySwing', 'heavyKick', 'boulder', 'triple', 'lunch')
     sheet = Image.new('RGBA', (7*128, len(rows)*128))
     for key in rows:
         for level in range(1, 8 if key in ('sword', 'axe', 'bow') else 6):
