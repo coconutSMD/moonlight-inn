@@ -1259,11 +1259,18 @@ def prepare_battle_panel(art, check_only):
                if p.stem not in ('forest', 'player_name_plate', 'profile_inner_border')}
     # 전투 준비에는 모험 창의 나뭇잎 장식이 있는 원본 버튼을 쓴다.
     sources['button_battle'] = Path(art) / 'ui/adventure-popup/buttons/secondary_normal.png'
+    pack_battle_atlas(sources, dst / 'preparation', check_only)
+    home = {key: src.parent / 'home' / f'{key}.png' for key in ('quest_board', 'gold', 'material', 'xp')}
+    pack_battle_atlas(home, dst / 'home', check_only)
+
+
+def pack_battle_atlas(sources, output, check_only):
     parts = []
     for name, path in sources.items():
         with Image.open(path) as im:
             parts.append((im.height, im.width, name))
-    atlas = Image.new('RGBA', (2048, 2048))
+    width = min(2048, 1 + sum(w + 2 for _, w, _ in parts))
+    atlas = Image.new('RGBA', (width, 2048))
     frames = {}
     rows = {}
     bottom = 1
@@ -1277,14 +1284,14 @@ def prepare_battle_panel(art, check_only):
             x, y = 1, bottom
             bottom = y + h + 2
         if x + w >= atlas.width or y + h >= atlas.height:
-            sys.exit(f'전투 준비 그림판 공간 부족: {path}')
+            sys.exit(f'전투 그림판 공간 부족: {path}')
         with Image.open(path) as im:
             atlas.paste(im.convert('RGBA'), (x, y))
         frames[name] = {'frame': dict(x=x, y=y, w=w, h=h), 'trimmed': False, 'rotated': False}
         rows[y] = x + w + 2
     if not check_only:
-        save(atlas.crop((0, 0, atlas.width, bottom)), dst / 'preparation.webp')
-        (dst / 'preparation.json').write_text(json.dumps({'frames': frames}, indent=2) + '\n', encoding='utf-8', newline='\n')
+        save(atlas.crop((0, 0, atlas.width, bottom)), output.with_suffix('.webp'))
+        output.with_suffix('.json').write_text(json.dumps({'frames': frames}, indent=2) + '\n', encoding='utf-8', newline='\n')
 
 
 def prepare_battle(art, check_only):
