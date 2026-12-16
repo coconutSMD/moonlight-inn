@@ -1453,6 +1453,25 @@ console.log('식당 완공 전후 웰컴 레시피북·차무새 선물 지급, 
   roll=originalRoll;
 }
 
+// 제작 체크리스트에서 고유 스킬을 확정할 때만 검사한다. 도감 공개 조건(skill.when)은 별개다.
+const characterDocs=path.join(__dirname,'../docs/캐릭터');
+for(const file of fs.readdirSync(characterDocs)){
+  if(!file.endsWith('.md'))continue;
+  const name=path.basename(file,'.md'),guest=game.GUESTS.find(g=>g.name===name);
+  if(guest?.adventureRank==='F')continue;
+  const doc=fs.readFileSync(path.join(characterDocs,file),'utf8');
+  const skills=doc.split(/^(?=- \[[ xX]\] \d+\. )/m).filter(s=>/^- \[[ xX]\] 9\. \*\*고유 스킬\*\*/.test(s));
+  if(guest?.skill)assert.ok(skills.length,name+' 고유 스킬 제작 항목 누락');
+  for(const skill of skills){
+    if(skill.startsWith('- [ ]')||(!guest&&/^.*\*\*고유 스킬\*\*\s*(?:F등급.*|해당 없음)/.test(skill)))continue;
+    const turns=skill.match(/\*\*발동 주기\(턴\)\*\*[ \t]*([^\r\n·]*)/)?.[1].trim();
+    const when=skill.match(/\*\*발동 조건\*\*[ \t]*([^\r\n·]*)/)?.[1].trim();
+    const hasCondition=when&&!/^(미정|해당 없음|없음|-|〔.*〕)$/.test(when);
+    assert.ok(/^[1-9]\d*$/.test(turns)||hasCondition,
+      name+' 고유 스킬에 발동 주기(턴) 또는 전투 발동 조건을 정한 뒤 완료해 주세요.');
+  }
+}
+
 // Chamusae's first admission reveals the north village and gives one tutorial book.
 {
   assert.deepEqual([chamusae.number,chamusae.adventureRank,chamusae.village],[17,'E','애니모을']);
