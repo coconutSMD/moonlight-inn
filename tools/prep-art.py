@@ -1246,7 +1246,7 @@ def prepare_tutorial_photos(art, folder, check_only):
                 save(photo, Path('dev/img/tutorial') / f'{name}.webp')
 
 def prepare_battle(art, check_only):
-    sizes = {'board': (1152, 1728)}
+    sizes = {'board': (1152, 1728), 'forest': (1774, 887)}
     for key in ('sword', 'axe', 'bow', 'punch', 'swing', 'thrust'):
         for level in range(1, 8 if key in ('sword', 'axe', 'bow') else 6):
             sizes[f'{key}-{level}'] = (128, 128)
@@ -1256,8 +1256,8 @@ def prepare_battle(art, check_only):
             if im.size != size:
                 sys.exit(f'{source}: {size} 크기를 확인해 주세요')
             if not check_only:
-                save(im.convert('RGBA'), Path('dev/img/battle') / f'{key}.webp')
-    print(f'전투 판과 마법 {len(sizes)}장 확인')
+                save(im.convert('RGBA'), Path('dev/img/battle') / f'{key}.webp', lossless=key != 'forest')
+    print(f'전투 배경과 판, 마법 {len(sizes)}장 확인')
 
 def main():
     args = [a for a in sys.argv[1:] if not a.startswith('--')]
