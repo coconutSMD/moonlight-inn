@@ -1247,7 +1247,10 @@ def prepare_tutorial_photos(art, folder, check_only):
 
 def prepare_battle(art, check_only):
     sizes = {'board': (1152, 1728), 'forest': (1774, 887)}
-    for key in ('sword', 'axe', 'bow', 'punch', 'swing', 'thrust', 'stone'):
+    # Phaser 장당 128px, 종류별 한 줄. dev/index.html의 BT_ROWS와 같은 순서.
+    rows = ('sword', 'axe', 'bow', 'punch', 'swing', 'thrust', 'stone')
+    sheet = Image.new('RGBA', (7*128, len(rows)*128))
+    for key in rows:
         for level in range(1, 8 if key in ('sword', 'axe', 'bow') else 6):
             sizes[f'{key}-{level}'] = (128, 128)
     for key, size in sizes.items():
@@ -1256,7 +1259,13 @@ def prepare_battle(art, check_only):
             if im.size != size:
                 sys.exit(f'{source}: {size} 크기를 확인해 주세요')
             if not check_only:
-                save(im.convert('RGBA'), Path('dev/img/battle') / f'{key}.webp', lossless=key != 'forest')
+                rgba = im.convert('RGBA')
+                save(rgba, Path('dev/img/battle') / f'{key}.webp', lossless=key != 'forest')
+                if '-' in key:
+                    kind, level = key.split('-')
+                    sheet.paste(rgba, ((int(level)-1)*128, rows.index(kind)*128))
+    if not check_only:
+        save(sheet, Path('dev/img/battle/magic.webp'))
     print(f'전투 배경과 판, 마법 {len(sizes)}장 확인')
 
 def main():
