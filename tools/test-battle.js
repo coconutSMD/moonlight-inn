@@ -58,9 +58,26 @@ function use(s,id,level=1){s.battle.board[0]=tile(id,level);return sim.battleUse
     b.board[1]=tile('axe',level);assert(!sim.battleMove(b,0,1));
     assert.deepEqual(b.board[0],tile(id,level));
   }
+  b.board.fill(null);
   for(const corrupt of [{board:[]},{cleared:1},{stage:6},{skills:['abc']},{offer:'abc'},{mana:-1},{foe:null}]){
     assert(!sim.battleValid({...b,...corrupt}));
   }
+}
+// 전투는 여관 운영 8시간 제한과 별개다. 장기 미접속으로 마력 외에는 진행되지 않는다.
+{
+  const s=fresh(),b=s.battle;
+  Object.assign(b,{site:sites[2].id,stage:3,cleared:{[sites[2].id]:2},hp:26,
+    foe:{name:'말랑 슬라임',hp:300},skills:['punch','focus'],mana:3,regenAt:Date.now()-365*86400000});
+  b.board[31]=tile('punch',3);b.board[56]=tile('axe',2);
+  use(s,'shield',3);use(s,'focus',2);
+  const restored=reload(s);
+  assert.deepEqual(restored.battle,{...b,mana:10,regenAt:restored.battle.regenAt});
+  const result=sim.battleUse(restored,56);
+  assert.deepEqual([result.amount,result.echo,restored.battle.phase],[35,24,'enemy']);
+  const next=reload(restored);
+  assert.equal(sim.battleMonsterTurn(next.battle).hit,0);
+  next.battle.regenAt=Date.now()-30*86400000;
+  assert.equal(reload(next).battle.mana,12);
 }
 {
   const s=fresh(),b=s.battle,hp=b.hp;
