@@ -1247,7 +1247,7 @@ def prepare_tutorial_photos(art, folder, check_only):
 
 def prepare_battle(art, check_only):
     sizes = {'board': (1152, 1728), 'forest': (1774, 887)}
-    for key in ('sword', 'axe', 'bow', 'punch', 'swing', 'thrust'):
+    for key in ('sword', 'axe', 'bow', 'punch', 'swing', 'thrust', 'stone'):
         for level in range(1, 8 if key in ('sword', 'axe', 'bow') else 6):
             sizes[f'{key}-{level}'] = (128, 128)
     for key, size in sizes.items():
