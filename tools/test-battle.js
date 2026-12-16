@@ -10,7 +10,8 @@ const sim=new Function('Math',logic+`
   const GAME_VERSION=DEV_VERSION;
   return {newState,parseSave,keeperStats,keeperFrom,keeperBonuses,BATTLE_SITES,BATTLE_SKILLS,battleMonster,battlePrepare,battleStart,
     battleSummon,battleMove,battleSort,battleQueue,battleUse,battlePass,battleMonsterTurn,battleLose,battleProceed,battleChoose,battleOffer,
-    battleValid,battlePrize,battleRecharge,battleRecover,restoreBattle,BATTLE_ENEMY_FRAME};
+    battleValid,battlePrize,battleRecharge,battleRecover,restoreBattle,BATTLE_ENEMY_FRAME,
+    battleGuideDue,battlePractice,finishBattleGuide};
 `)(math);
 const {BATTLE_SITES:sites,BATTLE_SKILLS:skills}=sim;
 // 연출은 행동 결과만 읽는다. 레벨별 그림과 1초 안에 끝나는지 따로 확인한다.
@@ -436,4 +437,75 @@ for(const forfeit of [false,true]){
   assert.equal(s.innTickets,0);assert.equal(s.costume.tickets,0);
   assert.deepEqual(reload(s).battle,s.battle);
 }
-console.log('전투 OK · F 18곳 90스테이지 · 스킬 15종 · 소환/합성/턴 · 중단/복구 · 최초 보상/증강');
+// 안내가 끝날 때까지 원본에는 연습판이나 완료 기록이 남지 않는다.
+function lesson(s){
+  const before=structuredClone(s.battle);
+  const game=sim.battlePractice(s),b=game.battle;
+  assert(sim.battlePrepare(game)&&sim.battleStart(game));
+  for(let n=0;n<6;n++)assert(sim.battleSummon(b,Date.now(),true));
+  assert(!sim.battleSummon(b,Date.now(),true));
+  assert.deepEqual(b.board.filter(Boolean).map(m=>m.id),['sword','sword','helm','helm','punch','punch']);
+  assert.equal(b.mana,19);
+  assert(sim.battleMove(b,23,24)&&sim.battleQueue(b,24));
+  assert.deepEqual(b.queue,[tile('sword',2)]);
+  assert(sim.battlePass(b)&&sim.battleUse(game));
+  const interrupted=reload(s);
+  assert(sim.battleGuideDue(interrupted));
+  assert.deepEqual(interrupted.battle,before);
+  assert(sim.battleMonsterTurn(b));
+  assert.equal(b.mana,24);
+  assert(sim.finishBattleGuide(s,game));
+  assert(!sim.battleGuideDue(reload(s)));
+  assert(!sim.finishBattleGuide(s,game));
+}
+{
+  const s=sim.newState();
+  s.inn=5;s.welcomeLevels=[2,3,5];
+  assert(!sim.battleGuideDue(s));
+  s.inn=6;
+  assert(sim.battleGuideDue(s));
+  lesson(s);
+  const b=s.battle;
+  assert.equal(b.phase,'player');
+  assert.deepEqual(b.skills,[]);
+  assert.equal(b.board.filter(m=>m?.borrowed).length,2);
+  assert.deepEqual(reload(s).battle,b);
+  const extra=structuredClone(b);
+  extra.queue.push({...tile('punch'),borrowed:true});
+  assert(!sim.battleValid(extra));
+  assert(!sim.battleValid({...b,stage:2}));
+  for(const cause of ['clear','defeat','giveUp']){
+    const copy=reload(s),c=copy.battle;
+    assert(sim.battleQueue(c,51));
+    if(cause==='clear'){
+      c.foe.hp=1;
+      c.queue.unshift(tile());
+      assert(sim.battlePass(c)&&sim.battleUse(copy));
+      assert.equal(c.phase,'won');
+      assert.deepEqual(c.board.filter(Boolean),[tile('helm'),tile('helm')]);
+    }else if(cause==='defeat'){
+      c.hp=1;
+      assert(sim.battlePass(c)&&sim.battleUse(copy)&&sim.battleMonsterTurn(c));
+      assert.equal(c.phase,'lost');
+    }else assert(sim.battleLose(c));
+    assert(![...c.queue,...c.board].some(m=>m?.id==='punch'),cause);
+    assert.deepEqual(reload(copy).battle,c);
+  }
+  assert(sim.battleSort(b)&&sim.battleMove(b,2,3));
+  assert.deepEqual(b.board[3],{...tile('punch',2),borrowed:true});
+  assert(sim.battleQueue(b,3));
+  assert.deepEqual(reload(s).battle,b);
+  assert(sim.battlePass(b)&&sim.battleUse(s)&&sim.battleMonsterTurn(b));
+  while(b.mana)assert(sim.battleSummon(b));
+  assert(!b.board.some(m=>m?.id==='punch'));
+}
+{
+  const s=fresh(),b=s.battle;
+  s.inn=7;delete s.battleGuideDone;
+  b.skills=['punch'];b.mana=32;b.turnSummons=12;
+  b.board[24]=tile('punch',3);b.queue.push(tile('helm',2));
+  const original=structuredClone(b);
+  lesson(s);
+  assert.deepEqual(reload(s).battle,original);
+}
+console.log('전투 OK · F 18곳 90스테이지 · 스킬 15종 · 소환/합성/턴 · 중단/복구 · 최초 보상/증강 · 6레벨 안내/대여 회수');

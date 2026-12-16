@@ -684,7 +684,7 @@ def check_guest_skill(browser, url, captures=None):
         const ids=['dodoring','bami','haeba','puru','dor','solpangu','soongi','chamusae','mogu','todok','miyo'];
         localStorage.setItem('moonlight-inn-v1:dev:confirmed-release','999.0/999.0');
         localStorage.setItem('dev:moonlight-inn-v1',JSON.stringify({
-            v:1,season:1,innkeeper:'솔잎',inn:6,examGiftClaimed:true,welcomeLevels:[2,3,5],boardBuilt:true,hotSpringLevel:2,
+            v:1,season:1,innkeeper:'솔잎',inn:6,examGiftClaimed:true,battleGuideDone:true,welcomeLevels:[2,3,5],boardBuilt:true,hotSpringLevel:2,
             heroes:{},parties:[],guests:[],gold:4500,openingCue:'',dodoringLetter:'read',
             nextGuest:1e12,lastSeen:Date.now(),discovered:ids,seen:{두더진:1},
             guestWorld:{introduced:ids,guestbookGuide:'read',merchantGuide:'read'}
@@ -1483,7 +1483,7 @@ def check_deokcheol_visit(browser, url, captures=None):
         const ids=['dodoring','bami','haeba','puru','dor','namuna','jinuk','bosong','yeoul','beoseo',
                    'danhong','chamusae','soongi','solpangu','eunaeng','mogu','todok','miyo'];
         localStorage.setItem('dev:moonlight-inn-v1', JSON.stringify({
-            v:1,season:1,innkeeper:'솔잎',inn:7,gold:1000,examGiftClaimed:true,welcomeLevels:[2,3,5],boardBuilt:true,
+            v:1,season:1,innkeeper:'솔잎',inn:7,gold:1000,examGiftClaimed:true,battleGuideDone:true,welcomeLevels:[2,3,5],boardBuilt:true,
             heroes:{},parties:[],guests:[],openingCue:'',dodoringLetter:'read',discovered:ids,
             nextGuest:2000,lastSeen:Date.now(),guestWorld:{introduced:ids,guestbookGuide:'read',
             merchantGuide:'read',preferenceGuide:'read',itemGuide:'read'}
