@@ -239,9 +239,17 @@ for(const forfeit of [false,true]){
   }
   assert.deepEqual([b.phase,b.site,b.stage,b.reward],['lost',sites[1].id,1,null]);
   assert.deepEqual(balance(s),earned);
-  const retry=reload(s);
+  let retry=reload(s);
   assert.deepEqual(balance(retry),earned);
-  retry.battle.phase='ready';assert(sim.battleStart(retry));
+  assert(!sim.battleStart(retry));
+  assert(sim.battlePrepare(retry));
+  assert.deepEqual([retry.battle.phase,retry.battle.site,retry.battle.stage],['ready',sites[1].id,1]);
+  const foe=retry.battle.foe;
+  assert.ok(foe?.hp>0);
+  retry=reload(retry);
+  assert(sim.battleStart(retry));
+  assert.deepEqual(retry.battle.foe,foe);
+  assert.equal(retry.battle.hp,sim.keeperStats(retry.keeper).hp);
   use(retry,'sword',7);
   assert.deepEqual(retry.battle.reward,{gold:0,items:[],exp:0});
   assert.deepEqual(balance(retry),earned);
@@ -257,7 +265,7 @@ for(const forfeit of [false,true]){
   assert(sim.battleProceed(s));assert.equal(b.mana,22);assert.deepEqual(b.board[1],tile('bow',3));
   assert(!sim.battleProceed(s));assert(!sim.battleLose(b));
   assert.equal(b.phase,'ready');assert(sim.battleStart(s));assert(sim.battleLose(b));
-  b.phase='ready';sim.battleStart(s);
+  assert(sim.battlePrepare(s));assert(sim.battleStart(s));
   use(s,'sword',7);
   assert.deepEqual([s.gold,s.keeper.exp,JSON.stringify(s.guestWorld.items)],before);
   assert.equal(b.reward.gold,0);
