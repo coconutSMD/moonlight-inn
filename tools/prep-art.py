@@ -1262,6 +1262,9 @@ def prepare_battle_panel(art, check_only):
     pack_battle_atlas(sources, dst / 'preparation', check_only)
     home = {key: src.parent / 'home' / f'{key}.png' for key in ('quest_board', 'gold', 'material', 'xp')}
     pack_battle_atlas(home, dst / 'home', check_only)
+    # 모험지 ID로 카드 배경을 찾는다. 숲 배경은 준비 화면의 route.webp와 같다.
+    overview = {p.stem: p for p in (src.parent / 'overview').glob('*.png')}
+    pack_battle_atlas(overview, dst / 'overview', check_only)
 
 
 def pack_battle_atlas(sources, output, check_only):

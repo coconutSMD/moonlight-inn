@@ -378,6 +378,11 @@ for(const forfeit of [false,true]){
   assert.equal(sites[14].elite,'너구리 삼형제');
   assert.equal(sites[17].id,'drive-wolves-from-gate');
   const frames=sim.BATTLE_ENEMY_FRAME;
+  const overview=JSON.parse(fs.readFileSync(path.join(__dirname,'../dev/img/battle/overview.json'),'utf8'));
+  for(const site of sites){
+    const card=overview.frames[site.id]?.frame;
+    assert(card&&card.w===824&&card.h===134,site.id);
+  }
   assert.equal(frames.size,44);
   const names=sites.flatMap(site=>sim.battleMonster(site,1).names);
   assert.deepEqual([...new Set(names)].map(name=>frames.get(name)),[0,1,2,3,4,5,6,7]);

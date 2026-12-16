@@ -1,0 +1,394 @@
+{
+  "frames": {
+    "frame_normal": {
+      "frame": {
+        "x": 1,
+        "y": 1,
+        "w": 834,
+        "h": 144
+      },
+      "trimmed": false,
+      "rotated": false
+    },
+    "frame_current": {
+      "frame": {
+        "x": 837,
+        "y": 1,
+        "w": 834,
+        "h": 144
+      },
+      "trimmed": false,
+      "rotated": false
+    },
+    "transplant-plants": {
+      "frame": {
+        "x": 1,
+        "y": 147,
+        "w": 824,
+        "h": 134
+      },
+      "trimmed": false,
+      "rotated": false
+    },
+    "see-off-adventurers": {
+      "frame": {
+        "x": 827,
+        "y": 147,
+        "w": 824,
+        "h": 134
+      },
+      "trimmed": false,
+      "rotated": false
+    },
+    "photograph-returning-party": {
+      "frame": {
+        "x": 1,
+        "y": 283,
+        "w": 824,
+        "h": 134
+      },
+      "trimmed": false,
+      "rotated": false
+    },
+    "pack-dirt-path": {
+      "frame": {
+        "x": 827,
+        "y": 283,
+        "w": 824,
+        "h": 134
+      },
+      "trimmed": false,
+      "rotated": false
+    },
+    "observe-ants": {
+      "frame": {
+        "x": 1,
+        "y": 419,
+        "w": 824,
+        "h": 134
+      },
+      "trimmed": false,
+      "rotated": false
+    },
+    "make-flowerpot": {
+      "frame": {
+        "x": 827,
+        "y": 419,
+        "w": 824,
+        "h": 134
+      },
+      "trimmed": false,
+      "rotated": false
+    },
+    "listen-to-heroes": {
+      "frame": {
+        "x": 1,
+        "y": 555,
+        "w": 824,
+        "h": 134
+      },
+      "trimmed": false,
+      "rotated": false
+    },
+    "guide-new-adventurer": {
+      "frame": {
+        "x": 827,
+        "y": 555,
+        "w": 824,
+        "h": 134
+      },
+      "trimmed": false,
+      "rotated": false
+    },
+    "guide-field-trip": {
+      "frame": {
+        "x": 1,
+        "y": 691,
+        "w": 824,
+        "h": 134
+      },
+      "trimmed": false,
+      "rotated": false
+    },
+    "fill-road-holes": {
+      "frame": {
+        "x": 827,
+        "y": 691,
+        "w": 824,
+        "h": 134
+      },
+      "trimmed": false,
+      "rotated": false
+    },
+    "fetch-food-and-water": {
+      "frame": {
+        "x": 1,
+        "y": 827,
+        "w": 824,
+        "h": 134
+      },
+      "trimmed": false,
+      "rotated": false
+    },
+    "dry-muddy-path": {
+      "frame": {
+        "x": 827,
+        "y": 827,
+        "w": 824,
+        "h": 134
+      },
+      "trimmed": false,
+      "rotated": false
+    },
+    "drive-wolves-from-gate": {
+      "frame": {
+        "x": 1,
+        "y": 963,
+        "w": 824,
+        "h": 134
+      },
+      "trimmed": false,
+      "rotated": false
+    },
+    "deliver-adventurer-supplies": {
+      "frame": {
+        "x": 827,
+        "y": 963,
+        "w": 824,
+        "h": 134
+      },
+      "trimmed": false,
+      "rotated": false
+    },
+    "clear-monster-remains": {
+      "frame": {
+        "x": 1,
+        "y": 1099,
+        "w": 824,
+        "h": 134
+      },
+      "trimmed": false,
+      "rotated": false
+    },
+    "clear-grass": {
+      "frame": {
+        "x": 827,
+        "y": 1099,
+        "w": 824,
+        "h": 134
+      },
+      "trimmed": false,
+      "rotated": false
+    },
+    "clean-forest-path": {
+      "frame": {
+        "x": 1,
+        "y": 1235,
+        "w": 824,
+        "h": 134
+      },
+      "trimmed": false,
+      "rotated": false
+    },
+    "care-for-gate-puppy": {
+      "frame": {
+        "x": 827,
+        "y": 1235,
+        "w": 824,
+        "h": 134
+      },
+      "trimmed": false,
+      "rotated": false
+    },
+    "node_normal_active": {
+      "frame": {
+        "x": 1673,
+        "y": 1,
+        "w": 86,
+        "h": 86
+      },
+      "trimmed": false,
+      "rotated": false
+    },
+    "node_elite_active": {
+      "frame": {
+        "x": 1761,
+        "y": 1,
+        "w": 86,
+        "h": 86
+      },
+      "trimmed": false,
+      "rotated": false
+    },
+    "node_boss_active": {
+      "frame": {
+        "x": 1849,
+        "y": 1,
+        "w": 86,
+        "h": 86
+      },
+      "trimmed": false,
+      "rotated": false
+    },
+    "node_normal_inactive": {
+      "frame": {
+        "x": 1937,
+        "y": 1,
+        "w": 66,
+        "h": 66
+      },
+      "trimmed": false,
+      "rotated": false
+    },
+    "node_normal": {
+      "frame": {
+        "x": 1653,
+        "y": 147,
+        "w": 66,
+        "h": 66
+      },
+      "trimmed": false,
+      "rotated": false
+    },
+    "node_elite_inactive": {
+      "frame": {
+        "x": 1721,
+        "y": 147,
+        "w": 66,
+        "h": 66
+      },
+      "trimmed": false,
+      "rotated": false
+    },
+    "node_elite": {
+      "frame": {
+        "x": 1789,
+        "y": 147,
+        "w": 66,
+        "h": 66
+      },
+      "trimmed": false,
+      "rotated": false
+    },
+    "node_boss_inactive": {
+      "frame": {
+        "x": 1857,
+        "y": 147,
+        "w": 66,
+        "h": 66
+      },
+      "trimmed": false,
+      "rotated": false
+    },
+    "node_boss": {
+      "frame": {
+        "x": 1925,
+        "y": 147,
+        "w": 66,
+        "h": 66
+      },
+      "trimmed": false,
+      "rotated": false
+    },
+    "scroll_track": {
+      "frame": {
+        "x": 2005,
+        "y": 1,
+        "w": 8,
+        "h": 64
+      },
+      "trimmed": false,
+      "rotated": false
+    },
+    "scroll_thumb": {
+      "frame": {
+        "x": 2015,
+        "y": 1,
+        "w": 8,
+        "h": 64
+      },
+      "trimmed": false,
+      "rotated": false
+    },
+    "header_wood": {
+      "frame": {
+        "x": 1,
+        "y": 1371,
+        "w": 1536,
+        "h": 62
+      },
+      "trimmed": false,
+      "rotated": false
+    },
+    "back_plate": {
+      "frame": {
+        "x": 1993,
+        "y": 147,
+        "w": 48,
+        "h": 44
+      },
+      "trimmed": false,
+      "rotated": false
+    },
+    "filter_selected": {
+      "frame": {
+        "x": 1653,
+        "y": 283,
+        "w": 104,
+        "h": 42
+      },
+      "trimmed": false,
+      "rotated": false
+    },
+    "filter_normal": {
+      "frame": {
+        "x": 1759,
+        "y": 283,
+        "w": 104,
+        "h": 42
+      },
+      "trimmed": false,
+      "rotated": false
+    },
+    "status_current": {
+      "frame": {
+        "x": 1865,
+        "y": 283,
+        "w": 88,
+        "h": 28
+      },
+      "trimmed": false,
+      "rotated": false
+    },
+    "stage_check": {
+      "frame": {
+        "x": 2025,
+        "y": 1,
+        "w": 18,
+        "h": 18
+      },
+      "trimmed": false,
+      "rotated": false
+    },
+    "progress_track": {
+      "frame": {
+        "x": 1653,
+        "y": 419,
+        "w": 340,
+        "h": 13
+      },
+      "trimmed": false,
+      "rotated": false
+    },
+    "progress_fill": {
+      "frame": {
+        "x": 1955,
+        "y": 283,
+        "w": 12,
+        "h": 12
+      },
+      "trimmed": false,
+      "rotated": false
+    }
+  }
+}
