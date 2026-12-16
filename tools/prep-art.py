@@ -1245,7 +1245,40 @@ def prepare_tutorial_photos(art, folder, check_only):
             if not check_only:
                 save(photo, Path('dev/img/tutorial') / f'{name}.webp')
 
+def prepare_battle_panel(art, check_only):
+    # 큰 숲 배경만 따로 압축하고 나머지는 Phaser가 한 번에 읽는 그림판에 넣는다.
+    src = Path(art) / 'battle/preparation'
+    dst = Path('dev/img/battle')
+    with Image.open(src / 'forest.png') as forest:
+        if forest.size != (644, 966):
+            sys.exit('전투 준비 지도 크기를 확인해 주세요.')
+        if not check_only:
+            save(forest.convert('RGB'), dst / 'route.webp', lossless=False)
+    parts = []
+    for path in src.glob('*.png'):
+        if path.stem != 'forest':
+            with Image.open(path) as im:
+                parts.append((im.height, im.width, path))
+    atlas = Image.new('RGBA', (2048, 2048))
+    frames = {}
+    x = y = bottom = 1
+    for h, w, path in sorted(parts, reverse=True):
+        if x + w >= atlas.width:
+            x, y = 1, bottom
+        if x + w >= atlas.width or y + h >= atlas.height:
+            sys.exit(f'전투 준비 그림판 공간 부족: {path}')
+        with Image.open(path) as im:
+            atlas.paste(im.convert('RGBA'), (x, y))
+        frames[path.stem] = {'frame': dict(x=x, y=y, w=w, h=h), 'trimmed': False, 'rotated': False}
+        x += w + 2
+        bottom = max(bottom, y + h + 2)
+    if not check_only:
+        save(atlas.crop((0, 0, atlas.width, bottom)), dst / 'preparation.webp')
+        (dst / 'preparation.json').write_text(json.dumps({'frames': frames}, indent=2) + '\n', encoding='utf-8', newline='\n')
+
+
 def prepare_battle(art, check_only):
+    prepare_battle_panel(art, check_only)
     sizes = {'board': (1152, 1728), 'forest': (1774, 887)}
     # Phaser 장당 128px, 종류별 한 줄. dev/index.html의 BT_ROWS와 같은 순서.
     rows = ('sword', 'axe', 'bow', 'punch', 'swing', 'thrust', 'stone', 'kick', 'rest', 'heavyPunch', 'heavySwing', 'heavyKick', 'boulder', 'triple', 'lunch', 'shield', 'helm', 'armor', 'smash', 'doping', 'focus')

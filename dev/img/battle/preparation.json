@@ -1,0 +1,354 @@
+{
+  "frames": {
+    "left_paper": {
+      "frame": {
+        "x": 1,
+        "y": 1,
+        "w": 883,
+        "h": 865
+      },
+      "trimmed": false,
+      "rotated": false
+    },
+    "frame": {
+      "frame": {
+        "x": 886,
+        "y": 1,
+        "w": 650,
+        "h": 856
+      },
+      "trimmed": false,
+      "rotated": false
+    },
+    "stat_panel": {
+      "frame": {
+        "x": 1538,
+        "y": 1,
+        "w": 475,
+        "h": 428
+      },
+      "trimmed": false,
+      "rotated": false
+    },
+    "portrait_frame": {
+      "frame": {
+        "x": 1,
+        "y": 868,
+        "w": 328,
+        "h": 374
+      },
+      "trimmed": false,
+      "rotated": false
+    },
+    "profile_inner_border": {
+      "frame": {
+        "x": 331,
+        "y": 868,
+        "w": 314,
+        "h": 357
+      },
+      "trimmed": false,
+      "rotated": false
+    },
+    "profile_default": {
+      "frame": {
+        "x": 647,
+        "y": 868,
+        "w": 314,
+        "h": 357
+      },
+      "trimmed": false,
+      "rotated": false
+    },
+    "header_fade": {
+      "frame": {
+        "x": 963,
+        "y": 868,
+        "w": 644,
+        "h": 135
+      },
+      "trimmed": false,
+      "rotated": false
+    },
+    "shelf_empty": {
+      "frame": {
+        "x": 1609,
+        "y": 868,
+        "w": 356,
+        "h": 121
+      },
+      "trimmed": false,
+      "rotated": false
+    },
+    "target_reward_panel": {
+      "frame": {
+        "x": 1,
+        "y": 1244,
+        "w": 613,
+        "h": 114
+      },
+      "trimmed": false,
+      "rotated": false
+    },
+    "Bar_Empty": {
+      "frame": {
+        "x": 616,
+        "y": 1244,
+        "w": 448,
+        "h": 96
+      },
+      "trimmed": false,
+      "rotated": false
+    },
+    "node_normal_active": {
+      "frame": {
+        "x": 1066,
+        "y": 1244,
+        "w": 86,
+        "h": 86
+      },
+      "trimmed": false,
+      "rotated": false
+    },
+    "node_elite_active": {
+      "frame": {
+        "x": 1154,
+        "y": 1244,
+        "w": 86,
+        "h": 86
+      },
+      "trimmed": false,
+      "rotated": false
+    },
+    "node_boss_active": {
+      "frame": {
+        "x": 1242,
+        "y": 1244,
+        "w": 86,
+        "h": 86
+      },
+      "trimmed": false,
+      "rotated": false
+    },
+    "node_normal": {
+      "frame": {
+        "x": 1330,
+        "y": 1244,
+        "w": 66,
+        "h": 66
+      },
+      "trimmed": false,
+      "rotated": false
+    },
+    "node_elite": {
+      "frame": {
+        "x": 1398,
+        "y": 1244,
+        "w": 66,
+        "h": 66
+      },
+      "trimmed": false,
+      "rotated": false
+    },
+    "node_boss": {
+      "frame": {
+        "x": 1466,
+        "y": 1244,
+        "w": 66,
+        "h": 66
+      },
+      "trimmed": false,
+      "rotated": false
+    },
+    "button_battle": {
+      "frame": {
+        "x": 1,
+        "y": 1360,
+        "w": 613,
+        "h": 63
+      },
+      "trimmed": false,
+      "rotated": false
+    },
+    "header_wood": {
+      "frame": {
+        "x": 1,
+        "y": 1425,
+        "w": 1536,
+        "h": 62
+      },
+      "trimmed": false,
+      "rotated": false
+    },
+    "player_name_plate": {
+      "frame": {
+        "x": 1539,
+        "y": 1425,
+        "w": 469,
+        "h": 54
+      },
+      "trimmed": false,
+      "rotated": false
+    },
+    "button_overview": {
+      "frame": {
+        "x": 1,
+        "y": 1489,
+        "w": 185,
+        "h": 51
+      },
+      "trimmed": false,
+      "rotated": false
+    },
+    "button_costume": {
+      "frame": {
+        "x": 188,
+        "y": 1489,
+        "w": 328,
+        "h": 50
+      },
+      "trimmed": false,
+      "rotated": false
+    },
+    "button_party": {
+      "frame": {
+        "x": 518,
+        "y": 1489,
+        "w": 123,
+        "h": 48
+      },
+      "trimmed": false,
+      "rotated": false
+    },
+    "button_back": {
+      "frame": {
+        "x": 643,
+        "y": 1489,
+        "w": 48,
+        "h": 45
+      },
+      "trimmed": false,
+      "rotated": false
+    },
+    "current_label": {
+      "frame": {
+        "x": 693,
+        "y": 1489,
+        "w": 128,
+        "h": 39
+      },
+      "trimmed": false,
+      "rotated": false
+    },
+    "xp": {
+      "frame": {
+        "x": 823,
+        "y": 1489,
+        "w": 32,
+        "h": 32
+      },
+      "trimmed": false,
+      "rotated": false
+    },
+    "material": {
+      "frame": {
+        "x": 857,
+        "y": 1489,
+        "w": 32,
+        "h": 32
+      },
+      "trimmed": false,
+      "rotated": false
+    },
+    "luck": {
+      "frame": {
+        "x": 891,
+        "y": 1489,
+        "w": 32,
+        "h": 32
+      },
+      "trimmed": false,
+      "rotated": false
+    },
+    "level": {
+      "frame": {
+        "x": 925,
+        "y": 1489,
+        "w": 32,
+        "h": 32
+      },
+      "trimmed": false,
+      "rotated": false
+    },
+    "hp": {
+      "frame": {
+        "x": 959,
+        "y": 1489,
+        "w": 32,
+        "h": 32
+      },
+      "trimmed": false,
+      "rotated": false
+    },
+    "gold": {
+      "frame": {
+        "x": 993,
+        "y": 1489,
+        "w": 32,
+        "h": 32
+      },
+      "trimmed": false,
+      "rotated": false
+    },
+    "attack": {
+      "frame": {
+        "x": 1027,
+        "y": 1489,
+        "w": 32,
+        "h": 32
+      },
+      "trimmed": false,
+      "rotated": false
+    },
+    "hp_track": {
+      "frame": {
+        "x": 1061,
+        "y": 1489,
+        "w": 425,
+        "h": 16
+      },
+      "trimmed": false,
+      "rotated": false
+    },
+    "hp_fill": {
+      "frame": {
+        "x": 1488,
+        "y": 1489,
+        "w": 238,
+        "h": 12
+      },
+      "trimmed": false,
+      "rotated": false
+    },
+    "enemy_hp_track": {
+      "frame": {
+        "x": 1728,
+        "y": 1489,
+        "w": 238,
+        "h": 8
+      },
+      "trimmed": false,
+      "rotated": false
+    },
+    "enemy_hp_fill": {
+      "frame": {
+        "x": 1,
+        "y": 1542,
+        "w": 236,
+        "h": 6
+      },
+      "trimmed": false,
+      "rotated": false
+    }
+  }
+}

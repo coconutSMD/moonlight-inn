@@ -8,7 +8,7 @@ const math=Object.create(Math);
 math.random=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296);
 const sim=new Function('Math',logic+`
   const GAME_VERSION=DEV_VERSION;
-  return {newState,parseSave,keeperStats,keeperFrom,keeperBonuses,BATTLE_SITES,BATTLE_SKILLS,battleMonster,battleStart,
+  return {newState,parseSave,keeperStats,keeperFrom,keeperBonuses,BATTLE_SITES,BATTLE_SKILLS,battleMonster,battlePrepare,battleStart,
     battleSummon,battleMove,battleQueue,battleUse,battlePass,battleMonsterTurn,battleLose,battleProceed,battleChoose,battleOffer,
     battleValid,battlePrize,battleRecharge,battleRecover,restoreBattle};
 `)(math);
@@ -117,7 +117,11 @@ for(const full of [false,true]){
   sim.battleUse(s);
   assert.equal(b.phase,'won');assert(!sim.battleUse(s));assert(!sim.battleMonsterTurn(b));
   const next=reload(s);assert(sim.battleProceed(next));
-  assert.deepEqual(full?next.battle.queue:next.battle.board.filter(Boolean),unused);
+  const resumed=reload(next);
+  assert.equal(resumed.battle.phase,'ready');
+  assert.deepEqual(resumed.battle,next.battle);
+  assert(sim.battleStart(resumed));
+  assert.deepEqual(full?resumed.battle.queue:resumed.battle.board.filter(Boolean),unused);
 }
 // 전투는 여관 운영 8시간 제한과 별개다. 장기 미접속으로 마력 외에는 진행되지 않는다.
 {
@@ -225,7 +229,8 @@ for(const full of [false,true]){
   assert.deepEqual(reload(s).battle,b);
   const before=[s.gold,s.keeper.exp,JSON.stringify(s.guestWorld.items)];
   assert(sim.battleProceed(s));assert.equal(b.mana,22);assert.deepEqual(b.board[1],tile('bow',3));
-  assert(!sim.battleProceed(s));assert(sim.battleLose(b));
+  assert(!sim.battleProceed(s));assert(!sim.battleLose(b));
+  assert.equal(b.phase,'ready');assert(sim.battleStart(s));assert(sim.battleLose(b));
   b.phase='ready';sim.battleStart(s);
   use(s,'sword',7);
   assert.deepEqual([s.gold,s.keeper.exp,JSON.stringify(s.guestWorld.items)],before);
@@ -247,8 +252,17 @@ for(const full of [false,true]){
   let s=fresh();
   for(const [n,site] of sites.entries()){
     const sum={gold:0,items:0,exp:0};
-    if(n)assert(sim.battleStart(s));
     for(let stage=1;stage<=5;stage++){
+      if(n||stage>1){
+        assert.equal(s.battle.phase,'ready');
+        assert(sim.battlePrepare(s));
+        const {hp,foe,mana}=s.battle;
+        assert(!sim.battlePass(s.battle));assert(!sim.battleSummon(s.battle));
+        s=reload(s);
+        assert(sim.battlePrepare(s));assert(sim.battleStart(s));
+        assert.deepEqual(s.battle.foe,foe);assert.equal(s.battle.mana,mana);
+        if(stage>1)assert.equal(s.battle.hp,hp);
+      }
       const b=s.battle,monster=sim.battleMonster(site,stage),mana=b.mana;
       assert.equal(b.site,site.id);assert.equal(b.stage,stage);
       assert.equal(b.foe.hp,(280+n*20)*(stage===5?2.5:stage===4?1.5:1));
