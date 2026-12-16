@@ -292,10 +292,10 @@ assert.deepEqual(jinuk.likes, ['service:hot-spring']);
 assert.equal(jinuk.firstVisitWhen({ hotSpringLevel: 0, hotSpringBuildEnd: 1 }), false);
 assert.equal(jinuk.firstVisitWhen({ hotSpringLevel: 1 }), true);
 const worldArt = JSON.parse(html.match(/const WORLD=(.*);\n\/\/ ===== WORLD DATA END/)[1]);
-const duckArt = ['sleepy-duck','sleepy-duck-2'];
+const duckArt = ['sleepy-duck','sleepy-duck-2','sleepy-duck-3'];
 for (const [idx,id] of duckArt.entries()) {
   const sheet = worldArt.guests[id].doze;
-  assert.deepEqual([sheet.columns,sheet.frames],[4,idx===0?32:48]);
+  assert.deepEqual([sheet.columns,sheet.frames],[4,[32,48,64][idx]]);
   assert.equal(sheet.src.split('?')[0], 'img/guests/'+id+'/doze.webp');
 }
 for(const id of [...Object.keys(initialGuestStats),'dodoring-2','dodoring-3','bami-2','bami-3','mogu-2','mogu-3','todok-2','todok-3','miyo-2','miyo-3',...duckArt]){

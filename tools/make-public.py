@@ -23,7 +23,7 @@ FOLDERS = ['img', 'fonts', 'audio', 'lib']
 FILES = ['version.json', 'sw.js']
 # 개발판에만 있는 손님과 그림. 공개판 1.3부터 모든 손님과 재료를 공개판에도 넣는다.
 # 다시 개발판에만 두고 싶은 손님이나 그림이 생기면 여기에 적는다.
-DEV_ONLY_GUESTS = ('sleepy-duck', 'sleepy-duck-2')
+DEV_ONLY_GUESTS = ('sleepy-duck', 'sleepy-duck-2', 'sleepy-duck-3')
 # 공개판 1.5부터 여관 6레벨·상점 그림과 Phaser 엔진 및 라이선스를 함께 배포한다.
 # 공개판 1.6부터 댄스 연습 설명서도 포함한다.
 # 아직 방문 조건이 없는 손님의 모션은 개발판에서만 미리 본다.
