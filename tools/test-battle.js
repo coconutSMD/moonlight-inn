@@ -9,7 +9,7 @@ math.random=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296);
 const sim=new Function('Math',logic+`
   const GAME_VERSION=DEV_VERSION;
   return {newState,parseSave,keeperStats,keeperFrom,keeperBonuses,BATTLE_SITES,BATTLE_SKILLS,battleMonster,battlePrepare,battleStart,
-    battleSummon,battleMove,battleQueue,battleUse,battlePass,battleMonsterTurn,battleLose,battleProceed,battleChoose,battleOffer,
+    battleSummon,battleMove,battleSort,battleQueue,battleUse,battlePass,battleMonsterTurn,battleLose,battleProceed,battleChoose,battleOffer,
     battleValid,battlePrize,battleRecharge,battleRecover,restoreBattle,BATTLE_ENEMY_FRAME};
 `)(math);
 const {BATTLE_SITES:sites,BATTLE_SKILLS:skills}=sim;
@@ -57,18 +57,33 @@ function use(s,id,level=1){prepare(s,tile(id,level));return sim.battleUse(s);}
   assert.equal(sim.battleMonsterTurn(b),false);
   b.board.fill(tile());assert(!sim.battleSummon(b));assert.equal(b.mana,30);
   assert(sim.battleMove(b,0,1));assert.deepEqual(b.board[1],tile('sword',2));
-  assert(!sim.battleMove(b,2,1));assert(sim.battleMove(b,2,0));
+  assert(sim.battleMove(b,2,1));assert.deepEqual(b.board.slice(1,3),[tile(),tile('sword',2)]);
+  assert(sim.battleMove(b,2,0));assert.equal(b.board[2],null);
   assert(sim.battleMove(b,0,'trash'));assert.equal(b.mana,30);
   for(const [id,level] of [['sword',7],['helm',7],['punch',5]]){
     b.board[0]=tile(id,level);b.board[1]=tile(id,level);
-    assert(!sim.battleMove(b,0,1));assert(!sim.battleMove(b,0,-1));
-    b.board[1]=tile('axe',level);assert(!sim.battleMove(b,0,1));
-    assert.deepEqual(b.board[0],tile(id,level));
+    assert(sim.battleMove(b,0,1));assert(!sim.battleMove(b,0,-1));
+    assert.deepEqual(b.board.slice(0,2),[tile(id,level),tile(id,level)]);
+    b.board[1]=tile('axe',level);assert(sim.battleMove(b,0,1));
+    assert.deepEqual(b.board.slice(0,2),[tile('axe',level),tile(id,level)]);
   }
   b.board.fill(null);
   for(const corrupt of [{board:[]},{cleared:1},{stage:6},{skills:['abc']},{offer:'abc'},{mana:-1},{foe:null}]){
     assert(!sim.battleValid({...b,...corrupt}));
   }
+}
+{
+  const s=fresh(),b=s.battle;
+  b.skills=['rest','punch'];b.queue=[tile('axe',3)];b.turnSummons=12;
+  const spells=[tile('sword',3),tile('punch',4),tile('sword',4),tile('bow',5),tile('shield',2),
+    tile(),tile('axe',1),tile('sword',3),tile('rest',2),tile('shield',3)];
+  spells.forEach((m,i)=>{b.board[i*7+6]=m;});
+  const expected=structuredClone(b);
+  expected.board=[tile('sword',4),tile('sword',3),tile('sword',3),tile(),tile('axe',1),tile('bow',5),tile('shield',3),
+    tile('shield',2),tile('rest',2),tile('punch',4),...Array(60).fill(null)];
+  assert(sim.battleSort(b));assert.deepEqual(b,expected);
+  assert.deepEqual(reload(s).battle,expected);
+  b.phase='enemy';assert(!sim.battleSort(b));
 }
 {
   const s=fresh(),b=s.battle,start=Date.now();
