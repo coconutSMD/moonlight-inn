@@ -1081,7 +1081,7 @@ def prepare_menu_icon(art, name, check_only):
 def prepare_dev_menu(art, check_only):
     for name in ('bag', 'shop'):
         prepare_menu_icon(art, name, check_only)
-    for name, size in [('shop-interior', (960, 400)), ('shop-shelf', (900, 60)), ('room-slot-cover', (320, 120))]:
+    for name, size in [('shop-interior', (960, 400)), ('shop-shelf', (900, 60)), ('room-slot-cover', (246, 150))]:
         source = Path(art) / 'menu' / f'{name}.png'
         with Image.open(source) as image:
             if image.width <= image.height:
