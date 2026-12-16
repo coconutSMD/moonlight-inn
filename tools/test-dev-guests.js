@@ -292,13 +292,19 @@ assert.deepEqual(jinuk.likes, ['service:hot-spring']);
 assert.equal(jinuk.firstVisitWhen({ hotSpringLevel: 0, hotSpringBuildEnd: 1 }), false);
 assert.equal(jinuk.firstVisitWhen({ hotSpringLevel: 1 }), true);
 const worldArt = JSON.parse(html.match(/const WORLD=(.*);\n\/\/ ===== WORLD DATA END/)[1]);
-for(const id of [...Object.keys(initialGuestStats),'dodoring-2','dodoring-3','bami-2','bami-3','mogu-2','mogu-3','todok-2','todok-3','miyo-2','miyo-3']){
+const duckArt = ['sleepy-duck','sleepy-duck-2'];
+for (const [idx,id] of duckArt.entries()) {
+  const sheet = worldArt.guests[id].doze;
+  assert.deepEqual([sheet.columns,sheet.frames],[4,idx===0?32:48]);
+  assert.equal(sheet.src.split('?')[0], 'img/guests/'+id+'/doze.webp');
+}
+for(const id of [...Object.keys(initialGuestStats),'dodoring-2','dodoring-3','bami-2','bami-3','mogu-2','mogu-3','todok-2','todok-3','miyo-2','miyo-3',...duckArt]){
   const pose=worldArt.restaurant.guests[id];
   assert.equal(pose.columns,1,id);
   assert.equal(pose.frames,24,id);
   assert.equal(pose.src.split('?')[0],'img/restaurant/dining/'+id+'.webp');
 }
-for(const id of ['dodoring-3','bami-2','bami-3','mogu','mogu-2','mogu-3','todok','todok-2','todok-3','miyo','miyo-2','miyo-3']){
+for(const id of ['dodoring-3','bami-2','bami-3','mogu','mogu-2','mogu-3','todok','todok-2','todok-3','miyo','miyo-2','miyo-3',...duckArt]){
   const art=worldArt.guests[id];
   for(const pose of ['front','portrait','idle','blink','walkFront','walkBack','lookAround','soakBlink'])
     assert.ok(art[pose].src.startsWith('img/guests/'+id+'/'),id+' '+pose);

@@ -154,6 +154,7 @@ def load_dev_guests(art):
             ('walkFront', 4, 12, {'src': 'walk-front'}),
             ('walkBack', 4, 12, {'src': 'walk-back'}),
             ('lookAround', 4, 12, {'src': 'look-around'}),
+            ('doze', 4, 48 if folder.name == 'sleepy-duck-2' else 32, {'src': 'doze'}),
             ('welcome', 4, 12, {'src': 'lantern-lift'}),
             ('checkCloth', 4, 12, {'src': 'check-cloth'}),
             ('healServe', 4, 12, {'src': 'heal-serve'}),
