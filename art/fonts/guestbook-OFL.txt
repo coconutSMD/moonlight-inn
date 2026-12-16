@@ -1,5 +1,8 @@
-Noto Serif CJK KR — © 2017–2024 Adobe (http://www.adobe.com/).
-Noto Sans CJK KR — © 2014–2021 Adobe (http://www.adobe.com/).
+Noto Serif KR — © 2017-2023 Adobe (http://www.adobe.com/).
+Noto Sans KR — © 2014-2021 Adobe (http://www.adobe.com/), with Reserved Font Name 'Source'.
+
+The guestbook fonts are Regular (400) subsets of Noto Serif KR 2.02 and
+Noto Sans KR 2.04, including all 11,172 modern Hangul syllables.
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
 This license is copied below, and is also available with a FAQ at:
