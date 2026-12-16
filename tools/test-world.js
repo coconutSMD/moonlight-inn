@@ -70,6 +70,12 @@ assert.deepStrictEqual(api.innArtSize(1), { w: 320, h: 256 });
 
 // 공개판 뉴스와 개발판 전용 기능 제외를 검증한다.
 if (api.PUBLIC !== undefined) {
+  assert.doesNotMatch(html, /sleepy-duck|덕철이|lightning-spear|dev-duck-stage|devDuckPreview/);
+  for (const id of ['sleepy-duck', 'sleepy-duck-2', 'sleepy-duck-3']) {
+    for (const asset of [`guests/${id}`,`hot-spring/soak-${id}.webp`,`restaurant/dining/${id}.webp`]) {
+      assert.ok(!fs.existsSync(path.join(__dirname, '..', 'img', asset)), asset);
+    }
+  }
   assert.strictEqual(api.PUBLIC, true, '루트 index.html은 공개판이어야 해요');
   const versions = api.NEWS.map(news => news.v);
   // 다섯 개 제한(NEWS_KEEP)은 이 규칙이 들어간 공개판부터 확인한다.

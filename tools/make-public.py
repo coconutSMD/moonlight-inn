@@ -23,29 +23,36 @@ FOLDERS = ['img', 'fonts', 'audio', 'lib']
 FILES = ['version.json', 'sw.js']
 # 개발판에만 있는 손님과 그림. 공개판 1.3부터 모든 손님과 재료를 공개판에도 넣는다.
 # 다시 개발판에만 두고 싶은 손님이나 그림이 생기면 여기에 적는다.
-DEV_ONLY_GUESTS = ()
+DEV_ONLY_GUESTS = ('sleepy-duck', 'sleepy-duck-2', 'sleepy-duck-3')
 # 공개판 1.5부터 여관 6레벨·상점 그림과 Phaser 엔진 및 라이선스를 함께 배포한다.
 # 공개판 1.6부터 댄스 연습 설명서도 포함한다.
-DEV_ONLY_ART = set()
+# 덕철이의 여관 7레벨 해금과 그림은 개발판에만 둔다.
+DEV_ONLY_ART = {
+    path for guest in DEV_ONLY_GUESTS
+    for path in (Path('guests') / guest, Path(f'hot-spring/soak-{guest}.webp'),
+                 Path(f'restaurant/dining/{guest}.webp'))
+}
 DEV_ONLY_WORLD = ()
-DEV_START = '/* DEV_ONLY_START */'
-DEV_END = '/* DEV_ONLY_END */'
+DEV_MARKERS = {
+    '/* DEV_ONLY_START */': '/* DEV_ONLY_END */',
+    '<!-- DEV_ONLY_START -->': '<!-- DEV_ONLY_END -->',
+}
 
 
 def strip_dev_code(html):
     kept = []
-    in_dev = False
+    end_marker = None
     for line in html.splitlines(keepends=True):
         marker = line.strip()
-        if marker == DEV_START and not in_dev:
-            in_dev = True
-        elif marker == DEV_END and in_dev:
-            in_dev = False
-        elif marker in (DEV_START, DEV_END):
+        if marker in DEV_MARKERS and not end_marker:
+            end_marker = DEV_MARKERS[marker]
+        elif marker == end_marker:
+            end_marker = None
+        elif marker in DEV_MARKERS or marker in DEV_MARKERS.values():
             sys.exit('개발판 전용 구간의 시작과 끝을 확인하세요.')
-        elif not in_dev:
+        elif not end_marker:
             kept.append(line)
-    if in_dev:
+    if end_marker:
         sys.exit('개발판 전용 구간이 끝나지 않았어요.')
     return ''.join(kept)
 
