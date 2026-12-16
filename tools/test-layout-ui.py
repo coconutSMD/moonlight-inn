@@ -143,7 +143,7 @@ def check_window_pictures(browser, url):
         localStorage.setItem('moonlight-inn-v1:dev:confirmed-release','999.0/999.0');
         localStorage.setItem('moonlight-inn-v1:dev:music-volume','0');
         localStorage.setItem('dev:moonlight-inn-v1',JSON.stringify({
-            v:1,season:1,inn:3,gold:1500,welcomeLevels:[2,3],innkeeper:'솔잎',boardBuilt:true,openingCue:'',
+            v:1,season:1,inn:3,gold:1500,examGiftClaimed:true,welcomeLevels:[2,3],innkeeper:'솔잎',boardBuilt:true,openingCue:'',
             dodoringLetter:'read',heroes:{},parties:[],nextGuest:1e12,lastSeen:Date.now(),discovered:ids,
             costume:{tickets:1},merchant:{firstVisitAt:Date.now()-60000},
             guestWorld:{items:{twig:2},introduced:ids,merchantGuide:'read',guestbookGuide:'read',itemGuide:'read'}
@@ -206,7 +206,7 @@ def check_village_requests(browser, url, captures=None):
             'worn-glove','wild-mushroom','slime-jelly','spider-silk','bat-wing'].map(k=>[k,30]));
         localStorage.setItem('moonlight-inn-v1:dev:confirmed-release','999.0/999.0');
         localStorage.setItem('dev:moonlight-inn-v1',JSON.stringify({
-            v:1,season:1,innkeeper:'솔잎',inn:4,welcomeLevels:[2,3],boardBuilt:true,hotSpringLevel:2,
+            v:1,season:1,innkeeper:'솔잎',inn:4,examGiftClaimed:true,welcomeLevels:[2,3],boardBuilt:true,hotSpringLevel:2,
             heroes:{},parties:[],guests:[],gold:4500,openingCue:'',dodoringLetter:'read',
             nextGuest:1e12,lastSeen:Date.now(),discovered:ids,
             guestWorld:{introduced:ids,guestbookGuide:'read',merchantGuide:'read',itemGuide:'read',preferenceGuide:'read',items}
@@ -456,7 +456,7 @@ def check_world_map(browser, url):
             if(inn>=5)ids.push('haeba','puru','dor','namuna','jinuk','bosong','yeoul','beoseo','danhong','chamusae','soongi');
             localStorage.setItem('moonlight-inn-v1:dev:confirmed-release','999.0/999.0');
             localStorage.setItem('dev:moonlight-inn-v1',JSON.stringify({
-                v:1,season:1,inn,welcomeLevels:[2,3,5].filter(n=>n<=inn),innkeeper:'주인장',boardBuilt:true,requestGuideSeen:true,openingCue:'',dodoringLetter:'read',
+                v:1,season:1,inn,examGiftClaimed:true,welcomeLevels:[2,3,5].filter(n=>n<=inn),innkeeper:'주인장',boardBuilt:true,requestGuideSeen:true,openingCue:'',dodoringLetter:'read',
                 heroes:{},parties:[],guests:[],gold:1500,nextGuest:1e12,lastSeen:Date.now(),discovered:ids,
                 merchant:{firstVisitAt:Date.now()-300000},
                 guestWorld:{items:{},introduced:ids,merchantGuide:'read',guestbookGuide:'read',itemGuide:'read'}
@@ -586,7 +586,7 @@ def check_guest_card_order(browser, url):
     page.evaluate("""ids => {
         localStorage.setItem('moonlight-inn-v1:dev:confirmed-release','999.0/999.0');
         localStorage.setItem('dev:moonlight-inn-v1',JSON.stringify({
-            v:1,season:1,innkeeper:'솔잎',inn:5,welcomeLevels:[2,3,5],boardBuilt:true,hotSpringLevel:2,
+            v:1,season:1,innkeeper:'솔잎',inn:5,examGiftClaimed:true,welcomeLevels:[2,3,5],boardBuilt:true,hotSpringLevel:2,
             heroes:{},parties:[],guests:[],gold:1000,openingCue:'',dodoringLetter:'read',
             nextGuest:1e12,lastSeen:Date.now(),discovered:ids,
             guestJournals:{haeba:{recent:['숲길 청소','숲 주변 감시 초소 확인하기','오래된 늑대 굴 근처 살펴보기']
@@ -684,7 +684,7 @@ def check_guest_skill(browser, url, captures=None):
         const ids=['dodoring','bami','haeba','puru','dor','solpangu','soongi','chamusae','mogu','todok','miyo'];
         localStorage.setItem('moonlight-inn-v1:dev:confirmed-release','999.0/999.0');
         localStorage.setItem('dev:moonlight-inn-v1',JSON.stringify({
-            v:1,season:1,innkeeper:'솔잎',inn:6,welcomeLevels:[2,3,5],boardBuilt:true,hotSpringLevel:2,
+            v:1,season:1,innkeeper:'솔잎',inn:6,examGiftClaimed:true,welcomeLevels:[2,3,5],boardBuilt:true,hotSpringLevel:2,
             heroes:{},parties:[],guests:[],gold:4500,openingCue:'',dodoringLetter:'read',
             nextGuest:1e12,lastSeen:Date.now(),discovered:ids,seen:{두더진:1},
             guestWorld:{introduced:ids,guestbookGuide:'read',merchantGuide:'read'}
@@ -781,7 +781,7 @@ def check_item_book(browser, url):
         const ids=['dodoring','bami','haeba','puru','dor','namuna','jinuk'];
         localStorage.setItem('moonlight-inn-v1:dev:confirmed-release','999.0/999.0');
         localStorage.setItem('dev:moonlight-inn-v1', JSON.stringify({
-            v:1,season:1,innkeeper:'솔잎',inn:3,welcomeLevels:[2,3],boardBuilt:true,
+            v:1,season:1,innkeeper:'솔잎',inn:3,examGiftClaimed:true,welcomeLevels:[2,3],boardBuilt:true,
             heroes:{},parties:[],guests:[],gold:1000,openingCue:'',dodoringLetter:'read',
             nextGuest:1e12,lastSeen:Date.now(),discovered:ids,
             guestWorld:{introduced:ids,guestbookGuide:'read',itemGuide:'read',merchantGuide:'read',
@@ -906,7 +906,7 @@ def check(browser, url):
     stock = dict.fromkeys(materials, 1)
     stock.update(twig=3, leaf=2)
     page.evaluate("""items => localStorage.setItem('moonlight-inn-v1', JSON.stringify({
-        v:1, innkeeper:'솔잎', inn:2,welcomeLevels:[2], gold:99500, heroes:{}, parties:[], lastSeen:Date.now(), openingCue:'',
+        v:1, innkeeper:'솔잎', inn:2,examGiftClaimed:true,welcomeLevels:[2], gold:99500, heroes:{}, parties:[], lastSeen:Date.now(), openingCue:'',
         discovered:['dodoring','bami'], guestWorld:{guestbookGuide:'read',introduced:['dodoring','bami'],items,readNews:'1.0'},
         boardBuilt:true, dodoringLetter:'read', nextGuest:1e9
     }))""", stock)
@@ -1148,7 +1148,7 @@ def check(browser, url):
     page = collector.new_page()
     open_fixture_storage(page, url + "dev/")
     page.evaluate("""() => localStorage.setItem('moonlight-inn-v1', JSON.stringify({
-        v:1, innkeeper:'솔잎', inn:2,welcomeLevels:[2], heroes:{}, parties:[], openingCue:'', discovered:['dodoring','bami'],
+        v:1, innkeeper:'솔잎', inn:2,examGiftClaimed:true,welcomeLevels:[2], heroes:{}, parties:[], openingCue:'', discovered:['dodoring','bami'],
         guestWorld:{guestbookGuide:'read',introduced:['dodoring','bami']}, seen:{도도링:70,바미:1}, affinity:{dodoring:4},
         affinityNotices:[], nextGuest:1e9, dodoringLetter:'read', lastSeen:Date.now()
     }))""")
@@ -1179,7 +1179,7 @@ def check_haeba_debut(browser, url):
     page.clock.pause_at(now + timedelta(seconds=1))
     open_fixture_storage(page, url + "dev/")
     page.evaluate("""() => localStorage.setItem('dev:moonlight-inn-v1', JSON.stringify({
-        v:1, innkeeper:'솔잎', inn:2,welcomeLevels:[2], gold:70, heroes:{}, parties:[], openingCue:'', discovered:['dodoring','bami'],
+        v:1, innkeeper:'솔잎', inn:2,examGiftClaimed:true,welcomeLevels:[2], gold:70, heroes:{}, parties:[], openingCue:'', discovered:['dodoring','bami'],
         guestWorld:{guestbookGuide:'read',introduced:['dodoring','bami']}, seen:{도도링:1,바미:1},
         guests:['dodoring','bami'].map(characterId=>({characterId,total:10800000,left:10800000,roomRate:6})),
         boardBuildEnd:1000, nextGuest:5000, dodoringLetter:'read', lastSeen:Date.now()
@@ -1277,6 +1277,8 @@ def check_puru_debut(browser, url):
     expect(notice).to_contain_text("애플북")
     expect(page.get_by_role("region", name="바미와의 첫 만남")).to_be_hidden()
     notice.get_by_role("button", name="확인").tap()
+    expect(notice).to_have_accessible_name("운영자 선물")
+    notice.get_by_role("button", name="받기").tap()
     page.clock.run_for(6000)
     expect(notice.get_by_role("heading", name="바미", exact=True)).to_be_visible()
     notice.get_by_role("button", name="확인").tap()
@@ -1345,7 +1347,7 @@ def check_dor_debut(browser, url, captures=None):
     page.evaluate("""() => {
         const ids=['dodoring','bami','haeba','puru'];
         localStorage.setItem('dev:moonlight-inn-v1',JSON.stringify({
-            v:1,innkeeper:'솔잎',inn:2,welcomeLevels:[2],buildEnd:1000,boardBuilt:true,gold:300,nextGuest:5000,heroes:{},parties:[],
+            v:1,innkeeper:'솔잎',inn:2,examGiftClaimed:true,welcomeLevels:[2],buildEnd:1000,boardBuilt:true,gold:300,nextGuest:5000,heroes:{},parties:[],
             openingCue:'',dodoringLetter:'read',discovered:ids,guestWorld:{guestbookGuide:'read',introduced:ids},
             seen:{도도링:1,바미:1,해바:1,푸루:1},lastSeen:Date.now()
         }));
@@ -1481,7 +1483,7 @@ def check_deokcheol_visit(browser, url, captures=None):
         const ids=['dodoring','bami','haeba','puru','dor','namuna','jinuk','bosong','yeoul','beoseo',
                    'danhong','chamusae','soongi','solpangu','eunaeng','mogu','todok','miyo'];
         localStorage.setItem('dev:moonlight-inn-v1', JSON.stringify({
-            v:1,season:1,innkeeper:'솔잎',inn:7,gold:1000,welcomeLevels:[2,3,5],boardBuilt:true,
+            v:1,season:1,innkeeper:'솔잎',inn:7,gold:1000,examGiftClaimed:true,welcomeLevels:[2,3,5],boardBuilt:true,
             heroes:{},parties:[],guests:[],openingCue:'',dodoringLetter:'read',discovered:ids,
             nextGuest:2000,lastSeen:Date.now(),guestWorld:{introduced:ids,guestbookGuide:'read',
             merchantGuide:'read',preferenceGuide:'read',itemGuide:'read'}
@@ -1541,7 +1543,7 @@ def check_jinuk_visit(browser, url, captures=None):
     key = "dev:moonlight-inn-v1"
     page.evaluate("""key => {
         const ids=['dodoring','bami','haeba','puru','dor','namuna'];
-        localStorage.setItem(key, JSON.stringify({v:1,innkeeper:'솔잎',inn:3,gold:1200,welcomeLevels:[2,3],boardBuilt:true,hotSpringLevel:1,
+        localStorage.setItem(key, JSON.stringify({v:1,innkeeper:'솔잎',inn:3,gold:1200,examGiftClaimed:true,welcomeLevels:[2,3],boardBuilt:true,hotSpringLevel:1,
             heroes:{},parties:[],openingCue:'',dodoringLetter:'read',discovered:ids,nextGuest:2000,lastSeen:Date.now(),
             guestWorld:{guestbookGuide:'read',introduced:ids,preferenceGuide:'read'}}));
     }""", key)
@@ -1601,7 +1603,7 @@ def check_namuna_visit(browser, url, captures=None):
             const residents=spring?ids.slice(0,2):[];
             const guests=residents.map((characterId,i)=>({id:i+1,characterId,total:7200000,left:7200000,
                 roomRate:7,extraRolls:1,wantsService:false}));
-            localStorage.setItem(key,JSON.stringify({v:1,innkeeper:'솔잎',inn:3,welcomeLevels:[2,3],boardBuilt:true,hotSpringLevel:Number(spring),quickTimers:!spring,
+            localStorage.setItem(key,JSON.stringify({v:1,innkeeper:'솔잎',inn:3,examGiftClaimed:true,welcomeLevels:[2,3],boardBuilt:true,hotSpringLevel:Number(spring),quickTimers:!spring,
                 gold:1200,heroes:{},parties:[],guests,discovered:ids,guestWorld:{guestbookGuide:'read',introduced:ids},openingCue:'',
                 dodoringLetter:'read',nextGuest:2000,lastSeen:Date.now()}));
         }""", [key, spring])
@@ -1679,7 +1681,7 @@ def check_inn_windows(page, url, level):
     page.evaluate("""level => {
         const ids=['dodoring','bami','haeba','puru','dor','namuna'];
         localStorage.setItem('dev:moonlight-inn-v1', JSON.stringify({
-            v:1, innkeeper:'솔잎', inn:level,welcomeLevels:[2,3,5].filter(n=>n<=level), gold:0, boardBuilt:true, hotSpringLevel:1, heroes:{}, parties:[], openingCue:'',
+            v:1, innkeeper:'솔잎', inn:level,examGiftClaimed:true,welcomeLevels:[2,3,5].filter(n=>n<=level), gold:0, boardBuilt:true, hotSpringLevel:1, heroes:{}, parties:[], openingCue:'',
             dodoringLetter:'read', discovered:ids, seen:{도도링:2,바미:2,해바:2},
             guestWorld:{guestbookGuide:'read',introduced:ids,merchantGuide:'read',waiting:[{id:'bami',kind:'room'}]},
             guestJournals:{bami:{trip:{id:'observe-ants',name:'개미 관찰하기',durationMs:900000,leftMs:0,items:{},xp:0}}},
@@ -1737,7 +1739,7 @@ def check_first_item(browser, url):
     open_fixture_storage(page, url + "dev/")
     key = "dev:moonlight-inn-v1"
     page.evaluate("""key => localStorage.setItem(key, JSON.stringify({
-        v:1, innkeeper:'솔잎', inn:2,welcomeLevels:[2], gold:165, heroes:{}, parties:[], lastSeen:Date.now(), openingCue:'',
+        v:1, innkeeper:'솔잎', inn:2,examGiftClaimed:true,welcomeLevels:[2], gold:165, heroes:{}, parties:[], lastSeen:Date.now(), openingCue:'',
         nextGuest:3500, dodoringLetter:'read', seen:{도도링:31,바미:1,푸루:1}, affinity:{dodoring:2}, affinityNotices:[],
         discovered:['dodoring','bami','puru'], guestWorld:{guestbookGuide:'read',introduced:['dodoring','bami','puru'],
             notesWithoutTrips:true,unread:{notes:['dodoring']}},
@@ -1901,7 +1903,7 @@ def check_visit_bills(browser, url, captures=None):
             }
             const known=level===4?ids:['dodoring','bami','puru'];
             localStorage.setItem('moonlight-inn-v1',JSON.stringify({
-                v:1,innkeeper:'솔잎',inn:level,welcomeLevels:[2,3,5].filter(n=>n<=level),gold:996,heroes:{},parties:[],openingCue:'',dodoringLetter:'read',
+                v:1,innkeeper:'솔잎',inn:level,examGiftClaimed:true,welcomeLevels:[2,3,5].filter(n=>n<=level),gold:996,heroes:{},parties:[],openingCue:'',dodoringLetter:'read',
                 boardBuilt:level===4,hotSpringLevel:level===4?1:0,discovered:known,
                 guestWorld:{guestbookGuide:'read',introduced:known,merchantGuide:'read',preferenceGuide:'read'},
                 seen:{도도링:12,바미:8,푸루:2,해바:4,도르:3,나무나:1},
@@ -2038,7 +2040,7 @@ def check_dodoring_evolution(browser, url, captures=None):
                 durationMs:900000, leftMs:0, xp:150, items:{}};
             localStorage.setItem('moonlight-inn-v1:dev:confirmed-release','999.0/999.0');
             localStorage.setItem('dev:moonlight-inn-v1', JSON.stringify({
-                v:1, season:1, innkeeper:'솔잎', inn:5,welcomeLevels:[2,3,5], gold:1000, heroes:{}, parties:[], boardBuilt:true, hotSpringLevel:1,
+                v:1, season:1, innkeeper:'솔잎', inn:5,examGiftClaimed:true,welcomeLevels:[2,3,5], gold:1000, heroes:{}, parties:[], boardBuilt:true, hotSpringLevel:1,
                 openingCue:'', dodoringLetter:'read', discovered:ids, seen:{도도링:target===2?20:71},
                 evolution:{dodoring:target-1}, affinity:{dodoring:target===2?1:4},
                 guestWorld:{guestbookGuide:'read',introduced:ids, merchantGuide:'read', waiting:[{id:'dodoring',kind,misses:20}]},
@@ -2141,7 +2143,7 @@ def check_bami_forms(browser, url, captures=None):
                 extraRolls:1,wantsService:false,service:{id:service,started:180000,until:780000}};
             localStorage.setItem('moonlight-inn-v1:dev:confirmed-release','999.0/999.0');
             localStorage.setItem('dev:moonlight-inn-v1',JSON.stringify({
-                v:1,season:1,innkeeper:'솔잎',inn:5,welcomeLevels:[2,3,5],boardBuilt:true,
+                v:1,season:1,innkeeper:'솔잎',inn:5,examGiftClaimed:true,welcomeLevels:[2,3,5],boardBuilt:true,
                 hotSpringLevel:2,restaurantBuilt:true,heroes:{},parties:[],guests:[stay],gold:4500,
                 openingCue:'',dodoringLetter:'read',nextGuest:1e12,lastSeen:Date.now(),discovered:ids,
                 guestWorld:{introduced:ids,guestbookGuide:'read',merchantGuide:'read',preferenceGuide:'read'},
@@ -2228,7 +2230,7 @@ def check_spring_upgrade(browser, url, captures=None):
             const ids=['dodoring','bami','haeba','puru','dor','namuna','jinuk'], m=60000;
             if(inn>=4)ids.push('bosong','yeoul','beoseo','danhong');
             const trip={id:'observe-ants',name:'개미 관찰하기',rarity:'일반',durationMs:15*m,leftMs:0,xp:150,items:{}};
-            localStorage.setItem(key, JSON.stringify({v:1,season:1,heroes:{},parties:[],innkeeper:'솔잎',inn,welcomeLevels:[2,3,5].filter(n=>n<=inn),gold,hotSpringLevel:1,
+            localStorage.setItem(key, JSON.stringify({v:1,season:1,heroes:{},parties:[],innkeeper:'솔잎',inn,examGiftClaimed:true,welcomeLevels:[2,3,5].filter(n=>n<=inn),gold,hotSpringLevel:1,
                 boardBuilt:true,openingCue:'',dodoringLetter:'read',discovered:ids,seen:{바미:3,지눅:2},nextGuest:88*m,
                 guestJournals:{bami:{trip},jinuk:{trip}},lastSeen:Date.now(),
                 guestWorld:{guestbookGuide:'read',merchantGuide:'read',preferenceGuide:'read',introduced:ids}}));
@@ -2350,7 +2352,7 @@ def check_hot_spring(browser, url):
     page.evaluate("""() => {
         const ids=['dodoring','bami','haeba','puru','dor','namuna','jinuk'];
         localStorage.setItem('dev:moonlight-inn-v1',JSON.stringify({
-            v:1, innkeeper:'솔잎', inn:2,welcomeLevels:[2], gold:1700, wood:0, ore:0, heroes:{}, parties:[], boardBuilt:true,
+            v:1, innkeeper:'솔잎', inn:2,examGiftClaimed:true,welcomeLevels:[2], gold:1700, wood:0, ore:0, heroes:{}, parties:[], boardBuilt:true,
             openingCue:'', dodoringLetter:'read', discovered:ids, seen:{도도링:2,바미:2,해바:1},
             guestWorld:{guestbookGuide:'read',introduced:ids,items:{pebble:2,twig:2}}, nextGuest:9015000, lastSeen:Date.now(),
             guestJournals:{haeba:{trip:{id:'observe-ants',name:'개미 관찰하기',durationMs:9010000,leftMs:9010000,items:{},xp:0}}}
@@ -2498,7 +2500,7 @@ def check_inn_center(browser, url):
         page.evaluate("""level => {
             const ids=['dodoring','bami','haeba','puru','dor','namuna','jinuk','bosong','yeoul','beoseo'];
             localStorage.setItem('moonlight-inn-v1',JSON.stringify({
-                v:1,innkeeper:'솔잎',inn:level,welcomeLevels:[2,3,5].filter(n=>n<=level),boardBuilt:level>=2,hotSpringLevel:level>=4?2:level===3?1:0,
+                v:1,innkeeper:'솔잎',inn:level,examGiftClaimed:true,welcomeLevels:[2,3,5].filter(n=>n<=level),boardBuilt:level>=2,hotSpringLevel:level>=4?2:level===3?1:0,
                 restaurantBuilt:level>=5,merchant:{firstVisitAt:Date.now()-300000},heroes:{},parties:[],
                 guests:[],openingCue:'',dodoringLetter:'read',nextGuest:1e12,lastSeen:Date.now(),
                 discovered:ids,guestWorld:{introduced:ids,merchantGuide:'read',guestbookGuide:'read',preferenceGuide:'read'}
@@ -2610,7 +2612,7 @@ def check_adventure_frame(browser, url):
             const ids=['dodoring','bami','haeba','puru','dor','namuna','jinuk'];
             localStorage.setItem('moonlight-inn-v1:dev:confirmed-release','999.0/999.0');
             localStorage.setItem('dev:moonlight-inn-v1',JSON.stringify({
-                v:1,season:1,inn:3,welcomeLevels:[2,3],innkeeper:'솔잎',boardBuilt:true,gold:500,heroes:{},parties:[],guests:[],
+                v:1,season:1,inn:3,examGiftClaimed:true,welcomeLevels:[2,3],innkeeper:'솔잎',boardBuilt:true,gold:500,heroes:{},parties:[],guests:[],
                 costume:{owned:['costume-004','costume-012'],equipped:{accessory:'costume-004',bottom:'costume-012'}},
                 openingCue:'',dodoringLetter:'read',discovered:ids,nextGuest:1e12,lastSeen:Date.now(),
                 guestWorld:{guestbookGuide:'read',itemGuide:'read',introduced:ids}
@@ -2813,7 +2815,7 @@ def check_merchant(browser, url):
         const ids=['dodoring','bami','haeba','puru','dor'];
         localStorage.setItem('moonlight-inn-v1:dev:confirmed-release','999.0/999.0');
         localStorage.setItem('dev:moonlight-inn-v1', JSON.stringify({
-            v:1, innkeeper:'솔잎', inn:4,welcomeLevels:[2,3], gold:1000, innTickets:1234, merchant:{purchases:8}, boardBuilt:true, requestGuideSeen:true, heroes:{}, parties:[], openingCue:'',
+            v:1, innkeeper:'솔잎', inn:4,examGiftClaimed:true,welcomeLevels:[2,3], gold:1000, innTickets:1234, merchant:{purchases:8}, boardBuilt:true, requestGuideSeen:true, heroes:{}, parties:[], openingCue:'',
             gangdamCue:'walk-in', discovered:ids, guestWorld:{guestbookGuide:'read',introduced:ids,bagUnlocked:true,itemGuide:'read'},
             dodoringLetter:'read', nextGuest:1e9, lastSeen:Date.now()
         }));

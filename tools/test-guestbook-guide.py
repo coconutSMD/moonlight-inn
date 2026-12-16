@@ -49,7 +49,15 @@ def play(browser, url, width, height, level, captures):
         rect = page.locator(selector).bounding_box()
         page.touchscreen.tap(rect["x"] + rect["width"] / 2, rect["y"] + rect["height"] / 2)
 
+    def claim_exam_gift():
+        gift = page.get_by_role("dialog", name="운영자 선물")
+        expect(gift).to_be_visible()
+        gold = page.evaluate("k=>JSON.parse(localStorage.getItem(k)).gold", key)
+        gift.get_by_role("button", name="받기", exact=True).tap()
+        assert page.evaluate("k=>JSON.parse(localStorage.getItem(k)).gold", key) == gold + 1000
+
     if level == 1:
+        expect(page.get_by_role("dialog", name="운영자 선물")).to_have_count(0)
         expect(page.locator(".guestbook-lesson")).to_have_count(0)
         page.clock.run_for(1000)
         bami = page.get_by_role("region", name="바미와의 첫 만남")
@@ -84,6 +92,7 @@ def play(browser, url, width, height, level, captures):
         }""")
         confirm.tap()
         assert not page.evaluate("k=>JSON.parse(localStorage.getItem(k)).welcomeGiftPending", key)
+        claim_exam_gift()
         guest = page.get_by_role("dialog", name="새로운 손님이 등장했어요!")
         expect(guest.get_by_role("heading", name="바미", exact=True)).to_be_visible()
         guest.get_by_role("button", name="확인").tap()
@@ -94,6 +103,7 @@ def play(browser, url, width, height, level, captures):
             expect(welcome.locator(".welcome-gift")).to_have_text(label)
             welcome.get_by_role("button", name="확인").tap()
         expect(welcome).to_have_count(0)
+        claim_exam_gift()
     assert page.evaluate("k=>JSON.parse(localStorage.getItem(k)).costume.owned", key) == ['costume-010']
     intro = page.get_by_role("dialog", name="여관 주인 안내")
     lesson = page.locator(".guestbook-lesson")

@@ -17,7 +17,7 @@ const createGame = new Function('Math', logic + `
     nextAffinityNotice, promoteAffinity, dismissAffinityNotice, GUEST_AFFINITY, GIFT_GRADE_WEIGHTS, GUEST_RARITIES, chooseTripGift, givePlayerItem, completeAffinityEvent, discoverPreference, updateGuestGrowth, finishDodoringEvolution,
     unreadEntry, markRead, recipeBookChoices, readRecipeBook, acknowledgeGuestNotice, visitBill, ITEM_CATALOG, RECIPE_CATALOG, startCooking, collectCookedDish, kstDay, attendanceStatus, claimAttendance, attendanceFrom, attendanceItemPool, ATTENDANCE_GOOD_CHANCES, ATTENDANCE_NORMAL, ATTENDANCE_GOOD, ATTENDANCE_DAYS, COOKING_ENHANCE_CHANCES, COOKING_ENHANCE_COST, enhanceBlock, cookedQuantity, nextEnhanceChance, canEnhanceCookedDish, enhanceCookedDish,
     buyInnTickets, COSTUME_CATEGORIES, COSTUME_SLOTS, COSTUME_GRADES, COSTUME_POOLS, COSTUMES, COSTUME_BY_ID, costumeCategory, keeperPaint, wornLayers, drawCostumes, rollCostume, applyCostume, exchangeCostumeTicket, grantDevCostumes, wardrobeOpen,
-    keeperFrom, keeperStats, keeperNeed, gainKeeperExp, keeperOpenDays, KEEPER_MAX_LEVEL,
+    keeperFrom, keeperStats, keeperNeed, gainKeeperExp, keeperOpenDays, KEEPER_MAX_LEVEL, claimExamGift,
     regenKeeperHp, keeperHpNextMs, KEEPER_HP_REGEN_MS, startPlayerAdventure, finishPlayerAdventure, playerAdventureOpen, playerAdventurePlaces, minigameRound, MINIGAMES, PLAYER_ADVENTURE_GRADES, PLAYER_ADVENTURE_COST, PLAYER_ADVENTURE_EXP,
     scheduleFacilityDebut, hasDebutScene, SOLPANGU_CUES, merchantVisitLevel, merchantBundlePrice, merchantProgress,
     GUEST_CATALOG, compareGuestCards, guestSkillGrade, prepareRequests, deliverRequest, requestCard, REQUEST_CATALOG, REQUEST_GRADES, REQUEST_MAX_GRADE, REQUEST_WEIGHTS, exportCode,
@@ -844,6 +844,21 @@ for(const offline of [false,true]){
   assert.ok(game.upgradeInn());
   game.advance(3*hour,offline);
   assert.deepEqual([s.inn,s.shopWelcomePending,s.costume.tickets],[4,false,before]);
+}
+{
+  // 운영자 선물은 여관 레벨만 보고 받기 전까지 보류한다. 애플북 수령 이력과 별개다.
+  for(const level of [1,2,6]){
+    const old=finishedOpening(level);
+    old.gold=200;
+    delete old.examGiftClaimed;
+    const s=game.load(JSON.stringify(old));
+    assert.deepEqual([s.examGiftClaimed,s.gold],[false,200]);
+    assert.equal(game.claimExamGift(s),level>=2);
+    assert.equal(game.claimExamGift(s),false);
+    const restored=game.load(JSON.stringify(s));
+    assert.equal(game.claimExamGift(restored),false);
+    assert.deepEqual([restored.examGiftClaimed,restored.gold],level>=2?[true,1200]:[false,200]);
+  }
 }
 {
   // 아직 웰컴 이벤트가 없던 시절의 기록과 2·3·5레벨을 이미 지난 기록.
