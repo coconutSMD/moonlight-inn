@@ -188,6 +188,7 @@ def check_village_requests(browser, url, captures=None):
     source = (Path(__file__).resolve().parents[1] / "dev/index.html").read_text(encoding="utf-8")
     catalog = json.loads(source.split('const REQUEST_CATALOG=', 1)[1].split('\n];', 1)[0] + ']')
     cards = {card['id']: card for card in catalog}
+    guest_names = dict(re.findall(r"\{id:'([^']+)',name:'([^']+)',village:", source))
     size = {"width": 1280, "height": 800}
     ctx = browser.new_context(viewport=size, screen=size, has_touch=True, is_mobile=True, locale="ko-KR",
                               reduced_motion="reduce")
@@ -326,7 +327,15 @@ def check_village_requests(browser, url, captures=None):
         card = today[index]
         slips.nth(index).tap()
         author = slips.nth(index).locator(".request-author")
-        name = author.locator("span").first.evaluate("el => el.firstChild.textContent")
+        name = guest_names[card["guestId"]]
+        expect(author).not_to_contain_text(name)
+        materials = author.locator(".request-material")
+        expect(materials).to_have_text([str(m["amount"]) for m in card["materials"]])
+        for i, material in enumerate(card["materials"]):
+            icon = materials.nth(i).locator("img")
+            expect(icon).to_be_visible()
+            expect(icon).to_have_attribute("src", detail.locator("li img").nth(i).get_attribute("src"))
+            expect(materials.nth(i)).to_have_attribute("aria-label", re.compile(rf' {material["amount"]}개$'))
         portrait = author.locator(":scope > img").get_attribute("src")
         expect(detail.locator(".request-heading img")).to_have_attribute("src", portrait)
         expect(detail.locator("h3")).to_have_text(card["title"])

@@ -817,11 +817,20 @@ button.back{width:100%;height:100%}
   content:"";display:inline-block;width:1.4em;height:.45em;margin:0 .32em;vertical-align:.08em;
   clip-path:polygon(0 40%,68% 40%,82% 0,100% 50%,82% 100%,68% 60%,0 60%);background:linear-gradient(90deg,transparent,#834118 60%)}
 .request-slip>b::after,.request-copy h3::after,.request-message h3::after{scale:-1 1}
-.request-author{display:flex;align-items:center;gap:clamp(5px,1.6cqw,16px);font-size:clamp(14px,1.7cqw,17px);text-align:left}
+.request-author{display:flex;align-items:center;justify-content:center;gap:clamp(5px,1.3cqw,14px);width:calc(100% - 26px)}
 .request-author>img,.request-heading>img{height:clamp(35px,10.5cqh,64px);aspect-ratio:1;object-fit:contain;image-rendering:pixelated;
   background:repeating-linear-gradient(-40deg,transparent 0 2px,#49240626 2px 3px),radial-gradient(ellipse at 50% 68%,#e0b974,#8b623c 70%,#523320);
   border:2px solid #6a421f;outline:1px solid #8a5e32;outline-offset:2px;box-shadow:0 1px 0 2px #fff2cb}
-.request-author>span{color:#4a2a15;font-weight:600}
+.request-author>span{display:flex;flex-direction:column;align-items:center;min-width:0}
+.request-materials{display:flex;min-width:0;max-width:100%;gap:clamp(2px,.36cqw,4px)}
+.request-material{position:relative;width:min(3.2cqw,5.5cqh,34px);aspect-ratio:1;min-width:0;
+  border:1px solid #875126;border-radius:4px;background:linear-gradient(#b68750,#efd098);
+  box-shadow:inset 0 1px 3px #58270466,0 1px #fff0bc}
+.request-material[data-item-grade]{border-color:var(--item-ink);background:linear-gradient(var(--item-ink),var(--item-shine));
+  box-shadow:inset 0 0 0 1px var(--item-shine),0 1px #fff0bc}
+.request-material :is(img,svg){position:absolute;inset:4%;width:92%;height:92%;object-fit:contain;image-rendering:pixelated}
+.request-material strong{position:absolute;right:-1px;bottom:-1px;color:#fff9df;paint-order:stroke fill;
+  -webkit-text-stroke:3px #351a09;font:700 clamp(11px,1.32cqw,15px)/1 Paperlogy,sans-serif}
 .request-coins,.request-reward{position:relative;isolation:isolate;display:flex;align-items:center;gap:.26em;
   width:max-content;height:1.3em;padding-inline:.76em;white-space:nowrap;
   font:clamp(15px,1.85cqw,19px)/1 SignHeading,sans-serif;color:#fff1c9;text-shadow:0 1px 1px #260c03}
@@ -896,7 +905,6 @@ button.back{width:100%;height:100%}
   .request-panel header{padding-block:0}
   .request-slip{padding:18px 2px 4px;gap:3px}
   .request-slip .request-grade{font-size:12px;padding:2px 6px 4px;top:2px}
-  .request-author{line-height:1.1;font-size:14px}
   .request-detail{font-size:clamp(14px,1.65cqw,16px);padding-block:13px}
   .request-heading>img{height:42px}
   .request-byline{margin-top:4px}
@@ -922,13 +930,15 @@ button.back{width:100%;height:100%}
 }
 @container requests (max-height:415px){
   .request-slip .request-grade{font-size:11px}
-  .request-author>span{display:flex;align-items:center;gap:7px;font-size:13px}
-  .request-author>img{height:27px}
-  .request-coins{font-size:14px;margin-top:0}
+  .request-author{width:calc(100% - 18px);gap:7px}
+  .request-materials{gap:2px}
+  .request-coins{font-size:14px}
 }
 @container requests (max-height:350px){
   .request-copy h3::before,.request-copy h3::after,.request-detail::before,.request-detail::after{display:none}
   .request-author>img{display:none}
+  .request-author>span{flex-direction:row;gap:5px}
+  .request-coins{flex:none;margin-top:0}
   .request-slip{padding:14px 2px 4px}
   .request-slip .request-grade{font-size:10px;padding:1px 4px 3px;top:0}
   .request-detail{padding-block:10px}
@@ -8623,7 +8633,7 @@ const WORLD={"phases":{"dawn":{"bg":"img/sky/dawn/bg.webp?h=bd87ecd8","top":"#10
 // ===== ASSET HASH START =====
 // tools/prep-assets.py 가 만든 값. 손으로 고치지 말고 도구를 다시 돌린다.
 const ASSET_HASH={"img/items/bat-wing.webp":"ee4920fd","img/items/bone.webp":"229e396b","img/items/borders/border-hero.webp":"3420e809","img/items/borders/border-high.webp":"4a7086e0","img/items/borders/border-legend.webp":"a8837052","img/items/borders/border-legendary.webp":"ea04d188","img/items/borders/border-rare.webp":"b83136f1","img/items/borders/border-uncommon.webp":"2fc9b550","img/items/borders/border-unique.webp":"4ed4fb85","img/items/broken-arrow.webp":"c4513f2e","img/items/gravel.webp":"be6cafaa","img/items/leaf.webp":"2dc55012","img/items/leather.webp":"83e3d5c2","img/items/pebble.webp":"bb421cfb","img/items/rope.webp":"d5efab0c","img/items/slime-jelly.webp":"b143caac","img/items/spider-silk.webp":"05276df5","img/items/twig.webp":"90b243ce","img/items/wild-mushroom.webp":"adb7aefd","img/items/wolf-tooth.webp":"ab453918","img/items/worn-glove.webp":"1db7593b","img/guestbook/catalog/anonymous-guest.webp":"5697e2fe","img/guestbook/catalog/bag.webp":"5ce37547","img/guestbook/catalog/chest.webp":"82af622d","img/guestbook/catalog/mushroom-soup.webp":"9d455d96","img/guestbook/catalog/oakleaf-potion.webp":"5baa3213","img/guestbook/catalog/wooden-cookbook.webp":"bd7a9b3b","img/tutorial/bag-items.webp":"c3bcd972","img/tutorial/bathing.webp":"cdc91759","img/tutorial/guest-cards.webp":"0db8839f","img/tutorial/item-sale.webp":"d454b4b7","img/tutorial/merchant-level.webp":"1d96952d","img/tutorial/merchant-loot.webp":"37206ff0","img/tutorial/merchant-shelf.webp":"fdba49d0","img/tutorial/merchant-visit.webp":"119f0df1","img/tutorial/return-gift.webp":"7e9337f1","img/tutorial/spring-hours.webp":"d473d2b6","img/tutorial/walking.webp":"78d61a86","img/restaurant/order-tickets/bone-soup.webp":"a6143b28","img/restaurant/order-tickets/chill.webp":"48a30df4","img/restaurant/order-tickets/coin.webp":"ba502254","img/restaurant/order-tickets/cookbook.webp":"cf108762","img/restaurant/order-tickets/crate.webp":"3e7a6121","img/restaurant/order-tickets/flip.webp":"afcb85ec","img/restaurant/order-tickets/frame.webp":"18f30c34","img/restaurant/order-tickets/fried-bat-wings.webp":"e3facc88","img/restaurant/order-tickets/header.webp":"9d32e7ee","img/restaurant/order-tickets/lock.webp":"1ac7faff","img/restaurant/order-tickets/mushroom-pudding.webp":"8dca65e5","img/restaurant/order-tickets/panel-wood.webp":"67f85474","img/restaurant/order-tickets/restaurant-lv1.webp":"def92d42","img/restaurant/order-tickets/restaurant-lv2-preview.webp":"98a3a91c","img/restaurant/order-tickets/shelf-frame.webp":"815c8ce7","img/restaurant/order-tickets/shelf-plate.webp":"b5f3e466","img/restaurant/order-tickets/shelf-wood.webp":"819897cb","img/restaurant/order-tickets/slime-pudding.webp":"bc7a50eb","img/restaurant/order-tickets/stir.webp":"98c30fe7","img/restaurant/order-tickets/upgrade.webp":"297a80b2","audio/inn-theme-2.mp3":"de4b79db","audio/inn-theme-3.mp3":"cd58d405","audio/inn-theme-4.mp3":"67d60e5f","audio/inn-theme-5.mp3":"94db9525","audio/inn-theme.mp3":"4001084b"};
-const BUILD='357dac7d8e9f';
+const BUILD='87f6d67d3b51';
 // ===== ASSET HASH END =====
 // Every picture and font address carries a fingerprint of the file, so a changed file is fetched
 // at once and an unchanged one stays cached. Addresses written in this file are stamped by the tool;
@@ -10102,9 +10112,14 @@ function requestStamp(){
 }
 function requestSlip(card,index){
   const guest=requestGuest(card);
+  const materials=card.materials.map(({id,amount})=>{
+    const item=ITEM_CATALOG.get(id),label=esc(gradedItemLabel(item)+' '+amount+'개');
+    return '<span class="request-material" role="img" aria-label="'+label+'" title="'+label+'"'+itemTint(item.grade)+'>'
+      +itemIcon(id)+'<strong>'+amount+'</strong></span>';
+  }).join('');
   return '<button type="button" class="request-slip" aria-pressed="false" data-act="request-select" data-i="'+index+'"'+itemTint(card.grade)+'>'
     +'<span class="request-grade">'+esc(card.grade)+'</span><b'+(card.title.length>=8?' class="long"':'')+'>'+esc(card.title)+'</b>'
-    +'<span class="request-author">'+currentGuestPortrait(guest,'')+'<span>'+esc(guest.name)
+    +'<span class="request-author">'+currentGuestPortrait(guest,'')+'<span><span class="request-materials">'+materials+'</span>'
     +'<span class="request-coins">'+goldPrice(card.gold)+'</span></span></span>'
     +(card.solved?requestStamp():'')+'</button>';
 }
