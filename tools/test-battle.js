@@ -340,7 +340,8 @@ for(const forfeit of [false,true]){
   sim.battleRecover(retry.battle,now+5000+299999);assert.equal(retry.battle.mana,24);
   sim.battleRecover(retry.battle,now+5000+300000);assert.equal(retry.battle.mana,25);
   use(retry,'sword',7);
-  assert.deepEqual(retry.battle.reward,{gold:0,items:[],exp:0});
+  assert.deepEqual(retry.battle.reward,{gold:0,items:[],exp:0,mana:10});
+  assert.equal(retry.battle.mana,35);
   assert.deepEqual(balance(retry),earned);
 }
 {
@@ -349,9 +350,13 @@ for(const forfeit of [false,true]){
   use(s,'sword',7);
   assert.equal(b.hp,10+Math.floor(hp/5));
   assert.equal(b.phase,'won');assert.equal(b.used,0);
+  assert.equal(b.mana,35);
   assert.deepEqual(reload(s).battle,b);
+  const legacy=structuredClone(s);
+  delete legacy.battle.reward.mana;legacy.battle.mana=25;
+  assert.deepEqual(reload(reload(legacy)).battle,b);
   const before=[s.gold,s.keeper.exp,JSON.stringify(s.guestWorld.items)];
-  assert(sim.battleProceed(s));assert.equal(b.mana,30);assert.deepEqual(b.board[1],tile('bow',3));
+  assert(sim.battleProceed(s));assert.equal(b.mana,35);assert.deepEqual(b.board[1],tile('bow',3));
   assert(!sim.battleProceed(s));assert(!sim.battleLose(b));
   assert.equal(b.phase,'ready');assert(sim.battleStart(s));assert(sim.battleLose(b));
   assert(sim.battlePrepare(s));assert(sim.battleStart(s));
@@ -402,6 +407,7 @@ for(const forfeit of [false,true]){
       assert.equal(monster.attack,Math.floor((3+Math.floor(n/4))*(stage===5?2:stage===4?1.5:1)));
       assert.equal(monster.slots,n<2||stage<4?0:n>=10&&stage===5?2:1);
       b.turnSummons=40;b.board[5]=tile('axe');use(s,'sword',7);assert.equal(b.phase,'won');
+      assert.equal(b.mana,mana+10);assert.equal(b.reward.mana,10);
       assert(sim.battleValid(b));assert.equal(b.cleared[b.site],stage);
       if(!site.items.length)assert.equal(b.reward.items.length,0);
       sum.gold+=b.reward.gold;sum.items+=b.reward.items.length;sum.exp+=b.reward.exp;
@@ -409,11 +415,15 @@ for(const forfeit of [false,true]){
       assert(sim.battleProceed(s));
       if(stage===5){
         assert.equal(b.phase,'choice');const saved=reload(s);
+        const legacy=structuredClone(s);
+        legacy.battle.reward=null;legacy.battle.mana=mana;
+        assert.equal(reload(reload(legacy)).battle.mana,mana+10);
         assert.deepEqual(saved.battle,b);s=saved;
         assert(sim.battleChoose(s.battle,n!==3,s.battle.skills[0]));
         assert(!sim.battleChoose(s.battle,true));
       }
-      if(n<17||stage<5)assert.deepEqual([s.battle.mana,s.battle.turnSummons],[mana+5,0]);
+      assert.equal(s.battle.mana,mana+10);
+      if(n<17||stage<5)assert.equal(s.battle.turnSummons,0);
     }
     if(n===0)assert.deepEqual(sum,{gold:195,items:8,exp:420});
   }
