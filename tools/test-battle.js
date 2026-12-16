@@ -154,6 +154,23 @@ for(const full of [false,true]){
   assert.equal(b.phase,'lost');assert.equal(b.stage,1);assert.equal(b.board.filter(Boolean).length,0);
 }
 {
+  // 보호막 막대가 가득 차도 실제 보호막은 계속 쌓이고, 적 차례를 불러와도 한 번만 막는다.
+  const s=fresh(),b=s.battle,max=b.hp;
+  b.hp=max-5;
+  prepare(s,tile('shield',7),tile('helm',7),tile('armor',7));
+  for(let n=1;n<=3;n++){
+    sim.battleUse(s);
+    assert.equal(b.shield,n*max);
+    assert.equal(b.hp,max-5);
+  }
+  const restored=reload(s).battle;
+  assert.equal(restored.shield,3*max);
+  assert.equal(sim.battleMonsterTurn(restored).blocked,3);
+  assert.deepEqual([restored.shield,restored.hp],[0,max-5]);
+  sim.battlePass(restored);
+  assert.equal(sim.battleMonsterTurn(restored).hit,3);
+}
+{
   const s=fresh(),b=s.battle;
   b.skills=['doping','focus','triple'];
   prepare(s,tile('doping',5),tile('doping'),tile('focus'));
