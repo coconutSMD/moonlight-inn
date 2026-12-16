@@ -1254,7 +1254,9 @@ def prepare_battle_panel(art, check_only):
             sys.exit('전투 준비 지도 크기를 확인해 주세요.')
         if not check_only:
             save(forest.convert('RGB'), dst / 'route.webp', lossless=False)
-    sources = {p.stem: p for p in src.glob('*.png') if p.stem != 'forest'}
+    # HD 원화에 이름표와 안쪽 테두리가 포함되어 있다.
+    sources = {p.stem: p for p in src.glob('*.png')
+               if p.stem not in ('forest', 'player_name_plate', 'profile_inner_border')}
     # 전투 준비에는 모험 창의 나뭇잎 장식이 있는 원본 버튼을 쓴다.
     sources['button_battle'] = Path(art) / 'ui/adventure-popup/buttons/secondary_normal.png'
     parts = []
@@ -1263,18 +1265,23 @@ def prepare_battle_panel(art, check_only):
             parts.append((im.height, im.width, name))
     atlas = Image.new('RGBA', (2048, 2048))
     frames = {}
-    x = y = bottom = 1
+    rows = {}
+    bottom = 1
     for h, w, name in sorted(parts, reverse=True):
         path = sources[name]
-        if x + w >= atlas.width:
+        # 높이순으로 넣으므로 앞줄의 남은 폭에 맞는 그림은 높이도 맞는다.
+        for y, x in rows.items():
+            if x + w < atlas.width:
+                break
+        else:
             x, y = 1, bottom
+            bottom = y + h + 2
         if x + w >= atlas.width or y + h >= atlas.height:
             sys.exit(f'전투 준비 그림판 공간 부족: {path}')
         with Image.open(path) as im:
             atlas.paste(im.convert('RGBA'), (x, y))
         frames[name] = {'frame': dict(x=x, y=y, w=w, h=h), 'trimmed': False, 'rotated': False}
-        x += w + 2
-        bottom = max(bottom, y + h + 2)
+        rows[y] = x + w + 2
     if not check_only:
         save(atlas.crop((0, 0, atlas.width, bottom)), dst / 'preparation.webp')
         (dst / 'preparation.json').write_text(json.dumps({'frames': frames}, indent=2) + '\n', encoding='utf-8', newline='\n')
