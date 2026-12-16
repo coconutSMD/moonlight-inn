@@ -13,6 +13,45 @@ const sim=new Function('Math',logic+`
     battleValid,battlePrize,battleRecharge,battleRecover,restoreBattle,BATTLE_ENEMY_FRAME};
 `)(math);
 const {BATTLE_SITES:sites,BATTLE_SKILLS:skills}=sim;
+// 연출은 행동 결과만 읽는다. 레벨별 그림과 1초 안에 끝나는지 따로 확인한다.
+{
+  const vfx=html.slice(html.indexOf('function btClip('),html.indexOf('function btScene('));
+  const {btClip,btEffects}=new Function('BATTLE_SKILL',vfx+'\nreturn {btClip,btEffects}')(new Set(skills.map(s=>s.id)));
+  const dir=path.join(__dirname,'../dev/img/battle/vfx');
+  const {foes,clips}=JSON.parse(fs.readFileSync(path.join(dir,'frames.json'),'utf8'));
+  assert.equal(foes.length,sim.BATTLE_ENEMY_FRAME.size);
+  const seen=new Set();
+  function check(enemy,action,shield,keys){
+    const {clips:plan,hits}=btEffects(enemy,action,shield);
+    assert.deepEqual(plan.map(c=>c.key),keys);
+    assert(hits.every(t=>t>0&&t<1000));
+    for(const {key,start,duration} of plan){
+      assert(start>=0&&duration>0&&start+duration<1000);
+      assert(clips[key]>2&&fs.existsSync(path.join(dir,key+'.webp')));
+      seen.add(key);
+    }
+    return hits;
+  }
+  for(const id of ['sword','axe','bow','shield','helm','armor',...skills.map(s=>s.id)]){
+    const skill=skills.find(s=>s.id===id);
+    const type=skill?.type??(['shield','helm','armor'].includes(id)?'방어':'공격');
+    const tiers=skill?['base','base','enhanced','ultimate','ultimate']:
+      ['base','base','enhanced','enhanced','high','ultimate','ultimate'];
+    tiers.forEach((tier,i)=>{
+      const key=id+'_'+tier,action={id,type,level:i+1};
+      assert.equal(btClip(id,i+1),key);
+      const n=type==='공격'?skill?.hits||1:0;
+      assert.equal(check(false,action,0,[key]).length,n);
+      if(type!=='버프')assert.equal(check(false,{...action,echo:2},0,[key,key]).length,2*n);
+    });
+  }
+  check(true,{blocked:0,hit:3},0,['enemy_hit_base']);
+  check(true,{blocked:3,hit:0},7,['block_base']);
+  check(true,{blocked:3,hit:0},3,['block_base','shield_break_base']);
+  check(true,{blocked:2,hit:1},2,['block_base','shield_break_base','enemy_hit_base']);
+  assert.equal(seen.size,72);
+  assert.deepEqual([...seen].sort(),Object.keys(clips).sort());
+}
 const tile=(id='sword',level=1)=>({id,level});
 const reload=s=>sim.parseSave(JSON.stringify(s));
 function fresh(){

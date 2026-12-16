@@ -1294,12 +1294,65 @@ def pack_battle_atlas(sources, output, check_only):
         output.with_suffix('.json').write_text(json.dumps({'frames': frames}, indent=2) + '\n', encoding='utf-8', newline='\n')
 
 
+def prepare_battle_vfx(art, rows, check_only):
+    src = Path(art) / 'battle'
+    dest = Path('dev/img/battle/vfx')
+    # 날개, 꼬리, 모자를 포함한 전체 크기를 재되, 타격점은 불투명한 몸통 쪽에 둔다.
+    # 긴 꼬리나 들고 있는 물건 때문에 중심이 치우친 그림만 원본 256px 단위로 보정한다.
+    offsets = {10:(0,24), 11:(-16,0), 12:(-13,0), 13:(-9,0), 17:(-15,0),
+               19:(-18,0), 20:(-11,0), 21:(-20,0), 23:(0,8), 29:(-16,0),
+               32:(-34,0), 34:(-22,0), 36:(-12,0), 37:(-21,16), 38:(-8,0),
+               39:(-12,0), 40:(-16,0), 41:(0,8), 43:(-15,0)}
+    foes = []
+    with Image.open(src / 'enemies.png') as atlas:
+        alpha = atlas.getchannel('A').point(lambda a: 255 if a >= 96 else 0)
+        for i in range(44):
+            x, y = i % 8 * 256, i // 8 * 256
+            mask = alpha.crop((x, y, x+256, y+256))
+            left, top, right, bottom = mask.getbbox()
+            dx, dy = offsets.get(i, (0, 0))
+            def center(size):
+                weights = mask.resize(size, Image.Resampling.BOX).tobytes()
+                return round(sum(k*v for k, v in enumerate(weights)) / sum(weights))
+            cx, cy = center((256, 1))+dx, center((1, 256))+dy
+            if not mask.getpixel((cx, cy)):
+                sys.exit(f'전투 몬스터 {i}: 피격 위치 확인')
+            foes.append([cx, cy, right-left, bottom-top])
+
+    tiers = ('base', 'enhanced', 'high', 'ultimate')
+    magic = ('sword', 'axe', 'bow', 'shield', 'helm', 'armor')
+    names = [f'{key}_{tier}' for key in rows for tier in tiers if tier != 'high' or key in magic]
+    names.extend(('enemy_hit_base', 'block_base', 'shield_break_base'))
+    clips = {}
+    for name in names:
+        path = src / 'vfx' / (name + '.png')
+        with Image.open(path) as im:
+            if im.mode != 'RGBA' or im.width != 4*192 or im.height % 192:
+                sys.exit(f'{path}: 192px 네 열 RGBA 확인')
+            # 빈 마지막 칸은 제외한다. 첫 프레임과 끝의 투명 한 장은 유지한다.
+            alpha = im.getchannel('A')
+            frames = [alpha.crop((x, y, x+192, y+192)).getbbox()
+                      for y in range(0, im.height, 192) for x in range(0, im.width, 192)]
+            count = max(i for i, box in enumerate(frames) if box) + 2
+            if count > len(frames) or frames[0] or not all(frames[1:count-1]):
+                sys.exit(f'{path}: 프레임 순서 확인')
+            clips[name] = count
+            if not check_only:
+                save(im, dest / (name + '.webp'))
+    data = json.dumps({'foes': foes, 'clips': clips}, separators=(',', ':')) + '\n'
+    if not check_only:
+        (dest / 'frames.json').write_text(data, encoding='utf-8', newline='\n')
+    elif (dest / 'frames.json').read_text(encoding='utf-8') != data:
+        sys.exit('전투 이펙트 자료를 다시 만들어 주세요')
+    print(f'피격 위치 {len(foes)}종, 이펙트 {len(clips)}개 {sum(clips.values())}프레임 확인')
+
 def prepare_battle(art, check_only):
     prepare_battle_panel(art, check_only)
     sizes = {'board': (1152, 1728), 'forest': (1774, 887), 'enemies': (2048, 1536)}
     # Phaser 장당 128px, 종류별 한 줄. dev/index.html의 BT_ROWS와 같은 순서.
     rows = ('sword', 'axe', 'bow', 'punch', 'swing', 'thrust', 'stone', 'kick', 'rest', 'heavyPunch', 'heavySwing', 'heavyKick', 'boulder', 'triple', 'lunch', 'shield', 'helm', 'armor', 'smash', 'doping', 'focus')
     sheet = Image.new('RGBA', (7*128, len(rows)*128))
+    prepare_battle_vfx(art, rows, check_only)
     for key in rows:
         for level in range(1, 8 if key in ('sword', 'axe', 'bow', 'shield', 'helm', 'armor') else 6):
             sizes[f'{key}-{level}'] = (128, 128)
