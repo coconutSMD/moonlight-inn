@@ -2813,7 +2813,7 @@ def check_merchant(browser, url):
         const ids=['dodoring','bami','haeba','puru','dor'];
         localStorage.setItem('moonlight-inn-v1:dev:confirmed-release','999.0/999.0');
         localStorage.setItem('dev:moonlight-inn-v1', JSON.stringify({
-            v:1, innkeeper:'솔잎', inn:4,welcomeLevels:[2,3], gold:1000, merchant:{purchases:8}, boardBuilt:true, requestGuideSeen:true, heroes:{}, parties:[], openingCue:'',
+            v:1, innkeeper:'솔잎', inn:4,welcomeLevels:[2,3], gold:1000, innTickets:1234, merchant:{purchases:8}, boardBuilt:true, requestGuideSeen:true, heroes:{}, parties:[], openingCue:'',
             gangdamCue:'walk-in', discovered:ids, guestWorld:{guestbookGuide:'read',introduced:ids,bagUnlocked:true,itemGuide:'read'},
             dodoringLetter:'read', nextGuest:1e9, lastSeen:Date.now()
         }));
@@ -2864,8 +2864,10 @@ def check_merchant(browser, url):
     offers = shop.locator("[data-act=merchant-select]")
     buy = shop.locator("[data-act=merchant-buy]")
     expect(offers).to_have_count(3)
-    wallet_coin = page.locator("#res .currency-icon")
+    wallet_coin = page.locator('#res .chip[title="골드"] .currency-icon')
     expect(wallet_coin).to_have_attribute("src", asset_url("img/currency/oak-leaf-coin.webp"))
+    expect(page.locator('#res .chip[title="여관 티켓"] .currency-icon')).to_have_attribute("src", asset_url("img/currency/inn-voucher.webp"))
+    expect(page.locator("#r-innTickets")).to_have_text("1,234")
     coins = shop.locator(".currency-icon")
     expect(coins).to_have_count(offers.count() + 2)
     assert coins.evaluate_all("coins => coins.every(coin => coin.currentSrc === document.querySelector('#res .currency-icon').currentSrc && coin.naturalWidth > 0)")
