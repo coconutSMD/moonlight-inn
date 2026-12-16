@@ -220,6 +220,32 @@ for(const full of [false,true]){
     for(let i=0;i<3;i++)assert(Math.abs(tally[i]-expected[i])<180);
   }
 }
+// 2-1 최초 클리어 보상만 남고, 2-2 패배·포기와 2-1 재클리어에서는 지급하지 않는다.
+for(const forfeit of [false,true]){
+  const s=fresh(),b=s.battle;
+  b.site=sites[1].id;b.cleared={[sites[0].id]:5};b.phase='ready';b.foe=null;
+  assert(sim.battleStart(s));
+  const balance=s=>[s.gold,s.keeper.exp,JSON.stringify(s.guestWorld.items),JSON.stringify(s.battle.cleared)];
+  const before=balance(s);
+  use(s,'sword',7);
+  assert.equal(b.phase,'won');assert.ok(b.reward.items.length);
+  const earned=balance(s);
+  assert.notEqual(earned[2],before[2]);
+  assert(sim.battleProceed(s));assert(sim.battleStart(s));
+  if(forfeit)assert(sim.battleLose(b));
+  else{
+    b.hp=1;
+    assert(sim.battlePass(b));assert(sim.battleMonsterTurn(b));
+  }
+  assert.deepEqual([b.phase,b.site,b.stage,b.reward],['lost',sites[1].id,1,null]);
+  assert.deepEqual(balance(s),earned);
+  const retry=reload(s);
+  assert.deepEqual(balance(retry),earned);
+  retry.battle.phase='ready';assert(sim.battleStart(retry));
+  use(retry,'sword',7);
+  assert.deepEqual(retry.battle.reward,{gold:0,items:[],exp:0});
+  assert.deepEqual(balance(retry),earned);
+}
 {
   const s=fresh(),b=s.battle,hp=b.hp;
   b.hp=10;b.board[1]=tile('bow',3);
