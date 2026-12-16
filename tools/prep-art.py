@@ -1248,10 +1248,10 @@ def prepare_tutorial_photos(art, folder, check_only):
 def prepare_battle(art, check_only):
     sizes = {'board': (1152, 1728), 'forest': (1774, 887)}
     # Phaser 장당 128px, 종류별 한 줄. dev/index.html의 BT_ROWS와 같은 순서.
-    rows = ('sword', 'axe', 'bow', 'punch', 'swing', 'thrust', 'stone', 'kick', 'rest', 'heavyPunch', 'heavySwing', 'heavyKick', 'boulder', 'triple', 'lunch')
+    rows = ('sword', 'axe', 'bow', 'punch', 'swing', 'thrust', 'stone', 'kick', 'rest', 'heavyPunch', 'heavySwing', 'heavyKick', 'boulder', 'triple', 'lunch', 'shield', 'helm', 'armor', 'smash', 'doping', 'focus')
     sheet = Image.new('RGBA', (7*128, len(rows)*128))
     for key in rows:
-        for level in range(1, 8 if key in ('sword', 'axe', 'bow') else 6):
+        for level in range(1, 8 if key in ('sword', 'axe', 'bow', 'shield', 'helm', 'armor') else 6):
             sizes[f'{key}-{level}'] = (128, 128)
     for key, size in sizes.items():
         source = Path(art) / 'battle' / f'{key}.png'
@@ -1266,6 +1266,29 @@ def prepare_battle(art, check_only):
                     sheet.paste(rgba, ((int(level)-1)*128, rows.index(kind)*128))
     if not check_only:
         save(sheet, Path('dev/img/battle/magic.webp'))
+    # 원본의 2배 확대 픽셀을 되돌리고 소환 대기 48장과 발동 30장을 한 판에 담는다.
+    def motion(key, size):
+        source = Path(art) / 'battle' / f'{key}.png'
+        with Image.open(source) as im:
+            if im.size != size or im.mode != 'RGBA':
+                sys.exit(f'{source}: {size} RGBA 확인')
+            return half(im)
+
+    summon = Image.new('RGBA', (10*192, 8*192))
+    for key, cols, rows_count, start in [('summon-idle', 8, 6, 0), ('summon-activate', 6, 5, 48)]:
+        src = motion(key, (cols*512, rows_count*544))
+        for i in range(cols*rows_count):
+            x, y = (i % cols)*256 + 32, (i // cols)*272 + 48
+            pos = start+i
+            summon.paste(src.crop((x, y, x+192, y+192)), ((pos % 10)*192, (pos // 10)*192))
+    discard = motion('discard-idle', (2048, 1024))
+    queue = Image.new('RGBA', (8*40, 7*36))
+    queue.paste(motion('queue-occupied', (640, 360)), (0, 0))
+    queue.paste(motion('queue-enter', (400, 144)), (0, 5*36))
+    if not check_only:
+        save(summon, Path('dev/img/battle/summon.webp'))
+        save(discard, Path('dev/img/battle/discard.webp'))
+        save(queue, Path('dev/img/battle/queue.webp'))
     print(f'전투 배경과 판, 마법 {len(sizes)}장 확인')
 
 def main():
