@@ -32,6 +32,7 @@ DEV_ONLY_ART = {
     for path in (Path('guests') / guest, Path(f'hot-spring/soak-{guest}.webp'),
                  Path(f'restaurant/dining/{guest}.webp'))
 }
+DEV_ONLY_ART.add(Path('battle'))
 DEV_ONLY_WORLD = ()
 DEV_MARKERS = {
     '/* DEV_ONLY_START */': '/* DEV_ONLY_END */',

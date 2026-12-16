@@ -1245,10 +1245,27 @@ def prepare_tutorial_photos(art, folder, check_only):
             if not check_only:
                 save(photo, Path('dev/img/tutorial') / f'{name}.webp')
 
+def prepare_battle(art, check_only):
+    sizes = {'board': (1152, 1728)}
+    for key in ('sword', 'axe', 'bow', 'punch', 'swing', 'thrust'):
+        for level in range(1, 8 if key in ('sword', 'axe', 'bow') else 6):
+            sizes[f'{key}-{level}'] = (128, 128)
+    for key, size in sizes.items():
+        source = Path(art) / 'battle' / f'{key}.png'
+        with Image.open(source) as im:
+            if im.size != size:
+                sys.exit(f'{source}: {size} 크기를 확인해 주세요')
+            if not check_only:
+                save(im.convert('RGBA'), Path('dev/img/battle') / f'{key}.webp')
+    print(f'전투 판과 마법 {len(sizes)}장 확인')
+
 def main():
     args = [a for a in sys.argv[1:] if not a.startswith('--')]
     check_only = '--check' in sys.argv
     art = args[0] if args else 'art'
+    if '--dev-battle' in sys.argv:
+        prepare_battle(art, check_only)
+        return
     if '--dev-currency' in sys.argv:
         prepare_currency_icons(art, check_only)
         return
