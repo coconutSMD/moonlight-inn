@@ -3723,24 +3723,21 @@ body.page #view:has(>.bt-hub,>.bt-fight){padding:0;overflow:hidden}
 .bt-buffs span{background:#302045df;box-shadow:0 0 0 1px #bd9bcc;padding:2px 7px;border-radius:3px}
 .bt-speech{min-height:clamp(39px,8vmin,80px);display:grid;place-items:center;padding:5px 10px;
   background:var(--bt-paper);box-shadow:var(--bt-trim);font:clamp(15px,2.6vmin,27px) SignHeading,sans-serif;color:#492814}
-.bt-tools{justify-content:space-between;height:var(--foot);flex:none;padding-block:2px}
-.bt-mana{display:flex;align-items:center;gap:.6em;color:#a3e6ff;white-space:nowrap;font-size:clamp(14px,2.3vmin,23px)}
-.bt-mana small{color:#d0dce0;font-size:.75em}
-.bt-refill{display:flex;align-items:center;gap:.32em;padding:0 .55em}
-.bt-refill .currency-icon{width:1.5em;height:1.5em}
-.bt-refill span{color:#e3f994}
-.bt-uses{display:flex;gap:clamp(4px,.8vmin,10px);padding:0 4px}
+.bt-tools{display:grid;grid-template-columns:1fr auto 1fr;height:var(--foot);padding-block:2px}
+.bt-tools .bt-btn{justify-self:end}
+.bt-uses{grid-column:2;display:flex;gap:clamp(4px,.8vmin,10px);padding:0 4px}
 .bt-uses i{width:clamp(12px,2.3vmin,26px);aspect-ratio:1;background:#f6b64b;box-shadow:inset 0 0 0 2px #ffe09a,0 2px #201106;border-radius:3px}
 .bt-uses .spent{background:#2e1b12;box-shadow:inset 0 0 0 1px #956339}
-.bt-side{--board:url(img/battle/board.webp?h=11431cb1);background:#0b2427;
+.bt-side{--board:url(img/battle/board.webp?h=11431cb1);background:#0b2427;container:merge / inline-size;
   height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;
-  width:min(48%,calc((100cqh - var(--foot)) * 2 / 3))}
-.bt-board{position:relative;width:100%;aspect-ratio:2/3;min-height:0;flex:none;
-  background:var(--board) center / 100% 100% no-repeat;image-rendering:pixelated}
+  width:min(48%,calc((100cqh - var(--foot)) * 1152 / 1488))}
+/* 원본 1152×1728에서 위 168px, 아래 72px을 덜어내고 정사각형 70칸을 키운다. */
+.bt-board{position:relative;width:100%;aspect-ratio:1152/1488;min-height:0;flex:none;
+  background:var(--board) center 70% / 100% calc(100% * 1728 / 1488) no-repeat;image-rendering:pixelated}
 /* 돌 테두리 아래 숲 바닥 100px만 소환·휴지통 뒤까지 잇는다. */
-.bt-board::after{content:"";position:absolute;inset:calc(100% * 1628 / 1728) 0 calc(-1 * var(--foot));pointer-events:none;
+.bt-board::after{content:"";position:absolute;inset:calc(100% * 1460 / 1488) 0 calc(-1 * var(--foot));pointer-events:none;
   background:linear-gradient(transparent,#061b22a6),var(--board) center bottom / 100% 1728% no-repeat}
-.bt-grid{position:absolute;left:11.11111%;top:17.12963%;width:77.77778%;height:74.07407%;
+.bt-grid{position:absolute;left:11.11111%;top:calc(100% * 128 / 1488);width:77.77778%;height:calc(100% * 1280 / 1488);
   display:grid;grid-template-columns:repeat(7,1fr);grid-template-rows:repeat(10,1fr);touch-action:none;user-select:none}
 .bt-cell{position:relative;touch-action:none;min-width:0;min-height:0;container-type:size;overflow:hidden}
 .bt-tile{position:absolute;inset:0;display:grid;place-items:center;cursor:grab;touch-action:none;user-select:none}
@@ -3754,8 +3751,20 @@ body.page #view:has(>.bt-hub,>.bt-fight){padding:0;overflow:hidden}
 .bt-cell.moving{opacity:.35}
 .bt-cell.over,.bt-trash.over{box-shadow:inset 0 0 0 3px #fff490;background:#f9da6c60}
 .bt-tile.bt-drag{position:fixed;inset:auto;transform:translate(-50%,-50%);pointer-events:none;z-index:101;filter:drop-shadow(1px 3px 3px #21170b)}
-.bt-bottom{position:relative;height:var(--foot);width:100%;display:grid;grid-template-columns:1fr 1.5fr 1fr;gap:3%;align-items:stretch;
-  padding:2px 3%}
+.bt-bottom{position:relative;height:var(--foot);width:100%;display:grid;grid-template-columns:1.1fr 1.12fr 1fr;gap:2%;
+  padding:2px 3% 2px 6%}
+.bt-mana{display:flex;align-items:center;justify-content:space-evenly;gap:4px;min-width:0;
+  padding-inline:2px;background:#061d29e8;border:1px solid #759b9c;border-radius:6px;color:#9ce8ff;
+  white-space:nowrap;font-size:clamp(12px,3.3cqw,22px);line-height:1.25;text-align:center}
+.bt-mana small{display:block;color:#fff1ce;font-size:max(11px,.82em)}
+.bt-btn.bt-refill{flex:none;padding:0;width:clamp(32px,9cqw,46px);height:44px;font:700 24px/1 Paperlogy,sans-serif;
+  background:linear-gradient(#42798a,#19435a);border:1px solid #b99857;box-shadow:inset 0 1px #87bcc1;color:#ffe7a2}
+.bt-charge{text-align:center;word-break:keep-all;font-size:clamp(15px,2.2vmin,19px)}
+.bt-charge-cost{margin-top:12px;display:flex;align-items:center;justify-content:center;gap:.5em;flex-wrap:wrap;
+  padding:10px 6px;border:1px solid #845e38;background:#211710;border-radius:5px;font-variant-numeric:tabular-nums}
+.bt-charge-cost img{width:1.5em;height:1.5em;object-fit:contain}
+.bt-charge-cost strong{color:#ffce79}
+.bt-charge-cost b{color:#c7ecb2}
 .bt-bottom .primary{grid-column:2;padding:0;display:grid;place-items:center;font-size:clamp(16px,3vmin,29px)}
 .bt-trash{display:grid;place-items:center;background:#281c12ab;border:2px dashed #c7955f;color:#ffdbac;
   font-size:clamp(12px,1.9vmin,19px);border-radius:7px;touch-action:none}
@@ -3788,13 +3797,24 @@ body.page #view:has(>.bt-hub,>.bt-fight){padding:0;overflow:hidden}
   .bt-vitals{padding:3px}
   .bt-meter{margin-top:2px}
   .bt-speech{min-height:28px;padding:2px}
-  .bt-bottom{grid-template-columns:1fr 1.5fr 1fr;padding-inline:0;gap:2px}
-  .bt-trash{font-size:11px}
+}
+@container merge (max-width:365px){
+  .bt-bottom{grid-template-columns:1.25fr 1fr .86fr;gap:3px;padding-inline:6% 2%}
+  .bt-mana{font-size:clamp(11px,3.75cqw,14px)}
+  .bt-trash{font-size:clamp(11px,4cqw,14px)}
+}
+@container merge (max-width:285px){
+  .bt-mana{line-height:1.15}
+  .bt-mana-label{display:block}
+}
+@container merge (max-width:230px){
+  .bt-bottom{grid-template-columns:1.55fr 1fr 1fr;gap:2px;padding-inline:7% 1%}
+  .bt-mana{padding:0;gap:0}
+  .bt-btn.bt-refill{width:29px;font-size:19px}
 }
 @media(max-height:520px),(max-aspect-ratio:5/4){
   .bt-tools,.bt-line{gap:5px;padding:5px 7px}
   .bt-tools .bt-btn{padding-inline:.48em;font-size:14px}
-  .bt-mana{flex-direction:column;gap:0;line-height:1.1;font-size:14px}
   .bt-vitals{padding:5px}
   .bt-uses i{width:12px}
   .bt-vitals>div:first-child{flex-wrap:wrap}
@@ -6257,7 +6277,7 @@ function finishPlayerAdventure(s,run,success){
 }
 /* DEV_ONLY_START */
 // 전투 전용 진행 순서. 손님 모험의 순번이 달라도 이름·보상은 원래 장소의 ID로 연결한다.
-const BATTLE_INN=6, BATTLE_MANA=10, BATTLE_REGEN=5*60000, BATTLE_COLS=7, BATTLE_CELLS=70;
+const BATTLE_INN=6, BATTLE_MANA=20, BATTLE_REGEN=5*60000, BATTLE_COLS=7, BATTLE_CELLS=70;
 const BATTLE_SITES=[
   ['clean-forest-path','낙엽 더미','쓰레기 슬라임'],
   ['pack-dirt-path','흙투성이 고블린','고블린 반장'],
@@ -9111,7 +9131,7 @@ const WORLD={"phases":{"dawn":{"bg":"img/sky/dawn/bg.webp?h=bd87ecd8","top":"#10
 // ===== ASSET HASH START =====
 // tools/prep-assets.py 가 만든 값. 손으로 고치지 말고 도구를 다시 돌린다.
 const ASSET_HASH={"img/items/bat-wing.webp":"ee4920fd","img/items/bone.webp":"229e396b","img/items/borders/border-hero.webp":"3420e809","img/items/borders/border-high.webp":"4a7086e0","img/items/borders/border-legend.webp":"a8837052","img/items/borders/border-legendary.webp":"ea04d188","img/items/borders/border-rare.webp":"b83136f1","img/items/borders/border-uncommon.webp":"2fc9b550","img/items/borders/border-unique.webp":"4ed4fb85","img/items/broken-arrow.webp":"c4513f2e","img/items/gravel.webp":"be6cafaa","img/items/leaf.webp":"2dc55012","img/items/leather.webp":"83e3d5c2","img/items/pebble.webp":"bb421cfb","img/items/rope.webp":"d5efab0c","img/items/slime-jelly.webp":"b143caac","img/items/spider-silk.webp":"05276df5","img/items/twig.webp":"90b243ce","img/items/wild-mushroom.webp":"adb7aefd","img/items/wolf-tooth.webp":"ab453918","img/items/worn-glove.webp":"1db7593b","img/guestbook/catalog/anonymous-guest.webp":"5697e2fe","img/guestbook/catalog/bag.webp":"5ce37547","img/guestbook/catalog/chest.webp":"82af622d","img/guestbook/catalog/mushroom-soup.webp":"9d455d96","img/guestbook/catalog/oakleaf-potion.webp":"5baa3213","img/guestbook/catalog/wooden-cookbook.webp":"bd7a9b3b","img/tutorial/bag-items.webp":"c3bcd972","img/tutorial/bathing.webp":"cdc91759","img/tutorial/guest-cards.webp":"0db8839f","img/tutorial/item-sale.webp":"d454b4b7","img/tutorial/merchant-level.webp":"1d96952d","img/tutorial/merchant-loot.webp":"37206ff0","img/tutorial/merchant-shelf.webp":"fdba49d0","img/tutorial/merchant-visit.webp":"119f0df1","img/tutorial/return-gift.webp":"7e9337f1","img/tutorial/spring-hours.webp":"d473d2b6","img/tutorial/walking.webp":"78d61a86","img/restaurant/order-tickets/bone-soup.webp":"a6143b28","img/restaurant/order-tickets/chill.webp":"48a30df4","img/restaurant/order-tickets/coin.webp":"ba502254","img/restaurant/order-tickets/cookbook.webp":"cf108762","img/restaurant/order-tickets/crate.webp":"3e7a6121","img/restaurant/order-tickets/flip.webp":"afcb85ec","img/restaurant/order-tickets/frame.webp":"18f30c34","img/restaurant/order-tickets/fried-bat-wings.webp":"e3facc88","img/restaurant/order-tickets/header.webp":"9d32e7ee","img/restaurant/order-tickets/lock.webp":"1ac7faff","img/restaurant/order-tickets/mushroom-pudding.webp":"8dca65e5","img/restaurant/order-tickets/panel-wood.webp":"67f85474","img/restaurant/order-tickets/restaurant-lv1.webp":"def92d42","img/restaurant/order-tickets/restaurant-lv2-preview.webp":"98a3a91c","img/restaurant/order-tickets/shelf-frame.webp":"815c8ce7","img/restaurant/order-tickets/shelf-plate.webp":"b5f3e466","img/restaurant/order-tickets/shelf-wood.webp":"819897cb","img/restaurant/order-tickets/slime-pudding.webp":"bc7a50eb","img/restaurant/order-tickets/stir.webp":"98c30fe7","img/restaurant/order-tickets/upgrade.webp":"297a80b2","img/battle/axe-1.webp":"475b49b3","img/battle/axe-2.webp":"7c4d43a8","img/battle/axe-3.webp":"007a52b9","img/battle/axe-4.webp":"79cfa707","img/battle/axe-5.webp":"e1a5fcf6","img/battle/axe-6.webp":"c5d17ef1","img/battle/axe-7.webp":"f1d8d36e","img/battle/board.webp":"11431cb1","img/battle/bow-1.webp":"47bdc2b6","img/battle/bow-2.webp":"96b27a70","img/battle/bow-3.webp":"842017eb","img/battle/bow-4.webp":"f2eb921f","img/battle/bow-5.webp":"3a598d2f","img/battle/bow-6.webp":"a174acfd","img/battle/bow-7.webp":"22578dfa","img/battle/punch-1.webp":"9b6f3292","img/battle/punch-2.webp":"8e983fc9","img/battle/punch-3.webp":"22d80460","img/battle/punch-4.webp":"e647d7bc","img/battle/punch-5.webp":"3fbca17b","img/battle/swing-1.webp":"5e8d9e80","img/battle/swing-2.webp":"3769db57","img/battle/swing-3.webp":"93e52044","img/battle/swing-4.webp":"6bd9a348","img/battle/swing-5.webp":"4dcd8298","img/battle/sword-1.webp":"1444c010","img/battle/sword-2.webp":"cf64e1a8","img/battle/sword-3.webp":"a24f12f1","img/battle/sword-4.webp":"8adfa36f","img/battle/sword-5.webp":"90182fc8","img/battle/sword-6.webp":"22227a51","img/battle/sword-7.webp":"cbb62ad3","img/battle/thrust-1.webp":"09c6792e","img/battle/thrust-2.webp":"d1f33fbc","img/battle/thrust-3.webp":"657a81fc","img/battle/thrust-4.webp":"dc4c23b7","img/battle/thrust-5.webp":"c7e26b64","audio/inn-theme-2.mp3":"de4b79db","audio/inn-theme-3.mp3":"cd58d405","audio/inn-theme-4.mp3":"67d60e5f","audio/inn-theme-5.mp3":"94db9525","audio/inn-theme.mp3":"4001084b"};
-const BUILD='d50125e0c3af';
+const BUILD='f88be29363f4';
 // ===== ASSET HASH END =====
 // Every picture and font address carries a fingerprint of the file, so a changed file is fetched
 // at once and an unchanged one stays cached. Addresses written in this file are stamped by the tool;
@@ -12925,9 +12945,7 @@ function btCombat(b){
     +'<div class="bt-duel"><div class="bt-fighter bt-owner">'+btKeeper()+'</div><div class="bt-fighter bt-monster"><div class="bt-unknown"><b>?</b><span>미정</span></div></div></div>'
     +'<div class="bt-buffs">'+(b.doping?'<span>도핑! +'+b.doping+'</span>':'')+(b.focus?'<span>정신 집중 '+b.focus+'%</span>':'')+'</div></div>'
     +'<div class="bt-speech" aria-live="polite"><span></span></div>'
-    +'<div class="bt-tools"><div class="bt-mana"><b>마력 <span data-mana></span></b><small data-regen></small></div>'
-    +btButton('refill',SHOP_TICKET+'<strong>'+state.innTickets.toLocaleString('ko-KR')+'</strong><span>＋</span>','bt-refill','aria-label="마력 충전" title="마력 충전"')
-    +'<div class="bt-uses" aria-label="사용 '+b.used+'/3">'+[0,1,2].map(n=>'<i class="'+(n<b.used?'spent':'')+'"></i>').join('')+'</div>'
+    +'<div class="bt-tools"><div class="bt-uses" aria-label="사용 '+b.used+'/3">'+[0,1,2].map(n=>'<i class="'+(n<b.used?'spent':'')+'"></i>').join('')+'</div>'
     +btButton('pass','턴 넘기기','secondary')+'</div>'
     +`<div class="bt-post" aria-hidden="true">
       <svg viewBox="0 0 32 26">
@@ -12959,7 +12977,9 @@ function btCombat(b){
       <svg viewBox="0 0 32 26"><use href="#bt-cap" transform="translate(0 26) scale(1 -1)"/></svg>
     </div></div>`
     +'<div class="bt-side"><div class="bt-board"><div class="bt-grid">'+b.board.map((t,i)=>'<div class="bt-cell" data-cell="'+i+'">'+btTile(t)+'</div>').join('')+'</div></div>'
-    +'<div class="bt-bottom">'+btButton('summon','소환','primary')+'<div class="bt-trash" data-cell="trash" aria-label="휴지통">휴지통</div></div></div>'
+    +'<div class="bt-bottom"><div class="bt-mana" role="group" aria-label="마력"><div><b><span class="bt-mana-label">마력 </span><span data-mana></span></b><small data-regen aria-label="다음 회복까지"></small></div>'
+    +btButton('refill','＋','bt-refill','hidden aria-label="마력 충전" title="마력 충전"')+'</div>'
+    +btButton('summon','소환','primary')+'<div class="bt-trash" data-cell="trash" aria-label="휴지통">휴지통</div></div></div>'
     +'<div class="bt-cover" hidden></div></div>';
 }
 function viewBattle(){
@@ -12989,14 +13009,21 @@ function btSync(){
   battleRecover(b,now);
   const left=Math.max(0,Math.ceil((b.regenAt+BATTLE_REGEN-now)/1000));
   const put=(selector,value)=>{const el=panel.querySelector(selector);if(el.textContent!==value)el.textContent=value;};
-  put('[data-mana]',b.mana+' / '+BATTLE_MANA);
-  put('[data-regen]',b.mana<BATTLE_MANA?Math.floor(left/60)+':'+String(left%60).padStart(2,'0'):'');
+  const full=b.mana>=BATTLE_MANA;
+  put('[data-mana]',b.mana+'/'+BATTLE_MANA);
+  put('[data-regen]',full?'':Math.floor(left/60)+':'+String(left%60).padStart(2,'0'));
   const busy=b.phase!=='player'||!!battleTimer;
   const disable=(key,value)=>panel.querySelector('[data-do="'+key+'"]').disabled=value;
-  disable('summon',busy||!b.mana||!b.board.includes(null));
+  disable('summon',busy||(b.mana>0&&!b.board.includes(null)));
   disable('pass',busy);
   disable('quit',busy);
-  disable('refill',busy||b.mana>=BATTLE_MANA||!state.innTickets);
+  panel.querySelector('[data-do="refill"]').hidden=full;
+  disable('refill',busy);
+  const charge=$('#layer [data-do="charge"]');
+  if(charge){
+    charge.disabled=busy||full||!state.innTickets;
+    if(full&&$('#layer .bt-charge-cost'))$('#layer .bt-charge').textContent='마력이 가득 찼습니다.';
+  }
 }
 function btResult(b,replacing=false){
   const cover=$('#view .bt-cover');
@@ -13080,12 +13107,25 @@ function btAction(button){
   if(action==='resume')return btGo('fight');
   if(action==='list'||action==='prep')return btGo(action);
   if(action==='closet')return openWardrobe();
-  if(action==='quit'||action==='refill'){
-    const quit=action==='quit';
-    openSystemDialog(quit?'포기하시겠습니까?':'마력 충전',quit?'':SHOP_TICKET+' 여관 티켓 1장',
+  if(action==='quit'){
+    return openSystemDialog('포기하시겠습니까?','',
       '<button class="register-button" data-act="close">취소</button>'
-      +'<button class="register-button primary" data-act="battle" data-do="'+(quit?'forfeit':'charge')+'">'+(quit?'포기':'사용')+'</button>');
-    return;
+      +'<button class="register-button primary" data-act="battle" data-do="forfeit">포기</button>');
+  }
+  if(action==='refill'||action==='summon'){
+    battleRecover(b);
+    if(b.phase!=='player')return;
+    if(action==='refill'||!b.mana){
+      btSync();
+      if(b.mana>=BATTLE_MANA)return;
+      const tickets=state.innTickets;
+      const cost='<div class="bt-charge-cost">'+SHOP_TICKET+'보유 티켓 <strong>'+tickets.toLocaleString('ko-KR')+'장</strong>'
+        +(tickets?' → <b>'+(tickets-1).toLocaleString('ko-KR')+'장</b>':'')+'</div>';
+      if(!tickets)return openSystemDialog('마력 충전','<div class="bt-charge">마력을 채우려면 여관 티켓 1장이 필요합니다.'+cost+'</div>');
+      return openSystemDialog('마력 충전','<div class="bt-charge">티켓을 사용해 마력을 채우시겠습니까?'+cost+'</div>',
+        '<button class="register-button" data-act="close">취소</button>'
+        +'<button class="register-button primary" data-act="battle" data-do="charge">티켓 1장 사용</button>');
+    }
   }
   if(action==='forfeit'||action==='charge'){
     if(!button.closest('#layer'))return;

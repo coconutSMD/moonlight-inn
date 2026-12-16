@@ -28,30 +28,32 @@ function use(s,id,level=1){s.battle.board[0]=tile(id,level);return sim.battleUse
   const old=sim.newState();
   delete old.battle;
   const s=reload(old),b=s.battle;
-  assert.equal(b.mana,10);
+  assert.equal(b.mana,20);
   s.inn=5;assert(!sim.battleStart(s));
   s.inn=6;assert(sim.battleStart(s));
   assert(!sim.battleStart(s));
   const start=Date.now();
-  assert(sim.battleSummon(b,start));assert.equal(b.mana,9);
+  assert(sim.battleSummon(b,start));assert.equal(b.mana,19);
   assert.equal(b.board.filter(Boolean).length,1);
   assert.deepEqual(reload(s).battle,b);
-  sim.battleRecover(b,start+299999);assert.equal(b.mana,9);
-  sim.battleRecover(b,start+300000);assert.equal(b.mana,10);
-  for(let n=0;n<10;n++)assert(sim.battleSummon(b,start+300001));
+  sim.battleRecover(b,start+299999);assert.equal(b.mana,19);
+  sim.battleRecover(b,start+300000);assert.equal(b.mana,20);
+  for(let n=0;n<20;n++)assert(sim.battleSummon(b,start+300001));
   assert(!sim.battleSummon(b));
   assert.equal(sim.restoreBattle(structuredClone(b),start+1200001).mana,3);
-  s.innTickets=1;assert(sim.battleRecharge(s));assert.equal(s.innTickets,0);
+  s.innTickets=0;assert(!sim.battleRecharge(s));assert.equal(b.mana,0);
+  s.innTickets=1;assert(sim.battleRecharge(s));assert.equal(s.innTickets,0);assert.equal(b.mana,20);
   s.innTickets=2;
+  assert(!sim.battleRecharge(s));assert.equal(s.innTickets,2);
   assert(sim.battlePass(b));assert.equal(reload(s).battle.phase,'enemy');
   sim.battleMonsterTurn(b);
-  assert.equal(b.mana,12);assert(!sim.battleRecharge(s));assert.equal(s.innTickets,2);
-  sim.battleRecover(b,start+36000000);assert.equal(b.mana,12);
+  assert.equal(b.mana,22);assert(!sim.battleRecharge(s));assert.equal(s.innTickets,2);
+  sim.battleRecover(b,start+36000000);assert.equal(b.mana,22);
   assert.equal(sim.battleMonsterTurn(b),false);
-  b.board.fill(tile());assert(!sim.battleSummon(b));assert.equal(b.mana,12);
+  b.board.fill(tile());assert(!sim.battleSummon(b));assert.equal(b.mana,22);
   assert(sim.battleMove(b,0,1));assert.deepEqual(b.board[1],tile('sword',2));
   assert(!sim.battleMove(b,2,1));assert(sim.battleMove(b,2,0));
-  assert(sim.battleMove(b,0,'trash'));assert.equal(b.mana,12);
+  assert(sim.battleMove(b,0,'trash'));assert.equal(b.mana,22);
   for(const [id,level] of [['sword',7],['helm',7],['punch',5]]){
     b.board[0]=tile(id,level);b.board[1]=tile(id,level);
     assert(!sim.battleMove(b,0,1));assert(!sim.battleMove(b,0,-1));
@@ -63,6 +65,15 @@ function use(s,id,level=1){s.battle.board[0]=tile(id,level);return sim.battleUse
     assert(!sim.battleValid({...b,...corrupt}));
   }
 }
+{
+  const s=fresh(),b=s.battle,start=Date.now();
+  b.mana=10;b.regenAt=start;s.innTickets=2;
+  assert.equal(reload(s).battle.mana,10);
+  b.mana=19;
+  assert(sim.battleRecharge(s,start));assert.equal(b.mana,20);assert.equal(s.innTickets,1);
+  assert(sim.battleSummon(b,start));assert.equal(b.mana,19);
+  assert(!sim.battleRecharge(s,start+300000));assert.equal(b.mana,20);assert.equal(s.innTickets,1);
+}
 // 전투는 여관 운영 8시간 제한과 별개다. 장기 미접속으로 마력 외에는 진행되지 않는다.
 {
   const s=fresh(),b=s.battle;
@@ -71,13 +82,13 @@ function use(s,id,level=1){s.battle.board[0]=tile(id,level);return sim.battleUse
   b.board[31]=tile('punch',3);b.board[56]=tile('axe',2);
   use(s,'shield',3);use(s,'focus',2);
   const restored=reload(s);
-  assert.deepEqual(restored.battle,{...b,mana:10,regenAt:restored.battle.regenAt});
+  assert.deepEqual(restored.battle,{...b,mana:20,regenAt:restored.battle.regenAt});
   const result=sim.battleUse(restored,56);
   assert.deepEqual([result.amount,result.echo,restored.battle.phase],[35,24,'enemy']);
   const next=reload(restored);
   assert.equal(sim.battleMonsterTurn(next.battle).hit,0);
   next.battle.regenAt=Date.now()-30*86400000;
-  assert.equal(reload(next).battle.mana,12);
+  assert.equal(reload(next).battle.mana,22);
 }
 {
   const s=fresh(),b=s.battle,hp=b.hp;
@@ -87,7 +98,7 @@ function use(s,id,level=1){s.battle.board[0]=tile(id,level);return sim.battleUse
   assert(!sim.battleUse(s,0));assert(!sim.battleSummon(b));assert(!sim.battlePass(b));
   const action=sim.battleMonsterTurn(b);
   assert.equal(action.blocked,3);assert.equal(action.hit,0);assert.equal(b.hp,hp);
-  assert.equal(b.shield,0);assert.equal(b.used,0);assert.equal(b.mana,12);
+  assert.equal(b.shield,0);assert.equal(b.used,0);assert.equal(b.mana,22);
   use(s,'helm',1);sim.battlePass(b);sim.battleMonsterTurn(b);
   assert.equal(b.hp,hp-2);
   b.hp=1;sim.battlePass(b);sim.battleMonsterTurn(b);
@@ -128,7 +139,7 @@ function use(s,id,level=1){s.battle.board[0]=tile(id,level);return sim.battleUse
   for(const owned of [[],['rest','focus']]){
     b.phase='player';b.skills=owned;const tally=[0,0,0];b.board.fill(null);
     for(let i=0;i<10000;i++){
-      b.mana=10;assert(sim.battleSummon(b));
+      b.mana=20;assert(sim.battleSummon(b));
       const m=b.board.find(Boolean);assert.equal(m.level,1);
       tally[['sword','axe','bow'].includes(m.id)?0:owned.includes(m.id)?2:1]++;
       b.board.fill(null);
@@ -145,7 +156,7 @@ function use(s,id,level=1){s.battle.board[0]=tile(id,level);return sim.battleUse
   assert.equal(b.phase,'won');assert.equal(b.used,0);
   assert.deepEqual(reload(s).battle,b);
   const before=[s.gold,s.keeper.exp,JSON.stringify(s.guestWorld.items)];
-  assert(sim.battleProceed(s));assert.equal(b.mana,12);assert.deepEqual(b.board[1],tile('bow',3));
+  assert(sim.battleProceed(s));assert.equal(b.mana,22);assert.deepEqual(b.board[1],tile('bow',3));
   assert(!sim.battleProceed(s));assert(sim.battleLose(b));
   b.phase='ready';sim.battleStart(s);
   use(s,'sword',7);
