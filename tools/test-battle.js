@@ -10,7 +10,7 @@ const sim=new Function('Math',logic+`
   const GAME_VERSION=DEV_VERSION;
   return {newState,parseSave,keeperStats,keeperFrom,keeperBonuses,BATTLE_SITES,BATTLE_SKILLS,battleMonster,battlePrepare,battleStart,
     battleSummon,battleMove,battleQueue,battleUse,battlePass,battleMonsterTurn,battleLose,battleProceed,battleChoose,battleOffer,
-    battleValid,battlePrize,battleRecharge,battleRecover,restoreBattle};
+    battleValid,battlePrize,battleRecharge,battleRecover,restoreBattle,BATTLE_ENEMY_FRAME};
 `)(math);
 const {BATTLE_SITES:sites,BATTLE_SKILLS:skills}=sim;
 const tile=(id='sword',level=1)=>({id,level});
@@ -283,8 +283,18 @@ for(const forfeit of [false,true]){
   assert.equal(sites[3].id,'see-off-adventurers');assert.equal(sites[3].elite,'너구리 막내');
   assert.equal(sites[14].elite,'너구리 삼형제');
   assert.equal(sites[17].id,'drive-wolves-from-gate');
+  const frames=sim.BATTLE_ENEMY_FRAME;
+  assert.equal(frames.size,44);
+  const names=sites.flatMap(site=>sim.battleMonster(site,1).names);
+  assert.deepEqual([...new Set(names)].map(name=>frames.get(name)),[0,1,2,3,4,5,6,7]);
+  assert.equal(frames.get('말랑 슬라임'),0);
+  assert.equal(frames.get('텅 빈 녹슨 갑옷'),7);
+  assert.equal(frames.get('너구리 삼형제'),22);
+  assert.equal(frames.get('늙은 늑대 우두머리'),43);
   let s=fresh();
   for(const [n,site] of sites.entries()){
+    assert.equal(frames.get(site.elite),8+n);
+    assert.equal(frames.get(site.boss),26+n);
     const sum={gold:0,items:0,exp:0};
     for(let stage=1;stage<=5;stage++){
       if(n||stage>1){
