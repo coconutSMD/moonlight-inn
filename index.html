@@ -13,9 +13,9 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
 <!-- The first screen uses these three fonts; start them with the page instead of after the styles. -->
-<link rel="preload" href="fonts/Paperlogy-4Regular.woff2?h=a8c5e6cf" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="fonts/Paperlogy-5Medium.woff2?h=9c059e3d" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="fonts/heading.woff2?h=c0b5e34f" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/Paperlogy-4Regular.woff2?h=6d5cea53" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/Paperlogy-5Medium.woff2?h=0561e0cd" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/heading.woff2?h=3b8c79e5" as="font" type="font/woff2" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Jua&display=swap" rel="stylesheet">
@@ -116,12 +116,12 @@ textarea{
 #world .grass.gust{animation:gust 2.4s steps(24,jump-none) 1}
 @keyframes gust{from{background-position-y:0}to{background-position-y:var(--gend)}}
 /* Gmarket Sans Medium · short labels and figures */
-@font-face{font-family:InnDisplay;src:url(fonts/GmarketSansTTFMedium.woff2?h=175ab99a) format('woff2');font-weight:500;font-display:swap}
-@font-face{font-family:SignHeading;src:url(fonts/heading.woff2?h=c0b5e34f) format('woff2');font-display:swap}
-@font-face{font-family:SignCountdown;src:url(fonts/countdown.woff2?h=9f77d201) format('woff2');font-display:swap}
-@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-3Light.woff2?h=46303097) format('woff2');font-weight:300;font-display:swap}
-@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-4Regular.woff2?h=a8c5e6cf) format('woff2');font-weight:400;font-display:swap}
-@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-5Medium.woff2?h=9c059e3d) format('woff2');font-weight:500;font-display:swap}
+@font-face{font-family:InnDisplay;src:url(fonts/GmarketSansTTFMedium.woff2?h=e30ac18d) format('woff2');font-weight:500;font-display:swap}
+@font-face{font-family:SignHeading;src:url(fonts/heading.woff2?h=3b8c79e5) format('woff2');font-display:swap}
+@font-face{font-family:SignCountdown;src:url(fonts/countdown.woff2?h=105e65f5) format('woff2');font-display:swap}
+@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-3Light.woff2?h=9862971c) format('woff2');font-weight:300;font-display:swap}
+@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-4Regular.woff2?h=6d5cea53) format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-5Medium.woff2?h=0561e0cd) format('woff2');font-weight:500;font-display:swap}
 .build-sign{
   position:absolute;left:618px;top:607px;transform:translate(-50%,-100%);width:9.5em;aspect-ratio:264/167;
   background:url(img/build-sign.webp?h=6266943f) center/contain no-repeat;image-rendering:pixelated;pointer-events:none;
@@ -788,11 +788,20 @@ button.back{width:100%;height:100%}
   content:"";display:inline-block;width:1.4em;height:.45em;margin:0 .32em;vertical-align:.08em;
   clip-path:polygon(0 40%,68% 40%,82% 0,100% 50%,82% 100%,68% 60%,0 60%);background:linear-gradient(90deg,transparent,#834118 60%)}
 .request-slip>b::after,.request-copy h3::after,.request-message h3::after{scale:-1 1}
-.request-author{display:flex;align-items:center;gap:clamp(5px,1.6cqw,16px);font-size:clamp(14px,1.7cqw,17px);text-align:left}
+.request-author{display:flex;align-items:center;justify-content:center;gap:clamp(5px,1.3cqw,14px);width:calc(100% - 26px)}
 .request-author>img,.request-heading>img{height:clamp(35px,10.5cqh,64px);aspect-ratio:1;object-fit:contain;image-rendering:pixelated;
   background:repeating-linear-gradient(-40deg,transparent 0 2px,#49240626 2px 3px),radial-gradient(ellipse at 50% 68%,#e0b974,#8b623c 70%,#523320);
   border:2px solid #6a421f;outline:1px solid #8a5e32;outline-offset:2px;box-shadow:0 1px 0 2px #fff2cb}
-.request-author>span{color:#4a2a15;font-weight:600}
+.request-author>span{display:flex;flex-direction:column;align-items:center;min-width:0}
+.request-materials{display:flex;min-width:0;max-width:100%;gap:clamp(2px,.36cqw,4px)}
+.request-material{position:relative;width:min(3.2cqw,5.5cqh,34px);aspect-ratio:1;min-width:0;
+  border:1px solid #875126;border-radius:4px;background:linear-gradient(#b68750,#efd098);
+  box-shadow:inset 0 1px 3px #58270466,0 1px #fff0bc}
+.request-material[data-item-grade]{border-color:var(--item-ink);background:linear-gradient(var(--item-ink),var(--item-shine));
+  box-shadow:inset 0 0 0 1px var(--item-shine),0 1px #fff0bc}
+.request-material :is(img,svg){position:absolute;inset:4%;width:92%;height:92%;object-fit:contain;image-rendering:pixelated}
+.request-material strong{position:absolute;right:-1px;bottom:-1px;color:#fff9df;paint-order:stroke fill;
+  -webkit-text-stroke:3px #351a09;font:700 clamp(11px,1.32cqw,15px)/1 Paperlogy,sans-serif}
 .request-coins,.request-reward{position:relative;isolation:isolate;display:flex;align-items:center;gap:.26em;
   width:max-content;height:1.3em;padding-inline:.76em;white-space:nowrap;
   font:clamp(15px,1.85cqw,19px)/1 SignHeading,sans-serif;color:#fff1c9;text-shadow:0 1px 1px #260c03}
@@ -867,7 +876,6 @@ button.back{width:100%;height:100%}
   .request-panel header{padding-block:0}
   .request-slip{padding:18px 2px 4px;gap:3px}
   .request-slip .request-grade{font-size:12px;padding:2px 6px 4px;top:2px}
-  .request-author{line-height:1.1;font-size:14px}
   .request-detail{font-size:clamp(14px,1.65cqw,16px);padding-block:13px}
   .request-heading>img{height:42px}
   .request-byline{margin-top:4px}
@@ -893,16 +901,19 @@ button.back{width:100%;height:100%}
 }
 @container requests (max-height:415px){
   .request-slip .request-grade{font-size:11px}
-  .request-author>span{display:flex;align-items:center;gap:7px;font-size:13px}
-  .request-author>img{height:27px}
-  .request-coins{font-size:14px;margin-top:0}
+  .request-author{width:calc(100% - 18px);gap:7px}
+  .request-materials{gap:2px}
+  .request-coins{font-size:14px}
 }
 @container requests (max-height:350px){
   .request-copy h3::before,.request-copy h3::after,.request-detail::before,.request-detail::after{display:none}
   .request-author>img{display:none}
+  .request-author>span{flex-direction:row;gap:5px}
+  .request-coins{flex:none;margin-top:0}
   .request-slip{padding:14px 2px 4px}
   .request-slip .request-grade{font-size:10px;padding:1px 4px 3px;top:0}
   .request-detail{padding-block:10px}
+  .request-detail:has(li:nth-child(5)){padding-block:6px}
   .request-heading>img{height:28px}
   .request-byline{margin:2px 0 0;gap:5px}
   .request-copy p{margin:3px 0;padding:3px 0;line-height:1.3}
@@ -1276,8 +1287,8 @@ table.materials-table :is(th,td):last-child{text-align:right;white-space:nowrap;
 .field-open{position:absolute;inset:0;width:100%;height:100%;border-radius:4px}
 
 /* Guestbook. The game keeps its own header and navigation around the open book. */
-@font-face{font-family:GuestbookSerif;src:url(fonts/guestbook-serif.woff2?h=87893f73) format('woff2');font-display:swap}
-@font-face{font-family:GuestbookSans;src:url(fonts/guestbook-sans.woff2?h=f227f29d) format('woff2');font-display:swap}
+@font-face{font-family:GuestbookSerif;src:url(fonts/guestbook-serif.woff2?h=d4958610) format('woff2');font-display:swap}
+@font-face{font-family:GuestbookSans;src:url(fonts/guestbook-sans.woff2?h=866f5520) format('woff2');font-display:swap}
 @font-face{font-family:MemomentKkukkukk;src:url(fonts/dodoring-letter.woff2?h=f064e0de) format('woff2');font-display:swap}
 body.page #view.reading{
   --book-grain:url(img/guestbook/paper.webp?h=b3a7c065);
@@ -1292,7 +1303,7 @@ body.page #view.reading{
 .shop2-top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
 .shop2-top h1{display:flex;align-items:center;gap:8px;margin:0;color:#fff1c7;font:clamp(22px,3.4vmin,30px)/1.2 SignHeading,sans-serif;text-shadow:0 2px #1b100b}
 .shop2-top h1 img{width:clamp(26px,3.8vmin,34px);height:auto}
-/* 상점은 보유 골드를 줄임 없이 한 번만 표시한다. */
+/* 상점은 골드와 여관 티켓을 상점 안에서만 표시한다. */
 #app:has(#view>.shop2) #res{visibility:hidden}
 .shop2-wallet{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;max-width:100%}
 .shop2-wallet>span{display:flex;align-items:center;gap:6px;min-height:34px;padding:2px 12px 2px 6px;border:2px solid var(--line);border-radius:18px;background:#24180f;box-shadow:inset 0 1px #5b432d}
@@ -1847,14 +1858,20 @@ body:has(.costume-results:not([data-reveal="loading"])) .shop2-gacha{visibility:
   max-width:100%;object-fit:contain;image-rendering:pixelated;user-select:none;
 }
 .book-form-unknown{width:min(64%,145px);height:72%;max-height:166px;color:#896b43}
-.book-name{position:relative;display:flex;flex-wrap:wrap;align-items:baseline;justify-content:center;column-gap:9px;text-align:center}
-.book-name h2{color:#463120;font:700 clamp(34px,3.75vw,50px)/1.23 var(--book-serif);letter-spacing:.07em}
+.book-name{position:relative;display:flex;align-items:baseline;justify-content:center;column-gap:9px;text-align:center}
+.book-name h2{min-width:0;color:#463120;font:700 clamp(34px,3.75vw,50px)/1.23 var(--book-serif);letter-spacing:.07em}
 .book-level{color:#715234;font:600 clamp(15px,1.5vw,20px)/1.25 var(--book-ui);font-variant-numeric:tabular-nums;white-space:nowrap}
 .book-hearts{align-self:center;gap:4px;margin:8px 0 5px;color:#997e57}
 .book-hearts .book-icon{width:15px;height:15px;stroke-width:1.5}
 .book-hearts .filled{color:#984c40;fill:#b95d4e}
+/* 오른쪽 내용이 늘어도 책 크기는 유지한다. 글과 그림을 먼저 줄이고 마지막에 본문만 스크롤한다. */
+.book-right{contain:size;--shrink:0}
+.book-panels,.item-records .book-intro{
+  min-height:0;overflow-y:auto;scrollbar-width:thin;scrollbar-color:#a67848 transparent;
+}
 .book-intro{
-  font:400 18px/1.6 var(--book-serif);font-size:clamp(16px,calc(12px + 1.8cqi),19px);
+  --intro-size:clamp(16px,calc(12px + 1.8cqi),19px);
+  font:400 max(13px,calc(var(--intro-size) - var(--shrink)*1.25px))/calc(1.6 - var(--shrink)*.06) var(--book-serif);
 }
 .book-sections{display:flex;gap:clamp(8px,2cqi,18px);margin:0 0 12px;border-bottom:1px solid #b69a70}
 .book-sections button{display:inline-flex;align-items:center;gap:.35em;min-height:44px;margin-bottom:-1px;padding:0 .25em;
@@ -1862,18 +1879,24 @@ body:has(.costume-results:not([data-reveal="loading"])) .shop2-gacha{visibility:
 .book-sections button[aria-pressed="true"]{border-bottom-color:#865432;color:#4c301d}
 .book-sections .book-icon{width:1em;height:1em}
 .book-panels>[aria-hidden="true"]{display:none}
-.book-facts{margin:0;color:#4f3926;font:clamp(14px,3.6cqi,16px)/1.5 var(--book-ui)}
+.book-facts{
+  --skill-size:calc(60px - var(--shrink)*6px);margin:0;color:#4f3926;
+  font:max(12px,calc(clamp(14px,3.6cqi,16px) - var(--shrink)*1px))/1.5 var(--book-ui);
+}
 .book-facts>div{display:grid;grid-template-columns:minmax(5.5em,30%) minmax(0,1fr);gap:0 8px;padding:.45em 0;border-bottom:1px dotted #b69b75}
 .book-facts dt{color:#64482d;font-weight:700;font-family:var(--book-serif)}
 .book-facts dd{margin:0;word-break:break-all}
-.book-facts small{display:block;font-size:.82em;color:#795c40}
-.book-skill-title{display:flex;align-items:center;gap:12px;color:#613617;font:700 clamp(17px,5cqi,21px)/1.3 var(--book-serif)}
+.book-facts small{display:block;font-size:max(11px,.82em);color:#795c40}
+.book-skill-title{
+  display:flex;align-items:center;gap:calc(12px - var(--shrink)*1.5px);color:#613617;
+  font:700 calc(clamp(17px,5cqi,21px) - var(--shrink)*1px)/1.3 var(--book-serif);
+}
 .skill-icon{
-  position:relative;display:grid;place-items:center;flex:none;width:60px;height:60px;
+  position:relative;display:grid;place-items:center;flex:none;width:var(--skill-size);height:var(--skill-size);
   background:var(--book-grain),linear-gradient(140deg,#ead6af,#fff4da 62%,#f4e4c4);
 }
-.skill-icon .book-icon{width:48px;height:48px}
-.skill-icon .grade-frame{inset:0;border-image-width:17px;border-image-outset:6px;clip-path:none}
+.skill-icon .book-icon{width:80%;height:80%}
+.skill-icon .grade-frame{inset:0;border-image-width:calc(var(--skill-size)*.28);border-image-outset:calc(var(--skill-size)*.1);clip-path:none}
 /* 아이템과 달리 스킬은 일반 등급에도 회갈색 테두리를 두른다. */
 .skill-icon .skill-common-frame{
   border:2px solid #604f3e;box-shadow:inset 0 0 0 2px #cbbda6,inset 0 0 0 4px #8c7960;
@@ -1884,18 +1907,22 @@ body:has(.costume-results:not([data-reveal="loading"])) .shop2-gacha{visibility:
   background-size:4px 4px;
 }
 .book-facts .book-skill dd{word-break:keep-all}
-.book-skill p{margin:8px 0 3px;line-height:1.65;text-wrap:pretty}
+.book-skill p{margin:8px 0 3px;line-height:calc(1.65 - var(--shrink)*.075);text-wrap:pretty}
 .book-skill-value{color:#a94000;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
-.book-skill dt{align-self:start;line-height:60px}
+.book-skill dt{align-self:start;line-height:var(--skill-size)}
 .book-relic-stars{color:#815523;letter-spacing:.06em;white-space:nowrap}
-.book-trip-gift{grid-column:1/-1;color:#49603a;font-size:.88em}
+.book-trip-gift{grid-column:1/-1;color:#49603a;font-size:max(11px,.88em)}
 .book-tastes{
   display:grid;grid-template-columns:max-content minmax(0,1fr);align-items:baseline;gap:8px 4px;
   margin-top:1em;padding:12px 0;border-block:1px solid #b59a728c;
 }
 .book-tastes>div{display:contents}
-.book-tastes dt,.book-travel h3{color:#62452c;font:700 clamp(14px,3.7cqi,17px)/1.45 var(--book-serif)}
-.book-tastes dd,.book-travel li{font:400 clamp(13px,3.6cqi,16px)/1.5 var(--book-ui)}
+.book-tastes dt,.book-travel h3{
+  color:#62452c;font:700 max(12px,calc(clamp(14px,3.7cqi,17px) - var(--shrink)*1px))/1.45 var(--book-serif);
+}
+.book-tastes dd,.book-travel li{
+  font:400 max(12px,calc(clamp(13px,3.6cqi,16px) - var(--shrink)*1px))/calc(1.5 - var(--shrink)*.05) var(--book-ui);
+}
 .book-tastes dd{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));min-width:0;margin:0}
 .book-tastes dd>span{padding-inline:6px;border-inline-start:1px solid #b59a7259}
 .book-travel{margin:15px 0 7px}.book-travel h3{margin:0 0 7px}
@@ -1921,6 +1948,7 @@ body:has(.costume-results:not([data-reveal="loading"])) .shop2-gacha{visibility:
 .book-reward-label{min-width:0}
 .book-village{display:flex;align-items:center;min-width:0;gap:.4em;font:700 clamp(13px,1.2vw,16px)/1.4 var(--book-serif)}
 .book-village>span:last-child{white-space:nowrap}
+.book-page-head .book-village>span:last-child{white-space:normal;word-break:keep-all}
 .book-village-seal{
   display:grid;place-items:center;flex:none;width:1.75em;height:1.75em;border:1px solid var(--mark-color);border-radius:50%;
   color:#fff3d9;background:var(--mark-color);box-shadow:inset 0 0 0 2px #eee0bc;
@@ -1971,50 +1999,36 @@ body:has(.costume-results:not([data-reveal="loading"])) .shop2-gacha{visibility:
 .item-illustration>div::before{left:-4px}.item-illustration>div::after{right:-4px}
 .item-illustration img{width:72%;image-rendering:pixelated;filter:drop-shadow(0 5px 2px #6a40182e)}
 .item-records .book-name{margin-bottom:clamp(34px,9cqi,39px)}
-.item-records .book-name h2{font-size:clamp(24px,9.2cqi,42px);white-space:nowrap}
+.item-records .book-name h2{font-size:clamp(24px,9.2cqi,42px)}
 :where(.item-records) .book-right{justify-content:center;padding:20px 33px}
 .item-records .book-intro{margin:0;text-align:center;white-space:pre-line;word-break:keep-all;text-wrap:balance;line-height:1.5}
-/* 설명 길이가 달라도 장을 넘길 때 책과 버튼 위치를 유지한다. */
-@media(orientation:landscape) and (min-width:540px){
-  .item-records{height:auto;min-height:100%;transform-origin:top center;transform:scale(var(--book-fit,1))}
-  .item-records .book-content{container-type:normal;overflow:clip;padding-bottom:23px}
-  .item-records :is(.book-content,.book-binding,.book-cover,.book-paper){display:grid;grid-template-columns:minmax(0,1fr)}
-  .item-records .book-binding{min-height:min-content;max-height:654px}
-  .item-records .book-spread{min-height:clamp(422px,calc(20vw + 210px),454px)}
-}
 @media(max-height:650px){
-  .item-records .book-spread{min-height:404px}
-  .item-records .book-intro{font-size:15px}
+  .item-records .book-intro{--intro-size:15px}
   .item-illustration{min-height:124px}
-}
-@media(max-height:500px){
-  .item-records .book-spread{min-height:375px}
 }
 @media(max-width:950px){
   .guestbook{--book-tab-space:86px;padding:12px 17px 16px}
   .book-left,.book-right{padding-inline:23px}
   .guestbook .book-mark{padding-left:13px;font-size:12px}
 }
-/* 가로 태블릿은 책을 원래 배치로 끝까지 펼친 뒤 제목과 책갈피, 넘김 버튼까지 함께 축소한다. */
+/* 손님·아이템·요리 모두 내용 길이와 무관하게 같은 공간에 펼친다. */
 .book-frame{height:100%;overflow:clip}
-@media(orientation:landscape) and (min-width:540px) and (any-pointer:coarse){
+@media(orientation:landscape) and (min-width:540px){
   .guest-records{
     --book-hit:calc(45px / var(--book-fit,1));
     height:auto;min-height:100%;transform-origin:top center;transform:scale(var(--book-fit,1));
   }
   .guest-records .book-content{container-type:normal;overflow:clip;padding-bottom:23px}
-  .guest-records :is(.book-content,.book-binding,.book-cover,.book-paper,.book-panels){display:grid;grid-template-columns:minmax(0,1fr)}
+  .guest-records :is(.book-content,.book-binding,.book-cover,.book-paper){display:grid;grid-template-columns:minmax(0,1fr)}
   .guest-records .book-binding{min-height:min-content;max-height:calc(620px + 34px)}
-  .book-spread{min-height:300px}
-  /* 두 탭 중 더 긴 쪽을 기준으로 잡아 같은 손님의 탭을 오가도 책이 움직이지 않는다. */
-  .book-panels>div{grid-area:1/1}
-  .book-panels>[aria-hidden="true"]{display:block;visibility:hidden}
+  .book-spread{min-height:350px}
   /* 축소와 소수점 반올림을 거쳐도 페이지 넘김의 터치 높이는 44px 이상 남긴다. */
   .guest-records .book-home,.guest-records .book-flip{position:relative}
   .guest-records .book-home::before,.book-sections button::before,.guest-records .book-form-arrow::after{
     content:"";position:absolute;inset-inline:0;top:50%;height:var(--book-hit);transform:translateY(-50%);
   }
-  .guest-records .book-form-arrow::after{left:50%;width:var(--book-hit);transform:translate(-50%,-50%)}
+  .guest-records .book-form-arrow::after{width:var(--book-hit);right:auto}
+  .guest-records .book-form-arrow:last-child::after{left:auto;right:0}
   .guest-records .book-pager{height:44px}
   .guest-records .book-flip{
     align-self:flex-end;min-height:var(--book-hit);padding-top:calc(var(--book-hit) - 44px);border-color:transparent;
@@ -2023,6 +2037,13 @@ body:has(.costume-results:not([data-reveal="loading"])) .shop2-gacha{visibility:
     content:"";position:absolute;inset-inline:-1px;bottom:-1px;height:44px;box-sizing:border-box;
     border:1px solid #93754d;border-radius:inherit;
   }
+}
+@media(orientation:landscape) and (min-width:540px) and (max-height:780px){
+  .guest-records{padding-block:clamp(5px,10vh - 65px,14px)}
+  .guest-records .book-mast{padding-bottom:4px;margin-bottom:7px}
+  .guest-records .book-cover{padding-block:8px 10px}
+  .book-right{padding-block:8px}
+  .book-sections{margin-bottom:6px}
 }
 @media(orientation:landscape) and (min-width:540px) and (max-height:500px){
   .guest-records{--book-tab-space:clamp(64px,8.5vw,84px);padding:4px 8px;grid-template-columns:auto minmax(0,1fr);
@@ -2033,7 +2054,7 @@ body:has(.costume-results:not([data-reveal="loading"])) .shop2-gacha{visibility:
   .guest-records .book-pager{grid-area:2/2;margin:0}
   .book-brand h1{font-size:22px}
   .guest-records .book-cover{padding:6px 7px 10px}
-  .book-spread{min-height:0}
+  .book-spread{min-height:260px}
   .book-left,.book-right{padding:8px clamp(10px,1.8vw,20px)}
   .book-page-head{gap:7px;padding-bottom:5px}
   .book-portrait{flex:none;height:clamp(54px,calc(100dvh - 290px),135px);min-height:0}
@@ -2059,7 +2080,7 @@ body:has(.costume-results:not([data-reveal="loading"])) .shop2-gacha{visibility:
   .book-spread::after{display:none}
   .book-left,.book-right{padding:15px 19px;background:linear-gradient(90deg,#ddc394,#f1dfb9 3%,#f4e5c5 35%,#f2e2bf 94%,#e5cda2)}
   .book-left{padding-bottom:4px;border-radius:4px 4px 0 0}
-  .book-right{min-height:250px;padding-top:10px;border-radius:0 0 4px 4px}
+  .book-right{contain:none;min-height:250px;padding-top:10px;border-radius:0 0 4px 4px}
   .book-portrait{height:151px;min-height:0;flex:none}
   .book-page-head{padding-bottom:6px}.book-folio b{font-size:17px}
   .book-name h2{font-size:30px}.book-botanic{width:29%;bottom:8%}
@@ -2075,6 +2096,12 @@ body:has(.costume-results:not([data-reveal="loading"])) .shop2-gacha{visibility:
   .book-folio{gap:4px;font-size:11px}
   .book-stars{gap:2px}.book-stars .book-icon{width:14px;height:14px}
 }
+.book-panels[data-tight] .book-tastes{margin-top:6px;padding-block:6px;row-gap:3px}
+.book-panels[data-tight] .book-travel{margin:6px 0 0}
+.book-panels[data-tight] .book-travel h3{margin-bottom:2px}
+.book-panels[data-tight] .book-travel li{padding-block:2px;row-gap:0}
+.book-panels[data-tight] .book-facts>div{padding-block:.25em}
+.book-panels[data-tight] .book-skill p{margin-block:5px 0}
 /* 도감 입구. 표지 세 권의 밑면을 배경의 나무 탁자에 맞춘다. */
 #view.reading:has(>.catalog-book){container-type:size;overflow:hidden}
 .catalog-book{
@@ -2883,6 +2910,8 @@ body:has(.costume-results:not([data-reveal="loading"])) .shop2-gacha{visibility:
 }
 @container(max-width:240px){
   .book-page-head,.book-folio{gap:4px}
+  .book-page-head .book-village{font-size:12px}
+  .book-page-head .book-folio b{font-size:16px}
   .book-stars .book-icon{width:14px;height:14px}
 }
 @media(prefers-reduced-motion:reduce){.book-mark{transition:none}}
@@ -3780,7 +3809,7 @@ const EDITION='public';
 const PUBLIC=EDITION==='public';
 // 공개판은 개업이 1.0이고 올릴 때마다 1.1, 1.2…로 오른다. 개발판은 공개판을 올릴 때마다 1.0으로 돌아가
 // 그 공개판과 같은 게임에서 다시 시작하고, 다음 공개판에는 개발판 1.0부터 마지막 버전까지의 내용이 들어간다.
-const PUBLIC_VERSION='1.6.2',DEV_VERSION='1.0';
+const PUBLIC_VERSION='1.6.2',DEV_VERSION='2.4';
 // 개업 이후의 저장만 공개판에서 이어 한다. 올리면 공개판 진행 기록이 한 번 모두 새로 시작된다.
 const SAVE_SEASON=1;
 const RES=['gold','food','wood','herb','ore'];
@@ -4000,9 +4029,9 @@ const GUESTS=[
  {id:'miyo',name:'미연',village:'네이처 마을',occupation:'탱커 + 딜러',adventureRank:'E',likes:[],dislikes:[],
   giftLine:'빈손 같죠? 짠! 잎사귀 밑에 숨겨 왔어요.',
   stayActivities:[...STAY_ACTIVITIES,'잎사귀 밑에 숨어 웃음 참는 중','베개로 가짜 미연을 만드는 중','문 뒤에서 깜짝 인사를 준비하는 중'],
-  guide:{intro:'탱커와 딜러를 겸하는 장난꾸러기.\n몰래 숨어서 웃음을 참아도\n들썩이는 잎사귀에 금세 들킨다.',unlock:'여관 6레벨부터 찾아오는 미연을 만난다.'},
+  guide:{intro:'탱커와 딜러를 겸하는 장난꾸러기.\n몰래 숨어서 웃음을 참아도\n들썩이는 잎사귀에 금세 들킨다.\n미연 앤 비연~',unlock:'여관 6레벨부터 찾아오는 미연을 만난다.'},
   firstVisitWhen:s=>s.inn>=6,joinsQueueOnUnlock:true,
-  lodging:{level:6,weight:1,tier:0,food:0}}
+  lodging:{level:6,weight:1,tier:0,food:0}},
 ];
 // 방문 추첨에 쓰는 GUESTS 순서는 유지하고, 도감에서만 마을 책갈피 → 등급 → 첫 등장 레벨 → 이름순으로 번호를 매긴다.
 const GUEST_VILLAGES=[
@@ -5546,6 +5575,7 @@ function finishPlayerAdventure(s,run,success){
   const ups=gainKeeperExp(s,exp);
   return {exp,ups,items};
 }
+
 // ===== 출석 이벤트 =====
 // 한국 시간 0시에 하루가 바뀐다. 달력은 7일 한 바퀴이고 처음 출석한 날이 1일차다. 빠진 날은 빈 칸으로 남고 다시 받을 수 없다.
 // 출석하면 보상 하나를 뽑는다. ‘좋은 보상’이 나올 확률은 연속으로 출석할수록 오르고(ATTENDANCE_GOOD_CHANCES),
@@ -5715,7 +5745,17 @@ const REQUEST_CATALOG=[
   {"id":"Q1507","guestId":"solpangu","grade":"희귀","title":"차무새 님 호위","story":"차무새 님이 먼 모험지로 배달을 가십니다. 차무새 님은 필요 없다고 하셨지만, 제가 호위하겠습니다. 호위 장비를 준비해 주십시오.","materials":[{"id":"wolf-tooth","amount":2},{"id":"worn-glove","amount":1},{"id":"leather:희귀","amount":1},{"id":"bone:희귀","amount":1}],"gold":525},
   {"id":"Q1508","guestId":"solpangu","grade":"레어","title":"순찰 장비 점검","story":"순찰 장비를 점검해 보니 장갑이 전부 한 짝씩입니다. …이거 신고는 되어 있는 겁니까? 짝을 맞춰 주십시오.","materials":[{"id":"worn-glove","amount":4},{"id":"leather:희귀","amount":2},{"id":"rope:희귀","amount":1}],"gold":735},
   {"id":"Q1509","guestId":"solpangu","grade":"레어","title":"야영지 경비","story":"모험가 팀 야영지를 밤새 지키기로 했습니다. 졸지 않으려면 계속 먹어야 합니다. 넉넉히 요청합니다.","materials":[{"id":"wild-mushroom","amount":3},{"id":"slime-jelly","amount":1},{"id":"pebble:희귀","amount":2},{"id":"twig:희귀","amount":1}],"gold":735},
-  {"id":"Q1510","guestId":"solpangu","grade":"레어","title":"차무새 님께 드릴 것","story":"차무새 님께 드릴 감사 표시를 준비하고 있습니다. 무엇인지는 비밀입니다. 이 일은 차무새 님께 비밀로 해 주십시오.","materials":[{"id":"wolf-tooth","amount":2},{"id":"bat-wing","amount":1},{"id":"gravel:희귀","amount":2},{"id":"bone:희귀","amount":2}],"gold":735}
+  {"id":"Q1510","guestId":"solpangu","grade":"레어","title":"차무새 님께 드릴 것","story":"차무새 님께 드릴 감사 표시를 준비하고 있습니다. 무엇인지는 비밀입니다. 이 일은 차무새 님께 비밀로 해 주십시오.","materials":[{"id":"wolf-tooth","amount":2},{"id":"bat-wing","amount":1},{"id":"gravel:희귀","amount":2},{"id":"bone:희귀","amount":2}],"gold":735},
+  {"id":"Q1601","guestId":"mogu","grade":"일반","title":"반죽 주걱","story":"반죽을 젓다가 주걱이 뚝 부러졌어요. 지금은 손으로 젓고 있는데, 이러다 제 손이 빵이 되겠어요. 새 주걱을 만들어 주세요!","materials":[{"id":"twig:희귀","amount":2},{"id":"worn-glove","amount":1}],"gold":315},
+  {"id":"Q1602","guestId":"mogu","grade":"일반","title":"빵 바구니","story":"빵을 품에 안고 배달했더니 동그란 빵이 다 납작해졌어요. 맛은 똑같다고 우겨 봤지만… 빵 바구니가 필요해요.","materials":[{"id":"twig:희귀","amount":2},{"id":"leaf:희귀","amount":2}],"gold":420},
+  {"id":"Q1603","guestId":"mogu","grade":"일반","title":"말랑한 간식빵","story":"숭이가 제 빵이 딱딱해서 이가 아프대요. 빵 속에 말랑한 걸 넣어 보려고요. 이번엔 숭이 이도 무사할 거예요!","materials":[{"id":"slime-jelly","amount":2},{"id":"leaf:희귀","amount":1}],"gold":315},
+  {"id":"Q1604","guestId":"mogu","grade":"일반","title":"오븐 장갑","story":"뜨거운 빵 틀을 맨손으로 꺼냈다가 앗 뜨거! 하고 놓쳤어요. 빵은 무사해요. 제 손이 조금 덜 무사해요.","materials":[{"id":"worn-glove","amount":3},{"id":"leaf:희귀","amount":1}],"gold":420},
+  {"id":"Q1605","guestId":"mogu","grade":"희귀","title":"새 빵 연구","story":"새 빵을 생각해 냈어요! 숲에서 나는 걸 잔뜩 넣은 빵이에요. 맛은… 아직 몰라요. 그래서 구워 봐야 해요!","materials":[{"id":"wild-mushroom","amount":3},{"id":"slime-jelly","amount":2}],"gold":525},
+  {"id":"Q1606","guestId":"mogu","grade":"희귀","title":"밀가루 체","story":"밀가루를 체에 치다가 체에 구멍이 뻥 났어요. 온 부엌이 하얘졌고 저도 하얘졌어요. 촘촘한 새 체가 필요해요.","materials":[{"id":"spider-silk","amount":3},{"id":"twig:희귀","amount":2},{"id":"worn-glove","amount":1}],"gold":630},
+  {"id":"Q1607","guestId":"mogu","grade":"희귀","title":"빵 식힘대","story":"갓 구운 빵을 바닥에 식혀 두었더니 개미들이 줄을 섰어요. 개미 손님도 반갑지만, 빵을 높이 올려 둘 식힘대가 필요해요.","materials":[{"id":"twig:희귀","amount":3},{"id":"bone:희귀","amount":2}],"gold":525},
+  {"id":"Q1608","guestId":"mogu","grade":"레어","title":"모험가 팀 빵","story":"모험가 팀이 먼 모험지로 떠나요. 가는 동안 먹을 빵을 제가 다 굽기로 했어요. 며칠 치인지 세다가 잊어버렸어요. 넉넉히 구해 주세요!","materials":[{"id":"wild-mushroom","amount":3},{"id":"slime-jelly","amount":2},{"id":"leaf:희귀","amount":1},{"id":"rope:희귀","amount":1}],"gold":735},
+  {"id":"Q1609","guestId":"mogu","grade":"레어","title":"빵 화덕","story":"빵 화덕 벽에 금이 갔어요. 그 뒤로 빵이 한쪽만 타요. 오늘 빵도 반은 까맣고 반은 하얘요. 화덕을 다시 쌓아야 해요.","materials":[{"id":"pebble:희귀","amount":3},{"id":"gravel:희귀","amount":2},{"id":"twig:희귀","amount":2}],"gold":735},
+  {"id":"Q1610","guestId":"mogu","grade":"레어","title":"빵 배달 가방","story":"지친 동료에게 빵을 들고 달려가는데 빵이 자꾸 굴러떨어져요. 동료보다 제가 먼저 지쳐요. 빵이 따뜻하게 담기는 튼튼한 가방을 만들어 주세요!","materials":[{"id":"leather:희귀","amount":2},{"id":"worn-glove","amount":2},{"id":"spider-silk","amount":1},{"id":"rope:희귀","amount":1},{"id":"wolf-tooth","amount":1}],"gold":735}
 ];
 const REQUEST_BY_ID=new Map(REQUEST_CATALOG.map(card=>[card.id,card]));
 function requestText(template,values){
@@ -8067,7 +8107,7 @@ const WORLD={"phases":{"dawn":{"bg":"img/sky/dawn/bg.webp?h=bd87ecd8","top":"#10
 // ===== ASSET HASH START =====
 // tools/prep-assets.py 가 만든 값. 손으로 고치지 말고 도구를 다시 돌린다.
 const ASSET_HASH={"img/items/bat-wing.webp":"ee4920fd","img/items/bone.webp":"229e396b","img/items/borders/border-hero.webp":"3420e809","img/items/borders/border-high.webp":"4a7086e0","img/items/borders/border-legend.webp":"a8837052","img/items/borders/border-legendary.webp":"ea04d188","img/items/borders/border-rare.webp":"b83136f1","img/items/borders/border-uncommon.webp":"2fc9b550","img/items/borders/border-unique.webp":"4ed4fb85","img/items/broken-arrow.webp":"c4513f2e","img/items/gravel.webp":"be6cafaa","img/items/leaf.webp":"2dc55012","img/items/leather.webp":"83e3d5c2","img/items/pebble.webp":"bb421cfb","img/items/rope.webp":"d5efab0c","img/items/slime-jelly.webp":"b143caac","img/items/spider-silk.webp":"05276df5","img/items/twig.webp":"90b243ce","img/items/wild-mushroom.webp":"adb7aefd","img/items/wolf-tooth.webp":"ab453918","img/items/worn-glove.webp":"1db7593b","img/guestbook/catalog/anonymous-guest.webp":"5697e2fe","img/guestbook/catalog/bag.webp":"5ce37547","img/guestbook/catalog/chest.webp":"82af622d","img/guestbook/catalog/mushroom-soup.webp":"9d455d96","img/guestbook/catalog/oakleaf-potion.webp":"5baa3213","img/guestbook/catalog/wooden-cookbook.webp":"bd7a9b3b","img/tutorial/bag-items.webp":"c3bcd972","img/tutorial/bathing.webp":"cdc91759","img/tutorial/guest-cards.webp":"0db8839f","img/tutorial/item-sale.webp":"d454b4b7","img/tutorial/merchant-level.webp":"1d96952d","img/tutorial/merchant-loot.webp":"37206ff0","img/tutorial/merchant-shelf.webp":"fdba49d0","img/tutorial/merchant-visit.webp":"119f0df1","img/tutorial/return-gift.webp":"7e9337f1","img/tutorial/spring-hours.webp":"d473d2b6","img/tutorial/walking.webp":"78d61a86","img/restaurant/order-tickets/bone-soup.webp":"a6143b28","img/restaurant/order-tickets/chill.webp":"48a30df4","img/restaurant/order-tickets/coin.webp":"ba502254","img/restaurant/order-tickets/cookbook.webp":"cf108762","img/restaurant/order-tickets/crate.webp":"3e7a6121","img/restaurant/order-tickets/flip.webp":"afcb85ec","img/restaurant/order-tickets/frame.webp":"18f30c34","img/restaurant/order-tickets/fried-bat-wings.webp":"e3facc88","img/restaurant/order-tickets/header.webp":"9d32e7ee","img/restaurant/order-tickets/lock.webp":"1ac7faff","img/restaurant/order-tickets/mushroom-pudding.webp":"8dca65e5","img/restaurant/order-tickets/panel-wood.webp":"67f85474","img/restaurant/order-tickets/restaurant-lv1.webp":"def92d42","img/restaurant/order-tickets/restaurant-lv2-preview.webp":"98a3a91c","img/restaurant/order-tickets/shelf-frame.webp":"815c8ce7","img/restaurant/order-tickets/shelf-plate.webp":"b5f3e466","img/restaurant/order-tickets/shelf-wood.webp":"819897cb","img/restaurant/order-tickets/slime-pudding.webp":"bc7a50eb","img/restaurant/order-tickets/stir.webp":"98c30fe7","img/restaurant/order-tickets/upgrade.webp":"297a80b2","audio/inn-theme-2.mp3":"de4b79db","audio/inn-theme-3.mp3":"cd58d405","audio/inn-theme-4.mp3":"67d60e5f","audio/inn-theme-5.mp3":"94db9525","audio/inn-theme.mp3":"4001084b"};
-const BUILD='4c42c09227f2';
+const BUILD='e7a550e4e8d7';
 // ===== ASSET HASH END =====
 // Every picture and font address carries a fingerprint of the file, so a changed file is fetched
 // at once and an unchanged one stays cached. Addresses written in this file are stamped by the tool;
@@ -9537,9 +9577,14 @@ function requestStamp(){
 }
 function requestSlip(card,index){
   const guest=requestGuest(card);
+  const materials=card.materials.map(({id,amount})=>{
+    const item=ITEM_CATALOG.get(id),label=esc(gradedItemLabel(item)+' '+amount+'개');
+    return '<span class="request-material" role="img" aria-label="'+label+'" title="'+label+'"'+itemTint(item.grade)+'>'
+      +itemIcon(id)+'<strong>'+amount+'</strong></span>';
+  }).join('');
   return '<button type="button" class="request-slip" aria-pressed="false" data-act="request-select" data-i="'+index+'"'+itemTint(card.grade)+'>'
     +'<span class="request-grade">'+esc(card.grade)+'</span><b'+(card.title.length>=8?' class="long"':'')+'>'+esc(card.title)+'</b>'
-    +'<span class="request-author">'+currentGuestPortrait(guest,'')+'<span>'+esc(guest.name)
+    +'<span class="request-author">'+currentGuestPortrait(guest,'')+'<span><span class="request-materials">'+materials+'</span>'
     +'<span class="request-coins">'+goldPrice(card.gold)+'</span></span></span>'
     +(card.solved?requestStamp():'')+'</button>';
 }
@@ -10110,14 +10155,37 @@ function openGuideSection(id){
 function closeGuideSection(){
   guideSection='';book=null;render();$('#view').scrollTop=0;
 }
-const bookResize=new ResizeObserver(()=>{
+function fitBookContents(spread){
+  // 장을 넘기거나 화면이 커지면 원래 크기에서 다시 잰다. 넘기는 중인 복사본은 제외한다.
+  const title=spread.querySelector(':scope > .book-left .book-name h2');
+  const body=spread.querySelector(':scope > .book-right > :is(.book-panels,.book-intro)');
+  if(!title||!body||!spread.clientWidth)return;
+  title.style.fontSize='';
+  title.style.whiteSpace='nowrap';
+  body.style.removeProperty('--shrink');
+  body.removeAttribute('data-tight');
+  if(title.scrollWidth>title.clientWidth){
+    const size=parseFloat(getComputedStyle(title).fontSize);
+    title.style.fontSize=Math.max(16,Math.floor(size*title.clientWidth/title.scrollWidth))+'px';
+  }
+  title.style.whiteSpace='';
+  const box=getComputedStyle(spread).display==='grid'?body:spread.closest('.book-content');
+  for(let step=1;step<=4;step++){
+    if(box.scrollHeight<=box.clientHeight+1&&body.scrollWidth<=body.clientWidth+1)break;
+    body.style.setProperty('--shrink',step);
+    if(step===2)body.setAttribute('data-tight','');
+  }
+}
+function resizeBook(){
   const frame=$('.book-frame');
   if(!frame||!frame.clientHeight)return;
   const records=frame.firstElementChild;
+  fitBookContents(records.querySelector('.book-spread'));
   // 변환 전 높이를 사용해 글꼴 로딩과 화면 회전 뒤에도 배율이 누적되지 않는다.
   records.style.setProperty('--book-fit',Math.min(1,frame.clientHeight/records.offsetHeight));
   if(guideTarget?.isConnected)positionGuide();
-});
+}
+const bookResize=new ResizeObserver(resizeBook);
 function bookShell(){
   const {name,catalog}=GUIDE_SECTIONS[guideSection],list=catalog?name+' 목록':'명함 목록';
   const marks=bookMarks().filter(m=>!m.hiddenUntilMet||bookEntries(m).length).map(m=>'<button type="button" class="book-mark" data-act="book-mark" data-id="'+m.id
@@ -10322,6 +10390,7 @@ function drawBook(direction=0,reading=false){
   $('.book-category').textContent=book.mark.label;
   $('.book-count').textContent=(index+1)+' / '+entries.length;
   $('.book-counter .book-sr').textContent=name;
+  fitBookContents(spread);
   if(direction){
     $('.book-content').scrollTop=0;
     if(previous.length===2)animateBookTurn(spread,previous,direction);
@@ -11663,6 +11732,7 @@ function viewShop(){
 const VIEWS={bag:viewBag,inn:viewInn,quest:viewQuest,guide:viewGuide,relic:viewRelic,log:viewLog,
   shop:viewShop,
 };
+
 
 /* ---- modals ---- */
 let modalReturn=null;
@@ -13037,7 +13107,6 @@ async function danceFigures(outfit,animated=true){
       }
     }
   }
-  const overlay=canvas(128);
   // 발과 밑단은 허리와 발목의 높이를 합친 뒤 한 번만 반올림한 좌표를 공유한다.
   function footY(j,leg){return Math.round(j.waistY+leg.ankleY);}
   // 긴바지의 허리는 한 장으로 두고 양쪽 허벅지와 종아리는 각 다리의 보폭에 맞춘다.
@@ -13057,8 +13126,7 @@ async function danceFigures(outfit,animated=true){
   }
   function rig(look,art,p,j){
     const [top,bottom,paint]=look,{t}=j;
-    const out=canvas(128),g=ctx(out),pixels=new Uint32Array(128*128);
-    const image=new ImageData(new Uint8ClampedArray(pixels.buffer),128,128);
+    const out=canvas(128),g=ctx(out);
     // 새 위치에 중심점을 고정하고 그 점을 축으로 회전한다.
     function place(c,x,y,fromX,fromY,angle=0,half=-1){
       g.save();g.translate(Math.round(x),Math.round(y));g.rotate(angle);
@@ -13066,7 +13134,11 @@ async function danceFigures(outfit,animated=true){
       else g.drawImage(c,64*half,0,64,128,64*half-fromX,-fromY,64,128);
       g.restore();
     }
-    if(!art.pants){legs(pixels,j,paint);g.putImageData(image,0,0);}
+    if(!art.pants){
+      const lower=g.createImageData(128,128);
+      legs(new Uint32Array(lower.data.buffer),j,paint);
+      g.putImageData(lower,0,0);
+    }
     j.legs.forEach((l,i)=>{
       const origin=i?70:57;
       place(art.feet,l.ankle,footY(j,l),origin,116,0,i);
@@ -13083,8 +13155,9 @@ async function danceFigures(outfit,animated=true){
     const cx=j.neck[0]+32*Math.sin(j.head),cy=j.neck[1]-32*Math.cos(j.head);
     place(art.head,cx,cy,64,48);
     if(art.headwear)place(art.headwear,cx,cy,64,48,j.head);
-    // 양팔은 항상 몸과 얼굴 앞에 둔다.
-    pixels.fill(0);
+    // 팔은 몸과 얼굴 앞에 둔다. 합성이 늦어져도 다음 자세나 다른 인물의 팔로 덮이지 않게 한 프레임에만 쓴다.
+    const overlay=canvas(128),front=ctx(overlay),image=front.createImageData(128,128);
+    const pixels=new Uint32Array(image.data.buffer);
     j.arms.forEach((points,i)=>{
       const side=i?1:-1;
       armLayer(pixels,side,points,top,paint);
@@ -13092,7 +13165,7 @@ async function danceFigures(outfit,animated=true){
       const name=t<.65?'fist':p===3?'point':flat?'flat':'fist';
       palm(pixels,points[2],side,name,paint);
     });
-    ctx(overlay).putImageData(image,0,0);g.drawImage(overlay,0,0);
+    front.putImageData(image,0,0);g.drawImage(overlay,0,0);
     return out;
   }
   function band(g){
@@ -13794,7 +13867,6 @@ function render(){
 }
 function updateDyn(){
   syncTabs();
-  syncEventDock();
   syncKeeperHud();
   syncAdventure();
   const wallet=$('#dev-wallet');
@@ -13809,6 +13881,8 @@ function updateDyn(){
     updateSites();
   }
   syncMerchantWorld();
+  // 여관으로 돌아오면 강담 방문 시간표를 먼저 표시한 뒤 출석 아이콘 자리를 잰다.
+  syncEventDock();
   syncMerchantShop();
   refreshWindowPictures();
   const innArt=INN_ART[state.inn];
@@ -13821,7 +13895,12 @@ function updateDyn(){
       W.occupied=occupied;
     }
   }
-  RES.forEach(k=>{const e=$('#r-'+k);if(e)e.textContent=fmt(state[k]);});
+  for(const key of ['gold','innTickets']){
+    const field=$('#r-'+key);
+    if(!field)continue;
+    const amount=key==='gold'?fmt(state.gold):state.innTickets.toLocaleString('ko-KR');
+    if(field.textContent!==amount)field.textContent=amount;
+  }
   if(tab==='inn'){
     for(const g of state.guests){
       const card=$('#view [data-gid="'+g.id+'"]');
@@ -14499,6 +14578,7 @@ document.addEventListener('visibilitychange',()=>{
 new ResizeObserver(()=>placeCamera(false)).observe(document.body);
 window.addEventListener('resize',()=>{if(guideTarget||openingGuest)placeCamera(false);});
 document.fonts.addEventListener('loadingdone',positionGuide);
+document.fonts.addEventListener('loadingdone',resizeBook);
 window.addEventListener('pagehide',leaveSession);
 window.addEventListener('pageshow',e=>{
   if(PHONE_GATE||!e.persisted)return;
@@ -14916,7 +14996,8 @@ async function start(){
 }
 function buildInterface(){
   $('#app-version').textContent='v'+GAME_VERSION;
-  $('#res').innerHTML='<span class="chip" title="'+RES_N.gold+'"><span class="book-sr">보유 골드 </span>'+ICO.gold+'<span id="r-gold">0</span></span>';
+  $('#res').innerHTML='<span class="chip" title="'+RES_N.gold+'"><span class="book-sr">보유 골드 </span>'+ICO.gold+'<span id="r-gold">0</span></span>'
+    +'<span class="chip" title="여관 티켓"><span class="book-sr">보유 여관 티켓 </span>'+SHOP_TICKET+'<span id="r-innTickets">0</span></span>';
   $('#tabs').innerHTML=TABS.map(([id],column)=>
     '<button type="button" data-tab="'+id+'" style="--menu-x:'+column*25+'%"></button>'
   ).join('');
