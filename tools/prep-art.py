@@ -473,6 +473,12 @@ def prepare_farm(art, check_only):
             if not check_only:
                 save(image, dest / (name.split('_')[-1] + '.webp' if name.startswith('farm_') else 'wind.webp'), exact=True)
 
+    with Image.open(Path(art) / 'farm/unknown-seed.png') as seed:
+        if seed.mode != 'RGBA' or seed.size != (256, 256):
+            sys.exit('미지의 씨앗: 256×256 RGBA PNG 필요')
+        if not check_only:
+            save(seed, dest / 'unknown-seed.webp', exact=True)
+
     # Sheets follow FARM_SEEDS. Columns are day/evening/night, rows are growth stages.
     grades = ('common', 'uncommon', 'rare', 'advanced', 'heroic', 'legendary', 'unique', 'legend')
     for index, grade in enumerate(grades):
