@@ -473,6 +473,21 @@ def prepare_farm(art, check_only):
             if not check_only:
                 save(image, dest / (name.split('_')[-1] + '.webp' if name.startswith('farm_') else 'wind.webp'), exact=True)
 
+    # Sheets follow FARM_SEEDS. Columns are day/evening/night, rows are growth stages.
+    grades = ('common', 'uncommon', 'rare', 'advanced', 'heroic', 'legendary', 'unique', 'legend')
+    for index, grade in enumerate(grades):
+        path = Path(art) / 'farm/crops' / (grade + '_growth_3x3.png')
+        with Image.open(path) as sheet:
+            if sheet.mode != 'RGBA' or sheet.size != (384, 384):
+                sys.exit(f'{path}: 384×384 RGBA PNG 필요')
+            for y in range(0, 384, 128):
+                for x in range(0, 384, 128):
+                    bounds = sheet.crop((x, y, x + 128, y + 128)).getbbox()
+                    if not bounds or bounds[3] != 112:
+                        sys.exit(f'{path}: 작물 바닥 기준점 오류 ({x}, {y})')
+            if not check_only:
+                save(sheet, dest / f'crops-{index}.webp', exact=True)
+
 
 def prepare_ranking_art(art, check_only):
     """단상은 발 위치가 맞도록 여백까지 원본 규격을 유지한다."""

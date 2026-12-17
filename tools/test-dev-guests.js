@@ -22,7 +22,7 @@ const createGame = new Function('Math', logic + `
     scheduleFacilityDebut, hasDebutScene, SOLPANGU_CUES, merchantVisitLevel, merchantBundlePrice, merchantProgress,
     GUEST_CATALOG, compareGuestCards, guestSkillGrade, prepareRequests, deliverRequest, requestCard, REQUEST_CATALOG, REQUEST_GRADES, REQUEST_MAX_GRADE, REQUEST_WEIGHTS, exportCode,
     FARM_SEEDS, farmPeriod, innStayMinutes, startFarmConstruction, finishDueWork,
-    grantDevFarmSeeds, plantFarm, harvestFarm, keeperBonuses, ticketCost, spendTimeTickets,
+    grantDevFarmSeeds, plantFarm, farmGrowth, harvestFarm, keeperBonuses, ticketCost, spendTimeTickets,
     classifyReturns() { queueReadyReturns(state); },
     start() { state = newState(); return state; },
     load(raw) { state = parseSave(raw); return state; }
@@ -75,10 +75,18 @@ const game = createGame(math);
       const {cropId,readyAt}=s.farmPlot;
       assert.equal(readyAt,now+(index+1)*hour);
       assert.equal(cropId,seed.pools[period][0].id);
+      const crop=game.ITEM_CATALOG.get(cropId),half=(now+readyAt)/2;
+      assert.deepEqual([crop.sheet,crop.column],[index,period]);
+      assert.deepEqual(game.farmGrowth(s.farmPlot,now),{stage:1,progress:0});
+      assert.equal(game.farmGrowth(s.farmPlot,half-1).stage,1);
+      assert.deepEqual(game.farmGrowth(s.farmPlot,half),{stage:2,progress:.5});
+      assert.equal(game.farmGrowth(s.farmPlot,readyAt-1).stage,2);
+      assert.deepEqual(game.farmGrowth(s.farmPlot,readyAt),{stage:3,progress:1});
       crops.add(cropId);
       assert.equal(game.harvestFarm(s,readyAt-1),null);
       s=game.load(JSON.stringify(s));
       assert.equal(s.farmPlot.cropId,cropId);
+      assert.equal(game.farmGrowth(s.farmPlot,now+30*24*hour).stage,3);
       assert.equal(game.harvestFarm(s,now+30*24*hour).amount,1);
       assert.equal(s.guestWorld.items[cropId],1);
       assert.equal(game.harvestFarm(s,readyAt),null);
@@ -141,6 +149,7 @@ const game = createGame(math);
   assert.ok(sim.plantFarm(s,'seed:레전드',420,now));
   assert.equal(sim.ticketCost(s,'crop',now),4);
   assert.ok(sim.spendTimeTickets(s,'crop',now+hour*2));
+  assert.deepEqual(sim.farmGrowth(s.farmPlot,now+hour*2),{stage:3,progress:1});
   assert.ok(!sim.spendTimeTickets(s,'crop',now+hour*2));
   assert.equal(s.innTickets,1);
   assert.ok(sim.harvestFarm(s,now+hour*2));
