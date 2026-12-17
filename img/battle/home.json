@@ -1,0 +1,44 @@
+{
+  "frames": {
+    "quest_board": {
+      "frame": {
+        "x": 1,
+        "y": 1,
+        "w": 1280,
+        "h": 1168
+      },
+      "trimmed": false,
+      "rotated": false
+    },
+    "xp": {
+      "frame": {
+        "x": 1283,
+        "y": 1,
+        "w": 128,
+        "h": 128
+      },
+      "trimmed": false,
+      "rotated": false
+    },
+    "material": {
+      "frame": {
+        "x": 1413,
+        "y": 1,
+        "w": 128,
+        "h": 128
+      },
+      "trimmed": false,
+      "rotated": false
+    },
+    "gold": {
+      "frame": {
+        "x": 1543,
+        "y": 1,
+        "w": 128,
+        "h": 128
+      },
+      "trimmed": false,
+      "rotated": false
+    }
+  }
+}
