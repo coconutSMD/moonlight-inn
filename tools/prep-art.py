@@ -1351,7 +1351,8 @@ def prepare_battle_vfx(art, rows, check_only):
 
 def prepare_battle(art, check_only):
     prepare_battle_panel(art, check_only)
-    sizes = {'board': (1152, 1728), 'forest': (1774, 887), 'enemies': (2048, 1536)}
+    sizes = {'board': (1152, 1728), 'forest': (1774, 887), 'enemies': (2048, 1536),
+             'chests/weapon': (128, 128), 'chests/armor': (128, 128)}
     # Phaser 장당 128px, 종류별 한 줄. dev/index.html의 BT_ROWS와 같은 순서.
     rows = ('sword', 'axe', 'bow', 'punch', 'swing', 'thrust', 'stone', 'kick', 'rest', 'heavyPunch', 'heavySwing', 'heavyKick', 'boulder', 'triple', 'lunch', 'shield', 'helm', 'armor', 'smash', 'doping', 'focus')
     sheet = Image.new('RGBA', (7*128, len(rows)*128))
@@ -1423,7 +1424,7 @@ def prepare_battle(art, check_only):
         save(summon, Path('dev/img/battle/summon.webp'))
         save(discard, Path('dev/img/battle/discard.webp'))
         save(queue, Path('dev/img/battle/queue.webp'))
-    print(f'전투 배경과 판, 마법 {len(sizes)}장 확인')
+    print(f'전투 배경, 판, 마법, 장비 상자 등 {len(sizes)}장 확인')
 
 def main():
     args = [a for a in sys.argv[1:] if not a.startswith('--')]

@@ -11,7 +11,7 @@ const sim=new Function('Math',logic+`
   return {newState,parseSave,keeperStats,keeperFrom,keeperBonuses,BATTLE_SITES,BATTLE_SKILLS,battleMonster,battlePrepare,battleStart,
     battleSummon,battleMove,battleSort,battleQueue,battleUse,battlePass,battleMonsterTurn,battleLose,battleProceed,battleChoose,battleOffer,
     battleValid,battlePrize,battleRecharge,battleRecover,restoreBattle,BATTLE_ENEMY_FRAME,
-    battleGuideDue,battlePractice,finishBattleGuide,RECIPE_CATALOG};
+    battleGuideDue,battlePractice,finishBattleGuide,RECIPE_CATALOG,battleOpenChest,battleIsChest};
 `)(math);
 const {BATTLE_SITES:sites,BATTLE_SKILLS:skills}=sim;
 // 연출은 행동 결과만 읽는다. 레벨별 그림과 1초 안에 끝나는지 따로 확인한다.
@@ -285,7 +285,8 @@ for(const full of [false,true]){
   for(const [i,total] of Object.values(tally).entries())assert(Math.abs(total-[5400,3000,1600][i])<180);
   b.offer='focus';b.phase='choice';b.board[3]=tile('punch',4);
   assert(!sim.battleChoose(b,true,'not-held'));
-  assert(sim.battleChoose(b,true,'punch'));assert.equal(b.board[3],null);
+  assert(sim.battleChoose(b,true,'punch'));assert.deepEqual(b.board[3],tile('punch',4));
+  assert(!b.skills.includes('punch'));
   for(const owned of [[],['rest','focus']]){
     b.phase='player';b.skills=owned;const tally=[0,0,0];b.board.fill(null);
     for(let i=0;i<10000;i++){
@@ -438,7 +439,11 @@ for(const forfeit of [false,true]){
       assert(sim.battleValid(b));assert.equal(b.cleared[b.site],stage);
       if(!site.items.length)assert.equal(b.reward.items.length,0);
       sum.gold+=b.reward.gold;sum.items+=b.reward.items.length;sum.exp+=b.reward.exp;
-      if(stage===5)assert(!b.board.some(Boolean));
+      assert.deepEqual(b.board[5],tile('axe'));
+      assert.equal(b.board.filter(sim.battleIsChest).length,n+Number(stage===5));
+      if(stage===5)assert(['weaponChest','armorChest'].includes(b.reward.chest));
+      else assert(!b.reward.chest);
+      const board=structuredClone(b.board);
       assert(sim.battleProceed(s));
       if(stage===5){
         assert.equal(b.phase,'choice');const saved=reload(s);
@@ -449,6 +454,7 @@ for(const forfeit of [false,true]){
         assert(sim.battleChoose(s.battle,n!==3,s.battle.skills[0]));
         assert(!sim.battleChoose(s.battle,true));
       }
+      assert.deepEqual(s.battle.board,board);
       assert.equal(s.battle.mana,mana+gain);
       if(n<17||stage<5)assert.equal(s.battle.turnSummons,0);
     }
@@ -468,12 +474,80 @@ for(const forfeit of [false,true]){
   assert.equal(reload(t).guestWorld.items[book],4);
   const old=structuredClone(t);
   delete old.battle.reward.bonus;old.guestWorld.items[book]=3;
+  delete old.battle.reward.chest;delete old.battle.pendingChests;old.battle.board.fill(null);
+  assert(!reload(old).battle.board.some(Boolean));
   assert.deepEqual(balances(reload(old)),balances(old));
   const before=balances(t);
   b.phase='player';b.foe.hp=1;b.reward=null;
   use(t,'sword');
-  assert(!b.reward.bonus);
+  assert(!b.reward.bonus&&!b.reward.chest);
+  assert.equal(b.board.filter(sim.battleIsChest).length,1);
   assert.deepEqual(balances(t),before);
+}
+// 상자는 마력과 소환 횟수에 상관없이 한 번에 하나씩, 합계 일곱 번만 열린다.
+for(const [id,pool] of [['weaponChest',['sword','axe','bow']],['armorChest',['shield','helm','armor']]]){
+  let s=fresh(),b=s.battle;
+  b.board[31]={id,remaining:7};b.mana=0;b.turnSummons=40;
+  assert(!sim.battleQueue(b,31));
+  assert(!sim.battleValid({...b,queue:[b.board[31]]}));
+  for(const remaining of [-1,0,8,2.5]){
+    const copy=structuredClone(b);
+    copy.board[31].remaining=remaining;
+    assert(!sim.battleValid(copy));
+  }
+  const rng=math.random;
+  for(const [n,r] of [0,.5999,.6,.8999,.9,.9999,.2].entries()){
+    const rolls=[r,(n%3+.5)/3];
+    math.random=()=>rolls.shift();
+    const pos=sim.battleOpenChest(b,31);
+    math.random=rng;
+    assert(pos>=0);assert.deepEqual(b.board[pos],tile(pool[n%3],[1,1,2,2,3,3,1][n]));
+    assert.equal(b.board[31].remaining??0,6-n);
+    assert.equal(b.mana,0);assert.equal(b.turnSummons,40);
+    s=reload(s);assert.deepEqual(s.battle,b);b=s.battle;
+  }
+  assert.equal(b.board.filter(Boolean).length,7);
+  assert.equal(sim.battleOpenChest(b,31),-1);
+  assert(!b.board.some(sim.battleIsChest));
+  assert(sim.battleSort(b));
+  b.board[67]={id,remaining:1};b.board[68]={id,remaining:4};
+  assert(sim.battleMove(b,67,68));assert.equal(b.board[67].remaining,4);
+  assert(sim.battleSort(b));assert.deepEqual(b.board.filter(sim.battleIsChest).map(m=>m.remaining),[4,1]);
+}
+// 보스 전투 중 판을 가득 채워도 미사용 주문과 기존 상자를 보존하고 빈칸이 생길 때 새 상자를 놓는다.
+{
+  const s=fresh(),b=s.battle;
+  Object.assign(b,{stage:5,foe:{name:sites[0].boss,hp:1},skills:['punch','rest','focus']});
+  prepare(s,tile('sword',7),tile('punch',3),tile('bow'));
+  b.board.fill(tile());b.board[5]={id:'armorChest',remaining:4};b.board[6]=tile('punch',2);
+  const before=structuredClone(b.board);
+  assert(sim.battleUse(s));
+  assert.deepEqual(b.board,before);
+  assert.deepEqual(b.pendingChests,[b.reward.chest]);
+  assert.equal(sim.battleOpenChest(b,5),-1);
+  assert(sim.battleProceed(s));
+  const next=reload(s);
+  assert(sim.battleChoose(next.battle,true,'punch'));
+  const resumed=reload(next),c=resumed.battle;
+  assert.deepEqual(c.board,before);
+  assert.deepEqual(c.queue,[tile('punch',3),tile('bow')]);
+  assert(sim.battleStart(resumed));
+  assert.equal(sim.battleOpenChest(c,5),-1);assert.deepEqual(c.board,before);
+  for(const mode of ['queue','merge','trash']){
+    const copy=structuredClone(c);
+    assert(mode==='queue'?sim.battleQueue(copy,0):sim.battleMove(copy,0,mode==='merge'?1:'trash'));
+    assert.deepEqual(copy.board[0],{id:b.reward.chest,remaining:7});
+    assert.deepEqual(copy.pendingChests,[]);
+    assert.deepEqual(copy.board[5],before[5]);
+    assert(sim.battleValid(copy));
+  }
+  const defeated=structuredClone(c);
+  defeated.hp=1;defeated.queue=[];
+  assert(sim.battlePass(defeated));assert(sim.battleMonsterTurn(defeated));
+  assert.equal(defeated.phase,'lost');assert(!defeated.board.some(Boolean));assert.deepEqual(defeated.pendingChests,[]);
+  c.board[5].remaining=1;assert.equal(sim.battleOpenChest(c,5),5);
+  assert(!sim.battleIsChest(c.board[5]));
+  assert(sim.battleLose(c));assert(!c.board.some(Boolean));assert.deepEqual(c.pendingChests,[]);
 }
 // 안내가 끝날 때까지 원본에는 연습판이나 완료 기록이 남지 않는다.
 function lesson(s){
@@ -546,4 +620,4 @@ function lesson(s){
   lesson(s);
   assert.deepEqual(reload(s).battle,original);
 }
-console.log('전투 OK · F 18곳 90스테이지 · 스킬 15종 · 소환/합성/턴 · 중단/복구 · 정예 마력/보스 첫 보상/증강 · 6레벨 안내/대여 회수');
+console.log('전투 OK · F 18곳 90스테이지 · 스킬 15종 · 소환/합성/턴 · 장비 상자/판 유지 · 중단/복구 · 정예 마력/보스 첫 보상/증강 · 6레벨 안내/대여 회수');
