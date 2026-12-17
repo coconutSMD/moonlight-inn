@@ -21,11 +21,135 @@ const createGame = new Function('Math', logic + `
     regenKeeperHp, keeperHpNextMs, KEEPER_HP_REGEN_MS, startPlayerAdventure, finishPlayerAdventure, playerAdventureOpen, playerAdventurePlaces, minigameRound, MINIGAMES, PLAYER_ADVENTURE_GRADES, PLAYER_ADVENTURE_COST, PLAYER_ADVENTURE_EXP,
     scheduleFacilityDebut, hasDebutScene, SOLPANGU_CUES, merchantVisitLevel, merchantBundlePrice, merchantProgress,
     GUEST_CATALOG, compareGuestCards, guestSkillGrade, prepareRequests, deliverRequest, requestCard, REQUEST_CATALOG, REQUEST_GRADES, REQUEST_MAX_GRADE, REQUEST_WEIGHTS, exportCode,
+    FARM_SEEDS, farmPeriod, innStayMinutes, startFarmConstruction, finishDueWork,
+    grantDevFarmSeeds, plantFarm, harvestFarm, keeperBonuses, ticketCost, spendTimeTickets,
     classifyReturns() { queueReadyReturns(state); },
     start() { state = newState(); return state; },
     load(raw) { state = parseSave(raw); return state; }
   };`);
 const game = createGame(math);
+// 여관 7레벨과 한 칸 농장. 일반 재료와 희귀 재료는 서로 대신 쓸 수 없다.
+{
+  const hour=3600000, now=Date.UTC(2026,11,17);
+  const farmRolls=[];
+  const game=createGame(Object.assign(Object.create(Math),{random:()=>farmRolls.shift()??.5}));
+  let s=game.start();
+  s.inn=6;s.openingCue='';s.welcomeLevels=[2,3,5];
+  s.dodoringLetter='read';s.guestWorld.merchantGuide='read';
+  s.discovered=game.GUESTS.filter(g=>g.lodging.level<=6).map(g=>g.id);
+  s.guestWorld.introduced=s.discovered.slice();
+  delete s.farmLevel;delete s.farmBuildEnd;delete s.farmPlot;
+  s=game.load(s);
+  assert.deepEqual([s.farmLevel,s.farmBuildEnd,s.farmPlot],[0,0,null]);
+  s.gold=11000;
+  Object.assign(s.guestWorld.items,{twig:3,pebble:2,rope:4,leather:3,'wolf-tooth':1});
+  assert.equal(game.startFarmConstruction(),false);
+  assert.equal(game.upgradeInn(),false);
+  s.guestWorld.items['twig:희귀']=1;
+  assert.equal(game.upgradeInn(),true);
+  assert.equal(s.buildEnd-s.t,5*hour);
+  assert.equal(s.gold,3000);
+  assert.deepEqual(s.guestWorld.items,{twig:3,rope:2,leather:1});
+  s.t=s.buildEnd;game.finishDueWork(s,s.t);
+  assert.deepEqual([s.inn,game.roomCap(7),game.roomRate(7),game.innStayMinutes(7)],[7,6,10,[30,240]]);
+  assert.equal(game.upgradeInn(),false);
+  assert.equal(game.grantDevFarmSeeds(s),false);
+  assert.equal(game.startFarmConstruction(),true);
+  assert.equal(s.farmBuildEnd-s.t,2*hour);
+  s=game.load(JSON.stringify(s));
+  assert.equal(s.gold,0);
+  assert.deepEqual(s.guestWorld.items,{});
+  assert.equal(game.startFarmConstruction(),false);
+  s.t=s.farmBuildEnd;game.finishDueWork(s,s.t);
+  assert.equal(s.farmLevel,1);
+  assert.equal(game.startFarmConstruction(),false);
+  assert.deepEqual(s.buildNotices,['inn:7','farm']);
+  assert.deepEqual([0,419,420,989,990,1259,1260,1439].map(game.farmPeriod),[2,2,0,0,1,1,2,2]);
+  assert.equal(game.plantFarm(s,'seed:일반',420,now),false);
+  const crops=new Set();
+  for(const [period,minute] of [420,990,1260].entries()){
+    assert.ok(game.grantDevFarmSeeds(s));
+    for(const [index,seed] of game.FARM_SEEDS.entries()){
+      assert.ok(game.plantFarm(s,seed.id,minute,now));
+      assert.equal(game.plantFarm(s,'seed:레전드',990,now),false);
+      const {cropId,readyAt}=s.farmPlot;
+      assert.equal(readyAt,now+(index+1)*hour);
+      assert.equal(cropId,seed.pools[period][0].id);
+      crops.add(cropId);
+      assert.equal(game.harvestFarm(s,readyAt-1),null);
+      s=game.load(JSON.stringify(s));
+      assert.equal(s.farmPlot.cropId,cropId);
+      assert.equal(game.harvestFarm(s,now+30*24*hour).amount,1);
+      assert.equal(s.guestWorld.items[cropId],1);
+      assert.equal(game.harvestFarm(s,readyAt),null);
+    }
+  }
+  assert.equal(crops.size,24);
+  for(const [a,b,amount] of [[.5,.5,1],[.49,.5,2],[.49,.49,3]]){
+    game.grantDevFarmSeeds(s);
+    assert.ok(game.plantFarm(s,'seed:희귀',420,now));
+    game.keeperBonuses.set(s.keeper,{hp:0,atk:0,luck:100});
+    farmRolls.push(a,b);
+    assert.equal(game.harvestFarm(s,now+2*hour).amount,amount);
+    assert.equal(farmRolls.length,0);
+  }
+  assert.ok(game.plantFarm(s,'seed:일반',990,now));
+  game.setQuickWork(true,s,now+hour/2);
+  assert.equal(s.farmPlot.readyAt,now+hour/2+5000);
+  s=game.load(JSON.stringify(s));
+  game.setQuickWork(false,s,now+hour/2+2500);
+  assert.equal(s.farmPlot.readyAt,now+hour*3/4+2500);
+  s.farmPlot.cropId='crop:달빛 버섯';
+  assert.equal(game.load(s).farmPlot,null);
+  console.log('여관 7레벨, 농장 1레벨 건설·8등급 24작물·시간 경계·수확·저장 복원 검사 통과');
+}
+
+// 즉시 완료는 해당 타이머만 처리하고, 확인을 누른 시점의 장수를 한 번만 차감한다.
+{
+  const hour=3600000,now=Date.UTC(2026,11,17),sim=createGame(Math),s=sim.start();
+  s.inn=6;s.innTickets=2;
+  s.buildEnd=s.t+5*hour;
+  const guestAt=s.nextGuest;
+  assert.equal(sim.ticketCost(s,'inn'),3);
+  assert.equal(sim.spendTimeTickets(s,'inn'),false);
+  assert.equal(s.innTickets,2);
+  assert.equal(sim.ticketCost(s,'guest'),0);
+  assert.ok(!sim.spendTimeTickets(s,'guest'));
+  s.t+=3*hour-1;
+  assert.equal(sim.ticketCost(s,'inn'),2);
+  s.t++;
+  assert.equal(sim.ticketCost(s,'inn'),1);
+  assert.ok(sim.spendTimeTickets(s,'inn'));
+  assert.deepEqual([s.inn,s.innTickets,s.nextGuest],[7,1,guestAt]);
+  assert.ok(!sim.spendTimeTickets(s,'inn'));
+  s.innTickets=10;
+  for(const [job,field] of [['board','boardBuildEnd'],['restaurant','restaurantBuildEnd'],['spring','hotSpringBuildEnd'],['farm','farmBuildEnd'],['cooking','cookingEnd']]){
+    s[field]=s.t+hour;
+    s.quickWorkBase[field]=hour;
+    assert.ok(sim.spendTimeTickets(s,job));
+    assert.equal(s[field],0);
+    assert.ok(!(field in s.quickWorkBase));
+    assert.ok(!sim.spendTimeTickets(s,job));
+  }
+  assert.deepEqual(s.buildNotices,['inn:7','board','restaurant','spring','farm']);
+  assert.equal(s.innTickets,5);
+  s.keeper.hp=1;
+  assert.ok(sim.spendTimeTickets(s,'hp'));
+  assert.deepEqual([s.keeper.hp,s.keeper.hpAt],[sim.keeperStats(s.keeper).hp,s.t]);
+  assert.ok(!sim.spendTimeTickets(s,'hp'));
+  sim.grantDevFarmSeeds(s);
+  assert.ok(sim.plantFarm(s,'seed:레전드',420,now));
+  assert.equal(sim.ticketCost(s,'crop',now),4);
+  assert.ok(sim.spendTimeTickets(s,'crop',now+hour*2));
+  assert.ok(!sim.spendTimeTickets(s,'crop',now+hour*2));
+  assert.equal(s.innTickets,1);
+  assert.ok(sim.harvestFarm(s,now+hour*2));
+  assert.ok(sim.plantFarm(s,'seed:일반',420,now));
+  assert.ok(!sim.spendTimeTickets(s,'crop',now+hour));
+  assert.equal(s.innTickets,1);
+  console.log('공사 5종·요리·작물·체력 티켓 남은 시간 올림·자연 완료·중복 사용 방지 통과');
+}
+
 // 캐시의 여관 티켓은 골드로 구매하며 코스튬 뽑기권과 별개다.
 {
   const old=game.start();

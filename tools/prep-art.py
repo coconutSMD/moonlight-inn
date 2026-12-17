@@ -455,6 +455,25 @@ def prepare_attendance_art(art, check_only):
             image = image.resize((size[0] // 2, size[1] // 2), method)
         save(image, Path('dev/img/attendance') / f'{name}.webp', exact=True)
 
+def prepare_farm(art, check_only):
+    """Keep the supplied neutral artwork. The world applies its own time-of-day tint."""
+    source = Path(art) / 'farm/lv1'
+    dest = Path('dev/img/farm')
+    for name, size in (('farm_lv1_ground', (768, 192)), ('farm_lv1_still', (768, 192)),
+                       ('scarecrow_wind_24_6x4', (768, 512))):
+        with Image.open(source / (name + '.png')) as image:
+            if image.mode != 'RGBA' or image.size != size:
+                sys.exit(f'{name}: {size} RGBA PNG 필요')
+            if name.startswith('scarecrow'):
+                strip = Image.new('RGBA', (128, 128 * 24))
+                for i in range(24):
+                    x, y = 128 * (i % 6), 128 * (i // 6)
+                    strip.paste(image.crop((x, y, x+128, y+128)), (0, i*128))
+                image = strip
+            if not check_only:
+                save(image, dest / (name.split('_')[-1] + '.webp' if name.startswith('farm_') else 'wind.webp'), exact=True)
+
+
 def prepare_ranking_art(art, check_only):
     """단상은 발 위치가 맞도록 여백까지 원본 규격을 유지한다."""
     sizes = {
@@ -1461,6 +1480,9 @@ def main():
         return
     if '--dev-attendance' in sys.argv:
         prepare_attendance_art(art, check_only)
+        return
+    if '--dev-farm' in sys.argv:
+        prepare_farm(art, check_only)
         return
     if '--dev-ranking' in sys.argv:
         prepare_ranking_art(art, check_only)

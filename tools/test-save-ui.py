@@ -571,7 +571,7 @@ def check_offline_build_notices(browser, public):
     minute = 60_000
     ids = ["dodoring", "bami", "puru"]
     guest = "도르"  # The first eligible draw at level three has priority, even when Haeba is eligible.
-    for roll, board_finish in [(0, 60), (.5, 59)]:
+    for roll, board_finish in [(0, 10), (.5, 9)]:
         ctx = browser.new_context(locale="ko-KR")
         ctx.add_init_script(f"Math.random = () => {roll}")
         page = ctx.new_page()
@@ -579,16 +579,16 @@ def check_offline_build_notices(browser, public):
         open_fixture_storage(page, public + "dev/")
         saved = {
             "v": 1, "innkeeper": "솔잎", "inn": 2, "examGiftClaimed": True, "examGiftMaterialsClaimed": True, "welcomeLevels": [2], "gold": 0, "heroes": {}, "parties": [], "openingCue": "", "dodoringLetter": "read",
-            "buildEnd": 60*minute, "boardBuildEnd": board_finish*minute, "nextGuest": 60*minute,
+            "buildEnd": 10*minute, "boardBuildEnd": board_finish*minute, "nextGuest": 10*minute,
             "discovered": ids, "seen": {"도도링": 1, "바미": 1, "푸루": 1}, "guestWorld": {"guestbookGuide": "read", "introduced": ids},
         }
-        page.evaluate("""([k,s]) => {s.lastSeen=Date.now()-65*60000;localStorage.setItem(k,JSON.stringify(s))}""",
+        page.evaluate("""([k,s]) => {s.lastSeen=Date.now()-15*60000;localStorage.setItem(k,JSON.stringify(s))}""",
                       [DEV_KEY, saved])
         page.goto(public + "dev/")
         dialog = page.get_by_role("dialog")
         scene = page.get_by_role("region", name=guest + "와의 첫 만남")
         titles = ["여관 3레벨 업그레이드 완료!", "마을 게시판 건설 완료!"]
-        if board_finish < 60:
+        if board_finish < 10:
             titles.reverse()
         titles.append("웰컴 이벤트")
         expect(scene).to_be_visible()
@@ -818,17 +818,17 @@ def check_construction_during_dialogue(browser, public):
         "v": 1, "innkeeper": "솔잎", "gold": 0, "inn": 3, "examGiftClaimed": True, "examGiftMaterialsClaimed": True, "welcomeLevels": [2, 3], "openingCue": "", "puruCue": "surprised",
         "dodoringLetter": "read", "heroes": {}, "parties": [], "nextGuest": 1e9,
         "discovered": ["dodoring", "bami"], "guestWorld": {"introduced": ["dodoring", "bami"], "guestbookGuide": "read"},
-        "boardBuildEnd": 30*minute, "hotSpringBuildEnd": 25*minute, "buildEnd": 45*minute,
+        "boardBuildEnd": 29*minute, "hotSpringBuildEnd": 25*minute, "buildEnd": 30*minute,
     }
     page.evaluate("([key,s])=>localStorage.setItem(key,JSON.stringify({...s,lastSeen:Date.now()}))", [DEV_KEY, saved])
     page.goto(url)
     scene = page.get_by_role("region", name="푸루와의 첫 만남")
     expect(scene).to_be_visible()
     page.clock.fast_forward(10*minute)
-    expect(page.locator(".village-board .build-sign small")).to_have_text("20분 남음")
+    expect(page.locator(".village-board .build-sign small")).to_have_text("19분 남음")
     page.reload()
     expect(scene).to_be_visible()
-    expect(page.locator(".village-board .build-sign small")).to_have_text("20분 남음")
+    expect(page.locator(".village-board .build-sign small")).to_have_text("19분 남음")
     page.clock.fast_forward(20*minute)
     expect(scene).to_be_visible()
     expect(page.locator(".village-board")).to_have_attribute("data-stage", "built")

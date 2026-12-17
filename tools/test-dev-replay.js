@@ -27,8 +27,25 @@ const trial = new Function('Date','Math','skip','total','ms','scenario', logic +
     s.discovered=s.guestWorld.introduced=['dodoring'];s.seen={'도도링':1};
     s.buildEnd=39001;
   }
+  if(scenario==='farm'){
+    s.inn=7;
+    s.farmBuildEnd=65001;
+  }
   state=parseSave(s);
   ensureParties();
+  if(scenario==='farm'){
+    // Keep all six rooms occupied across the exact instant the farm finishes.
+    // Do not rely on random visits filling every room with the current guest roster.
+    state.guestWorld.waiting=[];
+    for(const [i,g] of GUESTS.entries()){
+      if(i<roomCap()){
+        state.guestJournals[g.id].trip=null;
+        const stay=makeStay(g,{id:state.gid++,total:3600000,left:3600000,seed:0,extraRolls:0,wantsService:false});
+        stay.roomRate=roomRate();
+        state.guests.push(stay);
+      }else state.guestJournals[g.id].trip={leftMs:3600000};
+    }
+  }
   const original=skipQuietStays;
   let skipped=0;
   skipQuietStays=(...args)=>{
@@ -49,11 +66,16 @@ function run(skip,total,ms,scenario,seed){
 let skipped=0;
 const cases=[
   [13,590013,'normal'], [13,600010,'early'], [13,2*3600000+773,'work'],
-  [13,8*3600000,'normal'], [13,11*3600000+901,'normal'], [100,8*3600000,'normal']
+  [13,8*3600000,'normal'], [13,11*3600000+901,'normal'], [100,8*3600000,'normal'], [19,120000,'farm']
 ];
 for(const [i,args] of cases.entries()){
   const baseline=run(false,...args,192+i),fast=run(true,...args,192+i);
   assert.deepStrictEqual(fast.value,baseline.value);
+  if(args[2]==='farm'){
+    assert.equal(fast.value.state.farmLevel,1);
+    assert.equal(fast.value.state.farmBuildEnd,0);
+    assert.ok(fast.skipped>0);
+  }
   skipped+=fast.skipped;
 }
 assert.ok(skipped>0,'The accelerated path must actually run');
