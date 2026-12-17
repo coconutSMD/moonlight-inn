@@ -414,8 +414,9 @@ for(const forfeit of [false,true]){
       }
       const b=s.battle,monster=sim.battleMonster(site,stage),mana=b.mana;
       assert.equal(b.site,site.id);assert.equal(b.stage,stage);
-      assert.equal(b.foe.hp,(280+n*20)*(stage===5?2.5:stage===4?1.5:1));
-      assert.equal(monster.attack,Math.floor((3+Math.floor(n/4))*(stage===5?2:stage===4?1.5:1)));
+      const lv=(Math.sqrt(9+(8925+2650*Math.max(0,n-1))/9.375)-1)/2;
+      assert.equal(b.foe.hp,Math.round(280*(lv+2)/170)*10*(stage===5?2.5:stage===4?1.5:1));
+      assert.equal(monster.attack,Math.round(3*(10+1.5*(lv-1))/31*(stage===5?2:stage===4?1.5:1)));
       assert.equal(monster.slots,n<2||stage<4?0:n>=10&&stage===5?2:1);
       const first=sim.battlePrize(b),before=balances(s);
       const award=stage===5?awards[n]:null;
@@ -619,5 +620,20 @@ function lesson(s){
   const original=structuredClone(b);
   lesson(s);
   assert.deepEqual(reload(s).battle,original);
+}
+{
+  // v2.9 이전 공식으로 저장한 적: 전투 기록은 유지하고 체력만 새 최대치에 맞춘다.
+  const second=sites[1],last=sites[17];
+  const s=fresh(),b=s.battle,name=sim.battleMonster(second,1).names[0];
+  b.site=second.id;b.cleared={[sites[0].id]:5};b.foe={name,hp:300};
+  let r=reload(s).battle;
+  assert.equal(r.site,second.id);assert.equal(r.phase,'player');assert.equal(r.foe.hp,280);
+  assert.deepEqual(r.cleared,{[sites[0].id]:5});
+  b.phase='ready';b.foe={name,hp:300};
+  r=reload(s).battle;
+  assert.equal(r.site,second.id);assert.equal(r.phase,'ready');assert.equal(r.foe.hp,sim.battleMonster(second,1).hp);
+  b.site=last.id;b.phase='player';b.foe={name:sim.battleMonster(last,1).names[0],hp:620};
+  r=reload(s).battle;
+  assert.equal(r.site,last.id);assert.equal(r.foe.hp,620);assert(sim.battleMonster(last,1).hp>=620);
 }
 console.log('전투 OK · F 18곳 90스테이지 · 스킬 15종 · 소환/합성/턴 · 장비 상자/판 유지 · 중단/복구 · 정예 마력/보스 첫 보상/증강 · 6레벨 안내/대여 회수');
