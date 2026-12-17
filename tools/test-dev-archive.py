@@ -128,6 +128,16 @@ def check(browser):
         expect(page.locator("#test-profile")).to_have_text("테스트 · " + label)
         expect(page.locator("#r-gold")).to_have_text(str(gold))
         page.locator('#layer:has(#release-notice-copy) button[data-act="close"]').click()
+        if path == "dev/":
+            page.get_by_role("button", name="랭킹", exact=True).click()
+            expect(page.locator(".rank-step")).to_have_text(["공동 2위", "1위", "공동 2위"])
+            expect(page.locator(".rank-row strong").nth(3)).to_have_text("4위")
+            expect(page.locator(".rank-columns span")).to_have_text(
+                ["순위", "주인장", "플레이어 레벨", "여관 레벨"]
+            )
+            page.wait_for_function("""() => Array.from(document.querySelectorAll('.rank-look img'))
+              .filter(i => i.naturalWidth && i.src.startsWith('data:')).length === 3""")
+            page.locator(".rank-header .inn-close").click()
         page.locator('[data-act="settings"]').click()
         page.locator('[data-act="export"]').click()
         code = page.locator("#code").input_value()
