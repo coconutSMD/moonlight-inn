@@ -137,7 +137,7 @@ if (api.PUBLIC !== undefined) {
   assert.deepStrictEqual(migrated.costume.owned, ['costume-010']);
   assert.strictEqual(migrated.guestWorld.items['recipe-book:일반'], 1);
   assert.ok(api.upgradeInn());
-  assert.strictEqual(migrated.buildEnd - migrated.t, 5 * 3600000);
+  assert.strictEqual(migrated.buildEnd - migrated.t, 3 * 3600000);
   assert.strictEqual(migrated.gold, 6000);
   assert.deepStrictEqual(migrated.guestWorld.items, { 'recipe-book:일반': 1 });
   api.finishDueWork(migrated, migrated.buildEnd);
@@ -168,6 +168,13 @@ if (api.PUBLIC !== undefined) {
     }
   }
   const hour = 3600000;
+  for (const [inn, minutes] of [[1,1], [2,10], [3,30], [4,60], [5,180]]) {
+    const duration = minutes * 60000;
+    for (const remaining of [duration / 2, duration * 2]) {
+      const saved = api.parseSave(JSON.stringify({ ...fresh, inn, t: 1000, buildEnd: 1000 + remaining }));
+      assert.strictEqual(saved.buildEnd - saved.t, Math.min(remaining, duration));
+    }
+  }
   const imported = api.parseSave(JSON.stringify({ ...fresh, t: 1000, inn: 4, buildEnd: 3500,
     gold: 420, quickTimers: true, quickWorkBase: { buildEnd: 4 * hour }, recipeGiftFrom: 'chamusae',
     discovered: ['dodoring', 'chamusae'], guestWorld: { ...fresh.guestWorld,
@@ -175,7 +182,7 @@ if (api.PUBLIC !== undefined) {
     }
   }));
   assert.ok(imported);
-  assert.strictEqual(imported.buildEnd - imported.t, 2 * hour);
+  assert.strictEqual(imported.buildEnd - imported.t, hour / 2);
   assert.strictEqual(api.workDuration(5 * hour, { quickTimers: true }), 5 * hour);
   assert.strictEqual(imported.gold, 420);
   assert.ok(!Object.hasOwn(imported, 'quickTimers'));
