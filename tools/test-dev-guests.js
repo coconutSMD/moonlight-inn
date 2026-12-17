@@ -847,17 +847,24 @@ for(const offline of [false,true]){
 }
 {
   // 운영자 선물은 여관 레벨만 보고 받기 전까지 보류한다. 애플북 수령 이력과 별개다.
-  for(const level of [1,2,6]){
+  for(const level of [1,2,6])for(const receivedGold of [false,true]){
     const old=finishedOpening(level);
     old.gold=200;
-    delete old.examGiftClaimed;
+    if(receivedGold)old.examGiftClaimed=true;
+    else delete old.examGiftClaimed;
+    delete old.examGiftMaterialsClaimed;
+    Object.assign(old.guestWorld.items,{twig:2,pebble:0,rope:4,'twig:희귀':1});
+    const stock=s=>['twig','pebble','rope','twig:희귀'].map(id=>s.guestWorld.items[id]||0);
     const s=game.load(JSON.stringify(old));
-    assert.deepEqual([s.examGiftClaimed,s.gold],[false,200]);
+    assert.deepEqual([s.examGiftClaimed,s.examGiftMaterialsClaimed,s.gold],[receivedGold,false,200]);
+    assert.deepEqual(stock(s),[2,0,4,1]);
     assert.equal(game.claimExamGift(s),level>=2);
     assert.equal(game.claimExamGift(s),false);
     const restored=game.load(JSON.stringify(s));
     assert.equal(game.claimExamGift(restored),false);
-    assert.deepEqual([restored.examGiftClaimed,restored.gold],level>=2?[true,1200]:[false,200]);
+    assert.deepEqual([restored.examGiftClaimed,restored.examGiftMaterialsClaimed,restored.gold],
+      level>=2?[true,true,receivedGold?200:1200]:[receivedGold,false,200]);
+    assert.deepEqual(stock(restored),level>=2?[5,3,7,1]:[2,0,4,1]);
   }
 }
 {

@@ -59,7 +59,7 @@ def check_release_notice(browser, game_url, save_key, captures=None):
     page.goto(game_url + "manifest.webmanifest")
     clear_fixture_database(page, game_url)
     page.evaluate("""key => localStorage.setItem(key, JSON.stringify({
-        v:1,season:1,innkeeper:'솔잎',inn:2,examGiftClaimed:true,welcomeLevels:[2],gold:416,heroes:{},parties:[],boardBuilt:true,buildNotices:['board'],
+        v:1,season:1,innkeeper:'솔잎',inn:2,examGiftClaimed:true,examGiftMaterialsClaimed:true,welcomeLevels:[2],gold:416,heroes:{},parties:[],boardBuilt:true,buildNotices:['board'],
         openingCue:'',dodoringLetter:'read',discovered:['dodoring','bami'],guestWorld:{guestbookGuide:'read',
         introduced:['dodoring','bami'],readNews:'previous'},nextGuest:1e9,lastSeen:Date.now()
     }))""", save_key)
@@ -135,7 +135,7 @@ def check(browser, public, *, locks=True):
     first = ctx.new_page()
     open_fixture_storage(first, public + "dev/")
     first.evaluate("""key => localStorage.setItem(key, JSON.stringify({
-        v:1, innkeeper:'솔잎', inn:2,examGiftClaimed:true,welcomeLevels:[2], gold:300, heroes:{}, parties:[], openingCue:'', lastSeen:Date.now(),
+        v:1, innkeeper:'솔잎', inn:2,examGiftClaimed:true,examGiftMaterialsClaimed:true,welcomeLevels:[2], gold:300, heroes:{}, parties:[], openingCue:'', lastSeen:Date.now(),
         discovered:['dodoring','bami'], guestWorld:{guestbookGuide:'read',introduced:['dodoring','bami']},
         dodoringLetter:'read', nextGuest:1e9
     }))""", DEV_KEY)
@@ -228,7 +228,7 @@ def check_affinity_notice(browser, public):
     page = ctx.new_page()
     open_fixture_storage(page, public + "dev/")
     page.evaluate("""k => localStorage.setItem(k, JSON.stringify({
-        v:1, innkeeper:'솔잎', gold:0, heroes:{}, parties:[], inn:2,examGiftClaimed:true,welcomeLevels:[2], openingCue:'', lastSeen:Date.now(), nextGuest:1e9,
+        v:1, innkeeper:'솔잎', gold:0, heroes:{}, parties:[], inn:2,examGiftClaimed:true,examGiftMaterialsClaimed:true,welcomeLevels:[2], openingCue:'', lastSeen:Date.now(), nextGuest:1e9,
         discovered:['dodoring','bami'], guestWorld:{guestbookGuide:'read',introduced:['dodoring','bami']},
         seen:{도도링:30,바미:51}, affinity:{dodoring:2,bami:3}, dodoringLetter:'read',
         affinityNotices:[{guestId:'dodoring',hearts:2,afterVisit:30},{guestId:'bami',hearts:3,afterVisit:50}]
@@ -267,7 +267,7 @@ def check_affinity_return(browser, public, *, authored=False, article=False, cap
     page.clock.pause_at(now + timedelta(seconds=1))
     open_fixture_storage(page, public + "dev/")
     page.evaluate("""([key,id,name]) => localStorage.setItem(key, JSON.stringify({
-        v:1, innkeeper:'솔잎', inn:2,examGiftClaimed:true,welcomeLevels:[2], heroes:{}, parties:[], gold:185, lastSeen:Date.now(), openingCue:'', dodoringLetter:'read',
+        v:1, innkeeper:'솔잎', inn:2,examGiftClaimed:true,examGiftMaterialsClaimed:true,welcomeLevels:[2], heroes:{}, parties:[], gold:185, lastSeen:Date.now(), openingCue:'', dodoringLetter:'read',
         nextGuest:3500, discovered:['dodoring','bami','puru'], seen:{도도링:1,바미:1,푸루:1,[name]:30},
         affinity:{[id]:1}, guestWorld:{guestbookGuide:'read',introduced:['dodoring','bami','puru']},
         affinityNotices:[{guestId:id,hearts:2,afterVisit:30}],
@@ -435,7 +435,7 @@ def check_inn_focus(browser, public):
     page = ctx.new_page()
     open_fixture_storage(page, public + "dev/")
     page.evaluate("""k => localStorage.setItem(k, JSON.stringify({
-        v:1, innkeeper:'솔잎', gold:0, inn:2,examGiftClaimed:true,welcomeLevels:[2], heroes:{}, parties:[], openingCue:'', lastSeen:Date.now(), nextGuest:1e9,
+        v:1, innkeeper:'솔잎', gold:0, inn:2,examGiftClaimed:true,examGiftMaterialsClaimed:true,welcomeLevels:[2], heroes:{}, parties:[], openingCue:'', lastSeen:Date.now(), nextGuest:1e9,
         discovered:['dodoring','bami'], guestWorld:{guestbookGuide:'read',introduced:['dodoring','bami']},
         seen:{도도링:1,바미:1}, dodoringLetter:'read', newGuestNotice:'bami'
     }))""", DEV_KEY)
@@ -520,7 +520,7 @@ def check_return_and_backup(browser, public):
     page.evaluate("""k => {
         const trip = {id:'observe-ants',name:'개미 관찰하기',durationMs:900000,leftMs:120000,xp:150,items:{}};
         localStorage.setItem(k, JSON.stringify({
-            v:1, innkeeper:'솔잎', t:0, gold:300, heroes:{}, parties:[], inn:2,examGiftClaimed:true,welcomeLevels:[2], openingCue:'', lastSeen:Date.now(),
+            v:1, innkeeper:'솔잎', t:0, gold:300, heroes:{}, parties:[], inn:2,examGiftClaimed:true,examGiftMaterialsClaimed:true,welcomeLevels:[2], openingCue:'', lastSeen:Date.now(),
             discovered:['dodoring','bami','puru'], guestWorld:{guestbookGuide:'read',introduced:['dodoring','bami','puru']},
             seen:{도도링:1,바미:1,푸루:1}, affinityNotices:[], dodoringLetter:'read',
             guestJournals:{dodoring:{trip},bami:{trip},
@@ -578,7 +578,7 @@ def check_offline_build_notices(browser, public):
         page.clock.install()
         open_fixture_storage(page, public + "dev/")
         saved = {
-            "v": 1, "innkeeper": "솔잎", "inn": 2, "examGiftClaimed": True, "welcomeLevels": [2], "gold": 0, "heroes": {}, "parties": [], "openingCue": "", "dodoringLetter": "read",
+            "v": 1, "innkeeper": "솔잎", "inn": 2, "examGiftClaimed": True, "examGiftMaterialsClaimed": True, "welcomeLevels": [2], "gold": 0, "heroes": {}, "parties": [], "openingCue": "", "dodoringLetter": "read",
             "buildEnd": 60*minute, "boardBuildEnd": board_finish*minute, "nextGuest": 60*minute,
             "discovered": ids, "seen": {"도도링": 1, "바미": 1, "푸루": 1}, "guestWorld": {"guestbookGuide": "read", "introduced": ids},
         }
@@ -635,7 +635,7 @@ def check_adventure_start(browser, public, *, dev=True):
         save_key = DEV_KEY if dev else PUBLIC_KEY
         open_fixture_storage(page, url)
         ids = ["dodoring", "bami", "haeba", "puru", "dor", "namuna", "jinuk"]
-        progress = {"v": 1, "season": 1, "innkeeper": "솔잎", "inn": 3, "examGiftClaimed": True, "welcomeLevels": [2, 3], "gold": 500, "heroes": {}, "parties": [],
+        progress = {"v": 1, "season": 1, "innkeeper": "솔잎", "inn": 3, "examGiftClaimed": True, "examGiftMaterialsClaimed": True, "welcomeLevels": [2, 3], "gold": 500, "heroes": {}, "parties": [],
                     "openingCue": "", "dodoringLetter": "read", "boardBuilt": True, "nextGuest": 10**12,
                     "discovered": ids, "guestWorld": {"guestbookGuide": "read", "itemGuide": "read", "introduced": ids}}
         page.evaluate("([k,s])=>{s.lastSeen=Date.now();localStorage.setItem(k,JSON.stringify(s))}", [save_key, progress])
@@ -752,6 +752,7 @@ def check_overdue_welcome(browser, public, captures=None):
     gift = page.get_by_role("dialog", name="운영자 선물")
     expect(gift).to_contain_text("시험 끝난 기념 운영자 기분 좋아서 주는 선물")
     expect(gift.locator(".exam-gift")).to_have_text("1,000골드")
+    expect(gift.locator(".exam-materials span")).to_have_text(["나뭇가지 ×3", "돌 ×3", "밧줄 ×3"])
     page.mouse.click(20, 150)
     expect(gift).to_be_visible()
     page.reload()
@@ -765,6 +766,8 @@ def check_overdue_welcome(browser, public, captures=None):
     assert verify() == [False, False, False]
     expect(gift).to_have_count(0)
     assert page.evaluate("key=>JSON.parse(localStorage.getItem(key)).gold", DEV_KEY) == 1200
+    items = page.evaluate("key=>JSON.parse(localStorage.getItem(key)).guestWorld.items", DEV_KEY)
+    assert [items[material] for material in ("twig", "pebble", "rope")] == [3, 3, 3]
     ctx.close()
 
 
@@ -775,7 +778,7 @@ def check_recipe_welcome(browser, public):
     open_fixture_storage(page, url)
     ids = ["dodoring", "bami", "puru", "haeba", "dor"]
     progress = {
-        "v": 1, "innkeeper": "솔잎", "inn": 5, "examGiftClaimed": True, "welcomeLevels": [2, 3], "gold": 0, "heroes": {}, "parties": [], "openingCue": "", "dodoringLetter": "read",
+        "v": 1, "innkeeper": "솔잎", "inn": 5, "examGiftClaimed": True, "examGiftMaterialsClaimed": True, "welcomeLevels": [2, 3], "gold": 0, "heroes": {}, "parties": [], "openingCue": "", "dodoringLetter": "read",
         "restaurantBuildEnd": 1000, "boardBuilt": True, "nextGuest": 10**12, "discovered": ids,
         "guestWorld": {"guestbookGuide": "read", "merchantGuide": "read", "itemGuide": "read", "introduced": ids,
                        "items": {"twig": 1}, "recipes": ["slime-pudding", "mushroom-pudding", "fried-bat-wings"]},
@@ -812,7 +815,7 @@ def check_construction_during_dialogue(browser, public):
     open_fixture_storage(page, url)
     minute = 60_000
     saved = {
-        "v": 1, "innkeeper": "솔잎", "gold": 0, "inn": 3, "examGiftClaimed": True, "welcomeLevels": [2, 3], "openingCue": "", "puruCue": "surprised",
+        "v": 1, "innkeeper": "솔잎", "gold": 0, "inn": 3, "examGiftClaimed": True, "examGiftMaterialsClaimed": True, "welcomeLevels": [2, 3], "openingCue": "", "puruCue": "surprised",
         "dodoringLetter": "read", "heroes": {}, "parties": [], "nextGuest": 1e9,
         "discovered": ["dodoring", "bami"], "guestWorld": {"introduced": ["dodoring", "bami"], "guestbookGuide": "read"},
         "boardBuildEnd": 30*minute, "hotSpringBuildEnd": 25*minute, "buildEnd": 45*minute,
@@ -866,7 +869,7 @@ def check_overlapping_events(browser, public):
     page.evaluate("""key=>{
         const ids=['dodoring','bami','puru','dor'];
         localStorage.setItem(key, JSON.stringify({
-            v:1,innkeeper:'솔잎',inn:5,examGiftClaimed:true,welcomeLevels:[2,3,5],gold:100,heroes:{},parties:[],openingCue:'',dodoringLetter:'read',
+            v:1,innkeeper:'솔잎',inn:5,examGiftClaimed:true,examGiftMaterialsClaimed:true,welcomeLevels:[2,3,5],gold:100,heroes:{},parties:[],openingCue:'',dodoringLetter:'read',
             discovered:ids,seen:{도도링:31,바미:1,푸루:1,도르:1},guestWorld:{introduced:ids,guestbookGuide:'read'},
             hotSpringLevel:2,buildNotices:['spring:2'],newGuestNotice:'dor',
             guestJournals:{dodoring:{xp:3465}},dodoringEvolutionCue:'before',
@@ -925,7 +928,7 @@ def check_live_return_gift(browser, public, *, capture=None):
     page.clock.install()
     open_fixture_storage(page, url)
     page.evaluate("""key => localStorage.setItem(key, JSON.stringify({
-        v:1, innkeeper:'솔잎', inn:2, examGiftClaimed:true,welcomeLevels:[2], heroes:{}, parties:[], gold:185, lastSeen:Date.now(), openingCue:'',
+        v:1, innkeeper:'솔잎', inn:2, examGiftClaimed:true,examGiftMaterialsClaimed:true,welcomeLevels:[2], heroes:{}, parties:[], gold:185, lastSeen:Date.now(), openingCue:'',
         dodoringLetter:'read', nextGuest:15000, discovered:['dodoring','bami','puru'],
         seen:{도도링:1,바미:31,푸루:1}, affinity:{bami:2},
         guestWorld:{guestbookGuide:'read', introduced:['dodoring','bami','puru'],
@@ -976,7 +979,7 @@ def check_return_settlements(browser, public):
         page.clock.install()
         open_fixture_storage(page, public + "dev/")
         saved = {
-            "v": 1, "innkeeper": "솔잎", "inn": 2, "examGiftClaimed": True, "welcomeLevels": [2], "gold": 50, "heroes": {}, "parties": [], "openingCue": "", "dodoringLetter": "read",
+            "v": 1, "innkeeper": "솔잎", "inn": 2, "examGiftClaimed": True, "examGiftMaterialsClaimed": True, "welcomeLevels": [2], "gold": 50, "heroes": {}, "parties": [], "openingCue": "", "dodoringLetter": "read",
             "nextGuest": 10**9, "discovered": ids, "seen": {"도도링": 30, "바미": 2, "푸루": 1},
             "affinity": {"dodoring": 2}, "guestWorld": {"guestbookGuide": "read", "introduced": ids, "items": {"twig": 3}, "bagUnlocked": True, "itemGuide": "read"},
             "guests": [{"characterId": "bami", "total": 120*minute, "left": minute, "roomRate": rate}],
