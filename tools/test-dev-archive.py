@@ -1,4 +1,5 @@
 """Run the game at its Pages URL with local files and a simulated Supabase service."""
+from base64 import b64decode
 import json
 import mimetypes
 from pathlib import Path
@@ -15,7 +16,8 @@ AUTH = SAVE + ":supabase-session"
 
 
 def check(browser):
-    context = browser.new_context()
+    # Keep all network traffic under the test's route handler on both engines.
+    context = browser.new_context(service_workers="block")
     calls, uploads = [], []
     available = False
     issued = 0
@@ -54,11 +56,12 @@ def check(browser):
 
     context.route("**/*", serve)
     page = context.new_page()
-    page.goto(SITE + "dev/")
-    page.get_by_role("button", name="튜토리얼 건너뛰기").click()
-    page.get_by_role("alertdialog").get_by_role("button", name="건너뛰기", exact=True).click()
-    page.get_by_role("textbox", name="주인장").fill("솔잎")
-    page.get_by_role("button", name="서명하기").click()
+    with page.expect_event("requestfailed", predicate=lambda req: req.url.startswith(SUPABASE), timeout=10000):
+        page.goto(SITE + "dev/")
+        page.get_by_role("button", name="튜토리얼 건너뛰기").click()
+        page.get_by_role("alertdialog").get_by_role("button", name="건너뛰기", exact=True).click()
+        page.get_by_role("textbox", name="주인장").fill("솔잎")
+        page.get_by_role("button", name="서명하기").click()
     local = json.loads(page.evaluate("key=>localStorage.getItem(key)", SAVE))
     assert local["innkeeper"] == "솔잎" and calls and not uploads
 
@@ -102,10 +105,73 @@ def check(browser):
     assert calls.count("/auth/v1/signup") == public_signups
     context.close()
 
+    # Exercise the same origin with all requests intercepted, including pagehide saves.
+    context = browser.new_context(service_workers="block", locale="ko-KR")
+    context.route("**/*", serve)
+    calls.clear()
+    page = context.new_page()
+    page.set_default_timeout(10000)
+    for query in ("test=", "test=1", "test=codex&test=claude"):
+        page.goto(SITE + "?" + query)
+        expect(page.locator("#loading")).to_contain_text("테스트 주소를 확인")
+        assert page.evaluate("localStorage.length") == 0
+
+    fixture = """([key,gold])=>localStorage.setItem(key,JSON.stringify({
+      v:1,season:1,innkeeper:'테스트',inn:2,examGiftClaimed:true,examGiftMaterialsClaimed:true,
+      welcomeLevels:[2],gold,heroes:{},parties:[],nextGuest:1e9,openingCue:'',dodoringLetter:'read',
+      discovered:['dodoring','bami'],lastSeen:Date.now(),guestWorld:{guestbookGuide:'read',introduced:['dodoring','bami']}
+    }))"""
+    public_key = "moonlight-inn-v1"
+    page.evaluate(fixture, [public_key, 777])
+    page.evaluate(fixture, [SAVE, 888])
+    backups = {}
+    profiles = [("", "owner", "운영자"), ("", "codex", "Codex"), ("", "claude", "Claude"), ("dev/", "codex", "Codex")]
+    for gold, (path, who, label) in enumerate(profiles, 101):
+        key = f"test:{who}:" + (SAVE if path else public_key)
+        page.evaluate(fixture, [key, gold])
+        page.goto(SITE + path + "?test=" + who)
+        expect(page.locator("#test-profile")).to_have_text("테스트 · " + label)
+        expect(page.locator("#r-gold")).to_have_text(str(gold))
+        page.locator('#layer:has(#release-notice-copy) button[data-act="close"]').click()
+        page.locator('[data-act="settings"]').click()
+        page.locator('[data-act="export"]').click()
+        code = page.locator("#code").input_value()
+        edition = "dev" if path else "public"
+        assert json.loads(b64decode(code))["archiveEdition"] == f"test:{who}:{edition}"
+        for previous in backups.values():
+            page.locator("#import").fill(previous)
+            page.locator('[data-act="import"]').click()
+            expect(page.locator("#record-confirm")).not_to_be_visible()
+        backups[key] = code
+        page.locator("#import").fill(code)
+        page.locator('[data-act="import"]').click()
+        expect(page.locator("#record-confirm")).to_be_visible()
+        page.goto(SITE + "version.json")
+        page.evaluate("key=>localStorage.removeItem(key)", key)
+
+    # With mirrors removed each profile must recover only its own IndexedDB record.
+    for gold, (path, who, _) in enumerate(profiles, 101):
+        page.goto(SITE + path + "?test=" + who)
+        expect(page.locator("#r-gold")).to_have_text(str(gold))
+    page.goto(SITE + "version.json")
+    assert not calls, calls
+    assert page.evaluate("Object.keys(localStorage).every(k=>!k.endsWith(':supabase-session'))")
+    assert page.evaluate("keys=>keys.map(k=>JSON.parse(localStorage.getItem(k)).gold)", [public_key, SAVE]) == [777, 888]
+    with page.expect_response(lambda r: r.url.startswith(SUPABASE + "rest/")):
+        page.goto(SITE)
+    expect(page.locator("#test-profile")).to_be_hidden()
+    expect(page.locator("#r-gold")).to_have_text("777")
+    page.locator('#layer:has(#release-notice-copy) button[data-act="close"]').click()
+    page.locator('[data-act="settings"]').click()
+    page.locator("#import").fill(next(iter(backups.values())))
+    page.locator('[data-act="import"]').click()
+    expect(page.locator("#record-confirm")).not_to_be_visible()
+    context.close()
+
 
 if __name__ == "__main__":
     with sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path=shutil.which("chromium"))
         check(browser)
         browser.close()
-    print("개발판 오프라인 저장·동일 계정 업로드·토큰 갱신·공개판 분리 검사 통과")
+    print("일반판 인증·업로드, 테스트 담당자별 저장·백업 분리와 Supabase 요청 0건 검사 통과")
