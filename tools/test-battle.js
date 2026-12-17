@@ -73,33 +73,33 @@ function use(s,id,level=1){prepare(s,tile(id,level));return sim.battleUse(s);}
   const old=sim.newState();
   delete old.battle;
   const s=reload(old),b=s.battle;
-  assert.equal(b.mana,25);
+  assert.equal(b.mana,30);
   s.inn=5;assert(!sim.battleStart(s));
   s.inn=6;assert(sim.battleStart(s));
   assert(!sim.battleStart(s));
   const start=Date.now();
-  assert(sim.battleSummon(b,start));assert.equal(b.mana,24);
+  assert(sim.battleSummon(b,start));assert.equal(b.mana,29);
   assert.equal(b.board.filter(Boolean).length,1);
   assert.deepEqual(reload(s).battle,b);
-  sim.battleRecover(b,start+299999);assert.equal(b.mana,24);
-  sim.battleRecover(b,start+300000);assert.equal(b.mana,25);
-  for(let n=0;n<25;n++)assert(sim.battleSummon(b,start+300001));
+  sim.battleRecover(b,start+299999);assert.equal(b.mana,29);
+  sim.battleRecover(b,start+300000);assert.equal(b.mana,30);
+  for(let n=0;n<30;n++)assert(sim.battleSummon(b,start+300001));
   assert(!sim.battleSummon(b));
   assert.equal(sim.restoreBattle(structuredClone(b),start+1200001).mana,3);
   s.innTickets=0;assert(!sim.battleRecharge(s));assert.equal(b.mana,0);
-  s.innTickets=1;assert(sim.battleRecharge(s));assert.equal(s.innTickets,0);assert.equal(b.mana,25);
+  s.innTickets=1;assert(sim.battleRecharge(s));assert.equal(s.innTickets,0);assert.equal(b.mana,30);
   s.innTickets=2;
   assert(!sim.battleRecharge(s));assert.equal(s.innTickets,2);
   assert(sim.battlePass(b));assert.equal(reload(s).battle.phase,'enemy');
   sim.battleMonsterTurn(b);
-  assert.equal(b.mana,30);assert(!sim.battleRecharge(s));assert.equal(s.innTickets,2);
-  sim.battleRecover(b,start+36000000);assert.equal(b.mana,30);
+  assert.equal(b.mana,35);assert(!sim.battleRecharge(s));assert.equal(s.innTickets,2);
+  sim.battleRecover(b,start+36000000);assert.equal(b.mana,35);
   assert.equal(sim.battleMonsterTurn(b),false);
-  b.board.fill(tile());assert(!sim.battleSummon(b));assert.equal(b.mana,30);
+  b.board.fill(tile());assert(!sim.battleSummon(b));assert.equal(b.mana,35);
   assert(sim.battleMove(b,0,1));assert.deepEqual(b.board[1],tile('sword',2));
   assert(sim.battleMove(b,2,1));assert.deepEqual(b.board.slice(1,3),[tile(),tile('sword',2)]);
   assert(sim.battleMove(b,2,0));assert.equal(b.board[2],null);
-  assert(sim.battleMove(b,0,'trash'));assert.equal(b.mana,30);
+  assert(sim.battleMove(b,0,'trash'));assert.equal(b.mana,35);
   for(const [id,level] of [['sword',7],['helm',7],['punch',5]]){
     b.board[0]=tile(id,level);b.board[1]=tile(id,level);
     assert(sim.battleMove(b,0,1));assert(!sim.battleMove(b,0,-1));
@@ -129,10 +129,10 @@ function use(s,id,level=1){prepare(s,tile(id,level));return sim.battleUse(s);}
   const s=fresh(),b=s.battle,start=Date.now();
   b.mana=10;b.regenAt=start;s.innTickets=2;
   assert.equal(reload(s).battle.mana,10);
-  b.mana=24;
-  assert(sim.battleRecharge(s,start));assert.equal(b.mana,25);assert.equal(s.innTickets,1);
-  assert(sim.battleSummon(b,start));assert.equal(b.mana,24);
-  assert(!sim.battleRecharge(s,start+300000));assert.equal(b.mana,25);assert.equal(s.innTickets,1);
+  b.mana=29;
+  assert(sim.battleRecharge(s,start));assert.equal(b.mana,30);assert.equal(s.innTickets,1);
+  assert(sim.battleSummon(b,start));assert.equal(b.mana,29);
+  assert(!sim.battleRecharge(s,start+300000));assert.equal(b.mana,30);assert.equal(s.innTickets,1);
 }
 // 소환은 성공한 것만 센다. 충전·삭제·저장 복원은 새 턴이 아니다.
 {
@@ -142,19 +142,19 @@ function use(s,id,level=1){prepare(s,tile(id,level));return sim.battleUse(s);}
   assert.equal(b.turnSummons,0);
   b.board.fill(tile());assert(!sim.battleSummon(b,now));assert.equal(b.turnSummons,0);
   b.board.fill(null);s.innTickets=2;
-  for(let i=0;i<25;i++)assert(sim.battleSummon(b,now));
-  assert(!sim.battleSummon(b,now));assert.equal(b.turnSummons,25);
+  for(let i=0;i<30;i++)assert(sim.battleSummon(b,now));
+  assert(!sim.battleSummon(b,now));assert.equal(b.turnSummons,30);
   assert(sim.battleRecharge(s,now));
-  for(let i=25;i<40;i++)assert(sim.battleSummon(b,now));
-  assert.deepEqual([b.turnSummons,b.mana],[40,10]);
+  for(let i=30;i<40;i++)assert(sim.battleSummon(b,now));
+  assert.deepEqual([b.turnSummons,b.mana],[40,20]);
   assert(sim.battleMove(b,b.board.findIndex(Boolean),'trash'));
   const next=reload(s),saved=next.battle;
   const before=structuredClone(saved);
   assert(!sim.battleSummon(saved,now));assert.deepEqual(saved,before);
   assert(sim.battleRecharge(next,now));assert(!sim.battleSummon(saved,now));
-  assert.deepEqual([saved.turnSummons,saved.mana],[40,25]);
+  assert.deepEqual([saved.turnSummons,saved.mana],[40,30]);
   assert(sim.battlePass(saved));assert(sim.battleMonsterTurn(saved,now));
-  assert.deepEqual([saved.turnSummons,saved.mana],[0,30]);
+  assert.deepEqual([saved.turnSummons,saved.mana],[0,35]);
   assert(sim.battleSummon(saved,now));assert.equal(saved.turnSummons,1);
 }
 // 3칸을 모두 채워도 턴 넘기기 전에는 어떤 효과도 적용하지 않는다.
@@ -212,13 +212,13 @@ for(const full of [false,true]){
   assert(sim.battlePass(b));sim.battleUse(s);sim.battleUse(s);
   assert.equal(b.phase,'casting');
   const restored=reload(s);
-  assert.deepEqual(restored.battle,{...b,mana:25,regenAt:restored.battle.regenAt});
+  assert.deepEqual(restored.battle,{...b,mana:30,regenAt:restored.battle.regenAt});
   const result=sim.battleUse(restored);
   assert.deepEqual([result.amount,result.echo,restored.battle.phase],[35,24,'enemy']);
   const next=reload(restored);
   assert.equal(sim.battleMonsterTurn(next.battle).hit,0);
   next.battle.regenAt=Date.now()-30*86400000;
-  assert.equal(reload(next).battle.mana,30);
+  assert.equal(reload(next).battle.mana,35);
 }
 {
   const s=fresh(),b=s.battle,hp=b.hp;
@@ -229,7 +229,7 @@ for(const full of [false,true]){
   assert(!sim.battleUse(s));assert(!sim.battleSummon(b));assert(!sim.battlePass(b));
   const action=sim.battleMonsterTurn(b);
   assert.equal(action.blocked,3);assert.equal(action.hit,0);assert.equal(b.hp,hp);
-  assert.equal(b.shield,0);assert.equal(b.used,0);assert.equal(b.mana,30);
+  assert.equal(b.shield,0);assert.equal(b.used,0);assert.equal(b.mana,35);
   use(s,'helm',1);sim.battleMonsterTurn(b);
   assert.equal(b.hp,hp-2);
   b.hp=1;sim.battlePass(b);sim.battleMonsterTurn(b);
@@ -310,7 +310,7 @@ for(const forfeit of [false,true]){
   const earned=balance(s);
   assert.notEqual(earned[2],before[2]);
   assert(sim.battleProceed(s));assert(sim.battleStart(s));
-  b.mana=forfeit?29:0;b.turnSummons=40;
+  b.mana=forfeit?34:0;b.turnSummons=40;
   b.regenAt=Date.now();
   s.innTickets=3;
   if(forfeit)assert(sim.battleLose(b));
@@ -325,7 +325,7 @@ for(const forfeit of [false,true]){
   assert(!sim.battleStart(retry));
   const now=Date.now()+1000;
   assert(sim.battlePrepare(retry,now));
-  assert.deepEqual([retry.battle.mana,retry.battle.regenAt,retry.innTickets],[25,now,3]);
+  assert.deepEqual([retry.battle.mana,retry.battle.regenAt,retry.innTickets],[30,now,3]);
   assert(sim.battlePrepare(retry,now+1000));assert.equal(retry.battle.regenAt,now);
   assert.deepEqual([retry.battle.phase,retry.battle.site,retry.battle.stage],['ready',sites[1].id,1]);
   const foe=retry.battle.foe;
@@ -334,15 +334,15 @@ for(const forfeit of [false,true]){
   assert(sim.battleStart(retry));
   assert.deepEqual(retry.battle.foe,foe);
   assert.equal(retry.battle.hp,sim.keeperStats(retry.keeper).hp);
-  assert.equal(retry.battle.mana,25);
+  assert.equal(retry.battle.mana,30);
   assert.equal(retry.battle.turnSummons,0);
   assert(sim.battleSummon(retry.battle,now+5000));
-  assert.equal(reload(retry).battle.mana,24);
-  sim.battleRecover(retry.battle,now+5000+299999);assert.equal(retry.battle.mana,24);
-  sim.battleRecover(retry.battle,now+5000+300000);assert.equal(retry.battle.mana,25);
+  assert.equal(reload(retry).battle.mana,29);
+  sim.battleRecover(retry.battle,now+5000+299999);assert.equal(retry.battle.mana,29);
+  sim.battleRecover(retry.battle,now+5000+300000);assert.equal(retry.battle.mana,30);
   use(retry,'sword',7);
   assert.deepEqual(retry.battle.reward,{gold:0,items:[],exp:0,mana:10});
-  assert.equal(retry.battle.mana,35);
+  assert.equal(retry.battle.mana,40);
   assert.deepEqual(balance(retry),earned);
 }
 {
@@ -351,13 +351,13 @@ for(const forfeit of [false,true]){
   use(s,'sword',7);
   assert.equal(b.hp,10+Math.floor(hp/5));
   assert.equal(b.phase,'won');assert.equal(b.used,0);
-  assert.equal(b.mana,35);
+  assert.equal(b.mana,40);
   assert.deepEqual(reload(s).battle,b);
   const legacy=structuredClone(s);
   delete legacy.battle.reward.mana;legacy.battle.mana=25;
-  assert.deepEqual(reload(reload(legacy)).battle,b);
+  assert.deepEqual(reload(reload(legacy)).battle,{...b,mana:35});
   const before=[s.gold,s.keeper.exp,JSON.stringify(s.guestWorld.items)];
-  assert(sim.battleProceed(s));assert.equal(b.mana,35);assert.deepEqual(b.board[1],tile('bow',3));
+  assert(sim.battleProceed(s));assert.equal(b.mana,40);assert.deepEqual(b.board[1],tile('bow',3));
   assert(!sim.battleProceed(s));assert(!sim.battleLose(b));
   assert.equal(b.phase,'ready');assert(sim.battleStart(s));assert(sim.battleLose(b));
   assert(sim.battlePrepare(s));assert(sim.battleStart(s));
@@ -445,7 +445,7 @@ function lesson(s){
   for(let n=0;n<6;n++)assert(sim.battleSummon(b,Date.now(),true));
   assert(!sim.battleSummon(b,Date.now(),true));
   assert.deepEqual(b.board.filter(Boolean).map(m=>m.id),['sword','sword','helm','helm','punch','punch']);
-  assert.equal(b.mana,19);
+  assert.equal(b.mana,24);
   assert(sim.battleMove(b,23,24)&&sim.battleQueue(b,24));
   assert.deepEqual(b.queue,[tile('sword',2)]);
   assert(sim.battlePass(b)&&sim.battleUse(game));
@@ -453,7 +453,7 @@ function lesson(s){
   assert(sim.battleGuideDue(interrupted));
   assert.deepEqual(interrupted.battle,before);
   assert(sim.battleMonsterTurn(b));
-  assert.equal(b.mana,24);
+  assert.equal(b.mana,29);
   assert(sim.finishBattleGuide(s,game));
   assert(!sim.battleGuideDue(reload(s)));
   assert(!sim.finishBattleGuide(s,game));
