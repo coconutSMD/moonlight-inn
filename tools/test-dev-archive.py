@@ -12,7 +12,8 @@ ROOT = Path(__file__).resolve().parents[1]
 SITE = "https://coconutsmd.github.io/moonlight-inn/"
 SUPABASE = "https://lodmotaofgilftewczta.supabase.co/"
 SAVE = "dev:moonlight-inn-v1"
-AUTH = SAVE + ":supabase-session"
+PUBLIC_SAVE = "moonlight-inn-v1"
+AUTH = PUBLIC_SAVE + ":supabase-session"
 
 
 def check(browser):
@@ -20,10 +21,8 @@ def check(browser):
     context = browser.new_context(service_workers="block")
     calls, uploads = [], []
     available = False
-    issued = 0
 
     def serve(route):
-        nonlocal issued
         url = route.request.url
         if url.startswith(SITE):
             name = urlsplit(url).path.removeprefix("/moonlight-inn/")
@@ -40,9 +39,7 @@ def check(browser):
             if not available:
                 route.abort("internetdisconnected")
             elif path.startswith("/auth/v1/"):
-                if path.endswith("/signup"):
-                    issued += 1
-                user = "test-device" if issued == 1 else "public-device"
+                user = "public-device"
                 token = "new-access" if path.endswith("/token") else "first-access"
                 route.fulfill(json={"user": {"id": user}, "access_token": token,
                                     "refresh_token": "device-refresh", "expires_in": 3600})
@@ -56,53 +53,51 @@ def check(browser):
 
     context.route("**/*", serve)
     page = context.new_page()
-    with page.expect_event("requestfailed", predicate=lambda req: req.url.startswith(SUPABASE), timeout=10000):
-        page.goto(SITE + "dev/")
-        page.get_by_role("button", name="튜토리얼 건너뛰기").click()
-        page.get_by_role("alertdialog").get_by_role("button", name="건너뛰기", exact=True).click()
-        page.get_by_role("textbox", name="주인장").fill("솔잎")
-        page.get_by_role("button", name="서명하기").click()
+    # Even an existing developer session must stay local through sign-in and pagehide.
+    page.goto(SITE + "dev/version.json")
+    page.evaluate("""k=>localStorage.setItem(k+':supabase-session',JSON.stringify({
+        userId:'old-dev',access_token:'old-access',refresh_token:'old-refresh',expires_at:1
+    }))""", SAVE)
+    page.goto(SITE + "dev/")
+    page.get_by_role("button", name="튜토리얼 건너뛰기").click()
+    page.get_by_role("alertdialog").get_by_role("button", name="건너뛰기", exact=True).click()
+    page.get_by_role("textbox", name="주인장").fill("솔잎")
+    page.get_by_role("button", name="서명하기").click()
+    page.goto(SITE + "dev/index.html")
+    page.locator("#loading").wait_for(state="hidden")
+    page.goto(SITE + "version.json")
     local = json.loads(page.evaluate("key=>localStorage.getItem(key)", SAVE))
-    assert local["innkeeper"] == "솔잎" and calls and not uploads
+    assert local["innkeeper"] == "솔잎" and not calls
+    assert page.evaluate("k=>localStorage.getItem(k+':archive-clock')", SAVE) is None
 
+    # Public play still works offline, retries, then renews the same account.
+    with page.expect_event("requestfailed", predicate=lambda req: req.url.startswith(SUPABASE), timeout=10000):
+        page.goto(SITE)
+    assert page.evaluate("key=>JSON.parse(localStorage.getItem(key)).innkeeper", PUBLIC_SAVE) == ""
+    assert calls and not uploads
     available = True
     with page.expect_response(lambda r: r.url.startswith(SUPABASE + "rest/")):
         page.reload()
     token, first = uploads[-1]
-    assert token == "Bearer first-access" and first["save_data"]["innkeeper"] == "솔잎"
-    assert first["user_id"] == "test-device" and first["device"] == "computer"
-    assert first["save_data"]["archiveEdition"] == "dev"
+    assert token == "Bearer first-access" and first["save_data"]["innkeeper"] == ""
+    assert first["user_id"] == "public-device" and first["device"] == "computer"
+    assert first["save_data"]["archiveEdition"] == "public"
+    assert first["save_data"]["archiveVersion"] == page.locator("#app-version").text_content()[1:]
     assert "first-access" not in json.dumps(first)
     # Reopen an existing, expired anonymous session. Preserve both its user and save ordering.
-    page.goto(SITE + "dev/manifest.webmanifest")
+    page.goto(SITE + "manifest.webmanifest")
     page.evaluate("""key=>{
       const session=JSON.parse(localStorage.getItem(key));session.expires_at=1;
       localStorage.setItem(key,JSON.stringify(session));
     }""", AUTH)
     signup_count = calls.count("/auth/v1/signup")
     with page.expect_response(lambda r: r.url.startswith(SUPABASE + "rest/")):
-        page.goto(SITE + "dev/")
+        page.goto(SITE + "index.html")
     token, refreshed = uploads[-1]
     assert calls.count("/auth/v1/signup") == signup_count and "/auth/v1/token" in calls
     assert token == "Bearer new-access" and refreshed["user_id"] == first["user_id"]
     assert refreshed["revision"] > first["revision"] and refreshed["play_seconds"] >= first["play_seconds"]
 
-    # A public player on the same GitHub Pages origin must not use the developer account.
-    page.goto(SITE + "manifest.webmanifest")
-    public = context.new_page()
-    with public.expect_response(lambda r: r.url.startswith(SUPABASE + "rest/")):
-        public.goto(SITE)
-    expect(public.locator("#tabs button").first).to_be_attached()
-    first_public = uploads[-1][1]
-    assert first_public["user_id"] == "public-device"
-    assert first_public["save_data"]["innkeeper"] == ""
-    assert first_public["save_data"]["archiveEdition"] == "public"
-    assert first_public["save_data"]["archiveVersion"] == public.locator("#app-version").text_content()[1:]
-    public_signups = calls.count("/auth/v1/signup")
-    with public.expect_response(lambda r: r.url.startswith(SUPABASE + "rest/")):
-        public.reload()
-    assert uploads[-1][1]["user_id"] == "public-device"
-    assert calls.count("/auth/v1/signup") == public_signups
     context.close()
 
     # Exercise the same origin with all requests intercepted, including pagehide saves.
@@ -121,13 +116,13 @@ def check(browser):
       welcomeLevels:[2],gold,heroes:{},parties:[],nextGuest:1e9,openingCue:'',dodoringLetter:'read',
       discovered:['dodoring','bami'],lastSeen:Date.now(),guestWorld:{guestbookGuide:'read',introduced:['dodoring','bami']}
     }))"""
-    public_key = "moonlight-inn-v1"
-    page.evaluate(fixture, [public_key, 777])
+    page.evaluate(fixture, [PUBLIC_SAVE, 777])
     page.evaluate(fixture, [SAVE, 888])
     backups = {}
-    profiles = [("", "owner", "운영자"), ("", "codex", "Codex"), ("", "claude", "Claude"), ("dev/", "codex", "Codex")]
+    profiles = [(path, who, label) for path in ("", "dev/")
+                for who, label in (("owner", "운영자"), ("codex", "Codex"), ("claude", "Claude"))]
     for gold, (path, who, label) in enumerate(profiles, 101):
-        key = f"test:{who}:" + (SAVE if path else public_key)
+        key = f"test:{who}:" + (SAVE if path else PUBLIC_SAVE)
         page.evaluate(fixture, [key, gold])
         page.goto(SITE + path + "?test=" + who)
         expect(page.locator("#test-profile")).to_have_text("테스트 · " + label)
@@ -156,7 +151,7 @@ def check(browser):
     page.goto(SITE + "version.json")
     assert not calls, calls
     assert page.evaluate("Object.keys(localStorage).every(k=>!k.endsWith(':supabase-session'))")
-    assert page.evaluate("keys=>keys.map(k=>JSON.parse(localStorage.getItem(k)).gold)", [public_key, SAVE]) == [777, 888]
+    assert page.evaluate("keys=>keys.map(k=>JSON.parse(localStorage.getItem(k)).gold)", [PUBLIC_SAVE, SAVE]) == [777, 888]
     with page.expect_response(lambda r: r.url.startswith(SUPABASE + "rest/")):
         page.goto(SITE)
     expect(page.locator("#test-profile")).to_be_hidden()
@@ -174,4 +169,4 @@ if __name__ == "__main__":
         browser = pw.chromium.launch(executable_path=shutil.which("chromium"))
         check(browser)
         browser.close()
-    print("일반판 인증·업로드, 테스트 담당자별 저장·백업 분리와 Supabase 요청 0건 검사 통과")
+    print("공개판 인증·업로드 정상, 개발판 및 테스트 주소 6개 Supabase 요청 0건과 저장·백업 분리 검사 통과")
