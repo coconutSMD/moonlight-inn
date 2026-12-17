@@ -130,7 +130,13 @@ def check(browser):
         page.locator('#layer:has(#release-notice-copy) button[data-act="close"]').click()
         if path == "dev/":
             page.get_by_role("button", name="랭킹", exact=True).click()
-            expect(page.locator(".rank-step")).to_have_text(["공동 2위", "1위", "공동 2위"])
+            steps = page.locator(".rank-step")
+            expect(steps).to_have_count(3)
+            for i, place in enumerate([2, 1, 2]):
+                expect(steps.nth(i)).to_have_attribute("alt", "1위" if place == 1 else "공동 2위")
+                assert f"podium-rank{place}.webp" in steps.nth(i).get_attribute("src")
+            page.wait_for_function("""() => [...document.querySelectorAll('.rank-step')]
+              .every(img => img.naturalWidth === 256 && img.naturalHeight === 192)""")
             expect(page.locator(".rank-row strong").nth(3)).to_have_text("4위")
             expect(page.locator(".rank-columns span")).to_have_text(
                 ["순위", "주인장", "플레이어 레벨", "여관 레벨"]

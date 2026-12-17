@@ -455,6 +455,26 @@ def prepare_attendance_art(art, check_only):
             image = image.resize((size[0] // 2, size[1] // 2), method)
         save(image, Path('dev/img/attendance') / f'{name}.webp', exact=True)
 
+def prepare_ranking_art(art, check_only):
+    """단상은 발 위치가 맞도록 여백까지 원본 규격을 유지한다."""
+    sizes = {
+        'ranking-trophy': (256, 256), 'table-header': (768, 64),
+        'row-normal': (768, 52), 'row-self': (768, 52), 'self-badge': (44, 30),
+        'table-frame-9slice': (96, 96), 'scrollbar-track': (20, 120), 'scrollbar-thumb': (14, 54),
+    }
+    for rank, medal in enumerate(('gold', 'silver', 'bronze'), 1):
+        sizes[f'podium-rank{rank}'] = (256, 192)
+        for side in ('left', 'right'):
+            sizes[f'laurel-{medal}-{side}'] = (48, 56)
+    for name, size in sizes.items():
+        source = Path(art) / 'ui' / 'ranking' / f'{name}.png'
+        with Image.open(source) as image:
+            if image.size != size or image.mode != 'RGBA':
+                sys.exit(f'{source}은 {size[0]}×{size[1]}px RGBA PNG여야 해요')
+            if not check_only:
+                save(image, Path('dev/img/ranking') / f'{name}.webp', exact=True)
+
+
 KEEPER_POSES = ('front', 'front-right', 'right', 'back-right', 'back', 'back-left', 'left', 'front-left')
 
 
@@ -1441,6 +1461,9 @@ def main():
         return
     if '--dev-attendance' in sys.argv:
         prepare_attendance_art(art, check_only)
+        return
+    if '--dev-ranking' in sys.argv:
+        prepare_ranking_art(art, check_only)
         return
     if '--dev-minigames' in sys.argv:
         prepare_minigames(art, check_only)
