@@ -11,7 +11,7 @@ const sim=new Function('Math',logic+`
   return {newState,parseSave,keeperStats,keeperFrom,keeperBonuses,BATTLE_SITES,BATTLE_SKILLS,battleMonster,battlePrepare,battleStart,
     battleSummon,battleMove,battleSort,battleQueue,battleUse,battlePass,battleMonsterTurn,battleLose,battleProceed,battleChoose,battleOffer,
     battleValid,battlePrize,battleRecharge,battleRecover,restoreBattle,BATTLE_ENEMY_FRAME,
-    battleGuideDue,battlePractice,finishBattleGuide};
+    battleGuideDue,battlePractice,finishBattleGuide,RECIPE_CATALOG};
 `)(math);
 const {BATTLE_SITES:sites,BATTLE_SKILLS:skills}=sim;
 // 연출은 행동 결과만 읽는다. 레벨별 그림과 1초 안에 끝나는지 따로 확인한다.
@@ -392,6 +392,10 @@ for(const forfeit of [false,true]){
   assert.equal(frames.get('너구리 삼형제'),22);
   assert.equal(frames.get('늙은 늑대 우두머리'),43);
   let s=fresh();
+  const book='recipe-book:일반',draw='costume-gacha-ticket',ticket='inn-ticket';
+  const awards=[500,500,500,500,book,1000,1000,1000,1000,draw,1500,1500,1500,draw,2000,2000,2000,ticket];
+  const balances=s=>[s.gold,s.stats.earned,s.guestWorld.items[book]||0,s.costume.tickets,s.innTickets];
+  let totalBonusGold=0;
   for(const [n,site] of sites.entries()){
     assert.equal(frames.get(site.elite),8+n);
     assert.equal(frames.get(site.boss),26+n);
@@ -412,8 +416,25 @@ for(const forfeit of [false,true]){
       assert.equal(b.foe.hp,(280+n*20)*(stage===5?2.5:stage===4?1.5:1));
       assert.equal(monster.attack,Math.floor((3+Math.floor(n/4))*(stage===5?2:stage===4?1.5:1)));
       assert.equal(monster.slots,n<2||stage<4?0:n>=10&&stage===5?2:1);
+      const first=sim.battlePrize(b),before=balances(s);
+      const award=stage===5?awards[n]:null;
+      const extra=typeof award==='number'?award:0;
+      const bonus=extra?{id:'gold',amount:extra}:award?{id:award,amount:1}:null;
+      assert.deepEqual(first.bonus??null,bonus);
       b.turnSummons=40;b.board[5]=tile('axe');use(s,'sword',7);assert.equal(b.phase,'won');
-      assert.equal(b.mana,mana+10);assert.equal(b.reward.mana,10);
+      const gain=stage===4?15:10;
+      assert.equal(b.mana,mana+gain);assert.equal(b.reward.mana,gain);
+      assert.deepEqual(b.reward.bonus??null,bonus);
+      assert.equal(b.reward.gold,first.gold);
+      const earned=first.gold+extra;
+      totalBonusGold+=extra;
+      assert.deepEqual(balances(s).map((v,i)=>v-before[i]),[earned,earned,+(award===book),+(award===draw),+(award===ticket)]);
+      assert(!sim.battlePrize(b).bonus);
+      if(stage>=4){
+        const saved=reload(reload(s));
+        assert.deepEqual(saved.battle,b);
+        assert.deepEqual(balances(saved),balances(s));
+      }
       assert(sim.battleValid(b));assert.equal(b.cleared[b.site],stage);
       if(!site.items.length)assert.equal(b.reward.items.length,0);
       sum.gold+=b.reward.gold;sum.items+=b.reward.items.length;sum.exp+=b.reward.exp;
@@ -428,14 +449,31 @@ for(const forfeit of [false,true]){
         assert(sim.battleChoose(s.battle,n!==3,s.battle.skills[0]));
         assert(!sim.battleChoose(s.battle,true));
       }
-      assert.equal(s.battle.mana,mana+10);
+      assert.equal(s.battle.mana,mana+gain);
       if(n<17||stage<5)assert.equal(s.battle.turnSummons,0);
     }
     if(n===0)assert.deepEqual(sum,{gold:195,items:8,exp:420});
   }
   assert.equal(s.battle.phase,'done');assert.equal(s.battle.skills.length,3);
-  assert.equal(s.innTickets,0);assert.equal(s.costume.tickets,0);
+  assert.equal(totalBonusGold,16500);
+  assert.equal(s.innTickets,1);assert.equal(s.costume.tickets,2);
+  assert.equal(s.guestWorld.items[book],1);
   assert.deepEqual(reload(s).battle,s.battle);
+  // 식당이 없거나 이미 모든 요리를 배웠어도 책을 지급한다. 재도전, 이전 버전 결과에 소급 지급하지 않는다.
+  const t=fresh(),b=t.battle;
+  t.restaurantBuilt=true;t.guestWorld.recipes=sim.RECIPE_CATALOG.map(recipe=>recipe.id);
+  t.guestWorld.items[book]=3;
+  Object.assign(b,{site:sites[4].id,stage:5,foe:{name:sites[4].boss,hp:1}});
+  use(t,'sword');
+  assert.equal(reload(t).guestWorld.items[book],4);
+  const old=structuredClone(t);
+  delete old.battle.reward.bonus;old.guestWorld.items[book]=3;
+  assert.deepEqual(balances(reload(old)),balances(old));
+  const before=balances(t);
+  b.phase='player';b.foe.hp=1;b.reward=null;
+  use(t,'sword');
+  assert(!b.reward.bonus);
+  assert.deepEqual(balances(t),before);
 }
 // 안내가 끝날 때까지 원본에는 연습판이나 완료 기록이 남지 않는다.
 function lesson(s){
@@ -508,4 +546,4 @@ function lesson(s){
   lesson(s);
   assert.deepEqual(reload(s).battle,original);
 }
-console.log('전투 OK · F 18곳 90스테이지 · 스킬 15종 · 소환/합성/턴 · 중단/복구 · 최초 보상/증강 · 6레벨 안내/대여 회수');
+console.log('전투 OK · F 18곳 90스테이지 · 스킬 15종 · 소환/합성/턴 · 중단/복구 · 정예 마력/보스 첫 보상/증강 · 6레벨 안내/대여 회수');
