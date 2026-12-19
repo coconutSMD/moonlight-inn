@@ -788,14 +788,14 @@ def check_item_backgrounds(browser, url):
         const ids = ['dodoring','bami','haeba','puru','dor','solpangu'];
         localStorage.setItem('test:codex:moonlight-inn-v1:dev:confirmed-release','999.0/999.0');
         localStorage.setItem('test:codex:dev:moonlight-inn-v1', JSON.stringify({
-            v:1,season:1,innkeeper:'솔잎',inn:7,gold:4500,farmLevel:1,boardBuilt:true,restaurantBuilt:true,
+            v:1,season:1,innkeeper:'솔잎',inn:7,gold:4500,innTickets:3,farmLevel:1,boardBuilt:true,restaurantBuilt:true,
             examGiftClaimed:true,examGiftMaterialsClaimed:true,welcomeLevels:[2,3,5],battleGuideDone:true,
             heroes:{},parties:[],guests:[],openingCue:'',dodoringLetter:'read',nextGuest:1e12,lastSeen:Date.now(),
             discovered:ids,guestWorld:{introduced:ids,bagUnlocked:true,
                 guestbookGuide:'read',itemGuide:'read',merchantGuide:'read',preferenceGuide:'read',items}
         }));
     }""", grades)
-    page.goto(url + "dev/?test=codex")
+    page.goto(url + "dev/?t=13:00&test=codex")
     expect(page).to_have_title(re.compile(r"^\[테스트 · Codex\] 모량여관 개발판"))
     badge = page.locator("#test-profile")
     expect(badge).to_be_visible()
@@ -834,12 +834,30 @@ def check_item_backgrounds(browser, url):
         assert bag_background(page.locator(".bag-detail-art"), grade) == color
         page.locator(".bag-detail [data-act=close]").tap()
     page.locator("[data-tab=inn]").tap()
+    rooms = page.locator(".room-count").inner_text()
     page.locator("[data-act=yard-switch]").tap()
-    page.locator(".yard-plot").tap()
+    expect(page.locator("#lodging-title")).to_have_text("손님 현황")
+    expect(page.locator(".room-count")).to_have_text(rooms)
+    expect(page.locator(".guest-register")).to_be_visible()
+    page.locator(".farm-site").tap()
     for grade, color in backgrounds.items():
         icon = page.locator(f'[data-id="seed:{grade}"] .seed-icon')
         expect(icon).to_have_css("background-image", color)
         expect(icon.locator(".grade-frame")).to_have_count(0 if grade == "일반" else 1)
+    # A completed plot still hides its name until the player harvests it.
+    page.locator('.farm-seeds [data-id="seed:레어"]').tap()
+    page.locator('[data-act=farm-plant]').tap()
+    expect(page.locator("#farm-status")).to_have_text("자라는 중…")
+    expect(page.locator("#farm-harvest")).to_be_hidden()
+    for selector in (".farm-site", "#view", "#layer"):
+        assert "옥수수" not in page.locator(selector).inner_html()
+    page.locator('[data-job=crop]').tap()
+    page.locator('[data-act=ticket-use]').tap()
+    expect(page.locator("#farm-status")).to_have_text("수확 가능")
+    for selector in (".farm-site", "#view", "#layer"):
+        assert "옥수수" not in page.locator(selector).inner_html()
+    page.locator("#farm-harvest").tap()
+    expect(page.locator("#layer")).to_contain_text("옥수수")
     ctx.close()
 
 
