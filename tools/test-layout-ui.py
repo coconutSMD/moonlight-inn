@@ -806,17 +806,20 @@ def check_item_backgrounds(browser, url):
     page.locator("[data-tab=bag]").tap()
     expect(page.locator(".bag-board .catalog-slot[aria-hidden=true][data-item-bg]")).to_have_count(0)
 
-    def framed_background(box):
-        expect(box).to_have_css("background-image", "none")
+    def bag_background(box, grade):
         frame = box.locator(".grade-frame")
-        if not box.locator(".common-frame").count():
-            # The paper behind the item must show through the transparent margins of the frame.
-            shot = box.screenshot(scale="css", style=".bag-board .catalog-album,.bag-detail{background:#f0f!important}")
-            with Image.open(BytesIO(shot)) as picture:
-                w, h = picture.size
-                for point in [(1, h//2), (w-2, h//2), (w//2, 1), (w//2, h-2)]:
-                    r, g, b = picture.getpixel(point)[:3]
-                    assert r > 240 and g < 15 and b > 240, (point, picture.size, (r, g, b))
+        if grade == "일반":
+            expect(frame).to_have_count(0)
+            return box.evaluate("el => getComputedStyle(el).backgroundImage")
+        expect(frame).to_have_attribute("aria-label", grade + " 등급")
+        expect(box).to_have_css("background-image", "none")
+        # The paper behind the item must show through the transparent margins of the frame.
+        shot = box.screenshot(scale="css", style=".bag-board .catalog-album,.bag-detail{background:#f0f!important}")
+        with Image.open(BytesIO(shot)) as picture:
+            w, h = picture.size
+            for point in [(1, h//2), (w-2, h//2), (w//2, 1), (w//2, h-2)]:
+                r, g, b = picture.getpixel(point)[:3]
+                assert r > 240 and g < 15 and b > 240, (point, picture.size, (r, g, b))
         return frame.evaluate("el => getComputedStyle(el).backgroundImage")
 
     backgrounds = {}
@@ -824,17 +827,19 @@ def check_item_backgrounds(browser, url):
         seed = page.locator(f'.bag-board [data-id="seed:{grade}"]')
         tile = page.locator(f'.bag-board .catalog-slot:has([data-id="seed:{grade}"])')
         expect(tile).to_have_attribute("data-item-bg", grade)
-        color = framed_background(tile)
+        color = bag_background(tile, grade)
         assert color.startswith("linear-gradient(") and color not in backgrounds.values()
         backgrounds[grade] = color
         seed.tap()
-        assert framed_background(page.locator(".bag-detail-art")) == color
+        assert bag_background(page.locator(".bag-detail-art"), grade) == color
         page.locator(".bag-detail [data-act=close]").tap()
     page.locator("[data-tab=inn]").tap()
     page.locator("[data-act=yard-switch]").tap()
     page.locator(".yard-plot").tap()
     for grade, color in backgrounds.items():
-        expect(page.locator(f'[data-id="seed:{grade}"] .seed-icon')).to_have_css("background-image", color)
+        icon = page.locator(f'[data-id="seed:{grade}"] .seed-icon')
+        expect(icon).to_have_css("background-image", color)
+        expect(icon.locator(".grade-frame")).to_have_count(0 if grade == "일반" else 1)
     ctx.close()
 
 
