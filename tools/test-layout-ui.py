@@ -1749,6 +1749,51 @@ def expect_inn_windows(page, level, occupancy):
         expect(sheet).to_have_css("background-image", re.compile(re.escape(f"img/tent-{level}-{occupancy}-{lighting}.webp")))
 
 
+def check_inn_seven(browser, url):
+    """The wider inn and both previews show one full frame, including across checkout."""
+    ctx = browser.new_context(viewport={"width": 1280, "height": 800}, locale="ko-KR",
+                              reduced_motion="reduce", service_workers="block")
+    ctx.route("https://**/*", lambda route: route.abort())
+    page = ctx.new_page()
+    start = datetime.now(timezone.utc)
+    page.clock.install()
+    page.clock.set_fixed_time(start)
+    page.goto(url + "dev/version.json")
+    page.evaluate("""() => {
+        const ids=['dodoring','bami','haeba','puru','dor','namuna','solpangu','chamusae'];
+        localStorage.setItem('test:codex:moonlight-inn-v1:dev:confirmed-release','999.0/999.0');
+        localStorage.setItem('test:codex:dev:moonlight-inn-v1', JSON.stringify({
+            v:1,season:1,innkeeper:'솔잎',inn:6,t:100,buildEnd:3100,gold:4500,boardBuilt:true,hotSpringLevel:2,
+            examGiftClaimed:true,examGiftMaterialsClaimed:true,welcomeLevels:[2,3,5],battleGuideDone:true,
+            heroes:{},parties:[],openingCue:'',dodoringLetter:'read',nextGuest:1e12,lastSeen:Date.now(),
+            guests:[{id:1,characterId:'bami',total:3600000,left:12000,roomRate:9,extraRolls:1,wantsService:false}],
+            discovered:ids,guestWorld:{introduced:ids,guestbookGuide:'read',itemGuide:'read',merchantGuide:'read',preferenceGuide:'read'}
+        }));
+    }""")
+    page.goto(url + "dev/?t=22:00&test=codex")
+    expect(page).to_have_title(re.compile(r"^\[테스트 · Codex\] 모량여관 개발판"))
+    badge = page.locator("#test-profile")
+    expect(badge).to_be_visible()
+    expect(badge).to_have_text("테스트 · Codex")
+    expect(badge).to_have_css("background-color", "rgb(140, 41, 35)")
+    expect(page.locator("#loading")).to_be_hidden(timeout=30000)
+    expect_inn_windows(page, 6, "occupied")
+    page.clock.set_fixed_time(start + timedelta(seconds=5))
+    expect_inn_windows(page, 7, "occupied")
+    expect(page.locator(".inn .tent.moon")).to_have_css("background-size", "400px 3072px")
+    for selector, state in [(".completion-art", "empty"), (".inn-portrait", "occupied")]:
+        preview = page.locator(selector)
+        expect(preview).to_have_css("background-image", re.compile(f"tent-7-{state}-day\\.webp"))
+        box = preview.bounding_box()
+        assert abs(box["width"] * 256 / 400 - box["height"]) < 1
+        page.locator('#layer [data-act="close"]:visible').last.click()
+        if selector == ".completion-art":
+            page.locator("#world .inn").click()
+    page.clock.set_fixed_time(start + timedelta(seconds=13))
+    expect_inn_windows(page, 7, "empty")
+    ctx.close()
+
+
 def check_inn_windows(page, url, level):
     open_fixture_storage(page, url + "dev/")
     page.evaluate("""level => {
@@ -3074,6 +3119,7 @@ if __name__ == "__main__":
         check_guest_skill(browser, url)
         check_deokcheol_visit(browser, url)
         check_item_backgrounds(browser, url)
+        check_inn_seven(browser, url)
         check_item_book(browser, url)
         check_innkeeper_sign(browser, url)
         check(browser, url)

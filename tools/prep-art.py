@@ -11,6 +11,7 @@
 #        python -I tools/prep-art.py --dev-inn-4 art  (개발판 4레벨 여관 그림 갱신)
 #        python -I tools/prep-art.py --dev-inn-5 art  (개발판 5레벨 여관 그림 갱신)
 #        python -I tools/prep-art.py --dev-inn-6 art  (개발판 6레벨 여관 그림 갱신)
+#        python -I tools/prep-art.py --dev-inn-7 art  (개발판 7레벨 여관 그림 갱신)
 #        python -I tools/prep-art.py --dev-preferences art  (손님 선호도 안내의 게임 캡처 갱신)
 #        python -I tools/prep-art.py --dev-item-guide art  (첫 아이템 안내의 게임 캡처와 삽화 갱신)
 #        python -I tools/prep-art.py --dev-merchant-guide art  (방랑 상인 안내의 게임 캡처 갱신)
@@ -220,12 +221,19 @@ def write_dev_guests(guests, images):
     write_dev_images(images, lambda world: world['guests'].update(guests))
     print('개발판 손님 그림 갱신:', ', '.join(guests))
 
-INN_SHEETS = {3: ('Tent_Lv3', 147), 4: ('Inn_Lv4', 156), 5: ('Inn_Lv5', 196), 6: ('Inn_Lv6', 196)}  # 원본 이름과 출입문 중심(세계 좌표 픽셀)
+# 원본 이름, 한 장의 너비, 왼쪽부터 출입문 중심까지의 거리(세계 좌표 픽셀)
+INN_SHEETS = {
+    3: ('Tent_Lv3', 320, 147),
+    4: ('Inn_Lv4', 320, 156),
+    5: ('Inn_Lv5', 320, 196),
+    6: ('Inn_Lv6', 320, 196),
+    7: ('Inn_Lv7', 400, 192),
+}
 
 def prepare_inn_sheets(art, level, check_only):
     root = Path(art) / 'tent' / f'level-{level}'
-    prefix, door_x = INN_SHEETS[level]
-    width, height, frames = 320, 256, 12
+    prefix, width, door_x = INN_SHEETS[level]
+    height, frames = 256, 12
     data = {'w': width, 'h': height, 'doorX': door_x, 'frames': frames}
     images = {}
     for occupancy in ('empty', 'occupied'):
@@ -234,7 +242,7 @@ def prepare_inn_sheets(art, level, check_only):
             source = root / f'{prefix}_{source_light}_{occupancy.title()}_Sheet.png'
             with Image.open(source) as sheet:
                 if sheet.mode != 'RGBA' or sheet.size != (width * 2, height * 2 * frames):
-                    sys.exit(f'{source}에는 640×512px 투명 프레임 12장이 세로로 들어가야 해요')
+                    sys.exit(f'{source}에는 {width * 2}×{height * 2}px 투명 프레임 {frames}장이 세로로 들어가야 해요')
                 native = half(sheet)
                 if native.resize(sheet.size, Image.Resampling.NEAREST).tobytes() != sheet.tobytes():
                     sys.exit(f'{source}은 정확한 2배 픽셀 그림이어야 해요')
