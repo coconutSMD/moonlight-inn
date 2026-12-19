@@ -601,10 +601,10 @@ function prepareReturn(state, guest, leftMs = 0) {
   assert.equal(kitchen.cookingEnd-kitchen.t,7.5*minute);
   game.setQuickWork(true);game.setQuickWork(false);
   assert.equal(kitchen.cookingEnd-kitchen.t,7.5*minute);
-  // 요리 강화: 단계마다 확률이 낮아지고, 성공하면 수량이 2배, 실패하면 1개가 되며 강화가 끝난다.
+  // 요리 강화: 6단계 모두 성공 확률 50%. 성공하면 수량이 2배, 실패하면 1개가 되며 강화가 끝난다.
   {
     const oldRoll=roll;
-    const rates=[0.53,0.27,0.11,0.055,0.011,0.0011];
+    const rates=Array(6).fill(0.5);
     assert.deepEqual(game.COOKING_ENHANCE_CHANCES,rates);
     const finished=(prepare)=>{
       kitchen=game.load(stockedKitchen);
@@ -653,7 +653,7 @@ function prepareReturn(state, guest, leftMs = 0) {
     // 두 번 성공한 뒤 실패하면 모아 둔 수량도 잃고 1개가 된다. 저장하고 다시 열어도 이어진다.
     roll=.5;queuedRolls=[];
     finished();
-    queuedRolls=[0.52,0.26];
+    queuedRolls=[0.49,0.26];
     assert.equal(game.enhanceCookedDish(pudding.id).quantity,2);
     assert.equal(game.enhanceCookedDish(pudding.id).quantity,4);
     kitchen=game.load(JSON.stringify(kitchen));
@@ -716,7 +716,7 @@ function prepareReturn(state, guest, leftMs = 0) {
     kitchen=game.load(JSON.stringify({...legacy,cookingRecipe:'',cookingQuantity:8,cookingStep:3,cookingEnhanceDone:true}));
     assert.deepEqual([kitchen.cookingQuantity,kitchen.cookingStep,kitchen.cookingEnhanceDone],[1,0,false]);
     roll=oldRoll;queuedRolls=[];
-    console.log('요리 강화(2배·단계별 확률·실패 시 1개·접시 한도·저장 복원) 검사 통과');
+    console.log('요리 강화(6단계 모두 50%·성공 시 2배·실패 시 1개·접시 한도·저장 복원) 검사 통과');
   }
   // 도감에서 발견하기 전에도 좋아하는 요리를 먼저 주문하고, 싫어하는 요리는 재고에 남긴다.
   for(const [guest,id] of [[bosong,'bone-soup'],[soongi,'fried-bat-wings'],[yeoul,'fried-bat-wings']]){
