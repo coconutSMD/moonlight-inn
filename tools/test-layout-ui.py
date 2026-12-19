@@ -1247,31 +1247,53 @@ def check(browser, url):
     assert all(name not in gallery.inner_html() for name in ["바미", "bami", "해바", "haeba", "푸루", "puru", "도르", "나무나"])
     early.close()
 
-    # Returning players who earned a relic before tabs were gated can open it without owning any bag items.
-    collector = browser.new_context(locale="ko-KR", has_touch=True)
+
+def check_relic_lock(browser, url):
+    """A previously unlocked relic stays saved without opening its tab or flagging the guide."""
+    collector = browser.new_context(locale="ko-KR", has_touch=True, reduced_motion="reduce", service_workers="block")
+    collector.route("https://**/*", lambda route: route.abort())
     page = collector.new_page()
-    open_fixture_storage(page, url + "dev/")
-    page.evaluate("""() => localStorage.setItem('moonlight-inn-v1', JSON.stringify({
-        v:1, innkeeper:'솔잎', inn:2,examGiftClaimed:true,examGiftMaterialsClaimed:true,welcomeLevels:[2], heroes:{}, parties:[], openingCue:'', discovered:['dodoring','bami'],
-        guestWorld:{guestbookGuide:'read',introduced:['dodoring','bami']}, seen:{도도링:70,바미:1}, affinity:{dodoring:4},
-        affinityNotices:[], nextGuest:1e9, dodoringLetter:'read', lastSeen:Date.now()
-    }))""")
-    page.goto(url + "dev/")
-    expect(page.locator('#tabs [data-tab=bag]')).to_be_disabled()
-    relics = page.get_by_role("button", name="유물", exact=True)
-    relics.tap()
-    expect(relics).to_have_attribute("aria-current", "page")
-    expect(page.get_by_role("heading", name="유물", exact=True)).to_be_visible()
-    owned = page.get_by_title("도도링의 유물 · 2성")
-    expect(owned.locator(".relic-art img")).to_be_visible()
-    expect(owned.get_by_role("img", name="유물 2성")).to_have_text("★★☆")
-    undiscovered = ["바미", "해바", "푸루", "도르", "나무나", "지눅", "보송", "여울", "버서", "단홍", "차무새", "숭이"]
-    expect(page.locator(".relic-unfound")).to_have_text(["?"] * len(undiscovered))
-    assert all(name not in page.locator(".relic-collection").inner_html() for name in undiscovered)
-    page.reload()
-    expect(relics).to_be_enabled()
-    expect(page.locator('#tabs [data-tab=bag]')).to_be_disabled()
-    expect(page.locator('#tabs [data-tab=shop]')).to_be_disabled()
+    key = 'test:codex:dev:moonlight-inn-v1'
+    page.goto(url + 'dev/version.json')
+    page.evaluate("""key => {
+        localStorage.setItem('test:codex:moonlight-inn-v1:dev:confirmed-release','999.0/999.0');
+        localStorage.setItem(key,JSON.stringify({
+            v:1,season:1,innkeeper:'솔잎',inn:2,gold:1000,examGiftClaimed:true,examGiftMaterialsClaimed:true,welcomeLevels:[2],
+            heroes:{},parties:[],guests:[],openingCue:'',discovered:['dodoring','bami'],
+            guestWorld:{guestbookGuide:'read',introduced:['dodoring','bami'],relicsUnlocked:true,
+                relics:{dodoring:2},unread:{relics:['dodoring'],bonds:['dodoring']}},
+            seen:{도도링:71,바미:1},affinity:{dodoring:4},affinityNotices:[],nextGuest:1e9,
+            dodoringLetter:'read',lastSeen:Date.now()
+        }));
+    }""", key)
+    page.goto(url + 'dev/?test=codex')
+    relics = page.locator('#tabs [data-tab=relic]')
+    guide = page.locator('#tabs [data-tab=guide]')
+    for attempt in range(2):
+        if attempt:
+            page.reload()
+        expect(page).to_have_title(re.compile(r"^\[테스트 · Codex\] 모량여관 개발판"))
+        expect(page.locator('#test-profile')).to_have_text('테스트 · Codex')
+        expect(page.locator('#test-profile')).to_have_css('background-color', 'rgb(140, 41, 35)')
+        expect(page.locator('#loading')).to_be_hidden(timeout=30000)
+        expect(relics).to_be_disabled()
+        expect(relics).to_have_text('???')
+        expect(relics).not_to_have_attribute('data-unread', '')
+        expect(guide).not_to_have_attribute('data-unread', '')
+        relics.tap(force=True)
+        expect(page.locator('#tabs [data-tab=inn]')).to_have_attribute('aria-current', 'page')
+        expect(page.locator('.relic-collection')).to_have_count(0)
+        expect(page.locator('#tabs [data-tab=bag]')).to_be_disabled()
+        expect(page.locator('#tabs [data-tab=shop]')).to_be_disabled()
+        guide.tap()
+        page.locator('[data-act=guide-open][data-id=guests]').tap()
+        page.get_by_role('button', name='도도링 상세 도감 열기').tap()
+        page.locator('.book-sections [data-id=bonds]').tap()
+        expect(page.locator('.book-facts dd').nth(1)).to_have_text('?')
+        expect(page.locator('.book-owned-relic')).to_have_count(0)
+    saved = page.evaluate('k=>JSON.parse(localStorage.getItem(k))', key)
+    assert saved['guestWorld']['relics'] == {'dodoring': 2}
+    assert saved['affinity']['dodoring'] == 4
     collector.close()
 
 
@@ -3150,6 +3172,7 @@ if __name__ == "__main__":
         check_guest_skill(browser, url)
         check_deokcheol_visit(browser, url)
         check_item_backgrounds(browser, url)
+        check_relic_lock(browser, url)
         check_inn_seven(browser, url)
         check_item_book(browser, url)
         check_innkeeper_sign(browser, url)
