@@ -384,6 +384,14 @@ def prepare_item_icons(art, check_only):
             if not check_only:
                 save(native, Path('dev/img/items') / f'{name}.webp', exact=True)
 
+    # 밭에 표시하는 성장 시트와 수확물 아이콘은 별도 원본이다.
+    for source in sorted((Path(art) / 'items/crops').glob('*.png')):
+        with Image.open(source) as icon:
+            if icon.size != (256, 256) or icon.mode != 'RGBA' or icon.getchannel('A').getextrema() != (0, 255):
+                sys.exit(f'{source}은 256×256px 투명 PNG여야 해요')
+            if not check_only:
+                save(icon, Path('dev/img/items/crops') / (source.stem + '.webp'), exact=True)
+
     for tier in ('uncommon', 'rare', 'high', 'hero', 'legendary', 'unique', 'legend'):
         filename = f'border-{tier}'
         source = Path(art) / 'items' / 'borders' / f'{filename}.png'

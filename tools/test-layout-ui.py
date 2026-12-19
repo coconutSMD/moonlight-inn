@@ -854,10 +854,12 @@ def check_item_backgrounds(browser, url):
     page.locator('[data-job=crop]').tap()
     page.locator('[data-act=ticket-use]').tap()
     expect(page.locator("#farm-status")).to_have_text("수확 가능")
+    expect(page.locator(".farm-vista .crop-sprite")).to_have_attribute("data-growth", "3")
     for selector in (".farm-site", "#view", "#layer"):
         assert "옥수수" not in page.locator(selector).inner_html()
     page.locator("#farm-harvest").tap()
     expect(page.locator("#layer")).to_contain_text("옥수수")
+    expect(page.locator("#layer .book-reward-icon img")).to_have_attribute("src", asset_url("img/items/crops/corn.webp"))
     ctx.close()
 
 

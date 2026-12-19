@@ -75,7 +75,7 @@ const game = createGame(math);
   assert.deepEqual(s.buildNotices,['inn:7','farm']);
   assert.deepEqual([0,419,420,989,990,1259,1260,1439].map(game.farmPeriod),[2,2,0,0,1,1,2,2]);
   assert.equal(game.plantFarm(s,'seed:일반',420,now),false);
-  const crops=new Set();
+  const crops=new Set(), icons=new Set();
   for(const [period,minute] of [420,990,1260].entries()){
     assert.ok(game.grantDevFarmSeeds(s));
     for(const [index,seed] of game.FARM_SEEDS.entries()){
@@ -86,6 +86,9 @@ const game = createGame(math);
       assert.equal(cropId,seed.pools[period][0].id);
       const crop=game.ITEM_CATALOG.get(cropId),half=(now+readyAt)/2;
       assert.deepEqual([crop.sheet,crop.column],[index,period]);
+      assert.match(crop.art,/^img\/items\/crops\/[a-z-]+\.webp$/);
+      assert.ok(fs.existsSync(path.join(__dirname,'../dev',crop.art)),crop.name);
+      icons.add(crop.art);
       assert.deepEqual(game.farmGrowth(s.farmPlot,now),{stage:1,progress:0});
       assert.equal(game.farmGrowth(s.farmPlot,half-1).stage,1);
       assert.deepEqual(game.farmGrowth(s.farmPlot,half),{stage:2,progress:.5});
@@ -102,6 +105,7 @@ const game = createGame(math);
     }
   }
   assert.equal(crops.size,24);
+  assert.equal(icons.size,crops.size);
   for(const [a,b,amount] of [[.5,.5,1],[.49,.5,2],[.49,.49,3]]){
     game.grantDevFarmSeeds(s);
     assert.ok(game.plantFarm(s,'seed:희귀',420,now));
