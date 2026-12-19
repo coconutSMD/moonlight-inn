@@ -67,7 +67,6 @@ with sync_playwright() as p:
         sys.exit('사천성이 나오지 않았어요')
     page.wait_for_selector('.adv-field.shisen.ready', timeout=15000)
     page.wait_for_timeout(600)
-    start = time.time()
     play = page.locator('#layer .adv-play')
     tiles = page.locator('.ss-tile')
     moves = lambda: page.evaluate(MOVES, [PATH_JS, 0])
@@ -104,8 +103,7 @@ with sync_playwright() as p:
     while page.locator('.ss-tile:not(:disabled)').count() > 6:
         ms = moves()
         tiles.nth(ms[0]['i']).tap(); page.wait_for_timeout(60); tiles.nth(ms[0]['j']).tap(); page.wait_for_timeout(500)
-    rest = 60 * 0.55 - (time.time() - start)
-    if rest > 0: page.wait_for_timeout(int(rest * 1000))
+    page.wait_for_function("+document.querySelector('.adv-timer i').style.getPropertyValue('--t') < 0.45", timeout=60000, polling=100)
     play.screenshot(path=OUT + '/3-clear.png')
     print('3 marks box timer', pct(page.locator('.adv-timer').bounding_box(), frame), 'left', pct(page.locator('[data-ss-left]').bounding_box(), frame))
     b.close()

@@ -6,7 +6,7 @@ const path = require('node:path');
 const html = fs.readFileSync(path.join(__dirname, '../dev/index.html'), 'utf8');
 const logic = html.match(/\/\/ ===== LOGIC START =====([\s\S]*?)\/\/ ===== LOGIC END =====/)[1];
 const game = new Function(logic + `
-  return { MINIGAMES, PLAYER_ADVENTURE_GRADES, shisenPath, shisenMove, shisenFaces, shisenDeal, shisenBoard, shisenShuffle, SHISEN_SHUFFLE_SEC };`)();
+  return { MINIGAMES, PLAYER_ADVENTURE_GRADES, shisenPath, shisenMove, shisenFaces, shisenDeal, shisenBoard, shisenShuffle };`)();
 const { shisenPath, shisenMove, shisenFaces, shisenDeal, shisenBoard, shisenShuffle } = game;
 
 // 작은 판을 글자로 만든다. '.'은 빈칸, 나머지 글자는 그림.
@@ -70,11 +70,13 @@ shapes.push(['레어 눕힘', { ...shisen.levels['레어'], cols: 10, rows: 4 }]
 for (const [grade, level] of shapes) {
   assert.ok(level, grade + ' 난이도');
   assert.ok(level.kinds <= 14, '아이템 그림은 14종류뿐이에요');
-  let shuffles = 0;
+  assert.ok(level.seconds > 0 && level.miss >= 0 && level.shuffle > 0, grade + ' 시간·벌칙');
+  let shuffles = 0, adjacent = 0;
   for (let round = 0; round < 40; round++) {
     const board = shisenBoard(level);
     assert.ok(board, grade + ' 판 만들기');
     assert.equal(board.filter(f => f != null).length, level.cols * level.rows);
+    board.forEach((f, i) => { if (f != null && (i + 1) % level.cols && board[i + 1] === f) adjacent++; if (f != null && board[i + level.cols] === f) adjacent++; });
     // 플레이어처럼 이어지는 짝 중 아무거나 고른다.
     let b = board, guard = 0;
     while (b.some(f => f != null)) {
@@ -98,6 +100,15 @@ for (const [grade, level] of shapes) {
       b = b.slice(); b[i] = b[j] = null;
     }
   }
-  console.log(grade, level.cols + '×' + level.rows, '아무렇게나 40판 중 섞기', shuffles + '번');
+  console.log(grade, level.cols + '×' + level.rows, '아무렇게나 40판 중 섞기', shuffles + '번', '처음 판의 옆 칸 짝 평균', (adjacent / 40).toFixed(1));
+}
+// 등급이 오를수록 한 쌍에 주는 시간은 줄고 벌칙은 늘거나 같다.
+{
+  const lv = game.PLAYER_ADVENTURE_GRADES.map(g => shisen.levels[g]);
+  for (let i = 1; i < lv.length; i++) {
+    const per = l => l.seconds / (l.cols * l.rows / 2);
+    assert.ok(per(lv[i]) <= per(lv[i - 1]), '한 쌍당 시간');
+    assert.ok(lv[i].miss >= lv[i - 1].miss && lv[i].shuffle >= lv[i - 1].shuffle, '벌칙');
+  }
 }
 console.log('shisen OK');

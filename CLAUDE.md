@@ -44,7 +44,7 @@
 - 모험 창 UI 원본은 `art/ui/adventure/`에 있고 `python -I tools/prep-art.py --dev-adventure-ui art`로 `dev/img/adventure/`를 만든다. 액자는 위 가운데 장식(`frame-crest`)과 늘어나는 9조각 액자(`frame`)로 나눈다.
 - 카드 짝 맞추기 그림 원본은 `art/ui/cards/`에 있고 `python -I tools/prep-art.py --dev-cards-ui art`로 `dev/img/minigames/cards/`를 만든다.
 - 미니게임 첫 플레이 설명서 캡처는 `art/minigames/<sweep|cards|dance|shisen>/guide/`에 있고 `python -I tools/prep-art.py --dev-minigame-guide art`로 게임용 사진을 만든다. 카드 짝 맞추기 캡처는 `python -I tools/capture-cards-guide.py`, 사천성 캡처는 `python -I tools/capture-shisen-guide.py`(Claude 테스트 주소, 설명서 표시 위치도 출력)가 실제 게임에서 다시 찍는다.
-- 사천성(개발판 전용, `MINIGAMES`의 `shisen`·`playShisen`·`shisen*` 로직은 `DEV_ONLY`): 같은 그림 두 장을 두 번 이하로 꺾이는 선으로 이어 없앤다. 판 바깥 한 줄로도 돌아갈 수 있다. 등급별 6×4·8×4·8×5·10×5, 그림 6·8·10·13종, 60·70·80·90초. 판은 `shisenDeal`이 빈 판에서 ‘지금 이어지는 두 칸’에 한 쌍씩(안쪽부터) 놓아 늘 끝까지 풀린다. 이을 짝이 없으면 남은 패를 같은 칸에 다시 섞고 5초(`SHISEN_SHUFFLE_SEC`)를 뺀다. 패는 HTML 단추, 선은 SVG(엔진 없음). 낮은 화면에서 패가 46px보다 작아지면 다섯 줄 판을 네 줄(10×4·13×4)로 눕힌다. 그림은 임시로 재료 아이콘 14종. 설명서 사진은 `make-public.py`가 공개판에서 뺀다.
+- 사천성(개발판 전용, `MINIGAMES`의 `shisen`·`playShisen`·`shisen*` 로직은 `DEV_ONLY`): 같은 그림 두 장을 두 번 이하로 꺾이는 선으로 이어 없앤다. 판 바깥 한 줄로도 돌아갈 수 있다. 등급별 6×4·8×4·8×5·10×5, 그림 6·8·10·14종, 50·55·60·60초(개발판 v2.4). 판은 `shisenDeal`이 빈 판에서 ‘지금 이어지는 두 칸’에 한 쌍씩(안쪽부터, 짝은 되도록 바로 옆 칸이 아닌 곳에) 놓아 늘 끝까지 풀린다. 같은 그림인데 이을 수 없는 짝을 고르면 `miss`초(1·1·2·3), 이을 짝이 없어 남은 패를 같은 칸에 다시 섞으면 `shuffle`초(5·5·8·10)를 빼고 시간 막대가 붉게 깜빡인다. 위쪽 띠에는 남은 짝만 쓰고 설명 글은 넣지 않는다(설명서에만). 패는 HTML 단추, 선은 SVG(엔진 없음). 낮은 화면에서 패가 46px보다 작아지면 다섯 줄 판을 네 줄(10×4·13×4)로 눕힌다. 그림은 임시로 재료 아이콘 14종. 설명서 사진은 `make-public.py`가 공개판에서 뺀다.
 - 미니게임 진행 화면 UI 원본은 `art/ui/minigame/`에 있고 `python -I tools/prep-art.py --dev-minigame-ui art`로 `dev/img/adventure/play-*.webp`를 만든다.
 - 로딩 화면 일러스트 원본은 `art/ui/loading/`에 있고 `python -I tools/prep-art.py --dev-loading art`로 `dev/img/loading/`을 만든다. 화면에서는 자르지 않고 맞춰 줄인다.
 - 여관 주인(플레이어) 내정보 패널 원본은 `art/ui/innkeeper-hud/`, 플레이어 8방향 서 있는 그림은 `art/player/standing/`에 있고 `python -I tools/prep-art.py --dev-keeper-hud art`로 `dev/img/keeper/`를 만든다. [여관 주인 규칙](docs/여관-주인.md)
@@ -148,7 +148,8 @@ node tools/test-shisen.js       # 개발판 사천성: 길 찾기, 늘 풀리는
   - 도도링이 풀밭과 천막 주변을 무작위로 오가며 살핀다(개발판의 도도링 그림을 재사용).
   - 자원이 쌓이지 않고, 예전 진행 기록은 접속 시 초기화된다.
 
-### 개발판 (현재 v2.3, 기준 공개판 v1.7.2, dev/)
+### 개발판 (현재 v2.4, 기준 공개판 v1.7.2, dev/)
+- v2.4 (2026-12-19) 사천성 난이도를 올렸다. 제한 시간 50·55·60·60초, 고급 그림 14종, 이을 수 없는 짝을 고르면 1~3초·막혀 섞으면 5~10초를 뺀다. 바로 옆 칸 짝을 줄이고 위쪽 띠의 설명 글을 없앴으며 설명서 사진을 다시 찍었다.
 - v2.3 (태그 `dev-p1.7.2-v2.3`, 2026-12-19) 여관 7레벨에서 온천 3레벨 증축을 열었다. 2,500골드와 일반 돌 2개로 2시간 동안 증축한다. 완공하면 낮·밤 외형이 바뀌고 세 명이 함께 이용한다. 새 입욕부터 10분당 7골드를 받는다.
 - v2.2 (태그 `dev-p1.7.2-v2.2`, 2026-12-19) 굴이·미연 의뢰 18장, 의뢰 제목과 아이템 등급색, 여관 7레벨 외형과 증축 재료, 식당 2레벨 외형과 정원, 요리 강화 전 단계 50%와 실패 시 수량 보존, 요리·전투·농사 운 알림을 적용했다. 공개판은 v1.7.2를 유지했다.
 - v2.1 (태그 `dev-p1.7.2-v2.1`, 2026-12-19) 여관 주인 모험에 새 미니게임 ‘사천성’(개발판 전용)과 첫 플레이 설명서 3장을 추가했다. 공개판 파일(루트)은 v1.7.2 그대로 두었다.
