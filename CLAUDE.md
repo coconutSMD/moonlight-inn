@@ -43,7 +43,8 @@
 - 출석 이벤트 그림 원본은 `art/ui/attendance/`에 있고 `python -I tools/prep-art.py --dev-attendance art`로 게임용 그림을 만든다. [출석 이벤트 규칙](docs/출석-이벤트.md)
 - 모험 창 UI 원본은 `art/ui/adventure/`에 있고 `python -I tools/prep-art.py --dev-adventure-ui art`로 `dev/img/adventure/`를 만든다. 액자는 위 가운데 장식(`frame-crest`)과 늘어나는 9조각 액자(`frame`)로 나눈다.
 - 카드 짝 맞추기 그림 원본은 `art/ui/cards/`에 있고 `python -I tools/prep-art.py --dev-cards-ui art`로 `dev/img/minigames/cards/`를 만든다.
-- 미니게임 첫 플레이 설명서 캡처는 `art/minigames/<sweep|cards|dance>/guide/`에 있고 `python -I tools/prep-art.py --dev-minigame-guide art`로 게임용 사진을 만든다. 카드 짝 맞추기 캡처는 `python -I tools/capture-cards-guide.py`가 실제 게임에서 다시 찍는다.
+- 미니게임 첫 플레이 설명서 캡처는 `art/minigames/<sweep|cards|dance|shisen>/guide/`에 있고 `python -I tools/prep-art.py --dev-minigame-guide art`로 게임용 사진을 만든다. 카드 짝 맞추기 캡처는 `python -I tools/capture-cards-guide.py`, 사천성 캡처는 `python -I tools/capture-shisen-guide.py`(Claude 테스트 주소, 설명서 표시 위치도 출력)가 실제 게임에서 다시 찍는다.
+- 사천성(개발판 전용, `MINIGAMES`의 `shisen`·`playShisen`·`shisen*` 로직은 `DEV_ONLY`): 같은 그림 두 장을 두 번 이하로 꺾이는 선으로 이어 없앤다. 판 바깥 한 줄로도 돌아갈 수 있다. 등급별 6×4·8×4·8×5·10×5, 그림 6·8·10·13종, 60·70·80·90초. 판은 `shisenDeal`이 빈 판에서 ‘지금 이어지는 두 칸’에 한 쌍씩(안쪽부터) 놓아 늘 끝까지 풀린다. 이을 짝이 없으면 남은 패를 같은 칸에 다시 섞고 5초(`SHISEN_SHUFFLE_SEC`)를 뺀다. 패는 HTML 단추, 선은 SVG(엔진 없음). 낮은 화면에서 패가 46px보다 작아지면 다섯 줄 판을 네 줄(10×4·13×4)로 눕힌다. 그림은 임시로 재료 아이콘 14종. 설명서 사진은 `make-public.py`가 공개판에서 뺀다.
 - 미니게임 진행 화면 UI 원본은 `art/ui/minigame/`에 있고 `python -I tools/prep-art.py --dev-minigame-ui art`로 `dev/img/adventure/play-*.webp`를 만든다.
 - 로딩 화면 일러스트 원본은 `art/ui/loading/`에 있고 `python -I tools/prep-art.py --dev-loading art`로 `dev/img/loading/`을 만든다. 화면에서는 자르지 않고 맞춰 줄인다.
 - 여관 주인(플레이어) 내정보 패널 원본은 `art/ui/innkeeper-hud/`, 플레이어 8방향 서 있는 그림은 `art/player/standing/`에 있고 `python -I tools/prep-art.py --dev-keeper-hud art`로 `dev/img/keeper/`를 만든다. [여관 주인 규칙](docs/여관-주인.md)
@@ -85,6 +86,7 @@ node tools/sim.js --check       # 공개판·개발판 스크립트 전체(LOGIC
 node tools/sim.js 8             # 공개판 풍경의 8시간 변화 확인
 node tools/test-world.js        # 풍경 계산, 공개판 뉴스 형식, 개발판 전용 기능 제외
 node tools/test-dev-guests.js   # 개발판 빈방, 방문 확률, 투숙 기록 확인
+node tools/test-shisen.js       # 개발판 사천성: 길 찾기, 늘 풀리는 판, 막혔을 때 섞기
 ```
 `sim.js 8`은 이제 풍경 계산만 확인한다(옛 영웅 시제품의 밸런스 시뮬레이션은 쓰지 않는다). 손님·여관 로직은 `test-dev-guests.js`가 확인하며 무작위 요소가 있어 여러 번 돌려 본다.
 
@@ -146,7 +148,8 @@ node tools/test-dev-guests.js   # 개발판 빈방, 방문 확률, 투숙 기록
   - 도도링이 풀밭과 천막 주변을 무작위로 오가며 살핀다(개발판의 도도링 그림을 재사용).
   - 자원이 쌓이지 않고, 예전 진행 기록은 접속 시 초기화된다.
 
-### 개발판 (현재 v2.0, 기준 공개판 v1.7.2, dev/)
+### 개발판 (현재 v2.1, 기준 공개판 v1.7.2, dev/)
+- v2.1 (2026-12-19, 브랜치 `claude/shisen-minigame`, 아직 main에 올리지 않음) 여관 주인 모험에 새 미니게임 ‘사천성’(개발판 전용)과 첫 플레이 설명서 3장을 추가했다. 공개판 파일(루트)은 v1.7.2 그대로 두었다.
 - v2.0 (태그 `dev-p1.7.2-v2.0`, 2026-12-18) 여관 7레벨(건물은 6레벨 그림 임시 사용)과 관리 마당 농장 1레벨, 8등급 테스트 씨앗과 작물 24종, 오프라인 성장, 여관 티켓으로 즉시 완료·체력 회복, 가방 테두리와 손님 동작 전환 개선.
 - v1.0 (태그 `dev-p1.7.2-v1.0`, 2026-12-17) 공개판 1.7.2 기준. 개발판과 두 판의 테스트 전용 주소는 계속 가상 랭킹만 표시하고 서버 전송을 하지 않는다.
 - v1.1 (태그 `dev-p1.7.1-v1.1`, 2026-12-17) 출석 아래 주인장 랭킹과 코스튬 단상 추가. 개발판·테스트 주소는 가상 명단만 사용한다. 공개판 1.7.2 배포 때 Supabase에 `202612170003_player_leaderboard.sql`을 적용했다.

@@ -28,11 +28,12 @@ DEV_ONLY_GUESTS = ('sleepy-duck', 'sleepy-duck-2', 'sleepy-duck-3')
 # 공개판 1.6부터 댄스 연습 설명서도 포함한다.
 # 공개판 1.7부터 전투와 튜토리얼에 필요한 그림을 함께 배포한다.
 # 덕철이의 여관 7레벨 해금과 그림은 개발판에만 둔다.
+# 사천성 미니게임(설명서 사진)은 개발판에만 둔다.
 DEV_ONLY_ART = {
     path for guest in DEV_ONLY_GUESTS
     for path in (Path('guests') / guest, Path(f'hot-spring/soak-{guest}.webp'),
                  Path(f'restaurant/dining/{guest}.webp'))
-}
+} | {Path('minigames/shisen')}
 DEV_ONLY_WORLD = ()
 DEV_MARKERS = {
     '/* DEV_ONLY_START */': '/* DEV_ONLY_END */',
