@@ -348,8 +348,10 @@ def check_village_requests(browser, url, captures=None):
         assert grade_colors.setdefault(card["grade"], color) == color
         assert len(set(grade_colors.values())) == len(grade_colors)
         give.tap()
+        expect(message.locator("h3")).to_have_css("color", color)
         confirm.tap()
         expect(message).to_contain_text(f'{card["gold"]:,}골드를 받았어요.')
+        expect(message.locator("h3")).to_have_css("color", color)
         if n==0:
             capture("success")
         dismiss.tap()
