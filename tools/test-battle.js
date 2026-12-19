@@ -370,7 +370,12 @@ for(const forfeit of [false,true]){
   for(const roll of [.499,.5]){
     math.random=()=>roll;
     x.battle.cleared={};x.battle.phase='player';x.battle.foe.hp=1;
-    use(x,'sword');assert.equal(x.battle.reward.items.length,roll<.5?2:1);
+    const hit=use(x,'sword');
+    assert.equal(!!hit.extraMaterial,roll<.5);
+    assert.equal(x.battle.reward.items.length,roll<.5?2:1);
+    x.battle.phase='player';x.battle.foe.hp=1;
+    assert.ok(!use(x,'sword').extraMaterial);
+    assert.equal(x.battle.reward.items.length,0);
   }
   math.random=rng;
 }

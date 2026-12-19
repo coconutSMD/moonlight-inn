@@ -13,9 +13,9 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
 <!-- The first screen uses these three fonts; start them with the page instead of after the styles. -->
-<link rel="preload" href="fonts/Paperlogy-4Regular.woff2?h=645f02ea" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="fonts/Paperlogy-5Medium.woff2?h=e721a83a" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="fonts/heading.woff2?h=92cce15a" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/Paperlogy-4Regular.woff2?h=7927e6d2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/Paperlogy-5Medium.woff2?h=96bdb83a" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/heading.woff2?h=40bdf24e" as="font" type="font/woff2" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Jua&display=swap" rel="stylesheet">
@@ -118,12 +118,12 @@ textarea{
 #world .grass.gust{animation:gust 2.4s steps(24,jump-none) 1}
 @keyframes gust{from{background-position-y:0}to{background-position-y:var(--gend)}}
 /* Gmarket Sans Medium · short labels and figures */
-@font-face{font-family:InnDisplay;src:url(fonts/GmarketSansTTFMedium.woff2?h=0c3b1594) format('woff2');font-weight:500;font-display:swap}
-@font-face{font-family:SignHeading;src:url(fonts/heading.woff2?h=92cce15a) format('woff2');font-display:swap}
-@font-face{font-family:SignCountdown;src:url(fonts/countdown.woff2?h=28bdaeb7) format('woff2');font-display:swap}
-@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-3Light.woff2?h=2bebb21f) format('woff2');font-weight:300;font-display:swap}
-@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-4Regular.woff2?h=645f02ea) format('woff2');font-weight:400;font-display:swap}
-@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-5Medium.woff2?h=e721a83a) format('woff2');font-weight:500;font-display:swap}
+@font-face{font-family:InnDisplay;src:url(fonts/GmarketSansTTFMedium.woff2?h=c1eb8b59) format('woff2');font-weight:500;font-display:swap}
+@font-face{font-family:SignHeading;src:url(fonts/heading.woff2?h=40bdf24e) format('woff2');font-display:swap}
+@font-face{font-family:SignCountdown;src:url(fonts/countdown.woff2?h=92b1c990) format('woff2');font-display:swap}
+@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-3Light.woff2?h=59871593) format('woff2');font-weight:300;font-display:swap}
+@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-4Regular.woff2?h=7927e6d2) format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-5Medium.woff2?h=96bdb83a) format('woff2');font-weight:500;font-display:swap}
 .build-sign{
   position:absolute;left:618px;top:607px;transform:translate(-50%,-100%);width:9.5em;aspect-ratio:264/167;
   background:url(img/build-sign.webp?h=6266943f) center/contain no-repeat;image-rendering:pixelated;pointer-events:none;
@@ -1204,6 +1204,20 @@ table.materials-table :is(th,td):last-child{text-align:right;white-space:nowrap;
 #time-confirm p{margin:10px 0}
 #time-confirm b{color:#ffe09c}
 #time-confirm div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:16px}
+#luck-notice{
+  position:fixed;inset:var(--frame-top,12px) 0 var(--frame-bottom,12px);margin:auto;
+  width:min(440px,92vw);max-height:calc(100dvh - var(--frame-top,12px) - var(--frame-bottom,12px));
+  padding:clamp(16px,3.2vmin,26px) 22px 20px;text-align:center;word-break:keep-all;
+  border:3px double #eac282;border-radius:7px;color:#fff0d4;
+  background:radial-gradient(ellipse at 50% 0%,#96552280,transparent 73%),linear-gradient(#4b3020,#2b1a13);
+  box-shadow:0 0 0 3px #24120b,0 9px 32px #100703ad,inset 0 0 0 4px #301b14,inset 0 0 0 5px #956037}
+#luck-notice::backdrop{background:#100a09a6}
+#luck-title{display:flex;align-items:center;justify-content:center;gap:14px;margin:0;
+  color:#ffdb80;font:800 clamp(26px,4.7vmin,38px)/1.3 SignHeading,sans-serif;text-shadow:0 3px #3b190c,0 0 18px #ffa13755}
+#luck-title::before,#luck-title::after{content:"";width:.56em;height:.72em;background:#ffe198;
+  clip-path:polygon(50% 0,62% 35%,100% 50%,62% 65%,50% 100%,38% 65%,0 50%,38% 35%)}
+#luck-copy{margin:12px 0 18px;font:500 clamp(16px,2.3vmin,19px)/1.5 Paperlogy,sans-serif}
+#luck-notice button{width:min(184px,100%);font-size:18px}
 .farm-seeds{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 .farm-seeds button{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:0 7px;text-align:center;padding:8px;background:#463025;border:1px solid #866043;border-radius:4px;color:#fff1d4;box-shadow:inset 0 2px #ffefba12,inset 0 -3px #1a101853;font:500 clamp(13px,1.9vw,16px)/1.35 Paperlogy,sans-serif}
 .farm-seeds button:disabled{opacity:.52}
@@ -1396,8 +1410,8 @@ table.materials-table :is(th,td):last-child{text-align:right;white-space:nowrap;
 .field-open{position:absolute;inset:0;width:100%;height:100%;border-radius:4px}
 
 /* Guestbook. The game keeps its own header and navigation around the open book. */
-@font-face{font-family:GuestbookSerif;src:url(fonts/guestbook-serif.woff2?h=9ffbec18) format('woff2');font-display:swap}
-@font-face{font-family:GuestbookSans;src:url(fonts/guestbook-sans.woff2?h=2f28f039) format('woff2');font-display:swap}
+@font-face{font-family:GuestbookSerif;src:url(fonts/guestbook-serif.woff2?h=8e07efdb) format('woff2');font-display:swap}
+@font-face{font-family:GuestbookSans;src:url(fonts/guestbook-sans.woff2?h=25ee51cf) format('woff2');font-display:swap}
 @font-face{font-family:MemomentKkukkukk;src:url(fonts/dodoring-letter.woff2?h=f064e0de) format('woff2');font-display:swap}
 body.page #view.reading{
   --book-grain:url(img/guestbook/paper.webp?h=b3a7c065);
@@ -3945,6 +3959,11 @@ body.page #view:has(>.battle-stage){padding:0;overflow:hidden}
   <button type="button" id="opening-skip"></button>
 </section>
 <div id="layer" hidden></div>
+<dialog id="luck-notice" role="alertdialog" aria-labelledby="luck-title" aria-describedby="luck-copy">
+  <h2 id="luck-title">운이 좋았다...!!</h2>
+  <p id="luck-copy"></p>
+  <form method="dialog"><button type="submit" class="register-button primary">확인</button></form>
+</dialog>
 <dialog id="save-error" class="record-dialog" aria-labelledby="save-heading">
   <h2 id="save-heading">저장을 마치지 못했어요</h2><p></p>
   <footer><button id="save-download" class="register-button">백업 파일 받기</button>
@@ -4898,7 +4917,7 @@ function drawCostumes(s,cost,rand=Math.random){
   });
 }
 const PORTIONS_PER_PLATE=999;
-// 요리 강화는 6단계 모두 성공 확률이 50%다. 성공하면 수량이 2배가 되고 실패하면 1개로 돌아가며 강화가 끝난다.
+// 6단계 모두 50%로 수량이 2배가 된다. 실패하면 보존 여부를 한 번 판정하고 강화를 끝낸다.
 const COOKING_ENHANCE_CHANCES=Array(6).fill(0.5);
 // 강화는 시도할 때마다 성공·실패와 상관없이 골드를 낸다.
 const COOKING_ENHANCE_COST=100;
@@ -5903,7 +5922,7 @@ function newState(){
     battle:newBattle(),battleGuideDone:false,
     innTickets:0,costume:costumeFrom(),
     welcomeLevels:[],welcomeGiftPending:false,shopWelcomePending:false,recipeWelcomePending:false,examGiftClaimed:false,examGiftMaterialsClaimed:false,
-    restaurantBuilt:false,restaurantBuildEnd:0,restaurantLevel:0,preparedDishes:{},dishSales:[],cookingRecipe:'',cookingEnd:0,cookingQuantity:1,cookingStep:0,cookingEnhanceDone:false,hotSpringLevel:0,hotSpringBuildEnd:0,buildNotices:[],awayReceipt:null,awayBacklog:awayBacklogFrom(),gangdamCue:'',merchant:merchantFrom(),
+    restaurantBuilt:false,restaurantBuildEnd:0,restaurantLevel:0,preparedDishes:{},dishSales:[],cookingRecipe:'',cookingEnd:0,cookingQuantity:1,cookingStep:0,cookingEnhanceDone:false,cookingPreserved:false,hotSpringLevel:0,hotSpringBuildEnd:0,buildNotices:[],awayReceipt:null,awayBacklog:awayBacklogFrom(),gangdamCue:'',merchant:merchantFrom(),
     heroes:{},discovered:[],openingCue:'scenery',bamiCue:'',haebaCue:'',puruCue:'',dorCue:'',solpanguCue:'',dorMaterialsGiven:false,newGuestNotice:'',guestNoticeQueue:[],dodoringLetter:'',upgradeGuide:'',
     guestLevels:normalizeGuestLevels(),affinity:normalizeGuestLevels(),evolution:normalizeGuestLevels(),dodoringEvolutionCue:'',
     guestJournals:guestJournalsFrom(),guestWorld:guestWorldFrom({readNews:LATEST_NEWS}),affinityNotices:[],
@@ -6726,8 +6745,8 @@ function battleEarn(s){
     b.board=b.board.map(m=>m?.borrowed?null:m);
     b.queue=b.queue.filter(m=>!m.borrowed);
   }
+  const extra=count>0&&Math.random()<Math.min(.5,keeperStats(s.keeper).luck*.03);
   if(gold){
-    const extra=count>0&&Math.random()<Math.min(.5,keeperStats(s.keeper).luck*.03);
     for(let i=0;i<count+Number(extra);i++){
       const m=pick(site.items);
       givePlayerItem(m.id,m.name,1,m.grade,s);
@@ -6767,6 +6786,7 @@ function battleEarn(s){
       battlePlaceChests(b);
     }
   }
+  return extra;
 }
 function battleNewTurn(b,now,bonus=0){
   battleRecover(b,now);
@@ -6854,8 +6874,9 @@ function battleUse(s){
     if(type==='방어')b.shield+=total;
     if(type==='회복')b.hp=Math.min(stats.hp,b.hp+total);
   }
-  if(type==='공격'&&b.foe.hp===0)battleEarn(s);
-  else if(!b.queue.length)b.phase='enemy';
+  if(type==='공격'&&b.foe.hp===0){
+    if(battleEarn(s))action.extraMaterial=true;
+  }else if(!b.queue.length)b.phase='enemy';
   return action;
 }
 
@@ -7456,8 +7477,9 @@ function startCooking(id){
   resetCookingEnhance(state);
   return true;
 }
-function resetCookingEnhance(s){s.cookingQuantity=1;s.cookingStep=0;s.cookingEnhanceDone=false;}
+function resetCookingEnhance(s){s.cookingQuantity=1;s.cookingStep=0;s.cookingEnhanceDone=false;s.cookingPreserved=false;}
 function cookedQuantity(s=state){return Math.max(1,countOf(s.cookingQuantity));}
+function cookingPreservePercent(s=state){return Math.min(50,5+keeperStats(s.keeper).luck);}
 // 다음 강화의 성공 확률. 더 할 수 없으면 0이다.
 function nextEnhanceChance(s=state){
   if(s.cookingEnhanceDone)return 0;
@@ -7477,15 +7499,17 @@ function enhanceCookedDish(id){
   const step=countOf(state.cookingStep),chance=COOKING_ENHANCE_CHANCES[step];
   state.gold-=COOKING_ENHANCE_COST;
   const success=Math.random()<chance;
+  // 첫 시도에는 보존과 일반 실패가 모두 1개라서 수량과 별개로 결과를 기록한다.
+  state.cookingPreserved=!success&&Math.random()<cookingPreservePercent()/100;
   if(success){
     state.cookingQuantity=cookedQuantity()*2;
     state.cookingStep=step+1;
     if(state.cookingStep>=COOKING_ENHANCE_CHANCES.length)state.cookingEnhanceDone=true;
   }else{
-    state.cookingQuantity=1;
+    if(!state.cookingPreserved)state.cookingQuantity=1;
     state.cookingEnhanceDone=true;
   }
-  return {success,chance,cost:COOKING_ENHANCE_COST,quantity:cookedQuantity(),done:state.cookingEnhanceDone};
+  return {success,preserved:state.cookingPreserved,chance,cost:COOKING_ENHANCE_COST,quantity:cookedQuantity(),done:state.cookingEnhanceDone};
 }
 function collectCookedDish(id){
   if(!id||id!==state.cookingRecipe||state.cookingEnd)return false;
@@ -9030,6 +9054,7 @@ function normalize(s){
     s.cookingStep=step;
     s.cookingQuantity=ready?Math.min(2**step,dishSpaceLeft(s,s.cookingRecipe)+1,Math.max(1,countOf(s.cookingQuantity))):1;
     s.cookingEnhanceDone=ready&&(s.cookingEnhanceDone===true||step>=COOKING_ENHANCE_CHANCES.length);
+    s.cookingPreserved=s.cookingPreserved===true&&s.cookingEnhanceDone&&step<COOKING_ENHANCE_CHANCES.length&&s.cookingQuantity===2**step;
   }
   const nextRestaurant=RESTAURANT_LEVELS[s.restaurantLevel+1];
   s.restaurantBuildEnd=nextRestaurant&&s.inn>=nextRestaurant.inn&&Number.isFinite(s.restaurantBuildEnd)&&s.restaurantBuildEnd>0
@@ -9631,7 +9656,7 @@ const WORLD={"phases":{"dawn":{"bg":"img/sky/dawn/bg.webp?h=bd87ecd8","top":"#10
 // ===== ASSET HASH START =====
 // tools/prep-assets.py 가 만든 값. 손으로 고치지 말고 도구를 다시 돌린다.
 const ASSET_HASH={"img/items/bat-wing.webp":"ee4920fd","img/items/bone.webp":"229e396b","img/items/borders/border-hero.webp":"3420e809","img/items/borders/border-high.webp":"4a7086e0","img/items/borders/border-legend.webp":"a8837052","img/items/borders/border-legendary.webp":"ea04d188","img/items/borders/border-rare.webp":"b83136f1","img/items/borders/border-uncommon.webp":"2fc9b550","img/items/borders/border-unique.webp":"4ed4fb85","img/items/broken-arrow.webp":"c4513f2e","img/items/gravel.webp":"be6cafaa","img/items/leaf.webp":"2dc55012","img/items/leather.webp":"83e3d5c2","img/items/pebble.webp":"bb421cfb","img/items/rope.webp":"d5efab0c","img/items/slime-jelly.webp":"b143caac","img/items/spider-silk.webp":"05276df5","img/items/twig.webp":"90b243ce","img/items/wild-mushroom.webp":"adb7aefd","img/items/wolf-tooth.webp":"ab453918","img/items/worn-glove.webp":"1db7593b","img/guestbook/catalog/anonymous-guest.webp":"5697e2fe","img/guestbook/catalog/bag.webp":"5ce37547","img/guestbook/catalog/chest.webp":"82af622d","img/guestbook/catalog/mushroom-soup.webp":"9d455d96","img/guestbook/catalog/oakleaf-potion.webp":"5baa3213","img/guestbook/catalog/wooden-cookbook.webp":"bd7a9b3b","img/tutorial/bag-items.webp":"c3bcd972","img/tutorial/bathing.webp":"cdc91759","img/tutorial/guest-cards.webp":"0db8839f","img/tutorial/item-sale.webp":"d454b4b7","img/tutorial/merchant-level.webp":"1d96952d","img/tutorial/merchant-loot.webp":"37206ff0","img/tutorial/merchant-shelf.webp":"fdba49d0","img/tutorial/merchant-visit.webp":"119f0df1","img/tutorial/return-gift.webp":"7e9337f1","img/tutorial/spring-hours.webp":"d473d2b6","img/tutorial/walking.webp":"78d61a86","img/restaurant/order-tickets/bone-soup.webp":"a6143b28","img/restaurant/order-tickets/chill.webp":"48a30df4","img/restaurant/order-tickets/coin.webp":"ba502254","img/restaurant/order-tickets/cookbook.webp":"cf108762","img/restaurant/order-tickets/crate.webp":"3e7a6121","img/restaurant/order-tickets/flip.webp":"afcb85ec","img/restaurant/order-tickets/frame.webp":"18f30c34","img/restaurant/order-tickets/fried-bat-wings.webp":"e3facc88","img/restaurant/order-tickets/header.webp":"9d32e7ee","img/restaurant/order-tickets/lock.webp":"1ac7faff","img/restaurant/order-tickets/mushroom-pudding.webp":"8dca65e5","img/restaurant/order-tickets/panel-wood.webp":"67f85474","img/restaurant/order-tickets/restaurant-lv1.webp":"def92d42","img/restaurant/order-tickets/restaurant-lv2-preview.webp":"98a3a91c","img/restaurant/order-tickets/shelf-frame.webp":"815c8ce7","img/restaurant/order-tickets/shelf-plate.webp":"b5f3e466","img/restaurant/order-tickets/shelf-wood.webp":"819897cb","img/restaurant/order-tickets/slime-pudding.webp":"bc7a50eb","img/restaurant/order-tickets/stir.webp":"98c30fe7","img/restaurant/order-tickets/upgrade.webp":"297a80b2","img/battle/allies.webp":"1eb56e3f","img/battle/ally-bar.webp":"2ac9d96c","img/battle/ally-bubble.webp":"9f5483af","img/battle/armor-1.webp":"384faba1","img/battle/armor-2.webp":"11ba925f","img/battle/armor-3.webp":"e26c2c9a","img/battle/armor-4.webp":"6968f803","img/battle/armor-5.webp":"4c01b2da","img/battle/armor-6.webp":"0c096ba9","img/battle/armor-7.webp":"fe47e9a6","img/battle/axe-1.webp":"475b49b3","img/battle/axe-2.webp":"7c4d43a8","img/battle/axe-3.webp":"007a52b9","img/battle/axe-4.webp":"79cfa707","img/battle/axe-5.webp":"e1a5fcf6","img/battle/axe-6.webp":"c5d17ef1","img/battle/axe-7.webp":"f1d8d36e","img/battle/board.webp":"11431cb1","img/battle/boulder-1.webp":"c8fc3b44","img/battle/boulder-2.webp":"c9161d90","img/battle/boulder-3.webp":"63a6fdb6","img/battle/boulder-4.webp":"39181282","img/battle/boulder-5.webp":"cb5cbddb","img/battle/bow-1.webp":"47bdc2b6","img/battle/bow-2.webp":"96b27a70","img/battle/bow-3.webp":"842017eb","img/battle/bow-4.webp":"f2eb921f","img/battle/bow-5.webp":"3a598d2f","img/battle/bow-6.webp":"a174acfd","img/battle/bow-7.webp":"22578dfa","img/battle/chests/armor.webp":"54b7c88c","img/battle/chests/weapon.webp":"4ce85d99","img/battle/discard.webp":"93f00b26","img/battle/doping-1.webp":"6b9934ca","img/battle/doping-2.webp":"6829dc95","img/battle/doping-3.webp":"ce60fe76","img/battle/doping-4.webp":"d12195a8","img/battle/doping-5.webp":"238ddd8a","img/battle/enemies.webp":"013d895a","img/battle/focus-1.webp":"0595b869","img/battle/focus-2.webp":"1addbbf9","img/battle/focus-3.webp":"4d64dc89","img/battle/focus-4.webp":"9806a9bf","img/battle/focus-5.webp":"df4acdd7","img/battle/forest.webp":"79dbb874","img/battle/heavyKick-1.webp":"53ab124b","img/battle/heavyKick-2.webp":"c4c0b74b","img/battle/heavyKick-3.webp":"5e59a1e9","img/battle/heavyKick-4.webp":"4ea15826","img/battle/heavyKick-5.webp":"ae119d38","img/battle/heavyPunch-1.webp":"9a8a47aa","img/battle/heavyPunch-2.webp":"24fa5cd7","img/battle/heavyPunch-3.webp":"5b850778","img/battle/heavyPunch-4.webp":"da30eb18","img/battle/heavyPunch-5.webp":"ba4153af","img/battle/heavySwing-1.webp":"c591568e","img/battle/heavySwing-2.webp":"29d858e2","img/battle/heavySwing-3.webp":"221edf7a","img/battle/heavySwing-4.webp":"458dd717","img/battle/heavySwing-5.webp":"d0ab56f0","img/battle/helm-1.webp":"329a653d","img/battle/helm-2.webp":"dd023617","img/battle/helm-3.webp":"5ebc0cef","img/battle/helm-4.webp":"b9475b7b","img/battle/helm-5.webp":"d8a75fee","img/battle/helm-6.webp":"c827a5dd","img/battle/helm-7.webp":"8c2b5e6d","img/battle/home.json":"64c3264e","img/battle/home.webp":"1f3e352a","img/battle/kick-1.webp":"da988a6d","img/battle/kick-2.webp":"3f474538","img/battle/kick-3.webp":"d86f766f","img/battle/kick-4.webp":"e37989d7","img/battle/kick-5.webp":"4c48e349","img/battle/lunch-1.webp":"8de0bee5","img/battle/lunch-2.webp":"412fe073","img/battle/lunch-3.webp":"c514cdba","img/battle/lunch-4.webp":"2e04d3fe","img/battle/lunch-5.webp":"ddf0d53e","img/battle/magic.webp":"038847cd","img/battle/overview.json":"bbcca0ca","img/battle/overview.webp":"963897f1","img/battle/preparation.json":"0945483d","img/battle/preparation.webp":"ded5473d","img/battle/punch-1.webp":"9b6f3292","img/battle/punch-2.webp":"8e983fc9","img/battle/punch-3.webp":"22d80460","img/battle/punch-4.webp":"e647d7bc","img/battle/punch-5.webp":"3fbca17b","img/battle/queue.webp":"4b653020","img/battle/rest-1.webp":"e4a952c9","img/battle/rest-2.webp":"88fa9283","img/battle/rest-3.webp":"de941a26","img/battle/rest-4.webp":"4b7275bd","img/battle/rest-5.webp":"301ace42","img/battle/route.webp":"4c7e53ef","img/battle/shield-1.webp":"547074a7","img/battle/shield-2.webp":"e235547b","img/battle/shield-3.webp":"3b302083","img/battle/shield-4.webp":"7881b122","img/battle/shield-5.webp":"cb977808","img/battle/shield-6.webp":"4ea44f62","img/battle/shield-7.webp":"fc078a09","img/battle/smash-1.webp":"fe381432","img/battle/smash-2.webp":"4a373f11","img/battle/smash-3.webp":"5e25fcee","img/battle/smash-4.webp":"6f081f7f","img/battle/smash-5.webp":"5d986f2d","img/battle/stone-1.webp":"30711cdc","img/battle/stone-2.webp":"8356ed43","img/battle/stone-3.webp":"7235be29","img/battle/stone-4.webp":"63a7291d","img/battle/stone-5.webp":"91396ea9","img/battle/summon.webp":"e390c42d","img/battle/swing-1.webp":"5e8d9e80","img/battle/swing-2.webp":"3769db57","img/battle/swing-3.webp":"93e52044","img/battle/swing-4.webp":"6bd9a348","img/battle/swing-5.webp":"4dcd8298","img/battle/sword-1.webp":"1444c010","img/battle/sword-2.webp":"cf64e1a8","img/battle/sword-3.webp":"a24f12f1","img/battle/sword-4.webp":"8adfa36f","img/battle/sword-5.webp":"90182fc8","img/battle/sword-6.webp":"22227a51","img/battle/sword-7.webp":"cbb62ad3","img/battle/thrust-1.webp":"09c6792e","img/battle/thrust-2.webp":"d1f33fbc","img/battle/thrust-3.webp":"657a81fc","img/battle/thrust-4.webp":"dc4c23b7","img/battle/thrust-5.webp":"c7e26b64","img/battle/triple-1.webp":"71d562cc","img/battle/triple-2.webp":"bc9525ac","img/battle/triple-3.webp":"5a66f1cb","img/battle/triple-4.webp":"49e6cea7","img/battle/triple-5.webp":"6effcd8c","img/battle/vfx/armor_base.webp":"27a68530","img/battle/vfx/armor_enhanced.webp":"fd3a24ef","img/battle/vfx/armor_high.webp":"1201798a","img/battle/vfx/armor_ultimate.webp":"972c1048","img/battle/vfx/axe_base.webp":"dcef0b9c","img/battle/vfx/axe_enhanced.webp":"f3cf4baa","img/battle/vfx/axe_high.webp":"1d3a5022","img/battle/vfx/axe_ultimate.webp":"8c6f5c91","img/battle/vfx/block_base.webp":"327cf59c","img/battle/vfx/boulder_base.webp":"849f63bc","img/battle/vfx/boulder_enhanced.webp":"901bc92e","img/battle/vfx/boulder_ultimate.webp":"631f1bbd","img/battle/vfx/bow_base.webp":"5cbe60b0","img/battle/vfx/bow_enhanced.webp":"59480c34","img/battle/vfx/bow_high.webp":"90fdc535","img/battle/vfx/bow_ultimate.webp":"f9ec9202","img/battle/vfx/doping_base.webp":"beacb34a","img/battle/vfx/doping_enhanced.webp":"76c0e80e","img/battle/vfx/doping_ultimate.webp":"8acfc44d","img/battle/vfx/enemy_hit_base.webp":"667a347b","img/battle/vfx/focus_base.webp":"c431b387","img/battle/vfx/focus_enhanced.webp":"433529af","img/battle/vfx/focus_ultimate.webp":"2a3fd795","img/battle/vfx/frames.json":"9d1011ac","img/battle/vfx/heavyKick_base.webp":"fc4ba3df","img/battle/vfx/heavyKick_enhanced.webp":"552fd8bd","img/battle/vfx/heavyKick_ultimate.webp":"b6453dde","img/battle/vfx/heavyPunch_base.webp":"9a49843e","img/battle/vfx/heavyPunch_enhanced.webp":"783b2337","img/battle/vfx/heavyPunch_ultimate.webp":"03bf4ac1","img/battle/vfx/heavySwing_base.webp":"eeea5e61","img/battle/vfx/heavySwing_enhanced.webp":"766f107c","img/battle/vfx/heavySwing_ultimate.webp":"1828a06c","img/battle/vfx/helm_base.webp":"2645c618","img/battle/vfx/helm_enhanced.webp":"3e9a408c","img/battle/vfx/helm_high.webp":"2142de5c","img/battle/vfx/helm_ultimate.webp":"716cfeec","img/battle/vfx/kick_base.webp":"1313c0a6","img/battle/vfx/kick_enhanced.webp":"81ab1a61","img/battle/vfx/kick_ultimate.webp":"d939ef14","img/battle/vfx/lunch_base.webp":"8a520673","img/battle/vfx/lunch_enhanced.webp":"87046d19","img/battle/vfx/lunch_ultimate.webp":"2db24b5a","img/battle/vfx/punch_base.webp":"e3885692","img/battle/vfx/punch_enhanced.webp":"ae6b2807","img/battle/vfx/punch_ultimate.webp":"0a149583","img/battle/vfx/rest_base.webp":"3e5175bd","img/battle/vfx/rest_enhanced.webp":"fdc18931","img/battle/vfx/rest_ultimate.webp":"0d86400c","img/battle/vfx/shield_base.webp":"b8c8cb10","img/battle/vfx/shield_break_base.webp":"a3bccfbb","img/battle/vfx/shield_enhanced.webp":"17ce075e","img/battle/vfx/shield_high.webp":"1d934e31","img/battle/vfx/shield_ultimate.webp":"3a759655","img/battle/vfx/smash_base.webp":"51e6caa8","img/battle/vfx/smash_enhanced.webp":"ec68d93d","img/battle/vfx/smash_ultimate.webp":"a426ce9d","img/battle/vfx/stone_base.webp":"38242036","img/battle/vfx/stone_enhanced.webp":"275f8776","img/battle/vfx/stone_ultimate.webp":"0b91343f","img/battle/vfx/swing_base.webp":"5e817e2d","img/battle/vfx/swing_enhanced.webp":"90a3ff71","img/battle/vfx/swing_ultimate.webp":"68911dbb","img/battle/vfx/sword_base.webp":"74b03cca","img/battle/vfx/sword_enhanced.webp":"d4d9aa0a","img/battle/vfx/sword_high.webp":"0433cd84","img/battle/vfx/sword_ultimate.webp":"0c9ff17b","img/battle/vfx/thrust_base.webp":"94d29fab","img/battle/vfx/thrust_enhanced.webp":"5e582cd0","img/battle/vfx/thrust_ultimate.webp":"7aec7933","img/battle/vfx/triple_base.webp":"a7164bf3","img/battle/vfx/triple_enhanced.webp":"12f0ec72","img/battle/vfx/triple_ultimate.webp":"64300421","audio/inn-theme-2.mp3":"de4b79db","audio/inn-theme-3.mp3":"cd58d405","audio/inn-theme-4.mp3":"67d60e5f","audio/inn-theme-5.mp3":"94db9525","audio/inn-theme.mp3":"4001084b"};
-const BUILD='53199b0e2227';
+const BUILD='ce732887c988';
 // ===== ASSET HASH END =====
 // Every picture and font address carries a fingerprint of the file, so a changed file is fetched
 // at once and an unchanged one stays cached. Addresses written in this file are stamped by the tool;
@@ -10846,6 +10871,7 @@ function enhanceStageEnsure(recipe){
 }
 // 대기 중에 보여 줄 장면: 실패한 요리는 어두운 장면, 방금 성공했으면 빛이 남은 장면, 그 밖에는 화덕에 놓인 음식.
 function enhanceStageScene(){
+  if(state.cookingPreserved)return 'success';
   if(state.cookingEnhanceDone&&countOf(state.cookingStep)<COOKING_ENHANCE_CHANCES.length)return 'failure';
   if(kitchen?.fx?.success&&kitchen.fx.phase==='result')return 'success';
   return 'ready';
@@ -10869,7 +10895,7 @@ function enhanceStagePlay(success,calm){
   const st=enhanceStage,kind=success?'success':'failure';
   cancelAnimationFrame(st.loop);clearTimeout(st.safety);
   st.scene=kind;st.loop=0;
-  if(calm){fxRender(st,kind,1,true);return;}
+  if(calm){fxRender(st,kind,1,true);kitchenFxResult();return;}
   st.began=performance.now();st.revealed=false;
   // 탭이 가려져 화면 갱신이 멈춰도 결과 화면으로 넘어가도록 한다.
   st.safety=setTimeout(()=>{
@@ -10895,21 +10921,24 @@ function kitchenFxResult(){
   if(!kitchen?.fx||kitchen.fx.phase!=='charge')return;
   kitchen.fx.phase='result';
   refreshKitchen();
+  if(state.cookingPreserved)showLuckNotice('강화 실패를 무시하고 여기서 끝냅니다.');
 }
 function kitchenCookingResult(recipe){
-  const fx=kitchen.fx,charging=fx?.phase==='charge',total=COOKING_ENHANCE_CHANCES.length;
+  const fx=kitchen.fx,charging=fx?.phase==='charge';
   const quantity=charging?fx.from.quantity:cookedQuantity();
   const chance=charging?fx.from.chance:nextEnhanceChance();
-  const failed=!charging&&state.cookingEnhanceDone&&countOf(state.cookingStep)<total;
+  const failed=!charging&&enhanceStageScene()==='failure';
+  const preserved=!charging&&state.cookingPreserved;
   const busy=charging||Boolean(enhanceStage.loop);  // 연출이 끝날 때까지 버튼을 잠근다.
   const block=charging?'':enhanceBlock(),possible=chance>0&&block==='',canEnhance=!busy&&possible;
-  const win=!charging&&fx?.success===true;
+  const win=preserved||(!charging&&fx?.success===true);
   let lines='';
   if(charging)lines='<p class="enhance-note">강화 중…</p>';
   else if(failed)lines='<p class="enhance-note lose-text" role="status"><b>실패하였습니다.</b></p>';
+  else if(preserved)lines='<p class="enhance-note enhance-result" role="status"><b>수량을 지키고 강화가 끝났어요.</b></p>';
   else{
     if(kitchen.enhanceNote)lines+='<p class="enhance-note enhance-result" role="status"><b>'+esc(kitchen.enhanceNote)+'</b></p>';
-    if(possible)lines+='<p class="enhance-warn">강화하시겠습니까? 실패하면 1개만 받을 수 있습니다.</p>';
+    if(possible)lines+='<p class="enhance-warn">실패 시 '+cookingPreservePercent()+'% 확률로 수량을 지키고, 아니면 1개만 받아요.</p>';
     else if(block==='gold')lines+='<p class="enhance-warn">골드가 부족해요. 강화에는 '+COOKING_ENHANCE_COST+'골드가 필요해요.</p>';
     else if(chance)lines+='<p class="enhance-note">접시 자리가 부족해 더 강화할 수 없어요.</p>';
     else if(!kitchen.enhanceNote)lines+='<p class="enhance-note">강화가 끝났어요.</p>';
@@ -10921,7 +10950,7 @@ function kitchenCookingResult(recipe){
     +'<h2 id="cooking-result-title">요리가 완성되었습니다.</h2>'
     +'<div class="enhance-stage'+(failed?' lose':'')+(win?' win':'')+'" aria-hidden="true"><span class="enhance-qty">×'+quantity+'</span></div>'
     +'<p class="result-name">'+itemText(recipe.name,recipe.grade)+'</p><p>완성 수량 <b>'+quantity+'개</b></p>'+lines
-    +'<div class="result-actions">'+kitchenButton(failed?'1개 받기':'완성하기','collect',recipe.id,'solid',busy)+enhance+'</div>'
+    +'<div class="result-actions">'+kitchenButton(failed||preserved?quantity+'개 받기':'완성하기','collect',recipe.id,'solid',busy)+enhance+'</div>'
     +(charging?'<button type="button" class="fx-skip" aria-label="연출 건너뛰기"'+kitchenAction('fx-skip')+'></button>':'')
     +'</section></div>';
 }
@@ -11053,10 +11082,9 @@ function kitchenClick(button){
       kitchen.enhanceNote=!result.success?'':result.done?'모든 단계에 성공했어요! 수량 '+result.quantity+'개.'
         :'성공! 수량이 '+result.quantity+'개가 됐어요.';
       save(lastTick);updateDyn();
-      const calm=fxMuted();
-      kitchen.fx={phase:calm?'result':'charge',from,success:result.success};
+      kitchen.fx={phase:'charge',from,success:result.success};
       enhanceStageEnsure(RECIPE_CATALOG.find(r=>r.id===id));
-      enhanceStagePlay(result.success,calm);
+      enhanceStagePlay(result.success||result.preserved,fxMuted());
     }
   }else if(action==='fx-skip'){
     enhanceStageSkip();
@@ -13886,7 +13914,7 @@ function btScene(v,failed){
     }
     allowed(){
       return battleView===v&&tab==='battle'&&btGame()?.battle===this.b&&activeWriter()&&!writeFailed&&
-        !document.hidden&&!rotateHeld&&!sessionParked&&!restoring&&!starting&&$('#layer').hidden;
+        !document.hidden&&!rotateHeld&&!sessionParked&&!restoring&&!starting&&$('#layer').hidden&&!luckNotice.open;
     }
     get motion(){return !reducedCharacterMotion.matches&&!lightArt;}
     get busy(){return !!this.current||this.b.phase!=='player';}
@@ -15525,7 +15553,10 @@ function btScene(v,failed){
           this.fxLayer.removeAll(true);
           if(enemy&&action.blocked&&b.phase==='player'&&this.motion)this.stats();
           this.actionNotice.removeAll(true);this.paintBoard();this.updateTools();
-          if(b.phase==='won'||b.phase==='lost')this.draw();
+          if(b.phase==='won'||b.phase==='lost'){
+            this.draw();
+            if(action.extraMaterial)showLuckNotice('재료 하나를 더 주웠다.');
+          }
           else if(!enemy)this.settle();
           else if(btLesson?.step.action==='playing')btAdvanceLesson();
         });
@@ -15770,6 +15801,14 @@ function btScene(v,failed){
 }
 
 /* ---- modals ---- */
+// 여관 티켓 확인창처럼 원래 결과 화면 위에 띄운다. 확인할 때 보상을 다시 지급하지 않는다.
+const luckNotice=$('#luck-notice');
+luckNotice.addEventListener('cancel',e=>e.preventDefault());
+function showLuckNotice(message){
+  if(writeFailed||sessionParked||luckNotice.open)return;
+  $('#luck-copy').textContent=message;
+  luckNotice.showModal();
+}
 let modalReturn=null;
 function openModal(html,titleId='',backLabel=''){
   const l=$('#layer');
@@ -17746,7 +17785,7 @@ function playPendingScene(){
       :w.characterId==='dodoring'&&state.dodoringLetter==='unread'));
 }
 function presentGameEvents(){
-  if(openingGuest||sessionParked||document.hidden||guideTarget)return;
+  if(openingGuest||sessionParked||document.hidden||guideTarget||luckNotice.open)return;
   if(btLesson)return;
   const layer=$('#layer');
   if(needsInnkeeper(state,returningToSave)){
@@ -18723,6 +18762,7 @@ document.addEventListener('click',function(e){
     if(!result)break;
     save();updateDyn();
     openSystemDialog('수확 완료',rewardLabel(result.crop.name+' '+result.amount+'개',result.crop.id,result.crop.grade));
+    if(result.amount>1)showLuckNotice('숨겨진 농작물을 찾아냈다.');
     break;}
    case 'hot-spring':openHotSpring();break;
    case 'build-spring':
@@ -19381,7 +19421,7 @@ function parkSession(){
   if(btLesson)btCloseLesson();
   btDispose();
   $('#loading').hidden=true;
-  $('#save-error').close();$('#record-confirm').close();
+  $('#save-error').close();$('#record-confirm').close();luckNotice.close();
   // 다른 창이 이어받으면 이 창의 미니게임은 멈춘다(그 창이 체력을 돌려준다).
   if(advGame){advGame.stop();advGame=null;}
   clearTimeout(advRun?.showTimer);advRun=null;
