@@ -69,7 +69,7 @@ const shapes = game.PLAYER_ADVENTURE_GRADES.map(grade => [grade, shisen.levels[g
 shapes.push(['레어 눕힘', { ...shisen.levels['레어'], cols: 10, rows: 4 }], ['고급 눕힘', { ...shisen.levels['고급'], cols: 13, rows: 4 }]);
 for (const [grade, level] of shapes) {
   assert.ok(level, grade + ' 난이도');
-  assert.ok(level.kinds <= 14, '아이템 그림은 14종류뿐이에요');
+  assert.ok(level.kinds <= 24, '작물 그림은 24종류뿐이에요');
   assert.ok(level.seconds > 0 && level.miss >= 0 && level.shuffle > 0, grade + ' 시간·벌칙');
   let shuffles = 0, adjacent = 0;
   for (let round = 0; round < 40; round++) {
