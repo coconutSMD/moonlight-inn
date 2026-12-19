@@ -776,6 +776,32 @@ function prepareReturn(state, guest, leftMs = 0) {
   assert.deepEqual(game.learnedRecipes(legacy),[]);assert.equal(game.startCooking(pudding.id),false);
   legacy=game.load(JSON.stringify(legacy));game.advance(minute,true);
   assert.equal(legacy.gold,55);assert.deepEqual(legacy.dishSales,[]);
+  // Enough portions and rooms for three, but only one or two free stools.
+  for(const level of [1,2]){
+    let room=diningInn(level);roll=.99;
+    assert.ok(stock(room,rice,10));
+    assert.ok(game.checkIn(bami,dining));
+    if(level===2){prepareReturn(room,dor);assert.ok(game.checkIn(dor,dining));}
+    room=game.load(JSON.stringify(room));
+    assert.equal(room.guests.filter(stay=>stay.service?.id===dining.id).length,level);
+    const next=level===1?dor:namuna;
+    prepareReturn(room,next);
+    assert.equal(game.checkIn(next,dining),false);
+    assert.equal(room.preparedDishes[rice.id],10-level);
+    const doubleBooking=JSON.stringify({...room,restaurantLevel:1});
+    game.advance(10*minute,false);
+    assert.ok(game.checkIn(next,dining));
+    assert.equal(room.preparedDishes[rice.id],9-level);
+    if(level===2){
+      // Old saves could hold two simultaneous level-1 orders. Both still settle once.
+      room=game.load(doubleBooking);
+      assert.equal(room.guests.filter(stay=>stay.service?.id===dining.id).length,1);
+      room=game.load(JSON.stringify(room));
+      game.advance(10*minute,true);
+      assert.deepEqual([room.gold,room.preparedDishes[rice.id],game.dishSalesReport(room,7).quantity],[60,8,2]);
+    }
+  }
+  roll=originalRoll;
   let s=diningInn(1);
   assert.equal(game.checkIn(bami,dining),false);
   assert.ok(stock(s,soup,6));assert.equal(game.checkIn(bami,dining),false);
@@ -871,7 +897,7 @@ function prepareReturn(state, guest, leftMs = 0) {
   assert.equal(s.guests.length,0);assert.equal(s.gold,340);assert.equal(s.preparedDishes[fish.id],8);
   draws=initialDraws;roll=originalRoll;queuedRolls=[];bami.likes=originalLikes;bami.dislikes=originalDislikes;
   game.RECIPE_CATALOG.splice(game.RECIPE_CATALOG.indexOf(fish),3);
-  console.log('식당 접시·품절·요리 선호·최대 네 개·퇴장 합산 및 저장 복원 검사 통과');
+  console.log('식당 레벨별 정원·접시·품절·요리 선호·최대 네 개·퇴장 합산 및 저장 복원 검사 통과');
 }
 
 // Registering artwork alone does not introduce a guest or start a trip.
@@ -1510,8 +1536,9 @@ console.log('식당 완공 전후 웰컴 레시피북·차무새 선물 지급, 
   assert.equal(game.startRestaurantConstruction(),false);
   assert.deepEqual([inn.gold,inn.guestWorld.items],[2000,{twig:3,pebble:2}]);
 }
-// The second plate opens when the paid upgrade finishes, including while away.
+// The second seat and plate open when the paid upgrade finishes, including while away.
 {
+  const dining=game.INN_SERVICES.find(service=>service.id==='restaurant');
   game.RECIPE_CATALOG.push({id:'test-second-dish',price:30});
   let inn=finishedOpening(7);
   inn.discovered=game.GUESTS.map(g=>g.id);inn.guestWorld.introduced=[...inn.discovered];
@@ -1535,11 +1562,13 @@ console.log('식당 완공 전후 웰컴 레시피북·차무새 선물 지급, 
   assert.equal(inn.restaurantBuildEnd-inn.t,3*hour);
   game.advance(3*hour-1,true);
   assert.equal(inn.restaurantLevel,1);
+  assert.equal(dining.capacity(inn),1);
   assert.equal(game.storePreparedDish(inn,'test-second-dish',1),false);
   game.advance(1,true);
   inn=game.load(JSON.stringify(inn));
   assert.deepEqual([inn.restaurantLevel,inn.restaurantBuildEnd,inn.preparedDishes,inn.buildNotices],
     [2,0,{'slime-pudding':4},['restaurant:2']]);
+  assert.equal(dining.capacity(inn),2);
   assert.ok(game.storePreparedDish(inn,'test-second-dish',1));
   assert.equal(game.startRestaurantConstruction(),false);
   assert.deepEqual([inn.gold,inn.guestWorld.items],[4000,{twig:3,pebble:3,rope:2}]);
