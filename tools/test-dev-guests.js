@@ -41,19 +41,28 @@ const game = createGame(math);
   delete s.farmLevel;delete s.farmBuildEnd;delete s.farmPlot;
   s=game.load(s);
   assert.deepEqual([s.farmLevel,s.farmBuildEnd,s.farmPlot],[0,0,null]);
-  s.gold=11000;
-  Object.assign(s.guestWorld.items,{twig:3,pebble:2,rope:4,leather:3,'wolf-tooth':1});
+  // 6→7레벨은 일반 재료만 쓴다. 예전 증축 재료가 있어도 부족한 수량을 대신하지 않는다.
+  const oldMaterials={'twig:희귀':1,leather:2,'wolf-tooth':1};
+  for(const [gold,twig,pebble,rope] of [[7999,4,2,2],[8000,3,2,2],[8000,4,1,2],[8000,4,2,1]]){
+    s.gold=gold;s.guestWorld.items={twig,pebble,rope,...oldMaterials};
+    assert.equal(game.upgradeInn(),false);
+    assert.deepEqual([s.gold,s.guestWorld.items,s.buildEnd],[gold,{twig,pebble,rope,...oldMaterials},0]);
+  }
+  s.gold=8000;
+  s.guestWorld.items={twig:4,pebble:2,rope:2};
   assert.equal(game.startFarmConstruction(),false);
-  assert.equal(game.upgradeInn(),false);
-  s.guestWorld.items['twig:희귀']=1;
   assert.equal(game.upgradeInn(),true);
   assert.equal(s.buildEnd-s.t,5*hour);
-  assert.equal(s.gold,3000);
-  assert.deepEqual(s.guestWorld.items,{twig:3,rope:2,leather:1});
+  assert.equal(s.gold,0);
+  assert.deepEqual(s.guestWorld.items,{});
+  s=game.load(JSON.stringify(s));
+  assert.equal(s.buildEnd-s.t,5*hour);
   s.t=s.buildEnd;game.finishDueWork(s,s.t);
   assert.deepEqual([s.inn,game.roomCap(7),game.roomRate(7),game.innStayMinutes(7)],[7,6,10,[30,240]]);
   assert.equal(game.upgradeInn(),false);
   assert.equal(game.grantDevFarmSeeds(s),false);
+  s.gold=3000;
+  s.guestWorld.items={twig:3,rope:2,leather:1};
   assert.equal(game.startFarmConstruction(),true);
   assert.equal(s.farmBuildEnd-s.t,2*hour);
   s=game.load(JSON.stringify(s));
