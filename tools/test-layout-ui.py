@@ -335,6 +335,9 @@ def check_village_requests(browser, url, captures=None):
             icon = materials.nth(i).locator("img")
             expect(icon).to_be_visible()
             expect(icon).to_have_attribute("src", detail.locator("li img").nth(i).get_attribute("src"))
+            background = materials.nth(i).evaluate("el => getComputedStyle(el).backgroundImage")
+            assert background.startswith("linear-gradient(")
+            expect(detail.locator("li > span").nth(i)).to_have_css("background-image", background)
             expect(materials.nth(i)).to_have_attribute("aria-label", re.compile(rf' {material["amount"]}개$'))
         portrait = author.locator(":scope > img").get_attribute("src")
         expect(detail.locator(".request-heading img")).to_have_attribute("src", portrait)
@@ -769,6 +772,55 @@ def check_guest_skill(browser, url, captures=None):
     page.locator('.book-sections [data-id="notes"]').tap()
     page.locator('.book-sections [data-id="bonds"]').tap()
     expect(skill.locator(".skill-icon")).to_have_css("width", "60px")
+    ctx.close()
+
+
+def check_item_backgrounds(browser, url):
+    """The same seed art uses eight different backgrounds, consistent across bag, detail and farm."""
+    grades = "일반 희귀 레어 고급 영웅 전설 유니크 레전드".split()
+    size = {"width": 1280, "height": 800}
+    ctx = browser.new_context(viewport=size, screen=size, has_touch=True, is_mobile=True, locale="ko-KR",
+                              reduced_motion="reduce", service_workers="block")
+    page = ctx.new_page()
+    page.goto(url + "dev/version.json")
+    page.evaluate("""grades => {
+        const items = Object.fromEntries(grades.map(grade => ['seed:'+grade, 1]));
+        const ids = ['dodoring','bami','haeba','puru','dor','solpangu'];
+        localStorage.setItem('test:codex:moonlight-inn-v1:dev:confirmed-release','999.0/999.0');
+        localStorage.setItem('test:codex:dev:moonlight-inn-v1', JSON.stringify({
+            v:1,season:1,innkeeper:'솔잎',inn:7,gold:4500,farmLevel:1,boardBuilt:true,restaurantBuilt:true,
+            examGiftClaimed:true,examGiftMaterialsClaimed:true,welcomeLevels:[2,3,5],battleGuideDone:true,
+            heroes:{},parties:[],guests:[],openingCue:'',dodoringLetter:'read',nextGuest:1e12,lastSeen:Date.now(),
+            discovered:ids,guestWorld:{introduced:ids,bagUnlocked:true,
+                guestbookGuide:'read',itemGuide:'read',merchantGuide:'read',preferenceGuide:'read',items}
+        }));
+    }""", grades)
+    page.goto(url + "dev/?test=codex")
+    expect(page).to_have_title(re.compile(r"^\[테스트 · Codex\] 모량여관 개발판"))
+    badge = page.locator("#test-profile")
+    expect(badge).to_be_visible()
+    expect(badge).to_have_text("테스트 · Codex")
+    expect(badge).to_have_css("background-color", "rgb(140, 41, 35)")
+    expect(page.locator("#loading")).to_be_hidden(timeout=30000)
+    expect(page.locator("[data-tab=bag]")).to_be_enabled()
+    page.locator("[data-tab=bag]").tap()
+    expect(page.locator(".bag-board .catalog-slot[aria-hidden=true][data-item-bg]")).to_have_count(0)
+    backgrounds = {}
+    for grade in grades:
+        seed = page.locator(f'.bag-board [data-id="seed:{grade}"]')
+        tile = page.locator(f'.bag-board .catalog-slot:has([data-id="seed:{grade}"])')
+        expect(tile).to_have_attribute("data-item-bg", grade)
+        color = tile.evaluate("el => getComputedStyle(el).backgroundImage")
+        assert color.startswith("linear-gradient(") and color not in backgrounds.values()
+        backgrounds[grade] = color
+        seed.tap()
+        expect(page.locator(".bag-detail-art")).to_have_css("background-image", color)
+        page.locator(".bag-detail [data-act=close]").tap()
+    page.locator("[data-tab=inn]").tap()
+    page.locator("[data-act=yard-switch]").tap()
+    page.locator(".yard-plot").tap()
+    for grade, color in backgrounds.items():
+        expect(page.locator(f'[data-id="seed:{grade}"] .seed-icon')).to_have_css("background-image", color)
     ctx.close()
 
 
@@ -2876,6 +2928,7 @@ def check_merchant(browser, url):
     expect(coins).to_have_count(offers.count() + 2)
     assert coins.evaluate_all("coins => coins.every(coin => coin.currentSrc === document.querySelector('#res .currency-icon').currentSrc && coin.naturalWidth > 0)")
     expect(shop.locator(".merchant-offer[aria-pressed=true]")).to_have_count(1)
+    expect(shop.locator("[data-item-bg]")).to_have_count(0)
     expect(meter).to_have_attribute("aria-valuenow", "8")
     expect(meter).to_have_attribute("aria-valuemax", "10")
     expect(meter).to_have_attribute("aria-valuetext", "10회 중 8회")
@@ -3001,6 +3054,7 @@ if __name__ == "__main__":
         check_guest_card_order(browser, url)
         check_guest_skill(browser, url)
         check_deokcheol_visit(browser, url)
+        check_item_backgrounds(browser, url)
         check_item_book(browser, url)
         check_innkeeper_sign(browser, url)
         check(browser, url)
