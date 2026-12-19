@@ -365,17 +365,21 @@ for(const forfeit of [false,true]){
   use(s,'sword',7);
   assert.deepEqual([s.gold,s.keeper.exp,JSON.stringify(s.guestWorld.items)],before);
   assert.equal(b.reward.gold,0);
-  const x=fresh();sim.keeperBonuses.set(x.keeper,{hp:0,atk:0,luck:99});
-  const rng=math.random;
-  for(const roll of [.499,.5]){
-    math.random=()=>roll;
-    x.battle.cleared={};x.battle.phase='player';x.battle.foe.hp=1;
-    const hit=use(x,'sword');
-    assert.equal(!!hit.extraMaterial,roll<.5);
-    assert.equal(x.battle.reward.items.length,roll<.5?2:1);
-    x.battle.phase='player';x.battle.foe.hp=1;
-    assert.ok(!use(x,'sword').extraMaterial);
-    assert.equal(x.battle.reward.items.length,0);
+  // 운: 최대 100, 재료 +1은 운 1당 0.5%(운 100에서 50%).
+  const x=fresh(),rng=math.random;
+  for(const [luck,limit] of [[100,.5],[150,.5],[99,.495],[1,.005]]){
+    sim.keeperBonuses.set(x.keeper,{hp:0,atk:0,luck});
+    assert.equal(sim.keeperStats(x.keeper).luck,Math.min(100,luck));
+    for(const roll of [limit-.0001,limit]){
+      math.random=()=>roll;
+      x.battle.cleared={};x.battle.phase='player';x.battle.foe.hp=1;
+      const hit=use(x,'sword');
+      assert.equal(!!hit.extraMaterial,roll<limit,luck+' '+roll);
+      assert.equal(x.battle.reward.items.length,roll<limit?2:1);
+      x.battle.phase='player';x.battle.foe.hp=1;
+      assert.ok(!use(x,'sword').extraMaterial);
+      assert.equal(x.battle.reward.items.length,0);
+    }
   }
   math.random=rng;
 }
@@ -641,4 +645,19 @@ function lesson(s){
   r=reload(s).battle;
   assert.equal(r.site,last.id);assert.equal(r.foe.hp,620);assert(sim.battleMonster(last,1).hp>=620);
 }
-console.log('전투 OK · F 18곳 90스테이지 · 스킬 15종 · 소환/합성/턴 · 장비 상자/판 유지 · 중단/복구 · 정예 마력/보스 첫 보상/증강 · 6레벨 안내/대여 회수');
+// 스테이지를 시작할 때 마력을 30으로 채운다. 30을 넘긴 마력은 남기고, 싸우는 중에는 평소처럼 5분마다 1씩 찬다.
+{
+  const s=fresh(),b=s.battle,now=Date.now();
+  const win=()=>{b.foe.hp=1;use(s,'sword',7);assert.equal(b.phase,'won');};
+  win();b.mana=4;
+  assert(sim.battleProceed(s,now));assert.equal(b.phase,'ready');assert.equal(b.mana,4);
+  assert(sim.battleStart(s,now));assert.deepEqual([b.mana,b.regenAt],[30,now]);
+  assert.equal(reload(s).battle.mana,30);
+  assert(sim.battleSummon(b,now));assert.equal(b.mana,29);
+  sim.battleRecover(b,now+300000);assert.equal(b.mana,30);
+  win();b.mana=43;
+  assert(sim.battleProceed(s,now));assert(sim.battleStart(s,now));assert.equal(b.mana,43);
+  // 패배 뒤 다시 도전할 때도 30에서 시작한다.
+  b.mana=0;assert(sim.battleLose(b));assert(sim.battlePrepare(s,now));assert(sim.battleStart(s,now));assert.equal(b.mana,30);
+}
+console.log('전투 OK · 운 100·재료 +1 0.5%/운 · 스테이지 시작 마력 30 · F 18곳 90스테이지 · 스킬 15종 · 소환/합성/턴 · 장비 상자/판 유지 · 중단/복구 · 정예 마력/보스 첫 보상/증강 · 6레벨 안내/대여 회수');
