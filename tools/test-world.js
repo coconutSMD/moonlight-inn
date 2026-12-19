@@ -106,7 +106,16 @@ if (api.PUBLIC !== undefined) {
   assert.deepStrictEqual(api.MINIGAMES.map(game => game.id), ['sweep', 'dance', 'cards']);
   assert.strictEqual(api.MINIGAMES.find(game => game.id === 'dance').rounds, 3);
   assert.match(html, /advGame=playDance\(run\)/);
-  assert.strictEqual(api.LAST_BUILDABLE_INN, 6);
+  // 현재 공개판은 6레벨, 7레벨 여관 그림을 포함한 다음 공개판 생성본은 7레벨까지 증축한다.
+  const hasInn7 = html.includes('"inn7":');
+  assert.strictEqual(api.LAST_BUILDABLE_INN, hasInn7 ? 7 : 6);
+  if (hasInn7) {
+    assert.strictEqual(api.roomCap(7), 6);
+    for (const state of ['empty', 'occupied']) for (const light of ['day', 'moon']) {
+      const file = 'img/tent-7-' + state + '-' + light + '.webp';
+      assert.ok(html.includes(file) && fs.existsSync(path.join(__dirname, '..', file)), file);
+    }
+  }
   assert.strictEqual(api.roomCap(6), 5);
   assert.match(html, /"inn6"/);
   for (const file of ['lib/phaser.min.js', 'lib/LICENSE.md', 'img/shop/draw/capsule_top.webp',

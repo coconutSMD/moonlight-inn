@@ -335,6 +335,9 @@ def check_village_requests(browser, url, captures=None):
             icon = materials.nth(i).locator("img")
             expect(icon).to_be_visible()
             expect(icon).to_have_attribute("src", detail.locator("li img").nth(i).get_attribute("src"))
+            background = materials.nth(i).evaluate("el => getComputedStyle(el).backgroundImage")
+            assert background.startswith("linear-gradient(")
+            expect(detail.locator("li > span").nth(i)).to_have_css("background-image", background)
             expect(materials.nth(i)).to_have_attribute("aria-label", re.compile(rf' {material["amount"]}개$'))
         portrait = author.locator(":scope > img").get_attribute("src")
         expect(detail.locator(".request-heading img")).to_have_attribute("src", portrait)
@@ -348,8 +351,10 @@ def check_village_requests(browser, url, captures=None):
         assert grade_colors.setdefault(card["grade"], color) == color
         assert len(set(grade_colors.values())) == len(grade_colors)
         give.tap()
+        expect(message.locator("h3")).to_have_css("color", color)
         confirm.tap()
         expect(message).to_contain_text(f'{card["gold"]:,}골드를 받았어요.')
+        expect(message.locator("h3")).to_have_css("color", color)
         if n==0:
             capture("success")
         dismiss.tap()
@@ -767,6 +772,74 @@ def check_guest_skill(browser, url, captures=None):
     page.locator('.book-sections [data-id="notes"]').tap()
     page.locator('.book-sections [data-id="bonds"]').tap()
     expect(skill.locator(".skill-icon")).to_have_css("width", "60px")
+    ctx.close()
+
+
+def check_item_backgrounds(browser, url):
+    """The same seed art uses eight different backgrounds, consistent across bag, detail and farm."""
+    grades = "일반 희귀 레어 고급 영웅 전설 유니크 레전드".split()
+    size = {"width": 1280, "height": 800}
+    ctx = browser.new_context(viewport=size, screen=size, has_touch=True, is_mobile=True, locale="ko-KR",
+                              reduced_motion="reduce", service_workers="block")
+    page = ctx.new_page()
+    page.goto(url + "dev/version.json")
+    page.evaluate("""grades => {
+        const items = Object.fromEntries(grades.map(grade => ['seed:'+grade, 1]));
+        const ids = ['dodoring','bami','haeba','puru','dor','solpangu'];
+        localStorage.setItem('test:codex:moonlight-inn-v1:dev:confirmed-release','999.0/999.0');
+        localStorage.setItem('test:codex:dev:moonlight-inn-v1', JSON.stringify({
+            v:1,season:1,innkeeper:'솔잎',inn:7,gold:4500,farmLevel:1,boardBuilt:true,restaurantBuilt:true,
+            examGiftClaimed:true,examGiftMaterialsClaimed:true,welcomeLevels:[2,3,5],battleGuideDone:true,
+            heroes:{},parties:[],guests:[],openingCue:'',dodoringLetter:'read',nextGuest:1e12,lastSeen:Date.now(),
+            discovered:ids,guestWorld:{introduced:ids,bagUnlocked:true,
+                guestbookGuide:'read',itemGuide:'read',merchantGuide:'read',preferenceGuide:'read',items}
+        }));
+    }""", grades)
+    page.goto(url + "dev/?test=codex")
+    expect(page).to_have_title(re.compile(r"^\[테스트 · Codex\] 모량여관 개발판"))
+    badge = page.locator("#test-profile")
+    expect(badge).to_be_visible()
+    expect(badge).to_have_text("테스트 · Codex")
+    expect(badge).to_have_css("background-color", "rgb(140, 41, 35)")
+    expect(page.locator("#loading")).to_be_hidden(timeout=30000)
+    expect(page.locator("[data-tab=bag]")).to_be_enabled()
+    page.locator("[data-tab=bag]").tap()
+    expect(page.locator(".bag-board .catalog-slot[aria-hidden=true][data-item-bg]")).to_have_count(0)
+
+    def bag_background(box, grade):
+        frame = box.locator(".grade-frame")
+        if grade == "일반":
+            expect(frame).to_have_count(0)
+            return box.evaluate("el => getComputedStyle(el).backgroundImage")
+        expect(frame).to_have_attribute("aria-label", grade + " 등급")
+        expect(box).to_have_css("background-image", "none")
+        # The paper behind the item must show through the transparent margins of the frame.
+        shot = box.screenshot(scale="css", style=".bag-board .catalog-album,.bag-detail{background:#f0f!important}")
+        with Image.open(BytesIO(shot)) as picture:
+            w, h = picture.size
+            for point in [(1, h//2), (w-2, h//2), (w//2, 1), (w//2, h-2)]:
+                r, g, b = picture.getpixel(point)[:3]
+                assert r > 240 and g < 15 and b > 240, (point, picture.size, (r, g, b))
+        return frame.evaluate("el => getComputedStyle(el).backgroundImage")
+
+    backgrounds = {}
+    for grade in grades:
+        seed = page.locator(f'.bag-board [data-id="seed:{grade}"]')
+        tile = page.locator(f'.bag-board .catalog-slot:has([data-id="seed:{grade}"])')
+        expect(tile).to_have_attribute("data-item-bg", grade)
+        color = bag_background(tile, grade)
+        assert color.startswith("linear-gradient(") and color not in backgrounds.values()
+        backgrounds[grade] = color
+        seed.tap()
+        assert bag_background(page.locator(".bag-detail-art"), grade) == color
+        page.locator(".bag-detail [data-act=close]").tap()
+    page.locator("[data-tab=inn]").tap()
+    page.locator("[data-act=yard-switch]").tap()
+    page.locator(".yard-plot").tap()
+    for grade, color in backgrounds.items():
+        icon = page.locator(f'[data-id="seed:{grade}"] .seed-icon')
+        expect(icon).to_have_css("background-image", color)
+        expect(icon.locator(".grade-frame")).to_have_count(0 if grade == "일반" else 1)
     ctx.close()
 
 
@@ -1674,6 +1747,51 @@ def expect_inn_windows(page, level, occupancy):
     for lighting in ("day", "moon"):
         sheet = page.locator(".inn .tent." + lighting)
         expect(sheet).to_have_css("background-image", re.compile(re.escape(f"img/tent-{level}-{occupancy}-{lighting}.webp")))
+
+
+def check_inn_seven(browser, url):
+    """The wider inn and both previews show one full frame, including across checkout."""
+    ctx = browser.new_context(viewport={"width": 1280, "height": 800}, locale="ko-KR",
+                              reduced_motion="reduce", service_workers="block")
+    ctx.route("https://**/*", lambda route: route.abort())
+    page = ctx.new_page()
+    start = datetime.now(timezone.utc)
+    page.clock.install()
+    page.clock.set_fixed_time(start)
+    page.goto(url + "dev/version.json")
+    page.evaluate("""() => {
+        const ids=['dodoring','bami','haeba','puru','dor','namuna','solpangu','chamusae'];
+        localStorage.setItem('test:codex:moonlight-inn-v1:dev:confirmed-release','999.0/999.0');
+        localStorage.setItem('test:codex:dev:moonlight-inn-v1', JSON.stringify({
+            v:1,season:1,innkeeper:'솔잎',inn:6,t:100,buildEnd:3100,gold:4500,boardBuilt:true,hotSpringLevel:2,
+            examGiftClaimed:true,examGiftMaterialsClaimed:true,welcomeLevels:[2,3,5],battleGuideDone:true,
+            heroes:{},parties:[],openingCue:'',dodoringLetter:'read',nextGuest:1e12,lastSeen:Date.now(),
+            guests:[{id:1,characterId:'bami',total:3600000,left:12000,roomRate:9,extraRolls:1,wantsService:false}],
+            discovered:ids,guestWorld:{introduced:ids,guestbookGuide:'read',itemGuide:'read',merchantGuide:'read',preferenceGuide:'read'}
+        }));
+    }""")
+    page.goto(url + "dev/?t=22:00&test=codex")
+    expect(page).to_have_title(re.compile(r"^\[테스트 · Codex\] 모량여관 개발판"))
+    badge = page.locator("#test-profile")
+    expect(badge).to_be_visible()
+    expect(badge).to_have_text("테스트 · Codex")
+    expect(badge).to_have_css("background-color", "rgb(140, 41, 35)")
+    expect(page.locator("#loading")).to_be_hidden(timeout=30000)
+    expect_inn_windows(page, 6, "occupied")
+    page.clock.set_fixed_time(start + timedelta(seconds=5))
+    expect_inn_windows(page, 7, "occupied")
+    expect(page.locator(".inn .tent.moon")).to_have_css("background-size", "400px 3072px")
+    for selector, state in [(".completion-art", "empty"), (".inn-portrait", "occupied")]:
+        preview = page.locator(selector)
+        expect(preview).to_have_css("background-image", re.compile(f"tent-7-{state}-day\\.webp"))
+        box = preview.bounding_box()
+        assert abs(box["width"] * 256 / 400 - box["height"]) < 1
+        page.locator('#layer [data-act="close"]:visible').last.click()
+        if selector == ".completion-art":
+            page.locator("#world .inn").click()
+    page.clock.set_fixed_time(start + timedelta(seconds=13))
+    expect_inn_windows(page, 7, "empty")
+    ctx.close()
 
 
 def check_inn_windows(page, url, level):
@@ -2874,6 +2992,7 @@ def check_merchant(browser, url):
     expect(coins).to_have_count(offers.count() + 2)
     assert coins.evaluate_all("coins => coins.every(coin => coin.currentSrc === document.querySelector('#res .currency-icon').currentSrc && coin.naturalWidth > 0)")
     expect(shop.locator(".merchant-offer[aria-pressed=true]")).to_have_count(1)
+    expect(shop.locator("[data-item-bg]")).to_have_count(0)
     expect(meter).to_have_attribute("aria-valuenow", "8")
     expect(meter).to_have_attribute("aria-valuemax", "10")
     expect(meter).to_have_attribute("aria-valuetext", "10회 중 8회")
@@ -2999,6 +3118,8 @@ if __name__ == "__main__":
         check_guest_card_order(browser, url)
         check_guest_skill(browser, url)
         check_deokcheol_visit(browser, url)
+        check_item_backgrounds(browser, url)
+        check_inn_seven(browser, url)
         check_item_book(browser, url)
         check_innkeeper_sign(browser, url)
         check(browser, url)
