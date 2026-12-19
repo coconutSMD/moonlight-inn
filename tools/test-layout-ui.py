@@ -893,8 +893,8 @@ def check_item_book(browser, url):
     page.locator('[data-act=guide-open][data-id=items]').tap()
     tiles = page.locator('.catalog-slot [data-group=items]')
     expect(tiles).to_have_count(3)
-    expect(hidden).to_have_count(18)
-    for index, item in [(0, 'twig'), (7, 'slime-jelly'), (14, 'twig:희귀')]:
+    expect(hidden).to_have_count(39)
+    for index, item in [(0, 'twig'), (7, 'slime-jelly'), (21, 'twig:희귀')]:
         expect(slots.nth(index).locator('[data-group=items]')).to_have_attribute('data-id', item)
     expect(page.locator('[data-group=items][data-unread]')).to_have_count(2)
     tiles.first.tap()
@@ -954,7 +954,7 @@ def check_item_book(browser, url):
     recipes.tap()
     dishes = page.locator('.catalog-slot [data-group=recipes]')
     expect(dishes).to_have_count(2)
-    expect(hidden).to_have_count(47)
+    expect(hidden).to_have_count(48)
     expect(slots.nth(0).locator('[data-group=recipes]')).to_have_attribute('data-id', 'slime-pudding')
     expect(slots.nth(3).locator('[data-group=recipes]')).to_have_attribute('data-id', 'bone-soup')
     expect(dishes.first).not_to_have_attribute("data-unread", "")

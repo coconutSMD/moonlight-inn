@@ -371,7 +371,7 @@ def prepare_guestbook(art, check_only):
     write_dev_images(images, set_portraits)
 
 def prepare_item_icons(art, check_only):
-    # 마지막 여섯 개는 E등급 재료로, 얻을 수 있는 모험이 생길 때까지 개발판에서도 쓰지 않는다(그림만 준비).
+    # F·E 재료의 원본은 게임 크기의 두 배다.
     for name in ('twig', 'pebble', 'leaf', 'leather', 'bone', 'gravel', 'rope', 'slime-jelly',
                  'wolf-tooth', 'bat-wing', 'spider-silk', 'broken-arrow', 'worn-glove', 'wild-mushroom'):
         source = Path(art) / 'items' / f'{name}.png'
@@ -383,6 +383,16 @@ def prepare_item_icons(art, check_only):
                 sys.exit(f'{source}은 정확한 2배 픽셀 그림이어야 해요')
             if not check_only:
                 save(native, Path('dev/img/items') / f'{name}.webp', exact=True)
+
+    # D 재료는 원본에 포함된 64px 게임용 그림을 그대로 쓴다.
+    for name in ('goblin-dagger', 'skeleton-bone-fragment', 'mana-stone-fragment', 'venom-stinger',
+                 'troll-hide', 'boar-meat', 'rusty-key'):
+        source = Path(art) / 'items' / f'{name}.png'
+        with Image.open(source) as icon:
+            if icon.size != (64, 64) or icon.mode != 'RGBA' or icon.getchannel('A').getextrema() != (0, 255):
+                sys.exit(f'{source}은 64×64px 투명 PNG여야 해요')
+            if not check_only:
+                save(icon, Path('dev/img/items') / f'{name}.webp', exact=True)
 
     # 밭에 표시하는 성장 시트와 수확물 아이콘은 별도 원본이다.
     for source in sorted((Path(art) / 'items/crops').glob('*.png')):

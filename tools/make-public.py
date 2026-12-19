@@ -33,7 +33,10 @@ DEV_ONLY_ART = {
     path for guest in DEV_ONLY_GUESTS
     for path in (Path('guests') / guest, Path(f'hot-spring/soak-{guest}.webp'),
                  Path(f'restaurant/dining/{guest}.webp'))
-} | {Path('minigames/shisen')}
+} | {Path('minigames/shisen'), Path('restaurant/order-tickets/boar-barbecue.webp')} | {
+    Path(f'items/{item}.webp') for item in ('goblin-dagger', 'skeleton-bone-fragment', 'mana-stone-fragment',
+                                           'venom-stinger', 'troll-hide', 'boar-meat', 'rusty-key')
+}
 DEV_ONLY_WORLD = ()
 DEV_MARKERS = {
     '/* DEV_ONLY_START */': '/* DEV_ONLY_END */',
