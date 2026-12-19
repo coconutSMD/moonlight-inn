@@ -2617,7 +2617,10 @@ const basics=['twig','leaf','pebble','leather','bone','gravel','rope'];
 const eMaterials=['slime-jelly','wolf-tooth','bat-wing','spider-silk','broken-arrow','worn-glove','wild-mushroom'];
 const firstGoods=game.merchantGoods(1),cartGoods=game.merchantGoods(2);
 assert.deepEqual([...firstGoods.keys()],basics);
-assert.equal(cartGoods.size,21);
+// 2레벨부터 일반 작물 3종(200골드/개)이 재료와 같은 칸을 두고 진열된다. 농장 전에는 진열하지 않는다.
+assert.equal(cartGoods.size,24);
+for(const name of ['감자','당근','무'])assert.deepEqual([cartGoods.get('crop:'+name).grade,cartGoods.get('crop:'+name).unit],['일반',200]);
+assert.equal(game.MERCHANT_LEVELS[1].slots,4);
 for(const [ids,rank,grade,unit] of [[basics,'F','일반',100],[basics,'F','희귀',150],[eMaterials,'E','일반',150]]){
   for(const id of ids){
     const key=grade==='일반'?id:id+':'+grade;
@@ -2715,10 +2718,11 @@ merchantState=game.load(JSON.stringify(merchantState));
 merchandise=merchantState.merchant;
 prepareReturn(merchantState,solpangu,8*hour);
 assert.equal(game.merchantGoods(2,merchantState).size,21);
+assert.equal(game.merchantGoods(2,{...merchantState,farmLevel:1}).size,24);
 assert.ok(game.stockMerchant(merchantState,nextVisit));
 assert.equal(merchandise.stockLevel,2);
 assert.equal(game.merchantVisitLevel(merchandise,nextVisit+hour),2);
-assert.equal(merchandise.stock.length,3);
+assert.equal(merchandise.stock.length,4);
 const beforePurchase = merchantState.gold;
 assert.ok(buy(merchandise.stock[0],nextVisit));
 assert.equal(beforePurchase-merchantState.gold,cartGoods.get(merchandise.stock[0]).unit*5);
@@ -2741,12 +2745,15 @@ game.MERCHANT_LEVELS[1]=savedTerms;
 // Rotate every possible first pick. Each grade is a distinct item.
 {
   const savedRoll=roll,seen=new Set();
-  for(let i=0;i<cartGoods.size;i++){
-    roll=(i+.5)/cartGoods.size;
+  // 농장이 없으면 작물 3종은 빠지고 재료 21종만 진열된다.
+  const shelf=game.merchantGoods(2,merchantState).size;
+  assert.equal(shelf,21);
+  for(let i=0;i<shelf;i++){
+    roll=(i+.5)/shelf;
     const time=futureVisit+(i+1)*cycle;
     assert.ok(game.stockMerchant(merchantState,time));
     const keys=merchandise.stock;
-    assert.equal(new Set(keys.map(key=>cartGoods.get(key).id)).size,3);
+    assert.equal(new Set(keys.map(key=>cartGoods.get(key).id)).size,4);
     const key=keys[0],item=cartGoods.get(key);
     seen.add(key);
     const amount=merchantState.guestWorld.items[item.id]||0;
@@ -5679,8 +5686,8 @@ console.log('첫 만남 때문에 멈춘 자리 비운 시간 이어 계산 검�
   assert.equal(game.kstDay(midnight + dayMs - 1), game.kstDay(midnight));
   assert.equal(game.ATTENDANCE_DAYS, 7);
   assert.deepEqual(game.ATTENDANCE_GOOD_CHANCES, [0.05, 0.15, 0.25, 0.4, 0.55, 0.75, 1]);
-  assert.deepEqual(game.ATTENDANCE_NORMAL, [{ item: 1 }, { item: 2 }, { item: 3 }, { gold: 100 }, { gold: 300 }, { gold: 500 }]);
-  assert.deepEqual(game.ATTENDANCE_GOOD, [{ item: 5 }, { gold: 1000 }, { book: 'recipe-book:일반' }, { id: 'costume-gacha-ticket' }]);
+  assert.deepEqual(game.ATTENDANCE_NORMAL, [{ item: 1 }, { item: 2 }, { item: 3 }, { gold: 100 }, { gold: 300 }, { gold: 500 }, { seed: 'normal' }]);
+  assert.deepEqual(game.ATTENDANCE_GOOD, [{ item: 5 }, { gold: 1000 }, { book: 'recipe-book:일반' }, { id: 'costume-gacha-ticket' }, { seed: 'good' }]);
   // 뽑을 수 있는 아이템은 일반 등급 재료뿐이다(레시피와 레시피북은 제외).
   const locked=fresh();
   const pool=game.attendanceItemPool(locked);
