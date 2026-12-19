@@ -3727,6 +3727,57 @@ for (const [inn, level] of [[4, 70], [5, 18]]) {
   assert.equal(s.evolution.dodoring, 1);
 }
 
+// A third bath seat opens at inn level 7. Rates are fixed at entry, not at checkout.
+{
+  let s=finishedOpening(6);
+  s.dodoringLetter='read';s.guestWorld.merchantGuide='read';s.hotSpringLevel=2;
+  s.discovered=game.GUESTS.filter(g=>g.lodging).map(g=>g.id);
+  s.guestWorld.introduced=s.discovered.slice();
+  s.nextGuest=1e12;s.gold=2500;s.guestWorld.items={pebble:2,'pebble:희귀':3};
+  assert.equal(game.startHotSpringConstruction(3),false);
+  assert.deepEqual([s.gold,s.guestWorld.items.pebble,s.hotSpringBuildEnd],[2500,2,0]);
+  s.inn=7;
+  for(const [gold,pebble] of [[2499,2],[2500,1]]){
+    s.gold=gold;s.guestWorld.items.pebble=pebble;
+    assert.equal(game.startHotSpringConstruction(3),false);
+    assert.deepEqual([s.gold,s.guestWorld.items.pebble,s.hotSpringBuildEnd],[gold,pebble,0]);
+  }
+  s.guestWorld.items.pebble=2;
+  assert.ok(game.startHotSpringConstruction(3));
+  assert.deepEqual([s.gold,s.guestWorld.items,s.hotSpringBuildEnd-s.t],[0,{'pebble:희귀':3},2*hour]);
+  assert.equal(game.startHotSpringConstruction(3),false);
+  assert.equal(game.ticketCost(s,'spring'),1);
+  const building=JSON.stringify(s);
+  game.advance(119*minute,true);
+  s=game.load(JSON.stringify(s));
+  assert.equal(s.hotSpringBuildEnd-s.t,minute);
+  for(const guest of [bami,haeba,puru,jinuk])prepareReturn(s,guest);
+  for(const guest of [bami,haeba]){
+    queuedRolls=[.25,.95,.99];
+    assert.ok(game.checkIn(guest,game.HOT_SPRING));
+  }
+  assert.equal(game.checkIn(puru,game.HOT_SPRING),false);
+  game.advance(minute,true);
+  assert.deepEqual([s.hotSpringLevel,s.hotSpringBuildEnd,game.HOT_SPRING.capacity(s)],[3,0,3]);
+  queuedRolls=[.25,.95,.99];
+  assert.ok(game.checkIn(puru,game.HOT_SPRING));
+  assert.equal(game.checkIn(jinuk,game.HOT_SPRING),false);
+  s=game.load(JSON.stringify(s));
+  assert.deepEqual(s.guests.map(g=>g.service.ratePerBlock),[5,5,7]);
+  assert.deepEqual(s.buildNotices.filter(k=>k==='spring:3'),['spring:3']);
+  const third=s.guests[2];
+  for(const [elapsed,fee] of [[10,7],[11,14]]){
+    const stay={...third,left:third.total-elapsed*minute};
+    assert.equal(game.visitBill(stay).services,fee);
+    assert.deepEqual(game.visitBill({...stay,kind:'room',roomRate:10}),{room:Math.ceil(elapsed/10)*10,services:fee,total:Math.ceil(elapsed/10)*17});
+  }
+  assert.equal(game.startHotSpringConstruction(),false);
+  s=game.load(building);s.innTickets=1;
+  assert.ok(game.spendTimeTickets(s,'spring'));
+  assert.deepEqual([s.hotSpringLevel,s.hotSpringBuildEnd,s.innTickets],[3,0,0]);
+  assert.equal(game.spendTimeTickets(s,'spring'),false);
+}
+
 // Pay for two independent builds, restore each clock, and open exactly one bath seat.
 {
   let inn = finishedOpening(2);

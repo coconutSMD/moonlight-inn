@@ -1243,6 +1243,19 @@ def prepare_hot_spring(art, check_only):
                 strip.paste(bank.resize((320, 16), Image.Resampling.NEAREST), (0, frame * 160 + 120))
             images[portrait] = strip.crop((0, 0, 320, 160))
             images[flow] = strip
+    # The third pool has separate steam sheets so guests sit behind the steam.
+    level3 = {}
+    for key, part in [('src', 'day'), ('day', 'day-body-flow'), ('moon', 'night-body-flow'),
+                      ('steamDay', 'day-steam-flow'), ('steamMoon', 'night-steam-flow')]:
+        source = root / 'level-3' / f'level3-{part}.webp'
+        target = 'img/hot-spring/' + source.name
+        with Image.open(source) as image:
+            size = (416, 160 if key == 'src' else 24 * 160)
+            if image.mode != 'RGBA' or image.size != size:
+                sys.exit(f'{source}은 {size[0]}×{size[1]}px 투명 그림이어야 해요')
+            level3[key] = target
+            if not check_only:
+                images[target] = image.copy()
     for source in [pool, *sheets]:
         with Image.open(source) as image:
             size = (384, 256) if source == pool else (1024, 768)
@@ -1255,7 +1268,7 @@ def prepare_hot_spring(art, check_only):
                 images[target] = image.copy()
     if not check_only:
         write_dev_images(images, lambda world: world.update(hotSpring={
-            'src': pool_target, 'level2': {'src': portrait, 'sheet': flow}, 'guests': guests}))
+            'src': pool_target, 'level2': {'src': portrait, 'sheet': flow}, 'level3': level3, 'guests': guests}))
 
 def prepare_merchant_shop(art, check_only):
     root = Path(art) / 'merchant-shop'
