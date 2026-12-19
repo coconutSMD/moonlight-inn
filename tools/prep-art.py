@@ -155,7 +155,7 @@ def load_dev_guests(art):
             ('walkFront', 4, 12, {'src': 'walk-front'}),
             ('walkBack', 4, 12, {'src': 'walk-back'}),
             ('lookAround', 4, 12, {'src': 'look-around'}),
-            ('doze', 4, {'sleepy-duck-2': 48, 'sleepy-duck-3': 64}.get(folder.name, 32), {'src': 'doze'}),
+            ('doze', 4, {'sleepy-duck-2': 48, 'sleepy-duck-3': 64, 'dulian-2': 48, 'dulian-3': 64}.get(folder.name, 32), {'src': 'doze'}),
             ('welcome', 4, 12, {'src': 'lantern-lift'}),
             ('checkCloth', 4, 12, {'src': 'check-cloth'}),
             ('healServe', 4, 12, {'src': 'heal-serve'}),

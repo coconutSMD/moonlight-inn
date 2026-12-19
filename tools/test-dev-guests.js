@@ -15,7 +15,7 @@ const createGame = new Function('Math', logic + `
   return { TASTE_SLOTS, diningChoices, storePreparedDish, learnedRecipes, dishSalesReport, recentDishSales, diningPortions, grantDevGold, setQuickWork, MERCHANT, MERCHANT_LEVELS, MERCHANT_UNIT_GOLD, rewardUnlocked, roomRate, roomCap, merchantLevel, merchantGoods, merchantSchedule, stockMerchant, buyMerchantBundle, GUESTS, GUEST_ADVENTURES, GUEST_ADVENTURE_RULES, GUEST_VISIT_RANK_WEIGHTS, GUEST_LEVEL_COSTS, INN_SERVICES, LODGING_SERVICE, HOT_SPRING, startHotSpringConstruction, formatTripReport, ATLAS_PLACES, visibleAtlasPlaces,
     resolveGuestLoot, checkIn, spawnGuest, extraServiceChance, serviceMood, completeGuestIntroduction, startGuestTrip, occupiedRooms, upgradeInn, startBoardConstruction, startRestaurantConstruction, DODORING_CARD_CUES, BAMI_CUES, HAEBA_CUES, PURU_CUES, DOR_CUES, giveDorMaterials, finishGuestDebut, settleAwayTime, resumeAwayBacklog, advance, formatElapsedTime, formatTripTime, activitiesFor, stayActivityAt,
     nextAffinityNotice, promoteAffinity, dismissAffinityNotice, GUEST_AFFINITY, GIFT_GRADE_WEIGHTS, GUEST_RARITIES, chooseTripGift, givePlayerItem, completeAffinityEvent, discoverPreference, updateGuestGrowth, finishDodoringEvolution,
-    unreadEntry, markRead, recipeBookChoices, readRecipeBook, acknowledgeGuestNotice, visitBill, ITEM_CATALOG, RECIPE_CATALOG, startCooking, collectCookedDish, kstDay, attendanceStatus, claimAttendance, attendanceFrom, attendanceItemPool, ATTENDANCE_GOOD_CHANCES, ATTENDANCE_NORMAL, ATTENDANCE_GOOD, ATTENDANCE_DAYS, COOKING_ENHANCE_CHANCES, cookingEnhanceCost, enhanceBlock, cookedQuantity, nextEnhanceChance, canEnhanceCookedDish, enhanceCookedDish,
+    unreadEntry, markRead, recipeBookChoices, readRecipeBook, acknowledgeGuestNotice, visitBill, ITEM_CATALOG, RECIPE_CATALOG, startCooking, collectCookedDish, cookingStationCount, freeCookingStation, dishSpaceLeft, kstDay, attendanceStatus, claimAttendance, attendanceFrom, attendanceItemPool, ATTENDANCE_GOOD_CHANCES, ATTENDANCE_NORMAL, ATTENDANCE_GOOD, ATTENDANCE_DAYS, COOKING_ENHANCE_CHANCES, cookingEnhanceCost, enhanceBlock, cookedQuantity, nextEnhanceChance, canEnhanceCookedDish, enhanceCookedDish,
     buyInnTickets, COSTUME_CATEGORIES, COSTUME_SLOTS, COSTUME_GRADES, COSTUME_POOLS, COSTUMES, COSTUME_BY_ID, costumeCategory, keeperPaint, wornLayers, drawCostumes, rollCostume, applyCostume, exchangeCostumeTicket, grantDevCostumes, wardrobeOpen,
     keeperFrom, keeperStats, keeperNeed, gainKeeperExp, keeperOpenDays, KEEPER_MAX_LEVEL, claimExamGift,
     regenKeeperHp, keeperHpNextMs, KEEPER_HP_REGEN_MS, startPlayerAdventure, finishPlayerAdventure, playerAdventureOpen, playerAdventurePlaces, minigameRound, MINIGAMES, PLAYER_ADVENTURE_GRADES, PLAYER_ADVENTURE_COST, PLAYER_ADVENTURE_EXP,
@@ -422,6 +422,7 @@ const mogu = game.GUESTS.find(g => g.id === 'mogu');
 const todok = game.GUESTS.find(g => g.id === 'todok');
 const miyo = game.GUESTS.find(g => g.id === 'miyo');
 const deokcheol = game.GUESTS.find(g => g.id === 'sleepy-duck');
+const dulian = game.GUESTS.find(g => g.id === 'dulian');
 for(const guest of game.GUESTS)assert.ok(guest.giftLine?.trim(),guest.name+' 선물 대사 누락');
 assert.equal(new Set(game.GUESTS.map(g=>g.giftLine)).size,game.GUESTS.length,'손님별 선물 대사 중복');
 // 동료·시설·요리를 모두 합쳐 각 줄은 세 칸까지만 쓴다.
@@ -432,7 +433,7 @@ for(const guest of game.GUESTS){
     assert.ok(tastes.length<=game.TASTE_SLOTS,guest.name+' '+label+' 한도 초과 '+tastes.join(', '));
   }
 }
-const initialGuestStats = { dodoring: 1, bami: 1, haeba: 1, puru: 1, dor: 1, namuna: 1, jinuk: 1, bosong: 1, yeoul: 1, beoseo: 1, chamusae: 1, danhong: 1, soongi: 1, solpangu: 1, eunaeng: 1, mogu: 1, todok: 1, miyo: 1, 'sleepy-duck': 1 };
+const initialGuestStats = { dodoring: 1, bami: 1, haeba: 1, puru: 1, dor: 1, namuna: 1, jinuk: 1, bosong: 1, yeoul: 1, beoseo: 1, chamusae: 1, danhong: 1, soongi: 1, solpangu: 1, eunaeng: 1, mogu: 1, todok: 1, miyo: 1, 'sleepy-duck': 1, dulian: 1 };
 assert.deepEqual([jinuk.number, jinuk.name, jinuk.village], [7, '지눅', '네이처 마을']);
 assert.equal(jinuk.adventureRank, 'F');
 assert.deepEqual(jinuk.likes, ['service:hot-spring']);
@@ -445,7 +446,7 @@ for (const [idx,id] of duckArt.entries()) {
   assert.deepEqual([sheet.columns,sheet.frames],[4,[32,48,64][idx]]);
   assert.equal(sheet.src.split('?')[0], 'img/guests/'+id+'/doze.webp');
 }
-for(const id of [...Object.keys(initialGuestStats),'dodoring-2','dodoring-3','bami-2','bami-3','mogu-2','mogu-3','todok-2','todok-3','miyo-2','miyo-3',...duckArt.slice(1)]){
+for(const id of [...Object.keys(initialGuestStats),'dodoring-2','dodoring-3','bami-2','bami-3','mogu-2','mogu-3','todok-2','todok-3','miyo-2','miyo-3',...duckArt.slice(1),'dulian-2','dulian-3']){
   const pose=worldArt.restaurant.guests[id];
   assert.equal(pose.columns,1,id);
   assert.equal(pose.frames,24,id);
@@ -1700,7 +1701,7 @@ for(const file of fs.readdirSync(characterDocs)){
 
 // Chamusae's first admission reveals the north village and gives one tutorial book.
 {
-  assert.deepEqual([chamusae.number,chamusae.adventureRank,chamusae.village],[17,'E','애니모을']);
+  assert.deepEqual([chamusae.number,chamusae.adventureRank,chamusae.village],[18,'E','애니모을']);
   assert.deepEqual([chamusae.skill.name,chamusae.skill.damage,chamusae.skill.hits],['쪼기',5,3]);
   assert.deepEqual({...chamusae.skill,damage:7,hits:4}.description(),
     ['차무새가 강한 부리로 상대의 이마를 4번 연속 쫀다. 한 번에 ',7,'의 피해를 입힌다.']);
@@ -1795,7 +1796,7 @@ for(const file of fs.readdirSync(characterDocs)){
 
 // Full catalog order is independent of discovery order and visit selection.
 {
-  const expected=[dodoring,bami,puru,haeba,namuna,dor,jinuk,danhong,beoseo,bosong,yeoul,eunaeng,solpangu,miyo,todok,soongi,chamusae,mogu,deokcheol];
+  const expected=[dodoring,bami,puru,haeba,namuna,dor,jinuk,danhong,beoseo,bosong,yeoul,eunaeng,solpangu,miyo,dulian,todok,soongi,chamusae,mogu,deokcheol];
   assert.deepEqual(game.GUEST_CATALOG,expected);
   expected.forEach((guest,i)=>assert.equal(guest.number,i+1));
   assert.deepEqual([...expected].reverse().sort(game.compareGuestCards),expected);
@@ -1810,10 +1811,29 @@ for(const file of fs.readdirSync(characterDocs)){
   assert.deepEqual([deokcheol.likes,deokcheol.dislikes,game.hasDebutScene(deokcheol),deokcheol.affinityEvents],[[],[],false,undefined]);
   assert.deepEqual([game.guestSkillGrade(deokcheol),skill.name,skill.target,skill.damage],['일반','번개 창','line',50]);
   assert.deepEqual({...skill,damage:75}.description(),['일직선으로 번개를 쏘아 ',75,'의 데미지를 입힌다.']);
-  for(const level of [6,7]){
+  // 둘이안(노션 '둘이안'): 네이처 마을 D등급 대장장이, 첫 만남 대본 없음, 여관 7레벨부터.
+  assert.deepEqual([dulian.name,dulian.village,dulian.occupation,dulian.adventureRank,dulian.lodging.level],['둘이안','네이처 마을','대장장이','D',7]);
+  assert.deepEqual([dulian.likes,dulian.dislikes,game.hasDebutScene(dulian),dulian.affinityEvents],
+    [['guest:dor','service:hot-spring'],['guest:bosong','guest:bami'],false,undefined]);
+  assert.deepEqual([game.guestSkillGrade(dulian),dulian.skill.name,dulian.skill.icon],['일반','가시 방패',undefined]);
+  assert.equal(dulian.skill.description().map(p=>p?.value??p).join(''),'다음에 받는 피해를 1번 30 줄이고, 때린 몬스터에게 10의 피해를 되돌려 준다.');
+  assert.equal(dulian.skill.description()[1].unit,'%');
+  assert.equal(dulian.giftLine,'냄새는 안 뱄을 거예요. 아마도요!');
+  assert.deepEqual(dulian.stayActivities.slice(-3),['망치 손잡이 감는 중','냄새 빼려고 창문 여는 중','이불에 걸린 가시 떼는 중']);
+  assert.equal(dulian.guide.unlock,'여관 7레벨부터 찾아오는 둘이안을 만난다.');
+  const dulianCards=game.REQUEST_CATALOG.filter(card=>card.guestId==='dulian');
+  assert.deepEqual(dulianCards.map(card=>card.id),Array.from({length:12},(_,i)=>'Q21'+String(i+1).padStart(2,'0')));
+  assert.deepEqual(['일반','희귀','레어','고급'].map(g=>dulianCards.filter(card=>card.grade===g).length),[4,3,3,2]);
+  for(const key of ['dulian','dulian-2','dulian-3']){
+    const art=worldArt.guests[key];
+    assert.ok(art.front&&art.portrait&&art.walk&&art.doze&&worldArt.hotSpring.guests[key]&&worldArt.restaurant.guests[key],key);
+    assert.equal(art.doze.frames,{dulian:32,'dulian-2':48,'dulian-3':64}[key]);
+  }
+  for(const guest of [deokcheol,dulian])for(const level of [6,7]){
+    const {id}=guest;
     let inn=finishedOpening(level);
     inn.dodoringLetter='read';inn.guestWorld.merchantGuide='read';inn.nextGuest=1e12;
-    for(const guest of game.GUESTS)if(guest!==deokcheol)prepareReturn(inn,guest,8*hour);
+    for(const g of game.GUESTS)if(g!==guest)prepareReturn(inn,g,8*hour);
     for(const key of ['guestJournals','guestLevels','affinity','evolution'])delete inn[key][id];
     inn=game.load(JSON.stringify(inn));
     const waiting=()=>inn.guestWorld.waiting.filter(row=>row.id===id);
@@ -1836,7 +1856,7 @@ for(const file of fs.readdirSync(characterDocs)){
     game.acknowledgeGuestNotice();
     inn=game.load(JSON.stringify(inn));
     assert.deepEqual(inn.guestJournals[id].known,['skill']);
-    assert.equal(inn.seen[deokcheol.name],1);
+    assert.equal(inn.seen[guest.name],1);
     assert.equal(waiting().length,0);
     const hp=inn.keeper.hp;
     game.advance(inn.guests[0].left,true);
@@ -1852,7 +1872,7 @@ for(const file of fs.readdirSync(characterDocs)){
     assert.equal(journal.xp,rule.xp);
     assert.deepEqual(journal.items,journal.trip.items);
     assert.equal(inn.keeper.hp,hp);
-    assert.ok(game.checkIn(deokcheol,inn.guestWorld.waiting.find(row=>row.id===id).kind==='room'?game.LODGING_SERVICE:game.HOT_SPRING));
+    assert.ok(game.checkIn(guest,inn.guestWorld.waiting.find(row=>row.id===id).kind==='room'?game.LODGING_SERVICE:game.HOT_SPRING));
     assert.equal(journal.recent[0].placeId,trip.id);
     assert.equal(journal.recent[0].xp,rule.xp);
   }
@@ -2523,6 +2543,69 @@ for(const guest of game.GUESTS){
   assert.equal(kitchen.gold,0);assert.equal(kitchen.cookingEnd-kitchen.t,20*minute);
   game.advance(20*minute,true);kitchen=game.load(JSON.stringify(kitchen));
   assert.equal(game.cookedQuantity(),1);
+}
+
+// 식당 2레벨 조리대 2개(노션 '식당 2레벨'): 두 요리를 동시에 만들고 완성·강화·받기는 조리대마다 따로 한다.
+{
+  const pudding=game.RECIPE_CATALOG.find(r=>r.id==='slime-pudding');
+  const mush=game.RECIPE_CATALOG.find(r=>r.id==='mushroom-pudding');
+  const kitchenAt=level=>{
+    let s=finishedOpening(7);
+    for(const guest of game.GUESTS)prepareReturn(s,guest,8*hour);
+    s.dodoringLetter='read';s.newGuestNotice='';s.gangdamCue='';s.nextGuest=1e12;s.guestWorld.merchantGuide='read';
+    s.restaurantBuilt=true;s.restaurantLevel=level;
+    s=game.load(JSON.stringify(s));
+    game.givePlayerItem(pudding.recipeItem,'슬라임 푸딩 레시피',1);
+    game.givePlayerItem(mush.recipeItem,'버섯 푸딩 레시피',1);
+    s.gold=10000;
+    s.guestWorld.items={'slime-jelly':9,leaf:9,twig:9,'wild-mushroom':3};
+    return s;
+  };
+  let s=kitchenAt(1);
+  assert.equal(game.cookingStationCount(s),1);
+  assert.ok(game.startCooking(pudding.id));
+  assert.equal(game.freeCookingStation(s),-1);
+  assert.equal(game.startCooking(mush.id),false,'1레벨은 조리대가 하나뿐이에요');
+  s=kitchenAt(2);
+  assert.equal(game.cookingStationCount(s),2);
+  assert.ok(game.startCooking(pudding.id));
+  assert.equal(game.freeCookingStation(s),1);
+  assert.ok(game.startCooking(mush.id),'2레벨은 남은 조리대에서 바로 시작해요');
+  assert.deepEqual([s.cookingRecipe,s.cookingEnd-s.t,s.cookingRecipe2,s.cookingEnd2-s.t],[pudding.id,15*minute,mush.id,20*minute]);
+  assert.equal(game.startCooking(pudding.id),false);
+  // 접시 칸 2개는 두 조리대가 하나씩 잡아 둔다.
+  assert.equal(game.dishSpaceLeft(s,'fried-bat-wings'),0);
+  s=game.load(JSON.stringify(s));
+  assert.deepEqual([s.cookingRecipe,s.cookingEnd-s.t,s.cookingRecipe2,s.cookingEnd2-s.t],[pudding.id,15*minute,mush.id,20*minute],'다시 열어도 두 조리대가 이어져요');
+  game.advance(15*minute,true);
+  assert.deepEqual([s.cookingEnd,s.cookingEnd2-s.t],[0,5*minute],'1번만 먼저 완성돼요');
+  assert.equal(game.collectCookedDish(mush.id,1),false,'조리 중인 2번은 받을 수 없어요');
+  assert.equal(game.collectCookedDish(pudding.id,1),false);
+  game.advance(5*minute,true);
+  assert.equal(s.cookingEnd2,0);
+  // 2번만 강화하면 1번 수량은 그대로다.
+  const random=math.random;
+  math.random=()=>0;
+  try{assert.ok(game.enhanceCookedDish(mush.id,1).success);}finally{math.random=random;}
+  assert.deepEqual([game.cookedQuantity(s,0),game.cookedQuantity(s,1),s.cookingStep,s.cookingStep2],[1,2,0,1]);
+  s=game.load(JSON.stringify(s));
+  assert.deepEqual([game.cookedQuantity(s,0),game.cookedQuantity(s,1)],[1,2]);
+  assert.ok(game.collectCookedDish(mush.id,1));
+  assert.deepEqual([s.preparedDishes,s.cookingRecipe,s.cookingRecipe2],[{[mush.id]:2},pudding.id,'']);
+  assert.ok(game.startCooking(mush.id,1),'받은 조리대에서 다시 만들 수 있어요');
+  assert.ok(game.collectCookedDish(pudding.id,0));
+  assert.deepEqual(s.preparedDishes,{[mush.id]:2,[pudding.id]:1});
+  // 여관 티켓으로 2번만 바로 끝낸다.
+  s.innTickets=5;
+  assert.equal(game.ticketCost(s,'cooking2'),1);
+  assert.ok(game.spendTimeTickets(s,'cooking2'));
+  assert.deepEqual([s.cookingRecipe2,s.cookingEnd2,s.innTickets],[mush.id,0,4]);
+  // 1레벨 저장에 남은 2번 조리대 기록은 버린다.
+  const legacy=JSON.parse(JSON.stringify(s));
+  legacy.restaurantLevel=1;
+  s=game.load(JSON.stringify(legacy));
+  assert.deepEqual([s.cookingRecipe2,s.cookingEnd2,s.cookingQuantity2],['',0,1]);
+  console.log('식당 2레벨 조리대 2개 · 따로 완성·강화·받기·티켓·저장 검사 통과');
 }
 
 // 고기류는 일반 재료만 쓰고, 손님이 떠날 때 한 접시 값을 정산한다.
@@ -6179,7 +6262,7 @@ console.log('여관 주인 체력 회복·오프라인 한도, 플레이어 모�
   const game=createGame(math);
   const ids=game.GUEST_CATALOG.map(g=>g.id);
   const f=game.GUEST_CATALOG.filter(g=>g.adventureRank==='F').map(g=>g.id);
-  const duck='sleepy-duck';
+  const duck='sleepy-duck',dRank=[duck,'dulian'];
   function fixture(known,level=known.includes(duck)?7:6){
     const s=game.start();
     s.inn=level;s.openingCue='';s.boardBuilt=true;
@@ -6192,16 +6275,16 @@ console.log('여관 주인 체력 회복·오프라인 한도, 플레이어 모�
   assert.deepEqual(Object.keys(game.REQUEST_WEIGHTS),game.REQUEST_GRADES);
   assert.equal(Object.values(game.REQUEST_WEIGHTS).reduce((a,b)=>a+b),100);
   const catalog=game.REQUEST_CATALOG;
-  assert.equal(catalog.length,166);
+  assert.equal(catalog.length,178);
   assert.equal(new Set(catalog.map(c=>c.id)).size,catalog.length);
-  for(const [guestId,first,length] of [['mogu',1601,10],['todok',1701,8],['miyo',1801,10],[duck,1901,12]]){
+  for(const [guestId,first,length] of [['mogu',1601,10],['todok',1701,8],['miyo',1801,10],[duck,1901,12],['dulian',2101,12]]){
     assert.deepEqual(catalog.filter(c=>c.guestId===guestId).map(c=>c.id),
       Array.from({length},(_,i)=>'Q'+(first+i)));
   }
   for(const id of ids){
     const list=catalog.filter(c=>c.guestId===id);
     assert.deepEqual(game.REQUEST_GRADES.map(g=>list.filter(c=>c.grade===g).length),
-      f.includes(id)?[4,4,0,0,0,0,0,0]:[4,3,3,id===duck?2:0,0,0,0,0]);
+      f.includes(id)?[4,4,0,0,0,0,0,0]:[4,3,3,dRank.includes(id)?2:0,0,0,0,0]);
   }
   for(const c of catalog){
     assert.match(c.id,/^Q\d{4}$/);
@@ -6211,12 +6294,12 @@ console.log('여관 주인 체력 회복·오프라인 한도, 플레이어 모�
     for(const {id,amount} of c.materials){
       assert.ok(Number.isSafeInteger(amount)&&amount>0);
       const item=game.ITEM_CATALOG.get(id),unit=game.MERCHANT_UNIT_GOLD[item.rank][item.grade];
-      if(c.guestId===duck)assert.ok([150,200].includes(unit),c.id);
+      if(dRank.includes(c.guestId))assert.ok([150,200].includes(unit),c.id);
       else assert.equal(unit,f.includes(c.guestId)?100:150,c.id);
       total+=amount;value+=unit*amount;
     }
     assert.equal(c.gold,value*7/10,c.id);
-    const counts=c.guestId===duck?{일반:[3,4],희귀:[4,5],레어:[6],고급:[7,8]}:{일반:[3,4],희귀:[5,6],레어:[7]};
+    const counts=dRank.includes(c.guestId)?{일반:[3,4],희귀:[4,5],레어:[6],고급:[7,8]}:{일반:[3,4],희귀:[5,6],레어:[7]};
     assert.ok(counts[c.grade].includes(total),c.id);
     const s=fixture([c.guestId]),day=game.kstDay(midnight);
     s.requests={day,cards:[{id:c.id,solved:false}]};
@@ -6335,4 +6418,4 @@ console.log('여관 주인 체력 회복·오프라인 한도, 플레이어 모�
   backup.requests.cards[0].gold=99999;
   assert.equal(game.load(backup).requests,null);
 }
-console.log('고정 의뢰 166장·3만일 추첨·해금·품질 구분·자정·중복 수령 방지·저장 이관 검사 통과');
+console.log('고정 의뢰 178장·3만일 추첨·해금·품질 구분·자정·중복 수령 방지·저장 이관 검사 통과');
