@@ -852,22 +852,30 @@ def check_item_book(browser, url):
     page.goto(url + "dev/version.json")
     page.evaluate("""() => {
         const ids=['dodoring','bami','haeba','puru','dor','namuna','jinuk'];
-        localStorage.setItem('moonlight-inn-v1:dev:confirmed-release','999.0/999.0');
-        localStorage.setItem('dev:moonlight-inn-v1', JSON.stringify({
+        localStorage.setItem('test:codex:moonlight-inn-v1:dev:confirmed-release','999.0/999.0');
+        localStorage.setItem('test:codex:dev:moonlight-inn-v1', JSON.stringify({
             v:1,season:1,innkeeper:'솔잎',inn:3,examGiftClaimed:true,examGiftMaterialsClaimed:true,welcomeLevels:[2,3],boardBuilt:true,
             heroes:{},parties:[],guests:[],gold:1000,openingCue:'',dodoringLetter:'read',
             nextGuest:1e12,lastSeen:Date.now(),discovered:ids,
             guestWorld:{introduced:ids,guestbookGuide:'read',itemGuide:'read',merchantGuide:'read',
-                recipes:['slime-pudding','bone-soup'],items:{twig:9,'twig:희귀':2},
+                recipes:['bone-soup','slime-pudding'],items:{twig:9,'twig:희귀':2},
                 discoveredItems:['twig:희귀','slime-jelly','twig'],readCatalog:{items:['twig'],recipes:['slime-pudding']}}
         }));
     }""")
-    page.goto(url + "dev/")
+    page.goto(url + "dev/?test=codex")
+    expect(page).to_have_title(re.compile(r"^\[테스트 · Codex\] 모량여관 개발판"))
+    expect(page.locator('#test-profile')).to_have_text("테스트 · Codex")
+    expect(page.locator('#test-profile')).to_have_css("background-color", "rgb(140, 41, 35)")
     expect(page.locator('#loading')).to_be_hidden(timeout=30000)
+    slots = page.locator('.collection-page .catalog-grid > .catalog-slot')
+    hidden = slots.and_(page.locator('.undiscovered[aria-hidden=true]:empty:not([data-item-bg])'))
     page.locator('[data-tab=guide]').tap()
     page.locator('[data-act=guide-open][data-id=items]').tap()
     tiles = page.locator('.catalog-slot [data-group=items]')
     expect(tiles).to_have_count(3)
+    expect(hidden).to_have_count(18)
+    for index, item in [(0, 'twig'), (7, 'slime-jelly'), (14, 'twig:희귀')]:
+        expect(slots.nth(index).locator('[data-group=items]')).to_have_attribute('data-id', item)
     expect(page.locator('[data-group=items][data-unread]')).to_have_count(2)
     tiles.first.tap()
     spread = page.locator('.item-records .book-spread')
@@ -926,6 +934,9 @@ def check_item_book(browser, url):
     recipes.tap()
     dishes = page.locator('.catalog-slot [data-group=recipes]')
     expect(dishes).to_have_count(2)
+    expect(hidden).to_have_count(47)
+    expect(slots.nth(0).locator('[data-group=recipes]')).to_have_attribute('data-id', 'slime-pudding')
+    expect(slots.nth(3).locator('[data-group=recipes]')).to_have_attribute('data-id', 'bone-soup')
     expect(dishes.first).not_to_have_attribute("data-unread", "")
     expect(dishes.last).to_have_accessible_description("새 소식")
     dishes.first.tap()

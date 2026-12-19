@@ -772,19 +772,29 @@ def check_overdue_welcome(browser, public, captures=None):
 
 
 def check_recipe_welcome(browser, public):
-    ctx = browser.new_context(locale="ko-KR", has_touch=True, viewport={"width": 1000, "height": 750})
+    ctx = browser.new_context(locale="ko-KR", has_touch=True, viewport={"width": 1000, "height": 750},
+                              service_workers="block")
+    ctx.route("https://**/*", lambda route: route.abort())
     page = ctx.new_page()
-    url = public + "dev/"
-    open_fixture_storage(page, url)
+    key = "test:codex:" + DEV_KEY
+    url = public + "dev/?test=codex"
+    page.goto(public + "dev/version.json")
+    page.evaluate("localStorage.setItem('test:codex:moonlight-inn-v1:dev:confirmed-release','999.0/999.0')")
     ids = ["dodoring", "bami", "puru", "haeba", "dor"]
     progress = {
         "v": 1, "innkeeper": "솔잎", "inn": 5, "examGiftClaimed": True, "examGiftMaterialsClaimed": True, "welcomeLevels": [2, 3], "gold": 0, "heroes": {}, "parties": [], "openingCue": "", "dodoringLetter": "read",
         "restaurantBuildEnd": 1000, "boardBuilt": True, "nextGuest": 10**12, "discovered": ids,
         "guestWorld": {"guestbookGuide": "read", "merchantGuide": "read", "itemGuide": "read", "introduced": ids,
-                       "items": {"twig": 1}, "recipes": ["slime-pudding", "mushroom-pudding", "fried-bat-wings"]},
+                       # Leave only bone soup unlearned among the ten ordinary recipes.
+                       "items": {"twig": 1}, "recipes": ["slime-pudding", "mushroom-pudding", "fried-bat-wings",
+                           "steamed-potato", "carrot-sticks", "braised-radish", "mushroom-skewers",
+                           "potato-mushroom-stir-fry", "radish-bone-soup"]},
     }
-    page.evaluate("""([k,s])=>{s.lastSeen=Date.now()-2000;localStorage.setItem(k,JSON.stringify(s))}""", [DEV_KEY, progress])
+    page.evaluate("""([k,s])=>{s.lastSeen=Date.now()-2000;localStorage.setItem(k,JSON.stringify(s))}""", [key, progress])
     page.goto(url)
+    expect(page).to_have_title(re.compile(r"^\[테스트 · Codex\] 모량여관 개발판"))
+    expect(page.locator("#test-profile")).to_have_text("테스트 · Codex")
+    expect(page.locator("#test-profile")).to_have_css("background-color", "rgb(140, 41, 35)")
     page.get_by_role("dialog", name="식당 1레벨 건설 완료!").get_by_role("button", name="확인").tap()
     welcome = page.get_by_role("dialog", name="웰컴 이벤트")
     expect(welcome.locator(".welcome-gift")).to_have_text("일반 레시피북 1권")
@@ -799,7 +809,7 @@ def check_recipe_welcome(browser, public):
     page.reload()
     expect(page.locator("#loading")).to_be_hidden()
     expect(welcome).to_have_count(0)
-    saved = page.evaluate("k=>JSON.parse(localStorage.getItem(k))", DEV_KEY)
+    saved = page.evaluate("k=>JSON.parse(localStorage.getItem(k))", key)
     assert not saved["recipeWelcomePending"] and "recipe-book:일반" not in saved["guestWorld"]["items"]
     assert "bone-soup" in saved["guestWorld"]["recipes"]
     ctx.close()
