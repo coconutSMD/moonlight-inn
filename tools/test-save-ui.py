@@ -626,7 +626,7 @@ def check_offline_build_notices(browser, public):
 
 def check_adventure_start(browser, public, *, dev=True):
     """Do not charge for an unplayable round, or skip an interrupted first guide."""
-    for game, roll in (("cards", 0.8), ("sweep", 0.2)):
+    for game, roll in (("cards", 0.7), ("sweep", 0.1)):
         ctx = browser.new_context(locale="ko-KR", has_touch=True, is_mobile=True, service_workers="block",
                                   viewport={"width": 1024, "height": 600})
         page = ctx.new_page()
@@ -1027,6 +1027,8 @@ def check_return_settlements(browser, public):
         else:
             expect(report).to_have_count(0)
         expect(page.get_by_role("dialog", name="선물을 받았어요!")).to_have_count(0)
+        # 정산을 마친 기록이 기기 사본에 쓰일 때까지 기다린다.
+        page.wait_for_function("k => JSON.parse(localStorage.getItem(k))?.stats", arg=DEV_KEY)
         progress = page.evaluate("k => JSON.parse(localStorage.getItem(k))", DEV_KEY)
         assert progress["stats"]["guests"] == 1
         assert progress["guestWorld"]["items"]["twig"] == (4 if gift else 3)

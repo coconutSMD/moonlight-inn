@@ -31,7 +31,7 @@ def play(browser, url, width, height, level, captures):
     page.evaluate("""([key,inn])=>{
         const ids=inn===1?['dodoring']:['dodoring','bami','puru'];
         localStorage.setItem(key,JSON.stringify({v:1,inn,gold:0,innkeeper:'솔잎',heroes:{},parties:[],discovered:ids,
-            openingCue:'',dodoringLetter:'read',guestWorld:{introduced:ids},buildEnd:inn===1?1000:0,
+            openingCue:'',dodoringLetter:'read',guestWorld:inn>=2?{introduced:ids,bagUnlocked:true,itemGuide:'read'}:{introduced:ids},buildEnd:inn===1?1000:0,
             nextGuest:1e9,lastSeen:Date.now()}));
     }""", [key, level])
     page.goto(url + "dev/?t=12:00")

@@ -15,7 +15,7 @@ from playwright.sync_api import expect, sync_playwright
 from ui_fixtures import advance_until_visible, clear_fixture_database, open_fixture_storage
 
 
-GUEST_COUNT = 19
+GUEST_COUNT = 20
 
 
 class QuietServer(SimpleHTTPRequestHandler):
@@ -186,7 +186,8 @@ def check_window_pictures(browser, url):
 def check_village_requests(browser, url, captures=None):
     """A day of village requests persists, spends once and expires at KST midnight."""
     source = (Path(__file__).resolve().parents[1] / "dev/index.html").read_text(encoding="utf-8")
-    catalog = json.loads(source.split('const REQUEST_CATALOG=', 1)[1].split('\n];', 1)[0] + ']')
+    catalog_source = source.split('const REQUEST_CATALOG=', 1)[1].split('\n];', 1)[0]
+    catalog = json.loads(re.sub(r'/\*.*?\*/', '', catalog_source) + ']')
     cards = {card['id']: card for card in catalog}
     guest_names = dict(re.findall(r"\{id:'([^']+)',name:'([^']+)',village:", source))
     size = {"width": 1280, "height": 800}
@@ -587,7 +588,7 @@ def check_guest_card_order(browser, url):
     page = ctx.new_page()
     page.goto(url + "dev/version.json")
     slots = ["dodoring", "bami", None, "haeba", None, "dor", None, "danhong",
-             None, "bosong", None, None, "solpangu", None, None, None, "chamusae", None, None]
+             None, "bosong", None, None, "solpangu", None, None, None, None, "chamusae", None, None]
     page.evaluate("""ids => {
         localStorage.setItem('moonlight-inn-v1:dev:confirmed-release','999.0/999.0');
         localStorage.setItem('dev:moonlight-inn-v1',JSON.stringify({
@@ -667,7 +668,7 @@ def check_guest_card_order(browser, url):
         if number == "006":
             assert page.locator(".book-intro").evaluate("el => parseFloat(getComputedStyle(el).fontSize)") > busy_size
     page.get_by_role("button", name="애니모을 책갈피").tap()
-    expect(page.locator(".book-folio b")).to_have_text("017")
+    expect(page.locator(".book-folio b")).to_have_text("018")
     expect(page.locator(".book-name h2")).to_have_text("차무새")
     page.locator('.book-sections [data-id="bonds"]').tap()
     expect(page.locator(".book-facts dt")).to_have_text(["모험가 등급", "고유 유물", "고유 스킬"])
@@ -744,7 +745,7 @@ def check_guest_skill(browser, url, captures=None):
                 "작은 목검으로 있는 힘껏 내리쳐 (15)의 피해를 입힌다. 치명타가 발생할 수 있다.", "(15)")
     page.locator('.book-flip[data-step="-1"]').tap()
     expect(page.locator(".book-name h2")).to_have_text("굴이")
-    expect(page.locator(".book-folio b")).to_have_text("015")
+    expect(page.locator(".book-folio b")).to_have_text("016")
     expect(page.locator(".book-facts dd")).to_have_text(["F", "?"])
     expect(skill).to_have_count(0)
     page.locator('.book-flip[data-step="-1"]').tap()
@@ -1379,7 +1380,7 @@ def check_puru_debut(browser, url):
     open_fixture_storage(page, url + "dev/")
     page.evaluate("""() => localStorage.setItem('dev:moonlight-inn-v1', JSON.stringify({
         v:1, innkeeper:'솔잎', inn:1, gold:0, buildEnd:1000, heroes:{}, parties:[], openingCue:'', discovered:['dodoring'],
-        guestWorld:{guestbookGuide:'read',introduced:['dodoring']}, seen:{도도링:1}, nextGuest:5000,
+        guestWorld:{guestbookGuide:'read',introduced:['dodoring'],bagUnlocked:true,itemGuide:'read'}, seen:{도도링:1}, nextGuest:5000,
         dodoringLetter:'read', lastSeen:Date.now()
     }))""")
     page.goto(url + "dev/?t=15:00")
@@ -1607,7 +1608,7 @@ def check_deokcheol_visit(browser, url, captures=None):
     page.route(url + "dev/?t=14:00", test_inn)
     page.evaluate("""() => {
         const ids=['dodoring','bami','haeba','puru','dor','namuna','jinuk','bosong','yeoul','beoseo',
-                   'danhong','chamusae','soongi','solpangu','eunaeng','mogu','todok','miyo'];
+                   'danhong','chamusae','soongi','solpangu','eunaeng','mogu','todok','miyo','dulian'];
         localStorage.setItem('dev:moonlight-inn-v1', JSON.stringify({
             v:1,season:1,innkeeper:'솔잎',inn:7,gold:1000,examGiftClaimed:true,examGiftMaterialsClaimed:true,battleGuideDone:true,welcomeLevels:[2,3,5],boardBuilt:true,
             heroes:{},parties:[],guests:[],openingCue:'',dodoringLetter:'read',discovered:ids,
@@ -1633,7 +1634,7 @@ def check_deokcheol_visit(browser, url, captures=None):
     page.clock.run_for(400)
     expect(page.locator(".book-name h2")).to_have_text("덕철이")
     expect(page.locator(".book-village")).to_contain_text("애니모을")
-    expect(page.locator(".book-folio b")).to_have_text("019")
+    expect(page.locator(".book-folio b")).to_have_text("020")
     page.locator('.book-sections [data-id="bonds"]').tap()
     skill = page.locator(".book-skill")
     expect(page.locator(".book-facts dd").first).to_have_text("D")
@@ -2073,7 +2074,7 @@ def check_visit_bills(browser, url, captures=None):
                 stays.push(room(3,'haeba',5*m,60*m),waiting(4,'dor',5),waiting(5,'puru',0));
             }
             const known=level===4?ids:['dodoring','bami','puru'];
-            localStorage.setItem('moonlight-inn-v1',JSON.stringify({
+            localStorage.setItem('dev:moonlight-inn-v1',JSON.stringify({
                 v:1,innkeeper:'솔잎',inn:level,examGiftClaimed:true,examGiftMaterialsClaimed:true,welcomeLevels:[2,3,5].filter(n=>n<=level),gold:996,heroes:{},parties:[],openingCue:'',dodoringLetter:'read',
                 boardBuilt:level===4,hotSpringLevel:level===4?1:0,discovered:known,
                 guestWorld:{guestbookGuide:'read',introduced:known,merchantGuide:'read',preferenceGuide:'read'},
@@ -2168,6 +2169,11 @@ def check_first_guest_timing(browser, url):
     page.clock.install(time=now)
     page.clock.pause_at(now + timedelta(seconds=1))
     page.goto(url + "dev/")
+    # 로딩 화면이 끝난 뒤부터 첫 손님을 기다린다.
+    for _ in range(300):
+        if page.locator("#loading.done").count():
+            break
+        page.clock.run_for(100)
     actor = page.locator("#opening .opening-actor")
     page.clock.run_for(50)
     page.clock.fast_forward(4700)  # A delayed frame still counts toward the opening wait.
@@ -2505,7 +2511,8 @@ def check_spring_upgrade(browser, url, captures=None):
     expect(panel.locator("#spring-occupancy")).to_contain_text("2 / 2")
     expect(panel).to_contain_text("10분당 5골드")
     expect(panel.locator("[data-act=build-spring]")).to_have_count(0)
-    expect(lock).to_have_count(0)
+    # 개발판은 여관 7레벨에 온천 3레벨을 연다.
+    expect(lock).to_contain_text("여관 7레벨에서 해금돼요.")
     assert not errors, errors
     ctx.close()
 
@@ -2525,7 +2532,7 @@ def check_hot_spring(browser, url):
         localStorage.setItem('dev:moonlight-inn-v1',JSON.stringify({
             v:1, innkeeper:'솔잎', inn:2,examGiftClaimed:true,examGiftMaterialsClaimed:true,welcomeLevels:[2], gold:1700, wood:0, ore:0, heroes:{}, parties:[], boardBuilt:true,
             openingCue:'', dodoringLetter:'read', discovered:ids, seen:{도도링:2,바미:2,해바:1},
-            guestWorld:{guestbookGuide:'read',introduced:ids,items:{pebble:2,twig:2}}, nextGuest:9015000, lastSeen:Date.now(),
+            guestWorld:{guestbookGuide:'read',introduced:ids,items:{pebble:2,twig:2},bagUnlocked:true,itemGuide:'read'}, nextGuest:9015000, lastSeen:Date.now(),
             guestJournals:{haeba:{trip:{id:'observe-ants',name:'개미 관찰하기',durationMs:9010000,leftMs:9010000,items:{},xp:0}}}
         }));
     }""")
@@ -2669,15 +2676,16 @@ def check_inn_center(browser, url):
     for level in range(1, 6):
         open_fixture_storage(page, url + "dev/")
         page.evaluate("""level => {
-            const ids=['dodoring','bami','haeba','puru','dor','namuna','jinuk','bosong','yeoul','beoseo'];
-            localStorage.setItem('moonlight-inn-v1',JSON.stringify({
+            const ids=['dodoring','bami','haeba','puru','dor','namuna','jinuk','bosong','yeoul','beoseo','danhong','solpangu','chamusae','soongi','eunaeng'];
+            localStorage.setItem('dev:moonlight-inn-v1',JSON.stringify({
                 v:1,innkeeper:'솔잎',inn:level,examGiftClaimed:true,examGiftMaterialsClaimed:true,welcomeLevels:[2,3,5].filter(n=>n<=level),boardBuilt:level>=2,hotSpringLevel:level>=4?2:level===3?1:0,
-                restaurantBuilt:level>=5,merchant:{firstVisitAt:Date.now()-300000},heroes:{},parties:[],
+                restaurantBuilt:level>=5,merchant:{firstVisitAt:Date.now()-300000},gold:1000,heroes:{},parties:[],
                 guests:[],openingCue:'',dodoringLetter:'read',nextGuest:1e12,lastSeen:Date.now(),
                 discovered:ids,guestWorld:{introduced:ids,merchantGuide:'read',guestbookGuide:'read',preferenceGuide:'read'}
             }));
         }""", level)
         page.goto(url + "dev/?t=12:00")
+        expect(page.locator("#loading")).to_be_hidden(timeout=30000)
         for w,h in [(1000,750),(1280,800),(844,390),(390,844),(320,568)]:
             page.set_viewport_size({"width":w,"height":h})
             page.wait_for_function("""() => {
@@ -2842,11 +2850,12 @@ def check_adventure_frame(browser, url):
                 };
             }""")
         # Pick a predictable game for this one start. Other randomness stays untouched.
-        page.evaluate("""roll => {
-            const random=Math.random;
-            Math.random=()=>roll;
+        # The first two rolls pick the place and the game. The rest deal the board as before shisen was added.
+        page.evaluate("""([game, deal]) => {
+            const random=Math.random,rolls=[game,game];
+            Math.random=()=>rolls.length?rolls.shift():deal;
             try {document.querySelector('[data-act=adv-play]').click()} finally {Math.random=random}
-        }""", {"cards": 0.8, "sweep": 0.2, "dance": 0.5}[game])
+        }""", {"sweep": [0.1, 0.2], "dance": [0.3, 0.5], "cards": [0.6, 0.8], "shisen": [0.9, 0.9]}[game])
         expect(page.locator(".adv-guide")).to_have_attribute("data-guide", game)
         assert colors()[:2] == ready[:2]
         guide_next = page.locator(".adv-guide-page.on .adv-start")
@@ -3149,7 +3158,7 @@ def check_merchant(browser, url):
     page.reload()
     expect(sprite).to_have_attribute("data-sheet", asset_url("img/guests/gangdam-2/idle.webp"))
     trader.tap()
-    expect(offers).to_have_count(3)
+    expect(offers).to_have_count(4)
     expect(shop.locator("[data-merchant-xp]")).to_have_text("0 / 20")
     expect(shop.locator(".merchant-offer[data-sold]")).to_have_count(0)
     for offer in offers.all():
