@@ -5935,11 +5935,13 @@ console.log('여관 주인 체력 회복·오프라인 한도, 플레이어 모�
   assert.deepEqual(Object.keys(game.REQUEST_WEIGHTS),game.REQUEST_GRADES);
   assert.equal(Object.values(game.REQUEST_WEIGHTS).reduce((a,b)=>a+b),100);
   const catalog=game.REQUEST_CATALOG,shop=game.merchantGoods(2);
-  assert.equal(catalog.length,136);
+  assert.equal(catalog.length,154);
   assert.equal(new Set(catalog.map(c=>c.id)).size,catalog.length);
-  const withoutRequests=['todok','miyo','sleepy-duck'];
-  assert.deepEqual(catalog.filter(c=>c.guestId==='mogu').map(c=>c.id),
-    Array.from({length:10},(_,i)=>'Q'+(1601+i)));
+  const withoutRequests=['sleepy-duck'];
+  for(const [guestId,first,length] of [['mogu',1601,10],['todok',1701,8],['miyo',1801,10]]){
+    assert.deepEqual(catalog.filter(c=>c.guestId===guestId).map(c=>c.id),
+      Array.from({length},(_,i)=>'Q'+(first+i)));
+  }
   assert.ok(!catalog.some(c=>withoutRequests.includes(c.guestId)));
   assert.equal(game.prepareRequests(fixture(withoutRequests),midnight),false);
   for(const id of ids.filter(id=>!withoutRequests.includes(id))){
@@ -5969,17 +5971,17 @@ console.log('여관 주인 체력 회복·오프라인 한도, 플레이어 모�
     assert.ok(!game.deliverRequest(s,day,0,midnight));
   }
   assert.equal(game.prepareRequests(fixture([]),midnight),false);
-  // 두더진을 처음 만나도 이미 뽑힌 의뢰판은 유지하고 다음 날부터 후보에 넣는다.
-  const bakery=fixture(['dodoring','mogu']);
-  bakery.guestWorld.introduced.pop();
-  assert.ok(game.prepareRequests(bakery,midnight));
-  assert.deepEqual(bakery.requests.cards.map(c=>game.requestCard(c).guestId),['dodoring']);
-  bakery.guestWorld.introduced.push('mogu');
-  assert.equal(game.prepareRequests(bakery,midnight+1),false);
-  assert.deepEqual(game.load(JSON.stringify(bakery)).requests,bakery.requests);
-  assert.ok(game.prepareRequests(bakery,midnight+dayMs));
-  assert.equal(bakery.requests.cards.filter(c=>game.requestCard(c).guestId==='mogu').length,1);
-  assert.deepEqual(game.load(JSON.stringify(bakery)).requests,bakery.requests);
+  // 두더진·굴이·미연을 처음 만나도 이미 뽑힌 의뢰판은 유지하고 다음 날부터 후보에 넣는다.
+  const known=['dodoring','mogu','todok','miyo'],visits=fixture(known);
+  visits.guestWorld.introduced=['dodoring'];
+  assert.ok(game.prepareRequests(visits,midnight));
+  assert.deepEqual(visits.requests.cards.map(c=>game.requestCard(c).guestId),['dodoring']);
+  visits.guestWorld.introduced=known.slice();
+  assert.equal(game.prepareRequests(visits,midnight+1),false);
+  assert.deepEqual(game.load(JSON.stringify(visits)).requests,visits.requests);
+  assert.ok(game.prepareRequests(visits,midnight+dayMs));
+  assert.deepEqual(visits.requests.cards.map(c=>game.requestCard(c).guestId).sort(),known.slice().sort());
+  assert.deepEqual(game.load(JSON.stringify(visits)).requests,visits.requests);
   let s=fixture(['dodoring','bami','namuna'],3);
   assert.equal(game.prepareRequests(s,midnight),false);
   s.inn=4;s.boardBuilt=false;
@@ -6076,4 +6078,4 @@ console.log('여관 주인 체력 회복·오프라인 한도, 플레이어 모�
   backup.requests.cards[0].gold=99999;
   assert.equal(game.load(backup).requests,null);
 }
-console.log('고정 의뢰 136장·3만일 추첨·해금·품질 구분·자정·중복 수령 방지·저장 이관 검사 통과');
+console.log('고정 의뢰 154장·3만일 추첨·해금·품질 구분·자정·중복 수령 방지·저장 이관 검사 통과');
