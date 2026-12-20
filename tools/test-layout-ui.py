@@ -2793,22 +2793,25 @@ def check_dodoring_evolution(browser, url, captures=None):
         now = datetime(2026, 12, 6, 4, tzinfo=timezone.utc)
         page.clock.install(time=now)
         page.clock.pause_at(now + timedelta(seconds=1))
-        open_fixture_storage(page, url + "dev/")
+        page.goto(url + "dev/version.json")
         page.evaluate("""([kind,target]) => {
             const ids=['dodoring','bami','haeba','puru','dor','namuna'];
             const trip={id:'observe-ants', name:'개미 관찰하기', rarity:'일반',
                 durationMs:900000, leftMs:0, xp:150, items:{}};
-            localStorage.setItem('moonlight-inn-v1:dev:confirmed-release','999.0/999.0');
-            localStorage.setItem('dev:moonlight-inn-v1', JSON.stringify({
+            localStorage.setItem('test:codex:moonlight-inn-v1:dev:confirmed-release','999.0/999.0');
+            localStorage.setItem('test:codex:dev:moonlight-inn-v1', JSON.stringify({
                 v:1, season:1, innkeeper:'솔잎', inn:5,examGiftClaimed:true,examGiftMaterialsClaimed:true,welcomeLevels:[2,3,5], gold:1000, heroes:{}, parties:[], boardBuilt:true, hotSpringLevel:1,
                 openingCue:'', dodoringLetter:'read', discovered:ids, seen:{도도링:target===2?20:71},
                 evolution:{dodoring:target-1}, affinity:{dodoring:target===2?1:4},
-                guestWorld:{guestbookGuide:'read',introduced:ids, merchantGuide:'read', waiting:[{id:'dodoring',kind,misses:20}]},
+                guestWorld:{guestbookGuide:'read',introduced:ids, preferenceGuide:'read', merchantGuide:'read', waiting:[{id:'dodoring',kind,misses:20}]},
                 guestJournals:{dodoring:{xp:target===2?3465:22080,trip,known:target===2?[]:['affinity:2']}},
                 nextGuest:1000, lastSeen:Date.now()
             }));
         }""", [purpose, target])
-        page.goto(url + "dev/?t=15:00")
+        page.goto(url + "dev/?t=15:00&test=codex")
+        expect(page).to_have_title(re.compile(r"^\[테스트 · Codex\] 모량여관 개발판"))
+        expect(page.locator("#test-profile")).to_have_text("테스트 · Codex")
+        expect(page.locator("#test-profile")).to_have_css("background-color", "rgb(140, 41, 35)")
         page.locator("#loading.done").wait_for(state="attached")
         page.clock.run_for(1450)
         scene = page.get_by_role("region", name=f"도도링 {target}성 진화")
@@ -2859,7 +2862,7 @@ def check_dodoring_evolution(browser, url, captures=None):
             expect(dialog).to_be_visible()
         dialog.get_by_role("button", name="확인").tap()
         page.clock.run_for(500)
-        saved = page.evaluate("JSON.parse(localStorage.getItem('dev:moonlight-inn-v1'))")
+        saved = page.evaluate("JSON.parse(localStorage.getItem('test:codex:dev:moonlight-inn-v1'))")
         assert (saved["seen"]["도도링"], saved["evolution"]["dodoring"], saved["dodoringEvolutionCue"]) == (21 if target == 2 else 72, target, "")
         if target == 3:
             expect(page.locator(".guest-portrait")).to_have_attribute("style", re.compile(r"dodoring-3/portrait\.webp"))
@@ -2891,8 +2894,63 @@ def check_dodoring_evolution(browser, url, captures=None):
         ctx.close()
 
 
+def check_starlight(browser, url):
+    """A real return queues the common scene, which survives reload until confirmed."""
+    ctx = browser.new_context(viewport={"width": 1000, "height": 750}, locale="ko-KR", has_touch=True)
+    page = ctx.new_page()
+    errors = []
+    page.on("pageerror", lambda err: errors.append(str(err)))
+    now = datetime(2026, 12, 6, 4, tzinfo=timezone.utc)
+    page.clock.install(time=now)
+    page.clock.pause_at(now + timedelta(seconds=1))
+    page.goto(url + "dev/version.json")
+    page.evaluate("""() => {
+        const ids=['dodoring','bami','haeba','puru','dor','namuna'];
+        const trip={id:'observe-ants',name:'개미 관찰하기',rarity:'일반',durationMs:900000,leftMs:0,xp:150,items:{}};
+        localStorage.setItem('test:codex:moonlight-inn-v1:dev:confirmed-release','999.0/999.0');
+        localStorage.setItem('test:codex:dev:moonlight-inn-v1',JSON.stringify({
+          v:1,season:1,innkeeper:'솔잎',gold:1000,inn:5,examGiftClaimed:true,examGiftMaterialsClaimed:true,welcomeLevels:[2,3,5],
+          openingCue:'',dodoringLetter:'read',heroes:{},parties:[],discovered:ids,seen:{바미:31},affinityNotices:[],affinity:{bami:2},
+          guestWorld:{introduced:ids,guestbookGuide:'read',merchantGuide:'read',waiting:[{id:'bami',kind:'room',misses:20}]},
+          guestJournals:{bami:{xp:9555,trip}},nextGuest:1000,lastSeen:Date.now()
+        }));
+    }""")
+    page.goto(url + "dev/?t=15:00&test=codex")
+    expect(page).to_have_title(re.compile(r"^\[테스트 · Codex\] 모량여관 개발판"))
+    expect(page.locator("#test-profile")).to_have_text("테스트 · Codex")
+    expect(page.locator("#test-profile")).to_have_css("background-color", "rgb(140, 41, 35)")
+    page.locator("#loading.done").wait_for(state="attached")
+    page.clock.run_for(550)
+    stage = page.locator(".starlight-stage")
+    expect(stage).to_have_count(0)
+    saved = "JSON.parse(localStorage.getItem('test:codex:dev:moonlight-inn-v1'))"
+    assert page.evaluate(saved)["evolution"]["bami"] == 1
+    for _ in range(20):
+        if stage.is_visible():
+            break
+        page.clock.fast_forward(1000)
+    expect(stage).to_be_visible()
+    expect(page.locator(".starlight-placeholder")).to_be_hidden()
+    expect(page.locator("#starlight-title")).to_have_text("바미의 진화")
+    state = page.evaluate(saved)
+    assert (state["seen"]["바미"], state["evolution"]["bami"]) == (32, 2)
+    assert state["starlightNotices"] == [{"guestId":"bami", "target":2}]
+    page.get_by_role("button", name="건너뛰기", exact=True).tap()
+    expect(page.locator("#starlight-title")).to_have_text("바미 2성 진화 완료")
+    page.emulate_media(reduced_motion="reduce")
+    page.reload()
+    page.locator("#loading.done").wait_for(state="attached")
+    page.clock.run_for(600)
+    expect(page.locator("#starlight-title")).to_have_text("바미 2성 진화 완료")
+    page.get_by_role("button", name="확인", exact=True).tap()
+    expect(stage).to_have_count(0)
+    assert page.evaluate(saved)["starlightNotices"] == []
+    assert not errors, errors
+    ctx.close()
+
+
 def check_bami_forms(browser, url, captures=None):
-    """Use earned stars from a save without a stored form or a scripted evolution."""
+    """Keep a previously earned form during the stay without a new evolution scene."""
     for stage, service in [(2, "hot-spring"), (3, "restaurant")]:
         ctx = browser.new_context(viewport={"width": 1000, "height": 750}, locale="ko-KR", has_touch=True)
         page = ctx.new_page()
@@ -2901,17 +2959,20 @@ def check_bami_forms(browser, url, captures=None):
             const ids=['dodoring','bami','haeba','puru','dor','namuna','solpangu'];
             const stay={id:1,characterId:'bami',total:3600000,left:3300000,roomRate:8,
                 extraRolls:1,wantsService:false,service:{id:service,started:180000,until:780000}};
-            localStorage.setItem('moonlight-inn-v1:dev:confirmed-release','999.0/999.0');
-            localStorage.setItem('dev:moonlight-inn-v1',JSON.stringify({
+            localStorage.setItem('test:codex:moonlight-inn-v1:dev:confirmed-release','999.0/999.0');
+            localStorage.setItem('test:codex:dev:moonlight-inn-v1',JSON.stringify({
                 v:1,season:1,innkeeper:'솔잎',inn:5,examGiftClaimed:true,examGiftMaterialsClaimed:true,welcomeLevels:[2,3,5],boardBuilt:true,
                 hotSpringLevel:2,restaurantBuilt:true,heroes:{},parties:[],guests:[stay],gold:4500,
                 openingCue:'',dodoringLetter:'read',nextGuest:1e12,lastSeen:Date.now(),discovered:ids,
                 guestWorld:{introduced:ids,guestbookGuide:'read',merchantGuide:'read',preferenceGuide:'read'},
-                guestJournals:{bami:{xp:stage===2?9555:22080}},affinity:{bami:stage===2?2:4},
+                guestJournals:{bami:{xp:stage===2?9555:22080}},affinity:{bami:stage===2?2:4},evolution:{bami:stage},
                 seen:{바미:stage===2?31:71}
             }));
         }""", [stage, service])
-        page.goto(url + "dev/?t=15:00")
+        page.goto(url + "dev/?t=15:00&test=codex")
+        expect(page).to_have_title(re.compile(r"^\[테스트 · Codex\] 모량여관 개발판"))
+        expect(page.locator("#test-profile")).to_have_text("테스트 · Codex")
+        expect(page.locator("#test-profile")).to_have_css("background-color", "rgb(140, 41, 35)")
         expect(page.locator("#loading")).to_be_hidden(timeout=20000)
         folder = f"img/guests/bami-{stage}"
         expect(page.locator(".guest-portrait")).to_have_attribute("style", re.compile(folder + r"/portrait\.webp"))
@@ -3790,6 +3851,7 @@ if __name__ == "__main__":
         check_hot_spring(browser, url)
         check_spring_upgrade(browser, url)
         check_dodoring_evolution(browser, url)
+        check_starlight(browser, url)
         check_bami_forms(browser, url)
         check_visit_bills(browser, url)
         check_first_guest_timing(browser, url)

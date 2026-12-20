@@ -14,7 +14,7 @@ const createGame = new Function('Math', logic + `
   const GAME_VERSION=DEV_VERSION;
   return { TASTE_SLOTS, diningChoices, storePreparedDish, setDisplayedDish, takePreparedDish, learnedRecipes, dishSalesReport, recentDishSales, diningPortions, grantDevGold, setQuickWork, MERCHANT, MERCHANT_LEVELS, MERCHANT_UNIT_GOLD, adventureRankOpen, rewardUnlocked, roomRate, roomCap, merchantLevel, merchantGoods, merchantSchedule, stockMerchant, buyMerchantBundle, GUESTS, GUEST_ADVENTURES, GUEST_ADVENTURE_RULES, GUEST_VISIT_RANK_WEIGHTS, GUEST_LEVEL_COSTS, INN_SERVICES, LODGING_SERVICE, HOT_SPRING, startHotSpringConstruction, formatTripReport, ATLAS_PLACES, visibleAtlasPlaces,
     resolveGuestLoot, checkIn, spawnGuest, extraServiceChance, serviceMood, completeGuestIntroduction, startGuestTrip, occupiedRooms, upgradeInn, startBoardConstruction, startRestaurantConstruction, DODORING_CARD_CUES, BAMI_CUES, HAEBA_CUES, PURU_CUES, DOR_CUES, giveDorMaterials, finishGuestDebut, settleAwayTime, resumeAwayBacklog, advance, formatElapsedTime, formatTripTime, activitiesFor, stayActivityAt,
-    nextAffinityNotice, promoteAffinity, dismissAffinityNotice, GUEST_AFFINITY, GIFT_GRADE_WEIGHTS, GUEST_RARITIES, chooseTripGift, givePlayerItem, completeAffinityEvent, discoverPreference, updateGuestGrowth, finishDodoringEvolution,
+    nextAffinityNotice, promoteAffinity, dismissAffinityNotice, GUEST_AFFINITY, GIFT_GRADE_WEIGHTS, GUEST_RARITIES, chooseTripGift, givePlayerItem, completeAffinityEvent, discoverPreference, updateGuestGrowth, nextVisitEvolution, finishDodoringEvolution,
     unreadEntry, markRead, recipeBookChoices, readRecipeBook, acknowledgeGuestNotice, visitBill, ITEM_CATALOG, RECIPE_CATALOG, startCooking, collectCookedDish, cookingStationCount, freeCookingStation, dishSpaceLeft, kstDay, attendanceStatus, claimAttendance, attendanceFrom, attendanceItemPool, ATTENDANCE_GOOD_CHANCES, ATTENDANCE_NORMAL, ATTENDANCE_GOOD, ATTENDANCE_DAYS, COOKING_ENHANCE_CHANCES, cookingEnhanceCost, enhanceBlock, cookedQuantity, nextEnhanceChance, canEnhanceCookedDish, enhanceCookedDish,
     buyInnTickets, COSTUME_CATEGORIES, COSTUME_SLOTS, COSTUME_GRADES, COSTUME_DRAW_RULES, COSTUME_POOLS, COSTUME_WEIGHT, COSTUMES, COSTUME_BY_ID, costumeCategory, keeperPaint, wornLayers, drawCostumes, rollCostume, applyCostume, exchangeCostumeTicket, grantDevCostumes, wardrobeOpen,
     keeperFrom, keeperStats, keeperNeed, gainKeeperExp, keeperOpenDays, KEEPER_MAX_LEVEL, claimExamGift,
@@ -2031,7 +2031,7 @@ for(const file of fs.readdirSync(characterDocs)){
   for(const [xp,hearts,stars] of [[9554,2,1],[9555,1,1],[9555,2,2],[22079,4,2],[22080,3,2],[22080,4,3]]){
     inn.guestJournals.todok.xp=xp;
     inn.affinity.todok=hearts;
-    assert.equal(game.load(JSON.stringify(inn)).evolution.todok,stars);
+    assertEvolutionGate(inn,todok,stars);
   }
 }
 {
@@ -2088,11 +2088,12 @@ for(const file of fs.readdirSync(characterDocs)){
   inn.guestJournals.mogu.known=[];
   assert.deepEqual(game.load(JSON.stringify(inn)).guestJournals.mogu.known,['skill'],'이미 두더진을 만난 기록에도 스킬을 표시한다');
   firstRoom(miyo);
-  for(const {id} of [mogu,miyo]){
+  for(const guest of [mogu,miyo]){
+    const {id}=guest;
     for(const [xp,hearts,stars] of [[15287,2,1],[15288,1,1],[15288,2,2],[35327,4,2],[35328,3,2],[35328,4,3]]){
       inn.guestJournals[id].xp=xp;
       inn.affinity[id]=hearts;
-      assert.equal(game.load(JSON.stringify(inn)).evolution[id],stars);
+      assertEvolutionGate(inn,guest,stars);
     }
   }
 }
@@ -3946,17 +3947,91 @@ for(const guest of [solpangu,soongi,chamusae,mogu,miyo,deokcheol,dulian,hamtori,
   assert.equal(loaded.guestLevels[guest.id],2);
   assert.equal(loaded.guestJournals[guest.id].xp,isD?380:240);
 }
-// On older saves ordinary guests keep the shared gates. Dodoring waits for his own return.
+// Loading restores only earned stars. Check both thresholds without simulating a visit.
+function assertEvolutionGate(inn,guest,expected){
+  const saved=JSON.stringify(inn),loaded=game.load(saved);
+  assert.equal(loaded.evolution[guest.id],1);
+  assert.deepEqual(loaded.starlightNotices,[]);
+  for(const stage of [1,2]){
+    loaded.evolution[guest.id]=stage;
+    assert.equal(game.nextVisitEvolution(loaded,guest),expected>stage?stage+1:undefined,guest.name+' '+stage);
+  }
+}
 for (const guest of [dodoring, bami]) {
   const previous = finishedOpening();
   for (const [xp, hearts, stars] of [[9554, 5, 1], [9555, 1, 1], [9555, 2, 2], [9555, 5, 2],
     [22079, 5, 2], [22080, 1, 1], [22080, 3, 2], [22080, 4, 3], [22080, 5, 3]]) {
     previous.guestJournals[guest.id].xp = xp;
     previous.affinity[guest.id] = hearts;
-    const loaded = game.load(JSON.stringify(previous));
-    assert.equal(loaded.evolution[guest.id], guest.id === 'dodoring' ? 1 : stars);
-    assert.equal(loaded.affinity[guest.id], hearts);
+    assertEvolutionGate(previous,guest,guest===dodoring?1:stars);
+    assert.equal(game.load(JSON.stringify(previous)).affinity[guest.id],hearts);
   }
+}
+
+// Every ordinary guest evolves on admission, including guests without separate art.
+for(const guest of game.GUESTS.filter(g=>g.id!=='dodoring')){
+  for(const service of [game.LODGING_SERVICE, game.HOT_SPRING]){
+    let s=finishedOpening(7);
+    s.dodoringLetter='read';
+    s.hotSpringLevel=1;
+    s.guestWorld.merchantGuide='read';
+    for(const other of game.GUESTS)prepareReturn(s,other,hour);
+    s.seen[guest.name]=75;
+    s.affinity[guest.id]=4;
+    s.guestJournals[guest.id].xp=100683;
+    s.guestJournals[guest.id].known.push("affinity:2","affinity:3","affinity:4");
+    game.updateGuestGrowth(s,guest);
+    assert.equal(s.evolution[guest.id],1);
+    assert.equal(game.checkIn(guest,service),false);
+    assert.deepEqual(s.starlightNotices,[]);
+    const expected=[];
+    for(const stage of [2,3,3]){
+      prepareReturn(s,guest);
+      const walks=[],before=s.evolution[guest.id];
+      assert.equal(game.checkIn(guest,service,false,walks),true,guest.name+' '+service.id);
+      assert.equal(s.evolution[guest.id],stage);
+      if(before!==stage){
+        expected.push({guestId:guest.id,target:stage});
+        assert.equal(walks[0].arrivalStage,before);
+      }
+      assert.deepEqual(s.starlightNotices,expected);
+      assert.equal(game.checkIn(guest,service),false);
+      s.guests=[];
+    }
+    s.starlightNotices.push(null,expected[0],{guestId:'dodoring',target:2},{guestId:'unknown',target:2},{guestId:guest.id,target:4});
+    s=game.load(JSON.stringify(s));
+    assert.deepEqual(s.starlightNotices,expected);
+    s.starlightNotices=[];
+    assert.deepEqual(game.load(JSON.stringify(s)).starlightNotices,[]);
+  }
+}
+
+// A return with authored dialogue takes priority over the common scene.
+{
+  const s=finishedOpening(7);
+  prepareReturn(s,eunaeng);
+  s.seen[eunaeng.name]=31;
+  s.affinity.eunaeng=2;
+  s.guestLevels.eunaeng=40;
+  assert.ok(game.checkIn(eunaeng));
+  assert.equal(s.evolution.eunaeng,2);
+  assert.ok(s.affinityNotices.some(n=>n.guestId===eunaeng.id&&n.eventOnly));
+  assert.deepEqual(s.starlightNotices,[]);
+}
+// A full facility does not spend an eligible visit or advance the star.
+{
+  const s=finishedOpening(7);
+  s.hotSpringLevel=1;
+  prepareReturn(s,bami);
+  prepareReturn(s,haeba);
+  s.guestLevels.bami=40;
+  s.affinity.bami=2;
+  assert.ok(game.checkIn(haeba,game.HOT_SPRING));
+  assert.equal(game.checkIn(bami,game.HOT_SPRING),false);
+  assert.equal(s.evolution.bami,1);
+  assert.deepEqual(s.starlightNotices,[]);
+  assert.ok(game.checkIn(bami));
+  assert.deepEqual(s.starlightNotices,[{guestId:'bami',target:2}]);
 }
 
 // Only a successful post-level-five return queues Dodoring's second star.
@@ -3987,6 +4062,7 @@ for (const service of [game.LODGING_SERVICE, game.HOT_SPRING]) {
   const walks = [];
   assert.ok(game.checkIn(dodoring, service, false, walks));
   assert.equal(walks.length, 0); // The scene plays its own entrance.
+  assert.deepEqual(s.starlightNotices,[]);
   assert.equal(s.dodoringEvolutionCue, 'approach');
   assert.equal(s.evolution.dodoring, 1);
   assert.equal(game.advance(hour, true).ms, 0);
