@@ -995,6 +995,25 @@ def check_wardrobe_grid(browser, url):
     ctx.close()
 
 
+def check_seed_tab_unlock(browser, url):
+    """The seed group appears on completion, even with the shop already open."""
+    ctx, page, start = open_ticket_page(browser, url, inn=7, yardGuide="read", farmBuildEnd=5000)
+    page.locator('#tabs [data-tab="shop"]').tap()
+    menu = page.locator('.shop2-tabs')
+    seed = menu.locator('[data-id="seed"]')
+    expect(menu.locator('p')).to_have_text(['뽑기', '교환'])
+    expect(seed).to_have_count(0)
+    menu.locator('[data-id="ticket"]').tap()
+    page.clock.set_fixed_time(start + timedelta(seconds=5))
+    expect(page.locator('[data-build-notice="farm"]')).to_be_visible()
+    expect(menu.locator('p')).to_have_text(['뽑기', '교환', '구매'])
+    expect(menu.locator('[data-id="ticket"]')).to_have_attribute('aria-current', 'page')
+    page.get_by_role("button", name="확인", exact=True).tap()
+    seed.tap()
+    expect(page.locator('[data-act="seed-buy"]')).to_have_count(4)
+    ctx.close()
+
+
 def check_shop_grade_labels(browser, url):
     ctx, page, _ = open_ticket_page(browser, url, inn=7, yardGuide="read", farmLevel=1, innTickets=5)
     page.locator('#tabs [data-tab="shop"]').tap()
@@ -3895,6 +3914,7 @@ if __name__ == "__main__":
         check_yard_guide(browser, url)
         check_lantern_ticket(browser, url)
         check_wardrobe_grid(browser, url)
+        check_seed_tab_unlock(browser, url)
         check_shop_grade_labels(browser, url)
         check_shop_and_battle_tickets(browser, url)
         check_restaurant_hearth(browser, url)
