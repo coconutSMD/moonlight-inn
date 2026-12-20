@@ -1091,6 +1091,17 @@ def check_shop_and_battle_tickets(browser, url):
     # 전투창의 윗테 바로 아래에서 실제 버튼을 눌러 그림과 터치 영역이 함께 이동했는지 확인한다.
     canvas.tap(position={"x": canvas.bounding_box()["width"] - 65, "y": 25})
     expect(page.locator('span.battle-access')).to_contain_text('모험 전체 보기')
+    # 창을 줄이고 다시 키워도 실제 캔버스와 등급 단추의 터치 위치가 함께 바뀐다.
+    for w, h, grade, x in [(873, 518, "희귀", 276), (844, 390, "고급", 416),
+                           (1280, 800, "일반", 240), (960, 600, "전체", 135)]:
+        page.set_viewport_size(dict(width=w, height=h))
+        page.wait_for_function("""() => {
+            const c = document.querySelector('.battle-stage canvas');
+            return c.width === c.clientWidth && c.height === c.clientHeight;
+        }""")
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+        canvas.tap(position={"x": x, "y": 74})
+        expect(page.locator('.battle-access [aria-pressed="true"]')).to_have_text(grade)
     canvas.tap(position={"x": 42, "y": 24})
     command('이어하기')
     command('소환')
