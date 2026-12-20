@@ -1006,7 +1006,7 @@ def check_seed_tab_unlock(browser, url):
     menu.locator('[data-id="ticket"]').tap()
     page.clock.set_fixed_time(start + timedelta(seconds=5))
     expect(page.locator('[data-build-notice="farm"]')).to_be_visible()
-    expect(menu.locator('p')).to_have_text(['뽑기', '교환', '구매'])
+    expect(menu.locator('p')).to_have_text(['뽑기', '구매', '교환'])
     expect(menu.locator('[data-id="ticket"]')).to_have_attribute('aria-current', 'page')
     page.get_by_role("button", name="확인", exact=True).tap()
     seed.tap()
