@@ -15,7 +15,7 @@ from playwright.sync_api import expect, sync_playwright
 from ui_fixtures import advance_until_visible, clear_fixture_database, open_fixture_storage
 
 
-GUEST_COUNT = 21
+GUEST_COUNT = 22
 
 
 class QuietServer(SimpleHTTPRequestHandler):
@@ -590,10 +590,10 @@ def check_guest_card_order(browser, url):
     page = ctx.new_page()
     page.goto(url + "dev/version.json")
     slots = ["dodoring", "bami", None, "haeba", None, "dor", None, "danhong",
-             None, "bosong", None, None, "solpangu", None, None, None, None, "chamusae", None, None]
+             None, "bosong", None, None, "solpangu", None, None, None, None, "chamusae"] + [None] * (GUEST_COUNT - 18)
     page.evaluate("""ids => {
-        localStorage.setItem('moonlight-inn-v1:dev:confirmed-release','999.0/999.0');
-        localStorage.setItem('dev:moonlight-inn-v1',JSON.stringify({
+        localStorage.setItem('test:codex:moonlight-inn-v1:dev:confirmed-release','999.0/999.0');
+        localStorage.setItem('test:codex:dev:moonlight-inn-v1',JSON.stringify({
             v:1,season:1,innkeeper:'솔잎',inn:5,examGiftClaimed:true,examGiftMaterialsClaimed:true,welcomeLevels:[2,3,5],boardBuilt:true,hotSpringLevel:2,
             heroes:{},parties:[],guests:[],gold:1000,openingCue:'',dodoringLetter:'read',
             nextGuest:1e12,lastSeen:Date.now(),discovered:ids,
@@ -603,7 +603,7 @@ def check_guest_card_order(browser, url):
                         items:{twig:1},readCatalog:{items:[]}}
         }));
     }""", [key for key in reversed(slots) if key])
-    page.goto(url + "dev/")
+    page.goto(url + "dev/?test=codex")
     gallery = page.locator(".field-guide")
     def verify_slots():
         expect(gallery.locator(".field-open")).to_have_count(8)
@@ -620,6 +620,9 @@ def check_guest_card_order(browser, url):
         if attempt:
             page.reload()
         expect(page.locator("#loading")).to_be_hidden(timeout=20000)
+        expect(page).to_have_title(re.compile(r"^\[테스트 · Codex\] 모량여관 개발판"))
+        expect(page.locator("#test-profile")).to_have_text("테스트 · Codex")
+        expect(page.locator("#test-profile")).to_have_css("background-color", "rgb(140, 41, 35)")
         page.locator('#tabs [data-tab="guide"]').tap()
         check_catalog_covers(page)
         page.locator('[data-act="guide-open"][data-id="guests"]').tap()
@@ -1744,8 +1747,9 @@ def check_instant_guest_notice(page, tab):
 def check_level7_visit(browser, url, guest_id, captures=None):
     """Only the new guest is waiting when an existing level 7 inn reopens."""
     name, number, intro, skill_name, description = {
-        "sleepy-duck": ("덕철이", "020", "잠꾸러기 마법사", "번개 창", "일직선으로 번개를 쏘아 (50)의 데미지를 입힌다."),
-        "hamtori": ("햄토리", "021", "애니모을의 날쌘 펜서.", "질풍 찌르기", "눈에 안 보이게 4번 찌른다. 한 번에 12의 피해."),
+        "jweri": ("줴리", "020", "애니모을의 보급관.", "보급 상자", "수레에서 비상식량을 꺼내 주인의 체력을 15 회복한다."),
+        "sleepy-duck": ("덕철이", "021", "잠꾸러기 마법사", "번개 창", "일직선으로 번개를 쏘아 (50)의 데미지를 입힌다."),
+        "hamtori": ("햄토리", "022", "애니모을의 날쌘 펜서.", "질풍 찌르기", "눈에 안 보이게 4번 찌른다. 한 번에 12의 피해."),
     }[guest_id]
     size = {"width": 1000, "height": 750}
     ctx = browser.new_context(viewport=size, screen=size, has_touch=True, is_mobile=True, locale="ko-KR",
@@ -1760,7 +1764,7 @@ def check_level7_visit(browser, url, guest_id, captures=None):
     page.evaluate("""guest => {
         const ids=['dodoring','bami','haeba','puru','dor','namuna','jinuk','bosong','yeoul','beoseo',
                    'danhong','chamusae','soongi','solpangu','eunaeng','mogu','todok','miyo','dulian',
-                   'sleepy-duck','hamtori'].filter(id=>id!==guest);
+                   'sleepy-duck','hamtori','jweri'].filter(id=>id!==guest);
         const trip={id:'observe-ants',name:'개미 관찰하기',durationMs:900000,leftMs:900000,xp:150,items:{}};
         const guestJournals=Object.fromEntries(ids.map(id=>[id,{trip}]));
         localStorage.setItem('test:codex:moonlight-inn-v1:dev:confirmed-release','999.0/999.0');
@@ -1795,15 +1799,20 @@ def check_level7_visit(browser, url, guest_id, captures=None):
     expect(page.locator(".book-village")).to_contain_text("애니모을")
     expect(page.locator(".book-folio b")).to_have_text(number)
     expect(page.locator(".book-intro")).to_contain_text(intro)
+    if guest_id == "jweri":
+        expect(page.locator(".book-intro p").last).to_have_text("아 줴줴리야~")
+        assert page.locator(".book-panels").evaluate("el => el.scrollWidth <= el.clientWidth + 1")
     page.locator('.book-sections [data-id="bonds"]').tap()
     skill = page.locator(".book-skill")
-    expect(page.locator(".book-facts dd").first).to_have_text("D")
+    expect(page.locator(".book-facts dd").first).to_have_text("E" if guest_id == "jweri" else "D")
     expect(skill.locator(".book-skill-title")).to_have_text(skill_name)
     expect(skill.get_by_role("img", name="일반 등급")).to_be_visible()
     expect(skill.locator("p")).to_have_text(description)
     if guest_id == "sleepy-duck":
         expect(skill.locator("use")).to_have_attribute("href", "#book-icon-lightning-spear")
         expect(skill.locator(".book-skill-value")).to_have_text("(50)")
+    elif guest_id == "jweri":
+        expect(skill.locator("use")).to_have_attribute("href", "#book-icon-supply-box")
     elif guest_id == "hamtori":
         expect(skill.locator("use")).to_have_attribute("href", "#book-icon-gale-thrust")
     for w, h in [(1000,750),(1280,800),(960,600),(844,390)]:
@@ -3350,7 +3359,7 @@ if __name__ == "__main__":
         check_world_map(browser, url)
         check_guest_card_order(browser, url)
         check_guest_skill(browser, url)
-        for guest in ("sleepy-duck", "hamtori"):
+        for guest in ("sleepy-duck", "hamtori", "jweri"):
             check_level7_visit(browser, url, guest)
         check_restaurant_hearth(browser, url)
         check_item_backgrounds(browser, url)

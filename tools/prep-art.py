@@ -149,7 +149,7 @@ def load_dev_guests(art):
     guests, images = {}, {}
     root = Path(art) / 'guests'
     doze_frames = {f'{guest}-{star}': frames
-                   for guest in ('sleepy-duck', 'dulian', 'hamtori')
+                   for guest in ('sleepy-duck', 'dulian', 'hamtori', 'jweri')
                    for star, frames in ((2, 48), (3, 64))}
     for folder in sorted(root.glob('*/')):
         guest = {}

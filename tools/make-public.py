@@ -23,12 +23,12 @@ FOLDERS = ['img', 'fonts', 'audio', 'lib']
 FILES = ['version.json', 'sw.js']
 # 개발판에만 있는 손님과 그림. 공개판 1.3부터 모든 손님과 재료를 공개판에도 넣는다.
 # 다시 개발판에만 두고 싶은 손님이나 그림이 생기면 여기에 적는다.
-DEV_ONLY_GUESTS = tuple(guest + suffix for guest in ('sleepy-duck', 'dulian', 'hamtori')
+DEV_ONLY_GUESTS = tuple(guest + suffix for guest in ('sleepy-duck', 'dulian', 'hamtori', 'jweri')
                         for suffix in ('', '-2', '-3'))
 # 공개판 1.5부터 여관 6레벨·상점 그림과 Phaser 엔진 및 라이선스를 함께 배포한다.
 # 공개판 1.6부터 댄스 연습 설명서도 포함한다.
 # 공개판 1.7부터 전투와 튜토리얼에 필요한 그림을 함께 배포한다.
-# 덕철이·둘이안·햄토리의 여관 7레벨 해금과 그림은 개발판에만 둔다.
+# 덕철이·둘이안·햄토리·줴리의 여관 7레벨 해금과 그림은 개발판에만 둔다.
 # 사천성 미니게임(설명서 사진)은 개발판에만 둔다.
 DEV_ONLY_ART = {
     path for guest in DEV_ONLY_GUESTS
