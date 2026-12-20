@@ -842,6 +842,37 @@ def open_ticket_page(browser, url, **extra):
     return ctx, page, start
 
 
+def check_keeper_hud(browser, url):
+    """Keep the home card inside the wood and fill the two tracks by their inner widths."""
+    ctx, page, _ = open_ticket_page(browser, url, innkeeper="가나다라마바사아자차",
+                                    keeper=dict(lv=18, hpUps="2"*11+"1"*6, hp=19, exp=1175, expScale=2))
+    hud = page.locator("#keeper-hud")
+    expect(hud.locator(".kh-xp-value.hp")).to_have_text("19 / 38")
+    expect(hud.locator(".kh-xp-value.xp")).to_have_text("1,175 / 1,425")
+    expect(hud.locator(".kh-hp-timer")).to_be_visible()
+    page.evaluate("document.fonts.ready")
+    for w, h in [(1280, 800), (1000, 750), (960, 600), (800, 550)]:
+        page.set_viewport_size({"width": w, "height": h})
+        assert hud.locator(".kh-panel").evaluate("""panel => {
+            const rect = el => el.getBoundingClientRect();
+            const {left, top} = rect(panel), x = left + panel.clientLeft, y = top + panel.clientTop;
+            const nodes = panel.querySelectorAll('.kh-frame,.kh-badge,.kh-name,.kh-xp-label,.kh-hp-timer,.kh-xp-value,.kh-track');
+            const parts = [...nodes].map(rect);
+            if (!parts.every(r => r.width > 0 && r.left > x && r.top > y &&
+                r.right < x + panel.clientWidth && r.bottom < y + panel.clientHeight)) return false;
+            if (parts.some((a,i) => parts.slice(i+1).some(b => a.left < b.right && b.left < a.right &&
+                a.top < b.bottom && b.top < a.bottom))) return false;
+            return [...panel.querySelectorAll('.kh-meter')].every((bar,i) => {
+                const fill = rect(bar.querySelector('.kh-fill'));
+                const width = bar.clientWidth - 2*parseFloat(getComputedStyle(bar).paddingLeft);
+                return Math.abs(fill.width - width * [19/38,1175/1425][i]) < .1;
+            });
+        }"""), (w, h)
+    hud.tap()
+    expect(page.locator("#keeper-title")).to_have_text("내 정보")
+    ctx.close()
+
+
 def check_lantern_ticket(browser, url):
     """Requote an open dialog at two hours, then cancel and spend the one ticket on HP."""
     ctx, page, start = open_ticket_page(browser, url, innTickets=1, keeper={"hp": 3}, buildEnd=7201000)
@@ -3738,6 +3769,7 @@ if __name__ == "__main__":
         check_guest_skill(browser, url)
         for guest in ("sleepy-duck", "hamtori", "jweri"):
             check_level7_visit(browser, url, guest)
+        check_keeper_hud(browser, url)
         check_lantern_ticket(browser, url)
         check_wardrobe_grid(browser, url)
         check_shop_grade_labels(browser, url)
