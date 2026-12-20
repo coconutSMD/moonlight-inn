@@ -959,6 +959,7 @@ def check_restaurant_hearth(browser, url):
             examGiftClaimed:true,examGiftMaterialsClaimed:true,welcomeLevels:[2,3,5],battleGuideDone:true,
             heroes:{},parties:[],guests:[],openingCue:'',dodoringLetter:'read',nextGuest:1e12,lastSeen:Date.now(),
             cookingRecipe:'slime-pudding',cookingEnd:4000,discovered:ids,
+            preparedDishes:{'bone-soup':4,'tomato-mushroom-stew':7},
             guestWorld:{introduced:ids,bagUnlocked:true,guestbookGuide:'read',merchantGuide:'read',
               itemGuide:'read',preferenceGuide:'read',recipes:['slime-pudding','braised-radish'],
               items:{twig:2,'crop:무':1}}
@@ -971,14 +972,20 @@ def check_restaurant_hearth(browser, url):
     expect(badge).to_have_text("테스트 · Codex")
     expect(badge).to_have_css("background-color", "rgb(140, 41, 35)")
     expect(page.locator("#loading")).to_be_hidden(timeout=30000)
-    labels = ["이용 중", "기본 식사 시간", "조리대", "보유 요리 접시"]
+    labels = ["이용 중", "기본 식사 시간", "조리대", "진열대"]
     expect(page.locator('#world [data-act="facility-info"]')).to_have_count(0)
     page.locator(".restaurant").tap()
     expect(page.locator("#restaurant-title")).to_have_text("화덕 주방")
     check_window_art(page.locator(".mk.rh .shell"), "frame-lantern")
     check_facility_info(page, "식당", 2, labels)
     expect(page.locator(".rh-station")).to_have_count(2)
-    expect(page.locator(".rh-plate-slot")).to_have_count(2)
+    shelf = page.locator(".rh-plate-slot")
+    expect(shelf).to_have_count(2)
+    expect(shelf.locator(".rh-plate-label")).to_have_text(["뼈다귀 스프", "토마토 버섯 스튜"])
+    expect(page.locator(".rh-stock-summary h2")).to_have_text("진열대")
+    expect(page.locator(".rh-station header")).to_have_text(["조리대 1", "조리대 2"])
+    expect(page.locator(".rh-work-heading,.rh-idle-info,.rh-manage,.rh-select img")).to_have_count(0)
+    expect(page.locator(".rh-select")).to_have_text("요리 선택")
     expect(page.locator('inn-hearth[data-level="2"][data-state="busy"] canvas')).to_have_count(2)
     expect(page.locator('inn-hearth[data-level="2"][data-state="idle"] canvas')).to_have_count(1)
     page.wait_for_function("""() => Array.from(document.querySelectorAll('inn-hearth canvas:first-child'))
@@ -989,7 +996,7 @@ def check_restaurant_hearth(browser, url):
     expect(dialog.locator('[data-kitchen="cook"]')).to_be_disabled()
     dialog.locator('[data-kitchen="filter"][data-id="채소류"]').tap()
     page.clock.set_fixed_time(start + timedelta(seconds=6))
-    expect(page.locator(".rh-station .ready")).to_have_count(1)
+    expect(page.locator(".rh-station.ready")).to_have_count(1)
     expect(page.locator('inn-hearth[data-state="ready"] + .rh-ready-dish')).to_have_count(1)
     expect(dialog.locator("#kitchen-dialog-title")).to_contain_text("조리대 2")
     dialog.locator('[data-kitchen="cook"][data-id="braised-radish"]').tap()
@@ -1002,13 +1009,38 @@ def check_restaurant_hearth(browser, url):
     expect(dialog.locator(".rh-result-body h3")).to_have_text("무 조림")
     expect(dialog.locator('[data-kitchen="enhance"]')).to_contain_text("200 G")
     expect(dialog.locator(".rh-result-paper")).to_contain_text("50%")
+    # A full display still allows the second station to cook and store another dish.
+    expect(dialog.locator('[data-kitchen="collect"]')).to_have_text("보관하기")
     dialog.locator('[data-kitchen="collect"]').tap()
-    expect(dialog.locator(".amount")).to_have_text("×1")
-    dialog.locator('[data-kitchen="back"]').tap()
+    expect(dialog).to_be_hidden()
+    shelf.first.tap()
+    check_window_art(dialog.locator(".rh-display-modal"), "frame-lantern")
+    expect(dialog.locator(".rh-offer strong")).to_have_text("뼈다귀 스프")
+    expect(dialog.locator(".rh-food-grid .dish")).to_have_count(3)
+    expect(dialog.locator(".rh-food-grid")).not_to_contain_text("무 조림")
+    radish = dialog.locator('[data-kitchen="choose"][data-id="braised-radish"]')
+    radish.tap()
+    expect(dialog.locator(".rh-offer strong")).to_have_text(["뼈다귀 스프", "무 조림"])
+    expect(dialog.locator(".rh-display-facts dt")).to_have_text(["판매가", "남은 수량", "등급", "분류"])
+    expect(dialog.locator(".rh-display-facts .rh-arrow")).to_have_count(4)
+    expect(dialog.locator(".rh-display-facts")).to_contain_text("4개→1개")
+    dialog.locator('[data-kitchen="choose"][data-id=""]').tap()
+    expect(dialog.locator(".rh-offer strong")).to_have_text("뼈다귀 스프")
+    radish.tap()
+    dialog.get_by_role("button", name="교체하기").tap()
+    expect(shelf.locator(".rh-plate-label")).to_have_text(["무 조림", "토마토 버섯 스튜"])
+    shelf.last.tap()
+    dialog.get_by_role("button", name="진열 해제").tap()
+    expect(shelf.last).to_have_accessible_name("진열대 2 · 빈 접시")
+    shelf.last.tap()
+    dialog.locator('[data-kitchen="choose"][data-id="bone-soup"]').tap()
+    dialog.get_by_role("button", name="진열하기").tap()
+    expect(shelf.locator(".rh-plate-label")).to_have_text(["무 조림", "뼈다귀 스프"])
     page.locator('[data-kitchen="result"][data-id="0"]').tap()
     expect(dialog.locator(".rh-result-body h3")).to_have_text("슬라임 푸딩")
     save = page.evaluate("JSON.parse(localStorage.getItem('test:codex:dev:moonlight-inn-v1'))")
-    assert save["preparedDishes"] == {"braised-radish": 1}
+    assert save["preparedDishes"] == {"bone-soup": 4, "tomato-mushroom-stew": 7, "braised-radish": 1}
+    assert save["dishDisplay"] == ["braised-radish", "bone-soup"]
     assert (save["gold"], save["innTickets"], save["cookingRecipe"]) == (4400, 2, "slime-pudding")
     ctx.close()
 
