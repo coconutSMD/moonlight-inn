@@ -31,9 +31,9 @@
 #        python -I tools/prep-art.py --dev-cards-ui art  (카드 짝 맞추기 카드 앞면 틀·뒷면·짝 배너 갱신)
 #        python -I tools/prep-art.py --dev-shop-ui art  (상점 메뉴판·버튼·아이콘·배너·카드·진열 배경 갱신)
 # 그림을 만든 뒤에는 python tools/prep-assets.py 로 주소 지문과 새 버전 표시를 다시 붙인다.
-# 사용자 그림은 2배 픽셀(2x2)이라 NEAREST 로 절반 크기(세계 좌표 1px)로 줄여 저장한다.
+# 사용자 그림은 2배 픽셀(2x2)이라 NEAREST 로 절반 크기(세계 좌표 1px)로 줄인다. 창·버튼·아이콘은 save()가 HIRES 배율만큼 다시 키워 저장한다.
 # 배치 파일(JSON)에서는 그림 위치·칸 크기·기준점·그리는 순서만 쓴다. 시간·속도·경로 같은 시스템 값은 쓰지 않는다.
-import sys, os, json
+import sys, os, json, fnmatch
 from pathlib import Path
 from PIL import Image, ImageChops, ImageStat, ImageFilter
 
@@ -130,8 +130,58 @@ def check_tent(art):
         res[k] = im
     return res
 
-def save(im, path, lossless=True, *, exact=False):
+# 고화질 배율(2026-12-20, docs/그림-규격-프롬프트.md·docs/고화질-점검-2026-12-20.md).
+# 창·버튼·아이콘 그림은 아이패드·갤럭시 탭(화면 2배)과 커진 창(최대 1.25배)에서 늘려 그리면 흐려지거나 점이 고르지 않다.
+# 그래서 지금 크기(원본 2배 픽셀의 절반, 그림 1점 = 1px)를 k배로 NEAREST 확대해 저장하고,
+# 화면에서는 CSS 크기를 그대로 둔 채 부드럽게 줄여 그린다(image-rendering:auto). 도트 원본이라 점은 고르게 남는다.
+# 9조각 틀(border-image)의 자르는 숫자는 dev/index.html 에서 같은 k배로 쓴다(tools/test-hires.py 가 확인).
+# 풍경·손님·건물 시트·전투·미니게임·옷 레이어는 메모리가 크거나 캔버스가 원래 크기로 그리므로 1배 그대로 둔다.
+# 먼저 맞는 줄을 쓴다. 숫자를 바꾸면 해당 --dev-… 변환을 다시 돌리고 border-image 숫자도 고친다.
+HIRES = [
+    ('adventure/parchment.webp', 5), ('adventure/frame.webp', 5), ('adventure/rank-*', 5),
+    ('adventure/stamina-fill.webp', 5), ('adventure/clock.webp', 5), ('adventure/*', 4),
+    ('away/sparkle.webp', 5), ('away/*', 3),
+    ('items/crops/*', 1), ('items/*', 4),
+    ('guestbook/paper.webp', 1),  # 바탕 무늬: 원래 크기로 반복해서 깐다
+    ('guestbook/catalog/*', 3), ('guestbook/oak.webp', 2),
+    ('menu/room-slot-cover.webp', 3), ('menu/bag.webp', 1), ('menu/shop.webp', 1), ('menu/*', 2),
+    ('keeper/stand-*', 1), ('keeper/*', 2),
+    ('ranking/*', 3), ('currency/*', 2), ('merchant-shop/*', 2),
+    ('shop/draw/ready/*', 2), ('shop/draw/fx/*', 2),
+    *((f'shop/{name}', 2) for name in ('card-*', 'slot-*', 'ticket-[0-9]*', 'board.webp', 'menu-button*')),
+    ('village/notices.webp', 3), ('village/frame.webp', 3),
+    ('farm/meadow/*', 3),
+    ('restaurant/hearth/background.webp', 2),
+    ('restaurant/order-tickets/shelf-wood.webp', 3),
+    *((f'restaurant/order-tickets/{name}.webp', 2) for name in (
+        'chill', 'coin', 'cookbook', 'crate', 'flip', 'frame', 'header', 'lock', 'panel-wood',
+        'restaurant-lv1', 'restaurant-lv2-preview', 'shelf-frame', 'shelf-plate', 'stir', 'upgrade')),
+]
+
+def fit_hires(image, dest, size, resample):
+    """큰 원본은 고화질 크기로 바로 줄이고, 원본이 그보다 작으면 보통 크기로 줄인 뒤 NEAREST로 키운다."""
+    k = hires_factor(dest)
+    base = image.copy()
+    base.thumbnail(size, resample)
+    big = image.copy()
+    big.thumbnail((size[0] * k, size[1] * k), resample)
+    return big if big.width >= base.width * k else base.resize((base.width * k, base.height * k), Image.NEAREST)
+
+def hires_factor(path):
+    rel = Path(path).as_posix()
+    if not rel.startswith('dev/img/'):
+        return 1
+    rel = rel[len('dev/img/'):]
+    return next((k for pattern, k in HIRES if fnmatch.fnmatch(rel, pattern)), 1)
+
+def save(im, path, lossless=True, *, exact=False, hires=True):
+    """hires=False: 부르는 쪽이 큰 원본에서 이미 고화질 크기(fit_hires)로 뽑은 그림이라 다시 키우지 않는다."""
     os.makedirs(os.path.dirname(path), exist_ok=True)
+    k = hires_factor(path) if hires else 1
+    if k > 1:
+        if max(im.size) * k > 16383:
+            sys.exit(f'{path}: {k}배로 키우면 WebP 한계(16383px)를 넘어요')
+        im = im.resize((im.width * k, im.height * k), Image.NEAREST)
     if lossless: im.save(path, lossless=True, method=6, exact=exact)
     else: im.save(path, quality=90, method=6)
 
@@ -600,9 +650,7 @@ def prepare_ui_icon(path, dest, check_only, *, size=(128, 128)):
     if not bounds:
         sys.exit(f'{path}에 아이콘 그림이 필요해요')
     if not check_only:
-        icon = icon.crop(bounds)
-        icon.thumbnail(size, Image.Resampling.LANCZOS)
-        save(icon, dest, exact=True)
+        save(fit_hires(icon.crop(bounds), dest, size, Image.Resampling.LANCZOS), dest, exact=True, hires=False)
 
 
 def prepare_costume_sheets(folder, out, check_only):
@@ -875,8 +923,25 @@ def prepare_away_log(art, check_only):
         parts[name] = im
     if check_only:
         return
+    # 공통 보조 버튼(2026-12-20): 금테 확인 버튼과 같은 틀을 갈색으로 칠한다. 윤곽선(어두운 색)은 그대로 둔다.
+    for state, (value, sat) in {'normal': (.55, .8), 'hover': (.65, .8), 'pressed': (.47, .8), 'disabled': (.55, .3)}.items():
+        parts[f'confirm-brown-{state}'] = brown_button(parts[f'confirm-{state}'], value, sat)
     for name, im in parts.items():
         save(half(im), Path('dev/img/away') / f'{name}.webp', exact=True)
+
+def brown_button(im, value, sat):
+    """금색 버튼 그림을 같은 명암 순서의 갈색으로 바꾼다(색상 27°, 채도·밝기 축소)."""
+    import colorsys
+    out = im.copy(); px = out.load(); cache = {}
+    for y in range(out.height):
+        for x in range(out.width):
+            p = px[x, y]
+            if not p[3]: continue
+            if p[:3] not in cache:
+                h, s, v = colorsys.rgb_to_hsv(*(c / 255 for c in p[:3]))
+                cache[p[:3]] = p[:3] if v < .25 else tuple(round(c * 255) for c in colorsys.hsv_to_rgb(.075, min(1, s * sat + .1), .18 + (v - .25) * value))
+            px[x, y] = cache[p[:3]] + (p[3],)
+    return out
 
 def prepare_minigame_guide(art, check_only):
     """미니게임 첫 플레이 설명서 사진. art/minigames/<게임>/guide/ 의 실제 플레이 캡처(2배 화면, 3:2 근처)를
@@ -1216,14 +1281,23 @@ def prepare_menu_icon(art, name, check_only):
 def prepare_dev_menu(art, check_only):
     for name in ('bag', 'shop'):
         prepare_menu_icon(art, name, check_only)
+    # 아래 메뉴 나무틀(9조각)·선택 테두리(9조각)·메뉴 아이콘 묶음(5×3칸). 2배 픽셀 원본.
+    for name in ('frame', 'tabs', 'selection'):
+        source = Path(art) / 'menu' / f'{name}.png'
+        with Image.open(source) as original:
+            image = original.convert('RGBA')
+        if image.width % 2 or image.height % 2 or not is_2x(image):
+            sys.exit(f'{source}은 2배 픽셀 PNG여야 해요')
+        if not check_only:
+            save(half(image), Path('dev/img/menu') / f'{name}.webp', exact=True)
     for name, size in [('shop-interior', (960, 400)), ('shop-shelf', (900, 60)), ('room-slot-cover', (246, 150))]:
         source = Path(art) / 'menu' / f'{name}.png'
         with Image.open(source) as image:
             if image.width <= image.height:
                 sys.exit(f'{source}은 가로형 그림이어야 해요')
             if not check_only:
-                image.thumbnail(size, Image.Resampling.BOX)
-                save(image, Path('dev/img/menu') / f'{name}.webp', lossless=name!='shop-interior')
+                dest = Path('dev/img/menu') / f'{name}.webp'
+                save(fit_hires(image, dest, size, Image.Resampling.BOX), dest, lossless=name!='shop-interior', hires=False)
     source = Path(art) / 'menu' / 'tutorial-tap-hand-hires.png'
     with Image.open(source) as hand:
         if hand.size != (128, 128) or hand.mode != 'RGBA' or hand.getchannel('A').getextrema() != (0, 255):

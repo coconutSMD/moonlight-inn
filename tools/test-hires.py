@@ -1,0 +1,71 @@
+"""고화질 그림 점검(1단계, 2026-12-20).
+
+prep-art.py 의 HIRES 표(창·버튼·아이콘 그림을 k배로 저장)와 dev/index.html 의 9조각 틀이 서로 맞는지 본다.
+- 표의 줄마다 dev/img/ 에 맞는 그림이 있어야 한다(지운 그림이 표에 남지 않게).
+- 그림 한 변은 WebP 한계 16383px 이하.
+- border-image 로 쓰는 k>1 그림: 자르는 숫자는 k의 배수이고(옛 숫자를 k배로 바꿨는지), 그림 크기 안에 들어가야 한다.
+- 표시 방식: 'image-rendering:pixelated' 는 정해 둔 곳에만 남는다(나머지는 부드럽게 줄여 그린다).
+python -I tools/test-hires.py → 'hires OK'
+"""
+import fnmatch, importlib.util, re, sys
+from pathlib import Path
+from PIL import Image
+
+ROOT = Path(__file__).resolve().parent.parent
+spec = importlib.util.spec_from_file_location('prep_art', ROOT / 'tools' / 'prep-art.py')
+prep = importlib.util.module_from_spec(spec); spec.loader.exec_module(prep)
+IMG = ROOT / 'dev' / 'img'
+html = (ROOT / 'dev' / 'index.html').read_text(encoding='utf-8')
+errors = []
+
+files = sorted(p.relative_to(IMG).as_posix() for p in IMG.rglob('*.webp'))
+for pattern, k in prep.HIRES:
+    if not any(fnmatch.fnmatch(f, pattern) for f in files):
+        errors.append(f'HIRES 의 {pattern} 에 맞는 그림이 없어요')
+for f in files:
+    with Image.open(IMG / f) as im:
+        if max(im.size) > 16383: errors.append(f'{f}: {im.size} 가 WebP 한계를 넘어요')
+
+def factor(rel):
+    return prep.hires_factor('dev/img/' + rel)
+
+# border-image:url(img/X?h=…) 숫자… 와 border-image-source + border-image-slice 짝(같은 규칙 안)을 모두 본다.
+checked = 0
+for m in re.finditer(r'border-image:\s*url\(img/([^?)]+)[^)]*\)\s*([0-9 ]+)', html):
+    rel, nums = m.group(1), [int(n) for n in m.group(2).split()]
+    k = factor(rel)
+    if k == 1: continue
+    with Image.open(IMG / rel) as im: w, h = im.size
+    t, r, b, l = {1: lambda a: (a, a, a, a), 2: lambda a, c: (a, c, a, c), 3: lambda a, c, d: (a, c, d, c),
+                  4: lambda a, c, d, e: (a, c, d, e)}[len(nums[:4])](*nums[:4])
+    line = html.count('\n', 0, m.start()) + 1
+    if any(n % k for n in nums): errors.append(f'index.html:{line} {rel} 자르는 숫자 {nums} 가 {k}의 배수가 아니에요')
+    if t + b > h or l + r > w: errors.append(f'index.html:{line} {rel} 자르는 숫자 {nums} 가 그림({w}×{h})보다 커요')
+    checked += 1
+for m in re.finditer(r'\{([^{}]*border-image-slice:\s*([0-9 ]+)[^{}]*)\}', html):
+    body = m.group(1)
+    src = re.search(r'url\(img/([^?)]+)', body)
+    if not src: continue
+    k = factor(src.group(1))
+    if k > 1 and any(int(n) % k for n in m.group(2).split()):
+        errors.append(f'index.html:{html.count(chr(10), 0, m.start()) + 1} {src.group(1)} border-image-slice 가 {k}의 배수가 아니에요')
+    checked += 1
+# 그림을 다른 규칙에서 border-image-slice 만 주는 곳(.grade-frame: items/borders 는 4배)
+grade = re.search(r'\.grade-frame\{[^}]*border-image-slice:(\d+)', html)
+if not grade or int(grade.group(1)) % factor('items/borders/border-hero.webp'):
+    errors.append('.grade-frame 의 border-image-slice 가 items/borders 배율과 맞지 않아요')
+
+# 점 그대로 키우는 곳: 1배 그림이 늘 커지는 자리만(풍경은 placeCamera 의 data-crisp 일 때만).
+KEEP = ['#world[data-crisp] :is(', '.mm-sky,.mm-turf{', '.mm-scare{', '.mm-actors{', '.mm-crop{', '.mm-plot-actors{',
+        '.board-map{', '.dance-stage canvas', '.adv-walker{', '.sw-passer{', '.keeper-figure', '.rank-look img{',
+        '.letter-stamp::before{', '.opening-portrait{', '.field-character{', '.enhance-canvas{']
+for m in re.finditer(r'image-rendering:pixelated', html):
+    start = html.rfind('}', 0, m.start()) + 1
+    rule = html[start:m.start()].strip()
+    if not any(k in rule for k in KEEP):
+        errors.append(f'index.html:{html.count(chr(10), 0, m.start()) + 1} 예상하지 않은 pixelated: {rule[:80]}')
+if "toggleAttribute('data-crisp'" not in html: errors.append('placeCamera 가 data-crisp 를 달지 않아요')
+
+if errors:
+    print('\n'.join(errors)); sys.exit(1)
+print(f'hires OK (그림 {len(files)}장, 9조각 틀 {checked}곳)')

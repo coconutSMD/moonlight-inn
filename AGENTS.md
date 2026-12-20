@@ -27,7 +27,8 @@
 - 한 창 안에서 좌우로 놓인 버튼은 모두 같은 너비로 늘 나란히 둔다(위아래로 쌓지 않음). 공통 규칙은 `dev/index.html`의 `</style>` 바로 앞.
 - 게임에 부가 안내를 넣고 싶을 때는 문구와 표시 위치를 사용자와 먼저 정한다.
 - `dev/img/`, `dev/fonts/`, `dev/version.json`과 `dev/index.html`의 `WORLD DATA`·`ASSET HASH` 구역, 주소 뒤의 `?h=` 지문은 손으로 고치지 않는다. 그림이나 `dev/index.html`을 바꾼 뒤에는 `python tools/prep-assets.py`(`-I` 없이, fontTools 필요)로 글꼴·지문·새 버전 표시를 다시 만든다. 원본 글꼴은 `art/fonts/`. 그림 원본은 `art/`에 두고 `python -I tools/prep-art.py --dev-… art` 로 만든다. 옵션 없는 `prep-art.py art`는 옛 공개판 풍경용이라 루트를 덮어쓰니 쓰지 않는다.
-- 그림은 [그림 공통 규격](docs/그림-규격-프롬프트.md)(고화질)을 따른다. 화면에서 그림을 늘리지 않고, 찌그러뜨리지 않으며, 새 그림은 종류별 원본 크기로 받는다. 지금 그림의 점검과 할 일은 [고화질 점검](docs/고화질-점검-2026-12-20.md).
+- 그림은 [그림 공통 규격](docs/그림-규격-프롬프트.md)(고화질)을 따른다. 화면에서 그림을 늘리지 않고, 찌그러뜨리지 않으며, 새 그림은 종류별 원본 크기로 받는다. 지금 그림의 점검과 할 일은 [고화질 점검](docs/고화질-점검-2026-12-20.md). 창·버튼·아이콘 그림은 `tools/prep-art.py`의 `HIRES` 표 배율로 키워 저장하고 CSS 크기는 그대로 둔다. `image-rendering:pixelated`는 `tools/test-hires.py` 목록의 16곳에만 쓴다.
+- 버튼은 네 종류만 쓴다: 큰 실행(금테 52px·20px), 보통(금테 46px·16px), 보조(갈색 46px·16px), 닫기(둥근 금테 44×44). `dev/index.html`의 ‘공통 버튼 4종’ 규칙(`</style>` 앞)에 클래스를 더해서 만들고, 높이·글자는 `--btn-h`·`--btn-fs`로만 바꾼다. 버튼 속 아이콘은 24px.
 - 사용자가 준 그림 재료에서는 **그림·이미지·애니메이션만** 쓴다. 재료 안 JSON의 시간·속도·경로·전환 방식 같은 시스템 값은 따르지 않고 사용자와 대화로 정한다.
 - 시스템(시간대, 섞는 방식, 해·달 경로, 카메라 등)을 바꾸는 결정은 혼자 내리지 말고 사용자에게 제안한 뒤 정한다.
 
@@ -47,6 +48,7 @@
 - `node tools/test-world.js` → `world OK` (공개판 뉴스 형식과 개발판 전용 기능 제외 검사 포함)
 - `node tools/test-dev-guests.js` → 개발판 손님 규칙 검사 통과
 - `node tools/test-shisen.js` → `shisen OK` (개발판 미니게임 사천성의 길 찾기·늘 풀리는 판·섞기·등급별 시간과 벌칙)
+- `python3 -I tools/test-hires.py` → `hires OK` (고화질 배율표, WebP 크기 한계, 9칸 틀 자르는 위치, `pixelated` 남긴 곳)
 - `node tools/test-seed-crop.js` → `seed-crop OK` (개발판 씨앗·작물 얻기: 상점 씨앗 탭 하루 개수, 전투 클리어 확률·등급 상한, 출석 씨앗, 강담 2레벨 작물 묶음)
 - 그림을 건드렸으면 `python -I tools/prep-art.py --check art` → 재료 검사 통과
 - 화면을 바꿨으면 `python -m http.server 8765`로 열어 1000x750, 1280x800, 844x390, 390x844에서 가로 스크롤 없음 확인. 주소 뒤 `?t=18:10`은 그 시각 하늘, `?t=fast`는 하루를 24분에.
