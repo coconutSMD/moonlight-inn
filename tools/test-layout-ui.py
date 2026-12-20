@@ -1457,6 +1457,14 @@ def check_item_backgrounds(browser, url):
     expect(page.locator(".room-count")).to_have_text(rooms)
     expect(page.locator(".guest-register")).to_be_visible()
     farm_labels = ["밭", "시간대", "밭 상태"]
+
+    def check_yard_harvest(ready):
+        assert page.locator(".farm-site").evaluate("""(farm, ready) => {
+            const icon = getComputedStyle(farm, '::after').backgroundImage;
+            return !farm.innerText.trim() && (ready ? icon.includes('farm/meadow/basket.webp?h=') : icon === 'none');
+        }""", ready)
+
+    check_yard_harvest(False)
     expect(page.locator('#world [data-act="facility-info"]')).to_have_count(0)
     page.locator(".farm-site").tap()
     check_window_art(page.locator("#layer .sheet:has(>.mm-farm)"), "frame-lantern")
@@ -1509,6 +1517,8 @@ def check_item_backgrounds(browser, url):
     expect(seed).to_have_attribute("aria-pressed", "true")
     page.locator('[data-mm="plant"]').tap()
     expect(page.locator(".mm-field.growing")).to_be_visible()
+    expect(page.locator(".mm-field .mm-time")).to_be_visible()
+    check_yard_harvest(False)
     expect(summary).to_have_text("1/1")
     expect(plus).to_have_count(0)
     check_facility_info(page, "농장", 1, farm_labels, status="성장 중")
@@ -1552,6 +1562,7 @@ def check_item_backgrounds(browser, url):
     expect(page.locator(".mm-plot-percent")).to_have_text("100%")
     expect(page.locator("#r-innTickets")).to_have_text("1")
     expect(page.locator(".mm-field .mm-crop")).to_have_attribute("data-growth", "3")
+    check_yard_harvest(True)
     # 키가 가장 큰 옥수수는 칸의 위에서 9px 지점까지 자란다. 바구니 꼬리까지 간격을 둔다.
     for width, height in [(844, 390), (1280, 800)]:
         page.set_viewport_size(dict(width=width, height=height))
@@ -1572,6 +1583,7 @@ def check_item_backgrounds(browser, url):
     received = page.locator(".mm-result-slot b").inner_text()
     page.locator(".mm-reward-pop button").tap()
     expect(page.locator(".mm-field.empty")).to_have_count(1)
+    check_yard_harvest(False)
     expect(summary).to_have_text("0/1")
     expect(plus).to_be_visible()
     expect(page.locator('[data-mm="harvest"]')).to_be_disabled()
