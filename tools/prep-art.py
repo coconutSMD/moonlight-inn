@@ -476,6 +476,14 @@ def prepare_farm(art, check_only):
     """Keep the supplied neutral artwork. The world applies its own time-of-day tint."""
     source = Path(art) / 'farm/lv1'
     dest = Path('dev/img/farm')
+    for name, size in (('decor', (1024, 340)), ('wood', (384, 216)), ('basket', (96, 96)),
+                       ('shoot', (96, 96)), ('wheat', (96, 96))):
+        with Image.open(Path(art) / 'farm/meadow' / (name + '.png')) as image:
+            if image.mode != 'RGBA' or image.size != size:
+                sys.exit(f'{name}: {size} RGBA PNG 필요')
+            if not check_only:
+                save(image, dest / 'meadow' / (name + '.webp'), exact=True)
+
     for name, size in (('farm_lv1_ground', (768, 192)), ('farm_lv1_still', (768, 192)),
                        ('scarecrow_wind_24_6x4', (768, 512))):
         with Image.open(source / (name + '.png')) as image:

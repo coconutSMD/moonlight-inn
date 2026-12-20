@@ -125,7 +125,14 @@ if (api.PUBLIC !== undefined) {
   }
   assert.ok(['solpangu', 'eunaeng', 'mogu', 'todok', 'miyo'].every(id => api.GUESTS.some(guest => guest.id === id)));
   assert.ok(['fried-bat-wings', 'bone-soup'].every(id => api.RECIPE_CATALOG.some(dish => dish.id === id)));
-  assert.deepStrictEqual([1, 2].map(level => api.merchantGoods(level).size), [7, 21]);
+  // 기존 전리품 수와 농장 건설 후에 추가되는 강담의 일반 작물 세 종을 따로 검사한다.
+  for (const [level, count] of [[1, 7], [2, 21]]) {
+    const goods = [...api.merchantGoods(level).keys()];
+    const crops = goods.filter(id => id.startsWith('crop:'));
+    assert.strictEqual(goods.length - crops.length, count);
+    assert.deepStrictEqual(crops.sort(), hasInn7 && level === 2 ? ['crop:감자', 'crop:당근', 'crop:무'] : []);
+    assert.ok(![...api.merchantGoods(level, fresh).keys()].some(id => id.startsWith('crop:')));
+  }
   // 현재 공개판과 다음 공개판 생성본에서 각각 실제로 포함한 의상과 등록 목록을 대조한다.
   const costumeDirs = fs.readdirSync(path.join(__dirname, '..', 'img/shop/costumes')).filter(name => /^\d{3}-/.test(name)).sort();
   assert.ok(costumeDirs.length >= 24);
