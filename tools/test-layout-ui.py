@@ -890,6 +890,30 @@ def check_lantern_ticket(browser, url):
     ctx.close()
 
 
+def check_wardrobe_grid(browser, url):
+    ctx, page, _ = open_ticket_page(browser, url, costume={
+        "owned": ["costume-019", "costume-020", "costume-010"], "equipped": {"back": "costume-020"}})
+    page.locator("#keeper-hud").tap()
+    page.locator(".keeper-closet").tap()
+    tabs = page.locator(".wardrobe-categories button")
+    assert tabs.evaluate_all("""tabs => tabs.length === 10 && tabs.every(tab =>
+        getComputedStyle(tab).borderImageSource === 'none' &&
+        getComputedStyle(tab, '::before').backgroundImage !== 'none')""")
+    for category, grade in [('back', '희귀'), ('accessory', '영웅')]:
+        page.locator(f'.wardrobe-categories [data-id="{category}"]').tap()
+        if category == 'back':
+            common = page.locator('.wardrobe-slot [data-item-bg="일반"]')
+            assert common.evaluate("""el => parseFloat(getComputedStyle(el, '::after').borderWidth) >= 2""")
+        tile = page.locator(f'.wardrobe-slot [data-item-bg="{grade}"]')
+        assert tile.evaluate("""tile => {
+            const frame = tile.querySelector('.grade-frame'), style = getComputedStyle(frame);
+            const edge = frame.getBoundingClientRect(), cell = tile.closest('li').getBoundingClientRect();
+            return style.borderImageSource !== 'none' && parseFloat(style.borderImageWidth) >= .25 * cell.width &&
+                ['left','right','top','bottom'].every(side => Math.abs(edge[side] - cell[side]) < 1);
+        }""")
+    ctx.close()
+
+
 def check_shop_and_battle_tickets(browser, url):
     """Spend the same inn-ticket balance from the shop and both mana shortcuts."""
     start = datetime(2026, 12, 20, 4, tzinfo=timezone.utc)
@@ -3668,6 +3692,7 @@ if __name__ == "__main__":
         for guest in ("sleepy-duck", "hamtori", "jweri"):
             check_level7_visit(browser, url, guest)
         check_lantern_ticket(browser, url)
+        check_wardrobe_grid(browser, url)
         check_shop_and_battle_tickets(browser, url)
         check_restaurant_hearth(browser, url)
         check_item_backgrounds(browser, url)
