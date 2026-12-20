@@ -14,33 +14,40 @@ const sim=new Function('Math',logic+`
     battleGuideDue,battlePractice,finishBattleGuide,RECIPE_CATALOG,battleOpenChest,battleIsChest};
 `)(math);
 const {BATTLE_SITES:sites,BATTLE_SKILLS:skills}=sim;
-// 준비·결과는 여관 음악, 머지판과 마지막 타격까지는 전투 음악. 화면을 오가도 두 목록을 다시 시작하지 않는다.
+// 전투 탭 진입부터 퇴장까지 같은 목록을 재생한다. 장면 전환은 곡과 재생 위치를 바꾸지 않는다.
 {
   const music=html.slice(html.indexOf('const MUSIC_LUFS='),html.indexOf('function unlockMusic('));
   const hashes=JSON.parse(html.match(/const ASSET_HASH=(\{.*?\});/)[1]);
   const players=[];
   class Audio {
-    constructor(){this.paused=true;players.push(this);}
+    constructor(){this.paused=true;this.starts=0;players.push(this);}
     addEventListener(type,fn){this['on'+type]=fn;}
-    play(){assert(players.every(p=>p.paused));this.paused=false;this.onplaying();return Promise.resolve();}
+    play(){assert(players.every(p=>p.paused));this.starts++;this.paused=false;this.onplaying();return Promise.resolve();}
     pause(){this.paused=true;}
   }
-  const scene={page:'home',b:{phase:'ready'}},document={hidden:false};
-  const sync=new Function('ASSET_HASH','Audio','scene','document',`
-    const asset=p=>p,window={},settingsKey='',ownsSession=true,starting=false,battleView={scene};
-    let tab='battle';
+  const battleView={},document={hidden:false};
+  const sync=new Function('ASSET_HASH','Audio','battleView','document',`
+    const asset=p=>p,window={},settingsKey='',ownsSession=true,starting=false;
+    let tab='inn';
     ${music}
-    return (volume=35,nextTab='battle')=>{tab=nextTab;musicVolume=volume;syncMusic(true);};
-  `)(hashes,Audio,scene,document);
-  sync();
+    return (volume=35,nextTab='battle',gesture=true)=>{tab=nextTab;musicVolume=volume;syncMusic(gesture);};
+  `)(hashes,Audio,battleView,document);
+  sync(35,'inn');
   const inn=players[0],original=inn.src;
-  scene.page='prep';sync();
-  assert.equal(players.length,1);
   assert.ok(!inn.paused&&original.startsWith('audio/inn-theme'));
-  scene.page='fight';scene.b.phase='player';sync();
+  sync(35,'battle',false); // 전투 화면이 아직 로딩 중인 시점
   const fight=players[1],songs=new Set(Array.from({length:6},(_,i)=>'audio/battle-'+(i+1)+'.m4a'));
   for(const file of songs)assert.ok(hashes[file]&&fs.existsSync(path.join(__dirname,'../dev',file)));
   assert.ok(inn.paused&&!fight.paused);
+  const first=fight.src;
+  for(const [page,phase] of [['home','ready'],['prep','ready'],['list','ready'],['fight','player'],
+      ['fight','casting'],['fight','enemy'],['fight','won'],['fight','choice'],['fight','lost'],['home','done']]){
+    battleView.scene={page,b:{phase}};
+    sync();
+    assert.ok(inn.paused&&!fight.paused);
+    assert.equal(fight.src,first);
+    assert.equal(fight.starts,1);
+  }
   let previous;
   for(let lap=0;lap<12;lap++){
     const pending=new Set(songs);
@@ -56,11 +63,12 @@ const {BATTLE_SITES:sites,BATTLE_SKILLS:skills}=sim;
     }
   }
   document.hidden=true;sync();assert.ok(players.every(p=>p.paused));
-  document.hidden=false;
-  for(const phase of ['casting','enemy','won','lost','choice']){
-    scene.b.phase=phase;scene.current={};sync();assert.ok(!fight.paused);
-    scene.current=null;sync();
-    assert.equal(fight.paused,['won','lost','choice'].includes(phase));
+  document.hidden=false;sync();assert.ok(!fight.paused);
+  for(const tab of ['shop','bag','guide','inn']){
+    sync(35,tab,false);
+    assert.ok(!inn.paused&&fight.paused&&inn.src===original);
+    sync(35,'battle',false);
+    assert.ok(inn.paused&&!fight.paused);
   }
   assert.equal(players.length,2);
 }
