@@ -121,7 +121,7 @@ def play(browser, url, width, height, level, captures):
         expect(lesson).to_have_text("모험가들은 각자 자신의 모험을 떠났다가 쉬러 오거나 자러 옵니다.")
     intro.get_by_role("button", name="다음").tap()
     expect(lesson).to_have_text("모험가들은 자아를 가지고 있어서 스스로 모험이 끝난 뒤 여관에 들를지 말지를 선택합니다.")
-    expect(lesson).to_have_css("word-break", "break-all")
+    expect(lesson).to_have_css("word-break", "keep-all")
     if captures and width == 390:
         page.screenshot(path=captures / "guestbook-level2-phone-copy.png")
     intro.get_by_role("button", name="다음").tap()
@@ -251,7 +251,7 @@ def play(browser, url, width, height, level, captures):
         page.locator('#tabs [data-tab="guide"]').tap()
         page.get_by_role("button", name="손님", exact=True).tap()
         page.locator('.field-open[data-id="dodoring"]').tap()
-        expect(page.locator(".book-intro p").first).to_have_css("word-break", "break-all")
+        expect(page.locator(".book-intro p").first).to_have_css("word-break", "keep-all")
         expect(page.locator(".book-tastes dd span")).to_have_text(["?"] * 6)
         page.get_by_role("button", name="다음 진화 외형").tap()
         expect(page.get_by_role("img", name="2성 외형 미발견")).to_be_visible()

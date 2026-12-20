@@ -873,6 +873,56 @@ def check_keeper_hud(browser, url):
     ctx.close()
 
 
+def check_yard_guide(browser, url):
+    """An existing level-seven save starts at the lantern and resumes at the welcome window."""
+    ctx, page, _ = open_ticket_page(browser, url, inn=7, farmLevel=1)
+    arrow = page.get_by_role("button", name="뒷마당으로 이동")
+    guide = page.locator('#upgrade-guide[data-step="yard"]')
+    copy = page.locator("#yard-guide-copy")
+    saved = "JSON.parse(localStorage.getItem('test:codex:dev:moonlight-inn-v1')).yardGuide"
+    expect(guide.locator(".upgrade-hand")).to_be_visible()
+    expect(arrow).to_be_focused()
+    expect(page.locator("#tabs")).to_have_attribute("inert", "")
+    for w, h in [(1000, 750), (960, 600)]:
+        page.set_viewport_size(dict(width=w, height=h))
+        page.wait_for_function("""() => {
+            const button=document.querySelector('.yard-arrow').getBoundingClientRect();
+            const spot=document.querySelector('.upgrade-spot').getBoundingClientRect();
+            return ['x','y','width','height'].every(key=>Math.abs(button[key]-spot[key])<1);
+        }""")
+    arrow.tap()
+    expect(guide).to_be_hidden()
+    expect(page.locator("body.in-yard .yard-owner")).to_be_visible()
+    expect(page.locator("#system-title")).to_have_text("이곳은 뒷마당 입니다!")
+    expect(copy).to_have_text("오로지 주인님과 직원들만 들어올 수 있는 개인 공간이에요!")
+    expect(copy).to_have_css("word-break", "keep-all")
+    assert copy.evaluate("""el => {
+        const range=document.createRange();
+        return [...el.textContent.matchAll(/[^ ]+/g)].every(match=>{
+            range.setStart(el.firstChild,match.index);
+            range.setEnd(el.firstChild,match.index+match[0].length);
+            return range.getClientRects().length===1;
+        });
+    }""")
+    assert page.evaluate(saved) == "welcome"
+    page.reload()
+    expect(page.locator("#loading")).to_be_hidden(timeout=30000)
+    expect(page.locator("#test-profile")).to_have_text("테스트 · Codex")
+    expect(page.locator("body.in-yard #yard-guide-copy")).to_be_visible()
+    expect(guide).to_be_hidden()
+    page.get_by_role("button", name="확인", exact=True).tap()
+    assert page.evaluate(saved) == "read"
+    page.get_by_role("button", name="여관으로 돌아가기").tap()
+    arrow.tap()
+    expect(page.locator("#layer")).to_be_hidden()
+    page.reload()
+    expect(page.locator("#loading")).to_be_hidden(timeout=30000)
+    expect(arrow).to_be_visible()
+    expect(guide).to_be_hidden()
+    expect(page.locator("#layer")).to_be_hidden()
+    ctx.close()
+
+
 def check_lantern_ticket(browser, url):
     """Requote an open dialog at two hours, then cancel and spend the one ticket on HP."""
     ctx, page, start = open_ticket_page(browser, url, innTickets=1, keeper={"hp": 3}, buildEnd=7201000)
@@ -946,7 +996,7 @@ def check_wardrobe_grid(browser, url):
 
 
 def check_shop_grade_labels(browser, url):
-    ctx, page, _ = open_ticket_page(browser, url, inn=7, farmLevel=1, innTickets=5)
+    ctx, page, _ = open_ticket_page(browser, url, inn=7, yardGuide="read", farmLevel=1, innTickets=5)
     page.locator('#tabs [data-tab="shop"]').tap()
     for tab in ('ticket', 'cash', 'piece', 'seed'):
         page.locator(f'[data-act="shop-tab"][data-id="{tab}"]').tap()
@@ -1064,7 +1114,7 @@ def check_restaurant_hearth(browser, url):
         const ids=['dodoring','bami','haeba','puru','dor','solpangu'];
         localStorage.setItem('test:codex:moonlight-inn-v1:dev:confirmed-release','999.0/999.0');
         localStorage.setItem('test:codex:dev:moonlight-inn-v1',JSON.stringify({
-            v:1,season:1,innkeeper:'솔잎',inn:7,gold:4500,innTickets:3,restaurantBuilt:true,restaurantLevel:2,
+            v:1,season:1,innkeeper:'솔잎',inn:7,yardGuide:'read',gold:4500,innTickets:3,restaurantBuilt:true,restaurantLevel:2,
             examGiftClaimed:true,examGiftMaterialsClaimed:true,welcomeLevels:[2,3,5],battleGuideDone:true,
             heroes:{},parties:[],guests:[],openingCue:'',dodoringLetter:'read',nextGuest:1e12,lastSeen:Date.now(),
             cookingRecipe:'slime-pudding',cookingEnd:4000,discovered:ids,
@@ -1241,7 +1291,7 @@ def check_item_backgrounds(browser, url):
         const ids = ['dodoring','bami','haeba','puru','dor','solpangu'];
         localStorage.setItem('test:codex:moonlight-inn-v1:dev:confirmed-release','999.0/999.0');
         localStorage.setItem('test:codex:dev:moonlight-inn-v1', JSON.stringify({
-            v:1,season:1,innkeeper:'솔잎',inn:7,gold:4500,innTickets:3,farmLevel:1,hotSpringLevel:3,boardBuilt:true,restaurantBuilt:true,
+            v:1,season:1,innkeeper:'솔잎',inn:7,yardGuide:'read',gold:4500,innTickets:3,farmLevel:1,hotSpringLevel:3,boardBuilt:true,restaurantBuilt:true,
             examGiftClaimed:true,examGiftMaterialsClaimed:true,welcomeLevels:[2,3,5],battleGuideDone:true,
             heroes:{},parties:[],guests:[],openingCue:'',dodoringLetter:'read',nextGuest:1e12,lastSeen:Date.now(),
             discovered:ids,guestWorld:{introduced:ids,bagUnlocked:true,
@@ -1321,7 +1371,7 @@ def check_item_backgrounds(browser, url):
     panel.get_by_role("button", name="닫기").tap()
     rooms = page.locator(".room-count").inner_text()
     arrow = page.locator("[data-act=yard-switch]")
-    expect(arrow).to_have_accessible_name("관리 마당으로 이동")
+    expect(arrow).to_have_accessible_name("뒷마당으로 이동")
     expect(arrow).to_have_css("background-image", re.compile(r"lantern-nav/left-normal\.webp\?h="))
     expect(arrow).to_have_css("width", "48px")
     expect(arrow).to_have_css("height", "54px")
@@ -1330,7 +1380,7 @@ def check_item_backgrounds(browser, url):
     expect(arrow).to_have_css("background-image", re.compile(r"lantern-nav/right-normal\.webp\?h="))
     expect(arrow).to_be_focused()
     arrow.tap()
-    expect(arrow).to_have_accessible_name("관리 마당으로 이동")
+    expect(arrow).to_have_accessible_name("뒷마당으로 이동")
     expect(arrow).to_be_focused()
     arrow.tap()
     expect(page.locator("#lodging-title")).to_have_text("손님 현황")
@@ -2177,7 +2227,7 @@ def check_level7_visit(browser, url, guest_id, captures=None):
         const guestJournals=Object.fromEntries(ids.map(id=>[id,{trip}]));
         localStorage.setItem('test:codex:moonlight-inn-v1:dev:confirmed-release','999.0/999.0');
         localStorage.setItem('test:codex:dev:moonlight-inn-v1', JSON.stringify({
-            v:1,season:1,innkeeper:'솔잎',inn:7,gold:1000,examGiftClaimed:true,examGiftMaterialsClaimed:true,
+            v:1,season:1,innkeeper:'솔잎',inn:7,yardGuide:'read',gold:1000,examGiftClaimed:true,examGiftMaterialsClaimed:true,
             battleGuideDone:true,welcomeLevels:[2,3,5],boardBuilt:true,guestJournals,
             heroes:{},parties:[],guests:[],openingCue:'',dodoringLetter:'read',discovered:ids,
             nextGuest:2000,lastSeen:Date.now(),guestWorld:{introduced:ids,guestbookGuide:'read',
@@ -2409,6 +2459,8 @@ def check_inn_seven(browser, url):
     expect(badge).to_have_css("background-color", "rgb(140, 41, 35)")
     expect(page.locator("#loading")).to_be_hidden(timeout=30000)
     expect_inn_windows(page, 6, "occupied")
+    arrow = page.locator('[data-act="yard-switch"]')
+    expect(arrow).to_have_count(0)
     page.locator("#world .inn").click()
     check_facility_info(page, "여관", 6, ["객실", "10분당 숙박비", "숙박 시간"])
     page.locator("#layer .inn-close").click()
@@ -2423,8 +2475,17 @@ def check_inn_seven(browser, url):
         expect(preview).to_have_css("background-image", re.compile(f"tent-7-{state}-day\\.webp"))
         box = preview.bounding_box()
         assert abs(box["width"] * 256 / 400 - box["height"]) < 1
+        if selector == ".completion-art":
+            expect(page.locator("#upgrade-guide")).to_be_hidden()
         page.locator('#layer [data-act="close"]:visible').last.click()
         if selector == ".completion-art":
+            expect(page.locator('#upgrade-guide[data-step="yard"]')).to_be_visible()
+            expect(arrow).to_be_focused()
+            arrow.click()
+            expect(page.locator("body.in-yard #yard-guide-copy")).to_be_visible()
+            page.get_by_role("button", name="확인", exact=True).click()
+            expect(arrow).to_have_accessible_name("여관으로 돌아가기")
+            arrow.click()
             page.locator("#world .inn").click()
     page.clock.set_fixed_time(start + timedelta(seconds=13))
     expect_inn_windows(page, 7, "empty")
@@ -2476,7 +2537,7 @@ def check_lesson_layout(page):
             };
             return document.body.scrollWidth<=innerWidth && rect.top>=0 && rect.bottom<=innerHeight+1 &&
                 [...sheet.querySelectorAll('img')].every(img=>img.complete && img.naturalWidth && visible(img)) &&
-                [...sheet.querySelectorAll('figcaption')].every(el=>visible(el) && getComputedStyle(el).wordBreak==='break-all') &&
+                [...sheet.querySelectorAll('figcaption')].every(el=>visible(el) && getComputedStyle(el).wordBreak==='keep-all') &&
                 visible(sheet.querySelector('.lesson-next'));
         }""")
     page.set_viewport_size({"width":1000,"height":750})
@@ -3831,6 +3892,7 @@ if __name__ == "__main__":
         for guest in ("sleepy-duck", "hamtori", "jweri"):
             check_level7_visit(browser, url, guest)
         check_keeper_hud(browser, url)
+        check_yard_guide(browser, url)
         check_lantern_ticket(browser, url)
         check_wardrobe_grid(browser, url)
         check_shop_grade_labels(browser, url)

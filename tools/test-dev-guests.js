@@ -39,7 +39,9 @@ const game = createGame(math);
   s.discovered=game.GUESTS.filter(g=>g.lodging.level<=6).map(g=>g.id);
   s.guestWorld.introduced=s.discovered.slice();
   delete s.farmLevel;delete s.farmBuildEnd;delete s.farmPlot;
+  s.yardGuide='read';
   s=game.load(s);
+  assert.equal(s.yardGuide,'');
   assert.deepEqual([s.farmLevel,s.farmBuildEnd,s.farmPlot],[0,0,null]);
   // 6→7레벨은 일반 재료만 쓴다. 예전 증축 재료가 있어도 부족한 수량을 대신하지 않는다.
   const oldMaterials={'twig:희귀':1,leather:2,'wolf-tooth':1};
@@ -59,6 +61,11 @@ const game = createGame(math);
   assert.equal(s.buildEnd-s.t,5*hour);
   s.t=s.buildEnd;game.finishDueWork(s,s.t);
   assert.deepEqual([s.inn,game.roomCap(7),game.roomRate(7),game.innStayMinutes(7)],[7,6,10,[30,240]]);
+  assert.equal(s.yardGuide,'');
+  for(const [saved,expected] of [[undefined,''],[true,''],['welcome','welcome'],['read','read']]){
+    s=game.load(JSON.stringify({...s,yardGuide:saved}));
+    assert.equal(s.yardGuide,expected);
+  }
   assert.equal(game.upgradeInn(),false);
   assert.equal(game.grantDevFarmSeeds(s),false);
   s.gold=3000;
