@@ -1089,6 +1089,33 @@ def check_restaurant_hearth(browser, url):
     assert save["preparedDishes"] == {"bone-soup": 4, "tomato-mushroom-stew": 7, "braised-radish": 1}
     assert save["dishDisplay"] == ["braised-radish", "bone-soup"]
     assert (save["gold"], save["innTickets"], save["cookingRecipe"]) == (4400, 2, "slime-pudding")
+
+    # With reduced motion, success keeps its golden result. Only an unprotected
+    # failure shows the rain cloud and the change in quantity.
+    def enhance(roll):
+        dialog.locator('[data-kitchen="enhance"]').evaluate("""(button, roll) => {
+            const random = Math.random;
+            try { Math.random = () => roll; button.click(); }
+            finally { Math.random = random; }
+        }""", roll)
+
+    enhance(0)
+    expect(dialog.locator(".enhance-stage.win .enhance-qty")).to_have_text("×2")
+    enhance(0.99)
+    expect(dialog.locator(".rh-result-body [role=status]")).to_contain_text("강화 실패")
+    expect(dialog.locator(".rh-result-body [role=status] b")).to_have_text("2개 → 1개")
+    expect(dialog.locator(".enhance-qty,#luck-notice[open]")).to_have_count(0)
+    expect(dialog.locator('[data-kitchen="collect"]')).to_have_text("보관하기")
+    assert dialog.locator(".enhance-stage.lose canvas").evaluate("""canvas => {
+        const w = canvas.width, h = canvas.height, scale = Math.min(w/334, h/210);
+        const face = canvas.getContext('2d').getImageData(w/2 + 80*scale, h/2 - 34*scale,
+                                                           24*scale, 16*scale).data;
+        return face.some((value, i) => i%4===0 && value===176 && face[i+1]===182 && face[i+2]===212);
+    }""")
+    dialog.locator('[data-kitchen="collect"]').tap()
+    save = page.evaluate("JSON.parse(localStorage.getItem('test:codex:dev:moonlight-inn-v1'))")
+    assert save["preparedDishes"]["slime-pudding"] == 1
+    assert save["dishDisplay"] == ["braised-radish", "bone-soup"]
     ctx.close()
 
 

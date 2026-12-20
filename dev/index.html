@@ -4329,7 +4329,6 @@ body.in-guest-debut .board-site::before,body.in-guest-debut .board-site::after{a
 .mk .cooking-result .enhance-qty{position:absolute;top:8px;right:8px;z-index:1;min-width:44px;padding:2px 8px;border:1px solid #8d633d;background:#362316;
   color:#f6cf8b;font-size:14px;font-weight:800;line-height:1.2;text-align:center;font-variant-numeric:tabular-nums}
 .mk .cooking-result .enhance-stage.win .enhance-qty{background:#5c3b19;border-color:#f5c470;color:#fff0c2}
-.mk .cooking-result .enhance-stage.lose .enhance-qty{background:#282532;border-color:#6a647b;color:#ded8e6}
 .mk progress{width:100%;height:12px;appearance:none;border:1px solid #b78857;border-radius:2px;background:#38281d;overflow:hidden;color:#ebb164;accent-color:#ebb164}
 .mk progress::-webkit-progress-bar{background:#38281d}
 .mk progress::-webkit-progress-value{background:linear-gradient(#edc07d,#be7f45)}
@@ -4651,7 +4650,9 @@ body.in-guest-debut .board-site::before,body.in-guest-debut .board-site::after{a
 .mk.rh .rh-recipe-detail>*{flex:none}
 .mk.rh .rh-result-modal .enhance-stage .plate{width:56%;bottom:7%}
 .mk.rh .rh-result-modal .enhance-canvas{z-index:1}
-.mk.rh .rh-result-modal .enhance-stage.lose{border-color:#616076}
+.mk.rh .rh-result-modal .enhance-stage.lose{border-color:#7f7694}
+.mk.rh .rh-result-modal .enhance-stage.lose .enhance-canvas{object-fit:fill;image-rendering:auto;pointer-events:none}
+.mk.rh .rh-result-modal .rh-outcome-sr{position:absolute;overflow:hidden;width:1px;height:1px;clip-path:inset(50%);white-space:nowrap}
 .mk.rh .rh-facility #restaurant-panel-time{font-size:15px}
 @container kitchen (max-height:760px) and (min-width:661px){
   .mk.rh .side{gap:5px}
@@ -11894,7 +11895,7 @@ const WORLD={"phases":{"dawn":{"bg":"img/sky/dawn/bg.webp?h=bd87ecd8","top":"#10
 // ===== ASSET HASH START =====
 // tools/prep-assets.py 가 만든 값. 손으로 고치지 말고 도구를 다시 돌린다.
 const ASSET_HASH={"img/items/bat-wing.webp":"ee4920fd","img/items/boar-meat.webp":"db301af4","img/items/bone.webp":"229e396b","img/items/borders/border-hero.webp":"3420e809","img/items/borders/border-high.webp":"4a7086e0","img/items/borders/border-legend.webp":"a8837052","img/items/borders/border-legendary.webp":"ea04d188","img/items/borders/border-rare.webp":"b83136f1","img/items/borders/border-uncommon.webp":"2fc9b550","img/items/borders/border-unique.webp":"4ed4fb85","img/items/broken-arrow.webp":"c4513f2e","img/items/crops/blueberry.webp":"e5625b9a","img/items/crops/carrot.webp":"7aa0de53","img/items/crops/corn.webp":"48c45b2a","img/items/crops/eggplant.webp":"37cef832","img/items/crops/flame-chili.webp":"a8414a68","img/items/crops/galaxy-bean.webp":"56d8524e","img/items/crops/ghost-pumpkin.webp":"f74b68ff","img/items/crops/golden-wheat.webp":"f4c78bad","img/items/crops/moonlight-lotus.webp":"d53b99c4","img/items/crops/moonlight-mushroom.webp":"3ea1380e","img/items/crops/phoenix-fruit.webp":"6d52f58b","img/items/crops/potato.webp":"8027bd8d","img/items/crops/pumpkin.webp":"73423568","img/items/crops/radish.webp":"4851a894","img/items/crops/rainbow-corn.webp":"97f23399","img/items/crops/solar-watermelon.webp":"9a3e745f","img/items/crops/starlight-grape.webp":"77477640","img/items/crops/sunset-apple.webp":"320bc307","img/items/crops/sunset-peach.webp":"770bbd19","img/items/crops/sunshine-melon.webp":"7d777973","img/items/crops/sunshine-strawberry.webp":"b95d4f43","img/items/crops/sweet-potato.webp":"dd9aa394","img/items/crops/tomato.webp":"86eed6b8","img/items/crops/twilight-pomegranate.webp":"a4fab417","img/items/goblin-dagger.webp":"32b1bf3e","img/items/gravel.webp":"be6cafaa","img/items/leaf.webp":"2dc55012","img/items/leather.webp":"83e3d5c2","img/items/mana-stone-fragment.webp":"bc1aeaf1","img/items/pebble.webp":"bb421cfb","img/items/rope.webp":"d5efab0c","img/items/rusty-key.webp":"157362c0","img/items/skeleton-bone-fragment.webp":"4b4af2ac","img/items/slime-jelly.webp":"b143caac","img/items/spider-silk.webp":"05276df5","img/items/troll-hide.webp":"b4647603","img/items/twig.webp":"90b243ce","img/items/venom-stinger.webp":"8cc1310c","img/items/wild-mushroom.webp":"adb7aefd","img/items/wolf-tooth.webp":"ab453918","img/items/worn-glove.webp":"1db7593b","img/farm/crops-0.webp":"b45de5db","img/farm/crops-1.webp":"5e3c1dfb","img/farm/crops-2.webp":"f834a67e","img/farm/crops-3.webp":"557c473c","img/farm/crops-4.webp":"64f1eab9","img/farm/crops-5.webp":"9f27aca1","img/farm/crops-6.webp":"26ddd6c2","img/farm/crops-7.webp":"6b81c5f1","img/farm/ground.webp":"7a64bcad","img/farm/meadow/basket.webp":"3f6d6c11","img/farm/meadow/decor.webp":"0ff9f942","img/farm/meadow/shoot.webp":"5184055b","img/farm/meadow/wheat.webp":"abab482c","img/farm/meadow/wood.webp":"819897cb","img/farm/still.webp":"98f250ed","img/farm/unknown-seed.webp":"f92a9221","img/farm/wind.webp":"ff7b8cb7","img/guestbook/catalog/anonymous-guest.webp":"5697e2fe","img/guestbook/catalog/bag.webp":"5ce37547","img/guestbook/catalog/chest.webp":"82af622d","img/guestbook/catalog/mushroom-soup.webp":"9d455d96","img/guestbook/catalog/oakleaf-potion.webp":"5baa3213","img/guestbook/catalog/wooden-cookbook.webp":"bd7a9b3b","img/tutorial/bag-items.webp":"c3bcd972","img/tutorial/bathing.webp":"cdc91759","img/tutorial/guest-cards.webp":"0db8839f","img/tutorial/item-sale.webp":"d454b4b7","img/tutorial/merchant-level.webp":"1d96952d","img/tutorial/merchant-loot.webp":"37206ff0","img/tutorial/merchant-shelf.webp":"fdba49d0","img/tutorial/merchant-visit.webp":"119f0df1","img/tutorial/return-gift.webp":"7e9337f1","img/tutorial/spring-hours.webp":"d473d2b6","img/tutorial/walking.webp":"78d61a86","img/restaurant/order-tickets/apple-carrot-juice.webp":"bdc9aefc","img/restaurant/order-tickets/baked-apple.webp":"6e935cc7","img/restaurant/order-tickets/bean-bone-stew.webp":"591548c8","img/restaurant/order-tickets/bean-stew.webp":"7514d1a3","img/restaurant/order-tickets/blueberry-jam.webp":"0f2202de","img/restaurant/order-tickets/blueberry-pudding.webp":"0146f139","img/restaurant/order-tickets/boar-barbecue.webp":"5b283480","img/restaurant/order-tickets/bone-soup.webp":"a6143b28","img/restaurant/order-tickets/braised-radish.webp":"1935e398","img/restaurant/order-tickets/candied-sweet-potato.webp":"7d10e6e6","img/restaurant/order-tickets/carrot-sticks.webp":"e031231e","img/restaurant/order-tickets/chili-stir-fry.webp":"c582e9b6","img/restaurant/order-tickets/chill.webp":"48a30df4","img/restaurant/order-tickets/coin.webp":"ba502254","img/restaurant/order-tickets/cookbook.webp":"cf108762","img/restaurant/order-tickets/corn-soup.webp":"6f5420bd","img/restaurant/order-tickets/crate.webp":"3e7a6121","img/restaurant/order-tickets/eggplant-wing-stir-fry.webp":"a8cbcdbb","img/restaurant/order-tickets/flip.webp":"afcb85ec","img/restaurant/order-tickets/frame.webp":"18f30c34","img/restaurant/order-tickets/fried-bat-wings.webp":"e3facc88","img/restaurant/order-tickets/fruit-shaved-ice.webp":"bf516d6b","img/restaurant/order-tickets/fruit-stew.webp":"a4c360aa","img/restaurant/order-tickets/grape-jelly.webp":"4b15e0b2","img/restaurant/order-tickets/grape-juice.webp":"c423a21f","img/restaurant/order-tickets/grilled-corn.webp":"4b8adc28","img/restaurant/order-tickets/grilled-eggplant.webp":"8989d3e9","img/restaurant/order-tickets/grilled-mushrooms.webp":"fea7287e","img/restaurant/order-tickets/header.webp":"9d32e7ee","img/restaurant/order-tickets/lock.webp":"1ac7faff","img/restaurant/order-tickets/lotus-set.webp":"c8ecee07","img/restaurant/order-tickets/lotus-tea.webp":"3a728406","img/restaurant/order-tickets/melon-shaved-ice.webp":"f71b3c7d","img/restaurant/order-tickets/mushroom-pudding.webp":"8dca65e5","img/restaurant/order-tickets/mushroom-risotto.webp":"b0a8cd69","img/restaurant/order-tickets/mushroom-skewers.webp":"55c64d1a","img/restaurant/order-tickets/panel-wood.webp":"67f85474","img/restaurant/order-tickets/peach-pie.webp":"e232c119","img/restaurant/order-tickets/pomegranate-jelly.webp":"500f1b06","img/restaurant/order-tickets/popcorn.webp":"e6b3c960","img/restaurant/order-tickets/potato-mushroom-stir-fry.webp":"079fb280","img/restaurant/order-tickets/preserved-peaches.webp":"82a638f8","img/restaurant/order-tickets/pumpkin-pie.webp":"d2a0e75c","img/restaurant/order-tickets/pumpkin-porridge.webp":"959f7db2","img/restaurant/order-tickets/pumpkin-pudding.webp":"a8a75815","img/restaurant/order-tickets/radish-bone-soup.webp":"ab1ab182","img/restaurant/order-tickets/restaurant-lv1.webp":"def92d42","img/restaurant/order-tickets/restaurant-lv2-preview.webp":"98a3a91c","img/restaurant/order-tickets/roasted-fruit.webp":"aedbbdcd","img/restaurant/order-tickets/roasted-pumpkin.webp":"deb0a898","img/restaurant/order-tickets/roasted-sweet-potato.webp":"957c3b73","img/restaurant/order-tickets/shelf-frame.webp":"815c8ce7","img/restaurant/order-tickets/shelf-plate.webp":"b5f3e466","img/restaurant/order-tickets/shelf-wood.webp":"819897cb","img/restaurant/order-tickets/slime-pudding.webp":"bc7a50eb","img/restaurant/order-tickets/spicy-wing-stir-fry.webp":"449c476c","img/restaurant/order-tickets/steamed-potato.webp":"f627f895","img/restaurant/order-tickets/stir.webp":"98c30fe7","img/restaurant/order-tickets/strawberry-jelly.webp":"a204b92c","img/restaurant/order-tickets/strawberry-skewers.webp":"8d401fc2","img/restaurant/order-tickets/tomato-mushroom-stew.webp":"40525449","img/restaurant/order-tickets/tomato-soup.webp":"6020f710","img/restaurant/order-tickets/upgrade.webp":"297a80b2","img/restaurant/order-tickets/watermelon-punch.webp":"040007eb","img/restaurant/order-tickets/watermelon-strawberry-punch.webp":"00029916","img/restaurant/order-tickets/wheat-porridge.webp":"f97f0d6b","img/battle/allies.webp":"1eb56e3f","img/battle/ally-bar.webp":"2ac9d96c","img/battle/ally-bubble.webp":"9f5483af","img/battle/armor-1.webp":"384faba1","img/battle/armor-2.webp":"11ba925f","img/battle/armor-3.webp":"e26c2c9a","img/battle/armor-4.webp":"6968f803","img/battle/armor-5.webp":"4c01b2da","img/battle/armor-6.webp":"0c096ba9","img/battle/armor-7.webp":"fe47e9a6","img/battle/axe-1.webp":"475b49b3","img/battle/axe-2.webp":"7c4d43a8","img/battle/axe-3.webp":"007a52b9","img/battle/axe-4.webp":"79cfa707","img/battle/axe-5.webp":"e1a5fcf6","img/battle/axe-6.webp":"c5d17ef1","img/battle/axe-7.webp":"f1d8d36e","img/battle/board.webp":"11431cb1","img/battle/boulder-1.webp":"c8fc3b44","img/battle/boulder-2.webp":"c9161d90","img/battle/boulder-3.webp":"63a6fdb6","img/battle/boulder-4.webp":"39181282","img/battle/boulder-5.webp":"cb5cbddb","img/battle/bow-1.webp":"47bdc2b6","img/battle/bow-2.webp":"96b27a70","img/battle/bow-3.webp":"842017eb","img/battle/bow-4.webp":"f2eb921f","img/battle/bow-5.webp":"3a598d2f","img/battle/bow-6.webp":"a174acfd","img/battle/bow-7.webp":"22578dfa","img/battle/chests/armor.webp":"54b7c88c","img/battle/chests/weapon.webp":"4ce85d99","img/battle/discard.webp":"93f00b26","img/battle/doping-1.webp":"6b9934ca","img/battle/doping-2.webp":"6829dc95","img/battle/doping-3.webp":"ce60fe76","img/battle/doping-4.webp":"d12195a8","img/battle/doping-5.webp":"238ddd8a","img/battle/enemies.webp":"013d895a","img/battle/focus-1.webp":"0595b869","img/battle/focus-2.webp":"1addbbf9","img/battle/focus-3.webp":"4d64dc89","img/battle/focus-4.webp":"9806a9bf","img/battle/focus-5.webp":"df4acdd7","img/battle/forest.webp":"79dbb874","img/battle/heavyKick-1.webp":"53ab124b","img/battle/heavyKick-2.webp":"c4c0b74b","img/battle/heavyKick-3.webp":"5e59a1e9","img/battle/heavyKick-4.webp":"4ea15826","img/battle/heavyKick-5.webp":"ae119d38","img/battle/heavyPunch-1.webp":"9a8a47aa","img/battle/heavyPunch-2.webp":"24fa5cd7","img/battle/heavyPunch-3.webp":"5b850778","img/battle/heavyPunch-4.webp":"da30eb18","img/battle/heavyPunch-5.webp":"ba4153af","img/battle/heavySwing-1.webp":"c591568e","img/battle/heavySwing-2.webp":"29d858e2","img/battle/heavySwing-3.webp":"221edf7a","img/battle/heavySwing-4.webp":"458dd717","img/battle/heavySwing-5.webp":"d0ab56f0","img/battle/helm-1.webp":"329a653d","img/battle/helm-2.webp":"dd023617","img/battle/helm-3.webp":"5ebc0cef","img/battle/helm-4.webp":"b9475b7b","img/battle/helm-5.webp":"d8a75fee","img/battle/helm-6.webp":"c827a5dd","img/battle/helm-7.webp":"8c2b5e6d","img/battle/home.json":"64c3264e","img/battle/home.webp":"1f3e352a","img/battle/kick-1.webp":"da988a6d","img/battle/kick-2.webp":"3f474538","img/battle/kick-3.webp":"d86f766f","img/battle/kick-4.webp":"e37989d7","img/battle/kick-5.webp":"4c48e349","img/battle/lunch-1.webp":"8de0bee5","img/battle/lunch-2.webp":"412fe073","img/battle/lunch-3.webp":"c514cdba","img/battle/lunch-4.webp":"2e04d3fe","img/battle/lunch-5.webp":"ddf0d53e","img/battle/magic.webp":"038847cd","img/battle/overview.json":"bbcca0ca","img/battle/overview.webp":"963897f1","img/battle/preparation.json":"0945483d","img/battle/preparation.webp":"ded5473d","img/battle/punch-1.webp":"9b6f3292","img/battle/punch-2.webp":"8e983fc9","img/battle/punch-3.webp":"22d80460","img/battle/punch-4.webp":"e647d7bc","img/battle/punch-5.webp":"3fbca17b","img/battle/queue.webp":"4b653020","img/battle/rest-1.webp":"e4a952c9","img/battle/rest-2.webp":"88fa9283","img/battle/rest-3.webp":"de941a26","img/battle/rest-4.webp":"4b7275bd","img/battle/rest-5.webp":"301ace42","img/battle/route.webp":"4c7e53ef","img/battle/shield-1.webp":"547074a7","img/battle/shield-2.webp":"e235547b","img/battle/shield-3.webp":"3b302083","img/battle/shield-4.webp":"7881b122","img/battle/shield-5.webp":"cb977808","img/battle/shield-6.webp":"4ea44f62","img/battle/shield-7.webp":"fc078a09","img/battle/smash-1.webp":"fe381432","img/battle/smash-2.webp":"4a373f11","img/battle/smash-3.webp":"5e25fcee","img/battle/smash-4.webp":"6f081f7f","img/battle/smash-5.webp":"5d986f2d","img/battle/stone-1.webp":"30711cdc","img/battle/stone-2.webp":"8356ed43","img/battle/stone-3.webp":"7235be29","img/battle/stone-4.webp":"63a7291d","img/battle/stone-5.webp":"91396ea9","img/battle/summon.webp":"e390c42d","img/battle/swing-1.webp":"5e8d9e80","img/battle/swing-2.webp":"3769db57","img/battle/swing-3.webp":"93e52044","img/battle/swing-4.webp":"6bd9a348","img/battle/swing-5.webp":"4dcd8298","img/battle/sword-1.webp":"1444c010","img/battle/sword-2.webp":"cf64e1a8","img/battle/sword-3.webp":"a24f12f1","img/battle/sword-4.webp":"8adfa36f","img/battle/sword-5.webp":"90182fc8","img/battle/sword-6.webp":"22227a51","img/battle/sword-7.webp":"cbb62ad3","img/battle/thrust-1.webp":"09c6792e","img/battle/thrust-2.webp":"d1f33fbc","img/battle/thrust-3.webp":"657a81fc","img/battle/thrust-4.webp":"dc4c23b7","img/battle/thrust-5.webp":"c7e26b64","img/battle/triple-1.webp":"71d562cc","img/battle/triple-2.webp":"bc9525ac","img/battle/triple-3.webp":"5a66f1cb","img/battle/triple-4.webp":"49e6cea7","img/battle/triple-5.webp":"6effcd8c","img/battle/vfx/armor_base.webp":"27a68530","img/battle/vfx/armor_enhanced.webp":"fd3a24ef","img/battle/vfx/armor_high.webp":"1201798a","img/battle/vfx/armor_ultimate.webp":"972c1048","img/battle/vfx/axe_base.webp":"dcef0b9c","img/battle/vfx/axe_enhanced.webp":"f3cf4baa","img/battle/vfx/axe_high.webp":"1d3a5022","img/battle/vfx/axe_ultimate.webp":"8c6f5c91","img/battle/vfx/block_base.webp":"327cf59c","img/battle/vfx/boulder_base.webp":"849f63bc","img/battle/vfx/boulder_enhanced.webp":"901bc92e","img/battle/vfx/boulder_ultimate.webp":"631f1bbd","img/battle/vfx/bow_base.webp":"5cbe60b0","img/battle/vfx/bow_enhanced.webp":"59480c34","img/battle/vfx/bow_high.webp":"90fdc535","img/battle/vfx/bow_ultimate.webp":"f9ec9202","img/battle/vfx/doping_base.webp":"beacb34a","img/battle/vfx/doping_enhanced.webp":"76c0e80e","img/battle/vfx/doping_ultimate.webp":"8acfc44d","img/battle/vfx/enemy_hit_base.webp":"667a347b","img/battle/vfx/focus_base.webp":"c431b387","img/battle/vfx/focus_enhanced.webp":"433529af","img/battle/vfx/focus_ultimate.webp":"2a3fd795","img/battle/vfx/frames.json":"9d1011ac","img/battle/vfx/heavyKick_base.webp":"fc4ba3df","img/battle/vfx/heavyKick_enhanced.webp":"552fd8bd","img/battle/vfx/heavyKick_ultimate.webp":"b6453dde","img/battle/vfx/heavyPunch_base.webp":"9a49843e","img/battle/vfx/heavyPunch_enhanced.webp":"783b2337","img/battle/vfx/heavyPunch_ultimate.webp":"03bf4ac1","img/battle/vfx/heavySwing_base.webp":"eeea5e61","img/battle/vfx/heavySwing_enhanced.webp":"766f107c","img/battle/vfx/heavySwing_ultimate.webp":"1828a06c","img/battle/vfx/helm_base.webp":"2645c618","img/battle/vfx/helm_enhanced.webp":"3e9a408c","img/battle/vfx/helm_high.webp":"2142de5c","img/battle/vfx/helm_ultimate.webp":"716cfeec","img/battle/vfx/kick_base.webp":"1313c0a6","img/battle/vfx/kick_enhanced.webp":"81ab1a61","img/battle/vfx/kick_ultimate.webp":"d939ef14","img/battle/vfx/lunch_base.webp":"8a520673","img/battle/vfx/lunch_enhanced.webp":"87046d19","img/battle/vfx/lunch_ultimate.webp":"2db24b5a","img/battle/vfx/punch_base.webp":"e3885692","img/battle/vfx/punch_enhanced.webp":"ae6b2807","img/battle/vfx/punch_ultimate.webp":"0a149583","img/battle/vfx/rest_base.webp":"3e5175bd","img/battle/vfx/rest_enhanced.webp":"fdc18931","img/battle/vfx/rest_ultimate.webp":"0d86400c","img/battle/vfx/shield_base.webp":"b8c8cb10","img/battle/vfx/shield_break_base.webp":"a3bccfbb","img/battle/vfx/shield_enhanced.webp":"17ce075e","img/battle/vfx/shield_high.webp":"1d934e31","img/battle/vfx/shield_ultimate.webp":"3a759655","img/battle/vfx/smash_base.webp":"51e6caa8","img/battle/vfx/smash_enhanced.webp":"ec68d93d","img/battle/vfx/smash_ultimate.webp":"a426ce9d","img/battle/vfx/stone_base.webp":"38242036","img/battle/vfx/stone_enhanced.webp":"275f8776","img/battle/vfx/stone_ultimate.webp":"0b91343f","img/battle/vfx/swing_base.webp":"5e817e2d","img/battle/vfx/swing_enhanced.webp":"90a3ff71","img/battle/vfx/swing_ultimate.webp":"68911dbb","img/battle/vfx/sword_base.webp":"74b03cca","img/battle/vfx/sword_enhanced.webp":"d4d9aa0a","img/battle/vfx/sword_high.webp":"0433cd84","img/battle/vfx/sword_ultimate.webp":"0c9ff17b","img/battle/vfx/thrust_base.webp":"94d29fab","img/battle/vfx/thrust_enhanced.webp":"5e582cd0","img/battle/vfx/thrust_ultimate.webp":"7aec7933","img/battle/vfx/triple_base.webp":"a7164bf3","img/battle/vfx/triple_enhanced.webp":"12f0ec72","img/battle/vfx/triple_ultimate.webp":"64300421","audio/battle-1.m4a":"65bacacf","audio/battle-2.m4a":"b6f92533","audio/battle-3.m4a":"0f11bac4","audio/battle-4.m4a":"0a49204b","audio/battle-5.m4a":"36e1482f","audio/battle-6.m4a":"899a6645","audio/inn-theme-2.mp3":"de4b79db","audio/inn-theme-3.mp3":"cd58d405","audio/inn-theme-4.mp3":"67d60e5f","audio/inn-theme-5.mp3":"94db9525","audio/inn-theme.mp3":"4001084b"};
-const BUILD='742f39d65e73';
+const BUILD='33a434d7a59d';
 // ===== ASSET HASH END =====
 // Every picture and font address carries a fingerprint of the file, so a changed file is fetched
 // at once and an unchanged one stays cached. Addresses written in this file are stamped by the tool;
@@ -13844,9 +13845,12 @@ function kitchenCookingResult(recipe){
   const qty=charging?fx.from.quantity:cookedQuantity(state,k),chance=charging?fx.from.chance:nextEnhanceChance(state,k);
   const failed=!charging&&enhanceStageScene()==='failure',preserved=!charging&&cookSlot(state,k).preserved;
   const win=preserved||(!charging&&fx?.success),block=charging?'':enhanceBlock(state,k);
+  const previous=failed&&fx?.from.quantity>qty?fx.from.quantity+'개 → ':'';
+  const quantityLine=failed?'<p role="status"><span class="rh-outcome-sr">강화 실패 </span>완성 수량 <b>'+previous+qty+'개</b></p>'
+    :'<p>완성 수량 <b>'+qty+'개</b></p>';
   let info=kitchen.enhanceNote;
   if(charging)info='강화 중…';
-  else if(failed)info='강화에 실패했어요.';
+  else if(failed)info='';
   else if(preserved)info='수량을 지키고 강화가 끝났어요.';
   else if(block==='gold')info='골드가 부족해요.';
   else if(block==='space')info='보관 한도를 넘어 더 강화할 수 없어요.';
@@ -13858,23 +13862,20 @@ function kitchenCookingResult(recipe){
   return '<section class="dialog rh-dialog rh-result-modal cooking-result"'+(charging?' aria-busy="true"':'')+'>'
     +kitchenHeading('조리대 '+(k+1)+' · 요리 완성',dishPhoto(recipe,'',false),busy)
     +'<div class="rh-result-body"><div class="enhance-stage'+(failed?' lose':'')+(win?' win':'')+'">'
-    +kitchenArt('shelf-plate','plate')+'<span aria-hidden="true" class="enhance-qty">×'+qty+'</span>'
+    +kitchenArt('shelf-plate','plate')+(failed?'':'<span aria-hidden="true" class="enhance-qty">×'+qty+'</span>')
     +(charging?'<button type="button" class="fx-skip" aria-label="연출 건너뛰기"'+kitchenAction('fx-skip')+'></button>':'')+'</div>'
-    +'<h3>'+itemText(recipe.name,recipe.grade)+'</h3><p>완성 수량 <b>'+qty+'개</b></p>'+note
+    +'<h3>'+itemText(recipe.name,recipe.grade)+'</h3>'+quantityLine+note
     +(info?'<p class="rh-result-note" role="status">'+esc(info)+'</p>':'')+'<div class="result-actions">'
     +kitchenButton(stored?'보관하기':failed||preserved?qty+'개 받기':'완성하기','collect',recipe.id,'rh-action rh-primary',busy)+enhance+'</div></div></section>';
 }
 function enhanceChanceText(chance){return (chance*100).toLocaleString('ko-KR',{maximumFractionDigits:2})+'%';}
 // 강화 연출: 결과는 누른 순간 정해 저장하고, 화면은 빛(charge)을 보여 준 뒤 결과(result)를 보여 준다.
 // ===== 요리 강화 연출 (캔버스) =====
-// 512×306 투명 캔버스에 음식·빛·입자를 그리고 화덕과 접시는 아래에 둔다. 원본은 ChatGPT가 만든 ‘요리 강화 연출 소스’의 데모 렌더러이고,
-// Safari에 없는 canvas filter 대신 미리 만든 어두운 그림을 섞고, 투명 그라데이션의 어두운 테두리를 없애도록 고쳤다.
-// 결과는 버튼을 누를 때 이미 정해져 저장돼 있다. 이 장면은 보여 주기만 한다.
+// 대기·강화 중·성공·수량 보존은 기존 512×306 연출을 유지한다. 실패 장면만 창 크기에 맞춰 그린다.
 const FX_W=512,FX_H=306,FX_X=256,FX_Y=150,FX_PLAY_MS=1900,FX_REVEAL=.48;
 const FX_PALETTE={
   amber:['#9c4926','#d16f38','#ed9e52','#fad782'],
-  gold:['#dc8e36','#ffc157','#ffe090','#fff2c0'],
-  ash:['#625b70','#82788e','#aea0bc','#ccc0d5']
+  gold:['#dc8e36','#ffc157','#ffe090','#fff2c0']
 };
 const FX_MOTES=Array.from({length:28},(_,n)=>({angle:(n*2.399963)%(Math.PI*2),reach:57+(n*31)%112,delay:(n*19)%13/50,size:n%7===0?6:n%3===0?4:2}));
 const FX_GOLD_MOTES=Array.from({length:64},(_,i)=>({angle:i*2.399963,reach:72+(i*47)%143,delay:(i*13%23)/98,size:i%11===0?8:i%4===0?6:i%3===0?4:2}));
@@ -13901,43 +13902,14 @@ function fxSparkle(c,x,y,size,color,opacity=1){
   if(size>=6){fxRect(c,color,x-1,y-size,2,size*2);fxRect(c,color,x-size,y-1,size*2,2);}
   c.globalAlpha=1;
 }
-function fxHearth(c,level,tone,cold){
-  c.clearRect(0,0,FX_W,FX_H);
-  fxLight(c,FX_X,176,154,tone,level*.7);
-  if(cold){
-    c.fillStyle='rgba(13,15,25,'+(.77*cold)+')';c.fillRect(0,0,FX_W,FX_H);
-    fxLight(c,FX_X,192,154,'#726284',.23*cold);
-  }
-}
-// 실패하면 음식이 어두워지고 색이 빠진다. 같은 모양의 어두운 그림을 한 번 만들어 두고 원본과 섞는다.
-function fxMakeDimmed(img){
-  try{
-    const n=img.naturalWidth,cv=document.createElement('canvas');cv.width=cv.height=n;
-    const c=cv.getContext('2d',{willReadFrequently:true});c.drawImage(img,0,0);
-    const data=c.getImageData(0,0,n,n),p=data.data;
-    for(let i=0;i<p.length;i+=4){
-      const gray=.213*p[i]+.715*p[i+1]+.072*p[i+2];
-      for(let k=0;k<3;k++)p[i+k]=(gray+(p[i+k]-gray)*.35)*.75;
-    }
-    c.putImageData(data,0,0);return cv;
-  }catch(error){return null;}
-}
-function fxFood(st,c,x,y,glow,dim){
+function fxFood(st,c,x,y,glow){
   const img=st.img;
   if(!img||!img.complete||!img.naturalWidth)return;
   const size=192,dx=fxDot(x-size/2),dy=fxDot(y-size/2);
   c.save();
-  c.globalAlpha=1-.24*dim;
   c.shadowBlur=glow?14+glow*12:0;
   c.shadowColor=glow>.7?'#ffe69b':glow?'#bf5c29':'transparent';
-  if(dim>.001){
-    const tc=st.tmp.getContext('2d');
-    tc.clearRect(0,0,size,size);tc.imageSmoothingEnabled=false;
-    tc.drawImage(img,0,0,size,size);
-    if(st.dimmed){tc.globalAlpha=Math.min(1,dim);tc.drawImage(st.dimmed,0,0,size,size);tc.globalAlpha=1;}
-    else{tc.globalCompositeOperation='source-atop';tc.fillStyle='rgba(30,28,45,'+(.5*dim)+')';tc.fillRect(0,0,size,size);tc.globalCompositeOperation='source-over';}
-    c.drawImage(st.tmp,dx,dy);
-  }else c.drawImage(img,dx,dy,size,size);
+  c.drawImage(img,dx,dy,size,size);
   c.restore();
 }
 function fxHalo(c,y,progress,muted){
@@ -13967,36 +13939,209 @@ function fxGoldParticles(c,y,progress){
     fxSparkle(c,x,py,size,FX_PALETTE.gold[(i+2)%4],lingering*twinkle);
   });
 }
-function fxAsh(c,progress){
-  FX_MOTES.forEach((p,i)=>{
-    const fall=fxClamp((progress-p.delay*.75)/.74);
-    if(fall<=0)return;
-    fxSparkle(c,FX_X+Math.cos(p.angle)*(.55+.33*fall)*p.reach,134+Math.sin(p.angle)*56+fall**2*85,p.size>=6?4:p.size,FX_PALETTE.ash[i%4],.72*(1-fall));
-  });
-  for(let i=0;i<8;i++){
-    const drift=fxClamp((progress-i*.023)*1.18);
-    const x=FX_X+(i%2===0?-1:1)*(33+i*8+12*drift),y=237-i*3-drift*(36+i*5),size=4+2*(i%3);
-    c.globalAlpha=Math.sin(drift*Math.PI)*(.38+i%3*.1);
-    fxRect(c,FX_PALETTE.ash[i%2],x,y,size*2,size);
-    fxRect(c,FX_PALETTE.ash[(i+1)%3],x+2,y-2,size,size);
-  }
-  c.globalAlpha=1;
-}
+// Moryang Enhance Sigh v2 · 강화 실패. u는 결과 공개 후의 진행률이다.
+// 효과용 입자 좌표는 고정해 게임의 확률 계산과 분리한다.
+const drawEnhanceSigh=(()=>{
+  const pi=Math.PI,T=pi*2,{sin,cos,round,abs,min,max}=Math;
+  const sat=t=>min(1,max(0,t)),ease=t=>sat(t)**2*(3-2*sat(t)),out=t=>1-(1-sat(t))**3;
+  const gate=(a,b,t)=>ease((t-a)/(b-a)),pulse=(a,b,c,d,t)=>gate(a,b,t)*(1-gate(c,d,t));
+  const rand=i=>{const r=sin(i*127.1+91.71)*4227.13;return r-Math.floor(r)};
+  const samples=Array.from({length:53},(_,j)=>[rand(j+1),rand(j+1024),rand(j+512),rand(j+1536)]);
+  let cloudRows=null;
+  return function(st,u){
+    const g=st.ctx,img=st.img,w=g.canvas.width,h=g.canvas.height;
+    const s=min(w/334,h/210);
+    g.clearRect(0,0,w,h);
+    const alpha=(a,cb)=>{if(a<.002)return;g.save();g.globalAlpha*=sat(a);cb();g.restore()};
+    function box(x,y,w,h,color){g.fillStyle=color;g.fillRect(round(x),round(y),w,h)}
+    function poly(p,col,line='',sz=1){
+      g.beginPath();g.moveTo(...p[0]);for(let i=1;i<p.length;i++)g.lineTo(...p[i]);g.closePath();
+      if(col){g.fillStyle=col;g.fill()}if(line){g.strokeStyle=line;g.lineWidth=sz;g.stroke()}
+    }
+    function oval(x,y,w,h,color){
+      g.beginPath();g.ellipse(x,y,w,h,0,0,T);g.fillStyle=color;g.fill()
+    }
+    function glow(x,y,rx,ry,color,a){
+      if(a<.002)return;
+      g.save();g.translate(x,y);g.scale(rx,ry);g.globalAlpha*=sat(a);
+      const d=g.createRadialGradient(0,0,0,0,0,1);d.addColorStop(0,color);d.addColorStop(.46,color+'8a');d.addColorStop(1,color+'00');
+      g.fillStyle=d;g.fillRect(-1,-1,2,2);g.restore()
+    }
+    function spark(x,y,r,color,a,stretch=1.25){
+      if(r<.3||a<.02)return;
+      x=round(x);y=round(y);r=max(1,round(r));
+      alpha(a,()=>{
+        if(r<3){box(x-1,y-1,2,2,color);return}
+        if(r>6)glow(x,y,r*2,r*2,color,.38);
+        const n=round(r*stretch),q=max(1,round(r*.27));
+        poly([[x,y-n],[x+q,y-q],[x+r,y],[x+q,y+q],[x,y+n],[x-q,y+q],[x-r,y],[x-q,y-q]],color);
+        box(x-1,y-round(n*.56),2,round(n*1.12),'#ffffed');box(x-round(r*.53),y-1,round(r*1.06),2,'#ffffed')
+      })
+    }
+    function banner(op){
+      const lo='#241c35',dark='#39334d',face='#514967',light='#8e89a8',title='강화 실패';
+      alpha(op,()=>{
+        g.translate(0,28-round(10*(1-op)));
+        for(const dir of [-1,1]){
+          g.save();g.scale(dir,1);
+          poly([[75,-12],[111,-9],[103,4],[111,18],[75,18],[64,10]],lo,'#28120a',3);
+          poly([[76,-10],[109,-8],[101,4],[109,16],[76,16]],dark,'#b69875',1.4);
+          poly([[74,6],[86,11],[76,17]],lo,'#955529',1.2);g.restore()
+        }
+        const d=g.createLinearGradient(0,-19,0,14);
+        [[0,light],[.14,face],[.48,face],[.92,dark],[1,lo]].forEach(([p,c])=>d.addColorStop(p,c));
+        const p=[[-87,-16],[-39,-19],[39,-19],[87,-16],[87,13],[38,11],[-38,11],[-87,13]];
+        poly(p,d,'#2d1105',5);poly(p,d,'#d6b792',1.7);
+        for(let side of [-1,1]){
+          poly([[side*67,-7],[side*70,-3],[side*67,1],[side*64,-3]],'#bdafc7');
+        }
+        g.textBaseline='middle';g.textAlign='center';g.font='bold 21px SignHeading,Paperlogy,sans-serif';
+        g.lineWidth=2.5;g.strokeStyle=lo;g.strokeText(title,0,-2,114);
+        g.fillStyle='#fff6d6';g.fillText(title,0,-3,114)
+      })
+    }
+    // 두 픽셀 단위의 먹구름과 처진 표정
+    function littleCloud(x,y,fade){
+      if(fade<=0)return;
+      alpha(fade,()=>{
+        g.translate(round(x),round(y));g.scale(2,2)
+        const dark='#30293e',rim='#615a7d',shade='#8683a8',face='#b0b6d4',lit='#dbe1ed',edge='#fff5df';
+        // 윤곽과 명암은 한 번만 계산하고 가로줄 단위로 저장한다.
+        if(!cloudRows){
+          const code=[null,dark,rim,shade,face,lit,edge];
+          const r=[];
+          const lumps=[[-11.7,1.9,5.1,4.8],[-7.4,-.8,6.1,6.3],[-1,-3.2,7,7.3],[5,-1.6,6.6,6.1],[10.7,.6,5.2,5.2],[14,2.7,3.7,3.7],[5,3,7.4,5.4],[-4.6,3.1,7.6,5.7]];
+          function inside(X,Y,extra=0){
+            return lumps.some(([a,b,c,d])=>((X-a)/(c+extra))**2+((Y-b)/(d+extra))**2<=1)
+          }
+          function tone(X,Y){
+            if(!inside(X,Y))return inside(X,Y,1.15)?1:0;
+            if(!inside(X-.5,Y+1.55))return 2;
+            if(!inside(X-1.1,Y+3.65))return 3;
+            if(!inside(X+.3,Y-1.1))return X<0&&Y<-4?6:5;
+            if(!inside(X+1.35,Y-2.6))return 5;
+            if(Y>5&&abs(X)>4)return 3;
+            return 4
+          }
+          for(let Y=-12;Y<=10;Y++){
+            let run=-20,c=0;
+            for(let X=-20;X<=20;X++){
+              let p=tone(X+.5,Y+.5);
+              if(p!==c){if(c)r.push([run,Y,X-run,1,code[c]]);c=p;run=X}
+            }
+          }
+          cloudRows=r
+        }
+        for(const row of cloudRows)box(...row)
+        const down=round(gate(.32,.52,u));
+        for(let side of [-1,1]){
+          g.save();g.scale(side,1);
+          box(4,-3+down,2,1,'#514462');box(6,-2+down,2,1,'#514462');
+          box(4,down,4,1,dark);box(4,down-1,1,1,dark);box(7,down-1,1,1,dark)
+          box(7,down+2,3,1,'#be8fa9');box(8,down+1,2,1,'#e3b1b3');
+          g.restore()
+        }
+        box(-2,2+down,4,1,dark);box(-3,3+down,1,1,dark);box(2,3+down,1,1,dark)
+        box(-1,3+down,2,1,'#c7cae3');
+        box(-12,-3,1,1,edge);box(-9,-4,2,1,lit);
+        box(10,-2,2,1,lit);box(12,-1,1,1,lit);
+      })
+    }
+    function droplet(x,y,scale,a){
+      alpha(a,()=>{
+        g.translate(round(x),round(y));g.scale(scale,scale)
+        box(-1,-7,2,3,'#d7edfa');box(-2,-4,4,3,'#92b0d2');box(-3,-1,6,4,'#52648d');box(-2,3,4,1,'#34436a');
+        box(-2,-2,4,5,'#9fc8ef');box(-1,-3,2,3,'#bad9ef');box(-2,-1,2,2,'#eeffff')
+      })
+    }
+    function sigh(cy){
+      const cool=gate(.02,.34,u),mood=cool*(1-.36*gate(.62,1,u));
+      const fade=1-gate(0,.225,u);
+      glow(0,cy,115,97,'#ec9842',.55*fade);
+      const half=w/(2*s)+2,top=105-h/(2*s)-2;
+      alpha(mood,()=>{
+        const d=g.createLinearGradient(0,top,0,207)
+        d.addColorStop(0,'#14192cee');d.addColorStop(.36,'#363559cb');d.addColorStop(.66,'#4c4d7590');d.addColorStop(1,'#3d314213');
+        g.fillStyle=d;g.fillRect(-half,top,2*half,h/s+4);
+        glow(-5,99,175,123,'#a3a7d4',.22);
+        glow(0,165,107,57,'#f5ae78',.26);
+      });
+      for(let j=0;j<36;j++){
+        const [a,b,d,e]=samples[j+7],dir=j%2?-1:1,x=dir*(49+(j>>1)*(half-50)/18+5*b);
+        const p=gate(.015+e*.15,.48+e*.15,u),len=17+54*a,span=p*(54+51*b+len*.33);
+        const opacity=gate(.02,.17,u)*(.76-.64*gate(.60,1,u))*(.36+.63*d);
+        if(opacity<=.005)continue;
+        alpha(opacity,()=>{
+          const bar=g.createLinearGradient(x,span-len,x,span+4);
+          bar.addColorStop(0,'#37345200');bar.addColorStop(.8,j%3?'#262b4e':'#777bac');bar.addColorStop(1,'#22274400');
+          g.fillStyle=bar;g.fillRect(round(x),round(span-len),round(2+6*d),len+4)
+          if(j%3===0)box(x,span-3,3,4,'#9295c3')
+        })
+      }
+      for(let j=0;j<19;j++){
+        const [a,b,k,d]=samples[j+34],side=j%2?-1:1;
+        let v=sat((u-k*.20)/(.65+.18*b)),X=side*(45+a*84)+8*sin(T*(v*.5+d)),Y=48+62*b+75*v*v+21*v;
+        let strength=pulse(0,.19,.62,1,v);
+        if(v<.4)spark(X,Y,3.5-v*6,'#ffc674',strength*(1-gate(.13,.4,v)));
+        alpha(strength*.68,()=>{box(X,Y,2+round(d*1.2),2,j%3?'#d4d2ec':'#bcb5cc');if(j%4===0)box(X+1,Y-2,2,2,'#dcdbe5')})
+      }
+      for(let i=0;i<5;i++){
+        const p=sat((u-i*.045)/.43),a=pulse(0,.2,.64,1,p);
+        const x=24+50*p+4*sin(p*T+i),y=cy-18-29*sin(p*pi*.83)-p*17+2*cos(i*2.86),r=2.4+5*p;
+        alpha(a*.77,()=>{
+          box(x-r,y-r*.46,round(2*r),round(r*1.18),'#aeabc3');
+          box(x-.64*r,y-.81*r,round(r*1.35),round(r*1.23),'#d5d3e2')
+        })
+      }
+      for(let j=0;j<3;j++){
+        const t=gate(.10+.066*j,.35+.066*j,u);
+        const len=[18,27,13][j],x=-84+10*j,Y=53+t*(13+6*j);
+        alpha(t*(1-.75*gate(.64,1,u)),()=>{
+          box(x-1,Y-1,6,len+1,'#34324d');box(x,Y,4,len,'#9394bf');box(x,Y,2,len-4,'#c0c5e1');box(x+1,Y+len+3,2,3,'#aeadd8')
+        })
+      }
+      const born=out((u-.14)/.34),slow=gate(.45,.92,u);
+      const xx=50+35*born+7*slow,yy=102-32*born+11*slow;
+      littleCloud(xx,yy,gate(.16,.32,u));
+      for(let i=0;i<5;i++){
+        const delay=[.30,.40,.47,.65,.78][i],v=sat((u-delay)/.39);
+        const X=xx+[-21,4,22,-15,14][i]-v*5,Y=yy+23+55*v*v;
+        droplet(X,Y,i%2 ? .86 : 1.05,pulse(0,.19,.55,1,v))
+      }
+      if(u>.77)droplet(xx-.5,yy+28,.75,.72*gate(.77,.99,u))
+    }
+
+    // 기존 강화가 끝난 위치에서 시작해 요리마다 다른 투명 여백을 제외한 밑면을 접시에 맞춘다.
+    const start=min(w/FX_W,h/FX_H)/s, drop=gate(.02,.37,u);
+    const size=192*start*(1-drop)+118*drop;
+    const cy=(105+(128-FX_H/2)*start)*(1-drop)+(174-118*(.5-st.inset))*drop;
+    g.save();
+    g.translate(w/2,h/2);g.scale(s,s);g.translate(0,-105);
+    sigh(cy);
+    oval(0,173,40+12*drop,6,'#32100157');
+    if(img?.complete&&img.naturalWidth){
+      g.imageSmoothingEnabled=false;
+      g.drawImage(img,-size/2,cy-size/2,size,size);
+    }
+    banner(gate(.20,.50,u));
+    g.restore();
+  };
+})();
 // kind: 'ready'(대기)·'heating'(강화 중)·'success'·'failure', amount: 0~1(전체 연출 중 위치)
 function fxRender(st,kind,amount,muted){
   const c=st.ctx,t=fxClamp(amount),success=kind==='success',failure=kind==='failure',revealed=success||failure;
   const branch=revealed?fxClamp(1-(1-t)/(1-FX_REVEAL)):0;
   const heating=kind==='ready'?0:fxClamp((t-.055)/(FX_REVEAL-.055));
-  const fall=1-(1-branch)**4,dim=failure?fxClamp(branch*4.6):0;
-  const tone=success?'#ffc16e':failure&&branch>.08?'#51465d':'#bd6134';
+  if(failure)return drawEnhanceSigh(st,muted?1:branch);
+  const fall=1-(1-branch)**4,tone=success?'#ffc16e':'#bd6134';
   let y=FX_Y;
   if(!muted){
     if(success)y=128+fxDot(10*fall-7*Math.sin(branch*Math.PI));
-    else if(failure)y=128+fxDot(40*fall+6*Math.sin(2*branch*Math.PI)*(1-branch));
     else y=FX_Y-fxDot(22*heating)+fxDot(Math.sin(t*68)*heating*2*(1-heating));
   }
   c.imageSmoothingEnabled=false;
-  fxHearth(c,.23+(1-dim)*heating*.65,tone,dim);
+  c.clearRect(0,0,FX_W,FX_H);
+  fxLight(c,FX_X,176,154,tone,(.23+heating*.65)*.7);
   if(!muted&&!revealed&&heating>0){
     FX_MOTES.forEach((p,i)=>{
       const sweep=Math.max(0,heating-p.delay),orbit=p.angle+t*2.1,span=p.reach*(1-.65*sweep);
@@ -14004,28 +14149,48 @@ function fxRender(st,kind,amount,muted){
     });
   }
   if(success)fxHalo(c,y,branch,muted);
-  fxFood(st,c,FX_X,y,success?1:heating*.48*(1-dim),dim);
+  fxFood(st,c,FX_X,y,success?1:heating*.48);
   if(!muted&&success)fxGoldParticles(c,y,branch);
-  if(!muted&&failure)fxAsh(c,branch);
 }
-const enhanceStage={canvas:null,ctx:null,tmp:null,img:null,src:'',dimmed:null,loop:0,began:0,revealed:false,scene:'',safety:0};
+const enhanceStage={canvas:null,ctx:null,img:null,src:'',inset:0,loop:0,began:0,revealed:false,scene:'',safety:0};
+function fitEnhanceStage(st){
+  const canvas=st.canvas,slot=canvas.parentElement;
+  if(!canvas.isConnected||!slot)return;
+  let width=FX_W,height=FX_H;
+  if(slot.classList.contains('lose')){
+    const w=slot.clientWidth,h=slot.clientHeight;
+    if(!w||!h)return;
+    const scale=Math.min(w/334,h/210);
+    width=w*2;height=h*2;
+    const plate=slot.querySelector('.plate');
+    plate.style.width=212*scale+'px';
+    plate.style.bottom=(h/2-103*scale)+'px';
+  }
+  if(canvas.width!==width||canvas.height!==height){
+    canvas.width=width;canvas.height=height;st.scene='';
+  }
+}
 function enhanceStageEnsure(recipe){
   const st=enhanceStage;
   if(!st.canvas){
     st.canvas=document.createElement('canvas');st.canvas.width=FX_W;st.canvas.height=FX_H;
     st.canvas.className='enhance-canvas';st.canvas.setAttribute('aria-hidden','true');
     st.ctx=st.canvas.getContext('2d');
-    st.tmp=document.createElement('canvas');st.tmp.width=st.tmp.height=192;
+    new ResizeObserver(()=>{
+      if(!st.canvas.isConnected||!kitchen)return;
+      fitEnhanceStage(st);
+      enhanceStageIdle();
+    }).observe(st.canvas);
   }
   const art=asset(recipe.art);
   if(st.src!==art){
-    st.src=art;st.dimmed=null;st.scene='';
+    st.src=art;st.inset=(DISH_BOTTOM_INSET[recipe.id]??10)/100;st.scene='';
     const img=new Image();st.img=img;
-    img.onload=()=>{if(st.img!==img)return;st.dimmed=fxMakeDimmed(img);st.scene='';enhanceStageIdle();};
+    img.onload=()=>{if(st.img!==img)return;st.scene='';enhanceStageIdle();};
     img.src=art;
   }
 }
-// 대기 중에 보여 줄 장면: 실패한 요리는 어두운 장면, 방금 성공했으면 빛이 남은 장면, 그 밖에는 화덕에 놓인 음식.
+// 첫 시도에는 실패와 보존 모두 1개가 남으므로 수량 대신 저장된 보존 여부를 먼저 확인한다.
 function enhanceStageScene(){
   const c=cookSlot(state,kitchenStation());
   if(c.preserved)return 'success';
@@ -14046,6 +14211,7 @@ function mountEnhanceStage(root,recipe){
   if(!slot||!recipe)return;
   enhanceStageEnsure(recipe);
   slot.prepend(enhanceStage.canvas);
+  fitEnhanceStage(enhanceStage);
   enhanceStageIdle();
 }
 function enhanceStagePlay(success,calm){
@@ -14062,7 +14228,20 @@ function enhanceStagePlay(success,calm){
   const step=now=>{
     if(!st.canvas.isConnected){st.loop=0;clearTimeout(st.safety);return;}
     const t=fxClamp((now-st.began)/FX_PLAY_MS);
-    if(t>=FX_REVEAL&&!st.revealed){st.revealed=true;kitchenFxResult();}
+    if(t>=FX_REVEAL&&!st.revealed){
+      st.revealed=true;
+      // 실패하면 확률 안내와 버튼 한 칸이 사라진다. 같은 위치에서 그릇이 내려앉도록 창 이동을 잇는다.
+      const top=success?0:st.canvas.getBoundingClientRect().top;
+      kitchenFxResult();
+      if(!success){
+        const dialog=st.canvas.closest('.rh-result-modal');
+        const rect=st.canvas.getBoundingClientRect();
+        const shift=rect.height?(top-rect.top)*st.canvas.clientHeight/rect.height:0;
+        if(dialog&&Math.abs(shift)>1)dialog.animate(
+          [{transform:'translateY('+shift+'px)'},{transform:'translateY(0)'}],
+          {duration:340,easing:'ease-in-out'});
+      }
+    }
     fxRender(st,st.revealed?kind:'heating',t,false);
     if(t<1){st.loop=requestAnimationFrame(step);return;}
     st.loop=0;clearTimeout(st.safety);refreshKitchen();
