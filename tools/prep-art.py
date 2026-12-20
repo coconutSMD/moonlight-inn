@@ -1,4 +1,5 @@
 # 사용법: python -I tools/prep-art.py --check art   (재료 검사만)
+#        python -I tools/prep-art.py --dev-hearth art  (식당 조리대 배경·화덕 갱신)
 #        python -I tools/prep-art.py art           (검사 후 img/ 에 게임용 파일 만들고 index.html 의 WORLD DATA 갱신)
 #        python -I tools/prep-art.py --dev-guests art  (개발판 손님 그림과 공통 기분 말풍선 갱신)
 #        python -I tools/prep-art.py --dev-guestbook art  (개발판 도감 종이, 분류·수집 그림, 손님 초상화 갱신)
@@ -359,6 +360,22 @@ def prepare_restaurant(art, check_only):
         # 2레벨 원본에 양쪽 의자와 그릇이 모두 들어 있다.
         for light in ('day', 'moon'):
             Path(f'dev/img/restaurant/extra-seat-{light}.webp').unlink(missing_ok=True)
+
+def prepare_hearth(art, check_only):
+    """벽돌과 선반은 원본 좌표로 그리고 화덕은 중복 픽셀만 뺀다."""
+    for level in (1, 2):
+        for part, size in (('room', (2880, 1080)), ('stove', (1760, 1760))):
+            src = Path(art) / 'inn-hearth' / f'level-{level}-{part}.png'
+            with Image.open(src) as original:
+                image = original.convert('RGBA')
+            if image.size != size or not is_2x(image):
+                sys.exit(f'{src}의 크기와 2배 픽셀을 확인해 주세요')
+            if image.getchannel('A').getextrema() != ((0, 255) if part == 'stove' else (255, 255)):
+                sys.exit(f'{src}의 투명 영역을 확인해 주세요')
+            if not check_only:
+                out = Path('dev/img/inn-hearth') / (src.stem + '.webp')
+                save(half(image) if part == 'stove' else image.convert('RGB'), out, exact=True)
+
 
 def prepare_kitchen(art, check_only):
     root = Path(art) / 'restaurant' / 'kitchen'
@@ -1718,6 +1735,9 @@ def main():
         if f'--dev-inn-{level}' in sys.argv:
             prepare_inn_sheets(art, level, check_only)
             return
+    if '--dev-hearth' in sys.argv:
+        prepare_hearth(art, check_only)
+        return
     if '--dev-kitchen' in sys.argv:
         prepare_kitchen(art, check_only)
         return
@@ -1764,6 +1784,7 @@ def main():
         prepare_inn_sheets(art, level, check_only)
     prepare_restaurant(art, check_only)
     prepare_kitchen(art, check_only)
+    prepare_hearth(art, check_only)
     prepare_hot_spring(art, check_only)
     prepare_item_icons(art, check_only)
     prepare_currency_icons(art, check_only)
