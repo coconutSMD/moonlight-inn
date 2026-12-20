@@ -36,7 +36,7 @@ const {BATTLE_SITES:sites,BATTLE_SKILLS:skills}=sim;
   const inn=players[0],original=inn.src;
   assert.ok(!inn.paused&&original.startsWith('audio/inn-theme'));
   sync(35,'battle',false); // 전투 화면이 아직 로딩 중인 시점
-  const fight=players[1],songs=new Set(Array.from({length:6},(_,i)=>'audio/battle-'+(i+1)+'.m4a'));
+  const fight=players[1],songs=new Set(Array.from({length:8},(_,i)=>'audio/battle-'+(i+1)+'.m4a'));
   for(const file of songs)assert.ok(hashes[file]&&fs.existsSync(path.join(__dirname,'../dev',file)));
   assert.ok(inn.paused&&!fight.paused);
   const first=fight.src;
@@ -51,7 +51,7 @@ const {BATTLE_SITES:sites,BATTLE_SKILLS:skills}=sim;
   let previous;
   for(let lap=0;lap<12;lap++){
     const pending=new Set(songs);
-    for(let i=0;i<6;i++){
+    for(let i=0;i<songs.size;i++){
       const song=fight.src;
       assert.notEqual(song,previous);
       assert.ok(pending.delete(song));
@@ -61,6 +61,7 @@ const {BATTLE_SITES:sites,BATTLE_SKILLS:skills}=sim;
       sync(70);assert.equal(fight.src,song);assert.equal(fight.volume,.7);
       fight.pause();fight.onended();
     }
+    assert.equal(pending.size,0);
   }
   document.hidden=true;sync();assert.ok(players.every(p=>p.paused));
   document.hidden=false;sync();assert.ok(!fight.paused);
