@@ -1476,6 +1476,18 @@ def check_item_backgrounds(browser, url):
     page.locator(".mm-field").tap()
     expect(page.locator(".mm-plot-name")).to_contain_text("미지의 씨앗")
     expect(page.locator(".mm-plot-status")).to_have_text("성장 중")
+
+    def check_farm_actions():
+        assert page.locator("dialog.mm-pop[open] .mm-pop-actions").evaluate("""footer => {
+            const box = footer.getBoundingClientRect();
+            const top = box.top + footer.clientTop;
+            return [...footer.children].every(button => {
+                const r = button.getBoundingClientRect();
+                return r.top > top && Math.abs((r.top - top) - (box.bottom - r.bottom)) <= 1;
+            });
+        }""")
+
+    check_farm_actions()
     # Neither the farm nor its nested dialogs should reveal a harvest icon or name early.
     def check_hidden_crop():
         for selector in (".farm-site", "#view", "#layer"):
@@ -1496,6 +1508,7 @@ def check_item_backgrounds(browser, url):
     ticket.tap()
     confirm.locator('[data-act="ticket-use"]').tap()
     expect(page.locator(".mm-plot-status")).to_have_text("수확 가능")
+    check_farm_actions()
     expect(page.locator(".mm-plot-percent")).to_have_text("100%")
     expect(page.locator("#r-innTickets")).to_have_text("1")
     expect(page.locator(".mm-field .mm-crop")).to_have_attribute("data-growth", "3")
@@ -1506,6 +1519,7 @@ def check_item_backgrounds(browser, url):
     if page.locator("#luck-notice").is_visible():
         page.locator("#luck-notice button").tap()
     expect(page.locator(".mm-reward-pop")).to_contain_text("옥수수")
+    check_farm_actions()
     expect(page.locator(".mm-result-slot img")).to_have_attribute("src", asset_url("img/items/crops/corn.webp"))
     received = page.locator(".mm-result-slot b").inner_text()
     page.locator(".mm-reward-pop button").tap()
