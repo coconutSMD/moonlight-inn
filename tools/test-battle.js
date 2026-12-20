@@ -14,6 +14,56 @@ const sim=new Function('Math',logic+`
     battleGuideDue,battlePractice,finishBattleGuide,RECIPE_CATALOG,battleOpenChest,battleIsChest};
 `)(math);
 const {BATTLE_SITES:sites,BATTLE_SKILLS:skills}=sim;
+// 준비·결과는 여관 음악, 머지판과 마지막 타격까지는 전투 음악. 화면을 오가도 두 목록을 다시 시작하지 않는다.
+{
+  const music=html.slice(html.indexOf('const MUSIC_LUFS='),html.indexOf('function unlockMusic('));
+  const hashes=JSON.parse(html.match(/const ASSET_HASH=(\{.*?\});/)[1]);
+  const players=[];
+  class Audio {
+    constructor(){this.paused=true;players.push(this);}
+    addEventListener(type,fn){this['on'+type]=fn;}
+    play(){assert(players.every(p=>p.paused));this.paused=false;this.onplaying();return Promise.resolve();}
+    pause(){this.paused=true;}
+  }
+  const scene={page:'home',b:{phase:'ready'}},document={hidden:false};
+  const sync=new Function('ASSET_HASH','Audio','scene','document',`
+    const asset=p=>p,window={},settingsKey='',ownsSession=true,starting=false,battleView={scene};
+    let tab='battle';
+    ${music}
+    return (volume=35,nextTab='battle')=>{tab=nextTab;musicVolume=volume;syncMusic(true);};
+  `)(hashes,Audio,scene,document);
+  sync();
+  const inn=players[0],original=inn.src;
+  scene.page='prep';sync();
+  assert.equal(players.length,1);
+  assert.ok(!inn.paused&&original.startsWith('audio/inn-theme'));
+  scene.page='fight';scene.b.phase='player';sync();
+  const fight=players[1],songs=new Set(Array.from({length:6},(_,i)=>'audio/battle-'+(i+1)+'.m4a'));
+  for(const file of songs)assert.ok(hashes[file]&&fs.existsSync(path.join(__dirname,'../dev',file)));
+  assert.ok(inn.paused&&!fight.paused);
+  let previous;
+  for(let lap=0;lap<12;lap++){
+    const pending=new Set(songs);
+    for(let i=0;i<6;i++){
+      const song=fight.src;
+      assert.notEqual(song,previous);
+      assert.ok(pending.delete(song));
+      previous=song;
+      sync(0);assert.ok(players.every(p=>p.paused));
+      sync(70,'inn');assert.ok(!inn.paused&&fight.paused&&inn.src===original);
+      sync(70);assert.equal(fight.src,song);assert.equal(fight.volume,.7);
+      fight.pause();fight.onended();
+    }
+  }
+  document.hidden=true;sync();assert.ok(players.every(p=>p.paused));
+  document.hidden=false;
+  for(const phase of ['casting','enemy','won','lost','choice']){
+    scene.b.phase=phase;scene.current={};sync();assert.ok(!fight.paused);
+    scene.current=null;sync();
+    assert.equal(fight.paused,['won','lost','choice'].includes(phase));
+  }
+  assert.equal(players.length,2);
+}
 // 연출은 행동 결과만 읽는다. 레벨별 그림과 1초 안에 끝나는지 따로 확인한다.
 {
   const vfx=html.slice(html.indexOf('function btClip('),html.indexOf('function btScene('));
