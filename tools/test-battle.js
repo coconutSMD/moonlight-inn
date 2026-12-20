@@ -55,10 +55,16 @@ const {BATTLE_SITES:sites,BATTLE_SKILLS:skills}=sim;
 }
 const tile=(id='sword',level=1)=>({id,level});
 const reload=s=>sim.parseSave(JSON.stringify(s));
-function fresh(){
+function fresh(learned=[]){
   const s=sim.newState();
   s.inn=6;s.welcomeLevels=[2,3,5]; // 불러올 때 이미 수령한 웰컴 보상을 전투 보상으로 세지 않는다.
   s.keeper=sim.keeperFrom({lv:15,hpUps:'12121212121212',hp:1});
+  // 배운 스킬은 모험지 보스를 이기고 다음 모험지로 넘어갈 때 하나씩 생긴다.
+  if(learned.length){
+    s.battle.site=sites[learned.length].id;
+    s.battle.cleared=Object.fromEntries(sites.slice(0,learned.length).map(site=>[site.id,5]));
+    s.battle.skills=learned;
+  }
   assert(sim.battleStart(s));
   assert.equal(s.battle.hp,sim.keeperStats(s.keeper).hp);
   return s;
@@ -113,8 +119,8 @@ function use(s,id,level=1){prepare(s,tile(id,level));return sim.battleUse(s);}
   }
 }
 {
-  const s=fresh(),b=s.battle;
-  b.skills=['rest','punch'];b.queue=[tile('axe',3)];b.turnSummons=12;
+  const s=fresh(['rest','punch']),b=s.battle;
+  b.queue=[tile('axe',3)];b.turnSummons=12;
   const spells=[tile('sword',3),tile('punch',4),tile('sword',4),tile('bow',5),tile('shield',2),
     tile(),tile('axe',1),tile('sword',3),tile('rest',2),tile('shield',3)];
   spells.forEach((m,i)=>{b.board[i*7+6]=m;});
@@ -159,8 +165,7 @@ function use(s,id,level=1){prepare(s,tile(id,level));return sim.battleUse(s);}
 }
 // 3칸을 모두 채워도 턴 넘기기 전에는 어떤 효과도 적용하지 않는다.
 {
-  const s=fresh(),b=s.battle,hp=b.foe.hp;
-  b.skills=['punch'];
+  const s=fresh(['punch']),b=s.battle,hp=b.foe.hp;
   const ordered=[tile('sword',3),tile('shield',2),tile('punch',4)];
   b.board.fill(tile('axe'));
   for(const [n,i] of [35,1,69].entries()){
@@ -597,6 +602,25 @@ function lesson(s){
   assert.deepEqual(b.board.filter(Boolean),[tile('helm'),tile('helm')]);
   assert.deepEqual(b.skills,[]);
   assert.deepEqual(reload(s).battle,b);
+  // 안내 도중이나 저장본에서 진심 펀치가 배운 목록에까지 들어간 경우.
+  for(const marked of [true,false]){
+    const wrong=structuredClone(practice);
+    wrong.skills=['punch'];
+    if(!marked)for(const i of [51,52])delete wrong.board[i].borrowed;
+    const first=sim.newState();
+    first.inn=6;
+    first.battle.skills=['punch'];
+    assert(sim.finishBattleGuide(first,{battle:structuredClone(wrong)}));
+    assert.deepEqual(first.battle,expected);
+    assert(sim.battleQueue(wrong,51));
+    const recovered=reload({...s,battle:wrong});
+    assert.deepEqual(recovered.battle,expected);
+    assert.deepEqual(reload(recovered).battle,expected);
+    while(recovered.battle.mana)assert(sim.battleSummon(recovered.battle));
+    assert(!recovered.battle.board.some(m=>m?.id==='punch'));
+  }
+  const mixedSkills={...practice,skills:['rest','punch']};
+  assert.deepEqual(reload({...s,battle:mixedSkills}).battle,{...expected,skills:['rest']});
   // 구판의 대여 수량과 스테이지 검증을 유지하고, 판·책장에 남은 대여분을 복원 시 회수한다.
   const extra=structuredClone(practice);
   extra.queue.push({...tile('punch'),borrowed:true});
@@ -625,9 +649,17 @@ function lesson(s){
   assert(!b.board.some(m=>m?.id==='punch'));
 }
 {
+  // 보스 보상으로 직접 배운 진심 펀치는 안내와 저장 복원 뒤에도 남는다.
   const s=fresh(),b=s.battle;
+  Object.assign(b,{stage:5,foe:{name:sites[0].boss,hp:1}});
+  use(s,'sword',7);
+  assert(sim.battleProceed(s));
+  b.offer='punch';
+  assert(sim.battleChoose(b,true));
+  assert.deepEqual(reload(s).battle.skills,['punch']);
+  assert(sim.battleStart(s));
   s.inn=7;delete s.battleGuideDone;
-  b.skills=['punch'];b.mana=32;b.turnSummons=12;
+  b.mana=32;b.turnSummons=12;
   b.board[24]=tile('punch',3);b.queue.push(tile('helm',2));
   const original=structuredClone(b);
   lesson(s);
