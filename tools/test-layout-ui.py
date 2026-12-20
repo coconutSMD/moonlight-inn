@@ -842,6 +842,53 @@ def open_ticket_page(browser, url, **extra):
     return ctx, page, start
 
 
+def check_board_adventure_levels(browser, url):
+    ctx, page, start = open_ticket_page(browser, url, inn=2, buildEnd=5000)
+    page.locator('.village-board').tap()
+    expect(page.locator('.board-requests')).to_be_disabled()
+    page.locator('[data-act="adventure"]').tap()
+    grades = page.locator('.adv-grade')
+    expect(grades.locator('.adv-grade-name')).to_have_text(['일반', '희귀', '레어', '고급'])
+    expect(grades.locator('small')).to_have_text(['3', '5', '여관 3레벨 해금', '여관 3레벨 해금'])
+    for i in (0, 1):
+        grades.nth(i).tap()
+        expect(grades.nth(i)).to_have_attribute('aria-checked', 'true')
+    for i in (2, 3):
+        locked = grades.nth(i)
+        expect(locked).to_be_disabled()
+        check_window_art(locked, 'button-disabled')
+        locked.dispatch_event('click')
+        expect(grades.nth(1)).to_have_attribute('aria-checked', 'true')
+    page.clock.set_fixed_time(start + timedelta(seconds=5))
+    expect(grades.locator('small')).to_have_text(['3', '5', '7', '9'])
+    expect(grades.nth(1)).to_have_attribute('aria-checked', 'true')
+    for i in (2, 3):
+        grades.nth(i).tap()
+        expect(grades.nth(i)).to_have_attribute('aria-checked', 'true')
+    page.locator('.adv-go').tap()
+    expect(page.locator('.adv-pop .adv-cost')).to_have_text('9')
+    ctx.close()
+
+
+def check_inn_five_price(browser, url):
+    for gold in (3499, 3500):
+        ctx, page, _ = open_ticket_page(browser, url, inn=4, gold=gold)
+        page.get_by_role('button', name='여관 정보와 업그레이드').tap()
+        expect(page.locator('.inn-next [data-need="gold"]')).to_have_attribute('data-v', '3500')
+        expect(page.locator('.inn-next .materials-table')).to_contain_text(f'{gold:,} / 3,500')
+        upgrade = page.locator('.inn-start')
+        if gold < 3500:
+            expect(upgrade).to_be_disabled()
+        else:
+            upgrade.tap()
+            expect(upgrade).to_be_hidden()
+            page.wait_for_function("""() => {
+                const saved = JSON.parse(localStorage.getItem('test:codex:dev:moonlight-inn-v1'));
+                return saved.gold === 0 && saved.buildEnd > saved.t;
+            }""")
+        ctx.close()
+
+
 def check_ipad_menus(browser, url):
     """Keep controls clear of the iPad status blur and balance the bottom menu."""
     ctx, page, _ = open_ticket_page(browser, url)
@@ -1865,13 +1912,9 @@ def check(browser, url):
     page.locator('[data-tab=inn]').tap()
     page.locator(".village-board").tap()
     board = page.get_by_role("dialog", name="마을 게시판")
-    expect(board.locator(".board-notices button:enabled")).to_have_text(["지도"])
+    expect(board.locator(".board-notices button:enabled")).to_have_text(["지도", "모험"])
     expect(board.locator(".board-requests")).to_be_disabled()
-    placeholders = board.get_by_text("???", exact=True)
-    expect(placeholders).to_have_count(1)
-    for placeholder in placeholders.all():
-        placeholder.tap()
-        expect(board).to_be_visible()
+    expect(board.get_by_text("???", exact=True)).to_have_count(0)
     expect(board).not_to_contain_text("뉴스")
     expect(board).not_to_contain_text("예정 서비스")
     map_button = board.get_by_role("button", name="지도", exact=True)
@@ -2133,6 +2176,7 @@ def check_puru_debut(browser, url):
     expect(notice).to_have_accessible_name("여관 2레벨 업그레이드 완료!")
     expect(notice).to_contain_text("5골드 → 6골드")
     expect(notice).to_contain_text("마을 게시판 건설 해금")
+    expect(notice).to_contain_text("게시판 일반·희귀 모험 해금")
     notice.get_by_role("button", name="확인").tap()
     expect(notice).to_have_accessible_name("웰컴 이벤트")
     expect(notice).to_contain_text("애플북")
@@ -3376,7 +3420,7 @@ def check_hot_spring(browser, url):
     panel = page.get_by_role("dialog")
     expect(panel.locator(".inn-bill")).to_contain_text("소요 시간 10분")
     unlocks = panel.locator(".inn-benefits li")
-    expect(unlocks).to_have_text(["온천 건설 가능", "마을 게시판 모험 가능", "상점·코스튬 뽑기 이용 가능", "새로운 손님 해금"])
+    expect(unlocks).to_have_text(["온천 건설 가능", "게시판 레어·고급 모험 가능", "상점·코스튬 뽑기 이용 가능", "새로운 손님 해금"])
     upgraded_rooms = panel.get_by_text("3개", exact=True)
     for prop in ("font-family", "font-size", "font-weight", "color"):
         value = upgraded_rooms.evaluate("(el, prop) => getComputedStyle(el).getPropertyValue(prop)", prop)
@@ -3409,7 +3453,7 @@ def check_hot_spring(browser, url):
     expect_inn_windows(page, 3, "empty")
     expect(panel).to_have_accessible_name("여관 3레벨 업그레이드 완료!")
     expect(panel.locator(".completion-stats dd")).to_have_text(["2개 → 3개", "6골드 → 7골드", "30분~1시간 30분 → 30분~2시간"])
-    expect(panel.locator(".completion-unlocks li")).to_have_text(["온천 건설 해금", "마을 게시판 모험 해금", "상점·코스튬 뽑기 해금", "새로운 손님 해금"])
+    expect(panel.locator(".completion-unlocks li")).to_have_text(["온천 건설 해금", "게시판 레어·고급 모험 해금", "상점·코스튬 뽑기 해금", "새로운 손님 해금"])
     panel.get_by_role("button", name="확인").tap()
     expect(panel).to_have_accessible_name("웰컴 이벤트")
     expect(panel.locator(".welcome-gift")).to_have_text("코스튬 뽑기권 1장")
@@ -4012,6 +4056,8 @@ if __name__ == "__main__":
         check_guest_skill(browser, url)
         for guest in ("sleepy-duck", "hamtori", "jweri"):
             check_level7_visit(browser, url, guest)
+        check_board_adventure_levels(browser, url)
+        check_inn_five_price(browser, url)
         check_ipad_menus(browser, url)
         check_keeper_hud(browser, url)
         check_yard_guide(browser, url)

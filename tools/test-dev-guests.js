@@ -1488,9 +1488,10 @@ console.log('여관 2레벨 웰컴 이벤트, 뽑기 제외, 상·하의와 장�
   inn.guestWorld.merchantGuide='read';
   inn.discovered=game.GUESTS.map(g=>g.id);
   inn.guestWorld.introduced=[...inn.discovered];
-  inn.gold=4999;
+  inn.gold=3499;
   assert.equal(game.upgradeInn(),false);
-  inn.gold=5000;
+  assert.equal(inn.gold,3499);
+  inn.gold=3500;
   assert.ok(game.upgradeInn());
   assert.equal(inn.gold,0);
   assert.equal(inn.buildEnd-inn.t,hour);
@@ -6222,13 +6223,24 @@ const pg = new Function('Math', logic + `
     refundInterruptedAdventure, playerAdventureLoot, keeperStats,
     start() { state = newState(); return state; } };`)(Math);
 {
-  // [모험]: 게시판이 있고 여관 3레벨이어야 열린다. 떠나면 체력을 쓰고, 그 등급의 F등급 모험지와 미니게임을 고른다.
+  // 게시판 완공 후 2레벨은 일반·희귀, 3레벨은 전 등급. 잠긴 등급은 체력을 쓰지 않는다.
   const s = pg.start();
+  s.inn = 2;
   assert.equal(pg.startPlayerAdventure(s, '일반'), null);
-  s.boardBuilt = true; s.inn = 2;
+  s.boardBuilt = true; s.inn = 1;
   assert.equal(pg.playerAdventureOpen(s), false);
-  s.inn = 3;
+  s.inn = 2;
   assert.equal(pg.playerAdventureOpen(s), true);
+  assert.deepEqual(pg.PLAYER_ADVENTURE_GRADES.map(g => pg.playerAdventureOpen(s, g)), [true, true, false, false]);
+  for (const grade of ['레어', '고급']) assert.equal(pg.startPlayerAdventure(s, grade), null);
+  assert.equal(s.keeper.hp, 10);
+  assert.equal(s.adventureRun, null);
+  for (const grade of ['일반', '희귀']) {
+    assert.equal(pg.startPlayerAdventure(s, grade).grade, grade);
+    assert.equal(pg.refundInterruptedAdventure(s), pg.PLAYER_ADVENTURE_COST[grade]);
+  }
+  s.inn = 3;
+  assert.ok(pg.PLAYER_ADVENTURE_GRADES.every(g => pg.playerAdventureOpen(s, g)));
   assert.deepEqual(pg.PLAYER_ADVENTURE_GRADES.map(g => pg.PLAYER_ADVENTURE_COST[g]), [3, 5, 7, 9]);
   assert.deepEqual(pg.PLAYER_ADVENTURE_GRADES.map(g => pg.PLAYER_ADVENTURE_EXP[g]), [150, 200, 250, 300]);
   for (const g of pg.PLAYER_ADVENTURE_GRADES) {
