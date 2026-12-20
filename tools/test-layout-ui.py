@@ -842,6 +842,33 @@ def open_ticket_page(browser, url, **extra):
     return ctx, page, start
 
 
+def check_ipad_menus(browser, url):
+    """Keep controls clear of the iPad status blur and balance the bottom menu."""
+    ctx, page, _ = open_ticket_page(browser, url)
+    page.set_viewport_size(dict(width=1366, height=1024))
+    page.evaluate("document.documentElement.classList.add('ipad')")
+    session = ctx.new_cdp_session(page)
+    session.send("Emulation.setSafeAreaInsetsOverride", {"insets": {"top": 32, "bottom": 20}})
+    page.wait_for_function("""() => {
+        const box = s => document.querySelector(s).getBoundingClientRect();
+        const tabs = box('#tabs'), button = box('#tabs button');
+        return ['.news-button', '#top [data-act=settings]'].every(s => box(s).top >= 56 && box(s).height >= 44)
+            && button.height >= 44 && box('#tabs button i').bottom <= innerHeight - 20
+            && Math.abs((button.top - tabs.top) - (tabs.bottom - button.bottom)) <= 1;
+    }""")
+    for action in ("update-news", "settings"):
+        page.locator(f'#top [data-act="{action}"]').tap()
+        dialog = page.get_by_role("dialog")
+        expect(dialog).to_be_visible()
+        assert dialog.evaluate("""el => {
+            const r = el.getBoundingClientRect();
+            return r.top >= document.querySelector('#top').getBoundingClientRect().bottom &&
+                r.bottom <= document.querySelector('#tabs').getBoundingClientRect().top;
+        }""")
+        dialog.get_by_role("button", name="닫기", exact=True).tap()
+    ctx.close()
+
+
 def check_keeper_hud(browser, url):
     """Keep the home card inside the wood and fill the two tracks by their inner widths."""
     ctx, page, _ = open_ticket_page(browser, url, innkeeper="가나다라마바사아자차",
@@ -3965,6 +3992,7 @@ if __name__ == "__main__":
         check_guest_skill(browser, url)
         for guest in ("sleepy-duck", "hamtori", "jweri"):
             check_level7_visit(browser, url, guest)
+        check_ipad_menus(browser, url)
         check_keeper_hud(browser, url)
         check_yard_guide(browser, url)
         check_lantern_ticket(browser, url)
