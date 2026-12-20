@@ -110,7 +110,9 @@ def check_touch_interactions(page):
 def check_board(page, entries):
     grid = page.locator(".catalog-display").get_by_role("list")
     expect(grid.get_by_role("listitem")).to_have_count(entries)
-    for width, height, rows in [(1000, 750, 5), (568, 320, 3)]:
+    bag = page.locator(".bag-board").count() > 0
+    columns = 10 if bag else 8
+    for width, height, rows in [(1000, 750, 6 if bag else 5), (568, 320, 3)]:
         page.set_viewport_size({"width": width, "height": height})
         cells = grid.locator("li:visible")
         if page.locator(".collection-page").count():
@@ -122,14 +124,14 @@ def check_board(page, entries):
                     && view.width-board.width<30 && view.height-board.height<30;
             }""", arg=grid.element_handle())
         else:
-            expect(cells).to_have_count(8 * rows)
-        assert cells.evaluate_all("""els => {
+            expect(cells).to_have_count(columns * rows)
+        assert cells.evaluate_all("""(els, cols) => {
             const boxes = els.map(el => el.getBoundingClientRect());
-            return boxes[8].top > boxes[7].bottom && boxes.every((box, i) =>
+            return boxes[cols].top > boxes[cols-1].bottom && boxes.every((box, i) =>
                 Math.abs(box.width - box.height) < 1 &&
-                Math.abs(box.left - boxes[i % 8].left) < 1 &&
-                Math.abs(box.top - boxes[i - i % 8].top) < 1);
-        }""")
+                Math.abs(box.left - boxes[i % cols].left) < 1 &&
+                Math.abs(box.top - boxes[i - i % cols].top) < 1);
+        }""", columns)
 
 
 def check_window_pictures(browser, url):
@@ -889,6 +891,11 @@ def check_item_backgrounds(browser, url):
     expect(page.locator("#loading")).to_be_hidden(timeout=30000)
     expect(page.locator("[data-tab=bag]")).to_be_enabled()
     page.locator("[data-tab=bag]").tap()
+    check_board(page, len(grades))
+    page.set_viewport_size(size)
+    expect(page.locator(".bag-board .catalog-slot:visible")).to_have_count(60)
+    assert page.locator(".bag-board .catalog-album").evaluate("""album =>
+        album.scrollWidth === album.clientWidth && album.scrollHeight === album.clientHeight""")
     expect(page.locator(".bag-board .catalog-slot[aria-hidden=true][data-item-bg]")).to_have_count(0)
 
     def bag_background(box, grade):
