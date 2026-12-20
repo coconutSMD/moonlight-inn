@@ -9,7 +9,7 @@ math.random=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296);
 const sim=new Function('Math',logic+`
   const GAME_VERSION=DEV_VERSION;
   return {newState,parseSave,keeperStats,keeperFrom,keeperBonuses,BATTLE_SITES,BATTLE_SKILLS,battleMonster,battlePrepare,battleStart,
-    battleSummon,battleMove,battleSort,battleQueue,battleUse,battlePass,battleMonsterTurn,battleLose,battleProceed,battleChoose,battleOffer,
+    battleSummon,battleMove,battleSort,battleQueue,battleUnqueue,battleUse,battlePass,battleMonsterTurn,battleLose,battleProceed,battleChoose,battleOffer,
     battleValid,battlePrize,battleRecharge,battleRecover,restoreBattle,BATTLE_ENEMY_FRAME,
     battleGuideDue,battlePractice,finishBattleGuide,RECIPE_CATALOG,battleOpenChest,battleIsChest};
 `)(math);
@@ -168,14 +168,16 @@ function use(s,id,level=1){prepare(s,tile(id,level));return sim.battleUse(s);}
   const s=fresh(['punch']),b=s.battle,hp=b.foe.hp;
   const ordered=[tile('sword',3),tile('shield',2),tile('punch',4)];
   b.board.fill(tile('axe'));
-  for(const [n,i] of [35,1,69].entries()){
+  const slots=[35,1,69],queued=ordered.map((m,i)=>({...m,from:slots[i]}));
+  for(const [n,i] of slots.entries()){
     b.board[i]=ordered[n];assert(sim.battleQueue(b,i));assert.equal(b.board[i],null);
     assert(!sim.battleQueue(b,i));assert(sim.battleSummon(b));assert(b.board[i]);
   }
-  assert.deepEqual(b.queue,ordered);assert(!sim.battleQueue(b,0));assert(!sim.battleUse(s));
+  assert.deepEqual(b.queue,queued);assert(!sim.battleQueue(b,0));assert(!sim.battleUse(s));
   assert.deepEqual([b.phase,b.used,b.shield,b.foe.hp],['player',0,0,hp]);
   const t=reload(s);
-  assert.deepEqual(t.battle.queue,ordered);assert(sim.battlePass(t.battle));assert(!sim.battlePass(t.battle));
+  assert.deepEqual(t.battle.queue,queued);assert(sim.battlePass(t.battle));assert(!sim.battlePass(t.battle));
+  assert.equal(sim.battleUnqueue(t.battle,0),-1);assert.deepEqual(t.battle.queue,ordered);
   assert(!sim.battleSummon(t.battle));assert(!sim.battleQueue(t.battle,0));assert(!sim.battleMove(t.battle,0,'trash'));
   const first=sim.battleUse(t);
   assert.equal(first.id,'sword');assert.equal(t.battle.foe.hp,hp-first.amount);assert.equal(t.battle.shield,0);
@@ -186,6 +188,38 @@ function use(s,id,level=1){prepare(s,tile(id,level));return sim.battleUse(s);}
   assert.equal(r.foe.hp,hp-first.amount-third.amount);assert.equal(r.phase,'enemy');assert(!sim.battleUse(resumed));
   assert(r.board.every(Boolean));assert(sim.battleMonsterTurn(r));assert(!sim.battleMonsterTurn(r));
   assert.equal(r.phase,'player');assert.deepEqual(r.queue,[]);
+}
+// 대기 취소는 선택한 한 칸만 돌려놓는다. 저장·복원 뒤에도 순서와 원래 위치를 기억한다.
+{
+  const s=fresh(['punch']),b=s.battle;
+  b.turnSummons=7;b.mana=23;
+  b.board[0]=tile('sword',2);b.board[33]=tile('punch',4);b.board[68]=tile('sword',2);
+  const before=structuredClone(b);
+  for(const i of [0,33,68])assert(sim.battleQueue(b,i));
+  const resumed=reload(s).battle;
+  for(const index of [-1,3,0.5,'0'])assert.equal(sim.battleUnqueue(resumed,index),-1);
+  assert.equal(sim.battleUnqueue(resumed,1),33);
+  assert.deepEqual(resumed.board[33],tile('punch',4));
+  assert.deepEqual(resumed.queue.map(m=>m.from),[0,68]);
+  assert.equal(sim.battleUnqueue(resumed,0),0);
+  assert.equal(sim.battleUnqueue(resumed,0),68);
+  assert.equal(sim.battleUnqueue(resumed,0),-1);
+  assert.deepEqual(resumed,before);
+}
+{
+  const s=fresh(),b=s.battle;
+  b.board.fill(tile('axe'));b.board[31]=tile('shield',3);b.pendingChests.push('armorChest');
+  assert(sim.battleQueue(b,31));
+  const full=structuredClone(b);
+  assert.equal(sim.battleUnqueue(b,0),-1);assert.deepEqual(b,full);
+  b.board[0]=b.board[32]=null;
+  assert.equal(sim.battleUnqueue(b,0),32);
+  assert.deepEqual(b.board[32],tile('shield',3));assert.deepEqual(b.board[31],full.board[31]);
+  b.used=1;b.queue=[tile('bow',2)]; // 이전 판에서 위치 없이 저장된 마법
+  const old=reload(s).battle;
+  assert.equal(sim.battleUnqueue(old,0),0);assert.deepEqual(old.board[0],tile('bow',2));
+  assert.equal(old.used,1);assert(sim.battleQueue(old,0));
+  assert(sim.battlePass(old));assert.equal(sim.battleUnqueue(old,0),-1);
 }
 {
   const s=fresh();delete s.battle.queue;s.battle.used=2;
@@ -574,7 +608,7 @@ function lesson(s){
   assert.deepEqual(b.board.filter(Boolean).map(m=>m.id),['sword','sword','helm','helm','punch','punch']);
   assert.equal(b.mana,24);
   assert(sim.battleMove(b,23,24)&&sim.battleQueue(b,24));
-  assert.deepEqual(b.queue,[tile('sword',2)]);
+  assert.deepEqual(b.queue,[{...tile('sword',2),from:24}]);
   assert(sim.battlePass(b)&&sim.battleUse(game));
   const interrupted=reload(s);
   assert(sim.battleGuideDue(interrupted));
