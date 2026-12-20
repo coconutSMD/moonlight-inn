@@ -776,6 +776,29 @@ def check_guest_skill(browser, url, captures=None):
     ctx.close()
 
 
+def check_facility_info(page, name, level, labels, *, nested=False, status=None):
+    """Info from a building or its controls always uses the same two columns."""
+    root = page.locator("#layer" if nested else "#world")
+    button = root.get_by_role("button", name=name + " 정보 보기", exact=True)
+    button.tap()
+    panel = page.get_by_role("dialog", name=name + " 정보", exact=True)
+    expect(panel.locator(".inn-current .inn-name")).to_have_text(f"{name} {level}레벨")
+    stats = panel.locator(".inn-next .inn-stats")
+    expect(stats.locator("dt")).to_have_text(labels)
+    expect(stats.locator("dt > :is(svg, img)")).to_have_count(len(labels))
+    if status:
+        expect(stats.locator("[data-farm-status]")).to_contain_text(status)
+        expect(panel).not_to_contain_text("옥수수")
+    assert panel.evaluate("""el => {
+        const rect = el.getBoundingClientRect();
+        return rect.left >= 0 && rect.right <= innerWidth && rect.top >= 0 && rect.bottom <= innerHeight &&
+               el.scrollHeight <= el.clientHeight && el.scrollWidth <= el.clientWidth;
+    }""")
+    panel.get_by_role("button", name="닫기").tap()
+    expect(panel).to_be_hidden()
+    expect(button).to_be_visible()
+
+
 def check_restaurant_hearth(browser, url):
     """Finish station one during recipe selection, then use a ticket on station two."""
     size = {"width": 1000, "height": 750}
@@ -806,8 +829,11 @@ def check_restaurant_hearth(browser, url):
     expect(badge).to_have_text("테스트 · Codex")
     expect(badge).to_have_css("background-color", "rgb(140, 41, 35)")
     expect(page.locator("#loading")).to_be_hidden(timeout=30000)
+    labels = ["이용 중", "기본 식사 시간", "조리대", "보유 요리 접시"]
+    check_facility_info(page, "식당", 2, labels)
     page.locator(".restaurant").tap()
     expect(page.locator("#restaurant-title")).to_have_text("화덕 주방")
+    check_facility_info(page, "식당", 2, labels, nested=True)
     expect(page.locator(".rh-station")).to_have_count(2)
     expect(page.locator(".rh-plate-slot")).to_have_count(2)
     page.locator('[data-kitchen="recipes"][data-id="1"]').tap()
@@ -847,7 +873,7 @@ def check_item_backgrounds(browser, url):
         const ids = ['dodoring','bami','haeba','puru','dor','solpangu'];
         localStorage.setItem('test:codex:moonlight-inn-v1:dev:confirmed-release','999.0/999.0');
         localStorage.setItem('test:codex:dev:moonlight-inn-v1', JSON.stringify({
-            v:1,season:1,innkeeper:'솔잎',inn:7,gold:4500,innTickets:3,farmLevel:1,boardBuilt:true,restaurantBuilt:true,
+            v:1,season:1,innkeeper:'솔잎',inn:7,gold:4500,innTickets:3,farmLevel:1,hotSpringLevel:3,boardBuilt:true,restaurantBuilt:true,
             examGiftClaimed:true,examGiftMaterialsClaimed:true,welcomeLevels:[2,3,5],battleGuideDone:true,
             heroes:{},parties:[],guests:[],openingCue:'',dodoringLetter:'read',nextGuest:1e12,lastSeen:Date.now(),
             discovered:ids,guestWorld:{introduced:ids,bagUnlocked:true,
@@ -893,6 +919,8 @@ def check_item_backgrounds(browser, url):
         assert bag_background(page.locator(".bag-detail-art"), grade) == color
         page.locator(".bag-detail [data-act=close]").tap()
     page.locator("[data-tab=inn]").tap()
+    check_facility_info(page, "여관", 7, ["객실", "10분당 숙박비", "숙박 시간"])
+    check_facility_info(page, "온천", 3, ["이용 중", "이용료", "이용 시간"])
     page.get_by_role("button", name="여관 정보와 업그레이드").tap()
     panel = page.get_by_role("dialog", name="여관 정보", exact=True)
     expect(panel.locator(".inn-current")).to_have_text("여관 7레벨")
@@ -907,6 +935,8 @@ def check_item_backgrounds(browser, url):
     expect(page.locator("#lodging-title")).to_have_text("손님 현황")
     expect(page.locator(".room-count")).to_have_text(rooms)
     expect(page.locator(".guest-register")).to_be_visible()
+    farm_labels = ["밭", "시간대", "밭 상태"]
+    check_facility_info(page, "농장", 1, farm_labels, status="빈 밭")
     page.locator(".farm-site").tap()
     expect(page.locator(".mm-field.empty")).to_have_count(1)
     expect(page.locator('[data-mm="harvest"]')).to_be_disabled()
@@ -925,8 +955,11 @@ def check_item_backgrounds(browser, url):
     expect(seed.locator("b")).to_have_text("1")
     expect(page.locator('[data-mm="plant"]')).to_be_disabled()
     seed.tap()
+    check_facility_info(page, "농장", 1, farm_labels, nested=True, status="빈 밭")
+    expect(seed).to_have_attribute("aria-pressed", "true")
     page.locator('[data-mm="plant"]').tap()
     expect(page.locator(".mm-field.growing")).to_be_visible()
+    check_facility_info(page, "농장", 1, farm_labels, nested=True, status="성장 중")
     expect(page.locator('[data-mm="harvest"]')).to_be_disabled()
     page.locator(".mm-field").tap()
     expect(page.locator(".mm-plot-name")).to_contain_text("미지의 씨앗")
