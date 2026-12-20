@@ -1847,10 +1847,42 @@ for(const file of fs.readdirSync(characterDocs)){
   assert.equal(inn.recipeGiftFrom,'');assert.ok(visible());
 }
 
+// 같은 등급에서 작물을 쓰지 않는 요리만 뽑고, 완공 후에는 보관했던 책으로 작물 요리도 배운다.
+{
+  let s=finishedOpening(7);
+  s.restaurantBuilt=true;s.restaurantLevel=1;
+  const common='recipe-book:일반',rare='recipe-book:희귀',blue='recipe-book:레어';
+  const choices=id=>game.recipeBookChoices(s,game.ITEM_CATALOG.get(id)).map(r=>r.id);
+  const before=['mushroom-pudding','fried-bat-wings','bone-soup','mushroom-skewers'];
+  assert.deepEqual(choices(common),before);
+  assert.deepEqual(choices(rare),['boar-barbecue']);
+  for(const grade of ['레어','고급','영웅','전설','유니크','레전드'])assert.deepEqual(choices('recipe-book:'+grade),[]);
+  assert.equal(game.grantDevRecipeBooks(s),5);
+  game.givePlayerItem(blue,'레어 레시피북',1,'레어');
+  game.givePlayerItem('recipe-steamed-potato','찐 감자 레시피',1,'일반');
+  assert.deepEqual(s.guestWorld.recipes,[]);
+  queuedRolls=[.999];
+  assert.equal(game.readRecipeBook(common).id,'mushroom-skewers');
+  assert.equal(game.readRecipeBook(rare).id,'boar-barbecue');
+  s.guestWorld.recipes.push('steamed-potato'); // 예전에 배운 요리는 유지한다.
+  s.farmBuildEnd=s.t+5000;
+  s=game.load(JSON.stringify(s));
+  assert.ok(game.learnedRecipes(s).some(r=>r.id==='steamed-potato'));
+  assert.equal(game.readRecipeBook(blue),null);
+  assert.equal(s.guestWorld.items[blue],1);
+  assert.deepEqual(choices(common),before.slice(0,3));
+  s.t=s.farmBuildEnd;game.finishDueWork(s,s.t);
+  assert.ok(choices(common).includes('carrot-sticks'));
+  assert.ok(!choices(common).includes('steamed-potato'));
+  assert.equal(choices(blue).length,6);
+  assert.equal(game.readRecipeBook(blue).grade,'레어');
+  assert.equal(s.guestWorld.items[blue],undefined);
+}
+
 // A recipe book is a draw ticket: using it removes the book and records the learned recipe, never a bag item.
 {
-  let inn=finishedOpening(5);
-  inn.restaurantBuilt=true;
+  let inn=finishedOpening(7);
+  inn.restaurantBuilt=true;inn.farmLevel=1;
   const book='recipe-book:일반',tutorial='tutorial-recipe-book';
   const menu=['mushroom-pudding','fried-bat-wings','bone-soup','steamed-potato','carrot-sticks','braised-radish',
     'mushroom-skewers','potato-mushroom-stir-fry','radish-bone-soup'];
@@ -2638,7 +2670,7 @@ for(const guest of game.GUESTS){
   assert.equal(new Set(recipes.flatMap(r=>r.materials.map(m=>m.id)).filter(id=>id.startsWith('crop:'))).size,24);
   let s=finishedOpening(7);
   assert.equal(game.grantDevRecipeBooks(s),0);
-  s.restaurantLevel=2;s.restaurantBuilt=true;
+  s.restaurantLevel=2;s.restaurantBuilt=true;s.farmLevel=1;
   s.guestWorld.recipes=['slime-pudding','mushroom-pudding','fried-bat-wings','bone-soup'];
   s.guestWorld.items['recipe-book:일반']=1;
   assert.equal(game.grantDevRecipeBooks(s),45);

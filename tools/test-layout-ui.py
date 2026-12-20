@@ -829,7 +829,7 @@ def open_ticket_page(browser, url, **extra):
             v:1,season:1,innkeeper:'솔잎',inn:6,gold:4500,boardBuilt:true,...extra,
             examGiftClaimed:true,examGiftMaterialsClaimed:true,welcomeLevels:[2,3,5],battleGuideDone:true,
             heroes:{},parties:[],guests:[],openingCue:'',dodoringLetter:'read',nextGuest:1e12,lastSeen:Date.now(),
-            discovered:ids,guestWorld:{introduced:ids,guestbookGuide:'read',itemGuide:'read',merchantGuide:'read',preferenceGuide:'read'}
+            discovered:ids,guestWorld:{introduced:ids,guestbookGuide:'read',itemGuide:'read',merchantGuide:'read',preferenceGuide:'read',...extra.guestWorld}
         }));
     }""", extra)
     page.goto(url + "dev/?t=13:00&test=codex")
@@ -879,6 +879,7 @@ def check_inn_five_price(browser, url):
         upgrade = page.locator('.inn-start')
         if gold < 3500:
             expect(upgrade).to_be_disabled()
+            check_window_art(upgrade, 'button-disabled')
         else:
             upgrade.tap()
             expect(upgrade).to_be_hidden()
@@ -887,6 +888,31 @@ def check_inn_five_price(browser, url):
                 return saved.gold === 0 && saved.buildEnd > saved.t;
             }""")
         ctx.close()
+
+
+def check_farm_recipe_book(browser, url):
+    ctx, page, start = open_ticket_page(
+        browser, url, inn=7, yardGuide='read', restaurantBuilt=True, restaurantLevel=1, farmBuildEnd=5000,
+        guestWorld={'bagUnlocked': True, 'items': {'recipe-book:레어': 1, 'recipe-book:일반': 1},
+                    'recipes': ['mushroom-pudding', 'fried-bat-wings', 'bone-soup']})
+    page.locator('#tabs [data-tab="bag"]').tap()
+    use = page.locator('[data-act="read-recipe-book"]')
+    page.locator('.bag-board [data-id="recipe-book:일반"]').tap()
+    use.tap()
+    expect(page.locator('#bag-item-title')).to_have_text('버섯 꼬치 레시피')
+    page.locator('.bag-detail [data-act="close"]').tap()
+    book = page.locator('.bag-board [data-id="recipe-book:레어"]')
+    book.tap()
+    expect(use).to_be_disabled()
+    check_window_art(use, 'button-disabled')
+    expect(page.locator('.bag-book-odds')).to_have_text('농장을 완공하면 사용할 수 있어요.')
+    page.clock.set_fixed_time(start + timedelta(seconds=5))
+    expect(use).to_be_enabled()
+    expect(page.locator('.bag-book-odds')).to_be_hidden()
+    use.tap()
+    expect(page.locator('.bag-detail')).to_contain_text('새 레시피를 배웠어요.')
+    expect(book).to_have_count(0)
+    ctx.close()
 
 
 def check_ipad_menus(browser, url):
@@ -4058,6 +4084,7 @@ if __name__ == "__main__":
             check_level7_visit(browser, url, guest)
         check_board_adventure_levels(browser, url)
         check_inn_five_price(browser, url)
+        check_farm_recipe_book(browser, url)
         check_ipad_menus(browser, url)
         check_keeper_hud(browser, url)
         check_yard_guide(browser, url)
