@@ -866,14 +866,79 @@ def check_lantern_ticket(browser, url):
     page.locator("#keeper-hud").tap()
     assert page.locator('#layer .sheet').evaluate("el => el.scrollHeight <= el.clientHeight")
     hp = page.locator('.time-use[data-job="hp"]')
+
+    def check_keeper_buttons():
+        assert hp.evaluate("""button => {
+            const heal = button.getBoundingClientRect();
+            const closet = button.parentElement.querySelector('.keeper-closet').getBoundingClientRect();
+            const price = button.querySelector('.lf-price').getBoundingClientRect();
+            return heal.top === closet.top && heal.right < closet.left &&
+                Math.abs(heal.width - closet.width) < 1 && heal.height === closet.height &&
+                heal.height >= 44 && price.right <= heal.right - 12;
+        }""")
+
+    check_keeper_buttons()
     check_window_art(hp, "button-gold")
     hp.tap()
     expect(dialog.locator('#lf-before')).to_have_text('3 / 10')
     expect(dialog.locator('#lf-after')).to_have_text('10 / 10')
     use.tap()
     expect(hp).to_be_disabled()
+    check_keeper_buttons()
     saved = page.evaluate("JSON.parse(localStorage.getItem('test:codex:dev:moonlight-inn-v1'))")
     assert (saved["innTickets"], saved["keeper"]["hp"], saved["inn"]) == (0, 10, 6)
+    ctx.close()
+
+
+def check_wardrobe_grid(browser, url):
+    ctx, page, _ = open_ticket_page(browser, url, costume={
+        "owned": ["costume-019", "costume-020", "costume-010"], "equipped": {"back": "costume-020"}})
+    page.locator("#keeper-hud").tap()
+    page.locator(".keeper-closet").tap()
+    tabs = page.locator(".wardrobe-categories button")
+    assert tabs.evaluate_all("""tabs => tabs.length === 10 && tabs.every(tab =>
+        getComputedStyle(tab).borderImageSource === 'none' &&
+        getComputedStyle(tab, '::before').backgroundImage !== 'none')""")
+    for category, grade in [('back', '희귀'), ('accessory', '영웅')]:
+        page.locator(f'.wardrobe-categories [data-id="{category}"]').tap()
+        if category == 'back':
+            common = page.locator('.wardrobe-slot [data-item-bg="일반"]')
+            assert common.evaluate("""el => parseFloat(getComputedStyle(el, '::after').borderWidth) >= 2""")
+        tile = page.locator(f'.wardrobe-slot [data-item-bg="{grade}"]')
+        assert tile.evaluate("""tile => {
+            const frame = tile.querySelector('.grade-frame'), style = getComputedStyle(frame);
+            const edge = frame.getBoundingClientRect(), cell = tile.closest('li').getBoundingClientRect();
+            return style.borderImageSource !== 'none' && parseFloat(style.borderImageWidth) >= .25 * cell.width &&
+                ['left','right','top','bottom'].every(side => Math.abs(edge[side] - cell[side]) < 1);
+        }""")
+    ctx.close()
+
+
+def check_shop_grade_labels(browser, url):
+    ctx, page, _ = open_ticket_page(browser, url, inn=7, farmLevel=1, innTickets=5)
+    page.locator('#tabs [data-tab="shop"]').tap()
+    for tab in ('ticket', 'cash', 'piece', 'seed'):
+        page.locator(f'[data-act="shop-tab"][data-id="{tab}"]').tap()
+        assert page.locator('.shop2-tabs').evaluate("""menu => {
+            const groups = Array.from(menu.children, g => g.getBoundingClientRect());
+            return groups[0].top - menu.getBoundingClientRect().top <= 28 &&
+                groups.every((r,i) => !i || (r.top >= groups[i-1].bottom && r.top - groups[i-1].bottom <= 20));
+        }""")
+        assert page.locator('.shop2-wallet, .shop2-wallet > span, .shop2-card-art, .shop2-ticket-art').evaluate_all(
+            """nodes => nodes.every(node => {
+                const style = getComputedStyle(node);
+                return style.backgroundImage === 'none' && style.borderWidth === '0px' && style.boxShadow === 'none';
+            })""")
+        expect(page.locator('.shop2-exchange img[data-item-bg]')).to_have_count(0)
+    titles = page.locator('.shop2-card h3')
+    expect(titles).to_have_text([grade + ' 미지의 씨앗' for grade in ('일반', '희귀', '레어', '고급')])
+    assert titles.evaluate_all("""titles => titles.every(title => {
+        const grade = title.textContent.split(' ')[0];
+        const word = title.querySelector('[data-grade-fragment]');
+        if (word) return word.textContent === grade && !!word.style.color;
+        return Array.from(CSS.highlights.values()).some(mark => Array.from(mark).some(r =>
+            r.startContainer === title.firstChild && r.startOffset === 0 && r.endOffset === grade.length));
+    })""")
     ctx.close()
 
 
@@ -914,6 +979,19 @@ def check_shop_and_battle_tickets(browser, url):
     assert saved()["innTickets"] == 1 and saved()["costume"]["tickets"] == 1
 
     page.locator('#tabs [data-tab="battle"]').tap()
+    page.locator('.battle-access button').filter(has_text='전체 보기').first.wait_for(state='attached', timeout=30000)
+    canvas = page.locator('.battle-stage canvas')
+    assert canvas.evaluate("""canvas => {
+        const top = document.querySelector('#top').getBoundingClientRect();
+        const stage = canvas.getBoundingClientRect();
+        return top.height <= 54 && stage.top >= top.bottom + 10 &&
+            stage.bottom <= document.querySelector('#tabs').getBoundingClientRect().top &&
+            [...document.querySelectorAll('#top .top-action')].every(b => b.offsetHeight >= 44);
+    }""")
+    # 전투창의 윗테 바로 아래에서 실제 버튼을 눌러 그림과 터치 영역이 함께 이동했는지 확인한다.
+    canvas.tap(position={"x": canvas.bounding_box()["width"] - 65, "y": 25})
+    expect(page.locator('span.battle-access')).to_contain_text('모험 전체 보기')
+    canvas.tap(position={"x": 42, "y": 24})
     command('이어하기')
     command('소환')
     expect(dialog).to_have_accessible_name('마력 충전')
@@ -1068,8 +1146,8 @@ def check_restaurant_hearth(browser, url):
     radish = dialog.locator('[data-kitchen="choose"][data-id="braised-radish"]')
     radish.tap()
     expect(dialog.locator(".rh-offer strong")).to_have_text(["뼈다귀 스프", "무 조림"])
-    expect(dialog.locator(".rh-display-facts dt")).to_have_text(["판매가", "남은 수량", "등급", "분류"])
-    expect(dialog.locator(".rh-display-facts .rh-arrow")).to_have_count(4)
+    expect(dialog.locator(".rh-display-facts dt")).to_have_text(["판매가", "남은 수량", "등급"])
+    expect(dialog.locator(".rh-display-facts .rh-arrow")).to_have_count(3)
     expect(dialog.locator(".rh-display-facts")).to_contain_text("4개→1개")
     dialog.locator('[data-kitchen="choose"][data-id=""]').tap()
     expect(dialog.locator(".rh-offer strong")).to_have_text("뼈다귀 스프")
@@ -1089,6 +1167,33 @@ def check_restaurant_hearth(browser, url):
     assert save["preparedDishes"] == {"bone-soup": 4, "tomato-mushroom-stew": 7, "braised-radish": 1}
     assert save["dishDisplay"] == ["braised-radish", "bone-soup"]
     assert (save["gold"], save["innTickets"], save["cookingRecipe"]) == (4400, 2, "slime-pudding")
+
+    # With reduced motion, success keeps its golden result. Only an unprotected
+    # failure shows the rain cloud and the change in quantity.
+    def enhance(roll):
+        dialog.locator('[data-kitchen="enhance"]').evaluate("""(button, roll) => {
+            const random = Math.random;
+            try { Math.random = () => roll; button.click(); }
+            finally { Math.random = random; }
+        }""", roll)
+
+    enhance(0)
+    expect(dialog.locator(".enhance-stage.win .enhance-qty")).to_have_text("×2")
+    enhance(0.99)
+    expect(dialog.locator(".rh-result-body [role=status]")).to_contain_text("강화 실패")
+    expect(dialog.locator(".rh-result-body [role=status] b")).to_have_text("2개 → 1개")
+    expect(dialog.locator(".enhance-qty,#luck-notice[open]")).to_have_count(0)
+    expect(dialog.locator('[data-kitchen="collect"]')).to_have_text("보관하기")
+    assert dialog.locator(".enhance-stage.lose canvas").evaluate("""canvas => {
+        const w = canvas.width, h = canvas.height, scale = Math.min(w/334, h/210);
+        const face = canvas.getContext('2d').getImageData(w/2 + 80*scale, h/2 - 34*scale,
+                                                           24*scale, 16*scale).data;
+        return face.some((value, i) => i%4===0 && value===176 && face[i+1]===182 && face[i+2]===212);
+    }""")
+    dialog.locator('[data-kitchen="collect"]').tap()
+    save = page.evaluate("JSON.parse(localStorage.getItem('test:codex:dev:moonlight-inn-v1'))")
+    assert save["preparedDishes"]["slime-pudding"] == 1
+    assert save["dishDisplay"] == ["braised-radish", "bone-soup"]
     ctx.close()
 
 
@@ -3628,6 +3733,8 @@ if __name__ == "__main__":
         for guest in ("sleepy-duck", "hamtori", "jweri"):
             check_level7_visit(browser, url, guest)
         check_lantern_ticket(browser, url)
+        check_wardrobe_grid(browser, url)
+        check_shop_grade_labels(browser, url)
         check_shop_and_battle_tickets(browser, url)
         check_restaurant_hearth(browser, url)
         check_item_backgrounds(browser, url)
