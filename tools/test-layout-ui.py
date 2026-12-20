@@ -1552,6 +1552,14 @@ def check_item_backgrounds(browser, url):
     expect(page.locator(".mm-plot-percent")).to_have_text("100%")
     expect(page.locator("#r-innTickets")).to_have_text("1")
     expect(page.locator(".mm-field .mm-crop")).to_have_attribute("data-growth", "3")
+    # 키가 가장 큰 옥수수는 칸의 위에서 9px 지점까지 자란다. 바구니 꼬리까지 간격을 둔다.
+    for width, height in [(844, 390), (1280, 800)]:
+        page.set_viewport_size(dict(width=width, height=height))
+        assert page.locator(".mm-field.ready").evaluate("""field => {
+            const basket = field.querySelector('.mm-bubble').getBoundingClientRect();
+            const corn = field.querySelector('.mm-crop').getBoundingClientRect();
+            return basket.top >= field.getBoundingClientRect().top && basket.bottom + 8 <= corn.top + 9;
+        }"""), (width, height)
     expect(summary).to_have_text("1/1")
     expect(plus).to_have_count(0)
     check_hidden_crop()

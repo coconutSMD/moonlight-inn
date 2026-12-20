@@ -641,20 +641,23 @@ def prepare_farm(art, check_only):
         if not check_only:
             save(seed, dest / 'unknown-seed.webp', exact=True)
 
-    # Sheets follow FARM_SEEDS. Columns are day/evening/night, rows are growth stages.
+    # FARM_SEEDS 순서로 낮·저녁·밤이 열, 새싹·성장·수확이 행이다.
+    # 한 칸은 화면의 128×128을 4배로 그린 원본이며 흙에 닿는 높이도 112×4다.
+    cell = 512
     grades = ('common', 'uncommon', 'rare', 'advanced', 'heroic', 'legendary', 'unique', 'legend')
     for index, grade in enumerate(grades):
         path = Path(art) / 'farm/crops' / (grade + '_growth_3x3.png')
         with Image.open(path) as sheet:
-            if sheet.mode != 'RGBA' or sheet.size != (384, 384):
-                sys.exit(f'{path}: 384×384 RGBA PNG 필요')
-            for y in range(0, 384, 128):
-                for x in range(0, 384, 128):
-                    bounds = sheet.crop((x, y, x + 128, y + 128)).getbbox()
-                    if not bounds or bounds[3] != 112:
+            if sheet.mode != 'RGBA' or sheet.size != (cell * 3, cell * 3):
+                sys.exit(f'{path}: 1536×1536 RGBA PNG 필요')
+            alpha = sheet.getchannel('A')
+            for y in range(0, sheet.height, cell):
+                for x in range(0, sheet.width, cell):
+                    bounds = alpha.crop((x, y, x + cell, y + cell)).getbbox()
+                    if not bounds or bounds[3] != 448:
                         sys.exit(f'{path}: 작물 바닥 기준점 오류 ({x}, {y})')
             if not check_only:
-                save(sheet, dest / f'crops-{index}.webp', exact=True)
+                save(sheet, dest / f'crops-{index}.webp', exact=True, hires=False)
 
 
 def prepare_ranking_art(art, check_only):

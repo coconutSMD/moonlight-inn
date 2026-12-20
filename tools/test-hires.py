@@ -26,6 +26,12 @@ for f in files:
     with Image.open(IMG / f) as im:
         if max(im.size) > 16383: errors.append(f'{f}: {im.size} 가 WebP 한계를 넘어요')
 
+# 농장 시트는 별도 확대 없이 각 열(시간대)과 행(성장 단계)을 512px로 보존한다.
+for index in range(8):
+    with Image.open(IMG / 'farm' / f'crops-{index}.webp') as sheet:
+        if sheet.size != (1536, 1536) or sheet.mode != 'RGBA':
+            errors.append(f'농장 작물 {index}: 투명한 512×512 그림 3행 3열이 필요해요')
+
 def factor(rel):
     return prep.hires_factor('dev/img/' + rel)
 
@@ -56,7 +62,7 @@ if not grade or int(grade.group(1)) % factor('items/borders/border-hero.webp'):
     errors.append('.grade-frame 의 border-image-slice 가 items/borders 배율과 맞지 않아요')
 
 # 점 그대로 키우는 곳: 1배 그림이 늘 커지는 자리만(풍경은 placeCamera 의 data-crisp 일 때만).
-KEEP = ['#world[data-crisp] :is(', '.mm-sky,.mm-turf{', '.mm-scare{', '.mm-actors{', '.mm-crop{', '.mm-plot-actors{',
+KEEP = ['#world[data-crisp] :is(', '.mm-sky,.mm-turf{', '.mm-scare{', '.mm-actors{', '.mm-plot-actors{',
         '.board-map{', '.dance-stage canvas', '.adv-walker{', '.sw-passer{', '.keeper-figure', '.rank-look img{',
         '.letter-stamp::before{', '.opening-portrait{', '.field-character{']
 for m in re.finditer(r'image-rendering:pixelated', html):
