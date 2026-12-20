@@ -23,6 +23,7 @@ const api = new Function(script.slice(a, b) + `;return {
   load(raw) { state = parseSave(raw); return state; },
   buyInnTickets, exchangeCostumeTicket, drawCostumes, parseSave, workDuration,
   GUESTS, ATLAS_PLACES, ITEM_CATALOG, RECIPE_CATALOG, GUEST_ADVENTURE_RULES,
+  REQUEST_CATALOG, GUEST_ADVENTURES, adventureRankOpen, recipeBookChoices,
   SAVE_SEASON: typeof SAVE_SEASON!=='undefined'?SAVE_SEASON:undefined,
   innkeeperName: typeof innkeeperName!=='undefined'?innkeeperName:undefined,
   needsInnkeeper: typeof needsInnkeeper!=='undefined'?needsInnkeeper:undefined
@@ -68,14 +69,41 @@ const big = api.innArtSize(14);
 near(api.camScale(1180, 820, big.w, big.h, 96), 0.26 * 820 / 252, 'drawn building keeps level-1 scale');
 assert.deepStrictEqual(api.innArtSize(1), { w: 320, h: 256 });
 
-// 공개판 뉴스와 개발판 전용 기능 제외를 검증한다.
+// 공개판의 게임 콘텐츠, 뉴스, 개발자 도구 제외 여부를 검증한다.
 if (api.PUBLIC !== undefined) {
-  assert.doesNotMatch(html, /sleepy-duck|덕철이|lightning-spear|dev-duck-stage|devDuckPreview|dulian|둘이안|hamtori|햄토리|질풍 찌르기|gale-thrust|jweri|줴리|보급 상자|supply-box/);
-  for (const id of ['sleepy-duck', 'sleepy-duck-2', 'sleepy-duck-3', 'dulian', 'dulian-2', 'dulian-3', 'hamtori', 'hamtori-2', 'hamtori-3', 'jweri', 'jweri-2', 'jweri-3']) {
-    for (const asset of [`guests/${id}`,`hot-spring/soak-${id}.webp`,`restaurant/dining/${id}.webp`]) {
-      assert.ok(!fs.existsSync(path.join(__dirname, '..', 'img', asset)), asset);
+  // 손님 4명과 모든 성장 단계가 숙박·온천·식당에서 실제 그림을 사용할 수 있어야 한다.
+  const world = JSON.parse(html.match(/^const WORLD=(.*);$/m)[1]);
+  for (const [guest, cards] of [['sleepy-duck', 12], ['dulian', 12], ['hamtori', 12], ['jweri', 10]]) {
+    const person = api.GUESTS.find(g => g.id === guest);
+    assert.ok(person && !person.firstVisitWhen({inn:6}) && person.firstVisitWhen({inn:7}), guest);
+    assert.strictEqual(api.REQUEST_CATALOG.filter(card => card.guestId === guest).length, cards);
+    for (const id of [guest, guest+'-2', guest+'-3']) {
+      assert.ok(world.guests[id] && world.hotSpring.guests[id] && world.restaurant.guests[id], id);
+      for (const asset of [`guests/${id}/portrait.webp`, `hot-spring/soak-${id}.webp`, `restaurant/dining/${id}.webp`]) {
+        assert.ok(fs.existsSync(path.join(__dirname, '..', 'img', asset)), asset);
+      }
     }
   }
+  assert.strictEqual(api.GUESTS.length, 22);
+  assert.strictEqual(api.REQUEST_CATALOG.length, 200);
+  assert.strictEqual(api.GUEST_ADVENTURES.length, 63);
+  assert.strictEqual(api.GUEST_ADVENTURES.filter(route => route.rank === 'D').length, 24);
+  assert.ok(api.GUEST_ADVENTURE_RULES.D);
+  for (const id of ['goblin-dagger', 'skeleton-bone-fragment', 'mana-stone-fragment', 'venom-stinger',
+                     'troll-hide', 'boar-meat', 'rusty-key']) {
+    assert.strictEqual(api.ITEM_CATALOG.get(id).rank, 'D');
+    assert.ok(fs.existsSync(path.join(__dirname, '..', 'img/items', id + '.webp')), id);
+  }
+  assert.ok(api.ITEM_CATALOG.has('twig:레어') && api.ITEM_CATALOG.has('slime-jelly:희귀'));
+  assert.strictEqual(api.RECIPE_CATALOG.length, 50);
+  const restaurant = api.newState();
+  restaurant.restaurantBuilt = true;
+  const choices = api.recipeBookChoices(restaurant, api.ITEM_CATALOG.get('recipe-book:희귀'));
+  assert.deepStrictEqual(choices.map(r => r.id), ['boar-barbecue']);
+  assert.ok(fs.existsSync(path.join(__dirname, '..', choices[0].art.split('?')[0])));
+  assert.strictEqual(api.adventureRankOpen(restaurant, 'D'), false);
+  restaurant.discovered = restaurant.guestWorld.introduced = ['dulian'];
+  assert.strictEqual(api.adventureRankOpen(restaurant, 'D'), true);
   assert.strictEqual(api.PUBLIC, true, '루트 index.html은 공개판이어야 해요');
   const versions = api.NEWS.map(news => news.v);
   // 다섯 개 제한(NEWS_KEEP)은 이 규칙이 들어간 공개판부터 확인한다.
@@ -101,25 +129,23 @@ if (api.PUBLIC !== undefined) {
   const fresh = api.newState();
   assert.strictEqual(fresh.guestWorld.readNews, api.LATEST_NEWS, '새로 시작하면 뉴스 점이 없어야 해요');
   assert.strictEqual(fresh.season, api.SAVE_SEASON, '새 저장에 개업 이후 표시가 있어야 해요');
-  // 개발판 도구는 공개판에 없고, 공개판 1.3부터 모든 손님·재료·요리는 공개판에도 있다.
-  assert.doesNotMatch(html, /grantDevGold|grantDevCostumes|setQuickWork|dev-gold|dev-draw-tickets|DEV_DRAW_TICKETS|dev-costumes|dev-quick|dev-controls|devAttendance|DEV_NEWS|show me the money|no time no mercy|perfWrap|dev-perf|moonlight-inn-perf/i);
-  assert.deepStrictEqual(api.MINIGAMES.map(game => game.id), ['sweep', 'dance', 'cards']);
+  // 미니게임과 여관 7레벨은 공개판에도 있고, 개발자 도구와 개발판 뉴스는 제외된다.
+  assert.doesNotMatch(html, /dev-duck-stage|devDuckPreview|grantDevRecipeBooks|grantDevFarmSeeds|grantDevGold|grantDevCostumes|setQuickWork|dev-gold|dev-draw-tickets|DEV_DRAW_TICKETS|dev-costumes|dev-quick|dev-controls|devAttendance|DEV_NEWS|show me the money|no time no mercy|perfWrap|dev-perf|moonlight-inn-perf/i);
+  assert.deepStrictEqual(api.MINIGAMES.map(game => game.id), ['sweep', 'dance', 'cards', 'shisen']);
+  assert.match(html, /advGame=playShisen\(run\)/);
   assert.strictEqual(api.MINIGAMES.find(game => game.id === 'dance').rounds, 3);
   assert.match(html, /advGame=playDance\(run\)/);
-  // 현재 공개판은 6레벨, 7레벨 여관 그림을 포함한 다음 공개판 생성본은 7레벨까지 증축한다.
-  const hasInn7 = html.includes('"inn7":');
-  assert.strictEqual(api.LAST_BUILDABLE_INN, hasInn7 ? 7 : 6);
-  if (hasInn7) {
-    assert.strictEqual(api.roomCap(7), 6);
-    for (const state of ['empty', 'occupied']) for (const light of ['day', 'moon']) {
-      const file = 'img/tent-7-' + state + '-' + light + '.webp';
-      assert.ok(html.includes(file) && fs.existsSync(path.join(__dirname, '..', file)), file);
-    }
+  assert.strictEqual(api.LAST_BUILDABLE_INN, 7);
+  assert.strictEqual(api.roomCap(7), 6);
+  for (const state of ['empty', 'occupied']) for (const light of ['day', 'moon']) {
+    const file = 'img/tent-7-' + state + '-' + light + '.webp';
+    assert.ok(html.includes(file) && fs.existsSync(path.join(__dirname, '..', file)), file);
   }
   assert.strictEqual(api.roomCap(6), 5);
   assert.match(html, /"inn6"/);
   for (const file of ['lib/phaser.min.js', 'lib/LICENSE.md', 'img/shop/draw/capsule_top.webp',
     'img/tent-6-empty-day.webp', 'img/tent-6-occupied-moon.webp', 'img/minigames/cards/guide-1.webp',
+    'img/minigames/shisen/guide-1.webp', 'img/minigames/shisen/guide-2.webp', 'img/minigames/shisen/guide-3.webp',
     'img/minigames/dance/guide-1.webp', 'img/minigames/dance/guide-2.webp', 'img/minigames/dance/guide-3.webp']) {
     assert.ok(fs.existsSync(path.join(__dirname, '..', file)), file);
   }
@@ -130,7 +156,7 @@ if (api.PUBLIC !== undefined) {
     const goods = [...api.merchantGoods(level).keys()];
     const crops = goods.filter(id => id.startsWith('crop:'));
     assert.strictEqual(goods.length - crops.length, count);
-    assert.deepStrictEqual(crops.sort(), hasInn7 && level === 2 ? ['crop:감자', 'crop:당근', 'crop:무'] : []);
+    assert.deepStrictEqual(crops.sort(), level === 2 ? ['crop:감자', 'crop:당근', 'crop:무'] : []);
     assert.ok(![...api.merchantGoods(level, fresh).keys()].some(id => id.startsWith('crop:')));
   }
   // 현재 공개판과 다음 공개판 생성본에서 각각 실제로 포함한 의상과 등록 목록을 대조한다.

@@ -2393,9 +2393,10 @@ def check_instant_guest_notice(page, tab):
     return notice
 
 
-def check_level7_visit(browser, url, guest_id, captures=None):
+def check_level7_visit(browser, url, guest_id, captures=None, *, public=False):
     """Only the new guest is waiting when an existing level 7 inn reopens."""
     name, number, intro, skill_name, description = {
+        "dulian": ("둘이안", "015", "네이처 마을의 대장장이.", "가시 방패", "다음에 받는 피해를 1번 (30%) 줄이고, 때린 몬스터에게 (10)의 피해를 되돌려 준다."),
         "jweri": ("줴리", "020", "애니모을의 보급관.", "보급 상자", "수레에서 비상식량을 꺼내 주인의 체력을 15 회복한다."),
         "sleepy-duck": ("덕철이", "021", "잠꾸러기 마법사", "번개 창", "일직선으로 번개를 쏘아 (50)의 데미지를 입힌다."),
         "hamtori": ("햄토리", "022", "애니모을의 날쌘 펜서.", "질풍 찌르기", "눈에 안 보이게 4번 찌른다. 한 번에 12의 피해."),
@@ -2409,24 +2410,26 @@ def check_level7_visit(browser, url, guest_id, captures=None):
     now = datetime(2026, 12, 20, 5, tzinfo=timezone.utc)
     page.clock.install()
     page.clock.set_fixed_time(now)
-    page.goto(url + "dev/version.json")
-    page.evaluate("""guest => {
+    base = url if public else url + "dev/"
+    page.goto(base + "version.json")
+    page.evaluate("""([guest, edition]) => {
         const ids=['dodoring','bami','haeba','puru','dor','namuna','jinuk','bosong','yeoul','beoseo',
                    'danhong','chamusae','soongi','solpangu','eunaeng','mogu','todok','miyo','dulian',
                    'sleepy-duck','hamtori','jweri'].filter(id=>id!==guest);
         const trip={id:'observe-ants',name:'개미 관찰하기',durationMs:900000,leftMs:900000,xp:150,items:{}};
         const guestJournals=Object.fromEntries(ids.map(id=>[id,{trip}]));
-        localStorage.setItem('test:codex:moonlight-inn-v1:dev:confirmed-release','999.0/999.0');
-        localStorage.setItem('test:codex:dev:moonlight-inn-v1', JSON.stringify({
+        const key=edition==='public'?'test:codex:moonlight-inn-v1':'test:codex:dev:moonlight-inn-v1';
+        localStorage.setItem('test:codex:moonlight-inn-v1:'+edition+':confirmed-release',edition==='public'?'999.0':'999.0/999.0');
+        localStorage.setItem(key, JSON.stringify({
             v:1,season:1,innkeeper:'솔잎',inn:7,yardGuide:'read',gold:1000,examGiftClaimed:true,examGiftMaterialsClaimed:true,
             battleGuideDone:true,welcomeLevels:[2,3,5],boardBuilt:true,guestJournals,
             heroes:{},parties:[],guests:[],openingCue:'',dodoringLetter:'read',discovered:ids,
             nextGuest:2000,lastSeen:Date.now(),guestWorld:{introduced:ids,guestbookGuide:'read',
             merchantGuide:'read',preferenceGuide:'read',itemGuide:'read'}
         }));
-    }""", guest_id)
-    page.goto(url + "dev/?t=14:00&test=codex")
-    expect(page).to_have_title(re.compile(r"^\[테스트 · Codex\] 모량여관 개발판"))
+    }""", [guest_id, "public" if public else "dev"])
+    page.goto(base + ("?test=codex" if public else "?t=14:00&test=codex"))
+    expect(page).to_have_title("[테스트 · Codex] 모량여관" + ("" if public else " 개발판"))
     badge = page.locator("#test-profile")
     expect(badge).to_be_visible()
     expect(badge).to_have_text("테스트 · Codex")
@@ -2445,7 +2448,7 @@ def check_level7_visit(browser, url, guest_id, captures=None):
     page.locator('[data-act="guide-open"][data-id="guests"]').tap()
     page.locator(f'.field-open[data-id="{guest_id}"]').tap()
     expect(page.locator(".book-name h2")).to_have_text(name)
-    expect(page.locator(".book-village")).to_contain_text("애니모을")
+    expect(page.locator(".book-village")).to_contain_text("네이처 마을" if guest_id == "dulian" else "애니모을")
     expect(page.locator(".book-folio b")).to_have_text(number)
     expect(page.locator(".book-intro")).to_contain_text(intro)
     if guest_id == "jweri":
@@ -2460,6 +2463,8 @@ def check_level7_visit(browser, url, guest_id, captures=None):
     if guest_id == "sleepy-duck":
         expect(skill.locator("use")).to_have_attribute("href", "#book-icon-lightning-spear")
         expect(skill.locator(".book-skill-value")).to_have_text("(50)")
+    elif guest_id == "dulian":
+        expect(skill.locator("use")).to_have_attribute("href", "#book-icon-thorn-shield")
     elif guest_id == "jweri":
         expect(skill.locator("use")).to_have_attribute("href", "#book-icon-supply-box")
     elif guest_id == "hamtori":
@@ -4080,8 +4085,9 @@ if __name__ == "__main__":
         check_world_map(browser, url)
         check_guest_card_order(browser, url)
         check_guest_skill(browser, url)
-        for guest in ("sleepy-duck", "hamtori", "jweri"):
+        for guest in ("sleepy-duck", "dulian", "hamtori", "jweri"):
             check_level7_visit(browser, url, guest)
+            check_level7_visit(browser, url, guest, public=True)
         check_board_adventure_levels(browser, url)
         check_inn_five_price(browser, url)
         check_farm_recipe_book(browser, url)
