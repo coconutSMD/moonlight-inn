@@ -413,7 +413,7 @@ def check_costume(browser, url):
     click('costume-rates')
     expect(page.locator('.wardrobe-back')).to_have_count(0)
     expect(page.locator('.costume-rates tbody tr')).to_have_count(2)
-    expect(page.locator('.costume-rates tbody tr > *')).to_have_text(['일반', '59.8%', '1개', '희귀', '40.2%', '2개'])
+    expect(page.locator('.costume-rates tbody tr > *')).to_have_text(['일반', '58.6%', '1개', '희귀', '41.4%', '2개'])
     click('close')
     assert wardrobe() == dict(tickets=5, pieces=5, owned=['costume-010'], equipped={})
 
