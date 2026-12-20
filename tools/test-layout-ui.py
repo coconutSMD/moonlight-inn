@@ -806,6 +806,61 @@ def check_facility_info(page, name, level, labels, *, status=None):
     expect(button).to_be_visible()
 
 
+def check_lantern_ticket(browser, url):
+    """Requote an open dialog at two hours, then cancel and spend the one ticket on HP."""
+    size = {"width": 960, "height": 600}
+    ctx = browser.new_context(viewport=size, screen=size, has_touch=True, is_mobile=True,
+                              locale="ko-KR", reduced_motion="reduce", service_workers="block")
+    page = ctx.new_page()
+    page.clock.install()
+    start = datetime(2026, 12, 20, 4, tzinfo=timezone.utc)
+    page.clock.set_fixed_time(start)
+    page.goto(url + "dev/version.json")
+    page.evaluate("""() => {
+        const ids=['dodoring','bami','haeba','puru','dor','solpangu'];
+        localStorage.setItem('test:codex:moonlight-inn-v1:dev:confirmed-release','999.0/999.0');
+        localStorage.setItem('test:codex:dev:moonlight-inn-v1', JSON.stringify({
+            v:1,season:1,innkeeper:'솔잎',inn:6,gold:4500,innTickets:1,keeper:{hp:3},buildEnd:7201000,boardBuilt:true,
+            examGiftClaimed:true,examGiftMaterialsClaimed:true,welcomeLevels:[2,3,5],battleGuideDone:true,
+            heroes:{},parties:[],guests:[],openingCue:'',dodoringLetter:'read',nextGuest:1e12,lastSeen:Date.now(),
+            discovered:ids,guestWorld:{introduced:ids,guestbookGuide:'read',itemGuide:'read',merchantGuide:'read',preferenceGuide:'read'}
+        }));
+    }""")
+    page.goto(url + "dev/?t=13:00&test=codex")
+    expect(page).to_have_title(re.compile(r"^\[테스트 · Codex\] 모량여관 개발판"))
+    badge = page.locator("#test-profile")
+    expect(badge).to_be_visible()
+    expect(badge).to_have_text("테스트 · Codex")
+    expect(badge).to_have_css("background-color", "rgb(140, 41, 35)")
+    expect(page.locator("#loading")).to_be_hidden(timeout=30000)
+    page.locator("#world .inn").tap()
+    page.locator('.time-use[data-job="inn"]').tap()
+    dialog = page.locator('#time-confirm')
+    use = dialog.locator('[data-act="ticket-use"]')
+    expect(dialog.locator('#time-title')).to_have_text('여관 즉시 완료')
+    expect(dialog.locator('.lf-have')).to_have_text('1장 부족')
+    expect(use).to_have_text('2장 사용')
+    expect(use).to_be_disabled()
+    page.clock.set_fixed_time(start + timedelta(seconds=1))
+    expect(dialog.locator('#lf-before')).to_have_text('2시간')
+    expect(use).to_have_text('1장 사용')
+    expect(use).to_be_enabled()
+    page.keyboard.press("Escape")
+    expect(dialog).to_have_count(0)
+    page.locator("#layer .inn-close").tap()
+    page.locator("#keeper-hud").tap()
+    assert page.locator('#layer .sheet').evaluate("el => el.scrollHeight <= el.clientHeight")
+    hp = page.locator('.time-use[data-job="hp"]')
+    hp.tap()
+    expect(dialog.locator('#lf-before')).to_have_text('3 / 10')
+    expect(dialog.locator('#lf-after')).to_have_text('10 / 10')
+    use.tap()
+    expect(hp).to_be_disabled()
+    saved = page.evaluate("JSON.parse(localStorage.getItem('test:codex:dev:moonlight-inn-v1'))")
+    assert (saved["innTickets"], saved["keeper"]["hp"], saved["inn"]) == (0, 10, 6)
+    ctx.close()
+
+
 def check_restaurant_hearth(browser, url):
     """Finish station one during recipe selection, then use a ticket on station two."""
     size = {"width": 1000, "height": 750}
@@ -852,6 +907,9 @@ def check_restaurant_hearth(browser, url):
     expect(dialog.locator("#kitchen-dialog-title")).to_contain_text("조리대 2")
     dialog.locator('[data-kitchen="cook"][data-id="braised-radish"]').tap()
     page.locator('.time-use[data-job="cooking2"]').tap()
+    expect(page.locator('#time-title')).to_have_text('조리대 2 즉시 완료')
+    expect(page.locator('#lf-after')).to_have_text('조리 완료')
+    expect(page.locator('#time-confirm [data-act="ticket-use"]')).to_have_text('1장 사용')
     page.locator('[data-act="ticket-use"]').tap()
     expect(dialog.locator(".rh-result-body h3")).to_have_text("무 조림")
     expect(dialog.locator('[data-kitchen="enhance"]')).to_contain_text("200 G")
@@ -990,11 +1048,16 @@ def check_item_backgrounds(browser, url):
     check_hidden_crop()
     ticket = page.locator('[data-plot-action="ticket"]')
     ticket.tap()
-    expect(page.locator(".mm-ticket-use")).to_have_text("2장 사용")
-    page.locator('.mm-ticket-pop [value="no"]').tap()
+    confirm = page.locator('#time-confirm')
+    expect(confirm.locator('#time-title')).to_have_text('1번 밭 즉시 완료')
+    expect(confirm.locator('#lf-after')).to_have_text('수확 가능')
+    expect(confirm.locator('.lf-count')).to_have_text('3장')
+    expect(confirm.locator('[data-act="ticket-use"]')).to_have_text('2장 사용')
+    check_hidden_crop()
+    confirm.locator('[data-act="ticket-cancel"]').tap()
     expect(page.locator(".mm-tickets")).to_have_text("3장")
     ticket.tap()
-    page.locator(".mm-ticket-use").tap()
+    confirm.locator('[data-act="ticket-use"]').tap()
     expect(page.locator(".mm-plot-status")).to_have_text("수확 가능")
     expect(page.locator(".mm-plot-percent")).to_have_text("100%")
     expect(page.locator(".mm-tickets")).to_have_text("1장")
@@ -3361,6 +3424,7 @@ if __name__ == "__main__":
         check_guest_skill(browser, url)
         for guest in ("sleepy-duck", "hamtori", "jweri"):
             check_level7_visit(browser, url, guest)
+        check_lantern_ticket(browser, url)
         check_restaurant_hearth(browser, url)
         check_item_backgrounds(browser, url)
         check_relic_lock(browser, url)

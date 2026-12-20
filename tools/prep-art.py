@@ -25,6 +25,7 @@
 #        python -I tools/prep-art.py --dev-minigames art  (플레이어 모험 미니게임 그림 갱신)
 #        python -I tools/prep-art.py --dev-adventure-ui art  (모험 창 액자·양피지·체력·등급·시작 버튼 갱신)
 #        python -I tools/prep-art.py --dev-minigame-ui art  (미니게임 진행 화면과 공통 도움말 버튼 그림 갱신)
+#        python -I tools/prep-art.py --dev-ticket-lantern art  (여관 티켓 등불 간판과 확인창 갱신)
 #        python -I tools/prep-art.py --dev-away-log art  (자리를 비운 동안 창 액자·양피지·판·버튼·아이콘 갱신)
 #        python -I tools/prep-art.py --dev-minigame-guide art  (미니게임 첫 플레이 설명서 사진 갱신: 숲길 청소·카드 짝 맞추기·댄스 연습·사천성)
 #        python -I tools/prep-art.py --dev-adventure-popup art  (모험 작은 창 액자·버튼·보상 줄·구분선·아이콘 갱신)
@@ -852,6 +853,22 @@ def prepare_adventure_ui(art, check_only):
     for name, im in parts.items():
         save(half(im), out / f'{name}.webp', exact=True)
 
+def prepare_ticket_lantern(art, check_only):
+    """티켓 단추와 확인창의 2배 픽셀 원본. 장수와 사용 효과는 화면에서 그린다."""
+    source = Path(art) / 'ui/ticket-lantern/assets'
+    sizes = {'time': (1328, 352), 'hp': (1328, 352), 'window': (1776, 1168),
+             'cancel': (524, 204), 'use': (856, 204), 'ticket': (176, 116),
+             'heart': (224, 224), 'hourglass': (224, 224)}
+    for name, size in sizes.items():
+        path = source / f'{name}.png'
+        with Image.open(path) as im:
+            if im.mode != 'RGBA' or im.size != size or not is_2x(im):
+                sys.exit(f'{path}은 {size} 크기의 투명 2배 픽셀 PNG여야 해요')
+            if not check_only:
+                save(half(im), Path('dev/img/ticket-lantern') / f'{name}.webp', exact=True)
+    print('여관 티켓 등불 간판과 확인창 그림 8종 확인')
+
+
 def prepare_away_log(art, check_only):
     """자리를 비운 동안 창. art/ui/away-log/assets/ (2배 픽셀) → dev/img/away/*.webp (절반).
     창·양피지·제목판·지붕·초승달·반짝임·통계판·보상판·보상 칸·소제목 태그·세로 구분선, 확인·닫기 버튼 4상태,
@@ -1609,6 +1626,9 @@ def main():
     if '--dev-adventure-ui' in sys.argv:
         prepare_adventure_ui(art, check_only)
         return
+    if '--dev-ticket-lantern' in sys.argv:
+        prepare_ticket_lantern(art, check_only)
+        return
     if '--dev-away-log' in sys.argv:
         prepare_away_log(art, check_only)
         return
@@ -1701,6 +1721,7 @@ def main():
     prepare_hot_spring(art, check_only)
     prepare_item_icons(art, check_only)
     prepare_currency_icons(art, check_only)
+    prepare_ticket_lantern(art, check_only)
     prepare_merchant_shop(art, check_only)
     for folder in TUTORIAL_PHOTOS:
         prepare_tutorial_photos(art, folder, check_only)
