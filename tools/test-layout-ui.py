@@ -1015,10 +1015,23 @@ def check_seed_tab_unlock(browser, url):
 
 
 def check_shop_grade_labels(browser, url):
-    ctx, page, _ = open_ticket_page(browser, url, inn=7, yardGuide="read", farmLevel=1, innTickets=5)
+    ctx, page, _ = open_ticket_page(browser, url, inn=7, yardGuide="read", farmLevel=1,
+                                    gold=150, innTickets=0, costume={"tickets": 1, "pieces": 8})
     page.locator('#tabs [data-tab="shop"]').tap()
+    # 같은 재화도 필요한 수량에 따라 금색과 회색을 구분한다.
+    def check_prices(can_afford):
+        buttons = page.locator('.shop2-buy, .shop2-pull')
+        expect(buttons).to_have_count(len(can_afford))
+        for i, enough in enumerate(can_afford):
+            button = buttons.nth(i)
+            expect(button).to_be_enabled(enabled=enough)
+            check_window_art(button, 'button-gold' if enough else 'button-disabled')
+
+    check_prices([True, False])
     for tab in ('ticket', 'cash', 'piece', 'seed'):
         page.locator(f'[data-act="shop-tab"][data-id="{tab}"]').tap()
+        check_prices({'ticket': [False]*5, 'cash': [False], 'piece': [False],
+                      'seed': [True, True, False, False]}[tab])
         assert page.locator('.shop2-tabs').evaluate("""menu => {
             const groups = Array.from(menu.children, g => g.getBoundingClientRect());
             return groups[0].top - menu.getBoundingClientRect().top <= 28 &&
