@@ -135,8 +135,26 @@ def save(im, path, lossless=True, *, exact=False):
     if lossless: im.save(path, lossless=True, method=6, exact=exact)
     else: im.save(path, quality=90, method=6)
 
+HD_GUESTS = {'hamtori', 'hamtori-2', 'hamtori-3'}
+HD_GRID = {
+    'front': (1, 1), 'portrait': (1, 1),
+    'blink': (6, 2), 'soakBlink': (6, 2),
+    'arrive': (6, 4), 'depart': (6, 4), 'turn': (6, 4),
+}
+
+
+def hd_motion(source, image, columns=12, rows=8):
+    """HD v3 uses 320px cells. Strip only exact 2x pixel repetition, keeping every frame."""
+    if image.mode != 'RGBA' or image.size != (320 * columns, 320 * rows):
+        sys.exit(f'{source}은 320px 투명 프레임 {columns}열 {rows}행이어야 해요')
+    native = half(image)
+    if native.resize(image.size, Image.NEAREST).tobytes() != image.tobytes():
+        sys.exit(f'{source}은 정확한 2배 픽셀 그림이어야 해요')
+    return native
+
+
 def load_dev_guests(art):
-    """Guest sheets keep their original 256px cells for the field guide and the scene."""
+    """Keep the sheet layout and the original animation cycle length separate."""
     layouts = (
         ('front', 1, 1, {'src': 'front'}),
         ('idle', 4, 12, {'src': 'idle'}),
@@ -172,15 +190,23 @@ def load_dev_guests(art):
                       if (four_way or folder.name.endswith(('-2', '-3'))) and
                       any((folder / (stem + '.png')).is_file() for stem in layout[3].values()))
         for motion, columns, frames, files in layouts + portrait + extra:
-            sheet = {'w': 256, 'h': 256, 'columns': columns, 'frames': frames}
-            size = (256 * columns, 256 * ((frames + columns - 1) // columns))
+            hd = folder.name in HD_GUESTS
+            cell = 160 if hd else 256
+            base_frames = frames
+            if hd:
+                columns, rows = HD_GRID.get(motion, (12, 8))
+                frames = columns * rows
+            sheet = {'w': cell, 'h': cell, 'columns': columns, 'frames': frames}
+            if base_frames != frames:
+                sheet['baseFrames'] = base_frames
+            size = (cell * columns, cell * ((frames + columns - 1) // columns))
             for direction, stem in files.items():
                 source = folder / (stem + '.png')
                 if not source.is_file():
                     err(f'{source} 이 없어요')
                     continue
                 with Image.open(source) as original:
-                    image = original.convert('RGBA')
+                    image = hd_motion(source, original, columns, rows) if hd else original.convert('RGBA')
                 if image.size != size or image.getchannel('A').getextrema() != (0, 255):
                     err(f'{source} 그림은 {size[0]}×{size[1]}px 투명 시트여야 해요')
                     continue
@@ -263,7 +289,21 @@ def prepare_inn_sheets(art, level, check_only):
 def dining_sheets(art, images, check_only):
     guests = {}
     for source in sorted((Path(art) / 'restaurant' / 'dining').glob('*.png')):
+        target = f'img/restaurant/dining/{source.stem}.webp'
         with Image.open(source) as sheet:
+            if source.stem in HD_GUESTS:
+                # HD cells already contain the seat offset, with the same (88, 123) origin.
+                native = hd_motion(source, sheet)
+                boxes = [native.crop((x, y, x + 160, y + 160)).getbbox()
+                         for y in range(0, native.height, 160) for x in range(0, native.width, 160)]
+                if not all(boxes):
+                    sys.exit(f'{source}에 빈 식사 장면이 있어요')
+                head = min(box[1] for box in boxes)
+                guests[source.stem] = {'src': target, 'columns': 12, 'frames': 96, 'baseFrames': 24,
+                                       'moodBottom': round(100 * (160 - head) / 160)}
+                if not check_only:
+                    images[target] = native
+                continue
             if sheet.mode != 'RGBA' or sheet.size != (1024, 1536) or not is_2x(sheet):
                 sys.exit(f'{source}에는 256×256px 투명 프레임 24장이 4열로 들어가야 해요')
             native = half(sheet)
@@ -280,7 +320,6 @@ def dining_sheets(art, images, check_only):
                 sys.exit(f'{source}의 {i + 1}번째 식사 장면이 비었어요')
             head = min(head, offset[1] + box[1])
             strip.paste(cell, (offset[0], i * 160 + offset[1]))
-        target = f'img/restaurant/dining/{source.stem}.webp'
         guests[source.stem] = {'src': target, 'columns': 1, 'frames': 24, 'moodBottom': round(100 * (160 - head) / 160)}
         if not check_only:
             images[target] = strip
@@ -1294,12 +1333,19 @@ def prepare_hot_spring(art, check_only):
                 images[target] = image.copy()
     for source in [pool, *sheets]:
         with Image.open(source) as image:
+            key = source.stem.removeprefix('soak-')
+            target = 'img/hot-spring/' + source.stem + '.webp'
+            if key in HD_GUESTS:
+                native = hd_motion(source, image)
+                guests[key] = {'src': target, 'columns': 12, 'frames': 96, 'baseFrames': 12}
+                if not check_only:
+                    images[target] = native
+                continue
             size = (384, 256) if source == pool else (1024, 768)
             if image.mode != 'RGBA' or image.size != size or image.getchannel('A').getextrema() != (0, 255):
                 sys.exit(f'{source}은 {size[0]}×{size[1]}px 투명 그림이어야 해요')
-            target = 'img/hot-spring/' + source.stem + '.webp'
             if source != pool:
-                guests[source.stem.removeprefix('soak-')] = {'src': target, 'columns': 4, 'frames': 12}
+                guests[key] = {'src': target, 'columns': 4, 'frames': 12}
             if not check_only:
                 images[target] = image.copy()
     if not check_only:
