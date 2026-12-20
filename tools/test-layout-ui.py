@@ -896,6 +896,13 @@ def check_shop_and_battle_tickets(browser, url):
         page.locator('.battle-access button').filter(has_text=label).first.evaluate("el => el.click()", timeout=30000)
 
     page.locator('#tabs [data-tab="shop"]').tap()
+    # 나무 단추의 양쪽 장식을 피해 아이콘과 글자를 놓는다.
+    assert page.locator('.shop2-tabs button').evaluate_all("""buttons => buttons.length>0 && buttons.every(b => {
+        const box=b.getBoundingClientRect(), icon=getComputedStyle(b,'::before'), label=new Range();
+        label.selectNodeContents(b.firstChild);
+        return parseFloat(getComputedStyle(b).paddingLeft)>=14 && parseFloat(icon.height)<=box.height-16
+            && label.getBoundingClientRect().right<=box.right-10;
+    })""")
     page.locator('[data-act="shop-tab"][data-id="cash"]').tap()
     page.locator('[data-act="costume-exchange"]').tap()
     expect(dialog).to_have_accessible_name('코스튬 뽑기권 교환')
@@ -952,6 +959,7 @@ def check_restaurant_hearth(browser, url):
             examGiftClaimed:true,examGiftMaterialsClaimed:true,welcomeLevels:[2,3,5],battleGuideDone:true,
             heroes:{},parties:[],guests:[],openingCue:'',dodoringLetter:'read',nextGuest:1e12,lastSeen:Date.now(),
             cookingRecipe:'slime-pudding',cookingEnd:4000,discovered:ids,
+            preparedDishes:{'bone-soup':4,'tomato-mushroom-stew':7},
             guestWorld:{introduced:ids,bagUnlocked:true,guestbookGuide:'read',merchantGuide:'read',
               itemGuide:'read',preferenceGuide:'read',recipes:['slime-pudding','braised-radish'],
               items:{twig:2,'crop:무':1}}
@@ -964,23 +972,69 @@ def check_restaurant_hearth(browser, url):
     expect(badge).to_have_text("테스트 · Codex")
     expect(badge).to_have_css("background-color", "rgb(140, 41, 35)")
     expect(page.locator("#loading")).to_be_hidden(timeout=30000)
-    labels = ["이용 중", "기본 식사 시간", "조리대", "보유 요리 접시"]
+    labels = ["이용 중", "기본 식사 시간", "조리대", "진열대"]
     expect(page.locator('#world [data-act="facility-info"]')).to_have_count(0)
     page.locator(".restaurant").tap()
     expect(page.locator("#restaurant-title")).to_have_text("화덕 주방")
     check_window_art(page.locator(".mk.rh .shell"), "frame-lantern")
     check_facility_info(page, "식당", 2, labels)
     expect(page.locator(".rh-station")).to_have_count(2)
-    expect(page.locator(".rh-plate-slot")).to_have_count(2)
+    shelf = page.locator(".rh-plate-slot")
+    expect(shelf).to_have_count(2)
+    expect(shelf.locator(".rh-plate-label")).to_have_text(["뼈다귀 스프", "토마토 버섯 스튜"])
+    # The opaque bottom of each dish rests inside the plate, clear of the front rim.
+    assert shelf.evaluate_all("""async slots => {
+        for (const slot of slots) {
+            const dish=slot.querySelector('.dish'), plate=slot.querySelector('.plate');
+            await Promise.all([dish.decode(),plate.decode()]);
+            const canvas=document.createElement('canvas');
+            const w=canvas.width=dish.naturalWidth, h=canvas.height=dish.naturalHeight;
+            const ctx=canvas.getContext('2d');
+            ctx.drawImage(dish,0,0);
+            const data=ctx.getImageData(0,0,w,h).data;
+            let i=data.length-1;
+            while (i>=0 && data[i]<=64) i-=4;
+            const box=dish.getBoundingClientRect(), base=plate.getBoundingClientRect();
+            const bottom=box.top + box.height*(1+Math.floor(i/(w*4)))/h;
+            if (!(bottom > base.top+.42*base.height && bottom < base.top+.56*base.height)) return false;
+        }
+        return true;
+    }""")
+    expect(page.locator(".rh-stock-summary h2")).to_have_text("진열대")
+    expect(page.locator(".rh-station header")).to_have_text(["조리대 1", "조리대 2"])
+    expect(page.locator(".rh-work-heading,.rh-idle-info,.work .rh-manage,.rh-select img")).to_have_count(0)
+    expect(page.locator(".rh-select")).to_have_text("요리 선택")
+    side = page.locator(".mk .side")
+    expect(side.locator(".rh-facility .rh-stat b")).to_have_text(["2명", "2레벨"])
+    expect(side.locator(".rh-upgrade")).to_be_disabled()
+    expect(side.locator(".rh-upgrade small")).to_have_text("잠김")
+    expect(side.locator(".rh-employee")).to_be_disabled()
+    manage = side.get_by_role("button", name="요리 관리", exact=True)
+    expect(manage.locator("img,svg")).to_have_count(0)
+    expect(side.locator(".rh-facility + .rh-upgrade + .rh-manage + .rh-employee + .rh-sales:last-child")).to_be_visible()
+    # The building and the sales summary have a natural height, even on a tall screen.
+    page.set_viewport_size({"width": 1600, "height": 1100})
+    assert side.evaluate("""el => {
+        const sales=el.querySelector('.rh-sales'), portrait=el.querySelector('.rh-portrait');
+        return sales.offsetHeight < 145 && portrait.offsetHeight < 200 &&
+            Array.from(el.querySelectorAll('button')).every(b => b.getBoundingClientRect().height >= 44);
+    }""")
+    page.set_viewport_size(size)
+    expect(page.locator('inn-hearth[data-level="2"][data-state="busy"] canvas')).to_have_count(2)
+    expect(page.locator('inn-hearth[data-level="2"][data-state="idle"] canvas')).to_have_count(1)
+    page.wait_for_function("""() => Array.from(document.querySelectorAll('inn-hearth canvas:first-child'))
+        .every(c => c.getContext('2d').getImageData(c.width / 2, c.height / 2, 1, 1).data[3] > 0)""")
     page.locator('[data-kitchen="recipes"][data-id="1"]').tap()
     dialog = page.locator(".mk .veil")
     check_window_art(dialog.locator(".rh-dialog"), "frame-lantern")
     expect(dialog.locator('[data-kitchen="cook"]')).to_be_disabled()
     dialog.locator('[data-kitchen="filter"][data-id="채소류"]').tap()
     page.clock.set_fixed_time(start + timedelta(seconds=6))
-    expect(page.locator(".rh-station .ready")).to_have_count(1)
+    expect(page.locator(".rh-station.ready")).to_have_count(1)
+    expect(page.locator('inn-hearth[data-state="ready"] + .rh-ready-dish')).to_have_count(1)
     expect(dialog.locator("#kitchen-dialog-title")).to_contain_text("조리대 2")
     dialog.locator('[data-kitchen="cook"][data-id="braised-radish"]').tap()
+    expect(page.locator('inn-hearth[data-recipe="braised-radish"][data-state="busy"] canvas')).to_have_count(2)
     page.locator('.time-use[data-job="cooking2"]').tap()
     expect(page.locator('#time-title')).to_have_text('조리대 2 즉시 완료')
     expect(page.locator('#lf-after')).to_have_text('조리 완료')
@@ -989,13 +1043,51 @@ def check_restaurant_hearth(browser, url):
     expect(dialog.locator(".rh-result-body h3")).to_have_text("무 조림")
     expect(dialog.locator('[data-kitchen="enhance"]')).to_contain_text("200 G")
     expect(dialog.locator(".rh-result-paper")).to_contain_text("50%")
+    # A full display still allows the second station to cook and store another dish.
+    expect(dialog.locator('[data-kitchen="collect"]')).to_have_text("보관하기")
     dialog.locator('[data-kitchen="collect"]').tap()
-    expect(dialog.locator(".amount")).to_have_text("×1")
+    expect(dialog).to_be_hidden()
+    # Management includes the newly stored dish and returns from details without editing the display.
+    manage.tap()
+    check_window_art(dialog.locator(".rh-manage-modal"), "frame-lantern")
+    expect(dialog.locator(".rh-food-grid .dish")).to_have_count(3)
+    expect(dialog.locator(".rh-on-shelf")).to_have_count(2)
+    stored = dialog.locator('[data-kitchen="detail"][data-id="braised-radish"]')
+    expect(stored.locator(".rh-food-count")).to_have_text("×1")
+    stored.tap()
+    expect(dialog.locator("#kitchen-dialog-title")).to_have_text("무 조림")
     dialog.locator('[data-kitchen="back"]').tap()
+    expect(dialog.locator("#kitchen-dialog-title")).to_have_text("요리 관리")
+    dialog.locator('[data-kitchen="back"]').tap()
+    expect(shelf.locator(".rh-plate-label")).to_have_text(["뼈다귀 스프", "토마토 버섯 스튜"])
+    shelf.first.tap()
+    check_window_art(dialog.locator(".rh-display-modal"), "frame-lantern")
+    expect(dialog.locator(".rh-offer strong")).to_have_text("뼈다귀 스프")
+    expect(dialog.locator(".rh-food-grid .dish")).to_have_count(3)
+    expect(dialog.locator(".rh-food-grid")).not_to_contain_text("무 조림")
+    radish = dialog.locator('[data-kitchen="choose"][data-id="braised-radish"]')
+    radish.tap()
+    expect(dialog.locator(".rh-offer strong")).to_have_text(["뼈다귀 스프", "무 조림"])
+    expect(dialog.locator(".rh-display-facts dt")).to_have_text(["판매가", "남은 수량", "등급", "분류"])
+    expect(dialog.locator(".rh-display-facts .rh-arrow")).to_have_count(4)
+    expect(dialog.locator(".rh-display-facts")).to_contain_text("4개→1개")
+    dialog.locator('[data-kitchen="choose"][data-id=""]').tap()
+    expect(dialog.locator(".rh-offer strong")).to_have_text("뼈다귀 스프")
+    radish.tap()
+    dialog.get_by_role("button", name="교체하기").tap()
+    expect(shelf.locator(".rh-plate-label")).to_have_text(["무 조림", "토마토 버섯 스튜"])
+    shelf.last.tap()
+    dialog.get_by_role("button", name="진열 해제").tap()
+    expect(shelf.last).to_have_accessible_name("진열대 2 · 빈 접시")
+    shelf.last.tap()
+    dialog.locator('[data-kitchen="choose"][data-id="bone-soup"]').tap()
+    dialog.get_by_role("button", name="진열하기").tap()
+    expect(shelf.locator(".rh-plate-label")).to_have_text(["무 조림", "뼈다귀 스프"])
     page.locator('[data-kitchen="result"][data-id="0"]').tap()
     expect(dialog.locator(".rh-result-body h3")).to_have_text("슬라임 푸딩")
     save = page.evaluate("JSON.parse(localStorage.getItem('test:codex:dev:moonlight-inn-v1'))")
-    assert save["preparedDishes"] == {"braised-radish": 1}
+    assert save["preparedDishes"] == {"bone-soup": 4, "tomato-mushroom-stew": 7, "braised-radish": 1}
+    assert save["dishDisplay"] == ["braised-radish", "bone-soup"]
     assert (save["gold"], save["innTickets"], save["cookingRecipe"]) == (4400, 2, "slime-pudding")
     ctx.close()
 
@@ -1028,7 +1120,19 @@ def check_item_backgrounds(browser, url):
     expect(badge).to_have_css("background-color", "rgb(140, 41, 35)")
     expect(page.locator("#loading")).to_be_hidden(timeout=30000)
     expect(page.locator("[data-tab=bag]")).to_be_enabled()
+    assert page.locator('#event-dock .dock-button').evaluate_all("""buttons => buttons.length===2 && buttons.every(b => {
+        const css=getComputedStyle(b);
+        return css.backgroundImage==='none' && css.backgroundColor==='rgba(0, 0, 0, 0)' && css.boxShadow==='none';
+    })""")
+    assert page.locator('#tabs button:enabled').evaluate_all("""buttons => buttons.every(b => {
+        const box=b.getBoundingClientRect(), icon=b.querySelector('i').getBoundingClientRect();
+        return icon.top>=box.top+7 && icon.bottom<=box.bottom-7;
+    })""")
     page.locator("[data-tab=bag]").tap()
+    assert page.locator('.bag-board .book-cover').evaluate("""el => {
+        const frame=el.getBoundingClientRect(), album=el.querySelector('.catalog-album').getBoundingClientRect();
+        return album.left>=frame.left+8 && album.right<=frame.right-8 && album.bottom<=frame.bottom-8;
+    }""")
     check_board(page, len(grades))
     page.set_viewport_size(size)
     expect(page.locator(".bag-board .catalog-slot:visible")).to_have_count(60)
