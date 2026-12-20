@@ -982,6 +982,24 @@ def check_restaurant_hearth(browser, url):
     shelf = page.locator(".rh-plate-slot")
     expect(shelf).to_have_count(2)
     expect(shelf.locator(".rh-plate-label")).to_have_text(["뼈다귀 스프", "토마토 버섯 스튜"])
+    # The opaque bottom of each dish rests inside the plate, clear of the front rim.
+    assert shelf.evaluate_all("""async slots => {
+        for (const slot of slots) {
+            const dish=slot.querySelector('.dish'), plate=slot.querySelector('.plate');
+            await Promise.all([dish.decode(),plate.decode()]);
+            const canvas=document.createElement('canvas');
+            const w=canvas.width=dish.naturalWidth, h=canvas.height=dish.naturalHeight;
+            const ctx=canvas.getContext('2d');
+            ctx.drawImage(dish,0,0);
+            const data=ctx.getImageData(0,0,w,h).data;
+            let i=data.length-1;
+            while (i>=0 && data[i]<=64) i-=4;
+            const box=dish.getBoundingClientRect(), base=plate.getBoundingClientRect();
+            const bottom=box.top + box.height*(1+Math.floor(i/(w*4)))/h;
+            if (!(bottom > base.top+.42*base.height && bottom < base.top+.56*base.height)) return false;
+        }
+        return true;
+    }""")
     expect(page.locator(".rh-stock-summary h2")).to_have_text("진열대")
     expect(page.locator(".rh-station header")).to_have_text(["조리대 1", "조리대 2"])
     expect(page.locator(".rh-work-heading,.rh-idle-info,.work .rh-manage,.rh-select img")).to_have_count(0)
