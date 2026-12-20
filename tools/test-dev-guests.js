@@ -1893,7 +1893,8 @@ for(const file of fs.readdirSync(characterDocs)){
   assert.equal(hamtori.guide.unlock,'여관 7레벨부터 찾아오는 햄토리를 만난다.');
   assert.deepEqual(hamtori.stayActivities.slice(-3),['볼 주머니 정리하는 중','방 안을 쳇바퀴처럼 도는 중','레이피어 끝을 닦는 중']);
   assert.equal(hamtori.giftLine,'빨리 주고 빨리 갈게요! …아, 이거 선물이에요!');
-  assert.deepEqual([game.guestSkillGrade(hamtori),hamtori.skill.name,hamtori.skill.hits,hamtori.skill.damage],['일반','질풍 찌르기',4,12]);
+  assert.deepEqual([game.guestSkillGrade(hamtori),hamtori.skill.name,hamtori.skill.icon],['일반','질풍 찌르기','gale-thrust']);
+  assert.deepEqual([hamtori.skill.hits,hamtori.skill.damage,hamtori.skill.intervalTurns],[4,12,3]);
   assert.ok(html.includes('<symbol id="book-icon-'+hamtori.skill.icon+'"'));
   assert.equal(hamtori.skill.description().join(''),'눈에 안 보이게 4번 찌른다. 한 번에 12의 피해.');
   assert.deepEqual(['hamtori','hamtori-2','hamtori-3'].map(key=>worldArt.guests[key].doze.frames),[32,48,64]);
@@ -2073,27 +2074,28 @@ for(const file of fs.readdirSync(characterDocs)){
   game.advance(inn.guests[0].left,true);
   assert.equal(inn.guestJournals.eunaeng.trip.pendingLoot.rank,'F');
 }
-// 으냉의 취향은 해당 동료나 시설을 직접 접한 뒤에만 기록한다.
-{
-  for(const other of [solpangu,yeoul,dor,dodoring]){
-    const s=finishedOpening(5);
+// 으냉과 햄토리의 취향은 해당 동료나 시설을 직접 접한 뒤에만 기록한다.
+for(const [guest,liked,disliked] of [[eunaeng,[solpangu,yeoul],[dor,dodoring]],[hamtori,[haeba,bosong],[yeoul]]]){
+  const initial=guest===hamtori?['skill']:[];
+  for(const other of [...liked,...disliked]){
+    const s=finishedOpening(guest.lodging.level);
     s.dodoringLetter='read';
     if(other!==dodoring)prepareReturn(s,dodoring,8*hour);
-    prepareReturn(s,eunaeng);
+    prepareReturn(s,guest);
     prepareReturn(s,other);
-    assert.ok(game.checkIn(eunaeng));
-    assert.deepEqual(s.guestJournals.eunaeng.known,[]);
+    assert.ok(game.checkIn(guest));
+    assert.deepEqual(s.guestJournals[guest.id].known,initial);
     assert.ok(game.checkIn(other));
     const restored=game.load(JSON.stringify(s));
-    assert.deepEqual(restored.guestJournals.eunaeng.known,['guest:'+other.id]);
-    assert.equal(restored.guests[0].company,[dor,dodoring].includes(other)?'roomOnly':'like');
+    assert.deepEqual(restored.guestJournals[guest.id].known,[...initial,'guest:'+other.id]);
+    assert.equal(restored.guests[0].company,disliked.includes(other)?'roomOnly':'like');
   }
   for(const [id,mood] of [['restaurant','기쁨'],['hot-spring','불만']]){
-    const s=finishedOpening(5);
+    const s=finishedOpening(guest.lodging.level);
     s.hotSpringLevel=2;s.restaurantBuilt=true;s.restaurantLevel=1;s.preparedDishes={'slime-pudding':1};
-    prepareReturn(s,eunaeng);
-    assert.ok(game.checkIn(eunaeng,game.INN_SERVICES.find(service=>service.id===id)));
-    assert.deepEqual(s.guestJournals.eunaeng.known,['service:'+id]);
+    prepareReturn(s,guest);
+    assert.ok(game.checkIn(guest,game.INN_SERVICES.find(service=>service.id===id)));
+    assert.deepEqual(s.guestJournals[guest.id].known,[...initial,'service:'+id]);
     assert.equal(game.serviceMood(s.guests[0]),mood);
   }
 }
@@ -2298,6 +2300,7 @@ for(const alreadyVisited of [false,true]){
   for(const guest of [deokcheol,dulian,hamtori]){
     const inn=finishedOpening(7);
     prepareReturn(inn,solpangu);
+    assert.ok(!game.visibleAtlasPlaces(inn).some(p=>p.id==='animoeul'));
     assert.equal(game.adventureRankOpen(inn,'D'),false);
     assert.ok(locked.every(m=>!game.rewardUnlocked(inn,m.id)));
     assert.ok(game.checkIn(guest,game.LODGING_SERVICE,true));
@@ -2306,6 +2309,7 @@ for(const alreadyVisited of [false,true]){
     assert.ok(locked.every(m=>game.rewardUnlocked(inn,m.id)));
     const restored=game.load(JSON.stringify(inn));
     assert.equal(game.adventureRankOpen(restored,'D'),true);
+    assert.equal(game.visibleAtlasPlaces(restored).some(p=>p.id==='animoeul'),guest.village==='애니모을');
     assert.ok(locked.every(m=>game.rewardUnlocked(restored,m.id)));
   }
   const s=finishedOpening(7),id=deokcheol.id;
@@ -6381,13 +6385,26 @@ console.log('여관 주인 체력 회복·오프라인 한도, 플레이어 모�
     const counts=dRank.includes(c.guestId)?{일반:[3,4],희귀:[4,5],레어:[6],고급:[7,8]}:{일반:[3,4],희귀:[5,6],레어:[7]};
     assert.ok(counts[c.grade].includes(total),c.id);
     const s=fixture([c.guestId]),day=game.kstDay(midnight);
-    s.requests={day,cards:[{id:c.id,solved:false}]};
+    // 등급과 같은 등급 내 순번의 중간값으로 원본 한 장씩 실제 추첨한다.
+    const pool=catalog.filter(card=>card.guestId===c.guestId);
+    const grades=game.REQUEST_GRADES.filter(g=>pool.some(card=>card.grade===g));
+    const weight=gs=>gs.reduce((sum,g)=>sum+game.REQUEST_WEIGHTS[g],0);
+    const offset=weight(grades.slice(0,grades.indexOf(c.grade)));
+    const sameGrade=pool.filter(card=>card.grade===c.grade);
+    queuedRolls.push((offset+game.REQUEST_WEIGHTS[c.grade]/2)/weight(grades),(sameGrade.indexOf(c)+.5)/sameGrade.length);
+    assert.ok(game.prepareRequests(s,midnight),c.id);
+    assert.deepEqual(s.requests,{day,cards:[{id:c.id,solved:false}]});
     s.guestWorld.items=Object.fromEntries(c.materials.map(m=>[m.id,m.amount]));
     const gold=s.gold;
     assert.ok(game.deliverRequest(s,day,0,midnight));
     assert.equal(s.gold,gold+c.gold);
     assert.deepEqual(s.guestWorld.items,{});
     assert.ok(!game.deliverRequest(s,day,0,midnight));
+    const restored=game.load(JSON.stringify(s));
+    assert.deepEqual(restored.requests,{day,cards:[{id:c.id,solved:true}]});
+    restored.guestWorld.items=Object.fromEntries(c.materials.map(m=>[m.id,m.amount]));
+    assert.ok(!game.deliverRequest(restored,day,0,midnight));
+    assert.equal(restored.gold,gold+c.gold);
   }
   assert.equal(game.prepareRequests(fixture([]),midnight),false);
   // 두더진·굴이·미연·덕철이·햄토리를 처음 만나도 이미 뽑힌 의뢰판은 유지하고 다음 날부터 후보에 넣는다.

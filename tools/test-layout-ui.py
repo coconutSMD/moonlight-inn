@@ -1797,6 +1797,8 @@ def check_level7_visit(browser, url, guest_id, captures=None):
     if guest_id == "sleepy-duck":
         expect(skill.locator("use")).to_have_attribute("href", "#book-icon-lightning-spear")
         expect(skill.locator(".book-skill-value")).to_have_text("(50)")
+    elif guest_id == "hamtori":
+        expect(skill.locator("use")).to_have_attribute("href", "#book-icon-gale-thrust")
     for w, h in [(1000,750),(1280,800),(960,600),(844,390)]:
         page.set_viewport_size({"width":w,"height":h})
         expect(skill).to_be_in_viewport(ratio=1)
