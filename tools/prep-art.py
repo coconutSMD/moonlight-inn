@@ -20,11 +20,15 @@
 #        python -I tools/prep-art.py --dev-currency art  (금화·캐시 티켓 아이콘 갱신)
 #        python -I tools/prep-art.py --dev-loading art  (로딩 화면 일러스트 갱신)
 #        python -I tools/prep-art.py --dev-attendance art  (출석 아이콘·도장 갱신)
+#        python -I tools/prep-art.py --dev-farm art  (농장·빈 밭 심기 버튼·작물 갱신)
 #        python -I tools/prep-art.py --dev-keeper-hud art  (여관 주인 정보 패널·플레이어 서 있는 그림 갱신)
 #        python -I tools/prep-art.py --dev-costumes art  (코스튬 착용 레이어·아이콘과 내 정보의 옷장 버튼 갱신)
 #        python -I tools/prep-art.py --dev-minigames art  (플레이어 모험 미니게임 그림 갱신)
 #        python -I tools/prep-art.py --dev-adventure-ui art  (모험 창 액자·양피지·체력·등급·시작 버튼 갱신)
 #        python -I tools/prep-art.py --dev-minigame-ui art  (미니게임 진행 화면과 공통 도움말 버튼 그림 갱신)
+#        python -I tools/prep-art.py --dev-windows-f art  (공통 창·메뉴·단추·전투 프레임 갱신)
+#        python -I tools/prep-art.py --dev-lantern-nav art  (여관·관리 마당 이동 버튼 갱신)
+#        python -I tools/prep-art.py --dev-ticket-lantern art  (여관 티켓 등불 간판과 확인창 갱신)
 #        python -I tools/prep-art.py --dev-away-log art  (자리를 비운 동안 창 액자·양피지·판·버튼·아이콘 갱신)
 #        python -I tools/prep-art.py --dev-minigame-guide art  (미니게임 첫 플레이 설명서 사진 갱신: 숲길 청소·카드 짝 맞추기·댄스 연습·사천성)
 #        python -I tools/prep-art.py --dev-adventure-popup art  (모험 작은 창 액자·버튼·보상 줄·구분선·아이콘 갱신)
@@ -571,8 +575,24 @@ def prepare_attendance_art(art, check_only):
             image = image.resize((size[0] // 2, size[1] // 2), method)
         save(image, Path('dev/img/attendance') / f'{name}.webp', exact=True)
 
+def prepare_plot_lantern(art, check_only):
+    """빈 밭의 등불은 원본과 함께 제공된 무손실 게임용 그림을 그대로 쓴다."""
+    source = Path(art) / 'plot-lantern'
+    dest = Path('dev/img/plot-lantern')
+    for name in ('normal', 'hover', 'pressed', 'disabled'):
+        for ext, size in (('png', 1024), ('webp', 256)):
+            path = source / f'{name}.{ext}'
+            with Image.open(path) as image:
+                if image.size != (size, size) or image.convert('RGBA').getchannel('A').getextrema() != (0, 255):
+                    sys.exit(f'{path}: {size}×{size} 투명 그림 필요')
+        if not check_only:
+            dest.mkdir(parents=True, exist_ok=True)
+            (dest / f'{name}.webp').write_bytes((source / f'{name}.webp').read_bytes())
+
+
 def prepare_farm(art, check_only):
     """Keep the supplied neutral artwork. The world applies its own time-of-day tint."""
+    prepare_plot_lantern(art, check_only)
     source = Path(art) / 'farm/lv1'
     dest = Path('dev/img/farm')
     for name, size in (('decor', (1024, 340)), ('wood', (384, 216)), ('basket', (96, 96)),
@@ -900,6 +920,43 @@ def prepare_adventure_ui(art, check_only):
     for name, im in parts.items():
         save(half(im), out / f'{name}.webp', exact=True)
 
+def prepare_lantern_images(source, out, sizes, check_only):
+    for name, size in sizes.items():
+        path = source / f'{name}.png'
+        with Image.open(path) as im:
+            if im.mode != 'RGBA' or im.size != size or not is_2x(im):
+                sys.exit(f'{path}은 {size} 크기의 투명 2배 픽셀 PNG여야 해요')
+            if not check_only:
+                save(half(im), out / f'{name}.webp', exact=True)
+
+
+def prepare_windows_f(art, check_only):
+    """등불 창의 모서리는 고정하고 테두리와 목재 무늬는 화면에서 반복한다."""
+    sizes = {name: (384, 384) for name in ('back', 'close', 'info', 'plus', 'minus')}
+    sizes.update({'button-' + tone: (2368, 448) for tone in ('gold', 'wood', 'red', 'moss', 'disabled')})
+    sizes.update({'frame-lantern': (3040, 2000), 'frame-plain': (3040, 2000),
+                  'oak': (2048, 432), 'walnut': (2048, 384), 'lamp': (336, 416)})
+    prepare_lantern_images(Path(art) / 'windows-f', Path('dev/img/windows-f'), sizes, check_only)
+    print('공통 창 F 그림 15종 확인')
+
+
+def prepare_lantern_nav(art, check_only):
+    sizes = {f'{side}-{state}': (192, 216) for side in ('left', 'right')
+             for state in ('normal', 'hover', 'pressed', 'disabled')}
+    prepare_lantern_images(Path(art) / 'ui/lantern-nav', Path('dev/img/lantern-nav'), sizes, check_only)
+    print('여관·관리 마당 이동 버튼 8종 확인')
+
+
+def prepare_ticket_lantern(art, check_only):
+    """티켓 단추와 확인창의 2배 픽셀 원본. 장수와 사용 효과는 화면에서 그린다."""
+    source = Path(art) / 'ui/ticket-lantern/assets'
+    sizes = {'time': (1328, 352), 'hp': (1328, 352), 'window': (1776, 1168),
+             'cancel': (524, 204), 'use': (856, 204), 'ticket': (176, 116),
+             'heart': (224, 224), 'hourglass': (224, 224)}
+    prepare_lantern_images(source, Path('dev/img/ticket-lantern'), sizes, check_only)
+    print('여관 티켓 등불 간판과 확인창 그림 8종 확인')
+
+
 def prepare_away_log(art, check_only):
     """자리를 비운 동안 창. art/ui/away-log/assets/ (2배 픽셀) → dev/img/away/*.webp (절반).
     창·양피지·제목판·지붕·초승달·반짝임·통계판·보상판·보상 칸·소제목 태그·세로 구분선, 확인·닫기 버튼 4상태,
@@ -923,25 +980,8 @@ def prepare_away_log(art, check_only):
         parts[name] = im
     if check_only:
         return
-    # 공통 보조 버튼(2026-12-20): 금테 확인 버튼과 같은 틀을 갈색으로 칠한다. 윤곽선(어두운 색)은 그대로 둔다.
-    for state, (value, sat) in {'normal': (.55, .8), 'hover': (.65, .8), 'pressed': (.47, .8), 'disabled': (.55, .3)}.items():
-        parts[f'confirm-brown-{state}'] = brown_button(parts[f'confirm-{state}'], value, sat)
     for name, im in parts.items():
         save(half(im), Path('dev/img/away') / f'{name}.webp', exact=True)
-
-def brown_button(im, value, sat):
-    """금색 버튼 그림을 같은 명암 순서의 갈색으로 바꾼다(색상 27°, 채도·밝기 축소)."""
-    import colorsys
-    out = im.copy(); px = out.load(); cache = {}
-    for y in range(out.height):
-        for x in range(out.width):
-            p = px[x, y]
-            if not p[3]: continue
-            if p[:3] not in cache:
-                h, s, v = colorsys.rgb_to_hsv(*(c / 255 for c in p[:3]))
-                cache[p[:3]] = p[:3] if v < .25 else tuple(round(c * 255) for c in colorsys.hsv_to_rgb(.075, min(1, s * sat + .1), .18 + (v - .25) * value))
-            px[x, y] = cache[p[:3]] + (p[3],)
-    return out
 
 def prepare_minigame_guide(art, check_only):
     """미니게임 첫 플레이 설명서 사진. art/minigames/<게임>/guide/ 의 실제 플레이 캡처(2배 화면, 3:2 근처)를
@@ -1683,6 +1723,15 @@ def main():
     if '--dev-adventure-ui' in sys.argv:
         prepare_adventure_ui(art, check_only)
         return
+    if '--dev-windows-f' in sys.argv:
+        prepare_windows_f(art, check_only)
+        return
+    if '--dev-lantern-nav' in sys.argv:
+        prepare_lantern_nav(art, check_only)
+        return
+    if '--dev-ticket-lantern' in sys.argv:
+        prepare_ticket_lantern(art, check_only)
+        return
     if '--dev-away-log' in sys.argv:
         prepare_away_log(art, check_only)
         return
@@ -1775,6 +1824,10 @@ def main():
     prepare_hot_spring(art, check_only)
     prepare_item_icons(art, check_only)
     prepare_currency_icons(art, check_only)
+    prepare_windows_f(art, check_only)
+    prepare_plot_lantern(art, check_only)
+    prepare_lantern_nav(art, check_only)
+    prepare_ticket_lantern(art, check_only)
     prepare_merchant_shop(art, check_only)
     for folder in TUTORIAL_PHOTOS:
         prepare_tutorial_photos(art, folder, check_only)
