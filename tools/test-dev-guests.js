@@ -425,9 +425,40 @@ const deokcheol = game.GUESTS.find(g => g.id === 'sleepy-duck');
 const dulian = game.GUESTS.find(g => g.id === 'dulian');
 for(const guest of game.GUESTS)assert.ok(guest.giftLine?.trim(),guest.name+' 선물 대사 누락');
 assert.equal(new Set(game.GUESTS.map(g=>g.giftLine)).size,game.GUESTS.length,'손님별 선물 대사 중복');
-// 동료·시설·요리를 모두 합쳐 각 줄은 세 칸까지만 쓴다.
+// 노션 ‘손님 취향’의 순서대로 도감 두 줄을 확인한다. 비워 둔 칸은 채우지 않는다.
+const tasteRows = {
+  도도링:['버서, 굴이, 식당','솔팡우, 으냉, 온천'],
+  바미:['도르, 단홍, 온천','차무새, 미연, 식당'],
+  푸루:['해바, 나무나, 온천','차무새, 숭이, 식당'],
+  해바:['푸루, 으냉','온천, 두더진'],
+  도르:['바미, 온천, 지눅','여울'],
+  여울:['보송, 박쥐 날개 튀김','지눅, 온천, 도르'],
+  버서:['도도링, 여울, 온천','도르, 해바'],
+  나무나:['버서, 해바, 식당',''],
+  지눅:['온천, 도르, 버서','해바, 여울'],
+  보송:['뼈다귀 스프, 해바','도르, 온천, 지눅'],
+  단홍:['도르, 바미, 온천','해바'],
+  차무새:['나무나, 해바','온천, 박쥐 날개 튀김, 뼈다귀 스프'],
+  숭이:['보송, 온천, 박쥐 날개 튀김','차무새, 뼈다귀 스프'],
+  솔팡우:['차무새, 식당, 나무나','도도링, 온천'],
+  으냉:['솔팡우, 여울, 식당','도르, 도도링, 온천'],
+  굴이:['여울, 지눅, 차무새','해바'],
+  두더진:['지눅, 숭이, 식당','해바, 도르'],
+  미연:['여울, 보송','온천, 식당, 해바'],
+  덕철이:['온천, 보송, 여울','해바, 차무새'],
+  둘이안:['도르, 온천','보송, 바미'],
+};
+const tasteNames = new Map([
+  ...game.GUESTS.map(g=>['guest:'+g.id,g.name]),
+  ...game.RECIPE_CATALOG.map(d=>['dish:'+d.id,d.name]),
+  ...game.INN_SERVICES.map(s=>['service:'+s.id,s.name])
+]);
+assert.equal(Object.keys(tasteRows).length,game.GUESTS.length);
+
 assert.equal(game.TASTE_SLOTS,3);
 for(const guest of game.GUESTS){
+  const rows=[guest.likes,guest.dislikes].map(keys=>keys.map(key=>tasteNames.get(key)).join(', '));
+  assert.deepEqual(rows,tasteRows[guest.name],guest.name+' 취향');
   for(const [field,label] of [['likes','좋아하는 것'],['dislikes','싫어하는 것']]){
     const tastes=guest[field]||[];
     assert.ok(tastes.length<=game.TASTE_SLOTS,guest.name+' '+label+' 한도 초과 '+tastes.join(', '));
@@ -436,7 +467,6 @@ for(const guest of game.GUESTS){
 const initialGuestStats = { dodoring: 1, bami: 1, haeba: 1, puru: 1, dor: 1, namuna: 1, jinuk: 1, bosong: 1, yeoul: 1, beoseo: 1, chamusae: 1, danhong: 1, soongi: 1, solpangu: 1, eunaeng: 1, mogu: 1, todok: 1, miyo: 1, 'sleepy-duck': 1, dulian: 1 };
 assert.deepEqual([jinuk.number, jinuk.name, jinuk.village], [7, '지눅', '네이처 마을']);
 assert.equal(jinuk.adventureRank, 'F');
-assert.deepEqual(jinuk.likes, ['service:hot-spring']);
 assert.equal(jinuk.firstVisitWhen({ hotSpringLevel: 0, hotSpringBuildEnd: 1 }), false);
 assert.equal(jinuk.firstVisitWhen({ hotSpringLevel: 1 }), true);
 const worldArt = JSON.parse(html.match(/const WORLD=(.*);\n\/\/ ===== WORLD DATA END/)[1]);
@@ -490,7 +520,6 @@ assert.equal(haeba.name, '해바');
 assert.equal(haeba.village, '네이처 마을');
 assert.equal(haeba.adventureRank, 'F');
 assert.equal(haeba.occupation, '정원사');
-assert.deepEqual(haeba.dislikes,['service:hot-spring']);
 assert.equal(dodoring.village, '네이처 마을');
 assert.equal(bami.village, '네이처 마을');
 assert.equal(bami.occupation, '수리공');
@@ -980,6 +1009,28 @@ opening.openingCue = 'card';
 assert.equal(game.checkIn(dodoring), false);
 assert.equal(game.spawnGuest(), false);
 assert.equal(draws, 0);
+
+// 이미 기록한 대상은 새 취향으로 해석하되, 이용하지 않은 시설까지 미리 공개하지 않는다.
+{
+  const old=finishedOpening(7);
+  old.hotSpringLevel=1;
+  old.guestWorld.merchantGuide='read';
+  for(const guest of [dodoring,bami])prepareReturn(old,guest,8*hour);
+  for(const guest of [bosong,jinuk,soongi])prepareReturn(old,guest);
+  old.guestWorld.waiting=[{id:'bosong',kind:'room'},{id:'jinuk',kind:'room'},{id:'soongi',kind:'service'}];
+  old.guestJournals.bosong.known=['guest:jinuk','dish:bone-soup'];
+  old.guestJournals.soongi.known=['service:restaurant'];
+  const inn=game.load(JSON.stringify(old));
+  assert.ok(game.checkIn(bosong,game.LODGING_SERVICE));
+  assert.ok(game.checkIn(jinuk,game.LODGING_SERVICE));
+  assert.equal(inn.guests.find(stay=>stay.characterId===bosong.id).company,'roomOnly');
+  assert.deepEqual(inn.guestJournals.bosong.known,['guest:jinuk','dish:bone-soup']);
+  assert.ok(!inn.guestJournals.soongi.known.includes('service:hot-spring'));
+  assert.ok(game.checkIn(soongi,game.HOT_SPRING));
+  const loaded=game.load(JSON.stringify(inn));
+  assert.equal(game.serviceMood(loaded.guests.find(stay=>stay.characterId===soongi.id)),'기쁨');
+  assert.ok(loaded.guestJournals.soongi.known.includes('service:hot-spring'));
+}
 
 // 여관 2레벨 완공 직후 보유한다. 주인 성장이나 공사 시작만으로는 지급하지 않는다.
 for(const offline of [false,true]){
@@ -1808,13 +1859,12 @@ for(const file of fs.readdirSync(characterDocs)){
 {
   const {id,skill}=deokcheol;
   assert.deepEqual([deokcheol.name,deokcheol.village,deokcheol.occupation,deokcheol.adventureRank],['덕철이','애니모을','마법사','D']);
-  assert.deepEqual([deokcheol.likes,deokcheol.dislikes,game.hasDebutScene(deokcheol),deokcheol.affinityEvents],[[],[],false,undefined]);
+  assert.deepEqual([game.hasDebutScene(deokcheol),deokcheol.affinityEvents],[false,undefined]);
   assert.deepEqual([game.guestSkillGrade(deokcheol),skill.name,skill.target,skill.damage],['일반','번개 창','line',50]);
   assert.deepEqual({...skill,damage:75}.description(),['일직선으로 번개를 쏘아 ',75,'의 데미지를 입힌다.']);
   // 둘이안(노션 '둘이안'): 네이처 마을 D등급 대장장이, 첫 만남 대본 없음, 여관 7레벨부터.
   assert.deepEqual([dulian.name,dulian.village,dulian.occupation,dulian.adventureRank,dulian.lodging.level],['둘이안','네이처 마을','대장장이','D',7]);
-  assert.deepEqual([dulian.likes,dulian.dislikes,game.hasDebutScene(dulian),dulian.affinityEvents],
-    [['guest:dor','service:hot-spring'],['guest:bosong','guest:bami'],false,undefined]);
+  assert.deepEqual([game.hasDebutScene(dulian),dulian.affinityEvents],[false,undefined]);
   assert.deepEqual([game.guestSkillGrade(dulian),dulian.skill.name,dulian.skill.icon],['일반','가시 방패',undefined]);
   assert.equal(dulian.skill.description().map(p=>p?.value??p).join(''),'다음에 받는 피해를 1번 30 줄이고, 때린 몬스터에게 10의 피해를 되돌려 준다.');
   assert.equal(dulian.skill.description()[1].unit,'%');
@@ -1881,7 +1931,7 @@ for(const file of fs.readdirSync(characterDocs)){
 {
   assert.deepEqual([miyo.name,miyo.village,miyo.occupation,miyo.adventureRank],['미연','네이처 마을','탱커 + 딜러','E']);
   assert.match(miyo.guide.intro,/장난꾸러기/);
-  assert.deepEqual([miyo.likes,miyo.dislikes,game.hasDebutScene(miyo)],[[],[],false]);
+  assert.equal(game.hasDebutScene(miyo),false);
   for(const key of ['miyo','miyo-2','miyo-3']){
     const art=worldArt.guests[key];
     assert.deepEqual([art.front.w,art.portrait.w,art.soakBlink.frames,worldArt.hotSpring.guests[key].frames],[256,256,4,12]);
@@ -1889,7 +1939,7 @@ for(const file of fs.readdirSync(characterDocs)){
 }
 {
   assert.deepEqual([todok.name,todok.village,todok.occupation,todok.adventureRank],['굴이','애니모을','모험지 배달 전문가','F']);
-  assert.deepEqual([todok.likes,todok.dislikes,game.hasDebutScene(todok),game.guestSkillGrade(todok)],[[],[],false,null]);
+  assert.deepEqual([game.hasDebutScene(todok),game.guestSkillGrade(todok)],[false,null]);
   for(const key of ['todok','todok-2','todok-3']){
     const art=worldArt.guests[key];
     assert.deepEqual([art.front.w,art.portrait.w,art.letterServe.frames,art.soakBlink.frames,
@@ -1906,7 +1956,7 @@ for(const file of fs.readdirSync(characterDocs)){
 }
 {
   assert.deepEqual([mogu.name,mogu.village,mogu.occupation,mogu.adventureRank],['두더진','애니모을','제빵사','E']);
-  assert.deepEqual([mogu.likes,mogu.dislikes,game.hasDebutScene(mogu)],[[],[],false]);
+  assert.equal(game.hasDebutScene(mogu),false);
   for(const guest of game.GUESTS.filter(g=>g.adventureRank==='E'))assert.equal(game.guestSkillGrade(guest),'일반',guest.name);
   assert.equal(game.guestSkillGrade({...mogu,skill:{grade:'레어'}}),'일반');
   assert.equal(game.guestSkillGrade({...mogu,adventureRank:'F'}),null);
@@ -2007,8 +2057,6 @@ for(const file of fs.readdirSync(characterDocs)){
 }
 // 으냉의 취향은 해당 동료나 시설을 직접 접한 뒤에만 기록한다.
 {
-  assert.deepEqual(eunaeng.likes,['guest:solpangu','guest:yeoul','service:restaurant']);
-  assert.deepEqual(eunaeng.dislikes,['service:hot-spring','guest:dor','guest:dodoring']);
   for(const other of [solpangu,yeoul,dor,dodoring]){
     const s=finishedOpening(5);
     s.dodoringLetter='read';
@@ -2067,8 +2115,6 @@ for(const [visits,hearts] of [[30,2],[50,3],[70,4]]){
 // Soongi joins the level-five queue without a gift or event.
 {
   assert.deepEqual([soongi.name,soongi.village,soongi.occupation,soongi.adventureRank],['숭이','애니모을','초보 모험가','E']);
-  assert.deepEqual(soongi.likes,['service:restaurant','guest:bosong','dish:fried-bat-wings']);
-  assert.deepEqual(soongi.dislikes,['guest:chamusae','dish:bone-soup']);
   assert.deepEqual([soongi.skill.name,soongi.skill.damage,soongi.skill.canCrit],['단검 휘두르기',15,true]);
   assert.deepEqual({...soongi.skill,damage:20,canCrit:false}.description().join(''),'작은 목검으로 있는 힘껏 내리쳐 20의 피해를 입힌다.');
   assert.equal(soongi.lodging.weight,1);
@@ -2304,8 +2350,6 @@ for(const guest of game.GUESTS){
 {
   assert.deepEqual([solpangu.number,solpangu.name,solpangu.village,solpangu.occupation,solpangu.adventureRank],
     [13,'솔팡우','네이처 마을','치안 담당관','E']);
-  assert.deepEqual(solpangu.likes,['guest:chamusae','service:restaurant']);
-  assert.deepEqual(solpangu.dislikes,['guest:dodoring']);
   assert.deepEqual([solpangu.skill.name,solpangu.skill.damageReduction,solpangu.skill.unit],['단단해지는 갑옷',10,'%']);
   assert.equal({...solpangu.skill,damageReduction:15}.description()[1],15);
   assert.equal(worldArt.guests.solpangu.portrait.w,256);
@@ -3115,8 +3159,6 @@ for(const newcomer of [bosong,yeoul,beoseo]){
   const entry={...waiting()[0]};
   inn=game.load(JSON.stringify(inn));
   assert.deepEqual(waiting(),[entry]);
-  assert.deepEqual(yeoul.likes,['guest:bosong','dish:fried-bat-wings']);
-  assert.deepEqual(yeoul.dislikes,['service:hot-spring','guest:jinuk']);
 }
 
 // Namuna draws a facility on her first turn. The welcome reserves only her time and seat.
@@ -3781,13 +3823,18 @@ for (const [xp, level] of [[149, 1], [150, 2], [304, 2], [305, 3], [9554, 39], [
 veteran.guestLevels.bami = 105;
 assert.equal(game.load(JSON.stringify(veteran)).guestLevels.bami, 100);
 
-// E등급의 누적 경험치, 승급 직전·직후, 예전 저장과 다음 모험 정산.
-for(const guest of [solpangu,soongi,chamusae,mogu,miyo]){
+// E·D등급은 이전 저장의 누적 경험치와 돌아올 때 받은 경험치에 같은 성장표를 쓴다.
+for(const guest of [solpangu,soongi,chamusae,mogu,miyo,deokcheol,dulian]){
   const s=finishedOpening(Math.max(5,guest.lodging.level));
   prepareReturn(s,guest,8*hour);prepareReturn(s,dodoring,8*hour);prepareReturn(s,bami,8*hour);
   s.guestWorld.merchantGuide='read';
-  for(const [xp,lv] of [[239,1],[240,2],[487,2],[488,3],[743,3],[744,4],[15287,39],[15288,40],
-    [35327,69],[35328,70],[50000,87],[62567,99],[62568,100],[80000,100]]){
+  const isD=guest.adventureRank==='D';
+  const thresholds=isD
+    ? [[379,1],[380,2],[772,2],[773,3],[1178,3],[1179,4],[24452,39],[24453,40],
+       [56717,69],[56718,70],[100682,99],[100683,100],[150000,100]]
+    : [[239,1],[240,2],[487,2],[488,3],[743,3],[744,4],[15287,39],[15288,40],
+       [35327,69],[35328,70],[50000,87],[62567,99],[62568,100],[80000,100]];
+  for(const [xp,lv] of thresholds){
     s.guestJournals[guest.id].xp=xp;
     const loaded=game.load(JSON.stringify(s));
     assert.equal(loaded.guestLevels[guest.id],lv,guest.name+' '+xp);
@@ -3795,11 +3842,11 @@ for(const guest of [solpangu,soongi,chamusae,mogu,miyo]){
     assert.equal(game.load(JSON.stringify(loaded)).guestLevels[guest.id],lv);
   }
   const journal=s.guestJournals[guest.id];
-  journal.xp=40;journal.trip.leftMs=1000;journal.trip.xp=200;
+  journal.xp=isD?130:40;journal.trip.leftMs=1000;journal.trip.xp=isD?250:200;
   const loaded=game.load(JSON.stringify(s));
   game.advance(1000,true);
   assert.equal(loaded.guestLevels[guest.id],2);
-  assert.equal(loaded.guestJournals[guest.id].xp,240);
+  assert.equal(loaded.guestJournals[guest.id].xp,isD?380:240);
 }
 // On older saves ordinary guests keep the shared gates. Dodoring waits for his own return.
 for (const guest of [dodoring, bami]) {
