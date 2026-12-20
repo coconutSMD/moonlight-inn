@@ -914,6 +914,34 @@ def check_wardrobe_grid(browser, url):
     ctx.close()
 
 
+def check_shop_grade_labels(browser, url):
+    ctx, page, _ = open_ticket_page(browser, url, inn=7, farmLevel=1, innTickets=5)
+    page.locator('#tabs [data-tab="shop"]').tap()
+    for tab in ('ticket', 'cash', 'piece', 'seed'):
+        page.locator(f'[data-act="shop-tab"][data-id="{tab}"]').tap()
+        assert page.locator('.shop2-tabs').evaluate("""menu => {
+            const groups = Array.from(menu.children, g => g.getBoundingClientRect());
+            return groups[0].top - menu.getBoundingClientRect().top <= 28 &&
+                groups.every((r,i) => !i || (r.top >= groups[i-1].bottom && r.top - groups[i-1].bottom <= 20));
+        }""")
+        assert page.locator('.shop2-wallet, .shop2-wallet > span, .shop2-card-art, .shop2-ticket-art').evaluate_all(
+            """nodes => nodes.every(node => {
+                const style = getComputedStyle(node);
+                return style.backgroundImage === 'none' && style.borderWidth === '0px' && style.boxShadow === 'none';
+            })""")
+        expect(page.locator('.shop2-exchange img[data-item-bg]')).to_have_count(0)
+    titles = page.locator('.shop2-card h3')
+    expect(titles).to_have_text([grade + ' 미지의 씨앗' for grade in ('일반', '희귀', '레어', '고급')])
+    assert titles.evaluate_all("""titles => titles.every(title => {
+        const grade = title.textContent.split(' ')[0];
+        const word = title.querySelector('[data-grade-fragment]');
+        if (word) return word.textContent === grade && !!word.style.color;
+        return Array.from(CSS.highlights.values()).some(mark => Array.from(mark).some(r =>
+            r.startContainer === title.firstChild && r.startOffset === 0 && r.endOffset === grade.length));
+    })""")
+    ctx.close()
+
+
 def check_shop_and_battle_tickets(browser, url):
     """Spend the same inn-ticket balance from the shop and both mana shortcuts."""
     start = datetime(2026, 12, 20, 4, tzinfo=timezone.utc)
@@ -3706,6 +3734,7 @@ if __name__ == "__main__":
             check_level7_visit(browser, url, guest)
         check_lantern_ticket(browser, url)
         check_wardrobe_grid(browser, url)
+        check_shop_grade_labels(browser, url)
         check_shop_and_battle_tickets(browser, url)
         check_restaurant_hearth(browser, url)
         check_item_backgrounds(browser, url)
