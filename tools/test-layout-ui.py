@@ -866,12 +866,25 @@ def check_lantern_ticket(browser, url):
     page.locator("#keeper-hud").tap()
     assert page.locator('#layer .sheet').evaluate("el => el.scrollHeight <= el.clientHeight")
     hp = page.locator('.time-use[data-job="hp"]')
+
+    def check_keeper_buttons():
+        assert hp.evaluate("""button => {
+            const heal = button.getBoundingClientRect();
+            const closet = button.parentElement.querySelector('.keeper-closet').getBoundingClientRect();
+            const price = button.querySelector('.lf-price').getBoundingClientRect();
+            return heal.top === closet.top && heal.right < closet.left &&
+                Math.abs(heal.width - closet.width) < 1 && heal.height === closet.height &&
+                heal.height >= 44 && price.right <= heal.right - 12;
+        }""")
+
+    check_keeper_buttons()
     check_window_art(hp, "button-gold")
     hp.tap()
     expect(dialog.locator('#lf-before')).to_have_text('3 / 10')
     expect(dialog.locator('#lf-after')).to_have_text('10 / 10')
     use.tap()
     expect(hp).to_be_disabled()
+    check_keeper_buttons()
     saved = page.evaluate("JSON.parse(localStorage.getItem('test:codex:dev:moonlight-inn-v1'))")
     assert (saved["innTickets"], saved["keeper"]["hp"], saved["inn"]) == (0, 10, 6)
     ctx.close()
