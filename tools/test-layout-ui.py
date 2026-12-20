@@ -2470,7 +2470,9 @@ def check_spring_upgrade(browser, url, captures=None):
     expect(pool).to_have_attribute("data-level", "1")
     pool.locator(".build-sign strong").tap()
     expect(panel.locator("#spring-panel-time")).to_have_text("1분")
-    expect(panel.locator("#spring-occupancy")).to_contain_text("1 / 1")
+    # 공사 중에는 마을 게시판 건설 창과 같은 공사 창(남은 시간 막대)이 열린다.
+    expect(panel).to_have_accessible_name("온천 업그레이드")
+    expect(panel.locator("progress.build-bar")).to_have_count(1)
     page.clock.fast_forward(60000)
     scene = page.get_by_role("region", name="솔팡우와의 첫 만남")
     expect(scene).to_be_visible()
