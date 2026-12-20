@@ -951,6 +951,19 @@ def check_shop_and_battle_tickets(browser, url):
     assert saved()["innTickets"] == 1 and saved()["costume"]["tickets"] == 1
 
     page.locator('#tabs [data-tab="battle"]').tap()
+    page.locator('.battle-access button').filter(has_text='전체 보기').first.wait_for(state='attached', timeout=30000)
+    canvas = page.locator('.battle-stage canvas')
+    assert canvas.evaluate("""canvas => {
+        const top = document.querySelector('#top').getBoundingClientRect();
+        const stage = canvas.getBoundingClientRect();
+        return top.height <= 54 && stage.top >= top.bottom + 10 &&
+            stage.bottom <= document.querySelector('#tabs').getBoundingClientRect().top &&
+            [...document.querySelectorAll('#top .top-action')].every(b => b.offsetHeight >= 44);
+    }""")
+    # 전투창의 윗테 바로 아래에서 실제 버튼을 눌러 그림과 터치 영역이 함께 이동했는지 확인한다.
+    canvas.tap(position={"x": canvas.bounding_box()["width"] - 65, "y": 25})
+    expect(page.locator('span.battle-access')).to_contain_text('모험 전체 보기')
+    canvas.tap(position={"x": 42, "y": 24})
     command('이어하기')
     command('소환')
     expect(dialog).to_have_accessible_name('마력 충전')
