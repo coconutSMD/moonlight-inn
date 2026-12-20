@@ -331,7 +331,7 @@ body.home #app>#top,body.home #app>#view,body.home #app>#tabs{pointer-events:aut
 body.page #top{background:#18110c;border-bottom:3px solid #6a4528}
 /* The center of the wood and brass frames tiles to fit each screen. */
 #tabs{
-  --menu-sprite:48px;--menu-pad:9px;
+  --menu-sprite:34px;--menu-pad:9px;
   position:relative;z-index:2;isolation:isolate;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));
   padding:var(--menu-pad) max(16px,env(safe-area-inset-left),env(safe-area-inset-right)) max(var(--menu-pad),env(safe-area-inset-bottom));
   background:var(--menu-bg);
@@ -341,40 +341,35 @@ body.page #top{background:#18110c;border-bottom:3px solid #6a4528}
 }
 #tabs::before{z-index:-1;border-image:url(img/menu/frame.webp?h=07274099) 18 24 fill / 18px 24px / 0 repeat}
 #tabs button{
-  position:relative;isolation:isolate;display:flex;align-items:center;justify-content:center;gap:4px;
+  position:relative;isolation:isolate;display:flex;align-items:center;justify-content:center;gap:6px;
   height:54px;min-width:0;padding:0;color:#f7dfb5;font:25px/1.1 SignHeading,sans-serif;
 }
 #tabs button[aria-current="page"]::before{z-index:-1;inset:0 2px;border-image:url(img/menu/selection.webp?h=6b56aaa2) 12 fill / 12px / 0 repeat}
 #tabs button+button::after{content:"";position:absolute;left:-1px;top:6px;bottom:6px;width:1px;background:#b5874a;box-shadow:1px 0 #55361d}
 #tabs button{--focus-offset:-5px}
-#tabs button i,#tabs button span{
+#tabs button i{
   display:block;flex:none;width:var(--menu-sprite);height:var(--menu-sprite);
   background-image:url(img/menu/tabs.webp?h=e9f1372e);background-size:500% 300%;background-repeat:no-repeat;
   background-position-x:var(--menu-x);image-rendering:pixelated;
 }
 #tabs button i{background-position-y:0%}
-#tabs button span{background-position-y:50%;font-size:0}
-#tabs button[aria-current="page"] span{background-position-y:100%}
+#tabs button span{white-space:nowrap;color:#f7dfb5;font:600 clamp(15px,calc(var(--menu-sprite)*.55),19px)/1.1 Paperlogy,sans-serif}
+#tabs button[aria-current="page"] span{color:#392212}
 #tabs button[data-tab="bag"] i{background:url(img/menu/bag.webp?h=c7b28233) center / 84% 84% no-repeat}
 #tabs button[data-tab="shop"] i{background:url(img/menu/shop.webp?h=2a260eb3) center / 88% 88% no-repeat}
 #tabs button[data-tab="relic"] i{background-position:0 0}
-#tabs button:where([data-tab="bag"],[data-tab="relic"],[data-tab="shop"]) span{
-  display:grid;place-items:center;background:none;
-  font:500 calc(var(--menu-sprite)*.45)/1 Paperlogy,sans-serif;color:#f7dfb5;
-}
-#tabs button:is([data-tab="bag"],[data-tab="relic"],[data-tab="shop"])[aria-current="page"] span{color:#392212}
-@media(max-width:600px) and (orientation:portrait), (max-width:480px){
-  #tabs{--menu-sprite:32px;padding-inline:max(8px,env(safe-area-inset-left),env(safe-area-inset-right))}
-  #tabs button{flex-direction:column;gap:0}
-  #tabs button span{margin-top:-6px}
-}
 @media(max-height:500px){
-  #tabs{--menu-sprite:36px;--menu-pad:5px}
-  #tabs button{min-height:44px;height:44px}
+  #tabs{--menu-sprite:27px;--menu-pad:5px}
+  #tabs button{height:44px}
 }
-@media(max-width:480px) and (max-height:500px){
-  #tabs{--menu-sprite:28px}
-  #tabs button{height:50px}
+@media(max-width:720px){
+  #tabs{--menu-sprite:25px;padding-inline:max(8px,env(safe-area-inset-left),env(safe-area-inset-right))}
+  #tabs button{gap:3px}
+}
+@media(max-width:610px){
+  #tabs{--menu-sprite:22px}
+  #tabs button{height:58px;flex-direction:column;gap:1px}
+  #tabs button span{font-size:14px}
 }
 @media(forced-colors:active){
   #tabs button span{width:auto;height:auto;margin:0;background:none;font:18px SignHeading,sans-serif}
@@ -690,44 +685,31 @@ body:has(#device-gate.rotate:not([hidden])) #app{overflow:clip}
 #release-notice-title{display:inline-block}
 /* 자리를 비운 동안 · 정산창 크기는 위아래 메뉴를 제외한 실제 표시 영역에 맞춘다. */
 #layer.inn-dialog:has(.away-report-depth){container:away / size}
-#layer.inn-dialog .sheet:has(.away-report-depth){
-  width:min(100%,876px);max-width:876px;max-height:100%;padding:25px 0 0;
-  display:flex;flex-direction:column;overflow:hidden;overscroll-behavior:contain;
-  border:0;border-radius:0;background:none;box-shadow:none;
+@media(min-width:700px) and (min-height:600px){
+  #layer.inn-dialog:has(.away-report-depth){padding-block:var(--frame-top,12px) var(--frame-bottom,12px)}
 }
-.away-report-depth,.away-report-depth *{box-sizing:border-box}
+#layer.inn-dialog .sheet:has(>.away-report-depth){
+  width:100%;max-width:876px;display:flex;flex-direction:column;gap:0;overflow:hidden;
+}
+/* 제목과 ×는 공통 창의 머리줄에 두고, 양피지 안쪽에 닫기 버튼 자리까지 확보한다. */
+#layer .sheet:has(>.away-report-depth)>header{flex:none}
+#away-title{
+  display:flex;align-items:center;justify-content:center;gap:.45em;
+  font-size:clamp(18px,3.6vw,28px);white-space:nowrap;
+}
+#away-title::before,#away-title::after{
+  content:'';flex:none;width:1em;height:1em;background:center/contain no-repeat;image-rendering:pixelated;
+}
+#away-title::before{background-image:url(img/away/crescent.webp?h=1f89d39f)}
+#away-title::after{background-image:url(img/away/sparkle.webp?h=7d6e3b03);background-size:64%}
 .away-report-depth{
-  position:relative;isolation:isolate;display:flex;flex-direction:column;gap:10px;
+  display:flex;flex-direction:column;gap:10px;min-width:0;min-height:0;
   color:#51331d;font:500 16px/1.3 Paperlogy,sans-serif;image-rendering:pixelated;
-  border:solid transparent;border-width:35px 40px 18px;
-  border-image:url(img/away/window-frame.webp?h=929b6314) 44 55 stretch;
-  padding:16px 0 0;min-width:0;min-height:0;
-}
-.away-report-depth::before{
-  position:absolute;z-index:-1;content:'';inset:-27px -32px -10px;
-  border:12px solid transparent;border-image:url(img/away/parchment.webp?h=e56bbacf) 12 fill stretch;pointer-events:none;
+  border:12px solid transparent;border-image:url(img/away/parchment.webp?h=e56bbacf) 12 fill stretch;
+  padding:4px 10px 2px;
 }
 .away-report-depth :is(p,h2,h3,dl,dd,dt,ul){margin:0}
 .away-report-depth img,.away-report-depth svg{display:block;width:100%;height:100%;object-fit:contain;image-rendering:pixelated;pointer-events:none}
-#layer.inn-dialog .away-report-depth .awrd-title{
-  position:absolute;z-index:2;left:50%;top:-60px;transform:translateX(-50%);
-  display:flex;align-items:center;justify-content:space-between;gap:10px;
-  width:min(368px,100%);min-height:62px;margin:0;padding:0 8px;
-  border:solid transparent;border-width:12px 16px;
-  border-image:url(img/away/title-plaque.webp?h=48185c1d) 12 16 fill stretch;
-  background:none;box-shadow:none;
-}
-#layer.inn-dialog .away-report-depth .awrd-title h2{
-  font:800 27px/1.2 Paperlogy,sans-serif;white-space:nowrap;color:#fbe8bb;text-shadow:0 2px #52331f;
-}
-.away-report-depth .awrd-moon,.away-report-depth .awrd-spark{flex:none;display:block;background:center/contain no-repeat}
-.away-report-depth .awrd-moon{width:35px;height:35px;background-image:url(img/away/crescent.webp?h=1f89d39f)}
-.away-report-depth .awrd-spark{width:15px;height:15px;background-image:url(img/away/sparkle.webp?h=7d6e3b03)}
-.away-report-depth .awrd-x{
-  position:absolute;z-index:3;top:-42px;right:-37px;width:47px;height:47px;padding:0;
-  border:0;background:url(img/away/close-normal.webp?h=76b210d2) center/contain no-repeat;
-  cursor:pointer;image-rendering:pixelated;
-}
 /* Maintain original fill colors. Distinguish areas only with hard pixel-scale edge, bevel and short shadow. */
 .away-report-depth .awrd-bevel{
   --awrd-edge:#8b6239;--awrd-top:#fff3d4;--awrd-bottom:#bd945f;
@@ -844,27 +826,12 @@ body:has(#device-gate.rotate:not([hidden])) #app{overflow:clip}
 .away-report-depth .awrd-empty{padding:12px 0;text-align:center;color:#795633}
 .away-report-depth .awrd-foot{display:flex;justify-content:center;padding:2px 0 0}
 .away-report-depth .awrd-ok{
-  display:inline-flex;align-items:center;justify-content:center;width:min(242px,100%);min-height:44px;
-  border:solid transparent;border-width:10px 16px;padding:0 6px;
-  border-image:url(img/away/confirm-normal.webp?h=12750260) 10 16 fill stretch;background:none;
-  font:800 20px/1 Paperlogy,sans-serif;color:#4e2f14;cursor:pointer;image-rendering:pixelated;
+  display:inline-flex;align-items:center;justify-content:center;width:min(242px,100%);min-height:44px;padding:0 6px;
+  font:800 20px/1 Paperlogy,sans-serif;cursor:pointer;image-rendering:pixelated;
 }
-@media(hover:hover){
-  .away-report-depth .awrd-x:hover{background-image:url(img/away/close-hover.webp?h=45e6e41e)}
-  .away-report-depth .awrd-ok:hover{border-image-source:url(img/away/confirm-hover.webp?h=32393ab0)}
-}
-.away-report-depth .awrd-x:active{background-image:url(img/away/close-pressed.webp?h=03a6d385)}
-.away-report-depth .awrd-ok:active{border-image-source:url(img/away/confirm-pressed.webp?h=89a5d660)}
-.away-report-depth :is(.awrd-x,.awrd-ok):focus-visible{outline:2px solid #77522d;outline-offset:3px;border-radius:14px}
-.away-report-depth .awrd-x:focus-visible{border-radius:50%}
+.away-report-depth .awrd-ok:focus-visible{outline:2px solid #fff2ad;outline-offset:-5px}
 @media(max-width:700px){
-  #layer.inn-dialog .sheet:has(.away-report-depth){padding-top:23px}
-  .away-report-depth{border-width:27px 27px 19px;padding-top:14px;gap:9px}
-  .away-report-depth::before{inset:-20px -20px -11px}
-  #layer.inn-dialog .away-report-depth .awrd-title{top:-49px;min-height:50px;width:min(320px,calc(100% + 10px));gap:6px;padding:0 4px;border-width:9px 12px}
-  #layer.inn-dialog .away-report-depth .awrd-title h2{font-size:clamp(18px,3.7vw,24px)}
-  .away-report-depth .awrd-moon{width:27px;height:27px}.away-report-depth .awrd-spark{width:12px;height:12px}
-  .away-report-depth .awrd-x{top:-33px;right:-25px;width:44px;height:44px}
+  .away-report-depth{padding-inline:2px;gap:9px}
   .away-report-depth .awrd-time{grid-template-columns:1fr;gap:8px;padding:3px 4px}
   .away-report-depth .awrd-meter{gap:4px}
   .away-report-depth .awrd-kpis{padding:0;min-height:79px}
@@ -882,26 +849,20 @@ body:has(#device-gate.rotate:not([hidden])) #app{overflow:clip}
   .away-report-depth .awrd-item-icon{width:48px;height:48px}
 }
 @media(max-width:370px){
-  .away-report-depth{border-inline-width:21px}
-  .away-report-depth::before{inset-inline:-15px}
-  .away-report-depth .awrd-x{right:-18px}
-  #layer.inn-dialog .away-report-depth .awrd-title{width:calc(100% - 24px)}
-  .away-report-depth .awrd-spark{display:none}
+  #away-title::before,#away-title::after{display:none}
   .away-report-depth .awrd-time-value strong{font-size:23px}
   .away-report-depth .awrd-time-value small,.away-report-depth .awrd-kpis dt{font-size:12px}
   .away-report-depth .awrd-slots{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 /* 낮은 가로 화면에서도 운영 내역과 닫기 버튼은 고정하고 보상 목록만 스크롤한다. */
-@container away (max-height:574px){
-  #layer.inn-dialog .sheet:has(.away-report-depth){padding-top:17px}
-  .away-report-depth{border-width:25px 29px 14px;padding-top:12px;gap:7px}
-  .away-report-depth::before{inset:-19px -23px -8px}
-  #layer.inn-dialog .away-report-depth .awrd-title{top:-42px;min-height:48px;width:min(326px,100%);border-width:8px 12px}
-  #layer.inn-dialog .away-report-depth .awrd-title h2{font-size:23px}
-  .away-report-depth .awrd-moon{width:27px;height:27px}
-  .away-report-depth .awrd-x{width:44px;height:44px;top:-32px;right:-26px}
+@container away (max-height:609px){
+  #layer .sheet:has(>.away-report-depth)>header{padding-block:3px}
+  .away-report-depth{border-width:10px;padding:2px 8px;gap:8px}
   .away-report-depth .awrd-paper{border-width:7px;min-height:0;padding-block:0}
   .away-report-depth .awrd-paper.awrd-bevel::after{inset:-7px}
+}
+@container away (max-height:574px){
+  #away-title{font-size:clamp(18px,3.6vw,23px)}
   .away-report-depth .awrd-time{grid-template-columns:minmax(224px,34%) minmax(0,1fr);gap:10px}
   .away-report-depth .awrd-time-label,.away-report-depth .awrd-kpis dt{font-size:14px;line-height:1.1}
   .away-report-depth .awrd-time-value strong,.away-report-depth .awrd-kpis dd{font-size:23px;line-height:1.15}
@@ -922,10 +883,10 @@ body:has(#device-gate.rotate:not([hidden])) #app{overflow:clip}
   .away-report-depth .awrd-item strong{font-size:19px}
   .away-report-depth .awrd-foot{padding-top:0}
 }
-@container away (max-height:422px){
-  .away-report-depth{padding-top:7px;gap:5px}
-  #layer.inn-dialog .away-report-depth .awrd-title{min-height:43px;border-width:6px 11px;width:min(282px,100%)}
-  #layer.inn-dialog .away-report-depth .awrd-title h2{font-size:20px}
+@container away (max-height:476px){
+  #layer .sheet:has(>.away-report-depth)>header{padding-block:0}
+  #away-title{font-size:clamp(18px,3.6vw,20px)}
+  .away-report-depth{border-width:8px;padding:2px 5px;gap:6px}
   .away-report-depth .awrd-paper{border-width:5px}
   .away-report-depth .awrd-paper.awrd-bevel::after{inset:-5px}
   .away-report-depth .awrd-time-label,.away-report-depth .awrd-kpis dt{font-size:13px}
@@ -938,10 +899,10 @@ body:has(#device-gate.rotate:not([hidden])) #app{overflow:clip}
   .away-report-depth .awrd-item strong{font-size:16px}
   .away-report-depth .awrd-grade{font-size:10px;left:3px;top:3px;padding-inline:2px}
 }
-@container away (max-height:359px){
+@container away (max-height:406px){
   .away-report-depth :is(.awrd-time,.awrd-kpis,.awrd-rewards){zoom:.86}
 }
-@container away (max-height:331px){
+@container away (max-height:363px){
   .away-report-depth :is(.awrd-time,.awrd-kpis,.awrd-rewards){zoom:.73}
 }
 .inn-dialog .sheet:has(.build-completion){width:min(100%,540px)}
@@ -2100,7 +2061,7 @@ body:has(#device-gate:not([hidden])) .mm-pop{display:none}
    풍경과 손님 현황을 더 넓게 보여 준다. 단추는 44px 이상을 지킨다. */
 @media (min-width:700px) and (min-height:501px){
   .android #top{padding:calc(env(safe-area-inset-top) + 6px) 20px 6px}
-  .android #tabs{--menu-sprite:40px;--menu-pad:6px}
+  .android #tabs{--menu-sprite:28px;--menu-pad:6px}
   .android #tabs button{height:46px}
 }
 /* Short screens (phone held sideways): one-line header, slim tab bar. */
@@ -2248,11 +2209,11 @@ body.page #view.reading{
 .shop2-top h1{width:clamp(180px,23vw,250px);aspect-ratio:602/144;background:url(img/shop/banner.webp?h=47ce9be8) left center/contain no-repeat;font-size:0;text-shadow:none}
 .shop2-top h1 img{display:none}
 .shop2-body{flex-grow:1;grid-template-columns:var(--menu-w) minmax(0,1fr)}
-.shop2-tabs button{display:flex;align-items:center;gap:8px;min-height:46px;padding:0 2px;border:11px solid transparent;border-width:11px;border-radius:0;
-  border-image:url(img/shop/menu-button.webp?h=dd5e23ef) 20 fill stretch;background:none;box-shadow:none;line-height:1.15}
-.shop2-tabs button[aria-current]{border-color:transparent;border-image-source:url(img/shop/menu-button-on.webp?h=388c4ae8);background:none;box-shadow:none}
-@media(hover:hover){.shop2-tabs button:not([aria-current]):hover{background:none;filter:brightness(1.18)}}
-.shop2-tabs button::before{content:'';flex:none;width:26px;height:26px;margin-block:-4px;background:center/contain no-repeat}
+.shop2-tabs button{
+  display:flex;align-items:center;gap:7px;min-height:48px;padding:0 18px;white-space:nowrap;line-height:1.15;
+}
+@media(hover:hover){.shop2-tabs button:not([aria-current]):hover{filter:brightness(1.18)}}
+.shop2-tabs button::before{content:'';flex:none;width:23px;height:23px;background:center/contain no-repeat}
 .shop2-tabs button[data-id="costume"]::before{background-image:url(img/shop/costume-orb.webp?h=a47299e1)}
 .shop2-tabs button[data-id="ticket"]::before{background-image:url(img/shop/icon-ticket.webp?h=393a8d61)}
 .shop2-tabs button[data-id="cash"]::before{background-image:url(img/currency/inn-voucher.webp?h=1c4d6cce)}
@@ -2260,9 +2221,7 @@ body.page #view.reading{
 .shop2-tabs button[data-id="seed"]::before{background-image:url(img/farm/unknown-seed.webp?h=f92a9221)}
 .shop2-tabs button:disabled{cursor:default;filter:grayscale(.85) brightness(.72)}
 @media(min-width:641px){
-  /* 메뉴판: 위 침대 장식과 아래 도토리는 그대로 두고 가운데만 늘인다. --u는 원본 그림 1픽셀. */
-  .shop2-tabs{--u:calc(var(--menu-w) / 434);align-content:start;gap:8px;padding:0 calc(38 * var(--u));border:solid transparent;
-    border-width:calc(146 * var(--u)) 0 calc(132 * var(--u));border-image:url(img/shop/menu-panel.webp?h=675832cb) 146 0 132 0 fill stretch;border-radius:0;background:none;box-shadow:none}
+  .shop2-tabs{align-self:stretch;align-content:space-evenly;gap:10px;padding:clamp(7px,1.1vw,13px)}
   .shop2-tabs p{display:flex;align-items:center;gap:6px;padding:0 2px;font-size:15px}
   .shop2-tabs p::before{content:'';flex:none;width:13px;height:13px;background:url(img/shop/menu-star.webp?h=63ab8360) center/contain no-repeat}
   .shop2-tabs p::after{content:'';flex:1;height:13px;background:url(img/shop/menu-line.webp?h=bdc2b132) right center/auto 13px no-repeat}
@@ -2274,7 +2233,6 @@ body.page #view.reading{
   .shop2-main{align-self:stretch;align-content:start;min-height:min-content;max-height:calc((100cqw - var(--menu-w) - 8px) * 558 / 816)}
 }
 .shop2-main{position:relative;isolation:isolate;padding:clamp(16px,2vw,24px);border:0;border-radius:0;background:none;box-shadow:none}
-.shop2-main::before{content:'';position:absolute;inset:0;z-index:-1;border:solid transparent;border-width:84px 81px;border-image:url(img/shop/board.webp?h=0f0136eb) 140 135 fill stretch;pointer-events:none}
 .shop2-main>section[data-id="cash"]{--floor:url(img/shop/slot-teal.webp?h=abff156f)}
 .shop2-main>section[data-id="ticket"]{--floor:url(img/shop/slot-navy.webp?h=6c83d96b)}
 .shop2-main>section[data-id="piece"]{--floor:url(img/shop/slot-plum.webp?h=0a0902a4)}
@@ -2312,8 +2270,7 @@ body.page #view.reading{
 @media(max-width:560px){.shop2-tabs button::before{display:none}}
 /* 의상. 표시는 상점 안에서만, 착용은 내 정보와 옷장에서 함께 쓴다. */
 /* 상점 간판과 메뉴는 같은 자리에 두고, 오른쪽 진열판 안에서 뽑기 그림만 줄인다. */
-.shop2-main:has(.shop2-gacha){align-self:stretch;min-height:315px;padding:0;container-type:size}
-.shop2-main:has(.shop2-gacha)::before{display:none}
+.shop2-main:has(.shop2-gacha){align-self:stretch;min-height:315px;padding:12px 10px 9px;container-type:size;display:grid;place-items:center}
 .shop2-gacha,.costume-results{position:relative;isolation:isolate;aspect-ratio:816/558;container-type:inline-size}
 .shop2-gacha{width:min(100%,calc(100cqh * 816 / 558));filter:drop-shadow(0 5px 5px #12080488)}
 .draw-scene{position:absolute;inset:0;pointer-events:none;z-index:-1;overflow:hidden}
@@ -2352,7 +2309,7 @@ body.page #view.reading{
 .costume-wallet .currency-icon{width:24%;height:72%}
 .costume-icon,.welcome-gift .costume-tile>img{display:block;width:68%;max-height:68%;object-fit:contain;image-rendering:pixelated}
 .shop2-pulls{position:absolute;left:39.46%;top:78.85%;width:58.82%;height:17.92%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.667%}
-.shop2-pull{display:flex;align-items:center;justify-content:center;gap:1cqw;min-height:44px;padding:0 0 .85cqw;
+.shop2-pull{display:flex;align-items:center;justify-content:center;gap:1cqw;min-height:44px;padding:0;
   font:700 clamp(16px,3.05cqw,28px)/1.06 Paperlogy,sans-serif;color:#fff3c2;text-shadow:0 2px 1px #102004}
 .shop2-pull[data-i="5"]:enabled{color:#592508;text-shadow:0 1px #ffef9a}
 .shop2-pull .currency-icon{width:5cqw;height:5.6cqw}
@@ -2953,13 +2910,7 @@ body:has(.costume-results:not([data-reveal="loading"])) .shop2-gacha{visibility:
   .guest-records .book-form-arrow::after{width:var(--book-hit);right:auto}
   .guest-records .book-form-arrow:last-child::after{left:auto;right:0}
   .guest-records .book-pager{height:44px}
-  .guest-records .book-flip{
-    align-self:flex-end;min-height:var(--book-hit);padding-top:calc(var(--book-hit) - 44px);border-color:transparent;
-  }
-  .guest-records .book-flip::before{
-    content:"";position:absolute;inset-inline:-1px;bottom:-1px;height:44px;box-sizing:border-box;
-    border:1px solid #93754d;border-radius:inherit;
-  }
+  .guest-records .book-flip::before{content:"";position:absolute;inset-inline:0;bottom:0;height:var(--book-hit)}
 }
 @media(orientation:landscape) and (min-width:540px) and (max-height:780px){
   .guest-records{padding-block:clamp(5px,10vh - 65px,14px)}
@@ -2974,7 +2925,7 @@ body:has(.costume-results:not([data-reveal="loading"])) .shop2-gacha{visibility:
   .guest-records .book-content{grid-area:1/1/2/-1}
   .guest-records .book-mast{grid-area:2/1;margin:0;padding:0;border:0}
   .guest-records .book-mast::after{display:none}
-  .guest-records .book-pager{grid-area:2/2;margin:0}
+  .guest-records .book-pager{grid-area:2/2;align-self:center;margin:0}
   .book-brand h1{font-size:22px}
   .guest-records .book-cover{padding:6px 7px 10px}
   .book-spread{min-height:260px}
@@ -3192,7 +3143,7 @@ body:has(.costume-results:not([data-reveal="loading"])) .shop2-gacha{visibility:
   border:2px solid #fff0ce;border-radius:50%;background:linear-gradient(145deg,#f55c51,#d83930 65%,#ba302b);
   box-shadow:0 0 0 1px #713728,0 1px 2px #4d2e226b;
 }
-#tabs button i{--dot-top:2%;--dot-right:0%;--dot-size:clamp(11px,1.8vmin,15px)}
+#tabs button i{--dot-top:2%;--dot-right:-4%;--dot-size:clamp(9px,calc(var(--menu-sprite)*.34),12px)}
 .slot-check{--dot-size:clamp(10px,1.6vmin,13px);--dot-top:calc((100% - 100cqi) / 2 + 1px);--dot-right:1px}
 .catalog-slot:has(.slot-check,>.grade-frame){container-type:inline-size}
 .slot-check[data-group="bag"][data-unread]::after{right:auto;left:1px}
@@ -3573,7 +3524,7 @@ body:has(.costume-results:not([data-reveal="loading"])) .shop2-gacha{visibility:
 .adv-round.cd-goal::before{content:none}
 /* 왼쪽 위 여관 주인 정보 패널(282×126, 도트 2px). 좌표는 art/ui/innkeeper-hud/layout.json을 따르고, 체력 줄(빨간 막대)을 경험치 위에 더해 패널을 늘렸다. */
 #keeper-hud{
-  position:fixed;z-index:3;top:72px;left:max(8px,env(safe-area-inset-left));width:282px;height:126px;padding:0;
+  position:fixed;z-index:3;top:var(--frame-top,72px);left:max(8px,env(safe-area-inset-left));width:282px;height:126px;padding:0;
   border:0;border-radius:0;background:none;box-shadow:none;cursor:pointer;transform-origin:0 0;transform:scale(var(--kh-scale,1));
   font-family:Paperlogy,sans-serif;font-weight:500;line-height:1;font-variant-numeric:tabular-nums;text-align:left;
 }
@@ -4846,8 +4797,6 @@ body.in-guest-debut .board-site::before,body.in-guest-debut .board-site::after{a
 }
 #tabs:has([data-tab="battle"]){grid-template-columns:repeat(6,minmax(0,1fr))}
 #tabs button[data-tab="battle"] i{background:url(img/battle/sword-4.webp?h=8adfa36f) center / 90% no-repeat}
-#tabs button[data-tab="battle"] span{display:grid;place-items:center;background:none;color:#f7dfb5;font:500 calc(var(--menu-sprite)*.45)/1 Paperlogy,sans-serif}
-#tabs button[data-tab="battle"][aria-current="page"] span{color:#392212}
 body.page #view:has(>.battle-stage){padding:0;overflow:hidden}
 .battle-stage{position:relative;width:100%;height:100%;overflow:hidden;touch-action:none;background:#27190e;isolation:isolate}
 .battle-stage canvas{position:absolute;inset:0;width:100%!important;height:100%!important;touch-action:none;display:block}
@@ -4921,7 +4870,7 @@ body.page #view:has(>.battle-stage){padding:0;overflow:hidden}
 }
 /* 창을 여는 경로 대신 실제로 보이는 표면에 틀을 둔다. 전체 화면 놀이와 연출은 안쪽 무대에 따로 그린다. */
 #layer.inn-dialog .sheet:has(>.mm-farm),
-#layer .sheet:not(:has(>.mk,>.away-report-depth,>.board-map,>.costume-results,>.merchant-shop,>[data-adventure])),
+#layer .sheet:not(:has(>.mk,>.board-map,>.costume-results,>.merchant-shop,>[data-adventure])),
 #layer :is(.mk.rh .shell,.mk.rh .dialog,.request-message>section,.adv-pop,.att-popup-card,.merchant-confirm-paper),
 body :is(dialog.mm-pop,.record-dialog,#luck-notice,#skip-confirm .sheet,#device-gate .gate-card,.loading-box){
   --wf-unit:.47px;--wf-edge:var(--wf-rim);
@@ -4980,7 +4929,7 @@ body :is(#loading .loading-box,#device-gate .gate-card){
 body :is(#layer,#view,#opening,#skip-confirm,#top,#upgrade-guide,dialog,.gate-card) :is(
   .register-button,.btn,.inn-start,.zonebtn,.pick,.tog,.primary,.secondary,.wardrobe-button,.lesson-back,.lesson-next,
   [data-act="request-give"],.merchant-buy,.rh-action,.rh-tab,.mm-bag,.mm-btn,.shop2-buy,.shop2-pull,.draw-action.draw-skip,
-  .book-home,.book-flip,.request-back,.opening-skip,.top-action,.awrd-ok,.adv-grade,.fx-skip,
+  .guest-records .book-home,.book-flip,.request-back,.opening-skip,.top-action,.awrd-ok,.adv-grade,.fx-skip,
   .shop2-tabs button,.mm-pop-actions button,.merchant-confirm-actions button,.battle-wait button,
   .mk .actions button:not(.lf-act),.adv-actions button,.rh-employee,.adv-giveup,.lf-act,.lf-use,.lf-cancel),
 body :is(#opening-skip,#luck-notice button,.record-dialog button){
@@ -5008,7 +4957,7 @@ body :is(.inn-start,.register-button,.rh-action,.shop2-buy,.mm-btn,[data-act="re
   padding-inline:max(12px,.84em)
 }
 body :is(.inn-close,.cross,.mm-close,.mm-detail-x,.merchant-close,.atlas-close,.awrd-x,.wardrobe-back,.draw-help,
-  .help-button,.facility-info-button,.book-form-arrow,.mm-pop [data-mm="plus"],.mm-pop [data-mm="minus"]){
+  .help-button,.facility-info-button,.catalog-display .book-home,.book-form-arrow,.mm-pop [data-mm="plus"],.mm-pop [data-mm="minus"]){
   background:var(--wf-symbol,var(--wf-close)) center/var(--wf-symbol-size,38px) auto no-repeat!important;
   color:transparent!important;border:0!important;box-shadow:none!important;border-radius:0!important;text-shadow:none!important;
   padding:0!important
@@ -5017,11 +4966,11 @@ body button:is(.inn-close,.cross,.mm-close,.mm-detail-x,.merchant-close,.atlas-c
   width:44px;min-width:44px;height:44px;min-height:44px;flex-shrink:0
 }
 :is(.facility-info-button,.draw-help,.help-button){--wf-symbol:var(--wf-info);--wf-symbol-size:34px}
-.wardrobe-back,.book-form-arrow{--wf-symbol:var(--wf-back)}
+.wardrobe-back,.book-form-arrow,.catalog-display .book-home{--wf-symbol:var(--wf-back)}
 [data-mm="plus"]{--wf-symbol:var(--wf-plus)}
 [data-mm="minus"]{--wf-symbol:var(--wf-minus)}
 #layer .facility-info-button::before,body :is(.wardrobe-back,.book-form-arrow,.inn-close,.cross,.mm-detail-x,.mm-close) svg,
-#layer .merchant-close img,#top .top-action::before{display:none}
+#layer .merchant-close img,.catalog-display .book-home svg,#top .top-action::before{display:none}
 body :is(.top-action,.register-button,.inn-close,.inn-start,.rh-action,.mm-btn,.cross,.facility-info-button,.shop2-buy,.mm-close,.mm-detail-x,[data-act="request-give"],.lf-use,.lf-cancel,.shop2-pull):focus-visible{
   outline:2px solid #ffe491!important;outline-offset:-2px
 }
@@ -5040,7 +4989,8 @@ body :is(.top-action,.register-button,.inn-close,.inn-start,.rh-action,.mm-btn,.
   width:28px;height:35px;background:var(--wf-lamp) center/contain no-repeat;
   box-shadow:none;border-radius:0;filter:drop-shadow(0 1px 6px #ff911179);margin-right:5px
 }
-#top .top-action{padding-inline:13px}
+#top .top-action{padding-inline:18px;gap:5px}
+#top .top-action i{width:24px;height:24px}
 #top .chip,#top .merchant-return,#layer :is(.mm-tickets,.mm-period,.mm-summary),#view .shop2-wallet{
   background:var(--wf-tile);border-radius:1px;border:1px solid #180a05;box-shadow:inset 0 0 0 1px #926136,0 1px #6c411f
 }
@@ -5048,13 +4998,11 @@ body :is(.top-action,.register-button,.inn-close,.inn-start,.rh-action,.mm-btn,.
   border-image:var(--wf-rim) 352 256 192 / 29px 21px 16px repeat;background:var(--wf-board);background-clip:padding-box
 }
 #app #tabs::before{border-width:8px 7px 6px;border-style:solid;border-color:transparent}
-#app #tabs button[aria-current]::before{
-  border-image:var(--wf-gold) 64 80 48 fill / 13px 18px 11px;inset:0 1px
+#app #tabs button[aria-current="page"]::before{
+  border-image:var(--wf-gold) 64 80 48 fill / 10px 15px 8px;inset:0 2px
 }
 #app #tabs button+button::after{background:#8f552d}
 #keeper-hud .kh-panel{border-width:12px 10px 9px;border-image-width:41px 30px 22px}
-#event-dock .dock-button{background:var(--wf-board);border:1px solid #2f1506;box-shadow:var(--wf-line);border-radius:3px}
-#event-dock .dock-button img{scale:.88}
 body #view .lodging-panel{border-width:8px 7px 6px;border-color:transparent}
 .lodging-panel .lodging-header{background:var(--wf-tile);color:#ffe4aa;border-color:#a06738;text-shadow:var(--wf-letter)}
 .lodging-panel .lodging-header::before{border:0;background:none}
@@ -5070,12 +5018,7 @@ body #toast,#app .battle-wait,body #upgrade-guide #book-guide-note,
 #device-gate .gate-turn{border-color:var(--wf-honey)}
 #loading .loading-box{padding:8px 39px 13px}
 body #loading .loading-bar,.sheet .build-bar,.mm-plot-bar{border-color:#1d0a05;box-shadow:0 0 0 1px #a26636,inset 0 2px 5px #09040098}
-#layer .away-report-depth{border-image:var(--wf-lit) 352 256 192 / 75px 55px 41px repeat;background:var(--wf-board);background-clip:padding-box}
-#layer .away-report-depth::before{inset:-9px -19px 0}
-#layer .away-report-depth .awrd-title{background:var(--wf-board);border:1px solid #a86935;box-shadow:var(--wf-line)}
-#layer .away-report-depth .awrd-title h2{color:var(--wf-cream);text-shadow:var(--wf-letter)}
-#layer .sheet .awrd-x{--wf-symbol-size:min(38px,100%)}
-#layer .sheet .awrd-x::before,#layer .sheet .awrd-ok::before,.book-form-arrow::before{display:none}
+.book-form-arrow::before{display:none}
 .book-form-arrow[data-step="1"]{scale:-1 1}
 #layer .request-panel .request-back{background:var(--wf-back) center/36px no-repeat!important;color:transparent!important;border:0!important;text-shadow:none!important}
 #layer .sheet>.request-panel .request-layout{background:var(--wf-board)}
@@ -5099,15 +5042,36 @@ body #loading .loading-bar,.sheet .build-bar,.mm-plot-bar{border-color:#1d0a05;b
 body.page #view:not(:has(>.battle-stage,>.catalog-book)){
   background:radial-gradient(ellipse at 50% 20%,#18090522,#100503ab),var(--wf-board)
 }
-#view .guestbook:not(.catalog-book) .book-cover{
+#view .guest-records .book-cover{
   background:var(--wf-board);border-radius:0;border:2px solid transparent;
   border-image:var(--wf-rim) 352 256 192 / 36px 26px 20px repeat;box-shadow:0 5px 14px #1207048c
 }
 #view .guestbook .book-cover::before,#view .guestbook .book-corner{display:none}
 #view .guestbook .book-mast{color:var(--wf-cream);text-shadow:0 2px #210b03}
-#view .guestbook:not(.catalog-book) .book-mast{
-  background:var(--wf-soft);border:1px solid transparent;isolation:isolate;
-  border-image:var(--wf-lit) 352 256 192 / 42px 31px 23px repeat;padding-inline:32px
+/* 목록과 가방은 한 틀로 감싸서 양피지가 나무 테두리를 덮지 않게 한다. */
+#view .catalog-display .book-cover{
+  border:solid transparent;border-width:13px 10px 9px;border-radius:0;
+  border-image:var(--wf-lit) 352 256 192 / 40px 29px 22px repeat;
+  background:var(--wf-soft);background-clip:padding-box;box-shadow:0 5px 14px #1207048c
+}
+#view .catalog-display .book-mast{padding:0 18px 2px;background:transparent;border-bottom:2px solid #a06935}
+#view .guest-records .book-mast{
+  padding:13px 37px 10px;background:var(--wf-soft);border:1px solid transparent;
+  border-image:var(--wf-lit) 352 256 192 / 42px 31px 23px repeat
+}
+#view .guest-records .book-brand{gap:14px}
+#view .guest-records .book-home,#view .guest-records .book-flip{
+  justify-content:center;gap:3px;padding:0 19px;min-height:44px;font:600 14px/1.2 Paperlogy,sans-serif;white-space:nowrap
+}
+#view .guest-records .book-home .book-icon{width:18px;height:18px}
+@media(min-width:700px) and (min-height:501px){
+  #view .guest-records .book-brand{display:grid;grid-template-columns:1fr auto 1fr;width:100%}
+  #view .guest-records .book-home{justify-self:start}
+}
+@media(max-height:500px),(max-width:699px){
+  #view .guest-records .book-mast{padding:9px 26px 7px;border-image-width:30px 22px 16px}
+  #view .guest-records .book-brand{gap:8px}
+  #view .guest-records .book-home,#view .guest-records .book-flip{padding-inline:14px;font-size:13px}
 }
 #view .guestbook .book-mast::after{display:none}
 #view .catalog-book .book-mast{
@@ -5115,7 +5079,6 @@ body.page #view:not(:has(>.battle-stage,>.catalog-book)){
 }
 #view .catalog-book .book-mast h1{color:#ffe0a5;font-family:SignHeading,Paperlogy,sans-serif}
 #view .guestbook .book-mast .book-brand{color:#ffe7bb}
-#view .guestbook .book-home{padding-inline:12px;min-width:45px}
 #view .catalog-choice .catalog-choice-label{text-shadow:0 1px #ffedbf}
 #view .book-content .book-page-head,#view .guestbook .book-page-head{border-bottom-color:#b27e45}
 #view .guestbook .book-counter{color:#ffe3ac}
@@ -5129,12 +5092,20 @@ body.page #view:not(:has(>.battle-stage,>.catalog-book)){
   background:var(--wf-board);border-image:var(--wf-rim) 352 256 192 / 38px 28px 21px repeat;border-radius:0;
   box-shadow:0 6px 12px #10050665
 }
+#view .shop2 .shop2-tabs{border-style:solid;border-color:transparent;border-width:12px 9px 9px}
 #view .shop2 .shop2-tabs p{color:#ffdc9f}
+@media(min-width:641px) and (max-width:940px),(min-width:641px) and (max-height:710px){
+  #view .shop2 .shop2-tabs{padding:7px 5px}
+  #view .shop2-tabs button{padding-inline:15px;gap:5px;font-size:14px}
+  #view .shop2-tabs button::before{width:20px;height:20px}
+}
+@media(max-width:640px){
+  #view .shop2-tabs button{padding-inline:12px}
+}
 #view .shop2 :is(.shop2-card,.shop2-ticket){border-image:var(--wf-rim) 352 256 192 / 29px 21px 16px repeat;background:var(--wf-tile);background-clip:padding-box}
 #view .shop2 :is(.shop2-card h3,.shop2-ticket-info h3){color:var(--wf-cream);text-shadow:var(--wf-letter)}
-#view .shop2 .shop2-buy{padding-inline:8px}
+#view .shop2 .shop2-buy{padding-inline:15px}
 #view .shop2 .shop2-gacha{box-shadow:inset 0 0 12px #28120488}
-#view .shop2-pulls .shop2-pull{background-color:transparent}
 #layer .sheet .wardrobe-comparison,#layer .sheet .wardrobe-info{border-color:#af783c}
 #layer .sheet .wardrobe-list{scrollbar-color:#b47b41 #301510}
 #layer .sheet .costume-dialog>.keeper-header{color:var(--wf-cream)}
@@ -5212,7 +5183,8 @@ body dialog.mm-pop .mm-pop-head{min-height:46px}
   #layer .sheet:has(>.inn-columns) .inn-name{font-size:21px;padding-top:4px}
   #layer .mk.rh .top{gap:6px}
   #app #top{gap:8px}
-  #top .top-action{padding-inline:10px}
+  #top .top-action{padding-inline:15px}
+  #top .top-action i{width:22px;height:22px}
 }
 @media(max-width:800px),(max-height:535px){
   #layer.inn-dialog .sheet:has(>.mm-farm),#layer .sheet:has(>header,>.keeper-card,>.att-calendar,>.ranking-panel,>.costume-dialog,>.request-panel),
@@ -5277,10 +5249,6 @@ body dialog.mm-pop .mm-pop-head{min-height:46px}
 #layer .sheet .merchant-confirm .merchant-confirm-paper{background:var(--wf-board);background-clip:padding-box}
 #layer .sheet .merchant-confirm-paper h3{background:none;border-bottom:1px solid #905c36}
 #layer .board-map .atlas-close{--wf-symbol-size:min(39px,100%)}
-#view .catalog-display .book-cover{border-width:0 9px 9px;background-clip:padding-box}
-#view .catalog-display .book-mast{margin-inline:-9px}
-#view .catalog-display .book-brand{padding-top:4px}
-
 #layer .sheet :is(.costume-award,.welcome-gift) [data-item-grade]{color:var(--item-ink)}
 #layer .sheet :is(.costume-award,.welcome-gift){padding-bottom:8px}
 #layer .sheet:has(.costume-award,.welcome-gift) .system-actions .wardrobe-button{
@@ -11815,7 +11783,7 @@ const WORLD={"phases":{"dawn":{"bg":"img/sky/dawn/bg.webp?h=bd87ecd8","top":"#10
 // ===== ASSET HASH START =====
 // tools/prep-assets.py 가 만든 값. 손으로 고치지 말고 도구를 다시 돌린다.
 const ASSET_HASH={"img/items/bat-wing.webp":"ee4920fd","img/items/boar-meat.webp":"db301af4","img/items/bone.webp":"229e396b","img/items/borders/border-hero.webp":"3420e809","img/items/borders/border-high.webp":"4a7086e0","img/items/borders/border-legend.webp":"a8837052","img/items/borders/border-legendary.webp":"ea04d188","img/items/borders/border-rare.webp":"b83136f1","img/items/borders/border-uncommon.webp":"2fc9b550","img/items/borders/border-unique.webp":"4ed4fb85","img/items/broken-arrow.webp":"c4513f2e","img/items/crops/blueberry.webp":"e5625b9a","img/items/crops/carrot.webp":"7aa0de53","img/items/crops/corn.webp":"48c45b2a","img/items/crops/eggplant.webp":"37cef832","img/items/crops/flame-chili.webp":"a8414a68","img/items/crops/galaxy-bean.webp":"56d8524e","img/items/crops/ghost-pumpkin.webp":"f74b68ff","img/items/crops/golden-wheat.webp":"f4c78bad","img/items/crops/moonlight-lotus.webp":"d53b99c4","img/items/crops/moonlight-mushroom.webp":"3ea1380e","img/items/crops/phoenix-fruit.webp":"6d52f58b","img/items/crops/potato.webp":"8027bd8d","img/items/crops/pumpkin.webp":"73423568","img/items/crops/radish.webp":"4851a894","img/items/crops/rainbow-corn.webp":"97f23399","img/items/crops/solar-watermelon.webp":"9a3e745f","img/items/crops/starlight-grape.webp":"77477640","img/items/crops/sunset-apple.webp":"320bc307","img/items/crops/sunset-peach.webp":"770bbd19","img/items/crops/sunshine-melon.webp":"7d777973","img/items/crops/sunshine-strawberry.webp":"b95d4f43","img/items/crops/sweet-potato.webp":"dd9aa394","img/items/crops/tomato.webp":"86eed6b8","img/items/crops/twilight-pomegranate.webp":"a4fab417","img/items/goblin-dagger.webp":"32b1bf3e","img/items/gravel.webp":"be6cafaa","img/items/leaf.webp":"2dc55012","img/items/leather.webp":"83e3d5c2","img/items/mana-stone-fragment.webp":"bc1aeaf1","img/items/pebble.webp":"bb421cfb","img/items/rope.webp":"d5efab0c","img/items/rusty-key.webp":"157362c0","img/items/skeleton-bone-fragment.webp":"4b4af2ac","img/items/slime-jelly.webp":"b143caac","img/items/spider-silk.webp":"05276df5","img/items/troll-hide.webp":"b4647603","img/items/twig.webp":"90b243ce","img/items/venom-stinger.webp":"8cc1310c","img/items/wild-mushroom.webp":"adb7aefd","img/items/wolf-tooth.webp":"ab453918","img/items/worn-glove.webp":"1db7593b","img/farm/crops-0.webp":"b45de5db","img/farm/crops-1.webp":"5e3c1dfb","img/farm/crops-2.webp":"f834a67e","img/farm/crops-3.webp":"557c473c","img/farm/crops-4.webp":"64f1eab9","img/farm/crops-5.webp":"9f27aca1","img/farm/crops-6.webp":"26ddd6c2","img/farm/crops-7.webp":"6b81c5f1","img/farm/ground.webp":"7a64bcad","img/farm/meadow/basket.webp":"3f6d6c11","img/farm/meadow/decor.webp":"0ff9f942","img/farm/meadow/shoot.webp":"5184055b","img/farm/meadow/wheat.webp":"abab482c","img/farm/meadow/wood.webp":"819897cb","img/farm/still.webp":"98f250ed","img/farm/unknown-seed.webp":"f92a9221","img/farm/wind.webp":"ff7b8cb7","img/guestbook/catalog/anonymous-guest.webp":"5697e2fe","img/guestbook/catalog/bag.webp":"5ce37547","img/guestbook/catalog/chest.webp":"82af622d","img/guestbook/catalog/mushroom-soup.webp":"9d455d96","img/guestbook/catalog/oakleaf-potion.webp":"5baa3213","img/guestbook/catalog/wooden-cookbook.webp":"bd7a9b3b","img/tutorial/bag-items.webp":"c3bcd972","img/tutorial/bathing.webp":"cdc91759","img/tutorial/guest-cards.webp":"0db8839f","img/tutorial/item-sale.webp":"d454b4b7","img/tutorial/merchant-level.webp":"1d96952d","img/tutorial/merchant-loot.webp":"37206ff0","img/tutorial/merchant-shelf.webp":"fdba49d0","img/tutorial/merchant-visit.webp":"119f0df1","img/tutorial/return-gift.webp":"7e9337f1","img/tutorial/spring-hours.webp":"d473d2b6","img/tutorial/walking.webp":"78d61a86","img/restaurant/order-tickets/apple-carrot-juice.webp":"bdc9aefc","img/restaurant/order-tickets/baked-apple.webp":"6e935cc7","img/restaurant/order-tickets/bean-bone-stew.webp":"591548c8","img/restaurant/order-tickets/bean-stew.webp":"7514d1a3","img/restaurant/order-tickets/blueberry-jam.webp":"0f2202de","img/restaurant/order-tickets/blueberry-pudding.webp":"0146f139","img/restaurant/order-tickets/boar-barbecue.webp":"5b283480","img/restaurant/order-tickets/bone-soup.webp":"a6143b28","img/restaurant/order-tickets/braised-radish.webp":"1935e398","img/restaurant/order-tickets/candied-sweet-potato.webp":"7d10e6e6","img/restaurant/order-tickets/carrot-sticks.webp":"e031231e","img/restaurant/order-tickets/chili-stir-fry.webp":"c582e9b6","img/restaurant/order-tickets/chill.webp":"48a30df4","img/restaurant/order-tickets/coin.webp":"ba502254","img/restaurant/order-tickets/cookbook.webp":"cf108762","img/restaurant/order-tickets/corn-soup.webp":"6f5420bd","img/restaurant/order-tickets/crate.webp":"3e7a6121","img/restaurant/order-tickets/eggplant-wing-stir-fry.webp":"a8cbcdbb","img/restaurant/order-tickets/flip.webp":"afcb85ec","img/restaurant/order-tickets/frame.webp":"18f30c34","img/restaurant/order-tickets/fried-bat-wings.webp":"e3facc88","img/restaurant/order-tickets/fruit-shaved-ice.webp":"bf516d6b","img/restaurant/order-tickets/fruit-stew.webp":"a4c360aa","img/restaurant/order-tickets/grape-jelly.webp":"4b15e0b2","img/restaurant/order-tickets/grape-juice.webp":"c423a21f","img/restaurant/order-tickets/grilled-corn.webp":"4b8adc28","img/restaurant/order-tickets/grilled-eggplant.webp":"8989d3e9","img/restaurant/order-tickets/grilled-mushrooms.webp":"fea7287e","img/restaurant/order-tickets/header.webp":"9d32e7ee","img/restaurant/order-tickets/lock.webp":"1ac7faff","img/restaurant/order-tickets/lotus-set.webp":"c8ecee07","img/restaurant/order-tickets/lotus-tea.webp":"3a728406","img/restaurant/order-tickets/melon-shaved-ice.webp":"f71b3c7d","img/restaurant/order-tickets/mushroom-pudding.webp":"8dca65e5","img/restaurant/order-tickets/mushroom-risotto.webp":"b0a8cd69","img/restaurant/order-tickets/mushroom-skewers.webp":"55c64d1a","img/restaurant/order-tickets/panel-wood.webp":"67f85474","img/restaurant/order-tickets/peach-pie.webp":"e232c119","img/restaurant/order-tickets/pomegranate-jelly.webp":"500f1b06","img/restaurant/order-tickets/popcorn.webp":"e6b3c960","img/restaurant/order-tickets/potato-mushroom-stir-fry.webp":"079fb280","img/restaurant/order-tickets/preserved-peaches.webp":"82a638f8","img/restaurant/order-tickets/pumpkin-pie.webp":"d2a0e75c","img/restaurant/order-tickets/pumpkin-porridge.webp":"959f7db2","img/restaurant/order-tickets/pumpkin-pudding.webp":"a8a75815","img/restaurant/order-tickets/radish-bone-soup.webp":"ab1ab182","img/restaurant/order-tickets/restaurant-lv1.webp":"def92d42","img/restaurant/order-tickets/restaurant-lv2-preview.webp":"98a3a91c","img/restaurant/order-tickets/roasted-fruit.webp":"aedbbdcd","img/restaurant/order-tickets/roasted-pumpkin.webp":"deb0a898","img/restaurant/order-tickets/roasted-sweet-potato.webp":"957c3b73","img/restaurant/order-tickets/shelf-frame.webp":"815c8ce7","img/restaurant/order-tickets/shelf-plate.webp":"b5f3e466","img/restaurant/order-tickets/shelf-wood.webp":"819897cb","img/restaurant/order-tickets/slime-pudding.webp":"bc7a50eb","img/restaurant/order-tickets/spicy-wing-stir-fry.webp":"449c476c","img/restaurant/order-tickets/steamed-potato.webp":"f627f895","img/restaurant/order-tickets/stir.webp":"98c30fe7","img/restaurant/order-tickets/strawberry-jelly.webp":"a204b92c","img/restaurant/order-tickets/strawberry-skewers.webp":"8d401fc2","img/restaurant/order-tickets/tomato-mushroom-stew.webp":"40525449","img/restaurant/order-tickets/tomato-soup.webp":"6020f710","img/restaurant/order-tickets/upgrade.webp":"297a80b2","img/restaurant/order-tickets/watermelon-punch.webp":"040007eb","img/restaurant/order-tickets/watermelon-strawberry-punch.webp":"00029916","img/restaurant/order-tickets/wheat-porridge.webp":"f97f0d6b","img/battle/allies.webp":"1eb56e3f","img/battle/ally-bar.webp":"2ac9d96c","img/battle/ally-bubble.webp":"9f5483af","img/battle/armor-1.webp":"384faba1","img/battle/armor-2.webp":"11ba925f","img/battle/armor-3.webp":"e26c2c9a","img/battle/armor-4.webp":"6968f803","img/battle/armor-5.webp":"4c01b2da","img/battle/armor-6.webp":"0c096ba9","img/battle/armor-7.webp":"fe47e9a6","img/battle/axe-1.webp":"475b49b3","img/battle/axe-2.webp":"7c4d43a8","img/battle/axe-3.webp":"007a52b9","img/battle/axe-4.webp":"79cfa707","img/battle/axe-5.webp":"e1a5fcf6","img/battle/axe-6.webp":"c5d17ef1","img/battle/axe-7.webp":"f1d8d36e","img/battle/board.webp":"11431cb1","img/battle/boulder-1.webp":"c8fc3b44","img/battle/boulder-2.webp":"c9161d90","img/battle/boulder-3.webp":"63a6fdb6","img/battle/boulder-4.webp":"39181282","img/battle/boulder-5.webp":"cb5cbddb","img/battle/bow-1.webp":"47bdc2b6","img/battle/bow-2.webp":"96b27a70","img/battle/bow-3.webp":"842017eb","img/battle/bow-4.webp":"f2eb921f","img/battle/bow-5.webp":"3a598d2f","img/battle/bow-6.webp":"a174acfd","img/battle/bow-7.webp":"22578dfa","img/battle/chests/armor.webp":"54b7c88c","img/battle/chests/weapon.webp":"4ce85d99","img/battle/discard.webp":"93f00b26","img/battle/doping-1.webp":"6b9934ca","img/battle/doping-2.webp":"6829dc95","img/battle/doping-3.webp":"ce60fe76","img/battle/doping-4.webp":"d12195a8","img/battle/doping-5.webp":"238ddd8a","img/battle/enemies.webp":"013d895a","img/battle/focus-1.webp":"0595b869","img/battle/focus-2.webp":"1addbbf9","img/battle/focus-3.webp":"4d64dc89","img/battle/focus-4.webp":"9806a9bf","img/battle/focus-5.webp":"df4acdd7","img/battle/forest.webp":"79dbb874","img/battle/heavyKick-1.webp":"53ab124b","img/battle/heavyKick-2.webp":"c4c0b74b","img/battle/heavyKick-3.webp":"5e59a1e9","img/battle/heavyKick-4.webp":"4ea15826","img/battle/heavyKick-5.webp":"ae119d38","img/battle/heavyPunch-1.webp":"9a8a47aa","img/battle/heavyPunch-2.webp":"24fa5cd7","img/battle/heavyPunch-3.webp":"5b850778","img/battle/heavyPunch-4.webp":"da30eb18","img/battle/heavyPunch-5.webp":"ba4153af","img/battle/heavySwing-1.webp":"c591568e","img/battle/heavySwing-2.webp":"29d858e2","img/battle/heavySwing-3.webp":"221edf7a","img/battle/heavySwing-4.webp":"458dd717","img/battle/heavySwing-5.webp":"d0ab56f0","img/battle/helm-1.webp":"329a653d","img/battle/helm-2.webp":"dd023617","img/battle/helm-3.webp":"5ebc0cef","img/battle/helm-4.webp":"b9475b7b","img/battle/helm-5.webp":"d8a75fee","img/battle/helm-6.webp":"c827a5dd","img/battle/helm-7.webp":"8c2b5e6d","img/battle/home.json":"64c3264e","img/battle/home.webp":"1f3e352a","img/battle/kick-1.webp":"da988a6d","img/battle/kick-2.webp":"3f474538","img/battle/kick-3.webp":"d86f766f","img/battle/kick-4.webp":"e37989d7","img/battle/kick-5.webp":"4c48e349","img/battle/lunch-1.webp":"8de0bee5","img/battle/lunch-2.webp":"412fe073","img/battle/lunch-3.webp":"c514cdba","img/battle/lunch-4.webp":"2e04d3fe","img/battle/lunch-5.webp":"ddf0d53e","img/battle/magic.webp":"038847cd","img/battle/overview.json":"bbcca0ca","img/battle/overview.webp":"963897f1","img/battle/preparation.json":"0945483d","img/battle/preparation.webp":"ded5473d","img/battle/punch-1.webp":"9b6f3292","img/battle/punch-2.webp":"8e983fc9","img/battle/punch-3.webp":"22d80460","img/battle/punch-4.webp":"e647d7bc","img/battle/punch-5.webp":"3fbca17b","img/battle/queue.webp":"4b653020","img/battle/rest-1.webp":"e4a952c9","img/battle/rest-2.webp":"88fa9283","img/battle/rest-3.webp":"de941a26","img/battle/rest-4.webp":"4b7275bd","img/battle/rest-5.webp":"301ace42","img/battle/route.webp":"4c7e53ef","img/battle/shield-1.webp":"547074a7","img/battle/shield-2.webp":"e235547b","img/battle/shield-3.webp":"3b302083","img/battle/shield-4.webp":"7881b122","img/battle/shield-5.webp":"cb977808","img/battle/shield-6.webp":"4ea44f62","img/battle/shield-7.webp":"fc078a09","img/battle/smash-1.webp":"fe381432","img/battle/smash-2.webp":"4a373f11","img/battle/smash-3.webp":"5e25fcee","img/battle/smash-4.webp":"6f081f7f","img/battle/smash-5.webp":"5d986f2d","img/battle/stone-1.webp":"30711cdc","img/battle/stone-2.webp":"8356ed43","img/battle/stone-3.webp":"7235be29","img/battle/stone-4.webp":"63a7291d","img/battle/stone-5.webp":"91396ea9","img/battle/summon.webp":"e390c42d","img/battle/swing-1.webp":"5e8d9e80","img/battle/swing-2.webp":"3769db57","img/battle/swing-3.webp":"93e52044","img/battle/swing-4.webp":"6bd9a348","img/battle/swing-5.webp":"4dcd8298","img/battle/sword-1.webp":"1444c010","img/battle/sword-2.webp":"cf64e1a8","img/battle/sword-3.webp":"a24f12f1","img/battle/sword-4.webp":"8adfa36f","img/battle/sword-5.webp":"90182fc8","img/battle/sword-6.webp":"22227a51","img/battle/sword-7.webp":"cbb62ad3","img/battle/thrust-1.webp":"09c6792e","img/battle/thrust-2.webp":"d1f33fbc","img/battle/thrust-3.webp":"657a81fc","img/battle/thrust-4.webp":"dc4c23b7","img/battle/thrust-5.webp":"c7e26b64","img/battle/triple-1.webp":"71d562cc","img/battle/triple-2.webp":"bc9525ac","img/battle/triple-3.webp":"5a66f1cb","img/battle/triple-4.webp":"49e6cea7","img/battle/triple-5.webp":"6effcd8c","img/battle/vfx/armor_base.webp":"27a68530","img/battle/vfx/armor_enhanced.webp":"fd3a24ef","img/battle/vfx/armor_high.webp":"1201798a","img/battle/vfx/armor_ultimate.webp":"972c1048","img/battle/vfx/axe_base.webp":"dcef0b9c","img/battle/vfx/axe_enhanced.webp":"f3cf4baa","img/battle/vfx/axe_high.webp":"1d3a5022","img/battle/vfx/axe_ultimate.webp":"8c6f5c91","img/battle/vfx/block_base.webp":"327cf59c","img/battle/vfx/boulder_base.webp":"849f63bc","img/battle/vfx/boulder_enhanced.webp":"901bc92e","img/battle/vfx/boulder_ultimate.webp":"631f1bbd","img/battle/vfx/bow_base.webp":"5cbe60b0","img/battle/vfx/bow_enhanced.webp":"59480c34","img/battle/vfx/bow_high.webp":"90fdc535","img/battle/vfx/bow_ultimate.webp":"f9ec9202","img/battle/vfx/doping_base.webp":"beacb34a","img/battle/vfx/doping_enhanced.webp":"76c0e80e","img/battle/vfx/doping_ultimate.webp":"8acfc44d","img/battle/vfx/enemy_hit_base.webp":"667a347b","img/battle/vfx/focus_base.webp":"c431b387","img/battle/vfx/focus_enhanced.webp":"433529af","img/battle/vfx/focus_ultimate.webp":"2a3fd795","img/battle/vfx/frames.json":"9d1011ac","img/battle/vfx/heavyKick_base.webp":"fc4ba3df","img/battle/vfx/heavyKick_enhanced.webp":"552fd8bd","img/battle/vfx/heavyKick_ultimate.webp":"b6453dde","img/battle/vfx/heavyPunch_base.webp":"9a49843e","img/battle/vfx/heavyPunch_enhanced.webp":"783b2337","img/battle/vfx/heavyPunch_ultimate.webp":"03bf4ac1","img/battle/vfx/heavySwing_base.webp":"eeea5e61","img/battle/vfx/heavySwing_enhanced.webp":"766f107c","img/battle/vfx/heavySwing_ultimate.webp":"1828a06c","img/battle/vfx/helm_base.webp":"2645c618","img/battle/vfx/helm_enhanced.webp":"3e9a408c","img/battle/vfx/helm_high.webp":"2142de5c","img/battle/vfx/helm_ultimate.webp":"716cfeec","img/battle/vfx/kick_base.webp":"1313c0a6","img/battle/vfx/kick_enhanced.webp":"81ab1a61","img/battle/vfx/kick_ultimate.webp":"d939ef14","img/battle/vfx/lunch_base.webp":"8a520673","img/battle/vfx/lunch_enhanced.webp":"87046d19","img/battle/vfx/lunch_ultimate.webp":"2db24b5a","img/battle/vfx/punch_base.webp":"e3885692","img/battle/vfx/punch_enhanced.webp":"ae6b2807","img/battle/vfx/punch_ultimate.webp":"0a149583","img/battle/vfx/rest_base.webp":"3e5175bd","img/battle/vfx/rest_enhanced.webp":"fdc18931","img/battle/vfx/rest_ultimate.webp":"0d86400c","img/battle/vfx/shield_base.webp":"b8c8cb10","img/battle/vfx/shield_break_base.webp":"a3bccfbb","img/battle/vfx/shield_enhanced.webp":"17ce075e","img/battle/vfx/shield_high.webp":"1d934e31","img/battle/vfx/shield_ultimate.webp":"3a759655","img/battle/vfx/smash_base.webp":"51e6caa8","img/battle/vfx/smash_enhanced.webp":"ec68d93d","img/battle/vfx/smash_ultimate.webp":"a426ce9d","img/battle/vfx/stone_base.webp":"38242036","img/battle/vfx/stone_enhanced.webp":"275f8776","img/battle/vfx/stone_ultimate.webp":"0b91343f","img/battle/vfx/swing_base.webp":"5e817e2d","img/battle/vfx/swing_enhanced.webp":"90a3ff71","img/battle/vfx/swing_ultimate.webp":"68911dbb","img/battle/vfx/sword_base.webp":"74b03cca","img/battle/vfx/sword_enhanced.webp":"d4d9aa0a","img/battle/vfx/sword_high.webp":"0433cd84","img/battle/vfx/sword_ultimate.webp":"0c9ff17b","img/battle/vfx/thrust_base.webp":"94d29fab","img/battle/vfx/thrust_enhanced.webp":"5e582cd0","img/battle/vfx/thrust_ultimate.webp":"7aec7933","img/battle/vfx/triple_base.webp":"a7164bf3","img/battle/vfx/triple_enhanced.webp":"12f0ec72","img/battle/vfx/triple_ultimate.webp":"64300421","audio/battle-1.m4a":"65bacacf","audio/battle-2.m4a":"b6f92533","audio/battle-3.m4a":"0f11bac4","audio/battle-4.m4a":"0a49204b","audio/battle-5.m4a":"36e1482f","audio/battle-6.m4a":"899a6645","audio/inn-theme-2.mp3":"de4b79db","audio/inn-theme-3.mp3":"cd58d405","audio/inn-theme-4.mp3":"67d60e5f","audio/inn-theme-5.mp3":"94db9525","audio/inn-theme.mp3":"4001084b"};
-const BUILD='317b54c6921b';
+const BUILD='5775c57957d4';
 // ===== ASSET HASH END =====
 // Every picture and font address carries a fingerprint of the file, so a changed file is fetched
 // at once and an unchanged one stays cached. Addresses written in this file are stamped by the tool;
@@ -19206,8 +19174,6 @@ function syncKeeperHud(){
   const show=Boolean(state.innkeeper)&&!state.openingCue&&!openingGuest;
   hud.hidden=!show;
   if(!show)return;
-  const top=Math.round($('#top').getBoundingClientRect().bottom+8)+'px';
-  if(hud.style.top!==top)hud.style.top=top;
   const sig=keeperSig();
   const body=$('#layer [data-keeper-info]');
   if(body&&body.dataset.sig!==sig)updateKeeperInfo(body,sig);
@@ -20700,6 +20666,12 @@ function closeMinigameGuide(){
   if(advGame)advGame.resume?.();
   else if(mode==='first')beginAdventureGame();
 }
+// 강담 방문 시간표가 떠 있으면 그 아래로 내려 겹치지 않게 한다.
+function positionEventDock(dock){
+  const merchant=$('#merchant-return');
+  const top=Math.round(Math.max($('#top').getBoundingClientRect().bottom,merchant&&!merchant.hidden?merchant.getBoundingClientRect().bottom:0)+8)+'px';
+  if(dock.style.top!==top)dock.style.top=top;
+}
 // 오른쪽 위에 떠 있는 이벤트 아이콘. 서명한 뒤에 보이고, 오늘 출석하지 않았으면 빨간 점이 붙는다.
 function syncEventDock(){
   const dock=$('#event-dock');
@@ -20707,10 +20679,7 @@ function syncEventDock(){
   const show=Boolean(state.innkeeper)&&!state.openingCue&&!openingGuest;
   dock.hidden=!show;
   if(!show)return;
-  // 강담 방문 시간표가 떠 있으면 그 아래로 내려 겹치지 않게 한다.
-  const merchant=$('#merchant-return');
-  const top=Math.round(Math.max($('#top').getBoundingClientRect().bottom,merchant&&!merchant.hidden?merchant.getBoundingClientRect().bottom:0)+8)+'px';
-  if(dock.style.top!==top)dock.style.top=top;
+  positionEventDock(dock);
   const button=dock.querySelector('[data-act="attendance"]');
   const can=attendanceStatus(state).canClaim;
   if(button.hasAttribute('data-unread')!==can)button.toggleAttribute('data-unread',can);
@@ -20780,9 +20749,9 @@ function awayModal(a){
   const elapsed=formatElapsedTime(ran);
   const percent=Math.max(0,Math.min(100,ran/MAX_OFF*100));
   const stat=(icon,label,value)=>'<div><dt><i class="awrd-ico awrd-ico-'+icon+'" aria-hidden="true"></i><span>'+label+'</span></dt><dd>'+esc(value)+'</dd></div>';
-  const html='<div class="away-stats away-report-depth">'
-    +'<header class="awrd-title"><i class="awrd-moon" aria-hidden="true"></i><h2 id="away-title">자리를 비운 동안</h2><i class="awrd-spark" aria-hidden="true"></i></header>'
-    +'<button type="button" class="awrd-x" data-act="close" aria-label="닫기"></button>'
+  const html='<header><h2 id="away-title">자리를 비운 동안</h2>'
+    +'<button type="button" class="inn-close awrd-x" data-act="close" aria-label="닫기"></button></header>'
+    +'<div class="away-stats away-report-depth">'
     +'<section class="awrd-time awrd-paper awrd-bevel" aria-label="운영 시간">'
       +'<div class="awrd-time-meta"><i class="awrd-ico awrd-ico-time" aria-hidden="true"></i><div><span class="awrd-time-label">운영 시간</span><div class="awrd-time-value"><strong>'+esc(elapsed)+'</strong><small>/ '+esc(maximum)+'</small></div></div></div>'
       +'<div class="awrd-meter"><p class="awrd-limit">'+(full?esc(maximum)+' 한도 도달':esc(maximum)+'까지 운영')+'</p>'
@@ -22528,13 +22497,15 @@ function syncDeviceGate(){
 }
 syncDeviceGate();
 window.addEventListener('resize',syncDeviceGate);
-// 창이 뜰 자리: 위쪽 설정 줄 아래 ~ 아래 메뉴 줄 위(태블릿 CSS에서만 쓴다). 두 줄 크기가 바뀔 때마다 다시 잰다.
+// 설정 줄과 하단 메뉴 사이의 영역을 다시 재고, 창이 열려 있을 때도 여관 양쪽 표시를 맞춘다.
 function syncModalFrame(){
   alignCostumeReveal();
   const top=$('#top').getBoundingClientRect(),tabs=$('#tabs').getBoundingClientRect(),gap=8;
   const root=document.documentElement.style;
   root.setProperty('--frame-top',Math.round(top.height?top.bottom+gap:12)+'px');
   root.setProperty('--frame-bottom',Math.round(tabs.height?window.innerHeight-tabs.top+gap:12)+'px');
+  const dock=$('#event-dock');
+  if(dock&&!dock.hidden)positionEventDock(dock);
   // 위아래 메뉴를 뺀 실제 옷장 너비로 칸 수를 다시 맞춘다.
   fillWardrobeGrid();
   fitConstruction();

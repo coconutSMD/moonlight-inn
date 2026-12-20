@@ -896,6 +896,13 @@ def check_shop_and_battle_tickets(browser, url):
         page.locator('.battle-access button').filter(has_text=label).first.evaluate("el => el.click()", timeout=30000)
 
     page.locator('#tabs [data-tab="shop"]').tap()
+    # 나무 단추의 양쪽 장식을 피해 아이콘과 글자를 놓는다.
+    assert page.locator('.shop2-tabs button').evaluate_all("""buttons => buttons.length>0 && buttons.every(b => {
+        const box=b.getBoundingClientRect(), icon=getComputedStyle(b,'::before'), label=new Range();
+        label.selectNodeContents(b.firstChild);
+        return parseFloat(getComputedStyle(b).paddingLeft)>=14 && parseFloat(icon.height)<=box.height-16
+            && label.getBoundingClientRect().right<=box.right-10;
+    })""")
     page.locator('[data-act="shop-tab"][data-id="cash"]').tap()
     page.locator('[data-act="costume-exchange"]').tap()
     expect(dialog).to_have_accessible_name('코스튬 뽑기권 교환')
@@ -1028,7 +1035,19 @@ def check_item_backgrounds(browser, url):
     expect(badge).to_have_css("background-color", "rgb(140, 41, 35)")
     expect(page.locator("#loading")).to_be_hidden(timeout=30000)
     expect(page.locator("[data-tab=bag]")).to_be_enabled()
+    assert page.locator('#event-dock .dock-button').evaluate_all("""buttons => buttons.length===2 && buttons.every(b => {
+        const css=getComputedStyle(b);
+        return css.backgroundImage==='none' && css.backgroundColor==='rgba(0, 0, 0, 0)' && css.boxShadow==='none';
+    })""")
+    assert page.locator('#tabs button:enabled').evaluate_all("""buttons => buttons.every(b => {
+        const box=b.getBoundingClientRect(), icon=b.querySelector('i').getBoundingClientRect();
+        return icon.top>=box.top+7 && icon.bottom<=box.bottom-7;
+    })""")
     page.locator("[data-tab=bag]").tap()
+    assert page.locator('.bag-board .book-cover').evaluate("""el => {
+        const frame=el.getBoundingClientRect(), album=el.querySelector('.catalog-album').getBoundingClientRect();
+        return album.left>=frame.left+8 && album.right<=frame.right-8 && album.bottom<=frame.bottom-8;
+    }""")
     check_board(page, len(grades))
     page.set_viewport_size(size)
     expect(page.locator(".bag-board .catalog-slot:visible")).to_have_count(60)

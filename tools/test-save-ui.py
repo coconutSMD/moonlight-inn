@@ -1038,15 +1038,23 @@ def check_return_settlements(browser, public):
             expect(report.locator("li")).to_have_text(["나뭇가지+1"] if gift else [])
             expect(report.get_by_role("button", name="닫기")).to_have_count(2)
             if rate and gift:
-                # 낮은 가로 화면에서도 골드, 재료, 닫기 버튼이 서로 겹치지 않아야 한다.
-                page.set_viewport_size({"width": 844, "height": 390})
-                expect(report.locator("li")).to_be_in_viewport(ratio=1)
-                assert report.evaluate("""el => {
-                    const rect = q => el.querySelector(q).getBoundingClientRect();
-                    return el.scrollWidth === el.clientWidth && el.scrollHeight === el.clientHeight
-                        && rect('.awrd-gold').bottom <= rect('li').top
-                        && rect('li').bottom <= rect('.awrd-ok').top;
-                }""")
+                # 머리줄의 ×와 아래 닫기 버튼은 항상 틀 안에 있고 보상과 겹치지 않는다.
+                for width, height in [(1143, 759), (914, 607), (844, 390)]:
+                    page.set_viewport_size({"width": width, "height": height})
+                    expect(report.locator("li")).to_be_in_viewport(ratio=1)
+                    assert report.evaluate("""el => {
+                        const rect = q => el.querySelector(q).getBoundingClientRect();
+                        const frame=el.getBoundingClientRect(), title=rect('#away-title');
+                        const x=rect('.awrd-x'), ok=rect('.awrd-ok');
+                        const hit = r => document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)?.dataset.act==='close';
+                        return el.scrollWidth === el.clientWidth && el.scrollHeight === el.clientHeight
+                            && frame.top>=0 && frame.bottom<=innerHeight
+                            && title.top>frame.top && title.right<=x.left && x.right<frame.right
+                            && x.top>frame.top && x.bottom<=rect('.awrd-time').top
+                            && x.height>=44 && ok.height>=44 && hit(x) && hit(ok)
+                            && rect('.awrd-gold').bottom<=rect('li').top
+                            && rect('li').bottom<=ok.top && ok.bottom<=frame.bottom-12;
+                    }"""), (width, height)
             report.locator(".awrd-x" if gift and not rate else ".awrd-ok").click()
         else:
             expect(report).to_have_count(0)
