@@ -781,14 +781,21 @@ def check_guest_skill(browser, url, captures=None):
     ctx.close()
 
 
+def check_window_art(element, name, prop="border-image-source"):
+    """Check the rendered frame or control, including dialogs with their own styles."""
+    expect(element).to_have_css(prop, re.compile(r"windows-f/" + re.escape(name) + r"\.webp\?h="))
+
+
 def check_facility_info(page, name, level, labels, *, status=None):
     """Open information from the active facility's header and return to it."""
     expect(page.locator('#world [data-act="facility-info"]')).to_have_count(0)
     root = page.locator("#layer :is(header, .mk .top, .mm-head)")
     button = root.get_by_role("button", name=name + " 정보 보기", exact=True)
+    check_window_art(button, "info", "background-image")
     button.click()
     panel = page.locator("#facility-popup")
     expect(panel).to_have_accessible_name(name + " 정보")
+    check_window_art(panel, "frame-lantern")
     expect(panel.locator(".inn-current .inn-name")).to_have_text(f"{name} {level}레벨")
     stats = panel.locator(".inn-next .inn-stats")
     expect(stats.locator("dt")).to_have_text(labels)
@@ -843,11 +850,14 @@ def check_lantern_ticket(browser, url):
     dialog = page.locator('#time-confirm')
     use = dialog.locator('[data-act="ticket-use"]')
     expect(dialog.locator('#time-title')).to_have_text('여관 즉시 완료')
+    check_window_art(dialog, "frame-lantern")
     expect(dialog.locator('.lf-have')).to_have_text('1장 부족')
     expect(use).to_have_text('2장 사용')
+    check_window_art(use, "button-disabled")
     expect(use).to_be_disabled()
     page.clock.set_fixed_time(start + timedelta(seconds=1))
     expect(dialog.locator('#lf-before')).to_have_text('2시간')
+    check_window_art(use, "button-gold")
     expect(use).to_have_text('1장 사용')
     expect(use).to_be_enabled()
     page.keyboard.press("Escape")
@@ -856,6 +866,7 @@ def check_lantern_ticket(browser, url):
     page.locator("#keeper-hud").tap()
     assert page.locator('#layer .sheet').evaluate("el => el.scrollHeight <= el.clientHeight")
     hp = page.locator('.time-use[data-job="hp"]')
+    check_window_art(hp, "button-gold")
     hp.tap()
     expect(dialog.locator('#lf-before')).to_have_text('3 / 10')
     expect(dialog.locator('#lf-after')).to_have_text('10 / 10')
@@ -888,6 +899,8 @@ def check_shop_and_battle_tickets(browser, url):
     page.locator('[data-act="shop-tab"][data-id="cash"]').tap()
     page.locator('[data-act="costume-exchange"]').tap()
     expect(dialog).to_have_accessible_name('코스튬 뽑기권 교환')
+    check_window_art(dialog, "frame-lantern")
+    check_window_art(use, "button-gold")
     expect(dialog.locator('#lf-before')).to_have_text('0장')
     expect(dialog.locator('#lf-after')).to_have_text('1장')
     use.tap()
@@ -897,8 +910,10 @@ def check_shop_and_battle_tickets(browser, url):
     command('이어하기')
     command('소환')
     expect(dialog).to_have_accessible_name('마력 충전')
+    check_window_art(dialog, "frame-lantern")
     expect(dialog.locator('#lf-before')).to_have_text('0 / 30')
     expect(dialog.locator('#lf-after')).to_have_text('30 / 30')
+    check_window_art(use, "button-gold")
     dialog.locator('.lf-cancel').tap()
     assert saved()["innTickets"] == 1 and saved()["battle"]["mana"] == 0
     command('마력 충전')
@@ -953,11 +968,13 @@ def check_restaurant_hearth(browser, url):
     expect(page.locator('#world [data-act="facility-info"]')).to_have_count(0)
     page.locator(".restaurant").tap()
     expect(page.locator("#restaurant-title")).to_have_text("화덕 주방")
+    check_window_art(page.locator(".mk.rh .shell"), "frame-lantern")
     check_facility_info(page, "식당", 2, labels)
     expect(page.locator(".rh-station")).to_have_count(2)
     expect(page.locator(".rh-plate-slot")).to_have_count(2)
     page.locator('[data-kitchen="recipes"][data-id="1"]').tap()
     dialog = page.locator(".mk .veil")
+    check_window_art(dialog.locator(".rh-dialog"), "frame-lantern")
     expect(dialog.locator('[data-kitchen="cook"]')).to_be_disabled()
     dialog.locator('[data-kitchen="filter"][data-id="채소류"]').tap()
     page.clock.set_fixed_time(start + timedelta(seconds=6))
@@ -1082,6 +1099,7 @@ def check_item_backgrounds(browser, url):
     farm_labels = ["밭", "시간대", "밭 상태"]
     expect(page.locator('#world [data-act="facility-info"]')).to_have_count(0)
     page.locator(".farm-site").tap()
+    check_window_art(page.locator("#layer .sheet:has(>.mm-farm)"), "frame-lantern")
     check_facility_info(page, "농장", 1, farm_labels, status="빈 밭")
     expect(page.locator(".mm-field.empty")).to_have_count(1)
     expect(page.locator('[data-mm="harvest"]')).to_be_disabled()
