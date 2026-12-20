@@ -576,9 +576,12 @@ function lesson(s){
   assert.deepEqual(interrupted.battle,before);
   assert(sim.battleMonsterTurn(b));
   assert.equal(b.mana,29);
+  assert.equal(b.board.filter(m=>m?.borrowed).length,2);
+  const practice=structuredClone(b);
   assert(sim.finishBattleGuide(s,game));
   assert(!sim.battleGuideDue(reload(s)));
   assert(!sim.finishBattleGuide(s,game));
+  return practice;
 }
 {
   const s=sim.newState();
@@ -586,38 +589,38 @@ function lesson(s){
   assert(!sim.battleGuideDue(s));
   s.inn=6;
   assert(sim.battleGuideDue(s));
-  lesson(s);
-  const b=s.battle;
-  assert.equal(b.phase,'player');
+  const practice=lesson(s),b=s.battle;
+  // 첫 전투를 이어가는 순간부터 투구만 남고 체력·마력·적과 턴은 그대로다.
+  const expected=structuredClone(practice);
+  expected.board[51]=expected.board[52]=null;
+  assert.deepEqual(b,expected);
+  assert.deepEqual(b.board.filter(Boolean),[tile('helm'),tile('helm')]);
   assert.deepEqual(b.skills,[]);
-  assert.equal(b.board.filter(m=>m?.borrowed).length,2);
   assert.deepEqual(reload(s).battle,b);
-  const extra=structuredClone(b);
+  // 구판의 대여 수량과 스테이지 검증을 유지하고, 판·책장에 남은 대여분을 복원 시 회수한다.
+  const extra=structuredClone(practice);
   extra.queue.push({...tile('punch'),borrowed:true});
   assert(!sim.battleValid(extra));
-  assert(!sim.battleValid({...b,stage:2}));
-  for(const cause of ['clear','defeat','giveUp']){
-    const copy=reload(s),c=copy.battle;
-    assert(sim.battleQueue(c,51));
-    if(cause==='clear'){
-      c.foe.hp=1;
-      c.queue.unshift(tile());
-      assert(sim.battlePass(c)&&sim.battleUse(copy));
-      assert.equal(c.phase,'won');
-      assert.deepEqual(c.board.filter(Boolean),[tile('helm'),tile('helm')]);
-    }else if(cause==='defeat'){
-      c.hp=1;
-      assert(sim.battlePass(c)&&sim.battleUse(copy)&&sim.battleMonsterTurn(c));
-      assert.equal(c.phase,'lost');
-    }else assert(sim.battleLose(c));
-    assert(![...c.queue,...c.board].some(m=>m?.id==='punch'),cause);
-    assert.deepEqual(reload(copy).battle,c);
+  assert(!sim.battleValid({...practice,stage:2}));
+  for(const merged of [false,true]){
+    const old=structuredClone(practice);
+    if(merged)assert(sim.battleMove(old,51,52));
+    assert.deepEqual(reload({...s,battle:old}).battle,expected);
+    assert(sim.battleQueue(old,52));
+    assert.deepEqual(reload({...s,battle:old}).battle,expected);
+    assert(sim.battlePass(old));
+    const resumed=reload({...s,battle:old});
+    assert.deepEqual(resumed.battle,{...expected,phase:'enemy'});
+    assert(sim.battleMonsterTurn(resumed.battle));
+    assert.equal(resumed.battle.phase,'player');
   }
-  assert(sim.battleSort(b)&&sim.battleMove(b,2,3));
-  assert.deepEqual(b.board[3],{...tile('punch',2),borrowed:true});
-  assert(sim.battleQueue(b,3));
-  assert.deepEqual(reload(s).battle,b);
-  assert(sim.battlePass(b)&&sim.battleUse(s)&&sim.battleMonsterTurn(b));
+  const mixed=structuredClone(practice);
+  assert(sim.battleQueue(mixed,51)&&sim.battleQueue(mixed,37)&&sim.battlePass(mixed));
+  const resumed=reload({...s,battle:mixed});
+  assert.equal(resumed.battle.phase,'casting');
+  assert.deepEqual(resumed.battle.queue,[tile('helm')]);
+  assert.equal(sim.battleUse(resumed).id,'helm');
+  assert.equal(resumed.battle.phase,'enemy');
   while(b.mana)assert(sim.battleSummon(b));
   assert(!b.board.some(m=>m?.id==='punch'));
 }
@@ -645,4 +648,4 @@ function lesson(s){
   r=reload(s).battle;
   assert.equal(r.site,last.id);assert.equal(r.foe.hp,620);assert(sim.battleMonster(last,1).hp>=620);
 }
-console.log('전투 OK · 운 100·재료 +1 0.5%/운 · F 18곳 90스테이지 · 스킬 15종 · 소환/합성/턴 · 장비 상자/판 유지 · 중단/복구 · 정예 마력/보스 첫 보상/증강 · 6레벨 안내/대여 회수');
+console.log('전투 OK · 운 100·재료 +1 0.5%/운 · F 18곳 90스테이지 · 스킬 15종 · 소환/합성/턴 · 장비 상자/판 유지 · 중단/복구 · 정예 마력/보스 첫 보상/증강 · 6레벨 안내 종료 즉시 대여 회수/구판 복원');
