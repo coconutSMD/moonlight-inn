@@ -31,6 +31,23 @@ function farmGame(built = true) {
 const bagCount = (s, id) => s.guestWorld.items[id] || 0;
 const setLuck = (s, luck) => game.keeperBonuses.set(s.keeper, { hp: 0, atk: 0, luck });
 
+// 가방 설명은 씨앗 8등급이 공통이고 작물 24종은 각각 다르다. 재배 시간은 별도 값이다.
+{
+  assert.equal(game.FARM_SEEDS.length, 8);
+  const descriptions = new Set();
+  for (const [index, seed] of game.FARM_SEEDS.entries()) {
+    assert.equal(seed.hours, index + 1);
+    assert.equal(seed.description, '무엇이 나올지 모르겠다. 어디서 발견한 씨앗인지도 모르겠다. 심은 시간에 따라서 열매가 달라진다는 소문이 있다.');
+    for (const crop of seed.pools.flat()) {
+      assert.ok(crop.description?.trim(), crop.name);
+      assert.doesNotMatch(crop.description, /에 심은 미지의 씨앗에서 자란/);
+      descriptions.add(crop.description);
+    }
+  }
+  assert.equal(descriptions.size, 24);
+  assert.equal(game.ITEM_CATALOG.get('crop:토마토').description, '토마토는 거꾸로 읽어도 토마토');
+}
+
 // ① 상점 씨앗 탭: 아래 네 등급, 등급마다 하루 3개, 0시 초기화, 농장 전에는 못 산다.
 {
   assert.deepEqual(game.SEED_SHOP.prices, { 일반: 50, 희귀: 150, 레어: 300, 고급: 500 });
