@@ -806,8 +806,7 @@ def check_facility_info(page, name, level, labels, *, status=None):
     expect(button).to_be_visible()
 
 
-def check_lantern_ticket(browser, url):
-    """Requote an open dialog at two hours, then cancel and spend the one ticket on HP."""
+def open_ticket_page(browser, url, **extra):
     size = {"width": 960, "height": 600}
     ctx = browser.new_context(viewport=size, screen=size, has_touch=True, is_mobile=True,
                               locale="ko-KR", reduced_motion="reduce", service_workers="block")
@@ -816,16 +815,16 @@ def check_lantern_ticket(browser, url):
     start = datetime(2026, 12, 20, 4, tzinfo=timezone.utc)
     page.clock.set_fixed_time(start)
     page.goto(url + "dev/version.json")
-    page.evaluate("""() => {
+    page.evaluate("""extra => {
         const ids=['dodoring','bami','haeba','puru','dor','solpangu'];
         localStorage.setItem('test:codex:moonlight-inn-v1:dev:confirmed-release','999.0/999.0');
         localStorage.setItem('test:codex:dev:moonlight-inn-v1', JSON.stringify({
-            v:1,season:1,innkeeper:'솔잎',inn:6,gold:4500,innTickets:1,keeper:{hp:3},buildEnd:7201000,boardBuilt:true,
+            v:1,season:1,innkeeper:'솔잎',inn:6,gold:4500,boardBuilt:true,...extra,
             examGiftClaimed:true,examGiftMaterialsClaimed:true,welcomeLevels:[2,3,5],battleGuideDone:true,
             heroes:{},parties:[],guests:[],openingCue:'',dodoringLetter:'read',nextGuest:1e12,lastSeen:Date.now(),
             discovered:ids,guestWorld:{introduced:ids,guestbookGuide:'read',itemGuide:'read',merchantGuide:'read',preferenceGuide:'read'}
         }));
-    }""")
+    }""", extra)
     page.goto(url + "dev/?t=13:00&test=codex")
     expect(page).to_have_title(re.compile(r"^\[테스트 · Codex\] 모량여관 개발판"))
     badge = page.locator("#test-profile")
@@ -833,6 +832,12 @@ def check_lantern_ticket(browser, url):
     expect(badge).to_have_text("테스트 · Codex")
     expect(badge).to_have_css("background-color", "rgb(140, 41, 35)")
     expect(page.locator("#loading")).to_be_hidden(timeout=30000)
+    return ctx, page, start
+
+
+def check_lantern_ticket(browser, url):
+    """Requote an open dialog at two hours, then cancel and spend the one ticket on HP."""
+    ctx, page, start = open_ticket_page(browser, url, innTickets=1, keeper={"hp": 3}, buildEnd=7201000)
     page.locator("#world .inn").tap()
     page.locator('.time-use[data-job="inn"]').tap()
     dialog = page.locator('#time-confirm')
@@ -858,6 +863,59 @@ def check_lantern_ticket(browser, url):
     expect(hp).to_be_disabled()
     saved = page.evaluate("JSON.parse(localStorage.getItem('test:codex:dev:moonlight-inn-v1'))")
     assert (saved["innTickets"], saved["keeper"]["hp"], saved["inn"]) == (0, 10, 6)
+    ctx.close()
+
+
+def check_shop_and_battle_tickets(browser, url):
+    """Spend the same inn-ticket balance from the shop and both mana shortcuts."""
+    start = datetime(2026, 12, 20, 4, tzinfo=timezone.utc)
+    battle = dict(site="clean-forest-path", stage=1, phase="player", cleared={}, board=[None]*70,
+                  queue=[], pendingChests=[], mana=0, regenAt=int(start.timestamp()*1000), turnSummons=11,
+                  hp=10, shield=0, used=0, foe={"name": "말랑 슬라임", "hp": 230}, skills=[], offer="",
+                  doping=0, focus=0, reward=None)
+    ctx, page, start = open_ticket_page(browser, url, innTickets=2, battle=battle)
+    dialog = page.locator('#time-confirm')
+    use = dialog.locator('.lf-use')
+
+    def saved():
+        return page.evaluate("JSON.parse(localStorage.getItem('test:codex:dev:moonlight-inn-v1'))")
+
+    def command(label):
+        # The canvas and keyboard controls dispatch the same command.
+        page.locator('.battle-access button').filter(has_text=label).first.evaluate("el => el.click()", timeout=30000)
+
+    page.locator('#tabs [data-tab="shop"]').tap()
+    page.locator('[data-act="shop-tab"][data-id="cash"]').tap()
+    page.locator('[data-act="costume-exchange"]').tap()
+    expect(dialog).to_have_accessible_name('코스튬 뽑기권 교환')
+    expect(dialog.locator('#lf-before')).to_have_text('0장')
+    expect(dialog.locator('#lf-after')).to_have_text('1장')
+    use.tap()
+    assert saved()["innTickets"] == 1 and saved()["costume"]["tickets"] == 1
+
+    page.locator('#tabs [data-tab="battle"]').tap()
+    command('이어하기')
+    command('소환')
+    expect(dialog).to_have_accessible_name('마력 충전')
+    expect(dialog.locator('#lf-before')).to_have_text('0 / 30')
+    expect(dialog.locator('#lf-after')).to_have_text('30 / 30')
+    dialog.locator('.lf-cancel').tap()
+    assert saved()["innTickets"] == 1 and saved()["battle"]["mana"] == 0
+    command('마력 충전')
+    page.clock.set_fixed_time(start + timedelta(minutes=5))
+    expect(dialog.locator('#lf-before')).to_have_text('1 / 30')
+    use.tap()
+    expect(dialog).to_have_count(0)
+    data = saved()
+    assert data["innTickets"] == 0 and data["battle"]["mana"] == 30
+    assert data["battle"]["turnSummons"] == 11
+    command('소환')
+    command('마력 충전')
+    expect(dialog.locator('.lf-have')).to_have_text('1장 부족')
+    expect(use).to_be_disabled()
+    page.clock.set_fixed_time(start + timedelta(minutes=10))
+    expect(dialog).to_have_count(0)
+    expect(page.locator('.battle-access button').filter(has_text='마력 충전')).to_be_hidden()
     ctx.close()
 
 
@@ -3437,6 +3495,7 @@ if __name__ == "__main__":
         for guest in ("sleepy-duck", "hamtori", "jweri"):
             check_level7_visit(browser, url, guest)
         check_lantern_ticket(browser, url)
+        check_shop_and_battle_tickets(browser, url)
         check_restaurant_hearth(browser, url)
         check_item_backgrounds(browser, url)
         check_relic_lock(browser, url)
