@@ -115,11 +115,15 @@ const {BATTLE_SITES:sites,BATTLE_SKILLS:skills}=sim;
   for(const id of ['sword','axe','bow','shield','helm','armor',...skills.map(s=>s.id)]){
     const skill=skills.find(s=>s.id===id);
     const type=skill?.type??(['shield','helm','armor'].includes(id)?'방어':'공격');
-    const tiers=skill?['base','base','enhanced','ultimate','ultimate']:
+    const tiers=skill?['base','base','enhanced','enhanced','ultimate']:
       ['base','base','enhanced','enhanced','high','ultimate','ultimate'];
     tiers.forEach((tier,i)=>{
       const key=id+'_'+tier,action={id,type,level:i+1};
       assert.equal(btClip(id,i+1),key);
+      if(skill){
+        const frames=type!=='공격'?40:id==='triple'?38:id==='smash'?34:26;
+        assert.equal(clips[key],frames,key);
+      }
       const n=type==='공격'?skill?.hits||1:0;
       assert.equal(check(false,action,0,[key]).length,n);
       if(type!=='버프')assert.equal(check(false,{...action,echo:2},0,[key,key]).length,2*n);
