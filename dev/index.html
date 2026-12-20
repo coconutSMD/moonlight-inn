@@ -651,69 +651,261 @@ body:has(#device-gate.rotate:not([hidden])) #app{overflow:clip}
 .system-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:10px;padding:18px 20px}
 .inn-dialog .sheet:has(#release-notice-copy){width:min(100%,550px)}
 .sheet:has(#release-notice-copy) h2 span{display:inline-block;max-width:100%}
-/* 자리를 비운 동안: art/ui/away-log/ 그림(dev/img/away/). --u는 그림 1픽셀(절반 크기 기준)의 화면 크기. */
-.inn-dialog .sheet:has(.away-log){--u:clamp(.42px,calc((100vw - 16px) / 760),.8px);width:min(100%,740px);padding:calc(var(--u)*46 + 34px) 0 0;border:0;border-radius:0;background:none;box-shadow:none;overflow-x:hidden}
-.away-log{position:relative;isolation:isolate;display:flex;flex-direction:column;gap:12px;padding:calc(var(--u)*30) 8px 6px;color:#4b2e18;
-  border-style:solid;border-color:transparent;border-width:calc(var(--u)*44) calc(var(--u)*55);border-image:url(img/away/window-frame.webp?h=929b6314) 44 55 stretch;image-rendering:pixelated;font-family:Paperlogy,sans-serif}
-.away-log::before{content:'';position:absolute;z-index:-1;inset:calc(var(--u)*-26) calc(var(--u)*-36);border:calc(var(--u)*12) solid transparent;border-image:url(img/away/parchment.webp?h=e56bbacf) 12 fill stretch}
-.away-title{position:relative;align-self:center;display:flex;align-items:center;justify-content:center;gap:10px;min-width:min(100%,calc(var(--u)*330));margin:calc(var(--u)*-74 - 30px) 0 0;box-sizing:border-box;padding:0 calc(var(--u)*26);min-height:calc(var(--u)*48);
-  border-style:solid;border-color:transparent;border-width:calc(var(--u)*12) calc(var(--u)*16);border-image:url(img/away/title-plaque.webp?h=48185c1d) 12 16 fill stretch}
-.away-title::before{content:'';position:absolute;z-index:-1;left:50%;bottom:calc(100% + var(--u)*4);width:calc(var(--u)*106);height:calc(var(--u)*42);transform:translateX(-50%);background:url(img/away/title-roof.webp?h=8adba35b) center/100% 100%}
-.inn-dialog .away-title h2{margin:0;padding:0;font:700 clamp(20px,calc(var(--u)*34),27px)/1.2 Paperlogy,sans-serif;color:#fbe8bb;text-shadow:0 2px #2f1815;white-space:nowrap}
-.away-title i{flex:none;width:calc(var(--u)*32);height:calc(var(--u)*32);background:center/100% 100% no-repeat}
-.away-title .moon{background-image:url(img/away/crescent.webp?h=1f89d39f)}.away-title .spark{width:calc(var(--u)*16);height:calc(var(--u)*16);background-image:url(img/away/sparkle.webp?h=7d6e3b03)}
-.away-x{position:absolute;top:calc(var(--u)*-62);right:calc(var(--u)*-44);width:max(44px,calc(var(--u)*56));height:max(44px,calc(var(--u)*56));padding:0;border:0;background:url(img/away/close-normal.webp?h=76b210d2) center/contain no-repeat;cursor:pointer;image-rendering:pixelated}
-@media(hover:hover){.away-x:hover{background-image:url(img/away/close-hover.webp?h=45e6e41e)}}
-.away-x:active{background-image:url(img/away/close-pressed.webp?h=03a6d385)}
-.away-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:0;padding:6px 0;border-style:solid;border-color:transparent;border-width:calc(var(--u)*12);border-image:url(img/away/stats-panel.webp?h=b18faca7) 12 fill stretch}
-.away-row>div{position:relative;display:grid;justify-items:center;gap:2px;padding:2px 4px;text-align:center}
-.away-row>div+div::before{content:'';position:absolute;left:0;top:10%;bottom:10%;width:calc(var(--u)*4);background:url(img/away/vertical-divider.webp?h=132abf2c) center/100% 100%}
-.away-row dt{display:flex;align-items:center;gap:6px;font:600 14px/1.3 Paperlogy,sans-serif;color:#6d4c2e;white-space:nowrap}
-.away-row dt i{flex:none;width:28px;height:28px;background-position:center;background-size:contain;background-repeat:no-repeat}
-.away-row dd{margin:0;font:700 clamp(19px,2.6vw,24px)/1.25 Paperlogy,sans-serif;color:#3f2814;font-variant-numeric:tabular-nums}
-.away-ico-time{background-image:url(img/away/time.webp?h=7b660040)}.away-ico-guests{background-image:url(img/away/guests.webp?h=e300b88b)}
-.away-ico-bed{background-image:url(img/away/bed.webp?h=b65278ce)}.away-ico-service{background-image:url(img/away/sparkle.webp?h=7d6e3b03);background-size:70%!important}
-.away-cols{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:12px;align-items:stretch}
-.away-box{position:relative;display:flex;flex-direction:column;padding:22px 8px 8px;margin-top:12px;border-style:solid;border-color:transparent;border-width:calc(var(--u)*12);border-image:url(img/away/detail-rewards-panel.webp?h=6bdc3132) 12 fill stretch}
-.away-box h3{position:absolute;top:-16px;left:4px;margin:0;padding:0 calc(var(--u)*20);min-height:30px;display:flex;align-items:center;box-sizing:border-box;
-  border-style:solid;border-color:transparent;border-width:calc(var(--u)*10) calc(var(--u)*16);border-image:url(img/away/section-tag.webp?h=58f0527d) 10 16 fill stretch;
-  font:700 15px/1 Paperlogy,sans-serif;color:#fbe8bb;text-shadow:0 1px #2f1815;white-space:nowrap}
-.away-slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:6px;margin:0;padding:0;list-style:none;max-height:min(300px,42vh);overflow-y:auto}
-.away-slots li{display:grid;justify-items:center;align-content:center;gap:2px;min-height:84px;padding:4px 2px;text-align:center;border-style:solid;border-color:transparent;border-width:calc(var(--u)*12);border-image:url(img/away/reward-slot.webp?h=00ffa2b5) 12 fill stretch}
-.away-slots .slot-icon{display:grid;place-items:center;width:38px;height:38px}
-.away-slots .slot-icon>img,.away-slots .slot-icon>svg{width:100%;height:100%;object-fit:contain}
-.away-slots span{font:500 13px/1.2 Paperlogy,sans-serif;color:#6d4c2e;word-break:keep-all;overflow-wrap:anywhere}
-.away-slots b{white-space:nowrap;font:700 16px/1.1 Paperlogy,sans-serif;color:#3f2814;font-variant-numeric:tabular-nums}
-@supports not selector(::-webkit-scrollbar){
-  .inn-dialog .sheet:has(.away-log),.away-slots{scrollbar-width:thin;scrollbar-color:#8a5a32 #e6cf9f}
-  .inn-dialog .sheet:has(.away-log){scrollbar-color:#8a5a32 #3a2a1e}
+/* 자리를 비운 동안 · 정산창 크기는 위아래 메뉴를 제외한 실제 표시 영역에 맞춘다. */
+#layer.inn-dialog:has(.away-report-depth){container:away / size}
+#layer.inn-dialog .sheet:has(.away-report-depth){
+  width:min(100%,876px);max-width:876px;max-height:100%;padding:25px 0 0;
+  display:flex;flex-direction:column;overflow:hidden;overscroll-behavior:contain;
+  border:0;border-radius:0;background:none;box-shadow:none;
 }
-.inn-dialog .sheet:has(.away-log)::-webkit-scrollbar,.away-slots::-webkit-scrollbar{width:10px}
-.away-slots::-webkit-scrollbar-track{margin:4px 0;border:2px solid #b8935e;border-radius:2px;background:#e6cf9f;box-shadow:inset 1px 1px #c9ab78}
-.inn-dialog .sheet:has(.away-log)::-webkit-scrollbar-track{background:#3a2a1e;border-left:2px solid #2a1c12}
-.inn-dialog .sheet:has(.away-log)::-webkit-scrollbar-thumb,.away-slots::-webkit-scrollbar-thumb{border:2px solid #4e2f14;border-radius:2px;background:linear-gradient(90deg,#b07a45 0 35%,#8a5a32 35%);box-shadow:inset 0 2px #c99158}
-.away-slots{padding-right:4px}
-.away-empty{margin:auto;font:500 14px/1.4 Paperlogy,sans-serif;color:#8a6a48}
-.away-off{display:grid;gap:6px;margin:auto 0;padding:2px 4px}
-.away-off-head{display:flex;align-items:center;gap:8px;font:600 14px/1.3 Paperlogy,sans-serif;color:#6d4c2e}
-.away-off-head i{width:28px;height:28px;background:url(img/away/time.webp?h=7b660040) center/contain no-repeat}
-.away-off-value{font:700 clamp(22px,3vw,28px)/1.1 Paperlogy,sans-serif;color:#3f2814}
-.away-off-value small{margin-left:4px;font-size:14px;font-weight:600;color:#8a6a48}
-.away-gauge{position:relative;height:14px;border:2px solid #5a3a22;border-radius:2px;background:#e9d2a2;box-shadow:inset 0 2px #c9ab78;overflow:hidden}
-.away-gauge i{position:absolute;inset:0 auto 0 0;width:var(--f);background:linear-gradient(#f4c763 0 45%,#d89a37 45%);box-shadow:inset -2px 0 #a8701f}
-.away-gauge-scale{display:flex;justify-content:space-between;font:500 12px/1 Paperlogy,sans-serif;color:#8a6a48}
-.away-off-note{margin:2px 0 0;font:500 13px/1.45 Paperlogy,sans-serif;color:#6d4c2e;word-break:keep-all}
-.away-off-note.full{color:#a2462c}
-.away-foot{display:flex;justify-content:center;padding-top:2px}
-.away-ok{display:inline-flex;align-items:center;justify-content:center;text-align:center;min-width:min(100%,200px);min-height:48px;padding:0 24px;border-style:solid;border-color:transparent;border-width:calc(var(--u)*10) calc(var(--u)*16);border-image:url(img/away/confirm-normal.webp?h=12750260) 10 16 fill stretch;background:none;
-  font:700 18px/1 Paperlogy,sans-serif;color:#4e2f14;text-shadow:0 1px #f8dc9a;cursor:pointer;image-rendering:pixelated}
-@media(hover:hover){.away-ok:hover{border-image-source:url(img/away/confirm-hover.webp?h=32393ab0)}}
-.away-ok:active{border-image-source:url(img/away/confirm-pressed.webp?h=89a5d660)}
-@media(max-width:600px){
-  .away-row{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:6px}
-  .away-row>div:nth-child(3)::before{display:none}
-  .away-cols{grid-template-columns:minmax(0,1fr)}
-  .away-log{padding-inline:2px}
+.away-report-depth,.away-report-depth *{box-sizing:border-box}
+.away-report-depth{
+  position:relative;isolation:isolate;display:flex;flex-direction:column;gap:10px;
+  color:#51331d;font:500 16px/1.3 Paperlogy,sans-serif;image-rendering:pixelated;
+  border:solid transparent;border-width:35px 40px 18px;
+  border-image:url(img/away/window-frame.webp?h=929b6314) 44 55 stretch;
+  padding:16px 0 0;min-width:0;min-height:0;
+}
+.away-report-depth::before{
+  position:absolute;z-index:-1;content:'';inset:-27px -32px -10px;
+  border:12px solid transparent;border-image:url(img/away/parchment.webp?h=e56bbacf) 12 fill stretch;pointer-events:none;
+}
+.away-report-depth :is(p,h2,h3,dl,dd,dt,ul){margin:0}
+.away-report-depth img,.away-report-depth svg{display:block;width:100%;height:100%;object-fit:contain;image-rendering:pixelated;pointer-events:none}
+#layer.inn-dialog .away-report-depth .awrd-title{
+  position:absolute;z-index:2;left:50%;top:-60px;transform:translateX(-50%);
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  width:min(368px,100%);min-height:62px;margin:0;padding:0 8px;
+  border:solid transparent;border-width:12px 16px;
+  border-image:url(img/away/title-plaque.webp?h=48185c1d) 12 16 fill stretch;
+  background:none;box-shadow:none;
+}
+#layer.inn-dialog .away-report-depth .awrd-title h2{
+  font:800 27px/1.2 Paperlogy,sans-serif;white-space:nowrap;color:#fbe8bb;text-shadow:0 2px #52331f;
+}
+.away-report-depth .awrd-moon,.away-report-depth .awrd-spark{flex:none;display:block;background:center/contain no-repeat}
+.away-report-depth .awrd-moon{width:35px;height:35px;background-image:url(img/away/crescent.webp?h=1f89d39f)}
+.away-report-depth .awrd-spark{width:15px;height:15px;background-image:url(img/away/sparkle.webp?h=7d6e3b03)}
+.away-report-depth .awrd-x{
+  position:absolute;z-index:3;top:-42px;right:-37px;width:47px;height:47px;padding:0;
+  border:0;background:url(img/away/close-normal.webp?h=76b210d2) center/contain no-repeat;
+  cursor:pointer;image-rendering:pixelated;
+}
+/* Maintain original fill colors. Distinguish areas only with hard pixel-scale edge, bevel and short shadow. */
+.away-report-depth .awrd-bevel{
+  --awrd-edge:#8b6239;--awrd-top:#fff3d4;--awrd-bottom:#bd945f;
+  position:relative;min-width:0;
+  filter:drop-shadow(2px 3px 0 #65432140);
+}
+.away-report-depth .awrd-bevel::after{
+  position:absolute;content:'';inset:0;pointer-events:none;border:2px solid var(--awrd-edge);border-radius:4px;
+  box-shadow:inset 2px 2px 0 var(--awrd-top),inset -2px -2px 0 var(--awrd-bottom);
+}
+.away-report-depth .awrd-paper{
+  border:10px solid transparent;
+  border-image:url(img/away/stats-panel.webp?h=b18faca7) 12 fill stretch;
+}
+.away-report-depth .awrd-ico{
+  display:block;flex:none;width:43px;height:43px;background:center/contain no-repeat;
+}
+.away-report-depth .awrd-ico-time{background-image:url(img/away/time.webp?h=7b660040)}
+.away-report-depth .awrd-ico-guests{background-image:url(img/away/guests.webp?h=e300b88b)}
+.away-report-depth .awrd-ico-bed{background-image:url(img/away/bed.webp?h=b65278ce)}
+.away-report-depth .awrd-ico-service{background-image:url(img/away/sparkle.webp?h=7d6e3b03);background-size:81%}
+.away-report-depth .awrd-time{
+  display:grid;grid-template-columns:minmax(240px,32%) minmax(0,1fr);align-items:center;gap:18px;
+  min-height:72px;padding:3px 14px 3px 7px;
+}
+.away-report-depth .awrd-time-meta{display:flex;align-items:center;gap:9px;min-width:0}
+.away-report-depth .awrd-time-meta .awrd-ico{width:45px;height:45px}
+.away-report-depth .awrd-time-label,.away-report-depth .awrd-kpis dt{
+  color:#795633;font-size:15px;font-weight:650;line-height:1.2;
+}
+.away-report-depth .awrd-time-label{display:block}
+.away-report-depth .awrd-time-value{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap}
+.away-report-depth .awrd-time-value strong{
+  color:#3e2816;font:800 27px/1.25 Paperlogy,sans-serif;white-space:nowrap;font-variant-numeric:tabular-nums;
+}
+.away-report-depth .awrd-time-value small{color:#795633;font:600 15px/1.3 Paperlogy,sans-serif;white-space:nowrap}
+.away-report-depth .awrd-meter{display:grid;gap:6px;min-width:0}
+.away-report-depth .awrd-limit{text-align:right;color:#8a542f;font:650 14px/1.2 Paperlogy,sans-serif}
+.away-report-depth .awrd-gauge{
+  position:relative;height:15px;overflow:hidden;border:2px solid #87572d;border-radius:2px;
+  background:#ddc397;box-shadow:inset 0 2px #c2a16b;
+}
+.away-report-depth .awrd-gauge i{
+  position:absolute;inset:1px auto 1px 1px;width:min(var(--awrd-fill),calc(100% - 2px));max-width:calc(100% - 2px);
+  background:linear-gradient(#efc76b 0 48%,#c88b36 50%);box-shadow:inset 0 1px #ffe09c;
+}
+.away-report-depth .awrd-kpis{
+  min-height:79px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;padding:3px 0;
+}
+.away-report-depth .awrd-kpis>div{position:relative;min-width:0;padding:3px 8px 3px 73px;display:grid;align-content:center;gap:3px}
+.away-report-depth .awrd-kpis>div+div::before{
+  content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:linear-gradient(90deg,#a0784c 0 66%,#fff4d6 66%);
+}
+.away-report-depth .awrd-kpis dt{display:block;overflow-wrap:anywhere;word-break:keep-all}
+.away-report-depth .awrd-kpis dt .awrd-ico{position:absolute;left:15px;top:50%;transform:translateY(-50%)}
+.away-report-depth .awrd-kpis dd{
+  color:#3e2816;font:800 28px/1.15 Paperlogy,sans-serif;overflow-wrap:anywhere;font-variant-numeric:tabular-nums;
+}
+.away-report-depth .awrd-rewards{display:flex;flex-direction:column;gap:12px;min-width:0;min-height:0}
+.away-report-depth :is(.awrd-time,.awrd-kpis,.awrd-gold,.awrd-foot,.awrd-rewards h3){flex:none}
+.away-report-depth .awrd-rewards h3{
+  display:flex;align-items:center;gap:12px;margin:2px 0 -2px;padding:0 2px;
+  color:#573719;font:800 21px/1.25 Paperlogy,sans-serif;
+}
+.away-report-depth .awrd-rewards h3::after{
+  content:'';height:2px;flex:1;background:linear-gradient(#b69561 0 50%,#fff1d0 50%);
+}
+.away-report-depth .awrd-gold{
+  display:flex;align-items:center;gap:14px;min-height:66px;padding:4px 20px 4px 17px;
+  border:1px solid #ad8148;border-radius:4px;background:linear-gradient(#f2dba7,#e9c989);
+}
+.away-report-depth .awrd-gold-icon{width:56px;height:56px;flex:none}
+.away-report-depth .awrd-gold-label{font:750 21px/1.3 Paperlogy,sans-serif;color:#71471e}
+.away-report-depth .awrd-gold strong{
+  margin-left:auto;text-align:right;font:800 34px/1.25 Paperlogy,sans-serif;color:#59340d;
+  font-variant-numeric:tabular-nums;overflow-wrap:anywhere;min-width:0;
+}
+/* Enough room for seven material slots at desktop width. Overflow scrolls only this list. */
+.away-report-depth .awrd-slots{
+  list-style:none;display:grid;min-height:0;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;
+  grid-auto-rows:max-content;align-content:start;
+  padding:1px 3px 4px 0;margin:0;max-height:min(250px,40dvh);overflow-y:auto;overflow-x:hidden;
+  overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#8a5a32 #e6cf9f;
+}
+.away-report-depth .awrd-item{
+  min-height:113px;min-width:0;padding:0 1px 1px;display:grid;justify-items:center;align-content:start;gap:1px;
+  text-align:center;position:relative;
+  border:9px solid transparent;border-image:url(img/away/reward-slot.webp?h=00ffa2b5) 12 fill stretch;
+}
+/* Push overlay back out to the edge of a border-image, since its containing block begins inside the border. */
+.away-report-depth .awrd-paper.awrd-bevel::after{inset:-10px}
+.away-report-depth .awrd-item.awrd-bevel::after{inset:-9px}
+.away-report-depth .awrd-item-icon{width:52px;height:52px;display:grid;place-items:center}
+.away-report-depth .awrd-item-name{
+  width:100%;font:650 15px/1.25 Paperlogy,sans-serif;color:#67492c;word-break:keep-all;overflow-wrap:anywhere;
+}
+.away-report-depth .awrd-item strong{font:800 23px/1.15 Paperlogy,sans-serif;color:#3e2816;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;max-width:100%}
+/* Use the game's existing rarity material colors. Common slots retain paper fill. */
+.away-report-depth .awrd-item[data-item-bg]{
+  --awrd-edge:var(--item-ink);--awrd-top:#fff3d4;--awrd-bottom:var(--item-ink);
+  border-image:none;border:2px solid var(--awrd-edge);
+  border-radius:4px;padding:7px 8px 8px;
+  background:linear-gradient(color-mix(in srgb,var(--item-shine) 53%,#f8e4c5),color-mix(in srgb,var(--item-shine) 72%,#f8e4c5));
+}
+.away-report-depth .awrd-item[data-item-bg="희귀"]{--awrd-edge:#58713e;--awrd-top:#f4f5cf;--awrd-bottom:#8ca45e;background:linear-gradient(#e2e7b5,#cfdca3)}
+.away-report-depth .awrd-item[data-item-bg].awrd-bevel::after{inset:0}
+.away-report-depth .awrd-item:is([data-item-bg="유니크"],[data-item-bg="레전드"]) .awrd-item-icon{translate:9px 0}
+.away-report-depth .awrd-item[data-item-bg] :is(.awrd-item-name,strong){color:var(--item-ink)}
+.away-report-depth .awrd-grade{
+  position:absolute;z-index:1;top:5px;left:5px;padding:1px 4px;
+  border:1px solid var(--item-shine);border-radius:2px;background:var(--item-ink);
+  font:700 11px/1.2 Paperlogy,sans-serif;color:#fff3d4;
+}
+.away-report-depth .awrd-empty{padding:12px 0;text-align:center;color:#795633}
+.away-report-depth .awrd-foot{display:flex;justify-content:center;padding:2px 0 0}
+.away-report-depth .awrd-ok{
+  display:inline-flex;align-items:center;justify-content:center;width:min(242px,100%);min-height:44px;
+  border:solid transparent;border-width:10px 16px;padding:0 6px;
+  border-image:url(img/away/confirm-normal.webp?h=12750260) 10 16 fill stretch;background:none;
+  font:800 20px/1 Paperlogy,sans-serif;color:#4e2f14;cursor:pointer;image-rendering:pixelated;
+}
+@media(hover:hover){
+  .away-report-depth .awrd-x:hover{background-image:url(img/away/close-hover.webp?h=45e6e41e)}
+  .away-report-depth .awrd-ok:hover{border-image-source:url(img/away/confirm-hover.webp?h=32393ab0)}
+}
+.away-report-depth .awrd-x:active{background-image:url(img/away/close-pressed.webp?h=03a6d385)}
+.away-report-depth .awrd-ok:active{border-image-source:url(img/away/confirm-pressed.webp?h=89a5d660)}
+.away-report-depth :is(.awrd-x,.awrd-ok):focus-visible{outline:2px solid #77522d;outline-offset:3px;border-radius:14px}
+.away-report-depth .awrd-x:focus-visible{border-radius:50%}
+@media(max-width:700px){
+  #layer.inn-dialog .sheet:has(.away-report-depth){padding-top:23px}
+  .away-report-depth{border-width:27px 27px 19px;padding-top:14px;gap:9px}
+  .away-report-depth::before{inset:-20px -20px -11px}
+  #layer.inn-dialog .away-report-depth .awrd-title{top:-49px;min-height:50px;width:min(320px,calc(100% + 10px));gap:6px;padding:0 4px;border-width:9px 12px}
+  #layer.inn-dialog .away-report-depth .awrd-title h2{font-size:clamp(18px,3.7vw,24px)}
+  .away-report-depth .awrd-moon{width:27px;height:27px}.away-report-depth .awrd-spark{width:12px;height:12px}
+  .away-report-depth .awrd-x{top:-33px;right:-25px;width:44px;height:44px}
+  .away-report-depth .awrd-time{grid-template-columns:1fr;gap:8px;padding:3px 4px}
+  .away-report-depth .awrd-meter{gap:4px}
+  .away-report-depth .awrd-kpis{padding:0;min-height:79px}
+  .away-report-depth .awrd-kpis>div{padding:0 5px;text-align:center;gap:2px}
+  .away-report-depth .awrd-kpis dt .awrd-ico{position:static;transform:none;width:31px;height:31px;margin:0 auto 3px}
+  .away-report-depth .awrd-kpis dt{font-size:13px}
+  .away-report-depth .awrd-kpis dd{font-size:clamp(17px,4vw,25px)}
+  .away-report-depth .awrd-gold{padding:3px 10px;gap:8px;min-height:58px}
+  .away-report-depth .awrd-gold-icon{width:45px;height:45px}
+  .away-report-depth .awrd-gold-label{font-size:18px}
+  .away-report-depth .awrd-gold strong{font-size:clamp(23px,5.7vw,31px)}
+  .away-report-depth .awrd-slots{grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:7px;max-height:min(280px,42dvh)}
+  .away-report-depth .awrd-item-name{font-size:13px}
+  .away-report-depth .awrd-item strong{font-size:21px}
+  .away-report-depth .awrd-item-icon{width:48px;height:48px}
+}
+@media(max-width:370px){
+  .away-report-depth{border-inline-width:21px}
+  .away-report-depth::before{inset-inline:-15px}
+  .away-report-depth .awrd-x{right:-18px}
+  #layer.inn-dialog .away-report-depth .awrd-title{width:calc(100% - 24px)}
+  .away-report-depth .awrd-spark{display:none}
+  .away-report-depth .awrd-time-value strong{font-size:23px}
+  .away-report-depth .awrd-time-value small,.away-report-depth .awrd-kpis dt{font-size:12px}
+  .away-report-depth .awrd-slots{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+/* 낮은 가로 화면에서도 운영 내역과 닫기 버튼은 고정하고 보상 목록만 스크롤한다. */
+@container away (max-height:574px){
+  #layer.inn-dialog .sheet:has(.away-report-depth){padding-top:17px}
+  .away-report-depth{border-width:25px 29px 14px;padding-top:12px;gap:7px}
+  .away-report-depth::before{inset:-19px -23px -8px}
+  #layer.inn-dialog .away-report-depth .awrd-title{top:-42px;min-height:48px;width:min(326px,100%);border-width:8px 12px}
+  #layer.inn-dialog .away-report-depth .awrd-title h2{font-size:23px}
+  .away-report-depth .awrd-moon{width:27px;height:27px}
+  .away-report-depth .awrd-x{width:44px;height:44px;top:-32px;right:-26px}
+  .away-report-depth .awrd-paper{border-width:7px;min-height:0;padding-block:0}
+  .away-report-depth .awrd-paper.awrd-bevel::after{inset:-7px}
+  .away-report-depth .awrd-time{grid-template-columns:minmax(224px,34%) minmax(0,1fr);gap:10px}
+  .away-report-depth .awrd-time-label,.away-report-depth .awrd-kpis dt{font-size:14px;line-height:1.1}
+  .away-report-depth .awrd-time-value strong,.away-report-depth .awrd-kpis dd{font-size:23px;line-height:1.15}
+  .away-report-depth .awrd-time-meta .awrd-ico,.away-report-depth .awrd-ico{width:36px;height:36px}
+  .away-report-depth .awrd-kpis>div{padding:0 4px 0 60px;gap:1px;text-align:left}
+  .away-report-depth .awrd-kpis dt .awrd-ico{position:absolute;left:12px;top:50%;transform:translateY(-50%);width:36px;height:36px}
+  .away-report-depth .awrd-rewards{gap:7px}
+  .away-report-depth .awrd-rewards h3{font-size:18px;line-height:1.15}
+  .away-report-depth .awrd-gold{padding:1px 16px 1px 11px;min-height:0;gap:10px}
+  .away-report-depth .awrd-gold-icon{width:41px;height:41px}
+  .away-report-depth .awrd-gold-label{font-size:18px}
+  .away-report-depth .awrd-gold strong{font-size:27px}
+  .away-report-depth .awrd-item{min-height:0;border-width:6px}
+  .away-report-depth .awrd-item.awrd-bevel::after{inset:-6px}
+  .away-report-depth .awrd-item[data-item-bg]{padding:4px 5px 5px}
+  .away-report-depth .awrd-item-icon{width:40px;height:40px}
+  .away-report-depth .awrd-item-name{font-size:14px}
+  .away-report-depth .awrd-item strong{font-size:19px}
+  .away-report-depth .awrd-foot{padding-top:0}
+}
+@container away (max-height:422px){
+  .away-report-depth{padding-top:7px;gap:5px}
+  #layer.inn-dialog .away-report-depth .awrd-title{min-height:43px;border-width:6px 11px;width:min(282px,100%)}
+  #layer.inn-dialog .away-report-depth .awrd-title h2{font-size:20px}
+  .away-report-depth .awrd-paper{border-width:5px}
+  .away-report-depth .awrd-paper.awrd-bevel::after{inset:-5px}
+  .away-report-depth .awrd-time-label,.away-report-depth .awrd-kpis dt{font-size:13px}
+  .away-report-depth .awrd-time-value strong,.away-report-depth .awrd-kpis dd{font-size:19px}
+  .away-report-depth .awrd-meter,.away-report-depth .awrd-rewards{gap:5px}
+  .away-report-depth .awrd-rewards h3{font-size:16px}
+  .away-report-depth .awrd-gold-icon,.away-report-depth .awrd-item-icon{width:32px;height:32px}
+  .away-report-depth .awrd-gold strong{font-size:23px}
+  .away-report-depth .awrd-item-name{font-size:13px;line-height:1.15}
+  .away-report-depth .awrd-item strong{font-size:16px}
+  .away-report-depth .awrd-grade{font-size:10px;left:3px;top:3px;padding-inline:2px}
+}
+@container away (max-height:359px){
+  .away-report-depth :is(.awrd-time,.awrd-kpis,.awrd-rewards){zoom:.86}
+}
+@container away (max-height:331px){
+  .away-report-depth :is(.awrd-time,.awrd-kpis,.awrd-rewards){zoom:.73}
 }
 .inn-dialog .sheet:has(.build-completion){width:min(100%,540px)}
 .sheet:has(.build-completion) header{background:linear-gradient(105deg,#5e4129,#423023);box-shadow:inset 0 2px #9c774b,inset 0 -1px #a37a45}
@@ -2533,7 +2725,7 @@ body:has(.costume-results:not([data-reveal="loading"])) .shop2-gacha{visibility:
 [data-item-bg]{--item-fill:linear-gradient(var(--item-ink),var(--item-shine));background:var(--item-fill)}
 :where(img,.book-reward-icon,.slot-icon,.request-copy li span,.att-popup-art)[data-item-bg]{
   border-radius:12%;box-shadow:inset 0 0 0 1px var(--item-ink),inset 0 0 0 2px var(--item-shine)}
-[data-item-grade],.away-slots [data-item-grade]{color:var(--item-ink);font-weight:700}
+[data-item-grade]{color:var(--item-ink);font-weight:700}
 :is(#toast,.shop2-card,.loglist,.mm-farm,.inn-dialog .materials-table,.system-copy) [data-item-grade]{color:var(--item-shine)}
 .book-reward-label{min-width:0}
 .book-village{display:flex;align-items:center;min-width:0;gap:.4em;font:700 clamp(13px,1.2vw,16px)/1.4 var(--book-serif)}
@@ -10711,7 +10903,7 @@ const WORLD={"phases":{"dawn":{"bg":"img/sky/dawn/bg.webp?h=bd87ecd8","top":"#10
 // ===== ASSET HASH START =====
 // tools/prep-assets.py 가 만든 값. 손으로 고치지 말고 도구를 다시 돌린다.
 const ASSET_HASH={"img/items/bat-wing.webp":"ee4920fd","img/items/boar-meat.webp":"db301af4","img/items/bone.webp":"229e396b","img/items/borders/border-hero.webp":"3420e809","img/items/borders/border-high.webp":"4a7086e0","img/items/borders/border-legend.webp":"a8837052","img/items/borders/border-legendary.webp":"ea04d188","img/items/borders/border-rare.webp":"b83136f1","img/items/borders/border-uncommon.webp":"2fc9b550","img/items/borders/border-unique.webp":"4ed4fb85","img/items/broken-arrow.webp":"c4513f2e","img/items/crops/blueberry.webp":"e5625b9a","img/items/crops/carrot.webp":"7aa0de53","img/items/crops/corn.webp":"48c45b2a","img/items/crops/eggplant.webp":"37cef832","img/items/crops/flame-chili.webp":"a8414a68","img/items/crops/galaxy-bean.webp":"56d8524e","img/items/crops/ghost-pumpkin.webp":"f74b68ff","img/items/crops/golden-wheat.webp":"f4c78bad","img/items/crops/moonlight-lotus.webp":"d53b99c4","img/items/crops/moonlight-mushroom.webp":"3ea1380e","img/items/crops/phoenix-fruit.webp":"6d52f58b","img/items/crops/potato.webp":"8027bd8d","img/items/crops/pumpkin.webp":"73423568","img/items/crops/radish.webp":"4851a894","img/items/crops/rainbow-corn.webp":"97f23399","img/items/crops/solar-watermelon.webp":"9a3e745f","img/items/crops/starlight-grape.webp":"77477640","img/items/crops/sunset-apple.webp":"320bc307","img/items/crops/sunset-peach.webp":"770bbd19","img/items/crops/sunshine-melon.webp":"7d777973","img/items/crops/sunshine-strawberry.webp":"b95d4f43","img/items/crops/sweet-potato.webp":"dd9aa394","img/items/crops/tomato.webp":"86eed6b8","img/items/crops/twilight-pomegranate.webp":"a4fab417","img/items/goblin-dagger.webp":"32b1bf3e","img/items/gravel.webp":"be6cafaa","img/items/leaf.webp":"2dc55012","img/items/leather.webp":"83e3d5c2","img/items/mana-stone-fragment.webp":"bc1aeaf1","img/items/pebble.webp":"bb421cfb","img/items/rope.webp":"d5efab0c","img/items/rusty-key.webp":"157362c0","img/items/skeleton-bone-fragment.webp":"4b4af2ac","img/items/slime-jelly.webp":"b143caac","img/items/spider-silk.webp":"05276df5","img/items/troll-hide.webp":"b4647603","img/items/twig.webp":"90b243ce","img/items/venom-stinger.webp":"8cc1310c","img/items/wild-mushroom.webp":"adb7aefd","img/items/wolf-tooth.webp":"ab453918","img/items/worn-glove.webp":"1db7593b","img/farm/crops-0.webp":"b45de5db","img/farm/crops-1.webp":"5e3c1dfb","img/farm/crops-2.webp":"f834a67e","img/farm/crops-3.webp":"557c473c","img/farm/crops-4.webp":"64f1eab9","img/farm/crops-5.webp":"9f27aca1","img/farm/crops-6.webp":"26ddd6c2","img/farm/crops-7.webp":"6b81c5f1","img/farm/ground.webp":"7a64bcad","img/farm/meadow/basket.webp":"3f6d6c11","img/farm/meadow/decor.webp":"0ff9f942","img/farm/meadow/shoot.webp":"5184055b","img/farm/meadow/wheat.webp":"abab482c","img/farm/meadow/wood.webp":"819897cb","img/farm/still.webp":"98f250ed","img/farm/unknown-seed.webp":"f92a9221","img/farm/wind.webp":"ff7b8cb7","img/guestbook/catalog/anonymous-guest.webp":"5697e2fe","img/guestbook/catalog/bag.webp":"5ce37547","img/guestbook/catalog/chest.webp":"82af622d","img/guestbook/catalog/mushroom-soup.webp":"9d455d96","img/guestbook/catalog/oakleaf-potion.webp":"5baa3213","img/guestbook/catalog/wooden-cookbook.webp":"bd7a9b3b","img/tutorial/bag-items.webp":"c3bcd972","img/tutorial/bathing.webp":"cdc91759","img/tutorial/guest-cards.webp":"0db8839f","img/tutorial/item-sale.webp":"d454b4b7","img/tutorial/merchant-level.webp":"1d96952d","img/tutorial/merchant-loot.webp":"37206ff0","img/tutorial/merchant-shelf.webp":"fdba49d0","img/tutorial/merchant-visit.webp":"119f0df1","img/tutorial/return-gift.webp":"7e9337f1","img/tutorial/spring-hours.webp":"d473d2b6","img/tutorial/walking.webp":"78d61a86","img/restaurant/order-tickets/apple-carrot-juice.webp":"bdc9aefc","img/restaurant/order-tickets/baked-apple.webp":"6e935cc7","img/restaurant/order-tickets/bean-bone-stew.webp":"591548c8","img/restaurant/order-tickets/bean-stew.webp":"7514d1a3","img/restaurant/order-tickets/blueberry-jam.webp":"0f2202de","img/restaurant/order-tickets/blueberry-pudding.webp":"0146f139","img/restaurant/order-tickets/boar-barbecue.webp":"5b283480","img/restaurant/order-tickets/bone-soup.webp":"a6143b28","img/restaurant/order-tickets/braised-radish.webp":"1935e398","img/restaurant/order-tickets/candied-sweet-potato.webp":"7d10e6e6","img/restaurant/order-tickets/carrot-sticks.webp":"e031231e","img/restaurant/order-tickets/chili-stir-fry.webp":"c582e9b6","img/restaurant/order-tickets/chill.webp":"48a30df4","img/restaurant/order-tickets/coin.webp":"ba502254","img/restaurant/order-tickets/cookbook.webp":"cf108762","img/restaurant/order-tickets/corn-soup.webp":"6f5420bd","img/restaurant/order-tickets/crate.webp":"3e7a6121","img/restaurant/order-tickets/eggplant-wing-stir-fry.webp":"a8cbcdbb","img/restaurant/order-tickets/flip.webp":"afcb85ec","img/restaurant/order-tickets/frame.webp":"18f30c34","img/restaurant/order-tickets/fried-bat-wings.webp":"e3facc88","img/restaurant/order-tickets/fruit-shaved-ice.webp":"bf516d6b","img/restaurant/order-tickets/fruit-stew.webp":"a4c360aa","img/restaurant/order-tickets/grape-jelly.webp":"4b15e0b2","img/restaurant/order-tickets/grape-juice.webp":"c423a21f","img/restaurant/order-tickets/grilled-corn.webp":"4b8adc28","img/restaurant/order-tickets/grilled-eggplant.webp":"8989d3e9","img/restaurant/order-tickets/grilled-mushrooms.webp":"fea7287e","img/restaurant/order-tickets/header.webp":"9d32e7ee","img/restaurant/order-tickets/lock.webp":"1ac7faff","img/restaurant/order-tickets/lotus-set.webp":"c8ecee07","img/restaurant/order-tickets/lotus-tea.webp":"3a728406","img/restaurant/order-tickets/melon-shaved-ice.webp":"f71b3c7d","img/restaurant/order-tickets/mushroom-pudding.webp":"8dca65e5","img/restaurant/order-tickets/mushroom-risotto.webp":"b0a8cd69","img/restaurant/order-tickets/mushroom-skewers.webp":"55c64d1a","img/restaurant/order-tickets/panel-wood.webp":"67f85474","img/restaurant/order-tickets/peach-pie.webp":"e232c119","img/restaurant/order-tickets/pomegranate-jelly.webp":"500f1b06","img/restaurant/order-tickets/popcorn.webp":"e6b3c960","img/restaurant/order-tickets/potato-mushroom-stir-fry.webp":"079fb280","img/restaurant/order-tickets/preserved-peaches.webp":"82a638f8","img/restaurant/order-tickets/pumpkin-pie.webp":"d2a0e75c","img/restaurant/order-tickets/pumpkin-porridge.webp":"959f7db2","img/restaurant/order-tickets/pumpkin-pudding.webp":"a8a75815","img/restaurant/order-tickets/radish-bone-soup.webp":"ab1ab182","img/restaurant/order-tickets/restaurant-lv1.webp":"def92d42","img/restaurant/order-tickets/restaurant-lv2-preview.webp":"98a3a91c","img/restaurant/order-tickets/roasted-fruit.webp":"aedbbdcd","img/restaurant/order-tickets/roasted-pumpkin.webp":"deb0a898","img/restaurant/order-tickets/roasted-sweet-potato.webp":"957c3b73","img/restaurant/order-tickets/shelf-frame.webp":"815c8ce7","img/restaurant/order-tickets/shelf-plate.webp":"b5f3e466","img/restaurant/order-tickets/shelf-wood.webp":"819897cb","img/restaurant/order-tickets/slime-pudding.webp":"bc7a50eb","img/restaurant/order-tickets/spicy-wing-stir-fry.webp":"449c476c","img/restaurant/order-tickets/steamed-potato.webp":"f627f895","img/restaurant/order-tickets/stir.webp":"98c30fe7","img/restaurant/order-tickets/strawberry-jelly.webp":"a204b92c","img/restaurant/order-tickets/strawberry-skewers.webp":"8d401fc2","img/restaurant/order-tickets/tomato-mushroom-stew.webp":"40525449","img/restaurant/order-tickets/tomato-soup.webp":"6020f710","img/restaurant/order-tickets/upgrade.webp":"297a80b2","img/restaurant/order-tickets/watermelon-punch.webp":"040007eb","img/restaurant/order-tickets/watermelon-strawberry-punch.webp":"00029916","img/restaurant/order-tickets/wheat-porridge.webp":"f97f0d6b","img/battle/allies.webp":"1eb56e3f","img/battle/ally-bar.webp":"2ac9d96c","img/battle/ally-bubble.webp":"9f5483af","img/battle/armor-1.webp":"384faba1","img/battle/armor-2.webp":"11ba925f","img/battle/armor-3.webp":"e26c2c9a","img/battle/armor-4.webp":"6968f803","img/battle/armor-5.webp":"4c01b2da","img/battle/armor-6.webp":"0c096ba9","img/battle/armor-7.webp":"fe47e9a6","img/battle/axe-1.webp":"475b49b3","img/battle/axe-2.webp":"7c4d43a8","img/battle/axe-3.webp":"007a52b9","img/battle/axe-4.webp":"79cfa707","img/battle/axe-5.webp":"e1a5fcf6","img/battle/axe-6.webp":"c5d17ef1","img/battle/axe-7.webp":"f1d8d36e","img/battle/board.webp":"11431cb1","img/battle/boulder-1.webp":"c8fc3b44","img/battle/boulder-2.webp":"c9161d90","img/battle/boulder-3.webp":"63a6fdb6","img/battle/boulder-4.webp":"39181282","img/battle/boulder-5.webp":"cb5cbddb","img/battle/bow-1.webp":"47bdc2b6","img/battle/bow-2.webp":"96b27a70","img/battle/bow-3.webp":"842017eb","img/battle/bow-4.webp":"f2eb921f","img/battle/bow-5.webp":"3a598d2f","img/battle/bow-6.webp":"a174acfd","img/battle/bow-7.webp":"22578dfa","img/battle/chests/armor.webp":"54b7c88c","img/battle/chests/weapon.webp":"4ce85d99","img/battle/discard.webp":"93f00b26","img/battle/doping-1.webp":"6b9934ca","img/battle/doping-2.webp":"6829dc95","img/battle/doping-3.webp":"ce60fe76","img/battle/doping-4.webp":"d12195a8","img/battle/doping-5.webp":"238ddd8a","img/battle/enemies.webp":"013d895a","img/battle/focus-1.webp":"0595b869","img/battle/focus-2.webp":"1addbbf9","img/battle/focus-3.webp":"4d64dc89","img/battle/focus-4.webp":"9806a9bf","img/battle/focus-5.webp":"df4acdd7","img/battle/forest.webp":"79dbb874","img/battle/heavyKick-1.webp":"53ab124b","img/battle/heavyKick-2.webp":"c4c0b74b","img/battle/heavyKick-3.webp":"5e59a1e9","img/battle/heavyKick-4.webp":"4ea15826","img/battle/heavyKick-5.webp":"ae119d38","img/battle/heavyPunch-1.webp":"9a8a47aa","img/battle/heavyPunch-2.webp":"24fa5cd7","img/battle/heavyPunch-3.webp":"5b850778","img/battle/heavyPunch-4.webp":"da30eb18","img/battle/heavyPunch-5.webp":"ba4153af","img/battle/heavySwing-1.webp":"c591568e","img/battle/heavySwing-2.webp":"29d858e2","img/battle/heavySwing-3.webp":"221edf7a","img/battle/heavySwing-4.webp":"458dd717","img/battle/heavySwing-5.webp":"d0ab56f0","img/battle/helm-1.webp":"329a653d","img/battle/helm-2.webp":"dd023617","img/battle/helm-3.webp":"5ebc0cef","img/battle/helm-4.webp":"b9475b7b","img/battle/helm-5.webp":"d8a75fee","img/battle/helm-6.webp":"c827a5dd","img/battle/helm-7.webp":"8c2b5e6d","img/battle/home.json":"64c3264e","img/battle/home.webp":"1f3e352a","img/battle/kick-1.webp":"da988a6d","img/battle/kick-2.webp":"3f474538","img/battle/kick-3.webp":"d86f766f","img/battle/kick-4.webp":"e37989d7","img/battle/kick-5.webp":"4c48e349","img/battle/lunch-1.webp":"8de0bee5","img/battle/lunch-2.webp":"412fe073","img/battle/lunch-3.webp":"c514cdba","img/battle/lunch-4.webp":"2e04d3fe","img/battle/lunch-5.webp":"ddf0d53e","img/battle/magic.webp":"038847cd","img/battle/overview.json":"bbcca0ca","img/battle/overview.webp":"963897f1","img/battle/preparation.json":"0945483d","img/battle/preparation.webp":"ded5473d","img/battle/punch-1.webp":"9b6f3292","img/battle/punch-2.webp":"8e983fc9","img/battle/punch-3.webp":"22d80460","img/battle/punch-4.webp":"e647d7bc","img/battle/punch-5.webp":"3fbca17b","img/battle/queue.webp":"4b653020","img/battle/rest-1.webp":"e4a952c9","img/battle/rest-2.webp":"88fa9283","img/battle/rest-3.webp":"de941a26","img/battle/rest-4.webp":"4b7275bd","img/battle/rest-5.webp":"301ace42","img/battle/route.webp":"4c7e53ef","img/battle/shield-1.webp":"547074a7","img/battle/shield-2.webp":"e235547b","img/battle/shield-3.webp":"3b302083","img/battle/shield-4.webp":"7881b122","img/battle/shield-5.webp":"cb977808","img/battle/shield-6.webp":"4ea44f62","img/battle/shield-7.webp":"fc078a09","img/battle/smash-1.webp":"fe381432","img/battle/smash-2.webp":"4a373f11","img/battle/smash-3.webp":"5e25fcee","img/battle/smash-4.webp":"6f081f7f","img/battle/smash-5.webp":"5d986f2d","img/battle/stone-1.webp":"30711cdc","img/battle/stone-2.webp":"8356ed43","img/battle/stone-3.webp":"7235be29","img/battle/stone-4.webp":"63a7291d","img/battle/stone-5.webp":"91396ea9","img/battle/summon.webp":"e390c42d","img/battle/swing-1.webp":"5e8d9e80","img/battle/swing-2.webp":"3769db57","img/battle/swing-3.webp":"93e52044","img/battle/swing-4.webp":"6bd9a348","img/battle/swing-5.webp":"4dcd8298","img/battle/sword-1.webp":"1444c010","img/battle/sword-2.webp":"cf64e1a8","img/battle/sword-3.webp":"a24f12f1","img/battle/sword-4.webp":"8adfa36f","img/battle/sword-5.webp":"90182fc8","img/battle/sword-6.webp":"22227a51","img/battle/sword-7.webp":"cbb62ad3","img/battle/thrust-1.webp":"09c6792e","img/battle/thrust-2.webp":"d1f33fbc","img/battle/thrust-3.webp":"657a81fc","img/battle/thrust-4.webp":"dc4c23b7","img/battle/thrust-5.webp":"c7e26b64","img/battle/triple-1.webp":"71d562cc","img/battle/triple-2.webp":"bc9525ac","img/battle/triple-3.webp":"5a66f1cb","img/battle/triple-4.webp":"49e6cea7","img/battle/triple-5.webp":"6effcd8c","img/battle/vfx/armor_base.webp":"27a68530","img/battle/vfx/armor_enhanced.webp":"fd3a24ef","img/battle/vfx/armor_high.webp":"1201798a","img/battle/vfx/armor_ultimate.webp":"972c1048","img/battle/vfx/axe_base.webp":"dcef0b9c","img/battle/vfx/axe_enhanced.webp":"f3cf4baa","img/battle/vfx/axe_high.webp":"1d3a5022","img/battle/vfx/axe_ultimate.webp":"8c6f5c91","img/battle/vfx/block_base.webp":"327cf59c","img/battle/vfx/boulder_base.webp":"849f63bc","img/battle/vfx/boulder_enhanced.webp":"901bc92e","img/battle/vfx/boulder_ultimate.webp":"631f1bbd","img/battle/vfx/bow_base.webp":"5cbe60b0","img/battle/vfx/bow_enhanced.webp":"59480c34","img/battle/vfx/bow_high.webp":"90fdc535","img/battle/vfx/bow_ultimate.webp":"f9ec9202","img/battle/vfx/doping_base.webp":"beacb34a","img/battle/vfx/doping_enhanced.webp":"76c0e80e","img/battle/vfx/doping_ultimate.webp":"8acfc44d","img/battle/vfx/enemy_hit_base.webp":"667a347b","img/battle/vfx/focus_base.webp":"c431b387","img/battle/vfx/focus_enhanced.webp":"433529af","img/battle/vfx/focus_ultimate.webp":"2a3fd795","img/battle/vfx/frames.json":"9d1011ac","img/battle/vfx/heavyKick_base.webp":"fc4ba3df","img/battle/vfx/heavyKick_enhanced.webp":"552fd8bd","img/battle/vfx/heavyKick_ultimate.webp":"b6453dde","img/battle/vfx/heavyPunch_base.webp":"9a49843e","img/battle/vfx/heavyPunch_enhanced.webp":"783b2337","img/battle/vfx/heavyPunch_ultimate.webp":"03bf4ac1","img/battle/vfx/heavySwing_base.webp":"eeea5e61","img/battle/vfx/heavySwing_enhanced.webp":"766f107c","img/battle/vfx/heavySwing_ultimate.webp":"1828a06c","img/battle/vfx/helm_base.webp":"2645c618","img/battle/vfx/helm_enhanced.webp":"3e9a408c","img/battle/vfx/helm_high.webp":"2142de5c","img/battle/vfx/helm_ultimate.webp":"716cfeec","img/battle/vfx/kick_base.webp":"1313c0a6","img/battle/vfx/kick_enhanced.webp":"81ab1a61","img/battle/vfx/kick_ultimate.webp":"d939ef14","img/battle/vfx/lunch_base.webp":"8a520673","img/battle/vfx/lunch_enhanced.webp":"87046d19","img/battle/vfx/lunch_ultimate.webp":"2db24b5a","img/battle/vfx/punch_base.webp":"e3885692","img/battle/vfx/punch_enhanced.webp":"ae6b2807","img/battle/vfx/punch_ultimate.webp":"0a149583","img/battle/vfx/rest_base.webp":"3e5175bd","img/battle/vfx/rest_enhanced.webp":"fdc18931","img/battle/vfx/rest_ultimate.webp":"0d86400c","img/battle/vfx/shield_base.webp":"b8c8cb10","img/battle/vfx/shield_break_base.webp":"a3bccfbb","img/battle/vfx/shield_enhanced.webp":"17ce075e","img/battle/vfx/shield_high.webp":"1d934e31","img/battle/vfx/shield_ultimate.webp":"3a759655","img/battle/vfx/smash_base.webp":"51e6caa8","img/battle/vfx/smash_enhanced.webp":"ec68d93d","img/battle/vfx/smash_ultimate.webp":"a426ce9d","img/battle/vfx/stone_base.webp":"38242036","img/battle/vfx/stone_enhanced.webp":"275f8776","img/battle/vfx/stone_ultimate.webp":"0b91343f","img/battle/vfx/swing_base.webp":"5e817e2d","img/battle/vfx/swing_enhanced.webp":"90a3ff71","img/battle/vfx/swing_ultimate.webp":"68911dbb","img/battle/vfx/sword_base.webp":"74b03cca","img/battle/vfx/sword_enhanced.webp":"d4d9aa0a","img/battle/vfx/sword_high.webp":"0433cd84","img/battle/vfx/sword_ultimate.webp":"0c9ff17b","img/battle/vfx/thrust_base.webp":"94d29fab","img/battle/vfx/thrust_enhanced.webp":"5e582cd0","img/battle/vfx/thrust_ultimate.webp":"7aec7933","img/battle/vfx/triple_base.webp":"a7164bf3","img/battle/vfx/triple_enhanced.webp":"12f0ec72","img/battle/vfx/triple_ultimate.webp":"64300421","audio/inn-theme-2.mp3":"de4b79db","audio/inn-theme-3.mp3":"cd58d405","audio/inn-theme-4.mp3":"67d60e5f","audio/inn-theme-5.mp3":"94db9525","audio/inn-theme.mp3":"4001084b"};
-const BUILD='12430b088d33';
+const BUILD='73c7b50744b2';
 // ===== ASSET HASH END =====
 // Every picture and font address carries a fingerprint of the file, so a changed file is fetched
 // at once and an unchanged one stays cached. Addresses written in this file are stamped by the tool;
@@ -19416,39 +19608,48 @@ function recruitModal(r){
   else{head='이미 최대 각성';sub='대신 골드 +'+fmt(r.refund)+'를 받았어요.';}
   openModal('<div style="--gc:'+gcol(d.g)+';display:flex;flex-direction:column;gap:10px;align-items:center;text-align:center"><div class="mut">'+head+'</div><div class="big-sp">'+heroSprite(r.id)+'</div><h2>'+d.name+'</h2><div class="mut">'+sub+'</div><div class="abil" style="width:100%;text-align:left"><b>'+d.ab.n+'</b><span>'+d.ab.d+'</span></div></div>');
 }
+// 저장된 정산 내역을 표시한다. 보상은 이미 지급됐고 닫을 때 기록만 지운다.
 function awayModal(a){
-  // 상세 보상: 골드(게임 금화), 옛 자원, 가방 아이템(가방과 같은 그림), 새 유물.
   const slots=[];
-  if(a.gold>0)slots.push([ICO.gold,'골드','+'+a.gold.toLocaleString('ko-KR'),'']);
+  const gold=a.gold>0?'+'+a.gold.toLocaleString('ko-KR'):'';
   for(const k of RES)if(k!=='gold'&&a[k]>0)slots.push([ICO[k],RES_N[k],'+'+fmt(a[k]),'']);
   for(const [id,count] of Object.entries(a.items)){
     const grade=ownedGrade(id);
     slots.push([itemIcon(id),itemName(id,state.guestWorld.itemNames[id]),'+'+fmt(count),grade]);
   }
   if(a.relics>0)slots.push([ICO.item,'새 유물',a.relics+'개','']);
-  const slotList=slots.length?'<ul class="away-slots">'+slots.map(([icon,name,value,grade])=>'<li><span class="slot-icon" aria-hidden="true"'+itemBackground(grade)+'>'+icon+'</span><span'+itemTint(grade)+'>'+esc(name)+'</span><b>'+esc(value)+'</b></li>').join('')+'</ul>'
-    :'<p class="away-empty">받은 보상이 없어요.</p>';
-  // 운영 시간과 미접속 시간은 둘 다 8시간(MAX_OFF)까지만 센다.
+  const goldPanel=gold?'<div class="awrd-gold awrd-bevel"><span class="awrd-gold-icon" aria-hidden="true">'+ICO.gold+'</span><span class="awrd-gold-label">골드</span><strong>'+esc(gold)+'</strong></div>':'';
+  const slotList=slots.length?'<ul class="awrd-slots" aria-label="획득 재료">'+slots.map(([icon,name,value,grade])=>{
+    const graded=GRID_GRADE_BORDERS.has(grade);
+    return '<li class="awrd-item awrd-bevel"'+(graded?itemBackground(grade):'')+'>'
+      +(graded?'<span class="awrd-grade">'+esc(grade)+'</span>':'')
+      +'<span class="awrd-item-icon" aria-hidden="true">'+icon+'</span>'
+      +'<span class="awrd-item-name"'+itemTint(grade)+'>'+esc(name)+'</span><strong>'+esc(value)+'</strong></li>';
+  }).join('')+'</ul>':'';
+  const maximum=formatElapsedTime(MAX_OFF);
   const ran=Math.min(a.elapsedMs,MAX_OFF),full=a.elapsedMs>=MAX_OFF;
-  const stat=(icon,label,value)=>'<div><dt><i class="away-ico-'+icon+'" aria-hidden="true"></i>'+label+'</dt><dd>'+value+'</dd></div>';
-  const html='<div class="away-log away-stats">'
-    +'<header class="away-title"><i class="moon" aria-hidden="true"></i><h2 id="away-title">자리를 비운 동안</h2><i class="spark" aria-hidden="true"></i></header>'
-    +'<button type="button" class="away-x" data-act="close" aria-label="닫기"></button>'
-    +'<dl class="away-row">'+stat('time','운영 시간',formatElapsedTime(ran))
+  const elapsed=formatElapsedTime(ran);
+  const percent=Math.max(0,Math.min(100,ran/MAX_OFF*100));
+  const stat=(icon,label,value)=>'<div><dt><i class="awrd-ico awrd-ico-'+icon+'" aria-hidden="true"></i><span>'+label+'</span></dt><dd>'+esc(value)+'</dd></div>';
+  const html='<div class="away-stats away-report-depth">'
+    +'<header class="awrd-title"><i class="awrd-moon" aria-hidden="true"></i><h2 id="away-title">자리를 비운 동안</h2><i class="awrd-spark" aria-hidden="true"></i></header>'
+    +'<button type="button" class="awrd-x" data-act="close" aria-label="닫기"></button>'
+    +'<section class="awrd-time awrd-paper awrd-bevel" aria-label="운영 시간">'
+      +'<div class="awrd-time-meta"><i class="awrd-ico awrd-ico-time" aria-hidden="true"></i><div><span class="awrd-time-label">운영 시간</span><div class="awrd-time-value"><strong>'+esc(elapsed)+'</strong><small>/ '+esc(maximum)+'</small></div></div></div>'
+      +'<div class="awrd-meter"><p class="awrd-limit">'+(full?esc(maximum)+' 한도 도달':esc(maximum)+'까지 운영')+'</p>'
+      +'<div class="awrd-gauge" role="progressbar" aria-label="운영 시간" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+percent.toFixed(1)+'" aria-valuetext="'+esc(elapsed+' / '+maximum)+'"><i style="--awrd-fill:'+percent.toFixed(2)+'%"></i></div></div>'
+    +'</section>'
+    +'<dl class="awrd-kpis awrd-paper awrd-bevel">'
       +stat('guests','방문한 손님',Math.max(a.visits||0,a.guests).toLocaleString('ko-KR')+'명')
       +stat('bed','숙박 이용',(a.stays||0).toLocaleString('ko-KR')+'건')
-      +stat('service','서비스 이용',(a.services||0).toLocaleString('ko-KR')+'건')+'</dl>'
-    +'<div class="away-cols"><section class="away-box" aria-labelledby="away-rewards-h"><h3 id="away-rewards-h">상세 보상</h3>'+slotList+'</section>'
-    +'<section class="away-box" aria-labelledby="away-summary-h"><h3 id="away-summary-h">주요 활동 요약</h3><div class="away-off">'
-      +'<p class="away-off-head"><i aria-hidden="true"></i>미접속 시간</p>'
-      +'<p class="away-off-value">'+formatElapsedTime(ran)+'<small>/ 8시간</small></p>'
-      +'<div class="away-gauge" role="img" aria-label="최대 8시간 중 '+formatElapsedTime(ran)+'"><i style="--f:'+(ran/MAX_OFF*100).toFixed(1)+'%"></i></div>'
-      +'<div class="away-gauge-scale" aria-hidden="true"><span>0</span><span>4시간</span><span>8시간</span></div>'
-      +'<p class="away-off-note'+(full?' full':'')+'">'+(full?'8시간이 넘은 시간은 세지 않아요.':'자리를 비워도 8시간까지 여관이 운영돼요.')+'</p>'
-    +'</div></section></div>'
-    +'<footer class="away-foot"><button type="button" class="away-ok" data-act="close">닫기</button></footer></div>';
+      +stat('service','서비스 이용',(a.services||0).toLocaleString('ko-KR')+'건')
+    +'</dl>'
+    +'<section class="awrd-rewards" aria-labelledby="away-rewards-h"><h3 id="away-rewards-h">획득 보상</h3>'
+      +goldPanel+slotList+(!gold&&!slots.length?'<p class="awrd-empty">받은 보상이 없어요.</p>':'')
+    +'</section>'
+    +'<footer class="awrd-foot"><button type="button" class="awrd-ok" data-act="close">닫기</button></footer></div>';
   openModal(html,'away-title');
-  $('#layer .away-ok').focus({preventScroll:true});
+  $('#layer .awrd-ok').focus({preventScroll:true});
 }
 // 한 번에 한 장면만 진행한다. 장면이 끝날 때마다 다시 확인해서 중간에 생긴 연출도 창보다 먼저 보여 준다.
 function playPendingScene(){

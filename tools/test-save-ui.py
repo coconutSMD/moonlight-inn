@@ -980,16 +980,18 @@ def check_live_return_gift(browser, public, *, capture=None):
 
 
 def check_return_settlements(browser, public):
+    key = "test:codex:" + DEV_KEY
     minute = 60_000
     ids = ["dodoring", "bami", "puru"]
     for rate, gift in [(6, False), (0, False), (0, True), (6, True)]:
-        ctx = browser.new_context()
+        ctx = browser.new_context(service_workers="block")
+        ctx.route("https://**/*", lambda route: route.abort())
         ctx.add_init_script("Math.random = () => 0")
         page = ctx.new_page()
         page.clock.install()
-        open_fixture_storage(page, public + "dev/")
+        page.goto(public + "dev/version.json")
         saved = {
-            "v": 1, "innkeeper": "솔잎", "inn": 2, "examGiftClaimed": True, "examGiftMaterialsClaimed": True, "welcomeLevels": [2], "gold": 50, "heroes": {}, "parties": [], "openingCue": "", "dodoringLetter": "read",
+            "v": 1, "season": 1, "innkeeper": "솔잎", "inn": 2, "examGiftClaimed": True, "examGiftMaterialsClaimed": True, "welcomeLevels": [2], "gold": 50, "heroes": {}, "parties": [], "openingCue": "", "dodoringLetter": "read",
             "nextGuest": 10**9, "discovered": ids, "seen": {"도도링": 30, "바미": 2, "푸루": 1},
             "affinity": {"dodoring": 2}, "guestWorld": {"guestbookGuide": "read", "introduced": ids, "items": {"twig": 3}, "bagUnlocked": True, "itemGuide": "read"},
             "guests": [{"characterId": "bami", "total": 120*minute, "left": minute, "roomRate": rate}],
@@ -1006,9 +1008,16 @@ def check_return_settlements(browser, public):
                 "items": {"twig": 1}, "itemGrades": {"twig": "일반"},
             }}}
         page.evaluate("""([key,s,away]) => {
+            localStorage.setItem('test:codex:moonlight-inn-v1:dev:confirmed-release','999.0/999.0');
             s.lastSeen=Date.now()-away; localStorage.setItem(key,JSON.stringify(s));
-        }""", [DEV_KEY, saved, away])
-        page.goto(public + "dev/")
+        }""", [key, saved, away])
+        page.goto(public + "dev/?test=codex")
+        expect(page).to_have_title(re.compile(r"^\[테스트 · Codex\] 모량여관 개발판"))
+        badge = page.locator("#test-profile")
+        expect(badge).to_be_visible()
+        expect(badge).to_have_text("테스트 · Codex")
+        expect(badge).to_have_css("background-color", "rgb(140, 41, 35)")
+        expect(page.locator("#loading")).to_be_hidden(timeout=30000)
         expect(page.locator("#r-gold")).to_have_text(str(50 + 12*rate))
         report = page.get_by_role("dialog", name="자리를 비운 동안")
         if build_during_stay:
@@ -1018,18 +1027,33 @@ def check_return_settlements(browser, public):
             page.reload()
             completed.get_by_role("button", name="확인").click()
         if rate or gift:
-            expect(report.locator("dt")).to_have_text(["운영 시간", "방문한 손님", "숙박 이용", "서비스 이용"])
-            values = ["2분" if gift else "8시간", "1명", "1건", "0건"]
-            expect(report.locator("dd")).to_have_text(values)
-            rewards = (["골드+72"] if rate else []) + (["나뭇가지+1"] if gift else [])
-            expect(report.locator("li")).to_have_text(rewards)
-            report.locator(".away-ok").click()
+            elapsed = "2분" if gift else "8시간"
+            meter = report.get_by_role("progressbar", name="운영 시간")
+            expect(meter).to_have_attribute("aria-valuetext", elapsed + " / 8시간")
+            expect(meter).to_have_attribute("aria-valuenow", "0.4" if gift else "100.0")
+            expect(report.locator(".awrd-limit")).to_have_text("8시간까지 운영" if gift else "8시간 한도 도달")
+            expect(report.locator("dt")).to_have_text(["방문한 손님", "숙박 이용", "서비스 이용"])
+            expect(report.locator("dd")).to_have_text(["1명", "1건", "0건"])
+            expect(report.locator(".awrd-gold")).to_have_text(["골드+72"] if rate else [])
+            expect(report.locator("li")).to_have_text(["나뭇가지+1"] if gift else [])
+            expect(report.get_by_role("button", name="닫기")).to_have_count(2)
+            if rate and gift:
+                # 낮은 가로 화면에서도 골드, 재료, 닫기 버튼이 서로 겹치지 않아야 한다.
+                page.set_viewport_size({"width": 844, "height": 390})
+                expect(report.locator("li")).to_be_in_viewport(ratio=1)
+                assert report.evaluate("""el => {
+                    const rect = q => el.querySelector(q).getBoundingClientRect();
+                    return el.scrollWidth === el.clientWidth && el.scrollHeight === el.clientHeight
+                        && rect('.awrd-gold').bottom <= rect('li').top
+                        && rect('li').bottom <= rect('.awrd-ok').top;
+                }""")
+            report.locator(".awrd-x" if gift and not rate else ".awrd-ok").click()
         else:
             expect(report).to_have_count(0)
         expect(page.get_by_role("dialog", name="선물을 받았어요!")).to_have_count(0)
         # 정산을 마친 기록이 기기 사본에 쓰일 때까지 기다린다.
-        page.wait_for_function("k => JSON.parse(localStorage.getItem(k))?.stats", arg=DEV_KEY)
-        progress = page.evaluate("k => JSON.parse(localStorage.getItem(k))", DEV_KEY)
+        page.wait_for_function("k => JSON.parse(localStorage.getItem(k))?.stats", arg=key)
+        progress = page.evaluate("k => JSON.parse(localStorage.getItem(k))", key)
         assert progress["stats"]["guests"] == 1
         assert progress["guestWorld"]["items"]["twig"] == (4 if gift else 3)
         page.reload()
