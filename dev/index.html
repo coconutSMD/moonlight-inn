@@ -1411,7 +1411,6 @@ table.materials-table :is(th,td):last-child{text-align:right;white-space:nowrap;
 .time-use:disabled,#time-confirm button:disabled{filter:grayscale(1);opacity:.65}
 #layer .time-use[hidden]{display:none}
 .keeper-right .time-use{margin-top:6px;justify-self:start}
-.mk .time-use{align-self:center;font-size:14px;margin-block:4px;color:#ffebc9}
 #time-confirm{position:fixed;inset:0;margin:auto;width:min(390px,92vw);max-height:calc(100dvh - var(--frame-top,12px) - var(--frame-bottom,12px));
   border:3px double #cb985d;border-radius:6px;background:linear-gradient(#493122,#2b1c15);box-shadow:0 6px 24px #130903ad;
   padding:20px;color:#ffedcd;text-align:center;font:500 17px/1.5 Paperlogy,sans-serif;word-break:keep-all}
@@ -4124,21 +4123,8 @@ body.in-guest-debut .board-site::before,body.in-guest-debut .board-site::after{a
   .affinity-heart::before,.evolution-star::before{background:Canvas}
   .affinity-heart.filled::before,.affinity-heart.filled::after,.evolution-star.filled::before{background:CanvasText}
 }
-/* All display copy is live text. The PNG skins and illustrations retain their own pixel grid. */
-.mk {
-  --paper: #faedc8;
-  --ink: #362719;
-  --soft: #715840;
-  --rule: #b2986c;
-  --gold: #e7bf85;
-  --wood: #65432c;
-  --accent: #8d452c;
-  color: var(--ink);
-  font: 15px/1.42 "Malgun Gothic", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
-  letter-spacing: -.025em;
-  box-sizing: border-box;
-  min-width: 280px;
-}
+/* 식당 창과 세부 정보 */
+.mk{--ink:#362719;box-sizing:border-box;line-height:1.42;text-align:left}
 .mk *, .mk *::before, .mk *::after {box-sizing: border-box}
 .mk img {display:block; image-rendering:pixelated; -webkit-user-drag:none}
 .mk button {font:inherit; color:inherit; cursor:pointer}
@@ -4146,80 +4132,26 @@ body.in-guest-debut .board-site::before,body.in-guest-debut .board-site::after{a
 .mk button:disabled {cursor:default}
 .mk h1,.mk h2,.mk h3,.mk p {margin:0}
 .mk button,.mk [tabindex] {-webkit-tap-highlight-color:transparent}
-.mk .shell {position:relative; height:max(510px, min(920px, calc(100dvh - 32px))); display:grid; grid-template-rows:102px minmax(0,1fr); border:10px solid #936b45; border-image:url("img/restaurant/order-tickets/frame.webp?h=18f30c34") 10 stretch; background:#7e6041; box-shadow:0 4px 20px #100c08a0; isolation:isolate}
-.mk .top {min-width:0; display:flex; align-items:center; gap:14px; padding:0 22px; color:#fff0d1; background:linear-gradient(90deg,#2312084d,transparent 48%),#4d2d1d url("img/restaurant/order-tickets/header.webp?h=9d32e7ee") center/100% 100%; image-rendering:pixelated; border-bottom:4px solid #d19c60}
-.mk .brand {width:52px;height:52px;object-fit:contain;flex:none}
-.mk h1 {font-size:clamp(23px,2.2vw,31px); font-weight:650; letter-spacing:.015em; text-shadow:0 2px #442a19}
-.mk .sub {color:#e5cfaa; font-size:13px; border-left:1px solid #c5a47877; padding-left:13px; margin-top:7px}
-.mk .cross {display:inline-grid;place-items:center;flex:none;width:44px;height:44px;min-height:44px;margin-inline-start:auto;padding:0;
-  border:1px solid #c0a17b;background:#3e2a1cf5;color:#fff4df;font:24px/1 system-ui,sans-serif;text-align:center}
-.mk .cross:hover {background:#60432d}
-.mk .columns {min-height:0; display:grid; grid-template-columns:minmax(0,1fr) clamp(254px,24.5%,306px)}
-.mk .work {min-width:0; min-height:0; display:grid; grid-template-rows:auto minmax(0,1fr); background:linear-gradient(#ba96514d,#9c754155), repeating-linear-gradient(0deg,transparent 0 35px,#deb77d36 36px,#52391c33 37px,transparent 38px),#92714e; image-rendering:pixelated}
-.mk .recipes-head {padding:20px 24px 15px;color:#fff1d5}
+@media(prefers-reduced-motion:reduce) { .mk *, .mk *::before, .mk *::after {scroll-behavior:auto!important;transition:none!important} }
+#layer.inn-dialog:has(.mk){padding:max(6px,1.3dvh,env(safe-area-inset-top)) max(6px,1vw,env(safe-area-inset-right)) max(6px,1.3dvh,env(safe-area-inset-bottom)) max(6px,1vw,env(safe-area-inset-left))}
+#layer .sheet:has(.mk){width:100%;height:100%;max-width:1600px;max-height:none;background:none;padding:0;border:0;border-radius:0;box-shadow:none;overflow:hidden}
+.mk,.mk .shell{width:100%;height:100%;min-width:0;min-height:0}
+.mk h2{color:inherit}
+.mk h1,.mk h2,.mk h3{font-family:SignHeading,Paperlogy,sans-serif;font-weight:400}
 .mk .heading-row {display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
-.mk .heading-row h2,.mk .side h2,.mk .stock-head h2 {font-size:21px;font-weight:550}
-.mk .count {white-space:nowrap;font-size:13px}
-.mk .mobile-stock {display:none}
-.mk .filters,.mk .switch {display:flex;gap:6px;flex-wrap:wrap}
-.mk .tab,.mk .btn {background:#faedca; border:1px solid #a68861; padding:9px 14px; min-height:43px; font-weight:700;box-shadow:inset 0 0 0 1px #fff1ce62}
+.mk .switch {display:flex;gap:6px;flex-wrap:wrap}
+.mk .tab,.mk .btn {background:#faedca; border:1px solid #a68861; padding:9px 14px; min-height:44px; font-weight:700;box-shadow:inset 0 0 0 1px #fff1ce62}
 .mk .tab {color:var(--ink);background:#ebd9b2;box-shadow:0 2px #694b32,inset 0 1px #fff5dd}
 .mk .tab[aria-pressed="true"],.mk .solid {background:linear-gradient(#914e34,#753a24);color:#fff3d8;border-color:#75462b;box-shadow:inset 0 0 0 2px #d4a26d50}
 .mk .btn:not(:disabled):hover,.mk .tab:hover {filter:brightness(1.07)}
-.mk .btn[disabled] {color:#71624c;background:#dfcaa5;box-shadow:none}
 .mk .scroll {overflow:auto;scrollbar-color:#775437 #b08d63;overscroll-behavior:contain}
-.mk .recipes {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 16px;padding:0 24px 23px;align-content:start}
-.mk .recipe {appearance:none;width:100%;text-align:left;display:grid;position:relative;grid-template-columns:clamp(70px,27%,118px) minmax(0,1fr);align-items:center;min-height:145px;padding:15px 12px 16px 7px;border:1px solid #c5ad7c;background:linear-gradient(100deg,#f9edc8,#eadbb1);box-shadow:0 4px #5c3d2799}
-.mk .recipe::before,.mk .ticket::before {content:"";height:6px;background:radial-gradient(circle,#795c3b 0 1.25px,transparent 2px) 0 0/11px 6px repeat-x;position:absolute;top:4px;left:9px;right:9px;opacity:.58;pointer-events:none}
-.mk .recipe:hover,.mk .recipe[aria-current="true"] {border-color:#9a4e34;box-shadow:inset 0 0 0 1px #9a4e34,0 4px #5c3d2777}
+.mk .ticket::before {content:"";height:6px;background:radial-gradient(circle,#795c3b 0 1.25px,transparent 2px) 0 0/11px 6px repeat-x;position:absolute;top:4px;left:9px;right:9px;opacity:.58;pointer-events:none}
 .mk .dish {width:100%;aspect-ratio:1;object-fit:contain}
-.mk .recipe>.dish{width:94%;justify-self:center}
-.mk .recipe-copy {display:flex;flex-direction:column;min-width:0;border-left:1px dotted #ae9268;padding:0 0 0 14px}
 .mk .tech {display:flex;align-items:center;gap:4px;color:#8b452f;font-size:12px;font-weight:750}
 .mk .tech img,.mk .glyph {width:18px;height:18px;object-fit:contain}
-.mk .recipe h3 {font-size:clamp(16px,1.45vw,20px);font-weight:600;margin:4px 0}
-.mk .recipe small {display:block;font-size:12px;color:#624b35}
-.mk .price {align-self:flex-end;margin-top:5px;display:flex;align-items:center;gap:4px;background:#f2e3bd;border:1px solid #aa8e63;padding:1px 5px;line-height:20px;transform:rotate(-2deg);font-size:14px}
-.mk .price small {font-size:11px}
 .mk .coin {display:inline-block!important;vertical-align:-3px;width:17px;height:17px;object-fit:contain}
-.mk .side {min-height:0;overflow:auto;display:flex;flex-direction:column;gap:9px;padding:23px 19px 15px;border-left:4px solid #6c492e;background:linear-gradient(90deg,#f7eac3,#fff2ce)}
-.mk .side h2 {display:flex;align-items:center;justify-content:space-between;gap:8px}
-.mk .level {background:#5c3c23;color:#f9eccf; padding:4px 8px;border:1px solid #b6966d;font-size:13px}
-.mk .facility {display:grid;place-items:center;height:143px;margin:3px 0 4px;background:#e6cfa8;border:1px solid #bf9c6d;box-shadow:inset 0 0 0 5px #eedbbd,inset 0 0 0 6px #bf9c6d; flex:none}
-.mk .facility img {width:100%;height:139px;object-fit:contain}
-.mk .side:has(.timer) .facility {height:86px}
-.mk .side:has(.timer) .facility img {height:82px}
-.mk .statline {display:flex;align-items:center;justify-content:space-between;border-bottom:1px dashed #a38961;padding:0 0 9px;margin-bottom:3px;font-size:14px}
-.mk .statline b {font-size:21px}
-.mk .side-btn {display:flex;align-items:center;gap:7px;width:100%;height:48px;text-align:left;flex:none}
-.mk .side-btn > :last-child {margin-left:auto}
-.mk .upgrade {background:#634229;color:#fff1d4;box-shadow:inset 0 0 0 2px #d6ae7866}
-.mk .upgrade .glyph {filter:brightness(0) invert(92%)}
-.mk .locked:disabled {background:#faedcc;color:#76644b;border-color:#c4ad86}
-.mk .report-card {display:grid;grid-template-columns:minmax(0,1fr) 43px;gap:3px;padding:10px 12px;position:relative;min-height:94px;text-align:left;background:#f0dfb5;border:1px solid #b6996b;box-shadow:0 2px #ceb58c; flex:none}
-.mk .report-card::before {content:"";position:absolute;top:-5px;left:calc(50% - 15px);background:#ae885a;width:30px;height:8px;border:1px solid #7f5e3d}
-.mk .report-card b {grid-column:1/-1;display:flex;justify-content:space-between;border-bottom:1px dotted #b89c74;padding-bottom:3px;font-weight:650}
-.mk .report-card .mini-bars {align-self:end;display:flex;align-items:end;gap:3px;height:28px}
-.mk .mini-bars i {display:block;width:6px;background:#9e5a3d}
-.mk .timer {padding:9px 12px;background:#513622;color:#fff3d4;border:1px solid #c59b6c;box-shadow:inset 0 0 0 2px #7e5839}
-.mk .timer-title {color:#f3d89f;font-size:13px}
-.mk .timer-food {display:flex;gap:7px;align-items:center;margin:2px 0}
-.mk .timer-food img {width:34px;height:34px;object-fit:contain}
-.mk .timer-foot {display:flex;justify-content:space-between;font-size:12px}
-.mk .stock-head {min-height:68px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:8px 23px;background:#6a472c;color:#fff0d1;border-bottom:2px solid #d1a271}
-.mk .stock-head .btn {justify-self:start;background:#59402b;color:#fff2d7}
-.mk .shelf {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:14px 22px 19px;border:10px solid #8f5d39;
-  border-image:url("img/restaurant/order-tickets/shelf-frame.webp?h=815c8ce7") 10 stretch;box-shadow:0 3px #4e321e;image-rendering:pixelated}
-.mk .shelf-slot {position:relative;min-height:166px;min-width:0;container-type:inline-size;padding:0;border:0;
-  background:#6a442d url("img/restaurant/order-tickets/shelf-wood.webp?h=819897cb") center/100% 100% no-repeat}
-.mk button.shelf-slot:hover {filter:brightness(1.07)}
-.mk button.shelf-slot:focus-visible {outline-offset:-3px}
 .mk .plate, .mk .plated-dish {position:absolute;left:50%;transform:translateX(-50%)}
-.mk .plate {bottom:9%;width:min(160px,86%);height:auto}
-.mk .plated-dish {bottom:calc(9% + min(4cqi,14px));width:min(116px,72%)}
-.mk .plated-dish .dish {width:100%;height:auto;aspect-ratio:1;object-fit:contain;border-radius:50%}
-.mk .shelf-name {position:absolute;bottom:0;left:50%;transform:translateX(-50%);background:#ead0a0;white-space:nowrap;
-  padding:0 5px;font-size:12px;font-weight:650;max-width:calc(100% - 6px);overflow:hidden;text-overflow:ellipsis}
+.mk .plated-dish .dish {width:100%;height:auto;aspect-ratio:1;object-fit:contain;border-radius:0}
 .mk .amount {position:absolute;top:4%;right:0;background:#573921;color:#fff4d7;border:2px solid #ebca93;
   border-radius:4px;padding:0 5px;font-size:13px;line-height:1.5;white-space:nowrap}
 .mk .veil {display:none;position:absolute;inset:0;z-index:5;border:0;max-width:none;max-height:none;width:100%;height:100%;margin:0;background:#261b13a6;padding:22px;color:inherit;overflow:auto}
@@ -4241,14 +4173,12 @@ body.in-guest-debut .board-site::before,body.in-guest-debut .board-site::after{a
 .mk dl,.mk dd {margin:0}
 .mk dt {color:#6b5239;font-size:12px}
 .mk dd {margin-top:2px;font-size:17px}
-.mk .ingredients {border-top:1px dashed #aa9069;margin-top:20px;padding-top:14px}
 #layer .mk .materials-table [data-item-grade]{color:var(--item-ink)}
-.mk .ingredients h3,.mk .sales-content h3 {font-size:17px;font-weight:650;margin-bottom:9px}
+.mk .sales-content h3 {font-size:17px;font-weight:650;margin-bottom:9px}
 .mk table {width:100%;border-collapse:collapse;text-align:left}
 .mk th {font-size:12px;font-weight:570;color:#71573a;background:#ead9ae}
 .mk td,.mk th {border-bottom:1px solid #c9b38b;padding:8px 12px; text-align:left}
 .mk td:nth-child(n+2),.mk th:nth-child(n+2) {text-align:right;white-space:nowrap}
-.mk .short {color:#a1392e;font-weight:800}
 .mk .dialog-actions {display:flex;gap:10px;align-items:center;justify-content:flex-end;margin-top:17px}
 .mk .dialog-actions .btn {min-width:108px}
 .mk .center-actions {justify-content:center}
@@ -4272,37 +4202,7 @@ body.in-guest-debut .board-site::before,body.in-guest-debut .board-site::after{a
 .mk .sales-row {display:flex;align-items:center;gap:7px}
 .mk .sales-row img {height:24px;width:28px;object-fit:contain}
 .mk .sales-content td {padding-block:4px}
-@media(max-width:900px) {
-  .mk .shell {height:max(450px,calc(100dvh - 16px));grid-template-rows:76px minmax(0,1fr)}
-  .mk .recipes {padding-inline:12px;gap:9px}
-  .mk .recipes-head {padding-inline:12px}
-  .mk .recipe-copy {padding-left:7px}
-  .mk .side {padding-inline:12px}
-  .mk .facility {height:105px}
-  .mk .facility img {height:102px}
-  .mk .recipe {grid-template-columns:75px minmax(0,1fr)}
-  .mk .shelf {margin-inline:10px}
-}
 @media(max-width:690px) {
-  .mk .shell {height:auto;min-height:calc(100dvh - 16px);grid-template-rows:64px auto}
-  .mk .top {padding-inline:8px;gap:5px}
-  .mk .brand {width:42px;height:42px}
-  .mk .sub {display:none}
-  .mk .columns {display:flex;flex-direction:column}
-  .mk .work {min-height:440px}
-  .mk .mobile-stock {display:inline-flex;min-height:44px;padding:8px 10px;align-items:center;color:var(--ink)}
-  .mk .recipes-head .count {margin-left:auto}
-  .mk .scroll {max-height:min(76dvh,610px)}
-  .mk .side {border-left:0;border-top:4px solid #6c492e;padding:14px}
-  .mk .recipe {grid-template-columns:52px minmax(0,1fr);min-height:133px;padding-inline:3px}
-  .mk .recipe-copy {padding-left:4px}
-  .mk .price {font-size:12px}
-  .mk .price small {display:none}
-  .mk .tab {padding-inline:10px}
-  .mk .shelf-slot {min-height:118px}
-  .mk .amount {font-size:11px}
-  .mk .shelf-name {font-size:10px}
-  .mk .veil {position:fixed;inset:0;padding:10px;overscroll-behavior:contain}
   .mk .dialog {padding:19px 14px}
   .mk .dish-details {gap:12px;grid-template-columns:35% minmax(0,1fr)}
   .mk .dish-photo {height:123px}
@@ -4313,90 +4213,22 @@ body.in-guest-debut .board-site::before,body.in-guest-debut .board-site::after{a
   .mk .sales-content {padding:11px}
   .mk td,.mk th {padding-inline:5px}
 }
-@media(max-width:470px) {
-  .mk .recipes {grid-template-columns:1fr}
-  .mk .recipe {grid-template-columns:82px minmax(0,1fr);min-height:116px;padding-inline:7px}
-  .mk .recipe-copy {padding-left:10px}
-  .mk .recipe h3 {word-break:keep-all}
-  .mk .filters {gap:4px}
-  .mk .tab {padding-inline:7px;min-height:44px;font-size:12px}
-}
-@media(prefers-reduced-motion:reduce) { .mk *, .mk *::before, .mk *::after {scroll-behavior:auto!important;transition:none!important} }
-/* The game owns the viewport and the modal. Each column scrolls independently. */
-#layer.inn-dialog:has(.mk){padding:max(6px,1.3dvh,env(safe-area-inset-top)) max(6px,1vw,env(safe-area-inset-right)) max(6px,1.3dvh,env(safe-area-inset-bottom)) max(6px,1vw,env(safe-area-inset-left))}
-#layer .sheet:has(.mk){width:100%;height:100%;max-width:1600px;max-height:none;background:none;padding:0;border:0;border-radius:0;box-shadow:none;overflow:hidden}
-.mk,.mk .shell{width:100%;height:100%;min-width:0;min-height:0}
-.mk{font-family:Paperlogy,sans-serif;text-align:left}
-.mk .shell{container:kitchen / size;grid-template-rows:clamp(60px,11dvh,96px) minmax(0,1fr)}
-.mk h2{color:inherit}
-.mk .top{justify-content:flex-start}
-.mk h1,.mk h2,.mk h3,.mk .recipe strong{font-family:SignHeading,Paperlogy,sans-serif;font-weight:400}
-.mk .recipe-copy strong{display:block;font-size:clamp(18px,1.8vw,24px);margin-block:3px}
-.mk .work{background:linear-gradient(#a6845240,#85613855),url("img/restaurant/order-tickets/panel-wood.webp?h=67f85474") center/128px}
-.mk .work:has(.stove){display:grid;grid-template-rows:minmax(0,1fr)}
-/* 조리대 2개(식당 2레벨): 임시 배치. 화면 배치와 글자는 식당 UI 개편 때 정한다. */
-.mk .work:has(>.stations){grid-template-rows:auto auto minmax(0,1fr)}
-.mk .work:has(>.stations):has(.stove){grid-template-rows:auto minmax(0,1fr)}
-.mk .stations{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:6px 8px 0}
-.mk .stations .btn{min-height:44px;display:flex;align-items:center;justify-content:center;gap:6px;opacity:.72}
-.mk .stations .btn.on{opacity:1;box-shadow:inset 0 0 0 2px #f3d89f}
-.mk .stations small{font-size:12px}
-.mk .empty-menu{grid-column:1/-1;margin:20px 0;color:#fceccd}
-.mk .recipe:disabled{opacity:.8;cursor:default}
-.mk .btn,.mk .tab{min-height:44px;border-radius:1px;text-align:center}
-.mk .btn:disabled{opacity:1}
-.mk .side-btn{justify-content:flex-start}
-.mk .side-btn span{min-width:0}
-.mk .veil[hidden]{display:none}
-.mk .veil:not([hidden]){display:grid;place-items:safe center}
 .mk .facility-upgrade-lock{min-height:126px;margin-top:12px;background:#e4cda6;color:#533a27;border-color:#bda079;box-shadow:inset 0 0 0 4px #eedcbc}
 .mk .kitchen-upgrade-facts{margin:12px 0}
 .mk .kitchen-upgrade-facts>div{border-bottom:1px solid #c9b38b;padding:7px 0}
 .mk .kitchen-upgrade-facts :is(dt,dd){color:#523a26;font-size:16px;margin:0}
 .mk .kitchen-upgrade-facts b{color:#813f25;font-weight:650}
-.mk .shortage{text-align:center;margin-top:10px}
-.mk .dialog-actions .btn{display:inline-grid;place-items:center;text-align:center}
-.mk .stove{min-height:0;overflow:auto;display:flex;align-items:center;justify-content:safe center;flex-direction:column;gap:8px;color:#fff3d7;text-align:center;padding:12px}
-.mk .stove picture{display:grid;place-items:center;max-width:90%}
-.mk .stove picture img{width:min(310px,55vw);max-height:40dvh;object-fit:contain;filter:drop-shadow(0 6px 5px #38251777)}
-.mk .stove h2{font-size:clamp(22px,3vw,38px)}
-.mk .cooking-result{display:grid;justify-items:center;gap:8px;width:min(100%,420px);padding:clamp(12px,2.5dvh,24px);color:#3d291a}
-.mk .cooking-result h2{font-size:clamp(21px,3vw,31px)}
-.mk .cooking-result .btn{min-width:132px;margin-top:4px}
-.mk .cooking-result{position:relative;overflow:hidden;overflow:clip}
-.mk .cooking-result>h2,.mk .cooking-result>p{position:relative;z-index:1}
-.mk .cooking-result .result-actions{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:center;gap:8px}
-.mk .cooking-result .enhance-col{display:grid;justify-items:center;gap:2px}
-.mk .cooking-result .enhance-col .btn{margin-top:4px}
-.mk .cooking-result .enhance-col small{font-size:12px;line-height:1.2;color:#6b4a2a}
-.mk .cooking-result .enhance-col .enhance-cost{display:inline-flex;align-items:center;gap:3px;margin-left:6px;font-size:13px;white-space:nowrap}
-.mk .cooking-result .enhance-col .enhance-cost .coin{width:14px;height:14px}
-.mk .cooking-result .enhance-note{max-width:100%;font-size:clamp(12px,1.6dvh + 4px,14px);line-height:1.35;word-break:keep-all;overflow-wrap:anywhere}
-.mk .cooking-result .enhance-result b{font-weight:700;color:#7a3f1b}
-.mk .cooking-result .enhance-warn{max-width:100%;font-size:12px;line-height:1.35;color:#b3261e;word-break:keep-all;overflow-wrap:anywhere}
-.mk .cooking-result .lose-text b{font-size:17px;color:#b3261e}
 .mk .cooking-result .fx-skip{position:absolute;inset:0;z-index:5;width:100%;height:100%;padding:0;border:0;background:transparent;opacity:0;cursor:pointer}
-.mk .cooking-result .enhance-stage{position:relative;width:min(100%,calc(40dvh * 1.673));overflow:hidden;background:#20130e;border:1px solid #9b6a43}
 .mk .cooking-result .enhance-stage::after{content:"";position:absolute;inset:0;box-shadow:inset 0 0 0 3px #21140e;pointer-events:none}
-.mk .cooking-result .enhance-stage.lose{border-color:#616076}
 .mk .cooking-result .enhance-canvas{display:block;width:100%;height:100%;aspect-ratio:512 / 306;object-fit:contain;image-rendering:pixelated}
 .mk .cooking-result .enhance-qty{position:absolute;top:8px;right:8px;z-index:1;min-width:44px;padding:2px 8px;border:1px solid #8d633d;background:#362316;
   color:#f6cf8b;font-size:14px;font-weight:800;line-height:1.2;text-align:center;font-variant-numeric:tabular-nums}
 .mk .cooking-result .enhance-stage.win .enhance-qty{background:#5c3b19;border-color:#f5c470;color:#fff0c2}
 .mk .cooking-result .enhance-stage.lose .enhance-qty{background:#282532;border-color:#6a647b;color:#ded8e6}
-@media(max-height:420px){
-  .mk .cooking-result .enhance-stage{width:min(100%,calc(30dvh * 1.673))}
-  .mk .cooking-result .result-name{display:none}
-  .mk .stove{padding:6px}
-  .mk .cooking-result{gap:3px;padding:8px 12px}
-  .mk .cooking-result h2{font-size:19px}
-  .mk .cooking-result .btn{margin-top:2px}
-}
 .mk progress{width:100%;height:12px;appearance:none;border:1px solid #b78857;border-radius:2px;background:#38281d;overflow:hidden;color:#ebb164;accent-color:#ebb164}
 .mk progress::-webkit-progress-bar{background:#38281d}
 .mk progress::-webkit-progress-value{background:linear-gradient(#edc07d,#be7f45)}
 .mk progress::-moz-progress-bar{background:#d99a56}
-.mk .stove progress{width:min(90%,350px);height:18px}
 /* 관리판은 세로로 줄어드는 칸이라 업그레이드 막대가 눌리지 않게 높이를 지킨다. */
 .mk .side .build-bar{flex:none;height:14px}
 .mk .side #restaurant-panel-time{white-space:nowrap}
@@ -4405,55 +4237,381 @@ body.in-guest-debut .board-site::before,body.in-guest-debut .board-site::after{a
 @keyframes kitchen-ticket-open{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
 @media(prefers-reduced-motion:no-preference){
   .mk .veil:not([hidden]){animation:kitchen-ticket-open .14s ease-out}
-  .mk :is(.recipe,.btn,.tab,.report-card):active:not(:disabled){transform:translateY(1px)}
+  .mk :is(.btn,.tab):active:not(:disabled){transform:translateY(1px)}
 }
 .mk .chart .day b{font-size:clamp(9px,1.3vw,14px)}
-.mk .report-card .mini-bars{justify-content:flex-end}
 @media(max-width:690px){
-  .mk .columns{min-height:0;overflow:auto;overscroll-behavior:contain;display:block}
-  .mk .work{min-height:0;display:block}
-  .mk .stove{min-height:280px}
-  .mk .scroll{max-height:52dvh}
-  .mk .stock-head{padding:6px;gap:3px}
-  .mk .stock-head h2{font-size:18px}
-  .mk .side{overflow:visible}
-  .mk .veil{position:absolute;inset:0;padding:6px}
-  .mk .recipe-copy strong{font-size:20px}
-  .mk .side .facility{height:95px}
-  .mk .side .facility img{height:91px}
   .mk .sales-content .heading-row{gap:4px}
   .mk .switch .tab{padding-inline:5px}
 }
 @media(min-width:691px) and (max-height:500px){
-  .mk .shell{border-width:5px}
-  .mk .top .brand{height:38px;width:38px}
-  .mk .recipes-head{padding-block:4px 8px}
-  .mk .side{padding-block:9px}
-  .mk .veil{padding:4px 12px}
   .mk .dish-photo{height:105px}
 }
-/* On tablets the kitchen fits between the HUD and tabs. Keep the costs and actions in view. */
+.mk .shell{position:relative;container:kitchen / size}
+.mk .top{display:flex;align-items:center;min-width:0}
+.mk .brand{object-fit:contain;flex:none}
+.mk .side{flex-direction:column;min-height:0}
+.mk .veil{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
+.mk .dialog{color:var(--ink)}
 @container kitchen (max-height:665px) and (min-width:710px){
-  .mk .veil:has(.dish-details){padding:10px}
   .mk .dialog:has(.dish-details){padding:18px 24px 14px}
   .mk .dialog:has(.dish-details) .dialog-head{margin-bottom:12px;padding-bottom:7px}
-  .mk .dialog:has(.ingredients){display:grid;grid-template-columns:1.55fr 1fr;column-gap:22px;align-items:center}
-  .mk .dialog:has(.ingredients) :is(.dialog-head,.dialog-actions){grid-column:1/-1}
-  .mk .dialog:has(.ingredients) .dish-details{grid-row:span 2;grid-template-columns:35% minmax(0,1fr);gap:14px}
-  .mk .dish-photo{height:185px}
+  .mk .dish-photo{height:160px}
   .mk .detail-meta{gap:4px}
   .mk .detail-meta h2{font-size:clamp(22px,5.5cqh,30px)}
-  .mk .ingredients{margin:0;padding:0;border:0}
-  .mk .dialog:has(.ingredients) .shortage{align-self:start;margin-top:4px}
   .mk .facts{gap:6px 10px}
-  .mk .facts div{padding-right:10px}
-  .mk .dialog:has(.ingredients) .dialog-actions{border-top:1px dashed #aa9069;padding-top:12px}
   .mk .dialog:has(.dish-details) .dialog-actions{margin-top:12px}
 }
-@container kitchen (max-height:570px){
-  .mk .cooking-result{gap:4px;padding:12px 15px}
-  .mk .cooking-result h2{font-size:22px}
-  .mk .cooking-result .enhance-stage{width:min(100%,max(160px,(100cqh - 306px)*1.673))}
+/* 화덕 주방 · 조리대와 접시 선반, 요리 선택과 완성 */
+.mk.rh{
+ --rh-cream:#ffedcb;--rh-muted:#dfc59c;--rh-ink:#432c20;--rh-edge:#b78c55;
+ --rh-panel:linear-gradient(#674329,#432b1b);--rh-paper:linear-gradient(106deg,#f9ebcc,#efd9b0);
+ --rh-wood:url("img/restaurant/order-tickets/shelf-wood.webp?h=819897cb");
+ --rh-wall:url("img/restaurant/hearth/background.webp?h=8e64f3b5");
+ color:var(--rh-cream);font-family:Paperlogy,"Malgun Gothic",sans-serif;font-size:16px;letter-spacing:-.015em;
+}
+.mk.rh .shell{width:100%;height:100%;min-height:0;display:grid;grid-template-rows:clamp(54px,9dvh,82px) minmax(0,1fr);border:7px solid #45301e;outline:2px solid #bd8f56;outline-offset:-5px;box-shadow:inset 0 0 0 2px #85572f,0 5px 18px #130c09cc;background:linear-gradient(#2b1c1070,#2b1c1070),var(--rh-wood) center/384px 216px;isolation:isolate}
+.mk.rh .top{padding:0 19px;gap:11px;border-bottom:2px solid #bc935f;background:linear-gradient(90deg,#28180fe0,#26170f65 72%,#1c120da0),url("img/restaurant/order-tickets/header.webp?h=9d32e7ee") center/100% 100%;color:var(--rh-cream)}
+.mk.rh .brand{width:49px;height:49px}
+.mk.rh .top h1{font:700 clamp(22px,2.3vw,29px)/1.2 Paperlogy,sans-serif;letter-spacing:0;text-shadow:0 1px #2b1d15}
+.mk.rh .rh-level{margin-inline-start:auto;color:#f1d6a8;font-size:19px;font-weight:700;padding-right:12px;border-right:1px solid #b78b58;white-space:nowrap}
+.mk.rh .top .cross{margin-inline-start:8px}
+.mk.rh .columns{display:grid;grid-template-columns:minmax(0,1fr) clamp(240px,25.1%,322px);gap:12px;padding:18px 15px 16px;overflow:auto;align-items:stretch;min-height:0;background:transparent;scrollbar-color:#8d623a #3b291e;grid-template-rows:minmax(min-content,1fr);overscroll-behavior:contain}
+.mk.rh .work{min-width:0;min-height:0;align-self:stretch;display:grid;grid-template-rows:38px minmax(310px,1fr) 130px;gap:11px;background:none;overflow:visible}
+.mk.rh .rh-work-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 4px 8px;border-bottom:2px solid #ad8050}
+.mk.rh .rh-work-heading h2,.mk.rh .rh-panel h2,.mk.rh .rh-station h3{font:800 21px/1.2 Paperlogy,sans-serif;color:var(--rh-cream)}
+.mk.rh .rh-work-heading span{color:var(--rh-muted);font-size:15px;white-space:nowrap}
+.mk.rh .rh-stations{display:grid;grid-template-columns:repeat(var(--rh-stations),minmax(0,1fr));gap:12px;min-height:0}
+.mk.rh .rh-panel,.mk.rh .rh-station{min-width:0;background:var(--rh-panel);border:2px solid #392419;box-shadow:inset 0 0 0 1px var(--rh-edge),inset 0 0 0 4px #765137,0 2px #27190e99;border-radius:2px}
+.mk.rh .rh-station{padding:11px;display:grid;grid-template-rows:30px minmax(110px,1fr) minmax(76px,auto) 46px;gap:7px;min-height:0}
+.mk.rh .rh-station>header{display:flex;align-items:center;justify-content:space-between;gap:5px;padding:0 3px}
+.mk.rh .rh-station h3{font-size:22px;white-space:nowrap}
+.mk.rh .rh-state{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;font-size:15px;font-weight:650;color:#bfce95}
+.mk.rh .rh-state::before{content:"";width:8px;height:8px;background:currentColor;box-shadow:0 0 0 1px #302318}
+.mk.rh .rh-state.busy{color:#e7b874}.mk.rh .rh-state.ready{color:#f2d492}
+.mk.rh .rh-scene{min-height:0;position:relative;display:grid;place-items:end center;overflow:hidden;border:1px solid #967044;background:#3a2619 var(--rh-wall) center/100% 100% no-repeat;image-rendering:pixelated;isolation:isolate}
+.mk.rh .rh-scene:not(.rh-lit)::after{content:"";position:absolute;inset:0;background:#25190e28;pointer-events:none;z-index:-1}
+.mk.rh .rh-scene picture{width:100%;height:100%;display:grid;place-items:end center;min-height:0;position:absolute;inset:0}
+.mk.rh .rh-scene .rh-pot{height:92%;width:94%;object-fit:contain;object-position:center bottom;position:absolute;bottom:5%;filter:drop-shadow(0 2px 1px #24140e70)}
+.mk.rh .rh-prep-board{position:absolute;left:50%;bottom:12%;transform:translateX(-50%) skewX(16deg) rotate(-3deg);width:min(142px,43%);height:24px;background:linear-gradient(#c39a60,#a77743);border:2px solid #4e311b;box-shadow:0 3px #4c2c18,0 6px #321e12;clip-path:none}
+.mk.rh .rh-prep-board .rh-book{position:absolute;bottom:10px;left:50%;transform:translateX(-50%) rotate(3deg) skewX(-16deg);width:82px;height:82px;object-fit:contain}
+.mk.rh .rh-ready-dish{position:absolute;inset:0;container-type:size}
+.mk.rh .rh-ready-dish .plate{bottom:11%;width:min(210px,80%,120cqh);height:auto}
+.mk.rh .rh-ready-dish .plated-dish{bottom:15%;width:min(155px,66%,82cqh);height:auto}
+.mk.rh .rh-station-info{display:flex;flex-direction:column;justify-content:center;gap:7px;min-width:0}
+.mk.rh .rh-dish-line{display:grid;grid-template-columns:48px minmax(0,1fr) auto;align-items:center;gap:9px;min-width:0}
+.mk.rh .rh-dish-line>.dish{width:48px;height:48px;object-fit:contain}
+.mk.rh .rh-dish-line strong{display:block;font-size:19px;font-weight:750;line-height:1.25;overflow-wrap:anywhere;color:var(--rh-cream)}
+.mk.rh .rh-dish-line strong [data-item-grade]{font-weight:750}
+.mk.rh .rh-dish-line small{display:block;color:var(--rh-muted);font-size:13px;margin-top:2px}
+.mk.rh .timer-left{font-size:16px;color:var(--rh-cream);white-space:nowrap}
+.mk.rh .rh-idle-info{text-align:center;color:var(--rh-muted);font-weight:650}
+.mk.rh progress[data-station]{appearance:none;width:100%;height:14px;background:#2b2119;border:2px solid #2b1d15;box-shadow:0 0 0 1px #8a693f;margin:0;border-radius:1px;padding:1px}
+.mk.rh progress[data-station]::-webkit-progress-bar{background:#3b3024}
+.mk.rh progress[data-station]::-webkit-progress-value{background:linear-gradient(#f0c77d 0 22%,#d7a051 22% 80%,#aa7138 80%)}
+.mk.rh progress[data-station]::-moz-progress-bar{background:#dbab64}
+.mk.rh .rh-station-actions{display:flex;align-items:center;justify-content:center;min-width:0}
+.mk.rh .time-use,.mk.rh .rh-action,.mk.rh .cross,.mk.rh .dialog-actions .btn,.mk.rh .report .btn{
+ --rh-face:linear-gradient(#83603dda,#523a26e8);--rh-btn-edge:#95714a;--rh-btn-top:#b99a6d;--rh-btn-bottom:#3a281c;--rh-btn-ink:#fff0ce;
+ appearance:none;display:inline-flex;align-items:center;justify-content:center;gap:7px;min-width:0;max-width:100%;margin:0;
+ padding:5px 11px;min-height:44px;height:44px;border:2px solid #2b1d15;border-radius:2px;
+ background-image:var(--rh-face),var(--rh-wood);background-size:100% 100%,384px 216px;background-position:center,bottom center;
+ box-shadow:inset 0 0 0 1px var(--rh-btn-edge),inset 0 2px var(--rh-btn-top),inset 0 -3px var(--rh-btn-bottom),0 2px #24170f;
+ color:var(--rh-btn-ink);font:700 16px/1.2 Paperlogy,sans-serif;text-align:center;text-shadow:0 1px #2b1b12aa;word-break:keep-all;cursor:pointer;touch-action:manipulation;
+}
+.mk.rh .rh-action:not(:disabled):hover,.mk.rh .cross:hover{filter:brightness(1.10)}
+.mk.rh .rh-action:not(:disabled):active,.mk.rh .cross:not(:disabled):active{transform:translateY(1px);box-shadow:inset 0 2px 3px #2b1d15aa,inset 0 0 0 1px var(--rh-btn-edge)}
+.mk.rh .rh-action:focus-visible,.mk.rh .cross:focus-visible,.mk.rh .rh-tab:focus-visible,.mk.rh .rh-recipe-card:focus-visible,.mk.rh .rh-plate-slot:focus-visible,.mk.rh .rh-sales:focus-visible{outline:2px solid #ffe09b;outline-offset:2px}
+.mk.rh .rh-action:disabled,.mk.rh .cross:disabled{filter:saturate(.45);opacity:.54;cursor:default}
+.mk.rh .rh-primary,.mk.rh .dialog-actions .solid{
+ --rh-face:linear-gradient(#e0b77ae6,#ae773bf2);--rh-btn-edge:#c09055;--rh-btn-top:#edcf97;--rh-btn-bottom:#835028;--rh-btn-ink:#382516;
+ color:#382516;text-shadow:0 1px #f7d59388;
+}
+.mk.rh .rh-action .glyph{width:24px;height:24px;object-fit:contain;flex:none}
+.mk.rh .rh-action .coin{width:20px;height:20px;flex:none}
+.mk.rh .rh-station-actions .rh-action{width:min(226px,100%);font-size:16px}
+.mk.rh .rh-station-actions .time-use{font-size:14px;margin:0;width:min(226px,100%);padding-inline:6px}
+.mk.rh .cross{width:44px;height:44px;min-height:44px;flex:none;padding:0;font:24px/1 Paperlogy,sans-serif}
+.mk.rh .rh-stock-summary{padding:9px 13px;display:grid;grid-template-columns:minmax(140px, .38fr) minmax(0,1fr);gap:12px;align-items:center;min-height:0}
+.mk.rh .rh-stock-info{display:grid;gap:4px;align-content:center;justify-items:start;line-height:1.15}
+.mk.rh .rh-stock-info strong{font-size:20px;font-weight:700}
+.mk.rh .rh-manage{width:min(192px,100%);min-height:44px;height:44px}
+.mk.rh .rh-plates{min-width:0;display:grid;grid-template-columns:repeat(var(--rh-plates),minmax(0,1fr));min-height:0;height:100%;border:1px solid #967044;background:linear-gradient(#2c190e44,#2c190e66),var(--rh-wood) center/100% 100%;position:relative;overflow:hidden}
+.mk.rh .rh-plate-slot{position:relative;min-width:0;min-height:0;border:0;background:transparent;color:var(--rh-cream);padding:0;box-shadow:none}
+.mk.rh button.rh-plate-slot:hover{background:#f6d49414}
+.mk.rh .rh-plate-slot .plate{width:min(190px,88%);height:auto;bottom:17%}
+.mk.rh .rh-plate-slot .plated-dish{width:min(82px,67%);height:auto;bottom:22%}
+.mk.rh .rh-plate-slot .amount{background:#493322;color:#f6e8c7;border:1px solid #b78a55;font-size:12px;top:0;right:-12px}
+.mk.rh .rh-plate-label{position:absolute;bottom:1px;left:0;right:0;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12px;background:#3a251bc0;color:#ffe4bd}
+.mk.rh .side{background:none;border:0;padding:0;gap:11px;display:flex;overflow:visible;min-width:0}
+.mk.rh .rh-facility{padding:14px;display:flex;flex-direction:column;gap:11px}
+.mk.rh .rh-portrait{height:clamp(118px,22vh,168px);display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr);place-items:center;background:var(--rh-paper);border:2px solid #b4905c;box-shadow:inset 0 0 0 3px #f6e1bc;flex:auto;min-height:0}
+.mk.rh .rh-building{height:100%;width:100%;object-fit:contain;min-height:0;min-width:0;padding:3px}
+.mk.rh .rh-stat{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-top:9px;border-top:1px solid #a77b48;color:var(--rh-muted);font-size:15px}
+.mk.rh .rh-stat b{color:var(--rh-cream);font-size:21px;font-weight:750;white-space:nowrap}
+.mk.rh .rh-stat b.rh-max{font-size:15px;color:#d9aa6a}
+.mk.rh .rh-upgrade{width:100%}
+.mk.rh .rh-upgrade small{font-size:13px}
+.mk.rh .rh-sales{appearance:none;display:flex;flex-direction:column;text-align:left;gap:12px;padding:14px;min-height:160px;color:var(--rh-cream);cursor:pointer;justify-content:space-evenly}
+.mk.rh .rh-sales header{display:flex;align-items:center;gap:6px;justify-content:flex-start}
+.mk.rh .rh-sales header>span{margin-left:auto;font-size:24px;line-height:1}
+.mk.rh .rh-money{display:inline-flex;align-items:center;gap:5px;color:inherit;white-space:nowrap;font-variant-numeric:tabular-nums}
+.mk.rh .rh-money .coin,.mk.rh .rh-sales header .coin{width:23px;height:23px;object-fit:contain}
+.mk.rh .rh-employee{display:flex;align-items:center;gap:10px;color:#c9b69b;padding:18px 15px;min-height:65px;background:#4a3422;border-color:#39281b;box-shadow:inset 0 0 0 1px #8d6941,inset 0 0 0 4px #705236}
+.mk.rh .rh-employee .glyph{width:26px;height:26px;background:#baa283;border:1px solid #97764d}
+.mk.rh .rh-employee h3{font:700 18px Paperlogy,sans-serif}
+.mk.rh .rh-employee span{margin-left:auto;font-size:14px;white-space:nowrap}
+.mk.rh .veil{inset:0;z-index:10;padding:18px;background:#120c09b0;max-height:none}
+.mk.rh .veil:not([hidden]){display:grid;place-items:safe center}
+.mk.rh .veil[hidden]{display:none}
+.mk.rh .rh-dialog{position:relative;display:block;width:min(100%,1008px);max-height:100%;overflow:auto;background:#4d301d;color:var(--rh-cream);border:3px solid #b68b53;box-shadow:inset 0 0 0 2px #6c4428,0 8px 26px #120a08b0;padding:0;border-radius:2px;scrollbar-color:#9d7449 #4d301d}
+.mk.rh .rh-dialog-head{position:sticky;top:0;z-index:3;display:flex;align-items:center;gap:10px;min-height:61px;padding:10px 13px;background:linear-gradient(#96653b,#5b3620);border-bottom:2px solid #bb8d56;justify-content:flex-start}
+.mk.rh .rh-dialog-head h2{font:800 clamp(19px,2vw,25px)/1.2 Paperlogy,sans-serif;color:var(--rh-cream);margin:0}
+.mk.rh .rh-head-icon{width:41px;height:41px;object-fit:contain}
+.mk.rh .rh-dialog-head .cross{margin-inline-start:auto}
+.mk.rh .rh-recipe-layout{display:grid;grid-template-columns:minmax(0,1.02fr) minmax(0,1fr);gap:10px;padding:12px;height:100%;min-height:0}
+.mk.rh .rh-paper{color:var(--rh-ink);background:var(--rh-paper);border:2px solid #ae8956;box-shadow:inset 0 0 0 2px #fff1d7;min-width:0;padding:13px}
+.mk.rh .rh-recipe-list{min-width:0;display:flex;flex-direction:column;gap:9px}
+.mk.rh .rh-recipe-list>header,.mk.rh .rh-ingredients>header{display:flex;justify-content:space-between;gap:6px;align-items:center}
+.mk.rh .rh-paper h3{color:var(--rh-ink);font:800 20px/1.25 Paperlogy,sans-serif}
+.mk.rh .rh-recipe-list header small,.mk.rh .rh-ingredients header small{font-size:14px;color:#745638}
+.mk.rh .rh-filters{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}
+.mk.rh .rh-tab{border:1px solid #c6a474;background:#f5e3be;border-radius:2px;color:#6f5035;min-height:44px;padding:4px 1px;font:650 14px/1.2 Paperlogy,sans-serif;text-align:center;word-break:keep-all}
+.mk.rh .rh-tab[aria-pressed="true"]{background:#dfbd86;color:#4a2c18;border-color:#9d6c35;box-shadow:inset 0 -2px #986630;font-weight:800}
+.mk.rh .rh-cards{display:flex;flex-direction:column;gap:8px;min-height:0;padding:1px;overflow:auto;scrollbar-color:#b28753 #f0deba}
+.mk.rh .rh-recipe-card{appearance:none;min-height:108px;display:grid;grid-template-columns:82px minmax(0,1fr) auto;align-items:center;gap:8px;text-align:left;padding:9px;background:#efd7ac;color:var(--rh-ink);border:1px solid #bb935e;box-shadow:inset 0 0 0 2px #f9e5bd,0 2px #ac865c66;flex:none;width:100%;min-width:0}
+.mk.rh .rh-recipe-card[aria-pressed="true"]{background:#f4d3a2;border:2px solid #996231;box-shadow:inset 0 0 0 2px #edb779}
+.mk.rh .rh-recipe-card>.dish{width:82px;height:82px;object-fit:contain}
+.mk.rh .rh-recipe-card strong{font:800 19px/1.3 Paperlogy,sans-serif;display:block;overflow-wrap:anywhere}
+.mk.rh .rh-recipe-card small{display:block;color:#825f3c;font-size:13px;margin-top:5px;word-break:keep-all}
+.mk.rh .rh-recipe-card .rh-money{align-self:end;font-size:15px}
+.mk.rh .rh-recipe-card .rh-money .coin{width:18px;height:18px}
+.mk.rh .rh-recipe-detail{min-width:0;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:12px}
+.mk.rh .rh-detail-title{display:grid;grid-template-columns:minmax(0,1fr) 110px;gap:6px;align-items:center}
+.mk.rh .rh-detail-title h3{font-size:25px;overflow-wrap:anywhere}
+.mk.rh .rh-detail-title small{color:#85613e;font-size:14px}
+.mk.rh .rh-detail-title>.dish{width:110px;height:110px;object-fit:contain}
+.mk.rh .rh-detail-title dl{display:grid;gap:6px;margin-top:9px}
+.mk.rh .rh-detail-title dl>div{display:flex;align-items:center;gap:10px}
+.mk.rh .rh-detail-title dt{font-size:14px;color:#866544;min-width:65px}
+.mk.rh .rh-detail-title dd{font-size:17px;font-weight:700;color:var(--rh-ink);margin:0}
+.mk.rh .rh-detail-title .coin{width:18px;height:18px}
+.mk.rh .rh-ingredients{border-top:1px solid #b99a6c;padding-top:10px;display:grid;gap:7px}
+.mk.rh .rh-ingredients h3{font-size:18px}
+.mk.rh .rh-ingredient{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:8px;align-items:center;min-height:34px}
+.mk.rh .rh-ingredient img,.mk.rh .rh-ingredient .item-icon{width:34px;height:34px;object-fit:contain}
+.mk.rh .rh-ingredient b{white-space:nowrap;font-variant-numeric:tabular-nums;font-size:16px}
+.mk.rh .rh-ingredient .ok{color:#4a6637}.mk.rh .rh-ingredient .no,.mk.rh .rh-short{color:#9a382a;font-weight:750}
+.mk.rh .rh-cost{border-top:1px solid #b99a6c;padding-top:12px;display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:auto}
+.mk.rh .rh-cost .rh-money{font-size:20px}
+.mk.rh .rh-dialog-actions{display:flex;align-items:center;justify-content:center;padding:2px}
+.mk.rh .rh-make{width:min(258px,100%);height:46px;min-height:46px}
+.mk.rh .rh-empty{text-align:center;color:#775737;padding:25px 8px}
+.mk.rh .rh-result-modal.cooking-result{width:min(100%,568px);overflow:auto;max-height:100%;display:block;padding:0;color:var(--rh-cream)}
+.mk.rh .rh-result-modal .rh-result-body{display:grid;gap:7px;padding:18px 21px 24px;text-align:center;justify-items:center;line-height:1.25}
+.mk.rh .rh-result-modal .enhance-stage{width:100%;max-height:none;height:auto;aspect-ratio:512/248;overflow:hidden;position:relative;background:var(--rh-wall) center/100% 100%;border:1px solid #b38b58}
+.mk.rh .rh-result-modal .enhance-stage .enhance-canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.mk.rh .rh-result-modal h3{font:800 27px/1.2 Paperlogy,sans-serif;color:var(--rh-cream)}
+.mk.rh .rh-result-body>p{font-size:17px;color:#f3dfb6}
+.mk.rh .rh-result-paper{width:100%;background:var(--rh-paper);color:var(--rh-ink);padding:10px;border:1px solid #c09b64;margin-top:4px;text-align:left}
+.mk.rh .rh-result-paper>div{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.mk.rh .rh-result-paper small{display:block;font-size:13px;color:#85613e;margin-top:5px}
+.mk.rh .rh-result-modal .rh-result-note{color:#ffd68f;font-size:15px;overflow-wrap:anywhere}
+.mk.rh .result-actions{display:flex;justify-content:center;align-items:center;gap:12px;margin-top:8px;width:min(100%,464px)}
+.mk.rh .result-actions .rh-action{width:min(226px,100%);min-height:46px;height:46px;margin:0}
+.mk.rh .rh-stock-modal{width:min(100%,830px)}
+.mk.rh .rh-stock-body{padding:16px}
+.mk.rh .rh-large-plates{height:auto;min-height:184px}
+.mk.rh .rh-large-plates .rh-plate-slot{min-height:190px}
+.mk.rh .rh-large-plates .rh-plate-slot .plated-dish{width:min(130px,72%)}
+.mk.rh .dialog:not(.rh-dialog){border:3px solid #b68b53;border-radius:2px;background:var(--rh-paper);box-shadow:0 8px 26px #120a08b0}
+.mk.rh .dialog:not(.rh-dialog) .dialog-actions .btn{width:min(226px,100%)}
+.mk.rh .dialog:not(.rh-dialog) .tab{min-height:44px;font-size:14px;border-radius:2px;padding:4px 9px}
+.mk.rh .dialog:not(.rh-dialog) .tab[aria-pressed="true"]{background:#dfbd86;color:#4a2c18;border-color:#9d6c35;box-shadow:inset 0 -2px #986630}
+@media(max-width:900px){
+ .mk.rh .columns{grid-template-columns:minmax(0,1fr) 236px;padding:12px;gap:10px}
+ .mk.rh .rh-stations{gap:8px}.mk.rh .rh-station{padding:8px}
+ .mk.rh .rh-station h3{font-size:19px}.mk.rh .rh-state{font-size:13px}
+ .mk.rh .rh-dish-line{grid-template-columns:38px minmax(0,1fr);gap:5px}.mk.rh .rh-dish-line>.dish{width:38px;height:38px}
+ .mk.rh .rh-dish-line .timer-left{grid-column:2;font-size:14px}.mk.rh .rh-dish-line strong{font-size:16px}
+ .mk.rh .rh-recipe-card{grid-template-columns:58px minmax(0,1fr) auto}.mk.rh .rh-recipe-card>.dish{width:58px;height:58px}.mk.rh .rh-recipe-card .rh-money{font-size:13px;justify-self:end}
+ .mk.rh .result-actions .rh-action{width:min(210px,100%)}
+}
+@media(max-width:660px){
+ .mk.rh .shell{grid-template-rows:58px minmax(0,1fr);border-width:5px}
+ .mk.rh .top{padding:0 11px;gap:7px}.mk.rh .top .brand{width:38px;height:38px}.mk.rh .top h1{font-size:21px}.mk.rh .rh-level{font-size:15px;padding-right:5px}
+ .mk.rh .columns{grid-template-columns:1fr;padding:9px;gap:13px}
+ .mk.rh .work{grid-template-rows:32px auto auto;gap:9px}
+ .mk.rh .rh-stations{grid-template-columns:1fr}
+ .mk.rh .rh-station{grid-template-rows:30px 185px auto 46px;padding:10px}
+ .mk.rh .rh-dish-line{grid-template-columns:44px 1fr auto}.mk.rh .rh-dish-line .timer-left{grid-column:auto}
+ .mk.rh .rh-stock-summary{grid-template-columns:1fr;gap:8px;padding:12px}
+ .mk.rh .rh-stock-info{display:flex;align-items:center;flex-wrap:wrap;gap:10px}.mk.rh .rh-stock-info .rh-manage{margin-left:auto;width:135px}
+ .mk.rh .rh-portrait{height:150px}
+ .mk.rh .side{gap:10px}
+ .mk.rh .veil{padding:6px}
+ .mk.rh .rh-dialog-head{padding:7px 9px;min-height:52px;gap:7px}.mk.rh .rh-dialog-head h2{font-size:18px}.mk.rh .rh-head-icon{width:34px;height:34px}
+ .mk.rh .rh-recipe-layout{grid-template-columns:1fr;height:auto;padding:7px;gap:7px}
+ .mk.rh .rh-recipe-list{max-height:300px}
+ .mk.rh .rh-cards{max-height:188px}
+ .mk.rh .rh-recipe-detail{max-height:none;overflow:visible}
+ .mk.rh .rh-paper{padding:11px}
+ .mk.rh .rh-recipe-card{min-height:81px;grid-template-columns:58px minmax(0,1fr) auto;padding:6px}
+ .mk.rh .rh-recipe-card>.dish{width:58px;height:58px}
+ .mk.rh .rh-recipe-card .rh-money{grid-column:auto;align-self:end}
+ .mk.rh .rh-result-modal .rh-result-body{padding:12px;gap:8px}
+ .mk.rh .result-actions{gap:8px}
+ .mk.rh .result-actions .rh-action{flex:1 1 140px;font-size:14px}
+}
+.mk.rh .rh-work-heading,.mk.rh .rh-dialog-head,.mk.rh .rh-station,.mk.rh .side{line-height:1.25}
+.mk.rh .rh-facility .time-use{margin:0;font-size:14px;padding-inline:5px}
+.mk.rh .rh-facility,.mk.rh .rh-sales{flex:1 0 auto}
+.mk.rh :is(.rh-plate-label,.rh-dish-line,.rh-result-body>h3) [data-item-grade]{color:var(--item-shine)}
+.mk.rh .rh-dialog-head>.dish{width:41px;height:41px}
+.mk.rh .rh-recipes-modal{display:grid;grid-template-rows:auto minmax(0,1fr);height:min(600px,100%);overflow:hidden}
+.mk.rh .rh-recipe-list,.mk.rh .rh-recipe-detail{min-height:0;line-height:1.25}
+.mk.rh .rh-recipe-detail>*{flex:none}
+.mk.rh .rh-result-modal .enhance-stage .plate{width:56%;bottom:7%}
+.mk.rh .rh-result-modal .enhance-canvas{z-index:1}
+.mk.rh .rh-result-modal .enhance-stage.lose{border-color:#616076}
+.mk.rh .rh-facility #restaurant-panel-time{font-size:15px}
+/* 게임 상단과 하단 메뉴를 제외한 실제 창 높이에 맞춘다. */
+@container kitchen (max-height:745px){
+  .mk.rh .columns{gap:10px;padding:12px}
+  .mk.rh .work{gap:9px;grid-template-rows:34px minmax(288px,1fr) 122px}
+  .mk.rh .side{gap:9px}
+  .mk.rh .rh-facility,.mk.rh .rh-sales{padding:12px;gap:9px}
+  .mk.rh .rh-sales{min-height:137px}
+  .mk.rh .rh-portrait{height:clamp(86px,22cqh,166px)}
+  .mk.rh .rh-stat{padding-top:7px}
+  .mk.rh .rh-employee{min-height:58px;padding-block:11px}
+  .mk.rh .rh-station{padding:10px;gap:6px}
+  .mk.rh .rh-stock-info{gap:3px}
+}
+@container kitchen (max-height:655px){
+  .mk.rh .top .brand{width:40px;height:40px}
+  .mk.rh .columns{padding:9px 11px;gap:9px}
+  .mk.rh .work{gap:7px;grid-template-rows:29px minmax(268px,1fr) 106px}
+  .mk.rh .rh-work-heading{padding-bottom:4px}
+  .mk.rh .rh-station{padding:8px;gap:4px;grid-template-rows:26px minmax(94px,1fr) minmax(66px,auto) 46px}
+  .mk.rh .rh-dish-line{grid-template-columns:40px minmax(0,1fr) auto;gap:5px}
+  .mk.rh .rh-dish-line>.dish{width:40px;height:40px}
+  .mk.rh .rh-dish-line strong{font-size:16px}
+  .mk.rh .timer-left{font-size:14px}
+  .mk.rh .rh-stock-summary{padding:7px 10px}
+  .mk.rh .rh-stock-info{grid-template-columns:auto auto;align-items:center;gap:8px 4px}
+  .mk.rh .rh-stock-summary .rh-stock-info :is(h2,strong){font-size:16px}
+  .mk.rh .rh-manage{grid-column:1/-1}
+  .mk.rh .rh-plate-slot .plated-dish{width:min(66px,65%)}
+  .mk.rh .side{gap:7px}
+  .mk.rh .rh-facility,.mk.rh .rh-sales{padding:10px 12px;gap:7px}
+  .mk.rh .rh-employee{min-height:50px;padding-block:8px}
+  .mk.rh .rh-sales{min-height:122px}
+  .mk.rh .rh-stat{padding-top:5px}
+  .mk.rh .rh-facility:has(.build-bar) .rh-portrait{height:80px}
+  .mk.rh .rh-portrait{height:20cqh}
+  .mk.rh .rh-work-heading h2,.mk.rh .rh-panel h2,.mk.rh .rh-station h3,.mk.rh .rh-stat b:not(.rh-max){font-size:19px}
+  .mk.rh .veil{padding:10px}
+  .mk.rh .rh-dialog-head{min-height:54px;padding:5px 11px}
+  .mk.rh .rh-recipe-layout{padding:9px;gap:8px}
+  .mk.rh .rh-recipe-detail{gap:9px}
+  .mk.rh .rh-detail-title>.dish{width:92px;height:92px}
+  .mk.rh .rh-result-modal .rh-result-body{padding:12px 18px;gap:6px}
+  .mk.rh .rh-result-modal .enhance-stage{height:clamp(132px,calc(100cqh - 328px),238px);aspect-ratio:auto}
+  .mk.rh .rh-result-modal .enhance-stage .plate{width:min(55%,calc((100cqh - 328px)*1.2))}
+}
+@container kitchen (max-height:535px) and (min-width:661px){
+  .mk.rh .veil{padding:6px}
+  .mk.rh .rh-dialog-head{padding:3px 10px;min-height:48px}
+  .mk.rh .rh-result-modal.cooking-result{width:min(100%,850px)}
+  .mk.rh .rh-result-modal .rh-result-body{display:grid;grid-template-columns:40% 1fr;align-items:center;gap:6px 12px;padding:12px}
+  .mk.rh .rh-result-modal .enhance-stage{grid-column:1;grid-row:1/6;height:auto;aspect-ratio:1.6}
+  .mk.rh .rh-result-modal .enhance-stage .plate{width:65%}
+  .mk.rh .rh-result-body>*:not(.enhance-stage){grid-column:2}
+  .mk.rh .rh-result-modal h3{font-size:22px}
+  .mk.rh .rh-result-paper{margin-top:0}
+  .mk.rh .rh-result-modal .result-actions .btn{padding-inline:3px;font-size:14px}
+  .mk.rh .rh-recipe-list,.mk.rh .rh-recipe-detail{gap:6px;padding:8px}
+  .mk.rh .rh-tab{font-size:13px}
+  .mk.rh .rh-recipe-card{min-height:80px;padding:6px}
+}
+@media(max-width:660px){
+  .mk.rh .columns{grid-template-rows:auto auto}
+  .mk.rh .work{grid-template-rows:auto auto auto}
+  .mk.rh .rh-recipes-modal{height:auto;display:block;overflow:auto}
+  .mk.rh .rh-recipe-layout{height:auto}
+}
+.mk.rh header:not(.rh-dialog-head){background:none;box-shadow:none;padding:0}
+.mk.rh .rh-facility .time-use{width:100%}
+.mk.rh .rh-manage .dish{width:26px;height:26px}
+.mk.rh .rh-upgrade .glyph,.mk.rh .rh-stock-modal .rh-head-icon{filter:brightness(0) saturate(100%) invert(86%) sepia(14%) saturate(534%)}
+.mk.rh .rh-short{text-align:center;font-size:14px}
+.mk.rh .rh-stations:has(>:only-child) .rh-scene{background-size:cover;background-position:center 89%}
+.mk.rh .rh-recipe-detail:has(.rh-ingredient:nth-of-type(4)){gap:7px}
+.mk.rh .rh-recipe-detail:has(.rh-ingredient:nth-of-type(4)) .rh-ingredients{gap:4px;padding-top:6px}
+.mk.rh .rh-recipe-detail:has(.rh-ingredient:nth-of-type(4)) .rh-cost{padding-top:7px}
+@container kitchen (max-height:600px){
+  .mk.rh .rh-recipe-detail{padding:10px;gap:7px}
+  .mk.rh .rh-recipe-detail .rh-ingredients{gap:4px;padding-top:5px}
+  .mk.rh .rh-ingredient{min-height:30px;grid-template-columns:30px minmax(0,1fr) auto}
+  .mk.rh .rh-ingredient img{width:30px;height:30px}
+  .mk.rh .rh-recipe-detail .rh-cost{padding-top:6px}
+  .mk.rh .rh-detail-title{grid-template-columns:minmax(0,1fr) 86px}
+  .mk.rh .rh-detail-title>.dish{width:82px;height:82px}
+  .mk.rh .rh-detail-title h3{font-size:21px}
+  .mk.rh .rh-detail-title dl{gap:3px;margin-top:5px}
+}
+@container kitchen (max-height:505px) and (min-width:661px){
+  .mk.rh .columns{padding:6px;gap:6px;grid-template-columns:minmax(0,1fr) clamp(198px,25%,280px)}
+  .mk.rh .work{grid-template-rows:minmax(206px,1fr) 68px;gap:5px}
+  .mk.rh .rh-work-heading,.mk.rh .rh-employee .glyph{display:none}
+  .mk.rh .rh-stations{gap:5px}
+  .mk.rh .rh-station{padding:6px;grid-template-rows:22px minmax(62px,1fr) 51px 44px;gap:3px}
+  .mk.rh .rh-station .rh-scene{container-type:size}
+  .mk.rh .rh-prep-board{height:13px;width:37%}
+  .mk.rh .rh-prep-board .rh-book{width:min(65px,67cqh);height:min(65px,67cqh);bottom:4px}
+  .mk.rh .rh-dish-line{grid-template-columns:30px 1fr auto;gap:3px}
+  .mk.rh .rh-dish-line .timer-left{grid-column:auto;font-size:12px}
+  .mk.rh .rh-dish-line strong{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .mk.rh .rh-dish-line small{font-size:11px}
+  .mk.rh .rh-dish-line>.dish{width:30px;height:30px}
+  .mk.rh .rh-station-info{gap:3px}
+  .mk.rh progress[data-station]{height:10px}
+  .mk.rh .rh-stock-summary{grid-template-columns:235px 1fr;gap:5px;padding:5px 8px}
+  .mk.rh .rh-stock-info{grid-template-columns:1fr 142px;gap:2px 7px}
+  .mk.rh .rh-stock-info strong{grid-column:1;grid-row:2}
+  .mk.rh .rh-stock-info .rh-manage{grid-column:2;grid-row:1/3}
+  .mk.rh .rh-stock-summary .rh-stock-info :is(h2,strong){font-size:15px}
+  .mk.rh .rh-stock-summary .rh-plate-slot .plated-dish{width:44px}
+  .mk.rh .rh-stock-summary .rh-plate-slot .plate{width:min(108px,88%)}
+  .mk.rh .rh-stock-summary .rh-plate-label{font-size:11px}
+  .mk.rh .side{gap:4px}
+  .mk.rh .rh-portrait{height:65px}
+  .mk.rh .rh-panel h2,.mk.rh .rh-station h3,.mk.rh .rh-employee h3,.mk.rh .rh-stat b:not(.rh-max){font-size:16px}
+  .mk.rh .rh-employee,.mk.rh .rh-sales,.mk.rh .rh-facility{padding:6px 9px;gap:3px;min-height:0}
+  .mk.rh .rh-stat,.mk.rh .rh-stat .rh-max{font-size:13px;padding-top:1px}
+  .mk.rh .rh-sales header>span{line-height:.8}
+  .mk.rh .rh-upgrade{padding-inline:4px;font-size:13px}
+  .mk.rh .rh-facility:has(.build-bar) .rh-portrait{display:none}
+  .mk.rh .rh-facility:has(.build-bar) .time-use{font-size:13px;padding-inline:2px}
+  .mk.rh .rh-facility:has(.build-bar) .build-bar{margin:1px}
+  .mk.rh .rh-recipe-detail{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:4px 7px;align-content:start;font-size:14px}
+  .mk.rh .rh-recipe-detail>:not(.rh-cost,.rh-dialog-actions){grid-column:1/-1}
+  .mk.rh .rh-recipe-detail .rh-ingredients{max-height:calc(100cqh - 244px);min-height:95px;overflow:auto;gap:3px}
+  .mk.rh .rh-ingredient{grid-template-columns:24px minmax(0,1fr) auto;min-height:24px}
+  .mk.rh .rh-ingredient img{width:24px;height:24px}
+  .mk.rh .rh-detail-title{grid-template-columns:minmax(0,1fr) 62px}
+  .mk.rh .rh-detail-title>.dish{width:60px;height:60px}
+  .mk.rh .rh-detail-title h3{display:inline;font-size:18px}
+  .mk.rh .rh-detail-title small{margin-left:6px;font-size:12px}
+  .mk.rh .rh-detail-title dl{display:flex;justify-content:space-between}
+  .mk.rh .rh-detail-title dl>div{gap:4px}
+  .mk.rh .rh-detail-title dt{min-width:0;font-size:12px}
+  .mk.rh .rh-detail-title dd,.mk.rh .rh-ingredient b,.mk.rh .rh-cost .rh-money{font-size:14px}
+  .mk.rh .rh-recipe-detail .rh-cost{align-self:center;margin:0;border:0;padding:0;flex-wrap:wrap;gap:4px}
+  .mk.rh .rh-make{font-size:13px;padding-inline:3px}
+  .mk.rh .rh-recipe-detail .rh-short{grid-row:3}
+  .mk.rh .rh-result-body .result-actions{margin-top:0}
 }
 .recipe-gift{display:flex;align-items:center;justify-content:center;gap:16px}
 .recipe-gift img{width:70px;height:70px;object-fit:contain;image-rendering:pixelated}
@@ -10936,7 +11094,7 @@ const WORLD={"phases":{"dawn":{"bg":"img/sky/dawn/bg.webp?h=bd87ecd8","top":"#10
 // ===== ASSET HASH START =====
 // tools/prep-assets.py 가 만든 값. 손으로 고치지 말고 도구를 다시 돌린다.
 const ASSET_HASH={"img/items/bat-wing.webp":"ee4920fd","img/items/boar-meat.webp":"db301af4","img/items/bone.webp":"229e396b","img/items/borders/border-hero.webp":"3420e809","img/items/borders/border-high.webp":"4a7086e0","img/items/borders/border-legend.webp":"a8837052","img/items/borders/border-legendary.webp":"ea04d188","img/items/borders/border-rare.webp":"b83136f1","img/items/borders/border-uncommon.webp":"2fc9b550","img/items/borders/border-unique.webp":"4ed4fb85","img/items/broken-arrow.webp":"c4513f2e","img/items/crops/blueberry.webp":"e5625b9a","img/items/crops/carrot.webp":"7aa0de53","img/items/crops/corn.webp":"48c45b2a","img/items/crops/eggplant.webp":"37cef832","img/items/crops/flame-chili.webp":"a8414a68","img/items/crops/galaxy-bean.webp":"56d8524e","img/items/crops/ghost-pumpkin.webp":"f74b68ff","img/items/crops/golden-wheat.webp":"f4c78bad","img/items/crops/moonlight-lotus.webp":"d53b99c4","img/items/crops/moonlight-mushroom.webp":"3ea1380e","img/items/crops/phoenix-fruit.webp":"6d52f58b","img/items/crops/potato.webp":"8027bd8d","img/items/crops/pumpkin.webp":"73423568","img/items/crops/radish.webp":"4851a894","img/items/crops/rainbow-corn.webp":"97f23399","img/items/crops/solar-watermelon.webp":"9a3e745f","img/items/crops/starlight-grape.webp":"77477640","img/items/crops/sunset-apple.webp":"320bc307","img/items/crops/sunset-peach.webp":"770bbd19","img/items/crops/sunshine-melon.webp":"7d777973","img/items/crops/sunshine-strawberry.webp":"b95d4f43","img/items/crops/sweet-potato.webp":"dd9aa394","img/items/crops/tomato.webp":"86eed6b8","img/items/crops/twilight-pomegranate.webp":"a4fab417","img/items/goblin-dagger.webp":"32b1bf3e","img/items/gravel.webp":"be6cafaa","img/items/leaf.webp":"2dc55012","img/items/leather.webp":"83e3d5c2","img/items/mana-stone-fragment.webp":"bc1aeaf1","img/items/pebble.webp":"bb421cfb","img/items/rope.webp":"d5efab0c","img/items/rusty-key.webp":"157362c0","img/items/skeleton-bone-fragment.webp":"4b4af2ac","img/items/slime-jelly.webp":"b143caac","img/items/spider-silk.webp":"05276df5","img/items/troll-hide.webp":"b4647603","img/items/twig.webp":"90b243ce","img/items/venom-stinger.webp":"8cc1310c","img/items/wild-mushroom.webp":"adb7aefd","img/items/wolf-tooth.webp":"ab453918","img/items/worn-glove.webp":"1db7593b","img/farm/crops-0.webp":"b45de5db","img/farm/crops-1.webp":"5e3c1dfb","img/farm/crops-2.webp":"f834a67e","img/farm/crops-3.webp":"557c473c","img/farm/crops-4.webp":"64f1eab9","img/farm/crops-5.webp":"9f27aca1","img/farm/crops-6.webp":"26ddd6c2","img/farm/crops-7.webp":"6b81c5f1","img/farm/ground.webp":"7a64bcad","img/farm/meadow/basket.webp":"3f6d6c11","img/farm/meadow/decor.webp":"0ff9f942","img/farm/meadow/shoot.webp":"5184055b","img/farm/meadow/wheat.webp":"abab482c","img/farm/meadow/wood.webp":"819897cb","img/farm/still.webp":"98f250ed","img/farm/unknown-seed.webp":"f92a9221","img/farm/wind.webp":"ff7b8cb7","img/guestbook/catalog/anonymous-guest.webp":"5697e2fe","img/guestbook/catalog/bag.webp":"5ce37547","img/guestbook/catalog/chest.webp":"82af622d","img/guestbook/catalog/mushroom-soup.webp":"9d455d96","img/guestbook/catalog/oakleaf-potion.webp":"5baa3213","img/guestbook/catalog/wooden-cookbook.webp":"bd7a9b3b","img/tutorial/bag-items.webp":"c3bcd972","img/tutorial/bathing.webp":"cdc91759","img/tutorial/guest-cards.webp":"0db8839f","img/tutorial/item-sale.webp":"d454b4b7","img/tutorial/merchant-level.webp":"1d96952d","img/tutorial/merchant-loot.webp":"37206ff0","img/tutorial/merchant-shelf.webp":"fdba49d0","img/tutorial/merchant-visit.webp":"119f0df1","img/tutorial/return-gift.webp":"7e9337f1","img/tutorial/spring-hours.webp":"d473d2b6","img/tutorial/walking.webp":"78d61a86","img/restaurant/order-tickets/apple-carrot-juice.webp":"bdc9aefc","img/restaurant/order-tickets/baked-apple.webp":"6e935cc7","img/restaurant/order-tickets/bean-bone-stew.webp":"591548c8","img/restaurant/order-tickets/bean-stew.webp":"7514d1a3","img/restaurant/order-tickets/blueberry-jam.webp":"0f2202de","img/restaurant/order-tickets/blueberry-pudding.webp":"0146f139","img/restaurant/order-tickets/boar-barbecue.webp":"5b283480","img/restaurant/order-tickets/bone-soup.webp":"a6143b28","img/restaurant/order-tickets/braised-radish.webp":"1935e398","img/restaurant/order-tickets/candied-sweet-potato.webp":"7d10e6e6","img/restaurant/order-tickets/carrot-sticks.webp":"e031231e","img/restaurant/order-tickets/chili-stir-fry.webp":"c582e9b6","img/restaurant/order-tickets/chill.webp":"48a30df4","img/restaurant/order-tickets/coin.webp":"ba502254","img/restaurant/order-tickets/cookbook.webp":"cf108762","img/restaurant/order-tickets/corn-soup.webp":"6f5420bd","img/restaurant/order-tickets/crate.webp":"3e7a6121","img/restaurant/order-tickets/eggplant-wing-stir-fry.webp":"a8cbcdbb","img/restaurant/order-tickets/flip.webp":"afcb85ec","img/restaurant/order-tickets/frame.webp":"18f30c34","img/restaurant/order-tickets/fried-bat-wings.webp":"e3facc88","img/restaurant/order-tickets/fruit-shaved-ice.webp":"bf516d6b","img/restaurant/order-tickets/fruit-stew.webp":"a4c360aa","img/restaurant/order-tickets/grape-jelly.webp":"4b15e0b2","img/restaurant/order-tickets/grape-juice.webp":"c423a21f","img/restaurant/order-tickets/grilled-corn.webp":"4b8adc28","img/restaurant/order-tickets/grilled-eggplant.webp":"8989d3e9","img/restaurant/order-tickets/grilled-mushrooms.webp":"fea7287e","img/restaurant/order-tickets/header.webp":"9d32e7ee","img/restaurant/order-tickets/lock.webp":"1ac7faff","img/restaurant/order-tickets/lotus-set.webp":"c8ecee07","img/restaurant/order-tickets/lotus-tea.webp":"3a728406","img/restaurant/order-tickets/melon-shaved-ice.webp":"f71b3c7d","img/restaurant/order-tickets/mushroom-pudding.webp":"8dca65e5","img/restaurant/order-tickets/mushroom-risotto.webp":"b0a8cd69","img/restaurant/order-tickets/mushroom-skewers.webp":"55c64d1a","img/restaurant/order-tickets/panel-wood.webp":"67f85474","img/restaurant/order-tickets/peach-pie.webp":"e232c119","img/restaurant/order-tickets/pomegranate-jelly.webp":"500f1b06","img/restaurant/order-tickets/popcorn.webp":"e6b3c960","img/restaurant/order-tickets/potato-mushroom-stir-fry.webp":"079fb280","img/restaurant/order-tickets/preserved-peaches.webp":"82a638f8","img/restaurant/order-tickets/pumpkin-pie.webp":"d2a0e75c","img/restaurant/order-tickets/pumpkin-porridge.webp":"959f7db2","img/restaurant/order-tickets/pumpkin-pudding.webp":"a8a75815","img/restaurant/order-tickets/radish-bone-soup.webp":"ab1ab182","img/restaurant/order-tickets/restaurant-lv1.webp":"def92d42","img/restaurant/order-tickets/restaurant-lv2-preview.webp":"98a3a91c","img/restaurant/order-tickets/roasted-fruit.webp":"aedbbdcd","img/restaurant/order-tickets/roasted-pumpkin.webp":"deb0a898","img/restaurant/order-tickets/roasted-sweet-potato.webp":"957c3b73","img/restaurant/order-tickets/shelf-frame.webp":"815c8ce7","img/restaurant/order-tickets/shelf-plate.webp":"b5f3e466","img/restaurant/order-tickets/shelf-wood.webp":"819897cb","img/restaurant/order-tickets/slime-pudding.webp":"bc7a50eb","img/restaurant/order-tickets/spicy-wing-stir-fry.webp":"449c476c","img/restaurant/order-tickets/steamed-potato.webp":"f627f895","img/restaurant/order-tickets/stir.webp":"98c30fe7","img/restaurant/order-tickets/strawberry-jelly.webp":"a204b92c","img/restaurant/order-tickets/strawberry-skewers.webp":"8d401fc2","img/restaurant/order-tickets/tomato-mushroom-stew.webp":"40525449","img/restaurant/order-tickets/tomato-soup.webp":"6020f710","img/restaurant/order-tickets/upgrade.webp":"297a80b2","img/restaurant/order-tickets/watermelon-punch.webp":"040007eb","img/restaurant/order-tickets/watermelon-strawberry-punch.webp":"00029916","img/restaurant/order-tickets/wheat-porridge.webp":"f97f0d6b","img/battle/allies.webp":"1eb56e3f","img/battle/ally-bar.webp":"2ac9d96c","img/battle/ally-bubble.webp":"9f5483af","img/battle/armor-1.webp":"384faba1","img/battle/armor-2.webp":"11ba925f","img/battle/armor-3.webp":"e26c2c9a","img/battle/armor-4.webp":"6968f803","img/battle/armor-5.webp":"4c01b2da","img/battle/armor-6.webp":"0c096ba9","img/battle/armor-7.webp":"fe47e9a6","img/battle/axe-1.webp":"475b49b3","img/battle/axe-2.webp":"7c4d43a8","img/battle/axe-3.webp":"007a52b9","img/battle/axe-4.webp":"79cfa707","img/battle/axe-5.webp":"e1a5fcf6","img/battle/axe-6.webp":"c5d17ef1","img/battle/axe-7.webp":"f1d8d36e","img/battle/board.webp":"11431cb1","img/battle/boulder-1.webp":"c8fc3b44","img/battle/boulder-2.webp":"c9161d90","img/battle/boulder-3.webp":"63a6fdb6","img/battle/boulder-4.webp":"39181282","img/battle/boulder-5.webp":"cb5cbddb","img/battle/bow-1.webp":"47bdc2b6","img/battle/bow-2.webp":"96b27a70","img/battle/bow-3.webp":"842017eb","img/battle/bow-4.webp":"f2eb921f","img/battle/bow-5.webp":"3a598d2f","img/battle/bow-6.webp":"a174acfd","img/battle/bow-7.webp":"22578dfa","img/battle/chests/armor.webp":"54b7c88c","img/battle/chests/weapon.webp":"4ce85d99","img/battle/discard.webp":"93f00b26","img/battle/doping-1.webp":"6b9934ca","img/battle/doping-2.webp":"6829dc95","img/battle/doping-3.webp":"ce60fe76","img/battle/doping-4.webp":"d12195a8","img/battle/doping-5.webp":"238ddd8a","img/battle/enemies.webp":"013d895a","img/battle/focus-1.webp":"0595b869","img/battle/focus-2.webp":"1addbbf9","img/battle/focus-3.webp":"4d64dc89","img/battle/focus-4.webp":"9806a9bf","img/battle/focus-5.webp":"df4acdd7","img/battle/forest.webp":"79dbb874","img/battle/heavyKick-1.webp":"53ab124b","img/battle/heavyKick-2.webp":"c4c0b74b","img/battle/heavyKick-3.webp":"5e59a1e9","img/battle/heavyKick-4.webp":"4ea15826","img/battle/heavyKick-5.webp":"ae119d38","img/battle/heavyPunch-1.webp":"9a8a47aa","img/battle/heavyPunch-2.webp":"24fa5cd7","img/battle/heavyPunch-3.webp":"5b850778","img/battle/heavyPunch-4.webp":"da30eb18","img/battle/heavyPunch-5.webp":"ba4153af","img/battle/heavySwing-1.webp":"c591568e","img/battle/heavySwing-2.webp":"29d858e2","img/battle/heavySwing-3.webp":"221edf7a","img/battle/heavySwing-4.webp":"458dd717","img/battle/heavySwing-5.webp":"d0ab56f0","img/battle/helm-1.webp":"329a653d","img/battle/helm-2.webp":"dd023617","img/battle/helm-3.webp":"5ebc0cef","img/battle/helm-4.webp":"b9475b7b","img/battle/helm-5.webp":"d8a75fee","img/battle/helm-6.webp":"c827a5dd","img/battle/helm-7.webp":"8c2b5e6d","img/battle/home.json":"64c3264e","img/battle/home.webp":"1f3e352a","img/battle/kick-1.webp":"da988a6d","img/battle/kick-2.webp":"3f474538","img/battle/kick-3.webp":"d86f766f","img/battle/kick-4.webp":"e37989d7","img/battle/kick-5.webp":"4c48e349","img/battle/lunch-1.webp":"8de0bee5","img/battle/lunch-2.webp":"412fe073","img/battle/lunch-3.webp":"c514cdba","img/battle/lunch-4.webp":"2e04d3fe","img/battle/lunch-5.webp":"ddf0d53e","img/battle/magic.webp":"038847cd","img/battle/overview.json":"bbcca0ca","img/battle/overview.webp":"963897f1","img/battle/preparation.json":"0945483d","img/battle/preparation.webp":"ded5473d","img/battle/punch-1.webp":"9b6f3292","img/battle/punch-2.webp":"8e983fc9","img/battle/punch-3.webp":"22d80460","img/battle/punch-4.webp":"e647d7bc","img/battle/punch-5.webp":"3fbca17b","img/battle/queue.webp":"4b653020","img/battle/rest-1.webp":"e4a952c9","img/battle/rest-2.webp":"88fa9283","img/battle/rest-3.webp":"de941a26","img/battle/rest-4.webp":"4b7275bd","img/battle/rest-5.webp":"301ace42","img/battle/route.webp":"4c7e53ef","img/battle/shield-1.webp":"547074a7","img/battle/shield-2.webp":"e235547b","img/battle/shield-3.webp":"3b302083","img/battle/shield-4.webp":"7881b122","img/battle/shield-5.webp":"cb977808","img/battle/shield-6.webp":"4ea44f62","img/battle/shield-7.webp":"fc078a09","img/battle/smash-1.webp":"fe381432","img/battle/smash-2.webp":"4a373f11","img/battle/smash-3.webp":"5e25fcee","img/battle/smash-4.webp":"6f081f7f","img/battle/smash-5.webp":"5d986f2d","img/battle/stone-1.webp":"30711cdc","img/battle/stone-2.webp":"8356ed43","img/battle/stone-3.webp":"7235be29","img/battle/stone-4.webp":"63a7291d","img/battle/stone-5.webp":"91396ea9","img/battle/summon.webp":"e390c42d","img/battle/swing-1.webp":"5e8d9e80","img/battle/swing-2.webp":"3769db57","img/battle/swing-3.webp":"93e52044","img/battle/swing-4.webp":"6bd9a348","img/battle/swing-5.webp":"4dcd8298","img/battle/sword-1.webp":"1444c010","img/battle/sword-2.webp":"cf64e1a8","img/battle/sword-3.webp":"a24f12f1","img/battle/sword-4.webp":"8adfa36f","img/battle/sword-5.webp":"90182fc8","img/battle/sword-6.webp":"22227a51","img/battle/sword-7.webp":"cbb62ad3","img/battle/thrust-1.webp":"09c6792e","img/battle/thrust-2.webp":"d1f33fbc","img/battle/thrust-3.webp":"657a81fc","img/battle/thrust-4.webp":"dc4c23b7","img/battle/thrust-5.webp":"c7e26b64","img/battle/triple-1.webp":"71d562cc","img/battle/triple-2.webp":"bc9525ac","img/battle/triple-3.webp":"5a66f1cb","img/battle/triple-4.webp":"49e6cea7","img/battle/triple-5.webp":"6effcd8c","img/battle/vfx/armor_base.webp":"27a68530","img/battle/vfx/armor_enhanced.webp":"fd3a24ef","img/battle/vfx/armor_high.webp":"1201798a","img/battle/vfx/armor_ultimate.webp":"972c1048","img/battle/vfx/axe_base.webp":"dcef0b9c","img/battle/vfx/axe_enhanced.webp":"f3cf4baa","img/battle/vfx/axe_high.webp":"1d3a5022","img/battle/vfx/axe_ultimate.webp":"8c6f5c91","img/battle/vfx/block_base.webp":"327cf59c","img/battle/vfx/boulder_base.webp":"849f63bc","img/battle/vfx/boulder_enhanced.webp":"901bc92e","img/battle/vfx/boulder_ultimate.webp":"631f1bbd","img/battle/vfx/bow_base.webp":"5cbe60b0","img/battle/vfx/bow_enhanced.webp":"59480c34","img/battle/vfx/bow_high.webp":"90fdc535","img/battle/vfx/bow_ultimate.webp":"f9ec9202","img/battle/vfx/doping_base.webp":"beacb34a","img/battle/vfx/doping_enhanced.webp":"76c0e80e","img/battle/vfx/doping_ultimate.webp":"8acfc44d","img/battle/vfx/enemy_hit_base.webp":"667a347b","img/battle/vfx/focus_base.webp":"c431b387","img/battle/vfx/focus_enhanced.webp":"433529af","img/battle/vfx/focus_ultimate.webp":"2a3fd795","img/battle/vfx/frames.json":"9d1011ac","img/battle/vfx/heavyKick_base.webp":"fc4ba3df","img/battle/vfx/heavyKick_enhanced.webp":"552fd8bd","img/battle/vfx/heavyKick_ultimate.webp":"b6453dde","img/battle/vfx/heavyPunch_base.webp":"9a49843e","img/battle/vfx/heavyPunch_enhanced.webp":"783b2337","img/battle/vfx/heavyPunch_ultimate.webp":"03bf4ac1","img/battle/vfx/heavySwing_base.webp":"eeea5e61","img/battle/vfx/heavySwing_enhanced.webp":"766f107c","img/battle/vfx/heavySwing_ultimate.webp":"1828a06c","img/battle/vfx/helm_base.webp":"2645c618","img/battle/vfx/helm_enhanced.webp":"3e9a408c","img/battle/vfx/helm_high.webp":"2142de5c","img/battle/vfx/helm_ultimate.webp":"716cfeec","img/battle/vfx/kick_base.webp":"1313c0a6","img/battle/vfx/kick_enhanced.webp":"81ab1a61","img/battle/vfx/kick_ultimate.webp":"d939ef14","img/battle/vfx/lunch_base.webp":"8a520673","img/battle/vfx/lunch_enhanced.webp":"87046d19","img/battle/vfx/lunch_ultimate.webp":"2db24b5a","img/battle/vfx/punch_base.webp":"e3885692","img/battle/vfx/punch_enhanced.webp":"ae6b2807","img/battle/vfx/punch_ultimate.webp":"0a149583","img/battle/vfx/rest_base.webp":"3e5175bd","img/battle/vfx/rest_enhanced.webp":"fdc18931","img/battle/vfx/rest_ultimate.webp":"0d86400c","img/battle/vfx/shield_base.webp":"b8c8cb10","img/battle/vfx/shield_break_base.webp":"a3bccfbb","img/battle/vfx/shield_enhanced.webp":"17ce075e","img/battle/vfx/shield_high.webp":"1d934e31","img/battle/vfx/shield_ultimate.webp":"3a759655","img/battle/vfx/smash_base.webp":"51e6caa8","img/battle/vfx/smash_enhanced.webp":"ec68d93d","img/battle/vfx/smash_ultimate.webp":"a426ce9d","img/battle/vfx/stone_base.webp":"38242036","img/battle/vfx/stone_enhanced.webp":"275f8776","img/battle/vfx/stone_ultimate.webp":"0b91343f","img/battle/vfx/swing_base.webp":"5e817e2d","img/battle/vfx/swing_enhanced.webp":"90a3ff71","img/battle/vfx/swing_ultimate.webp":"68911dbb","img/battle/vfx/sword_base.webp":"74b03cca","img/battle/vfx/sword_enhanced.webp":"d4d9aa0a","img/battle/vfx/sword_high.webp":"0433cd84","img/battle/vfx/sword_ultimate.webp":"0c9ff17b","img/battle/vfx/thrust_base.webp":"94d29fab","img/battle/vfx/thrust_enhanced.webp":"5e582cd0","img/battle/vfx/thrust_ultimate.webp":"7aec7933","img/battle/vfx/triple_base.webp":"a7164bf3","img/battle/vfx/triple_enhanced.webp":"12f0ec72","img/battle/vfx/triple_ultimate.webp":"64300421","audio/inn-theme-2.mp3":"de4b79db","audio/inn-theme-3.mp3":"cd58d405","audio/inn-theme-4.mp3":"67d60e5f","audio/inn-theme-5.mp3":"94db9525","audio/inn-theme.mp3":"4001084b"};
-const BUILD='5c2ff6a85159';
+const BUILD='330c46f0111f';
 // ===== ASSET HASH END =====
 // Every picture and font address carries a fingerprint of the file, so a changed file is fetched
 // at once and an unchanged one stays cached. Addresses written in this file are stamped by the tool;
@@ -11787,6 +11945,7 @@ function fitInnInfo(){
 }
 function ticketLabel(job,cost){
   if(job==='hp')return cost?'여관 티켓 1장으로 체력 회복':'체력이 가득 찼어요';
+  if(job==='cooking'||job==='cooking2')return '티켓 '+cost+'장 · 바로 완료';
   return '여관 티켓 '+cost+'장으로 바로 완료';
 }
 function ticketButton(job){
@@ -12000,29 +12159,13 @@ function openRestaurant(forceKitchen=false){
       extra:upgrading?'<button type="button" class="register-button kitchen-enter" data-act="open-kitchen">주방 들어가기</button>':''});
     return;
   }
-  kitchen={view:'menu',category:'전체',dialog:'',id:'',days:7,metric:'gold',stamp:'',returnButton:null,ready:[false,false],enhanceNote:'',fx:null,station:openingStation()};
-  openModal('<div class="mk"><section class="shell"><div class="top">'+kitchenArt('cookbook','brand')+'<h1 id="restaurant-title">주문표 주방</h1><span class="sub">모량여관 식당</span><button class="cross" data-act="close" aria-label="식당 닫기">×</button></div><div class="columns"><section class="work"></section><aside class="side" aria-label="식당 관리"></aside></div><div class="veil" role="dialog" aria-modal="true" aria-labelledby="kitchen-dialog-title" hidden></div></section></div>','restaurant-title');
+  kitchen={category:'전체',dialog:'',id:'',days:7,metric:'gold',stamp:'',homeStamp:'',fromStock:false,returnButton:null,ready:[false,false],enhanceNote:'',fx:null,station:0};
+  openModal('<div class="mk rh"><section class="shell"><div class="top">'+kitchenArt('cookbook','brand')+'<h1 id="restaurant-title">화덕 주방</h1><span class="rh-level"></span><button class="cross" data-act="close" aria-label="식당 닫기">×</button></div><div class="columns"><section class="work"></section><aside class="side" aria-label="식당 관리"></aside></div><div class="veil" role="dialog" aria-modal="true" aria-labelledby="kitchen-dialog-title" hidden></div></section></div>','restaurant-title');
   refreshKitchen();
-  $('#layer .cross').focus({preventScroll:true});
+  if(!kitchen.dialog)$('#layer .cross').focus({preventScroll:true});
 }
 let kitchen=null;
-// 식당을 열 때 완성된 조리대, 빈 조리대, 1번 순으로 보여 준다.
-function openingStation(){
-  const count=cookingStationCount(state),ks=[...Array(count).keys()];
-  const ready=ks.find(k=>{const c=cookSlot(state,k);return c.recipe&&!c.end;});
-  return ready??ks.find(k=>!cookSlot(state,k).recipe)??0;
-}
 function kitchenStation(){return kitchen&&kitchen.station<cookingStationCount(state)?kitchen.station:0;}
-// 조리대 2개 화면 배치와 글자는 노션에서 미정이다(식당 UI 개편 때 정함). 지금은 임시로 위쪽에 두 단추를 둔다.
-function kitchenStations(){
-  if(cookingStationCount(state)<2)return '';
-  const current=kitchenStation();
-  return '<div class="stations" role="group" aria-label="조리대">'+[0,1].map(k=>{
-    const c=cookSlot(state,k),status=!c.recipe?'':c.end?'조리 중':'완성';
-    return kitchenButton('조리대 '+(k+1)+(status?'<small>'+status+'</small>':''),'station',String(k),k===current?'on':'',kitchen.fx?.phase==='charge')
-      .replace('<button ','<button aria-pressed="'+(k===current)+'" ');
-  }).join('')+'</div>';
-}
 function kitchenArt(name,cls='glyph'){
   return '<img class="'+cls+'" src="'+asset('img/restaurant/order-tickets/'+name+'.webp')+'" alt="" draggable="false">';
 }
@@ -12030,7 +12173,7 @@ function dishPhoto(dish,alt='',boxed=true){
   return '<img class="dish" src="'+esc(asset(dish.art))+'" alt="'+esc(alt)+'" draggable="false"'+(boxed?itemBackground(dish.grade):'')+'>';
 }
 function platedDish(dish,count=0){
-  return kitchenArt('shelf-plate','plate')+'<span class="plated-dish">'+dishPhoto(dish)
+  return kitchenArt('shelf-plate','plate')+'<span class="plated-dish">'+dishPhoto(dish,'',false)
     +(count?'<b class="amount">×'+count+'</b>':'')+'</span>';
 }
 function kitchenAction(action,id=''){
@@ -12042,42 +12185,138 @@ function kitchenButton(label,action,id='',cls='',disabled=false){
 function kitchenChoice(label,action,id,selected){
   return '<button type="button" class="tab"'+kitchenAction(action,id)+' aria-pressed="'+selected+'">'+esc(label)+'</button>';
 }
-function kitchenMenu(){
-  // 레시피가 있는 분류의 버튼만 보인다. 분류가 하나뿐이면 '전체'도 숨기고, 둘 이상이 되면 '전체'가 앞에 붙는다.
+function kitchenMoney(n){
+  return '<span class="rh-money">'+kitchenArt('coin','coin')+'<b>'+n.toLocaleString('ko-KR')+' G</b></span>';
+}
+function kitchenHeading(title,icon=kitchenArt('cookbook','rh-head-icon'),busy=false){
+  return '<header class="rh-dialog-head">'+icon+'<h2 id="kitchen-dialog-title">'+esc(title)+'</h2>'
+    +'<button type="button" class="cross"'+kitchenAction('back')+' aria-label="닫기"'+(busy?' disabled':'')+'>×</button></header>';
+}
+function kitchenStationCard(k){
+  const slot=cookSlot(state,k),dish=RECIPE_CATALOG.find(r=>r.id===slot.recipe);
+  const busy=dish&&slot.end,status=busy?'busy':dish?'ready':'idle';
+  let scene,info,action;
+  if(dish){
+    scene=busy?'<picture><source media="(prefers-reduced-motion:reduce)" srcset="img/restaurant/kitchen/cauldron-still.webp?h=17995d24">'
+      +'<img class="rh-pot" src="img/restaurant/kitchen/cauldron.webp?h=c1f9ead2" alt="장작불 위의 솥" draggable="false"></picture>'
+      :'<div class="rh-ready-dish">'+platedDish(dish)+'</div>';
+    const timer=busy?'<b class="timer-left" data-station="'+k+'" role="timer"></b>':'';
+    const progress=busy?'<progress data-station="'+k+'" max="1" value="0" aria-label="조리대 '+(k+1)+' 진행률"></progress>':'';
+    const quantity=k===kitchen.station&&kitchen.fx?.phase==='charge'?kitchen.fx.from.quantity:cookedQuantity(state,k);
+    info='<div class="rh-dish-line">'+dishPhoto(dish,'',false)+'<div><strong>'+itemText(dish.name,dish.grade)
+      +'</strong><small>완성 수량 '+quantity+'개</small></div>'+timer+'</div>'+progress;
+    action=busy?ticketButton(k?'cooking2':'cooking'):kitchenButton('완성 요리 확인','result',String(k),'rh-action rh-primary');
+  }else{
+    scene='<div class="rh-prep-board">'+kitchenArt('cookbook','rh-book')+'</div>';
+    info='<div class="rh-idle-info">배운 요리 '+learnedRecipes(state).length+'가지</div>';
+    action=kitchenButton(kitchenArt('cookbook')+'요리 선택','recipes',String(k),'rh-action rh-primary');
+  }
+  return '<article class="rh-station"><header><h3>조리대 '+(k+1)+'</h3><span class="rh-state '+status+'">'
+    +(busy?'조리 중':dish?'완성':'대기 중')+'</span></header><div class="rh-scene'+(busy?' rh-lit':'')+'">'+scene
+    +'</div><div class="rh-station-info">'+info+'</div><div class="rh-station-actions">'+action+'</div></article>';
+}
+function kitchenPlates(large=false){
+  const ids=Object.keys(state.preparedDishes),cap=plateCapacity(state);
+  const slots=Array.from({length:cap},(_,i)=>{
+    const dish=RECIPE_CATALOG.find(r=>r.id===ids[i]);
+    if(!dish)return '<div class="rh-plate-slot" role="img" aria-label="빈 접시">'+kitchenArt('shelf-plate','plate')+'</div>';
+    const qty=state.preparedDishes[dish.id];
+    return '<button type="button" class="rh-plate-slot"'+kitchenAction('detail',dish.id)+' aria-label="'+esc(dish.name)+' '+qty+'개">'
+      +platedDish(dish,qty)+'<span class="rh-plate-label">'+itemText(dish.name,dish.grade)+'</span></button>';
+  });
+  return '<div class="rh-plates'+(large?' rh-large-plates':'')+'" style="--rh-plates:'+cap+'" aria-label="접시 선반">'+slots.join('')+'</div>';
+}
+function kitchenStockDialog(){
+  return '<section class="dialog rh-dialog rh-stock-modal">'+kitchenHeading('보유 요리',kitchenArt('crate','rh-head-icon'))
+    +'<div class="rh-stock-body">'+kitchenPlates(true)+'</div></section>';
+}
+function kitchenMain(){
+  const count=cookingStationCount(state),stations=Array.from({length:count},(_,k)=>k);
+  const cooking=stations.filter(k=>cookSlot(state,k).end).length;
+  return '<div class="rh-work-heading"><h2>조리대</h2><span>조리 중 '+cooking+' / '+count+'</span></div>'
+    +'<div class="rh-stations" style="--rh-stations:'+count+'">'+stations.map(kitchenStationCard).join('')+'</div>'
+    +'<section class="rh-stock-summary rh-panel"><div class="rh-stock-info"><h2>보유 요리</h2><strong>'
+    +Object.keys(state.preparedDishes).length+' / '+plateCapacity(state)+'칸</strong>'
+    +kitchenButton(dishPhoto(SLIME_PUDDING,'',false)+'요리 관리','stock','','rh-action rh-manage')+'</div>'+kitchenPlates()+'</section>';
+}
+function kitchenSide(){
+  const level=state.restaurantLevel,plan=RESTAURANT_LEVELS[level+1],today=dishSalesReport(state,1);
+  const locked=plan&&state.inn<plan.inn;
+  const building=level===2?'<img class="rh-building" src="'+esc(restaurantArt().portrait)+'" alt="식당 2레벨" draggable="false">':kitchenArt('restaurant-lv1','rh-building');
+  let upgrade;
+  if(state.restaurantBuildEnd)upgrade='<div class="rh-stat"><span>업그레이드 중</span><b id="restaurant-panel-time" role="timer"></b></div>'
+    +buildBar('restaurant')+ticketButton('restaurant');
+  else if(!plan)upgrade='<div class="rh-stat"><span>시설 레벨</span><b class="rh-max">최고 레벨</b></div>';
+  else upgrade=kitchenButton(kitchenArt(locked?'lock':'upgrade')+'업그레이드<small>'+(locked?'잠김':plan.gold.toLocaleString('ko-KR')+' G')+'</small>','upgrade','','rh-action rh-upgrade');
+  return '<section class="rh-panel rh-facility"><h2>식당 관리</h2><div class="rh-portrait">'+building+'</div>'
+    +'<div class="rh-stat"><span>이용 가능 인원</span><b>'+DINING.capacity(state)+'명</b></div>'+upgrade+'</section>'
+    +'<button type="button" class="rh-panel rh-sales"'+kitchenAction('sales')+'><header>'+kitchenArt('coin','coin')+'<h2>판매 현황</h2><span aria-hidden="true">›</span></header>'
+    +'<div class="rh-stat"><span>오늘 판매</span><b>'+today.quantity+'개</b></div><div class="rh-stat"><span>총매출</span>'+kitchenMoney(today.gold)+'</div></button>'
+    +'<section class="rh-panel rh-employee">'+kitchenArt('lock')+'<h3>직원 관리</h3><span>잠김</span></section>';
+}
+function kitchenRecipeDialog(){
+  const k=kitchenStation(),known=learnedRecipes(state);
   const kinds=['고기류','채소류','국물류','간식','음료'].filter(c=>RECIPE_CATALOG.some(r=>r.category===c));
   const categories=kinds.length>1?['전체',...kinds]:kinds;
-  const active=categories.includes(kitchen.category)?kitchen.category:categories[0]||'전체';
-  const known=learnedRecipes(state);
+  const active=categories.includes(kitchen.category)?kitchen.category:categories[0];
   const menu=known.filter(r=>active==='전체'||r.category===active);
-  const cards=menu.map(r=>{
-    const info=r.materials.map(m=>itemText(m.name,ownedGrade(m.id))).join(' · ');
-    const time='조리 '+formatElapsedTime(workDuration(r.ms));
-    return '<button class="recipe"'+kitchenAction('recipe',r.id)+'>'+dishPhoto(r)+'<span class="recipe-copy"><span class="tech">'+kitchenArt(r.icon)+esc(r.category)+'</span><strong>'+itemText(r.name,r.grade)+'</strong><small>'+info+'</small><small>'+time+'</small><span class="price"><small>판매</small>'+kitchenArt('coin','coin')+'<b>'+r.price.toLocaleString('ko-KR')+' G</b></span></span></button>';
-  }).join('');
-  return '<div class="recipes-head"><div class="heading-row"><h2>요리 선택</h2><span class="count">'+menu.length+'가지 요리</span>'+kitchenButton('보유 요리','stock','','mobile-stock')+'</div><div class="filters" role="group" aria-label="요리 분류">'+categories.map(c=>kitchenChoice(c,'filter',c,active===c)).join('')+'</div></div><div class="scroll recipes">'+(cards||'<p class="empty-menu">'+(known.length?'이 분류에는 요리가 없어요.':'아직 획득한 레시피가 없어요.')+'</p>')+'</div>';
+  const dish=menu.find(r=>r.id===kitchen.id)||menu[0];
+  const filters=categories.map(c=>'<button type="button" class="rh-tab"'+kitchenAction('filter',c)
+    +' aria-pressed="'+(active===c)+'">'+esc(c)+'</button>').join('');
+  const cards=menu.map(r=>'<button type="button" class="rh-recipe-card"'+kitchenAction('recipe',r.id)+' aria-pressed="'+(r===dish)+'">'
+    +dishPhoto(r,'',false)+'<span><strong>'+itemText(r.name,r.grade)+'</strong><small>'+esc(r.category)+' · '+esc(r.grade)
+    +'</small><small>조리 '+formatElapsedTime(workDuration(r.ms))+'</small></span>'+kitchenMoney(r.price)+'</button>').join('');
+  const empty=known.length?'이 분류에는 요리가 없어요.':'아직 획득한 레시피가 없어요.';
+  return '<section class="dialog rh-dialog rh-recipes-modal">'+kitchenHeading('조리대 '+(k+1)+' · 요리 선택')
+    +'<div class="rh-recipe-layout"><div class="rh-paper rh-recipe-list"><header><h3>배운 요리</h3><small>'+menu.length+'가지</small></header>'
+    +'<div class="rh-filters" role="group" aria-label="요리 분류">'+filters+'</div><div class="scroll rh-cards">'
+    +(cards||'<p class="rh-empty">'+empty+'</p>')+'</div></div><div class="rh-paper rh-recipe-detail scroll">'
+    +(dish?kitchenRecipeDetail(dish,k):'<p class="rh-empty">선택할 수 있는 요리가 없어요.</p>')+'</div></div></section>';
 }
-function kitchenShelf(){
-  const ids=Object.keys(state.preparedDishes),cap=plateCapacity(state);
-  const columns=3;
-  const slots=Array.from({length:Math.ceil(cap/columns)*columns},(_,i)=>{
-    if(i>=cap)return '<div class="shelf-slot" aria-hidden="true"></div>';
-    const r=RECIPE_CATALOG.find(d=>d.id===ids[i]);
-    if(!r)return '<div class="shelf-slot" role="img" aria-label="빈 접시">'+kitchenArt('shelf-plate','plate')+'</div>';
-    const count=state.preparedDishes[r.id];
-    return '<button class="shelf-slot"'+kitchenAction('detail',r.id)+' aria-label="'+esc(r.name)+' '+count+'개">'+platedDish(r,count)+'<span class="shelf-name">'+itemText(r.name,r.grade)+'</span></button>';
+function kitchenRecipeDetail(r,k){
+  const blocked=!canCook(r,k);
+  const reason=dishSpaceLeft(state,r.id)<=0?'보유 요리 접시에 자리가 없어요.':state.gold<r.gold?'골드가 부족해요.':blocked?'재료가 부족해요.':'';
+  const rows=r.materials.map(m=>{
+    const have=buildingStock(m.id),grade=ownedGrade(m.id);
+    return '<div class="rh-ingredient">'+itemIcon(m.id,'',grade)+'<span>'+itemText(m.name,grade)+'</span><b class="'
+      +(have>=m.amount?'ok':'no')+'">'+have.toLocaleString('ko-KR')+' / '+m.amount+'</b></div>';
   }).join('');
-  return '<div class="stock-head">'+kitchenButton('‹ 뒤로','menu')+'<h2>보유 요리</h2></div><div class="scroll"><div class="shelf" aria-label="접시 선반">'+slots+'</div></div>';
+  return '<div class="rh-detail-title"><div><h3>'+itemText(r.name,r.grade)+'</h3><small>'+esc(r.category)+' · '+esc(r.grade)
+    +'</small><dl><div><dt>조리 시간</dt><dd>'+formatElapsedTime(workDuration(r.ms))+'</dd></div><div><dt>판매가</dt><dd>'
+    +kitchenMoney(r.price)+'</dd></div></dl></div>'+dishPhoto(r,'',false)+'</div>'
+    +'<div class="rh-ingredients"><header><h3>필요 재료</h3><small>보유 / 필요</small></header>'+rows+'</div>'
+    +'<div class="rh-cost"><span>제작 비용</span>'+kitchenMoney(r.gold)+'</div>'
+    +(reason?'<p class="rh-short" role="status">'+reason+'</p>':'')+'<div class="rh-dialog-actions">'
+    +kitchenButton(kitchenArt('cookbook')+'조리대 '+(k+1)+'에서 만들기','cook',r.id,'rh-action rh-primary rh-make',blocked)+'</div>';
 }
-function kitchenTimer(recipe,main,k=0){
-  const progress='<progress data-station="'+k+'" max="1" value="0" aria-label="조리 진행률"></progress>';
-  const job=k?'cooking2':'cooking',title=cookingStationCount(state)>1?'조리대 '+(k+1)+' · 요리 제작 중':'요리 제작 중';
-  if(!main)return '<section class="timer"><strong class="timer-title">'+title+'</strong><div class="timer-food">'+dishPhoto(recipe)+itemText(recipe.name,recipe.grade)+'</div>'+progress+'<div class="timer-foot">남은 시간 <b class="timer-left" data-station="'+k+'"></b></div>'+ticketButton(job)+'</section>';
-  return '<div class="stove"><picture><source media="(prefers-reduced-motion:reduce)" srcset="img/restaurant/kitchen/cauldron-still.webp?h=17995d24"><img src="img/restaurant/kitchen/cauldron.webp?h=c1f9ead2" alt="장작불 위에서 끓는 솥"></picture><h2>'+itemText(recipe.name,recipe.grade)+' 조리 중</h2>'+progress+'<p>남은 시간 <b class="timer-left" data-station="'+k+'" role="timer"></b></p><span>예상 완성 수량 1개</span>'+ticketButton(job)+'</div>';
+function kitchenCookingResult(recipe){
+  const k=kitchenStation(),fx=kitchen.fx,charging=fx?.phase==='charge',busy=charging||Boolean(enhanceStage.loop);
+  const qty=charging?fx.from.quantity:cookedQuantity(state,k),chance=charging?fx.from.chance:nextEnhanceChance(state,k);
+  const failed=!charging&&enhanceStageScene()==='failure',preserved=!charging&&cookSlot(state,k).preserved;
+  const win=preserved||(!charging&&fx?.success),block=charging?'':enhanceBlock(state,k);
+  let info=kitchen.enhanceNote;
+  if(charging)info='강화 중…';
+  else if(failed)info='강화에 실패했어요.';
+  else if(preserved)info='수량을 지키고 강화가 끝났어요.';
+  else if(block==='gold')info='골드가 부족해요.';
+  else if(block==='space')info='접시 자리가 부족해 더 강화할 수 없어요.';
+  else if(!chance&&!info)info='강화가 끝났어요.';
+  const note=chance?'<div class="rh-result-paper"><div><b>강화 성공 시 수량 2배</b><b>성공 확률 '+enhanceChanceText(chance)
+    +'</b></div><small>실패 시 '+cookingPreservePercent()+'% 확률로 수량을 지키고, 아니면 1개만 받아요.</small></div>':'';
+  const enhance=chance?kitchenButton(kitchenArt('coin','coin')+'강화하기 · '+cookingEnhanceCost(recipe.id).toLocaleString('ko-KR')+' G','enhance',recipe.id,'rh-action',busy||!!block):'';
+  return '<section class="dialog rh-dialog rh-result-modal cooking-result"'+(charging?' aria-busy="true"':'')+'>'
+    +kitchenHeading('조리대 '+(k+1)+' · 요리 완성',dishPhoto(recipe,'',false),busy)
+    +'<div class="rh-result-body"><div class="enhance-stage'+(failed?' lose':'')+(win?' win':'')+'">'
+    +kitchenArt('shelf-plate','plate')+'<span aria-hidden="true" class="enhance-qty">×'+qty+'</span>'
+    +(charging?'<button type="button" class="fx-skip" aria-label="연출 건너뛰기"'+kitchenAction('fx-skip')+'></button>':'')+'</div>'
+    +'<h3>'+itemText(recipe.name,recipe.grade)+'</h3><p>완성 수량 <b>'+qty+'개</b></p>'+note
+    +(info?'<p class="rh-result-note" role="status">'+esc(info)+'</p>':'')+'<div class="result-actions">'
+    +kitchenButton(failed||preserved?qty+'개 받기':'완성하기','collect',recipe.id,'rh-action rh-primary',busy)+enhance+'</div></div></section>';
 }
 function enhanceChanceText(chance){return (chance*100).toLocaleString('ko-KR',{maximumFractionDigits:2})+'%';}
 // 강화 연출: 결과는 누른 순간 정해 저장하고, 화면은 빛(charge)을 보여 준 뒤 결과(result)를 보여 준다.
 // ===== 요리 강화 연출 (캔버스) =====
-// 512×306 캔버스에 화덕·음식·빛·입자를 직접 그린다. 원본은 ChatGPT가 만든 ‘요리 강화 연출 소스’의 데모 렌더러이고,
+// 512×306 투명 캔버스에 음식·빛·입자를 그리고 화덕과 접시는 아래에 둔다. 원본은 ChatGPT가 만든 ‘요리 강화 연출 소스’의 데모 렌더러이고,
 // Safari에 없는 canvas filter 대신 미리 만든 어두운 그림을 섞고, 투명 그라데이션의 어두운 테두리를 없애도록 고쳤다.
 // 결과는 버튼을 누를 때 이미 정해져 저장돼 있다. 이 장면은 보여 주기만 한다.
 const FX_W=512,FX_H=306,FX_X=256,FX_Y=150,FX_PLAY_MS=1900,FX_REVEAL=.48;
@@ -12111,37 +12350,9 @@ function fxSparkle(c,x,y,size,color,opacity=1){
   if(size>=6){fxRect(c,color,x-1,y-size,2,size*2);fxRect(c,color,x-size,y-1,size*2,2);}
   c.globalAlpha=1;
 }
-// 벽돌과 화덕 받침은 변하지 않으므로 한 번만 그려 둔다.
-let fxStaticLayer=null;
-function fxStatic(){
-  if(fxStaticLayer)return fxStaticLayer;
-  const cv=document.createElement('canvas');cv.width=FX_W;cv.height=FX_H;
-  const c=cv.getContext('2d');
-  for(let row=0;row<9;row++){
-    for(let col=0;col<14;col++){
-      const x=col*42+row%2*20-12,y=row*32+52,edge=Math.abs(x-FX_X)/275;
-      c.globalAlpha=.18+edge*.39;
-      fxRect(c,'#21140d',x,y,38,2);fxRect(c,'#21140d',x,y,2,26);
-      if((row*7+col)%4===1)fxRect(c,'#915838',x+8,y+4,10,2);
-    }
-  }
-  c.globalAlpha=1;
-  fxPoly(c,'#190e0a',[[86,251],[110,272],[402,272],[426,251],[412,287],[100,287]]);
-  fxPoly(c,'#41251a',[[86,246],[114,226],[398,226],[426,246],[400,264],[112,264]]);
-  fxPoly(c,'#4e2e20',[[92,244],[118,228],[394,228],[418,244],[396,258],[116,258]]);
-  fxPoly(c,'#6f4228',[[92,244],[118,228],[394,228],[398,230],[122,230],[96,246]]);
-  fxPoly(c,'#2e1c15',[[122,250],[146,233],[366,233],[390,250],[370,256],[142,256]]);
-  fxPoly(c,'#24130f',[[87,250],[113,262],[399,262],[425,250],[412,272],[100,272]]);
-  fxRect(c,'#704329',128,264,256,2);
-  for(let i=0;i<9;i++)fxRect(c,'#150d09',145+i*27,259,4,14);
-  return fxStaticLayer=cv;
-}
 function fxHearth(c,level,tone,cold){
-  c.fillStyle='#1d120e';c.fillRect(0,0,FX_W,FX_H);
-  fxLight(c,FX_X,180,244,'#6d3924',.84);
+  c.clearRect(0,0,FX_W,FX_H);
   fxLight(c,FX_X,176,154,tone,level*.7);
-  c.drawImage(fxStatic(),0,0);
-  for(let i=0;i<9;i++)fxRect(c,tone,145+i*27+5,264,8,2);
   if(cold){
     c.fillStyle='rgba(13,15,25,'+(.77*cold)+')';c.fillRect(0,0,FX_W,FX_H);
     fxLight(c,FX_X,192,154,'#726284',.23*cold);
@@ -12318,58 +12529,6 @@ function kitchenFxResult(){
   refreshKitchen();
   if(cookSlot(state,kitchenStation()).preserved)showLuckNotice('강화 실패를 무시하고 여기서 끝냅니다.');
 }
-function kitchenCookingResult(recipe){
-  const cost=cookingEnhanceCost(recipe.id).toLocaleString('ko-KR');
-  const fx=kitchen.fx,charging=fx?.phase==='charge';
-  const k=kitchenStation();
-  const quantity=charging?fx.from.quantity:cookedQuantity(state,k);
-  const chance=charging?fx.from.chance:nextEnhanceChance(state,k);
-  const failed=!charging&&enhanceStageScene()==='failure';
-  const preserved=!charging&&cookSlot(state,k).preserved;
-  const busy=charging||Boolean(enhanceStage.loop);  // 연출이 끝날 때까지 버튼을 잠근다.
-  const block=charging?'':enhanceBlock(state,k),possible=chance>0&&block==='',canEnhance=!busy&&possible;
-  const win=preserved||(!charging&&fx?.success===true);
-  let lines='';
-  if(charging)lines='<p class="enhance-note">강화 중…</p>';
-  else if(failed)lines='<p class="enhance-note lose-text" role="status"><b>실패하였습니다.</b></p>';
-  else if(preserved)lines='<p class="enhance-note enhance-result" role="status"><b>수량을 지키고 강화가 끝났어요.</b></p>';
-  else{
-    if(kitchen.enhanceNote)lines+='<p class="enhance-note enhance-result" role="status"><b>'+esc(kitchen.enhanceNote)+'</b></p>';
-    if(possible)lines+='<p class="enhance-warn">실패 시 '+cookingPreservePercent()+'% 확률로 수량을 지키고, 아니면 1개만 받아요.</p>';
-    else if(block==='gold')lines+='<p class="enhance-warn">골드가 부족해요. 강화에는 '+cost+'골드가 필요해요.</p>';
-    else if(chance)lines+='<p class="enhance-note">접시 자리가 부족해 더 강화할 수 없어요.</p>';
-    else if(!kitchen.enhanceNote)lines+='<p class="enhance-note">강화가 끝났어요.</p>';
-  }
-  const enhance=chance?'<div class="enhance-col">'
-    +kitchenButton('강화하기 <span class="enhance-cost">'+kitchenArt('coin','coin')+' '+cost+'골드</span>','enhance',recipe.id,'',!canEnhance)
-    +'<small>2배 확률: '+enhanceChanceText(chance)+'</small></div>':'';
-  return '<div class="stove"><section class="dialog ticket cooking-result" aria-labelledby="cooking-result-title"'+(charging?' aria-busy="true"':'')+'>'
-    +'<h2 id="cooking-result-title">요리가 완성되었습니다.</h2>'
-    +'<div class="enhance-stage'+(failed?' lose':'')+(win?' win':'')+'" aria-hidden="true"><span class="enhance-qty">×'+quantity+'</span></div>'
-    +'<p class="result-name">'+itemText(recipe.name,recipe.grade)+'</p><p>완성 수량 <b>'+quantity+'개</b></p>'+lines
-    +'<div class="result-actions">'+kitchenButton(failed||preserved?quantity+'개 받기':'완성하기','collect',recipe.id,'solid',busy)+enhance+'</div>'
-    +(charging?'<button type="button" class="fx-skip" aria-label="연출 건너뛰기"'+kitchenAction('fx-skip')+'></button>':'')
-    +'</section></div>';
-}
-function kitchenSide(){
-  const level=state.restaurantLevel,plan=RESTAURANT_LEVELS[level+1],today=dishSalesReport(state,1);
-  const locked=plan&&state.inn<plan.inn;
-  const upgrade=state.restaurantBuildEnd?'업그레이드 중 <b id="restaurant-panel-time" role="timer"></b>':plan?'업그레이드':'최고 레벨';
-  const cost=locked?'<span>잠김</span>':plan&&!state.restaurantBuildEnd?'<span>'+kitchenArt('coin','coin')+' '+plan.gold.toLocaleString('ko-KR')+'</span>':'';
-  const best=Math.max(1,...today.buckets.map(b=>b.quantity));
-  const bars=today.buckets.map(b=>'<i style="height:'+Math.max(2,Math.round(b.quantity/best*28))+'px"></i>').join('');
-  const building=level===2?'<img class="building" src="'+restaurantArt().portrait+'" alt="" draggable="false">':kitchenArt('restaurant-lv1','building');
-  return '<h2>식당 관리 <b class="level">Lv. '+level+'</b></h2><div class="facility">'+building+'</div><div class="statline">보유 요리 접시 <b>'+plateCapacity(state)+'칸</b></div>'
-    +kitchenButton(kitchenArt(locked?'lock':'upgrade')+'<span>'+upgrade+'</span>'+cost,'upgrade','','side-btn upgrade',!plan||!!state.restaurantBuildEnd)
-    +(state.restaurantBuildEnd?buildBar('restaurant')+ticketButton('restaurant'):'')
-    +kitchenButton(kitchenArt('crate')+'<span>요리 관리</span><span>›</span>','stock','','side-btn')
-    +'<button class="btn side-btn locked" disabled>'+kitchenArt('lock')+'<span>직원 관리</span><small>잠김</small></button>'
-    +'<button class="report-card"'+kitchenAction('sales')+'><b>판매 현황 <span>›</span></b><span>오늘 '+today.quantity+'개 판매<br>'+kitchenArt('coin','coin')+' '+today.gold.toLocaleString('ko-KR')+' 골드</span><span class="mini-bars" aria-hidden="true">'+bars+'</span></button>'
-    +[0,1].slice(0,cookingStationCount(state)).map(k=>{
-      const c=cookSlot(state,k),recipe=c.end&&RECIPE_CATALOG.find(r=>r.id===c.recipe);
-      return recipe?kitchenTimer(recipe,false,k):'';
-    }).join('');
-}
 function kitchenReport(){
   const days=kitchen.days,metric=kitchen.metric,report=dishSalesReport(state,days),peak=Math.max(1,...report.buckets.map(b=>b[metric]));
   const bars=report.buckets.map(b=>'<div class="day"><b>'+b[metric].toLocaleString('ko-KR')+'</b><i class="bar" style="--bar:'+Math.round(55*b[metric]/peak)+'%"></i><span>'+b.label+'</span></div>').join('');
@@ -12379,9 +12538,12 @@ function kitchenReport(){
   }).join('');
   return '<section class="dialog report"><div class="sales-bar">모량여관 식당<button class="cross" aria-label="판매 현황 닫기"'+kitchenAction('back')+'>×</button></div><div class="sales-content"><div class="heading-row"><h2 id="kitchen-dialog-title">판매 현황</h2><div class="switch">'+kitchenChoice('오늘','days','1',days===1)+kitchenChoice('최근 7일','days','7',days===7)+'</div></div><div class="totals"><div>판매 수량<br><b>'+report.quantity+'</b> 개</div><div>총매출<br>'+kitchenArt('coin','coin')+' <b>'+report.gold.toLocaleString('ko-KR')+'</b> 골드</div></div><div class="heading-row"><h3>'+(days===1?'시간대별':'날짜별')+' 판매</h3><div class="switch">'+kitchenChoice('수량','metric','quantity',metric==='quantity')+kitchenChoice('매출','metric','gold',metric==='gold')+'</div></div><div class="chart" role="group" aria-label="'+(metric==='gold'?'매출 그래프':'판매 수량 그래프')+'">'+bars+'</div><hr class="divider"><h3>요리별 판매 내역</h3><table><thead><tr><th>요리</th><th>수량</th><th>매출</th></tr></thead><tbody>'+(rows||'<tr><td colspan="3">이 기간에 판매한 요리가 없어요.</td></tr>')+'</tbody></table></div></section>';
 }
-function kitchenTicket(){
+function kitchenDialog(readyDish){
   const {dialog,id}=kitchen,dish=RECIPE_CATALOG.find(d=>d.id===id);
   if(!dialog)return '';
+  if(dialog==='recipe')return kitchenRecipeDialog();
+  if(dialog==='result')return kitchenCookingResult(readyDish);
+  if(dialog==='stock')return kitchenStockDialog();
   if(dialog==='sales')return kitchenReport();
   const head=title=>'<div class="dialog-head"><b>'+title+'</b><span>모량여관 식당</span></div>';
   const actions=(secondary,primary)=>'<div class="dialog-actions center-actions">'+kitchenButton(secondary,'back')+primary+'</div>';
@@ -12396,57 +12558,69 @@ function kitchenTicket(){
   }
   const name=itemText(dish.name,dish.grade),qty=countOf(state.preparedDishes[id]);
   if(dialog==='discard')return '<section class="dialog ticket small">'+head('폐기 확인')+'<div class="discard-detail">'+dishPhoto(dish)+'<div><b>'+name+'</b><p>보유 수량 '+qty+'개 → '+(qty-1)+'개</p></div></div><h2 id="kitchen-dialog-title" class="question">'+name+' 1개를 버릴까요?</h2>'+actions('취소',kitchenButton('1개 버리기','discard-confirm',id,'solid'))+'</section>';
-  const recipe=dialog==='recipe';
-  const summary='<div class="dish-details"><div class="dish-photo">'+dishPhoto(dish)+'</div><div class="detail-meta"><span class="tech">'+kitchenArt(dish.icon)+esc(dish.category)+'</span><h2 id="kitchen-dialog-title">'+name+'</h2><p class="description">'+esc(dish.description||'')+'</p><dl class="facts">'+(dish.ms?'<div><dt>조리 시간</dt><dd>'+formatElapsedTime(workDuration(dish.ms))+'</dd></div>':'')+'<div><dt>판매가</dt><dd>'+kitchenArt('coin','coin')+' '+dish.price.toLocaleString('ko-KR')+'골드</dd></div><div><dt>'+(recipe?'완성 수량':'보유 수량')+'</dt><dd>'+(recipe?1:qty)+'개</dd></div></dl></div></div>';
-  if(!recipe)return '<section class="dialog ticket compact">'+head('요리 정보')+summary+'<hr class="divider">'+actions('닫기',kitchenButton('폐기','discard',id,'danger'))+'</section>';
-  const blocked=dishSpaceLeft(state,id)<=0?'보유 요리 접시에 자리가 없어요.':canCook(dish,kitchenStation())?'':'재료가 부족해요.';
-  return '<section class="dialog ticket">'+head('제작 주문표')+summary+'<div class="ingredients"><h3>필요한 재료</h3>'+materialsWithGold(dish)+'</div>'+(blocked?'<p class="short shortage" role="status">'+blocked+'</p>':'')+actions('취소',kitchenButton('만들기','cook',id,'solid',!canCook(dish)))+'</section>';
+  const summary='<div class="dish-details"><div class="dish-photo">'+dishPhoto(dish)+'</div><div class="detail-meta"><span class="tech">'+kitchenArt(dish.icon)+esc(dish.category)+'</span><h2 id="kitchen-dialog-title">'+name+'</h2><p class="description">'+esc(dish.description||'')+'</p><dl class="facts">'+(dish.ms?'<div><dt>조리 시간</dt><dd>'+formatElapsedTime(workDuration(dish.ms))+'</dd></div>':'')+'<div><dt>판매가</dt><dd>'+kitchenArt('coin','coin')+' '+dish.price.toLocaleString('ko-KR')+'골드</dd></div><div><dt>보유 수량</dt><dd>'+qty+'개</dd></div></dl></div></div>';
+  return '<section class="dialog ticket compact">'+head('요리 정보')+summary+'<hr class="divider">'+actions('닫기',kitchenButton('폐기','discard',id,'danger'))+'</section>';
 }
 function kitchenFocus(root,key){
   const buttons=[...root.querySelectorAll('button:not(:disabled)')].filter(b=>!b.closest('[inert],[hidden]')&&b.getClientRects().length);
   const target=key&&buttons.find(b=>b.dataset.kitchen===key.action&&b.dataset.id===key.id);
   (target||buttons[0])?.focus({preventScroll:true});
 }
+function resetKitchenFx(){
+  kitchen.enhanceNote='';kitchen.fx=null;enhanceStage.scene='';
+}
 function refreshKitchen(){
   const root=$('#layer .mk');
   if(!root)return;
-  // 조리대가 새로 완성되면 그 조리대의 완성 화면으로 넘어간다(강화 연출 중에는 넘어가지 않음).
+  // 새로 끝난 요리만 자동으로 보여 준다. 다른 조리대나 확인창을 보고 있으면 선반 위에서 다시 열 수 있다.
   const readyNow=[0,1].map(k=>{const c=cookSlot(state,k);return k<cookingStationCount(state)&&Boolean(c.recipe&&!c.end);});
-  const fresh=readyNow.findIndex((r,k)=>r&&!kitchen.ready[k]);
-  if(fresh>=0&&kitchen.fx?.phase!=='charge'&&!enhanceStage.loop){
-    if(fresh!==kitchenStation()&&!(readyNow[kitchenStation()]&&kitchen.fx))kitchen.station=fresh;
-    if(fresh===kitchenStation()){
-      kitchen.view='menu';kitchen.enhanceNote='';kitchen.fx=null;enhanceStage.scene='';
-      root.querySelector('.columns').scrollTop=0;
-    }
+  const fresh=readyNow.findIndex((ready,k)=>ready&&!kitchen.ready[k]);
+  if(fresh>=0&&!kitchen.dialog&&!enhanceStage.loop&&!$('#time-confirm')){
+    kitchen.station=fresh;kitchen.dialog='result';resetKitchenFx();
+    kitchen.returnButton={action:'result',id:String(fresh)};
   }
   kitchen.ready=readyNow;
   const k=kitchenStation(),slot=cookSlot(state,k);
-  const recipe=RECIPE_CATALOG.find(r=>r.id===slot.recipe);
-  const cooking=Boolean(recipe&&slot.end),ready=Boolean(recipe&&!cooking);
-  if((['detail','discard'].includes(kitchen.dialog)&&!state.preparedDishes[kitchen.id])||
-    (kitchen.dialog==='recipe'&&recipe)||(kitchen.dialog==='upgrade'&&(!RESTAURANT_LEVELS[state.restaurantLevel+1]||state.restaurantBuildEnd)))kitchen.dialog='';
-  const {view,category,dialog,id,days,metric}=kitchen;
-  const stamp=JSON.stringify([view,category,dialog,id,days,metric,state.restaurantLevel,state.inn,state.restaurantBuildEnd,
+  if(['detail','discard'].includes(kitchen.dialog)&&!state.preparedDishes[kitchen.id])kitchen.dialog=kitchen.fromStock?'stock':'';
+  if((kitchen.dialog==='recipe'&&slot.recipe)||(kitchen.dialog==='result'&&!readyNow[k])||
+     (kitchen.dialog==='upgrade'&&(!RESTAURANT_LEVELS[state.restaurantLevel+1]||state.restaurantBuildEnd)))kitchen.dialog='';
+  const {category,dialog,id,days,metric}=kitchen;
+  // 요리를 고를 때 다른 조리대의 솥과 진행 막대는 그대로 둔다.
+  const homeStamp=JSON.stringify([state.restaurantLevel,state.inn,state.restaurantBuildEnd,
+    catalogIds(state,'recipes'),state.preparedDishes,state.dishSales,firstSaleHour(Date.now()),kitchen.fx?.phase,
+    readyNow.map((ready,n)=>{const c=cookSlot(state,n);return [c.recipe,ready,c.quantity];})]);
+  const stamp=JSON.stringify([category,dialog,id,days,metric,k,slot.step,slot.enhanceDone,slot.preserved,
     /* DEV_ONLY_START */
     state.quickTimers,
     /* DEV_ONLY_END */
-    catalogIds(state,'recipes'),state.preparedDishes,k,[0,1].map(n=>{const c=cookSlot(state,n);return [c.recipe,Boolean(c.end),c.quantity,c.step,c.enhanceDone,c.preserved];}),kitchen.enhanceNote,kitchen.fx?.phase,enhanceBlock(state,k),Boolean(enhanceStage.loop),state.dishSales,firstSaleHour(Date.now()),dialog==='recipe'||dialog==='upgrade'?[state.gold,state.guestWorld.items]:null]);
-  if(stamp!==kitchen.stamp){
+    kitchen.enhanceNote,enhanceBlock(state,k),Boolean(enhanceStage.loop),
+    dialog==='recipe'||dialog==='upgrade'?[state.gold,state.guestWorld.items]:null]);
+  if(homeStamp!==kitchen.homeStamp||stamp!==kitchen.stamp){
     const active=document.activeElement,last=active?.dataset;
     const main=root.querySelector('.work'),side=root.querySelector('.side'),veil=root.querySelector('.veil'),columns=root.querySelector('.columns');
-    const dialogChanged=Boolean(dialog)===veil.hidden;
-    const moveFocus=dialogChanged||root.contains(active);
-    const sideTop=side.scrollTop,mainTop=main.querySelector('.scroll')?.scrollTop||0,dialogTop=veil.querySelector('.dialog')?.scrollTop||0;
-    main.innerHTML=view==='stock'?kitchenShelf():kitchenStations()+(cooking?kitchenTimer(recipe,true,k):ready?kitchenCookingResult(recipe):kitchenMenu());
-    if(ready&&view!=='stock')mountEnhanceStage(main,recipe);
-    side.innerHTML=kitchenSide();veil.innerHTML=kitchenTicket();
+    const changed=dialog!==veil.dataset.dialog,moveFocus=changed||root.contains(active);
+    const listTop=category===veil.dataset.category?veil.querySelector('.rh-cards')?.scrollTop:0;
+    const scrollTop=changed?0:veil.firstElementChild?.scrollTop;
+    const detailTop=id===veil.dataset.item?veil.querySelector('.rh-recipe-detail')?.scrollTop:0;
+    const columnTop=columns.scrollTop;
+    if(homeStamp!==kitchen.homeStamp){
+      main.innerHTML=kitchenMain();side.innerHTML=kitchenSide();
+      root.querySelector('.rh-level').textContent='Lv. '+state.restaurantLevel;
+      kitchen.homeStamp=homeStamp;
+    }
+    const readyDish=dialog==='result'&&RECIPE_CATALOG.find(r=>r.id===slot.recipe);
+    veil.innerHTML=kitchenDialog(readyDish);
     root.querySelector('.top').inert=columns.inert=!!dialog;veil.hidden=!dialog;
-    if(main.querySelector('.scroll'))main.querySelector('.scroll').scrollTop=mainTop;
-    side.scrollTop=sideTop;
-    if(moveFocus)kitchenFocus(dialog?veil:root,!dialog&&kitchen.returnButton?kitchen.returnButton:{action:last?.kitchen,id:last?.id});
+    veil.dataset.dialog=dialog;veil.dataset.category=category;veil.dataset.item=id;
+    if(readyDish)mountEnhanceStage(veil,readyDish);
+    if(dialog==='recipe'){
+      veil.querySelector('.rh-cards').scrollTop=listTop||0;
+      veil.querySelector('.rh-recipe-detail').scrollTop=detailTop||0;
+    }
+    if(dialog)veil.firstElementChild.scrollTop=scrollTop||0;
+    columns.scrollTop=columnTop;
+    if(moveFocus&&!$('#time-confirm'))kitchenFocus(dialog?veil:root,!dialog&&kitchen.returnButton?kitchen.returnButton:{action:last?.kitchen,id:last?.id});
     if(!dialog)kitchen.returnButton=null;
-    if(dialog)veil.firstElementChild.scrollTop=dialogTop;
     kitchen.stamp=stamp;
   }
   for(let n=0;n<cookingStationCount(state);n++){
@@ -12461,49 +12635,54 @@ function refreshKitchen(){
     }
     /* DEV_ONLY_END */
     for(const bar of root.querySelectorAll('progress[data-station="'+n+'"]'))bar.value=Math.max(0,1-normalLeft/dish.ms);
-    for(const clock of root.querySelectorAll('.timer-left[data-station="'+n+'"]'))clock.textContent=secs(left);
+    for(const clock of root.querySelectorAll('.timer-left[data-station="'+n+'"]'))clock.textContent=secs(left)+' 남음';
   }
-}
-function kitchenBack(){
-  kitchen.dialog=kitchen.dialog==='discard'?'detail':'';
-  refreshKitchen();
 }
 function kitchenClick(button){
   if(!ownsSession||button.disabled||button.closest('[inert]'))return;
   const {kitchen:action,id}=button.dataset;
   tick();
-  if(!$('#layer .mk'))return;
-  if(['recipe','detail','sales','upgrade'].includes(action)){
-    if(action==='recipe'&&(cookSlot(state,kitchenStation()).recipe||!learnedRecipes(state).some(r=>r.id===id)))return;
-    kitchen.returnButton={action,id};kitchen.id=id;kitchen.dialog=action;
-  }else if(action==='back'){kitchenBack();return;}
-  else if(action==='filter'){kitchen.category=id;}
+  if(!$('#layer .mk')||!button.isConnected||button.closest('[inert]'))return;
+  if(action==='recipes'||action==='result'){
+    const k=Number(id);
+    if(!Number.isInteger(k)||k<0||k>=cookingStationCount(state))return;
+    const slot=cookSlot(state,k);
+    if(slot.end||Boolean(slot.recipe)!==(action==='result'))return;
+    kitchen.station=k;kitchen.category='전체';kitchen.id='';resetKitchenFx();
+    kitchen.dialog=action==='recipes'?'recipe':'result';
+    kitchen.returnButton={action,id};
+  }else if(action==='back'){
+    if(kitchen.fx?.phase==='charge'||enhanceStage.loop)return;
+    if(kitchen.dialog==='result')resetKitchenFx();
+    kitchen.dialog=kitchen.dialog==='discard'?'detail':kitchen.dialog==='detail'&&kitchen.fromStock?'stock':'';
+  }else if(['stock','detail','sales','upgrade'].includes(action)){
+    kitchen.fromStock=kitchen.dialog==='stock';
+    if(!kitchen.fromStock)kitchen.returnButton={action,id};
+    kitchen.id=id;kitchen.dialog=action;
+  }else if(action==='recipe'&&kitchen.dialog==='recipe')kitchen.id=id;
+  else if(action==='filter'){kitchen.category=id;kitchen.id='';}
   else if(action==='days'){kitchen.days=Number(id);}
   else if(action==='metric'){kitchen.metric=id;}
-  else if(action==='stock'||action==='menu'){kitchen.view=action;kitchen.dialog='';}
-  else if(action==='station'&&kitchen.fx?.phase!=='charge'&&!enhanceStage.loop&&Number(id)<cookingStationCount(state)){
-    kitchen.station=Number(id);kitchen.view='menu';kitchen.dialog='';kitchen.enhanceNote='';kitchen.fx=null;enhanceStage.scene='';
-  }
   else if(action==='discard'&&kitchen.dialog==='detail'){kitchen.dialog='discard';}
-  else if(action==='cook'&&kitchen.dialog==='recipe'&&kitchen.id===id&&startCooking(id,kitchenStation())){
-    kitchen.dialog='';kitchen.view='menu';save(lastTick);
-  }else if(action==='enhance'&&!kitchen.dialog&&kitchen.fx?.phase!=='charge'){
+  else if(action==='cook'&&kitchen.dialog==='recipe'&&startCooking(id,kitchenStation())){
+    kitchen.dialog='';save(lastTick);
+  }else if(action==='enhance'&&kitchen.dialog==='result'&&!enhanceStage.loop&&kitchen.fx?.phase!=='charge'){
     const from={quantity:cookedQuantity(state,kitchenStation()),chance:nextEnhanceChance(state,kitchenStation())};
     const result=enhanceCookedDish(id,kitchenStation());
     if(result){
       kitchen.enhanceNote=!result.success?'':result.done?'모든 단계에 성공했어요! 수량 '+result.quantity+'개.'
         :'성공! 수량이 '+result.quantity+'개가 됐어요.';
-      save(lastTick);updateDyn();
       kitchen.fx={phase:'charge',from,success:result.success};
+      save(lastTick);updateDyn();
       enhanceStageEnsure(RECIPE_CATALOG.find(r=>r.id===id));
       enhanceStagePlay(result.success||result.preserved,fxMuted());
     }
   }else if(action==='fx-skip'){
     enhanceStageSkip();
-  }else if(action==='collect'&&!kitchen.dialog&&collectCookedDish(id,kitchenStation())){
-    kitchen.view='stock';kitchen.enhanceNote='';kitchen.fx=null;enhanceStage.scene='';save(lastTick);
+  }else if(action==='collect'&&kitchen.dialog==='result'&&!enhanceStage.loop&&collectCookedDish(id,kitchenStation())){
+    kitchen.dialog='stock';kitchen.returnButton={action:'stock',id:''};resetKitchenFx();save(lastTick);
   }else if(action==='discard-confirm'&&kitchen.dialog==='discard'&&kitchen.id===id&&takePreparedDish(state,id)){
-    kitchen.dialog='';save(lastTick);
+    kitchen.dialog=kitchen.fromStock?'stock':'';save(lastTick);
   }else if(action==='build'&&kitchen.dialog==='upgrade'&&startRestaurantConstruction()){
     kitchen.dialog='';save(lastTick);updateDyn();
   }
@@ -19715,7 +19894,7 @@ function presentGameEvents(){
   }
   // 공사 현황과 정산은 완공 시 자리를 내준다. 이미 읽는 이야기나 진행 중인 게임은 끊지 않는다.
   if(!layer.hidden){
-    const restaurantHome=layer.querySelector('#restaurant-title')&&kitchen.view==='menu'&&!kitchen.dialog;
+    const restaurantHome=layer.querySelector('#restaurant-title')&&!kitchen.dialog;
     if(!state.buildNotices.length||!(restaurantHome||layer.querySelector('#inn-panel-title,#board-build-title,#spring-panel-title,#restaurant-build-title,#farm-build-title,.away-stats')))return;
     closeModal();
     if(!layer.hidden)return;

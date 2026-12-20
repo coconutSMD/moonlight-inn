@@ -776,6 +776,64 @@ def check_guest_skill(browser, url, captures=None):
     ctx.close()
 
 
+def check_restaurant_hearth(browser, url):
+    """Finish station one during recipe selection, then use a ticket on station two."""
+    size = {"width": 1000, "height": 750}
+    ctx = browser.new_context(viewport=size, screen=size, has_touch=True, is_mobile=True,
+                              locale="ko-KR", reduced_motion="reduce", service_workers="block")
+    page = ctx.new_page()
+    page.clock.install()
+    start = datetime(2026, 12, 20, 4, tzinfo=timezone.utc)
+    page.clock.set_fixed_time(start)
+    page.goto(url + "dev/version.json")
+    page.evaluate("""() => {
+        const ids=['dodoring','bami','haeba','puru','dor','solpangu'];
+        localStorage.setItem('test:codex:moonlight-inn-v1:dev:confirmed-release','999.0/999.0');
+        localStorage.setItem('test:codex:dev:moonlight-inn-v1',JSON.stringify({
+            v:1,season:1,innkeeper:'솔잎',inn:7,gold:4500,innTickets:3,restaurantBuilt:true,restaurantLevel:2,
+            examGiftClaimed:true,examGiftMaterialsClaimed:true,welcomeLevels:[2,3,5],battleGuideDone:true,
+            heroes:{},parties:[],guests:[],openingCue:'',dodoringLetter:'read',nextGuest:1e12,lastSeen:Date.now(),
+            cookingRecipe:'slime-pudding',cookingEnd:4000,discovered:ids,
+            guestWorld:{introduced:ids,bagUnlocked:true,guestbookGuide:'read',merchantGuide:'read',
+              itemGuide:'read',preferenceGuide:'read',recipes:['slime-pudding','braised-radish'],
+              items:{twig:2,'crop:무':1}}
+        }));
+    }""")
+    page.goto(url + "dev/?t=13:00&test=codex")
+    expect(page).to_have_title(re.compile(r"^\[테스트 · Codex\] 모량여관 개발판"))
+    badge = page.locator("#test-profile")
+    expect(badge).to_be_visible()
+    expect(badge).to_have_text("테스트 · Codex")
+    expect(badge).to_have_css("background-color", "rgb(140, 41, 35)")
+    expect(page.locator("#loading")).to_be_hidden(timeout=30000)
+    page.locator(".restaurant").tap()
+    expect(page.locator("#restaurant-title")).to_have_text("화덕 주방")
+    expect(page.locator(".rh-station")).to_have_count(2)
+    expect(page.locator(".rh-plate-slot")).to_have_count(2)
+    page.locator('[data-kitchen="recipes"][data-id="1"]').tap()
+    dialog = page.locator(".mk .veil")
+    expect(dialog.locator('[data-kitchen="cook"]')).to_be_disabled()
+    dialog.locator('[data-kitchen="filter"][data-id="채소류"]').tap()
+    page.clock.set_fixed_time(start + timedelta(seconds=6))
+    expect(page.locator(".rh-station .ready")).to_have_count(1)
+    expect(dialog.locator("#kitchen-dialog-title")).to_contain_text("조리대 2")
+    dialog.locator('[data-kitchen="cook"][data-id="braised-radish"]').tap()
+    page.locator('.time-use[data-job="cooking2"]').tap()
+    page.locator('[data-act="ticket-use"]').tap()
+    expect(dialog.locator(".rh-result-body h3")).to_have_text("무 조림")
+    expect(dialog.locator('[data-kitchen="enhance"]')).to_contain_text("200 G")
+    expect(dialog.locator(".rh-result-paper")).to_contain_text("50%")
+    dialog.locator('[data-kitchen="collect"]').tap()
+    expect(dialog.locator(".amount")).to_have_text("×1")
+    dialog.locator('[data-kitchen="back"]').tap()
+    page.locator('[data-kitchen="result"][data-id="0"]').tap()
+    expect(dialog.locator(".rh-result-body h3")).to_have_text("슬라임 푸딩")
+    save = page.evaluate("JSON.parse(localStorage.getItem('test:codex:dev:moonlight-inn-v1'))")
+    assert save["preparedDishes"] == {"braised-radish": 1}
+    assert (save["gold"], save["innTickets"], save["cookingRecipe"]) == (4400, 2, "slime-pudding")
+    ctx.close()
+
+
 def check_item_backgrounds(browser, url):
     """The same seed art uses eight different backgrounds, consistent across bag, detail and farm."""
     grades = "일반 희귀 레어 고급 영웅 전설 유니크 레전드".split()
@@ -3232,6 +3290,7 @@ if __name__ == "__main__":
         check_guest_card_order(browser, url)
         check_guest_skill(browser, url)
         check_deokcheol_visit(browser, url)
+        check_restaurant_hearth(browser, url)
         check_item_backgrounds(browser, url)
         check_relic_lock(browser, url)
         check_inn_seven(browser, url)

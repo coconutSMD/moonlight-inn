@@ -317,6 +317,13 @@ def prepare_restaurant(art, check_only):
 def prepare_kitchen(art, check_only):
     root = Path(art) / 'restaurant' / 'kitchen'
     dest = Path('dev/img/restaurant/kitchen')
+    with Image.open(root.parent / 'hearth' / 'background.png') as wall:
+        if wall.size != (768, 406):
+            sys.exit('화덕 주방 배경은 768×406px 그림이 필요해요')
+        if check_only:
+            wall.verify()
+        else:
+            save(wall, dest.parent / 'hearth' / 'background.webp')
     with Image.open(root / 'cauldron.webp') as stove:
         if stove.n_frames != 24:
             sys.exit('조리용 솥의 24프레임을 확인해 주세요')
