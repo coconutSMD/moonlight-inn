@@ -65,7 +65,7 @@ assert.equal(shisenDeal(2, 2, [0, 1, 2, 3], [0, 0, 0, 1]), null);
 const shisen = game.MINIGAMES.find(g => g.id === 'shisen');
 assert.ok(shisen, '사천성이 MINIGAMES에 있어야 해요');
 // 영웅은 화면 높이에 관계없이 30쌍을 맞춘다.
-assert.deepEqual(shisen.levels.영웅, {cols:12, rows:5, kinds:20, seconds:50, miss:4, shuffle:10});
+assert.deepEqual(shisen.levels.영웅, {cols:12, rows:5, kinds:20, seconds:60, miss:4, shuffle:10});
 // 첫 시도에서 마지막 짝을 놓지 못해도 같은 종류와 수로 다시 만든다.
 {
   const hero = shisen.levels.영웅, count = hero.cols * hero.rows;

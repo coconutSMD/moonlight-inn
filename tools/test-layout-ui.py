@@ -1025,7 +1025,7 @@ def check_challenge_shisen(browser, url):
         page.locator('[data-act="adv-play"]').tap()
         expect(page.locator(".shisen.ready")).to_be_visible()
         expect(page.locator(".adv-round")).to_have_text("짝 0/30")
-        expect(page.locator(".adv-time span")).to_have_text("50초")
+        expect(page.locator(".adv-time span")).to_have_text("60초")
         expect(page.locator(".adv-leader bdi")).to_have_text(name)
         expect(page.locator(".adv-leader b")).to_have_text("24.77초")
         check_record_position(page)
