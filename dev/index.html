@@ -694,7 +694,8 @@ body:has(#device-gate.rotate:not([hidden])) #app{overflow:clip}
 /* 시설 정보 단추(ⓘ)는 왼쪽 빈칸에 둔다. */
 #layer:not(.lesson-guide) .sheet>header:not([class])>.facility-info-button{grid-column:1;grid-row:1;margin:0}
 .inn-dialog .sheet:has(.system-actions){width:min(100%,450px)}
-.inn-dialog #system-title{padding-block:5px;font-size:clamp(23px,3vw,28px)}
+/* 제목이 두 줄이 되면 단어 단위로 고르게 나눈다(‘…시작할까 / 요?’처럼 한두 글자만 남지 않게). */
+.inn-dialog #system-title{padding-block:5px;font-size:clamp(23px,3vw,28px);word-break:keep-all;text-wrap:balance}
 .system-copy{padding:16px 20px 0}
 .system-copy .plain{margin:10px 0 0}
 .system-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:10px;padding:18px 20px}
@@ -891,7 +892,8 @@ body:has(#device-gate.rotate:not([hidden])) #app{overflow:clip}
 @container away (max-height:609px){
   #layer .sheet:has(>.away-report-depth)>header{padding-block:3px}
   .away-report-depth{border-width:10px;padding:2px 8px;gap:8px}
-  .away-report-depth .awrd-paper{border-width:7px;min-height:0;padding-block:0}
+  /* 위아래 3px: 작은 글씨가 종이 테두리 윗선에, 큰 숫자가 아랫선에 붙지 않게 한다. */
+  .away-report-depth .awrd-paper{border-width:7px;min-height:0;padding-block:3px}
   .away-report-depth .awrd-paper.awrd-bevel::after{inset:-7px}
 }
 @container away (max-height:574px){
@@ -948,7 +950,7 @@ body:has(#device-gate.rotate:not([hidden])) #app{overflow:clip}
 .completion-stats dd{margin-inline-start:auto;color:#e3cba8;font-size:15px;font-variant-numeric:tabular-nums;white-space:nowrap}
 .completion-stats strong{color:#ffda8a;font-size:clamp(18px,2.4vw,22px);font-weight:700}
 .completion-unlocks{display:grid;gap:7px;grid-column:1/-1;padding:12px 0 0;border-top:1px solid #70573f;list-style:none}
-.completion-unlocks li{display:flex;align-items:center;gap:9px;font-size:16px;color:#ffe7b7}
+.completion-unlocks li{display:flex;align-items:center;gap:9px;font-size:16px;color:#ffe7b7;word-break:keep-all;text-wrap:balance}
 .completion-unlocks li::before{content:"";width:6px;height:6px;margin-inline:2px;transform:rotate(45deg);background:#e9b766}
 .completion-art+.completion-unlocks{grid-column:auto;border:0;padding:0}
 .completion-stats:first-child{grid-column:1/-1}
@@ -2230,6 +2232,10 @@ body.page #view.reading{
 @media(min-width:641px){
   .shop2-body{container-type:inline-size}
   .shop2-main{align-self:stretch;align-content:start;min-height:min-content;max-height:calc((100cqw - var(--menu-w) - 8px) * 558 / 816)}
+  /* 화면이 진열판보다 높으면(아이패드 에어·PC 큰 화면) 아래만 비지 않게 간판과 진열판을 함께 세로 가운데에 둔다.
+     최대 높이는 위 진열판 최대 높이와 같은 값(본문 너비 = 상점 너비)이고, 낮은 화면에서는 지금처럼 화면 끝까지 늘어난다. */
+  #view>.shop2{justify-content:center}
+  #view>.shop2>.shop2-body{min-height:min-content;max-height:calc((min(100cqw,var(--shop-width) - 2 * clamp(6px,2vw,18px)) - var(--menu-w) - 8px) * 558 / 816)}
 }
 .shop2-main{position:relative;isolation:isolate;padding:clamp(16px,2vw,24px);border:0;border-radius:0;background:none;box-shadow:none}
 /* 1장과 5장 그림은 원본 위쪽의 투명 여백을 고려해 칸 가운데에 맞춘다. */
@@ -5088,6 +5094,9 @@ body.in-guest-debut .board-site::before,body.in-guest-debut .board-site::after{a
 .mk .dialog-actions:has(>:nth-child(2))>.btn,
 .mk .cooking-result .result-actions:has(>:nth-child(2)) .btn{width:100%;min-width:0;max-width:none;flex:none;box-sizing:border-box}
 .mk .cooking-result .result-actions:has(>:nth-child(2)){width:100%}
+/* 시스템 창의 단추가 하나뿐이면(완공·업데이트 알림 등) 오른쪽 구석에 작게 두지 않고 가운데에 넓게 둔다. */
+.system-actions:not(:has(>:nth-child(2))){justify-content:center}
+.system-actions:not(:has(>:nth-child(2)))>button{min-width:min(100%,180px)}
 /* 태블릿에서 세계지도만 위아래 메뉴까지 덮는다. 다른 창은 어두운 바탕만 화면을 채운다. */
 @media (pointer:coarse) and (min-width:700px) and (min-height:501px){
   #layer:not([hidden]):not(:has(.board-map)){padding-top:var(--frame-top,12px)!important;padding-bottom:var(--frame-bottom,12px)!important}
@@ -5336,6 +5345,8 @@ body #loading .loading-bar,.sheet .build-bar,.mm-plot-bar{border-color:#1d0a05;b
 #layer .sheet .merchant-ledger{background:var(--wf-board);box-shadow:var(--wf-line);border:0;border-radius:0}
 #layer .sheet .merchant-detail{box-shadow:var(--wf-line)}
 #layer .sheet .rank-ledger{background-color:#f6e6c1}
+/* 내 줄은 어두운 나무 바탕이라 순위 글자도 밝은 금색으로 쓴다(1~3위 색과 밝은 그림자는 밝은 종이용). */
+#layer .sheet .rank-mine strong{color:var(--wf-honey);text-shadow:0 2px #240c02}
 #layer .sheet .rank-header,#layer .sheet .rank-stage{border-color:#a76a37}
 #layer .sheet .att-day-head{box-shadow:none}
 #layer .sheet .att-popup-card{background-clip:padding-box}
@@ -20133,7 +20144,8 @@ function scaleDialog(){
   const layer=$('#layer');
   if(layer.hidden)return;
   const sheet=layer.querySelector(':scope>.sheet');
-  if(sheet&&!sheet.querySelector('#starlight-title')){
+  // 별빛 정원 장면과 코스튬 뽑기 장면(상점 진열판 위에 같은 자리·같은 크기로 겹쳐 그림, alignCostumeReveal)은 키우지 않는다.
+  if(sheet&&!sheet.querySelector('#starlight-title')&&!sheet.querySelector(':scope>.costume-results')){
     if($('#release-notice-title'))fitReleaseTitle();
     const style=getComputedStyle(layer);
     const roomW=layer.clientWidth-parseFloat(style.paddingLeft)-parseFloat(style.paddingRight)-16;
