@@ -492,12 +492,17 @@ for (const [idx,id] of duckArt.entries()) {
   assert.equal(sheet.src.split('?')[0], 'img/guests/'+id+'/doze.webp');
 }
 const hdArt = new Set();
-for(const id of ['hamtori','soongi','chamusae','solpangu','namuna','haeba']){
+for(const id of ['hamtori','soongi','chamusae','solpangu','namuna','haeba','jinuk','danhong']){
   for(const [i,suffix] of ['','-2','-3'].entries()){
     const key=id+suffix;
     hdArt.add(key);
     const art=worldArt.guests[key];
-    for(const pose of ['front','portrait','blink','soakBlink','idle','walk','walkFront','walkBack','sideWalk','lookAround','doze','arrive','depart','turn']){
+    const poses=['front','portrait','blink','soakBlink','idle','walk','walkFront','walkBack','sideWalk','lookAround','doze','arrive','depart','turn'];
+    if(id==='danhong'){
+      poses.push('checkCloth');
+      assert.equal(art.checkCloth.src.split('?')[0],'img/guests/'+key+'/check-cloth.webp');
+    }
+    for(const pose of poses){
       const {w,h,columns,frames,baseFrames}=art[pose];
       const grid=['front','portrait'].includes(pose)?[1,1,1]:
         ['blink','soakBlink'].includes(pose)?[6,12,4]:
@@ -526,14 +531,6 @@ for(const id of ['dodoring-3','bami-2','bami-3','mogu','mogu-2','mogu-3','todok'
   assert.equal(worldArt.hotSpring.guests[id].src.split('?')[0],'img/hot-spring/soak-'+id+'.webp');
 }
 assert.equal(worldArt.guests['bami-3'].attack.frames,8);
-const jinukArt = worldArt.guests.jinuk;
-for (const pose of ['walkFront', 'walkBack', 'lookAround']) {
-  assert.equal(jinukArt[pose].frames, 12);
-  assert.ok(jinukArt[pose].src.includes('/jinuk/'));
-}
-assert.equal(jinukArt.turn.frames, 4);
-for (const dir of ['left', 'right']) assert.ok(jinukArt.turn[dir].includes('/jinuk/turn-' + dir));
-assert.equal(worldArt.hotSpring.guests.jinuk.frames, 12);
 assert.deepEqual([namuna.number,namuna.name,namuna.village,namuna.occupation,namuna.adventureRank,namuna.lodging.weight],
   [5,'나무나','네이처 마을','카페 주인','F',1]);
 assert.equal(dor.number, 6);
