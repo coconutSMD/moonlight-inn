@@ -6418,6 +6418,14 @@ const pg = new Function('Math', logic + `
     assert.equal(clear(-1),null);
     assert.deepEqual(s.challengeRecords[id],{bestCs:620,lastCs:812});
   }
+  // 더 빠른 일반 모험으로는 게임별 최고 기록과 직전 기록 모두 바뀌지 않는다.
+  const before=JSON.stringify(s.challengeRecords);
+  for(const grade of ['일반','희귀','레어','고급']){
+    s.keeper.hp=10;
+    const run=pg.startPlayerAdventure(s,grade);
+    assert.equal(pg.finishPlayerAdventure(s,run,true,100).record,null);
+    assert.equal(JSON.stringify(s.challengeRecords),before);
+  }
   assert.deepEqual(game.load(JSON.stringify(s)).challengeRecords,s.challengeRecords);
   delete s.challengeRecords;
   assert.deepEqual(game.load(JSON.stringify(s)).challengeRecords,{});

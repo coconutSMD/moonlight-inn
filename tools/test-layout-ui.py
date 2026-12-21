@@ -850,8 +850,12 @@ def check_board_adventure_levels(browser, url):
     page.locator('.village-board').tap()
     expect(page.locator('.board-requests')).to_be_disabled()
     page.locator('[data-act="adventure"]').tap()
-    expect(page.locator('[data-act=adv-challenge]')).to_be_disabled()
-    grades = page.locator('.adv-grade')
+    challenge = page.locator('[data-act=adv-challenge]')
+    expect(challenge).to_be_disabled()
+    expect(challenge.locator('.adv-grade-name')).to_have_text('챌린지')
+    expect(challenge.locator('small')).to_have_text('여관 3레벨 해금')
+    check_window_art(challenge, 'button-disabled')
+    grades = page.locator('.adv-grades .adv-grade')
     expect(grades.locator('.adv-grade-name')).to_have_text(['일반', '희귀', '레어', '고급'])
     expect(grades.locator('small')).to_have_text(['3', '5', '여관 3레벨 해금', '여관 3레벨 해금'])
     for i in (0, 1):
@@ -865,7 +869,24 @@ def check_board_adventure_levels(browser, url):
         expect(grades.nth(1)).to_have_attribute('aria-checked', 'true')
     page.clock.set_fixed_time(start + timedelta(seconds=5))
     expect(grades.locator('small')).to_have_text(['3', '5', '7', '9'])
-    expect(page.locator('[data-act=adv-challenge]')).to_be_enabled()
+    expect(challenge).to_be_enabled()
+    expect(challenge.locator('small')).to_have_text('10')
+    expect(grades.nth(1)).to_have_attribute('aria-checked', 'true')
+    # 글자 자체의 중심을 검사해 배경이 없는 아이콘이 빈칸을 차지해도 잡는다.
+    assert page.locator('.adv-select').evaluate('''panel => {
+        const box = sel => panel.querySelector(sel).getBoundingClientRect();
+        const mid = r => r.left + r.width / 2;
+        const first = box('.adv-grade'), row = box('.adv-grades'), hero = box('[data-act=adv-challenge]');
+        const go = box('.adv-go'), text = document.createRange();
+        text.selectNodeContents(panel.querySelector('.adv-go'));
+        return hero.top > row.bottom && hero.bottom < go.top &&
+            Math.abs(first.width - hero.width) < 1 && Math.abs(first.height - hero.height) < 1 &&
+            Math.abs(mid(hero) - mid(row)) < 1 && Math.abs(mid(go) - mid(row)) < 1 &&
+            Math.abs(mid(text.getBoundingClientRect()) - mid(go)) < 1;
+    }''')
+    challenge.tap()
+    expect(page.locator('.challenge-card')).to_have_count(4)
+    page.get_by_role('button', name='뒤로', exact=True).tap()
     expect(grades.nth(1)).to_have_attribute('aria-checked', 'true')
     for i in (2, 3):
         grades.nth(i).tap()
@@ -906,6 +927,10 @@ def check_adventure_guides(browser, url):
         expect(guide).to_be_visible()
         expect(page.locator(".adv-round")).to_have_text(progress)
         expect(page.locator(".adv-time span")).to_have_text(time)
+        leaders = {"sweep": "20.12초", "dance": "19.86초", "cards": "6.35초", "shisen": "27.42초"}
+        expect(page.locator(".adv-leader bdi")).to_have_text("별밤지기")
+        expect(page.locator(".adv-leader b")).to_have_text(leaders[game])
+        expect(page.locator(".adv-best")).to_have_count(0)
         expect(page.locator(".adv-head")).not_to_contain_text(re.compile("기억해요|외워요|따라 해요|Round"))
         page.evaluate("document.fonts.ready")
         for width, height in ((1183, 842), (1000, 750), (960, 600), (800, 550)):
@@ -955,7 +980,10 @@ def check_shisen_shuffle(browser, url):
             expect(page.locator(".ss-tile:visible")).to_have_count(remaining * 2)
         expect(page.locator(".adv-result-ok")).to_have_text("모험 성공!")
         expect(page.locator(".adv-record")).to_have_count(0)
-        expect(page.locator(".adv-best, .adv-leader")).to_have_count(0)
+        expect(page.locator(".adv-best,.adv-crown,.adv-pb-cup")).to_have_count(0)
+        expect(page.locator(".adv-leader b")).to_have_text("27.42초")
+        assert page.evaluate("""() => Object.keys(JSON.parse(localStorage.getItem(
+            'test:codex:dev:moonlight-inn-v1')).challengeRecords).length""") == 0
         ctx.close()
 
 
@@ -1054,11 +1082,11 @@ def check_challenge(browser, url):
         page.locator(".adv .inn-close").tap()
         page.get_by_role("button", name="랭킹", exact=True).tap()
         expect(page.locator("#ranking-title")).to_have_text("이달의 여관 주인")
-        page.get_by_role("button", name="챌린지", exact=True).tap()
-        expect(page.get_by_label("미니게임 종류")).to_have_value("cards")
-        expect(page.locator(".rank-mine .rank-score")).to_have_text(f"{score['bestCs'] / 100:.2f}초")
-        page.get_by_label("미니게임 종류").select_option("dance")
-        expect(page.locator(".rank-mine")).to_have_count(0)
+        expect(page.get_by_role("button", name="챌린지", exact=True)).to_have_count(0)
+        expect(page.locator(".ranking-panel select,.rank-personal,.rank-score")).to_have_count(0)
+        expect(page.locator(".rank-columns span")).to_have_text(
+            ["순위", "주인장", "플레이어 레벨", "여관 레벨"]
+        )
         ctx.close()
 
 
