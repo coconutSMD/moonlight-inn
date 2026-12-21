@@ -960,28 +960,30 @@ def check_shisen_shuffle(browser, url):
 
 
 def check_challenge(browser, url):
-    # 같은 영웅 카드 판에서 최고 기록 갱신과 미갱신을 모두 확인한다.
-    for previous in (4500, 250):
+    # 첫 성공, 최고 기록 갱신, 더 느린 성공은 서로 다른 결과를 보여 준다.
+    for previous in (4500, 250, None):
+        saved = {} if previous is None else {"cards": {"bestCs": previous, "lastCs": 4590}}
+        before = "—" if previous is None else f"{previous / 100:.2f}초"
         ctx, page, _ = open_ticket_page(browser, url, inn=3, minigameGuides={"cards": True},
                                         guestWorld={"bagUnlocked": True},
-                                        challengeRecords={"cards": {"bestCs": previous, "lastCs": 4590}})
+                                        challengeRecords=saved)
         page.locator(".village-board").tap()
         page.locator('[data-act="adventure"]').tap()
         page.locator('[data-act="adv-challenge"]').tap()
         expect(page.locator(".challenge-card")).to_have_count(4)
         expect(page.locator('[data-act="challenge-rank"]')).to_have_count(0)
         card = page.locator(".challenge-card[data-id=cards]")
-        expect(card.locator("strong")).to_have_text(f"{previous / 100:.2f}초")
+        expect(card.locator("strong")).to_have_text(before)
         card.tap()
         page.locator(".adv-go").tap()
         expect(page.locator(".adv-cost")).to_have_text("10")
         expect(page.locator(".adv-pop-row b")).to_have_text("+300")
         page.locator('[data-act="adv-play"]').tap()
         expect(page.locator(".adv-round")).to_have_text("짝 0/7")
-        expect(page.locator(".adv-best b")).to_have_text(f"{previous / 100:.2f}초")
+        expect(page.locator(".adv-best b")).to_have_text(before)
         leader = page.locator(".adv-leader")
-        expect(leader.locator("bdi")).to_have_text("솔잎" if previous < 635 else "별밤지기")
-        expect(leader.locator("b")).to_have_text(f"{min(previous, 635) / 100:.2f}초")
+        expect(leader.locator("bdi")).to_have_text("솔잎" if previous is not None and previous < 635 else "별밤지기")
+        expect(leader.locator("b")).to_have_text(f"{min(previous or 635, 635) / 100:.2f}초")
         assert page.locator(".adv-hud").evaluate("""hud => {
             const rect = sel => hud.querySelector(sel).getBoundingClientRect();
             const frame = hud.getBoundingClientRect(), times = rect('.adv-records');
@@ -1007,13 +1009,19 @@ def check_challenge(browser, url):
             buttons[names.lastIndexOf(name)].click();
           }
         }""", names)
-        expect(page.locator(".adv-result-ok")).to_have_text("챌린지 성공!")
+        new_best = previous == 4500
+        expect(page.locator(".adv-result-ok")).to_have_text("최고기록 달성!" if new_best else "챌린지 성공!")
+        expect(page.locator(".adv-pb-cup")).to_have_count(int(new_best))
+        expect(page.locator(".adv-pb-sparks")).to_have_count(0)  # 동작 줄이기
+        if previous is None:
+            expect(page.locator(".adv-record strong")).to_have_text("첫 기록!")
         score = page.evaluate("""() => JSON.parse(localStorage.getItem('test:codex:dev:moonlight-inn-v1'))
                               .challengeRecords.cards""")
         assert 270 <= score["lastCs"] < 4500  # 암기 2.8초 포함, 설명서 60초 제외
-        assert score["bestCs"] == min(score["lastCs"], previous)
+        assert score["bestCs"] == min(score["lastCs"], previous or score["lastCs"])
+        expect(page.locator(".adv-best b")).to_have_text(f"{score['bestCs'] / 100:.2f}초")
         expect(page.locator(".adv-record b").first).to_have_text(f"{score['lastCs'] / 100:.2f}초")
-        expect(page.locator(".adv-record.improved")).to_have_count(int(previous > score["lastCs"]))
+        expect(page.locator(".adv-record.improved")).to_have_count(int(previous is None or new_best))
         expect(page.locator('[data-act="challenge-rank"]')).to_have_count(0)
         page.locator('[data-act="adv-leave"]').tap()
         page.locator(".adv .inn-close").tap()
