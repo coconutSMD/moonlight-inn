@@ -492,7 +492,7 @@ for (const [idx,id] of duckArt.entries()) {
   assert.equal(sheet.src.split('?')[0], 'img/guests/'+id+'/doze.webp');
 }
 const hdArt = new Set();
-for(const id of ['hamtori','soongi','chamusae']){
+for(const id of ['hamtori','soongi','chamusae','solpangu','namuna','haeba']){
   for(const [i,suffix] of ['','-2','-3'].entries()){
     const key=id+suffix;
     hdArt.add(key);
@@ -2496,9 +2496,9 @@ for(const guest of game.GUESTS){
     [13,'솔팡우','네이처 마을','치안 담당관','E']);
   assert.deepEqual([solpangu.skill.name,solpangu.skill.damageReduction,solpangu.skill.unit],['단단해지는 갑옷',10,'%']);
   assert.equal({...solpangu.skill,damageReduction:15}.description()[1],15);
-  assert.equal(worldArt.guests.solpangu.portrait.w,256);
-  assert.equal(worldArt.hotSpring.guests.solpangu.frames,12);
-  assert.equal(worldArt.guests.solpangu.soakBlink.frames,4);
+  assert.equal(worldArt.guests.solpangu.portrait.w,768);
+  assert.equal(worldArt.hotSpring.guests.solpangu.frames,96);
+  assert.equal(worldArt.guests.solpangu.soakBlink.frames,12);
   assert.deepEqual(game.SOLPANGU_CUES.filter(c=>c.text).map(c=>c.text),[
     '아니, 이런 곳에 여관이?','이거 신고는 되어 있는 겁니까?',
     '흠… 불법이면 저 솔팡우가 가만히 두지 않을 겁니다!','그래도 되게 아늑해 보이는군요.',

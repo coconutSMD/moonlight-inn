@@ -191,7 +191,8 @@ def save(im, path, lossless=True, *, exact=False, hires=True):
     if lossless: im.save(path, lossless=True, method=6, exact=exact)
     else: im.save(path, quality=90, method=6)
 
-HD_WEBP_GUESTS = {guest + suffix for guest in ('soongi', 'chamusae') for suffix in ('', '-2', '-3')}
+HD_WEBP_BASES = {'soongi', 'chamusae', 'solpangu', 'namuna', 'haeba'}
+HD_WEBP_GUESTS = {guest + suffix for guest in HD_WEBP_BASES for suffix in ('', '-2', '-3')}
 HD_GUESTS = {'hamtori', 'hamtori-2', 'hamtori-3'} | HD_WEBP_GUESTS
 HD_GRID = {
     'front': (1, 1), 'portrait': (1, 1),
@@ -230,7 +231,7 @@ def load_dev_guests(art):
     guests, images = {}, {}
     root = Path(art) / 'guests'
     doze_frames = {f'{guest}-{star}': frames
-                   for guest in ('sleepy-duck', 'dulian', 'hamtori', 'jweri', 'soongi', 'chamusae')
+                   for guest in ('sleepy-duck', 'dulian', 'hamtori', 'jweri', *HD_WEBP_BASES)
                    for star, frames in ((2, 48), (3, 64))}
     for folder in sorted(root.glob('*/')):
         guest = {}
