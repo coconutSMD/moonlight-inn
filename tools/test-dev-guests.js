@@ -6421,6 +6421,8 @@ const pg = new Function('Math', logic + `
   assert.deepEqual(game.load(JSON.stringify(s)).challengeRecords,s.challengeRecords);
   delete s.challengeRecords;
   assert.deepEqual(game.load(JSON.stringify(s)).challengeRecords,{});
+  s.challengeRecords={shisen:{bestCs:2250,lastCs:null}};
+  assert.deepEqual(game.load(JSON.stringify(s)).challengeRecords,s.challengeRecords,'서버 최고 기록 복구 시 직전 기록은 비워 둔다');
   s.challengeRecords={other:{bestCs:1},sweep:{bestCs:0},shisen:{bestCs:'1'},dance:{bestCs:0.5},cards:{bestCs:567,lastCs:300}};
   assert.deepEqual(game.load(JSON.stringify(s)).challengeRecords,{cards:{bestCs:567,lastCs:567}});
 }

@@ -54,6 +54,10 @@ def check(browser):
                 assert set(query) == {"game_id"}
                 rows = [{"position": 1, "innkeeper": "구름", "best_cs": 1250,
                          "is_me": False, "tied": False, "outfit": {}}]
+                if urlsplit(url).query:
+                    assert "or=(position.eq.1,is_me.eq.true)" in url
+                    assert query == {"game_id": "cards"}
+                    rows.append({"position": 2, "innkeeper": "솔잎", "best_cs": 1372, "is_me": True, "tied": False})
                 route.fulfill(json=rows if query == {"game_id": "cards"} else [])
             else:
                 raise AssertionError(path)
@@ -199,6 +203,34 @@ def check(browser):
     page.locator("#import").fill(next(iter(backups.values())))
     page.locator('[data-act="import"]').click()
     expect(page.locator("#record-confirm")).not_to_be_visible()
+    context.close()
+
+    # A restored backup can be slower than the best kept separately on the server.
+    context = browser.new_context(service_workers="block", locale="ko-KR")
+    context.route("**/*", serve)
+    page = context.new_page()
+    page.goto(SITE + "version.json")
+    page.evaluate(fixture, [PUBLIC_SAVE, 777])
+    page.evaluate("""key=>{
+      const save=JSON.parse(localStorage.getItem(key));
+      Object.assign(save,{innkeeper:"솔잎",inn:3,boardBuilt:true,welcomeLevels:[2,3],
+        updateGift18:"seen",updateGift18Books:"seen",minigameGuides:{cards:true},
+        challengeRecords:{cards:{bestCs:1590,lastCs:1590}}});
+      save.guestWorld.bagUnlocked=true;
+      localStorage.setItem(key,JSON.stringify(save));
+      localStorage.setItem(key+":public:confirmed-release","999.0");
+    }""", PUBLIC_SAVE)
+    page.goto(SITE)
+    expect(page.locator("#loading")).to_be_hidden(timeout=30000)
+    page.locator(".village-board").click()
+    page.locator('[data-act="adventure"]').click()
+    page.locator('[data-act="adv-challenge"]').click()
+    page.locator(".challenge-card[data-id=cards]").click()
+    page.locator(".adv-go").click()
+    page.locator('[data-act="adv-play"]').click()
+    expect(page.locator(".adv-leader bdi")).to_have_text("구름")
+    expect(page.locator(".adv-leader b")).to_have_text("12.50초")
+    expect(page.locator(".adv-best b")).to_have_text("13.72초")
     context.close()
 
 
