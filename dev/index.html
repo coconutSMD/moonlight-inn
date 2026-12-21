@@ -3533,54 +3533,63 @@ body:has(.costume-results:not([data-reveal="loading"])) .shop2-gacha{visibility:
   font:600 clamp(14px,1.6vw,17px)/1.2 Paperlogy,sans-serif;font-variant-numeric:tabular-nums;color:#f8e3b4}
 .adv-hud-tools{display:grid;align-items:center;column-gap:inherit;grid-auto-flow:column;grid-auto-columns:max-content;row-gap:1px}
 .adv-progress{gap:10px}
+.adv-hud:has(.adv-best) .adv-progress{flex-direction:column;gap:0}
 .adv-round{display:grid;place-items:center;min-width:7.3em;height:1.95em;color:#4b2e18;
   border-style:solid;border-color:transparent;border-width:0 .85em;border-image:url(img/adventure/play-ribbon.webp?h=a446a745) 0 40 fill stretch}
 .adv-step{font-size:.94em;color:#ffe39a}
 .adv-step:empty{display:none}
-/* 두 시간의 기준선을 맞추고 긴 이름은 순위와 닉네임 사이에서 먼저 줄을 바꾼다. */
-.adv-records{display:grid;grid-template-columns:minmax(0,auto);align-items:end;justify-self:center;min-width:0;max-width:100%;
-  column-gap:clamp(14px,calc(6cqi - 20px),38px);
-  font:600 clamp(14px,2cqi,17px)/1.2 Paperlogy,sans-serif;color:#ffefd2;text-align:center;text-shadow:0 1px 2px #1d0b04}
+/* 왼쪽은 1위 이름과 시간, 오른쪽은 내 시간. 제목과 기록의 높이를 두 칸에서 공유한다. */
+.adv-records{--score-size:clamp(18px,2.8cqi,24px);--name-size:clamp(21px,3.45cqi,29px);
+  display:grid;grid-template-columns:minmax(0,auto);justify-self:center;min-width:0;max-width:100%;
+  column-gap:clamp(12px,calc(5cqi - 20px),30px);
+  font:600 clamp(14px,2cqi,17px)/1.25 Paperlogy,sans-serif;color:#ffefd2;text-align:center;text-shadow:0 1px 2px #1d0b04}
 .adv-records:has(.adv-best){grid-template-columns:minmax(0,auto) 1px max-content}
-.adv-records:has(.adv-best)::before{content:'';grid-column:2;grid-row:1;align-self:stretch;
+.adv-records:has(.adv-best)::before{content:'';grid-column:2;grid-row:1;
   background:linear-gradient(transparent,#e0ad65 25% 75%,transparent)}
-.adv-records>span{display:grid;justify-items:center;row-gap:4px;min-width:0}
-.adv-best{line-height:1.5}
-.adv-records b{font:700 clamp(18px,2.9cqi,24px)/1.1 Paperlogy,sans-serif;font-variant-numeric:tabular-nums;color:#fff8e6}
-.adv-leader{color:#ffdd82}
-.adv-records>.adv-leader:only-child{display:flex;align-items:center;justify-content:center;gap:4px 12px;flex-wrap:wrap}
-.adv-leader>span{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:2px 6px;min-width:0;max-width:100%}
-.adv-leader [data-place]{display:flex;align-items:center;gap:5px}
-.adv-leader [data-place]::before{content:'';width:1.25em;height:1.25em;
-  background:url(img/ranking/ranking-trophy.webp?h=1eaf31be) center/contain no-repeat}
-.adv-leader b{color:#ffdb6e}
-.adv-leader bdi:not(:empty){position:relative;padding-inline:.48em;min-width:0;max-width:100%;white-space:normal;overflow-wrap:anywhere;text-wrap:balance;
-  font-size:clamp(17px,2.65cqi,22px);font-weight:700;line-height:1.15;color:#ffe685;text-shadow:none;
-  filter:drop-shadow(0 1px 0 #642407) drop-shadow(0 0 4px #ff9d2999)}
+.adv-records>span{display:grid;grid-template-rows:1.35em calc(var(--name-size)*1.15);align-items:center;row-gap:3px;min-width:0}
+.adv-records b{font:700 var(--score-size)/1.1 Paperlogy,sans-serif;font-variant-numeric:tabular-nums;color:#fff8e6}
+.adv-leader{grid-template-columns:minmax(0,1fr);color:#ffdd82}
+.adv-leader [data-place]{display:flex;align-items:center;justify-content:center;gap:5px}
+.adv-leader [data-place]::before{content:'';width:1.35em;height:1.35em;
+  background:url(img/ranking/ranking-trophy.webp?h=1eaf31be) center/contain no-repeat;filter:drop-shadow(0 0 4px #ffa22288)}
+.adv-leader-line{display:flex;align-items:center;justify-content:center;gap:clamp(5px,1cqi,10px);min-width:0}
+.adv-leader b{color:#ffdc75}
+.adv-name{display:flex;align-items:center;justify-content:center;min-width:0;overflow:clip;overflow-clip-margin:7px}
+.adv-name:has(bdi span:empty){display:none}
+.adv-name bdi{position:relative;flex:none;padding-inline:.69em;white-space:nowrap;
+  font-size:var(--name-size);font-weight:700;line-height:1.15;color:#ffe685;text-shadow:none;
+  filter:drop-shadow(0 1px 0 #702800) drop-shadow(0 0 4px #ff940fc9)}
 @supports (background-clip:text) or (-webkit-background-clip:text){
-  .adv-leader bdi:not(:empty){
-    background:linear-gradient(110deg,transparent 42%,#fffde9 50%,transparent 58%) 110% 0/250% 100% no-repeat,
-      linear-gradient(#fffef0 10%,#fff0a1 39%,#ffbd36 70%,#fff4af 92%);
+  .adv-name bdi{
+    background:linear-gradient(112deg,transparent 40%,#fff9bd 46%,white 50%,#fff9bd 54%,transparent 60%) 115% 0/240% 100% no-repeat,
+      linear-gradient(#fff 8%,#fff6b3 35%,#ffe464 49%,#ffab23 56%,#ffde55 74%,#fffbd1 91%);
     -webkit-background-clip:text;background-clip:text;color:transparent}
 }
-.adv-leader bdi:not(:empty)::before,.adv-leader bdi:not(:empty)::after{content:'';position:absolute;pointer-events:none;
-  width:.56em;height:.66em;background:radial-gradient(#fff 15%,#fff6ac 36%,#ffc337 75%);
-  clip-path:polygon(50% 0,61% 38%,100% 50%,61% 62%,50% 100%,39% 62%,0 50%,39% 38%)}
-.adv-leader bdi::before{left:-.12em;bottom:0}
-.adv-leader bdi::after{right:-.12em;top:0}
+/* 이름 양옆의 별과 작은 금빛 입자. 이름 크기를 조절할 때 함께 줄어든다. */
+.adv-name bdi::before,.adv-name bdi::after{content:'';position:absolute;pointer-events:none;
+  width:.7em;height:.86em;background:radial-gradient(#fff 18%,#fffbc1 32%,#ffc32c 68%);
+  clip-path:polygon(50% 0,58% 34%,68% 43%,100% 50%,68% 57%,58% 66%,50% 100%,42% 66%,32% 57%,0 50%,32% 43%,42% 34%)}
+.adv-name bdi::before{left:-.08em;bottom:-.02em}
+.adv-name bdi::after{right:-.08em;top:-.02em}
+.adv-name bdi i{position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(circle at .49em 12%,#fffacc .045em,transparent .072em),
+    radial-gradient(circle at .15em 26%,#ffcd40 .035em,transparent .062em),
+    radial-gradient(circle at calc(100% - .44em) 92%,#fffacc .045em,transparent .072em),
+    radial-gradient(circle at calc(100% - .14em) 74%,#ffcd40 .035em,transparent .062em)}
 @media(prefers-reduced-motion:no-preference){
-  .adv-leader bdi:not(:empty){animation:adv-name-shine 3.6s ease-in-out infinite}
-  .adv-leader bdi::before,.adv-leader bdi::after{animation:adv-name-star 2.4s ease-in-out infinite alternate}
-  .adv-leader bdi::after{animation-delay:-2.4s}
+  .adv-name bdi{animation:adv-name-shine 2.8s ease-in-out infinite}
+  .adv-name bdi::before,.adv-name bdi::after{animation:adv-name-star 1.45s ease-in-out infinite alternate}
+  .adv-name bdi::after{animation-delay:-1.45s}
+  .adv-name bdi i{animation:adv-name-dust 1.8s ease-in-out infinite alternate}
 }
-@keyframes adv-name-shine{0%,55%{background-position:110% 0,0 0}95%,100%{background-position:-10% 0,0 0}}
-@keyframes adv-name-star{from{opacity:.55;transform:scale(.65)}to{opacity:1;transform:scale(1.08)}}
+@keyframes adv-name-shine{0%,32%{background-position:115% 0,0 0}88%,100%{background-position:-15% 0,0 0}}
+@keyframes adv-name-star{from{opacity:.6;transform:scale(.62) rotate(-12deg)}to{opacity:1;transform:scale(1.12) rotate(10deg)}}
+@keyframes adv-name-dust{from{opacity:.45;transform:translateY(2px)}to{opacity:1;transform:translateY(-2px)}}
 @container adventure-head (max-width:850px){
   .adv-hud{--q:1.5px;gap:6px}
 }
 @container adventure-head (max-width:755px){
   .adv-hud{--q:1.32px;font-size:14px;gap:4px}
-  .adv-leader [data-place]::before{display:none}
   .adv-lives span{display:none}
   .adv-hud .adv-lives{gap:2px}
   .adv-hud .adv-lives i{width:16px;height:16px}
@@ -3591,6 +3600,9 @@ body:has(.costume-results:not([data-reveal="loading"])) .shop2-gacha{visibility:
 @container adventure-head (max-width:620px){
   .adv-lives{grid-column:1/3;grid-row:1;justify-self:center}
   .adv-lives~button{grid-row:2}
+}
+@container adventure-head (max-width:560px){
+  .adv-records:has(.adv-best){--score-size:16px}
 }
 @media(max-width:860px){
   .adv-play .adv-hud{gap:5px;font-size:14px}
@@ -12285,7 +12297,7 @@ const WORLD={"phases":{"dawn":{"bg":"img/sky/dawn/bg.webp?h=bd87ecd8","top":"#10
 // ===== ASSET HASH START =====
 // tools/prep-assets.py 가 만든 값. 손으로 고치지 말고 도구를 다시 돌린다.
 const ASSET_HASH={"img/items/bat-wing.webp":"f74f3e53","img/items/boar-meat.webp":"dcbe74d4","img/items/bone.webp":"147b8ef5","img/items/borders/border-hero.webp":"fbe3a385","img/items/borders/border-high.webp":"4d4f9d0c","img/items/borders/border-legend.webp":"18de10a6","img/items/borders/border-legendary.webp":"54fd6944","img/items/borders/border-rare.webp":"dae0d267","img/items/borders/border-uncommon.webp":"5958eb5e","img/items/borders/border-unique.webp":"a9ead758","img/items/broken-arrow.webp":"a6e75e33","img/items/crops/blueberry.webp":"e5625b9a","img/items/crops/carrot.webp":"7aa0de53","img/items/crops/corn.webp":"48c45b2a","img/items/crops/eggplant.webp":"37cef832","img/items/crops/flame-chili.webp":"a8414a68","img/items/crops/galaxy-bean.webp":"56d8524e","img/items/crops/ghost-pumpkin.webp":"f74b68ff","img/items/crops/golden-wheat.webp":"f4c78bad","img/items/crops/moonlight-lotus.webp":"d53b99c4","img/items/crops/moonlight-mushroom.webp":"3ea1380e","img/items/crops/phoenix-fruit.webp":"6d52f58b","img/items/crops/potato.webp":"8027bd8d","img/items/crops/pumpkin.webp":"73423568","img/items/crops/radish.webp":"4851a894","img/items/crops/rainbow-corn.webp":"97f23399","img/items/crops/solar-watermelon.webp":"9a3e745f","img/items/crops/starlight-grape.webp":"77477640","img/items/crops/sunset-apple.webp":"320bc307","img/items/crops/sunset-peach.webp":"770bbd19","img/items/crops/sunshine-melon.webp":"7d777973","img/items/crops/sunshine-strawberry.webp":"b95d4f43","img/items/crops/sweet-potato.webp":"dd9aa394","img/items/crops/tomato.webp":"86eed6b8","img/items/crops/twilight-pomegranate.webp":"a4fab417","img/items/goblin-dagger.webp":"48817cb5","img/items/gravel.webp":"b79af797","img/items/leaf.webp":"79e6ed87","img/items/leather.webp":"12abd248","img/items/mana-stone-fragment.webp":"3b184e02","img/items/pebble.webp":"102db566","img/items/rope.webp":"e89bc188","img/items/rusty-key.webp":"8ff28b7c","img/items/skeleton-bone-fragment.webp":"b32f0831","img/items/slime-jelly.webp":"4bcab4a1","img/items/spider-silk.webp":"1a4d430a","img/items/troll-hide.webp":"279d79ed","img/items/twig.webp":"edd6e24c","img/items/venom-stinger.webp":"888a5b48","img/items/wild-mushroom.webp":"9e6d0295","img/items/wolf-tooth.webp":"4cb3d9af","img/items/worn-glove.webp":"50a10c83","img/farm/crops-0.webp":"0d7b9b85","img/farm/crops-1.webp":"a52b7fd8","img/farm/crops-2.webp":"8e56f818","img/farm/crops-3.webp":"9c175c40","img/farm/crops-4.webp":"67f110b3","img/farm/crops-5.webp":"58592b1e","img/farm/crops-6.webp":"18f9c3bf","img/farm/crops-7.webp":"68ae43f1","img/farm/ground.webp":"7a64bcad","img/farm/meadow/basket.webp":"f8bfa76a","img/farm/meadow/decor.webp":"4422dde9","img/farm/meadow/shoot.webp":"9d486029","img/farm/meadow/wheat.webp":"e5cfcb7a","img/farm/meadow/wood.webp":"8cdf0e75","img/farm/still.webp":"98f250ed","img/farm/unknown-seed.webp":"f92a9221","img/farm/wind.webp":"ff7b8cb7","img/guestbook/catalog/anonymous-guest.webp":"46137f7e","img/guestbook/catalog/bag.webp":"54bc5551","img/guestbook/catalog/chest.webp":"7acd99be","img/guestbook/catalog/mushroom-soup.webp":"1b58e33c","img/guestbook/catalog/oakleaf-potion.webp":"a4b8ea3a","img/guestbook/catalog/wooden-cookbook.webp":"d4413820","img/tutorial/bag-items.webp":"c3bcd972","img/tutorial/bathing.webp":"cdc91759","img/tutorial/guest-cards.webp":"0db8839f","img/tutorial/item-sale.webp":"d454b4b7","img/tutorial/merchant-level.webp":"1d96952d","img/tutorial/merchant-loot.webp":"37206ff0","img/tutorial/merchant-shelf.webp":"fdba49d0","img/tutorial/merchant-visit.webp":"119f0df1","img/tutorial/return-gift.webp":"7e9337f1","img/tutorial/spring-hours.webp":"d473d2b6","img/tutorial/walking.webp":"78d61a86","img/restaurant/order-tickets/apple-carrot-juice.webp":"bdc9aefc","img/restaurant/order-tickets/baked-apple.webp":"6e935cc7","img/restaurant/order-tickets/bean-bone-stew.webp":"591548c8","img/restaurant/order-tickets/bean-stew.webp":"7514d1a3","img/restaurant/order-tickets/blueberry-jam.webp":"0f2202de","img/restaurant/order-tickets/blueberry-pudding.webp":"0146f139","img/restaurant/order-tickets/boar-barbecue.webp":"5b283480","img/restaurant/order-tickets/bone-soup.webp":"a6143b28","img/restaurant/order-tickets/braised-radish.webp":"1935e398","img/restaurant/order-tickets/candied-sweet-potato.webp":"7d10e6e6","img/restaurant/order-tickets/carrot-sticks.webp":"e031231e","img/restaurant/order-tickets/chili-stir-fry.webp":"c582e9b6","img/restaurant/order-tickets/chill.webp":"e8b8ca3d","img/restaurant/order-tickets/coin.webp":"88a29548","img/restaurant/order-tickets/cookbook.webp":"ba677bdd","img/restaurant/order-tickets/corn-soup.webp":"6f5420bd","img/restaurant/order-tickets/crate.webp":"8b0db1d5","img/restaurant/order-tickets/eggplant-wing-stir-fry.webp":"a8cbcdbb","img/restaurant/order-tickets/flip.webp":"d02654fc","img/restaurant/order-tickets/frame.webp":"ea5044f6","img/restaurant/order-tickets/fried-bat-wings.webp":"e3facc88","img/restaurant/order-tickets/fruit-shaved-ice.webp":"bf516d6b","img/restaurant/order-tickets/fruit-stew.webp":"a4c360aa","img/restaurant/order-tickets/grape-jelly.webp":"4b15e0b2","img/restaurant/order-tickets/grape-juice.webp":"c423a21f","img/restaurant/order-tickets/grilled-corn.webp":"4b8adc28","img/restaurant/order-tickets/grilled-eggplant.webp":"8989d3e9","img/restaurant/order-tickets/grilled-mushrooms.webp":"fea7287e","img/restaurant/order-tickets/header.webp":"6d5e2600","img/restaurant/order-tickets/lock.webp":"1221cb09","img/restaurant/order-tickets/lotus-set.webp":"c8ecee07","img/restaurant/order-tickets/lotus-tea.webp":"3a728406","img/restaurant/order-tickets/melon-shaved-ice.webp":"f71b3c7d","img/restaurant/order-tickets/mushroom-pudding.webp":"8dca65e5","img/restaurant/order-tickets/mushroom-risotto.webp":"b0a8cd69","img/restaurant/order-tickets/mushroom-skewers.webp":"55c64d1a","img/restaurant/order-tickets/panel-wood.webp":"7ae26fc8","img/restaurant/order-tickets/peach-pie.webp":"e232c119","img/restaurant/order-tickets/pomegranate-jelly.webp":"500f1b06","img/restaurant/order-tickets/popcorn.webp":"e6b3c960","img/restaurant/order-tickets/potato-mushroom-stir-fry.webp":"079fb280","img/restaurant/order-tickets/preserved-peaches.webp":"82a638f8","img/restaurant/order-tickets/pumpkin-pie.webp":"d2a0e75c","img/restaurant/order-tickets/pumpkin-porridge.webp":"959f7db2","img/restaurant/order-tickets/pumpkin-pudding.webp":"a8a75815","img/restaurant/order-tickets/radish-bone-soup.webp":"ab1ab182","img/restaurant/order-tickets/restaurant-lv1.webp":"f4768ff1","img/restaurant/order-tickets/restaurant-lv2-preview.webp":"ae735483","img/restaurant/order-tickets/roasted-fruit.webp":"aedbbdcd","img/restaurant/order-tickets/roasted-pumpkin.webp":"deb0a898","img/restaurant/order-tickets/roasted-sweet-potato.webp":"957c3b73","img/restaurant/order-tickets/shelf-frame.webp":"9944a494","img/restaurant/order-tickets/shelf-plate.webp":"adf6ea00","img/restaurant/order-tickets/shelf-wood.webp":"8cdf0e75","img/restaurant/order-tickets/slime-pudding.webp":"bc7a50eb","img/restaurant/order-tickets/spicy-wing-stir-fry.webp":"449c476c","img/restaurant/order-tickets/steamed-potato.webp":"f627f895","img/restaurant/order-tickets/stir.webp":"9d29bb16","img/restaurant/order-tickets/strawberry-jelly.webp":"a204b92c","img/restaurant/order-tickets/strawberry-skewers.webp":"8d401fc2","img/restaurant/order-tickets/tomato-mushroom-stew.webp":"40525449","img/restaurant/order-tickets/tomato-soup.webp":"6020f710","img/restaurant/order-tickets/upgrade.webp":"0246a528","img/restaurant/order-tickets/watermelon-punch.webp":"040007eb","img/restaurant/order-tickets/watermelon-strawberry-punch.webp":"00029916","img/restaurant/order-tickets/wheat-porridge.webp":"f97f0d6b","img/battle/allies.webp":"1eb56e3f","img/battle/ally-bar.webp":"2ac9d96c","img/battle/ally-bubble.webp":"9f5483af","img/battle/armor-1.webp":"384faba1","img/battle/armor-2.webp":"11ba925f","img/battle/armor-3.webp":"e26c2c9a","img/battle/armor-4.webp":"6968f803","img/battle/armor-5.webp":"4c01b2da","img/battle/armor-6.webp":"0c096ba9","img/battle/armor-7.webp":"fe47e9a6","img/battle/axe-1.webp":"475b49b3","img/battle/axe-2.webp":"7c4d43a8","img/battle/axe-3.webp":"007a52b9","img/battle/axe-4.webp":"79cfa707","img/battle/axe-5.webp":"e1a5fcf6","img/battle/axe-6.webp":"c5d17ef1","img/battle/axe-7.webp":"f1d8d36e","img/battle/board.webp":"11431cb1","img/battle/boulder-1.webp":"c8fc3b44","img/battle/boulder-2.webp":"c9161d90","img/battle/boulder-3.webp":"63a6fdb6","img/battle/boulder-4.webp":"39181282","img/battle/boulder-5.webp":"cb5cbddb","img/battle/bow-1.webp":"47bdc2b6","img/battle/bow-2.webp":"96b27a70","img/battle/bow-3.webp":"842017eb","img/battle/bow-4.webp":"f2eb921f","img/battle/bow-5.webp":"3a598d2f","img/battle/bow-6.webp":"a174acfd","img/battle/bow-7.webp":"22578dfa","img/battle/chests/armor.webp":"54b7c88c","img/battle/chests/weapon.webp":"4ce85d99","img/battle/discard.webp":"93f00b26","img/battle/doping-1.webp":"6b9934ca","img/battle/doping-2.webp":"6829dc95","img/battle/doping-3.webp":"ce60fe76","img/battle/doping-4.webp":"d12195a8","img/battle/doping-5.webp":"238ddd8a","img/battle/enemies.webp":"013d895a","img/battle/focus-1.webp":"0595b869","img/battle/focus-2.webp":"1addbbf9","img/battle/focus-3.webp":"4d64dc89","img/battle/focus-4.webp":"9806a9bf","img/battle/focus-5.webp":"df4acdd7","img/battle/forest.webp":"79dbb874","img/battle/heavyKick-1.webp":"53ab124b","img/battle/heavyKick-2.webp":"c4c0b74b","img/battle/heavyKick-3.webp":"5e59a1e9","img/battle/heavyKick-4.webp":"4ea15826","img/battle/heavyKick-5.webp":"ae119d38","img/battle/heavyPunch-1.webp":"9a8a47aa","img/battle/heavyPunch-2.webp":"24fa5cd7","img/battle/heavyPunch-3.webp":"5b850778","img/battle/heavyPunch-4.webp":"da30eb18","img/battle/heavyPunch-5.webp":"ba4153af","img/battle/heavySwing-1.webp":"c591568e","img/battle/heavySwing-2.webp":"29d858e2","img/battle/heavySwing-3.webp":"221edf7a","img/battle/heavySwing-4.webp":"458dd717","img/battle/heavySwing-5.webp":"d0ab56f0","img/battle/helm-1.webp":"329a653d","img/battle/helm-2.webp":"dd023617","img/battle/helm-3.webp":"5ebc0cef","img/battle/helm-4.webp":"b9475b7b","img/battle/helm-5.webp":"d8a75fee","img/battle/helm-6.webp":"c827a5dd","img/battle/helm-7.webp":"8c2b5e6d","img/battle/home.json":"64c3264e","img/battle/home.webp":"1f3e352a","img/battle/kick-1.webp":"da988a6d","img/battle/kick-2.webp":"3f474538","img/battle/kick-3.webp":"d86f766f","img/battle/kick-4.webp":"e37989d7","img/battle/kick-5.webp":"4c48e349","img/battle/lunch-1.webp":"8de0bee5","img/battle/lunch-2.webp":"412fe073","img/battle/lunch-3.webp":"c514cdba","img/battle/lunch-4.webp":"2e04d3fe","img/battle/lunch-5.webp":"ddf0d53e","img/battle/magic.webp":"038847cd","img/battle/overview.json":"bbcca0ca","img/battle/overview.webp":"963897f1","img/battle/preparation.json":"0945483d","img/battle/preparation.webp":"ded5473d","img/battle/punch-1.webp":"9b6f3292","img/battle/punch-2.webp":"8e983fc9","img/battle/punch-3.webp":"22d80460","img/battle/punch-4.webp":"e647d7bc","img/battle/punch-5.webp":"3fbca17b","img/battle/queue.webp":"4b653020","img/battle/rest-1.webp":"e4a952c9","img/battle/rest-2.webp":"88fa9283","img/battle/rest-3.webp":"de941a26","img/battle/rest-4.webp":"4b7275bd","img/battle/rest-5.webp":"301ace42","img/battle/route.webp":"4c7e53ef","img/battle/shield-1.webp":"547074a7","img/battle/shield-2.webp":"e235547b","img/battle/shield-3.webp":"3b302083","img/battle/shield-4.webp":"7881b122","img/battle/shield-5.webp":"cb977808","img/battle/shield-6.webp":"4ea44f62","img/battle/shield-7.webp":"fc078a09","img/battle/smash-1.webp":"fe381432","img/battle/smash-2.webp":"4a373f11","img/battle/smash-3.webp":"5e25fcee","img/battle/smash-4.webp":"6f081f7f","img/battle/smash-5.webp":"5d986f2d","img/battle/stone-1.webp":"30711cdc","img/battle/stone-2.webp":"8356ed43","img/battle/stone-3.webp":"7235be29","img/battle/stone-4.webp":"63a7291d","img/battle/stone-5.webp":"91396ea9","img/battle/summon.webp":"e390c42d","img/battle/swing-1.webp":"5e8d9e80","img/battle/swing-2.webp":"3769db57","img/battle/swing-3.webp":"93e52044","img/battle/swing-4.webp":"6bd9a348","img/battle/swing-5.webp":"4dcd8298","img/battle/sword-1.webp":"1444c010","img/battle/sword-2.webp":"cf64e1a8","img/battle/sword-3.webp":"a24f12f1","img/battle/sword-4.webp":"8adfa36f","img/battle/sword-5.webp":"90182fc8","img/battle/sword-6.webp":"22227a51","img/battle/sword-7.webp":"cbb62ad3","img/battle/thrust-1.webp":"09c6792e","img/battle/thrust-2.webp":"d1f33fbc","img/battle/thrust-3.webp":"657a81fc","img/battle/thrust-4.webp":"dc4c23b7","img/battle/thrust-5.webp":"c7e26b64","img/battle/triple-1.webp":"71d562cc","img/battle/triple-2.webp":"bc9525ac","img/battle/triple-3.webp":"5a66f1cb","img/battle/triple-4.webp":"49e6cea7","img/battle/triple-5.webp":"6effcd8c","img/battle/vfx/armor_base.webp":"27a68530","img/battle/vfx/armor_enhanced.webp":"fd3a24ef","img/battle/vfx/armor_high.webp":"1201798a","img/battle/vfx/armor_ultimate.webp":"972c1048","img/battle/vfx/axe_base.webp":"dcef0b9c","img/battle/vfx/axe_enhanced.webp":"f3cf4baa","img/battle/vfx/axe_high.webp":"1d3a5022","img/battle/vfx/axe_ultimate.webp":"8c6f5c91","img/battle/vfx/block_base.webp":"327cf59c","img/battle/vfx/boulder_base.webp":"591a70cd","img/battle/vfx/boulder_enhanced.webp":"3c667452","img/battle/vfx/boulder_ultimate.webp":"4db61e09","img/battle/vfx/bow_base.webp":"5cbe60b0","img/battle/vfx/bow_enhanced.webp":"59480c34","img/battle/vfx/bow_high.webp":"90fdc535","img/battle/vfx/bow_ultimate.webp":"f9ec9202","img/battle/vfx/doping_base.webp":"0e907bf2","img/battle/vfx/doping_enhanced.webp":"253e113f","img/battle/vfx/doping_ultimate.webp":"45682443","img/battle/vfx/enemy_hit_base.webp":"667a347b","img/battle/vfx/focus_base.webp":"87a713d9","img/battle/vfx/focus_enhanced.webp":"54df2ae7","img/battle/vfx/focus_ultimate.webp":"f1be5a4e","img/battle/vfx/frames.json":"9e3e9331","img/battle/vfx/heavyKick_base.webp":"351c1590","img/battle/vfx/heavyKick_enhanced.webp":"87e4ac65","img/battle/vfx/heavyKick_ultimate.webp":"07596023","img/battle/vfx/heavyPunch_base.webp":"a74afeb0","img/battle/vfx/heavyPunch_enhanced.webp":"32a82933","img/battle/vfx/heavyPunch_ultimate.webp":"03ed6599","img/battle/vfx/heavySwing_base.webp":"9bae5a5b","img/battle/vfx/heavySwing_enhanced.webp":"7c682986","img/battle/vfx/heavySwing_ultimate.webp":"ea3b3bd6","img/battle/vfx/helm_base.webp":"2645c618","img/battle/vfx/helm_enhanced.webp":"3e9a408c","img/battle/vfx/helm_high.webp":"2142de5c","img/battle/vfx/helm_ultimate.webp":"716cfeec","img/battle/vfx/kick_base.webp":"50601344","img/battle/vfx/kick_enhanced.webp":"62d1bde1","img/battle/vfx/kick_ultimate.webp":"75fee0d2","img/battle/vfx/lunch_base.webp":"c1c9e62b","img/battle/vfx/lunch_enhanced.webp":"5d84a6b4","img/battle/vfx/lunch_ultimate.webp":"f1d70581","img/battle/vfx/punch_base.webp":"c9fb5e98","img/battle/vfx/punch_enhanced.webp":"48e0933c","img/battle/vfx/punch_ultimate.webp":"f9bf31a1","img/battle/vfx/rest_base.webp":"61c10901","img/battle/vfx/rest_enhanced.webp":"e561e515","img/battle/vfx/rest_ultimate.webp":"b52e602a","img/battle/vfx/shield_base.webp":"b8c8cb10","img/battle/vfx/shield_break_base.webp":"a3bccfbb","img/battle/vfx/shield_enhanced.webp":"17ce075e","img/battle/vfx/shield_high.webp":"1d934e31","img/battle/vfx/shield_ultimate.webp":"3a759655","img/battle/vfx/smash_base.webp":"1eac83d4","img/battle/vfx/smash_enhanced.webp":"b1bfbefc","img/battle/vfx/smash_ultimate.webp":"4b7fd322","img/battle/vfx/stone_base.webp":"dc7a23a7","img/battle/vfx/stone_enhanced.webp":"753514df","img/battle/vfx/stone_ultimate.webp":"40d9106d","img/battle/vfx/swing_base.webp":"022819ec","img/battle/vfx/swing_enhanced.webp":"3f29760d","img/battle/vfx/swing_ultimate.webp":"4fb5619c","img/battle/vfx/sword_base.webp":"74b03cca","img/battle/vfx/sword_enhanced.webp":"d4d9aa0a","img/battle/vfx/sword_high.webp":"0433cd84","img/battle/vfx/sword_ultimate.webp":"0c9ff17b","img/battle/vfx/thrust_base.webp":"081147c8","img/battle/vfx/thrust_enhanced.webp":"2728e022","img/battle/vfx/thrust_ultimate.webp":"34ea2e71","img/battle/vfx/triple_base.webp":"e6d81d83","img/battle/vfx/triple_enhanced.webp":"f6556cbd","img/battle/vfx/triple_ultimate.webp":"ad57a280","audio/battle-1.m4a":"65bacacf","audio/battle-2.m4a":"b6f92533","audio/battle-3.m4a":"0f11bac4","audio/battle-4.m4a":"0a49204b","audio/battle-5.m4a":"36e1482f","audio/battle-6.m4a":"899a6645","audio/battle-7.m4a":"f271e17e","audio/battle-8.m4a":"90a0d57f","audio/battle-9.m4a":"f1fd0691","audio/inn-theme-2.mp3":"de4b79db","audio/inn-theme-3.mp3":"cd58d405","audio/inn-theme-4.mp3":"67d60e5f","audio/inn-theme-5.mp3":"94db9525","audio/inn-theme.mp3":"4001084b","audio/shop-1.m4a":"24cab566","audio/shop-2.m4a":"23a576ed","audio/shop-3.m4a":"4ac39966","audio/starlight.m4a":"8d1965e3"};
-const BUILD='0058f36d6c38';
+const BUILD='4f3adc874ef8';
 // ===== ASSET HASH END =====
 // Every picture and font address carries a fingerprint of the file, so a changed file is fetched
 // at once and an unchanged one stays cached. Addresses written in this file are stamped by the tool;
@@ -21769,17 +21781,27 @@ function sweepStage(host,pick){
 function bestTimeHud(run){
   const personal=run.grade==='영웅'
     ?'<span class="adv-best">내 최고 기록<b>'+clearTimeText(state.challengeRecords[run.gameId]?.bestCs)+'</b></span>':'';
-  return '<span class="adv-records"><span class="adv-leader"><span><span data-place>1위</span> <bdi></bdi></span><b>…</b></span>'
+  return '<span class="adv-records"><span class="adv-leader"><span data-place>1위</span>'
+    +'<span class="adv-leader-line"><span class="adv-name"><bdi><span></span><i aria-hidden="true"></i></bdi></span><b>…</b></span></span>'
     +personal+'</span>';
 }
 function paintChallengeLeader(hud,rows){
   const first=rows.find(r=>Number(r.position)===1&&validClearTime(r.best_cs));
   hud.querySelector('[data-place]').textContent=first?.tied?'공동 1위':'1위';
-  hud.querySelector('bdi').textContent=innkeeperName(first?.innkeeper);
+  hud.querySelector('bdi span').textContent=innkeeperName(first?.innkeeper);
   hud.querySelector('.adv-leader b').textContent=first?clearTimeText(first.best_cs):'기록 없음';
 }
 function watchChallengeLeader(run){
   const hud=advBody().querySelector('.adv-records'),best=hud.querySelector('.adv-best b');
+  // 닉네임이 들어갈 폭은 진행도와 두 기록에 따라 바뀐다. 원래 크기를 유지하고 넘칠 때만 축소한다.
+  if(window.ResizeObserver){
+    const slot=hud.querySelector('.adv-name'),nick=slot.querySelector('bdi');
+    const fit=new ResizeObserver(()=>{
+      if(!hud.isConnected){fit.disconnect();return;}
+      nick.style.scale=nick.offsetWidth>slot.clientWidth?String(slot.clientWidth/nick.offsetWidth):'';
+    });
+    fit.observe(hud);fit.observe(slot);fit.observe(nick);
+  }
   watchRanking(run.gameId,{
     includeMine:run.grade==='영웅',
     active:()=>advRun===run&&!run.closed&&hud.isConnected,

@@ -924,12 +924,15 @@ def check_record_position(page):
         const records = rect('.adv-records'), left = records.left - rect('.adv-progress').right;
         const right = Math.min(rect('.adv-help').left,
             hud.querySelector('.adv-lives')?.getBoundingClientRect().left ?? Infinity) - records.right;
+        const name = rect('.adv-leader bdi'), time = rect('.adv-leader b');
         const size = sel => parseFloat(getComputedStyle(hud.querySelector(sel)).fontSize);
         return hud.scrollWidth <= hud.clientWidth && left > 0 && right > 0 && Math.abs(left - right) < 1 &&
+            records.left <= name.left + 1 && name.right < time.left &&
+            Math.abs(name.top + name.bottom - time.top - time.bottom) < 1 &&
             size('.adv-leader bdi') > size('.adv-leader [data-place]') &&
             (!hud.querySelector('.adv-best') ||
                 (rect('.adv-best').left - rect('.adv-leader').right >= 24 &&
-                 Math.abs(rect('.adv-leader b').bottom - rect('.adv-best b').bottom) < 1));
+                 Math.abs(time.bottom - rect('.adv-best b').bottom) < 1));
     }""")
 
 
@@ -1006,9 +1009,13 @@ def check_shisen_shuffle(browser, url):
 
 def check_challenge_shisen(browser, url):
     """Both hero boards have 30 pairs and room for the connection line."""
+    # 10글자 닉네임이 1위일 때도 이름과 두 시간이 한 줄에 들어가야 한다.
+    name = "한여름밤의달빛여관장"
     for width, height, columns in ((1183, 842, 12), (800, 550, 15)):
-        ctx, page, _ = open_ticket_page(browser, url, inn=3, minigameGuides={"shisen": True},
-                                        guestWorld={"bagUnlocked": True})
+        ctx, page, _ = open_ticket_page(
+            browser, url, inn=3, minigameGuides={"shisen": True}, guestWorld={"bagUnlocked": True},
+            innkeeper=name, challengeRecords={"shisen": {"bestCs": 2477, "lastCs": 2477}},
+        )
         page.set_viewport_size({"width": width, "height": height})
         page.locator(".village-board").tap()
         page.locator('[data-act="adventure"]').tap()
@@ -1019,7 +1026,8 @@ def check_challenge_shisen(browser, url):
         expect(page.locator(".shisen.ready")).to_be_visible()
         expect(page.locator(".adv-round")).to_have_text("짝 0/30")
         expect(page.locator(".adv-time span")).to_have_text("50초")
-        expect(page.locator(".adv-leader bdi")).to_have_text("별밤지기")
+        expect(page.locator(".adv-leader bdi")).to_have_text(name)
+        expect(page.locator(".adv-leader b")).to_have_text("24.77초")
         check_record_position(page)
         tiles = page.locator(".ss-tile")
         expect(tiles).to_have_count(60)
