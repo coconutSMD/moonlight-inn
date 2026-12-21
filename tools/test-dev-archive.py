@@ -299,7 +299,7 @@ def check(browser):
     names = cards.evaluate_all("bs=>bs.map(b=>b.getAttribute('aria-label').split(', ')[1])")
     expect(cards.first).to_have_attribute("aria-disabled", "false")
     cards.evaluate_all("""(buttons,names)=>{
-        for(const name of [...new Set(names)].slice(0,7)){
+        for(const name of [...new Set(names)].slice(0,8)){
             buttons[names.indexOf(name)].click();
             buttons[names.lastIndexOf(name)].click();
         }

@@ -6343,6 +6343,10 @@ const pg = new Function('Math', logic + `
   assert.deepEqual(pg.minigameRound(sweep, '일반', 0), { seconds: 7, targets: 3, sprouts: 0, passers: 0, walkMs: 1600 });
   assert.deepEqual(pg.minigameRound(sweep, '고급', 4), { seconds: 3.4, targets: 9, sprouts: 4, passers: 2, walkMs: 800 });
   assert.deepEqual(grades0.map(g => pg.minigameLives(sweep, g)), [3, 2, 2, 2]);
+  const heroRounds = Array.from({length:sweep.rounds}, (_,i) => pg.minigameRound(sweep, '영웅', i));
+  assert.deepEqual(heroRounds.map(r => r.targets), [8, 9, 10, 10, 11]);
+  assert.deepEqual(heroRounds.map(r => r.seconds), [4, 3.8, 3.5, 3.3, 3]);
+  assert.deepEqual(heroRounds.map(r => r.sprouts), [5, 5, 6, 6, 6]);
   const grades = [...pg.PLAYER_ADVENTURE_GRADES, '영웅'];
   for (let round = 0; round < sweep.rounds; round++) {
     const rate = grades.map(g => { const r = pg.minigameRound(sweep, g, round); return r.targets / r.seconds; });
@@ -6450,7 +6454,7 @@ const pg = new Function('Math', logic + `
     일반: [12, 3, 3, 5, 25],
     희귀: [16, 4, 3, 4, 20],
     레어: [20, 5, 3, 3.5, 17],
-    고급: [24, 6, 3, 3, 13], 영웅: [24, 7, 3, 2.8, 12]
+    고급: [24, 6, 3, 3, 13], 영웅: [24, 8, 3, 2.8, 10]
   };
   for (const g of Object.keys(want)) {
     const lv = cards.levels[g];
@@ -6465,7 +6469,7 @@ const pg = new Function('Math', logic + `
   }
 }
 {
-  // 댄스 연습은 네 등급 모두에 있다. 각 라운드마다 동작이 늘고 시간이 줄어든다.
+  // 댄스 연습은 일반 모험 네 등급과 영웅 챌린지에 있다. 각 라운드마다 동작이 늘고 시간이 줄어든다.
   const dance = pg.MINIGAMES.find(m => m.id === 'dance');
   assert.equal(dance.rounds, 3);
   assert.equal(dance.lives, 3);
@@ -6489,11 +6493,12 @@ const pg = new Function('Math', logic + `
     assert.ok(Math.abs(Math.max(...ankleY(frames.at(-1)))-115.5) < 1e-6);
   }
 
-  const danceSeconds = {일반:[15,13,11], 희귀:[13,11,9], 레어:[11,9,7], 고급:[9,7,6], 영웅:[8,6,6]};
+  const danceSeconds = {일반:[15,13,11], 희귀:[13,11,9], 레어:[11,9,7], 고급:[9,7,6], 영웅:[8,6,5]};
   for (const [i, grade] of Object.keys(danceSeconds).entries()) {
     const rounds = dance.levels[grade];
     assert.equal(rounds.length, dance.rounds);
-    assert.deepEqual(rounds.map(r => r.count), [2+i, 3+i, 4+i]);
+    assert.deepEqual(rounds.map(r => r.count), grade === '영웅' ? [7, 8, 9] : [2+i, 3+i, 4+i]);
+    if (grade === '영웅') assert.deepEqual(rounds.map(r => r.beatMs), [700, 600, 500]);
     assert.deepEqual(rounds.map(r => r.inputMs / 1000), danceSeconds[grade]);
     for (const [j, r] of rounds.entries()) {
       if (j) assert.equal(r.beatMs, rounds[j-1].beatMs - 100);
