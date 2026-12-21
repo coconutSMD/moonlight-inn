@@ -112,11 +112,11 @@ if (api.PUBLIC !== undefined) {
   for (const news of api.NEWS) {
     assert.match(news.date, /^\d{4}\.\d{2}\.\d{2}$/);
     assert.match(news.time, /^\d{2}:\d{2}$/);
-    if (news.v === '1.9') {
+    if (news.v === '1.8.1') {
       assert.strictEqual(news.headline, '"챌린지 모드와 함께 챌린저가 되어보세요!"');
       assert.deepStrictEqual(news.body, ['고급 난이도 보다 어려운 챌린지 모드를 통해서 다른 플레이어와 경쟁해보세요! 랭킹 1등은 미니게임을 할 때마다 모든 플레이어에게 표시됩니다!']);
       assert.deepStrictEqual(news.notes, ['챌린지 모드 추가', '챌린저 랭킹 시스템 추가']);
-      assert.ok(!news.sections?.length, '1.9 기사는 제목과 본문, 두 항목만 표시해요');
+      assert.ok(!news.sections?.length, '1.8.1 기사는 제목과 본문, 두 항목만 표시해요');
     } else {
       assert.ok(news.sections.length && news.sections.every(section => section.title));
     }
