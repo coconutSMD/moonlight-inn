@@ -491,13 +491,32 @@ for (const [idx,id] of duckArt.entries()) {
   assert.deepEqual([sheet.columns,sheet.frames],[4,[32,48,64][idx]]);
   assert.equal(sheet.src.split('?')[0], 'img/guests/'+id+'/doze.webp');
 }
-for(const id of [...Object.keys(initialGuestStats),'dodoring-2','dodoring-3','bami-2','bami-3','mogu-2','mogu-3','todok-2','todok-3','miyo-2','miyo-3',...duckArt.slice(1),'dulian-2','dulian-3','hamtori-2','hamtori-3','jweri-2','jweri-3']){
+const hdArt = new Set();
+for(const id of ['hamtori','soongi','chamusae','solpangu','namuna','haeba']){
+  for(const [i,suffix] of ['','-2','-3'].entries()){
+    const key=id+suffix;
+    hdArt.add(key);
+    const art=worldArt.guests[key];
+    for(const pose of ['front','portrait','blink','soakBlink','idle','walk','walkFront','walkBack','sideWalk','lookAround','doze','arrive','depart','turn']){
+      const {w,h,columns,frames,baseFrames}=art[pose];
+      const grid=['front','portrait'].includes(pose)?[1,1,1]:
+        ['blink','soakBlink'].includes(pose)?[6,12,4]:
+        ['arrive','depart','turn'].includes(pose)?[6,24,pose==='turn'?4:6]:
+        [12,96,pose==='doze'?[32,48,64][i]:12];
+      const cell=id==='hamtori'?160:pose==='portrait'?768:256;
+      assert.deepEqual([w,h,columns,frames,baseFrames??frames],[cell,cell,...grid],key+' '+pose);
+    }
+    const bath=worldArt.hotSpring.guests[key];
+    assert.deepEqual([bath.columns,bath.frames,bath.baseFrames],[12,96,12],key);
+  }
+}
+for(const id of new Set([...Object.keys(initialGuestStats),'dodoring-2','dodoring-3','bami-2','bami-3','mogu-2','mogu-3','todok-2','todok-3','miyo-2','miyo-3',...duckArt.slice(1),'dulian-2','dulian-3',...hdArt,'jweri-2','jweri-3'])){
   const pose=worldArt.restaurant.guests[id];
-  if(/^hamtori(?:-[23])?$/.test(id))assert.deepEqual([pose.columns,pose.frames,pose.baseFrames],[12,96,24],id);
+  if(hdArt.has(id))assert.deepEqual([pose.columns,pose.frames,pose.baseFrames],[12,96,24],id);
   else assert.deepEqual([pose.columns,pose.frames],[1,24],id);
   assert.equal(pose.src.split('?')[0],'img/restaurant/dining/'+id+'.webp');
 }
-for(const id of ['dodoring-3','bami-2','bami-3','mogu','mogu-2','mogu-3','todok','todok-2','todok-3','miyo','miyo-2','miyo-3',...duckArt,'jweri','hamtori','hamtori-2','hamtori-3','jweri-2','jweri-3']){
+for(const id of ['dodoring-3','bami-2','bami-3','mogu','mogu-2','mogu-3','todok','todok-2','todok-3','miyo','miyo-2','miyo-3',...duckArt,'jweri',...hdArt,'jweri-2','jweri-3']){
   const art=worldArt.guests[id];
   for(const pose of ['front','portrait','idle','blink','walkFront','walkBack','lookAround','soakBlink'])
     assert.ok(art[pose].src.startsWith('img/guests/'+id+'/'),id+' '+pose);
@@ -1974,19 +1993,6 @@ for(const file of fs.readdirSync(characterDocs)){
   assert.deepEqual([hamtori.skill.hits,hamtori.skill.damage,hamtori.skill.intervalTurns],[4,12,3]);
   assert.ok(html.includes('<symbol id="book-icon-'+hamtori.skill.icon+'"'));
   assert.equal(hamtori.skill.description().join(''),'눈에 안 보이게 4번 찌른다. 한 번에 12의 피해.');
-  for(const [i,key] of ['hamtori','hamtori-2','hamtori-3'].entries()){
-    const art=worldArt.guests[key];
-    for(const pose of ['front','portrait','blink','soakBlink','idle','walk','walkFront','walkBack','sideWalk','lookAround','doze','arrive','depart','turn']){
-      const {w,h,columns,frames,baseFrames}=art[pose];
-      const grid=['front','portrait'].includes(pose)?[1,1,1]:
-        ['blink','soakBlink'].includes(pose)?[6,12,4]:
-        ['arrive','depart','turn'].includes(pose)?[6,24,pose==='turn'?4:6]:
-        [12,96,pose==='doze'?[32,48,64][i]:12];
-      assert.deepEqual([w,h,columns,frames,baseFrames??frames],[160,160,...grid],key+' '+pose);
-    }
-    const bath=worldArt.hotSpring.guests[key];
-    assert.deepEqual([bath.columns,bath.frames,bath.baseFrames],[12,96,12],key);
-  }
   assert.deepEqual([jweri.name,jweri.village,jweri.occupation,jweri.adventureRank,jweri.lodging.level],
     ['줴리','애니모을','보급관','E',7]);
   assert.equal(jweri.guide.intro,'애니모을의 보급관.\n모험지에서 거둔 음식과 재료를 마을로 실어 나른다.\n장부는 꼼꼼한데, 수레의 치즈가 자꾸 한 조각씩 사라진다.\n아 줴줴리야~');
@@ -2490,9 +2496,9 @@ for(const guest of game.GUESTS){
     [13,'솔팡우','네이처 마을','치안 담당관','E']);
   assert.deepEqual([solpangu.skill.name,solpangu.skill.damageReduction,solpangu.skill.unit],['단단해지는 갑옷',10,'%']);
   assert.equal({...solpangu.skill,damageReduction:15}.description()[1],15);
-  assert.equal(worldArt.guests.solpangu.portrait.w,256);
-  assert.equal(worldArt.hotSpring.guests.solpangu.frames,12);
-  assert.equal(worldArt.guests.solpangu.soakBlink.frames,4);
+  assert.equal(worldArt.guests.solpangu.portrait.w,768);
+  assert.equal(worldArt.hotSpring.guests.solpangu.frames,96);
+  assert.equal(worldArt.guests.solpangu.soakBlink.frames,12);
   assert.deepEqual(game.SOLPANGU_CUES.filter(c=>c.text).map(c=>c.text),[
     '아니, 이런 곳에 여관이?','이거 신고는 되어 있는 겁니까?',
     '흠… 불법이면 저 솔팡우가 가만히 두지 않을 겁니다!','그래도 되게 아늑해 보이는군요.',
@@ -6252,7 +6258,7 @@ console.log('여관 주인 레벨·경험치·스탯·개업 일수·저장 복�
 const pg = new Function('Math', logic + `
   return { startPlayerAdventure, finishPlayerAdventure, playerAdventureOpen, playerAdventurePlaces, minigameRound, minigameLives, MINIGAMES, scalePlayerReward, dealMemoryCards, dancePractice, danceFrames, DANCE_FRAME_MS,
     PLAYER_ADVENTURE_GRADES, PLAYER_ADVENTURE_COST, PLAYER_ADVENTURE_EXP, keeperNeed, GUEST_ADVENTURES, resolveGuestLoot,
-    refundInterruptedAdventure, playerAdventureLoot, keeperStats,
+    refundInterruptedAdventure, playerAdventureLoot, keeperStats, minigameClock, clearTimeText,
     start() { state = newState(); return state; } };`)(Math);
 {
   // 게시판 완공 후 2레벨은 일반·희귀, 3레벨은 전 등급. 잠긴 등급은 체력을 쓰지 않는다.
@@ -6337,7 +6343,7 @@ const pg = new Function('Math', logic + `
   assert.deepEqual(pg.minigameRound(sweep, '일반', 0), { seconds: 7, targets: 3, sprouts: 0, passers: 0, walkMs: 1600 });
   assert.deepEqual(pg.minigameRound(sweep, '고급', 4), { seconds: 3.4, targets: 9, sprouts: 4, passers: 2, walkMs: 800 });
   assert.deepEqual(grades0.map(g => pg.minigameLives(sweep, g)), [3, 2, 2, 2]);
-  const grades = pg.PLAYER_ADVENTURE_GRADES;
+  const grades = [...pg.PLAYER_ADVENTURE_GRADES, '영웅'];
   for (let round = 0; round < sweep.rounds; round++) {
     const rate = grades.map(g => { const r = pg.minigameRound(sweep, g, round); return r.targets / r.seconds; });
     for (let i = 1; i < rate.length; i++) assert.ok(rate[i] > rate[i - 1], 'round ' + round);
@@ -6359,6 +6365,68 @@ const pg = new Function('Math', logic + `
   queuedRolls = [];
 }
 {
+  // 로딩 후부터 성공까지 잰다. 설명서와 탭 전환이 겹쳐도 두 번 재지 않는다.
+  let now=0;
+  const clock=pg.minigameClock(()=>now);
+  now+=5000;clock.play(true);
+  now+=1000;clock.pause(true);now+=800;clock.hide(true);
+  now+=2500;clock.pause(false);now+=2000;clock.hide(false);
+  now+=3234;clock.penalty(5);clock.play(false);now+=700;
+  assert.equal(clock.read(),923);
+  assert.equal(pg.clearTimeText(clock.read()),'9.23초');
+  assert.equal(pg.clearTimeText(600),'6.00초');
+  const s=pg.start();
+  assert.deepEqual(s.challengeRecords,{});
+  s.boardBuilt=true;s.inn=2;
+  assert.equal(pg.startPlayerAdventure(s,'영웅','cards'),null);
+  s.inn=3;
+  assert.equal(pg.startPlayerAdventure(s,'영웅'),null);
+  assert.equal(pg.startPlayerAdventure(s,'영웅','bad'),null);
+  assert.equal(pg.startPlayerAdventure(s,'고급','cards'),null);
+  assert.equal(s.keeper.hp,10);
+  const normal=pg.startPlayerAdventure(s,'고급');
+  assert.equal(pg.finishPlayerAdventure(s,normal,true,100).record,null);
+  assert.deepEqual(s.challengeRecords,{});
+  s.keeper.hp=10;
+  const first=pg.startPlayerAdventure(s,'영웅','shisen');
+  assert.equal(s.keeper.hp,0);
+  assert.equal(pg.startPlayerAdventure(s,'영웅','dance'),null);
+  const resumed=game.load(JSON.stringify(s));
+  assert.equal(pg.refundInterruptedAdventure(resumed),10);
+  assert.equal(pg.refundInterruptedAdventure(resumed),0);
+  assert.equal(pg.finishPlayerAdventure(s,first,false,1),null);
+  assert.equal(s.keeper.hp,0);
+  assert.deepEqual(s.challengeRecords,{});
+  for(const {id,levels} of pg.MINIGAMES){
+    assert.ok(levels.영웅);
+    function clear(cs){
+      s.keeper.hp=10;
+      const run=pg.startPlayerAdventure(s,'영웅',id);
+      assert.equal(run.gameId,id);
+      assert.equal(run.grade,'영웅');
+      assert.ok(pg.playerAdventurePlaces('고급').some(a=>a.id===run.placeId));
+      const result=pg.finishPlayerAdventure(s,run,true,cs);
+      assert.equal(result.exp,300);
+      assert.ok(result.items.length);
+      assert.equal(s.adventureRun,null);
+      return result.record;
+    }
+    assert.equal(clear(623).improved,true);
+    assert.equal(clear(623).improved,false);
+    assert.equal(clear(620).improved,true);
+    assert.equal(clear(812).improved,false);
+    assert.equal(clear(-1),null);
+    assert.deepEqual(s.challengeRecords[id],{bestCs:620,lastCs:812});
+  }
+  assert.deepEqual(game.load(JSON.stringify(s)).challengeRecords,s.challengeRecords);
+  delete s.challengeRecords;
+  assert.deepEqual(game.load(JSON.stringify(s)).challengeRecords,{});
+  s.challengeRecords={shisen:{bestCs:2250,lastCs:null}};
+  assert.deepEqual(game.load(JSON.stringify(s)).challengeRecords,s.challengeRecords,'서버 최고 기록 복구 시 직전 기록은 비워 둔다');
+  s.challengeRecords={other:{bestCs:1},sweep:{bestCs:0},shisen:{bestCs:'1'},dance:{bestCs:0.5},cards:{bestCs:567,lastCs:300}};
+  assert.deepEqual(game.load(JSON.stringify(s)).challengeRecords,{cards:{bestCs:567,lastCs:567}});
+}
+{
   // 미니게임 첫 플레이 설명서를 본 기록: 새 게임은 비어 있고, 옛 저장·이상한 값은 정리한다.
   assert.deepEqual(game.start().minigameGuides, {});
   const raw = JSON.parse(JSON.stringify(game.start()));
@@ -6374,9 +6442,9 @@ const pg = new Function('Math', logic + `
     일반: [12, 3, 3, 5, 25],
     희귀: [16, 4, 3, 4, 20],
     레어: [20, 5, 3, 3.5, 17],
-    고급: [24, 6, 3, 3, 13]
+    고급: [24, 6, 3, 3, 13], 영웅: [24, 7, 3, 2.8, 12]
   };
-  for (const g of pg.PLAYER_ADVENTURE_GRADES) {
+  for (const g of Object.keys(want)) {
     const lv = cards.levels[g];
     assert.deepEqual([lv.cols * lv.rows, lv.goal, pg.minigameLives(cards, g), lv.showSec, lv.seconds], want[g], g);
     const faces = Array.from({ length: 20 }, (_, i) => ({ id: 'f' + i }));
@@ -6413,8 +6481,8 @@ const pg = new Function('Math', logic + `
     assert.ok(Math.abs(Math.max(...ankleY(frames.at(-1)))-115.5) < 1e-6);
   }
 
-  const danceSeconds = {일반:[15,13,11], 희귀:[13,11,9], 레어:[11,9,7], 고급:[9,7,6]};
-  for (const [i, grade] of pg.PLAYER_ADVENTURE_GRADES.entries()) {
+  const danceSeconds = {일반:[15,13,11], 희귀:[13,11,9], 레어:[11,9,7], 고급:[9,7,6], 영웅:[8,6,6]};
+  for (const [i, grade] of Object.keys(danceSeconds).entries()) {
     const rounds = dance.levels[grade];
     assert.equal(rounds.length, dance.rounds);
     assert.deepEqual(rounds.map(r => r.count), [2+i, 3+i, 4+i]);

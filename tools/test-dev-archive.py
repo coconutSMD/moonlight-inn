@@ -47,6 +47,25 @@ def check(browser):
             elif path == "/rest/v1/moryang_dev_saves":
                 uploads.append((route.request.headers["authorization"], route.request.post_data_json))
                 route.fulfill(status=201, body="")
+            elif path == "/rest/v1/rpc/moryang_rankings":
+                route.fulfill(json=[])
+            elif path == "/rest/v1/rpc/moryang_minigame_rankings":
+                assert route.request.headers["authorization"].startswith("Bearer ")
+                query = route.request.post_data_json
+                assert set(query) == {"game_id"}
+                rows = [{"position": 1, "innkeeper": "구름", "best_cs": 1250,
+                         "is_me": False, "tied": False, "outfit": {}}]
+                if urlsplit(url).query:
+                    assert "or=(position.eq.1,is_me.eq.true)" in url
+                    assert query == {"game_id": "cards"}
+                    # Only acknowledge the tie once this victory has been uploaded.
+                    cs = uploads[-1][1]["save_data"].get("challengeRecords", {}).get("cards", {}).get("bestCs")
+                    if cs and cs < 1250:
+                        rows[0].update(best_cs=cs, tied=True)
+                        rows.append({"position": 1, "innkeeper": "솔잎", "best_cs": cs, "is_me": True, "tied": True})
+                    else:
+                        rows.append({"position": 2, "innkeeper": "솔잎", "best_cs": 1372, "is_me": True, "tied": False})
+                route.fulfill(json=rows if query == {"game_id": "cards"} else [])
             else:
                 raise AssertionError(path)
         else:
@@ -146,6 +165,10 @@ def check(browser):
             )
             page.wait_for_function("""() => Array.from(document.querySelectorAll('.rank-look img'))
               .filter(i => i.naturalWidth && i.src.startsWith('data:')).length === 3""")
+            page.get_by_role("button", name="챌린지", exact=True).click()
+            expect(page.locator(".rank-score").first).to_be_visible()
+            expect(page.locator(".rank-mine")).to_have_count(0)
+            expect(page.locator(".rank-personal")).to_contain_text("내 최고 기록 —")
             page.locator(".rank-header .inn-close").click()
         page.locator('[data-act="settings"]').click()
         page.locator('[data-act="export"]').click()
@@ -176,6 +199,15 @@ def check(browser):
     expect(page.locator("#test-profile")).to_be_hidden()
     expect(page.locator("#r-gold")).to_have_text("777")
     page.locator('#layer:has(#release-notice-copy) button[data-act="close"]').click()
+    page.get_by_role("button", name="랭킹", exact=True).click()
+    page.get_by_role("button", name="챌린지", exact=True).click()
+    page.get_by_label("미니게임 종류").select_option("cards")
+    expect(page.get_by_label("난이도", exact=True)).to_have_count(0)
+    expect(page.locator(".rank-score")).to_have_text("12.50초")
+    page.get_by_label("미니게임 종류").select_option("shisen")
+    expect(page.locator(".rank-note")).to_have_text("아직 클리어 기록이 없어요.")
+    expect(page.locator(".rank-score")).to_have_count(0)
+    page.locator(".rank-header .inn-close").click()
     page.locator('[data-act="settings"]').click()
     page.locator("#import").fill(next(iter(backups.values())))
     page.locator('[data-act="import"]').click()
@@ -214,6 +246,52 @@ def check(browser):
     expect(page.locator("#r-gold")).to_have_text("777")
     assert page.evaluate("k=>JSON.parse(localStorage.getItem(k)).playerId", PUBLIC_SAVE) == key
     tablet.close()
+
+    # A restored backup can be slower than the best kept separately on the server.
+    context = browser.new_context(service_workers="block", locale="ko-KR")
+    context.route("**/*", serve)
+    page = context.new_page()
+    page.goto(SITE + "version.json")
+    page.evaluate(fixture, [PUBLIC_SAVE, 777])
+    page.evaluate("""key=>{
+      const save=JSON.parse(localStorage.getItem(key));
+      Object.assign(save,{innkeeper:"솔잎",inn:3,boardBuilt:true,welcomeLevels:[2,3],
+        updateGift18:"seen",updateGift18Books:"seen",minigameGuides:{cards:true},
+        challengeRecords:{cards:{bestCs:1590,lastCs:1590}}});
+      save.guestWorld.bagUnlocked=true;
+      localStorage.setItem(key,JSON.stringify(save));
+      localStorage.setItem(key+":public:confirmed-release","999.0");
+    }""", PUBLIC_SAVE)
+    page.goto(SITE)
+    expect(page.locator("#loading")).to_be_hidden(timeout=30000)
+    page.locator(".village-board").click()
+    page.locator('[data-act="adventure"]').click()
+    page.locator('[data-act="adv-challenge"]').click()
+    page.locator(".challenge-card[data-id=cards]").click()
+    page.locator(".adv-go").click()
+    page.locator('[data-act="adv-play"]').click()
+    expect(page.locator(".adv-leader bdi")).to_have_text("구름")
+    expect(page.locator(".adv-leader b")).to_have_text("12.50초")
+    expect(page.locator(".adv-best b")).to_have_text("13.72초")
+    cards = page.locator(".cd-control")
+    expect(cards.first).to_have_attribute("aria-label", re.compile(", "))
+    names = cards.evaluate_all("bs=>bs.map(b=>b.getAttribute('aria-label').split(', ')[1])")
+    expect(cards.first).to_have_attribute("aria-disabled", "false")
+    cards.evaluate_all("""(buttons,names)=>{
+        for(const name of [...new Set(names)].slice(0,7)){
+            buttons[names.indexOf(name)].click();
+            buttons[names.lastIndexOf(name)].click();
+        }
+    }""", names)
+    expect(page.locator(".adv-crown")).to_have_text("공동 1위 달성!")
+    expect(page.locator(".adv-leader [data-place]")).to_have_text("공동 1위")
+    expect(page.locator(".adv-pb-cup,.adv-pop-rows")).to_have_count(0)
+    cs = uploads[-1][1]["save_data"]["challengeRecords"]["cards"]["bestCs"]
+    expect(page.locator(".adv-champion b")).to_have_text(f"{cs / 100:.2f}초")
+    page.get_by_role("button", name="보상 보기").click()
+    expect(page.locator(".adv-pop-rows .adv-pop-row b").first).to_have_text("+300")
+    expect(page.locator(".adv-crown,.adv-pb-cup")).to_have_count(0)
+    context.close()
 
 
 if __name__ == "__main__":

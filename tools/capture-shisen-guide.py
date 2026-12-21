@@ -2,24 +2,20 @@
 # 준비: 이 폴더를 http://localhost:8765 로 띄운 상태(미리보기 서버), Python playwright와 Chromium.
 # 사용법: python -I tools/capture-shisen-guide.py   → art/minigames/shisen/guide/1-match·2-turns·3-clear.png
 #   그다음 python -I tools/prep-art.py --dev-minigame-guide art 로 게임용 사진을 만든다.
-# Claude 테스트 주소(?test=claude)의 빈 저장에 시험용 기록(여관 3레벨)을 넣고, 일반 등급 모험을 사천성이 나올 때까지 시작한다.
+# Codex 테스트 계정으로 일반 등급 모험을 시작한다.
 #   1) 같은 그림 두 장이 선으로 이어지는 순간  2) 판 바깥으로 두 번 꺾여 이어지는 순간  3) 몇 짝만 남고 시간 막대가 줄어든 때
 # 설명서의 표시(marks) 위치는 찍을 때 계산해서 출력한다. MINIGAME_GUIDES.shisen에 옮겨 적는다.
-import json, os, re, shutil, sys, time
+import os, runpy, shutil, sys
+from pathlib import Path
 from playwright.sync_api import sync_playwright
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+open_game = runpy.run_path(str(Path(__file__).with_name("test-layout-ui.py")))["open_adventure_game"]
 OUT = sys.argv[1] if len(sys.argv) > 1 else 'art/minigames/shisen/guide'
-BASE = 'http://localhost:8765'
-KEY = 'test:claude:dev:moonlight-inn-v1'
+BASE = 'http://127.0.0.1:8765/'
 SRC = open('dev/index.html', encoding='utf-8').read()
 # 페이지 안에서 판을 읽어 이을 짝을 찾는 데 게임의 길 찾기 함수를 그대로 쓴다.
 PATH_JS = SRC[SRC.index('function shisenEmpty('):SRC.index('// 이을 수 있는 같은 그림 한 쌍')]
-guests = ['dodoring', 'bami', 'haeba', 'puru', 'dor', 'namuna', 'jinuk', 'bosong']
-seed = {'v': 1, 'heroes': {}, 'parties': [], 'season': 1, 'inn': 3, 'boardBuilt': True, 'innkeeper': '주인장', 'openingCue': '', 'dodoringLetter': 'read',
-        'discovered': guests, 'gold': 5000, 't': 100000, 'lastSeen': int(time.time() * 1000),
-        'minigameGuides': {'sweep': True, 'cards': True, 'dance': True, 'shisen': True},
-        'keeper': {'lv': 40, 'exp': 0, 'hp': 80, 'hpAt': 100000, 'expScale': 2},
-        'guestWorld': {'guestbookGuide': 'read', 'itemGuide': 'read', 'bagUnlocked': True, 'introduced': guests}}
 MOVES = '''([src,turns])=>{eval(src);const t=[...document.querySelectorAll('.ss-tile')];
   const cols=new Set(t.map(e=>e.style.left)).size,rows=t.length/cols;
   const board=t.map(e=>e.disabled?null:e.getAttribute('aria-label'));const out=[];
@@ -33,38 +29,10 @@ def pct(box, frame):
             round(box['width'] / frame['width'] * 100, 1), round(box['height'] / frame['height'] * 100, 1)]
 
 
-def union(a, b, pad=0):
-    x, y = min(a['x'], b['x']) - pad, min(a['y'], b['y']) - pad
-    return {'x': x, 'y': y, 'width': max(a['x'] + a['width'], b['x'] + b['width']) + pad - x, 'height': max(a['y'] + a['height'], b['y'] + b['height']) + pad - y}
-
-
 with sync_playwright() as p:
     chromium = os.environ.get('CHROMIUM') or shutil.which('chromium') or ('/opt/pw-browsers/chromium' if os.path.exists('/opt/pw-browsers/chromium') else None)
     b = p.chromium.launch(executable_path=chromium) if chromium else p.chromium.launch(channel='chrome')
-    page = b.new_context(viewport={'width': 1280, 'height': int(os.environ.get('SHOT_H', 874))}, device_scale_factor=2, has_touch=True).new_page()
-    page.goto(BASE + '/manifest.webmanifest')
-    page.evaluate('([k,s]) => localStorage.setItem(k, s)', [KEY, json.dumps(seed, ensure_ascii=False)])
-    page.goto(BASE + '/dev/?t=12:00&test=claude')
-    page.wait_for_function('document.getElementById("loading").hidden', timeout=90000)
-    if '테스트 · Claude' not in page.title():
-        sys.exit('테스트 표시가 없어요: ' + page.title())
-    page.wait_for_timeout(1500)
-    for _ in range(12):
-        btn = page.locator('#layer button:visible').filter(has_text=re.compile('확인|닫기|접기|다음|시작|받기'))
-        if btn.count() == 0: break
-        btn.first.click(); page.wait_for_timeout(400)
-    page.click('[data-act="village-board"]', timeout=5000); page.wait_for_timeout(500)
-    page.click('#layer [data-act="adventure"]'); page.wait_for_timeout(500)
-    for _ in range(30):
-        page.click('#layer .adv-grade[data-grade="일반"]'); page.wait_for_timeout(150)
-        page.click('#layer .adv-go'); page.wait_for_timeout(300)
-        page.click('#layer [data-act="adv-play"]'); page.wait_for_timeout(800)
-        if page.locator('#layer .adv-field.shisen').count(): break
-        page.click('#layer [data-act="adv-quit"]'); page.wait_for_timeout(300)
-        page.click('#layer [data-act="adv-quit-yes"]'); page.wait_for_timeout(1800)
-        page.click('#layer [data-act="adv-leave"]'); page.wait_for_timeout(400)
-    else:
-        sys.exit('사천성이 나오지 않았어요')
+    _, page = open_game(b, BASE, "shisen", capture=True)
     page.wait_for_selector('.adv-field.shisen.ready', timeout=15000)
     page.wait_for_timeout(600)
     play = page.locator('#layer .adv-play')
@@ -105,6 +73,6 @@ with sync_playwright() as p:
         tiles.nth(ms[0]['i']).tap(); page.wait_for_timeout(60); tiles.nth(ms[0]['j']).tap(); page.wait_for_timeout(500)
     page.wait_for_function("+document.querySelector('.adv-timer i').style.getPropertyValue('--t') < 0.45", timeout=60000, polling=100)
     play.screenshot(path=OUT + '/3-clear.png')
-    print('3 marks box timer', pct(page.locator('.adv-timer').bounding_box(), frame), 'left', pct(page.locator('[data-ss-left]').bounding_box(), frame))
+    print('3 marks box timer', pct(page.locator('.adv-timer').bounding_box(), frame), 'left', pct(page.locator('.adv-round').bounding_box(), frame))
     b.close()
 print('ok')
