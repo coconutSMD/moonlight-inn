@@ -58,7 +58,13 @@ def check(browser):
                 if urlsplit(url).query:
                     assert "or=(position.eq.1,is_me.eq.true)" in url
                     assert query == {"game_id": "cards"}
-                    rows.append({"position": 2, "innkeeper": "솔잎", "best_cs": 1372, "is_me": True, "tied": False})
+                    # Only acknowledge the tie once this victory has been uploaded.
+                    cs = uploads[-1][1]["save_data"].get("challengeRecords", {}).get("cards", {}).get("bestCs")
+                    if cs and cs < 1250:
+                        rows[0].update(best_cs=cs, tied=True)
+                        rows.append({"position": 1, "innkeeper": "솔잎", "best_cs": cs, "is_me": True, "tied": True})
+                    else:
+                        rows.append({"position": 2, "innkeeper": "솔잎", "best_cs": 1372, "is_me": True, "tied": False})
                 route.fulfill(json=rows if query == {"game_id": "cards"} else [])
             else:
                 raise AssertionError(path)
@@ -267,6 +273,24 @@ def check(browser):
     expect(page.locator(".adv-leader bdi")).to_have_text("구름")
     expect(page.locator(".adv-leader b")).to_have_text("12.50초")
     expect(page.locator(".adv-best b")).to_have_text("13.72초")
+    cards = page.locator(".cd-control")
+    expect(cards.first).to_have_attribute("aria-label", re.compile(", "))
+    names = cards.evaluate_all("bs=>bs.map(b=>b.getAttribute('aria-label').split(', ')[1])")
+    expect(cards.first).to_have_attribute("aria-disabled", "false")
+    cards.evaluate_all("""(buttons,names)=>{
+        for(const name of [...new Set(names)].slice(0,7)){
+            buttons[names.indexOf(name)].click();
+            buttons[names.lastIndexOf(name)].click();
+        }
+    }""", names)
+    expect(page.locator(".adv-crown")).to_have_text("공동 1위 달성!")
+    expect(page.locator(".adv-leader [data-place]")).to_have_text("공동 1위")
+    expect(page.locator(".adv-pb-cup,.adv-pop-rows")).to_have_count(0)
+    cs = uploads[-1][1]["save_data"]["challengeRecords"]["cards"]["bestCs"]
+    expect(page.locator(".adv-champion b")).to_have_text(f"{cs / 100:.2f}초")
+    page.get_by_role("button", name="보상 보기").click()
+    expect(page.locator(".adv-pop-rows .adv-pop-row b").first).to_have_text("+300")
+    expect(page.locator(".adv-crown,.adv-pb-cup")).to_have_count(0)
     context.close()
 
 

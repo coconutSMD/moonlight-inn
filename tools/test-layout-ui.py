@@ -960,8 +960,9 @@ def check_shisen_shuffle(browser, url):
 
 
 def check_challenge(browser, url):
-    # 첫 성공, 최고 기록 갱신, 더 느린 성공은 서로 다른 결과를 보여 준다.
-    for previous in (4500, 250, None):
+    # 미리보기 1위는 6.35초다. 첫 판의 1위도 개인 기록 창보다 우선한다.
+    for previous, result in ((4500, "winner"), (4500, "personal"), (250, "slower"),
+                             (None, "first"), (None, "winner")):
         saved = {} if previous is None else {"cards": {"bestCs": previous, "lastCs": 4590}}
         before = "—" if previous is None else f"{previous / 100:.2f}초"
         ctx, page, _ = open_ticket_page(browser, url, inn=3, minigameGuides={"cards": True},
@@ -1003,25 +1004,51 @@ def check_challenge(browser, url):
         for _ in range(3):
             page.locator(".adv-guide-page.on .adv-start").tap()
         expect(cards.first).to_have_attribute("aria-disabled", "false", timeout=15000)
+        if result in ("personal", "first"):
+            page.clock.fast_forward(4500)
         cards.evaluate_all("""(buttons,names)=>{
           for(const name of [...new Set(names)].slice(0,7)){
             buttons[names.indexOf(name)].click();
             buttons[names.lastIndexOf(name)].click();
           }
         }""", names)
-        new_best = previous == 4500
-        expect(page.locator(".adv-result-ok")).to_have_text("최고기록 달성!" if new_best else "챌린지 성공!")
-        expect(page.locator(".adv-pb-cup")).to_have_count(int(new_best))
+        title = {"winner": "랭킹 1위 달성!", "personal": "최고기록 달성!"}.get(result, "챌린지 성공!")
+        expect(page.locator(".adv-result-ok")).to_have_text(title)
+        expect(page.locator(".adv-pb-cup")).to_have_count(int(result == "personal"))
+        expect(page.locator(".adv-crown")).to_have_count(int(result == "winner"))
         expect(page.locator(".adv-pb-sparks")).to_have_count(0)  # 동작 줄이기
-        if previous is None:
-            expect(page.locator(".adv-record strong")).to_have_text("첫 기록!")
-        score = page.evaluate("""() => JSON.parse(localStorage.getItem('test:codex:dev:moonlight-inn-v1'))
-                              .challengeRecords.cards""")
+        def saved_result():
+            return page.evaluate("""() => {
+                const {challengeRecords, keeper, guestWorld, gold} = JSON.parse(
+                    localStorage.getItem('test:codex:dev:moonlight-inn-v1'));
+                return [challengeRecords.cards, keeper.exp, keeper.lv, keeper.hp, guestWorld.items, gold];
+            }""")
+        saved = saved_result()
+        score = saved[0]
         assert 270 <= score["lastCs"] < 4500  # 암기 2.8초 포함, 설명서 60초 제외
         assert score["bestCs"] == min(score["lastCs"], previous or score["lastCs"])
         expect(page.locator(".adv-best b")).to_have_text(f"{score['bestCs'] / 100:.2f}초")
-        expect(page.locator(".adv-record b").first).to_have_text(f"{score['lastCs'] / 100:.2f}초")
-        expect(page.locator(".adv-record.improved")).to_have_count(int(previous is None or new_best))
+        clock = f"{score['lastCs'] / 100:.2f}초"
+        if result in ("winner", "personal"):
+            expect(page.locator(".adv-pop-rows,.adv-result-actions")).to_have_count(0)
+            if result == "winner":
+                expect(page.locator(".adv-champion bdi")).to_have_text("솔잎")
+                expect(page.locator(".adv-champion b")).to_have_text(clock)
+                expect(leader.locator("bdi")).to_have_text("솔잎")
+            else:
+                expect(page.locator(".adv-record b")).to_have_text(clock)
+                expect(page.locator(".adv-previous")).to_contain_text(before)
+            page.get_by_role("button", name="보상 보기", exact=True).tap()
+            assert saved_result() == saved
+            expect(page.locator(".adv-record,.adv-rewards,.adv-podium,.adv-pb-cup")).to_have_count(0)
+        else:
+            expect(page.locator(".adv-rewards")).to_have_count(0)
+            expect(page.locator(".adv-record b").first).to_have_text(clock)
+            if result == "first":
+                expect(page.locator(".adv-record strong")).to_have_text("첫 기록!")
+        expect(page.locator(".adv-result-ok")).to_have_text("챌린지 성공!")
+        expect(page.locator(".adv-pop-rows .adv-pop-row b").first).to_have_text("+300")
+        expect(page.locator('[data-act="adv-retry"]')).to_be_visible()
         expect(page.locator('[data-act="challenge-rank"]')).to_have_count(0)
         page.locator('[data-act="adv-leave"]').tap()
         page.locator(".adv .inn-close").tap()
