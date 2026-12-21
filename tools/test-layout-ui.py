@@ -982,7 +982,15 @@ def check_challenge(browser, url):
         leader = page.locator(".adv-leader")
         expect(leader.locator("bdi")).to_have_text("솔잎" if previous < 635 else "별밤지기")
         expect(leader.locator("b")).to_have_text(f"{min(previous, 635) / 100:.2f}초")
-        assert page.locator(".adv-hud").evaluate("e=>e.scrollWidth<=e.clientWidth")
+        assert page.locator(".adv-hud").evaluate("""hud => {
+            const rect = sel => hud.querySelector(sel).getBoundingClientRect();
+            const frame = hud.getBoundingClientRect(), times = rect('.adv-records');
+            return hud.scrollWidth <= hud.clientWidth &&
+                Math.abs(times.left + times.right - frame.left - frame.right) < 1 &&
+                rect('.adv-progress').right <= times.left &&
+                rect('.adv-leader').right <= rect('.adv-best').left &&
+                times.right <= Math.min(rect('.adv-lives').left, rect('.adv-help').left);
+        }""")
         cards = page.locator(".cd-control")
         expect(cards.first).to_have_attribute("aria-label", re.compile(", "), timeout=15000)
         names = cards.evaluate_all("bs=>bs.map(b=>b.getAttribute('aria-label').split(', ')[1])")
