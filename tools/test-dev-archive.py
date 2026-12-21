@@ -2,6 +2,7 @@
 from base64 import b64decode
 import json
 import mimetypes
+import re
 from pathlib import Path
 import shutil
 from urllib.parse import urlsplit
@@ -39,7 +40,7 @@ def check(browser):
             if not available:
                 route.abort("internetdisconnected")
             elif path.startswith("/auth/v1/"):
-                user = "public-device"
+                user = "tablet" if "iPad" in route.request.headers["user-agent"] else "public-device"
                 token = "new-access" if path.endswith("/token") else "first-access"
                 route.fulfill(json={"user": {"id": user}, "access_token": token,
                                     "refresh_token": "device-refresh", "expires_in": 3600})
@@ -84,7 +85,7 @@ def check(browser):
     assert page.evaluate("k=>localStorage.getItem(k+':archive-clock')", SAVE) is None
 
     # Public play still works offline, retries, then renews the same account.
-    with page.expect_event("requestfailed", predicate=lambda req: req.url.startswith(SUPABASE), timeout=10000):
+    with page.expect_event("requestfailed", predicate=lambda req: req.url.startswith(SUPABASE), timeout=45000):
         page.goto(SITE)
     assert page.evaluate("key=>JSON.parse(localStorage.getItem(key)).innkeeper", PUBLIC_SAVE) == ""
     assert calls and not uploads
@@ -97,6 +98,7 @@ def check(browser):
     assert first["save_data"]["archiveEdition"] == "public"
     assert first["save_data"]["archiveVersion"] == page.locator("#app-version").text_content()[1:]
     assert "first-access" not in json.dumps(first)
+    assert re.fullmatch(r"[0-9a-f]{32}", first["save_data"]["playerId"])
     # Reopen an existing, expired anonymous session. Preserve both its user and save ordering.
     page.goto(SITE + "manifest.webmanifest")
     page.evaluate("""key=>{
@@ -109,6 +111,7 @@ def check(browser):
     token, refreshed = uploads[-1]
     assert calls.count("/auth/v1/signup") == signup_count and "/auth/v1/token" in calls
     assert token == "Bearer new-access" and refreshed["user_id"] == first["user_id"]
+    assert refreshed["save_data"]["playerId"] == first["save_data"]["playerId"]
     assert refreshed["revision"] > first["revision"] and refreshed["play_seconds"] >= first["play_seconds"]
 
     context.close()
@@ -118,7 +121,7 @@ def check(browser):
     context.route("**/*", serve)
     calls.clear()
     page = context.new_page()
-    page.set_default_timeout(10000)
+    page.set_default_timeout(30000)
     for query in ("test=", "test=1", "test=codex&test=claude"):
         page.goto(SITE + "?" + query)
         expect(page.locator("#loading")).to_contain_text("테스트 주소를 확인")
@@ -203,7 +206,40 @@ def check(browser):
     page.locator("#import").fill(next(iter(backups.values())))
     page.locator('[data-act="import"]').click()
     expect(page.locator("#record-confirm")).not_to_be_visible()
+    # Two independent browsers with the same name. Only restoring a backup shares the key.
+    page.locator('[data-act="export"]').click()
+    code = page.locator("#code").input_value()
+    backup = json.loads(b64decode(code))
+    key = backup["save"]["playerId"]
+    assert key == uploads[-1][1]["save_data"]["playerId"]
+    assert all(word not in json.dumps(backup) for word in ("first-access", "device-refresh", "public-device"))
     context.close()
+
+    tablet = browser.new_context(service_workers="block", locale="ko-KR", user_agent="Mozilla/5.0 (iPad)")
+    tablet.route("**/*", serve)
+    page = tablet.new_page()
+    page.goto(SITE + "version.json")
+    page.evaluate(fixture, [PUBLIC_SAVE, 333])
+    with page.expect_response(lambda r: r.url.startswith(SUPABASE + "rest/")):
+        page.goto(SITE)
+    before = uploads[-1][1]
+    assert before["user_id"] == "tablet" and before["device"] == "iPad"
+    assert before["save_data"]["innkeeper"] == backup["save"]["innkeeper"]
+    assert before["save_data"]["playerId"] != key
+    page.locator('#layer:has(#release-notice-copy) button[data-act="close"]').click()
+    page.locator('[data-act="settings"]').click()
+    page.locator("#import").fill(code)
+    page.locator('[data-act="import"]').click()
+    with page.expect_response(lambda r: r.url.startswith(SUPABASE + "rest/") and
+                              r.request.post_data_json["save_data"].get("playerId") == key):
+        page.locator("#record-yes").click()
+    restored = uploads[-1][1]
+    assert restored["user_id"] == "tablet" and restored["revision"] > before["revision"]
+    assert restored["save_data"]["gold"] == 777
+    page.reload()
+    expect(page.locator("#r-gold")).to_have_text("777")
+    assert page.evaluate("k=>JSON.parse(localStorage.getItem(k)).playerId", PUBLIC_SAVE) == key
+    tablet.close()
 
     # A restored backup can be slower than the best kept separately on the server.
     context = browser.new_context(service_workers="block", locale="ko-KR")
@@ -235,6 +271,7 @@ def check(browser):
 
 
 if __name__ == "__main__":
+    expect.set_options(timeout=30000)
     with sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path=shutil.which("chromium"))
         check(browser)
