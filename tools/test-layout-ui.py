@@ -988,7 +988,8 @@ def check_challenge(browser, url):
             return hud.scrollWidth <= hud.clientWidth &&
                 Math.abs(times.left + times.right - frame.left - frame.right) < 1 &&
                 rect('.adv-progress').right <= times.left &&
-                rect('.adv-leader').right <= rect('.adv-best').left &&
+                rect('.adv-best').left - rect('.adv-leader').right >= 24 &&
+                Math.abs(rect('.adv-leader b').bottom - rect('.adv-best b').bottom) < 1 &&
                 times.right <= Math.min(rect('.adv-lives').left, rect('.adv-help').left);
         }""")
         cards = page.locator(".cd-control")
