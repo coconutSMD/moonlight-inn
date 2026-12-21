@@ -55,7 +55,11 @@ def check(browser):
                 assert set(query) == {"game_id"}
                 rows = [{"position": 1, "innkeeper": "구름", "best_cs": 1250,
                          "is_me": False, "tied": False, "outfit": {}}]
-                if urlsplit(url).query:
+                assert urlsplit(url).query
+                if "position=eq.1&limit=1" in url:
+                    assert "is_me" not in url
+                    assert query == {"game_id": "cards"}
+                else:
                     assert "or=(position.eq.1,is_me.eq.true)" in url
                     assert query == {"game_id": "cards"}
                     # Only acknowledge the tie once this victory has been uploaded.
@@ -165,10 +169,7 @@ def check(browser):
             )
             page.wait_for_function("""() => Array.from(document.querySelectorAll('.rank-look img'))
               .filter(i => i.naturalWidth && i.src.startsWith('data:')).length === 3""")
-            page.get_by_label("랭킹 종류").select_option("sweep")
-            expect(page.locator(".rank-score").first).to_be_visible()
-            expect(page.locator(".rank-mine")).to_have_count(0)
-            expect(page.locator(".rank-personal")).to_contain_text("내 최고 기록 —")
+            expect(page.locator(".ranking-panel select,.rank-personal,.rank-score")).to_have_count(0)
             page.locator(".rank-header .inn-close").click()
         page.locator('[data-act="settings"]').click()
         page.locator('[data-act="export"]').click()
@@ -200,12 +201,9 @@ def check(browser):
     expect(page.locator("#r-gold")).to_have_text("777")
     page.locator('#layer:has(#release-notice-copy) button[data-act="close"]').click()
     page.get_by_role("button", name="랭킹", exact=True).click()
-    page.get_by_label("랭킹 종류").select_option("cards")
-    expect(page.get_by_label("난이도", exact=True)).to_have_count(0)
-    expect(page.locator(".rank-score")).to_have_text("12.50초")
-    page.get_by_label("랭킹 종류").select_option("shisen")
-    expect(page.locator(".rank-note")).to_have_text("아직 클리어 기록이 없어요.")
-    expect(page.locator(".rank-score")).to_have_count(0)
+    expect(page.locator(".rank-note")).to_have_text("아직 등록된 주인장이 없어요.")
+    expect(page.locator(".ranking-panel select,.rank-personal,.rank-score")).to_have_count(0)
+    assert "/rest/v1/rpc/moryang_minigame_rankings" not in calls
     page.locator(".rank-header .inn-close").click()
     page.locator('[data-act="settings"]').click()
     page.locator("#import").fill(next(iter(backups.values())))
@@ -256,7 +254,7 @@ def check(browser):
       const save=JSON.parse(localStorage.getItem(key));
       Object.assign(save,{innkeeper:"솔잎",inn:3,boardBuilt:true,welcomeLevels:[2,3],
         updateGift18:"seen",updateGift18Books:"seen",minigameGuides:{cards:true},
-        challengeRecords:{cards:{bestCs:1590,lastCs:1590}}});
+        keeper:{lv:21,hp:40,expScale:2},challengeRecords:{cards:{bestCs:1590,lastCs:1590}}});
       save.guestWorld.bagUnlocked=true;
       localStorage.setItem(key,JSON.stringify(save));
       localStorage.setItem(key+":public:confirmed-release","999.0");
@@ -265,6 +263,30 @@ def check(browser):
     expect(page.locator("#loading")).to_be_hidden(timeout=30000)
     page.locator(".village-board").click()
     page.locator('[data-act="adventure"]').click()
+    # A faster ordinary clear must neither sync the restored PB nor replace it.
+    page.locator(".adv-go").click()
+    page.evaluate("""()=>{
+      const random=Math.random;
+      let rolls=2;
+      Math.random=()=>rolls-- > 0 ? .7 : random();
+      try { document.querySelector('[data-act=adv-play]').click(); } finally { Math.random=random; }
+    }""")
+    expect(page.locator(".adv-leader bdi")).to_have_text("구름")
+    expect(page.locator(".adv-leader b")).to_have_text("12.50초")
+    expect(page.locator(".adv-best")).to_have_count(0)
+    cards = page.locator(".cd-control")
+    expect(cards.first).to_have_attribute("aria-label", re.compile(", "))
+    names = cards.evaluate_all("bs=>bs.map(b=>b.getAttribute('aria-label').split(', ')[1])")
+    expect(cards.first).to_have_attribute("aria-disabled", "false")
+    cards.evaluate_all("""(buttons,names)=>{
+        for(const name of [...new Set(names)].slice(0,3)){
+            buttons[names.indexOf(name)].click();
+            buttons[names.lastIndexOf(name)].click();
+        }
+    }""", names)
+    expect(page.locator(".adv-result-ok")).to_have_text("모험 성공!")
+    expect(page.locator(".adv-record,.adv-crown,.adv-pb-cup")).to_have_count(0)
+    page.locator('[data-act="adv-leave"]').click()
     page.locator('[data-act="adv-challenge"]').click()
     page.locator(".challenge-card[data-id=cards]").click()
     page.locator(".adv-go").click()

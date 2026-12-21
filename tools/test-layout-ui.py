@@ -927,6 +927,10 @@ def check_adventure_guides(browser, url):
         expect(guide).to_be_visible()
         expect(page.locator(".adv-round")).to_have_text(progress)
         expect(page.locator(".adv-time span")).to_have_text(time)
+        leaders = {"sweep": "20.12초", "dance": "19.86초", "cards": "6.35초", "shisen": "27.42초"}
+        expect(page.locator(".adv-leader bdi")).to_have_text("별밤지기")
+        expect(page.locator(".adv-leader b")).to_have_text(leaders[game])
+        expect(page.locator(".adv-best")).to_have_count(0)
         expect(page.locator(".adv-head")).not_to_contain_text(re.compile("기억해요|외워요|따라 해요|Round"))
         page.evaluate("document.fonts.ready")
         for width, height in ((1183, 842), (1000, 750), (960, 600), (800, 550)):
@@ -976,7 +980,10 @@ def check_shisen_shuffle(browser, url):
             expect(page.locator(".ss-tile:visible")).to_have_count(remaining * 2)
         expect(page.locator(".adv-result-ok")).to_have_text("모험 성공!")
         expect(page.locator(".adv-record")).to_have_count(0)
-        expect(page.locator(".adv-best, .adv-leader")).to_have_count(0)
+        expect(page.locator(".adv-best,.adv-crown,.adv-pb-cup")).to_have_count(0)
+        expect(page.locator(".adv-leader b")).to_have_text("27.42초")
+        assert page.evaluate("""() => Object.keys(JSON.parse(localStorage.getItem(
+            'test:codex:dev:moonlight-inn-v1')).challengeRecords).length""") == 0
         ctx.close()
 
 
@@ -1076,21 +1083,10 @@ def check_challenge(browser, url):
         page.get_by_role("button", name="랭킹", exact=True).tap()
         expect(page.locator("#ranking-title")).to_have_text("이달의 여관 주인")
         expect(page.get_by_role("button", name="챌린지", exact=True)).to_have_count(0)
-        picker = page.get_by_role("combobox", name="랭킹 종류")
-        expect(picker).to_have_value("")
-        expect(picker.locator("option")).to_have_text(
-            ["이달의 여관 주인", "숲길 청소", "댄스 연습", "카드 짝 맞추기", "사천성"]
+        expect(page.locator(".ranking-panel select,.rank-personal,.rank-score")).to_have_count(0)
+        expect(page.locator(".rank-columns span")).to_have_text(
+            ["순위", "주인장", "플레이어 레벨", "여관 레벨"]
         )
-        picker.select_option("cards")
-        expect(page.locator("#ranking-title")).to_have_text("카드 짝 맞추기")
-        expect(page.locator(".rank-mine .rank-score")).to_have_text(f"{score['bestCs'] / 100:.2f}초")
-        picker.select_option("dance")
-        expect(page.locator(".rank-mine")).to_have_count(0)
-        expect(page.locator(".rank-personal")).to_contain_text("내 최고 기록 —")
-        picker.select_option("")
-        expect(page.locator("#ranking-title")).to_have_text("이달의 여관 주인")
-        expect(page.locator(".rank-personal")).to_be_hidden()
-        expect(page.locator(".rank-score")).to_have_count(0)
         ctx.close()
 
 
