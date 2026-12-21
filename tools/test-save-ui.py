@@ -76,10 +76,15 @@ def check_release_notice(browser, game_url, save_key, captures=None):
 
     def check_gift(status):
         saved = page.evaluate("key=>JSON.parse(localStorage.getItem(key))", save_key)
+        books = saved["guestWorld"]["items"].get("recipe-book:일반", 0)
         if save_key == PUBLIC_KEY:
             assert (saved["costume"]["tickets"], saved["innTickets"], saved["updateGift18"]) == (1, 3, status)
+            assert books == 2 and saved["updateGift18Books"]
+            if status == "sent":
+                expect(page.locator("#update-gift-18 > div > span")).to_have_text(
+                    ["코스튬 뽑기권 1장", "여관 티켓 3장", "일반 레시피북 2권"])
         else:
-            assert not saved["costume"]["tickets"] and not saved["innTickets"]
+            assert not saved["costume"]["tickets"] and not saved["innTickets"] and not books
         expect(page.locator("#update-gift-18")).to_have_count(int(save_key == PUBLIC_KEY and status == "sent"))
 
     check_gift("sent")
@@ -94,7 +99,11 @@ def check_release_notice(browser, game_url, save_key, captures=None):
             const r=sheet.getBoundingClientRect(), heading=sheet.querySelector('h2'), copy=sheet.querySelector('p');
             return parseFloat(getComputedStyle(heading).fontSize)>parseFloat(getComputedStyle(copy).fontSize)
                 && r.left>=0 && r.right<=innerWidth && r.top>=0 && r.bottom<=innerHeight
-                && sheet.scrollWidth<=sheet.clientWidth+1 && sheet.querySelector('button').getBoundingClientRect().height>=44;
+                && sheet.scrollWidth<=sheet.clientWidth+1 && sheet.querySelector('button').getBoundingClientRect().height>=44
+                && [...sheet.querySelectorAll('#update-gift-18 > div > span')].every(item=>{
+                    const b=item.getBoundingClientRect();
+                    return b.left>=r.left && b.right<=r.right && item.querySelector('img').naturalWidth>0;
+                });
         }"""), (w, h)
         if captures and w in (1000, 390):
             page.screenshot(path=captures / f"moryang-update-notice-{w}.png")
@@ -107,6 +116,8 @@ def check_release_notice(browser, game_url, save_key, captures=None):
     page.get_by_role("dialog", name="마을 게시판 건설 완료!").get_by_role("button", name="확인").tap()
     expect(page.locator("#r-gold")).to_have_text("416")
     expect(page.locator(".news-button[data-unread]")).to_be_visible()
+    # The two books can be the first items. Do not force a bag visit after the gift.
+    expect(page.locator('#upgrade-guide[data-step="bag"]')).not_to_be_visible()
 
     # The existing foreground update check loads a hotfix with the same display version.
     build = "000000000003"
@@ -678,6 +689,11 @@ def check_adventure_start(browser, public, *, dev=True):
             assert s["adventureRun"] is None and s["keeper"]["hp"] == hp and s["keeper"]["exp"] == 0
 
         hp = saved()["keeper"]["hp"]
+        if not dev:
+            # An existing v1.8 recipient only gets the two books, with no repeated popup.
+            assert saved()["guestWorld"]["items"]["recipe-book:일반"] == 2
+            assert saved()["updateGift18"] == "seen" and not saved()["innTickets"]
+            expect(page.locator("#update-gift-18")).to_have_count(0)
         tap("village-board")
         tap("adventure")
         start()

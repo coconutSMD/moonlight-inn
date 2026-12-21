@@ -126,23 +126,46 @@ if (api.PUBLIC !== undefined) {
     '새로운 손님이 왔습니다!', '출석 이벤트를 시작합니다!', '배경음악이 추가되었습니다', '시스템 개선', '버그 수정'
   ]);
   assert.strictEqual(api.LATEST_NEWS, api.NEWS[0].v);
-  // 상점 해금 전에도 접속 선물을 먼저 받고, 창을 확인하거나 뽑기권을 써도 다시 받지 않는다.
+  // 식당·상점 해금 전에도 접속 선물을 받고, 창을 닫거나 전부 써도 다시 받지 않는다.
+  const commonBook='recipe-book:일반';
   for (const inn of [1, 6]) {
     const s = api.newState();
     Object.assign(s, {inn, innkeeper:'솔잎', innTickets:7, welcomeLevels:[2,3,5]});
     s.costume.tickets=2;
     delete s.updateGift18;
+    delete s.updateGift18Books;
     const old=api.parseSave(JSON.stringify(s));
     assert.strictEqual(api.grantUpdateGift18(old),true);
     assert.deepStrictEqual([old.costume.tickets, old.innTickets, old.updateGift18],[3,10,'sent']);
+    assert.strictEqual(old.guestWorld.items[commonBook],2);
+    assert.ok(old.guestWorld.unread.bag.includes(commonBook));
+    assert.deepStrictEqual(api.recipeBookChoices(old,api.ITEM_CATALOG.get(commonBook)),[]);
     const reloaded=api.parseSave(JSON.stringify(old));
     assert.strictEqual(api.grantUpdateGift18(reloaded),false);
+    assert.strictEqual(reloaded.guestWorld.items[commonBook],2);
     reloaded.updateGift18='seen';
     reloaded.innTickets=0;
     reloaded.costume.tickets=0;
+    delete reloaded.guestWorld.items[commonBook];
     const spent=api.parseSave(JSON.stringify(reloaded));
     assert.strictEqual(api.grantUpdateGift18(spent),false);
     assert.deepStrictEqual([spent.costume.tickets,spent.innTickets],[0,0]);
+    assert.strictEqual(spent.guestWorld.items[commonBook],undefined);
+  }
+  // 기존 v1.8 저장은 수령 창을 확인했든 아니든 레시피북만 한 번 더한다.
+  for (const status of ['sent','seen']) {
+    const s=api.newState();
+    Object.assign(s,{inn:5,restaurantBuilt:true,welcomeLevels:[2,3,5],updateGift18:status,innTickets:4});
+    delete s.updateGift18Books;
+    s.guestWorld.items[commonBook]=3;
+    const old=api.parseSave(JSON.stringify(s));
+    assert.strictEqual(api.grantUpdateGift18(old),true);
+    assert.deepStrictEqual([old.updateGift18,old.costume.tickets,old.innTickets],[status,0,4]);
+    assert.strictEqual(old.guestWorld.items[commonBook],5);
+    assert.ok(api.recipeBookChoices(old,api.ITEM_CATALOG.get(commonBook)).length);
+    const reloaded=api.parseSave(JSON.stringify(old));
+    assert.strictEqual(api.grantUpdateGift18(reloaded),false);
+    assert.strictEqual(reloaded.guestWorld.items[commonBook],5);
   }
   const fresh = api.newState();
   assert.strictEqual(fresh.guestWorld.readNews, api.LATEST_NEWS, '새로 시작하면 뉴스 점이 없어야 해요');
