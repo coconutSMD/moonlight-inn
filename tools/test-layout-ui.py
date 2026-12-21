@@ -917,6 +917,22 @@ def open_adventure_game(browser, url, game, *, grade="일반", capture=False, gu
     return ctx, page
 
 
+def check_record_position(page):
+    """Center the record group in the space between the actual progress and controls."""
+    assert page.locator(".adv-hud").evaluate("""hud => {
+        const rect = sel => hud.querySelector(sel).getBoundingClientRect();
+        const records = rect('.adv-records'), left = records.left - rect('.adv-progress').right;
+        const right = Math.min(rect('.adv-help').left,
+            hud.querySelector('.adv-lives')?.getBoundingClientRect().left ?? Infinity) - records.right;
+        const size = sel => parseFloat(getComputedStyle(hud.querySelector(sel)).fontSize);
+        return hud.scrollWidth <= hud.clientWidth && left > 0 && right > 0 && Math.abs(left - right) < 1 &&
+            size('.adv-leader bdi') > size('.adv-leader [data-place]') &&
+            (!hud.querySelector('.adv-best') ||
+                (rect('.adv-best').left - rect('.adv-leader').right >= 24 &&
+                 Math.abs(rect('.adv-leader b').bottom - rect('.adv-best b').bottom) < 1));
+    }""")
+
+
 def check_adventure_guides(browser, url):
     """The timer stays still under help. All three pages must clear the wooden frame."""
     games = {"sweep": ("라운드 1/5", "7초"), "dance": ("라운드 1/3", "15초"),
@@ -947,6 +963,7 @@ def check_adventure_guides(browser, url):
                            (el.tagName !== 'BUTTON' || b.height >= 44);
                   });
             }""", timeout=4000)
+            check_record_position(page)
         for i in range(1, 4):
             active = guide.locator(".adv-guide-page.on")
             expect(active.locator(".adv-guide-count")).to_have_text(f"{i} / 3")
@@ -1001,6 +1018,9 @@ def check_challenge_shisen(browser, url):
         page.locator('[data-act="adv-play"]').tap()
         expect(page.locator(".shisen.ready")).to_be_visible()
         expect(page.locator(".adv-round")).to_have_text("짝 0/30")
+        expect(page.locator(".adv-time span")).to_have_text("50초")
+        expect(page.locator(".adv-leader bdi")).to_have_text("별밤지기")
+        check_record_position(page)
         tiles = page.locator(".ss-tile")
         expect(tiles).to_have_count(60)
         assert tiles.evaluate_all("""(tiles, cols) => {
@@ -1041,16 +1061,7 @@ def check_challenge(browser, url):
         leader = page.locator(".adv-leader")
         expect(leader.locator("bdi")).to_have_text("솔잎" if previous is not None and previous < 635 else "별밤지기")
         expect(leader.locator("b")).to_have_text(f"{min(previous or 635, 635) / 100:.2f}초")
-        assert page.locator(".adv-hud").evaluate("""hud => {
-            const rect = sel => hud.querySelector(sel).getBoundingClientRect();
-            const frame = hud.getBoundingClientRect(), times = rect('.adv-records');
-            return hud.scrollWidth <= hud.clientWidth &&
-                Math.abs(times.left + times.right - frame.left - frame.right) < 1 &&
-                rect('.adv-progress').right <= times.left &&
-                rect('.adv-best').left - rect('.adv-leader').right >= 24 &&
-                Math.abs(rect('.adv-leader b').bottom - rect('.adv-best b').bottom) < 1 &&
-                times.right <= Math.min(rect('.adv-lives').left, rect('.adv-help').left);
-        }""")
+        check_record_position(page)
         cards = page.locator(".cd-control")
         expect(cards.first).to_have_attribute("aria-label", re.compile(", "), timeout=15000)
         names = cards.evaluate_all("bs=>bs.map(b=>b.getAttribute('aria-label').split(', ')[1])")
