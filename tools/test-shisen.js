@@ -65,7 +65,8 @@ assert.equal(shisenDeal(2, 2, [0, 1, 2, 3], [0, 0, 0, 1]), null);
 const shisen = game.MINIGAMES.find(g => g.id === 'shisen');
 assert.ok(shisen, '사천성이 MINIGAMES에 있어야 해요');
 // 낮은 화면에서 눕힌 판(레어 10×4, 고급 13×4)도 같은 방법으로 시험한다.
-const shapes = game.PLAYER_ADVENTURE_GRADES.map(grade => [grade, shisen.levels[grade]]);
+const grades = [...game.PLAYER_ADVENTURE_GRADES, '영웅'];
+const shapes = grades.map(grade => [grade, shisen.levels[grade]]);
 shapes.push(['레어 눕힘', { ...shisen.levels['레어'], cols: 10, rows: 4 }], ['고급 눕힘', { ...shisen.levels['고급'], cols: 13, rows: 4 }]);
 for (const [grade, level] of shapes) {
   assert.ok(level, grade + ' 난이도');
@@ -104,7 +105,7 @@ for (const [grade, level] of shapes) {
 }
 // 등급이 오를수록 한 쌍에 주는 시간은 줄고 벌칙은 늘거나 같다.
 {
-  const lv = game.PLAYER_ADVENTURE_GRADES.map(g => shisen.levels[g]);
+  const lv = grades.map(g => shisen.levels[g]);
   for (let i = 1; i < lv.length; i++) {
     const per = l => l.seconds / (l.cols * l.rows / 2);
     assert.ok(per(lv[i]) <= per(lv[i - 1]), '한 쌍당 시간');

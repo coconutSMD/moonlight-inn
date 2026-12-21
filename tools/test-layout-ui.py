@@ -847,6 +847,7 @@ def check_board_adventure_levels(browser, url):
     page.locator('.village-board').tap()
     expect(page.locator('.board-requests')).to_be_disabled()
     page.locator('[data-act="adventure"]').tap()
+    expect(page.locator('[data-act=adv-challenge]')).to_be_disabled()
     grades = page.locator('.adv-grade')
     expect(grades.locator('.adv-grade-name')).to_have_text(['일반', '희귀', '레어', '고급'])
     expect(grades.locator('small')).to_have_text(['3', '5', '여관 3레벨 해금', '여관 3레벨 해금'])
@@ -861,6 +862,7 @@ def check_board_adventure_levels(browser, url):
         expect(grades.nth(1)).to_have_attribute('aria-checked', 'true')
     page.clock.set_fixed_time(start + timedelta(seconds=5))
     expect(grades.locator('small')).to_have_text(['3', '5', '7', '9'])
+    expect(page.locator('[data-act=adv-challenge]')).to_be_enabled()
     expect(grades.nth(1)).to_have_attribute('aria-checked', 'true')
     for i in (2, 3):
         grades.nth(i).tap()
@@ -903,6 +905,56 @@ def check_shisen_shuffle(browser, url):
             expect(left).to_have_text(f"남은 짝 {remaining}")
             expect(page.locator(".ss-tile:visible")).to_have_count(remaining * 2)
         expect(page.locator(".adv-result-ok")).to_have_text("모험 성공!")
+        expect(page.locator(".adv-record")).to_have_count(0)
+        expect(page.locator(".adv-best")).to_have_count(0)
+        ctx.close()
+
+
+def check_challenge(browser, url):
+    # 같은 영웅 카드 판에서 최고 기록 갱신과 미갱신을 모두 확인한다.
+    for previous in (4500, 250):
+        ctx, page, _ = open_ticket_page(browser, url, inn=3, minigameGuides={"cards": True},
+                                        guestWorld={"bagUnlocked": True},
+                                        challengeRecords={"cards": {"bestCs": previous, "lastCs": 4590}})
+        page.locator(".village-board").tap()
+        page.locator('[data-act="adventure"]').tap()
+        page.locator('[data-act="adv-challenge"]').tap()
+        expect(page.locator(".challenge-card")).to_have_count(4)
+        card = page.locator(".challenge-card[data-id=cards]")
+        expect(card.locator("strong")).to_have_text(f"{previous / 100:.2f}초")
+        card.tap()
+        page.locator(".adv-go").tap()
+        expect(page.locator(".adv-cost")).to_have_text("10")
+        expect(page.locator(".adv-pop-row b")).to_have_text("+300")
+        page.locator('[data-act="adv-play"]').tap()
+        expect(page.locator(".adv-best b")).to_have_text(f"{previous / 100:.2f}초")
+        cards = page.locator(".cd-control")
+        expect(cards.first).to_have_attribute("aria-label", re.compile(", "), timeout=15000)
+        names = cards.evaluate_all("bs=>bs.map(b=>b.getAttribute('aria-label').split(', ')[1])")
+        assert len(names) == 24
+        page.locator(".adv-help").tap()
+        page.clock.fast_forward(60000)
+        for _ in range(3):
+            page.locator(".adv-guide-page.on .adv-start").tap()
+        expect(cards.first).to_have_attribute("aria-disabled", "false", timeout=15000)
+        cards.evaluate_all("""(buttons,names)=>{
+          for(const name of [...new Set(names)].slice(0,7)){
+            buttons[names.indexOf(name)].click();
+            buttons[names.lastIndexOf(name)].click();
+          }
+        }""", names)
+        expect(page.locator(".adv-result-ok")).to_have_text("챌린지 성공!")
+        score = page.evaluate("""() => JSON.parse(localStorage.getItem('test:codex:dev:moonlight-inn-v1'))
+                              .challengeRecords.cards""")
+        assert 270 <= score["lastCs"] < 4500  # 암기 2.8초 포함, 설명서 60초 제외
+        assert score["bestCs"] == min(score["lastCs"], previous)
+        expect(page.locator(".adv-record b").first).to_have_text(f"{score['lastCs'] / 100:.2f}초")
+        expect(page.locator(".adv-record.improved")).to_have_count(int(previous > score["lastCs"]))
+        page.locator('[data-act="challenge-rank"]').tap()
+        expect(page.get_by_label("미니게임 종류")).to_have_value("cards")
+        expect(page.locator(".rank-mine .rank-score")).to_have_text(f"{score['bestCs'] / 100:.2f}초")
+        page.get_by_label("미니게임 종류").select_option("dance")
+        expect(page.locator(".rank-mine")).to_have_count(0)
         ctx.close()
 
 
@@ -4126,6 +4178,7 @@ if __name__ == "__main__":
             check_level7_visit(browser, url, guest, public=True)
         check_board_adventure_levels(browser, url)
         check_shisen_shuffle(browser, url)
+        check_challenge(browser, url)
         check_inn_five_price(browser, url)
         check_farm_recipe_book(browser, url)
         check_ipad_menus(browser, url)

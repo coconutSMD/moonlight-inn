@@ -46,6 +46,15 @@ def check(browser):
             elif path == "/rest/v1/moryang_dev_saves":
                 uploads.append((route.request.headers["authorization"], route.request.post_data_json))
                 route.fulfill(status=201, body="")
+            elif path == "/rest/v1/rpc/moryang_rankings":
+                route.fulfill(json=[])
+            elif path == "/rest/v1/rpc/moryang_minigame_rankings":
+                assert route.request.headers["authorization"].startswith("Bearer ")
+                query = route.request.post_data_json
+                assert set(query) == {"game_id"}
+                rows = [{"position": 1, "innkeeper": "구름", "best_cs": 1250,
+                         "is_me": False, "tied": False, "outfit": {}}]
+                route.fulfill(json=rows if query == {"game_id": "cards"} else [])
             else:
                 raise AssertionError(path)
         else:
@@ -136,13 +145,17 @@ def check(browser):
                 expect(steps.nth(i)).to_have_attribute("alt", "1위" if place == 1 else "공동 2위")
                 assert f"podium-rank{place}.webp" in steps.nth(i).get_attribute("src")
             page.wait_for_function("""() => [...document.querySelectorAll('.rank-step')]
-              .every(img => img.naturalWidth === 256 && img.naturalHeight === 192)""")
+              .every(img => img.naturalWidth === 768 && img.naturalHeight === 576)""")
             expect(page.locator(".rank-row strong").nth(3)).to_have_text("4위")
             expect(page.locator(".rank-columns span")).to_have_text(
                 ["순위", "주인장", "플레이어 레벨", "여관 레벨"]
             )
             page.wait_for_function("""() => Array.from(document.querySelectorAll('.rank-look img'))
               .filter(i => i.naturalWidth && i.src.startsWith('data:')).length === 3""")
+            page.get_by_role("button", name="챌린지", exact=True).click()
+            expect(page.locator(".rank-score").first).to_be_visible()
+            expect(page.locator(".rank-mine")).to_have_count(0)
+            expect(page.locator(".rank-personal")).to_contain_text("내 최고 기록 —")
             page.locator(".rank-header .inn-close").click()
         page.locator('[data-act="settings"]').click()
         page.locator('[data-act="export"]').click()
@@ -173,6 +186,15 @@ def check(browser):
     expect(page.locator("#test-profile")).to_be_hidden()
     expect(page.locator("#r-gold")).to_have_text("777")
     page.locator('#layer:has(#release-notice-copy) button[data-act="close"]').click()
+    page.get_by_role("button", name="랭킹", exact=True).click()
+    page.get_by_role("button", name="챌린지", exact=True).click()
+    page.get_by_label("미니게임 종류").select_option("cards")
+    expect(page.get_by_label("난이도", exact=True)).to_have_count(0)
+    expect(page.locator(".rank-score")).to_have_text("12.50초")
+    page.get_by_label("미니게임 종류").select_option("shisen")
+    expect(page.locator(".rank-note")).to_have_text("아직 클리어 기록이 없어요.")
+    expect(page.locator(".rank-score")).to_have_count(0)
+    page.locator(".rank-header .inn-close").click()
     page.locator('[data-act="settings"]').click()
     page.locator("#import").fill(next(iter(backups.values())))
     page.locator('[data-act="import"]').click()
