@@ -485,6 +485,37 @@ assert.equal(jinuk.adventureRank, 'F');
 assert.equal(jinuk.firstVisitWhen({ hotSpringLevel: 0, hotSpringBuildEnd: 1 }), false);
 assert.equal(jinuk.firstVisitWhen({ hotSpringLevel: 1 }), true);
 const worldArt = JSON.parse(html.match(/const WORLD=(.*);\n\/\/ ===== WORLD DATA END/)[1]);
+// 회전 도중에는 불투명도를 유지하고 인사 뒤에는 옆모습으로 되돌아가지 않는다.
+{
+  const source=html.slice(html.indexOf('const GUEST_FADE_MS='),html.indexOf('function playGuestWalks('));
+  const {pose,fade}=new Function('WALK_CYCLE_MS',source+';return {pose:guestWalkPose,fade:GUEST_FADE_MS}')(800);
+  for(const [id,art] of Object.entries(worldArt.guests)){
+    const stride=art.sideWalk||art.walk;
+    for(const entering of [true,false]){
+      const turn=entering?art.arrive:art.depart;
+      const start=entering?800:fade;
+      for(const greetingPose of entering?[null,art.front]:[null]){
+        const duration=800+540+fade+(greetingPose?1100:0);
+        const walk={entering,stride,turn,walkMs:800,turnMs:540,greetingPose,duration};
+        for(let n=0;n<turn.frames;n++){
+          const step=pose(walk,start+n*540/turn.frames,false);
+          assert.equal(step.sheet,turn,id);
+          assert.deepEqual([step.frame,step.opacity,step.progress],[n,1,entering?1:0],id);
+        }
+        const edge=pose(walk,entering?duration-fade/2:fade/2,false);
+        assert.equal(edge.opacity,.5,id);
+        assert.equal(edge.sheet,greetingPose||turn,id);
+        assert.equal(edge.frame,entering&&!greetingPose?turn.frames-1:0,id);
+        assert.equal(pose(walk,entering?799:start+540,false).sheet,stride,id);
+        if(greetingPose)assert.equal(pose(walk,start+540,false).greeting,true,id);
+      }
+    }
+  }
+  const turns=game.SOLPANGU_CUES.filter(c=>c.pose==='arrive');
+  assert.equal(turns[0].frames.at(-1),turns[1].frame);
+  assert.deepEqual([...turns[0].frames,...turns[2].frames],
+    Array.from({length:worldArt.guests.solpangu.arrive.frames},(_,i)=>i));
+}
 const duckArt = ['sleepy-duck','sleepy-duck-2','sleepy-duck-3'];
 for (const [idx,id] of duckArt.entries()) {
   const sheet = worldArt.guests[id].doze;
