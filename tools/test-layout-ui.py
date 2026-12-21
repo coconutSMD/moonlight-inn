@@ -987,15 +987,43 @@ def check_shisen_shuffle(browser, url):
         ctx.close()
 
 
+def check_challenge_shisen(browser, url):
+    """Both hero boards have 30 pairs and room for the connection line."""
+    for width, height, columns in ((1183, 842, 12), (800, 550, 15)):
+        ctx, page, _ = open_ticket_page(browser, url, inn=3, minigameGuides={"shisen": True},
+                                        guestWorld={"bagUnlocked": True})
+        page.set_viewport_size({"width": width, "height": height})
+        page.locator(".village-board").tap()
+        page.locator('[data-act="adventure"]').tap()
+        page.locator('[data-act="adv-challenge"]').tap()
+        page.locator(".challenge-card[data-id=shisen]").tap()
+        page.locator(".adv-go").tap()
+        page.locator('[data-act="adv-play"]').tap()
+        expect(page.locator(".shisen.ready")).to_be_visible()
+        expect(page.locator(".adv-round")).to_have_text("짝 0/30")
+        tiles = page.locator(".ss-tile")
+        expect(tiles).to_have_count(60)
+        assert tiles.evaluate_all("""(tiles, cols) => {
+            const field = tiles[0].closest('.shisen').getBoundingClientRect();
+            const boxes = tiles.map(t => t.getBoundingClientRect());
+            return boxes.filter(b => b.top === boxes[0].top).length === cols &&
+                new Set(tiles.map(t => t.querySelector('img').src)).size === 20 &&
+                boxes.every(b => b.height >= 44 && b.left > field.left && b.right < field.right &&
+                    b.top > field.top && b.bottom < field.bottom);
+        }""", columns)
+        ctx.close()
+
+
 def check_challenge(browser, url):
     # 미리보기 1위는 6.35초다. 첫 판의 1위도 개인 기록 창보다 우선한다.
     for previous, result in ((4500, "winner"), (4500, "personal"), (250, "slower"),
                              (None, "first"), (None, "winner")):
         saved = {} if previous is None else {"cards": {"bestCs": previous, "lastCs": 4590}}
         before = "—" if previous is None else f"{previous / 100:.2f}초"
-        ctx, page, _ = open_ticket_page(browser, url, inn=3, minigameGuides={"cards": True},
-                                        guestWorld={"bagUnlocked": True},
-                                        challengeRecords=saved)
+        ctx, page, start = open_ticket_page(
+            browser, url, inn=3, minigameGuides={"cards": True},
+            guestWorld={"bagUnlocked": True}, challengeRecords=saved,
+        )
         page.locator(".village-board").tap()
         page.locator('[data-act="adventure"]').tap()
         page.locator('[data-act="adv-challenge"]').tap()
@@ -1008,7 +1036,7 @@ def check_challenge(browser, url):
         expect(page.locator(".adv-cost")).to_have_text("10")
         expect(page.locator(".adv-pop-row b")).to_have_text("+300")
         page.locator('[data-act="adv-play"]').tap()
-        expect(page.locator(".adv-round")).to_have_text("짝 0/7")
+        expect(page.locator(".adv-round")).to_have_text("짝 0/8")
         expect(page.locator(".adv-best b")).to_have_text(before)
         leader = page.locator(".adv-leader")
         expect(leader.locator("bdi")).to_have_text("솔잎" if previous is not None and previous < 635 else "별밤지기")
@@ -1028,18 +1056,26 @@ def check_challenge(browser, url):
         names = cards.evaluate_all("bs=>bs.map(b=>b.getAttribute('aria-label').split(', ')[1])")
         assert len(names) == 24
         page.locator(".adv-help").tap()
+        # 카드가 덮일 때까지 테스트 시계로 진행해 장치의 렌더링 속도가 1위 판정에 영향을 주지 않게 한다.
+        page.clock.pause_at(start + timedelta(seconds=1))
         page.clock.fast_forward(60000)
         for _ in range(3):
             page.locator(".adv-guide-page.on .adv-start").tap()
+        page.clock.run_for(3000)
         expect(cards.first).to_have_attribute("aria-disabled", "false", timeout=15000)
         if result in ("personal", "first"):
             page.clock.fast_forward(4500)
-        cards.evaluate_all("""(buttons,names)=>{
-          for(const name of [...new Set(names)].slice(0,7)){
-            buttons[names.indexOf(name)].click();
-            buttons[names.lastIndexOf(name)].click();
-          }
-        }""", names)
+        pairs = {}
+        for index, name in enumerate(names):
+            pairs.setdefault(name, []).append(index)
+        assert len(pairs) == 12 and all(len(pair) == 2 for pair in pairs.values())
+        order = list(pairs.values())
+        click_pairs = "(buttons, pairs) => pairs.flat().forEach(i => buttons[i].click())"
+        cards.evaluate_all(click_pairs, order[:7])
+        expect(page.locator(".adv-round")).to_have_text("짝 7/8")
+        expect(page.locator(".adv-field.cards")).to_have_attribute("data-phase", "play")
+        cards.evaluate_all(click_pairs, order[7:8])
+        page.clock.resume()
         title = {"winner": "랭킹 1위 달성!", "personal": "최고기록 달성!"}.get(result, "챌린지 성공!")
         expect(page.locator(".adv-result-ok")).to_have_text(title)
         expect(page.locator(".adv-pb-cup")).to_have_count(int(result == "personal"))
@@ -4311,6 +4347,7 @@ if __name__ == "__main__":
         check_board_adventure_levels(browser, url)
         check_adventure_guides(browser, url)
         check_shisen_shuffle(browser, url)
+        check_challenge_shisen(browser, url)
         check_challenge(browser, url)
         check_inn_five_price(browser, url)
         check_farm_recipe_book(browser, url)

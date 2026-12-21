@@ -64,10 +64,23 @@ assert.equal(shisenDeal(2, 2, [0, 1, 2, 3], [0, 0, 0, 1]), null);
 // 등급별 판은 끝까지 풀 수 있고, 아무렇게나 없애다 막혀도 섞으면 다시 풀린다.
 const shisen = game.MINIGAMES.find(g => g.id === 'shisen');
 assert.ok(shisen, '사천성이 MINIGAMES에 있어야 해요');
-// 낮은 화면에서 눕힌 판(레어 10×4, 고급 13×4)도 같은 방법으로 시험한다.
+// 영웅은 화면 높이에 관계없이 30쌍을 맞춘다.
+assert.deepEqual(shisen.levels.영웅, {cols:12, rows:5, kinds:20, seconds:40, miss:4, shuffle:10});
+// 첫 시도에서 마지막 짝을 놓지 못해도 같은 종류와 수로 다시 만든다.
+{
+  const hero = shisen.levels.영웅, count = hero.cols * hero.rows;
+  const cells = [...Array(count).keys()], faces = shisenFaces(count / 2, hero.kinds);
+  let calls = 0;
+  assert.equal(shisenDeal(hero.cols, hero.rows, cells, faces, () => { calls++; return 0.5; }), null);
+  const board = shisenBoard(hero, () => calls-- > 0 ? 0.5 : 0);
+  assert.deepEqual(board.slice().sort(), faces.slice().sort());
+  assert.ok(shisenMove(board, hero.cols, hero.rows));
+}
 const grades = [...game.PLAYER_ADVENTURE_GRADES, '영웅'];
 const shapes = grades.map(grade => [grade, shisen.levels[grade]]);
-shapes.push(['레어 눕힘', { ...shisen.levels['레어'], cols: 10, rows: 4 }], ['고급 눕힘', { ...shisen.levels['고급'], cols: 13, rows: 4 }]);
+for (const [grade, cols] of [['레어',10], ['고급',13], ['영웅',15]]) {
+  shapes.push([grade + ' 눕힘', { ...shisen.levels[grade], cols, rows: 4 }]);
+}
 for (const [grade, level] of shapes) {
   assert.ok(level, grade + ' 난이도');
   assert.ok(level.kinds <= 24, '작물 그림은 24종류뿐이에요');
