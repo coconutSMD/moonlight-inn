@@ -870,6 +870,42 @@ def check_board_adventure_levels(browser, url):
     ctx.close()
 
 
+def check_shisen_shuffle(browser, url):
+    """Matched tiles must disappear after a blocked board is reshuffled."""
+    for motion in ("no-preference", "reduce"):
+        ctx, page, _ = open_ticket_page(browser, url, inn=3, minigameGuides={"shisen": True})
+        page.emulate_media(reduced_motion=motion)
+        page.locator(".village-board").tap()
+        page.locator('[data-act="adventure"]').tap()
+        page.locator(".adv-go").tap()
+        # Pick Shisen, then deal a repeatable 6×4 board. Restore random before playing.
+        page.evaluate("""() => {
+            const random=Math.random;
+            let rolls=2, seed=229;
+            Math.random=()=>rolls-- > 0 ? .98 : (seed=(Math.imul(1664525,seed)+1013904223)>>>0)/4294967296;
+            try {document.querySelector('[data-act=adv-play]').click()} finally {Math.random=random}
+        }""")
+        tiles = page.locator(".ss-tile")
+        expect(page.locator(".shisen.ready")).to_be_visible()
+        # Leave the two diagonals in cells 10, 11, 16, 17. The game reshuffles them.
+        for a, b in [(0, 1), (2, 7), (3, 9), (4, 5), (6, 8),
+                     (12, 14), (15, 18), (19, 21), (13, 23), (20, 22)]:
+            tiles.nth(a).tap()
+            tiles.nth(b).tap()
+        left = page.locator("[data-ss-left]")
+        expect(left).to_have_text("남은 짝 2")
+        expect(page.locator(".ss-tile:visible")).to_have_count(4)
+        for remaining in (1, 0):
+            label = page.locator(".ss-tile:enabled").first.get_attribute("aria-label")
+            pair = page.get_by_role("button", name=label, exact=True)
+            pair.nth(0).tap()
+            pair.nth(1).tap()
+            expect(left).to_have_text(f"남은 짝 {remaining}")
+            expect(page.locator(".ss-tile:visible")).to_have_count(remaining * 2)
+        expect(page.locator(".adv-result-ok")).to_have_text("모험 성공!")
+        ctx.close()
+
+
 def check_inn_five_price(browser, url):
     for gold in (3499, 3500):
         ctx, page, _ = open_ticket_page(browser, url, inn=4, gold=gold)
@@ -4089,6 +4125,7 @@ if __name__ == "__main__":
             check_level7_visit(browser, url, guest)
             check_level7_visit(browser, url, guest, public=True)
         check_board_adventure_levels(browser, url)
+        check_shisen_shuffle(browser, url)
         check_inn_five_price(browser, url)
         check_farm_recipe_book(browser, url)
         check_ipad_menus(browser, url)
