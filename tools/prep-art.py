@@ -39,7 +39,7 @@
 # 그림을 만든 뒤에는 python tools/prep-assets.py 로 주소 지문과 새 버전 표시를 다시 붙인다.
 # 사용자 그림은 2배 픽셀(2x2)이라 NEAREST 로 절반 크기(세계 좌표 1px)로 줄인다. 창·버튼·아이콘은 save()가 HIRES 배율만큼 다시 키워 저장한다.
 # 배치 파일(JSON)에서는 그림 위치·칸 크기·기준점·그리는 순서만 쓴다. 시간·속도·경로 같은 시스템 값은 쓰지 않는다.
-import sys, os, json, fnmatch
+import sys, os, json, fnmatch, shutil
 from pathlib import Path
 from PIL import Image, ImageChops, ImageStat, ImageFilter
 
@@ -191,7 +191,8 @@ def save(im, path, lossless=True, *, exact=False, hires=True):
     if lossless: im.save(path, lossless=True, method=6, exact=exact)
     else: im.save(path, quality=90, method=6)
 
-HD_GUESTS = {'hamtori', 'hamtori-2', 'hamtori-3'}
+HD_WEBP_GUESTS = {guest + suffix for guest in ('soongi', 'chamusae') for suffix in ('', '-2', '-3')}
+HD_GUESTS = {'hamtori', 'hamtori-2', 'hamtori-3'} | HD_WEBP_GUESTS
 HD_GRID = {
     'front': (1, 1), 'portrait': (1, 1),
     'blink': (6, 2), 'soakBlink': (6, 2),
@@ -200,7 +201,13 @@ HD_GRID = {
 
 
 def hd_motion(source, image, columns=12, rows=8):
-    """HD v3 uses 320px cells. Strip only exact 2x pixel repetition, keeping every frame."""
+    """Keep native WebP sheets intact. Strip only exact 2x pixel repetition from HD PNGs."""
+    if source.suffix == '.webp':
+        cell = 768 if source.stem == 'portrait' else 256
+        if (image.format != 'WEBP' or image.mode != 'RGBA' or image.size != (cell * columns, cell * rows)
+                or image.getchannel('A').getextrema() != (0, 255)):
+            sys.exit(f'{source}은 {cell}px 투명 WebP 프레임 {columns}열 {rows}행이어야 해요')
+        return image
     if image.mode != 'RGBA' or image.size != (320 * columns, 320 * rows):
         sys.exit(f'{source}은 320px 투명 프레임 {columns}열 {rows}행이어야 해요')
     native = half(image)
@@ -223,11 +230,14 @@ def load_dev_guests(art):
     guests, images = {}, {}
     root = Path(art) / 'guests'
     doze_frames = {f'{guest}-{star}': frames
-                   for guest in ('sleepy-duck', 'dulian', 'hamtori', 'jweri')
+                   for guest in ('sleepy-duck', 'dulian', 'hamtori', 'jweri', 'soongi', 'chamusae')
                    for star, frames in ((2, 48), (3, 64))}
     for folder in sorted(root.glob('*/')):
         guest = {}
-        portrait = (('portrait', 1, 1, {'src': 'portrait'}),) if (folder / 'portrait.png').is_file() else ()
+        hd = folder.name in HD_GUESTS
+        webp = folder.name in HD_WEBP_GUESTS
+        ext = '.webp' if webp else '.png'
+        portrait = (('portrait', 1, 1, {'src': 'portrait'}),) if (folder / ('portrait' + ext)).is_file() else ()
         variants = (
             ('walkFront', 4, 12, {'src': 'walk-front'}),
             ('walkBack', 4, 12, {'src': 'walk-back'}),
@@ -241,13 +251,14 @@ def load_dev_guests(art):
             ('attack', 4, 8, {'left': 'attack-left', 'right': 'attack-right'}),
             ('soakBlink', 4, 4, {'src': 'soak-blink'}),
         )
-        four_way = all((folder / f'walk-{direction}.png').is_file() for direction in ('front', 'back'))
+        four_way = all((folder / f'walk-{direction}{ext}').is_file() for direction in ('front', 'back'))
         extra = tuple(layout for layout in variants
                       if (four_way or folder.name.endswith(('-2', '-3'))) and
-                      any((folder / (stem + '.png')).is_file() for stem in layout[3].values()))
+                      any((folder / (stem + ext)).is_file() for stem in layout[3].values()))
         for motion, columns, frames, files in layouts + portrait + extra:
-            hd = folder.name in HD_GUESTS
-            cell = 160 if hd else 256
+            cell = 160 if hd and not webp else 256
+            if webp and motion == 'portrait':
+                cell = 768
             base_frames = frames
             if hd:
                 columns, rows = HD_GRID.get(motion, (12, 8))
@@ -257,20 +268,17 @@ def load_dev_guests(art):
                 sheet['baseFrames'] = base_frames
             size = (cell * columns, cell * ((frames + columns - 1) // columns))
             for direction, stem in files.items():
-                source = folder / (stem + '.png')
+                source = folder / (stem + ext)
                 if not source.is_file():
                     err(f'{source} 이 없어요')
                     continue
                 with Image.open(source) as original:
                     image = hd_motion(source, original, columns, rows) if hd else original.convert('RGBA')
-                if image.size != size or image.getchannel('A').getextrema() != (0, 255):
+                if not webp and (image.size != size or image.getchannel('A').getextrema() != (0, 255)):
                     err(f'{source} 그림은 {size[0]}×{size[1]}px 투명 시트여야 해요')
                     continue
-                if folder.name == 'chamusae' and motion == 'portrait':
-                    # The supplied portrait is full length. Frame the face down to the scarf and shoulders.
-                    image = image.crop((76, 48, 184, 156)).resize(size, Image.Resampling.NEAREST)
                 target = f'img/guests/{folder.name}/{stem}.webp'
-                images[target] = image
+                images[target] = source if webp else image
                 sheet[direction] = target
             guest[motion] = sheet
         guests[folder.name] = guest
@@ -296,7 +304,12 @@ def write_dev_images(images, update_world):
     update_world(world)
     updated = json.dumps(world, ensure_ascii=False, separators=(',', ':'))
     for target, image in images.items():
-        save(image, Path('dev') / target)
+        dest = Path('dev') / target
+        if isinstance(image, Path):
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(image, dest)
+        else:
+            save(image, dest)
     if updated != encoded:
         page.write_text(before + 'const WORLD=' + updated + ';\n// ===== WORLD DATA END =====' + after, encoding='utf-8', newline='\n')
 
@@ -344,21 +357,23 @@ def prepare_inn_sheets(art, level, check_only):
 
 def dining_sheets(art, images, check_only):
     guests = {}
-    for source in sorted((Path(art) / 'restaurant' / 'dining').glob('*.png')):
+    root = Path(art) / 'restaurant' / 'dining'
+    for source in sorted([*root.glob('*.png'), *root.glob('*.webp')]):
         target = f'img/restaurant/dining/{source.stem}.webp'
         with Image.open(source) as sheet:
             if source.stem in HD_GUESTS:
-                # HD cells already contain the seat offset, with the same (88, 123) origin.
+                # HD cells already contain the seat offset at 55%, 76.875%.
                 native = hd_motion(source, sheet)
-                boxes = [native.crop((x, y, x + 160, y + 160)).getbbox()
-                         for y in range(0, native.height, 160) for x in range(0, native.width, 160)]
+                cell = native.width // 12
+                boxes = [native.crop((x, y, x + cell, y + cell)).getbbox()
+                         for y in range(0, native.height, cell) for x in range(0, native.width, cell)]
                 if not all(boxes):
                     sys.exit(f'{source}에 빈 식사 장면이 있어요')
                 head = min(box[1] for box in boxes)
                 guests[source.stem] = {'src': target, 'columns': 12, 'frames': 96, 'baseFrames': 24,
-                                       'moodBottom': round(100 * (160 - head) / 160)}
+                                       'moodBottom': round(100 * (cell - head) / cell)}
                 if not check_only:
-                    images[target] = native
+                    images[target] = source if source.suffix == '.webp' else native
                 continue
             if sheet.mode != 'RGBA' or sheet.size != (1024, 1536) or not is_2x(sheet):
                 sys.exit(f'{source}에는 256×256px 투명 프레임 24장이 4열로 들어가야 해요')
@@ -1439,7 +1454,7 @@ def prepare_village_board(art, check_only):
 def prepare_hot_spring(art, check_only):
     root = Path(art) / 'hot-spring'
     pool = root / 'level1-hot-spring.png'
-    sheets = sorted(root.glob('soak-*.png'))
+    sheets = sorted([*root.glob('soak-*.png'), *root.glob('soak-*.webp')])
     if not sheets:
         sys.exit('온천에 사용할 손님 입욕 시트가 없어요')
     images, guests = {}, {}
@@ -1483,7 +1498,7 @@ def prepare_hot_spring(art, check_only):
                 native = hd_motion(source, image)
                 guests[key] = {'src': target, 'columns': 12, 'frames': 96, 'baseFrames': 12}
                 if not check_only:
-                    images[target] = native
+                    images[target] = source if source.suffix == '.webp' else native
                 continue
             size = (384, 256) if source == pool else (1024, 768)
             if image.mode != 'RGBA' or image.size != size or image.getchannel('A').getextrema() != (0, 255):

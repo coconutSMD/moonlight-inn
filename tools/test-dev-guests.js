@@ -491,13 +491,32 @@ for (const [idx,id] of duckArt.entries()) {
   assert.deepEqual([sheet.columns,sheet.frames],[4,[32,48,64][idx]]);
   assert.equal(sheet.src.split('?')[0], 'img/guests/'+id+'/doze.webp');
 }
-for(const id of [...Object.keys(initialGuestStats),'dodoring-2','dodoring-3','bami-2','bami-3','mogu-2','mogu-3','todok-2','todok-3','miyo-2','miyo-3',...duckArt.slice(1),'dulian-2','dulian-3','hamtori-2','hamtori-3','jweri-2','jweri-3']){
+const hdArt = new Set();
+for(const id of ['hamtori','soongi','chamusae']){
+  for(const [i,suffix] of ['','-2','-3'].entries()){
+    const key=id+suffix;
+    hdArt.add(key);
+    const art=worldArt.guests[key];
+    for(const pose of ['front','portrait','blink','soakBlink','idle','walk','walkFront','walkBack','sideWalk','lookAround','doze','arrive','depart','turn']){
+      const {w,h,columns,frames,baseFrames}=art[pose];
+      const grid=['front','portrait'].includes(pose)?[1,1,1]:
+        ['blink','soakBlink'].includes(pose)?[6,12,4]:
+        ['arrive','depart','turn'].includes(pose)?[6,24,pose==='turn'?4:6]:
+        [12,96,pose==='doze'?[32,48,64][i]:12];
+      const cell=id==='hamtori'?160:pose==='portrait'?768:256;
+      assert.deepEqual([w,h,columns,frames,baseFrames??frames],[cell,cell,...grid],key+' '+pose);
+    }
+    const bath=worldArt.hotSpring.guests[key];
+    assert.deepEqual([bath.columns,bath.frames,bath.baseFrames],[12,96,12],key);
+  }
+}
+for(const id of new Set([...Object.keys(initialGuestStats),'dodoring-2','dodoring-3','bami-2','bami-3','mogu-2','mogu-3','todok-2','todok-3','miyo-2','miyo-3',...duckArt.slice(1),'dulian-2','dulian-3',...hdArt,'jweri-2','jweri-3'])){
   const pose=worldArt.restaurant.guests[id];
-  if(/^hamtori(?:-[23])?$/.test(id))assert.deepEqual([pose.columns,pose.frames,pose.baseFrames],[12,96,24],id);
+  if(hdArt.has(id))assert.deepEqual([pose.columns,pose.frames,pose.baseFrames],[12,96,24],id);
   else assert.deepEqual([pose.columns,pose.frames],[1,24],id);
   assert.equal(pose.src.split('?')[0],'img/restaurant/dining/'+id+'.webp');
 }
-for(const id of ['dodoring-3','bami-2','bami-3','mogu','mogu-2','mogu-3','todok','todok-2','todok-3','miyo','miyo-2','miyo-3',...duckArt,'jweri','hamtori','hamtori-2','hamtori-3','jweri-2','jweri-3']){
+for(const id of ['dodoring-3','bami-2','bami-3','mogu','mogu-2','mogu-3','todok','todok-2','todok-3','miyo','miyo-2','miyo-3',...duckArt,'jweri',...hdArt,'jweri-2','jweri-3']){
   const art=worldArt.guests[id];
   for(const pose of ['front','portrait','idle','blink','walkFront','walkBack','lookAround','soakBlink'])
     assert.ok(art[pose].src.startsWith('img/guests/'+id+'/'),id+' '+pose);
@@ -1974,19 +1993,6 @@ for(const file of fs.readdirSync(characterDocs)){
   assert.deepEqual([hamtori.skill.hits,hamtori.skill.damage,hamtori.skill.intervalTurns],[4,12,3]);
   assert.ok(html.includes('<symbol id="book-icon-'+hamtori.skill.icon+'"'));
   assert.equal(hamtori.skill.description().join(''),'눈에 안 보이게 4번 찌른다. 한 번에 12의 피해.');
-  for(const [i,key] of ['hamtori','hamtori-2','hamtori-3'].entries()){
-    const art=worldArt.guests[key];
-    for(const pose of ['front','portrait','blink','soakBlink','idle','walk','walkFront','walkBack','sideWalk','lookAround','doze','arrive','depart','turn']){
-      const {w,h,columns,frames,baseFrames}=art[pose];
-      const grid=['front','portrait'].includes(pose)?[1,1,1]:
-        ['blink','soakBlink'].includes(pose)?[6,12,4]:
-        ['arrive','depart','turn'].includes(pose)?[6,24,pose==='turn'?4:6]:
-        [12,96,pose==='doze'?[32,48,64][i]:12];
-      assert.deepEqual([w,h,columns,frames,baseFrames??frames],[160,160,...grid],key+' '+pose);
-    }
-    const bath=worldArt.hotSpring.guests[key];
-    assert.deepEqual([bath.columns,bath.frames,bath.baseFrames],[12,96,12],key);
-  }
   assert.deepEqual([jweri.name,jweri.village,jweri.occupation,jweri.adventureRank,jweri.lodging.level],
     ['줴리','애니모을','보급관','E',7]);
   assert.equal(jweri.guide.intro,'애니모을의 보급관.\n모험지에서 거둔 음식과 재료를 마을로 실어 나른다.\n장부는 꼼꼼한데, 수레의 치즈가 자꾸 한 조각씩 사라진다.\n아 줴줴리야~');
