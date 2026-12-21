@@ -850,8 +850,12 @@ def check_board_adventure_levels(browser, url):
     page.locator('.village-board').tap()
     expect(page.locator('.board-requests')).to_be_disabled()
     page.locator('[data-act="adventure"]').tap()
-    expect(page.locator('[data-act=adv-challenge]')).to_be_disabled()
-    grades = page.locator('.adv-grade')
+    challenge = page.locator('[data-act=adv-challenge]')
+    expect(challenge).to_be_disabled()
+    expect(challenge.locator('.adv-grade-name')).to_have_text('챌린지')
+    expect(challenge.locator('small')).to_have_text('여관 3레벨 해금')
+    check_window_art(challenge, 'button-disabled')
+    grades = page.locator('.adv-grades .adv-grade')
     expect(grades.locator('.adv-grade-name')).to_have_text(['일반', '희귀', '레어', '고급'])
     expect(grades.locator('small')).to_have_text(['3', '5', '여관 3레벨 해금', '여관 3레벨 해금'])
     for i in (0, 1):
@@ -865,7 +869,24 @@ def check_board_adventure_levels(browser, url):
         expect(grades.nth(1)).to_have_attribute('aria-checked', 'true')
     page.clock.set_fixed_time(start + timedelta(seconds=5))
     expect(grades.locator('small')).to_have_text(['3', '5', '7', '9'])
-    expect(page.locator('[data-act=adv-challenge]')).to_be_enabled()
+    expect(challenge).to_be_enabled()
+    expect(challenge.locator('small')).to_have_text('10')
+    expect(grades.nth(1)).to_have_attribute('aria-checked', 'true')
+    # 글자 자체의 중심을 검사해 배경이 없는 아이콘이 빈칸을 차지해도 잡는다.
+    assert page.locator('.adv-select').evaluate('''panel => {
+        const box = sel => panel.querySelector(sel).getBoundingClientRect();
+        const mid = r => r.left + r.width / 2;
+        const first = box('.adv-grade'), row = box('.adv-grades'), hero = box('[data-act=adv-challenge]');
+        const go = box('.adv-go'), text = document.createRange();
+        text.selectNodeContents(panel.querySelector('.adv-go'));
+        return hero.top > row.bottom && hero.bottom < go.top &&
+            Math.abs(first.width - hero.width) < 1 && Math.abs(first.height - hero.height) < 1 &&
+            Math.abs(mid(hero) - mid(row)) < 1 && Math.abs(mid(go) - mid(row)) < 1 &&
+            Math.abs(mid(text.getBoundingClientRect()) - mid(go)) < 1;
+    }''')
+    challenge.tap()
+    expect(page.locator('.challenge-card')).to_have_count(4)
+    page.get_by_role('button', name='뒤로', exact=True).tap()
     expect(grades.nth(1)).to_have_attribute('aria-checked', 'true')
     for i in (2, 3):
         grades.nth(i).tap()
