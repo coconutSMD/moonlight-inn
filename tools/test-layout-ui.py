@@ -813,14 +813,17 @@ def check_facility_info(page, name, level, labels, *, status=None):
     expect(button).to_be_visible()
 
 
-def open_ticket_page(browser, url, **extra):
+def open_ticket_page(browser, url, *, capture=False, **extra):
     size = {"width": 960, "height": 600}
     ctx = browser.new_context(viewport=size, screen=size, has_touch=True, is_mobile=True,
-                              locale="ko-KR", reduced_motion="reduce", service_workers="block")
+                              locale="ko-KR", reduced_motion="reduce", service_workers="block",
+                              device_scale_factor=2 if capture else 1)
     page = ctx.new_page()
-    page.clock.install()
     start = datetime(2026, 12, 20, 4, tzinfo=timezone.utc)
-    page.clock.set_fixed_time(start)
+    # Let Phaser's animation clock run when capturing actual guide illustrations.
+    if not capture:
+        page.clock.install()
+        page.clock.set_fixed_time(start)
     page.goto(url + "dev/version.json")
     page.evaluate("""extra => {
         const ids=['dodoring','bami','haeba','puru','dor','solpangu'];
@@ -872,21 +875,67 @@ def check_board_adventure_levels(browser, url):
     ctx.close()
 
 
+def open_adventure_game(browser, url, game, *, grade="일반", capture=False, guide=False, motion="no-preference"):
+    """Use the same test profile and initial deal for guide captures and layout checks."""
+    ctx, page, _ = open_ticket_page(browser, url, inn=3, guestWorld={"bagUnlocked": True},
+                                    keeper={"lv": 40, "hp": 80, "expScale": 2},
+                                    minigameGuides={game: not guide}, capture=capture)
+    if capture:
+        page.set_viewport_size({"width": 1280, "height": 850})
+    page.emulate_media(reduced_motion=motion)
+    page.locator(".village-board").tap()
+    page.locator('[data-act="adventure"]').tap()
+    page.locator(f'.adv-grade[data-grade="{grade}"]').tap()
+    page.locator(".adv-go").tap()
+    page.evaluate("""roll => {
+        const random=Math.random;
+        let rolls=2, seed=229;
+        Math.random=()=>rolls-- > 0 ? roll : (seed=(Math.imul(1664525,seed)+1013904223)>>>0)/4294967296;
+        try {document.querySelector('[data-act=adv-play]').click()} finally {Math.random=random}
+    }""", {"sweep": .1, "dance": .3, "cards": .7, "shisen": .98}[game])
+    return ctx, page
+
+
+def check_adventure_guides(browser, url):
+    """The timer stays still under help. All three pages must clear the wooden frame."""
+    games = {"sweep": ("라운드 1/5", "7초"), "dance": ("라운드 1/3", "15초"),
+             "cards": ("짝 0/3", "5초"), "shisen": ("짝 0/12", "50초")}
+    for game, (progress, time) in games.items():
+        ctx, page = open_adventure_game(browser, url, game, guide=True)
+        guide = page.locator(".adv-guide-pop")
+        expect(guide).to_be_visible()
+        expect(page.locator(".adv-round")).to_have_text(progress)
+        expect(page.locator(".adv-time span")).to_have_text(time)
+        expect(page.locator(".adv-head")).not_to_contain_text(re.compile("기억해요|외워요|따라 해요|Round"))
+        page.evaluate("document.fonts.ready")
+        for width, height in ((1183, 842), (1000, 750), (960, 600), (800, 550)):
+            page.set_viewport_size({"width": width, "height": height})
+            # Hidden pages share the same grid cell and must also fit after a resize.
+            page.wait_for_function("""() => {
+                const pop = document.querySelector('.adv-guide-pop'), r = pop.getBoundingClientRect(),
+                      field = pop.parentElement.getBoundingClientRect(), head = document.querySelector('.adv-head');
+                return head.clientWidth >= head.scrollWidth && r.top >= field.top && r.bottom <= field.bottom &&
+                  [...pop.querySelectorAll('h3, p, button, figure, .adv-guide-shot')].every(el => {
+                    const b = el.getBoundingClientRect();
+                    return b.top >= r.top+12 && b.bottom <= r.bottom-12 &&
+                           b.left >= r.left+12 && b.right <= r.right-12 &&
+                           (el.tagName !== 'BUTTON' || b.height >= 44);
+                  });
+            }""", timeout=4000)
+        for i in range(1, 4):
+            active = guide.locator(".adv-guide-page.on")
+            expect(active.locator(".adv-guide-count")).to_have_text(f"{i} / 3")
+            expect(page.locator(".adv-time span")).to_have_text(time)
+            active.locator(".adv-start").tap()
+        expect(guide).to_have_count(0)
+        expect(page.locator(".adv-time span")).not_to_have_text(time, timeout=15000)
+        ctx.close()
+
+
 def check_shisen_shuffle(browser, url):
     """Matched tiles must disappear after a blocked board is reshuffled."""
     for motion in ("no-preference", "reduce"):
-        ctx, page, _ = open_ticket_page(browser, url, inn=3, minigameGuides={"shisen": True})
-        page.emulate_media(reduced_motion=motion)
-        page.locator(".village-board").tap()
-        page.locator('[data-act="adventure"]').tap()
-        page.locator(".adv-go").tap()
-        # Pick Shisen, then deal a repeatable 6×4 board. Restore random before playing.
-        page.evaluate("""() => {
-            const random=Math.random;
-            let rolls=2, seed=229;
-            Math.random=()=>rolls-- > 0 ? .98 : (seed=(Math.imul(1664525,seed)+1013904223)>>>0)/4294967296;
-            try {document.querySelector('[data-act=adv-play]').click()} finally {Math.random=random}
-        }""")
+        ctx, page = open_adventure_game(browser, url, "shisen", motion=motion)
         tiles = page.locator(".ss-tile")
         expect(page.locator(".shisen.ready")).to_be_visible()
         # Leave the two diagonals in cells 10, 11, 16, 17. The game reshuffles them.
@@ -894,15 +943,15 @@ def check_shisen_shuffle(browser, url):
                      (12, 14), (15, 18), (19, 21), (13, 23), (20, 22)]:
             tiles.nth(a).tap()
             tiles.nth(b).tap()
-        left = page.locator("[data-ss-left]")
-        expect(left).to_have_text("남은 짝 2")
+        progress = page.locator(".adv-round")
+        expect(progress).to_have_text("짝 10/12")
         expect(page.locator(".ss-tile:visible")).to_have_count(4)
         for remaining in (1, 0):
             label = page.locator(".ss-tile:enabled").first.get_attribute("aria-label")
             pair = page.get_by_role("button", name=label, exact=True)
             pair.nth(0).tap()
             pair.nth(1).tap()
-            expect(left).to_have_text(f"남은 짝 {remaining}")
+            expect(progress).to_have_text(f"짝 {12 - remaining}/12")
             expect(page.locator(".ss-tile:visible")).to_have_count(remaining * 2)
         expect(page.locator(".adv-result-ok")).to_have_text("모험 성공!")
         expect(page.locator(".adv-record")).to_have_count(0)
@@ -928,6 +977,7 @@ def check_challenge(browser, url):
         expect(page.locator(".adv-cost")).to_have_text("10")
         expect(page.locator(".adv-pop-row b")).to_have_text("+300")
         page.locator('[data-act="adv-play"]').tap()
+        expect(page.locator(".adv-round")).to_have_text("짝 0/7")
         expect(page.locator(".adv-best b")).to_have_text(f"{previous / 100:.2f}초")
         leader = page.locator(".adv-leader")
         expect(leader.locator("bdi")).to_have_text("솔잎" if previous < 635 else "별밤지기")
@@ -3866,7 +3916,7 @@ def check_adventure_frame(browser, url):
         guide_next.tap()
         if game == "sweep":
             # Tap Next and Start in quick succession at the same spot over a ready scene.
-            expect(page.locator("[data-sw-left]")).to_be_empty()
+            expect(page.locator(".adv-step")).to_be_empty()
             box = guide_next.bounding_box()
             for _ in range(2):
                 page.touchscreen.tap(box["x"] + box["width"] / 2, box["y"] + box["height"] / 2)
@@ -3877,11 +3927,11 @@ def check_adventure_frame(browser, url):
         if game == "sweep":
             stage = page.locator(".sw-stage[data-objects]")
             targets = [(x, y) for kind, x, y in json.loads(stage.get_attribute("data-objects")) if kind != "sprout"]
-            left = page.locator("[data-sw-left]")
-            expect(left).to_have_text(f"남은 것 {len(targets)}")
+            left = page.locator(".adv-step")
+            expect(left).to_have_text(f"남은 {len(targets)}")
             x, y = targets[0]
             stage.locator("canvas").tap(position={"x": x, "y": y})
-            expect(left).to_have_text(f"남은 것 {len(targets) - 1}", timeout=1500)
+            expect(left).to_have_text(f"남은 {len(targets) - 1}", timeout=1500)
         if game == "dance":
             keys = page.locator(".dance-keys button")
             boxes = [button.bounding_box() for button in keys.all()]
@@ -3890,7 +3940,7 @@ def check_adventure_frame(browser, url):
                 assert max(box[dim] for box in boxes) - min(box[dim] for box in boxes) < 1
             expect(page.locator(".coach.lit")).to_be_visible()
             expect(page.locator(".dance-keys button:disabled")).to_have_count(4)
-            expect(page.locator(".dance-time span")).to_have_text("15초")
+            expect(page.locator(".adv-time span")).to_have_text("15초")
             expect(page.locator(".player.lit")).to_be_visible(timeout=8000)
             expect(page.locator(".dance-keys button:enabled")).to_have_count(4)
             # The fixed roll deals pose 3, then pose 2. First check the matching pose, then a mistake.
@@ -3920,8 +3970,8 @@ def check_adventure_frame(browser, url):
             expect(page.locator(".player.lit")).to_be_visible(timeout=8000)
             keys.nth(2).tap()
             keys.nth(1).tap()
-            expect(page.locator(".adv-round")).to_have_text("Round 2")
-            expect(page.locator(".dance-time span")).to_have_text("13초")
+            expect(page.locator(".adv-round")).to_have_text("라운드 2/3")
+            expect(page.locator(".adv-time span")).to_have_text("13초")
         if game == "cards":
             cards = page.locator(".cd-control")
             first = cards.first
@@ -3953,11 +4003,11 @@ def check_adventure_frame(browser, url):
                     cardGame.loop.wake();
                 }
             }""")
-            expect(page.locator("[data-cd-goal]")).to_have_text("짝 1 / 3")
+            expect(page.locator(".adv-round")).to_have_text("짝 1/3")
             assert widths == [1] * len(names), widths
             # Leave one life, then open help during the final mismatch's 750 ms reveal.
             a, b = [names.index(name) for name in dict.fromkeys(names) if name != names[0]][:2]
-            lives = page.locator("[data-cd-lives]")
+            lives = page.locator(".adv-lives")
             for left in (2, 1):
                 cards.nth(a).tap()
                 cards.nth(b).tap()
@@ -4187,6 +4237,7 @@ if __name__ == "__main__":
             check_level7_visit(browser, url, guest)
             check_level7_visit(browser, url, guest, public=True)
         check_board_adventure_levels(browser, url)
+        check_adventure_guides(browser, url)
         check_shisen_shuffle(browser, url)
         check_challenge(browser, url)
         check_inn_five_price(browser, url)
