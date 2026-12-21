@@ -2422,7 +2422,7 @@ def check_level7_visit(browser, url, guest_id, captures=None, *, public=False):
         localStorage.setItem('test:codex:moonlight-inn-v1:'+edition+':confirmed-release',edition==='public'?'999.0':'999.0/999.0');
         localStorage.setItem(key, JSON.stringify({
             v:1,season:1,innkeeper:'솔잎',inn:7,yardGuide:'read',gold:1000,examGiftClaimed:true,examGiftMaterialsClaimed:true,
-            battleGuideDone:true,welcomeLevels:[2,3,5],boardBuilt:true,guestJournals,
+            updateGift18:'seen',battleGuideDone:true,welcomeLevels:[2,3,5],boardBuilt:true,guestJournals,
             heroes:{},parties:[],guests:[],openingCue:'',dodoringLetter:'read',discovered:ids,
             nextGuest:2000,lastSeen:Date.now(),guestWorld:{introduced:ids,guestbookGuide:'read',
             merchantGuide:'read',preferenceGuide:'read',itemGuide:'read'}

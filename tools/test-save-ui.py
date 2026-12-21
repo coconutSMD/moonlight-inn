@@ -65,16 +65,28 @@ def check_release_notice(browser, game_url, save_key, captures=None):
     }))""", save_key)
     previous_release, build = False, "000000000002"
     page.goto(game_url)
-    expect(copy).to_have_text("자세한 내용은 업데이트 뉴스를 확인해주세요")
+    expect(copy).to_have_text("자세한 내용은 업데이트 뉴스를 확인해 주세요.")
     version = page.locator("#app-version").text_content()
-    title = "게임이 " + version + " 버전으로 업데이트 되었습니다!"
+    title = "게임이 " + version + " 버전으로 업데이트되었습니다!"
     dialog = page.get_by_role("dialog", name=title)
     confirm = dialog.get_by_role("button", name="확인")
     expect(confirm).to_be_focused()
-    expect(confirm).to_have_css("outline-style", "none")
+    if confirm.evaluate("b=>b.matches(':focus-visible')"):
+        expect(confirm).to_have_css("outline-style", "solid")
+
+    def check_gift(status):
+        saved = page.evaluate("key=>JSON.parse(localStorage.getItem(key))", save_key)
+        if save_key == PUBLIC_KEY:
+            assert (saved["costume"]["tickets"], saved["innTickets"], saved["updateGift18"]) == (1, 3, status)
+        else:
+            assert not saved["costume"]["tickets"] and not saved["innTickets"]
+        expect(page.locator("#update-gift-18")).to_have_count(int(save_key == PUBLIC_KEY and status == "sent"))
+
+    check_gift("sent")
     expect(page.get_by_role("dialog")).to_have_count(1)
     page.reload()
     expect(dialog).to_be_visible()
+    check_gift("sent")
     for w, h in [(1000, 750), (1280, 800), (844, 390), (390, 844)]:
         page.set_viewport_size({"width": w, "height": h})
         page.evaluate("document.fonts.ready")
@@ -91,6 +103,7 @@ def check_release_notice(browser, game_url, save_key, captures=None):
         confirm.press(key)
         expect(dialog).to_be_visible()
     confirm.tap()
+    check_gift("seen")
     page.get_by_role("dialog", name="마을 게시판 건설 완료!").get_by_role("button", name="확인").tap()
     expect(page.locator("#r-gold")).to_have_text("416")
     expect(page.locator(".news-button[data-unread]")).to_be_visible()
@@ -101,6 +114,7 @@ def check_release_notice(browser, game_url, save_key, captures=None):
         page.evaluate("document.dispatchEvent(new Event('visibilitychange'))")
     expect(page.locator("#r-gold")).to_have_text("416")
     expect(copy).to_have_count(0)
+    check_gift("seen")
     previous_release = True
     page.reload()  # A cached older page cannot move the last confirmation backwards.
     expect(page.locator("#r-gold")).to_have_text("416")
@@ -635,7 +649,7 @@ def check_adventure_start(browser, public, *, dev=True):
         save_key = DEV_KEY if dev else PUBLIC_KEY
         open_fixture_storage(page, url)
         ids = ["dodoring", "bami", "haeba", "puru", "dor", "namuna", "jinuk"]
-        progress = {"v": 1, "season": 1, "innkeeper": "솔잎", "inn": 3, "examGiftClaimed": True, "examGiftMaterialsClaimed": True, "welcomeLevels": [2, 3], "gold": 500, "heroes": {}, "parties": [],
+        progress = {"v": 1, "season": 1, "innkeeper": "솔잎", "inn": 3, "updateGift18": "seen", "examGiftClaimed": True, "examGiftMaterialsClaimed": True, "welcomeLevels": [2, 3], "gold": 500, "heroes": {}, "parties": [],
                     "openingCue": "", "dodoringLetter": "read", "boardBuilt": True, "nextGuest": 10**12,
                     "discovered": ids, "guestWorld": {"guestbookGuide": "read", "itemGuide": "read", "introduced": ids}}
         page.evaluate("([k,s])=>{s.lastSeen=Date.now();localStorage.setItem(k,JSON.stringify(s))}", [save_key, progress])

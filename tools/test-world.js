@@ -23,7 +23,7 @@ const api = new Function(script.slice(a, b) + `;return {
   load(raw) { state = parseSave(raw); return state; },
   buyInnTickets, exchangeCostumeTicket, drawCostumes, parseSave, workDuration,
   GUESTS, ATLAS_PLACES, ITEM_CATALOG, RECIPE_CATALOG, GUEST_ADVENTURE_RULES,
-  REQUEST_CATALOG, GUEST_ADVENTURES, adventureRankOpen, recipeBookChoices,
+  REQUEST_CATALOG, GUEST_ADVENTURES, adventureRankOpen, recipeBookChoices, grantUpdateGift18,
   SAVE_SEASON: typeof SAVE_SEASON!=='undefined'?SAVE_SEASON:undefined,
   innkeeperName: typeof innkeeperName!=='undefined'?innkeeperName:undefined,
   needsInnkeeper: typeof needsInnkeeper!=='undefined'?needsInnkeeper:undefined
@@ -126,6 +126,24 @@ if (api.PUBLIC !== undefined) {
     '새로운 손님이 왔습니다!', '출석 이벤트를 시작합니다!', '배경음악이 추가되었습니다', '시스템 개선', '버그 수정'
   ]);
   assert.strictEqual(api.LATEST_NEWS, api.NEWS[0].v);
+  // 상점 해금 전에도 접속 선물을 먼저 받고, 창을 확인하거나 뽑기권을 써도 다시 받지 않는다.
+  for (const inn of [1, 6]) {
+    const s = api.newState();
+    Object.assign(s, {inn, innkeeper:'솔잎', innTickets:7, welcomeLevels:[2,3,5]});
+    s.costume.tickets=2;
+    delete s.updateGift18;
+    const old=api.parseSave(JSON.stringify(s));
+    assert.strictEqual(api.grantUpdateGift18(old),true);
+    assert.deepStrictEqual([old.costume.tickets, old.innTickets, old.updateGift18],[3,10,'sent']);
+    const reloaded=api.parseSave(JSON.stringify(old));
+    assert.strictEqual(api.grantUpdateGift18(reloaded),false);
+    reloaded.updateGift18='seen';
+    reloaded.innTickets=0;
+    reloaded.costume.tickets=0;
+    const spent=api.parseSave(JSON.stringify(reloaded));
+    assert.strictEqual(api.grantUpdateGift18(spent),false);
+    assert.deepStrictEqual([spent.costume.tickets,spent.innTickets],[0,0]);
+  }
   const fresh = api.newState();
   assert.strictEqual(fresh.guestWorld.readNews, api.LATEST_NEWS, '새로 시작하면 뉴스 점이 없어야 해요');
   assert.strictEqual(fresh.season, api.SAVE_SEASON, '새 저장에 개업 이후 표시가 있어야 해요');
