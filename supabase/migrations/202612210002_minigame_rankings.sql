@@ -51,10 +51,11 @@ create or replace trigger moryang_challenge_save
 select moryang_admin.save_challenge_bests(user_id)
   from public.moryang_dev_saves where save_data ? 'challengeRecords';
 
-create or replace function public.moryang_minigame_rankings(game_id text)
+-- 전체 명단은 관리 스키마에서만 계산한다. 공동 1위도 대표 한 명과 조회자 본인의 기록만 보낸다.
+create or replace function moryang_admin.challenge_leader(game_id text)
 returns table (
   "position" bigint, innkeeper text, best_cs integer,
-  is_me boolean, tied boolean, outfit jsonb
+  is_me boolean, tied boolean
 )
 language sql stable security definer
 set search_path = ''
@@ -73,23 +74,28 @@ as $$
       row_number() over (order by cs, innkeeper, user_id) as seat
     from valid
   ), viewer as (select player_group from membership where user_id = (select auth.uid()))
-  select r.place, r.innkeeper, r.cs, r.player_group = v.player_group, r.tied,
-    case when r.seat <= 3 then (
-      select coalesce(jsonb_object_agg(item.key, item.value), '{}'::jsonb)
-      from jsonb_each_text(case when jsonb_typeof(s.save_data #> '{costume,equipped}') = 'object'
-        then s.save_data #> '{costume,equipped}' else '{}'::jsonb end) as item
-      where item.key in ('hat','face','top','outer','bottom','shoes','gloves','back',
-                         'background','prop','floor','hand','hair','accessory','effect')
-        and item.value ~ '^costume-[0-9]{3}$'
-        and (s.save_data #> '{costume,owned}') ? item.value
-    ) else '{}'::jsonb end
+  select r.place, r.innkeeper, r.cs, r.player_group = v.player_group, r.tied
   from ranked r cross join viewer v
-  left join public.moryang_dev_saves s on r.seat <= 3 and s.user_id = r.user_id
+  where r.seat = 1 or r.player_group = v.player_group
   order by r.seat;
 $$;
+revoke all on function moryang_admin.challenge_leader(text) from public, anon, authenticated;
+grant execute on function moryang_admin.challenge_leader(text) to authenticated;
+
+-- 정의할 때 함수 참조를 확정해 관리 스키마에 대한 접근 권한을 열지 않는다.
+create or replace function public.moryang_minigame_rankings(game_id text)
+returns table (
+  "position" bigint, innkeeper text, best_cs integer,
+  is_me boolean, tied boolean
+)
+language sql stable security invoker
+set search_path = ''
+begin atomic
+  select * from moryang_admin.challenge_leader($1);
+end;
 
 revoke all on function public.moryang_minigame_rankings(text) from public, anon, authenticated;
 grant execute on function public.moryang_minigame_rankings(text) to authenticated;
 comment on function public.moryang_minigame_rankings(text) is
-  '등록한 주인장이 영웅 챌린지의 게임별 최고 기록 및 공동 순위를 조회한다.';
+  '등록한 주인장이 영웅 챌린지의 게임별 1위와 자신의 최고 기록을 조회한다.';
 commit;
