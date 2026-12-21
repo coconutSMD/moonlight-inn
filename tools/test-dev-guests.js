@@ -492,12 +492,16 @@ for (const [idx,id] of duckArt.entries()) {
   assert.equal(sheet.src.split('?')[0], 'img/guests/'+id+'/doze.webp');
 }
 const hdArt = new Set();
-for(const id of ['hamtori','soongi','chamusae','solpangu','namuna','haeba','jinuk','danhong']){
+for(const id of ['hamtori','soongi','chamusae','solpangu','namuna','haeba','jinuk','danhong','dor','beoseo']){
   for(const [i,suffix] of ['','-2','-3'].entries()){
     const key=id+suffix;
     hdArt.add(key);
     const art=worldArt.guests[key];
     const poses=['front','portrait','blink','soakBlink','idle','walk','walkFront','walkBack','sideWalk','lookAround','doze','arrive','depart','turn'];
+    if(id==='beoseo'){
+      poses.push('guidePath');
+      assert.equal(art.guidePath.src.split('?')[0],'img/guests/'+key+'/guide-path.webp');
+    }
     if(id==='danhong'){
       poses.push('checkCloth');
       assert.equal(art.checkCloth.src.split('?')[0],'img/guests/'+key+'/check-cloth.webp');
@@ -3188,6 +3192,9 @@ assert.equal(firstBoard.haebaCue, '');
   assert.equal(inn.dorCue,'walk-to-spring');
   assert.ok(!inn.guestWorld.waiting.some(w=>w.id==='dor'));
   const beforeGift=JSON.stringify(inn);
+  const last=worldArt.guests.dor.depart.frames-1;
+  assert.equal(game.DOR_CUES.find(c=>c.id==='notice-inn').frame,last);
+  assert.deepEqual([...game.DOR_CUES.find(c=>c.id==='face-player').frames],Array.from({length:last+1},(_,i)=>last-i));
   for(const cue of game.DOR_CUES){
     inn.dorCue=cue.id;
     if(cue.handoff)game.giveDorMaterials();
