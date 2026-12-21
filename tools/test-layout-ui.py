@@ -1075,11 +1075,22 @@ def check_challenge(browser, url):
         page.locator(".adv .inn-close").tap()
         page.get_by_role("button", name="랭킹", exact=True).tap()
         expect(page.locator("#ranking-title")).to_have_text("이달의 여관 주인")
-        page.get_by_role("button", name="챌린지", exact=True).tap()
-        expect(page.get_by_label("미니게임 종류")).to_have_value("cards")
+        expect(page.get_by_role("button", name="챌린지", exact=True)).to_have_count(0)
+        picker = page.get_by_role("combobox", name="랭킹 종류")
+        expect(picker).to_have_value("")
+        expect(picker.locator("option")).to_have_text(
+            ["이달의 여관 주인", "숲길 청소", "댄스 연습", "카드 짝 맞추기", "사천성"]
+        )
+        picker.select_option("cards")
+        expect(page.locator("#ranking-title")).to_have_text("카드 짝 맞추기")
         expect(page.locator(".rank-mine .rank-score")).to_have_text(f"{score['bestCs'] / 100:.2f}초")
-        page.get_by_label("미니게임 종류").select_option("dance")
+        picker.select_option("dance")
         expect(page.locator(".rank-mine")).to_have_count(0)
+        expect(page.locator(".rank-personal")).to_contain_text("내 최고 기록 —")
+        picker.select_option("")
+        expect(page.locator("#ranking-title")).to_have_text("이달의 여관 주인")
+        expect(page.locator(".rank-personal")).to_be_hidden()
+        expect(page.locator(".rank-score")).to_have_count(0)
         ctx.close()
 
 
