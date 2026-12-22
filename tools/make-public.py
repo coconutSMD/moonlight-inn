@@ -7,7 +7,7 @@
 # 게임 그림·글꼴·음원과 라이브러리를 모두 루트 img/, fonts/, audio/, lib/ 로 복사한다.
 # 새 버전 표시 dev/version.json 과 그림 보관함 dev/sw.js 도 루트로 옮긴다. 먼저 tools/prep-assets.py 가 최신이어야 한다.
 # 루트 manifest.webmanifest 와 아이콘은 공개판 것을 그대로 둔다.
-import sys, shutil, filecmp, importlib.util
+import sys, subprocess, shutil, filecmp, importlib.util
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -107,6 +107,7 @@ def build():
     total = sum(f.stat().st_size for name in FOLDERS for f in (ROOT / name).rglob('*') if f.is_file())
     folders = ', '.join(name + '/' for name in FOLDERS if (ROOT / name).is_dir())
     print(f'공개판을 만들었어요: index.html, {folders} (자료 {round(total / 1024)} KB)')
+    subprocess.run([sys.executable, '-I', str(ROOT / 'tools' / 'pages.py'), '--prepare'], check=True)
 
 
 if __name__ == '__main__':

@@ -1,4 +1,4 @@
-name: 모량여관 배포
+name: 모량여관 배포 용량 검사
 on:
   push:
     branches: [main]
@@ -6,15 +6,18 @@ on:
 
 permissions:
   contents: read
+  pages: read
 
 concurrency:
-  group: pages
+  group: moonlight-inn-site
   cancel-in-progress: false
 
 jobs:
   build:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    outputs:
+      publisher: ${{ steps.source.outputs.publisher }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -26,14 +29,36 @@ jobs:
             img
             lib
             tools
+      - name: Pages 게시 방식 확인
+        id: source
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          publisher=$(gh api "repos/$GITHUB_REPOSITORY/pages" --jq .build_type)
+          echo "publisher=$publisher" >> "$GITHUB_OUTPUT"
+      - name: 자료 공유와 용량 제한 검사 시험
+        run: python3 -I tools/test-pages.py
       - name: 공개판과 개발판 묶기 및 용량 확인
         run: python3 -I tools/pages.py "$RUNNER_TEMP/site"
+
+      # Branch publishing already deploys through GitHub's own workflow. Check that exact layout too.
+      - name: 브랜치 게시용 파일 만들기
+        if: steps.source.outputs.publisher == 'legacy'
+        uses: actions/jekyll-build-pages@v1
+        with:
+          source: ./
+          destination: ./_site
+      - name: 두 게시 방식의 파일 전체 비교
+        if: steps.source.outputs.publisher == 'legacy'
+        run: diff -qr "$RUNNER_TEMP/site" _site
       - uses: actions/upload-pages-artifact@v5
+        if: steps.source.outputs.publisher == 'workflow'
         with:
           path: ${{ runner.temp }}/site
 
   deploy:
     needs: build
+    if: needs.build.outputs.publisher == 'workflow'
     runs-on: ubuntu-latest
     permissions:
       contents: read

@@ -10,7 +10,7 @@
 # 3. 새 버전 표시: 페이지 내용으로 BUILD 를 만들고 dev/version.json 에 같은 값을 쓴다.
 #    켜 둔 앱이 돌아올 때 version.json 이 다르면 새로고침한다.
 # prep-art.py 로 그림을 바꾼 뒤와 dev/index.html 을 고친 뒤에 다시 돌린다.
-import sys, re, json, hashlib
+import sys, subprocess, re, json, hashlib
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -153,6 +153,7 @@ def main(args):
     (DEV / 'version.json').write_text(version_json(build), encoding='utf-8')
     total = sum(f.stat().st_size for f in (DEV / 'fonts').glob('*.woff2'))
     print(f'지문을 붙였어요. BUILD {build}, 글꼴 합계 {round(total / 1024)}KB')
+    subprocess.run([sys.executable, '-I', str(ROOT / 'tools' / 'pages.py'), '--prepare'], check=True)
 
 
 if __name__ == '__main__':

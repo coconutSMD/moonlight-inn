@@ -108,8 +108,8 @@ python -I tools/test-hires.py   # 고화질 배율표·WebP 한계·9칸 틀 자
 - 모든 수치는 `LOGIC` 구역 위쪽의 `HEROES`, `ZONES`, `RELICS`, `GUESTS`, `innCost()`에 모여 있다.
 
 ## 배포
-1. GitHub 저장소(공개)에 `index.html`, `manifest.webmanifest`, 아이콘 PNG 전부를 올린다. 이후 업데이트는 커밋하고 push하면 몇 분 안에 반영된다.
-2. Settings → Pages → Branch `main`, `/ (root)` 선택.
+1. `prep-assets.py`와 `make-public.py`는 게임 준비 후 배포 용량을 검사하고 `_config.yml`을 갱신한다. 변경된 설정도 함께 커밋한다. 다시 생성하려면 `python -I tools/pages.py --prepare`를 실행한다. 900 MB부터 경고하고 1,000 MB를 넘으면 중단한다.
+2. `main`에 올릴 때마다 GitHub Actions의 ‘모량여관 배포 용량 검사’에서 묶음 크기를 확인한다. Pages의 브랜치 게시 방식에서는 `_config.yml`과 `dev/pages.html`로 자동 게시하고 검사를 병행한다. Source가 GitHub Actions면 검사 통과 후에만 게시한다. 두 방식 모두 원본과 작업 파일을 빼고 경로와 내용이 같은 자료만 두 판이 공유한다. 개발판에서 주소를 조립할 때는 `asset()`을 사용한다.
 3. 주소가 바뀌면 브라우저 저장소가 분리된다. 옛 기록은 게임의 기록 탭에서 백업 코드를 만들어 새 주소에서 불러온다.
 4. iOS 홈 화면 앱과 Safari는 저장 공간이 따로다. 홈 화면 앱으로만 플레이하도록 안내한다.
 5. 저장소: https://github.com/coconutSMD/moonlight-inn , 주소: https://coconutsmd.github.io/moonlight-inn/
