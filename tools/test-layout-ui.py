@@ -3593,7 +3593,7 @@ def check_dodoring_evolution(browser, url, captures=None):
                 openingCue:'', dodoringLetter:'read', discovered:ids, seen:{도도링:target===2?20:71},
                 evolution:{dodoring:target-1}, affinity:{dodoring:target===2?1:4},
                 guestWorld:{guestbookGuide:'read',introduced:ids, preferenceGuide:'read', merchantGuide:'read', waiting:[{id:'dodoring',kind,misses:20}]},
-                guestJournals:{dodoring:{xp:target===2?3465:22080,trip,known:target===2?[]:['affinity:2']}},
+                guestGrowthSeed:12345,guestJournals:{dodoring:{xp:target===2?3465:235721,trip,known:target===2?[]:['affinity:2']}},
                 nextGuest:1000, lastSeen:Date.now()
             }));
         }""", [purpose, target])
@@ -3701,7 +3701,7 @@ def check_starlight(browser, url):
           v:1,season:1,innkeeper:'솔잎',gold:1000,inn:5,examGiftClaimed:true,examGiftMaterialsClaimed:true,welcomeLevels:[2,3,5],
           openingCue:'',dodoringLetter:'read',heroes:{},parties:[],discovered:ids,seen:{바미:31},affinityNotices:[],affinity:{bami:2},
           guestWorld:{introduced:ids,guestbookGuide:'read',merchantGuide:'read',waiting:[{id:'bami',kind:'room',misses:20}]},
-          guestJournals:{bami:{xp:9555,trip}},nextGuest:1000,lastSeen:Date.now()
+          guestGrowthSeed:12345,guestJournals:{bami:{xp:35613,trip}},nextGuest:1000,lastSeen:Date.now()
         }));
     }""")
     page.goto(url + "dev/?t=15:00&test=codex")
@@ -3754,7 +3754,7 @@ def check_bami_forms(browser, url, captures=None):
                 hotSpringLevel:2,restaurantBuilt:true,heroes:{},parties:[],guests:[stay],gold:4500,
                 openingCue:'',dodoringLetter:'read',nextGuest:1e12,lastSeen:Date.now(),discovered:ids,
                 guestWorld:{introduced:ids,guestbookGuide:'read',merchantGuide:'read',preferenceGuide:'read'},
-                guestJournals:{bami:{xp:stage===2?9555:22080}},affinity:{bami:stage===2?2:4},evolution:{bami:stage},
+                guestGrowthSeed:12345,guestJournals:{bami:{xp:stage===2?35613:227080}},affinity:{bami:stage===2?2:4},evolution:{bami:stage},
                 seen:{바미:stage===2?31:71}
             }));
         }""", [stage, service])
