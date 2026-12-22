@@ -1405,7 +1405,7 @@ def check_shop_grade_labels(browser, url):
     check_prices([True, False])
     for tab in ('ticket', 'cash', 'piece', 'seed'):
         page.locator(f'[data-act="shop-tab"][data-id="{tab}"]').tap()
-        check_prices({'ticket': [False]*5, 'cash': [False], 'piece': [False],
+        check_prices({'ticket': [False]*5, 'cash': [False, False], 'piece': [False],
                       'seed': [True, True, False, False]}[tab])
         assert page.locator('.shop2-tabs').evaluate("""menu => {
             const groups = Array.from(menu.children, g => g.getBoundingClientRect());
