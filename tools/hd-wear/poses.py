@@ -66,15 +66,18 @@ def ell(c,center,rx,ry,ang=0,col=SKIN,ex=2,line=1.15,head=False):
         col2=mix(col2,V(110,255,110),(.022-s**.5)*70);c.put(box,A(sd),col2)
     else:c.put(box,A(sd),tone(-.55*X-.83*Y,col))
 def seg(R,ps):return np.interp(np.linspace(0,1,26),ps,R)
+def soft(t,col):
+    """다리 명암. 굽은 안쪽에 모서리가 생기지 않게 가장자리만 어둡게 한다."""
+    return mix(np.broadcast_to(col[1],t['sd'].shape+(3,)),col[2],(t['sd']+3.4)/3*(t['l']<0))
 def leg(c,hip,knee,foot,far,rigid,ang=0,toe=1.5):
     col=SKIN if not far else (SKIN[1],V(0,214,0),V(0,180,0))
     an=foot+V(toe-2.5 if toe else 0,-5)
     if rigid:
         for a,b in((hip,knee),(knee,an)):
-            t=tube(curve((a,b)),seg((8.6,8.6),(0,1)));c.put(t['box'],A(t['sd']-1.15),BODY);c.put(t['box'],A(t['sd']),tone(t['l'],col))
+            t=tube(curve((a,b)),seg((8.6,8.6),(0,1)));c.put(t['box'],A(t['sd']-1.15),BODY);c.put(t['box'],A(t['sd']),soft(t,col))
     else:
         t=tube(curve((hip,knee*2-(hip+an)/2,an)),seg((9.6,8.8,7.6),(0,.5,1)));c.put(t['box'],A(t['sd']-1.15),BODY)
-        c.put(t['box'],A(t['sd']),tone(t['l'],col))
+        c.put(t['box'],A(t['sd']),soft(t,col))
     ell(c,foot+V(toe,0),12,6.3,ang,col)
 def sleeve_col(t,rib=True):
     T,u=t['t'],t['u'];b=tone(t['l'],PLUM)
@@ -104,12 +107,12 @@ def arm(c,sh,el,ha,far,rigid,body=None,wear=True):
         by=body(t['box']);keep=np.maximum(keep,1-by)
     c.put(t['box'],A(t['sd']-1.15)*keep,LINE);c.put(t['box'],A(t['sd']),sleeve_col(t))
 GL=["....###.####","......#.#...","......#.#...","......#.#...","..#...#.#...","...###..####"]
-def torso(c,hip,neck,bend,hem,rigid,sq,slope=.09,mark=.12,wear=True):
+def torso(c,hip,neck,bend,hem,rigid,sq,slope=.09,mark=.12,wear=True,side=False):
     mid=(hip+neck)/2+bend;P=curve((hip+V(0,6),mid*2-(hip+neck)/2,neck))
     if rigid:P=curve((hip+V(0,6),neck))
     s=1 if rigid else sq
     R=seg((17.2,16.8,15.6,15.6,10.5,9.4),(0,.15,.5,.74,.86,1))*s
-    if not wear:R=seg((17.2,16.8,15.6,16.4,18.4,14.6,10,9.4),(0,.15,.5,.68,.77,.86,.93,1))*s   # 드러난 어깨가 목으로 이어진다
+    if not wear:R=seg((17.2,16.8,15.0,14.2,12.8,10.6,9.4,9.4) if side else (17.2,16.8,15.6,16.4,18.4,14.6,10,9.4),(0,.15,.5,.68,.77,.86,.93,1))*s   # 드러난 어깨가 목으로 이어진다
     S=P[4:] if wear else P[9:];t=tube(S,R[-len(S):],flat0=wear);keep=1
     if not wear:                                                          # 먼저 그린 먼 팔의 어깨 위에는 선을 긋지 않는다
         y0,y1,x0,x1=t['box'];under=c.a[y0:y1,x0:x1];keep=1-(under[...,1]>150)*(under[...,3]>.9)*(t['t']>.55)
@@ -210,18 +213,18 @@ def charcoal(a):
 
 def draw(job):
     pose,wear,*clear=job
-    if isinstance(pose,dict):p=limbs(pose)
+    if isinstance(pose,dict):p=pose if 'near' in pose else limbs(pose)
     elif pose[0] in CL:p=limbs(sample(CL[pose[0]],pose[1]))
     else:p=rigged(*pose)
     hw,w,slope,mark=VIEW[p['view']];c=C();n,f=p['near'],p['far'];body=[None]
-    bow=lambda s,o:s['kn'] if s['kn'] is not None else (s['hip']+s['foot'])/2+V(o*np.clip((26-(s['foot'][1]-s['hip'][1]))/9,0,1.3),0)
+    bow=lambda s,o:(s['kn']*.45+(s['hip']+s['foot'])*.275) if s['kn'] is not None else (s['hip']+s['foot'])/2+V(o*np.clip((26-(s['foot'][1]-s['hip'][1]))/9,0,1.3),0)
     leg_=lambda s,o,far:leg(c,s['hip'],bow(s,o),s['foot'],far,False,s['a'],TOE[p['view']])
     def trunk():
-        body[0]=torso(c,p['hip'],p['neck'],p['bend'],V(0,0),False,p['sq']*w,slope,mark,wear)
+        body[0]=torso(c,p['hip'],p['neck'],p['bend'],V(0,0),False,p['sq']*w,slope,mark,wear,p['view']=='right')
         if wear:return
         for s,o,col in((f,3.5,(SKIN[1],V(0,214,0),V(0,180,0))),(n,-3.5,SKIN)):      # 맨몸은 허리 선 없이 다리로 이어진다
             an=s['foot']+V((TOE[p['view']]-2.5 if TOE[p['view']] else 0),-5);k=bow(s,o);t=tube(curve((s['hip'],k*2-(s['hip']+an)/2,an)),seg((9.6,8.8,7.6),(0,.5,1)))
-            c.put(t['box'],A(np.maximum(t['sd'],(t['t']-.8)*30)),tone(t['l'],col))
+            c.put(t['box'],A(np.maximum(t['sd'],(t['t']-.8)*30)),soft(t,col))
     act={'farLeg':lambda:leg_(f,3.5,True),'nearLeg':lambda:leg_(n,-3.5,False),'body':trunk,
          'farArm':lambda:arm(c,f['sh'],f['el'],f['ha'],p['view'] in('front-right','right','back-right','back'),False,body[0],wear),
          'nearArm':lambda:arm(c,n['sh'],n['el'],n['ha'],p['view']=='back',False,body[0],wear),
@@ -238,9 +241,11 @@ def cut(path):
     a=np.asarray(Image.open(path).convert('RGB').resize((1536,1024),Image.LANCZOS)).astype(float)
     r,g,b=a[...,0],a[...,1],a[...,2]
     keep=1-np.maximum(np.clip((np.minimum(r,b)-g-75)/140,0,1),np.clip((g-np.maximum(r,b)-40)/45,0,1))
-    # 분홍과 초록이 맞닿아 생긴 실선을 지운다(굵기 4px 이하)
-    solid=Image.fromarray((keep*255).astype('uint8')).filter(ImageFilter.MinFilter(5)).filter(ImageFilter.MaxFilter(7))
-    keep=keep*(np.asarray(solid)>127)
+    # 분홍과 초록이 맞닿아 생긴 실선을 지운다: 밝은 보랏빛이면서 옷에서 떨어진 점
+    keep=keep*(1-np.clip((np.minimum(r,b)-g-18)/22,0,1)*np.clip((b-r*.84)/14,0,1)*np.clip((np.maximum(r,b)-58)/30,0,1))
+    blur=lambda m,f:np.asarray(m.filter(ImageFilter.GaussianBlur(f))).astype(float)/255
+    solid=Image.fromarray((np.where(keep>.6,255,0)).astype('uint8')).filter(ImageFilter.MinFilter(7)).filter(ImageFilter.MaxFilter(9))
+    keep=keep*np.clip((blur(solid,1.5)-.25)*3,0,1)
     near=keep
     for _ in range(3):
         q=np.pad(near,1,mode='edge');near=np.minimum.reduce([q[1:-1,1:-1],q[:-2,1:-1],q[2:,1:-1],q[1:-1,:-2],q[1:-1,2:]])
