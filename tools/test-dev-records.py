@@ -305,6 +305,7 @@ def check_costume(browser, url):
     # Pieces and gold cannot pay for a cash offer.
     page.locator('[data-act="shop-tab"][data-id="cash"]').tap()
     expect(page.locator('[data-act="costume-exchange"]')).to_be_disabled()
+    expect(page.locator('[data-act="rename-exchange"]')).to_be_disabled()
     # Buying inn tickets must not spend or grant costume draws.
     page.locator('[data-act="shop-tab"][data-id="ticket"]').tap()
     wallet = page.locator('[data-shop-balance="gold"],[data-shop-balance="innTickets"]')
@@ -363,9 +364,14 @@ def check_costume(browser, url):
 
     def check_exchange(tab, price, icon):
         shelf = page.locator(f'.shop2-exchange[data-id="{tab}"]')
-        expect(shelf.locator('article')).to_have_count(1)
-        expect(shelf.locator('h3')).to_have_text('코스튬 뽑기권')
-        expect(shelf.locator('.shop2-qty')).to_have_text('×1')
+        names = ['코스튬 뽑기권', '닉네임 변경권'] if tab == 'cash' else ['코스튬 뽑기권']
+        expect(shelf.locator('article')).to_have_count(len(names))
+        expect(shelf.locator('h3')).to_have_text(names)
+        expect(shelf.locator('.shop2-qty')).to_have_text(['×1'] * len(names))
+        if tab == 'cash':
+            rename = shelf.locator('[data-act="rename-exchange"]')
+            expect(rename).to_have_text('×1')
+            expect(rename.locator('img')).to_have_attribute('src', re.compile('inn-voucher'))
         expect(shelf.locator('p')).to_have_count(0)
         button = shelf.locator('[data-act="costume-exchange"]')
         expect(button).to_have_text(price)
