@@ -1035,12 +1035,13 @@ def prepare_away_log(art, check_only):
 def prepare_minigame_guide(art, check_only):
     """미니게임 첫 플레이 설명서 사진. art/minigames/<게임>/guide/ 의 실제 플레이 캡처(2배 화면, 3:2 근처)를
     864×579(설명서 사진 칸 비율)로 줄여 dev/img/minigames/<게임>/guide-1~3.webp 로 만든다. 캡처라 2배 픽셀 검사는 하지 않는다.
-    카드 짝 맞추기 캡처는 tools/capture-cards-guide.py, 사천성 캡처는 tools/capture-shisen-guide.py 로 다시 찍을 수 있다."""
+    카드 짝 맞추기 캡처는 tools/capture-cards-guide.py, 사천성·양궁 캡처는 tools/capture-shisen-guide.py·capture-archery-guide.py 로 다시 찍을 수 있다."""
     games = {
         'sweep': ['1-stop.png', '2-chance.png', '3-rounds-ladybug.png'],
         'cards': ['1-memorize.png', '2-match.png', '3-fail.png'],
         'dance': ['1-demo.png', '2-play.png', '3-chance.png'],
         'shisen': ['1-match.png', '2-turns.png', '3-clear.png'],
+        'archery': ['1-aim.png', '2-wind.png', '3-score.png'],
     }
     for game, files in games.items():
         base = Path(art) / 'minigames' / game / 'guide'

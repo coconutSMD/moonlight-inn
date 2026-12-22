@@ -43,9 +43,10 @@
 - 출석 이벤트 그림 원본은 `art/ui/attendance/`에 있고 `python -I tools/prep-art.py --dev-attendance art`로 게임용 그림을 만든다. [출석 이벤트 규칙](docs/출석-이벤트.md)
 - 모험 창 UI 원본은 `art/ui/adventure/`에 있고 `python -I tools/prep-art.py --dev-adventure-ui art`로 `dev/img/adventure/`를 만든다. 액자는 위 가운데 장식(`frame-crest`)과 늘어나는 9조각 액자(`frame`)로 나눈다.
 - 카드 짝 맞추기 그림 원본은 `art/ui/cards/`에 있고 `python -I tools/prep-art.py --dev-cards-ui art`로 `dev/img/minigames/cards/`를 만든다.
-- 미니게임 첫 플레이 설명서 캡처는 `art/minigames/<sweep|cards|dance|shisen>/guide/`에 있고 `python -I tools/prep-art.py --dev-minigame-guide art`로 게임용 사진을 만든다. 카드 짝 맞추기 캡처는 `python -I tools/capture-cards-guide.py`, 사천성 캡처는 `python -I tools/capture-shisen-guide.py`(두 도구 모두 Codex 테스트 주소, 설명서 표시 위치도 출력)가 실제 게임에서 다시 찍는다.
+- 미니게임 첫 플레이 설명서 캡처는 `art/minigames/<sweep|cards|dance|shisen|archery>/guide/`에 있고 `python -I tools/prep-art.py --dev-minigame-guide art`로 게임용 사진을 만든다. 카드 짝 맞추기 캡처는 `python -I tools/capture-cards-guide.py`, 사천성 캡처는 `python -I tools/capture-shisen-guide.py`, 양궁 캡처는 `python -I tools/capture-archery-guide.py`(세 도구 모두 Codex 테스트 주소, 설명서 표시 위치도 출력)가 실제 게임에서 다시 찍는다.
 - 사천성(두 판 공통, `MINIGAMES`의 `shisen`·`playShisen`·`shisen*`): 같은 그림 두 장을 두 번 이하로 꺾이는 선으로 이어 없앤다. 판 바깥 한 줄로도 돌아갈 수 있다. 등급별 6×4·8×4·8×5·10×5, 그림 6·8·10·14종, 50·55·60·60초(개발판 v2.4). 판은 `shisenDeal`이 빈 판에서 ‘지금 이어지는 두 칸’에 한 쌍씩(안쪽부터, 짝은 되도록 바로 옆 칸이 아닌 곳에) 놓아 늘 끝까지 풀린다. 같은 그림인데 이을 수 없는 짝을 고르면 `miss`초(1·1·2·3), 이을 짝이 없어 남은 패를 같은 칸에 다시 섞으면 `shuffle`초(5·5·8·10)를 빼고 시간 막대가 붉게 깜빡인다. 위쪽 띠에는 맞춘 짝과 목표를 표시하고 규칙은 설명서에만 쓴다. 패는 HTML 단추, 선은 SVG(엔진 없음). 낮은 화면에서 패가 46px보다 작아지면 다섯 줄 판을 네 줄(10×4·13×4)로 눕힌다. 패 그림은 `shisenPictures`가 고른다(개발판 v2.7): 일반·희귀 작물 24종, 레어 작물+요리, 고급 요리 그림. 묶음이 모자라면 재료 아이콘을 더한다. 그림은 패의 88% 크기. 설명서 사진은 `make-public.py`가 공개판에서 뺀다.
-- 일반 모험과 영웅 챌린지 네 게임이 `adventurePlay`를 함께 쓴다. 첫 줄은 짝 또는 라운드 진행도, 기회, 챌린지 기록과 버튼이다. 다음 줄은 남은 초와 시간 막대다.
+- 양궁(`MINIGAMES`의 `archery`·`playArchery`·`archery*`): 활을 당기는 장면 뒤에 과녁과 조준점이 나온다. 오른쪽 아래 손잡이를 민 방향과 정도만큼 조준점이 움직이고, 왼쪽 아래 ‘쏘기’나 스페이스바, 제한 시간 종료로 쏜다. 바람은 한 발마다 무작위로 바뀌며 1m/s에 과녁 줄 한 칸씩 화살을 민다. 활·과녁·화살은 코드로 그린 도트 그림이다. [양궁 규칙](docs/여관-주인.md#양궁)
+- 일반 모험과 영웅 챌린지 다섯 게임이 `adventurePlay`를 함께 쓴다. 첫 줄은 짝 또는 라운드 진행도, 기회, 챌린지 기록과 버튼이다. 다음 줄은 남은 초와 시간 막대다.
 - 미니게임 진행 화면 UI 원본은 `art/ui/minigame/`에 있고 `python -I tools/prep-art.py --dev-minigame-ui art`로 `dev/img/adventure/play-*.webp`를 만든다.
 - 로딩 화면 일러스트 원본은 `art/ui/loading/`에 있고 `python -I tools/prep-art.py --dev-loading art`로 `dev/img/loading/`을 만든다. 화면에서는 자르지 않고 맞춰 줄인다.
 - 여관 주인(플레이어) 내정보 패널 원본은 `art/ui/innkeeper-hud/`, 플레이어 8방향 서 있는 그림은 `art/player/standing/`에 있고 `python -I tools/prep-art.py --dev-keeper-hud art`로 `dev/img/keeper/`를 만든다. [여관 주인 규칙](docs/여관-주인.md)
@@ -62,7 +63,7 @@
 - 지원 기기(개발판 v1.3, 공개판 v1.4.3부터): 태블릿 가로 화면과 컴퓨터만. 휴대폰(터치 화면의 짧은 쪽 600px 미만, 가로로 눕혀도 같음)은 게임을 열지 않고 ‘태블릿에서 만나요’ 안내만 띄운다(저장은 건드리지 않음). 태블릿을 세로로 들면 ‘가로로 돌려 주세요’ 안내를 띄우고 게임 시간과 미니게임을 멈춘다. 마우스 컴퓨터는 창이 세로여도 막지 않는다(`PHONE_GATE`, `syncDeviceGate`). 공개판 1.4.3부터 공개판에도 적용했고 루트 `manifest.webmanifest`의 `orientation`도 `landscape`다.
 - 아이템 등급은 격자에서 기존 테두리로, 글에서는 같은 테두리의 색으로 표시한다. 일반은 테두리 없이 기본 글자색을 쓴다. 이름과 등급에는 `itemText` 또는 `itemTint`를 쓴다. 밝은 종이에는 테두리의 어두운 색을, 어두운 화면에는 밝은 색을 쓴다. 수량·부족 표시, 모험 난이도와 캐릭터 등급에는 적용하지 않는다.
 - 개발판 v1.14부터 파일·복사 코드에는 판과 버전을 담은 `moonlight-inn/2` 포장을 쓴다. 내부 저장은 계속 v1이다. 복원은 같은 판의 온전한 백업만 허용한다. 공개판 v1.4.3은 개발판 v1.13 이하의 옛 코드를 구별할 수 없으므로 섞지 않는다.
-- 게임은 마우스와 터치로 조작한다. 게임 단축키는 쓰지 않고, 이름과 백업 코드는 키보드로 입력·편집할 수 있다.
+- 게임은 마우스와 터치로 조작한다. 게임 단축키는 쓰지 않는다. 사용자가 정한 예외는 양궁의 스페이스바(쏘기) 하나다. 이름과 백업 코드는 키보드로 입력·편집할 수 있다.
 - 터치 기준: 버튼 높이 44px 이상, 가로 스크롤 금지, `alert/confirm/prompt` 금지(모달은 `openModal` 사용).
 - 버튼은 창 F 디자인(개발판 v2.22~)의 공통 규칙을 따른다. 면 그림은 `windows-f/`의 금·이끼·빨강·회색이고(이미 고화질 원본), 새 버튼도 이 규칙의 클래스와 `--wf-face`를 쓴다.
 - 세계지도는 PC와 태블릿에서 항상 게임 화면 전체를 채우며 위아래 메뉴도 덮는다. 태블릿(터치 가로)에서 다른 창은 위쪽 설정 줄(`#top`) 아래와 아래 메뉴 줄(`#tabs`) 위 사이에만 띄운다. `syncModalFrame()`이 두 줄 위치를 재서 `--frame-top`·`--frame-bottom`을 정하고, `</style>` 앞의 `(pointer:coarse)` 규칙이 `#layer` 위아래 여백으로 쓴다. 어두운 바탕은 화면 전체를 덮는다.
@@ -89,6 +90,7 @@ node tools/sim.js 8             # 공개판 풍경의 8시간 변화 확인
 node tools/test-world.js        # 풍경 계산, 공개판 뉴스 형식, 개발판 전용 기능 제외
 node tools/test-dev-guests.js   # 개발판 빈방, 방문 확률, 투숙 기록 확인
 node tools/test-shisen.js       # 개발판 사천성: 길 찾기, 늘 풀리는 판, 막혔을 때 섞기
+node tools/test-archery.js      # 양궁: 바람과 점수, 조준점 움직임, 등급별 난이도
 node tools/test-seed-crop.js    # 개발판 씨앗·작물 얻기: 상점 씨앗 탭, 전투 클리어, 출석, 강담 작물
 python -I tools/test-hires.py   # 고화질 배율표·WebP 한계·9칸 틀 자르는 위치·pixelated 남긴 곳
 ```
@@ -389,7 +391,7 @@ python -I tools/test-hires.py   # 고화질 배율표·WebP 한계·9칸 틀 자
 - 개발판 손님 2번 바미의 첫 만남은 여관 2레벨 완공으로 열린다. 천막 조사와 명함 전달을 먼저 연출한다. 첫 만남 중에도 여관·마을 게시판·온천의 공사 시간은 흐르고, 완공 알림은 장면이 끝난 뒤에 표시한다. 바미가 떠나면 도감 등록과 새 손님 알림을 처리하고 게임을 재개한다. 첫 만남과 도감 등록을 마치고 모험에서 돌아왔을 때 F등급 내 방문 가중치는 도도링과 같은 1이다. 바미는 숙박 중 수리공 전용 상태 3개를 쓴다. 개발판 손님 그림은 `python -I tools/prep-art.py --dev-guests art`로 만든다. [바미 제작 기록](docs/캐릭터/바미.md)
 
 ## 진행 중인 방향 (사용자와 합의)
-- 일반 모험은 선택한 등급에서 미니게임을 무작위로 뽑는다. [영웅 챌린지](docs/여관-주인.md#영웅-챌린지)는 여관 3레벨부터 네 게임 중 하나를 골라 체력 10을 쓰고 고급과 같은 보상을 받는다.
+- 일반 모험은 선택한 등급에서 미니게임을 무작위로 뽑는다. [영웅 챌린지](docs/여관-주인.md#영웅-챌린지)는 여관 3레벨부터 다섯 게임 중 하나를 골라 체력 10을 쓰고 고급과 같은 보상을 받는다.
 - 플레이어(여관 주인)는 직접 모험을 떠난다. 손님의 F·E등급과 분리된 별도 시스템이다. 마을 게시판을 지으면 여관 2레벨부터 일반·희귀 퍼즐 모험을 할 수 있고, 3레벨부터 레어·고급까지 네 등급 모두 이용할 수 있다. 전투 모험은 별도 조건으로 열린다. 여관 주인 Lv 12 무렵 E등급 일반 전투를 겨우 이기도록 맞춘다. [여관 주인](docs/여관-주인.md)
 - E등급 손님은 1→2레벨에 240, 이후 8씩 더 많은 경험치가 필요하다. E 모험 전용 재료는 E등급 손님을 한 명이라도 만나야 보상 후보에 들어간다.
 - 손님의 목적지는 여관 레벨이나 지도에 표시된 지역과 관계없이 `adventureRank`와 `rank`가 일치하는 모험지에서 고른다. 특별 모험도 같은 규칙을 따른다. 솔팡우는 여관 4레벨에 온천 2레벨을 완공하고 첫 숙박을 마치면 바로 E등급 모험을 떠난다.

@@ -1,0 +1,103 @@
+// 양궁(미니게임) 규칙 시험. node tools/test-archery.js → archery OK
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+
+const html = fs.readFileSync(path.join(__dirname, '../dev/index.html'), 'utf8');
+const logic = html.match(/\/\/ ===== LOGIC START =====([\s\S]*?)\/\/ ===== LOGIC END =====/)[1];
+const game = new Function(logic + `
+  return { MINIGAMES, PLAYER_ADVENTURE_GRADES, archeryWind, archeryHit, archeryScore, archeryStart, archerySteer, archeryResult, archerJoints };`)();
+const { archeryWind, archeryHit, archeryScore, archeryStart, archerySteer, archeryResult, archerJoints } = game;
+const archery = game.MINIGAMES.find(m => m.id === 'archery');
+const grades = [...game.PLAYER_ADVENTURE_GRADES, '영웅'];
+const near = (a, b, text) => assert.ok(Math.abs(a - b) < 1e-9, text || a + ' ≠ ' + b);
+
+// 점수: 가운데 10점, 바깥 줄 1점, 과녁 밖 0점.
+assert.deepEqual([0, .05, .15, .55, .95, 1, 1.01].map(x => archeryScore({ x, y: 0 })), [10, 10, 9, 5, 1, 1, 0]);
+assert.equal(archeryScore({ x: -.6, y: .6 }), 2);
+
+// 바람은 불어 가는 쪽으로, 세기에 비례해 민다.
+{
+  const right = archeryHit({ x: 0, y: 0 }, { speed: 5, angle: 0 }), down = archeryHit({ x: .1, y: 0 }, { speed: 10, angle: Math.PI / 2 });
+  near(right.x, .5); near(right.y, 0);
+  near(down.x, .1); near(down.y, 1);
+}
+// 바람 세기는 등급 범위 안에서, 방향은 모든 쪽으로 고르게 나온다.
+for (const grade of grades) {
+  const [min, max] = archery.levels[grade].wind, sides = new Array(8).fill(0), speeds = new Set();
+  for (let i = 0; i < 4000; i++) {
+    const w = archeryWind([min, max]);
+    assert.ok(w.speed >= min && w.speed <= max);
+    speeds.add(w.speed); sides[Math.floor(w.angle / (Math.PI / 4)) % 8]++;
+  }
+  assert.ok(speeds.size > 15, grade + ' 세기 종류');
+  assert.ok(sides.every(n => n > 350 && n < 650), grade + ' 방향 ' + sides);
+}
+// 손잡이: 민 방향 그대로, 많이 밀수록 빠르게. 프레임을 나누어도 같은 거리를 간다. 놓으면 멈춘다.
+{
+  const limit = { x: [-1.35, 1.35], y: [-1.25, 1.25] }, zero = { x: 0, y: 0 };
+  for (let a = 0; a < 6.2; a += .37) {
+    const p = archerySteer(zero, { x: Math.cos(a), y: Math.sin(a) }, 100, limit);
+    near(Math.atan2(p.y, p.x), Math.atan2(Math.sin(a), Math.cos(a)));
+  }
+  const slow = archerySteer(zero, { x: .3, y: 0 }, 100, limit).x, fast = archerySteer(zero, { x: 1, y: 0 }, 100, limit).x;
+  assert.ok(slow > 0 && fast > slow * 5);
+  let p = zero;
+  for (let i = 0; i < 10; i++) p = archerySteer(p, { x: 1, y: 0 }, 10, limit);
+  near(p.x, fast);
+  assert.equal(archerySteer(p, zero, 1000, limit), p);
+  assert.deepEqual(archerySteer(zero, { x: 1, y: 0 }, 60000, limit), { x: 1.35, y: 0 });
+}
+// 가장 센 바람에서도 조준점이 닿는 곳에서 10점을 맞힐 수 있고, 가장 먼 곳에서도 시간 안에 옮길 수 있다.
+for (const grade of grades) {
+  const { wind: [, max], seconds } = archery.levels[grade];
+  const push = archeryHit({ x: 0, y: 0 }, { speed: max, angle: 0 }).x;
+  assert.ok(push <= 1, grade + ' 가장 센 바람 ' + push);
+  assert.ok((1 + push) / 1.7 < seconds / 3, grade + ' 옮기는 시간');
+}
+for (let i = 0; i < 50; i++) { const a = archeryStart(); assert.ok(Math.hypot(a.x, a.y) >= .85 && Math.hypot(a.x, a.y) <= 1.001); }
+
+// 성공·실패는 정해지는 즉시 알린다.
+{
+  const level = { arrows: 3, goal: 24 };
+  assert.equal(archeryResult(level, []), '');
+  assert.equal(archeryResult(level, [8, 8]), '');
+  assert.equal(archeryResult(level, [8, 8, 8]), 'won');
+  assert.equal(archeryResult(level, [8, 8, 7]), 'lost');
+  assert.equal(archeryResult(level, [3]), 'lost');
+  assert.equal(archeryResult({ arrows: 3, goal: 15 }, [9, 7]), 'won');
+}
+// 등급이 오를수록 한 발에 필요한 점수와 바람은 늘고 시간은 준다.
+for (let i = 1; i < grades.length; i++) {
+  const a = archery.levels[grades[i - 1]], b = archery.levels[grades[i]];
+  assert.ok(b.goal / b.arrows > a.goal / a.arrows && b.goal < b.arrows * 10);
+  assert.ok(b.seconds < a.seconds && b.wind[0] > a.wind[0] && b.wind[1] > a.wind[1]);
+}
+// 활을 당기는 동안 활을 든 손은 앞으로, 시위를 쥔 손은 뒤로 가고 팔꿈치도 뒤로 빠진다.
+{
+  const frames = Array.from({ length: 30 }, (_, i) => archerJoints(i / 29)), end = frames.at(-1);
+  for (const j of frames) for (const v of [j.grip, j.nock, ...j.arms.flat()].flat()) assert.ok(Number.isFinite(v));
+  assert.ok(end.grip[0] - end.nock[0] > 35 && frames[0].grip[0] - frames[0].nock[0] < 12);
+  assert.ok(end.arms[0][1][0] < end.arms[0][0][0], '당기는 팔꿈치는 어깨보다 뒤');
+}
+// 어림으로 바람을 읽는 플레이어(바람 보정 오차 sd, 손 오차 .06)의 성공률. 난이도를 눈으로 확인한다.
+{
+  const normal = () => Math.sqrt(-2 * Math.log(1 - Math.random())) * Math.cos(2 * Math.PI * Math.random());
+  const rate = (level, read) => {
+    let won = 0;
+    for (let i = 0; i < 4000; i++) {
+      const shots = [];
+      while (!archeryResult(level, shots)) {
+        const w = archeryWind(level.wind), k = read === null ? 0 : 1 + normal() * read;
+        const p = archeryHit({ x: 0, y: 0 }, { speed: w.speed * k, angle: w.angle + normal() * read * .5 });
+        const h = archeryHit({ x: -p.x + normal() * .06, y: -p.y + normal() * .06 }, w);
+        shots.push(archeryScore(h));
+      }
+      won += archeryResult(level, shots) === 'won';
+    }
+    return Math.round(won / 40) + '%';
+  };
+  console.log('성공률(바람 무시 / 바람 어림 오차 50% / 25% / 12%)');
+  for (const grade of grades) console.log(grade, [null, .5, .25, .12].map(r => rate(archery.levels[grade], r)).join(' / '));
+}
+console.log('archery OK');
