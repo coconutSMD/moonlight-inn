@@ -47,7 +47,7 @@
 - `node tools/test-world.js` → `world OK` (공개판 뉴스 형식과 개발판 전용 기능 제외 검사 포함)
 - `node tools/test-dev-guests.js` → 개발판 손님 규칙 검사 통과
 - `node tools/test-shisen.js` → `shisen OK` (개발판 미니게임 사천성의 길 찾기·늘 풀리는 판·섞기·등급별 시간과 벌칙)
-- `node tools/test-archery.js` → `archery OK` (개발판 미니게임 양궁의 바람·점수·조준점 움직임·등급별 난이도. 게임 단축키는 양궁의 스페이스바만 예외로 쓴다). 고화질 장면은 `dev/lib/archery-scene.js`가 그리고 `test-layout-ui.py`의 `check_archery_scene`이 확인한다
+- `node tools/test-archery.js` → `archery OK` (미니게임 양궁의 바람·점수·조준점 움직임·등급별 난이도. 게임 단축키는 양궁의 스페이스바만 예외로 쓴다). 고화질 장면은 `dev/lib/archery-scene.js`가 그리고 `test-layout-ui.py`의 `check_archery_scene`이 확인한다
 - `python3 -I tools/test-hires.py` → `hires OK` (고화질 배율표, WebP 크기 한계, 9칸 틀 자르는 위치, `pixelated` 남긴 곳)
 - `node tools/test-seed-crop.js` → `seed-crop OK` (개발판 씨앗·작물 얻기: 상점 씨앗 탭 하루 개수, 전투 클리어 확률·등급 상한, 출석 씨앗, 강담 2레벨 작물 묶음)
 - 그림을 건드렸으면 `python -I tools/prep-art.py --check art` → 재료 검사 통과
