@@ -523,12 +523,16 @@ for (const [idx,id] of duckArt.entries()) {
   assert.equal(sheet.src.split('?')[0], 'img/guests/'+id+'/doze.webp');
 }
 const hdArt = new Set();
-for(const id of ['hamtori','soongi','chamusae','solpangu','namuna','haeba','jinuk','danhong','dor','beoseo']){
+for(const id of ['hamtori','soongi','chamusae','solpangu','namuna','haeba','jinuk','danhong','dor','beoseo','bosong']){
   for(const [i,suffix] of ['','-2','-3'].entries()){
     const key=id+suffix;
     hdArt.add(key);
     const art=worldArt.guests[key];
     const poses=['front','portrait','blink','soakBlink','idle','walk','walkFront','walkBack','sideWalk','lookAround','doze','arrive','depart','turn'];
+    if(id==='bosong'){
+      poses.push('spinThread');
+      assert.equal(art.spinThread.src.split('?')[0],'img/guests/'+key+'/spin-thread.webp');
+    }
     if(id==='beoseo'){
       poses.push('guidePath');
       assert.equal(art.guidePath.src.split('?')[0],'img/guests/'+key+'/guide-path.webp');
