@@ -19,6 +19,11 @@ begin
   src:=public.moryang_device_sync('issue','013452',payload=>body);
   old_token:=(src->>'token')::uuid;
   assert old_token is not null;
+  -- 같은 기기가 처음처럼 설정을 시도할 때 이전 기록·PIN·접속권을 바꾸지 않는다.
+  r:=public.moryang_device_sync('issue','987651',payload=>body||'{"gold":9999}');
+  assert r='{"status":"linked"}'::jsonb;
+  assert (select snapshot=body and lease=old_token and revision=1 from inn_sync.games where holder=a);
+  assert public.moryang_device_sync('save',expected=>1,payload=>body)->>'status'='lost';
   perform set_config('request.jwt.claim.sub',b::text,true);
   assert public.moryang_device_sync('issue','013452',payload=>body)->>'status'='taken';
   assert public.moryang_device_sync('open')->>'status'='unlinked';
