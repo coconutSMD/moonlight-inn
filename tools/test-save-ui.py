@@ -697,7 +697,7 @@ def check_adventure_start(browser, public, *, dev=True):
         tap("village-board")
         tap("adventure")
         start()
-        expect(page.locator(".adv-guide")).to_have_attribute("data-guide", game)
+        expect(page.locator(".adv-guide[data-guide]")).to_have_attribute("data-guide", game)
         page.locator(".adv-guide-page.on .adv-start").tap()
         tap("adv-quit")
         tap("adv-quit-no")
