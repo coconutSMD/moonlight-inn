@@ -192,7 +192,7 @@ if (api.PUBLIC !== undefined) {
   }
   assert.strictEqual(api.roomCap(6), 5);
   assert.match(html, /"inn6"/);
-  for (const file of ['lib/phaser.min.js', 'lib/LICENSE.md', 'img/shop/draw/capsule_top.webp',
+  for (const file of ['lib/phaser.min.js', 'lib/archery-kit.min.js', 'lib/archery-scene.js', 'lib/LICENSE.md', 'img/shop/draw/capsule_top.webp',
     'img/tent-6-empty-day.webp', 'img/tent-6-occupied-moon.webp', 'img/minigames/cards/guide-1.webp',
     'img/minigames/shisen/guide-1.webp', 'img/minigames/shisen/guide-2.webp', 'img/minigames/shisen/guide-3.webp',
     'img/minigames/archery/guide-1.webp', 'img/minigames/archery/guide-2.webp', 'img/minigames/archery/guide-3.webp',

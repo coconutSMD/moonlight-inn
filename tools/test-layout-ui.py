@@ -1048,10 +1048,13 @@ def check_challenge_shisen(browser, url):
 def archery_state(page):
     """Read the sight and the wind the way a player sees them. Positions use the target radius as 1."""
     return page.evaluate("""() => {
-        const field = document.querySelector('.archery'), h = field.clientHeight, r = h * 84 / 240;
+        const field = document.querySelector('.archery'), h = field.clientHeight, hd = field.classList.contains('hd');
+        // The 3D stage looks at a target of radius .92 from 6.17 away through a 24 degree lens (archery-scene.js aimCam).
+        const far = 6.17 * Math.max(1, 1.5 * h / field.clientWidth);
+        const r = hd ? h / 2 / Math.tan(Math.PI / 15) / far * .92 : h * 84 / 240, middle = hd ? h / 2 - r * .033 : h * 112 / 240;
         const [x, y] = document.querySelector('.ar-sight').style.transform.match(/-?[\\d.]+/g).map(Number);
         const wind = document.querySelector('.ar-wind'), turn = parseFloat(wind.style.getPropertyValue('--turn')) * Math.PI / 180;
-        return {x: (x - field.clientWidth / 2) / r, y: (y - h * 112 / 240) / r, turn,
+        return {x: (x - field.clientWidth / 2) / r, y: (y - middle) / r, turn, near: hd ? .06 : .03,
                 speed: parseFloat(wind.querySelector('span').textContent), phase: field.dataset.phase};
     }""")
 
@@ -1069,12 +1072,12 @@ def aim_archery(page, x=0, y=0):
         dx = x - push * math.cos(now["turn"]) - now["x"]
         dy = y - push * math.sin(now["turn"]) - now["y"]
         far = math.hypot(dx, dy)
-        if far < .03 or now["phase"] != "aim":
+        if far < now["near"] or now["phase"] != "aim":
             break
         power = min(1, max(.2, far * 2.2)) / far
         page.mouse.move(cx + dx * power * reach, cy + dy * power * reach)
     page.mouse.up()
-    assert far < .03, now
+    assert far < now["near"], now
 
 
 def check_archery(browser, url):
@@ -1166,6 +1169,81 @@ def check_archery(browser, url):
     page.wait_for_selector(".archery[data-phase=aim]")
     expect(page.locator(".adv-round")).to_have_text("점수 0/35")
     page.wait_for_selector(".archery[data-phase=show]", timeout=14000)
+    ctx.close()
+
+
+class SoftGpu:
+    """Lets software WebGL draw the 3D archery stage in few pixels, so that checks and captures run without a graphics card.
+    Set window.__dpr and resize the window for a sharp frame."""
+    def __init__(self, browser):
+        self.browser = browser
+
+    def new_context(self, **options):
+        ctx = self.browser.new_context(**options)
+        ctx.add_init_script("""
+            const get = HTMLCanvasElement.prototype.getContext, read = WebGL2RenderingContext.prototype.getParameter;
+            HTMLCanvasElement.prototype.getContext = function (type, options) {
+                if (options) delete options.failIfMajorPerformanceCaveat;
+                return get.call(this, type, options);
+            };
+            WebGL2RenderingContext.prototype.getParameter = function (name) {
+                return name === 0x9246 ? 'GPU' : read.call(this, name);
+            };
+            window.__dpr = .16;
+            Object.defineProperty(window, 'devicePixelRatio', {get: () => window.__dpr});""")
+        # Software drawing is slow. Keep the 3D stage anyway instead of switching to the pixel stage.
+        guard = "if(slow>36){"
+        def serve(route):
+            html = (Path(__file__).resolve().parents[1] / "dev/index.html").read_text(encoding="utf-8")
+            assert html.count(guard) == 1, "the slow frame guard in playArchery changed"
+            route.fulfill(body=html.replace(guard, "if(false){"), content_type="text/html; charset=utf-8")
+        ctx.route("**/dev/?*", serve)
+        return ctx
+
+
+def check_archery_scene(browser, url):
+    """The 3D forest opens where WebGL works, follows the same rules, and hands over to the pixel stage when it breaks."""
+    ctx, page = open_adventure_game(SoftGpu(browser), url, "archery")
+    errors = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    page.wait_for_selector(".archery.hd.ready[data-phase=draw]", timeout=20000)
+    expect(page.locator(".ar-scene")).to_be_hidden()
+    expect(page.locator(".ar-view")).to_have_count(1)
+    # A tap skips the long opening. It must not shoot.
+    page.wait_for_timeout(1200)
+    page.locator(".archery").tap(position={"x": 400, "y": 120})
+    page.wait_for_selector(".archery[data-phase=aim]", timeout=20000)
+    expect(page.locator(".adv-step")).to_have_text("화살 1/5")
+    # The sight follows the stick on the projected target.
+    centre = """() => {const b = document.querySelector('.ar-sight').getBoundingClientRect(), f = document.querySelector('.archery').getBoundingClientRect();
+        return [b.left + b.width / 2 - f.left, b.top + b.height / 2 - f.top, f.width, f.height]}"""
+    before = page.evaluate(centre)
+    box = page.locator(".ar-stick").bounding_box()
+    x, y = box["x"] + box["width"] / 2, box["y"] + box["height"] / 2
+    page.mouse.move(x, y)
+    page.mouse.down()
+    page.mouse.move(x + (-1 if before[0] > before[2] / 2 else 1) * box["width"] * .3, y)
+    page.wait_for_timeout(500)
+    page.mouse.up()
+    page.wait_for_timeout(300)
+    after = page.evaluate(centre)
+    assert abs(after[0] - before[0]) > 8 and 0 < after[0] < after[2] and 0 < after[1] < after[3], (before, after)
+    aim_archery(page)
+    page.keyboard.press("Space")
+    page.wait_for_selector(".archery[data-phase=show]", timeout=20000)
+    expect(page.locator(".ar-score")).to_have_text("10점")
+    expect(page.locator(".archery.hd .ar-view")).to_be_visible()
+    # Losing the graphics context must not lose the round: the next arrow continues on the pixel stage.
+    score = page.locator(".adv-round").text_content()
+    page.locator(".ar-view").evaluate("e => e.dispatchEvent(new Event('webglcontextlost'))")
+    page.wait_for_selector(".archery[data-phase=aim]:not(.hd)", timeout=20000)
+    expect(page.locator(".ar-scene")).to_be_visible()
+    expect(page.locator(".ar-view")).to_have_count(0)
+    expect(page.locator(".adv-round")).to_have_text(score)
+    aim_archery(page)
+    page.keyboard.press("Space")
+    expect(page.locator(".ar-score")).to_have_text("10점")
+    assert not errors, errors
     ctx.close()
 
 
@@ -4547,6 +4625,7 @@ if __name__ == "__main__":
         check_shisen_shuffle(browser, url)
         check_challenge_shisen(browser, url)
         check_archery(browser, url)
+        check_archery_scene(browser, url)
         check_challenge_archery(browser, url)
         check_challenge(browser, url)
         check_inn_five_price(browser, url)

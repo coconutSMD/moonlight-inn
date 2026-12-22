@@ -1057,6 +1057,17 @@ def prepare_minigame_guide(art, check_only):
         for i, im in enumerate(shots, 1):
             save(im.resize((864, 579), Image.LANCZOS), Path('dev/img/minigames') / game / f'guide-{i}.webp', lossless=False)
 
+def prepare_archery_heads(art, check_only):
+    """양궁 고화질 장면에 얹는 여관 주인의 머리. art/minigames/archery/heads/<머리 번호>-<페인트 번호>.png (512×512, 128칸 그림의 4배)
+    → dev/img/minigames/archery/head-….webp. 원본은 tools/archery/bake-heads.py 가 만든다."""
+    for source in sorted((Path(art) / 'minigames' / 'archery' / 'heads').glob('*.png')):
+        with Image.open(source) as original:
+            im = original.convert('RGBA')
+        if im.size != (512, 512) or im.getchannel('A').getextrema() != (0, 255):
+            sys.exit(f'{source}은 투명 배경 512×512여야 해요')
+        if not check_only:
+            save(im, Path('dev/img/minigames/archery') / f'head-{source.stem}.webp', lossless=False)
+
 def prepare_adventure_popup(art, check_only):
     """모험 작은 창(출발 안내·성공·실패). art/ui/adventure-popup/ (2배 픽셀) → dev/img/adventure/pop-*.webp (절반).
     작은 창에 맞는 것만 쓴다: 늘어나는 나무 창(panel_9slice), 금색·갈색 9조각 버튼 4상태, 보상 줄, 구분선, 성공 종·경험치 책·반짝임.
@@ -1790,6 +1801,9 @@ def main():
         return
     if '--dev-minigame-guide' in sys.argv:
         prepare_minigame_guide(art, check_only)
+        return
+    if '--dev-archery-heads' in sys.argv:
+        prepare_archery_heads(art, check_only)
         return
     if '--dev-adventure-popup' in sys.argv:
         prepare_adventure_popup(art, check_only)
