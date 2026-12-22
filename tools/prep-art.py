@@ -191,7 +191,7 @@ def save(im, path, lossless=True, *, exact=False, hires=True):
     if lossless: im.save(path, lossless=True, method=6, exact=exact)
     else: im.save(path, quality=90, method=6)
 
-HD_WEBP_BASES = {'soongi', 'chamusae', 'solpangu', 'namuna', 'haeba', 'jinuk', 'danhong', 'dor', 'beoseo', 'bosong', 'miyo'}
+HD_WEBP_BASES = {'soongi', 'chamusae', 'solpangu', 'namuna', 'haeba', 'jinuk', 'danhong', 'dor', 'beoseo', 'bosong', 'eunaeng', 'puru'}
 HD_WEBP_GUESTS = {guest + suffix for guest in HD_WEBP_BASES for suffix in ('', '-2', '-3')}
 HD_GUESTS = {'hamtori', 'hamtori-2', 'hamtori-3'} | HD_WEBP_GUESTS
 HD_GRID = {
@@ -247,7 +247,7 @@ def load_dev_guests(art):
             ('welcome', 4, 12, {'src': 'lantern-lift'}),
             ('checkCloth', 4, 12, {'src': 'check-cloth'}),
             ('guidePath', 4, 12, {'src': 'guide-path'}),
-            ('hideLaugh', 4, 12, {'src': 'hide-laugh'}),
+            ('herbScent', 4, 12, {'src': 'herb-scent'}),
             ('spinThread', 4, 12, {'src': 'spin-thread'}),
             ('healServe', 4, 12, {'src': 'heal-serve'}),
             ('letterServe', 4, 16, {'src': 'letter-serve'}),
