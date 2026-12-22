@@ -6,7 +6,8 @@ const path = require('node:path');
 const html = fs.readFileSync(path.join(__dirname, '../dev/index.html'), 'utf8');
 const logic = html.match(/\/\/ ===== LOGIC START =====([\s\S]*?)\/\/ ===== LOGIC END =====/)[1];
 const game = new Function(logic + `
-  return { MINIGAMES, PLAYER_ADVENTURE_GRADES, archeryWind, archeryHit, archeryScore, archeryStart, archerySteer, archeryResult, archerJoints };`)();
+  return { MINIGAMES, PLAYER_ADVENTURE_GRADES, archeryWind, archeryHit, archeryScore, archeryStart, archerySteer, archeryResult, archerJoints,
+    archeryRecord, challengeRecordText, recordChallenge };`)();
 const { archeryWind, archeryHit, archeryScore, archeryStart, archerySteer, archeryResult, archerJoints } = game;
 const archery = game.MINIGAMES.find(m => m.id === 'archery');
 const grades = [...game.PLAYER_ADVENTURE_GRADES, '영웅'];
@@ -57,15 +58,32 @@ for (const grade of grades) {
 }
 for (let i = 0; i < 50; i++) { const a = archeryStart(); assert.ok(Math.hypot(a.x, a.y) >= .85 && Math.hypot(a.x, a.y) <= 1.001); }
 
-// 성공·실패는 정해지는 즉시 알린다.
+// 모든 등급이 다섯 발이고, 목표를 먼저 채우거나 채울 수 없게 되어도 다섯 발을 다 쏜 뒤에 판정한다.
+assert.deepEqual(grades.map(g => [archery.levels[g].arrows, archery.levels[g].goal]), [[5, 15], [5, 25], [5, 30], [5, 35], [5, 40]]);
 {
-  const level = { arrows: 3, goal: 24 };
+  const level = archery.levels.영웅;
   assert.equal(archeryResult(level, []), '');
-  assert.equal(archeryResult(level, [8, 8]), '');
-  assert.equal(archeryResult(level, [8, 8, 8]), 'won');
-  assert.equal(archeryResult(level, [8, 8, 7]), 'lost');
-  assert.equal(archeryResult(level, [3]), 'lost');
-  assert.equal(archeryResult({ arrows: 3, goal: 15 }, [9, 7]), 'won');
+  assert.equal(archeryResult(level, [10, 10, 10, 10]), '');
+  assert.equal(archeryResult(level, [0, 0, 0, 0]), '');
+  assert.equal(archeryResult(level, [8, 8, 8, 8, 8]), 'won');
+  assert.equal(archeryResult(level, [8, 8, 8, 8, 7]), 'lost');
+}
+// 기록: 높은 점수가 먼저, 점수가 같으면 빠른 시간이 먼저다(값이 작을수록 위). 화면에는 점수만 나온다.
+{
+  const { archeryRecord, challengeRecordText, recordChallenge } = game;
+  const order = [[50, 9000], [47, 2000], [47, 2001], [46, 1000], [40, 1000], [40, 999999]];
+  const values = order.map(([score, cs]) => archeryRecord(score, cs));
+  assert.deepEqual(values, [...values].sort((a, b) => a - b));
+  assert.equal(new Set(values).size, values.length);
+  assert.ok(values.every(v => Number.isSafeInteger(v) && v > 0 && v <= 999999), '서버가 받는 범위');
+  assert.deepEqual(values.map(v => challengeRecordText('archery', v)), order.map(([score]) => score + '점'));
+  assert.equal(challengeRecordText('archery', undefined), '—');
+  assert.equal(challengeRecordText('cards', 635), '6.35초');
+  assert.equal(archeryRecord(50, undefined), null);
+  const s = { challengeRecords: {} }, run = { grade: '영웅', gameId: 'archery' };
+  const shoot = (score, cs) => recordChallenge(s, run, archeryRecord(score, cs)).improved;
+  assert.deepEqual([shoot(44, 3000), shoot(43, 1500), shoot(44, 3100), shoot(44, 2900), shoot(45, 4000)], [true, false, false, true, true]);
+  assert.equal(challengeRecordText('archery', s.challengeRecords.archery.bestCs), '45점');
 }
 // 등급이 오를수록 한 발에 필요한 점수와 바람은 늘고 시간은 준다.
 for (let i = 1; i < grades.length; i++) {

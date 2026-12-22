@@ -949,7 +949,7 @@ def check_adventure_guides(browser, url):
         expect(page.locator(".adv-round")).to_have_text(progress)
         expect(page.locator(".adv-time span")).to_have_text(time)
         leaders = {"sweep": "20.12초", "dance": "19.86초", "cards": "6.35초", "shisen": "27.42초",
-                   "archery": "28.15초"}
+                   "archery": "45점"}
         expect(page.locator(".adv-leader bdi")).to_have_text("별밤지기")
         expect(page.locator(".adv-leader b")).to_have_text(leaders[game])
         expect(page.locator(".adv-best")).to_have_count(0)
@@ -1150,6 +1150,13 @@ def check_archery(browser, url):
     touch.send("Input.dispatchTouchEvent", {"type": "touchStart", "touchPoints": fingers})
     expect(page.locator(".adv-round")).to_have_text("점수 15/15")
     touch.send("Input.dispatchTouchEvent", {"type": "touchEnd", "touchPoints": []})
+    # Reaching the goal early does not end the round. All five arrows are shot.
+    for shot in range(3, 6):
+        expect(page.locator(".adv-pop")).to_have_count(0)
+        aim_archery(page)
+        page.keyboard.press("Space")
+        expect(page.locator(".adv-round")).to_have_text(f"점수 {15 + (shot - 2) * 10}/15")
+        expect(page.locator(".adv-step")).to_have_text(f"화살 {shot}/5")
     expect(page.locator(".adv-result-ok")).to_have_text("모험 성공!")
     assert not errors, errors
     ctx.close()
@@ -1157,37 +1164,61 @@ def check_archery(browser, url):
     # With no input the arrow leaves by itself when the time runs out.
     ctx, page = open_adventure_game(browser, url, "archery", grade="고급", motion="reduce")
     page.wait_for_selector(".archery[data-phase=aim]")
-    expect(page.locator(".adv-round")).to_have_text("점수 0/24")
+    expect(page.locator(".adv-round")).to_have_text("점수 0/35")
     page.wait_for_selector(".archery[data-phase=show]", timeout=14000)
     ctx.close()
 
 
 def check_challenge_archery(browser, url):
-    ctx, page, _ = open_ticket_page(browser, url, inn=3, minigameGuides={"archery": True},
-                                    guestWorld={"bagUnlocked": True}, challengeRecords={})
-    page.locator(".village-board").tap()
-    page.locator('[data-act="adventure"]').tap()
-    page.locator('[data-act="adv-challenge"]').tap()
-    for width, height in ((1183, 842), (800, 550)):
-        page.set_viewport_size({"width": width, "height": height})
-        page.wait_for_timeout(100)
-        assert page.locator(".challenge-games").evaluate("""box => {
-            const body = document.querySelector('.adv-body'), go = document.querySelector('.adv-go').getBoundingClientRect();
-            const cards = [...box.children], tops = new Set(cards.map(c => c.getBoundingClientRect().top));
-            return tops.size === 1 && body.scrollHeight <= body.clientHeight && go.bottom <= body.getBoundingClientRect().bottom &&
-                cards.every(c => c.scrollWidth <= c.clientWidth && c.querySelector('b').getClientRects().length === 1);
-        }""")
-    page.locator(".challenge-card[data-id=archery]").tap()
-    page.locator(".adv-go").tap()
-    page.locator('[data-act="adv-play"]').tap()
-    for shot in range(1, 6):
-        aim_archery(page)
-        page.keyboard.press("Space")
-        expect(page.locator(".adv-round")).to_have_text(f"점수 {shot * 10}/43")
-    expect(page.locator(".adv-pop")).to_contain_text(re.compile("랭킹 1위 달성!|첫 기록!"))
-    assert page.evaluate("""() => JSON.parse(localStorage.getItem('test:codex:dev:moonlight-inn-v1'))
-        .challengeRecords.archery.bestCs""") > 1000
-    ctx.close()
+    """The best score leads. Time only breaks ties and is never shown. The preview leader has 45 points."""
+    storage = "test:codex:dev:moonlight-inn-v1"
+    for previous, shots, result in ((None, (10, 10, 10, 10, 10), "winner"),
+                                    (91234, (10, 8, 8, 8, 8), "personal"),
+                                    (89999, (8, 8, 8, 8, 10), "same score")):
+        saved = {} if previous is None else {"archery": {"bestCs": previous, "lastCs": previous}}
+        before = {None: "—", 91234: "41점", 89999: "42점"}[previous]
+        ctx, page, _ = open_ticket_page(browser, url, inn=3, minigameGuides={"archery": True},
+                                        guestWorld={"bagUnlocked": True}, challengeRecords=saved)
+        page.locator(".village-board").tap()
+        page.locator('[data-act="adventure"]').tap()
+        page.locator('[data-act="adv-challenge"]').tap()
+        for width, height in ((1183, 842), (800, 550)):
+            page.set_viewport_size({"width": width, "height": height})
+            page.wait_for_timeout(100)
+            assert page.locator(".challenge-games").evaluate("""box => {
+                const body = document.querySelector('.adv-body'), go = document.querySelector('.adv-go').getBoundingClientRect();
+                const cards = [...box.children], tops = new Set(cards.map(c => c.getBoundingClientRect().top));
+                return tops.size === 1 && body.scrollHeight <= body.clientHeight && go.bottom <= body.getBoundingClientRect().bottom &&
+                    cards.every(c => c.scrollWidth <= c.clientWidth && c.querySelector('b').getClientRects().length === 1);
+            }""")
+        card = page.locator(".challenge-card[data-id=archery]")
+        expect(card.locator("strong")).to_have_text(before)
+        card.tap()
+        page.locator(".adv-go").tap()
+        page.locator('[data-act="adv-play"]').tap()
+        expect(page.locator(".adv-leader b")).to_have_text("45점")
+        expect(page.locator(".adv-best b")).to_have_text(before)
+        total = 0
+        for points in shots:
+            aim_archery(page, (10 - points) / 10 + (.05 if points < 10 else 0))
+            page.keyboard.press("Space")
+            total += points
+            expect(page.locator(".adv-round")).to_have_text(f"점수 {total}/40")
+        title = {"winner": "랭킹 1위 달성!", "personal": "최고기록 달성!", "same score": "챌린지 성공!"}[result]
+        expect(page.locator(".adv-result-ok")).to_have_text(title)
+        pop = page.locator(".adv-pop")
+        expect(pop).to_contain_text(f"{total}점")
+        expect(pop).not_to_contain_text(re.compile(r"\d초|시간|첫 기록"))
+        expect(page.locator(".adv-best b")).to_have_text(f"{total}점")
+        expect(page.locator(".adv-leader b")).to_have_text("50점" if result == "winner" else "45점")
+        if result == "personal":
+            expect(page.locator(".adv-previous")).to_have_text("이전 기록 41점")
+        if result == "same score":
+            expect(page.locator(".adv-record")).to_have_text("점수42점내 최고 기록42점")
+        best = page.evaluate("key => JSON.parse(localStorage.getItem(key)).challengeRecords.archery.bestCs", storage)
+        assert (50 - total) * 10000 + 1000 < best < (50 - total) * 10000 + 9999, best
+        assert previous is None or best < previous
+        ctx.close()
 
 
 def check_challenge(browser, url):
