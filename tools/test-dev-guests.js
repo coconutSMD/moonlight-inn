@@ -16,7 +16,7 @@ const createGame = new Function('Math', logic + `
     resolveGuestLoot, checkIn, spawnGuest, extraServiceChance, serviceMood, completeGuestIntroduction, startGuestTrip, occupiedRooms, upgradeInn, startBoardConstruction, startRestaurantConstruction, DODORING_CARD_CUES, BAMI_CUES, HAEBA_CUES, PURU_CUES, DOR_CUES, giveDorMaterials, finishGuestDebut, settleAwayTime, resumeAwayBacklog, advance, formatElapsedTime, formatTripTime, activitiesFor, stayActivityAt,
     nextAffinityNotice, promoteAffinity, dismissAffinityNotice, GUEST_AFFINITY, GIFT_GRADE_WEIGHTS, GUEST_RARITIES, chooseTripGift, givePlayerItem, completeAffinityEvent, discoverPreference, updateGuestGrowth, nextVisitEvolution, finishDodoringEvolution,
     unreadEntry, markRead, recipeBookChoices, readRecipeBook, acknowledgeGuestNotice, visitBill, ITEM_CATALOG, RECIPE_CATALOG, startCooking, collectCookedDish, cookingStationCount, freeCookingStation, dishSpaceLeft, kstDay, attendanceStatus, claimAttendance, attendanceFrom, attendanceItemPool, ATTENDANCE_GOOD_CHANCES, ATTENDANCE_NORMAL, ATTENDANCE_GOOD, ATTENDANCE_DAYS, COOKING_ENHANCE_CHANCES, cookingEnhanceCost, enhanceBlock, cookedQuantity, nextEnhanceChance, canEnhanceCookedDish, enhanceCookedDish,
-    buyInnTickets, COSTUME_CATEGORIES, COSTUME_SLOTS, COSTUME_GRADES, COSTUME_DRAW_RULES, COSTUME_POOLS, COSTUME_WEIGHT, COSTUMES, COSTUME_BY_ID, costumeCategory, keeperPaint, wornLayers, drawCostumes, rollCostume, applyCostume, exchangeCostumeTicket, exchangeRenameTicket, useRenameTicket, RENAME_TICKET, grantDevCostumes, wardrobeOpen,
+    buyInnTickets, COSTUME_CATEGORIES, COSTUME_SLOTS, COSTUME_GRADES, COSTUME_DRAW_RULES, COSTUME_POOLS, COSTUME_WEIGHT, COSTUMES, KEEPER_HD, COSTUME_BY_ID, costumeCategory, keeperPaint, wornLayers, drawCostumes, rollCostume, applyCostume, exchangeCostumeTicket, exchangeRenameTicket, useRenameTicket, RENAME_TICKET, grantDevCostumes, wardrobeOpen,
     keeperFrom, keeperStats, keeperNeed, gainKeeperExp, keeperOpenDays, KEEPER_MAX_LEVEL, claimExamGift,
     regenKeeperHp, keeperHpNextMs, KEEPER_HP_REGEN_MS, startPlayerAdventure, finishPlayerAdventure, playerAdventureOpen, playerAdventurePlaces, minigameRound, MINIGAMES, PLAYER_ADVENTURE_GRADES, PLAYER_ADVENTURE_COST, PLAYER_ADVENTURE_EXP,
     scheduleFacilityDebut, hasDebutScene, SOLPANGU_CUES, merchantVisitLevel, merchantBundlePrice, merchantProgress,
@@ -345,6 +345,16 @@ const game = createGame(math);
   assert.deepEqual([paint.number,paint.name,paint.grade,paint.slot],[4,'살구색 페인트','일반','accessory']);
   const drawable=game.COSTUMES.filter(item=>!item.welcomeInn&&!item.trial);
   assert.deepEqual(game.COSTUMES.filter(item=>item.trial).map(item=>item.id),['costume-025']);
+  // 고화질 몸과 옷: 모든 의상에 8방향·걷기·쓸기 그림이 있고, 무대에서 따로 띄우는 손장식만 춤 그림이 없다.
+  const hdPoses=['back','back-left','back-right','front','front-left','front-right','left','right','sweep','walk'];
+  assert.deepEqual(Object.keys(game.KEEPER_HD.wear).sort(),game.COSTUMES.map(item=>item.id).sort());
+  assert.deepEqual(Object.keys(game.KEEPER_HD.body).sort(),[...hdPoses,'dance'].sort());
+  for(const item of game.COSTUMES){
+    const art=game.KEEPER_HD.wear[item.id];
+    assert.deepEqual(Object.keys(art).filter(key=>key!=='dance').sort(),hdPoses,item.name);
+    assert.equal(Boolean(art.dance),item.slot!=='hand',item.name);
+    for(const src of Object.values(art))assert.ok(fs.existsSync(path.join(__dirname,"..","dev",src.split("?")[0])),src);
+  }
   const common=drawable.filter(item=>item.grade==='일반'),rare=drawable.filter(item=>item.grade==='희귀');
   assert.deepEqual(rare.map(item=>item.id),['costume-020','costume-022']);
   for(let i=0;i<game.COSTUME_WEIGHT;i++){

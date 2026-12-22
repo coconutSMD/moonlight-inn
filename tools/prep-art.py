@@ -41,6 +41,7 @@
 # 배치 파일(JSON)에서는 그림 위치·칸 크기·기준점·그리는 순서만 쓴다. 시간·속도·경로 같은 시스템 값은 쓰지 않는다.
 import sys, os, json, fnmatch, shutil
 from pathlib import Path
+import numpy as np
 from PIL import Image, ImageChops, ImageStat, ImageFilter
 
 PHASES = ['dawn', 'daybreak', 'morning', 'noon', 'sunset', 'evening', 'night']
@@ -180,9 +181,35 @@ def hires_factor(path):
     rel = rel[len('dev/img/'):]
     return next((k for pattern, k in HIRES if fnmatch.fnmatch(rel, pattern)), 1)
 
+def fine_dots(im):
+    """2×2 도트를 한 점으로 보고 계단진 윤곽만 두 배 촘촘하게 잇는다(EPX). 새 색은 만들지 않는다."""
+    p = np.array(im.convert('RGBA'))
+    p[p[..., 3] == 0] = 0
+    p = np.ascontiguousarray(p).view(np.uint32)[..., 0]
+    edge = np.pad(p, 1, mode='edge')
+    u, d, l, r = edge[:-2, 1:-1], edge[2:, 1:-1], edge[1:-1, :-2], edge[1:-1, 2:]
+    corner = (u != d) & (l != r)
+    out = np.empty((p.shape[0] * 2, p.shape[1] * 2), np.uint32)
+    for y, vert in ((0, u), (1, d)):
+        for x, side in ((0, l), (1, r)):
+            out[y::2, x::2] = np.where(corner & (vert == side), side, p)
+    return Image.fromarray(out.view(np.uint8).reshape(*out.shape, 4))
+
+def fine_guest(im, path):
+    """굵은 도트로 그린 손님 그림(숙소·온천)만 촘촘하게 바꾼다. 이미 고화질인 그림은 그대로 둔다."""
+    rel = Path(path).as_posix()
+    if not fnmatch.fnmatch(rel, 'dev/img/guests/*/*') and not fnmatch.fnmatch(rel, 'dev/img/hot-spring/soak-*'):
+        return im
+    if im.width % 2 or im.height % 2:
+        return im
+    small = im.convert('RGBA').resize((im.width // 2, im.height // 2), Image.NEAREST)
+    same = small.resize(im.size, Image.NEAREST).tobytes() == im.convert('RGBA').tobytes()
+    return fine_dots(small) if same else im
+
 def save(im, path, lossless=True, *, exact=False, hires=True):
     """hires=False: 부르는 쪽이 큰 원본에서 이미 고화질 크기(fit_hires)로 뽑은 그림이라 다시 키우지 않는다."""
     os.makedirs(os.path.dirname(path), exist_ok=True)
+    im = fine_guest(im, path)
     k = hires_factor(path) if hires else 1
     if k > 1:
         if max(im.size) * k > 16383:
@@ -397,7 +424,7 @@ def dining_sheets(art, images, check_only):
             strip.paste(cell, (offset[0], i * 160 + offset[1]))
         guests[source.stem] = {'src': target, 'columns': 1, 'frames': 24, 'moodBottom': round(100 * (160 - head) / 160)}
         if not check_only:
-            images[target] = strip
+            images[target] = fine_dots(strip)
     if not guests:
         sys.exit('식당에 사용할 손님 식사 그림이 없어요')
     return guests
@@ -734,11 +761,18 @@ def prepare_costume_sheets(folder, out, check_only):
 
 
 def prepare_hd_costumes(art, check_only):
-    """고화질 몸에 옷을 입힌 완성 그림. 256px 칸을 줄이지 않고 그대로 쓰며 발 위치(아래 16px)를 확인한다."""
-    for folder in sorted((Path(art) / 'player' / 'hd').glob('[0-9][0-9][0-9]-*')):
+    """고화질 몸(000, 004)과 그 위에 겹치는 옷. 256px 칸을 줄이지 않고 쓰며 몸은 발 위치(아래 16px)를 확인한다."""
+    layouts = {'standing': (4, 2), 'walk': (6, 4), 'sweep-start': (6, 4), 'dance': (12, 5)}
+    for folder in sorted((Path(art) / 'player' / 'hd').iterdir()):
+        if folder.name == 'rig' or not folder.is_dir():
+            continue
         out = Path('dev/img/keeper-hd') / folder.name
-        prepare_ui_icon(folder / 'icon.png', out / 'icon.webp', check_only)
-        for name, cols, rows in [('standing', 4, 2), ('walk', 6, 4), ('sweep-start', 6, 4), ('dance', 12, 5)]:
+        body = folder.name in ('000-body', '004-peach-paint')
+        if (folder / 'icon.png').is_file():
+            prepare_ui_icon(folder / 'icon.png', out / 'icon.webp', check_only)
+        # 손장식은 무대에서 따로 띄우고, 조교 머리띠는 무대에서만 쓴다.
+        for name in {'010-apple-book': ('standing', 'walk', 'sweep-start'), 'coach-band': ('standing', 'dance')}.get(folder.name, layouts):
+            cols, rows = layouts[name]
             with Image.open(folder / f'{name}.png') as source:
                 sheet = source.convert('RGBA')
             if sheet.size != (cols * 256, rows * 256):
@@ -747,10 +781,11 @@ def prepare_hd_costumes(art, check_only):
                 x, y = i % cols * 256, i // cols * 256
                 frame = sheet.crop((x, y, x + 256, y + 256))
                 box = frame.getbbox()
-                if not box or box[3] > 241:
+                if not box or body and box[3] > 241:
                     sys.exit(f'{folder}/{name}의 {i+1}번 그림이 비었거나 발이 바닥보다 내려왔어요')
                 if name == 'standing' and not check_only:
-                    save(frame, out / f'stand-{KEEPER_POSES[i]}.webp', exact=True)
+                    if folder.name != 'coach-band' or KEEPER_POSES[i] == 'front':
+                        save(frame, out / f'stand-{KEEPER_POSES[i]}.webp', exact=True)
             if name != 'standing' and not check_only:
                 save(sheet, out / f'{name}.webp', exact=True)
 
