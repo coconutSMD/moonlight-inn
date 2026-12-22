@@ -110,7 +110,10 @@ def torso(c,hip,neck,bend,hem,rigid,sq,slope=.09,mark=.12,wear=True):
     s=1 if rigid else sq
     R=seg((17.2,16.8,15.6,15.6,10.5,9.4),(0,.15,.5,.74,.86,1))*s
     if not wear:R=seg((17.2,16.8,15.6,16.4,18.4,14.6,10,9.4),(0,.15,.5,.68,.77,.86,.93,1))*s   # 드러난 어깨가 목으로 이어진다
-    S=P[4:] if wear else P[9:];t=tube(S,R[-len(S):],flat0=wear);c.put(t['box'],A(t['sd']-1.15),BODY);c.put(t['box'],A(t['sd']),tone(t['l'],SKIN,-.6,.65))
+    S=P[4:] if wear else P[9:];t=tube(S,R[-len(S):],flat0=wear);keep=1
+    if not wear:                                                          # 먼저 그린 먼 팔의 어깨 위에는 선을 긋지 않는다
+        y0,y1,x0,x1=t['box'];under=c.a[y0:y1,x0:x1];keep=1-(under[...,1]>150)*(under[...,3]>.9)*(t['t']>.55)
+    c.put(t['box'],A(t['sd']-1.15)*keep,BODY);c.put(t['box'],A(t['sd']),tone(t['l'],SKIN,-.6,.65))
     if not wear:
         full=np.zeros((H*K,W*K));y0,y1,x0,x1=t['box'];full[y0:y1,x0:x1]=A(t['sd']+.4)
         return lambda q:full[q[0]:q[1],q[2]:q[3]]
