@@ -11,21 +11,24 @@ def sheet(fr,cols):
   s=Image.new('RGBA',(256*cols,256*-(-len(fr)//cols)))
   for i,f in enumerate(fr):s.paste(f,(i%cols*256,i//cols*256))
   return s
+def peach(im,own=None):
+  """숯색 몸을 살구색으로 칠한다. own이 거짓인 곳(빗자루)은 그대로 둔다."""
+  tone=[(0,(58,30,26)),(38,(150,82,62)),(48,(214,124,92)),(60,(238,156,117)),(70,(248,181,141)),(84,(252,196,156)),(110,(255,214,176)),(255,(255,240,214))]
+  a=np.array(im);m=a[...,3]>0
+  if own is not None:m&=own
+  lum=a[...,:3].astype(float)@np.array([.3,.5,.2]);xs=[t[0] for t in tone]
+  for ch in range(3):a[...,ch][m]=np.interp(lum,xs,[t[1][ch] for t in tone])[m].round()
+  return Image.fromarray(a)
 def body(paint):
   R={}
-  tone=[(0,(58,30,26)),(38,(150,82,62)),(48,(214,124,92)),(60,(238,156,117)),(70,(248,181,141)),(84,(252,196,156)),(110,(255,214,176)),(255,(255,240,214))]
   for g,(ks,cols) in G.items():
     fr=[]
     for k in ks:
       for L,f,view,Z in C.clip(k):
-        a=np.array(Z)
-        if paint:
-          own=np.full((256,256),-1)
-          for i,p in enumerate(f['order']):own[L[p][...,3]>0]=i
-          m=(a[...,3]>0)&(own!=f['order'].index('broom') if 'broom' in f['order'] else True)
-          lum=a[...,:3].astype(float)@np.array([.3,.5,.2]);xs=[t[0] for t in tone]
-          for ch in range(3):a[...,ch][m]=np.interp(lum,xs,[t[1][ch] for t in tone])[m].round()
-        fr.append(Image.fromarray(a))
+        if not paint:fr.append(Z.copy());continue
+        own=np.full((256,256),-1)
+        for i,p in enumerate(f['order']):own[L[p][...,3]>0]=i
+        fr.append(peach(Z,own!=f['order'].index('broom') if 'broom' in f['order'] else None))
     R[g]=sheet(fr,cols)
   return R
 def one(n):

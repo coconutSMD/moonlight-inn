@@ -1,13 +1,13 @@
 """받은 옷 그림으로 게임에 쓸 시트를 만든다: python tools/hd-wear/painted.py <옷 폴더> [출력 폴더]
 
-몸은 s-body, 옷은 s-<옷 폴더> 이름으로 저장한다. 8방향과 전투는 한 칸 512px, 걷기·쓸기·춤은 384px.
+몸은 s-body, 옷은 s-<옷 폴더> 이름으로 저장한다. 옷장 아이콘은 앞모습에서 옷만 오려 만든다. 8방향과 전투는 한 칸 512px, 걷기·쓸기·춤은 384px.
 """
 import sys
 from multiprocessing import Pool
 from pathlib import Path
 
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageChops, ImageFilter
 
 import motion as T
 from motion import KEYS, M, lerp, shift, track
@@ -61,3 +61,8 @@ if __name__=='__main__':
             left=page.transpose(Image.FLIP_LEFT_RIGHT)
             if who!='s-body' and n=='stand-front-right' and MARK:left=letters(left,MARK)
             save(left,n.replace('right','left')+'.webp')
+    icon=sheets['s-'+name,'stand-front'][0];a=icon.getchannel('A')
+    # 소매와 밑단 곁에 남은 가는 선은 몸을 입히면 가려지지만 아이콘에서는 보이므로 뺀다.
+    keep=a.filter(ImageFilter.MinFilter(7)).filter(ImageFilter.MaxFilter(9)).filter(ImageFilter.GaussianBlur(.7));icon.putalpha(ImageChops.multiply(a,keep))
+    icon=icon.crop(icon.getchannel('A').point(lambda v:255*(v>8)).getbbox());icon.thumbnail((224,224),Image.LANCZOS)
+    icon.save(OUT/('s-'+name)/'icon.webp',quality=94,alpha_quality=100,method=5)

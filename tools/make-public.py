@@ -7,7 +7,7 @@
 # 게임 그림·글꼴·음원과 라이브러리를 모두 루트 img/, fonts/, audio/, lib/ 로 복사한다.
 # 새 버전 표시 dev/version.json 과 그림 보관함 dev/sw.js 도 루트로 옮긴다. 먼저 tools/prep-assets.py 가 최신이어야 한다.
 # 루트 manifest.webmanifest 와 아이콘은 공개판 것을 그대로 둔다.
-import sys, shutil, filecmp, importlib.util
+import sys, subprocess, shutil, filecmp, importlib.util
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -19,8 +19,8 @@ SWAPS = [
      '<meta name="apple-mobile-web-app-title" content="모량여관">'),
 ]
 FOLDERS = ['img', 'fonts', 'audio', 'lib']
-# 개발판에서만 시험하는 그림 폴더(고화질 몸). 공개판에 넣을 때 이 줄에서 뺀다.
-DEV_FOLDERS = {'keeper-hd'}
+# 개발판에만 있는 폴더(플럼 니트와 함께 쓰는 몸). 공개판에 넣을 때 이 줄에서 뺀다.
+DEV_FOLDERS = {'025-plum-knit', 's-025-plum-knit', 's-body'}
 # sw.js: 지문 붙은 그림·글꼴만 보관하는 그림 보관함(서비스 워커). 게임 페이지와 version.json은 보관하지 않는다.
 FILES = ['version.json', 'sw.js']
 # 손님과 모험, 미니게임, 요리 및 관련 그림은 두 판이 공유한다.
@@ -107,6 +107,7 @@ def build():
     total = sum(f.stat().st_size for name in FOLDERS for f in (ROOT / name).rglob('*') if f.is_file())
     folders = ', '.join(name + '/' for name in FOLDERS if (ROOT / name).is_dir())
     print(f'공개판을 만들었어요: index.html, {folders} (자료 {round(total / 1024)} KB)')
+    subprocess.run([sys.executable, '-I', str(ROOT / 'tools' / 'pages.py'), '--prepare'], check=True)
 
 
 if __name__ == '__main__':

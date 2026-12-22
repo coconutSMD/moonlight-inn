@@ -5,12 +5,12 @@
 #    dev/fonts/<이름>.woff2 로 만든다. 남긴 글자와 원본 지문은 art/fonts/subset.json 에 적는다.
 #    글자가 새로 늘었거나 원본이 바뀌었을 때만 다시 만든다(fontTools, brotli 필요).
 # 2. 지문: dev/index.html 안의 img/…, fonts/… 주소 뒤에 그 파일 내용의 지문 ?h=xxxxxxxx 를 붙인다.
-#    바뀐 파일만 주소가 달라져 폰이 바로 새로 받고, 그대로인 파일은 캐시를 계속 쓴다.
+#    양궁 장면 스크립트(lib/archery-….js)에도 붙인다. 바뀐 파일만 주소가 달라져 폰이 바로 새로 받고, 그대로인 파일은 캐시를 계속 쓴다.
 #    실행 중에 주소를 만드는 그림(아이템·도감·안내 사진)은 ASSET_HASH 표에서 찾는다.
 # 3. 새 버전 표시: 페이지 내용으로 BUILD 를 만들고 dev/version.json 에 같은 값을 쓴다.
 #    켜 둔 앱이 돌아올 때 version.json 이 다르면 새로고침한다.
 # prep-art.py 로 그림을 바꾼 뒤와 dev/index.html 을 고친 뒤에 다시 돌린다.
-import sys, re, json, hashlib
+import sys, subprocess, re, json, hashlib
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -21,7 +21,7 @@ RECORD = FONT_SRC / 'subset.json'
 FONT_KINDS = ('.ttf', '.otf', '.woff')
 # Folders whose addresses the game builds while it runs.
 DYNAMIC = ('img/items/', 'img/farm/', 'img/guestbook/catalog/', 'img/tutorial/', 'img/restaurant/order-tickets/', 'img/battle/', 'audio/')
-ADDRESS = re.compile(r'(?<![\w./-])((?:img|fonts)/[\w./-]+?\.(?:webp|png|woff2))(?:\?[hv]=[\w.-]+)?')
+ADDRESS = re.compile(r'(?<![\w./-])((?:img|fonts)/[\w./-]+?\.(?:webp|png|woff2)|lib/archery[\w.-]*?\.js)(?:\?[hv]=[\w.-]+)?')
 BLOCK = re.compile(r'// ===== ASSET HASH START =====\n.*?// ===== ASSET HASH END =====', re.S)
 CRLF, LF = chr(13) + chr(10), chr(10)
 BUILD_LINE = re.compile(r"const BUILD='[0-9a-f]*';")
@@ -153,6 +153,7 @@ def main(args):
     (DEV / 'version.json').write_text(version_json(build), encoding='utf-8')
     total = sum(f.stat().st_size for f in (DEV / 'fonts').glob('*.woff2'))
     print(f'지문을 붙였어요. BUILD {build}, 글꼴 합계 {round(total / 1024)}KB')
+    subprocess.run([sys.executable, '-I', str(ROOT / 'tools' / 'pages.py'), '--prepare'], check=True)
 
 
 if __name__ == '__main__':

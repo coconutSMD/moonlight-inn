@@ -5,6 +5,7 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from io import BytesIO
 from pathlib import Path
 import json
+import math
 import re
 import shutil
 from threading import Thread
@@ -885,7 +886,7 @@ def check_board_adventure_levels(browser, url):
             Math.abs(mid(text.getBoundingClientRect()) - mid(go)) < 1;
     }''')
     challenge.tap()
-    expect(page.locator('.challenge-card')).to_have_count(4)
+    expect(page.locator('.challenge-card')).to_have_count(5)
     page.get_by_role('button', name='뒤로', exact=True).tap()
     expect(grades.nth(1)).to_have_attribute('aria-checked', 'true')
     for i in (2, 3):
@@ -913,7 +914,7 @@ def open_adventure_game(browser, url, game, *, grade="일반", capture=False, gu
         let rolls=2, seed=229;
         Math.random=()=>rolls-- > 0 ? roll : (seed=(Math.imul(1664525,seed)+1013904223)>>>0)/4294967296;
         try {document.querySelector('[data-act=adv-play]').click()} finally {Math.random=random}
-    }""", {"sweep": .1, "dance": .3, "cards": .7, "shisen": .98}[game])
+    }""", {"sweep": .1, "dance": .3, "cards": .5, "shisen": .7, "archery": .98}[game])
     return ctx, page
 
 
@@ -939,14 +940,16 @@ def check_record_position(page):
 def check_adventure_guides(browser, url):
     """The timer stays still under help. All three pages must clear the wooden frame."""
     games = {"sweep": ("라운드 1/5", "7초"), "dance": ("라운드 1/3", "15초"),
-             "cards": ("짝 0/3", "5초"), "shisen": ("짝 0/12", "50초")}
+             "cards": ("짝 0/3", "5초"), "shisen": ("짝 0/12", "50초"),
+             "archery": ("점수 0/15", "15초")}
     for game, (progress, time) in games.items():
         ctx, page = open_adventure_game(browser, url, game, guide=True)
         guide = page.locator(".adv-guide-pop")
         expect(guide).to_be_visible()
         expect(page.locator(".adv-round")).to_have_text(progress)
         expect(page.locator(".adv-time span")).to_have_text(time)
-        leaders = {"sweep": "20.12초", "dance": "19.86초", "cards": "6.35초", "shisen": "27.42초"}
+        leaders = {"sweep": "20.12초", "dance": "19.86초", "cards": "6.35초", "shisen": "27.42초",
+                   "archery": "45점"}
         expect(page.locator(".adv-leader bdi")).to_have_text("별밤지기")
         expect(page.locator(".adv-leader b")).to_have_text(leaders[game])
         expect(page.locator(".adv-best")).to_have_count(0)
@@ -1042,6 +1045,260 @@ def check_challenge_shisen(browser, url):
         ctx.close()
 
 
+def archery_state(page):
+    """Read the sight and the wind the way a player sees them. Positions use the target radius as 1."""
+    return page.evaluate("""() => {
+        const field = document.querySelector('.archery'), h = field.clientHeight, hd = field.classList.contains('hd');
+        // The 3D stage looks at a target of radius .92 from 6.17 away through a 24 degree lens (archery-scene.js aimCam).
+        const far = 6.17 * Math.max(1, 1.5 * h / field.clientWidth);
+        const r = hd ? h / 2 / Math.tan(Math.PI / 15) / far * .92 : h * 84 / 240, middle = hd ? h / 2 - r * .033 : h * 112 / 240;
+        const [x, y] = document.querySelector('.ar-sight').style.transform.match(/-?[\\d.]+/g).map(Number);
+        const wind = document.querySelector('.ar-wind'), turn = parseFloat(wind.style.getPropertyValue('--turn')) * Math.PI / 180;
+        return {x: (x - field.clientWidth / 2) / r, y: (y - middle) / r, turn, near: hd ? .06 : .03,
+                speed: parseFloat(wind.querySelector('span').textContent), phase: field.dataset.phase};
+    }""")
+
+
+def aim_archery(page, x=0, y=0):
+    """Hold the stick with the mouse until the arrow would land at (x, y) after the wind pushes it."""
+    page.wait_for_selector(".archery[data-phase=aim]")
+    box = page.locator(".ar-stick").bounding_box()
+    cx, cy, reach = box["x"] + box["width"] / 2, box["y"] + box["height"] / 2, box["width"] * .3
+    page.mouse.move(cx, cy)
+    page.mouse.down()
+    for _ in range(300):
+        now = archery_state(page)
+        push = now["speed"] * .1
+        dx = x - push * math.cos(now["turn"]) - now["x"]
+        dy = y - push * math.sin(now["turn"]) - now["y"]
+        far = math.hypot(dx, dy)
+        if far < now["near"] or now["phase"] != "aim":
+            break
+        power = min(1, max(.2, far * 2.2)) / far
+        page.mouse.move(cx + dx * power * reach, cy + dy * power * reach)
+    page.mouse.up()
+    assert far < now["near"], now
+
+
+def check_archery(browser, url):
+    """The stick moves the sight freely, the wind bends the arrow, and Space, the button and the timer all shoot."""
+    ctx, page = open_adventure_game(browser, url, "archery")
+    errors = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    # The keeper draws the bow first. Shooting is locked until the target appears.
+    expect(page.locator('.archery[data-phase=draw]')).to_be_visible()
+    expect(page.locator(".ar-fire")).to_be_hidden()
+    page.keyboard.press("Space")
+    page.wait_for_selector(".archery[data-phase=aim]")
+    expect(page.locator(".ar-wind span")).to_have_text(re.compile(r"^(?:[1-9]\.\d|10\.0) m/s$"))
+    for width, height in ((1366, 1024), (1183, 842), (800, 550), (960, 600)):
+        page.set_viewport_size({"width": width, "height": height})
+        page.wait_for_timeout(120)
+        assert page.evaluate("""() => {
+            const box = s => document.querySelector(s).getBoundingClientRect();
+            const f = box('.archery'), parts = ['.ar-wind', '.ar-fire', '.ar-stick'].map(box);
+            const [wind, fire, stick] = parts, r = f.height * 84 / 240, mid = f.left + f.width / 2;
+            return document.documentElement.scrollWidth <= innerWidth && fire.height >= 44 &&
+                parts.every(b => b.left >= f.left && b.right <= f.right && b.top >= f.top && b.bottom <= f.bottom) &&
+                fire.right < mid && fire.top > f.top + f.height / 2 && wind.bottom < fire.top &&
+                wind.right < mid - r && stick.left > mid && stick.top > f.top + f.height / 2;
+        }""")
+    # Any direction works, and a small push is slower than a full one.
+    box = page.locator(".ar-stick").bounding_box()
+    cx, cy, reach = box["x"] + box["width"] / 2, box["y"] + box["height"] / 2, box["width"] * .3
+    for angle in (.5, 2.2, 3.9, 5.5):
+        # Start away from the edge in the direction of travel.
+        aim_archery(page)
+        moved = []
+        for power in (.4, 1):
+            before = archery_state(page)
+            page.mouse.move(cx, cy)
+            page.mouse.down()
+            page.mouse.move(cx + math.cos(angle) * reach * power, cy + math.sin(angle) * reach * power)
+            page.wait_for_timeout(180)
+            page.mouse.up()
+            page.wait_for_timeout(40)
+            after = archery_state(page)
+            dx, dy = after["x"] - before["x"], after["y"] - before["y"]
+            assert abs(math.remainder(math.atan2(dy, dx) - angle, math.tau)) < .12, (angle, dx, dy)
+            moved.append(math.hypot(dx, dy))
+        assert moved[1] > moved[0] * 2, moved
+        rest = archery_state(page)
+        page.wait_for_timeout(120)
+        assert archery_state(page) == rest, "the sight must stop when the stick is released"
+    # Help freezes the timer and hides the wind and the sight. Space must not shoot behind it.
+    page.locator('[data-act="adv-quit"]').tap()
+    left = page.locator(".adv-timer i").evaluate("e => e.style.getPropertyValue('--t')")
+    page.keyboard.press("Space")
+    page.wait_for_timeout(400)
+    expect(page.locator(".ar-wind")).to_be_hidden()
+    assert left == page.locator(".adv-timer i").evaluate("e => e.style.getPropertyValue('--t')")
+    assert archery_state(page)["phase"] == "aim"
+    page.locator('[data-act="adv-quit-no"]').tap()
+    # Space with the mouse, then the button while another finger still holds the stick.
+    aim_archery(page)
+    first = archery_state(page)
+    page.keyboard.press("Space")
+    expect(page.locator(".adv-round")).to_have_text("점수 10/15")
+    expect(page.locator(".ar-score")).to_have_text("10점")
+    page.wait_for_selector(".archery[data-phase=aim]")
+    second = archery_state(page)
+    assert (first["turn"], first["speed"]) != (second["turn"], second["speed"]), "the wind changes for every arrow"
+    aim_archery(page, .55)
+    touch = ctx.new_cdp_session(page)
+    fire = page.locator(".ar-fire").bounding_box()
+    fingers = [{"x": cx, "y": cy, "id": 1}]
+    touch.send("Input.dispatchTouchEvent", {"type": "touchStart", "touchPoints": fingers})
+    fingers.append({"x": fire["x"] + fire["width"] / 2, "y": fire["y"] + fire["height"] / 2, "id": 2})
+    touch.send("Input.dispatchTouchEvent", {"type": "touchStart", "touchPoints": fingers})
+    expect(page.locator(".adv-round")).to_have_text("점수 15/15")
+    touch.send("Input.dispatchTouchEvent", {"type": "touchEnd", "touchPoints": []})
+    # Reaching the goal early does not end the round. All five arrows are shot.
+    for shot in range(3, 6):
+        expect(page.locator(".adv-pop")).to_have_count(0)
+        aim_archery(page)
+        page.keyboard.press("Space")
+        expect(page.locator(".adv-round")).to_have_text(f"점수 {15 + (shot - 2) * 10}/15")
+        expect(page.locator(".adv-step")).to_have_text(f"화살 {shot}/5")
+    expect(page.locator(".adv-result-ok")).to_have_text("모험 성공!")
+    assert not errors, errors
+    ctx.close()
+
+    # With no input the arrow leaves by itself when the time runs out.
+    ctx, page = open_adventure_game(browser, url, "archery", grade="고급", motion="reduce")
+    page.wait_for_selector(".archery[data-phase=aim]")
+    expect(page.locator(".adv-round")).to_have_text("점수 0/35")
+    page.wait_for_selector(".archery[data-phase=show]", timeout=14000)
+    ctx.close()
+
+
+class SoftGpu:
+    """Lets software WebGL draw the 3D archery stage in few pixels, so that checks and captures run without a graphics card.
+    Set window.__dpr and resize the window for a sharp frame."""
+    def __init__(self, browser):
+        self.browser = browser
+
+    def new_context(self, **options):
+        ctx = self.browser.new_context(**options)
+        ctx.add_init_script("""
+            const get = HTMLCanvasElement.prototype.getContext, read = WebGL2RenderingContext.prototype.getParameter;
+            HTMLCanvasElement.prototype.getContext = function (type, options) {
+                if (options) delete options.failIfMajorPerformanceCaveat;
+                return get.call(this, type, options);
+            };
+            WebGL2RenderingContext.prototype.getParameter = function (name) {
+                return name === 0x9246 ? 'GPU' : read.call(this, name);
+            };
+            window.__dpr = .16;
+            Object.defineProperty(window, 'devicePixelRatio', {get: () => window.__dpr});""")
+        # Software drawing is slow. Keep the 3D stage anyway instead of switching to the pixel stage.
+        guard = "if(slow>36){"
+        def serve(route):
+            html = (Path(__file__).resolve().parents[1] / "dev/index.html").read_text(encoding="utf-8")
+            assert html.count(guard) == 1, "the slow frame guard in playArchery changed"
+            route.fulfill(body=html.replace(guard, "if(false){"), content_type="text/html; charset=utf-8")
+        ctx.route("**/dev/?*", serve)
+        return ctx
+
+
+def check_archery_scene(browser, url):
+    """The 3D forest opens where WebGL works, follows the same rules, and hands over to the pixel stage when it breaks."""
+    ctx, page = open_adventure_game(SoftGpu(browser), url, "archery")
+    errors = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    page.wait_for_selector(".archery.hd.ready[data-phase=draw]", timeout=20000)
+    expect(page.locator(".ar-scene")).to_be_hidden()
+    expect(page.locator(".ar-view")).to_have_count(1)
+    # A tap skips the long opening. It must not shoot.
+    page.wait_for_timeout(1200)
+    page.locator(".archery").tap(position={"x": 400, "y": 120})
+    page.wait_for_selector(".archery[data-phase=aim]", timeout=20000)
+    expect(page.locator(".adv-step")).to_have_text("화살 1/5")
+    # The sight follows the stick on the projected target.
+    centre = """() => {const b = document.querySelector('.ar-sight').getBoundingClientRect(), f = document.querySelector('.archery').getBoundingClientRect();
+        return [b.left + b.width / 2 - f.left, b.top + b.height / 2 - f.top, f.width, f.height]}"""
+    before = page.evaluate(centre)
+    box = page.locator(".ar-stick").bounding_box()
+    x, y = box["x"] + box["width"] / 2, box["y"] + box["height"] / 2
+    page.mouse.move(x, y)
+    page.mouse.down()
+    page.mouse.move(x + (-1 if before[0] > before[2] / 2 else 1) * box["width"] * .3, y)
+    page.wait_for_timeout(500)
+    page.mouse.up()
+    page.wait_for_timeout(300)
+    after = page.evaluate(centre)
+    assert abs(after[0] - before[0]) > 8 and 0 < after[0] < after[2] and 0 < after[1] < after[3], (before, after)
+    aim_archery(page)
+    page.keyboard.press("Space")
+    page.wait_for_selector(".archery[data-phase=show]", timeout=20000)
+    expect(page.locator(".ar-score")).to_have_text("10점")
+    expect(page.locator(".archery.hd .ar-view")).to_be_visible()
+    # Losing the graphics context must not lose the round: the next arrow continues on the pixel stage.
+    score = page.locator(".adv-round").text_content()
+    page.locator(".ar-view").evaluate("e => e.dispatchEvent(new Event('webglcontextlost'))")
+    page.wait_for_selector(".archery[data-phase=aim]:not(.hd)", timeout=20000)
+    expect(page.locator(".ar-scene")).to_be_visible()
+    expect(page.locator(".ar-view")).to_have_count(0)
+    expect(page.locator(".adv-round")).to_have_text(score)
+    aim_archery(page)
+    page.keyboard.press("Space")
+    expect(page.locator(".ar-score")).to_have_text("10점")
+    assert not errors, errors
+    ctx.close()
+
+
+def check_challenge_archery(browser, url):
+    """The best score leads. Time only breaks ties and is never shown. The preview leader has 45 points."""
+    storage = "test:codex:dev:moonlight-inn-v1"
+    for previous, shots, result in ((None, (10, 10, 10, 10, 10), "winner"),
+                                    (91234, (10, 8, 8, 8, 8), "personal"),
+                                    (89999, (8, 8, 8, 8, 10), "same score")):
+        saved = {} if previous is None else {"archery": {"bestCs": previous, "lastCs": previous}}
+        before = {None: "—", 91234: "41점", 89999: "42점"}[previous]
+        ctx, page, _ = open_ticket_page(browser, url, inn=3, minigameGuides={"archery": True},
+                                        guestWorld={"bagUnlocked": True}, challengeRecords=saved)
+        page.locator(".village-board").tap()
+        page.locator('[data-act="adventure"]').tap()
+        page.locator('[data-act="adv-challenge"]').tap()
+        for width, height in ((1183, 842), (800, 550)):
+            page.set_viewport_size({"width": width, "height": height})
+            page.wait_for_timeout(100)
+            assert page.locator(".challenge-games").evaluate("""box => {
+                const body = document.querySelector('.adv-body'), go = document.querySelector('.adv-go').getBoundingClientRect();
+                const cards = [...box.children], tops = new Set(cards.map(c => c.getBoundingClientRect().top));
+                return tops.size === 1 && body.scrollHeight <= body.clientHeight && go.bottom <= body.getBoundingClientRect().bottom &&
+                    cards.every(c => c.scrollWidth <= c.clientWidth && c.querySelector('b').getClientRects().length === 1);
+            }""")
+        card = page.locator(".challenge-card[data-id=archery]")
+        expect(card.locator("strong")).to_have_text(before)
+        card.tap()
+        page.locator(".adv-go").tap()
+        page.locator('[data-act="adv-play"]').tap()
+        expect(page.locator(".adv-leader b")).to_have_text("45점")
+        expect(page.locator(".adv-best b")).to_have_text(before)
+        total = 0
+        for points in shots:
+            aim_archery(page, (10 - points) / 10 + (.05 if points < 10 else 0))
+            page.keyboard.press("Space")
+            total += points
+            expect(page.locator(".adv-round")).to_have_text(f"점수 {total}/40")
+        title = {"winner": "랭킹 1위 달성!", "personal": "최고기록 달성!", "same score": "챌린지 성공!"}[result]
+        expect(page.locator(".adv-result-ok")).to_have_text(title)
+        pop = page.locator(".adv-pop")
+        expect(pop).to_contain_text(f"{total}점")
+        expect(pop).not_to_contain_text(re.compile(r"\d초|시간|첫 기록"))
+        expect(page.locator(".adv-best b")).to_have_text(f"{total}점")
+        expect(page.locator(".adv-leader b")).to_have_text("50점" if result == "winner" else "45점")
+        if result == "personal":
+            expect(page.locator(".adv-previous")).to_have_text("이전 기록 41점")
+        if result == "same score":
+            expect(page.locator(".adv-record")).to_have_text("점수42점내 최고 기록42점")
+        best = page.evaluate("key => JSON.parse(localStorage.getItem(key)).challengeRecords.archery.bestCs", storage)
+        assert (50 - total) * 10000 + 1000 < best < (50 - total) * 10000 + 9999, best
+        assert previous is None or best < previous
+        ctx.close()
+
+
 def check_challenge(browser, url):
     # 미리보기 1위는 6.35초다. 첫 판의 1위도 개인 기록 창보다 우선한다.
     for previous, result in ((4500, "winner"), (4500, "personal"), (250, "slower"),
@@ -1055,7 +1312,7 @@ def check_challenge(browser, url):
         page.locator(".village-board").tap()
         page.locator('[data-act="adventure"]').tap()
         page.locator('[data-act="adv-challenge"]').tap()
-        expect(page.locator(".challenge-card")).to_have_count(4)
+        expect(page.locator(".challenge-card")).to_have_count(5)
         expect(page.locator('[data-act="challenge-rank"]')).to_have_count(0)
         card = page.locator(".challenge-card[data-id=cards]")
         expect(card.locator("strong")).to_have_text(before)
@@ -3336,7 +3593,7 @@ def check_dodoring_evolution(browser, url, captures=None):
                 openingCue:'', dodoringLetter:'read', discovered:ids, seen:{도도링:target===2?20:71},
                 evolution:{dodoring:target-1}, affinity:{dodoring:target===2?1:4},
                 guestWorld:{guestbookGuide:'read',introduced:ids, preferenceGuide:'read', merchantGuide:'read', waiting:[{id:'dodoring',kind,misses:20}]},
-                guestJournals:{dodoring:{xp:target===2?3465:22080,trip,known:target===2?[]:['affinity:2']}},
+                guestGrowthSeed:12345,guestJournals:{dodoring:{xp:target===2?3465:235721,trip,known:target===2?[]:['affinity:2']}},
                 nextGuest:1000, lastSeen:Date.now()
             }));
         }""", [purpose, target])
@@ -3444,7 +3701,7 @@ def check_starlight(browser, url):
           v:1,season:1,innkeeper:'솔잎',gold:1000,inn:5,examGiftClaimed:true,examGiftMaterialsClaimed:true,welcomeLevels:[2,3,5],
           openingCue:'',dodoringLetter:'read',heroes:{},parties:[],discovered:ids,seen:{바미:31},affinityNotices:[],affinity:{bami:2},
           guestWorld:{introduced:ids,guestbookGuide:'read',merchantGuide:'read',waiting:[{id:'bami',kind:'room',misses:20}]},
-          guestJournals:{bami:{xp:9555,trip}},nextGuest:1000,lastSeen:Date.now()
+          guestGrowthSeed:12345,guestJournals:{bami:{xp:35613,trip}},nextGuest:1000,lastSeen:Date.now()
         }));
     }""")
     page.goto(url + "dev/?t=15:00&test=codex")
@@ -3497,7 +3754,7 @@ def check_bami_forms(browser, url, captures=None):
                 hotSpringLevel:2,restaurantBuilt:true,heroes:{},parties:[],guests:[stay],gold:4500,
                 openingCue:'',dodoringLetter:'read',nextGuest:1e12,lastSeen:Date.now(),discovered:ids,
                 guestWorld:{introduced:ids,guestbookGuide:'read',merchantGuide:'read',preferenceGuide:'read'},
-                guestJournals:{bami:{xp:stage===2?9555:22080}},affinity:{bami:stage===2?2:4},evolution:{bami:stage},
+                guestGrowthSeed:12345,guestJournals:{bami:{xp:stage===2?35613:227080}},affinity:{bami:stage===2?2:4},evolution:{bami:stage},
                 seen:{바미:stage===2?31:71}
             }));
         }""", [stage, service])
@@ -4036,7 +4293,7 @@ def check_adventure_frame(browser, url):
             const random=Math.random,rolls=[game,game];
             Math.random=()=>rolls.length?rolls.shift():deal;
             try {document.querySelector('[data-act=adv-play]').click()} finally {Math.random=random}
-        }""", {"sweep": [0.1, 0.2], "dance": [0.3, 0.5], "cards": [0.6, 0.8], "shisen": [0.9, 0.9]}[game])
+        }""", {"sweep": [0.1, 0.2], "dance": [0.3, 0.5], "cards": [0.5, 0.8], "shisen": [0.7, 0.9]}[game])
         expect(page.locator(".adv-guide")).to_have_attribute("data-guide", game)
         assert colors()[:2] == ready[:2]
         guide_next = page.locator(".adv-guide-page.on .adv-start")
@@ -4367,6 +4624,9 @@ if __name__ == "__main__":
         check_adventure_guides(browser, url)
         check_shisen_shuffle(browser, url)
         check_challenge_shisen(browser, url)
+        check_archery(browser, url)
+        check_archery_scene(browser, url)
+        check_challenge_archery(browser, url)
         check_challenge(browser, url)
         check_inn_five_price(browser, url)
         check_farm_recipe_book(browser, url)

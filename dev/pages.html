@@ -1,0 +1,24 @@
+---
+permalink: /dev/index.html
+layout: null
+# GitHub Pages branch builds only. Render the same URLs as tools/pages.py for /dev/.
+---
+{%- capture source -%}{% include_relative index.html %}{%- endcapture -%}
+{%- capture locals -%}const DEV_LOCAL_ASSETS=new Set({{ site.dev_local | jsonify }});{%- endcapture -%}
+{%- assign parts = source | replace: 'const DEV_LOCAL_ASSETS=null;', locals | replace: '?v=', '?h=__version__' | split: '?h=' -%}
+{%- capture html -%}
+{%- for part in parts -%}
+  {%- assign path = part | split: '"' | last | split: "'" | last | split: '(' | last -%}
+  {%- assign folder = path | split: '/' | first -%}
+  {%- if forloop.last or site.dev_local contains path -%}
+    {{- part -}}
+  {%- elsif folder == 'img' or folder == 'lib' or folder == 'audio' or folder == 'fonts' -%}
+    {%- assign keep = part.size | minus: path.size -%}
+    {{- part | slice: 0, keep -}}../{{- path -}}
+  {%- else -%}
+    {{- part -}}
+  {%- endif -%}
+  {%- unless forloop.last -%}?h={%- endunless -%}
+{%- endfor -%}
+{%- endcapture -%}
+{{- html | replace: '?h=__version__', '?v=' -}}

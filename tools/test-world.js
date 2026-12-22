@@ -179,8 +179,10 @@ if (api.PUBLIC !== undefined) {
   assert.strictEqual(fresh.season, api.SAVE_SEASON, '새 저장에 개업 이후 표시가 있어야 해요');
   // 미니게임과 여관 7레벨은 공개판에도 있고, 개발자 도구와 개발판 뉴스는 제외된다.
   assert.doesNotMatch(html, /dev-duck-stage|devDuckPreview|grantDevRecipeBooks|grantDevFarmSeeds|grantDevGold|grantDevCostumes|setQuickWork|dev-gold|dev-draw-tickets|DEV_DRAW_TICKETS|dev-costumes|dev-quick|dev-controls|devAttendance|DEV_NEWS|show me the money|no time no mercy|perfWrap|dev-perf|moonlight-inn-perf/i);
-  assert.deepStrictEqual(api.MINIGAMES.map(game => game.id), ['sweep', 'dance', 'cards', 'shisen']);
+  assert.deepStrictEqual(api.MINIGAMES.map(game => game.id), ['sweep', 'dance', 'cards', 'shisen', 'archery']);
   assert.match(html, /advGame=playShisen\(run\)/);
+  assert.match(html, /advGame=playArchery\(run\)/);
+  assert.doesNotMatch(html, /plum-knit|costume-025/);
   assert.strictEqual(api.MINIGAMES.find(game => game.id === 'dance').rounds, 3);
   assert.match(html, /advGame=playDance\(run\)/);
   assert.strictEqual(api.LAST_BUILDABLE_INN, 7);
@@ -191,7 +193,8 @@ if (api.PUBLIC !== undefined) {
   }
   assert.strictEqual(api.roomCap(6), 5);
   assert.match(html, /"inn6"/);
-  for (const file of ['lib/phaser.min.js', 'lib/LICENSE.md', 'img/shop/draw/capsule_top.webp',
+  for (const file of ['lib/phaser.min.js', 'lib/LICENSE.md', 'lib/archery-kit.min.js', 'lib/archery-scene.js', 'img/keeper-hd/000-body/archer.webp',
+    'img/minigames/archery/guide-1.webp', 'img/minigames/archery/guide-2.webp', 'img/minigames/archery/guide-3.webp', 'img/shop/draw/capsule_top.webp',
     'img/tent-6-empty-day.webp', 'img/tent-6-occupied-moon.webp', 'img/minigames/cards/guide-1.webp',
     'img/minigames/shisen/guide-1.webp', 'img/minigames/shisen/guide-2.webp', 'img/minigames/shisen/guide-3.webp',
     'img/minigames/dance/guide-1.webp', 'img/minigames/dance/guide-2.webp', 'img/minigames/dance/guide-3.webp']) {

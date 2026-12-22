@@ -1,0 +1,14 @@
+{
+  "private": true,
+  "description": "dev/lib/archery-kit.min.js 를 만드는 묶음. npm install && npm run build",
+  "scripts": {
+    "build": "esbuild kit.js --bundle --minify --format=iife --global-name=ArcheryKit \"--banner:js=/* three.js r170 (MIT) + xBRjs (MIT). See LICENSE.md */\" --outfile=../../dev/lib/archery-kit.min.js"
+  },
+  "dependencies": {
+    "three": "0.170.0",
+    "xbr-js": "2.0.1"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2"
+  }
+}

@@ -651,7 +651,7 @@ def check_offline_build_notices(browser, public):
 
 def check_adventure_start(browser, public, *, dev=True):
     """Do not charge for an unplayable round, or skip an interrupted first guide."""
-    for game, roll in (("cards", 0.7), ("sweep", 0.1)):
+    for game, roll in (("cards", 0.5), ("sweep", 0.1)):
         ctx = browser.new_context(locale="ko-KR", has_touch=True, is_mobile=True, service_workers="block",
                                   viewport={"width": 1024, "height": 600})
         page = ctx.new_page()

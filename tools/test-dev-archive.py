@@ -268,7 +268,7 @@ def check(browser):
     page.evaluate("""()=>{
       const random=Math.random;
       let rolls=2;
-      Math.random=()=>rolls-- > 0 ? .7 : random();
+      Math.random=()=>rolls-- > 0 ? .5 : random();
       try { document.querySelector('[data-act=adv-play]').click(); } finally { Math.random=random; }
     }""")
     expect(page.locator(".adv-leader bdi")).to_have_text("구름")
