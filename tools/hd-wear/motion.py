@@ -94,13 +94,15 @@ def front(p):
     m=np.maximum(m,np.clip((1.016-(abs(X)**2.35+abs(Y)**2.35)**(1/2.35))*120,0,1))   # 머리
     return m[...,None]
 
-def scene(art,p,k,broom=None):
-    """한 장면(투명 배경, 512px, 곱해진 알파)"""
+def parts(art,p,k,broom=None):
+    """한 장면을 몸(빗자루 포함)과 옷으로 나눠 돌려준다. 512px, 곱해진 알파"""
     if isinstance(k,tuple):k=nearest(p,k)
-    p=ease(p,k);img=pre(arr(M.draw((p,False,True))));body=over(warp(art[k],points(KEYS[k]),points(p)),img)
+    p=ease(p,k);body=pre(arr(M.draw((p,False,True))));wear=warp(art[k],points(KEYS[k]),points(p))
     if broom is not None:
-        b=pre(arr(broom));m=front(p);body=over(body*m,over(b,body))
-    return body
+        b=pre(arr(broom));m=front(p);body=over(body*m,over(b,body));wear=wear*(1-b[...,3:]*(1-m))
+    return body,wear
+def scene(art,p,k,broom=None):
+    body,wear=parts(art,p,k,broom);return over(wear,body)
 
 # 동작: (이름, 되풀이, [(자세, 그림 번호, 빗자루 장면)...]) 초당 30장
 def track(marks,n):

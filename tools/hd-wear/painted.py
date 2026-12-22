@@ -1,0 +1,63 @@
+"""받은 옷 그림으로 게임에 쓸 시트를 만든다: python tools/hd-wear/painted.py <옷 폴더> [출력 폴더]
+
+몸은 s-body, 옷은 s-<옷 폴더> 이름으로 저장한다. 8방향과 전투는 한 칸 512px, 걷기·쓸기·춤은 384px.
+"""
+import sys
+from multiprocessing import Pool
+from pathlib import Path
+
+import numpy as np
+from PIL import Image
+
+import motion as T
+from motion import KEYS, M, lerp, shift, track
+
+COLS={'walk':6,'sweep-start':6,'dance':12,'battle':5}
+def jobs():
+    K=KEYS;S=K[0];I=K[6];out=[];d=lambda p:shift(p,4,.03)
+    for n,k in(('front',0),('front-right',6),('right',1),('back-right',2),('back',3)):out.append(('stand-'+n,0,K[k],k,None))
+    rig=lambda c,i:M.rigged(c,i)
+    for i in range(24):
+        out.append(('walk',i,rig('walk',i),12+(i+3)//6%4,('walk',i)))
+        out.append(('sweep-start',i,rig('sweep-start',i),(16,17,18),('sweep-start',i)))
+    n=0
+    def row(ps,ks):
+        nonlocal n
+        for i,p in enumerate(ps):out.append(('dance',n,p,ks(i) if callable(ks) else ks,None));n+=1
+    ends=lambda m:[p for p in track(m,11)]+[m[-1][1]]
+    for k in(19,20,21):row(ends([(0,S),(.1,d(S)),(.5,shift(K[k],-2.5,-.015)),(.75,shift(K[k],1.2,.01)),(1,K[k])]),(0,k))
+    row(ends([(0,S),(.12,d(S)),(.38,shift(K[22],-3)),(.6,K[22]),(.8,shift(K[23],4,.05)),(1,K[23])]),lambda i:(0,22) if i<7 else 23)
+    row(ends([(0,K[23]),(.5,d(S)),(1,S)]),(23,0))
+    # 전투: 공격 12장(5번째가 치는 순간), 피격 8장
+    A=lambda t:M.limbs(M.sample(M.CL['attack'],t))
+    for i,(t,k) in enumerate(((.05,6),(.16,(6,7)),(.27,7),(.34,7),(.385,4),(.43,8),(.47,8),(.52,8),(.60,(8,6)),(.70,6),(.82,6),(.92,6))):out.append(('battle',i,A(t),k,None))
+    H=K[5]
+    for i,p in enumerate((lerp(H,I,.25),H,shift(H,-1),lerp(H,I,.12),lerp(H,I,.7),shift(I,3,.03),shift(I,-1),I)):out.append(('battle',12+i,p,(5,6),None))
+    return out
+def one(j):
+    n,i,p,k,b=j;body,wear=T.parts(ART,p,k,T.broom(*b) if b else None);o=[]
+    for a in(body,wear):
+        im=Image.fromarray((a*255).clip(0,255).round().astype('uint8'),'RGBa')
+        if n not in('battle',) and not n.startswith('stand'):im=im.resize((384,384),Image.LANCZOS)
+        o.append(im.convert('RGBA'))
+    return n,i,o
+def letters(im,box):
+    """뒤집은 그림에서 가슴 글자만 바로 읽히게 다시 뒤집는다."""
+    x0,y0,x1,y1=box;box=(512-x1,y0,512-x0,y1);part=im.crop(box);w,h=part.size
+    e=np.minimum.reduce(np.broadcast_arrays(np.arange(w)[None],np.arange(w)[::-1][None],np.arange(h)[:,None],np.arange(h)[::-1][:,None]))
+    m=Image.fromarray((np.clip(e/3,0,1)*255).astype('uint8'));out=im.copy();out.paste(part.transpose(Image.FLIP_LEFT_RIGHT),box[:2],m);return out
+if __name__=='__main__':
+    name=sys.argv[1];OUT=Path(sys.argv[2]) if len(sys.argv)>2 else M.ART.parents[1]/'dev/img/keeper-hd'
+    ART=T.gather(M.ART/'hd2'/name);MARK={'025-plum-knit':(256,348,287,371)}.get(name);sheets={}
+    with Pool(4) as pool:
+        for n,i,o in pool.imap_unordered(one,jobs(),4):
+            for who,im in zip(('s-body','s-'+name),o):sheets.setdefault((who,n),{})[i]=im
+    for (who,n),fr in sheets.items():
+        d=OUT/who;d.mkdir(parents=True,exist_ok=True);c=COLS.get(n,1);w=fr[0].width;page=Image.new('RGBA',(w*c,w*-(-len(fr)//c)))
+        for i,im in fr.items():page.paste(im,(i%c*w,i//c*w))
+        save=lambda im,f:im.save(d/f,quality=92,alpha_quality=100,method=5)
+        save(page,n+'.webp')
+        if n.endswith('right'):
+            left=page.transpose(Image.FLIP_LEFT_RIGHT)
+            if who!='s-body' and n=='stand-front-right' and MARK:left=letters(left,MARK)
+            save(left,n.replace('right','left')+'.webp')
