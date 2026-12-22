@@ -523,12 +523,16 @@ for (const [idx,id] of duckArt.entries()) {
   assert.equal(sheet.src.split('?')[0], 'img/guests/'+id+'/doze.webp');
 }
 const hdArt = new Set();
-for(const id of ['hamtori','soongi','chamusae','solpangu','namuna','haeba','jinuk','danhong','dor','beoseo','bosong']){
+for(const id of ['hamtori','soongi','chamusae','solpangu','namuna','haeba','jinuk','danhong','dor','beoseo','bosong','miyo']){
   for(const [i,suffix] of ['','-2','-3'].entries()){
     const key=id+suffix;
     hdArt.add(key);
     const art=worldArt.guests[key];
     const poses=['front','portrait','blink','soakBlink','idle','walk','walkFront','walkBack','sideWalk','lookAround','doze','arrive','depart','turn'];
+    if(id==='miyo'){
+      poses.push('hideLaugh');
+      assert.equal(art.hideLaugh.src.split('?')[0],'img/guests/'+key+'/hide-laugh.webp');
+    }
     if(id==='bosong'){
       poses.push('spinThread');
       assert.equal(art.spinThread.src.split('?')[0],'img/guests/'+key+'/spin-thread.webp');
@@ -554,13 +558,13 @@ for(const id of ['hamtori','soongi','chamusae','solpangu','namuna','haeba','jinu
     assert.deepEqual([bath.columns,bath.frames,bath.baseFrames],[12,96,12],key);
   }
 }
-for(const id of new Set([...Object.keys(initialGuestStats),'dodoring-2','dodoring-3','bami-2','bami-3','mogu-2','mogu-3','todok-2','todok-3','miyo-2','miyo-3',...duckArt.slice(1),'dulian-2','dulian-3',...hdArt,'jweri-2','jweri-3'])){
+for(const id of new Set([...Object.keys(initialGuestStats),'dodoring-2','dodoring-3','bami-2','bami-3','mogu-2','mogu-3','todok-2','todok-3',...duckArt.slice(1),'dulian-2','dulian-3',...hdArt,'jweri-2','jweri-3'])){
   const pose=worldArt.restaurant.guests[id];
   if(hdArt.has(id))assert.deepEqual([pose.columns,pose.frames,pose.baseFrames],[12,96,24],id);
   else assert.deepEqual([pose.columns,pose.frames],[1,24],id);
   assert.equal(pose.src.split('?')[0],'img/restaurant/dining/'+id+'.webp');
 }
-for(const id of ['dodoring-3','bami-2','bami-3','mogu','mogu-2','mogu-3','todok','todok-2','todok-3','miyo','miyo-2','miyo-3',...duckArt,'jweri',...hdArt,'jweri-2','jweri-3']){
+for(const id of ['dodoring-3','bami-2','bami-3','mogu','mogu-2','mogu-3','todok','todok-2','todok-3',...duckArt,'jweri',...hdArt,'jweri-2','jweri-3']){
   const art=worldArt.guests[id];
   for(const pose of ['front','portrait','idle','blink','walkFront','walkBack','lookAround','soakBlink'])
     assert.ok(art[pose].src.startsWith('img/guests/'+id+'/'),id+' '+pose);
@@ -2094,10 +2098,6 @@ for(const file of fs.readdirSync(characterDocs)){
   assert.deepEqual([miyo.name,miyo.village,miyo.occupation,miyo.adventureRank],['미연','네이처 마을','탱커 + 딜러','E']);
   assert.match(miyo.guide.intro,/장난꾸러기/);
   assert.equal(game.hasDebutScene(miyo),false);
-  for(const key of ['miyo','miyo-2','miyo-3']){
-    const art=worldArt.guests[key];
-    assert.deepEqual([art.front.w,art.portrait.w,art.soakBlink.frames,worldArt.hotSpring.guests[key].frames],[256,256,4,12]);
-  }
 }
 {
   assert.deepEqual([todok.name,todok.village,todok.occupation,todok.adventureRank],['굴이','애니모을','모험지 배달 전문가','F']);
