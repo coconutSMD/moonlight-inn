@@ -13,9 +13,9 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
 <!-- The first screen uses these three fonts; start them with the page instead of after the styles. -->
-<link rel="preload" href="fonts/Paperlogy-4Regular.woff2?h=91e04399" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="fonts/Paperlogy-5Medium.woff2?h=452e0f86" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="fonts/heading.woff2?h=c58610a4" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/Paperlogy-4Regular.woff2?h=d7b9d679" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/Paperlogy-5Medium.woff2?h=b5ecc16c" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/heading.woff2?h=b9202f3c" as="font" type="font/woff2" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Jua&display=swap" rel="stylesheet">
@@ -120,12 +120,12 @@ textarea{
 #world .grass.gust{animation:gust 2.4s steps(24,jump-none) 1}
 @keyframes gust{from{background-position-y:0}to{background-position-y:var(--gend)}}
 /* Gmarket Sans Medium · short labels and figures */
-@font-face{font-family:InnDisplay;src:url(fonts/GmarketSansTTFMedium.woff2?h=687c1064) format('woff2');font-weight:500;font-display:swap}
-@font-face{font-family:SignHeading;src:url(fonts/heading.woff2?h=c58610a4) format('woff2');font-display:swap}
-@font-face{font-family:SignCountdown;src:url(fonts/countdown.woff2?h=8541bc36) format('woff2');font-display:swap}
-@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-3Light.woff2?h=2e018bec) format('woff2');font-weight:300;font-display:swap}
-@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-4Regular.woff2?h=91e04399) format('woff2');font-weight:400;font-display:swap}
-@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-5Medium.woff2?h=452e0f86) format('woff2');font-weight:500;font-display:swap}
+@font-face{font-family:InnDisplay;src:url(fonts/GmarketSansTTFMedium.woff2?h=485aadeb) format('woff2');font-weight:500;font-display:swap}
+@font-face{font-family:SignHeading;src:url(fonts/heading.woff2?h=b9202f3c) format('woff2');font-display:swap}
+@font-face{font-family:SignCountdown;src:url(fonts/countdown.woff2?h=fadd144f) format('woff2');font-display:swap}
+@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-3Light.woff2?h=80c6d418) format('woff2');font-weight:300;font-display:swap}
+@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-4Regular.woff2?h=d7b9d679) format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-5Medium.woff2?h=b5ecc16c) format('woff2');font-weight:500;font-display:swap}
 .build-sign{
   position:absolute;left:618px;top:607px;transform:translate(-50%,-100%);width:9.5em;aspect-ratio:264/167;
   background:url(img/build-sign.webp?h=6266943f) center/contain no-repeat;pointer-events:none;
@@ -467,7 +467,8 @@ body.page #view .hcard,body.page #view .relic{background:#2a1d13}
   color:#2c1d10;font:20px/1.2 var(--body);outline:none;-webkit-touch-callout:default;-webkit-user-select:text;user-select:text}
 .innkeeper-line input::placeholder{color:#8b7355;font-size:15px}
 .innkeeper-note{font:400 13px/1.45 Paperlogy,sans-serif;color:#6d5a43}
-.innkeeper-actions{display:flex;justify-content:flex-end}
+.innkeeper-actions{display:flex;justify-content:flex-end;gap:10px}
+.innkeeper-actions:has([data-connect]) button{flex:1;min-height:46px}
 .innkeeper-actions .register-button{min-width:120px}
 .innkeeper-actions .register-button:disabled{opacity:.5;cursor:default;filter:none}
 .performance-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 16px;
@@ -487,6 +488,14 @@ body.page #world .drift,body.page #world .tent{animation-play-state:paused}
 .record-dialog footer,.record-files{display:flex;gap:10px;margin-top:14px}
 .record-dialog button,.record-files button{flex:1;min-width:0}
 .record-dialog p{margin:8px 0;overflow-wrap:anywhere}
+#device-dialog{max-height:85dvh;overflow:auto;width:min(480px,92vw)}
+#device-dialog p{font:500 16px/1.65 Paperlogy,sans-serif;white-space:pre-line}
+#device-dialog button,#device-link button{min-height:46px;min-width:0;flex:1;font-size:clamp(14px,2vw,18px)}
+.sync-ticket{display:block;width:100%;height:52px;margin:16px 0 12px;border:2px solid #b78440;border-radius:5px;background:#fff0cc;color:#43230d;text-align:center;font:bold clamp(16px,2vw,22px) monospace;user-select:text;-webkit-user-select:text}
+#device-link{margin:10px 0 18px;padding:14px;box-shadow:inset 0 0 0 1px #b5834777}
+#device-link h3{color:#ffda8a}
+#device-link #link-original[hidden]{display:none}
+#device-link .record-files{margin-top:10px}
 .record-preview{margin:12px 0;background:#463324;border:1px solid #86613e;padding:12px}
 .record-preview strong{display:block;color:#f4c77e;font-weight:500}
 .record-preview small,.record-row small{color:#e6cdaa;display:block}
@@ -2106,8 +2115,8 @@ body:has(#device-gate:not([hidden])) .mm-pop{display:none}
 .field-open{position:absolute;inset:0;width:100%;height:100%;border-radius:4px}
 
 /* Guestbook. The game keeps its own header and navigation around the open book. */
-@font-face{font-family:GuestbookSerif;src:url(fonts/guestbook-serif.woff2?h=ccd5b2e8) format('woff2');font-display:swap}
-@font-face{font-family:GuestbookSans;src:url(fonts/guestbook-sans.woff2?h=0750dda5) format('woff2');font-display:swap}
+@font-face{font-family:GuestbookSerif;src:url(fonts/guestbook-serif.woff2?h=c06b9989) format('woff2');font-display:swap}
+@font-face{font-family:GuestbookSans;src:url(fonts/guestbook-sans.woff2?h=c8c06232) format('woff2');font-display:swap}
 @font-face{font-family:MemomentKkukkukk;src:url(fonts/dodoring-letter.woff2?h=f064e0de) format('woff2');font-display:swap}
 body.page #view.reading{
   --book-grain:url(img/guestbook/paper.webp?h=b3a7c065);
@@ -4149,7 +4158,7 @@ body.in-guest-debut .board-site::before,body.in-guest-debut .board-site::after{a
 #opening[hidden],#opening [hidden]{display:none}
 #opening{position:absolute;inset:0;z-index:8;overflow:hidden;outline:0}
 .opening-start{position:absolute;inset:0;width:100%;height:100%;padding:0}
-#opening-skip{
+#opening-skip,#opening-connect{
   position:fixed;z-index:3;top:calc(env(safe-area-inset-top) + 12px);right:calc(env(safe-area-inset-right) + 12px);
   min-height:44px;padding:0 16px;color:#ffedc9;font:16px/1.2 SignHeading,sans-serif;
   background:#38271c;border-image:url(img/menu/frame.webp?h=affd87d3) 36 48 fill / 8px 10px / 0 stretch
@@ -5641,6 +5650,7 @@ body dialog.mm-pop .mm-pop-head{min-height:46px}
     <span class="opening-portrait" aria-hidden="true"></span>
     <span class="opening-name">도도링</span><span class="opening-line" aria-live="polite" aria-atomic="true"></span><span class="opening-next">다음 ▸</span>
   </button>
+  <button type="button" id="opening-connect" hidden>연동 코드 입력</button>
   <button type="button" id="opening-skip"></button>
 </section>
 <div id="layer" hidden></div>
@@ -5653,6 +5663,9 @@ body dialog.mm-pop .mm-pop-head{min-height:46px}
   <h2 id="save-heading">저장을 마치지 못했어요</h2><p></p>
   <footer><button id="save-download" class="register-button">백업 파일 받기</button>
     <button id="save-retry" class="register-button primary">다시 저장</button></footer>
+</dialog>
+<dialog id="device-dialog" class="record-dialog" aria-labelledby="sync-title">
+  <h2 id="sync-title">기기 연동</h2><p role="status"></p><footer></footer>
 </dialog>
 <dialog id="record-confirm" class="record-dialog" aria-labelledby="restore-heading">
   <h2 id="restore-heading">이 기록으로 돌아갈까요?</h2>
@@ -11179,7 +11192,10 @@ function parseSave(raw){
 // 파일과 복사 코드만 감싼다. 판을 확인하지 않는 옛 공개판도 새 개발판 백업을 세이브로 읽지 못한다.
 const BACKUP_FORMAT='moonlight-inn/2';
 function exportCode(seenAt=state.lastSeen,archiveEdition=EDITION){
-  const backup={format:BACKUP_FORMAT,archiveEdition,archiveVersion:GAME_VERSION,save:{...state,lastSeen:seenAt}};
+  return packBackup({...state,lastSeen:seenAt},archiveEdition);
+}
+function packBackup(save,archiveEdition){
+  const backup={format:BACKUP_FORMAT,archiveEdition,archiveVersion:GAME_VERSION,save};
   return btoa(unescape(encodeURIComponent(JSON.stringify(backup))));
 }
 function restoreWorkTimers(s){
@@ -11355,6 +11371,16 @@ function createPlayArchive(){
     }
   }
   return {
+    async sync(args){
+      const body=JSON.stringify(args);
+      let auth=await session();
+      const call=()=>request('/rest/v1/rpc/moryang_device_sync',body,
+        {Authorization:'Bearer '+auth.access_token},new Blob([body]).size<60000);
+      let response=await call();
+      if(response.status===401){auth=await session(auth.access_token);response=await call();}
+      if(!response.ok)throw Error('sync '+response.status);
+      return response.json();
+    },
     async waitForUpload(){
       // 먼저 시작한 저장이 끝나면 그동안 대기한 기록까지 전송한다.
       while(uploading)await uploading;
@@ -11392,6 +11418,287 @@ function createPlayArchive(){
     }
   };
 }
+// 기기 연결 정보는 게임 저장과 백업 코드에 넣지 않는다. 공개판의 익명 인증을 그대로 쓴다.
+const syncKey=storageKey+':device-link';
+const linkBox=document.getElementById('device-dialog');
+let link=null,linkStopped=false,linkBusy=false,linkQueue=Promise.resolve(),linkAck=0,linkSince=0;
+function syncNotice(message,actions=[],title='기기 연동'){
+  const box=linkBox;
+  box.querySelector('h2').textContent=title;
+  box.querySelector('p').textContent=message;
+  const foot=box.querySelector('footer');
+  foot.replaceChildren();
+  for(const [label,fn] of actions){
+    const b=mk('button','register-button');
+    b.type='button';b.textContent=label;b.onclick=fn;
+    foot.append(b);
+  }
+  foot.lastElementChild?.classList.add('primary');
+  if(!box.open)box.showModal();
+}
+linkBox.addEventListener('cancel',e=>e.preventDefault());
+const retryLink=['다시 열기',()=>location.reload()];
+const cancelLink=['취소',()=>linkBox.close()];
+function stopLink(message,record=state,title='기기 연동'){
+  if(linkStopped)return;
+  linkStopped=true;
+  leaveSession();
+  stopSessionEffects();
+  const actions=[];
+  if(record?.innkeeper)actions.push(['기기 백업 받기',()=>downloadCode(packBackup(record,backupEdition))]);
+  actions.push(retryLink);
+  syncNotice(message,actions,title);
+}
+function rememberLink(serial){
+  localStorage.setItem(syncKey,JSON.stringify({revision:link.revision,serial}));
+}
+function linkStatus(message){
+  const label=$('#link-status');
+  if(label)label.textContent=message;
+}
+function syncLabel(){
+  return link?'연동 중 · '+(linkAck?'마지막 저장 '+new Date(linkAck).toLocaleTimeString('ko-KR'):'저장 준비 중'):'최신 기록이 있는 기기에서 코드를 만들고 새 기기에 입력하세요.';
+}
+function linkFields(){
+  if(!playArchive)return '';
+  return '<section class="backup-history" id="device-link"><h3>기기 연동</h3>'
+    +'<p id="link-status" role="status">'+syncLabel()+'</p>'
+    +'<div class="record-files"><button class="register-button" data-link="issue">연동 코드 만들기</button>'
+    +(link?'<button class="register-button primary" data-link="close">저장하고 종료</button>'
+      :'<button class="register-button primary" data-link="input">연동 코드 입력</button>')+'</div>'
+    +(link?'<div class="record-files"><button class="register-button" data-link="unlink">이 기기 연동 해제</button></div>':'')
+    +'<div class="record-files" hidden id="link-original"><button class="register-button" data-link="original">연동 전 백업 파일 받기</button></div>'
+    +'</section>';
+}
+function originalLinkBackup(download=false){
+  if(!playArchive||!recordsDB||!$('#link-original'))return;
+  const read=recordsDB.transaction('saves').objectStore('saves').get('before-link');
+  read.onsuccess=()=>{
+    const row=$('#link-original');
+    if(!row||!read.result)return;
+    row.hidden=false;
+    if(download)downloadCode(packBackup(JSON.parse(read.result),backupEdition));
+  };
+}
+function refreshLinkFields(){
+  const el=$('#device-link');
+  if(el)el.outerHTML=linkFields();
+  originalLinkBackup();
+}
+function syncJob(job){
+  const work=linkQueue.then(job);
+  linkQueue=work.catch(()=>{});
+  return work;
+}
+const syncErrors={
+  busy:'다른 기기로 접속을 옮기고 있어요. 잠시 뒤 다시 열어 주세요.',
+  invalid:'코드를 확인해 주세요. 이미 사용했거나 10분이 지난 코드는 다시 만들 수 있어요.',
+  changed:'저장 기록이 바뀌었어요. 최신 기록을 다시 확인해 주세요.',
+  linked:'이미 다른 여관에 연결되어 있어요. 게임을 다시 열어 주세요.',
+  unlinked:'연동 정보를 확인할 수 없어요. 기존 기기에서 연동 상태를 확인해 주세요.',
+  lost:'다른 기기로 접속을 옮겼거나 접속 시간이 끝났어요. 이 기기의 플레이를 멈췄어요.'
+};
+// 다른 기기의 마지막 전송을 기다린다. 응답이 없으면 서버가 잠금을 교체한다.
+async function takeLink(args){
+  for(let i=0;i<18;i++){
+    if(!activeWriter()||document.hidden)throw Error('lost');
+    const r=await playArchive.sync(args);
+    if(r.status!=='waiting')return r;
+    if(args.op==='open')reportLoading('다른 기기에서 마지막 기록 받는 중',5);
+    else syncNotice('다른 기기에서 마지막 기록을 받고 있어요…');
+    await new Promise(resolve=>setTimeout(resolve,850));
+  }
+  throw Error('busy');
+}
+function syncError(e){
+  return syncErrors[e.message]||'서버에 연결하지 못했어요. 기기 기록은 유지돼요. 인터넷 연결을 확인해 주세요.';
+}
+function syncSnapshot(){
+  return {...state,archiveEdition:EDITION,archiveVersion:GAME_VERSION,lastSeen:lastTick};
+}
+function setLease(result,sent){
+  link={token:result.token,revision:result.revision};
+  linkSince=sent;linkAck=Date.now();
+}
+async function openLinked(local,alive){
+  if(!playArchive)return local;
+  let marker;
+  try{marker=localStorage.getItem(syncKey);}catch{return local;}
+  if(!marker)return local;
+  try{
+    const prev=JSON.parse(marker),sent=Date.now();
+    const result=await takeLink({op:'open'});
+    if(!alive())return null;
+    if(result.status==='unlinked'&&prev.pending){
+      localStorage.removeItem(syncKey);
+      return local;
+    }
+    if(result.status!=='ok')throw Error(result.status);
+    const raw=result.save;
+    if(!validBackup(raw)||raw.archiveEdition!==EDITION||!raw.playerId)throw Error('damaged');
+    const incoming=recordFrom(raw);
+    if(!incoming||incoming.guests.length!==raw.guests.length||!recordsDB)throw Error('damaged');
+    setLease(result,sent);
+    // 직전 업로드 이후 이 기기에만 저장된 진행은 같은 작성자의 경우 이어서 올린다.
+    const locallyAhead=local&&(local.saveSerial>incoming.saveSerial||
+      local.saveSerial===incoming.saveSerial&&local.lastSeen>=incoming.lastSeen);
+    if(locallyAhead&&local.playerId===incoming.playerId&&!prev.joining&&
+       (result.mine||prev.revision===result.revision)){
+      rememberLink(prev.serial||0);
+      return local;
+    }
+    // 다른 기기에서 진행한 경우 로컬 사본을 복구 목록에 넣고 한 트랜잭션에서 교체한다.
+    const before=local&&(local.innkeeper||prev.joining)?{raw:JSON.stringify(local),at:Date.now(),label:recordLabel(local)}:null;
+    if(before&&!prev.joining&&prev.serial!=null&&local.saveSerial>prev.serial){
+      await new Promise(resolve=>syncNotice('전송되지 않은 기기 기록이 있어요. 먼저 백업 파일을 받아 두세요.\n이 기기  '+recordLabel(local)+'\n서버  '+recordLabel(incoming)+'\n'+recordTime(incoming.lastSeen),
+        [['기기 백업 받기',()=>downloadCode(packBackup(local,backupEdition))],['서버 기록 열기',()=>{linkBox.close();resolve();}]]));
+      if(!alive())return null;
+      if(Date.now()-linkSince>45000){location.reload();return null;}
+    }
+    incoming.saveSerial=Math.max(saveSerial,incoming.saveSerial)+1;
+    const text=JSON.stringify(incoming);
+    await writeRecord(text,before,prev.joining);
+    if(!alive())return null;
+    saveSerial=incoming.saveSerial;
+    flagPrimary(text.length>MIRROR_LIMIT||!mirrorRecord(text));
+    rememberLink(saveSerial);
+    return incoming;
+  }catch(e){
+    if(alive())stopLink(e.message==='damaged'?'연동 기록을 읽지 못했어요. 기존 여관을 유지했어요.':syncError(e),local);
+    return null;
+  }
+}
+async function pushLinked(op){
+  if(!link||linkStopped||!state)return;
+  const sent=Date.now(),payload=syncSnapshot();
+  const result=await playArchive.sync({op,token:link.token,expected:link.revision,payload});
+  if(result.status!=='ok')throw Error(result.status);
+  if(op==='unlink'){
+    link=null;localStorage.removeItem(syncKey);
+  }else{
+    setLease(result,sent);rememberLink(payload.saveSerial);
+  }
+  linkStatus(syncLabel());
+  return result;
+}
+function autoLinkSave(){
+  if(!link||linkBusy||linkStopped||!ownsSession||starting||restoring||writeFailed||!state)return;
+  if(Date.now()-linkSince>=55000){
+    stopLink('연동 상태를 다시 확인해야 해요. 이 기기의 진행을 백업한 뒤 다시 열어 주세요.');
+    return;
+  }
+  linkBusy=true;
+  syncJob(()=>pushLinked('save')).catch(e=>{
+    if(linkStopped)return;
+    if(syncErrors[e.message])stopLink(syncError(e));
+    else linkStatus('전송 대기 중 · 기기에 저장했어요.');
+  }).finally(()=>{linkBusy=false;});
+}
+// 서버는 기기 전환 때 토큰을 교체한다. 늦게 도착한 이전 창의 저장은 거절한다.
+async function checkHandoff(){
+  if(!link||!activeWriter()||starting||restoring)return;
+  const r=await playArchive.sync({op:'poll',token:link.token,expected:link.revision});
+  if(!activeWriter()||restoring)return;
+  if(r.status!=='ok')throw Error(r.status);
+  if(!r.handoff)return;
+  const saved=save(lastTick,true);
+  restoring=true;
+  try{
+    syncNotice('다른 기기에 마지막 기록을 보내고 있어요…');
+    await saved;
+    await pushLinked('close');
+    stopLink('최신 기록을 전송하고 이 기기의 플레이를 멈췄어요.',null,'다른 기기에서 이어 하고 있어요');
+  }catch(e){stopLink(syncError(e));}
+  finally{restoring=false;}
+}
+setInterval(()=>{
+  if(!link||linkBusy||!activeWriter()||starting||restoring||document.hidden)return;
+  if(Date.now()-linkSince>=15000){autoLinkSave();return;}
+  linkBusy=true;
+  syncJob(checkHandoff).catch(e=>{
+    if(syncErrors[e.message]&&!linkStopped)stopLink(syncError(e));
+  }).finally(()=>{linkBusy=false;});
+},3500);
+
+function showTicket(ticket){
+  const code=ticket.toUpperCase().match(/.{4}/g).join('-');
+  syncNotice('본인 기기에만 입력하세요. 10분 안에 한 번 쓸 수 있어요.\n새 기기에서 연결하면 여기는 자동으로 멈춰요.',
+    [['닫기',()=>linkBox.close()]],'일회용 연동 코드');
+  const output=mk('input','sync-ticket');
+  output.readOnly=true;output.value=code;output.setAttribute('aria-label','일회용 연동 코드');
+  output.onclick=()=>output.select();
+  const copy=mk('button','register-button');
+  copy.textContent='코드 복사';
+  copy.onclick=async()=>{
+    output.select();
+    try{await navigator.clipboard.writeText(code);copy.textContent='복사했어요';}
+    catch{copy.textContent='선택한 코드를 복사하세요';}
+  };
+  const cancel=mk('button','register-button');
+  cancel.textContent='코드 폐기';cancel.onclick=()=>linkAction('cancel');
+  const row=mk('div','record-files');row.append(copy,cancel);
+  linkBox.querySelector('p').append(output,row);
+}
+function inputTicket(message='기존 기기에서 만든 일회용 코드를 입력하세요.',value=''){
+  const field=mk('input','sync-ticket');
+  field.autocomplete='off';field.spellcheck=false;field.maxLength=32;field.value=value;
+  field.placeholder='연동 코드 20자리';field.setAttribute('aria-label','연동 코드');
+  syncNotice(message,[cancelLink,['기록 확인',()=>linkAction('preview',field.value)]],'연동 코드 입력');
+  linkBox.querySelector('p').append(field);field.focus();
+}
+async function linkAction(op,value='',revision){
+  if(!playArchive||linkStopped||restoring||!activeWriter())return;
+  if(op==='original')return originalLinkBackup(true);
+  if(op==='input')return inputTicket();
+  if(op==='unlink-confirm')return syncNotice('현재 기록은 이 기기에 남아요. 이후 다른 기기의 진행은 가져오지 않아요.',
+    [cancelLink,['연동 해제',()=>linkAction('unlink')]]);
+  if(op==='issue'&&!state.innkeeper)return syncNotice('여관에 서명한 뒤 코드를 만들 수 있어요.',[['닫기',()=>linkBox.close()]]);
+  const ticket=value.replace(/[-\s]/g,'').toLowerCase();
+  if(op==='preview'&&!/^[a-f0-9]{20}$/.test(ticket))return inputTicket('코드 20자리를 확인해 주세요.',value);
+  syncNotice('저장 기록을 확인하고 있어요…');
+  const joining=op==='join',first=op==='issue'&&!link;
+  try{
+    if(!await save(lastTick,true)||!activeWriter()||!recordsDB)throw Error('local');
+    restoring=true;
+    await syncJob(async()=>{
+      if(!activeWriter()||linkStopped)throw Error('lost');
+      if(op==='preview'){
+        const r=await playArchive.sync({op,ticket});
+        if(r.status!=='ok')throw Error(r.status);
+        syncNotice('현재 여관  '+recordLabel(state)+'\n불러올 여관  '+recordLabel({innkeeper:r.name,inn:r.inn,gold:r.gold})+'\n'+recordTime(r.at)+'\n현재 기록은 자동 백업에 남고 두 기록은 합쳐지지 않아요.',
+          [cancelLink,['연결하고 열기',()=>linkAction('join',ticket,r.revision)]],'이 여관에 연결할까요?');
+        return;
+      }
+      if(first||joining){
+        localStorage.setItem(syncKey,JSON.stringify({pending:true,joining}));
+        const sent=Date.now(),payload=joining?undefined:syncSnapshot();
+        const r=joining?await takeLink({op,ticket,expected:revision}):await playArchive.sync({op,payload});
+        if(r.status!=='ok'){
+          if(r.status!=='linked')localStorage.removeItem(syncKey);
+          throw Error(r.status);
+        }
+        if(joining){linkStopped=true;location.reload();return;}
+        setLease(r,sent);rememberLink(payload.saveSerial);
+        refreshLinkFields();showTicket(r.ticket);
+      }else if(op==='cancel'){
+        const r=await playArchive.sync({op,token:link.token,expected:link.revision});
+        if(r.status!=='ok')throw Error(r.status);
+        linkBox.close();toast('연동 코드를 폐기했어요.');
+      }else{
+        const r=await pushLinked(op);
+        if(op==='issue')showTicket(r.ticket);
+        if(op==='close')stopLink('최신 기록을 저장했어요. 이제 다른 기기에서 열 수 있어요.',null,'저장하고 종료했어요');
+        if(op==='unlink'){refreshLinkFields();linkBox.close();toast('이 기기의 연동을 해제했어요.');}
+      }
+    });
+  }catch(e){
+    if(linkStopped)return;
+    if(op==='preview'||(joining&&['busy','invalid','changed'].includes(e.message)))inputTicket(syncError(e),value);
+    else if(e.message==='local')syncNotice('기기에 저장할 수 없어요. 저장 공간을 확인해 주세요.',[['닫기',()=>linkBox.close()]]);
+    else stopLink(syncError(e));
+  }finally{restoring=false;}
+}
+
 // 기기 안에서 판별로 분리된 원본 1개와 복구 시점 3개. 기존 v1의 저장 키와 본문을 유지한다.
 // 작은 저장은 탭을 바로 닫아도 이어지게 동기 사본을 둔다. 용량이 커지면 DB만으로 저장한다.
 const dbName=storageKey+':records',dbFlag=storageKey+':db-only';
@@ -11425,7 +11732,7 @@ function readRecords(db){
 }
 // 시작할 때는 복구 시각과 요약만 읽는다. 세 본문은 선택한 칸 하나만 그때 읽는다.
 const backupKey=slot=>'backup-'+slot;
-function writeRecord(raw,checkpoint){
+function writeRecord(raw,checkpoint,keepOriginal=false){
   let history;
   if(checkpoint){
     const recent=backups.slice(0,2);
@@ -11446,6 +11753,7 @@ function writeRecord(raw,checkpoint){
     try{
       table.put(raw,storageKey);
       if(history){
+        if(keepOriginal)table.put(checkpoint.raw,'before-link');
         table.put(checkpoint.raw,backupKey(history[0].slot));
         table.put(history,'history');
       }
@@ -11517,10 +11825,10 @@ function archiveRecord(raw,force){
   try{playArchive?.saved(raw,force);}catch{} // 서버 오류는 기기 저장을 취소하지 않는다.
 }
 function activeWriter(){
-  return ownsSession&&(!sharedStorage||activeWindow()===windowId);
+  return !linkStopped&&ownsSession&&(!sharedStorage||activeWindow()===windowId);
 }
 function save(seenAt=Date.now(),archiveNow=false){
-  if(!ownsSession||restoring||writeFailed||!state)return false;
+  if(linkStopped||!ownsSession||restoring||writeFailed||!state)return false;
   // 이전 창이 잠금을 넘기기 전에 마지막 기록을 남길 수 있게 한다.
   if(sharedStorage&&!releaseSession&&activeWindow()!==windowId)return false;
   ensurePlayerId(state);
@@ -11606,7 +11914,7 @@ const WORLD={"phases":{"dawn":{"bg":"img/sky/dawn/bg.webp?h=bd87ecd8","top":"#10
 // ===== ASSET HASH START =====
 // tools/prep-assets.py 가 만든 값. 손으로 고치지 말고 도구를 다시 돌린다.
 const ASSET_HASH={"img/items/bat-wing.webp":"f74f3e53","img/items/boar-meat.webp":"dcbe74d4","img/items/bone.webp":"147b8ef5","img/items/borders/border-hero.webp":"fbe3a385","img/items/borders/border-high.webp":"4d4f9d0c","img/items/borders/border-legend.webp":"18de10a6","img/items/borders/border-legendary.webp":"54fd6944","img/items/borders/border-rare.webp":"dae0d267","img/items/borders/border-uncommon.webp":"5958eb5e","img/items/borders/border-unique.webp":"a9ead758","img/items/broken-arrow.webp":"a6e75e33","img/items/crops/blueberry.webp":"e5625b9a","img/items/crops/carrot.webp":"7aa0de53","img/items/crops/corn.webp":"48c45b2a","img/items/crops/eggplant.webp":"37cef832","img/items/crops/flame-chili.webp":"a8414a68","img/items/crops/galaxy-bean.webp":"56d8524e","img/items/crops/ghost-pumpkin.webp":"f74b68ff","img/items/crops/golden-wheat.webp":"f4c78bad","img/items/crops/moonlight-lotus.webp":"d53b99c4","img/items/crops/moonlight-mushroom.webp":"3ea1380e","img/items/crops/phoenix-fruit.webp":"6d52f58b","img/items/crops/potato.webp":"8027bd8d","img/items/crops/pumpkin.webp":"73423568","img/items/crops/radish.webp":"4851a894","img/items/crops/rainbow-corn.webp":"97f23399","img/items/crops/solar-watermelon.webp":"9a3e745f","img/items/crops/starlight-grape.webp":"77477640","img/items/crops/sunset-apple.webp":"320bc307","img/items/crops/sunset-peach.webp":"770bbd19","img/items/crops/sunshine-melon.webp":"7d777973","img/items/crops/sunshine-strawberry.webp":"b95d4f43","img/items/crops/sweet-potato.webp":"dd9aa394","img/items/crops/tomato.webp":"86eed6b8","img/items/crops/twilight-pomegranate.webp":"a4fab417","img/items/goblin-dagger.webp":"48817cb5","img/items/gravel.webp":"b79af797","img/items/leaf.webp":"79e6ed87","img/items/leather.webp":"12abd248","img/items/mana-stone-fragment.webp":"3b184e02","img/items/pebble.webp":"102db566","img/items/rope.webp":"e89bc188","img/items/rusty-key.webp":"8ff28b7c","img/items/skeleton-bone-fragment.webp":"b32f0831","img/items/slime-jelly.webp":"4bcab4a1","img/items/spider-silk.webp":"1a4d430a","img/items/troll-hide.webp":"279d79ed","img/items/twig.webp":"edd6e24c","img/items/venom-stinger.webp":"888a5b48","img/items/wild-mushroom.webp":"9e6d0295","img/items/wolf-tooth.webp":"4cb3d9af","img/items/worn-glove.webp":"50a10c83","img/farm/crops-0.webp":"0d7b9b85","img/farm/crops-1.webp":"a52b7fd8","img/farm/crops-2.webp":"8e56f818","img/farm/crops-3.webp":"9c175c40","img/farm/crops-4.webp":"67f110b3","img/farm/crops-5.webp":"58592b1e","img/farm/crops-6.webp":"18f9c3bf","img/farm/crops-7.webp":"68ae43f1","img/farm/ground.webp":"7a64bcad","img/farm/meadow/basket.webp":"f8bfa76a","img/farm/meadow/decor.webp":"4422dde9","img/farm/meadow/shoot.webp":"9d486029","img/farm/meadow/wheat.webp":"e5cfcb7a","img/farm/meadow/wood.webp":"8cdf0e75","img/farm/still.webp":"98f250ed","img/farm/unknown-seed.webp":"f92a9221","img/farm/wind.webp":"ff7b8cb7","img/guestbook/catalog/anonymous-guest.webp":"46137f7e","img/guestbook/catalog/bag.webp":"54bc5551","img/guestbook/catalog/chest.webp":"7acd99be","img/guestbook/catalog/mushroom-soup.webp":"1b58e33c","img/guestbook/catalog/oakleaf-potion.webp":"a4b8ea3a","img/guestbook/catalog/wooden-cookbook.webp":"d4413820","img/tutorial/bag-items.webp":"c3bcd972","img/tutorial/bathing.webp":"cdc91759","img/tutorial/guest-cards.webp":"0db8839f","img/tutorial/item-sale.webp":"d454b4b7","img/tutorial/merchant-level.webp":"1d96952d","img/tutorial/merchant-loot.webp":"37206ff0","img/tutorial/merchant-shelf.webp":"fdba49d0","img/tutorial/merchant-visit.webp":"119f0df1","img/tutorial/return-gift.webp":"7e9337f1","img/tutorial/spring-hours.webp":"d473d2b6","img/tutorial/walking.webp":"78d61a86","img/restaurant/order-tickets/apple-carrot-juice.webp":"bdc9aefc","img/restaurant/order-tickets/baked-apple.webp":"6e935cc7","img/restaurant/order-tickets/bean-bone-stew.webp":"591548c8","img/restaurant/order-tickets/bean-stew.webp":"7514d1a3","img/restaurant/order-tickets/blueberry-jam.webp":"0f2202de","img/restaurant/order-tickets/blueberry-pudding.webp":"0146f139","img/restaurant/order-tickets/boar-barbecue.webp":"5b283480","img/restaurant/order-tickets/bone-soup.webp":"a6143b28","img/restaurant/order-tickets/braised-radish.webp":"1935e398","img/restaurant/order-tickets/candied-sweet-potato.webp":"7d10e6e6","img/restaurant/order-tickets/carrot-sticks.webp":"e031231e","img/restaurant/order-tickets/chili-stir-fry.webp":"c582e9b6","img/restaurant/order-tickets/chill.webp":"e8b8ca3d","img/restaurant/order-tickets/coin.webp":"88a29548","img/restaurant/order-tickets/cookbook.webp":"ba677bdd","img/restaurant/order-tickets/corn-soup.webp":"6f5420bd","img/restaurant/order-tickets/crate.webp":"8b0db1d5","img/restaurant/order-tickets/eggplant-wing-stir-fry.webp":"a8cbcdbb","img/restaurant/order-tickets/flip.webp":"d02654fc","img/restaurant/order-tickets/frame.webp":"ea5044f6","img/restaurant/order-tickets/fried-bat-wings.webp":"e3facc88","img/restaurant/order-tickets/fruit-shaved-ice.webp":"bf516d6b","img/restaurant/order-tickets/fruit-stew.webp":"a4c360aa","img/restaurant/order-tickets/grape-jelly.webp":"4b15e0b2","img/restaurant/order-tickets/grape-juice.webp":"c423a21f","img/restaurant/order-tickets/grilled-corn.webp":"4b8adc28","img/restaurant/order-tickets/grilled-eggplant.webp":"8989d3e9","img/restaurant/order-tickets/grilled-mushrooms.webp":"fea7287e","img/restaurant/order-tickets/header.webp":"6d5e2600","img/restaurant/order-tickets/lock.webp":"1221cb09","img/restaurant/order-tickets/lotus-set.webp":"c8ecee07","img/restaurant/order-tickets/lotus-tea.webp":"3a728406","img/restaurant/order-tickets/melon-shaved-ice.webp":"f71b3c7d","img/restaurant/order-tickets/mushroom-pudding.webp":"8dca65e5","img/restaurant/order-tickets/mushroom-risotto.webp":"b0a8cd69","img/restaurant/order-tickets/mushroom-skewers.webp":"55c64d1a","img/restaurant/order-tickets/panel-wood.webp":"7ae26fc8","img/restaurant/order-tickets/peach-pie.webp":"e232c119","img/restaurant/order-tickets/pomegranate-jelly.webp":"500f1b06","img/restaurant/order-tickets/popcorn.webp":"e6b3c960","img/restaurant/order-tickets/potato-mushroom-stir-fry.webp":"079fb280","img/restaurant/order-tickets/preserved-peaches.webp":"82a638f8","img/restaurant/order-tickets/pumpkin-pie.webp":"d2a0e75c","img/restaurant/order-tickets/pumpkin-porridge.webp":"959f7db2","img/restaurant/order-tickets/pumpkin-pudding.webp":"a8a75815","img/restaurant/order-tickets/radish-bone-soup.webp":"ab1ab182","img/restaurant/order-tickets/restaurant-lv1.webp":"f4768ff1","img/restaurant/order-tickets/restaurant-lv2-preview.webp":"ae735483","img/restaurant/order-tickets/roasted-fruit.webp":"aedbbdcd","img/restaurant/order-tickets/roasted-pumpkin.webp":"deb0a898","img/restaurant/order-tickets/roasted-sweet-potato.webp":"957c3b73","img/restaurant/order-tickets/shelf-frame.webp":"9944a494","img/restaurant/order-tickets/shelf-plate.webp":"adf6ea00","img/restaurant/order-tickets/shelf-wood.webp":"8cdf0e75","img/restaurant/order-tickets/slime-pudding.webp":"bc7a50eb","img/restaurant/order-tickets/spicy-wing-stir-fry.webp":"449c476c","img/restaurant/order-tickets/steamed-potato.webp":"f627f895","img/restaurant/order-tickets/stir.webp":"9d29bb16","img/restaurant/order-tickets/strawberry-jelly.webp":"a204b92c","img/restaurant/order-tickets/strawberry-skewers.webp":"8d401fc2","img/restaurant/order-tickets/tomato-mushroom-stew.webp":"40525449","img/restaurant/order-tickets/tomato-soup.webp":"6020f710","img/restaurant/order-tickets/upgrade.webp":"0246a528","img/restaurant/order-tickets/watermelon-punch.webp":"040007eb","img/restaurant/order-tickets/watermelon-strawberry-punch.webp":"00029916","img/restaurant/order-tickets/wheat-porridge.webp":"f97f0d6b","img/battle/allies.webp":"1eb56e3f","img/battle/ally-bar.webp":"2ac9d96c","img/battle/ally-bubble.webp":"9f5483af","img/battle/armor-1.webp":"384faba1","img/battle/armor-2.webp":"11ba925f","img/battle/armor-3.webp":"e26c2c9a","img/battle/armor-4.webp":"6968f803","img/battle/armor-5.webp":"4c01b2da","img/battle/armor-6.webp":"0c096ba9","img/battle/armor-7.webp":"fe47e9a6","img/battle/axe-1.webp":"475b49b3","img/battle/axe-2.webp":"7c4d43a8","img/battle/axe-3.webp":"007a52b9","img/battle/axe-4.webp":"79cfa707","img/battle/axe-5.webp":"e1a5fcf6","img/battle/axe-6.webp":"c5d17ef1","img/battle/axe-7.webp":"f1d8d36e","img/battle/board.webp":"11431cb1","img/battle/boulder-1.webp":"c8fc3b44","img/battle/boulder-2.webp":"c9161d90","img/battle/boulder-3.webp":"63a6fdb6","img/battle/boulder-4.webp":"39181282","img/battle/boulder-5.webp":"cb5cbddb","img/battle/bow-1.webp":"47bdc2b6","img/battle/bow-2.webp":"96b27a70","img/battle/bow-3.webp":"842017eb","img/battle/bow-4.webp":"f2eb921f","img/battle/bow-5.webp":"3a598d2f","img/battle/bow-6.webp":"a174acfd","img/battle/bow-7.webp":"22578dfa","img/battle/chests/armor.webp":"54b7c88c","img/battle/chests/weapon.webp":"4ce85d99","img/battle/discard.webp":"93f00b26","img/battle/doping-1.webp":"6b9934ca","img/battle/doping-2.webp":"6829dc95","img/battle/doping-3.webp":"ce60fe76","img/battle/doping-4.webp":"d12195a8","img/battle/doping-5.webp":"238ddd8a","img/battle/enemies.webp":"013d895a","img/battle/focus-1.webp":"0595b869","img/battle/focus-2.webp":"1addbbf9","img/battle/focus-3.webp":"4d64dc89","img/battle/focus-4.webp":"9806a9bf","img/battle/focus-5.webp":"df4acdd7","img/battle/forest.webp":"79dbb874","img/battle/heavyKick-1.webp":"53ab124b","img/battle/heavyKick-2.webp":"c4c0b74b","img/battle/heavyKick-3.webp":"5e59a1e9","img/battle/heavyKick-4.webp":"4ea15826","img/battle/heavyKick-5.webp":"ae119d38","img/battle/heavyPunch-1.webp":"9a8a47aa","img/battle/heavyPunch-2.webp":"24fa5cd7","img/battle/heavyPunch-3.webp":"5b850778","img/battle/heavyPunch-4.webp":"da30eb18","img/battle/heavyPunch-5.webp":"ba4153af","img/battle/heavySwing-1.webp":"c591568e","img/battle/heavySwing-2.webp":"29d858e2","img/battle/heavySwing-3.webp":"221edf7a","img/battle/heavySwing-4.webp":"458dd717","img/battle/heavySwing-5.webp":"d0ab56f0","img/battle/helm-1.webp":"329a653d","img/battle/helm-2.webp":"dd023617","img/battle/helm-3.webp":"5ebc0cef","img/battle/helm-4.webp":"b9475b7b","img/battle/helm-5.webp":"d8a75fee","img/battle/helm-6.webp":"c827a5dd","img/battle/helm-7.webp":"8c2b5e6d","img/battle/home.json":"64c3264e","img/battle/home.webp":"1f3e352a","img/battle/kick-1.webp":"da988a6d","img/battle/kick-2.webp":"3f474538","img/battle/kick-3.webp":"d86f766f","img/battle/kick-4.webp":"e37989d7","img/battle/kick-5.webp":"4c48e349","img/battle/lunch-1.webp":"8de0bee5","img/battle/lunch-2.webp":"412fe073","img/battle/lunch-3.webp":"c514cdba","img/battle/lunch-4.webp":"2e04d3fe","img/battle/lunch-5.webp":"ddf0d53e","img/battle/magic.webp":"038847cd","img/battle/overview.json":"bbcca0ca","img/battle/overview.webp":"963897f1","img/battle/preparation.json":"0945483d","img/battle/preparation.webp":"ded5473d","img/battle/punch-1.webp":"9b6f3292","img/battle/punch-2.webp":"8e983fc9","img/battle/punch-3.webp":"22d80460","img/battle/punch-4.webp":"e647d7bc","img/battle/punch-5.webp":"3fbca17b","img/battle/queue.webp":"4b653020","img/battle/rest-1.webp":"e4a952c9","img/battle/rest-2.webp":"88fa9283","img/battle/rest-3.webp":"de941a26","img/battle/rest-4.webp":"4b7275bd","img/battle/rest-5.webp":"301ace42","img/battle/route.webp":"4c7e53ef","img/battle/shield-1.webp":"547074a7","img/battle/shield-2.webp":"e235547b","img/battle/shield-3.webp":"3b302083","img/battle/shield-4.webp":"7881b122","img/battle/shield-5.webp":"cb977808","img/battle/shield-6.webp":"4ea44f62","img/battle/shield-7.webp":"fc078a09","img/battle/smash-1.webp":"fe381432","img/battle/smash-2.webp":"4a373f11","img/battle/smash-3.webp":"5e25fcee","img/battle/smash-4.webp":"6f081f7f","img/battle/smash-5.webp":"5d986f2d","img/battle/stone-1.webp":"30711cdc","img/battle/stone-2.webp":"8356ed43","img/battle/stone-3.webp":"7235be29","img/battle/stone-4.webp":"63a7291d","img/battle/stone-5.webp":"91396ea9","img/battle/summon.webp":"e390c42d","img/battle/swing-1.webp":"5e8d9e80","img/battle/swing-2.webp":"3769db57","img/battle/swing-3.webp":"93e52044","img/battle/swing-4.webp":"6bd9a348","img/battle/swing-5.webp":"4dcd8298","img/battle/sword-1.webp":"1444c010","img/battle/sword-2.webp":"cf64e1a8","img/battle/sword-3.webp":"a24f12f1","img/battle/sword-4.webp":"8adfa36f","img/battle/sword-5.webp":"90182fc8","img/battle/sword-6.webp":"22227a51","img/battle/sword-7.webp":"cbb62ad3","img/battle/thrust-1.webp":"09c6792e","img/battle/thrust-2.webp":"d1f33fbc","img/battle/thrust-3.webp":"657a81fc","img/battle/thrust-4.webp":"dc4c23b7","img/battle/thrust-5.webp":"c7e26b64","img/battle/triple-1.webp":"71d562cc","img/battle/triple-2.webp":"bc9525ac","img/battle/triple-3.webp":"5a66f1cb","img/battle/triple-4.webp":"49e6cea7","img/battle/triple-5.webp":"6effcd8c","img/battle/vfx/armor_base.webp":"27a68530","img/battle/vfx/armor_enhanced.webp":"fd3a24ef","img/battle/vfx/armor_high.webp":"1201798a","img/battle/vfx/armor_ultimate.webp":"972c1048","img/battle/vfx/axe_base.webp":"dcef0b9c","img/battle/vfx/axe_enhanced.webp":"f3cf4baa","img/battle/vfx/axe_high.webp":"1d3a5022","img/battle/vfx/axe_ultimate.webp":"8c6f5c91","img/battle/vfx/block_base.webp":"327cf59c","img/battle/vfx/boulder_base.webp":"591a70cd","img/battle/vfx/boulder_enhanced.webp":"3c667452","img/battle/vfx/boulder_ultimate.webp":"4db61e09","img/battle/vfx/bow_base.webp":"5cbe60b0","img/battle/vfx/bow_enhanced.webp":"59480c34","img/battle/vfx/bow_high.webp":"90fdc535","img/battle/vfx/bow_ultimate.webp":"f9ec9202","img/battle/vfx/doping_base.webp":"0e907bf2","img/battle/vfx/doping_enhanced.webp":"253e113f","img/battle/vfx/doping_ultimate.webp":"45682443","img/battle/vfx/enemy_hit_base.webp":"667a347b","img/battle/vfx/focus_base.webp":"87a713d9","img/battle/vfx/focus_enhanced.webp":"54df2ae7","img/battle/vfx/focus_ultimate.webp":"f1be5a4e","img/battle/vfx/frames.json":"9e3e9331","img/battle/vfx/heavyKick_base.webp":"351c1590","img/battle/vfx/heavyKick_enhanced.webp":"87e4ac65","img/battle/vfx/heavyKick_ultimate.webp":"07596023","img/battle/vfx/heavyPunch_base.webp":"a74afeb0","img/battle/vfx/heavyPunch_enhanced.webp":"32a82933","img/battle/vfx/heavyPunch_ultimate.webp":"03ed6599","img/battle/vfx/heavySwing_base.webp":"9bae5a5b","img/battle/vfx/heavySwing_enhanced.webp":"7c682986","img/battle/vfx/heavySwing_ultimate.webp":"ea3b3bd6","img/battle/vfx/helm_base.webp":"2645c618","img/battle/vfx/helm_enhanced.webp":"3e9a408c","img/battle/vfx/helm_high.webp":"2142de5c","img/battle/vfx/helm_ultimate.webp":"716cfeec","img/battle/vfx/kick_base.webp":"50601344","img/battle/vfx/kick_enhanced.webp":"62d1bde1","img/battle/vfx/kick_ultimate.webp":"75fee0d2","img/battle/vfx/lunch_base.webp":"c1c9e62b","img/battle/vfx/lunch_enhanced.webp":"5d84a6b4","img/battle/vfx/lunch_ultimate.webp":"f1d70581","img/battle/vfx/punch_base.webp":"c9fb5e98","img/battle/vfx/punch_enhanced.webp":"48e0933c","img/battle/vfx/punch_ultimate.webp":"f9bf31a1","img/battle/vfx/rest_base.webp":"61c10901","img/battle/vfx/rest_enhanced.webp":"e561e515","img/battle/vfx/rest_ultimate.webp":"b52e602a","img/battle/vfx/shield_base.webp":"b8c8cb10","img/battle/vfx/shield_break_base.webp":"a3bccfbb","img/battle/vfx/shield_enhanced.webp":"17ce075e","img/battle/vfx/shield_high.webp":"1d934e31","img/battle/vfx/shield_ultimate.webp":"3a759655","img/battle/vfx/smash_base.webp":"1eac83d4","img/battle/vfx/smash_enhanced.webp":"b1bfbefc","img/battle/vfx/smash_ultimate.webp":"4b7fd322","img/battle/vfx/stone_base.webp":"dc7a23a7","img/battle/vfx/stone_enhanced.webp":"753514df","img/battle/vfx/stone_ultimate.webp":"40d9106d","img/battle/vfx/swing_base.webp":"022819ec","img/battle/vfx/swing_enhanced.webp":"3f29760d","img/battle/vfx/swing_ultimate.webp":"4fb5619c","img/battle/vfx/sword_base.webp":"74b03cca","img/battle/vfx/sword_enhanced.webp":"d4d9aa0a","img/battle/vfx/sword_high.webp":"0433cd84","img/battle/vfx/sword_ultimate.webp":"0c9ff17b","img/battle/vfx/thrust_base.webp":"081147c8","img/battle/vfx/thrust_enhanced.webp":"2728e022","img/battle/vfx/thrust_ultimate.webp":"34ea2e71","img/battle/vfx/triple_base.webp":"e6d81d83","img/battle/vfx/triple_enhanced.webp":"f6556cbd","img/battle/vfx/triple_ultimate.webp":"ad57a280","audio/battle-1.m4a":"65bacacf","audio/battle-2.m4a":"b6f92533","audio/battle-3.m4a":"0f11bac4","audio/battle-4.m4a":"0a49204b","audio/battle-5.m4a":"36e1482f","audio/battle-6.m4a":"899a6645","audio/battle-7.m4a":"f271e17e","audio/battle-8.m4a":"90a0d57f","audio/battle-9.m4a":"f1fd0691","audio/inn-theme-2.mp3":"de4b79db","audio/inn-theme-3.mp3":"cd58d405","audio/inn-theme-4.mp3":"67d60e5f","audio/inn-theme-5.mp3":"94db9525","audio/inn-theme.mp3":"4001084b","audio/shop-1.m4a":"24cab566","audio/shop-2.m4a":"23a576ed","audio/shop-3.m4a":"4ac39966","audio/starlight.m4a":"8d1965e3"};
-const BUILD='c31d9ded41e4';
+const BUILD='819df7a3c16d';
 // ===== ASSET HASH END =====
 // Every picture and font address carries a fingerprint of the file, so a changed file is fetched
 // at once and an unchanged one stays cached. Addresses written in this file are stamped by the tool;
@@ -15877,6 +16185,7 @@ function validBackup(s){
 }
 function reviewRecord(s){
   if(!activeWriter()||restoring||$('#record-confirm').open)return;
+  if(link){toast('복원하려면 먼저 이 기기의 연동을 해제하세요.');return;}
   // 판 표기가 없던 옛 백업은 개발판 전용 작업 설정으로 구분한다.
   const devSettings=typeof s?.quickTimers==='boolean'||s?.quickWorkBase!=null;
   const edition=s?.archiveEdition??(devSettings?'dev':'public');
@@ -15954,7 +16263,8 @@ function settingsFields(){
    +'<div class="performance-row"><div><strong id="light-art-name">가벼운 화면</strong>'
    +'<small id="light-art-info">구름과 풀의 움직임을 줄이고 미니게임 해상도를 낮춰요.</small></div>'
    +'<button class="register-button" data-act="light-art" role="switch" aria-checked="'+lightArt+'" aria-labelledby="light-art-name" aria-describedby="light-art-info">'+(lightArt?'켬':'끔')+'</button></div>'
-   +'<p>여관은 이 기기에 자동으로 저장돼요. 다른 기기로 옮길 때는 백업 파일이나 코드를 사용하세요.</p>'
+   +linkFields()
+   +'<p>'+(link?'예전 백업으로 돌아가려면 먼저 이 기기의 연동을 해제하세요.':'여관은 이 기기에 자동으로 저장돼요. 백업 파일과 코드는 만든 시점의 기록이에요.')+'</p>'
    +'<div class="backup-fields"><div class="backup-field"><label for="code">내보낼 코드</label>'
    +'<textarea id="code" readonly rows="2" placeholder="만든 코드가 여기에 표시돼요"></textarea>'
    +'<button class="register-button primary" data-act="export">코드 만들기 · 복사</button></div>'
@@ -20289,8 +20599,11 @@ function showInnkeeperSign(){
     +'<label class="innkeeper-line"><span>주인장</span><input name="innkeeper" maxlength="'+INNKEEPER_MAX+'" placeholder="별명 ('+INNKEEPER_MAX+'글자까지)"'
     +' autocomplete="nickname" autocapitalize="off" spellcheck="false" enterkeyhint="done"></label>'
     +'<p class="innkeeper-note" id="innkeeper-note">'+instruction+'별명은 한 번 서명하면 바꿀 수 없어요.</p>'
-    +'<div class="innkeeper-actions"><button type="submit" class="register-button primary" disabled>서명하기</button></div></form>','innkeeper-title');
-  const layer=$('#layer'),form=layer.querySelector('[data-innkeeper]'),input=form.querySelector('input'),button=form.querySelector('button');
+    +'<div class="innkeeper-actions">'
+    +(playArchive&&!link?'<button type="button" class="register-button" data-connect>연동 코드 입력</button>':'')
+    +'<button type="submit" class="register-button primary" disabled>서명하기</button></div></form>','innkeeper-title');
+  const layer=$('#layer'),form=layer.querySelector('[data-innkeeper]'),input=form.querySelector('input'),button=form.querySelector('[type=submit]');
+  form.querySelector('[data-connect]')?.addEventListener('click',()=>linkAction('input'));
   layer.classList.add('innkeeper-dialog');
   layer.querySelector('.sheet').setAttribute('aria-describedby','innkeeper-note');
   // The ledger stays open until it is signed.
@@ -22889,7 +23202,7 @@ function drawGuestWalks(now){
 }
 let lastTick=Date.now(),ticks=0;
 function tick(fromBackground=false){
-  if(!state||!ownsSession||starting||restoring||writeFailed)return;
+  if(linkStopped||!state||!ownsSession||starting||restoring||writeFailed)return;
   const now=Date.now(),dt=now-lastTick;lastTick=now;
   // 패드를 세로로 들고 화면을 보는 동안에는 게임 시간이 흐르지 않는다(매초 그 1초를 버린다).
   // 앱을 떠났다 돌아온 첫 계산(fromBackground)은 세로여도 비운 시간을 그대로 반영한다.
@@ -22991,7 +23304,9 @@ document.addEventListener('click',function(e){
     if(e.target.closest('[data-act="resume-session"]'))location.reload();
     return;
   }
-  if(writeFailed||restoring||starting)return;
+  if(writeFailed||restoring||starting||linkStopped)return;
+  const linkButton=e.target.closest('#device-link [data-link]');
+  if(linkButton){linkAction(linkButton.dataset.link==='unlink'?'unlink-confirm':linkButton.dataset.link);return;}
   if(!state){
     if(e.target.closest('[data-act="resume-session"]'))location.reload();
     if(e.target.closest('[data-act="import-file"]'))$('#record-file').click();
@@ -23078,6 +23393,7 @@ document.addEventListener('click',function(e){
    case 'settings':
      b.focus({preventScroll:true});
      openInfoPanel('settings-title','설정',settingsFields());
+     originalLinkBackup();
      $('#layer .inn-close').focus({preventScroll:true});
      break;
    case 'keeper':
@@ -23264,6 +23580,7 @@ document.addEventListener('click',function(e){
    case 'review-save':reviewBackup(i);break;
    case 'import':{const v=$('#import').value;if(v.trim())reviewCode(v);else toast('코드를 붙여 넣어 주세요.');break;}
    case 'reset':{
+     if(link){toast('초기화하려면 먼저 이 기기의 연동을 해제하세요.');break;}
      const settings=b.closest('.sheet');
      openSystemDialog('처음부터 다시 시작할까요?',
        '<p>현재 여관을 초기화해요. 자동 백업은 남아 있어요.</p>',
@@ -23298,6 +23615,11 @@ $('#view').addEventListener('lostpointercapture',()=>{bookSwipe=null;});
 const openingSkip=$('#opening-skip'),skipConfirm=$('#skip-confirm');
 // Skipping a scene is a developer shortcut. The public game plays every scene.
 openingSkip.hidden=PUBLIC;
+const openingConnect=$('#opening-connect');
+openingConnect.addEventListener('click',e=>{
+  e.stopPropagation();
+  linkAction('input');
+});
 // Debut scenes cannot be replayed, so a skip asks first and holds the scene still meanwhile.
 function askSkipOpening(){
   if(!openingGuest||!skipConfirm.hidden)return;
@@ -23354,7 +23676,12 @@ document.addEventListener('visibilitychange',async()=>{
 });
 document.addEventListener('visibilitychange',()=>{
   if(advRun&&!advRun.closed)advRun.clock?.hide(document.hidden);
-  if(document.hidden)leaveSession();
+  if(document.hidden){
+    // 진행 중이던 확인 요청이 끝나더라도 화면을 떠나는 순간의 저장을 빠뜨리지 않는다.
+    if(link&&ownsSession&&!linkStopped&&!starting&&!restoring&&state)
+      syncJob(()=>pushLinked('save')).catch(()=>{});
+    leaveSession();
+  }
   else if(sessionParked)location.reload();
   else if(!state&&!sessionPending)claimSession();
   else if(!sharedStorage||activeWindow()===windowId)enterSession();
@@ -23364,9 +23691,16 @@ new ResizeObserver(()=>placeCamera(false)).observe(document.body);
 window.addEventListener('resize',()=>{if(guideTarget||openingGuest)placeCamera(false);});
 document.fonts.addEventListener('loadingdone',positionGuide);
 document.fonts.addEventListener('loadingdone',resizeBook);
-window.addEventListener('pagehide',leaveSession);
+window.addEventListener('pagehide',()=>{
+  leaveSession();
+  if(link&&!linkStopped&&!restoring&&state){
+    syncJob(()=>pushLinked('close')).catch(()=>{});
+    linkSince=0;
+  }
+});
 window.addEventListener('pageshow',e=>{
   if(PHONE_GATE||!e.persisted)return;
+  if(link){location.reload();return;}
   if(btLesson){location.reload();return;}
   if(sessionParked||(sharedStorage&&activeWindow()!==windowId))location.reload();
   else if(!document.hidden)enterSession();
@@ -23662,6 +23996,7 @@ function beginOpening(animateCamera=false,affinity=null,evolution=null){
   if(inYard)render();
   syncEventDock();syncKeeperHud();
   openingSkip.textContent=evolution||affinity||debut?'장면 건너뛰기':'튜토리얼 건너뛰기';
+  openingConnect.hidden=!playArchive||!!link||!!state.innkeeper||!state.openingCue;
   openingIndex=0;
   const guest=openingGuest===MERCHANT.id?MERCHANT:GUESTS.find(g=>g.id===openingGuest),el=$('#opening');
   el.querySelector('.opening-actor').dataset.character=openingGuest;
@@ -23721,7 +24056,7 @@ function endOpening(){
   presentGameEvents();
 }
 function openingInput(e){
-  if(!openingGuest||atOpeningCard()||e.target===openingSkip||!skipConfirm.hidden)return;
+  if(!openingGuest||atOpeningCard()||e.target===openingSkip||e.target===openingConnect||!skipConfirm.hidden)return;
   const cue=openingCues[openingIndex];
   if(cue.id==='scenery'||cue.text){e.preventDefault();nextOpeningCue();}
 }
@@ -23750,7 +24085,9 @@ async function start(){
   starting=true;
   try{
     reportLoading('여관 기록 확인 중',2);
-    const s=await readProgress(alive);
+    const local=await readProgress(alive);
+    if(!alive())return;
+    const s=await openLinked(local,alive);
     if(!alive())return;
     const store=isSecureContext&&window.caches?await caches.open(ASSET_CACHE).catch(()=>null):null;
     await prepareFiles(store,firstViewAssets(),'여관 풍경 준비 중',8,50,alive);
@@ -23785,6 +24122,7 @@ async function start(){
     if(!alive())return;
     starting=false;
     save(lastTick);
+    if(link)autoLinkSave();
     $('#app').inert=false;$('#world').inert=false;
     presentGameEvents();
     if(refunded)toast('중단된 모험의 체력을 돌려받았어요 (+'+refunded+')');
@@ -23883,10 +24221,7 @@ function leaveSession(){
   syncMusic();
   if(releaseSession){releaseSession();releaseSession=null;}
 }
-function parkSession(){
-  leaveSession();
-  if(sessionParked)return;
-  sessionParked=true;
+function stopSessionEffects(){
   if(btLesson)btCloseLesson();
   btDispose();
   $('#loading').hidden=true;
@@ -23897,13 +24232,22 @@ function parkSession(){
   cancelAnimationFrame(openingFrame);openingGuest=null;openingAffinity=null;openingEvolution=null;
   $('#opening').hidden=true;document.body.classList.remove('in-opening','in-guest-debut');
   pointGuideAt(null);
+}
+function parkSession(){
+  leaveSession();
+  if(linkStopped||sessionParked)return;
+  sessionParked=true;
+  stopSessionEffects();
   const layer=$('#layer');
   layer.classList.remove('opening-card','guest-notice','evolution-result-open','dodoring-letter');
   openSystemDialog('다른 창에서 여관을 열었어요','','<button class="register-button primary" data-act="resume-session">이 창에서 계속하기</button>');
   layer.querySelector('.back').inert=true;
 }
 function enterSession(){
-  if(PHONE_GATE||ownsSession||sessionPending||sessionParked)return;
+  if(linkStopped||PHONE_GATE||ownsSession||sessionPending||sessionParked)return;
+  if(link&&state&&Date.now()-linkSince>=55000){
+    location.reload();return;
+  }
   sessionPending=true;
   function play(lock){
     sessionPending=false;
@@ -23914,7 +24258,12 @@ function enterSession(){
     syncScreenLock();
     playArchive?.enter();
     if(!state)start();
-    else{tick(true);updateSkyClock();}
+    else if(link){
+      // 숨겨 둔 탭은 다른 기기의 접속을 빼앗지 않는다.
+      syncJob(checkHandoff).then(()=>{
+        if(activeWriter()){tick(true);updateSkyClock();}
+      }).catch(e=>stopLink(syncError(e)));
+    }else{tick(true);updateSkyClock();}
     syncMusic();
     return held;
   }
