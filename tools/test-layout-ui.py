@@ -1087,7 +1087,7 @@ def check_archery(browser, url):
     expect(page.locator(".ar-fire")).to_be_hidden()
     page.keyboard.press("Space")
     page.wait_for_selector(".archery[data-phase=aim]")
-    expect(page.locator(".ar-wind span")).to_have_text(re.compile(r"^[1-3]\.\d m/s$"))
+    expect(page.locator(".ar-wind span")).to_have_text(re.compile(r"^(?:[1-9]\.\d|10\.0) m/s$"))
     for width, height in ((1366, 1024), (1183, 842), (800, 550), (960, 600)):
         page.set_viewport_size({"width": width, "height": height})
         page.wait_for_timeout(120)
@@ -1584,7 +1584,7 @@ def check_shop_grade_labels(browser, url):
     check_prices([True, False])
     for tab in ('ticket', 'cash', 'piece', 'seed'):
         page.locator(f'[data-act="shop-tab"][data-id="{tab}"]').tap()
-        check_prices({'ticket': [False]*5, 'cash': [False], 'piece': [False],
+        check_prices({'ticket': [False]*5, 'cash': [False, False], 'piece': [False],
                       'seed': [True, True, False, False]}[tab])
         assert page.locator('.shop2-tabs').evaluate("""menu => {
             const groups = Array.from(menu.children, g => g.getBoundingClientRect());

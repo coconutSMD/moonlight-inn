@@ -16,7 +16,7 @@ const createGame = new Function('Math', logic + `
     resolveGuestLoot, checkIn, spawnGuest, extraServiceChance, serviceMood, completeGuestIntroduction, startGuestTrip, occupiedRooms, upgradeInn, startBoardConstruction, startRestaurantConstruction, DODORING_CARD_CUES, BAMI_CUES, HAEBA_CUES, PURU_CUES, DOR_CUES, giveDorMaterials, finishGuestDebut, settleAwayTime, resumeAwayBacklog, advance, formatElapsedTime, formatTripTime, activitiesFor, stayActivityAt,
     nextAffinityNotice, promoteAffinity, dismissAffinityNotice, GUEST_AFFINITY, GIFT_GRADE_WEIGHTS, GUEST_RARITIES, chooseTripGift, givePlayerItem, completeAffinityEvent, discoverPreference, updateGuestGrowth, nextVisitEvolution, finishDodoringEvolution,
     unreadEntry, markRead, recipeBookChoices, readRecipeBook, acknowledgeGuestNotice, visitBill, ITEM_CATALOG, RECIPE_CATALOG, startCooking, collectCookedDish, cookingStationCount, freeCookingStation, dishSpaceLeft, kstDay, attendanceStatus, claimAttendance, attendanceFrom, attendanceItemPool, ATTENDANCE_GOOD_CHANCES, ATTENDANCE_NORMAL, ATTENDANCE_GOOD, ATTENDANCE_DAYS, COOKING_ENHANCE_CHANCES, cookingEnhanceCost, enhanceBlock, cookedQuantity, nextEnhanceChance, canEnhanceCookedDish, enhanceCookedDish,
-    buyInnTickets, COSTUME_CATEGORIES, COSTUME_SLOTS, COSTUME_GRADES, COSTUME_DRAW_RULES, COSTUME_POOLS, COSTUME_WEIGHT, COSTUMES, COSTUME_BY_ID, costumeCategory, keeperPaint, wornLayers, drawCostumes, rollCostume, applyCostume, exchangeCostumeTicket, grantDevCostumes, wardrobeOpen,
+    buyInnTickets, COSTUME_CATEGORIES, COSTUME_SLOTS, COSTUME_GRADES, COSTUME_DRAW_RULES, COSTUME_POOLS, COSTUME_WEIGHT, COSTUMES, COSTUME_BY_ID, costumeCategory, keeperPaint, wornLayers, drawCostumes, rollCostume, applyCostume, exchangeCostumeTicket, exchangeRenameTicket, useRenameTicket, RENAME_TICKET, grantDevCostumes, wardrobeOpen,
     keeperFrom, keeperStats, keeperNeed, gainKeeperExp, keeperOpenDays, KEEPER_MAX_LEVEL, claimExamGift,
     regenKeeperHp, keeperHpNextMs, KEEPER_HP_REGEN_MS, startPlayerAdventure, finishPlayerAdventure, playerAdventureOpen, playerAdventurePlaces, minigameRound, MINIGAMES, PLAYER_ADVENTURE_GRADES, PLAYER_ADVENTURE_COST, PLAYER_ADVENTURE_EXP,
     scheduleFacilityDebut, hasDebutScene, SOLPANGU_CUES, merchantVisitLevel, merchantBundlePrice, merchantProgress,
@@ -200,6 +200,36 @@ const game = createGame(math);
   saved.gold=4999;
   assert.equal(game.buyInnTickets(saved,1),false);
   assert.deepEqual([saved.gold,saved.innTickets],[4999,96]);
+}
+// 닉네임 변경권은 티켓 1장으로 가방에 받고 유효한 변경마다 한 장씩 쓴다.
+{
+  const id=game.RENAME_TICKET.id;
+  let s=game.start();
+  s.inn=2;s.innTickets=2;s.innkeeper='솔잎';s.playerId='a'.repeat(32);
+  s.challengeRecords.sweep={bestCs:1824,lastCs:2150};
+  assert.equal(game.exchangeRenameTicket(s),false);
+  s.inn=3;s.welcomeLevels=[2,3];s.costume.pieces=10;
+  assert.equal(game.useRenameTicket(s,'달빛'),false);
+  assert.ok(game.exchangeRenameTicket(s));
+  assert.ok(game.exchangeRenameTicket(s));
+  assert.equal(game.exchangeRenameTicket(s),false);
+  s=game.load(JSON.stringify(s));
+  assert.deepEqual([s.innTickets,s.guestWorld.items[id],s.costume.tickets,s.costume.pieces],[0,2,0,10]);
+  assert.ok(s.guestWorld.bagUnlocked&&!s.guestWorld.discoveredItems.includes(id));
+  for(const name of ['',null,'   ','\u200b','\u3164',' 솔잎 ','솔잎'.normalize('NFD'),'가나다라마바사아자차카']){
+    assert.equal(game.useRenameTicket(s,name),false);
+    assert.deepEqual([s.innkeeper,s.guestWorld.items[id]],['솔잎',2]);
+  }
+  assert.ok(game.useRenameTicket(s,' 달빛   여관 '));
+  assert.equal(game.useRenameTicket(s,'달빛 여관'),false);
+  s=game.load(JSON.stringify(s));
+  assert.deepEqual([s.innkeeper,s.guestWorld.items[id],s.playerId],['달빛 여관',1,'a'.repeat(32)]);
+  assert.deepEqual(s.challengeRecords.sweep,{bestCs:1824,lastCs:2150});
+  assert.ok(game.useRenameTicket(s,'가나다라마바사아자차'));
+  assert.equal(game.useRenameTicket(s,'다른 이름'),false);
+  assert.equal(s.guestWorld.items[id],undefined);
+  assert.equal(s.innkeeper,'가나다라마바사아자차');
+  assert.equal(game.unreadEntry(s,'bag',id),false);
 }
 // 캐시 상점과 조각 교환은 같은 뽑기권을 지급하고 선택한 재화만 차감한다.
 {

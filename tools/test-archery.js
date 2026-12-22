@@ -6,9 +6,9 @@ const path = require('node:path');
 const html = fs.readFileSync(path.join(__dirname, '../dev/index.html'), 'utf8');
 const logic = html.match(/\/\/ ===== LOGIC START =====([\s\S]*?)\/\/ ===== LOGIC END =====/)[1];
 const game = new Function(logic + `
-  return { MINIGAMES, PLAYER_ADVENTURE_GRADES, archeryWind, archeryHit, archeryScore, archeryStart, archerySteer, archeryResult, archerJoints,
+  return { MINIGAMES, PLAYER_ADVENTURE_GRADES, ARCHERY_WIND, archeryWind, archeryHit, archeryScore, archeryStart, archerySteer, archeryResult, archerJoints,
     archeryRecord, challengeRecordText, recordChallenge };`)();
-const { archeryWind, archeryHit, archeryScore, archeryStart, archerySteer, archeryResult, archerJoints } = game;
+const { ARCHERY_WIND, archeryWind, archeryHit, archeryScore, archeryStart, archerySteer, archeryResult, archerJoints } = game;
 const archery = game.MINIGAMES.find(m => m.id === 'archery');
 const grades = [...game.PLAYER_ADVENTURE_GRADES, '영웅'];
 const near = (a, b, text) => assert.ok(Math.abs(a - b) < 1e-9, text || a + ' ≠ ' + b);
@@ -23,16 +23,19 @@ assert.equal(archeryScore({ x: -.6, y: .6 }), 2);
   near(right.x, .5); near(right.y, 0);
   near(down.x, .1); near(down.y, 1);
 }
-// 바람 세기는 등급 범위 안에서, 방향은 모든 쪽으로 고르게 나온다.
-for (const grade of grades) {
-  const [min, max] = archery.levels[grade].wind, sides = new Array(8).fill(0), speeds = new Set();
-  for (let i = 0; i < 4000; i++) {
-    const w = archeryWind([min, max]);
-    assert.ok(w.speed >= min && w.speed <= max);
-    speeds.add(w.speed); sides[Math.floor(w.angle / (Math.PI / 4)) % 8]++;
+// 바람은 모든 등급이 같다. 세기는 1~10 안에서, 방향은 모든 쪽으로 고르게 나온다.
+assert.deepEqual(ARCHERY_WIND, [1, 10]);
+assert.ok(grades.every(g => !('wind' in archery.levels[g])));
+{
+  const sides = new Array(8).fill(0), bands = new Array(9).fill(0);
+  for (let i = 0; i < 18000; i++) {
+    const w = archeryWind();
+    assert.ok(w.speed >= 1 && w.speed <= 10);
+    bands[Math.min(8, Math.floor(w.speed - 1))]++; sides[Math.floor(w.angle / (Math.PI / 4)) % 8]++;
   }
-  assert.ok(speeds.size > 15, grade + ' 세기 종류');
-  assert.ok(sides.every(n => n > 350 && n < 650), grade + ' 방향 ' + sides);
+  assert.ok(bands.every(n => n > 1700 && n < 2300), '세기 ' + bands);
+  assert.ok(sides.every(n => n > 1950 && n < 2550), '방향 ' + sides);
+  assert.equal(archeryWind(() => 0).speed, 1); assert.equal(archeryWind(() => .99999).speed, 10);
 }
 // 손잡이: 민 방향 그대로, 많이 밀수록 빠르게. 프레임을 나누어도 같은 거리를 간다. 놓으면 멈춘다.
 {
@@ -51,8 +54,8 @@ for (const grade of grades) {
 }
 // 가장 센 바람에서도 조준점이 닿는 곳에서 10점을 맞힐 수 있고, 가장 먼 곳에서도 시간 안에 옮길 수 있다.
 for (const grade of grades) {
-  const { wind: [, max], seconds } = archery.levels[grade];
-  const push = archeryHit({ x: 0, y: 0 }, { speed: max, angle: 0 }).x;
+  const { seconds } = archery.levels[grade];
+  const push = archeryHit({ x: 0, y: 0 }, { speed: ARCHERY_WIND[1], angle: 0 }).x;
   assert.ok(push <= 1, grade + ' 가장 센 바람 ' + push);
   assert.ok((1 + push) / 1.7 < seconds / 3, grade + ' 옮기는 시간');
 }
@@ -85,11 +88,11 @@ assert.deepEqual(grades.map(g => [archery.levels[g].arrows, archery.levels[g].go
   assert.deepEqual([shoot(44, 3000), shoot(43, 1500), shoot(44, 3100), shoot(44, 2900), shoot(45, 4000)], [true, false, false, true, true]);
   assert.equal(challengeRecordText('archery', s.challengeRecords.archery.bestCs), '45점');
 }
-// 등급이 오를수록 한 발에 필요한 점수와 바람은 늘고 시간은 준다.
+// 등급이 오를수록 한 발에 필요한 점수는 늘고 시간은 준다.
 for (let i = 1; i < grades.length; i++) {
   const a = archery.levels[grades[i - 1]], b = archery.levels[grades[i]];
   assert.ok(b.goal / b.arrows > a.goal / a.arrows && b.goal < b.arrows * 10);
-  assert.ok(b.seconds < a.seconds && b.wind[0] > a.wind[0] && b.wind[1] > a.wind[1]);
+  assert.ok(b.seconds < a.seconds);
 }
 // 활을 당기는 동안 활을 든 손은 앞으로, 시위를 쥔 손은 뒤로 가고 팔꿈치도 뒤로 빠진다.
 {
@@ -106,7 +109,7 @@ for (let i = 1; i < grades.length; i++) {
     for (let i = 0; i < 4000; i++) {
       const shots = [];
       while (!archeryResult(level, shots)) {
-        const w = archeryWind(level.wind), k = read === null ? 0 : 1 + normal() * read;
+        const w = archeryWind(), k = read === null ? 0 : 1 + normal() * read;
         const p = archeryHit({ x: 0, y: 0 }, { speed: w.speed * k, angle: w.angle + normal() * read * .5 });
         const h = archeryHit({ x: -p.x + normal() * .06, y: -p.y + normal() * .06 }, w);
         shots.push(archeryScore(h));
