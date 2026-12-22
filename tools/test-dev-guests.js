@@ -308,12 +308,13 @@ const game = createGame(math);
   assert.equal(game.exchangeCostumeTicket(s),false);
   assert.equal(JSON.stringify(s),before);
   // 웰컴 이벤트 전용 애플북은 어떤 등급 난수가 나와도 뽑히지 않는다.
-  assert.deepEqual(game.COSTUMES.map(item=>item.id),Array.from({length:24},(_,i)=>'costume-'+String(i+1).padStart(3,'0')));
+  assert.deepEqual(game.COSTUMES.map(item=>item.id),Array.from({length:25},(_,i)=>'costume-'+String(i+1).padStart(3,'0')));
   const [,shorts,skirt,paint]=game.COSTUMES;
   assert.deepEqual([shorts.number,shorts.name,shorts.grade,shorts.slot],[2,'검정 반바지','일반','bottom']);
   assert.deepEqual([skirt.number,skirt.name,skirt.grade,skirt.slot],[3,'올리브 롱 스커트','일반','bottom']);
   assert.deepEqual([paint.number,paint.name,paint.grade,paint.slot],[4,'살구색 페인트','일반','accessory']);
-  const drawable=game.COSTUMES.filter(item=>!item.welcomeInn);
+  const drawable=game.COSTUMES.filter(item=>!item.welcomeInn&&!item.trial);
+  assert.deepEqual(game.COSTUMES.filter(item=>item.trial).map(item=>item.id),['costume-025']);
   const common=drawable.filter(item=>item.grade==='일반'),rare=drawable.filter(item=>item.grade==='희귀');
   assert.deepEqual(rare.map(item=>item.id),['costume-020','costume-022']);
   for(let i=0;i<game.COSTUME_WEIGHT;i++){

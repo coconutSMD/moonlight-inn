@@ -151,7 +151,7 @@ HIRES = [
     ('guestbook/paper.webp', 1),  # 바탕 무늬: 원래 크기로 반복해서 깐다
     ('guestbook/catalog/*', 3), ('guestbook/oak.webp', 2),
     ('menu/room-slot-cover.webp', 3), ('menu/bag.webp', 1), ('menu/shop.webp', 1), ('menu/*', 2),
-    ('keeper/stand-*', 1), ('keeper/*', 2),
+    ('keeper/stand-*', 1), ('keeper/*', 2), ('keeper-hd/*/stand-*', 3),
     ('ranking/*', 3), ('currency/*', 2), ('merchant-shop/*', 2),
     ('shop/draw/ready/*', 2), ('shop/draw/fx/*', 2),
     *((f'shop/{name}', 2) for name in ('card-*', 'slot-*', 'ticket-[0-9]*', 'board.webp', 'menu-button*')),
@@ -729,6 +729,28 @@ def prepare_costume_sheets(folder, out, check_only):
                 save(frame, out / f'{KEEPER_POSES[i]}.webp', exact=True)
         if not check_only and name != 'standing':
             save(reduced.crop(reduced.getbbox()) if name == 'icon' else reduced, out / f'{name}.webp', exact=True)
+
+
+def prepare_hd_costumes(art, check_only):
+    """고화질 몸에 옷을 입힌 완성 그림. 256px 칸을 줄이지 않고 그대로 쓰며 발 위치(아래 16px)를 확인한다."""
+    for folder in sorted((Path(art) / 'player' / 'hd').glob('[0-9][0-9][0-9]-*')):
+        out = Path('dev/img/keeper-hd') / folder.name
+        prepare_ui_icon(folder / 'icon.png', out / 'icon.webp', check_only)
+        for name, cols, rows in [('standing', 4, 2), ('walk', 6, 4), ('sweep-start', 6, 4), ('dance', 12, 5)]:
+            with Image.open(folder / f'{name}.png') as source:
+                sheet = source.convert('RGBA')
+            if sheet.size != (cols * 256, rows * 256):
+                sys.exit(f'{folder}/{name}은 256px {cols}×{rows}칸이어야 해요')
+            for i in range(cols * rows):
+                x, y = i % cols * 256, i // cols * 256
+                frame = sheet.crop((x, y, x + 256, y + 256))
+                box = frame.getbbox()
+                if not box or box[3] > 241:
+                    sys.exit(f'{folder}/{name}의 {i+1}번 그림이 비었거나 발이 바닥보다 내려왔어요')
+                if name == 'standing' and not check_only:
+                    save(frame, out / f'stand-{KEEPER_POSES[i]}.webp', exact=True)
+            if name != 'standing' and not check_only:
+                save(sheet, out / f'{name}.webp', exact=True)
 
 
 def prepare_costumes(art, check_only):
@@ -1802,6 +1824,7 @@ def main():
         return
     if '--dev-costumes' in sys.argv:
         prepare_costumes(art, check_only)
+        prepare_hd_costumes(art, check_only)
         return
     if '--dev-keeper-hud' in sys.argv:
         prepare_keeper_hud(art, check_only)
