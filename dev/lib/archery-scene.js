@@ -1,7 +1,7 @@
 // 양궁 장면(고화질). 개발판·공개판의 index.html이 양궁을 시작할 때만 archery-kit.min.js와 함께 불러온다.
 // 규칙·점수·바람·조작은 index.html의 playArchery가 맡고, 이 파일은 받은 상태를 그리기만 한다.
 // 입체 숲을 낮은 해상도로 그려 도트로 키우고 외곽선을 얹는다(하이레즈 픽셀아트).
-// 여관 주인은 게임이 합성한 128칸 그림을 받아 네 배로 곱게 다듬으므로 새 코스튬도 따로 준비할 것이 없다.
+// 여관 주인은 게임이 옷을 겹친 256칸 그림을 받아 네 배로 곱게 다듬으므로 새 코스튬도 따로 준비할 것이 없다.
 // archery-kit.min.js는 tools/archery-kit/에서 만든다.
 window.createArcheryScene=function(canvas,options){
 'use strict';
@@ -174,7 +174,7 @@ const heroMesh=mesh(new THREE.PlaneGeometry(152*tall,152*tall),heroMat,[.04,1.95
 let sheet=null,frameCount=1;
 // 활·시위·화살을 자세(j) 위에 그린다. 좌표는 128칸 그림의 칸이고 g에는 이미 배율이 걸려 있다.
 function drawBow(g,j){
-  const [gx,gy]=j.grip,[nx,ny]=j.nock,bend=6+7*j.pull,L=33-3*j.pull,INK='#33170f';
+  const [gx,gy]=j.grip,[nx,ny]=j.nock,bend=6+7*j.pull,L=30.5-1.5*j.pull,INK='#33170f';
   const tips=[-1,1].map(s=>[gx-bend-3,gy+s*L]);
   // 시위
   for(const [w,col] of [[1.7,'#4a2a1c'],[.75,'#fff4d6']]){g.strokeStyle=col;g.lineWidth=w;g.lineCap='round';g.beginPath();g.moveTo(...tips[0]);g.lineTo(nx,ny);g.lineTo(...tips[1]);g.stroke();}
@@ -194,35 +194,20 @@ function drawBow(g,j){
   shape([[tx+2.6,ny],[tx-3.4,ny-2.7],[tx-2,ny],[tx-3.4,ny+2.7]],'#c3ced9',1.3);g.fillStyle='#fff';g.beginPath();g.moveTo(tx+2.2,ny-.1);g.lineTo(tx-2.9,ny-2.2);g.lineTo(tx-1.8,ny-.1);g.fill();
   for(const s of [-1,1]){shape([[nx+2.5,ny+s*.7],[nx+12.5,ny+s*.7],[nx+9.6,ny+s*3.6],[nx+.8,ny+s*3.9]],s<0?'#fff1d8':'#e0432f',1);g.strokeStyle=s<0?'#d9b68c':'#96221c';g.lineWidth=.35;for(let i=0;i<4;i++){g.beginPath();g.moveTo(nx+4.4+i*2,ny+s*.9);g.lineTo(nx+2.6+i*2,ny+s*3.4);g.stroke();}}
 }
-// 128칸 그림을 네 배로 다듬는다(xBR). 반투명한 가장자리에 다른 색이 번지지 않는다.
+// 256칸 그림을 네 배로 다듬는다(xBR). 반투명한 가장자리에 다른 색이 번지지 않는다.
 function refine(figure){
-  const d=figure.getContext('2d').getImageData(0,0,128,128),c=document.createElement('canvas');c.width=c.height=512;
-  const big=xbr4x(new Uint32Array(d.data.buffer),128,128,{blendColors:true,scaleAlpha:true});
-  c.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(big.buffer,big.byteOffset,big.byteLength),512,512),0,0);return c;
+  const N=256,d=figure.getContext('2d').getImageData(0,0,N,N),c=document.createElement('canvas');c.width=c.height=N*4;
+  const big=xbr4x(new Uint32Array(d.data.buffer),N,N,{blendColors:true,scaleAlpha:true});
+  c.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(big.buffer,big.byteOffset,big.byteLength),N*4,N*4),0,0);return c;
 }
-// 미리 다듬어 둔 머리(headArt)로 바꾼다. 원래 머리 칸을 지우고, 팔이나 손이 머리를 가린 칸은 비워 둔다.
-const NECK=74;
-function swapHead(big,head,figure,headArt){
-  const cells=c=>new Uint32Array(c.getContext('2d').getImageData(0,0,128,128).data.buffer),a=cells(head),b=cells(figure);
-  const c=document.createElement('canvas');c.width=c.height=512;const g=c.getContext('2d'),o=big.getContext('2d');g.drawImage(headArt,0,0,512,512);
-  const near=(x,y)=>{for(let v=y-1;v<=y+1;v++)for(let u=x-1;u<=x+1;u++)if(a[v*128+u]>>>24)return true;return false;};
-  for(let y=1;y<127;y++)for(let x=1;x<127;x++){
-    const i=y*128+x,drawn=a[i]>>>24;
-    if(drawn&&a[i]!==b[i])g.clearRect(x*4,y*4,4,4);
-    // 머리 바깥의 빈 칸에도 다듬으면서 번진 테두리가 있으므로 함께 지운다.
-    else if(y<NECK&&(drawn||!(b[i]>>>24)&&near(x,y)))o.clearRect(x*4,y*4,4,4);
-  }
-  o.drawImage(c,0,0);
-}
-// figures: 자세별 128칸 그림, steps: archerJoints 목록, head·headArt: 머리만 담은 그림과 다듬은 그림(없으면 생략)
-async function dress({figures,steps,head,headArt}){
+// figures: 자세별 256칸 그림, steps: archerJoints 목록. 활의 좌표는 128칸이라 그림을 그 크기로 놓는다.
+async function dress({figures,steps}){
   const rows=Math.ceil(figures.length/COLS),out=document.createElement('canvas');out.width=CELL*COLS;out.height=CELL*rows;
   const o=out.getContext('2d');o.imageSmoothingQuality='high';
-  const c=document.createElement('canvas');c.width=c.height=608;const g=c.getContext('2d');g.lineJoin='round';
+  const c=document.createElement('canvas');c.width=c.height=608;const g=c.getContext('2d');g.lineJoin='round';g.imageSmoothingQuality='high';
   for(let n=0;n<figures.length;n++){
     const j=steps[n],big=refine(figures[n]);
-    if(headArt)swapHead(big,head,figures[n],headArt);
-    g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,608,608);g.drawImage(big,32,32);g.setTransform(4,0,0,4,32,32);
+    g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,608,608);g.drawImage(big,32,32,512,512);g.setTransform(4,0,0,4,32,32);
     drawBow(g,j);
     for(const [x,y] of [j.grip,j.nock]){g.save();g.beginPath();g.arc(x-.2,y+.1,4.75,0,TAU);g.clip();g.drawImage(big,0,0,128,128);g.restore();}
     o.drawImage(c,0,0,608,608,n%COLS*CELL,Math.floor(n/COLS)*CELL,CELL,CELL);

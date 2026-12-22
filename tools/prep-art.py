@@ -41,6 +41,7 @@
 # 배치 파일(JSON)에서는 그림 위치·칸 크기·기준점·그리는 순서만 쓴다. 시간·속도·경로 같은 시스템 값은 쓰지 않는다.
 import sys, os, json, fnmatch, shutil
 from pathlib import Path
+import numpy as np
 from PIL import Image, ImageChops, ImageStat, ImageFilter
 
 PHASES = ['dawn', 'daybreak', 'morning', 'noon', 'sunset', 'evening', 'night']
@@ -151,7 +152,7 @@ HIRES = [
     ('guestbook/paper.webp', 1),  # 바탕 무늬: 원래 크기로 반복해서 깐다
     ('guestbook/catalog/*', 3), ('guestbook/oak.webp', 2),
     ('menu/room-slot-cover.webp', 3), ('menu/bag.webp', 1), ('menu/shop.webp', 1), ('menu/*', 2),
-    ('keeper/stand-*', 1), ('keeper/*', 2),
+    ('keeper/stand-*', 1), ('keeper/*', 2), ('keeper-hd/*/stand-*', 3),
     ('ranking/*', 3), ('currency/*', 2), ('merchant-shop/*', 2),
     ('shop/draw/ready/*', 2), ('shop/draw/fx/*', 2),
     *((f'shop/{name}', 2) for name in ('card-*', 'slot-*', 'ticket-[0-9]*', 'board.webp', 'menu-button*')),
@@ -180,9 +181,35 @@ def hires_factor(path):
     rel = rel[len('dev/img/'):]
     return next((k for pattern, k in HIRES if fnmatch.fnmatch(rel, pattern)), 1)
 
+def fine_dots(im):
+    """2×2 도트를 한 점으로 보고 계단진 윤곽만 두 배 촘촘하게 잇는다(EPX). 새 색은 만들지 않는다."""
+    p = np.array(im.convert('RGBA'))
+    p[p[..., 3] == 0] = 0
+    p = np.ascontiguousarray(p).view(np.uint32)[..., 0]
+    edge = np.pad(p, 1, mode='edge')
+    u, d, l, r = edge[:-2, 1:-1], edge[2:, 1:-1], edge[1:-1, :-2], edge[1:-1, 2:]
+    corner = (u != d) & (l != r)
+    out = np.empty((p.shape[0] * 2, p.shape[1] * 2), np.uint32)
+    for y, vert in ((0, u), (1, d)):
+        for x, side in ((0, l), (1, r)):
+            out[y::2, x::2] = np.where(corner & (vert == side), side, p)
+    return Image.fromarray(out.view(np.uint8).reshape(*out.shape, 4))
+
+def fine_guest(im, path):
+    """굵은 도트로 그린 손님 그림(숙소·온천)만 촘촘하게 바꾼다. 이미 고화질인 그림은 그대로 둔다."""
+    rel = Path(path).as_posix()
+    if not fnmatch.fnmatch(rel, 'dev/img/guests/*/*') and not fnmatch.fnmatch(rel, 'dev/img/hot-spring/soak-*'):
+        return im
+    if im.width % 2 or im.height % 2:
+        return im
+    small = im.convert('RGBA').resize((im.width // 2, im.height // 2), Image.NEAREST)
+    same = small.resize(im.size, Image.NEAREST).tobytes() == im.convert('RGBA').tobytes()
+    return fine_dots(small) if same else im
+
 def save(im, path, lossless=True, *, exact=False, hires=True):
     """hires=False: 부르는 쪽이 큰 원본에서 이미 고화질 크기(fit_hires)로 뽑은 그림이라 다시 키우지 않는다."""
     os.makedirs(os.path.dirname(path), exist_ok=True)
+    im = fine_guest(im, path)
     k = hires_factor(path) if hires else 1
     if k > 1:
         if max(im.size) * k > 16383:
@@ -397,7 +424,7 @@ def dining_sheets(art, images, check_only):
             strip.paste(cell, (offset[0], i * 160 + offset[1]))
         guests[source.stem] = {'src': target, 'columns': 1, 'frames': 24, 'moodBottom': round(100 * (160 - head) / 160)}
         if not check_only:
-            images[target] = strip
+            images[target] = fine_dots(strip)
     if not guests:
         sys.exit('식당에 사용할 손님 식사 그림이 없어요')
     return guests
@@ -733,6 +760,36 @@ def prepare_costume_sheets(folder, out, check_only):
             save(reduced.crop(reduced.getbbox()) if name == 'icon' else reduced, out / f'{name}.webp', exact=True)
 
 
+def prepare_hd_costumes(art, check_only):
+    """고화질 몸(000, 004)과 그 위에 겹치는 옷. 256px 칸을 줄이지 않고 쓰며 몸은 발 위치(아래 16px)를 확인한다."""
+    layouts = {'standing': (4, 2), 'walk': (6, 4), 'sweep-start': (6, 4), 'dance': (12, 5), 'archer': (6, 4)}
+    for folder in sorted((Path(art) / 'player' / 'hd').iterdir()):
+        if folder.name == 'rig' or not folder.is_dir():
+            continue
+        out = Path('dev/img/keeper-hd') / folder.name
+        body = folder.name in ('000-body', '004-peach-paint')
+        if (folder / 'icon.png').is_file():
+            prepare_ui_icon(folder / 'icon.png', out / 'icon.webp', check_only)
+        # 손장식은 무대에서 따로 띄우고, 조교 머리띠는 무대에서만 쓴다.
+        for name in {'010-apple-book': ('standing', 'walk', 'sweep-start'), 'coach-band': ('standing', 'dance')}.get(folder.name, layouts):
+            cols, rows = layouts[name]
+            with Image.open(folder / f'{name}.png') as source:
+                sheet = source.convert('RGBA')
+            if sheet.size != (cols * 256, rows * 256):
+                sys.exit(f'{folder}/{name}은 256px {cols}×{rows}칸이어야 해요')
+            for i in range(cols * rows):
+                x, y = i % cols * 256, i // cols * 256
+                frame = sheet.crop((x, y, x + 256, y + 256))
+                box = frame.getbbox()
+                if not box or body and box[3] > 241:
+                    sys.exit(f'{folder}/{name}의 {i+1}번 그림이 비었거나 발이 바닥보다 내려왔어요')
+                if name == 'standing' and not check_only:
+                    if folder.name != 'coach-band' or KEEPER_POSES[i] == 'front':
+                        save(frame, out / f'stand-{KEEPER_POSES[i]}.webp', exact=True)
+            if name != 'standing' and not check_only:
+                save(sheet, out / f'{name}.webp', exact=True)
+
+
 def prepare_costumes(art, check_only):
     """착용본으로 좌표를 검증한다. 착용 레이어는 원점을 유지하고 아이콘만 여백을 뺀다."""
     ui = Path(art) / 'ui' / 'wardrobe'
@@ -1056,17 +1113,6 @@ def prepare_minigame_guide(art, check_only):
             continue
         for i, im in enumerate(shots, 1):
             save(im.resize((864, 579), Image.LANCZOS), Path('dev/img/minigames') / game / f'guide-{i}.webp', lossless=False)
-
-def prepare_archery_heads(art, check_only):
-    """양궁 고화질 장면에 얹는 여관 주인의 머리. art/minigames/archery/heads/<머리 번호>-<페인트 번호>.png (512×512, 128칸 그림의 4배)
-    → dev/img/minigames/archery/head-….webp. 원본은 tools/archery/bake-heads.py 가 만든다."""
-    for source in sorted((Path(art) / 'minigames' / 'archery' / 'heads').glob('*.png')):
-        with Image.open(source) as original:
-            im = original.convert('RGBA')
-        if im.size != (512, 512) or im.getchannel('A').getextrema() != (0, 255):
-            sys.exit(f'{source}은 투명 배경 512×512여야 해요')
-        if not check_only:
-            save(im, Path('dev/img/minigames/archery') / f'head-{source.stem}.webp', lossless=False)
 
 def prepare_adventure_popup(art, check_only):
     """모험 작은 창(출발 안내·성공·실패). art/ui/adventure-popup/ (2배 픽셀) → dev/img/adventure/pop-*.webp (절반).
@@ -1802,9 +1848,6 @@ def main():
     if '--dev-minigame-guide' in sys.argv:
         prepare_minigame_guide(art, check_only)
         return
-    if '--dev-archery-heads' in sys.argv:
-        prepare_archery_heads(art, check_only)
-        return
     if '--dev-adventure-popup' in sys.argv:
         prepare_adventure_popup(art, check_only)
         return
@@ -1819,6 +1862,7 @@ def main():
         return
     if '--dev-costumes' in sys.argv:
         prepare_costumes(art, check_only)
+        prepare_hd_costumes(art, check_only)
         return
     if '--dev-keeper-hud' in sys.argv:
         prepare_keeper_hud(art, check_only)

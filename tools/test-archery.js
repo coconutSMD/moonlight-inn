@@ -94,12 +94,16 @@ for (let i = 1; i < grades.length; i++) {
   assert.ok(b.goal / b.arrows > a.goal / a.arrows && b.goal < b.arrows * 10);
   assert.ok(b.seconds < a.seconds);
 }
-// 활을 당기는 동안 활을 든 손은 앞으로, 시위를 쥔 손은 뒤로 가고 팔꿈치도 뒤로 빠진다.
+// 활을 당기는 동안 활을 든 손은 앞으로, 시위를 쥔 손은 뒤로 간다. 그림을 그리는 tools/hd-wear/archer.py의 손 자리와 같아야 한다.
 {
   const frames = Array.from({ length: 30 }, (_, i) => archerJoints(i / 29)), end = frames.at(-1);
-  for (const j of frames) for (const v of [j.grip, j.nock, ...j.arms.flat()].flat()) assert.ok(Number.isFinite(v));
-  assert.ok(end.grip[0] - end.nock[0] > 35 && frames[0].grip[0] - frames[0].nock[0] < 12);
-  assert.ok(end.arms[0][1][0] < end.arms[0][0][0], '당기는 팔꿈치는 어깨보다 뒤');
+  for (const j of frames) for (const v of [...j.grip, ...j.nock]) assert.ok(Number.isFinite(v));
+  assert.ok(end.grip[0] - end.nock[0] > 30 && frames[0].grip[0] - frames[0].nock[0] < 12);
+  const painter = fs.readFileSync(path.join(__dirname, 'hd-wear/archer.py'), 'utf8').match(/def hands\(t\):[\s\S]*?return/)[0];
+  const [low, raised, bow] = painter.match(/grip=mix\(mix\((\([^)]*\)),(\([^)]*\)),up\),(\([^)]*\))/).slice(1).map(v => v.match(/\d+/g).map(Number));
+  const string = painter.match(/18,grip\[1\]\),(\([^)]*\))/)[1].match(/\d+/g).map(Number);
+  const same = (hand, [x, y]) => { near(hand[0] * 2, x); near(hand[1] * 2, y); };
+  same(frames[0].grip, low); same(archerJoints(.35).grip, raised); same(end.grip, bow); same(end.nock, string);
 }
 // 어림으로 바람을 읽는 플레이어(바람 보정 오차 sd, 손 오차 .06)의 성공률. 난이도를 눈으로 확인한다.
 {

@@ -63,7 +63,7 @@ if not grade or int(grade.group(1)) % factor('items/borders/border-hero.webp'):
 
 # 점 그대로 키우는 곳: 1배 그림이 늘 커지는 자리만(풍경은 placeCamera 의 data-crisp 일 때만).
 KEEP = ['#world[data-crisp] :is(', '.mm-sky,.mm-turf{', '.mm-scare{', '.mm-actors{', '.mm-plot-actors{',
-        '.board-map{', '.dance-stage canvas', '.adv-walker{', '.sw-passer{', '.keeper-figure', '.rank-look img{',
+        '.board-map{', '.dance-stage canvas', '.ar-scene{', '.adv-walker{', '.sw-passer{', '.keeper-figure', '.rank-look img{',
         '.letter-stamp::before{', '.opening-portrait{', '.field-character{']
 for m in re.finditer(r'image-rendering:pixelated', html):
     start = html.rfind('}', 0, m.start()) + 1
