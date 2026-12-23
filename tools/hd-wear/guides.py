@@ -3,6 +3,8 @@
 python tools/hd-wear/guides.py [종류…] → art/player/template/type-<종류>-<green|blue>.png
 한 장은 1536×1024px, 3칸×2줄, 한 칸 512px.
 위: 정면, 비스듬한 앞, 옆 / 아래: 비스듬한 뒤, 뒤, 빈칸(완성 그림에서는 아이콘)
+머리카락은 겹을 나눈다. 위: 앞머리와 옆머리의 정면, 비스듬한 앞, 옆 / 아래: 뒷머리의 옆, 비스듬한 뒤, 뒤
+정면과 비스듬한 앞에서 목 뒤로 보이는 뒷머리는 뒤, 비스듬한 뒤 그림을 어둡게 해서 쓴다(정면은 좌우로 뒤집는다).
 마네킹은 초록과 파랑 두 가지. 초록 옷은 파란 마네킹에, 나머지는 초록 마네킹에 그린다.
 """
 import sys
@@ -32,11 +34,13 @@ def soft(e0,e1,x):q=np.clip((x-e0)/(e1-e0),0,1);return q*q*(3-2*q)
 def mix(a,b,m):return a+(np.asarray(b,float)-a)*np.clip(m,0,1)[...,None]
 
 class Cell:
-    def __init__(s,name,skin):
-        s.s,s.o=SPEC[name];s.skin=skin;s.k=2*s.s;s.im=Image.new('RGBA',(N,N))
+    def __init__(s,name,skin,bare=False):
+        s.s,s.o=SPEC[name];s.skin=skin;s.bare=bare  # bare: 마네킹 없이 옷만
+        s.k=2*s.s;s.im=Image.new('RGBA',(N,N))
         y,x=np.mgrid[0:N,0:N];s.x=(x+.5)/s.k+s.o[0];s.y=(y+.5)/s.k+s.o[1]
     def at(s,p):return [((a-s.o[0])*s.k,(b-s.o[1])*s.k) for a,b in p]
     def body(s,p,head=False,arms=False,low=None):
+        if s.bare:return
         """마네킹을 겹친다. low보다 위는 비운다."""
         M.K=8;M.A.__defaults__=(8/1.4,);c=M.C();legs=[(p[n],o,n=='far') for n,o in(('far',3.5),('near',-3.5))]
         for q,o,far in legs:M.leg(c,q['hip'],bottoms.bow(q,o),q['foot'],far,False,q['a'],M.TOE[p['view']])
@@ -61,13 +65,14 @@ class Cell:
         if low:a[:int(low*8)]=0
         im=Image.fromarray(a.clip(0,255).astype('uint8'),'RGBA');q=N/s.k
         s.im.alpha_composite(im.resize((N,N),Image.LANCZOS,(s.o[0]*8,s.o[1]*8,(s.o[0]+q)*8,(s.o[1]+q)*8)))
-    def paint(s,mask,rgb,line=1.1,ink=LINE):
-        """마스크 모양에 색을 칠하고 바깥에 외곽선을 두른다."""
+    def paint(s,mask,rgb,line=1.1,ink=LINE,clip=None):
+        """마스크 모양에 색을 칠하고 바깥에 외곽선을 두른다. clip에서 잘린 가장자리에는 선이 없다."""
+        cut=lambda m:m if clip is None else Image.fromarray((np.asarray(m)*np.clip(clip*s.k/2+.5,0,1)).astype('uint8'))
         m=Image.fromarray((mask*255).astype('uint8'));r=max(1,round(line*s.k));big=m
         while r>0:q=min(r,7);big=big.filter(ImageFilter.MaxFilter(2*q+1));r-=q
         big=big.filter(ImageFilter.GaussianBlur(2)).point(lambda v:max(0,min(255,(v-128)*3+128)))
-        if line:s.im.paste(Image.new('RGBA',(N,N),(*ink,255)),(0,0),big)
-        s.im.paste(Image.fromarray(np.broadcast_to(rgb,(N,N,3)).clip(0,255).astype('uint8')).convert('RGBA'),(0,0),m)
+        if line:s.im.paste(Image.new('RGBA',(N,N),(*ink,255)),(0,0),cut(big))
+        s.im.paste(Image.fromarray(np.broadcast_to(rgb,(N,N,3)).clip(0,255).astype('uint8')).convert('RGBA'),(0,0),cut(m))
     def poly(s,pts,col,line=0,ink=LINE):
         d=ImageDraw.Draw(s.im);q=s.at(pts)
         if line:d.line(q+q[:2],ink,round(2*line*s.k),'curve')
@@ -78,7 +83,7 @@ class Cell:
         r=(w*np.minimum(1,.55+t*1.6)*(1-t**2.2))[:,None];s.poly(np.vstack([P+n*r,(P-n*r)[::-1]]),col,line,ink)
 
 # ---- 단발 ----
-def bob(c,p):
+def bob(c,p,layer):
     v=p['view'];cx,cy=p['head'];hw=M.VIEW[v][0];x,y=c.x-cx,c.y;back='back' in v;top=27.5
     k=(y-top)/138;w=(hw+6.5)*np.clip(1-np.clip(1-(y-top)/66,0,1)**2.5,0,1)**(1/2.5)+3*soft(96,132,y)-7*soft(146,168,y)
     part={'front':0,'front-right':10,'right':16,'back-right':-6,'back':0}[v]      # 가르마
@@ -93,14 +98,17 @@ def bob(c,p):
         ring=.27+.05*np.cos(lane*1.7)+.022*np.sin(lane*37);r=np.clip(1-abs(k-ring)/(.035+.022*np.sin(lane*23+1)),0,1)
         a=mix(a,PLAIN[2],r*3*(abs(u)<.86)*light);return mix(a,PLAIN[3],(r-.45)*4*(abs(u)<.72)*(h>.0)*light)
     whole=(abs(x)<w)&(y>top)&(y<hem)
-    if back:c.body(p,True,True);c.paint(whole,tone(h));return
+    if layer=='back':
+        c.body(p,True,True)
+        # 옆모습은 앞머리 아래로 조금 들어가 이음매가 벌어지지 않는다
+        c.paint(whole,tone(h),clip=np.interp(y,[top,60,100,150,168],[24,20,10,4,4])-x if v=='right' else None);return
+    seam=x-np.interp(y,[top,50,80,125,150,168],[10,4,-5,-9,-8,-5])-1.5*np.sin(y*.09) if v=='right' else None
     xl,xr={'front':(-45,45),'front-right':(-27,52),'right':(13,99)}[v];mid=(xl+xr)/2;half=(xr-xl)/2
     if v=='right':mid,half=62,50
     face=y>66+58*np.clip(abs((x-mid)/half),0,1.2)**4.5                    # 얼굴이 보이는 구멍
     curl=11*soft(134,164,y);face&=(x-mid<half-3*soft(84,118,y)-curl)&(mid-x<half-3*soft(84,118,y)-curl*(1 if v!='right' else -.5))
-    c.paint((abs(x)<w-9)&(y>120)&(y<158+hem-163)&((x<8) if v=='right' else True),PLAIN[0]*.8)   # 목 뒤로 보이는 안쪽 머리
     c.body(p,True,True)
-    c.paint(whole&~face,tone(h))
+    c.paint(whole&~face,tone(h),clip=seam)
     # 이마가 비치는 앞머리
     G=[(-.98,30,4.2),(-.82,21,3.4),(-.68,29,3.8),(-.50,17,2.6),(-.36,26,3.4),(-.20,34,3.0),(-.05,20,2.4),(.10,31,3.6),(.24,16,2.2),(.38,27,3.2),(.54,33,3.0),(.68,19,3.0),(.83,28,3.8),(.98,31,4.2)]
     a,b={'front':(-41,41),'front-right':(-24,49),'right':(17,62)}[v];n=len(G)
@@ -112,7 +120,7 @@ def bob(c,p):
             X=(a+b)/2+(b-a)/2*q;X=min(X,edge);X0=part+(X-part)*(.80 if v!='right' else .93);tip=X+(1.2+L*.06)*(1 if q>.1 else -1)*(v!='right')
             c.lock([(cx+X0*.9,54),(cx+X0+(X-X0)*.6,74),(cx+tip,70+L)],wd,shade(PLAIN[1] if z else PLAIN[0]*.45+PLAIN[1]*.55),.7,shade(PLAIN[0]*.6))
             c.lock([(cx+X0*.9-1,54),(cx+X0+(X-X0)*.55-wd*.25,72),(cx+tip-.6,62+L*.8)],.8,shade(PLAIN[2]))
-    m=whole&(y<61+3*np.sin(lane*14))&~((x>w-1));rgb=tone(h);blend=np.clip((61+3*np.sin(lane*14)-y)/6,0,1)*m   # 앞머리 뿌리를 정수리와 잇는다
+    m=whole&(y<61+3*np.sin(lane*14))&(seam>1 if v=='right' else True)&~((x>w-1));rgb=tone(h);blend=np.clip((61+3*np.sin(lane*14)-y)/6,0,1)*m   # 앞머리 뿌리를 정수리와 잇는다
     base=np.asarray(c.im).astype(float);base[...,:3]=mix(base[...,:3],0,np.zeros((N,N)))+(rgb-base[...,:3])*blend[...,None];c.im=Image.fromarray(base.clip(0,255).astype('uint8'),'RGBA')
 
 # ---- 롱 스커트 ----
@@ -161,9 +169,13 @@ def backpack(c,p):
         band(c,[(X+o-5,170),(X+o-3.5,163.4),(X+o+3.5,163.4),(X+o+5,170)]);pouch(c,X+o,.98*(1 if v=='back' else .95),v)
 
 DRAW={'hair-bob':bob,'skirt-long':skirt,'backpack':backpack}
+# 칸마다 그리는 (방향 번호, 겹). 겹을 나누지 않는 종류는 다섯 방향이다.
+CELLS={'hair-bob':[(0,'front'),(1,'front'),(2,'front'),(2,'back'),(3,'back'),(4,'back')]}
+def garment(name,skin,i,*layer,bare=False):
+    c=Cell(name,skin,bare);DRAW[name](c,M.rigged('standing',i),*layer);return c.im
 def cell(job):
-    name,skin,i=job;out=Image.new('RGBA',(N,N),(255,0,255,255))
-    if i<5:c=Cell(name,skin);DRAW[name](c,M.rigged('standing',i));out.alpha_composite(c.im)
+    name,skin,i=job;out=Image.new('RGBA',(N,N),(255,0,255,255));q=CELLS.get(name,[(n,) for n in range(5)])
+    if i<len(q):out.alpha_composite(garment(name,skin,*q[i]))
     return out.convert('RGB').resize((512,512),Image.LANCZOS)
 
 if __name__=='__main__':
