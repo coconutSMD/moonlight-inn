@@ -95,25 +95,30 @@ def part(pg,p,sk,open_=None,light=0,**k):
     pg.put(m&~pg.area(p,dx=k['dx']-1.5,dy=k['dy']-1.2),t[2])
     if light:pg.put(m&pg.area(p,dx=k['dx']+1.4,dy=k['dy']+1.5)&~pg.area(p,dx=k['dx']+3.2,dy=k['dy']+3.4)&(pg.y<-15),t[0])
     return m
-def view(pg,sk,name):
+def view(pg,sk,name,top=True):
+    """top이 거짓이면 머리 없는 마네킹"""
     x,y=pg.x,pg.y;t=sk['t'];flip=lambda p:[(-a,b) for a,b in p]
     if name in('front','back'):
-        for s in(1,-1):
+        for s in(1,-1) if top else ():
             ear=oval((s*18,-10.2),2.5,4.6)(pg);m=pg.shape(ear,t[1],sk['ink'])
             if name=='front':pg.put(m&oval((s*18.6,-10.2),1.2,2.7)(pg),t[2])
         L=F_LEG if name=='front' else B_LEG;legs=(pg.area(L)|pg.area(flip(L)))&(y>15)
         for l in(L,flip(L)):part(pg,l,sk)
         part(pg,F_TORSO,sk,open_=legs&(abs(x)>1.4)|(y<1.4)&(abs(x)<3.2))
         for a in(F_ARM,flip(F_ARM)):part(pg,a,sk,open_=(y<5)&(abs(x)<8.2)|(y<6.4)&(abs(x)<6.6))
-        pg.put((y<1.8)&(y>-1)&(abs(x)<3),t[2]);part(pg,F_HEAD,sk,light=1)
+        pg.put((y<1.8)&(y>-1)&(abs(x)<3),t[2]);top and part(pg,F_HEAD,sk,light=1)
     elif name=='side':
-        low=[(max(a,13),b) if b<24 else (a,b) for a,b in S_LEG];part(pg,[(a,max(b,18.5)) for a,b in low],sk,dx=-2.6);part(pg,S_LEG,sk);part(pg,S_TORSO,sk,open_=(pg.area(S_LEG))&(y>15)|(y<1.4)&(x>12.4)&(x<18.4));pg.put((y<1.8)&(y>-1)&(x>12.4)&(x<18.2),t[2])
-        part(pg,S_ARM,sk,open_=(y<5.4));part(pg,S_HEAD,sk,light=1);m=part(pg,S_EAR,sk);pg.put(m&oval((21.4,-10.6),1.6,3)(pg),t[2])
+        part(pg,[(a+(2.6 if b<18 else 1.2 if b<20 else 0),b) for a,b in S_LEG],sk,dx=-2.6);part(pg,S_LEG,sk);part(pg,S_TORSO,sk,open_=(pg.area(S_LEG))&(y>15)|(y<1.4)&(x>12.4)&(x<18.4));pg.put((y<1.8)&(y>-1)&(x>12.4)&(x<18.2),t[2])
+        part(pg,S_ARM,sk,open_=(y<5.4))
+        if not top:return
+        part(pg,S_HEAD,sk,light=1);m=part(pg,S_EAR,sk);pg.put(m&oval((21.4,-10.6),1.6,3)(pg),t[2])
     else:                                                                                 # 뒤비스듬히: 윤곽은 앞비스듬히와 같고 앞뒤 순서만 바뀐다
         part(pg,NEAR,sk)
         for l in(LEG1,LEG2):part(pg,l,sk)
         legs=(pg.area(LEG1)|pg.area(LEG2))&(y>15);part(pg,TORSO,sk,open_=legs&(abs(x-16)>1.2)|(y<1.4)&(x>11.6)&(x<18.4));pg.put((y<1.8)&(y>-1)&(x>11.8)&(x<18.2),t[2])
-        part(pg,FAR,sk,open_=(y<5)&(x>8.6));part(pg,HEAD,sk,light=1);m=part(pg,[(6.2,-14.4),(8.2,-15),(9.6,-13),(9.7,-9.8),(8.6,-6.8),(6.6,-5.8),(4.9,-7.2),(4.3,-10.2),(4.8,-12.8)],sk)
+        part(pg,FAR,sk,open_=(y<5)&(x>8.6))
+        if not top:return
+        part(pg,HEAD,sk,light=1);m=part(pg,[(6.2,-14.4),(8.2,-15),(9.6,-13),(9.7,-9.8),(8.6,-6.8),(6.6,-5.8),(4.9,-7.2),(4.3,-10.2),(4.8,-12.8)],sk)
 GRAY=dict(ink=(30,26,34),t=[(186,184,192),(172,170,178),(148,146,156),(126,124,134)])
 VIEWS=(('front',0),('side',18.6),('back-side',18.6),('back',0))
 def sheet(path):
