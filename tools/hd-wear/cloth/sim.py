@@ -46,6 +46,7 @@ def joints(p):
         bow=kn*.45+(hp+ft)*.275 if kn is not None else (hp+ft)/2
         if view=='right':
             for v,d in((sh,20),(el,25 if g>0 else 21),(ha,28 if g>0 else 10),(hp,11.6),(bow,11.8),(an,12),(ft,12)):v[2]=g*d
+            if 'z' in q:sh[2],ha[2]=g*q['z'][0],g*q['z'][1];el[2]=(sh[2]+ha[2])/2+g*3
         else:
             el[2]=np.sqrt(max(0,15**2-np.hypot(*(el-sh)[:2])**2)+1)-1;ha[2]=el[2]+np.sqrt(max(0,10.8**2-np.hypot(*(ha-el)[:2])**2)+1)-1
             f=surf(el);el[2]=max(el[2],f*.8);f=surf(ha);ha[2]=max(ha[2],f+8*min(1,f/6));bow[2]=2;ft[2]=2
@@ -215,6 +216,7 @@ def clips():
         back=[('recover',i,MS) for i in range(12)] if r==4 else [(c,i,MS) for i in range(10,-1,-1)]+[(c,0,MS)]
         out[c]=go+back+hold(back[-1][0],back[-1][1],6,MS*2)
     out['walk']=[('walk',i%24,1/24) for i in range(96)]
+    out['archer']=hold('archer',0,12,1/24)+[('archer',i,1.9/24) for i in range(24)]
     out['sweep-start']=hold('sweep-start',0,8,1/24)+[('sweep-start',i,1/24) for i in range(24)]
     return out
 if __name__=='__main__':

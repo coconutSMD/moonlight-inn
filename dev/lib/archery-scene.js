@@ -196,11 +196,12 @@ function drawBow(g,j){
 }
 // 256칸 그림을 네 배로 다듬는다(xBR). 반투명한 가장자리에 다른 색이 번지지 않는다.
 function refine(figure){
+  if(figure.width!==256)return figure;                    // 큰 그림은 이미 매끈하다
   const N=256,d=figure.getContext('2d').getImageData(0,0,N,N),c=document.createElement('canvas');c.width=c.height=N*4;
   const big=xbr4x(new Uint32Array(d.data.buffer),N,N,{blendColors:true,scaleAlpha:true});
   c.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(big.buffer,big.byteOffset,big.byteLength),N*4,N*4),0,0);return c;
 }
-// figures: 자세별 256칸 그림, steps: archerJoints 목록. 활의 좌표는 128칸이라 그림을 그 크기로 놓는다.
+// figures: 자세별 정사각 그림(256칸 도트 또는 그보다 큰 매끈한 그림), steps: archerJoints 목록. 활의 좌표는 128칸이라 그림을 그 크기로 놓는다.
 async function dress({figures,steps}){
   const rows=Math.ceil(figures.length/COLS),out=document.createElement('canvas');out.width=CELL*COLS;out.height=CELL*rows;
   const o=out.getContext('2d');o.imageSmoothingQuality='high';

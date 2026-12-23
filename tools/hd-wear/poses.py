@@ -193,8 +193,18 @@ def limbs(p):
     side=lambda k,s:dict(sh=b+n*14.2*s,el=V(p[k+'ex'],p[k+'ey']),ha=V(p[k+'hx'],p[k+'hy']),hip=hip+V(8.4*s,0),foot=V(p[k+'fx'],p[k+'fy']),a=p[k+'fa'],kn=None)
     return dict(view='front-right',hip=hip,neck=neck,bend=V(p['bx'],0),head=V(p['hdx'],p['hdy']),ha=p['hda'],q=p['hsq'],sq=p['sq'],near=side('n',-1),far=side('f',1))
 
+def archer(t):
+    """활을 들어(0) 턱 밑까지 시위를 당기는(1) 옆모습. 손의 자리는 dev/index.html의 archerJoints와 같은 식이다."""
+    ease=lambda v:(lambda k:k*k*(3-2*k))(min(1,max(0,v)));mix=lambda a,b,k:a+(b-a)*k;p=rigged('standing',2);up,pull=ease(t/.35),ease((t-.35)/.65)
+    grip=mix(mix(V(156,192),V(159,172),up),V(173,171),pull);nock=mix(grip-V(18,0),V(105,171),pull);nock[1]=grip[1]
+    chest=V(mix(0,1.5,pull),mix(1.5,-.5,up));p['neck']=p['neck']+chest;p['head']=p['head']+V(mix(1.5*up,-1,pull),mix(2.5,0,up)-.8*pull)     # 활을 들 때 고개를 들고 가슴을 편다
+    for s,sh,el,ha in(('near',V(125+4*pull,171),mix(mix(V(117,189),V(121,186),up),V(117,176),pull)+V(0,4)*np.sin(np.pi*pull),nock),('far',V(133+2*pull,170),mix(mix(V(150,188),V(151,184),up),V(158,176),pull),grip)):
+        d=ha-el;p[s].update(sh=sh+chest,el=el,ha=ha-d/np.hypot(*d)*2.6);r=np.hypot(*(p[s]['ha']-p[s]['sh']))
+        p[s]['z']=(20,20+max(4,np.sqrt(max(0,25**2-r*r)))) if s=='near' else (22,17)      # 굽힌 만큼 손이 화면 앞으로 나온다
+    p['near']['foot']=p['near']['foot']-V(7,0);p['far']['foot']=p['far']['foot']+V(8,0);p['order']=['farLeg','farArm','nearLeg','body','broom','head','nearArm','farHand','nearHand'];return p
 def rigged(clip,i):
-    """뼈대 자료(rig.json)의 한 장면을 관절로 바꾼다."""
+    """뼈대 자료(rig.json)의 한 장면을 관절로 바꾼다. 활쏘기는 24장짜리 식으로 만든다."""
+    if clip=='archer':return archer(i/23)
     f=RIG[clip]['frames'][i];j=f['joints'];view=f['direction']
     def side(k):
         s=j[k];foot=V(*s['foot']);an=V(*s['ankle']);d=foot-an

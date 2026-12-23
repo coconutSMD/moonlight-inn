@@ -106,7 +106,7 @@ def hair(L,c,i,d,px,behind=False):
         a=np.zeros((w,w,4))
         for l in('back','front'):
             if (v,l) in L:a=over(bend(L[v,l],off,v,w),a)
-        if c.startswith('dance') or c=='recover':a=a*(1-arms(p,w))[...,None]
+        if c.startswith('dance') or c in('recover','archer'):a=a*(1-arms(p,w))[...,None]
     return picture(a.reshape(px,2,px,2,4).mean((1,3)),px)
 
 CLIPS=S.clips()
@@ -117,7 +117,7 @@ def moves(clip):
     return clip,d
 def cell(job):clip,n,behind=job;c,i,_=CLIPS[clip][n];return hair(ART,c,i,SWING[clip][n],D.CELL,behind)
 if __name__=='__main__':
-    name=sys.argv[1];want=sys.argv[2:] or ['stand','walk','sweep-start','dance','follow'];ART=gather(name);out=D.ART/('s-'+name);out.mkdir(exist_ok=True)
+    name=sys.argv[1];want=sys.argv[2:] or ['stand','walk','sweep-start','archer','dance','follow'];ART=gather(name);out=D.ART/('s-'+name);out.mkdir(exist_ok=True)
     save=lambda im,f:(im.save(out/(f+'.webp'),quality=92,alpha_quality=100,method=5),print(f,im.size,(out/(f+'.webp')).stat().st_size//1024,'KB',flush=True))
     still=np.zeros((len(LANES),len(KS),2))
     if 'stand' in want:
