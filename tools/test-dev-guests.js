@@ -400,7 +400,7 @@ const game = createGame(math);
   const full={top:'costume-025',bottom:'costume-012',hair:'costume-024'},newPoses=[...hdPoses,'dance','archer'];
   for(const src of game.NEW_KEEPER_ART)assert.ok(fs.existsSync(path.join(__dirname,"..","dev",src.split("?")[0])),src);
   for(const pose of newPoses){
-    const parts=outfit=>game.newKeeperLayers(outfit,pose)?.map(pair=>pair.map(src=>src?.split('?')[0].replace('img/innkeeper/','').replace('-'+pose+'.webp','')));
+    const parts=outfit=>game.newKeeperLayers(outfit,pose)?.map(pair=>pair.map(src=>src?.split('?')[0].replace('img/innkeeper/','').replace(new RegExp('-(?:'+pose+'|front-right|front)\\.webp$'),'')));     // 머리는 동작에서도 서 있는 그림을 옮겨 쓴다
     assert.equal(parts({})[0][0],'charcoal/body',pose);
     assert.equal(parts({accessory:'costume-004'})[0][0],'light/body',pose);
     const worn=parts(full),at=name=>worn.findIndex(([src])=>src===name);

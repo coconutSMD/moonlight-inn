@@ -19,9 +19,9 @@ description: 모량여관 코스튬 그림을 게임에 넣거나 새 코스튬�
 ## 그림 넣기
 
 1. 부위와 장수를 확인한다. 상의·외투·장갑·하의·원피스·신발은 세 장, 머리·긴머리·모자·머리장식·얼굴·가방·손은 한 장이다. 세 장의 순서는 몰라도 된다.
-2. `python tools/hd-wear/kit3.py add 부위 번호-영어이름 그림… --out 임시폴더`. 파란 마네킹이면 `--blue`, 색이 많으면 `--colors 16`.
+2. `python tools/hd-wear/kit3.py add 부위 번호-영어이름 그림… --out 임시폴더`. 파란 마네킹이면 `--blue`. 동작 사이 장면까지 만들어 2분쯤 걸린다.
 3. ‘판과 닮은 정도’가 0.7보다 낮거나 밀린 칸을 알려 주면 멈춘다. 몇 번 판 몇 번 칸인지와, 챗지피티에 보낼 ‘고칠 때 보내는 말’을 채워서 사용자에게 준다.
-4. 미리보기 그림을 직접 열어 본다. 살이 비치는 곳, 떨어진 점, 초록·분홍 테두리, 칸마다 달라지는 색을 확인한 뒤 사용자에게 보여 준다.
+4. 미리보기 그림과 움직이는 GIF를 직접 열어 본다. 살이 비치는 곳, 떨어진 점, 초록·분홍 테두리, 칸마다 달라지는 색을 확인한 뒤 사용자에게 보여 준다.
 5. 사용자가 이름과 등급을 정하면 `dev/index.html`의 `COSTUMES`에 `{id,number,slot,name,grade,art:'hd',icon}`을 더한다. `slot`은 `art/player/base3/wear.json`에 적힌 값, `icon`은 `img/innkeeper/<이름>/icon.webp`다. 능력치는 사용자가 말한 것만 넣는다.
 6. `python tools/prep-assets.py`, 이어서 `node tools/sim.js --check`, `node tools/test-dev-guests.js`, `python -I tools/test-hires.py`를 돌린다.
 7. 실제 게임(`?test=claude`, 외부 요청 차단)에서 옷장, 숲길 청소, 댄스, 양궁을 본다.

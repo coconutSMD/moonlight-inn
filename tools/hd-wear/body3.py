@@ -7,13 +7,14 @@ import sys
 from pathlib import Path
 import numpy as np
 from PIL import Image,ImageDraw
-N=256;K=3.15;OX,OY=80,148.6                                                              # 한 칸이 도트 몇 개인지, 앞볼과 턱의 자리
+from scipy.ndimage import distance_transform_edt as E,label
+N=512;R=N//256;K=3.15*R;OX,OY=80*R,148.6*R                                                # 한 장은 512도트. 한 칸이 도트 몇 개인지, 앞볼과 턱의 자리
 BASE=Path(__file__).resolve().parents[2]/'art/player/base3'
-LIGHT=dict(ink=(44,24,34),t=[(255,248,243),(255,233,226),(247,208,204),(226,172,176)])
+LIGHT=dict(ink=(47,24,21),t=[(255,208,166),(248,181,141),(228,139,101),(205,112,80)])     # 살구색 페인트(costume-004) 아이콘과 같은 색
 CHAR=dict(ink=(22,17,26),t=[(108,101,114),(84,78,90),(66,60,72),(50,44,56)])
 class Page:
     """k: 한 칸의 도트 수. line: 외곽선 굵기(도트)"""
-    def __init__(s,k=K,n=N,ox=OX,oy=OY,line=2):s.k,s.n,s.ox,s.oy,s.line=k,n,ox,oy,line;s.a=np.zeros((n,n,4),'uint8');y,x=np.mgrid[:n,:n]+.5;s.x=(x-ox)/k;s.y=(y-oy)/k
+    def __init__(s,k=K,n=N,ox=OX,oy=OY,line=2*R):s.k,s.n,s.ox,s.oy,s.line=k,n,ox,oy,line;s.a=np.zeros((n,n,4),'uint8');y,x=np.mgrid[:n,:n]+.5;s.x=(x-ox)/k;s.y=(y-oy)/k
     def put(s,m,c):s.a[m]=(*[int(v) for v in c],255)
     def area(s,pts,smooth=True,dx=0,dy=0):
         p=np.array(pts,float)+(dx,dy);p=spline(p) if smooth else p;Q=6;im=Image.new('L',(s.n*Q,s.n*Q));ImageDraw.Draw(im).polygon([(float(x*s.k+s.ox)*Q,float(y*s.k+s.oy)*Q) for x,y in p],fill=255)
@@ -133,39 +134,33 @@ def guide(path):
     body(p,g);head(p,g);b=Image.new('RGBA',(1024,n),(255,0,255,255));b.alpha_composite(p.image().crop((0,0,1024,n)));b.convert('RGB').save(path)
 PAINT=np.array([[122,106,122],[90,76,90],[64,53,66],[16,11,18]])                             # 받은 그림의 밝은 면·기본·그림자·외곽선
 CUTS={'front-left':('01-비스듬히',20.4,512-18.6*20.4,1440-29*20.4,84),'front':('02-네방향',8.7,192,880-29*8.7,128),'left':('02-네방향',8.7,576-18.6*8.7,880-29*8.7,85),'back-left':('02-네방향',8.7,960-18.6*8.7,880-29*8.7,84),'back':('02-네방향',8.7,1344,880-29*8.7,128)}
+def grow(m,r):return E(~m)<=r+.3 if m.any() else m
+def shades(n,sk,line=.5):
+    """색 번호마다의 몫(밝은 면, 기본, 그림자, 외곽선)을 도트 색으로. 선은 또렷하게, 면과 면 사이만 한 단계 섞는다"""
+    face=n[...,:3]/np.maximum(n[...,:3].sum(-1,keepdims=True),1e-6);face=np.round(face*2)/2;face/=np.maximum(face.sum(-1,keepdims=True),1e-6);o=np.zeros(n.shape[:2]+(4,),'uint8');o[...,:3]=(face@np.array(sk['t'][:3],float)).round()
+    total=n.sum(-1);on=total>0;ink=n[...,3]>total*line;o[ink,:3]=sk['ink'];o[~on]=0;o[on,3]=255;return o
 def cut(name,sk):
-    """받은 그림 한 방향을 256칸 도트로 찍는다. 발 가운데가 x=128, 발바닥이 y=240이다."""
-    src,g,gx,gy,ox=CUTS[name];a=np.asarray(Image.open(BASE/(src+'.webp')).convert('RGB')).astype(int);h,w=a.shape[:2]
+    """받은 그림 한 방향을 도트로 찍는다. 발 가운데가 x=256, 발바닥이 y=480이다."""
+    src,g,gx,gy,ox=CUTS[name];ox*=R;a=np.asarray(Image.open(BASE/(src+'.webp')).convert('RGB')).astype(int);h,w=a.shape[:2]
     if src!='01-비스듬히':a=a[:,int(gx//384*384):int(gx//384*384)+384];gx-=gx//384*384;w=384
     lab=((a[...,None,:]-PAINT)**2).sum(-1).argmin(-1);lab[(a[...,0]-a[...,1]>90)&(a[...,2]-a[...,1]>90)]=4
-    Q=6;j=(np.arange(N*Q)+.5)/Q;sx=np.floor((j-ox)/K*g+gx).astype(int);sy=np.floor((j-OY)/K*g+gy).astype(int);u=(sx>=0)&(sx<w);v=(sy>=0)&(sy<h)
-    big=np.full((N*Q,N*Q),4);big[np.ix_(v,u)]=lab[np.ix_(sy[v],sx[u])]
-    n=np.stack([(big==k).reshape(N,Q,N,Q).sum((1,3)) for k in range(5)],-1)*np.array([1,1,1,1.15 if g>20 else .45,1]);l=n.argmax(-1)      # 두 장의 외곽선 굵기를 두 도트로 맞춘다
-    for _ in range(2):                                                                    # 홀로 떨어진 점은 둘레 색으로
-        p=np.pad(l,1,mode='edge');b=np.stack([p[:-2,1:-1],p[2:,1:-1],p[1:-1,:-2],p[1:-1,2:]],-1);most=np.stack([(b==k).sum(-1) for k in range(5)],-1).argmax(-1);l=np.where((b==l[...,None]).any(-1),l,most)
-    for _ in range(3):m=l!=4;l[m&~erode(m)&(l!=3)]=4                                          # 외곽선 밖에 묻은 점
-    for _ in range(2):p=np.pad(l!=4,1);l[(p[:-2,1:-1]*1+p[2:,1:-1]+p[1:-1,:-2]+p[1:-1,2:])<2]=4  # 윤곽에서 한 점만 튀어나온 것
+    Q=4;j=(np.arange(N*Q)+.5)/Q;sx=np.floor((j-ox)/K*g+gx).astype(int);sy=np.floor((j-OY)/K*g+gy).astype(int);u=(sx>=0)&(sx<w);v=(sy>=0)&(sy<h)
+    big=np.full((N*Q,N*Q),4);big[np.ix_(v,u)]=lab[np.ix_(sy[v],sx[u])];n=np.stack([(big==k).reshape(N,Q,N,Q).sum((1,3)) for k in range(5)],-1).astype(float)
+    on=n[...,4]<Q*Q/2;z,_=label(on);s=np.bincount(z.ravel());s[0]=0;on&=s[z]>400;on&=grow(E(on)>2.3,2)                 # 외곽선 밖에 묻은 점
     if name=='left':                                                                      # 뒤쪽 다리 윗모서리를 비스듬히 깎는다
-        yy,xx=np.mgrid[:N,:N];l[(yy>204)&(yy<216)&(xx<118.6+(212-yy)*.45)&(xx>110)]=4;m=l!=4;e=m&~erode(m);l[e&(yy>204)&(yy<216)&(xx<125)]=3
-    o=np.zeros((N,N,4),'uint8')
-    for k,c in enumerate(sk['t'][:3]+[sk['ink']]):o[l==k]=(*c,255)
-    return o
+        yy,xx=(v/R for v in np.mgrid[:N,:N]);on&=~((yy>204)&(yy<216)&(xx<118.6+(212-yy)*.45)&(xx>110));e=on&(E(on)<=3);n[e&(yy>204)&(yy<216)&(xx<125),3]=99
+    n[~on]=0;n[on&(E(on)<=(2.3 if g>20 else 3.3)),3]+=Q*Q                                  # 두 장의 외곽선 굵기를 맞춘다
+    return shades(n[...,:4],sk,.45 if g>20 else .6)
 def arms(name,both=False):
     """하의보다 앞에 오는 팔의 자리(도트). 하의를 입힌 뒤 이 자리의 몸을 다시 얹는다. both면 뒤쪽 팔까지"""
-    n=name.replace('right','left');c={'front':0,'back':0,'front-left':14,'back-left':14,'left':13.6}[n];p=Page(K,N,128-c*K,OY,2);flip=lambda q:[(-a,b) for a,b in q]
+    n=name.replace('right','left');c={'front':0,'back':0,'front-left':14,'back-left':14,'left':13.6}[n];p=Page(K,N,128*R-c*K,OY,2*R);flip=lambda q:[(-a,b) for a,b in q]
     m=np.zeros((N,N),bool)
     for q in {'front':(F_ARM,flip(F_ARM)),'back':(F_ARM,flip(F_ARM)),'front-left':(NEAR,FAR) if both else (NEAR,),'back-left':(FAR,NEAR) if both else (FAR,),'left':(S_ARM,)}[n]:m|=p.area(q)
-    o=np.pad(m,2);m=np.any([o[2+i:N+2+i,2+h:N+2+h] for i in(-1,0,1) for h in(-1,0,1)],0)
-    return m[:,::-1] if 'right' in name else m
+    m=grow(m,3);return m[:,::-1] if 'right' in name else m
 def inside(a,m,sk):
     """팔 자리에서 외곽선 안쪽과 그 외곽선만 남긴다"""
-    line=(a[...,:3]==sk['ink']).all(-1);fill=m&~line&(a[...,3]>0)
-    grow=lambda g:np.pad(g,1)[1:-1,1:-1]|np.pad(g,1)[:-2,1:-1]|np.pad(g,1)[2:,1:-1]|np.pad(g,1)[1:-1,:-2]|np.pad(g,1)[1:-1,2:]
-    fill&=grow(grow(erode(fill)));g=erode(fill)&erode(erode(erode(m)))                      # 선 밖의 얇은 살점은 뺀다
-    for _ in range(80):g=grow(g)&fill
-    e=g
-    for _ in range(3):e=e|(grow(e)&line)
-    return e
+    line=(a[...,:3]==sk['ink']).all(-1)&(a[...,3]>0);fill=m&~line&(a[...,3]>0);fill&=grow(E(fill)>2.3,4)               # 선 밖의 얇은 살점은 뺀다
+    z,_=label(fill);core=(E(fill)>2.3)&(E(m)>6.3);s=np.bincount(z[core],minlength=z.max()+1);s[0]=0;g=s[z]>60;return g|(grow(g,6)&line)
 def dots(folder):
     """여덟 방향 그림을 모두 만든다. 오른쪽은 왼쪽을 뒤집는다."""
     for skin,sk in(('charcoal',CHAR),('light',LIGHT)):
@@ -179,6 +174,6 @@ if __name__=='__main__':
     if sys.argv[1] in('guide','sheet','dots'):globals()[sys.argv[1]](sys.argv[2]);sys.exit()
     o=Image.new('RGBA',(4*640,700),(236,230,220,255))
     for i,(sk,f) in enumerate(((CHAR,0),(LIGHT,0),(LIGHT,1))):
-        p=Page();body(p,sk);head(p,sk);f and face(p,sk);o.alpha_composite(p.image().resize((768,768),0).crop((64,60,704,760)),(i*640,0))
+        p=Page();body(p,sk);head(p,sk);f and face(p,sk);o.alpha_composite(p.image().resize((768,768),1).crop((64,60,704,760)),(i*640,0))
     p=Page(1,82,26,47.4,1);body(p,LIGHT);head(p,LIGHT);face(p,LIGHT);o.alpha_composite(p.image().resize((82*9,82*9),0).crop((49,20,689,720)),(3*640,0))
     o.convert('RGB').save(sys.argv[1])

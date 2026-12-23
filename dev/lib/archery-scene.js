@@ -179,7 +179,7 @@ heroMat.onBeforeCompile=sh=>{
   sh.uniforms.sceneDepth=heroDepth;sh.uniforms.screen=heroSize;
   sh.fragmentShader='uniform sampler2D sceneDepth;uniform vec2 screen;\n'+sh.fragmentShader.replace('void main() {','void main() {\nif(texture2D(sceneDepth,gl_FragCoord.xy/screen).x<gl_FragCoord.z-.0004)discard;');
 };
-let sheet=null,frameCount=1;
+let sheet=null,frameCount=1,armed=false;
 // 활·시위·화살을 자세(j) 위에 그린다. 좌표는 128칸 그림의 칸이고 g에는 이미 배율이 걸려 있다.
 function drawBow(g,j){
   const [gx,gy]=j.grip,[nx,ny]=j.nock,bend=6+7*j.pull,L=30.5-1.5*j.pull,INK='#33170f';
@@ -202,12 +202,13 @@ function drawBow(g,j){
   shape([[tx+2.6,ny],[tx-3.4,ny-2.7],[tx-2,ny],[tx-3.4,ny+2.7]],'#c3ced9',1.3);g.fillStyle='#fff';g.beginPath();g.moveTo(tx+2.2,ny-.1);g.lineTo(tx-2.9,ny-2.2);g.lineTo(tx-1.8,ny-.1);g.fill();
   for(const s of [-1,1]){shape([[nx+2.5,ny+s*.7],[nx+12.5,ny+s*.7],[nx+9.6,ny+s*3.6],[nx+.8,ny+s*3.9]],s<0?'#fff1d8':'#e0432f',1);g.strokeStyle=s<0?'#d9b68c':'#96221c';g.lineWidth=.35;for(let i=0;i<4;i++){g.beginPath();g.moveTo(nx+4.4+i*2,ny+s*.9);g.lineTo(nx+2.6+i*2,ny+s*3.4);g.stroke();}}
 }
-// 256칸 도트를 두 배로 또렷하게 키운다.
+// 예전 256칸 도트는 두 배로 또렷하게 키운다. 새 모습은 처음부터 512칸이다.
 function refine(figure){
+  if(figure.width===512)return figure;
   const c=document.createElement('canvas');c.width=c.height=512;
   const g=c.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(figure,0,0,512,512);return c;
 }
-// figures: 자세별 정사각 그림(256칸 도트), steps: archerJoints 목록. 활의 좌표는 128칸이라 그림을 그 크기로 놓는다.
+// figures: 자세별 정사각 그림(256칸이나 512칸), steps: archerJoints 목록. 활의 좌표는 128칸이라 그림을 그 크기로 놓는다.
 async function dress({figures,steps}){
   const rows=Math.ceil(figures.length/COLS),out=document.createElement('canvas');out.width=CELL*COLS;out.height=CELL*rows;
   const o=out.getContext('2d');
@@ -222,10 +223,12 @@ async function dress({figures,steps}){
     if(n%3===2)await new Promise(r=>setTimeout(r));
   }
   sheet?.dispose();sheet=new THREE.CanvasTexture(out);sheet.colorSpace=THREE.SRGBColorSpace;sheet.anisotropy=8;sheet.repeat.set(1/COLS,1/rows);sheet.userData={rows};
-  heroMat.map=heroMat.emissiveMap=heroShade.material.map=sheet;heroMat.needsUpdate=heroShade.material.needsUpdate=true;frameCount=figures.length;
+  heroMat.map=heroMat.emissiveMap=heroShade.material.map=sheet;heroMat.needsUpdate=heroShade.material.needsUpdate=true;frameCount=figures.length;armed=Boolean(steps[0].armed);
 }
 function pose(t){
-  if(!sheet)return;const n=Math.min(frameCount-1,Math.floor(clamp(t)*(frameCount-.01))),rows=sheet.userData.rows;
+  if(!sheet)return;
+  if(armed){t=clamp((t-.1)/.6);t=t*t*(3-2*t);}// 새 모습은 멈춰 서 있다가 당기고, 끝까지 당긴 채 버틴다
+  const n=Math.min(frameCount-1,Math.floor(clamp(t)*(frameCount-.01))),rows=sheet.userData.rows;
   sheet.offset.set(n%COLS/COLS,1-(Math.floor(n/COLS)+1)/rows);
 }
 // ---- 빛과 하늘 ----

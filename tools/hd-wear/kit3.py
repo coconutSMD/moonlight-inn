@@ -2,7 +2,7 @@
 
 python tools/hd-wear/kit3.py guide                                   밑그림 다시 만들기
 python tools/hd-wear/kit3.py add 상의 001-white-tee 그림1 그림2 그림3    자르기 → 도트 → 검사 → 게임 목록 → 미리보기(--out 폴더)
-  그림 순서는 몰라도 된다. 파란 밑그림이면 --blue, 색이 많은 옷은 --colors 16. 끝나면 tools/prep-assets.py를 돌린다.
+  그림 순서는 몰라도 된다. 파란 밑그림이면 --blue. 끝나면 tools/prep-assets.py를 돌린다.
 
 요청문은 docs/코스튬-공통-요청문.md. 옷 목록은 art/player/base3/wear.json.
 모든 1번 판은 3칸×2줄(앞, 오른쪽 비스듬한 앞, 오른쪽 옆 / 오른쪽 비스듬한 뒤, 뒤, 왼쪽 비스듬한 앞).
@@ -111,18 +111,12 @@ def unpack(a,kind,page,name):
         d=BASE/act/'wear';d.mkdir(parents=True,exist_ok=True);Image.fromarray(o).save(d/f'{name}-{ACTS[act]}.png')
 HEADX={'front':128,'back':128,'front-right':113.5,'back-right':113.5,'right':112.25,'front-left':142.5}
 def headdots(a,name,kind):
-    """머리 쪽 판의 한 칸들을 도트로. 머리카락은 색을 모아 결을 살리고, 나머지는 가장 많은 색을 골라 또렷하게 한다"""
+    """머리 쪽 판의 한 칸들을 도트로. 돌려주는 값은 방향마다의 그림과, 그 그림을 뒤쪽 머리처럼 어둡게 하는 함수"""
     import wear3,hair3
-    g,hy=HEADS[kind];kd=wear3.KIND[name];N,Q=256,8;cs={n:tile(a,i) for i,n in enumerate(ORDER)};own=lambda c:wear3.split(c)&~ground(c)&~fringe(c);P=wear3.palette({n:np.where(own(c)[...,None],c,np.array(BG,'uint8')) for n,c in cs.items()},kd['n']);out={};soft=kd['slot']=='hair'
-    for n,c in cs.items():
-        m=own(c);z,_=hair3.label(m,np.ones((3,3)));q=np.bincount(z.ravel());q[0]=0;m&=q[z]>(400 if soft else 60);j=(np.arange(N*Q)+.5)/Q;x=np.floor((j-HEADX[n])/body3.K*g+256).astype(int);y=np.floor((j-body3.OY)/body3.K*g+hy).astype(int);u=(x>=0)&(x<512);v=(y>=0)&(y<512)
-        if soft:
-            core=binary_erosion(m,iterations=2);f=lambda e:e.reshape(N,Q,N,Q,-1).sum((1,3));M=np.zeros((N*Q,N*Q));E=M.copy();C=np.zeros((N*Q,N*Q,3));ix=np.ix_(v,u);iy=np.ix_(y[v],x[u]);M[ix]=m[iy];E[ix]=core[iy];C[ix]=c[iy];k=f(M)[...,0];e=f(E)[...,0];col=np.where((e>2)[...,None],f(C*E[...,None])/np.maximum(e,1)[...,None],f(C*M[...,None])/np.maximum(k,1)[...,None]);on=k>Q*Q/2;l=((col[...,None,:]-P)**2).sum(-1).argmin(-1)
-        else:
-            idx=(((c[...,None,:]-P)*wear3.W)**2).sum(-1).argmin(-1);idx[~m]=len(P);big=np.full((N*Q,N*Q),len(P));big[np.ix_(v,u)]=idx[np.ix_(y[v],x[u])];l,on=wear3.vote(big,P)
-        o=np.zeros((N,N,4),'uint8');o[on,:3]=P[l[on]];o[on,3]=255;out[n]=o
-    dark=P[np.maximum(np.arange(len(P))-3,0)]
-    return out,lambda o:np.concatenate([dark[((o[...,None,:3].astype(float)-P)**2).sum(-1).argmin(-1)].astype('uint8')*(o[...,3:]>0),o[...,3:]],-1)
+    g,hy=HEADS[kind];f={}
+    for i,n in enumerate(ORDER):
+        c=tile(a,i);m=wear3.split(c)&~ground(c)&~fringe(c);z,_=hair3.label(m,np.ones((3,3)));q=np.bincount(z.ravel());q[0]=0;f[n]=hair3.dots(c,HEADX[n]*body3.R,g,hy,m&(q[z]>(400 if '머리' in kind else 60)))
+    P=wear3.palette([c[on] for c,on in f.values()]);return {n:wear3.snap(c,on,P) for n,(c,on) in f.items()},lambda o:wear3.snap(o[...,:3]*.72,o[...,3]>0,P)
 def fringe(c):
     """초록 마네킹이나 분홍 배경이 섞인 흐린 가장자리"""
     r,g,b=(c[...,i].astype(int) for i in range(3));bg=binary_dilation(ground(c),iterations=3);return bg&(np.minimum(r,b)-g>46+.22*g)&(abs(r-b)<60)|(g-r>14)&(g-b>14)&binary_dilation((g-r>90)&(g-b>90),iterations=3)
@@ -153,23 +147,22 @@ def rigid(a,name,part):
     for f in d.glob('*.webp'):f.unlink()
     for k,v in L.items():Image.fromarray(np.ascontiguousarray(wear3.back(v,name) if kind in HEADS else v)).save(d/f'{k}.webp',lossless=True,exact=True) if v.any() else None      # 가방과 손은 wear3.main이 이미 색을 되돌렸다
 def guide_dots(kind,i):
-    g,hy=HEADS[kind];c=~ground(tile(picture(where(kind)),i));n=ORDER[i];j=np.arange(256)+.5;x=np.floor((j-HEADX[n])/body3.K*g+256).astype(int);y=np.floor((j-body3.OY)/body3.K*g+hy).astype(int);o=np.zeros((256,256),bool);u=(x>=0)&(x<512);v=(y>=0)&(y<512);o[np.ix_(v,u)]=c[np.ix_(y[v],x[u])];return o
+    import wear3,hair3
+    g,hy=HEADS[kind];c=tile(picture(where(kind)),i);return hair3.dots(c,HEADX[ORDER[i]]*body3.R,g,hy,~ground(c))[1]
 def hatcut(hat,head):
     """모자가 머리 꼭대기를 덮은 세로줄에서 모자 위로 솟은 머리카락을 지운다. 귀 장식이나 머리띠처럼 덮지 않는 것은 지우지 않는다"""
-    o=np.zeros((256,256,4),'uint8');xs=[x for x in np.nonzero(hat.any(0))[0] if head[:,x].any() and hat[:,x].argmax()<=head[:,x].argmax()+3]
+    o=np.zeros((*hat.shape,4),'uint8');xs=[x for x in np.nonzero(hat.any(0))[0] if head[:,x].any() and hat[:,x].argmax()<=head[:,x].argmax()+3*body3.R]
     for x in xs:o[:hat[:,x].argmax()+1,x,3]=255
-    if len(xs)>40:
-        for x0,side in((xs[0],range(xs[0])),(xs[-1],range(xs[-1]+1,256))):
+    if len(xs)>40*body3.R:
+        for x0,side in((xs[0],range(xs[0])),(xs[-1],range(xs[-1]+1,hat.shape[1]))):
             y=np.nonzero(hat[:,x0])[0][-1]
             for x in side:o[:y,x,3]=np.where(hat[:y,x],0,255)
     return o
-def add(part,name,files,out,blue=False,colors=0,cid=None):
+def add(part,name,files,out,blue=False,cid=None):
     from collections import OrderedDict
     slot,kind,n=PARTS[part];assert len(files)==n,f'{part}은 그림 {n}장이 필요해요';color='blue' if blue else 'green';pics,like=sort([picture(f) for f in files],part,color);print('판과 닮은 정도',like,'(3장짜리가 0.7보다 낮으면 밑그림이 바뀐 것)')
-    book=json.loads(BOOK.read_text(encoding='utf-8'));kd=dict(part=part,slot=slot,id=cid or 'costume-'+name[:3],n=colors or 12)
+    book=json.loads(BOOK.read_text(encoding='utf-8'));kd=dict(part=part,slot=slot,id=cid or 'costume-'+name[:3])
     if blue:kd['blue']=True;pics=[unblue(a) for a in pics]
-    m=~ground(pics[0]);lum=pics[0][m&(pics[0][...,1]<np.maximum(pics[0][...,0],pics[0][...,2])+25)].sum(-1)
-    if len(lum) and np.median(lum)>np.percentile(lum,98)*.8:kd['thin']=1.5                  # 밝은 천의 가는 무늬를 지킨다
     book[name]=kd;BOOK.write_text(json.dumps(OrderedDict(sorted(book.items())),ensure_ascii=False,indent=1)+'\n',encoding='utf-8')
     (BASE/'wear').mkdir(exist_ok=True);Image.fromarray(pics[0]).save(BASE/f'wear/{name}.png')
     import wear3,export3
@@ -177,7 +170,7 @@ def add(part,name,files,out,blue=False,colors=0,cid=None):
         for page in(2,3):unpack(pics[page-1],kind,page,name)
         wear3.main(name);check(part,name)
     else:rigid(pics[0],name,part)
-    print(*export3.main(name),'겹');export3.listing();preview(name,out)
+    print(export3.main(name)[name],'겹');export3.listing();preview(name,out)
 def check(part,name):
     """몸이 밀렸거나 옷이 빠진 칸을 알려 준다. 칸 번호는 받은 판에서 왼쪽 위부터 센다"""
     import motion3 as M
@@ -193,31 +186,41 @@ def check(part,name):
 def order():
     """겹치는 순서는 게임(dev/index.html)의 표를 그대로 읽는다"""
     t=(ROOT/'dev/index.html').read_text(encoding='utf-8');i=t.index('const NEW_KEEPER_BASE=');j=t.index('// 입은 것이 모두 새 그림이면',i);return json.loads(subprocess.check_output(['node','-e',t[i:j]+';console.log(JSON.stringify(NEW_KEEPER_ORDER))']))
-def compose(outfit,pose,table):
-    own=dict(skin='charcoal',props='props',**outfit);art=ROOT/'dev/img/innkeeper'
+def scenes(outfit,pose,table,swap=None):
+    """게임(layNewKeeper)과 같은 방법으로 겹친 512칸 그림들. 서 있는 방향이면 한 장, 동작이면 장면 수만큼. swap은 상의 그림을 바꿔치기한다"""
+    import export3 as X
+    own=dict(skin='charcoal',props='props');own.update(outfit);move=pose in X.POSES;still=X.still(pose) if move else pose;L=[]
     def get(who,part):
-        f=art/str(own.get(who))/f'{part}-{pose}.webp';return Image.open(f).convert('RGBA') if who in own and f.exists() else None
-    out=None
+        for p in (pose,)+((still,) if move and (who in('back','hair','hat','face','ornament') or part=='head') else ()):
+            f=X.OUT/str(own.get(who))/f'{part}-{p}.webp'
+            if who in own and f.exists():im=Image.open(f).convert('RGBA');return swap(im) if swap and who=='top' and part!='cut' else im
     for who,part,*off in table.get(pose,table['stand']):
         a=get(who,part)
-        if a is None:continue
-        out=out or Image.new('RGBA',a.size);v=np.array(a)
-        for k in range(0,len(off),2):
-            c=get(off[k],off[k+1])
-            if c is not None:v[np.asarray(c)[...,3]>0]=0
-        out.alpha_composite(Image.fromarray(v))
+        if a is not None:L.append((a,[c for c in(get(*off[k:k+2]) for k in range(0,len(off),2)) if c is not None]))
+    def put(a,k):
+        if a.width==X.N:return a.transform(a.size,Image.AFFINE,(1,0,-X.shift(pose,k)[0],0,1,-X.shift(pose,k)[1])) if move else a
+        x,y,w,h=X.CELL if a.width==X.CELL[2]*X.COLS else X.PROPS;o=Image.new('RGBA',(X.N,X.N));o.paste(a.crop((k%X.COLS*w,k//X.COLS*h,k%X.COLS*w+w,k//X.COLS*h+h)),(x,y));return o
+    out=[]
+    for k in range(len(X.T.frames(pose)) if move else 1):
+        o=Image.new('RGBA',(X.N,X.N))
+        for a,cuts in L:
+            v=np.array(put(a,k))
+            for c in cuts:v[np.asarray(put(c,k))[...,3]>0]=0
+            o.alpha_composite(Image.fromarray(v))
+        out.append(o)
     return out
 def preview(name,out):
     """새 옷만 입은 모습과 첫 한 벌에 섞은 모습. 확인용 그림이라 저장소에 넣지 않는다"""
-    out=Path(out);out.mkdir(parents=True,exist_ok=True);slot=json.loads(BOOK.read_text(encoding='utf-8'))[name]['slot'];table=order();mix={'top':'025-plum-knit','bottom':'012-wide-denim','hair':'024-black-bob'} if slot!='onepiece' else {'hair':'024-black-bob'};sets=[{slot:name},{**mix,slot:name}];poses=[['front','front-right','right','back-right','back','back-left','left','front-left'],['walk','sweep'],['dance','archer']];rows=[]
-    for s in sets:
-        for ps in poses:
-            im=[compose(s,p,table) for p in ps];w=sum(i.width for i in im);r=Image.new('RGBA',(256*12,256),(236,230,220,255));x=0
-            for i in im:r.alpha_composite(i,(x,0));x+=i.width
-            rows.append(r)
-    o=Image.new('RGB',(256*12,256*len(rows)));[o.paste(r.convert('RGB'),(0,256*k)) for k,r in enumerate(rows)];o.save(out/f'{name}.png');W=rows[4];D=rows[5];fr=lambda r,k:r.crop((k*256+20,10,k*256+246,250)).resize((452,480),0).convert('RGB')
-    seq=[(W,k,120) for _ in range(2) for k in range(6)]+[(W,k,90) for k in(6,7,8,9,10,11,10,9,8,7)]+[(D,k,ms) for a in(0,2,4) for k,ms in((a,110),(a+1,420),(a,110))]+[(D,6,110),(D,7,260),(D,8,160)]+[(D,k,240) for k in(9,10,11)]
-    g=[fr(r,k) for r,k,_ in seq];pal=o.resize((768,384)).quantize(255);g=[f.quantize(palette=pal,dither=0) for f in g];g[0].save(out/f'{name}.gif',save_all=True,append_images=g[1:],duration=[ms for *_,ms in seq],loop=0);print('미리보기',out/f'{name}.png')
+    out=Path(out);out.mkdir(parents=True,exist_ok=True);slot=json.loads(BOOK.read_text(encoding='utf-8'))[name]['slot'];table=order();mix={'top':'025-plum-knit','bottom':'012-wide-denim','hair':'024-black-bob'} if slot!='onepiece' else {'hair':'024-black-bob'}
+    S=512;bg=(205,222,196,255);rows=[[im for n in('front','front-right','right','back-right','back','back-left','left','front-left') for im in scenes(s,n,table)] for s in({slot:name},{**mix,slot:name,'skin':'light'})]
+    A={p:scenes({**mix,slot:name,'skin':'light'},p,table) for p in('walk','sweep','dance','archer')};rows+=[A['walk'][::3],[*A['sweep'][::5],*A['archer'][::10]],[*A['dance'][3::4]]]
+    o=Image.new('RGBA',(8*S,len(rows)*S),bg)
+    for r,row in enumerate(rows):
+        for i,im in enumerate(row[:8]):o.alpha_composite(im,(i*S,r*S))
+    o.convert('RGB').save(out/f'{name}.png')
+    seq=[*A['walk']*2,*A['sweep'],*A['sweep'][::-1],*[f for k in(0,8,16) for f in(*A['dance'][k:k+8],*[A['dance'][k+7]]*8,*A['dance'][k:k+8][::-1])],*A['dance'][24:],*A['archer'],*[A['archer'][-1]]*15];g=[]
+    for im in seq:f=Image.new('RGBA',(S,S),bg);f.alpha_composite(im);g.append(f.convert('RGB').crop((30,20,482,500)))
+    pal=o.convert('RGB').resize((768,480)).quantize(255);g=[f.quantize(palette=pal,dither=0) for f in g];g[0].save(out/f'{name}.gif',save_all=True,append_images=g[1:],duration=30,loop=0);print('미리보기',out/f'{name}.png')
 if __name__=='__main__':
-    p=argparse.ArgumentParser();q=p.add_subparsers(dest='do',required=True);q.add_parser('guide');a=q.add_parser('add');a.add_argument('part',choices=PARTS);a.add_argument('name');a.add_argument('files',nargs='+');a.add_argument('--blue',action='store_true');a.add_argument('--colors',type=int,default=0);a.add_argument('--id');a.add_argument('--out',required=True);v=p.parse_args()
-    guide() if v.do=='guide' else add(v.part,v.name,v.files,v.out,v.blue,v.colors,v.id)
+    p=argparse.ArgumentParser();q=p.add_subparsers(dest='do',required=True);q.add_parser('guide');a=q.add_parser('add');a.add_argument('part',choices=PARTS);a.add_argument('name');a.add_argument('files',nargs='+');a.add_argument('--blue',action='store_true');a.add_argument('--id');a.add_argument('--out',required=True);v=p.parse_args()
+    guide() if v.do=='guide' else add(v.part,v.name,v.files,v.out,v.blue,v.id)

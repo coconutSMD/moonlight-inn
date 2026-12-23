@@ -12,5 +12,8 @@ try{
       const cols=T.sheets?.[p]?.[1]||names.length,W=cols*256,H=Math.ceil(names.length/cols)*256,out=new Uint8Array(W*H*4);
       names.forEach((n,k)=>C.paint(T,n,d,out,W,k%cols*256,Math.floor(k/cols)*256,ink));fs.writeFileSync(path.join(o.out,p+'.rgba'),out);sheets[p]=[W,H]}
     say({sheets});
+  }else if(job==='dye'){
+    const T=C.load(JSON.parse(fs.readFileSync(o.kit,'utf8'))),d=C.decode(o.code).design,ink=C.painter(d,T);
+    Object.keys(T.frames).forEach((n,k)=>{const out=new Uint8Array(512*512*4);C.paint(T,n,d,out,512,0,0,ink);fs.writeFileSync(path.join(o.out,k+'.rgba'),out)});say({});
   }else throw new Error('모르는 일: '+job);
 }catch(e){console.error(e.message);process.exit(1)}

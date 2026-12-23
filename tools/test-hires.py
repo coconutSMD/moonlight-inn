@@ -72,7 +72,7 @@ for m in re.finditer(r'image-rendering:pixelated', html):
         errors.append(f'index.html:{html.count(chr(10), 0, m.start()) + 1} 예상하지 않은 pixelated: {rule[:80]}')
 if "toggleAttribute('data-crisp'" not in html: errors.append('placeCamera 가 data-crisp 를 달지 않아요')
 
-# 캐릭터와 코스튬은 모두 256칸 도트다. 반투명한 칸이 있으면 키울 때 번진다.
+# 예전 캐릭터와 코스튬은 모두 256칸 도트다. 반투명한 칸이 있으면 키울 때 번진다.
 for f in sorted((ROOT / 'dev/img/keeper-hd').glob('*/*.webp')):
     if f.stem == 'icon': continue
     with Image.open(f) as im:
@@ -81,6 +81,22 @@ for f in sorted((ROOT / 'dev/img/keeper-hd').glob('*/*.webp')):
             errors.append(f'{f.relative_to(ROOT)} 은 한 칸 256px 이어야 해요 ({w}×{h})')
         levels = im.convert('RGBA').getchannel('A').histogram()
         if sum(levels[1:255]): errors.append(f'{f.relative_to(ROOT)} 에 반투명한 칸이 있어요')
+
+# 새 캐릭터는 512칸이다. 동작은 한 줄에 여섯 장면씩, 몸·옷은 256×232, 소품은 432×400만 잘라 담는다. 장면 수는 NEW_KEEPER_HEADS와 같다.
+# 받은 그림이 조금씩 다른 색으로 흩어지지 않게 한 장의 색은 정해진 색표 안에서만 쓴다.
+heads = re.search(r'const NEW_KEEPER_HEADS=\{(.*)\};', html)[1]
+scenes = {p: v.count('[') - 1 for p, v in re.findall(r'(\w+):(\[\[.*?\]\])', heads)}
+if set(scenes) != {'walk', 'sweep', 'dance', 'archer'}: errors.append(f'NEW_KEEPER_HEADS 의 동작이 달라요: {scenes}')
+for f in sorted((ROOT / 'dev/img/innkeeper').glob('*/*.webp')):
+    if f.stem == 'icon': continue
+    with Image.open(f) as im:
+        n = scenes.get(f.stem.split('-', 1)[1])
+        w, h = (432, 400) if f.parent.name == 'props' else (256, 232)
+        size = (w * 6, h * -(-n // 6)) if n else (512, 512)
+        if im.size != size: errors.append(f'{f.relative_to(ROOT)} 은 {size[0]}×{size[1]} 이어야 해요 ({im.size[0]}×{im.size[1]})')
+        rgba = im.convert('RGBA')
+        if sum(rgba.getchannel('A').histogram()[1:255]): errors.append(f'{f.relative_to(ROOT)} 에 반투명한 칸이 있어요')
+        if len(rgba.getcolors(1 << 24)) > 64: errors.append(f'{f.relative_to(ROOT)} 의 색이 너무 많아요')
 
 if errors:
     print('\n'.join(errors)); sys.exit(1)

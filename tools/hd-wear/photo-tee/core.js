@@ -289,7 +289,8 @@ function painter(d,T){
 }
 // 한 장면을 칠한다. codes는 {x,y,w,h,d}, 255는 빈 곳. out은 RGBA, 너비 W, 장면의 왼쪽 위 (ox,oy)
 function paint(T,name,d,out,W,ox=0,oy=0,ink=painter(d,T)){
-  const f=T.frames[name];for(let j=0;j<f.h;j++)for(let i=0;i<f.w;i++){const c=f.d[j*f.w+i];if(c===255)continue;const p=ink(c,f,f.x+i,f.y+j),o=((oy+f.y+j)*W+ox+f.x+i)*4;out[o]=p[0];out[o+1]=p[1];out[o+2]=p[2];out[o+3]=255}
+  // T.px가 있으면 받은 그림 크기의 판이다. 무늬 좌표는 언제나 256칸 도트로 센다
+  const f=T.frames[name],X=T.px?x=>(x+.5-256)/T.px+127.5:x=>x,Y=T.px?y=>(y+.5-484)/T.px+239.5:y=>y;for(let j=0;j<f.h;j++)for(let i=0;i<f.w;i++){const c=f.d[j*f.w+i];if(c===255)continue;const p=ink(c,f,X(f.x+i),Y(f.y+j)),o=((oy+f.y+j)*W+ox+f.x+i)*4;out[o]=p[0];out[o+1]=p[1];out[o+2]=p[2];out[o+3]=255}
 }
 // ---- 저장 ----
 const B64='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
