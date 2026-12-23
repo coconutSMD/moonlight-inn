@@ -330,21 +330,19 @@ def check_costume(browser, url):
     expect(wallet).to_have_text(['0', '10'])
     expect(offers.first).to_be_disabled()
 
-    # Changing the shelf must not move the sign, balances, menu or the start of the display.
+    # Changing the tab must not move the sign, balances or menu, and every tab uses a shelf of the same size.
     def shop_layout(tab):
         page.locator(f'[data-act="shop-tab"][data-id="{tab}"]').tap()
         return page.locator('.shop2').evaluate("""shop=>{
-            const main=shop.querySelector('.shop2-main');
-            const panel=shop.querySelector('.shop2-gacha') || main;
-            const fixed=shop.querySelectorAll('#shop-title, [data-shop-balance="gold"], [data-shop-balance="innTickets"], .shop2-tabs, .shop2-tabs button');
-            const origin=panel.getBoundingClientRect();
-            return [origin.left,origin.top,main.getBoundingClientRect().width,...Array.from(fixed,el=>{
+            const fixed=shop.querySelectorAll('.shop2-main, #shop-title, [data-shop-balance="gold"], [data-shop-balance="innTickets"], .shop2-tabs, .shop2-tabs button');
+            return Array.from(fixed,el=>{
                 const {left,top,width,height}=el.getBoundingClientRect();
                 return [left,top,width,height];
-            })];
+            });
         }""")
 
-    # The panel wraps the actual rows, with matching margins on opposite edges.
+    # The shelf runs to the foot of the shop but never gets taller than the 816x558 draw artwork.
+    # Goods fill it from the top, so only the space below the last row varies.
     def check_shelf(rows):
         assert page.locator('.shop2-main').evaluate("""(main,rows)=>{
             const box=main.getBoundingClientRect(), view=main.closest('#view').getBoundingClientRect();
@@ -352,15 +350,26 @@ def check_costume(browser, url):
             const cards=Array.from(main.querySelectorAll('article'),el=>el.getBoundingClientRect());
             const top=grid.top-box.top, bottom=box.bottom-grid.bottom;
             const left=grid.left-box.left, right=box.right-grid.right;
+            const full=Math.min(view.bottom-4-box.top, box.width*558/816);
             return new Set(cards.map(c=>c.top)).size===rows && box.bottom<=view.bottom &&
+                Math.abs(box.height-full)<1 &&
                 Math.abs(cards.at(-1).bottom-grid.bottom)<1 && Math.abs(cards[0].left-grid.left)<1 &&
-                Math.min(top,bottom,left,right)>=15 && Math.abs(top-bottom)<1 && Math.abs(left-right)<1 &&
+                Math.min(top,bottom,left,right)>=15 && top<25 && Math.abs(left-right)<1 &&
                 [...main.querySelectorAll('article img:not(.currency-icon)')].every(img=>{
                     const slot=img.parentElement.getBoundingClientRect(), icon=img.getBoundingClientRect();
                     return Math.abs(slot.width-slot.height)<1 && getComputedStyle(img).objectFit==='contain' &&
                         icon.top>slot.top && icon.bottom<slot.bottom && icon.left>slot.left && icon.right<slot.right;
                 });
         }""", rows)
+
+    # The draw artwork is centred inside the shelf's wooden rim and leaves only the rim above and below.
+    def check_stage():
+        assert page.locator('.shop2-gacha').evaluate("""el=>{
+            const box=el.closest('.shop2-main').getBoundingClientRect(), art=el.getBoundingClientRect();
+            const left=art.left-box.left, right=box.right-art.right;
+            return Math.abs(left-right)<1 && left>=9 &&
+                [art.top-box.top, box.bottom-art.bottom].every(gap=>gap>=9 && gap<13);
+        }""")
 
     def check_exchange(tab, price, icon):
         shelf = page.locator(f'.shop2-exchange[data-id="{tab}"]')
@@ -397,6 +406,7 @@ def check_costume(browser, url):
         check_shelf(1)
         expect(check_exchange('piece', '×10', 'icon-piece')).to_be_disabled()
         assert shop_layout('costume') == reference
+        check_stage()
     expect(draws).to_have_text('5')
     expect(pieces).to_have_text('5')
     expect(page.locator('.shop2-pull')).to_have_text(['×1', '×5'])
@@ -448,11 +458,11 @@ def check_costume(browser, url):
     colors = """rows=>rows.map(row=>['dt','dd','b','em'].map(tag=>getComputedStyle(row.querySelector(tag)).color))"""
 
     def check_box_frames(root):
-        # The visible stroke starts 10 source pixels inside each grade image.
+        # The visible stroke starts 40 source pixels inside each grade image (10px art saved at 4x).
         assert root.locator('.costume-tile > .grade-frame').evaluate_all("""frames=>frames.length>0 && frames.every(frame=>{
             const css=getComputedStyle(frame), rect=frame.getBoundingClientRect();
             const box=frame.parentElement.getBoundingClientRect();
-            const margin=10*parseFloat(css.borderImageWidth)/parseFloat(css.borderImageSlice);
+            const margin=40*parseFloat(css.borderImageWidth)/parseFloat(css.borderImageSlice);
             return Math.abs(parseFloat(css.borderImageOutset)-margin)<.5 &&
                 ['left','top','right','bottom'].every(side=>Math.abs(rect[side]-box[side])<.5);
         })""")
@@ -517,6 +527,13 @@ def check_costume(browser, url):
         categories.get_by_role('button', name=name, exact=True).tap()
         expect(active).to_have_accessible_name(name)
 
+    # Both buttons use the shared wooden face, which turns grey while there is nothing to restore or apply.
+    def check_actions():
+        for button in (reset, apply):
+            face = 'wood' if button.is_enabled() else 'disabled'
+            expect(button).to_have_css('border-image-source', re.compile(rf'/windows-f/button-{face}\.webp\?h='))
+            expect(button).to_have_css('background-image', 'none')
+
     expect_hats()
     choose('상의')
     expect(panel).not_to_contain_text('흰 티')
@@ -533,9 +550,9 @@ def check_costume(browser, url):
         const portrait=preview.querySelector('.keeper-figure').getBoundingClientRect();
         return a.top>=portrait.bottom && a.right<=b.left && b.right<=preview.getBoundingClientRect().right+1 &&
             a.top===b.top && Math.abs(a.width-b.width)<1 && a.height===b.height && a.height>=44 &&
-            buttons.every(el=>getComputedStyle(el).backgroundImage.includes('/costumes/frame.webp') &&
-                el.clientWidth+1>=el.scrollWidth && el.clientHeight+1>=el.scrollHeight);
+            buttons.every(el=>el.clientWidth+1>=el.scrollWidth && el.clientHeight+1>=el.scrollHeight);
     }""")
+    check_actions()
     back.tap()
     expect(page.locator('#keeper-title')).to_have_text('내 정보')
     expect(page.locator('.keeper-closet')).to_be_focused()
@@ -571,7 +588,7 @@ def check_costume(browser, url):
         before = wardrobe()
         button.evaluate("""(btn,numbers)=>{
             const random=Math.random;
-            const rolls=numbers.flatMap(n=>n==='퍼'?[.99,.75]:n==='스트링'?[.99,.25]:[0,(n-.5)/21]);
+            const rolls=numbers.flatMap(n=>n==='퍼'?[.99,.75]:n==='스트링'?[.99,.25]:[0,(n-.5)/22]);
             try{Math.random=()=>rolls.shift()??random();btn.click();}finally{Math.random=random;}
         }""", numbers)
         result = page.locator('.costume-results')
@@ -637,6 +654,7 @@ def check_costume(browser, url):
     # The first tee goes into the closet and five duplicates earn a piece each.
     draw(5, [1]*6)
     # Inspect the actual six drawings too. Only the five converted gems have blue facets.
+    # The shadows of the redrawn white tee are up to 22 levels bluer than red; the facets go far beyond 30.
     assert page.evaluate("""()=>{
         const canvas=window.drawFrame;
         const ctx=canvas.getContext('2d');
@@ -647,7 +665,7 @@ def check_costume(browser, url):
             for(let p=0;p<pixels.length;p+=4){
                 if(pixels[p+3]<200)continue;
                 opaque++;
-                if(pixels[p+2]>pixels[p]+15)blue++;
+                if(pixels[p+2]>pixels[p]+30)blue++;
             }
             return opaque>1000 && (i===0 ? blue===0 : blue>opaque*.1);
         }).every(Boolean);
@@ -664,7 +682,50 @@ def check_costume(browser, url):
     expect(page.locator('.wardrobe-slot')).to_have_count(1)
     expect(page.locator('.wardrobe-slot .costume-icon')).to_have_attribute('src', icon)
     slot = panel.locator('.wardrobe-slot')
-    preview = panel.locator('.wardrobe-preview img')
+    PREVIEW = '.wardrobe .wardrobe-preview img'
+    preview = page.locator(PREVIEW)
+
+    poses = ('front-right', 'right', 'back-right', 'back', 'back-left', 'left', 'front-left', 'front')
+    facings = ('앞오른쪽', '오른쪽', '뒤오른쪽', '뒷면', '뒤왼쪽', '왼쪽', '앞왼쪽', '정면')
+
+    def expect_look(image, *worn, pose='front-right', paint=False):
+        """Compare the game canvas with the original drawings, listed from the innermost layer.
+
+        The redrawn keeper (art/player/base3/dots) shows only while every worn piece has been redrawn.
+        One older piece brings back the older body and clothes (art/player/hd) for the whole figure.
+        """
+        layers = [[f'base3/dots/{name}/stand-{pose}.webp', 0, 0] for name in ('light' if paint else 'charcoal', *worn)]
+        if not all((ROOT / 'art/player' / path).is_file() for path, _, _ in layers):
+            cell = (poses.index(pose) + 1) % 8  # The sheets start from the front, four to a row.
+            layers = [[f'hd/{name}/standing.png', cell % 4 * 256, cell // 4 * 256]
+                      for name in ('004-peach-paint' if paint else '000-body', *worn)]
+        compare = """async ([image,layers])=>{
+            const img=document.querySelector(image), side=img.naturalWidth;
+            // Every dot of the 256px drawing becomes a square of whole pixels.
+            if(!img.complete || !side || side%256 || img.naturalHeight!==side)return false;
+            const canvas=document.createElement('canvas');
+            canvas.width=canvas.height=side;
+            const ctx=canvas.getContext('2d',{willReadFrequently:true});
+            ctx.drawImage(img,0,0);
+            const actual=ctx.getImageData(0,0,side,side).data;
+            ctx.clearRect(0,0,side,side);
+            ctx.imageSmoothingEnabled=false;
+            for(const [path,x,y] of layers){
+                const art=new Image();
+                art.src='/art/player/'+path;
+                await art.decode();
+                ctx.drawImage(art,x,y,256,256,0,0,side,side);
+            }
+            const expected=ctx.getImageData(0,0,side,side).data;
+            return actual.every((v,i)=>v===expected[i]);
+        }"""
+        # Drawing is asynchronous, so give this look a moment to replace the one before it.
+        # wait_for_function would accept the promise itself as true, so read each answer instead.
+        for _ in range(25):
+            if page.evaluate(compare, [image, layers]) is True:
+                return
+            page.wait_for_timeout(200)
+        raise AssertionError(f'{image} does not show {[path for path, _, _ in layers]}')
 
     def check_tee(saved, wearing, shorts=False):
         # The glow tracks saved equipment. The pressed state tracks the preview.
@@ -674,10 +735,12 @@ def check_costume(browser, url):
         assert wardrobe()['equipped'] == expected
         expect(slot).to_have_attribute('aria-pressed', 'true' if wearing else 'false')
         expect(panel.locator('.wardrobe-slot[data-equipped]')).to_have_count(int(saved))
-        expect(preview).to_have_attribute('src', re.compile('^data:image/' if wearing or shorts else 'stand-'))
+        pose = poses[facings.index(preview.get_attribute('alt').removeprefix('의상 미리보기 · '))]
+        expect_look(PREVIEW, *['002-black-shorts'] * shorts, *['001-white-tee'] * wearing, pose=pose)
         expect(apply).to_be_enabled(enabled=saved != wearing)
         turned = preview.get_attribute('alt') != '의상 미리보기 · 앞오른쪽'
         expect(reset).to_be_enabled(enabled=saved != wearing or turned)
+        check_actions()
         if saved == wearing:
             expect_empty_comparison()
 
@@ -711,7 +774,6 @@ def check_costume(browser, url):
         }""")
         assert panel.evaluate("""panel=>{
             const [left,middle,right]=[...panel.querySelector('.wardrobe-body').children].map(el=>el.getBoundingClientRect());
-            const sheet=panel.closest('.sheet');
             const portrait=panel.querySelector('.keeper-figure').getBoundingClientRect();
             const arrows=panel.querySelectorAll('.wardrobe-facing button');
             const paper=getComputedStyle(panel.querySelector('.wardrobe-body')).backgroundImage;
@@ -719,9 +781,15 @@ def check_costume(browser, url):
                 arrows.length===2 && [...arrows].every(button=>Math.abs(button.getBoundingClientRect().top-portrait.top)<6) &&
                 left.right<middle.left && middle.right<right.left &&
                 Math.abs((middle.left-left.right)-(right.left-middle.right))<1 &&
-                [left,right].every(rect=>Math.abs(rect.top-middle.top)<1 && Math.abs(rect.bottom-middle.bottom)<1) &&
-                sheet.scrollHeight<=sheet.clientHeight+1 && sheet.scrollWidth<=sheet.clientWidth+1;
+                [left,right].every(rect=>Math.abs(rect.top-middle.top)<1 && Math.abs(rect.bottom-middle.bottom)<1);
         }""")
+        # A window taller than its frame hides the bottom edges. Finish the other checks before failing on it.
+        over = panel.evaluate("""panel=>{
+            const sheet=panel.closest('.sheet');
+            return [sheet.scrollWidth-sheet.clientWidth, sheet.scrollHeight-sheet.clientHeight];
+        }""")
+        if max(over) > 1:
+            errors.append(f'{width}x{height} 화면에서 옷장이 창틀보다 가로 {over[0]}px, 세로 {over[1]}px 커서 잘림')
         assert grid.evaluate("""(grid,cols)=>{
             const cells=[...grid.querySelectorAll('li')].map(el=>el.getBoundingClientRect());
             const first=cells[0];
@@ -731,8 +799,6 @@ def check_costume(browser, url):
                     cell.y===cells[i-i%cols].y);
         }""", 5)
     check_tee(False, True)
-    # Compare the game canvas with each original 2x reference, including the wraparound.
-    poses = ('front-right', 'right', 'back-right', 'back', 'back-left', 'left', 'front-left', 'front')
     turn = page.locator('.wardrobe-facing [data-step="1"]')
     first = preview.get_attribute('src')
     choose('장갑')
@@ -741,25 +807,11 @@ def check_costume(browser, url):
     choose('상의')
     check_tee(False, True)
 
-    def check_poses(folder, reference_dir='on-player'):
+    # Turn through all eight directions, including the wraparound.
+    def check_poses(*worn, paint=False):
         first = preview.get_attribute('src')
         for pose in poses:
-            reference = ROOT / 'art/player/costumes' / folder / reference_dir / f'{pose}.png'
-            assert preview.evaluate("""async (img,png)=>{
-                const ref=new Image();
-                ref.src='data:image/png;base64,'+png;
-                await Promise.all([img.decode(),ref.decode()]);
-                const canvas=document.createElement('canvas');
-                canvas.width=canvas.height=128;
-                const ctx=canvas.getContext('2d',{willReadFrequently:true});
-                ctx.imageSmoothingEnabled=false;
-                ctx.drawImage(ref,0,0,128,128);
-                const expected=ctx.getImageData(0,0,128,128).data;
-                ctx.clearRect(0,0,128,128);
-                ctx.drawImage(img,0,0);
-                const actual=ctx.getImageData(0,0,128,128).data;
-                return actual.every((v,i)=>v===expected[i]);
-            }""", b64encode(reference.read_bytes()).decode()), pose
+            expect_look(PREVIEW, *worn, pose=pose, paint=paint)
             previous = preview.get_attribute('src')
             turn.click()
             expect(preview).not_to_have_attribute('src', previous)
@@ -818,7 +870,7 @@ def check_costume(browser, url):
     expect(slot.locator('img')).to_have_attribute('src', shorts_icon)
     expect(slot).to_have_attribute('aria-pressed', 'true')
     expect(preview).to_have_attribute('src', re.compile('^data:image/'))
-    check_poses('002-black-shorts')
+    check_poses('002-black-shorts', '001-white-tee')
     assert wardrobe()['equipped'] == {'top': 'costume-001'}
     click('wardrobe-apply')
     equipped = wardrobe()
@@ -826,7 +878,7 @@ def check_costume(browser, url):
                             equipped={'top':'costume-001', 'bottom':'costume-002'})
     page.reload()
     expect(page.locator('#loading')).to_be_hidden()
-    expect(page.locator('.kh-portrait img')).to_have_attribute('src', re.compile('^data:image/'))
+    expect_look('.kh-portrait img', '002-black-shorts', '001-white-tee', pose='front')
     assert wardrobe() == equipped
     click('settings')
     click('export')
@@ -843,10 +895,12 @@ def check_costume(browser, url):
     click('keeper')
     closet = page.locator('[data-keeper-info]').get_by_role('button', name='코스튬', exact=True)
     expect(closet).to_be_visible()
+    # The healing and costume buttons split the row under the name into equal halves.
     assert closet.evaluate("""button=>{
-        const box=button.getBoundingClientRect();
-        const name=button.parentElement.querySelector('.keeper-name').getBoundingClientRect();
-        return Math.abs(box.left-name.left)<1 && box.width<name.width && box.height>=44;
+        const [name,heal,box]=['.keeper-name','.lf-act','.keeper-closet'].map(css=>
+            button.parentElement.querySelector(css).getBoundingClientRect());
+        return Math.abs(heal.left-name.left)<1 && heal.right<box.left && Math.abs(box.right-name.right)<1 &&
+            Math.abs(heal.width-box.width)<1 && heal.top===box.top && heal.height===box.height && box.height>=44;
     }""")
     closet.tap()
     expect_hats()
@@ -891,12 +945,12 @@ def check_costume(browser, url):
     check_tee(False, False, shorts=True)
     expect(slot).not_to_have_attribute('aria-description', '현재 착용 중')
     back.tap()
-    expect(page.locator('[data-keeper-info] .keeper-figure img')).to_have_attribute('src', re.compile('^data:image/'))
+    expect_look('[data-keeper-info] .keeper-figure img', '002-black-shorts')
     closet.tap()
     choose('하의')
     expect(panel.locator('.wardrobe-slot[data-equipped]')).to_have_count(1)
     click('wardrobe-pick')
-    expect(preview).to_have_attribute('src', re.compile('stand-'))
+    expect_look(PREVIEW)
     click('wardrobe-apply')
     assert wardrobe()['equipped'] == {}
     expect(active).to_have_accessible_name('하의')
@@ -911,7 +965,7 @@ def check_costume(browser, url):
     expect(page.locator('#record-confirm')).to_be_hidden()
     assert wardrobe() == dict(equipped, tickets=2)
     assert page.evaluate('key=>JSON.parse(localStorage.getItem(key)).innTickets', KEY) == 10
-    expect(page.locator('.kh-portrait img')).to_have_attribute('src', re.compile('^data:image/'))
+    expect_look('.kh-portrait img', '002-black-shorts', '001-white-tee', pose='front')
     # Switching bottoms leaves the shirt on, with the skirt's bow above it in all eight poses.
     page.locator('#tabs [data-tab="shop"]').click()
     draw(1, [3], reduced=True)
@@ -927,7 +981,7 @@ def check_costume(browser, url):
     expect(slot.last).to_have_attribute('aria-pressed', 'true')
     expect(slot.last.locator('img')).to_have_attribute('src', skirt_icon)
     expect(preview).to_have_attribute('src', re.compile('^data:image/'))
-    check_poses('003-olive-skirt')
+    check_poses('001-white-tee', '003-olive-skirt')
     unpainted = preview.get_attribute('src')
     assert wardrobe()['equipped'] == equipped['equipped']
     click('wardrobe-apply')
@@ -965,8 +1019,8 @@ def check_costume(browser, url):
     click('wardrobe-pick')
     choose('하의')
     slot.last.tap()
-    expect(preview).to_have_attribute('src', re.compile('004-peach-paint/front-right'))
-    check_poses('004-peach-paint', 'standing')
+    expect_look(PREVIEW, paint=True)
+    check_poses(paint=True)
     click('wardrobe-clear')
     choose('장식')
     expect(preview).to_have_attribute('src', painted)
