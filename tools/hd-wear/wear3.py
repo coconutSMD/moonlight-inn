@@ -24,7 +24,12 @@ def cells(name):
     a=np.asarray(Image.open(ROOT/f'art/player/base3/wear/{name}.png').convert('RGB'));return {n:a[i//3*512:i//3*512+512,i%3*512:i%3*512+512] for i,n in enumerate(ORDER)}
 def palette(cs,n):
     q=np.concatenate([c[split(c)] for c in cs.values()]).astype(float);q=q[np.random.default_rng(1).permutation(len(q))[:16000]]
-    c,_=kmeans2(q*W,n,seed=4,minit='++');c=c/W;return c[np.argsort(c.sum(1))].clip(0,255).round()
+    c,_=kmeans2(q*W,n,seed=4,minit='++');c=c/W;P=c[np.argsort(c.sum(1))].clip(0,255).round()
+    # 마네킹과 닿은 외곽선에 섞인 초록빛은 가장 가까운 어두운 옷 색으로 바꾼다(초록 물건은 파랑 밑그림을 쓴다)
+    dark=P.sum(1)<P.sum(1).max()*.45;green=dark&(P[:,1]-P[:,[0,2]].max(1)>3);own=np.nonzero(dark&~green)[0]
+    if len(own):
+        for i in np.nonzero(green)[0]:P[i]=P[own[((P[own]-P[i])**2).sum(1).argmin()]]
+    return P
 def vote(big,P,thin=1,trim=1):
     """촘촘한 색 번호 판에서 도트마다 가장 많은 색을 고른다"""
     k=len(P)
