@@ -73,7 +73,10 @@ def slim(d,b,bottom):
     for y in range(ys[0]+1,min(ys[0]+30,N)):
         x=np.nonzero(on[y])[0]
         if len(x):m=np.ones(N,bool);m[x[0]:x[-1]+1]=False;o[y,m&~e[y]]=0
-    return o
+    low=np.zeros(d.shape,bool);low[ys[0]+8:]=True;belly=low&(d==1);g=belly.copy()      # 가랑이 밑으로 비치는 배도 지운다
+    for y in(-2,-1,0,1,2):
+        for x in(-2,-1,0,1,2):g|=np.roll(belly,(y,x),(0,1))
+    o[belly|(g&low&(d==0)&~on)]=0;return o
 def tuck(bottom,top,d,near=8,hip=170):
     """상의 옆으로 삐져나온 허리만 지운다. 들거나 굽힌 다리를 감싼 바지는 남긴다"""
     leg=np.zeros(d.shape,bool)
@@ -84,3 +87,15 @@ def tuck(bottom,top,d,near=8,hip=170):
             if np.nonzero(q.any(1))[0][0]>=hip:leg|=q
     from scipy.ndimage import distance_transform_edt as E
     b=bottom.copy();b[(wear3.tuck(bottom,top)[...,3]==0)&~(E(~leg)<=near)]=0;return b
+def seal(top,d,hip=162):
+    """몸 그림과 옷 그림의 손 크기가 조금 달라 생긴 틈을 옆의 옷 색으로 메운다. 가슴 아래에서만, 손은 건드리지 않는다"""
+    from scipy.ndimage import distance_transform_edt as E
+    on=top[...,3]>0;b=np.zeros(d.shape+(4,),'uint8');b[...,3]=255;b[...,0]=1;hand=arms(d,b)[...,3]>0;o=top.copy();gap=np.zeros(d.shape,bool)
+    for y in range(hip-12,np.nonzero(on.any(1))[0][-1]-2):
+        x=np.nonzero(on[y])[0]
+        if len(x):gap[y,x[0]:x[-1]+1]=~on[y,x[0]:x[-1]+1]&~hand[y,x[0]:x[-1]+1]
+    z,m=label(gap)
+    for c in range(1,m+1):
+        if (z==c).sum()>60 or np.nonzero((z==c).any(1))[0][0]<hip:gap[z==c]=False      # 큰 빈 곳과 드러난 어깨는 틈이 아니다
+    ok=on&(top[...,:3].astype(int).sum(-1)>420);i=E(~ok,return_distances=False,return_indices=True);o[gap]=top[i[0][gap],i[1][gap]];return o
+
