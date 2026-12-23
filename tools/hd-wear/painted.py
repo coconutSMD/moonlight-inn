@@ -1,6 +1,7 @@
-"""받은 옷 그림으로 게임에 쓸 시트를 만든다: python tools/hd-wear/painted.py <옷 폴더> [출력 폴더]
+"""받은 옷 그림으로 게임에 쓸 8방향 그림을 만든다: python tools/hd-wear/painted.py <옷 폴더> [출력 폴더]
 
-몸은 s-body, 옷은 s-<옷 폴더> 이름으로 저장한다. 옷장 아이콘은 앞모습에서 옷만 오려 만든다. 8방향은 한 칸 512px, 걷기·쓸기·춤은 384px.
+몸은 s-body, 옷은 s-<옷 폴더> 이름으로 저장한다. 옷장 아이콘은 앞모습에서 옷만 오려 만든다. 한 칸 512px.
+걷기·쓸기·춤은 cloth/가 옷을 천처럼 움직여 따로 만든다. jobs()의 나머지 자세는 밑그림 번호를 정할 때 쓴다.
 """
 import copy
 import sys
@@ -13,7 +14,6 @@ from PIL import Image, ImageChops, ImageFilter
 import motion as T
 from motion import KEYS, M, lerp, shift, track
 
-COLS={'walk':6,'sweep-start':6,'dance':12}
 WIDE={'025-plum-knit':5}                                                 # 바지 위에 내어 입는 상의: 밑단을 넓히는 칸 수
 def jobs():
     K=KEYS;S=K[0];I=K[6];out=[];d=lambda p:shift(p,4,.03)
@@ -37,11 +37,11 @@ def jobs():
     for i,p in enumerate((lerp(H,I,.25),H,shift(H,-1),lerp(H,I,.12),lerp(H,I,.7),shift(I,3,.03),shift(I,-1),I)):out.append(('battle',12+i,p,(5,6),None))
     return out
 def frames():
-    """게임 장면 전체. 바지가 접히지 않도록 다리를 바지 밑그림 자세 가까이에 둔다."""
+    """서 있는 장면. 바지가 접히지 않도록 다리를 바지 밑그림 자세 가까이에 둔다."""
     import bottoms as B
     out=[]
     for n,i,p,k,b in jobs():
-        if n=='battle':continue                                            # 전투는 선 그림을 쓴다. 이 자세는 바지 밑그림 번호에만 남아 있다
+        if not n.startswith('stand'):continue
         q=KEYS[T.nearest(p,k) if isinstance(k,tuple) else k];d=(p['hip']-p['neck'])-(q['hip']-q['neck']);L=np.hypot(*d);d=d*(np.tanh(L/3)*3/max(L,1e-6)-1)
         p=copy.deepcopy(p);p['hip']=p['hip']+d                              # 허리가 그림보다 많이 기울면 상의가 번진다
         for s in('near','far'):p[s]['hip']=p[s]['hip']+d
@@ -56,7 +56,6 @@ def one(j):
     else:body,wear=T.parts(ART,p,k,b,WIDE.get(name,0))
     for a in(body,wear):
         im=Image.fromarray((a*255).clip(0,255).round().astype('uint8'),'RGBa')
-        if not n.startswith('stand'):im=im.resize((384,384),Image.LANCZOS)
         o.append(im.convert('RGBA'))
     return n,i,o
 def letters(im,box):
@@ -76,8 +75,7 @@ if __name__=='__main__':
         for n,i,o in pool.imap_unordered(one,frames(),4):
             for who,im in zip(('s-body','s-'+name),o):sheets.setdefault((who,n),{})[i]=im
     for (who,n),fr in sheets.items():
-        d=OUT/who;d.mkdir(parents=True,exist_ok=True);c=COLS.get(n,1);w=fr[0].width;page=Image.new('RGBA',(w*c,w*-(-len(fr)//c)))
-        for i,im in fr.items():page.paste(im,(i%c*w,i//c*w))
+        d=OUT/who;d.mkdir(parents=True,exist_ok=True);page=fr[0]
         save=lambda im,f:im.save(d/f,quality=92,alpha_quality=100,method=5)
         save(page,n+'.webp')
         if n.endswith('right'):
