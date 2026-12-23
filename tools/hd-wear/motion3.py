@@ -23,6 +23,9 @@ def place(l,out,dx=0,dy=0):
 def man(c):
     """마네킹 색 번호: 0 외곽선 1 몸통 2 가까운 팔다리 3 먼 팔다리 4 그 밖"""
     a=c.astype(int);l=((a[...,None,:]-KEY)**2).sum(-1).argmin(-1);l[split(c)]=4;return l
+def neck(l):
+    """목 위쪽 높이와 가로 가운데. 머리와 머리카락을 여기에 얹는다"""
+    m=l==1;z,_=label(m);m=z==np.bincount(z[m]).argmax();t=np.nonzero(m.sum(1)>40)[0].min();r=np.nonzero(m[t+22])[0];return int(t),(r.min()+r.max())/2,int(r.max()-r.min())
 def body(c):
     b=place(man(c),4);return np.stack([(b==k).reshape(N,Q,N,Q).sum((1,3)) for k in range(5)],-1).argmax(-1)
 def offset(c,ref,top):
