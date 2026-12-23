@@ -132,8 +132,17 @@ if (api.PUBLIC !== undefined) {
   if (release) assert.deepStrictEqual(release.sections.map(section => section.title), [
     '새로운 손님이 왔습니다!', '출석 이벤트를 시작합니다!', '배경음악이 추가되었습니다', '시스템 개선', '버그 수정'
   ]);
-  assert.strictEqual(api.LATEST_NEWS, api.NEWS[0].id || api.NEWS[0].v);
-  if (api.PUBLIC_VERSION === '1.9') assert.notStrictEqual(api.LATEST_NEWS, '1.9');
+  assert.strictEqual(api.LATEST_NEWS, api.NEWS[0].v);
+  const smallUpdate = api.NEWS.find(news => news.v === '1.8.6');
+  if (smallUpdate) {
+    assert.strictEqual(smallUpdate.headline, '소규모 업데이트');
+    assert.deepStrictEqual(smallUpdate.sections.map(section => section.title), [
+      '신규 시설 - 찜질방', '여관 최대 레벨 상향', '주인님, 찜질방에 니트를 입고 가시게요?', '온천 밸런스 조정', '화면 개선 및 버그 수정'
+    ]);
+    assert.deepStrictEqual(smallUpdate.sections[0].notes, ['여관 8레벨에 찜질방 해금']);
+    assert.deepStrictEqual(smallUpdate.sections[2].notes, ['코스튬 일반 등급 상의 1종 추가']);
+    assert.deepStrictEqual(smallUpdate.sections[3].notes, ['레벨당 수익 소폭 상승']);
+  }
   // 식당·상점 해금 전에도 접속 선물을 받고, 창을 닫거나 전부 써도 다시 받지 않는다.
   const commonBook='recipe-book:일반';
   for (const inn of [1, 6]) {
