@@ -74,3 +74,13 @@ def slim(d,b,bottom):
         x=np.nonzero(on[y])[0]
         if len(x):m=np.ones(N,bool);m[x[0]:x[-1]+1]=False;o[y,m&~e[y]]=0
     return o
+def tuck(bottom,top,d,near=8,hip=170):
+    """상의 옆으로 삐져나온 허리만 지운다. 들거나 굽힌 다리를 감싼 바지는 남긴다"""
+    leg=np.zeros(d.shape,bool)
+    for k in(2,3):
+        z,m=label(d==k)
+        for c in range(1,m+1):
+            q=z==c
+            if np.nonzero(q.any(1))[0][0]>=hip:leg|=q
+    from scipy.ndimage import distance_transform_edt as E
+    b=bottom.copy();b[(wear3.tuck(bottom,top)[...,3]==0)&~(E(~leg)<=near)]=0;return b
