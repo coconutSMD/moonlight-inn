@@ -87,7 +87,7 @@ def tuck(bottom,top,d,near=8,hip=170):
             if np.nonzero(q.any(1))[0][0]>=hip:leg|=q
     from scipy.ndimage import distance_transform_edt as E
     b=bottom.copy();b[(wear3.tuck(bottom,top)[...,3]==0)&~(E(~leg)<=near)]=0;return b
-def seal(top,d,hip=162):
+def seal(top,d,bottom=None,hip=162):
     """몸 그림과 옷 그림의 손 크기가 조금 달라 생긴 틈을 옆의 옷 색으로 메운다. 가슴 아래에서만, 손은 건드리지 않는다"""
     from scipy.ndimage import distance_transform_edt as E
     on=top[...,3]>0;b=np.zeros(d.shape+(4,),'uint8');b[...,3]=255;b[...,0]=1;hand=arms(d,b)[...,3]>0;o=top.copy();gap=np.zeros(d.shape,bool)
@@ -97,5 +97,9 @@ def seal(top,d,hip=162):
     z,m=label(gap)
     for c in range(1,m+1):
         if (z==c).sum()>60 or np.nonzero((z==c).any(1))[0][0]<hip:gap[z==c]=False      # 큰 빈 곳과 드러난 어깨는 틈이 아니다
+    if bottom is not None:      # 상의 안쪽으로 비치는 하의는 언제나 틈이다
+        for y in range(hip-12,np.nonzero(on.any(1))[0][-1]-6):
+            x=np.nonzero(on[y])[0]
+            if len(x):s=slice(x[0],x[-1]+1);gap[y,s]|=(bottom[y,s,3]>0)&~on[y,s]&~hand[y,s]
     ok=on&(top[...,:3].astype(int).sum(-1)>420);i=E(~ok,return_distances=False,return_indices=True);o[gap]=top[i[0][gap],i[1][gap]];return o
 
