@@ -4,9 +4,11 @@
 기본 캐릭터에는 이목구비가 없다. 눈·입·볼터치는 표정 코스튬(face)이다. 아직 게임에는 연결하지 않았다.
 """
 import sys
+from pathlib import Path
 import numpy as np
 from PIL import Image,ImageDraw
 N=256;K=3.15;OX,OY=80,148.6                                                              # 한 칸이 도트 몇 개인지, 앞볼과 턱의 자리
+BASE=Path(__file__).resolve().parents[2]/'art/player/base3'
 LIGHT=dict(ink=(44,24,34),t=[(255,248,243),(255,233,226),(247,208,204),(226,172,176)])
 CHAR=dict(ink=(22,17,26),t=[(108,101,114),(84,78,90),(66,60,72),(50,44,56)])
 class Page:
@@ -124,8 +126,33 @@ def guide(path):
     """챗지피티에 넣는 밑그림. 1024x1536, 배경 #FF00FF, 발바닥 y=1440, 글자는 넣지 않는다."""
     n=1536;k=20.4;p=Page(k,n,512-18.6*k,1440-29*k,14);g=dict(ink=(30,26,34),t=[(186,184,192),(172,170,178),(148,146,156),(126,124,134)])
     body(p,g);head(p,g);b=Image.new('RGBA',(1024,n),(255,0,255,255));b.alpha_composite(p.image().crop((0,0,1024,n)));b.convert('RGB').save(path)
+PAINT=np.array([[122,106,122],[90,76,90],[64,53,66],[16,11,18]])                             # 받은 그림의 밝은 면·기본·그림자·외곽선
+CUTS={'front-left':('01-비스듬히',20.4,512-18.6*20.4,1440-29*20.4,84),'front':('02-네방향',8.7,192,880-29*8.7,128),'left':('02-네방향',8.7,576-18.6*8.7,880-29*8.7,85),'back-left':('02-네방향',8.7,960-18.6*8.7,880-29*8.7,84),'back':('02-네방향',8.7,1344,880-29*8.7,128)}
+def cut(name,sk):
+    """받은 그림 한 방향을 256칸 도트로 찍는다. 발 가운데가 x=128, 발바닥이 y=240이다."""
+    src,g,gx,gy,ox=CUTS[name];a=np.asarray(Image.open(BASE/(src+'.webp')).convert('RGB')).astype(int);h,w=a.shape[:2]
+    if src!='01-비스듬히':a=a[:,int(gx//384*384):int(gx//384*384)+384];gx-=gx//384*384;w=384
+    lab=((a[...,None,:]-PAINT)**2).sum(-1).argmin(-1);lab[(a[...,0]-a[...,1]>90)&(a[...,2]-a[...,1]>90)]=4
+    Q=6;j=(np.arange(N*Q)+.5)/Q;sx=np.floor((j-ox)/K*g+gx).astype(int);sy=np.floor((j-OY)/K*g+gy).astype(int);u=(sx>=0)&(sx<w);v=(sy>=0)&(sy<h)
+    big=np.full((N*Q,N*Q),4);big[np.ix_(v,u)]=lab[np.ix_(sy[v],sx[u])]
+    n=np.stack([(big==k).reshape(N,Q,N,Q).sum((1,3)) for k in range(5)],-1)*np.array([1,1,1,1.15 if g>20 else .45,1]);l=n.argmax(-1)      # 두 장의 외곽선 굵기를 두 도트로 맞춘다
+    for _ in range(2):                                                                    # 홀로 떨어진 점은 둘레 색으로
+        p=np.pad(l,1,mode='edge');b=np.stack([p[:-2,1:-1],p[2:,1:-1],p[1:-1,:-2],p[1:-1,2:]],-1);most=np.stack([(b==k).sum(-1) for k in range(5)],-1).argmax(-1);l=np.where((b==l[...,None]).any(-1),l,most)
+    for _ in range(3):m=l!=4;l[m&~erode(m)&(l!=3)]=4                                          # 외곽선 밖에 묻은 점
+    if name=='left':                                                                      # 뒤쪽 다리 윗모서리를 비스듬히 깎는다
+        yy,xx=np.mgrid[:N,:N];l[(yy>204)&(yy<216)&(xx<118.6+(212-yy)*.45)&(xx>110)]=4;m=l!=4;e=m&~erode(m);l[e&(yy>204)&(yy<216)&(xx<125)]=3
+    o=np.zeros((N,N,4),'uint8')
+    for k,c in enumerate(sk['t'][:3]+[sk['ink']]):o[l==k]=(*c,255)
+    return o
+def dots(folder):
+    """여덟 방향 그림을 모두 만든다. 오른쪽은 왼쪽을 뒤집는다."""
+    for skin,sk in(('charcoal',CHAR),('light',LIGHT)):
+        d=Path(folder)/skin;d.mkdir(parents=True,exist_ok=True)
+        for n in CUTS:
+            a=cut(n,sk);Image.fromarray(a).save(d/f'stand-{n}.webp',lossless=True,exact=True)
+            if 'left' in n:Image.fromarray(a[:,::-1]).save(d/f"stand-{n.replace('left','right')}.webp",lossless=True,exact=True)
 if __name__=='__main__':
-    if sys.argv[1] in('guide','sheet'):globals()[sys.argv[1]](sys.argv[2]);sys.exit()
+    if sys.argv[1] in('guide','sheet','dots'):globals()[sys.argv[1]](sys.argv[2]);sys.exit()
     o=Image.new('RGBA',(4*640,700),(236,230,220,255))
     for i,(sk,f) in enumerate(((CHAR,0),(LIGHT,0),(LIGHT,1))):
         p=Page();body(p,sk);head(p,sk);f and face(p,sk);o.alpha_composite(p.image().resize((768,768),0).crop((64,60,704,760)),(i*640,0))
