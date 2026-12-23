@@ -19,7 +19,7 @@ const api = new Function(script.slice(a, b) + `;return {
   LATEST_NEWS: typeof LATEST_NEWS!=='undefined'?LATEST_NEWS:undefined,
   newState: typeof newState!=='undefined'?newState:undefined,
   MINIGAMES: typeof MINIGAMES!=='undefined'?MINIGAMES:undefined,
-  roomCap, LAST_BUILDABLE_INN, upgradeInn, finishDueWork, merchantGoods, COSTUMES, costumeOpen, wardrobeOpen,
+  SAUNA, HOT_SPRING, KEEPER_HD, COSTUME_POOLS, roomCap, LAST_BUILDABLE_INN, upgradeInn, finishDueWork, merchantGoods, COSTUMES, costumeOpen, wardrobeOpen,
   load(raw) { state = parseSave(raw); return state; },
   buyInnTickets, exchangeCostumeTicket, drawCostumes, parseSave, workDuration,
   GUESTS, ATLAS_PLACES, ITEM_CATALOG, RECIPE_CATALOG, GUEST_ADVENTURE_RULES,
@@ -133,6 +133,16 @@ if (api.PUBLIC !== undefined) {
     '새로운 손님이 왔습니다!', '출석 이벤트를 시작합니다!', '배경음악이 추가되었습니다', '시스템 개선', '버그 수정'
   ]);
   assert.strictEqual(api.LATEST_NEWS, api.NEWS[0].v);
+  const smallUpdate = api.NEWS.find(news => news.v === '1.8.6');
+  if (smallUpdate) {
+    assert.strictEqual(smallUpdate.headline, '소규모 업데이트');
+    assert.deepStrictEqual(smallUpdate.sections.map(section => section.title), [
+      '신규 시설 - 찜질방', '여관 최대 레벨 상향', '주인님, 찜질방에 니트를 입고 가시게요?', '온천 밸런스 조정', '화면 개선 및 버그 수정'
+    ]);
+    assert.deepStrictEqual(smallUpdate.sections[0].notes, ['여관 8레벨에 찜질방 해금']);
+    assert.deepStrictEqual(smallUpdate.sections[2].notes, ['코스튬 일반 등급 상의 1종 추가']);
+    assert.deepStrictEqual(smallUpdate.sections[3].notes, ['레벨당 수익 소폭 상승']);
+  }
   // 식당·상점 해금 전에도 접속 선물을 받고, 창을 닫거나 전부 써도 다시 받지 않는다.
   const commonBook='recipe-book:일반';
   for (const inn of [1, 6]) {
@@ -177,19 +187,44 @@ if (api.PUBLIC !== undefined) {
   const fresh = api.newState();
   assert.strictEqual(fresh.guestWorld.readNews, api.LATEST_NEWS, '새로 시작하면 뉴스 점이 없어야 해요');
   assert.strictEqual(fresh.season, api.SAVE_SEASON, '새 저장에 개업 이후 표시가 있어야 해요');
-  // 미니게임과 여관 7레벨은 공개판에도 있고, 개발자 도구와 개발판 뉴스는 제외된다.
+  // 미니게임과 여관 8레벨은 공개판에도 있고, 개발자 도구와 개발판 뉴스는 제외된다.
   assert.doesNotMatch(html, /dev-duck-stage|devDuckPreview|grantDevRecipeBooks|grantDevFarmSeeds|grantDevGold|grantDevCostumes|setQuickWork|dev-gold|dev-draw-tickets|DEV_DRAW_TICKETS|dev-costumes|dev-quick|dev-controls|devAttendance|DEV_NEWS|show me the money|no time no mercy|perfWrap|dev-perf|moonlight-inn-perf/i);
   assert.deepStrictEqual(api.MINIGAMES.map(game => game.id), ['sweep', 'dance', 'cards', 'shisen', 'archery']);
   assert.match(html, /advGame=playShisen\(run\)/);
   assert.match(html, /advGame=playArchery\(run\)/);
-  assert.doesNotMatch(html, /plum-knit|costume-025|s-012-wide-denim/);
+  assert.ok(api.COSTUME_POOLS.find(p => p.grade === '일반').items.some(item => item.id === 'costume-025' && item.name === '플럼 니트'));
+  assert.deepStrictEqual(api.KEEPER_HD.smooth.ids, ['costume-025']);
+  assert.ok(api.KEEPER_HD.smooth.battle['costume-025']);
+  for (const src of JSON.stringify(api.KEEPER_HD).match(/img\/keeper-hd\/[\w./-]+\.webp/g)) {
+    assert.ok(fs.existsSync(path.join(__dirname, '..', src)), src);
+  }
   assert.strictEqual(api.MINIGAMES.find(game => game.id === 'dance').rounds, 3);
   assert.match(html, /advGame=playDance\(run\)/);
-  assert.strictEqual(api.LAST_BUILDABLE_INN, 7);
+  assert.strictEqual(api.LAST_BUILDABLE_INN, 8);
   assert.strictEqual(api.roomCap(7), 6);
-  for (const state of ['empty', 'occupied']) for (const light of ['day', 'moon']) {
-    const file = 'img/tent-7-' + state + '-' + light + '.webp';
-    assert.ok(html.includes(file) && fs.existsSync(path.join(__dirname, '..', file)), file);
+  assert.strictEqual(api.roomCap(8), 7);
+  assert.deepStrictEqual(api.innArtSize(8), {w:448, h:256});
+  assert.deepStrictEqual([world.inn8.w,world.inn8.h,world.inn8.doorX,world.inn8.frames], [448,256,219,12]);
+  for (const level of [1,2,3]) {
+    for (const pose of ['dayIdle','dayOccupied','daySteam','moonIdle','moonOccupied','moonSteam']) {
+      const src=world.sauna[level][pose].split('?')[0];
+      assert.ok(fs.existsSync(path.join(__dirname, '..', src)), src);
+    }
+  }
+  for (const level of [1,2]) {
+    const s={inn:8,saunaLevel:level,hotSpringLevel:level};
+    assert.ok(api.SAUNA.unlocked(s));
+    assert.strictEqual(api.SAUNA.capacity(s), level);
+    assert.strictEqual(api.SAUNA.ratePerBlock(s), 4+level);
+    assert.strictEqual(api.HOT_SPRING.ratePerBlock(s), 4+level);
+  }
+  assert.ok(!api.SAUNA.unlocked({inn:7,saunaLevel:1}));
+  assert.ok(!api.SAUNA.unlocked({inn:8,saunaLevel:3}));
+  for (let level=7; level<=api.LAST_BUILDABLE_INN; level++) {
+    for (const state of ['empty', 'occupied']) for (const light of ['day', 'moon']) {
+      const file = 'img/tent-' + level + '-' + state + '-' + light + '.webp';
+      assert.ok(world['inn'+level][state][light].split('?')[0]===file && fs.existsSync(path.join(__dirname, '..', file)), file);
+    }
   }
   assert.strictEqual(api.roomCap(6), 5);
   assert.match(html, /"inn6"/);
@@ -210,10 +245,14 @@ if (api.PUBLIC !== undefined) {
     assert.deepStrictEqual(crops.sort(), level === 2 ? ['crop:감자', 'crop:당근', 'crop:무'] : []);
     assert.ok(![...api.merchantGoods(level, fresh).keys()].some(id => id.startsWith('crop:')));
   }
-  // 현재 공개판과 다음 공개판 생성본에서 각각 실제로 포함한 의상과 등록 목록을 대조한다.
+  // 기존 24종은 상점 폴더를, 플럼 니트는 전용 고화질 그림을 사용한다.
   const costumeDirs = fs.readdirSync(path.join(__dirname, '..', 'img/shop/costumes')).filter(name => /^\d{3}-/.test(name)).sort();
-  assert.ok(costumeDirs.length >= 24);
-  assert.deepStrictEqual(api.COSTUMES.map(item => item.icon.split('/')[3]), costumeDirs);
+  assert.strictEqual(costumeDirs.length, 24);
+  assert.deepStrictEqual(api.COSTUMES.slice(0, 24).map(item => item.icon.split('/')[3]), costumeDirs);
+  assert.strictEqual(api.COSTUMES.length, 25);
+  const knit = api.COSTUMES[24];
+  assert.strictEqual(knit.id, 'costume-025');
+  assert.ok(fs.existsSync(path.join(__dirname, '..', knit.icon.split('?')[0])));
   assert.ok(!api.costumeOpen(fresh) && !api.wardrobeOpen(fresh));
   // 공개판 1.4.3은 옷장과 선물 이력이 없었다. 복원하고 뽑기권을 쓴 뒤에도 선물을 다시 주지 않는다.
   const older = { ...fresh, inn: 5, restaurantBuilt: true, gold: 12000, openingCue: '',

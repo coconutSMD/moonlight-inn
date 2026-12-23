@@ -70,10 +70,11 @@ def slim(d,b,bottom):
     on=bottom[...,3]>0;ys=np.nonzero(on.any(1))[0];o=b.copy();limb=np.isin(d,(2,3));e=limb.copy()
     for y in(-2,-1,0,1,2):
         for x in(-2,-1,0,1,2):e|=np.roll(limb,(y,x),(0,1))
+    xs=np.nonzero(on.any(0))[0];cx=np.clip(np.arange(N),xs[0],xs[-1]);waist=on.argmax(0)[cx];under=np.arange(N)[:,None]>waist[None]      # 기울어진 허리: 세로줄마다 허리선 아래만 지운다
     for y in range(ys[0]+1,min(ys[0]+30,N)):
         x=np.nonzero(on[y])[0]
-        if len(x):m=np.ones(N,bool);m[x[0]:x[-1]+1]=False;o[y,m&~e[y]]=0
-    low=np.zeros(d.shape,bool);low[ys[0]+8:]=True;belly=low&(d==1);g=belly.copy()      # 가랑이 밑으로 비치는 배도 지운다
+        if len(x):m=np.ones(N,bool);m[x[0]:x[-1]+1]=False;o[y,m&~e[y]&under[y]]=0
+    low=np.zeros(d.shape,bool);low[ys[0]+8:]=True;low&=under;belly=low&(d==1);g=belly.copy()      # 가랑이 밑으로 비치는 배도 지운다
     for y in(-2,-1,0,1,2):
         for x in(-2,-1,0,1,2):g|=np.roll(belly,(y,x),(0,1))
     o[belly|(g&low&(d==0)&~on)]=0;return o

@@ -215,8 +215,9 @@ async function dress({figures,steps}){
   for(let n=0;n<figures.length;n++){
     const j=steps[n],big=refine(figures[n]);
     g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,608,608);g.drawImage(big,32,32,512,512);g.setTransform(4,0,0,4,32,32);
-    drawBow(g,j);
-    for(const [x,y] of [j.grip,j.nock]){g.save();g.beginPath();g.arc(x-.2,y+.1,4.75,0,TAU);g.clip();g.drawImage(big,0,0,128,128);g.restore();}
+    // armed: 새 모습은 활과 화살이 그림에 들어 있다.
+    if(!j.armed)drawBow(g,j);
+    for(const [x,y] of j.armed?[]:[j.grip,j.nock]){g.save();g.beginPath();g.arc(x-.2,y+.1,4.75,0,TAU);g.clip();g.drawImage(big,0,0,128,128);g.restore();}
     o.drawImage(c,n%COLS*CELL,Math.floor(n/COLS)*CELL);
     if(n%3===2)await new Promise(r=>setTimeout(r));
   }

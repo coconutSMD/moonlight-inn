@@ -830,8 +830,8 @@ def open_ticket_page(browser, url, *, capture=False, **extra):
         const ids=['dodoring','bami','haeba','puru','dor','solpangu'];
         localStorage.setItem('test:codex:moonlight-inn-v1:dev:confirmed-release','999.0/999.0');
         localStorage.setItem('test:codex:dev:moonlight-inn-v1', JSON.stringify({
-            v:1,season:1,innkeeper:'솔잎',inn:6,gold:4500,boardBuilt:true,...extra,
-            examGiftClaimed:true,examGiftMaterialsClaimed:true,welcomeLevels:[2,3,5],battleGuideDone:true,
+            v:1,season:1,innkeeper:'솔잎',inn:6,gold:4500,boardBuilt:true,battleGuideDone:true,...extra,
+            examGiftClaimed:true,examGiftMaterialsClaimed:true,welcomeLevels:[2,3,5],
             heroes:{},parties:[],guests:[],openingCue:'',dodoringLetter:'read',nextGuest:1e12,lastSeen:Date.now(),
             discovered:ids,guestWorld:{introduced:ids,guestbookGuide:'read',itemGuide:'read',merchantGuide:'read',preferenceGuide:'read',...extra.guestWorld}
         }));
@@ -1687,6 +1687,15 @@ def check_shop_grade_labels(browser, url):
     ctx.close()
 
 
+def check_battle_guide_contrast(browser, url):
+    """The centered battle guide uses the same cream text as other walnut panels."""
+    ctx, page, _ = open_ticket_page(browser, url, battleGuideDone=False)
+    copy = page.locator('#upgrade-guide[data-battle="window"] #book-guide-copy')
+    expect(copy).to_be_visible()
+    expect(copy).to_have_css("color", "rgb(255, 237, 199)")
+    ctx.close()
+
+
 def check_shop_and_battle_tickets(browser, url):
     """Spend the same inn-ticket balance from the shop and both mana shortcuts."""
     start = datetime(2026, 12, 20, 4, tzinfo=timezone.utc)
@@ -2038,10 +2047,13 @@ def check_item_backgrounds(browser, url):
     page.get_by_role("button", name="여관 정보와 업그레이드").tap()
     panel = page.get_by_role("dialog", name="여관 정보", exact=True)
     expect(panel.locator(".inn-current")).to_have_text("여관 7레벨")
-    stats = panel.locator(".inn-next .mut + .inn-stats")
+    expect(panel.locator(".inn-benefits")).to_contain_text("8레벨 업그레이드")
+    expect(panel.locator(".inn-benefits")).to_contain_text("찜질방")
+    expect(panel.locator(".inn-bill")).to_contain_text("6시간")
+    stats = panel.locator(".inn-benefits .inn-stats")
     expect(stats.locator("dt")).to_have_text(["객실", "10분당 숙박비", "숙박 시간"])
     expect(stats.locator("dt > :is(svg, img)")).to_have_count(3)
-    expect(stats.locator("dd")).to_have_text(["6개", "10골드", "30분~4시간"])
+    expect(stats.locator("dd")).to_have_text(["6개 → 7개", "10골드 → 11골드", "30분~4시간 → 30분~5시간"])
     assert panel.evaluate("el => el.scrollHeight <= el.clientHeight && el.scrollWidth <= el.clientWidth")
     panel.get_by_role("button", name="닫기").tap()
     rooms = page.locator(".room-count").inner_text()
@@ -3889,11 +3901,16 @@ def check_spring_upgrade(browser, url, captures=None):
     upgrade.tap()
     expect(page.locator("#r-gold")).to_have_text("0")
     expect(pool).to_have_accessible_name("온천 업그레이드 중")
-    # The post meets the rear bank at the middle of the basin (sprite row 148).
+    # The sign must paint above the water even where it overlaps the basin.
     assert pool.evaluate("""el=>{
-        const sign=el.querySelector('.build-sign').getBoundingClientRect(),bank=el.querySelector('.spring-basin').getBoundingClientRect();
-        const rear=bank.top+bank.height*148/256;
-        return sign.bottom>=rear && el.querySelector('progress').getBoundingClientRect().bottom<=rear;
+        const sign=el.querySelector('.build-sign'), basin=el.querySelector('.spring-basin');
+        const bank=basin.getBoundingClientRect(), rear=bank.top+bank.height*148/256;
+        const bar=sign.querySelector('progress').getBoundingClientRect();
+        const events=basin.style.pointerEvents;
+        basin.style.pointerEvents='auto';
+        const top=document.elementFromPoint(bar.left+bar.width/2,bar.top+bar.height/2);
+        basin.style.pointerEvents=events;
+        return sign.contains(top) && sign.getBoundingClientRect().bottom>=rear && bar.bottom<=rear;
     }""")
     page.clock.fast_forward(45*60000)
     expect(pool.locator("progress")).to_have_js_property("value", 0.5)
@@ -3908,12 +3925,15 @@ def check_spring_upgrade(browser, url, captures=None):
     expect(panel.locator("progress.build-bar")).to_have_count(1)
     page.clock.fast_forward(60000)
     scene = page.get_by_role("region", name="솔팡우와의 첫 만남")
+    expect(scene).to_be_hidden()
+    expect(panel.locator(".board-build-status")).to_have_text("공사 완료")
+    panel.get_by_role("button", name="닫기", exact=True).tap()
     expect(scene).to_be_visible()
     expect(panel).to_have_count(0)
     scene.get_by_role("button", name="장면 건너뛰기").tap()
     page.get_by_role("alertdialog").get_by_role("button", name="건너뛰기", exact=True).tap()
     expect(panel).to_have_accessible_name("온천 2레벨 업그레이드 완료!")
-    expect(panel.locator(".completion-stats dd")).to_have_text("1명 → 2명")
+    expect(panel.locator(".completion-stats dd")).to_have_text(["1명 → 2명", "5골드 → 6골드"])
     expect(panel.locator(".completion-art")).to_have_attribute("src", asset_url("img/hot-spring/stone-steps.webp"))
     if captures:
         page.screenshot(path=captures / "moryang-spring2-complete.png")
@@ -3944,7 +3964,7 @@ def check_spring_upgrade(browser, url, captures=None):
     page.reload()
     pool.tap()
     expect(panel.locator("#spring-occupancy")).to_contain_text("2 / 2")
-    expect(panel).to_contain_text("10분당 5골드")
+    expect(panel).to_contain_text("10분당 6골드")
     expect(panel.locator("[data-act=build-spring]")).to_have_count(0)
     # 개발판은 여관 7레벨에 온천 3레벨을 연다.
     expect(lock).to_contain_text("여관 7레벨에서 해금돼요.")
@@ -4053,6 +4073,8 @@ def check_hot_spring(browser, url):
     spring.tap()
     expect(panel.locator("#spring-panel-time")).to_have_text("15분")
     page.clock.fast_forward(15*60000)
+    expect(panel.locator(".board-build-status")).to_have_text("공사 완료")
+    panel.get_by_role("button", name="닫기", exact=True).tap()
     expect(panel).to_have_accessible_name("온천 1레벨 건설 완료!")
     expect(panel.locator(".completion-stats dd")).to_have_text(["1명", "10분 ~ 1시간", "5골드"])
     panel.get_by_role("button", name="확인").tap()
@@ -4143,7 +4165,9 @@ def check_inn_center(browser, url):
             spans=visible.evaluate_all("""els=>els.map(el=>{
                 const r=el.getBoundingClientRect();return [r.left,r.right];
             }).sort((a,b)=>a[0]-b[0])""")
-            assert spans[0][0]>=0 and spans[-1][1]<=w+0.1,(level,w,spans)
+            # Leave space at both edges when the restaurant joins the other facilities.
+            margin=w*0.04 if level>=5 and w>=960 else 0
+            assert spans[0][0]>=margin and spans[-1][1]<=w-margin+0.1,(level,w,spans)
             assert all(a[1]<=b[0]+0.1 for a,b in zip(spans,spans[1:])),(level,w,spans)
     ctx.close()
 
@@ -4637,6 +4661,7 @@ if __name__ == "__main__":
         check_wardrobe_grid(browser, url)
         check_seed_tab_unlock(browser, url)
         check_shop_grade_labels(browser, url)
+        check_battle_guide_contrast(browser, url)
         check_shop_and_battle_tickets(browser, url)
         check_restaurant_hearth(browser, url)
         check_item_backgrounds(browser, url)
