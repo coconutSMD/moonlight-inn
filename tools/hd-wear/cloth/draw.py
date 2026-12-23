@@ -11,7 +11,7 @@ import sim as S
 import motion as T
 import poses as M
 
-ART=M.ART.parents[1]/'dev/img/keeper-hd'
+ART=M.ART/'hd2/render'
 SC=4.5;W=int(256*SC);CELL=384                                           # 384px 칸의 세 배로 그려 줄인다
 INK=np.array([52,22,32.]);PLUM=np.array([82,26,54.]);NAVY=np.array([22,36,76.])
 @njit(fastmath=True,cache=True)

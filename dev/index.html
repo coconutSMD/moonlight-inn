@@ -6984,199 +6984,199 @@ const COSTUMES=[
   /* DEV_ONLY_START */
   // 자세마다 그림을 받은 첫 옷. 개발판 뽑기에 일반 등급으로 나온다.
   {id:'costume-025',number:25,slot:'top',name:'플럼 니트',grade:'일반',art:'hd',
-    icon:'img/keeper-hd/s-025-plum-knit/icon.webp?h=8c340e06'}
+    icon:'img/keeper-hd/s-025-plum-knit/icon.webp?h=e1a76deb'}
   /* DEV_ONLY_END */
 ];
 const COSTUME_BY_ID=new Map(COSTUMES.map(item=>[item.id,item]));
 /* DEV_ONLY_START */
-COSTUME_BY_ID.get('costume-012').icon='img/keeper-hd/s-012-wide-denim/icon.webp?h=87df9e3a';
-COSTUME_BY_ID.get('costume-024').icon='img/keeper-hd/s-024-black-bob/icon.webp?h=da6af702';
+COSTUME_BY_ID.get('costume-012').icon='img/keeper-hd/s-012-wide-denim/icon.webp?h=3fd4d475';
+COSTUME_BY_ID.get('costume-024').icon='img/keeper-hd/s-024-black-bob/icon.webp?h=91a9a77c';
 /* DEV_ONLY_END */
 // 모든 자리에서 고화질 몸과 옷을 쓴다.
 // 고화질 몸과 옷. 그림은 tools/hd-wear/export.py가 같은 관절로 한꺼번에 그린다.
 const KEEPER_HD={
-  body:{'front':'img/keeper-hd/000-body/stand-front.webp?h=2e7e07dc','front-right':'img/keeper-hd/000-body/stand-front-right.webp?h=697ae5f0',
-      'right':'img/keeper-hd/000-body/stand-right.webp?h=b678c83d','back-right':'img/keeper-hd/000-body/stand-back-right.webp?h=b8fd74cc',
-      'back':'img/keeper-hd/000-body/stand-back.webp?h=5a8222ca','back-left':'img/keeper-hd/000-body/stand-back-left.webp?h=eb76fb31',
-      'left':'img/keeper-hd/000-body/stand-left.webp?h=3e661081','front-left':'img/keeper-hd/000-body/stand-front-left.webp?h=b9105234',
+  body:{'front':'img/keeper-hd/000-body/stand-front.webp?h=4b45efe7','front-right':'img/keeper-hd/000-body/stand-front-right.webp?h=4710c330',
+      'right':'img/keeper-hd/000-body/stand-right.webp?h=668dd532','back-right':'img/keeper-hd/000-body/stand-back-right.webp?h=1251350b',
+      'back':'img/keeper-hd/000-body/stand-back.webp?h=67e4238f','back-left':'img/keeper-hd/000-body/stand-back-left.webp?h=e73d03ff',
+      'left':'img/keeper-hd/000-body/stand-left.webp?h=eeb47a16','front-left':'img/keeper-hd/000-body/stand-front-left.webp?h=33733f91',
       walk:'img/keeper-hd/000-body/walk.webp?h=6bd7cdd3',sweep:'img/keeper-hd/000-body/sweep-start.webp?h=5afabb5c',
       dance:'img/keeper-hd/000-body/dance.webp?h=68d01c2c',
       archer:'img/keeper-hd/000-body/archer.webp?h=69097742'},
-  coach:{front:'img/keeper-hd/coach-band/stand-front.webp?h=7d0ec8b1',dance:'img/keeper-hd/coach-band/dance.webp?h=77f25abc'},
+  coach:{front:'img/keeper-hd/coach-band/stand-front.webp?h=c348b209',dance:'img/keeper-hd/coach-band/dance.webp?h=77f25abc'},
   wear:{
-    'costume-001':{'front':'img/keeper-hd/001-white-tee/stand-front.webp?h=f10b22dd','front-right':'img/keeper-hd/001-white-tee/stand-front-right.webp?h=f51978f2',
-      'right':'img/keeper-hd/001-white-tee/stand-right.webp?h=5c945a58','back-right':'img/keeper-hd/001-white-tee/stand-back-right.webp?h=2dd61b94',
-      'back':'img/keeper-hd/001-white-tee/stand-back.webp?h=aa78cffd','back-left':'img/keeper-hd/001-white-tee/stand-back-left.webp?h=79b9af1c',
-      'left':'img/keeper-hd/001-white-tee/stand-left.webp?h=dc4784a6','front-left':'img/keeper-hd/001-white-tee/stand-front-left.webp?h=e9dc7e25',
+    'costume-001':{'front':'img/keeper-hd/001-white-tee/stand-front.webp?h=21f16e95','front-right':'img/keeper-hd/001-white-tee/stand-front-right.webp?h=ec8c3d3f',
+      'right':'img/keeper-hd/001-white-tee/stand-right.webp?h=f991cf9e','back-right':'img/keeper-hd/001-white-tee/stand-back-right.webp?h=9b7844b9',
+      'back':'img/keeper-hd/001-white-tee/stand-back.webp?h=4f69cf0f','back-left':'img/keeper-hd/001-white-tee/stand-back-left.webp?h=ebbfc96f',
+      'left':'img/keeper-hd/001-white-tee/stand-left.webp?h=8467c5df','front-left':'img/keeper-hd/001-white-tee/stand-front-left.webp?h=cd28ddd2',
       walk:'img/keeper-hd/001-white-tee/walk.webp?h=355a1d97',sweep:'img/keeper-hd/001-white-tee/sweep-start.webp?h=2d799012',
       dance:'img/keeper-hd/001-white-tee/dance.webp?h=6a9b690d',
       archer:'img/keeper-hd/001-white-tee/archer.webp?h=bc379ff0'},
-    'costume-002':{'front':'img/keeper-hd/002-black-shorts/stand-front.webp?h=a6ae1bc1','front-right':'img/keeper-hd/002-black-shorts/stand-front-right.webp?h=453948b0',
-      'right':'img/keeper-hd/002-black-shorts/stand-right.webp?h=c0581df1','back-right':'img/keeper-hd/002-black-shorts/stand-back-right.webp?h=c612b41a',
-      'back':'img/keeper-hd/002-black-shorts/stand-back.webp?h=a00c522a','back-left':'img/keeper-hd/002-black-shorts/stand-back-left.webp?h=89970028',
-      'left':'img/keeper-hd/002-black-shorts/stand-left.webp?h=e7b92169','front-left':'img/keeper-hd/002-black-shorts/stand-front-left.webp?h=4ddb7eef',
+    'costume-002':{'front':'img/keeper-hd/002-black-shorts/stand-front.webp?h=a2608143','front-right':'img/keeper-hd/002-black-shorts/stand-front-right.webp?h=dc0014e7',
+      'right':'img/keeper-hd/002-black-shorts/stand-right.webp?h=afc3dc13','back-right':'img/keeper-hd/002-black-shorts/stand-back-right.webp?h=a88d364a',
+      'back':'img/keeper-hd/002-black-shorts/stand-back.webp?h=ffb915ff','back-left':'img/keeper-hd/002-black-shorts/stand-back-left.webp?h=50833a7a',
+      'left':'img/keeper-hd/002-black-shorts/stand-left.webp?h=3d343b2a','front-left':'img/keeper-hd/002-black-shorts/stand-front-left.webp?h=3c711991',
       walk:'img/keeper-hd/002-black-shorts/walk.webp?h=e99e7e87',sweep:'img/keeper-hd/002-black-shorts/sweep-start.webp?h=35936fcd',
       dance:'img/keeper-hd/002-black-shorts/dance.webp?h=34daf015',
       archer:'img/keeper-hd/002-black-shorts/archer.webp?h=d1e60288'},
-    'costume-003':{'front':'img/keeper-hd/003-olive-skirt/stand-front.webp?h=75bae186','front-right':'img/keeper-hd/003-olive-skirt/stand-front-right.webp?h=e53fe70c',
-      'right':'img/keeper-hd/003-olive-skirt/stand-right.webp?h=4fa65115','back-right':'img/keeper-hd/003-olive-skirt/stand-back-right.webp?h=f00eb4b2',
-      'back':'img/keeper-hd/003-olive-skirt/stand-back.webp?h=c5ba14d0','back-left':'img/keeper-hd/003-olive-skirt/stand-back-left.webp?h=6206ed3b',
-      'left':'img/keeper-hd/003-olive-skirt/stand-left.webp?h=5939aa5c','front-left':'img/keeper-hd/003-olive-skirt/stand-front-left.webp?h=a8476e6e',
+    'costume-003':{'front':'img/keeper-hd/003-olive-skirt/stand-front.webp?h=0f1e8f6f','front-right':'img/keeper-hd/003-olive-skirt/stand-front-right.webp?h=eab4a77e',
+      'right':'img/keeper-hd/003-olive-skirt/stand-right.webp?h=34dd199a','back-right':'img/keeper-hd/003-olive-skirt/stand-back-right.webp?h=e30966f6',
+      'back':'img/keeper-hd/003-olive-skirt/stand-back.webp?h=9249f3d5','back-left':'img/keeper-hd/003-olive-skirt/stand-back-left.webp?h=21876467',
+      'left':'img/keeper-hd/003-olive-skirt/stand-left.webp?h=078b3bcd','front-left':'img/keeper-hd/003-olive-skirt/stand-front-left.webp?h=b1fe038a',
       walk:'img/keeper-hd/003-olive-skirt/walk.webp?h=a1ad1d3c',sweep:'img/keeper-hd/003-olive-skirt/sweep-start.webp?h=2099624c',
       dance:'img/keeper-hd/003-olive-skirt/dance.webp?h=df01871d',
       archer:'img/keeper-hd/003-olive-skirt/archer.webp?h=bd38d793'},
-    'costume-004':{'front':'img/keeper-hd/004-peach-paint/stand-front.webp?h=3c25ced6','front-right':'img/keeper-hd/004-peach-paint/stand-front-right.webp?h=a99bcd08',
-      'right':'img/keeper-hd/004-peach-paint/stand-right.webp?h=c5bb1968','back-right':'img/keeper-hd/004-peach-paint/stand-back-right.webp?h=7921e534',
-      'back':'img/keeper-hd/004-peach-paint/stand-back.webp?h=d0b93cd7','back-left':'img/keeper-hd/004-peach-paint/stand-back-left.webp?h=16a40f34',
-      'left':'img/keeper-hd/004-peach-paint/stand-left.webp?h=bdb8d599','front-left':'img/keeper-hd/004-peach-paint/stand-front-left.webp?h=f719ac6f',
+    'costume-004':{'front':'img/keeper-hd/004-peach-paint/stand-front.webp?h=560771cc','front-right':'img/keeper-hd/004-peach-paint/stand-front-right.webp?h=e785dc29',
+      'right':'img/keeper-hd/004-peach-paint/stand-right.webp?h=b72d51e1','back-right':'img/keeper-hd/004-peach-paint/stand-back-right.webp?h=11a836e7',
+      'back':'img/keeper-hd/004-peach-paint/stand-back.webp?h=e55a7004','back-left':'img/keeper-hd/004-peach-paint/stand-back-left.webp?h=06d2f0bd',
+      'left':'img/keeper-hd/004-peach-paint/stand-left.webp?h=4f7af142','front-left':'img/keeper-hd/004-peach-paint/stand-front-left.webp?h=f568dd0f',
       walk:'img/keeper-hd/004-peach-paint/walk.webp?h=d330f7c1',sweep:'img/keeper-hd/004-peach-paint/sweep-start.webp?h=d04e9cd6',
       dance:'img/keeper-hd/004-peach-paint/dance.webp?h=9d1d60b1',
       archer:'img/keeper-hd/004-peach-paint/archer.webp?h=cd6a56e1'},
-    'costume-005':{'front':'img/keeper-hd/005-sky-stripe-shirt/stand-front.webp?h=33c00de7','front-right':'img/keeper-hd/005-sky-stripe-shirt/stand-front-right.webp?h=23d5380f',
-      'right':'img/keeper-hd/005-sky-stripe-shirt/stand-right.webp?h=e33efc2a','back-right':'img/keeper-hd/005-sky-stripe-shirt/stand-back-right.webp?h=612c4b82',
-      'back':'img/keeper-hd/005-sky-stripe-shirt/stand-back.webp?h=47e82f6e','back-left':'img/keeper-hd/005-sky-stripe-shirt/stand-back-left.webp?h=a68fc656',
-      'left':'img/keeper-hd/005-sky-stripe-shirt/stand-left.webp?h=8e532b19','front-left':'img/keeper-hd/005-sky-stripe-shirt/stand-front-left.webp?h=780834f0',
+    'costume-005':{'front':'img/keeper-hd/005-sky-stripe-shirt/stand-front.webp?h=3a578b8e','front-right':'img/keeper-hd/005-sky-stripe-shirt/stand-front-right.webp?h=e465e973',
+      'right':'img/keeper-hd/005-sky-stripe-shirt/stand-right.webp?h=42b13a1d','back-right':'img/keeper-hd/005-sky-stripe-shirt/stand-back-right.webp?h=a623f0af',
+      'back':'img/keeper-hd/005-sky-stripe-shirt/stand-back.webp?h=2f1ddfd8','back-left':'img/keeper-hd/005-sky-stripe-shirt/stand-back-left.webp?h=1e222a44',
+      'left':'img/keeper-hd/005-sky-stripe-shirt/stand-left.webp?h=dbc31c54','front-left':'img/keeper-hd/005-sky-stripe-shirt/stand-front-left.webp?h=ae3a912e',
       walk:'img/keeper-hd/005-sky-stripe-shirt/walk.webp?h=a97ebb04',sweep:'img/keeper-hd/005-sky-stripe-shirt/sweep-start.webp?h=9e3b07ba',
       dance:'img/keeper-hd/005-sky-stripe-shirt/dance.webp?h=90a3b050',
       archer:'img/keeper-hd/005-sky-stripe-shirt/archer.webp?h=69e53731'},
-    'costume-006':{'front':'img/keeper-hd/006-white-puff-blouse/stand-front.webp?h=95f4922b','front-right':'img/keeper-hd/006-white-puff-blouse/stand-front-right.webp?h=7529852b',
-      'right':'img/keeper-hd/006-white-puff-blouse/stand-right.webp?h=68ebf482','back-right':'img/keeper-hd/006-white-puff-blouse/stand-back-right.webp?h=eee1b567',
-      'back':'img/keeper-hd/006-white-puff-blouse/stand-back.webp?h=1292e7f2','back-left':'img/keeper-hd/006-white-puff-blouse/stand-back-left.webp?h=759b2708',
-      'left':'img/keeper-hd/006-white-puff-blouse/stand-left.webp?h=43400e1a','front-left':'img/keeper-hd/006-white-puff-blouse/stand-front-left.webp?h=08e5daf2',
+    'costume-006':{'front':'img/keeper-hd/006-white-puff-blouse/stand-front.webp?h=f44fb341','front-right':'img/keeper-hd/006-white-puff-blouse/stand-front-right.webp?h=49e9cabe',
+      'right':'img/keeper-hd/006-white-puff-blouse/stand-right.webp?h=1594b0ba','back-right':'img/keeper-hd/006-white-puff-blouse/stand-back-right.webp?h=a45c402d',
+      'back':'img/keeper-hd/006-white-puff-blouse/stand-back.webp?h=30364eb8','back-left':'img/keeper-hd/006-white-puff-blouse/stand-back-left.webp?h=63a422c7',
+      'left':'img/keeper-hd/006-white-puff-blouse/stand-left.webp?h=fe4bb625','front-left':'img/keeper-hd/006-white-puff-blouse/stand-front-left.webp?h=cc787b73',
       walk:'img/keeper-hd/006-white-puff-blouse/walk.webp?h=6f7b60b1',sweep:'img/keeper-hd/006-white-puff-blouse/sweep-start.webp?h=8ebcbe7e',
       dance:'img/keeper-hd/006-white-puff-blouse/dance.webp?h=85914d1c',
       archer:'img/keeper-hd/006-white-puff-blouse/archer.webp?h=862bb8c6'},
-    'costume-007':{'front':'img/keeper-hd/007-burgundy-asymmetric-top/stand-front.webp?h=80cefff4','front-right':'img/keeper-hd/007-burgundy-asymmetric-top/stand-front-right.webp?h=eddcfaa8',
-      'right':'img/keeper-hd/007-burgundy-asymmetric-top/stand-right.webp?h=c85cc19f','back-right':'img/keeper-hd/007-burgundy-asymmetric-top/stand-back-right.webp?h=621588f3',
-      'back':'img/keeper-hd/007-burgundy-asymmetric-top/stand-back.webp?h=f7c6f25e','back-left':'img/keeper-hd/007-burgundy-asymmetric-top/stand-back-left.webp?h=ed2be6bd',
-      'left':'img/keeper-hd/007-burgundy-asymmetric-top/stand-left.webp?h=6fa36bb0','front-left':'img/keeper-hd/007-burgundy-asymmetric-top/stand-front-left.webp?h=cb61970a',
+    'costume-007':{'front':'img/keeper-hd/007-burgundy-asymmetric-top/stand-front.webp?h=7346bfe2','front-right':'img/keeper-hd/007-burgundy-asymmetric-top/stand-front-right.webp?h=91d6ed6f',
+      'right':'img/keeper-hd/007-burgundy-asymmetric-top/stand-right.webp?h=7e91705a','back-right':'img/keeper-hd/007-burgundy-asymmetric-top/stand-back-right.webp?h=2ff8c7a8',
+      'back':'img/keeper-hd/007-burgundy-asymmetric-top/stand-back.webp?h=e1476114','back-left':'img/keeper-hd/007-burgundy-asymmetric-top/stand-back-left.webp?h=d1df3f52',
+      'left':'img/keeper-hd/007-burgundy-asymmetric-top/stand-left.webp?h=3c3e9e87','front-left':'img/keeper-hd/007-burgundy-asymmetric-top/stand-front-left.webp?h=49bb4f59',
       walk:'img/keeper-hd/007-burgundy-asymmetric-top/walk.webp?h=17e7fda1',sweep:'img/keeper-hd/007-burgundy-asymmetric-top/sweep-start.webp?h=4ac45ef5',
       dance:'img/keeper-hd/007-burgundy-asymmetric-top/dance.webp?h=cf0b54b3',
       archer:'img/keeper-hd/007-burgundy-asymmetric-top/archer.webp?h=5ec4b7ec'},
-    'costume-008':{'front':'img/keeper-hd/008-brown-plaid-off-shoulder/stand-front.webp?h=294d1699','front-right':'img/keeper-hd/008-brown-plaid-off-shoulder/stand-front-right.webp?h=33c266d4',
-      'right':'img/keeper-hd/008-brown-plaid-off-shoulder/stand-right.webp?h=a9f6401e','back-right':'img/keeper-hd/008-brown-plaid-off-shoulder/stand-back-right.webp?h=ecf9b04b',
-      'back':'img/keeper-hd/008-brown-plaid-off-shoulder/stand-back.webp?h=d9775c39','back-left':'img/keeper-hd/008-brown-plaid-off-shoulder/stand-back-left.webp?h=f8e5a5ff',
-      'left':'img/keeper-hd/008-brown-plaid-off-shoulder/stand-left.webp?h=af407eee','front-left':'img/keeper-hd/008-brown-plaid-off-shoulder/stand-front-left.webp?h=ecf9b04b',
+    'costume-008':{'front':'img/keeper-hd/008-brown-plaid-off-shoulder/stand-front.webp?h=7f411279','front-right':'img/keeper-hd/008-brown-plaid-off-shoulder/stand-front-right.webp?h=f737d82e',
+      'right':'img/keeper-hd/008-brown-plaid-off-shoulder/stand-right.webp?h=c53e29da','back-right':'img/keeper-hd/008-brown-plaid-off-shoulder/stand-back-right.webp?h=2664f677',
+      'back':'img/keeper-hd/008-brown-plaid-off-shoulder/stand-back.webp?h=dc4cda4f','back-left':'img/keeper-hd/008-brown-plaid-off-shoulder/stand-back-left.webp?h=8da9a926',
+      'left':'img/keeper-hd/008-brown-plaid-off-shoulder/stand-left.webp?h=084180cd','front-left':'img/keeper-hd/008-brown-plaid-off-shoulder/stand-front-left.webp?h=2664f677',
       walk:'img/keeper-hd/008-brown-plaid-off-shoulder/walk.webp?h=ead30431',sweep:'img/keeper-hd/008-brown-plaid-off-shoulder/sweep-start.webp?h=55e0925c',
       dance:'img/keeper-hd/008-brown-plaid-off-shoulder/dance.webp?h=2a7697f6',
       archer:'img/keeper-hd/008-brown-plaid-off-shoulder/archer.webp?h=120ed1fc'},
-    'costume-009':{'front':'img/keeper-hd/009-cocoa-sky-stripe-knit/stand-front.webp?h=33e6a7d4','front-right':'img/keeper-hd/009-cocoa-sky-stripe-knit/stand-front-right.webp?h=c5a4fd24',
-      'right':'img/keeper-hd/009-cocoa-sky-stripe-knit/stand-right.webp?h=86024006','back-right':'img/keeper-hd/009-cocoa-sky-stripe-knit/stand-back-right.webp?h=88488836',
-      'back':'img/keeper-hd/009-cocoa-sky-stripe-knit/stand-back.webp?h=3160cf4e','back-left':'img/keeper-hd/009-cocoa-sky-stripe-knit/stand-back-left.webp?h=357c021d',
-      'left':'img/keeper-hd/009-cocoa-sky-stripe-knit/stand-left.webp?h=753f1c37','front-left':'img/keeper-hd/009-cocoa-sky-stripe-knit/stand-front-left.webp?h=ae2c3191',
+    'costume-009':{'front':'img/keeper-hd/009-cocoa-sky-stripe-knit/stand-front.webp?h=984986b8','front-right':'img/keeper-hd/009-cocoa-sky-stripe-knit/stand-front-right.webp?h=2257e989',
+      'right':'img/keeper-hd/009-cocoa-sky-stripe-knit/stand-right.webp?h=5e76f571','back-right':'img/keeper-hd/009-cocoa-sky-stripe-knit/stand-back-right.webp?h=f993d688',
+      'back':'img/keeper-hd/009-cocoa-sky-stripe-knit/stand-back.webp?h=5aba5134','back-left':'img/keeper-hd/009-cocoa-sky-stripe-knit/stand-back-left.webp?h=8cfe059e',
+      'left':'img/keeper-hd/009-cocoa-sky-stripe-knit/stand-left.webp?h=c9d88c3e','front-left':'img/keeper-hd/009-cocoa-sky-stripe-knit/stand-front-left.webp?h=51c1eaf7',
       walk:'img/keeper-hd/009-cocoa-sky-stripe-knit/walk.webp?h=175207f0',sweep:'img/keeper-hd/009-cocoa-sky-stripe-knit/sweep-start.webp?h=7beb993e',
       dance:'img/keeper-hd/009-cocoa-sky-stripe-knit/dance.webp?h=878a838c',
       archer:'img/keeper-hd/009-cocoa-sky-stripe-knit/archer.webp?h=bafc4edc'},
-    'costume-010':{'front':'img/keeper-hd/010-apple-book/stand-front.webp?h=b393c08d','front-right':'img/keeper-hd/010-apple-book/stand-front-right.webp?h=b55781c4',
-      'right':'img/keeper-hd/010-apple-book/stand-right.webp?h=fad92e7f','back-right':'img/keeper-hd/010-apple-book/stand-back-right.webp?h=efcd41af',
-      'back':'img/keeper-hd/010-apple-book/stand-back.webp?h=ddda17d4','back-left':'img/keeper-hd/010-apple-book/stand-back-left.webp?h=da510f08',
-      'left':'img/keeper-hd/010-apple-book/stand-left.webp?h=ff65479c','front-left':'img/keeper-hd/010-apple-book/stand-front-left.webp?h=17d8a608',
+    'costume-010':{'front':'img/keeper-hd/010-apple-book/stand-front.webp?h=4407a3d0','front-right':'img/keeper-hd/010-apple-book/stand-front-right.webp?h=27dd1d14',
+      'right':'img/keeper-hd/010-apple-book/stand-right.webp?h=4ace26da','back-right':'img/keeper-hd/010-apple-book/stand-back-right.webp?h=1c257ee7',
+      'back':'img/keeper-hd/010-apple-book/stand-back.webp?h=5a9894c2','back-left':'img/keeper-hd/010-apple-book/stand-back-left.webp?h=7b634b4e',
+      'left':'img/keeper-hd/010-apple-book/stand-left.webp?h=5653c97c','front-left':'img/keeper-hd/010-apple-book/stand-front-left.webp?h=e299f1bf',
       walk:'img/keeper-hd/010-apple-book/walk.webp?h=59d84a95',sweep:'img/keeper-hd/010-apple-book/sweep-start.webp?h=a1bbab8d'},
-    'costume-011':{'front':'img/keeper-hd/011-cream-cat-sweatshirt/stand-front.webp?h=5ef09184','front-right':'img/keeper-hd/011-cream-cat-sweatshirt/stand-front-right.webp?h=a09becae',
-      'right':'img/keeper-hd/011-cream-cat-sweatshirt/stand-right.webp?h=7d73eef5','back-right':'img/keeper-hd/011-cream-cat-sweatshirt/stand-back-right.webp?h=43eeead9',
-      'back':'img/keeper-hd/011-cream-cat-sweatshirt/stand-back.webp?h=ad2f0f2d','back-left':'img/keeper-hd/011-cream-cat-sweatshirt/stand-back-left.webp?h=4c712b79',
-      'left':'img/keeper-hd/011-cream-cat-sweatshirt/stand-left.webp?h=2e94707c','front-left':'img/keeper-hd/011-cream-cat-sweatshirt/stand-front-left.webp?h=df818f9d',
+    'costume-011':{'front':'img/keeper-hd/011-cream-cat-sweatshirt/stand-front.webp?h=23a79136','front-right':'img/keeper-hd/011-cream-cat-sweatshirt/stand-front-right.webp?h=9e72a487',
+      'right':'img/keeper-hd/011-cream-cat-sweatshirt/stand-right.webp?h=a43868e9','back-right':'img/keeper-hd/011-cream-cat-sweatshirt/stand-back-right.webp?h=fc733fce',
+      'back':'img/keeper-hd/011-cream-cat-sweatshirt/stand-back.webp?h=e6d43639','back-left':'img/keeper-hd/011-cream-cat-sweatshirt/stand-back-left.webp?h=271699f3',
+      'left':'img/keeper-hd/011-cream-cat-sweatshirt/stand-left.webp?h=872a1ee5','front-left':'img/keeper-hd/011-cream-cat-sweatshirt/stand-front-left.webp?h=c6639361',
       walk:'img/keeper-hd/011-cream-cat-sweatshirt/walk.webp?h=1ec9ec85',sweep:'img/keeper-hd/011-cream-cat-sweatshirt/sweep-start.webp?h=a0700544',
       dance:'img/keeper-hd/011-cream-cat-sweatshirt/dance.webp?h=41d9074b',
       archer:'img/keeper-hd/011-cream-cat-sweatshirt/archer.webp?h=18aafaf7'},
-    'costume-012':{'front':'img/keeper-hd/012-wide-denim/stand-front.webp?h=39779a20','front-right':'img/keeper-hd/012-wide-denim/stand-front-right.webp?h=eb381049',
-      'right':'img/keeper-hd/012-wide-denim/stand-right.webp?h=29f675f3','back-right':'img/keeper-hd/012-wide-denim/stand-back-right.webp?h=547bcf0e',
-      'back':'img/keeper-hd/012-wide-denim/stand-back.webp?h=2b8674cc','back-left':'img/keeper-hd/012-wide-denim/stand-back-left.webp?h=d4f107c9',
-      'left':'img/keeper-hd/012-wide-denim/stand-left.webp?h=18a50fe8','front-left':'img/keeper-hd/012-wide-denim/stand-front-left.webp?h=613b7a87',
+    'costume-012':{'front':'img/keeper-hd/012-wide-denim/stand-front.webp?h=751c3863','front-right':'img/keeper-hd/012-wide-denim/stand-front-right.webp?h=2a4c911a',
+      'right':'img/keeper-hd/012-wide-denim/stand-right.webp?h=4a23556e','back-right':'img/keeper-hd/012-wide-denim/stand-back-right.webp?h=1f32cdbf',
+      'back':'img/keeper-hd/012-wide-denim/stand-back.webp?h=9dcc32b6','back-left':'img/keeper-hd/012-wide-denim/stand-back-left.webp?h=341d446d',
+      'left':'img/keeper-hd/012-wide-denim/stand-left.webp?h=2812171f','front-left':'img/keeper-hd/012-wide-denim/stand-front-left.webp?h=7609e07b',
       walk:'img/keeper-hd/012-wide-denim/walk.webp?h=5f384129',sweep:'img/keeper-hd/012-wide-denim/sweep-start.webp?h=2f9b950c',
       dance:'img/keeper-hd/012-wide-denim/dance.webp?h=88f22ddb',
       archer:'img/keeper-hd/012-wide-denim/archer.webp?h=a7c323af'},
-    'costume-013':{'front':'img/keeper-hd/013-burgundy-curved/stand-front.webp?h=9e347404','front-right':'img/keeper-hd/013-burgundy-curved/stand-front-right.webp?h=85aefc4b',
-      'right':'img/keeper-hd/013-burgundy-curved/stand-right.webp?h=0f7bad93','back-right':'img/keeper-hd/013-burgundy-curved/stand-back-right.webp?h=12eb59d1',
-      'back':'img/keeper-hd/013-burgundy-curved/stand-back.webp?h=3f234bbb','back-left':'img/keeper-hd/013-burgundy-curved/stand-back-left.webp?h=ff47263f',
-      'left':'img/keeper-hd/013-burgundy-curved/stand-left.webp?h=f012d459','front-left':'img/keeper-hd/013-burgundy-curved/stand-front-left.webp?h=50a12116',
+    'costume-013':{'front':'img/keeper-hd/013-burgundy-curved/stand-front.webp?h=845f4ca3','front-right':'img/keeper-hd/013-burgundy-curved/stand-front-right.webp?h=9e07a2c2',
+      'right':'img/keeper-hd/013-burgundy-curved/stand-right.webp?h=5e6352d9','back-right':'img/keeper-hd/013-burgundy-curved/stand-back-right.webp?h=bb25af9e',
+      'back':'img/keeper-hd/013-burgundy-curved/stand-back.webp?h=4ff4ea21','back-left':'img/keeper-hd/013-burgundy-curved/stand-back-left.webp?h=9fb9b23a',
+      'left':'img/keeper-hd/013-burgundy-curved/stand-left.webp?h=dbb19547','front-left':'img/keeper-hd/013-burgundy-curved/stand-front-left.webp?h=33e867ab',
       walk:'img/keeper-hd/013-burgundy-curved/walk.webp?h=2e5d01ed',sweep:'img/keeper-hd/013-burgundy-curved/sweep-start.webp?h=2533a22a',
       dance:'img/keeper-hd/013-burgundy-curved/dance.webp?h=91a0d9a6',
       archer:'img/keeper-hd/013-burgundy-curved/archer.webp?h=90278f3e'},
-    'costume-014':{'front':'img/keeper-hd/014-washed-denim/stand-front.webp?h=23cf11d3','front-right':'img/keeper-hd/014-washed-denim/stand-front-right.webp?h=b14422fc',
-      'right':'img/keeper-hd/014-washed-denim/stand-right.webp?h=5ecbed11','back-right':'img/keeper-hd/014-washed-denim/stand-back-right.webp?h=4e9d2cb3',
-      'back':'img/keeper-hd/014-washed-denim/stand-back.webp?h=3b3e67ec','back-left':'img/keeper-hd/014-washed-denim/stand-back-left.webp?h=6b427617',
-      'left':'img/keeper-hd/014-washed-denim/stand-left.webp?h=a73f7708','front-left':'img/keeper-hd/014-washed-denim/stand-front-left.webp?h=6baa3032',
+    'costume-014':{'front':'img/keeper-hd/014-washed-denim/stand-front.webp?h=3c34670e','front-right':'img/keeper-hd/014-washed-denim/stand-front-right.webp?h=b0a957c6',
+      'right':'img/keeper-hd/014-washed-denim/stand-right.webp?h=7171f76f','back-right':'img/keeper-hd/014-washed-denim/stand-back-right.webp?h=5615eba9',
+      'back':'img/keeper-hd/014-washed-denim/stand-back.webp?h=df0d3d7e','back-left':'img/keeper-hd/014-washed-denim/stand-back-left.webp?h=54e15765',
+      'left':'img/keeper-hd/014-washed-denim/stand-left.webp?h=e02f15bc','front-left':'img/keeper-hd/014-washed-denim/stand-front-left.webp?h=23e7c538',
       walk:'img/keeper-hd/014-washed-denim/walk.webp?h=56d20be6',sweep:'img/keeper-hd/014-washed-denim/sweep-start.webp?h=f47898fb',
       dance:'img/keeper-hd/014-washed-denim/dance.webp?h=938f3ba7',
       archer:'img/keeper-hd/014-washed-denim/archer.webp?h=fee3a872'},
-    'costume-015':{'front':'img/keeper-hd/015-ice-stripe/stand-front.webp?h=281eb23f','front-right':'img/keeper-hd/015-ice-stripe/stand-front-right.webp?h=4e7a7c3c',
-      'right':'img/keeper-hd/015-ice-stripe/stand-right.webp?h=6edb6873','back-right':'img/keeper-hd/015-ice-stripe/stand-back-right.webp?h=da123734',
-      'back':'img/keeper-hd/015-ice-stripe/stand-back.webp?h=38408815','back-left':'img/keeper-hd/015-ice-stripe/stand-back-left.webp?h=91336fbf',
-      'left':'img/keeper-hd/015-ice-stripe/stand-left.webp?h=844674f6','front-left':'img/keeper-hd/015-ice-stripe/stand-front-left.webp?h=fd6b7aa9',
+    'costume-015':{'front':'img/keeper-hd/015-ice-stripe/stand-front.webp?h=a2a56f06','front-right':'img/keeper-hd/015-ice-stripe/stand-front-right.webp?h=700f8458',
+      'right':'img/keeper-hd/015-ice-stripe/stand-right.webp?h=1c9b4b91','back-right':'img/keeper-hd/015-ice-stripe/stand-back-right.webp?h=477f4528',
+      'back':'img/keeper-hd/015-ice-stripe/stand-back.webp?h=ca081758','back-left':'img/keeper-hd/015-ice-stripe/stand-back-left.webp?h=8b826c65',
+      'left':'img/keeper-hd/015-ice-stripe/stand-left.webp?h=19ab3e24','front-left':'img/keeper-hd/015-ice-stripe/stand-front-left.webp?h=13cc9599',
       walk:'img/keeper-hd/015-ice-stripe/walk.webp?h=9243f935',sweep:'img/keeper-hd/015-ice-stripe/sweep-start.webp?h=f55ea5b1',
       dance:'img/keeper-hd/015-ice-stripe/dance.webp?h=90ba7604',
       archer:'img/keeper-hd/015-ice-stripe/archer.webp?h=172a65fa'},
-    'costume-016':{'front':'img/keeper-hd/016-black-cargo/stand-front.webp?h=cf975720','front-right':'img/keeper-hd/016-black-cargo/stand-front-right.webp?h=aa86cc14',
-      'right':'img/keeper-hd/016-black-cargo/stand-right.webp?h=823a9681','back-right':'img/keeper-hd/016-black-cargo/stand-back-right.webp?h=7fafd4a0',
-      'back':'img/keeper-hd/016-black-cargo/stand-back.webp?h=8e7d17f6','back-left':'img/keeper-hd/016-black-cargo/stand-back-left.webp?h=a796bce2',
-      'left':'img/keeper-hd/016-black-cargo/stand-left.webp?h=1ed2e870','front-left':'img/keeper-hd/016-black-cargo/stand-front-left.webp?h=0a2bc292',
+    'costume-016':{'front':'img/keeper-hd/016-black-cargo/stand-front.webp?h=3aecc56c','front-right':'img/keeper-hd/016-black-cargo/stand-front-right.webp?h=b6a010df',
+      'right':'img/keeper-hd/016-black-cargo/stand-right.webp?h=6ea89daf','back-right':'img/keeper-hd/016-black-cargo/stand-back-right.webp?h=955e0792',
+      'back':'img/keeper-hd/016-black-cargo/stand-back.webp?h=90a69484','back-left':'img/keeper-hd/016-black-cargo/stand-back-left.webp?h=2d51d83d',
+      'left':'img/keeper-hd/016-black-cargo/stand-left.webp?h=f33d2545','front-left':'img/keeper-hd/016-black-cargo/stand-front-left.webp?h=bde349d7',
       walk:'img/keeper-hd/016-black-cargo/walk.webp?h=eff4c8ad',sweep:'img/keeper-hd/016-black-cargo/sweep-start.webp?h=41301403',
       dance:'img/keeper-hd/016-black-cargo/dance.webp?h=025ef2f6',
       archer:'img/keeper-hd/016-black-cargo/archer.webp?h=369c7d56'},
-    'costume-017':{'front':'img/keeper-hd/017-camel-work/stand-front.webp?h=0290535e','front-right':'img/keeper-hd/017-camel-work/stand-front-right.webp?h=b10ebdb0',
-      'right':'img/keeper-hd/017-camel-work/stand-right.webp?h=c2cc8f6a','back-right':'img/keeper-hd/017-camel-work/stand-back-right.webp?h=3e129e8e',
-      'back':'img/keeper-hd/017-camel-work/stand-back.webp?h=fe01c5a9','back-left':'img/keeper-hd/017-camel-work/stand-back-left.webp?h=e94f64e3',
-      'left':'img/keeper-hd/017-camel-work/stand-left.webp?h=90a3adaf','front-left':'img/keeper-hd/017-camel-work/stand-front-left.webp?h=5d070486',
+    'costume-017':{'front':'img/keeper-hd/017-camel-work/stand-front.webp?h=265b3041','front-right':'img/keeper-hd/017-camel-work/stand-front-right.webp?h=0c6d0fe9',
+      'right':'img/keeper-hd/017-camel-work/stand-right.webp?h=dceb87e3','back-right':'img/keeper-hd/017-camel-work/stand-back-right.webp?h=2898e5a2',
+      'back':'img/keeper-hd/017-camel-work/stand-back.webp?h=7e8896d4','back-left':'img/keeper-hd/017-camel-work/stand-back-left.webp?h=22195552',
+      'left':'img/keeper-hd/017-camel-work/stand-left.webp?h=19bed451','front-left':'img/keeper-hd/017-camel-work/stand-front-left.webp?h=5fa13be4',
       walk:'img/keeper-hd/017-camel-work/walk.webp?h=14fad518',sweep:'img/keeper-hd/017-camel-work/sweep-start.webp?h=a38804f9',
       dance:'img/keeper-hd/017-camel-work/dance.webp?h=3597b5eb',
       archer:'img/keeper-hd/017-camel-work/archer.webp?h=63e946d1'},
-    'costume-018':{'front':'img/keeper-hd/018-button-rollup/stand-front.webp?h=20135e7f','front-right':'img/keeper-hd/018-button-rollup/stand-front-right.webp?h=d52826b1',
-      'right':'img/keeper-hd/018-button-rollup/stand-right.webp?h=6d98df9b','back-right':'img/keeper-hd/018-button-rollup/stand-back-right.webp?h=ac5863de',
-      'back':'img/keeper-hd/018-button-rollup/stand-back.webp?h=87c331cd','back-left':'img/keeper-hd/018-button-rollup/stand-back-left.webp?h=bdd9c860',
-      'left':'img/keeper-hd/018-button-rollup/stand-left.webp?h=fbb785aa','front-left':'img/keeper-hd/018-button-rollup/stand-front-left.webp?h=08c2b9b7',
+    'costume-018':{'front':'img/keeper-hd/018-button-rollup/stand-front.webp?h=cd790921','front-right':'img/keeper-hd/018-button-rollup/stand-front-right.webp?h=f9394234',
+      'right':'img/keeper-hd/018-button-rollup/stand-right.webp?h=9ee5da59','back-right':'img/keeper-hd/018-button-rollup/stand-back-right.webp?h=6f63a658',
+      'back':'img/keeper-hd/018-button-rollup/stand-back.webp?h=d491c095','back-left':'img/keeper-hd/018-button-rollup/stand-back-left.webp?h=baa37283',
+      'left':'img/keeper-hd/018-button-rollup/stand-left.webp?h=0c8a202e','front-left':'img/keeper-hd/018-button-rollup/stand-front-left.webp?h=9509e4dd',
       walk:'img/keeper-hd/018-button-rollup/walk.webp?h=b38e7012',sweep:'img/keeper-hd/018-button-rollup/sweep-start.webp?h=b3364ab4',
       dance:'img/keeper-hd/018-button-rollup/dance.webp?h=863f8990',
       archer:'img/keeper-hd/018-button-rollup/archer.webp?h=199a30d2'},
-    'costume-019':{'front':'img/keeper-hd/019-black-trek/stand-front.webp?h=b887e8e2','front-right':'img/keeper-hd/019-black-trek/stand-front-right.webp?h=1f1d74f8',
-      'right':'img/keeper-hd/019-black-trek/stand-right.webp?h=c6362d95','back-right':'img/keeper-hd/019-black-trek/stand-back-right.webp?h=626e4620',
-      'back':'img/keeper-hd/019-black-trek/stand-back.webp?h=d03a58fa','back-left':'img/keeper-hd/019-black-trek/stand-back-left.webp?h=1fd17132',
-      'left':'img/keeper-hd/019-black-trek/stand-left.webp?h=4f421275','front-left':'img/keeper-hd/019-black-trek/stand-front-left.webp?h=e60ee99a',
+    'costume-019':{'front':'img/keeper-hd/019-black-trek/stand-front.webp?h=11ea8096','front-right':'img/keeper-hd/019-black-trek/stand-front-right.webp?h=75be651c',
+      'right':'img/keeper-hd/019-black-trek/stand-right.webp?h=0ceea235','back-right':'img/keeper-hd/019-black-trek/stand-back-right.webp?h=6525d680',
+      'back':'img/keeper-hd/019-black-trek/stand-back.webp?h=9bb0464c','back-left':'img/keeper-hd/019-black-trek/stand-back-left.webp?h=17e4a81e',
+      'left':'img/keeper-hd/019-black-trek/stand-left.webp?h=36218ccc','front-left':'img/keeper-hd/019-black-trek/stand-front-left.webp?h=cf8acc77',
       walk:'img/keeper-hd/019-black-trek/walk.webp?h=3ee54c14',sweep:'img/keeper-hd/019-black-trek/sweep-start.webp?h=9febce23',
       dance:'img/keeper-hd/019-black-trek/dance.webp?h=f891d6a1',
       archer:'img/keeper-hd/019-black-trek/archer.webp?h=7e81e22d'},
-    'costume-020':{'front':'img/keeper-hd/020-black-string/stand-front.webp?h=e4a472e7','front-right':'img/keeper-hd/020-black-string/stand-front-right.webp?h=bf72afcd',
-      'right':'img/keeper-hd/020-black-string/stand-right.webp?h=acc6ddbb','back-right':'img/keeper-hd/020-black-string/stand-back-right.webp?h=b5bccaad',
-      'back':'img/keeper-hd/020-black-string/stand-back.webp?h=ce68c4ad','back-left':'img/keeper-hd/020-black-string/stand-back-left.webp?h=9e97e184',
-      'left':'img/keeper-hd/020-black-string/stand-left.webp?h=a0da6e6b','front-left':'img/keeper-hd/020-black-string/stand-front-left.webp?h=80453611',
+    'costume-020':{'front':'img/keeper-hd/020-black-string/stand-front.webp?h=59b2fedb','front-right':'img/keeper-hd/020-black-string/stand-front-right.webp?h=95303b72',
+      'right':'img/keeper-hd/020-black-string/stand-right.webp?h=ea2d2e84','back-right':'img/keeper-hd/020-black-string/stand-back-right.webp?h=0572d665',
+      'back':'img/keeper-hd/020-black-string/stand-back.webp?h=45ce9752','back-left':'img/keeper-hd/020-black-string/stand-back-left.webp?h=06c065b5',
+      'left':'img/keeper-hd/020-black-string/stand-left.webp?h=18f43417','front-left':'img/keeper-hd/020-black-string/stand-front-left.webp?h=558dbe36',
       walk:'img/keeper-hd/020-black-string/walk.webp?h=72e0fdf0',sweep:'img/keeper-hd/020-black-string/sweep-start.webp?h=1d592e1d',
       dance:'img/keeper-hd/020-black-string/dance.webp?h=ff8b1c08',
       archer:'img/keeper-hd/020-black-string/archer.webp?h=52d23c9b'},
-    'costume-021':{'front':'img/keeper-hd/021-black-bungee/stand-front.webp?h=094dfab6','front-right':'img/keeper-hd/021-black-bungee/stand-front-right.webp?h=776245c8',
-      'right':'img/keeper-hd/021-black-bungee/stand-right.webp?h=eff657cc','back-right':'img/keeper-hd/021-black-bungee/stand-back-right.webp?h=bc665062',
-      'back':'img/keeper-hd/021-black-bungee/stand-back.webp?h=d91aafa0','back-left':'img/keeper-hd/021-black-bungee/stand-back-left.webp?h=abc65e7d',
-      'left':'img/keeper-hd/021-black-bungee/stand-left.webp?h=8de12ecb','front-left':'img/keeper-hd/021-black-bungee/stand-front-left.webp?h=ced9ff48',
+    'costume-021':{'front':'img/keeper-hd/021-black-bungee/stand-front.webp?h=15d8d621','front-right':'img/keeper-hd/021-black-bungee/stand-front-right.webp?h=718c72f3',
+      'right':'img/keeper-hd/021-black-bungee/stand-right.webp?h=9a5bd5c0','back-right':'img/keeper-hd/021-black-bungee/stand-back-right.webp?h=750d99bd',
+      'back':'img/keeper-hd/021-black-bungee/stand-back.webp?h=e7224dde','back-left':'img/keeper-hd/021-black-bungee/stand-back-left.webp?h=a8d4c2bd',
+      'left':'img/keeper-hd/021-black-bungee/stand-left.webp?h=95a3d70f','front-left':'img/keeper-hd/021-black-bungee/stand-front-left.webp?h=f90ca350',
       walk:'img/keeper-hd/021-black-bungee/walk.webp?h=ad8dbca5',sweep:'img/keeper-hd/021-black-bungee/sweep-start.webp?h=48445e2f',
       dance:'img/keeper-hd/021-black-bungee/dance.webp?h=a7e1739e',
       archer:'img/keeper-hd/021-black-bungee/archer.webp?h=d4e1d1bc'},
-    'costume-022':{'front':'img/keeper-hd/022-beige-fur/stand-front.webp?h=cf8261be','front-right':'img/keeper-hd/022-beige-fur/stand-front-right.webp?h=fdc1709c',
-      'right':'img/keeper-hd/022-beige-fur/stand-right.webp?h=9123c733','back-right':'img/keeper-hd/022-beige-fur/stand-back-right.webp?h=f174c932',
-      'back':'img/keeper-hd/022-beige-fur/stand-back.webp?h=7df08b2c','back-left':'img/keeper-hd/022-beige-fur/stand-back-left.webp?h=4977b97e',
-      'left':'img/keeper-hd/022-beige-fur/stand-left.webp?h=f4ce385f','front-left':'img/keeper-hd/022-beige-fur/stand-front-left.webp?h=f78b00c2',
+    'costume-022':{'front':'img/keeper-hd/022-beige-fur/stand-front.webp?h=b550f59a','front-right':'img/keeper-hd/022-beige-fur/stand-front-right.webp?h=b591d06a',
+      'right':'img/keeper-hd/022-beige-fur/stand-right.webp?h=c86b02d4','back-right':'img/keeper-hd/022-beige-fur/stand-back-right.webp?h=2e9cb31a',
+      'back':'img/keeper-hd/022-beige-fur/stand-back.webp?h=c050c40d','back-left':'img/keeper-hd/022-beige-fur/stand-back-left.webp?h=1c2ae3d7',
+      'left':'img/keeper-hd/022-beige-fur/stand-left.webp?h=5bf51a69','front-left':'img/keeper-hd/022-beige-fur/stand-front-left.webp?h=e8108183',
       walk:'img/keeper-hd/022-beige-fur/walk.webp?h=8eb4b942',sweep:'img/keeper-hd/022-beige-fur/sweep-start.webp?h=7a6cecbc',
       dance:'img/keeper-hd/022-beige-fur/dance.webp?h=6757836b',
       archer:'img/keeper-hd/022-beige-fur/archer.webp?h=adbd204e'},
-    'costume-023':{'front':'img/keeper-hd/023-black-fringe/stand-front.webp?h=acd65291','front-right':'img/keeper-hd/023-black-fringe/stand-front-right.webp?h=673c2564',
-      'right':'img/keeper-hd/023-black-fringe/stand-right.webp?h=f477a64c','back-right':'img/keeper-hd/023-black-fringe/stand-back-right.webp?h=02f88190',
-      'back':'img/keeper-hd/023-black-fringe/stand-back.webp?h=996e63ea','back-left':'img/keeper-hd/023-black-fringe/stand-back-left.webp?h=bd577c49',
-      'left':'img/keeper-hd/023-black-fringe/stand-left.webp?h=47c27d26','front-left':'img/keeper-hd/023-black-fringe/stand-front-left.webp?h=53dd3f54',
+    'costume-023':{'front':'img/keeper-hd/023-black-fringe/stand-front.webp?h=f3442384','front-right':'img/keeper-hd/023-black-fringe/stand-front-right.webp?h=2749d8ef',
+      'right':'img/keeper-hd/023-black-fringe/stand-right.webp?h=1c4f64e1','back-right':'img/keeper-hd/023-black-fringe/stand-back-right.webp?h=176f0b51',
+      'back':'img/keeper-hd/023-black-fringe/stand-back.webp?h=4a10aafd','back-left':'img/keeper-hd/023-black-fringe/stand-back-left.webp?h=e711e9cf',
+      'left':'img/keeper-hd/023-black-fringe/stand-left.webp?h=38a0ace6','front-left':'img/keeper-hd/023-black-fringe/stand-front-left.webp?h=9d107edd',
       walk:'img/keeper-hd/023-black-fringe/walk.webp?h=d04dcbec',sweep:'img/keeper-hd/023-black-fringe/sweep-start.webp?h=14f66a45',
       dance:'img/keeper-hd/023-black-fringe/dance.webp?h=1064574b',
       archer:'img/keeper-hd/023-black-fringe/archer.webp?h=89d4f0d2'},
-    'costume-024':{'front':'img/keeper-hd/024-black-bob/stand-front.webp?h=49f3b559','front-right':'img/keeper-hd/024-black-bob/stand-front-right.webp?h=b8cfecd0',
-      'right':'img/keeper-hd/024-black-bob/stand-right.webp?h=64c0d400','back-right':'img/keeper-hd/024-black-bob/stand-back-right.webp?h=e6c07766',
-      'back':'img/keeper-hd/024-black-bob/stand-back.webp?h=b38755c5','back-left':'img/keeper-hd/024-black-bob/stand-back-left.webp?h=cd2cea90',
-      'left':'img/keeper-hd/024-black-bob/stand-left.webp?h=87afa231','front-left':'img/keeper-hd/024-black-bob/stand-front-left.webp?h=9db2d86d',
+    'costume-024':{'front':'img/keeper-hd/024-black-bob/stand-front.webp?h=db0a647b','front-right':'img/keeper-hd/024-black-bob/stand-front-right.webp?h=e35fb8d0',
+      'right':'img/keeper-hd/024-black-bob/stand-right.webp?h=057227e8','back-right':'img/keeper-hd/024-black-bob/stand-back-right.webp?h=d09f4bdb',
+      'back':'img/keeper-hd/024-black-bob/stand-back.webp?h=06734100','back-left':'img/keeper-hd/024-black-bob/stand-back-left.webp?h=6d498687',
+      'left':'img/keeper-hd/024-black-bob/stand-left.webp?h=4afe8963','front-left':'img/keeper-hd/024-black-bob/stand-front-left.webp?h=3f1b40f0',
       walk:'img/keeper-hd/024-black-bob/walk.webp?h=b6af2631',sweep:'img/keeper-hd/024-black-bob/sweep-start.webp?h=7f253501',
       dance:'img/keeper-hd/024-black-bob/dance.webp?h=9d7cfd64',
       archer:'img/keeper-hd/024-black-bob/archer.webp?h=25aa43bc'},
     /* DEV_ONLY_START */
-    'costume-025':{'front':'img/keeper-hd/s-025-plum-knit/stand-front.webp?h=7a033340','front-right':'img/keeper-hd/s-025-plum-knit/stand-front-right.webp?h=d4a7ffea',
-      'right':'img/keeper-hd/s-025-plum-knit/stand-right.webp?h=06f77076','back-right':'img/keeper-hd/s-025-plum-knit/stand-back-right.webp?h=7f8d8878',
-      'back':'img/keeper-hd/s-025-plum-knit/stand-back.webp?h=8400f9a7','back-left':'img/keeper-hd/s-025-plum-knit/stand-back-left.webp?h=f5dbcc96',
-      'left':'img/keeper-hd/s-025-plum-knit/stand-left.webp?h=d92c1f16','front-left':'img/keeper-hd/s-025-plum-knit/stand-front-left.webp?h=53f9b0c4',
-      walk:'img/keeper-hd/s-025-plum-knit/walk.webp?h=64a883f5',sweep:'img/keeper-hd/s-025-plum-knit/sweep-start.webp?h=54cbc6d5',
-      dance:'img/keeper-hd/s-025-plum-knit/dance.webp?h=e9619fc4',
+    'costume-025':{'front':'img/keeper-hd/s-025-plum-knit/stand-front.webp?h=0c0f6d85','front-right':'img/keeper-hd/s-025-plum-knit/stand-front-right.webp?h=a4255993',
+      'right':'img/keeper-hd/s-025-plum-knit/stand-right.webp?h=e7f4b17c','back-right':'img/keeper-hd/s-025-plum-knit/stand-back-right.webp?h=445b50f4',
+      'back':'img/keeper-hd/s-025-plum-knit/stand-back.webp?h=62e6b472','back-left':'img/keeper-hd/s-025-plum-knit/stand-back-left.webp?h=938747b4',
+      'left':'img/keeper-hd/s-025-plum-knit/stand-left.webp?h=8df9be69','front-left':'img/keeper-hd/s-025-plum-knit/stand-front-left.webp?h=05948085',
+      walk:'img/keeper-hd/s-025-plum-knit/walk.webp?h=358164d4',sweep:'img/keeper-hd/s-025-plum-knit/sweep-start.webp?h=4710ec6a',
+      dance:'img/keeper-hd/s-025-plum-knit/dance.webp?h=5f18312f',
       archer:'img/keeper-hd/025-plum-knit/archer.webp?h=6b63229a'}
     /* DEV_ONLY_END */
   },
@@ -7185,27 +7185,27 @@ const KEEPER_HD={
   smooth:{
     ids:['costume-025','costume-012'],
     // 예전 상의와 함께 입으면 예전 그림을 쓰는 하의
-    wear:{'costume-012':{'front':'img/keeper-hd/s-012-wide-denim/stand-front.webp?h=6b423a1c', 'front-right':'img/keeper-hd/s-012-wide-denim/stand-front-right.webp?h=ae7267f3',
-      'right':'img/keeper-hd/s-012-wide-denim/stand-right.webp?h=db881d75', 'back-right':'img/keeper-hd/s-012-wide-denim/stand-back-right.webp?h=bdd35583',
-      'back':'img/keeper-hd/s-012-wide-denim/stand-back.webp?h=b4350dba', 'back-left':'img/keeper-hd/s-012-wide-denim/stand-back-left.webp?h=fc43960f',
-      'left':'img/keeper-hd/s-012-wide-denim/stand-left.webp?h=e95e4ee7', 'front-left':'img/keeper-hd/s-012-wide-denim/stand-front-left.webp?h=beeed638',
-      walk:'img/keeper-hd/s-012-wide-denim/walk.webp?h=05a7dc36',sweep:'img/keeper-hd/s-012-wide-denim/sweep-start.webp?h=5a6f944c',dance:'img/keeper-hd/s-012-wide-denim/dance.webp?h=ee79ba18'}},
-    body:{'front':'img/keeper-hd/s-body/stand-front.webp?h=3253bfe2','front-right':'img/keeper-hd/s-body/stand-front-right.webp?h=5e13e213',
-      'right':'img/keeper-hd/s-body/stand-right.webp?h=74e44992','back-right':'img/keeper-hd/s-body/stand-back-right.webp?h=84be9525',
-      'back':'img/keeper-hd/s-body/stand-back.webp?h=c99afb5e','back-left':'img/keeper-hd/s-body/stand-back-left.webp?h=e8882aa2',
-      'left':'img/keeper-hd/s-body/stand-left.webp?h=0f544329','front-left':'img/keeper-hd/s-body/stand-front-left.webp?h=b037ed04',
-      walk:'img/keeper-hd/s-body/walk.webp?h=6da2521c',sweep:'img/keeper-hd/s-body/sweep-start.webp?h=bf540eb6',
-      dance:'img/keeper-hd/s-body/dance.webp?h=0ae19654'},
+    wear:{'costume-012':{'front':'img/keeper-hd/s-012-wide-denim/stand-front.webp?h=8aa3c491', 'front-right':'img/keeper-hd/s-012-wide-denim/stand-front-right.webp?h=4c124283',
+      'right':'img/keeper-hd/s-012-wide-denim/stand-right.webp?h=2aedcbe9', 'back-right':'img/keeper-hd/s-012-wide-denim/stand-back-right.webp?h=1c43321a',
+      'back':'img/keeper-hd/s-012-wide-denim/stand-back.webp?h=8a61d9ec', 'back-left':'img/keeper-hd/s-012-wide-denim/stand-back-left.webp?h=e663a748',
+      'left':'img/keeper-hd/s-012-wide-denim/stand-left.webp?h=5efe4454', 'front-left':'img/keeper-hd/s-012-wide-denim/stand-front-left.webp?h=32d55c91',
+      walk:'img/keeper-hd/s-012-wide-denim/walk.webp?h=8b09f647',sweep:'img/keeper-hd/s-012-wide-denim/sweep-start.webp?h=905cf3e0',dance:'img/keeper-hd/s-012-wide-denim/dance.webp?h=a1ee179a'}},
+    body:{'front':'img/keeper-hd/s-body/stand-front.webp?h=0a5d65fd','front-right':'img/keeper-hd/s-body/stand-front-right.webp?h=a33d91ce',
+      'right':'img/keeper-hd/s-body/stand-right.webp?h=b236495f','back-right':'img/keeper-hd/s-body/stand-back-right.webp?h=268c4a09',
+      'back':'img/keeper-hd/s-body/stand-back.webp?h=4de7e105','back-left':'img/keeper-hd/s-body/stand-back-left.webp?h=4bdc42db',
+      'left':'img/keeper-hd/s-body/stand-left.webp?h=875db010','front-left':'img/keeper-hd/s-body/stand-front-left.webp?h=ae16dd94',
+      walk:'img/keeper-hd/s-body/walk.webp?h=b4853bc7',sweep:'img/keeper-hd/s-body/sweep-start.webp?h=441aaa65',
+      dance:'img/keeper-hd/s-body/dance.webp?h=fa5d1d81'},
     // 양궁. 입은 옷이 모두 여기 있을 때만 쓰고, 하나라도 없으면 예전 그림 한 벌로 그린다(archerFigures).
-    archer:{body:'img/keeper-hd/s-body/archer.webp?h=6f9d7625','costume-012':'img/keeper-hd/s-012-wide-denim/archer.webp?h=ca57b633',
-      'costume-024':'img/keeper-hd/s-024-black-bob/archer.webp?h=ff6b8c67','costume-025':'img/keeper-hd/s-025-plum-knit/archer.webp?h=fd7c9942'},
+    archer:{body:'img/keeper-hd/s-body/archer.webp?h=57b58ad9','costume-012':'img/keeper-hd/s-012-wide-denim/archer.webp?h=842f50df',
+      'costume-024':'img/keeper-hd/s-024-black-bob/archer.webp?h=f5ca6490','costume-025':'img/keeper-hd/s-025-plum-knit/archer.webp?h=05e310ba'},
     // 두 겹으로 받은 머리카락(tools/hd-wear/cloth/hair.py). 옷과 상관없이 늘 쓰고, behind는 몸 뒤에 놓는다.
-    hair:{'costume-024':{'front':'img/keeper-hd/s-024-black-bob/stand-front.webp?h=f8b16c0f','front-right':'img/keeper-hd/s-024-black-bob/stand-front-right.webp?h=9c4032a4','right':'img/keeper-hd/s-024-black-bob/stand-right.webp?h=72c186be','back-right':'img/keeper-hd/s-024-black-bob/stand-back-right.webp?h=259697b8','back':'img/keeper-hd/s-024-black-bob/stand-back.webp?h=810135c0','back-left':'img/keeper-hd/s-024-black-bob/stand-back-left.webp?h=18bfcec0','left':'img/keeper-hd/s-024-black-bob/stand-left.webp?h=515aa5c1','front-left':'img/keeper-hd/s-024-black-bob/stand-front-left.webp?h=a12ee24a',
-      walk:'img/keeper-hd/s-024-black-bob/walk.webp?h=8a955397',sweep:'img/keeper-hd/s-024-black-bob/sweep-start.webp?h=f5fb0cd6',dance:'img/keeper-hd/s-024-black-bob/dance.webp?h=d5c3fb0d',follow:'img/keeper-hd/s-024-black-bob/follow.webp?h=da1abf59',
-      behind:{'front':'img/keeper-hd/s-024-black-bob/behind-front.webp?h=e93228f7','front-right':'img/keeper-hd/s-024-black-bob/behind-front-right.webp?h=b6434ad3','front-left':'img/keeper-hd/s-024-black-bob/behind-front-left.webp?h=76c89d3d',
-        dance:'img/keeper-hd/s-024-black-bob/behind-dance.webp?h=6ecdd9e4',follow:'img/keeper-hd/s-024-black-bob/behind-follow.webp?h=c870d8a0'}}},
+    hair:{'costume-024':{'front':'img/keeper-hd/s-024-black-bob/stand-front.webp?h=863adfe8','front-right':'img/keeper-hd/s-024-black-bob/stand-front-right.webp?h=c72267f1','right':'img/keeper-hd/s-024-black-bob/stand-right.webp?h=5da1fd2d','back-right':'img/keeper-hd/s-024-black-bob/stand-back-right.webp?h=7eedda70','back':'img/keeper-hd/s-024-black-bob/stand-back.webp?h=69730064','back-left':'img/keeper-hd/s-024-black-bob/stand-back-left.webp?h=ee09df0d','left':'img/keeper-hd/s-024-black-bob/stand-left.webp?h=30078f9b','front-left':'img/keeper-hd/s-024-black-bob/stand-front-left.webp?h=fa9f1bce',
+      walk:'img/keeper-hd/s-024-black-bob/walk.webp?h=431dde0c',sweep:'img/keeper-hd/s-024-black-bob/sweep-start.webp?h=24aaba60',dance:'img/keeper-hd/s-024-black-bob/dance.webp?h=21f6e5e4',follow:'img/keeper-hd/s-024-black-bob/follow.webp?h=54ab20a1',
+      behind:{'front':'img/keeper-hd/s-024-black-bob/behind-front.webp?h=81b0d8d4','front-right':'img/keeper-hd/s-024-black-bob/behind-front-right.webp?h=917370eb','front-left':'img/keeper-hd/s-024-black-bob/behind-front-left.webp?h=9fda6f29',
+        dance:'img/keeper-hd/s-024-black-bob/behind-dance.webp?h=d73884aa',follow:'img/keeper-hd/s-024-black-bob/behind-follow.webp?h=69b947e7'}}},
     // 춤을 멈춘 뒤 천이 뒤따르는 장면. 몸과 다른 옷은 dance의 같은 자세를 쓴다(followPose).
-    follow:{'costume-025':'img/keeper-hd/s-025-plum-knit/follow.webp?h=19db72eb','costume-012':'img/keeper-hd/s-012-wide-denim/follow.webp?h=0d78efa0'}
+    follow:{'costume-025':'img/keeper-hd/s-025-plum-knit/follow.webp?h=8f6471f4','costume-012':'img/keeper-hd/s-012-wide-denim/follow.webp?h=a51ac968'}
   }
   /* DEV_ONLY_END */
 };
@@ -13292,7 +13292,7 @@ const WORLD={"phases":{"dawn":{"bg":"img/sky/dawn/bg.webp?h=bd87ecd8","top":"#10
 // ===== ASSET HASH START =====
 // tools/prep-assets.py 가 만든 값. 손으로 고치지 말고 도구를 다시 돌린다.
 const ASSET_HASH={"img/items/bat-wing.webp":"f74f3e53","img/items/boar-meat.webp":"dcbe74d4","img/items/bone.webp":"147b8ef5","img/items/borders/border-hero.webp":"fbe3a385","img/items/borders/border-high.webp":"4d4f9d0c","img/items/borders/border-legend.webp":"18de10a6","img/items/borders/border-legendary.webp":"54fd6944","img/items/borders/border-rare.webp":"dae0d267","img/items/borders/border-uncommon.webp":"5958eb5e","img/items/borders/border-unique.webp":"a9ead758","img/items/broken-arrow.webp":"a6e75e33","img/items/crops/blueberry.webp":"e5625b9a","img/items/crops/carrot.webp":"7aa0de53","img/items/crops/corn.webp":"48c45b2a","img/items/crops/eggplant.webp":"37cef832","img/items/crops/flame-chili.webp":"a8414a68","img/items/crops/galaxy-bean.webp":"56d8524e","img/items/crops/ghost-pumpkin.webp":"f74b68ff","img/items/crops/golden-wheat.webp":"f4c78bad","img/items/crops/moonlight-lotus.webp":"d53b99c4","img/items/crops/moonlight-mushroom.webp":"3ea1380e","img/items/crops/phoenix-fruit.webp":"6d52f58b","img/items/crops/potato.webp":"8027bd8d","img/items/crops/pumpkin.webp":"73423568","img/items/crops/radish.webp":"4851a894","img/items/crops/rainbow-corn.webp":"97f23399","img/items/crops/solar-watermelon.webp":"9a3e745f","img/items/crops/starlight-grape.webp":"77477640","img/items/crops/sunset-apple.webp":"320bc307","img/items/crops/sunset-peach.webp":"770bbd19","img/items/crops/sunshine-melon.webp":"7d777973","img/items/crops/sunshine-strawberry.webp":"b95d4f43","img/items/crops/sweet-potato.webp":"dd9aa394","img/items/crops/tomato.webp":"86eed6b8","img/items/crops/twilight-pomegranate.webp":"a4fab417","img/items/goblin-dagger.webp":"48817cb5","img/items/gravel.webp":"b79af797","img/items/leaf.webp":"79e6ed87","img/items/leather.webp":"12abd248","img/items/mana-stone-fragment.webp":"3b184e02","img/items/pebble.webp":"102db566","img/items/rope.webp":"e89bc188","img/items/rusty-key.webp":"8ff28b7c","img/items/skeleton-bone-fragment.webp":"b32f0831","img/items/slime-jelly.webp":"4bcab4a1","img/items/spider-silk.webp":"1a4d430a","img/items/troll-hide.webp":"279d79ed","img/items/twig.webp":"edd6e24c","img/items/venom-stinger.webp":"888a5b48","img/items/wild-mushroom.webp":"9e6d0295","img/items/wolf-tooth.webp":"4cb3d9af","img/items/worn-glove.webp":"50a10c83","img/farm/crops-0.webp":"0d7b9b85","img/farm/crops-1.webp":"a52b7fd8","img/farm/crops-2.webp":"8e56f818","img/farm/crops-3.webp":"9c175c40","img/farm/crops-4.webp":"67f110b3","img/farm/crops-5.webp":"58592b1e","img/farm/crops-6.webp":"18f9c3bf","img/farm/crops-7.webp":"68ae43f1","img/farm/ground.webp":"7a64bcad","img/farm/meadow/basket.webp":"f8bfa76a","img/farm/meadow/decor.webp":"4422dde9","img/farm/meadow/shoot.webp":"9d486029","img/farm/meadow/wheat.webp":"e5cfcb7a","img/farm/meadow/wood.webp":"8cdf0e75","img/farm/still.webp":"98f250ed","img/farm/unknown-seed.webp":"f92a9221","img/farm/wind.webp":"ff7b8cb7","img/guestbook/catalog/anonymous-guest.webp":"46137f7e","img/guestbook/catalog/bag.webp":"54bc5551","img/guestbook/catalog/chest.webp":"7acd99be","img/guestbook/catalog/mushroom-soup.webp":"1b58e33c","img/guestbook/catalog/oakleaf-potion.webp":"a4b8ea3a","img/guestbook/catalog/wooden-cookbook.webp":"d4413820","img/tutorial/bag-items.webp":"c3bcd972","img/tutorial/bathing.webp":"cdc91759","img/tutorial/guest-cards.webp":"0db8839f","img/tutorial/item-sale.webp":"d454b4b7","img/tutorial/merchant-level.webp":"1d96952d","img/tutorial/merchant-loot.webp":"37206ff0","img/tutorial/merchant-shelf.webp":"fdba49d0","img/tutorial/merchant-visit.webp":"119f0df1","img/tutorial/return-gift.webp":"7e9337f1","img/tutorial/spring-hours.webp":"d473d2b6","img/tutorial/walking.webp":"78d61a86","img/restaurant/order-tickets/apple-carrot-juice.webp":"bdc9aefc","img/restaurant/order-tickets/baked-apple.webp":"6e935cc7","img/restaurant/order-tickets/bean-bone-stew.webp":"591548c8","img/restaurant/order-tickets/bean-stew.webp":"7514d1a3","img/restaurant/order-tickets/blueberry-jam.webp":"0f2202de","img/restaurant/order-tickets/blueberry-pudding.webp":"0146f139","img/restaurant/order-tickets/boar-barbecue.webp":"5b283480","img/restaurant/order-tickets/bone-soup.webp":"a6143b28","img/restaurant/order-tickets/braised-radish.webp":"1935e398","img/restaurant/order-tickets/candied-sweet-potato.webp":"7d10e6e6","img/restaurant/order-tickets/carrot-sticks.webp":"e031231e","img/restaurant/order-tickets/chili-stir-fry.webp":"c582e9b6","img/restaurant/order-tickets/chill.webp":"e8b8ca3d","img/restaurant/order-tickets/coin.webp":"88a29548","img/restaurant/order-tickets/cookbook.webp":"ba677bdd","img/restaurant/order-tickets/corn-soup.webp":"6f5420bd","img/restaurant/order-tickets/crate.webp":"8b0db1d5","img/restaurant/order-tickets/eggplant-wing-stir-fry.webp":"a8cbcdbb","img/restaurant/order-tickets/flip.webp":"d02654fc","img/restaurant/order-tickets/frame.webp":"ea5044f6","img/restaurant/order-tickets/fried-bat-wings.webp":"e3facc88","img/restaurant/order-tickets/fruit-shaved-ice.webp":"bf516d6b","img/restaurant/order-tickets/fruit-stew.webp":"a4c360aa","img/restaurant/order-tickets/grape-jelly.webp":"4b15e0b2","img/restaurant/order-tickets/grape-juice.webp":"c423a21f","img/restaurant/order-tickets/grilled-corn.webp":"4b8adc28","img/restaurant/order-tickets/grilled-eggplant.webp":"8989d3e9","img/restaurant/order-tickets/grilled-mushrooms.webp":"fea7287e","img/restaurant/order-tickets/header.webp":"6d5e2600","img/restaurant/order-tickets/lock.webp":"1221cb09","img/restaurant/order-tickets/lotus-set.webp":"c8ecee07","img/restaurant/order-tickets/lotus-tea.webp":"3a728406","img/restaurant/order-tickets/melon-shaved-ice.webp":"f71b3c7d","img/restaurant/order-tickets/mushroom-pudding.webp":"8dca65e5","img/restaurant/order-tickets/mushroom-risotto.webp":"b0a8cd69","img/restaurant/order-tickets/mushroom-skewers.webp":"55c64d1a","img/restaurant/order-tickets/panel-wood.webp":"7ae26fc8","img/restaurant/order-tickets/peach-pie.webp":"e232c119","img/restaurant/order-tickets/pomegranate-jelly.webp":"500f1b06","img/restaurant/order-tickets/popcorn.webp":"e6b3c960","img/restaurant/order-tickets/potato-mushroom-stir-fry.webp":"079fb280","img/restaurant/order-tickets/preserved-peaches.webp":"82a638f8","img/restaurant/order-tickets/pumpkin-pie.webp":"d2a0e75c","img/restaurant/order-tickets/pumpkin-porridge.webp":"959f7db2","img/restaurant/order-tickets/pumpkin-pudding.webp":"a8a75815","img/restaurant/order-tickets/radish-bone-soup.webp":"ab1ab182","img/restaurant/order-tickets/restaurant-lv1.webp":"f4768ff1","img/restaurant/order-tickets/restaurant-lv2-preview.webp":"ae735483","img/restaurant/order-tickets/roasted-fruit.webp":"aedbbdcd","img/restaurant/order-tickets/roasted-pumpkin.webp":"deb0a898","img/restaurant/order-tickets/roasted-sweet-potato.webp":"957c3b73","img/restaurant/order-tickets/shelf-frame.webp":"9944a494","img/restaurant/order-tickets/shelf-plate.webp":"adf6ea00","img/restaurant/order-tickets/shelf-wood.webp":"8cdf0e75","img/restaurant/order-tickets/slime-pudding.webp":"bc7a50eb","img/restaurant/order-tickets/spicy-wing-stir-fry.webp":"449c476c","img/restaurant/order-tickets/steamed-potato.webp":"f627f895","img/restaurant/order-tickets/stir.webp":"9d29bb16","img/restaurant/order-tickets/strawberry-jelly.webp":"a204b92c","img/restaurant/order-tickets/strawberry-skewers.webp":"8d401fc2","img/restaurant/order-tickets/tomato-mushroom-stew.webp":"40525449","img/restaurant/order-tickets/tomato-soup.webp":"6020f710","img/restaurant/order-tickets/upgrade.webp":"0246a528","img/restaurant/order-tickets/watermelon-punch.webp":"040007eb","img/restaurant/order-tickets/watermelon-strawberry-punch.webp":"00029916","img/restaurant/order-tickets/wheat-porridge.webp":"f97f0d6b","img/battle/allies.webp":"1eb56e3f","img/battle/ally-bar.webp":"2ac9d96c","img/battle/ally-bubble.webp":"9f5483af","img/battle/armor-1.webp":"384faba1","img/battle/armor-2.webp":"11ba925f","img/battle/armor-3.webp":"e26c2c9a","img/battle/armor-4.webp":"6968f803","img/battle/armor-5.webp":"4c01b2da","img/battle/armor-6.webp":"0c096ba9","img/battle/armor-7.webp":"fe47e9a6","img/battle/axe-1.webp":"475b49b3","img/battle/axe-2.webp":"7c4d43a8","img/battle/axe-3.webp":"007a52b9","img/battle/axe-4.webp":"79cfa707","img/battle/axe-5.webp":"e1a5fcf6","img/battle/axe-6.webp":"c5d17ef1","img/battle/axe-7.webp":"f1d8d36e","img/battle/board.webp":"11431cb1","img/battle/boulder-1.webp":"c8fc3b44","img/battle/boulder-2.webp":"c9161d90","img/battle/boulder-3.webp":"63a6fdb6","img/battle/boulder-4.webp":"39181282","img/battle/boulder-5.webp":"cb5cbddb","img/battle/bow-1.webp":"47bdc2b6","img/battle/bow-2.webp":"96b27a70","img/battle/bow-3.webp":"842017eb","img/battle/bow-4.webp":"f2eb921f","img/battle/bow-5.webp":"3a598d2f","img/battle/bow-6.webp":"a174acfd","img/battle/bow-7.webp":"22578dfa","img/battle/chests/armor.webp":"54b7c88c","img/battle/chests/weapon.webp":"4ce85d99","img/battle/discard.webp":"93f00b26","img/battle/doping-1.webp":"6b9934ca","img/battle/doping-2.webp":"6829dc95","img/battle/doping-3.webp":"ce60fe76","img/battle/doping-4.webp":"d12195a8","img/battle/doping-5.webp":"238ddd8a","img/battle/enemies.webp":"013d895a","img/battle/focus-1.webp":"0595b869","img/battle/focus-2.webp":"1addbbf9","img/battle/focus-3.webp":"4d64dc89","img/battle/focus-4.webp":"9806a9bf","img/battle/focus-5.webp":"df4acdd7","img/battle/forest.webp":"79dbb874","img/battle/heavyKick-1.webp":"53ab124b","img/battle/heavyKick-2.webp":"c4c0b74b","img/battle/heavyKick-3.webp":"5e59a1e9","img/battle/heavyKick-4.webp":"4ea15826","img/battle/heavyKick-5.webp":"ae119d38","img/battle/heavyPunch-1.webp":"9a8a47aa","img/battle/heavyPunch-2.webp":"24fa5cd7","img/battle/heavyPunch-3.webp":"5b850778","img/battle/heavyPunch-4.webp":"da30eb18","img/battle/heavyPunch-5.webp":"ba4153af","img/battle/heavySwing-1.webp":"c591568e","img/battle/heavySwing-2.webp":"29d858e2","img/battle/heavySwing-3.webp":"221edf7a","img/battle/heavySwing-4.webp":"458dd717","img/battle/heavySwing-5.webp":"d0ab56f0","img/battle/helm-1.webp":"329a653d","img/battle/helm-2.webp":"dd023617","img/battle/helm-3.webp":"5ebc0cef","img/battle/helm-4.webp":"b9475b7b","img/battle/helm-5.webp":"d8a75fee","img/battle/helm-6.webp":"c827a5dd","img/battle/helm-7.webp":"8c2b5e6d","img/battle/home.json":"64c3264e","img/battle/home.webp":"1f3e352a","img/battle/kick-1.webp":"da988a6d","img/battle/kick-2.webp":"3f474538","img/battle/kick-3.webp":"d86f766f","img/battle/kick-4.webp":"e37989d7","img/battle/kick-5.webp":"4c48e349","img/battle/lunch-1.webp":"8de0bee5","img/battle/lunch-2.webp":"412fe073","img/battle/lunch-3.webp":"c514cdba","img/battle/lunch-4.webp":"2e04d3fe","img/battle/lunch-5.webp":"ddf0d53e","img/battle/magic.webp":"038847cd","img/battle/overview.json":"bbcca0ca","img/battle/overview.webp":"963897f1","img/battle/preparation.json":"0945483d","img/battle/preparation.webp":"ded5473d","img/battle/punch-1.webp":"9b6f3292","img/battle/punch-2.webp":"8e983fc9","img/battle/punch-3.webp":"22d80460","img/battle/punch-4.webp":"e647d7bc","img/battle/punch-5.webp":"3fbca17b","img/battle/queue.webp":"4b653020","img/battle/rest-1.webp":"e4a952c9","img/battle/rest-2.webp":"88fa9283","img/battle/rest-3.webp":"de941a26","img/battle/rest-4.webp":"4b7275bd","img/battle/rest-5.webp":"301ace42","img/battle/route.webp":"4c7e53ef","img/battle/shield-1.webp":"547074a7","img/battle/shield-2.webp":"e235547b","img/battle/shield-3.webp":"3b302083","img/battle/shield-4.webp":"7881b122","img/battle/shield-5.webp":"cb977808","img/battle/shield-6.webp":"4ea44f62","img/battle/shield-7.webp":"fc078a09","img/battle/smash-1.webp":"fe381432","img/battle/smash-2.webp":"4a373f11","img/battle/smash-3.webp":"5e25fcee","img/battle/smash-4.webp":"6f081f7f","img/battle/smash-5.webp":"5d986f2d","img/battle/stone-1.webp":"30711cdc","img/battle/stone-2.webp":"8356ed43","img/battle/stone-3.webp":"7235be29","img/battle/stone-4.webp":"63a7291d","img/battle/stone-5.webp":"91396ea9","img/battle/summon.webp":"e390c42d","img/battle/swing-1.webp":"5e8d9e80","img/battle/swing-2.webp":"3769db57","img/battle/swing-3.webp":"93e52044","img/battle/swing-4.webp":"6bd9a348","img/battle/swing-5.webp":"4dcd8298","img/battle/sword-1.webp":"1444c010","img/battle/sword-2.webp":"cf64e1a8","img/battle/sword-3.webp":"a24f12f1","img/battle/sword-4.webp":"8adfa36f","img/battle/sword-5.webp":"90182fc8","img/battle/sword-6.webp":"22227a51","img/battle/sword-7.webp":"cbb62ad3","img/battle/thrust-1.webp":"09c6792e","img/battle/thrust-2.webp":"d1f33fbc","img/battle/thrust-3.webp":"657a81fc","img/battle/thrust-4.webp":"dc4c23b7","img/battle/thrust-5.webp":"c7e26b64","img/battle/triple-1.webp":"71d562cc","img/battle/triple-2.webp":"bc9525ac","img/battle/triple-3.webp":"5a66f1cb","img/battle/triple-4.webp":"49e6cea7","img/battle/triple-5.webp":"6effcd8c","img/battle/vfx/armor_base.webp":"27a68530","img/battle/vfx/armor_enhanced.webp":"fd3a24ef","img/battle/vfx/armor_high.webp":"1201798a","img/battle/vfx/armor_ultimate.webp":"972c1048","img/battle/vfx/axe_base.webp":"dcef0b9c","img/battle/vfx/axe_enhanced.webp":"f3cf4baa","img/battle/vfx/axe_high.webp":"1d3a5022","img/battle/vfx/axe_ultimate.webp":"8c6f5c91","img/battle/vfx/block_base.webp":"327cf59c","img/battle/vfx/boulder_base.webp":"591a70cd","img/battle/vfx/boulder_enhanced.webp":"3c667452","img/battle/vfx/boulder_ultimate.webp":"4db61e09","img/battle/vfx/bow_base.webp":"5cbe60b0","img/battle/vfx/bow_enhanced.webp":"59480c34","img/battle/vfx/bow_high.webp":"90fdc535","img/battle/vfx/bow_ultimate.webp":"f9ec9202","img/battle/vfx/doping_base.webp":"0e907bf2","img/battle/vfx/doping_enhanced.webp":"253e113f","img/battle/vfx/doping_ultimate.webp":"45682443","img/battle/vfx/enemy_hit_base.webp":"667a347b","img/battle/vfx/focus_base.webp":"87a713d9","img/battle/vfx/focus_enhanced.webp":"54df2ae7","img/battle/vfx/focus_ultimate.webp":"f1be5a4e","img/battle/vfx/frames.json":"9e3e9331","img/battle/vfx/heavyKick_base.webp":"351c1590","img/battle/vfx/heavyKick_enhanced.webp":"87e4ac65","img/battle/vfx/heavyKick_ultimate.webp":"07596023","img/battle/vfx/heavyPunch_base.webp":"a74afeb0","img/battle/vfx/heavyPunch_enhanced.webp":"32a82933","img/battle/vfx/heavyPunch_ultimate.webp":"03ed6599","img/battle/vfx/heavySwing_base.webp":"9bae5a5b","img/battle/vfx/heavySwing_enhanced.webp":"7c682986","img/battle/vfx/heavySwing_ultimate.webp":"ea3b3bd6","img/battle/vfx/helm_base.webp":"2645c618","img/battle/vfx/helm_enhanced.webp":"3e9a408c","img/battle/vfx/helm_high.webp":"2142de5c","img/battle/vfx/helm_ultimate.webp":"716cfeec","img/battle/vfx/kick_base.webp":"50601344","img/battle/vfx/kick_enhanced.webp":"62d1bde1","img/battle/vfx/kick_ultimate.webp":"75fee0d2","img/battle/vfx/lunch_base.webp":"c1c9e62b","img/battle/vfx/lunch_enhanced.webp":"5d84a6b4","img/battle/vfx/lunch_ultimate.webp":"f1d70581","img/battle/vfx/punch_base.webp":"c9fb5e98","img/battle/vfx/punch_enhanced.webp":"48e0933c","img/battle/vfx/punch_ultimate.webp":"f9bf31a1","img/battle/vfx/rest_base.webp":"61c10901","img/battle/vfx/rest_enhanced.webp":"e561e515","img/battle/vfx/rest_ultimate.webp":"b52e602a","img/battle/vfx/shield_base.webp":"b8c8cb10","img/battle/vfx/shield_break_base.webp":"a3bccfbb","img/battle/vfx/shield_enhanced.webp":"17ce075e","img/battle/vfx/shield_high.webp":"1d934e31","img/battle/vfx/shield_ultimate.webp":"3a759655","img/battle/vfx/smash_base.webp":"1eac83d4","img/battle/vfx/smash_enhanced.webp":"b1bfbefc","img/battle/vfx/smash_ultimate.webp":"4b7fd322","img/battle/vfx/stone_base.webp":"dc7a23a7","img/battle/vfx/stone_enhanced.webp":"753514df","img/battle/vfx/stone_ultimate.webp":"40d9106d","img/battle/vfx/swing_base.webp":"022819ec","img/battle/vfx/swing_enhanced.webp":"3f29760d","img/battle/vfx/swing_ultimate.webp":"4fb5619c","img/battle/vfx/sword_base.webp":"74b03cca","img/battle/vfx/sword_enhanced.webp":"d4d9aa0a","img/battle/vfx/sword_high.webp":"0433cd84","img/battle/vfx/sword_ultimate.webp":"0c9ff17b","img/battle/vfx/thrust_base.webp":"081147c8","img/battle/vfx/thrust_enhanced.webp":"2728e022","img/battle/vfx/thrust_ultimate.webp":"34ea2e71","img/battle/vfx/triple_base.webp":"e6d81d83","img/battle/vfx/triple_enhanced.webp":"f6556cbd","img/battle/vfx/triple_ultimate.webp":"ad57a280","audio/battle-1.m4a":"65bacacf","audio/battle-2.m4a":"b6f92533","audio/battle-3.m4a":"0f11bac4","audio/battle-4.m4a":"0a49204b","audio/battle-5.m4a":"36e1482f","audio/battle-6.m4a":"899a6645","audio/battle-7.m4a":"f271e17e","audio/battle-8.m4a":"90a0d57f","audio/battle-9.m4a":"f1fd0691","audio/inn-theme-2.mp3":"de4b79db","audio/inn-theme-3.mp3":"cd58d405","audio/inn-theme-4.mp3":"67d60e5f","audio/inn-theme-5.mp3":"94db9525","audio/inn-theme.mp3":"4001084b","audio/shop-1.m4a":"24cab566","audio/shop-2.m4a":"23a576ed","audio/shop-3.m4a":"4ac39966","audio/starlight.m4a":"8d1965e3"};
-const BUILD='ed8a1ba232c0';
+const BUILD='a7debad067b0';
 // ===== ASSET HASH END =====
 // Every picture and font address carries a fingerprint of the file, so a changed file is fetched
 // at once and an unchanged one stays cached. Addresses written in this file are stamped by the tool;
@@ -17963,8 +17963,39 @@ function layerKeeperArt(base,layers,underlays=[]){
   for(const layer of layers)if(layer)ctx.drawImage(layer,0,0,w,h);
   return frame;
 }
+// 캐릭터는 256칸 도트다. 놓일 크기(기기 픽셀)보다 작지 않은 정수배로 또렷하게 키워 두고, 화면에는 그대로 놓거나 조금 줄이기만 한다.
+// 그래서 어느 화면에서 얼마나 크게 보여도 점 크기가 고르고 번지지 않는다.
+const KEEPER_DOTS=256;
+function keeperTimes(px){return Math.max(1,Math.min(6,Math.ceil(px/KEEPER_DOTS-.02)));}
+function crispKeeper(art,px){
+  const k=keeperTimes(px);
+  if(k===1)return art;
+  const big=document.createElement('canvas');big.width=art.width*k;big.height=art.height*k;
+  const g=big.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(art,0,0,big.width,big.height);
+  return big;
+}
+// 딱 떨어지는 배수에 가까우면 그 크기로 맞춘다.
+function crispSide(px){
+  const side=Math.max(1,Math.round(px/KEEPER_DOTS))*KEEPER_DOTS;
+  return Math.abs(side-px)<=px*.15?side:px;
+}
+// 그림의 CSS 크기 변수를 딱 떨어지는 크기로 고치고, 화면에 놓인 크기(기기 픽셀)를 돌려준다. 창을 키운 배율도 함께 센다.
+function fitKeeper(image,name){
+  const size=()=>image.getBoundingClientRect().height*(devicePixelRatio||1);
+  image.style.removeProperty(name);
+  const px=size(),side=crispSide(px);
+  if(!px||side===px)return px;
+  image.style.setProperty(name,image.offsetHeight*side/px+'px');
+  return size();
+}
+const keeperLooks=new WeakMap();
+const keeperResize=new ResizeObserver(entries=>{for(const {target} of entries)if(target.isConnected)showKeeperLook(target,...keeperLooks.get(target));});
 function showKeeperLook(host,pose,outfit){
-  const image=host.querySelector('img'),key=pose+JSON.stringify(outfit);
+  if(KEEPER_HD){
+    if(!keeperLooks.has(host))keeperResize.observe(host);
+    keeperLooks.set(host,[pose,outfit]);
+  }
+  const image=host.querySelector('img'),px=KEEPER_HD&&fitKeeper(image,'--body'),key=pose+(KEEPER_HD?keeperTimes(px):'')+JSON.stringify(outfit);
   if(image.dataset.look===key)return;
   image.dataset.look=key;
   host.classList.toggle('with-hd',Boolean(KEEPER_HD));
@@ -17975,12 +18006,13 @@ function showKeeperLook(host,pose,outfit){
   host.classList.toggle('with-hair',Boolean(outfit.hair));
   host.classList.toggle('with-top',TOP_LAYERS.some(slot=>outfit[slot]));
   host.classList.toggle('with-hand',Boolean(outfit.hand));
-  if(!overlays.length&&!behind.length){image.src=path;return;}
+  if(!KEEPER_HD&&!overlays.length&&!behind.length){image.src=path;return;}
   Promise.all([path,...overlays,...behind].map(keeperSource)).then(([base,...layers])=>{
     if(!image.isConnected||image.dataset.look!==key)return;
     if(!base){image.src=path;delete image.dataset.look;return;}
     if(layers.includes(null))delete image.dataset.look;
-    image.src=layerKeeperArt(base,layers.slice(0,overlays.length),layers.slice(overlays.length)).toDataURL();
+    const look=layerKeeperArt(base,layers.slice(0,overlays.length),layers.slice(overlays.length));
+    image.src=(KEEPER_HD?crispKeeper(look,px):look).toDataURL();
   });
 }
 
@@ -19129,15 +19161,20 @@ async function btAfterRender(){
   try{
     await Promise.all([loadPhaser(),document.fonts.load('500 18px Paperlogy'),document.fonts.load('22px SignHeading')]);
     if(battleView!==v||!host.isConnected)return;
+    // 기기 해상도 그대로 그린다. 장면의 좌표는 CSS 픽셀이고 카메라가 ratio배로 넓힌다.
+    const ratio=v.ratio=lightArt?1:Math.min(2,window.devicePixelRatio||1);
+    v.fit=()=>{
+      const scale=v.game.scale,w=Math.round(host.clientWidth*ratio),h=Math.round(host.clientHeight*ratio);
+      if(w&&h&&(w!==scale.width||h!==scale.height))scale.resize(w,h);
+    };
     v.game=new Phaser.Game({
-      type:Phaser.AUTO,parent:host,width:Math.max(1,host.clientWidth),height:Math.max(1,host.clientHeight),
+      type:Phaser.AUTO,parent:host,width:Math.max(1,Math.round(host.clientWidth*ratio)),height:Math.max(1,Math.round(host.clientHeight*ratio)),
       backgroundColor:'#27190e',banner:false,audio:{noAudio:true},autoFocus:false,
-      render:{roundPixels:true},input:{keyboard:false},scale:{mode:Phaser.Scale.NONE},
+      render:{roundPixels:true},input:{keyboard:false},scale:{mode:Phaser.Scale.NONE,zoom:1/ratio},
       scene:btScene(v,failed)
     });
     v.resize=new ResizeObserver(()=>{
-      const {clientWidth:w,clientHeight:h}=host;
-      if(battleView===v&&v.scene&&w&&h&&(v.scene.W!==w||v.scene.H!==h))v.game.scale.resize(w,h);
+      if(battleView===v&&v.scene)v.fit();
     });
     v.resize.observe(host);
   }catch{failed();}
@@ -19290,12 +19327,12 @@ function btScene(v,failed){
       anim('queueIdle','queue',{start:0,end:39},3200);
       anim('queueEnter','queue',{frames:[40,41,42,43,44,48,49,50,51,52]},300,0);
       this.makeSkins();
-      this.input.on('pointerdown',this.down,this);
-      this.input.on('pointermove',this.move,this);
-      this.input.on('pointerup',this.up,this);
+      const point=p=>({x:p.x/v.ratio,y:p.y/v.ratio,id:p.id,button:p.button,isDown:p.isDown,wasCanceled:p.wasCanceled});
+      for(const act of ['down','move','up'])this.input.on('pointer'+act,p=>this[act](point(p)));
       this.input.on('pointerupoutside',this.cancelDrag,this);
       this.input.on('gameout',this.cancelDrag,this);
       this.input.on('wheel',(p,over,dx,dy)=>{if(this.page==='list'&&this.allowed())this.scroll(dy);});
+      this.cameras.main.setOrigin(0,0).setZoom(v.ratio);
       this.scale.on('resize',()=>this.draw());
       const cancel=()=>this.cancelDrag();
       this.game.canvas.addEventListener('pointercancel',cancel);
@@ -19307,8 +19344,7 @@ function btScene(v,failed){
         this.game.canvas?.removeEventListener('touchcancel',cancel);
       });
       this.draw();
-      const {clientWidth:w,clientHeight:h}=this.host;
-      if(w&&h&&(w!==this.W||h!==this.H))this.scale.resize(w,h);
+      v.fit();
     }
     allowed(){
       return battleView===v&&tab==='battle'&&btGame()?.battle===this.b&&activeWriter()&&!writeFailed&&
@@ -19474,11 +19510,11 @@ function btScene(v,failed){
       for(const child of this.children.getAll().slice())child.destroy();
       this.buttons=[];this.hero=this.marker=null;this.doubleTap=null;this.cells=[];this.books=[];
       this.lessonArt={};
-      if(this.W!==this.scale.width||this.H!==this.scale.height){
+      if(this.W!==this.scale.width/v.ratio||this.H!==this.scale.height/v.ratio){
         for(const key of this.skins)this.textures.remove(key);
         this.skins.length=0;
       }
-      this.W=this.scale.width;this.H=this.scale.height;
+      this.W=this.scale.width/v.ratio;this.H=this.scale.height/v.ratio;
       this.vmin=Math.min(window.innerWidth,window.innerHeight);
       this.btnFont=clamp(this.vmin*.023,15,23);
       this.unit=clamp(Math.min(this.W/1050,this.H/690),.68,1.26);
@@ -19551,7 +19587,7 @@ function btScene(v,failed){
     async refreshKeeper(){
       if(!this.hero)return;
       const hd=Boolean(KEEPER_HD),outfit=state.costume.equipped;
-      const pose='front-right',scale=hd?1:lightArt?2:4,key=scale+JSON.stringify(outfit);
+      const pose='front-right',scale=hd?keeperTimes(this.heroSize*v.ratio):lightArt?2:4,key=scale+JSON.stringify(outfit);
       const display=()=>{
         this.hero.setTexture('hero').setDisplaySize(this.heroSize,this.heroSize).setVisible(true);
         this.marker?.setTexture('hero').setDisplaySize(this.markerSize,this.markerSize).setVisible(true);
@@ -19569,7 +19605,7 @@ function btScene(v,failed){
       const body=worn.filter(it=>['shoes','bottom','top','outer','hair','hat'].includes(it.slot))
         .map(it=>costumeArt(it,pose,outfit)).filter(Boolean).map(path=>layers[back.length+front.indexOf(path)]);
       this.heroBounds=this.bodyBounds(layerKeeperArt(base,body));
-      const canvas=layerKeeperArt(base,layers.slice(back.length),layers.slice(0,back.length));
+      const flat=layerKeeperArt(base,layers.slice(back.length),layers.slice(0,back.length)),canvas=hd?crispKeeper(flat,this.heroSize*v.ratio):flat;
       const factor=hd?canvas.width/128:this.refineKeeper(canvas,scale);
       if(this.textures.exists('hero'))this.textures.remove('hero');
       // 복장 전체에 그림자 하나만 붙여 공격할 때 본체와 함께 움직인다.
@@ -19594,8 +19630,9 @@ function btScene(v,failed){
       return {x:(left+right)/(2*w),top:top/h,width:(right-left)/w,height:(bottom-top)/h};
     }
     portrait(x,y,size){
-      this.heroSize=Math.round(size);
-      this.hero=this.add.image(x,y,'__WHITE').setOrigin(.5,1).setVisible(false);
+      // 도트가 화면의 점과 맞도록 크기와 자리를 맞춘다.
+      this.heroSize=KEEPER_HD?crispSide(size*v.ratio)/v.ratio:Math.round(size);
+      this.hero=this.add.image(Math.round(x),Math.round(y),'__WHITE').setOrigin(.5,1).setVisible(false);
     }
     wood(x,y,w,h){
       this.cover('wf-wood',x,y,w,h);
@@ -19762,7 +19799,7 @@ function btScene(v,failed){
         text(lx+64,y(stage),'스테이지 '+stage,18,'#e2f6cf',118,.5,true)]);
       path.add(badge);
       const foot=i=>i>=4?593:614;
-      this.markerSize=106*u;
+      this.markerSize=KEEPER_HD?crispSide(106*u*v.ratio)/v.ratio:106*u;
       this.marker=this.add.image(X(xs[from]),Y(foot(from)),'__WHITE').setOrigin(.5,1).setVisible(false);
       if(!walk)return;
       badge.setAlpha(0);
@@ -22723,7 +22760,6 @@ function sweepStage(host,pick){
   const [w0,h0]=size();
   const outfit=wardrobeOpen(state)?state.costume.equipped:{};
   const hd=KEEPER_HD,cell=hd?256:128,last=hd?23:11;
-  const baseCell=hd&&keeperBase(outfit,'walk')===hd.smooth.body.walk?384:cell;
   const back=keeperBackLayers(outfit).behind,paint=keeperPaint(outfit);
   const layers=wornLayers(outfit);
   if(back)layers.unshift(back);
@@ -22735,8 +22771,8 @@ function sweepStage(host,pick){
       preload(){
         this.load.once('loaderror',rejectReady);
         for(const n of ['forest-day','forest-night','ground',...KINDS])this.load.image(n,art(n));
-        this.load.spritesheet('walk',hd?keeperBase(outfit,'walk'):art('keeper-broom-walk'),{frameWidth:baseCell,frameHeight:baseCell});
-        this.load.spritesheet('sweep',hd?keeperBase(outfit,'sweep'):art('keeper-sweep-start'),{frameWidth:baseCell,frameHeight:baseCell});
+        this.load.spritesheet('walk',hd?keeperBase(outfit,'walk'):art('keeper-broom-walk'),{frameWidth:cell,frameHeight:cell});
+        this.load.spritesheet('sweep',hd?keeperBase(outfit,'sweep'):art('keeper-sweep-start'),{frameWidth:cell,frameHeight:cell});
         for(const item of layers){
           if(!hd&&(item.art==='shorts'||item.art==='skirt'))this.load.image(item.id+'-right',item.overlay.right);
           for(const pose of Object.keys(sheets)){
@@ -22767,10 +22803,8 @@ function sweepStage(host,pick){
           }
           if(sheet===base)continue;
           sheets[pose]=pose+'-outfit';
-          const side=hd?sheet.width/6:cell;
-          this.textures.addSpriteSheet(sheets[pose],sheet,{frameWidth:side,frameHeight:side});
+          this.textures.addSpriteSheet(sheets[pose],sheet,{frameWidth:cell,frameHeight:cell});
         }
-        // 고화질 시트는 화면 크기와 비슷해 부드럽게 맞춘다.
         for(const n of ['forest-day','forest-night',...(hd?[]:[sheets.walk,sheets.sweep]),'bug'])this.textures.get(n).setFilter(Phaser.Textures.FilterMode.NEAREST);
         const anim=(key,end,frameRate,repeat)=>this.anims.create({key,frames:this.anims.generateFrameNumbers(sheets[key]||key,{start:0,end}),frameRate,repeat});
         anim('walk',last,last+1,-1);anim('sweep',last,last+1,0);anim('bug',3,4/0.48,-1);
@@ -22789,7 +22823,7 @@ function sweepStage(host,pick){
   }
   function placeWalker(){
     if(!walker)return;
-    const W=game.scale.width,H=game.scale.height,side=Math.min(144*dpr,W*0.46);
+    const W=game.scale.width,H=game.scale.height,size=Math.min(144*dpr,W*0.46),side=hd?crispSide(size):size;
     walker.setDisplaySize(side,side).setPosition(Math.round((W-side)*0.4),Math.round(H*0.73-side));
   }
   function placeGround(){
@@ -23775,7 +23809,6 @@ async function hdDanceFrames(outfit,layers,animated,follow){
   poses[0]=[cell(after,65)];
   return poses;
 }
-const HD_DANCE_SIZE=512;
 // 무대 배경은 가로 세로 비율이 바뀔 때만 다시 찍는다.
 function drawDanceStage(scene){
   const h=192,w=Math.round(scene.clientWidth/scene.clientHeight*h);
@@ -23887,7 +23920,7 @@ function playDance(run){
   const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
   // 손동작이 보이도록 손장식은 무대에서만 온전한 아이콘으로 따로 띄운다.
   const outfit=wardrobeOpen(state)?state.costume.equipped:{};
-  if(KEEPER_HD)for(const figure of figures){figure.width=figure.height=HD_DANCE_SIZE;figure.classList.add('hd');}
+  if(KEEPER_HD)for(const figure of figures)figure.classList.add('hd');
   const hand=COSTUME_BY_ID.get(outfit.hand);
   const charm=hand?.icon?new Image():null;
   let floatMs=0;
@@ -23896,18 +23929,32 @@ function playDance(run){
     charm.onload=()=>figures[1].after(charm);
     charm.src=hand.icon;
   }
-  const ro=new ResizeObserver(()=>drawDanceStage(scene));
+  const ro=new ResizeObserver(()=>{drawDanceStage(scene);fitFigures();});
   ro.observe(scene);drawDanceStage(scene);
   keys.forEach((key,i)=>danceIcon(key.firstElementChild,i));
   let frames,paused=false,stopped=false,raf=0,last=0,drawn='',flash=0;
+  const shown=[];
+  // 화면 크기보다 작지 않은 정수배로 도트를 키운다(crispKeeper와 같은 규칙).
+  function fitFigures(){
+    if(!KEEPER_HD)return;
+    figures.forEach((figure,i)=>{
+      const side=KEEPER_DOTS*keeperTimes(fitKeeper(figure,'--figure-size'));
+      if(figure.width===side)return;
+      figure.width=figure.height=side;
+      if(shown[i])drawFigure(i,shown[i]);
+    });
+  }
+  fitFigures();
   // 시범과 입력 모두 미리 만든 관절 동작을 같은 속도로 재생한다.
   // 게임 시계로 진행하므로 설명서·회전·탭 전환 때 같은 프레임에서 멈춘다.
   let motion=null;
   function drawFigure(i,sprite){
     const g=figures[i].getContext('2d');
+    shown[i]=sprite;
     if(!sprite.source){g.clearRect(0,0,sprite.width,sprite.height);g.drawImage(sprite,0,0);return;}
-    g.clearRect(0,0,HD_DANCE_SIZE,HD_DANCE_SIZE);g.imageSmoothingEnabled=sprite.size>256;g.imageSmoothingQuality='high';
-    g.drawImage(sprite.source,sprite.x,sprite.y,sprite.size,sprite.size,0,0,HD_DANCE_SIZE,HD_DANCE_SIZE);
+    const side=g.canvas.width;
+    g.clearRect(0,0,side,side);g.imageSmoothingEnabled=false;
+    g.drawImage(sprite.source,sprite.x,sprite.y,sprite.size,sprite.size,0,0,side,side);
   }
   function nextFrame(dt){
     if(!motion)return;
@@ -24077,7 +24124,7 @@ function drawArcher(g,figure,j,x,y){
 // ===== 양궁 고화질 장면 =====
 // lib 폴더의 archery-kit.min.js(three.js 중 쓰는 부분)와 archery-scene.js(숲·과녁·연출)를 양궁을 할 때만 불러온다.
 // 그래픽 가속이 없거나 너무 느린 기기, 설정의 ‘가벼운 화면’(lightArt), 불러오기 실패 때는 null을 돌려주고 기존 도트 장면(2D)으로 한다.
-const ARCHERY_LIBS=['lib/archery-kit.min.js?h=1a6535a8','lib/archery-scene.js?h=2f82b31d'];
+const ARCHERY_LIBS=['lib/archery-kit.min.js?h=1a6535a8','lib/archery-scene.js?h=59e7f719'];
 const archeryView={scene:null,canvas:null,off:false,timer:0,loading:null};
 function loadArcheryLibs(){
   if(window.createArcheryScene)return Promise.resolve();

@@ -64,7 +64,7 @@ def letters(im,box):
     e=np.minimum.reduce(np.broadcast_arrays(np.arange(w)[None],np.arange(w)[::-1][None],np.arange(h)[:,None],np.arange(h)[::-1][:,None]))
     m=Image.fromarray((np.clip(e/3,0,1)*255).astype('uint8'));out=im.copy();out.paste(part.transpose(Image.FLIP_LEFT_RIGHT),box[:2],m);return out
 if __name__=='__main__':
-    name=sys.argv[1];OUT=Path(sys.argv[2]) if len(sys.argv)>2 else M.ART.parents[1]/'dev/img/keeper-hd'
+    name=sys.argv[1];OUT=Path(sys.argv[2]) if len(sys.argv)>2 else M.ART/'hd2/render'
     LOWER=name in('012-wide-denim',)                                        # 하의는 bottoms.py의 24자세로 받은 그림이다
     if LOWER:
         import bottoms

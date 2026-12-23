@@ -6,7 +6,7 @@
 window.createArcheryScene=function(canvas,options){
 'use strict';
 const {font='700 150px sans-serif',calm=false}=options||{};
-const THREE=window.ArcheryKit,{EffectComposer,Pass,FullScreenQuad,UnrealBloomPass,OutputPass,xbr4x}=THREE;
+const THREE=window.ArcheryKit,{EffectComposer,Pass,FullScreenQuad,UnrealBloomPass,OutputPass}=THREE;
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),TAU=Math.PI*2;
 const clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),mix=(a,b,t)=>a+(b-a)*t,ease=t=>{t=clamp(t);return t*t*(3-2*t);},out=t=>1-(1-clamp(t))**3;
 let seed=7;const rnd=(a=1,b)=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;const r=seed/4294967296;return b===undefined?r*a:a+(b-a)*r;};
@@ -167,10 +167,18 @@ function makeArrow(s=1){ // 촉이 원점, 오른쪽(+x)을 향한다
   mesh(new THREE.SphereGeometry(.027,8,6),arrowMats.red,[-1.07,0,0],g);g.scale.setScalar(s);return g;
 }
 // ---- 여관 주인 ----
-const tall=1.95/144,CELL=456,COLS=6;
+const tall=1.95/144,CELL=608,COLS=6;
 const hero=new THREE.Group();scene.add(hero);
-const heroMat=new THREE.MeshLambertMaterial({alphaTest:.5,side:THREE.DoubleSide,emissive:'#fff',emissiveIntensity:.34});
+const heroMat=new THREE.MeshLambertMaterial({alphaTest:.5,side:THREE.DoubleSide,depthTest:false,emissive:'#fff',emissiveIntensity:.34});
 const heroMesh=mesh(new THREE.PlaneGeometry(152*tall,152*tall),heroMat,[.04,1.95-.2-76*tall,0],hero);heroMesh.receiveShadow=false;
+// 주인은 거친 배경(ScenePass의 low)에 섞지 않고 화면 해상도 그대로 그린다. 앞에 놓인 풀에는 배경의 깊이로 가려진다. 그림자는 보이지 않는 짝이 만든다.
+const heroShade=mesh(heroMesh.geometry,new THREE.MeshBasicMaterial({alphaTest:.5,side:THREE.DoubleSide,colorWrite:false,depthWrite:false}),heroMesh.position.toArray(),hero);heroShade.receiveShadow=false;
+heroMesh.castShadow=false;heroMesh.layers.set(1);
+const heroDepth={value:null},heroSize={value:new THREE.Vector2(1,1)};
+heroMat.onBeforeCompile=sh=>{
+  sh.uniforms.sceneDepth=heroDepth;sh.uniforms.screen=heroSize;
+  sh.fragmentShader='uniform sampler2D sceneDepth;uniform vec2 screen;\n'+sh.fragmentShader.replace('void main() {','void main() {\nif(texture2D(sceneDepth,gl_FragCoord.xy/screen).x<gl_FragCoord.z-.0004)discard;');
+};
 let sheet=null,frameCount=1;
 // 활·시위·화살을 자세(j) 위에 그린다. 좌표는 128칸 그림의 칸이고 g에는 이미 배율이 걸려 있다.
 function drawBow(g,j){
@@ -194,28 +202,26 @@ function drawBow(g,j){
   shape([[tx+2.6,ny],[tx-3.4,ny-2.7],[tx-2,ny],[tx-3.4,ny+2.7]],'#c3ced9',1.3);g.fillStyle='#fff';g.beginPath();g.moveTo(tx+2.2,ny-.1);g.lineTo(tx-2.9,ny-2.2);g.lineTo(tx-1.8,ny-.1);g.fill();
   for(const s of [-1,1]){shape([[nx+2.5,ny+s*.7],[nx+12.5,ny+s*.7],[nx+9.6,ny+s*3.6],[nx+.8,ny+s*3.9]],s<0?'#fff1d8':'#e0432f',1);g.strokeStyle=s<0?'#d9b68c':'#96221c';g.lineWidth=.35;for(let i=0;i<4;i++){g.beginPath();g.moveTo(nx+4.4+i*2,ny+s*.9);g.lineTo(nx+2.6+i*2,ny+s*3.4);g.stroke();}}
 }
-// 256칸 그림을 네 배로 다듬는다(xBR). 반투명한 가장자리에 다른 색이 번지지 않는다.
+// 256칸 도트를 두 배로 또렷하게 키운다.
 function refine(figure){
-  if(figure.width!==256)return figure;                    // 큰 그림은 이미 매끈하다
-  const N=256,d=figure.getContext('2d').getImageData(0,0,N,N),c=document.createElement('canvas');c.width=c.height=N*4;
-  const big=xbr4x(new Uint32Array(d.data.buffer),N,N,{blendColors:true,scaleAlpha:true});
-  c.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(big.buffer,big.byteOffset,big.byteLength),N*4,N*4),0,0);return c;
+  const c=document.createElement('canvas');c.width=c.height=512;
+  const g=c.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(figure,0,0,512,512);return c;
 }
-// figures: 자세별 정사각 그림(256칸 도트 또는 그보다 큰 매끈한 그림), steps: archerJoints 목록. 활의 좌표는 128칸이라 그림을 그 크기로 놓는다.
+// figures: 자세별 정사각 그림(256칸 도트), steps: archerJoints 목록. 활의 좌표는 128칸이라 그림을 그 크기로 놓는다.
 async function dress({figures,steps}){
   const rows=Math.ceil(figures.length/COLS),out=document.createElement('canvas');out.width=CELL*COLS;out.height=CELL*rows;
-  const o=out.getContext('2d');o.imageSmoothingQuality='high';
-  const c=document.createElement('canvas');c.width=c.height=608;const g=c.getContext('2d');g.lineJoin='round';g.imageSmoothingQuality='high';
+  const o=out.getContext('2d');
+  const c=document.createElement('canvas');c.width=c.height=608;const g=c.getContext('2d');g.lineJoin='round';g.imageSmoothingEnabled=false;
   for(let n=0;n<figures.length;n++){
     const j=steps[n],big=refine(figures[n]);
     g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,608,608);g.drawImage(big,32,32,512,512);g.setTransform(4,0,0,4,32,32);
     drawBow(g,j);
     for(const [x,y] of [j.grip,j.nock]){g.save();g.beginPath();g.arc(x-.2,y+.1,4.75,0,TAU);g.clip();g.drawImage(big,0,0,128,128);g.restore();}
-    o.drawImage(c,0,0,608,608,n%COLS*CELL,Math.floor(n/COLS)*CELL,CELL,CELL);
+    o.drawImage(c,n%COLS*CELL,Math.floor(n/COLS)*CELL);
     if(n%3===2)await new Promise(r=>setTimeout(r));
   }
   sheet?.dispose();sheet=new THREE.CanvasTexture(out);sheet.colorSpace=THREE.SRGBColorSpace;sheet.anisotropy=8;sheet.repeat.set(1/COLS,1/rows);sheet.userData={rows};
-  heroMat.map=heroMat.emissiveMap=sheet;heroMat.needsUpdate=true;frameCount=figures.length;
+  heroMat.map=heroMat.emissiveMap=heroShade.material.map=sheet;heroMat.needsUpdate=heroShade.material.needsUpdate=true;frameCount=figures.length;
 }
 function pose(t){
   if(!sheet)return;const n=Math.min(frameCount-1,Math.floor(clamp(t)*(frameCount-.01))),rows=sheet.userData.rows;
@@ -224,6 +230,7 @@ function pose(t){
 // ---- 빛과 하늘 ----
 const sun=new THREE.DirectionalLight('#fff',3);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.bias=-.0006;sun.shadow.normalBias=.03;Object.assign(sun.shadow.camera,{left:-17,right:17,top:12,bottom:-12,near:1,far:60});
 const sky=new THREE.HemisphereLight('#fff','#642',1),rim=new THREE.DirectionalLight('#fff',1);rim.position.set(8,5,-10);scene.add(sun,sun.target,sky,rim);
+for(const l of [sun,sky,rim,...lamps])l.layers.enable(1);
 const dome=mesh(new THREE.SphereGeometry(90,32,16),new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,uniforms:{a:{value:new THREE.Color()},b:{value:new THREE.Color()},night:{value:0}},vertexShader:'varying vec3 p;void main(){p=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'varying vec3 p;uniform vec3 a,b;uniform float night;float h(vec3 q){return fract(sin(dot(q,vec3(12.9,78.2,37.7)))*43758.5);}void main(){float t=smoothstep(-.02,.55,p.y);vec3 c=mix(b,a,t);vec3 q=floor(p*150.);c+=night*step(.9975,h(q))*t*1.3;gl_FragColor=vec4(c,1.);}'}),null,scene,false);
 const beamTex=canvasTex(64,256,(g,w,h)=>{const a=g.createLinearGradient(0,0,0,h);a.addColorStop(0,'#fff');a.addColorStop(1,'#fff0');g.fillStyle=a;g.fillRect(0,0,w,h);g.globalCompositeOperation='destination-in';const b=g.createLinearGradient(0,0,w,0);b.addColorStop(0,'#fff0');b.addColorStop(.5,'#fff');b.addColorStop(1,'#fff0');g.fillStyle=b;g.fillRect(0,0,w,h);});
 const beams=[[-2,-4.2,1.1],[1.5,-3.2,.8],[6.5,-4.3,1.4],[11,-3.6,1],[21.5,-2.8,1.3],[22.6,1.2,1.7],[21.8,3.6,.9]].map(([x,z,w],i)=>{const m=mesh(new THREE.PlaneGeometry(w,9),new THREE.MeshBasicMaterial({map:beamTex,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide,fog:false}),[x,3.1,z],scene,false);m.rotation.set(0,x>15?-Math.PI/2:0,.42*(x>15?-.6:1));m.userData.i=i;return m;});
@@ -298,7 +305,7 @@ class ScenePass extends Pass{
     this.fs=new FullScreenQuad(new THREE.ShaderMaterial({uniforms:{t:{value:null},d:{value:this.low.depthTexture},s:{value:new THREE.Vector2()},n:{value:.05},f:{value:160}},vertexShader:'varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}',
       fragmentShader:'varying vec2 u;uniform sampler2D t,d;uniform vec2 s;uniform float n,f;float z(vec2 p){float v=texture2D(d,p).x*2.-1.;return 2.*n*f/(f+n-v*(f-n));}float bayer(vec2 p){p=mod(p,4.);float a=mod(p.x+p.y*2.,4.)*4.+mod(p.x*2.+p.y*3.,4.);return a/16.-.47;}void main(){vec2 c=(floor(u*s)+.5)/s,e=1./s;vec3 k=texture2D(t,c).rgb;float o=z(c),m=0.;for(int i=0;i<4;i++){vec2 q=i==0?vec2(e.x,0.):i==1?vec2(-e.x,0.):i==2?vec2(0.,e.y):vec2(0.,-e.y);m=max(m,(z(c+q)-o)/o);}float l=smoothstep(.035,.09,m)*(1.-smoothstep(9.,24.,o));k*=mix(vec3(1.),vec3(.34,.22,.27),l);vec3 g=pow(max(k,0.),vec3(1./2.2));g=floor(g*20.+.5+bayer(floor(u*s))*.55)/20.;gl_FragColor=vec4(pow(g,vec3(2.2)),1.);}'}));}
   setSize(w,h){const p=Math.max(1,Math.round(h/480));this.low.setSize(Math.ceil(w/p),Math.ceil(h/p));this.fs.material.uniforms.s.value.set(w/p,h/p);this.lowH=Math.ceil(h/p);}
-  render(r,write){const rt=this.low,u=this.fs.material.uniforms;for(const p of [glow,bits])p.m.material.uniforms.h.value=this.lowH;const tm=r.toneMapping;r.toneMapping=THREE.NoToneMapping;r.setRenderTarget(rt);cam.layers.set(0);r.clear();r.render(scene,cam);u.t.value=rt.texture;r.setRenderTarget(this.renderToScreen?null:write);this.fs.render(r);cam.layers.set(1);const bg=r.autoClear,sh=r.shadowMap.autoUpdate;r.autoClear=false;r.shadowMap.autoUpdate=false;r.render(scene,cam);r.autoClear=bg;r.shadowMap.autoUpdate=sh;cam.layers.set(0);r.toneMapping=tm;}
+  render(r,write){const rt=this.low,u=this.fs.material.uniforms;for(const p of [glow,bits])p.m.material.uniforms.h.value=this.lowH;const tm=r.toneMapping;r.toneMapping=THREE.NoToneMapping;r.setRenderTarget(rt);cam.layers.set(0);r.clear();r.render(scene,cam);u.t.value=rt.texture;r.setRenderTarget(this.renderToScreen?null:write);this.fs.render(r);cam.layers.set(1);heroDepth.value=rt.depthTexture;const to=r.getRenderTarget();to?heroSize.value.set(to.width,to.height):r.getDrawingBufferSize(heroSize.value);const bg=r.autoClear,sh=r.shadowMap.autoUpdate;r.autoClear=false;r.shadowMap.autoUpdate=false;r.render(scene,cam);r.autoClear=bg;r.shadowMap.autoUpdate=sh;cam.layers.set(0);r.toneMapping=tm;}
 }
 ScenePass.prototype.needsSwap=true;
 const composer=new EffectComposer(renderer),main=new ScenePass(),bloom=new UnrealBloomPass(new THREE.Vector2(256,256),.3,.55,.86);

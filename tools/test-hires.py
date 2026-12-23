@@ -72,6 +72,16 @@ for m in re.finditer(r'image-rendering:pixelated', html):
         errors.append(f'index.html:{html.count(chr(10), 0, m.start()) + 1} 예상하지 않은 pixelated: {rule[:80]}')
 if "toggleAttribute('data-crisp'" not in html: errors.append('placeCamera 가 data-crisp 를 달지 않아요')
 
+# 캐릭터와 코스튬은 모두 256칸 도트다. 반투명한 칸이 있으면 키울 때 번진다.
+for f in sorted((ROOT / 'dev/img/keeper-hd').glob('*/*.webp')):
+    if f.stem == 'icon': continue
+    with Image.open(f) as im:
+        w, h = im.size
+        if w % 256 or h % 256 or f.stem.startswith(('stand', 'behind-front')) and (w, h) != (256, 256):
+            errors.append(f'{f.relative_to(ROOT)} 은 한 칸 256px 이어야 해요 ({w}×{h})')
+        levels = im.convert('RGBA').getchannel('A').histogram()
+        if sum(levels[1:255]): errors.append(f'{f.relative_to(ROOT)} 에 반투명한 칸이 있어요')
+
 if errors:
     print('\n'.join(errors)); sys.exit(1)
 print(f'hires OK (그림 {len(files)}장, 9조각 틀 {checked}곳)')

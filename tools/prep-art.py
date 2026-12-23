@@ -152,7 +152,7 @@ HIRES = [
     ('guestbook/paper.webp', 1),  # 바탕 무늬: 원래 크기로 반복해서 깐다
     ('guestbook/catalog/*', 3), ('guestbook/oak.webp', 2),
     ('menu/room-slot-cover.webp', 3), ('menu/bag.webp', 1), ('menu/shop.webp', 1), ('menu/*', 2),
-    ('keeper/stand-*', 1), ('keeper/*', 2), ('keeper-hd/*/stand-*', 3),
+    ('keeper/stand-*', 1), ('keeper/*', 2),
     ('ranking/*', 3), ('currency/*', 2), ('merchant-shop/*', 2),
     ('shop/draw/ready/*', 2), ('shop/draw/fx/*', 2),
     *((f'shop/{name}', 2) for name in ('card-*', 'slot-*', 'ticket-[0-9]*', 'board.webp', 'menu-button*')),
