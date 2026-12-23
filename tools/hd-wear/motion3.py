@@ -25,18 +25,20 @@ def man(c):
     a=c.astype(int);l=((a[...,None,:]-KEY)**2).sum(-1).argmin(-1);l[split(c)]=4;return l
 def body(c):
     b=place(man(c),4);return np.stack([(b==k).reshape(N,Q,N,Q).sum((1,3)) for k in range(5)],-1).argmax(-1)
-def offset(c,ref):
-    """옷 그림의 마네킹이 몸 그림에서 얼마나 밀렸는지 찾는다"""
-    m,r=man(c),man(ref);best=(-1,0,0)
+def offset(c,ref,top):
+    """옷 그림의 마네킹이 몸 그림에서 얼마나 밀렸는지 찾는다. 상의는 목과 손, 하의는 발에 맞춘다"""
+    q=np.s_[20:365] if top else np.s_[300:];part=(1,2,3) if top else (2,3)
+    m,r,w=man(c)[q],man(ref)[q],split(c)[q];leg=np.isin(m,part)[20:-20,20:-20][::2,::2];w=w[20:-20,20:-20][::2,::2];R=np.isin(r,part);best=(-1,0,0)
     for dy in range(-16,17):
-        for dx in range(-10,11):
-            a=np.roll(m,(-dy,-dx),(0,1))[340:500];b=r[340:500];a=np.isin(a,(2,3));b=np.isin(b,(2,3));s=(a&b).sum()/max((a|b).sum(),1)
+        for dx in range(-14,15):
+            b=R[20-dy:R.shape[0]-20-dy,20-dx:R.shape[1]-20-dx][::2,::2]&~w;s=(leg&b).sum()/max((leg|b).sum(),1)      # 옷에 가린 자리는 견주지 않는다
             if s>best[0]:best=(s,dx,dy)
     return best
-def cloth(cs,ref,name):
+def cloth(cs,ref,name,top):
     """색은 서 있는 그림의 색표를 그대로 쓴다. 멈췄다 걸을 때 옷 색이 바뀌지 않는다"""
     kd=wear3.KIND[name];P=wear3.palette(wear3.cells(name),kd['n']);out=[];info=[]
-    for c,r in zip(cs,ref):
-        s,dx,dy=offset(c,r);info.append((round(float(s),3),dx,dy));m=split(c);i=(((c[...,None,:]-P)*wear3.W)**2).sum(-1).argmin(-1);i[~m]=len(P)
-        l,on=wear3.vote(place(i,len(P),dx,dy),P,kd.get('thin',1),kd.get('trim',1));z,_=label(on,np.ones((3,3)));q=np.bincount(z.ravel());on&=q[z]>14;o=np.zeros((N,N,4),'uint8');o[on,:3]=P[l[on]];o[on,3]=255;out.append(o)
+    fit=[offset(c,r,top) for c,r in zip(cs,ref)];dx,dy=(int(np.median([f[k] for f in fit])) for k in (1,2))      # 여섯 장면을 같은 만큼 옮겨야 허리와 글자가 떨리지 않는다
+    for c,(s,x,y) in zip(cs,fit):
+        info.append((round(float(s),3),x-dx,y-dy));m=split(c);i=(((c[...,None,:]-P)*wear3.W)**2).sum(-1).argmin(-1);i[~m]=len(P)
+        l,on=wear3.vote(place(i,len(P),dx,dy),P,kd.get('thin',1),kd.get('trim',1));z,_=label(on,np.ones((3,3)));q=np.bincount(z.ravel());on&=q[z]>40;o=np.zeros((N,N,4),'uint8');o[on,:3]=P[l[on]];o[on,3]=255;out.append(o)
     return out,info
