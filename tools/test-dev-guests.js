@@ -261,7 +261,9 @@ const game = createGame(math);
   const odds=game.COSTUME_GRADES.map(grade=>game.COSTUME_DRAW_RULES[grade]);
   assert.deepEqual(odds.map(r=>r.rate),[397,280,170,90,30,20,10,3]);
   assert.deepEqual(odds.map(r=>r.pieces),[1,2,3,5,8,10,12,20]);
-  assert.deepEqual(game.COSTUME_POOLS.map(p=>[p.grade,p.rate,p.items.length,p.pieces]),[['일반',397,22,1],['희귀',280,2,2]]);
+  // 사진으로 만든 티셔츠(photo3.py add)는 수시로 늘어나므로 정해 둔 벌 수에서 뺀다.
+  const dyed=new Set(Object.values(JSON.parse(fs.readFileSync(path.join(__dirname,'../art/player/base3/wear.json'),'utf8'))).filter(w=>w.dye).map(w=>w.id));
+  assert.deepEqual(game.COSTUME_POOLS.map(p=>[p.grade,p.rate,p.items.filter(i=>!dyed.has(i.id)).length,p.pieces]).filter(p=>p[2]),[['일반',397,22,1],['희귀',280,2,2]]);
   assert.equal(game.COSTUME_WEIGHT,677);
   assert.ok(game.COSTUMES.every(item=>game.COSTUME_GRADES.includes(item.grade)&&game.COSTUME_CATEGORIES[game.costumeCategory(item)]));
   assert.deepEqual(Object.values(game.COSTUME_CATEGORIES),['모자','얼굴','상의','하의','신발','장갑','등','배경','장식','효과']);

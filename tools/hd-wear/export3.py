@@ -128,6 +128,7 @@ def rigid(name):
                 if a.any():P[f'{part}-{pose}']=[roll(a,shift(pose,k)) for k in range(len(scenes(pose)))]
     return {k:v for k,v in P.items() if isinstance(v,list) or v.any()}
 def main(name):
+    if 'dye' in wear3.KIND.get(name,{}):import photo3;return photo3.export(name)              # 사진으로 만든 티셔츠
     P=skin_parts(name) if name in SKIN else prop_parts() if name=='props' else hair_parts(name) if wear3.KIND[name].get('layers')==2 else wear_parts(name) if WEAR[name] in('top','outer','bottom','shoes','gloves') else rigid(name)
     d=OUT/name;d.mkdir(parents=True,exist_ok=True)
     for f in d.glob('*-*.webp'):f.unlink()
@@ -143,6 +144,8 @@ def listing():
     h=h[:k]+'  wear:{'+','.join(f"'{v['id']}':'{n}'" for n,v in sorted(wear3.KIND.items(),key=lambda q:q[1]['id']) if (OUT/n).is_dir())+h[e:];page.write_text(t[:i]+h+t[j:],encoding='utf-8')
 if __name__=='__main__':
     names=sys.argv[1:] or [*SKIN,'props',*WEAR]
+    dyed=[n for n in names if 'dye' in wear3.KIND.get(n,{})]
     with ProcessPoolExecutor(4) as pool:
-        for r in pool.map(main,names):print(*r)
+        for r in pool.map(main,[n for n in names if n not in dyed]):print(*r)
+    for n in dyed:print(*main(n))                                                        # 옷본이 끝난 뒤에 칠한다
     listing()

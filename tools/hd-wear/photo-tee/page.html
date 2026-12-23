@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>모량여관 옷 공방</title>
+<meta name="claude:search" content="티셔츠 사진 한 장을 모량여관 여관 주인의 픽셀 코스튬으로 바꾸는 도구. 사진을 넣으면 색과 무늬를 읽어 옷을 입히고, 여덟 방향과 걷기·비질·춤·활쏘기를 바로 보여 준다. 색, 무늬 크기와 위치, 도트를 고친 뒤 옷 코드를 복사한다. 풀밭 위의 캐릭터와 빨랫줄에 걸린 사진이 있는 화면이다.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Jua&display=swap">
+<style>
+:root{color-scheme:light dark;
+  --bg:light-dark(#fffdf6,#1c1a26);--ink:light-dark(#33251a,#f1ead9);--soft:light-dark(#76614d,#b9ad9c);--line:light-dark(#dccdb2,#443d4d);--field:light-dark(#fff,#2a2634);
+  --sky:light-dark(#aee0ee,#1b2350);--sky2:light-dark(#e9f7e4,#4a4f86);--far:light-dark(#a9d28f,#2c4a50);--near:light-dark(#7fb85f,#24513f);--deep:light-dark(#5f9a45,#1b4032);
+  --wood:light-dark(#8a5a33,#6d4a30);--go:light-dark(#b8371f,#e8674a);--goink:light-dark(#fff,#24100a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Gowun Dodum","Apple SD Gothic Neo","Malgun Gothic",sans-serif;overflow-x:clip;word-break:keep-all;overflow-wrap:break-word;-webkit-tap-highlight-color:transparent}
+h1,h2,button,.file,select{font-family:Jua,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;font-weight:400}
+h1{margin:0;font-size:clamp(32px,4.4vw,44px);line-height:1.05}
+h2{margin:0 0 10px;font-size:22px;line-height:1.2}
+p{margin:0}
+.wrap{max-width:1240px;margin:auto;padding-inline:max(16px,3vw)}
+button,.file,select{min-height:44px;border:0;border-radius:10px;padding:0 14px;font-size:16px;background:var(--field);color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-align:center}
+button:disabled{opacity:.42;cursor:default}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);box-shadow:none}
+button:focus-visible,.file:focus-within,input:focus-visible,select:focus-visible,textarea:focus-visible,canvas:focus-visible{outline:3px solid var(--go);outline-offset:2px}
+.go{background:var(--go);color:var(--goink);box-shadow:none}
+input[type=text],textarea{width:100%;min-height:44px;border:0;border-radius:10px;padding:9px 12px;font:16px/1.4 inherit;font-family:inherit;background:var(--field);color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line)}
+input[type=color]{appearance:none;width:44px;height:44px;flex:none;border:0;border-radius:10px;padding:0;background:none;cursor:pointer;box-shadow:0 0 0 1.5px var(--line)}
+input[type=color]::-webkit-color-swatch-wrapper{padding:0}input[type=color]::-webkit-color-swatch{border:0;border-radius:10px}input[type=color]::-moz-color-swatch{border:0;border-radius:10px}
+input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--go)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.note{color:var(--soft);font-size:15px}
+
+/* 위: 빨랫줄에 걸린 사진과 풀밭의 여관 주인 */
+#yard{position:relative;background:linear-gradient(var(--sky),var(--sky2) 62%,var(--far) 62%);overflow:hidden;isolation:isolate}
+#yard>svg{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+#yard .top{display:grid;gap:6px;padding-top:20px}
+#yard h1,#yard .top p{color:light-dark(#2c2417,#f7f0dc)}
+.set{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;padding-block:16px 22px;align-items:end}
+.side{display:grid;justify-items:center;gap:12px}
+.hang{position:relative;padding:12px 12px 14px;background:#fffef9;color:#33251a;box-shadow:0 10px 0 -4px #0002,0 1px 0 #0001;max-width:100%}
+.hang::before,.hang::after{content:"";position:absolute;top:-15px;width:10px;height:30px;border-radius:3px;background:linear-gradient(90deg,#d9a566,#a8713b);box-shadow:inset 0 -14px 0 -8px #0003}
+.hang::before{left:18%}.hang::after{right:18%}
+#pic{display:block;max-width:100%;height:auto;touch-action:none;cursor:crosshair}
+#hint{min-height:24px;margin-bottom:-8px;padding-top:4px;font-size:15px;line-height:20px;text-align:center}#hint.on{color:#b8371f}
+#doll{display:block;width:min(100%,336px);height:auto;touch-action:pan-y;cursor:grab}
+.file{position:relative;overflow:hidden}.file input{position:absolute;inset:0;opacity:0;cursor:pointer;font-size:0}
+#yard .row{justify-content:center}
+#turn{display:grid;grid-template-columns:repeat(8,minmax(104px,1fr));gap:6px;padding-block:10px}
+#turn button{display:block;padding:0;border-radius:8px;background:none;box-shadow:none;color:#fff;overflow:hidden}
+#turn canvas{display:block;width:100%}
+#turn button[aria-pressed=true]{box-shadow:0 0 0 3px #fff}
+.strip{background:var(--deep)}
+
+/* 아래: 색, 무늬, 도트 */
+#tools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px 36px;padding-block:28px 34px}
+#parts{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+#parts li{display:grid;grid-template-columns:44px minmax(0,1fr) auto auto;gap:8px;align-items:center}
+#parts b{font-weight:400}#parts small{display:block;color:var(--soft);font-size:13px;line-height:1.2}
+#parts button{padding:0 10px}
+#pal{margin-top:6px;min-height:44px}
+.slide{display:grid;grid-template-columns:4.6em minmax(0,1fr) 2.6em;gap:8px;align-items:center}
+.slide output{text-align:right;font-variant-numeric:tabular-nums;color:var(--soft)}
+#modes button{padding:0 12px}
+#modes{margin-bottom:8px}
+.check{display:flex;gap:10px;align-items:center;min-height:44px;cursor:pointer}.check input{width:22px;height:22px;accent-color:var(--go);flex:none}
+#dots{display:block;width:100%;max-width:440px;height:auto;touch-action:none;cursor:crosshair;border-radius:6px;box-shadow:0 0 0 1.5px var(--line)}
+#ink{margin-bottom:8px}
+#ink button.dot{width:44px;padding:0;box-shadow:inset 0 0 0 1.5px var(--line)}
+#ink button.dot[aria-pressed=true]{outline:3px solid var(--go);outline-offset:2px}
+
+#saved{border-top:1.5px solid var(--line);padding-block:26px 34px}
+#rack{display:flex;gap:10px;overflow-x:auto;padding:4px 2px 10px}
+#rack div{flex:none;width:112px;display:grid;gap:4px;justify-items:center}
+#rack button.pick{display:grid;padding:6px 6px 8px;width:112px;font-size:15px;line-height:1.2;justify-items:center}
+#rack canvas{width:84px;height:auto;image-rendering:pixelated}
+#rack .drop{min-height:44px;font-size:14px;box-shadow:none;background:none;color:var(--soft)}
+#saved .two{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;max-width:640px;margin-top:8px}
+
+#bar{position:sticky;bottom:0;background:var(--wood);color:#fff;z-index:5}
+#bar .wrap{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:8px;align-items:center;padding-block:10px;padding-bottom:calc(10px + env(safe-area-inset-bottom,0px))}
+#bar button,#bar select,#bar input{box-shadow:none}
+#say{position:fixed;left:50%;bottom:86px;translate:-50% 0;z-index:9;max-width:calc(100vw - 32px);padding:10px 16px;border-radius:10px;background:#33251a;color:#fff;display:flex;gap:12px;align-items:center}
+#say button{min-height:36px;background:#fff;color:#33251a;box-shadow:none}
+dialog{border:0;border-radius:14px;padding:22px;width:min(560px,calc(100vw - 32px));background:var(--bg);color:var(--ink)}
+dialog::backdrop{background:#0009}
+dialog textarea{height:132px;margin-block:12px;font-size:14px;word-break:break-all}
+dialog .row{justify-content:flex-end}
+@media(max-width:1020px){#tools{grid-template-columns:repeat(2,minmax(0,1fr))}#tools>:last-child{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,440px) minmax(0,1fr);gap:0 24px}#tools>:last-child h2{grid-column:1/-1}#dots{grid-row:2/4}}
+@media(max-width:620px){.set{gap:10px;grid-template-columns:minmax(0,1fr)}.set .side:first-child{order:2}#yard .top p{font-size:15px}#tools{grid-template-columns:minmax(0,1fr)}#tools>:last-child{display:block}#dots{margin-top:8px}#doll{width:min(78%,300px)}
+  #bar .wrap{grid-template-columns:44px minmax(0,1fr) 92px}#bar .go{grid-column:1/-1}#undo span{display:none}#undo{padding:0}#say{bottom:136px}#saved .two{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<section id="yard">
+  <svg viewBox="0 0 1200 560" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <circle cx="1120" cy="84" r="42" fill="light-dark(#fff3b8,#f6efcf)"/><circle cx="1138" cy="74" r="38" fill="light-dark(transparent,var(--sky))"/>
+    <path d="M0 330Q160 250 330 318T690 296T1010 300T1200 270V560H0Z" fill="var(--far)"/>
+    <path d="M0 400Q220 344 470 392T930 372T1200 396V560H0Z" fill="var(--near)"/>
+    <path d="M0 512Q300 476 640 506T1200 492V560H0Z" fill="var(--deep)"/>
+  </svg>
+  <div class="wrap">
+    <div class="top"><h1>옷 공방</h1><p>티셔츠 사진을 넣으면 여관 주인이 바로 입어요. 사진은 이 기기 안에서만 읽어요.</p></div>
+    <div class="set">
+      <div class="side">
+        <div class="hang"><canvas id="pic" width="300" height="340" tabindex="0" aria-label="티셔츠 사진. 네모를 옷의 몸통에 맞춘다"></canvas><div id="hint"></div></div>
+        <div class="row"><label class="file go"><span id="fileword">사진 넣기</span><input type="file" id="file" accept="image/*"></label><button id="vfront" aria-pressed="true">앞면</button><button id="vback" aria-pressed="false">등판</button><button id="refit">네모 다시 맞추기</button></div>
+      </div>
+      <div class="side">
+        <canvas id="doll" width="552" height="708" role="img" aria-label="옷을 입은 여관 주인"></canvas>
+        <div class="row" id="poses"></div>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="strip"><div class="wrap"><div class="scroll" style="overflow-x:auto"><div id="turn"></div></div></div></section>
+
+<main class="wrap">
+  <div id="tools">
+    <section><h2>색</h2><ul id="parts"></ul></section>
+    <section><h2>무늬</h2>
+      <div class="row" id="modes"></div>
+      <div id="sliders"></div>
+      <label class="check"><input type="checkbox" id="faint">옅은 무늬까지 읽기</label>
+      <p class="note" id="palword">무늬 색</p><div class="row" id="pal"></div>
+    </section>
+    <section><h2>도트 고치기</h2>
+      <canvas id="dots" width="800" height="920" aria-label="무늬 도트판"></canvas>
+      <div><div class="row" id="ink"></div>
+      <p class="note" id="dotword">색을 고르고 칠해요. 어두운 칸은 팔이나 목에 가려요.</p></div>
+    </section>
+  </div>
+  <section id="saved"><h2>만든 옷</h2>
+    <div id="rack"></div>
+    <div class="two"><input type="text" id="paste" placeholder="옷 코드를 붙여넣어 다시 열기" aria-label="옷 코드"><button id="open">열기</button></div>
+  </section>
+</main>
+<div id="bar"><div class="wrap"><button id="undo" aria-label="되돌리기"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3 3 7l4 4M3 7h8a5 5 0 0 1 0 10H8"/></svg><span>되돌리기</span></button><input type="text" id="name" maxlength="14" aria-label="옷 이름" placeholder="옷 이름"><select id="grade" aria-label="등급"></select><button class="go" id="copy">옷 코드 복사</button></div></div>
+<div id="say" role="status" hidden></div>
+<dialog id="done"><h2 id="doneword">옷 코드를 복사했어요</h2><p>모량여관을 만드는 Claude 대화에 그대로 붙여넣으면 게임에 들어가요.</p><textarea id="code" readonly aria-label="복사할 내용"></textarea><div class="row"><button id="again">다시 복사</button><button class="go" id="close">닫기</button></div></dialog>
+
+<script>
+/*CORE*/
+</script>
+<script>
+{
+const T=TeeCore.load(/*BASE*/null),C=TeeCore,$=id=>document.getElementById(id),{GW,GH}=C;
+const BODY={set:'BODY_SET',plain:'BODY_PLAIN'},CELL=T.shot,NAMES=CELL.names,ROWS=Math.ceil(NAMES.length/CELL.cols);
+const DIRS=['front','front-right','right','back-right','back','back-left','left','front-left'];
+const POSES=[['turn','돌아보기',DIRS,620],['walk','걷기',[0,1,2,3,4,5].map(i=>'walk-'+i),140],['sweep','비질',[0,1,2,3,4,5].map(i=>'sweep-'+i),170],['dance','춤',[0,1,2,3,4,5,6,7,8].map(i=>'dance-'+i),300],['archer','활쏘기',[0,1,2,1].map(i=>'archer-'+i),420]];
+const PARTS=[['body','몸판'],['sleeve','소매'],['collar','목깃'],['cuff','소매 끝'],['hem','밑단']];
+const MODES=[['none','없음'],['chest','가슴 그림'],['band','색 띠'],['stripe','줄무늬'],['full','전체 무늬']];
+const SLIDES=[['size','크기',.4,2,.05,1,v=>Math.round(v*100)+'%'],['dx','좌우',-14,14,1,0,v=>v>0?'+'+v:v],['dy','위아래',-16,16,1,0,v=>v>0?'+'+v:v],['thick','굵기',.12,.78,.02,.42,v=>Math.round((1-v)*100)],['n','색 수',1,8,1,6,v=>v]];
+const GRADES=['일반','희귀','레어','고급','영웅','전설','유니크','레전드'];
+const still=matchMedia('(prefers-reduced-motion:reduce)');
+const FRESH=()=>({box:null,mode:null,opt:{},base:null,soft:false});
+
+// ---- 상태. 바꿀 때마다 새 객체로 갈아 끼워서 되돌리기가 쉽다 ----
+let S={name:'달밤 티',grade:'일반',front:null,back:null,fo:FRESH(),bo:FRESH(),view:'front',col:{},swap:{},design:null,shown:'none',hand:false,sample:true},past=[];
+let pose='turn',dir=0,tick=0,who='set',play=!still.matches,pick=null,pen=0,saved=[];
+const push=()=>{past.push(S);if(past.length>60)past.shift()};
+const set=o=>{S={...S,...o}};
+const side=()=>S.view==='back'?S.back:S.front,okey=()=>S.view==='back'?'bo':'fo',opt=()=>S[okey()];
+
+// ---- 사진에서 설계 만들기 ----
+function make(){
+  let d=S.design,shown=S.shown;
+  const near=(h,k)=>C.gap(C.lab(...C.rgb(h)),C.lab(...C.rgb(k)),1)<7,swap=p=>p&&{...p,pal:p.pal.map(h=>{for(const k in S.swap)if(near(h,k))return S.swap[k];return h})};
+  const read=(p,o,mode)=>C.design(p.photo,{A:p.A,box:o.box||p.A.box,mode:mode||o.mode||undefined,base:o.base||undefined,colours:S.view==='x'?{}:S.col,print:{...o.opt,...(o.soft?{sense:9}:{})}});
+  if(S.front){const r=read(S.front,S.fo);d=r.design;shown=r.mode;d.front=swap(d.front)}
+  else d={...d,...S.col};
+  if(S.back)d={...d,back:swap(read(S.back,S.bo,S.bo.mode==='none'?'none':'chest').design.front)};
+  else if(S.front)d={...d,back:null};
+  if(S.hand)say('직접 고친 도트가 새로 그려졌어요',true);
+  set({design:d,shown,hand:false});
+}
+const change=(o,quiet)=>{if(!quiet)push();set(o);make();draw()};
+const tweak=(o,quiet)=>change({[okey()]:{...opt(),...o}},quiet);
+
+function photoOf(im){const k=Math.min(1,1400/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(im.width*k));c.height=Math.max(1,Math.round(im.height*k));const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(im,0,0,c.width,c.height);const d=g.getImageData(0,0,c.width,c.height),photo={w:c.width,h:c.height,d:d.data};return {canvas:c,photo,A:C.analyze(photo)}}
+function loadImage(src){return new Promise((ok,no)=>{const i=new Image;i.onload=()=>ok(i);i.onerror=no;i.src=src})}
+async function take(file){
+  if(!file)return;const url=URL.createObjectURL(file);
+  try{const im=await loadImage(url),p=photoOf(im);push();
+    if(S.view==='back')set({back:p,bo:FRESH()});
+    else set({front:p,back:null,fo:FRESH(),bo:FRESH(),col:{},swap:{},hand:false,sample:false,name:S.sample||!S.name?'새 티셔츠':S.name});
+    set({hand:false});make();draw();if(S.view==='front'&&S.name==='새 티셔츠')$('name').value=S.name;
+    if(!p.A.sure)say('옷을 정확히 찾지 못했어요. 네모를 몸통에 맞춰 주세요')}
+  catch(e){say('이 사진은 열 수 없어요. 다른 사진으로 해 주세요')}
+  finally{URL.revokeObjectURL(url)}
+}
+// 처음 보이는 예시 사진. 코드로 그린 남색 티셔츠
+function sample(){
+  const c=document.createElement('canvas');c.width=640;c.height=720;const g=c.getContext('2d');g.fillStyle='#efe9dc';g.fillRect(0,0,640,720);
+  const tee=new Path2D('M228 78Q320 130 412 78L470 100Q560 140 606 282L506 326L474 262Q478 460 486 646Q320 668 154 646Q162 460 166 262L134 326L34 282Q80 140 170 100Z');
+  g.save();g.shadowColor='#0004';g.shadowBlur=22;g.shadowOffsetY=10;g.fillStyle='#2f4478';g.fill(tee);g.restore();g.save();g.clip(tee);
+  const s=g.createLinearGradient(120,0,520,0);s.addColorStop(0,'#0002');s.addColorStop(.3,'#0000');s.addColorStop(.75,'#ffffff10');s.addColorStop(1,'#0002');g.fillStyle=s;g.fillRect(0,0,640,720);
+  g.strokeStyle='#f3cf6b';g.lineWidth=20;g.beginPath();g.moveTo(222,72);g.quadraticCurveTo(320,138,418,72);g.stroke();
+  g.fillStyle='#f8dc7c';g.beginPath();g.arc(318,316,92,0,7);g.fill();g.fillStyle='#2f4478';g.beginPath();g.arc(358,288,78,0,7);g.fill();
+  const star=(x,y,r,f)=>{g.fillStyle=f;g.beginPath();for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,q=i%2?r*.46:r;g.lineTo(x+Math.cos(a)*q,y+Math.sin(a)*q)}g.fill()};star(372,292,38,'#fff6df');star(222,226,20,'#fff6df');star(430,392,22,'#f8dc7c');
+  g.fillStyle='#8fc7c9';for(let i=0;i<4;i++){g.beginPath();g.ellipse(230+i*62,452,40,15,0,0,7);g.fill()}g.restore();return c;
+}
+
+// ---- 그리기 ----
+const sheet=document.createElement('canvas');sheet.width=CELL.w*CELL.cols;sheet.height=CELL.h*ROWS;const sg=sheet.getContext('2d'),bodies={};
+const at=n=>{const i=NAMES.indexOf(n);return [i%CELL.cols*CELL.w,Math.floor(i/CELL.cols)*CELL.h]};
+function wear(){
+  const im=sg.createImageData(sheet.width,sheet.height),ink=C.painter(S.design,T);
+  for(const n of NAMES){const [x,y]=at(n);C.paint(T,n,S.design,im.data,sheet.width,x-CELL.x,y-CELL.y,ink)}
+  sg.putImageData(im,0,0);if(bodies[who])sg.drawImage(bodies[who],0,0);
+}
+function doll(){
+  const c=$('doll'),g=c.getContext('2d'),p=POSES.find(q=>q[0]===pose),n=pose==='turn'?DIRS[dir]:p[2][tick%p[2].length],[x,y]=at(n);
+  g.clearRect(0,0,c.width,c.height);g.fillStyle='#0003';g.beginPath();g.ellipse(270,680,132,20,0,0,7);g.fill();g.imageSmoothingEnabled=false;g.drawImage(sheet,x,y,CELL.w,CELL.h,0,0,c.width,c.height);
+}
+function strip(){for(const b of $('turn').children){const n=b.dataset.n,[x,y]=at(n),g=b.firstChild.getContext('2d');g.fillStyle=getComputedStyle($('yard')).getPropertyValue('--x')||'#6aa84f';g.clearRect(0,0,264,280);g.imageSmoothingEnabled=false;g.drawImage(sheet,x+24,y+92,132,140,0,0,264,280);b.setAttribute('aria-pressed',pose==='turn'&&DIRS[dir]===n&&!play)}}
+function photoView(){
+  const p=side(),c=$('pic'),g=c.getContext('2d'),W=innerWidth<=620?Math.min(300,innerWidth-70):Math.min(360,innerWidth/2-70),H=innerWidth<=620?300:380;
+  const w=p?p.canvas.width:4,h=p?p.canvas.height:5,k=Math.min(W/w,H/h),R=Math.min(3,devicePixelRatio||1);c.style.width=Math.round(w*k)+'px';c.width=Math.round(w*k*R);c.height=Math.round(h*k*R);
+  if(!p){g.fillStyle='#eee6d6';g.fillRect(0,0,c.width,c.height);g.fillStyle='#76614d';g.textAlign='center';g.font=16*R+'px "Gowun Dodum",sans-serif';const t=S.view==='back'?['등판에도 무늬가 있으면','등 사진을 넣어 주세요']:['코드로 연 옷이에요.','색과 도트를 고칠 수 있어요'];t.forEach((s,i)=>g.fillText(s,c.width/2,c.height/2+(i-.3)*24*R));return}
+  g.imageSmoothingQuality='high';g.drawImage(p.canvas,0,0,c.width,c.height);
+  const b=opt().box||p.A.box,[x0,y0,x1,y1]=[b[0]*c.width,b[1]*c.height,b[2]*c.width,b[3]*c.height];
+  g.fillStyle='#1c1a2666';g.beginPath();g.rect(0,0,c.width,c.height);g.rect(x0,y0,x1-x0,y1-y0);g.fill('evenodd');g.lineWidth=2.5*R;g.strokeStyle='#fff';g.strokeRect(x0,y0,x1-x0,y1-y0);
+  g.setLineDash([6*R,6*R]);g.strokeStyle='#b8371f';g.strokeRect(x0,y0,x1-x0,y1-y0);g.setLineDash([]);
+  for(const [x,y] of [[x0,y0],[x1,y0],[x0,y1],[x1,y1]]){g.beginPath();g.arc(x,y,9*R,0,7);g.fillStyle='#fff';g.fill();g.lineWidth=3*R;g.strokeStyle='#b8371f';g.stroke()}
+}
+const X0=4,Y0=4,NX=40,NY=46,seen=new Uint8Array(GW*GH);                        // 도트판에 보이는 범위와 팔·목에 가리지 않는 칸
+{const f=T.frames.front;for(let j=0;j<f.h;j++)for(let i=0;i<f.w;i++){const c=f.d[j*f.w+i];if(c===255||c>>4!==1&&c>>4!==6||!(f.top[j*f.w+i]&1))continue;const x=f.x+i,y=f.y+j,u=Math.floor(f.u[0]*x+f.u[2])+GW/2,v=Math.floor(f.v[1]*y+f.v[2]);if(u>=0&&v>=0&&u<GW&&v<GH)seen[v*GW+u]=1}}
+const face=()=>S.design[S.view]||null;
+function dots(){
+  const c=$('dots'),g=c.getContext('2d'),k=c.width/NX,p=face();g.fillStyle=S.design.body;g.fillRect(0,0,c.width,c.height);
+  for(let y=0;y<NY;y++)for(let x=0;x<NX;x++){const i=(y+Y0)*GW+x+X0,v=p?p.d[i]:-1;if(v>=0){g.fillStyle=p.pal[v];g.fillRect(x*k,y*k,k,k)}if(!seen[i]){g.fillStyle='#1c1a2699';g.fillRect(x*k,y*k,k,k)}}
+  g.strokeStyle=C.rgb(S.design.body).reduce((a,v)=>a+v,0)>380?'#0000001c':'#ffffff22';g.lineWidth=1;g.beginPath();for(let x=1;x<NX;x++){g.moveTo(x*k,0);g.lineTo(x*k,c.height)}for(let y=1;y<NY;y++){g.moveTo(0,y*k);g.lineTo(c.width,y*k)}g.stroke();
+}
+function panel(){
+  const d=S.design,has=!!side(),mode=S.view==='back'?(S.back?(S.bo.mode==='none'?'none':'chest'):'none'):S.shown,o=opt().opt;
+  for(const [k] of PARTS){const own=d[k]||(k==='cuff'&&d.sleeve)||d.body;$('c-'+k).value=own;const w=$('w-'+k);if(w)w.textContent=d[k]?'따로 칠함':k==='cuff'?'소매와 같은 색':'몸판과 같은 색';const b=$('x-'+k);if(b)b.disabled=!d[k];$('p-'+k).disabled=!side();$('p-'+k).setAttribute('aria-pressed',pick===k)}
+  for(const [k] of MODES){$('m-'+k).setAttribute('aria-pressed',k===mode);$('m-'+k).disabled=!has||S.view==='back'&&!['none','chest'].includes(k)}
+  for(const [k,,,,,def,f] of SLIDES){const e=$('s-'+k),v=o[k]??(k==='n'&&mode==='stripe'?3:def);e.value=v;e.nextElementSibling.value=f(v);e.disabled=!has||mode==='none'||mode==='stripe'&&(k==='dx'||k==='thick')}
+  $('faint').checked=opt().soft;$('faint').disabled=!has||mode==='none';
+  const p=face();$('palword').hidden=!p;
+  const key=JSON.stringify([S.view,p&&p.pal,d.body,pen]);if(key!==panel.key){panel.key=key;
+    $('pal').replaceChildren(...(p?p.pal:[]).map((h,i)=>{const e=document.createElement('input');e.type='color';e.value=h;e.id='pal-'+i;e.setAttribute('aria-label','무늬 색 '+(i+1));e.oninput=()=>recolour(i,e.value);e.onchange=()=>{held=false;panel.key='';panel()};return e}));
+    if(pen>=(p?p.pal.length:0))pen=p&&p.pal.length?0:-1;
+    const add=document.createElement('button');add.textContent='색 추가';add.id='addink';add.onclick=()=>{push();const q=face()||{pal:[],d:C.blank()};edit({pal:[...q.pal,'#ffffff'],d:q.d});pen=face().pal.length-1;draw()};
+    const rub=document.createElement('button');rub.textContent='지우개';rub.setAttribute('aria-pressed',pen===-1);rub.onclick=()=>{pen=-1;draw()};
+    const wipe=document.createElement('button');wipe.textContent='모두 지우기';wipe.disabled=!p;wipe.onclick=()=>{push();edit(null);draw()};
+    $('ink').replaceChildren(...(p?p.pal:[]).map((h,i)=>{const b=document.createElement('button');b.className='dot';b.style.background=h;b.setAttribute('aria-label','색 '+(i+1)+'로 칠하기');b.setAttribute('aria-pressed',pen===i);b.onclick=()=>{pen=i;draw()};return b}),rub,add,wipe)}
+  $('vfront').setAttribute('aria-pressed',S.view==='front');$('vback').setAttribute('aria-pressed',S.view==='back');$('refit').disabled=!has||!opt().box;$('undo').disabled=!past.length;
+  $('fileword').textContent=S.view==='back'?(S.back?'등 사진 바꾸기':'등 사진 넣기'):S.sample||!S.front?'사진 넣기':'사진 바꾸기';
+  $('hint').className=pick?'on':'';$('hint').textContent=pick?PARTS.find(q=>q[0]===pick)[1]+' 색이 있는 곳을 눌러요':S.sample&&S.view==='front'?'예시 사진':side()?'네모를 옷의 몸통에 맞춰요':'';
+  if(document.activeElement!==$('name'))$('name').value=S.name;$('grade').value=S.grade;
+  for(const b of $('poses').children)if(b.dataset.p)b.setAttribute('aria-pressed',b.dataset.p===pose);else if(b.id==='run')b.textContent=play?'멈춤':'움직이기';
+}
+const edit=p=>set({design:{...S.design,[S.view]:p,...(S.view==='front'&&!p?{band:0}:{})},hand:!!side()});
+let held=false;
+function recolour(i,h){if(!held){push();held=true}const p=face();set({design:{...S.design,[S.view]:{...p,pal:p.pal.map((v,k)=>k===i?h:v)}},swap:{...Object.fromEntries(Object.entries(S.swap).filter(([,v])=>v!==p.pal[i])),[Object.entries(S.swap).find(([,v])=>v===p.pal[i])?.[0]||p.pal[i]]:h}});wear();doll();strip();dots()}
+let due=0;
+function draw(){if(due)return;due=requestAnimationFrame(()=>{due=0;wear();doll();strip();photoView();dots();panel()})}
+let sayer=0;
+function say(t,undo){const e=$('say');e.textContent=t;if(undo){const b=document.createElement('button');b.textContent='되돌리기';b.onclick=back;e.append(b)}e.hidden=false;clearTimeout(sayer);sayer=setTimeout(()=>e.hidden=true,undo?6000:3600)}
+function back(){if(!past.length)return;S=past.pop();$('say').hidden=true;panel.key='';draw()}
+
+// ---- 단추와 막대 ----
+$('parts').innerHTML=PARTS.map(([k,w])=>`<li><input type="color" id="c-${k}" aria-label="${w} 색"><b>${w}${k==='body'?'':`<small id="w-${k}"></small>`}</b><button id="p-${k}" aria-pressed="false" aria-label="${w} 색을 사진에서 찍기">찍기</button>${k==='body'?'<span></span>':`<button id="x-${k}" aria-label="${w} 색 되돌리기">같게</button>`}</li>`).join('');
+for(const [k] of PARTS){
+  $('c-'+k).oninput=e=>{change({col:{...S.col,[k]:e.target.value}},held);held=true};$('c-'+k).onchange=()=>held=false;
+  if($('x-'+k))$('x-'+k).onclick=()=>change({col:{...S.col,[k]:null}});
+  $('p-'+k).onclick=()=>{pick=pick===k?null:k;draw();if(pick)$('pic').scrollIntoView({block:'nearest',behavior:still.matches?'auto':'smooth'})};
+}
+$('modes').innerHTML=MODES.map(([k,w])=>`<button id="m-${k}" aria-pressed="false">${w}</button>`).join('');
+for(const [k] of MODES)$('m-'+k).onclick=()=>tweak({mode:k});
+$('sliders').innerHTML=SLIDES.map(([k,w,a,b,s])=>`<label class="slide" for="s-${k}">${w}<input type="range" id="s-${k}" min="${a}" max="${b}" step="${s}"><output></output></label>`).join('');
+for(const [k] of SLIDES){$('s-'+k).oninput=e=>{tweak({opt:{...opt().opt,[k]:+e.target.value}},held);held=true};$('s-'+k).onchange=()=>held=false}
+$('faint').onchange=e=>tweak({soft:e.target.checked});
+$('poses').innerHTML=POSES.map(([k,w])=>`<button data-p="${k}" aria-pressed="false">${w}</button>`).join('')+'<button id="run"></button><button id="fit">몸만 보기</button>';
+for(const b of $('poses').children)if(b.dataset.p)b.onclick=()=>{pose=b.dataset.p;tick=0;draw()};
+$('run').onclick=()=>{play=!play;draw()};$('fit').onclick=()=>{who=who==='set'?'plain':'set';$('fit').textContent=who==='set'?'몸만 보기':'차려입기';draw()};
+$('turn').innerHTML=DIRS.map((n,i)=>`<button data-n="${n}" aria-label="${['앞','앞 오른쪽','오른쪽','뒤 오른쪽','뒤','뒤 왼쪽','왼쪽','앞 왼쪽'][i]}"><canvas width="264" height="280"></canvas></button>`).join('');
+[...$('turn').children].forEach((b,i)=>b.onclick=()=>{pose='turn';dir=i;play=false;draw()});
+$('grade').innerHTML=GRADES.map(g=>`<option>${g}</option>`).join('');$('grade').onchange=e=>set({grade:e.target.value});$('name').oninput=e=>set({name:e.target.value,sample:S.sample});
+$('file').onchange=e=>{take(e.target.files[0]);e.target.value=''};
+addEventListener('dragover',e=>e.preventDefault());addEventListener('drop',e=>{e.preventDefault();take(e.dataTransfer?.files[0])});addEventListener('paste',e=>{const f=[...(e.clipboardData?.files||[])].find(q=>q.type.startsWith('image/'));if(f){e.preventDefault();take(f)}});
+$('vfront').onclick=()=>{set({view:'front'});pick=null;if(pose==='turn')dir=0;panel.key='';draw()};$('vback').onclick=()=>{set({view:'back'});pick=null;pose='turn';dir=4;play=false;panel.key='';draw()};
+$('refit').onclick=()=>tweak({box:null});$('undo').onclick=back;
+
+// 사진 위의 네모와 색 찍기
+{const c=$('pic');let g=null;const spot=e=>{const r=c.getBoundingClientRect();return [(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height,r]};
+c.onpointerdown=e=>{const p=side();if(!p)return;const [x,y,r]=spot(e);
+  if(pick){const k=p.photo,cx=Math.floor(x*k.w),cy=Math.floor(y*k.h),q=[[],[],[]];for(let j=-3;j<=3;j++)for(let i=-3;i<=3;i++){const a=Math.max(0,Math.min(k.w-1,cx+i)),b=Math.max(0,Math.min(k.h-1,cy+j));for(let t=0;t<3;t++)q[t].push(k.d[(b*k.w+a)*4+t])}
+    const h=C.hex(q.map(v=>v.sort((a,b)=>a-b)[24])),key=pick;pick=null;if(key==='body'){const col={...S.col};delete col.body;change({col,[okey()]:{...opt(),base:h}})}else change({col:{...S.col,[key]:h}});return}
+  const b=opt().box||p.A.box,near=[[0,1],[2,1],[0,3],[2,3]].map(([i,j])=>[Math.hypot((x-b[i])*r.width,(y-b[j])*r.height),i,j]).sort((m,n)=>m[0]-n[0])[0];
+  if(near[0]<30)g={i:near[1],j:near[2],b};else if(x>b[0]&&x<b[2]&&y>b[1]&&y<b[3])g={x,y,b};else return;c.setPointerCapture(e.pointerId);push();g.first=true};
+c.onpointermove=e=>{if(!g)return;const [x,y]=spot(e),b=[...g.b];
+  if(g.i!==undefined){b[g.i]=g.i?Math.min(1,Math.max(b[0]+.08,x)):Math.max(0,Math.min(b[2]-.08,x));b[g.j]=g.j===3?Math.min(1,Math.max(b[1]+.08,y)):Math.max(0,Math.min(b[3]-.08,y))}
+  else{const dx=Math.max(-b[0],Math.min(1-b[2],x-g.x)),dy=Math.max(-b[1],Math.min(1-b[3],y-g.y));b[0]+=dx;b[2]+=dx;b[1]+=dy;b[3]+=dy}
+  g.moved=true;tweak({box:b},true)};
+c.onpointerup=c.onpointercancel=()=>{if(g&&!g.moved)past.pop();g=null;draw()};
+c.onkeydown=e=>{const m={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key],p=side();if(!m||!p)return;e.preventDefault();const b=[...(opt().box||p.A.box)],k=.01;if(e.shiftKey){b[2]=Math.max(b[0]+.08,Math.min(1,b[2]+m[0]*k));b[3]=Math.max(b[1]+.08,Math.min(1,b[3]+m[1]*k))}else{const dx=Math.max(-b[0],Math.min(1-b[2],m[0]*k)),dy=Math.max(-b[1],Math.min(1-b[3],m[1]*k));b[0]+=dx;b[2]+=dx;b[1]+=dy;b[3]+=dy}tweak({box:b})}}
+
+// 도트 칠하기
+{const c=$('dots');let last=null;const spot=e=>{const r=c.getBoundingClientRect();return [Math.floor((e.clientX-r.left)/r.width*NX),Math.floor((e.clientY-r.top)/r.height*NY)]};
+const put=(x,y)=>{if(x<0||y<0||x>=NX||y>=NY)return;S.design[S.view].d[(y+Y0)*GW+x+X0]=pen};
+const line=(a,b)=>{const n=Math.max(1,Math.abs(a[0]-b[0]),Math.abs(a[1]-b[1]));for(let i=0;i<=n;i++)put(Math.round(a[0]+(b[0]-a[0])*i/n),Math.round(a[1]+(b[1]-a[1])*i/n))};
+c.onpointerdown=e=>{let p=face();if(!p&&pen<0)pen=0;push();p=p||{pal:['#ffffff'],d:C.blank()};edit({pal:p.pal,d:p.d.slice()});c.setPointerCapture(e.pointerId);last=spot(e);line(last,last);wear();doll();dots()};
+c.onpointermove=e=>{if(!last)return;const s=spot(e);line(last,s);last=s;dots();if(!c.w)c.w=requestAnimationFrame(()=>{c.w=0;wear();doll()})};
+c.onpointerup=c.onpointercancel=()=>{if(last){last=null;draw()}}}
+// 여관 주인을 옆으로 끌면 돌아선다
+{const c=$('doll');let g=null;c.onpointerdown=e=>{g={x:e.clientX,d:dir}};c.onpointermove=e=>{if(!g||Math.abs(e.clientX-g.x)<14)return;pose='turn';play=false;dir=((g.d+Math.round((e.clientX-g.x)/38))%8+8)%8;draw()};c.onpointerup=c.onpointercancel=c.onpointerleave=()=>g=null}
+
+// ---- 옷 코드 ----
+const code=()=>C.encode(S.design,S.name.trim()||'새 티셔츠');
+const KEY='moryang-tee-rack';try{saved=JSON.parse(localStorage.getItem(KEY)||'[]').filter(v=>typeof v.code==='string')}catch(e){saved=[]}
+const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify(saved.slice(0,40)))}catch(e){}};
+function rack(){
+  $('rack').replaceChildren(...(saved.length?saved.map((v,i)=>{let r;try{r=C.decode(v.code)}catch(e){return document.createTextNode('')}
+    const box=document.createElement('div'),b=document.createElement('button'),c=document.createElement('canvas'),f=T.frames.front,x=document.createElement('button'),w=document.createElement('span');b.className='pick';c.width=f.w;c.height=f.h;const g=c.getContext('2d'),im=g.createImageData(f.w,f.h);C.paint(T,'front',r.design,im.data,f.w,-f.x,-f.y);g.putImageData(im,0,0);w.textContent=r.name;b.append(c,w);b.onclick=()=>openCode(v.code,v.grade);
+    x.className='drop';x.textContent='빼기';x.setAttribute('aria-label',r.name+' 빼기');x.onclick=()=>{saved.splice(i,1);keep();rack()};box.append(b,x);return box}):[Object.assign(document.createElement('p'),{className:'note',textContent:'옷 코드를 복사하면 이 기기에 여기 남아요.'})]))}
+function openCode(t,grade){try{const r=C.decode(t);push();set({name:r.name,grade:grade||S.grade,design:r.design,shown:r.design.band===2?'full':r.design.band?'band':r.design.front?'chest':'none',front:null,back:null,fo:FRESH(),bo:FRESH(),col:{},swap:{},view:'front',hand:false,sample:false});$('name').value=r.name;panel.key='';draw();scrollTo({top:0,behavior:still.matches?'auto':'smooth'});return true}catch(e){say(e.message);return false}}
+$('open').onclick=()=>{if(openCode($('paste').value))$('paste').value=''};
+const words=()=>`모량여관에 새 티셔츠를 넣어 줘.\n이름: ${S.name.trim()||'새 티셔츠'}\n등급: ${S.grade}\n도구: tools/hd-wear/photo3.py add (없으면 claude/photo-tee 브랜치에 있어)\n옷 코드:\n${code()}`;
+async function copy(){let ok=true;try{await navigator.clipboard.writeText($('code').value)}catch(e){ok=false}$('doneword').textContent=ok?'옷 코드를 복사했어요':'아래 내용을 길게 눌러 복사해 주세요';if(!ok){$('code').focus();$('code').select()}}
+$('copy').onclick=()=>{$('code').value=words();const c=code(),n=S.name.trim()||'새 티셔츠';saved=[{code:c,grade:S.grade},...saved.filter(v=>v.code!==c&&!v.code.includes('|'+encodeURIComponent(n)+'|'))].slice(0,40);keep();rack();$('done').showModal();copy()};
+$('again').onclick=copy;$('close').onclick=()=>$('done').close();
+
+// ---- 시작 ----
+let beat=0;setInterval(()=>{if(!play||document.hidden)return;const p=POSES.find(q=>q[0]===pose);beat+=70;if(beat<p[3])return;beat=0;if(pose==='turn')dir=(dir+1)%8;else tick++;doll()},70);
+addEventListener('resize',()=>photoView());
+const small=p=>{if(!p)return null;const k=Math.min(1,900/Math.max(p.canvas.width,p.canvas.height)),c=document.createElement('canvas');c.width=p.canvas.width*k;c.height=p.canvas.height*k;c.getContext('2d').drawImage(p.canvas,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.9)};
+async function start(d){
+  for(const k in BODY)bodies[k]=await loadImage(BODY[k]);
+  try{
+    if(d&&d.code){const r=C.decode(d.code);set({...d.s,design:r.design,front:d.front?photoOf(await loadImage(d.front)):null,back:d.back?photoOf(await loadImage(d.back)):null})}
+  }catch(e){S.design=null}
+  if(!S.design){set({front:photoOf(sample())});make()}
+  $('name').value=S.name;rack();draw();document.fonts?.ready.then(()=>draw());
+}
+const hot=window.claude?.hot;hot?.snapshot?.(()=>{if(!S.design)return {};const {name,grade,fo,bo,view,col,swap,shown,hand,sample}=S;return {s:{name,grade,fo,bo,view,col,swap,shown,hand,sample},code:code(),front:sample?null:small(S.front),back:small(S.back)}});
+if(hot?.ready)hot.ready(start);else start(hot?.data);
+}
+</script>
+</body>
+</html>

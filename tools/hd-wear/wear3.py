@@ -61,4 +61,4 @@ def main(name):
         b=np.asarray(Image.open(d.parent/f'charcoal/stand-{n}.webp').convert('RGBA'));s=(b[...,3]>0)&(b[...,:3].sum(-1)>90)&(a[...,3]==0);z,_n=label(s);c=np.bincount(z.ravel());c[0]=99;a[(c[z]<16)&arms(n,True)]=(*P[0].astype('uint8'),255)
     for n,a in out.items():Image.fromarray(back(a,name)).save(d/f'stand-{n}.webp',lossless=True,exact=True)
 if __name__=='__main__':
-    for n in sys.argv[1:] or [k for k,v in KIND.items() if v['slot'] in('top','outer','bottom','shoes','gloves')]:main(n)
+    for n in sys.argv[1:] or [k for k,v in KIND.items() if v['slot'] in('top','outer','bottom','shoes','gloves') and 'dye' not in v]:main(n)

@@ -1,9 +1,9 @@
 {
- "025-plum-knit": {
+ "001-white-tee": {
   "part": "상의",
   "slot": "top",
-  "id": "costume-025",
-  "n": 11,
+  "id": "costume-001",
+  "n": 8,
   "thin": 1.5
  },
  "012-wide-denim": {
@@ -19,5 +19,12 @@
   "id": "costume-024",
   "n": 10,
   "layers": 2
+ },
+ "025-plum-knit": {
+  "part": "상의",
+  "slot": "top",
+  "id": "costume-025",
+  "n": 11,
+  "thin": 1.5
  }
 }
