@@ -1,4 +1,5 @@
-.claude/
+.claude/*
+!.claude/skills/
 .superpowers/
 __pycache__/
 tools/archery/node_modules/
