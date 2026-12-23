@@ -150,13 +150,31 @@ def cut(name,sk):
     o=np.zeros((N,N,4),'uint8')
     for k,c in enumerate(sk['t'][:3]+[sk['ink']]):o[l==k]=(*c,255)
     return o
+def arms(name,both=False):
+    """하의보다 앞에 오는 팔의 자리(도트). 하의를 입힌 뒤 이 자리의 몸을 다시 얹는다. both면 뒤쪽 팔까지"""
+    n=name.replace('right','left');c={'front':0,'back':0,'front-left':14,'back-left':14,'left':13.6}[n];p=Page(K,N,128-c*K,OY,2);flip=lambda q:[(-a,b) for a,b in q]
+    m=np.zeros((N,N),bool)
+    for q in {'front':(F_ARM,flip(F_ARM)),'back':(F_ARM,flip(F_ARM)),'front-left':(NEAR,FAR) if both else (NEAR,),'back-left':(FAR,NEAR) if both else (FAR,),'left':(S_ARM,)}[n]:m|=p.area(q)
+    o=np.pad(m,2);m=np.any([o[2+i:N+2+i,2+h:N+2+h] for i in(-1,0,1) for h in(-1,0,1)],0)
+    return m[:,::-1] if 'right' in name else m
+def inside(a,m,sk):
+    """팔 자리에서 외곽선 안쪽과 그 외곽선만 남긴다"""
+    line=(a[...,:3]==sk['ink']).all(-1);fill=m&~line&(a[...,3]>0)
+    grow=lambda g:np.pad(g,1)[1:-1,1:-1]|np.pad(g,1)[:-2,1:-1]|np.pad(g,1)[2:,1:-1]|np.pad(g,1)[1:-1,:-2]|np.pad(g,1)[1:-1,2:]
+    fill&=grow(grow(erode(fill)));g=erode(fill)&erode(erode(erode(m)))                      # 선 밖의 얇은 살점은 뺀다
+    for _ in range(80):g=grow(g)&fill
+    e=g
+    for _ in range(3):e=e|(grow(e)&line)
+    return e
 def dots(folder):
     """여덟 방향 그림을 모두 만든다. 오른쪽은 왼쪽을 뒤집는다."""
     for skin,sk in(('charcoal',CHAR),('light',LIGHT)):
         d=Path(folder)/skin;d.mkdir(parents=True,exist_ok=True)
         for n in CUTS:
-            a=cut(n,sk);Image.fromarray(a).save(d/f'stand-{n}.webp',lossless=True,exact=True)
-            if 'left' in n:Image.fromarray(a[:,::-1]).save(d/f"stand-{n.replace('left','right')}.webp",lossless=True,exact=True)
+            a=cut(n,sk);b=a.copy();b[~inside(a,arms(n),sk)]=0
+            for kind,v in(('stand',a),('arms',b)):
+                Image.fromarray(v).save(d/f'{kind}-{n}.webp',lossless=True,exact=True)
+                if 'left' in n:Image.fromarray(v[:,::-1]).save(d/f"{kind}-{n.replace('left','right')}.webp",lossless=True,exact=True)
 if __name__=='__main__':
     if sys.argv[1] in('guide','sheet','dots'):globals()[sys.argv[1]](sys.argv[2]);sys.exit()
     o=Image.new('RGBA',(4*640,700),(236,230,220,255))
