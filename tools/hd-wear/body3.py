@@ -95,8 +95,8 @@ def part(pg,p,sk,open_=None,light=0,**k):
     pg.put(m&~pg.area(p,dx=k['dx']-1.5,dy=k['dy']-1.2),t[2])
     if light:pg.put(m&pg.area(p,dx=k['dx']+1.4,dy=k['dy']+1.5)&~pg.area(p,dx=k['dx']+3.2,dy=k['dy']+3.4)&(pg.y<-15),t[0])
     return m
-def view(pg,sk,name,top=True):
-    """top이 거짓이면 머리 없는 마네킹"""
+def view(pg,sk,name,top=True,arms=True):
+    """top이 거짓이면 머리 없는 마네킹, arms가 거짓이면 팔도 없는 바지용 마네킹"""
     x,y=pg.x,pg.y;t=sk['t'];flip=lambda p:[(-a,b) for a,b in p]
     if name in('front','back'):
         for s in(1,-1) if top else ():
@@ -105,18 +105,18 @@ def view(pg,sk,name,top=True):
         L=F_LEG if name=='front' else B_LEG;legs=(pg.area(L)|pg.area(flip(L)))&(y>15)
         for l in(L,flip(L)):part(pg,l,sk)
         part(pg,F_TORSO,sk,open_=legs&(abs(x)>1.4)|(y<1.4)&(abs(x)<3.2))
-        for a in(F_ARM,flip(F_ARM)):part(pg,a,sk,open_=(y<5)&(abs(x)<8.2)|(y<6.4)&(abs(x)<6.6))
+        for a in(F_ARM,flip(F_ARM)) if arms else ():part(pg,a,sk,open_=(y<5)&(abs(x)<8.2)|(y<6.4)&(abs(x)<6.6))
         pg.put((y<1.8)&(y>-1)&(abs(x)<3),t[2]);top and part(pg,F_HEAD,sk,light=1)
     elif name=='side':
         part(pg,[(a+(2.6 if b<18 else 1.2 if b<20 else 0),b) for a,b in S_LEG],sk,dx=-2.6);part(pg,S_LEG,sk);part(pg,S_TORSO,sk,open_=(pg.area(S_LEG))&(y>15)|(y<1.4)&(x>12.4)&(x<18.4));pg.put((y<1.8)&(y>-1)&(x>12.4)&(x<18.2),t[2])
-        part(pg,S_ARM,sk,open_=(y<5.4))
+        if arms:part(pg,S_ARM,sk,open_=(y<5.4))
         if not top:return
         part(pg,S_HEAD,sk,light=1);m=part(pg,S_EAR,sk);pg.put(m&oval((21.4,-10.6),1.6,3)(pg),t[2])
     else:                                                                                 # 뒤비스듬히: 윤곽은 앞비스듬히와 같고 앞뒤 순서만 바뀐다
-        part(pg,NEAR,sk)
+        if arms:part(pg,NEAR,sk)
         for l in(LEG1,LEG2):part(pg,l,sk)
         legs=(pg.area(LEG1)|pg.area(LEG2))&(y>15);part(pg,TORSO,sk,open_=legs&(abs(x-16)>1.2)|(y<1.4)&(x>11.6)&(x<18.4));pg.put((y<1.8)&(y>-1)&(x>11.8)&(x<18.2),t[2])
-        part(pg,FAR,sk,open_=(y<5)&(x>8.6))
+        if arms:part(pg,FAR,sk,open_=(y<5)&(x>8.6))
         if not top:return
         part(pg,HEAD,sk,light=1);m=part(pg,[(6.2,-14.4),(8.2,-15),(9.6,-13),(9.7,-9.8),(8.6,-6.8),(6.6,-5.8),(4.9,-7.2),(4.3,-10.2),(4.8,-12.8)],sk)
 GRAY=dict(ink=(30,26,34),t=[(186,184,192),(172,170,178),(148,146,156),(126,124,134)])
@@ -144,6 +144,7 @@ def cut(name,sk):
     for _ in range(2):                                                                    # 홀로 떨어진 점은 둘레 색으로
         p=np.pad(l,1,mode='edge');b=np.stack([p[:-2,1:-1],p[2:,1:-1],p[1:-1,:-2],p[1:-1,2:]],-1);most=np.stack([(b==k).sum(-1) for k in range(5)],-1).argmax(-1);l=np.where((b==l[...,None]).any(-1),l,most)
     for _ in range(3):m=l!=4;l[m&~erode(m)&(l!=3)]=4                                          # 외곽선 밖에 묻은 점
+    for _ in range(2):p=np.pad(l!=4,1);l[(p[:-2,1:-1]*1+p[2:,1:-1]+p[1:-1,:-2]+p[1:-1,2:])<2]=4  # 윤곽에서 한 점만 튀어나온 것
     if name=='left':                                                                      # 뒤쪽 다리 윗모서리를 비스듬히 깎는다
         yy,xx=np.mgrid[:N,:N];l[(yy>204)&(yy<216)&(xx<118.6+(212-yy)*.45)&(xx>110)]=4;m=l!=4;e=m&~erode(m);l[e&(yy>204)&(yy<216)&(xx<125)]=3
     o=np.zeros((N,N,4),'uint8')
