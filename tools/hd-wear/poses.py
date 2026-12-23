@@ -236,8 +236,8 @@ def draw(job):
     bg=np.empty((H*K,W*K,3));bg[:]=V(255,0,255);al=np.clip(c.a[...,3:],0,1)
     return Image.fromarray((c.a[...,:3]*al+bg*(1-al)).clip(0,255).round().astype('uint8')).resize((512,512),Image.LANCZOS)
 
-def cut(path):
-    """받은 그림 한 장에서 분홍 배경과 초록 몸을 지우고 옷만 남긴다(투명 512px 여섯 칸)."""
+def clear(path):
+    """받은 그림 한 장에서 분홍 배경과 초록 몸을 지우고 옷만 남긴다."""
     a=np.asarray(Image.open(path).convert('RGB').resize((1536,1024),Image.LANCZOS)).astype(float)
     r,g,b=a[...,0],a[...,1],a[...,2]
     keep=1-np.maximum(np.clip((np.minimum(r,b)-g-75)/140,0,1),np.clip((g-np.maximum(r,b)-40)/45,0,1))
@@ -252,7 +252,10 @@ def cut(path):
     edge=near<.95;out=a.copy()                                              # 가장자리에 번진 배경색과 초록을 뺀다
     m=np.clip(np.minimum(r,b)-g-10,0,None)*edge;out[...,0]-=m;out[...,2]-=m
     out[...,1]-=np.clip(g-np.maximum(r,b)-4,0,None)*edge
-    page=np.dstack([out,keep*255]).clip(0,255).astype('uint8')
+    return np.dstack([out,keep*255]).clip(0,255).astype('uint8')
+def cut(path):
+    """상의 그림 한 장을 투명 512px 여섯 칸으로 나눈다."""
+    page=clear(path)
     return [Image.fromarray(page[y:y+512,x:x+512],'RGBA') for y in(0,512) for x in(0,512,1024)]
 
 if __name__=='__main__':

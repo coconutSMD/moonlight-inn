@@ -141,6 +141,18 @@ def legs(p,q,c=3.0):
         m=lim(bow(p[k],g),bow(q[k],g));o[k]['kn']=(m-(o[k]['hip']+o[k]['foot'])*.275)/.45
     return o
 
+def gather(folder):
+    """받은 바지 그림을 상의와 같은 512px 칸에 옮긴다. 아직 받지 않은 자세는 None"""
+    out=[None]*24
+    for s in range(2):
+        path=next(iter(sorted(folder.glob(f'source-{s+1}.*'))),None)
+        if not path:continue
+        page=M.clear(path).astype(float)/255;page[...,:3]*=page[...,3:]
+        for i in range(12):
+            p=KEYS[s*12+i];x,y=(corner(p)*K).astype(int);big=np.zeros((1364+y,1024+384,4));y0,x0=i//4*341,i%4*384
+            big[y:y+341,x:x+384]=page[y0:y0+341,x0:x0+384];out[s*12+i]=big[:1024,:1024].reshape(512,2,512,2,4).mean((1,3))
+    return out
+
 if __name__=='__main__':
     names=sys.argv[1:] or ['bare','denim']
     with Pool(4) as pool:
