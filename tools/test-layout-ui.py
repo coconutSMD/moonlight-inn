@@ -4148,7 +4148,9 @@ def check_inn_center(browser, url):
             spans=visible.evaluate_all("""els=>els.map(el=>{
                 const r=el.getBoundingClientRect();return [r.left,r.right];
             }).sort((a,b)=>a[0]-b[0])""")
-            assert spans[0][0]>=0 and spans[-1][1]<=w+0.1,(level,w,spans)
+            # Leave space at both edges when the restaurant joins the other facilities.
+            margin=w*0.04 if level>=5 and w>=960 else 0
+            assert spans[0][0]>=margin and spans[-1][1]<=w-margin+0.1,(level,w,spans)
             assert all(a[1]<=b[0]+0.1 for a,b in zip(spans,spans[1:])),(level,w,spans)
     ctx.close()
 
