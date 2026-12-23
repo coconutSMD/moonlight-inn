@@ -2,6 +2,7 @@
 
 몸은 s-body, 옷은 s-<옷 폴더> 이름으로 저장한다. 옷장 아이콘은 앞모습에서 옷만 오려 만든다. 8방향과 전투는 한 칸 512px, 걷기·쓸기·춤은 384px.
 """
+import copy
 import sys
 from multiprocessing import Pool
 from pathlib import Path
@@ -34,8 +35,23 @@ def jobs():
     H=K[5]
     for i,p in enumerate((lerp(H,I,.25),H,shift(H,-1),lerp(H,I,.12),lerp(H,I,.7),shift(I,3,.03),shift(I,-1),I)):out.append(('battle',12+i,p,(5,6),None))
     return out
+def frames():
+    """게임 장면 전체. 바지가 접히지 않도록 다리를 바지 밑그림 자세 가까이에 둔다."""
+    import bottoms as B
+    out=[]
+    for n,i,p,k,b in jobs():
+        q=KEYS[T.nearest(p,k) if isinstance(k,tuple) else k];d=(p['hip']-p['neck'])-(q['hip']-q['neck']);L=np.hypot(*d);d=d*(np.tanh(L/3)*3/max(L,1e-6)-1)
+        p=copy.deepcopy(p);p['hip']=p['hip']+d                              # 허리가 그림보다 많이 기울면 상의가 번진다
+        for s in('near','far'):p[s]['hip']=p[s]['hip']+d
+        out.append((n,i,B.legs(p,B.KEYS[B.nearest(p)]),k,b))
+    return out
 def one(j):
-    n,i,p,k,b=j;body,wear=T.parts(ART,p,k,T.broom(*b) if b else None);o=[]
+    n,i,p,k,b=j;b=T.broom(*b) if b else None;o=[]
+    if LOWER:
+        import bottoms as B
+        q,_,body,_=T.figure(p,k,b);key=B.nearest(p);wear=T.warp(ART[key],B.points(B.KEYS[key]),B.points(p))*(1-T.front(q))
+        if b is not None:wear=wear*(1-T.pre(T.arr(b))[...,3:])
+    else:body,wear=T.parts(ART,p,k,b)
     for a in(body,wear):
         im=Image.fromarray((a*255).clip(0,255).round().astype('uint8'),'RGBa')
         if n not in('battle',) and not n.startswith('stand'):im=im.resize((384,384),Image.LANCZOS)
@@ -48,9 +64,14 @@ def letters(im,box):
     m=Image.fromarray((np.clip(e/3,0,1)*255).astype('uint8'));out=im.copy();out.paste(part.transpose(Image.FLIP_LEFT_RIGHT),box[:2],m);return out
 if __name__=='__main__':
     name=sys.argv[1];OUT=Path(sys.argv[2]) if len(sys.argv)>2 else M.ART.parents[1]/'dev/img/keeper-hd'
-    ART=T.gather(M.ART/'hd2'/name);MARK={'025-plum-knit':(256,348,287,371)}.get(name);sheets={}
+    LOWER=name in('012-wide-denim',)                                        # 하의는 bottoms.py의 24자세로 받은 그림이다
+    if LOWER:
+        import bottoms
+        ART=bottoms.gather(M.ART/'hd2'/name)
+    else:ART=T.gather(M.ART/'hd2'/name)
+    MARK={'025-plum-knit':(256,348,287,371)}.get(name);sheets={}
     with Pool(4) as pool:
-        for n,i,o in pool.imap_unordered(one,jobs(),4):
+        for n,i,o in pool.imap_unordered(one,frames(),4):
             for who,im in zip(('s-body','s-'+name),o):sheets.setdefault((who,n),{})[i]=im
     for (who,n),fr in sheets.items():
         d=OUT/who;d.mkdir(parents=True,exist_ok=True);c=COLS.get(n,1);w=fr[0].width;page=Image.new('RGBA',(w*c,w*-(-len(fr)//c)))

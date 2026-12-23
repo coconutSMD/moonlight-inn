@@ -68,7 +68,7 @@ def gather(folder):
         path=folder/f'source-{s+1}.png';cells=M.cut(path)
         page=np.asarray(Image.open(path).convert('RGB').resize((1536,1024),Image.LANCZOS)).astype(float)
         for i,c in enumerate(cells):
-            k=s*6+i;a=np.asarray(c).astype(float)/255;y,x=i//3*512,i%3*512;q=page[y:y+512,x:x+512]
+            k=s*6+i;a=M.tidy(np.asarray(c).astype(float)/255);y,x=i//3*512,i%3*512;q=page[y:y+512,x:x+512]
             if k==8:                                                      # 소매 밑으로 잘려 보이는 글자를 지운다
                 a=a.copy();y0,y1,x0,x1=375,388,290,332;b=a[y0:y1,x0:x1];dark=np.clip((.80-b[...,1])/.12,0,1)*np.clip((np.arange(y0,y1)-376)/2,0,1)[:,None]
                 dark=np.asarray(Image.fromarray((dark*255).astype('uint8')).filter(ImageFilter.MaxFilter(3)).filter(ImageFilter.GaussianBlur(.6)))[...,None]/255.
@@ -80,6 +80,7 @@ def gather(folder):
             for n in('near','far'):
                 h=KEYS[k][n];d=h['ha']-h['el'];d=d/(np.hypot(*d)+1e-6);c0=(h['ha']+d*2.6)*2;hand=np.maximum(hand,np.clip(19-np.hypot(xx-c0[0],yy-c0[1]),0,1))
             f=(green*(1-body)*near*hand)[...,None]
+            f=np.minimum(f,np.asarray(Image.fromarray(((np.maximum(f[...,0],a[...,3])>.5)*255).astype('uint8')).filter(ImageFilter.MinFilter(9)).filter(ImageFilter.MaxFilter(11)).filter(ImageFilter.GaussianBlur(.8)))[...,None]/255.)
             out.append(over(pre(a),np.concatenate([np.broadcast_to(np.array(M.LINE)/255,f.shape[:2]+(3,))*f,f],-1)))
     return out
 
@@ -94,13 +95,15 @@ def front(p):
     m=np.maximum(m,np.clip((1.016-(abs(X)**2.35+abs(Y)**2.35)**(1/2.35))*120,0,1))   # 머리
     return m[...,None]
 
+def figure(p,k,broom=None):
+    """몸 한 장면. (맞춘 자세, 그림 번호, 몸과 빗자루, 손보다 뒤에 있는 빗자루의 알파)"""
+    if isinstance(k,tuple):k=nearest(p,k)
+    p=ease(p,k);body=pre(arr(M.draw((p,False,True))))
+    if broom is None:return p,k,body,0
+    b=pre(arr(broom));m=front(p);return p,k,over(body*m,over(b,body)),b[...,3:]*(1-m)
 def parts(art,p,k,broom=None):
     """한 장면을 몸(빗자루 포함)과 옷으로 나눠 돌려준다. 512px, 곱해진 알파"""
-    if isinstance(k,tuple):k=nearest(p,k)
-    p=ease(p,k);body=pre(arr(M.draw((p,False,True))));wear=warp(art[k],points(KEYS[k]),points(p))
-    if broom is not None:
-        b=pre(arr(broom));m=front(p);body=over(body*m,over(b,body));wear=wear*(1-b[...,3:]*(1-m))
-    return body,wear
+    p,k,body,hide=figure(p,k,broom);return body,warp(art[k],points(KEYS[k]),points(p))*(1-hide)
 def scene(art,p,k,broom=None):
     body,wear=parts(art,p,k,broom);return over(wear,body)
 

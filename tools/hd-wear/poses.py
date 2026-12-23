@@ -253,6 +253,15 @@ def clear(path):
     m=np.clip(np.minimum(r,b)-g-10,0,None)*edge;out[...,0]-=m;out[...,2]-=m
     out[...,1]-=np.clip(g-np.maximum(r,b)-4,0,None)*edge
     return np.dstack([out,keep*255]).clip(0,255).astype('uint8')
+def tidy(page):
+    """옷 둘레에 남은 마네킹의 어두운 초록 외곽선과 가는 실선을 지운다. 0~1 RGBA"""
+    def f(m,*fs):
+        im=Image.fromarray((m*255).astype('uint8'))
+        for q in fs:im=im.filter(q)
+        return np.asarray(im).astype(float)/255
+    page=page.copy();r,g,b,al=(page[...,i] for i in range(4))
+    al=al*(1-np.clip((g-np.maximum(r,b)-.02)/.05,0,1)*f(al<.5,ImageFilter.MaxFilter(13)))
+    page[...,3]=np.minimum(al,f(al>.5,ImageFilter.MinFilter(9),ImageFilter.MaxFilter(11),ImageFilter.GaussianBlur(.8)));return page
 def cut(path):
     """상의 그림 한 장을 투명 512px 여섯 칸으로 나눈다."""
     page=clear(path)

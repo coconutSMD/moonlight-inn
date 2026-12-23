@@ -4,11 +4,12 @@ python tools/hd-wear/bottoms.py [bare|denim] → art/player/template/legs-<이�
 한 장은 1536×1024px, 4칸×3줄. 그림 4px이 몸 좌표 1칸이고(상의 밑그림의 두 배), 배경은 #FF00FF.
 """
 import copy
+import functools
 import sys
 from multiprocessing import Pool
 
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageFilter
 
 import painted
 import poses as M
@@ -125,12 +126,10 @@ def points(p):
             d=P[min(25,i+1)]-P[i-1];d=d/np.hypot(*d);m=V(-d[1],d[0]);o+=[P[i],P[i]+m*12,P[i]-m*12]
     return np.array(o)*2
 def nearest(p):
-    """다리 모양이 가장 가까운 밑그림 번호"""
-    v=[]
-    for j,q in enumerate(KEYS):
-        if q['view']!=p['view']:v.append(1e9);continue
-        a=np.array([z for k in('near','far') for z in(p[k]['hip'],path(p,k)[15],p[k]['foot'])]);b=np.array([z for k in('near','far') for z in(q[k]['hip'],path(q,k)[15],q[k]['foot'])])
-        x=a-b;x-=x[[0,3]].mean(0);v.append((x**2).sum())
+    """바지통의 자리와 방향이 가장 가까운 밑그림 번호"""
+    a=points(p);a=a-a[:1];v=[]
+    for q in KEYS:
+        b=points(q);v.append(((a-b+b[:1])**2).sum() if q['view']==p['view'] else 1e12)
     return int(np.argmin(v))
 def legs(p,q,c=3.0):
     """다리를 원본 자세에서 너무 멀리 끌지 않는다. 무릎과 발 모두 최대 c칸."""
@@ -141,13 +140,20 @@ def legs(p,q,c=3.0):
         m=lim(bow(p[k],g),bow(q[k],g));o[k]['kn']=(m-(o[k]['hip']+o[k]['foot'])*.275)/.45
     return o
 
+THIN={1:7}                                                               # 1번 장은 외곽선이 두꺼워 바깥을 3px 깎는다
+TINT={2:(1,10,11)}                                                       # 2번 장의 청색을 1번 장에 맞춘다
 def gather(folder):
     """받은 바지 그림을 상의와 같은 512px 칸에 옮긴다. 아직 받지 않은 자세는 None"""
     out=[None]*24
     for s in range(2):
         path=next(iter(sorted(folder.glob(f'source-{s+1}.*'))),None)
         if not path:continue
-        page=M.clear(path).astype(float)/255;page[...,:3]*=page[...,3:]
+        page=M.clear(path).astype(float)/255
+        if s+1 in TINT:page[...,:3]+=np.array(TINT[s+1])/255*(np.clip((page[...,2]-page[...,0]-.06)/.12,0,1)*np.clip(page[...,2]/.45,0,1.6))[...,None]
+        page=M.tidy(page);al=page[...,3]
+        f=lambda m,*fs:np.asarray(functools.reduce(lambda im,q:im.filter(q),fs,Image.fromarray((m*255).astype('uint8')))).astype(float)/255
+        if s+1 in THIN:al=np.minimum(al,f(al>.5,ImageFilter.MinFilter(THIN[s+1]),ImageFilter.GaussianBlur(1)))
+        page[...,3]=al;page[...,:3]*=al[...,None]
         for i in range(12):
             p=KEYS[s*12+i];x,y=(corner(p)*K).astype(int);big=np.zeros((1364+y,1024+384,4));y0,x0=i//4*341,i%4*384
             big[y:y+341,x:x+384]=page[y0:y0+341,x0:x0+384];out[s*12+i]=big[:1024,:1024].reshape(512,2,512,2,4).mean((1,3))

@@ -182,7 +182,7 @@ if (api.PUBLIC !== undefined) {
   assert.deepStrictEqual(api.MINIGAMES.map(game => game.id), ['sweep', 'dance', 'cards', 'shisen', 'archery']);
   assert.match(html, /advGame=playShisen\(run\)/);
   assert.match(html, /advGame=playArchery\(run\)/);
-  assert.doesNotMatch(html, /plum-knit|costume-025/);
+  assert.doesNotMatch(html, /plum-knit|costume-025|s-012-wide-denim/);
   assert.strictEqual(api.MINIGAMES.find(game => game.id === 'dance').rounds, 3);
   assert.match(html, /advGame=playDance\(run\)/);
   assert.strictEqual(api.LAST_BUILDABLE_INN, 7);

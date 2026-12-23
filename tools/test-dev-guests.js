@@ -16,7 +16,7 @@ const createGame = new Function('Math', logic + `
     resolveGuestLoot, checkIn, spawnGuest, extraServiceChance, serviceMood, completeGuestIntroduction, startGuestTrip, occupiedRooms, upgradeInn, startBoardConstruction, startRestaurantConstruction, DODORING_CARD_CUES, BAMI_CUES, HAEBA_CUES, PURU_CUES, DOR_CUES, giveDorMaterials, finishGuestDebut, settleAwayTime, resumeAwayBacklog, advance, formatElapsedTime, formatTripTime, activitiesFor, stayActivityAt,
     nextAffinityNotice, promoteAffinity, dismissAffinityNotice, GUEST_AFFINITY, GIFT_GRADE_WEIGHTS, GUEST_RARITIES, chooseTripGift, givePlayerItem, completeAffinityEvent, discoverPreference, updateGuestGrowth, nextVisitEvolution, finishDodoringEvolution,
     unreadEntry, markRead, recipeBookChoices, readRecipeBook, acknowledgeGuestNotice, visitBill, ITEM_CATALOG, RECIPE_CATALOG, startCooking, collectCookedDish, cookingStationCount, freeCookingStation, dishSpaceLeft, kstDay, attendanceStatus, claimAttendance, attendanceFrom, attendanceItemPool, ATTENDANCE_GOOD_CHANCES, ATTENDANCE_NORMAL, ATTENDANCE_GOOD, ATTENDANCE_DAYS, COOKING_ENHANCE_CHANCES, cookingEnhanceCost, enhanceBlock, cookedQuantity, nextEnhanceChance, canEnhanceCookedDish, enhanceCookedDish,
-    buyInnTickets, COSTUME_CATEGORIES, COSTUME_SLOTS, COSTUME_GRADES, COSTUME_DRAW_RULES, COSTUME_POOLS, COSTUME_WEIGHT, COSTUMES, KEEPER_HD, COSTUME_BY_ID, costumeCategory, keeperPaint, wornLayers, drawCostumes, rollCostume, applyCostume, exchangeCostumeTicket, exchangeRenameTicket, useRenameTicket, RENAME_TICKET, grantDevCostumes, wardrobeOpen,
+    buyInnTickets, COSTUME_CATEGORIES, COSTUME_SLOTS, COSTUME_GRADES, COSTUME_DRAW_RULES, COSTUME_POOLS, COSTUME_WEIGHT, COSTUMES, KEEPER_HD,keeperBase,costumeArt, COSTUME_BY_ID, costumeCategory, keeperPaint, wornLayers, drawCostumes, rollCostume, applyCostume, exchangeCostumeTicket, exchangeRenameTicket, useRenameTicket, RENAME_TICKET, grantDevCostumes, wardrobeOpen,
     keeperFrom, keeperStats, keeperNeed, gainKeeperExp, keeperOpenDays, KEEPER_MAX_LEVEL, claimExamGift,
     regenKeeperHp, keeperHpNextMs, KEEPER_HP_REGEN_MS, startPlayerAdventure, finishPlayerAdventure, playerAdventureOpen, playerAdventurePlaces, minigameRound, MINIGAMES, PLAYER_ADVENTURE_GRADES, PLAYER_ADVENTURE_COST, PLAYER_ADVENTURE_EXP,
     scheduleFacilityDebut, hasDebutScene, SOLPANGU_CUES, merchantVisitLevel, merchantBundlePrice, merchantProgress,
@@ -357,6 +357,17 @@ const game = createGame(math);
     for(const act of ['dance','archer'])assert.equal(Boolean(art[act]),item.slot!=='hand',item.name+' '+act);
     for(const src of Object.values(art))assert.ok(fs.existsSync(path.join(__dirname,"..","dev",src.split("?")[0])),src);
   }
+  // 자세마다 그림을 받은 옷은 새 몸과 함께만 쓰고, 예전 상의나 페인트와 입으면 예전 그림으로 돌아간다.
+  const smooth=game.KEEPER_HD.smooth,denim=game.COSTUME_BY_ID.get('costume-012');
+  for(const [outfit,on] of [[{top:'costume-025',bottom:'costume-012'},true],[{bottom:'costume-012'},true],[{top:'costume-001',bottom:'costume-012'},false],
+    [{top:'costume-025',bottom:'costume-012',accessory:'costume-004'},false],[{},false]]){
+    for(const pose of [...hdPoses,'dance']){
+      assert.equal(game.keeperBase(outfit,pose)===smooth.body[pose],on,JSON.stringify(outfit)+pose);
+      if(outfit.bottom)assert.equal(game.costumeArt(denim,pose,outfit),(on?smooth.wear:game.KEEPER_HD.wear)['costume-012'][pose]);
+    }
+  }
+  assert.equal(game.costumeArt(denim,'archer',{top:'costume-025',bottom:'costume-012'}),game.KEEPER_HD.wear['costume-012'].archer);
+  for(const src of [denim.icon,...Object.values(smooth.wear['costume-012']),...Object.values(smooth.battle),...Object.values(smooth.body)])assert.ok(fs.existsSync(path.join(__dirname,"..","dev",src.split("?")[0])),src);
   const common=drawable.filter(item=>item.grade==='일반'),rare=drawable.filter(item=>item.grade==='희귀');
   assert.deepEqual(rare.map(item=>item.id),['costume-020','costume-022']);
   for(let i=0;i<game.COSTUME_WEIGHT;i++){
