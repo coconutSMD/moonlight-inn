@@ -43,7 +43,7 @@ def cloth(cs,ref,name,top):
     fit=[offset(c,r,top) for c,r in zip(cs,ref)];dx,dy=(int(np.median([f[k] for f in fit])) for k in (1,2))      # 여섯 장면을 같은 만큼 옮겨야 허리와 글자가 떨리지 않는다
     for c,(s,x,y) in zip(cs,fit):
         info.append((round(float(s),3),x-dx,y-dy));m=split(c);i=(((c[...,None,:]-P)*wear3.W)**2).sum(-1).argmin(-1);i[~m]=len(P)
-        l,on=wear3.vote(place(i,len(P),dx,dy),P,kd.get('thin',1),kd.get('trim',1));z,_=label(on,np.ones((3,3)));q=np.bincount(z.ravel());on&=q[z]>40;o=np.zeros((N,N,4),'uint8');o[on,:3]=P[l[on]];o[on,3]=255;out.append(o)
+        l,on=wear3.vote(place(i,len(P),dx,dy),P,kd.get('thin',1),kd.get('trim',1));z,_=label(on,np.ones((3,3)));q=np.bincount(z.ravel());on&=q[z]>40;o=np.zeros((N,N,4),'uint8');o[on,:3]=P[l[on]];o[on,3]=255;out.append(wear3.back(o,name))
     return out,info
 # 소품: 그림에서의 자리(왼쪽, 오른쪽), 손에 쥐는 점
 PROP={'broom':(0,512,(256,540)),'bow':(512,1024,(812,512)),'arrow':(1024,1536,(1280,690))}

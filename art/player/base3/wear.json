@@ -1,0 +1,23 @@
+{
+ "025-plum-knit": {
+  "part": "상의",
+  "slot": "top",
+  "id": "costume-025",
+  "n": 11,
+  "thin": 1.5
+ },
+ "012-wide-denim": {
+  "part": "하의",
+  "slot": "bottom",
+  "id": "costume-012",
+  "n": 10,
+  "trim": 2.6
+ },
+ "024-black-bob": {
+  "part": "머리",
+  "slot": "hair",
+  "id": "costume-024",
+  "n": 10,
+  "layers": 2
+ }
+}

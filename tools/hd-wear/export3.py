@@ -15,7 +15,7 @@ from motion3 import *
 from body3 import HEAD,OY,K,Page
 BASE=ROOT/'art/player/base3';OUT=ROOT/'dev/img/innkeeper'
 SIDES=('front','front-right','right','back-right','back','back-left','left','front-left')
-WEAR={'025-plum-knit':'top','012-wide-denim':'bottom','024-black-bob':'hair'}
+WEAR={k:v['slot'] for k,v in wear3.KIND.items()}                                     # art/player/base3/wear.json
 SHEET={'walk':('walk','front-right'),'sweep':('sweep','front-right'),'dance':('dance','front'),'jump-archery':('jump-archery','front-and-right')}
 op=lambda p:np.asarray(Image.open(p).convert('RGBA'))
 dot=lambda x,y:((x-256)/G*K+128,(y-FOOT)/G*K+240)
@@ -92,20 +92,21 @@ def mask(m):o=np.zeros((N,N,4),'uint8');o[m]=(0,0,0,255);return o
 def fitted(name,act,top):
     ref=sheet(act);f,n=SHEET[act];o,info=cloth(cells(BASE/f/'wear'/f'{name}-{n}.png'),ref,name,top);print(name,act,info);return o
 def wear_parts(name):
-    top=WEAR[name]=='top';P={};full=np.full((N,N,4),255,'uint8')
+    slot=WEAR[name];top=slot in('top','outer');high=top or slot=='gloves';P={};full=np.full((N,N,4),255,'uint8')
     for n in SIDES:
         a=op(BASE/f'dots/{name}/stand-{n}.webp');P[f'wear-{n}']=a
         if top:P[f'cut-{n}']=mask(wear3.tuck(full,a)[...,3]==0)
-    art={act:fitted(name,act,top) for act in SHEET}
+    art={act:fitted(name,act,high) for act in SHEET}
     for pose in('walk','sweep','dance','archer'):
-        L={k:[] for k in(('wear','cut','over') if pose=='dance' and top else ('wear','cut'))}
+        L={k:[] for k in(('wear','cut','over') if pose=='dance' and top else ('wear','cut') if slot in('top','outer','bottom') else ('wear',))}
         for act,i in scenes(pose):
             d=shape(act,i);a=art[act][i]
             if top:
                 hole=np.zeros((N,N,4),'uint8');hole[176:,:,3]=(d<2)[176:]*255;a=seal(a,d,hole);c=tuck(full,a,d)[...,3]==0
                 if pose=='dance':w=a.copy();w[~grown(raised(d),5)]=0;L['over'].append(w)
-            else:c=slim(d,mask(d<4),a)[...,3]!=mask(d<4)[...,3]
-            L['wear'].append(a);L['cut'].append(mask(c))
+            elif slot=='bottom':c=slim(d,mask(d<4),a)[...,3]!=mask(d<4)[...,3]
+            L['wear'].append(a)
+            if 'cut' in L:L['cut'].append(mask(c))
         P.update({f'{part}-{pose}':v for part,v in L.items()})
     return P
 def hair_parts(name):
@@ -115,8 +116,19 @@ def hair_parts(name):
             if (D/f'{file}-{n}.webp').exists():P[f'{part}-{n}']=op(D/f'{file}-{n}.webp')
         for pose in('walk','sweep','dance','archer'):P[f'{part}-{pose}']=[roll(P[f'{part}-front' if FRONT(pose) else f'{part}-front-right'],shift(pose,k)) for k in range(len(scenes(pose)))]
     return P
+def rigid(name):
+    """몸이나 머리에 붙어 그대로 옮겨 가는 것(새 머리, 모자, 얼굴, 가방): dots/<이름>/<겹>-<방향>.webp를 장면마다 옮긴다"""
+    P={}
+    for f in (BASE/f'dots/{name}').glob('*-*.webp'):P[f.stem]=op(f)
+    parts={k.split('-')[0] for k in P};none=np.zeros((N,N,4),'uint8')
+    if WEAR[name]!='hand':                                                               # 손에 든 것은 서 있을 때만 보인다
+        for part in parts:
+            for pose in('walk','sweep','dance','archer'):
+                a=P.get(f'{part}-front' if FRONT(pose) else f'{part}-front-right',none)
+                if a.any():P[f'{part}-{pose}']=[roll(a,shift(pose,k)) for k in range(len(scenes(pose)))]
+    return {k:v for k,v in P.items() if isinstance(v,list) or v.any()}
 def main(name):
-    P=skin_parts(name) if name in SKIN else prop_parts() if name=='props' else hair_parts(name) if WEAR[name]=='hair' else wear_parts(name)
+    P=skin_parts(name) if name in SKIN else prop_parts() if name=='props' else hair_parts(name) if wear3.KIND[name].get('layers')==2 else wear_parts(name) if WEAR[name] in('top','outer','bottom','shoes','gloves') else rigid(name)
     d=OUT/name;d.mkdir(parents=True,exist_ok=True)
     for f in d.glob('*-*.webp'):f.unlink()
     for k,v in P.items():Image.fromarray(np.concatenate(v,1) if isinstance(v,list) else v).save(d/f'{k}.webp',lossless=True,exact=False,quality=100,method=6)
@@ -127,7 +139,8 @@ def listing():
     """게임이 아는 그림 목록을 새로 적는다. 지문은 tools/prep-assets.py가 붙인다"""
     page=ROOT/'dev/index.html';t=page.read_text(encoding='utf-8');a,b='const NEW_KEEPER_ART=[\n','];\nKEEPER_HD.next';i=t.index(a)+len(a);j=t.index(b,i);rows=[]
     for d in sorted(p for p in OUT.iterdir() if p.is_dir()):rows.append('  '+','.join(f"'{f.relative_to(ROOT/'dev').as_posix()}'" for f in sorted(d.glob('*.webp'))))
-    page.write_text(t[:i]+',\n'.join(rows)+'\n'+t[j:],encoding='utf-8')
+    t=t[:i]+',\n'.join(rows)+'\n'+t[j:];a,b='KEEPER_HD.next={','};\nfor(const [id,name]';i=t.index(a);j=t.index(b,i);h=t[i:j];k=h.index('  wear:{');e=h.index('}',k)
+    h=h[:k]+'  wear:{'+','.join(f"'{v['id']}':'{n}'" for n,v in sorted(wear3.KIND.items(),key=lambda q:q[1]['id']) if (OUT/n).is_dir())+h[e:];page.write_text(t[:i]+h+t[j:],encoding='utf-8')
 if __name__=='__main__':
     names=sys.argv[1:] or [*SKIN,'props',*WEAR]
     with ProcessPoolExecutor(4) as pool:

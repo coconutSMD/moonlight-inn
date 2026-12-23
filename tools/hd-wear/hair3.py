@@ -41,4 +41,4 @@ def main(name):
     d=ROOT/f'art/player/base3/dots/{name}';d.mkdir(parents=True,exist_ok=True)
     for n,a in o.items():Image.fromarray(np.ascontiguousarray(a)).save(d/f'{n}.webp',lossless=True,exact=True)
 if __name__=='__main__':
-    for n in sys.argv[1:] or KIND:main(n)
+    for n in sys.argv[1:] or KIND:main(n)      # 두 겹으로 받은 첫 단발만. 새 머리는 kit3.py가 바꾼다

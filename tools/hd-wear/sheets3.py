@@ -59,12 +59,12 @@ def hair():
             else:view(p,sk,{'left':'side','back-left':'back-side'}.get(n,n))
             bob(p,n,front);a=p.a if n in('front','back') else p.a[:,::-1].copy();o.alpha_composite(Image.fromarray(a),(i%3*512,i//3*512))
         o.convert('RGB').save(ROOT/f'art/player/template/base/hair-bob-{c}.png')
-def ref(name,path):
+def ref(name,path,box=(76,150,180,244)):
     """옛 몸에 입힌 옷을 같은 순서로 크게 늘어놓는다"""
     big=ROOT/f'art/player/hd2/render/s-{name}';src=big if big.exists() else ROOT/f'dev/img/keeper-hd/{name}';skin=ROOT/('art/player/hd2/render/s-body' if big.exists() else 'dev/img/keeper-hd/000-body')
     o=Image.new('RGBA',(1536,1024),(236,230,220,255))
     for i,n in enumerate(ORDER):
         for d in(skin,src):
-            im=Image.open(d/f'stand-{n}.webp').convert('RGBA');k=im.width/256;im=im.crop([int(v*k) for v in(76,150,180,244)]);o.alpha_composite(im.resize((500,452),Image.LANCZOS if big.exists() else Image.NEAREST),(i%3*512+6,i//3*512+50))
+            im=Image.open(d/f'stand-{n}.webp').convert('RGBA');k=im.width/256;im=im.crop([int(v*k) for v in box]);o.alpha_composite(im.resize((500,452),Image.LANCZOS if big.exists() else Image.NEAREST),(i%3*512+6,i//3*512+50))
     o.convert('RGB').save(path)
 if __name__=='__main__':{'guide':guide,'hair':hair}[sys.argv[1]]() if sys.argv[1]!='ref' else ref(*sys.argv[2:4])

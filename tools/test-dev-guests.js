@@ -380,7 +380,21 @@ const game = createGame(math);
     const worn=parts(full),at=name=>worn.findIndex(([src])=>src===name);
     assert.ok(at('charcoal/body')<at('012-wide-denim/wear')&&at('012-wide-denim/wear')<at('025-plum-knit/wear')&&at('025-plum-knit/wear')<at('024-black-bob/wear'),pose);
     assert.equal(worn[at('012-wide-denim/wear')][1],'025-plum-knit/cut',pose);
-    for(const old of [{...full,top:'costume-001'},{...full,back:'costume-019'},{...full,hand:'costume-010'},{hair:'costume-023'}])assert.equal(game.newKeeperLayers(old,pose),null,pose);
+    const next=game.KEEPER_HD.next,isOld=item=>!next.wear[item.id]&&!next.skin[item.id];
+    for(const old of game.COSTUMES.filter(isOld))assert.equal(game.newKeeperLayers({...full,[old.slot]:old.id},pose),null,old.id+' '+pose);
+    // 새 부위: 모자는 솟은 머리카락을, 외투는 옆으로 나온 윗옷을 지우고 가장 위와 바깥에 놓인다. 표정은 머리와 머리카락 사이다
+    const fake=['hat/wear','hat/cut','face/wear','bag/wear','bag/behind','coat/wear','coat/cut','shoe/wear','glove/wear'].map(name=>[name+'-'+pose,'img/innkeeper/'+name+'-'+pose+'.webp']);
+    const fakeWear={'t-hat':'hat','t-face':'face','t-bag':'bag','t-coat':'coat','t-shoe':'shoe','t-glove':'glove'};
+    for(const [name,src] of fake)next.art.set(name,src);
+    Object.assign(next.wear,fakeWear);
+    const all=parts({...full,hat:'t-hat',face:'t-face',back:'t-bag',outer:'t-coat',shoes:'t-shoe',gloves:'t-glove'}),spot=name=>all.findIndex(([src])=>src===name);
+    const row=['bag/behind','charcoal/body','shoe/wear','012-wide-denim/wear','025-plum-knit/wear','coat/wear','bag/wear'],top=['face/wear','024-black-bob/wear','hat/wear'];
+    for(const list of [row,top])for(let i=0;i<list.length;i++)assert.ok(spot(list[i])>=0&&(!i||spot(list[i-1])<spot(list[i])),list[i]+' '+pose);
+    assert.ok(spot('glove/wear')>spot('coat/wear'),pose);
+    assert.deepEqual(all[spot('024-black-bob/wear')].slice(1),['hat/cut'],pose);
+    assert.deepEqual(all[spot('012-wide-denim/wear')].slice(1),['025-plum-knit/cut','coat/cut'],pose);
+    for(const [name] of fake)next.art.delete(name);
+    for(const id of Object.keys(fakeWear))delete next.wear[id];
   }
   // 저장한 착장으로 다시 열 때도 페인트가 전용 몸보다 우선한다. 첫 화면과 모험에서 같은 그림 선택 함수를 쓴다.
   const hd=game.KEEPER_HD;

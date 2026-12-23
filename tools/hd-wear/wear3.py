@@ -4,7 +4,7 @@ python tools/hd-wear/wear3.py 025-plum-knit  → art/player/base3/dots/025-plum-
 
 마네킹 색과 마젠타를 빼고 남은 것이 옷이다. 그림 14px이 몸의 한 칸이라 몸 도트(발 가운데 x=128, 발바닥 y=240)에 그대로 겹친다.
 """
-import sys
+import sys,json
 import numpy as np
 from PIL import Image
 from scipy.cluster.vq import kmeans2
@@ -14,7 +14,9 @@ from sheets3 import ROOT,ORDER,G,FOOT
 N=256;Q=8;W=np.array([.55,.9,.4])
 # n 색 수, thin 밝은 바탕의 가는 무늬가 묻히지 않게 주는 무게, trim 바느질 선의 무게
 # 입히는 순서: 몸 stand → 하의 → 몸 arms(하의 앞에 오는 팔) → 상의. 상의 밑단보다 위에서 옷 밖으로 나온 하의는 지운다(tuck)
-KIND={'025-plum-knit':dict(n=11,thin=1.5),'012-wide-denim':dict(n=10,thin=1,trim=2.6)}
+# 옷마다의 값은 art/player/base3/wear.json에 있다. blue는 파란 밑그림: 초록과 파랑을 바꿔 계산하고 마지막에 되돌린다
+KIND=json.loads((ROOT/'art/player/base3/wear.json').read_text(encoding='utf-8'))
+def back(o,name):return o[...,[0,2,1,3]] if KIND[name].get('blue') else o
 def split(a):
     """옷인 곳. 가장자리의 섞인 색은 바깥으로 본다"""
     r,g,b=(a[...,i].astype(int) for i in range(3));return ~((r-g>110)&(b-g>110))&~((g-r>25)&(g-b>25))
@@ -48,10 +50,10 @@ def tuck(bottom,top):
     b=bottom.copy();on=top[...,3]>0;h=np.nonzero(on.any(1))[0][-1]-4;m=~on;m[h:]=False;b[m]=0;return b
 def main(name):
     cs=cells(name);kd=KIND[name];P=palette(cs,kd['n']);d=ROOT/f'art/player/base3/dots/{name}';d.mkdir(parents=True,exist_ok=True)
-    out={n:dots(c,P,kd['thin'],kd.get('trim',1),arms(n,True)) for n,c in cs.items()}
+    out={n:dots(c,P,kd.get('thin',1),kd.get('trim',1),arms(n,True)) for n,c in cs.items()}
     for n in('right','back-right'):out[n.replace('right','left')]=out[n][:,::-1].copy()
     for n,a in out.items():                                                               # 옷과 손 외곽선 사이에 남은 살점 부스러기는 선으로
         b=np.asarray(Image.open(d.parent/f'charcoal/stand-{n}.webp').convert('RGBA'));s=(b[...,3]>0)&(b[...,:3].sum(-1)>90)&(a[...,3]==0);z,_n=label(s);c=np.bincount(z.ravel());c[0]=99;a[(c[z]<16)&arms(n,True)]=(*P[0].astype('uint8'),255)
-    for n,a in out.items():Image.fromarray(a).save(d/f'stand-{n}.webp',lossless=True,exact=True)
+    for n,a in out.items():Image.fromarray(back(a,name)).save(d/f'stand-{n}.webp',lossless=True,exact=True)
 if __name__=='__main__':
-    for n in sys.argv[1:] or KIND:main(n)
+    for n in sys.argv[1:] or [k for k,v in KIND.items() if v['slot'] in('top','outer','bottom','shoes','gloves')]:main(n)
