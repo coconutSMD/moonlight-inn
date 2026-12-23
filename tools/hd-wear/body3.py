@@ -1,0 +1,88 @@
+"""메이플 비율로 다시 그린 기본 캐릭터 시안(비스듬히 왼쪽을 보고 선 자세): python tools/hd-wear/body3.py <저장할 그림>
+
+단위는 '칸'이다. 턱끝이 y=0, 발바닥이 y=29, 앞볼이 x=0. 사용자가 보낸 메이플 그림 세 장에서 잰 비율만 따르고 도트는 새로 그린다.
+기본 캐릭터에는 이목구비가 없다. 눈·입·볼터치는 표정 코스튬(face)이다. 아직 게임에는 연결하지 않았다.
+"""
+import sys
+import numpy as np
+from PIL import Image,ImageDraw
+N=256;K=3.15;OX,OY=80,148.6                                                              # 한 칸이 도트 몇 개인지, 앞볼과 턱의 자리
+LIGHT=dict(ink=(44,24,34),t=[(255,248,243),(255,233,226),(247,208,204),(226,172,176)])
+CHAR=dict(ink=(22,17,26),t=[(108,101,114),(84,78,90),(66,60,72),(50,44,56)])
+class Page:
+    """k: 한 칸의 도트 수. line: 외곽선 굵기(도트)"""
+    def __init__(s,k=K,n=N,ox=OX,oy=OY,line=2):s.k,s.n,s.ox,s.oy,s.line=k,n,ox,oy,line;s.a=np.zeros((n,n,4),'uint8');y,x=np.mgrid[:n,:n]+.5;s.x=(x-ox)/k;s.y=(y-oy)/k
+    def put(s,m,c):s.a[m]=(*[int(v) for v in c],255)
+    def area(s,pts,smooth=True,dx=0,dy=0):
+        p=np.array(pts,float)+(dx,dy);p=spline(p) if smooth else p;Q=6;im=Image.new('L',(s.n*Q,s.n*Q));ImageDraw.Draw(im).polygon([(float(x*s.k+s.ox)*Q,float(y*s.k+s.oy)*Q) for x,y in p],fill=255)
+        return np.asarray(im.resize((s.n,s.n),Image.BOX))>127
+    def rim(s,m,w=None):
+        q=m
+        for i in range(w or s.line):q=erode(q,i%2==1)
+        return m&~q
+    def shape(s,m,c,ink=None,open_=None):
+        """면을 칠하고 테두리를 두른다. open_인 곳은 테두리를 비운다."""
+        s.put(m,c);e=s.rim(m)
+        if open_ is not None:e&=~open_
+        if ink is not None:s.put(e,ink)
+        return m&~e
+    def image(s):return Image.fromarray(s.a)
+def erode(m,diag=False):
+    p=np.pad(m,1);r=p[1:-1,1:-1]&p[:-2,1:-1]&p[2:,1:-1]&p[1:-1,:-2]&p[1:-1,2:]
+    return r&p[:-2,:-2]&p[2:,2:]&p[:-2,2:]&p[2:,:-2] if diag else r
+def spline(p,n=10):
+    a,b,c,d=np.roll(p,1,0),p,np.roll(p,-1,0),np.roll(p,-2,0);t=np.linspace(0,1,n,endpoint=False)[None,:,None];a,b,c,d=(q[:,None] for q in(a,b,c,d))
+    return (.5*(2*b+(c-a)*t+(2*a-5*b+4*c-d)*t*t+(3*b-a-3*c+d)*t**3)).reshape(-1,2)
+HEAD=[(0,-13),(0,-9),(.5,-6),(1.8,-3.7),(4.2,-1.6),(7.2,-.3),(10.2,0),(16.8,0),(20.4,-.7),(23.6,-2.4),(26.6,-4.2),(29.8,-5.4),(33.6,-6.8),(36.4,-10.6),(37.6,-16),(37.4,-22),(35.4,-27.8),(31.6,-32),(26,-34.9),(19.4,-35.9),(12.4,-35),(6.6,-31.9),(2.4,-27.2),(.1,-21.6),(-.3,-17)]
+EAR=[(28.6,-13.6),(30.4,-15.4),(32.8,-15.4),(34.5,-13.4),(34.6,-10.2),(33.3,-7.2),(31.2,-5.5),(28.8,-5.6),(27.8,-9.6)]
+TORSO=[(11.4,-1.5),(11.2,1),(9.2,2.4),(8.3,4.6),(8.6,8),(8.8,12),(8.9,16),(10.6,18.6),(16,19.2),(21.6,18.6),(23.2,16),(22.8,12),(22,8),(22.4,4.6),(21.2,2.4),(18.9,1),(18.6,-1.5)]
+LEG1=[(10.2,14),(10.5,19),(10.7,23),(10.2,25),(7,25.2),(5,25.7),(4.3,27.3),(4.7,28.7),(6,29),(13.8,29),(14.7,28.6),(14.9,25),(15.3,20),(15.6,14)]
+LEG2=[(16.5,14),(17.3,19),(17.6,23),(17.2,25),(15.8,25.2),(14.7,25.8),(14.5,27.4),(14.7,28.7),(15.6,29),(22.4,29),(23.5,28.5),(23.8,26.8),(23.2,23),(22.7,19),(22.6,14)]
+FAR=[(9.6,2.8),(11.4,4.4),(10.3,8.4),(9.5,12),(9.5,15),(8.2,17.4),(5.8,18),(3.5,16.8),(3,14.4),(4.3,12.2),(5.9,9),(7.3,5)]
+NEAR=[(18.8,3.4),(21,2.5),(23,4.2),(24.7,8.2),(26.4,11.6),(28.5,14),(29.1,16.5),(27.7,18.8),(24.9,19.6),(22.1,18.8),(20.7,16.4),(21.2,13.6),(21,10.8),(19.7,7)]
+def body(pg,sk,near=True):
+    t,ink=sk['t'],sk['ink'];y,x=pg.y,pg.x
+    m=pg.shape(pg.area(FAR),t[1],ink);pg.put(m&(x>7.6)&(y>4),t[2]);pg.put(m&(y>16.2),t[2])
+    for l in(LEG2,LEG1):
+        a=pg.area(l)&(y<29);m=pg.shape(a,t[1],ink);r=pg.area(l,dx=-1.3);pg.put(m&~r,t[2]);pg.put(m&(y<20.6),t[2]);pg.put(m&(y>27.6),t[2])
+        pg.put(m&(y>22)&(y<27)&pg.area(l,dx=1.6)&~pg.area(l,dx=3.1)&(y<25),t[0])
+    a=pg.area(TORSO);legs=(pg.area(LEG1)|pg.area(LEG2))&(y>15);m=pg.shape(a,t[1],ink,open_=legs&(abs(x-16)>1.2)|(y<1.4)&(x>11.6)&(x<18.4))
+    pg.put(m&~pg.area(TORSO,dx=-1.6)&(y>3),t[2]);pg.put(m&(y<1.9),t[2]);pg.put(m&(y<.8),t[3]);pg.put(m&pg.area(TORSO,dx=1.5)&~pg.area(TORSO,dx=3.4)&(y>4)&(y<15),t[0])
+    if near:near_arm(pg,sk)
+def near_arm(pg,sk,hand=False):
+    t,ink=sk['t'],sk['ink'];x,y=pg.x,pg.y;a=pg.area(NEAR)&((y>12.6) if hand else True)
+    m=pg.shape(a,t[1],ink,open_=None if hand else (y<4.6)&(x<22.2)|(y<6)&(x<20.6));pg.put(m&~pg.area(NEAR,dx=-1.6,dy=-1.2)&(y>6),t[2])
+    pg.put(m&(abs(np.hypot((x-21.2)/2.6,(y-16.2)/2.4)-1)<.12)&(x>22.6),t[2])                                   # 엄지
+def head(pg,sk,ear=True):
+    t,ink=sk['t'],sk['ink'];a=pg.area(HEAD);m=pg.shape(a,t[1],ink)
+    pg.put(m&~pg.area(HEAD,dx=-1.5,dy=-1.4),t[2]);pg.put(m&pg.area(HEAD,dx=1.4,dy=1.5)&~pg.area(HEAD,dx=3.2,dy=3.4)&(pg.y<-15),t[0])
+    if ear:
+        e=pg.area(EAR);q=pg.shape(e,t[1],ink,open_=(pg.x<29.6)&(pg.y<-6.2));pg.put(q&(np.hypot((pg.x-31.7)/1.6,(pg.y+10.8)/2.8)<1),t[2]);pg.put(q&(np.hypot((pg.x-31.9)/.8,(pg.y+11.6)/1.6)<1),t[3])
+EYE=[(46,44,96),(74,88,160),(108,146,212),(172,214,244)]
+def face(pg,sk,iris=EYE,lash=(34,20,32)):
+    """표정 코스튬 한 가지"""
+    x,y=pg.x,pg.y;dark=sk is CHAR;b=[(122,72,88),(150,84,100)] if dark else [(255,214,212),(254,178,184)]
+    skin=pg.area(HEAD)&~pg.rim(pg.area(HEAD))
+    for cx,w in((3.6,3.2),(19.2,4.3)):
+        r=np.hypot((x-cx)/(w*1.05),(y+4.9)/2.3);pg.put(skin&(r<1),b[0]);pg.put(skin&(r<.62),b[1])
+        lid=np.hypot((x-cx)/(w*1.12),(y+11.2)/3.6);pg.put(skin&(lid<1)&(y<-11),b[0])
+    for cx,w,s in((4.1,3.0,-1),(18.9,4.2,1)):
+        h=3.5;cy=-9.9;u=(x-cx)/w;v=(y-cy)/h;q=abs(u)**2.5+abs(v)**2.5;W=(q<1)&skin;pg.put(W,(255,255,255));pg.put(W&(v<-.35),(214,208,228))
+        i=W&(((x-cx+s*.25)/(w*.70 if s>0 else w*.80))**2+((v-.04)/.96)**2<1)
+        for k,(lo,hi) in enumerate(((-2,-.30),(-.30,.18),(.18,.58),(.58,2))):pg.put(i&(v>=lo)&(v<hi),iris[k])
+        pg.put(i&(((x-cx+s*.25)/(w*.30))**2+((v-.02)/.36)**2<1),tuple(int(c*.45) for c in iris[0]))
+        l=skin&(v<-.34+.42*np.clip(abs(u),0,1.3)**2.2)&(abs(u/1.16)**2.3+abs((v+.08)/1.10)**2.3<1)&~((abs(u)/.94)**2.3+abs((v-.42)/1.0)**2.3<1);pg.put(l,lash)
+        tail=(s*u>.86)&(s*u<1.34)&(abs(v+.36-.30*(s*u-1))<.17)&skin;pg.put(tail,lash)
+        pg.put(W&(np.hypot((u+.30)/.24,(v+.28)/.25)<1),(255,255,255));pg.put(W&(np.hypot((u-.30)/.14,(v-.48)/.15)<1),(255,255,255))
+    pg.put((abs(x-10.4)<1.05)&(abs(y+3.0)<.42),(206,84,100));pg.put((abs(x-10.4)<.5)&(abs(y+2.45)<.36),(232,130,138))
+def guide(path):
+    """챗지피티에 넣는 밑그림. 1024x1536, 배경 #FF00FF, 발바닥 y=1440, 글자는 넣지 않는다."""
+    n=1536;k=20.4;p=Page(k,n,512-18.6*k,1440-29*k,14);g=dict(ink=(30,26,34),t=[(186,184,192),(172,170,178),(148,146,156),(126,124,134)])
+    body(p,g);head(p,g);b=Image.new('RGBA',(1024,n),(255,0,255,255));b.alpha_composite(p.image().crop((0,0,1024,n)));b.convert('RGB').save(path)
+if __name__=='__main__':
+    if sys.argv[1]=='guide':guide(sys.argv[2]);sys.exit()
+    o=Image.new('RGBA',(4*640,700),(236,230,220,255))
+    for i,(sk,f) in enumerate(((CHAR,0),(LIGHT,0),(LIGHT,1))):
+        p=Page();body(p,sk);head(p,sk);f and face(p,sk);o.alpha_composite(p.image().resize((768,768),0).crop((64,60,704,760)),(i*640,0))
+    p=Page(1,82,26,47.4,1);body(p,LIGHT);head(p,LIGHT);face(p,LIGHT);o.alpha_composite(p.image().resize((82*9,82*9),0).crop((49,20,689,720)),(3*640,0))
+    o.convert('RGB').save(sys.argv[1])
