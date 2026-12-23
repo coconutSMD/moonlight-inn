@@ -16,7 +16,7 @@ const createGame = new Function('Math', logic + `
     resolveGuestLoot, checkIn, spawnGuest, extraServiceChance, serviceMood, completeGuestIntroduction, startGuestTrip, occupiedRooms, upgradeInn, startBoardConstruction, startRestaurantConstruction, DODORING_CARD_CUES, BAMI_CUES, HAEBA_CUES, PURU_CUES, DOR_CUES, giveDorMaterials, finishGuestDebut, settleAwayTime, resumeAwayBacklog, advance, formatElapsedTime, formatTripTime, activitiesFor, stayActivityAt,
     nextAffinityNotice, promoteAffinity, dismissAffinityNotice, GUEST_AFFINITY, GIFT_GRADE_WEIGHTS, GUEST_RARITIES, chooseTripGift, givePlayerItem, completeAffinityEvent, discoverPreference, updateGuestGrowth, nextVisitEvolution, finishDodoringEvolution,
     unreadEntry, markRead, recipeBookChoices, readRecipeBook, acknowledgeGuestNotice, visitBill, ITEM_CATALOG, RECIPE_CATALOG, startCooking, collectCookedDish, cookingStationCount, freeCookingStation, dishSpaceLeft, kstDay, attendanceStatus, claimAttendance, attendanceFrom, attendanceItemPool, ATTENDANCE_GOOD_CHANCES, ATTENDANCE_NORMAL, ATTENDANCE_GOOD, ATTENDANCE_DAYS, COOKING_ENHANCE_CHANCES, cookingEnhanceCost, enhanceBlock, cookedQuantity, nextEnhanceChance, canEnhanceCookedDish, enhanceCookedDish,
-    buyInnTickets, COSTUME_CATEGORIES, COSTUME_SLOTS, COSTUME_GRADES, COSTUME_DRAW_RULES, COSTUME_POOLS, COSTUME_WEIGHT, COSTUMES, KEEPER_HD,NEW_KEEPER_ART,newKeeperLayers,keeperBase,costumeArt,followPose, COSTUME_BY_ID, costumeCategory, keeperPaint, wornLayers, drawCostumes, rollCostume, applyCostume, exchangeCostumeTicket, exchangeRenameTicket, useRenameTicket, RENAME_TICKET, grantDevCostumes, wardrobeOpen,
+    buyInnTickets, COSTUME_CATEGORIES, COSTUME_SLOTS, COSTUME_GRADES, COSTUME_DRAW_RULES, COSTUME_POOLS, COSTUME_WEIGHT, COSTUMES, KEEPER_HD,NEW_KEEPER_ART,newKeeperLayers,keeperBase,costumeArt,followPose, COSTUME_BY_ID, costumeCategory, keeperPaint, wornLayers, pickCostume, wearablePieces, drawCostumes, rollCostume, applyCostume, exchangeCostumeTicket, exchangeRenameTicket, useRenameTicket, RENAME_TICKET, grantDevCostumes, wardrobeOpen,
     keeperFrom, keeperStats, keeperNeed, gainKeeperExp, keeperOpenDays, KEEPER_MAX_LEVEL, claimExamGift,
     regenKeeperHp, keeperHpNextMs, KEEPER_HP_REGEN_MS, startPlayerAdventure, finishPlayerAdventure, playerAdventureOpen, playerAdventurePlaces, minigameRound, MINIGAMES, PLAYER_ADVENTURE_GRADES, PLAYER_ADVENTURE_COST, PLAYER_ADVENTURE_EXP,
     scheduleFacilityDebut, hasDebutScene, SOLPANGU_CUES, merchantVisitLevel, merchantBundlePrice, merchantProgress,
@@ -268,8 +268,9 @@ const game = createGame(math);
   assert.ok(game.COSTUMES.every(item=>game.COSTUME_GRADES.includes(item.grade)&&game.COSTUME_CATEGORIES[game.costumeCategory(item)]));
   assert.deepEqual(Object.values(game.COSTUME_CATEGORIES),['모자','얼굴','상의','하의','신발','장갑','등','배경','장식','효과']);
   const parts=game.COSTUME_SLOTS;
-  assert.equal(new Set(parts).size,14);
-  for(const slot of ['accessory','hand','hair'])assert.equal(game.costumeCategory({slot}),'accessory');
+  assert.equal(new Set(parts).size,16);
+  for(const slot of ['top','outer','onepiece'])assert.equal(game.costumeCategory({slot}),'top');
+  for(const slot of ['accessory','hand','hair','ornament'])assert.equal(game.costumeCategory({slot}),'accessory');
   for(const slot of ['background','prop','floor'])assert.equal(game.costumeCategory({slot}),'background');
   const s=game.start(),look={};
   s.inn=3;
@@ -277,12 +278,35 @@ const game = createGame(math);
     const id='trial-'+slot;
     game.COSTUME_BY_ID.set(id,{id,slot});
     s.costume.owned.push(id);
-    look[slot]=id;
+    // 원피스는 상의·하의와 한자리라 아래에서 따로 시험한다.
+    if(slot!=='onepiece')look[slot]=id;
   }
   assert.ok(game.applyCostume(s,look));
   assert.deepEqual(game.load(JSON.stringify(s)).costume.equipped,look);
   const layers=game.wornLayers(look).map(item=>item.slot);
-  assert.ok(layers.includes('hair')&&layers.indexOf('hair')<layers.indexOf('hat'));
+  assert.ok(layers.includes('hair')&&layers.indexOf('hair')<layers.indexOf('hat')&&layers.indexOf('hat')<layers.indexOf('ornament'));
+  // 원피스: 상의와 하의 자리를 함께 쓰고 외투와 나머지는 그대로 둔다. 머리 장식은 모자, 헤어, 페인트와 함께 쓴다.
+  const it=slot=>game.COSTUME_BY_ID.get('trial-'+slot),{top,bottom,...rest}=look,dressed={...rest,onepiece:'trial-onepiece'};
+  assert.equal(game.applyCostume(s,{...look,onepiece:'trial-onepiece'}),false);
+  assert.deepEqual(s.costume.equipped,look);
+  const mixed=JSON.parse(JSON.stringify(s));mixed.costume.equipped.onepiece='trial-onepiece';
+  assert.deepEqual(game.load(JSON.stringify(mixed)).costume.equipped,dressed);
+  assert.ok(game.applyCostume(s,dressed));
+  assert.deepEqual(game.load(JSON.stringify(s)).costume.equipped,dressed);
+  const over=game.wornLayers(dressed).map(item=>item.slot);
+  assert.ok(over.indexOf('shoes')<over.indexOf('onepiece')&&over.indexOf('onepiece')<over.indexOf('outer'));
+  // 옷장: 입어 보면 부딪히는 옷만 벗고, 다시 눌러 벗으면 벗어 둔 옷이 돌아온다.
+  const at={...look},aside={},pick=slot=>game.pickCostume(at,aside,it(slot));
+  pick('onepiece');assert.deepEqual(at,dressed);
+  pick('onepiece');assert.deepEqual(at,look);
+  pick('onepiece');pick('bottom');assert.deepEqual(at,look);
+  pick('onepiece');pick('ornament');pick('onepiece');
+  assert.deepEqual(at,(({ornament,...others})=>others)(look));
+  const bare={onepiece:'trial-onepiece'},off={};
+  game.pickCostume(bare,off,it('top'));assert.deepEqual(bare,{top:'trial-top'});
+  game.pickCostume(bare,off,it('bottom'));assert.deepEqual(bare,{top:'trial-top',bottom:'trial-bottom'});
+  game.pickCostume(bare,off,it('top'));assert.deepEqual(bare,{bottom:'trial-bottom'});
+  game.pickCostume(bare,off,it('bottom'));assert.deepEqual(bare,{});
   for(const id of s.costume.owned)game.COSTUME_BY_ID.delete(id);
 }
 // 개발판에서 코스튬만 미리 지급해도 상점과 뽑기 조건은 유지한다.
@@ -395,8 +419,17 @@ const game = createGame(math);
     assert.ok(spot('glove/wear')>spot('coat/wear'),pose);
     assert.deepEqual(all[spot('024-black-bob/wear')].slice(1),['hat/cut'],pose);
     assert.deepEqual(all[spot('012-wide-denim/wear')].slice(1),['025-plum-knit/cut','coat/cut'],pose);
-    for(const [name] of fake)next.art.delete(name);
-    for(const id of Object.keys(fakeWear))delete next.wear[id];
+    // 원피스는 팔 다음, 외투 앞에 놓고 옆으로 나온 곳은 외투가 지운다. 머리 장식은 모자 위에 놓고 페인트와 함께 쓴다
+    const extra=['dress/wear','dress/over','ribbon/wear','coat/over'].map(name=>name+'-'+pose);
+    for(const name of extra)next.art.set(name,'img/innkeeper/'+name+'.webp');
+    Object.assign(next.wear,{'t-dress':'dress','t-ribbon':'ribbon'});
+    const gown=parts({hair:'costume-024',accessory:'costume-004',hat:'t-hat',ornament:'t-ribbon',outer:'t-coat',shoes:'t-shoe',onepiece:'t-dress'}),find=name=>gown.findIndex(([src])=>src===name);
+    for(const list of [['light/body','shoe/wear','light/arms','dress/wear','coat/wear'],['024-black-bob/wear','hat/wear','ribbon/wear']])
+      for(let i=0;i<list.length;i++)assert.ok(find(list[i])>=0&&(!i||find(list[i-1])<find(list[i])),list[i]+' '+pose);
+    assert.deepEqual(gown[find('dress/wear')].slice(1),['coat/cut'],pose);
+    if(pose==='dance')assert.ok(find('light/hands')<find('dress/over')&&find('dress/over')<find('coat/over'));
+    for(const name of [...fake.map(([name])=>name),...extra])next.art.delete(name);
+    for(const id of [...Object.keys(fakeWear),'t-dress','t-ribbon'])delete next.wear[id];
   }
   // 저장한 착장으로 다시 열 때도 페인트가 전용 몸보다 우선한다. 첫 화면과 모험에서 같은 그림 선택 함수를 쓴다.
   const hd=game.KEEPER_HD;

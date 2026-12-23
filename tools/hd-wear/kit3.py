@@ -19,17 +19,18 @@ from body3 import Page,view,body
 from sheets3 import ROOT,ORDER,mannequin,HMID
 KIT=ROOT/'art/player/kit';BASE=ROOT/'art/player/base3';BOOK=BASE/'wear.json'
 # 부위: 게임 자리, 밑그림 이름, 장수
-PARTS={'상의':('top','상의',3),'외투':('outer','상의',3),'장갑':('gloves','상의',3),'하의':('bottom','하의',3),'신발':('shoes','하의',3),
-       '머리':('hair','머리',1),'긴머리':('hair','긴머리',1),'모자':('hat','모자',1),'얼굴':('face','얼굴',1),'가방':('back','가방',1),'손':('hand','손',1),'장식':('accessory','모자',1)}
+PARTS={'상의':('top','상의',3),'외투':('outer','상의',3),'장갑':('gloves','상의',3),'하의':('bottom','하의',3),'원피스':('onepiece','원피스',3),'신발':('shoes','하의',3),
+       '머리':('hair','머리',1),'긴머리':('hair','긴머리',1),'모자':('hat','모자',1),'얼굴':('face','얼굴',1),'가방':('back','가방',1),'손':('hand','손',1),'머리장식':('ornament','모자',1)}
 # 머리 쪽 판: 한 칸(단위)의 픽셀, 턱끝의 높이
 HEADS={'머리':(10,448),'긴머리':(8,344),'모자':(8,372),'얼굴':(10,448)}
 ACTS={'walk':'front-right','sweep':'front-right','dance':'front','jump-archery':'front-and-right'}
 PAGES={2:[('walk',i) for i in range(6)]+[('sweep',i) for i in range(6)],3:[('dance',i) for i in range(6)]+[('jump-archery',i) for i in range(6)]}
-S_=11.5/14;CW,CH=384,1024/3;TOP={'상의':(36,432),'하의':(96,496)}                       # 512칸에서 담는 높이
+CW,CH=384,1024/3;TOP={'상의':(36,432),'하의':(96,496),'원피스':(36,486)}                 # 512칸에서 담는 높이
+SIZE={'상의':11.5/14,'하의':11.5/14,'원피스':.74}                                     # 한 칸에 담는 배율. 원피스는 목부터 발까지 담아 조금 작다
 KEY={'green':[(0,96,0),(0,236,0),(160,255,0),(0,176,80)],'blue':[(0,40,120),(40,110,255),(0,200,255),(60,60,190)]};BG=(255,0,255)
 def spot(kind,i):
     """동작 판에서 i번째 장면의 512칸 (0,0)이 놓이는 자리"""
-    return i%4*CW+CW/2-256*S_,i//4*CH+6-TOP[kind][0]*S_
+    return i%4*CW+CW/2-256*SIZE[kind],i//4*CH+6-TOP[kind][0]*SIZE[kind]
 def base(act):return Image.open(BASE/act/f'{ACTS[act]}.png').convert('RGB')
 def tile(im,i):return np.asarray(im)[i//3*512:i//3*512+512,i%3*512:i%3*512+512]
 def legs(act,i):
@@ -55,7 +56,7 @@ def codes(kind,act,i):
 def moves(kind,page,color):
     o=np.zeros((1024*2,1536*2,3),'uint8');o[:]=BG;P=np.array([*KEY[color],BG],'uint8')
     for i,(act,k) in enumerate(PAGES[page]):
-        l=codes(kind,act,k);a,b=TOP[kind];l[:a]=4;l[b:]=4;x0,y0=spot(kind,i);x0*=2;y0*=2;s=S_*2;w=int(CW*2);h=int(CH*2);X=i%4*w;Y=int(i//4*CH*2)
+        l=codes(kind,act,k);a,b=TOP[kind];l[:a]=4;l[b:]=4;x0,y0=spot(kind,i);x0*=2;y0*=2;s=SIZE[kind]*2;w=int(CW*2);h=int(CH*2);X=i%4*w;Y=int(i//4*CH*2)
         yy=np.floor((np.arange(Y,Y+h)+.5-y0)/s).astype(int);xx=np.floor((np.arange(X,X+w)+.5-x0)/s).astype(int);u=(xx>=0)&(xx<512);v=(yy>=0)&(yy<512);c=np.full((h,w),4);c[np.ix_(v,u)]=l[np.ix_(yy[v],xx[u])];o[Y:Y+h,X:X+w]=P[c]
     return Image.fromarray(o).resize((1536,1024),Image.BOX)
 def skin(color):
@@ -83,7 +84,7 @@ def one(job):
     kind,page,color=job;p=where(*job);p.parent.mkdir(parents=True,exist_ok=True)
     (heads(kind,color) if kind in HEADS else moves(kind,page,color) if page>1 else stands(color,kind!='하의')).save(p,optimize=True)
 def guide():
-    jobs=[(k,p,c) for c in KEY for k,p in [(h,0) for h in HEADS]+[(k,p) for k in('상의','하의') for p in(1,2,3)]+[('가방',0),('손',0)]]
+    jobs=[(k,p,c) for c in KEY for k,p in [(h,0) for h in HEADS]+[(k,p) for k in TOP for p in(1,2,3)]+[('가방',0),('손',0)]]
     with ProcessPoolExecutor(4) as pool:list(pool.map(one,jobs))
 # ---- 받은 그림 넣기 ----
 def picture(path):
@@ -106,7 +107,7 @@ def unpack(a,kind,page,name):
         if not got:continue
         o=np.zeros((1024,1536,3),'uint8');o[:]=BG
         for i,k in got:
-            x0,y0=spot(kind,i);x=np.floor(j*S_+x0).astype(int);y=np.floor(j*S_+y0).astype(int);u=(x>=i%4*CW)&(x<i%4*CW+CW);v=(y>=np.ceil(i//4*CH))&(y<np.floor(i//4*CH+CH));c=np.zeros((512,512,3),'uint8');c[:]=BG;c[np.ix_(v,u)]=a[np.ix_(y[v],x[u])];o[k//3*512:k//3*512+512,k%3*512:k%3*512+512]=c
+            x0,y0=spot(kind,i);x=np.floor(j*SIZE[kind]+x0).astype(int);y=np.floor(j*SIZE[kind]+y0).astype(int);u=(x>=i%4*CW)&(x<i%4*CW+CW);v=(y>=np.ceil(i//4*CH))&(y<np.floor(i//4*CH+CH));c=np.zeros((512,512,3),'uint8');c[:]=BG;c[np.ix_(v,u)]=a[np.ix_(y[v],x[u])];o[k//3*512:k//3*512+512,k%3*512:k%3*512+512]=c
         d=BASE/act/'wear';d.mkdir(parents=True,exist_ok=True);Image.fromarray(o).save(d/f'{name}-{ACTS[act]}.png')
 HEADX={'front':128,'back':128,'front-right':113.5,'back-right':113.5,'right':112.25,'front-left':142.5}
 def headdots(a,name,kind):
@@ -184,7 +185,7 @@ def check(part,name):
     for page in(2,3):
         area=[]
         for i,(act,k) in enumerate(PAGES[page]):
-            c=tile(Image.open(BASE/act/f'wear/{name}-{ACTS[act]}.png'),k);s,x,y=M.offset(c,tile(base(act),k),PARTS[part][1]=='상의');area.append(int(M.split(c).sum()))
+            c=tile(Image.open(BASE/act/f'wear/{name}-{ACTS[act]}.png'),k);s,x,y=M.offset(c,tile(base(act),k),PARTS[part][1]!='하의');area.append(int(M.split(c).sum()))
             if s<(.5 if act=='jump-archery' and k==0 else .7) or max(abs(x),abs(y))>9:bad.append(f'{page}번 판 {i+1}번 칸: 마네킹이 밀리거나 바뀜(닮음 {s:.2f}, 가로 {x}, 세로 {y})')
         for i,v in enumerate(area):
             if v<np.median(area)*.5:bad.append(f'{page}번 판 {i+1}번 칸: 옷이 너무 작거나 없음')
@@ -208,7 +209,7 @@ def compose(outfit,pose,table):
     return out
 def preview(name,out):
     """새 옷만 입은 모습과 첫 한 벌에 섞은 모습. 확인용 그림이라 저장소에 넣지 않는다"""
-    out=Path(out);out.mkdir(parents=True,exist_ok=True);slot=json.loads(BOOK.read_text(encoding='utf-8'))[name]['slot'];table=order();sets=[{slot:name},{**{'top':'025-plum-knit','bottom':'012-wide-denim','hair':'024-black-bob'},slot:name}];poses=[['front','front-right','right','back-right','back','back-left','left','front-left'],['walk','sweep'],['dance','archer']];rows=[]
+    out=Path(out);out.mkdir(parents=True,exist_ok=True);slot=json.loads(BOOK.read_text(encoding='utf-8'))[name]['slot'];table=order();mix={'top':'025-plum-knit','bottom':'012-wide-denim','hair':'024-black-bob'} if slot!='onepiece' else {'hair':'024-black-bob'};sets=[{slot:name},{**mix,slot:name}];poses=[['front','front-right','right','back-right','back','back-left','left','front-left'],['walk','sweep'],['dance','archer']];rows=[]
     for s in sets:
         for ps in poses:
             im=[compose(s,p,table) for p in ps];w=sum(i.width for i in im);r=Image.new('RGBA',(256*12,256),(236,230,220,255));x=0

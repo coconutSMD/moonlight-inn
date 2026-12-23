@@ -10,7 +10,7 @@ import sys
 from concurrent.futures import ProcessPoolExecutor
 from functools import lru_cache
 from PIL import ImageDraw
-from scipy.ndimage import distance_transform_edt as E
+from scipy.ndimage import binary_opening,distance_transform_edt as E
 from motion3 import *
 from body3 import HEAD,OY,K,Page
 BASE=ROOT/'art/player/base3';OUT=ROOT/'dev/img/innkeeper'
@@ -91,18 +91,25 @@ def prop_parts():
 def mask(m):o=np.zeros((N,N,4),'uint8');o[m]=(0,0,0,255);return o
 def fitted(name,act,top):
     ref=sheet(act);f,n=SHEET[act];o,info=cloth(cells(BASE/f/'wear'/f'{name}-{n}.png'),ref,name,top);print(name,act,info);return o
+def under(on,body,arm):
+    """외투가 지우는 아래 옷: 외투 밖으로 삐져나온 곳만. 열린 앞섶, 목, 소매 없는 팔처럼 외투 그림에서 몸이 드러난 곳에는 안에 입은 옷이 보인다"""
+    y=np.nonzero(on.any(1))[0];bare=body&~on;core=binary_opening(bare,np.ones((5,5)));c=~on&~(grown(core,2)&bare)&~grown(core&arm,4);c[:y[0]]=False;c[y[-1]-4:]=False;return c
 def wear_parts(name):
-    slot=WEAR[name];top=slot in('top','outer');high=top or slot=='gloves';P={};full=np.full((N,N,4),255,'uint8')
+    slot=WEAR[name];dress=slot=='onepiece';top=dress or slot in('top','outer');high=top or slot=='gloves';P={};full=np.full((N,N,4),255,'uint8')
     for n in SIDES:
         a=op(BASE/f'dots/{name}/stand-{n}.webp');P[f'wear-{n}']=a
-        if top:P[f'cut-{n}']=mask(wear3.tuck(full,a)[...,3]==0)
+        if slot=='outer':P[f'cut-{n}']=mask(under(a[...,3]>0,op(BASE/f'dots/charcoal/stand-{n}.webp')[...,3]>0,wear3.arms(n,True)))
+        elif top and not dress:P[f'cut-{n}']=mask(wear3.tuck(full,a)[...,3]==0)
     art={act:fitted(name,act,high) for act in SHEET}
     for pose in('walk','sweep','dance','archer'):
-        L={k:[] for k in(('wear','cut','over') if pose=='dance' and top else ('wear','cut') if slot in('top','outer','bottom') else ('wear',))}
+        L={k:[] for k in('wear',*(('cut',) if slot in('top','outer','bottom') else ()),*(('over',) if pose=='dance' and top else ()))}
         for act,i in scenes(pose):
             d=shape(act,i);a=art[act][i]
             if top:
-                hole=np.zeros((N,N,4),'uint8');hole[176:,:,3]=(d<2)[176:]*255;a=seal(a,d,hole);c=tuck(full,a,d)[...,3]==0
+                hole=np.zeros((N,N,4),'uint8');hole[176:,:,3]=(d<2)[176:]*255;hand=arms(d,mask(d<4))[...,3]>0;w=seal(a,d,None if slot=='outer' else hole)
+                if slot!='top':far=E(~(hand|(dress&(d==1))))>3;w[far]=a[far]                       # 외투는 손 옆, 원피스는 손과 몸통 옆의 틈만 메운다. 열린 앞섶과 치맛단은 그대로 둔다
+                a=w;c=tuck(full,a,d)[...,3]==0
+                if slot=='outer':c&=under(a[...,3]>0,d<4,hand)
                 if pose=='dance':w=a.copy();w[~grown(raised(d),5)]=0;L['over'].append(w)
             elif slot=='bottom':c=slim(d,mask(d<4),a)[...,3]!=mask(d<4)[...,3]
             L['wear'].append(a)
@@ -129,7 +136,7 @@ def rigid(name):
     return {k:v for k,v in P.items() if isinstance(v,list) or v.any()}
 def main(name):
     if 'dye' in wear3.KIND.get(name,{}):import photo3;return photo3.export(name)              # 사진으로 만든 티셔츠
-    P=skin_parts(name) if name in SKIN else prop_parts() if name=='props' else hair_parts(name) if wear3.KIND[name].get('layers')==2 else wear_parts(name) if WEAR[name] in('top','outer','bottom','shoes','gloves') else rigid(name)
+    P=skin_parts(name) if name in SKIN else prop_parts() if name=='props' else hair_parts(name) if wear3.KIND[name].get('layers')==2 else wear_parts(name) if WEAR[name] in('top','outer','onepiece','bottom','shoes','gloves') else rigid(name)
     d=OUT/name;d.mkdir(parents=True,exist_ok=True)
     for f in d.glob('*-*.webp'):f.unlink()
     for k,v in P.items():Image.fromarray(np.concatenate(v,1) if isinstance(v,list) else v).save(d/f'{k}.webp',lossless=True,exact=False,quality=100,method=6)
