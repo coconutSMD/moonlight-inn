@@ -45,3 +45,32 @@ def cloth(cs,ref,name,top):
         info.append((round(float(s),3),x-dx,y-dy));m=split(c);i=(((c[...,None,:]-P)*wear3.W)**2).sum(-1).argmin(-1);i[~m]=len(P)
         l,on=wear3.vote(place(i,len(P),dx,dy),P,kd.get('thin',1),kd.get('trim',1));z,_=label(on,np.ones((3,3)));q=np.bincount(z.ravel());on&=q[z]>40;o=np.zeros((N,N,4),'uint8');o[on,:3]=P[l[on]];o[on,3]=255;out.append(o)
     return out,info
+# 소품: 그림에서의 자리(왼쪽, 오른쪽), 손에 쥐는 점
+PROP={'broom':(0,512,(256,540)),'bow':(512,1024,(812,512)),'arrow':(1024,1536,(1280,690))}
+def prop(name,hand,to,n=9,size=1):
+    """소품을 손에 쥐인다. hand는 쥔 손, to는 소품의 위쪽이 가리키는 곳(둘 다 도트 자리). 큰 그림을 돌린 뒤 도트로 바꿔 깨지지 않는다"""
+    x0,x1,(ax,ay)=PROP[name];a=np.asarray(Image.open(ROOT/'art/player/base3/props/broom-bow-arrow.png').convert('RGB'))[:,x0:x1];P=wear3.palette({0:a},n)
+    m=wear3.split(a);i=(((a[...,None,:]-P)*wear3.W)**2).sum(-1).argmin(-1);i[~m]=n;u=np.array(to,float)-hand;u/=np.hypot(*u);v=np.array([-u[1],u[0]])
+    yy,xx=np.meshgrid(j,j,indexing='ij');dx,dy=xx-hand[0],yy-hand[1];sx=np.floor((dx*v[0]+dy*v[1])/size/B.K*G+ax-x0).astype(int);sy=np.floor(-(dx*u[0]+dy*u[1])/size/B.K*G+ay).astype(int)
+    ok=(sx>=0)&(sx<a.shape[1])&(sy>=0)&(sy<a.shape[0]);b=np.full(sx.shape,n);b[ok]=i[sy[ok],sx[ok]];l,on=wear3.vote(b,P,1,1);o=np.zeros((N,N,4),'uint8');o[on,:3]=P[l[on]];o[on,3]=255;return o
+def arms(d,b,bottom=170):
+    """옷 위에 다시 겹칠 팔과 손만 남긴다. d는 색 번호 도트, b는 색을 입힌 몸. 다리는 덩어리의 윗부분이 낮아 빠진다"""
+    keep=np.zeros(d.shape,bool)
+    for k in(2,3):
+        z,m=label(d==k)
+        for c in range(1,m+1):
+            q=z==c
+            if q.sum()>12 and np.nonzero(q.any(1))[0][0]<bottom:keep|=q
+    e=keep.copy()
+    for y in(-2,-1,0,1,2):
+        for x in(-2,-1,0,1,2):e|=np.roll(keep,(y,x),(0,1))
+    o=b.copy();o[~(keep|(e&(d==0)))]=0;return o
+def slim(d,b,bottom):
+    """하의 허리 옆으로 비치는 몸통을 지운다. 팔과 다리는 건드리지 않는다"""
+    on=bottom[...,3]>0;ys=np.nonzero(on.any(1))[0];o=b.copy();limb=np.isin(d,(2,3));e=limb.copy()
+    for y in(-2,-1,0,1,2):
+        for x in(-2,-1,0,1,2):e|=np.roll(limb,(y,x),(0,1))
+    for y in range(ys[0]+1,min(ys[0]+30,N)):
+        x=np.nonzero(on[y])[0]
+        if len(x):m=np.ones(N,bool);m[x[0]:x[-1]+1]=False;o[y,m&~e[y]]=0
+    return o
