@@ -1,0 +1,42 @@
+"""받은 동작 그림(몸, 옷)을 장면마다 256칸 도트로 바꾼다. 그림은 고치지 않고 자리만 몸 그림에 맞춘다.
+
+몸 그림: 몸통 #00EC00, 가까운 팔다리 #A0FF00, 먼 팔다리 #00B050, 외곽선 #006000, 배경 #FF00FF. 여섯 칸.
+입히는 순서: 뒤쪽 머리 → 먼 팔 → 몸 → 하의 → 가까운 팔 → 상의 → 머리와 표정 → 앞쪽 머리.
+"""
+import numpy as np
+from PIL import Image
+from scipy.ndimage import label
+import body3 as B
+import wear3
+from sheets3 import ROOT,G,FOOT
+N=256;Q=8;KEY=np.array([[0,96,0],[0,236,0],[160,255,0],[0,176,80],[255,0,255]])
+SKIN={'light':[(43,24,32),(255,232,224),(255,232,224),(247,208,203)],'charcoal':[(23,18,25),(84,79,90),(84,79,90),(66,61,73)]}
+j=(np.arange(N*Q)+.5)/Q;X=np.floor((j-128)/B.K*G+256).astype(int);Y=np.floor((j-240)/B.K*G+FOOT).astype(int)
+def split(a):
+    """옷인 곳. 마네킹의 어두운 초록 외곽선도 뺀다"""
+    r,g,b=(a[...,i].astype(int) for i in range(3));return wear3.split(a)&~((g>r+8)&(g>b+8))
+def cells(path):
+    a=np.asarray(Image.open(path).convert('RGB'));return [a[i//3*512:i//3*512+512,i%3*512:i%3*512+512] for i in range(6)]
+def place(l,out,dx=0,dy=0):
+    """그림의 색 번호 판을 도트 좌표로 옮긴다. dx, dy는 그림이 몸 그림에서 밀린 픽셀"""
+    x,y=X+dx,Y+dy;u=(x>=0)&(x<512);v=(y>=0)&(y<512);b=np.full((N*Q,N*Q),out);b[np.ix_(v,u)]=l[np.ix_(y[v],x[u])];return b
+def man(c):
+    """마네킹 색 번호: 0 외곽선 1 몸통 2 가까운 팔다리 3 먼 팔다리 4 그 밖"""
+    a=c.astype(int);l=((a[...,None,:]-KEY)**2).sum(-1).argmin(-1);l[split(c)]=4;return l
+def body(c):
+    b=place(man(c),4);return np.stack([(b==k).reshape(N,Q,N,Q).sum((1,3)) for k in range(5)],-1).argmax(-1)
+def offset(c,ref):
+    """옷 그림의 마네킹이 몸 그림에서 얼마나 밀렸는지 찾는다"""
+    m,r=man(c),man(ref);best=(-1,0,0)
+    for dy in range(-16,17):
+        for dx in range(-10,11):
+            a=np.roll(m,(-dy,-dx),(0,1))[340:500];b=r[340:500];a=np.isin(a,(2,3));b=np.isin(b,(2,3));s=(a&b).sum()/max((a|b).sum(),1)
+            if s>best[0]:best=(s,dx,dy)
+    return best
+def cloth(cs,ref,name):
+    """색은 서 있는 그림의 색표를 그대로 쓴다. 멈췄다 걸을 때 옷 색이 바뀌지 않는다"""
+    kd=wear3.KIND[name];P=wear3.palette(wear3.cells(name),kd['n']);out=[];info=[]
+    for c,r in zip(cs,ref):
+        s,dx,dy=offset(c,r);info.append((round(float(s),3),dx,dy));m=split(c);i=(((c[...,None,:]-P)*wear3.W)**2).sum(-1).argmin(-1);i[~m]=len(P)
+        l,on=wear3.vote(place(i,len(P),dx,dy),P,kd.get('thin',1),kd.get('trim',1));z,_=label(on,np.ones((3,3)));q=np.bincount(z.ravel());on&=q[z]>14;o=np.zeros((N,N,4),'uint8');o[on,:3]=P[l[on]];o[on,3]=255;out.append(o)
+    return out,info
