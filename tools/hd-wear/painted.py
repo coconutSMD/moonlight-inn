@@ -1,6 +1,6 @@
 """받은 옷 그림으로 게임에 쓸 시트를 만든다: python tools/hd-wear/painted.py <옷 폴더> [출력 폴더]
 
-몸은 s-body, 옷은 s-<옷 폴더> 이름으로 저장한다. 옷장 아이콘은 앞모습에서 옷만 오려 만든다. 8방향과 전투는 한 칸 512px, 걷기·쓸기·춤은 384px.
+몸은 s-body, 옷은 s-<옷 폴더> 이름으로 저장한다. 옷장 아이콘은 앞모습에서 옷만 오려 만든다. 8방향은 한 칸 512px, 걷기·쓸기·춤은 384px.
 """
 import copy
 import sys
@@ -13,7 +13,8 @@ from PIL import Image, ImageChops, ImageFilter
 import motion as T
 from motion import KEYS, M, lerp, shift, track
 
-COLS={'walk':6,'sweep-start':6,'dance':12,'battle':5}
+COLS={'walk':6,'sweep-start':6,'dance':12}
+WIDE={'025-plum-knit':5}                                                 # 바지 위에 내어 입는 상의: 밑단을 넓히는 칸 수
 def jobs():
     K=KEYS;S=K[0];I=K[6];out=[];d=lambda p:shift(p,4,.03)
     for n,k in(('front',0),('front-right',6),('right',1),('back-right',2),('back',3)):out.append(('stand-'+n,0,K[k],k,None))
@@ -40,6 +41,7 @@ def frames():
     import bottoms as B
     out=[]
     for n,i,p,k,b in jobs():
+        if n=='battle':continue                                            # 전투는 선 그림을 쓴다. 이 자세는 바지 밑그림 번호에만 남아 있다
         q=KEYS[T.nearest(p,k) if isinstance(k,tuple) else k];d=(p['hip']-p['neck'])-(q['hip']-q['neck']);L=np.hypot(*d);d=d*(np.tanh(L/3)*3/max(L,1e-6)-1)
         p=copy.deepcopy(p);p['hip']=p['hip']+d                              # 허리가 그림보다 많이 기울면 상의가 번진다
         for s in('near','far'):p[s]['hip']=p[s]['hip']+d
@@ -51,10 +53,10 @@ def one(j):
         import bottoms as B
         q,_,body,_=T.figure(p,k,b);key=B.nearest(p);wear=T.warp(ART[key],B.points(B.KEYS[key]),B.points(p))*(1-T.front(q))
         if b is not None:wear=wear*(1-T.pre(T.arr(b))[...,3:])
-    else:body,wear=T.parts(ART,p,k,b)
+    else:body,wear=T.parts(ART,p,k,b,WIDE.get(name,0))
     for a in(body,wear):
         im=Image.fromarray((a*255).clip(0,255).round().astype('uint8'),'RGBa')
-        if n not in('battle',) and not n.startswith('stand'):im=im.resize((384,384),Image.LANCZOS)
+        if not n.startswith('stand'):im=im.resize((384,384),Image.LANCZOS)
         o.append(im.convert('RGBA'))
     return n,i,o
 def letters(im,box):
@@ -69,7 +71,7 @@ if __name__=='__main__':
         import bottoms
         ART=bottoms.gather(M.ART/'hd2'/name)
     else:ART=T.gather(M.ART/'hd2'/name)
-    MARK={'025-plum-knit':(256,348,287,371)}.get(name);sheets={}
+    MARK={'025-plum-knit':(261,351,284,369)}.get(name);sheets={}
     with Pool(4) as pool:
         for n,i,o in pool.imap_unordered(one,frames(),4):
             for who,im in zip(('s-body','s-'+name),o):sheets.setdefault((who,n),{})[i]=im

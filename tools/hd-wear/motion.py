@@ -101,9 +101,15 @@ def figure(p,k,broom=None):
     p=ease(p,k);body=pre(arr(M.draw((p,False,True))))
     if broom is None:return p,k,body,0
     b=pre(arr(broom));m=front(p);return p,k,over(body*m,over(b,body)),b[...,3:]*(1-m)
-def parts(art,p,k,broom=None):
+def drape(p,e):
+    """밑단과 허리 둘레를 양옆으로 e칸 넓힌 기준점. 바지 허리가 상의 밖으로 나오지 않게 덮는다."""
+    if p['view']=='right':e=e*.4                                         # 옆모습은 몸 폭이 좁아 조금만 넓힌다
+    a=points(p);ax=(p['neck']-p['hip'])/np.hypot(*(p['neck']-p['hip']));n=V(-ax[1],ax[0])
+    for i,m in((2,-.85),(3,-1),(5,.85),(6,1)):a[i]=a[i]+n*m*e*2
+    return a
+def parts(art,p,k,broom=None,wide=0):
     """한 장면을 몸(빗자루 포함)과 옷으로 나눠 돌려준다. 512px, 곱해진 알파"""
-    p,k,body,hide=figure(p,k,broom);return body,warp(art[k],points(KEYS[k]),points(p))*(1-hide)
+    p,k,body,hide=figure(p,k,broom);return body,warp(art[k],points(KEYS[k]),drape(p,wide))*(1-hide)
 def scene(art,p,k,broom=None):
     body,wear=parts(art,p,k,broom);return over(wear,body)
 

@@ -367,7 +367,7 @@ const game = createGame(math);
     }
   }
   assert.equal(game.costumeArt(denim,'archer',{top:'costume-025',bottom:'costume-012'}),game.KEEPER_HD.wear['costume-012'].archer);
-  for(const src of [denim.icon,...Object.values(smooth.wear['costume-012']),...Object.values(smooth.battle),...Object.values(smooth.body)])assert.ok(fs.existsSync(path.join(__dirname,"..","dev",src.split("?")[0])),src);
+  for(const src of [denim.icon,...Object.values(smooth.wear['costume-012']),...Object.values(smooth.body)])assert.ok(fs.existsSync(path.join(__dirname,"..","dev",src.split("?")[0])),src);
   const common=drawable.filter(item=>item.grade==='일반'),rare=drawable.filter(item=>item.grade==='희귀');
   assert.deepEqual(rare.map(item=>item.id),['costume-020','costume-022']);
   for(let i=0;i<game.COSTUME_WEIGHT;i++){
