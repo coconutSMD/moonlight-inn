@@ -830,8 +830,8 @@ def open_ticket_page(browser, url, *, capture=False, **extra):
         const ids=['dodoring','bami','haeba','puru','dor','solpangu'];
         localStorage.setItem('test:codex:moonlight-inn-v1:dev:confirmed-release','999.0/999.0');
         localStorage.setItem('test:codex:dev:moonlight-inn-v1', JSON.stringify({
-            v:1,season:1,innkeeper:'솔잎',inn:6,gold:4500,boardBuilt:true,...extra,
-            examGiftClaimed:true,examGiftMaterialsClaimed:true,welcomeLevels:[2,3,5],battleGuideDone:true,
+            v:1,season:1,innkeeper:'솔잎',inn:6,gold:4500,boardBuilt:true,battleGuideDone:true,...extra,
+            examGiftClaimed:true,examGiftMaterialsClaimed:true,welcomeLevels:[2,3,5],
             heroes:{},parties:[],guests:[],openingCue:'',dodoringLetter:'read',nextGuest:1e12,lastSeen:Date.now(),
             discovered:ids,guestWorld:{introduced:ids,guestbookGuide:'read',itemGuide:'read',merchantGuide:'read',preferenceGuide:'read',...extra.guestWorld}
         }));
@@ -1684,6 +1684,15 @@ def check_shop_grade_labels(browser, url):
         return Array.from(CSS.highlights.values()).some(mark => Array.from(mark).some(r =>
             r.startContainer === title.firstChild && r.startOffset === 0 && r.endOffset === grade.length));
     })""")
+    ctx.close()
+
+
+def check_battle_guide_contrast(browser, url):
+    """The centered battle guide uses the same cream text as other walnut panels."""
+    ctx, page, _ = open_ticket_page(browser, url, battleGuideDone=False)
+    copy = page.locator('#upgrade-guide[data-battle="window"] #book-guide-copy')
+    expect(copy).to_be_visible()
+    expect(copy).to_have_css("color", "rgb(255, 237, 199)")
     ctx.close()
 
 
@@ -4652,6 +4661,7 @@ if __name__ == "__main__":
         check_wardrobe_grid(browser, url)
         check_seed_tab_unlock(browser, url)
         check_shop_grade_labels(browser, url)
+        check_battle_guide_contrast(browser, url)
         check_shop_and_battle_tickets(browser, url)
         check_restaurant_hearth(browser, url)
         check_item_backgrounds(browser, url)
