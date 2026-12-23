@@ -23,10 +23,9 @@ def cells(name):
 def palette(cs,n):
     q=np.concatenate([c[split(c)] for c in cs.values()]).astype(float);q=q[np.random.default_rng(1).permutation(len(q))[:16000]]
     c,_=kmeans2(q*W,n,seed=4,minit='++');c=c/W;return c[np.argsort(c.sum(1))].clip(0,255).round()
-def dots(a,P,thin,trim,arm):
-    m=split(a);idx=(((a[...,None,:]-P)*W)**2).sum(-1).argmin(-1);k=len(P);idx[~m]=k
-    j=(np.arange(N*Q)+.5)/Q;x=np.floor((j-128)/DOT*G+256).astype(int);y=np.floor((j-240)/DOT*G+FOOT).astype(int);u=(x>=0)&(x<512);v=(y>=0)&(y<512)
-    big=np.full((N*Q,N*Q),k);big[np.ix_(v,u)]=idx[np.ix_(y[v],x[u])]
+def vote(big,P,thin=1,trim=1):
+    """촘촘한 색 번호 판에서 도트마다 가장 많은 색을 고른다"""
+    k=len(P)
     n=np.stack([(big==c).reshape(N,Q,N,Q).sum((1,3)) for c in range(k+1)],-1).astype(float);on=n[...,:k].sum(-1)>Q*Q/2
     for c in range(k):n[...,c]*=1+(thin-1)*(P[c].sum()<P.sum(1).max()*.86)                 # 밝은 바탕 위 가는 줄
     for c in range(k):n[...,c]*=trim if P[c,0]>P[c,2]+30 and trim>1 else 1                # 남색 천 위의 갈색 바느질
@@ -35,6 +34,11 @@ def dots(a,P,thin,trim,arm):
         bad=np.zeros((N,N),bool)
         for c in range(k):z,_n=label((l==c)&on,np.ones((3,3)));s=np.bincount(z.ravel());s[0]=99;bad|=s[z]<3
         p=np.pad(np.where(on&~bad,l,-1),1,constant_values=-1);b=np.stack([p[1+i:N+1+i,1+h:N+1+h] for i in(-1,0,1) for h in(-1,0,1) if i or h],-1);c=np.stack([(b==t).sum(-1) for t in range(k)],-1);l=np.where(bad&(c.max(-1)>0),c.argmax(-1),l)
+    return l,on
+def dots(a,P,thin,trim,arm):
+    m=split(a);idx=(((a[...,None,:]-P)*W)**2).sum(-1).argmin(-1);k=len(P);idx[~m]=k
+    j=(np.arange(N*Q)+.5)/Q;x=np.floor((j-128)/DOT*G+256).astype(int);y=np.floor((j-240)/DOT*G+FOOT).astype(int);u=(x>=0)&(x<512);v=(y>=0)&(y<512)
+    big=np.full((N*Q,N*Q),k);big[np.ix_(v,u)]=idx[np.ix_(y[v],x[u])];l,on=vote(big,P,thin,trim)
     z,_n=label(on,np.ones((3,3)));s=np.bincount(z.ravel());on&=s[z]>8
     e=~m&(a[...,1].astype(int)<205)&(a[...,0]<120);big=np.zeros((N*Q,N*Q),bool);big[np.ix_(v,u)]=e[np.ix_(y[v],x[u])]     # 옷과 손이 맞닿는 선: 몸 도트와 반 점 어긋나도 끊기지 않게
     near=np.pad(on,2);near=np.any([near[2+i:N+2+i,2+h:N+2+h] for i in range(-2,3) for h in range(-2,3) if abs(i)+abs(h)<3],0);line=arm&~on&near&(big.reshape(N,Q,N,Q).sum((1,3))>Q*Q*.33);on|=line;l[line]=0
