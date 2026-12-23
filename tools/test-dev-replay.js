@@ -31,6 +31,11 @@ const trial = new Function('Date','Math','skip','total','ms','scenario', logic +
     s.inn=7;
     s.farmBuildEnd=65001;
   }
+  if(scenario==='sauna'){
+    s.inn=9;
+    s.saunaLevel=2;
+    s.saunaBuildEnd=2*3600000;
+  }
   state=parseSave(s);
   ensureParties();
   if(scenario==='farm'){
@@ -66,7 +71,8 @@ function run(skip,total,ms,scenario,seed){
 let skipped=0;
 const cases=[
   [13,590013,'normal'], [13,600010,'early'], [13,2*3600000+773,'work'],
-  [13,8*3600000,'normal'], [13,11*3600000+901,'normal'], [100,8*3600000,'normal'], [19,120000,'farm']
+  [13,8*3600000,'normal'], [13,11*3600000+901,'normal'], [100,8*3600000,'normal'], [19,120000,'farm'],
+  [22,3*3600000,'sauna']
 ];
 for(const [i,args] of cases.entries()){
   const baseline=run(false,...args,192+i),fast=run(true,...args,192+i);
@@ -75,6 +81,11 @@ for(const [i,args] of cases.entries()){
     assert.equal(fast.value.state.farmLevel,1);
     assert.equal(fast.value.state.farmBuildEnd,0);
     assert.ok(fast.skipped>0);
+  }
+  if(args[2]==='sauna'){
+    assert.equal(fast.value.state.saunaLevel,3);
+    assert.equal(fast.value.state.saunaBuildEnd,0);
+    assert.equal(fast.value.state.buildNotices.filter(id=>id==='sauna:3').length,1);
   }
   skipped+=fast.skipped;
 }

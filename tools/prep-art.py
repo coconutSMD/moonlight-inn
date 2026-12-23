@@ -6,6 +6,7 @@
 #        python -I tools/prep-art.py --dev-menu art  (개발판 메뉴 그림·상점 진열대·튜토리얼 손 그림 갱신)
 #        python -I tools/prep-art.py --dev-sign art  (개발판 공사 표지판 갱신)
 #        python -I tools/prep-art.py --dev-village-board art  (마을 게시판, 공사 자재·효과와 세계지도 갱신)
+#        python -I tools/prep-art.py --dev-sauna art  (찜질방 외형과 수증기 그림 갱신)
 #        python -I tools/prep-art.py --dev-hot-spring art  (온천과 손님 입욕 그림 갱신)
 #        python -I tools/prep-art.py --dev-restaurant art  (식당과 손님 식사 모션 갱신)
 #        python -I tools/prep-art.py --dev-inn-3 art  (개발판 3레벨 여관 그림 갱신)
@@ -1513,6 +1514,27 @@ def prepare_village_board(art, check_only):
                     strip.paste(native.crop((x, y, x + 320, y + 160)), (0, i * 160))
                 save(strip, out / f'portal-{side}.webp')
 
+def prepare_sauna(art, check_only):
+    # 한 장짜리 건물에 투명한 수증기만 겹쳐서 건물을 24장씩 내려받지 않는다.
+    images, levels = {}, {}
+    for level in range(1, 4):
+        base = Path(art) / 'sauna' / f'level{level}' / 'game'
+        levels[level] = {}
+        for phase in ('day', 'moon'):
+            for state in ('idle', 'occupied', 'steam'):
+                name = f'{phase}-{state}.webp'
+                steam = state == 'steam'
+                source = base / 'layers' / name if steam else base / name
+                with Image.open(source) as image:
+                    if image.mode != 'RGBA' or image.size != (1024, 640 * (24 if steam else 1)):
+                        sys.exit(f'{source} 찜질방 그림 크기와 투명도를 확인해 주세요')
+                target = f'img/sauna/level{level}/{name}'
+                images[target] = source
+                levels[level][phase + state.capitalize()] = target
+    if not check_only:
+        write_dev_images(images, lambda world: world.update(sauna=levels))
+    print(f'찜질방 1~3레벨의 낮·밤 건물과 수증기 {len(images)}장 확인')
+
 def prepare_hot_spring(art, check_only):
     root = Path(art) / 'hot-spring'
     pool = root / 'level1-hot-spring.png'
@@ -1818,6 +1840,9 @@ def main():
     if '--dev-attendance' in sys.argv:
         prepare_attendance_art(art, check_only)
         return
+    if '--dev-sauna' in sys.argv:
+        prepare_sauna(art, check_only)
+        return
     if '--dev-farm' in sys.argv:
         prepare_farm(art, check_only)
         return
@@ -1937,6 +1962,7 @@ def main():
     prepare_kitchen(art, check_only)
     prepare_hearth(art, check_only)
     prepare_hot_spring(art, check_only)
+    prepare_sauna(art, check_only)
     prepare_item_icons(art, check_only)
     prepare_currency_icons(art, check_only)
     prepare_windows_f(art, check_only)

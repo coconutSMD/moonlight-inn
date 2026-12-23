@@ -12,7 +12,7 @@ let queuedRolls = [];
 math.random = () => { draws++; return queuedRolls.length ? queuedRolls.shift() : roll; };
 const createGame = new Function('Math', logic + `
   const GAME_VERSION=DEV_VERSION;
-  return { secondStarLevel, guestLevelTotals, creditGuestGrowth, nextDodoringEvolution, TASTE_SLOTS, diningChoices, storePreparedDish, setDisplayedDish, takePreparedDish, learnedRecipes, dishSalesReport, recentDishSales, diningPortions, grantDevGold, setQuickWork, MERCHANT, MERCHANT_LEVELS, MERCHANT_UNIT_GOLD, adventureRankOpen, rewardUnlocked, roomRate, roomCap, merchantLevel, merchantGoods, merchantSchedule, stockMerchant, buyMerchantBundle, GUESTS, GUEST_ADVENTURES, GUEST_ADVENTURE_RULES, GUEST_VISIT_RANK_WEIGHTS, GUEST_GROWTH, INN_SERVICES, LODGING_SERVICE, HOT_SPRING, startHotSpringConstruction, formatTripReport, ATLAS_PLACES, visibleAtlasPlaces,
+  return { secondStarLevel, guestLevelTotals, creditGuestGrowth, nextDodoringEvolution, TASTE_SLOTS, diningChoices, storePreparedDish, setDisplayedDish, takePreparedDish, learnedRecipes, dishSalesReport, recentDishSales, diningPortions, grantDevGold, setQuickWork, MERCHANT, MERCHANT_LEVELS, MERCHANT_UNIT_GOLD, adventureRankOpen, rewardUnlocked, roomRate, roomCap, merchantLevel, merchantGoods, merchantSchedule, stockMerchant, buyMerchantBundle, GUESTS, GUEST_ADVENTURES, GUEST_ADVENTURE_RULES, GUEST_VISIT_RANK_WEIGHTS, GUEST_GROWTH, INN_SERVICES, LODGING_SERVICE, HOT_SPRING, startHotSpringConstruction, SAUNA, startSaunaConstruction, formatTripReport, ATLAS_PLACES, visibleAtlasPlaces,
     resolveGuestLoot, checkIn, spawnGuest, extraServiceChance, serviceMood, completeGuestIntroduction, startGuestTrip, occupiedRooms, upgradeInn, startBoardConstruction, startRestaurantConstruction, DODORING_CARD_CUES, BAMI_CUES, HAEBA_CUES, PURU_CUES, DOR_CUES, giveDorMaterials, finishGuestDebut, settleAwayTime, resumeAwayBacklog, advance, formatElapsedTime, formatTripTime, activitiesFor, stayActivityAt,
     nextAffinityNotice, promoteAffinity, dismissAffinityNotice, GUEST_AFFINITY, GIFT_GRADE_WEIGHTS, GUEST_RARITIES, chooseTripGift, givePlayerItem, completeAffinityEvent, discoverPreference, updateGuestGrowth, nextVisitEvolution, finishDodoringEvolution,
     unreadEntry, markRead, recipeBookChoices, readRecipeBook, acknowledgeGuestNotice, visitBill, ITEM_CATALOG, RECIPE_CATALOG, startCooking, collectCookedDish, cookingStationCount, freeCookingStation, dishSpaceLeft, kstDay, attendanceStatus, claimAttendance, attendanceFrom, attendanceItemPool, ATTENDANCE_GOOD_CHANCES, ATTENDANCE_NORMAL, ATTENDANCE_GOOD, ATTENDANCE_DAYS, COOKING_ENHANCE_CHANCES, cookingEnhanceCost, enhanceBlock, cookedQuantity, nextEnhanceChance, canEnhanceCookedDish, enhanceCookedDish,
@@ -1058,15 +1058,15 @@ function prepareReturn(state, guest, leftMs = 0) {
   assert.ok(s.guests.every(stay=>stay.service?.id==='hot-spring'));
   assert.equal(s.gold,initialGold);assert.deepEqual(s.dishSales,[]);
   const totals=s.guests.map(stay=>game.visitBill({...stay,left:0}).total);
-  assert.equal(totals.reduce((a,b)=>a+b,0),260+2*30);
+  assert.equal(totals.reduce((a,b)=>a+b,0),260+2*36);
   s=game.load(JSON.stringify(s));
   game.advance(Math.max(...s.guests.map(g=>g.left)),true);
-  assert.equal(s.gold,initialGold+320);
+  assert.equal(s.gold,initialGold+332);
   const sales=game.dishSalesReport(s,7);
-  assert.deepEqual([sales.quantity,sales.gold],[5,260]); // The other 60 gold came from the spring.
+  assert.deepEqual([sales.quantity,sales.gold],[5,260]); // The other 72 gold came from the spring.
   assert.deepEqual(sales.rows,[{id:rice.id,quantity:3,gold:90},{id:fish.id,quantity:2,gold:170}]);
   s=game.load(JSON.stringify(s));game.advance(1000,true);
-  assert.equal(s.gold,initialGold+320);assert.deepEqual(game.dishSalesReport(s,7),sales);
+  assert.equal(s.gold,initialGold+332);assert.deepEqual(game.dishSalesReport(s,7),sales);
   // Time and price follow the portions actually served. The seat frees at the deadline,
   // including after reopening a save mid-meal with the five-second work code active.
   for(const [draw,portions,minutes] of [[.5,1,10],[.12,2,15],[.04,3,20],[0,4,25]]){
@@ -4382,6 +4382,80 @@ for (const [inn, level] of [[4, 70], [5, 18]]) {
   assert.equal(s.evolution.dodoring, 1);
 }
 
+// 여관의 실제 증축 한도는 바꾸지 않고, 테스트 기록으로만 찜질방 해금을 검증한다.
+{
+  let s=finishedOpening(7);
+  s.dodoringLetter='read';s.guestWorld.merchantGuide='read';s.yardGuide='read';
+  s.discovered=game.GUESTS.filter(g=>g.lodging).map(g=>g.id);
+  s.guestWorld.introduced=s.discovered.slice();s.nextGuest=1e12;
+  delete s.saunaLevel;delete s.saunaBuildEnd;
+  s=game.load(s);
+  assert.deepEqual([s.saunaLevel,s.saunaBuildEnd],[0,0]);
+  s.gold=9000;s.guestWorld.items={twig:6,rope:4,bone:1,pebble:3,'twig:희귀':8};
+  assert.equal(game.startSaunaConstruction(),false);
+  assert.equal(game.SAUNA.unlocked(s),false);
+  const steps=[
+    [8,2000,60,{twig:2,rope:1}],
+    [8,3000,90,{twig:2,rope:2,bone:1}],
+    [9,4000,120,{twig:2,pebble:3,rope:1}]
+  ];
+  for(const [i,[inn,gold,minutes,items]] of steps.entries()){
+    const level=i+1;
+    if(level===3)assert.equal(game.startSaunaConstruction(),false);
+    s.inn=inn;
+    assert.equal(game.startSaunaConstruction(level+1),false);
+    const before=JSON.stringify(s);
+    for(const [id,count] of Object.entries({...items,gold})){
+      const bag=id==='gold'?s:s.guestWorld.items,held=bag[id];
+      bag[id]=count-1;
+      assert.equal(game.startSaunaConstruction(),false);
+      bag[id]=held;
+      assert.equal(JSON.stringify(s),before);
+    }
+    const remaining={...s.guestWorld.items},balance=s.gold;
+    for(const [id,count] of Object.entries(items))if(!(remaining[id]-=count))delete remaining[id];
+    assert.equal(game.startSaunaConstruction(level),true);
+    assert.equal(game.startSaunaConstruction(level),false);
+    assert.deepEqual([s.gold,s.guestWorld.items,s.saunaBuildEnd-s.t],[balance-gold,remaining,minutes*minute]);
+    const saved=JSON.stringify(s);
+    s.innTickets=1;
+    assert.equal(game.spendTimeTickets(s,'sauna'),true);
+    assert.equal(game.spendTimeTickets(s,'sauna'),false);
+    assert.equal(s.saunaLevel,level);
+    s=game.load(saved);
+    game.advance((minutes-1)*minute,true);
+    s=game.load(JSON.stringify(s));
+    assert.deepEqual([s.saunaLevel,s.saunaBuildEnd-s.t],[i,minute]);
+    game.advance(minute,true);
+    assert.deepEqual([s.saunaLevel,s.saunaBuildEnd,game.SAUNA.capacity(s)],[level,0,level]);
+    assert.equal(game.SAUNA.ratePerBlock(s),level+4);
+    assert.equal(game.HOT_SPRING.ratePerBlock({...s,hotSpringLevel:level}),level+4);
+  }
+  assert.deepEqual([s.gold,s.guestWorld.items],[0,{'twig:희귀':8}]);
+  assert.equal(game.startSaunaConstruction(),false);
+  s=game.load(JSON.stringify(s));
+  assert.deepEqual(s.buildNotices.filter(key=>key.startsWith('sauna:')),['sauna:1','sauna:2','sauna:3']);
+  s.hotSpringLevel=2;s.saunaLevel=1;
+  for(const guest of [bami,haeba,puru,jinuk,dor])prepareReturn(s,guest);
+  for(const [guest,level] of [[bami,1],[haeba,2],[puru,3]]){
+    s.saunaLevel=level;
+    queuedRolls=[.2,.7,.95,.95];
+    assert.ok(game.checkIn(guest,game.SAUNA));
+    assert.equal(game.checkIn(jinuk,game.SAUNA),false);
+    const stay=s.guests.at(-1);
+    assert.ok(stay.total>=10*minute&&stay.total<=60*minute);
+    assert.equal(game.visitBill({...stay,left:stay.total-11*minute}).services,2*(level+4));
+  }
+  assert.ok(game.checkIn(jinuk,game.HOT_SPRING));
+  s.guests.at(-1).service.ratePerBlock=5; // 이전 요금으로 입장한 온천 손님
+  assert.ok(game.checkIn(dor,game.HOT_SPRING));
+  s=game.load(JSON.stringify(s));
+  assert.deepEqual(s.guests.map(g=>g.service.ratePerBlock),[5,6,7,5,6]);
+  assert.equal(s.guests.filter(g=>g.service.id==='sauna').length,3);
+  queuedRolls=[];
+  console.log('찜질방 단계별 해금·비용·공사·정원과 온천·찜질방 입장 요금 복원 통과');
+}
+
 // A third bath seat opens at inn level 7. Rates are fixed at entry, not at checkout.
 {
   let s=finishedOpening(6);
@@ -4418,7 +4492,7 @@ for (const [inn, level] of [[4, 70], [5, 18]]) {
   assert.ok(game.checkIn(puru,game.HOT_SPRING));
   assert.equal(game.checkIn(jinuk,game.HOT_SPRING),false);
   s=game.load(JSON.stringify(s));
-  assert.deepEqual(s.guests.map(g=>g.service.ratePerBlock),[5,5,7]);
+  assert.deepEqual(s.guests.map(g=>g.service.ratePerBlock),[6,6,7]);
   assert.deepEqual(s.buildNotices.filter(k=>k==='spring:3'),['spring:3']);
   const third=s.guests[2];
   for(const [elapsed,fee] of [[10,7],[11,14]]){
