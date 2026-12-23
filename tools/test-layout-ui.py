@@ -3889,11 +3889,16 @@ def check_spring_upgrade(browser, url, captures=None):
     upgrade.tap()
     expect(page.locator("#r-gold")).to_have_text("0")
     expect(pool).to_have_accessible_name("온천 업그레이드 중")
-    # The post meets the rear bank at the middle of the basin (sprite row 148).
+    # The sign must paint above the water even where it overlaps the basin.
     assert pool.evaluate("""el=>{
-        const sign=el.querySelector('.build-sign').getBoundingClientRect(),bank=el.querySelector('.spring-basin').getBoundingClientRect();
-        const rear=bank.top+bank.height*148/256;
-        return sign.bottom>=rear && el.querySelector('progress').getBoundingClientRect().bottom<=rear;
+        const sign=el.querySelector('.build-sign'), basin=el.querySelector('.spring-basin');
+        const bank=basin.getBoundingClientRect(), rear=bank.top+bank.height*148/256;
+        const bar=sign.querySelector('progress').getBoundingClientRect();
+        const events=basin.style.pointerEvents;
+        basin.style.pointerEvents='auto';
+        const top=document.elementFromPoint(bar.left+bar.width/2,bar.top+bar.height/2);
+        basin.style.pointerEvents=events;
+        return sign.contains(top) && sign.getBoundingClientRect().bottom>=rear && bar.bottom<=rear;
     }""")
     page.clock.fast_forward(45*60000)
     expect(pool.locator("progress")).to_have_js_property("value", 0.5)
@@ -3913,7 +3918,7 @@ def check_spring_upgrade(browser, url, captures=None):
     scene.get_by_role("button", name="장면 건너뛰기").tap()
     page.get_by_role("alertdialog").get_by_role("button", name="건너뛰기", exact=True).tap()
     expect(panel).to_have_accessible_name("온천 2레벨 업그레이드 완료!")
-    expect(panel.locator(".completion-stats dd")).to_have_text("1명 → 2명")
+    expect(panel.locator(".completion-stats dd")).to_have_text(["1명 → 2명", "5골드 → 6골드"])
     expect(panel.locator(".completion-art")).to_have_attribute("src", asset_url("img/hot-spring/stone-steps.webp"))
     if captures:
         page.screenshot(path=captures / "moryang-spring2-complete.png")
@@ -3944,7 +3949,7 @@ def check_spring_upgrade(browser, url, captures=None):
     page.reload()
     pool.tap()
     expect(panel.locator("#spring-occupancy")).to_contain_text("2 / 2")
-    expect(panel).to_contain_text("10분당 5골드")
+    expect(panel).to_contain_text("10분당 6골드")
     expect(panel.locator("[data-act=build-spring]")).to_have_count(0)
     # 개발판은 여관 7레벨에 온천 3레벨을 연다.
     expect(lock).to_contain_text("여관 7레벨에서 해금돼요.")
