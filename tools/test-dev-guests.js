@@ -4382,7 +4382,58 @@ for (const [inn, level] of [[4, 70], [5, 18]]) {
   assert.equal(s.evolution.dodoring, 1);
 }
 
-// 여관의 실제 증축 한도는 바꾸지 않고, 테스트 기록으로만 찜질방 해금을 검증한다.
+// 7→8레벨 증축. 재료가 모자라면 차감하지 않고, 입실 시 정한 요금은 증축 후에도 유지한다.
+{
+  let s=finishedOpening(7);
+  s.dodoringLetter='read';s.guestWorld.merchantGuide='read';s.yardGuide='read';
+  s.discovered=game.GUESTS.filter(g=>g.lodging).map(g=>g.id);
+  s.guestWorld.introduced=s.discovered.slice();s.nextGuest=1e12;
+  s.gold=10000;
+  const materials={twig:5,leather:3,pebble:3,rope:2};
+  s.guestWorld.items={...materials,'leather:희귀':3};
+  s=game.load(JSON.stringify(s));
+  for(const key of ['gold',...Object.keys(materials)]){
+    const stock=key==='gold'?s:s.guestWorld.items;
+    stock[key]--;
+    const before=JSON.stringify(s);
+    assert.equal(game.upgradeInn(),false);
+    assert.equal(JSON.stringify(s),before);
+    stock[key]++;
+  }
+  assert.ok(game.upgradeInn());
+  assert.deepEqual([s.gold,s.guestWorld.items,s.buildEnd-s.t],[0,{'leather:희귀':3},6*hour]);
+  assert.equal(game.upgradeInn(),false);
+  const pending=JSON.stringify(s);
+  s.innTickets=3;
+  assert.equal(game.ticketCost(s,'inn'),3);
+  assert.ok(game.spendTimeTickets(s,'inn'));
+  assert.deepEqual([s.inn,s.innTickets,s.buildNotices],[8,0,['inn:8']]);
+  s=game.load(pending);
+  s.t=s.buildEnd-minute;
+  game.finishDueWork(s,s.t);
+  assert.equal(s.inn,7);
+  const guest=game.GUESTS.find(g=>g.id==='bami');
+  prepareReturn(s,guest);
+  assert.ok(game.checkIn(guest,game.LODGING_SERVICE));
+  s=game.load(JSON.stringify(s));
+  assert.equal(s.buildEnd-s.t,minute);
+  s.t=s.buildEnd;game.finishDueWork(s,s.t);
+  s=game.load(JSON.stringify(s));
+  assert.deepEqual([s.inn,s.buildEnd,s.buildNotices,s.yardGuide],[8,0,['inn:8'],'read']);
+  assert.deepEqual([game.roomCap(8),game.roomRate(8),game.innStayMinutes(8)],[7,11,[30,300]]);
+  assert.equal(s.guests[0].roomRate,10);
+  const newcomer=game.GUESTS.find(g=>g.id==='puru');
+  prepareReturn(s,newcomer);
+  assert.ok(game.checkIn(newcomer,game.LODGING_SERVICE));
+  assert.equal(s.guests[1].roomRate,11);
+  assert.equal(game.visitBill({...s.guests[1],left:s.guests[1].total-11*minute}).room,22);
+  s.gold=99999;s.guestWorld.items=materials;
+  assert.equal(game.upgradeInn(),false);
+  assert.ok(game.startSaunaConstruction());
+  console.log('여관 8레벨 재료·시간·단축·재접속·숙박비·찜질방 해금 검사 통과');
+}
+
+// 찜질방 1·2레벨은 여관 8레벨에서, 3레벨은 테스트용 9레벨에서 확인한다.
 {
   let s=finishedOpening(7);
   s.dodoringLetter='read';s.guestWorld.merchantGuide='read';s.yardGuide='read';

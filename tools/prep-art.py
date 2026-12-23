@@ -14,6 +14,7 @@
 #        python -I tools/prep-art.py --dev-inn-5 art  (개발판 5레벨 여관 그림 갱신)
 #        python -I tools/prep-art.py --dev-inn-6 art  (개발판 6레벨 여관 그림 갱신)
 #        python -I tools/prep-art.py --dev-inn-7 art  (개발판 7레벨 여관 그림 갱신)
+#        python -I tools/prep-art.py --dev-inn-8 art  (개발판 8레벨 여관 그림 갱신)
 #        python -I tools/prep-art.py --dev-preferences art  (손님 선호도 안내의 게임 캡처 갱신)
 #        python -I tools/prep-art.py --dev-item-guide art  (첫 아이템 안내의 게임 캡처와 삽화 갱신)
 #        python -I tools/prep-art.py --dev-merchant-guide art  (방랑 상인 안내의 게임 캡처 갱신)
@@ -358,6 +359,7 @@ INN_SHEETS = {
     5: ('Inn_Lv5', 320, 196),
     6: ('Inn_Lv6', 320, 196),
     7: ('Inn_Lv7', 400, 192),
+    8: ('Inn_Lv8', 448, 219),
 }
 
 def prepare_inn_sheets(art, level, check_only):

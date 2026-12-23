@@ -185,11 +185,19 @@ if (api.PUBLIC !== undefined) {
   assert.doesNotMatch(html, /plum-knit|costume-025/);
   assert.strictEqual(api.MINIGAMES.find(game => game.id === 'dance').rounds, 3);
   assert.match(html, /advGame=playDance\(run\)/);
-  assert.strictEqual(api.LAST_BUILDABLE_INN, 7);
+  // 현재 공개판(7레벨)과 8레벨 증축이 포함된 다음 공개판 생성본을 모두 확인한다.
+  assert.strictEqual(api.LAST_BUILDABLE_INN, world.inn8 ? 8 : 7);
   assert.strictEqual(api.roomCap(7), 6);
-  for (const state of ['empty', 'occupied']) for (const light of ['day', 'moon']) {
-    const file = 'img/tent-7-' + state + '-' + light + '.webp';
-    assert.ok(html.includes(file) && fs.existsSync(path.join(__dirname, '..', file)), file);
+  if (world.inn8) {
+    assert.strictEqual(api.roomCap(8), 7);
+    assert.deepStrictEqual(api.innArtSize(8), {w:448, h:256});
+    assert.deepStrictEqual([world.inn8.w,world.inn8.h,world.inn8.doorX,world.inn8.frames], [448,256,219,12]);
+  }
+  for (let level=7; level<=api.LAST_BUILDABLE_INN; level++) {
+    for (const state of ['empty', 'occupied']) for (const light of ['day', 'moon']) {
+      const file = 'img/tent-' + level + '-' + state + '-' + light + '.webp';
+      assert.ok(world['inn'+level][state][light].split('?')[0]===file && fs.existsSync(path.join(__dirname, '..', file)), file);
+    }
   }
   assert.strictEqual(api.roomCap(6), 5);
   assert.match(html, /"inn6"/);
