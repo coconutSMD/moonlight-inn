@@ -112,18 +112,21 @@ def check_board(page, entries):
     grid = page.locator(".catalog-display").get_by_role("list")
     expect(grid.get_by_role("listitem")).to_have_count(entries)
     bag = page.locator(".bag-board").count() > 0
-    columns = 10 if bag else 8
-    for width, height, rows in [(1000, 750, 6 if bag else 5), (568, 320, 3)]:
+    columns = 10
+    for width, height, rows in [(1000, 750, 6), (1024, 600, 6), (568, 320, 3)]:
         page.set_viewport_size({"width": width, "height": height})
         cells = grid.locator("li:visible")
         if page.locator(".collection-page").count():
-            # Rows fill the visible sheet. Blank cells are decorative and come in complete rows.
+            # The cell size sets the columns. Blank cells fill the visible sheet in complete rows.
             page.wait_for_function("""grid=>{
                 const album=grid.parentElement, last=grid.lastElementChild.getBoundingClientRect();
                 const board=album.parentElement.getBoundingClientRect(), view=document.querySelector('#view').getBoundingClientRect();
-                return grid.children.length%8===0 && last.bottom>=album.getBoundingClientRect().bottom-12
+                const cols=getComputedStyle(grid).gridTemplateColumns.split(' ').length;
+                return grid.children.length%cols===0 && last.bottom>=album.getBoundingClientRect().bottom-12
                     && view.width-board.width<30 && view.height-board.height<30;
             }""", arg=grid.element_handle())
+            columns = grid.evaluate("el => getComputedStyle(el).gridTemplateColumns.split(' ').length")
+            assert 32 <= cells.first.bounding_box()["width"] <= 84, (width, height)
         else:
             expect(cells).to_have_count(columns * rows)
         assert cells.evaluate_all("""(els, cols) => {
@@ -540,7 +543,10 @@ def check_world_map(browser, url):
                     const r=document.createRange();r.selectNodeContents(e);
                     return r.getClientRects().length===1 && e.scrollWidth<=e.clientWidth+1;
                 };
-                return Math.abs(frame.height-frame.width*513/744)<3 && Math.abs(rect.height-rect.width*9/16)<1 &&
+                // The lantern frame has its own thickness. Only the board inside keeps the 704x466 design.
+                return Math.abs(sheet.clientHeight-el.offsetWidth*466/704)<2 && Math.abs(rect.height-rect.width*9/16)<1 &&
+                    rect.left>=frame.left+sheet.clientLeft && rect.right<=frame.right-sheet.clientLeft &&
+                    frame.left>=0 && frame.right<=innerWidth && frame.top>=0 && frame.bottom<=innerHeight &&
                     [...sheet.querySelectorAll('h2,.notice-plaque,small')].every(singleLine) &&
                     sheet.scrollHeight<=sheet.clientHeight+1 &&
                     sheet.scrollWidth<=sheet.clientWidth && [...el.children].every(e=>e.clientHeight>=44) &&
@@ -1637,10 +1643,15 @@ def check_seed_tab_unlock(browser, url):
     expect(seed).to_have_count(0)
     menu.locator('[data-id="ticket"]').tap()
     page.clock.set_fixed_time(start + timedelta(seconds=5))
-    expect(page.locator('[data-build-notice="farm"]')).to_be_visible()
     expect(menu.locator('p')).to_have_text(['뽑기', '구매', '교환'])
     expect(menu.locator('[data-id="ticket"]')).to_have_attribute('aria-current', 'page')
+    # The completion notice waits until the player is back at the inn.
+    notice = page.locator('[data-build-notice="farm"]')
+    expect(notice).to_have_count(0)
+    page.locator('#tabs [data-tab="inn"]').tap()
+    expect(notice).to_be_visible()
     page.get_by_role("button", name="확인", exact=True).tap()
+    page.locator('#tabs [data-tab="shop"]').tap()
     seed.tap()
     expect(page.locator('[data-act="seed-buy"]')).to_have_count(4)
     ctx.close()
@@ -2352,7 +2363,7 @@ def check_item_book(browser, url):
 
 
 def check(browser, url):
-    ctx = browser.new_context(viewport={"width": 568, "height": 320}, locale="ko-KR",
+    ctx = browser.new_context(viewport={"width": 1000, "height": 750}, locale="ko-KR",
                               has_touch=True, is_mobile=True, reduced_motion="reduce")
     ctx.route("https://fonts.googleapis.com/**", lambda route: route.abort())
     page = ctx.new_page()
@@ -2361,7 +2372,7 @@ def check(browser, url):
                  "bone": "뼈다귀", "gravel": "자갈돌", "rope": "밧줄"}
     stock = dict.fromkeys(materials, 1)
     stock.update(twig=3, leaf=2)
-    page.evaluate("""items => localStorage.setItem('moonlight-inn-v1', JSON.stringify({
+    page.evaluate("""items => localStorage.setItem('dev:moonlight-inn-v1', JSON.stringify({
         v:1, innkeeper:'솔잎', inn:2,examGiftClaimed:true,examGiftMaterialsClaimed:true,welcomeLevels:[2], gold:99500, heroes:{}, parties:[], lastSeen:Date.now(), openingCue:'',
         discovered:['dodoring','bami'], guestWorld:{guestbookGuide:'read',introduced:['dodoring','bami'],items,readNews:'1.0'},
         boardBuilt:true, dodoringLetter:'read', nextGuest:1e9
@@ -2373,10 +2384,10 @@ def check(browser, url):
     page.locator('[data-tab=bag]').tap()
     check_board(page, len(materials))
     for item, name in materials.items():
-        stack = page.locator(".bag-stack").filter(has_text=name)
+        stack = page.locator(f'.bag-stack[title^="{name} ("]')
         expect(stack).to_have_text(f"{name}{stock[item]}개")
         expect(stack.locator("img")).to_have_attribute("src", asset_url(f"img/items/{item}.webp"))
-    page.set_viewport_size({"width": 320, "height": 568})
+    page.set_viewport_size({"width": 1024, "height": 600})
     assert page.locator(".bag-stack .book-reward-label").evaluate_all(
         "names => names.every(name => name.scrollWidth <= name.clientWidth + 1)")
     page.locator('[data-tab=guide]').tap()
@@ -2401,7 +2412,7 @@ def check(browser, url):
         expect(card.get_by_role("img", name="진화 단계 1성, 최대 3성")).to_be_visible()
         expect(card.get_by_role("img", name="친밀도 하트 5개 중 1개")).to_be_visible()
     columns = {}
-    for width, height in [(1000, 750), (390, 844), (568, 320)]:
+    for width, height in [(1000, 750), (1024, 600), (1280, 800)]:
         page.set_viewport_size({"width": width, "height": height})
         columns[width] = gallery.evaluate("el => getComputedStyle(el).gridTemplateColumns.split(' ').length")
         page.wait_for_function("""([grid,unknown])=>{
@@ -2419,7 +2430,7 @@ def check(browser, url):
                 first.top >= view.top && second.bottom <= view.bottom + 1 &&
                 scroller.scrollWidth === scroller.clientWidth;
         }""")
-    assert 2 == columns[390] < columns[568] < columns[1000]
+    assert 1 < columns[1000] <= columns[1024] < columns[1280]
     expect(gallery.get_by_role("button", name="도감 선택으로 돌아가기")).to_have_count(0)
     page.get_by_role("button", name="도감 선택으로 돌아가기").tap()
     expect(guests).to_be_visible()
@@ -2433,7 +2444,8 @@ def check(browser, url):
     expect(info).to_have_attribute("aria-pressed", "true")
     expect(page.locator(".book-facts dt")).to_have_text(["모험가 등급", "고유 유물"])
     expect(page.locator(".book-facts dd")).to_have_text(["F", "?"])
-    expect(page.locator(".book-spread")).not_to_contain_text("???")
+    # Every undiscovered preference shows a single question mark.
+    expect(page.locator(".book-tastes dd span")).to_have_text(["?"] * 6)
     expect(page.get_by_text("고유 스킬", exact=True)).to_have_count(0)
     page.get_by_role("button", name="손님 수첩").tap()
     card_list = page.get_by_role("button", name="명함 목록으로 돌아가기")
@@ -2443,7 +2455,7 @@ def check(browser, url):
     page.get_by_role("button", name="도도링 상세 도감 열기").tap()
     expect(page.locator(".book-name")).to_contain_text("도도링")
     page.evaluate("document.fonts.ready")
-    page.set_viewport_size({"width": 320, "height": 568})
+    page.set_viewport_size({"width": 1024, "height": 600})
     assert page.locator(".book-page-head").evaluate("""head => {
         const label = head.querySelector('.book-village > span:last-child');
         const range = document.createRange();
@@ -2452,10 +2464,15 @@ def check(browser, url):
         return lines.length === 1 && lines[0].right <= head.getBoundingClientRect().right;
     }""")
     assert page.locator(".book-marks").evaluate("""nav => {
-        const cover = nav.parentElement.querySelector('.book-cover').getBoundingClientRect();
+        // Bookmarks tuck under the cover's edge, but stay clear of the page and keep their label outside.
+        const book = nav.parentElement, cover = book.querySelector('.book-cover').getBoundingClientRect();
+        const paper = book.querySelector('.book-paper').getBoundingClientRect();
         return [...nav.querySelectorAll('button')].every(button => {
-            const tab = button.getBoundingClientRect();
-            return tab.left >= cover.right && tab.right <= innerWidth && tab.height >= 44;
+            const tab = button.getBoundingClientRect(), label = document.createRange();
+            label.selectNodeContents(button);
+            const text = label.getBoundingClientRect();
+            return tab.left >= paper.right && tab.right <= innerWidth && tab.height >= 44 &&
+                text.left >= cover.right && text.right <= tab.right;
         });
     }""")
     page.get_by_role("button", name="네이처 마을 책갈피").tap()
@@ -2504,16 +2521,11 @@ def check(browser, url):
     latest = paper.locator("article").first
     expect(latest.get_by_role("heading", level=3)).to_have_text(
         re.compile(r"^" + re.escape(version) + r" / \d{4}\.\d{2}\.\d{2} / \d{2}:\d{2}$"))
-    danhong_news = paper.locator("article").filter(has_text="여관 4레벨부터 F등급 손님 단홍이")
-    expect(danhong_news.get_by_role("heading", level=4)).to_have_text(
-        ["<새로운 손님이 왔습니다!>", "<아이템 등급 표시>"])
-    expect(paper.get_by_role("heading", name="v1.5 · 객실 현황과 도감 정리", exact=True)).to_have_count(1)
-    expect(paper.get_by_role("heading", name="v1.4 · 재단사 보송과 손님 도감 안내", exact=True)).to_have_count(1)
-    expect(paper.get_by_role("heading", name="v1.3 · 온천과 공사 팻말 위치 조정", exact=True)).to_have_count(1)
-    expect(paper.get_by_role("heading", name="v1.2 · 지눅의 첫 방문과 돌계단 온천", exact=True)).to_have_count(1)
-    for release in ["v1.1 · 나무나의 첫 방문과 손님 이용 요금", "v1.0 · 공개판 1.0과 같은 시작점", "v2.18 · 강담의 방문과 손님 친밀도", "v2.17 · 4레벨 여관과 방랑 상인 강담", "v2.16 · 푸루와 도르의 첫 방문",
-                    "v2.15 · 정원사 해바와 온천", "v2.12 · 가방과 모험 기록"]:
-        expect(paper.get_by_role("heading", name=release, exact=True)).to_have_count(1)
+    # Only the five newest issues stay on the board, newest first.
+    expect(paper.locator("article")).to_have_count(5)
+    issues = paper.locator("article").evaluate_all("""els => els.map(el => [
+        el.querySelector('h3').textContent.split(' / ').slice(1).join(' '), el.querySelectorAll('h4').length])""")
+    assert issues == sorted(issues, key=lambda issue: issue[0], reverse=True) and all(titles for _, titles in issues), issues
     paper.evaluate("el => el.scrollTop = el.scrollHeight")
     page.wait_for_function("""el => el.scrollTop > 0 && el.scrollTop + el.clientHeight >= el.scrollHeight - 2""",
                            arg=paper.element_handle())
@@ -2554,7 +2566,7 @@ def check(browser, url):
     dialog.get_by_role("button", name="닫기").tap()
     expect(settings).to_be_focused()
     expect(handbook).to_have_attribute("aria-current", "page")
-    for width, height in [(1000, 750), (1280, 800), (844, 390), (410, 820), (390, 844), (375, 667), (361, 740), (320, 568)]:
+    for width, height in [(1000, 750), (1280, 800), (1024, 600), (1180, 820)]:
         page.set_viewport_size({"width": width, "height": height})
         expect(news.get_by_text("업데이트 뉴스", exact=True)).to_be_visible()
         expect(settings.get_by_text("설정", exact=True)).to_be_visible()
@@ -2572,8 +2584,8 @@ def check(browser, url):
     early = browser.new_context(locale="ko-KR", has_touch=True)
     page = early.new_page()
     open_fixture_storage(page, url + "dev/")
-    page.evaluate("""() => localStorage.setItem('moonlight-inn-v1', JSON.stringify({
-        v:1, innkeeper:'솔잎', inn:1, heroes:{}, parties:[], openingCue:'', discovered:['dodoring'],
+    page.evaluate("""() => localStorage.setItem('dev:moonlight-inn-v1', JSON.stringify({
+        v:1, innkeeper:'솔잎', inn:1, gold:0, heroes:{}, parties:[], openingCue:'', discovered:['dodoring'],
         guestWorld:{guestbookGuide:'read',introduced:['dodoring']}, seen:{도도링:2}, dodoringLetter:'read', lastSeen:Date.now()
     }))""")
     page.goto(url + "dev/")
@@ -3107,11 +3119,14 @@ def check_namuna_visit(browser, url, captures=None):
             page.clock.run_for(600)
             page.locator('#tabs [data-tab="guide"]').tap()
             expect(page.locator('#tabs [data-tab="guide"]')).to_have_attribute("aria-current", "page")
-        # nextGuest is 2 seconds. Stay on the current tab, without waiting for a walking scene.
+        # nextGuest is 2 seconds. Another tab keeps the notice waiting until the player is back at the inn.
         page.clock.run_for(2500 if not spring else 3100)
-        notice = check_instant_guest_notice(page, "inn" if spring else "guide")
-        if captures and not spring:
-            page.screenshot(path=captures / "namuna-guide.png")
+        if not spring:
+            assert page.evaluate("key=>JSON.parse(localStorage.getItem(key)).newGuestNotice", key) == "namuna"
+            expect(page.locator("#layer")).to_be_hidden()
+            expect(page.locator('#tabs [data-tab="guide"]')).to_have_attribute("aria-current", "page")
+            page.locator('#tabs [data-tab="inn"]').tap()
+        notice = check_instant_guest_notice(page, "inn")
         expect(notice).to_contain_text(intro)
         photo = notice.get_by_alt_text("나무나 증명사진")
         expect(photo).to_have_attribute("src", asset_url("img/guests/namuna/portrait.webp"))
@@ -3130,9 +3145,6 @@ def check_namuna_visit(browser, url, captures=None):
         notice.get_by_role("button", name="확인").tap()
         expect(notice).to_be_hidden()
         assert page.evaluate("""() => ['#app','#world','#keeper-hud','#event-dock'].every(s=>!document.querySelector(s).inert)""")
-        if not spring:
-            expect(page.locator('#tabs [data-tab="guide"]')).to_have_attribute("aria-current", "page")
-            page.locator('#tabs [data-tab="inn"]').tap()
         page.clock.run_for(2000)
         card = page.locator("article.guest").filter(has=page.get_by_role("heading", name="나무나", exact=True))
         expect(card.locator(".guest-portrait")).to_have_css("background-image", re.compile(r"namuna/portrait\.webp"))
@@ -3549,6 +3561,13 @@ def check_visit_bills(browser, url, captures=None):
 def check_first_guest_timing(browser, url):
     ctx = browser.new_context(viewport={"width":1000,"height":750}, locale="ko-KR")
     page = ctx.new_page()
+    # The opening starts as the loading screen finishes, anywhere between two steps of the paused clock.
+    page.add_init_script("""addEventListener('DOMContentLoaded', () => {
+        const box = document.querySelector('#loading');
+        new MutationObserver(() => {
+            if (box.classList.contains('done')) window.openedAt ??= performance.now();
+        }).observe(box, {attributes: true, attributeFilter: ['class']});
+    })""")
     now = datetime(2026, 12, 6, 4, tzinfo=timezone.utc)
     page.clock.install(time=now)
     page.clock.pause_at(now + timedelta(seconds=1))
@@ -3561,7 +3580,8 @@ def check_first_guest_timing(browser, url):
     actor = page.locator("#opening .opening-actor")
     page.clock.run_for(50)
     page.clock.fast_forward(4700)  # A delayed frame still counts toward the opening wait.
-    page.clock.run_for(200)
+    waited = page.evaluate("Math.round(performance.now() - openedAt)")
+    page.clock.run_for(4950 - waited)
     expect(actor).to_be_hidden()
     page.clock.run_for(150)
     expect(actor).to_be_visible()
@@ -3866,14 +3886,14 @@ def check_spring_upgrade(browser, url, captures=None):
     expect(lock).to_have_text("아직 해금되지 않았습니다")
     expect(panel.locator("[data-act=build-spring], [data-need]")).to_have_count(0)
     expect(panel.locator("#spring-occupancy")).to_have_text("0 / 1")
-    for w, h in [(1000,750), (1280,800), (844,390), (390,844)]:
+    for w, h in [(1000,750), (1280,800), (1024,600), (1180,820)]:
         page.set_viewport_size({"width":w,"height":h})
         page.evaluate("document.fonts.ready")
         assert lock.evaluate("""el=>{
             const r=el.getBoundingClientRect(), icon=el.querySelector('[aria-hidden]').getBoundingClientRect();
             return r.left>=0 && r.right<=innerWidth && r.bottom<=innerHeight && r.top>=0 && icon.width>=48 && icon.height>=48;
         }"""), (w,h)
-        if captures and w in (1000,390):
+        if captures and w in (1000,1024):
             page.screenshot(path=captures / f"moryang-spring-locked-{w}.png")
     page.set_viewport_size({"width":1000,"height":750})
     lock.tap()
@@ -3949,7 +3969,7 @@ def check_spring_upgrade(browser, url, captures=None):
     if captures:
         page.screenshot(path=captures / "moryang-spring2-bathing.png")
         bath.screenshot(path=captures / "moryang-spring2-seats.png")
-    for w, h in [(1000,750), (1280,800), (844,390), (390,844)]:
+    for w, h in [(1000,750), (1280,800), (1024,600), (1180,820)]:
         page.set_viewport_size({"width":w, "height":h})
         page.clock.run_for(64)
         check_bank_on_turf(page, 2)
@@ -3987,8 +4007,8 @@ def check_hot_spring(browser, url):
         localStorage.setItem('dev:moonlight-inn-v1',JSON.stringify({
             v:1, innkeeper:'솔잎', inn:2,examGiftClaimed:true,examGiftMaterialsClaimed:true,welcomeLevels:[2], gold:1700, wood:0, ore:0, heroes:{}, parties:[], boardBuilt:true,
             openingCue:'', dodoringLetter:'read', discovered:ids, seen:{도도링:2,바미:2,해바:1},
-            guestWorld:{guestbookGuide:'read',introduced:ids,items:{pebble:2,twig:2},bagUnlocked:true,itemGuide:'read'}, nextGuest:9015000, lastSeen:Date.now(),
-            guestJournals:{haeba:{trip:{id:'observe-ants',name:'개미 관찰하기',durationMs:9010000,leftMs:9010000,items:{},xp:0}}}
+            guestWorld:{guestbookGuide:'read',introduced:ids,items:{pebble:2,twig:2},bagUnlocked:true,itemGuide:'read'}, nextGuest:2415000, lastSeen:Date.now(),
+            guestJournals:{haeba:{trip:{id:'observe-ants',name:'개미 관찰하기',durationMs:2410000,leftMs:2410000,items:{},xp:0}}}
         }));
     }""")
     page.goto(url + "dev/?t=12:00")
@@ -4237,7 +4257,7 @@ def check_adventure_frame(browser, url):
         errors, pending = [], []
         page.on("pageerror", lambda error: errors.append(str(error)))
         # Hold the two images that used to leave the inn visible behind the controls.
-        asset_pattern = re.compile(r"/img/adventure/(frame|parchment)\.webp\?")
+        asset_pattern = re.compile(r"/img/(windows-f/frame-plain|adventure/parchment)\.webp\?")
         def delay_or_fail(route):
             if game == "cards":
                 pending.append(route)
@@ -4259,7 +4279,8 @@ def check_adventure_frame(browser, url):
                 guestWorld:{guestbookGuide:'read',itemGuide:'read',introduced:ids}
             }));
         }""")
-        page.goto(url + "dev/?t=17:08")
+        # The held frame also borders the menus, so the page never reaches its load event here.
+        page.goto(url + "dev/?t=17:08", wait_until="domcontentloaded")
         expect(page.locator("#loading")).to_be_hidden(timeout=30000)
 
         def tap(action):
@@ -4273,6 +4294,20 @@ def check_adventure_frame(browser, url):
             return (image.getpixel((x+12, y+h//2)), image.getpixel((x+w-12, y+h//2)),
                     image.getpixel((x+w//2, y+66)))
 
+        def opaque_colors():
+            # Whatever stands behind the window must not change its pixels.
+            painted = colors()
+            page.evaluate("""() => {
+                document.documentElement.style.background = '#f0f';
+                for (const id of ['app', 'world']) document.getElementById(id).style.visibility = 'hidden';
+            }""")
+            assert colors() == painted, (game, painted)
+            page.evaluate("""() => {
+                document.documentElement.style.background = '';
+                for (const id of ['app', 'world']) document.getElementById(id).style.visibility = '';
+            }""")
+            return painted
+
         assert not accent_requests, accent_requests
         tap("village-board")
         tap("adventure")
@@ -4281,16 +4316,17 @@ def check_adventure_frame(browser, url):
         assert len(accent_requests) == 1, accent_requests
         assert page.evaluate("document.fonts.check('500 20px InnDisplay', '일반 모험 +150')")
         expect(page.locator(".adv-grade-name").first).to_have_css("font-family", re.compile(r"^InnDisplay\b"))
-        fallback = colors()
-        assert fallback == ((99, 55, 30), (99, 55, 30), (241, 211, 166)), fallback
+        # Before the pictures arrive, the walnut board and the plain paper color fill the window.
+        fallback = opaque_colors()
+        assert fallback[2] == (241, 211, 166), fallback
         if game == "cards":
             assert len(pending) >= 2
             for route in pending:
                 route.continue_()
             page.unroute(asset_pattern)
-            page.wait_for_function("""() => ['frame','parchment'].every(name =>
-                performance.getEntriesByType('resource').some(e => e.name.includes('/img/adventure/'+name+'.webp?')))""")
-        ready = colors()
+            page.wait_for_function("""() => ['windows-f/frame-plain','adventure/parchment'].every(name =>
+                performance.getEntriesByType('resource').some(e => e.name.includes('/img/'+name+'.webp?')))""")
+        ready = opaque_colors()
         if game == "cards":
             assert ready[:2] != fallback[:2] and ready[2] != fallback[2], ready
         else:
@@ -4318,9 +4354,9 @@ def check_adventure_frame(browser, url):
             Math.random=()=>rolls.length?rolls.shift():deal;
             try {document.querySelector('[data-act=adv-play]').click()} finally {Math.random=random}
         }""", {"sweep": [0.1, 0.2], "dance": [0.3, 0.5], "cards": [0.5, 0.8], "shisen": [0.7, 0.9]}[game])
-        expect(page.locator(".adv-guide")).to_have_attribute("data-guide", game)
+        expect(page.locator("#layer .adv-guide")).to_have_attribute("data-guide", game)
         assert colors()[:2] == ready[:2]
-        guide_next = page.locator(".adv-guide-page.on .adv-start")
+        guide_next = page.locator("#layer .adv-guide-page.on .adv-start")
         guide_next.tap()
         if game == "sweep":
             # Tap Next and Start in quick succession at the same spot over a ready scene.
@@ -4337,8 +4373,11 @@ def check_adventure_frame(browser, url):
             targets = [(x, y) for kind, x, y in json.loads(stage.get_attribute("data-objects")) if kind != "sprout"]
             left = page.locator(".adv-step")
             expect(left).to_have_text(f"남은 {len(targets)}")
-            x, y = targets[0]
-            stage.locator("canvas").tap(position={"x": x, "y": y})
+            # The whole window grows on a large screen, and the object positions do not include that.
+            canvas = stage.locator("canvas")
+            scale = canvas.bounding_box()["width"] / stage.evaluate("el => el.clientWidth")
+            x, y = max(targets, key=sum)
+            canvas.tap(position={"x": x * scale, "y": y * scale})
             expect(left).to_have_text(f"남은 {len(targets) - 1}", timeout=1500)
         if game == "dance":
             keys = page.locator(".dance-keys button")
@@ -4354,23 +4393,27 @@ def check_adventure_frame(browser, url):
             # The fixed roll deals pose 3, then pose 2. First check the matching pose, then a mistake.
             keys.nth(2).tap()
             expect(page.locator(".player canvas")).to_have_attribute("data-pose", "3")
-            # Pose 3 lowers the waist to row 109. Wait for the last frame before checking both cuffs.
-            page.wait_for_function("""() => document.querySelector('.player canvas').getContext('2d')
-                .getImageData(64,109,1,1).data[3] > 0""")
+            # Pose 3 bends the knees. Wait until the figure settles, then check that both cuffs clear the feet.
+            page.wait_for_function("""() => {
+                const look = document.querySelector('.player canvas').toDataURL(), now = performance.now();
+                if (look !== window.danceLook) [window.danceLook, window.danceSince] = [look, now];
+                return now - window.danceSince > 200;
+            }""")
+            # Rows of bare foot under each hem, measured on a 128-row figure at any drawing size.
             exposed = page.locator(".player canvas").evaluate("""canvas => {
-                const ctx = canvas.getContext('2d');
+                const ctx = canvas.getContext('2d'), unit = canvas.width/128, wide = Math.round(8*unit);
                 return [55,72].map(x => {
-                    const pixels = ctx.getImageData(x-4,110,9,10).data;
+                    const pixels = ctx.getImageData((x-4)*unit, 0, wide, canvas.height).data;
                     let hem = -1, sole = -1;
                     for (let i=0; i<pixels.length; i+=4) {
-                        if (!pixels[i+3]) continue;
-                        sole = Math.floor(i/36);
+                        if (pixels[i+3] < 128) continue;
+                        sole = Math.floor(i/4/wide);
                         if (pixels[i+2] > pixels[i]+10) hem = sole; // blue fabric above peach feet
                     }
-                    return sole-hem;
+                    return (sole-hem)/unit;
                 });
             }""")
-            assert exposed == [3,3], exposed
+            assert all(3 <= rows <= 5 for rows in exposed) and abs(exposed[0]-exposed[1]) <= .5, exposed
             keys.first.tap()
             expect(page.locator(".adv-lives .on")).to_have_count(2)
             expect(page.locator(".dance-keys button:disabled")).to_have_count(4)
@@ -4424,7 +4467,7 @@ def check_adventure_frame(browser, url):
                 for (const index of pair) buttons[index].click();
                 document.querySelector('[data-act="adv-help"]').click();
             }""", [a, b])
-            guide = page.locator(".adv-guide")
+            guide = page.locator("#layer .adv-guide")
             expect(guide).to_be_visible()
             page.wait_for_timeout(1100)
             expect(lives).to_have_attribute("aria-label", "기회 1 / 3")

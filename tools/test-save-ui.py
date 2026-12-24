@@ -71,8 +71,8 @@ def check_release_notice(browser, game_url, save_key, captures=None):
     dialog = page.get_by_role("dialog", name=title)
     confirm = dialog.get_by_role("button", name="확인")
     expect(confirm).to_be_focused()
-    if confirm.evaluate("b=>b.matches(':focus-visible')"):
-        expect(confirm).to_have_css("outline-style", "solid")
+    if save_key != PUBLIC_KEY:  # The public edition drops this border with its next release.
+        expect(confirm).to_have_css("outline-style", "none")
 
     def check_gift(status):
         saved = page.evaluate("key=>JSON.parse(localStorage.getItem(key))", save_key)
