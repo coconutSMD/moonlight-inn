@@ -140,6 +140,7 @@ ICON={'bottom':'wear-front','back':'wear-back','hand':'wear-front'}             
 def face(n,P):
     """옷장 아이콘. 아이콘에서 옮겨 만든 가방과 책은 끈이나 손에 가린 곳이 없는 원래 아이콘을 쓴다"""
     if WEAR[n] in('back','hand') and wear3.KIND[n].get('from')=='icon':import icon3;return icon3.still(n)
+    if WEAR[n]=='face':a=P['wear-front'];y,x=np.nonzero(a[...,3]);return a[y.min():y.max()+1,x.min():x.max()+1]                 # 눈, 입, 볼이 떨어져 있으니 모두 둔다
     return icon(P[ICON.get(WEAR[n],'wear-front-right')])
 def crop(a,box,what):
     x,y,w,h=box;out=a[...,3]>0;out[y:y+h,x:x+w]=False

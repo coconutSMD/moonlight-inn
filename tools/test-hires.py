@@ -7,7 +7,7 @@ prep-art.py 의 HIRES 표(창·버튼·아이콘 그림을 k배로 저장)와 de
 - 표시 방식: 'image-rendering:pixelated' 는 정해 둔 곳에만 남는다(나머지는 부드럽게 줄여 그린다).
 python -I tools/test-hires.py → 'hires OK'
 """
-import fnmatch, importlib.util, re, sys
+import fnmatch, importlib.util, json, re, sys
 from pathlib import Path
 from PIL import Image
 
@@ -87,6 +87,7 @@ for f in sorted((ROOT / 'dev/img/keeper-hd').glob('*/*.webp')):
 heads = re.search(r'const NEW_KEEPER_HEADS=\{(.*)\};', html)[1]
 scenes = {p: v.count('[') - 1 for p, v in re.findall(r'(\w+):(\[\[.*?\]\])', heads)}
 if set(scenes) != {'walk', 'sweep', 'dance', 'archer'}: errors.append(f'NEW_KEEPER_HEADS 의 동작이 달라요: {scenes}')
+wears = {k: v['slot'] for k, v in json.loads((ROOT / 'art/player/base3/wear.json').read_text(encoding='utf-8')).items()}
 for f in sorted((ROOT / 'dev/img/innkeeper').glob('*/*.webp')):
     if f.stem == 'icon': continue
     with Image.open(f) as im:
@@ -95,7 +96,9 @@ for f in sorted((ROOT / 'dev/img/innkeeper').glob('*/*.webp')):
         size = (w * 6, h * -(-n // 6)) if n else (512, 512)
         if im.size != size: errors.append(f'{f.relative_to(ROOT)} 은 {size[0]}×{size[1]} 이어야 해요 ({im.size[0]}×{im.size[1]})')
         rgba = im.convert('RGBA')
-        if sum(rgba.getchannel('A').histogram()[1:255]): errors.append(f'{f.relative_to(ROOT)} 에 반투명한 칸이 있어요')
+        soft = sum(n > 0 for n in rgba.getchannel('A').histogram()[1:255])
+        # 표정의 볼과 눈두덩만 몸 색이 비치게 정해진 단계로 흐리다(face3.py의 STEPS).
+        if soft > (10 if wears.get(f.parent.name) == 'face' else 0): errors.append(f'{f.relative_to(ROOT)} 에 반투명한 칸이 있어요')
         if len(rgba.getcolors(1 << 24)) > 64: errors.append(f'{f.relative_to(ROOT)} 의 색이 너무 많아요')
 
 if errors:

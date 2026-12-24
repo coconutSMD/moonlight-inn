@@ -263,7 +263,7 @@ const game = createGame(math);
   assert.deepEqual(odds.map(r=>r.pieces),[1,2,3,5,8,10,12,20]);
   // 사진으로 만든 티셔츠(photo3.py add)는 수시로 늘어나므로 정해 둔 벌 수에서 뺀다.
   const dyed=new Set(Object.values(JSON.parse(fs.readFileSync(path.join(__dirname,'../art/player/base3/wear.json'),'utf8'))).filter(w=>w.dye).map(w=>w.id));
-  assert.deepEqual(game.COSTUME_POOLS.map(p=>[p.grade,p.rate,p.items.filter(i=>!dyed.has(i.id)).length,p.pieces]).filter(p=>p[2]),[['일반',397,23,1],['희귀',280,2,2]]);
+  assert.deepEqual(game.COSTUME_POOLS.map(p=>[p.grade,p.rate,p.items.filter(i=>!dyed.has(i.id)).length,p.pieces]).filter(p=>p[2]),[['일반',397,33,1],['희귀',280,2,2]]);
   assert.equal(game.COSTUME_WEIGHT,677);
   assert.ok(game.COSTUMES.every(item=>game.COSTUME_GRADES.includes(item.grade)&&game.COSTUME_CATEGORIES[game.costumeCategory(item)]));
   assert.deepEqual(Object.values(game.COSTUME_CATEGORIES),['모자','얼굴','상의','하의','신발','장갑','등','배경','장식','효과']);
@@ -364,7 +364,7 @@ const game = createGame(math);
   assert.equal(game.exchangeCostumeTicket(s),false);
   assert.equal(JSON.stringify(s),before);
   // 웰컴 이벤트 전용 애플북은 어떤 등급 난수가 나와도 뽑히지 않는다.
-  assert.deepEqual(game.COSTUMES.map(item=>item.id),Array.from({length:26},(_,i)=>'costume-'+String(i+1).padStart(3,'0')));
+  assert.deepEqual(game.COSTUMES.map(item=>item.id),Array.from({length:36},(_,i)=>'costume-'+String(i+1).padStart(3,'0')));
   const [,shorts,skirt,paint]=game.COSTUMES;
   assert.deepEqual([shorts.number,shorts.name,shorts.grade,shorts.slot],[2,'검정 반바지','일반','bottom']);
   assert.deepEqual([skirt.number,skirt.name,skirt.grade,skirt.slot],[3,'올리브 롱 스커트','일반','bottom']);
@@ -379,9 +379,15 @@ const game = createGame(math);
   assert.ok(game.COSTUME_POOLS.find(pool=>pool.grade==='일반').items.includes(knit));
   // 고화질 몸과 옷: 모든 의상에 8방향·걷기·쓸기 그림이 있고, 무대에서 따로 띄우는 손장식만 춤과 활 당기는 그림이 없다.
   const hdPoses=['back','back-left','back-right','front','front-left','front-right','left','right','sweep','walk'];
-  assert.deepEqual(Object.keys(game.KEEPER_HD.wear).sort(),game.COSTUMES.map(item=>item.id).sort());
+  // 표정은 새 몸의 얼굴에만 맞아 예전 몸 그림이 없다. 공개판에는 새 몸과 함께 나간다.
+  const faces=game.COSTUMES.filter(item=>item.slot==='face'),older=game.COSTUMES.filter(item=>item.slot!=='face');
+  assert.deepEqual(faces.map(item=>item.number),Array.from({length:10},(_,i)=>27+i));
+  for(const face of faces)for(const pose of [...['front','front-left','front-right','left','right'],'walk','sweep','dance','archer'])
+    assert.ok(game.newKeeperLayers({face:face.id},pose).some(([src])=>src.includes('/'+game.KEEPER_HD.next.wear[face.id]+'/wear-')),face.name+' '+pose);
+  for(const pose of ['back','back-left','back-right'])assert.equal(game.newKeeperLayers({face:faces[0].id},pose).length,game.newKeeperLayers({},pose).length,'뒷모습에는 표정이 없다');
+  assert.deepEqual(Object.keys(game.KEEPER_HD.wear).sort(),older.map(item=>item.id).sort());
   assert.deepEqual(Object.keys(game.KEEPER_HD.body).sort(),[...hdPoses,'dance','archer'].sort());
-  for(const item of game.COSTUMES){
+  for(const item of older){
     const art=game.KEEPER_HD.wear[item.id];
     assert.deepEqual(Object.keys(art).filter(key=>key!=='dance'&&key!=='archer').sort(),hdPoses,item.name);
     for(const act of ['dance','archer'])assert.equal(Boolean(art[act]),item.slot!=='hand',item.name+' '+act);

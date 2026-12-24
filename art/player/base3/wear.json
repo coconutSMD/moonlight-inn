@@ -143,5 +143,65 @@
   "part": "상의",
   "slot": "top",
   "id": "costume-025"
+ },
+ "027-calm": {
+  "part": "얼굴",
+  "slot": "face",
+  "id": "costume-027",
+  "draw": "face3"
+ },
+ "028-angry": {
+  "part": "얼굴",
+  "slot": "face",
+  "id": "costume-028",
+  "draw": "face3"
+ },
+ "029-dazed": {
+  "part": "얼굴",
+  "slot": "face",
+  "id": "costume-029",
+  "draw": "face3"
+ },
+ "030-kiss": {
+  "part": "얼굴",
+  "slot": "face",
+  "id": "costume-030",
+  "draw": "face3"
+ },
+ "031-cry": {
+  "part": "얼굴",
+  "slot": "face",
+  "id": "costume-031",
+  "draw": "face3"
+ },
+ "032-hurt": {
+  "part": "얼굴",
+  "slot": "face",
+  "id": "costume-032",
+  "draw": "face3"
+ },
+ "033-smile": {
+  "part": "얼굴",
+  "slot": "face",
+  "id": "costume-033",
+  "draw": "face3"
+ },
+ "034-asleep": {
+  "part": "얼굴",
+  "slot": "face",
+  "id": "costume-034",
+  "draw": "face3"
+ },
+ "035-fedup": {
+  "part": "얼굴",
+  "slot": "face",
+  "id": "costume-035",
+  "draw": "face3"
+ },
+ "036-wink": {
+  "part": "얼굴",
+  "slot": "face",
+  "id": "costume-036",
+  "draw": "face3"
  }
 }
