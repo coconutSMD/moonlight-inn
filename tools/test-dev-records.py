@@ -588,7 +588,7 @@ def check_costume(browser, url):
         before = wardrobe()
         button.evaluate("""(btn,numbers)=>{
             const random=Math.random;
-            const rolls=numbers.flatMap(n=>n==='퍼'?[.99,.75]:n==='스트링'?[.99,.25]:[0,(n-.5)/33]);
+            const rolls=numbers.flatMap(n=>n==='퍼'?[.99,1.5/6]:n==='스트링'?[.99,.5/6]:[0,(n-.5)/29]);
             try{Math.random=()=>rolls.shift()??random();btn.click();}finally{Math.random=random;}
         }""", numbers)
         result = page.locator('.costume-results')
@@ -1297,8 +1297,8 @@ def check_costume(browser, url):
     expect(page.locator('#loading')).to_be_hidden()
     page.locator('#tabs [data-tab="shop"]').tap()
     page.locator('[data-act="costume-draw"][data-i="1"]').evaluate("""btn=>{
-        const random=Math.random;
-        try{Math.random=()=>.99;btn.click();}finally{Math.random=random;}
+        const random=Math.random,rolls=[.99,1.5/6];  // The fur backpack, already owned.
+        try{Math.random=()=>rolls.shift()??random();btn.click();}finally{Math.random=random;}
     }""")
     expect(page.locator('.costume-results')).to_have_attribute('data-reveal','fallback')
     expect(page.locator('.costume-award')).to_have_count(0)
