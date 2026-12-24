@@ -1360,6 +1360,7 @@ def check_gambler_window(browser, url):
             const hit = (a, b) => a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1;
             const parts = [...document.querySelectorAll('.gm-tools button,.gm .challenge-card,.gm-bet>*')].map(e => e.getBoundingClientRect());
             parts.forEach((a, i) => parts.slice(i + 1).forEach(b => { if (hit(a, b)) bad.push('overlap'); }));
+            if (document.querySelector('.gm-tools .wardrobe-back')) bad.push('back button');
             const yard = box('.yard-arrow');
             if (['#gambler-leaves', '#keeper-hud'].some(q => hit(yard, box(q)))) bad.push('yard arrow');
             const him = box('.gambler-actor'), food = box('.restaurant'), sign = box('#gambler-leaves');
