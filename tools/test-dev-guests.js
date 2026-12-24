@@ -263,7 +263,7 @@ const game = createGame(math);
   assert.deepEqual(odds.map(r=>r.pieces),[1,2,3,5,8,10,12,20]);
   // 사진으로 만든 티셔츠(photo3.py add)는 수시로 늘어나므로 정해 둔 벌 수에서 뺀다.
   const dyed=new Set(Object.values(JSON.parse(fs.readFileSync(path.join(__dirname,'../art/player/base3/wear.json'),'utf8'))).filter(w=>w.dye).map(w=>w.id));
-  assert.deepEqual(game.COSTUME_POOLS.map(p=>[p.grade,p.rate,p.items.filter(i=>!dyed.has(i.id)).length,p.pieces]).filter(p=>p[2]),[['일반',397,22,1],['희귀',280,2,2]]);
+  assert.deepEqual(game.COSTUME_POOLS.map(p=>[p.grade,p.rate,p.items.filter(i=>!dyed.has(i.id)).length,p.pieces]).filter(p=>p[2]),[['일반',397,23,1],['희귀',280,2,2]]);
   assert.equal(game.COSTUME_WEIGHT,677);
   assert.ok(game.COSTUMES.every(item=>game.COSTUME_GRADES.includes(item.grade)&&game.COSTUME_CATEGORIES[game.costumeCategory(item)]));
   assert.deepEqual(Object.values(game.COSTUME_CATEGORIES),['모자','얼굴','상의','하의','신발','장갑','등','배경','장식','효과']);
@@ -364,11 +364,15 @@ const game = createGame(math);
   assert.equal(game.exchangeCostumeTicket(s),false);
   assert.equal(JSON.stringify(s),before);
   // 웰컴 이벤트 전용 애플북은 어떤 등급 난수가 나와도 뽑히지 않는다.
-  assert.deepEqual(game.COSTUMES.map(item=>item.id),Array.from({length:25},(_,i)=>'costume-'+String(i+1).padStart(3,'0')));
+  assert.deepEqual(game.COSTUMES.map(item=>item.id),Array.from({length:26},(_,i)=>'costume-'+String(i+1).padStart(3,'0')));
   const [,shorts,skirt,paint]=game.COSTUMES;
   assert.deepEqual([shorts.number,shorts.name,shorts.grade,shorts.slot],[2,'검정 반바지','일반','bottom']);
   assert.deepEqual([skirt.number,skirt.name,skirt.grade,skirt.slot],[3,'올리브 롱 스커트','일반','bottom']);
   assert.deepEqual([paint.number,paint.name,paint.grade,paint.slot],[4,'살구색 페인트','일반','accessory']);
+  const pale=game.COSTUME_BY_ID.get('costume-026');
+  assert.deepEqual([pale.number,pale.name,pale.grade,pale.slot,pale.art],[26,'우윳빛 페인트','일반','accessory','paint']);
+  assert.equal(game.keeperPaint({accessory:pale.id}),pale);
+  assert.deepEqual(pale.tones[2],[255,233,226],'새 몸을 처음 그렸을 때의 피부색');
   const drawable=game.COSTUMES.filter(item=>!item.welcomeInn);
   const knit=game.COSTUME_BY_ID.get('costume-025');
   assert.deepEqual([knit.number,knit.name,knit.grade,knit.slot],[25,'플럼 니트','일반','top']);
@@ -403,6 +407,7 @@ const game = createGame(math);
     const parts=outfit=>game.newKeeperLayers(outfit,pose)?.map(pair=>pair.map(src=>src?.split('?')[0].replace('img/innkeeper/','').replace(new RegExp('-(?:'+pose+'|front-right|front)\\.webp$'),'')));     // 머리는 동작에서도 서 있는 그림을 옮겨 쓴다
     assert.equal(parts({})[0][0],'charcoal/body',pose);
     assert.equal(parts({accessory:'costume-004'})[0][0],'light/body',pose);
+    assert.equal(parts({accessory:'costume-026'})[0][0],'pale/body',pose);
     const worn=parts(full),at=name=>worn.findIndex(([src])=>src===name);
     assert.ok(at('charcoal/body')<at('012-wide-denim/wear')&&at('012-wide-denim/wear')<at('025-plum-knit/wear')&&at('025-plum-knit/wear')<at('024-black-bob/wear'),pose);
     assert.equal(worn[at('012-wide-denim/wear')][1],'025-plum-knit/cut',pose);
