@@ -163,6 +163,7 @@ def add(part,name,files,out,blue=False,cid=None):
     slot,kind,n=PARTS[part];one=len(files)==1 and part in('상의','하의');assert one or len(files)==n,f'{part}은 그림 {n}장이 필요해요';color='blue' if blue else 'green';pics,like=sort([picture(f) for f in files],part,color);print('판과 닮은 정도',like,'(3장짜리가 0.7보다 낮으면 밑그림이 바뀐 것)')
     book=json.loads(BOOK.read_text(encoding='utf-8'));kd=dict(part=part,slot=slot,id=cid or 'costume-'+name[:3])
     if blue:kd['blue']=True;pics=[unblue(a) for a in pics]
+    if one and part=='하의':kd['skirt']=True                                            # 한 장으로 받는 하의는 치마다. 두 다리로 가르지 않고 한 자락으로 움직인다
     book[name]=kd;BOOK.write_text(json.dumps(OrderedDict(sorted(book.items())),ensure_ascii=False,indent=1)+'\n',encoding='utf-8')
     (BASE/'wear').mkdir(exist_ok=True);Image.fromarray(pics[0]).save(BASE/f'wear/{name}.png')
     import wear3,export3

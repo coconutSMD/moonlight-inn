@@ -78,21 +78,23 @@ PANTS={
  '014-washed-denim':dict(cloth='1f2d42 5b7a9b 7d9dbd dcdccb',stitch='d9c9a2',metal='e6c98a b98a45 6b4a24',fade=.85,soft=5),
  '015-ice-stripe':dict(cloth='27385f 86a3cf a9c4e8 e3eefb',stitch='6f8dbd',metal='f3f4f6 b9c2d0 6f7c92',fade=.9,stripes='ffffff'),
  '016-black-cargo':dict(cloth='08080d 191922 282833 464654',stitch='5b5a68',metal='d8d8de 9a9aa6 55555f',fade=.4,soft=4,cargo=True),
- '017-camel-work':dict(cloth='331a08 8a5019 b87328 dfa253',stitch='f0c581',metal='efd08a b98a45 6b4a24',fade=1),
+ '017-camel-work':dict(cloth='331a08 8a5019 b87328 dfa253',stitch='f0c581',metal='efd08a b98a45 6b4a24',fade=1,work=True),
  '018-button-rollup':dict(cloth='101c45 2f4d93 4568b8 6f93da',stitch='a9c4f0',metal='efd08a c08f3e 6b4a24',fade=.8,cuff=38)}
 STOPS=(.3,.62,1,1.9)
 def ramp(t,cols):return np.stack([np.interp(t,STOPS,cols[:,k]) for k in range(3)],-1)
 soft=lambda v:np.clip(v+.5,0,1)[...,None]
 band=lambda v,a,b:soft(np.minimum(v-a,b-v))
+def side(L,g):return len(L)<2 or g['m'][0]<max(q['m'][0] for q in L)
 def disc(o,p,r,cols,yy,xx,ink):
     """작은 쇠단추. 가장자리는 선, 왼쪽 위가 밝다"""
     q=np.hypot(xx-p[0],yy-p[1]);o=o+(ink-o)*soft(r+2.4-q);o=o+(cols[1]-o)*soft(r-q);return o+(cols[0]-o)*soft(r*.55-np.hypot(xx-p[0]+r*.25,yy-p[1]+r*.25))
 ICON=1.11          # 아이콘의 한 픽셀이 이 판에서 차지하는 크기
 @lru_cache(None)
-def icon(name):return np.asarray(Image.open(ROOT/f'art/player/costumes/{name}/icon.png').convert('RGBA')).astype(float)
-def tex(name,x,y):
+def icon(name,smooth=0):
+    a=np.asarray(Image.open(ROOT/f'art/player/costumes/{name}/icon.png').convert('RGBA')).astype(float);return gaussian_filter(a,(smooth,smooth,0)) if smooth else a
+def tex(name,x,y,smooth=0):
     """아이콘 그림의 (x, y) 자리 색"""
-    a=icon(name);return np.stack([map_coordinates(a[...,k],[y,x],order=1,mode='nearest') for k in range(3)],-1)
+    a=icon(name,smooth);return np.stack([map_coordinates(a[...,k],[y,x],order=1,mode='nearest') for k in range(3)],-1)
 POCKET=Image.new('L',(220,240));ImageDraw.Draw(POCKET).polygon([(4*a,4*b) for a,b in[(9,2),(46,3),(44,14),(38,25),(41,52),(33,55),(1,48),(5,24),(2,20),(5,10)]],fill=255);POCKET=np.asarray(POCKET.resize((55,60),Image.BOX))/255.
 def bow(o,p,ink,yy,xx):
     """검정 반바지 아이콘의 허리끈"""
@@ -116,6 +118,10 @@ def paint(name,act,i):
         if 'cargo' in P and d is not None:                  # 옆 주머니도 아이콘에서 가져온다
             k=float(np.clip(H/118,.9,1.12))*ICON;x,y=(d+(5 if g['edge']!='mid' else 15))/k,(H*.74-h)/k;m=map_coordinates(POCKET,[y,x],order=1)[...,None]*z
             edge=map_coordinates(np.pad(POCKET,8),[y+8,x+8],order=1);o=o+(ink-o)*binary_dilation(edge>.5,iterations=3)[...,None]*z;o=o+(((tex(name,50+x,88+y)-24)*1.7+44).clip(0)-o)*m
+        if 'work' in P and g['edge']!='mid' and 'back' not in view(act,i):                # 작업 바지: 무릎을 덧댄 박음질. 자리는 아이콘을 따른다
+            lo=g['edge']=='lo' or g['edge'] is None and side(L,g);v=g['u'] if lo else 1-g['u'];a=(h/H).clip(0,1);W=g['W'];q=.52+.42*(a/.62)**3;tilt=1.26*a**2/.62**3*W/H
+            for q,m in((abs(h-.40*H),(v>.12)&(v<.62)),(abs(v-q)*W/np.hypot(1,tilt),(a>.03)&(a<.62))):o=o+((C[0]*.3+C[1]*.7)-o)*soft(1.9-q)*(m[...,None]*z)
+            for q,m in(((h-.40*H)-5,(v>.12)&(v<.57)),((v-q)*W/np.hypot(1,tilt)+5,(a>.03)&(a<.58))):o=o+(st-o)*soft(1.1-abs(q))*(m[...,None]*z*.6)
         if 'cut' in P:k=(P['cut']+(.12 if (act,i) in(('dance',5),('jump-archery',0),('jump-archery',2)) else 0))*H;gone|=leg&(h<k);o=o+(st-o)*band(h,k+12,k+15.5)*z*.75;o=o+(ink-o)*soft(k+5-h)*z
     if 'cut' not in P:o=o+(stitch-o)*w[...,None]
     else:o=o+(stitch-o)*(w*(np.min([g['h']-(P['cut']+.02)*g['H'] for g in L],0)>9))[...,None]*.7

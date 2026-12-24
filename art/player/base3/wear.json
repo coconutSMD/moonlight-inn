@@ -10,17 +10,50 @@
   "id": "costume-002",
   "from": "012-wide-denim"
  },
+ "003-olive-skirt": {
+  "part": "하의",
+  "slot": "bottom",
+  "id": "costume-003",
+  "blue": true,
+  "from": "icon",
+  "skirt": true
+ },
+ "005-sky-stripe-shirt": {
+  "part": "상의",
+  "slot": "top",
+  "id": "costume-005",
+  "from": "001-white-tee"
+ },
+ "006-white-puff-blouse": {
+  "part": "상의",
+  "slot": "top",
+  "id": "costume-006",
+  "from": "001-white-tee"
+ },
  "007-burgundy-asymmetric-top": {
   "part": "상의",
   "slot": "top",
   "id": "costume-007",
   "from": "025-plum-knit"
  },
+ "008-brown-plaid-off-shoulder": {
+  "part": "상의",
+  "slot": "top",
+  "id": "costume-008",
+  "from": "001-white-tee",
+  "off": true
+ },
  "009-cocoa-sky-stripe-knit": {
   "part": "상의",
   "slot": "top",
   "id": "costume-009",
   "from": "001-white-tee+025-plum-knit"
+ },
+ "010-apple-book": {
+  "part": "손",
+  "slot": "hand",
+  "id": "costume-010",
+  "from": "icon"
  },
  "011-cream-cat-sweatshirt": {
   "part": "상의",
@@ -68,6 +101,36 @@
   "slot": "bottom",
   "id": "costume-018",
   "from": "012-wide-denim"
+ },
+ "019-black-trek": {
+  "part": "가방",
+  "slot": "back",
+  "id": "costume-019",
+  "from": "icon"
+ },
+ "020-black-string": {
+  "part": "가방",
+  "slot": "back",
+  "id": "costume-020",
+  "from": "icon"
+ },
+ "021-black-bungee": {
+  "part": "가방",
+  "slot": "back",
+  "id": "costume-021",
+  "from": "icon"
+ },
+ "022-beige-fur": {
+  "part": "가방",
+  "slot": "back",
+  "id": "costume-022",
+  "from": "icon"
+ },
+ "023-black-fringe": {
+  "part": "머리",
+  "slot": "hair",
+  "id": "costume-023",
+  "from": "024-black-bob"
  },
  "024-black-bob": {
   "part": "머리",

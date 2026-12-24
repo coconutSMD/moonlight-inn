@@ -61,8 +61,11 @@ def raised(d,arm):return arm&np.isin(d,(2,3))&(np.arange(N)[:,None]<172*R)
 def shape(job):
     """장면 하나의 몸: 도트 번호 판과 팔 자리"""
     a,b,u=T.frames(job[0])[job[1]];m=T.limbs_at(a,b,u) if 0<u<1 else T.limbs(a if u<=0 else b);d=dots(T.compose(None,a,b,u));arm=dots(np.where(m['n']|m['f'],2,4))==2;return d,arm
+def tidy(a):
+    """팔 겹에 묻은 다리와 허리의 부스러기를 뗀다. 남기면 하의 위에 살색 점으로 찍힌다"""
+    m=a[...,3]>0;q=grow(opened(m,2.5*R),1.1*R)&m;z,_=label(q,np.ones((3,3)));n=np.bincount(z.ravel());n[0]=0;a=a.copy();a[~(q&(n[z]>40*R*R))]=0;return a
 def skin_scene(job):
-    skin,pose,k,d,arm=job;b=paint(d,skin,FRONT(pose));a=arms(d,arm,b);o={'body':b,'arms':a}
+    skin,pose,k,d,arm=job;b=paint(d,skin,FRONT(pose));a=tidy(arms(d,arm,b));o={'body':b,'arms':a}
     if pose=='dance':w=a.copy();w[~grow(raised(d,arm),5*R)]=0;o['hands']=w
     elif pose=='archer':
         w=b.copy();up=raised(d,arm);w[~(grow(up,2*R)&(up|(d==0)))]=0                              # 활 위에 다시 놓을 팔
@@ -114,6 +117,11 @@ def stands(name):
         for f in (BASE/f'dots/{name}').glob('*-*.webp'):P[f.stem]=op(f)                    # 몸이나 머리에 붙어 그대로 옮겨 가는 것(새 머리, 모자, 얼굴, 가방, 손에 든 것)
     return {k:v for k,v in P.items() if v[...,3].any()}
 MOVES=('top','outer','onepiece','bottom','shoes','gloves')
+ICON={'bottom':'wear-front','back':'wear-back','hand':'wear-front'}                          # 옷장 아이콘으로 쓰는 방향
+def face(n,P):
+    """옷장 아이콘. 아이콘에서 옮겨 만든 가방과 책은 끈이나 손에 가린 곳이 없는 원래 아이콘을 쓴다"""
+    if WEAR[n] in('back','hand') and wear3.KIND[n].get('from')=='icon':import icon3;return icon3.still(n)
+    return icon(P[ICON.get(WEAR[n],'wear-front-right')])
 def crop(a,box,what):
     x,y,w,h=box;out=a[...,3]>0;out[y:y+h,x:x+w]=False
     if out.any() and 'cut' not in what:yy,xx=np.nonzero(out);print(f'{what}번 장면이 칸 밖으로 나갔어요: 가로 {xx.min()}~{xx.max()}, 세로 {yy.min()}~{yy.max()}')
@@ -140,7 +148,7 @@ def main(*names):
             P=stands(n);files+=[(d/f'{k}.webp',a) for k,a in P.items()];count[n]=len(P)
             for (m,part,p),v in sheets.items():
                 if m==n:files.append((d/f'{part}-{p}.webp',pack(v)));count[n]+=1
-            if n in WEAR:files.append((d/'icon.webp',icon(P['wear-front-right' if WEAR[n]!='bottom' else 'wear-front'])))
+            if n in WEAR:files.append((d/'icon.webp',face(n,P)))
         list(pool.map(save,files))
     return count
 def icon(a):

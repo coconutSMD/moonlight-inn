@@ -75,12 +75,16 @@ def seal(top,d,arm,bottom=None,hip=162*R):
     """몸 그림과 옷 그림의 손 크기가 조금 달라 생긴 틈을 옆의 옷 색으로 메운다. 가슴 아래에서만, 손은 건드리지 않는다"""
     on=top[...,3]>0;b=np.zeros(d.shape+(4,),'uint8');b[...,3]=255;hand=arms(d,arm,b)[...,3]>0;o=top.copy();gap=np.zeros(d.shape,bool);last=np.nonzero(on.any(1))[0][-1]
     for y in range(hip-12*R,last-2*R):
-        x=np.nonzero(on[y])[0]
-        if len(x):gap[y,x[0]:x[-1]+1]=~on[y,x[0]:x[-1]+1]&~hand[y,x[0]:x[-1]+1]
+        x=np.nonzero(on[y]|hand[y])[0]
+        if on[y].any():gap[y,x[0]:x[-1]+1]=~on[y,x[0]:x[-1]+1]&~hand[y,x[0]:x[-1]+1]
+    m=np.pad(on|hand,8*R);gap&=(E(E(~m)<=2.5*R)>2.5*R)[8*R:-8*R,8*R:-8*R]                       # 좁은 틈만 메운다. 팔과 몸통 사이의 벌어진 자리는 틈이 아니다
+    core=E(gap)>1.5;gap&=E(~core)<=1.5 if core.any() else False                                                      # 손과 옷이 만나는 모서리의 실낱은 메우지 않는다
     z,m=label(gap);n=np.bincount(z.ravel());big=n>60*R*R;big[0]=False;gap&=~big[z]
     for c in np.unique(z[hip-12*R:hip]):gap[z==c]=False                                        # 큰 빈 곳과 드러난 어깨는 틈이 아니다
     if bottom is not None:      # 상의 안쪽으로 비치는 하의는 언제나 틈이다
         for y in range(hip-12*R,last-6*R):
             x=np.nonzero(on[y])[0]
             if len(x):s=slice(x[0],x[-1]+1);gap[y,s]|=(bottom[y,s,3]>0)&~on[y,s]&~hand[y,s]
-    ok=on&(top[...,:3].astype(int).sum(-1)>420);i=E(~ok if ok.any() else ~on,return_distances=False,return_indices=True);o[gap]=top[i[0][gap],i[1][gap]];return o
+    lum=top[...,:3].astype(int).sum(-1);ok=on&(lum>420)
+    if ok.sum()<on.sum()*.3:v=lum[on];v=np.median(v[v>np.percentile(v,30)]);ok=on&(abs(lum-v)<v*.15)      # 어두운 옷은 밝은 무늬가 아니라 바탕색으로 메운다
+    i=E(~ok if ok.any() else ~on,return_distances=False,return_indices=True);o[gap]=top[i[0][gap],i[1][gap]];return o
