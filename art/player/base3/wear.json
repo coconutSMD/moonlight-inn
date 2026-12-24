@@ -16,7 +16,8 @@
   "id": "costume-003",
   "blue": true,
   "from": "icon",
-  "skirt": true
+  "skirt": true,
+  "high": true
  },
  "005-sky-stripe-shirt": {
   "part": "상의",

@@ -164,6 +164,7 @@ def add(part,name,files,out,blue=False,cid=None):
     book=json.loads(BOOK.read_text(encoding='utf-8'));kd=dict(part=part,slot=slot,id=cid or 'costume-'+name[:3])
     if blue:kd['blue']=True;pics=[unblue(a) for a in pics]
     if one and part=='하의':kd['skirt']=True                                            # 한 장으로 받는 하의는 치마다. 두 다리로 가르지 않고 한 자락으로 움직인다
+    if book.get(name,{}).get('high'):kd['high']=True                                        # 상의 위에 입는 하의라는 표시는 그림을 바꿔도 남긴다
     book[name]=kd;BOOK.write_text(json.dumps(OrderedDict(sorted(book.items())),ensure_ascii=False,indent=1)+'\n',encoding='utf-8')
     (BASE/'wear').mkdir(exist_ok=True);Image.fromarray(pics[0]).save(BASE/f'wear/{name}.png')
     import wear3,export3
@@ -187,11 +188,11 @@ def check(part,name):
     print('\n'.join(bad) or '모든 칸의 자리와 크기가 맞아요')
 def order():
     """겹치는 순서는 게임(dev/index.html)의 표를 그대로 읽는다"""
-    t=(ROOT/'dev/index.html').read_text(encoding='utf-8');i=t.index('const NEW_KEEPER_BASE=');j=t.index('// 입은 것이 모두 새 그림이면',i);return json.loads(subprocess.check_output(['node','-e',t[i:j]+';console.log(JSON.stringify(NEW_KEEPER_ORDER))']))
+    t=(ROOT/'dev/index.html').read_text(encoding='utf-8');i=t.index('const NEW_KEEPER_BASE=');j=t.index('// 입은 것이 모두 새 그림이면',i);return json.loads(subprocess.check_output(['node','-e',t[i:j]+';console.log(JSON.stringify({...NEW_KEEPER_ORDER,tucked:NEW_KEEPER_TUCKED}))']))
 def scenes(outfit,pose,table,swap=None):
     """게임(layNewKeeper)과 같은 방법으로 겹친 512칸 그림들. 서 있는 방향이면 한 장, 동작이면 장면 수만큼. swap은 상의 그림을 바꿔치기한다"""
     import export3 as X
-    own=dict(skin='charcoal',props='props');own.update(outfit);move=pose in X.POSES;still=X.still(pose) if move else pose;L=[]
+    own=dict(skin='charcoal',props='props');own.update(outfit);table=table['tucked'] if 'tucked' in table and (X.OUT/str(own.get('bottom'))/'waist-front.webp').exists() else table;move=pose in X.POSES;still=X.still(pose) if move else pose;L=[]
     def get(who,part):
         for p in (pose,)+((still,) if move and (who in('back','hair','hat','face','ornament') or part=='head') else ()):
             f=X.OUT/str(own.get(who))/f'{part}-{p}.webp'

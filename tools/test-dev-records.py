@@ -700,12 +700,22 @@ def check_costume(browser, url):
             # The hands hang in front of trousers and skirts, and a top trims what would stick out from under it.
             redrawn = json.loads((ROOT / 'art/player/base3/wear.json').read_text(encoding='utf-8'))
             slots = {redrawn[name]['slot']: number for number, name in enumerate(worn, 1)}
-            if 'bottom' in slots:
-                parts = '../../dev/img/innkeeper'
+            parts = '../../dev/img/innkeeper'
+            arms = [f"{parts}/{'light' if paint else 'charcoal'}/arms-{pose}.webp", 0, 0]
+            if 'bottom' in slots and redrawn[worn[slots['bottom'] - 1]].get('high'):
+                # A high waist goes over the top. Only the sleeves come back in front of it.
+                bottom = layers[slots['bottom']]
+                rest = [bottom, arms]
+                if 'top' in slots:
+                    top = layers[slots['top']][0]
+                    rest += [[top, 0, 0, f"{parts}/{worn[slots['bottom'] - 1]}/waist-{pose}.webp", bottom[0]],
+                             [top, 0, 0, f"{parts}/{worn[slots['top'] - 1]}/trunk-{pose}.webp"]]
+                layers = [layers[0], *rest]
+            elif 'bottom' in slots:
                 trim = f"{parts}/{worn[slots['top'] - 1]}/cut-{pose}.webp" if 'top' in slots else ''
                 if trim and (ROOT / 'art/player' / trim).is_file():
                     layers[slots['bottom']].append(trim)
-                layers.insert(slots['bottom'] + 1, [f"{parts}/{'light' if paint else 'charcoal'}/arms-{pose}.webp", 0, 0])
+                layers.insert(slots['bottom'] + 1, arms)
         else:
             cell = (poses.index(pose) + 1) % 8  # The sheets start from the front, four to a row.
             layers = [[f'hd/{name}/standing.png', cell % 4 * 256, cell // 4 * 256]
@@ -731,11 +741,12 @@ def check_costume(browser, url):
                 await art.decode();
                 return art;
             };
-            for(const [path,x,y,trim] of layers){
+            for(const [path,x,y,...trims] of layers){
                 const piece=document.createElement('canvas'), cut=piece.getContext('2d');
                 piece.width=piece.height=dots;
                 cut.drawImage(await load(path),x,y,dots,dots,0,0,dots,dots);
-                if(trim){cut.globalCompositeOperation='destination-out';cut.drawImage(await load(trim),0,0);}
+                cut.globalCompositeOperation='destination-out';
+                for(const trim of trims)cut.drawImage(await load(trim),0,0);
                 pen.drawImage(piece,0,0);
             }
             ctx.imageSmoothingEnabled=fresh;
@@ -1038,7 +1049,8 @@ def check_costume(browser, url):
     expect(page.locator('#loading')).to_be_hidden()
     assert wardrobe()['equipped'] == {'top':'costume-001', 'bottom':'costume-003', 'accessory':'costume-004'}
     click('keeper')
-    expect(page.locator('[data-keeper-info] .keeper-figure img')).to_have_attribute('src', painted)
+    # The figure is drawn at its own size on the screen, so compare the look and not the address.
+    expect_look('[data-keeper-info] .keeper-figure img', '001-white-tee', '003-olive-skirt', paint=True)
     closet.tap()
     choose('상의')
     click('wardrobe-pick')
