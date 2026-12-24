@@ -97,9 +97,10 @@ for f in sorted((ROOT / 'dev/img/innkeeper').glob('*/*.webp')):
         if im.size != size: errors.append(f'{f.relative_to(ROOT)} 은 {size[0]}×{size[1]} 이어야 해요 ({im.size[0]}×{im.size[1]})')
         rgba = im.convert('RGBA')
         soft = sum(n > 0 for n in rgba.getchannel('A').histogram()[1:255])
-        # 표정의 볼과 눈두덩만 몸 색이 비치게 정해진 단계로 흐리다(face3.py의 STEPS).
-        if soft > (10 if wears.get(f.parent.name) == 'face' else 0): errors.append(f'{f.relative_to(ROOT)} 에 반투명한 칸이 있어요')
-        if len(rgba.getcolors(1 << 24)) > 64: errors.append(f'{f.relative_to(ROOT)} 의 색이 너무 많아요')
+        face = wears.get(f.parent.name) == 'face'
+        # 표정의 볼, 눈두덩, 띠의 안쪽 끝만 몸 색이 비치게 정해진 단계로 흐리다(face3.py의 STEPS).
+        if soft > (20 if face else 0): errors.append(f'{f.relative_to(ROOT)} 에 반투명한 칸이 있어요')
+        if len(rgba.getcolors(1 << 24)) > (512 if face else 64): errors.append(f'{f.relative_to(ROOT)} 의 색이 너무 많아요')
 
 if errors:
     print('\n'.join(errors)); sys.exit(1)
