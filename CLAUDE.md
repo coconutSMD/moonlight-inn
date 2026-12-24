@@ -46,8 +46,7 @@
 - 미니게임 첫 플레이 설명서 캡처는 `art/minigames/<sweep|cards|dance|shisen|archery>/guide/`에 있고 `python -I tools/prep-art.py --dev-minigame-guide art`로 게임용 사진을 만든다. 카드 짝 맞추기 캡처는 `python -I tools/capture-cards-guide.py`, 사천성 캡처는 `python -I tools/capture-shisen-guide.py`, 양궁 캡처는 `python -I tools/capture-archery-guide.py`(세 도구 모두 Codex 테스트 주소, 설명서 표시 위치도 출력)가 실제 게임에서 다시 찍는다.
 - 사천성(두 판 공통, `MINIGAMES`의 `shisen`·`playShisen`·`shisen*`): 같은 그림 두 장을 두 번 이하로 꺾이는 선으로 이어 없앤다. 판 바깥 한 줄로도 돌아갈 수 있다. 등급별 6×4·8×4·8×5·10×5, 그림 6·8·10·14종, 50·55·60·60초(개발판 v2.4). 판은 `shisenDeal`이 빈 판에서 ‘지금 이어지는 두 칸’에 한 쌍씩(안쪽부터, 짝은 되도록 바로 옆 칸이 아닌 곳에) 놓아 늘 끝까지 풀린다. 같은 그림인데 이을 수 없는 짝을 고르면 `miss`초(1·1·2·3), 이을 짝이 없어 남은 패를 같은 칸에 다시 섞으면 `shuffle`초(5·5·8·10)를 빼고 시간 막대가 붉게 깜빡인다. 위쪽 띠에는 맞춘 짝과 목표를 표시하고 규칙은 설명서에만 쓴다. 패는 HTML 단추, 선은 SVG(엔진 없음). 낮은 화면에서 패가 46px보다 작아지면 다섯 줄 판을 네 줄(10×4·13×4)로 눕힌다. 패 그림은 `shisenPictures`가 고른다(개발판 v2.7): 일반·희귀 작물 24종, 레어 작물+요리, 고급 요리 그림. 묶음이 모자라면 재료 아이콘을 더한다. 그림은 패의 88% 크기. 설명서 사진은 `make-public.py`가 공개판에서 뺀다.
 - 양궁(`MINIGAMES`의 `archery`·`playArchery`·`archery*`): 활을 당기는 장면 뒤에 과녁과 조준점이 나온다. 오른쪽 아래 손잡이를 민 방향과 정도만큼 조준점이 움직이고, 왼쪽 아래 ‘쏘기’나 스페이스바, 제한 시간 종료로 쏜다. 바람은 모든 등급이 세기 1~10m/s·방향 360도로 한 발마다 무작위(`ARCHERY_WIND`)이며 1m/s에 과녁 줄 한 칸씩 화살을 민다. 모든 등급이 다섯 발을 다 쏘고 목표는 15·25·30·35·40점이다. 챌린지 순위는 최고 점수, 같은 점수면 시간 순서이며 시간은 화면에 표시하지 않는다(`archeryRecord`). 장면은 `lib/archery-scene.js`(three.js로 그린 숲, `lib/archery-kit.min.js`와 함께 양궁을 할 때만 불러옴)가 그리고, 그래픽 가속이 없거나 느린 기기·‘가벼운 화면’·불러오기 실패 때는 코드로 그린 2D 도트 장면으로 한다. 규칙은 `playArchery` 하나뿐이다. 묶음은 `tools/archery/`에서 `npm install && npm run build`, 여관 주인이 활을 당기는 24장은 `python tools/hd-wear/archer.py` → `python -I tools/prep-art.py --dev-costumes art`로 만든다. [양궁 규칙](docs/여관-주인.md#양궁)
-- 그릇 찾기(개발판 전용, `MINIGAMES`의 `bowls`·`playBowls`·`bowls*`): 만난 손님 한 명이 그릇 하나에 숨고, 섞인 뒤 그 그릇을 고르면 라운드를 넘긴다. 3라운드. 틀리거나 시간이 다 되면 손님 자리를 보여 주고 기회를 줄인 뒤 같은 라운드를 새로 섞는다. 섞는 순서는 `bowlsPlan`이 미리 정한다. 엔진 없이 HTML 단추를 옮기고, 멈춘 동안에는 판을 가린다. 그릇은 임시 코드 그림(`BOWL_ART`)이며 [요청문](docs/미니게임-그림-요청문.md)으로 받은 그림으로 바꾼다. 설명서 캡처는 `python -I tools/capture-bowls-guide.py`. 공개판에 낼 때는 개발판 전용 표시를 풀고 랭킹 서버가 `bowls` 기록을 받도록 고친다. [그릇 찾기 규칙](docs/여관-주인.md#그릇-찾기)
-- 일반 모험과 영웅 챌린지의 모든 게임이 `adventurePlay`를 함께 쓴다. 첫 줄은 짝 또는 라운드 진행도, 기회, 챌린지 기록과 버튼이다. 다음 줄은 남은 초와 시간 막대다.
+- 일반 모험과 영웅 챌린지 다섯 게임이 `adventurePlay`를 함께 쓴다. 첫 줄은 짝 또는 라운드 진행도, 기회, 챌린지 기록과 버튼이다. 다음 줄은 남은 초와 시간 막대다.
 - 미니게임 진행 화면 UI 원본은 `art/ui/minigame/`에 있고 `python -I tools/prep-art.py --dev-minigame-ui art`로 `dev/img/adventure/play-*.webp`를 만든다.
 - 로딩 화면 일러스트 원본은 `art/ui/loading/`에 있고 `python -I tools/prep-art.py --dev-loading art`로 `dev/img/loading/`을 만든다. 화면에서는 자르지 않고 맞춰 줄인다.
 - 여관 주인(플레이어) 내정보 패널 원본은 `art/ui/innkeeper-hud/`, 플레이어 8방향 서 있는 그림은 `art/player/standing/`에 있고 `python -I tools/prep-art.py --dev-keeper-hud art`로 `dev/img/keeper/`를 만든다. [여관 주인 규칙](docs/여관-주인.md)
@@ -93,7 +92,7 @@ node tools/test-dev-guests.js   # 개발판 빈방, 방문 확률, 투숙 기록
 python tools/test-home-events.py # 다른 탭·창·뒷마당에서 알림 보류와 여관 복귀 확인
 node tools/test-shisen.js       # 개발판 사천성: 길 찾기, 늘 풀리는 판, 막혔을 때 섞기
 node tools/test-archery.js      # 양궁: 바람과 점수, 조준점 움직임, 등급별 난이도
-node tools/test-bowls.js        # 개발판 그릇 찾기: 섞는 순서, 등급별 난이도
+node tools/test-gambler.js      # 개발판 도박꾼: 방문 일정, 판돈 정산, 저장 복원, 그릇 찾기
 node tools/test-seed-crop.js    # 개발판 씨앗·작물 얻기: 상점 씨앗 탭, 전투 클리어, 출석, 강담 작물
 python -I tools/test-hires.py   # 고화질 배율표·WebP 한계·9칸 틀 자르는 위치·pixelated 남긴 곳
 ```
@@ -373,6 +372,10 @@ python -I tools/test-hires.py   # 고화질 배율표·WebP 한계·9칸 틀 자
 ## 개발판 방랑 상인
 
 여관 4레벨에서 방랑 상인 강담을 만난다. 첫 안내를 마치면 게시판 왼쪽에서 1시간 동안 전리품을 팔고, 떠난 뒤 4시간이 지나면 다시 온다. 영업 중에는 강담 머리 위에 시계 아이콘과 출발까지 남은 시간을, 부재중에는 여관 화면 오른쪽에 다음 방문까지 남은 시간을 표시한다. 한 묶음을 사면 구매 횟수가 1회 늘어난다. 10회 구매하면 2레벨이 되고 다음 방문부터 손수레를 끌고 와 4칸을 진열한다(농장이 있으면 감자·당근·무 묶음 포함). 이후 20회 더 구매해도 2레벨을 유지한다. 강담의 모션은 손님 그림 변환기를 쓰고 방문 시각·재고·누적 구매 횟수는 별도로 저장한다. [첫 만남·상점 규칙과 여관 4레벨](docs/캐릭터/강담.md)
+
+## 개발판 도박꾼
+
+여관 8레벨부터 도박꾼이 3시간마다 식당 왼쪽에 와서 30분 머문다. 누르면 전용 창에서 게임을 골라 500골드를 건다. 이길 때마다 두 배(1,000·2,000·4,000골드)가 되고, 받고 끝내거나 이어서 걸며 지면 모두 잃는다. 방문마다 한 번 도전한다. 지금 게임은 ‘그릇 찾기’(`playBowls`) 하나이고 일반 모험·영웅 챌린지·랭킹에는 넣지 않는다. 결과는 고르는 순간 저장하고, 결과 전에 앱이 꺼지면 걸린 골드를 돌려준다. 도박꾼·그릇 그림과 한 마디는 임시다. [도박꾼 규칙과 그림 요청문](docs/캐릭터/도박꾼.md)
 
 ## 개발판 손님 규칙
 - 하단 메뉴는 가방·도감·여관·유물·상점 순서다. 두 판 모두 여관 3레벨부터 상점과 코스튬 뽑기를 연다. 여관 티켓은 1장에 5,000골드이며 캐시 상점에서 1장으로 코스튬 뽑기권 1장을 교환할 수 있다. 여관 2레벨부터 웰컴 이벤트로 받은 애플북은 내 정보의 옷장에서 착용할 수 있다. 설정은 오른쪽 위 업데이트 뉴스 옆에서 팝업으로 열며, 닫으면 보던 화면으로 돌아간다.

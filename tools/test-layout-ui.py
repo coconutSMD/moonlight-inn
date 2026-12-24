@@ -846,6 +846,17 @@ def open_ticket_page(browser, url, *, capture=False, **extra):
     return ctx, page, start
 
 
+def open_gambler(browser, url, *, capture=False, guide=False, size=(1280, 850), **extra):
+    """An eight-level inn on the gambler's first visit, with his window open."""
+    ctx, page, start = open_ticket_page(browser, url, capture=capture, **{
+        "inn": 8, "gold": 9000, "hotSpringLevel": 3, "saunaLevel": 1, "restaurantBuilt": True, "restaurantLevel": 2,
+        "yardGuide": "read", "guestWorld": {"bagUnlocked": True}, "minigameGuides": {} if guide else {"bowls": True}, **extra})
+    page.set_viewport_size(dict(zip(("width", "height"), size)))
+    page.locator(".gambler-actor:enabled").tap()
+    expect(page.locator(".gm-bubble p")).not_to_be_empty()
+    return ctx, page, start
+
+
 def check_board_adventure_levels(browser, url):
     ctx, page, start = open_ticket_page(browser, url, inn=2, buildEnd=5000)
     page.locator('.village-board').tap()
@@ -886,7 +897,7 @@ def check_board_adventure_levels(browser, url):
             Math.abs(mid(text.getBoundingClientRect()) - mid(go)) < 1;
     }''')
     challenge.tap()
-    expect(page.locator('.challenge-card')).to_have_count(6)
+    expect(page.locator('.challenge-card')).to_have_count(5)
     page.get_by_role('button', name='뒤로', exact=True).tap()
     expect(grades.nth(1)).to_have_attribute('aria-checked', 'true')
     for i in (2, 3):
@@ -914,7 +925,7 @@ def open_adventure_game(browser, url, game, *, grade="일반", capture=False, gu
         let rolls=2, seed=229;
         Math.random=()=>rolls-- > 0 ? roll : (seed=(Math.imul(1664525,seed)+1013904223)>>>0)/4294967296;
         try {document.querySelector('[data-act=adv-play]').click()} finally {Math.random=random}
-    }""", {"sweep": .08, "dance": .25, "cards": .42, "shisen": .58, "archery": .75, "bowls": .92}[game])
+    }""", {"sweep": .1, "dance": .3, "cards": .5, "shisen": .7, "archery": .98}[game])
     return ctx, page
 
 
@@ -941,7 +952,7 @@ def check_adventure_guides(browser, url):
     """The timer stays still under help. All three pages must clear the wooden frame."""
     games = {"sweep": ("라운드 1/5", "7초"), "dance": ("라운드 1/3", "15초"),
              "cards": ("짝 0/3", "5초"), "shisen": ("짝 0/12", "50초"),
-             "archery": ("점수 0/15", "15초"), "bowls": ("라운드 1/3", "6초")}
+             "archery": ("점수 0/15", "15초")}
     for game, (progress, time) in games.items():
         ctx, page = open_adventure_game(browser, url, game, guide=True)
         guide = page.locator(".adv-guide-pop")
@@ -949,7 +960,7 @@ def check_adventure_guides(browser, url):
         expect(page.locator(".adv-round")).to_have_text(progress)
         expect(page.locator(".adv-time span")).to_have_text(time)
         leaders = {"sweep": "20.12초", "dance": "19.86초", "cards": "6.35초", "shisen": "27.42초",
-                   "archery": "45점", "bowls": "38.90초"}
+                   "archery": "45점"}
         expect(page.locator(".adv-leader bdi")).to_have_text("별밤지기")
         expect(page.locator(".adv-leader b")).to_have_text(leaders[game])
         expect(page.locator(".adv-best")).to_have_count(0)
@@ -1008,63 +1019,6 @@ def check_shisen_shuffle(browser, url):
         assert page.evaluate("""() => Object.keys(JSON.parse(localStorage.getItem(
             'test:codex:dev:moonlight-inn-v1')).challengeRecords).length""") == 0
         ctx.close()
-
-
-def pick_bowl(page, right=True):
-    """Wait until the bowls stop, then tap the one above the hidden guest or any other bowl."""
-    expect(page.locator(".adv-field.bowls")).to_have_attribute("data-phase", "pick", timeout=20000)
-    index = page.evaluate("""right => {
-        const home = document.querySelector('.bw-guest').style.transform;
-        return [...document.querySelectorAll('.bw-bowl')].findIndex(el => (el.style.transform === home) === right);
-    }""", right)
-    page.locator(".bw-bowl").nth(index).tap()
-
-
-def check_bowls(browser, url):
-    """Follow the guest for three rounds. A wrong bowl costs a chance and repeats the round; pausing stops the shuffle."""
-    ctx, page = open_adventure_game(browser, url, "bowls")
-    errors = []
-    page.on("pageerror", lambda e: errors.append(str(e)))
-    field, progress, chances = page.locator(".adv-field.bowls"), page.locator(".adv-round"), page.locator(".adv-lives i.on")
-    expect(field).to_have_attribute("data-phase", "shuffle", timeout=15000)
-    expect(page.locator(".bw-guest")).to_be_hidden()
-    page.locator('[data-act="adv-quit"]').tap()
-    still = lambda: page.evaluate("[...document.querySelectorAll('.bw-bowl')].map(el => el.style.transform).join()")
-    before = still()
-    expect(page.locator(".bw-board")).to_be_hidden()
-    page.wait_for_timeout(400)
-    assert still() == before
-    page.locator('[data-act="adv-quit-no"]').tap()
-    pick_bowl(page, right=False)
-    expect(chances).to_have_count(2)
-    expect(page.locator(".bw-guest")).to_be_visible()
-    for n in range(1, 4):
-        expect(progress).to_have_text(f"라운드 {n}/3")
-        expect(field).to_have_attribute("data-phase", "shuffle", timeout=15000)
-        pick_bowl(page)
-        expect(page.locator(".bw-bowl.yes")).to_have_count(1)
-    expect(page.locator(".adv-result-ok")).to_have_text("모험 성공!")
-    ctx.close()
-
-    # Two wrong bowls end every grade above the first. Bowls stay large enough to tap and inside the field.
-    ctx, page = open_adventure_game(browser, url, "bowls", grade="고급")
-    page.on("pageerror", lambda e: errors.append(str(e)))
-    for width, height in ((1376, 1032), (1183, 842), (1024, 600), (800, 550)):
-        page.set_viewport_size({"width": width, "height": height})
-        page.wait_for_function("""() => {
-            const f = document.querySelector('.adv-field.bowls').getBoundingClientRect();
-            return [...document.querySelectorAll('.bw-bowl')].every(el => {
-                const r = el.getBoundingClientRect();
-                return r.width >= 44 && r.height >= 44 && r.left >= f.left && r.right <= f.right && r.top >= f.top && r.bottom <= f.bottom;
-            });
-        }""", timeout=4000)
-    pick_bowl(page, right=False)
-    expect(page.locator(".adv-lives i.on")).to_have_count(1)
-    expect(page.locator(".adv-field.bowls")).to_have_attribute("data-phase", "shuffle", timeout=15000)
-    pick_bowl(page, right=False)
-    expect(page.locator(".adv-pop")).to_contain_text("모험 실패", timeout=5000)
-    assert not errors, errors
-    ctx.close()
 
 
 def check_challenge_shisen(browser, url):
@@ -1304,6 +1258,142 @@ def check_archery_scene(browser, url):
     ctx.close()
 
 
+def play_bowls(page, picks, wait=0):
+    """Drive a paused clock. Each pick is right, wrong or timeout, made wait ms after the bowls stop."""
+    for pick in picks:
+        for _ in range(200):
+            if page.locator(".adv-field.bowls").get_attribute("data-phase") == "pick":
+                break
+            page.clock.run_for(100)
+        else:
+            raise AssertionError("bowls never stopped")
+        if pick == "timeout":
+            page.clock.run_for(10000)
+            continue
+        page.clock.run_for(wait)
+        page.evaluate("""right => {
+            const home = document.querySelector('.bw-guest').style.transform;
+            [...document.querySelectorAll('.bw-bowl')].find(el => (el.style.transform === home) === right)
+                .dispatchEvent(new PointerEvent('pointerdown', {bubbles: true, cancelable: true}));
+        }""", pick == "right")
+
+
+def check_gambler(browser, url):
+    """Every ending of a bet, including leaving at an awkward moment, pays exactly what the rules say."""
+    key = "test:codex:dev:moonlight-inn-v1"
+    saved = lambda page: page.evaluate("k => { const s = JSON.parse(localStorage.getItem(k)); return [s.gold, s.gambler.run]; }", key)
+    act = lambda page, name: page.locator(f'#layer [data-act="{name}"]').tap()
+    for case, picks, gold in (("lose", ["wrong"], 8500), ("timeout", ["timeout"], 8500), ("take", ["right"], 9500),
+                              ("sweep", ["right"] * 3, 12500), ("greed", ["right", "wrong"], 8500), ("quit", [], 8500),
+                              ("reload in play", [], 9000), ("reload after a miss", ["wrong"], 8500),
+                              ("reload with a pot", ["right"], 9500), ("leave the guide", [], 9000)):
+        ctx, page, start = open_gambler(browser, url, guide=case == "leave the guide")
+        errors = []
+        page.on("pageerror", lambda e: errors.append(str(e)))
+        act(page, "gambler-start")
+        expect(page.locator(".adv-field.bowls.ready")).to_have_count(1)
+        assert saved(page)[0] == 8500, case
+        if case == "leave the guide":
+            expect(page.locator("#layer .adv-guide")).to_be_visible()
+        else:
+            page.clock.pause_at(start + timedelta(seconds=1))
+            page.clock.run_for(400)
+        for n, pick in enumerate(picks):
+            play_bowls(page, [pick])
+            if case.startswith("reload after"):
+                break
+            page.clock.run_for(2500)
+            if n + 1 < len(picks):
+                act(page, "gambler-next")
+                expect(page.locator(".adv-field.bowls.ready")).to_have_count(1)
+        if case == "take":
+            act(page, "gambler-take")
+        elif case in ("quit", "leave the guide"):
+            act(page, "adv-quit")
+            act(page, "adv-quit-yes")
+            page.clock.run_for(2500)
+        elif case.startswith("reload"):
+            page.clock.resume()
+            page.reload()
+            expect(page.locator("#loading")).to_be_hidden(timeout=30000)
+        assert saved(page) == [gold, None], (case, saved(page))
+        if case in ("lose", "timeout", "sweep", "greed", "quit"):
+            act(page, "gambler-home")
+        if case.startswith("reload"):
+            page.locator(".gambler-actor:enabled").tap()
+        # One bet per visit, except when the first round never began.
+        go = page.locator(".gm-bet .adv-go")
+        if case == "leave the guide":
+            expect(go).to_be_enabled()
+        else:
+            expect(go).to_be_disabled()
+            expect(go).to_have_text("다음 방문에 또 만나요")
+        assert not errors, (case, errors)
+        ctx.close()
+
+
+def check_gambler_window(browser, url):
+    """He stands left of the restaurant, leans over his window, and leaves on time."""
+    ctx, page, start = open_gambler(browser, url, gold=499)
+    expect(page.locator(".gm-bet .adv-go")).to_be_disabled()
+    expect(page.locator(".gm-bet .adv-go")).to_have_text("골드가 모자라요")
+    line = page.locator(".gm-bubble p").inner_text()
+    page.locator(".gm-bubble").tap()
+    expect(page.locator(".gm-bubble p")).not_to_have_text(line)
+    for width, height in ((1366, 1024), (1180, 820), (1280, 720), (1024, 600), (960, 540), (1920, 1080)):
+        page.set_viewport_size({"width": width, "height": height})
+        page.wait_for_timeout(150)
+        bad = page.evaluate("""() => {
+            const box = q => document.querySelector(q).getBoundingClientRect(), bad = [];
+            const top = box('#top').bottom, tabs = box('#tabs').top, frame = box('.adv-body');
+            const lean = box('.gm-lean>img'), bubble = box('.gm-bubble'), text = box('.gm-bubble p');
+            if (lean.top < top - 1) bad.push('head under the top bar ' + lean.top + ' ' + top);
+            if (box('#layer .adv').bottom > tabs + 1) bad.push('window over the tabs');
+            if (bubble.top < top - 1 || bubble.right > innerWidth || text.height > bubble.height || text.width > bubble.width) bad.push('bubble');
+            if (lean.right - lean.width * .12 > bubble.left + 1 && lean.width > bubble.left - lean.left + 40) bad.push('bubble over the gambler');
+            const body = document.querySelector('.adv-body');
+            if (body.scrollHeight > body.clientHeight + 1) bad.push('scroll ' + body.scrollHeight + '/' + body.clientHeight);
+            for (const b of document.querySelectorAll('.gm button')) {
+                const r = b.getBoundingClientRect();
+                if (r.width < 43.5 || r.height < 43.5 || r.bottom > frame.bottom + 1 || r.top < frame.top - 1 || b.scrollWidth > b.clientWidth + 1) bad.push(b.className + JSON.stringify(r));
+            }
+            const hit = (a, b) => a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1;
+            const parts = [...document.querySelectorAll('.gm-tools button,.gm .challenge-card,.gm-bet>*')].map(e => e.getBoundingClientRect());
+            parts.forEach((a, i) => parts.slice(i + 1).forEach(b => { if (hit(a, b)) bad.push('overlap'); }));
+            const yard = box('.yard-arrow');
+            if (['#gambler-leaves', '#keeper-hud'].some(q => hit(yard, box(q)))) bad.push('yard arrow');
+            const him = box('.gambler-actor'), food = box('.restaurant'), sign = box('#gambler-leaves');
+            if ((him.left + him.right) / 2 >= food.left || sign.left < 0) bad.push('place');
+            return bad;
+        }""")
+        assert not bad, (width, height, bad)
+        page.locator('#layer [data-act="gambler-rules"]').tap()
+        page.wait_for_timeout(100)
+        assert page.locator(".adv-body").evaluate("b => { const p = b.querySelector('.adv-pop').getBoundingClientRect(), r = b.getBoundingClientRect(); return p.top >= r.top - 1 && p.bottom <= r.bottom + 1; }"), (width, height)
+        page.locator('#layer [data-act="gambler-rules-close"]').tap()
+    # The window closes when his half hour ends; he returns three hours after he first came.
+    page.clock.set_fixed_time(start + timedelta(minutes=31))
+    expect(page.locator("#layer")).to_be_hidden(timeout=5000)
+    expect(page.locator(".gambler-actor")).to_be_hidden()
+    timer = page.locator("#gambler-return")
+    expect(timer).to_be_visible()
+    page.clock.set_fixed_time(start + timedelta(minutes=70))
+    expect(page.locator("#merchant-return")).to_be_visible(timeout=5000)
+    page.wait_for_timeout(1200)
+    assert page.evaluate("""() => {
+        const [a, b, c] = ['#gambler-return', '#merchant-return', '#event-dock'].map(q => document.querySelector(q).getBoundingClientRect());
+        return a.right <= b.left && c.top >= Math.max(a.bottom, b.bottom);
+    }""")
+    page.clock.set_fixed_time(start + timedelta(minutes=181))
+    expect(page.locator(".gambler-actor:enabled")).to_be_visible(timeout=5000)
+    expect(timer).to_be_hidden()
+    ctx.close()
+    ctx, page, _ = open_ticket_page(browser, url, inn=7, yardGuide="read", restaurantBuilt=True, guestWorld={"bagUnlocked": True})
+    page.wait_for_timeout(1200)
+    expect(page.locator(".gambler-actor")).to_be_hidden()
+    ctx.close()
+
+
 def check_challenge_archery(browser, url):
     """The best score leads. Time only breaks ties and is never shown. The preview leader has 45 points."""
     storage = "test:codex:dev:moonlight-inn-v1"
@@ -1369,7 +1459,7 @@ def check_challenge(browser, url):
         page.locator(".village-board").tap()
         page.locator('[data-act="adventure"]').tap()
         page.locator('[data-act="adv-challenge"]').tap()
-        expect(page.locator(".challenge-card")).to_have_count(6)
+        expect(page.locator(".challenge-card")).to_have_count(5)
         expect(page.locator('[data-act="challenge-rank"]')).to_have_count(0)
         card = page.locator(".challenge-card[data-id=cards]")
         expect(card.locator("strong")).to_have_text(before)
@@ -4210,7 +4300,7 @@ def check_inn_center(browser, url):
                 return box.width>0 && Math.abs(box.left+box.width/2-innerWidth/2)<0.5;
             }""")
             if level >= 4:
-                timer = page.locator('.merchant-leaves')
+                timer = page.locator('#merchant-leaves')
                 expect(timer).to_be_visible()
                 assert timer.bounding_box()["height"] >= 43.9
             if w == 320 and level in (4, 5):
@@ -4242,8 +4332,8 @@ def check_market_targets(page):
         }""", arg=old_box)
         targets = page.evaluate("""() => {
             const box = sel => document.querySelector(sel).getBoundingClientRect();
-            const m=box('.merchant-actor'), b=box('.village-board'), inn=box('#world .inn'), timer=box('.merchant-leaves');
-            const clock=box('.merchant-leaves img'), label=box('.merchant-leaves span'), hud=box('#keeper-hud');
+            const m=box('.merchant-actor:not(.gambler-actor)'), b=box('.village-board'), inn=box('#world .inn'), timer=box('#merchant-leaves');
+            const clock=box('#merchant-leaves img'), label=box('#merchant-leaves span'), hud=box('#keeper-hud');
             const center=m.left+m.width/2, half=Math.max(44,m.width)/2, y=Math.min(m.bottom,b.bottom)-8;
             const left=Math.min(center-half,timer.left), right=Math.max(center+half,timer.right);
             const gap=(right+b.left)/2, innGap=(b.right+inn.left)/2;
@@ -4548,10 +4638,10 @@ def check_merchant(browser, url):
     expect(guide).to_contain_text("2 / 2")
     guide.get_by_role("button", name="확인").tap()
     trader = page.get_by_role("button", name="방랑 상인 강담의 상점")
-    sprite = page.locator(".merchant-actor .guest-sprite")
+    sprite = page.locator(".merchant-actor:not(.gambler-actor) .guest-sprite")
     expect(sprite).to_have_attribute("data-sheet", asset_url("img/guests/gangdam/idle.webp"))
     expect(page.locator('#tabs [data-tab=shop]')).to_be_enabled()
-    departure = trader.locator(".merchant-leaves")
+    departure = trader.locator("#merchant-leaves")
     expect(trader.get_by_text("상점", exact=True)).to_have_count(0)
     expect(departure).to_be_visible()
     expect(departure).to_contain_text("1시간 후 출발")
@@ -4640,7 +4730,7 @@ def check_merchant(browser, url):
     expect(departure).to_contain_text("초 후 출발")
     advance_to(visit + 3600000)
     expect(shop).to_have_count(0)
-    expect(page.locator(".merchant-actor")).to_have_attribute("data-phase", "departing")
+    expect(page.locator(".merchant-actor:not(.gambler-actor)")).to_have_attribute("data-phase", "departing")
     expect(sprite).to_have_attribute("data-sheet", asset_url("img/guests/gangdam/side-right.webp"))
     expect(departure).to_be_hidden()
     expect(timer).to_contain_text("강담 방문까지")
@@ -4704,11 +4794,12 @@ if __name__ == "__main__":
         check_board_adventure_levels(browser, url)
         check_adventure_guides(browser, url)
         check_shisen_shuffle(browser, url)
-        check_bowls(browser, url)
         check_challenge_shisen(browser, url)
         check_archery(browser, url)
         check_archery_scene(browser, url)
         check_challenge_archery(browser, url)
+        check_gambler(browser, url)
+        check_gambler_window(browser, url)
         check_challenge(browser, url)
         check_inn_five_price(browser, url)
         check_farm_recipe_book(browser, url)
