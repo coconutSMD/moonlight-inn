@@ -886,7 +886,7 @@ def check_board_adventure_levels(browser, url):
             Math.abs(mid(text.getBoundingClientRect()) - mid(go)) < 1;
     }''')
     challenge.tap()
-    expect(page.locator('.challenge-card')).to_have_count(5)
+    expect(page.locator('.challenge-card')).to_have_count(6)
     page.get_by_role('button', name='뒤로', exact=True).tap()
     expect(grades.nth(1)).to_have_attribute('aria-checked', 'true')
     for i in (2, 3):
@@ -914,7 +914,7 @@ def open_adventure_game(browser, url, game, *, grade="일반", capture=False, gu
         let rolls=2, seed=229;
         Math.random=()=>rolls-- > 0 ? roll : (seed=(Math.imul(1664525,seed)+1013904223)>>>0)/4294967296;
         try {document.querySelector('[data-act=adv-play]').click()} finally {Math.random=random}
-    }""", {"sweep": .1, "dance": .3, "cards": .5, "shisen": .7, "archery": .98}[game])
+    }""", {"sweep": .08, "dance": .25, "cards": .42, "shisen": .58, "archery": .75, "bowls": .92}[game])
     return ctx, page
 
 
@@ -941,7 +941,7 @@ def check_adventure_guides(browser, url):
     """The timer stays still under help. All three pages must clear the wooden frame."""
     games = {"sweep": ("라운드 1/5", "7초"), "dance": ("라운드 1/3", "15초"),
              "cards": ("짝 0/3", "5초"), "shisen": ("짝 0/12", "50초"),
-             "archery": ("점수 0/15", "15초")}
+             "archery": ("점수 0/15", "15초"), "bowls": ("라운드 1/3", "6초")}
     for game, (progress, time) in games.items():
         ctx, page = open_adventure_game(browser, url, game, guide=True)
         guide = page.locator(".adv-guide-pop")
@@ -949,7 +949,7 @@ def check_adventure_guides(browser, url):
         expect(page.locator(".adv-round")).to_have_text(progress)
         expect(page.locator(".adv-time span")).to_have_text(time)
         leaders = {"sweep": "20.12초", "dance": "19.86초", "cards": "6.35초", "shisen": "27.42초",
-                   "archery": "45점"}
+                   "archery": "45점", "bowls": "38.90초"}
         expect(page.locator(".adv-leader bdi")).to_have_text("별밤지기")
         expect(page.locator(".adv-leader b")).to_have_text(leaders[game])
         expect(page.locator(".adv-best")).to_have_count(0)
@@ -1008,6 +1008,63 @@ def check_shisen_shuffle(browser, url):
         assert page.evaluate("""() => Object.keys(JSON.parse(localStorage.getItem(
             'test:codex:dev:moonlight-inn-v1')).challengeRecords).length""") == 0
         ctx.close()
+
+
+def pick_bowl(page, right=True):
+    """Wait until the bowls stop, then tap the one above the hidden guest or any other bowl."""
+    expect(page.locator(".adv-field.bowls")).to_have_attribute("data-phase", "pick", timeout=20000)
+    index = page.evaluate("""right => {
+        const home = document.querySelector('.bw-guest').style.transform;
+        return [...document.querySelectorAll('.bw-bowl')].findIndex(el => (el.style.transform === home) === right);
+    }""", right)
+    page.locator(".bw-bowl").nth(index).tap()
+
+
+def check_bowls(browser, url):
+    """Follow the guest for three rounds. A wrong bowl costs a chance and repeats the round; pausing stops the shuffle."""
+    ctx, page = open_adventure_game(browser, url, "bowls")
+    errors = []
+    page.on("pageerror", lambda e: errors.append(str(e)))
+    field, progress, chances = page.locator(".adv-field.bowls"), page.locator(".adv-round"), page.locator(".adv-lives i.on")
+    expect(field).to_have_attribute("data-phase", "shuffle", timeout=15000)
+    expect(page.locator(".bw-guest")).to_be_hidden()
+    page.locator('[data-act="adv-quit"]').tap()
+    still = lambda: page.evaluate("[...document.querySelectorAll('.bw-bowl')].map(el => el.style.transform).join()")
+    before = still()
+    expect(page.locator(".bw-board")).to_be_hidden()
+    page.wait_for_timeout(400)
+    assert still() == before
+    page.locator('[data-act="adv-quit-no"]').tap()
+    pick_bowl(page, right=False)
+    expect(chances).to_have_count(2)
+    expect(page.locator(".bw-guest")).to_be_visible()
+    for n in range(1, 4):
+        expect(progress).to_have_text(f"라운드 {n}/3")
+        expect(field).to_have_attribute("data-phase", "shuffle", timeout=15000)
+        pick_bowl(page)
+        expect(page.locator(".bw-bowl.yes")).to_have_count(1)
+    expect(page.locator(".adv-result-ok")).to_have_text("모험 성공!")
+    ctx.close()
+
+    # Two wrong bowls end every grade above the first. Bowls stay large enough to tap and inside the field.
+    ctx, page = open_adventure_game(browser, url, "bowls", grade="고급")
+    page.on("pageerror", lambda e: errors.append(str(e)))
+    for width, height in ((1376, 1032), (1183, 842), (1024, 600), (800, 550)):
+        page.set_viewport_size({"width": width, "height": height})
+        page.wait_for_function("""() => {
+            const f = document.querySelector('.adv-field.bowls').getBoundingClientRect();
+            return [...document.querySelectorAll('.bw-bowl')].every(el => {
+                const r = el.getBoundingClientRect();
+                return r.width >= 44 && r.height >= 44 && r.left >= f.left && r.right <= f.right && r.top >= f.top && r.bottom <= f.bottom;
+            });
+        }""", timeout=4000)
+    pick_bowl(page, right=False)
+    expect(page.locator(".adv-lives i.on")).to_have_count(1)
+    expect(page.locator(".adv-field.bowls")).to_have_attribute("data-phase", "shuffle", timeout=15000)
+    pick_bowl(page, right=False)
+    expect(page.locator(".adv-pop")).to_contain_text("모험 실패", timeout=5000)
+    assert not errors, errors
+    ctx.close()
 
 
 def check_challenge_shisen(browser, url):
@@ -1312,7 +1369,7 @@ def check_challenge(browser, url):
         page.locator(".village-board").tap()
         page.locator('[data-act="adventure"]').tap()
         page.locator('[data-act="adv-challenge"]').tap()
-        expect(page.locator(".challenge-card")).to_have_count(5)
+        expect(page.locator(".challenge-card")).to_have_count(6)
         expect(page.locator('[data-act="challenge-rank"]')).to_have_count(0)
         card = page.locator(".challenge-card[data-id=cards]")
         expect(card.locator("strong")).to_have_text(before)
@@ -4647,6 +4704,7 @@ if __name__ == "__main__":
         check_board_adventure_levels(browser, url)
         check_adventure_guides(browser, url)
         check_shisen_shuffle(browser, url)
+        check_bowls(browser, url)
         check_challenge_shisen(browser, url)
         check_archery(browser, url)
         check_archery_scene(browser, url)
