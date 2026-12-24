@@ -336,4 +336,21 @@ if (api.PUBLIC !== undefined) {
   assert.strictEqual(api.innkeeperName({}), '', '별명 저장값이 잘못되면 다시 서명해요');
 }
 
+// 그림 한 장을 펼치면 가로×세로×4바이트를 쓴다. 파일은 15KB여도 빈 칸이 많은 큰 그림은 아이패드의 창을 꺼뜨린다.
+{
+  const heavy = [], dir = path.join(__dirname, '..', 'dev', 'img'), head = Buffer.alloc(30);
+  for (const name of fs.readdirSync(dir, { recursive: true })) {
+    if (!name.endsWith('.webp')) continue;
+    const file = fs.openSync(path.join(dir, name), 'r');
+    fs.readSync(file, head, 0, 30, 0);
+    fs.closeSync(file);
+    const kind = head.toString('latin1', 12, 16), bits = head.readUInt32LE(21);
+    const [w, h] = kind === 'VP8X' ? [1 + head.readUIntLE(24, 3), 1 + head.readUIntLE(27, 3)]
+      : kind === 'VP8L' ? [1 + (bits & 16383), 1 + (bits >>> 14 & 16383)]
+      : [head.readUInt16LE(26) & 16383, head.readUInt16LE(28) & 16383];
+    if (w * h * 4 > 40 * 1048576) heavy.push(`${name} ${w}×${h} ${Math.round(w * h * 4 / 1048576)}MB`);
+  }
+  assert.deepStrictEqual(heavy, [], '펼치면 40MB가 넘는 그림이 있어요. 빈 칸을 자르거나 장면을 나눠 주세요');
+}
+
 console.log('world OK');

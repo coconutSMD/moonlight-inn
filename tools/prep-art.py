@@ -1516,6 +1516,21 @@ def prepare_village_board(art, check_only):
                     strip.paste(native.crop((x, y, x + 320, y + 160)), (0, i * 160))
                 save(strip, out / f'portal-{side}.webp')
 
+# 수증기 24장에서 김이 지나는 자리. dev/index.html의 .sauna-art>span::after 위치와 같아야 한다.
+SAUNA_STEAM = (456, 16, 568, 536)
+
+def crop_steam(image, source):
+    # 빈 칸까지 담으면 한 장이 메모리 60MB를 쓴다. 김이 있는 자리만 남기면 약 5MB다.
+    left, top, right, bottom = SAUNA_STEAM
+    strip = Image.new('RGBA', (right - left, (bottom - top) * 24))
+    for i in range(24):
+        frame = image.crop((0, i * 640, 1024, (i + 1) * 640))
+        box = frame.getchannel('A').getbbox()
+        if box and (box[0] < left or box[1] < top or box[2] > right or box[3] > bottom):
+            sys.exit(f'{source} {i + 1}번째 김이 자르는 자리를 벗어나요: {box}')
+        strip.paste(frame.crop(SAUNA_STEAM), (0, i * (bottom - top)))
+    return strip
+
 def prepare_sauna(art, check_only):
     # 한 장짜리 건물에 투명한 수증기만 겹쳐서 건물을 24장씩 내려받지 않는다.
     images, levels = {}, {}
@@ -1530,8 +1545,9 @@ def prepare_sauna(art, check_only):
                 with Image.open(source) as image:
                     if image.mode != 'RGBA' or image.size != (1024, 640 * (24 if steam else 1)):
                         sys.exit(f'{source} 찜질방 그림 크기와 투명도를 확인해 주세요')
+                    cropped = crop_steam(image, source) if steam else None
                 target = f'img/sauna/level{level}/{name}'
-                images[target] = source
+                images[target] = cropped or source
                 levels[level][phase + state.capitalize()] = target
     if not check_only:
         write_dev_images(images, lambda world: world.update(sauna=levels))
