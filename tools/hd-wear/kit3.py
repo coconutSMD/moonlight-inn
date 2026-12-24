@@ -2,7 +2,7 @@
 
 python tools/hd-wear/kit3.py guide                                   밑그림 다시 만들기
 python tools/hd-wear/kit3.py add 상의 001-white-tee 그림1 그림2 그림3    자르기 → 도트 → 검사 → 게임 목록 → 미리보기(--out 폴더)
-  그림 순서는 몰라도 된다. 파란 밑그림이면 --blue. 끝나면 tools/prep-assets.py를 돌린다.
+  상의와 치마는 1번 판 한 장만 줘도 된다(one3.py가 동작을 만든다). 그림 순서는 몰라도 된다. 파란 밑그림이면 --blue. 끝나면 tools/prep-assets.py를 돌린다.
 
 요청문은 docs/코스튬-공통-요청문.md. 옷 목록은 art/player/base3/wear.json.
 모든 1번 판은 3칸×2줄(앞, 오른쪽 비스듬한 앞, 오른쪽 옆 / 오른쪽 비스듬한 뒤, 뒤, 왼쪽 비스듬한 앞).
@@ -97,7 +97,7 @@ def unblue(a):
     r,g,b=(a[...,i].astype(int) for i in range(3));out=a[...,[0,2,1]].copy();K=np.array(KEY['blue']);m=(b-r>25)&(b-g>25)&~ground(a);out[m]=np.array(KEY['green'],'uint8')[((a[m][:,None].astype(int)-K)**2).sum(-1).argmin(-1)];out[ground(a)]=BG;return out
 def sort(pics,part,color):
     """어느 그림이 몇 번 판인지 윤곽으로 찾는다. 돌려주는 값은 1번 판부터의 그림과 닮은 정도"""
-    _,kind,n=PARTS[part];small=lambda a:~ground(a)[::4,::4];ref=[small(picture(where(kind,p,color))) for p in((1,2,3) if n==3 else (0,))]
+    _,kind,n=PARTS[part];n=1 if n==3 and len(pics)==1 else n;small=lambda a:~ground(a)[::4,::4];ref=[small(picture(where(kind,p,color))) for p in((1,2,3) if n==3 else (1,) if PARTS[part][2]==3 else (0,))]
     score=np.array([[(small(a)&r).sum()/(small(a)|r).sum() for r in ref] for a in pics]);best=max(itertools.permutations(range(n)),key=lambda q:sum(score[q[k],k] for k in range(n)));return [pics[k] for k in best],[round(float(score[best[k],k]),2) for k in range(n)]
 def unpack(a,kind,page,name):
     """동작 판을 예전 규격(동작마다 여섯 칸, 한 칸 512)으로 펼쳐 저장한다. 뒤의 도구는 그대로 쓴다"""
@@ -160,13 +160,14 @@ def hatcut(hat,head):
     return o
 def add(part,name,files,out,blue=False,cid=None):
     from collections import OrderedDict
-    slot,kind,n=PARTS[part];assert len(files)==n,f'{part}은 그림 {n}장이 필요해요';color='blue' if blue else 'green';pics,like=sort([picture(f) for f in files],part,color);print('판과 닮은 정도',like,'(3장짜리가 0.7보다 낮으면 밑그림이 바뀐 것)')
+    slot,kind,n=PARTS[part];one=len(files)==1 and part in('상의','하의');assert one or len(files)==n,f'{part}은 그림 {n}장이 필요해요';color='blue' if blue else 'green';pics,like=sort([picture(f) for f in files],part,color);print('판과 닮은 정도',like,'(3장짜리가 0.7보다 낮으면 밑그림이 바뀐 것)')
     book=json.loads(BOOK.read_text(encoding='utf-8'));kd=dict(part=part,slot=slot,id=cid or 'costume-'+name[:3])
     if blue:kd['blue']=True;pics=[unblue(a) for a in pics]
     book[name]=kd;BOOK.write_text(json.dumps(OrderedDict(sorted(book.items())),ensure_ascii=False,indent=1)+'\n',encoding='utf-8')
     (BASE/'wear').mkdir(exist_ok=True);Image.fromarray(pics[0]).save(BASE/f'wear/{name}.png')
     import wear3,export3
-    if n==3:
+    if one:import one3;print('한 장으로 동작을 만들었어요:',one3.main(name,part));wear3.main(name)
+    elif n==3:
         for page in(2,3):unpack(pics[page-1],kind,page,name)
         wear3.main(name);check(part,name)
     else:rigid(pics[0],name,part)

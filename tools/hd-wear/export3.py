@@ -10,6 +10,7 @@ python tools/hd-wear/export3.py 025-plum-knit   한 가지만(charcoal, light, p
 import sys
 from concurrent.futures import ProcessPoolExecutor
 from PIL import ImageDraw
+from scipy.ndimage import binary_dilation,binary_opening
 import tween3 as T
 from motion3 import *
 from tween3 import opened
@@ -139,9 +140,12 @@ def main(*names):
             P=stands(n);files+=[(d/f'{k}.webp',a) for k,a in P.items()];count[n]=len(P)
             for (m,part,p),v in sheets.items():
                 if m==n:files.append((d/f'{part}-{p}.webp',pack(v)));count[n]+=1
-            if n in WEAR:a=P['wear-front-right' if WEAR[n]!='bottom' else 'wear-front'];y,x=np.nonzero(a[...,3]);files.append((d/'icon.webp',a[y.min():y.max()+1,x.min():x.max()+1]))
+            if n in WEAR:files.append((d/'icon.webp',icon(P['wear-front-right' if WEAR[n]!='bottom' else 'wear-front'])))
         list(pool.map(save,files))
     return count
+def icon(a):
+    """옷장 아이콘. 몸의 외곽선과 이어지던 가는 선은 아이콘에서만 뗀다"""
+    a=a.copy();on=a[...,3]>0;r=np.hypot(*np.mgrid[-2:3,-2:3])<=2.3;core=binary_opening(on,r);z,_=label(core);n=np.bincount(z.ravel());n[0]=0;keep=binary_dilation(n[z]>n.max()*.05,iterations=2)&on;a[~keep]=0;y,x=np.nonzero(keep);return a[y.min():y.max()+1,x.min():x.max()+1]
 def listing():
     """게임이 아는 그림 목록과 장면마다의 머리 자리를 새로 적는다. 지문은 tools/prep-assets.py가 붙인다"""
     page=ROOT/'dev/index.html';t=page.read_text(encoding='utf-8');a,b='const NEW_KEEPER_ART=[\n','];\n';i=t.index(a)+len(a);j=t.index(b,i);rows=[]

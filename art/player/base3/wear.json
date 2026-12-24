@@ -4,10 +4,70 @@
   "slot": "top",
   "id": "costume-001"
  },
+ "002-black-shorts": {
+  "part": "하의",
+  "slot": "bottom",
+  "id": "costume-002",
+  "from": "012-wide-denim"
+ },
+ "007-burgundy-asymmetric-top": {
+  "part": "상의",
+  "slot": "top",
+  "id": "costume-007",
+  "from": "025-plum-knit"
+ },
+ "009-cocoa-sky-stripe-knit": {
+  "part": "상의",
+  "slot": "top",
+  "id": "costume-009",
+  "from": "001-white-tee+025-plum-knit"
+ },
+ "011-cream-cat-sweatshirt": {
+  "part": "상의",
+  "slot": "top",
+  "id": "costume-011",
+  "from": "001-white-tee+025-plum-knit"
+ },
  "012-wide-denim": {
   "part": "하의",
   "slot": "bottom",
   "id": "costume-012"
+ },
+ "013-burgundy-curved": {
+  "part": "하의",
+  "slot": "bottom",
+  "id": "costume-013",
+  "from": "012-wide-denim"
+ },
+ "014-washed-denim": {
+  "part": "하의",
+  "slot": "bottom",
+  "id": "costume-014",
+  "from": "012-wide-denim"
+ },
+ "015-ice-stripe": {
+  "part": "하의",
+  "slot": "bottom",
+  "id": "costume-015",
+  "from": "012-wide-denim"
+ },
+ "016-black-cargo": {
+  "part": "하의",
+  "slot": "bottom",
+  "id": "costume-016",
+  "from": "012-wide-denim"
+ },
+ "017-camel-work": {
+  "part": "하의",
+  "slot": "bottom",
+  "id": "costume-017",
+  "from": "012-wide-denim"
+ },
+ "018-button-rollup": {
+  "part": "하의",
+  "slot": "bottom",
+  "id": "costume-018",
+  "from": "012-wide-denim"
  },
  "024-black-bob": {
   "part": "머리",
