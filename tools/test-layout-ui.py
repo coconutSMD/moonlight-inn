@@ -4373,8 +4373,11 @@ def check_adventure_frame(browser, url):
             targets = [(x, y) for kind, x, y in json.loads(stage.get_attribute("data-objects")) if kind != "sprout"]
             left = page.locator(".adv-step")
             expect(left).to_have_text(f"남은 {len(targets)}")
-            x, y = targets[0]
-            stage.locator("canvas").tap(position={"x": x, "y": y})
+            # The whole window grows on a large screen, and the object positions do not include that.
+            canvas = stage.locator("canvas")
+            scale = canvas.bounding_box()["width"] / stage.evaluate("el => el.clientWidth")
+            x, y = max(targets, key=sum)
+            canvas.tap(position={"x": x * scale, "y": y * scale})
             expect(left).to_have_text(f"남은 {len(targets) - 1}", timeout=1500)
         if game == "dance":
             keys = page.locator(".dance-keys button")
