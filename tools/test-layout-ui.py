@@ -1322,7 +1322,7 @@ def check_gambler(browser, url):
         if case.startswith("reload"):
             page.locator(".gambler-actor:enabled").tap()
         # One bet per visit, except when the first round never began.
-        go = page.locator(".gm-bet .adv-go")
+        go = page.locator(".gm .adv-go")
         if case == "leave the guide":
             expect(go).to_be_enabled()
         else:
@@ -1335,8 +1335,8 @@ def check_gambler(browser, url):
 def check_gambler_window(browser, url):
     """He stands left of the restaurant, leans over his window, and leaves on time."""
     ctx, page, start = open_gambler(browser, url, gold=499)
-    expect(page.locator(".gm-bet .adv-go")).to_be_disabled()
-    expect(page.locator(".gm-bet .adv-go")).to_have_text("골드가 모자라요")
+    expect(page.locator(".gm .adv-go")).to_be_disabled()
+    expect(page.locator(".gm .adv-go")).to_have_text("골드가 모자라요")
     line = page.locator(".gm-bubble p").inner_text()
     page.locator(".gm-bubble").tap()
     expect(page.locator(".gm-bubble p")).not_to_have_text(line)
@@ -1358,9 +1358,17 @@ def check_gambler_window(browser, url):
                 if (r.width < 43.5 || r.height < 43.5 || r.bottom > frame.bottom + 1 || r.top < frame.top - 1 || b.scrollWidth > b.clientWidth + 1) bad.push(b.className + JSON.stringify(r));
             }
             const hit = (a, b) => a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1;
-            const parts = [...document.querySelectorAll('.gm-tools button,.gm .challenge-card,.gm-bet>*')].map(e => e.getBoundingClientRect());
+            const parts = [...document.querySelectorAll('#layer .inn-close,.gm-bubble,.gm>.help-button,.gm .challenge-card,.gm .adv-controls>*')].map(e => e.getBoundingClientRect());
             parts.forEach((a, i) => parts.slice(i + 1).forEach(b => { if (hit(a, b)) bad.push('overlap'); }));
-            if (document.querySelector('.gm-tools .wardrobe-back')) bad.push('back button');
+            // Same shape as the hero challenge: five columns, the row as wide as the buttons, start on the right.
+            const card = box('.gm .challenge-card'), row = box('.gm .adv-controls'), go = box('.gm .adv-go'), stake = box('.gm-stake');
+            const games = document.querySelector('.gm-games'), zoom = row.width / games.offsetWidth;
+            if (Math.abs(card.width * 5 + 4 * zoom * parseFloat(getComputedStyle(games).columnGap) - row.width) > 2) bad.push('card width');
+            // A row of five games must still clear the rules button.
+            while (games.children.length < 5) games.append(games.firstChild.cloneNode(true));
+            if (hit(games.lastChild.getBoundingClientRect(), box('.gm>.help-button'))) bad.push('five games');
+            while (games.children.length > 1) games.lastChild.remove();
+            if (Math.abs(go.width - stake.width) > 1 || go.left < stake.right || Math.abs(go.right - row.right) > 1) bad.push('bet row');
             const yard = box('.yard-arrow');
             if (['#gambler-leaves', '#keeper-hud'].some(q => hit(yard, box(q)))) bad.push('yard arrow');
             const him = box('.gambler-actor'), food = box('.restaurant'), sign = box('#gambler-leaves');
