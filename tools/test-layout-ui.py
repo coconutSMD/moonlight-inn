@@ -1455,6 +1455,26 @@ def check_challenge_archery(browser, url):
         ctx.close()
 
 
+def check_select_margins(browser, url):
+    """The grade and hero challenge windows hug their content: even gaps above and below, and no scrolling."""
+    ctx, page, _ = open_ticket_page(browser, url, inn=3, minigameGuides={"cards": True}, guestWorld={"bagUnlocked": True})
+    page.locator(".village-board").tap()
+    page.locator('[data-act="adventure"]').tap()
+    for name in ("grade", "challenge"):
+        if name == "challenge":
+            page.locator('[data-act="adv-challenge"]').tap()
+        for width, height in ((1366, 1024), (1180, 820), (1280, 720), (1024, 600), (960, 540), (1920, 1080)):
+            page.set_viewport_size({"width": width, "height": height})
+            page.wait_for_timeout(150)
+            top, bottom, scroll = page.evaluate("""() => {
+                const b = document.querySelector('.adv-body'), r = b.getBoundingClientRect();
+                const kids = [...b.querySelector('.adv-select').children].map(e => e.getBoundingClientRect());
+                return [Math.min(...kids.map(k => k.top)) - r.top, r.bottom - Math.max(...kids.map(k => k.bottom)), b.scrollHeight - b.clientHeight];
+            }""")
+            assert abs(top - bottom) <= 2 and 5 <= top <= 60 and scroll <= 0, (name, width, height, top, bottom, scroll)
+    ctx.close()
+
+
 def check_challenge(browser, url):
     # 미리보기 1위는 6.35초다. 첫 판의 1위도 개인 기록 창보다 우선한다.
     for previous, result in ((4500, "winner"), (4500, "personal"), (250, "slower"),
@@ -4809,6 +4829,7 @@ if __name__ == "__main__":
         check_challenge_archery(browser, url)
         check_gambler(browser, url)
         check_gambler_window(browser, url)
+        check_select_margins(browser, url)
         check_challenge(browser, url)
         check_inn_five_price(browser, url)
         check_farm_recipe_book(browser, url)
