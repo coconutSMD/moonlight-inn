@@ -696,7 +696,27 @@ def check_costume(browser, url):
         """
         layers = [[f'base3/dots/{name}/stand-{pose}.webp', 0, 0] for name in ('light' if paint else 'charcoal', *worn)]
         fresh = all((ROOT / 'art/player' / path).is_file() for path, _, _ in layers)
-        if not fresh:
+        if fresh:
+            # The hands hang in front of trousers and skirts, and a top trims what would stick out from under it.
+            redrawn = json.loads((ROOT / 'art/player/base3/wear.json').read_text(encoding='utf-8'))
+            slots = {redrawn[name]['slot']: number for number, name in enumerate(worn, 1)}
+            parts = '../../dev/img/innkeeper'
+            arms = [f"{parts}/{'light' if paint else 'charcoal'}/arms-{pose}.webp", 0, 0]
+            if 'bottom' in slots and redrawn[worn[slots['bottom'] - 1]].get('high'):
+                # A high waist goes over the top. Only the sleeves come back in front of it.
+                bottom = layers[slots['bottom']]
+                rest = [bottom, arms]
+                if 'top' in slots:
+                    top = layers[slots['top']][0]
+                    rest += [[top, 0, 0, f"{parts}/{worn[slots['bottom'] - 1]}/waist-{pose}.webp", bottom[0]],
+                             [top, 0, 0, f"{parts}/{worn[slots['top'] - 1]}/trunk-{pose}.webp"]]
+                layers = [layers[0], *rest]
+            elif 'bottom' in slots:
+                trim = f"{parts}/{worn[slots['top'] - 1]}/cut-{pose}.webp" if 'top' in slots else ''
+                if trim and (ROOT / 'art/player' / trim).is_file():
+                    layers[slots['bottom']].append(trim)
+                layers.insert(slots['bottom'] + 1, arms)
+        else:
             cell = (poses.index(pose) + 1) % 8  # The sheets start from the front, four to a row.
             layers = [[f'hd/{name}/standing.png', cell % 4 * 256, cell // 4 * 256]
                       for name in ('004-peach-paint' if paint else '000-body', *worn)]
@@ -715,11 +735,19 @@ def check_costume(browser, url):
             ctx.drawImage(img,0,0);
             const actual=ctx.getImageData(0,0,side,side).data;
             ctx.clearRect(0,0,side,side);
-            for(const [path,x,y] of layers){
+            const load=async path=>{
                 const art=new Image();
                 art.src='/art/player/'+path;
                 await art.decode();
-                pen.drawImage(art,x,y,dots,dots,0,0,dots,dots);
+                return art;
+            };
+            for(const [path,x,y,...trims] of layers){
+                const piece=document.createElement('canvas'), cut=piece.getContext('2d');
+                piece.width=piece.height=dots;
+                cut.drawImage(await load(path),x,y,dots,dots,0,0,dots,dots);
+                cut.globalCompositeOperation='destination-out';
+                for(const trim of trims)cut.drawImage(await load(trim),0,0);
+                pen.drawImage(piece,0,0);
             }
             ctx.imageSmoothingEnabled=fresh;
             ctx.imageSmoothingQuality='high';
@@ -733,7 +761,7 @@ def check_costume(browser, url):
             if page.evaluate(compare, [image, layers, fresh]) is True:
                 return
             page.wait_for_timeout(200)
-        raise AssertionError(f'{image} does not show {[path for path, _, _ in layers]}')
+        raise AssertionError(f'{image} does not show {[layer[0] for layer in layers]}')
 
     def check_tee(saved, wearing, shorts=False):
         # The glow tracks saved equipment. The pressed state tracks the preview.
@@ -1021,7 +1049,8 @@ def check_costume(browser, url):
     expect(page.locator('#loading')).to_be_hidden()
     assert wardrobe()['equipped'] == {'top':'costume-001', 'bottom':'costume-003', 'accessory':'costume-004'}
     click('keeper')
-    expect(page.locator('[data-keeper-info] .keeper-figure img')).to_have_attribute('src', painted)
+    # The figure is drawn at its own size on the screen, so compare the look and not the address.
+    expect_look('[data-keeper-info] .keeper-figure img', '001-white-tee', '003-olive-skirt', paint=True)
     closet.tap()
     choose('상의')
     click('wardrobe-pick')
