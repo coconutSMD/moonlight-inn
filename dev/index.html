@@ -13,9 +13,9 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
 <!-- The first screen uses these three fonts; start them with the page instead of after the styles. -->
-<link rel="preload" href="fonts/Paperlogy-4Regular.woff2?h=3f9805b4" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="fonts/Paperlogy-5Medium.woff2?h=8215cfdd" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="fonts/heading.woff2?h=82180664" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/Paperlogy-4Regular.woff2?h=9157a436" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/Paperlogy-5Medium.woff2?h=2beb4e06" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/heading.woff2?h=a5775d5a" as="font" type="font/woff2" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Jua&display=swap" rel="stylesheet">
@@ -121,12 +121,12 @@ textarea{
 #world .grass.gust{animation:gust 2.4s steps(24,jump-none) 1}
 @keyframes gust{from{background-position-y:0}to{background-position-y:var(--gend)}}
 /* Gmarket Sans Medium · short labels and figures */
-@font-face{font-family:InnDisplay;src:url(fonts/GmarketSansTTFMedium.woff2?h=3439bf42) format('woff2');font-weight:500;font-display:swap}
-@font-face{font-family:SignHeading;src:url(fonts/heading.woff2?h=82180664) format('woff2');font-display:swap}
-@font-face{font-family:SignCountdown;src:url(fonts/countdown.woff2?h=90285100) format('woff2');font-display:swap}
-@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-3Light.woff2?h=1679c1c9) format('woff2');font-weight:300;font-display:swap}
-@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-4Regular.woff2?h=3f9805b4) format('woff2');font-weight:400;font-display:swap}
-@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-5Medium.woff2?h=8215cfdd) format('woff2');font-weight:500;font-display:swap}
+@font-face{font-family:InnDisplay;src:url(fonts/GmarketSansTTFMedium.woff2?h=3d081a34) format('woff2');font-weight:500;font-display:swap}
+@font-face{font-family:SignHeading;src:url(fonts/heading.woff2?h=a5775d5a) format('woff2');font-display:swap}
+@font-face{font-family:SignCountdown;src:url(fonts/countdown.woff2?h=e0c3124d) format('woff2');font-display:swap}
+@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-3Light.woff2?h=5b9f28ed) format('woff2');font-weight:300;font-display:swap}
+@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-4Regular.woff2?h=9157a436) format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-5Medium.woff2?h=2beb4e06) format('woff2');font-weight:500;font-display:swap}
 .build-sign{
   position:absolute;left:618px;top:607px;transform:translate(-50%,-100%);width:9.5em;aspect-ratio:264/167;
   background:url(img/build-sign.webp?h=6266943f) center/contain no-repeat;pointer-events:none;
@@ -2236,8 +2236,8 @@ body:has(#device-gate:not([hidden])) .mm-pop{display:none}
 .field-open{position:absolute;inset:0;width:100%;height:100%;border-radius:4px}
 
 /* Guestbook. The game keeps its own header and navigation around the open book. */
-@font-face{font-family:GuestbookSerif;src:url(fonts/guestbook-serif.woff2?h=12becc2f) format('woff2');font-display:swap}
-@font-face{font-family:GuestbookSans;src:url(fonts/guestbook-sans.woff2?h=c9c31374) format('woff2');font-display:swap}
+@font-face{font-family:GuestbookSerif;src:url(fonts/guestbook-serif.woff2?h=c146d994) format('woff2');font-display:swap}
+@font-face{font-family:GuestbookSans;src:url(fonts/guestbook-sans.woff2?h=c6afc889) format('woff2');font-display:swap}
 @font-face{font-family:MemomentKkukkukk;src:url(fonts/dodoring-letter.woff2?h=50a7fa5d) format('woff2');font-display:swap}
 body.page #view.reading{
   --book-grain:url(img/guestbook/paper.webp?h=b3a7c065);
@@ -6061,7 +6061,7 @@ const EDITION='dev';
 const PUBLIC=EDITION==='public';
 // 공개판은 개업이 1.0이고 올릴 때마다 1.1, 1.2…로 오른다. 개발판은 공개판을 올릴 때마다 1.0으로 돌아가
 // 그 공개판과 같은 게임에서 다시 시작하고, 다음 공개판에는 개발판 1.0부터 마지막 버전까지의 내용이 들어간다.
-const PUBLIC_VERSION='1.8.7',DEV_VERSION='1.0';
+const PUBLIC_VERSION='1.8.7',DEV_VERSION='1.2';
 // 개업 이후의 저장만 공개판에서 이어 한다. 올리면 공개판 진행 기록이 한 번 모두 새로 시작된다.
 const SAVE_SEASON=1;
 const RES=['gold','food','wood','herb','ore'];
@@ -6220,7 +6220,7 @@ const GUESTS=[
   firstVisitWhen:s=>s.inn>=4,joinsQueueOnUnlock:true,
   lodging:{level:4,weight:1,tier:0,food:0}},
  {id:'chamusae',name:'차무새',village:'애니모을',occupation:'모험가',adventureRank:'E',
-  skill:{name:'쪼기',icon:'peck',damage:5,hits:3,
+  skill:{name:'쪼기',icon:'peck',damage:80,hits:3,intervalTurns:3,stages:{2:{damage:120},3:{damage:160}},
     description(){return ['차무새가 강한 부리로 상대의 이마를 '+this.hits+'번 연속 쫀다. 한 번에 ',this.damage,'의 피해를 입힌다.'];}},
   giftLine:'미래의 용이 직접 배달 왔다!',
   likes:['guest:namuna','guest:haeba'],dislikes:['service:hot-spring','dish:fried-bat-wings','dish:bone-soup'],
@@ -6229,7 +6229,8 @@ const GUESTS=[
   firstVisitWhen:s=>s.inn>=ANNEX_LEVEL,joinsQueueOnUnlock:true,
   lodging:{level:5,weight:1,tier:0,food:0}},
  {id:'soongi',name:'숭이',village:'애니모을',occupation:'초보 모험가',adventureRank:'E',
-  skill:{name:'단검 휘두르기',icon:'wooden-sword',damage:15,canCrit:true,
+  skill:{name:'단검 휘두르기',icon:'wooden-sword',damage:200,canCrit:true,critRate:.2,critMultiplier:2,
+    intervalTurns:3,stages:{2:{damage:300},3:{damage:400}},
     description(){return ['작은 목검으로 있는 힘껏 내리쳐 ',this.damage,'의 피해를 입힌다.',this.canCrit?' 치명타가 발생할 수 있다.':''];}},
   giftLine:'이거 별거 아닌데 선물이에요!',
   likes:['guest:bosong','service:hot-spring','dish:fried-bat-wings'],dislikes:['guest:chamusae','dish:bone-soup'],
@@ -6238,7 +6239,8 @@ const GUESTS=[
   firstVisitWhen:s=>s.inn>=ANNEX_LEVEL,joinsQueueOnUnlock:true,
   lodging:{level:5,weight:1,tier:0,food:0}},
  {id:'solpangu',name:'솔팡우',village:'네이처 마을',occupation:'치안 담당관',adventureRank:'E',
-  skill:{name:'단단해지는 갑옷',icon:'pine-armor',damageReduction:10,unit:'%',
+  skill:{name:'단단해지는 갑옷',icon:'pine-armor',damageReduction:30,unit:'%',
+    intervalTurns:4,stages:{2:{damageReduction:40},3:{damageReduction:50}},
     description(){return ['솔팡우가 마음을 굳게 먹고 갑옷을 고쳐 입는다. 다음에 받는 피해가 1회에 한해 ',this.damageReduction,' 감소한다.'];}},
   giftLine:'수상한 물건은 아닙니다. 선물입니다!',
   likes:['guest:chamusae','service:restaurant','guest:namuna'],dislikes:['guest:dodoring','service:hot-spring'],
@@ -6272,7 +6274,7 @@ const GUESTS=[
   lodging:{level:5,weight:1,tier:0,food:0}},
  {id:'mogu',name:'두더진',village:'애니모을',occupation:'제빵사',adventureRank:'E',
   likes:['guest:jinuk','guest:soongi','service:restaurant'],dislikes:['guest:haeba','guest:dor'],
-  skill:{name:'빵 먹자!',icon:'bread',heal:10,
+  skill:{name:'빵 먹자!',icon:'bread',heal:15,intervalTurns:3,stages:{2:{heal:22},3:{heal:30}},
     description(){return ['같은 팀 1명에게 자신이 만든 빵을 건네주어 체력을 ',this.heal,' 회복시켜 준다.'];}},
   giftLine:'주인장님도 잠깐 쉬세요. 이건 주인장님 몫이에요!',
   stayActivities:[...STAY_ACTIVITIES,'빵 반죽을 치대는 중','앞치마에 묻은 밀가루를 터는 중','지친 동료에게 빵을 나눠 주는 중'],
@@ -6288,6 +6290,9 @@ const GUESTS=[
   lodging:{level:6,weight:1,tier:0,food:0}},
  {id:'miyo',name:'미연',village:'네이처 마을',occupation:'탱커 + 딜러',adventureRank:'E',
   likes:['guest:yeoul','guest:bosong'],dislikes:['service:hot-spring','service:restaurant','guest:haeba'],
+  // 아이콘 그림을 받기 전에는 도감에 물음표 칸으로 보인다.
+  skill:{name:'미끌미끌',attackBonus:50,intervalTurns:4,stages:{2:{attackBonus:75},3:{attackBonus:100}},
+    description(){return ['플레이어의 다음 공격 피해 +'+this.attackBonus];}},
   giftLine:'빈손 같죠? 짠! 잎사귀 밑에 숨겨 왔어요.',
   stayActivities:[...STAY_ACTIVITIES,'잎사귀 밑에 숨어 웃음 참는 중','베개로 가짜 미연을 만드는 중','문 뒤에서 깜짝 인사를 준비하는 중'],
   guide:{intro:'탱커와 딜러를 겸하는 장난꾸러기.\n몰래 숨어서 웃음을 참아도\n들썩이는 잎사귀에 금세 들킨다.\n미연 앤 비연~',unlock:'여관 6레벨부터 찾아오는 미연을 만난다.'},
@@ -6295,7 +6300,8 @@ const GUESTS=[
   lodging:{level:6,weight:1,tier:0,food:0}},
  {id:'sleepy-duck',name:'덕철이',village:'애니모을',occupation:'마법사',adventureRank:'D',
   likes:['service:hot-spring','guest:bosong','guest:yeoul'],dislikes:['guest:haeba','guest:chamusae'],
-  skill:{name:'번개 창',icon:'lightning-spear',grade:'일반',target:'line',damage:50,
+  skill:{name:'번개 창',icon:'lightning-spear',grade:'일반',target:'line',damage:360,
+    intervalTurns:3,stages:{2:{damage:540},3:{damage:720}},
     description(){return ['일직선으로 번개를 쏘아 ',this.damage,'의 데미지를 입힌다.'];}},
   giftLine:'이거 드리려고… 하암, 안 자고 기다렸어요.',
   stayActivities:[...STAY_ACTIVITIES,'마법책을 베고 자는 중','잠꼬대로 주문을 외우는 중','꿈속에서 구름을 타는 중'],
@@ -6305,7 +6311,8 @@ const GUESTS=[
  // 둘이안: 노션 '둘이안'. 첫 만남 대본은 없다(첫 입장 즉시 새 손님 알림).
  {id:'dulian',name:'둘이안',village:'네이처 마을',occupation:'대장장이',adventureRank:'D',
   likes:['guest:dor','service:hot-spring'],dislikes:['guest:bosong','guest:bami'],
-  skill:{name:'가시 방패',icon:'thorn-shield',grade:'일반',damageReduction:30,reflect:10,
+  skill:{name:'가시 방패',icon:'thorn-shield',grade:'일반',damageReduction:30,reflect:360,
+    intervalTurns:4,stages:{2:{damageReduction:45,reflect:540},3:{damageReduction:60,reflect:720}},
     description(){return ['다음에 받는 피해를 1번 ',{value:this.damageReduction,unit:'%'},' 줄이고, 때린 몬스터에게 ',this.reflect,'의 피해를 되돌려 준다.'];}},
   giftLine:'냄새는 안 뱄을 거예요. 아마도요!',
   stayActivities:[...STAY_ACTIVITIES,'망치 손잡이 감는 중','냄새 빼려고 창문 여는 중','이불에 걸린 가시 떼는 중'],
@@ -6314,8 +6321,8 @@ const GUESTS=[
   lodging:{level:7,weight:1,tier:0,food:0}},
  {id:'hamtori',name:'햄토리',village:'애니모을',occupation:'펜서',adventureRank:'D',
   likes:['guest:haeba','guest:bosong','service:restaurant'],dislikes:['service:hot-spring','guest:yeoul'],
-  // 발동 간격은 동료 전투용 설정이다. 현재 도감에서는 노션의 설명 원문만 표시한다.
-  skill:{name:'질풍 찌르기',icon:'gale-thrust',grade:'일반',damage:12,hits:4,intervalTurns:3,
+  skill:{name:'질풍 찌르기',icon:'gale-thrust',grade:'일반',damage:90,hits:4,
+    intervalTurns:3,stages:{2:{damage:135},3:{damage:180}},
     description(){return ['눈에 안 보이게 '+this.hits+'번 찌른다. 한 번에 '+this.damage+'의 피해.'];}},
   giftLine:'빨리 주고 빨리 갈게요! …아, 이거 선물이에요!',
   stayActivities:[...STAY_ACTIVITIES,'볼 주머니 정리하는 중','방 안을 쳇바퀴처럼 도는 중','레이피어 끝을 닦는 중'],
@@ -6324,7 +6331,8 @@ const GUESTS=[
   lodging:{level:7,weight:1,tier:0,food:0}},
  {id:'jweri',name:'줴리',village:'애니모을',occupation:'보급관',adventureRank:'E',
   likes:['service:restaurant','guest:mogu','guest:chamusae'],dislikes:['service:hot-spring'],
-  skill:{name:'보급 상자',icon:'supply-box',grade:'일반',target:'keeper',heal:15,intervalTurns:3,
+  skill:{name:'보급 상자',icon:'supply-box',grade:'일반',target:'keeper',heal:15,
+    intervalTurns:3,stages:{2:{heal:22},3:{heal:30}},
     description(){return ['수레에서 비상식량을 꺼내 주인의 체력을 '+this.heal+' 회복한다.'];}},
   giftLine:'장부에는 없는 거예요. 쉿!',
   stayActivities:[...STAY_ACTIVITIES,'장부 숫자 맞추는 중','수레바퀴에 기름 칠하는 중','몰래 치즈 갉아 먹는 중'],
@@ -6748,6 +6756,7 @@ const COSTUME_EXCHANGES=[
   {id:'cash',name:'캐시 상점',currency:'여관 티켓',cost:1,unit:'장'},
   {id:'piece',name:'조각 교환',currency:'마법의 조각',cost:10,unit:'개'}
 ];
+const PIECE_TICKET={name:'여관 티켓',img:INN_TICKET_PACKS[0].img,cost:7};
 const COSTUME_CATEGORIES={hat:'모자',face:'얼굴',top:'상의',bottom:'하의',shoes:'신발',gloves:'장갑',
   back:'등',background:'배경',accessory:'장식',effect:'효과'};
 // 옷장 책갈피 10개에 착용 부위 16개를 묶는다. 상의만 두 겹이고 저장 키는 그대로 쓴다.
@@ -7041,7 +7050,7 @@ COSTUMES.push(
   {id:'costume-040',number:40,slot:'shoes',name:'검은 앵클 부츠',grade:'레어',art:'hd',
     bonus:{hp:1},
     icon:'img/innkeeper/040-black-ankle-boots/icon.webp?h=529bb71b'},
-  // 토끼 귀 한 벌. 이름과 등급은 임시다. 사용자가 정하기 전에는 배포하지 않는다.
+  // 토끼 귀 한 벌. 이름과 일반 등급은 임시다(사용자가 이대로 개발판에 올리기로 함, 2026-12-25). 공개판에 내기 전에 다시 정한다.
   {id:'costume-041',number:41,slot:'ornament',name:'토끼 귀 리본 머리띠',grade:'일반',art:'hd',
     icon:'img/innkeeper/041-bunny-ribbon/icon.webp?h=5307b979'},
   {id:'costume-042',number:42,slot:'hair',name:'긴 물결 머리',grade:'일반',art:'hd',
@@ -7530,6 +7539,15 @@ function exchangeCostumeTicket(s,source='piece'){
   s.costume.tickets++;
   return true;
 }
+function canExchangePieceTicket(s){
+  return costumeOpen(s)&&countOf(s.costume.pieces)>=PIECE_TICKET.cost&&Number.isSafeInteger(s.innTickets+1);
+}
+function exchangePieceTicket(s){
+  if(!canExchangePieceTicket(s))return false;
+  s.costume.pieces-=PIECE_TICKET.cost;
+  s.innTickets++;
+  return true;
+}
 // 캐시 상점에서 교환한 변경권은 가방에 쌓이고, 이름 변경 시에만 소모된다.
 function canExchangeRenameTicket(s){
   return s.inn>=SHOP_INN&&countOf(s.innTickets)>=RENAME_TICKET.cost
@@ -7594,6 +7612,19 @@ function chamusaeBook(s){
 // 업데이트 뉴스는 최신 기사가 맨 위.
 /* DEV_ONLY_START */
 const DEV_NEWS=[
+  {v:'1.2',id:'dev-p1.8.7-v1.2',date:'2026.12.25',time:'16:00',sections:[
+    {title:'새 코스튬 20종',notes:['코스튬 뽑기에 새 코스튬 20종이 나와요. 얼굴, 원피스, 신발, 외투, 머리 장식은 처음 나온 부위예요.','레어와 고급 등급도 처음 나왔어요. 뽑기 확률은 일반 42.4%, 희귀 29.9%, 레어 18.1%, 고급 9.6%예요. 같은 등급 안에서는 모든 의상의 확률이 같아요.']},
+    {title:'표정을 바꾸는 얼굴',notes:['무심한, 화난, 당황한, 뽀뽀하는, 우는, 찡그린, 웃는, 눈 감은, 뚱한, 윙크하는, 메롱, 은테 안경 얼굴까지 12종이에요. 청소와 댄스, 양궁을 할 때도 같은 표정이에요.']},
+    {title:'검은 원피스 한 벌',notes:['땋은 고리 머리, 은테 안경 얼굴, 검은 매듭단추 원피스, 검은 앵클 부츠를 함께 입을 수 있어요. 원피스를 입으면 상의와 하의는 벗어요.']},
+    {title:'토끼 귀 한 벌',notes:['토끼 귀 리본 머리띠, 긴 물결 머리, 메롱 얼굴, 분홍 리본 케이프, 하얀 원피스를 함께 입을 수 있어요.']},
+    {title:'우윳빛 페인트',notes:['여관 주인의 피부가 뽀얗게 바뀌는 페인트예요.']},
+    {title:'옷장의 등급 색',notes:['의상 칸은 테두리에만 등급 색이 보여요.']}]},
+  {v:'1.1',id:'dev-p1.8.7-v1.1',date:'2026.12.25',time:'14:48',sections:[
+    {title:'여관 6레벨 증축',notes:['여관을 6레벨로 올리는 비용이 4,500골드와 나뭇가지 3개, 돌 1개, 밧줄 2개로 줄었어요. 공사 시간은 3시간 그대로예요.']},
+    {title:'주인장 최고 200레벨',notes:['주인장의 최고 레벨이 99에서 200으로 올랐어요.']},
+    {title:'F등급 전투',notes:['스테이지를 처음 깰 때 받는 경험치가 바뀌었어요. 뒤쪽 모험지일수록 조금씩 더 받아요.','7번째부터 18번째 모험지까지 몬스터의 체력이 조금 낮아졌어요.']},
+    {title:'손님 고유 스킬',notes:['손님 도감에 나오는 고유 스킬의 숫자가 바뀌었어요. 손님이 2성, 3성으로 진화하면 숫자도 커져요.','미연의 고유 스킬 ‘미끌미끌’이 도감에 나와요.']},
+    {title:'조각 교환',notes:['상점의 조각 교환에서 마법의 조각 7개를 여관 티켓 1장으로 바꿀 수 있어요.']}]},
   {v:'1.0',id:'dev-p1.8.7-v1.0',date:'2026.12.24',time:'22:59',sections:[
     {title:'공개판 1.8.7과 같은 시작점',notes:['공개판 1.8.7 업데이트에 맞춰 개발판 버전을 1.0부터 다시 시작해요.','새로 그린 여관 주인과 코스튬 25종은 개발판에서 그대로 이어져요.']},
     {title:'찜질방 메모리 수정',notes:['찜질방의 김 그림이 메모리를 많이 쓰던 문제를 고쳤어요.']}]},
@@ -9070,7 +9101,7 @@ function needsInnkeeper(s,returningToSave=false){
 // hpUps는 레벨업마다 뽑은 체력 상승량('1'/'2')을 차례로 적은 글자열이라 다시 계산해도 같은 값이 나온다.
 // since는 여관을 연 날(한국 시간 기준 날짜 번호). 개업 일수는 그날을 1일째로 센다.
 const KEEPER_BASE={hp:10,atk:3,luck:0},KEEPER_LUCK_MAX=100;
-const KEEPER_MAX_LEVEL=99;
+const KEEPER_MAX_LEVEL=200;
 // 다음 레벨까지 필요한 경험치: 150, 225, 300… 모험 경험치는 손님 F등급 표(일반 150~고급 300)와 같다.
 const keeperNeed=lv=>75+75*lv;
 // 경험치 눈금 판. 1판(v1.1~v1.2)은 필요 경험치 20, 30…이었다. 옛 저장의 경험치는 7.5배로 옮겨 진행 비율을 지킨다.
@@ -9627,6 +9658,7 @@ const BATTLE_INN=6, BATTLE_MANA=30, BATTLE_REGEN=5*60000, BATTLE_COLS=7, BATTLE_
 const BATTLE_LUCK_MATERIAL=.005;
 const BATTLE_SUMMON_LIMIT=40, BATTLE_TURN_MANA=5, BATTLE_CLEAR_MANA=10, BATTLE_ELITE_MANA=5;
 // 마지막 칸은 보스 최초 클리어 추가 보상. 숫자는 골드, 아이템 ID는 1개다.
+// exp는 모험지마다 5씩 오르는 기준값이다. 일반은 40%, 정예는 60%, 보스는 100%를 준다(battlePrize).
 const BATTLE_SITES=[
   ['clean-forest-path','낙엽 더미','쓰레기 슬라임',500],
   ['pack-dirt-path','흙투성이 고블린','고블린 반장',500],
@@ -9650,7 +9682,7 @@ const BATTLE_SITES=[
   const place=GUEST_ADVENTURES.find(r=>r.rank==='F'&&r.id===id),pool=place.loot.일반;
   const bossBonus=typeof bonus==='number'?{id:'gold',amount:bonus}:{id:bonus,amount:1};
   return {id,index,name:place.name,grade:place.rarity,elite,boss,bossBonus,gold:pool.find(m=>m.id==='gold').amount,
-    items:pool.filter(m=>m.id!=='gold'),exp:PLAYER_ADVENTURE_EXP[place.rarity]};
+    items:pool.filter(m=>m.id!=='gold'),exp:380+5*index};
 });
 const BATTLE_COMMON={
   일반:['말랑 슬라임','꼬마 불량배'],희귀:['허리 아픈 해골','겁 많은 고블린'],
@@ -9692,8 +9724,10 @@ function battleMonster(site,stage){
   const boss=stage===5,elite=stage===4;
   // 모험지에 올 때의 예상 주인 레벨(15레벨에서 시작해 모험지마다 경험치 약 2,650)에 맞춘다. 1·2번은 같다.
   // 체력은 예상 공격력(레벨+2)에, 공격력은 예상 최대 체력(10+1.5×(레벨-1))에 비례한다. 보호막이 최대 체력의 %라서다.
+  // 7번째 모험지부터 체력만 따로 정한다: 415에서 모험지마다 14씩 올리고 10 단위로 반올림한다.
   const exp=8925+2650*Math.max(0,site.index-1),lv=(Math.sqrt(9+exp/9.375)-1)/2;
-  const hp=Math.round(280*(lv+2)/170)*10*(boss?2.5:elite?1.5:1);
+  const base=site.index<6?280*(lv+2)/170:(415+14*(site.index-6))/10;
+  const hp=Math.round(base)*10*(boss?2.5:elite?1.5:1);
   const attack=Math.round(3*(10+1.5*(lv-1))/31*(boss?2:elite?1.5:1));
   const names=boss?[site.boss]:elite?[site.elite]:BATTLE_COMMON[site.grade];
   // 미정인 몬스터별 스킬은 이름·효과가 정해질 때까지 기본 공격으로만 진행한다.
@@ -9805,7 +9839,7 @@ function battleValid(b){
   return true;
 }
 function restoreBattle(raw,now=Date.now()){
-  // v2.10에서 몬스터 체력 공식이 바뀌었다. 준비 중인 적은 새 체력으로, 싸우던 적은 새 최대 체력을 넘지 않게 맞춘다.
+  // 몬스터 체력 공식이 바뀐 적이 있다(p1.6.2 v2.10, p1.8.7 v1.1). 준비 중인 적은 새 체력으로, 싸우던 적은 새 최대 체력을 넘지 않게 맞춘다.
   const site=raw&&battleSite(raw),foe=raw?.foe;
   if(site&&foe&&Number.isSafeInteger(foe.hp)&&Number.isSafeInteger(raw.stage)&&raw.stage>=1&&raw.stage<=5){
     const max=battleMonster(site,raw.stage).hp;
@@ -9935,7 +9969,7 @@ function battlePrize(b){
   const boss=b.stage===5,elite=b.stage===4;
   return {gold:Math.max(1,Math.floor(site.gold*(boss?2:elite?1.5:1))),
     bonus:boss?site.bossBonus:null,
-    count:site.items.length?(boss?3:elite?2:1):0,exp:Math.max(1,Math.floor(site.exp*(boss?1:elite ? .6 : .4)))};
+    count:site.items.length?(boss?3:elite?2:1):0,exp:Math.floor(site.exp*(boss?100:elite?60:40)/100)};
 }
 function battleManaPrize(stage){
   return BATTLE_CLEAR_MANA+(stage===4?BATTLE_ELITE_MANA:0);
@@ -11033,6 +11067,9 @@ function finishDodoringEvolution(){
   state.evolution.dodoring=scene.target;
   markUnread(state,'notes','dodoring');
 }
+// 고유 스킬은 손님 자기 모험용이라 도감에만 보인다. 기본값은 1성이고 2·3성 값은 stages에서 덮어쓴다.
+// 발동 주기(intervalTurns)는 값만 두고 도감에는 아직 쓰지 않는다.
+function guestSkillAt(guest,stars){return {...guest.skill,...guest.skill.stages?.[stars]};}
 function guestSkillGrade(guest){
   if(guest.adventureRank==='F')return null;
   return guest.adventureRank==='E'?'일반':guest.skill?.grade;
@@ -11886,7 +11923,7 @@ const INN_UPGRADES={
   2:{gold:1000,ms:10*60000},
   3:{gold:2000,ms:30*60000},
   4:{gold:3500,ms:60*60000},
-  5:{gold:6000,ms:3*60*60000,materials:[{...TWIG,amount:3},{...PEBBLE,amount:3},{...ROPE,amount:2}]},
+  5:{gold:4500,ms:3*60*60000,materials:[{...TWIG,amount:3},{...PEBBLE,amount:1},{...ROPE,amount:2}]},
   6:{gold:8000,ms:5*3600000,materials:[{...TWIG,amount:4},{...PEBBLE,amount:2},{...ROPE,amount:2}]},
   7:{gold:10000,ms:6*3600000,materials:[{...TWIG,amount:5},{...LEATHER,amount:3},{...PEBBLE,amount:3},{...ROPE,amount:2}]},
 };
@@ -13591,7 +13628,7 @@ const WORLD={"phases":{"dawn":{"bg":"img/sky/dawn/bg.webp?h=bd87ecd8","top":"#10
 // ===== ASSET HASH START =====
 // tools/prep-assets.py 가 만든 값. 손으로 고치지 말고 도구를 다시 돌린다.
 const ASSET_HASH={"img/items/bat-wing.webp":"f74f3e53","img/items/boar-meat.webp":"dcbe74d4","img/items/bone.webp":"147b8ef5","img/items/borders/border-hero.webp":"fbe3a385","img/items/borders/border-high.webp":"4d4f9d0c","img/items/borders/border-legend.webp":"18de10a6","img/items/borders/border-legendary.webp":"54fd6944","img/items/borders/border-rare.webp":"dae0d267","img/items/borders/border-uncommon.webp":"5958eb5e","img/items/borders/border-unique.webp":"a9ead758","img/items/broken-arrow.webp":"a6e75e33","img/items/crops/blueberry.webp":"e5625b9a","img/items/crops/carrot.webp":"7aa0de53","img/items/crops/corn.webp":"48c45b2a","img/items/crops/eggplant.webp":"37cef832","img/items/crops/flame-chili.webp":"a8414a68","img/items/crops/galaxy-bean.webp":"56d8524e","img/items/crops/ghost-pumpkin.webp":"f74b68ff","img/items/crops/golden-wheat.webp":"f4c78bad","img/items/crops/moonlight-lotus.webp":"d53b99c4","img/items/crops/moonlight-mushroom.webp":"3ea1380e","img/items/crops/phoenix-fruit.webp":"6d52f58b","img/items/crops/potato.webp":"8027bd8d","img/items/crops/pumpkin.webp":"73423568","img/items/crops/radish.webp":"4851a894","img/items/crops/rainbow-corn.webp":"97f23399","img/items/crops/solar-watermelon.webp":"9a3e745f","img/items/crops/starlight-grape.webp":"77477640","img/items/crops/sunset-apple.webp":"320bc307","img/items/crops/sunset-peach.webp":"770bbd19","img/items/crops/sunshine-melon.webp":"7d777973","img/items/crops/sunshine-strawberry.webp":"b95d4f43","img/items/crops/sweet-potato.webp":"dd9aa394","img/items/crops/tomato.webp":"86eed6b8","img/items/crops/twilight-pomegranate.webp":"a4fab417","img/items/goblin-dagger.webp":"48817cb5","img/items/gravel.webp":"b79af797","img/items/leaf.webp":"79e6ed87","img/items/leather.webp":"12abd248","img/items/mana-stone-fragment.webp":"3b184e02","img/items/pebble.webp":"102db566","img/items/rope.webp":"e89bc188","img/items/rusty-key.webp":"8ff28b7c","img/items/skeleton-bone-fragment.webp":"b32f0831","img/items/slime-jelly.webp":"4bcab4a1","img/items/spider-silk.webp":"1a4d430a","img/items/troll-hide.webp":"279d79ed","img/items/twig.webp":"edd6e24c","img/items/venom-stinger.webp":"888a5b48","img/items/wild-mushroom.webp":"9e6d0295","img/items/wolf-tooth.webp":"4cb3d9af","img/items/worn-glove.webp":"50a10c83","img/farm/crops-0.webp":"0d7b9b85","img/farm/crops-1.webp":"a52b7fd8","img/farm/crops-2.webp":"8e56f818","img/farm/crops-3.webp":"9c175c40","img/farm/crops-4.webp":"67f110b3","img/farm/crops-5.webp":"58592b1e","img/farm/crops-6.webp":"18f9c3bf","img/farm/crops-7.webp":"68ae43f1","img/farm/ground.webp":"7a64bcad","img/farm/meadow/basket.webp":"f8bfa76a","img/farm/meadow/decor.webp":"4422dde9","img/farm/meadow/shoot.webp":"9d486029","img/farm/meadow/wheat.webp":"e5cfcb7a","img/farm/meadow/wood.webp":"8cdf0e75","img/farm/still.webp":"98f250ed","img/farm/unknown-seed.webp":"f92a9221","img/farm/wind.webp":"ff7b8cb7","img/guestbook/catalog/anonymous-guest.webp":"46137f7e","img/guestbook/catalog/bag.webp":"54bc5551","img/guestbook/catalog/chest.webp":"7acd99be","img/guestbook/catalog/mushroom-soup.webp":"1b58e33c","img/guestbook/catalog/oakleaf-potion.webp":"a4b8ea3a","img/guestbook/catalog/wooden-cookbook.webp":"d4413820","img/tutorial/bag-items.webp":"c3bcd972","img/tutorial/bathing.webp":"cdc91759","img/tutorial/guest-cards.webp":"0db8839f","img/tutorial/item-sale.webp":"d454b4b7","img/tutorial/merchant-level.webp":"1d96952d","img/tutorial/merchant-loot.webp":"37206ff0","img/tutorial/merchant-shelf.webp":"fdba49d0","img/tutorial/merchant-visit.webp":"119f0df1","img/tutorial/return-gift.webp":"7e9337f1","img/tutorial/spring-hours.webp":"d473d2b6","img/tutorial/walking.webp":"78d61a86","img/restaurant/order-tickets/apple-carrot-juice.webp":"bdc9aefc","img/restaurant/order-tickets/baked-apple.webp":"6e935cc7","img/restaurant/order-tickets/bean-bone-stew.webp":"591548c8","img/restaurant/order-tickets/bean-stew.webp":"7514d1a3","img/restaurant/order-tickets/blueberry-jam.webp":"0f2202de","img/restaurant/order-tickets/blueberry-pudding.webp":"0146f139","img/restaurant/order-tickets/boar-barbecue.webp":"5b283480","img/restaurant/order-tickets/bone-soup.webp":"a6143b28","img/restaurant/order-tickets/braised-radish.webp":"1935e398","img/restaurant/order-tickets/candied-sweet-potato.webp":"7d10e6e6","img/restaurant/order-tickets/carrot-sticks.webp":"e031231e","img/restaurant/order-tickets/chili-stir-fry.webp":"c582e9b6","img/restaurant/order-tickets/chill.webp":"e8b8ca3d","img/restaurant/order-tickets/coin.webp":"88a29548","img/restaurant/order-tickets/cookbook.webp":"ba677bdd","img/restaurant/order-tickets/corn-soup.webp":"6f5420bd","img/restaurant/order-tickets/crate.webp":"8b0db1d5","img/restaurant/order-tickets/eggplant-wing-stir-fry.webp":"a8cbcdbb","img/restaurant/order-tickets/flip.webp":"d02654fc","img/restaurant/order-tickets/frame.webp":"ea5044f6","img/restaurant/order-tickets/fried-bat-wings.webp":"e3facc88","img/restaurant/order-tickets/fruit-shaved-ice.webp":"bf516d6b","img/restaurant/order-tickets/fruit-stew.webp":"a4c360aa","img/restaurant/order-tickets/grape-jelly.webp":"4b15e0b2","img/restaurant/order-tickets/grape-juice.webp":"c423a21f","img/restaurant/order-tickets/grilled-corn.webp":"4b8adc28","img/restaurant/order-tickets/grilled-eggplant.webp":"8989d3e9","img/restaurant/order-tickets/grilled-mushrooms.webp":"fea7287e","img/restaurant/order-tickets/header.webp":"6d5e2600","img/restaurant/order-tickets/lock.webp":"1221cb09","img/restaurant/order-tickets/lotus-set.webp":"c8ecee07","img/restaurant/order-tickets/lotus-tea.webp":"3a728406","img/restaurant/order-tickets/melon-shaved-ice.webp":"f71b3c7d","img/restaurant/order-tickets/mushroom-pudding.webp":"8dca65e5","img/restaurant/order-tickets/mushroom-risotto.webp":"b0a8cd69","img/restaurant/order-tickets/mushroom-skewers.webp":"55c64d1a","img/restaurant/order-tickets/panel-wood.webp":"7ae26fc8","img/restaurant/order-tickets/peach-pie.webp":"e232c119","img/restaurant/order-tickets/pomegranate-jelly.webp":"500f1b06","img/restaurant/order-tickets/popcorn.webp":"e6b3c960","img/restaurant/order-tickets/potato-mushroom-stir-fry.webp":"079fb280","img/restaurant/order-tickets/preserved-peaches.webp":"82a638f8","img/restaurant/order-tickets/pumpkin-pie.webp":"d2a0e75c","img/restaurant/order-tickets/pumpkin-porridge.webp":"959f7db2","img/restaurant/order-tickets/pumpkin-pudding.webp":"a8a75815","img/restaurant/order-tickets/radish-bone-soup.webp":"ab1ab182","img/restaurant/order-tickets/restaurant-lv1.webp":"f4768ff1","img/restaurant/order-tickets/restaurant-lv2-preview.webp":"ae735483","img/restaurant/order-tickets/roasted-fruit.webp":"aedbbdcd","img/restaurant/order-tickets/roasted-pumpkin.webp":"deb0a898","img/restaurant/order-tickets/roasted-sweet-potato.webp":"957c3b73","img/restaurant/order-tickets/shelf-frame.webp":"9944a494","img/restaurant/order-tickets/shelf-plate.webp":"adf6ea00","img/restaurant/order-tickets/shelf-wood.webp":"8cdf0e75","img/restaurant/order-tickets/slime-pudding.webp":"bc7a50eb","img/restaurant/order-tickets/spicy-wing-stir-fry.webp":"449c476c","img/restaurant/order-tickets/steamed-potato.webp":"f627f895","img/restaurant/order-tickets/stir.webp":"9d29bb16","img/restaurant/order-tickets/strawberry-jelly.webp":"a204b92c","img/restaurant/order-tickets/strawberry-skewers.webp":"8d401fc2","img/restaurant/order-tickets/tomato-mushroom-stew.webp":"40525449","img/restaurant/order-tickets/tomato-soup.webp":"6020f710","img/restaurant/order-tickets/upgrade.webp":"0246a528","img/restaurant/order-tickets/watermelon-punch.webp":"040007eb","img/restaurant/order-tickets/watermelon-strawberry-punch.webp":"00029916","img/restaurant/order-tickets/wheat-porridge.webp":"f97f0d6b","img/battle/allies.webp":"1eb56e3f","img/battle/ally-bar.webp":"2ac9d96c","img/battle/ally-bubble.webp":"9f5483af","img/battle/armor-1.webp":"384faba1","img/battle/armor-2.webp":"11ba925f","img/battle/armor-3.webp":"e26c2c9a","img/battle/armor-4.webp":"6968f803","img/battle/armor-5.webp":"4c01b2da","img/battle/armor-6.webp":"0c096ba9","img/battle/armor-7.webp":"fe47e9a6","img/battle/axe-1.webp":"475b49b3","img/battle/axe-2.webp":"7c4d43a8","img/battle/axe-3.webp":"007a52b9","img/battle/axe-4.webp":"79cfa707","img/battle/axe-5.webp":"e1a5fcf6","img/battle/axe-6.webp":"c5d17ef1","img/battle/axe-7.webp":"f1d8d36e","img/battle/board.webp":"11431cb1","img/battle/boulder-1.webp":"c8fc3b44","img/battle/boulder-2.webp":"c9161d90","img/battle/boulder-3.webp":"63a6fdb6","img/battle/boulder-4.webp":"39181282","img/battle/boulder-5.webp":"cb5cbddb","img/battle/bow-1.webp":"47bdc2b6","img/battle/bow-2.webp":"96b27a70","img/battle/bow-3.webp":"842017eb","img/battle/bow-4.webp":"f2eb921f","img/battle/bow-5.webp":"3a598d2f","img/battle/bow-6.webp":"a174acfd","img/battle/bow-7.webp":"22578dfa","img/battle/chests/armor.webp":"54b7c88c","img/battle/chests/weapon.webp":"4ce85d99","img/battle/discard.webp":"93f00b26","img/battle/doping-1.webp":"6b9934ca","img/battle/doping-2.webp":"6829dc95","img/battle/doping-3.webp":"ce60fe76","img/battle/doping-4.webp":"d12195a8","img/battle/doping-5.webp":"238ddd8a","img/battle/enemies.webp":"013d895a","img/battle/focus-1.webp":"0595b869","img/battle/focus-2.webp":"1addbbf9","img/battle/focus-3.webp":"4d64dc89","img/battle/focus-4.webp":"9806a9bf","img/battle/focus-5.webp":"df4acdd7","img/battle/forest.webp":"79dbb874","img/battle/heavyKick-1.webp":"53ab124b","img/battle/heavyKick-2.webp":"c4c0b74b","img/battle/heavyKick-3.webp":"5e59a1e9","img/battle/heavyKick-4.webp":"4ea15826","img/battle/heavyKick-5.webp":"ae119d38","img/battle/heavyPunch-1.webp":"9a8a47aa","img/battle/heavyPunch-2.webp":"24fa5cd7","img/battle/heavyPunch-3.webp":"5b850778","img/battle/heavyPunch-4.webp":"da30eb18","img/battle/heavyPunch-5.webp":"ba4153af","img/battle/heavySwing-1.webp":"c591568e","img/battle/heavySwing-2.webp":"29d858e2","img/battle/heavySwing-3.webp":"221edf7a","img/battle/heavySwing-4.webp":"458dd717","img/battle/heavySwing-5.webp":"d0ab56f0","img/battle/helm-1.webp":"329a653d","img/battle/helm-2.webp":"dd023617","img/battle/helm-3.webp":"5ebc0cef","img/battle/helm-4.webp":"b9475b7b","img/battle/helm-5.webp":"d8a75fee","img/battle/helm-6.webp":"c827a5dd","img/battle/helm-7.webp":"8c2b5e6d","img/battle/home.json":"64c3264e","img/battle/home.webp":"1f3e352a","img/battle/kick-1.webp":"da988a6d","img/battle/kick-2.webp":"3f474538","img/battle/kick-3.webp":"d86f766f","img/battle/kick-4.webp":"e37989d7","img/battle/kick-5.webp":"4c48e349","img/battle/lunch-1.webp":"8de0bee5","img/battle/lunch-2.webp":"412fe073","img/battle/lunch-3.webp":"c514cdba","img/battle/lunch-4.webp":"2e04d3fe","img/battle/lunch-5.webp":"ddf0d53e","img/battle/magic.webp":"038847cd","img/battle/overview.json":"bbcca0ca","img/battle/overview.webp":"963897f1","img/battle/preparation.json":"0945483d","img/battle/preparation.webp":"ded5473d","img/battle/punch-1.webp":"9b6f3292","img/battle/punch-2.webp":"8e983fc9","img/battle/punch-3.webp":"22d80460","img/battle/punch-4.webp":"e647d7bc","img/battle/punch-5.webp":"3fbca17b","img/battle/queue.webp":"4b653020","img/battle/rest-1.webp":"e4a952c9","img/battle/rest-2.webp":"88fa9283","img/battle/rest-3.webp":"de941a26","img/battle/rest-4.webp":"4b7275bd","img/battle/rest-5.webp":"301ace42","img/battle/route.webp":"4c7e53ef","img/battle/shield-1.webp":"547074a7","img/battle/shield-2.webp":"e235547b","img/battle/shield-3.webp":"3b302083","img/battle/shield-4.webp":"7881b122","img/battle/shield-5.webp":"cb977808","img/battle/shield-6.webp":"4ea44f62","img/battle/shield-7.webp":"fc078a09","img/battle/smash-1.webp":"fe381432","img/battle/smash-2.webp":"4a373f11","img/battle/smash-3.webp":"5e25fcee","img/battle/smash-4.webp":"6f081f7f","img/battle/smash-5.webp":"5d986f2d","img/battle/stone-1.webp":"30711cdc","img/battle/stone-2.webp":"8356ed43","img/battle/stone-3.webp":"7235be29","img/battle/stone-4.webp":"63a7291d","img/battle/stone-5.webp":"91396ea9","img/battle/summon.webp":"e390c42d","img/battle/swing-1.webp":"5e8d9e80","img/battle/swing-2.webp":"3769db57","img/battle/swing-3.webp":"93e52044","img/battle/swing-4.webp":"6bd9a348","img/battle/swing-5.webp":"4dcd8298","img/battle/sword-1.webp":"1444c010","img/battle/sword-2.webp":"cf64e1a8","img/battle/sword-3.webp":"a24f12f1","img/battle/sword-4.webp":"8adfa36f","img/battle/sword-5.webp":"90182fc8","img/battle/sword-6.webp":"22227a51","img/battle/sword-7.webp":"cbb62ad3","img/battle/thrust-1.webp":"09c6792e","img/battle/thrust-2.webp":"d1f33fbc","img/battle/thrust-3.webp":"657a81fc","img/battle/thrust-4.webp":"dc4c23b7","img/battle/thrust-5.webp":"c7e26b64","img/battle/triple-1.webp":"71d562cc","img/battle/triple-2.webp":"bc9525ac","img/battle/triple-3.webp":"5a66f1cb","img/battle/triple-4.webp":"49e6cea7","img/battle/triple-5.webp":"6effcd8c","img/battle/vfx/armor_base.webp":"27a68530","img/battle/vfx/armor_enhanced.webp":"fd3a24ef","img/battle/vfx/armor_high.webp":"1201798a","img/battle/vfx/armor_ultimate.webp":"972c1048","img/battle/vfx/axe_base.webp":"dcef0b9c","img/battle/vfx/axe_enhanced.webp":"f3cf4baa","img/battle/vfx/axe_high.webp":"1d3a5022","img/battle/vfx/axe_ultimate.webp":"8c6f5c91","img/battle/vfx/block_base.webp":"327cf59c","img/battle/vfx/boulder_base.webp":"591a70cd","img/battle/vfx/boulder_enhanced.webp":"3c667452","img/battle/vfx/boulder_ultimate.webp":"4db61e09","img/battle/vfx/bow_base.webp":"5cbe60b0","img/battle/vfx/bow_enhanced.webp":"59480c34","img/battle/vfx/bow_high.webp":"90fdc535","img/battle/vfx/bow_ultimate.webp":"f9ec9202","img/battle/vfx/doping_base.webp":"0e907bf2","img/battle/vfx/doping_enhanced.webp":"253e113f","img/battle/vfx/doping_ultimate.webp":"45682443","img/battle/vfx/enemy_hit_base.webp":"667a347b","img/battle/vfx/focus_base.webp":"87a713d9","img/battle/vfx/focus_enhanced.webp":"54df2ae7","img/battle/vfx/focus_ultimate.webp":"f1be5a4e","img/battle/vfx/frames.json":"9e3e9331","img/battle/vfx/heavyKick_base.webp":"351c1590","img/battle/vfx/heavyKick_enhanced.webp":"87e4ac65","img/battle/vfx/heavyKick_ultimate.webp":"07596023","img/battle/vfx/heavyPunch_base.webp":"a74afeb0","img/battle/vfx/heavyPunch_enhanced.webp":"32a82933","img/battle/vfx/heavyPunch_ultimate.webp":"03ed6599","img/battle/vfx/heavySwing_base.webp":"9bae5a5b","img/battle/vfx/heavySwing_enhanced.webp":"7c682986","img/battle/vfx/heavySwing_ultimate.webp":"ea3b3bd6","img/battle/vfx/helm_base.webp":"2645c618","img/battle/vfx/helm_enhanced.webp":"3e9a408c","img/battle/vfx/helm_high.webp":"2142de5c","img/battle/vfx/helm_ultimate.webp":"716cfeec","img/battle/vfx/kick_base.webp":"50601344","img/battle/vfx/kick_enhanced.webp":"62d1bde1","img/battle/vfx/kick_ultimate.webp":"75fee0d2","img/battle/vfx/lunch_base.webp":"c1c9e62b","img/battle/vfx/lunch_enhanced.webp":"5d84a6b4","img/battle/vfx/lunch_ultimate.webp":"f1d70581","img/battle/vfx/punch_base.webp":"c9fb5e98","img/battle/vfx/punch_enhanced.webp":"48e0933c","img/battle/vfx/punch_ultimate.webp":"f9bf31a1","img/battle/vfx/rest_base.webp":"61c10901","img/battle/vfx/rest_enhanced.webp":"e561e515","img/battle/vfx/rest_ultimate.webp":"b52e602a","img/battle/vfx/shield_base.webp":"b8c8cb10","img/battle/vfx/shield_break_base.webp":"a3bccfbb","img/battle/vfx/shield_enhanced.webp":"17ce075e","img/battle/vfx/shield_high.webp":"1d934e31","img/battle/vfx/shield_ultimate.webp":"3a759655","img/battle/vfx/smash_base.webp":"1eac83d4","img/battle/vfx/smash_enhanced.webp":"b1bfbefc","img/battle/vfx/smash_ultimate.webp":"4b7fd322","img/battle/vfx/stone_base.webp":"dc7a23a7","img/battle/vfx/stone_enhanced.webp":"753514df","img/battle/vfx/stone_ultimate.webp":"40d9106d","img/battle/vfx/swing_base.webp":"022819ec","img/battle/vfx/swing_enhanced.webp":"3f29760d","img/battle/vfx/swing_ultimate.webp":"4fb5619c","img/battle/vfx/sword_base.webp":"74b03cca","img/battle/vfx/sword_enhanced.webp":"d4d9aa0a","img/battle/vfx/sword_high.webp":"0433cd84","img/battle/vfx/sword_ultimate.webp":"0c9ff17b","img/battle/vfx/thrust_base.webp":"081147c8","img/battle/vfx/thrust_enhanced.webp":"2728e022","img/battle/vfx/thrust_ultimate.webp":"34ea2e71","img/battle/vfx/triple_base.webp":"e6d81d83","img/battle/vfx/triple_enhanced.webp":"f6556cbd","img/battle/vfx/triple_ultimate.webp":"ad57a280","audio/battle-1.m4a":"65bacacf","audio/battle-2.m4a":"b6f92533","audio/battle-3.m4a":"0f11bac4","audio/battle-4.m4a":"0a49204b","audio/battle-5.m4a":"36e1482f","audio/battle-6.m4a":"899a6645","audio/battle-7.m4a":"f271e17e","audio/battle-8.m4a":"90a0d57f","audio/battle-9.m4a":"f1fd0691","audio/inn-theme-2.mp3":"de4b79db","audio/inn-theme-3.mp3":"cd58d405","audio/inn-theme-4.mp3":"67d60e5f","audio/inn-theme-5.mp3":"94db9525","audio/inn-theme.mp3":"4001084b","audio/shop-1.m4a":"24cab566","audio/shop-2.m4a":"23a576ed","audio/shop-3.m4a":"4ac39966","audio/starlight.m4a":"8d1965e3"};
-const BUILD='d1ba439ccd85';
+const BUILD='f97edf0e0c3e';
 // ===== ASSET HASH END =====
 // Every picture and font address carries a fingerprint of the file, so a changed file is fetched
 // at once and an unchanged one stays cached. Addresses written in this file are stamped by the tool;
@@ -17697,7 +17734,7 @@ function skillIcon(icon,grade){
 function bookSkill(guest){
   const grade=guestSkillGrade(guest);
   if(!grade)return '';
-  const skill=state.guestJournals[guest.id].known.includes('skill')?guest.skill:null;
+  const skill=state.guestJournals[guest.id].known.includes('skill')?guestSkillAt(guest,state.evolution[guest.id]):null;
   // 숫자는 스킬의 unit을 붙이고, {value,unit} 조각은 제 단위를 쓴다(30%와 10을 한 문장에).
   const description=skill?.description().map(part=>Number.isFinite(part?.value)
     ?'<strong class="book-skill-value">('+part.value+esc(part.unit||'')+')</strong>'
@@ -18447,6 +18484,8 @@ function syncShopWallet(){
   if(exchange)exchange.disabled=!availableCostumeExchange(state,shopTab);
   const rename=shop.querySelector('[data-act="rename-exchange"]');
   if(rename)rename.disabled=!canExchangeRenameTicket(state);
+  const pieceTicket=shop.querySelector('[data-act="piece-ticket"]');
+  if(pieceTicket)pieceTicket.disabled=!canExchangePieceTicket(state);
   for(const button of shop.querySelectorAll('[data-act="costume-draw"]')){
     button.disabled=state.costume.tickets<Number(button.dataset.i);
   }
@@ -18529,13 +18568,14 @@ function shopCostumeExchangeView(t){
   const card=(item,action,enabled,cost=t.cost)=>{
     const label=item.name+' 1장 교환, '+t.currency+' '+cost+t.unit;
     return '<article class="shop2-card"><h3>'+esc(item.name)+'</h3>'
-      +'<div class="shop2-card-art">'+itemIcon(item.id)+'<span class="shop2-qty">×1</span></div>'
+      +'<div class="shop2-card-art">'+(item.img?shopArt(item.img):itemIcon(item.id))+'<span class="shop2-qty">×1</span></div>'
       +'<button type="button" class="shop2-buy shop2-buy-art" data-act="'+action+'" aria-label="'+esc(label)+'"'
       +(enabled?'':' disabled')+'>'+costumeExchangePrice({...t,cost})+'</button></article>';
   };
   return '<section class="shop2-exchange shop2-trade" data-id="'+t.id+'" aria-label="'+esc(t.name)+'">'
     +'<div class="shop2-grid">'+card(ITEM_CATALOG.get(COSTUME_TICKET),'costume-exchange',availableCostumeExchange(state,t.id))
-    +(t.id==='cash'?card(RENAME_TICKET,'rename-exchange',canExchangeRenameTicket(state),RENAME_TICKET.cost):'')
+    +(t.id==='cash'?card(RENAME_TICKET,'rename-exchange',canExchangeRenameTicket(state),RENAME_TICKET.cost)
+      :card(PIECE_TICKET,'piece-ticket',canExchangePieceTicket(state),PIECE_TICKET.cost))
     +'</div></section>';
 }
 function costumeDialog(title,html,mode){
@@ -19205,6 +19245,19 @@ function confirmCostumeExchange(button){
   save(lastTick);render();
   modalReturn=$('#view [data-act="shop-tab"][aria-current]');
   closeModal(true);highlightShopBalance('tickets');
+}
+function askPieceTicket(button){
+  if(tab!=='shop'||shopTab!=='piece'||!$('#layer').hidden||!activeWriter()||!canExchangePieceTicket(state))return;
+  button.focus({preventScroll:true});
+  openShopConfirm('exchange-confirm-title','교환',itemPrice(MAGIC_PIECE,PIECE_TICKET.cost),
+    '마법의 조각 '+PIECE_TICKET.cost+'개, 여관 티켓 1장','data-act="piece-ticket-confirm"');
+}
+function confirmPieceTicket(button){
+  if(tab!=='shop'||shopTab!=='piece'||!button.closest('#layer .sheet')||!activeWriter())return;
+  if(!exchangePieceTicket(state)){closeModal();return;}
+  save(lastTick);render();updateDyn();
+  modalReturn=$('#view [data-act="piece-ticket"]:enabled')||$('#view [data-act="shop-tab"][aria-current]');
+  closeModal(true);highlightShopBalance('innTickets');
 }
 // 옷장 책갈피에 쓰는 32×32 선 그림. 이름과 표시 순서는 COSTUME_CATEGORIES를 따른다.
 const WARDROBE_ICONS={
@@ -25978,6 +26031,8 @@ document.addEventListener('click',function(e){
      break;
    case 'costume-exchange':askCostumeExchange();break;
    case 'costume-confirm':confirmCostumeExchange(b);break;
+   case 'piece-ticket':askPieceTicket(b);break;
+   case 'piece-ticket-confirm':confirmPieceTicket(b);break;
    case 'wardrobe':openWardrobe();break;
    case 'wardrobe-category':showWardrobeCategory(id);break;
    case 'wardrobe-info':showWardrobeInfo(b);break;

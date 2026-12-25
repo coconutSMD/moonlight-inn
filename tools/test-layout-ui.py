@@ -746,15 +746,15 @@ def check_guest_skill(browser, url, captures=None):
             if captures:
                 page.screenshot(path=captures / f"{icon}-skill-{width}.png")
 
-    check_skill("빵 먹자!", "bread", "같은 팀 1명에게 자신이 만든 빵을 건네주어 체력을 (10) 회복시켜 준다.", "(10)")
+    check_skill("빵 먹자!", "bread", "같은 팀 1명에게 자신이 만든 빵을 건네주어 체력을 (15) 회복시켜 준다.", "(15)")
     page.locator('.book-flip[data-step="-1"]').tap()
     expect(page.locator(".book-name h2")).to_have_text("차무새")
     check_skill("쪼기", "peck",
-                "차무새가 강한 부리로 상대의 이마를 3번 연속 쫀다. 한 번에 (5)의 피해를 입힌다.", "(5)")
+                "차무새가 강한 부리로 상대의 이마를 3번 연속 쫀다. 한 번에 (80)의 피해를 입힌다.", "(80)")
     page.locator('.book-flip[data-step="-1"]').tap()
     expect(page.locator(".book-name h2")).to_have_text("숭이")
     check_skill("단검 휘두르기", "wooden-sword",
-                "작은 목검으로 있는 힘껏 내리쳐 (15)의 피해를 입힌다. 치명타가 발생할 수 있다.", "(15)")
+                "작은 목검으로 있는 힘껏 내리쳐 (200)의 피해를 입힌다. 치명타가 발생할 수 있다.", "(200)")
     page.locator('.book-flip[data-step="-1"]').tap()
     expect(page.locator(".book-name h2")).to_have_text("굴이")
     expect(page.locator(".book-folio b")).to_have_text("016")
@@ -764,12 +764,15 @@ def check_guest_skill(browser, url, captures=None):
     expect(page.locator(".book-name h2")).to_have_text("미연")
     expect(page.locator(".book-folio b")).to_have_text("014")
     expect(page.locator(".book-village")).to_contain_text("네이처 마을")
-    expect(page.locator(".book-facts dd")).to_have_text(["E", "?", "?"])
+    # 아이콘 그림을 기다리는 스킬은 물음표 칸과 이름, 설명을 보여 준다.
+    expect(skill.locator(".book-skill-title")).to_have_text("?미끌미끌")
+    expect(skill.locator("p")).to_have_text("플레이어의 다음 공격 피해 +50")
+    expect(skill).to_be_in_viewport(ratio=1)
     expect(skill.get_by_role("img", name="일반 등급")).to_be_visible()
     page.locator('.book-flip[data-step="-1"]').tap()
     expect(page.locator(".book-name h2")).to_have_text("솔팡우")
     check_skill("단단해지는 갑옷", "pine-armor",
-                "솔팡우가 마음을 굳게 먹고 갑옷을 고쳐 입는다. 다음에 받는 피해가 1회에 한해 (10%) 감소한다.", "(10%)")
+                "솔팡우가 마음을 굳게 먹고 갑옷을 고쳐 입는다. 다음에 받는 피해가 1회에 한해 (30%) 감소한다.", "(30%)")
     # Simulate a future longer description. Keep the icon inside its frame and the last line reachable.
     skill.locator("p").evaluate("p => p.textContent = p.textContent.repeat(12)")
     page.set_viewport_size(dict(width=1000, height=750))
@@ -1673,7 +1676,7 @@ def check_shop_grade_labels(browser, url):
     check_prices([True, False])
     for tab in ('ticket', 'cash', 'piece', 'seed'):
         page.locator(f'[data-act="shop-tab"][data-id="{tab}"]').tap()
-        check_prices({'ticket': [False]*5, 'cash': [False, False], 'piece': [False],
+        check_prices({'ticket': [False]*5, 'cash': [False, False], 'piece': [False, True],
                       'seed': [True, True, False, False]}[tab])
         assert page.locator('.shop2-tabs').evaluate("""menu => {
             const groups = Array.from(menu.children, g => g.getBoundingClientRect());
@@ -1695,6 +1698,40 @@ def check_shop_grade_labels(browser, url):
         return Array.from(CSS.highlights.values()).some(mark => Array.from(mark).some(r =>
             r.startContainer === title.firstChild && r.startOffset === 0 && r.endOffset === grade.length));
     })""")
+    ctx.close()
+
+
+def check_piece_ticket(browser, url, captures=None):
+    """마법의 조각 7개를 여관 티켓 1장으로 바꾸고, 모자라면 버튼이 잠긴다."""
+    ctx, page, _ = open_ticket_page(browser, url, innTickets=2, costume={"tickets": 0, "pieces": 9})
+    page.locator('#tabs [data-tab="shop"]').tap()
+    page.locator('[data-act="shop-tab"][data-id="piece"]').tap()
+    shelf = page.locator('.shop2-exchange[data-id="piece"]')
+    expect(shelf.locator('h3')).to_have_text(['코스튬 뽑기권', '여관 티켓'])
+    buy = page.locator('[data-act="piece-ticket"]')
+    expect(buy).to_have_text('×7')
+    expect(buy).to_have_accessible_name('여관 티켓 1장 교환, 마법의 조각 7개')
+    expect(page.locator('[data-act="costume-exchange"]')).to_be_disabled()
+    for width, height in [(1000, 750), (1280, 800), (960, 600)]:
+        page.set_viewport_size({"width": width, "height": height})
+        expect(buy).to_be_in_viewport(ratio=1)
+        assert buy.evaluate("b => b.offsetHeight >= 44 && document.documentElement.scrollWidth <= innerWidth")
+    if captures:
+        page.screenshot(path=captures / 'piece-before.png')
+    wallet = page.locator('.shop2-top [data-shop-balance="innTickets"]')
+    pieces = page.locator('.shop2-top [data-shop-balance="pieces"]')
+    buy.tap()
+    page.locator('#layer button[data-act="close"]').first.tap()
+    expect(wallet).to_have_text('2')
+    buy.tap()
+    page.locator('[data-act="piece-ticket-confirm"]').tap()
+    expect(wallet).to_have_text('3')
+    expect(pieces).to_have_text('2')
+    expect(buy).to_be_disabled()
+    if captures:
+        page.screenshot(path=captures / 'piece-after.png')
+    saved = page.evaluate("JSON.parse(localStorage.getItem('test:codex:dev:moonlight-inn-v1'))")
+    assert (saved['innTickets'], saved['costume']['pieces'], saved['costume']['tickets']) == (3, 2, 0)
     ctx.close()
 
 
@@ -2951,11 +2988,13 @@ def check_instant_guest_notice(page, tab):
 
 def check_level7_visit(browser, url, guest_id, captures=None, *, public=False):
     """Only the new guest is waiting when an existing level 7 inn reopens."""
+    # 1.9 스킬 숫자는 아직 개발판에만 있다. 공개판에 넣을 때 앞 값을 지운다.
+    reflect, lightning, thrust = ("10", "50", "12") if public else ("360", "360", "90")
     name, number, intro, skill_name, description = {
-        "dulian": ("둘이안", "015", "네이처 마을의 대장장이.", "가시 방패", "다음에 받는 피해를 1번 (30%) 줄이고, 때린 몬스터에게 (10)의 피해를 되돌려 준다."),
+        "dulian": ("둘이안", "015", "네이처 마을의 대장장이.", "가시 방패", f"다음에 받는 피해를 1번 (30%) 줄이고, 때린 몬스터에게 ({reflect})의 피해를 되돌려 준다."),
         "jweri": ("줴리", "020", "애니모을의 보급관.", "보급 상자", "수레에서 비상식량을 꺼내 주인의 체력을 15 회복한다."),
-        "sleepy-duck": ("덕철이", "021", "잠꾸러기 마법사", "번개 창", "일직선으로 번개를 쏘아 (50)의 데미지를 입힌다."),
-        "hamtori": ("햄토리", "022", "애니모을의 날쌘 펜서.", "질풍 찌르기", "눈에 안 보이게 4번 찌른다. 한 번에 12의 피해."),
+        "sleepy-duck": ("덕철이", "021", "잠꾸러기 마법사", "번개 창", f"일직선으로 번개를 쏘아 ({lightning})의 데미지를 입힌다."),
+        "hamtori": ("햄토리", "022", "애니모을의 날쌘 펜서.", "질풍 찌르기", f"눈에 안 보이게 4번 찌른다. 한 번에 {thrust}의 피해."),
     }[guest_id]
     size = {"width": 1000, "height": 750}
     ctx = browser.new_context(viewport=size, screen=size, has_touch=True, is_mobile=True, locale="ko-KR",
@@ -3018,7 +3057,7 @@ def check_level7_visit(browser, url, guest_id, captures=None, *, public=False):
     expect(skill.locator("p")).to_have_text(description)
     if guest_id == "sleepy-duck":
         expect(skill.locator("use")).to_have_attribute("href", "#book-icon-lightning-spear")
-        expect(skill.locator(".book-skill-value")).to_have_text("(50)")
+        expect(skill.locator(".book-skill-value")).to_have_text(f"({lightning})")
     elif guest_id == "dulian":
         expect(skill.locator("use")).to_have_attribute("href", "#book-icon-thorn-shield")
     elif guest_id == "jweri":
@@ -4704,6 +4743,7 @@ if __name__ == "__main__":
         check_wardrobe_grid(browser, url)
         check_seed_tab_unlock(browser, url)
         check_shop_grade_labels(browser, url)
+        check_piece_ticket(browser, url)
         check_battle_guide_contrast(browser, url)
         check_shop_and_battle_tickets(browser, url)
         check_restaurant_hearth(browser, url)

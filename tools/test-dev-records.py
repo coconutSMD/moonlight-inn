@@ -373,7 +373,7 @@ def check_costume(browser, url):
 
     def check_exchange(tab, price, icon):
         shelf = page.locator(f'.shop2-exchange[data-id="{tab}"]')
-        names = ['코스튬 뽑기권', '닉네임 변경권'] if tab == 'cash' else ['코스튬 뽑기권']
+        names = ['코스튬 뽑기권', '닉네임 변경권' if tab == 'cash' else '여관 티켓']
         expect(shelf.locator('article')).to_have_count(len(names))
         expect(shelf.locator('h3')).to_have_text(names)
         expect(shelf.locator('.shop2-qty')).to_have_text(['×1'] * len(names))
@@ -381,6 +381,10 @@ def check_costume(browser, url):
             rename = shelf.locator('[data-act="rename-exchange"]')
             expect(rename).to_have_text('×1')
             expect(rename.locator('img')).to_have_attribute('src', re.compile('inn-voucher'))
+        else:
+            ticket = shelf.locator('[data-act="piece-ticket"]')
+            expect(ticket).to_have_text('×7')
+            expect(ticket.locator('img')).to_have_attribute('src', re.compile('icon-piece'))
         expect(shelf.locator('p')).to_have_count(0)
         button = shelf.locator('[data-act="costume-exchange"]')
         expect(button).to_have_text(price)

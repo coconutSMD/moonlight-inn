@@ -16,7 +16,7 @@ const createGame = new Function('Math', logic + `
     resolveGuestLoot, checkIn, spawnGuest, extraServiceChance, serviceMood, completeGuestIntroduction, startGuestTrip, occupiedRooms, upgradeInn, startBoardConstruction, startRestaurantConstruction, DODORING_CARD_CUES, BAMI_CUES, HAEBA_CUES, PURU_CUES, DOR_CUES, giveDorMaterials, finishGuestDebut, settleAwayTime, resumeAwayBacklog, advance, formatElapsedTime, formatTripTime, activitiesFor, stayActivityAt,
     nextAffinityNotice, promoteAffinity, dismissAffinityNotice, GUEST_AFFINITY, GIFT_GRADE_WEIGHTS, GUEST_RARITIES, chooseTripGift, givePlayerItem, completeAffinityEvent, discoverPreference, updateGuestGrowth, nextVisitEvolution, finishDodoringEvolution,
     unreadEntry, markRead, recipeBookChoices, readRecipeBook, acknowledgeGuestNotice, visitBill, ITEM_CATALOG, RECIPE_CATALOG, startCooking, collectCookedDish, cookingStationCount, freeCookingStation, dishSpaceLeft, kstDay, attendanceStatus, claimAttendance, attendanceFrom, attendanceItemPool, ATTENDANCE_GOOD_CHANCES, ATTENDANCE_NORMAL, ATTENDANCE_GOOD, ATTENDANCE_DAYS, COOKING_ENHANCE_CHANCES, cookingEnhanceCost, enhanceBlock, cookedQuantity, nextEnhanceChance, canEnhanceCookedDish, enhanceCookedDish,
-    buyInnTickets, COSTUME_CATEGORIES, COSTUME_SLOTS, COSTUME_GRADES, COSTUME_DRAW_RULES, COSTUME_POOLS, COSTUME_WEIGHT, COSTUMES, KEEPER_HD,NEW_KEEPER_ART,newKeeperLayers,keeperBase,costumeArt,followPose, COSTUME_BY_ID, costumeCategory, keeperPaint, wornLayers, pickCostume, wearablePieces, drawCostumes, rollCostume, applyCostume, exchangeCostumeTicket, exchangeRenameTicket, useRenameTicket, RENAME_TICKET, grantDevCostumes, wardrobeOpen,
+    buyInnTickets, canExchangePieceTicket, exchangePieceTicket, guestSkillAt, COSTUME_CATEGORIES, COSTUME_SLOTS, COSTUME_GRADES, COSTUME_DRAW_RULES, COSTUME_POOLS, COSTUME_WEIGHT, COSTUMES, KEEPER_HD,NEW_KEEPER_ART,newKeeperLayers,keeperBase,costumeArt,followPose, COSTUME_BY_ID, costumeCategory, keeperPaint, wornLayers, pickCostume, wearablePieces, drawCostumes, rollCostume, applyCostume, exchangeCostumeTicket, exchangeRenameTicket, useRenameTicket, RENAME_TICKET, grantDevCostumes, wardrobeOpen,
     keeperFrom, keeperStats, keeperNeed, gainKeeperExp, keeperOpenDays, KEEPER_MAX_LEVEL, claimExamGift,
     regenKeeperHp, keeperHpNextMs, KEEPER_HP_REGEN_MS, startPlayerAdventure, finishPlayerAdventure, playerAdventureOpen, playerAdventurePlaces, minigameRound, MINIGAMES, PLAYER_ADVENTURE_GRADES, PLAYER_ADVENTURE_COST, PLAYER_ADVENTURE_EXP,
     scheduleFacilityDebut, hasDebutScene, SOLPANGU_CUES, merchantVisitLevel, merchantBundlePrice, merchantProgress,
@@ -253,6 +253,43 @@ const game = createGame(math);
   s.innTickets=1;s.costume.tickets=Number.MAX_SAFE_INTEGER;
   assert.equal(game.exchangeCostumeTicket(s,'cash'),false);
   assert.equal(s.innTickets,1);
+}
+// 조각 교환은 마법의 조각 7개를 여관 티켓 1장으로도 바꾼다.
+{
+  let s=game.start();
+  s.inn=2;s.costume.pieces=15;
+  assert.equal(game.exchangePieceTicket(s),false);
+  s.inn=3;s.welcomeLevels=[2,3];
+  const balances=()=>[s.innTickets,s.costume.pieces,s.costume.tickets];
+  assert.ok(game.exchangePieceTicket(s));assert.deepEqual(balances(),[1,8,0]);
+  assert.ok(game.exchangePieceTicket(s));assert.deepEqual(balances(),[2,1,0]);
+  s=game.load(JSON.stringify(s));assert.deepEqual(balances(),[2,1,0]);
+  s.costume.pieces=6;
+  assert.equal(game.exchangePieceTicket(s),false);assert.deepEqual(balances(),[2,6,0]);
+  s.costume.pieces=7;s.innTickets=Number.MAX_SAFE_INTEGER;
+  assert.equal(game.canExchangePieceTicket(s),false);assert.equal(s.costume.pieces,7);
+}
+// 손님 9명의 고유 스킬: 노션 '밸런스 수치' 7번 표의 1·2·3성 값과 발동 주기.
+{
+  const table={jweri:['보급 상자',3,{heal:[15,22,30]}],mogu:['빵 먹자!',3,{heal:[15,22,30]}],
+    solpangu:['단단해지는 갑옷',4,{damageReduction:[30,40,50]}],
+    dulian:['가시 방패',4,{damageReduction:[30,45,60],reflect:[360,540,720]}],
+    chamusae:['쪼기',3,{damage:[80,120,160],hits:[3,3,3]}],
+    soongi:['단검 휘두르기',3,{damage:[200,300,400],critRate:[.2,.2,.2],critMultiplier:[2,2,2]}],
+    hamtori:['질풍 찌르기',3,{damage:[90,135,180],hits:[4,4,4]}],
+    'sleepy-duck':['번개 창',3,{damage:[360,540,720]}],miyo:['미끌미끌',4,{attackBonus:[50,75,100]}]};
+  assert.deepEqual(game.GUESTS.filter(g=>g.skill).map(g=>g.id).sort(),Object.keys(table).sort());
+  for(const [id,[name,turns,values]] of Object.entries(table)){
+    const guest=game.GUESTS.find(g=>g.id===id);
+    for(const stars of [1,2,3]){
+      const skill=game.guestSkillAt(guest,stars);
+      assert.deepEqual([skill.name,skill.intervalTurns],[name,turns]);
+      for(const [key,list] of Object.entries(values))assert.equal(skill[key],list[stars-1],name+' '+stars+'성 '+key);
+      const text=skill.description().map(part=>part?.value??part).join('');
+      for(const key of ['heal','damageReduction','reflect','damage','attackBonus'])
+        if(values[key])assert.ok(text.includes(String(values[key][stars-1])),name+' '+stars+'성 설명');
+    }
+  }
 }
 // 공통 8등급, 옷장 14부위. 등록 전인 부위도 시험 의상으로 동시 착용과 복원을 확인한다.
 {
@@ -1868,7 +1905,7 @@ for(const offline of [false,true]){
 }
 console.log('식당 완공 전후 웰컴 레시피북·차무새 선물 지급, 복원과 사용 검사 통과');
 
-// 5→6레벨: 6,000골드·나뭇가지 3·돌 3·밧줄 2, 3시간. 6레벨은 객실 5개, 숙박비는 5레벨과 같다.
+// 5→6레벨: 4,500골드·나뭇가지 3·돌 1·밧줄 2, 3시간. 6레벨은 객실 5개, 숙박비는 5레벨과 같다.
 {
   let inn=finishedOpening(5);
   inn.discovered=game.GUESTS.map(g=>g.id);
@@ -1876,12 +1913,12 @@ console.log('식당 완공 전후 웰컴 레시피북·차무새 선물 지급, 
   inn.guestWorld.merchantGuide='read';
   inn.dodoringLetter='read';
   inn.nextGuest=1e12;
-  for(const [gold,twig,pebble,rope] of [[5999,3,3,2],[6000,2,3,2],[6000,3,2,2],[6000,3,3,1]]){
+  for(const [gold,twig,pebble,rope] of [[4499,3,1,2],[4500,2,1,2],[4500,3,0,2],[4500,3,1,1]]){
     inn.gold=gold;inn.guestWorld.items={twig,pebble,rope};
     assert.equal(game.upgradeInn(),false);
     assert.deepEqual([inn.gold,inn.guestWorld.items,inn.buildEnd],[gold,{twig,pebble,rope},0]);
   }
-  inn.gold=6100;inn.guestWorld.items={twig:3,pebble:4,rope:2};
+  inn.gold=4600;inn.guestWorld.items={twig:3,pebble:2,rope:2};
   assert.ok(game.upgradeInn());
   assert.deepEqual([inn.gold,inn.guestWorld.items,inn.buildEnd-inn.t],[100,{pebble:1},3*hour]);
   inn=game.load(JSON.stringify(inn));
@@ -2052,7 +2089,7 @@ for(const file of fs.readdirSync(characterDocs)){
 // Chamusae's first admission reveals the north village and gives one tutorial book.
 {
   assert.deepEqual([chamusae.number,chamusae.adventureRank,chamusae.village],[18,'E','애니모을']);
-  assert.deepEqual([chamusae.skill.name,chamusae.skill.damage,chamusae.skill.hits],['쪼기',5,3]);
+  assert.deepEqual([chamusae.skill.name,chamusae.skill.damage,chamusae.skill.hits],['쪼기',80,3]);
   assert.deepEqual({...chamusae.skill,damage:7,hits:4}.description(),
     ['차무새가 강한 부리로 상대의 이마를 4번 연속 쫀다. 한 번에 ',7,'의 피해를 입힌다.']);
   const place=game.ATLAS_PLACES.find(p=>p.name===chamusae.village);
@@ -2191,14 +2228,14 @@ for(const file of fs.readdirSync(characterDocs)){
   const {id,skill}=deokcheol;
   assert.deepEqual([deokcheol.name,deokcheol.village,deokcheol.occupation,deokcheol.adventureRank],['덕철이','애니모을','마법사','D']);
   assert.deepEqual([game.hasDebutScene(deokcheol),deokcheol.affinityEvents],[false,undefined]);
-  assert.deepEqual([game.guestSkillGrade(deokcheol),skill.name,skill.target,skill.damage],['일반','번개 창','line',50]);
+  assert.deepEqual([game.guestSkillGrade(deokcheol),skill.name,skill.target,skill.damage],['일반','번개 창','line',360]);
   assert.deepEqual({...skill,damage:75}.description(),['일직선으로 번개를 쏘아 ',75,'의 데미지를 입힌다.']);
   // 둘이안(노션 '둘이안'): 네이처 마을 D등급 대장장이, 첫 만남 대본 없음, 여관 7레벨부터.
   assert.deepEqual([dulian.name,dulian.village,dulian.occupation,dulian.adventureRank,dulian.lodging.level],['둘이안','네이처 마을','대장장이','D',7]);
   assert.deepEqual([game.hasDebutScene(dulian),dulian.affinityEvents],[false,undefined]);
   assert.deepEqual([game.guestSkillGrade(dulian),dulian.skill.name,dulian.skill.icon],['일반','가시 방패','thorn-shield']);
   assert.ok(html.includes('<symbol id="book-icon-'+dulian.skill.icon+'"'));
-  assert.equal(dulian.skill.description().map(p=>p?.value??p).join(''),'다음에 받는 피해를 1번 30 줄이고, 때린 몬스터에게 10의 피해를 되돌려 준다.');
+  assert.equal(dulian.skill.description().map(p=>p?.value??p).join(''),'다음에 받는 피해를 1번 30 줄이고, 때린 몬스터에게 360의 피해를 되돌려 준다.');
   assert.equal(dulian.skill.description()[1].unit,'%');
   assert.equal(dulian.giftLine,'냄새는 안 뱄을 거예요. 아마도요!');
   assert.deepEqual(dulian.stayActivities.slice(-3),['망치 손잡이 감는 중','냄새 빼려고 창문 여는 중','이불에 걸린 가시 떼는 중']);
@@ -2219,9 +2256,9 @@ for(const file of fs.readdirSync(characterDocs)){
   assert.deepEqual(hamtori.stayActivities.slice(-3),['볼 주머니 정리하는 중','방 안을 쳇바퀴처럼 도는 중','레이피어 끝을 닦는 중']);
   assert.equal(hamtori.giftLine,'빨리 주고 빨리 갈게요! …아, 이거 선물이에요!');
   assert.deepEqual([game.guestSkillGrade(hamtori),hamtori.skill.name,hamtori.skill.icon],['일반','질풍 찌르기','gale-thrust']);
-  assert.deepEqual([hamtori.skill.hits,hamtori.skill.damage,hamtori.skill.intervalTurns],[4,12,3]);
+  assert.deepEqual([hamtori.skill.hits,hamtori.skill.damage,hamtori.skill.intervalTurns],[4,90,3]);
   assert.ok(html.includes('<symbol id="book-icon-'+hamtori.skill.icon+'"'));
-  assert.equal(hamtori.skill.description().join(''),'눈에 안 보이게 4번 찌른다. 한 번에 12의 피해.');
+  assert.equal(hamtori.skill.description().join(''),'눈에 안 보이게 4번 찌른다. 한 번에 90의 피해.');
   assert.deepEqual([jweri.name,jweri.village,jweri.occupation,jweri.adventureRank,jweri.lodging.level],
     ['줴리','애니모을','보급관','E',7]);
   assert.equal(jweri.guide.intro,'애니모을의 보급관.\n모험지에서 거둔 음식과 재료를 마을로 실어 나른다.\n장부는 꼼꼼한데, 수레의 치즈가 자꾸 한 조각씩 사라진다.\n아 줴줴리야~');
@@ -2317,7 +2354,7 @@ for(const file of fs.readdirSync(characterDocs)){
   assert.equal(game.guestSkillGrade({...mogu,skill:{grade:'레어'}}),'일반');
   assert.equal(game.guestSkillGrade({...mogu,adventureRank:'F'}),null);
   assert.equal(game.guestSkillGrade({...mogu,adventureRank:'D',skill:{grade:'희귀'}}),'희귀');
-  assert.deepEqual([mogu.skill.name,mogu.skill.heal],['빵 먹자!',10]);
+  assert.deepEqual([mogu.skill.name,mogu.skill.heal],['빵 먹자!',15]);
   assert.deepEqual({...mogu.skill,heal:25}.description(),['같은 팀 1명에게 자신이 만든 빵을 건네주어 체력을 ',25,' 회복시켜 준다.']);
   for(const key of ['mogu','mogu-2','mogu-3']){
     const art=worldArt.guests[key];
@@ -2325,7 +2362,7 @@ for(const file of fs.readdirSync(characterDocs)){
       worldArt.hotSpring.guests[key].frames],[256,256,12,4,12]);
   }
   for(const candidate of [mogu,todok,miyo])for(const level of [5,6]){
-    const {id,adventureRank}=candidate,known=candidate===mogu?['skill']:[];
+    const {id,adventureRank}=candidate,known=candidate!==todok?['skill']:[];
     let inn=finishedOpening(level);
     inn.dodoringLetter='read';inn.guestWorld.merchantGuide='read';inn.nextGuest=1e12;
     for(const guest of game.GUESTS)if(guest!==candidate)prepareReturn(inn,guest,8*hour);
@@ -2472,7 +2509,7 @@ for(const [visits,hearts] of [[30,2],[50,3],[70,4]]){
 // Soongi joins the level-five queue without a gift or event.
 {
   assert.deepEqual([soongi.name,soongi.village,soongi.occupation,soongi.adventureRank],['숭이','애니모을','초보 모험가','E']);
-  assert.deepEqual([soongi.skill.name,soongi.skill.damage,soongi.skill.canCrit],['단검 휘두르기',15,true]);
+  assert.deepEqual([soongi.skill.name,soongi.skill.damage,soongi.skill.canCrit],['단검 휘두르기',200,true]);
   assert.deepEqual({...soongi.skill,damage:20,canCrit:false}.description().join(''),'작은 목검으로 있는 힘껏 내리쳐 20의 피해를 입힌다.');
   assert.equal(soongi.lodging.weight,1);
   assert.equal(soongi.guide.intro,'다른 모험가들에게 보호를 받는 모험가이다.\n너무 순하고 착해서 가끔 속이는 모험가들도 있다.');
@@ -2723,7 +2760,7 @@ for(const guest of game.GUESTS){
 {
   assert.deepEqual([solpangu.number,solpangu.name,solpangu.village,solpangu.occupation,solpangu.adventureRank],
     [13,'솔팡우','네이처 마을','치안 담당관','E']);
-  assert.deepEqual([solpangu.skill.name,solpangu.skill.damageReduction,solpangu.skill.unit],['단단해지는 갑옷',10,'%']);
+  assert.deepEqual([solpangu.skill.name,solpangu.skill.damageReduction,solpangu.skill.unit],['단단해지는 갑옷',30,'%']);
   assert.equal({...solpangu.skill,damageReduction:15}.description()[1],15);
   assert.equal(worldArt.guests.solpangu.portrait.w,768);
   assert.equal(worldArt.hotSpring.guests.solpangu.frames,96);
@@ -6652,6 +6689,15 @@ console.log('출석 이벤트(한국 시간 0시·7일 한 바퀴·보상 뽑기
   assert.deepEqual([game.keeperFrom({ lv: 6, exp: 50 }).exp, game.keeperNeed(6)], [375, 525]);
   assert.equal(game.keeperFrom({ lv: 6, exp: 375, expScale: 2 }).exp, 375);
   assert.equal(game.keeperFrom({ lv: 6, exp: 69 }).exp, 517);
+  // 최고 200레벨. 예전 상한 99에서 멈춘 기록은 0부터 이어서 오른다. 필요 경험치 식은 그대로다.
+  assert.equal(game.KEEPER_MAX_LEVEL, 200);
+  const needTo = lv => Array.from({ length: lv - 1 }, (_, i) => game.keeperNeed(i + 1)).reduce((a, b) => a + b, 0);
+  assert.deepEqual([15, 30, 45, 65, 100, 200].map(needTo), [8925, 34800, 77550, 160800, 378675, 1507425]);
+  const stuck = game.start(); stuck.keeper = game.keeperFrom({ lv: 99, exp: 0, hpUps: '1'.repeat(98), expScale: 2 });
+  assert.equal(game.gainKeeperExp(stuck, game.keeperNeed(99)), 1);
+  assert.deepEqual([stuck.keeper.lv, stuck.keeper.exp, stuck.keeper.hpUps.length], [100, 0, 99]);
+  assert.equal(game.load(JSON.stringify(stuck)).keeper.lv, 100);
+  assert.equal(game.keeperFrom({ lv: 250 }).lv, 200);
   const top = game.keeperFrom({ lv: game.KEEPER_MAX_LEVEL });
   const maxed = { keeper: top };
   assert.equal(game.gainKeeperExp(maxed, 1000), 0); assert.equal(top.exp, 0);
