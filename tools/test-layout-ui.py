@@ -927,6 +927,45 @@ def open_adventure_game(browser, url, game, *, grade="일반", capture=False, gu
     return ctx, page
 
 
+def check_dance_headroom(browser, url):
+    """The bunny ears reach the top of their frame, so the jump must lift the whole canvas instead of cropping them."""
+    outfit = {"ornament": "costume-041", "hair": "costume-042"}
+    ctx, page, _ = open_ticket_page(browser, url, inn=3, guestWorld={"bagUnlocked": True},
+                                    keeper={"lv": 40, "hp": 80, "expScale": 2}, minigameGuides={"dance": True},
+                                    costume={"owned": list(outfit.values()), "equipped": outfit})
+    page.emulate_media(reduced_motion="no-preference")
+    page.locator(".village-board").tap()
+    page.locator('[data-act="adventure"]').tap()
+    page.locator('.adv-grade[data-grade="일반"]').tap()
+    page.locator(".adv-go").tap()
+    # The third roll and later deal the jump as the first move.
+    page.evaluate("""() => {
+        const random=Math.random;
+        let rolls=2;
+        Math.random=()=>rolls-- > 0 ? .3 : .98;
+        try {document.querySelector('[data-act=adv-play]').click()} finally {Math.random=random}
+    }""")
+    expect(page.locator(".player.lit")).to_be_visible(timeout=15000)
+    page.evaluate("""() => {
+        const canvas=document.querySelector('.player canvas'),stage=document.querySelector('.dance-stage');
+        const rest=canvas.getBoundingClientRect().top,seen=window.danceJump={cropped:0,lift:0,room:1e9};
+        const look=()=>{
+            const top=canvas.getBoundingClientRect().top,row=canvas.getContext('2d').getImageData(0,0,canvas.width,1).data;
+            if(row.some((v,i)=>i%4===3&&v>90))seen.cropped++;
+            seen.lift=Math.max(seen.lift,(rest-top)/canvas.offsetHeight);
+            seen.room=Math.min(seen.room,top-stage.getBoundingClientRect().top);
+            if(canvas.isConnected)requestAnimationFrame(look);
+        };
+        look();
+    }""")
+    page.locator(".dance-keys button").nth(3).tap()
+    expect(page.locator(".player canvas")).to_have_attribute("data-pose", "4")
+    page.wait_for_function("() => danceJump.lift > .04", timeout=8000)
+    jump = page.evaluate("danceJump")
+    assert not jump["cropped"] and jump["room"] >= 0, jump
+    ctx.close()
+
+
 def check_record_position(page):
     """Center the record group in the space between the actual progress and controls."""
     assert page.locator(".adv-hud").evaluate("""hud => {
@@ -4768,6 +4807,7 @@ if __name__ == "__main__":
         check_first_guest_timing(browser, url)
         check_inn_center(browser, url)
         check_adventure_frame(browser, url)
+        check_dance_headroom(browser, url)
         check_merchant(browser, url)
         browser.close()
         server.shutdown()
