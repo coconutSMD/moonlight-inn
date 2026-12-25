@@ -38,8 +38,8 @@ const sky=new T.Group();scene.add(sky);
   },{repeat:true});
   const g=new T.PlaneGeometry(900,900,170,170);g.rotateX(-Math.PI/2);g.translate(-6,0,108);
   const p=g.attributes.position,uv=g.attributes.uv,col=[],far=new T.Color('#5fae4a'),o=new T.Color(),u=new T.Color(),tone=(z,c,n,k)=>c.copy(z.C[0]).lerp(z.C[1],n*.8).lerp(z.C[2],k);
-  for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i);const q=zones.near(x,z);p.setY(i,land(x,z,.14,q));uv.setXY(i,x/13,z/13);
-    const n=.5+.5*Math.sin(x*.05+Math.sin(z*.07)*1.7)*Math.cos(z*.043),d=Math.hypot(x+6,z-108);const k=.45*smooth(.2,1,Math.sin(x*.13+z*.09)),[A,B,t]=zones.blend(q.i,8);tone(A,o,n,k);if(t)o.lerp(tone(B,u,n,k),t);o.lerp(far,Math.max(smooth(180,320,d),smooth(45,110,q.d)*.75));col.push(o.r,o.g,o.b);}
+  for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i),q=zones.near(x,z),d=Math.hypot(x+6,z-108);p.setY(i,land(x,z,.14,q)-Math.max(0,d-370)*1.5);uv.setXY(i,x/13,z/13); // 땅은 먼 산 앞에서 끝난다. 하늘에서 볼 때 산이 땅을 뚫고 나오지 않는다
+    const n=.5+.5*Math.sin(x*.05+Math.sin(z*.07)*1.7)*Math.cos(z*.043),k=.45*smooth(.2,1,Math.sin(x*.13+z*.09)),[A,B,t]=zones.blend(q.i,8);tone(A,o,n,k);if(t)o.lerp(tone(B,u,n,k),t);o.lerp(far,Math.max(smooth(180,320,d),smooth(45,110,q.d)*.75));col.push(o.r,o.g,o.b);}
   g.setAttribute('color',new T.Float32BufferAttribute(col,3));g.computeVertexNormals();add(g,lambert({map:grass}));
 }
 

@@ -23,7 +23,7 @@
 - `// ===== LOGIC START =====` ~ `LOGIC END` 구역에는 `document`, `window`를 쓰지 않는다(Node에서 시험함).
 - 화면 문구는 짧은 한국어. 버튼 높이 44px 이상, 가로 스크롤 금지, `alert/confirm/prompt` 금지(모달은 `openModal`).
 - 도감에 내용을 더할 때는 기존 배치를 유지하고 공간이 부족한 칸의 글자와 아이콘을 먼저 줄인다. 그래도 길면 본문을 끝까지 스크롤할 수 있게 한다. 손님 수첩의 최근 행적지 세 건과 긴 스킬·아이템·요리 설명으로 확인한다.
-- 세계지도는 PC와 태블릿 모두 항상 게임 화면 전체를 채운다. 태블릿(터치 가로)에서 다른 창은 위쪽 설정 줄과 아래 메뉴 줄 사이에만 띄운다(`syncModalFrame`, `--frame-top/bottom`). 노는 중인 미니게임 창만 두 줄까지 덮는다.
+- 세계지도는 PC와 태블릿 모두 항상 게임 화면 전체를 채운다. 태블릿(터치 가로)에서 다른 창은 위쪽 설정 줄과 아래 메뉴 줄 사이에만 띄운다(`syncModalFrame`, `--frame-top/bottom`). 노는 중인 미니게임은 PC에서도 두 줄을 가리지 않고 그 사이를 빈틈없이 채운다.
 - 한 창 안에서 좌우로 놓인 버튼은 모두 같은 너비로 늘 나란히 둔다(위아래로 쌓지 않음). 공통 규칙은 `dev/index.html`의 `</style>` 바로 앞.
 - 게임에 부가 안내를 넣고 싶을 때는 문구와 표시 위치를 사용자와 먼저 정한다.
 - `dev/img/`, `dev/fonts/`, `dev/version.json`과 `dev/index.html`의 `WORLD DATA`·`ASSET HASH` 구역, 주소 뒤의 `?h=` 지문은 손으로 고치지 않는다. 그림이나 `dev/index.html`을 바꾼 뒤에는 `python tools/prep-assets.py`(`-I` 없이, fontTools 필요)로 글꼴·지문·새 버전 표시를 다시 만든다. 원본 글꼴은 `art/fonts/`. 그림 원본은 `art/`에 두고 `python -I tools/prep-art.py --dev-… art` 로 만든다. 옵션 없는 `prep-art.py art`는 옛 공개판 풍경용이라 루트를 덮어쓰니 쓰지 않는다.

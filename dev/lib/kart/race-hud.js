@@ -155,15 +155,11 @@ const CSS=`
 .kt-turbo.hot .kt-fill{fill:url(#kt-turboHot)}
 .kt-turbo.down{scale:.95}
 .kt-turbo.early{filter:none;opacity:.75}.kt-turbo.early .kt-fill{fill:#5d4a58}.kt-turbo.early .kt-ring{stroke:#a893a2}.kt-turbo.early g{filter:grayscale(1)}
-/* 여는 동안의 먹색 막과, 시작 애니메이션의 위아래 띠 */
+/* 여는 동안의 먹색 막 */
 .kt-cover{position:absolute;inset:0;display:grid;place-items:center;background:#231d2b;transition:opacity .45s,visibility .45s}
 .kt-cover.gone{opacity:0;visibility:hidden;pointer-events:none}
 .kt-cover svg{width:72px;animation:kt-wheel 1.4s linear infinite}
 @keyframes kt-wheel{to{transform:rotate(360deg)}}
-.kt-film{position:absolute;inset:0;pointer-events:none;overflow:hidden}
-.kt-film::before,.kt-film::after{content:"";position:absolute;left:0;right:0;height:9%;background:#17121d;transition:transform .45s cubic-bezier(.3,0,.3,1)}
-.kt-film::before{top:0;transform:translateY(-101%)}.kt-film::after{bottom:0;transform:translateY(101%)}
-.film .kt-film::before,.film .kt-film::after{transform:none}
 /* 화면을 훑고 지나가는 먹색 막 */
 .kt-wipe{position:absolute;inset:0;overflow:hidden;pointer-events:none;visibility:hidden}
 .kt-wipe i{position:absolute;inset:-2% -24%;display:grid;place-items:center;background:#231d2b;border:solid #ffc83d;border-width:0 max(10px,1.3cqw);transform:translateX(-104%) skewX(-12deg)}
@@ -186,7 +182,7 @@ const CSS=`
 .kt-total i.kt-point{width:.29em}
 .kt-total small{font-size:.5em;margin-left:.12em}
 .kt-end.best .kt-total{color:#ffd24a}
-/* 낮은 화면에서는 아래에 뜨는 결과 창에 시간이 가리지 않도록 한 줄로 놓는다 */
+/* 놀이 칸이 낮으면(대부분의 기기) 아래에 뜨는 결과 창이 시간을 가리지 않도록 한 줄로 놓는다 */
 @container (max-height:500px){.kt-end{top:calc(var(--u)*4);grid-auto-flow:column;align-items:center;column-gap:calc(var(--u)*7)}.kt-total{font-size:clamp(40px,calc(var(--u)*13),80px)}}
 @media(prefers-reduced-motion:reduce){.kt *{animation:none!important;transition:none!important}}
 `;
@@ -197,7 +193,7 @@ const arrow=`<svg viewBox="0 0 160 174" preserveAspectRatio="none" aria-hidden="
 const ARC='M22.0 134.0 22.3 126.9 23.2 119.9 24.7 112.9 26.7 106.0 29.3 99.3 32.5 92.7 36.2 86.2 40.5 80.0 45.3 74.0 50.5 68.3 56.2 62.8 62.4 57.6 69.0 52.8 76.0 48.3 83.3 44.2 91.0 40.5 99.0 37.1 107.2 34.2 115.6 31.7 124.3 29.7 133.1 28.1 142.0 26.9 151.0 26.2 160.0 26.0 169.0 26.2 178.0 26.9 186.9 28.1 195.7 29.7 204.4 31.7 212.8 34.2 221.0 37.1 229.0 40.5 236.7 44.2 244.0 48.3 251.0 52.8 257.6 57.6 263.8 62.8 269.5 68.3 274.7 74.0 279.5 80.0 283.8 86.2 287.5 92.7 290.7 99.3 293.3 106.0 295.3 112.9 296.8 119.9 297.7 126.9 298.0 134.0';
 const PETAL='<svg viewBox="-50 -50 100 100"><g fill="#fff6e2"><ellipse cx="0" cy="-27" rx="13" ry="19"/><ellipse cx="0" cy="-27" rx="13" ry="19" transform="rotate(72)"/><ellipse cx="0" cy="-27" rx="13" ry="19" transform="rotate(144)"/><ellipse cx="0" cy="-27" rx="13" ry="19" transform="rotate(216)"/><ellipse cx="0" cy="-27" rx="13" ry="19" transform="rotate(288)"/></g><circle r="10" fill="#ffc83d"/></svg>';
 const key=(name,label,inside)=>`<div class="kt-key kt-${name}" role="button" aria-label="${label}">${inside}</div>`;
-const HTML=`<div class="kt-rush"></div><div class="kt-film"></div>
+const HTML=`<div class="kt-rush"></div>
 <div class="kt-hud" hidden>
   <div class="kt-clock"><div class="kt-time kt-num"></div><div class="kt-best"></div></div>
   <div class="kt-side"><div class="kt-map"><canvas class="kt-map-line" width="592" height="416"></canvas><i class="kt-dot kt-ghost" hidden><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="6" fill="#fff" stroke="#231d2b" stroke-width="3"/></svg></i><i class="kt-dot kt-me"><svg viewBox="0 0 26 26" aria-hidden="true"><path d="M13 1.5L23.5 23 13 17.6 2.5 23z" fill="#f02a33" stroke="#2a1024" stroke-width="5" stroke-linejoin="round"/><path d="M13 1.5L23.5 23 13 17.6 2.5 23z" fill="#f02a33" stroke="#fff" stroke-width="2.4" stroke-linejoin="round"/></svg></i></div>

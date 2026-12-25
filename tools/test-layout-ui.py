@@ -931,7 +931,7 @@ def check_record_position(page):
     """Center the record group in the space between the actual progress and controls."""
     assert page.locator(".adv-hud").evaluate("""hud => {
         const rect = sel => hud.querySelector(sel).getBoundingClientRect();
-        const records = rect('.adv-records'), left = records.left - rect('.adv-progress').right;
+        const records = rect('.adv-records'), left = records.left - rect('.adv-goal').right;
         const right = Math.min(rect('.adv-help').left,
             hud.querySelector('.adv-lives')?.getBoundingClientRect().left ?? Infinity) - records.right;
         const name = rect('.adv-leader bdi'), time = rect('.adv-leader b');
@@ -960,8 +960,85 @@ GUIDE_FITS = """() => {
 }"""
 
 
+def check_play_fill(page):
+    """The running minigame takes everything between the settings row and the menu, and nothing shines through its edges."""
+    page.wait_for_function("""() => {
+        const rect = sel => document.querySelector(sel).getBoundingClientRect();
+        const box = rect('#layer .sheet'), top = rect('#top'), tabs = rect('#tabs');
+        const near = (a, b) => Math.abs(a - b) < .05;
+        return top.height && tabs.height && near(box.left, 0) && near(box.right, innerWidth) &&
+            near(box.top, top.bottom) && near(box.bottom, tabs.top) &&
+            document.documentElement.scrollWidth <= innerWidth;
+    }""", timeout=4000)
+    room = page.evaluate("""() => [0, document.querySelector('#top').getBoundingClientRect().bottom, innerWidth,
+        document.querySelector('#tabs').getBoundingClientRect().top].map(v => Math.round(v * devicePixelRatio))""")
+
+    def edges(color):
+        page.evaluate("""color => {
+            document.documentElement.style.background = color;
+            for (const id of ['app', 'world']) document.getElementById(id).style.visibility = color && 'hidden';
+        }""", color)
+        if not color:
+            return None
+        x1, y1, x2, y2 = room
+        image = Image.open(BytesIO(page.screenshot())).convert("RGB")
+        return [image.crop(part).tobytes() for part in
+                ((x1, y1, x2, y1 + 1), (x1, y2 - 1, x2, y2), (x1, y1, x1 + 1, y2), (x2 - 1, y1, x2, y2))]
+
+    # The scene behind the edges may still be painting its first picture.
+    same = any(edges("#f0f") == edges("#0f0") for _ in range(4))
+    edges("")
+    assert same, page.viewport_size
+
+
+def check_play_window(browser, url):
+    """Every screen size plays edge to edge with both menus in view. Extra width must not spread the sweeping objects."""
+    ctx, page = open_adventure_game(browser, url, "sweep")
+    expect(page.locator(".adv-step")).to_have_text(re.compile("남은"), timeout=15000)
+    page.locator('[data-act="adv-quit"]').tap()
+    for width, height in ((1194, 834), (1080, 810), (1366, 1024), (1024, 600), (960, 600), (800, 550), (1366, 768),
+                          (1920, 1080), (1920, 950), (3440, 1440)):
+        page.set_viewport_size({"width": width, "height": height})
+        check_play_fill(page)
+        # The band shows the title once it has room, and the field never gets smaller than the space that is there.
+        fits = page.evaluate("""() => {
+            const hud = document.querySelector('.adv-hud'), name = document.querySelector('.adv-game');
+            const field = document.querySelector('.adv-field').getBoundingClientRect();
+            const room = document.querySelector('#tabs').getBoundingClientRect().top - document.querySelector('#top').getBoundingClientRect().bottom;
+            return [hud.scrollWidth <= hud.clientWidth, name.offsetHeight > 0, name.textContent, Math.abs(field.width - innerWidth) < .05, field.height / room];
+        }""")
+        assert fits[:4] == [True, width >= 960, "숲길 청소", True], (width, height, fits)
+        assert fits[4] > (.8 if height > 700 else .7 if height > 550 else .65), (width, height, fits)
+    # The quit window closes and the round goes on in the wide window.
+    page.set_viewport_size({"width": 1920, "height": 950})
+    page.locator('[data-act="adv-quit-yes"]').tap()
+    expect(page.locator('[data-act="adv-retry"]')).to_be_visible()
+    page.evaluate("""() => {
+        const random = Math.random;
+        let rolls = 2;
+        Math.random = () => rolls-- > 0 ? .1 : random();
+        try {document.querySelector('[data-act=adv-retry]').click()} finally {Math.random = random}
+    }""")
+    stage = page.locator(".sw-stage[data-objects]")
+    expect(stage).to_be_visible(timeout=15000)
+    wide, high = stage.evaluate("el => [el.clientWidth, el.clientHeight]")
+    objects = json.loads(stage.get_attribute("data-objects"))
+    assert wide > 1200 and all(abs(x - wide / 2) <= 439 - 35 and abs(y - high / 2) <= high / 2 - 35 for _, x, y in objects), (wide, objects)
+    # The ground stays behind the result, and the choice of grades gets its frame back.
+    page.locator('[data-act="adv-quit"]').tap()
+    page.locator('[data-act="adv-quit-yes"]').tap()
+    expect(page.locator(".adv-field.ground")).to_be_visible()
+    expect(page.locator(".adv-field canvas")).to_have_count(0)
+    page.locator('[data-act="adv-leave"]').tap()
+    expect(page.locator(".adv-grades")).to_be_visible()
+    expect(page.locator(".adv-crest")).to_be_visible()
+    box = page.locator("#layer .sheet").bounding_box()
+    assert box["x"] > 200 and box["y"] > 60, box
+    ctx.close()
+
+
 def check_adventure_guides(browser, url):
-    """The timer stays still under help. All three pages must clear the wooden frame."""
+    """The timer stays still under help. All three pages must stay inside the play field."""
     games = {"sweep": ("라운드 1/5", "7초"), "dance": ("라운드 1/3", "15초"),
              "cards": ("짝 0/3", "5초"), "shisen": ("짝 0/12", "50초"),
              "archery": ("점수 0/15", "15초")}
@@ -4583,8 +4660,6 @@ def check_adventure_frame(browser, url):
             try {document.querySelector('[data-act=adv-play]').click()} finally {Math.random=random}
         }""", {"sweep": [0.1, 0.2], "dance": [0.3, 0.5], "cards": [0.4, 0.8]}[game])
         expect(page.locator("#layer .adv-guide")).to_have_attribute("data-guide", game)
-        # The window grows for the game and shows other grains of the wood, so its frame is measured again there.
-        playing = opaque_colors()
         guide_next = page.locator("#layer .adv-guide-page.on .adv-start")
         guide_next.tap()
         if game == "sweep":
@@ -4705,9 +4780,11 @@ def check_adventure_frame(browser, url):
             expect(guide).to_have_count(0)
             expect(lives).to_have_attribute("aria-label", "기회 0 / 3")
             expect(page.locator(".adv-result-fail")).to_be_visible()
-        assert colors()[:2] == playing[:2]
+        # The game takes the whole space between the two menus. Its last picture is still when a window is open.
         if game != "cards":
             tap("adv-quit")
+        check_play_fill(page)
+        if game != "cards":
             tap("adv-quit-yes")
         tap("adv-leave")
         assert colors() == ready
@@ -4917,6 +4994,7 @@ if __name__ == "__main__":
             check_level7_visit(browser, url, guest)
             check_level7_visit(browser, url, guest, public=True)
         check_board_adventure_levels(browser, url)
+        check_play_window(browser, url)
         check_adventure_guides(browser, url)
         check_shisen_shuffle(browser, url)
         check_challenge_shisen(browser, url)

@@ -238,7 +238,7 @@ return function createKartGame({brush='',calm=false,light=false,audio=()=>null,v
   function start(field,options){
     rest();opts=options;out=false;paused=false;robot=null;race=newRace(track,LAPS,false);trail=opts.ghost||null;rival=ghostLine(trail);gap='';gapAt=0;count=9;last=left=slow=film=0;before={};tally=null;letGo();setTouch(!!opts.touch);
     best.textContent=callBox.textContent='';best.classList.remove('ahead');techBox.classList.remove('on');linkBox.classList.remove('on');$('end').hidden=true;$('wipe').className='kt-wipe';$('rush').style.opacity=0;
-    const show=opts.film&&!calm;mode=show?'film':'race';hudBox.hidden=show;root.classList.toggle('film',show);
+    const show=opts.film&&!calm;mode=show?'film':'race';hudBox.hidden=show;
     field.append(canvas,root);size='';view.clear();view.snap(race.kart);
     fit();
     // 처음 보는 장면에서 멈칫하지 않도록 막을 걷기 전에 몇 장을 미리 그려 둔다
@@ -246,7 +246,7 @@ return function createKartGame({brush='',calm=false,light=false,audio=()=>null,v
     if(!show)hud(race.kart);watch?.observe(field);listen(true);sound.open();raf=requestAnimationFrame(frame);
   }
   // 시작 애니메이션이 끝나거나 화면을 누르면 신호등으로 넘어간다
-  function roll(){if(mode!=='film')return;mode='race';race.time=-READY;hudBox.hidden=false;hudBox.animate?.([{opacity:0},{opacity:1}],350);root.classList.remove('film');letGo();}
+  function roll(){if(mode!=='film')return;mode='race';race.time=-READY;hudBox.hidden=false;hudBox.animate?.([{opacity:0},{opacity:1}],350);letGo();}
   function rest(){cancelAnimationFrame(raf);timers.forEach(clearTimeout);timers=[];for(const t of [callTimer,techTimer,linkTimer])clearTimeout(t);watch?.disconnect();listen(false);sound.quiet();}
   function leave(){if(!opts)return;rest();canvas.remove();root.remove();opts=null;mode='';onLeave();}
 
