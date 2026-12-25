@@ -428,8 +428,9 @@ def check_costume(browser, url):
     expect(stage.locator('.costume-samples, .shop2-pool, [data-act=wardrobe], [data-act=costume-preview]')).to_have_count(0)
     click('costume-rates')
     expect(page.locator('.wardrobe-back')).to_have_count(0)
-    expect(page.locator('.costume-rates tbody tr')).to_have_count(3)
-    expect(page.locator('.costume-rates tbody tr > *')).to_have_text(['일반', '46.9%', '1개', '희귀', '33.1%', '2개', '레어', '20.1%', '3개'])
+    expect(page.locator('.costume-rates tbody tr')).to_have_count(4)
+    expect(page.locator('.costume-rates tbody tr > *')).to_have_text([
+        '일반', '42.4%', '1개', '희귀', '29.9%', '2개', '레어', '18.1%', '3개', '고급', '9.6%', '5개'])
     click('close')
     assert wardrobe() == dict(tickets=5, pieces=5, owned=['costume-010'], equipped={})
 
@@ -588,7 +589,7 @@ def check_costume(browser, url):
         before = wardrobe()
         button.evaluate("""(btn,numbers)=>{
             const random=Math.random;
-            const rolls=numbers.flatMap(n=>n==='퍼'?[.6,1.5/6]:n==='스트링'?[.6,.5/6]:[0,(n-.5)/32]);
+            const rolls=numbers.flatMap(n=>n==='퍼'?[.6,1.5/6]:n==='스트링'?[.6,.5/6]:[0,(n-.5)/28]);
             try{Math.random=()=>rolls.shift()??random();btn.click();}finally{Math.random=random;}
         }""", numbers)
         result = page.locator('.costume-results')

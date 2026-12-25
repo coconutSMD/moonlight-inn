@@ -263,8 +263,8 @@ const game = createGame(math);
   assert.deepEqual(odds.map(r=>r.pieces),[1,2,3,5,8,10,12,20]);
   // 사진으로 만든 티셔츠(photo3.py add)는 수시로 늘어나므로 정해 둔 벌 수에서 뺀다.
   const dyed=new Set(Object.values(JSON.parse(fs.readFileSync(path.join(__dirname,'../art/player/base3/wear.json'),'utf8'))).filter(w=>w.dye).map(w=>w.id));
-  assert.deepEqual(game.COSTUME_POOLS.map(p=>[p.grade,p.rate,p.items.filter(i=>!dyed.has(i.id)).length,p.pieces]).filter(p=>p[2]),[['일반',397,32,1],['희귀',280,6,2],['레어',170,1,3]]);
-  assert.equal(game.COSTUME_WEIGHT,847);
+  assert.deepEqual(game.COSTUME_POOLS.map(p=>[p.grade,p.rate,p.items.filter(i=>!dyed.has(i.id)).length,p.pieces]).filter(p=>p[2]),[['일반',397,28,1],['희귀',280,6,2],['레어',170,3,3],['고급',90,2,5]]);
+  assert.equal(game.COSTUME_WEIGHT,937);
   assert.ok(game.COSTUMES.every(item=>game.COSTUME_GRADES.includes(item.grade)&&game.COSTUME_CATEGORIES[game.costumeCategory(item)]));
   assert.deepEqual(Object.values(game.COSTUME_CATEGORIES),['모자','얼굴','상의','하의','신발','장갑','등','배경','장식','효과']);
   const parts=game.COSTUME_SLOTS;
@@ -386,16 +386,19 @@ const game = createGame(math);
   const faces=fresh.slice(0,10);
   // 한 벌로 만든 네 가지(037~040): 머리, 안경 쓴 얼굴, 원피스, 부츠
   const outfit=fresh.slice(10);
-  assert.deepEqual(outfit.map(item=>[item.slot,item.bonus]),[['hair',undefined],['face',undefined],['onepiece',undefined],['shoes',undefined]]);
+  assert.deepEqual(outfit.map(item=>[item.slot,item.grade,item.bonus]),[['hair','고급',{hp:1}],['face','고급',{hp:2}],['onepiece','레어',{hp:1}],['shoes','레어',{hp:1}]]);
   for(const item of outfit)for(const pose of [...hdPoses,'dance','archer']){
     const seen=item.slot!=='face'||!pose.startsWith('back');
     assert.equal(game.newKeeperLayers({[item.slot]:item.id},pose).some(([src])=>src.includes('/'+game.KEEPER_HD.next.wear[item.id]+'/wear-')),seen,item.name+' '+pose);
   }
   {
-    const one=game.start();one.costume.owned.push(...outfit.map(item=>item.id));
+    const one=game.start(),was=game.keeperStats(one.keeper);one.costume.owned.push(...outfit.map(item=>item.id));
     const worn=Object.fromEntries(outfit.map(item=>[item.slot,item.id]));
     assert.ok(game.applyCostume(one,worn));
     assert.deepEqual(one.costume.equipped,worn,'네 가지를 함께 입는다');
+    assert.deepEqual(game.keeperStats(one.keeper),{...was,hp:was.hp+5},'네 가지를 모두 입으면 최대 체력 +5');
+    assert.ok(game.applyCostume(one,{}));
+    assert.deepEqual(game.keeperStats(one.keeper),was,'모두 벗으면 돌아온다');
   }
   // 표정의 등급과 능력치는 사용자가 정했다(2026-12-24). 앞의 여섯은 일반, 뒤의 넷은 희귀다.
   assert.deepEqual(faces.map(item=>[item.name,item.grade,item.bonus]),[['무심한 얼굴','일반',undefined],['화난 얼굴','일반',undefined],['당황한 얼굴','일반',undefined],['뽀뽀하는 얼굴','일반',undefined],
@@ -478,11 +481,12 @@ const game = createGame(math);
       assert.equal(game.keeperBase({top},pose),expected,'기본 착장 또는 니트 '+pose);
     }
   }
-  const common=drawable.filter(item=>item.grade==='일반'),rare=drawable.filter(item=>item.grade==='희귀'),scarce=drawable.filter(item=>item.grade==='레어');
-  assert.deepEqual(scarce,[pale]);
+  const common=drawable.filter(item=>item.grade==='일반'),rare=drawable.filter(item=>item.grade==='희귀'),scarce=drawable.filter(item=>item.grade==='레어'),fine=drawable.filter(item=>item.grade==='고급');
+  assert.deepEqual(scarce,[pale,...outfit.slice(2)]);
+  assert.deepEqual(fine,outfit.slice(0,2));
   assert.deepEqual(rare.map(item=>item.id),['costume-020','costume-022','costume-033','costume-034','costume-035','costume-036']);
   for(let i=0;i<game.COSTUME_WEIGHT;i++){
-    const pool=i<397?common:i<677?rare:scarce;
+    const pool=i<397?common:i<677?rare:i<847?scarce:fine;
     for(let j=0;j<pool.length;j++){
       const rolls=[(i+.5)/game.COSTUME_WEIGHT,(j+.5)/pool.length];
       assert.equal(game.rollCostume(()=>rolls.shift()),pool[j]);
