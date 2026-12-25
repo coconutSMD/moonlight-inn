@@ -42,7 +42,7 @@ DRIVE = """([to, both]) => {
     if (both) for (let i = 0; i < 6; i++) __step(1000 / 60);
     return race.time;
 }"""
-GAUGE, GOAL = ('box', '.kt-bar, .kt-ember'), [('box', '.adv-progress'), ('box', '.adv-time, .adv-time *')]
+GAUGE, GOAL = ('box', '.kt-bar, .kt-ember'), [('box', '.adv-progress, .adv-time>img, .adv-time>span')]
 SHOTS = [  # 이름, 찍는 때(초), 두 부스터가 켜질 때까지, 눌린 모습으로 둘 버튼, 표시할 곳(패드), 표시할 곳(컴퓨터)
     ('1-steer', 3.5, False, ['right'], [('box', '.kt-wheel')], []),
     ('2-drift', 8.4, False, ['left', 'drift'], [('box', '.kt-left'), ('ring', '.kt-drift'), GAUGE], [GAUGE]),
