@@ -29,5 +29,5 @@ def locks():
     for j,th in enumerate(np.linspace(-41,41,22)):                                            # 앞머리 끝에서 길게 올라오는 한 줄
         e=-13.4+2.0*(abs(th)/42)**2.4;l=(8.,11.5,5.,9.5,6.5)[j%5];q=1.6*np.sign(th);add(D(th*.96-q*.6,max(e-l,-26),R*.97),D(th,e-l*.4,R*.98),D(th+q*.3,e+.6,R*.975),wide=(.26,.32,.36),amp=(-.24,-.32,-.18,-.28,-.22)[j%5],fade=(.4,0),up=.8)
     return L
-def draw(v):return strand3.layers(v,locks(),INK,RAMP,hush=.25)
+def draw(v):return strand3.layers(v,locks(),INK,RAMP,hush=.25,over=.4)
 if __name__=='__main__':strand3.look(draw,sys.argv[2],face='043-tongue',over=('045-white-dress','044-ribbon-cape')) if sys.argv[1:2]==['--look'] else strand3.main(NAME,KIND,draw,strand3.icon)

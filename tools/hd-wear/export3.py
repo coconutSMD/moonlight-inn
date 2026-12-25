@@ -100,16 +100,20 @@ def sleeve(a,arm,trunk):
     on=a[...,3]>0;near=on&grow(opened(on&arm,3),9);lum=a[...,:3].astype(int).sum(-1);z,_=label(near&(lum>=lum[on].min()+70));n=np.bincount(z.ravel());count=lambda m:np.bincount(z[m],minlength=len(n))
     ok=(count(arm)>=count(trunk))&(count(arm)>n*.2);ok[0]=False;rest=(z>0)&~ok[z];m=opened(closed(near&grow(ok[z],4)&~rest,6)&near&~rest,2.5);z,_=label(m);n=np.bincount(z.ravel());n[0]=0;return m&(n[z]>160)
 def trunk(a,arm,body):return mask((a[...,3]>0)&~sleeve(a,arm,body))
+def sole(a,line):
+    """굽 아래와 깎인 모서리로 한두 줄 비치는 맨발의 외곽선(line)을 굽의 선 색으로 덮는다"""
+    on=a[...,3]>0;r,i=E(~on,return_indices=True);c=a[on][:,:3];a=a.copy();a[line&~on&(r<=4.5)&(i[0]<=np.arange(N)[:,None])]=[*c[c.astype(int).sum(-1).argmin()],255];return a
 def wear_scene(job):
-    name,pose,k,d,arm=job;slot=WEAR[name];c,m=T.compose(name,*T.frames(pose)[k]);col,on=wear3.soften(c,m);a=wear3.snap(col,wear3.whole(on,160),wear3.stand(name)[1]);o={}
+    name,pose,k,d,arm=job;slot=WEAR[name];c,m=T.compose(name,*T.frames(pose)[k]);col,on=wear3.soften(c,m);col,on=wear3.mosaic(col,on) if wear3.drawn(name) else (col,wear3.whole(on,160));a=wear3.snap(col,on,wear3.stand(name)[1]);o={}
     if slot in('top','outer','onepiece'):
-        hole=np.zeros((N,N,4),'uint8');hole[176*R:,:,3]=(d<2)[176*R:]*255;hand_=arms(d,arm,mask(d<4))[...,3]>0;w=seal(a,d,arm,None if slot=='outer' else hole)
+        hole=np.zeros((N,N,4),'uint8');hole[176*R:,:,3]=(d<2)[176*R:]*255;hand_=arms(d,arm,mask(d<4))[...,3]>0;w=a if wear3.drawn(name) else seal(a,d,arm,None if slot=='outer' else hole)      # 도트판에 그린 옷은 팔 모양에 맞춰 그려 메울 틈이 없다
         if slot!='top':far=~grow(hand_|((slot=='onepiece')&(d==1)),3*R);w[far]=a[far]              # 외투는 손 옆, 원피스는 손과 몸통 옆의 틈만 메운다. 열린 앞섶과 치맛단은 그대로 둔다
         a=w;c=tuck(FULL,a,d,arm)[...,3]==0
         if slot=='outer':c&=under(a[...,3]>0,d<4,hand_)
         o['cut']=mask(c)
         if slot=='top':m=arm&grow((d==2)|(d==3),3);o['trunk']=trunk(a,m,(d<4)&~m)
         if pose=='dance':w=a.copy();w[~grow(raised(d,arm),5*R)]=0;o['over']=w
+    elif slot=='shoes' and wear3.drawn(name):a=sole(a,d==0)
     elif slot=='bottom':
         o['cut']=mask(slim(d,mask(d<4),a)[...,3]!=mask(d<4)[...,3])
         if wear3.KIND[name].get('high'):o['waist']=mask(waist(a))
@@ -128,7 +132,9 @@ def stands(name):
     elif name!='props' and WEAR[name] in MOVES:
         slot=WEAR[name]
         for n in SIDES:
-            a=op(BASE/f'dots/{name}/stand-{n}.webp');P[f'wear-{n}']=a
+            a=op(BASE/f'dots/{name}/stand-{n}.webp')
+            if slot=='shoes' and wear3.drawn(name):b=op(BASE/f'dots/light/stand-{n}.webp');a=sole(a,(b[...,3]>0)&(b[...,:3].astype(int).sum(-1)<200))
+            P[f'wear-{n}']=a
             if slot=='outer':P[f'cut-{n}']=mask(under(a[...,3]>0,op(BASE/f'dots/charcoal/stand-{n}.webp')[...,3]>0,B.arms(n,True)))
             elif slot=='top':P[f'cut-{n}']=mask(wear3.tuck(FULL,a)[...,3]==0);P[f'trunk-{n}']=trunk(a,*seen(n))
             elif wear3.KIND[name].get('high'):P[f'waist-{n}']=mask(waist(a))

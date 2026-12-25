@@ -78,8 +78,8 @@ def grid(a,dot,on=None):
     """dot×dot 도트마다 평균을 낸다"""
     n=-(-N//dot);f=lambda q:np.pad(q*1.,((0,n*dot-N),)*2).reshape(n,dot,n,dot).sum((1,3));return f(a)/dot**2 if on is None else f(np.where(on,a,0))/np.maximum(f(on),1)
 big=lambda a,dot:np.kron(a,np.ones((dot,dot),a.dtype))[:N,:N]
-def layers(view,locks,ink,ramp,steps=12,line=1,hush=.35):
-    """굵은 도트(DOT)로 모은 뒤 밝기를 steps단계의 색으로 나누고, 바깥에 한 도트 선을 두른 다음 두 겹으로 나눈다. hush는 밝은 자리에서 선이 옅어지는 정도"""
+def layers(view,locks,ink,ramp,steps=12,line=1,hush=.35,over=2.2):
+    """굵은 도트(DOT)로 모은 뒤 밝기를 steps단계의 색으로 나누고, 바깥에 한 도트 선을 두른 다음 두 겹으로 나눈다. hush는 밝은 자리에서 선이 옅어지는 정도, over는 턱 아래 몇 칸까지 어깨 앞에 놓을지"""
     p,face,head,y=paint(view,locks);z,_=label(p.on);n=np.bincount(z.ravel());n[0]=0;p.on=n[z]>60
     front=view in('front','front-right','right');z,_=label(face);n=np.bincount(z.ravel());n[0]=0;pin=face&(n[z]<140)
     if pin.any():i=E(~p.on,return_distances=False,return_indices=True);p.t[pin]=p.t[i[0],i[1]][pin];p.on|=pin;face&=~pin       # 덩어리 사이의 바늘구멍
@@ -88,7 +88,7 @@ def layers(view,locks,ink,ramp,steps=12,line=1,hush=.35):
     c=np.stack([big(c[...,k],DOT) for k in range(3)],-1);on=big(on,DOT)
     if not front:return dict(wear=(c,on))
     under=on|big(grid(p.on|head,DOT)>=.4,DOT)&(E(~on)<=2*DOT);i=E(~on,return_distances=False,return_indices=True)                         # 몸 뒤의 겹은 머리 밑으로 조금 더 넣어 이음매가 벌어지지 않게 한다
-    wear=on&(y<2.2)&~(head&(y>-1.2)&~(E(~(on&(y<-1.2)))<6));z,_=label(wear);n=np.bincount(z.ravel());n[0]=0;return dict(wear=(c,n[z]>120),behind=(c[i[0],i[1]],under))
+    wear=on&(y<over)&~(head&(y>-1.2)&~(E(~(on&(y<-1.2)))<6));z,_=label(wear);n=np.bincount(z.ravel());n[0]=0;return dict(wear=(c,n[z]>120),behind=(c[i[0],i[1]],under))
 def tone(ramp,t):t=np.clip(t,0,1);k=[a for a,_ in ramp];return np.stack([np.interp(t,k,[c[i] for _,c in ramp]) for i in range(3)],-1)
 def table(c,n):q=Image.fromarray(c.round().clip(0,255).astype('uint8')[None]).quantize(n,Image.Quantize.MEDIANCUT,kmeans=4);return np.unique(np.array(q.getpalette()[:n*3],float).reshape(-1,3),axis=0)
 def render(draw,colors=60):

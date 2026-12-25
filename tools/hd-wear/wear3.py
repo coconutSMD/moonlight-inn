@@ -49,9 +49,15 @@ def whole(on,least=30):
     z,_n=label(on,np.ones((3,3)));s=np.bincount(z.ravel());s[0]=0;on=on&(s[z]>least)
     for _ in range(2):p=np.pad(on,1);on=on&(p[:-2,1:-1]*1+p[2:,1:-1]+p[1:-1,:-2]+p[1:-1,2:]>1)
     return on
+def mosaic(col,on,d=3):
+    """도트판에 찍은 옷(cloth3.py)은 d칸짜리 도트마다 색이 하나다. 옮기면서 섞인 가장자리 줄을 도트의 가운뎃값으로 되돌린다"""
+    n=-(-N//d);p=n*d-N;f=lambda a:np.pad(a,((0,p),(0,p),(0,0))).reshape(n,d,n,d,-1).transpose(0,2,1,3,4).reshape(n,n,d*d,-1);c,m=f(col),f(on[...,None])[...,0];y,x=np.nonzero(m.any(-1));q=np.where(m[y,x][...,None],c[y,x],np.nan);k=np.zeros((n,n,3));k[y,x]=np.nanmedian(q,1);return np.repeat(np.repeat(k,d,0),d,1)[:N,:N],on
+DRAWN=('cape3','gown3')                                                                      # 도트판에 그린 옷. 시트를 읽지 않고 그린 자리를 그대로 쓴다
+drawn=lambda name:KIND[name].get('draw') in DRAWN
 @lru_cache(None)
 def stand(name):
     """서 있는 여섯 방향의 색과 자리, 그리고 색표"""
+    if drawn(name):import cloth3,importlib;f=importlib.import_module(KIND[name]['draw']).DRAW[name];o={n:mosaic(*soften(*f(cloth3.standing(n)))) for n in ORDER};return o,palette([c[on] for c,on in o.values()])
     M=master(name);o={n:soften(c,split(M[n])) for n,c in cells(name).items()};o={n:(c,whole(on)) for n,(c,on) in o.items()};return o,palette([c[on] for c,on in o.values()])
 def dots(a,col,on,P,arm):
     m=split(a);e=~m&(a[...,1].astype(int)<205)&(a[...,0]<120);_,ink=soften(a,e)            # 옷과 손이 맞닿는 선: 몸 도트와 조금 어긋나도 끊기지 않게
