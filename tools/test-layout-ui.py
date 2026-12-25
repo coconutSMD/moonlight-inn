@@ -895,7 +895,7 @@ def check_board_adventure_levels(browser, url):
             Math.abs(mid(text.getBoundingClientRect()) - mid(go)) < 1;
     }''')
     challenge.tap()
-    expect(page.locator('.challenge-card')).to_have_count(5)
+    expect(page.locator('.challenge-card')).to_have_count(6)
     page.get_by_role('button', name='뒤로', exact=True).tap()
     expect(grades.nth(1)).to_have_attribute('aria-checked', 'true')
     for i in (2, 3):
@@ -923,7 +923,7 @@ def open_adventure_game(browser, url, game, *, grade="일반", capture=False, gu
         let rolls=2, seed=229;
         Math.random=()=>rolls-- > 0 ? roll : (seed=(Math.imul(1664525,seed)+1013904223)>>>0)/4294967296;
         try {document.querySelector('[data-act=adv-play]').click()} finally {Math.random=random}
-    }""", {"sweep": .1, "dance": .3, "cards": .5, "shisen": .7, "archery": .98}[game])
+    }""", {"sweep": .1, "dance": .25, "cards": .4, "shisen": .6, "archery": .75, "kart": .95}[game])
     return ctx, page
 
 
@@ -946,6 +946,20 @@ def check_record_position(page):
     }""")
 
 
+# Hidden guide pages share the same grid cell and must also fit after a resize.
+GUIDE_FITS = """() => {
+    const pop = document.querySelector('.adv-guide-pop'), r = pop.getBoundingClientRect(),
+          field = pop.parentElement.getBoundingClientRect(), head = document.querySelector('.adv-head');
+    return head.clientWidth >= head.scrollWidth && r.top >= field.top && r.bottom <= field.bottom &&
+      [...pop.querySelectorAll('h3, p, button, figure, .adv-guide-shot')].every(el => {
+        const b = el.getBoundingClientRect();
+        return b.top >= r.top+12 && b.bottom <= r.bottom-12 &&
+               b.left >= r.left+12 && b.right <= r.right-12 &&
+               (el.tagName !== 'BUTTON' || b.height >= 44);
+      });
+}"""
+
+
 def check_adventure_guides(browser, url):
     """The timer stays still under help. All three pages must clear the wooden frame."""
     games = {"sweep": ("라운드 1/5", "7초"), "dance": ("라운드 1/3", "15초"),
@@ -966,18 +980,7 @@ def check_adventure_guides(browser, url):
         page.evaluate("document.fonts.ready")
         for width, height in ((1183, 842), (1000, 750), (960, 600), (800, 550)):
             page.set_viewport_size({"width": width, "height": height})
-            # Hidden pages share the same grid cell and must also fit after a resize.
-            page.wait_for_function("""() => {
-                const pop = document.querySelector('.adv-guide-pop'), r = pop.getBoundingClientRect(),
-                      field = pop.parentElement.getBoundingClientRect(), head = document.querySelector('.adv-head');
-                return head.clientWidth >= head.scrollWidth && r.top >= field.top && r.bottom <= field.bottom &&
-                  [...pop.querySelectorAll('h3, p, button, figure, .adv-guide-shot')].every(el => {
-                    const b = el.getBoundingClientRect();
-                    return b.top >= r.top+12 && b.bottom <= r.bottom-12 &&
-                           b.left >= r.left+12 && b.right <= r.right-12 &&
-                           (el.tagName !== 'BUTTON' || b.height >= 44);
-                  });
-            }""", timeout=4000)
+            page.wait_for_function(GUIDE_FITS, timeout=4000)
             check_record_position(page)
         for i in range(1, 4):
             active = guide.locator(".adv-guide-page.on")
@@ -1023,7 +1026,8 @@ def check_challenge_shisen(browser, url):
     """Both hero boards have 30 pairs and room for the connection line."""
     # 10글자 닉네임이 1위일 때도 이름과 두 시간이 한 줄에 들어가야 한다.
     name = "한여름밤의달빛여관장"
-    for width, height, columns in ((1183, 842, 12), (800, 550, 15)):
+    # Only a very low window still lays the five rows down to four.
+    for width, height, columns in ((1183, 842, 12), (800, 550, 12), (960, 440, 15)):
         ctx, page, _ = open_ticket_page(
             browser, url, inn=3, minigameGuides={"shisen": True}, guestWorld={"bagUnlocked": True},
             innkeeper=name, challengeRecords={"shisen": {"bestCs": 2477, "lastCs": 2477}},
@@ -1308,6 +1312,191 @@ def check_challenge_archery(browser, url):
         ctx.close()
 
 
+class KartGpu(SoftGpu):
+    """Also exposes the running race as window.kart."""
+    def new_context(self, **options):
+        ctx = super().new_context(**options)
+        ctx.add_init_script("""
+            let make;
+            Object.defineProperty(window, 'createKartGame', {set(f) {make = f;}, get() {return make && (o => window.kart = make(o));}});""")
+        return ctx
+
+
+# Moves the race on without drawing. The driver uses drifts and boosters.
+KART_AHEAD = """left => {
+    const race = kart.state.race, track = Race.buildTrack(), driver = Race.newPilot(1);
+    kart.robot(1);
+    while (race.kart.prog < track.length * 2 - left) {
+        const input = Race.pilot(track, race.kart, driver);
+        if (race.time < 0) input.gasTap = race.time > -.1;
+        Race.stepRace(race, input, 1 / 120);
+        race.kart.events = race.kart.events.filter(name => name === 'lap');
+    }
+}"""
+
+
+def check_kart_guide(browser, url):
+    """The kart has one guide for the pad and one for the keyboard. The player picks one and the game remembers it."""
+    ctx, page = open_adventure_game(KartGpu(browser), url, "kart", guide=True)
+    guide, ways = page.locator(".adv-guide-pop"), page.locator(".adv-guide-ways button")
+    expect(guide).to_be_visible()
+    expect(page.locator(".adv-round")).to_have_text("바퀴 1/2")
+    expect(page.locator(".adv-time span")).to_have_text("100초")
+    expect(page.locator(".adv-leader b")).to_have_text("47.90초")
+    expect(ways).to_have_text(["패드", "컴퓨터"])
+    # A tablet starts with the pad.
+    expect(ways.nth(0)).to_have_attribute("aria-pressed", "true")
+    page.evaluate("document.fonts.ready")
+    active = guide.locator(".adv-guide-page.on")
+    for turn, way in enumerate(("pad", "key")):
+        ways.nth(turn).tap()
+        expect(ways.nth(turn)).to_have_attribute("aria-pressed", "true")
+        expect(ways.nth(1 - turn)).to_have_attribute("aria-pressed", "false")
+        for width, height in ((1183, 842), (1000, 750), (960, 600)):
+            page.set_viewport_size({"width": width, "height": height})
+            page.wait_for_function(GUIDE_FITS, timeout=4000)
+            check_record_position(page)
+        for i in range(1, 5):
+            expect(active).to_have_count(1)
+            expect(active.locator(".adv-guide-count")).to_have_text(f"{i} / 4")
+            expect(active.locator("img")).to_have_attribute("src", re.compile(rf"/guide-{way}-{i}\.webp"))
+            if i < 4:
+                active.locator(".adv-start").tap()
+        # The other way opens at the same page.
+        ways.nth(1 - turn).tap()
+        expect(active.locator(".adv-guide-count")).to_have_text("4 / 4")
+        ways.nth(turn).tap()
+        for _ in range(3):
+            active.locator(".adv-back").tap()
+    page.wait_for_function("() => window.kart?.state.mode === 'film'", timeout=30000)
+    state = "() => [kart.state.paused, kart.state.touch, kart.state.film]"
+    assert page.evaluate(state) == [True, False, 0], "the race waits behind the guide and follows the chosen way"
+    for _ in range(4):
+        active.locator(".adv-start").tap()
+    expect(guide).to_have_count(0)
+    page.wait_for_function("() => kart.state.film > 0", timeout=15000)
+    # A touch skips the opening film. Fingers bring the pad buttons back.
+    page.locator(".adv-field").tap()
+    assert page.evaluate("() => [kart.state.mode, kart.state.touch]") == ["race", True]
+    page.locator(".adv-help").tap()
+    expect(ways.nth(1)).to_have_attribute("aria-pressed", "true")
+    ways.nth(0).tap()
+    page.reload()
+    assert page.evaluate("localStorage.getItem('test:codex:dev:moonlight-inn-v1:guide-way')") == "pad"
+    ctx.close()
+
+
+def check_kart(browser, url):
+    """Pads, keys, help, the finish and running out of time all follow the shared mini-game frame."""
+    ctx, page = open_adventure_game(KartGpu(browser), url, "kart")
+    errors = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    page.wait_for_function("() => window.kart?.state.mode === 'film'", timeout=30000)
+    page.evaluate("() => kart.skip()")
+    page.wait_for_function("() => kart.state.race.time > 1", timeout=30000)
+    for selector in (".kt-left", ".kt-right", ".kt-drift", ".kt-boost", ".kt-quick", ".kt-back", ".kt-sound"):
+        box = page.evaluate("""selector => {
+            const field = document.querySelector('.adv-field').getBoundingClientRect(), b = document.querySelector(selector).getBoundingClientRect();
+            return [b.width, b.height, b.left >= field.left && b.right <= field.right && b.top >= field.top && b.bottom <= field.bottom];
+        }""", selector)
+        assert min(box[:2]) >= 44 and box[2], (selector, box)
+    # Two fingers: the drift goes on after its button is released.
+    touch, fingers = ctx.new_cdp_session(page), {}
+    def finger(kind, name, selector=None):
+        if selector:
+            b = page.locator(selector).bounding_box()
+            fingers[name] = {"id": name, "x": b["x"] + b["width"] / 2, "y": b["y"] + b["height"] / 2}
+        else:
+            del fingers[name]
+        touch.send("Input.dispatchTouchEvent", {"type": kind, "touchPoints": list(fingers.values())})
+    finger("touchStart", 1, ".kt-left")
+    finger("touchStart", 2, ".kt-drift")
+    page.wait_for_function("() => kart.state.race.kart.drifting", timeout=5000)
+    finger("touchEnd", 2)
+    page.wait_for_timeout(120)
+    assert page.evaluate("() => kart.state.race.kart.drifting && kart.state.touch")
+    # Help stops the race, releases the buttons and starts again where it stopped.
+    page.locator(".adv-help").evaluate("button => button.click()")
+    expect(page.locator(".adv-guide-pop")).to_be_visible()
+    held = page.evaluate("() => [kart.state.paused, kart.state.race.time, document.querySelectorAll('.kt .down').length]")
+    assert held[0] and held[2] == 0
+    finger("touchEnd", 1)
+    page.wait_for_timeout(400)
+    assert page.evaluate("() => kart.state.race.time") == held[1]
+    for _ in range(4):
+        page.locator(".adv-guide-page.on .adv-start").tap()
+    page.wait_for_function("time => kart.state.race.time > time", arg=held[1], timeout=5000)
+    # Keys take over from the pad. The space bar must not press a button of the window.
+    page.keyboard.down("ArrowUp")
+    page.wait_for_function("() => !kart.state.touch && kart.state.race.kart.v > 5", timeout=8000)
+    page.evaluate("() => {kart.state.race.kart.slots = 1; document.querySelector('.adv-giveup').focus();}")
+    page.keyboard.press("Space")
+    page.wait_for_function("() => kart.state.race.kart.boost > 0", timeout=5000)
+    expect(page.locator(".adv-quit-confirm")).to_have_count(0)
+    page.keyboard.up("ArrowUp")
+    # Two laps within the limit.
+    page.evaluate(KART_AHEAD, 25)
+    expect(page.locator(".adv-round")).to_have_text("바퀴 2/2", timeout=8000)
+    expect(page.locator(".adv-result-ok")).to_have_text("모험 성공!", timeout=30000)
+    expect(page.locator(".kt-end")).to_be_visible()
+    # The finish time stays in view beside the window.
+    assert page.evaluate("""() => {
+        const pop = document.querySelector('.adv-pop').getBoundingClientRect(), time = document.querySelector('.kt-total').getBoundingClientRect();
+        return pop.top >= time.bottom || pop.right <= time.left;
+    }""")
+    page.locator('[data-act="adv-leave"]').tap()
+    expect(page.locator(".adv-grades")).to_be_visible()
+    page.wait_for_function("() => kart.state.mode === ''", timeout=5000)  # the scene rests once the field is gone
+    assert not errors, errors
+    ctx.close()
+
+    # The race ends when the time is up, and the window looks like every other failure.
+    ctx, page = open_adventure_game(KartGpu(browser), url, "kart", motion="reduce")
+    page.wait_for_function("() => window.kart?.state.mode === 'race'", timeout=30000)  # no film with reduced motion
+    page.evaluate("() => {kart.state.race.time = 99.5;}")
+    expect(page.locator(".adv-result-fail")).to_have_text("모험 실패", timeout=20000)
+    expect(page.locator(".adv-time span")).to_have_text("0초")
+    ctx.close()
+
+
+def check_challenge_kart(browser, url):
+    """The best time wins the hero challenge. A retry starts at the signal with the ghost of the best race."""
+    ctx, page, _ = open_ticket_page(KartGpu(browser), url, inn=3, minigameGuides={"kart": True}, guestWorld={"bagUnlocked": True},
+                                    keeper={"lv": 40, "hp": 80, "expScale": 2}, challengeRecords={"kart": {"bestCs": 5012, "lastCs": 5012}})
+    page.locator(".village-board").tap()
+    page.locator('[data-act="adventure"]').tap()
+    page.locator('[data-act="adv-challenge"]').tap()
+    card = page.locator(".challenge-card[data-id=kart]")
+    expect(card.locator("strong")).to_have_text("50.12초")
+    card.tap()
+    page.locator(".adv-go").tap()
+    page.locator('[data-act="adv-play"]').tap()
+    expect(page.locator(".adv-best b")).to_have_text("50.12초")
+    expect(page.locator(".adv-time span")).to_have_text("52초")
+    page.wait_for_function("() => window.kart?.state.mode", timeout=30000)
+    page.evaluate("() => kart.skip()")
+    page.evaluate(KART_AHEAD, 25)
+    expect(page.locator(".adv-result-ok")).to_have_text("랭킹 1위 달성!", timeout=30000)
+    best = page.evaluate("() => JSON.parse(localStorage.getItem('test:codex:dev:moonlight-inn-v1')).challengeRecords.kart.bestCs")
+    assert 4000 < best < 4790, best
+    expect(page.locator(".adv-champion b")).to_have_text(f"{best / 100:.2f}초")
+    page.get_by_role("button", name="보상 보기", exact=True).tap()
+    expect(page.locator(".adv-result-ok")).to_have_text("챌린지 성공!")
+    page.locator('[data-act="adv-retry"]').tap()
+    page.wait_for_function("() => kart.state.mode === 'race' && kart.state.race.time < 0", timeout=15000)
+    expect(page.locator(".kt-end")).to_be_hidden()
+    expect(page.locator(".adv-best b")).to_have_text(f"{best / 100:.2f}초")
+    page.wait_for_function("() => kart.state.race.time > .2", timeout=20000)
+    expect(page.locator(".kt-ghost")).to_be_visible()
+    # Losing the graphics memory builds the scene again and keeps the race.
+    page.locator(".kt-view").evaluate("e => e.dispatchEvent(new Event('webglcontextlost'))")
+    page.wait_for_function("time => kart.state.race.time > time + .2", arg=page.evaluate("() => kart.state.race.time"), timeout=30000)
+    page.locator('[data-act="adv-quit"]').tap()
+    page.locator('[data-act="adv-quit-yes"]').tap()
+    expect(page.locator(".adv-result-fail")).to_be_visible()
+    ctx.close()
+
+
 def check_challenge(browser, url):
     # 미리보기 1위는 6.35초다. 첫 판의 1위도 개인 기록 창보다 우선한다.
     for previous, result in ((4500, "winner"), (4500, "personal"), (250, "slower"),
@@ -1321,7 +1510,7 @@ def check_challenge(browser, url):
         page.locator(".village-board").tap()
         page.locator('[data-act="adventure"]').tap()
         page.locator('[data-act="adv-challenge"]').tap()
-        expect(page.locator(".challenge-card")).to_have_count(5)
+        expect(page.locator(".challenge-card")).to_have_count(6)
         expect(page.locator('[data-act="challenge-rank"]')).to_have_count(0)
         card = page.locator(".challenge-card[data-id=cards]")
         expect(card.locator("strong")).to_have_text(before)
@@ -4392,9 +4581,10 @@ def check_adventure_frame(browser, url):
             const random=Math.random,rolls=[game,game];
             Math.random=()=>rolls.length?rolls.shift():deal;
             try {document.querySelector('[data-act=adv-play]').click()} finally {Math.random=random}
-        }""", {"sweep": [0.1, 0.2], "dance": [0.3, 0.5], "cards": [0.5, 0.8], "shisen": [0.7, 0.9]}[game])
+        }""", {"sweep": [0.1, 0.2], "dance": [0.3, 0.5], "cards": [0.4, 0.8]}[game])
         expect(page.locator("#layer .adv-guide")).to_have_attribute("data-guide", game)
-        assert colors()[:2] == ready[:2]
+        # The window grows for the game and shows other grains of the wood, so its frame is measured again there.
+        playing = opaque_colors()
         guide_next = page.locator("#layer .adv-guide-page.on .adv-start")
         guide_next.tap()
         if game == "sweep":
@@ -4515,7 +4705,7 @@ def check_adventure_frame(browser, url):
             expect(guide).to_have_count(0)
             expect(lives).to_have_attribute("aria-label", "기회 0 / 3")
             expect(page.locator(".adv-result-fail")).to_be_visible()
-        assert colors()[:2] == ready[:2]
+        assert colors()[:2] == playing[:2]
         if game != "cards":
             tap("adv-quit")
             tap("adv-quit-yes")
@@ -4733,6 +4923,9 @@ if __name__ == "__main__":
         check_archery(browser, url)
         check_archery_scene(browser, url)
         check_challenge_archery(browser, url)
+        check_kart_guide(browser, url)
+        check_kart(browser, url)
+        check_challenge_kart(browser, url)
         check_challenge(browser, url)
         check_inn_five_price(browser, url)
         check_farm_recipe_book(browser, url)

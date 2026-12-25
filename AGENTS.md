@@ -23,7 +23,7 @@
 - `// ===== LOGIC START =====` ~ `LOGIC END` 구역에는 `document`, `window`를 쓰지 않는다(Node에서 시험함).
 - 화면 문구는 짧은 한국어. 버튼 높이 44px 이상, 가로 스크롤 금지, `alert/confirm/prompt` 금지(모달은 `openModal`).
 - 도감에 내용을 더할 때는 기존 배치를 유지하고 공간이 부족한 칸의 글자와 아이콘을 먼저 줄인다. 그래도 길면 본문을 끝까지 스크롤할 수 있게 한다. 손님 수첩의 최근 행적지 세 건과 긴 스킬·아이템·요리 설명으로 확인한다.
-- 세계지도는 PC와 태블릿 모두 항상 게임 화면 전체를 채운다. 태블릿(터치 가로)에서 다른 창은 위쪽 설정 줄과 아래 메뉴 줄 사이에만 띄운다(`syncModalFrame`, `--frame-top/bottom`).
+- 세계지도는 PC와 태블릿 모두 항상 게임 화면 전체를 채운다. 태블릿(터치 가로)에서 다른 창은 위쪽 설정 줄과 아래 메뉴 줄 사이에만 띄운다(`syncModalFrame`, `--frame-top/bottom`). 노는 중인 미니게임 창만 두 줄까지 덮는다.
 - 한 창 안에서 좌우로 놓인 버튼은 모두 같은 너비로 늘 나란히 둔다(위아래로 쌓지 않음). 공통 규칙은 `dev/index.html`의 `</style>` 바로 앞.
 - 게임에 부가 안내를 넣고 싶을 때는 문구와 표시 위치를 사용자와 먼저 정한다.
 - `dev/img/`, `dev/fonts/`, `dev/version.json`과 `dev/index.html`의 `WORLD DATA`·`ASSET HASH` 구역, 주소 뒤의 `?h=` 지문은 손으로 고치지 않는다. 그림이나 `dev/index.html`을 바꾼 뒤에는 `python tools/prep-assets.py`(`-I` 없이, fontTools 필요)로 글꼴·지문·새 버전 표시를 다시 만든다. 원본 글꼴은 `art/fonts/`. 그림 원본은 `art/`에 두고 `python -I tools/prep-art.py --dev-… art` 로 만든다. 옵션 없는 `prep-art.py art`는 옛 공개판 풍경용이라 루트를 덮어쓰니 쓰지 않는다.
@@ -47,7 +47,8 @@
 - `node tools/test-world.js` → `world OK` (공개판 뉴스 형식과 개발판 전용 기능 제외 검사 포함)
 - `node tools/test-dev-guests.js` → 개발판 손님 규칙 검사 통과
 - `node tools/test-shisen.js` → `shisen OK` (개발판 미니게임 사천성의 길 찾기·늘 풀리는 판·섞기·등급별 시간과 벌칙)
-- `node tools/test-archery.js` → `archery OK` (미니게임 양궁의 바람·점수·조준점 움직임·등급별 난이도. 게임 단축키는 양궁의 스페이스바만 예외로 쓴다). 고화질 장면은 `dev/lib/archery-scene.js`가 그리고 `test-layout-ui.py`의 `check_archery_scene`이 확인한다
+- `node tools/test-archery.js` → `archery OK` (미니게임 양궁의 바람·점수·조준점 움직임·등급별 난이도. 게임 단축키는 양궁의 스페이스바와 카트 경주의 운전 키만 예외로 쓴다). 고화질 장면은 `dev/lib/archery-scene.js`가 그리고 `test-layout-ui.py`의 `check_archery_scene`이 확인한다
+- `node tools/test-kart.js` → `kart OK` (개발판 미니게임 카트 경주의 등급별 시간·부스터와 드리프트 규칙·기록). 화면은 `test-layout-ui.py`의 `check_kart_guide`·`check_kart`·`check_challenge_kart`가 확인한다
 - `python3 -I tools/test-hires.py` → `hires OK` (고화질 배율표, WebP 크기 한계, 9칸 틀 자르는 위치, `pixelated` 남긴 곳)
 - `node tools/test-seed-crop.js` → `seed-crop OK` (개발판 씨앗·작물 얻기: 상점 씨앗 탭 하루 개수, 전투 클리어 확률·등급 상한, 출석 씨앗, 강담 2레벨 작물 묶음)
 - 그림을 건드렸으면 `python -I tools/prep-art.py --check art` → 재료 검사 통과
