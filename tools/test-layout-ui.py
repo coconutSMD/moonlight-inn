@@ -1822,6 +1822,10 @@ def check_staff_draw(browser, url):
         expect(dialog.locator('.staff-grade')).to_have_text('E등급')
         expect(dialog.locator('.draw-name')).to_have_text('시험E')
         expect(dialog.locator('.staff-pieces')).to_have_text(['조각 +10'] if pieces else [])
+        if pieces:
+            # 조각은 무대에 쏟아졌다가 하나씩 모이고, 다 모이면 숫자가 전체 개수와 같다.
+            expect(dialog.locator('.staff-pieces.counting')).to_have_count(1)
+            expect(dialog.locator('.staff-pieces:not(.counting) b[data-got="10"]')).to_have_count(1, timeout=8000)
         page.wait_for_timeout(1200 if pieces else 200)
         dialog.get_by_role('button', name='확인', exact=True).tap()
         expect(dialog).to_have_count(0)
