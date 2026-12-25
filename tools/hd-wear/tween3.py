@@ -243,7 +243,7 @@ def whole(name,key):
     return o,m|hole
 def compose(name,a,b,u):
     """장면 하나. 어깨가 드러난 옷은 덮인 그림을 옮긴 뒤 윗선을 자른다"""
-    if name and kind_of(name).get('draw')=='gown3' and 0<u<1:import gown3;return gown3.between(name,a,b,u)
+    if name and kind_of(name).get('draw') in('gown3','cape3') and 0<u<1:import importlib;return importlib.import_module(kind_of(name)['draw']).between(name,a,b,u)
     if not name or not kind_of(name).get('off') or u<=0 or u>=1:return blend(name,a,b,u)
     import off3,tee3
     tag=np.zeros((SIZE,SIZE),int);c,m=blend(name+'-full',a,b,u,tag);P,Q=((np.eye(2),np.zeros(2)) if k[0]=='stand' else tee3.matrix(*k) for k in(a,b));ink=wear3.stand(name)[1];ink=ink[ink.astype(float).sum(-1).argmin()].astype(float)

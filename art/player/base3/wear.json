@@ -229,5 +229,35 @@
   "id": "costume-040",
   "draw": "gown3",
   "dark": true
+ },
+ "041-bunny-ribbon": {
+  "part": "머리장식",
+  "slot": "ornament",
+  "id": "costume-041",
+  "draw": "bunny3"
+ },
+ "042-long-waves": {
+  "part": "긴머리",
+  "slot": "hair",
+  "id": "costume-042",
+  "draw": "wave3"
+ },
+ "043-tongue": {
+  "part": "얼굴",
+  "slot": "face",
+  "id": "costume-043",
+  "draw": "face3"
+ },
+ "044-ribbon-cape": {
+  "part": "외투",
+  "slot": "outer",
+  "id": "costume-044",
+  "draw": "cape3"
+ },
+ "045-white-dress": {
+  "part": "원피스",
+  "slot": "onepiece",
+  "id": "costume-045",
+  "draw": "cape3"
  }
 }

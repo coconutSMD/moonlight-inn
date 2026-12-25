@@ -263,7 +263,7 @@ const game = createGame(math);
   assert.deepEqual(odds.map(r=>r.pieces),[1,2,3,5,8,10,12,20]);
   // 사진으로 만든 티셔츠(photo3.py add)는 수시로 늘어나므로 정해 둔 벌 수에서 뺀다.
   const dyed=new Set(Object.values(JSON.parse(fs.readFileSync(path.join(__dirname,'../art/player/base3/wear.json'),'utf8'))).filter(w=>w.dye).map(w=>w.id));
-  assert.deepEqual(game.COSTUME_POOLS.map(p=>[p.grade,p.rate,p.items.filter(i=>!dyed.has(i.id)).length,p.pieces]).filter(p=>p[2]),[['일반',397,28,1],['희귀',280,6,2],['레어',170,3,3],['고급',90,2,5]]);
+  assert.deepEqual(game.COSTUME_POOLS.map(p=>[p.grade,p.rate,p.items.filter(i=>!dyed.has(i.id)).length,p.pieces]).filter(p=>p[2]),[['일반',397,33,1],['희귀',280,6,2],['레어',170,3,3],['고급',90,2,5]]);
   assert.equal(game.COSTUME_WEIGHT,937);
   assert.ok(game.COSTUMES.every(item=>game.COSTUME_GRADES.includes(item.grade)&&game.COSTUME_CATEGORIES[game.costumeCategory(item)]));
   assert.deepEqual(Object.values(game.COSTUME_CATEGORIES),['모자','얼굴','상의','하의','신발','장갑','등','배경','장식','효과']);
@@ -364,7 +364,7 @@ const game = createGame(math);
   assert.equal(game.exchangeCostumeTicket(s),false);
   assert.equal(JSON.stringify(s),before);
   // 웰컴 이벤트 전용 애플북은 어떤 등급 난수가 나와도 뽑히지 않는다.
-  assert.deepEqual(game.COSTUMES.map(item=>item.id),Array.from({length:40},(_,i)=>'costume-'+String(i+1).padStart(3,'0')));
+  assert.deepEqual(game.COSTUMES.map(item=>item.id),Array.from({length:45},(_,i)=>'costume-'+String(i+1).padStart(3,'0')));
   const [,shorts,skirt,paint]=game.COSTUMES;
   assert.deepEqual([shorts.number,shorts.name,shorts.grade,shorts.slot],[2,'검정 반바지','일반','bottom']);
   assert.deepEqual([skirt.number,skirt.name,skirt.grade,skirt.slot],[3,'올리브 롱 스커트','일반','bottom']);
@@ -382,10 +382,10 @@ const game = createGame(math);
   const hdPoses=['back','back-left','back-right','front','front-left','front-right','left','right','sweep','walk'];
   // 표정은 새 몸의 얼굴에만 맞아 예전 몸 그림이 없다. 공개판에는 새 몸과 함께 나간다.
   const fresh=game.COSTUMES.filter(item=>item.number>26),older=game.COSTUMES.filter(item=>!fresh.includes(item));
-  assert.deepEqual(fresh.map(item=>item.number),Array.from({length:14},(_,i)=>27+i));
+  assert.deepEqual(fresh.map(item=>item.number),Array.from({length:19},(_,i)=>27+i));
   const faces=fresh.slice(0,10);
   // 한 벌로 만든 네 가지(037~040): 머리, 안경 쓴 얼굴, 원피스, 부츠
-  const outfit=fresh.slice(10);
+  const outfit=fresh.slice(10,14);
   assert.deepEqual(outfit.map(item=>[item.slot,item.grade,item.bonus]),[['hair','고급',{hp:1}],['face','고급',{hp:2}],['onepiece','레어',{hp:1}],['shoes','레어',{hp:1}]]);
   for(const item of outfit)for(const pose of [...hdPoses,'dance','archer']){
     const seen=item.slot!=='face'||!pose.startsWith('back');
@@ -399,6 +399,21 @@ const game = createGame(math);
     assert.deepEqual(game.keeperStats(one.keeper),{...was,hp:was.hp+5},'네 가지를 모두 입으면 최대 체력 +5');
     assert.ok(game.applyCostume(one,{}));
     assert.deepEqual(game.keeperStats(one.keeper),was,'모두 벗으면 돌아온다');
+  }
+  // 토끼 귀 한 벌(041~045): 머리띠, 머리, 얼굴, 외투, 원피스. 이름과 등급은 임시라 부위와 그림만 본다.
+  const bunny=fresh.slice(14);
+  assert.deepEqual(bunny.map(item=>item.slot),['ornament','hair','face','outer','onepiece']);
+  {
+    const one=game.start();one.costume.owned.push(...bunny.map(item=>item.id));
+    const worn=Object.fromEntries(bunny.map(item=>[item.slot,item.id]));
+    assert.ok(game.applyCostume(one,worn));
+    assert.deepEqual(game.load(JSON.stringify(one)).costume.equipped,worn,'다섯 가지를 함께 입고 다시 불러온다');
+    for(const pose of [...hdPoses,'dance','archer']){
+      const layers=game.newKeeperLayers(worn,pose).map(([src])=>src),at=item=>layers.findIndex(src=>src.includes('/'+game.KEEPER_HD.next.wear[item.id]+'/wear-'));
+      const [ears,hair,face,cape,dress]=bunny.map(at),back=pose.startsWith('back');
+      assert.equal(face<0,back,'뒷모습에만 얼굴이 없다 '+pose);
+      assert.ok(dress>=0&&dress<cape&&cape<hair&&hair<ears,'원피스 위에 케이프, 그 위에 머리와 머리띠 '+pose);
+    }
   }
   // 표정의 등급과 능력치는 사용자가 정했다(2026-12-24). 앞의 여섯은 일반, 뒤의 넷은 희귀다.
   assert.deepEqual(faces.map(item=>[item.name,item.grade,item.bonus]),[['무심한 얼굴','일반',undefined],['화난 얼굴','일반',undefined],['당황한 얼굴','일반',undefined],['뽀뽀하는 얼굴','일반',undefined],

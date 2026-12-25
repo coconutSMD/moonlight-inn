@@ -128,7 +128,19 @@ def glasses(p):
     if p.name!='left':(a,b)=p.eyes;l,r=a[0]+a[1]*1.10+.25,b[0]-b[1]*1.10-.25;q=[(l,CY-.5),((l+r)/2,CY-1.25),(r,CY-.5)];p.line(q,(.72,.62,.72),(118,112,132));p.line([(x,y-.1) for x,y in q],(.3,.26,.3),(222,220,232))
     for e in p.eyes:lens(p,e)
     mouth(p,[(-1.0,-2.7),(0,-2.45),(1.0,-2.7)],(.4,.66,.4))
-FACES={'027-calm':calm,'028-angry':angry,'029-dazed':dazed,'030-kiss':kiss,'031-cry':cry,'032-hurt':hurt,'033-smile':smile,'034-asleep':asleep,'035-fedup':fedup,'036-wink':wink,'038-silver-glasses':glasses}
+MIST=[(0,(30,30,38)),(.24,(58,72,80)),(.46,(88,112,118)),(.70,(146,172,172)),(1,(214,228,224))]      # 메롱 얼굴(043)의 물빛 도는 회색 눈동자
+def misty_eye(p,e):
+    """반쯤 뜬 회청색 눈. 띠가 두껍고 바깥 끝에 짧은 속눈썹 두 개가 옆으로 뻗는다. 메롱 얼굴에만 쓴다"""
+    cx,w,d,_=e;u,v=frame(p,e);T=lambda u:-3.35+.95*abs(u)**2.2+np.where(u<0,.9*u*u,0);B=lambda u:-1.45+.75*u*u+np.where(u<0,.5*u*u,0);p.blob(cx+d*w*.30,CY-2.6,w*1.25,2.3,.52,(238,160,212),.8);white(p,e,B,2.75,0,((198,196,214),(240,240,248),(255,255,255)));rx=min(.62*w,3.0);x=p.x-cx+.10*d;y=p.y-CY-.35;r=(abs(x/rx)**2.6+abs(y/3.05)**2.6)**(1/2.6);m=(r<1)&(v>B(u)-.4)
+    p.shade(m,MIST,(y+2.0)/4.9);p.put(m&(r>.84)&(y<1.6),(48,58,68));p.put(m&((abs(x/(rx*.42))**2.4+abs((y+.25)/1.35)**2.4)<1),(24,26,34));p.put(m&(abs(x+rx*.46)<rx*.24)&(abs(y+.72)<.62),(255,255,255));p.put(m&(abs(x-rx*.30)<rx*.30)&(abs(y-1.95)<.36),(240,248,246))
+    bar(p,e,T,B,0,(-1,1.04),.26);X=lambda k:cx+d*w*k;q=(u>.10)&(u<.86)&(abs(v-2.75*(1-abs(u)**2.4)-.1)<.34);p.mist(q*.62,(92,82,104))
+    for a,b,h in((.80,1.30,-1.05),(.84,1.20,.05)):p.line([(X(a),CY-1.45+(.3 if h>-1 else 0)),((X(a)+X(b))/2,CY-1.1+(h+1.05)*.35),(X(b),CY+h)],(1.25,.85,.22),INK)
+def tongue(p):
+    """한쪽 입꼬리로 혀를 살짝 내민 얼굴"""
+    for e in p.eyes:cx,w,d,_=e;p.blob(cx+d*w*(.42 if p.name=='left' else .25),-4.7,w*1.25,3.9,.62,(250,146,214),.86);misty_eye(p,e)
+    s=p.mw;x=p.mx+(1.5 if p.name=='left' else 0);dark=(96,34,48);a=(p.x-x-1.45*s)/(1.75*s);b=(p.y+3.35)/1.55;r=np.hypot(a,b);top=p.y<-2.35;p.put((r<1)&top,(150,44,66));m=(np.hypot(a*1.42,(p.y+3.2)/1.05)<1)&top;p.shade(m,[(0,(250,142,148)),(.6,(236,96,112)),(1,(206,66,88))],(p.y+4.3)/2.0)
+    p.line([(x-2.7*s,-3.35),(x-2.0*s,-2.55),(x-.2*s,-2.3),(x+1.7*s,-2.35),(x+3.1*s,-2.95)],(.3,.62,.74,.70,.42),dark)
+FACES={'027-calm':calm,'028-angry':angry,'029-dazed':dazed,'030-kiss':kiss,'031-cry':cry,'032-hurt':hurt,'033-smile':smile,'034-asleep':asleep,'035-fedup':fedup,'036-wink':wink,'038-silver-glasses':glasses,'043-tongue':tongue}
 def draw(name):
     """방향 → 그린 판. 오른쪽을 보는 두 장은 왼쪽 판에서 두 눈의 이름만 바꿔 그린 뒤 뒤집는다"""
     o={}
