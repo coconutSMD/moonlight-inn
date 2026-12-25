@@ -14,7 +14,7 @@ from body3 import grow
 from sheets3 import ROOT,G,FOOT
 from wear3 import N,Q,J,X,Y
 R=B.R;KEY=np.array([[0,96,0],[0,236,0],[160,255,0],[0,176,80],[255,0,255]])
-SKIN={'light':B.LIGHT,'charcoal':dict(ink=(23,18,25),t=[(108,101,114),(84,79,90),(66,61,73)])}
+SKIN={'light':B.LIGHT,'pale':B.PALE,'charcoal':dict(ink=(23,18,25),t=[(108,101,114),(84,79,90),(66,61,73)])}
 def split(a):
     """옷인 곳. 마네킹의 어두운 초록 외곽선도 뺀다"""
     r,g,b=(a[...,i].astype(int) for i in range(3));return wear3.split(a)&~((g>r+8)&(g>b+8))

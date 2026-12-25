@@ -143,5 +143,121 @@
   "part": "상의",
   "slot": "top",
   "id": "costume-025"
+ },
+ "027-calm": {
+  "part": "얼굴",
+  "slot": "face",
+  "id": "costume-027",
+  "draw": "face3"
+ },
+ "028-angry": {
+  "part": "얼굴",
+  "slot": "face",
+  "id": "costume-028",
+  "draw": "face3"
+ },
+ "029-dazed": {
+  "part": "얼굴",
+  "slot": "face",
+  "id": "costume-029",
+  "draw": "face3"
+ },
+ "030-kiss": {
+  "part": "얼굴",
+  "slot": "face",
+  "id": "costume-030",
+  "draw": "face3"
+ },
+ "031-cry": {
+  "part": "얼굴",
+  "slot": "face",
+  "id": "costume-031",
+  "draw": "face3"
+ },
+ "032-hurt": {
+  "part": "얼굴",
+  "slot": "face",
+  "id": "costume-032",
+  "draw": "face3"
+ },
+ "033-smile": {
+  "part": "얼굴",
+  "slot": "face",
+  "id": "costume-033",
+  "draw": "face3"
+ },
+ "034-asleep": {
+  "part": "얼굴",
+  "slot": "face",
+  "id": "costume-034",
+  "draw": "face3"
+ },
+ "035-fedup": {
+  "part": "얼굴",
+  "slot": "face",
+  "id": "costume-035",
+  "draw": "face3"
+ },
+ "036-wink": {
+  "part": "얼굴",
+  "slot": "face",
+  "id": "costume-036",
+  "draw": "face3"
+ },
+ "037-ring-braids": {
+  "part": "긴머리",
+  "slot": "hair",
+  "id": "costume-037",
+  "draw": "braid3"
+ },
+ "038-silver-glasses": {
+  "part": "얼굴",
+  "slot": "face",
+  "id": "costume-038",
+  "draw": "face3"
+ },
+ "039-black-knot-dress": {
+  "part": "원피스",
+  "slot": "onepiece",
+  "id": "costume-039",
+  "draw": "cape3",
+  "dark": true
+ },
+ "040-black-ankle-boots": {
+  "part": "신발",
+  "slot": "shoes",
+  "id": "costume-040",
+  "draw": "gown3",
+  "dark": true
+ },
+ "041-bunny-ribbon": {
+  "part": "머리장식",
+  "slot": "ornament",
+  "id": "costume-041",
+  "draw": "bunny3"
+ },
+ "042-long-waves": {
+  "part": "긴머리",
+  "slot": "hair",
+  "id": "costume-042",
+  "draw": "wave3"
+ },
+ "043-tongue": {
+  "part": "얼굴",
+  "slot": "face",
+  "id": "costume-043",
+  "draw": "face3"
+ },
+ "044-ribbon-cape": {
+  "part": "외투",
+  "slot": "outer",
+  "id": "costume-044",
+  "draw": "cape3"
+ },
+ "045-white-dress": {
+  "part": "원피스",
+  "slot": "onepiece",
+  "id": "costume-045",
+  "draw": "cape3"
  }
 }

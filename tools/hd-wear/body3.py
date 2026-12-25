@@ -11,7 +11,9 @@ from scipy.ndimage import distance_transform_edt as E,label
 N=512;R=N//256;K=3.15*R;OX,OY=80*R,148.6*R                                                # 한 장은 512도트. 한 칸이 도트 몇 개인지, 앞볼과 턱의 자리
 BASE=Path(__file__).resolve().parents[2]/'art/player/base3'
 LIGHT=dict(ink=(47,24,21),t=[(255,208,166),(248,181,141),(228,139,101),(205,112,80)])     # 살구색 페인트(costume-004) 아이콘과 같은 색
+PALE=dict(ink=(44,24,34),t=[(255,248,243),(255,233,226),(247,208,204),(226,172,176)])      # 우윳빛 페인트(costume-026). 새 몸을 처음 그렸을 때의 피부색(개발판 p1.8.6 v2.0~v2.2)
 CHAR=dict(ink=(22,17,26),t=[(108,101,114),(84,78,90),(66,60,72),(50,44,56)])
+SKINS={'charcoal':CHAR,'light':LIGHT,'pale':PALE}
 class Page:
     """k: 한 칸의 도트 수. line: 외곽선 굵기(도트)"""
     def __init__(s,k=K,n=N,ox=OX,oy=OY,line=2*R):s.k,s.n,s.ox,s.oy,s.line=k,n,ox,oy,line;s.a=np.zeros((n,n,4),'uint8');y,x=np.mgrid[:n,:n]+.5;s.x=(x-ox)/k;s.y=(y-oy)/k
@@ -163,7 +165,7 @@ def inside(a,m,sk):
     z,_=label(fill);core=(E(fill)>2.3)&(E(m)>6.3);s=np.bincount(z[core],minlength=z.max()+1);s[0]=0;g=s[z]>60;return g|(grow(g,6)&line)
 def dots(folder):
     """여덟 방향 그림을 모두 만든다. 오른쪽은 왼쪽을 뒤집는다."""
-    for skin,sk in(('charcoal',CHAR),('light',LIGHT)):
+    for skin,sk in SKINS.items():
         d=Path(folder)/skin;d.mkdir(parents=True,exist_ok=True)
         for n in CUTS:
             a=cut(n,sk);b=a.copy();b[~inside(a,arms(n),sk)]=0

@@ -765,13 +765,13 @@ def prepare_costume_sheets(folder, out, check_only):
 
 
 def prepare_hd_costumes(art, check_only):
-    """고화질 몸(000, 004)과 그 위에 겹치는 옷. 256px 칸을 줄이지 않고 쓰며 몸은 발 위치(아래 16px)를 확인한다."""
+    """고화질 몸(000, 페인트)과 그 위에 겹치는 옷. 256px 칸을 줄이지 않고 쓰며 몸은 발 위치(아래 16px)를 확인한다."""
     layouts = {'standing': (4, 2), 'walk': (6, 4), 'sweep-start': (6, 4), 'dance': (12, 5), 'archer': (6, 4)}
     for folder in sorted((Path(art) / 'player' / 'hd').iterdir()):
         if folder.name == 'rig' or not folder.is_dir():
             continue
         out = Path('dev/img/keeper-hd') / folder.name
-        body = folder.name in ('000-body', '004-peach-paint')
+        body = folder.name == '000-body' or folder.name.endswith('-paint')
         if (folder / 'icon.png').is_file():
             prepare_ui_icon(folder / 'icon.png', out / 'icon.webp', check_only)
         # 손장식은 무대에서 따로 띄우고, 조교 머리띠는 무대에서만 쓴다.
