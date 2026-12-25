@@ -1764,15 +1764,28 @@ def check_staff_draw(browser, url):
     battle["cleared"] = dict.fromkeys(sites, 5)
     ctx, page = open_staff(innTickets=2, battle=battle)
     draw = page.locator('[data-act="staff-draw"]')
-    for left, title, text, pieces in ((1, '직원 획득', '시험 EE등급', 0), (0, '뽑기 결과', '시험 E 조각 +10', 10)):
+    dialog = page.get_by_role('dialog', name='뽑기 결과')
+    show, skip = dialog.locator('.staff-show'), dialog.get_by_role('button', name='건너뛰기', exact=True)
+    # 첫 번째는 동작 줄이기라 바로 결과가 나오고, 두 번째는 연출을 보다가 건너뛴다.
+    for left, motion, pieces in ((1, 'reduce', 0), (0, 'no-preference', 10)):
+        page.emulate_media(reduced_motion=motion)
         expect(draw).to_be_enabled()
         draw.evaluate("b => { const r=Math.random; Math.random=()=>0; try{b.click();}finally{Math.random=r;} }")
         # 결과는 연출보다 먼저 저장한다.
         assert (saved(page)["innTickets"], saved(page)["staff"]) == (left, {"tE": {"pieces": pieces}})
-        dialog = page.get_by_role('dialog', name=title)
-        expect(dialog.locator('.welcome-gift span, .costume-prizes span')).to_have_text(text, timeout=15000)
-        page.wait_for_timeout(200)
+        if pieces:
+            expect(show).to_have_attribute('data-state', 'playing', timeout=15000)
+            expect(dialog.locator('.staff-card')).to_be_hidden()
+            assert show.evaluate("e => e.offsetWidth === innerWidth && e.offsetHeight === innerHeight")
+            skip.tap()
+        expect(show).to_have_attribute('data-state', 'result', timeout=15000)
+        expect(skip).to_be_hidden()
+        expect(dialog.locator('.staff-grade')).to_have_text('E등급')
+        expect(dialog.locator('.draw-name')).to_have_text('시험E')
+        expect(dialog.locator('.staff-pieces')).to_have_text(['조각 +10'] if pieces else [])
+        page.wait_for_timeout(1200 if pieces else 200)
         dialog.get_by_role('button', name='확인', exact=True).tap()
+        expect(dialog).to_have_count(0)
         expect(page.locator('[data-shop-balance="innTickets"]')).to_have_text(str(left))
     expect(draw).to_be_disabled()
     ctx.close()
