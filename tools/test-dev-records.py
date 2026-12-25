@@ -219,11 +219,11 @@ def check(browser, url):
     click('export')
     grant.click()
     expect(page.locator('#code')).to_have_value('')
-    expect(page.locator('#dev-costume-count')).to_have_text('36 / 36')
+    expect(page.locator('#dev-costume-count')).to_have_text('40 / 40')
     expect(grant).to_be_disabled()
     click('export')
     awarded = json.loads(b64decode(page.locator('#code').input_value()))['save']
-    assert awarded['costume'] == dict(owned=['costume-010']+[f'costume-{n:03d}' for n in range(1, 37) if n != 10],
+    assert awarded['costume'] == dict(owned=['costume-010']+[f'costume-{n:03d}' for n in range(1, 41) if n != 10],
                                       equipped={}, tickets=0, pieces=0)
     assert awarded['inn'] == 2 and awarded['gold'] == 12310
     tickets = page.get_by_role('button', name='뽑기권 10장 받기')
@@ -428,8 +428,8 @@ def check_costume(browser, url):
     expect(stage.locator('.costume-samples, .shop2-pool, [data-act=wardrobe], [data-act=costume-preview]')).to_have_count(0)
     click('costume-rates')
     expect(page.locator('.wardrobe-back')).to_have_count(0)
-    expect(page.locator('.costume-rates tbody tr')).to_have_count(2)
-    expect(page.locator('.costume-rates tbody tr > *')).to_have_text(['일반', '58.6%', '1개', '희귀', '41.4%', '2개'])
+    expect(page.locator('.costume-rates tbody tr')).to_have_count(3)
+    expect(page.locator('.costume-rates tbody tr > *')).to_have_text(['일반', '46.9%', '1개', '희귀', '33.1%', '2개', '레어', '20.1%', '3개'])
     click('close')
     assert wardrobe() == dict(tickets=5, pieces=5, owned=['costume-010'], equipped={})
 
@@ -588,7 +588,7 @@ def check_costume(browser, url):
         before = wardrobe()
         button.evaluate("""(btn,numbers)=>{
             const random=Math.random;
-            const rolls=numbers.flatMap(n=>n==='퍼'?[.99,1.5/6]:n==='스트링'?[.99,.5/6]:[0,(n-.5)/29]);
+            const rolls=numbers.flatMap(n=>n==='퍼'?[.6,1.5/6]:n==='스트링'?[.6,.5/6]:[0,(n-.5)/32]);
             try{Math.random=()=>rolls.shift()??random();btn.click();}finally{Math.random=random;}
         }""", numbers)
         result = page.locator('.costume-results')
@@ -1171,6 +1171,8 @@ def check_costume(browser, url):
 
     def accessory_glow():
         check_box_frames(grid)
+        # Only the frame carries the grade colour; every tile keeps the same paper background.
+        assert len(set(grid.locator('.costume-tile').evaluate_all("tiles=>tiles.map(tile=>getComputedStyle(tile).backgroundImage)"))) == 1
         return grid.locator('.costume-tile').evaluate_all("""tiles=>tiles.map(tile=>{
             const frame=tile.querySelector('.grade-frame');
             if(getComputedStyle(tile).boxShadow!=='none')throw Error('Selection adds a second border');
@@ -1297,7 +1299,7 @@ def check_costume(browser, url):
     expect(page.locator('#loading')).to_be_hidden()
     page.locator('#tabs [data-tab="shop"]').tap()
     page.locator('[data-act="costume-draw"][data-i="1"]').evaluate("""btn=>{
-        const random=Math.random,rolls=[.99,1.5/6];  // The fur backpack, already owned.
+        const random=Math.random,rolls=[.6,1.5/6];  // The fur backpack, already owned.
         try{Math.random=()=>rolls.shift()??random();btn.click();}finally{Math.random=random;}
     }""")
     expect(page.locator('.costume-results')).to_have_attribute('data-reveal','fallback')

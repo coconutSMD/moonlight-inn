@@ -165,7 +165,7 @@ def pieces(name,key):
     c,m=cloth(name,key);move=MOVING[kind_of(name)['slot']];J=JOINT_(key);out={k:np.zeros(m.shape,bool) for k in 'tnflr'}
     if kind_of(name)['slot']=='gloves' or kind_of(name)['slot']=='shoes':
         a,b=(np.min([far(J[k][i],J[k][i+1]) for i in BONES[k]],0) for k in move);out[move[0]]=m&(a<=b);out[move[1]]=m&(a>b);return out
-    lum=c.astype(float).sum(-1)/3;lum[~m]=255;wall=np.clip((grey_closing(lum,size=(17,17))-lum)*.9,0,255).astype('uint8');wall[~m]=255;mark=np.zeros(m.shape,'int16');names='tnflr';limb=np.zeros(m.shape,bool)
+    lum=c.astype(float).sum(-1)/3;lum=(lum*200/np.median(lum[m])).clip(0,255) if kind_of(name).get('dark') else lum;lum[~m]=255;wall=np.clip((grey_closing(lum,size=(17,17))-lum)*.9,0,255).astype('uint8');wall[~m]=255;mark=np.zeros(m.shape,'int16');names='tnflr';limb=np.zeros(m.shape,bool)
     for k in move:
         limb|=p[k];deep=E(p[k])
         for r in(13,8,4):                                                                  # 몸 뒤로 조금만 보이는 소매는 얕은 자리까지 본다
@@ -243,6 +243,7 @@ def whole(name,key):
     return o,m|hole
 def compose(name,a,b,u):
     """장면 하나. 어깨가 드러난 옷은 덮인 그림을 옮긴 뒤 윗선을 자른다"""
+    if name and kind_of(name).get('draw')=='gown3' and 0<u<1:import gown3;return gown3.between(name,a,b,u)
     if not name or not kind_of(name).get('off') or u<=0 or u>=1:return blend(name,a,b,u)
     import off3,tee3
     tag=np.zeros((SIZE,SIZE),int);c,m=blend(name+'-full',a,b,u,tag);P,Q=((np.eye(2),np.zeros(2)) if k[0]=='stand' else tee3.matrix(*k) for k in(a,b));ink=wear3.stand(name)[1];ink=ink[ink.astype(float).sum(-1).argmin()].astype(float)

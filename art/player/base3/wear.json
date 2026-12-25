@@ -203,5 +203,31 @@
   "slot": "face",
   "id": "costume-036",
   "draw": "face3"
+ },
+ "037-ring-braids": {
+  "part": "긴머리",
+  "slot": "hair",
+  "id": "costume-037",
+  "draw": "braid3"
+ },
+ "038-silver-glasses": {
+  "part": "얼굴",
+  "slot": "face",
+  "id": "costume-038",
+  "draw": "face3"
+ },
+ "039-black-knot-dress": {
+  "part": "원피스",
+  "slot": "onepiece",
+  "id": "costume-039",
+  "draw": "gown3",
+  "dark": true
+ },
+ "040-black-ankle-boots": {
+  "part": "신발",
+  "slot": "shoes",
+  "id": "costume-040",
+  "draw": "gown3",
+  "dark": true
  }
 }
