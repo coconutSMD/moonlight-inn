@@ -140,7 +140,7 @@ const make=function(ghost=false){
   rider.position.set(0,1.1,-.26);body.add(rider);skull.position.set(0,(HIP-NECK)*UNIT-.045,0);rider.add(skull);let doll=[],arms=[];
   const seat=parts=>{for(const m of doll)m.removeFromParent();for(const m of arms)m.limb.geo.dispose();doll=[];arms=[];
     const add=(geo,p,to=rider)=>{const m=new T.Mesh(geo,ghost?spook:p.mat);if(ghost){const v=new T.Mesh(geo,veil);v.renderOrder=5;m.renderOrder=6;m.add(v);}else{m.castShadow=true;p.aim?.(m);}to.add(m);doll.push(m);return m;};
-    add(parts.torso.geo,parts.torso);add(parts.head.geo,parts.head,skull);if(parts.pack)add(parts.pack.geo,parts.pack).position.z=.035;
+    add(parts.torso.geo,parts.torso);add(parts.head.geo,parts.head,skull);if(parts.crest&&!ghost)add(parts.crest.geo,parts.crest,skull).castShadow=false;if(parts.pack)add(parts.pack.geo,parts.pack).position.z=.035;
     const lap=parts.lap.limb();lap.bend(new T.Vector3(0,-.02,0),new T.Vector3(0,-.11,.13),new T.Vector3(0,-.11,.4),row(466));add(lap.geo,parts.lap);
     for(const s of [-1,1]){const limb=parts.arms[s].limb();add(limb.geo,parts.arms[s]);arms.push({s,limb});}};
   if(wearing)seat(wearing);seats.push(seat);
@@ -179,7 +179,7 @@ const make=function(ghost=false){
       rider.updateMatrix();const back=rider.matrix.clone().invert();
       for(const m of arms){const s=m.s,a=(s>0?0:Math.PI)+grip*.55*-1;
         B.set(Math.cos(a)*.27,Math.sin(a)*.27,0).applyEuler(steering.rotation).add(steering.position).applyMatrix4(back);
-        const up=k.cheer?.[s>0?1:0]||0;if(up)B.lerp(D.set(s*(.97+.05*Math.cos(time*9+s)),.8+.13*Math.sin(time*9+s*1.2),.2),up); // 결과 무대에서 머리 바깥으로 팔을 뻗어 흔든다
+        const up=k.cheer?.[s>0?1:0]||0;if(up)B.lerp(D.set(s*(.97+.05*Math.cos(time*9+s)),.8+.13*Math.sin(time*9+s*1.2),s>0?.2:-.36),up); // 결과 무대에서 팔을 뻗어 흔든다. 무대 카메라에서 보아 두 손 모두 머리 바깥에 온다
         A.set(s*.165,.425,-.01);C.addVectors(A,B).multiplyScalar(.5);C.x+=s*mix(.13,.06,up);C.y-=mix(.1,.17,up);m.limb.bend(A,C,B,PALM);}
       const big=k.boost>0||k.start>0,glowing=power?(big?'big':'mini'):'idle',fade=ease(power?16:4);heat.color.lerp(HEAT[glowing],fade);lit.color.lerp(RIM[glowing],fade);
       // 노리개는 속도에 뒤로 날리고 미끄러지면 옆으로 쏠린다

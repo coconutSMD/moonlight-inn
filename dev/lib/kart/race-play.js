@@ -274,7 +274,7 @@ return function createKartGame({brush='',calm=false,light=false,audio=()=>null,v
   function frame(now){
     raf=requestAnimationFrame(frame);
     if(!root.isConnected){leave();return;} // 결과 창에서 다른 화면으로 넘어갔다
-    const dt=last?Math.min(.1,(now-last)/1000):0;last=now;
+    const dt=last?clamp((now-last)/1000,0,.1):0;last=now;
     if(paused||hold()||!dt||lost&&!revive())return;
     if(mode==='film'){
       const was=film,hit=t=>was<t&&film>=t;film+=dt;if(hit(view.blowAt)){sound.whoosh(.8,.3);buzz(25);}if(hit(view.diveAt))sound.whoosh(3,.16);

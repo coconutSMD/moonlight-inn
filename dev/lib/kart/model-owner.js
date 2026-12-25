@@ -7,23 +7,39 @@ const {T,TAU,mix,clamp,smooth}=window.KartShapes,HALF=Math.SQRT1_2;
 const POSES=['front','front-right','right','back-right','back','back-left','left','front-left'];
 // 그 방향 그림의 오른쪽이 몸에서 가리키는 쪽. x는 왼손 쪽, z는 앞쪽
 const SIDE=[[1,0],[HALF,HALF],[0,1],[-HALF,HALF],[-1,0],[-HALF,-HALF],[0,-1],[HALF,-HALF]];
-const X0=64,Y0=48,W=384,H=400,AX=256-X0,CZ=-12; // 512칸에서 쓰는 자리와 몸의 가운데
+const X0=40,Y0=-6,W=432,H=476,AX=256-X0,CZ=-12; // 512칸에서 쓰는 자리와 몸의 가운데
 const row=y=>y-Y0,NECK=row(300),HIP=row(412),PALM=row(398),UNIT=.0054; // 그림 한 칸의 실제 크기(m)
 const pad=(w,h)=>Object.assign(document.createElement('canvas'),{width:w,height:h}).getContext('2d',{willReadFrequently:true});
 let g=null,q=null;
 
 // ---- 그림 겹치기 ----
-// rows: [폴더, 조각, ...[가림 방법, 폴더, 조각]]. 'in'은 그 그림이 있는 곳만, 'out'은 없는 곳만, 'chin'은 턱 위만 남긴다.
+// rows: [폴더, 조각, ...[가림 방법, 폴더, 조각]]. 'in'은 그 그림이 있는 곳만, 'out'은 없는 곳만, 'chin'은 턱 위만, 'sleeve'는 팔을 덮은 소매만 남긴다. 'ink'는 먹선을 옅게 한다.
 function lay(draw,v,rows,clip){
   g||=pad(W,H);q||=pad(W,H);let any=false;
   const wipe=c=>{c.setTransform(1,0,0,1,0,0);c.globalCompositeOperation='source-over';c.clearRect(0,0,W,H);},put=(folder,part)=>{q.setTransform(1,0,0,1,-X0,-Y0);return !!folder&&draw(q,folder,part,POSES[v]);};
   wipe(g);
   for(const [folder,part,...masks] of rows){
     wipe(q);if(!put(folder,part))continue;any=true;
-    for(const [how,other,mask] of masks){if(how==='chin'){q.setTransform(1,0,0,1,0,0);q.clearRect(0,row(296),W,H);continue;}q.globalCompositeOperation=how==='in'?'destination-in':'destination-out';put(other,mask);}
+    for(const [how,other,mask] of masks){if(how==='chin'){q.setTransform(1,0,0,1,0,0);q.clearRect(0,row(296),W,H);continue;}if(how==='ink'){fade();continue;}if(how==='sleeve'){const cloth=q.getImageData(0,0,W,H);wipe(q);if(put(other,mask))sleeve(cloth,q.getImageData(0,0,W,H).data);q.putImageData(cloth,0,0);continue;}q.globalCompositeOperation=how==='in'?'destination-in':'destination-out';put(other,mask);}
     g.drawImage(q.canvas,0,0);
   }
   if(!any)return null;clip?.(g,v);return g.getImageData(0,0,W,H);
+}
+// 어깨부터 팔을 거의 다 덮은 줄까지가 소매다. 팔 옆으로 부푼 만큼만 남기고 나머지 옷은 지운다.
+function sleeve(cloth,arm){
+  const c=cloth.data;let on=true,seen=false;
+  for(let y=0;y<H;y++){const side=[[W,-1,0,0],[W,-1,0,0]];for(let x=0;x<W;x++){const i=(y*W+x)*4;if(arm[i+3]<=120)continue;const s=side[x<AX?0:1];if(x<s[0])s[0]=x;if(x>s[1])s[1]=x;s[2]++;if(c[i+3]>120)s[3]++;}
+    const all=side[0][2]+side[1][2],worn=side[0][3]+side[1][3];if(all){seen=true;if(worn<all*.6)on=false;}
+    const both=side[0][2]&&side[1][2]&&side[1][0]-side[0][1]>6; // 앞뒤에서는 양팔이 나뉘어 보인다
+    for(let x=0;x<W;x++){const keep=on&&seen&&(both?x>=side[0][0]-16&&x<=side[0][1]+2||x>=side[1][0]-2&&x<=side[1][1]+16:all>0&&x>=Math.min(side[0][0],side[1][0])-12&&x<=Math.max(side[0][1],side[1][1])+12);if(!keep)c[(y*W+x)*4+3]=0;}}
+}
+// 둘레의 밝은 색을 섞어 먹선만 옅게 한다.
+function fade(){
+  const p=q.getImageData(0,0,W,H),d=p.data,box=frame(d);if(!box)return;const src=new Uint8ClampedArray(d);
+  for(let y=box[1];y<=box[3];y++)for(let x=box[0];x<=box[2];x++){const i=(y*W+x)*4;if(!d[i+3]||src[i]+src[i+1]*2+src[i+2]>=400)continue;let r=0,gr=0,b=0,n=0;
+    for(let v=Math.max(0,y-4);v<=Math.min(H-1,y+4);v++)for(let u=Math.max(0,x-4);u<=Math.min(W-1,x+4);u++){const j=(v*W+u)*4;if(src[j+3]>120&&src[j]+src[j+1]*2+src[j+2]>=400){r+=src[j];gr+=src[j+1];b+=src[j+2];n++;}}
+    if(n){d[i]=mix(src[i],r/n,.62);d[i+1]=mix(src[i+1],gr/n,.62);d[i+2]=mix(src[i+2],b/n,.62);}}
+  q.putImageData(p,0,0);
 }
 // ---- 그림 다듬기: 부스러기를 버리고, 줄마다 좌우 끝을 재고, 먹선과 빈틈을 가까운 안쪽 색으로 채운다 ----
 // 쓰는 칸은 그림이 있는 네모 안뿐이라, 큰 판은 한 번만 만들어 두고 돌려쓴다.
@@ -121,14 +137,16 @@ function shell(S,{rows,seg,origin,top=0,put}){
 // ---- 재질: 빛은 은은하게만 받아 그림의 색이 그대로 보인다 ----
 const LIT=new T.Color(.27,.26,.25),SELF=.74;
 const plain=map=>new T.MeshLambertMaterial({map,color:LIT,emissive:'#ffffff',emissiveMap:map,emissiveIntensity:SELF,toneMapped:false});
+// 카메라가 여덟 방향 가운데 어디쯤에 있는지(0~8)
+function looking(){const eye=new T.Vector3(),back=new T.Matrix4();return (mesh,camera)=>{eye.setFromMatrixPosition(camera.matrixWorld).applyMatrix4(back.copy(mesh.matrixWorld).invert());return (Math.atan2(-eye.x,eye.z)/(Math.PI/4)+8)%8;};}
 // 카메라가 있는 쪽과 가장 가까운 두 방향의 그림을 골라 부드럽게 잇는다.
 function facing(map){
-  const u={art:{value:map},A0:{value:[0,0,0,0]},A1:{value:[0,0,0,0]},B0:{value:[0,0,0,0]},B1:{value:[0,0,0,0]},blend:{value:0}},mat=new T.MeshLambertMaterial({color:LIT,toneMapped:false}),eye=new T.Vector3(),back=new T.Matrix4();
+  const u={art:{value:map},A0:{value:[0,0,0,0]},A1:{value:[0,0,0,0]},B0:{value:[0,0,0,0]},B1:{value:[0,0,0,0]},blend:{value:0}},mat=new T.MeshLambertMaterial({color:LIT,toneMapped:false}),look=looking();
   mat.onBeforeCompile=s=>{Object.assign(s.uniforms,u);
     s.vertexShader='attribute vec4 q0,q1,q2,q3;uniform vec4 A0,A1,B0,B1;varying vec4 spot;\n#define PICK(p,q) (q0.xy*p.x+q0.zw*p.y+q1.xy*p.z+q1.zw*p.w+q2.xy*q.x+q2.zw*q.y+q3.xy*q.z+q3.zw*q.w)\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nspot=vec4(PICK(A0,A1),PICK(B0,B1));');
     s.fragmentShader='uniform sampler2D art;uniform float blend;varying vec4 spot;\n'+s.fragmentShader.replace('#include <color_fragment>','vec3 cloth=mix(texture2D(art,spot.xy).rgb,texture2D(art,spot.zw).rgb,blend);diffuseColor.rgb*=cloth;').replace('#include <emissivemap_fragment>','totalEmissiveRadiance+=cloth*'+SELF.toFixed(3)+';');};
   const pick=(v,a,b)=>{for(let i=0;i<4;i++)a[i]=b[i]=0;(v<4?a:b)[v%4]=1;};
-  return {mat,aim(mesh){mesh.onBeforeRender=(r,s,camera)=>{eye.setFromMatrixPosition(camera.matrixWorld).applyMatrix4(back.copy(mesh.matrixWorld).invert());const k=(Math.atan2(-eye.x,eye.z)/(Math.PI/4)+8)%8,i=Math.floor(k)%8;pick(i,u.A0.value,u.A1.value);pick((i+1)%8,u.B0.value,u.B1.value);u.blend.value=smooth(.45,.55,k-Math.floor(k));};}};
+  return {mat,aim(mesh){mesh.onBeforeRender=(r,s,camera)=>{const k=look(mesh,camera),i=Math.floor(k)%8;pick(i,u.A0.value,u.A1.value);pick((i+1)%8,u.B0.value,u.B1.value);u.blend.value=smooth(.45,.55,k-Math.floor(k));};}};
 }
 const picture=c=>{const t=new T.CanvasTexture(c.canvas);t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;t.flipY=false;return t;};
 
@@ -138,7 +156,7 @@ function lively(V,{rows,seg,origin,top,y0,y1,shape=V}){
   V.forEach((e,v)=>{e=e||V[(8-v)%8]||V[(v+4)%8];if(e)c.putImageData(e.img,v%4*W,(v>>2)*h-from,0,from,W,h);});
   const {geo}=shell(S,{rows,seg,origin,top,put:(y,x,z,k)=>{for(let v=0;v<8;v++)tex.push((v%4*W+clamp(fit(V,v,y,x*SIDE[v][0]+z*SIDE[v][1],k)+.5,1,W-1))/(W*4),((v>>2)*h+clamp(y-from+.5,1,h-1))/(h*2));}});
   const count=tex.length/16;for(let k=0;k<4;k++){const part=new Float32Array(count*4);for(let i=0;i<count;i++)for(let m=0;m<4;m++)part[i*4+m]=tex[i*16+k*4+m];geo.setAttribute('q'+k,new T.BufferAttribute(part,4));}
-  const map=picture(c);return {geo,map,...facing(map)};
+  const map=picture(c),mid=cut(S,(y0+y1)/2);return {geo,map,mid:[mid[4],mid[5]],...facing(map)};
 }
 // ---- 휘어지는 덩어리(팔, 무릎): 여러 방향을 둘레 한 장에 펴 바른다 ----
 function bendy(V,{rows,seg,y0,y1,wide=96,round=0}){
@@ -159,13 +177,61 @@ function bendy(V,{rows,seg,y0,y1,wide=96,round=0}){
     P.needsUpdate=N.needsUpdate=true;};
   return {map,mat:plain(map),limb(){const own=geo.clone();own.boundingSphere=new T.Sphere(new T.Vector3(0,.4,.2),1.8);return {geo:own,bend:(A,C,B,last)=>bend(own,A,C,B,last)};}};
 }
+// ---- 머리에서 가늘게 뻗은 것(고리, 땋은 머리)과 머리 장식: 부피로 채우지 않고, 보는 쪽의 그림을 머리에 세운다 ----
+// 자리(on)까지의 거리(3배)를 BEST에 적는다
+function away(on,[x0,y0,x1,y1]){
+  const w=BEST;for(let y=y0;y<=y1;y++)for(let i=y*W+x0,e=y*W+x1;i<=e;i++)w[i]=on(i)?0:9999;
+  for(let y=y0+1;y<=y1;y++)for(let i=y*W+x0+1,e=y*W+x1;i<e;i++)if(w[i]){const u=i-W;w[i]=Math.min(w[i],w[i-1]+3,w[u]+3,w[u-1]+4,w[u+1]+4);}
+  for(let y=y1-1;y>=y0;y--)for(let i=y*W+x1-1,e=y*W+x0;i>e;i--)if(w[i]){const u=i+W;w[i]=Math.min(w[i],w[i+1]+3,w[u]+3,w[u-1]+4,w[u+1]+4);}
+  return w;
+}
+const THIN=14,REACH=8,LEAST=240; // 이보다 가늘고(반폭) 길게 뻗은 것 가운데 너무 작지 않은 것을 뗀다
+// bare: 장식이 없는 머리, full: 장식까지 그린 머리. 부피를 잴 모양(shape)과 따로 세울 자리(out)로 나눈다.
+function split(bare,full){
+  if(!full)return null;const a=bare?.data||full.data,d=full.data,f=frame(d),box=[Math.max(1,f[0]-9),Math.max(1,f[1]-9),Math.min(W-2,f[2]+9),Math.min(H-2,f[3]+9)],[x0,y0,x1,y1]=box,out=new Uint8Array(CELLS);
+  const deep=depth(a,DEEP,box),gap=away(i=>deep[i]>THIN*3,box),stack=STACK,open=THIN*3+2;for(let y=y0;y<=y1;y++)MARK.fill(0,y*W+x0,y*W+x1+1);
+  for(let y=y0+1;y<y1;y++)for(let i=y*W+x0+1,e=y*W+x1;i<e;i++){if(MARK[i]||!deep[i]||gap[i]<=open)continue;
+    let top=0,far=0;const list=[];stack[top++]=i;MARK[i]=1;while(top){const j=stack[--top];list.push(j);if(gap[j]>far)far=gap[j];for(const k of [j-1,j+1,j-W,j+W])if(!MARK[k]&&deep[k]&&gap[k]>open){MARK[k]=1;stack[top++]=k;}}
+    if(far>(THIN+REACH)*3&&list.length>LEAST)for(const j of list)out[j]=1;}
+  const shape=new ImageData(new Uint8ClampedArray(a),W,H);for(let i=0;i<CELLS;i++)if(out[i])shape.data[i*4+3]=0;
+  if(full!==bare)for(let y=y0;y<=y1;y++)for(let i=y*W+x0,e=y*W+x1;i<=e;i++)if(d[i*4+3]>120&&a[i*4+3]<=120)out[i]=2;
+  return {shape,out,box,a,d};
+}
+// 위아래 끝은 다섯 방향 넘게 함께 보이는 곳까지만 부피로 남긴다. 한두 방향에서만 굵어 보이는 것(옆에서 본 고리, 겹친 땋은 머리)도 뗀다.
+function level(list){
+  const ends=list.filter(Boolean).map(e=>{const f=frame(e.shape.data)||[0,H,0,0];return [f[1],f[3]];});if(ends.length<5)return;
+  const top=ends.map(e=>e[0]).sort((m,n)=>m-n)[4],low=Math.max(row(296),ends.map(e=>e[1]).sort((m,n)=>n-m)[4]);
+  for(const e of list){const f=e&&frame(e.shape.data);if(!f)continue;const up=top-f[1]>12,down=f[3]-low>12;for(let y=f[1];y<=f[3];y++)if(up&&y<top||down&&y>low)for(let i=y*W,end=i+W;i<end;i++)if(e.shape.data[i*4+3]>120){e.shape.data[i*4+3]=0;e.out[i]=1;}}
+}
+// 따로 세울 그림: 뿌리는 머리 안에 조금 묻고 둘레는 매끈하게 한다
+function sprig({out,box,a,d}){
+  let x0=W,y0=H,x1=0,y1=0;for(let y=box[1];y<=box[3];y++)for(let x=box[0];x<=box[2];x++)if(out[y*W+x]){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;y1=y;}
+  if(x1<x0)return null;x0=Math.max(1,x0-26);y0=Math.max(1,y0-26);x1=Math.min(W-2,x1+26);y1=Math.min(H-2,y1+26);
+  const root=away(i=>out[i]>0,[x0,y0,x1,y1]),card=new ImageData(W,H),c=card.data,keep=new Float32Array(CELLS),pass=new Float32Array(CELLS);let edge=[];
+  for(let y=y0;y<=y1;y++)for(let i=y*W+x0,e=y*W+x1;i<=e;i++){const k=i*4,worn=d[k]!==a[k]||d[k+1]!==a[k+1]||d[k+2]!==a[k+2];if(d[k+3]>120&&root[i]<=(worn?48:21)){keep[i]=1;c[k]=d[k];c[k+1]=d[k+1];c[k+2]=d[k+2];c[k+3]=255;edge.push(i);}}
+  // 매끈하게 깎을 때 색이 비지 않게 둘레로 몇 칸 번지게 한다
+  for(let step=0;step<8;step++){const next=[];for(const i of edge)for(const j of [i-1,i+1,i-W,i+W]){const k=j*4;if(j<0||j>=CELLS||c[k+3])continue;c[k]=c[i*4];c[k+1]=c[i*4+1];c[k+2]=c[i*4+2];c[k+3]=255;next.push(j);}edge=next;}
+  const blur=(from,to,s)=>{for(let y=y0+3;y<=y1-3;y++)for(let i=y*W+x0+3,e=y*W+x1-3;i<=e;i++)to[i]=(from[i-3*s]+from[i-2*s]+from[i-s]+from[i]+from[i+s]+from[i+2*s]+from[i+3*s])/7;};for(let turn=0;turn<2;turn++){blur(keep,pass,1);blur(pass,keep,W);}
+  for(let i=0;i<CELLS;i++)if(c[i*4+3])c[i*4+3]=Math.round(keep[i]*255);return card;
+}
+// 여덟 방향의 그림을 저마다의 각도로 세워 두고, 카메라에서 가장 가까운 한 장만 그린다.
+function standing(cards,origin,[cx,cz]){
+  const box=cards.map(c=>c&&frame(c.data)).filter(Boolean);if(!box.length)return null;
+  const x0=Math.min(...box.map(b=>b[0]))-3,y0=Math.min(...box.map(b=>b[1]))-3,w=Math.max(...box.map(b=>b[2]))+4-x0,h=Math.max(...box.map(b=>b[3]))+4-y0,c=pad(w*4,h*2),pos=[],uv=[],index=[];
+  cards.forEach((e,v)=>{if(e)c.putImageData(e,v%4*w-x0,(v>>2)*h-y0,x0,y0,w,h);const side=SIDE[v],deep=SIDE[(v+2)%8],z=cx*deep[0]+cz*deep[1],n=pos.length/3;
+    for(const [i,j] of [[0,0],[1,0],[0,1],[1,1]]){const x=x0+i*w-AX;pos.push((x*side[0]+z*deep[0])*UNIT,(origin-y0-j*h)*UNIT,(x*side[1]+z*deep[1]-CZ)*UNIT);uv.push((v%4+i)/4,((v>>2)+j)/2);}index.push(n,n+2,n+1,n+1,n+2,n+3);});
+  const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(pos,3));geo.setAttribute('normal',new T.Float32BufferAttribute(pos.map((_,i)=>i%3===1?1:0),3));geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2));geo.setIndex(index);geo.computeBoundingSphere();
+  const map=picture(c),mat=plain(map);mat.side=T.DoubleSide;mat.alphaTest=.42;mat.alphaToCoverage=true;const look=looking();
+  return {geo,map,mat,aim(mesh){mesh.onBeforeRender=(r,s,camera)=>geo.setDrawRange(Math.round(look(mesh,camera))%8*6,6);}};
+}
 // ---- 부위 ----
 function build(own,draw){
-  const all=(rows,clip,views=[0,1,2,3,4,5,6,7])=>POSES.map((_,v)=>views.includes(v)?tidy(lay(draw,v,rows,clip&&(c=>clip(c,v)))):null),{skin,top,bottom,outer,onepiece,back,hair,hat}=own,has=(folder,part)=>!!folder&&draw(pad(1,1),folder,part,'front');
+  const all=(rows,clip,views=[0,1,2,3,4,5,6,7])=>POSES.map((_,v)=>views.includes(v)?tidy(lay(draw,v,rows,clip&&(c=>clip(c,v)))):null),{skin,top,bottom,outer,onepiece,back,hair,hat}=own,has=(folder,part)=>!!folder&&draw(pad(1,1),folder,part,'front'),sleeves=folder=>[folder,'wear',has(folder,'trunk')?['out',folder,'trunk']:['sleeve',skin,'arms']];
   const below=(c,v)=>{c.clearRect(0,0,W,row(303));q.setTransform(1,0,0,1,0,0);q.globalCompositeOperation='source-over';q.clearRect(0,0,W,H);q.setTransform(1,0,0,1,-X0,-Y0);draw(q,skin,'body',POSES[v]);for(let y=row(286);y<row(303);y++)c.drawImage(q.canvas,0,row(302),W,1,0,y,W,1);};
   // 머리: 턱 위의 살, 표정, 머리카락, 모자
-  const headRows=[[hair,'behind',['out',hat,'cut']],[skin,'body',['chin']],[own.face,'wear'],[hair,'wear',['out',hat,'cut']],[hat,'wear'],[own.ornament,'wear']];
-  const head=lively(POSES.map((_,v)=>tidy(lay(draw,v,headRows),{even:5,soft:1})),{rows:34,seg:44,origin:NECK});
+  const headRows=[[hair,'behind',['out',hat,'cut']],[skin,'body',['chin']],[own.face,'wear'],[hair,'wear',['out',hat,'cut']],[hat,'wear']];
+  const bits=POSES.map((_,v)=>{const bare=lay(draw,v,headRows);return split(bare,own.ornament?lay(draw,v,[...headRows,[own.ornament,'wear',['ink']]]):bare);});level(bits);
+  const head=lively(bits.map(e=>e&&tidy({data:e.d},{even:5,soft:1,shape:e.shape})),{rows:34,seg:44,origin:NECK}),crest=standing(bits.map(e=>e&&sprig(e)),NECK,head.mid);
   // 몸통: 소매와 팔을 뺀 나머지
   const waist=has(bottom,'waist'),shirt=waist?[top,'wear',['in',top,'trunk'],['out',bottom,'waist'],['out',bottom,'wear'],['out',outer,'cut']]:[top,'wear',['in',top,'trunk'],['out',outer,'cut']],trousers=waist?[bottom,'wear',['out',skin,'arms'],['out',outer,'wear']]:[bottom,'wear',['out',skin,'arms'],['out',top,'cut'],['out',top,'wear'],['out',outer,'wear']];
   const layers=[[skin,'body',['out',skin,'arms'],['out',bottom,'cut'],['out',top,'wear'],['out',onepiece,'wear'],['out',outer,'wear']],trousers,shirt,[onepiece,'wear',['in',onepiece,'trunk']],[outer,'wear',['in',outer,'trunk']]];
@@ -174,13 +240,13 @@ function build(own,draw){
   if(back)for(const v of [0,1,2,6,7]){const e=trunks[v];if(!e)continue;const hold=pad(W,H);hold.putImageData(e.img,0,0);hold.globalCompositeOperation='source-atop';hold.setTransform(1,0,0,1,-X0,-Y0);draw(hold,back,'wear',POSES[v]);e.img=hold.getImageData(0,0,W,H);}
   const torso=lively(trunks,{rows:24,seg:36,origin:HIP,y0:row(289),y1:row(424)});
   // 무릎: 아래옷을 앞으로 접어 앉힌다
-  const hips=v=>lay(draw,v,[[skin,'body',['out',skin,'arms'],['out',bottom,'cut']],trousers,[onepiece,'wear',['in',onepiece,'trunk']]],c=>c.clearRect(0,0,W,row(392))),lap=bendy(trunk(hips,hips,row(400),row(466)).map((e,v)=>v%2?null:e),{rows:14,seg:28,y0:row(400),y1:row(466),wide:160});
+  const hips=v=>lay(draw,v,[[skin,'body',['out',skin,'arms'],['out',bottom,'cut']],trousers,[onepiece,'wear',['in',onepiece,'trunk']]],c=>{c.clearRect(0,0,W,row(392));c.clearRect(0,row(448),W,H);}),lap=bendy(trunk(hips,hips,row(400),row(466)).map((e,v)=>v%2?null:e),{rows:14,seg:28,y0:row(400),y1:row(466),wide:160});
   // 팔: 한쪽씩, 그 팔이 보이는 다섯 방향만 쓴다
   const arms={};for(const s of [-1,1]){const seen=s<0?{0:-1,1:-1,2:0,3:1,4:1}:{0:1,7:1,6:0,5:-1,4:-1};
-    arms[s]=bendy(all([[skin,'arms'],[top,'wear',['out',top,'trunk']],[onepiece,'wear',['out',onepiece,'trunk']],[outer,'wear',['out',outer,'trunk']],[own.gloves,'wear']],(c,v)=>{const k=seen[v];if(k<0)c.clearRect(AX-8,0,W,H);if(k>0)c.clearRect(0,0,AX+8,H);},Object.keys(seen).map(Number)),{rows:22,seg:16,round:14});}
+    arms[s]=bendy(all([[skin,'arms'],sleeves(top),sleeves(onepiece),sleeves(outer),[own.gloves,'wear']],(c,v)=>{const k=seen[v];if(k<0)c.clearRect(AX-8,0,W,H);if(k>0)c.clearRect(0,0,AX+8,H);},Object.keys(seen).map(Number)),{rows:22,seg:16,round:14});}
   // 가방: 뒤에서 본 폭과 옆에서 본 두께로 부피를 잡는다
   let pack=null;if(back){const V=POSES.map((_,v)=>v===2||v===6?tidy(lay(draw,v,[[back,'behind']])):v>2&&v<6?tidy(lay(draw,v,[[back,'wear']])):null);if(V[4])pack=lively(V,{rows:16,seg:28,origin:HIP,shape:V.map((e,v)=>v===3||v===5?null:e)});}
-  const parts={head,torso,lap,arms,pack};parts.dispose=()=>{for(const p of [head,torso,pack])if(p){p.geo.dispose();p.map.dispose();p.mat.dispose();}for(const p of [lap,arms[-1],arms[1]]){p.map.dispose();p.mat.dispose();}};return parts;
+  const parts={head,crest,torso,lap,arms,pack};parts.dispose=()=>{for(const p of [head,crest,torso,pack])if(p){p.geo.dispose();p.map.dispose();p.mat.dispose();}for(const p of [lap,arms[-1],arms[1]]){p.map.dispose();p.mat.dispose();}};return parts;
 }
 return {POSES,SIDE,UNIT,W,H,NECK,HIP,PALM,CZ,AX,row,lay,tidy,sections,lively,bendy,build};
 })();
