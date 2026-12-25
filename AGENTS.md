@@ -50,6 +50,7 @@
 - `node tools/test-archery.js` → `archery OK` (미니게임 양궁의 바람·점수·조준점 움직임·등급별 난이도. 게임 단축키는 양궁의 스페이스바만 예외로 쓴다). 고화질 장면은 `dev/lib/archery-scene.js`가 그리고 `test-layout-ui.py`의 `check_archery_scene`이 확인한다
 - `python3 -I tools/test-hires.py` → `hires OK` (고화질 배율표, WebP 크기 한계, 9칸 틀 자르는 위치, `pixelated` 남긴 곳)
 - `node tools/test-seed-crop.js` → `seed-crop OK` (개발판 씨앗·작물 얻기: 상점 씨앗 탭 하루 개수, 전투 클리어 확률·등급 상한, 출석 씨앗, 강담 2레벨 작물 묶음)
+- `node tools/test-staff.js` → `직원 뽑기 확인 끝` (개발판 직원 뽑기: 여는 조건, 여관 티켓 1장, 등급 확률, 겹친 직원의 조각, 저장)
 - 그림을 건드렸으면 `python -I tools/prep-art.py --check art` → 재료 검사 통과
 - 화면을 바꿨으면 `python -m http.server 8765`로 열어 1000x750, 1280x800, 844x390, 390x844에서 가로 스크롤 없음 확인. 주소 뒤 `?t=18:10`은 그 시각 하늘, `?t=fast`는 하루를 24분에.
 - 화면을 눈으로 확인할 수 없는 환경(클라우드)이면 그 사실을 PR 설명과 작업기록에 적는다.

@@ -30,6 +30,9 @@
 - `art/`: 사용자가 만든 원본 그림(2배 픽셀). 시간대별 하늘 세트 `art/<dawn|daybreak|morning|noon|sunset|evening|night>/`, 땅 `art/ground/`, 바람 풀 24장 `art/wind/`, 텐트 낮·달빛 시트 `art/tent/`, 다시 그릴 때 쓰는 틀 `art/templates/`. 게임은 이 폴더를 직접 읽지 않는다.
 - `dev/img/`: 게임이 쓰는 그림. `python -I tools/prep-art.py --dev-… art`가 `art/`에서 만든다(2배 도트 원본의 절반 크기 WebP, 창·버튼·아이콘은 `HIRES` 표 배율만큼 다시 키워 저장. 화면 크기는 CSS에 그대로). 손으로 고치지 말고 원본을 바꾼 뒤 도구를 다시 돌린다. 옵션 없는 `prep-art.py art`는 옛 공개판 풍경용이라 루트를 덮어쓰니 쓰지 않는다.
 - 상점 화면 그림 원본은 `art/ui/shop/`에 있고 `python -I tools/prep-art.py --dev-shop-ui art`로 `dev/img/shop/`을 만든다. 공개판을 만들 때 `img/shop/`에도 복사한다.
+- 상점은 위 줄과 아래 메뉴 사이를 꽉 채운다. 메뉴판과 진열판은 같은 높이이고, 상품 탭은 모두 가로 3칸·세로 2줄(`shopShelf`, 남는 자리는 빈 칸)이다. 21:9보다 넓은 모니터에서만 양옆을 남긴다. 화면 크기별 확인은 `test-layout-ui.py`의 `check_shop_fit`.
+- 뽑기 화면(`shopDrawView`)은 움직이는 장면(`DRAW_SCENES`)과 주인공, 이름 글씨, 뽑기 버튼만 둔다. 확률 업 문구와 상세 설명은 넣지 않는다(사용자 결정). 주인공은 뽑을 수 있는 것 가운데 가장 높은 등급의 가장 새것(`newestTop`)이라 새 코스튬을 넣으면 저절로 바뀐다. 움직임은 CSS이고 동작 줄이기에서는 멈춘다. 그림 요청은 [뽑기 그림 요청문](docs/뽑기-그림-요청문.md).
+- 직원 뽑기는 코스튬과 별개이고 1회에 여관 티켓 1장이다. F등급 모험지 18곳을 모두 끝내면 열린다. 확률은 E 75·D 21·C 3·B 0.8·A 0.18·S 0.02%(`STAFF_GRADES`), 겹치면 그 직원의 조각 10개. **직원 명단(`STAFF`)은 사용자가 정하기 전이라 비어 있고, 등급마다 한 명 이상 들어갈 때까지 버튼이 잠긴다.** 기록은 `state.staff[id].pieces`.
 - 코스튬 뽑기는 `art/ui/shop/draw/`의 그림과 `Moryang_Shop_Clean_Source/loom.js`의 구슬 궤적·중복 변환을 쓴다. 개발판에서는 미니게임과 `loadPhaser()`를 공유한다. `createCostumeLoom`에서 확대·캡슐·빛·의상을 Phaser 스프라이트로 그리며 중복 변환은 칸별 질감에만 계산한다. 1회와 5+1회 모두 캡슐 하나가 열린다. 배경 없이 의상이 나타나고 중복만 마법의 조각으로 변한다. 뽑기 조각은 `shard-one`(252×252)과 `shard-six`(144×144)를 각각 원래 크기로 그린다. `icon-piece`는 상점의 작은 표시와 뽑기 그림을 불러올 수 없을 때 쓴다. 연출이 끝나면 처음 얻은 의상만 ‘코스튬 획득’ 창에 아이콘과 이름을 함께 보여 준다. 모두 중복이면 창을 열지 않는다. 뽑기권 차감과 보상 지급을 먼저 저장하며 건너뛰기·동작 줄이기·엔진이나 그림 로드 실패 때도 결과는 같다. 효과음과 키보드 조작은 쓰지 않는다. 옷장은 내 정보에서만 연다.
 - 그림 한 장은 펼친 크기(가로×세로×4바이트)로 메모리를 쓴다. 파일이 작아도 빈 칸이 많으면 무겁다. 40MB를 넘기지 않으며 `node tools/test-world.js`가 검사한다. 움직이는 부분만 잘라 담고 CSS로 자리를 맞춘다(예: 찜질방 김 `SAUNA_STEAM`).
 - `tools/prep-art.py`: 그림 준비 도구. `--check`로 재료 검사(2배 픽셀, 크기, 바람 1장=땅 띠)만 할 수 있다. 실행하면 `img/`를 만들고 `index.html`의 `// ===== WORLD DATA START/END =====` 사이 `WORLD` 값을 다시 쓴다.
@@ -94,6 +97,7 @@ python tools/test-home-events.py # 다른 탭·창·뒷마당에서 알림 보�
 node tools/test-shisen.js       # 개발판 사천성: 길 찾기, 늘 풀리는 판, 막혔을 때 섞기
 node tools/test-archery.js      # 양궁: 바람과 점수, 조준점 움직임, 등급별 난이도
 node tools/test-seed-crop.js    # 개발판 씨앗·작물 얻기: 상점 씨앗 탭, 전투 클리어, 출석, 강담 작물
+node tools/test-staff.js        # 개발판 직원 뽑기: 여는 조건, 티켓, 확률, 겹친 직원의 조각, 저장
 python -I tools/test-hires.py   # 고화질 배율표·WebP 한계·9칸 틀 자르는 위치·pixelated 남긴 곳
 ```
 `sim.js 8`은 이제 풍경 계산만 확인한다(옛 영웅 시제품의 밸런스 시뮬레이션은 쓰지 않는다). 손님·여관 로직은 `test-dev-guests.js`가 확인하며 무작위 요소가 있어 여러 번 돌려 본다.

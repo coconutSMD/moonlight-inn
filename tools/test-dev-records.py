@@ -341,26 +341,22 @@ def check_costume(browser, url):
             });
         }""")
 
-    # The shelf runs to the foot of the shop but never gets taller than the 816x558 draw artwork.
-    # Goods fill it from the top, so only the space below the last row varies.
-    def check_shelf(rows):
-        assert page.locator('.shop2-main').evaluate("""(main,rows)=>{
+    # Every goods tab uses the same three by two shelf down to the foot of the shop. Goods come first and empty places follow.
+    def check_shelf(goods):
+        assert page.locator('.shop2-main').evaluate("""(main,goods)=>{
             const box=main.getBoundingClientRect(), view=main.closest('#view').getBoundingClientRect();
-            const grid=main.querySelector('.shop2-grid,.shop2-tickets').getBoundingClientRect();
-            const cards=Array.from(main.querySelectorAll('article'),el=>el.getBoundingClientRect());
+            const grid=main.querySelector('.shop2-grid').getBoundingClientRect(), cells=[...main.querySelectorAll('.shop2-grid>*')];
             const top=grid.top-box.top, bottom=box.bottom-grid.bottom;
             const left=grid.left-box.left, right=box.right-grid.right;
-            const full=Math.min(view.bottom-4-box.top, box.width*558/816);
-            return new Set(cards.map(c=>c.top)).size===rows && box.bottom<=view.bottom &&
-                Math.abs(box.height-full)<1 &&
-                Math.abs(cards.at(-1).bottom-grid.bottom)<1 && Math.abs(cards[0].left-grid.left)<1 &&
-                Math.min(top,bottom,left,right)>=15 && top<25 && Math.abs(left-right)<1 &&
+            return cells.length===6 && cells.every((el,i)=>el.matches(i<goods?'article':'.shop2-empty')) &&
+                box.bottom<=view.bottom && view.bottom-box.bottom<=5 &&
+                Math.min(top,bottom,left,right)>=14 && Math.abs(left-right)<1 && Math.abs(top-bottom)<1 &&
                 [...main.querySelectorAll('article img:not(.currency-icon)')].every(img=>{
                     const slot=img.parentElement.getBoundingClientRect(), icon=img.getBoundingClientRect();
                     return Math.abs(slot.width-slot.height)<1 && getComputedStyle(img).objectFit==='contain' &&
                         icon.top>slot.top && icon.bottom<slot.bottom && icon.left>slot.left && icon.right<slot.right;
                 });
-        }""", rows)
+        }""", goods)
 
     # The draw artwork is centred inside the shelf's wooden rim and leaves only the rim above and below.
     def check_stage():
@@ -402,12 +398,12 @@ def check_costume(browser, url):
     for width, height in [(1920, 1080), (1280, 680), (1024, 600)]:
         page.set_viewport_size(dict(width=width, height=height))
         reference = shop_layout('ticket')
-        check_shelf(3)
+        check_shelf(5)
         assert shop_layout('cash') == reference
-        check_shelf(1)
+        check_shelf(2)
         expect(check_exchange('cash', '×1', 'inn-voucher')).to_be_enabled()
         assert shop_layout('piece') == reference
-        check_shelf(1)
+        check_shelf(2)
         expect(check_exchange('piece', '×10', 'icon-piece')).to_be_disabled()
         assert shop_layout('costume') == reference
         check_stage()
@@ -418,11 +414,13 @@ def check_costume(browser, url):
     expect(page.locator('.draw-bonus')).to_have_text('5+1')
     # The controls stay over the artwork, including on short landscape screens.
     stage = page.locator('.shop2-gacha')
-    expect(stage.locator('.draw-panel')).to_have_attribute('src', re.compile(r'/draw/ready/panel\.webp\?h='))
+    expect(stage.locator('.draw-panel')).to_have_attribute('src', re.compile(r'/shop/feature/costume\.webp\?h='))
+    expect(stage.locator('.draw-name')).to_have_text('베이지 퍼백팩')
+    assert stage.locator('.draw-hero canvas').evaluate("canvas=>canvas.width>300 && canvas.height>300")
     assert stage.evaluate("""el=>{
         const r=el.getBoundingClientRect(), view=document.querySelector('#view').getBoundingClientRect();
         const [a,b]=[...el.querySelectorAll('.shop2-pull')].map(btn=>btn.getBoundingClientRect());
-        return Math.abs(r.width/r.height-816/558)<.01 && r.top>=view.top && r.bottom<=view.bottom+1 &&
+        return r.top>=view.top && r.bottom<=view.bottom+1 &&
             a.right<b.left && Math.abs(a.width-b.width)<1 && a.top===b.top &&
             [...el.querySelectorAll('button')].every(btn=>{
                 const p=btn.getBoundingClientRect();
@@ -609,7 +607,10 @@ def check_costume(browser, url):
             expect(award).to_have_count(0)
             assert result.evaluate("""el=>{
                 const box=el.getBoundingClientRect(), stage=document.querySelector('.shop2-gacha').getBoundingClientRect();
-                return ['top','left','width','height'].every(k=>Math.abs(box[k]-stage[k])<1);
+                // The 816x558 scene is as large as the panel allows and centred in it.
+                const width=Math.min(stage.width,stage.height*816/558);
+                return Math.abs(box.width-width)<1 && Math.abs(box.height-width*558/816)<1 &&
+                    ['top','left'].every((k,i)=>Math.abs(2*(box[k]-stage[k])-(i?stage.width-box.width:stage.height-box.height))<2);
             }""")
             page.keyboard.press('Escape')
             expect(result).to_be_visible()

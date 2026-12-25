@@ -155,7 +155,7 @@ def check_window_pictures(browser, url):
             guestWorld:{items:{twig:2},introduced:ids,merchantGuide:'read',guestbookGuide:'read',itemGuide:'read'}
         }));
     }""")
-    panel = re.compile(r"/img/shop/draw/ready/panel\.webp\?h=")
+    panel = re.compile(r"/img/shop/feature/costume\.webp\?h=")
     atlas = re.compile(r"/img/village/map\.webp\?h=")
     held, requests, errors = [], [], []
     page.route(panel, lambda route: held.append(route))
@@ -1660,6 +1660,122 @@ def check_seed_tab_unlock(browser, url):
     ctx.close()
 
 
+# 지원하는 가로 화면: 작은 태블릿부터 아이패드·갤럭시 탭, 노트북, 큰 모니터, 옆으로 긴 모니터까지.
+SHOP_SIZES = [(960, 600), (1024, 600), (1024, 768), (1080, 810), (1133, 744), (1180, 820), (1205, 753), (1210, 834),
+              (1280, 680), (1280, 800), (1366, 768), (1366, 1024), (1440, 900), (1536, 864), (1920, 1080), (2560, 1080),
+              (2560, 1440), (3440, 1440)]
+
+
+def check_shop_fit(browser, url):
+    """상점은 어느 화면에서나 위 줄과 아래 메뉴 사이를 꽉 채우고, 칸과 버튼이 줄 맞고 겹치지 않는다."""
+    # 농장까지 지은 여관이라 왼쪽 메뉴가 가장 길다.
+    ctx, page, _ = open_ticket_page(browser, url, inn=7, yardGuide="read", farmLevel=1, gold=99999999,
+                                    innTickets=9999, costume={"tickets": 999, "pieces": 9999})
+    page.locator('#tabs [data-tab="shop"]').tap()
+    for width, height in SHOP_SIZES:
+        page.set_viewport_size(dict(width=width, height=height))
+        for tab in ('costume', 'staff', 'seed', 'ticket', 'cash', 'piece'):
+            page.locator(f'[data-act="shop-tab"][data-id="{tab}"]').tap()
+            page.wait_for_function("() => [...document.querySelectorAll('.shop2 img')].every(img => img.complete)")
+            wrong = page.evaluate("""() => {
+                const R=e=>e.getBoundingClientRect(), q=s=>document.querySelector(s), all=s=>[...document.querySelectorAll(s)];
+                const near=(a,b,t=1)=>Math.abs(a-b)<=t, bad=[], ok=(pass,name)=>{if(!pass)bad.push(name);};
+                const view=q('#view'), V=R(view), shop=R(q('.shop2')), top=R(q('.shop2-top')), nav=R(q('#tabs'));
+                const menu=R(q('.shop2-tabs')), main=R(q('.shop2-main')), buttons=all('.shop2-tabs button').map(R);
+                ok(document.documentElement.scrollWidth<=innerWidth && view.scrollHeight<=view.clientHeight+1, '넘침');
+                ok(near(menu.top,main.top) && near(menu.bottom,main.bottom), '메뉴판과 진열판 높이');
+                ok(near(shop.left-V.left,V.right-shop.right,2) && near(top.left,menu.left,2) && near(top.right,main.right,2), '좌우 줄');
+                ok(main.bottom<=nav.top && nav.top-main.bottom<=10, '아래 여백');
+                ok(all('.shop2 button').every(b=>R(b).height>=43.5 && R(b).width>=43.5), '버튼 크기');
+                ok(buttons.every(r=>near(r.width,buttons[0].width) && near(r.height,buttons[0].height)) &&
+                    buttons.at(-1).bottom<=menu.bottom-8, '메뉴 버튼');
+                const cells=all('.shop2-grid>*').map(el=>{
+                    const r=R(el), m=parseFloat(getComputedStyle(el).marginTop)||0;
+                    return {left:r.left-m,top:r.top-m,right:r.right+m,bottom:r.bottom+m};
+                });
+                if(cells.length){
+                    ok(cells.length===6 && cells.every(c=>near(c.right-c.left,cells[0].right-cells[0].left) &&
+                        near(c.bottom-c.top,cells[0].bottom-cells[0].top)), '여섯 칸');
+                    ok(near(cells[0].left-main.left,main.right-cells[2].right,1.5) &&
+                        near(cells[0].top-main.top,main.bottom-cells[5].bottom,1.5), '칸 바깥 여백');
+                    for(const card of all('.shop2-card')){
+                        const box=R(card), [title,art,buy]=['h3','.shop2-card-art','.shop2-buy'].map(s=>R(card.querySelector(s)));
+                        const middle=r=>(r.left+r.right)/2;
+                        ok(title.top>=box.top+6 && title.bottom<=art.top+1 && art.bottom<=buy.top+1 && buy.bottom<=box.bottom-6, '카드 안 겹침');
+                        ok(near(middle(art),middle(box)) && near(middle(buy),middle(box)) && near(art.width,art.height), '카드 가운데');
+                    }
+                }
+                const stage=q('.shop2-gacha');
+                if(stage){
+                    const box=R(stage), panel=q('.draw-panel'), art=R(panel), name=R(q('.draw-name')), pulls=all('.shop2-pull').map(R);
+                    ok(art.left<=box.left+.5 && art.right>=box.right-.5 && art.top<=box.top+.5 && art.bottom>=box.bottom-.5, '배경이 덮음');
+                    ok(near(art.width/art.height,panel.naturalWidth/panel.naturalHeight,.01), '배경 비율');
+                    ok(name.left>=box.left && name.bottom<=box.bottom && name.right<=pulls[0].left-4, '이름 글씨');
+                    ok(pulls.every(p=>p.right<=box.right && p.bottom<=box.bottom && near(p.width,pulls[0].width) && p.top===pulls[0].top), '뽑기 버튼');
+                    const hero=q('.draw-hero canvas');
+                    if(hero){
+                        const r=R(hero);
+                        ok(r.top>=box.top && r.bottom<=pulls[0].top+r.height*.2 && name.right<=r.left+r.width*.25, '주인공 자리');
+                    }
+                }
+                return bad;
+            }""")
+            assert not wrong, (width, height, tab, wrong)
+    ctx.close()
+
+
+def check_staff_draw(browser, url):
+    """직원 뽑기는 F등급 모험지를 다 끝낸 뒤 여관 티켓 1장에 한 번이고, 겹치면 그 직원의 조각이 된다."""
+    html = (Path(__file__).resolve().parents[1] / "dev/index.html").read_text(encoding="utf-8")
+    sites = re.findall(r"(?m)^  \['([\w-]+)'", re.search(r"const BATTLE_SITES=\[([\s\S]*?)\n\]\.map", html)[1])
+    assert len(sites) == 18
+    roster = "const STAFF=[" + ",".join(
+        f"{{id:'t{g}',name:'시험 {g}',grade:'{g}',art:'img/shop/costume-orb.webp'}}" for g in "EDCBAS") + "];"
+    game = re.compile(r"/dev/(\?.*)?$")
+
+    def open_staff(**extra):
+        ctx = browser.new_context
+        def routed(*args, **kw):
+            made = ctx(*args, **kw)
+            body = re.sub(r"const STAFF=\[[\s\S]*?\];", lambda _: roster, html, count=1)
+            made.route(game, lambda route: route.fulfill(body=body, content_type="text/html; charset=utf-8"))
+            return made
+        browser.new_context = routed
+        try:
+            opened = open_ticket_page(browser, url, **extra)
+        finally:
+            browser.new_context = ctx
+        page = opened[1]
+        page.locator('#tabs [data-tab="shop"]').tap()
+        page.locator('[data-act="shop-tab"][data-id="staff"]').tap()
+        return opened[0], page
+
+    def saved(page):
+        return page.evaluate("JSON.parse(localStorage.getItem('test:codex:dev:moonlight-inn-v1'))")
+
+    ctx, page = open_staff(innTickets=2)
+    expect(page.locator('[data-act="staff-draw"]')).to_be_disabled()
+    expect(page.locator('.draw-name')).to_have_text('시험S')
+    battle = saved(page)["battle"]
+    page.locator('[data-act="staff-rates"]').tap()
+    expect(page.locator('.costume-rates tbody tr')).to_have_text(['E75%', 'D21%', 'C3%', 'B0.8%', 'A0.18%', 'S0.02%'])
+    ctx.close()
+
+    battle["cleared"] = dict.fromkeys(sites, 5)
+    ctx, page = open_staff(innTickets=2, battle=battle)
+    draw = page.locator('[data-act="staff-draw"]')
+    for left, title, pieces in ((1, '직원 획득', 0), (0, '직원 조각', 10)):
+        expect(draw).to_be_enabled()
+        draw.evaluate("b => { const r=Math.random; Math.random=()=>0; try{b.click();}finally{Math.random=r;} }")
+        dialog = page.get_by_role('dialog', name=title)
+        expect(dialog).to_contain_text('시험 E')
+        assert (saved(page)["innTickets"], saved(page)["staff"]) == (left, {"tE": {"pieces": pieces}})
+        dialog.get_by_role('button', name='확인', exact=True).tap()
+        expect(page.locator('[data-shop-balance="innTickets"]')).to_have_text(str(left))
+    expect(draw).to_be_disabled()
+    ctx.close()
+
+
 def check_shop_grade_labels(browser, url):
     ctx, page, _ = open_ticket_page(browser, url, inn=7, yardGuide="read", farmLevel=1,
                                     gold=150, innTickets=0, costume={"tickets": 1, "pieces": 8})
@@ -1683,7 +1799,7 @@ def check_shop_grade_labels(browser, url):
             return groups[0].top - menu.getBoundingClientRect().top <= 28 &&
                 groups.every((r,i) => !i || (r.top >= groups[i-1].bottom && r.top - groups[i-1].bottom <= 20));
         }""")
-        assert page.locator('.shop2-wallet, .shop2-wallet > span, .shop2-card-art, .shop2-ticket-art').evaluate_all(
+        assert page.locator('.shop2-wallet, .shop2-wallet > span, .shop2-card-art').evaluate_all(
             """nodes => nodes.every(node => {
                 const style = getComputedStyle(node);
                 return style.backgroundImage === 'none' && style.borderWidth === '0px' && style.boxShadow === 'none';
@@ -4743,6 +4859,8 @@ if __name__ == "__main__":
         check_wardrobe_grid(browser, url)
         check_seed_tab_unlock(browser, url)
         check_shop_grade_labels(browser, url)
+        check_shop_fit(browser, url)
+        check_staff_draw(browser, url)
         check_piece_ticket(browser, url)
         check_battle_guide_contrast(browser, url)
         check_shop_and_battle_tickets(browser, url)

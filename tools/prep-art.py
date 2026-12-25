@@ -157,7 +157,8 @@ HIRES = [
     ('keeper/stand-*', 1), ('keeper/*', 2),
     ('ranking/*', 3), ('currency/*', 2), ('merchant-shop/*', 2),
     ('shop/draw/ready/*', 2), ('shop/draw/fx/*', 2),
-    *((f'shop/{name}', 2) for name in ('card-*', 'slot-*', 'ticket-[0-9]*', 'board.webp', 'menu-button*')),
+    ('shop/ticket-[0-9]*', 4),
+    *((f'shop/{name}', 2) for name in ('card-*', 'slot-*', 'board.webp', 'menu-button*')),
     ('village/notices.webp', 3), ('village/frame.webp', 3),
     ('farm/meadow/*', 3),
     ('restaurant/hearth/background.webp', 2),
@@ -688,7 +689,7 @@ def prepare_farm(art, check_only):
         if seed.mode != 'RGBA' or seed.size != (256, 256):
             sys.exit('미지의 씨앗: 256×256 RGBA PNG 필요')
         if not check_only:
-            save(seed, dest / 'unknown-seed.webp', exact=True)
+            save(seed.resize((512, 512), Image.NEAREST), dest / 'unknown-seed.webp', exact=True)  # 상점 칸에서 크게 보인다
 
     # FARM_SEEDS 순서로 낮·저녁·밤이 열, 새싹·성장·수확이 행이다.
     # 한 칸은 화면의 128×128을 4배로 그린 원본이며 흙에 닿는 높이도 112×4다.
@@ -1370,6 +1371,11 @@ def prepare_shop_ui(art, check_only):
         return
     for name, im in parts.items():
         save(im, out / f'{name}.webp', exact=True)
+    (out / 'feature').mkdir(exist_ok=True)
+    # 코스튬 뽑기 배경: 뽑기 방 그림에서 금테를 잘라내고, 진열판을 가득 채워도 점이 고르도록 도트를 세 배로 키운다.
+    room = parts['draw/layers/background'].convert('RGB').crop((9, 9, 807, 549))
+    room = room.resize((room.width * 3, room.height * 3), Image.NEAREST)
+    room.save(out / 'feature' / 'costume.webp', quality=88, method=6)
 
 def prepare_minigames(art, check_only):
     """플레이어 모험 미니게임 그림. art/minigames/<게임>/ → dev/img/minigames/<게임>/."""
