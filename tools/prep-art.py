@@ -1096,13 +1096,15 @@ def prepare_away_log(art, check_only):
 def prepare_minigame_guide(art, check_only):
     """미니게임 첫 플레이 설명서 사진. art/minigames/<게임>/guide/ 의 실제 플레이 캡처(2배 화면, 3:2 근처)를
     864×579(설명서 사진 칸 비율)로 줄여 dev/img/minigames/<게임>/guide-1~3.webp 로 만든다. 캡처라 2배 픽셀 검사는 하지 않는다.
-    카드 짝 맞추기 캡처는 tools/capture-cards-guide.py, 사천성·양궁 캡처는 tools/capture-shisen-guide.py·capture-archery-guide.py 로 다시 찍을 수 있다."""
+    카트는 패드용과 컴퓨터용이 따로 있어 guide-pad-1~4.webp·guide-key-1~4.webp 가 된다.
+    카드 짝 맞추기 캡처는 tools/capture-cards-guide.py, 사천성·양궁·카트 캡처는 tools/capture-shisen-guide.py·capture-archery-guide.py·capture-kart-guide.py 로 다시 찍을 수 있다."""
     games = {
         'sweep': ['1-stop.png', '2-chance.png', '3-rounds-ladybug.png'],
         'cards': ['1-memorize.png', '2-match.png', '3-fail.png'],
         'dance': ['1-demo.png', '2-play.png', '3-chance.png'],
         'shisen': ['1-match.png', '2-turns.png', '3-clear.png'],
         'archery': ['1-aim.png', '2-wind.png', '3-score.png'],
+        'kart': [f'{way}-{name}.png' for way in ('pad', 'key') for name in ('1-steer', '2-drift', '3-boost', '4-goal')],
     }
     for game, files in games.items():
         base = Path(art) / 'minigames' / game / 'guide'
@@ -1115,8 +1117,9 @@ def prepare_minigame_guide(art, check_only):
             shots.append(im)
         if check_only:
             continue
-        for i, im in enumerate(shots, 1):
-            save(im.resize((864, 579), Image.LANCZOS), Path('dev/img/minigames') / game / f'guide-{i}.webp', lossless=False)
+        for name, im in zip(files, shots):
+            page = name[:5] if name[0].isalpha() else name[0]  # pad-1-steer.png → pad-1, 1-stop.png → 1
+            save(im.resize((864, 579), Image.LANCZOS), Path('dev/img/minigames') / game / f'guide-{page}.webp', lossless=False)
 
 def prepare_adventure_popup(art, check_only):
     """모험 작은 창(출발 안내·성공·실패). art/ui/adventure-popup/ (2배 픽셀) → dev/img/adventure/pop-*.webp (절반).

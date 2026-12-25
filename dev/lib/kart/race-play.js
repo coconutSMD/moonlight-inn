@@ -1,0 +1,308 @@
+// 카트 한 판을 진행한다: 시작 애니메이션, 신호등, 조작, 소리, 화면 판, 완주 무대.
+// 달리는 규칙은 race-logic.js, 그림은 race-view.js, 화면 판의 모양은 race-hud.js가 맡는다.
+// 여관(dev/index.html의 playKart)과는 start()에 넘기는 함수로만 이야기한다. 장면은 만드는 데 오래 걸려서 다시 도전할 때 그대로 쓴다.
+window.createKartGame=(function(Race){
+'use strict';
+const {TUNE,locate,buildTrack,newRace,stepRace,newPilot,pilot,resetKart,clamp,wrap}=Race;
+const LAPS=2,STEP=1/120,READY=3.05; // READY: 시작 애니메이션이 끝나고 출발하기까지의 초
+const KEYS={ArrowUp:'gas',ArrowDown:'brake',ArrowLeft:'left',ArrowRight:'right',ShiftLeft:'drift',ShiftRight:'drift',KeyZ:'drift',ControlLeft:'boost',ControlRight:'boost',Space:'boost'};
+const sec=cs=>(cs/100).toFixed(2);
+let muted=false; // 소리 단추. 게임을 켜 둔 동안 기억한다
+
+// ---- 소리 ----
+// 여관 음악과 같은 출력(audio)에 얹고, 크기는 설정의 음악 음량(volume, 0~100)을 따른다. 처음 음량(35)이 1배다.
+function makeSound(audio,volume){
+  let ctx=null,out,engine=[],engineGain,band,skid,squeal=[],squealGain,noise,hiss;
+  const level=()=>muted?0:Math.min(2,volume()/35),on=()=>ctx?.state==='running'&&level()>0;
+  function open(){
+    const now=audio();if(!now||now===ctx)return;ctx=now;
+    const gain=()=>{const g=ctx.createGain();g.gain.value=0;return g;},wave=(type,m)=>{const o=ctx.createOscillator();o.type=type;o.m=m;o.start();return o;};
+    out=gain();out.gain.value=level();out.connect(ctx.destination);
+    noise=ctx.createBuffer(1,ctx.sampleRate,ctx.sampleRate);const d=noise.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+    const low=ctx.createBiquadFilter();low.type='lowpass';low.frequency.value=420;engineGain=gain();engine=[wave('sawtooth',1),wave('triangle',1.5)];engine.forEach(o=>o.connect(low));low.connect(engineGain).connect(out);
+    hiss=ctx.createBufferSource();hiss.buffer=noise;hiss.loop=true;hiss.start();band=ctx.createBiquadFilter();band.type='bandpass';band.frequency.value=1100;band.Q.value=1.8;skid=gain();hiss.connect(band).connect(skid).connect(out);
+    // 타이어 우는 소리: 각도가 깊을수록 높고 크게
+    squealGain=gain();squeal=[1,1.013].map(m=>wave('triangle',m));squeal.forEach(o=>o.connect(squealGain));squealGain.connect(out);
+  }
+  function tone(f,len=.14,type='triangle',vol=.16,to=f){
+    if(!on())return;const o=ctx.createOscillator(),g=ctx.createGain(),t=ctx.currentTime;o.type=type;o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(to,t+len);
+    g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+len);o.connect(g).connect(out);o.start();o.stop(t+len);
+  }
+  function whoosh(len,vol){
+    if(!on())return;const n=ctx.createBufferSource(),b=ctx.createBiquadFilter(),g=ctx.createGain(),t=ctx.currentTime;n.buffer=noise;n.loop=true;b.type='bandpass';
+    b.frequency.setValueAtTime(500,t);b.frequency.exponentialRampToValueAtTime(2400,t+.25);b.frequency.exponentialRampToValueAtTime(700,t+len);
+    g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+len);n.connect(b).connect(g).connect(out);n.start();n.stop(t+len);
+  }
+  return {open,tone,whoosh,
+    run(k){
+      if(!ctx)return;const t=ctx.currentTime,v=Math.abs(k.v),lean=k.drifting?clamp(Math.abs(k.slip)/.7)*clamp(v/40):0;out.gain.setTargetAtTime(level(),t,.05);
+      engine.forEach(o=>o.frequency.setTargetAtTime((52+v*2.6)*o.m,t,.05));engineGain.gain.setTargetAtTime(.05,t,.08);
+      band.frequency.setTargetAtTime(800+900*lean+v*6,t,.03);skid.gain.setTargetAtTime(.13*lean,t,.025);
+      squeal.forEach(o=>o.frequency.setTargetAtTime((520+330*lean+v*3)*o.m,t,.03));squealGain.gain.setTargetAtTime(.022*lean*lean,t,.03);
+    },
+    quiet(){if(!ctx)return;const t=ctx.currentTime;for(const g of [engineGain,skid,squealGain])g.gain.setTargetAtTime(0,t,.05);},
+    close(){if(!ctx)return;for(const o of [...engine,...squeal,hiss])o.stop();out.disconnect();ctx=null;}};
+}
+
+// brush: 붓자국 그림 주소, calm: 움직임을 줄인 화면, light: 가벼운 화면, audio·volume: 여관의 소리 출력과 음량,
+// hold: 화면이 세로라 멈춰야 하는지, onLeave: 놀이 칸이 사라져 장면이 쉬게 됐을 때
+return function createKartGame({brush='',calm=false,light=false,audio=()=>null,volume=()=>0,hold=()=>false,onLeave=()=>{}}={}){
+  const track=buildTrack(),sound=makeSound(audio,volume),root=document.createElement('div');
+  if(!document.getElementById('kart-style')){const s=document.createElement('style');s.id='kart-style';s.textContent=window.KartHud.CSS;document.head.append(s);}
+  root.className='kt';root.innerHTML=window.KartHud.HTML;root.style.setProperty('--brush','url("'+new URL(brush,document.baseURI).href+'")');
+  const $=name=>root.querySelector('.kt-'+name),all=name=>[...root.querySelectorAll('.kt-'+name)];
+  let view=null,canvas=null,look=null,lost=false;
+  // mode: film(시작 애니메이션) → race(신호등과 두 바퀴) → stage(완주 무대)
+  let opts=null,mode='',race=null,film=0,paused=false,out=false,robot=null,raf=0,timers=[];
+  const later=(ms,fn)=>timers.push(setTimeout(fn,ms));
+
+  // ---- 장면 ----
+  function build(){
+    const old=canvas;try{view?.destroy();}catch{}view=null;
+    canvas=document.createElement('canvas');canvas.className='kt-view';canvas.setAttribute('aria-hidden','true');
+    canvas.addEventListener('webglcontextlost',e=>{if(e.target===canvas)lost=true;});
+    if(old?.isConnected)old.replaceWith(canvas);lost=false;
+    view=window.createRaceView(canvas,track,calm);if(light)for(let i=0;i<3;i++)view.lighter();if(look)view.dress(look);
+  }
+  // 태블릿이 앱을 떠난 사이 그림 메모리를 거둬 가면 장면을 다시 세운다. 그동안 시간은 흐르지 않는다.
+  function revive(){
+    try{build();size='';view.snap(race.kart);fit();last=0;return true;}
+    catch{const o=opts;leave();o.onFail();return false;}
+  }
+  // 놀이 칸의 크기가 바뀌면 화소를 다시 잡고 바로 한 장 그린다(크기를 바꾼 캔버스는 비어 있다)
+  let size='';
+  function fit(){
+    const field=root.parentNode;if(!opts||!view||!field?.clientWidth)return;
+    const now=field.clientWidth+'x'+field.clientHeight+'@'+field.getBoundingClientRect().width;if(now===size)return;
+    size=now;view.resize(field.clientWidth,field.clientHeight);if(!lost)draw(.001);
+  }
+  const watch=window.ResizeObserver?new ResizeObserver(fit):null;
+  // 놀이 칸에 먹색 막을 먼저 치고 그 뒤에서 장면을 만든다. 처음 한 번은 몇 초 걸린다.
+  async function open(field){
+    if(view&&!lost)return;field.append(root);
+    $('cover').classList.remove('gone');await new Promise(ok=>setTimeout(ok,60));if(!view||lost)build();
+  }
+  function draw(dt){
+    if(mode==='film'){const t=film-view.filmLength-READY;view.draw(race.kart,dt,{film,count:t>-4.2?t:null});}
+    else if(mode==='stage')view.draw(null,dt,{stage});
+    else view.draw(between(race.kart),dt,{ghostPose:ghostNow(),count:race.time<2?race.time:null});
+  }
+
+  // ---- 조작 ----
+  const down=new Set(),taps=new Set(),held=name=>[...down].some(x=>x.endsWith(':'+name));
+  let touch=false,side=0; // side: 마지막에 누른 방향
+  function press(id,name){if(paused||down.has(id+':'+name))return;down.add(id+':'+name);taps.add(name);if(name==='left')side=1;if(name==='right')side=-1;if(id==='pad'&&name==='mini')taps.add('gas');}
+  function release(id,name){down.delete(id+':'+name);}
+  function letGo(){down.clear();taps.clear();}
+  function setTouch(on){touch=on;root.classList.toggle('touch',on);}
+  function rescue(){if(mode==='race'&&!paused&&race.time>0&&!race.done&&!out){resetKart(track,race.kart);view.snap(race.kart);}}
+  function onKey(e){
+    if(paused||e.isComposing)return;const name=KEYS[e.code];
+    if(mode==='film'){if(name||e.code==='Enter'||e.code==='Escape'){e.preventDefault();if(!e.repeat)roll();}return;}
+    if(mode!=='race')return;
+    if(e.code==='KeyR'&&!e.metaKey){e.preventDefault();if(!e.repeat)rescue();return;}
+    if(!name)return;e.preventDefault();if(touch)setTouch(false);if(!e.repeat)press(e.code,name);
+  }
+  function onKeyUp(e){const name=KEYS[e.code];if(name)release(e.code,name);}
+  function onHide(){letGo();last=0;if(document.hidden)sound.quiet();}
+  function listen(on){
+    const f=on?'addEventListener':'removeEventListener';document[f]('keydown',onKey);document[f]('keyup',onKeyUp);document[f]('visibilitychange',onHide);window[f]('blur',letGo);
+  }
+  root.addEventListener('pointerdown',e=>{if(paused)return;if(e.pointerType==='touch'&&!touch)setTouch(true);sound.open();if(mode==='film')roll();},true);
+  for(const n of ['contextmenu','selectstart','dragstart'])root.addEventListener(n,e=>e.preventDefault());
+  root.addEventListener('touchmove',e=>e.preventDefault(),{passive:false});
+  function pad(el,name){
+    const off=()=>{release('pad',name);el.classList.remove('down');};
+    el.addEventListener('pointerdown',e=>{e.preventDefault();try{el.setPointerCapture(e.pointerId);}catch{}press('pad',name);el.classList.add('down');});
+    for(const n of ['pointerup','pointercancel','lostpointercapture'])el.addEventListener(n,off);
+  }
+  pad($('drift'),'drift');pad($('boost'),'boost');pad($('quick'),'mini');pad($('turbo'),'mini');pad($('back'),'back');$('back').addEventListener('pointerdown',rescue);
+  // 방향은 두 칸을 한 손가락으로 미끄러지듯 오갈 수 있다.
+  {
+    const wheel=$('wheel'),keys=[['left',$('left')],['right',$('right')]];let finger=null;
+    const aim=e=>{const r=wheel.getBoundingClientRect(),left=e.clientX<r.left+r.width/2;for(const [n,el] of keys){const on=left===(n==='left');on?press('pad',n):release('pad',n);el.classList.toggle('down',on);}};
+    const off=e=>{if(e.pointerId!==finger)return;finger=null;for(const [n,el] of keys){release('pad',n);el.classList.remove('down');}};
+    wheel.addEventListener('pointerdown',e=>{e.preventDefault();finger=e.pointerId;try{wheel.setPointerCapture(finger);}catch{}aim(e);});
+    wheel.addEventListener('pointermove',e=>{if(e.pointerId===finger)aim(e);});
+    for(const n of ['pointerup','pointercancel','lostpointercapture'])wheel.addEventListener(n,off);
+  }
+  function input(){
+    const l=held('left')||taps.has('left'),r=held('right')||taps.has('right');
+    // 왼쪽에서 오른쪽으로 빨리 옮길 때 두 키가 잠깐 겹친다. 겹치면 나중에 누른 쪽을 따른다.
+    const i={steer:l&&r?side:l?1:r?-1:0,brake:held('brake'),gas:touch?!held('brake'):held('gas'),drift:held('drift')||taps.has('drift'),driftTap:taps.has('drift'),boostTap:taps.has('boost'),gasTap:taps.has('gas')};
+    taps.clear();return i;
+  }
+  const REST={steer:0,brake:false,gas:false,drift:false,driftTap:false,boostTap:false,gasTap:false}; // 시간이 다 된 뒤: 손을 뗀 채 미끄러져 선다
+
+  // ---- 유령 ----
+  // 가장 빨랐던 판이 0.1초마다 지난 자리. 같은 자리를 지난 시각을 비교해 앞뒤 차이를 낸다.
+  let trail=null,rival=null,gap='',gapAt=0;
+  function ghostLine(t){
+    if(!t)return null;const length=track.length,prog=[];let node=-1,p=-7;
+    for(let i=0;i<t.length;i+=3){const at=locate(track,t[i],t[i+1],node);let d=at.along-((p%length)+length)%length;if(d>length/2)d-=length;if(d<-length/2)d+=length;node=at.node;p+=d;prog.push(p);}
+    return {prog,i:0};
+  }
+  function gapNow(k){
+    if(!rival||race.time<1||race.time<gapAt)return;gapAt=race.time+.15;const p=rival.prog;
+    while(rival.i<p.length-1&&p[rival.i+1]<k.prog)rival.i++;
+    while(rival.i>0&&p[rival.i]>k.prog)rival.i--;
+    const a=p[rival.i],b=p[rival.i+1];if(b===undefined){gap='';return;}
+    const d=race.time-(rival.i+clamp((k.prog-a)/Math.max(.01,b-a)))*.1;gap='유령보다 '+(d<0?'−':'+')+Math.abs(d).toFixed(2);best.classList.toggle('ahead',d<0);
+  }
+  function ghostNow(){
+    const t=trail;if(!t||race.time<0)return null;
+    const u=race.time/.1,i=Math.floor(u)*3,f=u-Math.floor(u);if(i+5>=t.length)return null;
+    const dx=t[i+3]-t[i],dz=t[i+4]-t[i+1];
+    return {x:t[i]+dx*f,z:t[i+1]+dz*f,a:t[i+2]+wrap(t[i+5]-t[i+2])*f,way:t[i+2],v:Math.hypot(dx,dz)*10};
+  }
+
+  // ---- 화면 판 ----
+  const hudBox=$('hud'),best=$('best'),callBox=$('call'),techBox=$('tech'),linkBox=$('link'),meter=$('meter'),bar=$('bar'),slots=all('slot'),minis=[$('minis'),$('quick')],turboKey=$('turbo');
+  let callTimer=0,techTimer=0,linkTimer=0;
+  function call(text,small=false,ms=900){callBox.textContent=callBox.dataset.t=text;callBox.className='kt-call'+(small?' small':'');void callBox.offsetWidth;callBox.classList.add('pop');clearTimeout(callTimer);callTimer=setTimeout(()=>callBox.textContent='',ms);}
+  function flash(el){el.classList.remove('on');void el.offsetWidth;el.classList.add('on');}
+  // 드리프트가 끝나면 이름만 잠깐 보여 준다.
+  function tech(text){techBox.textContent=text;flash(techBox);clearTimeout(techTimer);techTimer=setTimeout(()=>techBox.classList.remove('on'),1200);}
+  // 순간 부스터를 끊기지 않게 이어 쓴 횟수
+  function link(n){
+    linkBox.textContent='연속 순간 부스터';if(n>2){const b=document.createElement('b');b.textContent='×'+n;linkBox.append(b);}
+    flash(linkBox);clearTimeout(linkTimer);linkTimer=setTimeout(()=>linkBox.classList.remove('on'),1300);sound.tone(520+Math.min(n,8)*70,.09,'triangle',.06);
+  }
+  function buzz(ms){if(touch)try{navigator.vibrate?.(ms);}catch{}}
+  // 작은 지도: 길은 한 번만 그리고 표식은 자리만 옮긴다
+  const box=track.nodes.reduce((b,p)=>[Math.min(b[0],p.x),Math.min(b[1],p.z),Math.max(b[2],p.x),Math.max(b[3],p.z)],[1e9,1e9,-1e9,-1e9]);
+  const mapScale=Math.min(264/(box[2]-box[0]),176/(box[3]-box[1])),onMap=p=>[280-(p.x-box[0])*mapScale,192-(p.z-box[1])*mapScale];
+  {const g=$('map-line').getContext('2d');g.scale(2,2);g.lineJoin='round';
+    for(const [w,c] of [[23,'#231d2b'],[14,'#fff8ec']]){g.lineWidth=w;g.strokeStyle=c;g.beginPath();track.nodes.forEach(p=>g.lineTo(...onMap(p)));g.closePath();g.stroke();}
+    const [x,y]=onMap(track.nodes[0]);for(let r=0;r<6;r++)for(let c=0;c<2;c++){g.fillStyle=(r+c)%2?'#231d2b':'#fff';g.fillRect(x-4+c*4,y-12+r*4,4,4);}}
+  function mark(el,p,turn=0){if(el.hidden===!!p)el.hidden=!p;if(!p)return;const [x,y]=onMap(p);el.style.transform=`translate(calc(var(--mw)*${(x/296).toFixed(4)}),calc(var(--mw)*${(y/296).toFixed(4)})) rotate(${turn.toFixed(2)}rad)`;}
+  // 숫자 칸 너비를 고정해 글자가 흔들리지 않게 하고, 바뀐 칸만 고친다
+  function digits(el,text){while(el.children.length<text.length)el.append(document.createElement('i'));while(el.children.length>text.length)el.lastChild.remove();for(let i=0;i<text.length;i++){const c=text[i],b=el.children[i];if(b.textContent!==c){b.textContent=c;b.className=c==='.'?'kt-point':'';}}}
+  // 출발 부스터: 출발 1초 전에 한 번 켜지고, 출발하는 순간 테두리가 다 찬다. 그동안 다른 버튼은 비켜 둔다.
+  function turbo(){
+    const t=race.time,show=t>-TUNE.startCue&&t<TUNE.startWindow&&!(race.kart.start>0)&&!race.done;if(turboKey.hidden===show){turboKey.hidden=!show;release('pad','mini');turboKey.classList.remove('down');}
+    root.classList.toggle('count',t<0||show);if(!show)return;
+    turboKey.style.setProperty('--t',clamp(1+t/TUNE.startCue)*100);turboKey.classList.toggle('early',race.early);turboKey.classList.toggle('hot',!race.early&&t>-TUNE.startWindow);
+  }
+  let count=9;
+  function hud(k){
+    digits($('time'),(out?opts.limit:race.done?race.total/100:clamp(race.time,0,opts.limit)).toFixed(2));
+    const kmh=Math.abs(k.v)*TUNE.kmh,big=k.boost>0||k.start>0;digits($('kmh'),Math.round(kmh)+'');
+    $('lit').style.strokeDasharray=(Math.round(clamp(kmh/290)*40)*2.5).toFixed(1)+' 200';meter.classList.toggle('boost',big);meter.classList.toggle('quick',!big&&k.mini>0);
+    $('gauge').style.transform='scaleX('+k.gauge/100+')';$('fresh').style.transform='scaleX('+(k.gauge-k.charge)/100+')';bar.classList.toggle('full',k.gauge>=100);$('idle').classList.toggle('on',!!k.idle);
+    slots.forEach((s,i)=>s.classList.toggle('on',i%2<k.slots));$('drift').classList.toggle('on',k.drifting);
+    const ready=k.minis>0&&!big;for(const el of minis){el.classList.toggle('on',ready);el.style.setProperty('--t',ready?clamp(k.window/TUNE.miniWindow):0);el.lastElementChild.textContent=ready&&k.minis>1?'×2':'';}
+    turbo();gapNow(k);if(gap)best.textContent=gap;mark($('ghost'),ghostNow());mark($('me'),k,-k.way);
+    $('rush').style.opacity=calm?0:big?.55:k.mini>0?.35:0;
+    const n=race.time<0?Math.ceil(-race.time):0;if(n!==count){count=n;if(n&&n<=3)sound.tone(440,.16);else if(!n)sound.tone(880,.4);}
+    if($('wrong').hidden===!!k.wrongWay)$('wrong').hidden=!k.wrongWay;
+  }
+
+  // ---- 달리는 중에 일어난 일 ----
+  const EVENTS={
+    techCut(){tech('커팅');},techFull(){tech('숏풀');},techClean(){tech('최적화');},techDrift(){tech('드리프트');},techFlip(){tech('역방향');},techMore(){tech('커팅 게이지');},
+    drift(){sound.tone(820,.07,'triangle',.05,430);buzz(12);},flip(){sound.tone(430,.12,'triangle',.07,980);buzz([14,30,14]);},double(){sound.tone(700,.06,'triangle',.05,380);buzz(12);},
+    window(){sound.tone(1320,.05,'sine',.06);later(55,()=>sound.tone(1760,.09,'sine',.07));buzz(9);},
+    boost(){buzz(35);sound.whoosh(1.3,.3);},mini(){sound.whoosh(.45,.28);sound.tone(300,.12,'sawtooth',.05,520);},
+    cut(){buzz(16);sound.tone(1500,.05,'square',.035,900);},lose(){EVENTS.hit();},start(){buzz(35);sound.whoosh(.9,.3);},link(){link(race.kart.links);},
+    full(){if(!calm)bar.animate?.([{filter:'brightness(2.4)'},{filter:'none'}],260);sound.tone(660,.1);later(90,()=>sound.tone(990,.18));},
+    hit(){const j=race.kart.jolt??.6;buzz(20+60*j);sound.tone(150-50*j,.1+.12*j,'square',.05+.1*j,55);sound.whoosh(.12+.2*j,.1+.25*j);},
+    lap(){
+      const n=race.lapTimes.length+1;if(!rival)best.textContent='지난 바퀴 '+race.lapTimes.at(-1).toFixed(2);
+      call(n===LAPS?'마지막 바퀴!':n+'바퀴째',true,1500);sound.tone(784,.12);later(120,()=>sound.tone(1047,.22));opts.onLap(n);
+    },
+    finish
+  };
+  // 완주하면 자동으로 달리게 두고, 먹색 막이 훑고 지나가는 사이에 축하 무대로 바꾼다
+  let stage='',tally=null,ready=0;
+  function finish(){
+    robot=newPilot(0);letGo();const isBest=!!opts.onFinish(race.total,race.trail);
+    call('완주!',false,1300);[523,659,784,1047].forEach((f,i)=>later(i*120,()=>sound.tone(f,.22)));
+    const open=()=>{
+      mode='stage';stage=isBest?'best':'result';ready=0;hudBox.hidden=true;$('rush').style.opacity=0;sound.quiet();
+      const end=$('end'),title=end.firstElementChild;title.textContent=title.dataset.t=isBest?'새 기록!':'완주!';end.classList.toggle('best',isBest);end.hidden=false;tally={at:0,tick:0,best:isBest};climb(0);
+    };
+    if(calm)later(1500,open);else later(1080,()=>{$('wipe').className='kt-wipe shut';sound.whoosh(.7,.25);later(420,open);});
+  }
+  // 완주 시간은 0에서 빠르게 올라가 멈춘다
+  function climb(dt){
+    if(!tally)return;const q=tally,t=q.at+=dt,u=calm?1:clamp((t-.55)/.85);digits($('total').firstElementChild,sec(Math.round(race.total*(1-(1-u)**3))));
+    if(u>0&&u<1&&t>q.tick){q.tick=t+.06;sound.tone(620+u*420,.04,'triangle',.06);}
+    if(u<1)return;tally=null;if(calm)return;sound.tone(130,.22,'square',.12,60);buzz(25);
+    if(q.best)[784,988,1175,1568].forEach((f,i)=>later(60+i*95,()=>sound.tone(f,i===3?.5:.16)));
+  }
+
+  // ---- 한 판 ----
+  // film: 시작 애니메이션을 트는지, touch: 화면 버튼으로 시작하는지, ghost: 유령의 발자취, limit: 제한 시간(초)
+  // onTime(초): 매 장면, onLap(몇 바퀴째), onFinish(1/100초, 발자취)→새 기록인지, onFail: 장면을 다시 세우지 못했을 때
+  function start(field,options){
+    rest();opts=options;out=false;paused=false;robot=null;race=newRace(track,LAPS,false);trail=opts.ghost||null;rival=ghostLine(trail);gap='';gapAt=0;count=9;last=left=slow=film=0;before={};tally=null;letGo();setTouch(!!opts.touch);
+    best.textContent=callBox.textContent='';best.classList.remove('ahead');techBox.classList.remove('on');linkBox.classList.remove('on');$('end').hidden=true;$('wipe').className='kt-wipe';$('rush').style.opacity=0;
+    const show=opts.film&&!calm;mode=show?'film':'race';hudBox.hidden=show;
+    field.append(canvas,root);size='';view.clear();view.snap(race.kart);
+    fit();
+    // 처음 보는 장면에서 멈칫하지 않도록 막을 걷기 전에 몇 장을 미리 그려 둔다
+    const cover=$('cover');if(!cover.classList.contains('gone')){if(show){for(const at of view.filmWarm)view.draw(race.kart,.001,{film:at});draw(.001);}cover.classList.add('gone');}
+    if(!show)hud(race.kart);watch?.observe(field);listen(true);sound.open();raf=requestAnimationFrame(frame);
+  }
+  // 시작 애니메이션이 끝나거나 화면을 누르면 신호등으로 넘어간다
+  function roll(){if(mode!=='film')return;mode='race';race.time=-READY;hudBox.hidden=false;hudBox.animate?.([{opacity:0},{opacity:1}],350);letGo();}
+  function rest(){cancelAnimationFrame(raf);timers.forEach(clearTimeout);timers=[];for(const t of [callTimer,techTimer,linkTimer])clearTimeout(t);watch?.disconnect();listen(false);sound.quiet();}
+  function leave(){if(!opts)return;rest();canvas.remove();root.remove();opts=null;mode='';onLeave();}
+
+  // ---- 매 장면 ----
+  let last=0,left=0,slow=0,before={};
+  // 규칙은 1초에 120번 계산하고, 화면에는 앞뒤 계산 사이의 위치를 그려 떨림을 없앤다.
+  function between(k){
+    if(before.k!==k||Math.hypot(k.x-before.x,k.z-before.z)>3)return k;
+    const t=left/STEP,o=Object.create(k);
+    for(const n of ['x','z'])o[n]=before[n]+(k[n]-before[n])*t;
+    for(const n of ['a','way'])o[n]=before[n]+wrap(k[n]-before[n])*t;
+    o.slip=wrap(o.a-o.way);return o;
+  }
+  function go(dt){
+    // 누른 순간은 계산이 실제로 도는 프레임에서만 꺼내 쓴다. 화면이 120Hz보다 빠르면 계산 없는 프레임이 있어, 미리 꺼내면 사라진다.
+    left+=dt;let first=null;
+    while(left>=STEP){
+      left-=STEP;if(left<STEP){const k=race.kart;before={k,x:k.x,z:k.z,a:k.a,way:k.way};}
+      let i=out?REST:first||input();
+      if(robot&&!out){i=pilot(track,race.kart,robot);if(race.time<0)i.gasTap=race.time>-.1;}
+      stepRace(race,i,STEP);first={...i,driftTap:false,boostTap:false,gasTap:false};
+      for(const e of race.kart.events.splice(0))if(!out)EVENTS[e]?.();
+    }
+  }
+  function frame(now){
+    raf=requestAnimationFrame(frame);
+    if(!root.isConnected){leave();return;} // 결과 창에서 다른 화면으로 넘어갔다
+    const dt=last?clamp((now-last)/1000,0,.1):0;last=now;
+    if(paused||hold()||!dt||lost&&!revive())return;
+    if(mode==='film'){
+      const was=film,hit=t=>was<t&&film>=t;film+=dt;if(hit(view.blowAt)){sound.whoosh(.8,.3);buzz(25);}if(hit(view.diveAt))sound.whoosh(3,.16);
+      if(film>=view.filmLength)roll();opts.onTime(0);
+    }else if(mode==='race'){
+      go(dt);hud(race.kart);if(!race.done&&!out){sound.run(race.kart);opts.onTime(Math.max(0,race.time));}
+      // 1초 넘게 버벅이면 그리는 크기를 한 단계 줄인다.
+      slow=dt>.026?slow+dt:Math.max(0,slow-dt*.5);if(slow>1.2){slow=0;view.lighter();}
+    }else climb(dt);
+    if(!opts)return;draw(dt);
+    if(mode==='stage'&&$('wipe').classList.contains('shut')&&++ready>2)$('wipe').className='kt-wipe open';
+  }
+  const speaker=$('sound');
+  function paintSound(){speaker.classList.toggle('off',muted);speaker.setAttribute('aria-label',muted?'소리 켜기':'소리 끄기');}
+  speaker.addEventListener('click',()=>{if(paused)return;muted=!muted;paintSound();if(muted)sound.quiet();});paintSound();
+  function pause(){paused=true;letGo();for(const el of root.querySelectorAll('.down'))el.classList.remove('down');sound.quiet();}
+  return {open,start,pause,
+    dress(parts){look=parts;view.dress(parts);},
+    useTouch(on){setTouch(on);},
+    resume(){paused=false;last=0;letGo();},
+    // 제한 시간이 다 됐다. 손을 뗀 채 미끄러져 선다
+    timeUp(){out=true;letGo();sound.quiet();},
+    // 달리던 중이면 그 자리에 멈춘다. 장면은 결과 창 뒤에 남아 있다가 놀이 칸이 사라질 때 치운다
+    stop(){if(!race?.done&&!out)pause();},
+    destroy(){leave();sound.close();try{view?.destroy();}catch{}view=null;},
+    // 시험용: 자동으로 달린다(skill 0~1). null이면 다시 손으로
+    robot(skill=1){robot=skill===null?null:newPilot(skill);},skip:roll,
+    get state(){return {mode,race,paused,out,touch,film,view};}
+  };
+};
+})(window.Race);

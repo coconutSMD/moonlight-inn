@@ -316,7 +316,8 @@ const composer=new EffectComposer(renderer),main=new ScenePass(),bloom=new Unrea
 composer.addPass(main);composer.addPass(bloom);composer.addPass(new OutputPass());
 let quality=1,width=1,height=1;
 function resize(w=width,h=height){
-  width=Math.max(1,w);height=Math.max(1,h);const d=Math.min(devicePixelRatio||1,1.75)*quality;
+  // 놀이 창을 통째로 키워 보여 주므로(fillSheet) 화면에 보이는 크기에 맞춰 촘촘하게 그린다.
+  width=Math.max(1,w);height=Math.max(1,h);const drawn=canvas.getBoundingClientRect().width/canvas.offsetWidth||1,d=Math.min((devicePixelRatio||1)*drawn,2.2)*quality;
   renderer.setPixelRatio(d);renderer.setSize(width,height,false);composer.setPixelRatio(d);composer.setSize(width,height);cam.aspect=width/height;
 }
 // ---- 카메라와 진행 ----
