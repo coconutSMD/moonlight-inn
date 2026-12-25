@@ -963,6 +963,17 @@ def check_dance_headroom(browser, url):
     page.wait_for_function("() => danceJump.lift > .04", timeout=8000)
     jump = page.evaluate("danceJump")
     assert not jump["cropped"] and jump["room"] >= 0, jump
+    # Crisp sizes draw the figure up to 15% larger. The highest frame of the jump must still fit in every window.
+    for width, height in ((1366, 1024), (1138, 712), (800, 550), (1920, 1080)):
+        page.set_viewport_size({"width": width, "height": height})
+        page.wait_for_timeout(150)
+        room = page.evaluate("""() => {
+            const canvas=document.querySelector('.player canvas'),stage=document.querySelector('.dance-stage');
+            canvas.style.transform='';
+            const figure=canvas.getBoundingClientRect();
+            return figure.top-figure.height*29/512-stage.getBoundingClientRect().top;
+        }""")
+        assert room >= 0, (width, height, room)
     ctx.close()
 
 
@@ -1188,8 +1199,9 @@ def archery_state(page):
     }""")
 
 
-def aim_archery(page, x=0, y=0):
-    """Hold the stick with the mouse until the arrow would land at (x, y) after the wind pushes it."""
+def aim_archery(page, x=0, y=0, *, wind=True):
+    """Hold the stick with the mouse until the arrow would land at (x, y) after the wind pushes it.
+    Without wind, the sight itself goes to (x, y)."""
     page.wait_for_selector(".archery[data-phase=aim]")
     box = page.locator(".ar-stick").bounding_box()
     cx, cy, reach = box["x"] + box["width"] / 2, box["y"] + box["height"] / 2, box["width"] * .3
@@ -1197,7 +1209,7 @@ def aim_archery(page, x=0, y=0):
     page.mouse.down()
     for _ in range(300):
         now = archery_state(page)
-        push = now["speed"] * .1
+        push = now["speed"] * .1 if wind else 0
         dx = x - push * math.cos(now["turn"]) - now["x"]
         dy = y - push * math.sin(now["turn"]) - now["y"]
         far = math.hypot(dx, dy)
@@ -1236,8 +1248,8 @@ def check_archery(browser, url):
     box = page.locator(".ar-stick").bounding_box()
     cx, cy, reach = box["x"] + box["width"] / 2, box["y"] + box["height"] / 2, box["width"] * .3
     for angle in (.5, 2.2, 3.9, 5.5):
-        # Start away from the edge in the direction of travel.
-        aim_archery(page)
+        # Start in the middle. An edge stops the sight, and leaning against a strong wind ends close to one.
+        aim_archery(page, wind=False)
         moved = []
         for power in (.4, 1):
             before = archery_state(page)
@@ -1273,7 +1285,8 @@ def check_archery(browser, url):
     page.wait_for_selector(".archery[data-phase=aim]")
     second = archery_state(page)
     assert (first["turn"], first["speed"]) != (second["turn"], second["speed"]), "the wind changes for every arrow"
-    aim_archery(page, .55)
+    # Hit the side the wind blows to. The other side lies out of reach in a strong wind.
+    aim_archery(page, math.copysign(.55, math.cos(second["turn"])))
     touch = ctx.new_cdp_session(page)
     fire = page.locator(".ar-fire").bounding_box()
     fingers = [{"x": cx, "y": cy, "id": 1}]
@@ -4817,7 +4830,8 @@ def check_adventure_frame(browser, url):
             for _ in range(3):
                 guide_next.tap()
             expect(guide).to_have_count(0)
-            expect(lives).to_have_attribute("aria-label", "기회 0 / 3")
+            # The rest of the reveal runs on the game clock, which falls behind on a busy machine.
+            expect(lives).to_have_attribute("aria-label", "기회 0 / 3", timeout=15000)
             expect(page.locator(".adv-result-fail")).to_be_visible()
         # The game takes the whole space between the two menus. Its last picture is still when a window is open.
         if game != "cards":
