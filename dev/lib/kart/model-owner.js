@@ -55,7 +55,7 @@ function depth(d,deep,[x0,y0,x1,y1]){
 }
 // shape를 주면 모양은 그 그림에서 재고, 색만 img에서 가져온다. far는 색을 얼마나 먼 곳에서 가져왔는지(거리의 제곱)
 // seam을 주면 팔을 떼어 낸 자리에 남은 굵은 먹 자국도 버린다. soft는 채운 자리를 뭉개는 폭
-function tidy(img,{ink=6,even=2,shape=null,far=false,seam=false,soft=5}={}){
+function tidy(img,{ink=6,even=2,shape=null,far=false,seam=false,soft=5,bare=null}={}){
   if(!img)return null;const d=img.data,A=frame(d),B=shape?frame(shape.data):A;if(!A||!B)return null;
   const box=[Math.max(1,Math.min(A[0],B[0])-14),Math.max(1,Math.min(A[1],B[1])-10),Math.min(W-2,Math.max(A[2],B[2])+14),Math.min(H-2,Math.max(A[3],B[3])+10)],[x0,a,x1,b]=box;
   const inner=depth(d,INNER,box),deep=shape?depth(shape.data,DEEP,box):inner,L=new Float32Array(H).fill(-1),R=new Float32Array(H).fill(-1);
@@ -73,7 +73,7 @@ function tidy(img,{ink=6,even=2,shape=null,far=false,seam=false,soft=5}={}){
   const near=(x,y,i,j)=>{const s=FROM[j];if(s<0)return;const v=(s/W)|0,dx=x-s+v*W,dy=y-v,k=dx*dx+dy*dy;if(k<BEST[i]){BEST[i]=k;FROM[i]=s;}},xa=x0+1,xb=x1-1;
   for(let y=a+1;y<=b;y++){const o=y*W;for(let x=xa;x<=xb;x++){const i=o+x;if(!BEST[i])continue;near(x,y,i,i-1);near(x,y,i,i-W);near(x,y,i,i-W-1);near(x,y,i,i-W+1);}for(let x=xb;x>=xa;x--){const i=o+x;if(BEST[i])near(x,y,i,i+1);}}
   for(let y=b-1;y>=a;y--){const o=y*W;for(let x=xb;x>=xa;x--){const i=o+x;if(!BEST[i])continue;near(x,y,i,i+1);near(x,y,i,i+W);near(x,y,i,i+W+1);near(x,y,i,i+W-1);}for(let x=xa;x<=xb;x++){const i=o+x;if(BEST[i])near(x,y,i,i-1);}}
-  const out=new ImageData(W,H),D=out.data,o=new Uint32Array(D.buffer),s=new Uint32Array(d.buffer,d.byteOffset,CELLS);for(let y=a;y<=b;y++)for(let i=y*W+x0,e=y*W+x1;i<=e;i++)if(FROM[i]>=0)o[i]=s[FROM[i]]|0xff000000;
+  const out=new ImageData(W,H),D=out.data,o=new Uint32Array(D.buffer),s=new Uint32Array(d.buffer,d.byteOffset,CELLS);for(let y=a;y<=b;y++)for(let i=y*W+x0,e=y*W+x1;i<=e;i++)if(FROM[i]>=0)o[i]=s[FROM[i]]&0xffffff|(bare&&bare[FROM[i]*4+3]<250?0x80000000:0xff000000);
   // 채운 자리를 두 번 뭉개 결이 튀지 않게 한다
   const r=soft,w=x1-x0+1,hh=b-a+1,line=new Float32Array(Math.max(w,hh)+1),pass=new Float32Array(w*hh);
   for(let turn=0;turn<2;turn++)for(let c=0;c<3;c++){
@@ -140,23 +140,29 @@ const plain=map=>new T.MeshLambertMaterial({map,color:LIT,emissive:'#ffffff',emi
 // 카메라가 여덟 방향 가운데 어디쯤에 있는지(0~8)
 function looking(){const eye=new T.Vector3(),back=new T.Matrix4();return (mesh,camera)=>{eye.setFromMatrixPosition(camera.matrixWorld).applyMatrix4(back.copy(mesh.matrixWorld).invert());return (Math.atan2(-eye.x,eye.z)/(Math.PI/4)+8)%8;};}
 // 카메라가 있는 쪽과 가장 가까운 두 방향의 그림을 골라 부드럽게 잇는다.
-function facing(map){
+// skin: 머리에만 준다. 정면 표정 한 장을 살이 드러난 자리에 붙여, 어느 쪽에서 보아도 눈, 코, 입이 제자리에 있다. 옆으로 돌수록 보는 쪽으로 조금 끌어온다(lean).
+// 이마 가운데와 앞머리는 옆 그림이 늘어나는 곳이라 정면 그림을 쓴다(brow). 그림의 투명도는 살이면 1, 머리카락이면 반이다.
+function facing(map,skin){
   const u={art:{value:map},A0:{value:[0,0,0,0]},A1:{value:[0,0,0,0]},B0:{value:[0,0,0,0]},B1:{value:[0,0,0,0]},blend:{value:0}},mat=new T.MeshLambertMaterial({color:LIT,toneMapped:false}),look=looking();
   mat.onBeforeCompile=s=>{Object.assign(s.uniforms,u);
     s.vertexShader='attribute vec4 q0,q1,q2,q3;uniform vec4 A0,A1,B0,B1;varying vec4 spot;\n#define PICK(p,q) (q0.xy*p.x+q0.zw*p.y+q1.xy*p.z+q1.zw*p.w+q2.xy*q.x+q2.zw*q.y+q3.xy*q.z+q3.zw*q.w)\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nspot=vec4(PICK(A0,A1),PICK(B0,B1));');
     s.fragmentShader='uniform sampler2D art;uniform float blend;varying vec4 spot;\n'+s.fragmentShader.replace('#include <color_fragment>','vec3 cloth=mix(texture2D(art,spot.xy).rgb,texture2D(art,spot.zw).rgb,blend);diffuseColor.rgb*=cloth;').replace('#include <emissivemap_fragment>','totalEmissiveRadiance+=cloth*'+SELF.toFixed(3)+';');};
-  const pick=(v,a,b)=>{for(let i=0;i<4;i++)a[i]=b[i]=0;(v<4?a:b)[v%4]=1;};
-  return {mat,aim(mesh){mesh.onBeforeRender=(r,s,camera)=>{const k=look(mesh,camera),i=Math.floor(k)%8;pick(i,u.A0.value,u.A1.value);pick((i+1)%8,u.B0.value,u.B1.value);u.blend.value=smooth(.45,.55,k-Math.floor(k));};}};
+  if(skin){const plainly=mat.onBeforeCompile;u.skin={value:skin};u.lean={value:0};mat.customProgramCacheKey=()=>'face';mat.onBeforeCompile=s=>{plainly(s);
+    s.vertexShader='attribute vec4 near;attribute vec2 brow;uniform float lean;varying vec4 bang;varying vec3 look;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nbang=vec4(q0.xy,brow);float s=sin(lean),c=cos(lean);look=vec3((near.x*c+near.y*s)*near.w+near.z,q0.y*2.,near.y*c-near.x*s);');
+    s.fragmentShader='uniform sampler2D skin;varying vec4 bang;varying vec3 look;\n'+s.fragmentShader.replace(/vec3 cloth=.*?;/,'vec4 worn=mix(texture2D(art,spot.xy),texture2D(art,spot.zw),blend),plain=texture2D(art,bang.xy),mood=texture2D(skin,look.xy);float bare=smoothstep(.55,.75,worn.a),both=smoothstep(.97,1.,min(worn.a,plain.a));worn=mix(worn,plain,max(mix(bang.z,smoothstep(.75,1.,bang.z),bare*(1.-both)),bang.w*both));vec3 cloth=mix(worn.rgb,mood.rgb,mood.a*smoothstep(.5,.64,look.z)*smoothstep(.6,.9,worn.a));');};}
+  const LEAN=Math.PI/4*.22,pick=(v,a,b)=>{for(let i=0;i<4;i++)a[i]=b[i]=0;(v<4?a:b)[v%4]=1;};
+  return {mat,aim(mesh){mesh.onBeforeRender=(r,s,camera)=>{const k=look(mesh,camera),i=Math.floor(k)%8;pick(i,u.A0.value,u.A1.value);pick((i+1)%8,u.B0.value,u.B1.value);const at=k-i,edge=skin&&(k<2||k>6)?.02:.05;u.blend.value=smooth(.5-edge,.5+edge,at);if(skin)u.lean.value=(k>4?k-8:k)*LEAN;};}};
 }
 const picture=c=>{const t=new T.CanvasTexture(c.canvas);t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;t.flipY=false;return t;};
 
 // ---- 보는 쪽에 맞춰 그림을 갈아 끼우는 덩어리(머리, 몸통, 가방) ----
-function lively(V,{rows,seg,origin,top,y0,y1,shape=V}){
-  const [a,b]=span(shape);y0??=a;y1??=b;const S=sections(shape,y0,y1),from=Math.max(0,y0-8),h=Math.min(H,y1+9)-from,c=pad(W*4,h*2),tex=[];
+function lively(V,{rows,seg,origin,top,y0,y1,shape=V,face,trim}){
+  const [a,b]=span(shape);y0??=a;y1??=b;const S=sections(shape,y0,y1),from=Math.max(0,y0-8),h=Math.min(H,y1+9)-from,c=pad(W*4,h*2),tex=[],near=[],brow=[];
   V.forEach((e,v)=>{e=e||V[(8-v)%8]||V[(v+4)%8];if(e)c.putImageData(e.img,v%4*W,(v>>2)*h-from,0,from,W,h);});
-  const {geo}=shell(S,{rows,seg,origin,top,put:(y,x,z,k)=>{for(let v=0;v<8;v++)tex.push((v%4*W+clamp(fit(V,v,y,x*SIDE[v][0]+z*SIDE[v][1],k)+.5,1,W-1))/(W*4),((v>>2)*h+clamp(y-from+.5,1,h-1))/(h*2));}});
+  const {geo}=shell(S,{rows,seg,origin,top,put:(y,x,z,k,a)=>{const n=Math.sin(a*TAU);if(face){const l=fit(V,0,y,-1e4,k),e=fit(V,0,y,1e4,k),m=(l+e)/2,h=(e-l)/2,u=fit(V,0,y,x,k);near.push((u-m)/h,n,(m+.5)/W,h/W);{const w=smooth(row(286),row(262),y)*trim(u,y);brow.push(smooth(.84,.95,n)*w,smooth(.7,.85,n)*w);}}for(let v=0;v<8;v++)tex.push((v%4*W+clamp(fit(V,v,y,x*SIDE[v][0]+z*SIDE[v][1],k)+.5,1,W-1))/(W*4),((v>>2)*h+clamp(y-from+.5,1,h-1))/(h*2));}});
   const count=tex.length/16;for(let k=0;k<4;k++){const part=new Float32Array(count*4);for(let i=0;i<count;i++)for(let m=0;m<4;m++)part[i*4+m]=tex[i*16+k*4+m];geo.setAttribute('q'+k,new T.BufferAttribute(part,4));}
-  const map=picture(c),mid=cut(S,(y0+y1)/2);return {geo,map,mid:[mid[4],mid[5]],...facing(map)};
+  let skin;if(face){skin=picture({canvas:new ImageData(face.slice(from*W*4,(from+h)*W*4),W,h)});geo.setAttribute('near',new T.Float32BufferAttribute(near,4));geo.setAttribute('brow',new T.Float32BufferAttribute(brow,2));}
+  const map=picture(c),mid=cut(S,(y0+y1)/2);return {geo,map,skin,mid:[mid[4],mid[5]],...facing(map,skin)};
 }
 // ---- 휘어지는 덩어리(팔, 무릎): 여러 방향을 둘레 한 장에 펴 바른다 ----
 function bendy(V,{rows,seg,y0,y1,wide=96,round=0}){
@@ -185,7 +191,7 @@ function away(on,[x0,y0,x1,y1]){
   for(let y=y1-1;y>=y0;y--)for(let i=y*W+x1-1,e=y*W+x0;i>e;i--)if(w[i]){const u=i+W;w[i]=Math.min(w[i],w[i+1]+3,w[u]+3,w[u-1]+4,w[u+1]+4);}
   return w;
 }
-const THIN=14,REACH=8,LEAST=240; // 이보다 가늘고(반폭) 길게 뻗은 것 가운데 너무 작지 않은 것을 뗀다
+const NONE=new Uint8Array(CELLS*4),THIN=14,REACH=8,LEAST=240; // 이보다 가늘고(반폭) 길게 뻗은 것 가운데 너무 작지 않은 것을 뗀다
 // bare: 장식이 없는 머리, full: 장식까지 그린 머리. 부피를 잴 모양(shape)과 따로 세울 자리(out)로 나눈다.
 function split(bare,full){
   if(!full)return null;const a=bare?.data||full.data,d=full.data,f=frame(d),box=[Math.max(1,f[0]-9),Math.max(1,f[1]-9),Math.min(W-2,f[2]+9),Math.min(H-2,f[3]+9)],[x0,y0,x1,y1]=box,out=new Uint8Array(CELLS);
@@ -225,13 +231,22 @@ function standing(cards,origin,[cx,cz]){
   return {geo,map,mat,aim(mesh){mesh.onBeforeRender=(r,s,camera)=>geo.setDrawRange(Math.round(look(mesh,camera))%8*6,6);}};
 }
 // ---- 부위 ----
+// 정면 표정: 눈, 코, 입, 볼만 남긴다. 턱선 가까이에서는 옅게 하고, 투명한 둘레에는 가까운 색을 번지게 둔다.
+function mood(face,bald){
+  const o=face?face.data:new Uint8ClampedArray(CELLS*4);if(!face||!bald)return o;const b=bald.data,gap=away(i=>b[i*4+3]<120,[1,1,W-2,H-2]);let edge=[];
+  for(let i=0;i<CELLS;i++){const k=i*4+3;if(o[k]>8)edge.push(i);o[k]*=smooth(12,60,gap[i]);}
+  const seen=new Uint8Array(CELLS);for(const i of edge)seen[i]=1;
+  for(let step=0;step<10;step++){const next=[];for(const i of edge)for(const j of [i-1,i+1,i-W,i+W]){if(j<0||j>=CELLS||seen[j])continue;seen[j]=1;for(let c=0;c<3;c++)o[j*4+c]=o[i*4+c];next.push(j);}edge=next;}
+  return o;
+}
 function build(own,draw){
   const all=(rows,clip,views=[0,1,2,3,4,5,6,7])=>POSES.map((_,v)=>views.includes(v)?tidy(lay(draw,v,rows,clip&&(c=>clip(c,v)))):null),{skin,top,bottom,outer,onepiece,back,hair,hat}=own,has=(folder,part)=>!!folder&&draw(pad(1,1),folder,part,'front'),sleeves=folder=>[folder,'wear',has(folder,'trunk')?['out',folder,'trunk']:['sleeve',skin,'arms']];
   const below=(c,v)=>{c.clearRect(0,0,W,row(303));q.setTransform(1,0,0,1,0,0);q.globalCompositeOperation='source-over';q.clearRect(0,0,W,H);q.setTransform(1,0,0,1,-X0,-Y0);draw(q,skin,'body',POSES[v]);for(let y=row(286);y<row(303);y++)c.drawImage(q.canvas,0,row(302),W,1,0,y,W,1);};
   // 머리: 턱 위의 살, 표정, 머리카락, 모자
-  const headRows=[[hair,'behind',['out',hat,'cut']],[skin,'body',['chin']],[own.face,'wear'],[hair,'wear',['out',hat,'cut']],[hat,'wear']];
+  const headRows=[[hair,'behind',['out',hat,'cut']],[skin,'body',['chin']],[hair,'wear',['out',hat,'cut']],[hat,'wear']];
   const bits=POSES.map((_,v)=>{const bare=lay(draw,v,headRows);return split(bare,own.ornament?lay(draw,v,[...headRows,[own.ornament,'wear',['ink']]]):bare);});level(bits);
-  const head=lively(bits.map(e=>e&&tidy({data:e.d},{even:5,soft:1,shape:e.shape})),{rows:34,seg:44,origin:NECK}),crest=standing(bits.map(e=>e&&sprig(e)),NECK,head.mid);
+  const skins=POSES.map((_,v)=>v>2&&v<6?null:lay(draw,v,[[skin,'body',['chin'],['out',hair,'wear'],['out',hat,'wear'],['out',own.ornament,'wear']]])),face=mood(lay(draw,0,[[own.face,'wear']]),lay(draw,0,[[skin,'body',['chin']]])),bow=lay(draw,0,[[own.ornament,'wear']])?.data,gap=bow&&away(i=>bow[i*4+3]>60,[1,1,W-2,H-2]).slice(),trim=(x,y)=>gap?smooth(20,60,gap[clamp(Math.round(y),1,H-2)*W+clamp(Math.round(x),1,W-2)]):1;
+  const head=lively(bits.map((e,v)=>e&&tidy({data:e.d},{even:5,soft:1,shape:e.shape,bare:skins[v]?.data||NONE})),{rows:34,seg:44,origin:NECK,face,trim}),crest=standing(bits.map(e=>e&&sprig(e)),NECK,head.mid);
   // 몸통: 소매와 팔을 뺀 나머지
   const waist=has(bottom,'waist'),shirt=waist?[top,'wear',['in',top,'trunk'],['out',bottom,'waist'],['out',bottom,'wear'],['out',outer,'cut']]:[top,'wear',['in',top,'trunk'],['out',outer,'cut']],trousers=waist?[bottom,'wear',['out',skin,'arms'],['out',outer,'wear']]:[bottom,'wear',['out',skin,'arms'],['out',top,'cut'],['out',top,'wear'],['out',outer,'wear']];
   const layers=[[skin,'body',['out',skin,'arms'],['out',bottom,'cut'],['out',top,'wear'],['out',onepiece,'wear'],['out',outer,'wear']],trousers,shirt,[onepiece,'wear',['in',onepiece,'trunk']],[outer,'wear',['in',outer,'trunk']]];
@@ -246,7 +261,7 @@ function build(own,draw){
     arms[s]=bendy(all([[skin,'arms'],sleeves(top),sleeves(onepiece),sleeves(outer),[own.gloves,'wear']],(c,v)=>{const k=seen[v];if(k<0)c.clearRect(AX-8,0,W,H);if(k>0)c.clearRect(0,0,AX+8,H);},Object.keys(seen).map(Number)),{rows:22,seg:16,round:14});}
   // 가방: 뒤에서 본 폭과 옆에서 본 두께로 부피를 잡는다
   let pack=null;if(back){const V=POSES.map((_,v)=>v===2||v===6?tidy(lay(draw,v,[[back,'behind']])):v>2&&v<6?tidy(lay(draw,v,[[back,'wear']])):null);if(V[4])pack=lively(V,{rows:16,seg:28,origin:HIP,shape:V.map((e,v)=>v===3||v===5?null:e)});}
-  const parts={head,crest,torso,lap,arms,pack};parts.dispose=()=>{for(const p of [head,crest,torso,pack])if(p){p.geo.dispose();p.map.dispose();p.mat.dispose();}for(const p of [lap,arms[-1],arms[1]]){p.map.dispose();p.mat.dispose();}};return parts;
+  const parts={head,crest,torso,lap,arms,pack};parts.dispose=()=>{for(const p of [head,crest,torso,pack])if(p){p.geo.dispose();p.map.dispose();p.skin?.dispose();p.mat.dispose();}for(const p of [lap,arms[-1],arms[1]]){p.map.dispose();p.mat.dispose();}};return parts;
 }
 return {POSES,SIDE,UNIT,W,H,NECK,HIP,PALM,CZ,AX,row,lay,tidy,sections,lively,bendy,build};
 })();
