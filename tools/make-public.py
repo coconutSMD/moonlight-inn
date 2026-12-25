@@ -19,8 +19,8 @@ SWAPS = [
      '<meta name="apple-mobile-web-app-title" content="모량여관">'),
 ]
 FOLDERS = ['img', 'fonts', 'audio', 'lib']
-# 개발판에만 있는 폴더(새 여관 주인). 공개판에 넣을 때 이 줄에서 빼고 index.html의 개발판 전용 표시도 푼다.
-DEV_FOLDERS = {'innkeeper', 'kart'}
+# 개발판에만 있는 폴더(새 여관 주인, 카트, 임시 직원). 공개판에 넣을 때 이 줄에서 빼고 index.html의 개발판 전용 표시도 푼다.
+DEV_FOLDERS = {'innkeeper', 'kart', 'staff-dummy'}
 # sw.js: 지문 붙은 그림·글꼴만 보관하는 그림 보관함(서비스 워커). 게임 페이지와 version.json은 보관하지 않는다.
 FILES = ['version.json', 'sw.js']
 # 손님과 모험, 미니게임, 요리 및 관련 그림은 두 판이 공유한다.
