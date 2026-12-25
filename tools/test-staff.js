@@ -33,6 +33,27 @@ for (const list of [[], roster.slice(0, 2), roster.filter(one => one.grade !== '
 for (const one of game.STAFF) assert(one.id && one.name && one.art && game.STAFF_GRADES.some(([g]) => g === one.grade));
 assert.equal(new Set(game.STAFF.map(one => one.id)).size, game.STAFF.length);
 
+// 개발판의 임시 직원은 등급마다 한 명이라 뽑기가 열린다. 임시 직원은 공개판에 나가지 않는다.
+assert.equal(game.staffReady(), true);
+{
+  const list = html.match(/const STAFF=\[\n([\s\S]*?)\n\];/)[1].split('\n').map(line => line.trim());
+  assert.deepEqual([list[0], list.at(-1)], ['/* DEV_ONLY_START */', '/* DEV_ONLY_END */']);
+  for (const one of game.STAFF.filter(one => one.id.startsWith('dummy-'))) {
+    const file = one.art.split('?')[0];
+    assert(file.startsWith('img/shop/staff-dummy/') && fs.existsSync(path.join(__dirname, '../dev', file)), file);
+  }
+}
+// 시험 스위치는 모험지 조건만 건너뛰고, 켠 상태가 저장에 남는다. 이상한 값은 끈 것으로 본다.
+{
+  const s = ready();
+  s.battle.cleared = {}; s.staffTrial = true;
+  assert.equal(game.canDrawStaff(s, roster), true);
+  s.innTickets = 0;
+  assert.equal(game.canDrawStaff(s, roster), false);
+  assert.equal(game.parseSave(JSON.stringify(s)).staffTrial, true);
+  assert.equal('staffTrial' in game.parseSave(JSON.stringify({...s, staffTrial: 'yes'})), false);
+}
+
 // 상점이 열리고, F등급 모험지를 모두 끝내고, 티켓이 있어야 한다.
 for (const change of [s => s.inn = game.SHOP_INN - 1, s => s.innTickets = 0,
   s => s.battle.cleared[game.BATTLE_SITES.at(-1).id] = 4, s => delete s.battle.cleared[game.BATTLE_SITES[0].id]]) {

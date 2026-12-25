@@ -764,8 +764,8 @@ def check_guest_skill(browser, url, captures=None):
     expect(page.locator(".book-name h2")).to_have_text("미연")
     expect(page.locator(".book-folio b")).to_have_text("014")
     expect(page.locator(".book-village")).to_contain_text("네이처 마을")
-    # 아이콘 그림을 기다리는 스킬은 물음표 칸과 이름, 설명을 보여 준다.
-    expect(skill.locator(".book-skill-title")).to_have_text("?미끌미끌")
+    expect(skill.locator(".book-skill-title")).to_have_text("미끌미끌")
+    expect(skill.locator("use")).to_have_attribute("href", "#book-icon-slippery")
     expect(skill.locator("p")).to_have_text("플레이어의 다음 공격 피해 +50")
     expect(skill).to_be_in_viewport(ratio=1)
     expect(skill.get_by_role("img", name="일반 등급")).to_be_visible()
@@ -1764,15 +1764,36 @@ def check_staff_draw(browser, url):
     battle["cleared"] = dict.fromkeys(sites, 5)
     ctx, page = open_staff(innTickets=2, battle=battle)
     draw = page.locator('[data-act="staff-draw"]')
-    for left, title, pieces in ((1, '직원 획득', 0), (0, '직원 조각', 10)):
+    for left, title, text, pieces in ((1, '직원 획득', '시험 EE등급', 0), (0, '뽑기 결과', '시험 E 조각 +10', 10)):
         expect(draw).to_be_enabled()
         draw.evaluate("b => { const r=Math.random; Math.random=()=>0; try{b.click();}finally{Math.random=r;} }")
-        dialog = page.get_by_role('dialog', name=title)
-        expect(dialog).to_contain_text('시험 E')
+        # 결과는 연출보다 먼저 저장한다.
         assert (saved(page)["innTickets"], saved(page)["staff"]) == (left, {"tE": {"pieces": pieces}})
+        dialog = page.get_by_role('dialog', name=title)
+        expect(dialog.locator('.welcome-gift span, .costume-prizes span')).to_have_text(text, timeout=15000)
+        page.wait_for_timeout(200)
         dialog.get_by_role('button', name='확인', exact=True).tap()
         expect(page.locator('[data-shop-balance="innTickets"]')).to_have_text(str(left))
     expect(draw).to_be_disabled()
+    ctx.close()
+
+    # 개발판의 임시 직원은 설정의 시험 스위치와 티켓으로 바로 뽑아 볼 수 있다.
+    ctx, page, _ = open_ticket_page(browser, url, innTickets=0)
+    page.locator('#tabs [data-tab="shop"]').tap()
+    page.locator('[data-act="shop-tab"][data-id="staff"]').tap()
+    expect(page.locator('.draw-name')).to_have_text('임시총지배인')
+    draw = page.locator('[data-act="staff-draw"]')
+    expect(draw).to_be_disabled()
+    page.locator('[data-act="settings"]').first.tap()
+    page.locator('[data-act="dev-inn-tickets"]').tap()
+    expect(page.locator('#dev-inn-tickets')).to_have_text('10')
+    expect(draw).to_be_disabled()
+    trial = page.locator('[data-act="dev-staff"]')
+    trial.tap()
+    expect(trial).to_have_attribute('aria-checked', 'true')
+    assert (saved(page)["innTickets"], saved(page)["staffTrial"]) == (10, True)
+    page.locator('#layer .inn-close').tap()
+    expect(draw).to_be_enabled()
     ctx.close()
 
 
