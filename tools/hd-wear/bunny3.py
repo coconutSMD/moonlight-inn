@@ -11,7 +11,7 @@ from scipy.ndimage import distance_transform_edt as E,label
 import hair3
 from body3 import BASE,K,N,OY,spline
 NAME='041-bunny-ribbon';KIND=dict(part='머리장식',slot='ornament',id='costume-041',draw='bunny3');Q=4;H=200;W=300;LINE=2.9/K
-INK=(64,32,44);ROSE=(150,48,84);FUR=[(0,(214,196,216)),(.35,(238,226,236)),(.65,(253,248,249)),(1,(255,255,255))];PINK=[(0,(222,120,152)),(.4,(248,168,190)),(.75,(255,202,214)),(1,(255,232,236))];BOW=[(0,(206,86,122)),(.3,(236,128,156)),(.6,(255,172,190)),(.85,(255,206,216)),(1,(255,240,243))]
+INK=(64,32,44);ROSE=(150,48,84);FUR=[(0,(188,166,200)),(.3,(224,208,228)),(.6,(251,245,248)),(1,(255,255,255))];PINK=[(0,(212,98,134)),(.4,(246,152,178)),(.75,(255,196,210)),(1,(255,232,236))];BOW=[(0,(178,52,92)),(.25,(222,96,130)),(.5,(250,146,170)),(.75,(255,196,208)),(1,(255,246,247))]
 def tone(ramp,t):k=[a for a,_ in ramp];return np.stack([np.interp(t,k,[c[i] for _,c in ramp]) for i in range(3)],-1)
 class Pad:
     def __init__(s,at):s.left=int(at-W/2);s.at=at-s.left;y,x=np.mgrid[:H*Q,:W*Q]+.5;s.x=(x/Q-s.at)/K;s.y=(y/Q-OY)/K;s.c=np.zeros((H*Q,W*Q,3));s.on=np.zeros((H*Q,W*Q),bool)
@@ -46,14 +46,15 @@ def band(s,pts,wide=1.05):
     from scipy.interpolate import CubicSpline
     from scipy.spatial import cKDTree
     p=np.array(pts,float);t=np.r_[0,np.cumsum(np.hypot(*np.diff(p,axis=0).T))];c=CubicSpline(t,p)(np.linspace(0,t[-1],260));u=np.linspace(-1,1,260);w=wide*(1-.45*abs(u)**4);b=(s.y<c[:,1].max()+2)&(s.y>c[:,1].min()-2);d,i=cKDTree(c).query(np.c_[s.x[b],s.y[b]]);m=np.zeros(b.shape,bool);m[b]=d<w[i];v=np.zeros(b.shape);v[b]=s.y[b]-c[i,1];s.fill(m,tone(FUR,(.70-.42*v/wide).clip(0,1)))
+ease=lambda v:(lambda k:k*k*(3-2*k))(np.clip(v,0,1))
 def bow(s,x,y,sx=1.,sy=1.,both=(1,-1)):
-    X,Y=(s.x-x)/sx,(s.y-y)/sy
+    sx,sy=sx*1.14,sy*1.12;X,Y=(s.x-x)/sx,(s.y-y)/sy
     for k in both:
-        tail=s.area(at([(k*.4,.4),(k*3.0,2.6),(k*5.2,5.6),(k*3.2,5.3),(k*2.2,6.3),(k*.6,3.2)],x,y,sx,sy));s.fill(tail,tone(BOW,(.52-.05*Y+.03*X*k)),ROSE)
+        tail=s.area(at([(k*.4,.4),(k*3.0,2.6),(k*5.2,5.6),(k*3.2,5.3),(k*2.2,6.3),(k*.6,3.2)],x,y,sx,sy));s.fill(tail,tone(BOW,(.62-.10*Y+.05*X*k).clip(0,1)),ROSE)
     for k in both:
-        m=s.area(at([(k*.7,-1.0),(k*2.6,-3.6),(k*5.4,-4.2),(k*7.2,-2.4),(k*7.3,.8),(k*5.8,3.2),(k*3.0,2.8),(k*.7,1.2)],x,y,sx,sy));r=np.hypot((X*k-4.6)/3.0,(Y+1.3)/2.4);t=.60+.34*np.exp(-(r/.75)**2)-.13*np.clip((Y-.4)/2.6,0,1)-.26*np.exp(-((X*k-1.2)/1.1)**2);q=s.fill(m,tone(BOW,t.clip(0,1)),ROSE)
+        m=s.area(at([(k*.7,-1.0),(k*2.6,-3.6),(k*5.4,-4.2),(k*7.2,-2.4),(k*7.3,.8),(k*5.8,3.2),(k*3.0,2.8),(k*.7,1.2)],x,y,sx,sy));r=np.hypot((X*k-4.6)/3.0,(Y+1.3)/2.4);t=.56+.46*np.exp(-(r/.62)**2)-.30*ease((Y+.2)/3.0)-.44*np.exp(-((X*k-1.0)/1.3)**2)+.16*np.exp(-(((Y+3.0-.12*X*k)/.45)**2))*(X*k>3);q=s.fill(m,tone(BOW,t.clip(0,1)),ROSE)
         for a,b in((-.9,-.42),(.5,.10)):s.put(q&(abs(Y-a-b*(X*k-1.4)*.55)<.20*np.clip(1.7-(X*k-1)/2.4,0,1))&(X*k<4.4),(210,88,124))
-    m=s.area(at([(-1.5,-1.9),(1.5,-1.9),(1.8,0),(1.5,2.0),(-1.5,2.0),(-1.8,0)],x,y,sx,sy));q=s.fill(m,tone(BOW,(.74-.16*Y-.10*X).clip(0,1)),ROSE)
+    m=s.area(at([(-1.5,-1.9),(1.5,-1.9),(1.8,0),(1.5,2.0),(-1.5,2.0),(-1.8,0)],x,y,sx,sy));q=s.fill(m,tone(BOW,(.76-.24*Y-.16*X).clip(0,1)),ROSE)
 def draw(v):
     s=Pad(hair3.AT.get(v) or N-hair3.AT[v.replace('left','right')])
     if v=='front':band(s,[(-17.6,-25.4),(-10,-30.2),(0,-31.8),(10,-30.2),(17.6,-25.4)]);folded(s,-5.6,-31.4);standing(s,6.0,-31.5);bow(s,.3,-30.6)
