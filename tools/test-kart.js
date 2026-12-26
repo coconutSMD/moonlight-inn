@@ -94,7 +94,19 @@ for (const [taps, works] of [[[0], true], [[-TUNE.startWindow + .02], true], [[-
   run(after, .05, i => ({ gasTap: i === 0 }));
   assert.ok(after.kart.mini > 0 && after.kart.minis === 0);
 }
-// 드리프트 버튼은 한 번 누르면 손을 떼도 이어지고, 반대로 꺾어 차를 바로 세우면 순간 부스터가 생긴다.
+// 드리프트는 버튼을 누르는 동안만 이어진다. 방향키를 계속 누르고 있어도 버튼을 떼면 곧 끝나고, 순간 부스터가 생긴다.
+for (const [press, more] of [[.08, {}], [.3, {}], [.6, {}], [.3, { boost: 3, v: TUNE.boostSpeed }]]) for (const steer of [0, 1]) {
+  const { x, z } = pointAt(track, -7, -6), race = running({ x, z, ...more });
+  run(race, press, i => ({ steer: 1, drift: true, driftTap: i === 0 }));
+  assert.ok(race.kart.drifting);
+  run(race, .62, { steer });
+  assert.ok(!race.kart.drifting, `${press}초 누르고 뗀 드리프트가 이어진다`);
+}
+{
+  const { x, z } = pointAt(track, -7, -6), race = running({ x, z });
+  assert.ok(run(race, 1, i => ({ steer: 1, drift: true, driftTap: i === 0 })).drifting, '누르고 있는데 드리프트가 풀렸다');
+}
+// 버튼을 떼면서 반대로 꺾어 차를 바로 세우면 순간 부스터가 생긴다.
 // 그때 게이지가 다 차 있으면 부스터가 한 칸 생긴다. 두 칸까지 모인다.
 for (const [slots, kept] of [[0, 1], [1, 2], [2, 2]]) {
   const { x, z } = pointAt(track, -7, -6), race = running({ x, z, gauge: 99, slots });
@@ -102,7 +114,7 @@ for (const [slots, kept] of [[0, 1], [1, 2], [2, 2]]) {
   assert.ok(race.kart.drifting && race.kart.gauge === 100 && !race.kart.minis && race.kart.slots === slots);
   assert.ok(run(race, .15, { steer: 1 }).drifting);
   run(race, .3, { steer: -1 });
-  run(race, .43, {});
+  run(race, .2, {});
   assert.ok(!race.kart.drifting && race.kart.minis === 1 && race.kart.window > 0);
   assert.equal(race.kart.slots, kept);
 }

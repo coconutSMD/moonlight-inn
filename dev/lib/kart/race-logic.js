@@ -28,6 +28,7 @@ const TUNE={
   spinHold:6.2,spinIn:3.3,spinBack:7,spinFlip:14,dampHold:2.2,dampFree:2.5,  // 드리프트 중에 방향키가 차체를 돌리는 힘과 회전이 잦아드는 빠르기
   deepHold:1.02,deepFree:.93,deepPush:30,       // 이 각도보다 깊어지면 버텨 준다
   catchAngle:.13,cutAngle:.07,catchTime:.2,dampLoose:3.5, // 코와 가는 방향이 이만큼 맞으면 드리프트가 끝나고, 이 시간에 걸쳐 타이어가 다시 길을 움켜쥔다
+  letGo:.22,letTurn:.16,holdIn:.2,holdOver:.3,holdEase:1, // 드리프트 버튼을 떼면 이 시간에 걸쳐 바퀴가 길을 다시 움켜쥔다. 차는 코가 향한 쪽으로 빠져나가고, 다 맞으면 드리프트가 끝난다. hold…는 누르고 있는 드리프트가 자리를 잡으며 덜 밀리게 되는 때와 정도
   shortHold:.17,shortTime:.62,shortAngle:.3,shallow:.17,      // 이보다 짧거나 얕으면 숏 드리프트
   cutRamp:.3,cutSpring:13,cutDamp:.8,cutHard:60,kickBack:28,spinMax:5.8,       // 커팅: 처음에는 그대로 미끄러지다가 이 시간에 걸쳐 힘이 붙으며, 가던 방향에 맞춰 묵직하게 돌아와 선다. 출렁이는 정도와 힘의 한계
   easyTime:.9,easyGrip:2.4,easyKeep:.97,easyDeep:.55,easyKick:.35,         // 더블 드리프트: 이 시간 동안 덜 밀리고 속도를 덜 잃는다(이용자 공략: 유턴에서 한 번이면 150~160, 더블이면 180~190km/h)
@@ -126,7 +127,7 @@ function endDrift(k,n){
   // 역방향으로 넘어온 드리프트는 이미 길게 이어진 것이다. 얕더라도 오래 끌었으면 드리프트로 쳐 준다.
   const long=k.flip||k.held>TUNE.shortHold||k.driftTime>TUNE.shortTime,deep=k.driftPeak>TUNE.shortAngle||k.driftPeak>TUNE.shallow&&k.driftTime>TUNE.shortTime;
   k.earned=!!n&&long&&deep&&k.v>12;
-  k.drifting=k.cut=k.flip=false;k.kick=k.easy=0;k.grip=0;k.charge=0;k.settle=TUNE.settle;k.ended=n===1?TUNE.cutLate:0;
+  k.drifting=k.cut=k.flip=false;k.kick=k.easy=0;if(n!==1)k.grip=0;k.charge=0;k.settle=TUNE.settle;k.ended=n===1?TUNE.cutLate:0;
   if(k.earned){stack(k,n);k.events.push(name);}
   // 게이지를 다 채우고 끝낸 드리프트나 짧게 끊은 드리프트 뒤에 곧바로 다시 걸면 게이지가 더 빨리 찬다(커팅 게이지, 숏풀)
   const filled=bank(k);if(n&&(filled||!k.earned)){k.follow=TUNE.shortFull;k.after=filled;}
@@ -170,22 +171,23 @@ function stepKart(track,k,input,dt){
       if(!k.cut&&k.brief&&k.back>.04&&k.driftTime<T.shortFullLate){k.rate=T.shortFullRate;k.follow=0;k.after=false;beginDrift(k,k.driftDir,T.kickTime);k.events.push('drift');}
       else{k.kick=T.kickTime*T.easyKick;k.easy=T.easyTime;k.cut=false;k.events.push('double');}}}
   }
-  // 커팅한 반대 방향키를 떼지 않고 계속 누르고 있으면, 드리프트 키를 다시 누르지 않아도 그쪽 드리프트로 이어 간다. 순간 부스터를 쓰면 곧게 나가려는 것이다.
+  // 커팅한 반대 방향키와 드리프트 키를 떼지 않고 계속 누르고 있으면 그쪽 드리프트로 이어 간다. 순간 부스터를 쓰면 곧게 나가려는 것이다.
   if(k.carry){
-    if(input.steer*k.carryDir<=.3||k.mini>0||reeling||input.brake)k.carry=0;
+    if(!input.drift||input.steer*k.carryDir<=.3||k.mini>0||reeling||input.brake)k.carry=0;
     else if((k.carry+=dt)>T.carryHold&&!k.drifting){if(ahead>T.driftMinSpeed)flipOver(k,k.carryDir,T.carryKick,T.flipCutLoss);k.carry=0;}
   }
   // ---- 힘 ----
   // 차에는 관성이 있다. 엔진은 코가 향한 쪽으로 밀고, 타이어는 옆으로 미끄러지는 것을 막고, 저항은 가던 방향의 반대로 당긴다.
   const big=k.boost>0||k.start>0,small=k.mini>0,gas=input.gas&&!input.brake,on=big||small||gas;
-  const hold=k.drifting&&input.drift&&!k.locked,dir=k.driftDir,lean=k.steer*dir,free=k.drifting&&!hold,easy=k.drifting&&k.easy>0&&lean>-.1,tow=free&&k.boost>0&&!k.cut&&lean>-.1;
+  const hold=k.drifting&&input.drift&&!k.locked,dir=k.driftDir,lean=k.steer*dir,free=k.drifting&&!hold,easy=k.drifting&&k.easy>0&&lean>-.1,tow=free&&k.boost>0&&!k.cut&&lean>-.1,letGo=free&&!k.cut?clamp(k.off/T.letGo):0;
+  const calm=hold&&!k.cut?clamp((k.held-T.holdIn)/T.holdOver)*T.holdEase:0,held=(a,b)=>a+(b-a)*calm;
   let top=big?T.boostSpeed:small?k.over?T.linkSpeed:T.miniSpeed:T.topSpeed,push=k.boost>0?T.boostAccel:big?T.startAccel:small?T.miniAccel*(k.over?T.linkPush:1):T.accel;
   const thin=big&&free&&Math.abs(k.slip)<T.thinMax;k.glide=thin?k.glide+dt:0;if(thin)top*=T.dragBoost+T.glideBoost*clamp(k.glide/T.glideTime);
   if(k.offroad)top*=big?.82:.55;
   const back=k.v<0,way0=k.way;let vx=Math.sin(k.way)*k.v,vz=Math.cos(k.way)*k.v;const sf=Math.sin(k.a),cf=Math.cos(k.a),s=Math.abs(k.v);
   if(on&&!back||on&&gas){
     // 저항은 속도의 제곱에 비례해 최고 속도에서 엔진과 비긴다. 최고 속도를 넘으면(부스터 뒤, 풀밭) 더 세게 당긴다.
-    const pull=push*(tow?T.dragPush:free&&!k.cut?T.escape:1),drag=s>top?pull+(s-top)*(k.offroad?2.6:T.coast):pull*(s/top)**2,q=s>.01?drag/s:0;
+    const pull=push*(tow?T.dragPush:free&&!k.cut?T.escape:held(1,T.escape)),drag=s>top?pull+(s-top)*(k.offroad?2.6:T.coast):pull*(s/top)**2,q=s>.01?drag/s:0;
     vx+=(sf*pull-vx*q)*dt;vz+=(cf*pull-vz*q)*dt;
   }
   if(input.brake){
@@ -195,8 +197,8 @@ function stepKart(track,k,input,dt){
   // 타이어: 드리프트 중에는 옆으로 버티는 힘이 크게 줄어 관성으로 미끄러진다.
   let fwd=vx*sf+vz*cf,side=vx*cf-vz*sf;const D=Math.max(k.drifting?T.slideLow:6,Math.hypot(fwd,side)),before=Math.hypot(fwd,side);
   // 드리프트가 끝나거나 벽에 부딪힌 뒤에는 타이어가 잠깐에 걸쳐 다시 길을 움켜쥔다.
-  k.grip=k.drifting?0:Math.min(1,k.grip+dt/(k.daze>0?T.dazeGrip:T.catchTime));
-  const slide=(k.cut?T.gripCut:hold?T.gripHold:T.gripFree)*(easy?T.easyGrip:1),tire=T.tire*(slide+(1-slide)*k.grip);
+  k.grip=k.drifting?letGo:Math.min(1,k.grip+dt/(k.daze>0?T.dazeGrip:T.catchTime));
+  const slide=(k.cut?T.gripCut:hold?held(T.gripHold,T.gripFree):T.gripFree)*(easy?T.easyGrip:1),tire=T.tire*(slide+(1-slide)*k.grip);
   side*=Math.exp(-tire/D*dt);
   // 옆 미끄럼이 사라지며 잃는 속도의 일부는 앞으로 가는 힘으로 돌려받는다.
   const after=Math.hypot(fwd,side),keep=after>1?1+(before-after)*(easy?T.easyKeep:tow?T.dragKeep:T.keepDrift+(T.keepGrip-T.keepDrift)*k.grip)/after:1;fwd*=keep;side*=keep;
@@ -219,12 +221,14 @@ function stepKart(track,k,input,dt){
       else{k.kick-=dt;r+=T.kick*dt;}
     }
     if(!upright){
-      const turn=over&&k.swift?T.swiftPush*lean:lean<0?(hold?T.spinFlip:T.spinBack)*lean:(angle<0&&!k.cut?T.spinFlip:hold?T.spinHold:T.spinIn)*lean;// 차체가 아직 반대로 기울어 있으면 역방향처럼 힘 있게 넘긴다
+      const turn=over&&k.swift?T.swiftPush*lean:lean<0?(hold?T.spinFlip:T.spinBack)*lean:(angle<0&&!k.cut?T.spinFlip:hold?held(T.spinHold,T.spinIn):T.spinIn)*lean;// 차체가 아직 반대로 기울어 있으면 역방향처럼 힘 있게 넘긴다
       // 끌기: 회전이 0으로 잦아드는 대신, 차가 길을 도는 빠르기를 따라간다. 방향키를 톡톡 쳐 주면 계속 이어지고, 손을 놓고 있으면 dragRest초 뒤부터 서서히 풀린다.
-      const along2=tow&&angle>0?clamp(wrap(k.way-way0)*dir/dt,0,2)*T.dragFollow*(1-clamp((k.loose-T.dragRest)/T.dragFade)):0;
-      r+=(turn-(r-along2)*(hold?T.dampHold:T.dampFree))*dt;
+      const along2=tow&&angle>0?clamp(wrap(k.way-way0)*dir/dt,0,2)*T.dragFollow*(1-letGo):0;
+      r+=(turn-(r-along2)*(hold?held(T.dampHold,T.dampFree):T.dampFree))*dt;
+      // 버튼을 뗐으면 드리프트 회전이 평소 회전으로 돌아온다
+      if(letGo&&lean>-.1)r+=(lean*(T.turnSlow+(T.turnFast-T.turnSlow)*clamp(now/T.topSpeed))-r)*(1-Math.exp(-T.spinGrip*letGo*dt));
       // 너무 깊으면 버텨 준다. 드리프트 키를 계속 누르면 조금 더 깊이 들어간다.
-      const deep=angle-(easy?T.easyDeep:hold?T.deepHold:tow?T.dragDeep:T.deepFree);if(deep>0)r-=(deep*T.deepPush+Math.max(0,r)*4)*dt;
+      const deep=angle-(easy?T.easyDeep:hold?held(T.deepHold,T.deepFree):tow?T.dragDeep:T.deepFree);if(deep>0)r-=(deep*T.deepPush+Math.max(0,r)*4)*dt;
     }
     if(Math.abs(r)>T.spinMax)r-=(r-Math.sign(r)*T.spinMax)*Math.min(1,14*dt);
     k.spin=r*dir;
@@ -249,7 +253,7 @@ function stepKart(track,k,input,dt){
       // 반대쪽 두 키를 계속 누르고 있으면 멈추지 않고 그대로 반대쪽 드리프트로 넘어간다.
       // 방금 건 드리프트에서는 핸들이 아직 반대쪽에 남아 있을 수 있어, 실제로 반대 키를 누르고 있을 때만 넘긴다.
       if(against&&angle<-(k.cut&&k.swift?T.swiftAngle:T.flipAngle)&&(k.cut?k.cutTime>(k.swift?T.swiftOver:T.flipHold)*k.cutPart:k.driftTime>.1))flipOver(k,-dir,k.cut&&k.swift?T.flipKick:0,k.cut?T.flipCutLoss:T.flipLoss);
-    }else if(k.driftTime>.2&&k.kick<=0&&angle<(k.cut?T.cutAngle:T.catchAngle)&&(!k.cut||!k.swift||angle>-T.cutBack&&Math.abs(k.spin)<T.cutCalm)&&(k.driftPeak>T.catchAngle||k.driftTime>.5)){
+    }else if(k.driftTime>.2&&k.kick<=0&&angle<(k.cut?T.cutAngle:T.catchAngle+letGo*T.letTurn*Math.max(0,lean))&&(!k.cut||!k.swift||angle>-T.cutBack&&Math.abs(k.spin)<T.cutCalm)&&(k.driftPeak>T.catchAngle||k.driftTime>.5)){
       // 차 코와 가는 방향이 다시 맞으면 타이어가 길을 움켜쥐며 드리프트가 끝난다. 드리프트 키를 누른 채여도 방향키를 놓았고 차가 똑바로 서 있으면 끝난다.
       k.still=hold?lean<.3?k.still+dt:0:1;if(k.still>.1)endDrift(k,k.cut?2:1);
     }else k.still=0;
@@ -332,12 +336,13 @@ function pilot(track,k,p){
   const v=Math.max(0,k.v),aim=pointAt(track,k.prog+11.3+v*.79),to=Math.atan2(aim.x-k.x,aim.z-k.z),off=wrap(to-k.way),was=p.drift;
   const bend=wrap(pointAt(track,k.prog+16+v*.85).a-k.way);let steer,brake=false,cut=false;
   if(k.drifting&&!k.cut){
-    const d=k.driftDir,need=wrap(to-k.a)*d-k.spin*d*.09+.2;
-    p.drift=need>.26&&Math.abs(k.slip)<1;steer=need>.06?d:need<0?-d:0;
+    // 가는 방향이 길에 맞을 때까지 버튼을 누르고 있고, 깊이는 방향키로 맞춘다
+    const d=k.driftDir,need=wrap(to-k.a)*d-k.spin*d*.14+.3;
+    p.drift=off*d>(was?.1:.35)&&Math.abs(k.slip)<1;steer=need>.06?d:need<0?-d:0;
     if(p.skill>1&&need<-.12&&k.driftTime>.3){cut=p.drift=true;steer=-d;}
   }else if(k.cut){p.drift=false;steer=0;}
   else{
-    steer=clamp(off*5,-1,1);p.drift=!!p.skill&&Math.abs(bend)>.53&&Math.abs(off)>.12&&k.v>24&&bend*off>0;
+    steer=clamp(off*5,-1,1);p.drift=!!p.skill&&Math.abs(bend)>.53&&Math.abs(off)>.18&&k.v>24&&bend*off>0;
     if(!p.skill)brake=k.v>30&&Math.abs(wrap(pointAt(track,k.prog+26).a-k.way))>.75;
   }
   const straight=Math.abs(bend)<.35&&!k.drifting;

@@ -32,22 +32,27 @@ HOOK = """
     localStorage.setItem('test:codex:dev:moonlight-inn-v1:guide-way', '%s');
 """
 # 정한 때까지 달린다. 연기와 바큇자국이 남도록 마지막 1.5초는 그리면서 간다.
-DRIVE = """([to, both]) => {
-    const race = __kart.state.race;
+# both면 그 뒤로 두 부스터가 함께 켜지는 순간, goal이면 결승선 60m 앞까지 간다.
+DRIVE = """([to, both, goal]) => {
+    const race = __kart.state.race, end = race.track.length * race.laps - 60;
+    const go = until => {while (!until()) {if (race.done) throw new Error('찍기 전에 완주함'); __step(1000 / 60);}};
     window.__skip = true;
-    while (race.time < to - 1.5) __step(1000 / 60);
+    go(() => goal ? race.kart.prog > end - 80 : race.time >= to - 1.5);
     window.__skip = false;
-    if (both) __kart.robot(0);  // 부스터를 쓰지 않고 켜진 채로 둔다
-    while (both ? !(race.kart.minis && race.kart.slots) : race.time < to) __step(1000 / 60);
-    if (both) for (let i = 0; i < 6; i++) __step(1000 / 60);
+    if (both) {  // 드리프트 버튼을 뗄 때부터는 부스터를 쓰지 않고 켜진 채로 둔다
+        go(() => race.kart.drifting && race.kart.off > 0);
+        __kart.robot(0);
+        go(() => race.kart.minis && race.kart.slots);
+        for (let i = 0; i < 6; i++) __step(1000 / 60);
+    } else go(() => goal ? race.kart.prog > end : race.time >= to);
     return race.time;
 }"""
 GAUGE, GOAL = ('box', '.kt-bar, .kt-ember'), [('box', '.adv-progress, .adv-time>img, .adv-time>span')]
-SHOTS = [  # 이름, 찍는 때(초), 두 부스터가 켜질 때까지, 눌린 모습으로 둘 버튼, 표시할 곳(패드), 표시할 곳(컴퓨터)
+SHOTS = [  # 이름, 찍는 때(초, 결승 앞은 순서만), 두 부스터가 켜질 때까지, 눌린 모습으로 둘 버튼, 표시할 곳(패드), 표시할 곳(컴퓨터)
     ('1-steer', 3.5, False, ['right'], [('box', '.kt-wheel')], []),
     ('2-drift', 8.4, False, ['left', 'drift'], [('box', '.kt-left'), ('ring', '.kt-drift'), GAUGE], [GAUGE]),
     ('3-boost', 7.2, True, [], [('box', '.kt-boost'), ('ring', '.kt-quick')], [('box', '.kt-slots'), ('ring', '.kt-minis')]),
-    ('4-goal', 43.4, False, [], GOAL, GOAL),
+    ('4-goal', 99, False, [], GOAL, GOAL),
 ]
 
 
@@ -74,7 +79,7 @@ def capture(browser, way):
     page.evaluate("() => {window.__hold = true; __kart.skip(); __kart.robot(1);}")
     page.wait_for_timeout(300)
     for name, at, both, down, *marks in sorted(SHOTS, key=lambda s: s[1]):
-        now = page.evaluate(DRIVE, [at, both])
+        now = page.evaluate(DRIVE, [at, both, name == '4-goal'])
         page.evaluate("names => {for (const n of names) document.querySelector('.kt-pads .kt-' + n).classList.add('down');}", down)
         for ratio, extra in ((2, 1), (.16, 0)):  # 찍는 순간만 촘촘하게 그린다. 크기가 1px 바뀌면 장면이 새로 그려진다.
             page.evaluate('value => {window.__dpr = value}', ratio)
