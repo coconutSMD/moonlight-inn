@@ -21,7 +21,7 @@ RECORD = FONT_SRC / 'subset.json'
 FONT_KINDS = ('.ttf', '.otf', '.woff')
 # Folders whose addresses the game builds while it runs.
 DYNAMIC = ('img/items/', 'img/farm/', 'img/guestbook/catalog/', 'img/tutorial/', 'img/restaurant/order-tickets/', 'img/battle/', 'audio/')
-ADDRESS = re.compile(r'(?<![\w./-])((?:img|fonts)/[\w./-]+?\.(?:webp|png|woff2)|lib/(?:archery[\w.-]*?\.js|kart/[\w.-]+?\.(?:js|woff2|webp)))(?:\?[hv]=[\w.-]+)?')
+ADDRESS = re.compile(r'(?<![\w./-])((?:img|fonts)/[\w./-]+?\.(?:webp|png|woff2)|img/staff-fx/clips\.json|lib/(?:archery[\w.-]*?\.js|kart/[\w.-]+?\.(?:js|woff2|webp)))(?:\?[hv]=[\w.-]+)?')
 BLOCK = re.compile(r'// ===== ASSET HASH START =====\n.*?// ===== ASSET HASH END =====', re.S)
 CRLF, LF = chr(13) + chr(10), chr(10)
 BUILD_LINE = re.compile(r"const BUILD='[0-9a-f]*';")
