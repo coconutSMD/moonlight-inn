@@ -1591,7 +1591,11 @@ def check_gambler_window(browser, url):
             const yard = box('.yard-arrow');
             if (['#gambler-leaves', '#keeper-hud'].some(q => hit(yard, box(q)))) bad.push('yard arrow');
             const him = box('.gambler-actor'), food = box('.restaurant'), sign = box('#gambler-leaves');
-            if ((him.left + him.right) / 2 >= food.left || sign.left < 0) bad.push('place');
+            const man = box('.gambler-actor .guest-sprite');
+            if (man.left < 50 || food.left - man.right < 15 || food.left - sign.right < 15 || sign.left < 30) bad.push('place');
+            // His sign is the same single line as the merchant's.
+            const leaves = document.querySelector('#gambler-leaves span');
+            if (sign.width < 107 || leaves.getBoundingClientRect().height > 24) bad.push('sign');
             return bad;
         }""")
         assert not bad, (width, height, bad)
@@ -2296,26 +2300,9 @@ def check_shop_fit(browser, url):
 
 
 def check_staff_draw(browser, url):
-    """직원 뽑기는 F등급 모험지를 다 끝낸 뒤 여관 티켓 1장에 한 번이고, 겹치면 그 직원의 조각이 된다."""
-    html = (Path(__file__).resolve().parents[1] / "dev/index.html").read_text(encoding="utf-8")
-    sites = re.findall(r"(?m)^  \['([\w-]+)'", re.search(r"const BATTLE_SITES=\[([\s\S]*?)\n\]\.map", html)[1])
-    assert len(sites) == 18
-    roster = "const STAFF=[" + ",".join(
-        f"{{id:'t{g}',name:'시험 {g}',grade:'{g}',art:'img/shop/costume-orb.webp'}}" for g in "EDCBAS") + "];"
-    game = re.compile(r"/dev/(\?.*)?$")
-
+    """여관 8레벨에 열고 실제 명단에서 추첨하며 중복은 조각으로 지급한다."""
     def open_staff(**extra):
-        ctx = browser.new_context
-        def routed(*args, **kw):
-            made = ctx(*args, **kw)
-            body = re.sub(r"const STAFF=\[[\s\S]*?\];", lambda _: roster, html, count=1)
-            made.route(game, lambda route: route.fulfill(body=body, content_type="text/html; charset=utf-8"))
-            return made
-        browser.new_context = routed
-        try:
-            opened = open_ticket_page(browser, url, **extra)
-        finally:
-            browser.new_context = ctx
+        opened = open_ticket_page(browser, url, **extra)
         page = opened[1]
         page.locator('#tabs [data-tab="shop"]').tap()
         page.locator('[data-act="shop-tab"][data-id="staff"]').tap()
@@ -2326,14 +2313,12 @@ def check_staff_draw(browser, url):
 
     ctx, page = open_staff(innTickets=2)
     expect(page.locator('[data-act="staff-draw"]')).to_be_disabled()
-    expect(page.locator('.draw-name')).to_have_text('시험S')
-    battle = saved(page)["battle"]
+    expect(page.locator('.draw-name')).to_have_text('레전드1')
     page.locator('[data-act="staff-rates"]').tap()
-    expect(page.locator('.costume-rates tbody tr')).to_have_text(['E75%', 'D21%', 'C3%', 'B0.8%', 'A0.18%', 'S0.02%'])
+    expect(page.locator('.costume-rates tbody tr')).to_have_text(['일반77.5%', '고급20.5%', '영웅1.6%', '전설0.35%', '레전드0.05%'])
     ctx.close()
 
-    battle["cleared"] = dict.fromkeys(sites, 5)
-    ctx, page = open_staff(innTickets=2, battle=battle)
+    ctx, page = open_staff(innTickets=2, inn=8, yardGuide='read')
     draw = page.locator('[data-act="staff-draw"]')
     dialog = page.get_by_role('dialog', name='뽑기 결과')
     show, skip = dialog.locator('.staff-show'), dialog.get_by_role('button', name='건너뛰기', exact=True)
@@ -2343,7 +2328,7 @@ def check_staff_draw(browser, url):
         expect(draw).to_be_enabled()
         draw.evaluate("b => { const r=Math.random; Math.random=()=>0; try{b.click();}finally{Math.random=r;} }")
         # 결과는 연출보다 먼저 저장한다.
-        assert (saved(page)["innTickets"], saved(page)["staff"]) == (left, {"tE": {"pieces": pieces}})
+        assert (saved(page)["innTickets"], saved(page)["staff"]["knight"]["pieces"]) == (left, pieces)
         if pieces:
             expect(show).to_have_attribute('data-state', 'playing', timeout=15000)
             expect(dialog.locator('.staff-card')).to_be_hidden()
@@ -2351,8 +2336,8 @@ def check_staff_draw(browser, url):
             skip.tap()
         expect(show).to_have_attribute('data-state', 'result', timeout=15000)
         expect(skip).to_be_hidden()
-        expect(dialog.locator('.staff-grade')).to_have_text('E등급')
-        expect(dialog.locator('.draw-name')).to_have_text('시험E')
+        expect(dialog.locator('.staff-grade')).to_have_text('일반등급')
+        expect(dialog.locator('.draw-name')).to_have_text('버려진기사')
         expect(dialog.locator('.staff-pieces')).to_have_text(['조각 +10'] if pieces else [])
         if pieces:
             # 조각은 무대에 쏟아졌다가 하나씩 모이고, 다 모이면 숫자가 전체 개수와 같다.
@@ -2365,11 +2350,11 @@ def check_staff_draw(browser, url):
     expect(draw).to_be_disabled()
     ctx.close()
 
-    # 개발판의 임시 직원은 설정의 시험 스위치와 티켓으로 바로 뽑아 볼 수 있다.
+    # 개발판은 설정의 시험 스위치와 티켓으로 바로 뽑아 볼 수 있다.
     ctx, page, _ = open_ticket_page(browser, url, innTickets=0)
     page.locator('#tabs [data-tab="shop"]').tap()
     page.locator('[data-act="shop-tab"][data-id="staff"]').tap()
-    expect(page.locator('.draw-name')).to_have_text('임시총지배인')
+    expect(page.locator('.draw-name')).to_have_text('레전드1')
     draw = page.locator('[data-act="staff-draw"]')
     expect(draw).to_be_disabled()
     page.locator('[data-act="settings"]').first.tap()

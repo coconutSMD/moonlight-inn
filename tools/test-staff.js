@@ -1,96 +1,229 @@
-// 직원 뽑기: 명단이 비었을 때 잠금, 여는 조건, 여관 티켓 1장, 등급 확률, 겹친 직원의 조각, 저장. 실행: node tools/test-staff.js
-const assert = require('node:assert/strict');
-const fs = require('node:fs');
-const path = require('node:path');
-
-const html = fs.readFileSync(path.join(__dirname, '../dev/index.html'), 'utf8');
-const logic = html.match(/\/\/ ===== LOGIC START =====([\s\S]*?)\/\/ ===== LOGIC END =====/)[1];
-const game = new Function(logic + `
+// 개발판 직원 22명: 실제 저장, 추첨, 배치, 운영 시간, 45곳 진행, 턴 효과. node tools/test-staff.js
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const path=require('node:path');
+const html=fs.readFileSync(path.join(__dirname,'../dev/index.html'),'utf8');
+const logic=html.match(/\/\/ ===== LOGIC START =====([\s\S]*?)\/\/ ===== LOGIC END =====/)[1];
+const g=new Function(logic+`
   const GAME_VERSION=DEV_VERSION;
-  return {newState,parseSave,exportCode,STAFF,STAFF_GRADES,STAFF_TICKETS,STAFF_REPEAT_PIECES,SHOP_INN,BATTLE_SITES,COSTUME_POOLS,
-    staffPools,staffReady,staffOpen,canDrawStaff,drawStaff,staffFrom,newestTop};`)();
-const roster = game.STAFF_GRADES.flatMap(([grade]) => [1, 2].map(n => ({id: grade + n, name: grade + n, grade, art: ''})));
-const cleared = Object.fromEntries(game.BATTLE_SITES.map(site => [site.id, 5]));
-function ready() {
-  const s = game.newState();
-  s.inn = game.SHOP_INN; s.innTickets = 3; s.battle.cleared = {...cleared};
+  return {newState,parseSave,keeperFrom,staffOpen,STAFF,STAFF_GRADES,STAFF_TICKETS,STAFF_REPEAT_PIECES,
+    BATTLE_SITES,canDrawStaff,staffPools,drawStaff,staffFrom,staffReady,newestTop,staffStats,staffGain,staffEvolve,
+    staffAssign,staffCapacity,staffJobs,staffWork,staffToggleCrew,crewLimit,staffRound,staffStart,staffPrice,
+    FARM_SEEDS,RECIPE_CATALOG,plantFarm,harvestFarm,takePreparedDish,storePreparedDish,cookSlot,startCooking,
+    battleMonster,battlePrepare,battleStart,battlePass,battleMonsterTurn,battleEarn,battleProceed,battleChoose,
+    battleUse,staffTier,staffServiceChance,SAUNA,HOT_SPRING,staffBath,nextEnhanceChance,
+    set:s=>state=s,advance,kstDay,beginService,finishService,GUESTS,kitchenDuration};`)();
+const hour=3600000,now=Date.UTC(2026,11,26,3),sites=g.BATTLE_SITES;
+function withRoll(roll,fn){
+  const original=Math.random;
+  try{Math.random=()=>roll;return fn();}finally{Math.random=original;}
+}
+function fresh(lv=30){
+  const s=g.newState();
+  Object.assign(s,{inn:8,innTickets:3,keeper:g.keeperFrom({lv}),welcomeLevels:[2,3,5],nextGuest:1e12,
+    dodoringLetter:'read',openingCue:'',yardGuide:'read',farmLevel:1,restaurantBuilt:true,restaurantLevel:1,
+    hotSpringLevel:3,saunaLevel:2,battleGuideDone:true});
+  Object.assign(s.guestWorld,{itemGuide:'read',merchantGuide:'read',bagUnlocked:true});
+  g.set(s);return s;
+}
+function own(s,id,star=1,xp=0){Object.assign(s.staff,g.staffFrom({[id]:{star,xp}}));return s.staff[id];}
+function reload(s){const restored=g.parseSave(JSON.stringify(s));assert(restored);g.set(restored);return restored;}
+function enter(s,i,stage=1){
+  const b=s.battle;
+  Object.assign(b,{site:sites[i].id,stage,phase:'ready',foe:null,hp:100,cleared:Object.fromEntries(sites.slice(0,i).map(r=>[r.id,5]))});
+  return b;
+}
+assert.equal(g.STAFF.length,22);
+assert.equal(new Set(g.STAFF.map(r=>r.id)).size,22);
+assert.deepEqual(g.staffPools().map(p=>p.items.length),[8,8,4,1,1]);
+assert.equal(g.STAFF_TICKETS,1);assert.equal(g.STAFF_REPEAT_PIECES,10);
+assert(g.staffReady());assert(!g.staffReady([]));assert.equal(g.newestTop(g.staffPools()).id,'dusk');
+for(const r of g.STAFF)assert(fs.existsSync(path.join(__dirname,'../dev',r.art.split('?')[0])));
+{
+  const s=fresh();s.inn=7;
+  assert(!g.staffOpen(s));assert(!g.drawStaff(s));assert.equal(s.innTickets,3);
+  s.staffTrial=true;assert(g.canDrawStaff(s));assert(reload(s).staffTrial);
+  assert(!g.canDrawStaff(s,[]));s.innTickets=0;assert(!g.canDrawStaff(s));
+  s.inn=8;delete s.staffTrial;s.innTickets=10000;
+  const counts=[0,0,0,0,0];
+  for(let n=0;n<10000;n++){
+    let roll=(n+.5)/10000;
+    const {item,pieces}=g.drawStaff(s,()=>{const v=roll;roll=0;return v;});
+    assert.equal(pieces,counts[item.tier]++?10:0);
+  }
+  assert.deepEqual(counts,[7750,2050,160,35,5]);assert.equal(s.innTickets,0);
+  s.staff['dummy-b']={pieces:40};
+  const back=reload(reload(s));assert.equal(back.retiredStaff['dummy-b'].pieces,40);
+  assert(!back.staff['dummy-b']);assert.equal(back.innTickets,0);assert.equal(back.staff.dusk.pieces,40);
+}
+{
+  const s=fresh(),me=own(s,'bloom');me.pieces=29;assert(!g.staffEvolve(s,'bloom'));
+  me.pieces=110;
+  const stats=()=>g.staffStats(s,'bloom');
+  assert.equal(stats().atk,101);assert(g.staffEvolve(s,'bloom'));assert.equal(stats().atk,139.38);
+  assert(g.staffEvolve(s,'bloom'));assert.equal(stats().atk,181.8);assert.equal(me.pieces,10);assert(!g.staffEvolve(s,'bloom'));
+  g.staffGain(s,'bloom',25000);assert.equal(stats().lv,30);s.keeper=g.keeperFrom({lv:110});assert.equal(stats().lv,100);
+  assert(!g.staffAssign(s,'bloom','온천'));assert(g.staffAssign(s,'bloom','농장'));
+  own(s,'dusk');assert(!g.staffAssign(s,'dusk','농장'));
+  assert(g.staffAssign(s,'bloom','식당'));assert(g.staffAssign(s,'dusk','농장'));
+  assert.equal(g.staffPrice(s,{price:1000}),1100);assert.equal(reload(s).staff.bloom.place,'식당');
+  assert.equal(g.staffCapacity(s,'농장'),1);
+}
+for(const [id,star,minute,percent,yieldCount] of [['bloom',1,420,90,1],['bloom',2,420,85,1],['bloom',3,420,85,1],
+ ['dusk',1,1260,100,3],['dusk',2,1259,100,1],['dusk',2,1260,70,3],['dusk',3,419,70,3],['dusk',3,420,100,1]]){
+  let s=fresh();own(s,id,star);g.staffAssign(s,id,'농장');
+  const seed=g.FARM_SEEDS[0];s.guestWorld.items[seed.id]=1;
+  assert(g.plantFarm(s,seed.id,minute,now));assert.equal(s.farmPlot.readyAt-now,percent*hour/100);
+  g.staffAssign(s,id,'');s=reload(s);
+  assert.equal(g.harvestFarm(s,now+12*hour).amount,yieldCount);
+  assert.equal(g.harvestFarm(s,now+12*hour),null);
+}
+{
+  let s=fresh();own(s,'dusk',2);g.staffAssign(s,'dusk','농장');
+  const total=()=>Object.entries(s.guestWorld.items).reduce((a,[id,n])=>a+(id.startsWith('crop:')?n:0),0);
+  const midnight=Date.UTC(2026,11,26,15);
+  g.staffJobs(s,s.t,midnight-1);assert.equal(total(),5);
+  g.staffAssign(s,'dusk','');g.staffAssign(s,'dusk','농장');s=reload(s);g.staffJobs(s,s.t,midnight-1);assert.equal(total(),5);
+  g.staffJobs(s,s.t,midnight);assert.equal(total(),10);
+}
+{
+  let s=fresh();own(s,'bloom');g.staffAssign(s,'bloom','농장');
+  const pref=s.staffAuto.농장,key=g.FARM_SEEDS[0].id;
+  s.guestWorld.items[key]=100;g.staffJobs(s,0,now);assert(!s.farmPlot);
+  pref.enabled=true;pref.blocked=[key];g.staffJobs(s,0,now);assert(!s.farmPlot);
+  pref.blocked=[];pref.grades=['고급'];g.staffJobs(s,0,now);assert(!s.farmPlot);
+  pref.grades=['일반'];s=reload(s);
+  const start=s.t;
+  const result=g.advance(36*hour,true,undefined,now);
+  assert.equal(result.ms,8*hour);assert.equal(s.t-start,8*hour);
+  assert.equal(s.staff.bloom.xp,80);assert.equal(s.guestWorld.items[key],73);
+  assert.equal(s.farmPlot.readyAt-now,18*60000);
+  g.staffWork(s,300000);s=reload(s);g.staffWork(s,780000);assert.equal(s.staff.bloom.xp,81);
+}
+{
+  let s=fresh();own(s,'bloom');g.staffAssign(s,'bloom','식당');
+  const r=g.RECIPE_CATALOG[0],cfg=s.staffAuto.식당;
+  s.gold=100000;s.guestWorld.recipes=[r.id];
+  for(const m of r.materials)s.guestWorld.items[m.id]=2*m.amount;
+  cfg.enabled=true;cfg.blocked=[r.materials[0].id];g.staffJobs(s,0,now);
+  assert(!s.cookingRecipe);cfg.blocked=[];g.staffJobs(s,0,now);
+  assert.equal(s.cookingRecipe,r.id);s=reload(s);g.advance(2*r.ms,true,undefined,now);
+  assert.equal(s.preparedDishes[r.id],2);assert.equal(s.gold,100000-2*r.gold);
+  assert(s.dishDisplay.includes(r.id));assert(!s.cookingRecipe);
+  g.takePreparedDish(s,r.id);g.takePreparedDish(s,r.id);assert(s.staffAlerts.includes('식당'));
+}
+// 기존 F 완료 기록을 살려 45곳 225스테이지를 진행한다. 인원이 없어도 입장, 첫 승리만 보상.
+{
+  let s=fresh(100);
+  s.battle.site=sites[17].id;s.battle.phase='done';s.battle.stage=5;
+  s.battle.cleared=Object.fromEntries(sites.slice(0,18).map(r=>[r.id,5]));
+  s=reload(s);assert.equal(s.battle.site,sites[18].id);
+  let stages=0;
+  for(let i=18;i<63;i++){
+    const site=sites[i],e=i<39,base=e?470+(i-18)*8:850+(i-39)*15;
+    assert.equal(site.rank,e?'E':'D');assert.equal(site.bossBonus,null);
+    assert.equal(g.crewLimit(s.battle),i<32?1:i<53?2:3);
+    for(let stage=1;stage<=5;stage++){
+      const m=g.battleMonster(site,stage);assert.equal(m.slots,0);
+      assert.equal(s.battle.site,site.id);assert(g.battleStart(s));assert(!s.battle.aid);
+      const b=s.battle,amount=Math.floor(base*(stage<4?40:stage===4?60:100)/100);
+      assert.equal(b.foe.hp,m.hp);assert.equal(b.stage,stage);assert(m.attack>0);
+      const bag={...s.guestWorld.items};
+      b.foe.hp=0;g.battleEarn(s);assert.equal(b.reward.exp,amount);
+      assert(b.reward.gold>0);assert.equal(b.reward.items.length,site.items.length?(stage===5?3:stage===4?2:1):0);
+      assert(!b.reward.bonus&&!b.reward.chest);assert.equal(b.pendingChests.length,0);
+      if(stage===5)s=reload(s);
+      for(const id of new Set(b.reward.items)){
+        assert.equal(s.guestWorld.items[id],(bag[id]||0)+b.reward.items.filter(key=>key===id).length,id);
+      }
+      assert(g.battleProceed(s));
+      if(stage===5)assert(g.battleChoose(s.battle,false));
+      stages++;
+    }
+  }
+  assert.equal(stages,225);assert.equal(reload(s).battle.phase,'done');
+}
+function fight(id,lv=100,star=2,stage=1){
+  const s=fresh(lv),b=enter(s,62,1);
+  own(s,id,star,99500);assert(g.staffToggleCrew(s,id));assert(g.battleStart(s));
+  assert(!g.staffToggleCrew(s,id));
+  if(stage>1){b.phase='ready';b.stage=stage;b.foe=null;assert(g.battleStart(s));}
   return s;
 }
-
-// 확률 합은 100%이고 1회에 여관 티켓 1장이다.
-assert.deepEqual(game.STAFF_GRADES.map(([, rate]) => rate), [7500, 2100, 300, 80, 18, 2]);
-assert.equal(game.STAFF_GRADES.reduce((sum, [, rate]) => sum + rate, 0), 10000);
-assert.equal(game.STAFF_TICKETS, 1);
-
-// 등급마다 직원이 정해지기 전에는 티켓을 쓰지 않는다.
-for (const list of [[], roster.slice(0, 2), roster.filter(one => one.grade !== 'S')]) {
-  const s = ready();
-  assert.equal(game.canDrawStaff(s, list), false);
-  assert.equal(game.drawStaff(s, () => 0, list), null);
-  assert.equal(s.innTickets, 3);
-}
-// 실제 명단에 있는 직원은 등급이 맞고 이름·그림이 있으며 id가 겹치지 않는다.
-for (const one of game.STAFF) assert(one.id && one.name && one.art && game.STAFF_GRADES.some(([g]) => g === one.grade));
-assert.equal(new Set(game.STAFF.map(one => one.id)).size, game.STAFF.length);
-
-// 개발판의 임시 직원은 등급마다 한 명이라 뽑기가 열린다. 임시 직원은 공개판에 나가지 않는다.
-assert.equal(game.staffReady(), true);
 {
-  const list = html.match(/const STAFF=\[\n([\s\S]*?)\n\];/)[1].split('\n').map(line => line.trim());
-  assert.deepEqual([list[0], list.at(-1)], ['/* DEV_ONLY_START */', '/* DEV_ONLY_END */']);
-  for (const one of game.STAFF.filter(one => one.id.startsWith('dummy-'))) {
-    const file = one.art.split('?')[0];
-    assert(file.startsWith('img/shop/staff-dummy/') && fs.existsSync(path.join(__dirname, '../dev', file)), file);
+  let s=fight('dusk');
+  for(let t=1;t<=3;t++){assert(g.battlePass(s.battle));g.battleMonsterTurn(s.battle);}
+  s=reload(s);const b=s.battle;assert.equal(b.aid.turn,3);
+  const attack=g.battleMonster(sites[62],1).attack,hp=b.hp,left=b.foe.hp;
+  assert(g.battlePass(b));const action=g.battleMonsterTurn(b);
+  assert.equal(b.hp,hp);assert.equal(action.hit,0);assert.equal(b.foe.hp,left-attack);
+  b.shield=100;
+  for(const [turn,roll,extra] of [[4,.299,1],[4,.30,0],[1,.20,1],[1,.7,0]]){
+    const mana=b.mana;b.aid.turn=turn;
+    assert.equal(g.staffRound(b,attack,()=>roll),0);assert.equal(b.mana,mana+extra);
   }
 }
-// 시험 스위치는 모험지 조건만 건너뛰고, 켠 상태가 저장에 남는다. 이상한 값은 끈 것으로 본다.
-{
-  const s = ready();
-  s.battle.cleared = {}; s.staffTrial = true;
-  assert.equal(game.canDrawStaff(s, roster), true);
-  s.innTickets = 0;
-  assert.equal(game.canDrawStaff(s, roster), false);
-  assert.equal(game.parseSave(JSON.stringify(s)).staffTrial, true);
-  assert.equal('staffTrial' in game.parseSave(JSON.stringify({...s, staffTrial: 'yes'})), false);
+for(const stage of [1,4,5]){
+  const s=fight('dusk',100,2,stage),b=s.battle;
+  const max=b.foe.hp;b.foe.hp-=10;b.aid.turn=7;
+  assert(g.battlePass(b));const action=g.battleMonsterTurn(b);
+  assert(action.ultimate);
+  assert.equal(b.foe.hp,stage===1?0:max-10-Math.floor(max*(stage===4 ? .5 : .3))-g.battleMonster(sites[62],stage).attack);
+  if(stage===1){assert.equal(b.phase,'won');assert.equal(b.reward.exp,478);assert(!g.battleMonsterTurn(b));}
 }
-
-// 상점이 열리고, F등급 모험지를 모두 끝내고, 티켓이 있어야 한다.
-for (const change of [s => s.inn = game.SHOP_INN - 1, s => s.innTickets = 0,
-  s => s.battle.cleared[game.BATTLE_SITES.at(-1).id] = 4, s => delete s.battle.cleared[game.BATTLE_SITES[0].id]]) {
-  const s = ready();
-  change(s);
-  assert.equal(game.canDrawStaff(s, roster), false);
-}
-assert.equal(game.canDrawStaff(ready(), roster), true);
-
-// 처음이면 직원, 겹치면 그 직원의 조각 10개.
-{
-  const s = ready();
-  assert.deepEqual(game.drawStaff(s, () => 0, roster), {item: roster[0], pieces: 0});
-  assert.deepEqual([s.innTickets, s.staff], [2, {E1: {pieces: 0}}]);
-  assert.equal(game.drawStaff(s, () => 0, roster).pieces, 10);
-  assert.deepEqual([s.innTickets, s.staff], [1, {E1: {pieces: 10}}]);
-}
-// 표의 확률과 실제 확률이 같다: 1만 칸을 빠짐없이 뽑아 센다.
-{
-  const count = {};
-  for (let i = 0; i < 10000; i++) {
-    const s = ready(), rolls = [i / 10000 + 1e-9, .5];
-    const {item} = game.drawStaff(s, () => rolls.shift(), roster);
-    count[item.id] = (count[item.id] || 0) + 1;
+for(const [lv,star] of [[99,2],[100,1],[60,1],[40,1],[39,1]]){
+  const s=fight('dusk',lv,star,5),b=s.battle;
+  for(let turn=5;turn<=8;turn++){
+    const before=b.foe.hp;b.aid.turn=turn;const hit=g.staffRound(b,44,()=>1);
+    assert(!b.aid.ultimate);assert.equal(hit,turn===8&&lv>=60?0:44);
+    assert.equal(before-b.foe.hp,turn===8?(lv>=60?44:0):lv>=40?Math.floor(g.staffStats(s,'dusk').atk*.5):0);
   }
-  assert.deepEqual(count, Object.fromEntries(game.STAFF_GRADES.map(([grade, rate]) => [grade + 2, rate])));
 }
-// 저장: 옛 기록에는 빈칸으로 생기고, 잘못된 값은 버린다.
 {
-  const s = game.newState();
-  delete s.staff;
-  assert.deepEqual(game.parseSave(JSON.stringify(s)).staff, {});
-  assert.deepEqual(game.staffFrom({E1: {pieces: 20}, S2: {pieces: -3}, none: {pieces: 5}, D1: null}, roster), {E1: {pieces: 20}, S2: {pieces: 0}});
-  assert.deepEqual(game.staffFrom('x', roster), {});
+  const s=fresh(100),b=enter(s,18);own(s,'bloom');
+  assert(g.staffAssign(s,'bloom','식당'));assert(g.staffToggleCrew(s,'bloom'));
+  own(s,'dusk');assert(!g.staffToggleCrew(s,'dusk'));
+  assert(g.battleStart(s));b.foe.hp=1;b.aid.turn=2;
+  g.battlePass(b);g.battleMonsterTurn(b);
+  assert.equal(s.staff.bloom.xp,188);assert.equal(s.staff.bloom.place,'식당');
+  b.phase='ready';b.foe=null;assert(g.battleStart(s));b.foe.hp=0;g.battleEarn(s);
+  assert.equal(b.reward.exp,0);assert.equal(s.staff.bloom.xp,188);
 }
-// 뽑기 화면의 주인공은 가장 높은 등급의 가장 새것이다.
-assert.equal(game.newestTop(game.staffPools(roster)).id, 'S2');
-assert.equal(game.newestTop(game.staffPools([])), undefined);
-assert.equal(game.newestTop(game.COSTUME_POOLS), game.COSTUME_POOLS.at(-1).items.at(-1));
-console.log('직원 뽑기 확인 끝');
+for(const row of g.STAFF){
+  const s=fight(row.id,100,3,5),b=s.battle;
+  for(let t=1;t<=16;t++){
+    b.foe.hp=3500;b.hp=50;b.aid.turn=t;
+    const hit=g.staffRound(b,43,()=>.1);
+    assert(Number.isSafeInteger(hit)&&hit>=0&&hit<=43,row.id);
+    assert(Number.isSafeInteger(b.foe.hp)&&b.foe.hp>=0&&Number.isSafeInteger(b.hp),row.id);
+  }
+}
+{
+  const s=fresh(),dish=g.RECIPE_CATALOG[0];
+  own(s,'hero1',2);g.staffAssign(s,'hero1','온천');
+  assert.equal(g.staffServiceChance(s,{id:'hot-spring'}),.13);
+  g.staffAssign(s,'hero1','식당');assert.equal(g.nextEnhanceChance(s),.515);
+  own(s,'h001');g.staffAssign(s,'h001','온천');
+  const stay={left:hour,total:hour,kind:'service',extraRolls:0,welcome:true};
+  g.beginService(g.GUESTS[0],stay,g.HOT_SPRING);
+  assert.equal(stay.service.ratePerBlock,8);
+  own(s,'wolf');g.staffAssign(s,'h001','');g.staffAssign(s,'wolf','온천');
+  withRoll(.19,()=>assert.equal(g.staffBath(s,{id:'hot-spring',started:0,until:600000,ratePerBlock:9}),9));
+  withRoll(.20,()=>assert.equal(g.staffBath(s,{id:'hot-spring',started:0,until:600000,ratePerBlock:9}),0));
+  own(s,'novice');g.staffAssign(s,'novice','찜질방');
+  assert.equal(g.staffServiceChance(s,{id:'sauna'}),.01);
+  own(s,'wizard');g.staffAssign(s,'hero1','');g.staffAssign(s,'wizard','식당');
+  assert.equal(g.kitchenDuration(dish),Math.round(dish.ms*.97));
+}
+{
+  const s=fight('bloom',60,3,5),b=s.battle,p=g.staffStats(s,'bloom');
+  b.hp=20;
+  for(let t=3;t<=5;t++){
+    b.aid.turn=t;
+    const before=b.foe.hp;
+    g.staffRound(b,10);
+    assert.equal(before-b.foe.hp,Math.floor(p.atk*(t===3 ? .8 : t===4?1.3:0)));
+  }
+  assert.equal(b.hp,20+Math.floor(p.hp*.08));
+}
+console.log('직원 뽑기 확인 끝 · 22명 · 확률 10000구간 · 진화/배치/일일 보상 · 36시간 이탈 · E·D 225스테이지 · 반사/빙의/지속 피해/궁극기');
