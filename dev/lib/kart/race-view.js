@@ -36,7 +36,7 @@ const crowd=window.createGuests(env),world=window.createWorld(scene,track,crowd,
 const post=window.Race.pointAt(track,-1.1),signal=window.createSignal(scene,env,crowd,{x:post.x,y:H(post.x,post.z)+3.4,z:post.z,a:post.a,size:.54},calm);
 const make=window.createKartModel(env),kart=make(false),ghost=make(true);scene.add(kart.root,ghost.root);ghost.show(false);
 // 달릴 때 보이는 카트와 주인의 크기. 모형만 줄이며 닿는 폭과 카메라는 그대로다. 결과 무대는 손님과 키를 맞춘 자리라 줄이지 않는다.
-const SIZE=.8;let fit=SIZE;const resizeKart=n=>{fit=n;kart.root.scale.setScalar(n);ghost.root.scale.setScalar(n);};resizeKart(SIZE);
+const SIZE=.9,BACK=8.7,UP=4,AIM=.45;let fit=SIZE;const resizeKart=n=>{fit=n;kart.root.scale.setScalar(n);ghost.root.scale.setScalar(n);};resizeKart(SIZE);
 // 그림자를 끈 느린 기기에서 카트 밑에 까는 동그란 그림자
 const soft=paint(128,128,(g)=>{const s=g.createRadialGradient(64,64,8,64,64,62);s.addColorStop(0,'rgba(40,20,20,.75)');s.addColorStop(1,'rgba(40,20,20,0)');g.fillStyle=s;g.fillRect(0,0,128,128);});
 const drop=new T.Mesh(new T.PlaneGeometry(3.6,5),new T.MeshBasicMaterial({map:soft,transparent:true,depthWrite:false,opacity:.5}));scene.add(drop);
@@ -184,8 +184,8 @@ const DIVE=.6,ROUND=8.6,TURN=3.75,END=ROUND+TURN,KART=track.length-7,
   WIDE=keys([[280,8],[440,6.5],[490,6],[600,7],[900,7],[960,4],[985,2]]),
   AHEAD=keys([[280,46],[460,40],[900,42],[KART-9,14]]),
   // 카트를 도는 각도(뒤 0, 왼쪽 90, 앞 180, 오른쪽 270), 떨어진 거리, 높이, 화각. 0은 다가온 때, 1은 뒤에 앉은 때
-  SPIN=keys([[0,0],[.1,10],[.2,40],[.34,94],[.53,176],[.74,270],[.9,336],[1,360]]),FAR=keys([[0,9],[.32,5.5],[.53,5.3],[.76,6],[1,7.3]]),
-  LIFT=keys([[0,1.6],[.32,1.15],[.53,1.05],[.72,1.2],[.86,2],[1,3.95]]),LENS=keys([[0,57],[.32,44],[.53,40],[.76,46],[1,58]]),STEER=keys([[0,0],[.2,.7],[.42,-.7],[.6,.5],[.8,0]]);
+  SPIN=keys([[0,0],[.1,10],[.2,40],[.34,94],[.53,176],[.74,270],[.9,336],[1,360]]),FAR=keys([[0,9],[.32,5.5],[.53,5.3],[.76,6],[1,BACK]]),
+  LIFT=keys([[0,1.6],[.32,1.15],[.53,1.05],[.72,1.2],[.86,2],[1,UP]]),LENS=keys([[0,57],[.32,44],[.53,40],[.76,46],[1,58]]),STEER=keys([[0,0],[.2,.7],[.42,-.7],[.6,.5],[.8,0]]);
 // 급한 굽이도 부드럽게 돌도록 앞뒤 길을 고르게 섞은 자리. gap이 클수록 넓게 돈다
 function glide(o,along,up,gap){o.set(0,0,0);for(let i=-5;i<=5;i++){const p=window.Race.pointAt(track,along+i*gap*.8);o.x+=p.x/11;o.z+=p.z/11;o.y+=(H(p.x,p.z)+up)/11;}return o;}
 let wide=1;
@@ -208,7 +208,7 @@ function shoot(k,t){
   }
   if(w>0){
     const a=SPIN(u)*Math.PI/180,r=FAR(u),sit=smooth((u-.7)/.3);spot(CF,-Math.cos(a)*r,Math.sin(a)*r,LIFT(u)).lerp(SKY,smooth((u-.86)/.14));
-    spot(MID,.25,0,1.4+.06*Math.cos(a)).lerp(SKY.set(k.x+F[0]*5,lift+.85,k.z+F[1]*5),sit);const zoom=mix(LENS(u)*(tall?1.4:1),homeFov,sit);
+    spot(MID,.25,0,1.4+.06*Math.cos(a)).lerp(SKY.set(k.x+F[0]*5,lift+AIM,k.z+F[1]*5),sit);const zoom=mix(LENS(u)*(tall?1.4:1),homeFov,sit);
     if(w<1){cam.position.lerp(CF,w);LK.lerp(MID,w);lens=mix(lens,zoom,w);}else{cam.position.copy(CF);LK.copy(MID);lens=zoom;}
   }
   cam.fov=lens;cam.up.set(0,1,0);cam.lookAt(LK);cam.rotateZ(bank);
@@ -218,6 +218,7 @@ function shoot(k,t){
 const around=t=>smooth((t-ROUND)/.7)*(1-smooth((t-END+.7)/.7));
 // ---- 카메라 ----
 let follow=1,pull=0,boosting=0,yaw=0,fov=62,lift=0,shake=0,time=0,w=1,h=1,ratio=1,spin=0;
+const INNER=10.2; // 카메라가 길 가운데에서 벗어나는 거리. 여기부터 천천히 눌러 11.7m를 넘지 않는다
 function snap(k){pull=0;yaw=k.a;lift=H(k.x,k.z);tracks=null;skidPos.fill(0);skid.attributes.position.needsUpdate=true;}
 // 놀이 칸의 크기에 맞춘다. 창을 통째로 키워 보여 주면(scaleDialog) 화면에 보이는 크기만큼 촘촘하게 그린다.
 function resize(width=w,height=h){w=Math.max(1,width);h=Math.max(1,height);const drawn=canvas.getBoundingClientRect().width/canvas.offsetWidth||1;renderer.setPixelRatio(ratio*Math.min(1.75,(devicePixelRatio||1)*drawn));renderer.setSize(w,h,false);cam.aspect=w/h;}
@@ -270,10 +271,12 @@ return {resize,H,snap,kart,ghost,scene,cam,renderer,filmLength:END,filmWarm:[ROU
     const base=cam.aspect<1?76:58;fov+=((base+(calm||film!==null?0:big?17:kind?10:clamp(k.v/44)*4))-fov)*(1-Math.exp(-5*dt));
     if(k.hit>.25&&!calm)shake=Math.max(shake,.12+.5*(k.jolt??.8));shake*=Math.exp(-7*dt);
     if(kind>boosting){if(!calm&&film===null)pull=big?1.7:.8;ringAge=0;burst.material.color.set(big?'#ffd35a':'#8fdcff');burst.rotation.y=Math.random()*TAU;if(!calm)kickoff(k,big);}boosting=kind;pull*=Math.exp(-2.1*dt);
-    const back=7.3+pull+shot*.6,up=3.95-shot*1.7,turn=yaw+shot*.95,jx=(Math.random()-.5)*shake,jy=(Math.random()-.5)*shake;
-    const cx=k.x-Math.sin(turn)*back,cz=k.z-Math.cos(turn)*back,on=5;
+    const back=BACK+pull+shot*.6,up=UP-shot*1.7,turn=yaw+shot*.95,jx=(Math.random()-.5)*shake,jy=(Math.random()-.5)*shake;
+    let cx=k.x-Math.sin(turn)*back,cz=k.z-Math.cos(turn)*back;const on=5;
+    // 벽 곁에서 꺾어도 카메라는 울타리를 넘지 않는다. 넘어가면 울타리와 손님이 카트를 가린다.
+    if(film===null&&!stage){const at=window.Race.locate(track,cx,cz),far=Math.abs(at.side);if(far>INNER){const cut=(far-INNER-1.5*(1-Math.exp((INNER-far)/1.5)))*Math.sign(at.side);cx-=Math.cos(at.a)*cut;cz+=Math.sin(at.a)*cut;}}
     cam.position.set(cx+jx,Math.max(lift+up,H(cx,cz)+1.3)+jy,cz);
-    cam.fov=fov;cam.lookAt(k.x+Math.sin(turn)*on+jx,lift+.85+jy,k.z+Math.cos(turn)*on);
+    cam.fov=fov;cam.lookAt(k.x+Math.sin(turn)*on+jx,lift+AIM+jy,k.z+Math.cos(turn)*on);
     // 무대에서는 카메라가 카트 앞을 천천히 오간다. 화면이 좁으면 그만큼 물러선다.
     // 처음에는 뒷바퀴 곁에서 낮게 돌아 나와 앞에 선다.
     if(stage){spin+=dt;const q=calm?1:clamp(since/2),e=1-(1-q)**3,a=setups[stage].look+(calm?0:Math.sin(spin*.22)*.07*e)-(1-e)*1.5,need=Math.max(1,1.42/cam.aspect),near=Math.min(need,1.4),d=mix(4.9,S.d*near,e),y=k.y0+(1-e)*.35;yaw=a+Math.PI;fov=Math.atan(Math.tan(mix(46,S.fov,e)*Math.PI/360)*need/near)*360/Math.PI; /* 세로 화면에서는 더 물러서면 집 벽에 들어가므로 넓게 본다 */ cam.fov=fov;

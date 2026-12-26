@@ -979,6 +979,21 @@ def check_dance_headroom(browser, url):
 
 def check_record_position(page):
     """Center the record group in the space between the actual progress and controls."""
+    if page.locator(".adv-play > .kart").count() and page.viewport_size["width"] >= 960:
+        # The kart keeps its road view tall: lap, time, records and buttons share one row without touching.
+        row = page.locator(".adv-head").evaluate("""head => {
+            const parts = ['.adv-goal', '.adv-time', '.adv-leader', '.adv-best', '.adv-help', '.adv-giveup']
+                .map(sel => head.querySelector(sel)?.getBoundingClientRect()).filter(Boolean);
+            const mid = r => (r.top + r.bottom) / 2, box = head.getBoundingClientRect();
+            const name = head.querySelector('.adv-leader bdi').getBoundingClientRect(),
+                  time = head.querySelector('.adv-leader b').getBoundingClientRect();
+            return {fits: head.scrollWidth <= head.clientWidth,
+                apart: parts.every((r, i) => !i || r.left - parts[i-1].right >= 6),
+                level: parts.every(r => Math.abs(mid(r) - mid(parts[0])) < 2),
+                name: name.right < time.left, low: box.height <= innerHeight * .085};
+        }""")
+        assert all(row.values()), row
+        return
     assert page.locator(".adv-hud").evaluate("""hud => {
         const rect = sel => hud.querySelector(sel).getBoundingClientRect();
         const records = rect('.adv-records'), left = records.left - rect('.adv-goal').right;
