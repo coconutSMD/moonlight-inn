@@ -1910,10 +1910,59 @@ def prepare_battle(art, check_only):
         save(queue, Path('dev/img/battle/queue.webp'))
     print(f'전투 배경, 판, 마법, 장비 상자 등 {len(sizes)}장 확인')
 
+def staff_fx_sheet(job):
+    source, output, check_only = job
+    with Image.open(source) as im:
+        rgba = im.convert('RGBA')
+    if not check_only:
+        save(rgba, output)
+    return rgba.size
+
+
+def prepare_staff_fx(art, check_only):
+    """직원 전투 스킬 이펙트. 원본은 art/battle/staff-fx/, 규칙은 docs/직원-이펙트.md. 개발판에만 넣는다."""
+    import hashlib
+    from concurrent.futures import ProcessPoolExecutor
+    src, dest = Path(art) / 'battle' / 'staff-fx', Path('dev/img/staff-fx')
+    clips = json.loads((src / 'clips.json').read_text(encoding='utf-8'))
+    names = [f'{name}_star{star}' for name in clips for star in (1, 2, 3)]
+    if {p.stem for p in src.glob('*.png')} != set(names):
+        sys.exit('art/battle/staff-fx: clips.json과 그림 이름이 달라요')
+    jobs = [(str(src / (name + '.png')), str(dest / (name + '.webp')), check_only) for name in names]
+    with ProcessPoolExecutor() as pool:
+        sizes = dict(zip(names, pool.map(staff_fx_sheet, jobs)))
+    # 몬스터 몸의 테두리(256px 칸 기준). 이펙트 크기와 머리 위·발밑 자리를 여기에 맞춘다.
+    foes = []
+    with Image.open(Path(art) / 'battle' / 'enemies.png') as atlas:
+        alpha = atlas.getchannel('A').point(lambda a: 255 if a >= 96 else 0)
+        for i in range(44):
+            x, y = i % 8 * 256, i // 8 * 256
+            foes.append(alpha.crop((x, y, x+256, y+256)).getbbox())
+    data = {'foes': foes, 'clips': {}}
+    for name, clip in clips.items():
+        w, h = clip.get('cell', [192, 192])
+        for star, frames in enumerate(clip['frames'], 1):
+            if sizes[f'{name}_star{star}'] != (w * 4, -(-frames // 4) * h):
+                sys.exit(f'{name}_star{star}: {w}x{h} 네 열, {frames}장 확인')
+        # h: 그림마다의 주소 지문(별 1·2·3)
+        data['clips'][name] = {**{k: v for k, v in clip.items() if k not in ('staff', 'skill', 'part')},
+                               'h': [hashlib.sha256((dest / f'{name}_star{star}.webp').read_bytes()).hexdigest()[:8] for star in (1, 2, 3)]}
+    text = json.dumps(data, separators=(',', ':')) + '\n'
+    output = dest / 'clips.json'
+    if not check_only:
+        output.write_text(text, encoding='utf-8', newline='\n')
+    elif output.read_text(encoding='utf-8') != text:
+        sys.exit('직원 이펙트 자료를 다시 만들어 주세요')
+    print(f'직원 이펙트 {len(clips)}종, 그림 {len(names)}장 확인')
+
+
 def main():
     args = [a for a in sys.argv[1:] if not a.startswith('--')]
     check_only = '--check' in sys.argv
     art = args[0] if args else 'art'
+    if '--dev-staff-fx' in sys.argv:
+        prepare_staff_fx(art, check_only)
+        return
     if '--dev-battle' in sys.argv:
         prepare_battle(art, check_only)
         return

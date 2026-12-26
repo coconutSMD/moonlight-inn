@@ -13,9 +13,9 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
 <!-- The first screen uses these three fonts; start them with the page instead of after the styles. -->
-<link rel="preload" href="fonts/Paperlogy-4Regular.woff2?h=da70da92" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="fonts/Paperlogy-5Medium.woff2?h=cd4a4b41" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="fonts/heading.woff2?h=af04c6ef" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/Paperlogy-4Regular.woff2?h=7b80622d" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/Paperlogy-5Medium.woff2?h=e653f5c1" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/heading.woff2?h=4e700fe6" as="font" type="font/woff2" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Jua&display=swap" rel="stylesheet">
@@ -121,12 +121,12 @@ textarea{
 #world .grass.gust{animation:gust 2.4s steps(24,jump-none) 1}
 @keyframes gust{from{background-position-y:0}to{background-position-y:var(--gend)}}
 /* Gmarket Sans Medium · short labels and figures */
-@font-face{font-family:InnDisplay;src:url(fonts/GmarketSansTTFMedium.woff2?h=54abbf14) format('woff2');font-weight:500;font-display:swap}
-@font-face{font-family:SignHeading;src:url(fonts/heading.woff2?h=af04c6ef) format('woff2');font-display:swap}
-@font-face{font-family:SignCountdown;src:url(fonts/countdown.woff2?h=9b218bc6) format('woff2');font-display:swap}
-@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-3Light.woff2?h=e8ebfb1b) format('woff2');font-weight:300;font-display:swap}
-@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-4Regular.woff2?h=da70da92) format('woff2');font-weight:400;font-display:swap}
-@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-5Medium.woff2?h=cd4a4b41) format('woff2');font-weight:500;font-display:swap}
+@font-face{font-family:InnDisplay;src:url(fonts/GmarketSansTTFMedium.woff2?h=d21092f1) format('woff2');font-weight:500;font-display:swap}
+@font-face{font-family:SignHeading;src:url(fonts/heading.woff2?h=4e700fe6) format('woff2');font-display:swap}
+@font-face{font-family:SignCountdown;src:url(fonts/countdown.woff2?h=75613e39) format('woff2');font-display:swap}
+@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-3Light.woff2?h=88fdb295) format('woff2');font-weight:300;font-display:swap}
+@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-4Regular.woff2?h=7b80622d) format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-5Medium.woff2?h=e653f5c1) format('woff2');font-weight:500;font-display:swap}
 .build-sign{
   position:absolute;left:618px;top:607px;transform:translate(-50%,-100%);width:9.5em;aspect-ratio:264/167;
   background:url(img/build-sign.webp?h=6266943f) center/contain no-repeat;pointer-events:none;
@@ -2240,9 +2240,9 @@ body:has(#device-gate:not([hidden])) .mm-pop{display:none}
 .field-open{position:absolute;inset:0;width:100%;height:100%;border-radius:4px}
 
 /* Guestbook. The game keeps its own header and navigation around the open book. */
-@font-face{font-family:GuestbookSerif;src:url(fonts/guestbook-serif.woff2?h=a79efdff) format('woff2');font-display:swap}
-@font-face{font-family:GuestbookSans;src:url(fonts/guestbook-sans.woff2?h=d8a27529) format('woff2');font-display:swap}
-@font-face{font-family:MemomentKkukkukk;src:url(fonts/dodoring-letter.woff2?h=f064e0de) format('woff2');font-display:swap}
+@font-face{font-family:GuestbookSerif;src:url(fonts/guestbook-serif.woff2?h=7713363e) format('woff2');font-display:swap}
+@font-face{font-family:GuestbookSans;src:url(fonts/guestbook-sans.woff2?h=42927435) format('woff2');font-display:swap}
+@font-face{font-family:MemomentKkukkukk;src:url(fonts/dodoring-letter.woff2?h=50a7fa5d) format('woff2');font-display:swap}
 body.page #view.reading{
   --book-grain:url(img/guestbook/paper.webp?h=b3a7c065);
   padding:0;background:var(--book-grain),radial-gradient(ellipse at 50% 32%,#4a3829,#2e241c 58%,#1c1713 99%);
@@ -6362,7 +6362,7 @@ const EDITION='dev';
 const PUBLIC=EDITION==='public';
 // 공개판은 개업이 1.0이고 올릴 때마다 1.1, 1.2…로 오른다. 개발판은 공개판을 올릴 때마다 1.0으로 돌아가
 // 그 공개판과 같은 게임에서 다시 시작하고, 다음 공개판에는 개발판 1.0부터 마지막 버전까지의 내용이 들어간다.
-const PUBLIC_VERSION='1.8.7',DEV_VERSION='2.1';
+const PUBLIC_VERSION='1.8.7',DEV_VERSION='2.3';
 // 개업 이후의 저장만 공개판에서 이어 한다. 올리면 공개판 진행 기록이 한 번 모두 새로 시작된다.
 const SAVE_SEASON=1;
 const RES=['gold','food','wood','herb','ore'];
@@ -8076,6 +8076,10 @@ function chamusaeBook(s){
 // 업데이트 뉴스는 최신 기사가 맨 위.
 /* DEV_ONLY_START */
 const DEV_NEWS=[
+  {v:'2.3',id:'dev-p1.8.7-v2.3',date:'2026.12.26',time:'21:04',sections:[
+    {title:'카트 경주의 드리프트가 바뀌었어요',notes:['이제 드리프트 버튼을 누르고 있는 동안만 미끄러져요. 버튼을 떼면 곧 드리프트가 끝나요.']}]},
+  {v:'2.2',id:'dev-p1.8.7-v2.2',date:'2026.12.26',time:'20:48',sections:[
+    {title:'직원 스킬 이펙트',notes:['전투에서 동료가 스킬을 쓸 때 스킬마다 다른 이펙트가 나와요. 별이 오르면 더 화려해져요.','약해짐, 매움, 용기처럼 걸려 있는 상태는 머리 위 표시로 볼 수 있어요.','설정의 개발판 도구에서 이펙트를 하나씩 골라 볼 수 있어요. 전설 1과 레전드 1의 이펙트는 아직 없어요.']}]},
   {v:'2.1',id:'dev-p1.8.7-v2.1',date:'2026.12.26',time:'20:33',sections:[
     {title:'카트 경주가 더 부드러워졌어요',notes:['달리는 동안 화면이 버벅이던 문제를 고쳤어요.']},
     {title:'카트 경주의 풍경이 바뀌었어요',notes:['출발문과 화살표판, 나무와 꽃, 여관과 상점가, 하늘이 새 모습으로 바뀌었어요.','부스터 불꽃과 드리프트 연기, 바퀴 자국도 새로워졌어요.']}]},
@@ -14595,7 +14599,7 @@ const WORLD={"phases":{"dawn":{"bg":"img/sky/dawn/bg.webp?h=bd87ecd8","top":"#10
 // ===== ASSET HASH START =====
 // tools/prep-assets.py 가 만든 값. 손으로 고치지 말고 도구를 다시 돌린다.
 const ASSET_HASH={"img/items/bat-wing.webp":"f74f3e53","img/items/boar-meat.webp":"dcbe74d4","img/items/bone.webp":"147b8ef5","img/items/borders/border-hero.webp":"fbe3a385","img/items/borders/border-high.webp":"4d4f9d0c","img/items/borders/border-legend.webp":"18de10a6","img/items/borders/border-legendary.webp":"54fd6944","img/items/borders/border-rare.webp":"dae0d267","img/items/borders/border-uncommon.webp":"5958eb5e","img/items/borders/border-unique.webp":"a9ead758","img/items/broken-arrow.webp":"a6e75e33","img/items/crops/blueberry.webp":"e5625b9a","img/items/crops/carrot.webp":"7aa0de53","img/items/crops/corn.webp":"48c45b2a","img/items/crops/eggplant.webp":"37cef832","img/items/crops/flame-chili.webp":"a8414a68","img/items/crops/galaxy-bean.webp":"56d8524e","img/items/crops/ghost-pumpkin.webp":"f74b68ff","img/items/crops/golden-wheat.webp":"f4c78bad","img/items/crops/moonlight-lotus.webp":"d53b99c4","img/items/crops/moonlight-mushroom.webp":"3ea1380e","img/items/crops/phoenix-fruit.webp":"6d52f58b","img/items/crops/potato.webp":"8027bd8d","img/items/crops/pumpkin.webp":"73423568","img/items/crops/radish.webp":"4851a894","img/items/crops/rainbow-corn.webp":"97f23399","img/items/crops/solar-watermelon.webp":"9a3e745f","img/items/crops/starlight-grape.webp":"77477640","img/items/crops/sunset-apple.webp":"320bc307","img/items/crops/sunset-peach.webp":"770bbd19","img/items/crops/sunshine-melon.webp":"7d777973","img/items/crops/sunshine-strawberry.webp":"b95d4f43","img/items/crops/sweet-potato.webp":"dd9aa394","img/items/crops/tomato.webp":"86eed6b8","img/items/crops/twilight-pomegranate.webp":"a4fab417","img/items/goblin-dagger.webp":"48817cb5","img/items/gravel.webp":"b79af797","img/items/leaf.webp":"79e6ed87","img/items/leather.webp":"12abd248","img/items/mana-stone-fragment.webp":"3b184e02","img/items/pebble.webp":"102db566","img/items/rope.webp":"e89bc188","img/items/rusty-key.webp":"8ff28b7c","img/items/skeleton-bone-fragment.webp":"b32f0831","img/items/slime-jelly.webp":"4bcab4a1","img/items/spider-silk.webp":"1a4d430a","img/items/troll-hide.webp":"279d79ed","img/items/twig.webp":"edd6e24c","img/items/venom-stinger.webp":"888a5b48","img/items/wild-mushroom.webp":"9e6d0295","img/items/wolf-tooth.webp":"4cb3d9af","img/items/worn-glove.webp":"50a10c83","img/farm/crops-0.webp":"0d7b9b85","img/farm/crops-1.webp":"a52b7fd8","img/farm/crops-2.webp":"8e56f818","img/farm/crops-3.webp":"9c175c40","img/farm/crops-4.webp":"67f110b3","img/farm/crops-5.webp":"58592b1e","img/farm/crops-6.webp":"18f9c3bf","img/farm/crops-7.webp":"68ae43f1","img/farm/ground.webp":"7a64bcad","img/farm/meadow/basket.webp":"f8bfa76a","img/farm/meadow/decor.webp":"4422dde9","img/farm/meadow/shoot.webp":"9d486029","img/farm/meadow/wheat.webp":"e5cfcb7a","img/farm/meadow/wood.webp":"8cdf0e75","img/farm/still.webp":"98f250ed","img/farm/unknown-seed.webp":"2614c57f","img/farm/wind.webp":"ff7b8cb7","img/guestbook/catalog/anonymous-guest.webp":"46137f7e","img/guestbook/catalog/bag.webp":"54bc5551","img/guestbook/catalog/chest.webp":"7acd99be","img/guestbook/catalog/mushroom-soup.webp":"1b58e33c","img/guestbook/catalog/oakleaf-potion.webp":"a4b8ea3a","img/guestbook/catalog/wooden-cookbook.webp":"d4413820","img/tutorial/bag-items.webp":"c3bcd972","img/tutorial/bathing.webp":"cdc91759","img/tutorial/guest-cards.webp":"0db8839f","img/tutorial/item-sale.webp":"d454b4b7","img/tutorial/merchant-level.webp":"1d96952d","img/tutorial/merchant-loot.webp":"37206ff0","img/tutorial/merchant-shelf.webp":"fdba49d0","img/tutorial/merchant-visit.webp":"119f0df1","img/tutorial/return-gift.webp":"7e9337f1","img/tutorial/spring-hours.webp":"d473d2b6","img/tutorial/walking.webp":"78d61a86","img/restaurant/order-tickets/apple-carrot-juice.webp":"bdc9aefc","img/restaurant/order-tickets/baked-apple.webp":"6e935cc7","img/restaurant/order-tickets/bean-bone-stew.webp":"591548c8","img/restaurant/order-tickets/bean-stew.webp":"7514d1a3","img/restaurant/order-tickets/blueberry-jam.webp":"0f2202de","img/restaurant/order-tickets/blueberry-pudding.webp":"0146f139","img/restaurant/order-tickets/boar-barbecue.webp":"5b283480","img/restaurant/order-tickets/bone-soup.webp":"a6143b28","img/restaurant/order-tickets/braised-radish.webp":"1935e398","img/restaurant/order-tickets/candied-sweet-potato.webp":"7d10e6e6","img/restaurant/order-tickets/carrot-sticks.webp":"e031231e","img/restaurant/order-tickets/chili-stir-fry.webp":"c582e9b6","img/restaurant/order-tickets/chill.webp":"e8b8ca3d","img/restaurant/order-tickets/coin.webp":"88a29548","img/restaurant/order-tickets/cookbook.webp":"ba677bdd","img/restaurant/order-tickets/corn-soup.webp":"6f5420bd","img/restaurant/order-tickets/crate.webp":"8b0db1d5","img/restaurant/order-tickets/eggplant-wing-stir-fry.webp":"a8cbcdbb","img/restaurant/order-tickets/flip.webp":"d02654fc","img/restaurant/order-tickets/frame.webp":"ea5044f6","img/restaurant/order-tickets/fried-bat-wings.webp":"e3facc88","img/restaurant/order-tickets/fruit-shaved-ice.webp":"bf516d6b","img/restaurant/order-tickets/fruit-stew.webp":"a4c360aa","img/restaurant/order-tickets/grape-jelly.webp":"4b15e0b2","img/restaurant/order-tickets/grape-juice.webp":"c423a21f","img/restaurant/order-tickets/grilled-corn.webp":"4b8adc28","img/restaurant/order-tickets/grilled-eggplant.webp":"8989d3e9","img/restaurant/order-tickets/grilled-mushrooms.webp":"fea7287e","img/restaurant/order-tickets/header.webp":"6d5e2600","img/restaurant/order-tickets/lock.webp":"1221cb09","img/restaurant/order-tickets/lotus-set.webp":"c8ecee07","img/restaurant/order-tickets/lotus-tea.webp":"3a728406","img/restaurant/order-tickets/melon-shaved-ice.webp":"f71b3c7d","img/restaurant/order-tickets/mushroom-pudding.webp":"8dca65e5","img/restaurant/order-tickets/mushroom-risotto.webp":"b0a8cd69","img/restaurant/order-tickets/mushroom-skewers.webp":"55c64d1a","img/restaurant/order-tickets/panel-wood.webp":"7ae26fc8","img/restaurant/order-tickets/peach-pie.webp":"e232c119","img/restaurant/order-tickets/pomegranate-jelly.webp":"500f1b06","img/restaurant/order-tickets/popcorn.webp":"e6b3c960","img/restaurant/order-tickets/potato-mushroom-stir-fry.webp":"079fb280","img/restaurant/order-tickets/preserved-peaches.webp":"82a638f8","img/restaurant/order-tickets/pumpkin-pie.webp":"d2a0e75c","img/restaurant/order-tickets/pumpkin-porridge.webp":"959f7db2","img/restaurant/order-tickets/pumpkin-pudding.webp":"a8a75815","img/restaurant/order-tickets/radish-bone-soup.webp":"ab1ab182","img/restaurant/order-tickets/restaurant-lv1.webp":"f4768ff1","img/restaurant/order-tickets/restaurant-lv2-preview.webp":"ae735483","img/restaurant/order-tickets/roasted-fruit.webp":"aedbbdcd","img/restaurant/order-tickets/roasted-pumpkin.webp":"deb0a898","img/restaurant/order-tickets/roasted-sweet-potato.webp":"957c3b73","img/restaurant/order-tickets/shelf-frame.webp":"9944a494","img/restaurant/order-tickets/shelf-plate.webp":"adf6ea00","img/restaurant/order-tickets/shelf-wood.webp":"8cdf0e75","img/restaurant/order-tickets/slime-pudding.webp":"bc7a50eb","img/restaurant/order-tickets/spicy-wing-stir-fry.webp":"449c476c","img/restaurant/order-tickets/steamed-potato.webp":"f627f895","img/restaurant/order-tickets/stir.webp":"9d29bb16","img/restaurant/order-tickets/strawberry-jelly.webp":"a204b92c","img/restaurant/order-tickets/strawberry-skewers.webp":"8d401fc2","img/restaurant/order-tickets/tomato-mushroom-stew.webp":"40525449","img/restaurant/order-tickets/tomato-soup.webp":"6020f710","img/restaurant/order-tickets/upgrade.webp":"0246a528","img/restaurant/order-tickets/watermelon-punch.webp":"040007eb","img/restaurant/order-tickets/watermelon-strawberry-punch.webp":"00029916","img/restaurant/order-tickets/wheat-porridge.webp":"f97f0d6b","img/battle/allies.webp":"1eb56e3f","img/battle/ally-bar.webp":"2ac9d96c","img/battle/ally-bubble.webp":"9f5483af","img/battle/armor-1.webp":"384faba1","img/battle/armor-2.webp":"11ba925f","img/battle/armor-3.webp":"e26c2c9a","img/battle/armor-4.webp":"6968f803","img/battle/armor-5.webp":"4c01b2da","img/battle/armor-6.webp":"0c096ba9","img/battle/armor-7.webp":"fe47e9a6","img/battle/axe-1.webp":"475b49b3","img/battle/axe-2.webp":"7c4d43a8","img/battle/axe-3.webp":"007a52b9","img/battle/axe-4.webp":"79cfa707","img/battle/axe-5.webp":"e1a5fcf6","img/battle/axe-6.webp":"c5d17ef1","img/battle/axe-7.webp":"f1d8d36e","img/battle/board.webp":"11431cb1","img/battle/boulder-1.webp":"c8fc3b44","img/battle/boulder-2.webp":"c9161d90","img/battle/boulder-3.webp":"63a6fdb6","img/battle/boulder-4.webp":"39181282","img/battle/boulder-5.webp":"cb5cbddb","img/battle/bow-1.webp":"47bdc2b6","img/battle/bow-2.webp":"96b27a70","img/battle/bow-3.webp":"842017eb","img/battle/bow-4.webp":"f2eb921f","img/battle/bow-5.webp":"3a598d2f","img/battle/bow-6.webp":"a174acfd","img/battle/bow-7.webp":"22578dfa","img/battle/chests/armor.webp":"54b7c88c","img/battle/chests/weapon.webp":"4ce85d99","img/battle/discard.webp":"93f00b26","img/battle/doping-1.webp":"6b9934ca","img/battle/doping-2.webp":"6829dc95","img/battle/doping-3.webp":"ce60fe76","img/battle/doping-4.webp":"d12195a8","img/battle/doping-5.webp":"238ddd8a","img/battle/enemies.webp":"013d895a","img/battle/focus-1.webp":"0595b869","img/battle/focus-2.webp":"1addbbf9","img/battle/focus-3.webp":"4d64dc89","img/battle/focus-4.webp":"9806a9bf","img/battle/focus-5.webp":"df4acdd7","img/battle/forest.webp":"79dbb874","img/battle/heavyKick-1.webp":"53ab124b","img/battle/heavyKick-2.webp":"c4c0b74b","img/battle/heavyKick-3.webp":"5e59a1e9","img/battle/heavyKick-4.webp":"4ea15826","img/battle/heavyKick-5.webp":"ae119d38","img/battle/heavyPunch-1.webp":"9a8a47aa","img/battle/heavyPunch-2.webp":"24fa5cd7","img/battle/heavyPunch-3.webp":"5b850778","img/battle/heavyPunch-4.webp":"da30eb18","img/battle/heavyPunch-5.webp":"ba4153af","img/battle/heavySwing-1.webp":"c591568e","img/battle/heavySwing-2.webp":"29d858e2","img/battle/heavySwing-3.webp":"221edf7a","img/battle/heavySwing-4.webp":"458dd717","img/battle/heavySwing-5.webp":"d0ab56f0","img/battle/helm-1.webp":"329a653d","img/battle/helm-2.webp":"dd023617","img/battle/helm-3.webp":"5ebc0cef","img/battle/helm-4.webp":"b9475b7b","img/battle/helm-5.webp":"d8a75fee","img/battle/helm-6.webp":"c827a5dd","img/battle/helm-7.webp":"8c2b5e6d","img/battle/home.json":"64c3264e","img/battle/home.webp":"1f3e352a","img/battle/kick-1.webp":"da988a6d","img/battle/kick-2.webp":"3f474538","img/battle/kick-3.webp":"d86f766f","img/battle/kick-4.webp":"e37989d7","img/battle/kick-5.webp":"4c48e349","img/battle/lunch-1.webp":"8de0bee5","img/battle/lunch-2.webp":"412fe073","img/battle/lunch-3.webp":"c514cdba","img/battle/lunch-4.webp":"2e04d3fe","img/battle/lunch-5.webp":"ddf0d53e","img/battle/magic.webp":"038847cd","img/battle/overview.json":"bbcca0ca","img/battle/overview.webp":"963897f1","img/battle/preparation.json":"0945483d","img/battle/preparation.webp":"ded5473d","img/battle/punch-1.webp":"9b6f3292","img/battle/punch-2.webp":"8e983fc9","img/battle/punch-3.webp":"22d80460","img/battle/punch-4.webp":"e647d7bc","img/battle/punch-5.webp":"3fbca17b","img/battle/queue.webp":"4b653020","img/battle/rest-1.webp":"e4a952c9","img/battle/rest-2.webp":"88fa9283","img/battle/rest-3.webp":"de941a26","img/battle/rest-4.webp":"4b7275bd","img/battle/rest-5.webp":"301ace42","img/battle/route.webp":"4c7e53ef","img/battle/shield-1.webp":"547074a7","img/battle/shield-2.webp":"e235547b","img/battle/shield-3.webp":"3b302083","img/battle/shield-4.webp":"7881b122","img/battle/shield-5.webp":"cb977808","img/battle/shield-6.webp":"4ea44f62","img/battle/shield-7.webp":"fc078a09","img/battle/smash-1.webp":"fe381432","img/battle/smash-2.webp":"4a373f11","img/battle/smash-3.webp":"5e25fcee","img/battle/smash-4.webp":"6f081f7f","img/battle/smash-5.webp":"5d986f2d","img/battle/stone-1.webp":"30711cdc","img/battle/stone-2.webp":"8356ed43","img/battle/stone-3.webp":"7235be29","img/battle/stone-4.webp":"63a7291d","img/battle/stone-5.webp":"91396ea9","img/battle/summon.webp":"e390c42d","img/battle/swing-1.webp":"5e8d9e80","img/battle/swing-2.webp":"3769db57","img/battle/swing-3.webp":"93e52044","img/battle/swing-4.webp":"6bd9a348","img/battle/swing-5.webp":"4dcd8298","img/battle/sword-1.webp":"1444c010","img/battle/sword-2.webp":"cf64e1a8","img/battle/sword-3.webp":"a24f12f1","img/battle/sword-4.webp":"8adfa36f","img/battle/sword-5.webp":"90182fc8","img/battle/sword-6.webp":"22227a51","img/battle/sword-7.webp":"cbb62ad3","img/battle/thrust-1.webp":"09c6792e","img/battle/thrust-2.webp":"d1f33fbc","img/battle/thrust-3.webp":"657a81fc","img/battle/thrust-4.webp":"dc4c23b7","img/battle/thrust-5.webp":"c7e26b64","img/battle/triple-1.webp":"71d562cc","img/battle/triple-2.webp":"bc9525ac","img/battle/triple-3.webp":"5a66f1cb","img/battle/triple-4.webp":"49e6cea7","img/battle/triple-5.webp":"6effcd8c","img/battle/vfx/armor_base.webp":"27a68530","img/battle/vfx/armor_enhanced.webp":"fd3a24ef","img/battle/vfx/armor_high.webp":"1201798a","img/battle/vfx/armor_ultimate.webp":"972c1048","img/battle/vfx/axe_base.webp":"dcef0b9c","img/battle/vfx/axe_enhanced.webp":"f3cf4baa","img/battle/vfx/axe_high.webp":"1d3a5022","img/battle/vfx/axe_ultimate.webp":"8c6f5c91","img/battle/vfx/block_base.webp":"327cf59c","img/battle/vfx/boulder_base.webp":"591a70cd","img/battle/vfx/boulder_enhanced.webp":"3c667452","img/battle/vfx/boulder_ultimate.webp":"4db61e09","img/battle/vfx/bow_base.webp":"5cbe60b0","img/battle/vfx/bow_enhanced.webp":"59480c34","img/battle/vfx/bow_high.webp":"90fdc535","img/battle/vfx/bow_ultimate.webp":"f9ec9202","img/battle/vfx/doping_base.webp":"0e907bf2","img/battle/vfx/doping_enhanced.webp":"253e113f","img/battle/vfx/doping_ultimate.webp":"45682443","img/battle/vfx/enemy_hit_base.webp":"667a347b","img/battle/vfx/focus_base.webp":"87a713d9","img/battle/vfx/focus_enhanced.webp":"54df2ae7","img/battle/vfx/focus_ultimate.webp":"f1be5a4e","img/battle/vfx/frames.json":"9e3e9331","img/battle/vfx/heavyKick_base.webp":"351c1590","img/battle/vfx/heavyKick_enhanced.webp":"87e4ac65","img/battle/vfx/heavyKick_ultimate.webp":"07596023","img/battle/vfx/heavyPunch_base.webp":"a74afeb0","img/battle/vfx/heavyPunch_enhanced.webp":"32a82933","img/battle/vfx/heavyPunch_ultimate.webp":"03ed6599","img/battle/vfx/heavySwing_base.webp":"9bae5a5b","img/battle/vfx/heavySwing_enhanced.webp":"7c682986","img/battle/vfx/heavySwing_ultimate.webp":"ea3b3bd6","img/battle/vfx/helm_base.webp":"2645c618","img/battle/vfx/helm_enhanced.webp":"3e9a408c","img/battle/vfx/helm_high.webp":"2142de5c","img/battle/vfx/helm_ultimate.webp":"716cfeec","img/battle/vfx/kick_base.webp":"50601344","img/battle/vfx/kick_enhanced.webp":"62d1bde1","img/battle/vfx/kick_ultimate.webp":"75fee0d2","img/battle/vfx/lunch_base.webp":"c1c9e62b","img/battle/vfx/lunch_enhanced.webp":"5d84a6b4","img/battle/vfx/lunch_ultimate.webp":"f1d70581","img/battle/vfx/punch_base.webp":"c9fb5e98","img/battle/vfx/punch_enhanced.webp":"48e0933c","img/battle/vfx/punch_ultimate.webp":"f9bf31a1","img/battle/vfx/rest_base.webp":"61c10901","img/battle/vfx/rest_enhanced.webp":"e561e515","img/battle/vfx/rest_ultimate.webp":"b52e602a","img/battle/vfx/shield_base.webp":"b8c8cb10","img/battle/vfx/shield_break_base.webp":"a3bccfbb","img/battle/vfx/shield_enhanced.webp":"17ce075e","img/battle/vfx/shield_high.webp":"1d934e31","img/battle/vfx/shield_ultimate.webp":"3a759655","img/battle/vfx/smash_base.webp":"1eac83d4","img/battle/vfx/smash_enhanced.webp":"b1bfbefc","img/battle/vfx/smash_ultimate.webp":"4b7fd322","img/battle/vfx/stone_base.webp":"dc7a23a7","img/battle/vfx/stone_enhanced.webp":"753514df","img/battle/vfx/stone_ultimate.webp":"40d9106d","img/battle/vfx/swing_base.webp":"022819ec","img/battle/vfx/swing_enhanced.webp":"3f29760d","img/battle/vfx/swing_ultimate.webp":"4fb5619c","img/battle/vfx/sword_base.webp":"74b03cca","img/battle/vfx/sword_enhanced.webp":"d4d9aa0a","img/battle/vfx/sword_high.webp":"0433cd84","img/battle/vfx/sword_ultimate.webp":"0c9ff17b","img/battle/vfx/thrust_base.webp":"081147c8","img/battle/vfx/thrust_enhanced.webp":"2728e022","img/battle/vfx/thrust_ultimate.webp":"34ea2e71","img/battle/vfx/triple_base.webp":"e6d81d83","img/battle/vfx/triple_enhanced.webp":"f6556cbd","img/battle/vfx/triple_ultimate.webp":"ad57a280","audio/battle-1.m4a":"65bacacf","audio/battle-2.m4a":"b6f92533","audio/battle-3.m4a":"0f11bac4","audio/battle-4.m4a":"0a49204b","audio/battle-5.m4a":"36e1482f","audio/battle-6.m4a":"899a6645","audio/battle-7.m4a":"f271e17e","audio/battle-8.m4a":"90a0d57f","audio/battle-9.m4a":"f1fd0691","audio/inn-theme-2.mp3":"de4b79db","audio/inn-theme-3.mp3":"cd58d405","audio/inn-theme-4.mp3":"67d60e5f","audio/inn-theme-5.mp3":"94db9525","audio/inn-theme.mp3":"4001084b","audio/shop-1.m4a":"24cab566","audio/shop-2.m4a":"23a576ed","audio/shop-3.m4a":"4ac39966","audio/starlight.m4a":"8d1965e3"};
-const BUILD='4d016c6fc6d2';
+const BUILD='90f5e8582082';
 // ===== ASSET HASH END =====
 // Every picture and font address carries a fingerprint of the file, so a changed file is fetched
 // at once and an unchanged one stays cached. Addresses written in this file are stamped by the tool;
@@ -19186,6 +19190,8 @@ function settingsFields(){
     +'<div class="dev-att-buttons"><button type="button" class="register-button" data-act="dev-inn-tickets">여관 티켓 '+DEV_DRAW_TICKETS+'장 받기</button>'
     +'<button type="button" role="switch" class="register-button dev-switch" data-act="dev-staff" aria-labelledby="dev-staff-label" aria-describedby="dev-staff-info" aria-checked="'+Boolean(state.staffTrial)+'">'
     +'<i aria-hidden="true"></i><span>'+(state.staffTrial?'켬':'끔')+'</span></button></div></div>'
+    +'<div class="dev-control"><div><strong>직원 이펙트</strong><small>'+(tabUnlocked('battle')?'전투 화면에서 골라 보기':'여관 6레벨부터')+'</small></div>'
+    +'<button type="button" class="register-button" data-act="dev-staff-fx" aria-label="직원 이펙트 보기"'+(tabUnlocked('battle')?'':' disabled')+'>보기</button></div>'
     +(state.farmLevel?'<div class="dev-control"><div><strong>농장</strong><small>미지의 씨앗 8등급 각 1개</small></div>'
       +'<button type="button" class="register-button" data-act="dev-seeds">씨앗 받기</button></div>':'')
     +(state.restaurantBuilt?'<div class="dev-control"><div><strong>요리</strong><small>아직 배우지 않은 요리만큼 등급별 책 채우기</small></div>'
@@ -21309,7 +21315,15 @@ let btLesson=null;
 // 안내 위에서 두 번 탭하면 브라우저 확대 방지 처리가 두 번째 touchend를 취소한다.
 // Phaser의 창 전체 리스너가 이 탭을 전투판에서 시작한 터치로 기억하지 않도록 한다.
 guideOverlay.addEventListener('touchstart',e=>{if(btLesson)e.stopPropagation();},{passive:true});
-function btGame(){return btLesson?.game||state;}
+/* DEV_ONLY_START */
+let btLab=null;
+/* DEV_ONLY_END */
+function btGame(){
+  /* DEV_ONLY_START */
+  if(btLab)return btLab.game;
+  /* DEV_ONLY_END */
+  return btLesson?.game||state;
+}
 function btBeginLesson(){
   btLesson={index:-1,game:battlePractice(state)};
   for(const el of [$('#world'),$('#top'),...$('#tabs').children]){
@@ -21468,6 +21482,423 @@ function btEffects(enemy,action,beforeShield){
   }
   return {clips,hits};
 }
+/* DEV_ONLY_START */
+// ---- 직원 스킬 이펙트. 이름과 부르는 법은 docs/직원-이펙트.md, 그림은 img/staff-fx/.
+// 몸의 긴 쪽을 130으로 볼 때의 배율로 그린다. roof는 체력 칸의 아래 끝이고 배지 줄은 그 위로 올라가지 않는다.
+function placeStaffFx(list,body,roof=-Infinity){
+  const k=Math.max(body.width,body.height)/130;
+  const row=anchor=>[...new Set(list.filter(fx=>fx.clip.anchor===anchor).map(fx=>fx.name))];
+  const badges=row('badge'),counts=row('count'),step=Math.min(42,200/Math.max(1,badges.length));
+  const line=Math.max(body.top-27*k,roof+22*k);
+  return list.map(({name,clip})=>{
+    const [w,h]=clip.cell||[192,192],at={x:body.x,y:body.top+body.height/2,w:w*k,h:h*k};
+    if(clip.anchor==='feet')at.y=body.top+body.height-65*k;
+    if(clip.anchor==='badge'){at.x+=(badges.indexOf(name)-(badges.length-1)/2)*step*k;at.y=line;}
+    if(clip.anchor==='count'){at.x+=(counts.indexOf(name)-(counts.length-1)/2)*82*k;at.y=body.top+body.height+15*k;}
+    return at;
+  });
+}
+function staffFxBody(scene,target,foes){
+  const size=scene.heroSize;
+  if(target==='foe'){
+    const box=foes[BATTLE_ENEMY_FRAME.get((scene.current??scene.opponent)?.foe.name)],{enemy}=scene;
+    if(!box||!enemy?.active)return null;
+    const [left,top,right,bottom]=box.map(n=>n*size/256);
+    return {x:enemy.x+(left+right-size)/2,top:enemy.y-size+top,width:right-left,height:bottom-top};
+  }
+  const {hero,heroBounds:b}=scene;
+  if(!b||!hero?.active)return null;
+  return {x:hero.x+(b.x-.5)*size,top:hero.y+(b.top-1)*size,width:b.width*size,height:b.height*size};
+}
+// 전투 장면(BattleScene) 하나에 재생기 하나를 붙인다. 전투 기록은 읽지도 바꾸지도 않는다.
+//   await fx.load([{name:'thug-first-punch',star:2}])  지금 쓸 그림을 모두 불러오고 나머지는 치운다.
+//   fx.play('thug-first-punch',2)          한 번 나오고 사라진다. next가 있으면 끊기지 않고 이어진다.
+//   fx.play('status-weakened',1)           stop()을 부를 때까지 되풀이한다.
+// 돌려주는 hit은 맞는 순간(ms) 목록이다.
+function staffFxPlayer(scene){
+  const live=new Set(),loading=new Map(),texture=key=>'staff-fx/'+key;
+  let data=null,layer=null,now=0;
+  const ready=fetch(asset('img/staff-fx/clips.json?h=7aecf739')).then(r=>{
+    if(!r.ok)throw Error('staff-fx '+r.status);
+    return r.json();
+  }).then(found=>{data=found;return found;});
+  ready.catch(()=>{});
+  const drop=fx=>{fx.sprite?.destroy();fx.sprite=null;live.delete(fx);};
+  const clear=()=>{for(const fx of [...live])drop(fx);};
+  function enter(fx,name,start){
+    const clip=data.clips[name],count=clip.frames[fx.star-1];
+    fx.sprite?.destroy();
+    Object.assign(fx,{name,clip,start,count,key:name+'_star'+fx.star,sprite:null,
+      length:clip.loop||clip.still?Infinity:count*1000/clip.fps});
+  }
+  function picture(key,star){
+    const [frameWidth,frameHeight]=data.clips[key.slice(0,-6)].cell||[192,192],id=texture(key);
+    return new Promise((done,fail)=>{
+      const finish=()=>{scene.load.off('loaderror',lost);done();};
+      const lost=file=>{
+        if(file.key!==id)return;
+        scene.load.off('loaderror',lost);scene.load.off('filecomplete-spritesheet-'+id,finish);
+        loading.delete(key);fail(Error(id));
+      };
+      scene.load.once('filecomplete-spritesheet-'+id,finish);
+      scene.load.on('loaderror',lost);
+      const h=data.clips[key.slice(0,-6)].h[star-1];
+      scene.load.spritesheet(id,asset('img/staff-fx/'+key+'.webp')+'?h='+h,{frameWidth,frameHeight});
+    });
+  }
+  async function load(list){
+    await ready;
+    const keys=new Map();
+    for(let {name,star} of list)for(;name;name=data.clips[name].next)keys.set(name+'_star'+star,star);
+    const keep=new Set([...live].map(fx=>fx.key));
+    for(const key of loading.keys()){
+      if(keys.has(key)||keep.has(key)||!scene.textures.exists(texture(key)))continue;
+      scene.textures.remove(texture(key));loading.delete(key);
+    }
+    for(const [key,star] of keys)if(!loading.has(key))loading.set(key,picture(key,star));
+    const all=[...keys.keys()].map(key=>loading.get(key));
+    scene.load.start();
+    await Promise.all(all);
+  }
+  // at: 몇 ms 뒤에 시작할지, ms: 보여 줄 시간, still: 숫자 표시에서 고를 칸.
+  function play(name,star=1,{at=0,ms=Infinity,still=0}={}){
+    if(!data?.clips[name])return null;
+    const fx={star,still,end:now+at+ms};
+    enter(fx,name,now+at);live.add(fx);
+    return {hit:fx.clip.hit[star-1],stop:(after=0)=>{if(after)fx.end=Math.min(fx.end,now+after);else drop(fx);}};
+  }
+  function update(delta){
+    if(!live.size)return;
+    now+=delta;
+    const shown=[];
+    for(const fx of [...live]){
+      while(now>=fx.start+fx.length&&fx.clip.next&&fx.start+fx.length<fx.end)enter(fx,fx.clip.next,fx.start+fx.length);
+      if(now>=Math.min(fx.end,fx.start+fx.length)){drop(fx);continue;}
+      // 동작 줄이기와 가벼운 화면에서는 걸려 있는 표시만 멈춘 그림으로 남긴다.
+      const quiet=!scene.motion&&!fx.clip.loop&&!fx.clip.still;
+      if(now<fx.start||quiet||!scene.textures.exists(texture(fx.key))){fx.sprite?.setVisible(false);continue;}
+      shown.push(fx);
+    }
+    if(!shown.length||!scene.fxLayer?.active)return;
+    if(!layer?.active)scene.children.moveBelow(layer=scene.add.container(),scene.fxLayer);
+    let fresh=false;
+    for(const target of ['foe','owner']){
+      const list=shown.filter(fx=>fx.clip.target===target),body=list.length&&staffFxBody(scene,target,data.foes);
+      if(!body){for(const fx of list)fx.sprite?.setVisible(false);continue;}
+      placeStaffFx(list,body,scene.vitalsBottom).forEach(({x,y,w,h},i)=>{
+        const fx=list[i],{clip}=fx;
+        if(!fx.sprite?.active){
+          scene.textures.get(texture(fx.key)).setFilter(Phaser.Textures.FilterMode.NEAREST);
+          fx.sprite=scene.add.image(0,0,texture(fx.key),0);
+          fx.sprite.z=clip.z;layer.add(fx.sprite);fresh=true;
+        }
+        const step=Math.floor((now-fx.start)*clip.fps/1000);
+        const frame=clip.still?fx.still:!scene.motion?0:clip.loop?step%fx.count:Math.min(fx.count-1,step);
+        fx.sprite.setFrame(frame).setVisible(true).setPosition(Math.round(x),Math.round(y))
+          .setDisplaySize(Math.round(w),Math.round(h));
+      });
+    }
+    if(fresh)layer.sort('z');
+  }
+  const step=(time,delta)=>update(delta);
+  scene.events.on('update',step);
+  scene.events.once('shutdown',()=>{scene.events.off('update',step);live.clear();});
+  return {ready,load,play,clear,update,get clips(){return data?.clips;},get size(){return live.size;}};
+}
+// 직원 전투의 알림(aid.notes)에 나온 스킬 이름과 장면을 잇는다. 그림이 없는 전설 1과 레전드 1은 알림만 나온다.
+// 장면은 보기 차례와 같고, ! 뒤의 장면은 몬스터가 공격하는 순간에 나온다.
+const STAFF_FX_CUES=new Map([
+  ['낡은 방패','knight','knight-shield-cast!knight-shield-block'],
+  ['깜빡한 주문','wizard','wizard-fireball'],
+  ['비상 전원','h001','robot-backup-power'],
+  ['목검 연습','novice','trainee-wood-sword'],
+  ['으스스한 한숨','ghost','ghost-sigh>status-spooked&badge-spooked'],
+  ['선빵','punk','thug-first-punch'],
+  ['보스 공략집','fan','deokku-boss-guide'],
+  ['걸쭉한 한마디','granny','grandma-scolding'],
+  ['덫 놓기','hunter','hunter-trap-set!hunter-trap-snap'],
+  ['마무리 사격','hunter','hunter-finishing-shot'],
+  ['경계의 울음','wolf','wolf-warning-howl>status-weakened&badge-weakened'],
+  ['되갚는 이빨','wolf','wolf-payback-bite'],
+  ['깨랑표 물약','chemist','sesame-potion'],
+  ['매운 가루','chemist','sesame-hot-powder'],
+  ['낡은 대포','pirate','pirate-cannon-hit'],
+  ['바다가 흔들렸어!','pirate','pirate-cannon-miss'],
+  ['갈고리 걸기','pirate','pirate-hook>status-weakened&badge-weakened'],
+  ['졸린 몸통','bear','bear-body-set!bear-body-block'],
+  ['벌떡','bear','!bear-get-up'],
+  ['매 날리기','trainer','tamer-hawk'],
+  ['멧돼지 돌진','trainer','tamer-boar'],
+  ['오류 폭발','hacker','hacker-bug-explosion'],
+  ['강제 종료','hacker','hacker-bug-shutdown>status-shutdown&badge-shutdown'],
+  ['복구 버그','hacker','hacker-bug-restore'],
+  ['응원가','idol','idol-cheer-song'],
+  ['앙코르','idol','idol-encore'],
+  ['붙는 자신감','hero1','hero1-confidence_lv1'],
+  ['여긴 내가 맡을게','hero1','!hero1-take-the-hit'],
+  ['앞장서기','hero2','hero2-lead-charge'],
+  ['돌 줍기','hero3','hero3-stone-throw'],
+  ['콧물 발사','hero3','hero3-snot-shot>status-snotty&badge-snotty'],
+  ['무작정 직진','hero4','hero4-straight-ahead'],
+  ['대신 밟히기','hero4','hero4-stomp-guard-set!hero4-stomp-guard-block'],
+].map(([title,id,plan])=>[title,{title,id,plan}]));
+const STAFF_FX_GUARDS=['knight-shield','bear-body','hero4-stomp-guard'];
+// 지금 걸려 있어서 다음 턴까지 남겨 둘 표시. [이름, 직원, 숫자 칸]
+function staffFxHeld(b){
+  const a=b.aid,p=a.team,e=a.enemy,out=[],waiting=b.phase==='player';
+  const pair=(name,id)=>out.push(['status-'+name,id],['badge-'+name.replace('-spice',''),id]);
+  if(e.mark&&p.granny)pair('vulnerable','granny');
+  if(e.poison&&p.chemist)pair('burning-spice','chemist');
+  if(e.weak){if(p.hero3&&!p.pirate&&!p.wolf)pair('snotty','hero3');else pair('weakened',p.pirate?'pirate':'wolf');}
+  if(e.trap)out.push(['hunter-trap-hold','hunter']);
+  // 막는 힘은 합쳐서 저장되므로, 한 사람 몫과 똑같을 때만 그 사람 것으로 본다.
+  const [knight,bear]=[p.knight?.hp*.1,p.bear?.hp*.15].map(n=>Math.floor((n||0)+1e-8));
+  if(a.block&&p.knight&&a.block!==bear)out.push(['knight-shield-hold','knight']);
+  if(a.block&&p.bear&&a.block!==knight)out.push(['bear-body-hold','bear']);
+  if(a.cover)out.push(['hero4-stomp-guard-hold','hero4']);
+  if(p.idol&&a.song===a.turn+Number(waiting))pair('cheered','idol');
+  if(p.hero2?.lv>=40&&b.hp*2<a.max)pair('brave','hero2');
+  if(p.hero1&&a.stacks&&!a.fallen)out.push(['hero1-confidence-count','hero1',Math.min(4,a.stacks-1)]);
+  if(p.hero3&&a.turn%5)out.push(['hero3-stone-count','hero3',a.turn%5]);
+  return out.map(([name,id,still=0])=>({name,star:p[id].star,still}));
+}
+// 데려간 직원이 쓸 수 있는 그림만 받는다. 자신감은 다섯 장 가운데 다음에 쓸 것만 받는다.
+function staffFxSheets(a){
+  const out=[],add=(name,id)=>{if(a.team[id])out.push({name,star:a.team[id].star});};
+  for(const {title,id,plan} of STAFF_FX_CUES.values()){
+    if(title==='붙는 자신감')add('hero1-confidence_lv'+Math.min(5,a.stacks+1),id);
+    else for(const name of plan.split(/[>&!]/))if(name)add(name,id);
+  }
+  for(const [name,id] of [['status-vulnerable','granny'],['badge-vulnerable','granny'],['sesame-spice-tick','chemist'],
+    ['status-burning-spice','chemist'],['badge-burning','chemist'],['status-cheered','idol'],['badge-cheered','idol'],
+    ['hero1-confidence-count','hero1'],['hero2-no-fear','hero2'],['status-brave','hero2'],['badge-brave','hero2'],
+    ['hero3-stone-pick','hero3'],['hero3-stone-count','hero3']])add(name,id);
+  return out;
+}
+// 걸려 있는 표시를 지금 전투와 맞춘다. 화면을 새로 그릴 때와 한 행동이 끝날 때마다 부른다.
+function staffFxSettle(scene){
+  const fighting=()=>scene.page==='fight'&&['player','casting','enemy'].includes(scene.b.phase)&&scene.b.aid?.team;
+  if(btLab||btLesson||!scene.staffFx&&!fighting())return;
+  const fx=scene.staffFx??=staffFxPlayer(scene),held=scene.staffHeld??=new Map();
+  const sync=()=>{
+    const b=scene.b,on=fighting(),want=new Map(on?staffFxHeld(b).map(one=>[Object.values(one).join('/'),one]):[]);
+    for(const [key,run] of held)if(!want.has(key)){run.stop();held.delete(key);}
+    for(const [key,one] of want)if(!held.has(key)){
+      held.set(key,fx.play(one.name,one.star,{still:one.still}));
+      if(one.name==='status-brave')fx.play('hero2-no-fear',one.star);
+    }
+    const intro=on&&scene.staffIntro;
+    scene.staffIntro=false;
+    if(intro)scene.staffSeen=b.aid.notes.length;
+    return fx.load(on?staffFxSheets(b.aid):[]).then(()=>{
+      if(intro&&fighting()&&!scene.current)playStaffFxCues(fx,staffFxCues(b.aid.notes,b.aid));
+    });
+  };
+  // 그림을 받지 못해도 전투는 알림만으로 이어진다.
+  (fx.clips?sync():fx.ready.then(()=>scene.current||btLab?null:sync())).catch(()=>{});
+}
+function staffFxCues(notes,a){
+  return notes.flatMap(note=>{
+    const cue=STAFF_FX_CUES.get(note.replace(/ [−+]\d+$/,''));
+    if(!cue||!a.team[cue.id])return [];
+    let [before,strike='']=cue.plan.split('!');
+    if(cue.title==='붙는 자신감')before='hero1-confidence_lv'+Math.min(5,Math.max(1,a.stacks));
+    if(cue.title==='매운 가루'&&a.enemy.poison<2)before='sesame-spice-tick';
+    // 지난 턴에 놓아 둔 덫과 덮개는 다시 놓지 않는다.
+    if(cue.title==='덫 놓기'&&a.turn%4||cue.title==='대신 밟히기'&&a.turn%7)before='';
+    const [first,...marks]=before.split(/[>&]/);
+    return {title:cue.title,first,marks,strike,star:a.team[cue.id].star};
+  });
+}
+// 스킬을 조금씩 어긋나게 틀고, 몬스터가 공격할 때(lead)까지 걸리는 시간과 모두 끝나는 시간을 돌려준다.
+function playStaffFxCues(fx,cues,gap=260){
+  const span=(name,star)=>fx.clips[name].frames[star-1]*1000/fx.clips[name].fps;
+  let lead=0,end=0;
+  const timed=cues.map((cue,i)=>{
+    const at=i*gap,length=cue.first?span(cue.first,cue.star):0;
+    const beat=cue.first?fx.clips[cue.first].hit[cue.star-1].at(-1)??length*.6:0;
+    // 돌 줍기는 턴마다 나오므로 공격을 늦추지 않고 함께 튼다.
+    if(cue.first&&cue.title)lead=Math.max(lead,at+beat+160);
+    return {...cue,at,length};
+  });
+  for(const {first,marks,strike,star,at,length} of timed){
+    // 막을 준비를 한 그림은 공격을 받을 때까지 이어진다.
+    if(first)fx.play(first,star,{at,ms:fx.clips[first].next?Math.max(length,lead-at):Infinity});
+    for(const name of marks)fx.play(name,star,{at:at+length*.7,ms:Math.max(500,lead+350-at-length*.7)});
+    if(strike)fx.play(strike,star,{at:lead});
+    end=Math.max(end,at+length+(marks.length?300:0),strike?lead+span(strike,star):0);
+  }
+  return {lead,end};
+}
+// 몬스터 차례: 직원 스킬을 먼저 보여 주고 기존 공격 연출을 그만큼 늦춘다. 더 기다릴 시간(ms)을 돌려준다.
+function staffFxRound(scene,a,beforeShield){
+  const {current,staffFx:fx}=scene,seen=scene.staffSeen||0;
+  scene.staffSeen=0;
+  if(!current.enemy||!a?.team||!fx?.clips||!scene.motion)return 0;
+  const notes=(current.action.assist||'').split(' · ').slice(seen),cues=staffFxCues(notes,a);
+  const won=scene.b.phase==='won',still=!won&&notes.some(note=>note==='으스스한 한숨'||note==='강제 종료');
+  if(a.team.hero3&&a.turn%5&&!won)cues.push({title:'',first:'hero3-stone-pick',marks:[],strike:'',star:a.team.hero3.star});
+  // 아직 막지 않은 방패와 베개는 부서지지 않고 남고, 지난 턴의 것은 지금 막는다.
+  for(const cue of cues)if(['낡은 방패','졸린 몸통'].includes(cue.title)&&a.block)cue.strike='';
+  for(const [key,run] of scene.staffHeld||[]){
+    const [name,star]=key.split('/'),base=name.replace('-hold','');
+    if(!STAFF_FX_GUARDS.includes(base)||(base==='hero4-stomp-guard'?a.cover:a.block))continue;
+    if(!cues.some(cue=>cue.strike===base+'-block'))cues.push({title:'',first:'',marks:[],strike:base+'-block',star:Number(star),run});
+  }
+  if(!cues.length)return 0;
+  const {lead,end}=playStaffFxCues(fx,cues);
+  for(const [key,run] of scene.staffHeld||[])
+    if(cues.some(cue=>cue.strike&&key.startsWith(cue.strike.replace(/-(block|snap)$/,'-hold')+'/')))run.stop(lead||1);
+  // 주인의 보호막이 없으면 직원이 막은 것이라 기존 방패 그림을 겹치지 않는다.
+  current.clips=still?[]:current.clips.filter(clip=>beforeShield||clip.id==='enemy_hit');
+  for(const clip of current.clips)clip.start+=lead;
+  current.hits=current.hits.map(ms=>ms+lead);
+  current.lead=lead;current.still=still;
+  return Math.max(won||still?0:lead,end-1000);
+}
+// 개발판 도구의 보기 차례. >는 앞 장면이 끝난 뒤, &는 함께, *n은 되풀이 횟수, :n은 자신감 단계, =n은 숫자 칸.
+const STAFF_FX_SHOWS=[
+  ['일반','버려진 기사','낡은 방패','knight-shield-cast>knight-shield-hold*1>knight-shield-block'],
+  ['일반','늙은 마법사','깜빡한 주문','wizard-fireball'],
+  ['일반','H001-1','비상 전원','robot-backup-power'],
+  ['일반','모험가 지망생','목검 연습','trainee-wood-sword'],
+  ['일반','사연 있는 유령','으스스한 한숨','ghost-sigh>status-spooked*2&badge-spooked*2'],
+  ['일반','건달','선빵','thug-first-punch'],
+  ['일반','덕쿠','보스 공략집','deokku-boss-guide'],
+  ['일반','욕쟁이 할머니','걸쭉한 한마디','grandma-scolding>status-vulnerable*2&badge-vulnerable*2'],
+  ['고급','사냥꾼','덫 놓기','hunter-trap-set>hunter-trap-hold*1>hunter-trap-snap'],
+  ['고급','사냥꾼','마무리 사격','hunter-finishing-shot'],
+  ['고급','외눈 늑대','경계의 울음','wolf-warning-howl>status-weakened*2&badge-weakened*2'],
+  ['고급','외눈 늑대','되갚는 이빨','wolf-payback-bite'],
+  ['고급','떠돌이 약사 깨랑','깨랑표 물약','sesame-potion'],
+  ['고급','떠돌이 약사 깨랑','매운 가루','sesame-hot-powder>status-burning-spice*1&badge-burning*1>sesame-spice-tick&status-burning-spice*1&badge-burning*1'],
+  ['고급','은퇴한 해적','낡은 대포','pirate-cannon-hit>pirate-cannon-miss'],
+  ['고급','은퇴한 해적','갈고리 걸기','pirate-hook>status-weakened*2&badge-weakened*2'],
+  ['고급','잠 많은 문지기 곰','졸린 몸통','bear-body-set>bear-body-hold*1>bear-body-block'],
+  ['고급','잠 많은 문지기 곰','벌떡','bear-get-up'],
+  ['고급','조련사 다미','매 날리기','tamer-hawk'],
+  ['고급','조련사 다미','멧돼지 돌진','tamer-boar'],
+  ['고급','해커 시덩','버그 발생','hacker-bug-explosion>hacker-bug-shutdown>status-shutdown*1&badge-shutdown*1>hacker-bug-restore'],
+  ['고급','아이돌','응원가','idol-cheer-song>status-cheered*2&badge-cheered*2'],
+  ['고급','아이돌','앙코르','idol-encore'],
+  ['영웅','영웅 1','붙는 자신감','hero1-confidence:1&hero1-confidence-count=0>hero1-confidence:2&hero1-confidence-count=1>hero1-confidence:3&hero1-confidence-count=2>hero1-confidence:4&hero1-confidence-count=3>hero1-confidence:5&hero1-confidence-count=4'],
+  ['영웅','영웅 1','여긴 내가 맡을게','hero1-take-the-hit'],
+  ['영웅','영웅 2','앞장서기','hero2-lead-charge'],
+  ['영웅','영웅 2','겁내지 마!','hero2-no-fear>status-brave*2&badge-brave*2'],
+  ['영웅','영웅 3','돌 줍기','hero3-stone-pick&hero3-stone-count=3>hero3-stone-pick&hero3-stone-count=4>hero3-stone-throw&hero3-stone-count=5'],
+  ['영웅','영웅 3','콧물 발사','hero3-snot-shot>status-snotty*2&badge-snotty*2'],
+  ['영웅','영웅 4','무작정 직진','hero4-straight-ahead'],
+  ['영웅','영웅 4','대신 밟히기','hero4-stomp-guard-set>hero4-stomp-guard-hold*1>hero4-stomp-guard-block'],
+  ['함께','몬스터에게','표시 두 개','status-weakened*2&badge-weakened*2&status-vulnerable*2&badge-vulnerable*2'],
+  ['함께','몬스터에게','표시 세 개','status-burning-spice*2&badge-burning*2&status-weakened*2&badge-weakened*2&status-spooked*2&badge-spooked*2'],
+  ['함께','몬스터에게','표시 다섯 개','status-weakened*2&badge-weakened*2&status-vulnerable*2&badge-vulnerable*2&status-burning-spice*2&badge-burning*2&status-shutdown*2&badge-shutdown*2&status-snotty*2&badge-snotty*2'],
+  ['함께','주인에게','막기 세 개','knight-shield-cast&bear-body-set&hero4-stomp-guard-set>knight-shield-hold*1&bear-body-hold*1&hero4-stomp-guard-hold*1>knight-shield-block&bear-body-hold*1&hero4-stomp-guard-hold*1>bear-body-block&hero4-stomp-guard-hold*1>hero4-stomp-guard-block'],
+  ['함께','주인에게','세짐, 막기, 단계 모두','status-cheered*3&badge-cheered*3&status-brave*3&badge-brave*3&knight-shield-hold*3&bear-body-hold*2&hero4-stomp-guard-hold*3&hero1-confidence-count=2&hero3-stone-count=4'],
+];
+function staffFxPlan(clips,plan,star){
+  const out=[];
+  let at=0;
+  for(const group of plan.split('>')){
+    const row=group.split('&').map(part=>{
+      const [,id,level,times,still]=part.match(/^([a-z0-9-]+)(?::(\d))?(?:\*(\d))?(?:=(\d))?$/);
+      const name=level?id+'_lv'+level:id,clip=clips[name];
+      return {name,at,still:Number(still||0),ms:clip.still?0:clip.frames[star-1]*1000/clip.fps*(times||1)};
+    });
+    const length=Math.max(...row.map(item=>item.ms));
+    // 숫자 칸과 되풀이 그림, 다음 그림으로 이어지는 장면은 묶음이 끝날 때까지 남는다.
+    for(const item of row)if(clips[item.name].still||clips[item.name].loop||clips[item.name].next)item.ms=length;
+    out.push(...row);at+=length;
+  }
+  return {list:out,length:at};
+}
+function openStaffFxLab(){
+  if(PUBLIC||!tabUnlocked('battle'))return;
+  closeModal();btDispose();
+  const site=BATTLE_SITES[0];
+  btLab={show:0,star:1,foe:0,again:true,run:0,
+    game:{inn:state.inn,keeper:state.keeper,battle:{...newBattle(),site:site.id,phase:'player',hp:keeperStats(state.keeper).hp}}};
+  staffFxLabFoe(5);
+  setTab('battle');
+}
+// 몬스터는 실제로 나오는 모험지와 스테이지를 찾아 체력 칸의 숫자까지 맞춘다.
+function staffFxLabFoe(step){
+  const names=[...BATTLE_ENEMY_FRAME.keys()],b=btLab.game.battle;
+  btLab.foe=(btLab.foe+step+names.length)%names.length;
+  const name=names[btLab.foe];
+  for(const site of BATTLE_SITES)for(const stage of [1,4,5]){
+    const def=battleMonster(site,stage);
+    if(!def.names.includes(name))continue;
+    Object.assign(b,{site:site.id,stage,foe:{name,hp:def.hp}});
+    return;
+  }
+}
+async function playStaffFxShow(scene){
+  const lab=btLab,run=++lab.run,fx=scene.staffFx??=staffFxPlayer(scene);
+  scene.staffFxTimer?.remove();fx.clear();
+  try{
+    const {clips}=await fx.ready,{list,length}=staffFxPlan(clips,STAFF_FX_SHOWS[lab.show][3],lab.star);
+    await fx.load(list.map(({name})=>({name,star:lab.star})));
+    if(btLab!==lab||lab.run!==run)return;
+    for(const {name,...when} of list)fx.play(name,lab.star,when);
+    scene.staffFxTimer=scene.time.delayedCall(length+450,()=>{if(btLab===lab&&lab.again)playStaffFxShow(scene);});
+  }catch{if(btLab===lab&&lab.run===run)toast('이펙트를 불러오지 못했어요.');}
+}
+function drawStaffFxLab(scene){
+  const {W:w,H:h,split:a}=scene,lab=btLab,show=STAFF_FX_SHOWS[lab.show];
+  // 왼쪽 전투 장면은 그대로 두고, 머지판 자리에만 고르는 칸을 놓는다.
+  for(const btn of scene.buttons){btn.el.remove();for(const part of btn.parts)part.setVisible(false);}
+  scene.buttons=[];
+  const post=Math.max(11,Math.min(h*.0355,w*.023,44));
+  scene.cover('forest',a,0,w-a,h);
+  scene.shade('fx-lab',a,0,w-a,h,[[0,'#07130fb8'],[1,'#07130fd8']]);
+  scene.column(a,post,h);
+  const pad=Math.max(8,Math.min((w-a)*.025,16)),x=a+post+pad,room=w-pad-x;
+  const gap=Math.max(5,Math.min(h*.011,9)),top=Math.max(44,Math.min(h*.08,54));
+  const rows=8,rowH=Math.max(44,Math.min((h-top-pad-rows*gap)/rows,60));
+  let y=top+pad*.5;
+  const line=(items,columns)=>{
+    const width=(room-(columns-1)*gap)/columns;
+    items.forEach(([action,caption,on],i)=>{
+      const btn=scene.button(action,caption,Math.round(x+width/2+i%columns*(width+gap)),
+        Math.round(y+rowH/2+Math.floor(i/columns)*(rowH+gap)),Math.round(width),Math.round(rowH),on);
+      if(on===undefined)return;
+      btn.el.setAttribute('aria-pressed',String(on));
+      if(on)btn.text.setColor('#442008'); // 금색 판 위에서는 등급 색이 흐려진다
+    });
+  };
+  const unique=list=>[...new Set(list)],[grade,staff]=show;
+  const crew=unique(STAFF_FX_SHOWS.filter(s=>s[0]===grade).map(s=>s[1]));
+  scene.label(x,top/2+pad*.3,'직원 이펙트',scene.font*1.35,'#ffe3a4',room-110,0,true);
+  const closeW=Math.min(100,room*.3);
+  scene.button('fx-close','닫기',Math.round(w-pad-closeW/2),Math.round(top/2+pad*.3),Math.round(closeW),44);
+  line(unique(STAFF_FX_SHOWS.map(s=>s[0])).map(name=>['fx-grade/'+name,name,name===grade]),4);y+=rowH+gap;
+  line(crew.map(name=>['fx-staff/'+name,name,name===staff]),3);y+=3*(rowH+gap);
+  const skills=STAFF_FX_SHOWS.map((s,i)=>[...s,i]).filter(s=>s[0]===grade&&s[1]===staff);
+  line(skills.map(s=>['fx-show/'+s[4],s[2],s[4]===lab.show]),Math.max(2,skills.length));y+=rowH+gap;
+  line([1,2,3].map(star=>['fx-star/'+star,star+'성',star===lab.star]),3);y+=rowH+gap;
+  const arrow=Math.max(44,rowH),mid=Math.round(y+rowH/2);
+  scene.button('fx-foe/-1','‹',Math.round(x+arrow/2),mid,Math.round(arrow),Math.round(rowH),false,'이전 몬스터');
+  scene.button('fx-foe/1','‹',Math.round(w-pad-arrow/2),mid,Math.round(arrow),Math.round(rowH),false,'다음 몬스터').plate.setFlipX(true);
+  scene.label(x+room/2,mid,lab.game.battle.foe.name,scene.font,'#fff3d4',room-2*arrow-12);y+=rowH+gap;
+  line([['fx-play','다시 보기'],['fx-again',lab.again?'계속 보기 켬':'계속 보기 끔',lab.again]],2);
+  if(!lab.run){
+    if(!scene.motion)toast('가벼운 화면이나 동작 줄이기에서는 상태 표시만 보여요.');
+    playStaffFxShow(scene);
+  }
+}
+function pressStaffFxLab(scene,action){
+  const lab=btLab,[kind,value]=action.split('/');
+  if(kind==='fx-close')return setTab('inn');
+  if(kind==='fx-again')lab.again=!lab.again;
+  if(kind==='fx-foe')staffFxLabFoe(Number(value));
+  if(kind==='fx-star')lab.star=Number(value);
+  if(kind==='fx-show')lab.show=Number(value);
+  if(kind==='fx-grade')lab.show=STAFF_FX_SHOWS.findIndex(s=>s[0]===value);
+  if(kind==='fx-staff')lab.show=STAFF_FX_SHOWS.findIndex(s=>s[0]===STAFF_FX_SHOWS[lab.show][0]&&s[1]===value);
+  scene.draw();
+  if(kind!=='fx-foe'&&(kind!=='fx-again'||lab.again))playStaffFxShow(scene);
+}
+/* DEV_ONLY_END */
 function paintManaGem(c,w){
   c.scale(w/32,w/32);
   const facet=(d,tone)=>{c.fillStyle=tone;c.fill(new Path2D(d));};
@@ -21575,6 +22006,9 @@ function btScene(v,failed){
       this.b=btGame().battle;
       this.fxData=this.cache.json.get('battleFx');
       this.page='home';this.dialog='';this.current=null;
+      /* DEV_ONLY_START */
+      if(btLab)this.page='fight';
+      /* DEV_ONLY_END */
       this.buttons=[];this.keeperVersion=0;
       for(const name of ['magic','summon','discard','queue','allyBar','field','board','coin','ticket','enemies',...Object.keys(BATTLE_CHESTS)]){
         if(this.textures.exists(name))this.textures.get(name).setFilter(Phaser.Textures.FilterMode.NEAREST);
@@ -21759,6 +22193,10 @@ function btScene(v,failed){
       for(const node of btn.parts)node.setVisible(visible).setAlpha(on?1:.55);
     }
     go(page,walk=false){
+      /* DEV_ONLY_START */
+      if(btLab&&page!=='fight'){btLab=null;this.b=btGame().battle;this.opponent=null;this.staffFxTimer?.remove();}
+      if(page!=='fight'){this.staffFx?.clear();this.staffHeld?.clear();}
+      /* DEV_ONLY_END */
       this.page=page;this.dialog='';this.selected=null;this.current=null;
       this.delay?.remove();this.delay=null;
       this.draw(walk);
@@ -21784,6 +22222,9 @@ function btScene(v,failed){
       battleRecover(this.b);
       if(this.page==='fight'){
         this.fight();
+        /* DEV_ONLY_START */
+        if(btLab)drawStaffFxLab(this);else staffFxSettle(this);
+        /* DEV_ONLY_END */
         if(this.dialog||(!this.current&&['lost','won','choice'].includes(this.b.phase)))this.popup();
         if(this.current)this.highlight();
       }else if(this.page==='prep')this.preparation(walk);
@@ -22838,6 +23279,9 @@ function btScene(v,failed){
     }
     sync(){
       if(this.page!=='fight'||!this.allowed())return;
+      /* DEV_ONLY_START */
+      if(btLab)return;
+      /* DEV_ONLY_END */
       battleRecover(this.b);
       this.updateTools();
       if(!this.current&&!this.dialog&&(this.b.phase==='casting'||this.b.phase==='enemy'))this.settle();
@@ -23077,6 +23521,9 @@ function btScene(v,failed){
       if(btLesson&&btLesson.step.action!==action)return;
       const btn=this.buttons.find(entry=>entry.action===action);
       if(!btn||btn.el.disabled||btn.el.hidden)return;
+      /* DEV_ONLY_START */
+      if(btLab)return pressStaffFxLab(this,action);
+      /* DEV_ONLY_END */
       const b=this.b;
       this.cancelDrag();
       if(action==='home'||action==='leave')return this.go('home');
@@ -23147,6 +23594,9 @@ function btScene(v,failed){
       }
       if(!ok)return this.sync();
       if(!btLesson)save(lastTick);
+      /* DEV_ONLY_START */
+      if(action==='start')this.staffIntro=!!b.aid?.notes?.length;
+      /* DEV_ONLY_END */
       if(action==='sort'){
         this.doubleTap=null;
         this.paintBoard();
@@ -23232,13 +23682,23 @@ function btScene(v,failed){
       if(b.phase==='casting'||b.phase==='enemy'){
         const enemy=b.phase==='enemy',{stage,foe}=b;
         const beforeHp=enemy?b.hp:foe.hp,beforeShield=b.shield;
+        let wait=1000;
+        /* DEV_ONLY_START */
+        const aid=b.aid;
+        /* DEV_ONLY_END */
         const action=enemy?battleMonsterTurn(b):battleUse(btGame());
         if(!btLesson)save(lastTick);
         this.current={enemy,action,stage,foe,...btEffects(enemy,action,beforeShield)};
+        /* DEV_ONLY_START */
+        wait+=staffFxRound(this,aid,beforeShield);
+        /* DEV_ONLY_END */
         this.stats(beforeHp,beforeShield);this.paintBoard();this.updateTools();this.highlight();
-        this.delay=this.time.delayedCall(1000,()=>{
+        this.delay=this.time.delayedCall(wait,()=>{
           this.current=null;this.delay=null;
           if(battleView!==v)return;
+          /* DEV_ONLY_START */
+          staffFxSettle(this);
+          /* DEV_ONLY_END */
           this.fxLayer.removeAll(true);
           if(enemy&&action.blocked&&b.phase==='player'&&this.motion)this.stats();
           this.actionNotice.removeAll(true);this.paintBoard();this.updateTools();
@@ -23347,7 +23807,7 @@ function btScene(v,failed){
         this.tweens.add({targets:ring,scale:.08,angle:90,duration:350,ease:'Cubic.easeIn'});
         this.tweens.add({targets:flash.setScale(0),delay:280,scale:1.2,angle:60,alpha:0,duration:550});
       }
-      if(enemy&&this.b.phase==='won')return;
+      if(enemy&&(this.b.phase==='won'||this.current.still))return;
 /* DEV_ONLY_END */
       const value=enemy?action.hit:action.amount+action.echo;
       const hurt=enemy||attack,shieldText=guard?'보호막 +'+value:absorbed&&!value?action.blocked+' 흡수':'';
@@ -23368,12 +23828,12 @@ function btScene(v,failed){
       }
       n.y=Math.max(n.y,minY);
       lift=Math.min(lift,n.y-minY);
-      this.tweens.add({targets:n,y:'-='+lift,alpha:0,delay:540,duration:340,onComplete:()=>n.destroy()});
+      this.tweens.add({targets:n,y:'-='+lift,alpha:0,delay:540+(this.current.lead||0),duration:340,onComplete:()=>n.destroy()});
       if(!this.motion)return;
       if(hurt){
         const attacker=enemy?this.enemy:this.hero,dir=enemy?-1:1;
         const {hits}=this.current,elapsed=this.delay?.getElapsed()||0;
-        const lunge=enemy?110:hits[0];
+        const lunge=enemy?110+(this.current.lead||0):hits[0];
         if(elapsed<hits[0])this.tweens.add({targets:n.setAlpha(0),alpha:1,delay:hits[0]-elapsed,duration:45});
         if(elapsed<lunge)this.tweens.add({targets:attacker,x:attacker.x+dir*this.split*.035,
           duration:lunge-elapsed,yoyo:true,ease:'Quad.Out'});
@@ -27719,6 +28179,9 @@ function render(){
   bookResize.disconnect();
   if(!tabUnlocked(tab))tab='inn';
   if(tab!=='battle')btDispose();
+  /* DEV_ONLY_START */
+  if(tab!=='battle')btLab=null;
+  /* DEV_ONLY_END */
   view.classList.toggle('reading',tab==='guide'||tab==='bag'||tab==='relic'||tab==='shop');
   if(tab==='guide'&&book){
     if(!view.querySelector('.guest-records'))view.innerHTML='<div class="book-frame">'+bookShell()+'</div>';
@@ -28361,6 +28824,10 @@ document.addEventListener('click',function(e){
      if(label)label.textContent=devKeeperText();
      $('#code').value='';
      save(lastTick);updateDyn();break;}
+   case 'dev-staff-fx':
+     if(PUBLIC||!activeWriter()||!b.closest('.dev-controls'))break;
+     openStaffFxLab();
+     break;
    case 'dev-staff':
    case 'dev-inn-tickets':
      if(PUBLIC||!activeWriter()||!b.closest('.dev-controls'))break;
@@ -29294,6 +29761,9 @@ function leaveSession(){
 function stopSessionEffects(){
   if(linkGuide.open)linkGuide.close();
   if(btLesson)btCloseLesson();
+  /* DEV_ONLY_START */
+  btLab=null;
+  /* DEV_ONLY_END */
   btDispose();
   $('#loading').hidden=true;
   $('#save-error').close();$('#record-confirm').close();luckNotice.close();
