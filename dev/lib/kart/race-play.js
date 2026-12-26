@@ -157,7 +157,7 @@ return function createKartGame({brush='',calm=false,light=false,audio=()=>null,v
   }
 
   // ---- 화면 판 ----
-  const hudBox=$('hud'),best=$('best'),callBox=$('call'),techBox=$('tech'),linkBox=$('link'),meter=$('meter'),bar=$('bar'),slots=all('slot'),minis=[$('minis'),$('quick')],turboKey=$('turbo');
+  const hudBox=$('hud'),best=$('best'),callBox=$('call'),techBox=$('tech'),linkBox=$('link'),meter=$('meter'),lean=$('lean'),needle=lean.lastElementChild,LEAN=window.KartHud.LEAN,bar=$('bar'),slots=all('slot'),minis=[$('minis'),$('quick')],turboKey=$('turbo');
   // 글자는 갈아 끼우지 않고 내용만 고친다. textContent로 매 장면 갈아 끼우면 페이지의 :has 규칙 때문에 여관 화면까지 전부 다시 계산해 크게 버벅인다.
   function write(el,text){const node=el.firstChild;if(node?.nodeType!==3)el.prepend(text);else if(node.data!==text)node.data=text;}
   const times=document.createElement('b');linkBox.append(times);
@@ -197,6 +197,12 @@ return function createKartGame({brush='',calm=false,light=false,audio=()=>null,v
     set($('lit'),'strokeDasharray',(Math.round(clamp(kmh/290)*20)*5).toFixed(1)+' 200');meter.classList.toggle('boost',big);meter.classList.toggle('quick',!big&&k.mini>0);
     set($('gauge'),'transform','scaleX('+(k.gauge/100).toFixed(3)+')');set($('fresh'),'transform','scaleX('+((k.gauge-k.charge)/100).toFixed(3)+')');bar.classList.toggle('full',k.gauge>=100);$('idle').classList.toggle('on',!!k.idle);
     slots.forEach((s,i)=>s.classList.toggle('on',i%2<k.slots));$('drift').classList.toggle('on',k.drifting&&!k.off);
+    // 각도 눈금: 미끄러지는 동안 카트 바깥쪽에 뜬다. 손을 떼고도 이어지는 동안(끌기)은 테두리가 금색이다.
+    const sliding=k.drifting&&k.driftTime>.05;lean.classList.toggle('on',sliding);
+    if(sliding){
+      const deg=clamp(k.slip*k.driftDir*180/Math.PI,0,LEAN.end);lean.classList.toggle('left',k.driftDir<0);lean.classList.toggle('go',k.drag>0);
+      lean.classList.toggle('gold',deg>=LEAN.line&&deg<LEAN.deep);lean.classList.toggle('red',deg>=LEAN.deep);set(needle,'transform','rotate('+(LEAN.turn-LEAN.turn*2*deg/LEAN.end).toFixed(1)+'deg)');
+    }
     const ready=k.minis>0&&!big;for(const el of minis){el.classList.toggle('on',ready);set(el,'--t',ready?clamp(k.window/TUNE.miniWindow).toFixed(2):'0');const twice=ready&&k.minis>1?'×2':'';write(el.lastElementChild,twice);}
     turbo();gapNow(k);if(gap)write(best,gap);mark($('ghost'),ghostNow());mark($('me'),k,-k.way);
     set($('rush'),'opacity',calm?'0':big?'.55':k.mini>0?'.35':'0');
@@ -206,8 +212,9 @@ return function createKartGame({brush='',calm=false,light=false,audio=()=>null,v
 
   // ---- 달리는 중에 일어난 일 ----
   const EVENTS={
-    techCut(){tech('커팅');},techFull(){tech('숏풀');},techClean(){tech('최적화');},techDrift(){tech('드리프트');},techFlip(){tech('역방향');},techMore(){tech('커팅 게이지');},
+    techCut(){tech('커팅');},techFull(){tech('숏풀');},techClean(){tech('최적화');},techDrift(){tech('드리프트');},techFlip(){tech('역방향');},techDrag(){tech('끌기');},techDrags(){tech('연속 끌기');},techMore(){tech('커팅 게이지');},
     drift(){sound.tone(820,.07,'triangle',.05,430);buzz(12);},flip(){sound.tone(430,.12,'triangle',.07,980);buzz([14,30,14]);},double(){sound.tone(700,.06,'triangle',.05,380);buzz(12);},
+    drag(){sound.tone(620,.09,'triangle',.05,930);buzz(9);},
     window(){sound.tone(1320,.05,'sine',.06);later(55,()=>sound.tone(1760,.09,'sine',.07));buzz(9);},
     boost(){buzz(35);sound.whoosh(1.3,.3);},mini(){sound.whoosh(.45,.28);sound.tone(300,.12,'sawtooth',.05,520);},
     cut(){buzz(16);sound.tone(1500,.05,'square',.035,900);},lose(){EVENTS.hit();},start(){buzz(35);sound.whoosh(.9,.3);},link(){link(race.kart.links);},

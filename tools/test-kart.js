@@ -94,13 +94,59 @@ for (const [taps, works] of [[[0], true], [[-TUNE.startWindow + .02], true], [[-
   run(after, .05, i => ({ gasTap: i === 0 }));
   assert.ok(after.kart.mini > 0 && after.kart.minis === 0);
 }
-// 드리프트는 버튼을 누르는 동안만 이어진다. 방향키를 계속 누르고 있어도 버튼을 떼면 곧 끝나고, 순간 부스터가 생긴다.
-for (const [press, more] of [[.08, {}], [.3, {}], [.6, {}], [.3, { boost: 3, v: TUNE.boostSpeed }]]) for (const steer of [0, 1]) {
+// 버튼을 뗀 뒤: 살짝 누른 드리프트는 방향키를 계속 누르고 있어도 곧 끝난다. 깊게 꺾은 드리프트는 1초 안팎 더 미끄러지다가(끌기) 저절로 풀린다.
+// 어느 쪽이든 방향키만으로 끝없이 이어지지는 않는다.
+const pressed = (seconds, more = {}) => {
   const { x, z } = pointAt(track, -7, -6), race = running({ x, z, ...more });
-  run(race, press, i => ({ steer: 1, drift: true, driftTap: i === 0 }));
-  assert.ok(race.kart.drifting);
-  run(race, .62, { steer });
-  assert.ok(!race.kart.drifting, `${press}초 누르고 뗀 드리프트가 이어진다`);
+  run(race, seconds, i => ({ steer: 1, drift: true, driftTap: i === 0 }));
+  assert.ok(race.kart.drifting, `${seconds}초 눌렀는데 드리프트가 걸리지 않았다`);
+  race.kart.events.length = 0;
+  return race;
+};
+const WAYS = [{}, { boost: 3, v: TUNE.boostSpeed }];
+for (const more of WAYS) for (const steer of [0, 1]) {
+  for (const seconds of [.08, .16, .24]) {
+    const race = pressed(seconds, more);
+    run(race, .62, { steer });
+    assert.ok(!race.kart.drifting && !race.kart.events.includes('drag'), `${seconds}초 누르고 뗀 드리프트가 이어진다`);
+  }
+  for (const seconds of [.42, .6]) {
+    const race = pressed(seconds, more);
+    let time = 0, deepest = 0;
+    // 길가에 부딪히지 않도록 늘 길 가운데에서 잰다
+    while (race.kart.drifting && time < 3) {
+      const p = pointAt(track, race.kart.prog);
+      Object.assign(race.kart, { x: p.x, z: p.z });
+      run(race, STEP, { steer });
+      time += STEP;
+      deepest = Math.max(deepest, race.kart.slip);
+    }
+    assert.ok(time > .7 && time < (steer ? 1.6 : 1.35), `깊게 꺾은 드리프트가 뗀 뒤 ${time.toFixed(2)}초 이어졌다`);
+    assert.ok(deepest > TUNE.dragAngle && race.kart.events.includes('techDrag') && race.kart.minis === 1);
+  }
+}
+// 끌기 중에 반대로 꺾으면 더 빨리 끝나고, 같은 방향으로 한 번 더 누르면 더 돌며 이어진다(연속 끌기).
+for (const more of WAYS) {
+  const length = (from, to, input) => {
+    const race = pressed(.42, more), start = race.kart.a;
+    let time = 0;
+    while (race.kart.drifting && time < 4) {
+      const p = pointAt(track, race.kart.prog);
+      Object.assign(race.kart, { x: p.x, z: p.z });
+      run(race, STEP, time >= from && time < to ? { ...input, driftTap: input.drift && time < from + STEP } : {});
+      time += STEP;
+    }
+    return { time, turn: Race.wrap(race.kart.a - start), names: race.kart.events };
+  };
+  const alone = length(9, 9, {}), back = length(.2, 9, { steer: -1 }), again = length(.4, .6, { steer: 1, drift: true });
+  assert.ok(back.time < alone.time - .2, `반대로 꺾어도 ${back.time.toFixed(2)}초 이어졌다`);
+  assert.ok(again.time > alone.time + .3 && again.names.includes('techDrags'), `한 번 더 눌러도 ${again.time.toFixed(2)}초에 끝났다`);
+}
+// 화면의 각도 눈금에서 금색이 시작하는 곳은 끌기가 되는 각도와 같다.
+{
+  const page = {};
+  new Function('window', fs.readFileSync(path.join(__dirname, '../dev/lib/kart/race-hud.js'), 'utf8'))(page);
+  assert.equal(page.KartHud.LEAN.line, Math.round(TUNE.dragAngle * 180 / Math.PI));
 }
 {
   const { x, z } = pointAt(track, -7, -6), race = running({ x, z });

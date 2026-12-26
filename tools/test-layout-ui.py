@@ -1797,7 +1797,8 @@ def check_kart(browser, url):
     }""")
     assert clock > .3 and swaps <= 2, (swaps, clock)
     assert page.locator("#world").evaluate("node => getComputedStyle(node).visibility") == "hidden"
-    # Two fingers: the drift lasts as long as its button is held and ends soon after it is released.
+    # Two fingers: the drift ends by itself after its button is released, even while the arrow stays down.
+    # A gauge beside the kart shows how deep it slides, and only while it slides.
     touch, fingers = ctx.new_cdp_session(page), {}
     def finger(kind, name, selector=None):
         if selector:
@@ -1811,11 +1812,11 @@ def check_kart(browser, url):
     finger("touchStart", 2, ".kt-drift")
     page.wait_for_function("() => kart.state.race.kart.drifting", timeout=5000)
     page.wait_for_timeout(250)
-    assert page.evaluate("() => kart.state.race.kart.drifting && kart.state.touch")
+    assert page.evaluate("() => kart.state.race.kart.drifting && kart.state.touch && document.querySelector('.kt-lean').classList.contains('on')")
     finger("touchEnd", 2)
     page.wait_for_function("() => !document.querySelector('.kt-drift').classList.contains('down')", timeout=5000)
     assert page.evaluate("() => !!document.querySelector('.kt-left.down')")
-    page.wait_for_function("() => !kart.state.race.kart.drifting", timeout=3000)
+    page.wait_for_function("() => !kart.state.race.kart.drifting && !document.querySelector('.kt-lean').classList.contains('on')", timeout=5000)
     # Help stops the race, releases the buttons and starts again where it stopped.
     page.locator(".adv-help").evaluate("button => button.click()")
     expect(page.locator(".adv-guide-pop")).to_be_visible()

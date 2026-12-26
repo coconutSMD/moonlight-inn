@@ -3,7 +3,7 @@
 # 사용법: python -I tools/capture-kart-guide.py [pad 또는 key] [폴더]   → art/minigames/kart/guide/pad-1-steer.png … key-4-goal.png
 #   그다음 python -I tools/prep-art.py --dev-minigame-guide art 로 게임용 사진을 만든다.
 # Codex 테스트 계정으로 희귀 등급 모험을 시작하고 자동 운전으로 달린다.
-#   1) 방향을 꺾는 순간  2) 드리프트로 게이지가 차는 중  3) 부스터와 순간 부스터가 함께 켜진 순간  4) 두 바퀴째 결승문 앞
+#   1) 방향을 꺾는 순간  2) 드리프트로 게이지가 차는 중(각도 눈금이 떠 있다)  3) 부스터와 순간 부스터가 함께 켜진 순간  4) 두 바퀴째 결승문 앞
 # 화면 시각을 직접 넘기며 찍어서 그래픽카드가 없는 느린 컴퓨터에서도 늘 같은 장면이 나온다.
 # 설명서의 표시(marks) 위치는 찍을 때 계산해서 출력한다. MINIGAME_GUIDES.kart에 옮겨 적는다.
 import os, runpy, shutil, sys
@@ -47,10 +47,10 @@ DRIVE = """([to, both, goal]) => {
     } else go(() => goal ? race.kart.prog > end : race.time >= to);
     return race.time;
 }"""
-GAUGE, GOAL = ('box', '.kt-bar, .kt-ember'), [('box', '.adv-progress, .adv-time>img, .adv-time>span')]
+GAUGE, LEAN, GOAL = ('box', '.kt-bar, .kt-ember'), ('box', '.kt-lean .kt-rim'), [('box', '.adv-progress, .adv-time>img, .adv-time>span')]
 SHOTS = [  # 이름, 찍는 때(초, 결승 앞은 순서만), 두 부스터가 켜질 때까지, 눌린 모습으로 둘 버튼, 표시할 곳(패드), 표시할 곳(컴퓨터)
     ('1-steer', 3.5, False, ['right'], [('box', '.kt-wheel')], []),
-    ('2-drift', 8.4, False, ['left', 'drift'], [('box', '.kt-left'), ('ring', '.kt-drift'), GAUGE], [GAUGE]),
+    ('2-drift', 8.4, False, ['left', 'drift'], [('box', '.kt-left'), ('ring', '.kt-drift'), GAUGE, LEAN], [GAUGE, LEAN]),
     ('3-boost', 7.2, True, [], [('box', '.kt-boost'), ('ring', '.kt-quick')], [('box', '.kt-slots'), ('ring', '.kt-minis')]),
     ('4-goal', 99, False, [], GOAL, GOAL),
 ]

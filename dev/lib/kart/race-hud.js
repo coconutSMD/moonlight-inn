@@ -1,8 +1,10 @@
 // 달리는 화면에 얹는 판: 시계, 지도, 부스터, 속도, 화면 버튼의 모양.
 // 크기는 모두 --u(놀이 칸 짧은 변의 100분의 1쯤)에 맞춘다. 기기가 달라도 배치와 비율이 같다.
-// 색은 먹색 #231d2b, 흰색, 금색 #ffc83d만 쓴다. 붉은색은 부스터와 내 자리, 붓자국에, 푸른색은 순간 부스터에만 쓴다.
+// 색은 먹색 #231d2b, 흰색, 금색 #ffc83d만 쓴다. 붉은색은 부스터와 내 자리, 붓자국, 각도 눈금의 너무 깊은 곳에, 푸른색은 순간 부스터에만 쓴다.
 window.KartHud=(function(){
 'use strict';
+// 각도 눈금(도): line부터 버튼을 떼도 이어지고(race-logic.js의 dragAngle), deep부터는 속도를 크게 잃는다. end가 눈금 끝, turn은 화면에서 위아래로 벌어진 각.
+const LEAN={line:38,deep:54,end:70,turn:46};
 const CSS=`
 .adv-field.kart{container-type:size;background:#231d2b}
 .kt-view,.kt{position:absolute;inset:0;width:100%;height:100%}
@@ -107,6 +109,18 @@ const CSS=`
 .kt-link b{font-size:1.6em;line-height:1;margin-left:.2em;color:#ffd86a;font-weight:400}
 .kt-tech.on,.kt-link.on{opacity:1;transform:skewX(-9deg);transition:opacity .06s,transform .16s cubic-bezier(.2,1.5,.4,1)}
 @container (max-height:420px){.kt-tech{top:34%}.kt-link{top:calc(34% - var(--u)*7.6)}}
+/* 각도 눈금: 미끄러지는 동안 카트 바깥쪽 옆에 뜬다. 아래에서 위로 갈수록 깊다. 바늘은 transform으로만 움직여 화면을 다시 그리지 않는다 */
+.kt-lean{position:absolute;left:50%;top:59%;width:calc(var(--u)*58);aspect-ratio:1;translate:-50% -50%;opacity:0;transition:opacity .22s}
+.kt-lean.on{opacity:1;transition:opacity .06s}
+.kt-lean.left{transform:scaleX(-1)}
+.kt-lean svg,.kt-lean i{position:absolute;inset:0;width:100%;height:100%}
+.kt-lean path{fill:none;stroke-linejoin:round}
+.kt-lean .kt-rim{stroke:#231d2b;stroke-width:8.4;stroke-linecap:round}
+.kt-lean.go .kt-rim{stroke:#ffc83d}
+.kt-lean i::before,.kt-lean i::after{content:"";position:absolute;top:50%;translate:0 -50%;border-radius:calc(var(--u)*.5)}
+.kt-lean i::before{right:2.2%;width:12.4%;height:calc(var(--u)*2.7);background:#231d2b}
+.kt-lean i::after{right:3.2%;width:10.4%;height:calc(var(--u)*1.7);background:#fff}
+.kt-lean.gold i::after{background:#ffd24f}.kt-lean.red i::after{background:#ff5a4f}
 .kt-wrong{position:absolute;left:50%;top:calc(var(--top) + 15%);width:min(150px,24cqh);transform:translateX(-50%);animation:kt-wrong .7s ease-in-out infinite alternate}
 @keyframes kt-wrong{to{transform:translateX(-50%) scale(1.12)}}
 /* 화면 버튼: 크기와 자리는 모두 --u(짧은 변의 100분의 1쯤)로 잡아 기기가 달라도 배치가 같다 */
@@ -191,12 +205,15 @@ const arrow=`<svg viewBox="0 0 160 174" preserveAspectRatio="none" aria-hidden="
 const ARC='M22.0 134.0 22.3 126.9 23.2 119.9 24.7 112.9 26.7 106.0 29.3 99.3 32.5 92.7 36.2 86.2 40.5 80.0 45.3 74.0 50.5 68.3 56.2 62.8 62.4 57.6 69.0 52.8 76.0 48.3 83.3 44.2 91.0 40.5 99.0 37.1 107.2 34.2 115.6 31.7 124.3 29.7 133.1 28.1 142.0 26.9 151.0 26.2 160.0 26.0 169.0 26.2 178.0 26.9 186.9 28.1 195.7 29.7 204.4 31.7 212.8 34.2 221.0 37.1 229.0 40.5 236.7 44.2 244.0 48.3 251.0 52.8 257.6 57.6 263.8 62.8 269.5 68.3 274.7 74.0 279.5 80.0 283.8 86.2 287.5 92.7 290.7 99.3 293.3 106.0 295.3 112.9 296.8 119.9 297.7 126.9 298.0 134.0';
 const PETAL='<svg viewBox="-50 -50 100 100"><g fill="#fff6e2"><ellipse cx="0" cy="-27" rx="13" ry="19"/><ellipse cx="0" cy="-27" rx="13" ry="19" transform="rotate(72)"/><ellipse cx="0" cy="-27" rx="13" ry="19" transform="rotate(144)"/><ellipse cx="0" cy="-27" rx="13" ry="19" transform="rotate(216)"/><ellipse cx="0" cy="-27" rx="13" ry="19" transform="rotate(288)"/></g><circle r="10" fill="#ffc83d"/></svg>';
 const key=(name,label,inside)=>`<div class="kt-key kt-${name}" role="button" aria-label="${label}">${inside}</div>`;
+const point=(deg,r)=>{const a=(LEAN.turn-LEAN.turn*2*deg/LEAN.end)*Math.PI/180;return (Math.cos(a)*r).toFixed(2)+' '+(Math.sin(a)*r).toFixed(2);};
+const arc=(from,to,color,width,name='')=>`<path${name&&` class="${name}"`} d="M${point(from,50)}A50 50 0 0 0 ${point(to,50)}" stroke="${color}" stroke-width="${width}"/>`;
+const LEANING=`<svg viewBox="-60 -60 120 120" aria-hidden="true">${arc(0,LEAN.end,'#231d2b',8.4,'kt-rim')}${arc(0,LEAN.end,'#231d2b',6.4)}${arc(0,LEAN.line-1,'#ffffff8c',4)}${arc(LEAN.line+1,LEAN.deep-1,'#ffc83d',4)}${arc(LEAN.deep+1,LEAN.end,'#e8303a',4)}</svg><i></i>`;
 const HTML=`<div class="kt-rush"></div>
 <div class="kt-hud" hidden>
   <div class="kt-clock"><div class="kt-time kt-num"></div><div class="kt-best"></div></div>
   <div class="kt-side"><div class="kt-map"><canvas class="kt-map-line" width="592" height="416"></canvas><i class="kt-dot kt-ghost" hidden><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="6" fill="#fff" stroke="#231d2b" stroke-width="3"/></svg></i><i class="kt-dot kt-me"><svg viewBox="0 0 26 26" aria-hidden="true"><path d="M13 1.5L23.5 23 13 17.6 2.5 23z" fill="#f02a33" stroke="#2a1024" stroke-width="5" stroke-linejoin="round"/><path d="M13 1.5L23.5 23 13 17.6 2.5 23z" fill="#f02a33" stroke="#fff" stroke-width="2.4" stroke-linejoin="round"/></svg></i></div>
     <div class="kt-tools">${key('sound','소리 끄기',`<svg viewBox="0 0 24 24" fill="#fff6e2"><path d="M3 9v6h4l6 5V4L7 9z"/><path class="kt-wave" d="M16 8c2 2 2 6 0 8M18.5 5.5c4 3.5 4 9.5 0 13" fill="none" stroke="#fff6e2" stroke-width="2" stroke-linecap="round"/></svg>`)}</div></div>
-  <div class="kt-call" aria-live="polite"></div><div class="kt-link"></div><div class="kt-tech"></div>
+  <div class="kt-lean">${LEANING}</div><div class="kt-call" aria-live="polite"></div><div class="kt-link"></div><div class="kt-tech"></div>
   <div class="kt-wrong" role="img" aria-label="반대 방향" hidden><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="#e8303a" stroke="#fff" stroke-width="7"/><path d="M33 74V46a17 17 0 0 1 34 0v12" fill="none" stroke="#fff" stroke-width="11" stroke-linecap="round"/><path d="M52 56h30L67 75z" fill="#fff" stroke="#fff" stroke-width="4" stroke-linejoin="round"/></svg></div>
   <div class="kt-dash">
     <div class="kt-slots">${SLOT}${SLOT}</div>
@@ -215,5 +232,5 @@ const HTML=`<div class="kt-rush"></div>
 <div class="kt-end" hidden><b></b><div class="kt-total"><span></span><small>초</small></div></div>
 <div class="kt-wipe" aria-hidden="true"><i>${PETAL}</i></div>
 <div class="kt-cover">${PETAL}</div>`;
-return {CSS,HTML};
+return {CSS,HTML,LEAN};
 })();

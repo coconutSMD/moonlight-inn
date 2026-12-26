@@ -38,8 +38,11 @@ const TUNE={
   // 커팅 뒤에도 반대 방향키를 carryHold초 넘게 누르고 있으면 반대쪽 드리프트로 이어진다(영상: .48초까지는 바로 서고 .52초부터는 모두 넘어감).
   // 부스터로 swiftOff초 넘게 끌던 중에 하면 서지 않고 단번에 넘어간다(영상 9번 중 9번, 약 .3초).
   swiftOff:.45,swiftOver:.2,swiftRamp:.22,swiftPush:30,swiftAngle:.2,flipKick:.08,carryHold:.53,carryKick:.2,cutBack:.12,cutCalm:2,
-  // 부스터 중 끌기: 방향키를 톡톡 쳐 주면 기울기가 이어지고, 손을 놓고 있으면 dragRest초 뒤부터 서서히 풀린다. 속도도 덜 잃는다.
-  dragFollow:.88,dragRest:1.1,dragFade:.9,dragKeep:1,dragPush:1.6,dragDeep:.78,
+  // 끌기: 차가 dragAngle(38도)보다 깊게 꺾이면 버튼을 떼도 미끄러짐이 이어진다. 영상에서는 54도쯤인데, 우리 카트는 가장 깊이 꺾이는 각이 영상의 0.7배라 같은 비율로 줄였다.
+  // 뗀 순간에 조금 못 미쳐도 돌던 힘으로 dragReach초 안에 넘을 기세면 기다려 준다. dragHold초보다 짧게 톡 누른 드리프트는 어떤 길에서도 이어지지 않는다.
+  // 기준을 넘은 만큼 오래 이어지고(dragSpan만큼 더 깊으면 dragRest초), 같은 방향키를 누르고 있으면 dragMore초까지 더 이어진 뒤 dragFade초에 걸쳐 저절로 풀린다. 끝없이 이어지지 않는다.
+  dragAngle:.66,dragReach:.15,dragHold:.25,dragSpeed:15,dragRest:.4,dragSpan:.17,dragMore:.15,dragFade:.5,dragDeep:.9,dragDamp:2.4,dragTurn:.9,dragFollow:.88,dragKeep:1,dragPush:1.6,dragTop:1.12, // dragTop: 부스터로 깊게 끌 때 줄어드는 최고 속도를 메워 준다(영상: 40~60도에서 속도가 다시 붙는다). Keep과 Push는 부스터 중에 뗀 드리프트가 속도를 덜 잃게 한다(얕아도 같다)
+  dragKick:.6,                                   // 끌던 중에 같은 방향으로 드리프트를 한 번 더 누르면(연속 끌기) 차체를 돌리는 힘이 처음 걸 때의 이만큼 다시 들어온다
   settle:.32,settleLow:.25,                      // 드리프트가 끝난 직후 반대 방향키가 덜 먹는 초와 정도. 남은 손가락 때문에 차가 튀지 않게
   driftEarly:.1,                                 // 드리프트 키를 톡 먼저 누르고 방향키가 조금 늦어도 받아 주는 초
   long:1.4,wide:1.15,round:1.25,heft:1.2,                   // 벽에 닿는 차체의 절반 길이와 폭(바퀴 끝까지), 도는 데 드는 무게
@@ -96,7 +99,7 @@ function pointAt(track,along,side=0){
 function newKart(track,along=-7){
   const p=pointAt(track,along),at=locate(track,p.x,p.z);
   return {x:p.x,z:p.z,a:p.a,way:p.a,v:0,slip:0,node:at.node,side:0,trackA:p.a,prog:along,
-    drifting:false,driftDir:0,driftTime:0,driftPeak:0,held:0,kick:0,spin:0,grip:1,bleed:0,easy:0,daze:0,stuck:0,jolt:0,joltSide:1,cut:false,cutTime:0,cutPart:1,locked:false,wait:0,push:0,loose:0,off:0,swift:false,carry:0,carryDir:0,early:0,anti:0,back:0,brief:false,still:0,earned:false,flip:false,flipRest:0,gain:0,lost:0,
+    drifting:false,driftDir:0,driftTime:0,driftPeak:0,held:0,kick:0,spin:0,grip:1,bleed:0,easy:0,drag:0,drags:0,dragMore:0,ease:0,swing:0,daze:0,stuck:0,jolt:0,joltSide:1,cut:false,cutTime:0,cutPart:1,locked:false,wait:0,push:0,loose:0,off:0,swift:false,carry:0,carryDir:0,early:0,anti:0,back:0,brief:false,still:0,earned:false,flip:false,flipRest:0,gain:0,lost:0,
     gauge:0,charge:0,slots:0,boost:0,mini:0,minis:0,start:0,window:0,tap:0,link:0,links:0,dtap:0,twice:0,settle:0,ended:0,follow:0,after:false,over:false,rate:1,glide:0,driftV:0,auto:false,
     hit:0,offroad:false,idle:false,wrongWay:false,astray:0,steer:0,events:[]};
 }
@@ -113,7 +116,7 @@ function fill(k,n){n=Math.min(n,100-k.gauge);if(n>0){k.gauge+=n;k.charge+=n;k.ga
 function bank(k){if(k.gauge>=100&&k.slots<TUNE.slots){k.slots++;k.gauge=k.charge=0;k.events.push('full');return true;}return false;}
 // 드리프트를 시작한다. kick은 차체를 돌리는 힘이 이어지는 시간.
 function beginDrift(k,dir,kick){
-  k.drifting=true;k.cut=k.flip=false;k.driftDir=dir;k.driftV=k.v;k.kick=kick;k.driftTime=k.driftPeak=k.charge=k.gain=k.held=k.dtap=k.twice=k.early=k.easy=k.anti=k.back=k.still=k.loose=k.off=k.carry=0;k.swift=false;
+  k.drifting=true;k.cut=k.flip=false;k.driftDir=dir;k.driftV=k.v;k.kick=kick;k.driftTime=k.driftPeak=k.charge=k.gain=k.held=k.dtap=k.twice=k.early=k.easy=k.anti=k.back=k.still=k.loose=k.off=k.carry=k.drag=k.drags=k.dragMore=k.ease=k.swing=0;k.swift=false;
 }
 // 드리프트를 끝내지 않고 반대쪽 드리프트로 넘긴다(역방향).
 function flipOver(k,dir,kick,loss){
@@ -123,7 +126,7 @@ function flipOver(k,dir,kick,loss){
 function endDrift(k,n){
   // 잘 된 드리프트의 이름을 알려 준다
   k.lost=Math.max(0,k.driftV-k.v);
-  const name=k.flip?'techFlip':n===2?'techCut':k.rate>1?k.after?'techMore':'techFull':k.v>k.driftV*.9?'techClean':'techDrift';
+  const name=k.flip?'techFlip':n===2?'techCut':k.rate>1?k.after?'techMore':'techFull':k.drags>1?'techDrags':k.drags?'techDrag':k.v>k.driftV*.9?'techClean':'techDrift';
   // 역방향으로 넘어온 드리프트는 이미 길게 이어진 것이다. 얕더라도 오래 끌었으면 드리프트로 쳐 준다.
   const long=k.flip||k.held>TUNE.shortHold||k.driftTime>TUNE.shortTime,deep=k.driftPeak>TUNE.shortAngle||k.driftPeak>TUNE.shallow&&k.driftTime>TUNE.shortTime;
   k.earned=!!n&&long&&deep&&k.v>12;
@@ -169,6 +172,7 @@ function stepKart(track,k,input,dt){
     else if(k.twice>0&&(k.twice-=dt)<=0){k.twice=0;if(along){
       // 톡 건 드리프트를 반대 방향키로 세우던 중에 다시 누른 것은 더블이 아니라 숏풀이다. 차가 다 서기를 기다리지 않는다.
       if(!k.cut&&k.brief&&k.back>.04&&k.driftTime<T.shortFullLate){k.rate=T.shortFullRate;k.follow=0;k.after=false;beginDrift(k,k.driftDir,T.kickTime);k.events.push('drift');}
+      else if(k.drags&&!k.cut){k.kick=T.kickTime*T.dragKick;k.held=0;k.events.push('double');}
       else{k.kick=T.kickTime*T.easyKick;k.easy=T.easyTime;k.cut=false;k.events.push('double');}}}
   }
   // 커팅한 반대 방향키와 드리프트 키를 떼지 않고 계속 누르고 있으면 그쪽 드리프트로 이어 간다. 순간 부스터를 쓰면 곧게 나가려는 것이다.
@@ -179,15 +183,22 @@ function stepKart(track,k,input,dt){
   // ---- 힘 ----
   // 차에는 관성이 있다. 엔진은 코가 향한 쪽으로 밀고, 타이어는 옆으로 미끄러지는 것을 막고, 저항은 가던 방향의 반대로 당긴다.
   const big=k.boost>0||k.start>0,small=k.mini>0,gas=input.gas&&!input.brake,on=big||small||gas;
-  const hold=k.drifting&&input.drift&&!k.locked,dir=k.driftDir,lean=k.steer*dir,free=k.drifting&&!hold,easy=k.drifting&&k.easy>0&&lean>-.1,tow=free&&k.boost>0&&!k.cut&&lean>-.1,letGo=free&&!k.cut?clamp(k.off/T.letGo):0;
+  const hold=k.drifting&&input.drift&&!k.locked,dir=k.driftDir,lean=k.steer*dir,free=k.drifting&&!hold,easy=k.drifting&&k.easy>0&&lean>-.1,lift=k.slip*dir;
+  // 버튼을 뗀 뒤: 기준 각도를 넘었으면 끌기, 넘을 기세면 잠깐 기다리고, 아니면 바퀴가 길을 다시 움켜쥐며 곧 끝난다.
+  if(!free||k.cut)k.drag=k.dragMore=k.ease=0;
+  else if(k.drag){k.drag+=dt;if(lean>.3)k.dragMore=Math.min(T.dragMore,k.dragMore+dt);if(k.drag>T.dragRest*clamp((k.driftPeak-T.dragAngle)/T.dragSpan)+k.dragMore)k.ease+=dt*T.letGo/T.dragFade;}
+  else if(lean<=-.1||k.v<T.dragSpeed||k.ease>=T.letGo||k.held<T.dragHold&&!k.drags)k.ease+=dt;
+  else if(lift>T.dragAngle){k.drag=dt;k.ease=0;k.drags++;k.events.push('drag');}
+  else if(lift+k.swing*T.dragReach<T.dragAngle)k.ease+=dt;
+  const tow=k.drag>0&&lean>-.1,surge=free&&k.boost>0&&!k.cut&&lean>-.1,letGo=free&&!k.cut?clamp(k.ease/T.letGo):0;
   const calm=hold&&!k.cut?clamp((k.held-T.holdIn)/T.holdOver)*T.holdEase:0,held=(a,b)=>a+(b-a)*calm;
   let top=big?T.boostSpeed:small?k.over?T.linkSpeed:T.miniSpeed:T.topSpeed,push=k.boost>0?T.boostAccel:big?T.startAccel:small?T.miniAccel*(k.over?T.linkPush:1):T.accel;
-  const thin=big&&free&&Math.abs(k.slip)<T.thinMax;k.glide=thin?k.glide+dt:0;if(thin)top*=T.dragBoost+T.glideBoost*clamp(k.glide/T.glideTime);
+  const thin=big&&free&&Math.abs(k.slip)<T.thinMax;k.glide=thin?k.glide+dt:0;if(thin)top*=T.dragBoost+T.glideBoost*clamp(k.glide/T.glideTime);else if(surge&&k.drag)top*=T.dragTop;
   if(k.offroad)top*=big?.82:.55;
   const back=k.v<0,way0=k.way;let vx=Math.sin(k.way)*k.v,vz=Math.cos(k.way)*k.v;const sf=Math.sin(k.a),cf=Math.cos(k.a),s=Math.abs(k.v);
   if(on&&!back||on&&gas){
     // 저항은 속도의 제곱에 비례해 최고 속도에서 엔진과 비긴다. 최고 속도를 넘으면(부스터 뒤, 풀밭) 더 세게 당긴다.
-    const pull=push*(tow?T.dragPush:free&&!k.cut?T.escape:held(1,T.escape)),drag=s>top?pull+(s-top)*(k.offroad?2.6:T.coast):pull*(s/top)**2,q=s>.01?drag/s:0;
+    const pull=push*(surge?T.dragPush:free&&!k.cut?T.escape:held(1,T.escape)),drag=s>top?pull+(s-top)*(k.offroad?2.6:T.coast):pull*(s/top)**2,q=s>.01?drag/s:0;
     vx+=(sf*pull-vx*q)*dt;vz+=(cf*pull-vz*q)*dt;
   }
   if(input.brake){
@@ -201,7 +212,7 @@ function stepKart(track,k,input,dt){
   const slide=(k.cut?T.gripCut:hold?held(T.gripHold,T.gripFree):T.gripFree)*(easy?T.easyGrip:1),tire=T.tire*(slide+(1-slide)*k.grip);
   side*=Math.exp(-tire/D*dt);
   // 옆 미끄럼이 사라지며 잃는 속도의 일부는 앞으로 가는 힘으로 돌려받는다.
-  const after=Math.hypot(fwd,side),keep=after>1?1+(before-after)*(easy?T.easyKeep:tow?T.dragKeep:T.keepDrift+(T.keepGrip-T.keepDrift)*k.grip)/after:1;fwd*=keep;side*=keep;
+  const after=Math.hypot(fwd,side),keep=after>1?1+(before-after)*(easy?T.easyKeep:surge?T.dragKeep:T.keepDrift+(T.keepGrip-T.keepDrift)*k.grip)/after:1;fwd*=keep;side*=keep;
   vx=sf*fwd+cf*side;vz=cf*fwd-sf*side;
   if(k.bleed>0){const n=Math.hypot(vx,vz),q=Math.min(k.bleed,T.bleedRate*dt);k.bleed-=q;if(n>1){vx-=vx/n*q;vz-=vz/n*q;}}// 깎이는 속도는 한 번에 빠지지 않고 스르르 빠진다
   const now=Math.hypot(vx,vz),rear=!k.drifting&&(back||now<3)&&fwd<0;
@@ -221,10 +232,10 @@ function stepKart(track,k,input,dt){
       else{k.kick-=dt;r+=T.kick*dt;}
     }
     if(!upright){
-      const turn=over&&k.swift?T.swiftPush*lean:lean<0?(hold?T.spinFlip:T.spinBack)*lean:(angle<0&&!k.cut?T.spinFlip:hold?held(T.spinHold,T.spinIn):T.spinIn)*lean;// 차체가 아직 반대로 기울어 있으면 역방향처럼 힘 있게 넘긴다
-      // 끌기: 회전이 0으로 잦아드는 대신, 차가 길을 도는 빠르기를 따라간다. 방향키를 톡톡 쳐 주면 계속 이어지고, 손을 놓고 있으면 dragRest초 뒤부터 서서히 풀린다.
-      const along2=tow&&angle>0?clamp(wrap(k.way-way0)*dir/dt,0,2)*T.dragFollow*(1-letGo):0;
-      r+=(turn-(r-along2)*(hold?held(T.dampHold,T.dampFree):T.dampFree))*dt;
+      const turn=over&&k.swift?T.swiftPush*lean:lean<0?(hold?T.spinFlip:T.spinBack)*lean:(angle<0&&!k.cut?T.spinFlip:hold?held(T.spinHold,T.spinIn):tow?T.dragTurn:T.spinIn)*lean;// 차체가 아직 반대로 기울어 있으면 역방향처럼 힘 있게 넘긴다
+      // 끌기: 회전이 0으로 잦아드는 대신, 차가 길을 도는 빠르기를 따라가 기울기가 이어진다.
+      const along2=(tow||surge)&&angle>0?clamp(wrap(k.way-way0)*dir/dt,0,2)*T.dragFollow*(1-letGo):0;
+      r+=(turn-(r-along2)*(hold?held(T.dampHold,T.dampFree):tow?T.dragDamp:T.dampFree))*dt;
       // 버튼을 뗐으면 드리프트 회전이 평소 회전으로 돌아온다
       if(letGo&&lean>-.1)r+=(lean*(T.turnSlow+(T.turnFast-T.turnSlow)*clamp(now/T.topSpeed))-r)*(1-Math.exp(-T.spinGrip*letGo*dt));
       // 너무 깊으면 버텨 준다. 드리프트 키를 계속 누르면 조금 더 깊이 들어간다.
@@ -240,7 +251,7 @@ function stepKart(track,k,input,dt){
     // 벽에 박혀 멈췄으면 제자리에서도 핸들이 먹고, 가만히 있으면 코가 천천히 길 쪽으로 나온다.
     if(k.stuck>.15&&!input.brake){const off=wrap(k.trackA-k.a),want=Math.abs(k.steer)>.2?k.steer*T.stuckTurn:Math.abs(off)>.3&&k.stuck>.4?Math.sign(off)*T.stuckTurn*.7:0;if(want)k.spin+=(want-k.spin)*(1-Math.exp(-7*dt));}
   }
-  k.a+=k.spin*dt;k.slip=wrap(k.a-k.way);
+  k.a+=k.spin*dt;{const was=k.slip;k.slip=wrap(k.a-k.way);k.swing=k.drifting?wrap(k.slip-was)*k.driftDir/dt:0;}
   // ---- 드리프트가 이어지는지, 끝나는지 ----
   if(k.drifting){
     const angle=k.slip*dir;k.driftPeak=Math.max(k.driftPeak,angle);
@@ -301,7 +312,7 @@ function stepKart(track,k,input,dt){
 }
 function resetKart(track,k){
   const p=pointAt(track,k.prog);
-  Object.assign(k,{x:p.x,z:p.z,a:p.a,way:p.a,v:0,slip:0,side:0,drifting:false,cut:false,flip:false,spin:0,kick:0,grip:1,bleed:0,easy:0,daze:0,early:0,charge:0,boost:0,mini:0,minis:0,start:0,window:0,tap:0,link:0,links:0,dtap:0,settle:0,ended:0,hit:0,steer:0,
+  Object.assign(k,{x:p.x,z:p.z,a:p.a,way:p.a,v:0,slip:0,side:0,drifting:false,cut:false,flip:false,spin:0,kick:0,grip:1,bleed:0,easy:0,drag:0,drags:0,dragMore:0,ease:0,swing:0,daze:0,early:0,charge:0,boost:0,mini:0,minis:0,start:0,window:0,tap:0,link:0,links:0,dtap:0,settle:0,ended:0,hit:0,steer:0,
     stuck:0,jolt:0,locked:false,wait:0,push:0,anti:0,back:0,still:0,earned:false,held:0,driftTime:0,driftPeak:0,twice:0,follow:0,glide:0,wrongWay:false,astray:0});
 }
 
