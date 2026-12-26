@@ -10,38 +10,140 @@ const sec=cs=>(cs/100).toFixed(2);
 let muted=false; // 소리 단추. 게임을 켜 둔 동안 기억한다
 
 // ---- 소리 ----
-// 여관 음악과 같은 출력(audio)에 얹고, 크기는 설정의 음악 음량(volume, 0~100)을 따른다. 처음 음량(35)이 1배다.
-function makeSound(audio,volume){
-  let ctx=null,out,engine=[],engineGain,band,skid,squeal=[],squealGain,noise,hiss;
-  const level=()=>muted?0:Math.min(2,volume()/35),on=()=>ctx?.state==='running'&&level()>0;
+// 여관 음악과 같은 출력(audio)에 얹고, 설정의 효과음 음량(0~100%)을 따른다.
+// 모량여관 카트 · 짧은 신호와 연속 주행음을 따로 제어한다.
+// 시간 단위는 초, k.v는 m/s, k.slip은 라디안이다.
+function makeDrive(ctx,buffers,destination){
+  const loops={},sources=new Set(),last={},clamp=(x,max=1)=>Math.min(max,Math.max(x,0));
+  const line=ctx.createGain(),road=ctx.createGain(),fx=ctx.createGain();
+  road.connect(line);fx.connect(line);line.connect(destination);
+  let pendingWindow=null,running=false,prevV=0,prevT=-1,finishAt=Infinity;
+  const pick=(n,d=0)=>n??d;
+  function layer(id){
+    const b=buffers[id];if(!b)return;
+    const src=ctx.createBufferSource(),vol=ctx.createGain(),pan=ctx.createStereoPanner();
+    src.buffer=b;src.loop=true;vol.gain.value=0;src.connect(vol).connect(pan).connect(road);
+    src.start();loops[id]={src,vol,pan};
+  }
+
+  function set(id,t,level,rate,pan=0,tc=.057){
+    if(!loops[id])layer(id); // 느리게 도착한 주행음은 다음 화면부터 합류한다.
+    const l=loops[id];if(!l)return;
+    l.vol.gain.setTargetAtTime(level,t,tc);l.src.playbackRate.setTargetAtTime(rate,t,tc);
+    l.pan.pan.setTargetAtTime(pan,t,.06)
+  }
+  function cue(key,k={},t=ctx.currentTime){
+    if(t>=finishAt&&!['swipe','stamp','tick','best'].includes(key))return;
+    if(key==='hit'||key==='lose'){
+      const j=pick(k.jolt,.6);
+      cue(j>.52?'crash':'bump',k,t);
+      if(key==='hit')return
+    }
+    const id=key==='bump'?'hit':key;
+    if(!buffers[id]){
+      if(id==='finish'||id==='timeout'){finishAt=t;coast(t);}
+      return;
+    }
+    // 충전이나 점화가 준비 신호와 한 프레임에 붙으면 준비 신호를 생략한다.
+    if(['full','mini','boost'].includes(id)&&pendingWindow&&t-pendingWindow.at<.052){
+      try{pendingWindow.src.stop(t)}catch{}pendingWindow=null
+    }
+    const cool={drag:.4,drift:.12,hit:.14,crash:.21,cut:.1,link:.12,window:.17,tick:.045,full:.23};
+    if(t-(last[id]??-10)<(cool[id]??.04))return;
+    if((id==='window'||id==='drag')&&t-(last.full??-10)<.19)return;
+    last[id]=t;
+    const impact=id==='hit'||id==='crash',short=['cut','double','drift','flip','drag'].includes(id),j=clamp(pick(k.jolt,.6));
+    const src=ctx.createBufferSource(),g=ctx.createGain(),pan=ctx.createStereoPanner();src.buffer=buffers[id];
+    let level=({count:.82,go:.85,boost:.52,crash:.49,hit:.60,start:.62,mini:.59,link:.77,window:.86,drift:.76,stamp:.9,tick:.73,lose:.7,finish:.94}[id]??.92);
+    if(id==='cut'&&t-(last.mini??-10)<.09)level*=.33;
+    if(id==='full'&&t-(last.boost??-10)<.12)level*=.55;
+    if(impact)level*=.59+.58*j;
+    g.gain.value=level;pan.pan.value=impact ? .27*(k.joltSide||0):short ? .20*(k.driftDir||0):0;
+    src.playbackRate.value=impact?1.095-.22*j:id==='link'?1.025+.055*clamp((k.links||2)-2,5):id==='tick' ? .95+.21*(k.at||0):short ? .95+.1*clamp((k.v||0)/51):1;
+    src.connect(g).connect(pan).connect(fx);sources.add(src);
+    src.onended=()=>{sources.delete(src);src.disconnect();g.disconnect();pan.disconnect()};
+    if(id==='window')pendingWindow={src,at:t};
+    src.start(t+(id==='lose' ? .058:id==='window' ? .052:0));
+    if(id==='finish'||id==='timeout'){finishAt=t;coast(t)}
+  }
+  function coast(t){road.gain.setTargetAtTime(0,t,.23);running=false}
+  function run(k,input={},clock=1,t=ctx.currentTime){
+    if(t>=finishAt)return;
+    if(!running){road.gain.setTargetAtTime(1,t,.038);running=true}
+    const v=Math.abs(k.v||0),u=clamp(v/44,1.36),ds=prevT>=0?Math.max(.008,t-prevT):.016;
+    const decel=clamp((prevV-v)/ds/29);prevV=v;prevT=t;
+    const gas=clock<0?0:input.gas===false?0:1;
+    const boost=clamp((k.boost||0)*5),launch=clamp((k.start||0)*4),mini=clamp((k.mini||0)*8),power=Math.max(boost,.54*launch,.57*mini);
+    const slip=k.drifting?clamp(Math.abs(k.slip)/.79)*clamp(v/32):0;
+    const brake=(input.brake ? .58:0)*clamp(v/34),drag=Math.max(brake,slip);
+    const gravel=k.offroad?1:0,turn=clamp(Math.abs(k.steer||0))*(k.steer<0?-1:1);
+    const lift=clock<0 ? .12*Math.max(0,Math.sin(clock*4.1+1.5))**4:0;
+    const rev=.69+1.13*Math.pow(u,.83)+.09*gas+.12*slip+.093*power+lift-.06*decel+.008*u*Math.sin(8*t);
+    const load=gas*(1-.77*decel);
+    set('motor',t,.232+.044*u+.046*load+.042*power+.11*lift,rev,0,.087);
+    set('intake',t,.033+.052*u+.079*load+.056*power+.21*lift,rev,0,.087);
+    set('roll',t,(.14-.092*gravel)*clamp(u*1.25),.69+.49*u,.09*turn);
+    set('wind',t,.096*Math.pow(u,1.92),.76+.34*u,-.06*turn,.095);
+    set('dirt',t,(.272+.058*decel)*gravel*clamp(v/15),.66+.61*u,.16*Math.sign(k.side||0),.032);
+    set('skid',t,.39*Math.pow(drag,.75)*(1-.51*gravel),.67+.215*u+.269*drag,-.23*(k.driftDir||turn),.035);
+    set('jet',t,.325*power,.78+.34*u+.085*mini,0,.075);
+  }
+  function quiet(t=ctx.currentTime){
+    running=false;prevT=-1;finishAt=Infinity;pendingWindow=null;
+    for(const k in last)delete last[k];
+    road.gain.cancelScheduledValues(t);road.gain.setTargetAtTime(0,t,.013);
+    for(const {vol} of Object.values(loops))vol.gain.setTargetAtTime(0,t,.014);
+    for(const s of sources){try{s.stop(t)}catch{}}sources.clear()
+  }
+  function close(){quiet();for(const {src} of Object.values(loops)){src.stop();src.disconnect()}line.disconnect()}
+  return {run,cue,quiet,close}
+}
+// 먼저 쓸 소리부터 네 개씩 받는다. 한 파일이 늦거나 없어도 출발은 기다리지 않는다.
+const soundFiles='count motor intake go start roll wind swipe skid drift cut window full mini boost jet link flip double drag hit crash dirt lose lap timeout finish tick stamp best'.split(' ');
+function makeSound(audio,volume,sample){
+  const buffers=Object.create(null);
+  let ctx=null,drive=null,out=null,loading=false,disabled=false,previous=0;
+  function prepare(){
+    const c=audio();
+    if(loading||!c||!sample||!volume())return;
+    const queue=soundFiles.filter(id=>!buffers[id]);
+    if(!queue.length)return;
+    loading=true;
+    async function worker(){
+      while(queue.length){
+        const id=queue.shift();
+        try{
+          const res=await fetch(sample(id),{priority:'low'});
+          if(res.ok)buffers[id]=await c.decodeAudioData(await res.arrayBuffer());
+        }catch{} // 네트워크와 음원 오류는 다음 판에서 다시 시도한다.
+      }
+    }
+    Promise.all(Array.from({length:4},worker)).finally(()=>{loading=false;});
+  }
+  function close(){
+    drive?.close();out?.disconnect();drive=out=ctx=null;
+  }
+  function quiet(){drive?.quiet();}
   function open(){
-    const now=audio();if(!now||now===ctx)return;ctx=now;
-    const gain=()=>{const g=ctx.createGain();g.gain.value=0;return g;},wave=(type,m)=>{const o=ctx.createOscillator();o.type=type;o.m=m;o.start();return o;};
-    out=gain();out.gain.value=level();out.connect(ctx.destination);
-    noise=ctx.createBuffer(1,ctx.sampleRate,ctx.sampleRate);const d=noise.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
-    const low=ctx.createBiquadFilter();low.type='lowpass';low.frequency.value=420;engineGain=gain();engine=[wave('sawtooth',1),wave('triangle',1.5)];engine.forEach(o=>o.connect(low));low.connect(engineGain).connect(out);
-    hiss=ctx.createBufferSource();hiss.buffer=noise;hiss.loop=true;hiss.start();band=ctx.createBiquadFilter();band.type='bandpass';band.frequency.value=1100;band.Q.value=1.8;skid=gain();hiss.connect(band).connect(skid).connect(out);
-    // 타이어 우는 소리: 각도가 깊을수록 높고 크게
-    squealGain=gain();squeal=[1,1.013].map(m=>wave('triangle',m));squeal.forEach(o=>o.connect(squealGain));squealGain.connect(out);
+    const current=audio(),level=muted||document.hidden?0:volume();
+    if(!current||current.state!=='running'||!level||disabled){
+      if(drive)close();
+      return false;
+    }
+    if(ctx!==current){
+      close();ctx=current;prepare();
+      out=ctx.createGain();previous=level;out.gain.value=level/100;
+      out.connect(ctx.destination);drive=makeDrive(ctx,buffers,out);
+    }else if(previous!==level){
+      previous=level;out.gain.setTargetAtTime(level/100,ctx.currentTime,.03);
+    }
+    return true;
   }
-  function tone(f,len=.14,type='triangle',vol=.16,to=f){
-    if(!on())return;const o=ctx.createOscillator(),g=ctx.createGain(),t=ctx.currentTime;o.type=type;o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(to,t+len);
-    g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+len);o.connect(g).connect(out);o.start();o.stop(t+len);
-  }
-  function whoosh(len,vol){
-    if(!on())return;const n=ctx.createBufferSource(),b=ctx.createBiquadFilter(),g=ctx.createGain(),t=ctx.currentTime;n.buffer=noise;n.loop=true;b.type='bandpass';
-    b.frequency.setValueAtTime(500,t);b.frequency.exponentialRampToValueAtTime(2400,t+.25);b.frequency.exponentialRampToValueAtTime(700,t+len);
-    g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+len);n.connect(b).connect(g).connect(out);n.start();n.stop(t+len);
-  }
-  return {open,tone,whoosh,
-    run(k){
-      if(!ctx)return;const t=ctx.currentTime,v=Math.abs(k.v),lean=k.drifting?clamp(Math.abs(k.slip)/.7)*clamp(v/40):0;out.gain.setTargetAtTime(level(),t,.05);
-      engine.forEach(o=>o.frequency.setTargetAtTime((52+v*2.6)*o.m,t,.05));engineGain.gain.setTargetAtTime(.05,t,.08);
-      band.frequency.setTargetAtTime(800+900*lean+v*6,t,.03);skid.gain.setTargetAtTime(.13*lean,t,.025);
-      squeal.forEach(o=>o.frequency.setTargetAtTime((520+330*lean+v*3)*o.m,t,.03));squealGain.gain.setTargetAtTime(.022*lean*lean,t,.03);
-    },
-    quiet(){if(!ctx)return;const t=ctx.currentTime;for(const g of [engineGain,skid,squealGain])g.gain.setTargetAtTime(0,t,.05);},
-    close(){if(!ctx)return;for(const o of [...engine,...squeal,hiss])o.stop();out.disconnect();ctx=null;}};
+  function failed(){disabled=true;close();}
+  return {prepare,quiet,close,
+    run(k,input,time){try{if(open())drive.run(k,input,time);}catch{failed();}},
+    cue(key,k,delay=0){try{if(open())drive.cue(key,k,ctx.currentTime+delay);}catch{failed();}}
+  };
 }
 
 // 오래 걸리는 일(steps)을 조금씩 이어서 한다. 한 번에 하면 몇 초 동안 화면이 멈춰 버튼이 눌리지 않는다.
@@ -58,8 +160,8 @@ async function work(steps,told){
 
 // brush: 붓자국 그림 주소, calm: 움직임을 줄인 화면, light: 가벼운 화면, audio·volume: 여관의 소리 출력과 음량,
 // hold: 화면이 세로라 멈춰야 하는지, onLeave: 놀이 칸이 사라져 장면이 쉬게 됐을 때, loading(0~1): 장면을 얼마나 만들었는지. 1이면 다 됐다
-return function createKartGame({brush='',calm=false,light=false,audio=()=>null,volume=()=>0,hold=()=>false,onLeave=()=>{},loading=()=>{}}={}){
-  const track=buildTrack(),sound=makeSound(audio,volume),root=document.createElement('div');
+return function createKartGame({brush='',calm=false,light=false,audio=()=>null,volume=()=>0,sample=null,hold=()=>false,onLeave=()=>{},loading=()=>{}}={}){
+  const track=buildTrack(),sound=makeSound(audio,volume,sample),root=document.createElement('div');
   if(!document.getElementById('kart-style')){const s=document.createElement('style');s.id='kart-style';s.textContent=window.KartHud.CSS;document.head.append(s);}
   root.className='kt';root.innerHTML=window.KartHud.HTML;root.style.setProperty('--brush','url("'+new URL(brush,document.baseURI).href+'")');
   const $=name=>root.querySelector('.kt-'+name),all=name=>[...root.querySelectorAll('.kt-'+name)];
@@ -110,6 +212,7 @@ return function createKartGame({brush='',calm=false,light=false,audio=()=>null,v
   // 놀이 칸에 자리를 잡고 장면을 만든다. 처음 한 번은 몇 초 걸린다. outfit이 바뀌었으면 owner()가 새 차림을 만드는 일을 준다.
   function open(field,outfit='',owner=null){
     if(opts){rest();opts=null;mode='';}
+    sound.prepare();
     field.append(root);return next(outfit,owner);
   }
   function draw(dt){
@@ -138,7 +241,7 @@ return function createKartGame({brush='',calm=false,light=false,audio=()=>null,v
   function listen(on){
     const f=on?'addEventListener':'removeEventListener';document[f]('keydown',onKey);document[f]('keyup',onKeyUp);document[f]('visibilitychange',onHide);window[f]('blur',letGo);
   }
-  root.addEventListener('pointerdown',e=>{if(paused)return;if(e.pointerType==='touch'&&!touch)setTouch(true);sound.open();},true);
+  root.addEventListener('pointerdown',e=>{if(paused)return;if(e.pointerType==='touch'&&!touch)setTouch(true);},true);
   for(const n of ['contextmenu','selectstart','dragstart'])root.addEventListener(n,e=>e.preventDefault());
   root.addEventListener('touchmove',e=>e.preventDefault(),{passive:false});
   function pad(el,name){
@@ -200,7 +303,7 @@ return function createKartGame({brush='',calm=false,light=false,audio=()=>null,v
   // 순간 부스터를 끊기지 않게 이어 쓴 횟수
   function link(n){
     write(linkBox,'연속 순간 부스터');write(times,n>2?'×'+n:'');
-    flash(linkBox);clearTimeout(linkTimer);linkTimer=setTimeout(()=>linkBox.classList.remove('on'),1300);sound.tone(520+Math.min(n,8)*70,.09,'triangle',.06);
+    flash(linkBox);clearTimeout(linkTimer);linkTimer=setTimeout(()=>linkBox.classList.remove('on'),1300);
   }
   function buzz(ms){if(touch)try{navigator.vibrate?.(ms);}catch{}}
   // 작은 지도: 길은 한 번만 그리고 표식은 자리만 옮긴다
@@ -237,23 +340,21 @@ return function createKartGame({brush='',calm=false,light=false,audio=()=>null,v
     const ready=k.minis>0&&!big;for(const el of minis){el.classList.toggle('on',ready);el.classList.toggle('keep',k.minis>0&&big);set(el,'--t',ready?clamp(k.window/TUNE.miniWindow).toFixed(2):'0');const twice=k.minis>1?'×2':'';write(el.lastElementChild,twice);}
     turbo();gapNow(k);if(gap)write(best,gap);mark($('ghost'),ghostNow());mark($('me'),k,-k.way);
     set($('rush'),'opacity',calm?'0':big?'.55':k.mini>0?'.35':'0');
-    const n=race.time<0?Math.ceil(-race.time):0;if(n!==count){count=n;if(n&&n<=3)sound.tone(440,.16);else if(!n)sound.tone(880,.4);}
+    const n=race.time<0?Math.ceil(-race.time):0;if(n!==count){count=n;if(n&&n<=3)sound.cue('count');}
     if($('wrong').hidden===!!k.wrongWay)$('wrong').hidden=!k.wrongWay;
   }
 
   // ---- 달리는 중에 일어난 일 ----
   const EVENTS={
     techCut(){tech('커팅');},techFull(){tech('숏풀');},techClean(){tech('최적화');},techDrift(){tech('드리프트');},techFlip(){tech('역방향');},techDrag(){tech('끌기');},techDrags(){tech('연속 끌기');},techMore(){tech('커팅 게이지');},
-    drift(){sound.tone(820,.07,'triangle',.05,430);buzz(12);},flip(){sound.tone(430,.12,'triangle',.07,980);buzz([14,30,14]);},double(){sound.tone(700,.06,'triangle',.05,380);buzz(12);},
-    drag(){sound.tone(620,.09,'triangle',.05,930);buzz(9);},
-    window(){sound.tone(1320,.05,'sine',.06);later(55,()=>sound.tone(1760,.09,'sine',.07));buzz(9);},
-    boost(){buzz(35);sound.whoosh(1.3,.3);},mini(){sound.whoosh(.45,.28);sound.tone(300,.12,'sawtooth',.05,520);},
-    cut(){buzz(16);sound.tone(1500,.05,'square',.035,900);},lose(){EVENTS.hit();},start(){buzz(35);sound.whoosh(.9,.3);},link(){link(race.kart.links);},
-    full(){if(!calm)bar.animate?.([{filter:'brightness(2.4)'},{filter:'none'}],260);sound.tone(660,.1);later(90,()=>sound.tone(990,.18));},
-    hit(){const j=race.kart.jolt??.6;buzz(20+60*j);sound.tone(150-50*j,.1+.12*j,'square',.05+.1*j,55);sound.whoosh(.12+.2*j,.1+.25*j);},
+    drift(){buzz(12);},flip(){buzz([14,30,14]);},double(){buzz(12);},
+    drag(){buzz(9);},window(){buzz(9);},boost(){buzz(35);},cut(){buzz(16);},
+    lose(){EVENTS.hit();},start(){buzz(35);},link(){link(race.kart.links);},
+    full(){if(!calm)bar.animate?.([{filter:'brightness(2.4)'},{filter:'none'}],260);},
+    hit(){const j=race.kart.jolt??.6;buzz(20+60*j);},
     lap(){
       const n=race.lapTimes.length+1;if(!rival)write(best,'지난 바퀴 '+race.lapTimes.at(-1).toFixed(2));
-      call(n===LAPS?'마지막 바퀴!':n+'바퀴째',true,1500);sound.tone(784,.12);later(120,()=>sound.tone(1047,.22));opts.onLap(n);
+      call(n===LAPS?'마지막 바퀴!':n+'바퀴째',true,1500);opts.onLap(n);
     },
     finish
   };
@@ -261,35 +362,35 @@ return function createKartGame({brush='',calm=false,light=false,audio=()=>null,v
   let stage='',tally=null,ready=0;
   function finish(){
     robot=newPilot(0);letGo();const isBest=!!opts.onFinish(race.total,race.trail);
-    call('완주!',false,1300);[523,659,784,1047].forEach((f,i)=>later(i*120,()=>sound.tone(f,.22)));
+    call('완주!',false,1300);
     const open=()=>{
-      mode='stage';stage=isBest?'best':'result';ready=0;hudBox.hidden=true;$('rush').style.opacity=0;sound.quiet();
+      mode='stage';stage=isBest?'best':'result';ready=0;hudBox.hidden=true;$('rush').style.opacity=0;sound.close();
       const end=$('end'),title=end.firstElementChild;title.textContent=title.dataset.t=isBest?'새 기록!':'완주!';end.classList.toggle('best',isBest);end.hidden=false;tally={at:0,tick:0,best:isBest};climb(0);
     };
-    if(calm)later(1500,open);else later(1080,()=>{$('wipe').className='kt-wipe shut';sound.whoosh(.7,.25);later(420,open);});
+    if(calm)later(1500,open);else later(1080,()=>{$('wipe').className='kt-wipe shut';sound.cue('swipe');later(420,open);});
   }
   // 완주 시간은 0에서 빠르게 올라가 멈춘다
   function climb(dt){
     if(!tally)return;const q=tally,t=q.at+=dt,u=calm?1:clamp((t-.55)/.85);digits($('total').firstElementChild,sec(Math.round(race.total*(1-(1-u)**3))));
-    if(u>0&&u<1&&t>q.tick){q.tick=t+.06;sound.tone(620+u*420,.04,'triangle',.06);}
-    if(u<1)return;tally=null;if(calm)return;sound.tone(130,.22,'square',.12,60);buzz(25);
-    if(q.best)[784,988,1175,1568].forEach((f,i)=>later(60+i*95,()=>sound.tone(f,i===3?.5:.16)));
+    if(u>0&&u<1&&t>q.tick){q.tick=t+.06;sound.cue('tick',{at:u});}
+    if(u<1)return;tally=null;if(calm)return;sound.cue('stamp');buzz(25);
+    if(q.best)sound.cue('best',{},.09);
   }
 
   // ---- 한 판 ----
   // film: 시작 애니메이션을 트는지, touch: 화면 버튼으로 시작하는지, ghost: 유령의 발자취, limit: 제한 시간(초)
   // onTime(초): 매 장면, onLap(몇 바퀴째), onFinish(1/100초, 발자취)→새 기록인지, onFail: 장면을 다시 세우지 못했을 때
   function start(field,options){
-    rest();opts=options;out=false;paused=false;robot=null;race=newRace(track,LAPS,false);trail=opts.ghost||null;rival=ghostLine(trail);gap='';gapAt=0;count=9;last=left=span=frames=film=0;checks=3;asked=0;before={};tally=null;letGo();setTouch(!!opts.touch);
+    rest();driveInput=REST;opts=options;out=false;paused=false;robot=null;race=newRace(track,LAPS,false);trail=opts.ghost||null;rival=ghostLine(trail);gap='';gapAt=0;count=9;last=left=span=frames=film=0;checks=3;asked=0;before={};tally=null;letGo();setTouch(!!opts.touch);
     write(best,'');write(callBox,'');best.classList.remove('ahead');techBox.classList.remove('on');linkBox.classList.remove('on');$('end').hidden=true;$('wipe').className='kt-wipe';$('rush').style.opacity=0;
     const show=opts.film&&!calm;mode=show?'film':'race';hudBox.hidden=show;
     field.append(canvas,root);size='';view.clear();view.snap(race.kart);
     fit();loading(1);
-    if(!show){hud(race.kart);view.check(true);}watch?.observe(field);listen(true);sound.open();raf=requestAnimationFrame(frame);
+    if(!show){hud(race.kart);view.check(true);}watch?.observe(field);listen(true);raf=requestAnimationFrame(frame);
   }
-  // 시작 애니메이션이 끝나거나 화면을 누르면 신호등으로 넘어간다
+  // 시작 애니메이션이 끝나면 신호등으로 넘어간다
   function roll(){if(mode!=='film')return;mode='race';view.check(true);race.time=-READY;hudBox.hidden=false;hudBox.animate?.([{opacity:0},{opacity:1}],350);letGo();}
-  function rest(){cancelAnimationFrame(raf);timers.forEach(clearTimeout);timers=[];for(const t of [callTimer,techTimer,linkTimer])clearTimeout(t);watch?.disconnect();listen(false);sound.quiet();}
+  function rest(){cancelAnimationFrame(raf);timers.forEach(clearTimeout);timers=[];for(const t of [callTimer,techTimer,linkTimer])clearTimeout(t);watch?.disconnect();listen(false);sound.close();}
   function leave(){if(!opts)return;rest();canvas.remove();root.remove();opts=null;mode='';onLeave();}
 
   // ---- 매 장면 ----
@@ -302,6 +403,7 @@ return function createKartGame({brush='',calm=false,light=false,audio=()=>null,v
     for(const n of ['a','way'])o[n]=before[n]+wrap(k[n]-before[n])*t;
     o.slip=wrap(o.a-o.way);return o;
   }
+  let driveInput=REST;
   function go(dt){
     // 누른 순간은 계산이 실제로 도는 프레임에서만 꺼내 쓴다. 화면이 120Hz보다 빠르면 계산 없는 프레임이 있어, 미리 꺼내면 사라진다.
     left+=dt;let first=null;
@@ -309,8 +411,11 @@ return function createKartGame({brush='',calm=false,light=false,audio=()=>null,v
       left-=STEP;if(left<STEP){const k=race.kart;before={k,x:k.x,z:k.z,a:k.a,way:k.way};}
       let i=out?REST:first||input();
       if(robot&&!out){i=pilot(track,race.kart,robot);if(race.time<0)i.gasTap=race.time>-.1;}
-      stepRace(race,i,STEP);first={...i,driftTap:false,boostTap:false,gasTap:false};
-      for(const e of race.kart.events.splice(0))if(!out)EVENTS[e]?.();
+      driveInput=i;stepRace(race,i,STEP);first={...i,driftTap:false,boostTap:false,gasTap:false};
+      for(const e of race.kart.events.splice(0))if(!out){
+        if(!e.startsWith('tech'))sound.cue(e,race.kart);
+        EVENTS[e]?.();
+      }
     }
   }
   // 90장마다 속도를 본다. 1초에 51장이 안 나오거나 다섯 장 넘게 빠뜨리면 그리기가 느린 탓인지 재 보게 한다(한 판에 세 번까지).
@@ -326,12 +431,12 @@ return function createKartGame({brush='',calm=false,light=false,audio=()=>null,v
     if(!root.isConnected){leave();return;} // 결과 창에서 다른 화면으로 넘어갔다
     const dt=last?clamp((now-last)/1000,0,.1):0;last=now;
     if(paused||hold()||!dt||reviving)return;
-    if(lost){revive();return;}
+    if(lost){sound.close();revive();return;}
     if(mode==='film'){
-      const was=film,hit=t=>was<t&&film>=t;film+=dt;if(hit(view.blowAt)){sound.whoosh(.8,.3);buzz(25);}if(hit(view.diveAt))sound.whoosh(3,.16);
+      const was=film,hit=t=>was<t&&film>=t;film+=dt;if(hit(view.blowAt)){sound.cue('swipe');buzz(25);}if(hit(view.diveAt))sound.cue('swipe');
       if(film>=view.filmLength)roll();opts.onTime(0);
     }else if(mode==='race'){
-      go(dt);hud(race.kart);if(!race.done&&!out){sound.run(race.kart);opts.onTime(Math.max(0,race.time));}
+      go(dt);hud(race.kart);if(!race.done&&!out){sound.run(race.kart,driveInput,race.time);opts.onTime(Math.max(0,race.time));}
       pace(dt);
     }else climb(dt);
     if(!opts)return;draw(dt);
@@ -340,16 +445,16 @@ return function createKartGame({brush='',calm=false,light=false,audio=()=>null,v
   const speaker=$('sound');
   function paintSound(){speaker.classList.toggle('off',muted);speaker.setAttribute('aria-label',muted?'소리 켜기':'소리 끄기');}
   speaker.addEventListener('click',()=>{if(paused)return;muted=!muted;paintSound();if(muted)sound.quiet();});paintSound();
-  function pause(){paused=true;letGo();for(const el of root.querySelectorAll('.down'))el.classList.remove('down');sound.quiet();}
-  return {open,start,pause,
+  function pause(){paused=true;letGo();for(const el of root.querySelectorAll('.down'))el.classList.remove('down');sound.close();}
+  return {open,start,pause,silence:sound.close,
     // 이 차림으로 바로 달릴 수 있는지. 그러면 로딩 막대가 필요 없다
     ready:outfit=>!!view&&!lost&&warm&&tuned&&worn===outfit,
     useTouch(on){setTouch(on);},
     resume(){paused=false;last=0;letGo();},
     // 제한 시간이 다 됐다. 손을 뗀 채 미끄러져 선다
-    timeUp(){out=true;letGo();sound.quiet();},
+    timeUp(){out=true;letGo();sound.cue('timeout');},
     // 달리던 중이면 그 자리에 멈춘다. 장면은 결과 창 뒤에 남아 있다가 놀이 칸이 사라질 때 치운다
-    stop(){if(!race?.done&&!out)pause();},
+    stop(){if(out)sound.close();else if(!race?.done)pause();},
     destroy(){dead=true;leave();sound.close();try{view?.destroy();}catch{}view=null;},
     // 시험용: 자동으로 달린다(skill 0~1). null이면 다시 손으로
     robot(skill=1){robot=skill===null?null:newPilot(skill);},

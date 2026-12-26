@@ -38,7 +38,7 @@ assert.equal(g.STAFF.length,22);
 const names=g.STAFF.flatMap(d=>[...d.life,...d.skills].map(([name])=>name));
 assert.deepEqual(Object.keys(g.STAFF_ICONS).sort(),names.sort());
 assert.equal(new Set(Object.values(g.STAFF_ICONS)).size,names.length);
-for(const [id,roll] of [['knight',0],['wizard',.19],['h001',.3],['novice',.43]]){
+for(const [id,roll] of [['knight',0],['wizard',.19],['h001',.3],['novice',.43],['ghost',.59]]){
   const art=g.STAFF_FIGURES[id];
   const def=g.STAFF.find(d=>d.id===id);
   for(const star of [1,2,3]){

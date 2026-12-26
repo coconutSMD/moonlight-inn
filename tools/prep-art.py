@@ -1987,9 +1987,9 @@ def prepare_staff_info(art, check_only):
                 shutil.copyfile(src / name, dest / name)
             elif (src / name).read_bytes() != (dest / name).read_bytes():
                 sys.exit(f'{name}: 직원 그림을 갱신하세요')
-    # 마법사·H001-1·모험가 지망생의 모션은 10열 6행이다. 뽑기용 전신은 1성만 내보낸다.
+    # 마법사·H001-1·모험가 지망생·사연 있는 유령의 모션은 10열 6행이다. 뽑기용 전신은 1성만 내보낸다.
     images = {'wizard_shard.webp': (256, 256)}
-    for staff, work in (('wizard', 'restaurant'), ('h001', 'onsen'), ('novice', 'sauna')):
+    for staff, work in (('wizard', 'restaurant'), ('h001', 'onsen'), ('novice', 'sauna'), ('ghost', 'farm')):
         images[f'{staff}_stand_1star.webp'] = (256, 256)
         for star in range(1, 4):
             images[f'{staff}_portrait_{star}star.webp'] = (768, 768)
@@ -2021,7 +2021,7 @@ def prepare_staff_info(art, check_only):
                         box = (round(w*col/6), round(h*row/rows), round(w*(col+1)/6), round(h*(row+1)/rows))
                         icon = sheet.crop(box).resize((256, 256), Image.Resampling.LANCZOS)
                         icon.save(tile, quality=94, method=6)
-    print(f'직원 정보: 기사·마법사·H001-1·모험가 지망생 각 3단계, 스킬 {index}개 확인')
+    print(f'직원 정보: 기사·마법사·H001-1·모험가 지망생·사연 있는 유령 각 3단계, 스킬 {index}개 확인')
 
 
 def prepare_staff_fx(art, check_only):

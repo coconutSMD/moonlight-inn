@@ -6132,16 +6132,16 @@ body dialog.mm-pop .mm-pop-head{min-height:46px}
 .crew-stage:before{content:'';position:absolute;left:28%;right:28%;bottom:1.8%;height:8.7%;background:#95582d46;border-radius:50%;box-shadow:inset 0 2px #85502912}
 .crew-stage:after{content:'';position:absolute;left:34%;right:34%;bottom:3.5%;height:5.2%;background:#6a40283b;border-radius:50%}
 .crew-card .crew-art{position:relative;display:block;z-index:1;width:64.6%;height:auto;aspect-ratio:1/1;background-size:500% 100%;background-repeat:no-repeat;background-position:0 0}
-/* 마법사·H001-1·모험가 지망생 한 장은 10열 6행. 다음 줄로 넘어갈 때 가로 재생도 첫 칸으로 돌아간다. */
-.crew-card :is(.crew-wizard,.crew-h001,.crew-novice){background-size:1000% 600%}
+/* 마법사·H001-1·모험가 지망생·사연 있는 유령 한 장은 10열 6행. 다음 줄로 넘어갈 때 가로 재생도 첫 칸으로 돌아간다. */
+.crew-card :is(.crew-wizard,.crew-h001,.crew-novice,.crew-ghost){background-size:1000% 600%}
 @keyframes crew-column{to{background-position-x:111.111111%}}
 @keyframes crew-row{to{background-position-y:120%}}
 @keyframes crew-idle{0%{background-position-x:0%}24%{background-position-x:25%}42%{background-position-x:50%}62%{background-position-x:75%}80%{background-position-x:100%}}
 @keyframes crew-duty{0%{background-position-x:0%}29%{background-position-x:25%}46%{background-position-x:50%}63%{background-position-x:75%}78%{background-position-x:100%}}
-@media(prefers-reduced-motion:no-preference){.crew-card .crew-art{animation:crew-idle 2.2s step-end infinite}.crew-card[data-pose="farm"] .crew-art{animation:crew-duty 2.4s step-end infinite}
-  .crew-card :is(.crew-wizard,.crew-h001,.crew-novice){--loop:2.2s;animation:crew-column calc(var(--loop) / 6) steps(10) infinite,crew-row var(--loop) steps(6) infinite}
+@media(prefers-reduced-motion:no-preference){.crew-card .crew-art{animation:crew-idle 2.2s step-end infinite}.crew-card[data-pose="farm"] .crew-knight{animation:crew-duty 2.4s step-end infinite}
+  .crew-card :is(.crew-wizard,.crew-h001,.crew-novice,.crew-ghost){--loop:2.2s;animation:crew-column calc(var(--loop) / 6) steps(10) infinite,crew-row var(--loop) steps(6) infinite}
   .crew-card[data-working] :is(.crew-wizard,.crew-h001){--loop:2.4s}
-  .crew-card .crew-novice{--loop:1.9s}
+  .crew-card :is(.crew-novice,.crew-ghost){--loop:1.9s}
 }
 .crew-card .crew-status{position:absolute;top:57%;left:0;right:0;display:flex;gap:3cqw;justify-content:center;align-items:center;color:#80582c;font-size:4.35cqw}
 .crew-card[data-pose="farm"] .crew-status{color:#315b40}
@@ -6520,7 +6520,7 @@ const EDITION='dev';
 const PUBLIC=EDITION==='public';
 // 공개판은 개업이 1.0이고 올릴 때마다 1.1, 1.2…로 오른다. 개발판은 공개판을 올릴 때마다 1.0으로 돌아가
 // 그 공개판과 같은 게임에서 다시 시작하고, 다음 공개판에는 개발판 1.0부터 마지막 버전까지의 내용이 들어간다.
-const PUBLIC_VERSION='1.8.7',DEV_VERSION='2.15';
+const PUBLIC_VERSION='1.8.7',DEV_VERSION='2.16';
 // 개업 이후의 저장만 공개판에서 이어 한다. 올리면 공개판 진행 기록이 한 번 모두 새로 시작된다.
 const SAVE_SEASON=1;
 const RES=['gold','food','wood','herb','ore'];
@@ -8099,7 +8099,12 @@ const NOVICE_ART=[null,
   {idle:'img/staff-info/novice_idle_2star.webp?h=04932277', sauna:'img/staff-info/novice_sauna_2star.webp?h=5afe931e', portrait:'img/staff-info/novice_portrait_2star.webp?h=a679aa48'},
   {idle:'img/staff-info/novice_idle_3star.webp?h=c87c600f', sauna:'img/staff-info/novice_sauna_3star.webp?h=70f9b97c', portrait:'img/staff-info/novice_portrait_3star.webp?h=40824b88'}
 ];
-const STAFF_FIGURES={knight:KNIGHT_ART,wizard:WIZARD_ART,h001:H001_ART,novice:NOVICE_ART};
+const GHOST_ART=[null,
+  {idle:'img/staff-info/ghost_idle_1star.webp?h=91d33510', farm:'img/staff-info/ghost_farm_1star.webp?h=e0292523', portrait:'img/staff-info/ghost_portrait_1star.webp?h=1bb9125d'},
+  {idle:'img/staff-info/ghost_idle_2star.webp?h=9b7f4ee8', farm:'img/staff-info/ghost_farm_2star.webp?h=51797dd2', portrait:'img/staff-info/ghost_portrait_2star.webp?h=d1385b1f'},
+  {idle:'img/staff-info/ghost_idle_3star.webp?h=d96bcc69', farm:'img/staff-info/ghost_farm_3star.webp?h=c9f80bbc', portrait:'img/staff-info/ghost_portrait_3star.webp?h=d226d4f5'}
+];
+const STAFF_FIGURES={knight:KNIGHT_ART,wizard:WIZARD_ART,h001:H001_ART,novice:NOVICE_ART,ghost:GHOST_ART};
 const WIZARD_SHARD='img/staff-info/wizard_shard.webp?h=9cd787ce';
 function staffFace(def,star){return STAFF_FIGURES[def.id]?.[star].portrait||def.art;}
 // 그림 번호는 원화 순서다. 직원·스킬 순서를 바꿔도 같은 이름에 같은 그림을 쓴다.
@@ -8179,6 +8184,7 @@ const STAFF_FACILITIES=['온천','식당','찜질방','농장'];
 const STAFF_STANDS={
   knight:KNIGHT_ART[1].stand,
   wizard:'img/staff-info/wizard_stand_1star.webp?h=436af8b1',
+  ghost:'img/staff-info/ghost_stand_1star.webp?h=0e469181',
   novice:'img/staff-info/novice_stand_1star.webp?h=5f6b5754',
   h001:'img/staff-info/h001_stand_1star.webp?h=19a3d79c'
 };
@@ -8387,6 +8393,12 @@ function chamusaeBook(s){
 // 업데이트 뉴스는 최신 기사가 맨 위.
 /* DEV_ONLY_START */
 const DEV_NEWS=[
+  {v:'2.16',id:'dev-p1.8.7-v2.16',date:'2026.12.27',time:'05:26',sections:[
+    {title:'사연 있는 유령',notes:['직원 정보에서 1~3성 모습을 볼 수 있어요. 쉴 때는 등불을 들고 떠다니고, 농장에 배치하면 물을 줘요.']},
+    {title:'미니게임에 효과음이 생겼어요',notes:['숲길 청소, 댄스 연습, 카드 짝 맞추기, 사천성, 양궁, 카트 경주에 효과음을 추가했어요.','카트를 타면 속도와 노면에 따라 주행음이 달라져요. 드리프트와 부스터 소리도 들어 보세요.']},
+    {title:'메뉴와 모험 안내',notes:['메뉴 이동과 보상 획득에도 소리가 나요. 미니게임에서 제한 시간이 20% 남으면 한 판에 한 번 알려 드려요.']},
+    {title:'소리 조절',notes:['설정에서 배경음악과 효과음의 크기를 따로 조절할 수 있어요. 카트 경주에서는 스피커 버튼으로 경주 효과음만 끌 수 있어요.']}
+  ]},
   {v:'2.15',id:'dev-p1.8.7-v2.15',date:'2026.12.27',time:'04:20',sections:[
     {title:'찜질방에서 만나는 모험가 지망생',notes:['직원 정보에서 1~3성 모습을 볼 수 있어요. 찜질방에 배치하면 손님을 안내하고, 배치를 해제하면 다시 쉬어요.','직원 명단과 전투에서는 현재 성급의 초상화가 나와요. 뽑기에서는 1성 모습으로 등장해요.']},
     {title:'미연의 미끌미끌',notes:['미연이 혼자 모험을 떠날 때 성급에 따라 모험 시간이 50초, 75초, 100초 줄어들어요.']},
@@ -14945,8 +14957,8 @@ const WORLD={"phases":{"dawn":{"bg":"img/sky/dawn/bg.webp?h=bd87ecd8","top":"#10
 // ===== WORLD DATA END =====
 // ===== ASSET HASH START =====
 // tools/prep-assets.py 가 만든 값. 손으로 고치지 말고 도구를 다시 돌린다.
-const ASSET_HASH={"img/items/bat-wing.webp":"f74f3e53","img/items/boar-meat.webp":"dcbe74d4","img/items/bone.webp":"147b8ef5","img/items/borders/border-hero.webp":"fbe3a385","img/items/borders/border-high.webp":"4d4f9d0c","img/items/borders/border-legend.webp":"18de10a6","img/items/borders/border-legendary.webp":"54fd6944","img/items/borders/border-rare.webp":"dae0d267","img/items/borders/border-uncommon.webp":"5958eb5e","img/items/borders/border-unique.webp":"a9ead758","img/items/broken-arrow.webp":"a6e75e33","img/items/crops/blueberry.webp":"e5625b9a","img/items/crops/carrot.webp":"7aa0de53","img/items/crops/corn.webp":"48c45b2a","img/items/crops/eggplant.webp":"37cef832","img/items/crops/flame-chili.webp":"a8414a68","img/items/crops/galaxy-bean.webp":"56d8524e","img/items/crops/ghost-pumpkin.webp":"f74b68ff","img/items/crops/golden-wheat.webp":"f4c78bad","img/items/crops/moonlight-lotus.webp":"d53b99c4","img/items/crops/moonlight-mushroom.webp":"3ea1380e","img/items/crops/phoenix-fruit.webp":"6d52f58b","img/items/crops/potato.webp":"8027bd8d","img/items/crops/pumpkin.webp":"73423568","img/items/crops/radish.webp":"4851a894","img/items/crops/rainbow-corn.webp":"97f23399","img/items/crops/solar-watermelon.webp":"9a3e745f","img/items/crops/starlight-grape.webp":"77477640","img/items/crops/sunset-apple.webp":"320bc307","img/items/crops/sunset-peach.webp":"770bbd19","img/items/crops/sunshine-melon.webp":"7d777973","img/items/crops/sunshine-strawberry.webp":"b95d4f43","img/items/crops/sweet-potato.webp":"dd9aa394","img/items/crops/tomato.webp":"86eed6b8","img/items/crops/twilight-pomegranate.webp":"a4fab417","img/items/goblin-dagger.webp":"48817cb5","img/items/gravel.webp":"b79af797","img/items/leaf.webp":"79e6ed87","img/items/leather.webp":"12abd248","img/items/mana-stone-fragment.webp":"3b184e02","img/items/pebble.webp":"102db566","img/items/rope.webp":"e89bc188","img/items/rusty-key.webp":"8ff28b7c","img/items/skeleton-bone-fragment.webp":"b32f0831","img/items/slime-jelly.webp":"4bcab4a1","img/items/spider-silk.webp":"1a4d430a","img/items/troll-hide.webp":"279d79ed","img/items/twig.webp":"edd6e24c","img/items/venom-stinger.webp":"888a5b48","img/items/wild-mushroom.webp":"9e6d0295","img/items/wolf-tooth.webp":"4cb3d9af","img/items/worn-glove.webp":"50a10c83","img/farm/crops-0.webp":"0d7b9b85","img/farm/crops-1.webp":"a52b7fd8","img/farm/crops-2.webp":"8e56f818","img/farm/crops-3.webp":"9c175c40","img/farm/crops-4.webp":"67f110b3","img/farm/crops-5.webp":"58592b1e","img/farm/crops-6.webp":"18f9c3bf","img/farm/crops-7.webp":"68ae43f1","img/farm/ground.webp":"7a64bcad","img/farm/meadow/basket.webp":"f8bfa76a","img/farm/meadow/decor.webp":"4422dde9","img/farm/meadow/shoot.webp":"9d486029","img/farm/meadow/wheat.webp":"e5cfcb7a","img/farm/meadow/wood.webp":"8cdf0e75","img/farm/still.webp":"98f250ed","img/farm/unknown-seed.webp":"2614c57f","img/farm/wind.webp":"ff7b8cb7","img/guestbook/catalog/anonymous-guest.webp":"46137f7e","img/guestbook/catalog/bag.webp":"54bc5551","img/guestbook/catalog/chest.webp":"7acd99be","img/guestbook/catalog/mushroom-soup.webp":"1b58e33c","img/guestbook/catalog/oakleaf-potion.webp":"a4b8ea3a","img/guestbook/catalog/wooden-cookbook.webp":"d4413820","img/tutorial/bag-items.webp":"c3bcd972","img/tutorial/bathing.webp":"cdc91759","img/tutorial/guest-cards.webp":"0db8839f","img/tutorial/item-sale.webp":"d454b4b7","img/tutorial/merchant-level.webp":"1d96952d","img/tutorial/merchant-loot.webp":"37206ff0","img/tutorial/merchant-shelf.webp":"fdba49d0","img/tutorial/merchant-visit.webp":"119f0df1","img/tutorial/return-gift.webp":"7e9337f1","img/tutorial/spring-hours.webp":"d473d2b6","img/tutorial/walking.webp":"78d61a86","img/restaurant/order-tickets/apple-carrot-juice.webp":"bdc9aefc","img/restaurant/order-tickets/baked-apple.webp":"6e935cc7","img/restaurant/order-tickets/bean-bone-stew.webp":"591548c8","img/restaurant/order-tickets/bean-stew.webp":"7514d1a3","img/restaurant/order-tickets/blueberry-jam.webp":"0f2202de","img/restaurant/order-tickets/blueberry-pudding.webp":"0146f139","img/restaurant/order-tickets/boar-barbecue.webp":"5b283480","img/restaurant/order-tickets/bone-soup.webp":"a6143b28","img/restaurant/order-tickets/braised-radish.webp":"1935e398","img/restaurant/order-tickets/candied-sweet-potato.webp":"7d10e6e6","img/restaurant/order-tickets/carrot-sticks.webp":"e031231e","img/restaurant/order-tickets/chili-stir-fry.webp":"c582e9b6","img/restaurant/order-tickets/chill.webp":"e8b8ca3d","img/restaurant/order-tickets/coin.webp":"88a29548","img/restaurant/order-tickets/cookbook.webp":"ba677bdd","img/restaurant/order-tickets/corn-soup.webp":"6f5420bd","img/restaurant/order-tickets/crate.webp":"8b0db1d5","img/restaurant/order-tickets/eggplant-wing-stir-fry.webp":"a8cbcdbb","img/restaurant/order-tickets/flip.webp":"d02654fc","img/restaurant/order-tickets/frame.webp":"ea5044f6","img/restaurant/order-tickets/fried-bat-wings.webp":"e3facc88","img/restaurant/order-tickets/fruit-shaved-ice.webp":"bf516d6b","img/restaurant/order-tickets/fruit-stew.webp":"a4c360aa","img/restaurant/order-tickets/grape-jelly.webp":"4b15e0b2","img/restaurant/order-tickets/grape-juice.webp":"c423a21f","img/restaurant/order-tickets/grilled-corn.webp":"4b8adc28","img/restaurant/order-tickets/grilled-eggplant.webp":"8989d3e9","img/restaurant/order-tickets/grilled-mushrooms.webp":"fea7287e","img/restaurant/order-tickets/header.webp":"6d5e2600","img/restaurant/order-tickets/lock.webp":"1221cb09","img/restaurant/order-tickets/lotus-set.webp":"c8ecee07","img/restaurant/order-tickets/lotus-tea.webp":"3a728406","img/restaurant/order-tickets/melon-shaved-ice.webp":"f71b3c7d","img/restaurant/order-tickets/mushroom-pudding.webp":"8dca65e5","img/restaurant/order-tickets/mushroom-risotto.webp":"b0a8cd69","img/restaurant/order-tickets/mushroom-skewers.webp":"55c64d1a","img/restaurant/order-tickets/panel-wood.webp":"7ae26fc8","img/restaurant/order-tickets/peach-pie.webp":"e232c119","img/restaurant/order-tickets/pomegranate-jelly.webp":"500f1b06","img/restaurant/order-tickets/popcorn.webp":"e6b3c960","img/restaurant/order-tickets/potato-mushroom-stir-fry.webp":"079fb280","img/restaurant/order-tickets/preserved-peaches.webp":"82a638f8","img/restaurant/order-tickets/pumpkin-pie.webp":"d2a0e75c","img/restaurant/order-tickets/pumpkin-porridge.webp":"959f7db2","img/restaurant/order-tickets/pumpkin-pudding.webp":"a8a75815","img/restaurant/order-tickets/radish-bone-soup.webp":"ab1ab182","img/restaurant/order-tickets/restaurant-lv1.webp":"f4768ff1","img/restaurant/order-tickets/restaurant-lv2-preview.webp":"ae735483","img/restaurant/order-tickets/roasted-fruit.webp":"aedbbdcd","img/restaurant/order-tickets/roasted-pumpkin.webp":"deb0a898","img/restaurant/order-tickets/roasted-sweet-potato.webp":"957c3b73","img/restaurant/order-tickets/shelf-frame.webp":"9944a494","img/restaurant/order-tickets/shelf-plate.webp":"adf6ea00","img/restaurant/order-tickets/shelf-wood.webp":"8cdf0e75","img/restaurant/order-tickets/slime-pudding.webp":"bc7a50eb","img/restaurant/order-tickets/spicy-wing-stir-fry.webp":"449c476c","img/restaurant/order-tickets/steamed-potato.webp":"f627f895","img/restaurant/order-tickets/stir.webp":"9d29bb16","img/restaurant/order-tickets/strawberry-jelly.webp":"a204b92c","img/restaurant/order-tickets/strawberry-skewers.webp":"8d401fc2","img/restaurant/order-tickets/tomato-mushroom-stew.webp":"40525449","img/restaurant/order-tickets/tomato-soup.webp":"6020f710","img/restaurant/order-tickets/upgrade.webp":"0246a528","img/restaurant/order-tickets/watermelon-punch.webp":"040007eb","img/restaurant/order-tickets/watermelon-strawberry-punch.webp":"00029916","img/restaurant/order-tickets/wheat-porridge.webp":"f97f0d6b","img/battle/allies.webp":"1eb56e3f","img/battle/ally-bar.webp":"2ac9d96c","img/battle/ally-bubble.webp":"9f5483af","img/battle/armor-1.webp":"384faba1","img/battle/armor-2.webp":"11ba925f","img/battle/armor-3.webp":"e26c2c9a","img/battle/armor-4.webp":"6968f803","img/battle/armor-5.webp":"4c01b2da","img/battle/armor-6.webp":"0c096ba9","img/battle/armor-7.webp":"fe47e9a6","img/battle/axe-1.webp":"475b49b3","img/battle/axe-2.webp":"7c4d43a8","img/battle/axe-3.webp":"007a52b9","img/battle/axe-4.webp":"79cfa707","img/battle/axe-5.webp":"e1a5fcf6","img/battle/axe-6.webp":"c5d17ef1","img/battle/axe-7.webp":"f1d8d36e","img/battle/board.webp":"11431cb1","img/battle/boulder-1.webp":"c8fc3b44","img/battle/boulder-2.webp":"c9161d90","img/battle/boulder-3.webp":"63a6fdb6","img/battle/boulder-4.webp":"39181282","img/battle/boulder-5.webp":"cb5cbddb","img/battle/bow-1.webp":"47bdc2b6","img/battle/bow-2.webp":"96b27a70","img/battle/bow-3.webp":"842017eb","img/battle/bow-4.webp":"f2eb921f","img/battle/bow-5.webp":"3a598d2f","img/battle/bow-6.webp":"a174acfd","img/battle/bow-7.webp":"22578dfa","img/battle/chests/armor.webp":"54b7c88c","img/battle/chests/weapon.webp":"4ce85d99","img/battle/discard.webp":"93f00b26","img/battle/doping-1.webp":"6b9934ca","img/battle/doping-2.webp":"6829dc95","img/battle/doping-3.webp":"ce60fe76","img/battle/doping-4.webp":"d12195a8","img/battle/doping-5.webp":"238ddd8a","img/battle/enemies.webp":"013d895a","img/battle/focus-1.webp":"0595b869","img/battle/focus-2.webp":"1addbbf9","img/battle/focus-3.webp":"4d64dc89","img/battle/focus-4.webp":"9806a9bf","img/battle/focus-5.webp":"df4acdd7","img/battle/forest.webp":"79dbb874","img/battle/heavyKick-1.webp":"53ab124b","img/battle/heavyKick-2.webp":"c4c0b74b","img/battle/heavyKick-3.webp":"5e59a1e9","img/battle/heavyKick-4.webp":"4ea15826","img/battle/heavyKick-5.webp":"ae119d38","img/battle/heavyPunch-1.webp":"9a8a47aa","img/battle/heavyPunch-2.webp":"24fa5cd7","img/battle/heavyPunch-3.webp":"5b850778","img/battle/heavyPunch-4.webp":"da30eb18","img/battle/heavyPunch-5.webp":"ba4153af","img/battle/heavySwing-1.webp":"c591568e","img/battle/heavySwing-2.webp":"29d858e2","img/battle/heavySwing-3.webp":"221edf7a","img/battle/heavySwing-4.webp":"458dd717","img/battle/heavySwing-5.webp":"d0ab56f0","img/battle/helm-1.webp":"329a653d","img/battle/helm-2.webp":"dd023617","img/battle/helm-3.webp":"5ebc0cef","img/battle/helm-4.webp":"b9475b7b","img/battle/helm-5.webp":"d8a75fee","img/battle/helm-6.webp":"c827a5dd","img/battle/helm-7.webp":"8c2b5e6d","img/battle/home.json":"64c3264e","img/battle/home.webp":"1f3e352a","img/battle/kick-1.webp":"da988a6d","img/battle/kick-2.webp":"3f474538","img/battle/kick-3.webp":"d86f766f","img/battle/kick-4.webp":"e37989d7","img/battle/kick-5.webp":"4c48e349","img/battle/lunch-1.webp":"8de0bee5","img/battle/lunch-2.webp":"412fe073","img/battle/lunch-3.webp":"c514cdba","img/battle/lunch-4.webp":"2e04d3fe","img/battle/lunch-5.webp":"ddf0d53e","img/battle/magic.webp":"038847cd","img/battle/overview.json":"bbcca0ca","img/battle/overview.webp":"963897f1","img/battle/preparation.json":"0945483d","img/battle/preparation.webp":"ded5473d","img/battle/punch-1.webp":"9b6f3292","img/battle/punch-2.webp":"8e983fc9","img/battle/punch-3.webp":"22d80460","img/battle/punch-4.webp":"e647d7bc","img/battle/punch-5.webp":"3fbca17b","img/battle/queue.webp":"4b653020","img/battle/rest-1.webp":"e4a952c9","img/battle/rest-2.webp":"88fa9283","img/battle/rest-3.webp":"de941a26","img/battle/rest-4.webp":"4b7275bd","img/battle/rest-5.webp":"301ace42","img/battle/route.webp":"4c7e53ef","img/battle/shield-1.webp":"547074a7","img/battle/shield-2.webp":"e235547b","img/battle/shield-3.webp":"3b302083","img/battle/shield-4.webp":"7881b122","img/battle/shield-5.webp":"cb977808","img/battle/shield-6.webp":"4ea44f62","img/battle/shield-7.webp":"fc078a09","img/battle/smash-1.webp":"fe381432","img/battle/smash-2.webp":"4a373f11","img/battle/smash-3.webp":"5e25fcee","img/battle/smash-4.webp":"6f081f7f","img/battle/smash-5.webp":"5d986f2d","img/battle/stone-1.webp":"30711cdc","img/battle/stone-2.webp":"8356ed43","img/battle/stone-3.webp":"7235be29","img/battle/stone-4.webp":"63a7291d","img/battle/stone-5.webp":"91396ea9","img/battle/summon.webp":"e390c42d","img/battle/swing-1.webp":"5e8d9e80","img/battle/swing-2.webp":"3769db57","img/battle/swing-3.webp":"93e52044","img/battle/swing-4.webp":"6bd9a348","img/battle/swing-5.webp":"4dcd8298","img/battle/sword-1.webp":"1444c010","img/battle/sword-2.webp":"cf64e1a8","img/battle/sword-3.webp":"a24f12f1","img/battle/sword-4.webp":"8adfa36f","img/battle/sword-5.webp":"90182fc8","img/battle/sword-6.webp":"22227a51","img/battle/sword-7.webp":"cbb62ad3","img/battle/thrust-1.webp":"09c6792e","img/battle/thrust-2.webp":"d1f33fbc","img/battle/thrust-3.webp":"657a81fc","img/battle/thrust-4.webp":"dc4c23b7","img/battle/thrust-5.webp":"c7e26b64","img/battle/triple-1.webp":"71d562cc","img/battle/triple-2.webp":"bc9525ac","img/battle/triple-3.webp":"5a66f1cb","img/battle/triple-4.webp":"49e6cea7","img/battle/triple-5.webp":"6effcd8c","img/battle/vfx/armor_base.webp":"27a68530","img/battle/vfx/armor_enhanced.webp":"fd3a24ef","img/battle/vfx/armor_high.webp":"1201798a","img/battle/vfx/armor_ultimate.webp":"972c1048","img/battle/vfx/axe_base.webp":"dcef0b9c","img/battle/vfx/axe_enhanced.webp":"f3cf4baa","img/battle/vfx/axe_high.webp":"1d3a5022","img/battle/vfx/axe_ultimate.webp":"8c6f5c91","img/battle/vfx/block_base.webp":"327cf59c","img/battle/vfx/boulder_base.webp":"591a70cd","img/battle/vfx/boulder_enhanced.webp":"3c667452","img/battle/vfx/boulder_ultimate.webp":"4db61e09","img/battle/vfx/bow_base.webp":"5cbe60b0","img/battle/vfx/bow_enhanced.webp":"59480c34","img/battle/vfx/bow_high.webp":"90fdc535","img/battle/vfx/bow_ultimate.webp":"f9ec9202","img/battle/vfx/doping_base.webp":"0e907bf2","img/battle/vfx/doping_enhanced.webp":"253e113f","img/battle/vfx/doping_ultimate.webp":"45682443","img/battle/vfx/enemy_hit_base.webp":"667a347b","img/battle/vfx/focus_base.webp":"87a713d9","img/battle/vfx/focus_enhanced.webp":"54df2ae7","img/battle/vfx/focus_ultimate.webp":"f1be5a4e","img/battle/vfx/frames.json":"9e3e9331","img/battle/vfx/heavyKick_base.webp":"351c1590","img/battle/vfx/heavyKick_enhanced.webp":"87e4ac65","img/battle/vfx/heavyKick_ultimate.webp":"07596023","img/battle/vfx/heavyPunch_base.webp":"a74afeb0","img/battle/vfx/heavyPunch_enhanced.webp":"32a82933","img/battle/vfx/heavyPunch_ultimate.webp":"03ed6599","img/battle/vfx/heavySwing_base.webp":"9bae5a5b","img/battle/vfx/heavySwing_enhanced.webp":"7c682986","img/battle/vfx/heavySwing_ultimate.webp":"ea3b3bd6","img/battle/vfx/helm_base.webp":"2645c618","img/battle/vfx/helm_enhanced.webp":"3e9a408c","img/battle/vfx/helm_high.webp":"2142de5c","img/battle/vfx/helm_ultimate.webp":"716cfeec","img/battle/vfx/kick_base.webp":"50601344","img/battle/vfx/kick_enhanced.webp":"62d1bde1","img/battle/vfx/kick_ultimate.webp":"75fee0d2","img/battle/vfx/lunch_base.webp":"c1c9e62b","img/battle/vfx/lunch_enhanced.webp":"5d84a6b4","img/battle/vfx/lunch_ultimate.webp":"f1d70581","img/battle/vfx/punch_base.webp":"c9fb5e98","img/battle/vfx/punch_enhanced.webp":"48e0933c","img/battle/vfx/punch_ultimate.webp":"f9bf31a1","img/battle/vfx/rest_base.webp":"61c10901","img/battle/vfx/rest_enhanced.webp":"e561e515","img/battle/vfx/rest_ultimate.webp":"b52e602a","img/battle/vfx/shield_base.webp":"b8c8cb10","img/battle/vfx/shield_break_base.webp":"a3bccfbb","img/battle/vfx/shield_enhanced.webp":"17ce075e","img/battle/vfx/shield_high.webp":"1d934e31","img/battle/vfx/shield_ultimate.webp":"3a759655","img/battle/vfx/smash_base.webp":"1eac83d4","img/battle/vfx/smash_enhanced.webp":"b1bfbefc","img/battle/vfx/smash_ultimate.webp":"4b7fd322","img/battle/vfx/stone_base.webp":"dc7a23a7","img/battle/vfx/stone_enhanced.webp":"753514df","img/battle/vfx/stone_ultimate.webp":"40d9106d","img/battle/vfx/swing_base.webp":"022819ec","img/battle/vfx/swing_enhanced.webp":"3f29760d","img/battle/vfx/swing_ultimate.webp":"4fb5619c","img/battle/vfx/sword_base.webp":"74b03cca","img/battle/vfx/sword_enhanced.webp":"d4d9aa0a","img/battle/vfx/sword_high.webp":"0433cd84","img/battle/vfx/sword_ultimate.webp":"0c9ff17b","img/battle/vfx/thrust_base.webp":"081147c8","img/battle/vfx/thrust_enhanced.webp":"2728e022","img/battle/vfx/thrust_ultimate.webp":"34ea2e71","img/battle/vfx/triple_base.webp":"e6d81d83","img/battle/vfx/triple_enhanced.webp":"f6556cbd","img/battle/vfx/triple_ultimate.webp":"ad57a280","audio/battle-1.m4a":"65bacacf","audio/battle-2.m4a":"b6f92533","audio/battle-3.m4a":"0f11bac4","audio/battle-4.m4a":"0a49204b","audio/battle-5.m4a":"36e1482f","audio/battle-6.m4a":"899a6645","audio/battle-7.m4a":"f271e17e","audio/battle-8.m4a":"90a0d57f","audio/battle-9.m4a":"f1fd0691","audio/inn-theme-2.mp3":"de4b79db","audio/inn-theme-3.mp3":"cd58d405","audio/inn-theme-4.mp3":"67d60e5f","audio/inn-theme-5.mp3":"94db9525","audio/inn-theme.mp3":"4001084b","audio/shop-1.m4a":"24cab566","audio/shop-2.m4a":"23a576ed","audio/shop-3.m4a":"4ac39966","audio/starlight.m4a":"8d1965e3"};
-const BUILD='746b6e8a07d5';
+const ASSET_HASH={"img/items/bat-wing.webp":"f74f3e53","img/items/boar-meat.webp":"dcbe74d4","img/items/bone.webp":"147b8ef5","img/items/borders/border-hero.webp":"fbe3a385","img/items/borders/border-high.webp":"4d4f9d0c","img/items/borders/border-legend.webp":"18de10a6","img/items/borders/border-legendary.webp":"54fd6944","img/items/borders/border-rare.webp":"dae0d267","img/items/borders/border-uncommon.webp":"5958eb5e","img/items/borders/border-unique.webp":"a9ead758","img/items/broken-arrow.webp":"a6e75e33","img/items/crops/blueberry.webp":"e5625b9a","img/items/crops/carrot.webp":"7aa0de53","img/items/crops/corn.webp":"48c45b2a","img/items/crops/eggplant.webp":"37cef832","img/items/crops/flame-chili.webp":"a8414a68","img/items/crops/galaxy-bean.webp":"56d8524e","img/items/crops/ghost-pumpkin.webp":"f74b68ff","img/items/crops/golden-wheat.webp":"f4c78bad","img/items/crops/moonlight-lotus.webp":"d53b99c4","img/items/crops/moonlight-mushroom.webp":"3ea1380e","img/items/crops/phoenix-fruit.webp":"6d52f58b","img/items/crops/potato.webp":"8027bd8d","img/items/crops/pumpkin.webp":"73423568","img/items/crops/radish.webp":"4851a894","img/items/crops/rainbow-corn.webp":"97f23399","img/items/crops/solar-watermelon.webp":"9a3e745f","img/items/crops/starlight-grape.webp":"77477640","img/items/crops/sunset-apple.webp":"320bc307","img/items/crops/sunset-peach.webp":"770bbd19","img/items/crops/sunshine-melon.webp":"7d777973","img/items/crops/sunshine-strawberry.webp":"b95d4f43","img/items/crops/sweet-potato.webp":"dd9aa394","img/items/crops/tomato.webp":"86eed6b8","img/items/crops/twilight-pomegranate.webp":"a4fab417","img/items/goblin-dagger.webp":"48817cb5","img/items/gravel.webp":"b79af797","img/items/leaf.webp":"79e6ed87","img/items/leather.webp":"12abd248","img/items/mana-stone-fragment.webp":"3b184e02","img/items/pebble.webp":"102db566","img/items/rope.webp":"e89bc188","img/items/rusty-key.webp":"8ff28b7c","img/items/skeleton-bone-fragment.webp":"b32f0831","img/items/slime-jelly.webp":"4bcab4a1","img/items/spider-silk.webp":"1a4d430a","img/items/troll-hide.webp":"279d79ed","img/items/twig.webp":"edd6e24c","img/items/venom-stinger.webp":"888a5b48","img/items/wild-mushroom.webp":"9e6d0295","img/items/wolf-tooth.webp":"4cb3d9af","img/items/worn-glove.webp":"50a10c83","img/farm/crops-0.webp":"0d7b9b85","img/farm/crops-1.webp":"a52b7fd8","img/farm/crops-2.webp":"8e56f818","img/farm/crops-3.webp":"9c175c40","img/farm/crops-4.webp":"67f110b3","img/farm/crops-5.webp":"58592b1e","img/farm/crops-6.webp":"18f9c3bf","img/farm/crops-7.webp":"68ae43f1","img/farm/ground.webp":"7a64bcad","img/farm/meadow/basket.webp":"f8bfa76a","img/farm/meadow/decor.webp":"4422dde9","img/farm/meadow/shoot.webp":"9d486029","img/farm/meadow/wheat.webp":"e5cfcb7a","img/farm/meadow/wood.webp":"8cdf0e75","img/farm/still.webp":"98f250ed","img/farm/unknown-seed.webp":"2614c57f","img/farm/wind.webp":"ff7b8cb7","img/guestbook/catalog/anonymous-guest.webp":"46137f7e","img/guestbook/catalog/bag.webp":"54bc5551","img/guestbook/catalog/chest.webp":"7acd99be","img/guestbook/catalog/mushroom-soup.webp":"1b58e33c","img/guestbook/catalog/oakleaf-potion.webp":"a4b8ea3a","img/guestbook/catalog/wooden-cookbook.webp":"d4413820","img/tutorial/bag-items.webp":"c3bcd972","img/tutorial/bathing.webp":"cdc91759","img/tutorial/guest-cards.webp":"0db8839f","img/tutorial/item-sale.webp":"d454b4b7","img/tutorial/merchant-level.webp":"1d96952d","img/tutorial/merchant-loot.webp":"37206ff0","img/tutorial/merchant-shelf.webp":"fdba49d0","img/tutorial/merchant-visit.webp":"119f0df1","img/tutorial/return-gift.webp":"7e9337f1","img/tutorial/spring-hours.webp":"d473d2b6","img/tutorial/walking.webp":"78d61a86","img/restaurant/order-tickets/apple-carrot-juice.webp":"bdc9aefc","img/restaurant/order-tickets/baked-apple.webp":"6e935cc7","img/restaurant/order-tickets/bean-bone-stew.webp":"591548c8","img/restaurant/order-tickets/bean-stew.webp":"7514d1a3","img/restaurant/order-tickets/blueberry-jam.webp":"0f2202de","img/restaurant/order-tickets/blueberry-pudding.webp":"0146f139","img/restaurant/order-tickets/boar-barbecue.webp":"5b283480","img/restaurant/order-tickets/bone-soup.webp":"a6143b28","img/restaurant/order-tickets/braised-radish.webp":"1935e398","img/restaurant/order-tickets/candied-sweet-potato.webp":"7d10e6e6","img/restaurant/order-tickets/carrot-sticks.webp":"e031231e","img/restaurant/order-tickets/chili-stir-fry.webp":"c582e9b6","img/restaurant/order-tickets/chill.webp":"e8b8ca3d","img/restaurant/order-tickets/coin.webp":"88a29548","img/restaurant/order-tickets/cookbook.webp":"ba677bdd","img/restaurant/order-tickets/corn-soup.webp":"6f5420bd","img/restaurant/order-tickets/crate.webp":"8b0db1d5","img/restaurant/order-tickets/eggplant-wing-stir-fry.webp":"a8cbcdbb","img/restaurant/order-tickets/flip.webp":"d02654fc","img/restaurant/order-tickets/frame.webp":"ea5044f6","img/restaurant/order-tickets/fried-bat-wings.webp":"e3facc88","img/restaurant/order-tickets/fruit-shaved-ice.webp":"bf516d6b","img/restaurant/order-tickets/fruit-stew.webp":"a4c360aa","img/restaurant/order-tickets/grape-jelly.webp":"4b15e0b2","img/restaurant/order-tickets/grape-juice.webp":"c423a21f","img/restaurant/order-tickets/grilled-corn.webp":"4b8adc28","img/restaurant/order-tickets/grilled-eggplant.webp":"8989d3e9","img/restaurant/order-tickets/grilled-mushrooms.webp":"fea7287e","img/restaurant/order-tickets/header.webp":"6d5e2600","img/restaurant/order-tickets/lock.webp":"1221cb09","img/restaurant/order-tickets/lotus-set.webp":"c8ecee07","img/restaurant/order-tickets/lotus-tea.webp":"3a728406","img/restaurant/order-tickets/melon-shaved-ice.webp":"f71b3c7d","img/restaurant/order-tickets/mushroom-pudding.webp":"8dca65e5","img/restaurant/order-tickets/mushroom-risotto.webp":"b0a8cd69","img/restaurant/order-tickets/mushroom-skewers.webp":"55c64d1a","img/restaurant/order-tickets/panel-wood.webp":"7ae26fc8","img/restaurant/order-tickets/peach-pie.webp":"e232c119","img/restaurant/order-tickets/pomegranate-jelly.webp":"500f1b06","img/restaurant/order-tickets/popcorn.webp":"e6b3c960","img/restaurant/order-tickets/potato-mushroom-stir-fry.webp":"079fb280","img/restaurant/order-tickets/preserved-peaches.webp":"82a638f8","img/restaurant/order-tickets/pumpkin-pie.webp":"d2a0e75c","img/restaurant/order-tickets/pumpkin-porridge.webp":"959f7db2","img/restaurant/order-tickets/pumpkin-pudding.webp":"a8a75815","img/restaurant/order-tickets/radish-bone-soup.webp":"ab1ab182","img/restaurant/order-tickets/restaurant-lv1.webp":"f4768ff1","img/restaurant/order-tickets/restaurant-lv2-preview.webp":"ae735483","img/restaurant/order-tickets/roasted-fruit.webp":"aedbbdcd","img/restaurant/order-tickets/roasted-pumpkin.webp":"deb0a898","img/restaurant/order-tickets/roasted-sweet-potato.webp":"957c3b73","img/restaurant/order-tickets/shelf-frame.webp":"9944a494","img/restaurant/order-tickets/shelf-plate.webp":"adf6ea00","img/restaurant/order-tickets/shelf-wood.webp":"8cdf0e75","img/restaurant/order-tickets/slime-pudding.webp":"bc7a50eb","img/restaurant/order-tickets/spicy-wing-stir-fry.webp":"449c476c","img/restaurant/order-tickets/steamed-potato.webp":"f627f895","img/restaurant/order-tickets/stir.webp":"9d29bb16","img/restaurant/order-tickets/strawberry-jelly.webp":"a204b92c","img/restaurant/order-tickets/strawberry-skewers.webp":"8d401fc2","img/restaurant/order-tickets/tomato-mushroom-stew.webp":"40525449","img/restaurant/order-tickets/tomato-soup.webp":"6020f710","img/restaurant/order-tickets/upgrade.webp":"0246a528","img/restaurant/order-tickets/watermelon-punch.webp":"040007eb","img/restaurant/order-tickets/watermelon-strawberry-punch.webp":"00029916","img/restaurant/order-tickets/wheat-porridge.webp":"f97f0d6b","img/battle/allies.webp":"1eb56e3f","img/battle/ally-bar.webp":"2ac9d96c","img/battle/ally-bubble.webp":"9f5483af","img/battle/armor-1.webp":"384faba1","img/battle/armor-2.webp":"11ba925f","img/battle/armor-3.webp":"e26c2c9a","img/battle/armor-4.webp":"6968f803","img/battle/armor-5.webp":"4c01b2da","img/battle/armor-6.webp":"0c096ba9","img/battle/armor-7.webp":"fe47e9a6","img/battle/axe-1.webp":"475b49b3","img/battle/axe-2.webp":"7c4d43a8","img/battle/axe-3.webp":"007a52b9","img/battle/axe-4.webp":"79cfa707","img/battle/axe-5.webp":"e1a5fcf6","img/battle/axe-6.webp":"c5d17ef1","img/battle/axe-7.webp":"f1d8d36e","img/battle/board.webp":"11431cb1","img/battle/boulder-1.webp":"c8fc3b44","img/battle/boulder-2.webp":"c9161d90","img/battle/boulder-3.webp":"63a6fdb6","img/battle/boulder-4.webp":"39181282","img/battle/boulder-5.webp":"cb5cbddb","img/battle/bow-1.webp":"47bdc2b6","img/battle/bow-2.webp":"96b27a70","img/battle/bow-3.webp":"842017eb","img/battle/bow-4.webp":"f2eb921f","img/battle/bow-5.webp":"3a598d2f","img/battle/bow-6.webp":"a174acfd","img/battle/bow-7.webp":"22578dfa","img/battle/chests/armor.webp":"54b7c88c","img/battle/chests/weapon.webp":"4ce85d99","img/battle/discard.webp":"93f00b26","img/battle/doping-1.webp":"6b9934ca","img/battle/doping-2.webp":"6829dc95","img/battle/doping-3.webp":"ce60fe76","img/battle/doping-4.webp":"d12195a8","img/battle/doping-5.webp":"238ddd8a","img/battle/enemies.webp":"013d895a","img/battle/focus-1.webp":"0595b869","img/battle/focus-2.webp":"1addbbf9","img/battle/focus-3.webp":"4d64dc89","img/battle/focus-4.webp":"9806a9bf","img/battle/focus-5.webp":"df4acdd7","img/battle/forest.webp":"79dbb874","img/battle/heavyKick-1.webp":"53ab124b","img/battle/heavyKick-2.webp":"c4c0b74b","img/battle/heavyKick-3.webp":"5e59a1e9","img/battle/heavyKick-4.webp":"4ea15826","img/battle/heavyKick-5.webp":"ae119d38","img/battle/heavyPunch-1.webp":"9a8a47aa","img/battle/heavyPunch-2.webp":"24fa5cd7","img/battle/heavyPunch-3.webp":"5b850778","img/battle/heavyPunch-4.webp":"da30eb18","img/battle/heavyPunch-5.webp":"ba4153af","img/battle/heavySwing-1.webp":"c591568e","img/battle/heavySwing-2.webp":"29d858e2","img/battle/heavySwing-3.webp":"221edf7a","img/battle/heavySwing-4.webp":"458dd717","img/battle/heavySwing-5.webp":"d0ab56f0","img/battle/helm-1.webp":"329a653d","img/battle/helm-2.webp":"dd023617","img/battle/helm-3.webp":"5ebc0cef","img/battle/helm-4.webp":"b9475b7b","img/battle/helm-5.webp":"d8a75fee","img/battle/helm-6.webp":"c827a5dd","img/battle/helm-7.webp":"8c2b5e6d","img/battle/home.json":"64c3264e","img/battle/home.webp":"1f3e352a","img/battle/kick-1.webp":"da988a6d","img/battle/kick-2.webp":"3f474538","img/battle/kick-3.webp":"d86f766f","img/battle/kick-4.webp":"e37989d7","img/battle/kick-5.webp":"4c48e349","img/battle/lunch-1.webp":"8de0bee5","img/battle/lunch-2.webp":"412fe073","img/battle/lunch-3.webp":"c514cdba","img/battle/lunch-4.webp":"2e04d3fe","img/battle/lunch-5.webp":"ddf0d53e","img/battle/magic.webp":"038847cd","img/battle/overview.json":"bbcca0ca","img/battle/overview.webp":"963897f1","img/battle/preparation.json":"0945483d","img/battle/preparation.webp":"ded5473d","img/battle/punch-1.webp":"9b6f3292","img/battle/punch-2.webp":"8e983fc9","img/battle/punch-3.webp":"22d80460","img/battle/punch-4.webp":"e647d7bc","img/battle/punch-5.webp":"3fbca17b","img/battle/queue.webp":"4b653020","img/battle/rest-1.webp":"e4a952c9","img/battle/rest-2.webp":"88fa9283","img/battle/rest-3.webp":"de941a26","img/battle/rest-4.webp":"4b7275bd","img/battle/rest-5.webp":"301ace42","img/battle/route.webp":"4c7e53ef","img/battle/shield-1.webp":"547074a7","img/battle/shield-2.webp":"e235547b","img/battle/shield-3.webp":"3b302083","img/battle/shield-4.webp":"7881b122","img/battle/shield-5.webp":"cb977808","img/battle/shield-6.webp":"4ea44f62","img/battle/shield-7.webp":"fc078a09","img/battle/smash-1.webp":"fe381432","img/battle/smash-2.webp":"4a373f11","img/battle/smash-3.webp":"5e25fcee","img/battle/smash-4.webp":"6f081f7f","img/battle/smash-5.webp":"5d986f2d","img/battle/stone-1.webp":"30711cdc","img/battle/stone-2.webp":"8356ed43","img/battle/stone-3.webp":"7235be29","img/battle/stone-4.webp":"63a7291d","img/battle/stone-5.webp":"91396ea9","img/battle/summon.webp":"e390c42d","img/battle/swing-1.webp":"5e8d9e80","img/battle/swing-2.webp":"3769db57","img/battle/swing-3.webp":"93e52044","img/battle/swing-4.webp":"6bd9a348","img/battle/swing-5.webp":"4dcd8298","img/battle/sword-1.webp":"1444c010","img/battle/sword-2.webp":"cf64e1a8","img/battle/sword-3.webp":"a24f12f1","img/battle/sword-4.webp":"8adfa36f","img/battle/sword-5.webp":"90182fc8","img/battle/sword-6.webp":"22227a51","img/battle/sword-7.webp":"cbb62ad3","img/battle/thrust-1.webp":"09c6792e","img/battle/thrust-2.webp":"d1f33fbc","img/battle/thrust-3.webp":"657a81fc","img/battle/thrust-4.webp":"dc4c23b7","img/battle/thrust-5.webp":"c7e26b64","img/battle/triple-1.webp":"71d562cc","img/battle/triple-2.webp":"bc9525ac","img/battle/triple-3.webp":"5a66f1cb","img/battle/triple-4.webp":"49e6cea7","img/battle/triple-5.webp":"6effcd8c","img/battle/vfx/armor_base.webp":"27a68530","img/battle/vfx/armor_enhanced.webp":"fd3a24ef","img/battle/vfx/armor_high.webp":"1201798a","img/battle/vfx/armor_ultimate.webp":"972c1048","img/battle/vfx/axe_base.webp":"dcef0b9c","img/battle/vfx/axe_enhanced.webp":"f3cf4baa","img/battle/vfx/axe_high.webp":"1d3a5022","img/battle/vfx/axe_ultimate.webp":"8c6f5c91","img/battle/vfx/block_base.webp":"327cf59c","img/battle/vfx/boulder_base.webp":"591a70cd","img/battle/vfx/boulder_enhanced.webp":"3c667452","img/battle/vfx/boulder_ultimate.webp":"4db61e09","img/battle/vfx/bow_base.webp":"5cbe60b0","img/battle/vfx/bow_enhanced.webp":"59480c34","img/battle/vfx/bow_high.webp":"90fdc535","img/battle/vfx/bow_ultimate.webp":"f9ec9202","img/battle/vfx/doping_base.webp":"0e907bf2","img/battle/vfx/doping_enhanced.webp":"253e113f","img/battle/vfx/doping_ultimate.webp":"45682443","img/battle/vfx/enemy_hit_base.webp":"667a347b","img/battle/vfx/focus_base.webp":"87a713d9","img/battle/vfx/focus_enhanced.webp":"54df2ae7","img/battle/vfx/focus_ultimate.webp":"f1be5a4e","img/battle/vfx/frames.json":"9e3e9331","img/battle/vfx/heavyKick_base.webp":"351c1590","img/battle/vfx/heavyKick_enhanced.webp":"87e4ac65","img/battle/vfx/heavyKick_ultimate.webp":"07596023","img/battle/vfx/heavyPunch_base.webp":"a74afeb0","img/battle/vfx/heavyPunch_enhanced.webp":"32a82933","img/battle/vfx/heavyPunch_ultimate.webp":"03ed6599","img/battle/vfx/heavySwing_base.webp":"9bae5a5b","img/battle/vfx/heavySwing_enhanced.webp":"7c682986","img/battle/vfx/heavySwing_ultimate.webp":"ea3b3bd6","img/battle/vfx/helm_base.webp":"2645c618","img/battle/vfx/helm_enhanced.webp":"3e9a408c","img/battle/vfx/helm_high.webp":"2142de5c","img/battle/vfx/helm_ultimate.webp":"716cfeec","img/battle/vfx/kick_base.webp":"50601344","img/battle/vfx/kick_enhanced.webp":"62d1bde1","img/battle/vfx/kick_ultimate.webp":"75fee0d2","img/battle/vfx/lunch_base.webp":"c1c9e62b","img/battle/vfx/lunch_enhanced.webp":"5d84a6b4","img/battle/vfx/lunch_ultimate.webp":"f1d70581","img/battle/vfx/punch_base.webp":"c9fb5e98","img/battle/vfx/punch_enhanced.webp":"48e0933c","img/battle/vfx/punch_ultimate.webp":"f9bf31a1","img/battle/vfx/rest_base.webp":"61c10901","img/battle/vfx/rest_enhanced.webp":"e561e515","img/battle/vfx/rest_ultimate.webp":"b52e602a","img/battle/vfx/shield_base.webp":"b8c8cb10","img/battle/vfx/shield_break_base.webp":"a3bccfbb","img/battle/vfx/shield_enhanced.webp":"17ce075e","img/battle/vfx/shield_high.webp":"1d934e31","img/battle/vfx/shield_ultimate.webp":"3a759655","img/battle/vfx/smash_base.webp":"1eac83d4","img/battle/vfx/smash_enhanced.webp":"b1bfbefc","img/battle/vfx/smash_ultimate.webp":"4b7fd322","img/battle/vfx/stone_base.webp":"dc7a23a7","img/battle/vfx/stone_enhanced.webp":"753514df","img/battle/vfx/stone_ultimate.webp":"40d9106d","img/battle/vfx/swing_base.webp":"022819ec","img/battle/vfx/swing_enhanced.webp":"3f29760d","img/battle/vfx/swing_ultimate.webp":"4fb5619c","img/battle/vfx/sword_base.webp":"74b03cca","img/battle/vfx/sword_enhanced.webp":"d4d9aa0a","img/battle/vfx/sword_high.webp":"0433cd84","img/battle/vfx/sword_ultimate.webp":"0c9ff17b","img/battle/vfx/thrust_base.webp":"081147c8","img/battle/vfx/thrust_enhanced.webp":"2728e022","img/battle/vfx/thrust_ultimate.webp":"34ea2e71","img/battle/vfx/triple_base.webp":"e6d81d83","img/battle/vfx/triple_enhanced.webp":"f6556cbd","img/battle/vfx/triple_ultimate.webp":"ad57a280","audio/archery/center-v1.mp3":"d618d5bd","audio/archery/draw-v1.mp3":"24b95061","audio/archery/flight_calm-v1.mp3":"68b45245","audio/archery/flight_hd-v1.mp3":"bcad28a7","audio/archery/flight_pixel-v1.mp3":"3bb61aab","audio/archery/hit_a-v1.mp3":"00ea35c4","audio/archery/hit_b-v1.mp3":"95d1fb3d","audio/archery/lost-v1.mp3":"05b9b4ec","audio/archery/miss-v1.mp3":"0da1d118","audio/archery/nock-v1.mp3":"989d4865","audio/archery/release_a-v1.mp3":"9e688ba2","audio/archery/release_b-v1.mp3":"c725ef92","audio/archery/release_c-v1.mp3":"625bca8d","audio/archery/rim-v1.mp3":"c1488265","audio/archery/won-v1.mp3":"a18b01f3","audio/battle-1.m4a":"65bacacf","audio/battle-2.m4a":"b6f92533","audio/battle-3.m4a":"0f11bac4","audio/battle-4.m4a":"0a49204b","audio/battle-5.m4a":"36e1482f","audio/battle-6.m4a":"899a6645","audio/battle-7.m4a":"f271e17e","audio/battle-8.m4a":"90a0d57f","audio/battle-9.m4a":"f1fd0691","audio/cards/cover-v2.mp3":"7ea86184","audio/cards/finish-v2.mp3":"49079dec","audio/cards/flip_a-v2.mp3":"bc12b62f","audio/cards/flip_b-v2.mp3":"f2266b1c","audio/cards/flip_c-v2.mp3":"0863b431","audio/cards/flip_d-v2.mp3":"94d4d743","audio/cards/loss-v2.mp3":"e05cc811","audio/cards/miss-v2.mp3":"31a99b50","audio/cards/pair-v2.mp3":"1035574d","audio/cards/return-v2.mp3":"6dd7bae6","audio/cards/show-v2.mp3":"d48f41f6","audio/common/book-v1.mp3":"c62ac4d3","audio/common/close-v1.mp3":"67b85a4a","audio/common/confirm-v1.mp3":"36170cd0","audio/common/deny-v1.mp3":"d12c180a","audio/common/depart-v1.mp3":"4ab79d06","audio/common/failure-v1.mp3":"ca034b2b","audio/common/gold-v1.mp3":"02f7c531","audio/common/item-v1.mp3":"5715306b","audio/common/level-v1.mp3":"91879747","audio/common/open-v1.mp3":"b4c64d94","audio/common/page_a-v1.mp3":"b0a92a31","audio/common/page_b-v1.mp3":"3ed22e95","audio/common/pause-v1.mp3":"ce15addd","audio/common/record-v1.mp3":"cfcbc98b","audio/common/resume-v1.mp3":"3fbbd617","audio/common/retry-v1.mp3":"e63c49c2","audio/common/select-v1.mp3":"1c3d1132","audio/common/success-v1.mp3":"cb7fe549","audio/common/tab_a-v1.mp3":"4eac0667","audio/common/tab_b-v1.mp3":"ec9c219d","audio/common/tap_a-v1.mp3":"4712f8a4","audio/common/tap_b-v1.mp3":"9f793e2f","audio/common/tap_c-v1.mp3":"a224add8","audio/common/warning-v1.mp3":"4e13f38e","audio/dance/finish-v2.mp3":"3c7bfd2e","audio/dance/jump-v2.mp3":"7d4bf981","audio/dance/miss-v2.mp3":"5b83c080","audio/dance/open-v2.mp3":"ffb4c746","audio/dance/point-v2.mp3":"88492e31","audio/dance/roof-v2.mp3":"3d6dbe4e","audio/dance/round-v2.mp3":"1006d87a","audio/dance/turn-v2.mp3":"954f1bc4","audio/inn-theme-2.mp3":"de4b79db","audio/inn-theme-3.mp3":"cd58d405","audio/inn-theme-4.mp3":"67d60e5f","audio/inn-theme-5.mp3":"94db9525","audio/inn-theme.mp3":"4001084b","audio/kart/best-v1.mp3":"4b14cac1","audio/kart/boost-v1.mp3":"e4f23c60","audio/kart/count-v1.mp3":"a7b616c9","audio/kart/crash-v1.mp3":"a4efe163","audio/kart/cut-v1.mp3":"edbff520","audio/kart/dirt-v1.mp3":"d933bfe9","audio/kart/double-v1.mp3":"f11bc5f8","audio/kart/drag-v1.mp3":"aac8cf8a","audio/kart/drift-v1.mp3":"a2716dc6","audio/kart/finish-v1.mp3":"48612de7","audio/kart/flip-v1.mp3":"c328d6b9","audio/kart/full-v1.mp3":"4080ea37","audio/kart/go-v1.mp3":"3980a5a7","audio/kart/hit-v1.mp3":"296158c8","audio/kart/intake-v1.mp3":"40f43c58","audio/kart/jet-v1.mp3":"eb4baf0b","audio/kart/lap-v1.mp3":"deb3ac63","audio/kart/link-v1.mp3":"935058c8","audio/kart/lose-v1.mp3":"17d47cdb","audio/kart/mini-v1.mp3":"089fa9f2","audio/kart/motor-v1.mp3":"4e4ce95a","audio/kart/roll-v1.mp3":"6dda148c","audio/kart/skid-v1.mp3":"e04b8257","audio/kart/stamp-v1.mp3":"589a2c56","audio/kart/start-v1.mp3":"83e54638","audio/kart/swipe-v1.mp3":"55cf1f57","audio/kart/tick-v1.mp3":"7962d951","audio/kart/timeout-v1.mp3":"468be99c","audio/kart/wind-v1.mp3":"b29a7f10","audio/kart/window-v1.mp3":"225a90be","audio/shisen/blocked-v1.mp3":"ccddc34e","audio/shisen/cancel-v1.mp3":"c70843ec","audio/shisen/finish-v1.mp3":"9afb49e4","audio/shisen/match_a-v1.mp3":"3e44b23a","audio/shisen/match_b-v1.mp3":"bf40fe3d","audio/shisen/match_c-v1.mp3":"9ad395e8","audio/shisen/pick_a-v1.mp3":"137208aa","audio/shisen/pick_b-v1.mp3":"e8cb1e1a","audio/shisen/pick_c-v1.mp3":"b082b43c","audio/shisen/ready-v1.mp3":"c6e9784d","audio/shisen/shuffle-v1.mp3":"ab85a7b9","audio/shisen/timeout-v1.mp3":"7bc1251b","audio/shop-1.m4a":"24cab566","audio/shop-2.m4a":"23a576ed","audio/shop-3.m4a":"4ac39966","audio/starlight.m4a":"8d1965e3","audio/sweep/clear-v2.mp3":"ca72d48e","audio/sweep/dust-v2.mp3":"1ee89d5d","audio/sweep/leaf-v2.mp3":"3b9fec95","audio/sweep/rock-v2.mp3":"89d39e61","audio/sweep/sprout-v2.mp3":"a02a6132","audio/sweep/trash-v2.mp3":"bb9f18fc"};
+const BUILD='0c66f115ebf1';
 // ===== ASSET HASH END =====
 // Every picture and font address carries a fingerprint of the file, so a changed file is fetched
 // at once and an unchanged one stays cached. Addresses written in this file are stamped by the tool;
@@ -15068,12 +15080,27 @@ const shopMusic=musicList([
   ['audio/shop-1.m4a'],['audio/shop-2.m4a'],['audio/shop-3.m4a'],
 ]);
 const tabMusic={battle:battleMusic,shop:shopMusic};
-const musicKey=settingsKey+':music-volume';
-let musicVolume=35,activeMusic,musicContext;
-try{
-  const saved=localStorage.getItem(musicKey);
-  if(/^(?:\d{1,2}|100)$/.test(saved))musicVolume=Number(saved);
-}catch{}
+const musicKey=settingsKey+':music-volume',effectKey=settingsKey+':effect-volume';
+function savedVolume(key,fallback){
+  try{
+    const value=localStorage.getItem(key);
+    if(/^(?:\d{1,2}|100)$/.test(value))return Number(value);
+  }catch{}
+  return fallback;
+}
+// 처음에는 원래 쓰던 음량을 이어받는다. 음소거해 둔 기기도 그대로 유지한다.
+let musicVolume=savedVolume(musicKey,35),effectVolume=savedVolume(effectKey,musicVolume);
+let activeMusic,musicContext,effectGain;
+function prepareAudio(){
+  const AudioEngine=window.AudioContext||window.webkitAudioContext;
+  if(!AudioEngine||musicContext)return;
+  try{
+    musicContext=new AudioEngine();
+    effectGain=musicContext.createGain();
+    effectGain.gain.value=effectVolume/100;
+    effectGain.connect(musicContext.destination);
+  }catch{}
+}
 function musicList(tracks){
   return {order:tracks.filter(([path])=>ASSET_HASH[path]),index:-1,errors:0};
 }
@@ -15109,10 +15136,8 @@ function prepareMusic(list){
     nextMusic(list);
     if(activeMusic===list)syncMusic();
   });
-  const AudioEngine=window.AudioContext||window.webkitAudioContext;
-  if(AudioEngine){
+  if(musicContext){
     try{
-      musicContext??=new AudioEngine();
       const gain=musicContext.createGain();
       gain.connect(musicContext.destination);
       musicContext.createMediaElementSource(audio).connect(gain);
@@ -15129,14 +15154,23 @@ function endStarlightSound(){
   syncMusic();
 }
 function syncMusic(fromGesture=false){
-  const chime=starlightSound;
-  if(!ownsSession||starting||document.hidden||musicVolume===0){
-    chime?.pause();activeMusic?.audio.pause();return;
+  const chime=starlightSound,held=!ownsSession||starting||document.hidden;
+  if(!held&&fromGesture&&(musicVolume||effectVolume))prepareAudio();
+  if(musicContext){
+    if(!held&&(musicVolume||effectVolume)&&musicContext.state!=='running')musicContext.resume().catch(()=>{});
+    if(held||!effectVolume){
+      commonSequence++;
+      commonSounds.stop();sweepSounds.stop();danceSounds.stop();cardSounds.stop();shisenSounds.stop();archerySounds.stop();
+      kartView.game?.silence();
+    }else if(fromGesture)prepareCommonSounds();
+    if(effectGain)effectGain.gain.value=held?0:effectVolume/100;
   }
-  if(chime?.paused&&!chime.ended){
-    chime.volume=musicVolume/100;
-    chime.play().catch(()=>{if(starlightSound===chime)endStarlightSound();});
+  if(held||!effectVolume)chime?.pause();
+  else if(chime&&!chime.ended){
+    chime.volume=effectVolume/100;
+    if(chime.paused)chime.play().catch(()=>{if(starlightSound===chime)endStarlightSound();});
   }
+  if(held||!musicVolume){activeMusic?.audio.pause();return;}
   if(!activeMusic&&!fromGesture)return;
   // 하단 탭을 기준으로만 음악을 바꾼다. 상점 메뉴나 전투 단계가 바뀌어도 재생 위치를 유지한다.
   // 미니게임을 하는 동안에는 여관 음악 대신 전투 음악을 튼다.
@@ -15147,28 +15181,31 @@ function syncMusic(fromGesture=false){
     if(!list.audio)prepareMusic(list);
     activeMusic=list;
   }
-  const volume=musicVolume/100*list.level*(chime ? 0.2 : 1);
+  const volume=musicVolume/100*list.level*(chime&&effectVolume ? 0.2 : 1);
   if(list.gain)list.gain.gain.value=volume;
   else list.audio.volume=Math.min(1,volume);
-  if(musicContext&&musicContext.state!=='running')musicContext.resume().catch(()=>{});
   if(list.audio.paused&&!list.audio.error)list.audio.play().catch(()=>{});
 }
 function unlockMusic(event){
   if(event.isTrusted)syncMusic(true);
 }
 $('#layer').addEventListener('pointerup',event=>{
-  if(event.target.id==='music-volume')unlockMusic(event);
+  if(event.target.matches('.music-volume'))unlockMusic(event);
 });
 $('#layer').addEventListener('input',event=>{
   const range=event.target;
-  if(!ownsSession||range.id!=='music-volume')return;
-  musicVolume=range.valueAsNumber;
-  const percent=musicVolume+'%';
+  if(!ownsSession||!['music-volume','effect-volume'].includes(range.id))return;
+  const effect=range.id==='effect-volume',value=range.valueAsNumber,percent=value+'%';
+  if(effect)effectVolume=value;
+  else musicVolume=value;
   range.style.setProperty('--volume',percent);
   range.setAttribute('aria-valuetext',percent);
-  $('#music-level').textContent=percent;
-  try{localStorage.setItem(musicKey,String(musicVolume));}catch{}
+  $(effect?'#effect-level':'#music-level').textContent=percent;
+  try{localStorage.setItem(effect?effectKey:musicKey,String(value));}catch{}
   syncMusic(event.isTrusted);
+});
+$('#layer').addEventListener('change',event=>{
+  if(event.target.id==='effect-volume'&&effectVolume)commonCue('confirm');
 });
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function fmt(n){
@@ -15948,6 +15985,7 @@ function bathTimeLabel(service){
   return formatElapsedTime(service.durationMs)+' ~ '+formatElapsedTime(service.maxDurationMs);
 }
 function showBuildCompletion(key){
+  commonCue('level');
   let title,art='',facts=[],unlocks=[];
   if(key==='restaurant'||key==='restaurant:2'){
     const level=key==='restaurant'?1:2;
@@ -19514,6 +19552,11 @@ document.addEventListener('change',async e=>{
   const file=input.files[0];input.value='';
   try{reviewCode(await file.text());}catch{toast('파일을 읽을 수 없어요.');}
 });
+function volumeControl(id,label,value){
+  return '<div class="music-control"><div><label for="'+id+'-volume">'+label+'</label><span id="'+id+'-level" aria-hidden="true">'+value+'%</span></div>'
+    +'<input class="music-volume" id="'+id+'-volume" type="range" min="0" max="100" step="1" value="'+value+'"'
+    +' aria-valuetext="'+value+'%" style="--volume:'+value+'%"></div>';
+}
 function settingsFields(){
   /* DEV_ONLY_START */
   const dev=PUBLIC?'':'<section class="dev-controls"><h3>개발판 도구</h3>'
@@ -19557,9 +19600,7 @@ function settingsFields(){
     +devDuckPreview()+'</section>';
   /* DEV_ONLY_END */
   return '<div class="settings-body">'
-   +'<div class="music-control"><div><label for="music-volume">배경음악</label><span id="music-level" aria-hidden="true">'+musicVolume+'%</span></div>'
-   +'<input class="music-volume" id="music-volume" type="range" min="0" max="100" step="1" value="'+musicVolume+'"'
-   +' aria-valuetext="'+musicVolume+'%" style="--volume:'+musicVolume+'%"></div>'
+   +volumeControl('music','배경음악',musicVolume)+volumeControl('effect','효과음',effectVolume)
    +'<div class="performance-row"><div><strong id="light-art-name">가벼운 화면</strong>'
    +'<small id="light-art-info">구름과 풀의 움직임을 줄이고 미니게임 해상도를 낮춰요.</small></div>'
    +'<button class="register-button" data-act="light-art" role="switch" aria-checked="'+lightArt+'" aria-labelledby="light-art-name" aria-describedby="light-art-info">'+(lightArt?'켬':'끔')+'</button></div>'
@@ -25549,7 +25590,7 @@ async function showStarlight(notice){
     pending.hidden=true;
     button.disabled=false;
     if(reduced)elapsed=7700;
-    else if(musicVolume&&ownsSession&&!document.hidden){
+    else if(effectVolume&&ownsSession&&!document.hidden){
       const sound=starlightSound=new Audio(asset('audio/starlight.m4a'));
       sound.onended=sound.onerror=()=>{if(scene===starlight)endStarlightSound();};
       syncMusic();
@@ -25867,6 +25908,7 @@ function showAttendancePopup(prize,calm){
   const sheet=$('#layer .sheet');
   const calendar=sheet?.querySelector('.att-calendar');
   if(!calendar||sheet.querySelector('[data-att-popup]'))return;
+  commonCue(prize.gold?'gold':'item');
   calendar.inert=true;
   sheet.insertAdjacentHTML('beforeend',attendancePopupHtml(prize,calm));
   const burst=sheet.querySelector('.att-burst');
@@ -26122,6 +26164,8 @@ function openAdventure(){
   tick();
   challengeGame=null;
   openModal(advShell(advSelect()),'adventure-title');
+  // 판을 그리자마자 재생할 시작음만 먼저 준비한다. 나머지는 각 게임에서 불러온다.
+  shisenSounds.prepare(['ready']);cardSounds.prepare(['show']);archerySounds.prepare(['draw']);
   // 모험은 그림이 늦어도 나무와 종이 바탕 위에서 바로 조작할 수 있다.
   loadPhaser().catch(()=>{});
   kartView.again=false;loadKartLibs().catch(()=>{});
@@ -26185,9 +26229,10 @@ function pauseAdventure(paused){
 // 포기 확인이 설명서를 덮으면 ‘계속하기’로 읽던 쪽을 복원한다.
 function continueAdventure(){
   if(!advRun||advRun.closed||!advBody()?.querySelector('.adv-quit-confirm'))return;
+  commonCue('resume');
   const guide=advRun.quitGuide;
   advRun.quitGuide=null;
-  if(guide){showMinigameGuide(advRun.gameId,guide.page,guide.mode);return;}
+  if(guide){showMinigameGuide(advRun.gameId,guide.page,guide.mode,true);return;}
   closeAdvPopup();
   if(!rotateHeld)pauseAdventure(false);
 }
@@ -26196,6 +26241,7 @@ function confirmQuitAdventure(){
   const guide=advBody().querySelector('.adv-guide');
   advRun.quitGuide=guide?{mode:guide.dataset.mode,page:guidePageOpen(guide)}:null;
   pauseAdventure(true);
+  commonCue('pause');
   let warning='';
   if(advRun.gambler&&advRun.started)warning='<p class="gm-note">건 골드를 모두 잃어요.</p>';
   advPopup('<div class="adv-quit-confirm"><h3>포기할까요?</h3>'+warning
@@ -26227,6 +26273,8 @@ function cancelAdventureStart(run,failed=false){
 function finishAdventure(success,run=advRun,delay=0){
   if(!run||run!==advRun||run.closed||!ownsSession)return;
   if(run.gambler){finishGambler(success,run,delay);return;}
+  // 전용 종료음이 울리는 판에는 성공·실패음을 겹치지 않는다. 포기와 청소 실패에는 종료음이 없다.
+  if(!success&&(!delay||run.gameId==='sweep'))commonCue('failure');
   // 결과는 판정과 함께 한 번만 확정한다. 예약 작업은 해당 판의 연출만 끝낸다.
   run.closed=true;
   run.clock?.play(false);
@@ -26259,11 +26307,16 @@ function finishAdventure(success,run=advRun,delay=0){
       // 양궁에서 점수는 같고 시간만 줄었으면 화면의 기록이 그대로이므로 최고기록 창을 띄우지 않는다.
       const text=cs=>challengeRecordText(run.gameId,cs);
       if(first||(record.improved&&record.previous!==undefined&&text(record.cs)!==text(record.previous))){
-        showRecordNotice(run.gameId,record,first?mine:null,()=>showFinalResult(success,reward));
+        resultCue(run,'record');
+        showRecordNotice(run.gameId,record,first?mine:null,()=>{
+          showFinalResult(success,reward);
+          adventurePrizeSound(run,reward);
+        });
         return;
       }
     }
     showFinalResult(success,reward,record,run.gameId);
+    if(success)adventurePrizeSound(run,reward);
   };
   if(delay)run.showTimer=setTimeout(show,delay);else show();
 }
@@ -26306,6 +26359,10 @@ function showRecordNotice(gameId,record,winner,showRewards){
     '<span class="adv-firework" style="--burst:'+i+'">'+
     Array.from({length:12},(_,j)=>'<i style="--angle:'+j*30+'deg"></i>').join('')+'</span>').join(''):'';
   pop.parentElement.insertAdjacentHTML('afterbegin','<div class="adv-pb-sparks" aria-hidden="true">'+sparks+fireworks+'</div>');
+}
+function adventurePrizeSound(run,reward){
+  if(reward?.ups)resultCue(run,'level');
+  else if(reward?.items.length)resultCue(run,reward.items.some(it=>it.id!=='gold')?'item':'gold');
 }
 function showFinalResult(success,reward,record,gameId){
   const title=(challengeGame?'챌린지':'모험')+(success?' 성공!':' 실패');
@@ -26564,17 +26621,131 @@ function adventurePlay(run,fieldHtml,maxLives=0){
     hearts.forEach((h,i)=>h.classList.toggle('on',i<lives));
     chances.setAttribute('aria-label','기회 '+lives+' / '+maxLives);
   }
-  function countdown(limit,elapsed=0){
+  let warned=false;
+  function countdown(limit,elapsed=0,playing=true){
     const ms=Math.max(0,limit-elapsed),rest=ms/limit,label=Math.ceil(ms/1000)+'초';
     setText(time,label);
     bar.style.setProperty('--t',rest.toFixed(3));
     timer.classList.toggle('warn',rest<=.4&&rest>.2);
     timer.classList.toggle('danger',rest<=.2);
+    if(playing&&!warned&&rest>0&&rest<=.2&&!run.closed){
+      warned=true;commonCue('warning');
+    }
     return ms;
   }
   return {field:q('.adv-field'),progress,countdown,timer};
 }
+// 공통음과 각 미니게임의 음원을 따로 준비한다. 늦게 도착한 소리를 지난 동작에 붙이지 않는다.
+function soundBank(folder,levels,version='v2'){
+  const buffers=new Map(),loading=new Set(),voices=new Set();
+  function prepare(kinds=Object.keys(levels)){
+    const ctx=musicContext;
+    if(!ctx||!effectVolume)return;
+    for(const kind of kinds){
+      if(buffers.has(kind)||loading.has(kind))continue;
+      loading.add(kind);
+      fetch(asset('audio/'+folder+'/'+kind+'-'+version+'.mp3')).then(response=>{
+        if(!response.ok)throw Error(response.status);
+        return response.arrayBuffer();
+      }).then(bytes=>ctx.decodeAudioData(bytes)).then(buffer=>buffers.set(kind,buffer))
+        .catch(()=>{}).finally(()=>loading.delete(kind));
+    }
+  }
+  function stop(){
+    for(const source of voices)source.stop();
+    voices.clear();
+  }
+  function play(kind,delay=0){
+    const ctx=musicContext,buffer=buffers.get(kind);
+    if(!buffer||ctx?.state!=='running'||!effectGain||!effectVolume||!ownsSession||document.hidden||rotateHeld)return;
+    try{
+      const source=ctx.createBufferSource(),gain=ctx.createGain();
+      source.buffer=buffer;
+      gain.gain.value=levels[kind];
+      source.connect(gain).connect(effectGain);
+      source.onended=()=>{voices.delete(source);source.disconnect();gain.disconnect();};
+      source.start(ctx.currentTime+delay);
+      if(folder!=='common'&&advRun)advRun.soundUntil=ctx.currentTime+delay+buffer.duration;
+      voices.add(source);
+      return true;
+    }catch{} // 소리 재생 실패는 진행도와 남은 기회에 영향을 주지 않는다.
+  }
+  return {prepare,play,stop};
+}
+// 배경음악은 -22.5 LUFS 기준. 효과음은 가장 큰 100ms 구간을 비교해 반복음과 충격음의 크기를 맞춘다.
+const commonSounds=soundBank('common',{
+  tap_a:1,tap_b:1,tap_c:1,tab_a:.82,tab_b:.82,open:.87,close:.82,select:1,confirm:.96,deny:1,
+  book:.86,page_a:1,page_b:1,depart:.87,warning:1.36,pause:1,resume:1.05,retry:.94,
+  success:.94,failure:.96,gold:1.13,item:.93,record:.92,level:.92
+},'v1');
+let commonReady=false,commonSequence=0;
+const soundTurns={tap:0,tab:0,page:0};
+function prepareCommonSounds(){
+  if(!musicContext||commonReady||!effectVolume)return;
+  commonReady=true;
+  commonSounds.prepare();
+}
+function commonCue(kind,delay=0){
+  commonSequence++;
+  if(Object.hasOwn(soundTurns,kind)){
+    const n=soundTurns[kind]++%(kind==='tap'?3:2);
+    kind+='_'+'abc'[n];
+  }
+  commonSounds.stop();
+  if(!commonSounds.play(kind,delay)&&effectVolume&&musicContext&&ownsSession&&!document.hidden){
+    // 첫 화면에서 음원이 늦게 도착해도 다음 입력 위에 지난 효과음을 재생하지 않는다.
+    const seq=commonSequence;
+    commonSounds.prepare([kind]);
+    setTimeout(()=>{if(seq===commonSequence)commonSounds.play(kind,delay);},160);
+  }
+}
+// 소리만 순환한다. 추첨이나 게임의 난수 순서는 건드리지 않는다.
+function resultCue(run,kind){
+  const wait=(run.soundUntil||0)-(musicContext?.currentTime||0);
+  commonCue(kind,wait>0?wait+.09:0);
+}
+// 소리 잠금 해제는 실제 입력에서만 한다. 처음 누르는 동안 메뉴 효과음도 준비한다.
+document.addEventListener('pointerdown',e=>{
+  if(!e.isTrusted||!ownsSession||starting||!state||document.hidden||rotateHeld)return;
+  if(!commonReady)unlockMusic(e);
+  if(e.target.closest('button:disabled,[aria-disabled="true"]')&&!e.target.closest('.adv-field'))commonCue('deny');
+},true);
+// 한 번의 입력에는 한 소리만 낸다. 실제로 바뀐 탭·창과 별도 처리된 결과를 먼저 본다.
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button,[role="button"],[data-act]');
+  if(!b||!state||!ownsSession||starting||rotateHeld||b.closest('.adv-field')||b.matches(':disabled,[aria-disabled="true"]'))return;
+  const act=b.dataset.act||'',oldTab=tab,layer=$('#layer'),closed=layer.hidden,seq=commonSequence;
+  if(act==='dance-pose'||b.matches('[aria-current]:not([aria-current="false"]),[aria-checked="true"],[aria-selected="true"],[aria-pressed="true"]')||
+    b.closest('#tabs')&&b.dataset.tab===oldTab)return;
+  const primary=b.matches('.primary'),back=b.matches('.inn-close,.cross,.adv-back,[data-act="close"]');
+  const choosing=b.matches('[aria-checked],[aria-selected],[aria-pressed],[data-staff]')||/-(select|pick|category|grade|mark|section)$/.test(act);
+  setTimeout(()=>{
+    if(seq!==commonSequence||!ownsSession||starting||document.hidden||rotateHeld)return;
+    if(oldTab!==tab||act==='shop-tab')commonCue('tab');
+    else if(back||/-(close|back|leave)$/.test(act)||!closed&&layer.hidden)commonCue('close');
+    else if(['book-step','book-form','board-page','lesson-page','adv-guide'].includes(act))commonCue('page');
+    else if(['book-open','guide-open','facility-info','gambler-rules'].includes(act))commonCue('book');
+    else if(closed&&!layer.hidden||act==='adv-go')commonCue('open');
+    else if(choosing)commonCue('select');
+    else if(primary||act.endsWith('-confirm'))commonCue('confirm');
+    else commonCue('tap');
+  },0);
+},true);
+const sweepSounds=soundBank('sweep',{dust:.40,leaf:.56,trash:.46,rock:.43,sprout:.50,clear:.53});
+const danceSounds=soundBank('dance',{roof:.47,open:.50,point:.42,jump:.5,turn:.77,miss:.55,round:.57,finish:.58});
+const cardSounds=soundBank('cards',{
+  show:.84,cover:.84,flip_a:.82,flip_b:.82,flip_c:.82,flip_d:.82,pair:.92,miss:.88,return:.82,loss:.92,finish:.94
+});
+const shisenSounds=soundBank('shisen',{
+  ready:.82,pick_a:.68,pick_b:.68,pick_c:.68,cancel:.68,match_a:.78,match_b:.78,match_c:.78,
+  blocked:.76,shuffle:.76,timeout:.84,finish:.86
+},'v1');
+const archerySounds=soundBank('archery',{
+  draw:.91,release_a:.45,release_b:.45,release_c:.45,flight_hd:.94,flight_pixel:.94,flight_calm:.94,
+  hit_a:.48,hit_b:.48,center:.43,rim:.62,miss:.84,nock:.79,won:.98,lost:.96
+},'v1');
 function playSweep(run){
+  sweepSounds.prepare();
   const game=MINIGAMES.find(g=>g.id==='sweep');
   const maxLives=minigameLives(game,run.grade);
   const {field,progress,countdown}=adventurePlay(run,'<div class="adv-field" aria-live="polite"></div>',maxLives);
@@ -26664,6 +26835,7 @@ function playSweep(run){
     if(stopped)return;
     stopped=true;cancelAnimationFrame(raf);
     phase='end';
+    if(ok)sweepSounds.play('clear');
     finishAdventure(ok,run,ok?400:700);
   }
   // Phaser 화면에서 i번 물건을 눌렀다.
@@ -26671,6 +26843,7 @@ function playSweep(run){
     const o=objs[i];
     if(!o||o.done||paused||phase!=='sweep')return;
     o.done=true;
+    sweepSounds.play(o.kind);
     if(o.kind==='sprout'){view.wrong(i);mistake();return;}
     view.remove(i);
     left--;hud();
@@ -26680,6 +26853,7 @@ function playSweep(run){
     const obj=e.target.closest('.sw-obj');
     if(!obj||paused||phase!=='sweep'||obj.classList.contains('gone')||obj.classList.contains('wrong'))return;
     e.preventDefault();
+    sweepSounds.play(obj.dataset.kind);
     if(obj.dataset.kind==='sprout'){
       obj.classList.add('wrong');
       mistake();
@@ -26740,6 +26914,7 @@ function playSweep(run){
   raf=requestAnimationFrame(frame);
   return {stop(){
     stopped=true;clearTimeout(run.loadTimer);cancelAnimationFrame(raf);ro?.disconnect();
+    if(phase!=='end')sweepSounds.stop();
     if(!view)return;
     // 결과 창 뒤에는 마지막에 있던 곳의 그림을 남긴다.
     if(phase==='walk'||phase==='stop'){
@@ -26749,7 +26924,7 @@ function playSweep(run){
     }else if(phase!=='load')field.className='adv-field ground';
     field.querySelectorAll('.adv-stop').forEach(el=>el.remove());
     view.destroy();
-  },pause(){paused=true;},resume(){paused=false;}};
+  },pause(){paused=true;sweepSounds.stop();},resume(){paused=false;}};
 }
 // 카드 그림 후보: 아이템 아이콘 전부와 만난 손님의 앞모습(못 만난 손님은 나오지 않는다).
 function memoryCardFaces(){
@@ -26911,6 +27086,9 @@ function cardsStage(host,deck,cols,rows,cb){
 // 카드 짝 맞추기. 손님 얼굴을 짝의 절반까지 섞고 나머지는 아이템. 시간은 화면이 보일 때만 흐른다.
 // 카드 판은 위 cardsStage(Phaser)가 그리고, 이 함수는 규칙·시간·위쪽 띠를 맡는다.
 function playCards(run){
+  cardSounds.prepare();
+  const flips=['flip_a','flip_b','flip_c','flip_d'];
+  let flipIndex=0;
   const game=MINIGAMES.find(g=>g.id==='cards'),level=game.levels[run.grade];
   const maxLives=minigameLives(game,run.grade),pairs=level.cols*level.rows/2;
   const all=memoryCardFaces(),guests=all.filter(f=>f.kind==='guest'),items=all.filter(f=>f.kind==='item');
@@ -26938,33 +27116,40 @@ function playCards(run){
     stopped=true;cancelAnimationFrame(raf);
     phase='end';hud();
     if(!ok)stage?.flipAll(true);
+    cardSounds.play(ok?'finish':'loss');
     finishAdventure(ok,run,ok?600:1200);
   }
   function pick(i){
     if(stopped||paused||wrongPair||phase!=='play'||up[i])return;
     up[i]=true;stage.flip(i,true);
-    if(first<0){first=i;return;}
+    if(first<0){first=i;cardSounds.play(flips[flipIndex++%flips.length]);return;}
+    // 두 번째 카드는 성공·실수·완료 녹음에 뒤집는 소리가 이미 들어 있다.
     const a=first,b=i;first=-1;
     if(deck[a].id===deck[b].id){
       stage.mark(a,'done');stage.mark(b,'done');
       matched++;hud();
       if(matched>=level.goal)end(true);
+      else cardSounds.play('pair');
       return;
     }
     // 오답 표시도 제한 시간과 같은 시계를 써서 설명서·포기 확인·세로 화면에서 함께 멈춘다.
     wrongPair={a,b,until:elapsed+750};
+    cardSounds.play('miss');
     stage.mark(a,'wrong');stage.mark(b,'wrong');
   }
   function frame(now){
     if(stopped)return;
     if(paused||document.hidden||phase==='load'){last=now;raf=requestAnimationFrame(frame);return;}
+    // 첫 설명서가 닫히고 실제로 카드가 보이는 첫 프레임에만 재생한다.
+    if(!run.started)cardSounds.play('show');
     run.started=true;
     const dt=Math.min(100,now-(last||now));last=now;
     elapsed+=dt;
     if(phase==='show'){
-      countdown(level.showSec*1000,elapsed);
+      countdown(level.showSec*1000,elapsed,false);
       if(elapsed>=level.showSec*1000){
         up.fill(false);stage.flipAll(false);
+        cardSounds.play('cover');
         phase='play';elapsed=0;countdown(level.seconds*1000);hud();
       }
     }else if(phase==='play'){
@@ -26974,6 +27159,7 @@ function playCards(run){
         wrongPair=null;
         up[a]=up[b]=false;stage.flip(a,false);stage.flip(b,false);stage.mark(a,'');stage.mark(b,'');
         mistake();
+        if(!stopped)cardSounds.play('return');
       }
     }
     if(!stopped)raf=requestAnimationFrame(frame);
@@ -26986,8 +27172,10 @@ function playCards(run){
   },()=>{phase='show';elapsed=0;hud();});
   raf=requestAnimationFrame(frame);
   // 멈춘 동안(포기 확인·세로 화면)에는 카드를 가려서, 멈춰 놓고 외우지 못하게 한다.
-  return {stop(){stopped=true;clearTimeout(run.loadTimer);cancelAnimationFrame(raf);ro?.disconnect();stage?.destroy();},
-    pause(){paused=true;field.classList.add('paused');},resume(){paused=false;last=0;field.classList.remove('paused');}};
+  return {stop(){
+    if(phase!=='end')cardSounds.stop();
+    stopped=true;clearTimeout(run.loadTimer);cancelAnimationFrame(raf);ro?.disconnect();stage?.destroy();
+  },pause(){paused=true;cardSounds.stop();field.classList.add('paused');},resume(){paused=false;last=0;field.classList.remove('paused');}};
 }
 // 사천성 패 크기 [너비, 높이]. 판 바깥에 선이 돌아갈 자리(패 반 장 남짓)를 남긴다. 패는 세로가 조금 길고, 좁으면 정사각형에 가깝게 한다.
 function shisenTile(cols,rows,W,H){
@@ -27018,6 +27206,9 @@ function shisenPictures(grade,need){
 // 이을 수 없는 짝을 고르면 level.miss초, 이을 짝이 없어 남은 패를 섞으면 level.shuffle초를 뺀다(시간 막대가 붉게 깜빡인다).
 // 위쪽 띠에 맞춘 짝 수와 전체 짝 수를 표시한다. 멈춘 동안에는 판을 가린다.
 function playShisen(run){
+  shisenSounds.prepare();
+  const picks=['pick_a','pick_b','pick_c'],matches=['match_a','match_b','match_c'];
+  let pickIndex=0,matchIndex=0;
   const game=MINIGAMES.find(g=>g.id==='shisen');
   const {field,progress,countdown,timer}=adventurePlay(run,
     '<div class="adv-field shisen"><div class="ss-board" role="group" aria-label="사천성 판"></div></div>');
@@ -27082,6 +27273,7 @@ function playShisen(run){
     }
     first=-1;hud();
     if(!left()){end(true);return;}
+    shisenSounds.play(matches[matchIndex++%matches.length]);
     if(!shisenMove(board,cols,rows))reshuffle();
   }
   function reshuffle(){
@@ -27093,14 +27285,20 @@ function playShisen(run){
       el.classList.remove('mix');void el.offsetWidth;el.classList.add('mix');
     });
     penalty(level.shuffle);
+    if(elapsed<level.seconds*1000)shisenSounds.play('shuffle',.14);
   }
   function pick(i){
     if(stopped||paused||phase!=='play'||board[i]==null)return;
-    if(first===i){select(-1);return;}
-    if(first<0||board[first]!==board[i]){select(i);return;}
+    if(first===i){select(-1);shisenSounds.play('cancel');return;}
+    if(first<0||board[first]!==board[i]){
+      select(i);shisenSounds.play(picks[pickIndex++%picks.length]);return;
+    }
     const path=shisenPath(board,cols,rows,first,i);
     if(path)match(first,i,path);
-    else{refuse(i);penalty(level.miss);}
+    else{
+      refuse(i);penalty(level.miss);
+      if(elapsed<level.seconds*1000)shisenSounds.play('blocked');
+    }
   }
   boardEl.addEventListener('pointerdown',e=>{
     const el=e.target.closest('.ss-tile');
@@ -27112,11 +27310,13 @@ function playShisen(run){
     stopped=true;cancelAnimationFrame(raf);
     phase='end';hud();select(-1);
     if(!ok)field.classList.add('lost');
+    shisenSounds.play(ok?'finish':'timeout');
     finishAdventure(ok,run,ok?700:1200);
   }
   function frame(now){
     if(stopped)return;
     if(paused||document.hidden||phase==='load'){last=now;raf=requestAnimationFrame(frame);return;}
+    if(!run.started)shisenSounds.play('ready');
     run.started=true;
     const dt=Math.min(100,now-(last||now));last=now;
     elapsed+=dt;
@@ -27129,8 +27329,10 @@ function playShisen(run){
   loadAdventureStage(run,()=>Promise.all(tiles.map(el=>el.querySelector('img').decode().catch(()=>{}))),
     ()=>{phase='play';elapsed=0;last=0;field.classList.add('ready');hud();},false);
   raf=requestAnimationFrame(frame);
-  return {stop(){stopped=true;clearTimeout(run.loadTimer);clearTimeout(lineTimer);cancelAnimationFrame(raf);ro?.disconnect();},
-    pause(){paused=true;field.classList.add('paused');},resume(){paused=false;last=0;field.classList.remove('paused');}};
+  return {stop(){
+    if(phase!=='end')shisenSounds.stop();
+    stopped=true;clearTimeout(run.loadTimer);clearTimeout(lineTimer);cancelAnimationFrame(raf);ro?.disconnect();
+  },pause(){paused=true;shisenSounds.stop();field.classList.add('paused');},resume(){paused=false;last=0;field.classList.remove('paused');}};
 }
 // 한 판에서 쓸 조교와 여관 주인의 다섯 자세만 만든다. 128×128 원화 격자 그대로 합성한다.
 async function danceFigures(outfit,animated=true){
@@ -27535,6 +27737,8 @@ function danceIcon(canvas,i){
   }
 }
 function playDance(run){
+  danceSounds.prepare();
+  const poseSounds=[null,'roof','open','point','jump'];
   const game=MINIGAMES.find(g=>g.id==='dance');
   const d=dancePractice(game.levels[run.grade],game.lives-1);
   const poses=DANCE_POSES.slice(1).map(p=>p.name);
@@ -27623,6 +27827,11 @@ function playDance(run){
     progress('라운드',d.round+1,game.rounds,lives,'동작 '+count+'/'+d.sequence.length);
     syncKeys();
     if(!frames)return;
+    // 화면이 바뀔 때 한 번만 재생한다. 기본 자세와 입력 대기 중에는 소리를 반복하지 않는다.
+    if(d.phase==='demo'&&d.pose)danceSounds.play(poseSounds[d.pose]);
+    else if(d.phase==='play'&&!d.step)danceSounds.play('turn');
+    else if(d.phase==='retry'||d.phase==='lost')danceSounds.play('miss');
+    else if(d.phase==='clear'||d.phase==='won')danceSounds.play(d.phase==='won'?'finish':'round',.171);
     motion=null;
     figures.forEach((el,i)=>{
       const lit=i===0?demo:!demo,pose=lit?d.pose:0;
@@ -27661,15 +27870,18 @@ function playDance(run){
     press(pose){
       if(!enabled())return;
       advance(performance.now());
+      const step=d.step;
       if(!d.press(pose)){render();return;}
+      if(d.step>step)danceSounds.play(poseSounds[pose]);
       const key=keys[pose-1];
       clearTimeout(flash);keys.forEach(k=>k.classList.toggle('flash',k===key));
       flash=setTimeout(()=>key.classList.remove('flash'),160);
       render();
     },
-    pause(){paused=true;syncKeys();},
+    pause(){paused=true;danceSounds.stop();syncKeys();},
     resume(){paused=false;last=0;syncKeys();},
     stop(){
+      if(d.phase!=='won'&&d.phase!=='lost')danceSounds.stop();
       stopped=true;clearTimeout(run.loadTimer);clearTimeout(flash);cancelAnimationFrame(raf);ro.disconnect();
       document.removeEventListener('visibilitychange',visibility);syncKeys();
     }
@@ -27826,6 +28038,10 @@ async function openArcheryScene(field,figures,steps,calm){
 // 시작하면 사격 지점에서 활을 당기고(draw), 과녁 화면으로 바뀐 뒤(fade) 한 발마다 조준(aim)→비행(fly)→점수(show)를 거친다.
 // 손잡이와 쏘기 단추는 두 손가락으로 함께 쓸 수 있게 pointer 이벤트를 따로 받는다. 컴퓨터는 스페이스바로도 쏜다.
 function playArchery(run){
+  // 첫 동작만 미리 받는다. 나머지 음원이 캐릭터 그림 로딩을 늦추지 않게 한다.
+  archerySounds.prepare(['draw']);
+  const releases=['release_a','release_b','release_c'];
+  let regularHits=0;
   const level=MINIGAMES.find(g=>g.id==='archery').levels[run.grade];
   const {field,progress,countdown}=adventurePlay(run,
     '<div class="adv-field archery"><canvas class="ar-scene" aria-hidden="true"></canvas><div class="ar-fade" aria-hidden="true"></div>'
@@ -27879,11 +28095,17 @@ function playArchery(run){
     if(phase!=='aim'||paused||stopped)return;
     hit=archeryHit(aim,wind);
     enter('fly');
+    archerySounds.play(releases[shots.length%releases.length]);
+    archerySounds.play(stage?(calm?'flight_calm':'flight_hd'):'flight_pixel');
   }
   function land(){
     const points=archeryScore(hit);
     shots.push(points);
-    if(Math.hypot(hit.x,hit.y)<=1.13)stuck.push(hit);
+    const onTarget=Math.hypot(hit.x,hit.y)<=1.13;
+    if(onTarget)stuck.push(hit);
+    // 짚 테두리에 꽂혀도 0점이다. 화면에 닿는 순간에만 소리를 낸다.
+    const impact=points>=9?'center':points>0?(regularHits++%2?'hit_b':'hit_a'):onTarget?'rim':'miss';
+    archerySounds.play(impact);
     scoreEl.textContent=points?points+'점':'빗나감';
     scoreEl.className='ar-score show'+(points>=9?' best':points?'':' miss');
     // 화면 밖으로 빗나간 화살의 글자도 장면 안에 보이게 한다.
@@ -27891,6 +28113,7 @@ function playArchery(run){
     enter('show');
     const result=archeryResult(level,shots);
     if(result){
+      archerySounds.play(result,.56);
       over=true;stopped=!stage;run.score=shots.reduce((a,b)=>a+b,0);progress('점수',shots.reduce((a,b)=>a+b,0),level.goal,0,'화살 '+shots.length+'/'+level.arrows);
       draw();release();
       finishAdventure(result==='won',run,stage?1900:1200);
@@ -27942,6 +28165,10 @@ function playArchery(run){
   function step(dt){
     ms+=dt;
     if(over)return;
+    // 동작과 같은 시계를 써서 정지한 동안 다음 화살 소리가 먼저 나지 않게 한다.
+    const drawAt=stage?(calm?180:1674):250;
+    if(phase==='draw'&&ms-dt<drawAt&&ms>=drawAt)archerySounds.play('draw');
+    if(phase==='show'&&ms-dt<SHOW-430&&ms>=SHOW-430)archerySounds.play('nock');
     if(phase==='draw'&&ms>=DRAW){if(stage){field.classList.add('view');nextArrow();}else enter('fade');}
     else if(phase==='fade'){
       fade.style.opacity=1-Math.abs(ms/FADE*2-1);
@@ -28009,6 +28236,8 @@ function playArchery(run){
   loadAdventureStage(run,async()=>{
     const outfit=wardrobeOpen(state)?state.costume.equipped:{};
     frames=await archerFigures(outfit);const armed=frames.armed;if(calm)frames=frames.slice(-1);
+    if(stopped)return;
+    archerySounds.prepare();
     if(armed)steps=frames.map(()=>({...archerJoints(1),armed}));// 활을 따로 그리지 않는다
     const opened=await openArcheryScene(field,frames,steps,calm);
     if(stopped){restArcheryScene();return;}
@@ -28019,9 +28248,10 @@ function playArchery(run){
   layout();raf=requestAnimationFrame(frame);
   return {
     stop(){
+      if(!over)archerySounds.stop();
       restArcheryScene();
       stopped=true;clearTimeout(run.loadTimer);cancelAnimationFrame(raf);ro?.disconnect();document.removeEventListener('keydown',key);},
-    pause(){paused=true;release();field.classList.add('paused');if(stage)draw();},
+    pause(){paused=true;archerySounds.stop();release();field.classList.add('paused');if(stage)draw();},
     resume(){paused=false;last=0;field.classList.remove('paused');}
   };
 }
@@ -28029,7 +28259,7 @@ function playArchery(run){
 // 달리는 규칙과 3D 장면은 lib/kart에 있다. 모험 창을 열 때 미리 받고, 카트를 할 때만 장면을 만든다.
 const KART_LIBS=['lib/kart/kart-kit.min.js?h=4bdd6c62','lib/kart/race-logic.js?h=1c6b0a1a','lib/kart/shapes.js?h=eef95a85','lib/kart/env.js?h=90d4d2be','lib/kart/model-owner.js?h=50c1ed25','lib/kart/model-kart.js?h=e42dee06',
   'lib/kart/model-trim.js?h=b81a9733','lib/kart/model-guests.js?h=8070c443','lib/kart/model-friends.js?h=ee8d85ba','lib/kart/model-crowd.js?h=3f7124a5','lib/kart/model-track.js?h=a89d303c','lib/kart/model-nature.js?h=4c1260c8','lib/kart/model-world.js?h=0205d53c',
-  'lib/kart/model-signal.js?h=c58473b5','lib/kart/model-stage.js?h=d8b9a79e','lib/kart/model-village.js?h=279ac57a','lib/kart/model-daylight.js?h=a901bf7e','lib/kart/race-view.js?h=5427eb8e','lib/kart/race-hud.js?h=cc458df1','lib/kart/race-play.js?h=2094161c'];
+  'lib/kart/model-signal.js?h=c58473b5','lib/kart/model-stage.js?h=d8b9a79e','lib/kart/model-village.js?h=279ac57a','lib/kart/model-daylight.js?h=a901bf7e','lib/kart/race-view.js?h=5427eb8e','lib/kart/race-hud.js?h=cc458df1','lib/kart/race-play.js?h=5cc64521'];
 // off: 이 기기의 브라우저가 카트의 3D 장면을 그리지 못한다. again: 다시하기로 시작해서 시작 애니메이션을 건너뛴다.
 const kartView={game:null,field:null,off:!window.WebGL2RenderingContext,again:false,timer:0,loading:null};
 function loadKartLibs(){
@@ -28085,7 +28315,8 @@ async function openKart(field){
   await loadKartLibs();
   try{
     const outfit=kartOutfit(),game=kartView.game??=createKartGame({brush:asset('lib/kart/brush.webp?h=8ccf73ad'),light:lightArt,calm:matchMedia('(prefers-reduced-motion:reduce)').matches,
-      audio:()=>musicContext,volume:()=>musicVolume,hold:()=>rotateHeld||document.hidden,onLeave:restKart,loading:kartLoading});
+      audio:()=>musicContext,volume:()=>ownsSession&&!rotateHeld?effectVolume:0,
+      sample:id=>asset('audio/kart/'+id+'-v1.mp3'),hold:()=>rotateHeld||document.hidden,onLeave:restKart,loading:kartLoading});
     await game.open(field,JSON.stringify(outfit),()=>kartOwner(outfit));
     return game;
   }catch(error){
@@ -28141,7 +28372,7 @@ function closedMinigames(){
   if(kartView.off)return ['kart'];
   return [];
 }
-function startAdventureGame(){
+function startAdventureGame(retry=false){
   if(!ownsSession||advRun||advGame||!advBody())return;
   tick();
   const run=startPlayerAdventure(state,selectedAdventureGrade(),challengeGame,closedMinigames());
@@ -28152,6 +28383,7 @@ function startAdventureGame(){
     run.clock=minigameClock(()=>performance.now());
     run.clock.hide(document.hidden);
   }
+  commonCue(retry?'retry':'depart');
   $('#adventure-title').textContent=MINIGAMES.find(g=>g.id===run.gameId).name+(challengeGame?' · 영웅':'');
   setMinigameOpen(true);
   scaleDialog();
@@ -28268,8 +28500,9 @@ const MINIGAME_GUIDES={
   }}
 };
 // mode: 'first'(처음 한 번, 마지막 장 ‘시작하기’) 또는 'help'(놀이 중 ? 버튼, 마지막 장 ‘계속하기’)
-function showMinigameGuide(id,page,mode){
+function showMinigameGuide(id,page,mode,restore=false){
   const g=MINIGAME_GUIDES[id];if(!g)return;
+  if(mode==='help'&&!restore)commonCue('book');
   // 모든 장을 같은 칸에 겹쳐 두어 창 크기를 가장 큰 장에 맞춘다. 보이는 장만 바꾼다.
   const sheets=(list,way='')=>list.map((pg,i)=>{
     const n=list.length,on=i===page&&list===guidePages(id);
@@ -28341,6 +28574,7 @@ function turnMinigameGuide(page,stay=false){
 function closeMinigameGuide(){
   const box=advBody()?.querySelector('.adv-guide');if(!box)return;
   const id=box.dataset.guide,mode=box.dataset.mode;
+  commonCue(mode==='help'?'resume':'confirm');
   closeAdvPopup();
   if(!state.minigameGuides[id]){state.minigameGuides[id]=true;save(lastTick);}
   if(advGame){if(!rotateHeld)pauseAdventure(false);}
@@ -28471,6 +28705,7 @@ function playGambler(first){
     save(lastTick,true);updateDyn();
   }
   const {game,wins}=state.gambler.run,run=advRun={gameId:game,gambler:true,stage:wins};
+  commonCue(first?'depart':'retry');
   $('#adventure-title').textContent=gamblerGame(game).name;
   setMinigameOpen(true);
   scaleDialog();
@@ -28499,6 +28734,7 @@ function finishGambler(won,run,delay){
     if(run!==advRun||!ownsSession)return;
     advGame?.stop();advGame=null;
     if(!more)advRun=null;
+    commonCue(won?'success':'failure');
     if(!won)advPopup('<h3>졌어요</h3><p class="gm-note">건 골드를 모두 잃었어요.</p>'
       +'<div class="adv-actions"><button type="button" class="register-button primary adv-start" data-act="gambler-home">확인</button></div>','졌어요');
     else if(more)advPopup('<h3>이겼어요!</h3><div class="gm-prize">'+goldPrice(pot)+'</div>'
@@ -28514,7 +28750,7 @@ function takeGambler(){
   tick();
   const pot=takeGamblerPot(state);
   advRun=null;save(lastTick,true);updateDyn();
-  showGamblerHome();toast(fmt(pot)+'골드를 받았어요.');
+  showGamblerHome();commonCue('gold');toast(fmt(pot)+'골드를 받았어요.');
 }
 /* DEV_ONLY_START */
 function callGambler(){
@@ -28598,7 +28834,7 @@ function playBowls(run){
       lift(plan.hidden,elapsed>150&&elapsed<SHOW-400);
       if(elapsed>=SHOW)enter('shuffle');
     }else if(phase==='shuffle'){
-      if(countdown(shuffleMs,elapsed))draw();
+      if(countdown(shuffleMs,elapsed,false))draw();
       else{enter('pick');countdown(level.seconds*1000);draw();}
     }else if(!countdown(level.seconds*1000,elapsed))choose(-1);
   }
@@ -28640,6 +28876,7 @@ function toast(t,gift){
   const e=$('#toast');
   e.textContent=t;
   if(gift){
+    commonCue('item');
     const label=document.createElement('span');
     label.textContent=gift.name;
     if(GRID_GRADE_BORDERS.has(gift.grade))label.dataset.itemGrade=gift.grade;
@@ -29707,7 +29944,7 @@ document.addEventListener('click',function(e){
    case 'adv-play':startAdventureGame();break;
    case 'dance-pose':advGame?.press?.(i);break;
    case 'adv-back':closeAdvPopup();$('#layer .adv-go')?.focus({preventScroll:true});break;
-   case 'adv-retry':startAdventureGame();break;
+   case 'adv-retry':startAdventureGame(true);break;
    case 'adv-leave':showAdventureSelect();break;
    case 'adv-quit':confirmQuitAdventure();break;
    case 'adv-quit-yes':

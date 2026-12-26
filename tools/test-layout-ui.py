@@ -2000,6 +2000,42 @@ def check_challenge_kart(browser, url):
     ctx.close()
 
 
+def check_sound_settings(browser, url):
+    """음소거를 계승하고, 효과음과 배경음악을 각각 다시 켜고 저장한다."""
+    ctx, page, _ = open_ticket_page(browser, url, inn=8, yardGuide="read")
+    try:
+        page.evaluate("localStorage.setItem('test:codex:moonlight-inn-v1:dev:music-volume', '0')")
+        page.reload()
+        settings = page.locator('#top [data-act=settings]')
+        music, effects = page.locator('#music-volume'), page.locator('#effect-volume')
+        settings.tap()
+        expect(music).to_have_value("0")
+        expect(effects).to_have_value("0")
+        page.evaluate("""() => {
+            window.clicks = 0;
+            const start = AudioBufferSourceNode.prototype.start;
+            AudioBufferSourceNode.prototype.start = function(...args) {
+                clicks++;
+                return start.apply(this, args);
+            };
+        }""")
+        with page.expect_response(lambda r: '/audio/common/confirm-' in r.url and r.ok):
+            effects.tap()
+        effects.fill('38')
+        page.wait_for_function("() => clicks > 0")
+        expect(music).to_have_value("0")
+        music.fill('24')
+        expect(effects).to_have_value("38")
+        page.reload()
+        settings.tap()
+        expect(music).to_have_value("24")
+        expect(effects).to_have_value("38")
+        effects.fill('0')
+        expect(music).to_have_value("24")
+    finally:
+        ctx.close()
+
+
 def check_minigame_music(browser, url):
     """The inn music rests while a minigame is open. The battle songs play instead, and the inn song goes on afterwards."""
     ctx, page, _ = open_ticket_page(browser, url, inn=3, guestWorld={"bagUnlocked": True}, minigameGuides={"sweep": True},
@@ -5726,6 +5762,7 @@ if __name__ == "__main__":
         check_kart_loading(browser, url)
         check_kart(browser, url)
         check_minigame_music(browser, url)
+        check_sound_settings(browser, url)
         check_challenge_kart(browser, url)
         check_challenge(browser, url)
         check_inn_five_price(browser, url)
