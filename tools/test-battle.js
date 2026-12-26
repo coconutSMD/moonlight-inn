@@ -506,14 +506,15 @@ for(const forfeit of [false,true]){
   math.random=rng;
 }
 {
-  assert.equal(sites.length,18);
+  assert.equal(sites.length,63);
+  assert.equal(new Set(sites.map(site=>site.id)).size,63);
   assert.equal(sites[3].id,'see-off-adventurers');assert.equal(sites[3].elite,'너구리 막내');
   assert.equal(sites[14].elite,'너구리 삼형제');
   assert.equal(sites[17].id,'drive-wolves-from-gate');
   const frames=sim.BATTLE_ENEMY_FRAME;
   const overview=JSON.parse(fs.readFileSync(path.join(__dirname,'../dev/img/battle/overview.json'),'utf8'));
   for(const site of sites){
-    const card=overview.frames[site.id]?.frame;
+    const card=overview.frames[site.artId||site.id]?.frame;
     assert(card&&card.w===824&&card.h===134,site.id);
   }
   assert.equal(frames.size,44);
@@ -534,7 +535,7 @@ for(const forfeit of [false,true]){
     [176,264,440],[178,267,445],[180,270,450],[182,273,455],[184,276,460],[186,279,465]];
   const hpTable=[[420,630,1050],[430,645,1075],[440,660,1100],[460,690,1150],[470,705,1175],[490,735,1225],
     [500,750,1250],[510,765,1275],[530,795,1325],[540,810,1350],[560,840,1400],[570,855,1425]];
-  for(const [n,site] of sites.entries()){
+  for(const [n,site] of sites.slice(0,18).entries()){
     assert.equal(frames.get(site.elite),8+n);
     assert.equal(frames.get(site.boss),26+n);
     const sum={gold:0,items:0,exp:0};
@@ -601,7 +602,7 @@ for(const forfeit of [false,true]){
     if(n===0)assert.deepEqual(sum,{gold:195,items:8,exp:1064});
     totalExp+=sum.exp;
   }
-  assert.equal(s.battle.phase,'done');assert.equal(s.battle.skills.length,3);
+  assert.equal(s.battle.phase,'ready');assert.equal(s.battle.site,sites[18].id);assert.equal(s.battle.skills.length,3);
   assert.equal(totalBonusGold,16500);assert.equal(totalExp,21294);
   assert.equal(s.innTickets,1);assert.equal(s.costume.tickets,2);
   assert.equal(s.guestWorld.items[book],1);
