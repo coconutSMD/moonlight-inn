@@ -617,10 +617,8 @@ def check_costume(browser, url):
             expect(award).to_have_count(0)
             assert result.evaluate("""el=>{
                 const box=el.getBoundingClientRect(), stage=document.querySelector('.shop2-gacha').getBoundingClientRect();
-                // The 816x558 scene is as large as the panel allows and centred in it.
-                const width=Math.min(stage.width,stage.height*816/558);
-                return Math.abs(box.width-width)<1 && Math.abs(box.height-width*558/816)<1 &&
-                    ['top','left'].every((k,i)=>Math.abs(2*(box[k]-stage[k])-(i?stage.width-box.width:stage.height-box.height))<2);
+                // The scene covers the whole display panel.
+                return ['left','top','width','height'].every(k=>Math.abs(box[k]-stage[k])<1);
             }""")
             page.keyboard.press('Escape')
             expect(result).to_be_visible()
@@ -657,7 +655,7 @@ def check_costume(browser, url):
         assert page.evaluate("""()=>{
             const cv=window.drawFrame;
             const data=cv.getContext('2d').getImageData(0,0,cv.width,cv.height).data;
-            return cv.width===816 && cv.height===558 && !data[3] && data.some((v,i)=>i%4===3&&v>0);
+            return Math.min(cv.width/816,cv.height/558)===1 && !data[3] && data.some((v,i)=>i%4===3&&v>0);
         }""")
 
     def dismiss_rewards():

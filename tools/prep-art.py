@@ -22,6 +22,7 @@
 #        python -I tools/prep-art.py --dev-merchant-shop art   (강담의 보따리 상점 그림 갱신)
 #        python -I tools/prep-art.py --dev-items art  (가방·도감에서 함께 쓰는 아이템 그림 갱신)
 #        python -I tools/prep-art.py --dev-currency art  (금화·캐시 티켓 아이콘 갱신)
+#        python -I tools/prep-art.py --dev-sky-glow art  (낮·아침 하늘의 해 주변 빛 갱신)
 #        python -I tools/prep-art.py --dev-loading art  (로딩 화면 일러스트 갱신)
 #        python -I tools/prep-art.py --dev-attendance art  (출석 아이콘·도장 갱신)
 #        python -I tools/prep-art.py --dev-farm art  (농장·빈 밭 심기 버튼·작물 갱신)
@@ -63,6 +64,32 @@ def is_2x(im):
 
 def half(im):
     return im.resize((im.width // 2, im.height // 2), Image.NEAREST)
+
+SKY_FADE = 200  # 낮·아침 빛 그림은 위쪽 끝(세계 y=0)에서 덜 사라진 채 끝난다. 위 200px에 걸쳐 투명해지게 해서 그 위 하늘과 이어 준다.
+
+def fade_top(im, rows=SKY_FADE):
+    a = im.getchannel('A')
+    if a.crop((0, 0, im.width, 1)).getextrema()[1] == 0:
+        return im
+    ramp = Image.new('L', (1, im.height), 255)
+    for y in range(rows):
+        u = y / rows
+        ramp.putpixel((0, y), round(255 * u * u * (3 - 2 * u)))
+    out = im.copy()
+    out.putalpha(ImageChops.multiply(a, ramp.resize(im.size, Image.NEAREST)))
+    return out
+
+def prepare_sky_glow(art, check_only):
+    for pid in PHASES:
+        glow = (load_phase(art, pid) or {}).get('glow')
+        if errors:
+            for e in errors: print('문제:', e)
+            sys.exit(1)
+        if glow is None: continue
+        im = half(glow); faded = fade_top(im)
+        if faded is im: continue
+        if not check_only: save(faded, f'dev/img/sky/{pid}/glow.webp', lossless=False)
+        print(f'{pid} 하늘 빛의 위쪽 끝을 이어 붙임')
 
 def find_layout(d):
     for f in os.listdir(d):
@@ -1893,6 +1920,9 @@ def main():
     if '--dev-currency' in sys.argv:
         prepare_currency_icons(art, check_only)
         return
+    if '--dev-sky-glow' in sys.argv:
+        prepare_sky_glow(art, check_only)
+        return
     if '--dev-loading' in sys.argv:
         prepare_loading_art(art, check_only)
         return
@@ -2047,7 +2077,7 @@ def main():
         hb = half(P['bg'].convert('RGB')); e['top'] = '#%02x%02x%02x' % hb.getpixel((640, 0))
         for k, name in (('glow', 'glow'), ('afterglow', 'afterglow')):
             if P[k] is not None:
-                save(half(P[k]), base + name + '.webp', lossless=False); e[name] = {'src': base + name + '.webp', 'op': op.get('glow', 1) if k == 'glow' else 1}
+                save(fade_top(half(P[k])), base + name + '.webp', lossless=False); e[name] = {'src': base + name + '.webp', 'op': op.get('glow', 1) if k == 'glow' else 1}
         if P['moonGlow'] is not None:
             save(half(P['moonGlow']), base + 'moonglow.webp'); e['moonGlow'] = {'src': base + 'moonglow.webp', 'w': P['moonGlow'].width // 2, 'h': P['moonGlow'].height // 2, 'op': op.get('moonGlow', 1)}
         for k in ('sun', 'moon'):
