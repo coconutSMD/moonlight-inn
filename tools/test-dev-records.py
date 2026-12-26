@@ -676,7 +676,7 @@ def check_costume(browser, url):
         const canvas=window.drawFrame;
         const ctx=canvas.getContext('2d');
         return Array.from({length:6},(_,i)=>{
-            const x=184+(i%3)*224, y=171+Math.floor(i/3)*216;
+            const x=Math.round(canvas.width/2)+(i%3-1)*224, y=171+Math.floor(i/3)*216;
             const pixels=ctx.getImageData(x-85,y-85,170,170).data;
             let blue=0, opaque=0;
             for(let p=0;p<pixels.length;p+=4){
