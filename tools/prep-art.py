@@ -18,6 +18,7 @@
 #        python -I tools/prep-art.py --dev-preferences art  (손님 선호도 안내의 게임 캡처 갱신)
 #        python -I tools/prep-art.py --dev-item-guide art  (첫 아이템 안내의 게임 캡처와 삽화 갱신)
 #        python -I tools/prep-art.py --dev-merchant-guide art  (방랑 상인 안내의 게임 캡처 갱신)
+#        python -I tools/prep-art.py --dev-gambler art   (도박꾼 창 그림 갱신)
 #        python -I tools/prep-art.py --dev-merchant-shop art   (강담의 보따리 상점 그림 갱신)
 #        python -I tools/prep-art.py --dev-items art  (가방·도감에서 함께 쓰는 아이템 그림 갱신)
 #        python -I tools/prep-art.py --dev-currency art  (금화·캐시 티켓 아이콘 갱신)
@@ -1598,6 +1599,15 @@ def prepare_hot_spring(art, check_only):
         write_dev_images(images, lambda world: world.update(hotSpring={
             'src': pool_target, 'level2': {'src': portrait, 'sheet': flow}, 'level3': level3, 'guests': guests}))
 
+def prepare_gambler_window(art, check_only):
+    """도박꾼 창 부품. 받은 크기 그대로 쓴다(배치 1600×1080)."""
+    for path in sorted((Path(art) / 'gambler' / 'window').glob('*.png')):
+        with Image.open(path) as original:
+            image = original.convert('RGBA')
+        if not check_only:
+            save(image, Path('dev/img/gambler') / (path.stem + '.webp'), hires=False)
+
+
 def prepare_merchant_shop(art, check_only):
     root = Path(art) / 'merchant-shop'
     output = Path('dev/img/merchant-shop')
@@ -1900,6 +1910,9 @@ def main():
         return
     if '--dev-merchant-guide' in sys.argv:
         prepare_tutorial_photos(art, 'merchant', check_only)
+        return
+    if '--dev-gambler' in sys.argv:
+        prepare_gambler_window(art, check_only)
         return
     if '--dev-merchant-shop' in sys.argv:
         prepare_merchant_shop(art, check_only)
