@@ -173,13 +173,13 @@ function bendy(V,{rows,seg,y0,y1,wide=96,round=0}){
     const q=(j*wide+i)*4;out.data[q]=r/sum;out.data[q+1]=gr/sum;out.data[q+2]=bl/sum;out.data[q+3]=255;}}
   c.putImageData(out,0,0);
   const {geo,line}=shell(S,{rows,seg,origin:0,put:(y,x,z,k,t)=>uv.push(t,(clamp(y-y0,0,h-1)+.5)/h)});geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2));
-  const map=picture(c);map.wrapS=T.RepeatWrapping;const p0=geo.attributes.position,n0=geo.attributes.normal,rest=line.map(([y,x,z],i)=>[y,p0.getX(i)-x*UNIT,p0.getZ(i)-(z-CZ)*UNIT,n0.getX(i),n0.getY(i),n0.getZ(i)]);
+  const map=picture(c);map.wrapS=T.RepeatWrapping;const p0=geo.attributes.position,n0=geo.attributes.normal,rest=new Float64Array(line.flatMap(([y,x,z],i)=>[y,p0.getX(i)-x*UNIT,p0.getZ(i)-(z-CZ)*UNIT,n0.getX(i),n0.getY(i),n0.getZ(i)]));
   const at=new T.Vector3(),way=new T.Vector3(),down=new T.Vector3(0,-1,0),turn=new T.Quaternion(),o=new T.Vector3(),mid=new T.Vector3();
   // 쉬고 있는 팔을 어깨 A, 팔꿈치 C, 손 B를 지나는 곡선에 얹는다. 줄 last가 손의 한가운데다.
   const bend=(geo,A,C,B,last)=>{const P=geo.attributes.position,N=geo.attributes.normal;mid.copy(C).multiplyScalar(2).addScaledVector(A,-.5).addScaledVector(B,-.5);let was=NaN;
-    rest.forEach(([y,x,z,nx,ny,nz],i)=>{
+    for(let i=0,j=0;j<rest.length;i++,j+=6){const y=rest[j]; // 매 장면 도는 곳이라 새 배열을 만들지 않는다
       if(y!==was){was=y;const t=(y-y0)/(last-y0),u=clamp(t),v=1-u;at.set(0,0,0).addScaledVector(A,v*v).addScaledVector(mid,2*u*v).addScaledVector(B,u*u);way.set(0,0,0).addScaledVector(A,-v).addScaledVector(mid,v-u).addScaledVector(B,u).normalize();if(t!==u)at.addScaledVector(way,(y-(t<0?y0:last))*UNIT);turn.setFromUnitVectors(down,way);}
-      o.set(x,0,z).applyQuaternion(turn).add(at);P.setXYZ(i,o.x,o.y,o.z);o.set(nx,ny,nz).applyQuaternion(turn);N.setXYZ(i,o.x,o.y,o.z);});
+      o.set(rest[j+1],0,rest[j+2]).applyQuaternion(turn).add(at);P.setXYZ(i,o.x,o.y,o.z);o.set(rest[j+3],rest[j+4],rest[j+5]).applyQuaternion(turn);N.setXYZ(i,o.x,o.y,o.z);}
     P.needsUpdate=N.needsUpdate=true;};
   return {map,mat:plain(map),limb(){const own=geo.clone();own.boundingSphere=new T.Sphere(new T.Vector3(0,.4,.2),1.8);return {geo:own,bend:(A,C,B,last)=>bend(own,A,C,B,last)};}};
 }

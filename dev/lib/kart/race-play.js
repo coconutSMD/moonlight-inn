@@ -158,14 +158,18 @@ return function createKartGame({brush='',calm=false,light=false,audio=()=>null,v
 
   // ---- 화면 판 ----
   const hudBox=$('hud'),best=$('best'),callBox=$('call'),techBox=$('tech'),linkBox=$('link'),meter=$('meter'),bar=$('bar'),slots=all('slot'),minis=[$('minis'),$('quick')],turboKey=$('turbo');
+  // 글자는 갈아 끼우지 않고 내용만 고친다. textContent로 매 장면 갈아 끼우면 페이지의 :has 규칙 때문에 여관 화면까지 전부 다시 계산해 크게 버벅인다.
+  function write(el,text){const node=el.firstChild;if(node?.nodeType!==3)el.prepend(text);else if(node.data!==text)node.data=text;}
+  const times=document.createElement('b');linkBox.append(times);
+  for(const el of [best,callBox,techBox,linkBox,times])el.prepend('');
   let callTimer=0,techTimer=0,linkTimer=0;
-  function call(text,small=false,ms=900){callBox.textContent=callBox.dataset.t=text;callBox.className='kt-call'+(small?' small':'');void callBox.offsetWidth;callBox.classList.add('pop');clearTimeout(callTimer);callTimer=setTimeout(()=>callBox.textContent='',ms);}
+  function call(text,small=false,ms=900){write(callBox,text);callBox.dataset.t=text;callBox.className='kt-call'+(small?' small':'');void callBox.offsetWidth;callBox.classList.add('pop');clearTimeout(callTimer);callTimer=setTimeout(()=>write(callBox,''),ms);}
   function flash(el){el.classList.remove('on');void el.offsetWidth;el.classList.add('on');}
   // 드리프트가 끝나면 이름만 잠깐 보여 준다.
-  function tech(text){techBox.textContent=text;flash(techBox);clearTimeout(techTimer);techTimer=setTimeout(()=>techBox.classList.remove('on'),1200);}
+  function tech(text){write(techBox,text);flash(techBox);clearTimeout(techTimer);techTimer=setTimeout(()=>techBox.classList.remove('on'),1200);}
   // 순간 부스터를 끊기지 않게 이어 쓴 횟수
   function link(n){
-    linkBox.textContent='연속 순간 부스터';if(n>2){const b=document.createElement('b');b.textContent='×'+n;linkBox.append(b);}
+    write(linkBox,'연속 순간 부스터');write(times,n>2?'×'+n:'');
     flash(linkBox);clearTimeout(linkTimer);linkTimer=setTimeout(()=>linkBox.classList.remove('on'),1300);sound.tone(520+Math.min(n,8)*70,.09,'triangle',.06);
   }
   function buzz(ms){if(touch)try{navigator.vibrate?.(ms);}catch{}}
@@ -177,7 +181,7 @@ return function createKartGame({brush='',calm=false,light=false,audio=()=>null,v
     const [x,y]=onMap(track.nodes[0]);for(let r=0;r<6;r++)for(let c=0;c<2;c++){g.fillStyle=(r+c)%2?'#231d2b':'#fff';g.fillRect(x-4+c*4,y-12+r*4,4,4);}}
   function mark(el,p,turn=0){if(el.hidden===!!p)el.hidden=!p;if(!p)return;const [x,y]=onMap(p);el.style.transform=`translate(calc(var(--mw)*${(x/296).toFixed(4)}),calc(var(--mw)*${(y/296).toFixed(4)})) rotate(${turn.toFixed(2)}rad)`;}
   // 숫자 칸 너비를 고정해 글자가 흔들리지 않게 하고, 바뀐 칸만 고친다
-  function digits(el,text){while(el.children.length<text.length)el.append(document.createElement('i'));while(el.children.length>text.length)el.lastChild.remove();for(let i=0;i<text.length;i++){const c=text[i],b=el.children[i];if(b.textContent!==c){b.textContent=c;b.className=c==='.'?'kt-point':'';}}}
+  function digits(el,text){while(el.children.length<Math.max(text.length,5))el.append(document.createElement('i'));for(let i=0;i<el.children.length;i++){const c=text[i]||'',b=el.children[i],off=c?'':'none';if(b.style.display!==off)b.style.display=off;if(b.textContent!==c){write(b,c);const kind=c==='.'?'kt-point':'';if(b.className!==kind)b.className=kind;}}}
   // 출발 부스터: 출발 1초 전에 한 번 켜지고, 출발하는 순간 테두리가 다 찬다. 그동안 다른 버튼은 비켜 둔다.
   function turbo(){
     const t=race.time,show=t>-TUNE.startCue&&t<TUNE.startWindow&&!(race.kart.start>0)&&!race.done;if(turboKey.hidden===show){turboKey.hidden=!show;release('pad','mini');turboKey.classList.remove('down');}
@@ -193,8 +197,8 @@ return function createKartGame({brush='',calm=false,light=false,audio=()=>null,v
     set($('lit'),'strokeDasharray',(Math.round(clamp(kmh/290)*20)*5).toFixed(1)+' 200');meter.classList.toggle('boost',big);meter.classList.toggle('quick',!big&&k.mini>0);
     set($('gauge'),'transform','scaleX('+(k.gauge/100).toFixed(3)+')');set($('fresh'),'transform','scaleX('+((k.gauge-k.charge)/100).toFixed(3)+')');bar.classList.toggle('full',k.gauge>=100);$('idle').classList.toggle('on',!!k.idle);
     slots.forEach((s,i)=>s.classList.toggle('on',i%2<k.slots));$('drift').classList.toggle('on',k.drifting);
-    const ready=k.minis>0&&!big;for(const el of minis){el.classList.toggle('on',ready);set(el,'--t',ready?clamp(k.window/TUNE.miniWindow).toFixed(2):'0');const twice=ready&&k.minis>1?'×2':'';if(el.lastElementChild.textContent!==twice)el.lastElementChild.textContent=twice;}
-    turbo();gapNow(k);if(gap&&best.textContent!==gap)best.textContent=gap;mark($('ghost'),ghostNow());mark($('me'),k,-k.way);
+    const ready=k.minis>0&&!big;for(const el of minis){el.classList.toggle('on',ready);set(el,'--t',ready?clamp(k.window/TUNE.miniWindow).toFixed(2):'0');const twice=ready&&k.minis>1?'×2':'';write(el.lastElementChild,twice);}
+    turbo();gapNow(k);if(gap)write(best,gap);mark($('ghost'),ghostNow());mark($('me'),k,-k.way);
     set($('rush'),'opacity',calm?'0':big?'.55':k.mini>0?'.35':'0');
     const n=race.time<0?Math.ceil(-race.time):0;if(n!==count){count=n;if(n&&n<=3)sound.tone(440,.16);else if(!n)sound.tone(880,.4);}
     if($('wrong').hidden===!!k.wrongWay)$('wrong').hidden=!k.wrongWay;
@@ -210,7 +214,7 @@ return function createKartGame({brush='',calm=false,light=false,audio=()=>null,v
     full(){if(!calm)bar.animate?.([{filter:'brightness(2.4)'},{filter:'none'}],260);sound.tone(660,.1);later(90,()=>sound.tone(990,.18));},
     hit(){const j=race.kart.jolt??.6;buzz(20+60*j);sound.tone(150-50*j,.1+.12*j,'square',.05+.1*j,55);sound.whoosh(.12+.2*j,.1+.25*j);},
     lap(){
-      const n=race.lapTimes.length+1;if(!rival)best.textContent='지난 바퀴 '+race.lapTimes.at(-1).toFixed(2);
+      const n=race.lapTimes.length+1;if(!rival)write(best,'지난 바퀴 '+race.lapTimes.at(-1).toFixed(2));
       call(n===LAPS?'마지막 바퀴!':n+'바퀴째',true,1500);sound.tone(784,.12);later(120,()=>sound.tone(1047,.22));opts.onLap(n);
     },
     finish
@@ -238,8 +242,8 @@ return function createKartGame({brush='',calm=false,light=false,audio=()=>null,v
   // film: 시작 애니메이션을 트는지, touch: 화면 버튼으로 시작하는지, ghost: 유령의 발자취, limit: 제한 시간(초)
   // onTime(초): 매 장면, onLap(몇 바퀴째), onFinish(1/100초, 발자취)→새 기록인지, onFail: 장면을 다시 세우지 못했을 때
   function start(field,options){
-    rest();opts=options;out=false;paused=false;robot=null;race=newRace(track,LAPS,false);trail=opts.ghost||null;rival=ghostLine(trail);gap='';gapAt=0;count=9;last=left=span=frames=film=0;checks=3;before={};tally=null;letGo();setTouch(!!opts.touch);
-    best.textContent=callBox.textContent='';best.classList.remove('ahead');techBox.classList.remove('on');linkBox.classList.remove('on');$('end').hidden=true;$('wipe').className='kt-wipe';$('rush').style.opacity=0;
+    rest();opts=options;out=false;paused=false;robot=null;race=newRace(track,LAPS,false);trail=opts.ghost||null;rival=ghostLine(trail);gap='';gapAt=0;count=9;last=left=span=frames=film=0;checks=3;asked=0;before={};tally=null;letGo();setTouch(!!opts.touch);
+    write(best,'');write(callBox,'');best.classList.remove('ahead');techBox.classList.remove('on');linkBox.classList.remove('on');$('end').hidden=true;$('wipe').className='kt-wipe';$('rush').style.opacity=0;
     const show=opts.film&&!calm;mode=show?'film':'race';hudBox.hidden=show;
     field.append(canvas,root);size='';view.clear();view.snap(race.kart);
     fit();
@@ -273,8 +277,14 @@ return function createKartGame({brush='',calm=false,light=false,audio=()=>null,v
       for(const e of race.kart.events.splice(0))if(!out)EVENTS[e]?.();
     }
   }
-  // 90장마다 속도를 본다. 1초에 51장이 안 나오면 그리기가 느린 탓인지 재 보게 한다(한 판에 세 번까지).
-  function pace(dt){span+=dt;if(++frames<90)return;const slow=span/frames>.0195;span=frames=0;if(slow&&checks>0){checks--;view.check();}}
+  // 90장마다 속도를 본다. 1초에 51장이 안 나오거나 다섯 장 넘게 빠뜨리면 그리기가 느린 탓인지 재 보게 한다(한 판에 세 번까지).
+  // 재 보니 그리기 탓이 아니면(화면이 30장으로 묶인 기기 따위) 그 판에는 더 재지 않는다.
+  const gaps=new Float32Array(90);let asked=0;
+  function pace(dt){
+    gaps[frames]=dt;span+=dt;if(++frames<90)return;gaps.sort();
+    const usual=gaps[45],slow=span/frames>.0195||gaps[84]>usual*1.5;span=frames=0;if(!slow||checks<=0)return;
+    const {sharp,shadow}=view.info(),now=sharp+(shadow?1:0);if(now===asked){checks=0;return;}asked=now;checks--;view.check();
+  }
   function frame(now){
     raf=requestAnimationFrame(frame);
     if(!root.isConnected){leave();return;} // 결과 창에서 다른 화면으로 넘어갔다

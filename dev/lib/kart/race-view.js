@@ -280,8 +280,9 @@ let dark=false;
 function shade(on){dark=!on;own.shadeOn.value=on;fresh=true;}
 // ---- 기기의 힘에 맞추기 ----
 // 한 장을 그리는 데 걸린 시간을 재서, 1초에 60장이 나오는 가장 선명한 크기를 고른다. ROOM은 한 장에 쓸 시간(ms)이다.
-const ROOM=13,dot=new Uint8Array(4),wait=()=>gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,dot);
-let base=2,spent=0,left=0,laps=[],told=null,pinned=false;
+// 잴 때는 풍경의 그림자까지 새로 만드는 가장 무거운 장면으로 잰다(heavy). 가벼운 장면으로 재면 세 장에 한 장씩 늦어 버벅인다.
+const ROOM=11.5,dot=new Uint8Array(4),wait=()=>gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,dot);
+let base=2,spent=0,left=0,laps=[],told=null,pinned=false,heavy=false;
 const area=()=>w*h*native*native; // 화면을 가득 채운 화소 수
 function choose(cost,up){ // cost: 지금 크기로 한 장에 든 시간. 화소 수와 상관없이 드는 시간(base)은 빼고 본다
   const each=(cost-Math.min(base,cost*.6))/(area()*sharp*sharp),want=Math.sqrt(Math.max(ROOM-base,6)/each/area()),was=sharp;spent=cost;
@@ -295,8 +296,8 @@ return {resize,H,snap,kart,ghost,scene,cam,renderer,filmLength:END,filmWarm:[ROU
   tune(k){
     if(pinned)return;
     const cost=(q,n)=>{sharp=q;resize();this.draw(k,.001);wait();const t=performance.now();for(let i=0;i<n;i++){this.draw(k,.001);wait();}return (performance.now()-t)/n;};
-    const first=Math.min(cost(.55,1),cost(.55,1));if(first>60){sharp=.5;spent=first;resize();return;} // 그래픽 장치가 없는 기기
-    const n=first>25?3:6,a=cost(.55,n),b=cost(.95,n),each=Math.max(0,(b-a)/(.95**2-.55**2));
+    heavy=true;const first=Math.min(cost(.55,1),cost(.55,1));if(first>60){heavy=false;sharp=.5;spent=first;resize();return;} // 그래픽 장치가 없는 기기
+    const n=first>25?3:6,a=cost(.55,n),b=cost(.95,n);heavy=false;const each=Math.max(0,(b-a)/(.95**2-.55**2));
     base=clamp(b-each*.95**2,.5,b*.8);sharp=.95;choose(b,true);
   },
   // 달리는 도중에 네 장만 재서, 정말 그리기가 느릴 때만 크기를 바꾼다. 화면이 30장으로 묶인 기기에서는 화질을 깎지 않는다.
@@ -344,7 +345,7 @@ return {resize,H,snap,kart,ghost,scene,cam,renderer,filmLength:END,filmWarm:[ROU
     drop.visible=dark;drop.position.set(k.x,y+.03,k.z);drop.rotation.set(-Math.PI/2,0,k.a);drop.scale.setScalar(fit);
     // 그림자 상자를 카트 앞쪽에 맞추되, 한 점 단위로 옮겨 그림자가 떨리지 않게 한다. 세 장면에 한 번, 또는 상자에서 멀어졌을 때만 옮긴다.
     const grid=BOX*wide*2/2048*4;const far=stage?2:film!==null?mix(16,2,around(film)):16;C.set(k.x+Math.sin(yaw)*far,y,k.z+Math.cos(yaw)*far);if(film!==null)C.lerp(CF.set(mix(LK.x,cam.position.x,.35),y,mix(LK.z,cam.position.z,.35)),clamp((wide-1)*4));X.set(SUN.z,0,-SUN.x).normalize();Y.crossVectors(SUN,X);const a=C.dot(X),b=C.dot(Y);C.addScaledVector(X,Math.round(a/grid)*grid-a).addScaledVector(Y,Math.round(b/grid)*grid-b);
-    if(stage||cam.whole||++beat%3===0||cam.shade.c.distanceTo(C)>BOX*wide*.12||Math.abs(cam.shade.b/BOX/wide-1)>.1)fresh=true;
+    if(stage||cam.whole||heavy||left||++beat%3===0||cam.shade.c.distanceTo(C)>BOX*wide*.12||Math.abs(cam.shade.b/BOX/wide-1)>.1)fresh=true;
     if(fresh){cam.shade.c.copy(C);cam.shade.u.copy(X);cam.shade.v.copy(Y);cam.shade.b=BOX*wide;sun.target.position.copy(C);sun.position.copy(C).addScaledVector(SUN,95*wide);}
     spot.target.position.set(k.x,y+.7,k.z);spot.position.copy(spot.target.position).addScaledVector(SUN,95);spot.updateMatrixWorld();spot.target.updateMatrixWorld();
     trail(k,big);ringAge+=dt*2.6;kart.body.updateWorldMatrix(true,false);const jet=X.set(0,.55,-2.05).applyMatrix4(kart.body.matrixWorld);
