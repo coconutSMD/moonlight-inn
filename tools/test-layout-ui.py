@@ -2305,7 +2305,14 @@ def check_shop_fit(browser, url):
                     const hero=q('.draw-hero canvas');
                     if(hero){
                         const r=R(hero);
-                        ok(r.top>=box.top && r.bottom<=pulls[0].top+r.height*.2 && name.left>=r.right-r.width*.2, '주인공 자리');
+                        if(q('.draw-stand')){
+                            const rank=R(q('.draw-rank'));
+                            ok(r.top>=box.top && r.left>=box.left && r.right<=box.right && r.bottom<=rank.top,
+                               '착용 마네킹과 등급 간격');
+                            ok(near(r.left+r.width/2,name.left+name.width/2,2) && rank.bottom<=name.top, '이름 중앙 위에 착용 마네킹');
+                        }else{
+                            ok(r.top>=box.top && r.bottom<=pulls[0].top+r.height*.2 && name.left>=r.right-r.width*.2, '주인공 자리');
+                        }
                     }
                 }
                 return bad;

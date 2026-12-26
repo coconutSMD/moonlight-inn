@@ -826,7 +826,7 @@ def prepare_shop_scenes(art, check_only):
     from io import BytesIO
     src = Path(art) / 'ui/shop/scenes'
     out = Path('dev/img/shop/feature')
-    for name in ('reading-cafe', 'moon-orchard'):
+    for name in ('reading-cafe', 'moon-orchard', 'pearl-reader'):
         dest = out / (name + '.webp')
         with Image.open(src / (name + '.png')) as scene:
             if scene.width != scene.height * 2:
@@ -839,7 +839,7 @@ def prepare_shop_scenes(art, check_only):
             else:
                 out.mkdir(exist_ok=True, parents=True)
                 dest.write_bytes(encoded.getvalue())
-    print('뽑기 배경 2장 확인')
+    print('뽑기 배경 3장 확인')
 
 
 def prepare_pearl(art, check_only):
