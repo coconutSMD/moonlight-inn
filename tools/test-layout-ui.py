@@ -2517,7 +2517,7 @@ def check_staff_draw(browser, url):
     ten = page.locator('[data-act="staff-draw"][data-i="10"]')
     expect(ten).to_be_enabled()
     ten.evaluate('''b => {
-        const rolls=[0,.01,.81,.1,0,.19,.986,.3,0,.01,.90,.38,0,.55,.996,.53,.01,.19,.9998,.1];
+        const rolls=[0,.01,.81,.1,0,.19,.986,.3,0,.01,0,.30,0,.55,.996,.53,.01,.19,.9998,.1];
         const r=Math.random; Math.random=()=>rolls.length?rolls.shift():r();
         try{b.click();}finally{Math.random=r;}
     }''')
@@ -2526,6 +2526,7 @@ def check_staff_draw(browser, url):
     expect(cards.locator('img[alt$="신규"]')).to_have_count(5)
     expect(cards.locator('img[src*="knight_stand_1star.webp"]')).to_have_count(2)
     expect(cards.locator('img[src*="wizard_stand_1star.webp"]')).to_have_count(2)
+    expect(cards.locator('img[src*="h001_stand_1star.webp"]')).to_have_count(1)
     expect(cards.locator('.staff-gain img[src*="wizard_shard.webp"]')).to_have_count(1)
     expect(cards.locator('img[src*="portrait"]')).to_have_count(0)
     expect(cards.locator('.staff-rarity, .staff-fresh')).to_have_count(0)
@@ -2538,8 +2539,15 @@ def check_staff_draw(browser, url):
     assert cards.evaluate_all('''items => {
         const box=items[0].closest('.sheet'), sheet=getComputedStyle(box);
         const gains=box.querySelectorAll('.staff-gain');
+        // 빈 칸과 가득 찬 칸 모두 수량이 바 안의 같은 위치에 있어야 한다.
+        const centered=items.every(li=>{
+            const bar=li.querySelector('.staff-track'), r=bar.getBoundingClientRect();
+            const fill=bar.querySelector('i').getBoundingClientRect(), label=bar.querySelector('span').getBoundingClientRect();
+            return label.top>=fill.top-1 && label.bottom<=fill.bottom+1 &&
+                Math.abs((label.left+label.right)-(r.left+r.right))<=2;
+        });
         const glows=items.map(li=>getComputedStyle(li.querySelector('.staff-prize'),'::before').backgroundImage);
-        return sheet.borderImageSource==='none' && sheet.backgroundImage==='none' &&
+        return centered && sheet.borderImageSource==='none' && sheet.backgroundImage==='none' &&
             sheet.backgroundColor==='rgba(0, 0, 0, 0)' && box.scrollWidth<=box.clientWidth+1 &&
             [...gains].every(el=>getComputedStyle(el).backgroundColor==='rgba(0, 0, 0, 0)') &&
             glows.every(g=>g.includes('radial-gradient')) && new Set(glows).size===5;

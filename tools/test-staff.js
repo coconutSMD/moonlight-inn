@@ -6,7 +6,7 @@ const html=fs.readFileSync(path.join(__dirname,'../dev/index.html'),'utf8');
 const logic=html.match(/\/\/ ===== LOGIC START =====([\s\S]*?)\/\/ ===== LOGIC END =====/)[1];
 const g=new Function(logic+`
   const GAME_VERSION=DEV_VERSION;
-  return {newState,parseSave,keeperFrom,staffOpen,STAFF,STAFF_ICONS,KNIGHT_ART,WIZARD_ART,WIZARD_SHARD,staffFace,STAFF_GRADES,STAFF_TICKETS,STAFF_REPEAT_PIECES,
+  return {newState,parseSave,keeperFrom,staffOpen,STAFF,STAFF_ICONS,STAFF_FIGURES,WIZARD_SHARD,staffFace,STAFF_GRADES,STAFF_TICKETS,STAFF_REPEAT_PIECES,
     BATTLE_SITES,canDrawStaff,staffPools,drawStaff,drawStaffBatch,staffStars,staffFrom,staffReady,newestTop,staffStats,staffGain,staffEvolve,
     staffAssign,staffCapacity,staffJobs,staffWork,staffToggleCrew,crewLimit,staffRound,staffStart,staffPrice,
     FARM_SEEDS,RECIPE_CATALOG,plantFarm,harvestFarm,takePreparedDish,storePreparedDish,cookSlot,startCooking,
@@ -38,7 +38,8 @@ assert.equal(g.STAFF.length,22);
 const names=g.STAFF.flatMap(d=>[...d.life,...d.skills].map(([name])=>name));
 assert.deepEqual(Object.keys(g.STAFF_ICONS).sort(),names.sort());
 assert.equal(new Set(Object.values(g.STAFF_ICONS)).size,names.length);
-for(const [id,art,roll] of [['knight',g.KNIGHT_ART,0],['wizard',g.WIZARD_ART,.19]]){
+for(const [id,roll] of [['knight',0],['wizard',.19],['h001',.3]]){
+  const art=g.STAFF_FIGURES[id];
   const def=g.STAFF.find(d=>d.id===id);
   for(const star of [1,2,3]){
     assert.equal(g.staffFace(def,star),art[star].portrait);
@@ -49,7 +50,7 @@ for(const [id,art,roll] of [['knight',g.KNIGHT_ART,0],['wizard',g.WIZARD_ART,.19
     assert.equal(result.total,30);assert.equal(result.star,star);assert.equal(s.staff[id].star,star);
   }
 }
-for(const url of [...Object.values(g.STAFF_ICONS),g.WIZARD_SHARD,...g.KNIGHT_ART.slice(1).flatMap(Object.values),...g.WIZARD_ART.slice(1).flatMap(Object.values)]){
+for(const url of [...Object.values(g.STAFF_ICONS),g.WIZARD_SHARD,...Object.values(g.STAFF_FIGURES).flatMap(art=>art.slice(1).flatMap(Object.values))]){
   assert.match(url,/\?h=[0-9a-f]{8}$/);
   assert(fs.existsSync(path.join(__dirname,'../dev',url.split('?')[0])),url);
 }
