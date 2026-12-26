@@ -1919,6 +1919,48 @@ def staff_fx_sheet(job):
     return rgba.size
 
 
+def prepare_staff_info(art, check_only):
+    """게임용 원본의 5칸 모션과 초상화를 보존하고 스킬 원화를 왼쪽 위부터 6열씩 나눈다."""
+    src, dest = Path(art) / 'staff-info', Path('dev/img/staff-info')
+    if not check_only:
+        (dest / 'skills').mkdir(exist_ok=True, parents=True)
+    for star in range(1, 4):
+        for pose in ('idle', 'farm', 'portrait'):
+            name = f'knight_{pose}_{star}star.webp'
+            with Image.open(src / name) as sheet:
+                if sheet.size != ((768, 768) if pose == 'portrait' else (1280, 256)) or sheet.mode != 'RGBA':
+                    sys.exit(f'{name}: 크기나 투명 배경을 확인하세요')
+                if pose == 'idle':
+                    still = dest / f'knight_stand_{star}star.webp'
+                    if not check_only:
+                        sheet.crop((0, 0, 256, 256)).save(still, lossless=True)
+                    elif not still.exists() or Image.open(still).size != (256, 256):
+                        sys.exit(f'{still}: 뽑기용 그림 확인')
+            if not check_only:
+                shutil.copyfile(src / name, dest / name)
+            elif (src / name).read_bytes() != (dest / name).read_bytes():
+                sys.exit(f'{name}: 직원 그림을 갱신하세요')
+    # 스킬 번호는 dev/index.html STAFF_ICONS의 이름과 짝을 이룬다.
+    index = 0
+    for number, rows in enumerate((4, 4, 3), 1):
+        with Image.open(src / f'skills-{number}.png') as sheet:
+            w, h = sheet.size
+            if abs(w/6-h/rows) > 1 or w < 1536:
+                sys.exit(f'스킬 {number}: 6열, {rows}행 크기 확인')
+            for row in range(rows):
+                for col in range(6):
+                    index += 1
+                    tile = dest / 'skills' / f'{index:02}.webp'
+                    if check_only:
+                        if not tile.exists() or Image.open(tile).size != (256, 256):
+                            sys.exit(f'{tile}: 스킬 아이콘 확인')
+                    else:
+                        box = (round(w*col/6), round(h*row/rows), round(w*(col+1)/6), round(h*(row+1)/rows))
+                        icon = sheet.crop(box).resize((256, 256), Image.Resampling.LANCZOS)
+                        icon.save(tile, quality=94, method=6)
+    print(f'직원 정보: 기사 3단계, 스킬 {index}개 확인')
+
+
 def prepare_staff_fx(art, check_only):
     """직원 전투 스킬 이펙트. 원본은 art/battle/staff-fx/, 규칙은 docs/직원-이펙트.md. 개발판에만 넣는다."""
     import hashlib
@@ -1960,6 +2002,9 @@ def main():
     args = [a for a in sys.argv[1:] if not a.startswith('--')]
     check_only = '--check' in sys.argv
     art = args[0] if args else 'art'
+    if '--dev-staff-info' in sys.argv:
+        prepare_staff_info(art, check_only)
+        return
     if '--dev-staff-fx' in sys.argv:
         prepare_staff_fx(art, check_only)
         return

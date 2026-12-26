@@ -5999,38 +5999,11 @@ body dialog.mm-pop .mm-pop-head{min-height:46px}
 .team-list,.team-page{overflow:auto;overscroll-behavior:contain;scrollbar-color:#b68b59 #e6d0a3;min-height:0;background:linear-gradient(95deg,#e7c993,#f7e7c3 12%,#faedcc 76%,#ebd19f);border:2px solid #c18d57;border-radius:9px;padding:12px}
 .team-list{display:flex;flex-direction:column;gap:7px;padding:8px;background:#291e19;border-color:#855638}
 .team-list button{flex:none;display:grid;grid-template-columns:51px 1fr;grid-template-rows:auto auto;text-align:left;align-items:center;gap:3px 9px;padding:6px 10px;border-left:6px solid var(--tone)}
-.team-list button[data-staff="owned"]{display:block;text-align:center;background:#664429;color:#ffebc4;border-color:#92653e;box-shadow:none}
-.team-list button[data-staff="owned"][aria-pressed=true]{background:#275949}
 .team-list img{grid-row:1/3;width:51px;height:51px;object-fit:contain}
-.team-list .missing:not([aria-pressed=true]){background:#c8b99f;box-shadow:none}
-.team-list .missing img{filter:grayscale(1);opacity:.63}
 .team-list small{line-height:1.3}
 .team-page{padding:clamp(10px,1.35vw,22px)}
-.team-book .team-tag{display:inline-block;color:#fff1ca;background:#785032;font-size:.88em;border-radius:4px;padding:4px 11px}
-.team-hero{display:grid;grid-template-columns:38% 1fr;gap:12px;margin:6px 0 10px;align-items:center}
-.team-picture{position:relative;height:clamp(124px,24dvh,208px);display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at center,#fff2c7 20%,transparent 72%)}
-.team-picture:before{content:'';position:absolute;bottom:6%;background:#86552d33;height:10%;width:57%;border-radius:50%}
-.team-picture img{position:relative;height:92%;width:94%;object-fit:contain;animation:staff-idle 2.2s steps(4) infinite alternate}
-.team-picture.working img{animation-duration:.82s}
-.team-picture.missing img{animation:none;filter:grayscale(1);opacity:.55}
-@keyframes staff-idle{to{transform:translateY(-6px)}}
-@media(prefers-reduced-motion:reduce){.team-picture img{animation:none}}
-.team-book .team-name{font-size:1.47em}
 .team-book .team-caption button{min-width:86px}
-.team-stars{color:#a75812;letter-spacing:2px}
-.team-stats{display:grid;gap:6px}
-.team-stats progress{width:100%;accent-color:#396952;height:10px}
 .team-buttons{border-top:1px solid #ba965f;padding-top:10px}
-.team-skills{display:grid;grid-template-columns:repeat(2,1fr);gap:7px;margin:10px 0}
-.team-skills button{display:flex;align-items:center;gap:9px;text-align:left;background:#f7dfb4;padding:6px 10px;min-height:50px}
-.team-skills button:nth-child(-n+2){background:#e4e9b9;border-color:#849464}
-.team-skills .dim{color:#6e6051;background:#dfceb0}
-.team-skills small{margin-left:auto}
-.team-skills b{display:inline-grid;place-items:center;background:#88472d;color:#ffedc2;border-radius:6px;width:30px;height:30px;font-size:.8em}
-.team-skills button:nth-child(-n+2) b{background:#40674f}
-.team-tip{position:absolute;bottom:15px;right:15px;width:min(60%,540px);padding:16px;color:#fff2c9;background:#283f36;box-shadow:0 5px 19px #23140c88;border:3px solid #d7b079;border-radius:9px;z-index:5}
-.team-tip p{margin-top:8px;line-height:1.55}
-.team-tip[hidden]{display:none}
 .team-book .team-note{font-size:.9em;line-height:1.5;margin-top:8px;color:#715132}
 .team-options{display:grid;grid-template-columns:repeat(auto-fill,minmax(154px,1fr));gap:8px;margin:12px 0 18px}
 .team-options button{text-align:left;font-size:.93em}
@@ -6038,9 +6011,93 @@ body dialog.mm-pop .mm-pop-head{min-height:46px}
 @media(max-width:960px),(max-height:580px){
 .team-book{font-size:14px;padding:9px;gap:8px}
 .team-content{gap:7px}.team-book button{padding:5px 8px}.team-top .team-count{display:none}
-.team-page{padding:10px}.team-skills button{gap:5px}.team-top{gap:5px}.team-picture{height:126px}
+.team-page{padding:10px}.team-top{gap:5px}
 .lodging-header .staff-entry{font-size:14px;padding:4px 7px}
 }
+/* 직원 정보 · 상태에 맞는 전신 그림과 생활·전투 스킬 */
+.crew-view{box-sizing:border-box;display:grid;grid-template-columns:minmax(312px,1.42fr) minmax(182px,1fr);gap:clamp(12px,2vw,26px);min-height:100%;align-items:center;padding:6px 5px}
+.crew-view,.crew-card,.crew-card *{box-sizing:border-box}
+.crew-card{--brown:#432815;--faded:#85542f;position:relative;isolation:isolate;display:flex;flex-direction:column;justify-content:space-between;align-items:stretch;width:100%;max-width:392px;aspect-ratio: .704;margin:auto;container-type:inline-size;padding:0;background:#40220f;border-radius:7px;font:400 18px/1.25 SignHeading,"Malgun Gothic",sans-serif;color:var(--brown);text-shadow:none;box-shadow:0 6px 9px #2e130c44,0 2px 0 #271108}
+.crew-card:before{content:'';position:absolute;inset:4px;z-index:-2;background:radial-gradient(ellipse at 50% 31%,#fffbe2a6,transparent 55%),url(img/guestbook/paper.webp?h=b3a7c065) center/300px,#f4deb2;box-shadow:inset 0 0 0 11px #7b421d,inset 0 0 0 13px #ffd887,inset 0 0 0 14px #ba8a47,inset 0 0 43px 12px #9d582641}
+.crew-card:after{content:'';position:absolute;pointer-events:none;inset:-2px;z-index:1;border-image:var(--wf-rim) 352 256 192 / 28px 19px 15px repeat}
+.crew-card .crew-top{display:flex;align-items:center;justify-content:space-between;line-height:1;position:absolute;top:6.6%;left:7.2%;right:7.2%;font-size:4.6cqw;z-index:2}
+.crew-job,.crew-grade{display:flex;align-items:center;justify-content:center;gap:1cqw;min-width:19cqw;height:9.7cqw;padding:0 3.5cqw 0;font:inherit;color:#ffe9bb;text-shadow:0 2px #311b0e;border-image:var(--wf-wood) 64 80 48 fill / 9px 12px 7px}
+.crew-job{border-image-source:var(--wf-moss);padding:0 3.9cqw 0 2.4cqw;min-width:24cqw;color:#fff6cf}
+.crew-card .crew-job img{width:6.5cqw;height:6.5cqw;object-fit:contain;display:block}
+.crew-stars{position:absolute;left:50%;transform:translateX(-50%);display:flex;gap:.8cqw}
+.crew-star{position:relative;width:6.2cqw;height:6.2cqw;background:#a77b49;clip-path:polygon(50% 0,64% 32%,100% 36%,73% 61%,81% 97%,50% 78%,19% 97%,27% 61%,0 36%,36% 32%)}
+.crew-star:before{content:'';position:absolute;inset:2px;clip-path:inherit;background:#e0c595}
+.crew-star.lit{background:#754017}.crew-star.lit:before{background:linear-gradient(#fff2a0 35%,#ffc74f 35% 67%,#e88723 67%)}
+.crew-stage{position:absolute;left:0;right:0;top:12%;height:45.5%;display:grid;place-items:center;background:radial-gradient(ellipse 43% 58%,#fffde2 5%,#ffe2984a 65%,transparent 94%)}
+.crew-stage:before{content:'';position:absolute;left:28%;right:28%;bottom:1.8%;height:8.7%;background:#95582d46;border-radius:50%;box-shadow:inset 0 2px #85502912}
+.crew-stage:after{content:'';position:absolute;left:34%;right:34%;bottom:3.5%;height:5.2%;background:#6a40283b;border-radius:50%}
+.crew-card .crew-art{position:relative;display:block;z-index:1;width:64.6%;height:auto;aspect-ratio:1/1;background-size:500% 100%;background-repeat:no-repeat;background-position:0 0}
+@keyframes crew-idle{0%{background-position-x:0%}24%{background-position-x:25%}42%{background-position-x:50%}62%{background-position-x:75%}80%{background-position-x:100%}}
+@keyframes crew-duty{0%{background-position-x:0%}29%{background-position-x:25%}46%{background-position-x:50%}63%{background-position-x:75%}78%{background-position-x:100%}}
+@media(prefers-reduced-motion:no-preference){.crew-card .crew-art{animation:crew-idle 2.2s step-end infinite}.crew-card[data-pose="farm"] .crew-art{animation:crew-duty 2.4s step-end infinite}}
+.crew-card .crew-status{position:absolute;top:57%;left:0;right:0;display:flex;gap:3cqw;justify-content:center;align-items:center;color:#80582c;font-size:4.35cqw}
+.crew-card[data-pose="farm"] .crew-status{color:#315b40}
+.crew-status:before,.crew-status:after{content:'';width:12%;height:1px;background:currentColor;opacity:.55}
+.crew-card .crew-id{position:absolute;top:62.5%;left:7.7%;right:7.7%;display:flex;align-items:center;justify-content:space-between;height:10.3%;border-bottom:2px solid #af783e;box-shadow:0 1px 0 #fff3d0;color:#462818}
+.crew-card .crew-id .crew-name{font:inherit;font-size:7.75cqw;margin:0;color:inherit;line-height:1.2;text-shadow:1px 1px #fffae9;white-space:nowrap}
+.crew-level{font-size:5.3cqw;color:#6d4325}
+.crew-card .crew-bottom{position:absolute;top:75.5%;bottom:6.4%;left:8%;right:8%;display:flex;align-items:center;justify-content:space-between;gap:5cqw}
+.crew-values{display:grid;align-content:space-evenly;height:100%;flex:auto;gap:1.5cqw}
+.crew-values>div{display:grid;grid-template-columns:8cqw 1fr auto;align-items:center;gap:1.4cqw;font-size:4.9cqw;white-space:nowrap}
+.crew-values strong{font-size:6cqw;font-weight:400;font-variant-numeric:tabular-nums}
+.crew-card .crew-sword{width:8cqw;height:8cqw;display:block;object-fit:contain}
+.crew-heart{display:block;width:6.1cqw;height:6.1cqw;position:relative;justify-self:center;background:#6b281a;clip-path:polygon(0 10%,10% 10%,10% 0,40% 0,40% 15%,60% 15%,60% 0,90% 0,90% 10%,100% 10%,100% 50%,90% 50%,90% 60%,80% 60%,80% 70%,70% 70%,70% 80%,60% 80%,60% 90%,40% 90%,40% 80%,30% 80%,30% 70%,20% 70%,20% 60%,10% 60%,10% 50%,0 50%)}
+.crew-heart:before{content:'';position:absolute;inset:2px;clip-path:inherit;background:linear-gradient(#f97765 40%,#cf3828 40% 68%,#a62a22 68%)}.crew-heart:after{content:'';position:absolute;left:20%;top:16%;width:18%;height:14%;background:#ffe5be}
+.crew-places{display:flex;gap:1cqw;align-items:center}
+.crew-places:has(>:nth-child(2)) .crew-job{min-width:0;padding:0 2.7cqw;font-size:4.15cqw}
+.crew-places:has(>:nth-child(2)) img{display:none}
+.crew-places:has(>:nth-child(2))+.crew-stars{left:59%}
+.crew-grade{color:#fff2d4;box-shadow:inset 0 -5px var(--grade)}
+.crew-card .crew-id .crew-long{font-size:5.75cqw}
+.crew-original{display:block;position:relative;z-index:1;width:56%;aspect-ratio:1;object-fit:contain}
+@keyframes crew-breathe{to{transform:translateY(-5px)}}
+@media(prefers-reduced-motion:no-preference){.crew-original{animation:crew-breathe 2.2s steps(4) infinite alternate}.crew-card[data-working] .crew-original{animation-duration:.82s}}
+.crew-grid{display:grid;grid-template-columns:repeat(2,max(44px,12.25cqw));grid-auto-rows:max(44px,12.25cqw);gap:1.4cqw}
+.crew-grid.crew-six{grid-template-columns:repeat(3,max(44px,12.25cqw))}
+.crew-card .crew-grid .crew-skill{min-width:44px;min-height:44px;position:relative;display:grid;place-items:center;padding:2px;background:#0d2227;box-shadow:0 2px #80582c,inset 0 0 0 1px #add6a8;border-radius:6px;border:2px solid #415d3d;cursor:pointer}
+.crew-card .crew-grid .crew-skill[data-kind="전투"]{box-shadow:0 2px #80582c,inset 0 0 0 1px #f2b96d;border-color:#814728}
+.crew-skill img{display:block;width:100%;max-height:100%;aspect-ratio:1;border-radius:2px}
+.crew-card .crew-grid .crew-skill:is(:hover,:focus-visible){outline:2px solid #e99822;outline-offset:1px}
+.crew-locked img{opacity:.62}
+.crew-locked:before,.crew-locked:after{content:'';position:absolute;right:0;bottom:0;background:#fff0bd;border:2px solid #412512;width:14px;height:11px;border-radius:3px;box-sizing:border-box}
+.crew-locked:before{background:#412512;border-color:#f8dc8b;right:3px;bottom:8px;width:8px;height:8px;border-radius:5px 5px 0 0;box-shadow:0 0 0 1px #412512}
+.team-empty{display:grid;min-height:100%;place-items:center;color:#614325;font-size:1.2em}
+.team-book .crew-side section button:disabled{border-image-source:var(--wf-gray);color:#ddd0b5;background:none;text-shadow:0 1px #231508}
+.crew-side section p,.crew-side section small{font-size:.87em;color:#efcf9c;line-height:1.45}
+.team-book .crew-dialog{padding:0;position:fixed;inset:0;margin:auto;width:min(420px,88vw);max-height:84dvh;overflow:auto;border:0;background:none;color:#fff0ce;box-shadow:0 10px 36px #1d100995}
+.crew-dialog::backdrop{background:#150c06a8}
+.crew-explain{border:2px solid #c39058;box-shadow:inset 0 0 0 3px #402010,inset 0 0 0 4px #a67143;background:var(--wf-board);padding:17px 20px 22px}
+.team-book .crew-explain header{display:grid;grid-template-columns:64px 1fr 44px;align-items:center;gap:14px;padding:0 0 12px;color:#ffeac0;border-bottom:1px solid #aa7950}
+.crew-explain header img{width:64px;height:64px;border:2px solid #dfb673;border-radius:6px}
+.team-book .crew-explain h3{font-size:21px;line-height:1.28;overflow-wrap:anywhere}
+.crew-explain header small{color:#ffcb7b;font-size:15px}
+.team-book .crew-explain p{font:500 17px/1.65 Paperlogy,sans-serif;word-break:keep-all;margin-top:16px}
+.crew-requirement{padding-top:12px;color:#ffcf83;font-size:16px}
+.team-book .crew-explain .crew-x{align-self:start;width:44px;height:44px;padding:0;box-shadow:none;border:0;background:var(--wf-close) center/39px 39px no-repeat}
+@container (max-width:345px){.crew-card .crew-values>div{gap:.6cqw}.crew-card .crew-values strong{font-size:5.2cqw}}
+.team-page:has(.crew-card){background:linear-gradient(#2d160ca6,#200d05a8),var(--wf-walnut) center/320px 60px;border-color:#865230;padding:8px 14px}
+.crew-side{color:#ffedc5;display:grid;gap:14px}
+.crew-side section{display:grid;gap:12px;padding:17px 14px 18px;border:1px solid #91653e;box-shadow:inset 0 0 0 3px #31190d,0 2px #211007;background:#452617de;border-radius:5px}
+.crew-side .crew-caption{display:flex;align-items:center;justify-content:space-between;color:#ffda94;padding-bottom:10px;border-bottom:1px solid #89603e}
+.crew-side .crew-caption strong{font-weight:400;color:#fff5d4}
+.crew-side .crew-caption b{font-weight:400}
+.crew-side progress{accent-color:#9fbd6a;width:100%;height:11px}
+.crew-side .crew-line{display:flex;justify-content:space-between;align-items:center;gap:5px}
+.crew-side .crew-line span{font-size:.94em;color:#e3c096}
+.crew-side .crew-line b{font-weight:400;font-size:1.07em}
+.crew-side section button{font-family:SignHeading,sans-serif;display:grid;place-items:center;text-align:center;min-height:48px;line-height:1.1;padding:6px 12px;color:#fff1c4;background:none;box-shadow:none;border:0;border-image:var(--wf-moss) 64 80 48 fill / 10px 14px 9px;text-shadow:0 1px 2px #260e07}
+.crew-side section button[aria-pressed=true]{border-image-source:var(--wf-wood);background:none;box-shadow:none}
+.crew-side section button[data-staff="evolve"]{color:#4e230b;text-shadow:0 1px #ffe192;border-image-source:var(--wf-gold)}
+.crew-side .crew-last{text-align:center;color:#ffd180;padding:9px 0}
+@media(max-width:1050px){.crew-view{gap:12px;grid-template-columns:minmax(300px,1.7fr) minmax(160px,1fr)}.crew-side section{padding:13px 10px}}
+@media(max-width:926px){.crew-view{grid-template-columns:1fr}.crew-side{grid-template-columns:1fr 1fr}.crew-card{max-width:342px}}
+.crew-card .crew-id .crew-name{-webkit-text-stroke:.4px}
+@container (min-width:389px){.crew-card .crew-art{width:256px}}
 /* DEV_ONLY_END */
 </style>
 </head>
@@ -6362,7 +6419,7 @@ const EDITION='dev';
 const PUBLIC=EDITION==='public';
 // 공개판은 개업이 1.0이고 올릴 때마다 1.1, 1.2…로 오른다. 개발판은 공개판을 올릴 때마다 1.0으로 돌아가
 // 그 공개판과 같은 게임에서 다시 시작하고, 다음 공개판에는 개발판 1.0부터 마지막 버전까지의 내용이 들어간다.
-const PUBLIC_VERSION='1.8.7',DEV_VERSION='2.3';
+const PUBLIC_VERSION='1.8.7',DEV_VERSION='2.4';
 // 개업 이후의 저장만 공개판에서 이어 한다. 올리면 공개판 진행 기록이 한 번 모두 새로 시작된다.
 const SAVE_SEASON=1;
 const RES=['gold','food','wood','herb','ore'];
@@ -7891,6 +7948,82 @@ function drawCostumes(s,cost,rand=Math.random){
 const STAFF_GRADES=[["일반",7750],["고급",2050],["영웅",160],["전설",35],["레전드",5]];
 const STAFF=[];
 /* DEV_ONLY_START */
+// 직원 정보에 쓰는 그림. 뽑기에는 서 있는 첫 컷만, 명단과 전투에는 성급별 초상화만 쓴다.
+const KNIGHT_ART=[null,
+  {idle:'img/staff-info/knight_idle_1star.webp?h=5f6ea99e', farm:'img/staff-info/knight_farm_1star.webp?h=c558cd6c', portrait:'img/staff-info/knight_portrait_1star.webp?h=03ac196c', stand:'img/staff-info/knight_stand_1star.webp?h=b9dcdc6d'},
+  {idle:'img/staff-info/knight_idle_2star.webp?h=6e1d2680', farm:'img/staff-info/knight_farm_2star.webp?h=00db759c', portrait:'img/staff-info/knight_portrait_2star.webp?h=91c751fe', stand:'img/staff-info/knight_stand_2star.webp?h=64253291'},
+  {idle:'img/staff-info/knight_idle_3star.webp?h=f92c837c', farm:'img/staff-info/knight_farm_3star.webp?h=5950964b', portrait:'img/staff-info/knight_portrait_3star.webp?h=109594d7', stand:'img/staff-info/knight_stand_3star.webp?h=27c570eb'},
+];
+function staffFace(def,star){return def.id==='knight'?KNIGHT_ART[star].portrait:def.art;}
+// 그림 번호는 원화 순서다. 직원·스킬 순서를 바꿔도 같은 이름에 같은 그림을 쓴다.
+const STAFF_ICONS={
+  '밭 보초':'img/staff-info/skills/01.webp?h=67a1070e',
+  '낡은 방패':'img/staff-info/skills/02.webp?h=02a474f6',
+  '마법 화덕':'img/staff-info/skills/03.webp?h=d8d92328',
+  '깜빡한 주문':'img/staff-info/skills/04.webp?h=fdc71032',
+  '물 온도 조절':'img/staff-info/skills/05.webp?h=e9dc17a9',
+  '비상 전원':'img/staff-info/skills/06.webp?h=910f762f',
+  '손님 안내':'img/staff-info/skills/07.webp?h=37c54dfb',
+  '목검 연습':'img/staff-info/skills/08.webp?h=efdc1e09',
+  '밤 농사':'img/staff-info/skills/09.webp?h=408c22b4',
+  '으스스한 한숨':'img/staff-info/skills/10.webp?h=060d556b',
+  '자릿세':'img/staff-info/skills/11.webp?h=2603fa18',
+  '선빵':'img/staff-info/skills/12.webp?h=964eb90b',
+  '만화책 코너':'img/staff-info/skills/13.webp?h=506b934f',
+  '보스 공략집':'img/staff-info/skills/14.webp?h=4aa93eef',
+  '밥은 먹고 다니냐':'img/staff-info/skills/15.webp?h=dbd4fb9b',
+  '걸쭉한 한마디':'img/staff-info/skills/16.webp?h=465cf43b',
+  '사냥꾼의 손질':'img/staff-info/skills/17.webp?h=85203382',
+  '덫 놓기':'img/staff-info/skills/18.webp?h=40b7d8e1',
+  '마무리 사격':'img/staff-info/skills/19.webp?h=33e289ac',
+  '따뜻한 털':'img/staff-info/skills/20.webp?h=025f2a45',
+  '경계의 울음':'img/staff-info/skills/21.webp?h=734faf69',
+  '되갚는 이빨':'img/staff-info/skills/22.webp?h=5f565d01',
+  '약초 지식':'img/staff-info/skills/23.webp?h=e30d0852',
+  '깨랑표 물약':'img/staff-info/skills/24.webp?h=29a3ddad',
+  '매운 가루':'img/staff-info/skills/25.webp?h=fdc7bdd3',
+  '뱃사람 손맛':'img/staff-info/skills/26.webp?h=7ec3d4f7',
+  '낡은 대포':'img/staff-info/skills/27.webp?h=5b5b4d86',
+  '갈고리 걸기':'img/staff-info/skills/28.webp?h=fbe19292',
+  '어서 옵쇼':'img/staff-info/skills/29.webp?h=90f797a1',
+  '졸린 몸통':'img/staff-info/skills/30.webp?h=95c1962d',
+  '벌떡':'img/staff-info/skills/31.webp?h=fd2f3623',
+  '동물 일손':'img/staff-info/skills/32.webp?h=e75b9720',
+  '매 날리기':'img/staff-info/skills/33.webp?h=8af507b1',
+  '멧돼지 돌진':'img/staff-info/skills/34.webp?h=9ebed544',
+  '추천 알고리즘':'img/staff-info/skills/35.webp?h=528b23e8',
+  '버그 발생':'img/staff-info/skills/36.webp?h=23208cb8',
+  '팬 서비스':'img/staff-info/skills/37.webp?h=953b045d',
+  '응원가':'img/staff-info/skills/38.webp?h=2553fc21',
+  '앙코르':'img/staff-info/skills/39.webp?h=1d3afa70',
+  '맛보기 담당':'img/staff-info/skills/40.webp?h=0496ca07',
+  '친구 데려오기':'img/staff-info/skills/41.webp?h=098d01b0',
+  '붙는 자신감':'img/staff-info/skills/42.webp?h=2b2b3540',
+  '여긴 내가 맡을게':'img/staff-info/skills/43.webp?h=e9b36df3',
+  '밭 한 바퀴':'img/staff-info/skills/44.webp?h=2901d507',
+  '따끈따끈':'img/staff-info/skills/45.webp?h=575bff15',
+  '앞장서기':'img/staff-info/skills/46.webp?h=f0517aa1',
+  '겁내지 마!':'img/staff-info/skills/47.webp?h=c97c0097',
+  '조약돌 지압탕':'img/staff-info/skills/48.webp?h=9b07cb6f',
+  '이상한 거 찾았다':'img/staff-info/skills/49.webp?h=28013e65',
+  '돌 줍기':'img/staff-info/skills/50.webp?h=00f0440f',
+  '콧물 발사':'img/staff-info/skills/51.webp?h=31b83aa0',
+  '줄줄이 배달':'img/staff-info/skills/52.webp?h=7a6e4147',
+  '납작 찜질':'img/staff-info/skills/53.webp?h=c39f818f',
+  '무작정 직진':'img/staff-info/skills/54.webp?h=77071ed5',
+  '대신 밟히기':'img/staff-info/skills/55.webp?h=f6092a08',
+  '파종 · MSG 추가':'img/staff-info/skills/56.webp?h=c9ae9603',
+  '영양제 살포 · 자연의 맛':'img/staff-info/skills/57.webp?h=9d742f2c',
+  '잎날 가르기':'img/staff-info/skills/58.webp?h=8b2197fd',
+  '덩쿨 채찍':'img/staff-info/skills/59.webp?h=4f719bf2',
+  '광합성':'img/staff-info/skills/60.webp?h=2006547a',
+  '죽음의 손길':'img/staff-info/skills/61.webp?h=96533ae3',
+  '죽음의 영혼':'img/staff-info/skills/62.webp?h=69d378b8',
+  '빙의':'img/staff-info/skills/63.webp?h=46bcdd82',
+  '크루시오':'img/staff-info/skills/64.webp?h=cd4ba611',
+  '임페리오':'img/staff-info/skills/65.webp?h=5cff5d15',
+  '아브라케다브라':'img/staff-info/skills/66.webp?h=43bf44d4',
+};
 const STAFF_ART=['img/shop/staff-dummy/e.webp?h=bd7b2070','img/shop/staff-dummy/d.webp?h=b4186c10','img/shop/staff-dummy/c.webp?h=5d7e4817','img/shop/staff-dummy/a.webp?h=2079b532','img/shop/staff-dummy/s.webp?h=69e81eb2'];
 const STAFF_BASE=[[30,0.3,60,0.5],[45,0.45,90,0.75],[68,0.68,135,1.1],[101,1,203,1.7],[152,1.5,304,2.5]];
 const STAFF_COST=[0,30,70], STAFF_STAR=[0,100,138,180];
@@ -7919,7 +8052,7 @@ for(const [id,name,tier,places,life,skills] of [
   ["bloom","전설 1",3,["식당","농장"],[["파종 · MSG 추가","농장은 성장 시간 10% 감소, 식당은 판매가 5% 증가"],["영양제 살포 · 자연의 맛","농장은 성장 시간 5% 추가 감소, 식당은 판매가 5% 추가 증가"]],[["잎날 가르기","3턴마다 공격력의 0.8배 피해를 준다."],["덩쿨 채찍","4턴마다 공격력의 1.3배 피해를 준다."],["광합성","5턴마다 직원 체력의 8%만큼 주인을 회복한다."]]],
   ["dusk","레전드 1",4,["농장"],[["죽음의 손길","밤에 심은 작물의 생산량 3배"],["죽음의 영혼","밤에 심은 작물의 성장 시간 30% 감소"]],[["빙의","적의 공격을 받으면 30% 확률로 마력 1을 얻는다. 막거나 반사한 공격도 포함한다."],["크루시오","5턴마다 3턴 동안 매 턴 공격력의 50%만큼 피해를 준다."],["임페리오","4턴마다 적의 공격을 무효화하고 원래 공격력만큼 반사한다."],["아브라케다브라","8턴마다 일반 적을 즉사시키고 정예는 최대 체력의 50%, 보스는 30%만큼 피해를 준다."]]]
 ]){
-  STAFF.push({id,name,tier,grade:STAFF_GRADES[tier][0],art:STAFF_ART[tier],places,life,skills});
+  STAFF.push({id,name,tier,grade:STAFF_GRADES[tier][0],art:id==='knight'?KNIGHT_ART[1].stand:STAFF_ART[tier],places,life,skills});
 }
 const STAFF_BY_ID=new Map(STAFF.map(item=>[item.id,item]));
 function staffStats(s,id){
@@ -8076,6 +8209,8 @@ function chamusaeBook(s){
 // 업데이트 뉴스는 최신 기사가 맨 위.
 /* DEV_ONLY_START */
 const DEV_NEWS=[
+  {v:'2.4',id:'dev-p1.8.7-v2.4',date:'2026.12.26',time:'22:58',sections:[
+    {title:'직원 정보창이 바뀌었어요',notes:['직원 관리와 동료 편성에는 보유한 직원만 나와요. 스킬 그림을 누르면 효과와 해금 조건을 볼 수 있어요.','버려진 기사는 성급에 따라 초상화가 달라져요. 직원 정보창에서 농장에 배치하면 밭을 지키고, 배치를 해제하면 쉬어요.']}]},
   {v:'2.3',id:'dev-p1.8.7-v2.3',date:'2026.12.26',time:'21:04',sections:[
     {title:'카트 경주의 드리프트가 바뀌었어요',notes:['이제 드리프트 버튼을 누르고 있는 동안만 미끄러져요. 버튼을 떼면 곧 드리프트가 끝나요.']}]},
   {v:'2.2',id:'dev-p1.8.7-v2.2',date:'2026.12.26',time:'20:48',sections:[
@@ -14599,7 +14734,7 @@ const WORLD={"phases":{"dawn":{"bg":"img/sky/dawn/bg.webp?h=bd87ecd8","top":"#10
 // ===== ASSET HASH START =====
 // tools/prep-assets.py 가 만든 값. 손으로 고치지 말고 도구를 다시 돌린다.
 const ASSET_HASH={"img/items/bat-wing.webp":"f74f3e53","img/items/boar-meat.webp":"dcbe74d4","img/items/bone.webp":"147b8ef5","img/items/borders/border-hero.webp":"fbe3a385","img/items/borders/border-high.webp":"4d4f9d0c","img/items/borders/border-legend.webp":"18de10a6","img/items/borders/border-legendary.webp":"54fd6944","img/items/borders/border-rare.webp":"dae0d267","img/items/borders/border-uncommon.webp":"5958eb5e","img/items/borders/border-unique.webp":"a9ead758","img/items/broken-arrow.webp":"a6e75e33","img/items/crops/blueberry.webp":"e5625b9a","img/items/crops/carrot.webp":"7aa0de53","img/items/crops/corn.webp":"48c45b2a","img/items/crops/eggplant.webp":"37cef832","img/items/crops/flame-chili.webp":"a8414a68","img/items/crops/galaxy-bean.webp":"56d8524e","img/items/crops/ghost-pumpkin.webp":"f74b68ff","img/items/crops/golden-wheat.webp":"f4c78bad","img/items/crops/moonlight-lotus.webp":"d53b99c4","img/items/crops/moonlight-mushroom.webp":"3ea1380e","img/items/crops/phoenix-fruit.webp":"6d52f58b","img/items/crops/potato.webp":"8027bd8d","img/items/crops/pumpkin.webp":"73423568","img/items/crops/radish.webp":"4851a894","img/items/crops/rainbow-corn.webp":"97f23399","img/items/crops/solar-watermelon.webp":"9a3e745f","img/items/crops/starlight-grape.webp":"77477640","img/items/crops/sunset-apple.webp":"320bc307","img/items/crops/sunset-peach.webp":"770bbd19","img/items/crops/sunshine-melon.webp":"7d777973","img/items/crops/sunshine-strawberry.webp":"b95d4f43","img/items/crops/sweet-potato.webp":"dd9aa394","img/items/crops/tomato.webp":"86eed6b8","img/items/crops/twilight-pomegranate.webp":"a4fab417","img/items/goblin-dagger.webp":"48817cb5","img/items/gravel.webp":"b79af797","img/items/leaf.webp":"79e6ed87","img/items/leather.webp":"12abd248","img/items/mana-stone-fragment.webp":"3b184e02","img/items/pebble.webp":"102db566","img/items/rope.webp":"e89bc188","img/items/rusty-key.webp":"8ff28b7c","img/items/skeleton-bone-fragment.webp":"b32f0831","img/items/slime-jelly.webp":"4bcab4a1","img/items/spider-silk.webp":"1a4d430a","img/items/troll-hide.webp":"279d79ed","img/items/twig.webp":"edd6e24c","img/items/venom-stinger.webp":"888a5b48","img/items/wild-mushroom.webp":"9e6d0295","img/items/wolf-tooth.webp":"4cb3d9af","img/items/worn-glove.webp":"50a10c83","img/farm/crops-0.webp":"0d7b9b85","img/farm/crops-1.webp":"a52b7fd8","img/farm/crops-2.webp":"8e56f818","img/farm/crops-3.webp":"9c175c40","img/farm/crops-4.webp":"67f110b3","img/farm/crops-5.webp":"58592b1e","img/farm/crops-6.webp":"18f9c3bf","img/farm/crops-7.webp":"68ae43f1","img/farm/ground.webp":"7a64bcad","img/farm/meadow/basket.webp":"f8bfa76a","img/farm/meadow/decor.webp":"4422dde9","img/farm/meadow/shoot.webp":"9d486029","img/farm/meadow/wheat.webp":"e5cfcb7a","img/farm/meadow/wood.webp":"8cdf0e75","img/farm/still.webp":"98f250ed","img/farm/unknown-seed.webp":"2614c57f","img/farm/wind.webp":"ff7b8cb7","img/guestbook/catalog/anonymous-guest.webp":"46137f7e","img/guestbook/catalog/bag.webp":"54bc5551","img/guestbook/catalog/chest.webp":"7acd99be","img/guestbook/catalog/mushroom-soup.webp":"1b58e33c","img/guestbook/catalog/oakleaf-potion.webp":"a4b8ea3a","img/guestbook/catalog/wooden-cookbook.webp":"d4413820","img/tutorial/bag-items.webp":"c3bcd972","img/tutorial/bathing.webp":"cdc91759","img/tutorial/guest-cards.webp":"0db8839f","img/tutorial/item-sale.webp":"d454b4b7","img/tutorial/merchant-level.webp":"1d96952d","img/tutorial/merchant-loot.webp":"37206ff0","img/tutorial/merchant-shelf.webp":"fdba49d0","img/tutorial/merchant-visit.webp":"119f0df1","img/tutorial/return-gift.webp":"7e9337f1","img/tutorial/spring-hours.webp":"d473d2b6","img/tutorial/walking.webp":"78d61a86","img/restaurant/order-tickets/apple-carrot-juice.webp":"bdc9aefc","img/restaurant/order-tickets/baked-apple.webp":"6e935cc7","img/restaurant/order-tickets/bean-bone-stew.webp":"591548c8","img/restaurant/order-tickets/bean-stew.webp":"7514d1a3","img/restaurant/order-tickets/blueberry-jam.webp":"0f2202de","img/restaurant/order-tickets/blueberry-pudding.webp":"0146f139","img/restaurant/order-tickets/boar-barbecue.webp":"5b283480","img/restaurant/order-tickets/bone-soup.webp":"a6143b28","img/restaurant/order-tickets/braised-radish.webp":"1935e398","img/restaurant/order-tickets/candied-sweet-potato.webp":"7d10e6e6","img/restaurant/order-tickets/carrot-sticks.webp":"e031231e","img/restaurant/order-tickets/chili-stir-fry.webp":"c582e9b6","img/restaurant/order-tickets/chill.webp":"e8b8ca3d","img/restaurant/order-tickets/coin.webp":"88a29548","img/restaurant/order-tickets/cookbook.webp":"ba677bdd","img/restaurant/order-tickets/corn-soup.webp":"6f5420bd","img/restaurant/order-tickets/crate.webp":"8b0db1d5","img/restaurant/order-tickets/eggplant-wing-stir-fry.webp":"a8cbcdbb","img/restaurant/order-tickets/flip.webp":"d02654fc","img/restaurant/order-tickets/frame.webp":"ea5044f6","img/restaurant/order-tickets/fried-bat-wings.webp":"e3facc88","img/restaurant/order-tickets/fruit-shaved-ice.webp":"bf516d6b","img/restaurant/order-tickets/fruit-stew.webp":"a4c360aa","img/restaurant/order-tickets/grape-jelly.webp":"4b15e0b2","img/restaurant/order-tickets/grape-juice.webp":"c423a21f","img/restaurant/order-tickets/grilled-corn.webp":"4b8adc28","img/restaurant/order-tickets/grilled-eggplant.webp":"8989d3e9","img/restaurant/order-tickets/grilled-mushrooms.webp":"fea7287e","img/restaurant/order-tickets/header.webp":"6d5e2600","img/restaurant/order-tickets/lock.webp":"1221cb09","img/restaurant/order-tickets/lotus-set.webp":"c8ecee07","img/restaurant/order-tickets/lotus-tea.webp":"3a728406","img/restaurant/order-tickets/melon-shaved-ice.webp":"f71b3c7d","img/restaurant/order-tickets/mushroom-pudding.webp":"8dca65e5","img/restaurant/order-tickets/mushroom-risotto.webp":"b0a8cd69","img/restaurant/order-tickets/mushroom-skewers.webp":"55c64d1a","img/restaurant/order-tickets/panel-wood.webp":"7ae26fc8","img/restaurant/order-tickets/peach-pie.webp":"e232c119","img/restaurant/order-tickets/pomegranate-jelly.webp":"500f1b06","img/restaurant/order-tickets/popcorn.webp":"e6b3c960","img/restaurant/order-tickets/potato-mushroom-stir-fry.webp":"079fb280","img/restaurant/order-tickets/preserved-peaches.webp":"82a638f8","img/restaurant/order-tickets/pumpkin-pie.webp":"d2a0e75c","img/restaurant/order-tickets/pumpkin-porridge.webp":"959f7db2","img/restaurant/order-tickets/pumpkin-pudding.webp":"a8a75815","img/restaurant/order-tickets/radish-bone-soup.webp":"ab1ab182","img/restaurant/order-tickets/restaurant-lv1.webp":"f4768ff1","img/restaurant/order-tickets/restaurant-lv2-preview.webp":"ae735483","img/restaurant/order-tickets/roasted-fruit.webp":"aedbbdcd","img/restaurant/order-tickets/roasted-pumpkin.webp":"deb0a898","img/restaurant/order-tickets/roasted-sweet-potato.webp":"957c3b73","img/restaurant/order-tickets/shelf-frame.webp":"9944a494","img/restaurant/order-tickets/shelf-plate.webp":"adf6ea00","img/restaurant/order-tickets/shelf-wood.webp":"8cdf0e75","img/restaurant/order-tickets/slime-pudding.webp":"bc7a50eb","img/restaurant/order-tickets/spicy-wing-stir-fry.webp":"449c476c","img/restaurant/order-tickets/steamed-potato.webp":"f627f895","img/restaurant/order-tickets/stir.webp":"9d29bb16","img/restaurant/order-tickets/strawberry-jelly.webp":"a204b92c","img/restaurant/order-tickets/strawberry-skewers.webp":"8d401fc2","img/restaurant/order-tickets/tomato-mushroom-stew.webp":"40525449","img/restaurant/order-tickets/tomato-soup.webp":"6020f710","img/restaurant/order-tickets/upgrade.webp":"0246a528","img/restaurant/order-tickets/watermelon-punch.webp":"040007eb","img/restaurant/order-tickets/watermelon-strawberry-punch.webp":"00029916","img/restaurant/order-tickets/wheat-porridge.webp":"f97f0d6b","img/battle/allies.webp":"1eb56e3f","img/battle/ally-bar.webp":"2ac9d96c","img/battle/ally-bubble.webp":"9f5483af","img/battle/armor-1.webp":"384faba1","img/battle/armor-2.webp":"11ba925f","img/battle/armor-3.webp":"e26c2c9a","img/battle/armor-4.webp":"6968f803","img/battle/armor-5.webp":"4c01b2da","img/battle/armor-6.webp":"0c096ba9","img/battle/armor-7.webp":"fe47e9a6","img/battle/axe-1.webp":"475b49b3","img/battle/axe-2.webp":"7c4d43a8","img/battle/axe-3.webp":"007a52b9","img/battle/axe-4.webp":"79cfa707","img/battle/axe-5.webp":"e1a5fcf6","img/battle/axe-6.webp":"c5d17ef1","img/battle/axe-7.webp":"f1d8d36e","img/battle/board.webp":"11431cb1","img/battle/boulder-1.webp":"c8fc3b44","img/battle/boulder-2.webp":"c9161d90","img/battle/boulder-3.webp":"63a6fdb6","img/battle/boulder-4.webp":"39181282","img/battle/boulder-5.webp":"cb5cbddb","img/battle/bow-1.webp":"47bdc2b6","img/battle/bow-2.webp":"96b27a70","img/battle/bow-3.webp":"842017eb","img/battle/bow-4.webp":"f2eb921f","img/battle/bow-5.webp":"3a598d2f","img/battle/bow-6.webp":"a174acfd","img/battle/bow-7.webp":"22578dfa","img/battle/chests/armor.webp":"54b7c88c","img/battle/chests/weapon.webp":"4ce85d99","img/battle/discard.webp":"93f00b26","img/battle/doping-1.webp":"6b9934ca","img/battle/doping-2.webp":"6829dc95","img/battle/doping-3.webp":"ce60fe76","img/battle/doping-4.webp":"d12195a8","img/battle/doping-5.webp":"238ddd8a","img/battle/enemies.webp":"013d895a","img/battle/focus-1.webp":"0595b869","img/battle/focus-2.webp":"1addbbf9","img/battle/focus-3.webp":"4d64dc89","img/battle/focus-4.webp":"9806a9bf","img/battle/focus-5.webp":"df4acdd7","img/battle/forest.webp":"79dbb874","img/battle/heavyKick-1.webp":"53ab124b","img/battle/heavyKick-2.webp":"c4c0b74b","img/battle/heavyKick-3.webp":"5e59a1e9","img/battle/heavyKick-4.webp":"4ea15826","img/battle/heavyKick-5.webp":"ae119d38","img/battle/heavyPunch-1.webp":"9a8a47aa","img/battle/heavyPunch-2.webp":"24fa5cd7","img/battle/heavyPunch-3.webp":"5b850778","img/battle/heavyPunch-4.webp":"da30eb18","img/battle/heavyPunch-5.webp":"ba4153af","img/battle/heavySwing-1.webp":"c591568e","img/battle/heavySwing-2.webp":"29d858e2","img/battle/heavySwing-3.webp":"221edf7a","img/battle/heavySwing-4.webp":"458dd717","img/battle/heavySwing-5.webp":"d0ab56f0","img/battle/helm-1.webp":"329a653d","img/battle/helm-2.webp":"dd023617","img/battle/helm-3.webp":"5ebc0cef","img/battle/helm-4.webp":"b9475b7b","img/battle/helm-5.webp":"d8a75fee","img/battle/helm-6.webp":"c827a5dd","img/battle/helm-7.webp":"8c2b5e6d","img/battle/home.json":"64c3264e","img/battle/home.webp":"1f3e352a","img/battle/kick-1.webp":"da988a6d","img/battle/kick-2.webp":"3f474538","img/battle/kick-3.webp":"d86f766f","img/battle/kick-4.webp":"e37989d7","img/battle/kick-5.webp":"4c48e349","img/battle/lunch-1.webp":"8de0bee5","img/battle/lunch-2.webp":"412fe073","img/battle/lunch-3.webp":"c514cdba","img/battle/lunch-4.webp":"2e04d3fe","img/battle/lunch-5.webp":"ddf0d53e","img/battle/magic.webp":"038847cd","img/battle/overview.json":"bbcca0ca","img/battle/overview.webp":"963897f1","img/battle/preparation.json":"0945483d","img/battle/preparation.webp":"ded5473d","img/battle/punch-1.webp":"9b6f3292","img/battle/punch-2.webp":"8e983fc9","img/battle/punch-3.webp":"22d80460","img/battle/punch-4.webp":"e647d7bc","img/battle/punch-5.webp":"3fbca17b","img/battle/queue.webp":"4b653020","img/battle/rest-1.webp":"e4a952c9","img/battle/rest-2.webp":"88fa9283","img/battle/rest-3.webp":"de941a26","img/battle/rest-4.webp":"4b7275bd","img/battle/rest-5.webp":"301ace42","img/battle/route.webp":"4c7e53ef","img/battle/shield-1.webp":"547074a7","img/battle/shield-2.webp":"e235547b","img/battle/shield-3.webp":"3b302083","img/battle/shield-4.webp":"7881b122","img/battle/shield-5.webp":"cb977808","img/battle/shield-6.webp":"4ea44f62","img/battle/shield-7.webp":"fc078a09","img/battle/smash-1.webp":"fe381432","img/battle/smash-2.webp":"4a373f11","img/battle/smash-3.webp":"5e25fcee","img/battle/smash-4.webp":"6f081f7f","img/battle/smash-5.webp":"5d986f2d","img/battle/stone-1.webp":"30711cdc","img/battle/stone-2.webp":"8356ed43","img/battle/stone-3.webp":"7235be29","img/battle/stone-4.webp":"63a7291d","img/battle/stone-5.webp":"91396ea9","img/battle/summon.webp":"e390c42d","img/battle/swing-1.webp":"5e8d9e80","img/battle/swing-2.webp":"3769db57","img/battle/swing-3.webp":"93e52044","img/battle/swing-4.webp":"6bd9a348","img/battle/swing-5.webp":"4dcd8298","img/battle/sword-1.webp":"1444c010","img/battle/sword-2.webp":"cf64e1a8","img/battle/sword-3.webp":"a24f12f1","img/battle/sword-4.webp":"8adfa36f","img/battle/sword-5.webp":"90182fc8","img/battle/sword-6.webp":"22227a51","img/battle/sword-7.webp":"cbb62ad3","img/battle/thrust-1.webp":"09c6792e","img/battle/thrust-2.webp":"d1f33fbc","img/battle/thrust-3.webp":"657a81fc","img/battle/thrust-4.webp":"dc4c23b7","img/battle/thrust-5.webp":"c7e26b64","img/battle/triple-1.webp":"71d562cc","img/battle/triple-2.webp":"bc9525ac","img/battle/triple-3.webp":"5a66f1cb","img/battle/triple-4.webp":"49e6cea7","img/battle/triple-5.webp":"6effcd8c","img/battle/vfx/armor_base.webp":"27a68530","img/battle/vfx/armor_enhanced.webp":"fd3a24ef","img/battle/vfx/armor_high.webp":"1201798a","img/battle/vfx/armor_ultimate.webp":"972c1048","img/battle/vfx/axe_base.webp":"dcef0b9c","img/battle/vfx/axe_enhanced.webp":"f3cf4baa","img/battle/vfx/axe_high.webp":"1d3a5022","img/battle/vfx/axe_ultimate.webp":"8c6f5c91","img/battle/vfx/block_base.webp":"327cf59c","img/battle/vfx/boulder_base.webp":"591a70cd","img/battle/vfx/boulder_enhanced.webp":"3c667452","img/battle/vfx/boulder_ultimate.webp":"4db61e09","img/battle/vfx/bow_base.webp":"5cbe60b0","img/battle/vfx/bow_enhanced.webp":"59480c34","img/battle/vfx/bow_high.webp":"90fdc535","img/battle/vfx/bow_ultimate.webp":"f9ec9202","img/battle/vfx/doping_base.webp":"0e907bf2","img/battle/vfx/doping_enhanced.webp":"253e113f","img/battle/vfx/doping_ultimate.webp":"45682443","img/battle/vfx/enemy_hit_base.webp":"667a347b","img/battle/vfx/focus_base.webp":"87a713d9","img/battle/vfx/focus_enhanced.webp":"54df2ae7","img/battle/vfx/focus_ultimate.webp":"f1be5a4e","img/battle/vfx/frames.json":"9e3e9331","img/battle/vfx/heavyKick_base.webp":"351c1590","img/battle/vfx/heavyKick_enhanced.webp":"87e4ac65","img/battle/vfx/heavyKick_ultimate.webp":"07596023","img/battle/vfx/heavyPunch_base.webp":"a74afeb0","img/battle/vfx/heavyPunch_enhanced.webp":"32a82933","img/battle/vfx/heavyPunch_ultimate.webp":"03ed6599","img/battle/vfx/heavySwing_base.webp":"9bae5a5b","img/battle/vfx/heavySwing_enhanced.webp":"7c682986","img/battle/vfx/heavySwing_ultimate.webp":"ea3b3bd6","img/battle/vfx/helm_base.webp":"2645c618","img/battle/vfx/helm_enhanced.webp":"3e9a408c","img/battle/vfx/helm_high.webp":"2142de5c","img/battle/vfx/helm_ultimate.webp":"716cfeec","img/battle/vfx/kick_base.webp":"50601344","img/battle/vfx/kick_enhanced.webp":"62d1bde1","img/battle/vfx/kick_ultimate.webp":"75fee0d2","img/battle/vfx/lunch_base.webp":"c1c9e62b","img/battle/vfx/lunch_enhanced.webp":"5d84a6b4","img/battle/vfx/lunch_ultimate.webp":"f1d70581","img/battle/vfx/punch_base.webp":"c9fb5e98","img/battle/vfx/punch_enhanced.webp":"48e0933c","img/battle/vfx/punch_ultimate.webp":"f9bf31a1","img/battle/vfx/rest_base.webp":"61c10901","img/battle/vfx/rest_enhanced.webp":"e561e515","img/battle/vfx/rest_ultimate.webp":"b52e602a","img/battle/vfx/shield_base.webp":"b8c8cb10","img/battle/vfx/shield_break_base.webp":"a3bccfbb","img/battle/vfx/shield_enhanced.webp":"17ce075e","img/battle/vfx/shield_high.webp":"1d934e31","img/battle/vfx/shield_ultimate.webp":"3a759655","img/battle/vfx/smash_base.webp":"1eac83d4","img/battle/vfx/smash_enhanced.webp":"b1bfbefc","img/battle/vfx/smash_ultimate.webp":"4b7fd322","img/battle/vfx/stone_base.webp":"dc7a23a7","img/battle/vfx/stone_enhanced.webp":"753514df","img/battle/vfx/stone_ultimate.webp":"40d9106d","img/battle/vfx/swing_base.webp":"022819ec","img/battle/vfx/swing_enhanced.webp":"3f29760d","img/battle/vfx/swing_ultimate.webp":"4fb5619c","img/battle/vfx/sword_base.webp":"74b03cca","img/battle/vfx/sword_enhanced.webp":"d4d9aa0a","img/battle/vfx/sword_high.webp":"0433cd84","img/battle/vfx/sword_ultimate.webp":"0c9ff17b","img/battle/vfx/thrust_base.webp":"081147c8","img/battle/vfx/thrust_enhanced.webp":"2728e022","img/battle/vfx/thrust_ultimate.webp":"34ea2e71","img/battle/vfx/triple_base.webp":"e6d81d83","img/battle/vfx/triple_enhanced.webp":"f6556cbd","img/battle/vfx/triple_ultimate.webp":"ad57a280","audio/battle-1.m4a":"65bacacf","audio/battle-2.m4a":"b6f92533","audio/battle-3.m4a":"0f11bac4","audio/battle-4.m4a":"0a49204b","audio/battle-5.m4a":"36e1482f","audio/battle-6.m4a":"899a6645","audio/battle-7.m4a":"f271e17e","audio/battle-8.m4a":"90a0d57f","audio/battle-9.m4a":"f1fd0691","audio/inn-theme-2.mp3":"de4b79db","audio/inn-theme-3.mp3":"cd58d405","audio/inn-theme-4.mp3":"67d60e5f","audio/inn-theme-5.mp3":"94db9525","audio/inn-theme.mp3":"4001084b","audio/shop-1.m4a":"24cab566","audio/shop-2.m4a":"23a576ed","audio/shop-3.m4a":"4ac39966","audio/starlight.m4a":"8d1965e3"};
-const BUILD='90f5e8582082';
+const BUILD='270a3bdca093';
 // ===== ASSET HASH END =====
 // Every picture and font address carries a fingerprint of the file, so a changed file is fetched
 // at once and an unchanged one stays cached. Addresses written in this file are stamped by the tool;
@@ -19650,14 +19785,32 @@ function staffEntry(shop=false){
 function openStaffBook(party=false){
   if(!staffOpen(state)||!activeWriter())return;
   const b=state.battle,owned=id=>state.staff[id],fns=['농장','식당'];
-  const roster=[...STAFF].sort((a,b)=>Number(!!owned(b.id))-Number(!!owned(a.id))||b.tier-a.tier);
-  let selected=roster[0].id,mode='',onlyOwned=false;
+  const roster=STAFF.filter(d=>owned(d.id)).sort((a,b)=>b.tier-a.tier);
+  let selected=roster[0]?.id,mode='';
   const btn=(act,label,opts='')=>'<button type="button" data-staff="'+esc(act)+'" '+opts+'>'+label+'</button>';
   const pressed=x=>'aria-pressed="'+!!x+'"';
   const locked=x=>x?'disabled':'';
   const tone=['#ac9574','#75b997','#9d82cd','#de8d34','#d56859'];
   const num=n=>Number(n.toFixed(2)).toLocaleString('ko-KR');
-  const skill=(def,i)=>i<2?def.life[i]:def.skills[i-2];
+  function skillInfo(def,i){
+    const life=i<def.life.length,slot=life?i:i-def.life.length;
+    const [name,text]=(life?def.life:def.skills)[slot];
+    const {lv,star}=staffStats(state,def.id);
+    const needs=life?(slot?'2성':''):(['','Lv.40','Lv.60','2성 · Lv.100'][slot]);
+    const ready=life?(!slot||star>=2):[true,lv>=40,lv>=60,lv>=100&&star>=2][slot];
+    return {name,text,needs,ready,kind:life?'생활':'전투',icon:STAFF_ICONS[name]};
+  }
+  function skillButton(def,i){
+    const s=skillInfo(def,i);
+    return btn('skill-'+i,'<img src="'+s.icon+'" alt="">','class="crew-skill'+(s.ready?'':' crew-locked')+'" data-kind="'+s.kind+'" aria-haspopup="dialog" aria-label="'+esc(s.kind+' 스킬 '+s.name+(s.ready?'':' · '+s.needs+' 해금'))+'"');
+  }
+  function skillDialog(book,i){
+    const def=STAFF_BY_ID.get(selected),s=skillInfo(def,i),dialog=book.querySelector('.crew-dialog');
+    dialog.innerHTML='<section class="crew-explain"><header><img src="'+s.icon+'" alt=""><div><small>'+s.kind+' 스킬</small><h3 id="staff-skill-name">'+esc(s.name)+'</h3></div>'
+      +btn('hide','','class="crew-x" aria-label="스킬 설명 닫기" autofocus')+'</header><p>'+esc(s.text)+'</p>'
+      +(s.needs?'<div class="crew-requirement">'+(s.ready?'해금 완료':'해금 조건')+' · '+s.needs+'</div>':'')+'</section>';
+    dialog.showModal();
+  }
   function ability(f,tier){
     if(tier<1)return '생활 스킬만 적용';
     let info=f==='농장'?['자동 수확','빈 밭 알림','자동 심기','전설까지 심기 · 매일 작물 5개']:
@@ -19666,35 +19819,41 @@ function openStaffBook(party=false){
     return info.slice(0,tier).join(' · ');
   }
   function details(def){
-    const {id,name,life,places,grade,tier,art}=def,me=owned(id);
-    const stats=me?staffStats(state,id):{lv:1,star:1,atk:STAFF_BASE[tier][0],hp:STAFF_BASE[tier][2]};
-    const {star,lv,atk,hp,progress,need}=stats,cost=STAFF_COST[star];
-    const skills=Array.from({length:6},(_,i)=>{
-      const slot=skill(def,i),available=me&&[true,star>=2,true,lv>=40,lv>=60,lv>=100&&star>=2][i];
-      const type=i<2?'생활':'전투',title=slot?slot[0]:'없음';
-      const req=['기본','2성','기본','Lv.40','Lv.60','2성 · Lv.100'][i];
-      return btn('skill-'+i,'<b>'+type+'</b>'+title+'<small>'+(slot&&!available?req:'')+'</small>',
-        !slot?'disabled':available?'':'class="dim" aria-label="'+title+' · 잠김 · '+req+'"');
-    }).join('');
+    if(!def)return '<div class="team-empty">보유한 직원이 없습니다.</div>';
+    const {id,name,places,grade,tier}=def,me=owned(id);
+    const {star,lv,atk,hp,progress,need}=staffStats(state,id),cost=STAFF_COST[star];
+    const skills=Array.from({length:def.life.length+def.skills.length},(_,i)=>skillButton(def,i));
+    const stars='<div class="crew-stars" role="img" aria-label="'+star+'성">'+[1,2,3].map(n=>'<i class="crew-star'+(n<=star?' lit':'')+'"></i>').join('')+'</div>';
+    const badges=places.map(f=>'<span class="crew-job">'+(f==='농장'?'<img src="img/farm/meadow/wheat.webp?h=e5cfcb7a" alt="">':'')+f+'</span>').join('');
+    const pose=me.place==='농장'?'farm':'idle';
+    const figure=id==='knight'?'<span class="crew-art" style="background-image:url('+KNIGHT_ART[star][pose]+')"></span>':
+      '<img class="crew-original" src="'+def.art+'" alt="">';
     const assignment=places.map(f=>{
-      const n=staffAt(state,f).length,cap=staffCapacity(state,f),here=me?.place===f;
-      return btn('place-'+f,f+' '+(here?'해제':cap?'배치':'미건설')+' '+n+'/'+cap,pressed(here)+' '+locked(!me||!here&&n>=cap));
+      const n=staffAt(state,f).length,cap=staffCapacity(state,f),here=me.place===f;
+      return btn('place-'+f,f+' '+(here?'해제':cap?'배치':'미건설')+' '+n+'/'+cap,pressed(here)+' '+locked(!here&&n>=cap));
     }).join('');
     const inCrew=b.crew?.includes(id),limit=crewLimit(b);
-    const crew=party?btn('crew',inCrew?'편성 해제':'동료로 편성',pressed(inCrew)+' '+locked(!me||!inCrew&&b.crew?.length>=limit)):'';
-    return '<div class="team-row team-spread"><div class="team-row">'+places.map(f=>'<span class="team-tag">'+f+'</span>').join('')+'</div>'
-      +'<strong>'+grade+'</strong></div><div class="team-hero"><div class="team-picture '+(!me?'missing':me.place?'working':'')+'">'
-      +'<img alt="" src="'+art+'"></div><div class="team-stats"><div class="team-stars">'+(me?'★'.repeat(star):'미보유 · 1성 기준')+'</div>'
-      +'<div class="team-row team-spread"><h3 class="team-name">'+name+'</h3><span>Lv.'+lv+'</span></div>'
-      +'<div class="team-row team-spread"><span>체력 '+num(hp)+'</span><span>공격력 '+num(atk)+'</span></div>'
-      +(me?'<progress max="'+need+'" value="'+Math.min(progress,need)+'"></progress><small>'+(lv===200?'최고 레벨':'경험치 '+num(progress)+' / '+need+(lv>=state.keeper.lv?' · 주인 레벨 제한':''))+'</small>'
-      +'<div class="team-row team-spread"><span>조각 '+me.pieces+(cost?' / '+cost:'')+'</span>'
-      +(cost?btn('evolve',(star+1)+'성 진화',locked(me.pieces<cost)):'최종 진화')+'</div>':'<p class="team-note">상점에서 여관 티켓으로 뽑을 수 있어요.</p>')
-      +'</div></div><div class="team-row team-buttons">'+(party?crew:assignment)+'</div>'
-      +'<div class="team-skills">'+skills+'</div>'
-      +'<p class="team-note">'+(party?'편성 '+(b.crew?.length||0)+' / '+limit+'명 · '+(b.crew||[]).map(id=>STAFF_BY_ID.get(id).name).join(', '):
-        me?.place?me.place+' 근무 중 · '+ability(me.place,tier)+(me.day===kstDay()?' · 오늘 보상 지급 완료':''):'배치한 직원도 전투에 함께 갈 수 있어요.')+'</p>'
-      +'<p class="team-note">'+(party?'동료가 부족해도 도전할 수 있어요.':'2성은 기본 능력치 +38%, 3성은 +80% · 스킬 계수는 같아요.')+'</p>';
+    const crew=btn('crew',inCrew?'편성 해제':'동료로 편성',pressed(inCrew)+' '+locked(!inCrew&&b.crew?.length>=limit));
+    const status=me.place?me.place+' 근무 중':'대기 중';
+    return '<div class="crew-view"><article class="crew-card" aria-label="'+esc(name)+' 직원 정보" data-pose="'+pose+'"'+(me.place?' data-working':'')+'>'
+      +'<div class="crew-top"><div class="crew-places">'+badges+'</div>'+stars+'<span class="crew-grade" style="--grade:'+tone[tier]+'">'+grade+'</span></div>'
+      +'<div class="crew-stage" aria-hidden="true">'+figure+'</div><div class="crew-status">'+status+'</div>'
+      +'<div class="crew-id"><h3 class="crew-name'+(name.length>7?' crew-long':'')+'">'+esc(name)+'</h3><span class="crew-level">Lv. '+lv+'</span></div>'
+      +'<div class="crew-bottom"><div class="crew-values"><div><i class="crew-heart" aria-hidden="true"></i>체력<strong>'+num(hp)+'</strong></div>'
+      +'<div><img class="crew-sword" src="img/battle/sword-1.webp?h=1444c010" alt="">공격력<strong>'+num(atk)+'</strong></div></div>'
+      +'<div class="crew-grid'+(skills.length>4?' crew-six':'')+'" role="group" aria-label="스킬">'+skills.join('')+'</div></div></article>'
+      +'<div class="crew-side"><section><div class="crew-caption"><strong>'+(party?'동료 편성':'근무지')+'</strong><b>'
+      +(party?(b.crew?.length||0)+' / '+limit+'명':me.place||'미배치')+'</b></div>'
+      +(party?crew:assignment)
+      +(party?'<p>'+((b.crew||[]).map(key=>esc(STAFF_BY_ID.get(key).name)).join(', ')||'편성한 동료가 없습니다.')+'</p>':
+        me.place?'<p>'+ability(me.place,tier)+(me.day===kstDay()?' · 오늘 보상 지급 완료':'')+'</p>':'')+'</section>'
+      +'<section><div class="crew-caption"><strong>성장</strong><b>Lv. '+lv+'</b></div>'
+      +'<div class="crew-line"><span>경험치</span><b>'+(lv===KEEPER_MAX_LEVEL?'최고 레벨':num(progress)+' / '+need)+'</b></div>'
+      +'<progress max="'+need+'" value="'+Math.min(progress,need)+'" aria-label="직원 경험치"></progress>'
+      +(lv>=state.keeper.lv&&lv<KEEPER_MAX_LEVEL?'<small>주인 레벨 제한</small>':'')
+      +'<div class="crew-line"><span>조각</span><b>'+me.pieces+(cost?' / '+cost:'')+'</b></div>'
+      +(cost?btn('evolve',(star+1)+'성 진화',locked(me.pieces<cost)):'<div class="crew-last">최종 진화</div>')
+      +'<small>2성 능력치 +38% · 3성 +80%</small></section></div></div>';
   }
   function settings(f){
     const farm=f==='농장',title=farm?'자동 심기 설정':'자동 요리 설정';
@@ -19713,49 +19872,34 @@ function openStaffBook(party=false){
   }
   function show(reset=false){
     const left=$('.team-list')?.scrollTop||0,top=reset?0:$('.team-page')?.scrollTop||0;
-    const count=roster.filter(d=>owned(d.id)).length;
     const tabs=btn('list','명단',pressed(!mode))+(party?'':fns.map(f=>btn('mode-'+f,f+(state.staffAlerts?.includes(f)?(f==='농장'?' · 빈 밭':' · 품절'):''),pressed(mode===f))).join(''));
-    const cards=roster.filter(d=>!onlyOwned||owned(d.id)).map(d=>{
+    const cards=roster.map(d=>{
       const me=owned(d.id);
-      return btn('pick-'+d.id,'<img src="'+d.art+'" alt=""><span>'+d.name+'</span><small>'+d.grade+' · '+
-        (me?'Lv.'+staffStats(state,d.id).lv+' · '+(party&&b.crew?.includes(d.id)?'편성 중':me.place||'대기'):'미보유')+'</small>',
-        pressed(!mode&&selected===d.id)+' style="--tone:'+tone[d.tier]+'" '+(me?'':'class="missing"'));
+      return btn('pick-'+d.id,'<img src="'+staffFace(d,me.star)+'" alt=""><span>'+esc(d.name)+'</span><small>'+d.grade+' · Lv.'+
+        staffStats(state,d.id).lv+' · '+(party&&b.crew?.includes(d.id)?'편성 중':me.place||'대기')+'</small>',
+        pressed(!mode&&selected===d.id)+' style="--tone:'+tone[d.tier]+'"');
     }).join('');
     const html='<section class="team-book"><header class="team-top team-row"><h2 id="team-title">'+(party?'동료 편성':'직원 관리')+'</h2>'
-      +'<span class="team-count">'+count+' / '+roster.length+'명</span><nav class="team-tabs">'+tabs+'</nav>'
+      +'<span class="team-count">'+roster.length+' / '+STAFF.length+'명</span><nav class="team-tabs">'+tabs+'</nav>'
       +'<button type="button" data-act="close" aria-label="닫기">닫기</button></header>'
-      +'<div class="team-content"><div class="team-list">'+btn('owned','보유 직원만 보기',pressed(onlyOwned)+' '+locked(!count))+cards+'</div>'
+      +'<div class="team-content"><div class="team-list">'+cards+'</div>'
       +'<section class="team-page">'+(mode?settings(mode):details(STAFF_BY_ID.get(selected)))+'</section></div>'
-      +'<aside class="team-tip" hidden></aside></section>';
+      +'<dialog class="crew-dialog" aria-labelledby="staff-skill-name"></dialog></section>';
     openModal(html,'team-title','직원 창 닫기');
-    const book=$('.team-book'),tip=book.querySelector('.team-tip');
+    const book=$('.team-book'),dialog=book.querySelector('.crew-dialog');
     book.querySelector('.team-list').scrollTop=left;
     book.querySelector('.team-page').scrollTop=top;
-    function tooltip(i){
-      const pair=skill(STAFF_BY_ID.get(selected),i);
-      if(!pair)return;
-      tip.innerHTML='<div class="team-row team-spread"><h3>'+pair[0]+'</h3>'+btn('hide','×','aria-label="설명 닫기"')+'</div><p>'+pair[1]+'</p>';
-      tip.hidden=false;
-    }
-    book.onpointerover=e=>{
-      const a=e.target.closest('[data-staff^="skill-"]');
-      if(a&&e.pointerType==='mouse'&&!a.disabled)tooltip(+a.dataset.staff.slice(6));
-    };
     book.onclick=e=>{
+      if(e.target===dialog){dialog.close();return;}
       const el=e.target.closest('[data-staff]');
-      if(!el){tip.hidden=true;return;}
+      if(!el)return;
       e.stopPropagation();
       if(!activeWriter())return;
       const key=el.dataset.staff,i=key.indexOf('-'),cmd=i<0?key:key.slice(0,i),arg=key.slice(i+1);
-      if(cmd==='skill')return tooltip(+arg);
-      if(cmd==='hide'){tip.hidden=true;return;}
+      if(cmd==='skill')return skillDialog(book,+arg);
+      if(cmd==='hide')return dialog.close();
       if(cmd==='pick'){selected=arg;mode='';return show(true);}
       if(cmd==='mode'||cmd==='list'){mode=cmd==='list'?'':arg;return show(true);}
-      if(cmd==='owned'){
-        onlyOwned=!onlyOwned;
-        if(onlyOwned&&!owned(selected))selected=roster[0].id;
-        return show(true);
-      }
       if(cmd==='crew'){
         if(!party||!staffToggleCrew(state,selected))return;
       }else if(cmd==='place'){
@@ -19796,6 +19940,9 @@ function drawStaffOnce(){
 }
 // 뽑기 결과는 이미 저장했다. 화면 전체에 연출을 보여 주고, 건너뛰거나 그림을 못 불러와도 같은 결과로 끝난다.
 function openStaffShow({item,pieces}){
+  /* DEV_ONLY_START */
+  if(item.id==='knight')item={...item,art:KNIGHT_ART[state.staff[item.id]?.star||1].stand};
+  /* DEV_ONLY_END */
   const [deep,base,halo,core]=STAFF_COLORS[staffTone(item)];
   openModal('<div class="staff-show" data-state="loading" style="--deep:'+deep+';--shine:'+core+' 14%,'+halo+' 48%,'+base+' 64%,'+halo+' 90%">'
     +'<h2 class="book-sr" id="staff-show-title">뽑기 결과</h2><canvas aria-hidden="true"></canvas>'
@@ -21971,6 +22118,7 @@ function btScene(v,failed){
       for(const [key,path] of Object.entries(sources))this.load.image(key,asset('img/'+path+'.webp'));
 /* DEV_ONLY_START */
       STAFF_ART.forEach((src,i)=>this.load.image('staff'+i,src));
+      for(const star of [1,2,3])this.load.image('knight-face-'+star,KNIGHT_ART[star].portrait);
 /* DEV_ONLY_END */
       // CSS로 그려지지 않는 전투 화면도 공통 창과 같은 지문의 원화를 읽는다.
       const ui={wood:'img/windows-f/walnut.webp?h=db443e61',rim:'img/windows-f/frame-plain.webp?h=c518e193',
@@ -23103,7 +23251,7 @@ function btScene(v,failed){
     }
 /* DEV_ONLY_START */
     staffPortrait(id,x,y,side){
-      const key='staff'+STAFF_BY_ID.get(id).tier;
+      const key=id==='knight'?'knight-face-'+state.staff[id].star:'staff'+STAFF_BY_ID.get(id).tier;
       if(!this.textures.exists(key))return;
       const pic=this.add.image(x,y,key);
       pic.setScale(side/Math.max(pic.width,pic.height));
