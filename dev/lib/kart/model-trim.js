@@ -138,8 +138,8 @@ function makeBob(env,pale){
 }
 w.InnBobModel=makeBob;
 const original=w.KartOwner.build;
-w.KartOwner.build=function(own,draw){
-  const parts=original.call(this,own,draw);
+w.KartOwner.build=function*(own,draw){
+  const parts=yield* original.call(this,own,draw);
   const eligible=own.hair==='024-black-bob'&&own.face==='027-calm'&&['light','pale'].includes(own.skin)&&!own.hat&&!own.ornament;
   if(eligible)parts.innBob=own.skin;return parts;
 };

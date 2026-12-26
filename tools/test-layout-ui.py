@@ -1860,6 +1860,109 @@ def check_kart(browser, url):
     ctx.close()
 
 
+# Records the loading bar of the kart race and how long the page stands still while the scene is being built.
+KART_LOADING = """
+    window.loading = {steps: [], words: [], longest: 0};
+    new PerformanceObserver(list => {for (const e of list.getEntries()) if (document.querySelector('.kart-load:not(.gone)')) loading.longest = Math.max(loading.longest, e.duration);})
+        .observe({entryTypes: ['longtask']});
+    new MutationObserver(() => {
+        const box = document.querySelector('.kart-load:not(.gone)');
+        if (!box) return;
+        const step = Number(box.getAttribute('aria-valuenow')), word = box.querySelector('.loading-text').textContent;
+        if (step !== loading.steps.at(-1)) loading.steps.push(step);
+        if (word !== loading.words.at(-1)) loading.words.push(word);
+    }).observe(document, {subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['aria-valuenow']});
+"""
+
+
+# A normal adventure rolls its game anew, so the roll is held at the kart race.
+KART_AGAIN = """act => {
+    const random = Math.random; let rolls = 2; Math.random = () => rolls-- > 0 ? .95 : random();
+    try {document.querySelector(`[data-act=${act}]`).click();} finally {Math.random = random;}
+}"""
+
+
+class KartLoading(KartGpu):
+    def new_context(self, **options):
+        ctx = super().new_context(**options)
+        ctx.add_init_script(KART_LOADING)
+        return ctx
+
+
+def check_kart_loading(browser, url):
+    """The scene is built in small steps behind a filling bar, so the guide and the buttons answer all the while."""
+    ctx, page = open_adventure_game(KartLoading(browser), url, "kart", guide=True)
+    errors = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    load, ways = page.locator(".kart-load"), page.locator(".adv-guide-ways button")
+    expect(load).to_be_visible()
+    # Picking a set of keys must work long before the scene is ready.
+    for i in (1, 0, 1):
+        ways.nth(i).tap(timeout=5000)
+        expect(ways.nth(i)).to_have_attribute("aria-pressed", "true", timeout=1000)
+        expect(page.locator(".adv-guide-page.on")).to_have_attribute("data-way", "key" if i else "pad", timeout=1000)
+    expect(load).to_be_visible()
+    # Closing the guide shows the bar itself: small bold words of the inn above it.
+    page.locator(".adv-guide-page.on .adv-start").tap()
+    page.locator(".adv-guide-page.on .adv-start").tap()
+    expect(page.locator(".adv-guide-pop")).to_have_count(0)
+    expect(load).to_be_visible()
+    look = load.evaluate("""e => {
+        const word = e.querySelector('.loading-text'), bar = e.querySelector('.loading-bar'), css = getComputedStyle(word), field = e.parentNode.getBoundingClientRect();
+        const w = word.getBoundingClientRect(), b = bar.getBoundingClientRect(), all = e.getBoundingClientRect();
+        return {font: css.fontFamily, weight: Number(css.fontWeight), size: parseFloat(css.fontSize), above: w.bottom <= b.top + 1,
+            inside: b.left >= field.left && b.right <= field.right && b.bottom <= field.bottom, covers: Math.abs(all.width - field.width) < 1 && Math.abs(all.height - field.height) < 1};
+    }""")
+    assert look["font"].startswith("Paperlogy") and look["weight"] >= 700 and look["size"] <= 22, look
+    assert look["above"] and look["inside"] and look["covers"], look
+    page.wait_for_function("() => window.kart?.state.mode === 'film'", timeout=40000)
+    expect(load).to_be_hidden()
+    seen = page.evaluate("loading")
+    assert seen["steps"] == sorted(seen["steps"]) and len(seen["steps"]) > 12 and seen["steps"][-1] >= 95, seen
+    assert {"트랙 청소중", "카트 닦는중"} <= set(seen["words"]) and len(seen["words"]) == len(set(seen["words"])) >= 4, seen
+    assert seen["longest"] < 1500, seen
+    # The finished scene is kept, so the next race opens without a bar.
+    page.evaluate("() => {loading.steps.length = 0; kart.skip();}")
+    page.locator('[data-act="adv-quit"]').tap()
+    page.locator('[data-act="adv-quit-yes"]').tap()
+    page.locator('[data-act="adv-retry"]').wait_for()
+    page.evaluate(KART_AGAIN, "adv-retry")
+    page.wait_for_function("() => kart.state.mode === 'race'", timeout=20000)
+    assert page.evaluate("loading.steps") == []
+    # Losing the graphics memory brings the bar back instead of a frozen picture.
+    page.wait_for_function("() => kart.state.race.time > .2", timeout=20000)
+    page.locator(".kt-view").evaluate("e => e.dispatchEvent(new Event('webglcontextlost'))")
+    expect(load).to_be_visible(timeout=5000)
+    held = page.evaluate("() => kart.state.race.time")
+    expect(load).to_be_hidden(timeout=40000)
+    page.wait_for_function("time => kart.state.race.time > time + .2", arg=held, timeout=20000)
+    assert not errors, errors
+    ctx.close()
+
+    # Giving up while the scene is being built must not throw the scene away under the next race.
+    ctx, page = open_adventure_game(KartLoading(browser), url, "kart")
+    # The kept scene is thrown away 45 seconds after the last race. The test clock replaces the timers, so they are watched from here.
+    page.evaluate("""() => {
+        const later = setTimeout, forget = clearTimeout; loading.drops = new Set();
+        window.setTimeout = (f, ms, ...rest) => {const id = later(f, ms, ...rest); if (ms === 45000) loading.drops.add(id); return id;};
+        window.clearTimeout = id => {loading.drops.delete(id); forget(id);};
+    }""")
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    expect(page.locator(".kart-load")).to_be_visible()
+    page.locator('[data-act="adv-quit"]').tap()
+    page.locator('[data-act="adv-quit-yes"]').tap()
+    page.locator('.adv-result-fail, .adv-grades').first.wait_for()
+    if page.locator('[data-act="adv-leave"]').count():
+        page.locator('[data-act="adv-leave"]').tap()
+    page.locator(".adv-go").tap()
+    page.evaluate(KART_AGAIN, "adv-play")
+    page.wait_for_function("() => window.kart?.state.mode === 'race'", timeout=40000)
+    page.wait_for_function("() => kart.state.race.time > .5", timeout=30000)
+    assert page.evaluate("loading.drops.size") == 0
+    assert not errors, errors
+    ctx.close()
+
+
 def check_challenge_kart(browser, url):
     """The best time wins the hero challenge. A retry starts at the signal with the ghost of the best race."""
     ctx, page, _ = open_ticket_page(KartGpu(browser), url, inn=3, minigameGuides={"kart": True}, guestWorld={"bagUnlocked": True},
@@ -1895,6 +1998,40 @@ def check_challenge_kart(browser, url):
     page.locator('[data-act="adv-quit"]').tap()
     page.locator('[data-act="adv-quit-yes"]').tap()
     expect(page.locator(".adv-result-fail")).to_be_visible()
+    ctx.close()
+
+
+def check_minigame_music(browser, url):
+    """The inn music rests while a minigame is open. The battle songs play instead, and the inn song goes on afterwards."""
+    ctx, page, _ = open_ticket_page(browser, url, inn=3, guestWorld={"bagUnlocked": True}, minigameGuides={"sweep": True},
+                                    keeper={"lv": 40, "hp": 80, "expScale": 2})
+    page.evaluate("""() => {
+        window.playing = new Set();
+        const play = HTMLMediaElement.prototype.play, pause = HTMLMediaElement.prototype.pause;
+        const song = e => new URL(e.src).pathname.split('/').pop();
+        Object.defineProperty(HTMLMediaElement.prototype, 'paused', {get() {return !playing.has(song(this));}});
+        HTMLMediaElement.prototype.play = function () {playing.add(song(this)); return Promise.resolve();};
+        HTMLMediaElement.prototype.pause = function () {playing.delete(song(this));};
+    }""")
+    songs = lambda: page.evaluate("[...playing]")
+    page.locator(".village-board").tap()
+    page.locator('[data-act="adventure"]').tap()
+    page.locator('.adv-grade[data-grade="일반"]').tap()
+    page.locator(".adv-go").tap()
+    inn = songs()
+    assert len(inn) == 1 and inn[0].startswith("inn-theme"), inn
+    page.locator('[data-act="adv-play"]').tap()
+    expect(page.locator("[data-adventure-playing]")).to_have_count(1)
+    battle = songs()
+    assert len(battle) == 1 and battle[0].startswith("battle-"), battle
+    page.locator('[data-act="adv-quit"]').tap()
+    assert songs() == battle
+    page.locator('[data-act="adv-quit-yes"]').tap()
+    page.locator('.adv-result-fail, .adv-grades').first.wait_for()
+    if page.locator('[data-act="adv-leave"]').count():
+        page.locator('[data-act="adv-leave"]').tap()
+    expect(page.locator(".adv-grades")).to_be_visible()
+    assert songs() == inn, songs()
     ctx.close()
 
 
@@ -5473,7 +5610,9 @@ if __name__ == "__main__":
         check_gambler_motion(browser, url)
         check_select_margins(browser, url)
         check_kart_guide(browser, url)
+        check_kart_loading(browser, url)
         check_kart(browser, url)
+        check_minigame_music(browser, url)
         check_challenge_kart(browser, url)
         check_challenge(browser, url)
         check_inn_five_price(browser, url)

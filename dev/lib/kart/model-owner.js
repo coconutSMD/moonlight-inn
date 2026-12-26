@@ -106,9 +106,11 @@ const half=(c,a)=>c[0]+c[1]*Math.cos(2*a)+c[2]*Math.sin(2*a)+c[3]*Math.cos(4*a);
 const point=(c,a,o)=>{const C=Math.cos(a),N=Math.sin(a),h=c[4]*C+c[5]*N+half(c,a),k=-c[4]*N+c[5]*C-2*c[1]*Math.sin(2*a)+2*c[2]*Math.cos(2*a)-4*c[3]*Math.sin(4*a);o[0]=h*C-k*N;o[1]=h*N+k*C;return o;};
 // 몸통처럼 팔에 가리는 부위: 앞뒤와 옆에서 부피를 재고, 비스듬한 그림에서는 몸 밖으로 나온 건너편 팔을 걷어 낸다.
 // 팔에 가려 그림에 없는 자리는 같은 곳을 본 앞뒤 그림에서 가져온다.
-function trunk(paint,shape,y0,y1){
-  const V=POSES.map((_,v)=>v%2?null:tidy(paint(v),{shape:shape(v),far:v%4===2,seam:v%4===2})),S=sections(V,y0,y1),turn=v=>v*Math.PI/4;
-  for(const v of [1,3,5,7]){const img=paint(v),form=shape(v);if(!img)continue;for(let y=0;y<H;y++){if(y<y0-1||y>y1+1){img.data.fill(0,y*W*4,(y+1)*W*4);form.data.fill(0,y*W*4,(y+1)*W*4);continue;}const c=cut(S,y),m=AX+c[4]*SIDE[v][0]+c[5]*SIDE[v][1],h=half(c,turn(v))*1.05+2;for(let x=0;x<W;x++)if(Math.abs(x-m)>h)form.data[(y*W+x)*4+3]=img.data[(y*W+x)*4+3]=0;}V[v]=tidy(img,{shape:form,far:true,seam:v===3||v===5});}
+// 여덟 방향의 그림을 한 장씩 만든다
+function* each(make){const out=[];for(let v=0;v<POSES.length;v++){out.push(make(v));yield;}return out;}
+function* trunk(paint,shape,y0,y1){
+  const V=yield* each(v=>v%2?null:tidy(paint(v),{shape:shape(v),far:v%4===2,seam:v%4===2})),S=sections(V,y0,y1),turn=v=>v*Math.PI/4;
+  for(const v of [1,3,5,7]){yield;const img=paint(v),form=shape(v);if(!img)continue;for(let y=0;y<H;y++){if(y<y0-1||y>y1+1){img.data.fill(0,y*W*4,(y+1)*W*4);form.data.fill(0,y*W*4,(y+1)*W*4);continue;}const c=cut(S,y),m=AX+c[4]*SIDE[v][0]+c[5]*SIDE[v][1],h=half(c,turn(v))*1.05+2;for(let x=0;x<W;x++)if(Math.abs(x-m)>h)form.data[(y*W+x)*4+3]=img.data[(y*W+x)*4+3]=0;}V[v]=tidy(img,{shape:form,far:true,seam:v===3||v===5});}
   if(V[0]&&V[4])for(const v of [1,2,3,5,6,7]){const e=V[v];if(!e)continue;const o=e.img.data,C=Math.cos(turn(v)),N=Math.sin(turn(v));
     for(let y=e.y0;y<=e.y1;y++){if(e.L[y]<0)continue;const mid=(e.L[y]+e.R[y])/2,h=Math.max(1,(e.R[y]-e.L[y])/2);
       for(let x=Math.max(1,Math.floor(e.L[y])),xe=Math.min(W-2,Math.ceil(e.R[y]));x<=xe;x++){const i=y*W+x,w=smooth(6,40,e.far[i]);if(!w)continue;const t=clamp((x-mid)/h,-1,1),q=Math.sqrt(1-t*t),nx=C*t-N*q,nz=N*t+C*q,f=V[nz>=0?0:4];if(f.L[y]<0)continue;
@@ -165,10 +167,10 @@ function lively(V,{rows,seg,origin,top,y0,y1,shape=V,face,trim}){
   const map=picture(c),mid=cut(S,(y0+y1)/2);return {geo,map,skin,mid:[mid[4],mid[5]],...facing(map,skin)};
 }
 // ---- 휘어지는 덩어리(팔, 무릎): 여러 방향을 둘레 한 장에 펴 바른다 ----
-function bendy(V,{rows,seg,y0,y1,wide=96,round=0}){
+function* bendy(V,{rows,seg,y0,y1,wide=96,round=0}){
   const [a,b]=span(V);y0??=a;y1??=b;const S=sections(V,y0,y1,1.2),h=y1-y0+1,c=pad(wide,h),out=c.createImageData(wide,h),p=[0,0],uv=[];
   for(let i=0;i<round;i++)for(let k=0;k<4;k++)S.out[k][i]*=Math.max(.1,Math.sqrt(1-(1-i/round)**2)); // 어깨 끝을 둥글린다
-  for(let j=0;j<h;j++){const k=cut(S,y0+j);for(let i=0;i<wide;i++){const t=(i+.5)/wide*TAU;point(k,t,p);let r=0,gr=0,bl=0,sum=0;
+  for(let j=0;j<h;j++){if(j%16===0)yield;const k=cut(S,y0+j);for(let i=0;i<wide;i++){const t=(i+.5)/wide*TAU;point(k,t,p);let r=0,gr=0,bl=0,sum=0;
     for(let v=0;v<8;v++){const e=V[v];if(!e)continue;const f=Math.max(.02,Math.cos(t)*-Math.sin(v*Math.PI/4)+Math.sin(t)*Math.cos(v*Math.PI/4))**7,x=clamp(Math.floor(fit(V,v,y0+j,p[0]*SIDE[v][0]+p[1]*SIDE[v][1],k)),1,W-2);let y=y0+j;while(y<H&&!e.img.data[(y*W+x)*4+3]&&y<e.y0)y++;while(y>0&&!e.img.data[(y*W+x)*4+3])y--;const q=(y*W+x)*4;r+=e.img.data[q]*f;gr+=e.img.data[q+1]*f;bl+=e.img.data[q+2]*f;sum+=f;}
     const q=(j*wide+i)*4;out.data[q]=r/sum;out.data[q+1]=gr/sum;out.data[q+2]=bl/sum;out.data[q+3]=255;}}
   c.putImageData(out,0,0);
@@ -239,28 +241,28 @@ function mood(face,bald){
   for(let step=0;step<10;step++){const next=[];for(const i of edge)for(const j of [i-1,i+1,i-W,i+W]){if(j<0||j>=CELLS||seen[j])continue;seen[j]=1;for(let c=0;c<3;c++)o[j*4+c]=o[i*4+c];next.push(j);}edge=next;}
   return o;
 }
-function build(own,draw){
-  const all=(rows,clip,views=[0,1,2,3,4,5,6,7])=>POSES.map((_,v)=>views.includes(v)?tidy(lay(draw,v,rows,clip&&(c=>clip(c,v)))):null),{skin,top,bottom,outer,onepiece,back,hair,hat}=own,has=(folder,part)=>!!folder&&draw(pad(1,1),folder,part,'front'),sleeves=folder=>[folder,'wear',has(folder,'trunk')?['out',folder,'trunk']:['sleeve',skin,'arms']];
+function* build(own,draw){
+  const all=(rows,clip,views)=>each(v=>views.includes(v)?tidy(lay(draw,v,rows,clip&&(c=>clip(c,v)))):null),{skin,top,bottom,outer,onepiece,back,hair,hat}=own,has=(folder,part)=>!!folder&&draw(pad(1,1),folder,part,'front'),sleeves=folder=>[folder,'wear',has(folder,'trunk')?['out',folder,'trunk']:['sleeve',skin,'arms']];
   const below=(c,v)=>{c.clearRect(0,0,W,row(303));q.setTransform(1,0,0,1,0,0);q.globalCompositeOperation='source-over';q.clearRect(0,0,W,H);q.setTransform(1,0,0,1,-X0,-Y0);draw(q,skin,'body',POSES[v]);for(let y=row(286);y<row(303);y++)c.drawImage(q.canvas,0,row(302),W,1,0,y,W,1);};
   // 머리: 턱 위의 살, 표정, 머리카락, 모자
   const headRows=[[hair,'behind',['out',hat,'cut']],[skin,'body',['chin']],[hair,'wear',['out',hat,'cut']],[hat,'wear']];
-  const bits=POSES.map((_,v)=>{const bare=lay(draw,v,headRows);return split(bare,own.ornament?lay(draw,v,[...headRows,[own.ornament,'wear',['ink']]]):bare);});level(bits);
-  const skins=POSES.map((_,v)=>v>2&&v<6?null:lay(draw,v,[[skin,'body',['chin'],['out',hair,'wear'],['out',hat,'wear'],['out',own.ornament,'wear']]])),face=mood(lay(draw,0,[[own.face,'wear']]),lay(draw,0,[[skin,'body',['chin']]])),bow=lay(draw,0,[[own.ornament,'wear']])?.data,gap=bow&&away(i=>bow[i*4+3]>60,[1,1,W-2,H-2]).slice(),trim=(x,y)=>gap?smooth(20,60,gap[clamp(Math.round(y),1,H-2)*W+clamp(Math.round(x),1,W-2)]):1;
-  const head=lively(bits.map((e,v)=>e&&tidy({data:e.d},{even:5,soft:1,shape:e.shape,bare:skins[v]?.data||NONE})),{rows:34,seg:44,origin:NECK,face,trim}),crest=standing(bits.map(e=>e&&sprig(e)),NECK,head.mid);
+  const bits=yield* each(v=>{const bare=lay(draw,v,headRows);return split(bare,own.ornament?lay(draw,v,[...headRows,[own.ornament,'wear',['ink']]]):bare);});level(bits);
+  const skins=yield* each(v=>v>2&&v<6?null:lay(draw,v,[[skin,'body',['chin'],['out',hair,'wear'],['out',hat,'wear'],['out',own.ornament,'wear']]])),face=mood(lay(draw,0,[[own.face,'wear']]),lay(draw,0,[[skin,'body',['chin']]])),bow=lay(draw,0,[[own.ornament,'wear']])?.data,gap=bow&&away(i=>bow[i*4+3]>60,[1,1,W-2,H-2]).slice(),trim=(x,y)=>gap?smooth(20,60,gap[clamp(Math.round(y),1,H-2)*W+clamp(Math.round(x),1,W-2)]):1;
+  yield;const heads=yield* each(v=>bits[v]&&tidy({data:bits[v].d},{even:5,soft:1,shape:bits[v].shape,bare:skins[v]?.data||NONE})),head=lively(heads,{rows:34,seg:44,origin:NECK,face,trim}),crest=standing(yield* each(v=>bits[v]&&sprig(bits[v])),NECK,head.mid);yield .4;
   // 몸통: 소매와 팔을 뺀 나머지
   const waist=has(bottom,'waist'),shirt=waist?[top,'wear',['in',top,'trunk'],['out',bottom,'waist'],['out',bottom,'wear'],['out',outer,'cut']]:[top,'wear',['in',top,'trunk'],['out',outer,'cut']],trousers=waist?[bottom,'wear',['out',skin,'arms'],['out',outer,'wear']]:[bottom,'wear',['out',skin,'arms'],['out',top,'cut'],['out',top,'wear'],['out',outer,'wear']];
   const layers=[[skin,'body',['out',skin,'arms'],['out',bottom,'cut'],['out',top,'wear'],['out',onepiece,'wear'],['out',outer,'wear']],trousers,shirt,[onepiece,'wear',['in',onepiece,'trunk']],[outer,'wear',['in',outer,'trunk']]];
   const form=[[skin,'body',['out',skin,'arms'],['out',bottom,'cut']],...layers.slice(1)];
-  const trunks=trunk(v=>lay(draw,v,layers,below),v=>lay(draw,v,form,below),row(289),row(424));
+  const trunks=yield* trunk(v=>lay(draw,v,layers,below),v=>lay(draw,v,form,below),row(289),row(424));
   if(back)for(const v of [0,1,2,6,7]){const e=trunks[v];if(!e)continue;const hold=pad(W,H);hold.putImageData(e.img,0,0);hold.globalCompositeOperation='source-atop';hold.setTransform(1,0,0,1,-X0,-Y0);draw(hold,back,'wear',POSES[v]);e.img=hold.getImageData(0,0,W,H);}
-  const torso=lively(trunks,{rows:24,seg:36,origin:HIP,y0:row(289),y1:row(424)});
+  yield .7;const torso=lively(trunks,{rows:24,seg:36,origin:HIP,y0:row(289),y1:row(424)});
   // 무릎: 아래옷을 앞으로 접어 앉힌다
-  const hips=v=>lay(draw,v,[[skin,'body',['out',skin,'arms'],['out',bottom,'cut']],trousers,[onepiece,'wear',['in',onepiece,'trunk']]],c=>{c.clearRect(0,0,W,row(392));c.clearRect(0,row(448),W,H);}),lap=bendy(trunk(hips,hips,row(400),row(466)).map((e,v)=>v%2?null:e),{rows:14,seg:28,y0:row(400),y1:row(466),wide:160});
+  const hips=v=>lay(draw,v,[[skin,'body',['out',skin,'arms'],['out',bottom,'cut']],trousers,[onepiece,'wear',['in',onepiece,'trunk']]],c=>{c.clearRect(0,0,W,row(392));c.clearRect(0,row(448),W,H);}),lap=yield* bendy((yield* trunk(hips,hips,row(400),row(466))).map((e,v)=>v%2?null:e),{rows:14,seg:28,y0:row(400),y1:row(466),wide:160});
   // 팔: 한쪽씩, 그 팔이 보이는 다섯 방향만 쓴다
   const arms={};for(const s of [-1,1]){const seen=s<0?{0:-1,1:-1,2:0,3:1,4:1}:{0:1,7:1,6:0,5:-1,4:-1};
-    arms[s]=bendy(all([[skin,'arms'],sleeves(top),sleeves(onepiece),sleeves(outer),[own.gloves,'wear']],(c,v)=>{const k=seen[v];if(k<0)c.clearRect(AX-8,0,W,H);if(k>0)c.clearRect(0,0,AX+8,H);},Object.keys(seen).map(Number)),{rows:22,seg:16,round:14});}
+    arms[s]=yield* bendy(yield* all([[skin,'arms'],sleeves(top),sleeves(onepiece),sleeves(outer),[own.gloves,'wear']],(c,v)=>{const k=seen[v];if(k<0)c.clearRect(AX-8,0,W,H);if(k>0)c.clearRect(0,0,AX+8,H);},Object.keys(seen).map(Number)),{rows:22,seg:16,round:14});}
   // 가방: 뒤에서 본 폭과 옆에서 본 두께로 부피를 잡는다
-  let pack=null;if(back){const V=POSES.map((_,v)=>v===2||v===6?tidy(lay(draw,v,[[back,'behind']])):v>2&&v<6?tidy(lay(draw,v,[[back,'wear']])):null);if(V[4])pack=lively(V,{rows:16,seg:28,origin:HIP,shape:V.map((e,v)=>v===3||v===5?null:e)});}
+  let pack=null;if(back){const V=yield* each(v=>v===2||v===6?tidy(lay(draw,v,[[back,'behind']])):v>2&&v<6?tidy(lay(draw,v,[[back,'wear']])):null);if(V[4])pack=lively(V,{rows:16,seg:28,origin:HIP,shape:V.map((e,v)=>v===3||v===5?null:e)});}
   const parts={head,crest,torso,lap,arms,pack};parts.dispose=()=>{for(const p of [head,crest,torso,pack])if(p){p.geo.dispose();p.map.dispose();p.skin?.dispose();p.mat.dispose();}for(const p of [lap,arms[-1],arms[1]]){p.map.dispose();p.mat.dispose();}};return parts;
 }
 return {POSES,SIDE,UNIT,W,H,NECK,HIP,PALM,CZ,AX,row,lay,tidy,sections,lively,bendy,build};

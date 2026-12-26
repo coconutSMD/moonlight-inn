@@ -7,17 +7,17 @@ function attachDaylight(packs){
   const original=W.createWorld;
   if(packs.some(k=>k.zones)){
     const prev=W.decorateCourse;
-    W.decorateCourse=function(ctx){
-      const result=prev.apply(this,arguments);
+    W.decorateCourse=function*(ctx){
+      const result=yield* prev.apply(this,arguments);
       for(const k of packs)if(k.zones)k.zones(ctx.zones.ZONES);
       return result;
     };
   }
-  W.createWorld=function(scene,track,crowd,env,height,road,calm,air){
-    const game=original.apply(this,arguments);
+  W.createWorld=function*(scene,track,crowd,env,height,road,calm,air){
+    const game=yield* K.share(0,.93,original.apply(this,arguments));
     const sun=scene.children.find(m=>m.isDirectionalLight&&m.castShadow);
     const info={K,T,scene,game,sun,air,paint:K.paint};
-    for(const k of packs)if(k.world)k.world(info);
+    for(const k of packs)if(k.world){yield;k.world(info);}
     return game;
   };
   W.createWorld.daylight06=true;

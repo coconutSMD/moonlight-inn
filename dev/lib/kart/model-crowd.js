@@ -28,7 +28,7 @@ window.CROWD=[
   {m:881,side:1,off:1.75,kind:'deck',who:[['hamster',-3,-.8,2.6,1],['danhong',-1,-.8,2.6],['ginkgo',1,-.8,2.6,2],['mushroom',3,-.8,2.6]]},
   {m:905,side:-1,off:2,kind:'hay',who:[['duck',-2.6,-1.2,.95,1],['lily',0,-1.2,.95],['bami',2.7,-1.2,.95,2]]},
 ];
-window.createCrowd=function(ctx){
+window.createCrowd=function*(ctx){
 'use strict';
 const {scene,track,crowd,land,EDGE,beam,add,placed,calm,moving,shaded}=ctx;
 const {T,TAU,mix,clamp,smooth,rnd,part,join,coarse,lathe,tube,rounded,surface,reseed}=window.KartShapes,{pointAt}=window.Race,SIZE=1.38;reseed(91);
@@ -53,16 +53,20 @@ const build={
 };
 const people=[],spots=[];
 for(const s of window.CROWD){
+  yield;
   const p=pointAt(track,(s.m+track.length)%track.length,s.side*(EDGE+s.off)),turn=p.a+(s.side>0?-Math.PI/2:Math.PI/2),c=Math.cos(turn),n=Math.sin(turn),to=(x,z)=>[p.x+x*c+z*n,p.z-x*n+z*c],soak=s.kind==='bath',road=soak||s.kind==='deck';
   let y=road?window.CROWD.level(s.m)+.03:-1e9;for(const x of [-3,0,3])for(const z of [0,-1.6,-3.2]){const q=to(x,z);if(!road)y=Math.max(y,land(...q));}
   const g=[];build[s.kind](g,s.who.length);const m=add(join(g.map(e=>placed(e,[p.x,y,p.z],turn))),beam,{cast:true});spots.push({m,x:p.x,z:p.z});
   s.who.forEach(([who,x,z,h,flag=0],i)=>{const q=to(x*(s.side>0?1:-1),z),k=people.length;people.push({who,x:q[0],y:y+h,z:q[1],base:turn,yaw:turn,e:0,ph:k*2.4,v:(k*7%5)*.22,flag,soak,size:SIZE*(s.kind==='deck'?1.12:1)*(who==='jinuk'||who==='miyo'?1.12:1)*(1+(k*5%4-1.5)*.03)});});
 }
+yield;
 // ---- 손님 모형을 종류별로 묶어 그린다 ----
-const names=[...new Set(people.map(q=>q.who))],AWAY=42,group={};for(const n of [...names])for(const away of [false,true]){const m=new T.InstancedMesh(away?coarse(crowd.shape(n),.12):crowd.shape(n),crowd.skin,people.filter(q=>q.who===n).length);m.receiveShadow=true;m.frustumCulled=false;m.count=0;m.lit=m.all=0;m.onBeforeShadow=()=>{m.count=m.lit;};m.onBeforeRender=()=>{m.count=m.all;};scene.add(m);group[away?n+' 멀리':n]=m;}const herds=Object.values(group); // 42m보다 멀면 가벼운 모형으로 그린다
+const names=[...new Set(people.map(q=>q.who))],AWAY=42,group={};for(const n of [...names])for(const away of [false,true]){yield;const m=new T.InstancedMesh(away?coarse(crowd.shape(n),.12):crowd.shape(n),crowd.skin,people.filter(q=>q.who===n).length);m.receiveShadow=true;m.frustumCulled=false;m.count=0;m.lit=m.all=0;m.onBeforeShadow=()=>{m.count=m.lit;};m.onBeforeRender=()=>{m.count=m.all;};scene.add(m);group[away?n+' 멀리':n]=m;}const herds=Object.values(group); // 42m보다 멀면 가벼운 모형으로 그린다
 // 손에 쥔 깃발
 const HOLD=[-.55,.58,.24]; // 손 자리가 없는 손님
-crowd.ready(scene,names);
+yield .75;
+yield* crowd.ready(scene,names);
+yield .97;
 const flags=[['#3a4a78','#fff4dc'],['#fff4dc','#3a4a78']].map(([a,b],i)=>{const g=[part(new T.CylinderGeometry(.028,.032,1.6,6),{at:[0,.55,0],color:'#8a4a2e'}),part(new T.SphereGeometry(.06,8,6),{at:[0,1.38,0],color:'#ffc64a'}),part(surface(6,3,(u,v)=>[-.03-u*.82,1.3-v*.56,.05*Math.sin(u*5)]),{color:a})];for(const s of [-1,1])g.push(part(new T.CircleGeometry(.16,14),{at:[-.42,1.02,.05*Math.sin(2.4)+s*.02],turn:[0,s>0?0:Math.PI,0],color:b}));
   const m=new T.InstancedMesh(join(g),new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide}),Math.max(1,people.filter(q=>q.flag===i+1).length));m.frustumCulled=false;m.count=0;scene.add(m);return m;});
 const V=new T.Vector3(),Q=new T.Quaternion(),E=new T.Euler(0,0,0,'YXZ'),S=new T.Vector3(),M=new T.Matrix4(),F=new T.Matrix4();let last=0;

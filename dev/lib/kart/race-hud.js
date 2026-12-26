@@ -169,12 +169,6 @@ const CSS=`
 .kt-turbo.hot .kt-fill{fill:url(#kt-turboHot)}
 .kt-turbo.down{scale:.95}
 .kt-turbo.early{filter:none;opacity:.75}.kt-turbo.early .kt-fill{fill:#5d4a58}.kt-turbo.early .kt-ring{stroke:#a893a2}.kt-turbo.early g{filter:grayscale(1)}
-/* 여는 동안의 먹색 막 */
-.kt-cover{position:absolute;inset:0;display:grid;place-items:center;background:#231d2b;transition:opacity .45s,visibility .45s}
-.kt-cover.gone{opacity:0;visibility:hidden;pointer-events:none}
-.kt-cover svg{width:72px;animation:kt-wheel 1.4s linear infinite}
-.kt-cover.gone svg{animation-play-state:paused}
-@keyframes kt-wheel{to{transform:rotate(360deg)}}
 /* 화면을 훑고 지나가는 먹색 막 */
 .kt-wipe{position:absolute;inset:0;overflow:hidden;pointer-events:none;visibility:hidden}
 .kt-wipe i{position:absolute;inset:-2% -24%;display:grid;place-items:center;background:#231d2b;border:solid #ffc83d;border-width:0 max(10px,1.3cqw);transform:translateX(-104%) skewX(-12deg)}
@@ -232,6 +226,6 @@ const HTML=`<div class="kt-rush"></div>
 </div>
 <div class="kt-end" hidden><b></b><div class="kt-total"><span></span><small>초</small></div></div>
 <div class="kt-wipe" aria-hidden="true"><i>${PETAL}</i></div>
-<div class="kt-cover">${PETAL}</div>`;
+`;
 return {CSS,HTML,LEAN};
 })();

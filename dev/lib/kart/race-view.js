@@ -1,5 +1,6 @@
 // 화면 그리기. 규칙은 race-logic.js, 모형은 model-kart.js, 풍경은 model-world.js가 맡고 여기서는 받은 상태를 그린다.
-window.createRaceView=function(canvas,track,calm){
+// 만드는 데 몇 초가 걸려서 조금씩 만든다. race-play.js가 이어 부르며 그 사이에 화면과 버튼이 움직인다.
+window.createRaceView=function*(canvas,track,calm){
 'use strict';
 const K=window.KartShapes,{T,TAU,mix,clamp,paint}=K,{TUNE,wrap}=window.Race;
 const gl=canvas.getContext('webgl2',{antialias:true,alpha:false,powerPreference:'high-performance'});
@@ -11,7 +12,9 @@ scene.fog=new T.Fog('#c4e9f5',150,560);
 const air=new T.HemisphereLight('#e2f3ff','#a9b46a',1.75);scene.add(air);
 const sun=new T.DirectionalLight('#fff0cc',2.9),SUN=new T.Vector3(-60,72,-40).normalize(),BOX=34;sun.castShadow=true;
 Object.assign(sun.shadow.camera,{left:-BOX,right:BOX,top:BOX,bottom:-BOX,near:10,far:190});sun.shadow.mapSize.set(2048,2048);sun.shadow.bias=-.0006;sun.shadow.normalBias=.06;scene.add(sun,sun.target);
+yield;
 const env=window.kartEnv(renderer);
+yield .02;
 
 function hills(x,z){
   const far=Math.max(0,Math.hypot(x+6,z-108)-215);
@@ -32,9 +35,14 @@ function H(x,z,sink=0){
   const p=N[b],f=((x-p.x)*Math.sin(p.a)+(z-p.z)*Math.cos(p.a))/track.step,i=f<0?(b+n-1)%n:b,t=clamp(f<0?1+f:f),y=mix(road[i],road[(i+1)%n],t);
   let q=clamp((Math.sqrt(best)-FLAT)/22);q=q*q*(3-2*q);return mix(y-sink,hills(x,z),q);
 }
-const crowd=window.createGuests(env),world=window.createWorld(scene,track,crowd,env,H,n=>n.y,calm,air);
+const crowd=window.createGuests(env),world=yield* K.share(.02,.88,window.createWorld(scene,track,crowd,env,H,n=>n.y,calm,air));
+yield .88;
 const post=window.Race.pointAt(track,-1.1),signal=window.createSignal(scene,env,crowd,{x:post.x,y:H(post.x,post.z)+3.4,z:post.z,a:post.a,size:.54},calm);
-const make=window.createKartModel(env),kart=make(false),ghost=make(true);scene.add(kart.root,ghost.root);ghost.show(false);
+yield;
+const make=window.createKartModel(env);yield;
+const kart=make(false);yield;
+const ghost=make(true);yield .92;
+scene.add(kart.root,ghost.root);ghost.show(false);
 // 달릴 때 보이는 카트와 주인의 크기. 모형만 줄이며 닿는 폭과 카메라는 그대로다. 결과 무대는 손님과 키를 맞춘 자리라 줄이지 않는다.
 const SIZE=.86,BACK=9,UP=4,AIM=.8;let fit=SIZE;const resizeKart=n=>{fit=n;kart.root.scale.setScalar(n);ghost.root.scale.setScalar(n);};resizeKart(SIZE);
 // 그림자를 끈 느린 기기에서 카트 밑에 까는 동그란 그림자
@@ -49,6 +57,7 @@ const brush=paint(64,256,(g)=>{const d=g.createImageData(64,256),dry=Array.from(
   for(let y=0;y<256;y++)for(let x=0;x<64;x++){const t=y/256*TAU,side=Math.min(x,63-x)-2.5-1.6*Math.sin(t*3+(x<32?0:2))-Math.sin(t*7+(x<32?1:4)),tread=Math.abs(x-31.5)<2.5?.35:1,gap=Math.sin(t*(2+Math.abs(dry[x]*5|0))+dry[x]*9)>.55+.4*Math.abs(dry[(x+9)%64])?.45:1;
     d.data.set([44,32,38,255*clamp(side/2.5)*tread*gap*.72],(y*64+x)*4);}g.putImageData(d,0,0);},{repeat:true});
 const skidMesh=new T.Mesh(skid,new T.MeshBasicMaterial({map:brush,vertexColors:true,transparent:true,side:T.DoubleSide,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2}));skidMesh.frustumCulled=false;scene.add(skidMesh);
+yield;
 let skidAt=0,tracks=null,laid=0,ink=0,long=0;
 function rear(k,s){const d=.98*fit,x=k.x-Math.sin(k.a)*d+Math.cos(k.a)*s*d,z=k.z-Math.cos(k.a)*d-Math.sin(k.a)*s*d;return [x,H(x,z)+.13,z];}
 function mark(k){
@@ -73,6 +82,7 @@ const puffTex=paint(512,128,(g)=>{g.clearRect(0,0,512,128);
   CLOUD.forEach((balls,i)=>{const fill=(dx,dy,cut,c)=>{g.fillStyle=c;for(const [x,y,r] of balls){g.beginPath();g.arc(i*128+x+dx,y+dy,Math.max(1,r-cut),0,TAU);g.fill();}};g.save();g.shadowColor='#ffffff';g.shadowBlur=5;fill(0,0,1,'#d9d2df');g.restore();fill(-2.5,-4,4,'#f4f0f6');fill(-5,-8,9,'#ffffff');});
   g.save();g.translate(320,64);const s=g.createLinearGradient(-56,0,56,0);s.addColorStop(0,'#ffffff00');s.addColorStop(.6,'#ffffffdd');s.addColorStop(1,'#ffffff');g.fillStyle=s;g.beginPath();g.moveTo(-56,0);g.quadraticCurveTo(20,-13,50,-9);g.arc(50,0,9,-Math.PI/2,Math.PI/2);g.quadraticCurveTo(20,13,-56,0);g.fill();g.restore();
   g.fillStyle='#fff';g.shadowColor='#fff';g.shadowBlur=4;g.beginPath();g.arc(448,64,34,0,TAU);g.fill();});
+yield;
 const pMat=new T.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{zoom:{value:600},map:{value:puffTex}},
   // 불똥은 날아가는 쪽으로 눕고, 카메라에 닿을 만큼 가까운 연기는 스러져 앞을 가리지 않는다
   vertexShader:'attribute vec4 tint;attribute float size,kind,spin;attribute vec3 go;uniform float zoom;varying vec4 c;varying float k;varying vec2 r;void main(){c=tint;k=kind;vec4 p=modelViewMatrix*vec4(position,1.);c.a*=smoothstep(1.6,4.2,-p.z);float shape07=mod(kind,4.);float round=shape07<1.5?1.:0.;gl_Position=projectionMatrix*vec4(p.xyz*(1.-min(.8,size*mix(.5,1.,round)/max(.5,-p.z))),1.);gl_PointSize=size*zoom/max(.5,-p.z);float a=spin;if(shape07>1.5&&shape07<2.5){vec3 v=mat3(modelViewMatrix)*go;vec2 d=v.xy*-p.z+p.xy*v.z;a=atan(d.y,d.x);}r=vec2(cos(a),sin(a));}',
@@ -113,8 +123,10 @@ function drift(dt){
 }
 // 부스터를 켜는 순간 바닥에 퍼지는 붓 동그라미, 배기구에서 번쩍이는 별, 불꽃 둘레의 빛
 const swirl=paint(512,512,(g)=>{g.translate(256,256);g.strokeStyle='#fff';for(let i=0;i<20;i++){const R=206+i*1.9,dry=Math.abs(Math.sin(i*7.3)),a=.25+dry*.5+i*.012,l=TAU*(.7+.24*Math.abs(Math.sin(i*3.1)));g.globalAlpha=.45+.55*Math.sin((i+1)/21*Math.PI);g.lineWidth=1.5+2.2*Math.abs(Math.sin(i*5.7));g.beginPath();g.arc(0,0,R,a,a+l);g.stroke();}}),halo=paint(128,128,(g)=>{const s=g.createRadialGradient(64,64,2,64,64,62);s.addColorStop(0,'#ffffffcc');s.addColorStop(.3,'#ffffff55');s.addColorStop(1,'#ffffff00');g.fillStyle=s;g.fillRect(0,0,128,128);});
+yield;
 const burst=new T.Mesh(new T.PlaneGeometry(1,1).rotateX(-Math.PI/2),new T.MeshBasicMaterial({map:swirl,transparent:true,depthWrite:false,side:T.DoubleSide,fog:false,toneMapped:false,polygonOffset:true,polygonOffsetFactor:-6,polygonOffsetUnits:-40})),shine=new T.Mesh(new T.PlaneGeometry(1,1),new T.MeshBasicMaterial({map:halo,transparent:true,depthWrite:false,depthTest:false,blending:T.AdditiveBlending,fog:false,toneMapped:false}));
 const pop=paint(256,256,(g)=>{g.translate(128,128);for(const [R,q,a] of [[122,.3,.35],[96,.34,1]]){g.globalAlpha=a;g.fillStyle='#fff';g.beginPath();for(let i=0;i<16;i++){const l=i%2?R*q:R*(i%4?.66:1);g.lineTo(Math.cos(i/16*TAU)*l,Math.sin(i/16*TAU)*l);}g.closePath();g.fill();}});
+yield;
 const star=new T.Mesh(new T.PlaneGeometry(1,1),new T.MeshBasicMaterial({map:pop,transparent:true,depthWrite:false,depthTest:false,fog:false,toneMapped:false}));star.visible=false;star.renderOrder=2.5;scene.add(star);
 // 부스터 중 뒷등에서 이어지는 붉은 빛줄기
 const TAIL=22,tailPos=new Float32Array(TAIL*2*6),tailCol=new Float32Array(TAIL*2*8),tailIx=[],tailGeo=new T.BufferGeometry(),tails=[];
@@ -131,7 +143,7 @@ function trail(k,on){
 }
 burst.visible=shine.visible=false;burst.renderOrder=2;shine.renderOrder=5;burst.rotation.order='YXZ';scene.add(burst,shine);let ringAge=1;
 // RGBA 무늬는 코스 생성 때 한 번만 그린다. 좌표계는 중앙 (0,0), 모서리 (±1,±1).
-function flareArt07(paint,list){
+function* flareArt07(paint,list){
   const art={}, {abs,atan2,ceil,cos,exp,floor,hypot,max,min,PI,pow,sin,sqrt}=Math,TAU=2*PI;
   const sat=x=>min(1,max(0,x)),smooth=(a,b,x)=>{const u=sat((x-a)/(b-a));return u*u*(3-2*u)};
   const gauss=x=>exp(-x*x),line=(v,w,a)=>1-smooth(w-a,w+a,abs(v));
@@ -148,7 +160,7 @@ function flareArt07(paint,list){
     texture.name='Inn07/'+name;art[name]=texture;
   }
   const api={tile,abs,atan2,ceil,cos,exp,floor,hypot,max,min,PI,pow,sin,sqrt,TAU,sat,smooth,gauss,line};
-  for(const fn of list)fn(api);
+  for(const fn of list)yield* fn(api);
   return art;
 }
 function flareSwap07(dst,src){
@@ -156,18 +168,20 @@ function flareSwap07(dst,src){
 }
 
 // 두 배기구의 기존 입체 화염을 사용한다. 냉색 순간 부스터와 온색 일반·출발 부스터.
-function art_jet({tile,abs,gauss,hypot,smooth}){
+function* art_jet({tile,abs,gauss,hypot,smooth}){
   tile('jet_bloom',256,256,(x,y)=>{
     const u=abs(x),r=hypot(x,y);
     const body=gauss(hypot((u-.168)/.244,y/.29)),wash=gauss(r/.61);
     const lens=.42*gauss(y/.026)*gauss(x/.59);
     return [255,255,255,(.58*body+.42*wash+lens)*smooth(1,.8,r)];
   });
+  yield;
   tile('jet_streak',192,192,(x,y)=>{
     const u=abs(y),a=(x+1)*.5;
     const tip=gauss(hypot(x-.61,y)/.124),hot=gauss(y/(.014+.062*a));
     return [255,255,255,smooth(-.94,.23,x)*smooth(.856,.62,x)*(hot+.42*gauss(u/.14)+tip)];
   },{plain:true});
+  yield;
 }
 function init_jet(f){
   flareSwap07(f.shine.material.map,f.art.jet_bloom);
@@ -209,7 +223,7 @@ function init_jet(f){
 }
 
 // 출발의 파문. 게임이 정하는 바닥의 기울기, 회전, 반경, 소멸 시간을 따른다.
-function art_pulse({tile,hypot,abs,atan2,TAU,PI,sin,cos,pow,min,max,sat,line,gauss,smooth}){
+function* art_pulse({tile,hypot,abs,atan2,TAU,PI,sin,cos,pow,min,max,sat,line,gauss,smooth}){
   tile('pulse_orbit',512,512,(x,y)=>{
     const r=hypot(x,y),a=atan2(y,x),sw=cos(3*a-.55),b=sin(6*a+.65);
     const main=line(r-.839,.014+.012*(.5+.5*sw),.005);
@@ -220,6 +234,7 @@ function art_pulse({tile,hypot,abs,atan2,TAU,PI,sin,cos,pow,min,max,sat,line,gau
     const rad=.57*gauss((r-.838)/.074)+.27*gauss((r-.769)/.18);
     return [255,255,255,(main+.78*edge+chase+glint+rad)*smooth(1,.975,r)];
   });
+  yield;
   tile('pulse_star',384,384,(x,y)=>{
     const X=abs(x),Y=abs(y),r=hypot(x,y);
     const ray=(u,v,w,h)=>1-smooth(.96,1.04,Math.sqrt(u/w)+Math.sqrt(v/h));
@@ -231,6 +246,7 @@ function art_pulse({tile,hypot,abs,atan2,TAU,PI,sin,cos,pow,min,max,sat,line,gau
     }
     return [255,255,255,smooth(1,.92,r)*(core+.81*fork+.75*halo+.73*lens+motes)];
   });
+  yield;
 }
 function init_pulse(f){
   flareSwap07(f.burst.material.map,f.art.pulse_orbit);
@@ -238,13 +254,14 @@ function init_pulse(f){
 }
 
 // 같은 두 뒷등, 같은 22개 지점 위에 흰 중심과 산호색 가장자리를 그린다.
-function art_ribbon({tile,abs,gauss,smooth,sat}){
+function* art_ribbon({tile,abs,gauss,smooth,sat}){
   tile('ribbon',128,256,(x,y)=>{
     const u=abs(x),t=(1-y)*.5;
     const core=gauss(u/.245),glow=gauss(u/.68),rim=gauss((u-.68)/.071);
     const alpha=(core+.63*glow+.36*rim)*smooth(1,.86,u);
     return [255,52+67*(1-t)+core*153,65+54*t+core*164,alpha];
   });
+  yield;
 }
 function init_ribbon(f){
   const {T,tailGeo,tail,TAIL,tailCol,art}=f;
@@ -259,7 +276,7 @@ function init_ribbon(f){
 }
 
 // 미끄러질 때만 변경한다. 정차 연기, 급출발 연기, 벽에 부딪힐 때의 먼지는 기존 그림을 쓴다.
-function art_drift({tile,hypot,min,max,floor,abs,gauss,sat,sin,cos,atan2,smooth}){
+function* art_drift({tile,hypot,min,max,floor,abs,gauss,sat,sin,cos,atan2,smooth}){
   const lobes=[
     [[-.34,.17,.315],[-.1,.29,.371],[.22,.17,.359],[.38,-.025,.287],[.06,-.187,.409],[-.25,-.2,.322],[-.48,-.02,.22]],
     [[-.29,.095,.38],[.03,.255,.417],[.34,.064,.304],[.305,-.21,.317],[-.065,-.275,.386],[-.392,-.22,.298]]
@@ -278,6 +295,7 @@ function art_drift({tile,hypot,min,max,floor,abs,gauss,sat,sin,cos,atan2,smooth}
     const alpha=(body+.26*rim+.52*stroke+.13*gauss(d/.77))*smooth(.978,.76,d);
     return [144+111*white,215+40*white,255,alpha];
   },{plain:true});
+  yield;
   tile('drift_spark',192,192,(x,y)=>{
     const v=abs(y),a=sat((x+.925)/1.54),d=hypot(x-.52,y);
     const width=.014+.092*a;
@@ -286,6 +304,7 @@ function art_drift({tile,hypot,min,max,floor,abs,gauss,sat,sin,cos,atan2,smooth}
     const q=sat(.92*core+.96*flare+.9*ray);
     return [255,150+105*q,27+205*q,sat(hot+.56*flare+.86*ray+.49*gauss(v/.16)*gauss((x-.31)/.54))*smooth(.97,.81,hypot(x,y))];
   },{plain:true});
+  yield;
 }
 function init_drift(f){
   const u=f.pMat.uniforms;
@@ -293,7 +312,7 @@ function init_drift(f){
 }
 
 // 원래 노면에 밀착되는 연속 UV를 유지하는 반복형 트레드.
-function art_skid({tile,abs,cos,PI,sin,gauss,smooth,line}){
+function* art_skid({tile,abs,cos,PI,sin,gauss,smooth,line}){
   tile('skid',128,256,(x,y)=>{
     const u=abs(x),side=1-smooth(.85,.98,u);
     const groove=gauss((u-.535)/.062),center=gauss(u/.08);
@@ -302,10 +321,11 @@ function art_skid({tile,abs,cos,PI,sin,gauss,smooth,line}){
     const rim=gauss((u-.818)/.061);
     return [24+23*rim,27+62*rim,57+86*rim,side*(.73+grit-.18*groove-.12*center-.085*tooth)];
   },{repeat:true});
+  yield;
 }
 function init_skid(f){flareSwap07(f.brush,f.art.skid);}
 
-const INN_FX07=flareArt07(paint,[art_jet,art_pulse,art_ribbon,art_drift,art_skid]);
+const INN_FX07=yield* flareArt07(paint,[art_jet,art_pulse,art_ribbon,art_drift,art_skid]);
 for(const use of [init_jet,init_pulse,init_ribbon,init_drift,init_skid])use({art:INN_FX07,T,kart,brush,tail,tailCol,TAIL,tailGeo,burst,star,shine,pMat});
 
 
@@ -316,7 +336,8 @@ const AZ=-.86,CAMERA={along:-4.6,side:.4,az:AZ,d:11.4,h:1.95,look:2.35,fov:38,ox
 const STAGES={
   result:{...CAMERA,bits:60,hop:.24,cheer:[1,0],guests:[[TALL,-2.15,-2.6,1.15,.12],[SMALL,1.25,-2.8,1.12,0],[MIDDLE,2.4,-1.8,1.08,-.1],[FRONT,2.85,.05,.95,-.25]]},
   best:{...CAMERA,bits:240,hop:.42,cheer:[1,1],guests:[[TALL,-2.25,-2.55,1.15,.12],[SMALL,1.3,-2.8,1.12,-.05],[MIDDLE,2.45,-1.8,1.08,-.12],[FRONT,2.85,.05,.95,-.25]]}};
-const deck=window.createParty({env,az:AZ});scene.add(deck.group);
+yield .96;
+const deck=window.createParty({env,az:AZ});yield;scene.add(deck.group);
 let since=0; // 무대가 열린 뒤 흐른 시간
 const party=new T.Group(),members={},setups={};party.visible=false;scene.add(party);let acting='';
 function setup(name){
@@ -441,6 +462,7 @@ float quickShadow(sampler2D m,vec2 size,float power,float bias,float radius,vec4
 }
 #define getShadow quickShadow
 #endif`.replace('KART_MAP',SPOT+'.');
+yield;
 scene.traverse(o=>{for(const m of [o.material].flat())if(m&&m.fog&&!m.isShaderMaterial&&!m.userData.far){m.userData.far=true;const was=m.onBeforeCompile,key='far'+m.customProgramCacheKey();
   m.onBeforeCompile=(q,g)=>{was.call(m,q,g);q.uniforms.clear=clear;Object.assign(q.uniforms,own);q.fragmentShader='uniform float clear;\n'+q.fragmentShader.replace('#include <shadowmap_pars_fragment>',SHADE).replace('#include <fog_fragment>','#ifdef USE_FOG\n{vec3 c=gl_FragColor.rgb;gl_FragColor.rgb=mix(c,vec3(dot(c,vec3(.3,.59,.11)))*1.03,mix(.12,.4,smoothstep(13.,75.,vFogDepth/clear)));}\n#endif\n#include <fog_fragment>');};m.customProgramCacheKey=()=>key;}});
 const X=new T.Vector3(),Y=new T.Vector3(),C=new T.Vector3();
@@ -468,27 +490,56 @@ function choose(cost,up){ // cost: 지금 크기로 한 장에 든 시간. 화�
   if(next<sharp*.96||up&&(next>sharp*1.06||next===1&&sharp<1)){sharp=next;resize();}
   return sharp!==was;
 }
+yield;
 window.kartDaylight?.({scene});
+const parts=root=>{const out=[];root.traverse(o=>{if(o.isMesh||o.isPoints||o.isLine||o.isSprite)out.push(o);});return out;};
+// 그래픽 장치가 맡은 일을 마칠 때까지 기다린다. 화면을 멈추지 않는다
+function* settle(){const s=gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0);gl.flush();while(s&&gl.clientWaitSync(s,0,0)===gl.TIMEOUT_EXPIRED)yield null;gl.deleteSync(s);}
+let quiet=false;
+yield 1;
 return {resize,H,snap,kart,ghost,scene,cam,renderer,filmLength:END,filmWarm:[ROUND+TURN*(BLOW+.03),ROUND+TURN*.4,0],diveAt:DIVE,blowAt:ROUND+TURN*BLOW,
   follow(m){follow=m;},dress:make.dress,
-  // 막 뒤에서 두 가지 크기로 그려 보고 시작할 크기를 정한다
-  tune(k){
-    if(pinned)return;
+  // 로딩 막대 뒤에서 두 가지 크기로 그려 보고 시작할 크기를 정한다. 잴 때마다 앞의 일이 끝나기를 기다린다
+  *tune(k){
+    if(pinned)return;yield* settle();
     const cost=(q,n)=>{sharp=q;resize();this.draw(k,.001);wait();const t=performance.now();for(let i=0;i<n;i++){this.draw(k,.001);wait();}return (performance.now()-t)/n;};
-    heavy=true;const first=Math.min(cost(.55,1),cost(.55,1));if(first>60){heavy=false;sharp=.5;spent=first;resize();return;} // 그래픽 장치가 없는 기기
-    const n=first>25?3:6,a=cost(.55,n),b=cost(.95,n);heavy=false;const each=Math.max(0,(b-a)/(.95**2-.55**2));
+    heavy=true;let first=cost(.55,1);yield .2;first=Math.min(first,cost(.55,1));yield .3;if(first>60){heavy=false;sharp=.5;spent=first;resize();return;} // 그래픽 장치가 없는 기기
+    const n=first>25?3:6,a=cost(.55,n);yield .6;const b=cost(.95,n);yield .95;heavy=false;const each=Math.max(0,(b-a)/(.95**2-.55**2));
     base=clamp(b-each*.95**2,.5,b*.8);sharp=.95;choose(b,true);
   },
   // 달리는 도중에 네 장만 재서, 정말 그리기가 느릴 때만 크기를 바꾼다. 화면이 30장으로 묶인 기기에서는 화질을 깎지 않는다.
   check(up=false){if(pinned||left)return;left=5;laps=[];told=up;},
   light(){sun.castShadow=false;shade(false);sharp=LOW;pinned=true;resize();},
   pin(q=1){pinned=true;shade(true);sharp=q;resize();},
-  // 막 뒤에서 모든 것을 작게 한 번 그려, 달리는 도중에 재질과 그림을 처음 올리느라 멈칫하지 않게 한다
-  warm(k){
-    const was=[];renderer.setPixelRatio(.1);renderer.setSize(w,h,false);cam.whole=true;ghost.show(true);this.draw(k,.001,{ghostPose:{...k,x:k.x+9}});
-    scene.traverse(o=>{was.push([o,o.visible,o.frustumCulled,o.count,o.castShadow]);if(o.lit!==undefined){o.castShadow=true;o.lit=o.all=Math.max(1,o.all);}o.visible=true;o.frustumCulled=false;if(o.isInstancedMesh&&!o.count)o.count=1;});
-    fresh=true;signal.maps.forEach(m=>renderer.initTexture(m));renderer.render(scene,cam);for(const [o,v,f,n,c] of was){o.visible=v;o.frustumCulled=f;o.castShadow=c;if(o.isInstancedMesh)o.count=n;}
-    cam.whole=false;ghost.show(false);fresh=true;resize();
+  // 로딩 막대 뒤에서 모든 것을 미리 준비해, 달리는 도중에 재질과 그림을 처음 올리느라 멈칫하지 않게 한다
+  *warm(k){
+    // 재질을 모두 그래픽 장치에 맡기고 다 만들 때까지 기다린다. 기다리지 않고 그리면 그 자리에서 몇 초씩 멈춘다
+    const all=parts(scene),programs=renderer.info.programs,was=[],LAYER=9;
+    for(const o of parts(kart.root)){lump(o.geometry);yield;}
+    yield* settle();
+    for(const [i,o] of all.entries()){renderer.compile(o,cam,scene);yield .15*(i+1)/all.length;}
+    // 그림자 재질(casts)도 맡긴다. 그림자 그림판을 걸고 안개를 걷어야 그림자를 그릴 때와 같은 재질이 된다
+    if(sun.castShadow){
+      cam.layers.set(LAYER);sun.layers.enable(LAYER);fresh=true;renderer.render(scene,cam);cam.layers.set(0);yield;
+      const fog=scene.fog;scene.fog=null;renderer.setRenderTarget(sun.shadow.map);
+      for(const mat of casts){const o=all.find(o=>o.customDepthMaterial===mat);if(!o)continue;
+        const like=o.isInstancedMesh?new T.InstancedMesh(o.geometry,mat,1):new T.Mesh(o.geometry,mat);like.instanceColor=o.instanceColor;
+        for(mat.side of [T.BackSide,T.DoubleSide])renderer.compile(like,cam,scene);}
+      renderer.setRenderTarget(null);scene.fog=fog;yield;
+    }
+    for(let left=programs.length;left;){left=programs.filter(p=>!p.isReady()).length;if(left){yield .15+.45*(1-left/programs.length);yield null;}}
+    for(const p of [...programs]){p.getUniforms();p.getAttributes();yield;}
+    yield .62;
+    const maps=new Set(signal.maps);scene.traverse(o=>{for(const m of [o.material].flat())if(m)for(const v of [...Object.values(m),...Object.values(m.uniforms||{}).map(u=>u.value)])if(v?.isTexture)maps.add(v);});
+    for(const m of maps){renderer.initTexture(m);yield;}
+    yield .7;yield* settle();yield .72;
+    // 모든 것을 몇 개씩 나눠 작게 한 번 그린다. 이번에 그릴 것만 켜진 층에 둔다
+    renderer.setPixelRatio(.1);renderer.setSize(w,h,false);cam.whole=true;ghost.show(true);quiet=true;this.draw(k,.001,{ghostPose:{...k,x:k.x+9}});quiet=false;yield;
+    scene.traverse(o=>{was.push([o,o.visible,o.frustumCulled,o.count,o.castShadow]);if(o.lit!==undefined){o.castShadow=true;o.lit=o.all=Math.max(1,o.all);}o.visible=true;o.frustumCulled=false;if(o.isInstancedMesh&&!o.count)o.count=1;if(o.isLight)o.layers.enable(LAYER);});
+    cam.layers.set(LAYER);
+    for(let i=0;i<all.length;i+=8){const some=all.slice(i,i+8);for(const o of some)o.layers.enable(LAYER);fresh=true;renderer.render(scene,cam);for(const o of some)o.layers.disable(LAYER);yield .74+.24*i/all.length;if(i%64===0)yield* settle();}
+    cam.layers.set(0);for(const [o,v,f,n,c] of was){o.visible=v;o.frustumCulled=f;o.castShadow=c;if(o.isInstancedMesh)o.count=n;}
+    cam.whole=false;ghost.show(false);fresh=true;resize();yield* settle();
   },
   // 다음 판을 위해 무대를 걷는다
   clear(){for(const n in setups)delete setups[n];if(acting)seat('');confetti.visible=false;party.visible=deck.group.visible=false;},
@@ -537,7 +588,7 @@ return {resize,H,snap,kart,ghost,scene,cam,renderer,filmLength:END,filmWarm:[ROU
     cam.kart=film!==null?null:k;world.step(time,cam,stage?setups[stage].at.map(g=>g.who):null,fresh);
     pMat.uniforms.zoom.value=renderer.domElement.height/2/Math.tan(cam.fov*Math.PI/360);
     const fog=scene.fog,near=fog.near,far2=fog.far;clear.value=1+((cam.reach||1)-1)*1.6;fog.near*=clear.value;fog.far*=clear.value;
-    renderer.render(scene,cam);fog.near=near;fog.far=far2;
+    if(!quiet)renderer.render(scene,cam);fog.near=near;fog.far=far2;
     if(left){wait();if(left--<5)laps.push(performance.now()-from);if(!left)choose(laps.sort((a,b)=>a-b)[1],told);}
   },
   info:()=>({calls:renderer.info.render.calls,triangles:renderer.info.render.triangles,sharp,width:canvas.width,height:canvas.height,cost:spent,shadow:!dark})};

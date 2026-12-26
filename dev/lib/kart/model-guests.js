@@ -205,7 +205,7 @@ function makeLibrary(env){
   // 카메라 곁의 두 명만 관절을 움직인다. 달리는 도중에 만들면 멈칫하므로 모형은 ready에서 미리 만들고, 쓰지 않는 동안 장면에서 뺀다.
   let stage=null;
   const show=(a,on)=>{if(on===!!a.root.parent)return;on?stage.add(a.root):stage.remove(a.root);};
-  function ready(scene,who){stage=scene;for(const key of who)for(const n of [1,2]){const a=guest(key);actors.set(key+'@'+n,a);scene.add(a.root);a.root.matrixAutoUpdate=false;}}
+  function* ready(scene,who){stage=scene;for(const key of who)for(const n of [1,2]){yield;const a=guest(key);actors.set(key+'@'+n,a);scene.add(a.root);a.root.matrixAutoUpdate=false;}}
   function reset(whole=false){used=0;for(const a of actors.values()){a.busy=false;if(whole)show(a,true);}}
   function settle(whole=false){if(!whole)for(const a of actors.values())if(!a.busy)show(a,false);}
   function nearby(q,dist,pose,time,calm,shadow){

@@ -32,7 +32,7 @@ const cliffAt=(i,side)=>CLIFFS.find(c=>c.side===side&&inside(i,c.a,c.b));
 return {ZONES,zoneOf,blend,near,outer,inside,CLIFFS,cliffTop,cliffAt,LEN};
 };
 
-window.createCourse=function(ctx){
+window.createCourse=function*(ctx){
 'use strict';
 const {scene,track,zones,H,env,add,lambert,std,scatter,at,moving,calm}=ctx,K=window.KartShapes,{T,TAU,mix,clamp,rnd,part,join,surface,paint,blob}=K,{TUNE}=window.Race;
 const {nodes,count,step,length}=track,{ZONES,zoneOf,outer,CLIFFS,cliffTop}=zones,HALF=TUNE.half,EDGE=HALF+TUNE.verge,TILE=20,laps=Math.round(length/TILE),v=d=>d/length*laps;
@@ -128,7 +128,7 @@ function innCurb(paint){
 }
 // 03 | 마을 기와 담, 꽃밭 돌담, 나머지 구간의 2단 난간을 같은 계열로 칠한다.
 // 둥근 캡과 얇은 금색 띠, 매화 표식은 모량여관 전용 장식이다.
-function innGuard(paint){
+function* innGuard(paint){
   const palette={
     // 난간 몸체, 금속 띠, 둥근 덮개, 위쪽 레일의 은은한 반사색
     blossom:['#2d55ba','#ff79a2','#fff1fc','#fff5ff'],
@@ -200,7 +200,8 @@ function innGuard(paint){
       set(x,y,c,light);
     }
   },field?'guardrail_field':'guardrail_village');
-  return {palette,bars,village:panel(false),field:panel(true)};
+  yield;const village=panel(false);yield;const field=panel(true);yield;
+  return {palette,bars,village,field};
 }
 
 // ---- 길을 따라 이어지는 면. rows: [옆 거리, 높이, 색], 함수면 마디마다 부른다 ----
@@ -223,9 +224,12 @@ const fringe=(base,light,dark,salt)=>paint(256,1024,(g,w,h)=>{K.reseed(salt);con
   const fill=(q,c)=>{g.fillStyle=c;g.beginPath();g.moveTo(0,0);for(const [x,y] of q)g.lineTo(x,y);g.lineTo(0,h);g.fill();};fill(line(.045,salt),dark);fill(line(0,salt),base);fill(line(-.12,salt+1),light);
   for(let i=0;i<150;i++){const y=rnd(0,h),q=line(0,salt)[Math.min(128,y/8|0)][0]+rnd(-26,16),l=rnd(12,30);g.fillStyle=[base,light,base][i%3];loop(h,y,30,Y=>{g.beginPath();g.moveTo(q-14,Y-7);g.quadraticCurveTo(q+l*.5,Y-6,q+l,Y+rnd(-6,6));g.quadraticCurveTo(q+l*.4,Y+7,q-14,Y+7);g.fill();});}
   g.globalCompositeOperation='destination-out';const out=g.createLinearGradient(0,0,w*.36,0);out.addColorStop(0,'rgba(0,0,0,1)');out.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=out;g.fillRect(0,0,w*.36,h);g.globalCompositeOperation='source-over';},{repeat:true});
+yield;
 const grain=paint(512,512,(g,w,h)=>{g.fillStyle='#f0f2e2';g.fillRect(0,0,w,h);K.reseed(3);for(let i=0;i<70;i++){const x=rnd(0,w),r=rnd(30,80);for(const d of [-w,0,w])soft(g,h,x+d,(i*83)%h,r,r,i%2?'#ffffff':'#c2cf9e',.4);}g.lineCap='round';for(let i=0;i<620;i++){const x=rnd(8,w-8),y=rnd(14,h-4),l=rnd(6,14);g.strokeStyle=['#c4d6a0','#ffffff','#d6e4b4'][i%3];g.globalAlpha=.8;g.lineWidth=rnd(2,3.6);g.beginPath();g.moveTo(x,y);g.quadraticCurveTo(x+rnd(-2,2),y-l*.6,x+rnd(-6,6),y-l);g.stroke();}g.globalAlpha=1;},{repeat:true});
+yield;
 const pebble=paint(512,512,(g,w,h)=>{g.fillStyle='#e6ddcf';g.fillRect(0,0,w,h);K.reseed(9);for(let i=0;i<420;i++){const x=rnd(12,w-12),y=rnd(12,h-12),r=rnd(5,15),a=rnd(0,3);g.fillStyle='rgba(120,92,66,.35)';g.beginPath();g.ellipse(x+1,y+3,r*1.2,r*.85,a,0,TAU);g.fill();g.fillStyle=['#fffaf0','#e9dfd0','#d8cbb8','#f4ecdf'][i%4];g.beginPath();g.ellipse(x,y,r*1.15,r*.8,a,0,TAU);g.fill();}},{repeat:true});
 // 온천물: 바닥 자갈 위로 그물 같은 빛이 일렁인다
+yield;
 const ripple=paint(512,512,(g,w,h)=>{g.fillStyle='#39c3c6';g.fillRect(0,0,w,h);K.reseed(12);for(let i=0;i<40;i++){const x=rnd(0,w);for(const d of [-w,0,w])soft(g,h,x+d,(i*97)%h,rnd(50,110),rnd(50,110),i%2?'#7fe6dc':'#1f9fb4',.45);}
   const N=7,q=[];for(let y=0;y<N;y++)for(let x=0;x<N;x++)q.push([(x+rnd(.15,.85))/N*w,(y+rnd(.15,.85))/N*h]);const P=(x,y)=>{const p=q[((y+N)%N)*N+(x+N)%N];return [p[0]+(x<0?-w:x>=N?w:0),p[1]+(y<0?-h:y>=N?h:0)];};
   for(const [lw,c] of [[13,'rgba(190,255,246,.22)'],[5,'rgba(235,255,252,.6)']]){g.strokeStyle=c;g.lineWidth=lw;g.lineCap='round';for(let y=-1;y<=N;y++)for(let x=-1;x<=N;x++)for(const [a,b] of [[1,0],[0,1],...((x*3+y*5+20)%4===0?[[1,1]]:[])]){const A=P(x,y),B=P(x+a,y+b),s=((x*7+y*11+99)%5-2)*9;g.beginPath();g.moveTo(...A);g.quadraticCurveTo((A[0]+B[0])/2+s,(A[1]+B[1])/2-s,...B);g.stroke();}}},{repeat:true});
@@ -234,11 +238,13 @@ const ripple=paint(512,512,(g,w,h)=>{g.fillStyle='#39c3c6';g.fillRect(0,0,w,h);K
 const EDGES={blossom:['#8ed14a','#b2e76a','#58a03a'],maple:['#c89f38','#edc75a','#8f5a26'],bamboo:['#64ab38','#94cf4e','#3a7030'],field:['#8bd038','#b8ec5e','#5aa02c']};
 const innBlock=innCurb(paint),kerbOf=()=>innBlock;
 const flat=[];for(let j=0;j<=8;j++)flat.push([mix(-HALF,HALF,j/8),.1]);
-const innRails=innGuard(paint),RAILS=innRails.palette,railFinish=std({map:innRails.bars,roughness:.36,metalness:.04});
+yield;
+const innRails=yield* innGuard(paint),RAILS=innRails.palette,railFinish=std({map:innRails.bars,roughness:.36,metalness:.04});
 const water=new T.MeshStandardMaterial({map:ripple,roughness:.12,metalness:0,envMap:env,envMapIntensity:.55});
 if(!calm)moving.push(t=>{ripple.offset.set(Math.sin(t*.23)*.12+t*.012,Math.cos(t*.19)*.12);});
 const roadMats={},innAsphalt=innRoad(paint);
-ZONES.forEach((z,zi)=>{
+for(const [zi,z] of ZONES.entries()){
+  yield .3+.4*zi/ZONES.length;
   const mat=roadMats[z.id]=innAsphalt(z.id),kerbMat=std({vertexColors:false,map:kerbOf(z),roughness:.52});
   const soil=lambert({map:z.id==='village'?pebble:grain,side:T.DoubleSide}),edge=EDGES[z.id]&&new T.MeshLambertMaterial({map:fringe(...EDGES[z.id],zi+3),transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1});
   for(const [a,b] of pieces(z)){
@@ -255,7 +261,8 @@ ZONES.forEach((z,zi)=>{
     }
     if(kerbs.length)add(join(kerbs),kerbMat);if(fringes.length)add(join(fringes),edge);if(verge.length)add(join(verge),soil);if(fence.length)add(join(fence),railFinish,{cast:true});
   }
-});
+}
+yield .7;
 // 구간이 바뀌는 곳: 앞 구간 바닥이 다음 구간 위로 옅어지며 겹친다. 널다리는 굵은 문턱으로 나눈다.
 for(const z of ZONES){const b=z.from+z.span;if(z.id==='spring'||z.next.id==='spring'){add(sweep([[-HALF-.6,.02,'#35435a'],[-HALF-.6,.2,'#8294aa'],[HALF+.6,.2,'#8294aa'],[HALF+.6,.02,'#35435a']],{from:b-1,to:b,flip:false}),lambert({side:T.DoubleSide}));continue;}
   const m=roadMats[z.id].clone();Object.assign(m,{transparent:true,vertexColors:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1});const reach=7;add(sweep(flat.map(([s])=>[s,.108]),{from:b,to:b+reach,uv:(u,d)=>[u,v(d)],alpha:(i,j)=>clamp(1-(i-b)/reach+(i===b||i===b+reach?0:.22*Math.sin(j*2.3+i*1.7)))}),m);}

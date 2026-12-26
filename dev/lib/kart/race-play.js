@@ -44,43 +44,73 @@ function makeSound(audio,volume){
     close(){if(!ctx)return;for(const o of [...engine,...squeal,hiss])o.stop();out.disconnect();ctx=null;}};
 }
 
+// 오래 걸리는 일(steps)을 조금씩 이어서 한다. 한 번에 하면 몇 초 동안 화면이 멈춰 버튼이 눌리지 않는다.
+// steps.next()는 지금까지 한 몫(0~1)을 내놓는다. null이면 그래픽 장치가 일을 마치기를 기다리는 중이다.
+const SLICE=10,door=new MessageChannel(),queue=[];door.port1.onmessage=()=>queue.shift()();
+const breathe=long=>new Promise(ok=>{if(long)setTimeout(ok,6);else{queue.push(ok);door.port2.postMessage(0);}});
+async function work(steps,told){
+  for(let began=performance.now();;){
+    const {done,value}=steps.next();if(done)return value;
+    if(typeof value==='number')told(value);
+    if(value===null||performance.now()-began>SLICE){await breathe(value===null);began=performance.now();}
+  }
+}
+
 // brush: 붓자국 그림 주소, calm: 움직임을 줄인 화면, light: 가벼운 화면, audio·volume: 여관의 소리 출력과 음량,
-// hold: 화면이 세로라 멈춰야 하는지, onLeave: 놀이 칸이 사라져 장면이 쉬게 됐을 때
-return function createKartGame({brush='',calm=false,light=false,audio=()=>null,volume=()=>0,hold=()=>false,onLeave=()=>{}}={}){
+// hold: 화면이 세로라 멈춰야 하는지, onLeave: 놀이 칸이 사라져 장면이 쉬게 됐을 때, loading(0~1): 장면을 얼마나 만들었는지. 1이면 다 됐다
+return function createKartGame({brush='',calm=false,light=false,audio=()=>null,volume=()=>0,hold=()=>false,onLeave=()=>{},loading=()=>{}}={}){
   const track=buildTrack(),sound=makeSound(audio,volume),root=document.createElement('div');
   if(!document.getElementById('kart-style')){const s=document.createElement('style');s.id='kart-style';s.textContent=window.KartHud.CSS;document.head.append(s);}
   root.className='kt';root.innerHTML=window.KartHud.HTML;root.style.setProperty('--brush','url("'+new URL(brush,document.baseURI).href+'")');
   const $=name=>root.querySelector('.kt-'+name),all=name=>[...root.querySelectorAll('.kt-'+name)];
-  let view=null,canvas=null,look=null,lost=false;
+  let view=null,canvas=null,look=null,worn='',lost=false,warm=false,tuned=false,reviving=false,dead=false,making=Promise.resolve();
   // mode: film(시작 애니메이션) → race(신호등과 두 바퀴) → stage(완주 무대)
   let opts=null,mode='',race=null,film=0,paused=false,out=false,robot=null,raf=0,timers=[];
   const later=(ms,fn)=>timers.push(setTimeout(fn,ms));
 
   // ---- 장면 ----
-  function build(){
-    const old=canvas;try{view?.destroy();}catch{}view=null;
-    canvas=document.createElement('canvas');canvas.className='kt-view';canvas.setAttribute('aria-hidden','true');
-    canvas.addEventListener('webglcontextlost',e=>{if(e.target===canvas)lost=true;});
-    if(old?.isConnected)old.replaceWith(canvas);lost=false;
-    view=window.createRaceView(canvas,track,calm);if(light)view.light();if(look)view.dress(look);
+  // 로딩 막대 뒤에서 차례로 만든다: 풍경과 카트 → 주인의 차림 → 미리 그려 보기 → 이 기기에 맞는 화질.
+  // 끝난 일은 건너뛴다. 로딩 중에 포기하고 다시 열면 만들던 데서 이어진다.
+  async function make(outfit,owner){
+    const step=(from,to)=>part=>{if(dead)throw Error('gone');loading(from+(to-from)*part);};
+    if(!view||lost){
+      const old=canvas;try{view?.destroy();}catch{}view=null;warm=tuned=false;
+      canvas=document.createElement('canvas');canvas.className='kt-view';canvas.setAttribute('aria-hidden','true');
+      canvas.addEventListener('webglcontextlost',e=>{if(e.target===canvas)lost=true;});
+      if(old?.isConnected)old.replaceWith(canvas);lost=false;
+      const made=await work(window.createRaceView(canvas,track,calm),step(0,.55));
+      view=made;if(light)view.light();if(look)view.dress(look);
+    }
+    if(owner&&worn!==outfit){look=await work(await owner(),step(.55,.62));view.dress(look);worn=outfit;warm=false;}
+    const k=newRace(track,LAPS,false).kart,field=root.parentNode;
+    if(!warm){await work(view.warm(k),step(.62,.93));warm=true;}
+    // 화질은 놀이 칸의 크기로 재므로, 그사이 칸이 사라졌으면 다음에 열 때 잰다.
+    if(!tuned&&field?.clientWidth){
+      if(!canvas.isConnected)root.before(canvas);
+      view.resize(field.clientWidth,field.clientHeight);await work(view.tune(k),step(.93,.98));
+      if(!calm)for(const film of view.filmWarm){view.draw(k,.001,{film});await breathe();}
+      tuned=true;
+    }
   }
-  // 태블릿이 앱을 떠난 사이 그림 메모리를 거둬 가면 장면을 다시 세운다. 그동안 시간은 흐르지 않는다.
-  function revive(){
-    try{build();size='';view.warm(race.kart);view.snap(race.kart);fit();last=0;return true;}
-    catch{const o=opts;leave();o.onFail();return false;}
+  const next=(outfit,owner)=>making=making.catch(()=>{}).then(()=>make(outfit,owner));
+  // 태블릿이 앱을 떠난 사이 그림 메모리를 거둬 가면 장면을 다시 세운다. 그동안 시간은 흐르지 않고 로딩 막대가 다시 나온다.
+  async function revive(){
+    const mine=opts;reviving=true;loading(0);
+    try{await next(worn);reviving=false;if(opts===mine){view.snap(race.kart);size='';fit();last=0;loading(1);}}
+    catch{reviving=false;if(opts===mine){leave();mine.onFail();}}
   }
   // 놀이 칸의 크기가 바뀌면 화소를 다시 잡고 바로 한 장 그린다(크기를 바꾼 캔버스는 비어 있다)
   let size='';
   function fit(){
-    const field=root.parentNode;if(!opts||!view||!field?.clientWidth)return;
+    const field=root.parentNode;if(!opts||!view||reviving||!field?.clientWidth)return;
     const now=field.clientWidth+'x'+field.clientHeight+'@'+field.getBoundingClientRect().width;if(now===size)return;
     size=now;view.resize(field.clientWidth,field.clientHeight);if(!lost)draw(.001);
   }
   const watch=window.ResizeObserver?new ResizeObserver(fit):null;
-  // 놀이 칸에 먹색 막을 먼저 치고 그 뒤에서 장면을 만든다. 처음 한 번은 몇 초 걸린다.
-  async function open(field){
-    if(view&&!lost)return;field.append(root);
-    $('cover').classList.remove('gone');await new Promise(ok=>setTimeout(ok,60));if(!view||lost)build();
+  // 놀이 칸에 자리를 잡고 장면을 만든다. 처음 한 번은 몇 초 걸린다. outfit이 바뀌었으면 owner()가 새 차림을 만드는 일을 준다.
+  function open(field,outfit='',owner=null){
+    if(opts){rest();opts=null;mode='';}
+    field.append(root);return next(outfit,owner);
   }
   function draw(dt){
     if(mode==='film'){const t=film-view.filmLength-READY;view.draw(race.kart,dt,{film,count:t>-4.2?t:null});}
@@ -254,9 +284,7 @@ return function createKartGame({brush='',calm=false,light=false,audio=()=>null,v
     write(best,'');write(callBox,'');best.classList.remove('ahead');techBox.classList.remove('on');linkBox.classList.remove('on');$('end').hidden=true;$('wipe').className='kt-wipe';$('rush').style.opacity=0;
     const show=opts.film&&!calm;mode=show?'film':'race';hudBox.hidden=show;
     field.append(canvas,root);size='';view.clear();view.snap(race.kart);
-    fit();
-    // 처음 보는 장면에서 멈칫하지 않도록 막을 걷기 전에 모두 한 번 그려 둔다
-    const cover=$('cover');if(!cover.classList.contains('gone')){view.warm(race.kart);view.tune(race.kart);if(show){for(const at of view.filmWarm)view.draw(race.kart,.001,{film:at});draw(.001);}cover.classList.add('gone');}
+    fit();loading(1);
     if(!show){hud(race.kart);view.check(true);}watch?.observe(field);listen(true);sound.open();raf=requestAnimationFrame(frame);
   }
   // 시작 애니메이션이 끝나거나 화면을 누르면 신호등으로 넘어간다
@@ -297,7 +325,8 @@ return function createKartGame({brush='',calm=false,light=false,audio=()=>null,v
     raf=requestAnimationFrame(frame);
     if(!root.isConnected){leave();return;} // 결과 창에서 다른 화면으로 넘어갔다
     const dt=last?clamp((now-last)/1000,0,.1):0;last=now;
-    if(paused||hold()||!dt||lost&&!revive())return;
+    if(paused||hold()||!dt||reviving)return;
+    if(lost){revive();return;}
     if(mode==='film'){
       const was=film,hit=t=>was<t&&film>=t;film+=dt;if(hit(view.blowAt)){sound.whoosh(.8,.3);buzz(25);}if(hit(view.diveAt))sound.whoosh(3,.16);
       if(film>=view.filmLength)roll();opts.onTime(0);
@@ -313,14 +342,15 @@ return function createKartGame({brush='',calm=false,light=false,audio=()=>null,v
   speaker.addEventListener('click',()=>{if(paused)return;muted=!muted;paintSound();if(muted)sound.quiet();});paintSound();
   function pause(){paused=true;letGo();for(const el of root.querySelectorAll('.down'))el.classList.remove('down');sound.quiet();}
   return {open,start,pause,
-    dress(parts){look=parts;view.dress(parts);},
+    // 이 차림으로 바로 달릴 수 있는지. 그러면 로딩 막대가 필요 없다
+    ready:outfit=>!!view&&!lost&&warm&&tuned&&worn===outfit,
     useTouch(on){setTouch(on);},
     resume(){paused=false;last=0;letGo();},
     // 제한 시간이 다 됐다. 손을 뗀 채 미끄러져 선다
     timeUp(){out=true;letGo();sound.quiet();},
     // 달리던 중이면 그 자리에 멈춘다. 장면은 결과 창 뒤에 남아 있다가 놀이 칸이 사라질 때 치운다
     stop(){if(!race?.done&&!out)pause();},
-    destroy(){leave();sound.close();try{view?.destroy();}catch{}view=null;},
+    destroy(){dead=true;leave();sound.close();try{view?.destroy();}catch{}view=null;},
     // 시험용: 자동으로 달린다(skill 0~1). null이면 다시 손으로
     robot(skill=1){robot=skill===null?null:newPilot(skill);},skip:roll,
     get state(){return {mode,race,paused,out,touch,film,view};}

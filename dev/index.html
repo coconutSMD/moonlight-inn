@@ -4053,6 +4053,13 @@ body:has(.costume-results:not([data-reveal="loading"])) .draw-scene{filter:brigh
 /* DEV_ONLY_START */
 /* 카트: 나머지 모양은 카트 폴더의 race-hud.js에 있다. */
 .adv-field.kart{background:#231d2b}
+.kart-load{position:absolute;inset:0;z-index:2;overflow:hidden;background:#1d140d url(img/loading/loading-blur.webp?h=3d4547ca) center/cover;transition:opacity .45s,visibility .45s}
+.kart-load::before{content:"";position:absolute;inset:0;background:#0006}
+.kart-load .loading-art{object-fit:cover}
+.kart-load .loading-box{bottom:6px;width:min(56%,440px)}
+@media (max-height:660px){.adv:has(.adv-guide-pop) .kart-load .loading-box{visibility:hidden}}
+.kart-load .loading-text{font:700 clamp(14px,1.7vw,18px)/1.3 Paperlogy,sans-serif}
+.kart-load.gone{opacity:0;visibility:hidden;pointer-events:none}
 /* 완주 무대의 시간과 주인이 보이도록 결과 창을 왼쪽 아래에 낮게 놓는다. 보상이 많으면 보상 줄만 스크롤한다. */
 .adv-play:has(.kt-end:not([hidden]))~.adv-pop-back:has(.adv-result-actions){place-items:end start;padding:0 0 14px 34px;background:none}
 .adv-play:has(.kt-end:not([hidden]))~.adv-pop-back .adv-pop:has(.adv-result-actions){gap:5px;max-height:calc(72% - 30px);grid-template-rows:auto auto minmax(0,1fr) auto auto}
@@ -5568,7 +5575,7 @@ body :is(dialog.mm-pop,.record-dialog,#luck-notice,#skip-confirm .sheet,#device-
 }
 #layer.inn-dialog .sheet:has(>.mm-farm),#layer .sheet:has(>header,>.keeper-card,>.att-calendar,>.ranking-panel,>.costume-dialog,>.request-panel),
 #layer .mk.rh :is(.shell,.rh-dialog),#skip-confirm .sheet,body dialog.mm-pop,
-body :is(#loading .loading-box,#device-gate .gate-card){
+body :is(.loading-box,#device-gate .gate-card){
   --wf-edge:var(--wf-lit);--wf-unit:.75px;background:var(--wf-soft);background-clip:padding-box;color:var(--wf-cream)
 }
 #layer .sheet:has(>.merchant-confirm-paper){background:none;border:0;box-shadow:none}
@@ -5701,8 +5708,8 @@ body #toast,#app .battle-wait,body #upgrade-guide #book-guide-note,
 }
 #layer .sheet .merchant-confirm-paper h3,#device-gate .gate-card h2,.record-dialog h2{color:var(--wf-honey)}
 #device-gate .gate-turn{border-color:var(--wf-honey)}
-#loading .loading-box{padding:8px 39px 13px}
-body #loading .loading-bar,.sheet .build-bar,.mm-plot-bar{border-color:#1d0a05;box-shadow:0 0 0 1px #a26636,inset 0 2px 5px #09040098}
+body .loading-box{padding:8px 39px 13px}
+body .loading-bar,.sheet .build-bar,.mm-plot-bar{border-color:#1d0a05;box-shadow:0 0 0 1px #a26636,inset 0 2px 5px #09040098}
 .book-form-arrow::before{display:none}
 .book-form-arrow[data-step="1"]{scale:-1 1}
 #layer .request-panel .request-back{background:var(--wf-back) center/36px no-repeat!important;color:transparent!important;border:0!important;text-shadow:none!important}
@@ -15029,7 +15036,8 @@ function syncMusic(fromGesture=false){
   }
   if(!activeMusic&&!fromGesture)return;
   // 하단 탭을 기준으로만 음악을 바꾼다. 상점 메뉴나 전투 단계가 바뀌어도 재생 위치를 유지한다.
-  const list=tabMusic[tab]??innMusic;
+  // 미니게임을 하는 동안에는 여관 음악 대신 전투 음악을 튼다.
+  const list=minigameOpen()?battleMusic:tabMusic[tab]??innMusic;
   if(list!==activeMusic){
     activeMusic?.audio.pause();
     if(!list.order.length)return;
@@ -25595,6 +25603,12 @@ function advShell(inner,title='모험'){
     +'<button type="button" class="inn-close" data-act="close" aria-label="닫기">×</button><div class="adv-body">'+inner+'</div></div>';
 }
 function advBody(){return $('#layer [data-adventure] .adv-body');}
+// 미니게임 화면을 열고 닫는다. 결과 창까지가 한 판이고, 등급 선택으로 돌아가면 끝난다.
+function minigameOpen(){return Boolean($('#layer [data-adventure-playing]'));}
+function setMinigameOpen(on){
+  $('#layer [data-adventure]').toggleAttribute('data-adventure-playing',on);
+  queueMicrotask(syncMusic);// 판을 다 차린 뒤에 바꾼다. 곡 순서를 섞는 난수가 판을 나누는 난수보다 앞서지 않는다
+}
 function advHpText(){
   const k=state.keeper,max=keeperStats(k).hp,pct=max?Math.round(Math.min(1,k.hp/max)*1000)/10:0;
   return '<span class="adv-hp-label">체력</span><span class="adv-hp-bar"><span style="--hp:'+pct/100+'"></span></span><b>'+k.hp+' / '+max+'</b>';
@@ -25648,7 +25662,7 @@ function showAdventureSelect(){
   /* DEV_ONLY_START */
   kartView.again=false;loadKartLibs().catch(()=>{});
   /* DEV_ONLY_END */
-  $('#layer [data-adventure]').removeAttribute('data-adventure-playing');
+  setMinigameOpen(false);
   scaleDialog();
   $('#layer .inn-close').hidden=false;
   (body.querySelector('.adv-go:not(:disabled)')||body.querySelector('[role=radio][aria-checked="true"]')).focus({preventScroll:true});
@@ -27558,7 +27572,7 @@ const KART_LIBS=['lib/kart/kart-kit.min.js?h=4bdd6c62','lib/kart/race-logic.js?h
   'lib/kart/model-trim.js?h=f973e4b1','lib/kart/model-guests.js?h=26a1eb4c','lib/kart/model-friends.js?h=ee8d85ba','lib/kart/model-crowd.js?h=f2cfbfec','lib/kart/model-track.js?h=76872a44','lib/kart/model-nature.js?h=b7854bc1','lib/kart/model-world.js?h=25c7e5d3',
   'lib/kart/model-signal.js?h=c58473b5','lib/kart/model-stage.js?h=d8b9a79e','lib/kart/model-village.js?h=d4084ad9','lib/kart/model-daylight.js?h=f45e3630','lib/kart/race-view.js?h=57855954','lib/kart/race-hud.js?h=9e1a6e36','lib/kart/race-play.js?h=78ad4caa'];
 // off: 이 기기의 브라우저가 카트의 3D 장면을 그리지 못한다. again: 다시하기로 시작해서 시작 애니메이션을 건너뛴다.
-const kartView={game:null,off:!window.WebGL2RenderingContext,again:false,worn:'',timer:0,loading:null};
+const kartView={game:null,field:null,off:!window.WebGL2RenderingContext,again:false,timer:0,loading:null};
 function loadKartLibs(){
   if(kartView.off)return Promise.reject(new Error('webgl2'));
   return kartView.loading||(kartView.loading=Promise.all([
@@ -27590,23 +27604,36 @@ async function kartOwner(outfit){
     g.drawImage(image,0,0);return true;
   });
 }
-function dropKart(){clearTimeout(kartView.timer);try{kartView.game?.destroy();}catch{}kartView.game=null;kartView.worn='';}
+function dropKart(){clearTimeout(kartView.timer);try{kartView.game?.destroy();}catch{}kartView.game=null;}
 // 다시 도전할 때 바로 열리도록 잠깐 남겨 두었다가 치운다.
 function restKart(){clearTimeout(kartView.timer);if(kartView.game)kartView.timer=setTimeout(dropKart,45000);}
+// 장면을 만드는 동안 놀이 칸을 덮는 로딩 막대. 게임을 열 때의 로딩 창과 같은 틀을 쓰고, 막대가 차는 만큼 하는 일이 바뀐다.
+const KART_CHORES=['트랙 청소중','카트 닦는중','바퀴 조이는중','부스터 채우는중','손님들 줄 세우는중','신호등 켜는중'];
+function kartLoadingBox(done){
+  return '<div class="kart-load'+(done?' gone':'')+'" role="progressbar" aria-label="카트 경주 불러오는 중" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">'
+    +'<img class="loading-art" src="img/loading/loading.webp?h=966df614" alt="모량여관" draggable="false"><div class="loading-box"><span class="loading-text">'+KART_CHORES[0]+'</span><div class="loading-bar"><div class="loading-fill"></div></div></div></div>';
+}
+function kartLoading(part){
+  const box=kartView.field?.querySelector('.kart-load');if(!box)return;
+  if(box.classList.contains('gone')!==part>=1)box.classList.toggle('gone',part>=1);
+  const percent=String(Math.floor(part*100));if(box.getAttribute('aria-valuenow')===percent)return;
+  box.setAttribute('aria-valuenow',percent);box.style.setProperty('--p',part);
+  setText(box.querySelector('.loading-text'),KART_CHORES[Math.min(KART_CHORES.length-1,Math.floor(part*KART_CHORES.length))]);
+}
+function kartOutfit(){return wardrobeOpen(state)?state.costume.equipped:{};}
 async function openKart(field){
-  clearTimeout(kartView.timer);
+  clearTimeout(kartView.timer);kartView.timer=0;kartView.field=field;
   await loadKartLibs();
   try{
-    kartView.game??=createKartGame({brush:asset('lib/kart/brush.webp?h=8ccf73ad'),light:lightArt,calm:matchMedia('(prefers-reduced-motion:reduce)').matches,
-      audio:()=>musicContext,volume:()=>musicVolume,hold:()=>rotateHeld||document.hidden,onLeave:restKart});
-    await kartView.game.open(field);
-    const outfit=wardrobeOpen(state)?state.costume.equipped:{},worn=JSON.stringify(outfit);
-    if(kartView.worn!==worn){kartView.game.dress(await kartOwner(outfit));kartView.worn=worn;}
+    const outfit=kartOutfit(),game=kartView.game??=createKartGame({brush:asset('lib/kart/brush.webp?h=8ccf73ad'),light:lightArt,calm:matchMedia('(prefers-reduced-motion:reduce)').matches,
+      audio:()=>musicContext,volume:()=>musicVolume,hold:()=>rotateHeld||document.hidden,onLeave:restKart,loading:kartLoading});
+    await game.open(field,JSON.stringify(outfit),()=>kartOwner(outfit));
+    return game;
   }catch(error){
     if(error.message==='webgl2')kartView.off=true;
-    dropKart();throw error;
+    if(kartView.field===field)dropKart();// 포기하고 다시 연 판이 기다리고 있으면 그 판이 이어서 만든다
+    throw error;
   }
-  return kartView.game;
 }
 // 가장 빨랐던 판의 발자취. 영웅 챌린지에서 흐린 카트로 함께 달린다. 이 기기에만 남고 기록이 바뀌면 쓰지 않는다.
 const kartGhostKey=storageKey+':kart-ghost';
@@ -27618,13 +27645,13 @@ function kartGhost(){
 }
 function playKart(run){
   const {seconds}=MINIGAMES.find(g=>g.id==='kart').levels[run.grade],laps=2,hero=run.grade==='영웅';
-  const {field,progress,countdown}=adventurePlay(run,'<div class="adv-field kart"></div>');
+  const {field,progress,countdown}=adventurePlay(run,'<div class="adv-field kart">'+kartLoadingBox(kartView.game?.ready(JSON.stringify(kartOutfit())))+'</div>');
   const film=!kartView.again;let game=null,paused=false,stopped=false;
   kartView.again=true;
   progress('바퀴',1,laps);countdown(seconds*1000);
   loadAdventureStage(run,async()=>{
     game=await openKart(field);
-    if(stopped){game=null;restKart();}
+    if(stopped){game=null;if(kartView.field===field)restKart();}
   },()=>{
     game.start(field,{film,touch:guideWay()==='pad',ghost:hero?kartGhost():null,limit:seconds,
       onLap(n){progress('바퀴',n,laps);},
@@ -27670,7 +27697,7 @@ function startAdventureGame(){
     run.clock.hide(document.hidden);
   }
   $('#adventure-title').textContent=MINIGAMES.find(g=>g.id===run.gameId).name+(challengeGame?' · 영웅':'');
-  $('#layer [data-adventure]').setAttribute('data-adventure-playing','');
+  setMinigameOpen(true);
   scaleDialog();
   $('#layer .inn-close').hidden=true;
   // 놀이 화면을 먼저 연다. 처음 하는 미니게임이면 멈춘 놀이 화면 위에 설명서를 띄우고, ‘시작하기’를 눌러야 시간이 흐른다(체력은 이미 썼다).
@@ -27965,7 +27992,7 @@ function openGambler(){
 }
 function showGamblerHome(){
   const body=advBody();if(!body)return;
-  $('#layer [data-adventure]').removeAttribute('data-adventure-playing');
+  setMinigameOpen(false);
   if(!gamblerSchedule(state,Date.now()).visit){closeModal();return;}
   $('#adventure-title').textContent=GAMBLER.name;
   body.innerHTML=gamblerHome();gamblerTalk();
@@ -28002,7 +28029,7 @@ function playGambler(first){
   }
   const {game,wins}=state.gambler.run,run=advRun={gameId:game,gambler:true,stage:wins};
   $('#adventure-title').textContent=gamblerGame(game).name;
-  $('#layer [data-adventure]').setAttribute('data-adventure-playing','');
+  setMinigameOpen(true);
   scaleDialog();
   $('#layer .inn-close').hidden=true;
   advGame=GAMBLER_PLAY[game](run);

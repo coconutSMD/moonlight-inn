@@ -30,7 +30,7 @@ const {BATTLE_SITES:sites,BATTLE_SKILLS:skills}=sim;
   const musicMath=Object.create(Math);
   musicMath.random=()=>{randomDraws++;return Math.random();};
   const sync=new Function('ASSET_HASH','Audio','battleView','document','Math',`
-    const asset=p=>p,window={},settingsKey='',ownsSession=true,starting=false;
+    const asset=p=>p,window={},settingsKey='',ownsSession=true,starting=false,minigameOpen=()=>battleView.minigame;
     let tab='inn';
     ${music}
     return (volume=35,nextTab='battle',gesture=true)=>{tab=nextTab;musicVolume=volume;syncMusic(gesture);};
@@ -73,6 +73,14 @@ const {BATTLE_SITES:sites,BATTLE_SKILLS:skills}=sim;
     document.hidden=false;sync(35,tab);assert.ok(!player.paused);
   }
   checkCycles('battle',fight,9);
+  // 미니게임을 여는 동안에는 여관 음악 대신 전투 음악이 나오고, 나가면 듣던 여관 곡으로 돌아온다.
+  sync(35,'inn');
+  battleView.minigame=true;sync(35,'inn',false);
+  assert.ok(inn.paused&&!fight.paused,'미니게임 동안에는 전투 음악이 나와야 한다');
+  const song=fight.src;
+  sync(35,'inn',false);assert.equal(fight.src,song);
+  battleView.minigame=false;sync(35,'inn',false);
+  assert.ok(!inn.paused&&fight.paused&&inn.src===original);
   const battleSong=fight.src;
   sync(35,'shop',false);
   const shop=players[2],shopSong=shop.src;

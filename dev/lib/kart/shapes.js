@@ -65,5 +65,10 @@ function rim(mat,color='#ffffff',power=3,amount=.35){
   mat.onBeforeCompile=s=>{s.uniforms.rimC={value:c};s.fragmentShader='uniform vec3 rimC;\n'+s.fragmentShader.replace('#include <opaque_fragment>','outgoingLight+=rimC*pow(1.-saturate(dot(normalize(vViewPosition),normal)),'+power.toFixed(1)+');\n#include <opaque_fragment>');};
   mat.customProgramCacheKey=()=>'rim'+power;return mat;
 }
-return {T,TAU,mix,clamp,smooth,rnd,part,join,coarse,loft,lathe,tube,rounded,surface,blob,paint,rim,reseed(n){seed=n;}};
+// 오래 걸리는 만들기는 조금씩 하고 내려놓는다(yield). 숫자를 내놓으면 지금까지 한 몫(0~1)이다.
+// share는 큰 일의 from부터 to까지를 차지하는 작은 일을 이어서 한다.
+function* share(from,to,steps){
+  for(;;){const {done,value}=steps.next();if(done)return value;yield typeof value==='number'?from+(to-from)*value:value;}
+}
+return {T,TAU,mix,clamp,smooth,rnd,part,join,coarse,loft,lathe,tube,rounded,surface,blob,paint,rim,share,reseed(n){seed=n;}};
 })(window.KartKit);

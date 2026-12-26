@@ -64,16 +64,16 @@ function tile05(paint,name,W,H,scale,repeat,draw){
 function attachVillage(kits){
   const old=window.decorateCourse;
   if(!old||old.innVillage)return;
-  function decorate(ctx){
+  function* decorate(ctx){
     const first=ctx.scene.children.length;
-    const answer=old.call(this,ctx);
     const K=window.KartShapes,T=K.T;
+    const answer=yield* K.share(0,.55,old.call(this,ctx));
     const before=ctx.scene.children.slice(0,first),extra=ctx.scene.children.slice(first);
     const scene={...ctx,K,T,paint:K.paint,before,extra,
       find:(p,i)=>extra.find(m=>m.isMesh&&m.geometry.attributes.position.count===p&&m.geometry.index?.count===i),
       count:m=>m?.geometry?.attributes.position.count||0};
-    for(const kit of kits){
-      const task=kit(scene);
+    for(const [i,kit] of kits.entries()){
+      const task=yield* kit(scene);yield .55+.45*(i+1)/kits.length;
       if(!task)console.warn('[모량여관] '+kit.name+' 적용 대상이 바뀌어 건너뛰었습니다.');
     }
     return answer;
@@ -187,7 +187,7 @@ function innPaint(paint){
   });
   return {roof,wood,sign};
 }
-function apply_inn({before,T,paint,count}){
+function* apply_inn({before,T,paint,count}){
   const g=before.find(m=>m.isGroup&&m.position.x===33&&m.position.z===-37);
   if(!g||g.children.length!==12||count(g.children[0])!==91369)return false;
   const {tone,sat,skin,shade}=studio(T,'inn'),{roof,wood,sign}=innPaint(paint);
@@ -298,7 +298,7 @@ function shopsPaint(paint){
   });
   return {roof,cloth,sign};
 }
-function apply_shops({T,paint,find,track,at,land}){
+function* apply_shops({T,paint,find,track,at,land}){
   const body=[[15640,24516],[20009,31212],[23766,37152],[8126,12636]].map(a=>find(...a));
   const top=find(18700,97920),icons=find(68,102);
   if(!body.every(Boolean)||!top||!icons)return false;
@@ -402,7 +402,7 @@ function spaPaint(paint){
   });
   return {pool,water,falls,pebble};
 }
-function apply_spa({T,paint,find,count,before,extra}){
+function* apply_spa({T,paint,find,count,before,extra}){
   const poolGroup=before.find(m=>m.isGroup&&m.position.x===96&&m.position.z===54);
   const stream=before.filter(m=>m.material?.isMeshStandardMaterial&&m.material.map?.image?.height===512&&m.material.roughness===.12&&!m.geometry.attributes.color);
   const falls=extra.filter(m=>count(m)===65&&m.material.map?.image?.height===256&&m.material.transparent);
@@ -452,7 +452,7 @@ function archPaint(paint){
   });
   return {sash};
 }
-function apply_arch({T,paint,find,track,at}){
+function* apply_arch({T,paint,find,track,at}){
   const gate=find(3563,9024);if(!gate)return false;
   const {skin,shade,tone,sat}=studio(T,'arch'),{sash}=archPaint(paint);
   const n=track.nodes[Math.round(127/track.step)],p=at(n,0),a=n.a+Math.PI,edge=window.Race.TUNE.half+window.Race.TUNE.verge+1.7;
@@ -501,7 +501,7 @@ function millPaint(paint){
   });
   return {straw,wood};
 }
-function apply_mill({T,paint,find,extra,count}){
+function* apply_mill({T,paint,find,extra,count}){
   const shed=find(1891,2928),base=extra.find(m=>m.isGroup&&count(m.children[0])===8304);
   if(!shed||!base)return false;
   const {skin,shade,tone,sat}=studio(T,'mill'),{straw,wood}=millPaint(paint);
