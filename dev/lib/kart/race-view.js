@@ -36,7 +36,7 @@ const crowd=window.createGuests(env),world=window.createWorld(scene,track,crowd,
 const post=window.Race.pointAt(track,-1.1),signal=window.createSignal(scene,env,crowd,{x:post.x,y:H(post.x,post.z)+3.4,z:post.z,a:post.a,size:.54},calm);
 const make=window.createKartModel(env),kart=make(false),ghost=make(true);scene.add(kart.root,ghost.root);ghost.show(false);
 // 달릴 때 보이는 카트와 주인의 크기. 모형만 줄이며 닿는 폭과 카메라는 그대로다. 결과 무대는 손님과 키를 맞춘 자리라 줄이지 않는다.
-const SIZE=.9,BACK=8.7,UP=4,AIM=.45;let fit=SIZE;const resizeKart=n=>{fit=n;kart.root.scale.setScalar(n);ghost.root.scale.setScalar(n);};resizeKart(SIZE);
+const SIZE=.86,BACK=9,UP=4,AIM=.8;let fit=SIZE;const resizeKart=n=>{fit=n;kart.root.scale.setScalar(n);ghost.root.scale.setScalar(n);};resizeKart(SIZE);
 // 그림자를 끈 느린 기기에서 카트 밑에 까는 동그란 그림자
 const soft=paint(128,128,(g)=>{const s=g.createRadialGradient(64,64,8,64,64,62);s.addColorStop(0,'rgba(40,20,20,.75)');s.addColorStop(1,'rgba(40,20,20,0)');g.fillStyle=s;g.fillRect(0,0,128,128);});
 const drop=new T.Mesh(new T.PlaneGeometry(3.6,5),new T.MeshBasicMaterial({map:soft,transparent:true,depthWrite:false,opacity:.5}));scene.add(drop);

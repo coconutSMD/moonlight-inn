@@ -188,7 +188,7 @@ return function createKartGame({brush='',calm=false,light=false,audio=()=>null,v
   function hud(k){
     digits($('time'),(out?opts.limit:race.done?race.total/100:clamp(race.time,0,opts.limit)).toFixed(2));
     const kmh=Math.abs(k.v)*TUNE.kmh,big=k.boost>0||k.start>0;digits($('kmh'),Math.round(kmh)+'');
-    $('lit').style.strokeDasharray=(Math.round(clamp(kmh/290)*40)*2.5).toFixed(1)+' 200';meter.classList.toggle('boost',big);meter.classList.toggle('quick',!big&&k.mini>0);
+    $('lit').style.strokeDasharray=(Math.round(clamp(kmh/290)*20)*5).toFixed(1)+' 200';meter.classList.toggle('boost',big);meter.classList.toggle('quick',!big&&k.mini>0);
     $('gauge').style.transform='scaleX('+k.gauge/100+')';$('fresh').style.transform='scaleX('+(k.gauge-k.charge)/100+')';bar.classList.toggle('full',k.gauge>=100);$('idle').classList.toggle('on',!!k.idle);
     slots.forEach((s,i)=>s.classList.toggle('on',i%2<k.slots));$('drift').classList.toggle('on',k.drifting);
     const ready=k.minis>0&&!big;for(const el of minis){el.classList.toggle('on',ready);el.style.setProperty('--t',ready?clamp(k.window/TUNE.miniWindow):0);el.lastElementChild.textContent=ready&&k.minis>1?'×2':'';}
