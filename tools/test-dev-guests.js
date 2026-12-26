@@ -16,7 +16,7 @@ const createGame = new Function('Math', logic + `
     resolveGuestLoot, checkIn, spawnGuest, extraServiceChance, serviceMood, completeGuestIntroduction, startGuestTrip, occupiedRooms, upgradeInn, startBoardConstruction, startRestaurantConstruction, DODORING_CARD_CUES, BAMI_CUES, HAEBA_CUES, PURU_CUES, DOR_CUES, giveDorMaterials, finishGuestDebut, settleAwayTime, resumeAwayBacklog, advance, formatElapsedTime, formatTripTime, activitiesFor, stayActivityAt,
     nextAffinityNotice, promoteAffinity, dismissAffinityNotice, GUEST_AFFINITY, GIFT_GRADE_WEIGHTS, GUEST_RARITIES, chooseTripGift, givePlayerItem, completeAffinityEvent, discoverPreference, updateGuestGrowth, nextVisitEvolution, finishDodoringEvolution,
     unreadEntry, markRead, recipeBookChoices, readRecipeBook, acknowledgeGuestNotice, visitBill, ITEM_CATALOG, RECIPE_CATALOG, startCooking, collectCookedDish, cookingStationCount, freeCookingStation, dishSpaceLeft, kstDay, attendanceStatus, claimAttendance, attendanceFrom, attendanceItemPool, ATTENDANCE_GOOD_CHANCES, ATTENDANCE_NORMAL, ATTENDANCE_GOOD, ATTENDANCE_DAYS, COOKING_ENHANCE_CHANCES, cookingEnhanceCost, enhanceBlock, cookedQuantity, nextEnhanceChance, canEnhanceCookedDish, enhanceCookedDish,
-    buyInnTickets, canExchangePieceTicket, exchangePieceTicket, guestSkillAt, COSTUME_CATEGORIES, COSTUME_SLOTS, COSTUME_GRADES, COSTUME_DRAW_RULES, COSTUME_POOLS, COSTUME_WEIGHT, COSTUMES, KEEPER_HD,NEW_KEEPER_ART,newKeeperLayers,keeperBase,costumeArt,followPose, COSTUME_BY_ID, costumeCategory, keeperPaint, wornLayers, pickCostume, wearablePieces, drawCostumes, rollCostume, applyCostume, exchangeCostumeTicket, exchangeRenameTicket, useRenameTicket, RENAME_TICKET, grantDevCostumes, wardrobeOpen,
+    buyInnTickets, canExchangePieceTicket, exchangePieceTicket, guestSkillAt, COSTUME_CATEGORIES, COSTUME_SLOTS, COSTUME_GRADES, COSTUME_DRAW_RULES, COSTUME_POOLS, COSTUME_WEIGHT, COSTUMES, KEEPER_HD,NEW_KEEPER_ART,newKeeperLayers,keeperBase,costumeArt,followPose, COSTUME_BY_ID, costumeCategory, keeperPaint, wornLayers, pickCostume, wearablePieces, newestTop, drawCollection, drawCostumes, rollCostume, applyCostume, exchangeCostumeTicket, exchangeRenameTicket, useRenameTicket, RENAME_TICKET, grantDevCostumes, wardrobeOpen,
     keeperFrom, keeperStats, keeperNeed, gainKeeperExp, keeperOpenDays, KEEPER_MAX_LEVEL, claimExamGift,
     regenKeeperHp, keeperHpNextMs, KEEPER_HP_REGEN_MS, startPlayerAdventure, finishPlayerAdventure, playerAdventureOpen, playerAdventurePlaces, minigameRound, MINIGAMES, PLAYER_ADVENTURE_GRADES, PLAYER_ADVENTURE_COST, PLAYER_ADVENTURE_EXP,
     scheduleFacilityDebut, hasDebutScene, SOLPANGU_CUES, merchantVisitLevel, merchantBundlePrice, merchantProgress,
@@ -300,8 +300,13 @@ const game = createGame(math);
   assert.deepEqual(odds.map(r=>r.pieces),[1,2,3,5,8,10,12,20]);
   // 사진으로 만든 티셔츠(photo3.py add)는 수시로 늘어나므로 정해 둔 벌 수에서 뺀다.
   const dyed=new Set(Object.values(JSON.parse(fs.readFileSync(path.join(__dirname,'../art/player/base3/wear.json'),'utf8'))).filter(w=>w.dye).map(w=>w.id));
-  assert.deepEqual(game.COSTUME_POOLS.map(p=>[p.grade,p.rate,p.items.filter(i=>!dyed.has(i.id)).length,p.pieces]).filter(p=>p[2]),[['일반',397,28,1],['희귀',280,6,2],['레어',170,3,3],['고급',90,4,5],['영웅',30,3,8]]);
-  assert.equal(game.COSTUME_WEIGHT,967);
+  assert.deepEqual(game.COSTUME_POOLS.map(p=>[p.grade,p.rate,p.items.filter(i=>!dyed.has(i.id)).length,p.pieces]).filter(p=>p[2]),[['일반',397,28,1],['희귀',280,6,2],['레어',170,3,3],['고급',90,4,5],['영웅',30,7,8],['전설',20,3,10]]);
+  assert.equal(game.COSTUME_WEIGHT,987);
+  // 보상으로 주는 의상도 예외 없이 각 등급에 딱 한 번 들어간다.
+  const ids=game.COSTUME_POOLS.flatMap(pool=>pool.items.map(item=>item.id));
+  assert.deepEqual(ids.sort(),game.COSTUMES.map(item=>item.id).sort());
+  assert.equal(new Set(ids).size,ids.length);
+  assert.equal(game.newestTop(game.COSTUME_POOLS).id,'costume-051');
   assert.ok(game.COSTUMES.every(item=>game.COSTUME_GRADES.includes(item.grade)&&game.COSTUME_CATEGORIES[game.costumeCategory(item)]));
   assert.deepEqual(Object.values(game.COSTUME_CATEGORIES),['모자','얼굴','상의','하의','신발','장갑','등','배경','장식','효과']);
   const parts=game.COSTUME_SLOTS;
@@ -411,7 +416,7 @@ const game = createGame(math);
   assert.deepEqual(pale.bonus,{hp:1},'우윳빛 페인트의 능력치는 사용자가 정했다(2026-12-24)');
   assert.equal(game.keeperPaint({accessory:pale.id}),pale);
   assert.deepEqual(pale.tones[2],[255,233,226],'새 몸을 처음 그렸을 때의 피부색');
-  const drawable=game.COSTUMES.filter(item=>!item.welcomeInn&&!item.previewOnly);
+  const drawable=game.COSTUMES;
   const knit=game.COSTUME_BY_ID.get('costume-025');
   assert.deepEqual([knit.number,knit.name,knit.grade,knit.slot],[25,'플럼 니트','일반','top']);
   assert.ok(game.COSTUME_POOLS.find(pool=>pool.grade==='일반').items.includes(knit));
@@ -438,19 +443,26 @@ const game = createGame(math);
     assert.ok(game.applyCostume(one,{}));
     assert.deepEqual(game.keeperStats(one.keeper),was,'모두 벗으면 돌아온다');
   }
-  // 진주빛 한 벌(046~051): 개발판 지급 전용이며 각 부위의 보너스는 장착할 때만 더한다.
+  // 진주빛 한 벌(046~051): 뽑기에서 얻은 부위를 착용할 때만 보너스가 더해진다.
   const pearl=fresh.slice(19);
+  assert.deepEqual(game.drawCollection(game.newestTop(game.COSTUME_POOLS)),[pearl[5],...pearl.slice(0,5)]);
+  assert.deepEqual(game.drawCollection(knit),[knit]);
   const slots=['hair','face','onepiece','shoes','gloves','accessory'];
   const gains=[[3,2],[3,1],[2,1],[2,0],[1,2],[4,0]];
   assert.deepEqual(pearl.map(item=>item.slot),slots);
   assert.deepEqual(pearl.map(item=>item.grade),['전설','전설','영웅','영웅','영웅','전설']);
-  for(const item of pearl){
-    assert.ok(item.previewOnly);
-    assert.ok(!game.COSTUME_POOLS.some(pool=>pool.items.includes(item)));
-  }
   {
     const s=game.start(),base=game.keeperStats(s.keeper),initial=s.keeper.hp;
-    game.grantDevCostumes(s);
+    s.inn=3;
+    s.costume.tickets=pearl.length;
+    for(const item of pearl){
+      const {items}=game.COSTUME_POOLS.find(p=>p.grade===item.grade);
+      const rolls=[(item.grade==='영웅'?937.5:967.5)/987,(items.indexOf(item)+.5)/items.length];
+      const [result]=game.drawCostumes(s,1,()=>rolls.shift());
+      assert.equal(result.item,item);
+      assert.equal(result.pieces,0);
+    }
+    assert.equal(s.costume.tickets,0);
     for(let bits=0;bits<64;bits++){
       const look={},expected={...base};
       pearl.forEach(({slot,id},i)=>{
@@ -585,10 +597,12 @@ const game = createGame(math);
   const common=drawable.filter(item=>item.grade==='일반'),rare=drawable.filter(item=>item.grade==='희귀'),scarce=drawable.filter(item=>item.grade==='레어'),fine=drawable.filter(item=>item.grade==='고급'),hero=drawable.filter(item=>item.grade==='영웅');
   assert.deepEqual(scarce,[pale,...outfit.slice(2)]);
   assert.deepEqual(fine,[...outfit.slice(0,2),bunny[0],bunny[4]]);
-  assert.deepEqual(hero,bunny.slice(1,4),'영웅은 토끼 귀 한 벌의 머리, 얼굴, 케이프만 뽑힌다. 웰컴 선물인 애플북은 나오지 않는다');
+  assert.deepEqual(hero,[game.COSTUME_BY_ID.get('costume-010'),...bunny.slice(1,4),...pearl.slice(2,5)]);
+  const legend=drawable.filter(item=>item.grade==='전설');
+  assert.deepEqual(legend,[pearl[0],pearl[1],pearl[5]]);
   assert.deepEqual(rare.map(item=>item.id),['costume-020','costume-022','costume-033','costume-034','costume-035','costume-036']);
   for(let i=0;i<game.COSTUME_WEIGHT;i++){
-    const pool=i<397?common:i<677?rare:i<847?scarce:i<937?fine:hero;
+    const pool=i<397?common:i<677?rare:i<847?scarce:i<937?fine:i<967?hero:legend;
     for(let j=0;j<pool.length;j++){
       const rolls=[(i+.5)/game.COSTUME_WEIGHT,(j+.5)/pool.length];
       assert.equal(game.rollCostume(()=>rolls.shift()),pool[j]);
@@ -1577,6 +1591,14 @@ for(const offline of [false,true]){
   s=game.load(JSON.stringify(s));
   assert.deepEqual(s.costume.owned,[book.id]);
   assert.equal(s.welcomeGiftPending,true);
+  const duplicate=game.load(JSON.stringify(s));
+  duplicate.costume.tickets=1;
+  const rollBook=[937.5/987,0];
+  const [again]=game.drawCostumes(duplicate,1,()=>rollBook.shift());
+  assert.equal(again.item,book);
+  assert.equal(again.pieces,8);
+  assert.equal(duplicate.costume.pieces,s.costume.pieces+8);
+  assert.deepEqual(duplicate.costume.owned,[book.id]);
   s.costume.tickets=5+2*pants.length;
   const pool=game.COSTUME_POOLS[0].items;
   const commonRolls=item=>[0,(pool.indexOf(item)+.5)/pool.length];
@@ -1722,7 +1744,7 @@ for(const offline of [false,true]){
   game.regenKeeperHp(s);
   assert.deepEqual(stats(),[6,16,7,1]);
 }
-console.log('여관 2레벨 웰컴 이벤트, 뽑기 제외, 상·하의와 장식 동시 착용, 애플북 착용·해제·저장 및 체력 검사 통과');
+console.log('여관 2레벨 웰컴 이벤트, 상·하의와 장식 동시 착용, 애플북 착용·해제·저장 및 체력 검사 통과');
 
 // Development controls update the current inn, including work already paid for.
 {

@@ -23,7 +23,7 @@ STAFF = {
     'a': dict(top='009-cocoa-sky-stripe-knit', bottom=WINE, hair=SHORT, dye=('#2b3047', '#7f8bb0', '#eef3ff'),
               cloth=('#14182c', '#2f3a63', '#7f93cc')),
     's': dict(top='006-white-puff-blouse', bottom=SKIRT, hair=BOB, dye=('#3a2a5c', '#a48bd6', '#fdf3ff'),
-              cloth=('#10142e', '#2b3872', '#5168b8'), hand='010-apple-book'),
+              cloth=('#10142e', '#2b3872', '#5168b8'), hand='010-apple-book', face='027-calm'),
 }
 
 
@@ -71,7 +71,8 @@ def draw(one):
         lower[0] = cut(bottom, layer(one['top'], 'cut'))
     body = Image.new('RGBA', (512, 512))
     for art in [hair('behind'), cut(layer('light', 'body'), layer(one['bottom'], 'cut')), *lower,
-                one.get('hand') and layer(one['hand'], 'wear'), hair('wear')]:
+                one.get('hand') and layer(one['hand'], 'wear'),
+                one.get('face') and layer(one['face'], 'wear'), hair('wear')]:
         if art:
             body.alpha_composite(art)
     return body

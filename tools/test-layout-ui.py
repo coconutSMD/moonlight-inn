@@ -2300,12 +2300,12 @@ def check_shop_fit(browser, url):
                     const box=R(stage), panel=q('.draw-panel'), art=R(panel), name=R(q('.draw-name')), pulls=all('.shop2-pull').map(R);
                     ok(art.left<=box.left+.5 && art.right>=box.right-.5 && art.top<=box.top+.5 && art.bottom>=box.bottom-.5, '배경이 덮음');
                     ok(near(art.width/art.height,panel.naturalWidth/panel.naturalHeight,.01), '배경 비율');
-                    ok(name.left>=box.left && name.bottom<=box.bottom && name.right<=pulls[0].left-4, '이름 글씨');
+                    ok(name.left>=box.left && name.bottom<=box.bottom && name.right<=box.right && name.bottom<=pulls[0].top-3, '이름 글씨');
                     ok(pulls.every(p=>p.right<=box.right && p.bottom<=box.bottom && near(p.width,pulls[0].width) && p.top===pulls[0].top), '뽑기 버튼');
                     const hero=q('.draw-hero canvas');
                     if(hero){
                         const r=R(hero);
-                        ok(r.top>=box.top && r.bottom<=pulls[0].top+r.height*.2 && name.right<=r.left+r.width*.25, '주인공 자리');
+                        ok(r.top>=box.top && r.bottom<=pulls[0].top+r.height*.2 && name.left>=r.right-r.width*.2, '주인공 자리');
                     }
                 }
                 return bad;
