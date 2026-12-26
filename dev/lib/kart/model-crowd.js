@@ -61,14 +61,15 @@ for(const s of window.CROWD){
 // ---- 손님 모형을 종류별로 묶어 그린다 ----
 const names=[...new Set(people.map(q=>q.who))],AWAY=42,group={};for(const n of [...names])for(const away of [false,true]){const m=new T.InstancedMesh(away?coarse(crowd.shape(n),.12):crowd.shape(n),crowd.skin,people.filter(q=>q.who===n).length);m.receiveShadow=true;m.frustumCulled=false;m.count=0;m.lit=m.all=0;m.onBeforeShadow=()=>{m.count=m.lit;};m.onBeforeRender=()=>{m.count=m.all;};scene.add(m);group[away?n+' 멀리':n]=m;}const herds=Object.values(group); // 42m보다 멀면 가벼운 모형으로 그린다
 // 손에 쥔 깃발
-const HOLD={danhong:[-.55,.88,.2],puru:[-.55,.58,.24],todok:[-.58,.58,.28],peach:[-.5,.6,.66],bami:[-.74,.9,.34],mushroom:[-.56,.6,.34],duck:[-.72,.8,.2],hamster:[.4,.56,.24],acorn:[-.76,.7,.2],ginkgo:[-.5,.56,.2]};
+const HOLD=[-.55,.58,.24]; // 손 자리가 없는 손님
+crowd.ready(scene,names);
 const flags=[['#3a4a78','#fff4dc'],['#fff4dc','#3a4a78']].map(([a,b],i)=>{const g=[part(new T.CylinderGeometry(.028,.032,1.6,6),{at:[0,.55,0],color:'#8a4a2e'}),part(new T.SphereGeometry(.06,8,6),{at:[0,1.38,0],color:'#ffc64a'}),part(surface(6,3,(u,v)=>[-.03-u*.82,1.3-v*.56,.05*Math.sin(u*5)]),{color:a})];for(const s of [-1,1])g.push(part(new T.CircleGeometry(.16,14),{at:[-.42,1.02,.05*Math.sin(2.4)+s*.02],turn:[0,s>0?0:Math.PI,0],color:b}));
   const m=new T.InstancedMesh(join(g),new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide}),Math.max(1,people.filter(q=>q.flag===i+1).length));m.frustumCulled=false;m.count=0;scene.add(m);return m;});
 const V=new T.Vector3(),Q=new T.Quaternion(),E=new T.Euler(0,0,0,'YXZ'),S=new T.Vector3(),M=new T.Matrix4(),F=new T.Matrix4();let last=0;
 moving.push((t,cam,stage)=>{
   const dt=clamp(t-last,0,.1),far=130,eye=cam.position,to=cam.kart||eye;last=t;cam.updateMatrixWorld();const px=cam.projectionMatrix.elements[0],py=cam.projectionMatrix.elements[5];
   for(const s of spots)s.m.visible=Math.hypot(s.x-eye.x,s.z-eye.z)<(far+25)*(cam.reach||1);
-  for(const m of herds)m.count=0;for(const f of flags)f.count=0;const later=[];
+  crowd.reset(cam.whole);for(const m of herds)m.count=0;for(const f of flags)f.count=0;const later=[];
   for(const q of people){
     const off=Math.hypot(q.x-eye.x,q.z-eye.z);if(off>far||stage?.includes?.(q.who))continue;
     const dx=to.x-q.x,dz=to.z-q.z,d=Math.hypot(dx,dz);let up=0,lean=0,fat=1,tall=1;
@@ -79,10 +80,10 @@ moving.push((t,cam,stage)=>{
     V.set(q.x,q.y+1.4,q.z).applyMatrix4(cam.matrixWorldInverse);if(V.z>2.8||Math.abs(V.x)*px>-V.z+2.8*Math.hypot(1,px)||Math.abs(V.y)*py>-V.z+2.8*Math.hypot(1,py))continue;
     const k=q.size,m=group[off>AWAY?q.who+' 멀리':q.who],pose=M.compose(V.set(q.x,q.y+up,q.z),Q.setFromEuler(E.set(0,q.yaw,lean)),S.set(k*fat,k*tall,k*fat));
     // 그림자 상자 안에 있는 손님을 앞자리에 모아, 그림자를 그릴 때는 그 손님들만 그린다
-    if(cam.shade&&shaded(cam.shade,{x:q.x,y:q.y+1.4,z:q.z,r:2.8}))m.setMatrixAt(m.count++,pose);else later.push([m,pose.clone()]);
-    if(q.flag){const h=HOLD[q.who]||HOLD.puru,f=flags[q.flag-1],s=h[0]>0?-1:1;F.compose(V.set(...h),Q.setFromEuler(E.set(.12,s<0?Math.PI:0,s*(.22+(calm?0:Math.sin(q.ph*1.0+1)*(.12+.5*q.e))))),S.setScalar(.92));f.setMatrixAt(f.count++,M.multiply(F));}
+    const dim=!!(cam.shade&&shaded(cam.shade,{x:q.x,y:q.y+1.4,z:q.z,r:2.8})),actor=crowd.nearby(q,off,pose,t,calm,dim);if(!actor){if(dim)m.setMatrixAt(m.count++,pose);else later.push([m,pose.clone()]);}
+    if(q.flag){const h=actor?.hold()||crowd.hold(q.who)||HOLD,f=flags[q.flag-1],s=h[0]>0?-1:1;F.compose(V.set(...h),Q.setFromEuler(E.set(.12,s<0?Math.PI:0,s*(.22+(calm?0:Math.sin(q.ph*1.0+1)*(.12+.5*q.e))))),S.setScalar(.92));f.setMatrixAt(f.count++,M.multiply(F));}
   }
-  for(const m of herds)m.lit=m.count;for(const [m,pose] of later)m.setMatrixAt(m.count++,pose);
+  crowd.settle(cam.whole);for(const m of herds)m.lit=m.count;for(const [m,pose] of later)m.setMatrixAt(m.count++,pose);
   for(const m of herds){m.all=m.count;m.visible=m.all>0;m.castShadow=m.lit>0;m.instanceMatrix.needsUpdate=true;}for(const f of flags){f.visible=f.count>0;f.instanceMatrix.needsUpdate=true;}
 });
 };

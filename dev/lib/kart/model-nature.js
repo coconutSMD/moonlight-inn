@@ -154,8 +154,8 @@ const local=(g,p,turn)=>{g.rotateY(turn);g.translate(...p);return g;};
 // 커다란 손님: 멀리서도 보이는 구간의 얼굴
 const giants=[];
 {
-  const giant=(name,m,side,off,size,sink,face=.5,bob=.12)=>{const n=nd(along(m)),p=at(n,side*(EDGE+off)),{root,swing}=crowd.guest(name),y=(zoneOf(along(m)).id==='spring'?p[1]:land(p[0],p[2]))-sink;root.position.set(p[0],y,p[2]);root.rotation.y=n.a+Math.PI+side*face;root.scale.setScalar(size);scene.add(root);giants.push(p);
-    moving.push((t,cam)=>{root.visible=Math.hypot(cam.position.x-p[0],cam.position.z-p[2])<170*(cam.reach||1);if(calm||!root.visible)return;root.position.y=y+Math.sin(t*1.3+m)*bob;root.rotation.z=Math.sin(t*.9+m)*.03;if(swing)swing.rotation.z=Math.sin(t*1.6)*.12;});};
+  const giant=(name,m,side,off,size,sink,face=.5,bob=.12)=>{const n=nd(along(m)),p=at(n,side*(EDGE+off)),{root}=crowd.statue(name),y=(zoneOf(along(m)).id==='spring'?p[1]:land(p[0],p[2]))-sink;root.position.set(p[0],y,p[2]);root.rotation.y=n.a+Math.PI+side*face;root.scale.setScalar(size);scene.add(root);giants.push(p);
+    moving.push((t,cam)=>{root.visible=Math.hypot(cam.position.x-p[0],cam.position.z-p[2])<170*(cam.reach||1);if(calm||!root.visible)return;root.position.y=y+Math.sin(t*1.3+m)*bob;root.rotation.z=Math.sin(t*.9+m)*.03;});};
   giant('duck',334,-1,7.6,4.2,2.2,.75,.2);giant('mushroom',668,-1,8.4,5,-1.7,.75);giant('hamster',853,1,7.5,5.2,.9,.8);
 }
 // ---- 단풍 협곡: 길을 가로지른 바위문 ----
@@ -193,6 +193,7 @@ const giants=[];
 // ---- 흩날리는 꽃잎과 잎 ----
 if(!calm){
   const N=110,geo=new T.CircleGeometry(.1,7).scale(1,.62,1),mat=new T.MeshBasicMaterial({side:T.DoubleSide,transparent:true,opacity:.95}),mesh=new T.InstancedMesh(geo,mat,N),bits=Array.from({length:N},(_,i)=>({x:hash(i,1)*44,y:hash(i,2)*13,z:hash(i,3)*44,s:.7+hash(i,4)*.9,p:hash(i,5)*TAU})),E=new T.Euler(),P=new T.Vector3(),C=new T.Color(),HUE={blossom:['#ffc2d8','#ffffff','#ff9fc4'],maple:['#ff6a2e','#ffc23a','#e23a2a'],bamboo:['#d6ee6a','#a8d84a','#f0f0a0'],field:['#ffffff','#ffe05a','#ffffff'],village:['#ffd0e0','#ffffff','#ffd0e0']},wrap=(v,c)=>c+((v-c)%44+66)%44-22;mesh.frustumCulled=false;scene.add(mesh);let shown='';
+  mesh.setColorAt(0,C); // 색 자리를 미리 잡아 두어야 재질이 달리는 도중에 바뀌지 않는다
   moving.push((t,cam,stage,i)=>{const id=zoneOf(i).id,h=HUE[id];mesh.visible=!!h&&!stage;if(!mesh.visible)return;if(id!==shown){shown=id;bits.forEach((b,j)=>mesh.setColorAt(j,C.set(h[j%3])));mesh.instanceColor.needsUpdate=true;mesh.count=id==='village'||id==='field'?40:N;}
     const c=cam.position;bits.forEach((b,j)=>{if(j>=mesh.count)return;const y=((b.y-t*(.9+b.s*.5))%13+13)%13;P.set(wrap(b.x+t*1.3+Math.sin(t+b.p)*.8,c.x),c.y-3.6+y,wrap(b.z+Math.cos(t*.8+b.p)*.8,c.z));const close=clamp((Math.hypot(P.x-c.x,P.z-c.z)-5)/4);mesh.setMatrixAt(j,M.compose(P,Q.setFromEuler(E.set(t*1.7+b.p,b.p*3,t*1.2+b.p)),S.setScalar(close*b.s*(id==='maple'?1.7:1.2)+1e-4)));});mesh.instanceMatrix.needsUpdate=true;});
 }

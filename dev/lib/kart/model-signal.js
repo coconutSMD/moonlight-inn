@@ -40,7 +40,7 @@ const lamps=[-1,0,1].map(i=>{
 // 유리에 비친 빛
 const sheen=add(new T.PlaneGeometry(5.5,1.58),new T.MeshBasicMaterial({map:paint(256,74,(g)=>{g.fillStyle='#ffffff26';g.beginPath();g.moveTo(26,0);g.lineTo(96,0);g.lineTo(58,74);g.lineTo(-12,74);g.fill();g.fillStyle='#ffffff16';g.beginPath();g.moveTo(112,0);g.lineTo(130,0);g.lineTo(92,74);g.lineTo(74,74);g.fill();}),transparent:true,depthWrite:false}));sheen.position.z=.84;
 // ---- 초롱지기 ----
-const {root:keeper,swing}=crowd.guest('ginkgo');box.add(keeper);const FOOT=1.44,SIZE=.98;
+const keeperGuest=crowd.guest('ginkgo'),{root:keeper,swing}=keeperGuest;box.add(keeper);const FOOT=1.44,SIZE=.98;
 let lit=-1,hop=9;
 const UP=9,back=x=>1+2.2*(x-1)**3+1.2*(x-1)**2;
 // t는 출발까지 남은 시간(음수)에서 출발 뒤(양수)로 흐른다.
@@ -56,6 +56,6 @@ return {root,maps:[off,hot,go],step(t,dt){
   const sway=calm?0:Math.exp(-Math.max(0,t+3.5)*1.3)*.07;box.rotation.z=Math.sin((t+4)*5.2)*sway;box.position.y=calm?0:Math.sin(t*2.6)*.05;
   // 등이 켜질 때마다 폴짝, 출발에는 높이
   const high=lit===4?1:.42,len=lit===4?.62:.36,u=clamp(hop/len),j=calm?0:Math.sin(u*Math.PI)*high,land=calm?0:Math.exp(-Math.max(0,hop-len)*14)*(hop>len?1:0);
-  keeper.position.y=FOOT+j;const wide=SIZE*(1+land*.12);keeper.scale.set(wide,SIZE*(1-land*.16+j*.08),wide);keeper.rotation.z=calm?0:Math.sin(t*3.1)*.04;keeper.rotation.y=calm?0:Math.sin(t*1.7)*.22+(lit===4?u*u*(3-2*u)*TAU:0);swing.rotation.z=calm?0:Math.sin(t*3.6)*.16+j*.5;
+  keeperGuest.step(t,'signal',0,1,calm);keeper.position.y=FOOT+j;const wide=SIZE*(1+land*.12);keeper.scale.set(wide,SIZE*(1-land*.16+j*.08),wide);keeper.rotation.z=calm?0:Math.sin(t*3.1)*.04;keeper.rotation.y=calm?0:Math.sin(t*1.7)*.22+(lit===4?u*u*(3-2*u)*TAU:0);swing.rotation.z=calm?0:Math.sin(t*3.6)*.16+j*.5;
 }};
 };

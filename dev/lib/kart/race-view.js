@@ -148,7 +148,7 @@ function setup(name){
 }
 function seat(name){
   acting=name;resizeKart(name?1:SIZE);party.visible=deck.group.visible=!!name;if(!name)return;since=0;const s=setups[name]=setup(name);launch(s,name);for(const n in members)members[n].root.visible=false;
-  for(const g of s.at){const m=members[g.who]||(members[g.who]=crowd.guest(g.who));if(!m.root.parent)party.add(m.root);m.root.visible=true;m.root.position.set(g.x,g.y,g.z);m.root.rotation.set(0,g.turn,0);m.root.scale.setScalar(g.size);}
+  for(const g of s.at){const m=members[g.who]||(members[g.who]=crowd.guest(g.who));if(!m.root.parent){cast(m.root);party.add(m.root);}m.root.visible=true;m.root.position.set(g.x,g.y,g.z);m.root.rotation.set(0,g.turn,0);m.root.scale.setScalar(g.size);}
   tracks=null;skidPos.fill(0);skid.attributes.position.needsUpdate=true;trail(s.k,false);for(const q of puffs)q.life=0;
 }
 // 꽃가루: 새 기록이면 대포 두 대가 쏘아 올리고, 그 뒤로는 하늘에서 천천히 내린다
@@ -163,7 +163,7 @@ function launch(s,name){
 function act(dt){
   const S=STAGES[acting],s=setups[acting];since+=dt;const on=calm?1:clamp((since-.9)/.4);
   s.at.forEach((g,i)=>{const m=members[g.who],w=calm?0:Math.sin(time*(6+i%3)+i*1.7),up=Math.abs(w)*on;
-    m.root.position.y=g.y+up*S.hop;m.root.rotation.z=w*.07*on;m.root.scale.set(g.size*(1.03-up*.04),g.size*(.96+up*.06),g.size*(1.03-up*.04));if(m.swing)m.swing.rotation.z=calm?0:Math.sin(time*6+i-.7)*.2;});
+    m.root.position.y=g.y+up*S.hop;m.root.rotation.z=w*.07*on;m.root.scale.set(g.size*(1.03-up*.04),g.size*(.96+up*.06),g.size*(1.03-up*.04));m.step(time,acting,i*1.73,on,calm);if(m.swing)m.swing.rotation.z=calm?0:Math.sin(time*6+i-.7)*.2;});
   deck.step(since,acting==='best',calm);confetti.visible=!calm;confetti.count=S.bits;
   if(confetti.visible){for(let i=0;i<S.bits;i++){const f=flakes[i];if(f.wait>0){f.wait-=dt;FM.makeScale(0,0,0);confetti.setMatrixAt(i,FM);continue;}
       const slow=Math.exp(-1.5*dt);f.u*=slow;f.w*=slow;f.v=Math.max(-f.s,(f.v-9*dt)*(f.v>0?Math.exp(-.9*dt):1));f.x+=f.u*dt;f.y+=f.v*dt;f.z+=f.w*dt;if(f.y<-.2)above(f);
@@ -240,10 +240,13 @@ const plain=new WeakMap(),lump=g=>{let q=plain.get(g);if(q)return q;const p=g.at
   for(let i=0;i<p.count;i++){const v=[p.getX(i),p.getY(i),p.getZ(i)],key=v.map(x=>Math.round(x/.05)).join();let k=seen.get(key);if(k===undefined){seen.set(key,k=pos.length/3);pos.push(...v);}at.push(k);}
   for(let i=0;i<n;i+=3){const [a,b,c]=[0,1,2].map(j=>at[ix?ix.getX(i+j):i+j]);if(a!==b&&b!==c&&a!==c)index.push(a,b,c);}
   q=new T.BufferGeometry();q.setAttribute('position',new T.Float32BufferAttribute(pos,3));q.setIndex(index);q.boundingSphere=g.boundingSphere;plain.set(g,q);return q;};
+// 그림자를 그리는 재질은 세 가지로 고정한다. three.js의 기본 재질 하나를 돌려쓰면 그리는 순서에 따라 달리는 도중에 새로 만들어 멈칫한다.
+const flatten=()=>Object.defineProperty(new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking}),'map',{get:()=>null,set(){}}),casts=[flatten(),flatten(),flatten()];
+const cast=root=>root.traverse(o=>{if(o.isMesh)o.customDepthMaterial=casts[o.isInstancedMesh?o.instanceColor?2:1:0];});
 shadows.render=(lights,s,c)=>{
   if(dark||!lights.length)return;
   if(fresh){const was=kart.root.visible;kart.root.visible=false;bake(lights,s,c);kart.root.visible=was;fresh=false;}
-  const real=[];kart.root.traverse(o=>{if(o.isMesh&&o.castShadow&&!o.isInstancedMesh){real.push(o,o.geometry);o.geometry=lump(o.geometry);}});
+  const real=[];cast(kart.root);kart.root.traverse(o=>{if(o.isMesh&&o.castShadow&&!o.isInstancedMesh){real.push(o,o.geometry);o.geometry=lump(o.geometry);}});
   bake([spot],kart.root,c);for(let i=0;i<real.length;i+=2)real[i].geometry=real[i+1];REL.copy(sun.shadow.matrix).invert().premultiply(spot.shadow.matrix);const e=REL.elements;
   own.kartShade.value=spot.shadow.map.texture;own.kartSize.value.set(e[0],e[5],e[10]);own.kartAt.value.set(e[12],e[13],e[14]);
 };
@@ -264,6 +267,9 @@ scene.traverse(o=>{for(const m of [o.material].flat())if(m&&m.fog&&!m.isShaderMa
   m.onBeforeCompile=(q,g)=>{was.call(m,q,g);q.uniforms.clear=clear;Object.assign(q.uniforms,own);q.fragmentShader='uniform float clear;\n'+q.fragmentShader.replace('#include <shadowmap_pars_fragment>',SHADE).replace('#include <fog_fragment>','#ifdef USE_FOG\n{vec3 c=gl_FragColor.rgb;gl_FragColor.rgb=mix(c,vec3(dot(c,vec3(.3,.59,.11)))*1.03,mix(.12,.4,smoothstep(13.,75.,vFogDepth/clear)));}\n#endif\n#include <fog_fragment>');};m.customProgramCacheKey=()=>key;}});
 const X=new T.Vector3(),Y=new T.Vector3(),C=new T.Vector3();
 cam.shade={c:new T.Vector3(),u:new T.Vector3(),v:new T.Vector3(),b:BOX}; // 그림자 상자의 가운데, 두 축, 반 너비
+cast(scene);
+// 비치는 얇은 판은 앞뒤를 따로 그리지 않고 한 번에 그린다
+scene.traverse(o=>{for(const m of [o.material].flat())if(m?.transparent&&m.side===T.DoubleSide&&(m.isMeshBasicMaterial||m.isMeshLambertMaterial))m.forceSinglePass=true;});
 // 가까운 것부터 그려, 가려질 곳을 헛되이 칠하지 않게 한다. 하늘과 먼 산은 맨 나중이다.
 scene.traverse(o=>{const g=o.geometry;if(!g)return;if(!g.boundingSphere)g.computeBoundingSphere();o.userData.rank=o.renderOrder<0?9+o.renderOrder*-1:o.isInstancedMesh?1:g.boundingSphere.radius>38?3:2;});
 for(const q of [kart.root,ghost.root])q.traverse(o=>{o.userData.rank=0;});
