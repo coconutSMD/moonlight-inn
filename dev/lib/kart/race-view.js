@@ -35,6 +35,8 @@ function H(x,z,sink=0){
 const crowd=window.createGuests(env),world=window.createWorld(scene,track,crowd,env,H,n=>n.y,calm,air);
 const post=window.Race.pointAt(track,-1.1),signal=window.createSignal(scene,env,crowd,{x:post.x,y:H(post.x,post.z)+3.4,z:post.z,a:post.a,size:.54},calm);
 const make=window.createKartModel(env),kart=make(false),ghost=make(true);scene.add(kart.root,ghost.root);ghost.show(false);
+// 달릴 때 보이는 카트와 주인의 크기. 모형만 줄이며 닿는 폭과 카메라는 그대로다. 결과 무대는 손님과 키를 맞춘 자리라 줄이지 않는다.
+const SIZE=.8;let fit=SIZE;const resizeKart=n=>{fit=n;kart.root.scale.setScalar(n);ghost.root.scale.setScalar(n);};resizeKart(SIZE);
 // 그림자를 끈 느린 기기에서 카트 밑에 까는 동그란 그림자
 const soft=paint(128,128,(g)=>{const s=g.createRadialGradient(64,64,8,64,64,62);s.addColorStop(0,'rgba(40,20,20,.75)');s.addColorStop(1,'rgba(40,20,20,0)');g.fillStyle=s;g.fillRect(0,0,128,128);});
 const drop=new T.Mesh(new T.PlaneGeometry(3.6,5),new T.MeshBasicMaterial({map:soft,transparent:true,depthWrite:false,opacity:.5}));scene.add(drop);
@@ -48,7 +50,7 @@ const brush=paint(64,256,(g)=>{const d=g.createImageData(64,256),dry=Array.from(
     d.data.set([44,32,38,255*clamp(side/2.5)*tread*gap*.72],(y*64+x)*4);}g.putImageData(d,0,0);},{repeat:true});
 const skidMesh=new T.Mesh(skid,new T.MeshBasicMaterial({map:brush,vertexColors:true,transparent:true,side:T.DoubleSide,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2}));skidMesh.frustumCulled=false;scene.add(skidMesh);
 let skidAt=0,tracks=null,laid=0,ink=0,long=0;
-function rear(k,s){const x=k.x-Math.sin(k.a)*.98+Math.cos(k.a)*s*.98,z=k.z-Math.cos(k.a)*.98-Math.sin(k.a)*s*.98;return [x,H(x,z)+.13,z];}
+function rear(k,s){const d=.98*fit,x=k.x-Math.sin(k.a)*d+Math.cos(k.a)*s*d,z=k.z-Math.cos(k.a)*d-Math.sin(k.a)*s*d;return [x,H(x,z)+.13,z];}
 function mark(k){
   if(!k.drifting){ // 뗀 자리는 붓을 든 것처럼 흐려진다
     if(tracks&&laid>2){for(let b=1;b<5;b++){const at=(skidAt-b+SKIDS)%SKIDS,old=b<3;for(const j of old?[0,1,2,3,4,5]:[2,3,5])skidInk[(at*6+j)*4+3]*=old&&[2,3,5].includes(j)?0:.5;}skid.attributes.color.needsUpdate=true;}
@@ -56,7 +58,7 @@ function mark(k){
   const now=[-1,1].map(s=>rear(k,s)),far=tracks?Math.hypot(now[0][0]-tracks[0][0],now[0][2]-tracks[0][2]):0;
   if(tracks&&far<.7)return;
   if(tracks){const next=Math.min(1,(laid+1)/4)*(.6+.4*Math.min(1,Math.abs(k.slip)/.5)),from=long/3.2,to=(long+far)/3.2;now.forEach((b,i)=>{
-    const a=tracks[i],l=Math.hypot(b[0]-a[0],b[2]-a[2])||1,u=(b[2]-a[2])/l*.24,w=-(b[0]-a[0])/l*.24;
+    const a=tracks[i],l=Math.hypot(b[0]-a[0],b[2]-a[2])||1,u=(b[2]-a[2])/l*.24*fit,w=-(b[0]-a[0])/l*.24*fit;
     const q=[[a[0]+u,a[1],a[2]+w],[a[0]-u,a[1],a[2]-w],[b[0]+u,b[1],b[2]+w],[b[0]-u,b[1],b[2]-w]];
     skidPos.set([0,1,2,2,1,3].flatMap(j=>q[j]),skidAt*18);skidUv.set([0,from,1,from,0,to,0,to,1,from,1,to],skidAt*12);[ink,ink,next,next,ink,next].forEach((v,j)=>skidInk[(skidAt*6+j)*4+3]=v);skidAt=(skidAt+1)%SKIDS;
   });ink=next;long=(long+far)%320;laid++;}else ink=0;
@@ -89,8 +91,8 @@ function emit(k,dt){
     if(k.drifting&&Math.random()<.36){at[1]+=.06;puff(at,toss(k,.72,s*(1+Math.random()*4)+r()*3,2.2+Math.random()*4,Math.random()*4),SPARK,.5,.3,0,LINE);}
     else if(k.drifting){at[1]+=.12;puff(at,toss(k,.62,s*(1.2+Math.random()*1.6)+r()*1.4,.7+Math.random()*1.1),SMOKE,.5+deep*.22,.42+Math.random()*.16,1.5);}
     else if(k.offroad&&!fast)puff(at,toss(k,.4,r()*4,2+Math.random()*2.4),grit[Math.random()<.5?0:1],.2,.5,.2,DOT);
-    else if(fast){const x=k.x-Math.sin(k.a)*2.5+Math.cos(k.a)*s*.33,z=k.z-Math.cos(k.a)*2.5-Math.sin(k.a)*s*.33;puff([x,H(x,z)+.62+r()*.2,z],toss(k,.62,r()*4.5,.4+r()*3,Math.max(0,16-k.v)),big?SPARK:BLUE,.4,.26,0,LINE);}
-    else{const x=k.x-Math.sin(k.a)*2.1+Math.cos(k.a)*s*.33,z=k.z-Math.cos(k.a)*2.1-Math.sin(k.a)*s*.33;puff([x,H(x,z)+.6,z],toss(k,1,r()*.3,.5+Math.random()*.4,.5),SMOKE,.2,.7,1.6);}
+    else if(fast){const b=2.5*fit,o=s*.33*fit,x=k.x-Math.sin(k.a)*b+Math.cos(k.a)*o,z=k.z-Math.cos(k.a)*b-Math.sin(k.a)*o;puff([x,H(x,z)+.62*fit+r()*.2,z],toss(k,.62,r()*4.5,.4+r()*3,Math.max(0,16-k.v)),big?SPARK:BLUE,.4,.26,0,LINE);}
+    else{const b=2.1*fit,o=s*.33*fit,x=k.x-Math.sin(k.a)*b+Math.cos(k.a)*o,z=k.z-Math.cos(k.a)*b-Math.sin(k.a)*o;puff([x,H(x,z)+.6*fit,z],toss(k,1,r()*.3,.5+Math.random()*.4,.5),SMOKE,.2,.7,1.6);}
   }
   // 벽에 부딪힌 쪽에서 불똥과 먼지가 튄다. 벽은 길 가운데에서 카트 쪽으로 더 나간 곳에 있다
   if(k.hit>bumped+.02&&!calm){let p=track.nodes[0],best=1e9;for(const q of track.nodes){const d=(q.x-k.x)**2+(q.z-k.z)**2;if(d<best){best=d;p=q;}}
@@ -105,7 +107,7 @@ function drift(dt){
   puffs.forEach((q,i)=>{
     q.life-=dt;if(q.life<=0){pSize[i]=0;pPos[i*3+1]=-99;return;}
     for(let j=0;j<3;j++){q.p[j]+=q.v[j]*dt;pPos[i*3+j]=q.p[j];q.v[j]*=1-dt*1.6;}
-    const t=q.life/q.full;pSize[i]=q.size*(1+q.grow*(1-t));pKind[i]=q.kind;pSpin[i]=q.spin+(1-t)*.5*Math.sign(q.spin);for(let j=0;j<3;j++)pGo[i*3+j]=q.v[j]-kartGo[j];pCol.set([...q.c,q.kind>1?Math.min(1,t*2):Math.min(.86,t*1.9)],i*4);
+    const t=q.life/q.full;pSize[i]=q.size*fit*(1+q.grow*(1-t));pKind[i]=q.kind;pSpin[i]=q.spin+(1-t)*.5*Math.sign(q.spin);for(let j=0;j<3;j++)pGo[i*3+j]=q.v[j]-kartGo[j];pCol.set([...q.c,q.kind>1?Math.min(1,t*2):Math.min(.86,t*1.9)],i*4);
   });
   for(const n of ['position','tint','size','kind','spin','go'])pGeo.attributes[n].needsUpdate=true;
 }
@@ -145,7 +147,7 @@ function setup(name){
   return {k,look,floor:y+deck.TOP,at:S.guests.map(([pool,x,z,size,turn])=>({who:pool[Math.random()*pool.length|0],size,x:k.x+x*c+z*n,y:y+deck.TOP,z:k.z-x*n+z*c,turn:look+turn}))};
 }
 function seat(name){
-  acting=name;party.visible=deck.group.visible=!!name;if(!name)return;since=0;const s=setups[name]=setup(name);launch(s,name);for(const n in members)members[n].root.visible=false;
+  acting=name;resizeKart(name?1:SIZE);party.visible=deck.group.visible=!!name;if(!name)return;since=0;const s=setups[name]=setup(name);launch(s,name);for(const n in members)members[n].root.visible=false;
   for(const g of s.at){const m=members[g.who]||(members[g.who]=crowd.guest(g.who));if(!m.root.parent)party.add(m.root);m.root.visible=true;m.root.position.set(g.x,g.y,g.z);m.root.rotation.set(0,g.turn,0);m.root.scale.setScalar(g.size);}
   tracks=null;skidPos.fill(0);skid.attributes.position.needsUpdate=true;trail(s.k,false);for(const q of puffs)q.life=0;
 }
@@ -280,14 +282,14 @@ return {resize,H,snap,kart,ghost,scene,cam,renderer,filmLength:END,filmWarm:[ROU
     if(film!==null)shoot(k,film);else if(wide!==1||cam.reach!==1){cam.reach=1;reach(1);}
     cam.updateProjectionMatrix();cam.updateMatrixWorld();
     const y=stage?setups[stage].floor:H(k.x,k.z)+.1;kart.pose(k,y,stage?0:pitchAt(k),dt,time);if(stage){act(dt);if(!calm){const j=Math.abs(Math.sin(time*5))*clamp((since-1)/.4);kart.body.position.y+=j*S.hop*.36;kart.body.rotation.z+=Math.sin(time*5)*.025*clamp((since-1)/.4);}}else mark(k);if(!stage)emit(k,dt);drift(dt);
-    drop.visible=dark;drop.position.set(k.x,y+.03,k.z);drop.rotation.set(-Math.PI/2,0,k.a);
+    drop.visible=dark;drop.position.set(k.x,y+.03,k.z);drop.rotation.set(-Math.PI/2,0,k.a);drop.scale.setScalar(fit);
     // 그림자 상자를 카트 앞쪽에 맞추되, 한 점 단위로 옮겨 그림자가 떨리지 않게 한다.
     const grid=BOX*wide*2/2048*4;const far=stage?2:film!==null?mix(16,2,around(film)):16;C.set(k.x+Math.sin(yaw)*far,y,k.z+Math.cos(yaw)*far);if(film!==null)C.lerp(CF.set(mix(LK.x,cam.position.x,.35),y,mix(LK.z,cam.position.z,.35)),clamp((wide-1)*4));X.set(SUN.z,0,-SUN.x).normalize();Y.crossVectors(SUN,X);const a=C.dot(X),b=C.dot(Y);C.addScaledVector(X,Math.round(a/grid)*grid-a).addScaledVector(Y,Math.round(b/grid)*grid-b);
     cam.shade.c.copy(C);cam.shade.u.copy(X);cam.shade.v.copy(Y);cam.shade.b=BOX*wide;sun.target.position.copy(C);sun.position.copy(C).addScaledVector(SUN,95*wide);
     trail(k,big);ringAge+=dt*2.6;kart.body.updateWorldMatrix(true,false);const jet=X.set(0,.55,-2.05).applyMatrix4(kart.body.matrixWorld);
-    burst.visible=ringAge<1&&!calm;if(burst.visible){const out=1-(1-ringAge)**2.2;burst.position.set(k.x-Math.sin(k.way)*out*2,H(k.x,k.z)+.16,k.z-Math.cos(k.way)*out*2);burst.rotation.x=0;burst.scale.setScalar(big?3.6+out*6.6:2.8+out*3.2);burst.material.opacity=Math.min(big?.9:.7,(1-ringAge)*1.5);}
-    star.visible=boosting>0&&ringAge<.34&&!calm;if(star.visible){const t=ringAge/.34;star.position.copy(jet);star.quaternion.copy(cam.quaternion).multiply(FQ.setFromEuler(FE.set(0,0,.2+t*.5)));star.scale.setScalar((film!==null?1.5:big?3.2:2.2)*(.6+.55*Math.sin(Math.min(1,t*1.5)*Math.PI/2)));star.material.opacity=.95*(1-t**3);star.material.color.set(big?'#fff1b8':'#e4f7ff');}
-    shine.visible=kind>0;if(kind){shine.position.copy(jet);shine.quaternion.copy(cam.quaternion);shine.scale.setScalar((big?4.6:3.4)*(.95+Math.random()*.1));shine.material.color.set(big?'#ff8a2e':'#3f9cff');shine.material.opacity=.4;}
+    burst.visible=ringAge<1&&!calm;if(burst.visible){const out=1-(1-ringAge)**2.2;burst.position.set(k.x-Math.sin(k.way)*out*2,H(k.x,k.z)+.16,k.z-Math.cos(k.way)*out*2);burst.rotation.x=0;burst.scale.setScalar(fit*(big?3.6+out*6.6:2.8+out*3.2));burst.material.opacity=Math.min(big?.9:.7,(1-ringAge)*1.5);}
+    star.visible=boosting>0&&ringAge<.34&&!calm;if(star.visible){const t=ringAge/.34;star.position.copy(jet);star.quaternion.copy(cam.quaternion).multiply(FQ.setFromEuler(FE.set(0,0,.2+t*.5)));star.scale.setScalar(fit*(film!==null?1.5:big?3.2:2.2)*(.6+.55*Math.sin(Math.min(1,t*1.5)*Math.PI/2)));star.material.opacity=.95*(1-t**3);star.material.color.set(big?'#fff1b8':'#e4f7ff');}
+    shine.visible=kind>0;if(kind){shine.position.copy(jet);shine.quaternion.copy(cam.quaternion);shine.scale.setScalar(fit*(big?4.6:3.4)*(.95+Math.random()*.1));shine.material.color.set(big?'#ff8a2e':'#3f9cff');shine.material.opacity=.4;}
     // 내 카트와 겹칠 만큼 가까우면 유령을 숨긴다.
     if(ghostPose&&Math.hypot(ghostPose.x-k.x,ghostPose.z-k.z)<2.6)ghostPose=null;
     ghost.show(!!ghostPose);if(ghostPose){const g={steer:0,slip:0,offroad:false,boost:0,mini:0,start:0,...ghostPose};ghost.pose(g,H(g.x,g.z)+.1,pitchAt(g),dt,time);}
