@@ -13,9 +13,9 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
 <!-- The first screen uses these three fonts; start them with the page instead of after the styles. -->
-<link rel="preload" href="fonts/Paperlogy-4Regular.woff2?h=7e449c01" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="fonts/Paperlogy-5Medium.woff2?h=e44597ac" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="fonts/heading.woff2?h=7a021836" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/Paperlogy-4Regular.woff2?h=066e066e" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/Paperlogy-5Medium.woff2?h=311eae7e" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/heading.woff2?h=a2810df4" as="font" type="font/woff2" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Jua&display=swap" rel="stylesheet">
@@ -121,12 +121,12 @@ textarea{
 #world .grass.gust{animation:gust 2.4s steps(24,jump-none) 1}
 @keyframes gust{from{background-position-y:0}to{background-position-y:var(--gend)}}
 /* Gmarket Sans Medium · short labels and figures */
-@font-face{font-family:InnDisplay;src:url(fonts/GmarketSansTTFMedium.woff2?h=923e343c) format('woff2');font-weight:500;font-display:swap}
-@font-face{font-family:SignHeading;src:url(fonts/heading.woff2?h=7a021836) format('woff2');font-display:swap}
-@font-face{font-family:SignCountdown;src:url(fonts/countdown.woff2?h=7abef258) format('woff2');font-display:swap}
-@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-3Light.woff2?h=d9945db3) format('woff2');font-weight:300;font-display:swap}
-@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-4Regular.woff2?h=7e449c01) format('woff2');font-weight:400;font-display:swap}
-@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-5Medium.woff2?h=e44597ac) format('woff2');font-weight:500;font-display:swap}
+@font-face{font-family:InnDisplay;src:url(fonts/GmarketSansTTFMedium.woff2?h=03ad53fa) format('woff2');font-weight:500;font-display:swap}
+@font-face{font-family:SignHeading;src:url(fonts/heading.woff2?h=a2810df4) format('woff2');font-display:swap}
+@font-face{font-family:SignCountdown;src:url(fonts/countdown.woff2?h=a6c8b567) format('woff2');font-display:swap}
+@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-3Light.woff2?h=217cdec1) format('woff2');font-weight:300;font-display:swap}
+@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-4Regular.woff2?h=066e066e) format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-5Medium.woff2?h=311eae7e) format('woff2');font-weight:500;font-display:swap}
 .build-sign{
   position:absolute;left:618px;top:607px;transform:translate(-50%,-100%);width:9.5em;aspect-ratio:264/167;
   background:url(img/build-sign.webp?h=6266943f) center/contain no-repeat;pointer-events:none;
@@ -2240,8 +2240,8 @@ body:has(#device-gate:not([hidden])) .mm-pop{display:none}
 .field-open{position:absolute;inset:0;width:100%;height:100%;border-radius:4px}
 
 /* Guestbook. The game keeps its own header and navigation around the open book. */
-@font-face{font-family:GuestbookSerif;src:url(fonts/guestbook-serif.woff2?h=4a98ab09) format('woff2');font-display:swap}
-@font-face{font-family:GuestbookSans;src:url(fonts/guestbook-sans.woff2?h=e6ca6eaa) format('woff2');font-display:swap}
+@font-face{font-family:GuestbookSerif;src:url(fonts/guestbook-serif.woff2?h=650009c0) format('woff2');font-display:swap}
+@font-face{font-family:GuestbookSans;src:url(fonts/guestbook-sans.woff2?h=14c51ba7) format('woff2');font-display:swap}
 @font-face{font-family:MemomentKkukkukk;src:url(fonts/dodoring-letter.woff2?h=f064e0de) format('woff2');font-display:swap}
 body.page #view.reading{
   --book-grain:url(img/guestbook/paper.webp?h=b3a7c065);
@@ -2573,12 +2573,22 @@ body:has(.costume-results:not([data-reveal="loading"])) .draw-scene{filter:brigh
   text-shadow:var(--o) 0 var(--ink),calc(-1*var(--o)) 0 var(--ink),0 var(--o) var(--ink),0 calc(-1*var(--o)) var(--ink),.06em .06em var(--ink),-.06em .06em var(--ink),.06em -.06em var(--ink),-.06em -.06em var(--ink)}
 .staff-card .register-button{width:max(150px,25cqh);height:max(44px,6.6cqh);margin-top:2cqh;font-size:max(16px,2.6cqh)}
 @media(prefers-reduced-motion:no-preference){
+  /* 등급이 도장처럼 쾅 찍히고, 이름이 뒤따른다. 등급이 높을수록 사이를 더 둔다(--gap). */
+  .staff-show{--gap:.16s}
+  .staff-show[data-tone="C"]{--gap:.26s}
+  .staff-show:is([data-tone="A"],[data-tone="S"]){--gap:.36s}
   .staff-show[data-state="result"] .staff-card>*{animation:staff-card .5s cubic-bezier(.2,1.4,.4,1) backwards}
-  .staff-show[data-state="result"] .staff-card>.draw-name{animation-name:staff-name;animation-delay:.18s}
-  .staff-show[data-state="result"] .staff-card>.staff-pieces{animation-delay:.42s}
-  .staff-show[data-state="result"] .staff-card>button{animation-delay:.6s}
+  .staff-show[data-state="result"] .staff-card>.staff-grade{animation:staff-stamp .46s backwards}
+  .staff-show[data-state="result"] .staff-card>.draw-name{animation:staff-name .56s cubic-bezier(.16,1.3,.36,1) calc(var(--gap) + .06s) backwards}
+  .staff-show[data-state="result"] .staff-card>.staff-pieces{animation-delay:calc(var(--gap)*2 + .1s)}
+  .staff-show[data-state="result"] .staff-card>button{animation-delay:calc(var(--gap)*2 + .3s)}
 }
 @keyframes staff-card{from{opacity:0;transform:scale(1.6)}}
+@keyframes staff-stamp{
+  0%{opacity:0;transform:scale(3.4) rotate(-9deg);animation-timing-function:cubic-bezier(.7,0,1,.6)}
+  46%{opacity:1;transform:scale(.88) rotate(1.5deg)}
+  66%{transform:scale(1.07) rotate(-.6deg)}
+}
 @keyframes staff-name{from{opacity:0;transform:translateX(16cqw) rotate(-4deg)}}
 .costume-tile{display:grid;place-items:center;aspect-ratio:1;background:url(img/shop/slot-wine.webp?h=aaacc88b) center/100% 100%;position:relative}
 .costume-tile[data-item-bg]{
@@ -14837,7 +14847,7 @@ const WORLD={"phases":{"dawn":{"bg":"img/sky/dawn/bg.webp?h=bd87ecd8","top":"#10
 // ===== ASSET HASH START =====
 // tools/prep-assets.py 가 만든 값. 손으로 고치지 말고 도구를 다시 돌린다.
 const ASSET_HASH={"img/items/bat-wing.webp":"f74f3e53","img/items/boar-meat.webp":"dcbe74d4","img/items/bone.webp":"147b8ef5","img/items/borders/border-hero.webp":"fbe3a385","img/items/borders/border-high.webp":"4d4f9d0c","img/items/borders/border-legend.webp":"18de10a6","img/items/borders/border-legendary.webp":"54fd6944","img/items/borders/border-rare.webp":"dae0d267","img/items/borders/border-uncommon.webp":"5958eb5e","img/items/borders/border-unique.webp":"a9ead758","img/items/broken-arrow.webp":"a6e75e33","img/items/crops/blueberry.webp":"e5625b9a","img/items/crops/carrot.webp":"7aa0de53","img/items/crops/corn.webp":"48c45b2a","img/items/crops/eggplant.webp":"37cef832","img/items/crops/flame-chili.webp":"a8414a68","img/items/crops/galaxy-bean.webp":"56d8524e","img/items/crops/ghost-pumpkin.webp":"f74b68ff","img/items/crops/golden-wheat.webp":"f4c78bad","img/items/crops/moonlight-lotus.webp":"d53b99c4","img/items/crops/moonlight-mushroom.webp":"3ea1380e","img/items/crops/phoenix-fruit.webp":"6d52f58b","img/items/crops/potato.webp":"8027bd8d","img/items/crops/pumpkin.webp":"73423568","img/items/crops/radish.webp":"4851a894","img/items/crops/rainbow-corn.webp":"97f23399","img/items/crops/solar-watermelon.webp":"9a3e745f","img/items/crops/starlight-grape.webp":"77477640","img/items/crops/sunset-apple.webp":"320bc307","img/items/crops/sunset-peach.webp":"770bbd19","img/items/crops/sunshine-melon.webp":"7d777973","img/items/crops/sunshine-strawberry.webp":"b95d4f43","img/items/crops/sweet-potato.webp":"dd9aa394","img/items/crops/tomato.webp":"86eed6b8","img/items/crops/twilight-pomegranate.webp":"a4fab417","img/items/goblin-dagger.webp":"48817cb5","img/items/gravel.webp":"b79af797","img/items/leaf.webp":"79e6ed87","img/items/leather.webp":"12abd248","img/items/mana-stone-fragment.webp":"3b184e02","img/items/pebble.webp":"102db566","img/items/rope.webp":"e89bc188","img/items/rusty-key.webp":"8ff28b7c","img/items/skeleton-bone-fragment.webp":"b32f0831","img/items/slime-jelly.webp":"4bcab4a1","img/items/spider-silk.webp":"1a4d430a","img/items/troll-hide.webp":"279d79ed","img/items/twig.webp":"edd6e24c","img/items/venom-stinger.webp":"888a5b48","img/items/wild-mushroom.webp":"9e6d0295","img/items/wolf-tooth.webp":"4cb3d9af","img/items/worn-glove.webp":"50a10c83","img/farm/crops-0.webp":"0d7b9b85","img/farm/crops-1.webp":"a52b7fd8","img/farm/crops-2.webp":"8e56f818","img/farm/crops-3.webp":"9c175c40","img/farm/crops-4.webp":"67f110b3","img/farm/crops-5.webp":"58592b1e","img/farm/crops-6.webp":"18f9c3bf","img/farm/crops-7.webp":"68ae43f1","img/farm/ground.webp":"7a64bcad","img/farm/meadow/basket.webp":"f8bfa76a","img/farm/meadow/decor.webp":"4422dde9","img/farm/meadow/shoot.webp":"9d486029","img/farm/meadow/wheat.webp":"e5cfcb7a","img/farm/meadow/wood.webp":"8cdf0e75","img/farm/still.webp":"98f250ed","img/farm/unknown-seed.webp":"2614c57f","img/farm/wind.webp":"ff7b8cb7","img/guestbook/catalog/anonymous-guest.webp":"46137f7e","img/guestbook/catalog/bag.webp":"54bc5551","img/guestbook/catalog/chest.webp":"7acd99be","img/guestbook/catalog/mushroom-soup.webp":"1b58e33c","img/guestbook/catalog/oakleaf-potion.webp":"a4b8ea3a","img/guestbook/catalog/wooden-cookbook.webp":"d4413820","img/tutorial/bag-items.webp":"c3bcd972","img/tutorial/bathing.webp":"cdc91759","img/tutorial/guest-cards.webp":"0db8839f","img/tutorial/item-sale.webp":"d454b4b7","img/tutorial/merchant-level.webp":"1d96952d","img/tutorial/merchant-loot.webp":"37206ff0","img/tutorial/merchant-shelf.webp":"fdba49d0","img/tutorial/merchant-visit.webp":"119f0df1","img/tutorial/return-gift.webp":"7e9337f1","img/tutorial/spring-hours.webp":"d473d2b6","img/tutorial/walking.webp":"78d61a86","img/restaurant/order-tickets/apple-carrot-juice.webp":"bdc9aefc","img/restaurant/order-tickets/baked-apple.webp":"6e935cc7","img/restaurant/order-tickets/bean-bone-stew.webp":"591548c8","img/restaurant/order-tickets/bean-stew.webp":"7514d1a3","img/restaurant/order-tickets/blueberry-jam.webp":"0f2202de","img/restaurant/order-tickets/blueberry-pudding.webp":"0146f139","img/restaurant/order-tickets/boar-barbecue.webp":"5b283480","img/restaurant/order-tickets/bone-soup.webp":"a6143b28","img/restaurant/order-tickets/braised-radish.webp":"1935e398","img/restaurant/order-tickets/candied-sweet-potato.webp":"7d10e6e6","img/restaurant/order-tickets/carrot-sticks.webp":"e031231e","img/restaurant/order-tickets/chili-stir-fry.webp":"c582e9b6","img/restaurant/order-tickets/chill.webp":"e8b8ca3d","img/restaurant/order-tickets/coin.webp":"88a29548","img/restaurant/order-tickets/cookbook.webp":"ba677bdd","img/restaurant/order-tickets/corn-soup.webp":"6f5420bd","img/restaurant/order-tickets/crate.webp":"8b0db1d5","img/restaurant/order-tickets/eggplant-wing-stir-fry.webp":"a8cbcdbb","img/restaurant/order-tickets/flip.webp":"d02654fc","img/restaurant/order-tickets/frame.webp":"ea5044f6","img/restaurant/order-tickets/fried-bat-wings.webp":"e3facc88","img/restaurant/order-tickets/fruit-shaved-ice.webp":"bf516d6b","img/restaurant/order-tickets/fruit-stew.webp":"a4c360aa","img/restaurant/order-tickets/grape-jelly.webp":"4b15e0b2","img/restaurant/order-tickets/grape-juice.webp":"c423a21f","img/restaurant/order-tickets/grilled-corn.webp":"4b8adc28","img/restaurant/order-tickets/grilled-eggplant.webp":"8989d3e9","img/restaurant/order-tickets/grilled-mushrooms.webp":"fea7287e","img/restaurant/order-tickets/header.webp":"6d5e2600","img/restaurant/order-tickets/lock.webp":"1221cb09","img/restaurant/order-tickets/lotus-set.webp":"c8ecee07","img/restaurant/order-tickets/lotus-tea.webp":"3a728406","img/restaurant/order-tickets/melon-shaved-ice.webp":"f71b3c7d","img/restaurant/order-tickets/mushroom-pudding.webp":"8dca65e5","img/restaurant/order-tickets/mushroom-risotto.webp":"b0a8cd69","img/restaurant/order-tickets/mushroom-skewers.webp":"55c64d1a","img/restaurant/order-tickets/panel-wood.webp":"7ae26fc8","img/restaurant/order-tickets/peach-pie.webp":"e232c119","img/restaurant/order-tickets/pomegranate-jelly.webp":"500f1b06","img/restaurant/order-tickets/popcorn.webp":"e6b3c960","img/restaurant/order-tickets/potato-mushroom-stir-fry.webp":"079fb280","img/restaurant/order-tickets/preserved-peaches.webp":"82a638f8","img/restaurant/order-tickets/pumpkin-pie.webp":"d2a0e75c","img/restaurant/order-tickets/pumpkin-porridge.webp":"959f7db2","img/restaurant/order-tickets/pumpkin-pudding.webp":"a8a75815","img/restaurant/order-tickets/radish-bone-soup.webp":"ab1ab182","img/restaurant/order-tickets/restaurant-lv1.webp":"f4768ff1","img/restaurant/order-tickets/restaurant-lv2-preview.webp":"ae735483","img/restaurant/order-tickets/roasted-fruit.webp":"aedbbdcd","img/restaurant/order-tickets/roasted-pumpkin.webp":"deb0a898","img/restaurant/order-tickets/roasted-sweet-potato.webp":"957c3b73","img/restaurant/order-tickets/shelf-frame.webp":"9944a494","img/restaurant/order-tickets/shelf-plate.webp":"adf6ea00","img/restaurant/order-tickets/shelf-wood.webp":"8cdf0e75","img/restaurant/order-tickets/slime-pudding.webp":"bc7a50eb","img/restaurant/order-tickets/spicy-wing-stir-fry.webp":"449c476c","img/restaurant/order-tickets/steamed-potato.webp":"f627f895","img/restaurant/order-tickets/stir.webp":"9d29bb16","img/restaurant/order-tickets/strawberry-jelly.webp":"a204b92c","img/restaurant/order-tickets/strawberry-skewers.webp":"8d401fc2","img/restaurant/order-tickets/tomato-mushroom-stew.webp":"40525449","img/restaurant/order-tickets/tomato-soup.webp":"6020f710","img/restaurant/order-tickets/upgrade.webp":"0246a528","img/restaurant/order-tickets/watermelon-punch.webp":"040007eb","img/restaurant/order-tickets/watermelon-strawberry-punch.webp":"00029916","img/restaurant/order-tickets/wheat-porridge.webp":"f97f0d6b","img/battle/allies.webp":"1eb56e3f","img/battle/ally-bar.webp":"2ac9d96c","img/battle/ally-bubble.webp":"9f5483af","img/battle/armor-1.webp":"384faba1","img/battle/armor-2.webp":"11ba925f","img/battle/armor-3.webp":"e26c2c9a","img/battle/armor-4.webp":"6968f803","img/battle/armor-5.webp":"4c01b2da","img/battle/armor-6.webp":"0c096ba9","img/battle/armor-7.webp":"fe47e9a6","img/battle/axe-1.webp":"475b49b3","img/battle/axe-2.webp":"7c4d43a8","img/battle/axe-3.webp":"007a52b9","img/battle/axe-4.webp":"79cfa707","img/battle/axe-5.webp":"e1a5fcf6","img/battle/axe-6.webp":"c5d17ef1","img/battle/axe-7.webp":"f1d8d36e","img/battle/board.webp":"11431cb1","img/battle/boulder-1.webp":"c8fc3b44","img/battle/boulder-2.webp":"c9161d90","img/battle/boulder-3.webp":"63a6fdb6","img/battle/boulder-4.webp":"39181282","img/battle/boulder-5.webp":"cb5cbddb","img/battle/bow-1.webp":"47bdc2b6","img/battle/bow-2.webp":"96b27a70","img/battle/bow-3.webp":"842017eb","img/battle/bow-4.webp":"f2eb921f","img/battle/bow-5.webp":"3a598d2f","img/battle/bow-6.webp":"a174acfd","img/battle/bow-7.webp":"22578dfa","img/battle/chests/armor.webp":"54b7c88c","img/battle/chests/weapon.webp":"4ce85d99","img/battle/discard.webp":"93f00b26","img/battle/doping-1.webp":"6b9934ca","img/battle/doping-2.webp":"6829dc95","img/battle/doping-3.webp":"ce60fe76","img/battle/doping-4.webp":"d12195a8","img/battle/doping-5.webp":"238ddd8a","img/battle/enemies.webp":"013d895a","img/battle/focus-1.webp":"0595b869","img/battle/focus-2.webp":"1addbbf9","img/battle/focus-3.webp":"4d64dc89","img/battle/focus-4.webp":"9806a9bf","img/battle/focus-5.webp":"df4acdd7","img/battle/forest.webp":"79dbb874","img/battle/heavyKick-1.webp":"53ab124b","img/battle/heavyKick-2.webp":"c4c0b74b","img/battle/heavyKick-3.webp":"5e59a1e9","img/battle/heavyKick-4.webp":"4ea15826","img/battle/heavyKick-5.webp":"ae119d38","img/battle/heavyPunch-1.webp":"9a8a47aa","img/battle/heavyPunch-2.webp":"24fa5cd7","img/battle/heavyPunch-3.webp":"5b850778","img/battle/heavyPunch-4.webp":"da30eb18","img/battle/heavyPunch-5.webp":"ba4153af","img/battle/heavySwing-1.webp":"c591568e","img/battle/heavySwing-2.webp":"29d858e2","img/battle/heavySwing-3.webp":"221edf7a","img/battle/heavySwing-4.webp":"458dd717","img/battle/heavySwing-5.webp":"d0ab56f0","img/battle/helm-1.webp":"329a653d","img/battle/helm-2.webp":"dd023617","img/battle/helm-3.webp":"5ebc0cef","img/battle/helm-4.webp":"b9475b7b","img/battle/helm-5.webp":"d8a75fee","img/battle/helm-6.webp":"c827a5dd","img/battle/helm-7.webp":"8c2b5e6d","img/battle/home.json":"64c3264e","img/battle/home.webp":"1f3e352a","img/battle/kick-1.webp":"da988a6d","img/battle/kick-2.webp":"3f474538","img/battle/kick-3.webp":"d86f766f","img/battle/kick-4.webp":"e37989d7","img/battle/kick-5.webp":"4c48e349","img/battle/lunch-1.webp":"8de0bee5","img/battle/lunch-2.webp":"412fe073","img/battle/lunch-3.webp":"c514cdba","img/battle/lunch-4.webp":"2e04d3fe","img/battle/lunch-5.webp":"ddf0d53e","img/battle/magic.webp":"038847cd","img/battle/overview.json":"bbcca0ca","img/battle/overview.webp":"963897f1","img/battle/preparation.json":"0945483d","img/battle/preparation.webp":"ded5473d","img/battle/punch-1.webp":"9b6f3292","img/battle/punch-2.webp":"8e983fc9","img/battle/punch-3.webp":"22d80460","img/battle/punch-4.webp":"e647d7bc","img/battle/punch-5.webp":"3fbca17b","img/battle/queue.webp":"4b653020","img/battle/rest-1.webp":"e4a952c9","img/battle/rest-2.webp":"88fa9283","img/battle/rest-3.webp":"de941a26","img/battle/rest-4.webp":"4b7275bd","img/battle/rest-5.webp":"301ace42","img/battle/route.webp":"4c7e53ef","img/battle/shield-1.webp":"547074a7","img/battle/shield-2.webp":"e235547b","img/battle/shield-3.webp":"3b302083","img/battle/shield-4.webp":"7881b122","img/battle/shield-5.webp":"cb977808","img/battle/shield-6.webp":"4ea44f62","img/battle/shield-7.webp":"fc078a09","img/battle/smash-1.webp":"fe381432","img/battle/smash-2.webp":"4a373f11","img/battle/smash-3.webp":"5e25fcee","img/battle/smash-4.webp":"6f081f7f","img/battle/smash-5.webp":"5d986f2d","img/battle/stone-1.webp":"30711cdc","img/battle/stone-2.webp":"8356ed43","img/battle/stone-3.webp":"7235be29","img/battle/stone-4.webp":"63a7291d","img/battle/stone-5.webp":"91396ea9","img/battle/summon.webp":"e390c42d","img/battle/swing-1.webp":"5e8d9e80","img/battle/swing-2.webp":"3769db57","img/battle/swing-3.webp":"93e52044","img/battle/swing-4.webp":"6bd9a348","img/battle/swing-5.webp":"4dcd8298","img/battle/sword-1.webp":"1444c010","img/battle/sword-2.webp":"cf64e1a8","img/battle/sword-3.webp":"a24f12f1","img/battle/sword-4.webp":"8adfa36f","img/battle/sword-5.webp":"90182fc8","img/battle/sword-6.webp":"22227a51","img/battle/sword-7.webp":"cbb62ad3","img/battle/thrust-1.webp":"09c6792e","img/battle/thrust-2.webp":"d1f33fbc","img/battle/thrust-3.webp":"657a81fc","img/battle/thrust-4.webp":"dc4c23b7","img/battle/thrust-5.webp":"c7e26b64","img/battle/triple-1.webp":"71d562cc","img/battle/triple-2.webp":"bc9525ac","img/battle/triple-3.webp":"5a66f1cb","img/battle/triple-4.webp":"49e6cea7","img/battle/triple-5.webp":"6effcd8c","img/battle/vfx/armor_base.webp":"27a68530","img/battle/vfx/armor_enhanced.webp":"fd3a24ef","img/battle/vfx/armor_high.webp":"1201798a","img/battle/vfx/armor_ultimate.webp":"972c1048","img/battle/vfx/axe_base.webp":"dcef0b9c","img/battle/vfx/axe_enhanced.webp":"f3cf4baa","img/battle/vfx/axe_high.webp":"1d3a5022","img/battle/vfx/axe_ultimate.webp":"8c6f5c91","img/battle/vfx/block_base.webp":"327cf59c","img/battle/vfx/boulder_base.webp":"591a70cd","img/battle/vfx/boulder_enhanced.webp":"3c667452","img/battle/vfx/boulder_ultimate.webp":"4db61e09","img/battle/vfx/bow_base.webp":"5cbe60b0","img/battle/vfx/bow_enhanced.webp":"59480c34","img/battle/vfx/bow_high.webp":"90fdc535","img/battle/vfx/bow_ultimate.webp":"f9ec9202","img/battle/vfx/doping_base.webp":"0e907bf2","img/battle/vfx/doping_enhanced.webp":"253e113f","img/battle/vfx/doping_ultimate.webp":"45682443","img/battle/vfx/enemy_hit_base.webp":"667a347b","img/battle/vfx/focus_base.webp":"87a713d9","img/battle/vfx/focus_enhanced.webp":"54df2ae7","img/battle/vfx/focus_ultimate.webp":"f1be5a4e","img/battle/vfx/frames.json":"9e3e9331","img/battle/vfx/heavyKick_base.webp":"351c1590","img/battle/vfx/heavyKick_enhanced.webp":"87e4ac65","img/battle/vfx/heavyKick_ultimate.webp":"07596023","img/battle/vfx/heavyPunch_base.webp":"a74afeb0","img/battle/vfx/heavyPunch_enhanced.webp":"32a82933","img/battle/vfx/heavyPunch_ultimate.webp":"03ed6599","img/battle/vfx/heavySwing_base.webp":"9bae5a5b","img/battle/vfx/heavySwing_enhanced.webp":"7c682986","img/battle/vfx/heavySwing_ultimate.webp":"ea3b3bd6","img/battle/vfx/helm_base.webp":"2645c618","img/battle/vfx/helm_enhanced.webp":"3e9a408c","img/battle/vfx/helm_high.webp":"2142de5c","img/battle/vfx/helm_ultimate.webp":"716cfeec","img/battle/vfx/kick_base.webp":"50601344","img/battle/vfx/kick_enhanced.webp":"62d1bde1","img/battle/vfx/kick_ultimate.webp":"75fee0d2","img/battle/vfx/lunch_base.webp":"c1c9e62b","img/battle/vfx/lunch_enhanced.webp":"5d84a6b4","img/battle/vfx/lunch_ultimate.webp":"f1d70581","img/battle/vfx/punch_base.webp":"c9fb5e98","img/battle/vfx/punch_enhanced.webp":"48e0933c","img/battle/vfx/punch_ultimate.webp":"f9bf31a1","img/battle/vfx/rest_base.webp":"61c10901","img/battle/vfx/rest_enhanced.webp":"e561e515","img/battle/vfx/rest_ultimate.webp":"b52e602a","img/battle/vfx/shield_base.webp":"b8c8cb10","img/battle/vfx/shield_break_base.webp":"a3bccfbb","img/battle/vfx/shield_enhanced.webp":"17ce075e","img/battle/vfx/shield_high.webp":"1d934e31","img/battle/vfx/shield_ultimate.webp":"3a759655","img/battle/vfx/smash_base.webp":"1eac83d4","img/battle/vfx/smash_enhanced.webp":"b1bfbefc","img/battle/vfx/smash_ultimate.webp":"4b7fd322","img/battle/vfx/stone_base.webp":"dc7a23a7","img/battle/vfx/stone_enhanced.webp":"753514df","img/battle/vfx/stone_ultimate.webp":"40d9106d","img/battle/vfx/swing_base.webp":"022819ec","img/battle/vfx/swing_enhanced.webp":"3f29760d","img/battle/vfx/swing_ultimate.webp":"4fb5619c","img/battle/vfx/sword_base.webp":"74b03cca","img/battle/vfx/sword_enhanced.webp":"d4d9aa0a","img/battle/vfx/sword_high.webp":"0433cd84","img/battle/vfx/sword_ultimate.webp":"0c9ff17b","img/battle/vfx/thrust_base.webp":"081147c8","img/battle/vfx/thrust_enhanced.webp":"2728e022","img/battle/vfx/thrust_ultimate.webp":"34ea2e71","img/battle/vfx/triple_base.webp":"e6d81d83","img/battle/vfx/triple_enhanced.webp":"f6556cbd","img/battle/vfx/triple_ultimate.webp":"ad57a280","audio/battle-1.m4a":"65bacacf","audio/battle-2.m4a":"b6f92533","audio/battle-3.m4a":"0f11bac4","audio/battle-4.m4a":"0a49204b","audio/battle-5.m4a":"36e1482f","audio/battle-6.m4a":"899a6645","audio/battle-7.m4a":"f271e17e","audio/battle-8.m4a":"90a0d57f","audio/battle-9.m4a":"f1fd0691","audio/inn-theme-2.mp3":"de4b79db","audio/inn-theme-3.mp3":"cd58d405","audio/inn-theme-4.mp3":"67d60e5f","audio/inn-theme-5.mp3":"94db9525","audio/inn-theme.mp3":"4001084b","audio/shop-1.m4a":"24cab566","audio/shop-2.m4a":"23a576ed","audio/shop-3.m4a":"4ac39966","audio/starlight.m4a":"8d1965e3"};
-const BUILD='3cca6db787d5';
+const BUILD='c81ca82d183f';
 // ===== ASSET HASH END =====
 // Every picture and font address carries a fingerprint of the file, so a changed file is fetched
 // at once and an unchanged one stays cached. Addresses written in this file are stamped by the tool;
@@ -14901,7 +14911,8 @@ function watchGradeNames(){
     const text=node.data;
     if(text.search(gradePattern)<0||!node.isConnected)return;
     const el=node.parentElement;
-    if(!el||el.closest('script,style,textarea,select,[contenteditable],[data-grade-fragment]'))return;
+    // 뽑기의 큰 이름과 등급은 금속 색 글씨라 칠하지 않는다.
+    if(!el||el.closest('script,style,textarea,select,[contenteditable],[data-grade-fragment],.draw-name,.staff-grade'))return;
     const tone=gradeTone(getComputedStyle(el).color);
     const pieces=[];
     let offset=0;
@@ -20090,7 +20101,7 @@ function openStaffShow({item,pieces}){
   if(item.id==='knight')item={...item,art:KNIGHT_ART[state.staff[item.id]?.star||1].stand};
   /* DEV_ONLY_END */
   const [deep,base,halo,core]=STAFF_COLORS[staffTone(item)];
-  openModal('<div class="staff-show" data-state="loading" style="--deep:'+deep+';--shine:'+core+' 14%,'+halo+' 48%,'+base+' 64%,'+halo+' 90%">'
+  openModal('<div class="staff-show" data-state="loading" data-tone="'+staffTone(item)+'" style="--deep:'+deep+';--shine:'+core+' 14%,'+halo+' 48%,'+base+' 64%,'+halo+' 90%">'
     +'<h2 class="book-sr" id="staff-show-title">뽑기 결과</h2><canvas aria-hidden="true"></canvas>'
     +'<button type="button" class="register-button staff-skip">건너뛰기</button>'
     +'<div class="staff-card" aria-live="polite" hidden><p class="staff-grade"><b data-text="'+item.grade+'">'+item.grade+'</b>등급</p>'+drawName(item.name)
@@ -20101,11 +20112,13 @@ function openStaffShow({item,pieces}){
   // A·S는 절반쯤 반전으로 보여 준다. 보여 주는 방식만 다르고 뽑은 결과는 같다.
   playStaffShow($('#layer .staff-show'),item,pieces,'AS'.includes(staffTone(item))&&Math.random()<.5);
 }
+// 레전드 직원마다 보여 줄 세계의 그림. 새 레전드는 여기에 그림을 적고 createStaffShow에 장면을 더한다. 적지 않으면 전설과 같은 장면이 나온다.
+const STAFF_WORLDS={dusk:{world:'img/shop/feature/moon-orchard.webp?h=826dc8a6',lotus:asset('img/farm/crops-7.webp?h=68ae43f1'),pumpkin:asset('img/farm/crops-6.webp?h=18f9c3bf')}};
 function staffShowSources(item){
   const inn=INN_ART[state.inn]||INN_ART[8],night=WORLD.phases.night;
   return {inn:inn.occupied?.moon||inn.moon,sky:night.bg,moon:night.moon.src,cloud:night.clouds[1].src,ground:'img/ground.webp?h=5e469c6b',
     ticket:'img/ticket-lantern/ticket.webp?h=91b37120',lamp:'img/windows-f/lamp.webp?h=af15298d',oak:'img/windows-f/oak.webp?h=af84beed',wall:'img/windows-f/walnut.webp?h=db443e61',
-    frame:'img/windows-f/frame-lantern.webp?h=53755c98',garden:'img/starlight/garden.webp?h=858771b3',staff:item.art,shard:DRAW_SHARDS[6]};
+    frame:'img/windows-f/frame-lantern.webp?h=53755c98',garden:'img/starlight/garden.webp?h=858771b3',staff:item.art,shard:DRAW_SHARDS[6],...STAFF_WORLDS[item.id]};
 }
 async function playStaffShow(panel,item,pieces,twist){
   const canvas=panel.querySelector('canvas'),skip=panel.querySelector('.staff-skip'),card=panel.querySelector('.staff-card');
@@ -20159,10 +20172,11 @@ async function playStaffShow(panel,item,pieces,twist){
     // 그리기가 계속 밀리는 기기에서는 한 번만 화질을 낮춘다.
     if(quality===1&&card.hidden&&step>34&&++slow>14){quality=.7;resize();}
     try{show.paint(t);}catch{fallback();return;}
-    if(t>=show.times.hero+.4)finish('result');
+    if(t>=show.times.card)finish('result');
     count();
   }
-  skip.onclick=()=>{if(show&&t<show.times.hero)t=show.times.hero;};
+  // 건너뛰어도 쾅 내려서는 순간은 보여 준다.
+  skip.onclick=()=>{if(show&&t<show.times.skip)t=show.times.skip;};
   try{
     await Promise.race([
       Promise.all([document.fonts.load('30px SignHeading',item.name),...Object.entries(sources).map(async([key,path])=>{
@@ -20175,6 +20189,8 @@ async function playStaffShow(panel,item,pieces,twist){
     show=createStaffShow(canvas,art,{grade:staffTone(item),inn:INN_ART[state.inn]||INN_ART[8],light:lightArt,twist,pieces});
     // 동작 줄이기에서는 조각까지 모두 모인 마지막 장면만 보여 준다.
     if(calm)t=show.times.end+4;
+    else await show.warm();
+    if(!panel.isConnected)return;
     resize();
     new ResizeObserver(resize).observe(panel);
     if(calm){finish('result');return;}
@@ -20184,7 +20200,7 @@ async function playStaffShow(panel,item,pieces,twist){
   }catch{fallback();}
   finally{clearTimeout(timeout);}
 }
-// 직원 뽑기 연출. 밤의 우리 여관 → 티켓이 등불을 켬 → 문이 열리고 걸어 나옴 → (A·S) 발끝부터 머리까지 훑는 장면 → 무대에 내려섬.
+// 직원 뽑기 연출. 밤의 우리 여관 → 티켓이 등불을 켬 → 문이 울리고 열리며 걸어 나옴 → (A·S) 발끝부터 얼굴까지 세 번에 나눠 보는 장면 → 무대에 내려섬.
 // 누구를 뽑든 은은한 달빛으로 시작하고, 뽑은 직원의 등급까지 색이 바뀐다. 금색과 무지개 고리는 S에만 쓴다. 색은 [바탕, 빛, 밝은 빛, 가장 밝은 곳]이다.
 const staffTone=item=>['E','D','C','A','S'][item.tier];
 const STAFF_GLOWS={E:['E'],D:['E','D'],C:['E','C'],B:['E','B'],A:['E','C','A'],S:['E','B','S']};
@@ -20193,23 +20209,50 @@ const STAFF_COLORS={
   C:['#0b2450','#258cff','#74cdff','#e6f9ff'],B:['#2a1050','#993bff','#cc8aff','#f6ebff'],
   A:['#4c0a1e','#ff2f55','#ff8b93','#ffe9e2'],S:['#4a2c05','#ffb424','#ffdf68','#fffbe2']
 };
-// 장면이 바뀌는 시각(초). lamp 등불, lit 불이 켜짐, burst 섬광, slit 문틈, open 문 열림, turn 반전, face 가까이 훑는 장면, hero 등장, end 확인할 수 있음.
-// 자주 나오는 E·D는 짧게 보여 준다. twist면 문이 낮은 등급의 빛으로 열렸다가 도중에 바뀐다.
-function staffShowTimes(grade,twist){
-  const quick='ED'.includes(grade),beat=quick?.38:.7,steps=STAFF_GLOWS[grade].length-(twist?1:0);
-  const lamp=quick?1:1.55,lit=lamp+(quick?.62:1),burst=lit+.35+steps*beat,slit=burst+(quick?.1:.3),open=slit+(quick?.32:.65),turn=twist?open+1:null;
-  const face=open+(quick?1.05:1.6)+(twist?1:0),hero=face+('AS'.includes(grade)?1.2:0);
-  return {beat,lamp,lit,burst,slit,open,turn,face,hero,land:hero+.3,end:hero+1};
+// 장면이 바뀌는 시각(초). 이야기 속 시간이고, 실제로 걸리는 시간은 staffShowTempo가 늘이고 줄인다.
+// lamp 등불, lit 불이 켜짐, steps 색이 바뀜, burst 등불이 터짐, knocks 문이 쿵 울림, creak 문이 조금 열림, open 활짝 열림, walk~stop 걸어 나옴,
+// pause·turn·resume 반전, face 가까이 훑는 장면(레전드는 그 직원의 세계. touch 나비가 닿음, heart 빛이 모임, rise 달 앞에 섬, step 발을 디딤, wide 과수원, close 얼굴), hero 등장, land 내려섬, card 이름표, end 확인할 수 있음.
+// 불이 켜지고 첫 색이 바뀔 때까지는 모든 등급이 똑같아 미리 알 수 없다. 그 뒤로 자주 나오는 E·D는 짧게 보여 준다.
+function staffShowTimes(grade,twist,world){
+  const quick='ED'.includes(grade),top='AS'.includes(grade),colors=STAFF_GLOWS[grade].length-(twist?1:0);
+  const lamp=1.7,lit=lamp+1.2,steps=[lit];
+  while(steps.length<colors)steps.push(lit+.8+(steps.length-1));
+  const charge=quick?.4:top?.95:.8,burst=steps.at(-1)+.45+charge;
+  const knocks=quick?[burst+.34]:[burst+.66,burst+1.14],creak=knocks.at(-1)+(quick?.18:.42),open=creak+(quick?.2:.6),walk=open+(quick?.12:.3);
+  const pause=twist?walk+.85:null,turn=twist?pause+.62:null,resume=twist?turn+.45:null,stop=twist?resume+.85:walk+(quick?.95:1.6);
+  const face=stop+(quick?.5:.64),touch=face+1.25,heart=touch+.95,rise=heart+.5,step=rise+1.6,wide=step+1,close=wide+1.1,hero=world?close+1.35:face+(top?2.45:0),land=hero+(quick?.36:top?.62:.5),card=land+(quick?.32:.58);
+  return {lamp,lit,steps,charge,burst,knocks,creak,open,walk,pause,turn,resume,stop,face,...(world?{touch,heart,rise,step,wide,close}:{}),hero,land,card,end:card+.6};
+}
+// 빠르기 [언제부터, 언제까지, 배속]. 적지 않은 곳은 1배속이다. 부딪히는 순간은 0.1초쯤 멈추고, 그 앞뒤를 느리게 늘인다.
+function staffShowTempo(T,quick,twist){
+  const stop=(at,time=.1)=>[at,at+.004,.004/time],slow=(at,from,to,rate)=>[at+from,at+to,rate];
+  const list=[stop(T.lit)];
+  for(const at of T.steps.slice(1))list.push(stop(at,.09),slow(at,.004,.12,.5));
+  list.push(stop(T.open,quick?.05:.09),stop(T.land,quick?.07:.13));
+  if(quick)list.push(slow(T.land,-.13,-.04,.4));
+  else list.push(slow(T.burst,-.16,-.03,.3),slow(T.open,.004,.16,.45),slow(T.stop,.3,.42,.32),slow(T.land,-.15,-.05,.15),slow(T.land,.004,.2,.4));
+  if(twist)list.push(stop(T.turn,.12),slow(T.turn,.004,.24,.3));
+  if(T.touch)list.push(stop(T.touch,.14),slow(T.touch,.004,.3,.5),slow(T.rise,-.14,-.03,.45),slow(T.step,-.3,-.02,.4),stop(T.step,.12),slow(T.step,.004,.22,.4),slow(T.close,.6,1.15,.7));
+  return list;
 }
 function createStaffShow(canvas,art,{grade,inn,light,twist,pieces=0}){
-  const {sin,cos,min,max,floor,round,PI,exp,hypot,abs}=Math,TAU=PI*2,H=720,T=staffShowTimes(grade,twist),rank='EDCBAS'.indexOf(grade)/5;
+  const {sin,cos,min,max,floor,round,PI,exp,abs}=Math,TAU=PI*2,H=720,T=staffShowTimes(grade,twist,!!art.world),rank='EDCBAS'.indexOf(grade)/5,quick=rank<.3;
   const g=canvas.getContext('2d'),steps=twist?STAFF_GLOWS[grade].slice(0,-1):STAFF_GLOWS[grade],glows=steps.map(id=>STAFF_COLORS[id]),final=STAFF_COLORS[grade],[deep,base,halo,core]=final;
-  const levels=steps.map(id=>'EDCBAS'.indexOf(id)/5);
+  const levels=steps.map(id=>'EDCBAS'.indexOf(id)/5),last=glows.at(-1),lastLevel=levels.at(-1);
   const clamp=v=>min(1,max(0,v)),part=(t,a,b)=>clamp((t-a)/(b-a)),mix=(a,b,u)=>a+(b-a)*u;
-  const soft=(t,a,b)=>{const u=part(t,a,b);return u*u*(3-2*u);},out=(t,a,b)=>1-(1-part(t,a,b))**3;
+  const soft=(t,a,b)=>{const u=part(t,a,b);return u*u*(3-2*u);},out=(t,a,b)=>1-(1-part(t,a,b))**3,after=(t,at,speed)=>t<at?0:exp(-speed*(t-at));
+  // 실제 시간 0.001초마다 이야기가 어디까지 갔는지 미리 적어 둔다. 느려질 때는 부드럽게, 멈출 때는 바로 멈춘다.
+  const tempo=staffShowTempo(T,quick,twist),clock=[];
+  for(let at=0,rate=1;at<T.end;){
+    const goal=tempo.find(([from,to])=>at>=from&&at<to)?.[2]??1;
+    rate=goal<.1?goal:rate+(goal-rate)*(goal<rate?.03:.02);
+    clock.push(at);at+=rate/1000;
+  }
+  const story=t=>{const i=max(0,floor(t*1000)),end=clock.length-1;return i<end?clock[i]:clock[end]+t-end/1000;};
+  const real=at=>clock.findIndex(v=>v>=at)/1000;
   let W=1280,seed=52361;
   const random=()=>(seed=seed*16807%2147483647)/2147483647;
-  const dots=Array.from({length:light?40:96},()=>[random(),random(),random(),random()]);
+  const dots=Array.from({length:light?40:120},()=>[random(),random(),random(),random()]);
   const sheet=(w,h)=>Object.assign(document.createElement('canvas'),{width:w,height:h});
   // 작은 도트 그림은 네 배로 키워 두고 줄여 그린다. 어떤 크기로 다가가도 점이 고르다.
   function enlarge(source,w,h,k=4){
@@ -20221,6 +20264,18 @@ function createStaffShow(canvas,art,{grade,inn,light,twist,pieces=0}){
     x.drawImage(source,0,0);x.globalCompositeOperation='source-in';x.fillStyle=color;x.fillRect(0,0,c.width,c.height);return c;
   }
   const rgb=color=>[1,3,5].map(i=>parseInt(color.slice(i,i+2),16));
+  // 그림 둘레의 빈 곳을 잘라 발이 바닥에 닿게 한다.
+  const body=(()=>{
+    const w=art.staff.naturalWidth,h=art.staff.naturalHeight,c=sheet(w,h),x=c.getContext('2d');
+    x.drawImage(art.staff,0,0);
+    const p=x.getImageData(0,0,w,h).data;
+    let left=w,right=0,top=h,bottom=0;
+    for(let i=3;i<p.length;i+=4)if(p[i]>40){const n=(i-3)/4,px=n%w,py=floor(n/w);left=min(left,px);right=max(right,px);top=min(top,py);bottom=max(bottom,py);}
+    if(right<=left||bottom<=top)return c;
+    const cut=sheet(right-left+1,bottom-top+1);
+    cut.getContext('2d').drawImage(c,-left,-top);return cut;
+  })();
+  const ratio=body.width/body.height,HIGH=min(566,body.height*2.7);
   // 등불의 유리만 등급의 빛으로 바꾼다. colors가 없으면 꺼진 등불이다.
   function lamp(colors){
     const w=art.lamp.naturalWidth,h=art.lamp.naturalHeight,c=sheet(w,h),x=c.getContext('2d');
@@ -20235,9 +20290,12 @@ function createStaffShow(canvas,art,{grade,inn,light,twist,pieces=0}){
     x.putImageData(data,0,0);
     return enlarge(c,w,h);
   }
-  const lamps=glows.map(lamp),unlit=lamp(),whiteLamp=flat(unlit,'#fff');
-  const ticket=enlarge(art.ticket,art.ticket.naturalWidth,art.ticket.naturalHeight);
-  const shades=new Map([glows.at(-1),final].map(colors=>[colors,flat(art.staff,colors[0])])),shade=shades.get(final),white=flat(art.staff,'#fff');
+  const lamps=glows.map(lamp),unlit=lamp(),whiteLamp=flat(unlit,'#fff'),ownLamp=rank>.7?(twist?lamp(final):lamps.at(-1)):null;
+  const ticket=enlarge(art.ticket,art.ticket.naturalWidth,art.ticket.naturalHeight),ticketLight=flat(ticket,'#ffeec0');
+  // 그림자는 등급 색을 아주 어둡게 한 색이다. 문 안의 빛을 등져 또렷하게 보인다.
+  const dark=color=>'rgb('+rgb(color).map(v=>round(v*.42))+')';
+  const shades=new Map([last,final].map(colors=>[colors,flat(body,dark(colors[0]))])),rims=new Map([last,final].map(colors=>[colors,flat(body,colors[2])]));
+  const shade=shades.get(final),white=flat(body,core);
   // 화면 앞까지 크게 다가올 때는 줄였다가 두 배씩 키운 그림자를 써서 가장자리가 계단처럼 보이지 않게 한다.
   const near=new Map([...shades].map(([colors,image])=>{
     let c=image;
@@ -20296,24 +20354,102 @@ function createStaffShow(canvas,art,{grade,inn,light,twist,pieces=0}){
     edge.addColorStop(0,'#0b0406d0');edge.addColorStop(.12,'#0b040640');edge.addColorStop(.8,'#0b040620');edge.addColorStop(1,'#0b0406a0');
     x.fillStyle=edge;x.fillRect(0,0,w,h);
   }
-  const balls=new Map();
-  // 부드러운 빛 덩어리. 색마다 한 번만 만들어 크기를 바꿔 쓴다.
+  // 한 번 그려 두고 크기와 진하기만 바꿔 쓰는 빛 그림. 화면마다 새로 칠하지 않아 태블릿에서도 가볍다.
+  const sheets=new Map();
+  function cached(key,w,h,draw){
+    let image=sheets.get(key);
+    if(!image){image=sheet(w,h);draw(image.getContext('2d'),w,h);sheets.set(key,image);}
+    return image;
+  }
+  function light2(image,x,y,rx,ry,alpha,turn=0,flatten=1){
+    if(alpha<=.004||rx<=0||ry<=0)return;
+    g.save();g.translate(x,y);if(flatten!==1)g.scale(1,flatten);if(turn)g.rotate(turn);
+    g.globalCompositeOperation='lighter';
+    for(let a=min(2,alpha);a>.004;a--){g.globalAlpha=min(1,a);g.drawImage(image,-rx,-ry,rx*2,ry*2);}
+    g.restore();
+  }
+  // 부드러운 빛 덩어리
   function glow(x,y,rx,color,alpha,ry=rx){
-    if(alpha<=.004||rx<=0)return;
-    let ball=balls.get(color);
-    if(!ball){
-      ball=sheet(128,128);
-      const c=ball.getContext('2d'),fill=c.createRadialGradient(64,64,0,64,64,64);
+    light2(cached('glow'+color,128,128,c=>{
+      const fill=c.createRadialGradient(64,64,0,64,64,64);
       fill.addColorStop(0,color);fill.addColorStop(.3,color+'90');fill.addColorStop(.62,color+'2c');fill.addColorStop(1,color+'00');
-      c.fillStyle=fill;c.fillRect(0,0,128,128);balls.set(color,ball);
+      c.fillStyle=fill;c.fillRect(0,0,128,128);
+    }),x,y,rx,ry,min(1,alpha));
+  }
+  // 빛살. 가장자리가 번진 빛줄기 여러 갈래를 한 장에 그려 돌린다. flatten을 줄이면 바닥에 눕는다.
+  function beams(x,y,size,color,count,turn,alpha,flatten=1){
+    const R=light?200:360;
+    light2(cached('beam'+color+count,R*2,R*2,c=>{
+      c.translate(R,R);c.fillStyle=color;
+      for(let i=0;i<count;i++){
+        const [a,b,q]=dots[(i*5+count)%dots.length],angle=(i+a*.85)*TAU/count,wide=(.35+1.5*b*b)*1.5/count,strong=.05+.13*q;
+        for(let n=1;n<=7;n++){
+          const w=wide*n/7;
+          c.globalAlpha=strong;c.beginPath();c.moveTo(0,0);c.lineTo(R*1.1*cos(angle-w),R*1.1*sin(angle-w));c.lineTo(R*1.1*cos(angle+w),R*1.1*sin(angle+w));c.fill();
+        }
+      }
+      const fade=c.createRadialGradient(0,0,0,0,0,R);
+      fade.addColorStop(0,'#fff');fade.addColorStop(.2,'#ffffffc8');fade.addColorStop(.55,'#ffffff58');fade.addColorStop(1,'#ffffff00');
+      c.globalAlpha=1;c.globalCompositeOperation='destination-in';c.fillStyle=fade;c.fillRect(-R,-R,R*2,R*2);
+    }),x,y,size,size,alpha,turn,flatten);
+  }
+  // 퍼져 나가는 충격파. 바깥 가장자리가 밝고 안쪽으로 옅어진다.
+  function shock(x,y,rx,ry,[,low,mid,top],alpha){
+    light2(cached('shock'+low,256,256,c=>{
+      const fill=c.createRadialGradient(128,128,0,128,128,128);
+      fill.addColorStop(.5,low+'00');fill.addColorStop(.8,low+'58');fill.addColorStop(.9,mid+'b0');fill.addColorStop(.945,top);fill.addColorStop(.97,low+'70');fill.addColorStop(1,low+'00');
+      c.fillStyle=fill;c.fillRect(0,0,256,256);
+    }),x,y,rx/.945,ry/.945,min(1,alpha));
+  }
+  // S등급에만 나오는 무지개 고리.
+  function prism(x,y,rx,ry,alpha){
+    light2(cached('prism',384,384,c=>{
+      const fill=c.createRadialGradient(192,192,0,192,192,192);
+      fill.addColorStop(.68,'hsla(0,100%,60%,0)');
+      for(let i=0;i<=7;i++)fill.addColorStop(.72+i*.034,'hsla('+(i*42)+',100%,62%,'+(i%7?.62:.2)+')');
+      fill.addColorStop(1,'hsla(300,100%,60%,0)');
+      c.fillStyle=fill;c.fillRect(0,0,384,384);
+    }),x,y,rx/.84,ry/.84,alpha);
+  }
+  // 옆으로 길게 번지는 렌즈 빛
+  function flare(x,y,w,color,alpha){glow(x,y,w,color,alpha,w*.03+4);glow(x,y,w*.45,'#ffffff',alpha*.8,w*.01+2);}
+  // 하늘에서 내려오는 빛기둥
+  function pillar(x,floorY,w,colors,alpha){
+    const [,low,mid,top]=colors;
+    light2(cached('pillar'+low,128,128,c=>{
+      const fill=c.createLinearGradient(0,0,128,0);
+      fill.addColorStop(0,low+'00');fill.addColorStop(.28,low+'48');fill.addColorStop(.42,mid+'a8');fill.addColorStop(.5,top);fill.addColorStop(.58,mid+'a8');fill.addColorStop(.72,low+'48');fill.addColorStop(1,low+'00');
+      c.fillStyle=fill;c.fillRect(0,0,128,128);
+    }),x,floorY/2-20,w,floorY/2+20,alpha);
+  }
+  // 안개와 먼지. 빛처럼 더하지 않고 덮는다.
+  function mist(x,y,rx,ry,color,alpha,which=0){
+    if(alpha<=.004)return;
+    const image=cached('mist'+color+which,160,160,c=>{
+      for(let i=0;i<14;i++){
+        const [a,b,q]=dots[(i*3+which*17)%dots.length],r=26+34*q,px=80+cos(a*TAU)*b*48,py=80+sin(a*TAU)*b*48,fill=c.createRadialGradient(px,py,0,px,py,r);
+        fill.addColorStop(0,color+'38');fill.addColorStop(1,color+'00');c.fillStyle=fill;c.fillRect(0,0,160,160);
+      }
+    });
+    g.globalAlpha=min(1,alpha);g.drawImage(image,x-rx,y-ry,rx*2,ry*2);g.globalAlpha=1;
+  }
+  // 사방으로 튀는 불티. 힘껏 튀어 나가다 느려지고 떨어지며, 빠를수록 꼬리가 길다.
+  function embers(x,y,age,colors,{count,speed,life=1,fall=260,size=3,from=0,to=TAU,flatten=1,salt=0}){
+    if(age<=0||age>=life*1.3)return;
+    g.globalCompositeOperation='lighter';g.lineCap='round';
+    for(let i=0,n=light?count>>1:count;i<n;i++){
+      const [p,q,r,o]=dots[(i*7+salt)%dots.length],long=life*(.45+.85*o);
+      if(age>=long)continue;
+      const angle=from+(to-from)*(i+p)/n,v=speed*(.2+.8*q),fade=1-age/long,at=s=>{const d=v*(1-exp(-3*s))/3;return [x+d*cos(angle),y+d*sin(angle)*flatten+fall*s*s*.5];};
+      const [x1,y1]=at(age),[x0,y0]=at(max(0,age-.045));
+      g.globalAlpha=fade;g.strokeStyle=colors[1+i%3];g.lineWidth=size*(.35+r)*(.4+.6*fade);
+      g.beginPath();g.moveTo(x0,y0);g.lineTo(x1+.1,y1);g.stroke();
     }
-    g.globalCompositeOperation='lighter';g.globalAlpha=min(1,alpha);
-    g.drawImage(ball,x-rx,y-ry,rx*2,ry*2);
     g.globalAlpha=1;g.globalCompositeOperation='source-over';
   }
   function veil(color,alpha){
     if(alpha<=0)return;
-    g.globalAlpha=min(1,alpha);g.fillStyle=color;g.fillRect(0,0,W,H);g.globalAlpha=1;
+    g.globalAlpha=min(1,alpha);g.fillStyle=color;g.fillRect(-40,-40,W+80,H+80);g.globalAlpha=1;
   }
   // 섬광은 덮지 않고 더한다. 어두운 곳이 회색으로 뜨지 않고 빛에 잠긴다. 장면이 가려지지 않게 하얀 화면은 아주 짧게만 쓴다.
   function flash(alpha,[,low,,top]=final){
@@ -20321,14 +20457,25 @@ function createStaffShow(canvas,art,{grade,inn,light,twist,pieces=0}){
     g.globalCompositeOperation='lighter';veil(low,alpha*.75);
     g.globalCompositeOperation='source-over';veil(top,alpha**3*.8);
   }
-  function ring(x,y,rx,ry,color,width,alpha){
-    if(alpha<=.004||rx<=0)return;
-    g.globalCompositeOperation='lighter';g.globalAlpha=min(1,alpha);g.strokeStyle=color;g.lineWidth=width;
-    g.beginPath();g.ellipse(x,y,rx,ry,0,0,TAU);g.stroke();g.globalAlpha=1;g.globalCompositeOperation='source-over';
+  // 빨려 들거나 부딪힐 때 화면 가장자리가 한 점을 향해 번진다.
+  function rush(amount,x=W/2,y=H/2){
+    if(light||amount<=.03)return;
+    for(let i=1;i<=3;i++){
+      const k=1+amount*.045*i;
+      g.globalAlpha=.34*min(1,amount*1.6);g.drawImage(canvas,0,0,canvas.width,canvas.height,x-x*k,y-y*k,W*k,H*k);
+    }
+    g.globalAlpha=1;
   }
-  // S등급에만 나오는 무지개 고리.
-  function prism(x,y,rx,ry,width,alpha){
-    for(let i=0;i<8;i++)ring(x,y,rx+i*width,ry+i*width*ry/rx,'hsl('+(8+i*40)+',100%,62%)',width*1.25,alpha);
+  // 한 점에서 뻗는 속도선
+  function dash(x,y,travel,color,alpha,count=46){
+    if(alpha<=.01)return;
+    g.globalCompositeOperation='lighter';g.strokeStyle=color;g.lineCap='round';
+    for(const [a,b,c,d] of dots.slice(0,count)){
+      const life=(b+travel*(.6+.8*c))%1,angle=a*TAU,near=mix(150,W*.75,life**1.6),far=near+40+260*life;
+      g.globalAlpha=min(1,alpha*sin(PI*life)*(.4+.6*d));g.lineWidth=1+3.5*life*d;
+      g.beginPath();g.moveTo(x+near*cos(angle),y+near*sin(angle)*.7);g.lineTo(x+far*cos(angle),y+far*sin(angle)*.7);g.stroke();
+    }
+    g.globalAlpha=1;g.globalCompositeOperation='source-over';
   }
   // 앞모습 그림 한 장으로 걷는다. 걸음마다 몸이 튀고 기울며 두 발을 번갈아 든다.
   function walk(image,x,floorY,h,step){
@@ -20341,62 +20488,86 @@ function createStaffShow(canvas,art,{grade,inn,light,twist,pieces=0}){
     }
     g.restore();
   }
-  function rays(x,y,t,count,length,color,alpha,width=.055){
-    if(alpha<=.004)return;
-    const fill=g.createRadialGradient(x,y,0,x,y,length);
-    fill.addColorStop(0,color);fill.addColorStop(.3,color+'a0');fill.addColorStop(.7,color+'30');fill.addColorStop(1,color+'00');
-    g.globalCompositeOperation='lighter';g.globalAlpha=min(1,alpha);g.fillStyle=fill;g.beginPath();
-    for(let i=0;i<count;i++){
-      const [a,b,c]=dots[i],angle=i*TAU/count+a*.3+t*(.12+.05*b),wide=width*(.2+1.1*c)*(.75+.25*sin(t*3+a*9)),far=length*1.05;
-      g.moveTo(x,y);g.lineTo(x+far*cos(angle-wide),y+far*sin(angle-wide));g.lineTo(x+far*cos(angle+wide),y+far*sin(angle+wide));
-    }
-    g.fill();g.globalAlpha=1;g.globalCompositeOperation='source-over';
-  }
   function spark(x,y,r,color,alpha){
-    if(alpha<=.01)return;
+    if(alpha<=.01||r<=0)return;
     g.globalAlpha=min(1,alpha);g.fillStyle=color;
     g.beginPath();for(let i=0;i<8;i++){const a=i*PI/4,q=i%2?r*.28:r;g.lineTo(x+q*sin(a),y-q*cos(a));}g.fill();g.globalAlpha=1;
   }
+  // 직원 그림 위를 비스듬히 훑고 지나가는 윤기. 그림이 있는 곳에만 비친다.
+  const shine=sheet(body.width,body.height);
+  function gleam(u,x,y,w,h){
+    if(u<=0||u>=1)return;
+    const c=shine.getContext('2d'),{width:sw,height:sh}=shine,at=mix(-sw*.6,sw*1.4,u),fill=c.createLinearGradient(at,0,at+sw*.42,sh*.16);
+    fill.addColorStop(0,'#ffffff00');fill.addColorStop(.4,'#ffffff40');fill.addColorStop(.55,'#ffffffd0');fill.addColorStop(.62,'#ffffff40');fill.addColorStop(1,'#ffffff00');
+    c.globalCompositeOperation='source-over';c.clearRect(0,0,sw,sh);c.fillStyle=fill;c.fillRect(0,0,sw,sh);
+    c.globalCompositeOperation='destination-in';c.drawImage(body,0,0);
+    g.globalCompositeOperation='lighter';g.globalAlpha=.8*sin(PI*u);g.drawImage(shine,x,y,w,h);g.globalAlpha=1;g.globalCompositeOperation='source-over';
+  }
   const cover=(img,cx,top,h,w=h*img.naturalWidth/img.naturalHeight)=>g.drawImage(img,cx-w/2,top,w,h);
 
+  // 달밤의 여관. 하늘에서 천천히 내려와 머물다가, 문 안으로 확 빨려 들어간다.
   function night(t){
-    const u=part(t,0,T.lamp),zoom=1.32*3.9**(u**2.1),cx=W/2,fy=mix(462,529,soft(u,.1,.8)),cy=mix(404,372,u),grow=1+.16*u*u;
+    const u=part(t,0,T.lamp),dive=part(u,.6,1)**2.3,settle=out(u,0,.66),zoom=mix(1.2,1.42,soft(u,0,.7))*4.4**dive,k=soft(u,.2,.95),cx=W/2,tilt=(1-settle)*170;
+    const fy=mix(462,529,k),cy=mix(404,372,k)+tilt,grow=1+.05*u+.22*dive;
     const sx=x=>cx+(x-640)*zoom,sy=y=>cy+(y-fy)*zoom;
-    const high=H*1.12*grow,wide=max(high*1.6,W*1.04);
+    const high=H*1.3*grow,wide=max(high*1.6,W*1.04),skyY=-130*grow+tilt*.42;
     g.imageSmoothingEnabled=false;
-    g.drawImage(art.sky,cx-wide/2,-40*grow,wide,high);
-    dots.slice(0,34).forEach(([a,b,c,d])=>spark(cx+(a-.5)*W*1.05*grow,b*300*grow-20,1.6+3.2*c,'#dfe7ff',.35+.6*(.5+.5*sin(t*4*d+c*20))));
-    const mx=cx+min(W*.3,430)*grow,my=148*grow,moon=250*grow;
-    glow(mx,my,190*grow,'#8fa4ea',.5);
+    g.drawImage(art.sky,cx-wide/2,skyY,wide,high);
+    dots.slice(0,34).forEach(([a,b,c,d])=>spark(cx+(a-.5)*W*1.05*grow,skyY+80+b*330*grow,1.6+3.2*c,'#dfe7ff',.35+.6*(.5+.5*sin(t*4*d+c*20))));
+    const mx=cx+min(W*.3,430)*grow,my=148*grow+tilt*.42,moon=250*grow;
+    glow(mx,my,230*grow,'#8fa4ea',.55);
     g.drawImage(art.moon,mx-moon/2,my-moon/2,moon,moon);
-    for(const [i,[x,y,w]] of [[-.36,190,520],[.1,250,430]].entries())g.drawImage(art.cloud,cx+x*W*grow+t*(14+i*9)-w/2,y*grow,w*grow,w/4*grow);
+    for(const [i,[x,y,w]] of [[-.36,190,520],[.1,250,430]].entries())g.drawImage(art.cloud,cx+x*W*grow+t*(14+i*9)-w/2,y*grow+tilt*.6,w*grow,w/4*grow);
+    // 별똥별 하나가 여관 위로 떨어진다.
+    const star=part(t,.42,1.0);
+    if(star>0&&star<1){
+      const at=v=>[cx+mix(W*.2,-W*.34,v),mix(20,250,v**1.15)+tilt*.42],[hx,hy]=at(star);
+      g.globalCompositeOperation='lighter';g.lineCap='round';
+      for(let i=0;i<16;i++){
+        const [ax,ay]=at(max(0,star-i*.02)),[bx,by]=at(max(0,star-(i+1)*.02));
+        g.globalAlpha=(1-i/16)**1.6*sin(PI*star);g.strokeStyle='#dfe9ff';g.lineWidth=5*(1-i/16)+.5;g.beginPath();g.moveTo(ax,ay);g.lineTo(bx,by);g.stroke();
+      }
+      g.globalAlpha=1;g.globalCompositeOperation='source-over';
+      glow(hx,hy,34,'#dfe9ff',sin(PI*star));
+    }
     glow(cx,sy(560),430*zoom**.5,'#394a9c',.42,150*zoom**.5);
     for(let i=floor((0-sx(0))/(1280*zoom));sx(i*1280)<W;i++)g.drawImage(art.ground,sx(i*1280),sy(0),1280*zoom+1,800*zoom);
     const frame=floor(t/.18)%inn.frames,left=640-inn.w/2,door=left+(inn.doorX??inn.w/2);
-    const shift=(door-640)*zoom*soft(u,.15,.85);
+    const shift=(door-640)*zoom*k;
     g.drawImage(art.inn,0,frame*inn.h,inn.w,inn.h,sx(left)-shift,sy(590-inn.h),inn.w*zoom,inn.h*zoom);
     g.imageSmoothingEnabled=true;
-    const dx=sx(door)-shift;
-    glow(dx,sy(526),150*zoom,'#ff9a3c',.2+.32*u);
-    glow(dx,sy(590),130*zoom,'#ffb65c',.18+.2*u,20*zoom);
-    dots.slice(34,light?40:56).forEach(([a,b,c,d])=>glow(cx+(a-.5)*W+sin(t*(1+c)+d*9)*26,430+b*230-t*16*c,7+9*c,'#ffe79a',.75*(.5+.5*sin(t*3+d*20))));
-    veil('#03040d',1-part(t,0,.26*T.lamp)+soft(u,.78,1));
+    const dx=sx(door)-shift,beat=.9+.1*sin(t*9);
+    glow(dx,sy(526),150*zoom,'#ff9a3c',(.22+.3*k)*beat);
+    glow(dx,sy(590),130*zoom,'#ffb65c',(.18+.2*k)*beat,20*zoom);
+    dots.slice(34,light?40:62).forEach(([a,b,c,d])=>glow(cx+(a-.5)*W*(1+dive*2)+sin(t*(1+c)+d*9)*26,430+tilt+(b*230-t*16*c)*(1+dive),7+9*c,'#ffe79a',.75*(.5+.5*sin(t*3+d*20))));
+    rush(dive*2.2,cx,H*.5);
+    dash(cx,H*.5,t*1.7,'#ffd9a0',.55*soft(dive,.05,.5));
+    veil('#03040d',1-out(t,0,.55)+soft(u,.9,1));
   }
+  // 등불. 티켓이 천천히 떠오르다 빨려 들어 불이 붙고, 색이 바뀔 때마다 빛이 안으로 모였다가 터진다.
   function lantern(t){
-    const a=t-T.lamp,cx=W/2,cy=372,lit=t-T.lit,step=max(0,min(glows.length-1,floor((lit-.1)/T.beat))),k=lit-.1-step*T.beat,level=levels[step];
-    const [,low,mid,top]=glows[step],power=soft(lit,0,.22),hit=lit>.1?exp(-6*k):0,last=soft(t,T.burst-.4*T.beat/.7,T.burst),big=.9+level*.55;
-    g.fillStyle='#05061a';g.fillRect(0,0,W,H);
+    const a=t-T.lamp,cx=W/2,cy=372,lit=t-T.lit;
+    let step=0;while(step<T.steps.length-1&&t>=T.steps[step+1])step++;
+    const k=max(0,t-T.steps[step]),level=levels[step],ending=step===T.steps.length-1,next=ending?T.burst:T.steps[step+1],gather=lit>0?part(t,next-(ending?T.charge:.4),next)**1.5:0,held=1-gather;
+    const [,low,mid,top]=glows[step],power=soft(lit,0,.1),hit=lit>0?exp(-4.5*k):0,big=(.9+level*.55)*(1-.35*gather),far=mix(1,.42,gather);
+    g.fillStyle='#05061a';g.fillRect(-40,-40,W+80,H+80);
     const wall=g.createRadialGradient(cx,cy,40,cx,cy,W*.62);
     wall.addColorStop(0,'#1d2658');wall.addColorStop(.45,'#0d1132');wall.addColorStop(1,'#04051400');
-    g.fillStyle=wall;g.fillRect(0,0,W,H);
-    glow(cx,cy,(330+210*hit)*big,low,.62*power+.25*hit);
-    glow(cx,cy,640*big,low,.24*power);
-    rays(cx,cy,t,10+round(16*level),(470+420*level)*(1+last*.7)*(.6+.4*power),low,(.16+.6*level)*power+(.15+.45*level)*hit*power+.5*last,.05+.05*last);
-    if(level)rays(cx,cy,-t*.7+4,round(8+12*level),430*(1+last*.7),top,(.04+.24*level+.3*hit)*power+.4*last,.03);
-    // 빛의 띠가 등불을 감으며 좁아진다.
+    g.fillStyle=wall;g.fillRect(-40,-40,W+80,H+80);
+    const zoom=1+.035*a+.05*hit+.2*gather*(ending?1:.35);
+    g.save();g.translate(cx,cy);g.scale(zoom,zoom);g.translate(-cx,-cy);
+    // 뒤쪽에 흐릿하게 번진 먼 불빛과 안개
+    dots.slice(40,light?40:58).forEach(([p,q,r,o])=>glow(cx+(p-.5)*W*1.2+sin(t*.5+o*9)*18,120+q*560,14+34*r,power?mid:'#5a6cc0',(.07+.1*o)*(1+power*.8)*(.7+.3*sin(t*1.6+r*9))*held));
+    if(!light)for(let i=0;i<4;i++)mist(cx+((i*.31+t*.035)%1.3-.65)*W,640+20*sin(t+i*2),420,130,power?low:'#2a3570',.34,i%2);
+    glow(cx,cy,(330+(260-150*level)*hit)*big,low,.62*power+.3*hit*(1-.7*level));
+    glow(cx,cy,660*big,low,.26*power*held);
+    const spin=t*.22+k*.05;
+    beams(cx,cy,(500+460*level)*far*(.72+.4*power+.35*hit),low,ending||level?22:14,spin,((.3+.75*level)*held+.9*gather)*power+.6*hit*(.5-.3*level));
+    if(level)beams(cx,cy,(430+260*level)*far*(1+.4*hit),top,16,-spin*1.4+1,(.12+.4*level)*power*held+.5*hit*(1-.8*level)+.5*gather);
+    // 빛의 띠가 등불을 감으며 좁아진다. 모일 때는 빠르게 조여든다.
     const ribbon=(j,front)=>{
-      const [p,q,r,o]=dots[j],life=((a*.62+p)%1+1)%1,rx=mix(560,92,life**.8)*(.8+.35*q),ry=rx*(.16+.2*r),turn=(q-.5)*.9,start=t*(3.2+2*o)+p*TAU;
-      const alpha=sin(PI*life)*power*(.5+.6*level+.4*hit);
+      const [p,q,r,o]=dots[j],life=((a*.62+gather*.5+p)%1+1)%1,rx=mix(560,92,life**.8)*(.8+.35*q)*mix(1,.4,gather),ry=rx*(.16+.2*r),turn=(q-.5)*.9,start=t*(3.2+2*o)+gather*5+p*TAU;
+      const alpha=sin(PI*life)*power*(.5+.6*level+.4*hit+.5*gather);
       g.lineCap='round';
       for(let i=0;i<11;i++){
         const from=start+i*.16,mid2=(from+.08)%TAU;
@@ -20408,9 +20579,9 @@ function createStaffShow(canvas,art,{grade,inn,light,twist,pieces=0}){
     };
     const ribbons=round((light?.55:1)*(5+22*level));
     g.globalCompositeOperation='lighter';for(let j=0;j<ribbons;j++)ribbon(j,false);g.globalAlpha=1;g.globalCompositeOperation='source-over';
-    // 등불. 위쪽 고리에 매달려 조금 흔들린다.
-    const size=1.62*(1+.05*a+.07*hit+.22*last),sway=.05*sin(a*2.3)*exp(-a*.35),w=168*size,h=208*size;
-    g.save();g.translate(cx,cy-420);g.rotate(sway);
+    // 등불. 위쪽 고리에 매달려 조금 흔들린다. 빛이 모이면 부르르 떤다.
+    const shiver=gather*(ending?1:.5)*(3+4*level),size=1.62*(1+.09*hit+.05*gather),sway=.05*sin(a*2.3)*exp(-a*.35)+.035*after(t,T.lit,3)*sin(lit*16),w=168*size,h=208*size;
+    g.save();g.translate(cx+shiver*sin(t*97),cy-420+shiver*.6*cos(t*113));g.rotate(sway);
     for(let y=0;y<420-h/2+16;y+=25){
       const odd=y/25%2;
       g.lineWidth=5;g.strokeStyle='#07050f';g.strokeRect(odd?-3:-8,y-2,odd?6:16,27);
@@ -20419,47 +20590,66 @@ function createStaffShow(canvas,art,{grade,inn,light,twist,pieces=0}){
     const lx=-w/2+1.5,ly=420-h/2;
     g.drawImage(unlit,lx,ly,w,h);
     if(power){g.globalAlpha=power;g.drawImage(lamps[step],lx,ly,w,h);}
-    g.globalAlpha=min(1,.75*hit*power+last*.8);g.drawImage(whiteLamp,lx,ly,w,h);g.globalAlpha=1;
+    g.globalAlpha=min(1,.8*hit*power+(ending?.75*gather**2.5:.3*gather));g.drawImage(whiteLamp,lx,ly,w,h);g.globalAlpha=1;
     g.restore();
     glow(cx,cy+14,150*big,mid,.55*power+.5*hit);
-    glow(cx,cy+14,62,top,.8*power);
+    glow(cx,cy+14,62*(1+.5*gather),top,.8*power);
     g.globalCompositeOperation='lighter';for(let j=0;j<ribbons;j++)ribbon(j,true);g.globalAlpha=1;g.globalCompositeOperation='source-over';
-    if(power)dots.slice(0,round(dots.length*(.3+.7*level))).forEach(([p,q,r,o])=>{
-      const life=((a*(.5+.6*q)+p)%1+1)%1,d=mix(520,60,life**.7),angle=r*TAU+life*1.6;
-      spark(cx+d*cos(angle)*1.2,cy+d*sin(angle)*.8,2+6*o,o>.5?top:mid,power*sin(PI*life));
-    });
-    // 색이 바뀔 때마다 고리가 퍼진다.
-    if(lit>.1&&k<.6){
-      const u=out(k,0,.6),fade=(1-k/.6)**2;
-      for(const [color,width,alpha] of [[low,64,.3],[mid,26,.4],[top,5,.8]])ring(cx,cy,90+900*u,60+560*u,color,width*(1-u*.6),alpha*fade*(.5+.5*level));
-      if(level===1)prism(cx,cy,70+620*u,48+400*u,11,.5*fade);
-    }
-    // 여관 티켓이 날아와 등불에 닿으면 빛이 된다.
-    const f=part(a/(T.lit-T.lamp),.12,.92);
-    if(f>0&&lit<.18){
-      const e=f*f*(3-2*f),x=cx-(1-e)**1.4*min(W*.36,520)*cos(e*2.1),y=cy+14+(1-e)**1.1*430-sin(PI*e)*70,melt=soft(lit,-.14,.12),tw=mix(210,86,e**1.6);
-      for(let i=1;i<9;i++){
-        const v=max(0,e-i*.03),tx=cx-(1-v)**1.4*min(W*.36,520)*cos(v*2.1),ty=cy+14+(1-v)**1.1*430-sin(PI*v)*70;
-        spark(tx+sin(i*5)*9,ty+cos(i*7)*9,8-i*.7,'#ffe8a4',.8*(1-i/9)*(1-melt));
+    // 등불로 빨려 드는 빛 알갱이. 모일 때 많아지고 빨라진다.
+    if(power)dots.slice(0,round(dots.length*(.25+.45*level+.3*gather))).forEach(([p,q,r,o])=>{
+      const life=((a*(.5+.6*q)+gather*(.8+q)+p)%1+1)%1,d=mix(540,50,life**.7),angle=r*TAU+life*1.6,x=cx+d*cos(angle)*1.2,y=cy+d*sin(angle)*.8;
+      if(gather>.15){
+        const tail=1+.16*gather;
+        g.globalCompositeOperation='lighter';g.globalAlpha=sin(PI*life)*gather;g.strokeStyle=o>.5?top:mid;g.lineWidth=1+2.4*o;g.lineCap='round';
+        g.beginPath();g.moveTo(x,y);g.lineTo(cx+(x-cx)*tail,cy+(y-cy)*tail);g.stroke();g.globalAlpha=1;g.globalCompositeOperation='source-over';
       }
-      glow(x,y,tw*.95,'#ffd27a',.55);
-      g.save();g.translate(x,y);g.rotate(mix(-.75,TAU-.18,e));g.globalAlpha=1-melt;
-      g.drawImage(ticket,-tw/2,-tw*.33,tw,tw*ticket.height/ticket.width);g.restore();g.globalAlpha=1;
-      glow(x,y,tw*(1+melt),'#fff4c8',melt);
+      spark(x,y,2+6*o,o>.5?top:mid,power*sin(PI*life));
+    });
+    // 불이 켜지고 색이 바뀔 때마다 충격파와 불티가 퍼진다.
+    if(lit>0&&k<1.1){
+      const u=out(k,0,.75),fade=(1-part(k,0,.75))**1.5;
+      shock(cx,cy,80+(620+420*level)*u,54+(400+280*level)*u,glows[step],fade*(.7+.3*level));
+      if(level>.3)shock(cx,cy,50+(400+260*level)*out(k,.08,.9),34+(260+180*level)*out(k,.08,.9),glows[step],.7*(1-part(k,.08,.9))**1.5*soft(k,.06,.12));
+      flare(cx,cy+10,(420+520*level)*(.7+.5*u),mid,hit*(.6+.4*level));
+      embers(cx,cy,k,glows[step],{count:round(16+54*level),speed:700+900*level,life:1,fall:240,size:3+2*level,salt:step*13});
+      if(level===1)prism(cx,cy,70+620*u,48+400*u,.8*fade);
     }
-    veil('#05061a',1-part(a,0,.2));
-    flash(soft(t,T.burst-.14,T.burst),glows[step]);
+    // 여관 티켓이 뒤집히며 천천히 떠오르고, 잠깐 멈췄다가 등불로 빨려 든다.
+    if(a>.06&&lit<.12){
+      const go=T.lit-T.lamp,path=v=>{const e=out(v,.04,.66),s=part(v,.66,1)**2.6;return [mix(cx-mix(min(W*.4,540),190,e),cx,s),mix(mix(830,cy+96,e)-26*sin(PI*e),cy+14,s),s];};
+      const v=a/go,[x,y,s]=path(v),wide=mix(mix(150,200,out(v,.04,.66)),54,s),melt=soft(lit,-.06,.08),flip=cos(out(v,.04,.72)*TAU*1.5+s*5);
+      g.globalCompositeOperation='lighter';g.lineCap='round';
+      for(let i=0;i<14;i++){
+        const [x0,y0]=path(max(0,v-i*.018)),[x1,y1]=path(max(0,v-(i+1)*.018));
+        g.globalAlpha=(1-i/14)**1.5*(.25+.75*s)*(1-melt);g.strokeStyle='#ffe8a4';g.lineWidth=(1-i/14)*(5+16*s)+.5;g.beginPath();g.moveTo(x0,y0);g.lineTo(x1,y1);g.stroke();
+      }
+      g.globalAlpha=1;g.globalCompositeOperation='source-over';
+      for(let i=0;i<10;i++){const [p,q,r,o]=dots[i],life=(t*.9+p)%1;spark(x+(q-.5)*190,y+(r-.4)*120+life*50,3+6*o,'#ffe8a4',.9*sin(PI*life)*(1-s)*soft(v,.05,.25));}
+      glow(x,y,wide*1.05,'#ffd27a',.5+.3*s);
+      g.save();g.translate(x,y);g.rotate(mix(-.5,-.12,out(v,.04,.66))+s*1.5);g.scale(max(.07,abs(flip)),1);g.globalAlpha=1-melt;
+      g.drawImage(ticket,-wide/2,-wide*.33,wide,wide*ticket.height/ticket.width);
+      g.globalCompositeOperation='lighter';g.globalAlpha=(1-melt)*(.55*(1-abs(flip))+.5*s);g.drawImage(ticketLight,-wide/2,-wide*.33,wide,wide*ticket.height/ticket.width);
+      g.restore();g.globalAlpha=1;g.globalCompositeOperation='source-over';
+      glow(x,y,wide*(1+melt*2),'#fff4c8',melt);
+    }
+    g.restore();
+    dash(cx,cy,-t*1.5,top,.55*gather*(ending?1:.5)*(.4+level),light?20:40);
+    if(ending)rush(1.5*gather**3+.8*hit,cx,cy);
+    veil('#05061a',1-part(a,0,.4));
+    if(lit>0)flash(.55*exp(-16*k)*(.5+.5*level),glows[step]);
+    flash(soft(t,T.burst-.07,T.burst),last);
   }
+  // 문. 어둠 속에서 쿵 울리고, 삐걱 조금 열렸다가, 활짝 열리며 빛이 쏟아진다. 그림자가 한 걸음씩 걸어 나와 뛰어오른다.
   function doorway(t){
-    const quick=T.beat<.5,cx=W/2,vy=330,opening=soft(t,T.open,T.open+(quick?.5:.8)),slit=soft(t,T.slit,T.slit+(quick?.25:.5));
-    // 반전이면 낮은 등급의 빛으로 열렸다가 turn에 뽑은 등급의 색으로 바뀐다.
-    const turned=!twist||t>=T.turn,colors=turned?final:glows.at(-1),[deep,base,halo,core]=colors,level=turned?rank:levels.at(-1),since=twist?t-T.turn:-1,shock=since>0?exp(-4.5*since):0;
-    const leap=part(t,T.face-(quick?.3:.38),T.face),from=T.open+(quick?.12:.25),until=T.face-(quick?.34:.44),count=quick?3:4;
-    const walked=twist?.5*part(t,from,T.turn-.12)+.5*part(t,T.turn+.5,until):part(t,from,until);
-    const push=1+.05*part(t,T.burst,T.open)+.09*walked+.5*leap**2,shake=shock*(8+8*level);
-    const beat=.86+.14*sin(t*17),k=.64,top=-12,inner={x:cx-428,y:top+122*k,w:DOOR_W,h:DOOR_H},ground=inner.y+inner.h;
-    g.fillStyle='#05040c';g.fillRect(0,0,W,H);
-    g.save();g.translate(cx+shake*sin(t*71),vy+shake*cos(t*83));g.scale(push,push);g.translate(-cx,-vy);
+    const cx=W/2,vy=330,blow=part(t,T.open,T.open+(quick?.4:.5)),blast=blow?1+2.3*(blow-1)**3+1.3*(blow-1)**2:0,creak=(quick?.2:.3)*soft(t,T.creak,T.open),opening=creak+(1-creak)*blast;
+    const thump=T.knocks.reduce((sum,at)=>sum+after(t,at,9),0),knocked=T.knocks.filter(at=>t>=at).length/T.knocks.length,slit=max(.75*knocked,soft(t,T.creak-.1,T.creak+.1)),burstOut=after(t,T.open,3);
+    // 반전이면 낮은 등급의 빛으로 열렸다가 turn에 뽑은 등급의 색으로 바뀐다. 그 앞에서는 빛이 꺼져 가며 그림자가 멈춰 선다.
+    const turned=!twist||t>=T.turn,colors=turned?final:last,[deep,base,halo,core]=colors,level=turned?rank:lastLevel,since=twist?t-T.turn:-1,wave=since>0?exp(-2.6*since):0,hush=turned?0:soft(t,T.pause-.05,T.turn-.12);
+    const leap=part(t,T.stop+.04,T.face),count=quick?3:4,p=twist?.5*part(t,T.walk,T.pause)+.5*part(t,T.resume,T.stop):part(t,T.walk,T.stop),pace=p*count,stride=pace%1,walked=min(1,(floor(pace)+stride*stride*(3-2*stride))/count);
+    const beat=(.86+.14*sin(t*17))*(1-.85*hush),k=.64,top=-12,inner={x:cx-428,y:top+122*k,w:DOOR_W,h:DOOR_H},ground=inner.y+inner.h,shown=clamp(opening)*(1-.8*hush);
+    const push=1+.07*soft(t,T.burst,T.creak)-.06*blast+.012*thump+.09*walked+.06*hush+.34*part(leap,.5,1)**2+.05*wave;
+    g.fillStyle='#05040c';g.fillRect(-40,-40,W+80,H+80);
+    g.save();g.translate(cx,vy);g.scale(push,push);g.translate(-cx,-vy);
     // 벽과 바닥
     const wh=96;
     for(let y=-120;y<640;y+=wh)for(let x=cx-512*4;x<W+400;x+=512)if(x>-900)g.drawImage(art.wall,x+((y+120)/wh%2)*170,y,512.5,wh+.5);
@@ -20469,170 +20659,468 @@ function createStaffShow(canvas,art,{grade,inn,light,twist,pieces=0}){
     // 문 안쪽의 빛과 그림자
     g.save();g.beginPath();g.rect(inner.x,inner.y,inner.w,inner.h);g.clip();
     g.fillStyle=deep;g.fillRect(inner.x,inner.y,inner.w,inner.h);
-    if(opening){
+    if(opening>0){
       const room=g.createRadialGradient(cx,vy,20,cx,vy,560);
       room.addColorStop(0,core);room.addColorStop(.12+.16*level,halo);room.addColorStop(.52+.24*level,base);room.addColorStop(1,deep);
       g.fillStyle=room;g.fillRect(inner.x,inner.y,inner.w,inner.h);
-      rays(cx,vy,t,12+round(14*level),760,core,.2+.5*level);
-      if(shock)rays(cx,vy,t*2+2,24,760,core,1.2*shock,.09);
+      beams(cx,vy,820*(1-.5*hush),core,20,t*.16,(.35+.7*level)*(1-hush)+.8*burstOut);
+      beams(cx,vy,640,core,14,-t*.24+1,(.2+.5*level)*(1-hush));
+      if(wave)beams(cx,vy,1000,core,24,t*.7,1.5*wave);
       // 안쪽 바닥과 문까지 이어지는 빛의 길
       const far=ground-150,path=g.createLinearGradient(0,far,0,ground);
       path.addColorStop(0,deep+'00');path.addColorStop(.12,deep+'70');path.addColorStop(1,deep+'d8');g.fillStyle=path;g.fillRect(inner.x,far,inner.w,150);
       g.globalAlpha=.5+.3*level;g.fillStyle=halo;g.beginPath();g.moveTo(cx-46,far);g.lineTo(cx+46,far);g.lineTo(cx+250,ground);g.lineTo(cx-250,ground);g.fill();g.globalAlpha=1;
+      if(!light)for(let i=0;i<5;i++)mist(cx+((i*.27+t*.05)%1.3-.65)*DOOR_W,ground-34-18*(i%2),230,80,halo,.3+.25*level,i%2);
+      veil('#04030a',.86*hush);
       if(!leap){
-        // 멀리서 문 앞까지 걸어온다. 그림자는 이쪽으로 길게 늘어진다.
-        const close=walked**1.25,sh=mix(176,436,close),feet=mix(far+26,ground+6,close),pace=walked*count,shade=shades.get(colors),sw=sh*shade.width/shade.height;
-        glow(cx,feet-sh*.55,sh*.68,core,.35+.45*level);
-        g.save();g.translate(cx,feet);g.scale(1,-.42);g.globalAlpha=.34;g.drawImage(shade,-sw*foot,-sh,sw,sh);g.restore();g.globalAlpha=1;
-        const landed=pace%1;
-        if(pace>.95&&landed<.3)glow(cx+(floor(pace)%2?1:-1)*sh*.1,feet,sh*(.2+landed),core,.7*(1-landed/.3),sh*(.05+landed*.12));
-        g.globalAlpha=soft(t,T.open+.02,T.open+.3);walk(shade,cx,feet,sh,pace);g.globalAlpha=1;
-        glow(cx,feet-sh*.72,sh*.5,halo,.16+.1*level);
+        // 멀리서 문 앞까지 걸어온다. 발을 디딜 때마다 바닥이 빛난다. 그림자는 이쪽으로 길게 늘어진다.
+        const close=walked**1.25,sh=mix(176,436,close),feet=mix(far+26,ground+6,close),image=shades.get(colors),sw=sh*ratio;
+        glow(cx,feet-sh*.55,sh*.72,core,(.4+.45*level)*(1-hush));
+        g.save();g.translate(cx,feet);g.scale(1,-.42);g.globalAlpha=.34;g.drawImage(image,-sw*foot,-sh,sw,sh);g.restore();g.globalAlpha=1;
+        if(pace>.95&&stride<.5&&p<1){
+          const u=stride/.5,x=cx+(floor(pace)%2?1:-1)*sh*.1;
+          shock(x,feet,sh*(.12+.5*u),sh*(.03+.12*u),colors,(1-u)*(.5+.5*level));glow(x,feet,sh*.3,core,.7*(1-u),sh*.07);
+        }
+        g.globalAlpha=soft(t,T.open+.02,T.open+.3);
+        // 빛이 꺼지면 윤곽만 희미하게 남는다.
+        if(hush){g.globalAlpha=.5+.5*hush;walk(rims.get(colors),cx,feet+sh*.006,sh*1.018,pace);}
+        walk(image,cx,feet,sh,pace);g.globalAlpha=1;
+        glow(cx,feet-sh*.8,sh*.42,halo,(.08+.05*level)*(1-hush));
       }
     }
-    // 두 짝 문은 안쪽으로 열린다. 세로로 잘게 나눠 멀어질수록 작게 그린다.
-    const turn=opening*1.36,cosine=cos(turn),sine=sin(turn),half=DOOR_W/2,strips=light?18:32,vb=inner.y+inner.h;
+    // 두 짝 문은 안쪽으로 열린다. 세로로 잘게 나눠 멀어질수록 작게 그린다. 쿵 울릴 때는 틈이 벌어졌다 닫힌다.
+    const turn=max(0,opening+.05*thump*(1-min(1,opening*8)))*1.36,cosine=cos(turn),sine=sin(turn),half=DOOR_W/2,strips=light?18:32,vb=inner.y+inner.h;
     for(const side of [-1,1]){
       const hinge=cx+side*half;
       for(let i=0;i<strips;i++){
-        const at=u=>{const p=820/(820+u*half*sine);return [cx+(hinge-side*u*half*cosine-cx)*p,p];};
-        const [x0,p0]=at(i/strips),[x1]=at((i+1)/strips),lx=min(x0,x1),lw=Math.abs(x1-x0)+.8;
+        const at=u=>{const q=820/(820+u*half*sine);return [cx+(hinge-side*u*half*cosine-cx)*q,q];};
+        const [x0,p0]=at(i/strips),[x1]=at((i+1)/strips),lx=min(x0,x1),lw=abs(x1-x0)+.8;
         const srcW=DOOR_W/strips,srcX=side<0?i*srcW:DOOR_W*2-(i+1)*srcW,ty=vy+(inner.y-vy)*p0,bh=(vb-inner.y)*p0;
         g.drawImage(doors,srcX,0,srcW,DOOR_H*2,lx,ty,lw,bh);
         g.globalAlpha=clamp(.34+.4*sine*(1-i/strips*.55));g.fillStyle='#08040c';g.fillRect(lx,ty,lw,bh);g.globalAlpha=1;
       }
-      if(opening){
-        const p=820/(820+half*sine),ex=cx+(hinge-side*half*cosine-cx)*p,ty=vy+(inner.y-vy)*p,bh=(vb-inner.y)*p;
-        g.globalCompositeOperation='lighter';g.globalAlpha=.4+.45*level;g.fillStyle=core;g.fillRect(ex-(side<0?4:0),ty,4,bh);g.globalAlpha=1;g.globalCompositeOperation='source-over';
-        glow(ex,ty+bh/2,60,halo,.35+.4*level,bh*.62);
+      if(opening>0){
+        const q=820/(820+half*sine),ex=cx+(hinge-side*half*cosine-cx)*q,ty=vy+(inner.y-vy)*q,bh=(vb-inner.y)*q;
+        g.globalCompositeOperation='lighter';g.globalAlpha=(.4+.45*level)*(1-hush);g.fillStyle=core;g.fillRect(ex-(side<0?4:0),ty,4,bh);g.globalAlpha=1;g.globalCompositeOperation='source-over';
+        glow(ex,ty+bh/2,60,halo,(.35+.4*level)*(1-hush),bh*.62);
       }
     }
     g.restore();
-    // 문틈으로 새는 빛
-    if(slit&&opening<1){
-      const h=inner.h*slit,y=inner.y+inner.h*.5,a=slit*beat*clamp(1-opening*3);
-      glow(cx,y,40+(70+200*level)*slit*slit,base,.9*a,h*.66);glow(cx,y,20+40*slit,halo,a,h*.6);
-      g.globalAlpha=a;g.fillStyle=core;const w=2+7*slit;g.fillRect(cx-w/2,y-h/2,w,h);g.globalAlpha=1;
+    // 문틈으로 새는 빛. 울릴 때마다 길어지고, 삐걱 열리면 앞으로 뻗는다.
+    if(slit&&blast<1){
+      const h=inner.h*min(1,slit+.25*thump),y=inner.y+inner.h*.5,a=slit*beat*(1-min(1,blast*1.6))*(.7+.5*thump);
+      glow(cx,y,40+(90+230*level)*slit*(slit+creak*2),base,.9*a,h*.7);glow(cx,y,20+46*slit+90*creak,halo,a,h*.62);
+      if(creak)beams(cx,y,520+420*level,halo,18,t*.1,creak*(1.2+2*level)*(1-blast));
+      if(!creak){g.globalAlpha=min(1,a);g.fillStyle=core;const w=2+6*slit+5*thump;g.fillRect(cx-w/2,y-h/2,w,h);g.globalAlpha=1;}
     }
-    const spill=max(.16*slit,opening);
+    // 바닥으로 쏟아지는 빛
+    const spill=max(.16*slit+.3*thump,shown);
     if(spill){
       g.save();g.beginPath();g.rect(-400,624,W+800,400);g.clip();
-      glow(cx,624,mix(90,640,opening),base,(.5+.5*level)*spill,130);glow(cx,624,mix(40,420,opening),halo,(.4+.5*level)*spill,74);
+      glow(cx,624,mix(90,720,shown),base,(.5+.5*level)*spill,140);glow(cx,624,mix(40,460,shown),halo,(.4+.5*level)*spill,84);
+      beams(cx,600,mix(200,900,shown),halo,18,.3,(.3+.6*level)*shown,.24);
       g.restore();
     }
     g.drawImage(art.frame,cx-760*k,top,1520*k,1000*k);
     for(const side of [-1,1]){
-      glow(cx+side*(760-138)*k,top+262*k,130,'#ff9a34',.2*beat);
-      glow(cx+side*(760-138)*k,top+262*k,170,base,(.25+.4*level)*beat*max(slit,opening));
+      glow(cx+side*(760-138)*k,top+262*k,130+40*thump,'#ff9a34',(.22+.3*thump)*beat);
+      glow(cx+side*(760-138)*k,top+262*k,180,base,(.25+.45*level)*beat*max(slit*.6,shown));
     }
-    if(opening)dots.slice(0,round(10+34*level)).forEach(([p,q,r,o])=>{
-      const life=((t*(.35+.4*q)+p)%1+1)%1,d=60+620*life;
-      spark(cx+d*cos(r*TAU),vy+60+d*.7*sin(r*TAU),3+7*o,o>.5?core:halo,opening*sin(PI*life));
+    // 쿵 울릴 때 문틀에서 떨어지는 먼지
+    for(const at of T.knocks){
+      const age=t-at;
+      if(age<0||age>1.1)continue;
+      dots.slice(0,light?10:26).forEach(([a,b,c,d])=>{
+        g.globalAlpha=.75*(1-age/1.1)*(.4+.6*d);g.fillStyle=d>.5?'#d9b48a':'#8d6a4c';const r=1.5+3.5*c;
+        g.fillRect(inner.x+a*DOOR_W+b*18*age,inner.y+6+(60+90*b)*age+380*age*age*(.5+.5*c),r,r);
+      });
+      g.globalAlpha=1;
+      for(let i=0;i<3;i++)mist(inner.x+DOOR_W*(.2+.3*i),inner.y+20+70*age,150,46,'#a98b6d',.55*(1-age/1.1),i%2);
+    }
+    // 활짝 열리는 순간의 바람과 빛
+    if(t>=T.open&&!hush){
+      const age=t-T.open,u=out(age,0,.8);
+      const front=1-soft(age,.1,.75);
+      glow(cx,vy,760,base,(.1+.3*level)*shown*front+.45*burstOut*front);
+      beams(cx,vy,1050,halo,18,t*.12+2,((.1+.3*level)*shown+.7*burstOut*(.4+.6*level))*front);
+      if(age<.9){
+        shock(cx,vy,90+(560+420*level)*u,70+(400+280*level)*u,colors,(1-part(age,0,.8))**1.5*(.6+.4*level));
+        flare(cx,vy,520+560*level,halo,exp(-5*age)*(.6+.4*level));
+      }
+      embers(cx,vy+40,age,colors,{count:round(20+56*level),speed:760+760*level,life:1.1,fall:300,size:3+2*level,salt:5});
+      for(const side of [-1,1])for(let i=0;i<3;i++)mist(cx+side*(260+(180+90*i)*u),620-30*i*u,170+120*u,70+40*u,i?halo:'#c9b8a8',.5*(1-part(age,.05,1.2)),i%2);
+    }
+    if(shown)dots.slice(0,round(12+44*level)).forEach(([p,q,r,o])=>{
+      const life=((t*(.35+.4*q)+p)%1+1)%1,d=60+640*life;
+      spark(cx+d*cos(r*TAU),vy+60+d*.7*sin(r*TAU),3+7*o,o>.5?core:halo,shown*sin(PI*life));
     });
-    if(since>0&&since<.9){
-      const u=out(since,0,.9),fade=(1-since/.9)**1.6;
-      ring(cx,vy,60+820*u,50+640*u,base,90*(1-u*.7),.5*fade);ring(cx,vy,60+820*u,50+640*u,core,8,.9*fade);
-      if(level===1)prism(cx,vy,40+560*u,32+440*u,14,.6*fade);
+    // 반전. 어둠이 깨지며 새 빛이 터진다.
+    if(since>=0&&since<1.3){
+      const u=out(since,0,1),fade=(1-part(since,0,1))**1.4;
+      shock(cx,vy,70+1000*u,60+760*u,colors,fade);shock(cx,vy,40+680*out(since,.1,1.1),36+520*out(since,.1,1.1),colors,.8*(1-part(since,.1,1.1))**1.4);
+      flare(cx,vy,1100,halo,exp(-3.5*since));
+      embers(cx,vy,since,colors,{count:light?40:96,speed:1900,life:1.3,fall:260,size:5,salt:31});
+      if(rank===1)prism(cx,vy,40+760*u,32+600*u,1.1*fade);
     }
-    // 문턱을 폴짝 넘어 화면으로 뛰어든다. 그림자가 화면을 덮는 사이에 다음 장면으로 바뀐다.
+    // 몸을 낮췄다가 뛰어올라 화면으로 달려든다. 그림자가 화면을 덮는 사이에 다음 장면으로 바뀐다.
     if(leap){
-      const u=leap**1.8,sh=436*(1+5*u),face=mix(ground+6-314,vy+10,u)-64*sin(PI*leap);
-      glow(cx,vy,560,core,.5*level);
-      walk(near.get(colors),cx+(foot-.5)*u*sh*.62,face+sh*.72,sh,count+.35*sin(PI*leap));
+      const dip=sin(PI*part(leap,0,.26)),up=out(leap,.2,.56),u=part(leap,.54,1)**2.2,sh=436*(1+.16*up+6.4*u),face=mix(ground+6-314,vy+10,u)-92*up*(1-u),feet=face+sh*.72;
+      glow(cx,feet-sh*.5,sh*.62,core,(.4+.4*level)*(1-u));
+      if(leap>.2)shock(cx,ground+4,60+420*out(leap,.2,.7),12+70*out(leap,.2,.7),colors,(1-part(leap,.2,.7))*(.5+.5*level));
+      g.save();g.translate(cx,feet);g.scale(1+.09*dip-.04*up*(1-u),1-.17*dip+.07*up*(1-u));g.translate(-cx,-feet);
+      walk((u?near:shades).get(colors),cx+(foot-.5)*u*sh*.62,feet,sh,count+.35*up);
+      g.restore();
     }
     g.restore();
-    flash(1-soft(t,T.burst,T.burst+.2),glows.at(-1));
-    if(since>=0)flash(1-soft(since,0,.22));
-    veil(deep,soft(t,T.face-.09,T.face));
+    rush(1.2*burstOut*(.4+.6*level)*(t>=T.open)+1.6*wave+1.6*part(leap,.6,1)**2,cx,vy);
+    if(leap)dash(cx,vy,t*2,core,.7*part(leap,.5,.9),light?20:46);
+    // 등불이 터진 뒤 잠깐 캄캄하다. 불티만 흩날린다.
+    const quiet=quick?.26:.62;
+    veil('#020208',1-soft(t,T.burst+quiet*.35,T.burst+quiet));
+    veil('#04030a',.4*hush);
+    const spent=t-T.burst;
+    if(spent<.7){
+      const fade=exp(-6.5*spent);
+      glow(cx,372,760+300*spent,last[1],.9*fade);beams(cx,372,W*(.5+.5*out(spent,0,.5)),last[3],22,1+spent*.4,1.5*fade);glow(cx,372,240,last[3],fade);
+      shock(cx,372,120+900*out(spent,0,.6),90+680*out(spent,0,.6),last,(1-part(spent,0,.6))**1.5);flare(cx,372,1000,last[2],fade);
+    }
+    embers(cx,372,spent+.02,last,{count:round(22+60*lastLevel),speed:1000+800*lastLevel,life:quick?.7:1.3,fall:420,size:3+3*lastLevel,salt:3});
+    flash(.9*(1-soft(t,T.burst,T.burst+.1)),last);
+    if(since>=0)flash(.8*(1-soft(since,.002,.03)));
+    veil(deep,soft(t,T.face-.07,T.face));
   }
-  // A·S등급만 가까이에서 발끝부터 머리까지 훑는다. 얼굴이 없는 그림이어도 옷차림이 보인다.
+  // A·S등급만 가까이에서 세 번에 나눠 보여 준다. 휙 들어와서 천천히 머물고, 다시 휙 넘어간다. 얼굴이 없는 그림이어도 옷차림이 보인다.
+  // [언제부터, 언제까지, 바라보는 높이(그림 세로에서의 비율), 배율, 들어오는 쪽, 띠의 기울기]
+  const CUTS=[[0,.27,.84,1.04,1,.09],[.27,.53,.6,1,-1,-.08],[.53,1,.36,1.02,0,.05]];
   function pan(t){
-    const u=part(t,T.face,T.hero),cx=W/2,cy=H/2,band=mix(0,210,out(u,0,.16))+mix(0,400,soft(u,.84,1)),lean=.09;
-    g.fillStyle='#07040c';g.fillRect(0,0,W,H);
-    const lines=(from,to,color,alpha,speed)=>{
+    const long=T.hero-T.face,u=part(t,T.face,T.hero),index=u<CUTS[1][0]?0:u<CUTS[2][0]?1:2,[from,to,look,zoom,side,lean]=CUTS[index],age=(u-from)*long,drift=(u-from)/(to-from),whip=1-out(age,0,.24),closing=index===2;
+    const cx=W/2,cy=H/2,band=(closing?mix(215,262,out(age,0,.3)):mix(index?215:0,215,out(age,0,.2)))+mix(0,400,soft(u,.94,1)),travel=t*340+CUTS.reduce((sum,[at])=>sum+1500*out((u-at)*long,0,.34),0);
+    g.fillStyle='#07040c';g.fillRect(-40,-40,W+80,H+80);
+    const lines=(a,b,color,alpha,speed)=>{
       g.fillStyle=color;
-      for(const [a,b,c,d] of dots.slice(from,to)){
-        const len=180+520*c,x=W-((a*(W+len)+t*speed*(.6+d))%(W+len));
-        g.globalAlpha=alpha*(.3+.7*d);g.fillRect(x,b*H,len,1.5+5*c);
+      for(const [p,q,c,d] of dots.slice(a,b)){
+        const len=(120+420*c)*(1+1.4*whip),x=W-((p*(W+len)+travel*speed*(.6+d))%(W+len));
+        g.globalAlpha=alpha*(.3+.7*d);g.fillRect(side<0?W-x-len:x,q*H,len,1.5+5*c);
       }
       g.globalAlpha=1;
     };
-    lines(0,light?20:40,base,.55,2600);
+    lines(0,light?20:46,base,.5,1);
     g.save();g.beginPath();
-    g.moveTo(0,cy-band+W*lean/2);g.lineTo(W,cy-band-W*lean/2);g.lineTo(W,cy+band-W*lean/2);g.lineTo(0,cy+band+W*lean/2);g.clip();
+    g.moveTo(-40,cy-band+W*lean/2);g.lineTo(W+40,cy-band-W*lean/2);g.lineTo(W+40,cy+band-W*lean/2);g.lineTo(-40,cy+band+W*lean/2);g.clip();
     const fill=g.createLinearGradient(0,cy-band,0,cy+band);
-    fill.addColorStop(0,base);fill.addColorStop(.5,halo);fill.addColorStop(1,base);g.fillStyle=fill;g.fillRect(0,0,W,H);
-    lines(light?20:40,dots.length,core,.7,3600);
-    const sh=980,sw=sh*art.staff.naturalWidth/art.staff.naturalHeight,rise=soft(u,.12,.8);
-    const x=cx-sw/2+(1-out(u,0,.2))*W*.45-mix(-20,20,u),y=mix(cy+150-sh,cy-340,rise);
-    glow(cx,cy,460,core,.7);
-    g.drawImage(art.staff,x,y,sw,sh);
-    g.globalAlpha=1-part(u,.1,.3);g.drawImage(white,x,y,sw,sh);g.globalAlpha=1;
+    fill.addColorStop(0,deep);fill.addColorStop(.18,base);fill.addColorStop(.5,halo);fill.addColorStop(.82,base);fill.addColorStop(1,deep);g.fillStyle=fill;g.fillRect(-40,-40,W+80,H+80);
+    beams(cx,cy,W*.75,core,22,t*.1,.55+.5*whip);
+    lines(light?20:46,dots.length,core,.55,1.5);
+    const sh=980*zoom*(1+.05*drift)*(closing?1+.8*whip**2:1),sw=sh*ratio,x=cx-sw/2+side*(whip*W*.62-30*drift+15),y=cy-sh*look+(closing?-8*drift:mix(18,-18,drift));
+    glow(cx,cy,470,core,.75);
+    g.imageSmoothingQuality='high';
+    if(whip>.04&&side)for(let i=1;i<=5;i++){g.globalAlpha=.2*(1-i/6);g.drawImage(body,x+side*i*whip*70,y,sw,sh);}
+    g.globalAlpha=1;g.drawImage(body,x,y,sw,sh);
+    g.globalAlpha=.85*whip;g.drawImage(white,x,y,sw,sh);g.globalAlpha=1;
+    gleam(part(age,.36,closing?1.0:.62),x,y,sw,sh);
+    // 앞을 지나가는 빛 알갱이
+    dots.slice(0,light?10:26).forEach(([p,q,r,o])=>{const v=((p+travel*.0004*(.5+q))%1+1)%1;glow((side<0?1-v:v)*-(W+120)+W+60,cy+(r-.5)*band*2,5+12*o,core,.7);});
     g.restore();
-    for(const side of [-1,1]){
-      g.save();g.translate(cx,cy+side*band);g.rotate(-Math.atan(lean));g.fillStyle=core;g.globalAlpha=.95;g.fillRect(-W,-3,W*2,6);g.restore();
-      glow(cx,cy+side*band,W*.6,halo,.4,34);
+    for(const edge of [-1,1]){
+      g.save();g.translate(cx,cy+edge*band);g.rotate(-Math.atan(lean));g.fillStyle=core;g.globalAlpha=.95;g.fillRect(-W,-3-3*whip,W*2,6+6*whip);g.restore();
+      glow(cx,cy+edge*band,W*.6,halo,.4+.4*whip,34+30*whip);
     }
-    veil(deep,1-part(u,0,.1));
-    flash(soft(u,.9,1));
+    if(closing){flare(cx,cy,900,core,.9*exp(-5*age));rush(1.4*whip,cx,cy);}
+    veil(deep,1-part(t,T.face,T.face+.1));
+    flash(index?.4*exp(-14*age):0);
+    flash(soft(u,.955,1));
   }
-  function hero(t){
-    const a=t-T.hero,b=t-T.land,cx=W/2,sx=cx-min(W*.215,300),feet=694,sh=622,sw=sh*art.staff.naturalWidth/art.staff.naturalHeight,mark=sx+(foot-.5)*sw;
-    const h=max(1040,W/1.5*1.02),top=min(0,feet-6-h*.735),push=1+.05*(1-out(a,0,1.4)),hit=b>0?exp(-7*b):0,shake=hit*(3+11*rank),come=out(b,0,.6);
-    g.save();g.translate(cx+shake*sin(t*67),H/2+shake*cos(t*79));g.scale(push,push);g.translate(-cx,-H/2);
-    cover(art.garden,cx,top,h);
-    veil(deep,.3);
-    const by=feet-sh*.56,count=[0,0,6,12,22,34][round(rank*5)];
-    glow(mark,by,max(620,W*.62),base,(.12+.5*rank)*come);
-    rays(mark,by,t*.55,8+round(18*rank),W*(.62+.45*rank),base,(.1+.75*rank)*come+.4*rank*hit,.035+.02*rank);
-    if(rank>.3)rays(mark,by,-t*.4+9,round(18*rank),760,halo,(.05+.5*rank)*come,.03);
-    glow(mark,by,360,halo,(.1+.5*rank)*come);
-    // 발밑의 빛 고리. 등급이 높을수록 겹이 는다.
-    for(const [r,w,o,need] of [[250,5,.9,.3],[198,2.5,.7,0],[292,2.5,.6,.7]])if(rank>=need)ring(mark,feet-10,r*come,r*.17*come,halo,w,o*come*(.55+.45*rank));
-    glow(mark,feet-8,280,halo,(.25+.5*rank)*come,54);
-    if(rank===1)prism(mark,by,300*come,300*come,7,.13*come*(.8+.2*sin(a*2)));
-    if(b>0&&b<.8){
-      const u=out(b,0,.8),fade=(1-b/.8)**1.6;
-      ring(mark,feet-8,90+(260+560*rank)*u,(90+(260+560*rank)*u)*.2,halo,20*(1-u)+3,(.45+.5*rank)*fade);
-      if(rank>.7)ring(mark,by,120+820*u,120+820*u,base,70*(1-u*.6),.45*fade);
-      if(rank===1)prism(mark,by,90+640*u,90+640*u,15,.6*fade);
+  // 레전드는 가까이 훑는 대신 그 직원의 세계를 보여 준다. 어떤 그림을 쓸지는 STAFF_WORLDS에 적는다.
+  // 달빛 과수원: 밤에 핀 연꽃에 영혼 나비가 닿자 시들어 재가 되고, 재가 모여 달을 등진 그림자가 된다. 발을 디디면 시든 밭이 세 배로 되살아난다.
+  const world=art.world&&(()=>{
+    const {naturalWidth:w,naturalHeight:h}=art.world,k=light?.5:1;
+    // 그림의 빛깔을 빼고 어둡게 눌러 시든 모습을 만든다.
+    const wither=(image,width,height,tint,shadow)=>{
+      const c=sheet(width,height),x=c.getContext('2d');
+      x.drawImage(image,0,0,width,height);
+      for(const [mode,color] of [['color',tint],['multiply',shadow]]){x.globalCompositeOperation=mode;x.fillStyle=color;x.fillRect(0,0,width,height);}
+      x.globalCompositeOperation='destination-in';x.drawImage(image,0,0,width,height);return c;
+    };
+    // 시트의 세 번째 열이 밤에 심는 작물이다. [싹, 자라는 중, 다 자람, 시듦]
+    const crops=[art.lotus,art.pumpkin].map(image=>{
+      const size=image.naturalWidth/3,stages=[0,1,2].map(row=>{const c=sheet(256,256);c.getContext('2d').drawImage(image,size*2,size*row,size,size,0,0,256,256);return c;});
+      return [...stages,wither(stages[2],256,256,'#6a6880','#8a86a0')];
+    });
+    // 재로 흩어질 조각. 그림이 있는 칸만 모아 둔다.
+    const grains=(image,count)=>{
+      const size=max(1,Math.ceil(image.width/(light?count/2:count))),p=image.getContext('2d').getImageData(0,0,image.width,image.height).data,list=[];
+      for(let y=0;y<image.height;y+=size)for(let x=0;x<image.width;x+=size)
+        if(p[(min(image.height-1,y+(size>>1))*image.width+min(image.width-1,x+(size>>1)))*4+3]>60)list.push([x,y,random()]);
+      return {image,size,list};
+    };
+    const shadow=flat(body,'#0b0619'),rim=flat(body,'#bba6ff');
+    return {night:['#150b30','#7b52ff','#bba6ff','#f4eeff'],soul:['#06222e','#2fc9d6','#8ff2ee','#ecfffd'],dead:wither(art.world,round(w*k),round(h*k),'#4a4f74','#747aa0'),
+      crops,ash:grains(crops[0][3],42),shadow,rim,form:grains(shadow,36)};
+  })();
+  // 과수원 그림의 (px, py)를 화면의 (x, y)에 맞춘다. 달이 이름표 쪽에 오도록 좌우를 뒤집어 쓴다.
+  function scenery(image,px,py,x,y,k){g.save();g.translate(x,y);g.scale(-k,k);g.drawImage(image,-px,-py,1774,887);g.restore();}
+  // u가 0이면 온전한 그림, 1이면 모두 재가 되어 바람에 날아갔다.
+  function scatter({image,size,list},x,y,w,h,u,drift){
+    const kx=w/image.width,ky=h/image.height;
+    for(const [px,py,n] of list){
+      const v=clamp(u*1.75-py/image.height*.5-n*.25);
+      if(v>=1)continue;
+      const s=1-.55*v;
+      g.globalAlpha=1-v*v;g.drawImage(image,px,py,size,size,x+px*kx+drift*v*v*(.35+n)+sin(v*7+n*20)*16*v,y+py*ky-abs(drift)*(.25+.6*n)*v**1.5,size*kx*s+.7,size*ky*s+.7);
     }
-    // 위에서 폴짝 내려선다. 떨어질 때 길어지고, 닿는 순간 눌렸다가 되돌아온다.
-    const fall=1-part(t,T.hero,T.land)**2,spring=b>0?cos(b*19)*exp(-6.5*b):0,breath=b>0?sin(b*2.4)*.008*part(b,.6,1.4):0;
-    const tall=1+.1*(b<0?1:0)*part(a,0,.08)-.17*spring+breath,wide=1-.07*(b<0?1:0)+.12*spring-breath*.5,floorY=feet-(sh+90)*fall;
-    g.globalAlpha=.42*(1-fall*.8);g.fillStyle='#05040c';g.beginPath();g.ellipse(mark,feet-6,sw*.3*(1-fall*.5),17*(1-fall*.5),0,0,TAU);g.fill();g.globalAlpha=1;
+    g.globalAlpha=1;
+  }
+  // 작물 하나. 시들어 누워 있다가 age가 0이 되면 싹부터 단숨에 다시 자란다.
+  function plant(kind,x,y,size,age,lean){
+    const stages=world.crops[kind];
+    g.save();g.translate(x,y);
+    if(age<0){g.rotate(lean);g.scale(1.04,.6);g.drawImage(stages[3],-size/2,-size*.87,size,size);}
+    else{
+      const grow=min(2.999,age/.1),pop=age<.3?.42*sin(PI*(grow%1)):.24*cos((age-.3)*24)*exp(-7*(age-.3));
+      g.scale(1-.4*pop,1+pop);g.drawImage(stages[floor(grow)],-size/2,-size*.87,size,size);
+    }
+    g.restore();
+    if(age>=0&&age<.6){glow(x,y-size*.35,size*(.5+age),world.night[2],.42*(1-age/.6));embers(x,y-size*.2,age,world.night,{count:7,speed:size*4,life:.6,fall:320,size:3,from:-PI*.9,to:-PI*.1,salt:round(abs(x))%50});}
+  }
+  // 시든 작물 하나가 세 그루로 되살아난다.
+  function patch(kind,x,y,size,age,lean){
+    if(age>0)for(const side of [-1,1])plant(1-kind,x+side*size*.52,y-size*.05,size*.68,age-.12-.07*side,0);
+    plant(kind,x,y,size,age,lean);
+  }
+  // 영혼 나비
+  function butterfly(x,y,size,beat,[,low,mid,top],alpha,turn=0){
+    if(alpha<=.01)return;
+    glow(x,y,size*2,low,.6*alpha);
+    g.save();g.translate(x,y);g.rotate(turn);g.globalAlpha=min(1,alpha);
+    for(const side of [-1,1]){
+      g.save();g.scale(side*(.22+.78*abs(sin(beat))),1);
+      g.fillStyle=low;g.beginPath();g.moveTo(0,0);g.quadraticCurveTo(size*.95,-size*.02,size*.62,size*.68);g.quadraticCurveTo(size*.2,size*.7,0,size*.1);g.fill();
+      g.fillStyle=mid;g.beginPath();g.moveTo(0,size*.05);g.quadraticCurveTo(size*.16,-size*.95,size*.98,-size*.82);g.quadraticCurveTo(size*1.02,-size*.08,0,size*.1);g.fill();
+      g.fillStyle=top;g.beginPath();g.moveTo(size*.1,-size*.06);g.quadraticCurveTo(size*.3,-size*.62,size*.74,-size*.62);g.quadraticCurveTo(size*.7,-size*.2,size*.1,-size*.06);g.fill();
+      g.restore();
+    }
+    g.fillStyle=top;g.fillRect(-size*.05,-size*.3,size*.1,size*.6);g.restore();g.globalAlpha=1;
+  }
+  // 등지고 선 그림자. 가장자리에만 달빛이 걸린다.
+  function figure(x,floorY,h,edge,squash=0){
+    const w=h*ratio;
+    g.save();g.translate(x,floorY);g.scale(1+.6*squash,1-squash);
+    g.globalAlpha=edge;g.drawImage(world.rim,-w*foot*1.03-1,-h*1.022,w*1.03+2,h*1.03);
+    g.globalAlpha=1;g.drawImage(world.shadow,-w*foot,-h,w,h);g.restore();
+  }
+  function orchard(t){(t<T.rise?lotus:t<T.wide?moonrise:t<T.close?harvest:closeup)(t);}
+  // 검은 물 위에 핀 연꽃 한 송이. 나비가 내려앉자 위에서부터 빛깔을 잃고 재가 된다.
+  function lotus(t){
+    const {night,soul,crops:[flower],ash}=world,a=t-T.face,k=t-T.touch,cx=W/2,floorY=530,size=440,x=cx-size/2,y=floorY-size*.87,tip=y+size*.2;
+    const die=soft(k,.02,.5),gone=part(k,.34,1.2),gather=part(t,T.heart,T.rise),alive=1-die,hy=floorY-size*.42,zoom=1+.17*soft(a,0,1.7)+.55*gather**3;
+    g.fillStyle='#04030c';g.fillRect(-40,-40,W+80,H+80);
+    g.save();g.translate(cx,hy);g.scale(zoom,zoom);g.translate(-cx,-hy);
+    glow(cx,hy,620,night[1],.42*alive+.07);
+    pillar(cx,floorY+6,210,night,.34*alive*soft(a,.1,.7));
+    if(!light)for(let i=0;i<5;i++)mist(cx+((i*.27+t*.03)%1.3-.65)*W,floorY+34+14*sin(t+i*2),380,70,'#4a3f86',.5-.2*die,i%2);
+    // 물에 비친 빛과 잔물결. 닿는 순간 큰 물결이 퍼진다.
+    glow(cx,floorY,430,night[2],.55*alive+.06,44);
+    for(let i=0;i<3;i++){const life=(a*.3+i/3)%1;shock(cx,floorY,110+420*life,(110+420*life)*.15,night,.34*sin(PI*life)*alive);}
+    if(k>0)for(const wait of [0,.16,.34]){const u=out(k,wait,wait+1.1);shock(cx,floorY,50+820*u,(50+820*u)*.15,soul,.9*(1-part(k,wait,wait+1.1))**1.4*(k>wait));}
+    g.save();g.translate(0,floorY*2-6);g.scale(1,-1);g.globalAlpha=.24*(1-gone);g.drawImage(die>.5?flower[3]:flower[2],x,y,size,size);g.restore();g.globalAlpha=1;
+    if(gone)scatter(ash,x,y,size,size,gone,420);
+    else{
+      g.drawImage(flower[2],x,y,size,size);
+      if(die)g.drawImage(flower[3],0,0,256,256*die,x,y,size,size*die);
+    }
+    if(alive)glow(cx,y+size*.42,size*.5,night[2],(.34+.1*sin(t*3))*alive);
+    if(die>0&&die<1)glow(cx,y+size*die,size*.5,soul[2],.8*sin(PI*die),16);
+    // 떠도는 빛 알갱이
+    dots.slice(0,light?14:34).forEach(([p,q,r,o])=>{const life=(a*(.1+.12*q)+p)%1;glow(cx+(r-.5)*W*.9+sin(t+o*9)*20,floorY+20-life*430,4+6*o,o>.6?soul[2]:night[2],.7*sin(PI*life)*(.25+.75*alive));});
+    // 나비는 꼬리를 남기며 휘돌아 내려앉는다.
+    const path=v=>{const e=out(v,0,1);return [mix(cx+W*.42,cx+4,e)+sin(v*8.5)*92*(1-v)**.8,mix(70,tip-8,e**1.25)+cos(v*7)*44*(1-v)];},v=part(t,T.face+.1,T.touch),shown=soft(a,.1,.35)*(1-part(k,.12,.5));
+    const [bx,by]=path(v),[px]=path(max(0,v-.02));
+    for(let i=1;i<=20;i++){const [qx,qy]=path(max(0,v-i*.022));spark(qx+sin(i*9)*5,qy+i*1.6,1.5+4*(1-i/20),i%3?soul[2]:soul[3],(1-i/20)*shown*(k<0));}
+    butterfly(bx,by-10*max(0,k),30,t*(k<0?15:5),soul,shown,clamp((px-bx)*.04+.5)*-.5);
+    if(k>0)flare(cx,tip,560,soul[2],exp(-7*k));
+    // 재가 사라진 자리에 남은 빛 하나. 주위의 어둠을 빨아들인다.
+    const left=soft(k,.55,1);
+    glow(cx,hy,40+150*gather,night[1],left);glow(cx,hy,14+60*gather,night[3],left);
+    beams(cx,hy,200+620*gather,night[2],16,t*.8,1.3*gather);
+    g.restore();
+    dash(cx,hy,-t*1.8,night[2],.9*gather,light?20:46);
+    rush(1.8*gather**3,cx,hy);
+    veil('#04020c',1-soft(a,.02,.4));
+    flash(.9*soft(t,T.rise-.05,T.rise),night);
+  }
+  // 커다란 달 앞. 재가 모여 사람 그림자가 되고, 시든 밭에서 영혼이 떠오른다. 발을 디디면 밭이 발밑에서부터 되살아난다.
+  const FIELD=[[-.97,0,176],[-.76,1,142],[-.56,0,120],[-.37,1,100],[-.21,0,82],[.21,1,84],[.36,0,104],[.54,1,122],[.75,0,146],[.96,1,180]];
+  function moonrise(t){
+    const {night,soul,dead,form}=world,a=t-T.rise,b=t-T.step,cx=W/2,my=286,crest=556,sh=340,sw=sh*ratio,hit=after(t,T.step,3.4),live=b>0?out(b,0,.75):0;
+    const k=2.2*(1+1.1*(1-out(a,0,.75))+.05*a+.04*live),formed=part(a,.12,1),lift=(1-out(a,0,.8))*240,hill=x=>crest+84*((x-cx)/(W*.5))**2+lift;
+    scenery(dead,435,220,cx,my,k);veil('#080418',.34*(1-live));
+    if(live){
+      g.save();g.beginPath();g.ellipse(cx,crest,W*1.05*live,H*1.25*live,0,0,TAU);g.clip();scenery(art.world,435,220,cx,my,k);g.restore();
+    }
+    glow(cx,my,560,live?'#c9a2ff':'#a9b6e8',.3-.2*live+.12*hit);if(live&&live<1)shock(cx,crest,W*1.05*live,H*1.25*live,night,.9*(1-live)**.6);
+    beams(cx,crest-150,W*.8,night[1],24,t*.09,.14*formed+.12*live+.5*hit);
+    if(b>0)beams(cx,crest-150,W*.6,soul[1],16,-t*.12,.1*live+.25*hit);
+    // 떠오르는 영혼. 그림자 둘레를 감돌며 모였다가, 발을 디디는 순간 사방으로 흩어진다.
+    const souls=light?10:24,gather=soft(a,.3,1.5);
+    for(let i=0;i<souls;i++){
+      const [p,q,r,o]=dots[i*3%dots.length],life=clamp((a-.15-p*.5)/(1.05+.4*q)),from=cx+(r-.5)*W*1.05,angle=t*(1.6+q)+i*2.4;
+      const at=s=>{const e=s*s*(3-2*s);return [mix(from,cx+(90+90*o)*cos(angle-(life-s)*2),e)+(b>0?cos(i*2.4)*1300*live*(.4+q):0),mix(hill(from)-20,crest-170+(46+70*o)*sin(angle-(life-s)*2),e)+(b>0?sin(i*2.4)*560*live*(.4+q):0)];};
+      if(life<=0)continue;
+      const alpha=min(1,life*5)*(1-soft(b,.15,.7));
+      for(let j=0;j<7;j++){const [x,y]=at(max(0,life-j*.03));glow(x,y,(17+9*o)*(1-j/9),j?soul[1]:soul[3],alpha*(.75-j*.09));}
+    }
+    // 언덕과 밭
+    g.fillStyle='#080413';g.beginPath();g.moveTo(-60,H+60);for(let i=0;i<=24;i++)g.lineTo(-60+(W+120)*i/24,hill(-60+(W+120)*i/24));g.lineTo(W+60,H+60);g.fill();
+    g.globalCompositeOperation='lighter';g.strokeStyle=live?night[2]:'#6f78a8';g.lineWidth=2.5+3*hit;g.globalAlpha=.35+.5*live;g.beginPath();for(let i=0;i<=24;i++){const x=-60+(W+120)*i/24;g[i?'lineTo':'moveTo'](x,hill(x));}g.stroke();g.globalAlpha=1;g.globalCompositeOperation='source-over';
+    glow(cx,crest+lift,420*(1+live),live?night[1]:'#5d6aa8',.3*formed+.1*live,60);
+    for(const [i,[at,kind,size]] of FIELD.entries()){const x=cx+at*W*.5;patch(kind,x,hill(x)+12,size,b<0?-1:b-abs(at)*.42,(at<0?-1:1)*(.16+.1*sin(i*5)));}
+    if(!light)for(let i=0;i<4;i++)mist(cx+((i*.31+t*.05)%1.3-.65)*W,hill(cx)+76,420,64,live?night[1]:'#59608c',.42,i%2);
+    const ready=soft(t,T.step-.34,T.step-.02)*(b<0?1:exp(-14*b)),feet=crest+lift+4;
+    // 발밑에서 퍼지는 물결은 그림자 뒤로 지나간다.
+    if(b>0){
+      for(const wait of [0,.12,.28]){const u=out(b,wait,wait+.9);shock(cx,feet,40+W*.95*u,(40+W*.95*u)*.13,wait?night:soul,(1-part(b,wait,wait+.9))**1.3*(b>wait));}
+      flare(cx,feet-10,1000,night[2],exp(-5*b));
+      embers(cx,feet-10,b,night,{count:light?36:84,speed:1500,life:1.2,fall:380,size:4.5,from:-PI,to:0,salt:17});
+    }
+    if(formed<1){scatter(form,cx-sw*foot,feet-sh,sw,sh,1-formed,-380);glow(cx,feet-sh*.5,sh*.7,night[1],.5*sin(PI*formed));}
+    else{
+      glow(cx,feet-sh*.5,sh*.8,night[1],.24-.06*live+.4*ready);
+      figure(cx,feet,sh,.55+.45*max(live,ready),.07*ready-.05*(b>0?cos(b*18)*exp(-6*b):0));
+    }
+    rush(1.3*(1-out(a,0,.5))+.7*exp(-9*max(0,b))*(b>0),cx,crest-150);
+    flash(.9*(1-soft(a,.002,.07)),night);flash(b>0?.36*exp(-24*b):0,night);
+    flash(.55*soft(t,T.wide-.06,T.wide),night);
+  }
+  // 과수원 전체. 되살아나는 물결이 돌 위의 그림자에서 화면 끝까지 달려간다.
+  const ORCHARD=[[1560,800,150,0],[1395,770,120,1],[640,768,120,0],[470,790,132,1],[300,812,150,0],[1660,842,190,1],[1330,846,164,0],[1130,852,150,1],[850,850,156,0],[600,846,170,1],[360,850,184,0],[110,838,190,1]];
+  function harvest(t){
+    const {night,soul,dead}=world,a=t-T.wide,pull=1-out(a,0,.6),cx=W/2,full=max(H/887,W/1774)*1.06,k=full*(1+1.15*pull)*(1+.03*a),px=mix(887,1008,pull),py=mix(452,650,pull),y=mix(H/2,430,pull);
+    const at=(x,v)=>[cx-(x-px)*k,y+(v-py)*k],[sx,sy]=at(1008,706),wave=part(a,.06,.86)**.8,reach=150+W*1.5*wave;
+    scenery(dead,px,py,cx,y,k);veil('#080418',.2*(1-wave));
+    g.save();g.beginPath();g.ellipse(sx,sy,reach,reach*.62,0,0,TAU);g.clip();scenery(art.world,px,py,cx,y,k);g.restore();
+    const [mx,moonY]=at(435,220);glow(mx,moonY,330*k,'#ffe9b8',.05);
+    beams(sx,sy-90*k,W*.8,night[2],22,t*.1,.7*(1-.5*wave));
+    shock(sx,sy,reach,reach*.62,soul,.8*(1-wave)**.7);shock(sx,sy,reach*.72,reach*.45,night,.7*(1-wave)**.7);
+    glow(sx,sy-90*k,190*k,night[1],.8);figure(sx,sy,196*k,1);
+    for(const [x,v,size,kind] of ORCHARD){const [qx,qy]=at(x,v),far=Math.hypot((qx-sx),(qy-sy)/.62);patch(kind,qx,qy,size*k,reach>far?a-.06-.8*(max(0,far-150)/(W*1.5))**1.25:-1,.18*(x>1008?1:-1));}
+    for(let i=0;i<(light?6:14);i++){const [p,q,r]=dots[i*5%dots.length],angle=-PI*(.08+.84*(i+p)/14),d=(220+560*q)*out(a,0,.9);butterfly(sx+d*cos(angle)*1.3,sy-90*k+d*sin(angle)*.8,11+17*r,t*16+i,i%3?soul:night,soft(a,0,.12)*(1-.4*part(a,.5,.85)),cos(angle)*.6);}
+    rush(1.7*pull**1.5,sx,sy-90*k);dash(sx,sy-90*k,t*2,night[3],.7*pull,light?20:40);
+    flash(.55*(1-soft(a,.002,.07)),night);
+    veil('#04020c',soft(t,T.close-.07,T.close));
+  }
+  // 달을 등진 얼굴. 그림자에 잠겨 있다가 되살아난 밭의 빛이 아래에서부터 차오른다. 마지막에는 캄캄해진다.
+  function closeup(t){
+    const {night,soul,shadow,rim}=world,a=t-T.close,u=part(t,T.close,T.hero),cx=W/2,whip=1-out(a,0,.36),sh=900*(1+.08*u+.55*whip**2),sw=sh*ratio,x=cx-sw/2,y=H*.54-sh*.36,line=mix(H+60,-60,soft(a,.14,.68)),k=2.75+.2*u+.7*whip;
+    scenery(art.world,435,220,cx,300,k);veil('#0a0520',.3);
+    glow(cx,300,600,'#ffe2a6',.55);
+    beams(cx,320,W*.85,night[2],24,t*.12,.55+.5*whip);beams(cx,320,W*.6,night[3],14,-t*.1,.3);
+    g.imageSmoothingQuality='high';
+    g.globalAlpha=.9;g.drawImage(rim,x-6,y-5,sw+12,sh+10);g.globalAlpha=1;g.drawImage(shadow,x,y,sw,sh);
+    if(line<H){
+      g.save();g.beginPath();g.rect(-40,line,W+80,H+80-line);g.clip();g.drawImage(body,x,y,sw,sh);g.restore();
+      glow(cx,line,W*.5,night[2],.85*sin(PI*part(a,.14,.68)),46);glow(cx,line,W*.3,night[3],.8*sin(PI*part(a,.14,.68)),14);
+    }
+    gleam(part(a,.66,1.1),x,y,sw,sh);
+    // 앞을 스치는 연꽃잎과 나비
+    dots.slice(0,light?12:30).forEach(([p,q,r,o])=>{
+      const life=(p+a*(.22+.3*q))%1,s=9+17*o,px=mix(-60,W+60,(r+life*.6)%1),py=H+50-life*(H+110);
+      g.save();g.translate(px,py);g.rotate(a*(1.4+q)+p*9);g.scale(1,.4+.5*abs(sin(a*2.4+p*7)));g.globalAlpha=.85*sin(PI*life);g.fillStyle=o>.55?night[2]:night[3];
+      g.beginPath();g.moveTo(0,-s);g.quadraticCurveTo(s*.9,0,0,s);g.quadraticCurveTo(-s*.9,0,0,-s);g.fill();g.restore();
+    });
+    g.globalAlpha=1;
+    for(const [i,[from,high,size]] of [[-.42,250,34],[.4,190,26],[.33,470,40]].entries())butterfly(cx+from*W+sin(t*1.7+i*2)*36,high-a*50+cos(t*2+i)*18,size,t*13+i,soul,1-whip,.3*sin(t+i));
+    glow(cx,H+40,W*.6,night[1],.5+.3*part(a,.3,1),170);
+    rush(1.6*whip,cx,300);
+    veil('#04020c',(1-soft(a,0,.08))+soft(t,T.hero-.16,T.hero-.02));
+  }
+  // 등장. 하늘에서 떨어지다 땅에 닿기 직전 느려지고, 쾅 내려서면 화면이 천천히 다가간다.
+  function hero(t){
+    const a=t-T.hero,b=t-T.land,cx=W/2,mark=cx-min(W*.215,300),feet=690,sh=HIGH,sw=sh*ratio,fallen=part(t,T.hero,T.land),hit=after(t,T.land,5),come=b>0?out(b,0,.7):0,wait=b<0?soft(fallen,.35,1):1;
+    const h=max(1040,W/1.5*1.02),top=min(0,feet-2-h*.735),push=1+.045*hit+.1*(b>0?1-exp(-1.5*b):0),by=feet-sh*.55;
+    g.save();g.translate(mark,feet);g.scale(push,push);g.translate(-mark,-feet);
+    if(world){const k=max(890,(W-mark)/1.136*1.02)/887;scenery(art.world,1008,706,mark,feet,k);}else cover(art.garden,cx,top,h);
+    // 레전드는 넓게 퍼지는 빛을 그 직원의 빛깔로, 몸 가까이는 금빛으로 물들인다.
+    const aura=world?world.night:final;
+    veil(aura[0],.3+.25*wait*(1-come));veil('#04030c',.42*(1-come));
+    // 떨어지는 동안 무대에 빛이 모인다.
+    if(b<0){
+      glow(mark,feet-6,380*wait,halo,(.35+.5*rank)*wait,70*wait);
+      if(!quick)pillar(mark,feet,(150+230*rank)*wait,final,.8*wait);
+      dots.slice(0,round(10+40*rank)).forEach(([p,q,r,o])=>{const life=(p+a*1.1)%1;spark(mark+(q-.5)*620*(1-life*.6),feet-10-life*(120+260*r),2+5*o,o>.5?core:halo,wait*sin(PI*life));});
+    }
+    const count=[0,0,8,14,26,40][round(rank*5)];
+    glow(mark,by,max(620,W*.6),aura[1],(.14+.5*rank)*come);
+    beams(mark,by,W*(.5+.38*rank),aura[1],24,t*.07,(.22+.95*rank)*come+.7*rank*hit);
+    beams(mark,by,W*(.34+.26*rank)*(world?.66:1),halo,16,-t*.1+4,(.1+.7*rank)*come+.5*rank*hit);
+    glow(mark,by,370,halo,(.12+.5*rank)*come);
+    if(rank===1)prism(mark,by,330*come,330*come,.3*come*(.8+.2*sin(a*2)));
+    // A·S는 여관 등불이 뒤에서 하나둘 떠오른다.
+    if(ownLamp&&b>0)dots.slice(0,rank===1?11:7).forEach(([p,q,r,o],i)=>{
+      const age=b-.25-i*.13;
+      if(age<0)return;
+      const x=mix(-.02,1.02,(i*.382+.09)%1)*W+sin(age*.8+o*9)*16,y=H*.98-((out(age,0,4)*(.35+.6*q)+age*.012)%1.15)*H,s=46+58*r,alpha=soft(age,0,.7)*(.55+.4*r);
+      glow(x,y,s*1.5,halo,.5*alpha);g.globalAlpha=alpha;g.save();g.translate(x,y);g.rotate(.09*sin(age*1.4+q*8));g.drawImage(ownLamp,-s/2,-s*.62,s,s*1.24);g.restore();g.globalAlpha=1;
+    });
+    if(world&&b>0)for(let i=0;i<6;i++){const [p,q,r,o]=dots[i*4+3],age=b*(.5+.3*q);butterfly(mark+cos(age+i*1.05)*(320+110*r)*come,by-90+sin(age*1.4+i*2.2)*(170+60*q),17+13*o,t*(10+4*p)+i,world.soul,.95*come,.35*sin(age*2+i));}
+    // 발밑의 빛. 바닥에 금이 가듯 빛살이 눕고, 등급이 높을수록 고리가 는다.
+    beams(mark,feet-6,(260+520*rank)*(.6+.4*come),core,20,.4,(.15+.5*rank)*come+(.7+.8*rank)*hit,.2);
+    for(const [r,o,need] of [[250,.8,.3],[186,.6,0],[320,.55,.7]])if(rank>=need)shock(mark,feet-6,r*come,r*.17*come,final,o*come*(.5+.5*rank)*(.85+.15*sin(a*2.4+r)));
+    glow(mark,feet-6,290,halo,(.25+.5*rank)*come+.5*hit,56);
+    if(b>0){
+      const u=out(b,0,.95),fade=(1-part(b,0,.95))**1.5;
+      if(!quick)pillar(mark,feet,(150+330*rank)*exp(-2.2*b)+30*rank,final,1.4*exp(-1.9*b)+.12*rank);
+      shock(mark,feet-6,80+(330+700*rank)*u,(80+(330+700*rank)*u)*.2,final,fade*(.7+.3*rank));
+      if(rank>.3)shock(mark,feet-6,60+(260+460*rank)*out(b,.12,1.1),(60+(260+460*rank)*out(b,.12,1.1))*.2,final,.8*(1-part(b,.12,1.1))**1.5*soft(b,.08,.16));
+      if(rank>.7)shock(mark,by,120+940*u,120+940*u,final,.75*fade);
+      if(rank===1)prism(mark,by,90+780*u,90+780*u,fade);
+      for(const side of [-1,1])for(let i=0;i<4;i++)mist(mark+side*(60+(110+75*i)*(1+rank)*u),feet-12-(14+10*i)*u,(60+80*u)*(1+.5*rank),(26+34*u)*(1+.4*rank),i%2?halo:'#cfc4d8',.6*(1-part(b,.05,1.1+.1*i)),i%2);
+    }
+    // 떨어질 때 길어지고, 닿는 순간 눌렸다가 되돌아온다.
+    const fall=1-fallen**2,spring=b>0?cos(b*19)*exp(-6.5*b):0,breath=b>0?sin(b*2.4)*.008*part(b,.6,1.4):0;
+    const tall=1+.12*(b<0?1:0)*part(a,0,.08)-.2*spring+breath,wide=1-.08*(b<0?1:0)+.14*spring-breath*.5,floorY=feet-(sh+130)*fall;
+    g.globalAlpha=.42*(1-fall*.8);g.fillStyle='#05040c';g.beginPath();g.ellipse(mark,feet-4,sw*.32*(1-fall*.5),16*(1-fall*.5),0,0,TAU);g.fill();g.globalAlpha=1;
     g.imageSmoothingQuality='high';
     const stand=(image,dx=0,dy=0)=>{g.save();g.translate(mark+dx,floorY+dy);g.scale(wide,tall);g.drawImage(image,-sw*foot,-sh,sw,sh);g.restore();};
-    g.globalAlpha=.5;stand(shade,9,4);g.globalAlpha=1;
-    stand(art.staff);
-    const lighten=b<0?.9:1-soft(b,0,.16);
-    if(lighten>0){g.globalAlpha=lighten*(.35+.5*rank);stand(white);g.globalAlpha=1;}
-    // 닿을 때 발밑에서 튀는 빛
-    if(b>0&&b<.7)dots.slice(0,round(8+26*rank)).forEach(([p,q,r,o])=>{
-      const side=p>.5?1:-1,d=(90+(170+260*rank)*q)*out(b,0,.7);
-      spark(mark+side*(50+d),feet-8-(50+150*rank)*r*sin(PI*min(1,b/.62)),3+6*o,o>.5?core:halo,(1-b/.7)*.95);
-    });
-    // 떠오르는 빛과 흩날리는 꽃잎
+    if(b<0){
+      // 떨어지는 동안은 빛으로 된 몸이다. 뒤로 꼬리가 남는다.
+      beams(mark,floorY-sh*.5,sh*(.8+.6*rank),halo,24,t*.3,(.3+.9*rank)*soft(a,.04,.2));glow(mark,floorY-sh*.5,sh*.8,base,.5+.5*rank);glow(mark,floorY-sh*.5,sh*.6,halo,.5+.5*rank);
+      for(let i=1;i<=4;i++){g.globalAlpha=.16*(1-i/5);stand(white,0,-i*46*(1-fallen*.5));}
+      g.globalAlpha=1;
+      if(!light)for(const [p,q,r] of dots.slice(0,18)){g.globalCompositeOperation='lighter';g.globalAlpha=.5*r;g.fillStyle=halo;g.fillRect(mark+(p-.5)*sw*1.3,floorY-sh*(.6+q)-160,2+2*r,120+160*q);}
+      g.globalAlpha=1;g.globalCompositeOperation='source-over';
+    }
+    if(b>=0){g.globalAlpha=.5*part(b,0,.2);stand(shade,8,3);g.globalAlpha=1;stand(body);}
+    const lighten=b<0?1:1-soft(b,.004,.2);
+    if(lighten>0){g.globalAlpha=lighten;stand(white);g.globalAlpha=1;}
+    if(b>0)gleam(part(b,.5,1.25),mark-sw*foot,floorY-sh,sw,sh);
+    if(b>0){
+      flare(mark,feet-20,520+760*rank,halo,exp(-5*b)*(.6+.4*rank));
+      embers(mark,feet-14,b,final,{count:round(18+70*rank),speed:620+1000*rank,life:1+.4*rank,fall:620,size:3+2.6*rank,from:-PI*.97,to:-PI*.03,salt:9});
+    }
+    // 떠오르는 빛과 흩날리는 꽃잎. 꽃잎은 내려설 때 한꺼번에 터졌다가 천천히 내린다.
     const petals=light?count>>1:count,motes=round((light?.4:1)*(8+50*rank));
-    dots.slice(0,petals+motes).forEach(([p,q,r,o],i)=>{
-      const life=((a*(.09+.12*q)+p)%1+1)%1;
+    if(b>0)dots.slice(0,petals+motes).forEach(([p,q,r,o],i)=>{
+      const life=((b*(.07+.1*q)+p)%1+1)%1;
       if(i>=petals)spark(r*W+sin(a+o*9)*24,H+20-life*(H+60),2+5*o,o>.5?core:halo,come*(.5+.4*rank)*sin(PI*life)*(.6+.4*sin(a*4+q*20)));
       else{
-        const px=((r+life*.5)%1.1)*W-40,py=life*(H+80)-40,s=8+13*o;
-        g.save();g.translate(px,py);g.rotate(a*(1+q)+p*9);g.scale(1,.4+.5*abs(sin(a*2+p*7)));
-        g.globalAlpha=.85*come;g.fillStyle=o>.5?halo:core;g.beginPath();g.moveTo(0,-s);g.quadraticCurveTo(s*.9,0,0,s);g.quadraticCurveTo(-s*.9,0,0,-s);g.fill();g.restore();
+        const blow=out(b,0,1.1),px=mix(mark,((r+life*.5)%1.1)*W-40,blow),py=mix(feet-120,life*(H+80)-40,blow),s=8+13*o;
+        g.save();g.translate(px,py);g.rotate(a*(1+q)+p*9+4*(1-blow));g.scale(1,.4+.5*abs(sin(a*2+p*7)));
+        g.globalAlpha=.88*come;g.fillStyle=world&&i%3?aura[o>.5?2:3]:o>.5?halo:core;g.beginPath();g.moveTo(0,-s);g.quadraticCurveTo(s*.9,0,0,s);g.quadraticCurveTo(-s*.9,0,0,-s);g.fill();g.restore();
       }
     });
     g.globalAlpha=1;
+    // 화면 가까이 떠다니는 흐린 빛. 깊이를 준다.
+    if(rank>.3&&b>0&&!light)dots.slice(60,60+round(12*rank)).forEach(([p,q,r,o])=>glow(((p+b*.012*(1+q))%1.1)*W,H*(.15+.8*q)+sin(b*.6+r*9)*24,26+46*o,halo,.13*come*(.6+.4*sin(b*1.1+r*8))));
     g.restore();
-    if('AS'.includes(grade))flash(1-soft(a,0,.16));else veil(deep,1-part(a,0,.16));
-    flash(.62*rank*(b>0?1-soft(b,0,.16):0));
+    rush(1.5*hit*(.35+.65*rank)*(b>0),mark,feet-120);
+    if(world)veil('#04020c',1-soft(a,0,.2));else if('AS'.includes(grade))flash(1-soft(a,0,.14));else veil(deep,1-part(a,0,.14));
+    flash((.3+.27*rank)*(b>0?1-soft(b,.002,.04):0));
   }
   // 이미 있는 직원이면 조각이 무대에 쏟아졌다가 하나씩 오른쪽의 조각 표시로 날아간다. 위치는 화면 요소에서 재어 aim에 넣는다.
-  const shards=Array.from({length:pieces},(_,i)=>{const [p,q,r,o]=dots[i];return {p,q,r,o,at:((i*7+3)%pieces+p)/pieces-.5,drop:.32+i*.055,go:1.5+i*.085};});
-  const caught=t=>shards.filter(s=>t-T.hero>=s.go+.42).length;
+  const wait=max(1.2,T.card-T.land+.75),shards=Array.from({length:pieces},(_,i)=>{const [p,q,r,o]=dots[i];return {p,q,r,o,at:((i*7+3)%pieces+p)/pieces-.5,drop:.12+i*.055,go:wait+i*.085};});
+  const caught=t=>shards.filter(s=>story(t)-T.land>=s.go+.42).length;
   function pour(t){
-    const a=t-T.hero,[tx,ty]=show.aim||[W*.72,H*.62],mark=W/2-min(W*.215,300);
+    const a=t-T.land,[tx,ty]=show.aim||[W*.72,H*.62],mark=W/2-min(W*.215,300);
     for(const {p,q,r,o,at,drop,go} of shards){
       const v=a-drop,away=a-go;
       if(v<0||away>.75)continue;
@@ -20662,15 +21150,37 @@ function createStaffShow(canvas,art,{grade,inn,light,twist,pieces=0}){
     }
     g.globalAlpha=1;
   }
-  // aim은 조각이 모이는 곳(화면 너비·높이에 대한 비율), caught는 그때까지 모인 조각 수다.
-  const show={times:T,caught,target(x,y){show.aim=[x*W,y*H];},resize(width,height,ratio){
+  // 부딪힐 때마다 화면이 흔들린다. 가장자리가 비지 않게 그만큼 키운다.
+  const hits=[[T.lit,5],...T.steps.slice(1).map((at,i)=>[at,8+12*levels[i+1]]),...T.knocks.map(at=>[at,quick?5:10]),[T.open,8+12*lastLevel],...(twist?[[T.turn,24]]:[]),...(world?[[T.touch,4],[T.rise,14],[T.step,20]]:[]),[T.land,9+19*rank]];
+  const quake=t=>hits.reduce((sum,[at,strong])=>sum+strong*after(t,at,6),0)*(light?.5:1);
+  // aim은 조각이 모이는 곳(화면 너비·높이에 대한 비율), caught는 그때까지 모인 조각 수다. 바깥에서 쓰는 시각은 모두 실제로 걸리는 시간이다.
+  const show={times:{hero:real(T.hero),skip:real(T.land)-.1,card:real(T.card),end:real(T.end-.01)},caught,target(x,y){show.aim=[x*W,y*H];},resize(width,height,ratio){
     W=max(720,width/height*H);
     canvas.width=round(width*ratio);canvas.height=round(height*ratio);
-  },paint(t){
+  },async warm(){
+    // 빛 그림을 처음 쓰는 순간에 멈칫하지 않도록, 시작하기 전에 장면마다 작게 한 번씩 그려 본다.
+    show.resize(480,300,1);
+    for(const at of [.3,T.lamp-.2,T.lamp+.8,...T.steps.flatMap(at=>[at+.02,at+.3]),T.burst-.1,T.burst+.05,T.knocks[0]+.1,T.creak+.15,T.open+.05,T.open+.4,...(twist?[T.turn-.2,T.turn+.05,T.turn+.4]:[]),T.stop+.2,T.face-.1,
+      ...(world?[T.face+.6,T.touch+.2,T.touch+.7,T.rise-.1,T.rise+.3,T.step-.1,T.step+.3,T.wide+.2,T.close+.2,T.close+.8]:T.hero>T.face?[T.face+.1,T.face+1,T.hero-.4]:[]),T.land-.1,T.land+.05,T.land+.7,T.land+2.6]){draw(at);await new Promise(done=>setTimeout(done));}
+  },paint(now){draw(story(now));}};
+  function draw(t){
+    const shake=quake(t),grown=1+shake*2.3/H;
     g.setTransform(canvas.width/W,0,0,canvas.height/H,0,0);
-    (t<T.lamp?night:t<T.burst?lantern:t<T.face?doorway:t<T.hero?pan:hero)(t);
-    if(pieces&&t>=T.hero)pour(t);
-  }};
+    g.save();
+    if(shake>.2){g.translate(W/2+shake*sin(t*71),H/2+shake*.8*cos(t*83));g.scale(grown,grown);g.translate(-W/2,-H/2);}
+    (t<T.lamp?night:t<T.burst?lantern:t<T.face?doorway:t<T.hero?world?orchard:pan:hero)(t);
+    g.restore();
+    // 가장자리를 어둡게 눌러 가운데로 눈이 모이게 한다. C등급부터는 색이 바뀐 뒤 위아래가 영화처럼 좁아졌다가 내려설 때 열린다.
+    g.globalAlpha=t<T.hero?.75:.5;
+    g.drawImage(cached('edge',320,180,c=>{
+      const fill=c.createRadialGradient(160,90,70,160,90,190);
+      fill.addColorStop(0,'#02020a00');fill.addColorStop(.55,'#02020a38');fill.addColorStop(1,'#02020ae0');c.fillStyle=fill;c.fillRect(0,0,320,180);
+    }),0,0,W,H);
+    g.globalAlpha=1;
+    const bar=quick?0:62*soft(t,T.steps[1],T.steps[1]+.6)*(1-soft(t,T.land,T.land+.5));
+    if(bar){g.fillStyle='#030208';g.fillRect(0,0,W,bar);g.fillRect(0,H-bar,W,bar);}
+    if(pieces&&t>=T.land)pour(t);
+  }
   return show;
 }
 function showStaffRates(){
