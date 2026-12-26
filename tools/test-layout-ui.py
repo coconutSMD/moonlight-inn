@@ -2380,19 +2380,29 @@ def check_staff_draw(browser, url):
     ten = page.locator('[data-act="staff-draw"][data-i="10"]')
     expect(ten).to_be_enabled()
     ten.evaluate('''b => {
-        const rolls=[0,.01,.81,.1,0,.19,.986,.3,0,.01,.90,.38,0,.55,.82,.53,.01,.19,.9998,.1];
+        const rolls=[0,.01,.81,.1,0,.19,.986,.3,0,.01,.90,.38,0,.55,.996,.53,.01,.19,.9998,.1];
         const r=Math.random; Math.random=()=>rolls.length?rolls.shift():r();
         try{b.click();}finally{Math.random=r;}
     }''')
     cards = page.locator('.staff-award li')
     expect(cards).to_have_count(10)
-    expect(cards.locator('.staff-fresh')).to_have_count(5)
+    expect(cards.locator('img[alt$="신규"]')).to_have_count(5)
+    expect(cards.locator('.staff-rarity, .staff-fresh')).to_have_count(0)
     expect(cards.locator('.staff-gain')).to_have_text(['+10'] * 5)
     expect(cards.locator('.staff-track')).to_have_text([
         '30 / 30', '70 / 70', '0 / 30', '0 / 30', '40 / 30', '0 / 30', '10개', '0 / 30', '10 / 30', '0 / 30'])
     expect(cards.locator('.staff-meter[data-ready="true"]')).to_have_count(3)
     expect(cards.nth(6).locator('small')).to_have_text('최고 성급')
-    expect(page.locator('.staff-award-actions b')).to_have_text(['5명', '+50'])
+    expect(page.locator('.staff-award-actions')).to_have_text('확인')
+    assert cards.evaluate_all('''items => {
+        const box=items[0].closest('.sheet'), sheet=getComputedStyle(box);
+        const gains=box.querySelectorAll('.staff-gain');
+        const glows=items.map(li=>getComputedStyle(li.querySelector('.staff-prize'),'::before').backgroundImage);
+        return sheet.borderImageSource==='none' && sheet.backgroundImage==='none' &&
+            sheet.backgroundColor==='rgba(0, 0, 0, 0)' && box.scrollWidth<=box.clientWidth+1 &&
+            [...gains].every(el=>getComputedStyle(el).backgroundColor==='rgba(0, 0, 0, 0)') &&
+            glows.every(g=>g.includes('radial-gradient')) && new Set(glows).size===5;
+    }''')
     page.locator('.staff-award-actions button').tap()
     expect(ten).to_be_disabled()
     assert saved(page)['innTickets'] == 0 and saved(page)['staff']['knight']['pieces'] == 40
