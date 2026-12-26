@@ -47,8 +47,9 @@ with sync_playwright() as p:
     print('1 marks ring', pct(guest, frame, 6))
     page.evaluate('__release()')
 
-    # 섞는 도중: 세 번째 섞기의 한가운데
-    page.evaluate(STOP, "() => document.querySelector('.bowls').dataset.phase === 'shuffle' && +document.querySelector('.adv-timer i').style.getPropertyValue('--t') < .72")
+    # 섞는 도중: 컵 네 개 이상이 자리를 많이 벗어난 순간
+    page.evaluate("window.__home = [...document.querySelectorAll('.bw-bowl')].map(b => b.getBoundingClientRect()).map(r => [r.x, r.y])")
+    page.evaluate(STOP, "() => document.querySelector('.bowls').dataset.phase === 'shuffle' && [...document.querySelectorAll('.bw-bowl')].map(b => b.getBoundingClientRect()).filter(r => window.__home.every(([x, y]) => Math.hypot(r.x - x, r.y - y) > r.width * .35)).length >= 4")
     play.screenshot(path=OUT / '2-shuffle.png')
     page.evaluate('__release()')
 

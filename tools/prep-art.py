@@ -18,7 +18,7 @@
 #        python -I tools/prep-art.py --dev-preferences art  (손님 선호도 안내의 게임 캡처 갱신)
 #        python -I tools/prep-art.py --dev-item-guide art  (첫 아이템 안내의 게임 캡처와 삽화 갱신)
 #        python -I tools/prep-art.py --dev-merchant-guide art  (방랑 상인 안내의 게임 캡처 갱신)
-#        python -I tools/prep-art.py --dev-gambler art   (도박꾼 창과 움직임 그림 갱신)
+#        python -I tools/prep-art.py --dev-gambler art   (도박꾼 창·움직임·컵 그림 갱신)
 #        python -I tools/prep-art.py --dev-merchant-shop art   (강담의 보따리 상점 그림 갱신)
 #        python -I tools/prep-art.py --dev-items art  (가방·도감에서 함께 쓰는 아이템 그림 갱신)
 #        python -I tools/prep-art.py --dev-currency art  (금화·캐시 티켓 아이콘 갱신)
@@ -1608,6 +1608,17 @@ def prepare_gambler_window(art, check_only):
             image = original.convert('RGBA')
         if not check_only:
             save(image, Path('dev/img/gambler') / (path.stem + '.webp'), hires=False)
+    # 그릇 찾기의 엎어 놓은 컵. 배경의 옅은 얼룩을 지우고 바닥을 그림 높이의 96%에 맞춘다.
+    with Image.open(Path(art) / 'minigames' / 'bowls' / 'cup.png') as original:
+        cup = original.convert('RGBA')
+    cup.putalpha(cup.getchannel('A').point(lambda v: 255 if v >= 128 else 0))
+    cup = cup.crop(cup.getchannel('A').getbbox())
+    size, tall = 384, 350
+    cup = cup.resize((round(cup.width * tall / cup.height), tall), Image.LANCZOS)
+    board = Image.new('RGBA', (size, size))
+    board.paste(cup, ((size - cup.width) // 2, round(size * .96) - tall))
+    if not check_only:
+        save(board, Path('dev/img/gambler/cup.webp'), hires=False)
     # 여관 앞 도박꾼. 왼쪽에서 와서 왼쪽으로 떠나므로 쓰는 시트만 만든다.
     for name in ('front', 'idle', 'blink', 'side-left', 'side-right', 'arrive-right', 'depart-left', 'invite'):
         with Image.open(Path(art) / 'gambler' / 'motions' / (name + '.png')) as original:
