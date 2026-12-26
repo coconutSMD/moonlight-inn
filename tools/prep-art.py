@@ -1961,7 +1961,7 @@ def staff_fx_sheet(job):
 
 
 def prepare_staff_info(art, check_only):
-    """게임용 원본의 5칸 모션과 초상화를 보존하고 스킬 원화를 왼쪽 위부터 6열씩 나눈다."""
+    """직원별 게임용 모션과 초상화를 보존하고 스킬 원화를 왼쪽 위부터 6열씩 나눈다."""
     src, dest = Path(art) / 'staff-info', Path('dev/img/staff-info')
     if not check_only:
         (dest / 'skills').mkdir(exist_ok=True, parents=True)
@@ -1981,6 +1981,20 @@ def prepare_staff_info(art, check_only):
                 shutil.copyfile(src / name, dest / name)
             elif (src / name).read_bytes() != (dest / name).read_bytes():
                 sys.exit(f'{name}: 직원 그림을 갱신하세요')
+    # 마법사 모션은 가로 10칸, 세로 6칸이다. 뽑기 전신은 항상 1성만 내보낸다.
+    wizard = {'wizard_stand_1star.webp': (256, 256), 'wizard_shard.webp': (256, 256)}
+    for star in range(1, 4):
+        wizard[f'wizard_portrait_{star}star.webp'] = (768, 768)
+        for pose in ('idle', 'restaurant'):
+            wizard[f'wizard_{pose}_{star}star.webp'] = (2560, 1536)
+    for name, size in wizard.items():
+        with Image.open(src / name) as image:
+            if image.size != size or image.mode != 'RGBA':
+                sys.exit(f'{name}: 크기나 투명 배경을 확인하세요')
+        if not check_only:
+            shutil.copyfile(src / name, dest / name)
+        elif not (dest / name).exists() or (src / name).read_bytes() != (dest / name).read_bytes():
+            sys.exit(f'{name}: 직원 그림을 갱신하세요')
     # 스킬 번호는 dev/index.html STAFF_ICONS의 이름과 짝을 이룬다.
     index = 0
     for number, rows in enumerate((4, 4, 3), 1):
@@ -1999,7 +2013,7 @@ def prepare_staff_info(art, check_only):
                         box = (round(w*col/6), round(h*row/rows), round(w*(col+1)/6), round(h*(row+1)/rows))
                         icon = sheet.crop(box).resize((256, 256), Image.Resampling.LANCZOS)
                         icon.save(tile, quality=94, method=6)
-    print(f'직원 정보: 기사 3단계, 스킬 {index}개 확인')
+    print(f'직원 정보: 기사·마법사 각 3단계, 스킬 {index}개 확인')
 
 
 def prepare_staff_fx(art, check_only):

@@ -6,7 +6,7 @@ const html=fs.readFileSync(path.join(__dirname,'../dev/index.html'),'utf8');
 const logic=html.match(/\/\/ ===== LOGIC START =====([\s\S]*?)\/\/ ===== LOGIC END =====/)[1];
 const g=new Function(logic+`
   const GAME_VERSION=DEV_VERSION;
-  return {newState,parseSave,keeperFrom,staffOpen,STAFF,STAFF_ICONS,KNIGHT_ART,staffFace,staffDrawArt,STAFF_GRADES,STAFF_TICKETS,STAFF_REPEAT_PIECES,
+  return {newState,parseSave,keeperFrom,staffOpen,STAFF,STAFF_ICONS,KNIGHT_ART,WIZARD_ART,WIZARD_SHARD,staffFace,STAFF_GRADES,STAFF_TICKETS,STAFF_REPEAT_PIECES,
     BATTLE_SITES,canDrawStaff,staffPools,drawStaff,drawStaffBatch,staffFrom,staffReady,newestTop,staffStats,staffGain,staffEvolve,
     staffAssign,staffCapacity,staffJobs,staffWork,staffToggleCrew,crewLimit,staffRound,staffStart,staffPrice,
     FARM_SEEDS,RECIPE_CATALOG,plantFarm,harvestFarm,takePreparedDish,storePreparedDish,cookSlot,startCooking,
@@ -38,13 +38,18 @@ assert.equal(g.STAFF.length,22);
 const names=g.STAFF.flatMap(d=>[...d.life,...d.skills].map(([name])=>name));
 assert.deepEqual(Object.keys(g.STAFF_ICONS).sort(),names.sort());
 assert.equal(new Set(Object.values(g.STAFF_ICONS)).size,names.length);
-const knight=g.STAFF.find(d=>d.id==='knight');
-for(const star of [1,2,3]){
-  assert.equal(g.staffFace(knight,star),g.KNIGHT_ART[star].portrait);
-  assert.equal(g.staffDrawArt(knight,star),g.KNIGHT_ART[star].stand);
+for(const [id,art,roll] of [['knight',g.KNIGHT_ART,0],['wizard',g.WIZARD_ART,.19]]){
+  const def=g.STAFF.find(d=>d.id===id);
+  for(const star of [1,2,3]){
+    assert.equal(g.staffFace(def,star),art[star].portrait);
+    const s=fresh();own(s,id,star).pieces=20;
+    const result=g.drawStaff(s,()=>roll);
+    assert.equal(result.item.id,id);
+    assert(result.item.art.includes(id+'_stand_1star.webp'));
+    assert.equal(result.total,30);assert.equal(result.star,star);assert.equal(s.staff[id].star,star);
+  }
 }
-for(const def of g.STAFF)if(def.id!=='knight')assert.equal(g.staffDrawArt(def,1),def.art);
-for(const url of [...Object.values(g.STAFF_ICONS),...g.KNIGHT_ART.slice(1).flatMap(Object.values)]){
+for(const url of [...Object.values(g.STAFF_ICONS),g.WIZARD_SHARD,...g.KNIGHT_ART.slice(1).flatMap(Object.values),...g.WIZARD_ART.slice(1).flatMap(Object.values)]){
   assert.match(url,/\?h=[0-9a-f]{8}$/);
   assert(fs.existsSync(path.join(__dirname,'../dev',url.split('?')[0])),url);
 }

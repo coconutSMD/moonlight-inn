@@ -2376,7 +2376,7 @@ def check_staff_draw(browser, url):
 
     # 동작 줄이기에서는 바로 열 칸을 보여 준다. 같은 직원도 그때까지 얻은 조각 수를 표시한다.
     ctx, page = open_staff(inn=8, innTickets=10, yardGuide='read', staff={
-        'knight': {'pieces': 20, 'star': 1}, 'hunter': {'pieces': 60, 'star': 2}, 'ghost': {'star': 3}})
+        'knight': {'pieces': 60, 'star': 2}, 'hunter': {'pieces': 60, 'star': 2}, 'ghost': {'star': 3}})
     ten = page.locator('[data-act="staff-draw"][data-i="10"]')
     expect(ten).to_be_enabled()
     ten.evaluate('''b => {
@@ -2388,11 +2388,13 @@ def check_staff_draw(browser, url):
     expect(cards).to_have_count(10)
     expect(cards.locator('img[alt$="신규"]')).to_have_count(5)
     expect(cards.locator('img[src*="knight_stand_1star.webp"]')).to_have_count(2)
+    expect(cards.locator('img[src*="wizard_stand_1star.webp"]')).to_have_count(2)
+    expect(cards.locator('.staff-gain img[src*="wizard_shard.webp"]')).to_have_count(1)
     expect(cards.locator('img[src*="portrait"]')).to_have_count(0)
     expect(cards.locator('.staff-rarity, .staff-fresh')).to_have_count(0)
     expect(cards.locator('.staff-gain')).to_have_text(['+10'] * 5)
     expect(cards.locator('.staff-track')).to_have_text([
-        '30 / 30', '70 / 70', '0 / 30', '0 / 30', '40 / 30', '0 / 30', '10개', '0 / 30', '10 / 30', '0 / 30'])
+        '70 / 70', '70 / 70', '0 / 30', '0 / 30', '80 / 70', '0 / 30', '10개', '0 / 30', '10 / 30', '0 / 30'])
     expect(cards.locator('.staff-meter[data-ready="true"]')).to_have_count(3)
     expect(cards.nth(6).locator('small')).to_have_text('최고 성급')
     expect(page.locator('.staff-award-actions')).to_have_text('확인')
@@ -2407,7 +2409,7 @@ def check_staff_draw(browser, url):
     }''')
     page.locator('.staff-award-actions button').tap()
     expect(ten).to_be_disabled()
-    assert saved(page)['innTickets'] == 0 and saved(page)['staff']['knight']['pieces'] == 40
+    assert saved(page)['innTickets'] == 0 and saved(page)['staff']['knight']['pieces'] == 80
     ctx.close()
 
     # 연출을 보는 중에 다음, 전체 건너뛰기를 눌러도 이미 받은 직원과 조각은 그대로다.
