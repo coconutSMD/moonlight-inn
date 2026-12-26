@@ -822,6 +822,27 @@ def prepare_hd_costumes(art, check_only):
                 save(sheet, out / f'{name}.webp', exact=True)
 
 
+def prepare_pearl(art, check_only):
+    # 진주빛 한 벌은 완성된 겹 그림을 사용한다.
+    base = Path(art) / 'player/pearl/ready'
+    target = Path('dev/img/innkeeper')
+    groups = {'046-pearl-curls': 9, '047-pearl-eyes': 6, '048-mocha-cape': 14,
+              '049-ivory-boots': 13, '050-ivory-gloves': 21, 'pearl': 42}
+    for name, count in groups.items():
+        files = sorted((base / name).glob('*.webp'))
+        if len(files) != count or not (base / name / 'icon.webp').is_file():
+            sys.exit(f'{name}: 겹 그림과 옷장 아이콘 {count}장을 확인하세요')
+        if not check_only:
+            (target / name).mkdir(parents=True, exist_ok=True)
+        for src in files:
+            dest = target / name / src.name
+            if not check_only:
+                shutil.copyfile(src, dest)
+            elif not dest.is_file() or src.read_bytes() != dest.read_bytes():
+                sys.exit(f'{dest}: 진주빛 코스튬을 다시 준비하세요')
+    print('진주빛 코스튬 6종, 그림 105장 확인')
+
+
 def prepare_costumes(art, check_only):
     """착용본으로 좌표를 검증한다. 착용 레이어는 원점을 유지하고 아이콘만 여백을 뺀다."""
     ui = Path(art) / 'ui' / 'wardrobe'
@@ -2067,6 +2088,9 @@ def main():
         return
     if '--dev-shop-ui' in sys.argv:
         prepare_shop_ui(art, check_only)
+        return
+    if '--dev-pearl' in sys.argv:
+        prepare_pearl(art, check_only)
         return
     if '--dev-costumes' in sys.argv:
         prepare_costumes(art, check_only)

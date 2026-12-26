@@ -401,7 +401,7 @@ const game = createGame(math);
   assert.equal(game.exchangeCostumeTicket(s),false);
   assert.equal(JSON.stringify(s),before);
   // 웰컴 이벤트 전용 애플북은 어떤 등급 난수가 나와도 뽑히지 않는다.
-  assert.deepEqual(game.COSTUMES.map(item=>item.id),Array.from({length:45},(_,i)=>'costume-'+String(i+1).padStart(3,'0')));
+  assert.deepEqual(game.COSTUMES.map(item=>item.id),Array.from({length:51},(_,i)=>'costume-'+String(i+1).padStart(3,'0')));
   const [,shorts,skirt,paint]=game.COSTUMES;
   assert.deepEqual([shorts.number,shorts.name,shorts.grade,shorts.slot],[2,'검정 반바지','일반','bottom']);
   assert.deepEqual([skirt.number,skirt.name,skirt.grade,skirt.slot],[3,'올리브 롱 스커트','일반','bottom']);
@@ -411,7 +411,7 @@ const game = createGame(math);
   assert.deepEqual(pale.bonus,{hp:1},'우윳빛 페인트의 능력치는 사용자가 정했다(2026-12-24)');
   assert.equal(game.keeperPaint({accessory:pale.id}),pale);
   assert.deepEqual(pale.tones[2],[255,233,226],'새 몸을 처음 그렸을 때의 피부색');
-  const drawable=game.COSTUMES.filter(item=>!item.welcomeInn);
+  const drawable=game.COSTUMES.filter(item=>!item.welcomeInn&&!item.previewOnly);
   const knit=game.COSTUME_BY_ID.get('costume-025');
   assert.deepEqual([knit.number,knit.name,knit.grade,knit.slot],[25,'플럼 니트','일반','top']);
   assert.ok(game.COSTUME_POOLS.find(pool=>pool.grade==='일반').items.includes(knit));
@@ -419,7 +419,7 @@ const game = createGame(math);
   const hdPoses=['back','back-left','back-right','front','front-left','front-right','left','right','sweep','walk'];
   // 표정은 새 몸의 얼굴에만 맞아 예전 몸 그림이 없다. 공개판에는 새 몸과 함께 나간다.
   const fresh=game.COSTUMES.filter(item=>item.number>26),older=game.COSTUMES.filter(item=>!fresh.includes(item));
-  assert.deepEqual(fresh.map(item=>item.number),Array.from({length:19},(_,i)=>27+i));
+  assert.deepEqual(fresh.map(item=>item.number),Array.from({length:25},(_,i)=>27+i));
   const faces=fresh.slice(0,10);
   // 한 벌로 만든 네 가지(037~040): 머리, 안경 쓴 얼굴, 원피스, 부츠
   const outfit=fresh.slice(10,14);
@@ -438,8 +438,52 @@ const game = createGame(math);
     assert.ok(game.applyCostume(one,{}));
     assert.deepEqual(game.keeperStats(one.keeper),was,'모두 벗으면 돌아온다');
   }
+  // 진주빛 한 벌(046~051): 개발판 지급 전용이며 각 부위의 보너스는 장착할 때만 더한다.
+  const pearl=fresh.slice(19);
+  const slots=['hair','face','onepiece','shoes','gloves','accessory'];
+  const gains=[[3,2],[3,1],[2,1],[2,0],[1,2],[4,0]];
+  assert.deepEqual(pearl.map(item=>item.slot),slots);
+  assert.deepEqual(pearl.map(item=>item.grade),['전설','전설','영웅','영웅','영웅','전설']);
+  for(const item of pearl){
+    assert.ok(item.previewOnly);
+    assert.ok(!game.COSTUME_POOLS.some(pool=>pool.items.includes(item)));
+  }
+  {
+    const s=game.start(),base=game.keeperStats(s.keeper),initial=s.keeper.hp;
+    game.grantDevCostumes(s);
+    for(let bits=0;bits<64;bits++){
+      const look={},expected={...base};
+      pearl.forEach(({slot,id},i)=>{
+        if(bits&(1<<i)){
+          look[slot]=id;
+          expected.hp+=gains[i][0];expected.atk+=gains[i][1];
+        }
+      });
+      assert.ok(game.applyCostume(s,look));
+      assert.deepEqual(game.keeperStats(s.keeper),expected);
+      const saved=game.load(JSON.stringify(s));
+      assert.deepEqual(saved.costume.equipped,look);
+      assert.deepEqual(game.keeperStats(saved.keeper),expected);
+      assert.equal(saved.keeper.hp,initial+expected.hp-base.hp);
+    }
+    assert.deepEqual(game.keeperStats(s.keeper),{...base,hp:base.hp+15,atk:base.atk+6});
+    for(const pose of [...hdPoses,'dance','archer']){
+      const paths=look=>game.newKeeperLayers(look,pose).map(([src])=>src);
+      const layers=paths(s.costume.equipped);
+      for(const item of pearl){
+        const dir=game.KEEPER_HD.next.wear[item.id]||game.KEEPER_HD.next.skin[item.id];
+        assert.equal(layers.some(src=>src.includes('/'+dir+'/')),item.slot!=='face'||!pose.startsWith('back'),item.name+' '+pose);
+      }
+      const solo=paths({gloves:'costume-050',accessory:'costume-051'});
+      const moving=['walk','sweep','dance','archer'].includes(pose);
+      assert.ok(solo.some(src=>src.includes(moving?'/pearl/plain-':'/pearl/bare-')),pose);
+      assert.ok(solo.some(src=>src.includes(moving?'/050-ivory-gloves/wear-':'/050-ivory-gloves/solo-')),pose);
+      assert.ok(layers.some(src=>src.includes('/050-ivory-gloves/wear-')),pose);
+    }
+    assert.ok(game.applyCostume(s,{}));assert.deepEqual(game.keeperStats(s.keeper),base);
+  }
   // 토끼 귀 한 벌(041~045): 머리띠, 머리, 얼굴, 외투, 원피스
-  const bunny=fresh.slice(14);
+  const bunny=fresh.slice(14,19);
   assert.deepEqual(bunny.map(item=>[item.slot,item.name,item.grade,item.bonus]),[['ornament','토끼 귀 리본 머리띠','고급',{hp:1}],['hair','긴 물결 머리','영웅',{hp:3}],
     ['face','메롱 얼굴','영웅',{hp:1,atk:2}],['outer','분홍 리본 케이프','영웅',{hp:2}],['onepiece','하얀 원피스','고급',{hp:2}]],'이름, 등급, 능력치는 사용자가 정했다(2026-12-25)');
   {
