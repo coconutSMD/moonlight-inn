@@ -1602,6 +1602,8 @@ def prepare_hot_spring(art, check_only):
 def prepare_gambler_window(art, check_only):
     """도박꾼 창 부품. 받은 크기 그대로 쓴다(배치 1600×1080)."""
     for path in sorted((Path(art) / 'gambler' / 'window').glob('*.png')):
+        if path.stem in ('cards', 'dice', 'cups'):  # 칸에는 게임 화면 사진을 쓴다
+            continue
         with Image.open(path) as original:
             image = original.convert('RGBA')
         if not check_only:

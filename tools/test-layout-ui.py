@@ -1337,7 +1337,9 @@ def check_gambler_window(browser, url):
     ctx, page, start = open_gambler(browser, url, gold=499)
     expect(page.locator(".gm .gm-go")).to_be_disabled()
     expect(page.locator(".gm .gm-go")).to_have_text("골드가 모자라요")
-    expect(page.locator(".gm-slot:disabled")).to_have_count(2)
+    expect(page.locator(".gm-slot")).to_have_count(1)
+    expect(page.locator(".gm-slot")).to_have_text("그릇 찾기")
+    assert page.locator(".gm-slot img").evaluate("i => i.decode().then(() => i.naturalWidth > 0 && i.src.includes('minigames/bowls/guide'))")
     expect(page.locator(".gm-slot[aria-checked=true]")).to_have_attribute("data-id", "bowls")
     expect(page.locator(".gm-back, .gm [data-act*=back]")).to_have_count(0)
     line = page.locator(".gm-bubble p").inner_text()
@@ -1364,10 +1366,10 @@ def check_gambler_window(browser, url):
             const hit = (a, b) => a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1;
             const parts = [...document.querySelectorAll('#layer .inn-close,.gm-bubble,.gm>.gm-info,.gm .gm-slot,.gm .gm-go,.gm .gm-stake')].map(e => e.getBoundingClientRect());
             parts.forEach((a, i) => parts.slice(i + 1).forEach(b => { if (hit(a, b)) bad.push('overlap'); }));
-            // Placed as in the delivered 1600x1080 layout: three even slots, start centred, hands over the frame.
+            // Placed as in the delivered 1600x1080 layout: the slot and start centred, hands over the frame.
             const adv = box('#layer .adv'), slots = [...document.querySelectorAll('.gm-slot')].map(e => e.getBoundingClientRect()), go = box('.gm-go');
             const mid = r => (r.left + r.right) / 2, near = (a, b) => Math.abs(a - b) < 1.5;
-            if (slots.length !== 3 || !near(mid(slots[1]), mid(adv)) || !near(mid(go), mid(adv)) || !near(slots[1].left - slots[0].left, slots[2].left - slots[1].left)) bad.push('layout');
+            if (slots.length !== 1 || !near(mid(slots[0]), mid(adv)) || !near(mid(go), mid(adv))) bad.push('layout');
             if (!near(adv.width / adv.height, 1376 / 694) && Math.abs(adv.width / adv.height - 1376 / 694) > .01) bad.push('stretched window');
             if (lean.top >= adv.top || lean.bottom <= adv.top) bad.push('leaning');
             const fee = document.querySelector('.gm-stake b');
