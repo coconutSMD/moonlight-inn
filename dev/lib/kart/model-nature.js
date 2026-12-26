@@ -10,6 +10,414 @@ const cliffOver=(i,side,s)=>{for(const c of CLIFFS)if(c.side===side){const t=cli
 const spot=(i,side,s,lift=0)=>{const p=at(nd(i),side*s),over=cliffOver(i,side,s);if(over<0)return null;return {x:p[0],y:(over?p[1]+over:land(p[0],p[2]))+lift,z:p[2],over};};
 const clear=(x,z,d=EDGE+2.6)=>near(x,z).d>=d;
 
+// 공통 채색 도구. 초기화 때만 실행한다. 게임이 배치에 사용하는 난수와 독립적이다.
+function innTile(paint,name,W,H,scale,repeat,draw){
+  const tex=paint(W*scale,H*scale,(g,w,h)=>{
+    const image=g.createImageData(w,h), d=image.data;
+    const mix=(a,b,t)=>{t=Math.min(1,Math.max(0,t));const s=1-t;
+      return Math.round((a>>16)*s+(b>>16)*t)<<16|Math.round((a>>8&255)*s+(b>>8&255)*t)<<8|Math.round((a&255)*s+(b&255)*t);};
+    const grad=(a,b,c,e)=>y=>mix(c,e,(y-a)/(b-a));
+    const i=v=>Math.ceil(v*scale-.5);
+    function span(y,l,r,col){
+      if(y<0||y>=h)return;
+      const c=typeof col==='function'?col((y+.5)/scale):col;
+      const a=Math.max(0,i(l)),b=Math.min(w,i(r)),R=c>>16,G=c>>8&255,B=c&255;
+      let p=(y*w+a)*4;
+      for(let x=a;x<b;x++,p+=4){d[p]=R;d[p+1]=G;d[p+2]=B;d[p+3]=255;}
+    }
+    function rect(x,y,a,b,c,r=0){
+      for(let v=Math.max(0,i(y));v<Math.min(h,i(y+b));v++){
+        let t=(v+.5)/scale-y,k=Math.max(0,r-t,r-b+t),off=r-Math.sqrt(Math.max(0,r*r-k*k));
+        span(v,x+off,x+a-off,c);
+      }
+    }
+    function disc(x,y,r,c){rect(x-r,y-r,2*r,2*r,c,r);}
+    function poly(P,c){
+      const Y=P.map(z=>z[1]),top=Math.max(0,i(Math.min(...Y))),bottom=Math.min(h,i(Math.max(...Y)));
+      for(let k=top;k<bottom;k++){
+        const y=(k+.5)/scale,cuts=[];let last=P.at(-1);
+        for(const t of P){
+          if((last[1]>y)!==(t[1]>y))cuts.push(last[0]+(t[0]-last[0])*(y-last[1])/(t[1]-last[1]));
+          last=t;
+        }
+        cuts.sort((a,b)=>a-b);for(let j=1;j<cuts.length;j+=2)span(k,cuts[j-1],cuts[j],c);
+      }
+    }
+    function stroke(P,size,c){
+      const r=size*.5;let prev;
+      for(const [x,y] of P){
+        if(prev){const [a,b]=prev,mag=Math.hypot(x-a,y-b)||1,u=(b-y)*r/mag,v=(x-a)*r/mag;
+          poly([[a+u,b+v],[x+u,y+v],[x-u,y-v],[a-u,b-v]],c);}
+        disc(x,y,r,c);prev=[x,y];
+      }
+    }
+    function ellipse(x,y,a,b,angle,c){
+      const u=a*Math.cos(angle),v=a*Math.sin(angle),k=b*Math.cos(angle),l=b*Math.sin(angle),pts=[];
+      for(let j=0;j<20;j++){
+        const t=j*Math.PI/10;pts.push([x+u*Math.cos(t)-l*Math.sin(t),y+v*Math.cos(t)+k*Math.sin(t)]);
+      }
+      poly(pts,c);
+    }
+    function wrap(x,y,r,fn){
+      for(let X=x-W;X<=x+W+.001;X+=W)for(let Y=y-H;Y<=y+H+.001;Y+=H)
+        if(X>-r&&Y>-r&&X<W+r&&Y<H+r)fn(X,Y);
+    }
+    let seed=3721;const random=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296);
+    draw({rect,disc,poly,stroke,mix,grad,ellipse,wrap,random,w,h,d});
+    g.putImageData(image,0,0);
+  },{repeat});
+  tex.name='Inn04/'+name;
+  return tex;
+}
+// 기존 위치와 법선은 읽기만 하고 색과 텍스처 좌표를 기록한다.
+function innBrush(T){
+  const tint=(g,fn,coords=false)=>{
+    const {position:p,normal:n,color:c}=g.attributes;
+    const a=new T.Color(),xy=coords?new Float32Array(2*p.count):null;
+    for(let j=0;j<p.count;j++){
+      a.setRGB(c.getX(j),c.getY(j),c.getZ(j));
+      const t=fn(a,p.getX(j),p.getY(j),p.getZ(j),n?.getX(j)||0,n?.getY(j)||0,n?.getZ(j)||0,j);
+      c.setXYZ(j,a.r,a.g,a.b);
+      if(xy){xy[j*2]=t[0];xy[j*2+1]=t[1];}
+    }
+    if(xy)g.setAttribute('uv',new T.BufferAttribute(xy,2));
+    c.needsUpdate=true;return g;
+  };
+  const ramp=colors=>{
+    const a=colors.map(c=>new T.Color(c));
+    return (c,q)=>{
+      const t=Math.min(1,Math.max(0,q))*(a.length-1),j=Math.min(a.length-2,Math.floor(t));
+      return c.copy(a[j]).lerp(a[j+1],t-j);
+    };
+  };
+  const mat=(id,map,options={})=>{
+    const m=new T.MeshLambertMaterial({map,vertexColors:true,...options});m.name='Inn04/'+id;return m;
+  };
+  return {tint,ramp,mat};
+}
+// 나뭇잎은 덩어리 그림자, 작은 광택, 벚꽃 다섯 잎 순으로 쌓는다.
+// 덤불은 grass.js에서 독립적으로 처리한다.
+function innTreePaint(paint){
+  function canopy(pink){
+    return innTile(paint,pink?'cherry':'canopy',384,384,1,true,({rect,disc,ellipse,wrap,grad,random})=>{
+      rect(0,0,384,384,pink?0xf2cedf:0xe0ebec);
+      for(let row=0;row<7;row++)for(let j=0;j<6;j++){
+        const x=j*64+random()*32+(row%2)*24,y=row*384/7+random()*27,r=29+random()*20;
+        const top=pink?0xfff9fa:0xfaffed,dark=pink?0xef95bd:0xb0cdd6;
+        wrap(x,y,90,(X,Y)=>{
+          for(const [a,b,k] of [[-.58,.08,.7],[.48,.01,.76],[0,-.22,.9]]){
+            const U=X+a*r,V=Y+b*r;
+            ellipse(U,V+3,r*k,r*k*.84,0,dark);
+            ellipse(U,V,r*k,r*k*.83,0,grad(V-r*.66,V+r*.68,top,pink?0xfec7df:0xd3e2e8));
+          }
+        });
+      }
+      for(let i=0;i<55;i++){
+        const x=random()*384,y=random()*384,r=4+random()*8;
+        wrap(x,y,24,(u,v)=>{
+          if(pink&&i%2===0){
+            for(let j=0;j<5;j++){
+              const a=j*Math.PI*.4;ellipse(u+Math.cos(a)*r*.7,v+Math.sin(a)*r*.7,r*.72,r*.48,a,0xfffaf6);
+            }
+            disc(u,v,r*.33,0xffac85);
+          }else{
+            ellipse(u,v,r,r*.46,-.66,0xffffff);ellipse(u-r*.98,v-r*.33,r*.75,r*.33,.48,pink?0xfff7fc:0xf5ffe9);
+          }
+        });
+      }
+    });
+  }
+  const wood=innTile(paint,'bark',256,384,1,true,({rect,ellipse,poly,wrap,random,grad})=>{
+    rect(0,0,256,384,0xfde5d1);
+    for(let i=0;i<38;i++){
+      const x=random()*256,y=random()*384,h=19+random()*90,k=2+random()*6;
+      wrap(x,y,130,(u,v)=>{
+        poly([[u,v-h],[u+k,v-8],[u,v+h*.55],[u-2,v-14]],i%3?0xe3beb5:0xfff7db);
+      });
+    }
+    for(const [u,v] of [[50,156],[181,325]]){
+      ellipse(u,v,16,27,.1,0xc1949b);ellipse(u,v-4,12,21,.1,grad(v-26,v+12,0xe8b899,0xffeac7));ellipse(u,v,6,11,.1,0xc89b94);
+    }
+  });
+  return {canopy:canopy(false),cherry:canopy(true),wood};
+}
+function innTreeKit(T,paint,brush){
+  const {mat,ramp,tint}=brush,tiles=innTreePaint(paint);
+  const paintLeaf=mat('tree',tiles.canopy),petals=mat('tree',tiles.cherry),wood=mat('tree',tiles.wood);
+  const stalk=mat('tree',null),blade=mat('tree',null,{side:T.DoubleSide});
+  const tones={
+    oak:[0x095459,0x159551,0x6cde43,0xe3ffa0],
+    tall:[0x10486a,0x138554,0x49cf59,0xc4fc67],
+    cherry:[0x88386e,0xe9569d,0xffb6d6,0xfff9ed],
+    maple:[0x892341,0xf54225,0xff9328,0xffeb68],
+    red:[0x731646,0xc92751,0xf95a27,0xffbb42],
+    ginkgo:[0xac4628,0xff9e19,0xffdc26,0xfffa93],
+    pine:[0x0c495e,0x0a8e74,0x43cc7a,0xa7f87f]
+  };
+  const greens=ramp([0x064c54,0x059a71,0x8dea48,0xe1ff81]);
+  function crown(g,kind){
+    const color=ramp(tones[kind]),p=g.attributes.position,cone=kind==='pine';
+    let min=Infinity,max=-Infinity;
+    for(let i=0;i<p.count;i++){min=Math.min(min,p.getY(i));max=Math.max(max,p.getY(i));}
+    tint(g,(c,x,y,z,nx,ny,nz)=>{
+      const t=(y-min)/(max-min),sun=.5+.5*(ny*.85-nx*.42-nz*.16);
+      let k=.55*t+.51*sun-.045;
+      if(cone){const tier=(y-.76)/1.45;k=.19+.47*t+.18*(tier-Math.floor(tier))-.09*nx;}
+      const glint=k>.72?.05:k<.38?-.046:0;
+      color(c,k+glint).multiplyScalar(kind==='cherry'?1.14:1.16);
+      return [(x+.67*z)*.19,(y+.23*z)*.21];
+    },true);
+    return [g,kind==='cherry'?petals:paintLeaf];
+  }
+  function trunk(g){
+    const bark=ramp([0x5b2b46,0x985037,0xe09055,0xffbe6d]);
+    tint(g,(c,x,y,z,nx,ny,nz)=>{
+      bark(c,.27+.12*Math.min(y,2.5)-.16*nx-.07*nz);return [x*.94+z*.48+.04*Math.sin(y*2),y*.32];
+    },true);
+    return [g,wood];
+  }
+  function bamboo(g,isLeaf){
+    tint(g,(c,x,y,z,nx,ny,nz)=>{
+      const ring=!isLeaf&&c.b>.21;
+      const value=isLeaf?.12+.64*c.g+.012*y-.12*nx:.26+.28*c.r+.013*y-.15*nx+.045*nz;
+      if(ring)c.set(0xd0ff86);else greens(c,value);
+    });return [g,isLeaf?blade:stalk];
+  }
+  return {crown,trunk,bamboo};
+}
+// 잔디 지면 · 가장자리 · 관목 · 풀잎. 돌바닥과 노면은 바꾸지 않는다.
+function innGrassPaint(paint){
+  const lawn=innTile(paint,'lawn',512,512,1,true,({rect,ellipse,poly,wrap,random,grad})=>{
+    rect(0,0,512,512,0xe8f6df);
+    for(let i=0;i<55;i++){
+      const x=random()*512,y=random()*512,r=random()*48+18;
+      wrap(x,y,75,(a,b)=>ellipse(a,b,r,r*.56,.22,i%2?0xe1f5dd:0xf4fbe3));
+    }
+    for(let k=0;k<146;k++){
+      const x=random()*512,y=random()*512,r=3+random()*7;
+      wrap(x,y,26,(a,b)=>{
+        ellipse(a,b,r*.95,r*.24,.1,0xc6e1d2);
+        const top=k%4?0xffffe1:0xf6fff4;
+        poly([[a-r*.37,b+r*.1],[a-r,b-r*.85],[a-r*.08,b-r*.4],[a+r*.33,b-r*1.38],[a+r*.52,b-r*.34],[a+r*1.24,b-r*.73],[a+r*.55,b+r*.08]],grad(b-r,b,top,0xd4ecd7));
+      });
+    }
+  });
+  const bush=innTile(paint,'shrub',256,256,1,true,({rect,ellipse,wrap,random,grad})=>{
+    rect(0,0,256,256,0xcde4de);
+    for(let i=0;i<8;i++)for(let j=0;j<7;j++){
+      const x=32*i+random()*19,y=j*36+random()*12;
+      wrap(x,y,42,(a,b)=>{
+        for(const k of [-1,1]){
+          ellipse(a+9*k,b,21,12,-k*.73,grad(b-13,b+11,0xf7ffd7,0xadd2d2));
+          ellipse(a+14*k,b-8,8,3,-k*.73,0xf4ffe1);
+        }
+      });
+    }
+  });
+  return {lawn,bush};
+}
+function innGrassKit(T,paint,brush,scene,EDGE){
+  const {tint,ramp,mat}=brush,{lawn,bush}=innGrassPaint(paint);
+  const shrub=mat('grass',bush),strand=mat('grass',null,{side:T.DoubleSide});
+  const greens=ramp([0x12565e,0x0fa66a,0x70da46,0xe6fb66]),amber=ramp([0x96393b,0xe66f24,0xffac26,0xffef7d]);
+  const meshes=scene.children.filter(m=>m.isMesh&&!m.isInstancedMesh&&m.material?.isMeshLambertMaterial&&m.material.map);
+  // 절벽 윗면의 첫 두 점은 바깥 방향으로 0.15 m 떨어져 있으며 UV는 6 m 주기다.
+  // 같은 텍스처를 쓰는 길섶만 고른다. 마을 자갈과 노면에는 적용하지 않는다.
+  const turf=meshes.find(m=>{
+    const uv=m.geometry.attributes.uv,im=m.material.map.image;
+    return im?.width===512&&im?.height===512&&m.material.side===T.DoubleSide&&uv?.count>=12
+       &&Math.abs(uv.getX(0))>EDGE/6&&Math.abs(Math.abs(uv.getX(1)-uv.getX(0))-.025)<.00001
+       &&uv.getY(0)===uv.getY(1);
+  });
+  const turfMap=turf?.material.map;
+  const done=new Set();
+  for(const m of meshes){
+    const g=m.geometry,old=m.material,im=old.map.image;
+    const ground=g.type==='PlaneGeometry'&&g.parameters?.width===900&&g.parameters?.height===900;
+    const edge=im?.width===256&&im?.height===1024&&old.transparent&&old.polygonOffset;
+    if(edge){old.color.setRGB(.78,1.03,1.75);continue;}
+    if(!ground&&(!turfMap||old.map!==turfMap))continue;
+    if(done.has(g))continue;done.add(g);
+    // 새 재질로 분리해 아직 검사하지 않은 구간의 원본 참조를 보존한다.
+    const replacement=old.clone();replacement.map=lawn;replacement.name='Inn04/grass';m.material=replacement;
+    tint(g,(c,x,y,z)=>{
+      const gold=c.r>c.g*1.10;
+      if(gold){amber(c,.34+c.g*.67);return;}
+      const key=Math.max(0,Math.min(1,c.g));
+      greens(c,.13+key*.83+.025*Math.sin(x*.7+z*.6));
+      c.multiplyScalar(1.17);
+    });
+  }
+  function hedge(g,fall){
+    const choose=fall?amber:greens;
+    tint(g,(c,x,y,z,nx,ny)=>{choose(c,.17+y*.43+.19*ny-.085*nx);return [(x+.63*z)*.42,(y+.35*z)*.45];},true);
+    return [g,shrub];
+  }
+  function tuft(g){
+    tint(g,(c,x,y,z)=>{greens(c,y*1.68+.08+x*.35-z*.18).multiplyScalar(1.14);});return [g,strand];
+  }
+  return {hedge,tuft};
+}
+// 각 꽃에 이미 있는 면을 따라 꽃맥과 씨방을 그린다. 꽃과 줄기의 수는 바뀌지 않는다.
+function innFlowerPaint(paint){
+  const petals=innTile(paint,'petals',512,512,1,false,({rect,ellipse,disc,poly,grad,random})=>{
+    rect(0,0,512,512,0xffffff);
+    // 해바라기 씨방
+    rect(0,0,256,256,0xffd43e);
+    disc(128,128,126,grad(0,248,0x8d4116,0xffab1e));
+    disc(128,128,115,grad(0,228,0x5a1c35,0x9c431c));
+    disc(128,128,104,grad(17,233,0xb9501f,0x68303b));
+    for(let j=0;j<152;j++){
+      const t=j*2.39996,r=8+Math.sqrt(j/152)*92,x=128+Math.sin(t)*r,y=128+Math.cos(t)*r;
+      ellipse(x,y,6.1,5.3,t,0x64253b);ellipse(x,y-1.7,5.1,4.4,t,j%3?0xb7581b:0xd47820);
+      ellipse(x-1.5,y-3,2.1,1.6,t,0xffbd54);
+    }
+    // 해바라기 꽃잎. 아래가 뿌리, 위가 끝.
+    rect(256,0,256,256,grad(20,229,0xfff764,0xff9311));
+    for(let i=-3;i<=3;i++){
+      poly([[384+i*9,222],[373+i*29,70],[384+i*30,32],[393+i*29,65]],grad(35,211,0xfffed0,0xffb516));
+    }
+    poly([[341,222],[384,98],[427,222]],0xffb913);
+    // 길가의 작은 꽃
+    rect(0,256,256,256,grad(288,492,0xffffff,0xffc6ac));
+    for(let k=-2;k<=2;k++)ellipse(128+32*k,380,9,66,.22*k,grad(300,439,0xfffef7,0xffdfd7));
+    // 연꽃
+    rect(256,256,256,256,grad(275,485,0xff579c,0xffe5ed));
+    for(let k=-2;k<=2;k++){
+      poly([[384+19*k,289],[391+38*k,404],[384+42*k,482],[378+38*k,404]],grad(290,486,0xff88c5,0xfff6f4));
+    }
+    rect(0,0,32,32,0xffffff);
+  });
+  const pad=innTile(paint,'lilypad',192,192,1,false,({rect,stroke,disc,ellipse,grad})=>{
+    rect(0,0,192,192,grad(0,190,0xe1ffa3,0x8df3d4));
+    for(let k=0;k<16;k++){
+      let t=k*Math.PI/8;stroke([[96,96],[96+Math.cos(t)*72,96+Math.sin(t)*72],[96+Math.cos(t+.055)*95,96+Math.sin(t+.055)*95]],2.2,0x75dbbb);
+    }
+    disc(96,96,8,0xfaff7f);
+    for(const [x,y,r] of [[61,53,14],[83,37,6],[122,136,8]]){
+      disc(x,y+2,r+1,0x59a8b9);disc(x,y,r,grad(y-r,y+r,0x8bdeff,0xd5fff6));ellipse(x-r*.28,y-r*.36,r*.42,r*.25,-.46,0xffffff);
+    }
+  });
+  return {petals,pad};
+}
+function innFlowerKit(T,paint,brush){
+  const {tint,mat,ramp}=brush,{petals,pad}=innFlowerPaint(paint);
+  const color=mat('flower',petals,{side:T.DoubleSide}),pond=mat('flower',pad,{side:T.DoubleSide});
+  const stem=ramp([0x088856,0x4ce54a,0xe7ff71]);
+  function sunflower(parts){
+    parts.forEach((g,k)=>tint(g,(c,x,y,z,nx,ny,nz,j)=>{
+      if(k<3){stem(c,.07+y*.41);return [.027,.973];}
+      c.setRGB(1,1,1);
+      if(k===14)return [.25+x*.679,.75+(y-2.2)*.679];
+      const a=(k-3)/11*2*Math.PI,dx=x-.5*Math.cos(a),dy=y-2.2-.5*Math.sin(a);
+      const r=dx*Math.cos(a)+dy*Math.sin(a),s=dy*Math.cos(a)-dx*Math.sin(a);
+      if(k%2)c.setRGB(1,.89,.81);
+      return [.75+s*1.21,.75+r*.68];
+    },true));
+    return [parts,color];
+  }
+  function wild(parts){
+    parts.forEach((g,k)=>tint(g,(c,x,y,z)=>{
+      if(k===5){c.set(0xffb80b);return [.027,.973];}
+      if(k===6){c.set(0x23b960);return [.027,.973];}
+      c.setRGB(1.17,1.17,1.17);
+      return [.25+x, .25+z];
+    },true));return [parts,color];
+  }
+  function lotus(parts){
+    parts.forEach((g,k)=>tint(g,(c,x,y,z)=>{
+      if(k===13){c.set(0xffca29);return [.027,.973];}
+      c.setRGB(1.12,1.03,1.08);return [.75+x*.32,.03+Math.min(.43,Math.max(0,y*.61))];
+    },true));return [parts,color];
+  }
+  function lily(g){
+    tint(g,(c,x,y,z)=>{c.setRGB(.92,1.05,1.24);return [.5+x*.495,.5-z*.495];},true);return [g,pond];
+  }
+  return {wild,lotus,lily,sunflower};
+}
+// 절벽의 넓은 절리, 둥근 바위의 미세한 결을 분리한다.
+function innRockPaint(paint){
+  const face=innTile(paint,'cliff',640,640,1,true,({rect,poly,grad,random,wrap,mix})=>{
+    rect(0,0,640,640,0x8e90ae);
+    const X=(i,j)=>i*160+(j%2?68:0)+Math.sin(i*Math.PI*.5+j*2.09+2.7)*22;
+    const Y=(i,j)=>j*640/6+Math.cos(i*Math.PI*.5+j*Math.PI/3)*9;
+    for(let j=0;j<6;j++)for(let i=0;i<4;i++){
+      const l=X(i,j),r=X(i+1,j),cx=(l+r)/2,cy=Y(i,j)+51;
+      const slant=(random()-.5)*20,vary=random();
+      const body=mix(0xcac8db,0xfffaee,vary),shade=mix(0xa4a7c2,0xddd6dc,vary);
+      wrap(cx,cy,190,(a,b)=>{
+        const p=l+a-cx,q=r+a-cx,top=Y(i,j)+b-cy,base=Y(i,j+1)+b-cy;
+        const shape=[[p+4,top+17],[p+17,top+1],[q-30,top-3],[q-4,top+11],[q-2,base-8],[q-18,base+6],[p+16,base+5],[p+2,base-7]];
+        poly(shape,grad(top,base,body,shade));
+        poly([[p+4,top+17],[p+17,top+1],[q-30,top-3],[q-4,top+11],[q-28,top+7],[p+25,top+13],[p+15,top+39]],grad(top,top+31,0xfffef3,body));
+        poly([[q-4,top+11],[q-2,base-8],[q-18,base+6],[p+16,base+5],[p+4,base-9],[q-35+slant,base-12],[q-18,top+43]],grad(top,base,body,0xa7a7c4));
+        poly([[p+6,top+19],[p+19,top+10],[p+12,base-16],[p+4,base-9]],grad(top,base,0xf1f4ff,shade));
+        if((i+2*j)%3===0)poly([[a-25,b-32],[a-19,b-37],[a+23,b-38],[a+8,b-32]],0xfffcf3);
+        if((i+j)%3===1)poly([[a+7,base+4],[a-4,base-18],[a-3,base-35],[a,base-18],[a+16,base+4]],shade);
+      });
+    }
+  });
+  const pebble=innTile(paint,'stone',256,256,1,true,({rect,poly,random,wrap,grad})=>{
+    rect(0,0,256,256,0xf5f5fa);
+    for(let j=0;j<18;j++){
+      const x=random()*256,y=random()*256,w=random()*52+11;
+      wrap(x,y,75,(a,b)=>{
+        poly([[a-w,b],[a-w*.60,b-7],[a+w,b-3],[a+w*.32,b+3]],grad(b-7,b+3,0xffffff,0xdcdce8));
+        poly([[a-w*.54,b+5],[a-w*.32,b+2],[a+w*.39,b+2],[a+w*.22,b+6]],0xe9e6f1);
+      });
+    }
+  });
+  return {face,pebble};
+}
+function innRockKit(T,paint,brush,scene,rockMat){
+  const {tint,ramp,mat}=brush,{face,pebble}=innRockPaint(paint);
+  const paintStone=mat('rock',pebble),moss=new T.Color(0x7ddc3d),rust=new T.Color(0xf6bb30);
+  const hues={
+    blossom:ramp([0x655087,0x9f81b5,0xe4c5d1,0xffefd6]),
+    spring:ramp([0x244570,0x467dad,0x8bb9cd,0xe9fff5]),
+    maple:ramp([0x773347,0xc15a3f,0xf49952,0xffde87]),
+    other:ramp([0x424c77,0x7a86a5,0xc0b5ba,0xffdfb4])
+  };
+  // 아래쪽 일곱 줄만 절벽이다. 여덟 번째 줄 풀색과 윗면의 별도 지면을 보존한다.
+  rockMat.map=face;rockMat.color.setRGB(1.15,1.15,1.15);rockMat.name='Inn04/rock';
+  for(const m of scene.children){
+    if(m.material!==rockMat)continue;
+    const g=m.geometry,c=g.attributes.color;let r=0,b=0,k=0;
+    for(let i=0;i<c.count;i+=8){r+=c.getX(i);k+=c.getY(i);b+=c.getZ(i);}
+    const key=r>b*1.21?'maple':k>r*1.09?'spring':'blossom';
+    tint(g,(col,x,y,z,nx,ny,nz,i)=>{
+      const step=i%8;if(step===7)return;
+      hues[key](col,.135+.104*step+.115*ny-.055*nx+.068*Math.sin(.32*x+.55*y+.11*z));
+    });
+  }
+  function stone(g,key){
+    const shade=hues[key];
+    tint(g,(c,x,y,z,nx,ny,nz)=>{
+      const limit=.64+.09*Math.sin(6*x+4*z);
+      shade(c,.42+.36*ny+.19*y-.11*nx);
+      if(ny>limit)c.lerp(key==='maple'?rust:moss,Math.min(1,(ny-limit)*4.5)*.84);
+      return [x*.32+z*.19,y*.47+z*.08];
+    },true);
+    return [g,paintStone];
+  }
+  function arch(g){
+    tint(g,(c,x,y,z,nx,ny,nz)=>{
+      hues.maple(c,.23+.026*y+.22*ny-.12*nx);
+      if(ny>.61)c.lerp(rust,Math.min(1,(ny-.61)*4));
+    });
+    return g;
+  }
+  function stack(g){
+    tint(g,(c,x,y,z,nx,ny)=>{hues.other(c,.41+y*.05+ny*.28-nx*.08);return [x*.41+z*.2,y*.44];},true);
+    return [g,paintStone];
+  }
+  return {stone,arch,stack};
+}
+const brush04=innBrush(T);
+const tree04=innTreeKit(T,paint,brush04);
+const grass04=innGrassKit(T,paint,brush04,scene,EDGE);
+const flower04=innFlowerKit(T,paint,brush04);
+const rock04=innRockKit(T,paint,brush04,scene,rockMat);
 // ---- 나무 ----
 const leafTex=paint(256,256,(g,w,h)=>{g.fillStyle='#dcdcdc';g.fillRect(0,0,w,h);K.reseed(17);for(let i=0;i<520;i++){const x=rnd(0,w),y=rnd(0,h),r=rnd(7,15),a=spin();g.fillStyle=['#ffffff','#f4f4f4','#d2d2d2','#c6c6c6','#ececec'][i%5];for(const dx of [-w,0,w])for(const dy of [-h,0,h]){if(x+dx<-20||x+dx>w+20||y+dy<-20||y+dy>h+20)continue;g.beginPath();g.ellipse(x+dx,y+dy,r,r*.55,a,0,TAU);g.fill();}}},{repeat:true});
 const leafMat=lambert({map:leafTex,color:new T.Color(1.28,1.28,1.28)});
@@ -61,13 +469,13 @@ const blots=[];
   // 멀리 보이는 숲
   for(let t=0,got=0;t<4000&&got<150;t++){const x=rnd(-250,240),z=rnd(-72,300),q=near(x,z);if(q.d<42||q.d>105||avoid(x,z))continue;const k=rnd(1.3,2.2);if(!free(x,z,2.1*k))continue;got++;const id=zoneOf(q.i).id;plant(pick({village:[['oak',.6],['pine',.4]],blossom:[['cherry',.5],['oak',.5]],spring:[['pine',.7],['tall',.3]],maple:[['maple',.5],['ginkgo',.5]],bamboo:[['pine',.6],['tall',.4]],field:[['oak',.7],['tall',.3]]}[id]),{x,y:land(x,z),z},k,false);}
   for(const k in KINDS){const q=KINDS[k];
-    if(trees.near[k]){scatter(crown(q.list,q.cols,2,k.length),leafMat,trees.near[k],{cast:true,cell:90});scatter(trunk(4,q.r,q.bark),plain,trees.near[k],{cast:true,cell:90});}
-    if(trees.far[k]){scatter(crown(q.list.slice(0,5),q.cols,1,k.length),leafMat,trees.far[k],{cell:200});scatter(part(new T.CylinderGeometry(q.r*.8,q.r*1.2,4,6),{at:[0,2,0],color:q.bark}),plain,trees.far[k],{cell:200});}}
-  scatter(pine(26),leafMat,pines[0],{cast:true,cell:110});scatter(pine(13),leafMat,pines[1],{cell:200});scatter(part(new T.CylinderGeometry(.28,.42,2.4,8),{at:[0,1,0],color:'#7a4e33'}),plain,[...pines[0],...pines[1]],{cell:200});
+    if(trees.near[k]){scatter(...tree04.crown(crown(q.list,q.cols,2,k.length),k),trees.near[k],{cast:true,cell:90});scatter(...tree04.trunk(trunk(4,q.r,q.bark)),trees.near[k],{cast:true,cell:90});}
+    if(trees.far[k]){scatter(...tree04.crown(crown(q.list.slice(0,5),q.cols,1,k.length),k),trees.far[k],{cell:200});scatter(...tree04.trunk(part(new T.CylinderGeometry(q.r*.8,q.r*1.2,4,6),{at:[0,2,0],color:q.bark})),trees.far[k],{cell:200});}}
+  scatter(...tree04.crown(pine(26),'pine'),pines[0],{cast:true,cell:110});scatter(...tree04.crown(pine(13),'pine'),pines[1],{cell:200});scatter(...tree04.trunk(part(new T.CylinderGeometry(.28,.42,2.4,8),{at:[0,1,0],color:'#7a4e33'})),[...pines[0],...pines[1]],{cell:200});
   // 길 위로 드리운 대나무. 양쪽에서 엇갈려 휘어 지붕을 이룬다.
   const z=Z.bamboo;for(let i=z.from+4,j=0;i<z.from+z.span-3;i+=3.2,j++)for(const s of [-1,1]){if((j+(s>0))%2&&j%5)continue;const p=spot(i,s,EDGE+rnd(3,4));if(p)lean.push({x:p.x,y:p.y-.1,z:p.z,r:nd(i).a+(s>0?Math.PI:0),s:rnd(.95,1.12)});}
   const B=bamboo(7,0,5),A=bamboo(4,11.5,9),blade=lambert({side:T.DoubleSide,color:new T.Color(1.15,1.15,1.15)});
-  scatter(B.stalk,plain,canes,{cast:true,cell:90,far:210});scatter(B.leaf,blade,canes,{cast:true,cell:90,far:210});scatter(A.stalk,plain,lean,{cast:true,cell:90,far:210});scatter(A.leaf,blade,lean,{cast:true,cell:90,far:210});
+  scatter(...tree04.bamboo(B.stalk,false),canes,{cast:true,cell:90,far:210});scatter(...tree04.bamboo(B.leaf,true),canes,{cast:true,cell:90,far:210});scatter(...tree04.bamboo(A.stalk,false),lean,{cast:true,cell:90,far:210});scatter(...tree04.bamboo(A.leaf,true),lean,{cast:true,cell:90,far:210});
 }
 
 // ---- 바위, 덤불, 꽃, 풀 ----
@@ -81,16 +489,16 @@ const blots=[];
   {const z=Z.spring;for(let i=z.from+1;i<z.from+z.span;i+=rnd(1.6,3))for(const s of [-1,1]){const k=rnd(1.3,2.7);put('spring',i,s,EDGE+rnd(17,20),[k*1.2,k,k]);if(rnd()<.4){const q=rnd(.5,1.15);put('spring',i,s,EDGE+rnd(3,13),[q*1.3,q,q],.42);}}
     for(const e of [z.from,z.from+z.span])for(const s of [-1,1])for(let j=0;j<8;j++){const k=rnd(1.2,2.1)*(j?1:.62);put('spring',e+rnd(-.7,.7),s,EDGE+1.7+j*2.4,[k*1.2,k*.9,k]);}}
   for(let t=0;t<170;t++){const i=rnd(0,count)|0,z=zoneOf(i).id;if(z==='spring'||z==='village')continue;const s=rnd()<.5?1:-1,k=rnd(.45,1.3)*(z==='maple'?1.5:1);if(!cliffOver(i,s,EDGE+4))put(z,i,s,EDGE+rnd(1.6,11),[k*rnd(.9,1.3),k*rnd(.6,1),k]);}
-  const stone=(id,moss,tint,salt)=>{const g=boulder(salt,moss);scatter(g,lambert({map:rockTex,color:new T.Color(tint)}),rocks[id],{cast:true,cell:100,far:200});};
+  const stone=(id,moss,tint,salt)=>{const g=boulder(salt,moss);scatter(...rock04.stone(g,id),rocks[id],{cast:true,cell:100,far:200});};
   stone('blossom','#9ad850','#fff2f8',2);stone('spring','#7fcf7a','#dff2ee',5);stone('maple','#e0b040','#ffd9bc',8);stone('other','#8fd04a','#fffaf2',11);
-  const HUES={village:['#ffffff','#ffd84d','#ff8fb3'],blossom:['#ffb0cc','#ffffff','#ff8fb3'],spring:['#c79bff','#ffffff','#8fd8ff'],maple:['#ffd84d','#ff9a3a','#fff2c0'],bamboo:['#ffffff','#e6f08a','#c79bff'],field:['#ffffff','#ffd84d','#ff8fb3','#7fc4ff']};
+  const HUES={village:['#ffffff','#ffd84d','#ff8fb3'],blossom:['#ff70bc','#fffaf5','#ff5484'],spring:['#c79bff','#ffffff','#8fd8ff'],maple:['#ffd84d','#ff9a3a','#fff2c0'],bamboo:['#ffffff','#e6f08a','#c79bff'],field:['#fffbea','#ffcb23','#ff6695','#73bdff']};
   for(let t=0;t<7000;t++){const i=rnd(0,count),id=zoneOf(i|0).id;if(id==='spring')continue;const s=(rnd()<.5?-1:1),d=TUNE.half+1.2+(EDGE+12-TUNE.half)*rnd()**1.4,p=at(nd(i),s*d);if(near(p[0],p[2]).d<TUNE.half+1||cliffOver(i,s,d))continue;const y=land(p[0],p[2]),out=d>EDGE+1.6;
     if(id==='village'&&!out)continue;
     if(t%22===0&&out&&d<EDGE+7&&!avoid(p[0],p[2]))bushes[id==='maple'?1:0].push({x:p[0],y:y-.05,z:p[2],s:rnd(.8,1.5),r:spin()});
     else if(t%(id==='field'?2:5)===0)flowers.push({x:p[0],y:y+.02,z:p[2],s:rnd(.9,1.6),r:spin(),c:HUES[id][t%HUES[id].length]});else if(t%2)tufts.push({x:p[0],y:y-.02,z:p[2],s:rnd(.8,1.6),r:spin(),c:id==='maple'?'#f2c85a':id==='bamboo'?'#b8e070':'#ffffff'});}
-  const puff=[[0,.55,0,.85],[.75,.42,.2,.6],[-.7,.4,.15,.62],[.1,.4,.7,.6]];scatter(crown(puff,['#24702c','#55ad36','#bfe85a'],1,9),leafMat,bushes[0],{cast:true,far:130});scatter(crown(puff,['#a83a1c','#ec7a2c','#ffd05a'],1,9),leafMat,bushes[1],{cast:true,far:130});
-  const bloom=[];for(let i=0;i<5;i++){const a=i/5*TAU;bloom.push(part(new T.CircleGeometry(.1,5),{at:[Math.cos(a)*.1,.34,Math.sin(a)*.1],turn:[-Math.PI/2+.25,-a+Math.PI/2,0],color:'#ffffff'}));}bloom.push(part(new T.SphereGeometry(.055,5,3),{at:[0,.36,0],color:'#ffb52e'}),part(new T.CylinderGeometry(.014,.014,.34,3),{at:[0,.17,0],color:'#4f9a38'}));scatter(join(bloom),both,flowers,{cell:90,far:75});
-  const blade=[];for(let i=0;i<5;i++){const a=i/5*TAU,g=new T.BufferGeometry(),c=Math.cos(a),s=Math.sin(a);g.setAttribute('position',new T.Float32BufferAttribute([c*.05-s*.045,0,s*.05+c*.045,c*.05+s*.045,0,s*.05-c*.045,c*.26,.42+.12*(i%2),s*.26],3));g.setAttribute('normal',new T.Float32BufferAttribute([0,1,0,0,1,0,0,1,0],3));blade.push(part(g,{paint:(q,x,y)=>q.set('#4a9c2e').lerp(new T.Color('#b9ea54'),clamp(y/.45))}));}scatter(join(blade),both,tufts,{cell:90,far:65});
+  const puff=[[0,.55,0,.85],[.75,.42,.2,.6],[-.7,.4,.15,.62],[.1,.4,.7,.6]];scatter(...grass04.hedge(crown(puff,['#24702c','#55ad36','#bfe85a'],1,9),false),bushes[0],{cast:true,far:130});scatter(...grass04.hedge(crown(puff,['#a83a1c','#ec7a2c','#ffd05a'],1,9),true),bushes[1],{cast:true,far:130});
+  const bloom=[];for(let i=0;i<5;i++){const a=i/5*TAU;bloom.push(part(new T.CircleGeometry(.1,5),{at:[Math.cos(a)*.1,.34,Math.sin(a)*.1],turn:[-Math.PI/2+.25,-a+Math.PI/2,0],color:'#ffffff'}));}bloom.push(part(new T.SphereGeometry(.055,5,3),{at:[0,.36,0],color:'#ffb52e'}),part(new T.CylinderGeometry(.014,.014,.34,3),{at:[0,.17,0],color:'#4f9a38'}));const material04=flower04.wild(bloom)[1];scatter(join(bloom),material04,flowers,{cell:90,far:75});
+  const blade=[];for(let i=0;i<5;i++){const a=i/5*TAU,g=new T.BufferGeometry(),c=Math.cos(a),s=Math.sin(a);g.setAttribute('position',new T.Float32BufferAttribute([c*.05-s*.045,0,s*.05+c*.045,c*.05+s*.045,0,s*.05-c*.045,c*.26,.42+.12*(i%2),s*.26],3));g.setAttribute('normal',new T.Float32BufferAttribute([0,1,0,0,1,0,0,1,0],3));blade.push(part(g,{paint:(q,x,y)=>q.set('#4a9c2e').lerp(new T.Color('#b9ea54'),clamp(y/.45))}));}scatter(...grass04.tuft(join(blade)),tufts,{cell:90,far:65});
   const shade=paint(128,128,g=>{const s=g.createRadialGradient(64,64,6,64,64,62);s.addColorStop(0,'rgba(20,50,20,.62)');s.addColorStop(1,'rgba(20,50,20,0)');g.fillStyle=s;g.fillRect(0,0,128,128);}),disc=new T.PlaneGeometry(2,2);disc.rotateX(-Math.PI/2);scatter(disc,new T.MeshBasicMaterial({map:shade,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2}),blots,{cell:200,far:190});
 }
 
@@ -147,9 +555,9 @@ const local=(g,p,turn)=>{g.rotateY(turn);g.translate(...p);return g;};
   add(join(foam.map(([x,y,Zz,w,a])=>part(new T.SphereGeometry(1,10,6),{at:[x+Math.sin(a)*w,y,Zz+Math.cos(a)*w],size:[rnd(.8,1.3),.5,rnd(.8,1.3)],color:'#f4ffff'}))),lambert(),{get:false});if(!calm)moving.push(t=>{falls.offset.y=t*.9%1;});
   const lamp=join([part(lathe([[0,-.4],[.75,-.4],[.75,.2],[.45,.42],[.24,.6],[.24,1.7],[.5,1.9],[.58,2.1],[0,2.1]],12),{color:'#cfc9c4',paint:(c,x,y)=>c.multiplyScalar(mix(.78,1.05,clamp(y/2)))}),part(rounded(.78,.8,.78,.08,2),{at:[0,2.5,0],color:'#ffe08a'}),...[[1,1],[1,-1],[-1,1],[-1,-1]].map(([a,b])=>part(rounded(.16,.84,.16,.03,1),{at:[a*.38,2.5,b*.38],color:'#b8b2ae'})),part(new T.ConeGeometry(1.05,.7,4,1),{at:[0,3.2,0],turn:[0,Math.PI/4,0],color:'#a8a2a4'}),part(new T.SphereGeometry(.17,8,6),{at:[0,3.62,0],color:'#cfc9c4'})]),lamps=[],pads=[],buds=[];
   for(let i=z.from+7,j=0;i<z.from+z.span-3;i+=9,j++){const s=j%2?1:-1,p=at(nd(i),s*(EDGE+2.4),.05);if(clear(p[0],p[2],EDGE+2))lamps.push({x:p[0],y:p[1],z:p[2],r:nd(i).a});}
-  for(let i=0;i<120;i++){const q=nd(z.from+3+rnd(0,z.span-6)),s=rnd()<.5?1:-1,c=i%6,p=at(q,s*(EDGE+rnd(2.4,11)),.075),k=rnd(.5,1.05);if(!clear(p[0],p[2],EDGE+1.8))continue;pads.push({x:p[0],y:p[1],z:p[2],s:k,r:spin(),c:['#5fc060','#8bd860','#48a85c'][i%3]});if(c===0)buds.push({x:p[0],y:p[1],z:p[2],s:k*1.2,r:spin()});}
-  scatter(lamp,std({roughness:.8}),lamps,{cast:true,far:170});const pad=new T.CircleGeometry(1,16,.25,TAU-.5);pad.rotateX(-Math.PI/2);scatter(part(pad,{color:'#ffffff'}),both,pads,{far:120});
-  const bud=[];for(const [n,r,t] of [[7,.42,.95],[6,.3,.5]])for(let j=0;j<n;j++){const a=j/n*TAU+t;bud.push(part(new T.SphereGeometry(.2,7,5),{at:[Math.cos(a)*r*.62,.26+(1-t)*.24,Math.sin(a)*r*.62],turn:[0,-a,-t],size:[.62,1.5,.95],color:'#ff9fc4',paint:(c,x,y)=>c.lerp(new T.Color('#fff4fa'),clamp(1-(y-.1)*1.6))}));}bud.push(part(new T.SphereGeometry(.13,8,6),{at:[0,.32,0],color:'#ffd45a'}));scatter(join(bud),both,buds,{far:120});
+  for(let i=0;i<120;i++){const q=nd(z.from+3+rnd(0,z.span-6)),s=rnd()<.5?1:-1,c=i%6,p=at(q,s*(EDGE+rnd(2.4,11)),.075),k=rnd(.5,1.05);if(!clear(p[0],p[2],EDGE+1.8))continue;pads.push({x:p[0],y:p[1],z:p[2],s:k,r:spin(),c:['#36d187','#a1ed55','#19bca1'][i%3]});if(c===0)buds.push({x:p[0],y:p[1],z:p[2],s:k*1.2,r:spin()});}
+  scatter(lamp,std({roughness:.8}),lamps,{cast:true,far:170});const pad=new T.CircleGeometry(1,16,.25,TAU-.5);pad.rotateX(-Math.PI/2);scatter(...flower04.lily(part(pad,{color:'#ffffff'})),pads,{far:120});
+  const bud=[];for(const [n,r,t] of [[7,.42,.95],[6,.3,.5]])for(let j=0;j<n;j++){const a=j/n*TAU+t;bud.push(part(new T.SphereGeometry(.2,7,5),{at:[Math.cos(a)*r*.62,.26+(1-t)*.24,Math.sin(a)*r*.62],turn:[0,-a,-t],size:[.62,1.5,.95],color:'#ff9fc4',paint:(c,x,y)=>c.lerp(new T.Color('#fff4fa'),clamp(1-(y-.1)*1.6))}));}bud.push(part(new T.SphereGeometry(.13,8,6),{at:[0,.32,0],color:'#ffd45a'}));const material04=flower04.lotus(bud)[1];scatter(join(bud),material04,buds,{far:120});
 }
 // 커다란 손님: 멀리서도 보이는 구간의 얼굴
 const giants=[];
@@ -160,9 +568,9 @@ const giants=[];
 }
 // ---- 단풍 협곡: 길을 가로지른 바위문 ----
 {
-  const n=nd(along(482)),R=[[-1,0],[-.99,.2],[-.93,.45],[-.8,.7],[-.55,.9],[-.2,1.0],[.2,1.01],[.55,.92],[.8,.72],[.93,.46],[.99,.2],[1,0]],W=EDGE+6.6,Ht=13.6,curve=new T.CatmullRomCurve3(R.map(([x,y])=>new T.Vector3(x*W,y*Ht-.6,0))),NU=72,NV=20,g=surface(NU,NV,(u,v)=>{const c=curve.getPoint(u),t=curve.getTangent(u),a=v*TAU,nx=-t.y,ny=t.x,th=2.7+.8*Math.abs(u-.5)*2,f=q=>Math.sign(q)*Math.abs(q)**.72,k=1+.12*Math.sin(u*31+Math.cos(a)*2)+.09*Math.sin(u*17+a*3),e=f(Math.cos(a))*th*k,l=f(Math.sin(a))*th*1.75*k;return [c.x+nx*e,c.y+ny*e,l];}),lo=new T.Color('#8a5560'),hi=new T.Color('#f0c8a2'),gr=new T.Color('#dcae42'),q=part(g,{uv:true,paint:(c,x,y,z,nx,ny)=>{c.copy(lo).lerp(hi,clamp(.3+y/26+ny*.35));if(ny>.55)c.lerp(gr,smooth(.55,.75,ny));}}),uv=q.attributes.uv,p=q.attributes.position;for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)*9,uv.getY(i)*2.4);add(local(q,at(n,0),n.a+Math.PI),rockMat,{cast:true});
+  const n=nd(along(482)),R=[[-1,0],[-.99,.2],[-.93,.45],[-.8,.7],[-.55,.9],[-.2,1.0],[.2,1.01],[.55,.92],[.8,.72],[.93,.46],[.99,.2],[1,0]],W=EDGE+6.6,Ht=13.6,curve=new T.CatmullRomCurve3(R.map(([x,y])=>new T.Vector3(x*W,y*Ht-.6,0))),NU=72,NV=20,g=surface(NU,NV,(u,v)=>{const c=curve.getPoint(u),t=curve.getTangent(u),a=v*TAU,nx=-t.y,ny=t.x,th=2.7+.8*Math.abs(u-.5)*2,f=q=>Math.sign(q)*Math.abs(q)**.72,k=1+.12*Math.sin(u*31+Math.cos(a)*2)+.09*Math.sin(u*17+a*3),e=f(Math.cos(a))*th*k,l=f(Math.sin(a))*th*1.75*k;return [c.x+nx*e,c.y+ny*e,l];}),lo=new T.Color('#8a5560'),hi=new T.Color('#f0c8a2'),gr=new T.Color('#dcae42'),q=part(g,{uv:true,paint:(c,x,y,z,nx,ny)=>{c.copy(lo).lerp(hi,clamp(.3+y/26+ny*.35));if(ny>.55)c.lerp(gr,smooth(.55,.75,ny));}}),uv=q.attributes.uv,p=q.attributes.position;for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)*9,uv.getY(i)*2.4);add(local(rock04.arch(q),at(n,0),n.a+Math.PI),rockMat,{cast:true});
   // 바위문 위의 단풍
-  const kind=KINDS.maple,c=crown(kind.list,kind.cols,2,5),l=[];for(const [x,s] of [[-9,1.1],[-2.5,.95],[4.5,1.25],[11,1.0]]){const o=at(n,x),up=Ht*(1-(Math.abs(x)/W)**3.2)+1.2;l.push({x:o[0],y:n.y+up-.2,z:o[2],s,r:x});}scatter(c,leafMat,l,{cast:true});scatter(trunk(4,kind.r,kind.bark),plain,l,{cast:true});
+  const kind=KINDS.maple,c=crown(kind.list,kind.cols,2,5),l=[];for(const [x,s] of [[-9,1.1],[-2.5,.95],[4.5,1.25],[11,1.0]]){const o=at(n,x),up=Ht*(1-(Math.abs(x)/W)**3.2)+1.2;l.push({x:o[0],y:n.y+up-.2,z:o[2],s,r:x});}scatter(...tree04.crown(c,'maple'),l,{cast:true});scatter(...tree04.trunk(trunk(4,kind.r,kind.bark)),l,{cast:true});
 }
 // ---- 대숲 어귀의 장승 두 기, 돌탑 ----
 {
@@ -173,7 +581,7 @@ const giants=[];
     return join(g);};
   const list=[[],[]];[[618,1.3],[694,1.05],[742,1.05],[790,1.3]].forEach(([m,k])=>{for(const s of [-1,1]){const o=outer(along(m));if(o&&s!==o)continue;const n=nd(along(m)),p=at(n,s*(EDGE+2.2)),y=land(p[0],p[2]);list[s>0?0:1].push({x:p[0],y,z:p[2],s:k,r:n.a+Math.PI+s*.55});}});
   scatter(totem(true),std({roughness:.6}),list[0],{cast:true});scatter(totem(false),std({roughness:.6}),list[1],{cast:true});
-  const cairn=join([[1,.45],[.82,1.15],[.62,1.75],[.45,2.22],[.3,2.6],[.2,2.9]].map(([r,y],i)=>part(blob(1,.1,i),{at:[(i%2?.06:-.05),y,.03*i],size:[r,r*.5,r*.92],turn:[0,i,0],color:['#cfc9c6','#b8b0b4','#ddd6cf'][i%3],paint:(c,x,Y,z,nx,ny)=>c.multiplyScalar(mix(.66,1.08,ny*.5+.5))}))),cs=[];for(const [m,s] of [[640,-1],[655,1],[706,1],[724,1],[760,1],[776,-1]]){const p=at(nd(along(m)),s*(EDGE+2)),y=land(p[0],p[2]);cs.push({x:p[0],y:y-.1,z:p[2],s:rnd(.8,1.15),r:m});}scatter(cairn,std({roughness:.9}),cs,{cast:true});
+  const cairn=join([[1,.45],[.82,1.15],[.62,1.75],[.45,2.22],[.3,2.6],[.2,2.9]].map(([r,y],i)=>part(blob(1,.1,i),{at:[(i%2?.06:-.05),y,.03*i],size:[r,r*.5,r*.92],turn:[0,i,0],color:['#cfc9c6','#b8b0b4','#ddd6cf'][i%3],paint:(c,x,Y,z,nx,ny)=>c.multiplyScalar(mix(.66,1.08,ny*.5+.5))}))),cs=[];for(const [m,s] of [[640,-1],[655,1],[706,1],[724,1],[760,1],[776,-1]]){const p=at(nd(along(m)),s*(EDGE+2)),y=land(p[0],p[2]);cs.push({x:p[0],y:y-.1,z:p[2],s:rnd(.8,1.15),r:m});}scatter(...rock04.stack(cairn),cs,{cast:true});
 }
 // ---- 꽃밭 언덕: 해바라기밭, 허수아비, 물레방아 ----
 {
@@ -181,7 +589,7 @@ const giants=[];
   for(let i=z.from+3;i<z.from+z.span-2;i+=1.15)for(const s of [-1,1])for(let r=0;r<7;r++){const o=outer(Math.round(i));if(o&&s!==o&&r<2&&rnd()<.5)continue;if(((i-z.from)/9|0)%3===2&&s<0)continue;const q=spot(i+rnd(-.3,.3),s,EDGE+2.3+r*1.75+rnd(-.4,.4));if(!q||!clear(q.x,q.z,EDGE+1.9)||giants.some(g=>Math.hypot(g[0]-q.x,g[2]-q.z)<5.4)||seats.some(g=>Math.hypot(g.x-q.x,g.z-q.z)<5))continue;suns.push({x:q.x,y:q.y-.05,z:q.z,s:rnd(.9,1.3)*(r?1.12:.92),r:nd(i).a+Math.PI+s*.55+rnd(-.4,.4)});}
   const bloom=[part(tube([[0,0,0],[.05,1.1,-.04],[0,2.1,.06]],.05,3,4),{color:'#5fa034'})];for(const [s,y] of [[1,.8],[-1,1.25]])bloom.push(part(new T.CircleGeometry(.36,6),{at:[s*.36,y,.03],turn:[-1.1,0,s*.35],size:[1.2,.62,1],color:'#74bf3a'}));
   for(let j=0;j<11;j++){const a=j/11*TAU;bloom.push(part(new T.CircleGeometry(.25,4),{at:[Math.cos(a)*.5,2.2+Math.sin(a)*.5,.14],turn:[-.12,0,a],size:[1.35,.72,1],color:j%2?'#ffc92e':'#ffdf4a'}));}bloom.push(part(new T.SphereGeometry(.34,8,4),{at:[0,2.2,.13],size:[1,1,.42],color:'#8a4a22',paint:(c,x,y,zz)=>{if(zz>.24)c.set('#b56a30');}}));
-  scatter(join(bloom),both,suns,{cell:70,far:150});
+  const material04=flower04.sunflower(bloom)[1];scatter(join(bloom),material04,suns,{cell:70,far:150});
   // 허수아비
   const straw=[part(new T.CylinderGeometry(.09,.09,3.4,7),{at:[0,1.7,0],color:'#8a5a38'}),part(new T.CylinderGeometry(.08,.08,3,7),{at:[0,2.45,0],turn:[0,0,Math.PI/2],color:'#8a5a38'}),part(new T.CylinderGeometry(.42,.72,1.5,12),{at:[0,1.95,0],color:'#e5483c'}),part(new T.SphereGeometry(.5,14,10),{at:[0,3.2,0],color:'#f7dfae'}),part(new T.ConeGeometry(1.05,.75,16,1),{at:[0,3.78,0],color:'#e0ac4e'}),...[-1,1].flatMap(s=>[part(new T.CylinderGeometry(.24,.3,1.1,10),{at:[s*.75,2.45,0],turn:[0,0,Math.PI/2],color:'#e5483c'}),part(new T.ConeGeometry(.2,.5,7),{at:[s*1.55,2.45,0],turn:[0,0,s*Math.PI/2],color:'#f2cf74'}),part(new T.SphereGeometry(.055,6,5),{at:[s*.17,3.24,.47],color:'#3a2430'})]),part(tube([[-.13,3.06,.46],[0,3.0,.49],[.13,3.06,.46]],.022,6,5),{color:'#a8322a'})],crows=[];
   for(const [m,s] of [[812,-1],[866,1],[904,-1]]){const q=spot(along(m),s,EDGE+4.2);if(q)crows.push({x:q.x,y:q.y+.6,z:q.z,s:1.25,r:nd(along(m)).a+Math.PI+s*.6});}scatter(join(straw),both,crows,{cast:true});

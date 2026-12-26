@@ -1782,6 +1782,17 @@ def check_kart(browser, url):
             return [b.width, b.height, b.left >= field.left && b.right <= field.right && b.top >= field.top && b.bottom <= field.bottom];
         }""", selector)
         assert min(box[:2]) >= 44 and box[2], (selector, box)
+    # The running clock only edits its letters. Swapping nodes would restyle the whole page in every frame.
+    swaps, clock = page.evaluate("""async () => {
+        let nodes = 0;
+        const seen = new MutationObserver(list => nodes += list.length), from = kart.state.race.time;
+        seen.observe(document.querySelector('.adv-play'), {childList: true, subtree: true});
+        await new Promise(ok => setTimeout(ok, 1500));
+        seen.disconnect();
+        return [nodes, kart.state.race.time - from];
+    }""")
+    assert clock > .3 and swaps <= 2, (swaps, clock)
+    assert page.locator("#world").evaluate("node => getComputedStyle(node).visibility") == "hidden"
     # Two fingers: the drift goes on after its button is released.
     touch, fingers = ctx.new_cdp_session(page), {}
     def finger(kind, name, selector=None):

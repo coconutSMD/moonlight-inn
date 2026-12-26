@@ -75,11 +75,11 @@ const puffTex=paint(512,128,(g)=>{g.clearRect(0,0,512,128);
   g.fillStyle='#fff';g.shadowColor='#fff';g.shadowBlur=4;g.beginPath();g.arc(448,64,34,0,TAU);g.fill();});
 const pMat=new T.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{zoom:{value:600},map:{value:puffTex}},
   // 불똥은 날아가는 쪽으로 눕고, 카메라에 닿을 만큼 가까운 연기는 스러져 앞을 가리지 않는다
-  vertexShader:'attribute vec4 tint;attribute float size,kind,spin;attribute vec3 go;uniform float zoom;varying vec4 c;varying float k;varying vec2 r;void main(){c=tint;k=kind;vec4 p=modelViewMatrix*vec4(position,1.);c.a*=smoothstep(1.6,4.2,-p.z);float round=kind<1.5?1.:0.;gl_Position=projectionMatrix*vec4(p.xyz*(1.-min(.8,size*mix(.5,1.,round)/max(.5,-p.z))),1.);gl_PointSize=size*zoom/max(.5,-p.z);float a=spin;if(kind>1.5&&kind<2.5){vec3 v=mat3(modelViewMatrix)*go;vec2 d=v.xy*-p.z+p.xy*v.z;a=atan(d.y,d.x);}r=vec2(cos(a),sin(a));}',
-  fragmentShader:'uniform sampler2D map;varying vec4 c;varying float k;varying vec2 r;void main(){vec2 q=vec2(gl_PointCoord.x-.5,.5-gl_PointCoord.y);if(dot(q,q)>.25)discard;q=vec2(q.x*r.x+q.y*r.y,q.y*r.x-q.x*r.y);vec4 t=texture2D(map,vec2((q.x+.5+floor(k+.5))*.25,q.y+.5));gl_FragColor=vec4(c.rgb*t.rgb,c.a*t.a);if(gl_FragColor.a<.01)discard;}'});
+  vertexShader:'attribute vec4 tint;attribute float size,kind,spin;attribute vec3 go;uniform float zoom;varying vec4 c;varying float k;varying vec2 r;void main(){c=tint;k=kind;vec4 p=modelViewMatrix*vec4(position,1.);c.a*=smoothstep(1.6,4.2,-p.z);float shape07=mod(kind,4.);float round=shape07<1.5?1.:0.;gl_Position=projectionMatrix*vec4(p.xyz*(1.-min(.8,size*mix(.5,1.,round)/max(.5,-p.z))),1.);gl_PointSize=size*zoom/max(.5,-p.z);float a=spin;if(shape07>1.5&&shape07<2.5){vec3 v=mat3(modelViewMatrix)*go;vec2 d=v.xy*-p.z+p.xy*v.z;a=atan(d.y,d.x);}r=vec2(cos(a),sin(a));}',
+  fragmentShader:'uniform sampler2D innStreak;uniform sampler2D innMist;uniform sampler2D innSpark;uniform sampler2D map;varying vec4 c;varying float k;varying vec2 r;void main(){vec2 q=vec2(gl_PointCoord.x-.5,.5-gl_PointCoord.y);if(dot(q,q)>.25)discard;q=vec2(q.x*r.x+q.y*r.y,q.y*r.x-q.x*r.y);if(k>8.){vec4 a=texture2D(innStreak,q+.5);gl_FragColor=vec4(mix(c.rgb,vec3(1.),.43*a.a),a.a*c.a);return;}if(k>3.5){vec4 a;if(k>5.5){a=texture2D(innSpark,q+.5);}else{a=texture2D(innMist,vec2((q.x+.5+floor(k-3.5))*.5,q.y+.5));}gl_FragColor=vec4(a.rgb,c.a*a.a);return;}vec4 t=texture2D(map,vec2((q.x+.5+floor(k+.5))*.25,q.y+.5));gl_FragColor=vec4(c.rgb*t.rgb,c.a*t.a);if(gl_FragColor.a<.01)discard;}'});
 const pMesh=new T.Points(pGeo,pMat);pMesh.frustumCulled=false;pMesh.renderOrder=4;scene.add(pMesh);
 let puffAt=0,owed=0,bumped=0;const kartGo=[0,0,0];
-function puff(at,vel,color,size,life,grow,kind=0){Object.assign(puffs[puffAt],{p:[...at],v:vel,c:color,size,life,full:life,grow,kind:kind||(Math.random()<.5?0:1),spin:(Math.random()-.5)*1.1});puffAt=(puffAt+1)%PUFFS;}
+function puff(at,vel,color,size,life,grow,kind=0,ink07=0){Object.assign(puffs[puffAt],{p:[...at],v:vel,c:color,size,life,ink07,full:life,grow,kind:kind||(Math.random()<.5?0:1),spin:(Math.random()-.5)*1.1});puffAt=(puffAt+1)%PUFFS;}
 const SMOKE=[1,1,1],SPARK=[1,.74,.16],BLUE=[.5,.82,1],LINE=2,DOT=3,r=()=>Math.random()-.5;
 // 카트를 얼마나 따라가는지(keep)와 거기서 옆, 위, 뒤로 튀는 빠르기
 function toss(k,keep,side,up,back=0){const c=Math.cos(k.way),n=Math.sin(k.way),f=k.v*keep-back;return [n*f+c*side,up,c*f-n*side];}
@@ -88,10 +88,10 @@ function emit(k,dt){
   kartGo[0]=Math.sin(k.way)*k.v;kartGo[2]=Math.cos(k.way)*k.v;
   owed+=dt*(k.drifting?34+deep*56:fast?38:k.offroad&&k.v>8?36:Math.abs(k.v)<4?6:0);
   while(owed>1){owed--;const s=Math.random()<.5?-1:1,at=rear(k,s);
-    if(k.drifting&&Math.random()<.36){at[1]+=.06;puff(at,toss(k,.72,s*(1+Math.random()*4)+r()*3,2.2+Math.random()*4,Math.random()*4),SPARK,.5,.3,0,LINE);}
-    else if(k.drifting){at[1]+=.12;puff(at,toss(k,.62,s*(1.2+Math.random()*1.6)+r()*1.4,.7+Math.random()*1.1),SMOKE,.5+deep*.22,.42+Math.random()*.16,1.5);}
+    if(k.drifting&&Math.random()<.36){at[1]+=.06;puff(at,toss(k,.72,s*(1+Math.random()*4)+r()*3,2.2+Math.random()*4,Math.random()*4),SPARK,.91,.3,0,LINE,4);}
+    else if(k.drifting){at[1]+=.12;puff(at,toss(k,.62,s*(1.2+Math.random()*1.6)+r()*1.4,.7+Math.random()*1.1),SMOKE,.53+deep*.31,.42+Math.random()*.16,1.65,0,4);}
     else if(k.offroad&&!fast)puff(at,toss(k,.4,r()*4,2+Math.random()*2.4),grit[Math.random()<.5?0:1],.2,.5,.2,DOT);
-    else if(fast){const b=2.5*fit,o=s*.33*fit,x=k.x-Math.sin(k.a)*b+Math.cos(k.a)*o,z=k.z-Math.cos(k.a)*b-Math.sin(k.a)*o;puff([x,H(x,z)+.62*fit+r()*.2,z],toss(k,.62,r()*4.5,.4+r()*3,Math.max(0,16-k.v)),big?SPARK:BLUE,.4,.26,0,LINE);}
+    else if(fast){const b=2.5*fit,o=s*.33*fit,x=k.x-Math.sin(k.a)*b+Math.cos(k.a)*o,z=k.z-Math.cos(k.a)*b-Math.sin(k.a)*o;puff([x,H(x,z)+.62*fit+r()*.2,z],toss(k,.62,r()*4.5,.4+r()*3,Math.max(0,16-k.v)),big?SPARK:BLUE,.71,.26,0,LINE,8);}
     else{const b=2.1*fit,o=s*.33*fit,x=k.x-Math.sin(k.a)*b+Math.cos(k.a)*o,z=k.z-Math.cos(k.a)*b-Math.sin(k.a)*o;puff([x,H(x,z)+.6*fit,z],toss(k,1,r()*.3,.5+Math.random()*.4,.5),SMOKE,.2,.7,1.6);}
   }
   // 벽에 부딪힌 쪽에서 불똥과 먼지가 튄다. 벽은 길 가운데에서 카트 쪽으로 더 나간 곳에 있다
@@ -107,7 +107,7 @@ function drift(dt){
   puffs.forEach((q,i)=>{
     q.life-=dt;if(q.life<=0){pSize[i]=0;pPos[i*3+1]=-99;return;}
     for(let j=0;j<3;j++){q.p[j]+=q.v[j]*dt;pPos[i*3+j]=q.p[j];q.v[j]*=1-dt*1.6;}
-    const t=q.life/q.full;pSize[i]=q.size*fit*(1+q.grow*(1-t));pKind[i]=q.kind;pSpin[i]=q.spin+(1-t)*.5*Math.sign(q.spin);for(let j=0;j<3;j++)pGo[i*3+j]=q.v[j]-kartGo[j];pCol.set([...q.c,q.kind>1?Math.min(1,t*2):Math.min(.86,t*1.9)],i*4);
+    const t=q.life/q.full;pSize[i]=q.size*fit*(1+q.grow*(1-t));pKind[i]=q.kind+q.ink07;pSpin[i]=q.spin+(1-t)*.5*Math.sign(q.spin);for(let j=0;j<3;j++)pGo[i*3+j]=q.v[j]-kartGo[j];pCol.set([...q.c,q.kind>1?Math.min(1,t*2):Math.min(.86,t*1.9)],i*4);
   });
   for(const n of ['position','tint','size','kind','spin','go'])pGeo.attributes[n].needsUpdate=true;
 }
@@ -126,10 +126,188 @@ function trail(k,on){
   if(!on){tails.length=0;tail.visible=false;return;}
   kart.body.updateWorldMatrix(true,false);const now=[1,-1].map(s=>new T.Vector3(s*.95,.9,-1.86).applyMatrix4(kart.body.matrixWorld));
   if(!tails.length||now[0].distanceTo(tails[0][0])>.55){tails.unshift(now);if(tails.length>TAIL)tails.pop();}
-  for(let s=0;s<2;s++)for(let i=0;i<TAIL;i++){const p=i?tails[Math.min(i,tails.length-1)][s]:now[s],thin=.062*(1-i/TAIL),x=Math.cos(yaw)*thin,z=-Math.sin(yaw)*thin,at=(s*TAIL+i)*6;tailPos.set([p.x+x,p.y,p.z+z,p.x-x,p.y,p.z-z],at);}
+  for(let s=0;s<2;s++)for(let i=0;i<TAIL;i++){const p=i?tails[Math.min(i,tails.length-1)][s]:now[s],thin=.166*(1-i/TAIL)**.81,x=Math.cos(yaw)*thin,z=-Math.sin(yaw)*thin,at=(s*TAIL+i)*6;tailPos.set([p.x+x,p.y,p.z+z,p.x-x,p.y,p.z-z],at);}
   tailGeo.attributes.position.needsUpdate=true;tail.visible=true;
 }
 burst.visible=shine.visible=false;burst.renderOrder=2;shine.renderOrder=5;burst.rotation.order='YXZ';scene.add(burst,shine);let ringAge=1;
+// RGBA 무늬는 코스 생성 때 한 번만 그린다. 좌표계는 중앙 (0,0), 모서리 (±1,±1).
+function flareArt07(paint,list){
+  const art={}, {abs,atan2,ceil,cos,exp,floor,hypot,max,min,PI,pow,sin,sqrt}=Math,TAU=2*PI;
+  const sat=x=>min(1,max(0,x)),smooth=(a,b,x)=>{const u=sat((x-a)/(b-a));return u*u*(3-2*u)};
+  const gauss=x=>exp(-x*x),line=(v,w,a)=>1-smooth(w-a,w+a,abs(v));
+  function tile(name,w,h,sample,options={}){
+    const texture=paint(w,h,ctx=>{
+      const img=ctx.createImageData(w,h),d=img.data;
+      for(let j=0,i=0;j<h;j++)for(let k=0;k<w;k++,i+=4){
+        const x=(k+.5)*2/w-1,y=(j+.5)*2/h-1;
+        const v=sample(x,y);
+        d[i]=v[0];d[i+1]=v[1];d[i+2]=v[2];d[i+3]=sat(v[3])*255;
+      }
+      ctx.putImageData(img,0,0);
+    },options);
+    texture.name='Inn07/'+name;art[name]=texture;
+  }
+  const api={tile,abs,atan2,ceil,cos,exp,floor,hypot,max,min,PI,pow,sin,sqrt,TAU,sat,smooth,gauss,line};
+  for(const fn of list)fn(api);
+  return art;
+}
+function flareSwap07(dst,src){
+  dst.image=src.image;dst.name=src.name;dst.needsUpdate=true;src.dispose?.();
+}
+
+// 두 배기구의 기존 입체 화염을 사용한다. 냉색 순간 부스터와 온색 일반·출발 부스터.
+function art_jet({tile,abs,gauss,hypot,smooth}){
+  tile('jet_bloom',256,256,(x,y)=>{
+    const u=abs(x),r=hypot(x,y);
+    const body=gauss(hypot((u-.168)/.244,y/.29)),wash=gauss(r/.61);
+    const lens=.42*gauss(y/.026)*gauss(x/.59);
+    return [255,255,255,(.58*body+.42*wash+lens)*smooth(1,.8,r)];
+  });
+  tile('jet_streak',192,192,(x,y)=>{
+    const u=abs(y),a=(x+1)*.5;
+    const tip=gauss(hypot(x-.61,y)/.124),hot=gauss(y/(.014+.062*a));
+    return [255,255,255,smooth(-.94,.23,x)*smooth(.856,.62,x)*(hot+.42*gauss(u/.14)+tip)];
+  },{plain:true});
+}
+function init_jet(f){
+  flareSwap07(f.shine.material.map,f.art.jet_bloom);
+  f.pMat.uniforms.innStreak={value:f.art.jet_streak};
+  const nozzle=f.kart.body.children.filter(m=>m.material?.isShaderMaterial&&m.material.uniforms.seed&&m.material.uniforms.c3);
+  if(nozzle.length!==2)throw Error('07 배기구 모형이 달라졌습니다.');
+  for(const m of nozzle){
+    const g=m.material;
+    g.vertexShader=`uniform float time,seed;
+      varying float t;
+      varying vec3 n,e;
+      void main(){
+        vec3 p=position;t=clamp(-p.z,0.,1.);
+        float a=t*16.-time*33.+seed;
+        p.xy*=1.03+t*.27+t*(.095*sin(a)+.055*sin(1.6*a));
+        p.x+=t*t*(.031*sin(a)+.013*sin(a*1.33));
+        p.y+=t*t*(.036*sin(a*.75)+.015*cos(a));
+        p.z*=1.16+.042*sin(time*31.+seed);
+        vec4 v=modelViewMatrix*vec4(p,1.);
+        n=normalMatrix*normal;e=-v.xyz;gl_Position=projectionMatrix*v;
+      }`;
+    g.fragmentShader=`uniform vec3 c0,c1,c2,c3;
+      uniform float time,seed;
+      varying float t;
+      varying vec3 n,e;
+      void main(){
+        float f=abs(dot(normalize(n),normalize(e)));
+        float ring=.5+.5*cos(22.*t-32.*time+seed);
+        float h=clamp(f*(1.18-.68*t)+.07*ring-.07*t,0.,1.);
+        vec3 edge=mix(c3,c2,smoothstep(.025,.21,h));
+        vec3 core=mix(c1,c0,smoothstep(.34,.56,h));
+        vec3 col=mix(edge,core,smoothstep(.19,.34,h));
+        col+=vec3(.115,.155,.21)*pow(ring,5.)*smoothstep(.16,.65,h);
+        float alpha=(.32+.68*smoothstep(0.,.16,h))*(1.-smoothstep(.77,1.,t));
+        gl_FragColor=vec4(col,alpha);
+      }`;
+    g.name='Inn07/jet';g.needsUpdate=true;
+  }
+}
+
+// 출발의 파문. 게임이 정하는 바닥의 기울기, 회전, 반경, 소멸 시간을 따른다.
+function art_pulse({tile,hypot,abs,atan2,TAU,PI,sin,cos,pow,min,max,sat,line,gauss,smooth}){
+  tile('pulse_orbit',512,512,(x,y)=>{
+    const r=hypot(x,y),a=atan2(y,x),sw=cos(3*a-.55),b=sin(6*a+.65);
+    const main=line(r-.839,.014+.012*(.5+.5*sw),.005);
+    const edge=line(r-.936,.006,.004)*smooth(-.36,.2,b);
+    const chase=line(r-.744-.06*sin(a*3),.012,.005)*smooth(-.25,.8,cos(3*a+.3));
+    const tip=abs(sin(a*4))*.15+abs(r-.92)*.58;
+    const glint=1-smooth(.022,.026,tip);
+    const rad=.57*gauss((r-.838)/.074)+.27*gauss((r-.769)/.18);
+    return [255,255,255,(main+.78*edge+chase+glint+rad)*smooth(1,.975,r)];
+  });
+  tile('pulse_star',384,384,(x,y)=>{
+    const X=abs(x),Y=abs(y),r=hypot(x,y);
+    const ray=(u,v,w,h)=>1-smooth(.96,1.04,Math.sqrt(u/w)+Math.sqrt(v/h));
+    const core=ray(X,Y,.975,.82),fork=ray(abs(x-y)*.707,abs(x+y)*.707,.49,.45);
+    const halo=gauss(r/.3),lens=gauss(Y/.025)*gauss(X/.61);
+    let motes=0;
+    for(const [u,v,s] of [[-.52,-.26,.122],[.39,-.39,.098],[.51,.21,.127],[-.36,.31,.069]]){
+      motes+=ray(abs(x-u),abs(y-v),s*.73,s);
+    }
+    return [255,255,255,smooth(1,.92,r)*(core+.81*fork+.75*halo+.73*lens+motes)];
+  });
+}
+function init_pulse(f){
+  flareSwap07(f.burst.material.map,f.art.pulse_orbit);
+  flareSwap07(f.star.material.map,f.art.pulse_star);
+}
+
+// 같은 두 뒷등, 같은 22개 지점 위에 흰 중심과 산호색 가장자리를 그린다.
+function art_ribbon({tile,abs,gauss,smooth,sat}){
+  tile('ribbon',128,256,(x,y)=>{
+    const u=abs(x),t=(1-y)*.5;
+    const core=gauss(u/.245),glow=gauss(u/.68),rim=gauss((u-.68)/.071);
+    const alpha=(core+.63*glow+.36*rim)*smooth(1,.86,u);
+    return [255,52+67*(1-t)+core*153,65+54*t+core*164,alpha];
+  });
+}
+function init_ribbon(f){
+  const {T,tailGeo,tail,TAIL,tailCol,art}=f;
+  const uv=new Float32Array(2*TAIL*2*2);
+  for(let i=0;i<4*TAIL;i++){
+    const s=(i>>1)%TAIL/(TAIL-1);
+    uv[i*2]=i%2;uv[i*2+1]=s;
+    tailCol.set([1,1,1,.99*(1-s)**.87],i*4);
+  }
+  tailGeo.setAttribute('uv',new T.BufferAttribute(uv,2));
+  tail.material.map=art.ribbon;tail.material.needsUpdate=true;
+}
+
+// 미끄러질 때만 변경한다. 정차 연기, 급출발 연기, 벽에 부딪힐 때의 먼지는 기존 그림을 쓴다.
+function art_drift({tile,hypot,min,max,floor,abs,gauss,sat,sin,cos,atan2,smooth}){
+  const lobes=[
+    [[-.34,.17,.315],[-.1,.29,.371],[.22,.17,.359],[.38,-.025,.287],[.06,-.187,.409],[-.25,-.2,.322],[-.48,-.02,.22]],
+    [[-.29,.095,.38],[.03,.255,.417],[.34,.064,.304],[.305,-.21,.317],[-.065,-.275,.386],[-.392,-.22,.298]]
+  ];
+  tile('drift_mist',512,256,(a,b)=>{
+    const i=a>0?1:0,x=2*a+(i?-1:1),y=b,d=hypot(x,y);
+    let fog=1,light=1;
+    for(const [u,v,r] of lobes[i]){
+      fog=min(fog,hypot(x-u,y-v)-r);
+      light=min(light,hypot(x-u+.036,y-v+.072)-r*.9);
+    }
+    const curl=hypot(x+.025,y+.012)-.533-.057*sin(atan2(y,x)*3+i*2);
+    const rim=gauss((fog+.026)/.045),lit=smooth(.023,-.16,light),white=sat(lit+.56*rim);
+    const body=smooth(.049,-.07,fog)*(.48+.24*white+.09*y);
+    const stroke=gauss((curl-.195)/.022)*smooth(.12,.55,x*(i?1:-1));
+    const alpha=(body+.26*rim+.52*stroke+.13*gauss(d/.77))*smooth(.978,.76,d);
+    return [144+111*white,215+40*white,255,alpha];
+  },{plain:true});
+  tile('drift_spark',192,192,(x,y)=>{
+    const v=abs(y),a=sat((x+.925)/1.54),d=hypot(x-.52,y);
+    const width=.014+.092*a;
+    const hot=smooth(width+.014,width-.009,v)*smooth(-.94,.08,x)*smooth(.765,.56,x);
+    const flare=gauss(d/.19),ray=gauss((x-.52)/.024)*gauss(v/.25),core=gauss(v/(.016+.034*a));
+    const q=sat(.92*core+.96*flare+.9*ray);
+    return [255,150+105*q,27+205*q,sat(hot+.56*flare+.86*ray+.49*gauss(v/.16)*gauss((x-.31)/.54))*smooth(.97,.81,hypot(x,y))];
+  },{plain:true});
+}
+function init_drift(f){
+  const u=f.pMat.uniforms;
+  u.innMist={value:f.art.drift_mist};u.innSpark={value:f.art.drift_spark};
+}
+
+// 원래 노면에 밀착되는 연속 UV를 유지하는 반복형 트레드.
+function art_skid({tile,abs,cos,PI,sin,gauss,smooth,line}){
+  tile('skid',128,256,(x,y)=>{
+    const u=abs(x),side=1-smooth(.85,.98,u);
+    const groove=gauss((u-.535)/.062),center=gauss(u/.08);
+    const tooth=smooth(.89,.99,cos(PI*9*y-6.5*u))*(.3+.7*u);
+    const grit=.037*sin(138*x+2*sin(11*PI*y))+.024*cos(295*x+sin(17*PI*y));
+    const rim=gauss((u-.818)/.061);
+    return [24+23*rim,27+62*rim,57+86*rim,side*(.73+grit-.18*groove-.12*center-.085*tooth)];
+  },{repeat:true});
+}
+function init_skid(f){flareSwap07(f.brush,f.art.skid);}
+
+const INN_FX07=flareArt07(paint,[art_jet,art_pulse,art_ribbon,art_drift,art_skid]);
+for(const use of [init_jet,init_pulse,init_ribbon,init_drift,init_skid])use({art:INN_FX07,T,kart,brush,tail,tailCol,TAIL,tailGeo,burst,star,shine,pMat});
+
 
 // ---- 결과 화면의 무대: 카트를 세워 두고 손님들이 둘러선다 ----
 // 카트: 길 위 자리(along, side). 카메라: 카트 앞에서 돌아간 각(az), 거리, 높이, 보는 높이, 화면에서 밀어 둘 만큼(ox, oy).
@@ -290,6 +468,7 @@ function choose(cost,up){ // cost: 지금 크기로 한 장에 든 시간. 화�
   if(next<sharp*.96||up&&(next>sharp*1.06||next===1&&sharp<1)){sharp=next;resize();}
   return sharp!==was;
 }
+window.kartDaylight?.({scene});
 return {resize,H,snap,kart,ghost,scene,cam,renderer,filmLength:END,filmWarm:[ROUND+TURN*(BLOW+.03),ROUND+TURN*.4,0],diveAt:DIVE,blowAt:ROUND+TURN*BLOW,
   follow(m){follow=m;},dress:make.dress,
   // 막 뒤에서 두 가지 크기로 그려 보고 시작할 크기를 정한다
@@ -327,7 +506,7 @@ return {resize,H,snap,kart,ghost,scene,cam,renderer,filmLength:END,filmWarm:[ROU
     lift+=(H(k.x,k.z)-lift)*(1-Math.exp(-9*dt));
     const base=cam.aspect<1?76:58;fov+=((base+(calm||film!==null?0:big?17:kind?10:clamp(k.v/44)*4))-fov)*(1-Math.exp(-5*dt));
     if(k.hit>.25&&!calm)shake=Math.max(shake,.12+.5*(k.jolt??.8));shake*=Math.exp(-7*dt);
-    if(kind>boosting){if(!calm&&film===null)pull=big?1.7:.8;ringAge=0;burst.material.color.set(big?'#ffd35a':'#8fdcff');burst.rotation.y=Math.random()*TAU;if(!calm)kickoff(k,big);}boosting=kind;pull*=Math.exp(-2.1*dt);
+    if(kind>boosting){if(!calm&&film===null)pull=big?1.7:.8;ringAge=0;burst.material.color.set(big?'#ffdb66':'#78ecff');burst.rotation.y=Math.random()*TAU;if(!calm)kickoff(k,big);}boosting=kind;pull*=Math.exp(-2.1*dt);
     const back=BACK+pull+shot*.6,up=UP-shot*1.7,turn=yaw+shot*.95,jx=(Math.random()-.5)*shake,jy=(Math.random()-.5)*shake;
     let cx=k.x-Math.sin(turn)*back,cz=k.z-Math.cos(turn)*back;const on=5;
     // 벽 곁에서 꺾어도 카메라는 울타리를 넘지 않는다. 넘어가면 울타리와 손님이 카트를 가린다.
@@ -350,7 +529,7 @@ return {resize,H,snap,kart,ghost,scene,cam,renderer,filmLength:END,filmWarm:[ROU
     spot.target.position.set(k.x,y+.7,k.z);spot.position.copy(spot.target.position).addScaledVector(SUN,95);spot.updateMatrixWorld();spot.target.updateMatrixWorld();
     trail(k,big);ringAge+=dt*2.6;kart.body.updateWorldMatrix(true,false);const jet=X.set(0,.55,-2.05).applyMatrix4(kart.body.matrixWorld);
     burst.visible=ringAge<1&&!calm;if(burst.visible){const out=1-(1-ringAge)**2.2;burst.position.set(k.x-Math.sin(k.way)*out*2,H(k.x,k.z)+.16,k.z-Math.cos(k.way)*out*2);burst.rotation.x=0;burst.scale.setScalar(fit*(big?3.6+out*6.6:2.8+out*3.2));burst.material.opacity=Math.min(big?.9:.7,(1-ringAge)*1.5);}
-    star.visible=boosting>0&&ringAge<.34&&!calm;if(star.visible){const t=ringAge/.34;star.position.copy(jet);star.quaternion.copy(cam.quaternion).multiply(FQ.setFromEuler(FE.set(0,0,.2+t*.5)));star.scale.setScalar(fit*(film!==null?1.5:big?3.2:2.2)*(.6+.55*Math.sin(Math.min(1,t*1.5)*Math.PI/2)));star.material.opacity=.95*(1-t**3);star.material.color.set(big?'#fff1b8':'#e4f7ff');}
+    star.visible=boosting>0&&ringAge<.34&&!calm;if(star.visible){const t=ringAge/.34;star.position.copy(jet);star.quaternion.copy(cam.quaternion).multiply(FQ.setFromEuler(FE.set(0,0,.2+t*.5)));star.scale.setScalar(fit*(film!==null?1.5:big?3.2:2.2)*(.6+.55*Math.sin(Math.min(1,t*1.5)*Math.PI/2)));star.material.opacity=.95*(1-t**3);star.material.color.set(big?'#fff8c5':'#d9ffff');}
     shine.visible=kind>0;if(kind){shine.position.copy(jet);shine.quaternion.copy(cam.quaternion);shine.scale.setScalar(fit*(big?4.6:3.4)*(.95+Math.random()*.1));shine.material.color.set(big?'#ff8a2e':'#3f9cff');shine.material.opacity=.4;}
     // 내 카트와 겹칠 만큼 가까우면 유령을 숨긴다.
     if(ghostPose&&Math.hypot(ghostPose.x-k.x,ghostPose.z-k.z)<2.6)ghostPose=null;

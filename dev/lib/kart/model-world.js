@@ -6,6 +6,235 @@ const {nodes,count,step,length}=track,EDGE=TUNE.half+TUNE.verge,HALF=TUNE.half,V
 const lambert=(o={})=>new T.MeshLambertMaterial({vertexColors:true,...o}),std=(o={})=>new T.MeshStandardMaterial({vertexColors:true,roughness:.7,envMap:env,envMapIntensity:.45,...o});
 const add=(geo,mat,{cast=false,get=true,to=scene}={})=>{const m=new T.Mesh(geo,mat);m.castShadow=cast;m.receiveShadow=get;to.add(m);return m;};
 const zones=window.courseZones(track);
+// 03 | 모량여관 표지용 도형. 색은 0xRRGGBB, 좌표는 원화 기준이다.
+// 같은 함수를 게임 캔버스와 PNG 내보내기에 사용한다. 외부 이미지와 웹폰트는 필요 없다.
+function innInk(paint,name,W,H,scale,repeat,draw){
+  const tex=paint(W*scale,H*scale,(g,w,h)=>{
+    const image=g.createImageData(w,h), d=image.data;
+    const mix=(a,b,t)=>{t=Math.min(1,Math.max(0,t));const s=1-t;
+      return Math.round((a>>16)*s+(b>>16)*t)<<16|Math.round((a>>8&255)*s+(b>>8&255)*t)<<8|Math.round((a&255)*s+(b&255)*t);};
+    const grad=(a,b,c,e)=>y=>mix(c,e,(y-a)/(b-a));
+    const i=v=>Math.ceil(v*scale-.5);
+    function span(y,l,r,col){
+      if(y<0||y>=h)return;
+      const c=typeof col==='function'?col((y+.5)/scale):col;
+      const a=Math.max(0,i(l)),b=Math.min(w,i(r)),R=c>>16,G=c>>8&255,B=c&255;
+      let p=(y*w+a)*4;
+      for(let x=a;x<b;x++,p+=4){d[p]=R;d[p+1]=G;d[p+2]=B;d[p+3]=255;}
+    }
+    function rect(x,y,a,b,c,r=0){
+      for(let v=Math.max(0,i(y));v<Math.min(h,i(y+b));v++){
+        let t=(v+.5)/scale-y,k=Math.max(0,r-t,r-b+t),off=r-Math.sqrt(Math.max(0,r*r-k*k));
+        span(v,x+off,x+a-off,c);
+      }
+    }
+    function disc(x,y,r,c){rect(x-r,y-r,2*r,2*r,c,r);}
+    function poly(P,c){
+      const Y=P.map(z=>z[1]),top=Math.max(0,i(Math.min(...Y))),bottom=Math.min(h,i(Math.max(...Y)));
+      for(let k=top;k<bottom;k++){
+        const y=(k+.5)/scale,cuts=[];let last=P.at(-1);
+        for(const t of P){
+          if((last[1]>y)!==(t[1]>y))cuts.push(last[0]+(t[0]-last[0])*(y-last[1])/(t[1]-last[1]));
+          last=t;
+        }
+        cuts.sort((a,b)=>a-b);for(let j=1;j<cuts.length;j+=2)span(k,cuts[j-1],cuts[j],c);
+      }
+    }
+    function stroke(P,size,c){
+      const r=size*.5;let prev;
+      for(const [x,y] of P){
+        if(prev){const [a,b]=prev,mag=Math.hypot(x-a,y-b)||1,u=(b-y)*r/mag,v=(x-a)*r/mag;
+          poly([[a+u,b+v],[x+u,y+v],[x-u,y-v],[a-u,b-v]],c);}
+        disc(x,y,r,c);prev=[x,y];
+      }
+    }
+    function bloom(x,y,r){
+      disc(x,y,r,0x0a2357);disc(x,y,.9*r,grad(y-r,y+r,0xfffaab,0xff9c18));
+      disc(x,y,.76*r,grad(y-r,y+r,0x226ada,0x0b2254));
+      for(let k=0;k<5;k++){const t=k*2*Math.PI/5;
+        disc(x+r*.37*Math.sin(t),y-r*.37*Math.cos(t),r*.255,grad(y-r*.4,y+r*.6,0xffffff,0xffccdc));}
+      disc(x,y,r*.20,0xf28737);disc(x,y,r*.13,0xffef7c);
+    }
+    draw({rect,disc,poly,stroke,mix,grad,bloom,w,h,d});
+    g.putImageData(image,0,0);
+  },{repeat});
+  tex.name='Inn03/'+name;
+  return tex;
+}
+// 한 무늬에 화살표 두 개. 원본 텍스처와 같은 가로 방향을 사용한다.
+function innArrowTexture(paint,dir){
+  return innInk(paint,dir>0?'arrow_right':'arrow_left',512,256,1,true,({rect,poly,disc,grad,w,h,d})=>{
+    rect(0,0,512,256,grad(0,256,0x15284e,0x081229));
+    rect(0,0,512,5,0x7ce9ff);
+    rect(0,5,512,11,grad(5,16,0xfffcaf,0xffb822));
+    rect(0,18,512,4,0x5c687b);
+    rect(0,234,512,4,0x304d78);
+    rect(0,240,512,11,grad(240,251,0xffdf48,0xff9616));
+    rect(0,251,512,5,0x162c49);
+    for(const x of [0,256]){
+      rect(x,22,3,212,0x081128);
+      rect(x+3,22,2,212,0x233857);
+      for(const y of [36,219]){
+        disc(x+15,y,6,0x02091a);disc(x+15,y-1,3.5,0x8da5c2);
+      }
+      const wing=[[30,35],[139,35],[229,127],[139,218],[30,218],[118,127]];
+      poly(wing.map(([u,v])=>[x+u+3,v+7]),0x040f26);
+      poly(wing.map(([u,v])=>[x+u,v]),grad(35,218,0xfff575,0xffa00a));
+      poly([[x+42,41],[x+137,41],[x+221,127],[x+136,207],[x+47,207],[x+127,127]],grad(40,208,0xfffd9b,0xffcd18));
+      poly([[x+40,40],[x+136,40],[x+147,51],[x+51,51]],0xffffd7);
+      poly([[x+121,136],[x+201,136],[x+134,204],[x+55,204]],grad(136,204,0xffce15,0xffe436));
+    }
+    if(dir<0)for(let y=0;y<h;y++)for(let x=0;x<w/2;x++){
+      let a=4*(y*w+x),b=4*(y*w+w-1-x);
+      for(let k=0;k<4;k++){const q=d[a+k];d[a+k]=d[b+k];d[b+k]=q;}
+    }
+  });
+}
+// 기존 코스 생성 중 방향판에 쓰이는 재질만 가로챈다. 02 트랙 파일과 원래 UV는 건드리지 않는다.
+function innArrowAdd(add,paint){
+  const seen=new WeakSet(),cache=new Map();
+  return (geo,mat,opts)=>{
+    const uv=geo.attributes.uv,im=mat.map?.image;
+    if(!seen.has(mat)&&im?.width===256&&im?.height===128&&opts?.cast&&mat.vertexColors===false
+        &&uv?.count>=4&&uv.getY(0)===0&&uv.getY(1)===1&&uv.getX(0)===uv.getX(1)){
+      const dir=Math.sign(uv.getX(2)-uv.getX(0));
+      if(dir){
+        if(!cache.has(dir))cache.set(dir,innArrowTexture(paint,dir));
+        mat.map=cache.get(dir);mat.roughness=.47;
+        mat.emissiveMap=mat.map;mat.emissive.set(0xfff6db);mat.emissiveIntensity=.19;
+        seen.add(mat);
+      }
+    }
+    return add(geo,mat,opts);
+  };
+}
+// 출발과 결승이 만나는 체크 라인. 원본 16열 × 4행과 면의 너비를 유지한다.
+function innCheck(paint){
+  return innInk(paint,'check',768,168,2,false,({rect,poly,grad})=>{
+    rect(0,0,768,168,0x0a1c39);
+    for(let row=0;row<4;row++)for(let col=0;col<16;col++){
+      const x=48*col,y=12+row*36,black=(row+col)%2===0;
+      rect(x,y,48,36,black?grad(y,y+36,0x14294e,0x0a1936):grad(y,y+36,0xffffff,0xe6f6ff));
+      rect(x,y,48,1,black?0x29426b:0xe1ebf8);
+    }
+    for(const side of [0,1]){
+      const y=side?156:0;
+      rect(0,y,768,12,0x10244a);
+      rect(0,y+2,768,8,grad(y+2,y+10,0x91faff,0x26bffc));
+      rect(0,y+2,768,2,0xffffff);
+      for(const end of [0,1]){
+        const X=x=>end?768-x:x;
+        poly([[X(0),y+1],[X(114),y+1],[X(104),y+11],[X(0),y+11]],0xffb009);
+        for(const k of [0,1,2]){const u=12+27*k;
+          poly([[X(u),y+1],[X(u+11),y+1],[X(u+1),y+11],[X(u-10),y+11]],0xffef86);}
+      }
+    }
+  });
+}
+// 모량여관 숲길 | 현판은 획을 직접 그린다. 화면 양쪽에 기존처럼 같은 이름이 보인다.
+function innPlaque(paint){
+  return innInk(paint,'gate_sign',1024,232,2,false,({rect,disc,poly,stroke,grad,bloom})=>{
+    rect(0,0,1024,232,0x092244,38);
+    rect(4,4,1016,222,grad(4,226,0xfff5af,0xfd9024),34);
+    rect(10,10,1004,208,0x783919,30);
+    rect(12,12,1000,202,grad(12,214,0x69e5ff,0x1159a8),26);
+    rect(16,18,992,192,grad(18,210,0x114898,0x112b69),24);
+    rect(24,28,976,170,grad(28,198,0x0b2350,0x1749a3),19);
+    for(const side of [0,1]){
+      const X=x=>side?1024-x:x;
+      for(let j=0;j<5;j++)for(let i=0;i<4;i++){
+        const x=30+i*32,y=34+j*32;
+        poly([[X(x+8),y],[X(x+40),y],[X(x+32),y+32],[X(x),y+32]],(i+j)%2?0x285db1:0x194490);
+      }
+      for(const [u,c] of [[150,0x076fd0],[166,0x41d8ff]]){
+        poly([[X(u-37),33],[X(u-24),33],[X(u+12),114],[X(u-24),193],[X(u-37),193],[X(u-1),114]],c);
+      }
+      bloom(X(81),114,48);
+      for(const y of [28,198]){disc(X(26),y,6,0x0b1e47);disc(X(26),y,4,0xc4f7ff);}
+      poly([[X(196),25],[X(400),25],[X(389),33],[X(205),33]],0x65cfff);
+      poly([[X(196),196],[X(400),196],[X(389),188],[X(205),188]],0x1488db);
+    }
+    for(let i=0;i<3;i++){
+      const x=491+18*i;
+      poly([[x,19],[x+12,19],[x+4,31],[x-8,31]],0xffdf4e);
+      poly([[x,195],[x+12,195],[x+4,207],[x-8,207]],0xffdf4e);
+    }
+    // 좌표는 글자 한 칸 96 × 110. 두 번째 단어는 금색으로 구분한다.
+    const ring=Array.from({length:41},(_,j)=>[48+27*Math.cos(j*Math.PI/20),85+16*Math.sin(j*Math.PI/20)]);
+    const 글자=[
+      [[[17,7],[77,7],[77,55],[17,55],[17,7]],[[47,72],[47,95]],[[6,95],[89,95]]],
+      [[[6,5],[47,5],[47,27],[6,27],[6,49],[50,49]],[[70,4],[70,54]],[[70,14],[90,14]],[[70,41],[90,41]],ring],
+      [Array.from({length:41},(_,j)=>[28+21*Math.cos(j*Math.PI/20),51+38*Math.sin(j*Math.PI/20)]),[[53,31],[80,31]],[[53,71],[80,71]],[[80,4],[80,100]]],
+      [[[7,7],[51,7],[51,38]],[[23,31],[23,54]],[[4,55],[55,55]],[[72,4],[72,68]],[[72,32],[91,32]],[[19,76],[19,99],[79,99]]],
+      [[[13,32],[47,5],[80,32]],[[4,50],[90,50]],[[47,50],[47,64]],[[14,75],[80,75]],[[26,75],[26,100]],[[68,75],[68,100]],[[12,100],[82,100]]],
+      [[[8,6],[52,6],[52,26],[42,39],[12,44]],[[78,4],[78,44]],[[15,63],[78,63],[78,82],[15,82],[15,101],[81,101]]]
+    ];
+    for(const [dx,dy,size,col] of [[1,7,24,0x081b46],[0,0,23,0x051837],[0,3,16,0x4ca5de],[0,0,14,null]]){
+      글자.forEach((paths,j)=>{
+        const x=181+108*j+(j>3?22:0);
+        const ink=col===null?(j>3?grad(80,162,0xfff89d,0xffc22b):grad(95,163,0xffffff,0xccefff)):col;
+        for(const path of paths)stroke(path.map(([u,v])=>[x+u+dx+(55-v)*.054,58+dy+v]),size,ink);
+      });
+    }
+  });
+}
+function innGateAtlas(paint){
+  return innInk(paint,'gate_frame',512,512,2,false,({rect,poly,grad,mix})=>{
+    rect(0,0,512,512,0xffffff);
+    // 왼쪽 반은 기둥, 오른쪽은 두 가로보의 마감이다.
+    rect(0,0,256,512,grad(0,512,0x287cf4,0x133b9c));
+    for(let x=0;x<256;x++){
+      const d=Math.abs(x-128);
+      rect(x,0,1,512,mix(0x248aff,0x103884,(d/127)**1.6));
+    }
+    for(const x of [24,215])rect(x,0,12,512,0x104fb3);
+    for(const y of [34,380]){
+      for(const [dy,c] of [[0,0x091943],[4,0xffb52f],[9,0xffef86],[13,0x051a49]]){
+        rect(0,y+dy,256,5,c);
+      }
+    }
+    for(const [y,width,c] of [[110,51,0x0e2860],[116,40,0xe9faff],[168,10,0x74e3ff],[187,5,0xffffff],[302,26,0xffc12e],[335,11,0xfbffff]]){
+      poly([[0,y],[256,y-36],[256,y-36+width],[0,y+width]],c);
+    }
+    for(let i=0;i<6;i++)for(let j=0;j<2;j++)rect(i*42+2,61+j*16,42,16,(i+j)%2?0xf9fcff:0x132751);
+    rect(256,0,256,256,grad(0,256,0x3691ec,0x0c276c));
+    rect(256,9,256,19,0x67ddff);rect(256,203,256,25,0xfea51c);rect(256,203,256,8,0xffef96);
+    for(let i=0;i<9;i++){
+      const x=265+i*27;
+      for(let j=0;j<3;j++)rect(x,54+j*40,27,40,(i+j)%2?0x184092:0x2461b3);
+    }
+    rect(256,256,256,232,grad(256,488,0xff7246,0xe62342));
+    rect(256,266,256,18,0xffaf68);rect(256,438,256,32,0xffc234);rect(256,438,256,9,0xfffac1);
+  });
+}
+function innGateMaterial(parts,w,paint,std,T){
+  const map=innGateAtlas(paint);
+  parts.forEach((geo,i)=>{
+    const p=geo.attributes.position,uv=[];
+    for(let j=0;j<p.count;j++){
+      const x=p.getX(j),y=p.getY(j);
+      let u=.875,v=.02;
+      if(i===0||i===4){u=.25+(x-(i===0?-w:w))*.30;v=.008+.984*y/8.4;}
+      if(i===8||i===9){
+        u=.51+.48*(x/(2*w+(i===8?3.2:4.4))+.5);
+        v=i===8?.75+.47*(y-8.9)/.8:.275+.42*(y-9.7)/.6;
+      }
+      uv.push(u,v);
+    }
+    geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2));
+  });
+  return std({map,roughness:.36,metalness:.065});
+}
+function innBlueTile(paint){
+  return innInk(paint,'gate_tiles',128,64,2,true,({rect,mix})=>{
+    const key=[[0,0x102854],[16,0x578df5],[22,0x91ddff],[31,0x2872cc],[49,0x133473],[90,0x2452a8],[109,0x19478f],[127,0x102854]];
+    for(let j=1;j<key.length;j++){
+      const [x0,a]=key[j-1],[x1,b]=key[j];
+      for(let x=x0;x<=x1;x++)rect(x,0,1,64,mix(a,b,(x-x0)/(x1-x0)));
+    }
+    rect(0,57,128,2,0x478ee7);rect(0,59,128,5,0x13346c);
+  });
+}
 // 눈에 보이는 땅 높이. 온천 구간은 물이 고이게 땅을 낮추고, 물가는 물보다 높인다.
 const land=(x,z,sink=0,q=zones.near(x,z))=>{const h=H(x,z,sink),s=zones.zoneOf(q.i);if(s.id!=='spring'||q.d>EDGE+40)return h;const d=((q.i-s.from)%count+count)%count,w=clamp(Math.min(d,s.span-d)/3),y=nodes[q.i].y,bowl=1-smooth(EDGE+14,EDGE+19,q.d),rim=smooth(EDGE+14,EDGE+20,q.d)*(1-smooth(EDGE+24,EDGE+40,q.d));return mix(h,mix(mix(h,Math.max(h,y+1.1),rim),y-1.5,bowl),w);};
 const moving=[],at=(n,s,h=0)=>[n.x+Math.cos(n.a)*s,road(n)+h,n.z-Math.sin(n.a)*s];
@@ -86,7 +315,7 @@ function carve(m,cell){
   m.removeFromParent();
 }
 // 길과 길가: 구간마다 다른 바닥, 난간, 절벽은 model-track.js에 있다
-const course=window.createCourse({scene,track,zones,H,env,add,lambert,std,scatter,at,moving,calm});
+const course=window.createCourse({scene,track,zones,H,env,add:innArrowAdd(add,paint),lambert,std,scatter,at,moving,calm});
 
 // ---- 등롱, 줄등 ----
 const lamp=[],lampFrame=[],glows=[];
@@ -138,14 +367,15 @@ const roofMats={brown:new T.MeshLambertMaterial({map:tiles,side:T.DoubleSide}),s
 }
 {// 출발 문: 붉은 기둥과 기와지붕
   const n=nodes[0],g=new T.Group();g.position.set(...at(n,0));g.rotation.y=n.a+Math.PI;scene.add(g);const w=EDGE+1.6,b=[],box=(W,h,d,p,c,r=.12)=>b.push(part(rounded(W,h,d,r,2),{at:p,color:c}));
-  for(const s of [-1,1]){b.push(part(new T.CylinderGeometry(.72,.78,8.4,24),{at:[s*w,4.2,0],color:'#d32f34',paint:(c,x,y)=>c.multiplyScalar(mix(.75,1.05,clamp(y/4)))}));b.push(part(lathe([[0,0],[1.35,0],[1.35,.5],[1.05,.8],[.95,1.2],[0,1.2]],24),{at:[s*w,0,0],color:'#d5cdc4'}));b.push(part(new T.CylinderGeometry(.82,.82,.35,24),{at:[s*w,7.4,0],color:'#ffc64a'}));box(2.6,.6,1.5,[s*w,8.5,0],'#3f4f80',.14);}
-  box(w*2+3.2,.8,1.0,[0,8.9,0],'#3f4f80',.16);box(w*2+4.4,.6,2.2,[0,9.7,0],'#d32f34',.14);for(let i=-11;i<=11;i++)box(.42,.42,3.6,[i*1.42,10.15,0],i%2?'#fff1d8':'#3f4f80',.08);
-  add(join(b),beam,{cast:true,to:g});for(const r of roof(w*2+8,6.4,2.5,w*2+1.5,1.1,.9))add(r,roofMats.slate,{cast:true,to:g}).position.y=10.2;
-  const L=lantern(.62,'#ffab4a');for(const s of [-1,1])for(const k of [.62,.86]){const p=[s*w*k,7.6-(k<.7?.35:0),.1];lampFrame.push(...cap(.62).map(c=>placed(placed(c,p),at(n,0),n.a+Math.PI)));lamp.push(placed(placed(L,p),at(n,0),n.a+Math.PI));}
-  add(join([part(tube([[-w-.9,12.75,0],[0,12.6,0],[w+.9,12.75,0]],.28,20,10),{color:'#27324f'}),...[-1,1].map(s=>part(new T.SphereGeometry(.42,14,10),{at:[s*(w+1),12.85,0],color:'#ffc64a'}))]),beam,{cast:true,to:g});
-  const sign=paint(1024,232,(q)=>{q.fillStyle='#4a1f1a';q.beginPath();q.roundRect(0,0,1024,232,40);q.fill();q.lineWidth=16;q.strokeStyle='#ffc64a';q.beginPath();q.roundRect(14,14,996,204,30);q.stroke();q.font='128px Jua,sans-serif';q.textAlign='center';q.textBaseline='middle';q.lineJoin='round';q.lineWidth=20;q.strokeStyle='#1c0b0a';q.strokeText('모량여관 숲길',512,126);q.fillStyle='#fff4dc';q.fillText('모량여관 숲길',512,126);});
+  for(const s of [-1,1]){b.push(part(new T.CylinderGeometry(.72,.78,8.4,24),{at:[s*w,4.2,0],color:'#ffffff',paint:(c,x,y)=>c.multiplyScalar(mix(.75,1.05,clamp(y/4)))}));b.push(part(lathe([[0,0],[1.35,0],[1.35,.5],[1.05,.8],[.95,1.2],[0,1.2]],24),{at:[s*w,0,0],color:'#567bac'}));b.push(part(new T.CylinderGeometry(.82,.82,.35,24),{at:[s*w,7.4,0],color:'#ffcf48'}));box(2.6,.6,1.5,[s*w,8.5,0],'#124487',.14);}
+  box(w*2+3.2,.8,1.0,[0,8.9,0],'#ffffff',.16);box(w*2+4.4,.6,2.2,[0,9.7,0],'#ffffff',.14);for(let i=-11;i<=11;i++)box(.42,.42,3.6,[i*1.42,10.15,0],i%2?'#ffed92':'#40caff',.08);
+  const innGateBody=b.length===33?innGateMaterial(b,w,paint,std,T):beam,innRoof=roofMats.slate.clone();innRoof.map=innBlueTile(paint);
+  add(join(b),innGateBody,{cast:true,to:g});for(const r of roof(w*2+8,6.4,2.5,w*2+1.5,1.1,.9))add(r,innRoof,{cast:true,to:g}).position.y=10.2;
+  const L=lantern(.62,'#ff883a');for(const s of [-1,1])for(const k of [.62,.86]){const p=[s*w*k,7.6-(k<.7?.35:0),.1];lampFrame.push(...cap(.62).map(c=>placed(placed(c,p),at(n,0),n.a+Math.PI)));lamp.push(placed(placed(L,p),at(n,0),n.a+Math.PI));}
+  add(join([part(tube([[-w-.9,12.75,0],[0,12.6,0],[w+.9,12.75,0]],.28,20,10),{color:'#174498'}),...[-1,1].map(s=>part(new T.SphereGeometry(.42,14,10),{at:[s*(w+1),12.85,0],color:'#ffc64a'}))]),beam,{cast:true,to:g});
+  const sign=innPlaque(paint);
   for(const back of [0,1]){const m=add(new T.PlaneGeometry(10.4,2.35),new T.MeshBasicMaterial({map:sign,transparent:true}),{to:g});m.position.set(0,7.25,back?-.56:.56);m.rotation.y=back?Math.PI:0;}
-  const check=paint(256,64,(q)=>{for(let x=0;x<16;x++)for(let y=0;y<4;y++){q.fillStyle=(x+y)%2?'#2b2230':'#fffaf0';q.fillRect(x*16,y*16,16,16);}});
+  const check=innCheck(paint);
   const line=add(new T.PlaneGeometry(HALF*1.86,3.4),new T.MeshLambertMaterial({map:check}),{to:g});line.rotation.x=-Math.PI/2;line.position.y=.125;
 }
 {// 온천
