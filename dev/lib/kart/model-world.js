@@ -14,7 +14,7 @@ const moving=[],at=(n,s,h=0)=>[n.x+Math.cos(n.a)*s,road(n)+h,n.z-Math.sin(n.a)*s
 const sky=new T.Group();scene.add(sky);
 {
   const dome=new T.Mesh(new T.SphereGeometry(700,32,24),new T.ShaderMaterial({side:T.BackSide,depthWrite:false,fog:false,uniforms:{sun:{value:new T.Vector3(-60,58,-40).normalize()}},
-    vertexShader:'varying vec3 d;void main(){d=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+    vertexShader:'varying vec3 d;void main(){d=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);gl_Position.z=gl_Position.w*.99999;}',
     fragmentShader:'varying vec3 d;uniform vec3 sun;void main(){vec3 n=normalize(d);float h=max(0.,n.y);vec3 c=mix(vec3(.80,.945,1.),vec3(.33,.72,.985),smoothstep(0.,.32,h));c=mix(c,vec3(.10,.44,.90),smoothstep(.25,.95,h));float s=max(0.,dot(n,sun));c+=vec3(1.,.86,.55)*(pow(s,9.)*.22+pow(s,220.)*.7);gl_FragColor=vec4(c,1.);}'}));
   dome.renderOrder=-3;sky.add(dome);
   const cloud=salt=>paint(512,256,(g,w,h)=>{
@@ -46,9 +46,10 @@ const sky=new T.Group();scene.add(sky);
 // ---- 여러 번 쓰는 모형을 한 번에 그린다 ----
 // 화면과 그림자 상자에 걸리는 것만 앞자리로 모은다. 그림자가 지는 것(lit)을 맨 앞에 두어 그림자를 그릴 때는 거기까지만 그린다.
 const packs=[];
-function sight(cam){ // 카메라에 보이는 범위의 옆면 네 개와 앞면. 안쪽이 +
+const WIDE=.88;let looked=new T.Vector3(),aimed=new T.Vector3(),aim=new T.Vector3();
+function sight(cam){ // 카메라에 보이는 범위의 옆면 네 개와 앞면. 안쪽이 +. 몇 장면 동안 그대로 쓰므로 옆을 조금 넓게 잡는다
   const e=M.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse).elements;
-  return [[0,1],[0,-1],[1,1],[1,-1],[2,1]].map(([r,s])=>{const p=[0,4,8,12].map(c=>e[c+3]+s*e[c+r]),l=Math.hypot(p[0],p[1],p[2]);return p.map(v=>v/l);});
+  return [[0,1],[0,-1],[1,1],[1,-1],[2,1]].map(([r,s])=>{const p=[0,4,8,12].map(c=>e[c+3]+s*(r<2?WIDE:1)*e[c+r]),l=Math.hypot(p[0],p[1],p[2]);return p.map(v=>v/l);});
 }
 const seen=(P,s)=>{for(const p of P)if(p[0]*s.x+p[1]*s.y+p[2]*s.z+p[3]<-s.r)return false;return true;};
 // 해 쪽에서 본 그림자 상자 안인지
@@ -171,5 +172,7 @@ for(const m of [...scene.children])if(m.isMesh&&!m.isInstancedMesh&&!m.renderOrd
 const tint=ZN=>({fog:new T.Color(ZN.fog),air:new T.Color(ZN.air),bounce:new T.Color(ZN.bounce),haze:ZN.haze}),moods=new Map(zones.ZONES.map(z=>[z,tint(z)]));let last=-1;
 function mood(i,snap){const [a,b,t]=zones.blend(i,8),A=moods.get(a),B=moods.get(b),k=snap?1:.06,f=scene.fog;for(const [to,key] of [[f.color,'fog'],[air.color,'air'],[air.groundColor,'bounce']])to.lerp(tmp.copy(A[key]).lerp(B[key],t),k);f.near+=(mix(A.haze[0],B.haze[0],t)-f.near)*k;f.far+=(mix(A.haze[1],B.haze[1],t)-f.far)*k;}
 const tmp=new T.Color();
-return {sky,zoneAt:(x,z)=>zones.zoneOf(zones.near(x,z).i),step(t,cam,stage){const i=zones.near(cam.position.x,cam.position.z).i;mood(i,last<0||Math.abs(i-last)>12&&Math.abs(i-last)<count-12);last=i;sky.position.set(cam.position.x,0,cam.position.z);for(const f of moving)f(t,cam,stage,i);const P=cam.whole?null:sight(cam);for(const f of packs)f(P,cam);}}; // stage: 무대에 선 손님이 길가에 한 번 더 보이지 않게
+return {sky,zoneAt:(x,z)=>zones.zoneOf(zones.near(x,z).i),step(t,cam,stage,fresh=true){const i=zones.near(cam.position.x,cam.position.z).i;mood(i,last<0||Math.abs(i-last)>12&&Math.abs(i-last)<count-12);last=i;sky.position.set(cam.position.x,0,cam.position.z);for(const f of moving)f(t,cam,stage,i);
+  // 무엇을 그릴지는 그림자를 새로 만들 때나 카메라가 꽤 움직였을 때만 다시 고른다
+  cam.getWorldDirection(aim);if(fresh||cam.whole||looked.distanceToSquared(cam.position)>20||aimed.dot(aim)<.9985){looked.copy(cam.position);aimed.copy(aim);const P=cam.whole?null:sight(cam);for(const f of packs)f(P,cam);}}}; // stage: 무대에 선 손님이 길가에 한 번 더 보이지 않게
 };
