@@ -12,6 +12,8 @@ from threading import Thread
 from playwright.sync_api import expect, sync_playwright
 
 ROOT = Path(__file__).resolve().parents[1]
+# 뽑을 수 있는 의상 수. 새 코스튬을 넣어도 뽑기 시험을 고치지 않도록 게임의 목록에서 센다.
+POOL = {grade: len(re.findall(r"\{id:'costume-\d+',[^\n]*grade:'" + grade + "'", (ROOT / 'dev/index.html').read_text(encoding='utf-8'))) for grade in ('일반', '희귀')}
 KEY = "dev:moonlight-inn-v1"
 
 
@@ -219,11 +221,13 @@ def check(browser, url):
     click('export')
     grant.click()
     expect(page.locator('#code')).to_have_value('')
-    expect(page.locator('#dev-costume-count')).to_have_text('45 / 45')
+    total=len(re.findall(r"\{id:'costume-\d{3}'", (ROOT / 'dev/index.html').read_text(encoding='utf-8')))
+    assert total>=45
+    expect(page.locator('#dev-costume-count')).to_have_text(f'{total} / {total}')
     expect(grant).to_be_disabled()
     click('export')
     awarded = json.loads(b64decode(page.locator('#code').input_value()))['save']
-    assert awarded['costume'] == dict(owned=['costume-010']+[f'costume-{n:03d}' for n in range(1, 46) if n != 10],
+    assert awarded['costume'] == dict(owned=['costume-010']+[f'costume-{n:03d}' for n in range(1, total+1) if n != 10],
                                       equipped={}, tickets=0, pieces=0)
     assert awarded['inn'] == 2 and awarded['gold'] == 12310
     tickets = page.get_by_role('button', name='뽑기권 10장 받기')
@@ -598,11 +602,11 @@ def check_costume(browser, url):
         button = page.locator(f'[data-act="costume-draw"][data-i="{cost}"]')
         expect(button).to_be_enabled()
         before = wardrobe()
-        button.evaluate("""(btn,numbers)=>{
+        button.evaluate("""(btn,[numbers,common,rare])=>{
             const random=Math.random;
-            const rolls=numbers.flatMap(n=>n==='퍼'?[.6,1.5/6]:n==='스트링'?[.6,.5/6]:[0,(n-.5)/28]);
+            const rolls=numbers.flatMap(n=>n==='퍼'?[.6,1.5/rare]:n==='스트링'?[.6,.5/rare]:[0,(n-.5)/common]);
             try{Math.random=()=>rolls.shift()??random();btn.click();}finally{Math.random=random;}
-        }""", numbers)
+        }""", [numbers, POOL['일반'], POOL['희귀']])
         result = page.locator('.costume-results')
         award = page.get_by_role('dialog', name='코스튬 획득')
         paid = wardrobe()
@@ -1313,10 +1317,10 @@ def check_costume(browser, url):
     page.reload()
     expect(page.locator('#loading')).to_be_hidden()
     page.locator('#tabs [data-tab="shop"]').tap()
-    page.locator('[data-act="costume-draw"][data-i="1"]').evaluate("""btn=>{
-        const random=Math.random,rolls=[.6,1.5/6];  // The fur backpack, already owned.
+    page.locator('[data-act="costume-draw"][data-i="1"]').evaluate("""(btn,rare)=>{
+        const random=Math.random,rolls=[.6,1.5/rare];  // The fur backpack, already owned.
         try{Math.random=()=>rolls.shift()??random();btn.click();}finally{Math.random=random;}
-    }""")
+    }""", POOL['희귀'])
     expect(page.locator('.costume-results')).to_have_attribute('data-reveal','fallback')
     expect(page.locator('.costume-award')).to_have_count(0)
     expect(page.locator('.costume-prizes li')).to_have_count(1)

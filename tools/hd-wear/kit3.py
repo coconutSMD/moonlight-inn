@@ -2,7 +2,8 @@
 
 python tools/hd-wear/kit3.py guide                                   밑그림 다시 만들기
 python tools/hd-wear/kit3.py add 상의 001-white-tee 그림1 그림2 그림3    자르기 → 도트 → 검사 → 게임 목록 → 미리보기(--out 폴더)
-  상의와 치마는 1번 판 한 장만 줘도 된다(one3.py가 동작을 만든다). 그림 순서는 몰라도 된다. 파란 밑그림이면 --blue. 끝나면 tools/prep-assets.py를 돌린다.
+  1번 판 한 장만 줘도 된다(rig3.py가 동작을 만든다). 그림 순서는 몰라도 된다. 파란 밑그림이면 --blue, 치마면 --skirt, 새 코스튬처럼 굵은 도트로 찍으려면 --coarse.
+  한 장을 받을 때는 검사와 자리 맞춤까지 하는 source3.py를 쓴다. 끝나면 tools/prep-assets.py를 돌린다.
 
 요청문은 docs/코스튬-공통-요청문.md. 옷 목록은 art/player/base3/wear.json.
 모든 1번 판은 3칸×2줄(앞, 오른쪽 비스듬한 앞, 오른쪽 옆 / 오른쪽 비스듬한 뒤, 뒤, 왼쪽 비스듬한 앞).
@@ -116,7 +117,8 @@ def headdots(a,name,kind):
     g,hy=HEADS[kind];f={}
     for i,n in enumerate(ORDER):
         c=tile(a,i);m=wear3.split(c)&~ground(c)&~fringe(c);z,_=hair3.label(m,np.ones((3,3)));q=np.bincount(z.ravel());q[0]=0;f[n]=hair3.dots(c,HEADX[n]*body3.R,g,hy,m&(q[z]>(400 if '머리' in kind else 60)))
-    P=wear3.palette([c[on] for c,on in f.values()]);return {n:wear3.snap(c,on,P) for n,(c,on) in f.items()},lambda o:wear3.snap(o[...,:3]*.72,o[...,3]>0,P)
+    if wear3.coarse(name):f={n:wear3.chunky(*q) for n,q in f.items()}
+    P=wear3.palette([c[on] for c,on in f.values()],*((24,) if wear3.coarse(name) else ()));return {n:wear3.snap(c,on,P) for n,(c,on) in f.items()},lambda o:wear3.snap(o[...,:3]*.72,o[...,3]>0,P)
 def fringe(c):
     """초록 마네킹이나 분홍 배경이 섞인 흐린 가장자리"""
     r,g,b=(c[...,i].astype(int) for i in range(3));bg=binary_dilation(ground(c),iterations=3);return bg&(np.minimum(r,b)-g>46+.22*g)&(abs(r-b)<60)|(g-r>14)&(g-b>14)&binary_dilation((g-r>90)&(g-b>90),iterations=3)
@@ -158,17 +160,19 @@ def hatcut(hat,head):
             y=np.nonzero(hat[:,x0])[0][-1]
             for x in side:o[:y,x,3]=np.where(hat[:y,x],0,255)
     return o
-def add(part,name,files,out,blue=False,cid=None):
+def add(part,name,files,out,blue=False,cid=None,skirt=False,coarse=False):
     from collections import OrderedDict
-    slot,kind,n=PARTS[part];one=len(files)==1 and part in('상의','하의');assert one or len(files)==n,f'{part}은 그림 {n}장이 필요해요';color='blue' if blue else 'green';pics,like=sort([picture(f) for f in files],part,color);print('판과 닮은 정도',like,'(3장짜리가 0.7보다 낮으면 밑그림이 바뀐 것)')
+    slot,kind,n=PARTS[part];one=len(files)==1 and n==3;assert one or len(files)==n,f'{part}은 그림 {n}장이 필요해요';color='blue' if blue else 'green';pics,like=sort([picture(f) for f in files],part,color);print('판과 닮은 정도',like,'(3장짜리가 0.7보다 낮으면 밑그림이 바뀐 것)')
     book=json.loads(BOOK.read_text(encoding='utf-8'));kd=dict(part=part,slot=slot,id=cid or 'costume-'+name[:3])
     if blue:kd['blue']=True;pics=[unblue(a) for a in pics]
-    if one and part=='하의':kd['skirt']=True                                            # 한 장으로 받는 하의는 치마다. 두 다리로 가르지 않고 한 자락으로 움직인다
+    if skirt:kd['skirt']=True                                                              # 치마는 두 다리로 가르지 않고 한 자락으로 움직인다
+    if coarse:kd['coarse']=True                                                            # 굵은 도트
+    if one or n==1:kd['source']=True                                                       # 한 장으로 받은 그림
     if book.get(name,{}).get('high'):kd['high']=True                                        # 상의 위에 입는 하의라는 표시는 그림을 바꿔도 남긴다
     book[name]=kd;BOOK.write_text(json.dumps(OrderedDict(sorted(book.items())),ensure_ascii=False,indent=1)+'\n',encoding='utf-8')
     (BASE/'wear').mkdir(exist_ok=True);Image.fromarray(pics[0]).save(BASE/f'wear/{name}.png')
     import wear3,export3
-    if one:import one3;print('한 장으로 동작을 만들었어요:',one3.main(name,part));wear3.main(name)
+    if one:import rig3;rig3.main(name);wear3.main(name);print('한 장으로 동작 24칸을 만들었어요')
     elif n==3:
         for page in(2,3):unpack(pics[page-1],kind,page,name)
         wear3.main(name);check(part,name)
@@ -213,9 +217,9 @@ def scenes(outfit,pose,table,swap=None):
         out.append(o)
     return out
 def preview(name,out):
-    """새 옷만 입은 모습과 첫 한 벌에 섞은 모습. 확인용 그림이라 저장소에 넣지 않는다"""
-    out=Path(out);out.mkdir(parents=True,exist_ok=True);slot=json.loads(BOOK.read_text(encoding='utf-8'))[name]['slot'];table=order();mix={'top':'025-plum-knit','bottom':'012-wide-denim','hair':'024-black-bob'} if slot!='onepiece' else {'hair':'024-black-bob'}
-    S=512;bg=(205,222,196,255);rows=[[im for n in('front','front-right','right','back-right','back','back-left','left','front-left') for im in scenes(s,n,table)] for s in({slot:name},{**mix,slot:name,'skin':'light'})]
+    """다른 옷과 섞어 입은 모습 두 벌. 확인용 그림이라 저장소에 넣지 않는다"""
+    out=Path(out);out.mkdir(parents=True,exist_ok=True);slot=json.loads(BOOK.read_text(encoding='utf-8'))[name]['slot'];table=order();both=slot in('top','bottom');mix={'top':'025-plum-knit','bottom':'012-wide-denim','hair':'024-black-bob','face':'033-smile','shoes':'040-black-ankle-boots'} if slot!='onepiece' else {'hair':'024-black-bob','face':'033-smile','shoes':'040-black-ankle-boots'};plain={'hair':'042-long-waves','face':'027-calm',**({'top':'001-white-tee','bottom':'002-black-shorts'} if both else {'onepiece':'045-white-dress'} if slot!='onepiece' else {})}
+    S=512;bg=(205,222,196,255);rows=[[im for n in('front','front-right','right','back-right','back','back-left','left','front-left') for im in scenes(s,n,table)] for s in({**plain,slot:name,'skin':'pale'},{**mix,slot:name,'skin':'light'})]
     A={p:scenes({**mix,slot:name,'skin':'light'},p,table) for p in('walk','sweep','dance','archer')};rows+=[A['walk'][::3],[*A['sweep'][::5],*A['archer'][::10]],[*A['dance'][3::4]]]
     o=Image.new('RGBA',(8*S,len(rows)*S),bg)
     for r,row in enumerate(rows):
@@ -225,5 +229,5 @@ def preview(name,out):
     for im in seq:f=Image.new('RGBA',(S,S),bg);f.alpha_composite(im);g.append(f.convert('RGB').crop((30,20,482,500)))
     pal=o.convert('RGB').resize((768,480)).quantize(255);g=[f.quantize(palette=pal,dither=0) for f in g];g[0].save(out/f'{name}.gif',save_all=True,append_images=g[1:],duration=30,loop=0);print('미리보기',out/f'{name}.png')
 if __name__=='__main__':
-    p=argparse.ArgumentParser();q=p.add_subparsers(dest='do',required=True);q.add_parser('guide');a=q.add_parser('add');a.add_argument('part',choices=PARTS);a.add_argument('name');a.add_argument('files',nargs='+');a.add_argument('--blue',action='store_true');a.add_argument('--id');a.add_argument('--out',required=True);v=p.parse_args()
-    guide() if v.do=='guide' else add(v.part,v.name,v.files,v.out,v.blue,v.id)
+    p=argparse.ArgumentParser();q=p.add_subparsers(dest='do',required=True);q.add_parser('guide');a=q.add_parser('add');a.add_argument('part',choices=PARTS);a.add_argument('name');a.add_argument('files',nargs='+');a.add_argument('--blue',action='store_true');a.add_argument('--skirt',action='store_true');a.add_argument('--coarse',action='store_true');a.add_argument('--id');a.add_argument('--out',required=True);v=p.parse_args()
+    guide() if v.do=='guide' else add(v.part,v.name,v.files,v.out,v.blue,v.id,v.skirt,v.coarse)

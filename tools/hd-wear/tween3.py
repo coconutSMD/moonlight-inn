@@ -8,7 +8,7 @@ from functools import lru_cache
 from PIL import Image
 from scipy.ndimage import binary_closing,binary_dilation,binary_erosion,binary_fill_holes,binary_opening,distance_transform_edt as E,gaussian_filter,grey_closing,label,map_coordinates,watershed_ift
 import body3,wear3
-from sheets3 import ROOT,G,FOOT,mannequin
+from sheets3 import ROOT,G,FOOT,MID,mannequin
 BASE=ROOT/'art/player/base3';SIZE=512
 SHEET={'walk':'front-right','sweep':'front-right','dance':'front','jump-archery':'front-and-right'}
 # 몸통(목 가운데, 배 끝), 왼쪽(가까운) 팔(어깨, 팔꿈치, 손), 오른쪽(먼) 팔, 왼쪽 다리(엉덩이, 무릎, 발목, 발끝), 오른쪽 다리
@@ -16,6 +16,7 @@ def pose(t,n,f,l,r):return dict(t=t,n=n,f=f,l=l,r=r)
 STILL=dict(l=[(170,330),(165,390),(160,450),(225,458)],r=[(270,330),(272,390),(275,450),(355,458)]);AIM=dict(l=[(165,330),(160,390),(155,450),(215,460)],r=[(270,330),(275,390),(278,450),(355,460)])
 JOINT={
  ('stand',0):pose([(256,65),(256,335)],[(160,130),(130,215),(118,300)],[(352,130),(382,215),(394,300)],[(198,325),(195,375),(198,430),(160,455)],[(314,325),(317,375),(314,430),(352,455)]),
+ ('stand',1):pose([(240,65),(238,345)],[(162,128),(126,206),(103,300)],[(303,122),(338,196),(367,284)],**STILL),                     # 비스듬히 선 모습. 한 장으로 동작을 만들 때(rig3.py)의 본
  ('walk',0):pose([(240,60),(238,340)],[(160,135),(125,205),(85,283)],[(320,150),(355,205),(388,260)],[(225,335),(238,390),(252,447),(330,457)],[(210,330),(165,370),(142,402),(195,460)]),
  ('walk',1):pose([(240,60),(238,340)],[(160,135),(145,210),(122,285)],[(320,150),(345,225),(358,285)],[(180,330),(182,390),(180,450),(250,460)],[(300,325),(308,365),(300,402),(365,407)]),
  ('walk',2):pose([(240,60),(238,345)],[(160,135),(170,215),(228,270)],[(320,150),(325,215),(312,280)],[(180,330),(155,390),(125,452),(205,462)],[(290,330),(325,385),(355,435),(415,425)]),
@@ -90,7 +91,7 @@ KEYS=np.array([[0,96,0],[0,236,0],[160,255,0],[0,176,80],[255,0,255]])
 def picture(act,name=None):
     if act=='stand':
         if name is None:return [np.asarray(mannequin('front',dict(ink=(0,96,0),t=[(0,236,0)]*4)).convert('RGB'))]
-        return [wear3.cells(name)['front']]
+        return [wear3.cells(name)[n] for n in('front','front-right')]
     f=BASE/act/(f'{SHEET[act]}.png' if name is None else f'wear/{name}-{SHEET[act]}.png');a=np.asarray(Image.open(f).convert('RGB'));return [a[i//3*512:i//3*512+512,i%3*512:i%3*512+512] for i in range(6)]
 @lru_cache(None)
 def codes(key):
@@ -100,11 +101,17 @@ def codes(key):
         import motion3;l=motion3.man(picture(act)[i]);keep=np.zeros(l.shape,bool)                 # 선과 몸통 사이의 섞인 색은 팔다리로 잘못 읽힌다. 덩어리만 남긴다
         for k in range(1,5):m=l==k;core=binary_opening(m,np.ones((7,7)));keep|=m&(E(~core)<=3)
         q=E(~(keep|(l==0)),return_distances=False,return_indices=True);return l[q[0],q[1]]
+    if i==1:return leaning()
     m=mannequin('front',dict(ink=(0,96,0),t=[(0,236,0)]*4));a=np.asarray(m);l=np.where(a[...,3]==0,4,np.where(a[...,1]>200,1,0));p=body3.Page(G,512,256,FOOT-29*G,7);flip=lambda q:[(-x,y) for x,y in q]
     for k,s in((2,1),(3,0)):
         for q in(body3.F_ARM,body3.F_LEG):
             z=p.area(flip(q) if s else q);z&=~((q is body3.F_LEG)&(p.y<17.6));l[(l==1)&z]=k
     return l
+def leaning():
+    """비스듬히 선 몸의 번호 판. 팔은 몸 밑그림에서, 다리는 같은 자세로 서서 비질하는 그림에서 읽는다"""
+    a=np.asarray(mannequin('front-right',dict(ink=(0,96,0),t=[(0,236,0)]*4)));l=np.where(a[...,3]==0,4,np.where(a[...,1]>200,1,0));p=body3.Page(G,512,256-MID['front-left']*G,FOOT-29*G,7);s=codes(('sweep',0))
+    for k,q in((3,body3.FAR),(2,body3.NEAR)):z=p.area(q)[:,::-1];l[(l==1)&z&((k==2)|~p.area(body3.TORSO)[:,::-1])]=k
+    low=(YY>350)&(l!=4)&(l!=0);i=E(~((s==2)|(s==3))|(YY<350),return_distances=False,return_indices=True);l[low]=s[i[0],i[1]][low];return l
 @lru_cache(None)
 def limbs(key):
     """팔다리 조각마다의 자리. 같은 색인 팔과 다리는 관절이 지나는 덩어리로 가른다"""
@@ -122,7 +129,7 @@ def limbs(key):
     for k in 'nflr':out[k]=out[k]|(ink&(E(~out[k])<=9)) if out[k].any() else out[k]
     return out
 GROUP=lambda act:[('walk',i) for i in range(6)]+[('sweep',i) for i in range(6)]+[('jump-archery',i) for i in(3,4,5)] if act!='front' else [('stand',0)]+[('dance',i) for i in range(6)]+[('jump-archery',i) for i in range(3)]
-view=lambda key:'front' if key[0] in('stand','dance') or key[0]=='jump-archery' and key[1]<3 else 'side'
+view=lambda key:'side' if key==('stand',1) else 'front' if key[0] in('stand','dance') or key[0]=='jump-archery' and key[1]<3 else 'side'
 @lru_cache(None)
 def seen(key):
     """팔다리가 얼마나 드러났는지(0에서 1)"""

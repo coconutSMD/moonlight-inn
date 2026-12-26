@@ -104,7 +104,7 @@ def sole(a,line):
     """굽 아래와 깎인 모서리로 한두 줄 비치는 맨발의 외곽선(line)을 굽의 선 색으로 덮는다"""
     on=a[...,3]>0;r,i=E(~on,return_indices=True);c=a[on][:,:3];a=a.copy();a[line&~on&(r<=4.5)&(i[0]<=np.arange(N)[:,None])]=[*c[c.astype(int).sum(-1).argmin()],255];return a
 def wear_scene(job):
-    name,pose,k,d,arm=job;slot=WEAR[name];c,m=T.compose(name,*T.frames(pose)[k]);col,on=wear3.soften(c,m);col,on=wear3.mosaic(col,on) if wear3.drawn(name) else (col,wear3.whole(on,160));a=wear3.snap(col,on,wear3.stand(name)[1]);o={}
+    name,pose,k,d,arm=job;slot=WEAR[name];c,m=T.compose(name,*T.frames(pose)[k]);col,on=wear3.soften(c,m);col,on=wear3.mosaic(col,on) if wear3.drawn(name) else wear3.chunky(col,wear3.whole(on,160)) if wear3.coarse(name) else (col,wear3.whole(on,160));a=wear3.snap(col,on,wear3.stand(name)[1]);o={}
     if slot in('top','outer','onepiece'):
         hole=np.zeros((N,N,4),'uint8');hole[176*R:,:,3]=(d<2)[176*R:]*255;hand_=arms(d,arm,mask(d<4))[...,3]>0;w=a if wear3.drawn(name) else seal(a,d,arm,None if slot=='outer' else hole)      # 도트판에 그린 옷은 팔 모양에 맞춰 그려 메울 틈이 없다
         if slot!='top':far=~grow(hand_|((slot=='onepiece')&(d==1)),3*R);w[far]=a[far]              # 외투는 손 옆, 원피스는 손과 몸통 옆의 틈만 메운다. 열린 앞섶과 치맛단은 그대로 둔다

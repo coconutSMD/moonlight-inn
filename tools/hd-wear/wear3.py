@@ -52,13 +52,18 @@ def whole(on,least=30):
 def mosaic(col,on,d=3):
     """도트판에 찍은 옷(cloth3.py)은 d칸짜리 도트마다 색이 하나다. 옮기면서 섞인 가장자리 줄을 도트의 가운뎃값으로 되돌린다"""
     n=-(-N//d);p=n*d-N;f=lambda a:np.pad(a,((0,p),(0,p),(0,0))).reshape(n,d,n,d,-1).transpose(0,2,1,3,4).reshape(n,n,d*d,-1);c,m=f(col),f(on[...,None])[...,0];y,x=np.nonzero(m.any(-1));q=np.where(m[y,x][...,None],c[y,x],np.nan);k=np.zeros((n,n,3));k[y,x]=np.nanmedian(q,1);return np.repeat(np.repeat(k,d,0),d,1)[:N,:N],on
+def chunky(col,on,d=3):
+    """고운 그림을 새 코스튬(037~045)과 같은 굵은 도트로 바꾼다. 도트 하나(d칸)의 색은 하나이고 반 넘게 찬 도트만 켠다. 둘레의 도트는 어두운 쪽을 골라 선이 끊기지 않는다"""
+    n=-(-N//d);p=n*d-N;f=lambda a:np.pad(a,((0,p),(0,p),(0,0))).reshape(n,d,n,d,-1).transpose(0,2,1,3,4).reshape(n,n,d*d,-1);c,m=f(col),f(on[...,None])[...,0];full=m.sum(-1)*2>d*d;q=np.pad(full,1);rim=full&~(q[:-2,1:-1]&q[2:,1:-1]&q[1:-1,:-2]&q[1:-1,2:])
+    y,x=np.nonzero(full);v=c[y,x];lum=np.where(m[y,x],v.sum(-1),1e9);o=np.argsort(lum,1);cnt=m[y,x].sum(1);k=np.zeros((n,n,3));at=np.where(rim[y,x],cnt//4,cnt//2);k[y,x]=v[np.arange(len(y)),o[np.arange(len(y)),at]];up=lambda a:np.repeat(np.repeat(a,d,0),d,1)[:N,:N];return up(k),up(full)
+coarse=lambda name:KIND[name].get('coarse',False)
 DRAWN=('cape3','gown3')                                                                      # 도트판에 그린 옷. 시트를 읽지 않고 그린 자리를 그대로 쓴다
 drawn=lambda name:KIND[name].get('draw') in DRAWN
 @lru_cache(None)
 def stand(name):
     """서 있는 여섯 방향의 색과 자리, 그리고 색표"""
     if drawn(name):import cloth3,importlib;f=importlib.import_module(KIND[name]['draw']).DRAW[name];o={n:mosaic(*soften(*f(cloth3.standing(n)))) for n in ORDER};return o,palette([c[on] for c,on in o.values()])
-    M=master(name);o={n:soften(c,split(M[n])) for n,c in cells(name).items()};o={n:(c,whole(on)) for n,(c,on) in o.items()};return o,palette([c[on] for c,on in o.values()])
+    M=master(name);o={n:soften(c,split(M[n])) for n,c in cells(name).items()};o={n:(c,whole(on)) for n,(c,on) in o.items()};o={n:chunky(*q) for n,q in o.items()} if coarse(name) else o;return o,palette([c[on] for c,on in o.values()],*((24,) if coarse(name) else ()))
 def dots(a,col,on,P,arm):
     m=split(a);e=~m&(a[...,1].astype(int)<205)&(a[...,0]<120);_,ink=soften(a,e)            # 옷과 손이 맞닿는 선: 몸 도트와 조금 어긋나도 끊기지 않게
     o=snap(col,on,P);line=arm&~on&ink&(E(~on)<=4.3);o[line]=(*P[0].astype('uint8'),255);return o
