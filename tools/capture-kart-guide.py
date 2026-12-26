@@ -26,7 +26,7 @@ HOOK = """
     window.__step = ms => {clock += ms; const now = queue; queue = []; for (const f of now) f(clock);};
     Object.defineProperty(window, 'createKartGame', {set(make) {game = make;}, get() {return game && (o => window.__kart = game(o));}});
     Object.defineProperty(window, 'createRaceView', {set(make) {view = make;}, get() {
-        return view && ((...a) => {const v = view(...a), draw = v.draw; v.draw = (...b) => {if (!window.__skip) draw(...b);}; return v;});
+        return view && ((...a) => {const v = view(...a), draw = v.draw; v.pin(1); v.draw = (...b) => {if (!window.__skip) draw(...b);}; return v;});
     }});
     window.__skip = true;
     localStorage.setItem('test:codex:dev:moonlight-inn-v1:guide-way', '%s');
