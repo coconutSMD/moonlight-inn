@@ -1591,7 +1591,11 @@ def check_gambler_window(browser, url):
             const yard = box('.yard-arrow');
             if (['#gambler-leaves', '#keeper-hud'].some(q => hit(yard, box(q)))) bad.push('yard arrow');
             const him = box('.gambler-actor'), food = box('.restaurant'), sign = box('#gambler-leaves');
-            if ((him.left + him.right) / 2 >= food.left || sign.left < 0) bad.push('place');
+            const man = box('.gambler-actor .guest-sprite');
+            if (man.left < 50 || food.left - man.right < 15 || food.left - sign.right < 15 || sign.left < 30) bad.push('place');
+            // His sign is the same single line as the merchant's.
+            const leaves = document.querySelector('#gambler-leaves span');
+            if (sign.width < 107 || leaves.getBoundingClientRect().height > 24) bad.push('sign');
             return bad;
         }""")
         assert not bad, (width, height, bad)
