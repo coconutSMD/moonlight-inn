@@ -70,11 +70,11 @@ def capture(browser, way):
 
     ctx, page = ui['open_adventure_game'](Stage(browser), 'http://127.0.0.1:8765/', 'kart', grade='희귀', capture=True)
     play = page.locator('#layer .adv-play')
-    page.wait_for_function("() => window.__kart?.state.mode", timeout=60000, polling=100)
+    page.wait_for_function("() => window.__kart?.state.mode === 'race'", timeout=60000, polling=100)
     box = play.bounding_box()
     height = round(850 + box['width'] / RATIO - box['height'])
     page.set_viewport_size({'width': 1280, 'height': height})
-    page.evaluate("() => {window.__hold = true; __kart.skip(); __kart.robot(1);}")
+    page.evaluate("() => {window.__hold = true; __kart.robot(1);}")
     page.wait_for_timeout(300)
     for name, at, both, *marks in sorted(SHOTS, key=lambda s: s[1]):
         now = page.evaluate(DRIVE, [at, both, name == '2-goal'])

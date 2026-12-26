@@ -277,7 +277,7 @@ const game = createGame(math);
     chamusae:['쪼기',3,{damage:[80,120,160],hits:[3,3,3]}],
     soongi:['단검 휘두르기',3,{damage:[200,300,400],critRate:[.2,.2,.2],critMultiplier:[2,2,2]}],
     hamtori:['질풍 찌르기',3,{damage:[90,135,180],hits:[4,4,4]}],
-    'sleepy-duck':['번개 창',3,{damage:[360,540,720]}],miyo:['미끌미끌',4,{attackBonus:[50,75,100]}]};
+    'sleepy-duck':['번개 창',3,{damage:[360,540,720]}],miyo:['미끌미끌',undefined,{tripCutSeconds:[50,75,100]}]};
   assert.deepEqual(game.GUESTS.filter(g=>g.skill).map(g=>g.id).sort(),Object.keys(table).sort());
   for(const [id,[name,turns,values]] of Object.entries(table)){
     const guest=game.GUESTS.find(g=>g.id===id);
@@ -286,7 +286,7 @@ const game = createGame(math);
       assert.deepEqual([skill.name,skill.intervalTurns],[name,turns]);
       for(const [key,list] of Object.entries(values))assert.equal(skill[key],list[stars-1],name+' '+stars+'성 '+key);
       const text=skill.description().map(part=>part?.value??part).join('');
-      for(const key of ['heal','damageReduction','reflect','damage','attackBonus'])
+      for(const key of ['heal','damageReduction','reflect','damage','tripCutSeconds'])
         if(values[key])assert.ok(text.includes(String(values[key][stars-1])),name+' '+stars+'성 설명');
     }
   }
@@ -2979,6 +2979,27 @@ for(const guest of game.GUESTS){
     assert.equal(inn.newGuestNotice,'');
     assert.equal(inn.recipeGiftFrom,'');
   }
+}
+
+// 미연이 출발할 때의 별로 한 번만 단축되고, 재접속이나 다른 손님의 출발에는 영향을 주지 않는다.
+for(const [stars,seconds] of [[1,50],[2,75],[3,100]]){
+  const inn=finishedOpening(6);
+  prepareReturn(inn,miyo);
+  const journal=inn.guestJournals.miyo;
+  journal.trip=null;
+  inn.evolution.miyo=stars;
+  game.startGuestTrip(miyo);
+  const trip=journal.trip,route=game.GUEST_ADVENTURES.find(a=>a.id===trip.id);
+  const normal=game.GUEST_ADVENTURE_RULES.E[trip.rarity].minutes*minute;
+  assert.equal(route.rank,'E');
+  assert.equal(trip.durationMs,normal-seconds*1000);
+  assert.equal(trip.leftMs,trip.durationMs);
+  trip.leftMs-=13000;
+  const restored=game.load(JSON.stringify(inn));
+  game.startGuestTrip(miyo);
+  const saved=restored.guestJournals.miyo.trip;
+  assert.deepEqual([saved.durationMs,saved.leftMs],[trip.durationMs,trip.leftMs]);
+  assert.equal(saved.pendingLoot.rank,'E');
 }
 
 // E-rank guests go to E-rank places and bring back items of that table.

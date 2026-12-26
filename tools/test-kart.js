@@ -1,4 +1,4 @@
-// 카트 경주(개발판 미니게임) 규칙 시험. node tools/test-kart.js → kart OK
+// 카트 경주(미니게임) 규칙 시험. node tools/test-kart.js → kart OK
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -248,12 +248,14 @@ for (const [slots, kept] of [[0, 1], [1, 2], [2, 2]]) {
   assert.deepEqual([...picked].sort(), game.MINIGAMES.map(m => m.id).sort());
   assert.deepEqual([...rest].sort(), game.MINIGAMES.map(m => m.id).filter(id => id !== 'kart').sort());
 }
-// 카트를 할 때 불러오는 파일은 폴더에 있는 것과 같다. 공개판으로 옮기는 코드에는 카트가 없다.
+// 카트를 할 때 불러오는 파일은 폴더에 있는 것과 같다. 공개판에도 같은 파일과 실행 코드가 남아야 한다.
 {
   const folder = path.join(__dirname, '../dev/lib/kart');
   const listed = [...html.match(/const KART_LIBS=\[([\s\S]*?)\];/)[1].matchAll(/lib\/kart\/([\w.-]+\.js)\?h=/g)].map(m => m[1]);
   assert.deepEqual([...listed].sort(), fs.readdirSync(folder).filter(name => name.endsWith('.js')).sort());
   const shared = html.replace(/^\s*\/\* DEV_ONLY_START \*\/$[\s\S]*?^\s*\/\* DEV_ONLY_END \*\/$/gm, '');
-  assert.doesNotMatch(shared, /lib\/kart|createKartGame|playKart\(run\){|id:'kart'/);
+  assert.match(shared, /id:'kart'/);
+  assert.match(shared, /function playKart\(run\)/);
+  assert.ok(shared.includes('lib/kart/') && shared.includes('createKartGame'));
 }
 console.log('kart OK');

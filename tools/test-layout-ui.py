@@ -694,22 +694,10 @@ def check_guest_card_order(browser, url):
 
 def check_guest_skill(browser, url, captures=None):
     """An existing guest gets the skill in the information tab without needing another visit."""
-    ctx = browser.new_context(viewport={"width": 1000, "height": 750}, locale="ko-KR",
-                              has_touch=True, is_mobile=True, reduced_motion="reduce")
-    page = ctx.new_page()
-    page.goto(url + "dev/version.json")
-    page.evaluate("""() => {
-        const ids=['dodoring','bami','haeba','puru','dor','solpangu','soongi','chamusae','mogu','todok','miyo'];
-        localStorage.setItem('moonlight-inn-v1:dev:confirmed-release','999.0/999.0');
-        localStorage.setItem('dev:moonlight-inn-v1',JSON.stringify({
-            v:1,season:1,innkeeper:'솔잎',inn:6,examGiftClaimed:true,examGiftMaterialsClaimed:true,battleGuideDone:true,welcomeLevels:[2,3,5],boardBuilt:true,hotSpringLevel:2,
-            heroes:{},parties:[],guests:[],gold:4500,openingCue:'',dodoringLetter:'read',
-            nextGuest:1e12,lastSeen:Date.now(),discovered:ids,seen:{두더진:1},
-            guestWorld:{introduced:ids,guestbookGuide:'read',merchantGuide:'read'}
-        }));
-    }""")
-    page.goto(url + "dev/")
-    expect(page.locator("#loading")).to_be_hidden(timeout=20000)
+    ids = ['dodoring','bami','haeba','puru','dor','solpangu','soongi','chamusae','mogu','todok','miyo']
+    ctx, page, _ = open_ticket_page(browser, url, hotSpringLevel=2, discovered=ids,
+                                    seen={'두더진': 1}, guestWorld={'introduced': ids})
+    page.set_viewport_size({"width": 1000, "height": 750})
     page.locator('#tabs [data-tab="guide"]').tap()
     page.locator('[data-act="guide-open"][data-id="guests"]').tap()
     page.locator('.field-open[data-id="mogu"]').tap()
@@ -764,11 +752,7 @@ def check_guest_skill(browser, url, captures=None):
     expect(page.locator(".book-name h2")).to_have_text("미연")
     expect(page.locator(".book-folio b")).to_have_text("014")
     expect(page.locator(".book-village")).to_contain_text("네이처 마을")
-    expect(skill.locator(".book-skill-title")).to_have_text("미끌미끌")
-    expect(skill.locator("use")).to_have_attribute("href", "#book-icon-slippery")
-    expect(skill.locator("p")).to_have_text("플레이어의 다음 공격 피해 +50")
-    expect(skill).to_be_in_viewport(ratio=1)
-    expect(skill.get_by_role("img", name="일반 등급")).to_be_visible()
+    check_skill("미끌미끌", "slippery", "황금 잎을 타고 미끄러져 자신의 모험 시간을 (50초) 줄인다.", "(50초)")
     page.locator('.book-flip[data-step="-1"]').tap()
     expect(page.locator(".book-name h2")).to_have_text("솔팡우")
     check_skill("단단해지는 갑옷", "pine-armor",
@@ -836,7 +820,7 @@ def open_ticket_page(browser, url, *, capture=False, **extra):
         page.clock.set_fixed_time(start)
     page.goto(url + "dev/version.json")
     page.evaluate("""extra => {
-        const ids=['dodoring','bami','haeba','puru','dor','solpangu'];
+        const ids=extra.discovered??['dodoring','bami','haeba','puru','dor','solpangu'];
         localStorage.setItem('test:codex:moonlight-inn-v1:dev:confirmed-release','999.0/999.0');
         localStorage.setItem('test:codex:dev:moonlight-inn-v1', JSON.stringify({
             v:1,season:1,innkeeper:'솔잎',inn:6,gold:4500,boardBuilt:true,battleGuideDone:true,...extra,
@@ -1026,7 +1010,12 @@ def check_record_position(page):
 GUIDE_FITS = """() => {
     const pop = document.querySelector('.adv-guide-pop'), r = pop.getBoundingClientRect(),
           field = pop.parentElement.getBoundingClientRect(), head = document.querySelector('.adv-head');
-    return head.clientWidth >= head.scrollWidth && r.top >= field.top && r.bottom <= field.bottom &&
+    // Resizing can leave the previous scaled sheet intact until the next layout.
+    const sheet = head.closest('.sheet').getBoundingClientRect();
+    return Math.abs(sheet.width - innerWidth) < .05 &&
+      Math.abs(sheet.top - document.querySelector('#top').getBoundingClientRect().bottom) < 1 &&
+      Math.abs(sheet.bottom - document.querySelector('#tabs').getBoundingClientRect().top) < 1 &&
+      head.clientWidth >= head.scrollWidth && r.top >= field.top && r.bottom <= field.bottom &&
       [...pop.querySelectorAll('h3, p, button, figure, .adv-guide-shot')].every(el => {
         const b = el.getBoundingClientRect();
         return b.top >= r.top+12 && b.bottom <= r.bottom-12 &&
@@ -1377,9 +1366,12 @@ def check_archery_scene(browser, url):
     page.wait_for_selector(".archery.hd.ready[data-phase=draw]", timeout=20000)
     expect(page.locator(".ar-scene")).to_be_hidden()
     expect(page.locator(".ar-view")).to_have_count(1)
-    # A tap skips the long opening. It must not shoot.
+    # The five-second draw must not jump ahead or shoot on touch or Space.
     page.wait_for_timeout(1200)
     page.locator(".archery").tap(position={"x": 400, "y": 120})
+    page.keyboard.press("Space")
+    page.wait_for_timeout(1350)
+    expect(page.locator(".archery")).to_have_attribute("data-phase", "draw")
     page.wait_for_selector(".archery[data-phase=aim]", timeout=20000)
     expect(page.locator(".adv-step")).to_have_text("화살 1/5")
     # The sight follows the stick on the projected target.
@@ -1733,6 +1725,8 @@ def check_kart_guide(browser, url):
     # A tablet starts with the pad.
     expect(ways.nth(0)).to_have_attribute("aria-pressed", "true")
     page.evaluate("document.fonts.ready")
+    # Give 3D initialization its own budget before timing layout after a resize.
+    page.wait_for_function("() => window.kart?.state.mode === 'film'", timeout=30000)
     active = guide.locator(".adv-guide-page.on")
     for turn, way in enumerate(("pad", "key")):
         ways.nth(turn).tap()
@@ -1760,9 +1754,14 @@ def check_kart_guide(browser, url):
         active.locator(".adv-start").tap()
     expect(guide).to_have_count(0)
     page.wait_for_function("() => kart.state.film > 0", timeout=15000)
-    # A touch skips the opening film. Fingers bring the pad buttons back.
+    # Switching to touch brings the pad back without cutting the film short.
     page.locator(".adv-field").tap()
-    assert page.evaluate("() => [kart.state.mode, kart.state.touch]") == ["race", True]
+    page.mouse.click(400, 300)
+    for key in ("Enter", "ArrowUp", "Space"):
+        page.keyboard.press(key)
+    assert page.evaluate("() => [kart.state.mode, kart.state.touch]") == ["film", True]
+    page.wait_for_function("() => kart.state.mode === 'race'", timeout=60000)
+    assert page.evaluate("() => kart.state.film >= kart.state.view.filmLength")
     page.locator(".adv-help").tap()
     expect(ways.nth(1)).to_have_attribute("aria-pressed", "true")
     ways.nth(0).tap()
@@ -1777,7 +1776,7 @@ def check_kart(browser, url):
     errors = []
     page.on("pageerror", lambda error: errors.append(str(error)))
     page.wait_for_function("() => window.kart?.state.mode === 'film'", timeout=30000)
-    page.evaluate("() => kart.skip()")
+    page.wait_for_function("() => kart.state.mode === 'race'", timeout=60000)
     page.wait_for_function("() => kart.state.race.time > 1", timeout=30000)
     for selector in (".kt-left", ".kt-right", ".kt-drift", ".kt-boost", ".kt-quick", ".kt-back", ".kt-sound"):
         box = page.evaluate("""selector => {
@@ -1922,7 +1921,7 @@ def check_kart_loading(browser, url):
     assert {"트랙 청소중", "카트 닦는중"} <= set(seen["words"]) and len(seen["words"]) == len(set(seen["words"])) >= 4, seen
     assert seen["longest"] < 1500, seen
     # The finished scene is kept, so the next race opens without a bar.
-    page.evaluate("() => {loading.steps.length = 0; kart.skip();}")
+    page.evaluate("() => {loading.steps.length = 0;}")
     page.locator('[data-act="adv-quit"]').tap()
     page.locator('[data-act="adv-quit-yes"]').tap()
     page.locator('[data-act="adv-retry"]').wait_for()
@@ -1978,7 +1977,7 @@ def check_challenge_kart(browser, url):
     expect(page.locator(".adv-best b")).to_have_text("50.12초")
     expect(page.locator(".adv-time span")).to_have_text("52초")
     page.wait_for_function("() => window.kart?.state.mode", timeout=30000)
-    page.evaluate("() => kart.skip()")
+    page.wait_for_function("() => kart.state.mode === 'race'", timeout=60000)
     page.evaluate(KART_AHEAD, 25)
     expect(page.locator(".adv-result-ok")).to_have_text("랭킹 1위 달성!", timeout=30000)
     best = page.evaluate("() => JSON.parse(localStorage.getItem('test:codex:dev:moonlight-inn-v1')).challengeRecords.kart.bestCs")
@@ -2791,6 +2790,28 @@ def check_shop_and_battle_tickets(browser, url):
     expect(dialog).to_have_count(0)
     expect(page.locator('.battle-access button').filter(has_text='마력 충전')).to_be_hidden()
     ctx.close()
+
+
+def check_build_signs(browser, url):
+    """New sites and building upgrades share the same ground line even after a camera resize."""
+    for level, stage in ((1, "upgrading"), (0, "building")):
+        ctx, page, _ = open_ticket_page(browser, url, inn=8, yardGuide="read", boardBuilt=False,
+                                       boardBuildEnd=360000, hotSpringLevel=2, restaurantBuilt=bool(level),
+                                       restaurantLevel=level, restaurantBuildEnd=1800000,
+                                       saunaLevel=level, saunaBuildEnd=1800000)
+        for w, h in ((1000, 750), (1280, 800)):
+            page.set_viewport_size({"width": w, "height": h})
+            # The board is being built on the same strip of grass.
+            for job in ("restaurant", "sauna"):
+                sign = page.locator(f'.{job}[data-stage="{stage}"] .build-sign')
+                expect(sign).to_be_visible()
+                dy = sign.evaluate("""el => el.getBoundingClientRect().bottom -
+                    document.querySelector('.village-board .build-sign').getBoundingClientRect().bottom""")
+                assert abs(dy) < 1, (job, stage, w, h, dy)
+                sign.locator("strong").tap()
+                expect(page.locator(f'#layer progress[data-build="{job}"]')).to_be_visible()
+                page.locator("#layer .inn-close").tap()
+        ctx.close()
 
 
 def check_restaurant_hearth(browser, url):
@@ -5721,6 +5742,7 @@ if __name__ == "__main__":
         check_piece_ticket(browser, url)
         check_battle_guide_contrast(browser, url)
         check_shop_and_battle_tickets(browser, url)
+        check_build_signs(browser, url)
         check_restaurant_hearth(browser, url)
         check_item_backgrounds(browser, url)
         check_relic_lock(browser, url)

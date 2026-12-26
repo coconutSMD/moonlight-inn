@@ -1,4 +1,4 @@
-// 도박꾼(개발판): 방문 일정, 판돈 정산, 저장 복원과 컵 찾기 규칙 시험. node tools/test-gambler.js → gambler OK
+// 도박꾼: 방문 일정, 판돈 정산, 저장 복원과 컵 찾기 규칙 시험. node tools/test-gambler.js → gambler OK
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');

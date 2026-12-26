@@ -128,7 +128,7 @@ return function createKartGame({brush='',calm=false,light=false,audio=()=>null,v
   function rescue(){if(mode==='race'&&!paused&&race.time>0&&!race.done&&!out){resetKart(track,race.kart);view.snap(race.kart);}}
   function onKey(e){
     if(paused||e.isComposing)return;const name=KEYS[e.code];
-    if(mode==='film'){if(name||e.code==='Enter'||e.code==='Escape'){e.preventDefault();if(!e.repeat)roll();}return;}
+    if(mode==='film'){if(name||e.code==='Enter'||e.code==='Escape')e.preventDefault();return;}
     if(mode!=='race')return;
     if(e.code==='KeyR'&&!e.metaKey){e.preventDefault();if(!e.repeat)rescue();return;}
     if(!name)return;e.preventDefault();if(touch)setTouch(false);if(!e.repeat)press(e.code,name);
@@ -138,7 +138,7 @@ return function createKartGame({brush='',calm=false,light=false,audio=()=>null,v
   function listen(on){
     const f=on?'addEventListener':'removeEventListener';document[f]('keydown',onKey);document[f]('keyup',onKeyUp);document[f]('visibilitychange',onHide);window[f]('blur',letGo);
   }
-  root.addEventListener('pointerdown',e=>{if(paused)return;if(e.pointerType==='touch'&&!touch)setTouch(true);sound.open();if(mode==='film')roll();},true);
+  root.addEventListener('pointerdown',e=>{if(paused)return;if(e.pointerType==='touch'&&!touch)setTouch(true);sound.open();},true);
   for(const n of ['contextmenu','selectstart','dragstart'])root.addEventListener(n,e=>e.preventDefault());
   root.addEventListener('touchmove',e=>e.preventDefault(),{passive:false});
   function pad(el,name){
@@ -352,7 +352,7 @@ return function createKartGame({brush='',calm=false,light=false,audio=()=>null,v
     stop(){if(!race?.done&&!out)pause();},
     destroy(){dead=true;leave();sound.close();try{view?.destroy();}catch{}view=null;},
     // 시험용: 자동으로 달린다(skill 0~1). null이면 다시 손으로
-    robot(skill=1){robot=skill===null?null:newPilot(skill);},skip:roll,
+    robot(skill=1){robot=skill===null?null:newPilot(skill);},
     get state(){return {mode,race,paused,out,touch,film,view};}
   };
 };

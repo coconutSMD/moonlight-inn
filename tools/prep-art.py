@@ -553,6 +553,12 @@ def prepare_guestbook(art, check_only):
             images[target] = image.convert('RGBA')
         if source.parent != root:
             portraits.setdefault(source.parent.name, {})[source.stem] = target.as_posix()
+    # 미연의 스킬 아이콘은 도감에서 최대 48px로 보인다.
+    with Image.open(root / 'slippery.png') as icon:
+        if icon.mode != 'RGBA' or icon.getchannel('A').getextrema() != (0, 255):
+            sys.exit('미연의 스킬 그림에는 투명한 배경이 필요해요')
+        dest = Path('img/guestbook/slippery.webp')
+        images[dest] = fit_hires(icon, Path('dev') / dest, (144, 144), Image.Resampling.LANCZOS)
     for name in ('anonymous-guest', 'oakleaf-potion', 'wooden-cookbook', 'bag', 'chest', 'mushroom-soup'):
         source = root / 'catalog' / f'{name}.png'
         with Image.open(source) as image:
@@ -1981,9 +1987,9 @@ def prepare_staff_info(art, check_only):
                 shutil.copyfile(src / name, dest / name)
             elif (src / name).read_bytes() != (dest / name).read_bytes():
                 sys.exit(f'{name}: 직원 그림을 갱신하세요')
-    # 마법사와 H001-1의 모션은 10열 6행이다. 뽑기용 전신은 1성만 내보낸다.
+    # 마법사·H001-1·모험가 지망생의 모션은 10열 6행이다. 뽑기용 전신은 1성만 내보낸다.
     images = {'wizard_shard.webp': (256, 256)}
-    for staff, work in (('wizard', 'restaurant'), ('h001', 'onsen')):
+    for staff, work in (('wizard', 'restaurant'), ('h001', 'onsen'), ('novice', 'sauna')):
         images[f'{staff}_stand_1star.webp'] = (256, 256)
         for star in range(1, 4):
             images[f'{staff}_portrait_{star}star.webp'] = (768, 768)
@@ -2015,7 +2021,7 @@ def prepare_staff_info(art, check_only):
                         box = (round(w*col/6), round(h*row/rows), round(w*(col+1)/6), round(h*(row+1)/rows))
                         icon = sheet.crop(box).resize((256, 256), Image.Resampling.LANCZOS)
                         icon.save(tile, quality=94, method=6)
-    print(f'직원 정보: 기사·마법사·H001-1 각 3단계, 스킬 {index}개 확인')
+    print(f'직원 정보: 기사·마법사·H001-1·모험가 지망생 각 3단계, 스킬 {index}개 확인')
 
 
 def prepare_staff_fx(art, check_only):
