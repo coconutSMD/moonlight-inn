@@ -1742,22 +1742,21 @@ def check_kart_guide(browser, url):
             page.set_viewport_size({"width": width, "height": height})
             page.wait_for_function(GUIDE_FITS, timeout=4000)
             check_record_position(page)
-        for i in range(1, 5):
+        for i in range(1, 3):
             expect(active).to_have_count(1)
-            expect(active.locator(".adv-guide-count")).to_have_text(f"{i} / 4")
+            expect(active.locator(".adv-guide-count")).to_have_text(f"{i} / 2")
             expect(active.locator("img")).to_have_attribute("src", re.compile(rf"/guide-{way}-{i}\.webp"))
-            if i < 4:
+            if i < 2:
                 active.locator(".adv-start").tap()
         # The other way opens at the same page.
         ways.nth(1 - turn).tap()
-        expect(active.locator(".adv-guide-count")).to_have_text("4 / 4")
+        expect(active.locator(".adv-guide-count")).to_have_text("2 / 2")
         ways.nth(turn).tap()
-        for _ in range(3):
-            active.locator(".adv-back").tap()
+        active.locator(".adv-back").tap()
     page.wait_for_function("() => window.kart?.state.mode === 'film'", timeout=30000)
     state = "() => [kart.state.paused, kart.state.touch, kart.state.film]"
     assert page.evaluate(state) == [True, False, 0], "the race waits behind the guide and follows the chosen way"
-    for _ in range(4):
+    for _ in range(2):
         active.locator(".adv-start").tap()
     expect(guide).to_have_count(0)
     page.wait_for_function("() => kart.state.film > 0", timeout=15000)
@@ -1825,7 +1824,7 @@ def check_kart(browser, url):
     finger("touchEnd", 1)
     page.wait_for_timeout(400)
     assert page.evaluate("() => kart.state.race.time") == held[1]
-    for _ in range(4):
+    for _ in range(2):
         page.locator(".adv-guide-page.on .adv-start").tap()
     page.wait_for_function("time => kart.state.race.time > time", arg=held[1], timeout=5000)
     # Keys take over from the pad. The space bar must not press a button of the window.

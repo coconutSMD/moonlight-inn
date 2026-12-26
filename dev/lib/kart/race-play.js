@@ -203,7 +203,8 @@ return function createKartGame({brush='',calm=false,light=false,audio=()=>null,v
       const deg=clamp(k.slip*k.driftDir*180/Math.PI,0,LEAN.end);lean.classList.toggle('left',k.driftDir<0);lean.classList.toggle('go',k.drag>0);
       lean.classList.toggle('gold',deg>=LEAN.line&&deg<LEAN.deep);lean.classList.toggle('red',deg>=LEAN.deep);set(needle,'transform','rotate('+(LEAN.turn-LEAN.turn*2*deg/LEAN.end).toFixed(1)+'deg)');
     }
-    const ready=k.minis>0&&!big;for(const el of minis){el.classList.toggle('on',ready);set(el,'--t',ready?clamp(k.window/TUNE.miniWindow).toFixed(2):'0');const twice=ready&&k.minis>1?'×2':'';write(el.lastElementChild,twice);}
+    // 부스터 중에는 번개만 켜 두어 남아 있음을 알리고, 부스터가 끝나 쓸 수 있을 때 테두리까지 켠다.
+    const ready=k.minis>0&&!big;for(const el of minis){el.classList.toggle('on',ready);el.classList.toggle('keep',k.minis>0&&big);set(el,'--t',ready?clamp(k.window/TUNE.miniWindow).toFixed(2):'0');const twice=k.minis>1?'×2':'';write(el.lastElementChild,twice);}
     turbo();gapNow(k);if(gap)write(best,gap);mark($('ghost'),ghostNow());mark($('me'),k,-k.way);
     set($('rush'),'opacity',calm?'0':big?'.55':k.mini>0?'.35':'0');
     const n=race.time<0?Math.ceil(-race.time):0;if(n!==count){count=n;if(n&&n<=3)sound.tone(440,.16);else if(!n)sound.tone(880,.4);}

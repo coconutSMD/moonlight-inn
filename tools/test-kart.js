@@ -94,6 +94,37 @@ for (const [taps, works] of [[[0], true], [[-TUNE.startWindow + .02], true], [[-
   run(after, .05, i => ({ gasTap: i === 0 }));
   assert.ok(after.kart.mini > 0 && after.kart.minis === 0);
 }
+// 부스터를 쓰는 중에 생긴 순간 부스터는 부스터가 끝날 때까지 남아 있다가, 끝난 뒤 평소처럼 잠깐 쓸 수 있다.
+for (const kind of ['boost', 'start']) {
+  const kept = () => running({ [kind]: 1.5, minis: 1, window: TUNE.miniWindow }), late = 1.5 + TUNE.miniWindow;
+  const used = kept();
+  assert.equal(run(used, 1.45, {}).minis, 1, kind + ' 중에 순간 부스터가 사라졌다');
+  run(used, .3, i => ({ gasTap: i === 20 }));
+  assert.ok(used.kart.mini > 0 && used.kart.minis === 0, kind + '가 끝났는데 남겨 둔 순간 부스터가 나오지 않는다');
+  assert.equal(run(kept(), late - .1, {}).minis, 1);
+  assert.equal(run(kept(), late + .1, {}).minis, 0, '부스터가 끝난 뒤에도 순간 부스터가 계속 남는다');
+}
+// 부스터 중에 역방향으로 넘겨도 남겨 둔 순간 부스터는 그대로다. 벽에 세게 부딪히면 부스터 중이라도 잃는다.
+{
+  const { x, z } = pointAt(track, -7, -6), race = running({ x, z, boost: 3, minis: 1, window: TUNE.miniWindow });
+  run(race, .3, i => ({ steer: 1, drift: true, driftTap: i === 0 }));
+  run(race, .55, i => ({ steer: -1, drift: true, driftTap: i === 0 }));
+  assert.ok(race.kart.events.includes('flip'), '역방향으로 넘기지 못했다');
+  assert.equal(race.kart.minis, 1, '역방향으로 넘기자 남겨 둔 순간 부스터가 사라졌다');
+  const crash = running({ boost: 3, minis: 1, window: TUNE.miniWindow, a: pointAt(track, 0).a + 1.2 });
+  crash.kart.way = crash.kart.a;
+  for (let i = 0; i < 2 / STEP && !crash.kart.events.some(e => e === 'hit' || e === 'lose'); i++) stepRace(crash, HANDS_OFF, STEP);
+  assert.ok(crash.kart.events.includes('lose') && crash.kart.minis === 0);
+}
+// 부스터가 끝나 남겨 둔 순간 부스터를 쓸 수 있게 되면 한 번 알려 준다.
+{
+  const race = running({ boost: .5, minis: 1, window: TUNE.miniWindow }), told = [];
+  for (let i = 0; i < 1 / STEP; i++) {
+    stepRace(race, HANDS_OFF, STEP);
+    if (race.kart.events.splice(0).includes('window')) told.push(race.kart.boost);
+  }
+  assert.deepEqual(told, [0]);
+}
 // 버튼을 뗀 뒤: 살짝 누른 드리프트는 방향키를 계속 누르고 있어도 곧 끝난다. 깊게 꺾은 드리프트는 1초 안팎 더 미끄러지다가(끌기) 저절로 풀린다.
 // 어느 쪽이든 방향키만으로 끝없이 이어지지는 않는다.
 const pressed = (seconds, more = {}) => {

@@ -88,6 +88,7 @@ const CSS=`
 .kt-mini svg{width:54%;filter:grayscale(1) brightness(1.5);opacity:.42}
 .kt-mini.on{background:radial-gradient(closest-side,#0000 60%,#d9f7ff 62% 67%,#0000 69%),radial-gradient(closest-side,#8fe2ff,#1b78dd 62%,#0a3f97 76%,#0000 78%),conic-gradient(#ffffff calc(var(--t)*1turn),#0a3f97 0);box-shadow:0 0 0 max(2px,calc(var(--u)*.4)) #0a2a66,0 0 calc(var(--u)*5) #4cc3ff;animation:kt-card .22s cubic-bezier(.2,1.5,.4,1)}
 .kt-mini.on svg{filter:drop-shadow(0 2px 2px #0a2a6699);opacity:1}
+.kt-mini.keep svg{filter:none;opacity:1}
 .kt-mini b{position:absolute;right:-6%;bottom:-6%;font:max(17px,calc(var(--u)*4.4))/1 var(--big);color:#ffe169;text-shadow:var(--edge)}
 .kt-minis{margin-bottom:calc(var(--u)*3)}
 /* 완주 글씨는 붉은 붓자국, 바퀴 알림은 먹색 띠 */

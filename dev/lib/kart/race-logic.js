@@ -120,7 +120,7 @@ function beginDrift(k,dir,kick){
 }
 // 드리프트를 끝내지 않고 반대쪽 드리프트로 넘긴다(역방향).
 function flipOver(k,dir,kick,loss){
-  const v=k.driftV;k.minis=k.window=0;if(!k.flipRest)fill(k,TUNE.flipGain);const charge=bank(k)?0:k.charge;
+  const v=k.driftV;if(!(k.boost>0||k.start>0))k.minis=k.window=0;if(!k.flipRest)fill(k,TUNE.flipGain);const charge=bank(k)?0:k.charge;
   k.rate=1;beginDrift(k,dir,kick);k.driftV=v;k.charge=charge;k.bleed+=k.v*loss;k.flip=true;k.flipRest=TUNE.flipRest;k.events.push('flip');
 }
 function endDrift(k,n){
@@ -140,10 +140,12 @@ function stepKart(track,k,input,dt){
   const T=TUNE;
   const easing=Math.abs(input.steer)<Math.abs(k.steer)||input.steer*k.steer<0;
   k.steer+=clamp(input.steer-k.steer,-(easing?T.steerOut:T.steerIn)*dt,(easing?T.steerOut:T.steerIn)*dt);
+  const saved=k.boost>0||k.start>0?k.window:0;
   for(const key of ['boost','mini','start','window','hit','tap','dtap','settle','ended','follow','early','flipRest','easy','daze','anti','link'])k[key]=Math.max(0,k[key]-dt);
-  // 순간 부스터는 드리프트가 끝난 직후 잠깐만 쓸 수 있고, 부스터 중에는 못 쓴다. 부스터 중에도 남은 시간은 그대로 줄어든다.
+  // 순간 부스터는 드리프트가 끝난 직후 잠깐만 쓸 수 있고, 부스터 중에는 못 쓴다. 그래서 부스터 중에는 남은 시간이 멈추고, 부스터가 끝나면 그때부터 다시 줄어든다.
   // 커팅으로 2개가 생겼을 때만, 첫 번째가 나가는 동안 두 번째가 남아 있는다.
   const boosting=k.boost>0||k.start>0;if(!boosting&&k.mini>0&&k.minis)k.window=T.miniWindow;
+  if(saved&&k.minis){k.window=saved;if(!boosting)k.events.push('window');}
   if(!k.window)k.minis=0;
   if(!input.drift)k.locked=false;
   if(input.gasTap)k.tap=T.tapBuffer;
