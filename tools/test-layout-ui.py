@@ -2334,14 +2334,15 @@ def check_staff_draw(browser, url):
         return page.evaluate("JSON.parse(localStorage.getItem('test:codex:dev:moonlight-inn-v1'))")
 
     ctx, page = open_staff(innTickets=2)
-    expect(page.locator('[data-act="staff-draw"]')).to_be_disabled()
-    expect(page.locator('.draw-name')).to_have_text('레전드1')
+    expect(page.locator('[data-act="staff-draw"][data-i="1"]')).to_be_disabled()
+    expect(page.locator('[data-act="staff-draw"][data-i="10"]')).to_be_disabled()
+    expect(page.locator('.draw-name')).to_have_text(re.compile(r'^레전드\s*1$'))
     page.locator('[data-act="staff-rates"]').tap()
     expect(page.locator('.costume-rates tbody tr')).to_have_text(['일반77.5%', '고급20.5%', '영웅1.6%', '전설0.35%', '레전드0.05%'])
     ctx.close()
 
     ctx, page = open_staff(innTickets=2, inn=8, yardGuide='read')
-    draw = page.locator('[data-act="staff-draw"]')
+    draw = page.locator('[data-act="staff-draw"][data-i="1"]')
     dialog = page.get_by_role('dialog', name='뽑기 결과')
     show, skip = dialog.locator('.staff-show'), dialog.get_by_role('button', name='건너뛰기', exact=True)
     # 첫 번째는 동작 줄이기라 바로 결과가 나오고, 두 번째는 연출을 보다가 건너뛴다.
@@ -2359,12 +2360,13 @@ def check_staff_draw(browser, url):
         expect(show).to_have_attribute('data-state', 'result', timeout=15000)
         expect(skip).to_be_hidden()
         expect(dialog.locator('.staff-grade')).to_have_text('일반등급')
-        expect(dialog.locator('.draw-name')).to_have_text('버려진기사')
+        expect(dialog.locator('.draw-name')).to_have_text(re.compile(r'^버려진\s*기사$'))
         expect(dialog.locator('.staff-pieces')).to_have_text(['조각 +10'] if pieces else [])
         if pieces:
             # 조각은 무대에 쏟아졌다가 하나씩 모이고, 다 모이면 숫자가 전체 개수와 같다.
             expect(dialog.locator('.staff-pieces.counting')).to_have_count(1)
             expect(dialog.locator('.staff-pieces:not(.counting) b[data-got="10"]')).to_have_count(1, timeout=8000)
+        expect(dialog.locator('.staff-track')).to_have_text(f'{pieces} / 30')
         page.wait_for_timeout(1200 if pieces else 200)
         dialog.get_by_role('button', name='확인', exact=True).tap()
         expect(dialog).to_have_count(0)
@@ -2372,12 +2374,69 @@ def check_staff_draw(browser, url):
     expect(draw).to_be_disabled()
     ctx.close()
 
+    # 동작 줄이기에서는 바로 열 칸을 보여 준다. 같은 직원도 그때까지 얻은 조각 수를 표시한다.
+    ctx, page = open_staff(inn=8, innTickets=10, yardGuide='read', staff={
+        'knight': {'pieces': 60, 'star': 2}, 'hunter': {'pieces': 60, 'star': 2}, 'ghost': {'star': 3}})
+    ten = page.locator('[data-act="staff-draw"][data-i="10"]')
+    expect(ten).to_be_enabled()
+    ten.evaluate('''b => {
+        const rolls=[0,.01,.81,.1,0,.19,.986,.3,0,.01,.90,.38,0,.55,.996,.53,.01,.19,.9998,.1];
+        const r=Math.random; Math.random=()=>rolls.length?rolls.shift():r();
+        try{b.click();}finally{Math.random=r;}
+    }''')
+    cards = page.locator('.staff-award li')
+    expect(cards).to_have_count(10)
+    expect(cards.locator('img[alt$="신규"]')).to_have_count(5)
+    expect(cards.locator('img[src*="knight_stand_1star.webp"]')).to_have_count(2)
+    expect(cards.locator('img[src*="wizard_stand_1star.webp"]')).to_have_count(2)
+    expect(cards.locator('.staff-gain img[src*="wizard_shard.webp"]')).to_have_count(1)
+    expect(cards.locator('img[src*="portrait"]')).to_have_count(0)
+    expect(cards.locator('.staff-rarity, .staff-fresh')).to_have_count(0)
+    expect(cards.locator('.staff-gain')).to_have_text(['+10'] * 5)
+    expect(cards.locator('.staff-track')).to_have_text([
+        '70 / 70', '70 / 70', '0 / 30', '0 / 30', '80 / 70', '0 / 30', '10개', '0 / 30', '10 / 30', '0 / 30'])
+    expect(cards.locator('.staff-meter[data-ready="true"]')).to_have_count(3)
+    expect(cards.nth(6).locator('small')).to_have_text('최고 성급')
+    expect(page.locator('.staff-award-actions')).to_have_text('확인')
+    assert cards.evaluate_all('''items => {
+        const box=items[0].closest('.sheet'), sheet=getComputedStyle(box);
+        const gains=box.querySelectorAll('.staff-gain');
+        const glows=items.map(li=>getComputedStyle(li.querySelector('.staff-prize'),'::before').backgroundImage);
+        return sheet.borderImageSource==='none' && sheet.backgroundImage==='none' &&
+            sheet.backgroundColor==='rgba(0, 0, 0, 0)' && box.scrollWidth<=box.clientWidth+1 &&
+            [...gains].every(el=>getComputedStyle(el).backgroundColor==='rgba(0, 0, 0, 0)') &&
+            glows.every(g=>g.includes('radial-gradient')) && new Set(glows).size===5;
+    }''')
+    page.locator('.staff-award-actions button').tap()
+    expect(ten).to_be_disabled()
+    assert saved(page)['innTickets'] == 0 and saved(page)['staff']['knight']['pieces'] == 80
+    ctx.close()
+
+    # 연출을 보는 중에 다음, 전체 건너뛰기를 눌러도 이미 받은 직원과 조각은 그대로다.
+    ctx, page = open_staff(inn=8, innTickets=10, yardGuide='read')
+    page.emulate_media(reduced_motion='no-preference')
+    page.locator('[data-act="staff-draw"][data-i="10"]').evaluate(
+        "b => {const r=Math.random;Math.random=()=>0;try{b.click();}finally{Math.random=r;}}")
+    expect(page.locator('.staff-order')).to_have_text('1 / 10')
+    assert saved(page)['innTickets'] == 0 and saved(page)['staff']['knight']['pieces'] == 90
+    page.locator('.staff-skip').tap()
+    expect(page.locator('.staff-new')).to_be_visible()
+    page.locator('.staff-next').tap()
+    expect(page.locator('.staff-order')).to_have_text('2 / 10')
+    page.locator('.staff-skip-all').tap()
+    expect(page.locator('.staff-award li .staff-track b')).to_have_text([str(10*i) for i in range(10)])
+    page.locator('.staff-award-actions button').tap()
+    page.reload()
+    expect(page.locator('#test-profile')).to_be_visible()
+    assert saved(page)['innTickets'] == 0 and saved(page)['staff']['knight']['pieces'] == 90
+    ctx.close()
+
     # 개발판은 설정의 시험 스위치와 티켓으로 바로 뽑아 볼 수 있다.
     ctx, page, _ = open_ticket_page(browser, url, innTickets=0)
     page.locator('#tabs [data-tab="shop"]').tap()
     page.locator('[data-act="shop-tab"][data-id="staff"]').tap()
-    expect(page.locator('.draw-name')).to_have_text('레전드1')
-    draw = page.locator('[data-act="staff-draw"]')
+    expect(page.locator('.draw-name')).to_have_text(re.compile(r'^레전드\s*1$'))
+    draw = page.locator('[data-act="staff-draw"][data-i="1"]')
     expect(draw).to_be_disabled()
     page.locator('[data-act="settings"]').first.tap()
     page.locator('[data-act="dev-inn-tickets"]').tap()

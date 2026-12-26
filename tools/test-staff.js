@@ -6,8 +6,8 @@ const html=fs.readFileSync(path.join(__dirname,'../dev/index.html'),'utf8');
 const logic=html.match(/\/\/ ===== LOGIC START =====([\s\S]*?)\/\/ ===== LOGIC END =====/)[1];
 const g=new Function(logic+`
   const GAME_VERSION=DEV_VERSION;
-  return {newState,parseSave,keeperFrom,staffOpen,STAFF,STAFF_ICONS,KNIGHT_ART,staffFace,STAFF_GRADES,STAFF_TICKETS,STAFF_REPEAT_PIECES,
-    BATTLE_SITES,canDrawStaff,staffPools,drawStaff,staffFrom,staffReady,newestTop,staffStats,staffGain,staffEvolve,
+  return {newState,parseSave,keeperFrom,staffOpen,STAFF,STAFF_ICONS,KNIGHT_ART,WIZARD_ART,WIZARD_SHARD,staffFace,STAFF_GRADES,STAFF_TICKETS,STAFF_REPEAT_PIECES,
+    BATTLE_SITES,canDrawStaff,staffPools,drawStaff,drawStaffBatch,staffFrom,staffReady,newestTop,staffStats,staffGain,staffEvolve,
     staffAssign,staffCapacity,staffJobs,staffWork,staffToggleCrew,crewLimit,staffRound,staffStart,staffPrice,
     FARM_SEEDS,RECIPE_CATALOG,plantFarm,harvestFarm,takePreparedDish,storePreparedDish,cookSlot,startCooking,
     battleMonster,battlePrepare,battleStart,battlePass,battleMonsterTurn,battleEarn,battleProceed,battleChoose,
@@ -38,9 +38,18 @@ assert.equal(g.STAFF.length,22);
 const names=g.STAFF.flatMap(d=>[...d.life,...d.skills].map(([name])=>name));
 assert.deepEqual(Object.keys(g.STAFF_ICONS).sort(),names.sort());
 assert.equal(new Set(Object.values(g.STAFF_ICONS)).size,names.length);
-const knight=g.STAFF.find(d=>d.id==='knight');
-for(const star of [1,2,3])assert.equal(g.staffFace(knight,star),g.KNIGHT_ART[star].portrait);
-for(const url of [...Object.values(g.STAFF_ICONS),...g.KNIGHT_ART.slice(1).flatMap(Object.values)]){
+for(const [id,art,roll] of [['knight',g.KNIGHT_ART,0],['wizard',g.WIZARD_ART,.19]]){
+  const def=g.STAFF.find(d=>d.id===id);
+  for(const star of [1,2,3]){
+    assert.equal(g.staffFace(def,star),art[star].portrait);
+    const s=fresh();own(s,id,star).pieces=20;
+    const result=g.drawStaff(s,()=>roll);
+    assert.equal(result.item.id,id);
+    assert(result.item.art.includes(id+'_stand_1star.webp'));
+    assert.equal(result.total,30);assert.equal(result.star,star);assert.equal(s.staff[id].star,star);
+  }
+}
+for(const url of [...Object.values(g.STAFF_ICONS),g.WIZARD_SHARD,...g.KNIGHT_ART.slice(1).flatMap(Object.values),...g.WIZARD_ART.slice(1).flatMap(Object.values)]){
   assert.match(url,/\?h=[0-9a-f]{8}$/);
   assert(fs.existsSync(path.join(__dirname,'../dev',url.split('?')[0])),url);
 }
@@ -65,6 +74,34 @@ for(const r of g.STAFF)assert(fs.existsSync(path.join(__dirname,'../dev',r.art.s
   s.staff['dummy-b']={pieces:40};
   const back=reload(reload(s));assert.equal(back.retiredStaff['dummy-b'].pieces,40);
   assert(!back.staff['dummy-b']);assert.equal(back.innTickets,0);assert.equal(back.staff.dusk.pieces,40);
+}
+{
+  const s=fresh();s.innTickets=9;
+  const noRoll=()=>assert.fail('뽑을 수 없으면 추첨도 하지 않는다');
+  assert(!g.canDrawStaff(s,g.STAFF,10));assert.equal(g.drawStaffBatch(s,10,noRoll),null);
+  assert.equal(s.innTickets,9);assert.deepEqual(s.staff,{});
+  s.innTickets=10;
+  for(const n of [undefined,0,2,11])assert.equal(g.drawStaffBatch(s,n,noRoll),null);
+  assert.equal(g.drawStaffBatch(s,10,noRoll,[]),null);
+  // 열 칸이 전부 같은 직원이어도 처음 한 번만 신규이고, 각 칸에는 그때의 조각 수가 남는다.
+  const ten=g.drawStaffBatch(s,10,()=>0);
+  assert.deepEqual(ten.map(d=>d.pieces),[0,10,10,10,10,10,10,10,10,10]);
+  assert.deepEqual(ten.map(d=>d.total),[0,10,20,30,40,50,60,70,80,90]);
+  assert(ten.every(d=>d.item.id==='knight'&&d.star===1));
+  const back=reload(s);assert.equal(back.innTickets,0);assert.equal(back.staff.knight.pieces,90);
+}
+{
+  // 같은 난수라면 열 번 따로 뽑은 결과와 수량, 순서, 저장 상태가 같다.
+  function run(batch){
+    const s=fresh();s.innTickets=11;own(s,'knight',3).pieces=20;
+    const rolls=[0,.01,.81,.1,0,.19,.986,.3,0,.01,.90,.38,0,.55,.82,.53,.01,.19,.9998,.1];
+    const rand=()=>rolls.shift();
+    const draws=batch?g.drawStaffBatch(s,10,rand):Array.from({length:10},()=>g.drawStaff(s,rand));
+    assert.equal(draws[0].star,3);assert.equal(draws[0].total,30);assert.equal(draws[4].total,40);
+    assert.equal(rolls.length,0);assert.equal(s.innTickets,1);
+    return {draws,staff:reload(s).staff};
+  }
+  assert.deepEqual(run(true),run(false));
 }
 {
   const s=fresh(),me=own(s,'bloom');me.pieces=29;assert(!g.staffEvolve(s,'bloom'));
