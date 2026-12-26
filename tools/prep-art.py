@@ -18,6 +18,7 @@
 #        python -I tools/prep-art.py --dev-preferences art  (손님 선호도 안내의 게임 캡처 갱신)
 #        python -I tools/prep-art.py --dev-item-guide art  (첫 아이템 안내의 게임 캡처와 삽화 갱신)
 #        python -I tools/prep-art.py --dev-merchant-guide art  (방랑 상인 안내의 게임 캡처 갱신)
+#        python -I tools/prep-art.py --dev-gambler art   (도박꾼 창·움직임·컵 그림 갱신)
 #        python -I tools/prep-art.py --dev-merchant-shop art   (강담의 보따리 상점 그림 갱신)
 #        python -I tools/prep-art.py --dev-items art  (가방·도감에서 함께 쓰는 아이템 그림 갱신)
 #        python -I tools/prep-art.py --dev-currency art  (금화·캐시 티켓 아이콘 갱신)
@@ -34,7 +35,7 @@
 #        python -I tools/prep-art.py --dev-lantern-nav art  (여관·관리 마당 이동 버튼 갱신)
 #        python -I tools/prep-art.py --dev-ticket-lantern art  (여관 티켓 등불 간판과 확인창 갱신)
 #        python -I tools/prep-art.py --dev-away-log art  (자리를 비운 동안 창 액자·양피지·판·버튼·아이콘 갱신)
-#        python -I tools/prep-art.py --dev-minigame-guide art  (미니게임 첫 플레이 설명서 사진 갱신: 숲길 청소·카드 짝 맞추기·댄스 연습·사천성)
+#        python -I tools/prep-art.py --dev-minigame-guide art  (미니게임 첫 플레이 설명서 사진 갱신: 숲길 청소·카드 짝 맞추기·댄스 연습·사천성·양궁·컵 찾기)
 #        python -I tools/prep-art.py --dev-adventure-popup art  (모험 작은 창 액자·버튼·보상 줄·구분선·아이콘 갱신)
 #        python -I tools/prep-art.py --dev-cards-ui art  (카드 짝 맞추기 카드 앞면 틀·뒷면·짝 배너 갱신)
 #        python -I tools/prep-art.py --dev-shop-ui art  (상점 메뉴판·버튼·아이콘·배너·카드·진열 배경 갱신)
@@ -1097,13 +1098,14 @@ def prepare_minigame_guide(art, check_only):
     """미니게임 첫 플레이 설명서 사진. art/minigames/<게임>/guide/ 의 실제 플레이 캡처(2배 화면, 3:2 근처)를
     864×579(설명서 사진 칸 비율)로 줄여 dev/img/minigames/<게임>/guide-1~3.webp 로 만든다. 캡처라 2배 픽셀 검사는 하지 않는다.
     카트는 패드용과 컴퓨터용이 따로 있어 guide-pad-1~4.webp·guide-key-1~4.webp 가 된다.
-    카드 짝 맞추기 캡처는 tools/capture-cards-guide.py, 사천성·양궁·카트 캡처는 tools/capture-shisen-guide.py·capture-archery-guide.py·capture-kart-guide.py 로 다시 찍을 수 있다."""
+    카드 짝 맞추기 캡처는 tools/capture-cards-guide.py, 사천성·양궁·카트·컵 찾기 캡처는 tools/capture-shisen-guide.py·capture-archery-guide.py·capture-kart-guide.py·capture-bowls-guide.py 로 다시 찍을 수 있다."""
     games = {
         'sweep': ['1-stop.png', '2-chance.png', '3-rounds-ladybug.png'],
         'cards': ['1-memorize.png', '2-match.png', '3-fail.png'],
         'dance': ['1-demo.png', '2-play.png', '3-chance.png'],
         'shisen': ['1-match.png', '2-turns.png', '3-clear.png'],
         'archery': ['1-aim.png', '2-wind.png', '3-score.png'],
+        'bowls': ['1-hide.png', '2-shuffle.png', '3-pick.png'],
         'kart': [f'{way}-{name}.png' for way in ('pad', 'key') for name in ('1-steer', '2-drift', '3-boost', '4-goal')],
     }
     for game, files in games.items():
@@ -1622,6 +1624,36 @@ def prepare_hot_spring(art, check_only):
         write_dev_images(images, lambda world: world.update(hotSpring={
             'src': pool_target, 'level2': {'src': portrait, 'sheet': flow}, 'level3': level3, 'guests': guests}))
 
+def prepare_gambler_window(art, check_only):
+    """도박꾼 창 부품. 받은 크기 그대로 쓴다(배치 1600×1080)."""
+    for path in sorted((Path(art) / 'gambler' / 'window').glob('*.png')):
+        if path.stem in ('cards', 'dice', 'cups'):  # 칸에는 게임 화면 사진을 쓴다
+            continue
+        with Image.open(path) as original:
+            image = original.convert('RGBA')
+        if not check_only:
+            save(image, Path('dev/img/gambler') / (path.stem + '.webp'), hires=False)
+    # 컵 찾기의 엎어 놓은 컵. 배경의 옅은 얼룩을 지우고 바닥을 그림 높이의 96%에 맞춘다.
+    with Image.open(Path(art) / 'minigames' / 'bowls' / 'cup.png') as original:
+        cup = original.convert('RGBA')
+    cup.putalpha(cup.getchannel('A').point(lambda v: 255 if v >= 128 else 0))
+    cup = cup.crop(cup.getchannel('A').getbbox())
+    size, tall = 384, 350
+    cup = cup.resize((round(cup.width * tall / cup.height), tall), Image.LANCZOS)
+    board = Image.new('RGBA', (size, size))
+    board.paste(cup, ((size - cup.width) // 2, round(size * .96) - tall))
+    if not check_only:
+        save(board, Path('dev/img/gambler/cup.webp'), hires=False)
+    # 여관 앞 도박꾼. 왼쪽에서 와서 왼쪽으로 떠나므로 쓰는 시트만 만든다.
+    for name in ('front', 'idle', 'blink', 'side-left', 'side-right', 'arrive-right', 'depart-left', 'invite'):
+        with Image.open(Path(art) / 'gambler' / 'motions' / (name + '.png')) as original:
+            image = original.convert('RGBA')
+        if image.width % 256 or image.height % 256:
+            sys.exit(f'{name}: 한 칸은 256×256이어야 해요')
+        if not check_only:
+            save(image, Path('dev/img/guests/gambler') / (name + '.webp'), hires=False)
+
+
 def prepare_merchant_shop(art, check_only):
     root = Path(art) / 'merchant-shop'
     output = Path('dev/img/merchant-shop')
@@ -1924,6 +1956,9 @@ def main():
         return
     if '--dev-merchant-guide' in sys.argv:
         prepare_tutorial_photos(art, 'merchant', check_only)
+        return
+    if '--dev-gambler' in sys.argv:
+        prepare_gambler_window(art, check_only)
         return
     if '--dev-merchant-shop' in sys.argv:
         prepare_merchant_shop(art, check_only)

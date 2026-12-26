@@ -855,6 +855,17 @@ def open_ticket_page(browser, url, *, capture=False, **extra):
     return ctx, page, start
 
 
+def open_gambler(browser, url, *, capture=False, guide=False, size=(1280, 850), **extra):
+    """An eight-level inn on the gambler's first visit, with his window open."""
+    ctx, page, start = open_ticket_page(browser, url, capture=capture, **{
+        "inn": 8, "gold": 9000, "hotSpringLevel": 3, "saunaLevel": 1, "restaurantBuilt": True, "restaurantLevel": 2,
+        "yardGuide": "read", "guestWorld": {"bagUnlocked": True}, "minigameGuides": {} if guide else {"bowls": True}, **extra})
+    page.set_viewport_size(dict(zip(("width", "height"), size)))
+    page.locator(".gambler-actor:enabled").tap()
+    expect(page.locator(".gm-bubble p")).not_to_be_empty()
+    return ctx, page, start
+
+
 def check_board_adventure_levels(browser, url):
     ctx, page, start = open_ticket_page(browser, url, inn=2, buildEnd=5000)
     page.locator('.village-board').tap()
@@ -1404,6 +1415,213 @@ def check_archery_scene(browser, url):
     ctx.close()
 
 
+def play_bowls(page, picks, wait=0):
+    """Drive a paused clock. Each pick is right, wrong or timeout, made wait ms after the bowls stop."""
+    for pick in picks:
+        for _ in range(200):
+            if page.locator(".adv-field.bowls").get_attribute("data-phase") == "pick":
+                break
+            page.clock.run_for(100)
+        else:
+            raise AssertionError("bowls never stopped")
+        if pick == "timeout":
+            page.clock.run_for(10000)
+            continue
+        page.clock.run_for(wait)
+        page.evaluate("""right => {
+            const home = document.querySelector('.bw-guest').style.transform;
+            [...document.querySelectorAll('.bw-bowl')].find(el => (el.style.transform === home) === right)
+                .dispatchEvent(new PointerEvent('pointerdown', {bubbles: true, cancelable: true}));
+        }""", pick == "right")
+
+
+def check_gambler(browser, url):
+    """Every ending of a bet, including leaving at an awkward moment, pays exactly what the rules say."""
+    key = "test:codex:dev:moonlight-inn-v1"
+    saved = lambda page: page.evaluate("k => { const s = JSON.parse(localStorage.getItem(k)); return [s.gold, s.gambler.run]; }", key)
+    act = lambda page, name: page.locator(f'#layer [data-act="{name}"]').tap()
+    for case, picks, gold in (("lose", ["wrong"], 8500), ("timeout", ["timeout"], 8500), ("take", ["right"], 9500),
+                              ("sweep", ["right"] * 3, 12500), ("greed", ["right", "wrong"], 8500), ("quit", [], 8500),
+                              ("reload in play", [], 9000), ("reload after a miss", ["wrong"], 8500),
+                              ("reload with a pot", ["right"], 9500), ("leave the guide", [], 9000)):
+        ctx, page, start = open_gambler(browser, url, guide=case == "leave the guide")
+        errors = []
+        page.on("pageerror", lambda e: errors.append(str(e)))
+        act(page, "gambler-start")
+        expect(page.locator(".adv-field.bowls.ready")).to_have_count(1)
+        assert saved(page)[0] == 8500, case
+        expect(page.locator("#layer .inn-close")).to_be_hidden()  # only the give-up button leaves a game
+        if case == "leave the guide":
+            expect(page.locator("#layer .adv-guide")).to_be_visible()
+        else:
+            page.clock.pause_at(start + timedelta(seconds=1))
+            page.clock.run_for(400)
+        for n, pick in enumerate(picks):
+            play_bowls(page, [pick])
+            if case.startswith("reload after"):
+                break
+            page.clock.run_for(2500)
+            if n + 1 < len(picks):
+                act(page, "gambler-next")
+                expect(page.locator(".adv-field.bowls.ready")).to_have_count(1)
+        if case == "take":
+            act(page, "gambler-take")
+        elif case in ("quit", "leave the guide"):
+            act(page, "adv-quit")
+            act(page, "adv-quit-yes")
+            page.clock.run_for(2500)
+        elif case.startswith("reload"):
+            page.clock.resume()
+            page.reload()
+            expect(page.locator("#loading")).to_be_hidden(timeout=30000)
+        assert saved(page) == [gold, None], (case, saved(page))
+        if case in ("lose", "timeout", "sweep", "greed", "quit"):
+            act(page, "gambler-home")
+        if case.startswith("reload"):
+            page.locator(".gambler-actor:enabled").tap()
+        # One bet per visit, except when the first round never began.
+        go = page.locator(".gm .gm-go")
+        if case == "leave the guide":
+            expect(go).to_be_enabled()
+        else:
+            expect(go).to_be_disabled()
+            expect(go).to_have_text("다음 방문에 또 만나요")
+        assert not errors, (case, errors)
+        ctx.close()
+
+
+def check_gambler_motion(browser, url, shots=None):
+    """He walks in from the left, turns to the front, waves his cards now and then, and turns back to leave."""
+    ctx, page, start = open_ticket_page(browser, url, inn=8, gold=9000, hotSpringLevel=3, saunaLevel=1, restaurantBuilt=True,
+                                        restaurantLevel=2, yardGuide="read", guestWorld={"bagUnlocked": True})
+    page.set_viewport_size({"width": 1180, "height": 820})
+    page.locator(".gambler-actor:enabled").wait_for()
+    page.emulate_media(reduced_motion="no-preference")
+    errors = []
+    page.on("pageerror", lambda e: errors.append(str(e)))
+    first = page.evaluate("JSON.parse(localStorage.getItem('test:codex:dev:moonlight-inn-v1')).gambler.firstVisitAt")
+    visit = first + 3 * 3600000
+
+    # Dates stay fixed while timers run, so each sample shows one exact moment of the visit.
+    def moment(ms):
+        page.clock.set_fixed_time((visit + ms) / 1000)
+        page.clock.run_for(1100)
+        page.wait_for_timeout(80)
+
+    moment(-500)
+    expect(page.locator(".gambler-actor")).to_be_hidden()
+    # A walk lasts whole steps plus half a step.
+    walk = 1200
+    moment(walk + 10)
+    while page.locator(".gambler-actor").is_disabled():
+        walk += 800
+        assert walk < 20000
+        moment(walk + 10)
+
+    def at(ms, name):
+        moment(ms)
+        got = page.evaluate("""() => {
+            const a = document.querySelector('.gambler-actor'), s = a.firstElementChild, r = a.getBoundingClientRect();
+            return {hidden: a.hidden, sheet: (s.dataset.sheet || '').split('/').pop().split('.')[0], x: r.left, open: !a.disabled,
+                eyes: getComputedStyle(s, '::after').animationName, pose: getComputedStyle(s).backgroundPosition, invite: a.hasAttribute('data-invite')};
+        }""")
+        if shots:
+            page.screenshot(path=f"{shots}-{name}.png")
+        return got
+    steps = [at(walk * .3, "walk"), at(walk * .6, "walk2")]
+    turn = [at(walk - 330, "turn"), at(walk - 100, "turn2")]
+    rest = at(walk + 500, "idle")
+    wave = [at(walk + 12960 + 300, "invite"), at(walk + 12960 + 800, "invite2")]
+    again = at(walk + 12960 + 1600 + 400, "idle2")
+    assert [s["sheet"] for s in steps + turn] == ["side-right"] * 2 + ["arrive-right"] * 2, (steps, turn)
+    assert steps[0]["x"] < steps[1]["x"] < turn[0]["x"] == turn[1]["x"] == rest["x"] and not steps[0]["open"]
+    assert all(s["sheet"] == "idle" and s["open"] and s["eyes"] == "bath-blink" and not s["invite"] for s in (rest, again)), (rest, again)
+    assert all(s["sheet"] == "invite" and s["open"] and s["eyes"] == "none" for s in wave) and wave[0]["pose"] != wave[1]["pose"], wave
+    stay = 30 * 60000
+    away = [at(stay + 200, "leave"), at(stay + walk * .4, "away"), at(stay + walk * .7, "away2")]
+    assert [s["sheet"] for s in away] == ["depart-left", "side-left", "side-left"], away
+    assert rest["x"] == away[0]["x"] > away[1]["x"] > away[2]["x"] and not any(s["open"] for s in away), away
+    assert at(stay + walk + 1500, "gone")["hidden"]
+    assert not errors, errors
+    ctx.close()
+
+
+def check_gambler_window(browser, url):
+    """He stands left of the restaurant, leans over his window, and leaves on time."""
+    ctx, page, start = open_gambler(browser, url, gold=499)
+    expect(page.locator(".gm .gm-go")).to_be_disabled()
+    expect(page.locator(".gm .gm-go")).to_have_text("골드가 모자라요")
+    expect(page.locator(".gm-slot")).to_have_count(1)
+    expect(page.locator(".gm-slot")).to_have_text("컵 찾기")
+    assert page.locator(".gm-slot img").evaluate("i => i.decode().then(() => i.naturalWidth > 0 && i.src.includes('minigames/bowls/guide'))")
+    expect(page.locator(".gm-slot[aria-checked=true]")).to_have_attribute("data-id", "bowls")
+    expect(page.locator(".gm-back, .gm [data-act*=back]")).to_have_count(0)
+    line = page.locator(".gm-bubble p").inner_text()
+    page.locator(".gm-bubble").tap()
+    expect(page.locator(".gm-bubble p")).not_to_have_text(line)
+    for width, height in ((1366, 1024), (1180, 820), (1280, 720), (1024, 600), (960, 540), (1920, 1080)):
+        page.set_viewport_size({"width": width, "height": height})
+        page.wait_for_timeout(150)
+        bad = page.evaluate("""() => {
+            const box = q => document.querySelector(q).getBoundingClientRect(), bad = [];
+            const top = box('#top').bottom, tabs = box('#tabs').top, frame = box('.adv-body');
+            const lean = box('.gm-lean>img'), bubble = box('.gm-bubble'), text = box('.gm-bubble p');
+            if (lean.top < top - 1) bad.push('head under the top bar ' + lean.top + ' ' + top);
+            if (box('#layer .adv').bottom > tabs + 1) bad.push('window over the tabs');
+            if (bubble.top < top - 1 || bubble.right > innerWidth || text.height > bubble.height || text.width > bubble.width) bad.push('bubble');
+            if (lean.right - lean.width * .12 > bubble.left + 1 && lean.width > bubble.left - lean.left + 40) bad.push('bubble over the gambler');
+            const body = document.querySelector('.adv-body');
+            if (body.scrollHeight > body.clientHeight + 1) bad.push('scroll ' + body.scrollHeight + '/' + body.clientHeight);
+            for (const b of document.querySelectorAll('.gm button')) {
+                const r = b.getBoundingClientRect();
+                // The check mark hangs over the slot's corner on purpose.
+                if (r.width < 43.5 || r.height < 43.5 || r.bottom > frame.bottom + 1 || r.top < frame.top - 1 || (!b.matches('.gm-slot') && b.scrollWidth > b.clientWidth + 1)) bad.push(b.className + JSON.stringify(r));
+            }
+            const hit = (a, b) => a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1;
+            const parts = [...document.querySelectorAll('#layer .inn-close,.gm-bubble,.gm>.gm-info,.gm .gm-slot,.gm .gm-go,.gm .gm-stake')].map(e => e.getBoundingClientRect());
+            parts.forEach((a, i) => parts.slice(i + 1).forEach(b => { if (hit(a, b)) bad.push('overlap'); }));
+            // Placed as in the delivered 1600x1080 layout: the slot and start centred, hands over the frame.
+            const adv = box('#layer .adv'), slots = [...document.querySelectorAll('.gm-slot')].map(e => e.getBoundingClientRect()), go = box('.gm-go');
+            const mid = r => (r.left + r.right) / 2, near = (a, b) => Math.abs(a - b) < 1.5;
+            if (slots.length !== 1 || !near(mid(slots[0]), mid(adv)) || !near(mid(go), mid(adv))) bad.push('layout');
+            if (!near(adv.width / adv.height, 1376 / 694) && Math.abs(adv.width / adv.height - 1376 / 694) > .01) bad.push('stretched window');
+            if (lean.top >= adv.top || lean.bottom <= adv.top) bad.push('leaning');
+            const fee = document.querySelector('.gm-stake b');
+            if (fee.getClientRects().length !== 1 || fee.offsetHeight > parseFloat(getComputedStyle(fee).fontSize) * 1.3 || fee.getBoundingClientRect().right > box('.gm-stake').right) bad.push('fee');
+            const yard = box('.yard-arrow');
+            if (['#gambler-leaves', '#keeper-hud'].some(q => hit(yard, box(q)))) bad.push('yard arrow');
+            const him = box('.gambler-actor'), food = box('.restaurant'), sign = box('#gambler-leaves');
+            if ((him.left + him.right) / 2 >= food.left || sign.left < 0) bad.push('place');
+            return bad;
+        }""")
+        assert not bad, (width, height, bad)
+        page.locator('#layer [data-act="gambler-rules"]').tap()
+        page.wait_for_timeout(100)
+        assert page.locator(".adv-body").evaluate("b => { const p = b.querySelector('.adv-pop').getBoundingClientRect(), r = b.getBoundingClientRect(); return p.top >= r.top - 1 && p.bottom <= r.bottom + 1; }"), (width, height)
+        page.locator('#layer [data-act="gambler-rules-close"]').tap()
+    # The window closes when his half hour ends; he returns three hours after he first came.
+    page.clock.set_fixed_time(start + timedelta(minutes=31))
+    expect(page.locator("#layer")).to_be_hidden(timeout=5000)
+    expect(page.locator(".gambler-actor")).to_be_hidden()
+    timer = page.locator("#gambler-return")
+    expect(timer).to_be_visible()
+    page.clock.set_fixed_time(start + timedelta(minutes=70))
+    expect(page.locator("#merchant-return")).to_be_visible(timeout=5000)
+    page.wait_for_timeout(1200)
+    assert page.evaluate("""() => {
+        const [a, b, c] = ['#gambler-return', '#merchant-return', '#event-dock'].map(q => document.querySelector(q).getBoundingClientRect());
+        return a.right <= b.left && c.top >= Math.max(a.bottom, b.bottom);
+    }""")
+    page.clock.set_fixed_time(start + timedelta(minutes=181))
+    expect(page.locator(".gambler-actor:enabled")).to_be_visible(timeout=5000)
+    expect(timer).to_be_hidden()
+    ctx.close()
+    ctx, page, _ = open_ticket_page(browser, url, inn=7, yardGuide="read", restaurantBuilt=True, guestWorld={"bagUnlocked": True})
+    page.wait_for_timeout(1200)
+    expect(page.locator(".gambler-actor")).to_be_hidden()
+    ctx.close()
+
+
 def check_challenge_archery(browser, url):
     """The best score leads. Time only breaks ties and is never shown. The preview leader has 45 points."""
     storage = "test:codex:dev:moonlight-inn-v1"
@@ -1454,6 +1672,26 @@ def check_challenge_archery(browser, url):
         assert (50 - total) * 10000 + 1000 < best < (50 - total) * 10000 + 9999, best
         assert previous is None or best < previous
         ctx.close()
+
+
+def check_select_margins(browser, url):
+    """The grade and hero challenge windows hug their content: even gaps above and below, and no scrolling."""
+    ctx, page, _ = open_ticket_page(browser, url, inn=3, minigameGuides={"cards": True}, guestWorld={"bagUnlocked": True})
+    page.locator(".village-board").tap()
+    page.locator('[data-act="adventure"]').tap()
+    for name in ("grade", "challenge"):
+        if name == "challenge":
+            page.locator('[data-act="adv-challenge"]').tap()
+        for width, height in ((1366, 1024), (1180, 820), (1280, 720), (1024, 600), (960, 540), (1920, 1080)):
+            page.set_viewport_size({"width": width, "height": height})
+            page.wait_for_timeout(150)
+            top, bottom, scroll = page.evaluate("""() => {
+                const b = document.querySelector('.adv-body'), r = b.getBoundingClientRect();
+                const kids = [...b.querySelector('.adv-select').children].map(e => e.getBoundingClientRect());
+                return [Math.min(...kids.map(k => k.top)) - r.top, r.bottom - Math.max(...kids.map(k => k.bottom)), b.scrollHeight - b.clientHeight];
+            }""")
+            assert abs(top - bottom) <= 2 and 5 <= top <= 60 and scroll <= 0, (name, width, height, top, bottom, scroll)
+    ctx.close()
 
 
 class KartGpu(SoftGpu):
@@ -4699,7 +4937,7 @@ def check_inn_center(browser, url):
                 return box.width>0 && Math.abs(box.left+box.width/2-innerWidth/2)<0.5;
             }""")
             if level >= 4:
-                timer = page.locator('.merchant-leaves')
+                timer = page.locator('#merchant-leaves')
                 expect(timer).to_be_visible()
                 assert timer.bounding_box()["height"] >= 43.9
             if w == 320 and level in (4, 5):
@@ -4731,8 +4969,8 @@ def check_market_targets(page):
         }""", arg=old_box)
         targets = page.evaluate("""() => {
             const box = sel => document.querySelector(sel).getBoundingClientRect();
-            const m=box('.merchant-actor'), b=box('.village-board'), inn=box('#world .inn'), timer=box('.merchant-leaves');
-            const clock=box('.merchant-leaves img'), label=box('.merchant-leaves span'), hud=box('#keeper-hud');
+            const m=box('.merchant-actor:not(.gambler-actor)'), b=box('.village-board'), inn=box('#world .inn'), timer=box('#merchant-leaves');
+            const clock=box('#merchant-leaves img'), label=box('#merchant-leaves span'), hud=box('#keeper-hud');
             const center=m.left+m.width/2, half=Math.max(44,m.width)/2, y=Math.min(m.bottom,b.bottom)-8;
             const left=Math.min(center-half,timer.left), right=Math.max(center+half,timer.right);
             const gap=(right+b.left)/2, innGap=(b.right+inn.left)/2;
@@ -5062,10 +5300,10 @@ def check_merchant(browser, url):
     expect(guide).to_contain_text("2 / 2")
     guide.get_by_role("button", name="확인").tap()
     trader = page.get_by_role("button", name="방랑 상인 강담의 상점")
-    sprite = page.locator(".merchant-actor .guest-sprite")
+    sprite = page.locator(".merchant-actor:not(.gambler-actor) .guest-sprite")
     expect(sprite).to_have_attribute("data-sheet", asset_url("img/guests/gangdam/idle.webp"))
     expect(page.locator('#tabs [data-tab=shop]')).to_be_enabled()
-    departure = trader.locator(".merchant-leaves")
+    departure = trader.locator("#merchant-leaves")
     expect(trader.get_by_text("상점", exact=True)).to_have_count(0)
     expect(departure).to_be_visible()
     expect(departure).to_contain_text("1시간 후 출발")
@@ -5154,7 +5392,7 @@ def check_merchant(browser, url):
     expect(departure).to_contain_text("초 후 출발")
     advance_to(visit + 3600000)
     expect(shop).to_have_count(0)
-    expect(page.locator(".merchant-actor")).to_have_attribute("data-phase", "departing")
+    expect(page.locator(".merchant-actor:not(.gambler-actor)")).to_have_attribute("data-phase", "departing")
     expect(sprite).to_have_attribute("data-sheet", asset_url("img/guests/gangdam/side-right.webp"))
     expect(departure).to_be_hidden()
     expect(timer).to_contain_text("강담 방문까지")
@@ -5223,6 +5461,10 @@ if __name__ == "__main__":
         check_archery(browser, url)
         check_archery_scene(browser, url)
         check_challenge_archery(browser, url)
+        check_gambler(browser, url)
+        check_gambler_window(browser, url)
+        check_gambler_motion(browser, url)
+        check_select_margins(browser, url)
         check_kart_guide(browser, url)
         check_kart(browser, url)
         check_challenge_kart(browser, url)

@@ -49,6 +49,7 @@
 - `node tools/test-shisen.js` → `shisen OK` (개발판 미니게임 사천성의 길 찾기·늘 풀리는 판·섞기·등급별 시간과 벌칙)
 - `node tools/test-archery.js` → `archery OK` (미니게임 양궁의 바람·점수·조준점 움직임·등급별 난이도. 게임 단축키는 양궁의 스페이스바와 카트 경주의 운전 키만 예외로 쓴다). 고화질 장면은 `dev/lib/archery-scene.js`가 그리고 `test-layout-ui.py`의 `check_archery_scene`이 확인한다
 - `node tools/test-kart.js` → `kart OK` (개발판 미니게임 카트 경주의 등급별 시간·부스터와 드리프트 규칙·기록). 화면은 `test-layout-ui.py`의 `check_kart_guide`·`check_kart`·`check_challenge_kart`가 확인한다
+- `node tools/test-gambler.js` → `gambler OK` (개발판 도박꾼의 방문 일정·판돈 정산·저장 복원과 컵 찾기. 규칙은 `docs/캐릭터/도박꾼.md`)
 - `python3 -I tools/test-hires.py` → `hires OK` (고화질 배율표, WebP 크기 한계, 9칸 틀 자르는 위치, `pixelated` 남긴 곳)
 - `node tools/test-seed-crop.js` → `seed-crop OK` (개발판 씨앗·작물 얻기: 상점 씨앗 탭 하루 개수, 전투 클리어 확률·등급 상한, 출석 씨앗, 강담 2레벨 작물 묶음)
 - `node tools/test-staff.js` → `직원 뽑기 확인 끝` (개발판 직원 뽑기: 여는 조건, 여관 티켓 1장, 등급 확률, 겹친 직원의 조각, 저장)

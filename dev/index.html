@@ -13,9 +13,9 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
 <!-- The first screen uses these three fonts; start them with the page instead of after the styles. -->
-<link rel="preload" href="fonts/Paperlogy-4Regular.woff2?h=fff7d1fc" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="fonts/Paperlogy-5Medium.woff2?h=a0c11f5b" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="fonts/heading.woff2?h=41b0ed2f" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/Paperlogy-4Regular.woff2?h=0c35f98b" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/Paperlogy-5Medium.woff2?h=bf89d118" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/heading.woff2?h=cee7ed36" as="font" type="font/woff2" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Jua&display=swap" rel="stylesheet">
@@ -121,12 +121,12 @@ textarea{
 #world .grass.gust{animation:gust 2.4s steps(24,jump-none) 1}
 @keyframes gust{from{background-position-y:0}to{background-position-y:var(--gend)}}
 /* Gmarket Sans Medium · short labels and figures */
-@font-face{font-family:InnDisplay;src:url(fonts/GmarketSansTTFMedium.woff2?h=45ebfc92) format('woff2');font-weight:500;font-display:swap}
-@font-face{font-family:SignHeading;src:url(fonts/heading.woff2?h=41b0ed2f) format('woff2');font-display:swap}
-@font-face{font-family:SignCountdown;src:url(fonts/countdown.woff2?h=bd433fc1) format('woff2');font-display:swap}
-@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-3Light.woff2?h=2d463a61) format('woff2');font-weight:300;font-display:swap}
-@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-4Regular.woff2?h=fff7d1fc) format('woff2');font-weight:400;font-display:swap}
-@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-5Medium.woff2?h=a0c11f5b) format('woff2');font-weight:500;font-display:swap}
+@font-face{font-family:InnDisplay;src:url(fonts/GmarketSansTTFMedium.woff2?h=c44c8c72) format('woff2');font-weight:500;font-display:swap}
+@font-face{font-family:SignHeading;src:url(fonts/heading.woff2?h=cee7ed36) format('woff2');font-display:swap}
+@font-face{font-family:SignCountdown;src:url(fonts/countdown.woff2?h=23c36331) format('woff2');font-display:swap}
+@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-3Light.woff2?h=267428bf) format('woff2');font-weight:300;font-display:swap}
+@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-4Regular.woff2?h=0c35f98b) format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-5Medium.woff2?h=bf89d118) format('woff2');font-weight:500;font-display:swap}
 .build-sign{
   position:absolute;left:618px;top:607px;transform:translate(-50%,-100%);width:9.5em;aspect-ratio:264/167;
   background:url(img/build-sign.webp?h=6266943f) center/contain no-repeat;pointer-events:none;
@@ -222,6 +222,9 @@ body.home.in-yard #view .yard-arrow{
 @media(hover:hover){
   body.home #view .yard-arrow:enabled:hover{background-image:var(--hover)}
 }
+/* DEV_ONLY_START */
+body.home:not(.in-yard) #view .yard-arrow{top:min(calc(var(--soil-top,60vh)*.56),calc(var(--soil-top,60vh) - var(--gambler-clear,0px)))}
+/* DEV_ONLY_END */
 body.home #view .yard-arrow:enabled:active{background-image:var(--pressed);transform:translateY(1px)}
 body.home #view .yard-arrow:disabled{background-image:var(--disabled);cursor:default;opacity:1}
 .yard-arrow.ready::after{content:"";position:absolute;top:-6px;right:-6px;width:12px;height:12px;border:2px solid #ffe9b6;border-radius:100%;background:#c94728}
@@ -2237,9 +2240,9 @@ body:has(#device-gate:not([hidden])) .mm-pop{display:none}
 .field-open{position:absolute;inset:0;width:100%;height:100%;border-radius:4px}
 
 /* Guestbook. The game keeps its own header and navigation around the open book. */
-@font-face{font-family:GuestbookSerif;src:url(fonts/guestbook-serif.woff2?h=f67d7c99) format('woff2');font-display:swap}
-@font-face{font-family:GuestbookSans;src:url(fonts/guestbook-sans.woff2?h=463d68c5) format('woff2');font-display:swap}
-@font-face{font-family:MemomentKkukkukk;src:url(fonts/dodoring-letter.woff2?h=f064e0de) format('woff2');font-display:swap}
+@font-face{font-family:GuestbookSerif;src:url(fonts/guestbook-serif.woff2?h=0a95bb82) format('woff2');font-display:swap}
+@font-face{font-family:GuestbookSans;src:url(fonts/guestbook-sans.woff2?h=67d13875) format('woff2');font-display:swap}
+@font-face{font-family:MemomentKkukkukk;src:url(fonts/dodoring-letter.woff2?h=50a7fa5d) format('woff2');font-display:swap}
 body.page #view.reading{
   --book-grain:url(img/guestbook/paper.webp?h=b3a7c065);
   padding:0;background:var(--book-grain),radial-gradient(ellipse at 50% 32%,#4a3829,#2e241c 58%,#1c1713 99%);
@@ -3375,14 +3378,17 @@ body:has(.costume-results:not([data-reveal="loading"])) .draw-scene{filter:brigh
 .adv-body{position:relative;isolation:isolate;flex:1;min-height:0;display:flex;flex-direction:column;color:#4a301c;overflow:auto}
 .adv-select,.adv-card{display:grid;align-content:center;gap:clamp(10px,calc(var(--p)*14),22px);width:min(100%,calc(var(--p)*480));margin:auto;
   padding:calc(var(--p)*16) calc(var(--p)*14) calc(var(--p)*30)}
+/* 고르는 화면은 창 높이를 내용에 맞춘다. 위아래 여백은 옆 여백(약 44px)과 비슷하게 둔다. 설명서와 놀이 화면은 원래 높이를 쓴다. */
+#layer .sheet:has(.adv-select):not(:has(.adv-body .adv-guide)){height:auto;max-height:min(100%,700px)}
+.sheet:has(.adv-select)>.adv,.adv-body:has(.adv-select){flex-grow:1;flex-basis:auto}
 /* 영웅 챌린지와 일반 모험이 체력 표시와 출발 절차를 공유한다. */
 .adv-controls{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px}
 .adv-controls button{font:600 clamp(15px,calc(var(--p)*16),20px)/1.2 Paperlogy,sans-serif;min-width:0;white-space:nowrap}
-.adv-select:not(.challenge){width:min(100%,max(640px,calc(var(--p)*480)))}
+.adv-select:not(.challenge){width:min(100%,max(640px,calc(var(--p)*480)));padding-block:clamp(12px,5vh,44px)}
 .adv-select .adv-grade{aspect-ratio:auto;height:clamp(76px,14vh,120px)}
 .adv-energy{display:flex;align-items:center;gap:10px}
 .adv-energy .adv-hp{flex:1;min-width:0}
-.adv-select.challenge{width:min(100%,820px);gap:clamp(7px,1.4vh,14px);padding-block:10px}
+.adv-select.challenge{width:min(100%,820px);gap:clamp(7px,1.4vh,14px);padding-block:clamp(12px,5vh,44px)}
 .adv-select.challenge .adv-go{width:100%}
 .challenge-games{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:clamp(6px,1vw,14px)}
 .challenge-card{display:grid;justify-items:center;align-items:center;gap:4px;min-width:0;padding:6px 6px 9px;
@@ -3400,8 +3406,8 @@ body:has(.costume-results:not([data-reveal="loading"])) .draw-scene{filter:brigh
 .challenge-games b{font-size:clamp(14px,2.05cqi,19px);white-space:nowrap}
 /* DEV_ONLY_END */
 @media(max-height:660px){
-  .adv-select{gap:8px;padding-block:6px}
-  .adv-select.challenge{gap:8px;padding-block:6px}
+  .adv-select,.adv-select.challenge{gap:8px}
+  .adv .adv-body>.adv-select{padding-block:clamp(6px,calc(30vh - 150px),44px)}
   .challenge-card{gap:2px;padding:4px 4px 6px}
   .challenge-card img{height:clamp(44px,10vh,62px)}
   .challenge-card small{margin-top:1px}
@@ -3717,6 +3723,82 @@ body:has(.costume-results:not([data-reveal="loading"])) .draw-scene{filter:brigh
 }
 @keyframes adv-pop-in{from{opacity:0}}
 @media(prefers-reduced-motion:reduce){.adv-pop-back{animation:none}}
+/* DEV_ONLY_START */
+/* 도박꾼의 컵 찾기(playBowls): 사천성과 같은 이끼색 천 위에 엎어 놓은 컵. 컵 크기 --bw와 자리는 스크립트가 정한다. */
+.adv-field.bowls{background:radial-gradient(ellipse at 50% 45%,#6d8550,#4a6340 70%,#36492c);box-shadow:inset 0 0 0 6px #5a3a22,inset 0 0 0 9px #8a5a33,inset 0 0 28px #0008}
+.bw-board{position:absolute;inset:0;isolation:isolate;touch-action:none}
+.adv-field.bowls:is(:not(.ready),.paused) .bw-board{display:none}
+.adv .bw-bowl,.bw-guest{position:absolute;left:0;top:0;width:var(--bw);height:var(--bw)}
+.adv .bw-bowl{min-width:0;min-height:0;margin:0;padding:0;border:0;background:none;box-shadow:none;border-radius:45%;touch-action:none;will-change:transform}
+.bw-bowl::before{content:'';position:absolute;left:8%;top:52%;width:100%;height:46%;border-radius:50%;background:radial-gradient(#1a2210a6 45%,#1a221000 70%)}
+.bw-bowl img{position:relative;display:block;width:100%;height:100%;object-fit:contain;pointer-events:none;transition:translate .2s ease-out,rotate .2s ease-out}
+.bw-bowl.up img{translate:0 -80%;rotate:-5deg}
+.bw-bowl.up::before{opacity:0}
+.bw-guest{object-fit:contain;object-position:50% 100%;padding:0 0 calc(var(--bw)*.04);pointer-events:none;visibility:hidden;transition:visibility 0s .2s;filter:drop-shadow(0 3px 2px #0005)}
+.bw-guest.on{visibility:visible;transition-delay:0s}
+.adv-field.bowls[data-phase=pick] .bw-bowl{cursor:pointer}
+.adv-field.bowls[data-phase=pick] .bw-bowl img{animation:bw-call .9s ease-in-out infinite alternate}
+@keyframes bw-call{to{translate:0 -5%}}
+.bw-bowl.yes img{filter:drop-shadow(0 0 7px #ffd34a)}
+.bw-bowl.no img{filter:drop-shadow(0 0 6px #e8321e)}
+@media (prefers-reduced-motion:reduce){.adv .bw-bowl img{transition:none;animation:none!important}.bw-guest{transition:none}}
+/* 도박꾼 창(그림 art/gambler/window/, 배치 1600×1080 기준). --u는 배치 1픽셀의 화면 크기다.
+   고르는 화면만 이 그림을 쓰고, 놀이와 설명서는 보통 모험 창으로 돌아간다. */
+#layer:has(.gm){container-type:size}
+#layer .sheet:has(.gm):not(:has(.adv-guide)){--u:min(100cqw/1404,100cqh/974,.74px);width:calc(var(--u)*1404);height:calc(var(--u)*974);max-height:none;padding:0;margin:auto}
+.adv[data-gambler]:has(.gm):not(:has(.adv-guide)){position:absolute;left:calc(var(--u)*28);top:calc(var(--u)*280);width:calc(var(--u)*1376);height:calc(var(--u)*694);padding:0;
+  background:url(img/gambler/window.webp?h=4378614a) center/100% 100% no-repeat}
+.adv[data-gambler]:has(.gm):not(:has(.adv-guide))::before,.adv[data-gambler]:has(.gm):not(:has(.adv-guide))>:is(.adv-skin,.adv-crest),
+.adv[data-gambler]:is(:not(:has(.gm)),:has(.adv-guide))>.gm-lean{display:none!important}
+.adv:has(.adv-guide) .gm{visibility:hidden}
+.gm-lean{position:absolute;z-index:4;left:calc(var(--u)*-28);top:calc(var(--u)*-280);width:calc(var(--u)*1404);height:0;pointer-events:none}
+.gm-lean>img{position:absolute;left:0;top:0;width:calc(var(--u)*510);height:calc(var(--u)*354)}
+.adv .gm-bubble{position:absolute;left:calc(var(--u)*505);top:calc(var(--u)*78);width:calc(var(--u)*860);height:calc(var(--u)*164);display:grid;place-items:center;margin:0;
+  padding:0 calc(var(--u)*56) 0 calc(var(--u)*104);border:0;pointer-events:auto;background:url(img/gambler/dialogue.webp?h=1f0d5896) center/100% 100% no-repeat;
+  color:#4b2618;font:500 max(15px,calc(var(--u)*37))/1.3 Paperlogy,sans-serif;word-break:keep-all;text-align:center}
+.gm-bubble p{margin:0}
+.gm{position:absolute;inset:0}
+.adv[data-gambler]:has(.gm):not(:has(.adv-guide))>.inn-close,.gm>.gm-info{position:absolute;top:calc(var(--u)*48);width:max(44px,calc(var(--u)*72));height:max(44px,calc(var(--u)*72));
+  min-width:0;min-height:0;margin:0;padding:0;border:0;border-radius:0;box-shadow:none;font-size:0;background:url(img/gambler/close.webp?h=fe5e19ac) center/calc(var(--u)*72) no-repeat!important}
+.adv[data-gambler]:has(.gm):not(:has(.adv-guide))>.inn-close{right:calc(var(--u)*52)}
+.gm>.gm-info{right:calc(var(--u)*70 + max(44px,var(--u)*72));background-image:url(img/gambler/info.webp?h=d3b21241)!important}
+.gm-games{position:absolute;left:0;right:0;top:calc(var(--u)*171);display:grid;grid-auto-flow:column;justify-content:center;gap:calc(var(--u)*50)}
+.adv .gm-slot{position:relative;display:grid;place-items:center;width:calc(var(--u)*342);height:calc(var(--u)*298);min-width:0;min-height:0;margin:0;padding:0;border:0;border-radius:0;box-shadow:none;
+  background:url(img/gambler/slot-off.webp?h=f88e7e0b) center/100% 100% no-repeat}
+/* 액자 안에 게임 화면 사진을 넣고 아래에 이름을 적는다. */
+.gm-shot{position:absolute;left:calc(var(--u)*24);top:calc(var(--u)*24);width:calc(var(--u)*294);height:calc(var(--u)*194);overflow:hidden}
+/* 사진에서 위쪽 띠를 빼고 놀이판만 보인다. */
+.gm-shot>img{position:absolute;left:-16.7%;top:-29%;width:133.4%;height:auto;max-width:none}
+.gm-slot>b{position:absolute;left:0;right:0;top:calc(var(--u)*218);height:calc(var(--u)*56);display:grid;place-items:center;color:#ffedc7;font:500 max(15px,calc(var(--u)*32))/1 Paperlogy,sans-serif;text-shadow:0 1px 2px #2a0a0c}
+.adv .gm-slot[aria-checked=true]{background-image:url(img/gambler/slot-on.webp?h=66937be2)}
+.gm-slot[aria-checked=true]::after{content:'';position:absolute;right:calc(var(--u)*-10);top:calc(var(--u)*-10);width:calc(var(--u)*66);height:calc(var(--u)*66);background:url(img/gambler/check.webp?h=f23758bc) center/100% 100%}
+@media(hover:hover){.gm-slot:hover,.gm-info:hover{filter:brightness(1.1)}}
+.adv .gm-go{position:absolute;left:calc(var(--u)*497);top:calc(var(--u)*535 - max(0px,44px - var(--u)*110)/2);width:calc(var(--u)*382);height:max(44px,calc(var(--u)*110));min-width:0;min-height:0;margin:0}
+.adv .gm-go:enabled{padding:0;border:0;border-image:none;border-radius:0;box-shadow:none;color:transparent;font-size:0;text-shadow:none;background:url(img/gambler/start.webp?h=bc51a8cb) center/100% 100% no-repeat}
+.adv .gm-go:enabled:active{background-image:url(img/gambler/start-down.webp?h=f0e6c153)}
+#layer .gm .gm-go:disabled{--wf-face:var(--wf-gray);--wf-ink:#eddcc5;--wf-shadow:0 1px 1px #22180d;white-space:nowrap;padding-inline:0;font:500 clamp(13px,calc(var(--u)*29),21px)/1 Paperlogy,sans-serif}
+.gm-stake{position:absolute;left:calc(var(--u)*941);top:calc(var(--u)*549);width:calc(var(--u)*310);height:calc(var(--u)*82);background:url(img/gambler/fee.webp?h=6cef6053) center/100% 100% no-repeat}
+.gm-stake b{position:absolute;left:calc(var(--u)*244);top:50%;translate:-50% -50%;white-space:nowrap;color:#ffda7d;font:500 calc(var(--u)*36)/1 Paperlogy,sans-serif;font-variant-numeric:tabular-nums}
+.gm-steps b,.gm-prize{display:flex;align-items:center;justify-content:center;gap:4px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.gm-steps{list-style:none;margin:2px 0;padding:0!important;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.gm-steps li{padding:7px 4px;background:#fff8e6;border:2px solid #b98a52;border-radius:6px;text-align:center;font:500 16px/1.3 Paperlogy,sans-serif}
+.gm-steps small{display:block;color:#805d38;font-size:13px}
+.gm-prize{font:500 30px/1.2 var(--ui-accent);margin:8px 0}
+.gm-note{margin:0;color:#6d4c2e;font:500 15px/1.4 Paperlogy,sans-serif;text-align:center;word-break:keep-all}
+.adv .adv-records.gm-pot{display:flex;flex-direction:row;white-space:nowrap;align-items:center;justify-content:center;gap:4px;color:#ffe39a}
+@media(prefers-reduced-motion:no-preference){
+  .gambler-actor[data-phase="open"]:not([data-invite]) .guest-sprite::after{content:"";display:block;width:100%;height:100%;background:var(--merchant-blink) 0 0/400% 100% no-repeat;animation:bath-blink 4.32s steps(1,end) infinite}
+  .gambler-actor[data-invite] .guest-sprite{animation:none!important}
+}
+#world .gambler-actor .merchant-leaves{font-size:12px;height:46px}
+#layer .adv-pop:has(.gm-steps){width:min(100%,560px);padding:8px 14px;gap:5px}
+@media(max-height:660px){
+  .adv-pop:has(.gm-steps) h3{font-size:19px;margin:0}
+  #layer .adv-pop:has(.gm-steps){padding:4px 14px;gap:4px}
+  .gm-steps{margin:0}.gm-steps li{padding:2px 4px;font-size:15px}.gm-steps small{font-size:12px}
+  .gm-note{font-size:13.5px;line-height:1.25}.gm-note br:last-of-type{display:none}
+}
+/* DEV_ONLY_END */
 .adv-loot{list-style:none;margin:0;padding:0 !important;display:grid;gap:6px}
 .adv-loot li{display:flex;justify-content:space-between;padding:6px 10px;background:#fff8e6;border:1px solid #c8a878}
 /* 놀이 화면 */
@@ -6208,7 +6290,7 @@ const EDITION='dev';
 const PUBLIC=EDITION==='public';
 // 공개판은 개업이 1.0이고 올릴 때마다 1.1, 1.2…로 오른다. 개발판은 공개판을 올릴 때마다 1.0으로 돌아가
 // 그 공개판과 같은 게임에서 다시 시작하고, 다음 공개판에는 개발판 1.0부터 마지막 버전까지의 내용이 들어간다.
-const PUBLIC_VERSION='1.8.7',DEV_VERSION='1.8';
+const PUBLIC_VERSION='1.8.7',DEV_VERSION='1.9';
 // 개업 이후의 저장만 공개판에서 이어 한다. 올리면 공개판 진행 기록이 한 번 모두 새로 시작된다.
 const SAVE_SEASON=1;
 const RES=['gold','food','wood','herb','ore'];
@@ -7813,6 +7895,9 @@ function chamusaeBook(s){
 // 업데이트 뉴스는 최신 기사가 맨 위.
 /* DEV_ONLY_START */
 const DEV_NEWS=[
+  {v:'1.9',id:'dev-p1.8.7-v1.9',date:'2026.12.26',time:'16:10',sections:[
+    {title:'새로운 손님, 도박꾼',notes:['여관 8레벨부터 도박꾼이 3시간마다 식당 왼쪽에 찾아와 30분 머물러요.','500골드를 걸고 ‘컵 찾기’에 도전해요. 이길 때마다 두 배가 되고 최대 4,000골드까지 받을 수 있어요.','지면 건 골드를 모두 잃어요. 도박꾼이 올 때마다 한 번 도전할 수 있어요.']},
+    {title:'미니게임 창 정리',notes:['모험 등급과 챌린지를 고르는 창의 위아래 빈 곳을 줄였어요.']}]},
   {v:'1.8',id:'dev-p1.8.7-v1.8',date:'2026.12.26',time:'15:50',sections:[
     {title:'새로워진 카트 경주 화면',notes:['카메라가 조금 더 뒤에서 따라가고 카트가 작아져서 앞길이 넓게 보여요.','위쪽 표시와 버튼의 모양을 하나로 맞췄어요. 순간 부스터는 번개 모양이에요.']},
     {title:'카트 경주 수정',notes:['시작 장면에서 여관 주인이 앞을 바라봐요.','달리는 동안 버벅이던 것을 줄였어요.','결과 창이 완주 시간을 가리던 문제를 고쳤어요.']}]},
@@ -8787,11 +8872,11 @@ function merchantFrom(s,saved,firstVisitAt=0){
   return {purchases,firstVisitAt:countOf(saved?.firstVisitAt)||visit||firstVisitAt,visit:stock.length?visit:0,
     stockLevel,stock,sold};
 }
-function merchantSchedule(shop,now){
+function merchantSchedule(shop,now,plan=MERCHANT){
   // A clock correction must not reopen a past visit or restock an already purchased bundle.
   const start=Math.max(shop.firstVisitAt,shop.visit);
   if(!start||now<start)return {visit:0,nextVisit:start};
-  const stay=MERCHANT.stayMs,cycle=stay+MERCHANT.awayMs;
+  const stay=plan.stayMs,cycle=stay+plan.awayMs;
   const elapsed=(now-start)%cycle,visit=now-elapsed;
   return elapsed<stay?{visit,nextVisit:0}:{visit:0,nextVisit:visit+cycle};
 }
@@ -8832,6 +8917,98 @@ function buyMerchantBundle(id,visit,now){
   givePlayerItem(id,item.name,MERCHANT.bundle,item.grade);
   return true;
 }
+/* DEV_ONLY_START */
+// ===== 도박꾼 =====
+// 여관 8레벨부터 3시간마다 와서 30분 머문다. 방문마다 한 번, 500골드를 걸고 고른 게임에 도전한다.
+// 게임을 더할 때는 games에 한 줄, GAMBLER_PLAY에 놀이 함수, MINIGAME_GUIDES에 설명서를 넣는다. stages 수가 이어서 걸 수 있는 판 수다.
+// 이길 때마다 건 골드가 두 배가 되고, 받고 끝내거나 다음 판에 모두 건다. 지면 모두 잃는다.
+//   cols×rows 컵, steps 섞는 횟수, stepMs 한 번 섞는 시간, move 한 번에 자리를 옮기는 컵의 비율, seconds 고르는 시간.
+const GAMBLER={id:'gambler',name:'도박꾼',innLevel:8,stayMs:30*60000,awayMs:150*60000,stake:500,games:[{id:'bowls',name:'컵 찾기',stages:[
+  {cols:4,rows:3,steps:10,stepMs:680,move:.55,seconds:8},
+  {cols:5,rows:3,steps:14,stepMs:560,move:.7,seconds:6},
+  {cols:6,rows:4,steps:21,stepMs:440,move:.9,seconds:5}
+]}]};
+const gamblerGame=id=>GAMBLER.games.find(g=>g.id===id);
+const gamblerPot=wins=>GAMBLER.stake*2**wins;
+// played는 마지막으로 도전한 방문의 시작 시각, run은 아직 받지도 잃지도 않은 도전이다. 건 골드는 이긴 횟수로 정해진다.
+function gamblerFrom(saved,inn=0){
+  if(inn<GAMBLER.innLevel)return {firstVisitAt:0,played:0,run:null};
+  const wins=saved?.run?.wins,game=gamblerGame(saved?.run?.game);
+  return {firstVisitAt:countOf(saved?.firstVisitAt),played:countOf(saved?.played),
+    run:game&&Number.isInteger(wins)&&wins>=0&&wins<game.stages.length?{game:game.id,wins}:null};
+}
+function gamblerSchedule(s,now){
+  return merchantSchedule({firstVisitAt:s.gambler.firstVisitAt,visit:s.gambler.played},now,GAMBLER);
+}
+function gamblerOpen(s){return !PUBLIC&&s.inn>=GAMBLER.innLevel&&!s.openingCue;}
+function startGambler(s,now,game){
+  const {visit}=gamblerSchedule(s,now),g=s.gambler;
+  if(!gamblerOpen(s)||!gamblerGame(game)||!visit||g.played===visit||g.run||s.gold<GAMBLER.stake)return false;
+  s.gold-=GAMBLER.stake;
+  g.played=visit;g.run={game,wins:0};
+  return true;
+}
+function takeGamblerPot(s){
+  const run=s.gambler?.run;
+  if(!run)return 0;
+  const pot=gamblerPot(run.wins);
+  s.gambler.run=null;
+  s.gold+=pot;s.stats.earned+=pot-GAMBLER.stake;
+  return pot;
+}
+// 마지막 판까지 이기면 바로 지급한다. 돌려주는 값은 이 판이 끝난 뒤의 골드다(지면 0).
+function settleGambler(s,won){
+  const run=s.gambler.run;
+  if(!run)return 0;
+  if(!won){s.gambler.run=null;return 0;}
+  run.wins++;
+  return run.wins>=gamblerGame(run.game).stages.length?takeGamblerPot(s):gamblerPot(run.wins);
+}
+// 섞는 순서를 미리 정한다. steps[k][컵 번호]={from,to,bend,delay}이고 컵 번호는 처음 놓인 칸 번호와 같다.
+// 한 번 섞을 때 이웃한 두 컵이 자리를 바꾸거나(서로 반대쪽으로 bend만큼 휘어 비켜 간다) 네 컵이 한 칸씩 돈다.
+// 손님이 든 컵은 되도록 움직이고, 방금 있던 칸으로 바로 되돌아가지 않는다. end는 섞은 뒤 컵마다의 칸.
+function bowlsPlan({cols,rows,steps:count,move},rand=Math.random){
+  const n=cols*rows,int=k=>Math.floor(rand()*k),hidden=int(n),steps=[];
+  let at=Array.from({length:n},(_,i)=>i),before=-1;
+  for(let k=0;k<count;k++){
+    const who=[];at.forEach((slot,b)=>{who[slot]=b;});
+    const moves=at.map(slot=>({from:slot,to:slot,bend:0,delay:0})),free=new Set(at),home=at[hidden];
+    const put=(from,to,bend,delay)=>{moves[who[from]]={from,to,bend,delay};free.delete(from);};
+    const order=[...at];
+    for(let i=n-1;i>0;i--){const j=int(i+1);[order[i],order[j]]=[order[j],order[i]];}
+    if(rand()<.88){order.splice(order.indexOf(home),1);order.unshift(home);}
+    const goal=Math.max(2,Math.round(n*move));
+    for(const slot of order){
+      if(n-free.size>=goal)break;
+      if(!free.has(slot))continue;
+      const x=slot%cols,y=Math.floor(slot/cols),delay=rand()*.16;
+      if(rand()<.3){
+        const corner=Math.min(y,rows-2)*cols+Math.min(x,cols-2),ring=[corner,corner+1,corner+cols+1,corner+cols];
+        if(rand()<.5)ring.reverse();
+        const here=ring.indexOf(home);
+        if(ring.every(c=>free.has(c))&&(here<0||ring[(here+1)%4]!==before)){
+          ring.forEach((c,i)=>put(c,ring[(i+1)%4],0,delay));
+          continue;
+        }
+      }
+      const near=[];
+      for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){
+        const X=x+dx,Y=y+dy,other=Y*cols+X;
+        if(!dx&&!dy||X<0||Y<0||X>=cols||Y>=rows||!free.has(other))continue;
+        if(slot===home&&other===before||other===home&&slot===before)continue;
+        near.push(other);
+      }
+      if(!near.length)continue;
+      const other=near[int(near.length)],bend=rand()<.5?-.38:.38;
+      put(slot,other,bend,delay);put(other,slot,bend,delay);
+    }
+    steps.push(moves);
+    at=moves.map(m=>m.to);
+    if(at[hidden]!==home)before=home;
+  }
+  return {hidden,steps,end:at};
+}
+/* DEV_ONLY_END */
 const SPRING_MATERIALS=[{...PEBBLE,amount:2},{...TWIG,amount:2}];
 // 온천과 찜질방의 정원·이용료는 단계별로 같다. 공사 조건과 이용 중인 손님은 따로 관리한다.
 const BATH_TERMS={
@@ -9090,6 +9267,7 @@ function newState(){
     recipeGiftFrom:'',chamusaeGiftPending:false,requests:null,requestGuideSeen:false,
     /* DEV_ONLY_START */
     quickTimers:false,quickWorkBase:{},
+    gambler:gamblerFrom(),
     /* DEV_ONLY_END */
     yardGuide:'',farmLevel:0,farmBuildEnd:0,farmPlot:null,
     battle:newBattle(),battleGuideDone:false,
@@ -12854,6 +13032,9 @@ function normalize(s){
   }
   if(s.inn<MERCHANT.innLevel)s.guestWorld.merchantGuide='';
   s.merchant=merchantFrom(s,s.inn>=MERCHANT.innLevel?s.merchant:null,s.guestWorld.merchantGuide==='read'?Date.now():0);
+  /* DEV_ONLY_START */
+  s.gambler=gamblerFrom(s.gambler,s.inn);
+  /* DEV_ONLY_END */
   scheduleBamiDebut(s);
   scheduleMerchantDebut(s);
   const notices=savedKeys([s.newGuestNotice,...savedKeys(s.guestNoticeQueue)])
@@ -13855,7 +14036,7 @@ const WORLD={"phases":{"dawn":{"bg":"img/sky/dawn/bg.webp?h=bd87ecd8","top":"#10
 // ===== ASSET HASH START =====
 // tools/prep-assets.py 가 만든 값. 손으로 고치지 말고 도구를 다시 돌린다.
 const ASSET_HASH={"img/items/bat-wing.webp":"f74f3e53","img/items/boar-meat.webp":"dcbe74d4","img/items/bone.webp":"147b8ef5","img/items/borders/border-hero.webp":"fbe3a385","img/items/borders/border-high.webp":"4d4f9d0c","img/items/borders/border-legend.webp":"18de10a6","img/items/borders/border-legendary.webp":"54fd6944","img/items/borders/border-rare.webp":"dae0d267","img/items/borders/border-uncommon.webp":"5958eb5e","img/items/borders/border-unique.webp":"a9ead758","img/items/broken-arrow.webp":"a6e75e33","img/items/crops/blueberry.webp":"e5625b9a","img/items/crops/carrot.webp":"7aa0de53","img/items/crops/corn.webp":"48c45b2a","img/items/crops/eggplant.webp":"37cef832","img/items/crops/flame-chili.webp":"a8414a68","img/items/crops/galaxy-bean.webp":"56d8524e","img/items/crops/ghost-pumpkin.webp":"f74b68ff","img/items/crops/golden-wheat.webp":"f4c78bad","img/items/crops/moonlight-lotus.webp":"d53b99c4","img/items/crops/moonlight-mushroom.webp":"3ea1380e","img/items/crops/phoenix-fruit.webp":"6d52f58b","img/items/crops/potato.webp":"8027bd8d","img/items/crops/pumpkin.webp":"73423568","img/items/crops/radish.webp":"4851a894","img/items/crops/rainbow-corn.webp":"97f23399","img/items/crops/solar-watermelon.webp":"9a3e745f","img/items/crops/starlight-grape.webp":"77477640","img/items/crops/sunset-apple.webp":"320bc307","img/items/crops/sunset-peach.webp":"770bbd19","img/items/crops/sunshine-melon.webp":"7d777973","img/items/crops/sunshine-strawberry.webp":"b95d4f43","img/items/crops/sweet-potato.webp":"dd9aa394","img/items/crops/tomato.webp":"86eed6b8","img/items/crops/twilight-pomegranate.webp":"a4fab417","img/items/goblin-dagger.webp":"48817cb5","img/items/gravel.webp":"b79af797","img/items/leaf.webp":"79e6ed87","img/items/leather.webp":"12abd248","img/items/mana-stone-fragment.webp":"3b184e02","img/items/pebble.webp":"102db566","img/items/rope.webp":"e89bc188","img/items/rusty-key.webp":"8ff28b7c","img/items/skeleton-bone-fragment.webp":"b32f0831","img/items/slime-jelly.webp":"4bcab4a1","img/items/spider-silk.webp":"1a4d430a","img/items/troll-hide.webp":"279d79ed","img/items/twig.webp":"edd6e24c","img/items/venom-stinger.webp":"888a5b48","img/items/wild-mushroom.webp":"9e6d0295","img/items/wolf-tooth.webp":"4cb3d9af","img/items/worn-glove.webp":"50a10c83","img/farm/crops-0.webp":"0d7b9b85","img/farm/crops-1.webp":"a52b7fd8","img/farm/crops-2.webp":"8e56f818","img/farm/crops-3.webp":"9c175c40","img/farm/crops-4.webp":"67f110b3","img/farm/crops-5.webp":"58592b1e","img/farm/crops-6.webp":"18f9c3bf","img/farm/crops-7.webp":"68ae43f1","img/farm/ground.webp":"7a64bcad","img/farm/meadow/basket.webp":"f8bfa76a","img/farm/meadow/decor.webp":"4422dde9","img/farm/meadow/shoot.webp":"9d486029","img/farm/meadow/wheat.webp":"e5cfcb7a","img/farm/meadow/wood.webp":"8cdf0e75","img/farm/still.webp":"98f250ed","img/farm/unknown-seed.webp":"2614c57f","img/farm/wind.webp":"ff7b8cb7","img/guestbook/catalog/anonymous-guest.webp":"46137f7e","img/guestbook/catalog/bag.webp":"54bc5551","img/guestbook/catalog/chest.webp":"7acd99be","img/guestbook/catalog/mushroom-soup.webp":"1b58e33c","img/guestbook/catalog/oakleaf-potion.webp":"a4b8ea3a","img/guestbook/catalog/wooden-cookbook.webp":"d4413820","img/tutorial/bag-items.webp":"c3bcd972","img/tutorial/bathing.webp":"cdc91759","img/tutorial/guest-cards.webp":"0db8839f","img/tutorial/item-sale.webp":"d454b4b7","img/tutorial/merchant-level.webp":"1d96952d","img/tutorial/merchant-loot.webp":"37206ff0","img/tutorial/merchant-shelf.webp":"fdba49d0","img/tutorial/merchant-visit.webp":"119f0df1","img/tutorial/return-gift.webp":"7e9337f1","img/tutorial/spring-hours.webp":"d473d2b6","img/tutorial/walking.webp":"78d61a86","img/restaurant/order-tickets/apple-carrot-juice.webp":"bdc9aefc","img/restaurant/order-tickets/baked-apple.webp":"6e935cc7","img/restaurant/order-tickets/bean-bone-stew.webp":"591548c8","img/restaurant/order-tickets/bean-stew.webp":"7514d1a3","img/restaurant/order-tickets/blueberry-jam.webp":"0f2202de","img/restaurant/order-tickets/blueberry-pudding.webp":"0146f139","img/restaurant/order-tickets/boar-barbecue.webp":"5b283480","img/restaurant/order-tickets/bone-soup.webp":"a6143b28","img/restaurant/order-tickets/braised-radish.webp":"1935e398","img/restaurant/order-tickets/candied-sweet-potato.webp":"7d10e6e6","img/restaurant/order-tickets/carrot-sticks.webp":"e031231e","img/restaurant/order-tickets/chili-stir-fry.webp":"c582e9b6","img/restaurant/order-tickets/chill.webp":"e8b8ca3d","img/restaurant/order-tickets/coin.webp":"88a29548","img/restaurant/order-tickets/cookbook.webp":"ba677bdd","img/restaurant/order-tickets/corn-soup.webp":"6f5420bd","img/restaurant/order-tickets/crate.webp":"8b0db1d5","img/restaurant/order-tickets/eggplant-wing-stir-fry.webp":"a8cbcdbb","img/restaurant/order-tickets/flip.webp":"d02654fc","img/restaurant/order-tickets/frame.webp":"ea5044f6","img/restaurant/order-tickets/fried-bat-wings.webp":"e3facc88","img/restaurant/order-tickets/fruit-shaved-ice.webp":"bf516d6b","img/restaurant/order-tickets/fruit-stew.webp":"a4c360aa","img/restaurant/order-tickets/grape-jelly.webp":"4b15e0b2","img/restaurant/order-tickets/grape-juice.webp":"c423a21f","img/restaurant/order-tickets/grilled-corn.webp":"4b8adc28","img/restaurant/order-tickets/grilled-eggplant.webp":"8989d3e9","img/restaurant/order-tickets/grilled-mushrooms.webp":"fea7287e","img/restaurant/order-tickets/header.webp":"6d5e2600","img/restaurant/order-tickets/lock.webp":"1221cb09","img/restaurant/order-tickets/lotus-set.webp":"c8ecee07","img/restaurant/order-tickets/lotus-tea.webp":"3a728406","img/restaurant/order-tickets/melon-shaved-ice.webp":"f71b3c7d","img/restaurant/order-tickets/mushroom-pudding.webp":"8dca65e5","img/restaurant/order-tickets/mushroom-risotto.webp":"b0a8cd69","img/restaurant/order-tickets/mushroom-skewers.webp":"55c64d1a","img/restaurant/order-tickets/panel-wood.webp":"7ae26fc8","img/restaurant/order-tickets/peach-pie.webp":"e232c119","img/restaurant/order-tickets/pomegranate-jelly.webp":"500f1b06","img/restaurant/order-tickets/popcorn.webp":"e6b3c960","img/restaurant/order-tickets/potato-mushroom-stir-fry.webp":"079fb280","img/restaurant/order-tickets/preserved-peaches.webp":"82a638f8","img/restaurant/order-tickets/pumpkin-pie.webp":"d2a0e75c","img/restaurant/order-tickets/pumpkin-porridge.webp":"959f7db2","img/restaurant/order-tickets/pumpkin-pudding.webp":"a8a75815","img/restaurant/order-tickets/radish-bone-soup.webp":"ab1ab182","img/restaurant/order-tickets/restaurant-lv1.webp":"f4768ff1","img/restaurant/order-tickets/restaurant-lv2-preview.webp":"ae735483","img/restaurant/order-tickets/roasted-fruit.webp":"aedbbdcd","img/restaurant/order-tickets/roasted-pumpkin.webp":"deb0a898","img/restaurant/order-tickets/roasted-sweet-potato.webp":"957c3b73","img/restaurant/order-tickets/shelf-frame.webp":"9944a494","img/restaurant/order-tickets/shelf-plate.webp":"adf6ea00","img/restaurant/order-tickets/shelf-wood.webp":"8cdf0e75","img/restaurant/order-tickets/slime-pudding.webp":"bc7a50eb","img/restaurant/order-tickets/spicy-wing-stir-fry.webp":"449c476c","img/restaurant/order-tickets/steamed-potato.webp":"f627f895","img/restaurant/order-tickets/stir.webp":"9d29bb16","img/restaurant/order-tickets/strawberry-jelly.webp":"a204b92c","img/restaurant/order-tickets/strawberry-skewers.webp":"8d401fc2","img/restaurant/order-tickets/tomato-mushroom-stew.webp":"40525449","img/restaurant/order-tickets/tomato-soup.webp":"6020f710","img/restaurant/order-tickets/upgrade.webp":"0246a528","img/restaurant/order-tickets/watermelon-punch.webp":"040007eb","img/restaurant/order-tickets/watermelon-strawberry-punch.webp":"00029916","img/restaurant/order-tickets/wheat-porridge.webp":"f97f0d6b","img/battle/allies.webp":"1eb56e3f","img/battle/ally-bar.webp":"2ac9d96c","img/battle/ally-bubble.webp":"9f5483af","img/battle/armor-1.webp":"384faba1","img/battle/armor-2.webp":"11ba925f","img/battle/armor-3.webp":"e26c2c9a","img/battle/armor-4.webp":"6968f803","img/battle/armor-5.webp":"4c01b2da","img/battle/armor-6.webp":"0c096ba9","img/battle/armor-7.webp":"fe47e9a6","img/battle/axe-1.webp":"475b49b3","img/battle/axe-2.webp":"7c4d43a8","img/battle/axe-3.webp":"007a52b9","img/battle/axe-4.webp":"79cfa707","img/battle/axe-5.webp":"e1a5fcf6","img/battle/axe-6.webp":"c5d17ef1","img/battle/axe-7.webp":"f1d8d36e","img/battle/board.webp":"11431cb1","img/battle/boulder-1.webp":"c8fc3b44","img/battle/boulder-2.webp":"c9161d90","img/battle/boulder-3.webp":"63a6fdb6","img/battle/boulder-4.webp":"39181282","img/battle/boulder-5.webp":"cb5cbddb","img/battle/bow-1.webp":"47bdc2b6","img/battle/bow-2.webp":"96b27a70","img/battle/bow-3.webp":"842017eb","img/battle/bow-4.webp":"f2eb921f","img/battle/bow-5.webp":"3a598d2f","img/battle/bow-6.webp":"a174acfd","img/battle/bow-7.webp":"22578dfa","img/battle/chests/armor.webp":"54b7c88c","img/battle/chests/weapon.webp":"4ce85d99","img/battle/discard.webp":"93f00b26","img/battle/doping-1.webp":"6b9934ca","img/battle/doping-2.webp":"6829dc95","img/battle/doping-3.webp":"ce60fe76","img/battle/doping-4.webp":"d12195a8","img/battle/doping-5.webp":"238ddd8a","img/battle/enemies.webp":"013d895a","img/battle/focus-1.webp":"0595b869","img/battle/focus-2.webp":"1addbbf9","img/battle/focus-3.webp":"4d64dc89","img/battle/focus-4.webp":"9806a9bf","img/battle/focus-5.webp":"df4acdd7","img/battle/forest.webp":"79dbb874","img/battle/heavyKick-1.webp":"53ab124b","img/battle/heavyKick-2.webp":"c4c0b74b","img/battle/heavyKick-3.webp":"5e59a1e9","img/battle/heavyKick-4.webp":"4ea15826","img/battle/heavyKick-5.webp":"ae119d38","img/battle/heavyPunch-1.webp":"9a8a47aa","img/battle/heavyPunch-2.webp":"24fa5cd7","img/battle/heavyPunch-3.webp":"5b850778","img/battle/heavyPunch-4.webp":"da30eb18","img/battle/heavyPunch-5.webp":"ba4153af","img/battle/heavySwing-1.webp":"c591568e","img/battle/heavySwing-2.webp":"29d858e2","img/battle/heavySwing-3.webp":"221edf7a","img/battle/heavySwing-4.webp":"458dd717","img/battle/heavySwing-5.webp":"d0ab56f0","img/battle/helm-1.webp":"329a653d","img/battle/helm-2.webp":"dd023617","img/battle/helm-3.webp":"5ebc0cef","img/battle/helm-4.webp":"b9475b7b","img/battle/helm-5.webp":"d8a75fee","img/battle/helm-6.webp":"c827a5dd","img/battle/helm-7.webp":"8c2b5e6d","img/battle/home.json":"64c3264e","img/battle/home.webp":"1f3e352a","img/battle/kick-1.webp":"da988a6d","img/battle/kick-2.webp":"3f474538","img/battle/kick-3.webp":"d86f766f","img/battle/kick-4.webp":"e37989d7","img/battle/kick-5.webp":"4c48e349","img/battle/lunch-1.webp":"8de0bee5","img/battle/lunch-2.webp":"412fe073","img/battle/lunch-3.webp":"c514cdba","img/battle/lunch-4.webp":"2e04d3fe","img/battle/lunch-5.webp":"ddf0d53e","img/battle/magic.webp":"038847cd","img/battle/overview.json":"bbcca0ca","img/battle/overview.webp":"963897f1","img/battle/preparation.json":"0945483d","img/battle/preparation.webp":"ded5473d","img/battle/punch-1.webp":"9b6f3292","img/battle/punch-2.webp":"8e983fc9","img/battle/punch-3.webp":"22d80460","img/battle/punch-4.webp":"e647d7bc","img/battle/punch-5.webp":"3fbca17b","img/battle/queue.webp":"4b653020","img/battle/rest-1.webp":"e4a952c9","img/battle/rest-2.webp":"88fa9283","img/battle/rest-3.webp":"de941a26","img/battle/rest-4.webp":"4b7275bd","img/battle/rest-5.webp":"301ace42","img/battle/route.webp":"4c7e53ef","img/battle/shield-1.webp":"547074a7","img/battle/shield-2.webp":"e235547b","img/battle/shield-3.webp":"3b302083","img/battle/shield-4.webp":"7881b122","img/battle/shield-5.webp":"cb977808","img/battle/shield-6.webp":"4ea44f62","img/battle/shield-7.webp":"fc078a09","img/battle/smash-1.webp":"fe381432","img/battle/smash-2.webp":"4a373f11","img/battle/smash-3.webp":"5e25fcee","img/battle/smash-4.webp":"6f081f7f","img/battle/smash-5.webp":"5d986f2d","img/battle/stone-1.webp":"30711cdc","img/battle/stone-2.webp":"8356ed43","img/battle/stone-3.webp":"7235be29","img/battle/stone-4.webp":"63a7291d","img/battle/stone-5.webp":"91396ea9","img/battle/summon.webp":"e390c42d","img/battle/swing-1.webp":"5e8d9e80","img/battle/swing-2.webp":"3769db57","img/battle/swing-3.webp":"93e52044","img/battle/swing-4.webp":"6bd9a348","img/battle/swing-5.webp":"4dcd8298","img/battle/sword-1.webp":"1444c010","img/battle/sword-2.webp":"cf64e1a8","img/battle/sword-3.webp":"a24f12f1","img/battle/sword-4.webp":"8adfa36f","img/battle/sword-5.webp":"90182fc8","img/battle/sword-6.webp":"22227a51","img/battle/sword-7.webp":"cbb62ad3","img/battle/thrust-1.webp":"09c6792e","img/battle/thrust-2.webp":"d1f33fbc","img/battle/thrust-3.webp":"657a81fc","img/battle/thrust-4.webp":"dc4c23b7","img/battle/thrust-5.webp":"c7e26b64","img/battle/triple-1.webp":"71d562cc","img/battle/triple-2.webp":"bc9525ac","img/battle/triple-3.webp":"5a66f1cb","img/battle/triple-4.webp":"49e6cea7","img/battle/triple-5.webp":"6effcd8c","img/battle/vfx/armor_base.webp":"27a68530","img/battle/vfx/armor_enhanced.webp":"fd3a24ef","img/battle/vfx/armor_high.webp":"1201798a","img/battle/vfx/armor_ultimate.webp":"972c1048","img/battle/vfx/axe_base.webp":"dcef0b9c","img/battle/vfx/axe_enhanced.webp":"f3cf4baa","img/battle/vfx/axe_high.webp":"1d3a5022","img/battle/vfx/axe_ultimate.webp":"8c6f5c91","img/battle/vfx/block_base.webp":"327cf59c","img/battle/vfx/boulder_base.webp":"591a70cd","img/battle/vfx/boulder_enhanced.webp":"3c667452","img/battle/vfx/boulder_ultimate.webp":"4db61e09","img/battle/vfx/bow_base.webp":"5cbe60b0","img/battle/vfx/bow_enhanced.webp":"59480c34","img/battle/vfx/bow_high.webp":"90fdc535","img/battle/vfx/bow_ultimate.webp":"f9ec9202","img/battle/vfx/doping_base.webp":"0e907bf2","img/battle/vfx/doping_enhanced.webp":"253e113f","img/battle/vfx/doping_ultimate.webp":"45682443","img/battle/vfx/enemy_hit_base.webp":"667a347b","img/battle/vfx/focus_base.webp":"87a713d9","img/battle/vfx/focus_enhanced.webp":"54df2ae7","img/battle/vfx/focus_ultimate.webp":"f1be5a4e","img/battle/vfx/frames.json":"9e3e9331","img/battle/vfx/heavyKick_base.webp":"351c1590","img/battle/vfx/heavyKick_enhanced.webp":"87e4ac65","img/battle/vfx/heavyKick_ultimate.webp":"07596023","img/battle/vfx/heavyPunch_base.webp":"a74afeb0","img/battle/vfx/heavyPunch_enhanced.webp":"32a82933","img/battle/vfx/heavyPunch_ultimate.webp":"03ed6599","img/battle/vfx/heavySwing_base.webp":"9bae5a5b","img/battle/vfx/heavySwing_enhanced.webp":"7c682986","img/battle/vfx/heavySwing_ultimate.webp":"ea3b3bd6","img/battle/vfx/helm_base.webp":"2645c618","img/battle/vfx/helm_enhanced.webp":"3e9a408c","img/battle/vfx/helm_high.webp":"2142de5c","img/battle/vfx/helm_ultimate.webp":"716cfeec","img/battle/vfx/kick_base.webp":"50601344","img/battle/vfx/kick_enhanced.webp":"62d1bde1","img/battle/vfx/kick_ultimate.webp":"75fee0d2","img/battle/vfx/lunch_base.webp":"c1c9e62b","img/battle/vfx/lunch_enhanced.webp":"5d84a6b4","img/battle/vfx/lunch_ultimate.webp":"f1d70581","img/battle/vfx/punch_base.webp":"c9fb5e98","img/battle/vfx/punch_enhanced.webp":"48e0933c","img/battle/vfx/punch_ultimate.webp":"f9bf31a1","img/battle/vfx/rest_base.webp":"61c10901","img/battle/vfx/rest_enhanced.webp":"e561e515","img/battle/vfx/rest_ultimate.webp":"b52e602a","img/battle/vfx/shield_base.webp":"b8c8cb10","img/battle/vfx/shield_break_base.webp":"a3bccfbb","img/battle/vfx/shield_enhanced.webp":"17ce075e","img/battle/vfx/shield_high.webp":"1d934e31","img/battle/vfx/shield_ultimate.webp":"3a759655","img/battle/vfx/smash_base.webp":"1eac83d4","img/battle/vfx/smash_enhanced.webp":"b1bfbefc","img/battle/vfx/smash_ultimate.webp":"4b7fd322","img/battle/vfx/stone_base.webp":"dc7a23a7","img/battle/vfx/stone_enhanced.webp":"753514df","img/battle/vfx/stone_ultimate.webp":"40d9106d","img/battle/vfx/swing_base.webp":"022819ec","img/battle/vfx/swing_enhanced.webp":"3f29760d","img/battle/vfx/swing_ultimate.webp":"4fb5619c","img/battle/vfx/sword_base.webp":"74b03cca","img/battle/vfx/sword_enhanced.webp":"d4d9aa0a","img/battle/vfx/sword_high.webp":"0433cd84","img/battle/vfx/sword_ultimate.webp":"0c9ff17b","img/battle/vfx/thrust_base.webp":"081147c8","img/battle/vfx/thrust_enhanced.webp":"2728e022","img/battle/vfx/thrust_ultimate.webp":"34ea2e71","img/battle/vfx/triple_base.webp":"e6d81d83","img/battle/vfx/triple_enhanced.webp":"f6556cbd","img/battle/vfx/triple_ultimate.webp":"ad57a280","audio/battle-1.m4a":"65bacacf","audio/battle-2.m4a":"b6f92533","audio/battle-3.m4a":"0f11bac4","audio/battle-4.m4a":"0a49204b","audio/battle-5.m4a":"36e1482f","audio/battle-6.m4a":"899a6645","audio/battle-7.m4a":"f271e17e","audio/battle-8.m4a":"90a0d57f","audio/battle-9.m4a":"f1fd0691","audio/inn-theme-2.mp3":"de4b79db","audio/inn-theme-3.mp3":"cd58d405","audio/inn-theme-4.mp3":"67d60e5f","audio/inn-theme-5.mp3":"94db9525","audio/inn-theme.mp3":"4001084b","audio/shop-1.m4a":"24cab566","audio/shop-2.m4a":"23a576ed","audio/shop-3.m4a":"4ac39966","audio/starlight.m4a":"8d1965e3"};
-const BUILD='5d840efa40d4';
+const BUILD='9bb3bb14914c';
 // ===== ASSET HASH END =====
 // Every picture and font address carries a fingerprint of the file, so a changed file is fetched
 // at once and an unchanged one stays cached. Addresses written in this file are stamped by the tool;
@@ -14335,8 +14516,28 @@ function buildWorld(){
   const sign=makeBuildSign('build-countdown');
   for(const layer of [skyBg,fxA,cel,fxB,ground,grass])layer.setAttribute('aria-hidden','true');
   cam.append(skyBg,fxA,cel,fxB,ground,grass,inn,board,spring,sauna,restaurant,farm,owner,sign,merchant);
+  /* DEV_ONLY_START */
+  const gambler=mk('button','world-guest merchant-actor gambler-actor','--size:'+GUEST_WALK_SIZE+'px');
+  gambler.type='button';gambler.hidden=true;gambler.dataset.act='gambler';
+  gambler.setAttribute('aria-haspopup','dialog');gambler.setAttribute('aria-label','도박꾼');
+  const gamblerLeaves=departure.cloneNode(true);
+  gamblerLeaves.id='gambler-leaves';gambler.setAttribute('aria-describedby','gambler-leaves');
+  const gamblerArt=mk('span','guest-sprite');
+  gambler.style.setProperty('--merchant-blink','url('+GAMBLER_ART.blink.src+')');
+  gambler.append(gamblerArt,gamblerLeaves);cam.append(gambler);
+  if(!$('#gambler-return')){
+    const back=mk('div','merchant-return');
+    back.id='gambler-return';back.hidden=true;back.setAttribute('role','timer');
+    back.style.setProperty('--merchant-portrait','url('+GAMBLER_ART.front.src+')');
+    back.innerHTML='<span>도박꾼 방문까지</span><strong></strong>';
+    $('#merchant-return').after(back);
+  }
+  /* DEV_ONLY_END */
   root.appendChild(cam);
   W={cam,ph,ground,grass,inn,sign,board,boardSign,spring,springSign,sauna,saunaSign,restaurant,restaurantSign,farm,farmSign,owner,merchant,basin:spring.querySelector('.spring-basin'),innKey:''};
+  /* DEV_ONLY_START */
+  W.gambler=gambler;
+  /* DEV_ONLY_END */
   setInnArt();placeCamera(false);applySky(nowMinute());
 }
 function makeBuildSign(countdownId){
@@ -14586,6 +14787,13 @@ function placeCamera(animate){
   const clockWidth=compactClock?44:MERCHANT_TIMER_WIDTH;
   W.merchant.toggleAttribute('data-compact-clock',compactClock);
   W.merchant.style.setProperty('--timer-width',clockWidth+'px');
+  /* DEV_ONLY_START */
+  const hasGambler=!openingGuest&&level>=GAMBLER.innLevel;
+  // 맨 왼쪽에 자리를 더하면 여관이 작아지므로 팻말을 좁은 두 줄로 쓴다.
+  const gamblerWidth=58,gamblerGap=4;
+  W.gambler.toggleAttribute('data-compact-clock',true);
+  W.gambler.style.setProperty('--timer-width',gamblerWidth+'px');
+  /* DEV_ONLY_END */
   const inset=compactClock?4:hasMerchant?16:vw*.08;
   const gap=narrowPortrait?8:hasRestaurant?Math.max(2,Math.min(MERCHANT_TAP_GAP,(vw-300)/12)):compactClock?13:MERCHANT_TAP_GAP;
   // Measure each side independently. The longer side sets the zoom, never the inn's position.
@@ -14605,10 +14813,14 @@ function placeCamera(animate){
     const leftOfInn=boardOnRight?halfInn:boardDistance+boardHalf;
     const merchantDistance=leftOfInn+gap+merchantWidth/2;
     const restaurantDistance=merchantDistance+merchantWidth/2+gap+restaurantWidth/2;
-    const left=hasRestaurant?restaurantDistance+restaurantWidth/2:hasMerchant?merchantDistance+merchantWidth/2:
+    let left=hasRestaurant?restaurantDistance+restaurantWidth/2:hasMerchant?merchantDistance+merchantWidth/2:
       hasBoardSite?boardDistance+boardHalf:halfInn;
     const right=boardOnRight?boardDistance+boardHalf:hasSpring?rightEdge:halfInn;
-    return {span:Math.max(left,right),boardDistance,merchantDistance,restaurantDistance,springDistance,saunaDistance};
+    /* DEV_ONLY_START */
+    // 도박꾼은 식당 바깥, 가장 왼쪽에 선다.
+    if(hasGambler)left+=gamblerGap+gamblerWidth;
+    /* DEV_ONLY_END */
+    return {span:Math.max(left,right),left,boardDistance,merchantDistance,restaurantDistance,springDistance,saunaDistance};
   }
   const limit=vw/2-inset;
   if(plotAt(s).span>limit){
@@ -14651,6 +14863,9 @@ function placeCamera(animate){
     W.restaurant.style.left=W.restaurantX+'px';
     W.restaurant.style.setProperty('--world-touch',(44/s)+'px');
   }
+  /* DEV_ONLY_START */
+  W.gamblerX=640-(plot.left-gamblerWidth/2)/s;
+  /* DEV_ONLY_END */
   const entranceX=vw/2;
   let groundY=openingGuest?0.60*vh:Math.min(0.60*vh,Math.max(top+8+a.h*s,registerTop-(WORLD.soilTop-590)*s));
   if(narrowPortrait){
@@ -14664,6 +14879,13 @@ function placeCamera(animate){
   if(openingGuest)placeOpening(vw,vh,s,tx+W.doorX*s,entranceX-boardOffset*s,entranceX+springOffset*s,tx+W.merchantX*s);
   W.merchant.style.setProperty('--world-touch',(44/s)+'px');
   W.merchant.style.setProperty('--timer-scale',1/s);
+  /* DEV_ONLY_START */
+  W.gambler.style.setProperty('--world-touch',(44/s)+'px');
+  W.gambler.style.setProperty('--timer-scale',1/s);
+  W.roadStartX=640-(s>0?entranceX/s:640)-GUEST_WALK_SIZE/2;
+  // 낮은 화면에서 뒷마당 이동 단추가 도박꾼 팻말에 겹치지 않게 그 위로 올린다.
+  document.documentElement.style.setProperty('--gambler-clear',hasGambler?Math.round((WORLD.soilTop-602+GUEST_WALK_SIZE*.9)*s+102)+'px':'0px');
+  /* DEV_ONLY_END */
   W.roadEndX=640+(s>0?(vw-entranceX)/s:640)+GUEST_WALK_SIZE/2;
   W.cam.style.transition=animate&&!reducedCharacterMotion.matches?'transform 1.5s ease':'none';
   W.cam.style.transform='translate('+tx+'px,'+ty+'px) scale('+s+')';
@@ -14671,6 +14893,9 @@ function placeCamera(animate){
   document.documentElement.style.setProperty('--soil-top',Math.round(ty+WORLD.soilTop*s)+'px');
   positionGuide();
   syncMerchantWorld();
+  /* DEV_ONLY_START */
+  syncGamblerWorld();
+  /* DEV_ONLY_END */
 }
 // Device clock in minutes; on the dev game ?t=HH:MM pins a time and ?t=fast runs a whole day in 24 minutes.
 const QT=PUBLIC?null:new URLSearchParams(location.search).get('t'),T0=Date.now();
@@ -14774,6 +14999,9 @@ function nextUnlocks(L,completed=false){
   if(grades.length)unlocks.push('게시판 '+grades.join('·')+' 모험 '+(completed?'해금':'가능'));
   if(L===REQUEST_LEVEL)unlocks.push(REQUEST_TEXT.label+(completed?' 해금':' 이용 가능'));
   if(L===MERCHANT.innLevel)unlocks.push('방랑 상인 강담 방문');
+  /* DEV_ONLY_START */
+  if(L===GAMBLER.innLevel)unlocks.push('도박꾼 방문');
+  /* DEV_ONLY_END */
   if(L===SHOP_INN)unlocks.push('상점·코스튬 뽑기 '+(completed?'해금':'이용 가능'));
   const before={...state,inn:L-1},after={...state,inn:L};
   const newGuest=GUESTS.some(g=>{
@@ -18378,6 +18606,7 @@ function settingsFields(){
     +'<div class="dev-grants"><button type="button" class="register-button primary" data-act="dev-gold">10,000골드 받기</button>'
     +'<button type="button" class="register-button primary" data-act="dev-draw-tickets">뽑기권 '+DEV_DRAW_TICKETS+'장 받기</button></div></div>'
     +'<div class="dev-control"><div><strong>여관 주인 경험치</strong><small id="dev-keeper">'+devKeeperText()+'</small></div>'
+    +(state.inn>=GAMBLER.innLevel?'<div class="dev-att-buttons"><button type="button" class="register-button" data-act="dev-gambler">도박꾼 부르기</button></div>':'')
     +'<div class="dev-att-buttons"><button type="button" class="register-button" data-act="dev-keeper-exp">경험치 150 받기</button>'
     +'<button type="button" class="register-button" data-act="dev-keeper-hp">체력 채우기</button></div></div>'
     +'<div class="dev-control"><div><strong>코스튬</strong><small id="dev-costume-count" aria-live="polite">'+devCostumeText()+'</small></div>'
@@ -23832,10 +24061,10 @@ function syncKeeperHud(){
 // 큰 창 하나에서 등급 선택 → 안내 → 놀이(걷기·청소 라운드) → 결과 순서로 바꾼다. 놀이 중에는 창을 닫을 수 없고 ‘포기’만 할 수 있다.
 let advGrade='일반',challengeGame=null,advRun=null,advGame=null;
 function selectedAdventureGrade(){return challengeGame?'영웅':advGrade;}
-function advShell(inner){
+function advShell(inner,title='모험'){
   const skin=name=>'<div class="adv-skin adv-'+name+'" aria-hidden="true">'+'<i></i>'.repeat(9)+'</div>';
   return '<div class="adv" data-adventure>'+skin('paper')+skin('frame')
-    +'<div class="adv-crest"><h2 id="adventure-title">모험</h2></div>'
+    +'<div class="adv-crest"><h2 id="adventure-title">'+title+'</h2></div>'
     +'<button type="button" class="inn-close" data-act="close" aria-label="닫기">×</button><div class="adv-body">'+inner+'</div></div>';
 }
 function advBody(){return $('#layer [data-adventure] .adv-body');}
@@ -23955,7 +24184,11 @@ function confirmQuitAdventure(){
   const guide=advBody().querySelector('.adv-guide');
   advRun.quitGuide=guide?{mode:guide.dataset.mode,page:guidePageOpen(guide)}:null;
   pauseAdventure(true);
-  advPopup('<div class="adv-quit-confirm"><h3>포기할까요?</h3>'
+  let warning='';
+  /* DEV_ONLY_START */
+  if(advRun.gambler&&advRun.started)warning='<p class="gm-note">건 골드를 모두 잃어요.</p>';
+  /* DEV_ONLY_END */
+  advPopup('<div class="adv-quit-confirm"><h3>포기할까요?</h3>'+warning
     +'<div class="adv-actions"><button type="button" class="register-button primary adv-start" data-act="adv-quit-no">계속하기</button>'
     +'<button type="button" class="register-button adv-back" data-act="adv-quit-yes">포기하기</button></div></div>','포기 확인');
 }
@@ -23972,6 +24205,9 @@ function departAdventure(){
 // 아직 한 프레임도 진행하지 못한 판은 실패 처리하지 않는다. 이전 판에서 늦게 끝난 작업은 무시한다.
 function cancelAdventureStart(run,failed=false){
   if(!run||run!==advRun||run.closed||run.started||!ownsSession)return;
+  /* DEV_ONLY_START */
+  if(run.gambler){cancelGambler(run,failed);return;}
+  /* DEV_ONLY_END */
   run.closed=true;
   advGame?.stop();advGame=null;advRun=null;
   closeAdvPopup();
@@ -23982,6 +24218,9 @@ function cancelAdventureStart(run,failed=false){
 // 성공·실패 모두 놀이 화면 위 작은 창으로 알린다. ‘다시하기’는 같은 등급으로 바로 다시 시작하고(체력을 다시 쓴다), ‘떠나기’는 등급 선택으로 돌아간다.
 function finishAdventure(success,run=advRun,delay=0){
   if(!run||run!==advRun||run.closed||!ownsSession)return;
+  /* DEV_ONLY_START */
+  if(run.gambler){finishGambler(success,run,delay);return;}
+  /* DEV_ONLY_END */
   // 결과는 판정과 함께 한 번만 확정한다. 예약 작업은 해당 판의 연출만 끝낸다.
   run.closed=true;
   run.clock?.play(false);
@@ -24264,6 +24503,9 @@ function sweepStage(host,pick){
   };
 }
 function bestTimeHud(run){
+  /* DEV_ONLY_START */
+  if(run.gambler)return '<span class="adv-records gm-pot">이기면 '+goldPrice(gamblerPot(run.stage+1))+'</span>';
+  /* DEV_ONLY_END */
   const personal=run.grade==='영웅'
     ?'<span class="adv-best">내 최고 기록<b>'+challengeRecordText(run.gameId,state.challengeRecords[run.gameId]?.bestCs)+'</b></span>':'';
   return '<span class="adv-records"><span class="adv-leader"><span data-place>1위</span>'
@@ -25995,6 +26237,15 @@ const MINIGAME_GUIDES={
       marks:[['box',2.5,2,15.8,8],['box',2,9.5,96,6]]}
   ]},
   /* DEV_ONLY_START */
+  // 컵 찾기(도박꾼): 캡처는 tools/capture-bowls-guide.py 로 찍는다(art/minigames/bowls/guide/). 표시 위치도 그 도구가 출력한다.
+  bowls:{name:'컵 찾기',pages:[
+    {img:'img/minigames/bowls/guide-1.webp?h=e92ab0b7',text:'<b>손님</b>이 어느 컵에 숨는지<br>잘 봐 두세요.',
+      marks:[['box',33.7,36.8,13.6,35.3]]},
+    {img:'img/minigames/bowls/guide-2.webp?h=487ab384',text:'컵이 섞이는 동안<br>손님이 숨은 컵을 <b>눈으로 따라가요</b>.',
+      marks:[['box',2,9.3,96,5]]},
+    {img:'img/minigames/bowls/guide-3.webp?h=4e23f288',text:'다 섞이면 <b>시간 안에</b> 컵을 눌러요.<br>이기면 건 골드가 <b>두 배</b>가 돼요.<br>틀리거나 시간이 다 되면 <b class="no">모두 잃어요</b>.',
+      marks:[['box',2,9.3,96,5]]}
+  ]},
   // 카트: 캡처는 tools/capture-kart-guide.py 로 찍는다(art/minigames/kart/guide/). 표시 위치도 그 도구가 출력한다.
   kart:{name:'카트 경주',ways:{
     pad:[
@@ -26094,10 +26345,281 @@ function closeMinigameGuide(){
   if(advGame){if(!rotateHeld)pauseAdventure(false);}
   else if(mode==='first')beginAdventureGame();
 }
+/* DEV_ONLY_START */
+// ===== 도박꾼 =====
+// 도박꾼 움직임(원본 art/gambler/motions/). 가면이 뒤집히므로 좌우 반전하지 않고 방향마다 다른 그림을 쓴다.
+const GAMBLER_ART={front:{w:256,h:256,columns:1,frames:1,src:'img/guests/gambler/front.webp?h=9d66b7f0'},idle:{w:256,h:256,columns:4,frames:12,src:'img/guests/gambler/idle.webp?h=24755311'},blink:{w:256,h:256,columns:4,frames:4,src:'img/guests/gambler/blink.webp?h=a49a0ab0'},
+  sideWalk:{w:256,h:256,columns:4,frames:12,left:'img/guests/gambler/side-left.webp?h=546c2562',right:'img/guests/gambler/side-right.webp?h=6d2f3314'},
+  arrive:{w:256,h:256,columns:3,frames:6,right:'img/guests/gambler/arrive-right.webp?h=6de7cfdd'},depart:{w:256,h:256,columns:3,frames:6,left:'img/guests/gambler/depart-left.webp?h=f29b08ce'},invite:{w:256,h:256,columns:6,frames:24,src:'img/guests/gambler/invite.webp?h=7f8ca8a9'}};
+// 대기 여섯 번(2.16초씩)마다 카드 세 장을 펼쳐 손짓한다.
+const GAMBLER_INVITE_MS=1600,GAMBLER_REST_MS=2160*6,GAMBLER_TURN_MS=WALK_CYCLE_MS/2;
+let gamblerFrame=0,gamblerInvite=0;
+function syncGamblerWorld(){
+  if(!W||!Number.isFinite(W.roadStartX))return;
+  cancelAnimationFrame(gamblerFrame);clearTimeout(gamblerInvite);gamblerFrame=0;
+  const actor=W.gambler,timer=$('#gambler-return'),now=Date.now(),g=state.gambler;
+  if(openingGuest||tab!=='inn'||!gamblerOpen(state)||document.hidden||!ownsSession){actor.hidden=true;timer.hidden=true;return;}
+  // 8레벨이 되고 처음 여관을 볼 때 바로 찾아온다.
+  if(!g.firstVisitAt){g.firstVisitAt=now;save(lastTick);}
+  const {visit,nextVisit}=gamblerSchedule(state,now);
+  timer.hidden=!nextVisit;
+  if(nextVisit){
+    setMerchantTime(timer.lastElementChild,nextVisit-now);
+    const other=$('#merchant-return');
+    timer.style.right=other.hidden?'':Math.round(document.body.clientWidth-other.getBoundingClientRect().left+8)+'px';
+  }
+  const walk=visitWalkDuration(W.gamblerX-W.roadStartX),since=visit?now-visit:now-(nextVisit-GAMBLER.awayMs);
+  const moving=since>=0&&since<walk&&!reducedCharacterMotion.matches;
+  actor.hidden=!visit&&(!moving||nextVisit===g.firstVisitAt);
+  if(actor.hidden)return;
+  actor.disabled=!visit||moving;
+  actor.dataset.phase=actor.disabled?'walking':'open';
+  if(!actor.disabled)setMerchantTime(actor.querySelector('.merchant-leaves b'),GAMBLER.stayMs-since);
+  const sprite=actor.firstElementChild,art=GAMBLER_ART;
+  const show=(sheet,path,part)=>showSpriteFrame(sprite,sheet,path,Math.min(sheet.frames-1,Math.floor(part*sheet.frames)));
+  if(!moving){
+    setWorldX(actor,W.gamblerX);
+    const rest=(since-walk)%(GAMBLER_REST_MS+GAMBLER_INVITE_MS)-GAMBLER_REST_MS;
+    const inviting=rest>=0&&since>=walk&&!reducedCharacterMotion.matches;
+    actor.toggleAttribute('data-invite',inviting);
+    if(inviting){
+      show(art.invite,art.invite.src,rest/GAMBLER_INVITE_MS);
+      gamblerFrame=requestAnimationFrame(syncGamblerWorld);
+    }else{
+      showSpriteFrame(sprite,art.idle,art.idle.src,0);
+      if(!reducedCharacterMotion.matches)gamblerInvite=setTimeout(syncGamblerWorld,Math.max(16,-rest));
+    }
+    return;
+  }
+  // 멈춰 서거나 돌아서는 반 걸음 동안은 제자리에 있는다.
+  actor.toggleAttribute('data-invite',false);
+  const walkMs=walk-GAMBLER_TURN_MS,step=visit?Math.min(since,walkMs):Math.max(0,since-GAMBLER_TURN_MS);
+  setWorldX(actor,W.roadStartX+(W.gamblerX-W.roadStartX)*(visit?step/walkMs:1-step/walkMs));
+  if(visit&&since>=walkMs)show(art.arrive,art.arrive.right,(since-walkMs)/GAMBLER_TURN_MS);
+  else if(!visit&&since<GAMBLER_TURN_MS)show(art.depart,art.depart.left,since/GAMBLER_TURN_MS);
+  else show(art.sideWalk,art.sideWalk[visit?'right':'left'],step%WALK_CYCLE_MS/WALK_CYCLE_MS);
+  gamblerFrame=requestAnimationFrame(syncGamblerWorld);
+}
+// 도박꾼이 말풍선으로 한 마디씩 한다. 창을 열 때, 누를 때, 8초마다 바뀌고 방금 한 말은 이어서 하지 않는다.
+const GAMBLER_LINES=['행운은 예약 없이 찾아오는 손님이지.','운에도 발소리가 있다면 참 편할 텐데.','빈 잔에도 달빛은 가득 차는 법이지.',
+  '승부는 짧고, 무용담은 밤새 이어지지.','시계는 봐도 좋네. 내 손을 놓치지만 마.'];
+const GAMBLER_TALK_MS=8000;
+let gamblerPick=GAMBLER.games[0].id,gamblerLine='',gamblerTalkAt=0;
+function gamblerTalk(){
+  gamblerLine=pick(GAMBLER_LINES.filter(t=>t!==gamblerLine));
+  gamblerTalkAt=Date.now();
+  const bubble=$('#layer .gm-bubble p');
+  if(bubble)bubble.textContent=gamblerLine;
+}
+function gamblerHome(){
+  const {visit}=gamblerSchedule(state,Date.now()),done=state.gambler.played===visit,short=state.gold<GAMBLER.stake;
+  return '<div class="gm" data-gambler-home="'+visit+'" data-key="'+done+short+'">'
+    +'<button type="button" class="gm-info" data-act="gambler-rules" aria-label="내기 규칙"></button>'
+    +'<div class="gm-games" role="radiogroup" aria-label="게임 선택">'+GAMBLER.games.map(({id,name})=>
+      '<button type="button" class="gm-slot" role="radio" aria-checked="'+(gamblerPick===id)+'" data-act="gambler-game" data-id="'+id+'">'
+      +'<span class="gm-shot"><img alt="" draggable="false" src="'+asset(MINIGAME_GUIDES[id].pages[0].img)+'"></span><b>'+name+'</b></button>').join('')+'</div>'
+    +'<button type="button" class="'+(done||short?'register-button ':'')+'gm-go" data-act="gambler-start"'+(done||short?' disabled':'')+'>'
+    +(done?'다음 방문에 또 만나요':short?'골드가 모자라요':'시작')+'</button>'
+    +'<span class="gm-stake" role="img" aria-label="참가비 '+GAMBLER.stake+'골드"><b>'+GAMBLER.stake+'G</b></span></div>';
+}
+function openGambler(){
+  if(!ownsSession||!gamblerOpen(state)||!gamblerSchedule(state,Date.now()).visit||advRun)return;
+  tick();
+  openModal(advShell(gamblerHome(),GAMBLER.name),'adventure-title');
+  const shell=$('#layer [data-adventure]');
+  shell.dataset.gambler='';
+  shell.insertAdjacentHTML('beforeend','<div class="gm-lean"><img src="img/gambler/dealer.webp?h=9911ace4" alt="도박꾼" draggable="false">'
+    +'<button type="button" class="gm-bubble" data-act="gambler-talk" aria-label="도박꾼의 한 마디"><p></p></button></div>');
+  gamblerTalk();
+  $('#layer .inn-close').focus({preventScroll:true});
+}
+function showGamblerHome(){
+  const body=advBody();if(!body)return;
+  $('#layer [data-adventure]').removeAttribute('data-adventure-playing');
+  if(!gamblerSchedule(state,Date.now()).visit){closeModal();return;}
+  $('#adventure-title').textContent=GAMBLER.name;
+  body.innerHTML=gamblerHome();gamblerTalk();
+  $('#layer .inn-close').hidden=false;
+  $('#layer .inn-close').focus({preventScroll:true});
+}
+function pickGamblerGame(id){
+  if(!gamblerGame(id))return;
+  gamblerPick=id;
+  advBody().querySelectorAll('.gm-slot').forEach(card=>card.setAttribute('aria-checked',String(card.dataset.id===id)));
+}
+function showGamblerRules(){
+  advPopup('<h3>내기 규칙</h3><p class="gm-note">이길 때마다 건 골드가 두 배가 돼요.<br>받고 끝내거나 모두 걸고 한 판 더 할 수 있어요. <br>지면 모두 잃어요.</p>'
+    +'<ol class="gm-steps">'+gamblerGame(gamblerPick).stages.map((_,i)=>'<li><small>'+(i+1)+'번 이기면</small><b>'+goldPrice(gamblerPot(i+1))+'</b></li>').join('')+'</ol>'
+    +'<p class="gm-note">도박꾼이 올 때마다 한 번 도전할 수 있어요.</p>'
+    +'<div class="adv-actions"><button type="button" class="register-button adv-back" data-act="gambler-guide">게임 방법</button>'
+    +'<button type="button" class="register-button primary adv-start" data-act="gambler-rules-close">확인</button></div>','내기 규칙');
+}
+// 창을 열어 둔 사이 도박꾼이 떠나면 닫고, 골드가 바뀌면 단추를 고친다. 도전 중에는 떠나지 않고 기다린다.
+function syncGamblerWindow(){
+  const home=advBody()?.querySelector('[data-gambler-home]');
+  if(!home)return;
+  if(gamblerSchedule(state,Date.now()).visit!==Number(home.dataset.gamblerHome)){closeModal();return;}
+  if(Date.now()-gamblerTalkAt>=GAMBLER_TALK_MS)gamblerTalk();
+  const next=gamblerHome();
+  if(!next.includes('data-key="'+home.dataset.key+'"'))home.outerHTML=next;
+}
+function playGambler(first){
+  if(!ownsSession||!advBody()||(first?advRun||advGame:!advRun?.closed||!state.gambler.run))return;
+  tick();
+  if(first){
+    if(!startGambler(state,Date.now(),gamblerPick)){showGamblerHome();return;}
+    save(lastTick,true);updateDyn();
+  }
+  const {game,wins}=state.gambler.run,run=advRun={gameId:game,gambler:true,stage:wins};
+  $('#adventure-title').textContent=gamblerGame(game).name;
+  $('#layer [data-adventure]').setAttribute('data-adventure-playing','');
+  scaleDialog();
+  $('#layer .inn-close').hidden=true;
+  advGame=GAMBLER_PLAY[game](run);
+  if(run.closed){advGame=null;return;}
+  if(!state.minigameGuides[game]){pauseAdventure(true);showMinigameGuide(game,0,'first');}
+}
+// 시작하기 전에 그만두거나 불러오지 못하면 걸린 골드를 돌려준다. 첫 판이면 이번 방문에 다시 도전할 수 있다.
+function cancelGambler(run,failed){
+  run.closed=true;
+  advGame?.stop();advGame=null;advRun=null;
+  if(!state.gambler.run?.wins)state.gambler.played=0;
+  takeGamblerPot(state);save(lastTick,true);updateDyn();
+  closeAdvPopup();showGamblerHome();
+  if(failed)toast('게임을 불러오지 못했어요. 걸린 골드는 돌려드렸어요.');
+}
+// 결과는 컵을 고르는 순간 저장한다. 남은 연출 중에 앱을 닫아도 결과가 바뀌지 않는다.
+function finishGambler(won,run,delay){
+  run.closed=true;
+  advBody()?.querySelectorAll('.adv-hud button').forEach(b=>b.disabled=true);
+  tick();
+  const pot=settleGambler(state,won),more=Boolean(state.gambler.run);
+  save(lastTick,true);updateDyn();
+  run.showTimer=setTimeout(()=>{
+    if(run!==advRun||!ownsSession)return;
+    advGame?.stop();advGame=null;
+    if(!more)advRun=null;
+    if(!won)advPopup('<h3>졌어요</h3><p class="gm-note">건 골드를 모두 잃었어요.</p>'
+      +'<div class="adv-actions"><button type="button" class="register-button primary adv-start" data-act="gambler-home">확인</button></div>','졌어요');
+    else if(more)advPopup('<h3>이겼어요!</h3><div class="gm-prize">'+goldPrice(pot)+'</div>'
+      +'<p class="gm-note">한 판 더 이기면 '+fmt(pot*2)+'골드가 돼요. <br>지면 모두 잃어요.</p>'
+      +'<div class="adv-actions"><button type="button" class="register-button adv-back" data-act="gambler-take">받고 끝내기</button>'
+      +'<button type="button" class="register-button primary adv-start" data-act="gambler-next">한 판 더</button></div>','이겼어요');
+    else advPopup('<h3>'+gamblerGame(run.gameId).stages.length+'번 모두 이겼어요!</h3><div class="gm-prize">'+goldPrice(pot)+'</div>'
+      +'<div class="adv-actions"><button type="button" class="register-button primary adv-start" data-act="gambler-home">받기</button></div>','모두 이겼어요');
+  },delay);
+}
+function takeGambler(){
+  if(!ownsSession||!advRun?.closed||!state.gambler.run)return;
+  tick();
+  const pot=takeGamblerPot(state);
+  advRun=null;save(lastTick,true);updateDyn();
+  showGamblerHome();toast(fmt(pot)+'골드를 받았어요.');
+}
+function callGambler(){
+  if(PUBLIC||!activeWriter()||state.inn<GAMBLER.innLevel)return;
+  state.gambler=gamblerFrom({firstVisitAt:Date.now()},state.inn);
+  save(lastTick);updateDyn();toast('도박꾼이 찾아왔어요.');
+}
+// 컵 찾기 한 판. 컵은 HTML 단추, 손님은 이미 만난 손님의 앞모습이다(엔진 없음). 섞는 순서는 bowlsPlan이 정한다.
+const BOWL_ART='img/gambler/cup.webp?h=1427ac77';
+function playBowls(run){
+  const {stages}=gamblerGame('bowls'),level=stages[run.stage],{cols,rows,stepMs}=level,n=cols*rows;
+  const {field,progress,countdown}=adventurePlay(run,
+    '<div class="adv-field bowls"><div class="bw-board" role="group" aria-label="컵 판"><img class="bw-guest" alt="" draggable="false">'
+    +('<button type="button" class="bw-bowl" aria-label="컵"><img src="'+BOWL_ART+'" alt="" draggable="false"></button>').repeat(n)+'</div></div>');
+  const board=field.querySelector('.bw-board'),guest=board.querySelector('.bw-guest'),bowls=[...board.querySelectorAll('.bw-bowl')];
+  const face=pick(memoryCardFaces().filter(f=>f.kind==='guest'));
+  if(!face){cancelAdventureStart(run,true);return null;}
+  const SHOW=1500,plan=bowlsPlan(level),shuffleMs=level.steps*stepMs;
+  let phase='load',elapsed=0,raf=0,last=0,stopped=false,paused=false,revealTimer=0,size=0,cw=0,ch=0,ox=0,oy=0;
+  guest.src=face.src;guest.dataset.name=face.name;
+  function place(el,x,y,front){
+    el.style.transform='translate('+x.toFixed(1)+'px,'+y.toFixed(1)+'px)';
+    const z=String(Math.round(y)*2+front);
+    if(el.style.zIndex!==z)el.style.zIndex=z;
+  }
+  const spot=slot=>[ox+slot%cols*cw,oy+Math.floor(slot/cols)*ch];
+  const settled=()=>phase==='pick'||phase==='end';
+  function draw(){
+    const step=Math.min(plan.steps.length-1,Math.floor(elapsed/stepMs)),part=Math.min(1,elapsed/stepMs-step);
+    bowls.forEach((el,b)=>{
+      if(phase!=='shuffle'){place(el,...spot(settled()?plan.end[b]:b),1);return;}
+      const {from,to,bend,delay}=plan.steps[step][b],[x1,y1]=spot(from),[x2,y2]=spot(to);
+      const t=Math.min(1,Math.max(0,(part-delay)/.84)),k=t*t*(3-2*t),far=Math.hypot(x2-x1,y2-y1)||1,out=Math.sin(Math.PI*k)*bend*size/far;
+      place(el,x1+(x2-x1)*k-(y2-y1)*out,y1+(y2-y1)*k+(x2-x1)*out,1);
+    });
+    place(guest,...spot(settled()?plan.end[plan.hidden]:plan.hidden),0);
+  }
+  // 위에는 맨 윗줄 컵을 들어 올릴 자리, 아래와 옆에는 비켜 가는 컵이 휘어 나갈 자리를 남긴다.
+  function layout(){
+    const W=field.clientWidth,H=field.clientHeight,pad=14;
+    size=Math.floor(Math.min((W-2*pad)/(cols*1.2+.4),(H-2*pad)/(rows*1.08+1),150));
+    cw=Math.min((W-2*pad-size*.4)/cols,size*1.55);ch=Math.min((H-2*pad-size)/rows,size*1.25);
+    ox=(W-cw*cols)/2+(cw-size)/2;oy=(H-ch*rows-size)/2+size*.7+(ch-size)/2;
+    board.style.setProperty('--bw',size+'px');
+    draw();
+  }
+  function lift(b,on){
+    bowls[b].classList.toggle('up',on);
+    if(b===plan.hidden)guest.classList.toggle('on',on);
+  }
+  function enter(next){
+    phase=next;elapsed=0;
+    field.dataset.phase=phase;
+    progress('도전',run.stage+1,stages.length,0,phase==='pick'?'컵을 골라요':'');
+  }
+  // b가 -1이면 시간 안에 고르지 못한 것이다.
+  function choose(b){
+    if(stopped||paused||phase!=='pick'||run.closed)return;
+    const found=b===plan.hidden;
+    enter('end');draw();
+    if(b>=0){lift(b,true);bowls[b].classList.add(found?'yes':'no');}
+    if(!found){
+      field.classList.add('miss');
+      revealTimer=setTimeout(()=>lift(plan.hidden,true),500);
+    }
+    finishAdventure(found,run,found?900:1900);
+  }
+  board.addEventListener('pointerdown',e=>{
+    const el=e.target.closest('.bw-bowl');
+    if(!el)return;
+    e.preventDefault();choose(bowls.indexOf(el));
+  });
+  function frame(time){
+    if(stopped||phase==='end')return;
+    raf=requestAnimationFrame(frame);
+    if(paused||document.hidden||phase==='load'||run.closed){last=time;return;}
+    run.started=true;
+    elapsed+=Math.min(100,time-(last||time));last=time;
+    if(phase==='show'){
+      lift(plan.hidden,elapsed>150&&elapsed<SHOW-400);
+      if(elapsed>=SHOW)enter('shuffle');
+    }else if(phase==='shuffle'){
+      if(countdown(shuffleMs,elapsed))draw();
+      else{enter('pick');countdown(level.seconds*1000);draw();}
+    }else if(!countdown(level.seconds*1000,elapsed))choose(-1);
+  }
+  enter('load');countdown(shuffleMs);layout();
+  const ro=window.ResizeObserver?new ResizeObserver(layout):null;ro?.observe(field);
+  loadAdventureStage(run,()=>Promise.all([bowls[0].firstElementChild.decode(),guest.decode().catch(()=>{})]),
+    ()=>{last=0;field.classList.add('ready');enter('show');},false);
+  raf=requestAnimationFrame(frame);
+  return {stop(){stopped=true;clearTimeout(run.loadTimer);clearTimeout(revealTimer);cancelAnimationFrame(raf);ro?.disconnect();},
+    // 멈춘 동안에는 판을 가린다(멈춰 놓고 컵을 따라가지 못하게).
+    pause(){paused=true;field.classList.add('paused');},resume(){paused=false;last=0;field.classList.remove('paused');}};
+}
+const GAMBLER_PLAY={bowls:playBowls};
+/* DEV_ONLY_END */
 // 강담 방문 시간표가 떠 있으면 그 아래로 내려 겹치지 않게 한다.
 function positionEventDock(dock){
   const merchant=$('#merchant-return');
-  const top=Math.round(Math.max($('#top').getBoundingClientRect().bottom,merchant&&!merchant.hidden?merchant.getBoundingClientRect().bottom:0)+8)+'px';
+  let bottom=Math.max($('#top').getBoundingClientRect().bottom,merchant&&!merchant.hidden?merchant.getBoundingClientRect().bottom:0);
+  /* DEV_ONLY_START */
+  const gambler=$('#gambler-return');
+  if(gambler&&!gambler.hidden)bottom=Math.max(bottom,gambler.getBoundingClientRect().bottom);
+  /* DEV_ONLY_END */
+  const top=Math.round(bottom+8)+'px';
   if(dock.style.top!==top)dock.style.top=top;
 }
 // 오른쪽 위에 떠 있는 이벤트 아이콘. 서명한 뒤에 보이고, 오늘 출석하지 않았으면 빨간 점이 붙는다.
@@ -26480,6 +27002,10 @@ function updateDyn(){
     updateSites();
   }
   syncMerchantWorld();
+  /* DEV_ONLY_START */
+  syncGamblerWorld();
+  syncGamblerWindow();
+  /* DEV_ONLY_END */
   // 여관으로 돌아오면 강담 방문 시간표를 먼저 표시한 뒤 출석 아이콘 자리를 잰다.
   syncEventDock();
   syncMerchantShop();
@@ -27212,6 +27738,19 @@ document.addEventListener('click',function(e){
    case 'request-give':showRequestMessage('confirm');break;
    case 'request-confirm':confirmRequest();break;
    case 'request-dismiss':dismissRequestMessage();break;
+   /* DEV_ONLY_START */
+   case 'gambler':openGambler();break;
+   case 'gambler-start':playGambler(true);break;
+   case 'gambler-next':playGambler(false);break;
+   case 'gambler-take':takeGambler();break;
+   case 'gambler-home':showGamblerHome();break;
+   case 'gambler-game':pickGamblerGame(b.dataset.id);break;
+   case 'gambler-talk':gamblerTalk();break;
+   case 'gambler-rules':showGamblerRules();break;
+   case 'gambler-guide':showMinigameGuide(gamblerPick,0,'help');break;
+   case 'gambler-rules-close':closeAdvPopup();break;
+   case 'dev-gambler':callGambler();break;
+   /* DEV_ONLY_END */
    case 'merchant-shop':openMerchantShop();break;
    case 'merchant-select':selectMerchantItem(b.closest('.merchant-shop'),id);break;
    case 'merchant-buy':askMerchantPurchase(b.closest('.merchant-shop'),id);break;
@@ -27803,6 +28342,9 @@ function resumeSavedGame(savedGame=true){
   grantUpdateGift18(state);
   // 지난번에 미니게임을 하던 중 페이지가 닫혔으면 그 판의 체력을 돌려준다.
   const refunded=refundInterruptedAdventure(state);
+  /* DEV_ONLY_START */
+  const gamblerPaid=takeGamblerPot(state);
+  /* DEV_ONLY_END */
   lastTick=Date.now();
   const away=Math.max(0,lastTick-state.lastSeen);
   if(!needsInnkeeper(state,returningToSave)){
@@ -27815,6 +28357,9 @@ function resumeSavedGame(savedGame=true){
   render();placeCamera(false);
   presentGameEvents();
   if(refunded)toast('중단된 모험의 체력을 돌려받았어요 (+'+refunded+')');
+  /* DEV_ONLY_START */
+  if(gamblerPaid)toast('멈춘 도박에 걸린 골드를 돌려받았어요 (+'+fmt(gamblerPaid)+')');
+  /* DEV_ONLY_END */
 }
 
 async function start(){
@@ -27837,6 +28382,9 @@ async function start(){
     grantUpdateGift18(state);
     returningToSave=Boolean(s);
     const refunded=refundInterruptedAdventure(state);
+    /* DEV_ONLY_START */
+    const gamblerPaid=takeGamblerPot(state);
+    /* DEV_ONLY_END */
     lastTick=Date.now();
     const away=Math.max(0,lastTick-state.lastSeen);
     reportLoading('자리 비움 정산 중',50);
@@ -27863,6 +28411,9 @@ async function start(){
     $('#app').inert=false;$('#world').inert=false;
     presentGameEvents();
     if(refunded)toast('중단된 모험의 체력을 돌려받았어요 (+'+refunded+')');
+    /* DEV_ONLY_START */
+    if(gamblerPaid)toast('멈춘 도박에 걸린 골드를 돌려받았어요 (+'+fmt(gamblerPaid)+')');
+    /* DEV_ONLY_END */
     reportLoading('준비 완료',100);
     const box=$('#loading');
     box.classList.add('done');
@@ -27912,6 +28463,12 @@ function warmStayingArt(){
     paths.push(merchant?.sideWalk?.left,merchant?.sideWalk?.right,merchant?.idle?.src);
     if(merchant!==WORLD.guests.gangdam)paths.push(merchant.arrive.left,merchant.depart.right,merchant.blink.src);
   }
+  /* DEV_ONLY_START */
+  if(gamblerOpen(state)){
+    const a=GAMBLER_ART;
+    paths.push(a.sideWalk.right,a.arrive.right,a.idle.src,a.blink.src,a.invite.src,a.depart.left,a.sideWalk.left);
+  }
+  /* DEV_ONLY_END */
   warmArt(paths);
 }
 // iPad에서 실제로 플레이하는 창만 자동 잠금을 막는다. 기기의 잠금 설정은 바꾸지 않는다.
@@ -28216,6 +28773,9 @@ function sceneAssets(){
   const debut=activeDebut(state);
   if(debut)ids.add(debut);
   if(state.inn>=MERCHANT.innLevel)ids.add(merchantArtKey());
+  /* DEV_ONLY_START */
+  if(gamblerOpen(state))ids.add('gambler');
+  /* DEV_ONLY_END */
   const level=sceneInnLevel();
   return loadingList().filter(url=>{
     const path=assetKey(url);
