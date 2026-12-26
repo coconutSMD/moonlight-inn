@@ -1394,7 +1394,7 @@ def check_gambler_window(browser, url):
     expect(page.locator(".gm .gm-go")).to_be_disabled()
     expect(page.locator(".gm .gm-go")).to_have_text("골드가 모자라요")
     expect(page.locator(".gm-slot")).to_have_count(1)
-    expect(page.locator(".gm-slot")).to_have_text("그릇 찾기")
+    expect(page.locator(".gm-slot")).to_have_text("컵 찾기")
     assert page.locator(".gm-slot img").evaluate("i => i.decode().then(() => i.naturalWidth > 0 && i.src.includes('minigames/bowls/guide'))")
     expect(page.locator(".gm-slot[aria-checked=true]")).to_have_attribute("data-id", "bowls")
     expect(page.locator(".gm-back, .gm [data-act*=back]")).to_have_count(0)

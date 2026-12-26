@@ -1,4 +1,4 @@
-// 도박꾼(개발판): 방문 일정, 판돈 정산, 저장 복원과 그릇 찾기 규칙 시험. node tools/test-gambler.js → gambler OK
+// 도박꾼(개발판): 방문 일정, 판돈 정산, 저장 복원과 컵 찾기 규칙 시험. node tools/test-gambler.js → gambler OK
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -56,7 +56,7 @@ for (const run of [{ game: 'bowls', wins: 3 }, { game: 'bowls', wins: -1 }, { ga
   assert.equal(gamblerFrom({ run }, 8).run, null);
 assert.deepEqual(gamblerFrom(mid.gambler, 7), { firstVisitAt: 0, played: 0, run: null });
 
-// 그릇 찾기: 판이 오를수록 어려워진다.
+// 컵 찾기: 판이 오를수록 어려워진다.
 let harder = null;
 for (const [stage, level] of GAMBLER.games.find(g => g.id === 'bowls').stages.entries()) {
   const n = level.cols * level.rows, name = stage + 1 + '판';
@@ -66,19 +66,19 @@ for (const [stage, level] of GAMBLER.games.find(g => g.id === 'bowls').stages.en
     assert.equal(plan.steps.length, level.steps);
     let at = [...Array(n).keys()], before = -1;
     for (const step of plan.steps) {
-      // 그릇은 있던 칸에서 떠나고, 두 그릇이 한 칸에 놓이지 않으며, 바로 이웃한 칸으로만 간다.
+      // 컵은 있던 칸에서 떠나고, 두 컵이 한 칸에 놓이지 않으며, 바로 이웃한 칸으로만 간다.
       step.forEach((m, b) => {
         assert.equal(m.from, at[b]);
         const dx = Math.abs(m.from % level.cols - m.to % level.cols), dy = Math.abs(Math.floor(m.from / level.cols) - Math.floor(m.to / level.cols));
         assert.ok(dx <= 1 && dy <= 1);
         if (m.from !== m.to) moved++;
-        // 자리를 맞바꾸는 두 그릇은 같은 쪽 값으로 휘어 서로 반대편으로 비켜 간다.
+        // 자리를 맞바꾸는 두 컵은 같은 쪽 값으로 휘어 서로 반대편으로 비켜 간다.
         const other = step.find(o => o.from === m.to);
         if (other.to === m.from && m.from !== m.to) assert.ok(m.bend !== 0 && m.bend === other.bend);
       });
       assert.equal(new Set(step.map(m => m.to)).size, n);
       const { from, to } = step[plan.hidden];
-      if (from !== to) { assert.notEqual(to, before, '손님 그릇이 방금 있던 칸으로 되돌아가면 안 돼요'); before = from; }
+      if (from !== to) { assert.notEqual(to, before, '손님 컵이 방금 있던 칸으로 되돌아가면 안 돼요'); before = from; }
       at = step.map(m => m.to);
       total += n;
     }
@@ -86,7 +86,7 @@ for (const [stage, level] of GAMBLER.games.find(g => g.id === 'bowls').stages.en
     if (at[plan.hidden] === plan.hidden) stayed++;
   }
   assert.ok(stayed < 120, name + ' 제자리로 끝나는 판이 너무 많아요');
-  // 판이 오를수록 그릇이 늘고 빨라지며 고르는 시간이 준다.
+  // 판이 오를수록 컵이 늘고 빨라지며 고르는 시간이 준다.
   if (harder) assert.ok(n >= harder.n && level.stepMs < harder.ms && level.seconds < harder.sec, name);
   harder = { n, ms: level.stepMs, sec: level.seconds };
   console.log(name, level.cols + '×' + level.rows, '섞는 시간', (level.steps * level.stepMs / 1000).toFixed(1) + '초',

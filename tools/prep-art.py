@@ -35,7 +35,7 @@
 #        python -I tools/prep-art.py --dev-lantern-nav art  (여관·관리 마당 이동 버튼 갱신)
 #        python -I tools/prep-art.py --dev-ticket-lantern art  (여관 티켓 등불 간판과 확인창 갱신)
 #        python -I tools/prep-art.py --dev-away-log art  (자리를 비운 동안 창 액자·양피지·판·버튼·아이콘 갱신)
-#        python -I tools/prep-art.py --dev-minigame-guide art  (미니게임 첫 플레이 설명서 사진 갱신: 숲길 청소·카드 짝 맞추기·댄스 연습·사천성·양궁·그릇 찾기)
+#        python -I tools/prep-art.py --dev-minigame-guide art  (미니게임 첫 플레이 설명서 사진 갱신: 숲길 청소·카드 짝 맞추기·댄스 연습·사천성·양궁·컵 찾기)
 #        python -I tools/prep-art.py --dev-adventure-popup art  (모험 작은 창 액자·버튼·보상 줄·구분선·아이콘 갱신)
 #        python -I tools/prep-art.py --dev-cards-ui art  (카드 짝 맞추기 카드 앞면 틀·뒷면·짝 배너 갱신)
 #        python -I tools/prep-art.py --dev-shop-ui art  (상점 메뉴판·버튼·아이콘·배너·카드·진열 배경 갱신)
@@ -1096,7 +1096,7 @@ def prepare_away_log(art, check_only):
 def prepare_minigame_guide(art, check_only):
     """미니게임 첫 플레이 설명서 사진. art/minigames/<게임>/guide/ 의 실제 플레이 캡처(2배 화면, 3:2 근처)를
     864×579(설명서 사진 칸 비율)로 줄여 dev/img/minigames/<게임>/guide-1~3.webp 로 만든다. 캡처라 2배 픽셀 검사는 하지 않는다.
-    카드 짝 맞추기 캡처는 tools/capture-cards-guide.py, 사천성·양궁·그릇 찾기 캡처는 tools/capture-shisen-guide.py·capture-archery-guide.py·capture-bowls-guide.py 로 다시 찍을 수 있다."""
+    카드 짝 맞추기 캡처는 tools/capture-cards-guide.py, 사천성·양궁·컵 찾기 캡처는 tools/capture-shisen-guide.py·capture-archery-guide.py·capture-bowls-guide.py 로 다시 찍을 수 있다."""
     games = {
         'sweep': ['1-stop.png', '2-chance.png', '3-rounds-ladybug.png'],
         'cards': ['1-memorize.png', '2-match.png', '3-fail.png'],
@@ -1608,7 +1608,7 @@ def prepare_gambler_window(art, check_only):
             image = original.convert('RGBA')
         if not check_only:
             save(image, Path('dev/img/gambler') / (path.stem + '.webp'), hires=False)
-    # 그릇 찾기의 엎어 놓은 컵. 배경의 옅은 얼룩을 지우고 바닥을 그림 높이의 96%에 맞춘다.
+    # 컵 찾기의 엎어 놓은 컵. 배경의 옅은 얼룩을 지우고 바닥을 그림 높이의 96%에 맞춘다.
     with Image.open(Path(art) / 'minigames' / 'bowls' / 'cup.png') as original:
         cup = original.convert('RGBA')
     cup.putalpha(cup.getchannel('A').point(lambda v: 255 if v >= 128 else 0))

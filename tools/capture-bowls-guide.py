@@ -1,9 +1,9 @@
-# 도박꾼의 그릇 찾기(개발판) 첫 플레이 설명서 캡처 세 장을 실제 게임에서 찍는다.
+# 도박꾼의 컵 찾기(개발판) 첫 플레이 설명서 캡처 세 장을 실제 게임에서 찍는다.
 # 준비: 이 폴더를 http://localhost:8765 로 띄운 상태(미리보기 서버), Python playwright와 Chromium.
 # 사용법: python -I tools/capture-bowls-guide.py   → art/minigames/bowls/guide/1-hide·2-shuffle·3-pick.png
 #   그다음 python -I tools/prep-art.py --dev-minigame-guide art 로 게임용 사진을 만든다.
 # Codex 테스트 계정으로 도박꾼의 첫 판을 시작한다.
-#   1) 그릇이 들려 손님이 보일 때  2) 그릇들이 섞이는 도중  3) 그릇을 고를 차례
+#   1) 컵이 들려 손님이 보일 때  2) 컵들이 섞이는 도중  3) 컵을 고를 차례
 # 설명서의 표시(marks) 위치는 찍을 때 계산해서 출력한다. MINIGAME_GUIDES.bowls에 옮겨 적는다.
 import os, runpy, shutil, sys
 from pathlib import Path
