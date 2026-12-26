@@ -7,7 +7,7 @@ const logic=html.match(/\/\/ ===== LOGIC START =====([\s\S]*?)\/\/ ===== LOGIC E
 const g=new Function(logic+`
   const GAME_VERSION=DEV_VERSION;
   return {newState,parseSave,keeperFrom,staffOpen,STAFF,STAFF_ICONS,KNIGHT_ART,WIZARD_ART,WIZARD_SHARD,staffFace,STAFF_GRADES,STAFF_TICKETS,STAFF_REPEAT_PIECES,
-    BATTLE_SITES,canDrawStaff,staffPools,drawStaff,drawStaffBatch,staffFrom,staffReady,newestTop,staffStats,staffGain,staffEvolve,
+    BATTLE_SITES,canDrawStaff,staffPools,drawStaff,drawStaffBatch,staffStars,staffFrom,staffReady,newestTop,staffStats,staffGain,staffEvolve,
     staffAssign,staffCapacity,staffJobs,staffWork,staffToggleCrew,crewLimit,staffRound,staffStart,staffPrice,
     FARM_SEEDS,RECIPE_CATALOG,plantFarm,harvestFarm,takePreparedDish,storePreparedDish,cookSlot,startCooking,
     battleMonster,battlePrepare,battleStart,battlePass,battleMonsterTurn,battleEarn,battleProceed,battleChoose,
@@ -89,6 +89,14 @@ for(const r of g.STAFF)assert(fs.existsSync(path.join(__dirname,'../dev',r.art.s
   assert.deepEqual(ten.map(d=>d.total),[0,10,20,30,40,50,60,70,80,90]);
   assert(ten.every(d=>d.item.id==='knight'&&d.star===1));
   const back=reload(s);assert.equal(back.innTickets,0);assert.equal(back.staff.knight.pieces,90);
+}
+{
+  // 10회 연출에는 레전드가 뽑힌 순서대로 모두 나오고, 없으면 가장 높은 등급 한 명(처음 만난 직원 먼저)만 나온다.
+  const card=(tier,name,pieces=0)=>({item:{tier,name},pieces}),stars=(...draws)=>g.staffStars(draws).map(d=>d.item.name);
+  assert.deepEqual(stars(card(0,'가'),card(4,'나'),card(3,'다'),card(4,'라'),card(4,'나',10)),['나','라','나']);
+  assert.deepEqual(stars(card(0,'가'),card(3,'나',10),card(1,'다'),card(3,'라'),card(3,'마')),['라']);
+  assert.deepEqual(stars(card(0,'가',10),card(2,'나',10),card(2,'다',10)),['나']);
+  assert.deepEqual(stars(card(4,'가',10)),['가']);
 }
 {
   // 같은 난수라면 열 번 따로 뽑은 결과와 수량, 순서, 저장 상태가 같다.

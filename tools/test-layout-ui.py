@@ -2549,23 +2549,48 @@ def check_staff_draw(browser, url):
     assert saved(page)['innTickets'] == 0 and saved(page)['staff']['knight']['pieces'] == 80
     ctx.close()
 
-    # 연출을 보는 중에 다음, 전체 건너뛰기를 눌러도 이미 받은 직원과 조각은 그대로다.
+    # 10회는 공통 연출을 한 번만 보여 주고 바로 열 칸으로 넘어간다. 이미 받은 직원과 조각은 그대로다.
     ctx, page = open_staff(inn=8, innTickets=10, yardGuide='read')
     page.emulate_media(reduced_motion='no-preference')
     page.locator('[data-act="staff-draw"][data-i="10"]').evaluate(
         "b => {const r=Math.random;Math.random=()=>0;try{b.click();}finally{Math.random=r;}}")
-    expect(page.locator('.staff-order')).to_have_text('1 / 10')
+    expect(page.locator('.staff-show')).to_have_attribute('data-state', 'playing', timeout=15000)
     assert saved(page)['innTickets'] == 0 and saved(page)['staff']['knight']['pieces'] == 90
     page.locator('.staff-skip').tap()
     expect(page.locator('.staff-new')).to_be_visible()
+    expect(page.locator('.staff-next')).to_have_text('결과 보기')
     page.locator('.staff-next').tap()
-    expect(page.locator('.staff-order')).to_have_text('2 / 10')
-    page.locator('.staff-skip-all').tap()
     expect(page.locator('.staff-award li .staff-track b')).to_have_text([str(10*i) for i in range(10)])
     page.locator('.staff-award-actions button').tap()
     page.reload()
     expect(page.locator('#test-profile')).to_be_visible()
     assert saved(page)['innTickets'] == 0 and saved(page)['staff']['knight']['pieces'] == 90
+    ctx.close()
+
+    # 레전드가 둘이면 뽑힌 순서대로 둘 다 나온 뒤에 결과로 간다. 전체 건너뛰기는 어디서든 결과로 간다.
+    ctx, page = open_staff(inn=8, innTickets=20, yardGuide='read')
+    page.emulate_media(reduced_motion='no-preference')
+    ten = page.locator('[data-act="staff-draw"][data-i="10"]')
+    pull = '''b => {
+        const rolls=[0,0,.9999,0,0,0,.99,0,.9999,0];
+        const r=Math.random; Math.random=()=>rolls.length?rolls.shift():0;
+        try{b.click();}finally{Math.random=r;}
+    }'''
+    ten.evaluate(pull)
+    for more, gain in (('다음', []), ('결과 보기', ['조각 +10'])):
+        expect(page.locator('.staff-show')).to_have_attribute('data-state', 'playing', timeout=15000)
+        page.locator('.staff-skip').tap()
+        expect(page.locator('.staff-show')).to_have_attribute('data-state', 'result', timeout=15000)
+        expect(page.locator('.staff-grade')).to_have_text('레전드등급')
+        expect(page.locator('.staff-pieces')).to_have_text(gain)
+        expect(page.locator('.staff-next')).to_have_text(more)
+        page.locator('.staff-next').tap()
+    expect(page.locator('.staff-award li')).to_have_count(10)
+    page.locator('.staff-award-actions button').tap()
+    ten.evaluate(pull)
+    expect(page.locator('.staff-show')).to_have_attribute('data-state', 'playing', timeout=15000)
+    page.locator('.staff-skip-all').tap()
+    expect(page.locator('.staff-award li')).to_have_count(10)
     ctx.close()
 
     # 개발판은 설정의 시험 스위치와 티켓으로 바로 뽑아 볼 수 있다.
