@@ -1332,6 +1332,62 @@ def check_gambler(browser, url):
         ctx.close()
 
 
+def check_gambler_motion(browser, url, shots=None):
+    """He walks in from the left, turns to the front, waves his cards now and then, and turns back to leave."""
+    ctx, page, start = open_ticket_page(browser, url, inn=8, gold=9000, hotSpringLevel=3, saunaLevel=1, restaurantBuilt=True,
+                                        restaurantLevel=2, yardGuide="read", guestWorld={"bagUnlocked": True})
+    page.set_viewport_size({"width": 1180, "height": 820})
+    page.locator(".gambler-actor:enabled").wait_for()
+    page.emulate_media(reduced_motion="no-preference")
+    errors = []
+    page.on("pageerror", lambda e: errors.append(str(e)))
+    first = page.evaluate("JSON.parse(localStorage.getItem('test:codex:dev:moonlight-inn-v1')).gambler.firstVisitAt")
+    visit = first + 3 * 3600000
+
+    # Dates stay fixed while timers run, so each sample shows one exact moment of the visit.
+    def moment(ms):
+        page.clock.set_fixed_time((visit + ms) / 1000)
+        page.clock.run_for(1100)
+        page.wait_for_timeout(80)
+
+    moment(-500)
+    expect(page.locator(".gambler-actor")).to_be_hidden()
+    # A walk lasts whole steps plus half a step.
+    walk = 1200
+    moment(walk + 10)
+    while page.locator(".gambler-actor").is_disabled():
+        walk += 800
+        assert walk < 20000
+        moment(walk + 10)
+
+    def at(ms, name):
+        moment(ms)
+        got = page.evaluate("""() => {
+            const a = document.querySelector('.gambler-actor'), s = a.firstElementChild, r = a.getBoundingClientRect();
+            return {hidden: a.hidden, sheet: (s.dataset.sheet || '').split('/').pop().split('.')[0], x: r.left, open: !a.disabled,
+                eyes: getComputedStyle(s, '::after').animationName, pose: getComputedStyle(s).backgroundPosition, invite: a.hasAttribute('data-invite')};
+        }""")
+        if shots:
+            page.screenshot(path=f"{shots}-{name}.png")
+        return got
+    steps = [at(walk * .3, "walk"), at(walk * .6, "walk2")]
+    turn = [at(walk - 330, "turn"), at(walk - 100, "turn2")]
+    rest = at(walk + 500, "idle")
+    wave = [at(walk + 12960 + 300, "invite"), at(walk + 12960 + 800, "invite2")]
+    again = at(walk + 12960 + 1600 + 400, "idle2")
+    assert [s["sheet"] for s in steps + turn] == ["side-right"] * 2 + ["arrive-right"] * 2, (steps, turn)
+    assert steps[0]["x"] < steps[1]["x"] < turn[0]["x"] == turn[1]["x"] == rest["x"] and not steps[0]["open"]
+    assert all(s["sheet"] == "idle" and s["open"] and s["eyes"] == "bath-blink" and not s["invite"] for s in (rest, again)), (rest, again)
+    assert all(s["sheet"] == "invite" and s["open"] and s["eyes"] == "none" for s in wave) and wave[0]["pose"] != wave[1]["pose"], wave
+    stay = 30 * 60000
+    away = [at(stay + 200, "leave"), at(stay + walk * .4, "away"), at(stay + walk * .7, "away2")]
+    assert [s["sheet"] for s in away] == ["depart-left", "side-left", "side-left"], away
+    assert rest["x"] == away[0]["x"] > away[1]["x"] > away[2]["x"] and not any(s["open"] for s in away), away
+    assert at(stay + walk + 1500, "gone")["hidden"]
+    assert not errors, errors
+    ctx.close()
+
+
 def check_gambler_window(browser, url):
     """He stands left of the restaurant, leans over his window, and leaves on time."""
     ctx, page, start = open_gambler(browser, url, gold=499)
@@ -4834,6 +4890,7 @@ if __name__ == "__main__":
         check_challenge_archery(browser, url)
         check_gambler(browser, url)
         check_gambler_window(browser, url)
+        check_gambler_motion(browser, url)
         check_select_margins(browser, url)
         check_challenge(browser, url)
         check_inn_five_price(browser, url)

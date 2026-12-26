@@ -18,7 +18,7 @@
 #        python -I tools/prep-art.py --dev-preferences art  (손님 선호도 안내의 게임 캡처 갱신)
 #        python -I tools/prep-art.py --dev-item-guide art  (첫 아이템 안내의 게임 캡처와 삽화 갱신)
 #        python -I tools/prep-art.py --dev-merchant-guide art  (방랑 상인 안내의 게임 캡처 갱신)
-#        python -I tools/prep-art.py --dev-gambler art   (도박꾼 창 그림 갱신)
+#        python -I tools/prep-art.py --dev-gambler art   (도박꾼 창과 움직임 그림 갱신)
 #        python -I tools/prep-art.py --dev-merchant-shop art   (강담의 보따리 상점 그림 갱신)
 #        python -I tools/prep-art.py --dev-items art  (가방·도감에서 함께 쓰는 아이템 그림 갱신)
 #        python -I tools/prep-art.py --dev-currency art  (금화·캐시 티켓 아이콘 갱신)
@@ -1608,6 +1608,14 @@ def prepare_gambler_window(art, check_only):
             image = original.convert('RGBA')
         if not check_only:
             save(image, Path('dev/img/gambler') / (path.stem + '.webp'), hires=False)
+    # 여관 앞 도박꾼. 왼쪽에서 와서 왼쪽으로 떠나므로 쓰는 시트만 만든다.
+    for name in ('front', 'idle', 'blink', 'side-left', 'side-right', 'arrive-right', 'depart-left', 'invite'):
+        with Image.open(Path(art) / 'gambler' / 'motions' / (name + '.png')) as original:
+            image = original.convert('RGBA')
+        if image.width % 256 or image.height % 256:
+            sys.exit(f'{name}: 한 칸은 256×256이어야 해요')
+        if not check_only:
+            save(image, Path('dev/img/guests/gambler') / (name + '.webp'), hires=False)
 
 
 def prepare_merchant_shop(art, check_only):
