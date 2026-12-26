@@ -2387,6 +2387,8 @@ def check_staff_draw(browser, url):
     cards = page.locator('.staff-award li')
     expect(cards).to_have_count(10)
     expect(cards.locator('img[alt$="신규"]')).to_have_count(5)
+    expect(cards.locator('img[src*="knight_stand_1star.webp"]')).to_have_count(2)
+    expect(cards.locator('img[src*="portrait"]')).to_have_count(0)
     expect(cards.locator('.staff-rarity, .staff-fresh')).to_have_count(0)
     expect(cards.locator('.staff-gain')).to_have_text(['+10'] * 5)
     expect(cards.locator('.staff-track')).to_have_text([

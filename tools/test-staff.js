@@ -6,7 +6,7 @@ const html=fs.readFileSync(path.join(__dirname,'../dev/index.html'),'utf8');
 const logic=html.match(/\/\/ ===== LOGIC START =====([\s\S]*?)\/\/ ===== LOGIC END =====/)[1];
 const g=new Function(logic+`
   const GAME_VERSION=DEV_VERSION;
-  return {newState,parseSave,keeperFrom,staffOpen,STAFF,STAFF_ICONS,KNIGHT_ART,staffFace,STAFF_GRADES,STAFF_TICKETS,STAFF_REPEAT_PIECES,
+  return {newState,parseSave,keeperFrom,staffOpen,STAFF,STAFF_ICONS,KNIGHT_ART,staffFace,staffDrawArt,STAFF_GRADES,STAFF_TICKETS,STAFF_REPEAT_PIECES,
     BATTLE_SITES,canDrawStaff,staffPools,drawStaff,drawStaffBatch,staffFrom,staffReady,newestTop,staffStats,staffGain,staffEvolve,
     staffAssign,staffCapacity,staffJobs,staffWork,staffToggleCrew,crewLimit,staffRound,staffStart,staffPrice,
     FARM_SEEDS,RECIPE_CATALOG,plantFarm,harvestFarm,takePreparedDish,storePreparedDish,cookSlot,startCooking,
@@ -39,7 +39,11 @@ const names=g.STAFF.flatMap(d=>[...d.life,...d.skills].map(([name])=>name));
 assert.deepEqual(Object.keys(g.STAFF_ICONS).sort(),names.sort());
 assert.equal(new Set(Object.values(g.STAFF_ICONS)).size,names.length);
 const knight=g.STAFF.find(d=>d.id==='knight');
-for(const star of [1,2,3])assert.equal(g.staffFace(knight,star),g.KNIGHT_ART[star].portrait);
+for(const star of [1,2,3]){
+  assert.equal(g.staffFace(knight,star),g.KNIGHT_ART[star].portrait);
+  assert.equal(g.staffDrawArt(knight,star),g.KNIGHT_ART[star].stand);
+}
+for(const def of g.STAFF)if(def.id!=='knight')assert.equal(g.staffDrawArt(def,1),def.art);
 for(const url of [...Object.values(g.STAFF_ICONS),...g.KNIGHT_ART.slice(1).flatMap(Object.values)]){
   assert.match(url,/\?h=[0-9a-f]{8}$/);
   assert(fs.existsSync(path.join(__dirname,'../dev',url.split('?')[0])),url);
