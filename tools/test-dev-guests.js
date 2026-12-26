@@ -16,7 +16,7 @@ const createGame = new Function('Math', logic + `
     resolveGuestLoot, checkIn, spawnGuest, extraServiceChance, serviceMood, completeGuestIntroduction, startGuestTrip, occupiedRooms, upgradeInn, startBoardConstruction, startRestaurantConstruction, DODORING_CARD_CUES, BAMI_CUES, HAEBA_CUES, PURU_CUES, DOR_CUES, giveDorMaterials, finishGuestDebut, settleAwayTime, resumeAwayBacklog, advance, formatElapsedTime, formatTripTime, activitiesFor, stayActivityAt,
     nextAffinityNotice, promoteAffinity, dismissAffinityNotice, GUEST_AFFINITY, GIFT_GRADE_WEIGHTS, GUEST_RARITIES, chooseTripGift, givePlayerItem, completeAffinityEvent, discoverPreference, updateGuestGrowth, nextVisitEvolution, finishDodoringEvolution,
     unreadEntry, markRead, recipeBookChoices, readRecipeBook, acknowledgeGuestNotice, visitBill, ITEM_CATALOG, RECIPE_CATALOG, startCooking, collectCookedDish, cookingStationCount, freeCookingStation, dishSpaceLeft, kstDay, attendanceStatus, claimAttendance, attendanceFrom, attendanceItemPool, ATTENDANCE_GOOD_CHANCES, ATTENDANCE_NORMAL, ATTENDANCE_GOOD, ATTENDANCE_DAYS, COOKING_ENHANCE_CHANCES, cookingEnhanceCost, enhanceBlock, cookedQuantity, nextEnhanceChance, canEnhanceCookedDish, enhanceCookedDish,
-    buyInnTickets, COSTUME_CATEGORIES, COSTUME_SLOTS, COSTUME_GRADES, COSTUME_DRAW_RULES, COSTUME_POOLS, COSTUME_WEIGHT, COSTUMES, KEEPER_HD,NEW_KEEPER_ART,newKeeperLayers,keeperBase,costumeArt,followPose, COSTUME_BY_ID, costumeCategory, keeperPaint, wornLayers, pickCostume, wearablePieces, drawCostumes, rollCostume, applyCostume, exchangeCostumeTicket, exchangeRenameTicket, useRenameTicket, RENAME_TICKET, grantDevCostumes, wardrobeOpen,
+    buyInnTickets, canExchangePieceTicket, exchangePieceTicket, guestSkillAt, COSTUME_CATEGORIES, COSTUME_SLOTS, COSTUME_GRADES, COSTUME_DRAW_RULES, COSTUME_POOLS, COSTUME_WEIGHT, COSTUMES, KEEPER_HD,NEW_KEEPER_ART,newKeeperLayers,keeperBase,costumeArt,followPose, COSTUME_BY_ID, costumeCategory, keeperPaint, wornLayers, pickCostume, wearablePieces, drawCostumes, rollCostume, applyCostume, exchangeCostumeTicket, exchangeRenameTicket, useRenameTicket, RENAME_TICKET, grantDevCostumes, wardrobeOpen,
     keeperFrom, keeperStats, keeperNeed, gainKeeperExp, keeperOpenDays, KEEPER_MAX_LEVEL, claimExamGift,
     regenKeeperHp, keeperHpNextMs, KEEPER_HP_REGEN_MS, startPlayerAdventure, finishPlayerAdventure, playerAdventureOpen, playerAdventurePlaces, minigameRound, MINIGAMES, PLAYER_ADVENTURE_GRADES, PLAYER_ADVENTURE_COST, PLAYER_ADVENTURE_EXP,
     scheduleFacilityDebut, hasDebutScene, SOLPANGU_CUES, merchantVisitLevel, merchantBundlePrice, merchantProgress,
@@ -254,6 +254,43 @@ const game = createGame(math);
   assert.equal(game.exchangeCostumeTicket(s,'cash'),false);
   assert.equal(s.innTickets,1);
 }
+// 조각 교환은 마법의 조각 7개를 여관 티켓 1장으로도 바꾼다.
+{
+  let s=game.start();
+  s.inn=2;s.costume.pieces=15;
+  assert.equal(game.exchangePieceTicket(s),false);
+  s.inn=3;s.welcomeLevels=[2,3];
+  const balances=()=>[s.innTickets,s.costume.pieces,s.costume.tickets];
+  assert.ok(game.exchangePieceTicket(s));assert.deepEqual(balances(),[1,8,0]);
+  assert.ok(game.exchangePieceTicket(s));assert.deepEqual(balances(),[2,1,0]);
+  s=game.load(JSON.stringify(s));assert.deepEqual(balances(),[2,1,0]);
+  s.costume.pieces=6;
+  assert.equal(game.exchangePieceTicket(s),false);assert.deepEqual(balances(),[2,6,0]);
+  s.costume.pieces=7;s.innTickets=Number.MAX_SAFE_INTEGER;
+  assert.equal(game.canExchangePieceTicket(s),false);assert.equal(s.costume.pieces,7);
+}
+// 손님 9명의 고유 스킬: 노션 '밸런스 수치' 7번 표의 1·2·3성 값과 발동 주기.
+{
+  const table={jweri:['보급 상자',3,{heal:[15,22,30]}],mogu:['빵 먹자!',3,{heal:[15,22,30]}],
+    solpangu:['단단해지는 갑옷',4,{damageReduction:[30,40,50]}],
+    dulian:['가시 방패',4,{damageReduction:[30,45,60],reflect:[360,540,720]}],
+    chamusae:['쪼기',3,{damage:[80,120,160],hits:[3,3,3]}],
+    soongi:['단검 휘두르기',3,{damage:[200,300,400],critRate:[.2,.2,.2],critMultiplier:[2,2,2]}],
+    hamtori:['질풍 찌르기',3,{damage:[90,135,180],hits:[4,4,4]}],
+    'sleepy-duck':['번개 창',3,{damage:[360,540,720]}],miyo:['미끌미끌',4,{attackBonus:[50,75,100]}]};
+  assert.deepEqual(game.GUESTS.filter(g=>g.skill).map(g=>g.id).sort(),Object.keys(table).sort());
+  for(const [id,[name,turns,values]] of Object.entries(table)){
+    const guest=game.GUESTS.find(g=>g.id===id);
+    for(const stars of [1,2,3]){
+      const skill=game.guestSkillAt(guest,stars);
+      assert.deepEqual([skill.name,skill.intervalTurns],[name,turns]);
+      for(const [key,list] of Object.entries(values))assert.equal(skill[key],list[stars-1],name+' '+stars+'성 '+key);
+      const text=skill.description().map(part=>part?.value??part).join('');
+      for(const key of ['heal','damageReduction','reflect','damage','attackBonus'])
+        if(values[key])assert.ok(text.includes(String(values[key][stars-1])),name+' '+stars+'성 설명');
+    }
+  }
+}
 // 공통 8등급, 옷장 14부위. 등록 전인 부위도 시험 의상으로 동시 착용과 복원을 확인한다.
 {
   assert.deepEqual(game.COSTUME_GRADES,[...game.GUEST_RARITIES]);
@@ -263,8 +300,8 @@ const game = createGame(math);
   assert.deepEqual(odds.map(r=>r.pieces),[1,2,3,5,8,10,12,20]);
   // 사진으로 만든 티셔츠(photo3.py add)는 수시로 늘어나므로 정해 둔 벌 수에서 뺀다.
   const dyed=new Set(Object.values(JSON.parse(fs.readFileSync(path.join(__dirname,'../art/player/base3/wear.json'),'utf8'))).filter(w=>w.dye).map(w=>w.id));
-  assert.deepEqual(game.COSTUME_POOLS.map(p=>[p.grade,p.rate,p.items.filter(i=>!dyed.has(i.id)).length,p.pieces]).filter(p=>p[2]),[['일반',397,22,1],['희귀',280,2,2]]);
-  assert.equal(game.COSTUME_WEIGHT,677);
+  assert.deepEqual(game.COSTUME_POOLS.map(p=>[p.grade,p.rate,p.items.filter(i=>!dyed.has(i.id)).length,p.pieces]).filter(p=>p[2]),[['일반',397,28,1],['희귀',280,6,2],['레어',170,3,3],['고급',90,4,5],['영웅',30,3,8]]);
+  assert.equal(game.COSTUME_WEIGHT,967);
   assert.ok(game.COSTUMES.every(item=>game.COSTUME_GRADES.includes(item.grade)&&game.COSTUME_CATEGORIES[game.costumeCategory(item)]));
   assert.deepEqual(Object.values(game.COSTUME_CATEGORIES),['모자','얼굴','상의','하의','신발','장갑','등','배경','장식','효과']);
   const parts=game.COSTUME_SLOTS;
@@ -364,20 +401,80 @@ const game = createGame(math);
   assert.equal(game.exchangeCostumeTicket(s),false);
   assert.equal(JSON.stringify(s),before);
   // 웰컴 이벤트 전용 애플북은 어떤 등급 난수가 나와도 뽑히지 않는다.
-  assert.deepEqual(game.COSTUMES.map(item=>item.id),Array.from({length:25},(_,i)=>'costume-'+String(i+1).padStart(3,'0')));
+  assert.deepEqual(game.COSTUMES.map(item=>item.id),Array.from({length:45},(_,i)=>'costume-'+String(i+1).padStart(3,'0')));
   const [,shorts,skirt,paint]=game.COSTUMES;
   assert.deepEqual([shorts.number,shorts.name,shorts.grade,shorts.slot],[2,'검정 반바지','일반','bottom']);
   assert.deepEqual([skirt.number,skirt.name,skirt.grade,skirt.slot],[3,'올리브 롱 스커트','일반','bottom']);
   assert.deepEqual([paint.number,paint.name,paint.grade,paint.slot],[4,'살구색 페인트','일반','accessory']);
+  const pale=game.COSTUME_BY_ID.get('costume-026');
+  assert.deepEqual([pale.number,pale.name,pale.grade,pale.slot,pale.art],[26,'우윳빛 페인트','레어','accessory','paint']);
+  assert.deepEqual(pale.bonus,{hp:1},'우윳빛 페인트의 능력치는 사용자가 정했다(2026-12-24)');
+  assert.equal(game.keeperPaint({accessory:pale.id}),pale);
+  assert.deepEqual(pale.tones[2],[255,233,226],'새 몸을 처음 그렸을 때의 피부색');
   const drawable=game.COSTUMES.filter(item=>!item.welcomeInn);
   const knit=game.COSTUME_BY_ID.get('costume-025');
   assert.deepEqual([knit.number,knit.name,knit.grade,knit.slot],[25,'플럼 니트','일반','top']);
   assert.ok(game.COSTUME_POOLS.find(pool=>pool.grade==='일반').items.includes(knit));
   // 고화질 몸과 옷: 모든 의상에 8방향·걷기·쓸기 그림이 있고, 무대에서 따로 띄우는 손장식만 춤과 활 당기는 그림이 없다.
   const hdPoses=['back','back-left','back-right','front','front-left','front-right','left','right','sweep','walk'];
-  assert.deepEqual(Object.keys(game.KEEPER_HD.wear).sort(),game.COSTUMES.map(item=>item.id).sort());
+  // 표정은 새 몸의 얼굴에만 맞아 예전 몸 그림이 없다. 공개판에는 새 몸과 함께 나간다.
+  const fresh=game.COSTUMES.filter(item=>item.number>26),older=game.COSTUMES.filter(item=>!fresh.includes(item));
+  assert.deepEqual(fresh.map(item=>item.number),Array.from({length:19},(_,i)=>27+i));
+  const faces=fresh.slice(0,10);
+  // 한 벌로 만든 네 가지(037~040): 머리, 안경 쓴 얼굴, 원피스, 부츠
+  const outfit=fresh.slice(10,14);
+  assert.deepEqual(outfit.map(item=>[item.slot,item.name,item.grade,item.bonus]),[['hair','땋은 고리 머리','고급',{hp:1}],['face','은테 안경 얼굴','고급',{hp:2}],
+    ['onepiece','검은 매듭단추 원피스','레어',{hp:1}],['shoes','검은 앵클 부츠','레어',{hp:1}]],'이름, 등급, 능력치는 사용자가 정했다(2026-12-25)');
+  for(const item of outfit)for(const pose of [...hdPoses,'dance','archer']){
+    const seen=item.slot!=='face'||!pose.startsWith('back');
+    assert.equal(game.newKeeperLayers({[item.slot]:item.id},pose).some(([src])=>src.includes('/'+game.KEEPER_HD.next.wear[item.id]+'/wear-')),seen,item.name+' '+pose);
+  }
+  {
+    const one=game.start(),was=game.keeperStats(one.keeper);one.costume.owned.push(...outfit.map(item=>item.id));
+    const worn=Object.fromEntries(outfit.map(item=>[item.slot,item.id]));
+    assert.ok(game.applyCostume(one,worn));
+    assert.deepEqual(one.costume.equipped,worn,'네 가지를 함께 입는다');
+    assert.deepEqual(game.keeperStats(one.keeper),{...was,hp:was.hp+5},'네 가지를 모두 입으면 최대 체력 +5');
+    assert.ok(game.applyCostume(one,{}));
+    assert.deepEqual(game.keeperStats(one.keeper),was,'모두 벗으면 돌아온다');
+  }
+  // 토끼 귀 한 벌(041~045): 머리띠, 머리, 얼굴, 외투, 원피스
+  const bunny=fresh.slice(14);
+  assert.deepEqual(bunny.map(item=>[item.slot,item.name,item.grade,item.bonus]),[['ornament','토끼 귀 리본 머리띠','고급',{hp:1}],['hair','긴 물결 머리','영웅',{hp:3}],
+    ['face','메롱 얼굴','영웅',{hp:1,atk:2}],['outer','분홍 리본 케이프','영웅',{hp:2}],['onepiece','하얀 원피스','고급',{hp:2}]],'이름, 등급, 능력치는 사용자가 정했다(2026-12-25)');
+  {
+    const one=game.start(),was=game.keeperStats(one.keeper);one.costume.owned.push(...bunny.map(item=>item.id));
+    const worn=Object.fromEntries(bunny.map(item=>[item.slot,item.id]));
+    assert.ok(game.applyCostume(one,worn));
+    assert.deepEqual(game.keeperStats(one.keeper),{...was,hp:was.hp+9,atk:was.atk+2},'다섯 가지를 모두 입으면 최대 체력 +9, 공격력 +2');
+    const again=game.load(JSON.stringify(one));
+    assert.deepEqual(again.costume.equipped,worn,'다섯 가지를 함께 입고 다시 불러온다');
+    assert.deepEqual(game.keeperStats(again.keeper),{...was,hp:was.hp+9,atk:was.atk+2},'다시 불러와도 능력치가 그대로다');
+    for(const pose of [...hdPoses,'dance','archer']){
+      const layers=game.newKeeperLayers(worn,pose).map(([src])=>src),at=item=>layers.findIndex(src=>src.includes('/'+game.KEEPER_HD.next.wear[item.id]+'/wear-'));
+      const [ears,hair,face,cape,dress]=bunny.map(at),back=pose.startsWith('back');
+      assert.equal(face<0,back,'뒷모습에만 얼굴이 없다 '+pose);
+      assert.ok(dress>=0&&dress<cape&&cape<hair&&hair<ears,'원피스 위에 케이프, 그 위에 머리와 머리띠 '+pose);
+    }
+  }
+  // 표정의 등급과 능력치는 사용자가 정했다(2026-12-24). 앞의 여섯은 일반, 뒤의 넷은 희귀다.
+  assert.deepEqual(faces.map(item=>[item.name,item.grade,item.bonus]),[['무심한 얼굴','일반',undefined],['화난 얼굴','일반',undefined],['당황한 얼굴','일반',undefined],['뽀뽀하는 얼굴','일반',undefined],
+    ['우는 얼굴','일반',undefined],['찡그린 얼굴','일반',undefined],['웃는 얼굴','희귀',{atk:1}],['눈 감은 얼굴','희귀',{atk:1}],['뚱한 얼굴','희귀',{hp:1}],['윙크하는 얼굴','희귀',{hp:1}]]);
+  for(const face of faces){
+    const one=game.start(),was=game.keeperStats(one.keeper);
+    one.costume.owned.push(face.id);
+    assert.ok(game.applyCostume(one,{face:face.id}),face.name);
+    const now=game.keeperStats(one.keeper);
+    assert.deepEqual([now.hp-was.hp,now.atk-was.atk,now.luck-was.luck],[face.bonus?.hp||0,face.bonus?.atk||0,0],face.name);
+    assert.ok(game.applyCostume(one,{}));
+    assert.deepEqual(game.keeperStats(one.keeper),was,face.name+' 해제');
+  }
+  for(const face of faces)for(const pose of [...['front','front-left','front-right','left','right'],'walk','sweep','dance','archer'])
+    assert.ok(game.newKeeperLayers({face:face.id},pose).some(([src])=>src.includes('/'+game.KEEPER_HD.next.wear[face.id]+'/wear-')),face.name+' '+pose);
+  for(const pose of ['back','back-left','back-right'])assert.equal(game.newKeeperLayers({face:faces[0].id},pose).length,game.newKeeperLayers({},pose).length,'뒷모습에는 표정이 없다');
+  assert.deepEqual(Object.keys(game.KEEPER_HD.wear).sort(),older.map(item=>item.id).sort());
   assert.deepEqual(Object.keys(game.KEEPER_HD.body).sort(),[...hdPoses,'dance','archer'].sort());
-  for(const item of game.COSTUMES){
+  for(const item of older){
     const art=game.KEEPER_HD.wear[item.id];
     assert.deepEqual(Object.keys(art).filter(key=>key!=='dance'&&key!=='archer').sort(),hdPoses,item.name);
     for(const act of ['dance','archer'])assert.equal(Boolean(art[act]),item.slot!=='hand',item.name+' '+act);
@@ -403,6 +500,7 @@ const game = createGame(math);
     const parts=outfit=>game.newKeeperLayers(outfit,pose)?.map(pair=>pair.map(src=>src?.split('?')[0].replace('img/innkeeper/','').replace(new RegExp('-(?:'+pose+'|front-right|front)\\.webp$'),'')));     // 머리는 동작에서도 서 있는 그림을 옮겨 쓴다
     assert.equal(parts({})[0][0],'charcoal/body',pose);
     assert.equal(parts({accessory:'costume-004'})[0][0],'light/body',pose);
+    assert.equal(parts({accessory:'costume-026'})[0][0],'pale/body',pose);
     const worn=parts(full),at=name=>worn.findIndex(([src])=>src===name);
     assert.ok(at('charcoal/body')<at('012-wide-denim/wear')&&at('012-wide-denim/wear')<at('025-plum-knit/wear')&&at('025-plum-knit/wear')<at('024-black-bob/wear'),pose);
     assert.equal(worn[at('012-wide-denim/wear')][1],'025-plum-knit/cut',pose);
@@ -440,10 +538,13 @@ const game = createGame(math);
       assert.equal(game.keeperBase({top},pose),expected,'기본 착장 또는 니트 '+pose);
     }
   }
-  const common=drawable.filter(item=>item.grade==='일반'),rare=drawable.filter(item=>item.grade==='희귀');
-  assert.deepEqual(rare.map(item=>item.id),['costume-020','costume-022']);
+  const common=drawable.filter(item=>item.grade==='일반'),rare=drawable.filter(item=>item.grade==='희귀'),scarce=drawable.filter(item=>item.grade==='레어'),fine=drawable.filter(item=>item.grade==='고급'),hero=drawable.filter(item=>item.grade==='영웅');
+  assert.deepEqual(scarce,[pale,...outfit.slice(2)]);
+  assert.deepEqual(fine,[...outfit.slice(0,2),bunny[0],bunny[4]]);
+  assert.deepEqual(hero,bunny.slice(1,4),'영웅은 토끼 귀 한 벌의 머리, 얼굴, 케이프만 뽑힌다. 웰컴 선물인 애플북은 나오지 않는다');
+  assert.deepEqual(rare.map(item=>item.id),['costume-020','costume-022','costume-033','costume-034','costume-035','costume-036']);
   for(let i=0;i<game.COSTUME_WEIGHT;i++){
-    const pool=i<397?common:rare;
+    const pool=i<397?common:i<677?rare:i<847?scarce:i<937?fine:hero;
     for(let j=0;j<pool.length;j++){
       const rolls=[(i+.5)/game.COSTUME_WEIGHT,(j+.5)/pool.length];
       assert.equal(game.rollCostume(()=>rolls.shift()),pool[j]);
@@ -473,7 +574,7 @@ const game = createGame(math);
   const trial=game.load(JSON.stringify(legacy));
   assert.deepEqual(trial.costume,{tickets:5,pieces:10,owned:[first.id,'costume-010'],equipped:{top:first.id}});
   assert.equal(game.applyCostume(trial,{hat:'demo-crown'}),false);
-  assert.deepEqual(game.drawCostumes(trial,5,()=>0.5).map(r=>r.pieces),[0,1,1,1,1,1]);
+  assert.deepEqual(game.drawCostumes(trial,5,()=>0.4).map(r=>r.pieces),[0,1,1,1,1,1]);
   assert.equal(trial.costume.tickets,0);
   assert.equal(trial.costume.pieces,15);
   assert.ok(game.exchangeCostumeTicket(trial));
@@ -1476,7 +1577,7 @@ for(const offline of [false,true]){
   assert.deepEqual(fur.bonus,{hp:2});
   assert.deepEqual(Object.keys(fur.overlay),Object.keys(pack.overlay));
   assert.equal(game.applyCostume(s,{back:fur.id}),false);
-  const rareRolls=[.99,0,.99,.5,.99,.49,.99,.99,.99,.25,.99,.75];
+  const rareRolls=[.6,0,.6,.17,.6,.16,.6,.33,.6,.08,.6,.25];
   const rareDraws=game.drawCostumes(s,5,()=>rareRolls.shift());
   assert.deepEqual(rareDraws.map(r=>r.item),[string,fur,string,fur,string,fur]);
   assert.deepEqual(rareDraws.map(r=>r.pieces),[0,0,2,2,2,2]);
@@ -1810,7 +1911,7 @@ for(const offline of [false,true]){
 }
 console.log('식당 완공 전후 웰컴 레시피북·차무새 선물 지급, 복원과 사용 검사 통과');
 
-// 5→6레벨: 6,000골드·나뭇가지 3·돌 3·밧줄 2, 3시간. 6레벨은 객실 5개, 숙박비는 5레벨과 같다.
+// 5→6레벨: 4,500골드·나뭇가지 3·돌 1·밧줄 2, 3시간. 6레벨은 객실 5개, 숙박비는 5레벨과 같다.
 {
   let inn=finishedOpening(5);
   inn.discovered=game.GUESTS.map(g=>g.id);
@@ -1818,12 +1919,12 @@ console.log('식당 완공 전후 웰컴 레시피북·차무새 선물 지급, 
   inn.guestWorld.merchantGuide='read';
   inn.dodoringLetter='read';
   inn.nextGuest=1e12;
-  for(const [gold,twig,pebble,rope] of [[5999,3,3,2],[6000,2,3,2],[6000,3,2,2],[6000,3,3,1]]){
+  for(const [gold,twig,pebble,rope] of [[4499,3,1,2],[4500,2,1,2],[4500,3,0,2],[4500,3,1,1]]){
     inn.gold=gold;inn.guestWorld.items={twig,pebble,rope};
     assert.equal(game.upgradeInn(),false);
     assert.deepEqual([inn.gold,inn.guestWorld.items,inn.buildEnd],[gold,{twig,pebble,rope},0]);
   }
-  inn.gold=6100;inn.guestWorld.items={twig:3,pebble:4,rope:2};
+  inn.gold=4600;inn.guestWorld.items={twig:3,pebble:2,rope:2};
   assert.ok(game.upgradeInn());
   assert.deepEqual([inn.gold,inn.guestWorld.items,inn.buildEnd-inn.t],[100,{pebble:1},3*hour]);
   inn=game.load(JSON.stringify(inn));
@@ -1994,7 +2095,7 @@ for(const file of fs.readdirSync(characterDocs)){
 // Chamusae's first admission reveals the north village and gives one tutorial book.
 {
   assert.deepEqual([chamusae.number,chamusae.adventureRank,chamusae.village],[18,'E','애니모을']);
-  assert.deepEqual([chamusae.skill.name,chamusae.skill.damage,chamusae.skill.hits],['쪼기',5,3]);
+  assert.deepEqual([chamusae.skill.name,chamusae.skill.damage,chamusae.skill.hits],['쪼기',80,3]);
   assert.deepEqual({...chamusae.skill,damage:7,hits:4}.description(),
     ['차무새가 강한 부리로 상대의 이마를 4번 연속 쫀다. 한 번에 ',7,'의 피해를 입힌다.']);
   const place=game.ATLAS_PLACES.find(p=>p.name===chamusae.village);
@@ -2133,14 +2234,14 @@ for(const file of fs.readdirSync(characterDocs)){
   const {id,skill}=deokcheol;
   assert.deepEqual([deokcheol.name,deokcheol.village,deokcheol.occupation,deokcheol.adventureRank],['덕철이','애니모을','마법사','D']);
   assert.deepEqual([game.hasDebutScene(deokcheol),deokcheol.affinityEvents],[false,undefined]);
-  assert.deepEqual([game.guestSkillGrade(deokcheol),skill.name,skill.target,skill.damage],['일반','번개 창','line',50]);
+  assert.deepEqual([game.guestSkillGrade(deokcheol),skill.name,skill.target,skill.damage],['일반','번개 창','line',360]);
   assert.deepEqual({...skill,damage:75}.description(),['일직선으로 번개를 쏘아 ',75,'의 데미지를 입힌다.']);
   // 둘이안(노션 '둘이안'): 네이처 마을 D등급 대장장이, 첫 만남 대본 없음, 여관 7레벨부터.
   assert.deepEqual([dulian.name,dulian.village,dulian.occupation,dulian.adventureRank,dulian.lodging.level],['둘이안','네이처 마을','대장장이','D',7]);
   assert.deepEqual([game.hasDebutScene(dulian),dulian.affinityEvents],[false,undefined]);
   assert.deepEqual([game.guestSkillGrade(dulian),dulian.skill.name,dulian.skill.icon],['일반','가시 방패','thorn-shield']);
   assert.ok(html.includes('<symbol id="book-icon-'+dulian.skill.icon+'"'));
-  assert.equal(dulian.skill.description().map(p=>p?.value??p).join(''),'다음에 받는 피해를 1번 30 줄이고, 때린 몬스터에게 10의 피해를 되돌려 준다.');
+  assert.equal(dulian.skill.description().map(p=>p?.value??p).join(''),'다음에 받는 피해를 1번 30 줄이고, 때린 몬스터에게 360의 피해를 되돌려 준다.');
   assert.equal(dulian.skill.description()[1].unit,'%');
   assert.equal(dulian.giftLine,'냄새는 안 뱄을 거예요. 아마도요!');
   assert.deepEqual(dulian.stayActivities.slice(-3),['망치 손잡이 감는 중','냄새 빼려고 창문 여는 중','이불에 걸린 가시 떼는 중']);
@@ -2161,9 +2262,9 @@ for(const file of fs.readdirSync(characterDocs)){
   assert.deepEqual(hamtori.stayActivities.slice(-3),['볼 주머니 정리하는 중','방 안을 쳇바퀴처럼 도는 중','레이피어 끝을 닦는 중']);
   assert.equal(hamtori.giftLine,'빨리 주고 빨리 갈게요! …아, 이거 선물이에요!');
   assert.deepEqual([game.guestSkillGrade(hamtori),hamtori.skill.name,hamtori.skill.icon],['일반','질풍 찌르기','gale-thrust']);
-  assert.deepEqual([hamtori.skill.hits,hamtori.skill.damage,hamtori.skill.intervalTurns],[4,12,3]);
+  assert.deepEqual([hamtori.skill.hits,hamtori.skill.damage,hamtori.skill.intervalTurns],[4,90,3]);
   assert.ok(html.includes('<symbol id="book-icon-'+hamtori.skill.icon+'"'));
-  assert.equal(hamtori.skill.description().join(''),'눈에 안 보이게 4번 찌른다. 한 번에 12의 피해.');
+  assert.equal(hamtori.skill.description().join(''),'눈에 안 보이게 4번 찌른다. 한 번에 90의 피해.');
   assert.deepEqual([jweri.name,jweri.village,jweri.occupation,jweri.adventureRank,jweri.lodging.level],
     ['줴리','애니모을','보급관','E',7]);
   assert.equal(jweri.guide.intro,'애니모을의 보급관.\n모험지에서 거둔 음식과 재료를 마을로 실어 나른다.\n장부는 꼼꼼한데, 수레의 치즈가 자꾸 한 조각씩 사라진다.\n아 줴줴리야~');
@@ -2259,7 +2360,7 @@ for(const file of fs.readdirSync(characterDocs)){
   assert.equal(game.guestSkillGrade({...mogu,skill:{grade:'레어'}}),'일반');
   assert.equal(game.guestSkillGrade({...mogu,adventureRank:'F'}),null);
   assert.equal(game.guestSkillGrade({...mogu,adventureRank:'D',skill:{grade:'희귀'}}),'희귀');
-  assert.deepEqual([mogu.skill.name,mogu.skill.heal],['빵 먹자!',10]);
+  assert.deepEqual([mogu.skill.name,mogu.skill.heal],['빵 먹자!',15]);
   assert.deepEqual({...mogu.skill,heal:25}.description(),['같은 팀 1명에게 자신이 만든 빵을 건네주어 체력을 ',25,' 회복시켜 준다.']);
   for(const key of ['mogu','mogu-2','mogu-3']){
     const art=worldArt.guests[key];
@@ -2267,7 +2368,7 @@ for(const file of fs.readdirSync(characterDocs)){
       worldArt.hotSpring.guests[key].frames],[256,256,12,4,12]);
   }
   for(const candidate of [mogu,todok,miyo])for(const level of [5,6]){
-    const {id,adventureRank}=candidate,known=candidate===mogu?['skill']:[];
+    const {id,adventureRank}=candidate,known=candidate!==todok?['skill']:[];
     let inn=finishedOpening(level);
     inn.dodoringLetter='read';inn.guestWorld.merchantGuide='read';inn.nextGuest=1e12;
     for(const guest of game.GUESTS)if(guest!==candidate)prepareReturn(inn,guest,8*hour);
@@ -2414,7 +2515,7 @@ for(const [visits,hearts] of [[30,2],[50,3],[70,4]]){
 // Soongi joins the level-five queue without a gift or event.
 {
   assert.deepEqual([soongi.name,soongi.village,soongi.occupation,soongi.adventureRank],['숭이','애니모을','초보 모험가','E']);
-  assert.deepEqual([soongi.skill.name,soongi.skill.damage,soongi.skill.canCrit],['단검 휘두르기',15,true]);
+  assert.deepEqual([soongi.skill.name,soongi.skill.damage,soongi.skill.canCrit],['단검 휘두르기',200,true]);
   assert.deepEqual({...soongi.skill,damage:20,canCrit:false}.description().join(''),'작은 목검으로 있는 힘껏 내리쳐 20의 피해를 입힌다.');
   assert.equal(soongi.lodging.weight,1);
   assert.equal(soongi.guide.intro,'다른 모험가들에게 보호를 받는 모험가이다.\n너무 순하고 착해서 가끔 속이는 모험가들도 있다.');
@@ -2665,7 +2766,7 @@ for(const guest of game.GUESTS){
 {
   assert.deepEqual([solpangu.number,solpangu.name,solpangu.village,solpangu.occupation,solpangu.adventureRank],
     [13,'솔팡우','네이처 마을','치안 담당관','E']);
-  assert.deepEqual([solpangu.skill.name,solpangu.skill.damageReduction,solpangu.skill.unit],['단단해지는 갑옷',10,'%']);
+  assert.deepEqual([solpangu.skill.name,solpangu.skill.damageReduction,solpangu.skill.unit],['단단해지는 갑옷',30,'%']);
   assert.equal({...solpangu.skill,damageReduction:15}.description()[1],15);
   assert.equal(worldArt.guests.solpangu.portrait.w,768);
   assert.equal(worldArt.hotSpring.guests.solpangu.frames,96);
@@ -6594,6 +6695,15 @@ console.log('출석 이벤트(한국 시간 0시·7일 한 바퀴·보상 뽑기
   assert.deepEqual([game.keeperFrom({ lv: 6, exp: 50 }).exp, game.keeperNeed(6)], [375, 525]);
   assert.equal(game.keeperFrom({ lv: 6, exp: 375, expScale: 2 }).exp, 375);
   assert.equal(game.keeperFrom({ lv: 6, exp: 69 }).exp, 517);
+  // 최고 200레벨. 예전 상한 99에서 멈춘 기록은 0부터 이어서 오른다. 필요 경험치 식은 그대로다.
+  assert.equal(game.KEEPER_MAX_LEVEL, 200);
+  const needTo = lv => Array.from({ length: lv - 1 }, (_, i) => game.keeperNeed(i + 1)).reduce((a, b) => a + b, 0);
+  assert.deepEqual([15, 30, 45, 65, 100, 200].map(needTo), [8925, 34800, 77550, 160800, 378675, 1507425]);
+  const stuck = game.start(); stuck.keeper = game.keeperFrom({ lv: 99, exp: 0, hpUps: '1'.repeat(98), expScale: 2 });
+  assert.equal(game.gainKeeperExp(stuck, game.keeperNeed(99)), 1);
+  assert.deepEqual([stuck.keeper.lv, stuck.keeper.exp, stuck.keeper.hpUps.length], [100, 0, 99]);
+  assert.equal(game.load(JSON.stringify(stuck)).keeper.lv, 100);
+  assert.equal(game.keeperFrom({ lv: 250 }).lv, 200);
   const top = game.keeperFrom({ lv: game.KEEPER_MAX_LEVEL });
   const maxed = { keeper: top };
   assert.equal(game.gainKeeperExp(maxed, 1000), 0); assert.equal(top.exp, 0);

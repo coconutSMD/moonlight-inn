@@ -4,15 +4,17 @@ python tools/hd-wear/export3.py            전부(4코어에서 몇 분)
 python tools/hd-wear/export3.py 025-plum-knit   한 가지만(charcoal, light, props도 된다)
 
 겹 이름은 dev/index.html의 NEW_KEEPER_ORDER와 같다. cut은 그 자리의 아래 겹을 지우는 판이다(하의 cut은 몸, 상의 cut은 하의).
+waist와 trunk도 지우는 판이다. 허리가 높은 하의(wear.json의 high)를 상의 위에 입힐 때 waist는 상의에서 허리 아래를, trunk는 상의에서 소매만 남기고 지운다.
 서 있는 그림은 512x512 한 장이다. 동작 시트는 한 줄에 여섯 칸이고, 한 칸은 512칸 그림에서 CELL 자리만 잘라 담는다(소품은 PROPS 자리).
 동작의 장면 목록은 tween3.frames다. 머리와 머리카락처럼 모양이 그대로인 것은 시트를 만들지 않고, 게임이 서 있는 그림을 장면마다의 자리(shift)로 옮겨 그린다.
 """
 import sys
 from concurrent.futures import ProcessPoolExecutor
 from PIL import ImageDraw
+from scipy.ndimage import binary_dilation,binary_opening
 import tween3 as T
 from motion3 import *
-from tween3 import opened
+from tween3 import opened,closed
 from body3 import HEAD,OY,K,Page
 BASE=ROOT/'art/player/base3';OUT=ROOT/'dev/img/innkeeper'
 SIDES=('front','front-right','right','back-right','back','back-left','left','front-left');POSES=('walk','sweep','dance','archer')
@@ -60,8 +62,11 @@ def raised(d,arm):return arm&np.isin(d,(2,3))&(np.arange(N)[:,None]<172*R)
 def shape(job):
     """장면 하나의 몸: 도트 번호 판과 팔 자리"""
     a,b,u=T.frames(job[0])[job[1]];m=T.limbs_at(a,b,u) if 0<u<1 else T.limbs(a if u<=0 else b);d=dots(T.compose(None,a,b,u));arm=dots(np.where(m['n']|m['f'],2,4))==2;return d,arm
+def tidy(a):
+    """팔 겹에 묻은 다리와 허리의 부스러기를 뗀다. 남기면 하의 위에 살색 점으로 찍힌다"""
+    m=a[...,3]>0;q=grow(opened(m,2.5*R),1.1*R)&m;z,_=label(q,np.ones((3,3)));n=np.bincount(z.ravel());n[0]=0;a=a.copy();a[~(q&(n[z]>40*R*R))]=0;return a
 def skin_scene(job):
-    skin,pose,k,d,arm=job;b=paint(d,skin,FRONT(pose));a=arms(d,arm,b);o={'body':b,'arms':a}
+    skin,pose,k,d,arm=job;b=paint(d,skin,FRONT(pose));a=tidy(arms(d,arm,b));o={'body':b,'arms':a}
     if pose=='dance':w=a.copy();w[~grow(raised(d,arm),5*R)]=0;o['hands']=w
     elif pose=='archer':
         w=b.copy();up=raised(d,arm);w[~(grow(up,2*R)&(up|(d==0)))]=0                              # 활 위에 다시 놓을 팔
@@ -80,18 +85,39 @@ def mask(m):o=np.zeros((N,N,4),'uint8');o[m]=(0,0,0,255);return o
 def under(on,body,arm):
     """외투가 지우는 아래 옷: 외투 밖으로 삐져나온 곳만. 열린 앞섶, 목, 소매 없는 팔처럼 외투 그림에서 몸이 드러난 곳에는 안에 입은 옷이 보인다"""
     y=np.nonzero(on.any(1))[0];bare=body&~on;core=opened(bare,2*R);c=~on&~(grow(core,2*R)&bare)&~grow(core&arm,4*R);c[:y[0]]=False;c[y[-1]-4*R:]=False;return c
-FULL=np.full((N,N,4),255,'uint8')
+FULL=np.full((N,N,4),255,'uint8');CUTS=('cut','waist','trunk')
+def waist(a):
+    """허리가 높은 하의의 허리선 아래 전부. 허리선은 하의 윗선의 가운데 토막에 맞춘 곧은 선이다"""
+    on=a[...,3]>0;c=np.nonzero(on.any(0))[0];x=c[len(c)//4:-(len(c)//4)];y=on.argmax(0)[x];f=np.polyfit(x,y,1)
+    for _ in range(3):r=abs(y-np.polyval(f,x));q=r<=max(1.5,np.median(r)*2);f=np.polyfit(x[q],y[q],1)
+    yy,xx=np.mgrid[:N,:N];m=yy>np.polyval(f,xx)+4;b=np.zeros_like(m);l,t,w,h=CELL;b[t:t+h,l:l+w]=True;return m&b
+def seen(n):
+    """서 있는 몸에서 보이는 팔과 몸통. 몸통 뒤로 가려진 먼 팔은 팔로 치지 않는다"""
+    arm=op(BASE/f'dots/light/arms-{n}.webp')[...,3]>0;b=op(BASE/f'dots/light/stand-{n}.webp');on=b[...,3]>0;far=B.arms(n,True)&~B.arms(n);skin=on&(b[...,:3].astype(int).sum(-1)>200)&~arm;skin[:345]=False
+    z,_=label(skin);q=np.bincount(z.ravel());ok=(np.bincount(z[far],minlength=len(q))>q*.6)&(q>60);ok[0]=False;arm|=grow(ok[z],3);return arm,on&~arm
+def sleeve(a,arm,trunk):
+    """상의에서 소매인 곳: 팔을 덮은 천과 이어진 조각 가운데 몸통보다 팔을 더 많이 덮은 것"""
+    on=a[...,3]>0;near=on&grow(opened(on&arm,3),9);lum=a[...,:3].astype(int).sum(-1);z,_=label(near&(lum>=lum[on].min()+70));n=np.bincount(z.ravel());count=lambda m:np.bincount(z[m],minlength=len(n))
+    ok=(count(arm)>=count(trunk))&(count(arm)>n*.2);ok[0]=False;rest=(z>0)&~ok[z];m=opened(closed(near&grow(ok[z],4)&~rest,6)&near&~rest,2.5);z,_=label(m);n=np.bincount(z.ravel());n[0]=0;return m&(n[z]>160)
+def trunk(a,arm,body):return mask((a[...,3]>0)&~sleeve(a,arm,body))
+def sole(a,line):
+    """굽 아래와 깎인 모서리로 한두 줄 비치는 맨발의 외곽선(line)을 굽의 선 색으로 덮는다"""
+    on=a[...,3]>0;r,i=E(~on,return_indices=True);c=a[on][:,:3];a=a.copy();a[line&~on&(r<=4.5)&(i[0]<=np.arange(N)[:,None])]=[*c[c.astype(int).sum(-1).argmin()],255];return a
 def wear_scene(job):
-    name,pose,k,d,arm=job;slot=WEAR[name];c,m=T.compose(name,*T.frames(pose)[k]);col,on=wear3.soften(c,m);a=wear3.snap(col,wear3.whole(on,160),wear3.stand(name)[1]);o={}
+    name,pose,k,d,arm=job;slot=WEAR[name];c,m=T.compose(name,*T.frames(pose)[k]);col,on=wear3.soften(c,m);col,on=wear3.mosaic(col,on) if wear3.drawn(name) else (col,wear3.whole(on,160));a=wear3.snap(col,on,wear3.stand(name)[1]);o={}
     if slot in('top','outer','onepiece'):
-        hole=np.zeros((N,N,4),'uint8');hole[176*R:,:,3]=(d<2)[176*R:]*255;hand_=arms(d,arm,mask(d<4))[...,3]>0;w=seal(a,d,arm,None if slot=='outer' else hole)
+        hole=np.zeros((N,N,4),'uint8');hole[176*R:,:,3]=(d<2)[176*R:]*255;hand_=arms(d,arm,mask(d<4))[...,3]>0;w=a if wear3.drawn(name) else seal(a,d,arm,None if slot=='outer' else hole)      # 도트판에 그린 옷은 팔 모양에 맞춰 그려 메울 틈이 없다
         if slot!='top':far=~grow(hand_|((slot=='onepiece')&(d==1)),3*R);w[far]=a[far]              # 외투는 손 옆, 원피스는 손과 몸통 옆의 틈만 메운다. 열린 앞섶과 치맛단은 그대로 둔다
         a=w;c=tuck(FULL,a,d,arm)[...,3]==0
         if slot=='outer':c&=under(a[...,3]>0,d<4,hand_)
         o['cut']=mask(c)
+        if slot=='top':m=arm&grow((d==2)|(d==3),3);o['trunk']=trunk(a,m,(d<4)&~m)
         if pose=='dance':w=a.copy();w[~grow(raised(d,arm),5*R)]=0;o['over']=w
-    elif slot=='bottom':o['cut']=mask(slim(d,mask(d<4),a)[...,3]!=mask(d<4)[...,3])
-    o['wear']=a;return {q:wear3.back(v,name) if q!='cut' else v for q,v in o.items()}
+    elif slot=='shoes' and wear3.drawn(name):a=sole(a,d==0)
+    elif slot=='bottom':
+        o['cut']=mask(slim(d,mask(d<4),a)[...,3]!=mask(d<4)[...,3])
+        if wear3.KIND[name].get('high'):o['waist']=mask(waist(a))
+    o['wear']=a;return {q:wear3.back(v,name) if q not in CUTS else v for q,v in o.items()}
 def stands(name):
     """서 있는 여덟 방향의 겹"""
     P={}
@@ -106,13 +132,22 @@ def stands(name):
     elif name!='props' and WEAR[name] in MOVES:
         slot=WEAR[name]
         for n in SIDES:
-            a=op(BASE/f'dots/{name}/stand-{n}.webp');P[f'wear-{n}']=a
+            a=op(BASE/f'dots/{name}/stand-{n}.webp')
+            if slot=='shoes' and wear3.drawn(name):b=op(BASE/f'dots/light/stand-{n}.webp');a=sole(a,(b[...,3]>0)&(b[...,:3].astype(int).sum(-1)<200))
+            P[f'wear-{n}']=a
             if slot=='outer':P[f'cut-{n}']=mask(under(a[...,3]>0,op(BASE/f'dots/charcoal/stand-{n}.webp')[...,3]>0,B.arms(n,True)))
-            elif slot=='top':P[f'cut-{n}']=mask(wear3.tuck(FULL,a)[...,3]==0)
+            elif slot=='top':P[f'cut-{n}']=mask(wear3.tuck(FULL,a)[...,3]==0);P[f'trunk-{n}']=trunk(a,*seen(n))
+            elif wear3.KIND[name].get('high'):P[f'waist-{n}']=mask(waist(a))
     elif name!='props':
         for f in (BASE/f'dots/{name}').glob('*-*.webp'):P[f.stem]=op(f)                    # 몸이나 머리에 붙어 그대로 옮겨 가는 것(새 머리, 모자, 얼굴, 가방, 손에 든 것)
     return {k:v for k,v in P.items() if v[...,3].any()}
 MOVES=('top','outer','onepiece','bottom','shoes','gloves')
+ICON={'bottom':'wear-front','back':'wear-back','hand':'wear-front'}                          # 옷장 아이콘으로 쓰는 방향
+def face(n,P):
+    """옷장 아이콘. 아이콘에서 옮겨 만든 가방과 책은 끈이나 손에 가린 곳이 없는 원래 아이콘을 쓴다"""
+    if WEAR[n] in('back','hand') and wear3.KIND[n].get('from')=='icon':import icon3;return icon3.still(n)
+    if WEAR[n]=='face':a=P['wear-front'];y,x=np.nonzero(a[...,3]);return a[y.min():y.max()+1,x.min():x.max()+1]                 # 눈, 입, 볼이 떨어져 있으니 모두 둔다
+    return icon(P[ICON.get(WEAR[n],'wear-front-right')])
 def crop(a,box,what):
     x,y,w,h=box;out=a[...,3]>0;out[y:y+h,x:x+w]=False
     if out.any() and 'cut' not in what:yy,xx=np.nonzero(out);print(f'{what}번 장면이 칸 밖으로 나갔어요: 가로 {xx.min()}~{xx.max()}, 세로 {yy.min()}~{yy.max()}')
@@ -139,9 +174,12 @@ def main(*names):
             P=stands(n);files+=[(d/f'{k}.webp',a) for k,a in P.items()];count[n]=len(P)
             for (m,part,p),v in sheets.items():
                 if m==n:files.append((d/f'{part}-{p}.webp',pack(v)));count[n]+=1
-            if n in WEAR:a=P['wear-front-right' if WEAR[n]!='bottom' else 'wear-front'];y,x=np.nonzero(a[...,3]);files.append((d/'icon.webp',a[y.min():y.max()+1,x.min():x.max()+1]))
+            if n in WEAR:files.append((d/'icon.webp',face(n,P)))
         list(pool.map(save,files))
     return count
+def icon(a):
+    """옷장 아이콘. 몸의 외곽선과 이어지던 가는 선은 아이콘에서만 뗀다"""
+    a=a.copy();on=a[...,3]>0;r=np.hypot(*np.mgrid[-2:3,-2:3])<=2.3;core=binary_opening(on,r);z,_=label(core);n=np.bincount(z.ravel());n[0]=0;keep=binary_dilation(n[z]>n.max()*.05,iterations=2)&on;a[~keep]=0;y,x=np.nonzero(keep);return a[y.min():y.max()+1,x.min():x.max()+1]
 def listing():
     """게임이 아는 그림 목록과 장면마다의 머리 자리를 새로 적는다. 지문은 tools/prep-assets.py가 붙인다"""
     page=ROOT/'dev/index.html';t=page.read_text(encoding='utf-8');a,b='const NEW_KEEPER_ART=[\n','];\n';i=t.index(a)+len(a);j=t.index(b,i);rows=[]

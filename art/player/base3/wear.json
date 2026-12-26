@@ -4,10 +4,134 @@
   "slot": "top",
   "id": "costume-001"
  },
+ "002-black-shorts": {
+  "part": "하의",
+  "slot": "bottom",
+  "id": "costume-002",
+  "from": "012-wide-denim"
+ },
+ "003-olive-skirt": {
+  "part": "하의",
+  "slot": "bottom",
+  "id": "costume-003",
+  "blue": true,
+  "from": "icon",
+  "skirt": true,
+  "high": true
+ },
+ "005-sky-stripe-shirt": {
+  "part": "상의",
+  "slot": "top",
+  "id": "costume-005",
+  "from": "001-white-tee"
+ },
+ "006-white-puff-blouse": {
+  "part": "상의",
+  "slot": "top",
+  "id": "costume-006",
+  "from": "001-white-tee"
+ },
+ "007-burgundy-asymmetric-top": {
+  "part": "상의",
+  "slot": "top",
+  "id": "costume-007",
+  "from": "025-plum-knit"
+ },
+ "008-brown-plaid-off-shoulder": {
+  "part": "상의",
+  "slot": "top",
+  "id": "costume-008",
+  "from": "001-white-tee",
+  "off": true
+ },
+ "009-cocoa-sky-stripe-knit": {
+  "part": "상의",
+  "slot": "top",
+  "id": "costume-009",
+  "from": "001-white-tee+025-plum-knit"
+ },
+ "010-apple-book": {
+  "part": "손",
+  "slot": "hand",
+  "id": "costume-010",
+  "from": "icon"
+ },
+ "011-cream-cat-sweatshirt": {
+  "part": "상의",
+  "slot": "top",
+  "id": "costume-011",
+  "from": "001-white-tee+025-plum-knit"
+ },
  "012-wide-denim": {
   "part": "하의",
   "slot": "bottom",
   "id": "costume-012"
+ },
+ "013-burgundy-curved": {
+  "part": "하의",
+  "slot": "bottom",
+  "id": "costume-013",
+  "from": "012-wide-denim"
+ },
+ "014-washed-denim": {
+  "part": "하의",
+  "slot": "bottom",
+  "id": "costume-014",
+  "from": "012-wide-denim"
+ },
+ "015-ice-stripe": {
+  "part": "하의",
+  "slot": "bottom",
+  "id": "costume-015",
+  "from": "012-wide-denim"
+ },
+ "016-black-cargo": {
+  "part": "하의",
+  "slot": "bottom",
+  "id": "costume-016",
+  "from": "012-wide-denim"
+ },
+ "017-camel-work": {
+  "part": "하의",
+  "slot": "bottom",
+  "id": "costume-017",
+  "from": "012-wide-denim"
+ },
+ "018-button-rollup": {
+  "part": "하의",
+  "slot": "bottom",
+  "id": "costume-018",
+  "from": "012-wide-denim"
+ },
+ "019-black-trek": {
+  "part": "가방",
+  "slot": "back",
+  "id": "costume-019",
+  "from": "icon"
+ },
+ "020-black-string": {
+  "part": "가방",
+  "slot": "back",
+  "id": "costume-020",
+  "from": "icon"
+ },
+ "021-black-bungee": {
+  "part": "가방",
+  "slot": "back",
+  "id": "costume-021",
+  "from": "icon"
+ },
+ "022-beige-fur": {
+  "part": "가방",
+  "slot": "back",
+  "id": "costume-022",
+  "from": "icon"
+ },
+ "023-black-fringe": {
+  "part": "머리",
+  "slot": "hair",
+  "id": "costume-023",
+  "from": "024-black-bob"
  },
  "024-black-bob": {
   "part": "머리",
@@ -19,5 +143,121 @@
   "part": "상의",
   "slot": "top",
   "id": "costume-025"
+ },
+ "027-calm": {
+  "part": "얼굴",
+  "slot": "face",
+  "id": "costume-027",
+  "draw": "face3"
+ },
+ "028-angry": {
+  "part": "얼굴",
+  "slot": "face",
+  "id": "costume-028",
+  "draw": "face3"
+ },
+ "029-dazed": {
+  "part": "얼굴",
+  "slot": "face",
+  "id": "costume-029",
+  "draw": "face3"
+ },
+ "030-kiss": {
+  "part": "얼굴",
+  "slot": "face",
+  "id": "costume-030",
+  "draw": "face3"
+ },
+ "031-cry": {
+  "part": "얼굴",
+  "slot": "face",
+  "id": "costume-031",
+  "draw": "face3"
+ },
+ "032-hurt": {
+  "part": "얼굴",
+  "slot": "face",
+  "id": "costume-032",
+  "draw": "face3"
+ },
+ "033-smile": {
+  "part": "얼굴",
+  "slot": "face",
+  "id": "costume-033",
+  "draw": "face3"
+ },
+ "034-asleep": {
+  "part": "얼굴",
+  "slot": "face",
+  "id": "costume-034",
+  "draw": "face3"
+ },
+ "035-fedup": {
+  "part": "얼굴",
+  "slot": "face",
+  "id": "costume-035",
+  "draw": "face3"
+ },
+ "036-wink": {
+  "part": "얼굴",
+  "slot": "face",
+  "id": "costume-036",
+  "draw": "face3"
+ },
+ "037-ring-braids": {
+  "part": "긴머리",
+  "slot": "hair",
+  "id": "costume-037",
+  "draw": "braid3"
+ },
+ "038-silver-glasses": {
+  "part": "얼굴",
+  "slot": "face",
+  "id": "costume-038",
+  "draw": "face3"
+ },
+ "039-black-knot-dress": {
+  "part": "원피스",
+  "slot": "onepiece",
+  "id": "costume-039",
+  "draw": "cape3",
+  "dark": true
+ },
+ "040-black-ankle-boots": {
+  "part": "신발",
+  "slot": "shoes",
+  "id": "costume-040",
+  "draw": "gown3",
+  "dark": true
+ },
+ "041-bunny-ribbon": {
+  "part": "머리장식",
+  "slot": "ornament",
+  "id": "costume-041",
+  "draw": "bunny3"
+ },
+ "042-long-waves": {
+  "part": "긴머리",
+  "slot": "hair",
+  "id": "costume-042",
+  "draw": "wave3"
+ },
+ "043-tongue": {
+  "part": "얼굴",
+  "slot": "face",
+  "id": "costume-043",
+  "draw": "face3"
+ },
+ "044-ribbon-cape": {
+  "part": "외투",
+  "slot": "outer",
+  "id": "costume-044",
+  "draw": "cape3"
+ },
+ "045-white-dress": {
+  "part": "원피스",
+  "slot": "onepiece",
+  "id": "costume-045",
+  "draw": "cape3"
  }
 }

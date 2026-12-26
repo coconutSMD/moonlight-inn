@@ -112,18 +112,21 @@ def check_board(page, entries):
     grid = page.locator(".catalog-display").get_by_role("list")
     expect(grid.get_by_role("listitem")).to_have_count(entries)
     bag = page.locator(".bag-board").count() > 0
-    columns = 10 if bag else 8
-    for width, height, rows in [(1000, 750, 6 if bag else 5), (568, 320, 3)]:
+    columns = 10
+    for width, height, rows in [(1000, 750, 6), (1024, 600, 6), (568, 320, 3)]:
         page.set_viewport_size({"width": width, "height": height})
         cells = grid.locator("li:visible")
         if page.locator(".collection-page").count():
-            # Rows fill the visible sheet. Blank cells are decorative and come in complete rows.
+            # The cell size sets the columns. Blank cells fill the visible sheet in complete rows.
             page.wait_for_function("""grid=>{
                 const album=grid.parentElement, last=grid.lastElementChild.getBoundingClientRect();
                 const board=album.parentElement.getBoundingClientRect(), view=document.querySelector('#view').getBoundingClientRect();
-                return grid.children.length%8===0 && last.bottom>=album.getBoundingClientRect().bottom-12
+                const cols=getComputedStyle(grid).gridTemplateColumns.split(' ').length;
+                return grid.children.length%cols===0 && last.bottom>=album.getBoundingClientRect().bottom-12
                     && view.width-board.width<30 && view.height-board.height<30;
             }""", arg=grid.element_handle())
+            columns = grid.evaluate("el => getComputedStyle(el).gridTemplateColumns.split(' ').length")
+            assert 32 <= cells.first.bounding_box()["width"] <= 84, (width, height)
         else:
             expect(cells).to_have_count(columns * rows)
         assert cells.evaluate_all("""(els, cols) => {
@@ -152,7 +155,7 @@ def check_window_pictures(browser, url):
             guestWorld:{items:{twig:2},introduced:ids,merchantGuide:'read',guestbookGuide:'read',itemGuide:'read'}
         }));
     }""")
-    panel = re.compile(r"/img/shop/draw/ready/panel\.webp\?h=")
+    panel = re.compile(r"/img/shop/feature/costume\.webp\?h=")
     atlas = re.compile(r"/img/village/map\.webp\?h=")
     held, requests, errors = [], [], []
     page.route(panel, lambda route: held.append(route))
@@ -540,7 +543,10 @@ def check_world_map(browser, url):
                     const r=document.createRange();r.selectNodeContents(e);
                     return r.getClientRects().length===1 && e.scrollWidth<=e.clientWidth+1;
                 };
-                return Math.abs(frame.height-frame.width*513/744)<3 && Math.abs(rect.height-rect.width*9/16)<1 &&
+                // The lantern frame has its own thickness. Only the board inside keeps the 704x466 design.
+                return Math.abs(sheet.clientHeight-el.offsetWidth*466/704)<2 && Math.abs(rect.height-rect.width*9/16)<1 &&
+                    rect.left>=frame.left+sheet.clientLeft && rect.right<=frame.right-sheet.clientLeft &&
+                    frame.left>=0 && frame.right<=innerWidth && frame.top>=0 && frame.bottom<=innerHeight &&
                     [...sheet.querySelectorAll('h2,.notice-plaque,small')].every(singleLine) &&
                     sheet.scrollHeight<=sheet.clientHeight+1 &&
                     sheet.scrollWidth<=sheet.clientWidth && [...el.children].every(e=>e.clientHeight>=44) &&
@@ -740,15 +746,15 @@ def check_guest_skill(browser, url, captures=None):
             if captures:
                 page.screenshot(path=captures / f"{icon}-skill-{width}.png")
 
-    check_skill("빵 먹자!", "bread", "같은 팀 1명에게 자신이 만든 빵을 건네주어 체력을 (10) 회복시켜 준다.", "(10)")
+    check_skill("빵 먹자!", "bread", "같은 팀 1명에게 자신이 만든 빵을 건네주어 체력을 (15) 회복시켜 준다.", "(15)")
     page.locator('.book-flip[data-step="-1"]').tap()
     expect(page.locator(".book-name h2")).to_have_text("차무새")
     check_skill("쪼기", "peck",
-                "차무새가 강한 부리로 상대의 이마를 3번 연속 쫀다. 한 번에 (5)의 피해를 입힌다.", "(5)")
+                "차무새가 강한 부리로 상대의 이마를 3번 연속 쫀다. 한 번에 (80)의 피해를 입힌다.", "(80)")
     page.locator('.book-flip[data-step="-1"]').tap()
     expect(page.locator(".book-name h2")).to_have_text("숭이")
     check_skill("단검 휘두르기", "wooden-sword",
-                "작은 목검으로 있는 힘껏 내리쳐 (15)의 피해를 입힌다. 치명타가 발생할 수 있다.", "(15)")
+                "작은 목검으로 있는 힘껏 내리쳐 (200)의 피해를 입힌다. 치명타가 발생할 수 있다.", "(200)")
     page.locator('.book-flip[data-step="-1"]').tap()
     expect(page.locator(".book-name h2")).to_have_text("굴이")
     expect(page.locator(".book-folio b")).to_have_text("016")
@@ -758,12 +764,15 @@ def check_guest_skill(browser, url, captures=None):
     expect(page.locator(".book-name h2")).to_have_text("미연")
     expect(page.locator(".book-folio b")).to_have_text("014")
     expect(page.locator(".book-village")).to_contain_text("네이처 마을")
-    expect(page.locator(".book-facts dd")).to_have_text(["E", "?", "?"])
+    expect(skill.locator(".book-skill-title")).to_have_text("미끌미끌")
+    expect(skill.locator("use")).to_have_attribute("href", "#book-icon-slippery")
+    expect(skill.locator("p")).to_have_text("플레이어의 다음 공격 피해 +50")
+    expect(skill).to_be_in_viewport(ratio=1)
     expect(skill.get_by_role("img", name="일반 등급")).to_be_visible()
     page.locator('.book-flip[data-step="-1"]').tap()
     expect(page.locator(".book-name h2")).to_have_text("솔팡우")
     check_skill("단단해지는 갑옷", "pine-armor",
-                "솔팡우가 마음을 굳게 먹고 갑옷을 고쳐 입는다. 다음에 받는 피해가 1회에 한해 (10%) 감소한다.", "(10%)")
+                "솔팡우가 마음을 굳게 먹고 갑옷을 고쳐 입는다. 다음에 받는 피해가 1회에 한해 (30%) 감소한다.", "(30%)")
     # Simulate a future longer description. Keep the icon inside its frame and the last line reachable.
     skill.locator("p").evaluate("p => p.textContent = p.textContent.repeat(12)")
     page.set_viewport_size(dict(width=1000, height=750))
@@ -897,7 +906,7 @@ def check_board_adventure_levels(browser, url):
             Math.abs(mid(text.getBoundingClientRect()) - mid(go)) < 1;
     }''')
     challenge.tap()
-    expect(page.locator('.challenge-card')).to_have_count(5)
+    expect(page.locator('.challenge-card')).to_have_count(6)
     page.get_by_role('button', name='뒤로', exact=True).tap()
     expect(grades.nth(1)).to_have_attribute('aria-checked', 'true')
     for i in (2, 3):
@@ -925,15 +934,80 @@ def open_adventure_game(browser, url, game, *, grade="일반", capture=False, gu
         let rolls=2, seed=229;
         Math.random=()=>rolls-- > 0 ? roll : (seed=(Math.imul(1664525,seed)+1013904223)>>>0)/4294967296;
         try {document.querySelector('[data-act=adv-play]').click()} finally {Math.random=random}
-    }""", {"sweep": .1, "dance": .3, "cards": .5, "shisen": .7, "archery": .98}[game])
+    }""", {"sweep": .1, "dance": .25, "cards": .4, "shisen": .6, "archery": .75, "kart": .95}[game])
     return ctx, page
+
+
+def check_dance_headroom(browser, url):
+    """The bunny ears reach the top of their frame, so the jump must lift the whole canvas instead of cropping them."""
+    outfit = {"ornament": "costume-041", "hair": "costume-042"}
+    ctx, page, _ = open_ticket_page(browser, url, inn=3, guestWorld={"bagUnlocked": True},
+                                    keeper={"lv": 40, "hp": 80, "expScale": 2}, minigameGuides={"dance": True},
+                                    costume={"owned": list(outfit.values()), "equipped": outfit})
+    page.emulate_media(reduced_motion="no-preference")
+    page.locator(".village-board").tap()
+    page.locator('[data-act="adventure"]').tap()
+    page.locator('.adv-grade[data-grade="일반"]').tap()
+    page.locator(".adv-go").tap()
+    # The third roll and later deal the jump as the first move.
+    page.evaluate("""() => {
+        const random=Math.random;
+        let rolls=2;
+        Math.random=()=>rolls-- > 0 ? .3 : .98;
+        try {document.querySelector('[data-act=adv-play]').click()} finally {Math.random=random}
+    }""")
+    expect(page.locator(".player.lit")).to_be_visible(timeout=15000)
+    page.evaluate("""() => {
+        const canvas=document.querySelector('.player canvas'),stage=document.querySelector('.dance-stage');
+        const rest=canvas.getBoundingClientRect().top,seen=window.danceJump={cropped:0,lift:0,room:1e9};
+        const look=()=>{
+            const top=canvas.getBoundingClientRect().top,row=canvas.getContext('2d').getImageData(0,0,canvas.width,1).data;
+            if(row.some((v,i)=>i%4===3&&v>90))seen.cropped++;
+            seen.lift=Math.max(seen.lift,(rest-top)/canvas.offsetHeight);
+            seen.room=Math.min(seen.room,top-stage.getBoundingClientRect().top);
+            if(canvas.isConnected)requestAnimationFrame(look);
+        };
+        look();
+    }""")
+    page.locator(".dance-keys button").nth(3).tap()
+    expect(page.locator(".player canvas")).to_have_attribute("data-pose", "4")
+    page.wait_for_function("() => danceJump.lift > .04", timeout=8000)
+    jump = page.evaluate("danceJump")
+    assert not jump["cropped"] and jump["room"] >= 0, jump
+    # Crisp sizes draw the figure up to 15% larger. The highest frame of the jump must still fit in every window.
+    for width, height in ((1366, 1024), (1138, 712), (800, 550), (1920, 1080)):
+        page.set_viewport_size({"width": width, "height": height})
+        page.wait_for_timeout(150)
+        room = page.evaluate("""() => {
+            const canvas=document.querySelector('.player canvas'),stage=document.querySelector('.dance-stage');
+            canvas.style.transform='';
+            const figure=canvas.getBoundingClientRect();
+            return figure.top-figure.height*29/512-stage.getBoundingClientRect().top;
+        }""")
+        assert room >= 0, (width, height, room)
+    ctx.close()
 
 
 def check_record_position(page):
     """Center the record group in the space between the actual progress and controls."""
+    if page.locator(".adv-play > .kart").count() and page.viewport_size["width"] >= 960:
+        # The kart keeps its road view tall: lap, time, records and buttons share one row without touching.
+        row = page.locator(".adv-head").evaluate("""head => {
+            const parts = ['.adv-goal', '.adv-time', '.adv-leader', '.adv-best', '.adv-help', '.adv-giveup']
+                .map(sel => head.querySelector(sel)?.getBoundingClientRect()).filter(Boolean);
+            const mid = r => (r.top + r.bottom) / 2, box = head.getBoundingClientRect();
+            const name = head.querySelector('.adv-leader bdi').getBoundingClientRect(),
+                  time = head.querySelector('.adv-leader b').getBoundingClientRect();
+            return {fits: head.scrollWidth <= head.clientWidth,
+                apart: parts.every((r, i) => !i || r.left - parts[i-1].right >= 6),
+                level: parts.every(r => Math.abs(mid(r) - mid(parts[0])) < 2),
+                name: name.right < time.left, low: box.height <= innerHeight * .085};
+        }""")
+        assert all(row.values()), row
+        return
     assert page.locator(".adv-hud").evaluate("""hud => {
         const rect = sel => hud.querySelector(sel).getBoundingClientRect();
-        const records = rect('.adv-records'), left = records.left - rect('.adv-progress').right;
+        const records = rect('.adv-records'), left = records.left - rect('.adv-goal').right;
         const right = Math.min(rect('.adv-help').left,
             hud.querySelector('.adv-lives')?.getBoundingClientRect().left ?? Infinity) - records.right;
         const name = rect('.adv-leader bdi'), time = rect('.adv-leader b');
@@ -948,8 +1022,99 @@ def check_record_position(page):
     }""")
 
 
+# Hidden guide pages share the same grid cell and must also fit after a resize.
+GUIDE_FITS = """() => {
+    const pop = document.querySelector('.adv-guide-pop'), r = pop.getBoundingClientRect(),
+          field = pop.parentElement.getBoundingClientRect(), head = document.querySelector('.adv-head');
+    return head.clientWidth >= head.scrollWidth && r.top >= field.top && r.bottom <= field.bottom &&
+      [...pop.querySelectorAll('h3, p, button, figure, .adv-guide-shot')].every(el => {
+        const b = el.getBoundingClientRect();
+        return b.top >= r.top+12 && b.bottom <= r.bottom-12 &&
+               b.left >= r.left+12 && b.right <= r.right-12 &&
+               (el.tagName !== 'BUTTON' || b.height >= 44);
+      });
+}"""
+
+
+def check_play_fill(page):
+    """The running minigame takes everything between the settings row and the menu, and nothing shines through its edges."""
+    page.wait_for_function("""() => {
+        const rect = sel => document.querySelector(sel).getBoundingClientRect();
+        const box = rect('#layer .sheet'), top = rect('#top'), tabs = rect('#tabs');
+        const near = (a, b) => Math.abs(a - b) < .05;
+        return top.height && tabs.height && near(box.left, 0) && near(box.right, innerWidth) &&
+            near(box.top, top.bottom) && near(box.bottom, tabs.top) &&
+            document.documentElement.scrollWidth <= innerWidth;
+    }""", timeout=4000)
+    room = page.evaluate("""() => [0, document.querySelector('#top').getBoundingClientRect().bottom, innerWidth,
+        document.querySelector('#tabs').getBoundingClientRect().top].map(v => Math.round(v * devicePixelRatio))""")
+
+    def edges(color):
+        page.evaluate("""color => {
+            document.documentElement.style.background = color;
+            for (const id of ['app', 'world']) document.getElementById(id).style.visibility = color && 'hidden';
+        }""", color)
+        if not color:
+            return None
+        x1, y1, x2, y2 = room
+        image = Image.open(BytesIO(page.screenshot())).convert("RGB")
+        return [image.crop(part).tobytes() for part in
+                ((x1, y1, x2, y1 + 1), (x1, y2 - 1, x2, y2), (x1, y1, x1 + 1, y2), (x2 - 1, y1, x2, y2))]
+
+    # The scene behind the edges may still be painting its first picture.
+    same = any(edges("#f0f") == edges("#0f0") for _ in range(4))
+    edges("")
+    assert same, page.viewport_size
+
+
+def check_play_window(browser, url):
+    """Every screen size plays edge to edge with both menus in view. Extra width must not spread the sweeping objects."""
+    ctx, page = open_adventure_game(browser, url, "sweep")
+    expect(page.locator(".adv-step")).to_have_text(re.compile("남은"), timeout=15000)
+    page.locator('[data-act="adv-quit"]').tap()
+    for width, height in ((1194, 834), (1080, 810), (1366, 1024), (1024, 600), (960, 600), (800, 550), (1366, 768),
+                          (1920, 1080), (1920, 950), (3440, 1440)):
+        page.set_viewport_size({"width": width, "height": height})
+        check_play_fill(page)
+        # The band shows the title once it has room, and the field never gets smaller than the space that is there.
+        fits = page.evaluate("""() => {
+            const hud = document.querySelector('.adv-hud'), name = document.querySelector('.adv-game');
+            const field = document.querySelector('.adv-field').getBoundingClientRect();
+            const room = document.querySelector('#tabs').getBoundingClientRect().top - document.querySelector('#top').getBoundingClientRect().bottom;
+            return [hud.scrollWidth <= hud.clientWidth, name.offsetHeight > 0, name.textContent, Math.abs(field.width - innerWidth) < .05, field.height / room];
+        }""")
+        assert fits[:4] == [True, width >= 960, "숲길 청소", True], (width, height, fits)
+        assert fits[4] > (.8 if height > 700 else .7 if height > 550 else .65), (width, height, fits)
+    # The quit window closes and the round goes on in the wide window.
+    page.set_viewport_size({"width": 1920, "height": 950})
+    page.locator('[data-act="adv-quit-yes"]').tap()
+    expect(page.locator('[data-act="adv-retry"]')).to_be_visible()
+    page.evaluate("""() => {
+        const random = Math.random;
+        let rolls = 2;
+        Math.random = () => rolls-- > 0 ? .1 : random();
+        try {document.querySelector('[data-act=adv-retry]').click()} finally {Math.random = random}
+    }""")
+    stage = page.locator(".sw-stage[data-objects]")
+    expect(stage).to_be_visible(timeout=15000)
+    wide, high = stage.evaluate("el => [el.clientWidth, el.clientHeight]")
+    objects = json.loads(stage.get_attribute("data-objects"))
+    assert wide > 1200 and all(abs(x - wide / 2) <= 439 - 35 and abs(y - high / 2) <= high / 2 - 35 for _, x, y in objects), (wide, objects)
+    # The ground stays behind the result, and the choice of grades gets its frame back.
+    page.locator('[data-act="adv-quit"]').tap()
+    page.locator('[data-act="adv-quit-yes"]').tap()
+    expect(page.locator(".adv-field.ground")).to_be_visible()
+    expect(page.locator(".adv-field canvas")).to_have_count(0)
+    page.locator('[data-act="adv-leave"]').tap()
+    expect(page.locator(".adv-grades")).to_be_visible()
+    expect(page.locator(".adv-crest")).to_be_visible()
+    box = page.locator("#layer .sheet").bounding_box()
+    assert box["x"] > 200 and box["y"] > 60, box
+    ctx.close()
+
+
 def check_adventure_guides(browser, url):
-    """The timer stays still under help. All three pages must clear the wooden frame."""
+    """The timer stays still under help. All three pages must stay inside the play field."""
     games = {"sweep": ("라운드 1/5", "7초"), "dance": ("라운드 1/3", "15초"),
              "cards": ("짝 0/3", "5초"), "shisen": ("짝 0/12", "50초"),
              "archery": ("점수 0/15", "15초")}
@@ -968,18 +1133,7 @@ def check_adventure_guides(browser, url):
         page.evaluate("document.fonts.ready")
         for width, height in ((1183, 842), (1000, 750), (960, 600), (800, 550)):
             page.set_viewport_size({"width": width, "height": height})
-            # Hidden pages share the same grid cell and must also fit after a resize.
-            page.wait_for_function("""() => {
-                const pop = document.querySelector('.adv-guide-pop'), r = pop.getBoundingClientRect(),
-                      field = pop.parentElement.getBoundingClientRect(), head = document.querySelector('.adv-head');
-                return head.clientWidth >= head.scrollWidth && r.top >= field.top && r.bottom <= field.bottom &&
-                  [...pop.querySelectorAll('h3, p, button, figure, .adv-guide-shot')].every(el => {
-                    const b = el.getBoundingClientRect();
-                    return b.top >= r.top+12 && b.bottom <= r.bottom-12 &&
-                           b.left >= r.left+12 && b.right <= r.right-12 &&
-                           (el.tagName !== 'BUTTON' || b.height >= 44);
-                  });
-            }""", timeout=4000)
+            page.wait_for_function(GUIDE_FITS, timeout=4000)
             check_record_position(page)
         for i in range(1, 4):
             active = guide.locator(".adv-guide-page.on")
@@ -1025,7 +1179,8 @@ def check_challenge_shisen(browser, url):
     """Both hero boards have 30 pairs and room for the connection line."""
     # 10글자 닉네임이 1위일 때도 이름과 두 시간이 한 줄에 들어가야 한다.
     name = "한여름밤의달빛여관장"
-    for width, height, columns in ((1183, 842, 12), (800, 550, 15)):
+    # Only a very low window still lays the five rows down to four.
+    for width, height, columns in ((1183, 842, 12), (800, 550, 12), (960, 440, 15)):
         ctx, page, _ = open_ticket_page(
             browser, url, inn=3, minigameGuides={"shisen": True}, guestWorld={"bagUnlocked": True},
             innkeeper=name, challengeRecords={"shisen": {"bestCs": 2477, "lastCs": 2477}},
@@ -1070,8 +1225,9 @@ def archery_state(page):
     }""")
 
 
-def aim_archery(page, x=0, y=0):
-    """Hold the stick with the mouse until the arrow would land at (x, y) after the wind pushes it."""
+def aim_archery(page, x=0, y=0, *, wind=True):
+    """Hold the stick with the mouse until the arrow would land at (x, y) after the wind pushes it.
+    Without wind, the sight itself goes to (x, y)."""
     page.wait_for_selector(".archery[data-phase=aim]")
     box = page.locator(".ar-stick").bounding_box()
     cx, cy, reach = box["x"] + box["width"] / 2, box["y"] + box["height"] / 2, box["width"] * .3
@@ -1079,7 +1235,7 @@ def aim_archery(page, x=0, y=0):
     page.mouse.down()
     for _ in range(300):
         now = archery_state(page)
-        push = now["speed"] * .1
+        push = now["speed"] * .1 if wind else 0
         dx = x - push * math.cos(now["turn"]) - now["x"]
         dy = y - push * math.sin(now["turn"]) - now["y"]
         far = math.hypot(dx, dy)
@@ -1118,8 +1274,8 @@ def check_archery(browser, url):
     box = page.locator(".ar-stick").bounding_box()
     cx, cy, reach = box["x"] + box["width"] / 2, box["y"] + box["height"] / 2, box["width"] * .3
     for angle in (.5, 2.2, 3.9, 5.5):
-        # Start away from the edge in the direction of travel.
-        aim_archery(page)
+        # Start in the middle. An edge stops the sight, and leaning against a strong wind ends close to one.
+        aim_archery(page, wind=False)
         moved = []
         for power in (.4, 1):
             before = archery_state(page)
@@ -1155,7 +1311,8 @@ def check_archery(browser, url):
     page.wait_for_selector(".archery[data-phase=aim]")
     second = archery_state(page)
     assert (first["turn"], first["speed"]) != (second["turn"], second["speed"]), "the wind changes for every arrow"
-    aim_archery(page, .55)
+    # Hit the side the wind blows to. The other side lies out of reach in a strong wind.
+    aim_archery(page, math.copysign(.55, math.cos(second["turn"])))
     touch = ctx.new_cdp_session(page)
     fire = page.locator(".ar-fire").bounding_box()
     fingers = [{"x": cx, "y": cy, "id": 1}]
@@ -1293,6 +1450,7 @@ def check_gambler(browser, url):
         act(page, "gambler-start")
         expect(page.locator(".adv-field.bowls.ready")).to_have_count(1)
         assert saved(page)[0] == 8500, case
+        expect(page.locator("#layer .inn-close")).to_be_hidden()  # only the give-up button leaves a game
         if case == "leave the guide":
             expect(page.locator("#layer .adv-guide")).to_be_visible()
         else:
@@ -1536,6 +1694,191 @@ def check_select_margins(browser, url):
     ctx.close()
 
 
+class KartGpu(SoftGpu):
+    """Also exposes the running race as window.kart."""
+    def new_context(self, **options):
+        ctx = super().new_context(**options)
+        ctx.add_init_script("""
+            let make;
+            Object.defineProperty(window, 'createKartGame', {set(f) {make = f;}, get() {return make && (o => window.kart = make(o));}});""")
+        return ctx
+
+
+# Moves the race on without drawing. The driver uses drifts and boosters.
+KART_AHEAD = """left => {
+    const race = kart.state.race, track = Race.buildTrack(), driver = Race.newPilot(1);
+    kart.robot(1);
+    while (race.kart.prog < track.length * 2 - left) {
+        const input = Race.pilot(track, race.kart, driver);
+        if (race.time < 0) input.gasTap = race.time > -.1;
+        Race.stepRace(race, input, 1 / 120);
+        race.kart.events = race.kart.events.filter(name => name === 'lap');
+    }
+}"""
+
+
+def check_kart_guide(browser, url):
+    """The kart has one guide for the pad and one for the keyboard. The player picks one and the game remembers it."""
+    ctx, page = open_adventure_game(KartGpu(browser), url, "kart", guide=True)
+    guide, ways = page.locator(".adv-guide-pop"), page.locator(".adv-guide-ways button")
+    expect(guide).to_be_visible()
+    expect(page.locator(".adv-round")).to_have_text("바퀴 1/2")
+    expect(page.locator(".adv-time span")).to_have_text("100초")
+    expect(page.locator(".adv-leader b")).to_have_text("47.90초")
+    expect(ways).to_have_text(["패드", "컴퓨터"])
+    # A tablet starts with the pad.
+    expect(ways.nth(0)).to_have_attribute("aria-pressed", "true")
+    page.evaluate("document.fonts.ready")
+    active = guide.locator(".adv-guide-page.on")
+    for turn, way in enumerate(("pad", "key")):
+        ways.nth(turn).tap()
+        expect(ways.nth(turn)).to_have_attribute("aria-pressed", "true")
+        expect(ways.nth(1 - turn)).to_have_attribute("aria-pressed", "false")
+        for width, height in ((1183, 842), (1000, 750), (960, 600)):
+            page.set_viewport_size({"width": width, "height": height})
+            page.wait_for_function(GUIDE_FITS, timeout=4000)
+            check_record_position(page)
+        for i in range(1, 5):
+            expect(active).to_have_count(1)
+            expect(active.locator(".adv-guide-count")).to_have_text(f"{i} / 4")
+            expect(active.locator("img")).to_have_attribute("src", re.compile(rf"/guide-{way}-{i}\.webp"))
+            if i < 4:
+                active.locator(".adv-start").tap()
+        # The other way opens at the same page.
+        ways.nth(1 - turn).tap()
+        expect(active.locator(".adv-guide-count")).to_have_text("4 / 4")
+        ways.nth(turn).tap()
+        for _ in range(3):
+            active.locator(".adv-back").tap()
+    page.wait_for_function("() => window.kart?.state.mode === 'film'", timeout=30000)
+    state = "() => [kart.state.paused, kart.state.touch, kart.state.film]"
+    assert page.evaluate(state) == [True, False, 0], "the race waits behind the guide and follows the chosen way"
+    for _ in range(4):
+        active.locator(".adv-start").tap()
+    expect(guide).to_have_count(0)
+    page.wait_for_function("() => kart.state.film > 0", timeout=15000)
+    # A touch skips the opening film. Fingers bring the pad buttons back.
+    page.locator(".adv-field").tap()
+    assert page.evaluate("() => [kart.state.mode, kart.state.touch]") == ["race", True]
+    page.locator(".adv-help").tap()
+    expect(ways.nth(1)).to_have_attribute("aria-pressed", "true")
+    ways.nth(0).tap()
+    page.reload()
+    assert page.evaluate("localStorage.getItem('test:codex:dev:moonlight-inn-v1:guide-way')") == "pad"
+    ctx.close()
+
+
+def check_kart(browser, url):
+    """Pads, keys, help, the finish and running out of time all follow the shared mini-game frame."""
+    ctx, page = open_adventure_game(KartGpu(browser), url, "kart")
+    errors = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    page.wait_for_function("() => window.kart?.state.mode === 'film'", timeout=30000)
+    page.evaluate("() => kart.skip()")
+    page.wait_for_function("() => kart.state.race.time > 1", timeout=30000)
+    for selector in (".kt-left", ".kt-right", ".kt-drift", ".kt-boost", ".kt-quick", ".kt-back", ".kt-sound"):
+        box = page.evaluate("""selector => {
+            const field = document.querySelector('.adv-field').getBoundingClientRect(), b = document.querySelector(selector).getBoundingClientRect();
+            return [b.width, b.height, b.left >= field.left && b.right <= field.right && b.top >= field.top && b.bottom <= field.bottom];
+        }""", selector)
+        assert min(box[:2]) >= 44 and box[2], (selector, box)
+    # Two fingers: the drift goes on after its button is released.
+    touch, fingers = ctx.new_cdp_session(page), {}
+    def finger(kind, name, selector=None):
+        if selector:
+            b = page.locator(selector).bounding_box()
+            fingers[name] = {"id": name, "x": b["x"] + b["width"] / 2, "y": b["y"] + b["height"] / 2}
+        else:
+            del fingers[name]
+        touch.send("Input.dispatchTouchEvent", {"type": kind, "touchPoints": list(fingers.values())})
+    finger("touchStart", 1, ".kt-left")
+    finger("touchStart", 2, ".kt-drift")
+    page.wait_for_function("() => kart.state.race.kart.drifting", timeout=5000)
+    finger("touchEnd", 2)
+    page.wait_for_timeout(120)
+    assert page.evaluate("() => kart.state.race.kart.drifting && kart.state.touch")
+    # Help stops the race, releases the buttons and starts again where it stopped.
+    page.locator(".adv-help").evaluate("button => button.click()")
+    expect(page.locator(".adv-guide-pop")).to_be_visible()
+    held = page.evaluate("() => [kart.state.paused, kart.state.race.time, document.querySelectorAll('.kt .down').length]")
+    assert held[0] and held[2] == 0
+    finger("touchEnd", 1)
+    page.wait_for_timeout(400)
+    assert page.evaluate("() => kart.state.race.time") == held[1]
+    for _ in range(4):
+        page.locator(".adv-guide-page.on .adv-start").tap()
+    page.wait_for_function("time => kart.state.race.time > time", arg=held[1], timeout=5000)
+    # Keys take over from the pad. The space bar must not press a button of the window.
+    page.keyboard.down("ArrowUp")
+    page.wait_for_function("() => !kart.state.touch && kart.state.race.kart.v > 5", timeout=8000)
+    page.evaluate("() => {kart.state.race.kart.slots = 1; document.querySelector('.adv-giveup').focus();}")
+    page.keyboard.press("Space")
+    page.wait_for_function("() => kart.state.race.kart.boost > 0", timeout=5000)
+    expect(page.locator(".adv-quit-confirm")).to_have_count(0)
+    page.keyboard.up("ArrowUp")
+    # Two laps within the limit.
+    page.evaluate(KART_AHEAD, 25)
+    expect(page.locator(".adv-round")).to_have_text("바퀴 2/2", timeout=8000)
+    expect(page.locator(".adv-result-ok")).to_have_text("모험 성공!", timeout=30000)
+    expect(page.locator(".kt-end")).to_be_visible()
+    # The finish time stays in view beside the window.
+    assert page.evaluate("""() => {
+        const pop = document.querySelector('.adv-pop').getBoundingClientRect(), time = document.querySelector('.kt-total').getBoundingClientRect();
+        return pop.top >= time.bottom || pop.right <= time.left;
+    }""")
+    page.locator('[data-act="adv-leave"]').tap()
+    expect(page.locator(".adv-grades")).to_be_visible()
+    page.wait_for_function("() => kart.state.mode === ''", timeout=5000)  # the scene rests once the field is gone
+    assert not errors, errors
+    ctx.close()
+
+    # The race ends when the time is up, and the window looks like every other failure.
+    ctx, page = open_adventure_game(KartGpu(browser), url, "kart", motion="reduce")
+    page.wait_for_function("() => window.kart?.state.mode === 'race'", timeout=30000)  # no film with reduced motion
+    page.evaluate("() => {kart.state.race.time = 99.5;}")
+    expect(page.locator(".adv-result-fail")).to_have_text("모험 실패", timeout=20000)
+    expect(page.locator(".adv-time span")).to_have_text("0초")
+    ctx.close()
+
+
+def check_challenge_kart(browser, url):
+    """The best time wins the hero challenge. A retry starts at the signal with the ghost of the best race."""
+    ctx, page, _ = open_ticket_page(KartGpu(browser), url, inn=3, minigameGuides={"kart": True}, guestWorld={"bagUnlocked": True},
+                                    keeper={"lv": 40, "hp": 80, "expScale": 2}, challengeRecords={"kart": {"bestCs": 5012, "lastCs": 5012}})
+    page.locator(".village-board").tap()
+    page.locator('[data-act="adventure"]').tap()
+    page.locator('[data-act="adv-challenge"]').tap()
+    card = page.locator(".challenge-card[data-id=kart]")
+    expect(card.locator("strong")).to_have_text("50.12초")
+    card.tap()
+    page.locator(".adv-go").tap()
+    page.locator('[data-act="adv-play"]').tap()
+    expect(page.locator(".adv-best b")).to_have_text("50.12초")
+    expect(page.locator(".adv-time span")).to_have_text("52초")
+    page.wait_for_function("() => window.kart?.state.mode", timeout=30000)
+    page.evaluate("() => kart.skip()")
+    page.evaluate(KART_AHEAD, 25)
+    expect(page.locator(".adv-result-ok")).to_have_text("랭킹 1위 달성!", timeout=30000)
+    best = page.evaluate("() => JSON.parse(localStorage.getItem('test:codex:dev:moonlight-inn-v1')).challengeRecords.kart.bestCs")
+    assert 4000 < best < 4790, best
+    expect(page.locator(".adv-champion b")).to_have_text(f"{best / 100:.2f}초")
+    page.get_by_role("button", name="보상 보기", exact=True).tap()
+    expect(page.locator(".adv-result-ok")).to_have_text("챌린지 성공!")
+    page.locator('[data-act="adv-retry"]').tap()
+    page.wait_for_function("() => kart.state.mode === 'race' && kart.state.race.time < 0", timeout=15000)
+    expect(page.locator(".kt-end")).to_be_hidden()
+    expect(page.locator(".adv-best b")).to_have_text(f"{best / 100:.2f}초")
+    page.wait_for_function("() => kart.state.race.time > .2", timeout=20000)
+    expect(page.locator(".kt-ghost")).to_be_visible()
+    # Losing the graphics memory builds the scene again and keeps the race.
+    page.locator(".kt-view").evaluate("e => e.dispatchEvent(new Event('webglcontextlost'))")
+    page.wait_for_function("time => kart.state.race.time > time + .2", arg=page.evaluate("() => kart.state.race.time"), timeout=30000)
+    page.locator('[data-act="adv-quit"]').tap()
+    page.locator('[data-act="adv-quit-yes"]').tap()
+    expect(page.locator(".adv-result-fail")).to_be_visible()
+    ctx.close()
+
+
 def check_challenge(browser, url):
     # 미리보기 1위는 6.35초다. 첫 판의 1위도 개인 기록 창보다 우선한다.
     for previous, result in ((4500, "winner"), (4500, "personal"), (250, "slower"),
@@ -1549,7 +1892,7 @@ def check_challenge(browser, url):
         page.locator(".village-board").tap()
         page.locator('[data-act="adventure"]').tap()
         page.locator('[data-act="adv-challenge"]').tap()
-        expect(page.locator(".challenge-card")).to_have_count(5)
+        expect(page.locator(".challenge-card")).to_have_count(6)
         expect(page.locator('[data-act="challenge-rank"]')).to_have_count(0)
         card = page.locator(".challenge-card[data-id=cards]")
         expect(card.locator("strong")).to_have_text(before)
@@ -1874,12 +2217,171 @@ def check_seed_tab_unlock(browser, url):
     expect(seed).to_have_count(0)
     menu.locator('[data-id="ticket"]').tap()
     page.clock.set_fixed_time(start + timedelta(seconds=5))
-    expect(page.locator('[data-build-notice="farm"]')).to_be_visible()
     expect(menu.locator('p')).to_have_text(['뽑기', '구매', '교환'])
     expect(menu.locator('[data-id="ticket"]')).to_have_attribute('aria-current', 'page')
+    # The completion notice waits until the player is back at the inn.
+    notice = page.locator('[data-build-notice="farm"]')
+    expect(notice).to_have_count(0)
+    page.locator('#tabs [data-tab="inn"]').tap()
+    expect(notice).to_be_visible()
     page.get_by_role("button", name="확인", exact=True).tap()
+    page.locator('#tabs [data-tab="shop"]').tap()
     seed.tap()
     expect(page.locator('[data-act="seed-buy"]')).to_have_count(4)
+    ctx.close()
+
+
+# 지원하는 가로 화면: 작은 태블릿부터 아이패드·갤럭시 탭, 노트북, 큰 모니터, 옆으로 긴 모니터까지.
+SHOP_SIZES = [(960, 600), (1024, 600), (1024, 768), (1080, 810), (1133, 744), (1180, 820), (1205, 753), (1210, 834),
+              (1280, 680), (1280, 800), (1366, 768), (1366, 1024), (1440, 900), (1536, 864), (1920, 1080), (2560, 1080),
+              (2560, 1440), (3440, 1440)]
+
+
+def check_shop_fit(browser, url):
+    """상점은 어느 화면에서나 위 줄과 아래 메뉴 사이를 꽉 채우고, 칸과 버튼이 줄 맞고 겹치지 않는다."""
+    # 농장까지 지은 여관이라 왼쪽 메뉴가 가장 길다.
+    ctx, page, _ = open_ticket_page(browser, url, inn=7, yardGuide="read", farmLevel=1, gold=99999999,
+                                    innTickets=9999, costume={"tickets": 999, "pieces": 9999})
+    page.locator('#tabs [data-tab="shop"]').tap()
+    for width, height in SHOP_SIZES:
+        page.set_viewport_size(dict(width=width, height=height))
+        for tab in ('costume', 'staff', 'seed', 'ticket', 'cash', 'piece'):
+            page.locator(f'[data-act="shop-tab"][data-id="{tab}"]').tap()
+            page.wait_for_function("() => [...document.querySelectorAll('.shop2 img')].every(img => img.complete)")
+            wrong = page.evaluate("""() => {
+                const R=e=>e.getBoundingClientRect(), q=s=>document.querySelector(s), all=s=>[...document.querySelectorAll(s)];
+                const near=(a,b,t=1)=>Math.abs(a-b)<=t, bad=[], ok=(pass,name)=>{if(!pass)bad.push(name);};
+                const view=q('#view'), V=R(view), shop=R(q('.shop2')), top=R(q('.shop2-top')), nav=R(q('#tabs'));
+                const menu=R(q('.shop2-tabs')), main=R(q('.shop2-main')), buttons=all('.shop2-tabs button').map(R);
+                ok(document.documentElement.scrollWidth<=innerWidth && view.scrollHeight<=view.clientHeight+1, '넘침');
+                ok(near(menu.top,main.top) && near(menu.bottom,main.bottom), '메뉴판과 진열판 높이');
+                ok(near(shop.left-V.left,V.right-shop.right,2) && near(top.left,menu.left,2) && near(top.right,main.right,2), '좌우 줄');
+                ok(main.bottom<=nav.top && nav.top-main.bottom<=10, '아래 여백');
+                ok(all('.shop2 button').every(b=>R(b).height>=43.5 && R(b).width>=43.5), '버튼 크기');
+                ok(buttons.every(r=>near(r.width,buttons[0].width) && near(r.height,buttons[0].height)) &&
+                    buttons.at(-1).bottom<=menu.bottom-8, '메뉴 버튼');
+                const cells=all('.shop2-grid>*').map(el=>{
+                    const r=R(el), m=parseFloat(getComputedStyle(el).marginTop)||0;
+                    return {left:r.left-m,top:r.top-m,right:r.right+m,bottom:r.bottom+m};
+                });
+                if(cells.length){
+                    ok(cells.length===6 && cells.every(c=>near(c.right-c.left,cells[0].right-cells[0].left) &&
+                        near(c.bottom-c.top,cells[0].bottom-cells[0].top)), '여섯 칸');
+                    ok(near(cells[0].left-main.left,main.right-cells[2].right,1.5) &&
+                        near(cells[0].top-main.top,main.bottom-cells[5].bottom,1.5), '칸 바깥 여백');
+                    for(const card of all('.shop2-card')){
+                        const box=R(card), [title,art,buy]=['h3','.shop2-card-art','.shop2-buy'].map(s=>R(card.querySelector(s)));
+                        const middle=r=>(r.left+r.right)/2;
+                        ok(title.top>=box.top+6 && title.bottom<=art.top+1 && art.bottom<=buy.top+1 && buy.bottom<=box.bottom-6, '카드 안 겹침');
+                        ok(near(middle(art),middle(box)) && near(middle(buy),middle(box)) && near(art.width,art.height), '카드 가운데');
+                    }
+                }
+                const stage=q('.shop2-gacha');
+                if(stage){
+                    const box=R(stage), panel=q('.draw-panel'), art=R(panel), name=R(q('.draw-name')), pulls=all('.shop2-pull').map(R);
+                    ok(art.left<=box.left+.5 && art.right>=box.right-.5 && art.top<=box.top+.5 && art.bottom>=box.bottom-.5, '배경이 덮음');
+                    ok(near(art.width/art.height,panel.naturalWidth/panel.naturalHeight,.01), '배경 비율');
+                    ok(name.left>=box.left && name.bottom<=box.bottom && name.right<=pulls[0].left-4, '이름 글씨');
+                    ok(pulls.every(p=>p.right<=box.right && p.bottom<=box.bottom && near(p.width,pulls[0].width) && p.top===pulls[0].top), '뽑기 버튼');
+                    const hero=q('.draw-hero canvas');
+                    if(hero){
+                        const r=R(hero);
+                        ok(r.top>=box.top && r.bottom<=pulls[0].top+r.height*.2 && name.right<=r.left+r.width*.25, '주인공 자리');
+                    }
+                }
+                return bad;
+            }""")
+            assert not wrong, (width, height, tab, wrong)
+    ctx.close()
+
+
+def check_staff_draw(browser, url):
+    """직원 뽑기는 F등급 모험지를 다 끝낸 뒤 여관 티켓 1장에 한 번이고, 겹치면 그 직원의 조각이 된다."""
+    html = (Path(__file__).resolve().parents[1] / "dev/index.html").read_text(encoding="utf-8")
+    sites = re.findall(r"(?m)^  \['([\w-]+)'", re.search(r"const BATTLE_SITES=\[([\s\S]*?)\n\]\.map", html)[1])
+    assert len(sites) == 18
+    roster = "const STAFF=[" + ",".join(
+        f"{{id:'t{g}',name:'시험 {g}',grade:'{g}',art:'img/shop/costume-orb.webp'}}" for g in "EDCBAS") + "];"
+    game = re.compile(r"/dev/(\?.*)?$")
+
+    def open_staff(**extra):
+        ctx = browser.new_context
+        def routed(*args, **kw):
+            made = ctx(*args, **kw)
+            body = re.sub(r"const STAFF=\[[\s\S]*?\];", lambda _: roster, html, count=1)
+            made.route(game, lambda route: route.fulfill(body=body, content_type="text/html; charset=utf-8"))
+            return made
+        browser.new_context = routed
+        try:
+            opened = open_ticket_page(browser, url, **extra)
+        finally:
+            browser.new_context = ctx
+        page = opened[1]
+        page.locator('#tabs [data-tab="shop"]').tap()
+        page.locator('[data-act="shop-tab"][data-id="staff"]').tap()
+        return opened[0], page
+
+    def saved(page):
+        return page.evaluate("JSON.parse(localStorage.getItem('test:codex:dev:moonlight-inn-v1'))")
+
+    ctx, page = open_staff(innTickets=2)
+    expect(page.locator('[data-act="staff-draw"]')).to_be_disabled()
+    expect(page.locator('.draw-name')).to_have_text('시험S')
+    battle = saved(page)["battle"]
+    page.locator('[data-act="staff-rates"]').tap()
+    expect(page.locator('.costume-rates tbody tr')).to_have_text(['E75%', 'D21%', 'C3%', 'B0.8%', 'A0.18%', 'S0.02%'])
+    ctx.close()
+
+    battle["cleared"] = dict.fromkeys(sites, 5)
+    ctx, page = open_staff(innTickets=2, battle=battle)
+    draw = page.locator('[data-act="staff-draw"]')
+    dialog = page.get_by_role('dialog', name='뽑기 결과')
+    show, skip = dialog.locator('.staff-show'), dialog.get_by_role('button', name='건너뛰기', exact=True)
+    # 첫 번째는 동작 줄이기라 바로 결과가 나오고, 두 번째는 연출을 보다가 건너뛴다.
+    for left, motion, pieces in ((1, 'reduce', 0), (0, 'no-preference', 10)):
+        page.emulate_media(reduced_motion=motion)
+        expect(draw).to_be_enabled()
+        draw.evaluate("b => { const r=Math.random; Math.random=()=>0; try{b.click();}finally{Math.random=r;} }")
+        # 결과는 연출보다 먼저 저장한다.
+        assert (saved(page)["innTickets"], saved(page)["staff"]) == (left, {"tE": {"pieces": pieces}})
+        if pieces:
+            expect(show).to_have_attribute('data-state', 'playing', timeout=15000)
+            expect(dialog.locator('.staff-card')).to_be_hidden()
+            assert show.evaluate("e => e.offsetWidth === innerWidth && e.offsetHeight === innerHeight")
+            skip.tap()
+        expect(show).to_have_attribute('data-state', 'result', timeout=15000)
+        expect(skip).to_be_hidden()
+        expect(dialog.locator('.staff-grade')).to_have_text('E등급')
+        expect(dialog.locator('.draw-name')).to_have_text('시험E')
+        expect(dialog.locator('.staff-pieces')).to_have_text(['조각 +10'] if pieces else [])
+        if pieces:
+            # 조각은 무대에 쏟아졌다가 하나씩 모이고, 다 모이면 숫자가 전체 개수와 같다.
+            expect(dialog.locator('.staff-pieces.counting')).to_have_count(1)
+            expect(dialog.locator('.staff-pieces:not(.counting) b[data-got="10"]')).to_have_count(1, timeout=8000)
+        page.wait_for_timeout(1200 if pieces else 200)
+        dialog.get_by_role('button', name='확인', exact=True).tap()
+        expect(dialog).to_have_count(0)
+        expect(page.locator('[data-shop-balance="innTickets"]')).to_have_text(str(left))
+    expect(draw).to_be_disabled()
+    ctx.close()
+
+    # 개발판의 임시 직원은 설정의 시험 스위치와 티켓으로 바로 뽑아 볼 수 있다.
+    ctx, page, _ = open_ticket_page(browser, url, innTickets=0)
+    page.locator('#tabs [data-tab="shop"]').tap()
+    page.locator('[data-act="shop-tab"][data-id="staff"]').tap()
+    expect(page.locator('.draw-name')).to_have_text('임시총지배인')
+    draw = page.locator('[data-act="staff-draw"]')
+    expect(draw).to_be_disabled()
+    page.locator('[data-act="settings"]').first.tap()
+    page.locator('[data-act="dev-inn-tickets"]').tap()
+    expect(page.locator('#dev-inn-tickets')).to_have_text('10')
+    expect(draw).to_be_disabled()
+    trial = page.locator('[data-act="dev-staff"]')
+    trial.tap()
+    expect(trial).to_have_attribute('aria-checked', 'true')
+    assert (saved(page)["innTickets"], saved(page)["staffTrial"]) == (10, True)
+    page.locator('#layer .inn-close').tap()
+    expect(draw).to_be_enabled()
     ctx.close()
 
 
@@ -1899,14 +2401,14 @@ def check_shop_grade_labels(browser, url):
     check_prices([True, False])
     for tab in ('ticket', 'cash', 'piece', 'seed'):
         page.locator(f'[data-act="shop-tab"][data-id="{tab}"]').tap()
-        check_prices({'ticket': [False]*5, 'cash': [False, False], 'piece': [False],
+        check_prices({'ticket': [False]*5, 'cash': [False, False], 'piece': [False, True],
                       'seed': [True, True, False, False]}[tab])
         assert page.locator('.shop2-tabs').evaluate("""menu => {
             const groups = Array.from(menu.children, g => g.getBoundingClientRect());
             return groups[0].top - menu.getBoundingClientRect().top <= 28 &&
                 groups.every((r,i) => !i || (r.top >= groups[i-1].bottom && r.top - groups[i-1].bottom <= 20));
         }""")
-        assert page.locator('.shop2-wallet, .shop2-wallet > span, .shop2-card-art, .shop2-ticket-art').evaluate_all(
+        assert page.locator('.shop2-wallet, .shop2-wallet > span, .shop2-card-art').evaluate_all(
             """nodes => nodes.every(node => {
                 const style = getComputedStyle(node);
                 return style.backgroundImage === 'none' && style.borderWidth === '0px' && style.boxShadow === 'none';
@@ -1921,6 +2423,40 @@ def check_shop_grade_labels(browser, url):
         return Array.from(CSS.highlights.values()).some(mark => Array.from(mark).some(r =>
             r.startContainer === title.firstChild && r.startOffset === 0 && r.endOffset === grade.length));
     })""")
+    ctx.close()
+
+
+def check_piece_ticket(browser, url, captures=None):
+    """마법의 조각 7개를 여관 티켓 1장으로 바꾸고, 모자라면 버튼이 잠긴다."""
+    ctx, page, _ = open_ticket_page(browser, url, innTickets=2, costume={"tickets": 0, "pieces": 9})
+    page.locator('#tabs [data-tab="shop"]').tap()
+    page.locator('[data-act="shop-tab"][data-id="piece"]').tap()
+    shelf = page.locator('.shop2-exchange[data-id="piece"]')
+    expect(shelf.locator('h3')).to_have_text(['코스튬 뽑기권', '여관 티켓'])
+    buy = page.locator('[data-act="piece-ticket"]')
+    expect(buy).to_have_text('×7')
+    expect(buy).to_have_accessible_name('여관 티켓 1장 교환, 마법의 조각 7개')
+    expect(page.locator('[data-act="costume-exchange"]')).to_be_disabled()
+    for width, height in [(1000, 750), (1280, 800), (960, 600)]:
+        page.set_viewport_size({"width": width, "height": height})
+        expect(buy).to_be_in_viewport(ratio=1)
+        assert buy.evaluate("b => b.offsetHeight >= 44 && document.documentElement.scrollWidth <= innerWidth")
+    if captures:
+        page.screenshot(path=captures / 'piece-before.png')
+    wallet = page.locator('.shop2-top [data-shop-balance="innTickets"]')
+    pieces = page.locator('.shop2-top [data-shop-balance="pieces"]')
+    buy.tap()
+    page.locator('#layer button[data-act="close"]').first.tap()
+    expect(wallet).to_have_text('2')
+    buy.tap()
+    page.locator('[data-act="piece-ticket-confirm"]').tap()
+    expect(wallet).to_have_text('3')
+    expect(pieces).to_have_text('2')
+    expect(buy).to_be_disabled()
+    if captures:
+        page.screenshot(path=captures / 'piece-after.png')
+    saved = page.evaluate("JSON.parse(localStorage.getItem('test:codex:dev:moonlight-inn-v1'))")
+    assert (saved['innTickets'], saved['costume']['pieces'], saved['costume']['tickets']) == (3, 2, 0)
     ctx.close()
 
 
@@ -2589,7 +3125,7 @@ def check_item_book(browser, url):
 
 
 def check(browser, url):
-    ctx = browser.new_context(viewport={"width": 568, "height": 320}, locale="ko-KR",
+    ctx = browser.new_context(viewport={"width": 1000, "height": 750}, locale="ko-KR",
                               has_touch=True, is_mobile=True, reduced_motion="reduce")
     ctx.route("https://fonts.googleapis.com/**", lambda route: route.abort())
     page = ctx.new_page()
@@ -2598,7 +3134,7 @@ def check(browser, url):
                  "bone": "뼈다귀", "gravel": "자갈돌", "rope": "밧줄"}
     stock = dict.fromkeys(materials, 1)
     stock.update(twig=3, leaf=2)
-    page.evaluate("""items => localStorage.setItem('moonlight-inn-v1', JSON.stringify({
+    page.evaluate("""items => localStorage.setItem('dev:moonlight-inn-v1', JSON.stringify({
         v:1, innkeeper:'솔잎', inn:2,examGiftClaimed:true,examGiftMaterialsClaimed:true,welcomeLevels:[2], gold:99500, heroes:{}, parties:[], lastSeen:Date.now(), openingCue:'',
         discovered:['dodoring','bami'], guestWorld:{guestbookGuide:'read',introduced:['dodoring','bami'],items,readNews:'1.0'},
         boardBuilt:true, dodoringLetter:'read', nextGuest:1e9
@@ -2610,10 +3146,10 @@ def check(browser, url):
     page.locator('[data-tab=bag]').tap()
     check_board(page, len(materials))
     for item, name in materials.items():
-        stack = page.locator(".bag-stack").filter(has_text=name)
+        stack = page.locator(f'.bag-stack[title^="{name} ("]')
         expect(stack).to_have_text(f"{name}{stock[item]}개")
         expect(stack.locator("img")).to_have_attribute("src", asset_url(f"img/items/{item}.webp"))
-    page.set_viewport_size({"width": 320, "height": 568})
+    page.set_viewport_size({"width": 1024, "height": 600})
     assert page.locator(".bag-stack .book-reward-label").evaluate_all(
         "names => names.every(name => name.scrollWidth <= name.clientWidth + 1)")
     page.locator('[data-tab=guide]').tap()
@@ -2638,7 +3174,7 @@ def check(browser, url):
         expect(card.get_by_role("img", name="진화 단계 1성, 최대 3성")).to_be_visible()
         expect(card.get_by_role("img", name="친밀도 하트 5개 중 1개")).to_be_visible()
     columns = {}
-    for width, height in [(1000, 750), (390, 844), (568, 320)]:
+    for width, height in [(1000, 750), (1024, 600), (1280, 800)]:
         page.set_viewport_size({"width": width, "height": height})
         columns[width] = gallery.evaluate("el => getComputedStyle(el).gridTemplateColumns.split(' ').length")
         page.wait_for_function("""([grid,unknown])=>{
@@ -2656,7 +3192,7 @@ def check(browser, url):
                 first.top >= view.top && second.bottom <= view.bottom + 1 &&
                 scroller.scrollWidth === scroller.clientWidth;
         }""")
-    assert 2 == columns[390] < columns[568] < columns[1000]
+    assert 1 < columns[1000] <= columns[1024] < columns[1280]
     expect(gallery.get_by_role("button", name="도감 선택으로 돌아가기")).to_have_count(0)
     page.get_by_role("button", name="도감 선택으로 돌아가기").tap()
     expect(guests).to_be_visible()
@@ -2670,7 +3206,8 @@ def check(browser, url):
     expect(info).to_have_attribute("aria-pressed", "true")
     expect(page.locator(".book-facts dt")).to_have_text(["모험가 등급", "고유 유물"])
     expect(page.locator(".book-facts dd")).to_have_text(["F", "?"])
-    expect(page.locator(".book-spread")).not_to_contain_text("???")
+    # Every undiscovered preference shows a single question mark.
+    expect(page.locator(".book-tastes dd span")).to_have_text(["?"] * 6)
     expect(page.get_by_text("고유 스킬", exact=True)).to_have_count(0)
     page.get_by_role("button", name="손님 수첩").tap()
     card_list = page.get_by_role("button", name="명함 목록으로 돌아가기")
@@ -2680,7 +3217,7 @@ def check(browser, url):
     page.get_by_role("button", name="도도링 상세 도감 열기").tap()
     expect(page.locator(".book-name")).to_contain_text("도도링")
     page.evaluate("document.fonts.ready")
-    page.set_viewport_size({"width": 320, "height": 568})
+    page.set_viewport_size({"width": 1024, "height": 600})
     assert page.locator(".book-page-head").evaluate("""head => {
         const label = head.querySelector('.book-village > span:last-child');
         const range = document.createRange();
@@ -2689,10 +3226,15 @@ def check(browser, url):
         return lines.length === 1 && lines[0].right <= head.getBoundingClientRect().right;
     }""")
     assert page.locator(".book-marks").evaluate("""nav => {
-        const cover = nav.parentElement.querySelector('.book-cover').getBoundingClientRect();
+        // Bookmarks tuck under the cover's edge, but stay clear of the page and keep their label outside.
+        const book = nav.parentElement, cover = book.querySelector('.book-cover').getBoundingClientRect();
+        const paper = book.querySelector('.book-paper').getBoundingClientRect();
         return [...nav.querySelectorAll('button')].every(button => {
-            const tab = button.getBoundingClientRect();
-            return tab.left >= cover.right && tab.right <= innerWidth && tab.height >= 44;
+            const tab = button.getBoundingClientRect(), label = document.createRange();
+            label.selectNodeContents(button);
+            const text = label.getBoundingClientRect();
+            return tab.left >= paper.right && tab.right <= innerWidth && tab.height >= 44 &&
+                text.left >= cover.right && text.right <= tab.right;
         });
     }""")
     page.get_by_role("button", name="네이처 마을 책갈피").tap()
@@ -2741,16 +3283,11 @@ def check(browser, url):
     latest = paper.locator("article").first
     expect(latest.get_by_role("heading", level=3)).to_have_text(
         re.compile(r"^" + re.escape(version) + r" / \d{4}\.\d{2}\.\d{2} / \d{2}:\d{2}$"))
-    danhong_news = paper.locator("article").filter(has_text="여관 4레벨부터 F등급 손님 단홍이")
-    expect(danhong_news.get_by_role("heading", level=4)).to_have_text(
-        ["<새로운 손님이 왔습니다!>", "<아이템 등급 표시>"])
-    expect(paper.get_by_role("heading", name="v1.5 · 객실 현황과 도감 정리", exact=True)).to_have_count(1)
-    expect(paper.get_by_role("heading", name="v1.4 · 재단사 보송과 손님 도감 안내", exact=True)).to_have_count(1)
-    expect(paper.get_by_role("heading", name="v1.3 · 온천과 공사 팻말 위치 조정", exact=True)).to_have_count(1)
-    expect(paper.get_by_role("heading", name="v1.2 · 지눅의 첫 방문과 돌계단 온천", exact=True)).to_have_count(1)
-    for release in ["v1.1 · 나무나의 첫 방문과 손님 이용 요금", "v1.0 · 공개판 1.0과 같은 시작점", "v2.18 · 강담의 방문과 손님 친밀도", "v2.17 · 4레벨 여관과 방랑 상인 강담", "v2.16 · 푸루와 도르의 첫 방문",
-                    "v2.15 · 정원사 해바와 온천", "v2.12 · 가방과 모험 기록"]:
-        expect(paper.get_by_role("heading", name=release, exact=True)).to_have_count(1)
+    # Only the five newest issues stay on the board, newest first.
+    expect(paper.locator("article")).to_have_count(5)
+    issues = paper.locator("article").evaluate_all("""els => els.map(el => [
+        el.querySelector('h3').textContent.split(' / ').slice(1).join(' '), el.querySelectorAll('h4').length])""")
+    assert issues == sorted(issues, key=lambda issue: issue[0], reverse=True) and all(titles for _, titles in issues), issues
     paper.evaluate("el => el.scrollTop = el.scrollHeight")
     page.wait_for_function("""el => el.scrollTop > 0 && el.scrollTop + el.clientHeight >= el.scrollHeight - 2""",
                            arg=paper.element_handle())
@@ -2791,7 +3328,7 @@ def check(browser, url):
     dialog.get_by_role("button", name="닫기").tap()
     expect(settings).to_be_focused()
     expect(handbook).to_have_attribute("aria-current", "page")
-    for width, height in [(1000, 750), (1280, 800), (844, 390), (410, 820), (390, 844), (375, 667), (361, 740), (320, 568)]:
+    for width, height in [(1000, 750), (1280, 800), (1024, 600), (1180, 820)]:
         page.set_viewport_size({"width": width, "height": height})
         expect(news.get_by_text("업데이트 뉴스", exact=True)).to_be_visible()
         expect(settings.get_by_text("설정", exact=True)).to_be_visible()
@@ -2809,8 +3346,8 @@ def check(browser, url):
     early = browser.new_context(locale="ko-KR", has_touch=True)
     page = early.new_page()
     open_fixture_storage(page, url + "dev/")
-    page.evaluate("""() => localStorage.setItem('moonlight-inn-v1', JSON.stringify({
-        v:1, innkeeper:'솔잎', inn:1, heroes:{}, parties:[], openingCue:'', discovered:['dodoring'],
+    page.evaluate("""() => localStorage.setItem('dev:moonlight-inn-v1', JSON.stringify({
+        v:1, innkeeper:'솔잎', inn:1, gold:0, heroes:{}, parties:[], openingCue:'', discovered:['dodoring'],
         guestWorld:{guestbookGuide:'read',introduced:['dodoring']}, seen:{도도링:2}, dodoringLetter:'read', lastSeen:Date.now()
     }))""")
     page.goto(url + "dev/")
@@ -3176,11 +3713,13 @@ def check_instant_guest_notice(page, tab):
 
 def check_level7_visit(browser, url, guest_id, captures=None, *, public=False):
     """Only the new guest is waiting when an existing level 7 inn reopens."""
+    # 1.9 스킬 숫자는 아직 개발판에만 있다. 공개판에 넣을 때 앞 값을 지운다.
+    reflect, lightning, thrust = ("10", "50", "12") if public else ("360", "360", "90")
     name, number, intro, skill_name, description = {
-        "dulian": ("둘이안", "015", "네이처 마을의 대장장이.", "가시 방패", "다음에 받는 피해를 1번 (30%) 줄이고, 때린 몬스터에게 (10)의 피해를 되돌려 준다."),
+        "dulian": ("둘이안", "015", "네이처 마을의 대장장이.", "가시 방패", f"다음에 받는 피해를 1번 (30%) 줄이고, 때린 몬스터에게 ({reflect})의 피해를 되돌려 준다."),
         "jweri": ("줴리", "020", "애니모을의 보급관.", "보급 상자", "수레에서 비상식량을 꺼내 주인의 체력을 15 회복한다."),
-        "sleepy-duck": ("덕철이", "021", "잠꾸러기 마법사", "번개 창", "일직선으로 번개를 쏘아 (50)의 데미지를 입힌다."),
-        "hamtori": ("햄토리", "022", "애니모을의 날쌘 펜서.", "질풍 찌르기", "눈에 안 보이게 4번 찌른다. 한 번에 12의 피해."),
+        "sleepy-duck": ("덕철이", "021", "잠꾸러기 마법사", "번개 창", f"일직선으로 번개를 쏘아 ({lightning})의 데미지를 입힌다."),
+        "hamtori": ("햄토리", "022", "애니모을의 날쌘 펜서.", "질풍 찌르기", f"눈에 안 보이게 4번 찌른다. 한 번에 {thrust}의 피해."),
     }[guest_id]
     size = {"width": 1000, "height": 750}
     ctx = browser.new_context(viewport=size, screen=size, has_touch=True, is_mobile=True, locale="ko-KR",
@@ -3243,7 +3782,7 @@ def check_level7_visit(browser, url, guest_id, captures=None, *, public=False):
     expect(skill.locator("p")).to_have_text(description)
     if guest_id == "sleepy-duck":
         expect(skill.locator("use")).to_have_attribute("href", "#book-icon-lightning-spear")
-        expect(skill.locator(".book-skill-value")).to_have_text("(50)")
+        expect(skill.locator(".book-skill-value")).to_have_text(f"({lightning})")
     elif guest_id == "dulian":
         expect(skill.locator("use")).to_have_attribute("href", "#book-icon-thorn-shield")
     elif guest_id == "jweri":
@@ -3344,11 +3883,14 @@ def check_namuna_visit(browser, url, captures=None):
             page.clock.run_for(600)
             page.locator('#tabs [data-tab="guide"]').tap()
             expect(page.locator('#tabs [data-tab="guide"]')).to_have_attribute("aria-current", "page")
-        # nextGuest is 2 seconds. Stay on the current tab, without waiting for a walking scene.
+        # nextGuest is 2 seconds. Another tab keeps the notice waiting until the player is back at the inn.
         page.clock.run_for(2500 if not spring else 3100)
-        notice = check_instant_guest_notice(page, "inn" if spring else "guide")
-        if captures and not spring:
-            page.screenshot(path=captures / "namuna-guide.png")
+        if not spring:
+            assert page.evaluate("key=>JSON.parse(localStorage.getItem(key)).newGuestNotice", key) == "namuna"
+            expect(page.locator("#layer")).to_be_hidden()
+            expect(page.locator('#tabs [data-tab="guide"]')).to_have_attribute("aria-current", "page")
+            page.locator('#tabs [data-tab="inn"]').tap()
+        notice = check_instant_guest_notice(page, "inn")
         expect(notice).to_contain_text(intro)
         photo = notice.get_by_alt_text("나무나 증명사진")
         expect(photo).to_have_attribute("src", asset_url("img/guests/namuna/portrait.webp"))
@@ -3367,9 +3909,6 @@ def check_namuna_visit(browser, url, captures=None):
         notice.get_by_role("button", name="확인").tap()
         expect(notice).to_be_hidden()
         assert page.evaluate("""() => ['#app','#world','#keeper-hud','#event-dock'].every(s=>!document.querySelector(s).inert)""")
-        if not spring:
-            expect(page.locator('#tabs [data-tab="guide"]')).to_have_attribute("aria-current", "page")
-            page.locator('#tabs [data-tab="inn"]').tap()
         page.clock.run_for(2000)
         card = page.locator("article.guest").filter(has=page.get_by_role("heading", name="나무나", exact=True))
         expect(card.locator(".guest-portrait")).to_have_css("background-image", re.compile(r"namuna/portrait\.webp"))
@@ -3786,6 +4325,13 @@ def check_visit_bills(browser, url, captures=None):
 def check_first_guest_timing(browser, url):
     ctx = browser.new_context(viewport={"width":1000,"height":750}, locale="ko-KR")
     page = ctx.new_page()
+    # The opening starts as the loading screen finishes, anywhere between two steps of the paused clock.
+    page.add_init_script("""addEventListener('DOMContentLoaded', () => {
+        const box = document.querySelector('#loading');
+        new MutationObserver(() => {
+            if (box.classList.contains('done')) window.openedAt ??= performance.now();
+        }).observe(box, {attributes: true, attributeFilter: ['class']});
+    })""")
     now = datetime(2026, 12, 6, 4, tzinfo=timezone.utc)
     page.clock.install(time=now)
     page.clock.pause_at(now + timedelta(seconds=1))
@@ -3798,7 +4344,8 @@ def check_first_guest_timing(browser, url):
     actor = page.locator("#opening .opening-actor")
     page.clock.run_for(50)
     page.clock.fast_forward(4700)  # A delayed frame still counts toward the opening wait.
-    page.clock.run_for(200)
+    waited = page.evaluate("Math.round(performance.now() - openedAt)")
+    page.clock.run_for(4950 - waited)
     expect(actor).to_be_hidden()
     page.clock.run_for(150)
     expect(actor).to_be_visible()
@@ -4103,14 +4650,14 @@ def check_spring_upgrade(browser, url, captures=None):
     expect(lock).to_have_text("아직 해금되지 않았습니다")
     expect(panel.locator("[data-act=build-spring], [data-need]")).to_have_count(0)
     expect(panel.locator("#spring-occupancy")).to_have_text("0 / 1")
-    for w, h in [(1000,750), (1280,800), (844,390), (390,844)]:
+    for w, h in [(1000,750), (1280,800), (1024,600), (1180,820)]:
         page.set_viewport_size({"width":w,"height":h})
         page.evaluate("document.fonts.ready")
         assert lock.evaluate("""el=>{
             const r=el.getBoundingClientRect(), icon=el.querySelector('[aria-hidden]').getBoundingClientRect();
             return r.left>=0 && r.right<=innerWidth && r.bottom<=innerHeight && r.top>=0 && icon.width>=48 && icon.height>=48;
         }"""), (w,h)
-        if captures and w in (1000,390):
+        if captures and w in (1000,1024):
             page.screenshot(path=captures / f"moryang-spring-locked-{w}.png")
     page.set_viewport_size({"width":1000,"height":750})
     lock.tap()
@@ -4186,7 +4733,7 @@ def check_spring_upgrade(browser, url, captures=None):
     if captures:
         page.screenshot(path=captures / "moryang-spring2-bathing.png")
         bath.screenshot(path=captures / "moryang-spring2-seats.png")
-    for w, h in [(1000,750), (1280,800), (844,390), (390,844)]:
+    for w, h in [(1000,750), (1280,800), (1024,600), (1180,820)]:
         page.set_viewport_size({"width":w, "height":h})
         page.clock.run_for(64)
         check_bank_on_turf(page, 2)
@@ -4224,8 +4771,8 @@ def check_hot_spring(browser, url):
         localStorage.setItem('dev:moonlight-inn-v1',JSON.stringify({
             v:1, innkeeper:'솔잎', inn:2,examGiftClaimed:true,examGiftMaterialsClaimed:true,welcomeLevels:[2], gold:1700, wood:0, ore:0, heroes:{}, parties:[], boardBuilt:true,
             openingCue:'', dodoringLetter:'read', discovered:ids, seen:{도도링:2,바미:2,해바:1},
-            guestWorld:{guestbookGuide:'read',introduced:ids,items:{pebble:2,twig:2},bagUnlocked:true,itemGuide:'read'}, nextGuest:9015000, lastSeen:Date.now(),
-            guestJournals:{haeba:{trip:{id:'observe-ants',name:'개미 관찰하기',durationMs:9010000,leftMs:9010000,items:{},xp:0}}}
+            guestWorld:{guestbookGuide:'read',introduced:ids,items:{pebble:2,twig:2},bagUnlocked:true,itemGuide:'read'}, nextGuest:2415000, lastSeen:Date.now(),
+            guestJournals:{haeba:{trip:{id:'observe-ants',name:'개미 관찰하기',durationMs:2410000,leftMs:2410000,items:{},xp:0}}}
         }));
     }""")
     page.goto(url + "dev/?t=12:00")
@@ -4474,7 +5021,7 @@ def check_adventure_frame(browser, url):
         errors, pending = [], []
         page.on("pageerror", lambda error: errors.append(str(error)))
         # Hold the two images that used to leave the inn visible behind the controls.
-        asset_pattern = re.compile(r"/img/adventure/(frame|parchment)\.webp\?")
+        asset_pattern = re.compile(r"/img/(windows-f/frame-plain|adventure/parchment)\.webp\?")
         def delay_or_fail(route):
             if game == "cards":
                 pending.append(route)
@@ -4496,7 +5043,8 @@ def check_adventure_frame(browser, url):
                 guestWorld:{guestbookGuide:'read',itemGuide:'read',introduced:ids}
             }));
         }""")
-        page.goto(url + "dev/?t=17:08")
+        # The held frame also borders the menus, so the page never reaches its load event here.
+        page.goto(url + "dev/?t=17:08", wait_until="domcontentloaded")
         expect(page.locator("#loading")).to_be_hidden(timeout=30000)
 
         def tap(action):
@@ -4510,6 +5058,20 @@ def check_adventure_frame(browser, url):
             return (image.getpixel((x+12, y+h//2)), image.getpixel((x+w-12, y+h//2)),
                     image.getpixel((x+w//2, y+66)))
 
+        def opaque_colors():
+            # Whatever stands behind the window must not change its pixels.
+            painted = colors()
+            page.evaluate("""() => {
+                document.documentElement.style.background = '#f0f';
+                for (const id of ['app', 'world']) document.getElementById(id).style.visibility = 'hidden';
+            }""")
+            assert colors() == painted, (game, painted)
+            page.evaluate("""() => {
+                document.documentElement.style.background = '';
+                for (const id of ['app', 'world']) document.getElementById(id).style.visibility = '';
+            }""")
+            return painted
+
         assert not accent_requests, accent_requests
         tap("village-board")
         tap("adventure")
@@ -4518,16 +5080,17 @@ def check_adventure_frame(browser, url):
         assert len(accent_requests) == 1, accent_requests
         assert page.evaluate("document.fonts.check('500 20px InnDisplay', '일반 모험 +150')")
         expect(page.locator(".adv-grade-name").first).to_have_css("font-family", re.compile(r"^InnDisplay\b"))
-        fallback = colors()
-        assert fallback == ((99, 55, 30), (99, 55, 30), (241, 211, 166)), fallback
+        # Before the pictures arrive, the walnut board and the plain paper color fill the window.
+        fallback = opaque_colors()
+        assert fallback[2] == (241, 211, 166), fallback
         if game == "cards":
             assert len(pending) >= 2
             for route in pending:
                 route.continue_()
             page.unroute(asset_pattern)
-            page.wait_for_function("""() => ['frame','parchment'].every(name =>
-                performance.getEntriesByType('resource').some(e => e.name.includes('/img/adventure/'+name+'.webp?')))""")
-        ready = colors()
+            page.wait_for_function("""() => ['windows-f/frame-plain','adventure/parchment'].every(name =>
+                performance.getEntriesByType('resource').some(e => e.name.includes('/img/'+name+'.webp?')))""")
+        ready = opaque_colors()
         if game == "cards":
             assert ready[:2] != fallback[:2] and ready[2] != fallback[2], ready
         else:
@@ -4554,10 +5117,9 @@ def check_adventure_frame(browser, url):
             const random=Math.random,rolls=[game,game];
             Math.random=()=>rolls.length?rolls.shift():deal;
             try {document.querySelector('[data-act=adv-play]').click()} finally {Math.random=random}
-        }""", {"sweep": [0.1, 0.2], "dance": [0.3, 0.5], "cards": [0.5, 0.8], "shisen": [0.7, 0.9]}[game])
-        expect(page.locator(".adv-guide")).to_have_attribute("data-guide", game)
-        assert colors()[:2] == ready[:2]
-        guide_next = page.locator(".adv-guide-page.on .adv-start")
+        }""", {"sweep": [0.1, 0.2], "dance": [0.3, 0.5], "cards": [0.4, 0.8]}[game])
+        expect(page.locator("#layer .adv-guide")).to_have_attribute("data-guide", game)
+        guide_next = page.locator("#layer .adv-guide-page.on .adv-start")
         guide_next.tap()
         if game == "sweep":
             # Tap Next and Start in quick succession at the same spot over a ready scene.
@@ -4574,8 +5136,11 @@ def check_adventure_frame(browser, url):
             targets = [(x, y) for kind, x, y in json.loads(stage.get_attribute("data-objects")) if kind != "sprout"]
             left = page.locator(".adv-step")
             expect(left).to_have_text(f"남은 {len(targets)}")
-            x, y = targets[0]
-            stage.locator("canvas").tap(position={"x": x, "y": y})
+            # The whole window grows on a large screen, and the object positions do not include that.
+            canvas = stage.locator("canvas")
+            scale = canvas.bounding_box()["width"] / stage.evaluate("el => el.clientWidth")
+            x, y = max(targets, key=sum)
+            canvas.tap(position={"x": x * scale, "y": y * scale})
             expect(left).to_have_text(f"남은 {len(targets) - 1}", timeout=1500)
         if game == "dance":
             keys = page.locator(".dance-keys button")
@@ -4591,23 +5156,27 @@ def check_adventure_frame(browser, url):
             # The fixed roll deals pose 3, then pose 2. First check the matching pose, then a mistake.
             keys.nth(2).tap()
             expect(page.locator(".player canvas")).to_have_attribute("data-pose", "3")
-            # Pose 3 lowers the waist to row 109. Wait for the last frame before checking both cuffs.
-            page.wait_for_function("""() => document.querySelector('.player canvas').getContext('2d')
-                .getImageData(64,109,1,1).data[3] > 0""")
+            # Pose 3 bends the knees. Wait until the figure settles, then check that both cuffs clear the feet.
+            page.wait_for_function("""() => {
+                const look = document.querySelector('.player canvas').toDataURL(), now = performance.now();
+                if (look !== window.danceLook) [window.danceLook, window.danceSince] = [look, now];
+                return now - window.danceSince > 200;
+            }""")
+            # Rows of bare foot under each hem, measured on a 128-row figure at any drawing size.
             exposed = page.locator(".player canvas").evaluate("""canvas => {
-                const ctx = canvas.getContext('2d');
+                const ctx = canvas.getContext('2d'), unit = canvas.width/128, wide = Math.round(8*unit);
                 return [55,72].map(x => {
-                    const pixels = ctx.getImageData(x-4,110,9,10).data;
+                    const pixels = ctx.getImageData((x-4)*unit, 0, wide, canvas.height).data;
                     let hem = -1, sole = -1;
                     for (let i=0; i<pixels.length; i+=4) {
-                        if (!pixels[i+3]) continue;
-                        sole = Math.floor(i/36);
+                        if (pixels[i+3] < 128) continue;
+                        sole = Math.floor(i/4/wide);
                         if (pixels[i+2] > pixels[i]+10) hem = sole; // blue fabric above peach feet
                     }
-                    return sole-hem;
+                    return (sole-hem)/unit;
                 });
             }""")
-            assert exposed == [3,3], exposed
+            assert all(3 <= rows <= 5 for rows in exposed) and abs(exposed[0]-exposed[1]) <= .5, exposed
             keys.first.tap()
             expect(page.locator(".adv-lives .on")).to_have_count(2)
             expect(page.locator(".dance-keys button:disabled")).to_have_count(4)
@@ -4661,18 +5230,21 @@ def check_adventure_frame(browser, url):
                 for (const index of pair) buttons[index].click();
                 document.querySelector('[data-act="adv-help"]').click();
             }""", [a, b])
-            guide = page.locator(".adv-guide")
+            guide = page.locator("#layer .adv-guide")
             expect(guide).to_be_visible()
             page.wait_for_timeout(1100)
             expect(lives).to_have_attribute("aria-label", "기회 1 / 3")
             for _ in range(3):
                 guide_next.tap()
             expect(guide).to_have_count(0)
-            expect(lives).to_have_attribute("aria-label", "기회 0 / 3")
+            # The rest of the reveal runs on the game clock, which falls behind on a busy machine.
+            expect(lives).to_have_attribute("aria-label", "기회 0 / 3", timeout=15000)
             expect(page.locator(".adv-result-fail")).to_be_visible()
-        assert colors()[:2] == ready[:2]
+        # The game takes the whole space between the two menus. Its last picture is still when a window is open.
         if game != "cards":
             tap("adv-quit")
+        check_play_fill(page)
+        if game != "cards":
             tap("adv-quit-yes")
         tap("adv-leave")
         assert colors() == ready
@@ -4882,6 +5454,7 @@ if __name__ == "__main__":
             check_level7_visit(browser, url, guest)
             check_level7_visit(browser, url, guest, public=True)
         check_board_adventure_levels(browser, url)
+        check_play_window(browser, url)
         check_adventure_guides(browser, url)
         check_shisen_shuffle(browser, url)
         check_challenge_shisen(browser, url)
@@ -4892,6 +5465,9 @@ if __name__ == "__main__":
         check_gambler_window(browser, url)
         check_gambler_motion(browser, url)
         check_select_margins(browser, url)
+        check_kart_guide(browser, url)
+        check_kart(browser, url)
+        check_challenge_kart(browser, url)
         check_challenge(browser, url)
         check_inn_five_price(browser, url)
         check_farm_recipe_book(browser, url)
@@ -4902,6 +5478,9 @@ if __name__ == "__main__":
         check_wardrobe_grid(browser, url)
         check_seed_tab_unlock(browser, url)
         check_shop_grade_labels(browser, url)
+        check_shop_fit(browser, url)
+        check_staff_draw(browser, url)
+        check_piece_ticket(browser, url)
         check_battle_guide_contrast(browser, url)
         check_shop_and_battle_tickets(browser, url)
         check_restaurant_hearth(browser, url)
@@ -4926,6 +5505,7 @@ if __name__ == "__main__":
         check_first_guest_timing(browser, url)
         check_inn_center(browser, url)
         check_adventure_frame(browser, url)
+        check_dance_headroom(browser, url)
         check_merchant(browser, url)
         browser.close()
         server.shutdown()

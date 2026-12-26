@@ -158,7 +158,8 @@ HIRES = [
     ('keeper/stand-*', 1), ('keeper/*', 2),
     ('ranking/*', 3), ('currency/*', 2), ('merchant-shop/*', 2),
     ('shop/draw/ready/*', 2), ('shop/draw/fx/*', 2),
-    *((f'shop/{name}', 2) for name in ('card-*', 'slot-*', 'ticket-[0-9]*', 'board.webp', 'menu-button*')),
+    ('shop/ticket-[0-9]*', 4),
+    *((f'shop/{name}', 2) for name in ('card-*', 'slot-*', 'board.webp', 'menu-button*')),
     ('village/notices.webp', 3), ('village/frame.webp', 3),
     ('farm/meadow/*', 3),
     ('restaurant/hearth/background.webp', 2),
@@ -689,7 +690,7 @@ def prepare_farm(art, check_only):
         if seed.mode != 'RGBA' or seed.size != (256, 256):
             sys.exit('미지의 씨앗: 256×256 RGBA PNG 필요')
         if not check_only:
-            save(seed, dest / 'unknown-seed.webp', exact=True)
+            save(seed.resize((512, 512), Image.NEAREST), dest / 'unknown-seed.webp', exact=True)  # 상점 칸에서 크게 보인다
 
     # FARM_SEEDS 순서로 낮·저녁·밤이 열, 새싹·성장·수확이 행이다.
     # 한 칸은 화면의 128×128을 4배로 그린 원본이며 흙에 닿는 높이도 112×4다.
@@ -765,13 +766,13 @@ def prepare_costume_sheets(folder, out, check_only):
 
 
 def prepare_hd_costumes(art, check_only):
-    """고화질 몸(000, 004)과 그 위에 겹치는 옷. 256px 칸을 줄이지 않고 쓰며 몸은 발 위치(아래 16px)를 확인한다."""
+    """고화질 몸(000, 페인트)과 그 위에 겹치는 옷. 256px 칸을 줄이지 않고 쓰며 몸은 발 위치(아래 16px)를 확인한다."""
     layouts = {'standing': (4, 2), 'walk': (6, 4), 'sweep-start': (6, 4), 'dance': (12, 5), 'archer': (6, 4)}
     for folder in sorted((Path(art) / 'player' / 'hd').iterdir()):
         if folder.name == 'rig' or not folder.is_dir():
             continue
         out = Path('dev/img/keeper-hd') / folder.name
-        body = folder.name in ('000-body', '004-peach-paint')
+        body = folder.name == '000-body' or folder.name.endswith('-paint')
         if (folder / 'icon.png').is_file():
             prepare_ui_icon(folder / 'icon.png', out / 'icon.webp', check_only)
         # 손장식은 무대에서 따로 띄우고, 조교 머리띠는 무대에서만 쓴다.
@@ -1096,7 +1097,8 @@ def prepare_away_log(art, check_only):
 def prepare_minigame_guide(art, check_only):
     """미니게임 첫 플레이 설명서 사진. art/minigames/<게임>/guide/ 의 실제 플레이 캡처(2배 화면, 3:2 근처)를
     864×579(설명서 사진 칸 비율)로 줄여 dev/img/minigames/<게임>/guide-1~3.webp 로 만든다. 캡처라 2배 픽셀 검사는 하지 않는다.
-    카드 짝 맞추기 캡처는 tools/capture-cards-guide.py, 사천성·양궁·컵 찾기 캡처는 tools/capture-shisen-guide.py·capture-archery-guide.py·capture-bowls-guide.py 로 다시 찍을 수 있다."""
+    카트는 패드용과 컴퓨터용이 따로 있어 guide-pad-1~4.webp·guide-key-1~4.webp 가 된다.
+    카드 짝 맞추기 캡처는 tools/capture-cards-guide.py, 사천성·양궁·카트·컵 찾기 캡처는 tools/capture-shisen-guide.py·capture-archery-guide.py·capture-kart-guide.py·capture-bowls-guide.py 로 다시 찍을 수 있다."""
     games = {
         'sweep': ['1-stop.png', '2-chance.png', '3-rounds-ladybug.png'],
         'cards': ['1-memorize.png', '2-match.png', '3-fail.png'],
@@ -1104,6 +1106,7 @@ def prepare_minigame_guide(art, check_only):
         'shisen': ['1-match.png', '2-turns.png', '3-clear.png'],
         'archery': ['1-aim.png', '2-wind.png', '3-score.png'],
         'bowls': ['1-hide.png', '2-shuffle.png', '3-pick.png'],
+        'kart': [f'{way}-{name}.png' for way in ('pad', 'key') for name in ('1-steer', '2-drift', '3-boost', '4-goal')],
     }
     for game, files in games.items():
         base = Path(art) / 'minigames' / game / 'guide'
@@ -1116,8 +1119,9 @@ def prepare_minigame_guide(art, check_only):
             shots.append(im)
         if check_only:
             continue
-        for i, im in enumerate(shots, 1):
-            save(im.resize((864, 579), Image.LANCZOS), Path('dev/img/minigames') / game / f'guide-{i}.webp', lossless=False)
+        for name, im in zip(files, shots):
+            page = name[:5] if name[0].isalpha() else name[0]  # pad-1-steer.png → pad-1, 1-stop.png → 1
+            save(im.resize((864, 579), Image.LANCZOS), Path('dev/img/minigames') / game / f'guide-{page}.webp', lossless=False)
 
 def prepare_adventure_popup(art, check_only):
     """모험 작은 창(출발 안내·성공·실패). art/ui/adventure-popup/ (2배 픽셀) → dev/img/adventure/pop-*.webp (절반).
@@ -1372,6 +1376,11 @@ def prepare_shop_ui(art, check_only):
         return
     for name, im in parts.items():
         save(im, out / f'{name}.webp', exact=True)
+    (out / 'feature').mkdir(exist_ok=True)
+    # 코스튬 뽑기 배경: 뽑기 방 그림에서 금테를 잘라내고, 진열판을 가득 채워도 점이 고르도록 도트를 세 배로 키운다.
+    room = parts['draw/layers/background'].convert('RGB').crop((9, 9, 807, 549))
+    room = room.resize((room.width * 3, room.height * 3), Image.NEAREST)
+    room.save(out / 'feature' / 'costume.webp', quality=88, method=6)
 
 def prepare_minigames(art, check_only):
     """플레이어 모험 미니게임 그림. art/minigames/<게임>/ → dev/img/minigames/<게임>/."""
@@ -1518,6 +1527,21 @@ def prepare_village_board(art, check_only):
                     strip.paste(native.crop((x, y, x + 320, y + 160)), (0, i * 160))
                 save(strip, out / f'portal-{side}.webp')
 
+# 수증기 24장에서 김이 지나는 자리. dev/index.html의 .sauna-art>span::after 위치와 같아야 한다.
+SAUNA_STEAM = (456, 16, 568, 536)
+
+def crop_steam(image, source):
+    # 빈 칸까지 담으면 한 장이 메모리 60MB를 쓴다. 김이 있는 자리만 남기면 약 5MB다.
+    left, top, right, bottom = SAUNA_STEAM
+    strip = Image.new('RGBA', (right - left, (bottom - top) * 24))
+    for i in range(24):
+        frame = image.crop((0, i * 640, 1024, (i + 1) * 640))
+        box = frame.getchannel('A').getbbox()
+        if box and (box[0] < left or box[1] < top or box[2] > right or box[3] > bottom):
+            sys.exit(f'{source} {i + 1}번째 김이 자르는 자리를 벗어나요: {box}')
+        strip.paste(frame.crop(SAUNA_STEAM), (0, i * (bottom - top)))
+    return strip
+
 def prepare_sauna(art, check_only):
     # 한 장짜리 건물에 투명한 수증기만 겹쳐서 건물을 24장씩 내려받지 않는다.
     images, levels = {}, {}
@@ -1532,8 +1556,9 @@ def prepare_sauna(art, check_only):
                 with Image.open(source) as image:
                     if image.mode != 'RGBA' or image.size != (1024, 640 * (24 if steam else 1)):
                         sys.exit(f'{source} 찜질방 그림 크기와 투명도를 확인해 주세요')
+                    cropped = crop_steam(image, source) if steam else None
                 target = f'img/sauna/level{level}/{name}'
-                images[target] = source
+                images[target] = cropped or source
                 levels[level][phase + state.capitalize()] = target
     if not check_only:
         write_dev_images(images, lambda world: world.update(sauna=levels))

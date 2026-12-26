@@ -141,28 +141,31 @@ def garment(name,act):
     cs=picture(act,name)
     if act=='stand':return cs
     import motion3 as M
-    slot=wear3.KIND[name]['slot'];fit=[M.offset(c,r,slot in('top','outer','onepiece','gloves')) for c,r in zip(cs,picture(act))];dx,dy=(int(np.median([f[k] for f in fit])) for k in(1,2));return [rolled(c,dx,dy,(255,0,255)) for c in cs]
+    slot=kind_of(name)['slot'];fit=[M.offset(c,r,slot in('top','outer','onepiece','gloves')) for c,r in zip(cs,picture(act))];dx,dy=(int(np.median([f[k] for f in fit])) for k in(1,2));return [rolled(c,dx,dy,(255,0,255)) for c in cs]
 def clean(m):
     """마네킹 외곽선에 묻은 실금은 옷이 아니다"""
     core=binary_opening(m,np.ones((4,4)));return m&(E(~core)<=3)
 @lru_cache(None)
 def cloth(name,key):
     import motion3 as M
-    c=garment(name,key[0])[key[1]];shape=wear3.KIND[name].get('dye')                       # 사진으로 물들인 옷의 모양은 옷본과 같다
+    c=garment(name,key[0])[key[1]];shape=kind_of(name).get('dye')                       # 사진으로 물들인 옷의 모양은 옷본과 같다
     return c,cloth(shape,key)[1] if shape else clean(M.split(c) if key[0]!='stand' else wear3.split(c))
 def JOINT_(key):return {k:np.array(v,float) for k,v in JOINT[key].items()}
 # 부위마다 움직이는 조각
+kind_of=lambda name:wear3.KIND[name.removesuffix('-full')]                                 # -full은 윗선을 자르기 전의 그림(off3.py)
+skirt=lambda name:bool(name) and kind_of(name).get('skirt',False)                    # 두 다리를 한 자락으로 덮는 치마. 허리만 따라간다
 MOVING={'top':'nf','outer':'nf','onepiece':'nf','gloves':'nf','bottom':'lr','shoes':'lr'}
 @lru_cache(None)
 def pieces(name,key):
     """옷을 몸통 t, 가까운 소매 n, 먼 소매 f, 다리 l과 r로 가른다. 옷의 외곽선을 경계로 삼는다. name이 없으면 몸이다"""
     p=limbs(key);code=codes(key)
-    if name and 'dye' in wear3.KIND[name]:return pieces(wear3.KIND[name]['dye'],key)
+    if name and 'dye' in kind_of(name):return pieces(kind_of(name)['dye'],key)
     if name is None:o=dict(p);o['t']=((code==1)|(code==0))&~(p['n']|p['f']|p['l']|p['r']);return o
-    c,m=cloth(name,key);move=MOVING[wear3.KIND[name]['slot']];J=JOINT_(key);out={k:np.zeros(m.shape,bool) for k in 'tnflr'}
-    if wear3.KIND[name]['slot']=='gloves' or wear3.KIND[name]['slot']=='shoes':
+    if skirt(name):o={k:np.zeros((SIZE,SIZE),bool) for k in 'tnflr'};o['t']=cloth(name,key)[1];return o
+    c,m=cloth(name,key);move=MOVING[kind_of(name)['slot']];J=JOINT_(key);out={k:np.zeros(m.shape,bool) for k in 'tnflr'}
+    if kind_of(name)['slot']=='gloves' or kind_of(name)['slot']=='shoes':
         a,b=(np.min([far(J[k][i],J[k][i+1]) for i in BONES[k]],0) for k in move);out[move[0]]=m&(a<=b);out[move[1]]=m&(a>b);return out
-    lum=c.astype(float).sum(-1)/3;lum[~m]=255;wall=np.clip((grey_closing(lum,size=(17,17))-lum)*.9,0,255).astype('uint8');wall[~m]=255;mark=np.zeros(m.shape,'int16');names='tnflr';limb=np.zeros(m.shape,bool)
+    lum=c.astype(float).sum(-1)/3;lum=(lum*200/np.median(lum[m])).clip(0,255) if kind_of(name).get('dark') else lum;lum[~m]=255;wall=np.clip((grey_closing(lum,size=(17,17))-lum)*.9,0,255).astype('uint8');wall[~m]=255;mark=np.zeros(m.shape,'int16');names='tnflr';limb=np.zeros(m.shape,bool)
     for k in move:
         limb|=p[k];deep=E(p[k])
         for r in(13,8,4):                                                                  # 몸 뒤로 조금만 보이는 소매는 얕은 자리까지 본다
@@ -193,6 +196,7 @@ def pieces(name,key):
 def layers(key,kind):
     """아래부터 그리는 차례. 비스듬한 모습에서 걸을 때만 먼 팔이 몸 뒤로 지나간다"""
     if kind=='bottom':return 'rt' if view(key)=='side' else 't'
+    if kind=='skirt':return 't'
     if kind=='shoes':return 'rl'
     if view(key)=='front':return 'lrtnf' if kind=='body' else 'tnf'
     legs='rl' if kind=='body' else '';return ('f'+legs+'tn') if key[0]=='walk' else ('f'+legs+'tfn')
@@ -225,7 +229,7 @@ def whole(name,key):
     """팔에 가렸던 자리까지 채운 몸통. 같은 쪽을 보는 다른 그림의 몸통을 옮겨 오고, 그래도 빈 곳은 옆의 색으로 채운다"""
     p=pieces(name,key);c=codes(key) if name is None else cloth(name,key)[0];m=p['t'].copy();o=spread(c,m);b=limbs(key);back=key[0]=='walk';hide=b['n']|p['n'] if back else b['n']|b['f']|p['n']|p['f'];seam=grow(hide,9);hide=grow(hide,5);dst=JOINT_(key);todo=hide&~m
     if name is not None:m&=E(~opened(m,4))<=4;todo|=hide&~m;lum=c.astype(int).sum(-1);near_=seam&m;todo|=near_&(lum<np.median(lum[m])*.85)                    # 소매와 닿던 선은 소매가 떠난 자리에 남기지 않는다
-    if name is not None and wear3.KIND[name]['slot'] in('bottom','shoes','gloves'):return o,m
+    if name is not None and kind_of(name)['slot'] in('bottom','shoes','gloves'):return o,m
     for q in sorted(GROUP(view(key)),key=lambda q:(q[0]!=key[0],abs(q[1]-key[1]))):
         if q==key or name is not None and q[0]!='stand' and not (BASE/q[0]/f'wear/{name}-{SHEET[q[0]]}.png').exists():continue
         f=warp(JOINT_(q),dst,{'t':1});s=pieces(name,q)['t'];own=near(binary_erosion(s,iterations=1),f)&todo
@@ -238,8 +242,15 @@ def whole(name,key):
     if name is not None and hole.any():lum=o.astype(int).sum(-1);s=spread(o,m&(lum>=np.median(lum[m])*.85));o=np.where(hole[...,None],s,o)
     return o,m|hole
 def compose(name,a,b,u):
+    """장면 하나. 어깨가 드러난 옷은 덮인 그림을 옮긴 뒤 윗선을 자른다"""
+    if name and wear3.drawn(name):import importlib;return importlib.import_module(kind_of(name)['draw']).between(name,a,b,u)
+    if not name or not kind_of(name).get('off') or u<=0 or u>=1:return blend(name,a,b,u)
+    import off3,tee3
+    tag=np.zeros((SIZE,SIZE),int);c,m=blend(name+'-full',a,b,u,tag);P,Q=((np.eye(2),np.zeros(2)) if k[0]=='stand' else tee3.matrix(*k) for k in(a,b));ink=wear3.stand(name)[1];ink=ink[ink.astype(float).sum(-1).argmin()].astype(float)
+    c,m=off3.cut(c,m,np.isin(tag,(2,3)),P[0]+(Q[0]-P[0])*u,P[1]+(Q[1]-P[1])*u,joints(a,b,u),ink);return c.clip(0,255).astype('uint8'),clean(m)
+def blend(name,a,b,u,tag=None):
     """장면 하나. 몸이면 번호 판, 옷이면 (그림, 옷인 곳)"""
-    kind='body' if name is None else wear3.KIND[name]['slot'];plain=name is None
+    kind='body' if name is None else 'skirt' if skirt(name) else kind_of(name)['slot'];plain=name is None
     if u<=0 or u>=1:key=a if u<=0 else b;return codes(key) if plain else cloth(name,key)
     dst=joints(a,b,u);turned=layers(b if a[0]=='stand' else a,kind);out=np.full((SIZE,SIZE),4) if plain else np.zeros((SIZE,SIZE,3));none=np.zeros((SIZE,SIZE),bool);on=none.copy();loose=none.copy();torso=none.copy();done=set()
     if not plain:body=limbs_at(a,b,u)
@@ -264,7 +275,9 @@ def compose(name,a,b,u):
         if wide.any():x=g(m|wide)&~w&~raw;out[x]=v[x];on|=x;loose|=x
         if k=='t' and kind in('top','outer','onepiece'):                                    # 몸통 앞에 놓인 맨팔과 손 자리는 비운다
             for h in 'n' if behind else 'nf':r=dst[h][0];bare=body[h]&((np.hypot(XX-r[0],YY-r[1])>(34 if h=='f' and view(key)=='side' else 60)) if pieces(name,source(a,b,u,h))[h].any() else True);w=w&~bare;on&=~bare
-        out[w]=v[w];on|=w;loose&=~w;torso=w if k=='t' else torso&~w
+        out[w]=v[w];on|=w;loose&=~w
+        if tag is not None:tag[w]=1 if k=='t' else 2 if k=='n' else 3
+        torso=w if k=='t' else torso&~w
     solid=on&~loose;drop=loose&~binary_fill_holes(closed(solid,5));on&=~drop;on&=opened(on,3)|solid&~loose
     if not plain:return out.clip(0,255).astype('uint8'),clean(on)
     out[~on]=4

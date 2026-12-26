@@ -527,7 +527,13 @@ for(const forfeit of [false,true]){
   const book='recipe-book:일반',draw='costume-gacha-ticket',ticket='inn-ticket';
   const awards=[500,500,500,500,book,1000,1000,1000,1000,draw,1500,1500,1500,draw,2000,2000,2000,ticket];
   const balances=s=>[s.gold,s.stats.earned,s.guestWorld.items[book]||0,s.costume.tickets,s.innTickets];
-  let totalBonusGold=0;
+  let totalBonusGold=0,totalExp=0;
+  // 노션 '밸런스 수치' 2·3번 F 표: [스테이지 1~3, 정예, 보스] 경험치와 7~18번째 [일반, 정예, 보스] 체력.
+  const expTable=[[152,228,380],[154,231,385],[156,234,390],[158,237,395],[160,240,400],[162,243,405],
+    [164,246,410],[166,249,415],[168,252,420],[170,255,425],[172,258,430],[174,261,435],
+    [176,264,440],[178,267,445],[180,270,450],[182,273,455],[184,276,460],[186,279,465]];
+  const hpTable=[[420,630,1050],[430,645,1075],[440,660,1100],[460,690,1150],[470,705,1175],[490,735,1225],
+    [500,750,1250],[510,765,1275],[530,795,1325],[540,810,1350],[560,840,1400],[570,855,1425]];
   for(const [n,site] of sites.entries()){
     assert.equal(frames.get(site.elite),8+n);
     assert.equal(frames.get(site.boss),26+n);
@@ -546,7 +552,9 @@ for(const forfeit of [false,true]){
       const b=s.battle,monster=sim.battleMonster(site,stage),mana=b.mana;
       assert.equal(b.site,site.id);assert.equal(b.stage,stage);
       const lv=(Math.sqrt(9+(8925+2650*Math.max(0,n-1))/9.375)-1)/2;
-      assert.equal(b.foe.hp,Math.round(280*(lv+2)/170)*10*(stage===5?2.5:stage===4?1.5:1));
+      const column=Math.max(0,stage-3);
+      assert.equal(b.foe.hp,n<6?Math.round(280*(lv+2)/170)*10*(stage===5?2.5:stage===4?1.5:1):hpTable[n-6][column]);
+      assert.equal(sim.battlePrize(b).exp,expTable[n][column]);
       assert.equal(monster.attack,Math.round(3*(10+1.5*(lv-1))/31*(stage===5?2:stage===4?1.5:1)));
       assert.equal(monster.slots,n<2||stage<4?0:n>=10&&stage===5?2:1);
       const first=sim.battlePrize(b),before=balances(s);
@@ -590,10 +598,11 @@ for(const forfeit of [false,true]){
       assert.equal(s.battle.mana,mana+gain);
       if(n<17||stage<5)assert.equal(s.battle.turnSummons,0);
     }
-    if(n===0)assert.deepEqual(sum,{gold:195,items:8,exp:420});
+    if(n===0)assert.deepEqual(sum,{gold:195,items:8,exp:1064});
+    totalExp+=sum.exp;
   }
   assert.equal(s.battle.phase,'done');assert.equal(s.battle.skills.length,3);
-  assert.equal(totalBonusGold,16500);
+  assert.equal(totalBonusGold,16500);assert.equal(totalExp,21294);
   assert.equal(s.innTickets,1);assert.equal(s.costume.tickets,2);
   assert.equal(s.guestWorld.items[book],1);
   assert.deepEqual(reload(s).battle,s.battle);
@@ -793,8 +802,11 @@ function lesson(s){
   b.phase='ready';b.foe={name,hp:300};
   r=reload(s).battle;
   assert.equal(r.site,second.id);assert.equal(r.phase,'ready');assert.equal(r.foe.hp,sim.battleMonster(second,1).hp);
-  b.site=last.id;b.phase='player';b.foe={name:sim.battleMonster(last,1).names[0],hp:620};
+  b.site=last.id;b.phase='player';b.foe={name:sim.battleMonster(last,1).names[0],hp:630};
   r=reload(s).battle;
-  assert.equal(r.site,last.id);assert.equal(r.foe.hp,620);assert(sim.battleMonster(last,1).hp>=620);
+  // p1.8.7 v1.1에서 낮아진 체력: 싸우던 적은 새 최대치로 줄이고, 이미 깎인 체력은 그대로 둔다.
+  assert.equal(r.site,last.id);assert.equal(r.phase,'player');assert.equal(r.foe.hp,570);
+  b.foe.hp=300;
+  assert.equal(reload(s).battle.foe.hp,300);
 }
 console.log('전투 OK · 운 100·재료 +1 0.5%/운 · F 18곳 90스테이지 · 스킬 15종 · 소환/합성/턴 · 장비 상자/판 유지 · 중단/복구 · 정예 마력/보스 첫 보상/증강 · 6레벨 안내 종료 즉시 대여 회수/구판 복원');

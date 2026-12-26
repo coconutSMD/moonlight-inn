@@ -85,10 +85,10 @@ def play(browser, url, width, height, level, captures):
             range.selectNodeContents(button);
             const text=range.getBoundingClientRect(), box=button.getBoundingClientRect();
             const style=getComputedStyle(button);
-            return box.height>=44 && box.width<154 && style.backgroundSize==='contain'
+            return box.height>=44 && style.borderImageSource.includes('/img/windows-f/button-')
                 && Math.abs(text.left+text.width/2-box.left-box.width/2)<=1
                 && Math.abs(text.top+text.height/2-box.top-box.height/2)<=1
-                && text.width<box.width && text.height<box.width*100/384;
+                && text.width<button.clientWidth && text.height<button.clientHeight;
         }""")
         confirm.tap()
         assert not page.evaluate("k=>JSON.parse(localStorage.getItem(k)).welcomeGiftPending", key)
@@ -264,7 +264,10 @@ def play(browser, url, width, height, level, captures):
         for button in page.locator(".book-flip").all():
             assert button.evaluate("""b=>{
                 const r=b.getBoundingClientRect(), tabs=document.querySelector('#tabs').getBoundingClientRect();
-                return r.height>=44 && r.left>=0 && r.right<=innerWidth && r.bottom<=tabs.top
+                // The book shrinks to fit low screens, so measure the part that really answers a touch.
+                let touch=0;
+                for(let y=r.top-20;y<r.bottom+20;y+=.5)if(b.contains(document.elementFromPoint(r.x+r.width/2,y)))touch+=.5;
+                return touch>=44 && r.left>=0 && r.right<=innerWidth && r.bottom<=tabs.top
                     && b.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));
             }"""), (width, height)
         assert page.evaluate("document.documentElement.scrollWidth===innerWidth")

@@ -61,11 +61,12 @@ def tones(c):
     return dict(line=tuple(int(v) for v in np.median(dark,0)),shade=tuple(int(v) for v in np.median(mid,0)) if len(mid)>50 else tuple(int(v*.82) for v in base),base=base,light=q(90,99))
 def poly(pts):
     im=Image.new('L',(2048,2048));ImageDraw.Draw(im).polygon([(x*4,y*4) for x,y in pts],fill=255);return gaussian_filter(np.asarray(im.resize((512,512),Image.BOX)).astype(float),3)>127
-def torso(c,view,t):
-    """소매를 뗀 몸통 그림. 팔에 가렸던 자리와 겨드랑이 주름은 바탕색으로 채운다"""
-    own=M.split(c);o=c.copy();lum=c.astype(int).sum(-1);o[~own]=t['base'];yy,xx=np.mgrid[:512,:512];m=poly(SHAPE[view])&(own|(yy>128))
+def torso(c,view,t,free=False):
+    """소매를 뗀 몸통 그림. 팔에 가렸던 자리와 겨드랑이 주름은 바탕색으로 채운다. free는 무늬가 있거나 깃이 달린 옷: 무늬를 지우지 않고 깃을 남긴다"""
+    own=M.split(c);o=c.copy();lum=c.astype(int).sum(-1);o[~own]=t['base'];yy,xx=np.mgrid[:512,:512];m=poly(SHAPE[view])&(own|(yy>128))|free&own&(abs(xx-256)<58)&(yy<135)
     edge=binary_dilation(~own,iterations=9)&(lum<sum(t['base'])*.93)&(yy>112)&(yy<330);o[edge]=t['base']      # 팔과 닿던 선
-    for x,y,w,h in BLANK[view]:q=np.zeros(m.shape,bool);q[y:y+h,x:x+w]=True;o[q&(lum<sum(t['base'])*.97)]=t['base']
+    if free:o[(E(poly(SHAPE[view]))<15)&(yy>124)&(yy<326)&(lum<sum(t['base'])*.8)]=t['base'];o[(E(poly(SHAPE[view]))<34)&(yy>210)&(yy<334)&(lum<sum(t['base'])*.6)]=t['base']          # 소매와 닿던 옆구리 선
+    for x,y,w,h in () if free else BLANK[view]:q=np.zeros(m.shape,bool);q[y:y+h,x:x+w]=True;o[q&(lum<sum(t['base'])*.97)]=t['base']
     return o,m
 def matrix(act,i):
     a,cx,cy,sx,sy=TORSO.get((act,i),(0,256,240,1,1));c,s=np.cos(a),np.sin(a);A=np.array([[c*sx,-s*sy],[s*sx,c*sy]]);return A,np.array([cx,cy])-A@[256,240]
@@ -102,8 +103,8 @@ def sleeve(arm,p,length,puff=11,cap=37):
     cut=E(~beyond)<E(~core)+1.5;m&=~(cut&(np.hypot(xx-p[0],yy-p[1])>cap*.8));m=gaussian_filter(m.astype(float),4)>.5
     z,_=label(m);m=z==z[min(511,int(p[1])),min(511,int(p[0]))]
     return m,d,E(~beyond) if beyond.any() else np.full(m.shape,999.)
-def scene(c,ref,view,act,i,t,length=84,line=7):
-    A,mv=matrix(act,i);o,m=torso(c,view,t);art=move(o,A,mv,1,0);l=M.man(ref);out=ref.copy();yy,xx=np.mgrid[:512,:512];inv=np.linalg.inv(A);lx,ly=(inv[k,0]*(xx-mv[0])+inv[k,1]*(yy-mv[1]) for k in(0,1))
+def scene(c,ref,view,act,i,t,length=84,line=7,free=False):
+    A,mv=matrix(act,i);o,m=torso(c,view,t,free);art=move(o,A,mv,1,0);l=M.man(ref);out=ref.copy();yy,xx=np.mgrid[:512,:512];inv=np.linalg.inv(A);lx,ly=(inv[k,0]*(xx-mv[0])+inv[k,1]*(yy-mv[1]) for k in(0,1))
     body=move(gaussian_filter(m.astype(float),1),A,mv)>.5;z,_=label(binary_opening(l==1,disk(9)));n=np.bincount(z.ravel());n[0]=0;body|=binary_dilation(binary_closing(z==n.argmax(),iterations=6),iterations=7)&(ly>170)&(ly<336);body=gaussian_filter(body.astype(float),5)>.5
     own=move(gaussian_filter(m.astype(float),1),A,mv)>.5;fall=body&(ly>170);down=(A@[0,1])/np.hypot(*(A@[0,1]))
     for s in range(6,170,6):fall|=np.roll(body&(ly>170),tuple(int(round(v*s)) for v in down[::-1]),(0,1))                  # 배보다 아래는 곧게 떨어진다
@@ -140,9 +141,9 @@ def scene(c,ref,view,act,i,t,length=84,line=7):
     for k,q in ((3,0),(1,1)):e=(cloth==k)&(S[q][2]<=20);e=e if e.any() else cloth==k;tips.append((xx[e].mean(),yy[e].mean()) if e.any() else P[q]+[0,60])
     return out,z.astype('uint8'),lines(view,A,mv,P,tips)
 def job(a):return scene(*a)
-def main(name,length=84):
+def main(name,length=84,free=False):
     """동작 24칸을 그리고, 서 있는 여섯 칸을 더한 30칸의 구역과 좌표를 돌려준다"""
-    S=stood(name);T={v:tones(c) for v,c in S.items()};keys=[(act,i) for act in ACTS for i in range(6)];refs={act:M.cells(BASE/act/f'{f}.png') for act,f in ACTS.items()};jobs=[(S[VIEW(act,i)],refs[act][i],VIEW(act,i),act,i,T[VIEW(act,i)],length) for act,i in keys]
+    S=stood(name);T={v:tones(c) for v,c in S.items()};keys=[(act,i) for act in ACTS for i in range(6)];refs={act:M.cells(BASE/act/f'{f}.png') for act,f in ACTS.items()};jobs=[(S[VIEW(act,i)],refs[act][i],VIEW(act,i),act,i,T[VIEW(act,i)],length,7,free) for act,i in keys]
     with ProcessPoolExecutor(4) as pool:got=dict(zip(keys,pool.map(job,jobs)))
     for act,f in ACTS.items():d=BASE/act/'wear';d.mkdir(exist_ok=True);Image.fromarray(np.concatenate([np.concatenate([got[act,k+h][0] for h in range(3)],1) for k in(0,3)])).save(d/f'{name}-{f}.png')
     out={k:v[1:] for k,v in got.items()};a=np.asarray(Image.open(BASE/f'wear/{name}.png').convert('RGB'));yy,xx=np.mgrid[:512,:512]

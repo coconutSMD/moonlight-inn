@@ -3,3 +3,4 @@
 .superpowers/
 __pycache__/
 tools/archery/node_modules/
+tools/kart/node_modules/
