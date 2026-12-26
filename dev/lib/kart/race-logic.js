@@ -97,7 +97,7 @@ function newKart(track,along=-7){
   return {x:p.x,z:p.z,a:p.a,way:p.a,v:0,slip:0,node:at.node,side:0,trackA:p.a,prog:along,
     drifting:false,driftDir:0,driftTime:0,driftPeak:0,held:0,kick:0,spin:0,grip:1,bleed:0,easy:0,daze:0,stuck:0,jolt:0,joltSide:1,cut:false,cutTime:0,cutPart:1,locked:false,wait:0,push:0,loose:0,off:0,swift:false,carry:0,carryDir:0,early:0,anti:0,back:0,brief:false,still:0,earned:false,flip:false,flipRest:0,gain:0,lost:0,
     gauge:0,charge:0,slots:0,boost:0,mini:0,minis:0,start:0,window:0,tap:0,link:0,links:0,dtap:0,twice:0,settle:0,ended:0,follow:0,after:false,over:false,rate:1,glide:0,driftV:0,auto:false,
-    hit:0,offroad:false,idle:false,steer:0,events:[]};
+    hit:0,offroad:false,idle:false,wrongWay:false,astray:0,steer:0,events:[]};
 }
 // 순간 부스터 n개를 쌓는다. 잠깐 안에 쓰지 않으면 사라진다.
 function stack(k,n){k.minis=Math.min(TUNE.miniMax,k.minis+n);k.window=TUNE.miniWindow;k.events.push('window');}
@@ -290,12 +290,15 @@ function stepKart(track,k,input,dt){
   let moved=at.along-((k.prog%track.length)+track.length)%track.length;
   if(moved>track.length/2)moved-=track.length;if(moved<-track.length/2)moved+=track.length;
   k.prog+=moved;k.node=at.node;k.side=at.side;k.trackA=at.a;k.offroad=Math.abs(at.side)>T.half;
-  k.wrongWay=k.v>6&&k.hit<=0&&Math.abs(wrap(k.a-at.a))>2&&Math.abs(wrap(k.way-at.a))>1.6;
+  // 되돌아가라는 표시: 앞으로 몰면서 .3초 넘게 거꾸로 가면 켠다. 벽에 닿거나 미끄러져도 그대로 두고, 코가 길 쪽을 보거나 다시 앞으로 가야 끈다.
+  const nose=Math.abs(wrap(k.a-at.a)),run=k.v*Math.cos(k.way-at.a);
+  k.astray=(k.wrongWay?nose<1.1||run>3:k.v>0&&run<-6&&nose>1.4)?k.astray+dt:0;
+  if(k.astray>(k.wrongWay?.15:.3)){k.wrongWay=!k.wrongWay;k.astray=0;}
 }
 function resetKart(track,k){
   const p=pointAt(track,k.prog);
   Object.assign(k,{x:p.x,z:p.z,a:p.a,way:p.a,v:0,slip:0,side:0,drifting:false,cut:false,flip:false,spin:0,kick:0,grip:1,bleed:0,easy:0,daze:0,early:0,charge:0,boost:0,mini:0,minis:0,start:0,window:0,tap:0,link:0,links:0,dtap:0,settle:0,ended:0,hit:0,steer:0,
-    stuck:0,jolt:0,locked:false,wait:0,push:0,anti:0,back:0,still:0,earned:false,held:0,driftTime:0,driftPeak:0,twice:0,follow:0,glide:0,wrongWay:false});
+    stuck:0,jolt:0,locked:false,wait:0,push:0,anti:0,back:0,still:0,earned:false,held:0,driftTime:0,driftPeak:0,twice:0,follow:0,glide:0,wrongWay:false,astray:0});
 }
 
 // ---- 한 판 ----

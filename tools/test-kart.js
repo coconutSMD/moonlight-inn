@@ -55,6 +55,24 @@ const run = (race, seconds, input) => {
   for (let i = 0; i < 4; i++) { run(race, 2, {}); run(race, 5, { gas: false, brake: true }); }
   assert.deepEqual([race.lapTimes.length, race.done], [0, false]);
 }
+// 거꾸로 달리는 동안에는 벽에 부딪혀도 되돌아가라는 표시가 꺼지지 않는다. 앞으로 달리거나 뒤로 물러날 때는 뜨지 않고, 길로 돌아오면 바로 꺼진다.
+{
+  const { a, x, z } = pointAt(track, 300), race = running({ x, z, a: a + Math.PI, way: a + Math.PI, prog: 300, v: 30, node: Race.locate(track, x, z).node });
+  let hits = 0;
+  run(race, .5, {});
+  for (let i = 0; i < 6 / STEP; i++) {
+    const k = race.kart, aim = pointAt(track, k.prog - 30, i % 240 < 120 ? 14 : -14);
+    stepRace(race, { ...HANDS_OFF, steer: Math.sign(Race.wrap(Math.atan2(aim.x - k.x, aim.z - k.z) - k.way)) }, STEP);
+    hits += k.events.splice(0).filter(name => name === 'hit').length;
+    if (Math.abs(Race.wrap(k.a - k.trackA)) > 1.4) assert.ok(k.wrongWay, `${i} 표시가 꺼졌다`);
+  }
+  assert.ok(hits > 0, '벽에 닿아 보지 못했다');
+  resetKart(track, race.kart);
+  assert.equal(race.kart.wrongWay, false);
+  assert.equal(run(running({ v: 0 }), 3, { gas: false, brake: true }).wrongWay, false);
+  const forward = newRace(track, 2), driver = newPilot(2);
+  while (!forward.done && forward.time < 200) { stepRace(forward, pilot(track, forward.kart, driver), STEP); assert.ok(!forward.kart.wrongWay); }
+}
 // 출발 부스터: 신호에 맞춰 눌러야 켜진다. 버튼이 켜지자마자 누르면 그 판에는 다시 눌러도 나오지 않는다.
 for (const [taps, works] of [[[0], true], [[-TUNE.startWindow + .02], true], [[-TUNE.startWindow - .1], false], [[-.6, 0], false], [[TUNE.startWindow + .05], false], [[-2, 0], true]]) {
   const race = newRace(track, 2), left = [...taps];
