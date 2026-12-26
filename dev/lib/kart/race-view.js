@@ -191,7 +191,7 @@ let wide=1;
 function reach(n){if(Math.abs(n-wide)<.02)return;wide=n;const b=BOX*n;Object.assign(sun.shadow.camera,{left:-b,right:b,top:b,bottom:-b,far:95+95*n});sun.shadow.camera.updateProjectionMatrix();sun.shadow.normalBias=.06*n;}
 // t초의 카트 모습: 드론이 도는 동안 바퀴를 돌려 보고, 뒤쪽을 지날 때 불꽃을 한 번 뿜는다
 const BLOW=.72,PUFF=.93;
-function act1(k,t){const o=Object.create(k),u=(t-ROUND)/TURN;if(u>0){o.steer=STEER(u);if(u>BLOW&&u<PUFF)o.start=1;}return o;}
+function act1(k,t){const o=Object.create(k),u=(t-ROUND)/TURN;if(u>0){o.steer=STEER(u);o.gaze=0;if(u>BLOW&&u<PUFF)o.start=1;}return o;}
 // t초의 카메라. 뒤따르는 카메라가 이미 놓인 자리(cam)를 마지막 자리로 쓴다
 function shoot(k,t){
   const homeFov=cam.fov,u=clamp((t-ROUND)/TURN),w=smooth((t-ROUND)/1.2),tall=cam.aspect<1;SKY.copy(cam.position);
@@ -223,13 +223,35 @@ resize();
 // 멀리 있는 풍경은 색을 조금 가라앉혀 카트와 앞길이 먼저 눈에 들어오게 한다
 for(const q of [kart.root,ghost.root])q.traverse(o=>{for(const m of [o.material].flat())if(m)m.userData.far=true;});
 const clear={value:1};
+// 그림자 가장자리는 열여섯 번 재어 부드럽게 만든다. 둘레 여섯 곳이 모두 볕이거나 모두 그늘이면 더 재지 않는다. 겉모습은 같고 계산은 훨씬 적다.
+const SHADE=`#include <shadowmap_pars_fragment>
+#if defined(USE_SHADOWMAP)&&NUM_DIR_LIGHT_SHADOWS>0
+float quickShadow(sampler2D m,vec2 size,float power,float bias,float radius,vec4 at){
+  vec3 p=at.xyz/at.w;p.z+=bias;if(p.x<0.||p.x>1.||p.y<0.||p.y>1.||p.z>1.)return 1.;
+  vec2 t=1./size,o=p.xy-fract(p.xy*size+.5)*t;
+  float n=texture2DCompare(m,o-t,p.z)+texture2DCompare(m,o+vec2(2.,-1.)*t,p.z)+texture2DCompare(m,o+vec2(-1.,2.)*t,p.z)+texture2DCompare(m,o+2.*t,p.z)+texture2DCompare(m,o,p.z)+texture2DCompare(m,o+t,p.z);
+  return n<.5?1.-power:n>5.5?1.:getShadow(m,size,power,bias,radius,at);
+}
+#define getShadow quickShadow
+#endif`;
 scene.traverse(o=>{for(const m of [o.material].flat())if(m&&m.fog&&!m.isShaderMaterial&&!m.userData.far){m.userData.far=true;const was=m.onBeforeCompile,key='far'+m.customProgramCacheKey();
-  m.onBeforeCompile=(q,g)=>{was.call(m,q,g);q.uniforms.clear=clear;q.fragmentShader='uniform float clear;\n'+q.fragmentShader.replace('#include <fog_fragment>','#ifdef USE_FOG\n{vec3 c=gl_FragColor.rgb;gl_FragColor.rgb=mix(c,vec3(dot(c,vec3(.3,.59,.11)))*1.03,mix(.12,.4,smoothstep(13.,75.,vFogDepth/clear)));}\n#endif\n#include <fog_fragment>');};m.customProgramCacheKey=()=>key;}});
+  m.onBeforeCompile=(q,g)=>{was.call(m,q,g);q.uniforms.clear=clear;q.fragmentShader='uniform float clear;\n'+q.fragmentShader.replace('#include <shadowmap_pars_fragment>',SHADE).replace('#include <fog_fragment>','#ifdef USE_FOG\n{vec3 c=gl_FragColor.rgb;gl_FragColor.rgb=mix(c,vec3(dot(c,vec3(.3,.59,.11)))*1.03,mix(.12,.4,smoothstep(13.,75.,vFogDepth/clear)));}\n#endif\n#include <fog_fragment>');};m.customProgramCacheKey=()=>key;}});
 const X=new T.Vector3(),Y=new T.Vector3(),C=new T.Vector3();
+cam.shade={c:new T.Vector3(),u:new T.Vector3(),v:new T.Vector3(),b:BOX}; // 그림자 상자의 가운데, 두 축, 반 너비
+// 그림자를 끈다. 이미 그리기 시작했으면 재질을 다시 만들지 않도록(몇 초 멈춘다) 받는 쪽만 끈다.
+let dark=false,warmed=false,turn3=0;
+function unshade(){dark=true;if(!warmed){sun.castShadow=false;return;}renderer.shadowMap.autoUpdate=false;scene.traverse(o=>{o.receiveShadow=false;});}
 return {resize,H,snap,kart,ghost,scene,cam,renderer,filmLength:END,filmWarm:[ROUND+TURN*(BLOW+.03),ROUND+TURN*.4,0],diveAt:DIVE,blowAt:ROUND+TURN*BLOW,
   follow(m){follow=m;},dress:make.dress,
   // 느린 기기에서는 그리는 크기를 줄이고, 그래도 느리면 그림자를 끈다.
-  lighter(){if(ratio>.7)ratio-=.15;else if(sun.castShadow){sun.castShadow=false;}else if(ratio>.5)ratio-=.1;else return false;resize();return true;},
+  lighter(){if(ratio>.7)ratio-=.15;else if(!dark)unshade();else if(ratio>.5)ratio-=.1;else return false;resize();return true;},
+  // 막 뒤에서 모든 것을 작게 한 번 그려, 달리는 도중에 재질과 그림을 처음 올리느라 멈칫하지 않게 한다
+  warm(k){
+    const was=[];renderer.setPixelRatio(.1);renderer.setSize(w,h,false);cam.whole=true;ghost.show(true);this.draw(k,.001,{ghostPose:{...k,x:k.x+9}});
+    scene.traverse(o=>{was.push([o,o.visible,o.frustumCulled,o.count,o.castShadow]);if(o.lit!==undefined){o.castShadow=true;o.lit=o.all=Math.max(1,o.all);}o.visible=true;o.frustumCulled=false;if(o.isInstancedMesh&&!o.count)o.count=1;});
+    signal.maps.forEach(m=>renderer.initTexture(m));renderer.render(scene,cam);for(const [o,v,f,n,c] of was){o.visible=v;o.frustumCulled=f;o.castShadow=c;if(o.isInstancedMesh)o.count=n;}
+    cam.whole=false;ghost.show(false);warmed=true;resize();
+  },
   // 다음 판을 위해 무대를 걷는다
   clear(){for(const n in setups)delete setups[n];if(acting)seat('');confetti.visible=false;party.visible=deck.group.visible=false;},
   destroy(){renderer.dispose();renderer.forceContextLoss();},
@@ -258,10 +280,10 @@ return {resize,H,snap,kart,ghost,scene,cam,renderer,filmLength:END,filmWarm:[ROU
     if(film!==null)shoot(k,film);else if(wide!==1||cam.reach!==1){cam.reach=1;reach(1);}
     cam.updateProjectionMatrix();cam.updateMatrixWorld();
     const y=stage?setups[stage].floor:H(k.x,k.z)+.1;kart.pose(k,y,stage?0:pitchAt(k),dt,time);if(stage){act(dt);if(!calm){const j=Math.abs(Math.sin(time*5))*clamp((since-1)/.4);kart.body.position.y+=j*S.hop*.36;kart.body.rotation.z+=Math.sin(time*5)*.025*clamp((since-1)/.4);}}else mark(k);if(!stage)emit(k,dt);drift(dt);
-    drop.visible=!sun.castShadow;drop.position.set(k.x,y+.03,k.z);drop.rotation.set(-Math.PI/2,0,k.a);
+    drop.visible=dark;drop.position.set(k.x,y+.03,k.z);drop.rotation.set(-Math.PI/2,0,k.a);
     // 그림자 상자를 카트 앞쪽에 맞추되, 한 점 단위로 옮겨 그림자가 떨리지 않게 한다.
     const grid=BOX*wide*2/2048*4;const far=stage?2:film!==null?mix(16,2,around(film)):16;C.set(k.x+Math.sin(yaw)*far,y,k.z+Math.cos(yaw)*far);if(film!==null)C.lerp(CF.set(mix(LK.x,cam.position.x,.35),y,mix(LK.z,cam.position.z,.35)),clamp((wide-1)*4));X.set(SUN.z,0,-SUN.x).normalize();Y.crossVectors(SUN,X);const a=C.dot(X),b=C.dot(Y);C.addScaledVector(X,Math.round(a/grid)*grid-a).addScaledVector(Y,Math.round(b/grid)*grid-b);
-    sun.target.position.copy(C);sun.position.copy(C).addScaledVector(SUN,95*wide);
+    cam.shade.c.copy(C);cam.shade.u.copy(X);cam.shade.v.copy(Y);cam.shade.b=BOX*wide;sun.target.position.copy(C);sun.position.copy(C).addScaledVector(SUN,95*wide);
     trail(k,big);ringAge+=dt*2.6;kart.body.updateWorldMatrix(true,false);const jet=X.set(0,.55,-2.05).applyMatrix4(kart.body.matrixWorld);
     burst.visible=ringAge<1&&!calm;if(burst.visible){const out=1-(1-ringAge)**2.2;burst.position.set(k.x-Math.sin(k.way)*out*2,H(k.x,k.z)+.16,k.z-Math.cos(k.way)*out*2);burst.rotation.x=0;burst.scale.setScalar(big?3.6+out*6.6:2.8+out*3.2);burst.material.opacity=Math.min(big?.9:.7,(1-ringAge)*1.5);}
     star.visible=boosting>0&&ringAge<.34&&!calm;if(star.visible){const t=ringAge/.34;star.position.copy(jet);star.quaternion.copy(cam.quaternion).multiply(FQ.setFromEuler(FE.set(0,0,.2+t*.5)));star.scale.setScalar((film!==null?1.5:big?3.2:2.2)*(.6+.55*Math.sin(Math.min(1,t*1.5)*Math.PI/2)));star.material.opacity=.95*(1-t**3);star.material.color.set(big?'#fff1b8':'#e4f7ff');}
@@ -272,7 +294,8 @@ return {resize,H,snap,kart,ghost,scene,cam,renderer,filmLength:END,filmWarm:[ROU
     cam.kart=film!==null?null:k;world.step(time,cam,stage?setups[stage].at.map(g=>g.who):null);
     pMat.uniforms.zoom.value=renderer.domElement.height/2/Math.tan(cam.fov*Math.PI/360);
     const fog=scene.fog,near=fog.near,far2=fog.far;clear.value=1+((cam.reach||1)-1)*1.6;fog.near*=clear.value;fog.far*=clear.value;
+    if(!dark)renderer.shadowMap.autoUpdate=wide<2||turn3++%3===0; // 하늘 높이 떠 있을 때는 그림자를 세 장에 한 번만 새로 그린다
     renderer.render(scene,cam);fog.near=near;fog.far=far2;
   },
-  info:()=>({calls:renderer.info.render.calls,triangles:renderer.info.render.triangles,ratio,shadow:sun.castShadow})};
+  info:()=>({calls:renderer.info.render.calls,triangles:renderer.info.render.triangles,ratio,shadow:!dark})};
 };

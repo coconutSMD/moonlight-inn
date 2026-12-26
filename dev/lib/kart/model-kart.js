@@ -173,8 +173,8 @@ const make=function(ghost=false){
       const hum=Math.min(1,Math.abs(k.v)/25)*(k.offroad?.03:.004);
       body.rotation.z=turnZ;push+=(power-push)*ease(9);body.rotation.x=-.06*push+clamp(dip,-.16,.16);body.position.y=Math.sin(time*47)*hum+hop;
       roll+=k.v*dt;for(const w of wheels){w.spin.rotation.x=roll/w.r;if(w.front)w.g.rotation.y=clamp(k.steer*.42-k.slip*.55,-.6,.6);}
-      // 운전: 꺾는 쪽으로 몸을 기울이고 고개를 돌린다. 드리프트 중에는 운전대를 반대로 푼다.
-      grip+=(clamp(k.steer*1.25-k.slip*1.5,-1.7,1.7)-grip)*ease(13);sway+=(clamp(k.steer*.36+k.slip*.12,-.42,.42)-sway)*ease(10);look+=(clamp(k.steer*.34+k.slip*.3,-.6,.6)-look)*ease(9);nod+=((k.v<0?.1:0)-push*.16-nod)*ease(7);
+      // 운전: 꺾는 쪽으로 몸을 기울이고 고개를 돌린다. 드리프트 중에는 운전대를 반대로 푼다. 시작 애니메이션(gaze 0)에서는 앞만 본다.
+      grip+=(clamp(k.steer*1.25-k.slip*1.5,-1.7,1.7)-grip)*ease(13);const gaze=k.gaze??1;sway+=(clamp(k.steer*.36+k.slip*.12,-.42,.42)*gaze-sway)*ease(10);look+=(clamp(k.steer*.34+k.slip*.3,-.6,.6)*gaze-look)*ease(9);nod+=((k.v<0?.1:0)-push*.16-nod)*ease(7);
       spinner.rotation.z=-grip;rider.rotation.order='YXZ';rider.rotation.set(-.1*push+.04,sway*.35,-sway);skull.rotation.order='YXZ';skull.rotation.set(nod+.05+Math.sin(time*9)*.012,look,sway*.5);
       rider.updateMatrix();const back=rider.matrix.clone().invert();
       for(const m of arms){const s=m.s,a=(s>0?0:Math.PI)+grip*.55*-1;

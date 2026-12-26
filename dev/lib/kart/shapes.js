@@ -16,6 +16,17 @@ function part(geo,{at=[0,0,0],turn=[0,0,0],size=1,color='#ffffff',paint=null,uv=
   g.setAttribute('color',new T.BufferAttribute(col,3));return g;
 }
 const join=list=>{const g=list.length>1?T.mergeGeometries(list):list[0];g.computeBoundingSphere();return g;};
+// 멀리서 볼 가벼운 모형. 한 변이 size인 칸 안에서 색이 비슷한 꼭짓점을 하나로 모으고, 납작해진 면은 버린다
+function coarse(geo,size){
+  const names=['position','normal','color'],from=names.map(n=>geo.attributes[n]),out=[[],[],[]],sum=[],cells=new Map(),at=[],index=[];
+  for(let i=0;i<from[0].count;i++){
+    const v=from.map(a=>[a.getX(i),a.getY(i),a.getZ(i)]),key=v[0].map(x=>Math.round(x/size))+'/'+v[2].map(x=>Math.round(x*2.5));let k=cells.get(key);
+    if(k===undefined){cells.set(key,k=sum.length);sum.push([0,v.map(()=>[0,0,0])]);}
+    const s=sum[k];s[0]++;v.forEach((a,j)=>a.forEach((x,c)=>{s[1][j][c]+=x;}));at.push(k);}
+  for(const [n,v] of sum){out[0].push(...v[0].map(x=>x/n));const l=Math.hypot(...v[1])||1;out[1].push(...v[1].map(x=>x/l));out[2].push(...v[2].map(x=>x/n));}
+  const ix=geo.index,n=ix?ix.count:from[0].count;for(let i=0;i<n;i+=3){const [a,b,c]=[0,1,2].map(j=>at[ix?ix.getX(i+j):i+j]);if(a!==b&&b!==c&&a!==c)index.push(a,b,c);}
+  const g=new T.BufferGeometry();names.forEach((k,j)=>g.setAttribute(k,new T.Float32BufferAttribute(out[j],3)));g.setIndex(index);g.computeBoundingSphere();return g;
+}
 // 단면을 z 방향으로 이어 만든 매끈한 몸통. rings: [z, 가운데x, 가운데y, 반폭, 반높이, 모난 정도]
 function loft(rings,{seg=28,steps=6}={}){
   const pos=[],index=[],at=(k,i)=>rings[clamp(i,0,rings.length-1)][k];let rows=0;
@@ -54,5 +65,5 @@ function rim(mat,color='#ffffff',power=3,amount=.35){
   mat.onBeforeCompile=s=>{s.uniforms.rimC={value:c};s.fragmentShader='uniform vec3 rimC;\n'+s.fragmentShader.replace('#include <opaque_fragment>','outgoingLight+=rimC*pow(1.-saturate(dot(normalize(vViewPosition),normal)),'+power.toFixed(1)+');\n#include <opaque_fragment>');};
   mat.customProgramCacheKey=()=>'rim'+power;return mat;
 }
-return {T,TAU,mix,clamp,smooth,rnd,part,join,loft,lathe,tube,rounded,surface,blob,paint,rim,reseed(n){seed=n;}};
+return {T,TAU,mix,clamp,smooth,rnd,part,join,coarse,loft,lathe,tube,rounded,surface,blob,paint,rim,reseed(n){seed=n;}};
 })(window.KartKit);

@@ -44,7 +44,7 @@ const {root:keeper,swing}=crowd.guest('ginkgo');box.add(keeper);const FOOT=1.44,
 let lit=-1,hop=9;
 const UP=9,back=x=>1+2.2*(x-1)**3+1.2*(x-1)**2;
 // t는 출발까지 남은 시간(음수)에서 출발 뒤(양수)로 흐른다.
-return {root,step(t,dt){
+return {root,maps:[off,hot,go],step(t,dt){
   if(t===null||t>1.6){root.visible=false;lit=-1;return;}
   root.visible=true;
   const n=t<-3?0:t<-2?1:t<-1?2:t<0?3:4;

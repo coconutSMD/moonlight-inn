@@ -66,7 +66,7 @@ return function createKartGame({brush='',calm=false,light=false,audio=()=>null,v
   }
   // 태블릿이 앱을 떠난 사이 그림 메모리를 거둬 가면 장면을 다시 세운다. 그동안 시간은 흐르지 않는다.
   function revive(){
-    try{build();size='';view.snap(race.kart);fit();last=0;return true;}
+    try{build();size='';view.warm(race.kart);view.snap(race.kart);fit();last=0;return true;}
     catch{const o=opts;leave();o.onFail();return false;}
   }
   // 놀이 칸의 크기가 바뀌면 화소를 다시 잡고 바로 한 장 그린다(크기를 바꾼 캔버스는 비어 있다)
@@ -241,8 +241,8 @@ return function createKartGame({brush='',calm=false,light=false,audio=()=>null,v
     const show=opts.film&&!calm;mode=show?'film':'race';hudBox.hidden=show;
     field.append(canvas,root);size='';view.clear();view.snap(race.kart);
     fit();
-    // 처음 보는 장면에서 멈칫하지 않도록 막을 걷기 전에 몇 장을 미리 그려 둔다
-    const cover=$('cover');if(!cover.classList.contains('gone')){if(show){for(const at of view.filmWarm)view.draw(race.kart,.001,{film:at});draw(.001);}cover.classList.add('gone');}
+    // 처음 보는 장면에서 멈칫하지 않도록 막을 걷기 전에 모두 한 번 그려 둔다
+    const cover=$('cover');if(!cover.classList.contains('gone')){view.warm(race.kart);if(show){for(const at of view.filmWarm)view.draw(race.kart,.001,{film:at});draw(.001);}cover.classList.add('gone');}
     if(!show)hud(race.kart);watch?.observe(field);listen(true);sound.open();raf=requestAnimationFrame(frame);
   }
   // 시작 애니메이션이 끝나거나 화면을 누르면 신호등으로 넘어간다
@@ -271,6 +271,8 @@ return function createKartGame({brush='',calm=false,light=false,audio=()=>null,v
       for(const e of race.kart.events.splice(0))if(!out)EVENTS[e]?.();
     }
   }
+  // 1초 넘게 버벅이면 그리는 크기를 한 단계 줄인다. 시작 애니메이션에서 미리 맞춰(하늘에서 보는 처음 2초는 빼고), 달릴 때는 화면이 바뀌지 않게 한다.
+  function pace(dt){slow=dt>.026?slow+dt:Math.max(0,slow-dt*.5);if(slow>1.2){slow=0;view.lighter();}}
   function frame(now){
     raf=requestAnimationFrame(frame);
     if(!root.isConnected){leave();return;} // 결과 창에서 다른 화면으로 넘어갔다
@@ -278,11 +280,10 @@ return function createKartGame({brush='',calm=false,light=false,audio=()=>null,v
     if(paused||hold()||!dt||lost&&!revive())return;
     if(mode==='film'){
       const was=film,hit=t=>was<t&&film>=t;film+=dt;if(hit(view.blowAt)){sound.whoosh(.8,.3);buzz(25);}if(hit(view.diveAt))sound.whoosh(3,.16);
-      if(film>=view.filmLength)roll();opts.onTime(0);
+      if(film>=view.filmLength)roll();opts.onTime(0);if(film>2)pace(dt);
     }else if(mode==='race'){
       go(dt);hud(race.kart);if(!race.done&&!out){sound.run(race.kart);opts.onTime(Math.max(0,race.time));}
-      // 1초 넘게 버벅이면 그리는 크기를 한 단계 줄인다.
-      slow=dt>.026?slow+dt:Math.max(0,slow-dt*.5);if(slow>1.2){slow=0;view.lighter();}
+      pace(dt);
     }else climb(dt);
     if(!opts)return;draw(dt);
     if(mode==='stage'&&$('wipe').classList.contains('shut')&&++ready>2)$('wipe').className='kt-wipe open';

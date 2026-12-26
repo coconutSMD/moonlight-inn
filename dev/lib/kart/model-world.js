@@ -43,11 +43,46 @@ const sky=new T.Group();scene.add(sky);
   g.setAttribute('color',new T.Float32BufferAttribute(col,3));g.computeVertexNormals();add(g,lambert({map:grass}));
 }
 
-// ---- 여러 번 쓰는 모형을 구역별로 묶어 그린다 ----
-// far: 이보다 멀면 그리지 않는다(작은 것들)
+// ---- 여러 번 쓰는 모형을 한 번에 그린다 ----
+// 화면과 그림자 상자에 걸리는 것만 앞자리로 모은다. 그림자가 지는 것(lit)을 맨 앞에 두어 그림자를 그릴 때는 거기까지만 그린다.
+const packs=[];
+function sight(cam){ // 카메라에 보이는 범위의 옆면 네 개와 앞면. 안쪽이 +
+  const e=M.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse).elements;
+  return [[0,1],[0,-1],[1,1],[1,-1],[2,1]].map(([r,s])=>{const p=[0,4,8,12].map(c=>e[c+3]+s*e[c+r]),l=Math.hypot(p[0],p[1],p[2]);return p.map(v=>v/l);});
+}
+const seen=(P,s)=>{for(const p of P)if(p[0]*s.x+p[1]*s.y+p[2]*s.z+p[3]<-s.r)return false;return true;};
+// 해 쪽에서 본 그림자 상자 안인지
+const shaded=(o,s)=>{const x=s.x-o.c.x,y=s.y-o.c.y,z=s.z-o.c.z,b=o.b+s.r;return Math.abs(x*o.u.x+y*o.u.y+z*o.u.z)<b&&Math.abs(x*o.v.x+y*o.v.y+z*o.v.z)<b;};
+const ball=l=>{const lo=[1e9,1e9,1e9],hi=[-1e9,-1e9,-1e9];for(const s of l)[s.x,s.y,s.z].forEach((v,i)=>{lo[i]=Math.min(lo[i],v-s.r);hi[i]=Math.max(hi[i],v+s.r);});const [x,y,z]=lo.map((v,i)=>(v+hi[i])/2);return {x,y,z,r:Math.max(...l.map(s=>Math.hypot(s.x-x,s.y-y,s.z-z)+s.r))};};
+// far: 이보다 멀면 그리지 않는다(작은 것들). cell(m) 칸을 통째로 켜고 끈다
 function scatter(geo,mat,list,{cast=false,cell=120,get=false,far=0}={}){
-  const cells=new Map();for(const o of list){const k=Math.floor(o.x/cell)+','+Math.floor(o.z/cell);cells.has(k)?cells.get(k).push(o):cells.set(k,[o]);}
-  const c=new T.Color();for(const l of cells.values()){const m=new T.InstancedMesh(geo,mat,l.length);l.forEach((o,i)=>{const s=o.s||1;m.setMatrixAt(i,M.compose(V.set(o.x,o.y,o.z),Q.setFromEuler(E.set(o.t||0,o.r||0,o.q||0,'YXZ')),Array.isArray(s)?S.set(...s):S.setScalar(s)));if(o.c)m.setColorAt(i,c.set(o.c));});m.castShadow=cast;m.receiveShadow=get;m.computeBoundingSphere();scene.add(m);if(far){const b=m.boundingSphere;moving.push((t,cam)=>{m.visible=Math.hypot(b.center.x-cam.position.x,b.center.z-cam.position.z)-b.radius<far*(cam.reach||1);});}}
+  if(!list.length)return;geo.computeBoundingSphere();
+  const m=new T.InstancedMesh(geo,mat,list.length),B=geo.boundingSphere,c=new T.Color(),cells=new Map(),into=(map,k,v)=>map.has(k)?map.get(k).push(v):map.set(k,[v]);
+  list.forEach((o,i)=>{const s=o.s||1;M.compose(V.set(o.x,o.y,o.z),Q.setFromEuler(E.set(o.t||0,o.r||0,o.q||0,'YXZ')),Array.isArray(s)?S.set(...s):S.setScalar(s));m.setMatrixAt(i,M);if(o.c)m.setColorAt(i,c.set(o.c));V.copy(B.center).applyMatrix4(M);into(cells,Math.floor(o.x/cell)+','+Math.floor(o.z/cell),{i,x:V.x,y:V.y,z:V.z,r:B.radius*M.getMaxScaleOnAxis()+.5});});
+  // 칸 안에서 다시 나눈다. 큰 것은 하나씩, 풀처럼 작은 것은 30m씩 함께 켠다
+  const size=(geo.index?geo.index.count:geo.attributes.position.count)/3,sets=[...cells.values()].map(l=>{const near=new Map();for(const s of l)into(near,size>250?s.i:Math.floor(s.x/30)+','+Math.floor(s.z/30),s);return {...ball(l),sets:[...near.values()].map(q=>({...ball(q),at:q.map(s=>s.i)}))};});
+  const from=m.instanceMatrix.array.slice(),hue=m.instanceColor?.array.slice();let was=[];
+  m.receiveShadow=get;m.frustumCulled=false;let all=0,lit=0;m.onBeforeShadow=()=>{m.count=lit;};m.onBeforeRender=()=>{m.count=all;};scene.add(m);
+  packs.push((P,cam)=>{
+    const front=[],back=[];
+    for(const g of sets){if(far&&P&&Math.hypot(g.x-cam.position.x,g.z-cam.position.z)-g.r>=far*(cam.reach||1))continue;
+      const see=!P||seen(P,g),dim=cast&&(!P||cam.shade&&shaded(cam.shade,g));if(!see&&!dim)continue;
+      for(const s of g.sets)if(dim&&(!P||shaded(cam.shade,s)))front.push(s);else if(see&&(!P||seen(P,s)))back.push(s);}
+    const now=front.concat(back);lit=front.reduce((n,s)=>n+s.at.length,0);
+    if(now.length!==was.length||now.some((s,i)=>s!==was[i])){was=now;all=0;
+      for(const s of now)for(const i of s.at){m.instanceMatrix.array.set(from.subarray(i*16,i*16+16),all*16);if(hue)m.instanceColor.array.set(hue.subarray(i*3,i*3+3),all*3);all++;}
+      for(const [q,n] of [[m.instanceMatrix,16],[m.instanceColor,3]])if(q&&all){q.clearUpdateRanges();q.addUpdateRange(0,all*n);q.needsUpdate=true;}}
+    m.count=all;m.visible=all>0;m.castShadow=lit>0;
+  });
+}
+// 코스 전체에 걸친 큰 면을 칸으로 잘라, 보이는 칸만 그린다. 꼭짓점은 함께 쓴다
+function carve(m,cell){
+  const g=m.geometry,p=g.attributes.position,ix=g.index?.array||Uint32Array.from({length:p.count},(_,i)=>i),cells=new Map(),mid=(i,k)=>Math.floor((p.getComponent(ix[i],k)+p.getComponent(ix[i+1],k)+p.getComponent(ix[i+2],k))/3/cell);
+  for(let i=0;i<ix.length;i+=3){const k=mid(i,0)+','+mid(i,2);let l=cells.get(k);if(!l)cells.set(k,l=[]);l.push(ix[i],ix[i+1],ix[i+2]);}
+  for(const l of cells.values()){const q=new T.BufferGeometry(),part=new T.Mesh(q,m.material),lo=new T.Vector3(1e9,1e9,1e9),hi=new T.Vector3(-1e9,-1e9,-1e9);for(const n in g.attributes)q.setAttribute(n,g.attributes[n]);
+    q.setIndex(l);for(const i of l){V.fromBufferAttribute(p,i);lo.min(V);hi.max(V);}
+    const c=lo.clone().add(hi).multiplyScalar(.5);let r=0;for(const i of l)r=Math.max(r,V.fromBufferAttribute(p,i).distanceTo(c));q.boundingSphere=new T.Sphere(c,r);part.castShadow=m.castShadow;part.receiveShadow=m.receiveShadow;scene.add(part);}
+  m.removeFromParent();
 }
 // 길과 길가: 구간마다 다른 바닥, 난간, 절벽은 model-track.js에 있다
 const course=window.createCourse({scene,track,zones,H,env,add,lambert,std,scatter,at,moving,calm});
@@ -130,10 +165,11 @@ add(join(lampFrame),beam,{cast:true});add(join(lamp),new T.MeshBasicMaterial({ve
 }
 // ---- 응원하는 손님: model-crowd.js ----
 window.CROWD.level=m=>road(nodes[Math.round(((m+length)%length)/step)%count]);
-window.createCrowd({scene,track,crowd,land,EDGE,beam,add,placed,calm,moving});
+window.createCrowd({scene,track,crowd,land,EDGE,beam,add,placed,calm,moving,shaded});
+for(const m of [...scene.children])if(m.isMesh&&!m.isInstancedMesh&&!m.renderOrder&&!m.material.transparent&&m.position.lengthSq()===0&&(m.geometry.index?.count||0)>4500){m.geometry.computeBoundingSphere();const r=m.geometry.boundingSphere.radius;if(r>38)carve(m,r>400||!m.castShadow?100:44);}
 // 구간마다 공기 색과 안개가 천천히 바뀐다
 const tint=ZN=>({fog:new T.Color(ZN.fog),air:new T.Color(ZN.air),bounce:new T.Color(ZN.bounce),haze:ZN.haze}),moods=new Map(zones.ZONES.map(z=>[z,tint(z)]));let last=-1;
 function mood(i,snap){const [a,b,t]=zones.blend(i,8),A=moods.get(a),B=moods.get(b),k=snap?1:.06,f=scene.fog;for(const [to,key] of [[f.color,'fog'],[air.color,'air'],[air.groundColor,'bounce']])to.lerp(tmp.copy(A[key]).lerp(B[key],t),k);f.near+=(mix(A.haze[0],B.haze[0],t)-f.near)*k;f.far+=(mix(A.haze[1],B.haze[1],t)-f.far)*k;}
 const tmp=new T.Color();
-return {sky,zoneAt:(x,z)=>zones.zoneOf(zones.near(x,z).i),step(t,cam,stage){const i=zones.near(cam.position.x,cam.position.z).i;mood(i,last<0||Math.abs(i-last)>12&&Math.abs(i-last)<count-12);last=i;sky.position.set(cam.position.x,0,cam.position.z);for(const f of moving)f(t,cam,stage,i);}}; // stage: 무대에 선 손님이 길가에 한 번 더 보이지 않게
+return {sky,zoneAt:(x,z)=>zones.zoneOf(zones.near(x,z).i),step(t,cam,stage){const i=zones.near(cam.position.x,cam.position.z).i;mood(i,last<0||Math.abs(i-last)>12&&Math.abs(i-last)<count-12);last=i;sky.position.set(cam.position.x,0,cam.position.z);for(const f of moving)f(t,cam,stage,i);const P=cam.whole?null:sight(cam);for(const f of packs)f(P,cam);}}; // stage: 무대에 선 손님이 길가에 한 번 더 보이지 않게
 };
