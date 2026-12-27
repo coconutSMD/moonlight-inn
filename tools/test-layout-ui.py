@@ -2001,37 +2001,56 @@ def check_challenge_kart(browser, url):
 
 
 def check_sound_settings(browser, url):
-    """음소거를 계승하고, 효과음과 배경음악을 각각 다시 켜고 저장한다."""
-    ctx, page, _ = open_ticket_page(browser, url, inn=8, yardGuide="read")
+    """일반 메뉴에서는 소리가 나지 않고 미니게임을 떠나면 예약음도 멈춘다."""
+    ctx, page, _ = open_ticket_page(browser, url, inn=3, minigameGuides={"shisen": True},
+                                    guestWorld={"bagUnlocked": True}, keeper={"lv": 40, "hp": 80, "expScale": 2})
     try:
-        page.evaluate("localStorage.setItem('test:codex:moonlight-inn-v1:dev:music-volume', '0')")
-        page.reload()
         settings = page.locator('#top [data-act=settings]')
         music, effects = page.locator('#music-volume'), page.locator('#effect-volume')
-        settings.tap()
-        expect(music).to_have_value("0")
-        expect(effects).to_have_value("0")
         page.evaluate("""() => {
-            window.clicks = 0;
+            window.sounds = [];
+            window.voices = new Set();
             const start = AudioBufferSourceNode.prototype.start;
             AudioBufferSourceNode.prototype.start = function(...args) {
-                clicks++;
+                sounds.push(Boolean(document.querySelector('[data-adventure-playing]')));
+                voices.add(this);
+                this.addEventListener('ended', () => voices.delete(this));
                 return start.apply(this, args);
             };
         }""")
-        with page.expect_response(lambda r: '/audio/common/confirm-' in r.url and r.ok):
-            effects.tap()
-        effects.fill('38')
-        page.wait_for_function("() => clicks > 0")
+        settings.tap()
+        expect(music).to_have_value("35")
+        expect(effects).to_have_value("35")
+        music.fill('0')
+        effects.fill('49')
         expect(music).to_have_value("0")
-        music.fill('24')
-        expect(effects).to_have_value("38")
+        page.locator('#layer .inn-close').first.tap()
+        page.locator('.village-board').tap()
+        page.locator('[data-act=adventure]').tap()
+        page.locator('.adv-go').tap()
+        page.wait_for_timeout(300)
+        assert page.evaluate("sounds.length") == 0
+        page.evaluate("""() => {
+            const random = Math.random;
+            let rolls = 2;
+            Math.random = () => rolls-- > 0 ? .6 : random();
+            try {document.querySelector('[data-act=adv-play]').click()} finally {Math.random=random}
+        }""")
+        expect(page.locator('.shisen.ready')).to_be_visible(timeout=15000)
+        page.wait_for_function('() => sounds.length > 0')
+        page.locator('[data-act=adv-quit]').tap()
+        page.locator('[data-act=adv-quit-yes]').tap()
+        page.locator('[data-act=adv-leave]').tap()
+        expect(page.locator('.adv-grades')).to_be_visible()
+        page.wait_for_function('() => voices.size === 0')
+        page.locator('#layer .inn-close').first.tap()
+        page.locator('#tabs [data-tab=shop]').tap()
+        page.wait_for_timeout(350)
+        assert page.evaluate('sounds.every(Boolean)')
         page.reload()
         settings.tap()
-        expect(music).to_have_value("24")
-        expect(effects).to_have_value("38")
-        effects.fill('0')
-        expect(music).to_have_value("24")
+        expect(music).to_have_value("0")
+        expect(effects).to_have_value("49")
     finally:
         ctx.close()
 
