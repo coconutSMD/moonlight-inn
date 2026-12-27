@@ -317,7 +317,7 @@ def check(browser):
     rounds = {e["id"]: (e["game"], e["grade"], e["reason"], e["amount"])
               for _, body in uploads if body["save_data"].get("playerId") == current
               for e in body["save_data"].get("playEvents", []) if e["kind"] == "mini"}
-    assert list(rounds.values()) == [("cards", "일반", "win", 150), ("cards", "영웅", "win", 300)], rounds
+    assert list(rounds.values()) == [("cards", "일반", "win", 40), ("cards", "영웅", "win", 300)], rounds
     cs = uploads[-1][1]["save_data"]["challengeRecords"]["cards"]["bestCs"]
     expect(page.locator(".adv-champion b")).to_have_text(f"{cs / 100:.2f}초")
     page.get_by_role("button", name="보상 보기").click()

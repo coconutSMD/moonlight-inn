@@ -2867,7 +2867,7 @@ def check_shop_and_battle_tickets(browser, url):
     """Spend the same inn-ticket balance from the shop and both mana shortcuts."""
     start = datetime(2026, 12, 20, 4, tzinfo=timezone.utc)
     battle = dict(site="clean-forest-path", stage=1, phase="player", cleared={}, board=[None]*70,
-                  queue=[], pendingChests=[], mana=0, regenAt=int(start.timestamp()*1000), turnSummons=11,
+                  queue=[], pendingChests=[], mana=0, regenAt=int(start.timestamp()*1000), turnSummons=4,
                   hp=10, shield=0, used=0, foe={"name": "말랑 슬라임", "hp": 230}, skills=[], offer="",
                   doping=0, focus=0, reward=None)
     ctx, page, start = open_ticket_page(browser, url, innTickets=2, battle=battle)
@@ -2940,7 +2940,7 @@ def check_shop_and_battle_tickets(browser, url):
     expect(dialog).to_have_count(0)
     data = saved()
     assert data["innTickets"] == 0 and data["battle"]["mana"] == 30
-    assert data["battle"]["turnSummons"] == 11
+    assert data["battle"]["turnSummons"] == 4
     command('소환')
     command('마력 충전')
     expect(dialog.locator('.lf-have')).to_have_text('1장 부족')
@@ -5568,7 +5568,7 @@ def check_adventure_frame(browser, url):
         expect(page.locator(".adv-go")).to_be_visible()
         page.evaluate("document.fonts.ready")
         assert len(accent_requests) == 1, accent_requests
-        assert page.evaluate("document.fonts.check('500 20px InnDisplay', '일반 모험 +150')")
+        assert page.evaluate("document.fonts.check('500 20px InnDisplay', '일반 모험 +40')")
         expect(page.locator(".adv-grade-name").first).to_have_css("font-family", re.compile(r"^InnDisplay\b"))
         # Before the pictures arrive, the walnut board and the plain paper color fill the window.
         fallback = opaque_colors()
@@ -5590,7 +5590,7 @@ def check_adventure_frame(browser, url):
         brief = page.locator(".adv-pop")
         for selector in ("h3", ".adv-pop-row b", ".adv-cost"):
             expect(brief.locator(selector)).to_have_css("font-family", re.compile(r"^InnDisplay\b"))
-        expect(brief.locator(".adv-pop-row")).to_have_text("성공 경험치+150")
+        expect(brief.locator(".adv-pop-row")).to_have_text("성공 경험치+40")
         expect(brief).not_to_contain_text("얻을 수 있는 보상")
         expect(brief.locator("ul, .book-reward")).to_have_count(0)
         expect(brief.locator(".adv-cost")).to_have_text("3")

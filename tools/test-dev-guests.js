@@ -6870,20 +6870,22 @@ const pg = new Function('Math', logic + `
   }
   s.inn = 3;
   assert.ok(pg.PLAYER_ADVENTURE_GRADES.every(g => pg.playerAdventureOpen(s, g)));
-  assert.deepEqual(pg.PLAYER_ADVENTURE_GRADES.map(g => pg.PLAYER_ADVENTURE_COST[g]), [3, 5, 7, 9]);
-  assert.deepEqual(pg.PLAYER_ADVENTURE_GRADES.map(g => pg.PLAYER_ADVENTURE_EXP[g]), [150, 200, 250, 300]);
+  assert.deepEqual(pg.PLAYER_ADVENTURE_GRADES.map(g => pg.PLAYER_ADVENTURE_COST[g]), [3, 5, 8, 18]);
+  assert.deepEqual(pg.PLAYER_ADVENTURE_GRADES.map(g => pg.PLAYER_ADVENTURE_EXP[g]), [40, 72, 125, 300]);
   for (const g of pg.PLAYER_ADVENTURE_GRADES) {
     assert.ok(pg.playerAdventurePlaces(g).length >= 4, g);
     for (const m of pg.MINIGAMES) assert.ok(m.levels[g], m.id + ' ' + g);
   }
   assert.equal(pg.startPlayerAdventure(s, '전설'), null);
+  assert.equal(pg.startPlayerAdventure(s, '고급'),null);
+  s.keeper=game.keeperFrom({lv:10,hp:19});
   assert.equal(pg.startPlayerAdventure(s, '고급').grade, '고급');
   assert.equal(s.keeper.hp, 1);
   assert.equal(pg.startPlayerAdventure(s, '일반'), null, '체력이 모자라면 못 떠난다');
   assert.equal(s.keeper.hp, 1);
   s.keeper.hp = 10;
   const run = pg.startPlayerAdventure(s, '레어');
-  assert.equal(s.keeper.hp, 3);
+  assert.equal(s.keeper.hp, 2);
   const place = pg.playerAdventurePlaces('레어').find(a => a.id === run.placeId);
   assert.ok(place && run.placeName === place.placeName && pg.MINIGAMES.some(m => m.id === run.gameId));
   // 실패: 보상 없음.
@@ -6979,15 +6981,16 @@ const pg = new Function('Math', logic + `
   assert.equal(pg.startPlayerAdventure(s,'영웅','bad'),null);
   assert.equal(pg.startPlayerAdventure(s,'고급','cards'),null);
   assert.equal(s.keeper.hp,10);
+  s.keeper=game.keeperFrom({lv:10,hp:19});
   const normal=pg.startPlayerAdventure(s,'고급');
   assert.equal(pg.finishPlayerAdventure(s,normal,true,100).record,null);
   assert.deepEqual(s.challengeRecords,{});
-  s.keeper.hp=10;
+  s.keeper.hp=16;
   const first=pg.startPlayerAdventure(s,'영웅','shisen');
   assert.equal(s.keeper.hp,0);
   assert.equal(pg.startPlayerAdventure(s,'영웅','dance'),null);
   const resumed=game.load(JSON.stringify(s));
-  assert.equal(pg.refundInterruptedAdventure(resumed),10);
+  assert.equal(pg.refundInterruptedAdventure(resumed),16);
   assert.equal(pg.refundInterruptedAdventure(resumed),0);
   assert.equal(pg.finishPlayerAdventure(s,first,false,1),null);
   assert.equal(s.keeper.hp,0);
@@ -6995,7 +6998,7 @@ const pg = new Function('Math', logic + `
   for(const {id,levels} of pg.MINIGAMES){
     assert.ok(levels.영웅);
     function clear(cs){
-      s.keeper.hp=10;
+      s.keeper.hp=16;
       const run=pg.startPlayerAdventure(s,'영웅',id);
       assert.equal(run.gameId,id);
       assert.equal(run.grade,'영웅');
@@ -7016,7 +7019,7 @@ const pg = new Function('Math', logic + `
   // 더 빠른 일반 모험으로는 게임별 최고 기록과 직전 기록 모두 바뀌지 않는다.
   const before=JSON.stringify(s.challengeRecords);
   for(const grade of ['일반','희귀','레어','고급']){
-    s.keeper.hp=10;
+    s.keeper.hp=18;
     const run=pg.startPlayerAdventure(s,grade);
     assert.equal(pg.finishPlayerAdventure(s,run,true,100).record,null);
     assert.equal(JSON.stringify(s.challengeRecords),before);
@@ -7160,7 +7163,7 @@ const pg = new Function('Math', logic + `
   for (const g of pg.PLAYER_ADVENTURE_GRADES) {
     const allowed = new Set(pg.playerAdventureLoot(g).map(it => it.id));
     for (let i = 0; i < 400; i++) {
-      const s = pg.start(); s.boardBuilt = true; s.inn = 3; s.keeper.hp = 50;
+      const s = pg.start(); s.boardBuilt = true; s.inn = 3; s.keeper = game.keeperFrom({lv:30});
       const run = pg.startPlayerAdventure(s, g);
       const reward = pg.finishPlayerAdventure(s, run, true);
       const mats = reward.items.filter(it => it.id !== 'gold' && it.amount > 0);
@@ -7175,7 +7178,7 @@ const pg = new Function('Math', logic + `
   // 진행 중인 판: 시작하면 표시가 남고, 끝나면(성공·실패) 지워진다. 끝나지 않은 채 다시 열면 체력을 최대 체력까지 돌려준다.
   const s = pg.start(); s.boardBuilt = true; s.inn = 3; s.keeper.hp = 10;
   const run = pg.startPlayerAdventure(s, '희귀');
-  assert.deepEqual(s.adventureRun, { grade: '희귀' });
+  assert.deepEqual(s.adventureRun, { grade: '희귀', cost:5 });
   assert.equal(s.keeper.hp, 5);
   assert.equal(pg.refundInterruptedAdventure(s), 5);
   assert.equal(s.keeper.hp, 10);
@@ -7193,7 +7196,10 @@ const pg = new Function('Math', logic + `
   raw.adventureRun = { grade: '전설', cost: 99 };
   assert.equal(game.load(JSON.stringify(raw)).adventureRun, null);
   raw.adventureRun = { grade: '레어', cost: 99 };
-  assert.deepEqual(game.load(JSON.stringify(raw)).adventureRun, { grade: '레어' });
+  assert.deepEqual(game.load(JSON.stringify(raw)).adventureRun, { grade: '레어', cost:7 });
+  raw.keeper=game.keeperFrom({lv:10,hp:0});
+  raw.adventureRun={grade:'고급'};
+  assert.equal(pg.refundInterruptedAdventure(game.load(JSON.stringify(raw))),9);
   delete raw.adventureRun;
   assert.equal(game.load(JSON.stringify(raw)).adventureRun, null);
 }

@@ -240,7 +240,7 @@ for (const [slots, kept] of [[0, 1], [1, 2], [2, 2]]) {
   for (let i = 0; i < 400; i++) {
     for (const [seen, closed] of [[picked, []], [rest, ['kart']]]) {
       const s = game.newState();
-      Object.assign(s, { inn: 3, boardBuilt: true, keeper: { ...s.keeper, lv: 40, hp: 60 } });
+      Object.assign(s, { inn: 3, boardBuilt: true, keeper: { ...s.keeper, lv: 40, hp: 60, hpUps: '21'.repeat(19)+'2' } });
       const run = game.startPlayerAdventure(s, '고급', null, closed);
       if (run) seen.add(run.gameId);
     }

@@ -180,7 +180,7 @@ function use(s,id,level=1){prepare(s,tile(id,level));return sim.battleUse(s);}
   assert.deepEqual(reload(s).battle,b);
   sim.battleRecover(b,start+299999);assert.equal(b.mana,29);
   sim.battleRecover(b,start+300000);assert.equal(b.mana,30);
-  for(let n=0;n<30;n++)assert(sim.battleSummon(b,start+300001));
+  b.mana=1;assert(sim.battleSummon(b,start+300001));
   assert(!sim.battleSummon(b));
   assert.equal(sim.restoreBattle(structuredClone(b),start+1200001).mana,3);
   s.innTickets=0;assert(!sim.battleRecharge(s));assert.equal(b.mana,0);
@@ -211,7 +211,7 @@ function use(s,id,level=1){prepare(s,tile(id,level));return sim.battleUse(s);}
 }
 {
   const s=fresh(['rest','punch']),b=s.battle;
-  b.queue=[tile('axe',3)];b.turnSummons=12;
+  b.queue=[tile('axe',3)];b.turnSummons=6;
   const spells=[tile('sword',3),tile('punch',4),tile('sword',4),tile('bow',5),tile('shield',2),
     tile(),tile('axe',1),tile('sword',3),tile('rest',2),tile('shield',3)];
   spells.forEach((m,i)=>{b.board[i*7+6]=m;});
@@ -239,17 +239,19 @@ function use(s,id,level=1){prepare(s,tile(id,level));return sim.battleUse(s);}
   assert.equal(b.turnSummons,0);
   b.board.fill(tile());assert(!sim.battleSummon(b,now));assert.equal(b.turnSummons,0);
   b.board.fill(null);s.innTickets=2;
-  for(let i=0;i<30;i++)assert(sim.battleSummon(b,now));
-  assert(!sim.battleSummon(b,now));assert.equal(b.turnSummons,30);
-  assert(sim.battleRecharge(s,now));
-  for(let i=30;i<40;i++)assert(sim.battleSummon(b,now));
-  assert.deepEqual([b.turnSummons,b.mana],[40,20]);
+  for(let i=0;i<6;i++)assert(sim.battleSummon(b,now));
+  assert(!sim.battleSummon(b,now));
+  assert.deepEqual([b.turnSummons,b.mana],[6,24]);
+  const legacy=structuredClone(s);
+  legacy.battle.turnSummons=40;
+  assert.deepEqual(reload(legacy).battle,b);
+  assert(!sim.battleValid({...b,turnSummons:41}));
   assert(sim.battleMove(b,b.board.findIndex(Boolean),'trash'));
   const next=reload(s),saved=next.battle;
   const before=structuredClone(saved);
   assert(!sim.battleSummon(saved,now));assert.deepEqual(saved,before);
   assert(sim.battleRecharge(next,now));assert(!sim.battleSummon(saved,now));
-  assert.deepEqual([saved.turnSummons,saved.mana],[40,30]);
+  assert.deepEqual([saved.turnSummons,saved.mana],[6,30]);
   assert(sim.battlePass(saved));assert(sim.battleMonsterTurn(saved,now));
   assert.deepEqual([saved.turnSummons,saved.mana],[0,35]);
   assert(sim.battleSummon(saved,now));assert.equal(saved.turnSummons,1);
@@ -283,7 +285,7 @@ function use(s,id,level=1){prepare(s,tile(id,level));return sim.battleUse(s);}
 // 대기 취소는 선택한 한 칸만 돌려놓는다. 저장·복원 뒤에도 순서와 원래 위치를 기억한다.
 {
   const s=fresh(['punch']),b=s.battle;
-  b.turnSummons=7;b.mana=23;
+  b.turnSummons=6;b.mana=23;
   b.board[0]=tile('sword',2);b.board[33]=tile('punch',4);b.board[68]=tile('sword',2);
   const before=structuredClone(b);
   for(const i of [0,33,68])assert(sim.battleQueue(b,i));
@@ -441,7 +443,7 @@ for(const forfeit of [false,true]){
   const earned=balance(s);
   assert.notEqual(earned[2],before[2]);
   assert(sim.battleProceed(s));assert(sim.battleStart(s));
-  b.mana=forfeit?34:0;b.turnSummons=40;
+  b.mana=forfeit?34:0;b.turnSummons=6;
   b.regenAt=Date.now();
   s.innTickets=3;
   if(forfeit)assert(sim.battleLose(b));
@@ -456,8 +458,8 @@ for(const forfeit of [false,true]){
   assert(!sim.battleStart(retry));
   const now=Date.now()+1000;
   assert(sim.battlePrepare(retry,now));
-  assert.deepEqual([retry.battle.mana,retry.battle.regenAt,retry.innTickets],[30,now,3]);
-  assert(sim.battlePrepare(retry,now+1000));assert.equal(retry.battle.regenAt,now);
+  assert.deepEqual([retry.battle.mana,retry.battle.regenAt,retry.innTickets],[forfeit?34:0,b.regenAt,3]);
+  assert(sim.battlePrepare(retry,now+1000));assert.equal(retry.battle.regenAt,b.regenAt);
   assert.deepEqual([retry.battle.phase,retry.battle.site,retry.battle.stage],['ready',sites[1].id,1]);
   const foe=retry.battle.foe;
   assert.ok(foe?.hp>0);
@@ -465,15 +467,15 @@ for(const forfeit of [false,true]){
   assert(sim.battleStart(retry));
   assert.deepEqual(retry.battle.foe,foe);
   assert.equal(retry.battle.hp,sim.keeperStats(retry.keeper).hp);
-  assert.equal(retry.battle.mana,30);
+  assert.equal(retry.battle.mana,forfeit?34:0);
   assert.equal(retry.battle.turnSummons,0);
-  assert(sim.battleSummon(retry.battle,now+5000));
-  assert.equal(reload(retry).battle.mana,29);
-  sim.battleRecover(retry.battle,now+5000+299999);assert.equal(retry.battle.mana,29);
-  sim.battleRecover(retry.battle,now+5000+300000);assert.equal(retry.battle.mana,30);
+  assert.equal(sim.battleSummon(retry.battle,now+5000),forfeit);
+  assert.equal(reload(retry).battle.mana,forfeit?33:0);
+  sim.battleRecover(retry.battle,b.regenAt+299999);assert.equal(retry.battle.mana,forfeit?33:0);
+  sim.battleRecover(retry.battle,b.regenAt+300000);assert.equal(retry.battle.mana,forfeit?33:1);
   use(retry,'sword',7);
-  assert.deepEqual(retry.battle.reward,{gold:0,items:[],exp:0,mana:10});
-  assert.equal(retry.battle.mana,40);
+  assert.deepEqual(retry.battle.reward,{gold:0,items:[],exp:0,mana:9});
+  assert.equal(retry.battle.mana,forfeit?42:10);
   assert.deepEqual(balance(retry),earned);
 }
 {
@@ -482,13 +484,13 @@ for(const forfeit of [false,true]){
   use(s,'sword',7);
   assert.equal(b.hp,10+Math.floor(hp/5));
   assert.equal(b.phase,'won');assert.equal(b.used,0);
-  assert.equal(b.mana,40);
+  assert.equal(b.mana,39);
   assert.deepEqual(reload(s).battle,b);
   const legacy=structuredClone(s);
   delete legacy.battle.reward.mana;legacy.battle.mana=25;
-  assert.deepEqual(reload(reload(legacy)).battle,{...b,mana:35});
+  assert.deepEqual(reload(reload(legacy)).battle,{...b,mana:34});
   const before=[s.gold,s.keeper.exp,JSON.stringify(s.guestWorld.items)];
-  assert(sim.battleProceed(s));assert.equal(b.mana,40);assert.deepEqual(b.board[1],tile('bow',3));
+  assert(sim.battleProceed(s));assert.equal(b.mana,39);assert.deepEqual(b.board[1],tile('bow',3));
   assert(!sim.battleProceed(s));assert(!sim.battleLose(b));
   assert.equal(b.phase,'ready');assert(sim.battleStart(s));assert(sim.battleLose(b));
   assert(sim.battlePrepare(s));assert(sim.battleStart(s));
@@ -537,12 +539,16 @@ for(const forfeit of [false,true]){
   const awards=[500,500,500,500,book,1000,1000,1000,1000,draw,1500,1500,1500,draw,2000,2000,2000,ticket];
   const balances=s=>[s.gold,s.stats.earned,s.guestWorld.items[book]||0,s.costume.tickets,s.innTickets];
   let totalBonusGold=0,totalExp=0;
-  // 노션 '밸런스 수치' 2·3번 F 표: [스테이지 1~3, 정예, 보스] 경험치와 7~18번째 [일반, 정예, 보스] 체력.
+  // 노션 '밸런스 수치' 2·3번 F 표: [스테이지 1~3, 정예, 보스] 경험치와 18곳 [일반, 정예, 보스] 체력·공격력.
   const expTable=[[152,228,380],[154,231,385],[156,234,390],[158,237,395],[160,240,400],[162,243,405],
     [164,246,410],[166,249,415],[168,252,420],[170,255,425],[172,258,430],[174,261,435],
     [176,264,440],[178,267,445],[180,270,450],[182,273,455],[184,276,460],[186,279,465]];
-  const hpTable=[[420,630,1050],[430,645,1075],[440,660,1100],[460,690,1150],[470,705,1175],[490,735,1225],
-    [500,750,1250],[510,765,1275],[530,795,1325],[540,810,1350],[560,840,1400],[570,855,1425]];
+  const statsTable=[[350,525,875,3,5,6],[405,608,1013,3,5,6],[455,683,1138,4,6,7],
+    [475,713,1188,4,6,8],[490,735,1225,4,6,9],[500,750,1250,5,7,9],
+    [510,765,1275,5,7,10],[535,803,1338,5,8,10],[550,825,1375,5,8,11],
+    [565,848,1413,6,8,11],[585,878,1463,6,9,12],[615,923,1538,6,9,12],
+    [640,960,1600,6,9,12],[665,998,1663,6,10,13],[685,1028,1713,7,10,13],
+    [715,1073,1788,7,10,13],[745,1118,1863,7,10,14],[780,1170,1950,7,11,14]];
   for(const [n,site] of sites.slice(0,18).entries()){
     assert.equal(frames.get(site.elite),8+n);
     assert.equal(frames.get(site.boss),26+n);
@@ -560,19 +566,18 @@ for(const forfeit of [false,true]){
       }
       const b=s.battle,monster=sim.battleMonster(site,stage),mana=b.mana;
       assert.equal(b.site,site.id);assert.equal(b.stage,stage);
-      const lv=(Math.sqrt(9+(8925+2650*Math.max(0,n-1))/9.375)-1)/2;
       const column=Math.max(0,stage-3);
-      assert.equal(b.foe.hp,n<6?Math.round(280*(lv+2)/170)*10*(stage===5?2.5:stage===4?1.5:1):hpTable[n-6][column]);
+      assert.equal(b.foe.hp,statsTable[n][column]);
       assert.equal(sim.battlePrize(b).exp,expTable[n][column]);
-      assert.equal(monster.attack,Math.round(3*(10+1.5*(lv-1))/31*(stage===5?2:stage===4?1.5:1)));
+      assert.equal(monster.attack,statsTable[n][column+3]);
       assert.equal(monster.slots,n<2||stage<4?0:n>=10&&stage===5?2:1);
       const first=sim.battlePrize(b),before=balances(s);
       const award=stage===5?awards[n]:null;
       const extra=typeof award==='number'?award:0;
       const bonus=extra?{id:'gold',amount:extra}:award?{id:award,amount:1}:null;
       assert.deepEqual(first.bonus??null,bonus);
-      b.turnSummons=40;b.board[5]=tile('axe');use(s,'sword',7);assert.equal(b.phase,'won');
-      const gain=stage===4?15:10;
+      b.turnSummons=6;b.board[5]=tile('axe');use(s,'sword',7);assert.equal(b.phase,'won');
+      const gain=stage===4?12:9;
       assert.equal(b.mana,mana+gain);assert.equal(b.reward.mana,gain);
       assert.deepEqual(b.reward.bonus??null,bonus);
       assert.equal(b.reward.gold,first.gold);
@@ -598,7 +603,7 @@ for(const forfeit of [false,true]){
         assert.equal(b.phase,'choice');const saved=reload(s);
         const legacy=structuredClone(s);
         legacy.battle.reward=null;legacy.battle.mana=mana;
-        assert.equal(reload(reload(legacy)).battle.mana,mana+10);
+        assert.equal(reload(reload(legacy)).battle.mana,mana+9);
         assert.deepEqual(saved.battle,b);s=saved;
         assert(sim.battleChoose(s.battle,n!==3,s.battle.skills[0]));
         assert(!sim.battleChoose(s.battle,true));
@@ -637,7 +642,7 @@ for(const forfeit of [false,true]){
 // 상자는 마력과 소환 횟수에 상관없이 한 번에 하나씩, 합계 일곱 번만 열린다.
 for(const [id,pool] of [['weaponChest',['sword','axe','bow']],['armorChest',['shield','helm','armor']]]){
   let s=fresh(),b=s.battle;
-  b.board[31]={id,remaining:7};b.mana=0;b.turnSummons=40;
+  b.board[31]={id,remaining:7};b.mana=0;b.turnSummons=6;
   assert(!sim.battleQueue(b,31));
   assert(!sim.battleValid({...b,queue:[b.board[31]]}));
   for(const remaining of [-1,0,8,2.5]){
@@ -653,7 +658,7 @@ for(const [id,pool] of [['weaponChest',['sword','axe','bow']],['armorChest',['sh
     math.random=rng;
     assert(pos>=0);assert.deepEqual(b.board[pos],tile(pool[n%3],[1,1,2,2,3,3,1][n]));
     assert.equal(b.board[31].remaining??0,6-n);
-    assert.equal(b.mana,0);assert.equal(b.turnSummons,40);
+    assert.equal(b.mana,0);assert.equal(b.turnSummons,6);
     s=reload(s);assert.deepEqual(s.battle,b);b=s.battle;
   }
   assert.equal(b.board.filter(Boolean).length,7);
@@ -751,7 +756,7 @@ function lesson(s){
     const recovered=reload({...s,battle:wrong});
     assert.deepEqual(recovered.battle,expected);
     assert.deepEqual(reload(recovered).battle,expected);
-    while(recovered.battle.mana)assert(sim.battleSummon(recovered.battle));
+    for(let i=0;i<6;i++)assert(sim.battleSummon(recovered.battle));
     assert(!recovered.battle.board.some(m=>m?.id==='punch'));
   }
   const mixedSkills={...practice,skills:['rest','punch']};
@@ -780,7 +785,7 @@ function lesson(s){
   assert.deepEqual(resumed.battle.queue,[tile('helm')]);
   assert.equal(sim.battleUse(resumed).id,'helm');
   assert.equal(resumed.battle.phase,'enemy');
-  while(b.mana)assert(sim.battleSummon(b));
+  for(let i=0;i<6;i++)assert(sim.battleSummon(b));
   assert(!b.board.some(m=>m?.id==='punch'));
 }
 {
@@ -794,7 +799,7 @@ function lesson(s){
   assert.deepEqual(reload(s).battle.skills,['punch']);
   assert(sim.battleStart(s));
   s.inn=7;delete s.battleGuideDone;
-  b.mana=32;b.turnSummons=12;
+  b.mana=32;b.turnSummons=6;
   b.board[24]=tile('punch',3);b.queue.push(tile('helm',2));
   const original=structuredClone(b);
   lesson(s);
@@ -806,15 +811,15 @@ function lesson(s){
   const s=fresh(),b=s.battle,name=sim.battleMonster(second,1).names[0];
   b.site=second.id;b.cleared={[sites[0].id]:5};b.foe={name,hp:300};
   let r=reload(s).battle;
-  assert.equal(r.site,second.id);assert.equal(r.phase,'player');assert.equal(r.foe.hp,280);
+  assert.equal(r.site,second.id);assert.equal(r.phase,'player');assert.equal(r.foe.hp,300);
   assert.deepEqual(r.cleared,{[sites[0].id]:5});
   b.phase='ready';b.foe={name,hp:300};
   r=reload(s).battle;
   assert.equal(r.site,second.id);assert.equal(r.phase,'ready');assert.equal(r.foe.hp,sim.battleMonster(second,1).hp);
-  b.site=last.id;b.phase='player';b.foe={name:sim.battleMonster(last,1).names[0],hp:630};
+  b.site=last.id;b.phase='player';b.foe={name:sim.battleMonster(last,1).names[0],hp:830};
   r=reload(s).battle;
-  // p1.8.7 v1.1에서 낮아진 체력: 싸우던 적은 새 최대치로 줄이고, 이미 깎인 체력은 그대로 둔다.
-  assert.equal(r.site,last.id);assert.equal(r.phase,'player');assert.equal(r.foe.hp,570);
+  // 최대 체력을 초과하는 옛 기록에 한해 싸우던 적은 새 최대치로 줄이고, 이미 깎인 체력은 그대로 둔다.
+  assert.equal(r.site,last.id);assert.equal(r.phase,'player');assert.equal(r.foe.hp,780);
   b.foe.hp=300;
   assert.equal(reload(s).battle.foe.hp,300);
 }
