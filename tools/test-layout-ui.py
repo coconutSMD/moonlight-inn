@@ -1713,6 +1713,38 @@ KART_AHEAD = """left => {
 }"""
 
 
+def check_ipad_kart_banner(browser, url):
+    """Clear the iPad status blur once, including when the road fills the whole screen."""
+    class IPadKart(KartGpu):
+        def new_context(self, **options):
+            ctx = super().new_context(**options)
+            ctx.add_init_script("""
+                Object.defineProperty(navigator, 'platform', {value: 'MacIntel'});
+                Object.defineProperty(navigator, 'maxTouchPoints', {value: 5});""")
+            return ctx
+
+    ctx, page = open_adventure_game(IPadKart(browser), url, "kart", guide=True)
+    try:
+        page.set_viewport_size({"width": 1280, "height": 960})
+        page.wait_for_function("""() => {
+            const top = s => document.querySelector(s).getBoundingClientRect().top;
+            return top('.kart') >= 56 && Math.abs(top('.adv-head') - top('.kart')) < 1;
+        }""")
+        page.add_style_tag(content="#layer { --play-top: 0px; --play-bottom: 0px }")
+        session = ctx.new_cdp_session(page)
+        for width, height, inset in ((1280, 960, 0), (1366, 1024, 32)):
+            session.send("Emulation.setSafeAreaInsetsOverride", {"insets": {"top": inset}})
+            page.set_viewport_size({"width": width, "height": height})
+            page.wait_for_function("""gap => {
+                const top = s => document.querySelector(s).getBoundingClientRect().top;
+                return top('.kart') === 0 && Math.abs(top('.adv-head') - gap) < 1
+                    && top('.adv-help') >= gap && top('.adv-giveup') >= gap;
+            }""", arg=max(28, inset) + 28)
+            check_record_position(page)
+    finally:
+        ctx.close()
+
+
 def check_kart_guide(browser, url):
     """The kart has one guide for the pad and one for the keyboard. The player picks one and the game remembers it."""
     ctx, page = open_adventure_game(KartGpu(browser), url, "kart", guide=True)
@@ -5787,6 +5819,7 @@ if __name__ == "__main__":
         check_inn_five_price(browser, url)
         check_farm_recipe_book(browser, url)
         check_ipad_menus(browser, url)
+        check_ipad_kart_banner(browser, url)
         check_keeper_hud(browser, url)
         check_yard_guide(browser, url)
         check_lantern_ticket(browser, url)
