@@ -43,6 +43,8 @@ const workPoses={농장:'farm',식당:'restaurant',온천:'onsen',찜질방:'sau
 const illustrated=['knight','wizard','h001','novice','ghost','punk','fan','granny','hunter','wolf','chemist','pirate','bear','trainer','hacker','idol','hero1','hero2'];
 assert.equal(g.STAFF.find(d=>d.id==='hero1').name,'론 위즐리');
 assert.equal(g.STAFF.find(d=>d.id==='hero2').name,'용감한 쿠키');
+assert.equal(g.STAFF.find(d=>d.id==='hero4').name,'맹구');
+assert.equal(g.STAFF.find(d=>d.id==='bloom').name,'이쌍해씨');
 assert.deepEqual(Object.keys(g.STAFF_FIGURES).sort(),[...illustrated].sort());
 for(const id of illustrated){
   const art=g.STAFF_FIGURES[id],def=g.STAFF.find(d=>d.id===id);
