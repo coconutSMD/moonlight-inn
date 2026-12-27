@@ -39,7 +39,7 @@ const names=g.STAFF.flatMap(d=>[...d.life,...d.skills].map(([name])=>name));
 assert.deepEqual(Object.keys(g.STAFF_ICONS).sort(),names.sort());
 assert.equal(new Set(Object.values(g.STAFF_ICONS)).size,names.length);
 const workPoses={농장:'farm',식당:'restaurant',온천:'onsen',찜질방:'sauna'};
-const illustrated=['knight','wizard','h001','novice','ghost','punk','fan','granny','hunter','wolf','chemist'];
+const illustrated=['knight','wizard','h001','novice','ghost','punk','fan','granny','hunter','wolf','chemist','pirate','bear'];
 assert.deepEqual(Object.keys(g.STAFF_FIGURES).sort(),[...illustrated].sort());
 for(const id of illustrated){
   const art=g.STAFF_FIGURES[id],def=g.STAFF.find(d=>d.id===id);
