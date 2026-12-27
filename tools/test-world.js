@@ -202,11 +202,18 @@ if (api.PUBLIC !== undefined) {
     const from = script.indexOf('\n' + start) + 1;
     return script.slice(from, script.indexOf('\n}', from) + 2);
   });
-  const guides = new Function('asset', 'commonCue', 'guidePages', 'guideWay', 'GUIDE_WAYS', 'advPopup', 'advBody', 'fitMinigameGuide', 'guideFit', 'document',
+  const guides = new Function('asset', 'commonCue', 'guidePages', 'guideWay', 'GUIDE_WAYS', 'advPopup', 'advBody', 'fitMinigameGuide', 'guideFit', 'document', 'matchMedia',
     script.slice(a, b) + ';' + guideCode.join(';\n') + ';return {all: MINIGAME_GUIDES, show: showMinigameGuide};');
   let drawn = '';
-  const guide = guides(src => src, () => {}, id => guide.all[id].pages || guide.all[id].ways.pad, () => 'pad',
-    {pad: '패드', key: '컴퓨터'}, page => { drawn = page; }, () => null, () => {}, null, {});
+  const loadGuide = coarse => {
+    const g = guides(src => src, () => {}, id => g.all[id].pages || g.all[id].ways.pad, () => 'pad',
+      {pad: '패드', key: '컴퓨터'}, page => { drawn = page; }, () => null, () => {}, null, {},
+      query => ({matches: coarse && query === '(pointer:coarse)'}));
+    return g;
+  };
+  const guide = loadGuide(true);
+  assert.doesNotMatch(guide.all.archery.pages[1].text, /스페이스바/);
+  assert.match(loadGuide(false).all.archery.pages[1].text, /스페이스바/);
   for (const game of api.MINIGAMES) {
     guide.show(game.id, 0, 'first');
     assert.ok(drawn.includes('adv-guide-page'), game.id + ' 설명서');

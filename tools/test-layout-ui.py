@@ -184,7 +184,7 @@ def check_window_pictures(browser, url):
         page.locator(".village-board").tap()
     expect(page.locator(".board-notices")).to_be_visible()
     expect(page.locator(".board-requests")).to_be_disabled()
-    expect(page.locator(".board-requests")).to_contain_text("여관 4레벨에 열려요")
+    expect(page.locator(".board-requests")).to_contain_text("잠김")
     assert not errors, errors
     ctx.close()
 
@@ -262,6 +262,11 @@ def check_village_requests(browser, url, captures=None):
             note.tap()
             expect(spot).to_be_hidden()
             assert stored()["requestGuideSeen"]
+        if not first and page.locator(".request-slip:not(:has(.request-stamp))").count():
+            expect(page.locator(".request-slip:not(:has(.request-stamp))").first).to_have_attribute("aria-pressed", "true")
+            expect(detail).to_be_visible()
+            expect(give).to_be_visible()
+            return
         expect(page.locator(".request-slip[aria-pressed=false]")).to_have_count(6)
         expect(detail).to_be_hidden()
         expect(give).to_have_count(0)
@@ -275,14 +280,14 @@ def check_village_requests(browser, url, captures=None):
     dismiss = page.locator('[data-act="request-dismiss"]')
     enter(first=True)
     expect(page.locator(".request-left")).to_have_text("남은 의뢰 6/6")
-    expect(timer).to_have_text("초기화 까지 [00:01:00]")
+    expect(timer).to_have_text("초기화까지 00:01:00")
     clock = timer.locator("img")
     expect(clock).to_be_visible()
     expect(clock).to_have_js_property("complete", True)
     assert clock.evaluate("img => img.naturalWidth > 0")
     capture("initial")
     page.clock.set_fixed_time(midnight - timedelta(seconds=59))
-    expect(timer).to_have_text("초기화 까지 [00:00:59]")
+    expect(timer).to_have_text("초기화까지 00:00:59")
     expect(detail).to_be_hidden()
     board = stored()["requests"]
     assert all(set(slot) == {"id", "solved"} for slot in board["cards"])
@@ -387,6 +392,8 @@ def check_village_requests(browser, url, captures=None):
             expect(page.locator(".board-requests")).to_be_focused()
             page.locator(".inn-close").tap()
             page.locator('#top [data-act="settings"]').tap()
+            expect(page.locator("#code")).to_be_hidden()
+            page.locator(".backup-codes summary").tap()
             page.locator('[data-act="export"]').tap()
             code = page.locator("#code").input_value()
             page.locator('.sheet [data-act="close"]').first.tap()
@@ -395,6 +402,7 @@ def check_village_requests(browser, url, captures=None):
     capture("finished")
     page.locator(".request-panel .inn-close").tap()
     page.locator('#top [data-act="settings"]').tap()
+    page.locator(".backup-codes summary").tap()
     page.locator("#import").fill(code)
     page.locator('[data-act="import"]').tap()
     page.locator("#record-yes").tap()
@@ -409,15 +417,16 @@ def check_village_requests(browser, url, captures=None):
     slips.nth((longest+1)%6).tap()
     give.tap()
     page.clock.set_fixed_time(midnight)
-    expect(timer).to_have_text("초기화 까지 [00:00:00]")
+    expect(timer).to_have_text("초기화까지 00:00:00")
     expect(give).to_be_disabled()
     confirm.tap()
     expect(page.locator(".board-requests")).to_be_visible()
     assert stored()["requests"] == board and stored()["gold"] == restored["gold"]
     page.locator(".board-requests").tap()
     expect(slips).to_have_count(6)
-    expect(timer).to_have_text("초기화 까지 [24:00:00]")
-    expect(detail).to_be_hidden()
+    expect(timer).to_have_text("초기화까지 24:00:00")
+    expect(detail).to_be_visible()
+    expect(slips.first).to_have_attribute("aria-pressed", "true")
     expect(slips.locator(".request-stamp")).to_have_count(0)
     expect(message).to_have_count(0)
     tomorrow = stored()
@@ -441,7 +450,7 @@ def check_village_requests(browser, url, captures=None):
     expect(page.locator("#loading")).to_be_hidden(timeout=25000)
     page.locator(".village-board").click()
     page.locator(".board-requests").click()
-    expect(page.locator(".request-detail")).to_be_hidden()
+    expect(page.locator(".request-detail")).to_be_visible()
     page.locator(".request-slip").first.click()
     empty = page.get_by_role("button", name="건네주기", exact=True)
     expect(empty).to_be_disabled()
@@ -684,7 +693,7 @@ def check_guest_card_order(browser, url):
     expect(page.locator(".book-name h2")).to_have_text("차무새")
     page.locator('.book-sections [data-id="bonds"]').tap()
     expect(page.locator(".book-facts dt")).to_have_text(["모험가 등급", "고유 유물", "고유 스킬"])
-    expect(page.locator(".book-facts dd")).to_have_text(["E", "?", re.compile("^쪼기")])
+    expect(page.locator(".book-facts dd")).to_have_text(["E", "잠김", re.compile("^쪼기")])
     expect(page.locator(".skill-icon").get_by_role("img", name="일반 등급")).to_be_visible()
     page.locator('[data-act="book-close"]').tap()
     expect(gallery.locator('[data-id="chamusae"]')).to_be_in_viewport()
@@ -746,7 +755,7 @@ def check_guest_skill(browser, url, captures=None):
     page.locator('.book-flip[data-step="-1"]').tap()
     expect(page.locator(".book-name h2")).to_have_text("굴이")
     expect(page.locator(".book-folio b")).to_have_text("016")
-    expect(page.locator(".book-facts dd")).to_have_text(["F", "?"])
+    expect(page.locator(".book-facts dd")).to_have_text(["F", "잠김"])
     expect(skill).to_have_count(0)
     page.locator('.book-flip[data-step="-1"]').tap()
     expect(page.locator(".book-name h2")).to_have_text("미연")
@@ -858,11 +867,11 @@ def check_board_adventure_levels(browser, url):
     challenge = page.locator('[data-act=adv-challenge]')
     expect(challenge).to_be_disabled()
     expect(challenge.locator('.adv-grade-name')).to_have_text('챌린지')
-    expect(challenge.locator('small')).to_have_text('여관 3레벨 해금')
+    expect(challenge.locator('small')).to_have_text('잠김')
     check_window_art(challenge, 'button-disabled')
     grades = page.locator('.adv-grades .adv-grade')
     expect(grades.locator('.adv-grade-name')).to_have_text(['일반', '희귀', '레어', '고급'])
-    expect(grades.locator('small')).to_have_text(['3', '5', '여관 3레벨 해금', '여관 3레벨 해금'])
+    expect(grades.locator('small')).to_have_text(['3', '5', '잠김', '잠김'])
     for i in (0, 1):
         grades.nth(i).tap()
         expect(grades.nth(i)).to_have_attribute('aria-checked', 'true')
@@ -2432,6 +2441,7 @@ def check_wardrobe_grid(browser, url):
     page.locator(".keeper-closet").tap()
     tabs = page.locator(".wardrobe-categories button")
     assert tabs.evaluate_all("""tabs => tabs.length === 10 && tabs.every(tab =>
+        tab.getBoundingClientRect().width >= 44 && tab.getBoundingClientRect().height >= 44 &&
         getComputedStyle(tab).borderImageSource === 'none' &&
         getComputedStyle(tab, '::before').backgroundImage !== 'none')""")
     for category, grade in [('back', '희귀'), ('accessory', '영웅')]:
@@ -2455,7 +2465,9 @@ def check_seed_tab_unlock(browser, url):
     page.locator('#tabs [data-tab="shop"]').tap()
     menu = page.locator('.shop2-tabs')
     seed = menu.locator('[data-id="seed"]')
-    expect(menu.locator('p')).to_have_text(['뽑기', '교환'])
+    expect(menu.locator('p')).to_have_text(['뽑기', '구매', '교환'])
+    expect(menu.locator('[data-id="ticket"]')).to_have_text("티켓 구매")
+    expect(menu.locator('[data-id="cash"]')).to_have_text("티켓 사용")
     expect(seed).to_have_count(0)
     menu.locator('[data-id="ticket"]').tap()
     page.clock.set_fixed_time(start + timedelta(seconds=5))
@@ -2557,6 +2569,7 @@ def check_staff_draw(browser, url):
         return page.evaluate("JSON.parse(localStorage.getItem('test:codex:dev:moonlight-inn-v1'))")
 
     ctx, page = open_staff(innTickets=2)
+    expect(page.locator('#tabs [data-tab="staff"]')).to_be_disabled()
     expect(page.locator('[data-act="staff-draw"][data-i="1"]')).to_be_disabled()
     expect(page.locator('[data-act="staff-draw"][data-i="10"]')).to_be_disabled()
     expect(page.locator('.draw-name')).to_have_text(re.compile(r'^레전드\s*1$'))
@@ -2565,6 +2578,10 @@ def check_staff_draw(browser, url):
     ctx.close()
 
     ctx, page = open_staff(innTickets=2, inn=8, yardGuide='read')
+    page.locator('#tabs [data-tab="staff"]').tap()
+    expect(page.locator('#team-title')).to_have_text('직원 관리')
+    page.locator('.team-book [data-act=close]').tap()
+    expect(page.locator('#tabs [data-tab="shop"]')).to_have_attribute('aria-current', 'page')
     draw = page.locator('[data-act="staff-draw"][data-i="1"]')
     dialog = page.get_by_role('dialog', name='뽑기 결과')
     show, skip = dialog.locator('.staff-show'), dialog.get_by_role('button', name='건너뛰기', exact=True)
@@ -2769,7 +2786,13 @@ def check_piece_ticket(browser, url, captures=None):
         page.screenshot(path=captures / 'piece-before.png')
     wallet = page.locator('.shop2-top [data-shop-balance="innTickets"]')
     pieces = page.locator('.shop2-top [data-shop-balance="pieces"]')
+    draw.tap()
+    expect(page.locator('#exchange-confirm-title')).to_have_text('코스튬 뽑기권 1장 교환')
+    expect(page.locator('.shop-receipt')).to_have_text('보유 0장 → 1장')
+    page.locator('#layer .sheet [data-act="close"]').tap()
     buy.tap()
+    expect(page.locator('#exchange-confirm-title')).to_have_text('여관 티켓 1장 교환')
+    expect(page.locator('.shop-receipt')).to_have_text('보유 2장 → 3장')
     page.locator('#layer button[data-act="close"]').first.tap()
     expect(wallet).to_have_text('2')
     expect(pieces).to_have_text('19')
@@ -2969,13 +2992,13 @@ def check_restaurant_hearth(browser, url):
     expect(page.locator(".rh-work-heading,.rh-idle-info,.work .rh-manage,.rh-select img")).to_have_count(0)
     expect(page.locator(".rh-select")).to_have_text("요리 선택")
     side = page.locator(".mk .side")
-    expect(side.locator(".rh-facility .rh-stat b")).to_have_text(["2명", "2레벨"])
-    expect(side.locator(".rh-upgrade")).to_be_disabled()
-    expect(side.locator(".rh-upgrade small")).to_have_text("잠김")
+    expect(side.locator(".rh-facility .rh-stat b")).to_have_text(["2명"])
+    expect(side.locator(".rh-upgrade")).to_have_count(0)
+    expect(side.locator(".rh-facility h2")).to_contain_text("최고 레벨")
     expect(side.locator(".rh-employee")).to_be_disabled()
     manage = side.get_by_role("button", name="요리 관리", exact=True)
     expect(manage.locator("img,svg")).to_have_count(0)
-    expect(side.locator(".rh-facility + .rh-upgrade + .rh-manage + .rh-employee + .rh-sales:last-child")).to_be_visible()
+    expect(side.locator(".rh-facility + .rh-manage + .rh-employee + .rh-sales:last-child")).to_be_visible()
     # The building and the sales summary have a natural height, even on a tall screen.
     page.set_viewport_size({"width": 1600, "height": 1100})
     assert side.evaluate("""el => {
@@ -3366,6 +3389,19 @@ def check_public_small_layout(browser, url):
     expect(page.locator('#test-profile')).to_have_text("테스트 · Codex")
     expect(page.locator('#test-profile')).to_have_css("background-color", "rgb(140, 41, 35)")
     expect(page.locator('#loading')).to_be_hidden(timeout=30000)
+    staff = page.locator('#tabs [data-tab=staff]')
+    expect(staff).to_be_disabled()
+    expect(staff).to_have_accessible_name("직원 잠김")
+    expect(page.locator('#tabs [data-tab=relic]')).to_have_count(0)
+    page.locator('#top [data-act=settings]').tap()
+    expect(page.locator('.backup-codes textarea').first).to_be_hidden()
+    for width, height in [(699, 600), (700, 600), (800, 500), (800, 501)]:
+        page.set_viewport_size({"width": width, "height": height})
+        page.wait_for_function("""() => {
+            const box = sel => document.querySelector(sel).getBoundingClientRect(), sheet = box('#layer .sheet');
+            return sheet.top >= box('#top').bottom + 7 && sheet.bottom <= box('#tabs').top - 7;
+        }""", timeout=5000)
+    page.locator('#layer .sheet [data-act=close]').first.tap()
     for width in (768, 800):
         page.set_viewport_size({"width": width, "height": 600})
         page.wait_for_function("""() => {
@@ -3378,14 +3414,19 @@ def check_public_small_layout(browser, url):
     count = page.locator('.bag-count.long').first
     expect(count).to_be_visible()
     assert count.evaluate("e=>parseFloat(getComputedStyle(e).fontSize)>=12 && e.scrollWidth<=e.clientWidth+1")
+    assert page.locator('.bag-stack .book-reward-label').evaluate_all("""labels => labels.length > 0 &&
+        labels.every(e => parseFloat(getComputedStyle(e).fontSize) >= 12 && e.scrollWidth <= e.clientWidth+1)""")
     page.locator('#tabs [data-tab=guide]').tap()
     page.locator('[data-act=guide-open][data-id=recipes]').tap()
     page.locator('[data-act=check-entry][data-id=slime-pudding]').tap()
     marks = page.locator('.book-marks button')
     expect(marks).to_have_count(9)
     assert marks.evaluate_all("buttons=>buttons.every(b=>b.getBoundingClientRect().height>=44)")
+    expect(page.locator('.book-binding[data-more-below]')).to_be_visible()
     marks.last.scroll_into_view_if_needed()
     marks.last.tap()
+    expect(page.locator('.book-binding[data-more-above]')).to_be_visible()
+    expect(page.locator('.book-binding[data-more-below]')).to_have_count(0)
     expect(page.locator('.book-mark[aria-pressed=true]')).to_have_text("레전드")
     expect(page.locator('.book-name h2').first).to_have_text("팝콘")
     ctx.close()
@@ -3544,8 +3585,8 @@ def check(browser, url):
     }))""", stock)
     page.goto(url + "dev/")
     expect(page.locator("#tabs [data-unread]")).to_have_count(0)
-    expect(page.locator('#tabs [data-tab=relic]')).to_have_text("???")
-    expect(page.locator('#tabs [data-tab=relic]')).to_be_disabled()
+    expect(page.locator('#tabs [data-tab=staff]')).to_have_accessible_name("직원 잠김")
+    expect(page.locator('#tabs [data-tab=staff]')).to_be_disabled()
     page.locator('[data-tab=bag]').tap()
     check_board(page, len(materials))
     for item, name in materials.items():
@@ -3608,7 +3649,7 @@ def check(browser, url):
     info.tap()
     expect(info).to_have_attribute("aria-pressed", "true")
     expect(page.locator(".book-facts dt")).to_have_text(["모험가 등급", "고유 유물"])
-    expect(page.locator(".book-facts dd")).to_have_text(["F", "?"])
+    expect(page.locator(".book-facts dd")).to_have_text(["F", "잠김"])
     # Every undiscovered preference shows a single question mark.
     expect(page.locator(".book-tastes dd span")).to_have_text(["?"] * 6)
     expect(page.get_by_text("고유 스킬", exact=True)).to_have_count(0)
@@ -3705,7 +3746,7 @@ def check(browser, url):
 
     shop = page.locator('#tabs button').last
     expect(shop).to_have_attribute("data-tab", "shop")
-    expect(shop).to_have_accessible_name("???")
+    expect(shop).to_have_accessible_name("상점 잠김")
     expect(shop).to_be_disabled()
     expect(shop.locator("i, img")).to_have_count(0)
     shop.tap(force=True)
@@ -3743,7 +3784,7 @@ def check(browser, url):
                 b.right<s.left && b.top===s.top && s.right<=header.right && header.right-s.right<=25 &&
                 b.top<gold.bottom && b.bottom>gold.top && document.body.scrollWidth<=innerWidth;
         }"""), (width, height)
-        expect(shop).to_have_text("???")
+        expect(shop).to_have_accessible_name("상점 잠김")
     ctx.close()
 
     early = browser.new_context(locale="ko-KR", has_touch=True)
@@ -3758,9 +3799,9 @@ def check(browser, url):
     news.tap()
     page.get_by_role("dialog", name="업데이트 뉴스").get_by_role("button", name="닫기", exact=True).tap()
     expect(news).to_be_focused()
-    for tab in ["bag", "relic", "shop"]:
+    for tab, label in [("bag", "가방"), ("staff", "직원"), ("battle", "전투"), ("shop", "상점")]:
         locked = page.locator(f'#tabs [data-tab={tab}]')
-        expect(locked).to_have_accessible_name("???")
+        expect(locked).to_have_accessible_name(label + " 잠김")
         expect(locked).to_be_disabled()
     page.locator('[data-tab=guide]').tap()
     page.get_by_role("button", name="손님", exact=True).tap()
@@ -3792,7 +3833,7 @@ def check_relic_lock(browser, url):
         }));
     }""", key)
     page.goto(url + 'dev/?test=codex')
-    relics = page.locator('#tabs [data-tab=relic]')
+    staff = page.locator('#tabs [data-tab=staff]')
     guide = page.locator('#tabs [data-tab=guide]')
     for attempt in range(2):
         if attempt:
@@ -3801,11 +3842,11 @@ def check_relic_lock(browser, url):
         expect(page.locator('#test-profile')).to_have_text('테스트 · Codex')
         expect(page.locator('#test-profile')).to_have_css('background-color', 'rgb(140, 41, 35)')
         expect(page.locator('#loading')).to_be_hidden(timeout=30000)
-        expect(relics).to_be_disabled()
-        expect(relics).to_have_text('???')
-        expect(relics).not_to_have_attribute('data-unread', '')
+        expect(staff).to_be_disabled()
+        expect(staff).to_have_accessible_name('직원 잠김')
+        expect(staff).not_to_have_attribute('data-unread', '')
         expect(guide).not_to_have_attribute('data-unread', '')
-        relics.tap(force=True)
+        staff.tap(force=True)
         expect(page.locator('#tabs [data-tab=inn]')).to_have_attribute('aria-current', 'page')
         expect(page.locator('.relic-collection')).to_have_count(0)
         expect(page.locator('#tabs [data-tab=bag]')).to_be_disabled()
@@ -3814,7 +3855,7 @@ def check_relic_lock(browser, url):
         page.locator('[data-act=guide-open][data-id=guests]').tap()
         page.get_by_role('button', name='도도링 상세 도감 열기').tap()
         page.locator('.book-sections [data-id=bonds]').tap()
-        expect(page.locator('.book-facts dd').nth(1)).to_have_text('?')
+        expect(page.locator('.book-facts dd').nth(1)).to_have_text('잠김')
         expect(page.locator('.book-owned-relic')).to_have_count(0)
     saved = page.evaluate('k=>JSON.parse(localStorage.getItem(k))', key)
     assert saved['guestWorld']['relics'] == {'dodoring': 2}
@@ -5050,7 +5091,7 @@ def check_spring_upgrade(browser, url, captures=None):
     open_pool(3, 1000)
     check_bank_on_turf(page, 1)
     lock = panel.get_by_role("region", name="업그레이드")
-    expect(lock).to_have_text("아직 해금되지 않았습니다")
+    expect(lock).to_have_text("잠김")
     expect(panel.locator("[data-act=build-spring], [data-need]")).to_have_count(0)
     expect(panel.locator("#spring-occupancy")).to_have_text("0 / 1")
     for w, h in [(1000,750), (1280,800), (1024,600), (1180,820)]:
@@ -5154,7 +5195,7 @@ def check_spring_upgrade(browser, url, captures=None):
     expect(panel).to_contain_text("10분당 6골드")
     expect(panel.locator("[data-act=build-spring]")).to_have_count(0)
     # 개발판은 여관 7레벨에 온천 3레벨을 연다.
-    expect(lock).to_contain_text("여관 7레벨에서 해금돼요.")
+    expect(lock).to_contain_text("잠김")
     assert not errors, errors
     ctx.close()
 
@@ -5742,11 +5783,12 @@ def check_merchant(browser, url):
     expect(shop.locator("[data-wallet]")).to_have_text("1,000")
     expect(meter).to_have_attribute("aria-valuenow", "8")
     buy.tap()
-    confirm = shop.get_by_role("alertdialog", name="구매하시겠습니까?", exact=True)
+    product = offers.first.locator("strong").inner_text() + " 5개 구매"
+    confirm = shop.get_by_role("alertdialog", name=product, exact=True)
     expect(confirm).to_be_visible()
     expect(buy).to_have_text("500")
     expect(buy.locator("img")).to_have_attribute("src", asset_url("img/currency/oak-leaf-coin.webp"))
-    assert confirm.inner_text().split() == ["구매하시겠습니까?", "취소", "500"]
+    assert confirm.inner_text().split() == product.split() + ["취소", "500"]
     expect(confirm.locator("img")).to_have_attribute("src", asset_url("img/currency/oak-leaf-coin.webp"))
     expect(confirm).to_have_accessible_description(offers.first.get_attribute("aria-label"))
     cancel = confirm.get_by_role("button", name="취소")
