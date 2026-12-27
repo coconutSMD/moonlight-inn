@@ -107,6 +107,7 @@ def check(browser):
     assert first["user_id"] == "public-device" and first["device"] == "computer"
     assert first["save_data"]["archiveEdition"] == "public"
     assert first["save_data"]["archiveVersion"] == page.locator("#app-version").text_content()[1:]
+    assert "playEvents" not in first["save_data"]
     assert "first-access" not in json.dumps(first)
     assert re.fullmatch(r"[0-9a-f]{32}", first["save_data"]["playerId"])
     # Reopen an existing, expired anonymous session. Preserve both its user and save ordering.
@@ -172,6 +173,7 @@ def check(browser):
             expect(page.locator(".ranking-panel select,.rank-personal,.rank-score")).to_have_count(0)
             page.locator(".rank-header .inn-close").click()
         page.locator('[data-act="settings"]').click()
+        page.locator(".backup-codes summary").click()
         page.locator('[data-act="export"]').click()
         code = page.locator("#code").input_value()
         edition = "dev" if path else "public"
@@ -192,6 +194,7 @@ def check(browser):
         page.goto(SITE + path + "?test=" + who)
         expect(page.locator("#r-gold")).to_have_text(str(gold))
     page.goto(SITE + "version.json")
+    assert page.evaluate("Object.keys(localStorage).every(k=>!k.includes(':play-events:'))")
     assert not calls, calls
     assert page.evaluate("Object.keys(localStorage).every(k=>!k.endsWith(':supabase-session'))")
     assert page.evaluate("keys=>keys.map(k=>JSON.parse(localStorage.getItem(k)).gold)", [PUBLIC_SAVE, SAVE]) == [777, 888]
@@ -206,6 +209,7 @@ def check(browser):
     assert "/rest/v1/rpc/moryang_minigame_rankings" not in calls
     page.locator(".rank-header .inn-close").click()
     page.locator('[data-act="settings"]').click()
+    page.locator(".backup-codes summary").click()
     page.locator("#import").fill(next(iter(backups.values())))
     page.locator('[data-act="import"]').click()
     expect(page.locator("#record-confirm")).not_to_be_visible()
@@ -215,7 +219,7 @@ def check(browser):
     backup = json.loads(b64decode(code))
     key = backup["save"]["playerId"]
     assert key == uploads[-1][1]["save_data"]["playerId"]
-    assert all(word not in json.dumps(backup) for word in ("first-access", "device-refresh", "public-device"))
+    assert all(word not in json.dumps(backup) for word in ("first-access", "device-refresh", "public-device", "playEvents"))
     context.close()
 
     tablet = browser.new_context(service_workers="block", locale="ko-KR", user_agent="Mozilla/5.0 (iPad)")
@@ -226,11 +230,13 @@ def check(browser):
     with page.expect_response(lambda r: r.url.startswith(SUPABASE + "rest/")):
         page.goto(SITE)
     before = uploads[-1][1]
+    assert any(e["kind"]=="session" and e["reason"]=="open" for e in before["save_data"]["playEvents"])
     assert before["user_id"] == "tablet" and before["device"] == "iPad"
     assert before["save_data"]["innkeeper"] == backup["save"]["innkeeper"]
     assert before["save_data"]["playerId"] != key
     page.locator('#layer:has(#release-notice-copy) button[data-act="close"]').click()
     page.locator('[data-act="settings"]').click()
+    page.locator(".backup-codes summary").click()
     page.locator("#import").fill(code)
     page.locator('[data-act="import"]').click()
     with page.expect_response(lambda r: r.url.startswith(SUPABASE + "rest/") and
@@ -253,7 +259,7 @@ def check(browser):
     page.evaluate("""key=>{
       const save=JSON.parse(localStorage.getItem(key));
       Object.assign(save,{innkeeper:"솔잎",inn:3,boardBuilt:true,welcomeLevels:[2,3],
-        updateGift18:"seen",updateGift18Books:"seen",minigameGuides:{cards:true},
+        christmasGift2026:"seen",updateGift18:"seen",updateGift18Books:"seen",minigameGuides:{cards:true},
         keeper:{lv:21,hp:40,expScale:2},challengeRecords:{cards:{bestCs:1590,lastCs:1590}}});
       save.guestWorld.bagUnlocked=true;
       localStorage.setItem(key,JSON.stringify(save));
@@ -268,7 +274,7 @@ def check(browser):
     page.evaluate("""()=>{
       const random=Math.random;
       let rolls=2;
-      Math.random=()=>rolls-- > 0 ? .5 : random();
+      Math.random=()=>rolls-- > 0 ? .4 : random();
       try { document.querySelector('[data-act=adv-play]').click(); } finally { Math.random=random; }
     }""")
     expect(page.locator(".adv-leader bdi")).to_have_text("구름")
@@ -307,6 +313,11 @@ def check(browser):
     expect(page.locator(".adv-crown")).to_have_text("공동 1위 달성!")
     expect(page.locator(".adv-leader [data-place]")).to_have_text("공동 1위")
     expect(page.locator(".adv-pb-cup,.adv-pop-rows")).to_have_count(0)
+    current = uploads[-1][1]["save_data"]["playerId"]
+    rounds = {e["id"]: (e["game"], e["grade"], e["reason"], e["amount"])
+              for _, body in uploads if body["save_data"].get("playerId") == current
+              for e in body["save_data"].get("playEvents", []) if e["kind"] == "mini"}
+    assert list(rounds.values()) == [("cards", "일반", "win", 150), ("cards", "영웅", "win", 300)], rounds
     cs = uploads[-1][1]["save_data"]["challengeRecords"]["cards"]["bestCs"]
     expect(page.locator(".adv-champion b")).to_have_text(f"{cs / 100:.2f}초")
     page.get_by_role("button", name="보상 보기").click()
