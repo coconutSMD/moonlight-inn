@@ -38,15 +38,25 @@ assert.equal(g.STAFF.length,22);
 const names=g.STAFF.flatMap(d=>[...d.life,...d.skills].map(([name])=>name));
 assert.deepEqual(Object.keys(g.STAFF_ICONS).sort(),names.sort());
 assert.equal(new Set(Object.values(g.STAFF_ICONS)).size,names.length);
-for(const [id,roll] of [['knight',0],['wizard',.19],['h001',.3],['novice',.43],['ghost',.59]]){
-  const art=g.STAFF_FIGURES[id];
-  const def=g.STAFF.find(d=>d.id===id);
+const workPoses={농장:'farm',식당:'restaurant',온천:'onsen',찜질방:'sauna'};
+const illustrated=['knight','wizard','h001','novice','ghost','punk','fan','granny','hunter','wolf','chemist'];
+assert.deepEqual(Object.keys(g.STAFF_FIGURES).sort(),[...illustrated].sort());
+for(const id of illustrated){
+  const art=g.STAFF_FIGURES[id],def=g.STAFF.find(d=>d.id===id);
+  const pool=g.staffPools()[def.tier];
+  const gradeRoll=g.STAFF_GRADES.slice(0,def.tier).reduce((sum,[_,rate])=>sum+rate,0)/10000;
+  const itemRoll=(pool.items.indexOf(def)+.5)/pool.items.length;
   for(const star of [1,2,3]){
     assert.equal(g.staffFace(def,star),art[star].portrait);
+    for(const pose of ['idle','portrait',...def.places.map(place=>workPoses[place])]){
+      assert.equal(art[star][pose]?.split('?')[0],'img/staff-info/'+id+'_'+pose+'_'+star+'star.webp');
+    }
     const s=fresh();own(s,id,star).pieces=20;
-    const result=g.drawStaff(s,()=>roll);
+    const rolls=[gradeRoll,itemRoll];
+    const result=g.drawStaff(s,()=>rolls.shift());
     assert.equal(result.item.id,id);
-    assert(result.item.art.includes(id+'_stand_1star.webp'));
+    assert.equal(result.item.art,art[1].stand);
+    assert.equal(result.item.art.split('?')[0],'img/staff-info/'+id+'_stand_1star.webp');
     assert.equal(result.total,30);assert.equal(result.star,star);assert.equal(s.staff[id].star,star);
   }
 }

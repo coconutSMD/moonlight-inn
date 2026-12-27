@@ -1987,22 +1987,60 @@ def prepare_staff_info(art, check_only):
                 shutil.copyfile(src / name, dest / name)
             elif (src / name).read_bytes() != (dest / name).read_bytes():
                 sys.exit(f'{name}: 직원 그림을 갱신하세요')
-    # 마법사·H001-1·모험가 지망생·사연 있는 유령의 모션은 10열 6행이다. 뽑기용 전신은 1성만 내보낸다.
+    # 10열 6행 시트. 여러 시설에서 일하는 직원은 시설별로 동작을 따로 받는다.
+    works = {
+        'wizard': ('restaurant',), 'h001': ('onsen',), 'novice': ('sauna',), 'ghost': ('farm',),
+        'punk': ('restaurant',), 'fan': ('sauna',), 'granny': ('onsen',),
+        'hunter': ('restaurant', 'farm'), 'wolf': ('onsen', 'sauna'), 'chemist': ('farm', 'onsen'),
+    }
     images = {'wizard_shard.webp': (256, 256)}
-    for staff, work in (('wizard', 'restaurant'), ('h001', 'onsen'), ('novice', 'sauna'), ('ghost', 'farm')):
-        images[f'{staff}_stand_1star.webp'] = (256, 256)
-        for star in range(1, 4):
-            images[f'{staff}_portrait_{star}star.webp'] = (768, 768)
-            for pose in ('idle', work):
-                images[f'{staff}_{pose}_{star}star.webp'] = (2560, 1536)
+    figures = {}
+    for staff, jobs in works.items():
+        figures[staff] = []
+        for star in (1, 2, 3):
+            art_row = {}
+            for pose in ('idle', *jobs, 'portrait', 'stand'):
+                if pose == 'stand' and star != 1:
+                    continue
+                name = f'{staff}_{pose}_{star}star.webp'
+                images[name] = {'portrait': (768, 768), 'stand': (256, 256)}.get(pose, (2560, 1536))
+                art_row[pose] = f'img/staff-info/{name}'
+            figures[staff].append(art_row)
+    missing = [name for name in images if not (src / name).is_file()]
+    if missing:
+        sys.exit('직원 그림 누락: ' + ', '.join(missing))
     for name, size in images.items():
         with Image.open(src / name) as image:
             if image.size != size or image.mode != 'RGBA':
                 sys.exit(f'{name}: 크기나 투명 배경을 확인하세요')
+            if size == (2560, 1536):
+                alpha = image.getchannel('A')
+                for i in range(60):
+                    x, y = (i % 10) * 256, (i // 10) * 256
+                    if not alpha.crop((x, y, x + 256, y + 256)).getbbox():
+                        sys.exit(f'{name}: {i + 1}번째 동작이 비어 있어요.')
         if not check_only:
             shutil.copyfile(src / name, dest / name)
         elif not (dest / name).exists() or (src / name).read_bytes() != (dest / name).read_bytes():
             sys.exit(f'{name}: 직원 그림을 갱신하세요')
+    # 개발판 전용 구간에만 주소를 쓴다. 지문은 prep-assets.py가 붙인다.
+    import re
+    page = Path('dev/index.html')
+    before, rest = page.read_text(encoding='utf-8').split('// ===== STAFF FIGURES START =====', 1)
+    current, after = rest.split('// ===== STAFF FIGURES END =====', 1)
+    lines = ['', '// tools/prep-art.py --dev-staff-info art', 'const STAFF_FIGURES={', '  knight:KNIGHT_ART,']
+    for staff, rows in figures.items():
+        lines.append(f'  {staff}:[null,')
+        for row in rows:
+            fields = ', '.join(f"{pose}:'{url}'" for pose, url in row.items())
+            lines.append('    {' + fields + '},')
+        lines.append('  ],')
+    block = '\n'.join(lines + ['};', ''])
+    if re.sub(r'\?h=[0-9a-f]{8}', '', current) != block:
+        if check_only:
+            sys.exit('직원 정보 그림 목록을 갱신하세요.')
+        page.write_text(before + '// ===== STAFF FIGURES START =====' + block
+                        + '// ===== STAFF FIGURES END =====' + after, encoding='utf-8', newline='\n')
     # 스킬 번호는 dev/index.html STAFF_ICONS의 이름과 짝을 이룬다.
     index = 0
     for number, rows in enumerate((4, 4, 3), 1):
@@ -2021,7 +2059,7 @@ def prepare_staff_info(art, check_only):
                         box = (round(w*col/6), round(h*row/rows), round(w*(col+1)/6), round(h*(row+1)/rows))
                         icon = sheet.crop(box).resize((256, 256), Image.Resampling.LANCZOS)
                         icon.save(tile, quality=94, method=6)
-    print(f'직원 정보: 기사·마법사·H001-1·모험가 지망생·사연 있는 유령 각 3단계, 스킬 {index}개 확인')
+    print(f'직원 정보: {1 + len(figures)}명 각 3단계, 스킬 {index}개 확인')
 
 
 def prepare_staff_fx(art, check_only):

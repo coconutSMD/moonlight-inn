@@ -2556,6 +2556,34 @@ def check_shop_fit(browser, url):
     ctx.close()
 
 
+def check_staff_looks(browser, url):
+    """직원 정보에서 성급별 초상화와 대기·시설별 근무 동작을 확인한다."""
+    staff = {'punk': ['식당'], 'fan': ['찜질방'], 'granny': ['온천'], 'hunter': ['식당', '농장'],
+             'wolf': ['온천', '찜질방'], 'chemist': ['농장', '온천']}
+    poses = {'식당': 'restaurant', '농장': 'farm', '온천': 'onsen', '찜질방': 'sauna'}
+    ctx, page, _ = open_ticket_page(browser, url, inn=8, yardGuide='read', farmLevel=1, restaurantBuilt=True,
+                                    restaurantLevel=2, hotSpringLevel=3, saunaLevel=2,
+                                    staff={key: {'pieces': 100, 'star': 1} for key in staff})
+    page.locator('#tabs [data-tab="staff"]').tap()
+    art = page.locator('.crew-art')
+    for key, places in staff.items():
+        card = page.locator(f'[data-staff="pick-{key}"]')
+        card.tap()
+        for star in (1, 2, 3):
+            if star > 1:
+                page.locator('[data-staff="evolve"]').tap()
+            expect(card.locator('img')).to_have_attribute('src', asset_url(f'img/staff-info/{key}_portrait_{star}star.webp'))
+            idle = re.compile(f'{key}_idle_{star}star')
+            expect(art).to_have_css('background-image', idle)
+            expect(art).to_have_css('background-size', '1000% 600%')
+            for place in places:
+                page.locator(f'[data-staff="place-{place}"]').tap()
+                expect(art).to_have_css('background-image', re.compile(f'{key}_{poses[place]}_{star}star'))
+            page.locator(f'[data-staff="place-{places[-1]}"]').tap()
+            expect(art).to_have_css('background-image', idle)
+    ctx.close()
+
+
 def check_staff_draw(browser, url):
     """여관 8레벨에 열고 실제 명단에서 추첨하며 중복은 조각으로 지급한다."""
     def open_staff(**extra):
@@ -2631,6 +2659,7 @@ def check_staff_draw(browser, url):
     expect(cards.locator('img[src*="knight_stand_1star.webp"]')).to_have_count(2)
     expect(cards.locator('img[src*="wizard_stand_1star.webp"]')).to_have_count(2)
     expect(cards.locator('img[src*="h001_stand_1star.webp"]')).to_have_count(1)
+    expect(cards.locator('img[src*="hunter_stand_1star.webp"]')).to_have_count(1)
     expect(cards.locator('.staff-gain img[src*="wizard_shard.webp"]')).to_have_count(1)
     expect(cards.locator('img[src*="portrait"]')).to_have_count(0)
     expect(cards.locator('.staff-rarity, .staff-fresh')).to_have_count(0)
@@ -5931,6 +5960,7 @@ if __name__ == "__main__":
         check_shop_grade_labels(browser, url)
         check_shop_fit(browser, url)
         check_staff_draw(browser, url)
+        check_staff_looks(browser, url)
         check_piece_ticket(browser, url)
         check_battle_guide_contrast(browser, url)
         check_shop_and_battle_tickets(browser, url)
