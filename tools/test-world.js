@@ -197,6 +197,26 @@ if (api.PUBLIC !== undefined) {
   // 미니게임과 여관 8레벨은 공개판에도 있고, 개발자 도구와 개발판 뉴스는 제외된다.
   assert.doesNotMatch(html, /dev-duck-stage|devDuckPreview|grantDevRecipeBooks|grantDevFarmSeeds|grantDevGold|grantDevCostumes|setQuickWork|dev-gold|dev-draw-tickets|DEV_DRAW_TICKETS|dev-costumes|dev-quick|dev-controls|devAttendance|DEV_NEWS|show me the money|no time no mercy|perfWrap|dev-perf|moonlight-inn-perf/i);
   assert.deepStrictEqual(api.MINIGAMES.map(game => game.id), ['sweep', 'dance', 'cards', 'shisen', 'archery', 'kart']);
+  // 공개판에서 설명서의 모든 장이 글까지 그려지는지 본다. 개발판 전용 표시가 남으면 글이 빠진다.
+  const guideCode = ['const MINIGAME_GUIDES={', 'function showMinigameGuide('].map(start => {
+    const from = script.indexOf('\n' + start) + 1;
+    return script.slice(from, script.indexOf('\n}', from) + 2);
+  });
+  const guides = new Function('asset', 'commonCue', 'guidePages', 'guideWay', 'GUIDE_WAYS', 'advPopup', 'advBody', 'fitMinigameGuide', 'guideFit', 'document',
+    script.slice(a, b) + ';' + guideCode.join(';\n') + ';return {all: MINIGAME_GUIDES, show: showMinigameGuide};');
+  let drawn = '';
+  const guide = guides(src => src, () => {}, id => guide.all[id].pages || guide.all[id].ways.pad, () => 'pad',
+    {pad: '패드', key: '컴퓨터'}, page => { drawn = page; }, () => null, () => {}, null, {});
+  for (const game of api.MINIGAMES) {
+    guide.show(game.id, 0, 'first');
+    assert.ok(drawn.includes('adv-guide-page'), game.id + ' 설명서');
+    assert.doesNotMatch(drawn, /undefined|NaN/, game.id + ' 설명서에 빠진 글이 있어요');
+  }
+  assert.strictEqual(guide.all.kart.ways.pad[0].keys.length, 5);
+  guide.show('kart', 0, 'first');
+  for (const [way, list] of Object.entries(guide.all.kart.ways)) for (const row of list[0].keys) {
+    assert.ok(drawn.includes('<p>' + (Array.isArray(row) ? row[1] : row) + '</p>'), '카트 설명서 ' + way + ': ' + row);
+  }
   assert.match(html, /advGame=playShisen\(run\)/);
   assert.match(html, /advGame=playArchery\(run\)/);
   assert.ok(api.COSTUME_POOLS.find(p => p.grade === '일반').items.some(item => item.id === 'costume-025' && item.name === '플럼 니트'));
