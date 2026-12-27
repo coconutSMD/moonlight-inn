@@ -3336,6 +3336,61 @@ def check_item_backgrounds(browser, url):
     ctx.close()
 
 
+def check_public_small_layout(browser, url):
+    """공개판의 좁은 가로 화면에서 8레벨 여관, 네 자리 수량, 요리 등급을 확인한다."""
+    ctx = browser.new_context(viewport={"width": 768, "height": 600}, locale="ko-KR",
+                              has_touch=True, is_mobile=True, reduced_motion="reduce", service_workers="block")
+    ctx.route("https://**/*", lambda route: route.abort())
+    page = ctx.new_page()
+    page.goto(url + "version.json")
+    page.evaluate("""() => {
+        const ids=['dodoring','bami','haeba','puru','dor','namuna','jinuk','bosong','yeoul','beoseo',
+                   'danhong','chamusae','soongi','solpangu','eunaeng','mogu','todok','miyo','dulian',
+                   'sleepy-duck','hamtori','jweri'];
+        const key='test:codex:moonlight-inn-v1', now=Date.now();
+        localStorage.setItem(key+':public:confirmed-release','999.0');
+        localStorage.setItem(key, JSON.stringify({
+            v:1,season:1,innkeeper:'솔잎',inn:8,gold:1000,heroes:{},parties:[],guests:[],discovered:ids,
+            openingCue:'',dodoringLetter:'read',christmasGift2026:'seen',yardGuide:'read',requestGuideSeen:true,
+            nextGuest:1e12,lastSeen:now,battleGuideDone:true,boardBuilt:true,restaurantBuilt:true,restaurantLevel:2,
+            hotSpringLevel:3,saunaLevel:2,farmLevel:1,merchant:{firstVisitAt:now-60000},gambler:{firstVisitAt:now-60000},
+            guestWorld:{introduced:ids,guestbookGuide:'read',itemGuide:'read',merchantGuide:'read',
+                preferenceGuide:'read',bagUnlocked:true,items:{twig:1234},
+                recipes:['slime-pudding','tomato-soup','grilled-corn','strawberry-skewers',
+                         'melon-shaved-ice','watermelon-punch','wheat-porridge','popcorn']}
+        }));
+    }""")
+    page.goto(url + "?test=codex")
+    expect(page).to_have_title("[테스트 · Codex] 모량여관")
+    expect(page.locator('#test-profile')).to_be_visible()
+    expect(page.locator('#test-profile')).to_have_text("테스트 · Codex")
+    expect(page.locator('#test-profile')).to_have_css("background-color", "rgb(140, 41, 35)")
+    expect(page.locator('#loading')).to_be_hidden(timeout=30000)
+    for width in (768, 800):
+        page.set_viewport_size({"width": width, "height": 600})
+        page.wait_for_function("""() => {
+            const inn=document.querySelector('#world .inn'), r=inn.getBoundingClientRect();
+            const x=r.left+r.width/2, y=r.top+r.height/2;
+            return r.height>=55.9 && Math.abs(x-innerWidth/2)<0.5 && inn.contains(document.elementFromPoint(x,y));
+        }""", timeout=5000)
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    page.locator('#tabs [data-tab=bag]').tap()
+    count = page.locator('.bag-count.long').first
+    expect(count).to_be_visible()
+    assert count.evaluate("e=>parseFloat(getComputedStyle(e).fontSize)>=12 && e.scrollWidth<=e.clientWidth+1")
+    page.locator('#tabs [data-tab=guide]').tap()
+    page.locator('[data-act=guide-open][data-id=recipes]').tap()
+    page.locator('[data-act=check-entry][data-id=slime-pudding]').tap()
+    marks = page.locator('.book-marks button')
+    expect(marks).to_have_count(9)
+    assert marks.evaluate_all("buttons=>buttons.every(b=>b.getBoundingClientRect().height>=44)")
+    marks.last.scroll_into_view_if_needed()
+    marks.last.tap()
+    expect(page.locator('.book-mark[aria-pressed=true]')).to_have_text("레전드")
+    expect(page.locator('.book-name h2').first).to_have_text("팝콘")
+    ctx.close()
+
+
 def check_item_book(browser, url):
     """Browse discovered materials and learned dishes, including spent and already read entries."""
     ctx = browser.new_context(viewport={"width": 1000, "height": 750}, locale="ko-KR",
@@ -5840,6 +5895,7 @@ if __name__ == "__main__":
         check_item_backgrounds(browser, url)
         check_relic_lock(browser, url)
         check_inn_seven(browser, url)
+        check_public_small_layout(browser, url)
         check_item_book(browser, url)
         check_innkeeper_sign(browser, url)
         check(browser, url)
