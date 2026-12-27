@@ -2333,6 +2333,16 @@ def check_keeper_hud(browser, url):
         }"""), (w, h)
     hud.tap()
     expect(page.locator("#keeper-title")).to_have_text("내 정보")
+    # 주소가 잘못되면 그림 로드에 성공해도 투명한 캔버스만 남을 수 있다.
+    for selector in (".kh-portrait img", ".keeper-figure img"):
+        image = page.locator(selector)
+        expect(image).to_have_attribute("src", re.compile("^data:image/"))
+        assert image.evaluate("""async img => {
+            await img.decode();
+            const ctx = document.createElement('canvas').getContext('2d');
+            ctx.drawImage(img, 0, 0, 32, 32);
+            return ctx.getImageData(0, 0, 32, 32).data.some((value, i) => i % 4 === 3 && value > 0);
+        }"""), selector
     ctx.close()
 
 
@@ -2450,6 +2460,8 @@ def check_wardrobe_grid(browser, url):
             common = page.locator('.wardrobe-slot [data-item-bg="일반"]')
             assert common.evaluate("""el => parseFloat(getComputedStyle(el, '::after').borderWidth) >= 2""")
         tile = page.locator(f'.wardrobe-slot [data-item-bg="{grade}"]')
+        # 아이콘을 찾지 못했을 때 대신 뜨는 공용 상자는 통과시키지 않는다.
+        assert tile.locator("img.costume-icon").evaluate("async img => { await img.decode(); return img.naturalWidth > 0; }")
         assert tile.evaluate("""tile => {
             const frame = tile.querySelector('.grade-frame'), style = getComputedStyle(frame);
             const edge = frame.getBoundingClientRect(), cell = tile.closest('li').getBoundingClientRect();

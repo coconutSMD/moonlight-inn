@@ -557,6 +557,22 @@ const game = createGame(math);
   // 새 여관 주인: 입은 것이 모두 새 그림일 때만 쓰고, 하나라도 예전 그림이면 예전 모습으로 돌아간다.
   const full={top:'costume-025',bottom:'costume-012',hair:'costume-024'},newPoses=[...hdPoses,'dance','archer'];
   for(const src of game.NEW_KEEPER_ART)assert.ok(fs.existsSync(path.join(__dirname,"..","dev",src.split("?")[0])),src);
+  // Pages 배포 시 공개판과 공유하는 그림 주소에만 ../가 붙는다. 조회 이름은 그대로여야 한다.
+  {
+    const staged=logic.replace(/'img\/innkeeper\/(?=[\w/-]+\.webp\?h=)/g,"'../img/innkeeper/");
+    const shared=new Function(staged+'\nreturn {KEEPER_HD,COSTUMES,newKeeperLayers};')();
+    assert.equal(shared.KEEPER_HD.next.art.size,game.NEW_KEEPER_ART.length);
+    for(const [name,src] of game.KEEPER_HD.next.art)assert.equal(shared.KEEPER_HD.next.art.get(name),'../'+src,name);
+    for(const item of shared.COSTUMES){
+      const icon=game.COSTUME_BY_ID.get(item.id).icon;
+      assert.equal(item.icon,icon.startsWith('img/innkeeper/')?'../'+icon:icon,item.name);
+    }
+    for(const pose of newPoses){
+      const look={...full,hand:'costume-010'};
+      const expected=game.newKeeperLayers(look,pose).map(row=>row.map(src=>'../'+src));
+      assert.deepEqual(shared.newKeeperLayers(look,pose),expected,pose);
+    }
+  }
   for(const pose of newPoses){
     const parts=outfit=>game.newKeeperLayers(outfit,pose)?.map(pair=>pair.map(src=>src?.split('?')[0].replace('img/innkeeper/','').replace(new RegExp('-(?:'+pose+'|front-right|front)\\.webp$'),'')));     // 머리는 동작에서도 서 있는 그림을 옮겨 쓴다
     assert.equal(parts({})[0][0],'charcoal/body',pose);
