@@ -11,7 +11,7 @@ const g=new Function(logic+`
     staffAssign,staffCapacity,staffJobs,staffWork,staffToggleCrew,crewLimit,staffRound,staffStart,staffPrice,
     FARM_SEEDS,RECIPE_CATALOG,plantFarm,harvestFarm,takePreparedDish,storePreparedDish,cookSlot,startCooking,
     battleMonster,battlePrepare,battleStart,battlePass,battleMonsterTurn,battleEarn,battleProceed,battleChoose,
-    battleUse,staffTier,staffServiceChance,SAUNA,HOT_SPRING,staffBath,nextEnhanceChance,
+    battleUse,battleLose,battleSummon,battleMove,battleSort,battleQueue,battleOpenChest,E_MOVES,nextMove,staffTier,staffServiceChance,SAUNA,HOT_SPRING,staffBath,nextEnhanceChance,
     set:s=>state=s,advance,kstDay,beginService,finishService,GUESTS,kitchenDuration};`)();
 const hour=3600000,now=Date.UTC(2026,11,26,3),sites=g.BATTLE_SITES;
 function withRoll(roll,fn){
@@ -24,6 +24,7 @@ function fresh(lv=30){
     dodoringLetter:'read',openingCue:'',yardGuide:'read',farmLevel:1,restaurantBuilt:true,restaurantLevel:1,
     hotSpringLevel:3,saunaLevel:2,battleGuideDone:true});
   Object.assign(s.guestWorld,{itemGuide:'read',merchantGuide:'read',bagUnlocked:true});
+  s.battle.cleared=Object.fromEntries(sites.slice(0,18).map(r=>[r.id,5]));
   g.set(s);return s;
 }
 function own(s,id,star=1,xp=0){Object.assign(s.staff,g.staffFrom({[id]:{star,xp}}));return s.staff[id];}
@@ -72,11 +73,13 @@ assert.equal(g.STAFF_TICKETS,1);assert.equal(g.STAFF_REPEAT_PIECES,10);
 assert(g.staffReady());assert(!g.staffReady([]));assert.equal(g.newestTop(g.staffPools()).id,'dusk');
 for(const r of g.STAFF)assert(fs.existsSync(path.join(__dirname,'../dev',r.art.split('?')[0])));
 {
-  const s=fresh();s.inn=7;
+  const s=fresh();s.inn=8;s.battle.cleared={};
   assert(!g.staffOpen(s));assert(!g.drawStaff(s));assert.equal(s.innTickets,3);
   s.staffTrial=true;assert(g.canDrawStaff(s));assert(reload(s).staffTrial);
   assert(!g.canDrawStaff(s,[]));s.innTickets=0;assert(!g.canDrawStaff(s));
-  s.inn=8;delete s.staffTrial;s.innTickets=10000;
+  s.inn=6;delete s.staffTrial;s.innTickets=10000;
+  enter(s,17,5);assert(!g.staffOpen(s));s.battle.cleared[sites[17].id]=5;
+  assert(g.staffOpen(s));
   const counts=[0,0,0,0,0];
   for(let n=0;n<10000;n++){
     let roll=(n+.5)/10000;
@@ -125,8 +128,8 @@ for(const r of g.STAFF)assert(fs.existsSync(path.join(__dirname,'../dev',r.art.s
   assert.deepEqual(run(true),run(false));
 }
 {
-  const s=fresh(),me=own(s,'bloom');me.pieces=29;assert(!g.staffEvolve(s,'bloom'));
-  me.pieces=110;
+  const s=fresh(),me=own(s,'bloom');me.pieces=19;assert(!g.staffEvolve(s,'bloom'));
+  me.pieces=130;
   const stats=()=>g.staffStats(s,'bloom');
   assert.equal(stats().atk,101);assert(g.staffEvolve(s,'bloom'));assert.equal(stats().atk,139.38);
   assert(g.staffEvolve(s,'bloom'));assert.equal(stats().atk,181.8);assert.equal(me.pieces,10);assert(!g.staffEvolve(s,'bloom'));
@@ -166,7 +169,7 @@ for(const [id,star,minute,percent,yieldCount] of [['bloom',1,420,90,1],['bloom',
   assert.equal(result.ms,8*hour);assert.equal(s.t-start,8*hour);
   assert.equal(s.staff.bloom.xp,80);assert.equal(s.guestWorld.items[key],73);
   assert.equal(s.farmPlot.readyAt-now,18*60000);
-  g.staffWork(s,300000);s=reload(s);g.staffWork(s,780000);assert.equal(s.staff.bloom.xp,81);
+  g.staffWork(s,300000);s=reload(s);g.staffWork(s,3299999);assert.equal(s.staff.bloom.xp,80);g.staffWork(s,1);assert.equal(s.staff.bloom.xp,90);
 }
 {
   let s=fresh();own(s,'bloom');g.staffAssign(s,'bloom','식당');
@@ -189,17 +192,22 @@ for(const [id,star,minute,percent,yieldCount] of [['bloom',1,420,90,1],['bloom',
   let stages=0;
   for(let i=18;i<63;i++){
     const site=sites[i],e=i<39,base=e?470+(i-18)*8:850+(i-39)*15;
-    assert.equal(site.rank,e?'E':'D');assert.equal(site.bossBonus,null);
+    assert.equal(site.rank,e?'E':'D');assert.equal(!!site.bossBonus,e);
     assert.equal(g.crewLimit(s.battle),i<32?1:i<53?2:3);
     for(let stage=1;stage<=5;stage++){
-      const m=g.battleMonster(site,stage);assert.equal(m.slots,0);
+      const m=g.battleMonster(site,stage);assert.equal(m.slots,e&&(stage===5||stage===4&&i>=23||i>=36)?1:0);
       assert.equal(s.battle.site,site.id);assert(g.battleStart(s));assert(!s.battle.aid);
       const b=s.battle,amount=Math.floor(base*(stage<4?40:stage===4?60:100)/100);
       assert.equal(b.foe.hp,m.hp);assert.equal(b.stage,stage);assert(m.attack>0);
       const bag={...s.guestWorld.items};
+      if(site.dragon&&stage===5){
+        b.foe.hp=0;g.battleEarn(s);assert.equal(b.foe.hp,2260);assert(!b.reward);assert.equal(b.effects.frozen.length,10);
+      }
       b.foe.hp=0;g.battleEarn(s);assert.equal(b.reward.exp,amount);
       assert(b.reward.gold>0);assert.equal(b.reward.items.length,site.items.length?(stage===5?3:stage===4?2:1):0);
-      assert(!b.reward.bonus&&!b.reward.chest);assert.equal(b.pendingChests.length,0);
+      if(e&&stage===5){assert.deepEqual(b.reward.bonus,site.bossBonus);assert.ok(b.reward.chest);}
+      else assert(!b.reward.bonus&&!b.reward.chest);
+      assert.equal(b.pendingChests.length,0);
       if(stage===5)s=reload(s);
       for(const id of new Set(b.reward.items)){
         assert.equal(s.guestWorld.items[id],(bag[id]||0)+b.reward.items.filter(key=>key===id).length,id);
@@ -224,10 +232,10 @@ function fight(id,lv=100,star=2,stage=1){
   s=reload(s);const b=s.battle;assert.equal(b.aid.turn,3);
   const attack=g.battleMonster(sites[62],1).attack,hp=b.hp,left=b.foe.hp;
   assert(g.battlePass(b));const action=g.battleMonsterTurn(b);
-  assert.equal(b.hp,hp);assert.equal(action.hit,0);assert.equal(b.foe.hp,left-attack);
+  assert.equal(b.hp,hp);assert.equal(action.hit,0);assert.equal(b.foe.hp,left-attack-Math.floor(b.aid.team.dusk.atk*1.3));
   b.shield=100;
-  for(const [turn,roll,extra] of [[4,.299,1],[4,.30,0],[1,.20,1],[1,.7,0]]){
-    const mana=b.mana;b.aid.turn=turn;
+  for(const [turn,roll,extra] of [[4,.0599,1],[4,.06,0],[1,.02,1],[1,.7,0]]){
+    const mana=b.mana;b.aid.turn=turn;b.foe.hp=3500;
     assert.equal(g.staffRound(b,attack,()=>roll),0);assert.equal(b.mana,mana+extra);
   }
 }
@@ -236,15 +244,16 @@ for(const stage of [1,4,5]){
   const max=b.foe.hp;b.foe.hp-=10;b.aid.turn=7;
   assert(g.battlePass(b));const action=g.battleMonsterTurn(b);
   assert(action.ultimate);
-  assert.equal(b.foe.hp,stage===1?0:max-10-Math.floor(max*(stage===4 ? .5 : .3))-g.battleMonster(sites[62],stage).attack);
+  assert.equal(b.foe.hp,stage===1?0:max-10-Math.floor(b.aid.team.dusk.atk*1.3)-Math.floor(max*(stage===4 ? .5 : .3))-g.battleMonster(sites[62],stage).attack);
   if(stage===1){assert.equal(b.phase,'won');assert.equal(b.reward.exp,478);assert(!g.battleMonsterTurn(b));}
 }
-for(const [lv,star] of [[99,2],[100,1],[60,1],[40,1],[39,1]]){
+for(const [lv,star] of [[99,2],[100,1],[60,1],[40,1],[37,1],[36,1]]){
   const s=fight('dusk',lv,star,5),b=s.battle;
-  for(let turn=5;turn<=8;turn++){
+  for(let turn=4;turn<=8;turn++){
+    b.foe.hp=3500;
     const before=b.foe.hp;b.aid.turn=turn;const hit=g.staffRound(b,44,()=>1);
-    assert(!b.aid.ultimate);assert.equal(hit,turn===8&&lv>=60?0:44);
-    assert.equal(before-b.foe.hp,turn===8?(lv>=60?44:0):lv>=40?Math.floor(g.staffStats(s,'dusk').atk*.5):0);
+    assert(!b.aid.ultimate);assert.equal(hit,turn%4===0&&lv>=60?0:44);
+    assert.equal(before-b.foe.hp,(turn%4===0&&lv>=60?44:0)+(turn!==7&&lv>=37?Math.floor(g.staffStats(s,'dusk').atk*1.3):0));
   }
 }
 {
@@ -290,8 +299,138 @@ for(const row of g.STAFF){
     b.aid.turn=t;
     const before=b.foe.hp;
     g.staffRound(b,10);
-    assert.equal(before-b.foe.hp,Math.floor(p.atk*(t===3 ? .8 : t===4?1.3:0)));
+    assert.equal(before-b.foe.hp,Math.floor(p.atk*(t===3 ? 1.7 : t===4?2.1:0)));
   }
   assert.equal(b.hp,20+Math.floor(p.hp*.08));
 }
 console.log('직원 뽑기 확인 끝 · 22명 · 확률 10000구간 · 진화/배치/일일 보상 · 36시간 이탈 · E·D 225스테이지 · 반사/빙의/지속 피해/궁극기');
+// E 21곳은 등급별 배율 없이 기획표에 있는 여섯 정수값을 그대로 쓴다.
+const eStats=[[860,1280,2170,7,10,14],[960,1420,2380,7,10,14],[890,1340,2230,7,10,14],
+    [1030,1530,2560,7,10,14],[980,1460,2650,8,12,16],[1040,1560,2610,8,12,16],
+    [960,1450,2410,8,12,16],[930,1400,2340,8,12,16],[1000,1500,2520,8,12,16],
+    [980,1480,2680,9,13,17],[1000,1520,2530,9,13,17],[1030,1550,2600,9,13,17],
+    [1140,1700,2840,9,13,17],[1080,1610,2920,9,13,17],[1200,1790,3000,10,16,21],
+    [1120,1670,2800,10,16,21],[1100,1640,2740,11,17,23],[1120,1670,3020,11,17,23],
+    [1120,1670,2780,11,17,23],[1240,1840,3110,12,18,24],[1270,1900,2260,12,18,17]];
+for(const [n,stats] of eStats.entries()){
+  const site=sites[n+18];
+  for(const [i,stage] of [1,4,5].entries()){
+    const m=g.battleMonster(site,stage);
+    assert.deepEqual([m.hp,m.attack],[stats[i],stats[i+3]],site.name);
+  }
+}
+function encounter(n,stage=5,ids=[]){
+  const s=fresh(54),b=enter(s,17+n,stage);
+  for(const id of ids){own(s,id,1,99500);b.crew??=[];b.crew.push(id);}
+  assert(g.battleStart(s));return s;
+}
+function pass(s){assert(g.battlePass(s.battle));return g.battleMonsterTurn(s.battle);}
+function cast(s,...ids){
+  const b=s.battle;
+  b.skills=[...new Set(ids.filter(id=>id!=='sword'))];
+  b.queue=ids.map(id=>({id,level:1}));assert(g.battlePass(b));
+  const actions=[];
+  while(b.phase==='casting')actions.push(g.battleUse(s));
+  return actions;
+}
+// 40개 스킬에 대해 예고 턴 저장, 발동 시점, 일반 공격 대체와 스킬별 효과를 확인한다.
+{
+  const seen=new Set();
+  for(let n=1;n<=21;n++)for(const stage of [1,4,5]){
+    const m=g.battleMonster(sites[n+17],stage);
+    for(const enemy of m.names){
+      const move=g.E_MOVES[enemy];if(!move||seen.has(enemy))continue;
+      seen.add(enemy);
+      let s=encounter(n,stage),b=s.battle;
+      b.foe.name=enemy;b.foe.hp-=500;b.effects.turn=move.every-2;
+      assert.equal(g.nextMove(b),null);assert.equal(pass(s).hit,m.attack);
+      s=reload(s);b=s.battle;assert.equal(g.nextMove(b),move);
+      const hp=b.foe.hp,hit=pass(s).hit;
+      assert.equal(hit,Math.floor(m.attack*(move.power||0))*(move.hits||1)+Math.floor(m.attack*(move.dot||0)),enemy);
+      assert.equal(b.foe.hp,hp+Math.floor(m.hp*(move.heal||0)/100));
+      assert.equal(b.effects.ward,Math.floor(m.hp*(move.ward||0)/100));
+      assert.equal(b.effects.rage,move.rage?1:0);
+      assert.equal(b.effects.weak,move.weaken||0);
+      assert.equal(b.effects.burnLeft,move.dot?2:0);
+      assert.equal(g.nextMove(b),null);
+    }
+  }
+  assert.equal(seen.size,39);assert.equal(Object.keys(g.E_MOVES).length,40);
+}
+{
+  let s=encounter(21),b=s.battle;
+  const mana=b.mana,gold=s.gold,hp=b.hp;
+  b.foe.hp=1;b.board[0]={id:'sword',level:1};b.effects.ward=0;
+  cast(s,'sword','sword');
+  assert.equal(b.phase,'player');assert.equal(b.queue.length,0);assert.equal(b.foe.hp,2260);
+  assert.equal(b.mana,mana);assert.equal(s.gold,gold);assert.equal(b.hp,hp);assert(!b.reward);
+  assert.equal(b.effects.frozen.length,10);
+  for(let t=1;t<=9;t++){
+    b.shield=100;
+    if(t===4){assert.equal(g.nextMove(b).name,'얼음 숨결');b.shield=0;}
+    const hit=pass(s).hit;assert.equal(hit,t===4?42:0);
+    assert.equal(new Set(b.effects.frozen).size,Math.min(30,10+10*Math.floor(t/3)));
+  }
+  s=reload(s);b=s.battle;
+  assert.equal(b.effects.frozen.length,30);
+  const [i,j]=b.effects.frozen,k=b.board.findIndex((v,n)=>!b.effects.frozen.includes(n));
+  const tile={id:'sword',level:1};
+  b.board[i]=tile;b.board[k]=tile;b.board[j]={id:'armorChest',remaining:3};
+  assert(!g.battleQueue(b,i));assert(!g.battleMove(b,i,'trash'));assert(!g.battleMove(b,k,i));
+  assert.equal(g.battleOpenChest(b,j),-1);assert(g.battleSort(b));
+  assert.equal(b.board[i],tile);assert.equal(b.board[j].remaining,3);
+  b.board.forEach((v,n)=>{if(!b.effects.frozen.includes(n))b.board[n]=tile;});
+  assert(!g.battleSummon(b));assert.equal(b.mana,mana+45);
+  const tickets=s.innTickets,draw=s.costume.tickets;
+  b.foe.hp=1;cast(s,'sword');
+  assert.equal(b.phase,'won');assert(!b.effects);assert.deepEqual(b.board[i],tile);
+  assert.equal(b.mana,mana+45+9);assert.equal(s.innTickets,tickets+1);assert.equal(s.costume.tickets,draw+1);
+  assert.equal(s.gold,gold+4000);assert.equal(b.reward.exp,630);
+  const saved=reload(s);
+  assert.equal(saved.innTickets,tickets+1);assert.equal(saved.costume.tickets,draw+1);
+  assert.deepEqual(saved.battle.reward,b.reward);
+}
+// 강타, 연타, 지연 공격, 지속 회복, 해제, 분신과 체력 경계를 검사한다.
+{
+  for(const [id,hp,amount] of [['whirl',27,182],['flurry',27,180],['cliff',27,182],['cliff',26,218]]){
+    const s=encounter(1),b=s.battle,before=b.foe.hp;
+    b.hp=hp;cast(s,id);assert.equal(before-b.foe.hp,amount);
+  }
+  const s=encounter(1),b=s.battle,hp=b.foe.hp;
+  b.effects.weak=40;cast(s,'will','shadow','sword');
+  assert.equal(b.effects.weak,0);assert.equal(hp-b.foe.hp,126);
+  g.battleMonsterTurn(b);assert.equal(b.effects.shadow,0);assert.equal(b.effects.will,30);
+  pass(s);assert.equal(b.effects.will,0);
+  b.hp=15;const before=b.foe.hp;cast(s,'charge','charge','breathe');
+  assert.equal(b.foe.hp,before);assert.equal(b.hp,19);
+  const saved=reload(s);saved.battle.shield=100;g.battleMonsterTurn(saved.battle);
+  assert.equal(saved.battle.foe.hp,before-448);assert.equal(saved.battle.hp,23);
+  saved.battle.shield=100;pass(saved);assert.equal(saved.battle.hp,27);
+}
+{
+  // 같은 등급에서 모험지를 넘으면 벌떡과 턴 수만 이어지고, 등급이 바뀌면 체력만 가득 찬다.
+  for(const n of [1,5]){
+    const s=encounter(n,5,['bear']),b=s.battle;
+    b.aid.turn=12;b.aid.bear=true;b.aid.shock=true;b.hp=11;b.mana=5;b.foe.hp=0;
+    g.battleEarn(s);assert(g.battleProceed(s)&&g.battleChoose(b,false));
+    const next=reload(s);assert(g.battleStart(next));
+    assert.equal(next.battle.hp,n===1?29:90);assert.equal(next.battle.mana,14);
+    assert.equal(next.battle.aid.turn,n===1?12:0);assert.equal(next.battle.aid.bear,n===1);
+    assert(!next.battle.aid.shock);
+    assert(g.battleLose(next.battle,true));assert(g.battlePrepare(next)&&g.battleStart(next));
+    assert(!next.battle.aid.bear);assert.equal(next.battle.mana,14);
+  }
+}
+{
+  const s=encounter(2,5,['hunter']),b=s.battle;
+  b.aid.turn=2;b.effects.turn=4;b.foe.hp-=400;
+  const before=b.foe.hp;assert.equal(pass(s).hit,0);
+  assert.equal(b.aid.enemy.trap,0);assert.equal(b.foe.hp,before+238);
+  const t=encounter(7,5,['hunter']),c=t.battle;
+  c.aid.turn=2;c.effects.turn=4;
+  const hp=c.foe.hp;assert.equal(pass(t).hit,8);
+  assert.equal(hp-c.foe.hp,Math.floor(c.aid.team.hunter.atk*2.5));
+  c.cleared[c.site]=5;c.foe.hp=0;withRoll(0,()=>g.battleEarn(t));
+  assert(!c.reward.farm&&!c.reward.bonus&&!c.reward.chest);assert.equal(c.reward.exp,0);
+}
+console.log('E 전투 OK · 126개 능력치 · 몬스터 스킬 40종 · 주인 스킬 7종 · 등급 전환 · 드래곤과 빙결 저장 및 보상');
