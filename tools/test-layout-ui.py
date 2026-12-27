@@ -2573,7 +2573,8 @@ def check_staff_looks(browser, url):
     staff = {'punk': ['식당'], 'fan': ['찜질방'], 'granny': ['온천'], 'hunter': ['식당', '농장'],
              'wolf': ['온천', '찜질방'], 'chemist': ['농장', '온천'],
              'pirate': ['식당'], 'bear': ['찜질방'], 'trainer': ['식당', '농장'],
-             'hacker': ['온천', '찜질방'], 'idol': ['식당', '찜질방'], 'hero1': ['식당', '온천']}
+             'hacker': ['온천', '찜질방'], 'idol': ['식당', '찜질방'],
+             'hero1': ['식당', '온천'], 'hero2': ['농장', '찜질방']}
     poses = {'식당': 'restaurant', '농장': 'farm', '온천': 'onsen', '찜질방': 'sauna'}
     ctx, page, _ = open_ticket_page(browser, url, inn=8, yardGuide='read', farmLevel=1, restaurantBuilt=True,
                                     restaurantLevel=2, hotSpringLevel=3, saunaLevel=2,

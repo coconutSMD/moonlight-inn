@@ -1993,7 +1993,8 @@ def prepare_staff_info(art, check_only):
         'punk': ('restaurant',), 'fan': ('sauna',), 'granny': ('onsen',),
         'hunter': ('restaurant', 'farm'), 'wolf': ('onsen', 'sauna'), 'chemist': ('farm', 'onsen'),
         'pirate': ('restaurant',), 'bear': ('sauna',), 'trainer': ('restaurant', 'farm'),
-        'hacker': ('onsen', 'sauna'), 'idol': ('restaurant', 'sauna'), 'hero1': ('restaurant', 'onsen'),
+        'hacker': ('onsen', 'sauna'), 'idol': ('restaurant', 'sauna'),
+        'hero1': ('restaurant', 'onsen'), 'hero2': ('farm', 'sauna'),
     }
     images = {'wizard_shard.webp': (256, 256)}
     figures = {}
