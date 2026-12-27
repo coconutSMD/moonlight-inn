@@ -23,7 +23,7 @@ const api = new Function(script.slice(a, b) + `;return {
   load(raw) { state = parseSave(raw); return state; },
   buyInnTickets, exchangeCostumeTicket, drawCostumes, parseSave, workDuration,
   GUESTS, ATLAS_PLACES, ITEM_CATALOG, RECIPE_CATALOG, GUEST_ADVENTURE_RULES,
-  REQUEST_CATALOG, GUEST_ADVENTURES, adventureRankOpen, recipeBookChoices, grantUpdateGift18,
+  REQUEST_CATALOG, GUEST_ADVENTURES, adventureRankOpen, recipeBookChoices, grantChristmasGift2026, claimExamGift, syncWelcomeGifts,
   SAVE_SEASON: typeof SAVE_SEASON!=='undefined'?SAVE_SEASON:undefined,
   innkeeperName: typeof innkeeperName!=='undefined'?innkeeperName:undefined,
   needsInnkeeper: typeof needsInnkeeper!=='undefined'?needsInnkeeper:undefined
@@ -143,58 +143,59 @@ if (api.PUBLIC !== undefined) {
     assert.deepStrictEqual(smallUpdate.sections[2].notes, ['코스튬 일반 등급 상의 1종 추가']);
     assert.deepStrictEqual(smallUpdate.sections[3].notes, ['레벨당 수익 소폭 상승']);
   }
-  // 식당·상점 해금 전에도 접속 선물을 받고, 창을 닫거나 전부 써도 다시 받지 않는다.
-  const commonBook='recipe-book:일반';
-  for (const inn of [1, 6]) {
+  // 접속 선물은 한국 시각 12월 31일 끝까지 공개판 저장당 한 번만 지급한다.
+  const deadline = Date.parse('2026-12-31T15:00:00Z');
+  for (const previous of ['', 'sent', 'seen']) {
     const s = api.newState();
-    Object.assign(s, {inn, innkeeper:'솔잎', innTickets:7, welcomeLevels:[2,3,5]});
-    s.costume.tickets=2;
-    delete s.updateGift18;
-    delete s.updateGift18Books;
+    Object.assign(s, {inn:previous?6:1, innTickets:previous?7:0, updateGift18:previous, updateGift18Books:!!previous,
+      welcomeGiftPending:true, shopWelcomePending:true, recipeWelcomePending:true});
+    if(previous){
+      s.costume.tickets=2;
+      s.costume.owned=['costume-010'];
+      s.guestWorld.items['recipe-book:일반']=4;
+    }
     const old=api.parseSave(JSON.stringify(s));
-    assert.strictEqual(api.grantUpdateGift18(old),true);
-    assert.deepStrictEqual([old.costume.tickets, old.innTickets, old.updateGift18],[3,10,'sent']);
-    assert.strictEqual(old.guestWorld.items[commonBook],2);
-    assert.ok(old.guestWorld.unread.bag.includes(commonBook));
-    assert.deepStrictEqual(api.recipeBookChoices(old,api.ITEM_CATALOG.get(commonBook)),[]);
+    const amount=old.innTickets;
+    assert.strictEqual(api.grantChristmasGift2026(old,deadline-1),true);
+    assert.deepStrictEqual([old.innTickets,old.christmasGift2026],[amount+3,'sent']);
+    assert.strictEqual(api.grantChristmasGift2026(old,deadline-1),false);
+    assert.strictEqual(old.innTickets,amount+3);
     const reloaded=api.parseSave(JSON.stringify(old));
-    assert.strictEqual(api.grantUpdateGift18(reloaded),false);
-    assert.strictEqual(reloaded.guestWorld.items[commonBook],2);
-    reloaded.updateGift18='seen';
+    reloaded.inn=6;
+    reloaded.restaurantBuilt=true;
+    api.syncWelcomeGifts(reloaded);
+    assert.strictEqual(api.claimExamGift(reloaded),false);
+    assert.deepStrictEqual([reloaded.welcomeGiftPending,reloaded.shopWelcomePending,reloaded.recipeWelcomePending],[false,false,false]);
+    assert.strictEqual(reloaded.costume.tickets,previous?2:0);
+    assert.deepStrictEqual(reloaded.costume.owned,previous?['costume-010']:[]);
+    assert.deepStrictEqual(reloaded.guestWorld.items,previous?{'recipe-book:일반':4}:{});
+    assert.strictEqual(api.grantChristmasGift2026(reloaded,deadline-1),false);
+    reloaded.christmasGift2026='seen';
     reloaded.innTickets=0;
-    reloaded.costume.tickets=0;
-    delete reloaded.guestWorld.items[commonBook];
     const spent=api.parseSave(JSON.stringify(reloaded));
-    assert.strictEqual(api.grantUpdateGift18(spent),false);
-    assert.deepStrictEqual([spent.costume.tickets,spent.innTickets],[0,0]);
-    assert.strictEqual(spent.guestWorld.items[commonBook],undefined);
+    assert.strictEqual(api.grantChristmasGift2026(spent,deadline-1),false);
+    assert.strictEqual(spent.innTickets,0);
   }
-  // 기존 v1.8 저장은 수령 창을 확인했든 아니든 레시피북만 한 번 더한다.
-  for (const status of ['sent','seen']) {
-    const s=api.newState();
-    Object.assign(s,{inn:5,restaurantBuilt:true,welcomeLevels:[2,3,5],updateGift18:status,innTickets:4});
-    delete s.updateGift18Books;
-    s.guestWorld.items[commonBook]=3;
-    const old=api.parseSave(JSON.stringify(s));
-    assert.strictEqual(api.grantUpdateGift18(old),true);
-    assert.deepStrictEqual([old.updateGift18,old.costume.tickets,old.innTickets],[status,0,4]);
-    assert.strictEqual(old.guestWorld.items[commonBook],5);
-    assert.ok(api.recipeBookChoices(old,api.ITEM_CATALOG.get(commonBook)).length);
-    const reloaded=api.parseSave(JSON.stringify(old));
-    assert.strictEqual(api.grantUpdateGift18(reloaded),false);
-    assert.strictEqual(reloaded.guestWorld.items[commonBook],5);
+  for(const now of [deadline,deadline+86400000]){
+    const late=api.newState();
+    assert.strictEqual(api.grantChristmasGift2026(late,now),false);
+    assert.strictEqual(late.innTickets,0);
   }
+  const full=api.newState();
+  full.innTickets=Number.MAX_SAFE_INTEGER;
+  assert.strictEqual(api.grantChristmasGift2026(full,deadline-1),false);
+  assert.strictEqual(full.christmasGift2026,'');
   const fresh = api.newState();
   assert.strictEqual(fresh.guestWorld.readNews, api.LATEST_NEWS, '새로 시작하면 뉴스 점이 없어야 해요');
   assert.strictEqual(fresh.season, api.SAVE_SEASON, '새 저장에 개업 이후 표시가 있어야 해요');
   // 미니게임과 여관 8레벨은 공개판에도 있고, 개발자 도구와 개발판 뉴스는 제외된다.
   assert.doesNotMatch(html, /dev-duck-stage|devDuckPreview|grantDevRecipeBooks|grantDevFarmSeeds|grantDevGold|grantDevCostumes|setQuickWork|dev-gold|dev-draw-tickets|DEV_DRAW_TICKETS|dev-costumes|dev-quick|dev-controls|devAttendance|DEV_NEWS|show me the money|no time no mercy|perfWrap|dev-perf|moonlight-inn-perf/i);
-  assert.deepStrictEqual(api.MINIGAMES.map(game => game.id), ['sweep', 'dance', 'cards', 'shisen', 'archery']);
+  assert.deepStrictEqual(api.MINIGAMES.map(game => game.id), ['sweep', 'dance', 'cards', 'shisen', 'archery', 'kart']);
   assert.match(html, /advGame=playShisen\(run\)/);
   assert.match(html, /advGame=playArchery\(run\)/);
   assert.ok(api.COSTUME_POOLS.find(p => p.grade === '일반').items.some(item => item.id === 'costume-025' && item.name === '플럼 니트'));
-  assert.deepStrictEqual(api.KEEPER_HD.smooth.ids, ['costume-025']);
-  assert.ok(api.KEEPER_HD.smooth.battle['costume-025']);
+  assert.deepStrictEqual(api.KEEPER_HD.smooth.ids, ['costume-025', 'costume-012']);
+  for (const id of api.KEEPER_HD.smooth.ids) assert.ok(api.KEEPER_HD.smooth.follow[id]);
   for (const src of JSON.stringify(api.KEEPER_HD).match(/img\/keeper-hd\/[\w./-]+\.webp/g)) {
     assert.ok(fs.existsSync(path.join(__dirname, '..', src)), src);
   }
@@ -245,45 +246,45 @@ if (api.PUBLIC !== undefined) {
     assert.deepStrictEqual(crops.sort(), level === 2 ? ['crop:감자', 'crop:당근', 'crop:무'] : []);
     assert.ok(![...api.merchantGoods(level, fresh).keys()].some(id => id.startsWith('crop:')));
   }
-  // 기존 24종은 상점 폴더를, 플럼 니트는 전용 고화질 그림을 사용한다.
-  const costumeDirs = fs.readdirSync(path.join(__dirname, '..', 'img/shop/costumes')).filter(name => /^\d{3}-/.test(name)).sort();
-  assert.strictEqual(costumeDirs.length, 24);
-  assert.deepStrictEqual(api.COSTUMES.slice(0, 24).map(item => item.icon.split('/')[3]), costumeDirs);
-  assert.strictEqual(api.COSTUMES.length, 25);
+  // 출시 준비본의 의상은 상점과 주인장 폴더에 나뉘어 있다. 실제 아이콘을 전부 검사한다.
+  assert.deepStrictEqual(api.COSTUMES.map(c=>c.id),Array.from({length:51},(_,i)=>'costume-'+String(i+1).padStart(3,'0')));
+  for(const item of api.COSTUMES){
+    assert.ok(fs.existsSync(path.join(__dirname, '..', item.icon.split('?')[0])), item.id);
+  }
   const knit = api.COSTUMES[24];
   assert.strictEqual(knit.id, 'costume-025');
   assert.ok(fs.existsSync(path.join(__dirname, '..', knit.icon.split('?')[0])));
   assert.ok(!api.costumeOpen(fresh) && !api.wardrobeOpen(fresh));
-  // 공개판 1.4.3은 옷장과 선물 이력이 없었다. 복원하고 뽑기권을 쓴 뒤에도 선물을 다시 주지 않는다.
+  // 웰컴 이벤트 종료 후에는 구판 저장을 복원하거나 레벨을 올려도 선물을 지급하지 않는다.
   const older = { ...fresh, inn: 5, restaurantBuilt: true, gold: 12000, openingCue: '',
     guestWorld: { ...fresh.guestWorld, merchantGuide: 'read', items: { twig: 3, pebble: 3, rope: 2 } } };
   for (const key of ['costume','innTickets','welcomeLevels','welcomeGiftPending','shopWelcomePending','recipeWelcomePending']) {
     delete older[key];
   }
   const early = api.parseSave(JSON.stringify({ ...older, inn: 2 }));
-  assert.ok(api.wardrobeOpen(early) && !api.costumeOpen(early) && !api.buyInnTickets(early, 1));
+  assert.ok(!api.wardrobeOpen(early) && !api.costumeOpen(early) && !api.buyInnTickets(early, 1));
   assert.ok(api.costumeOpen(api.parseSave(JSON.stringify({ ...older, inn: 3 }))));
   const migrated = api.load(JSON.stringify(older));
-  assert.deepStrictEqual(migrated.welcomeLevels, [2, 3, 5]);
-  assert.strictEqual(migrated.costume.tickets, 1);
-  assert.deepStrictEqual(migrated.costume.owned, ['costume-010']);
-  assert.strictEqual(migrated.guestWorld.items['recipe-book:일반'], 1);
+  assert.deepStrictEqual(migrated.welcomeLevels, []);
+  assert.strictEqual(migrated.costume.tickets, 0);
+  assert.deepStrictEqual(migrated.costume.owned, []);
+  assert.ok(!migrated.guestWorld.items['recipe-book:일반']);
   assert.ok(api.upgradeInn());
   assert.strictEqual(migrated.buildEnd - migrated.t, 3 * 3600000);
-  assert.strictEqual(migrated.gold, 6000);
-  assert.deepStrictEqual(migrated.guestWorld.items, { 'recipe-book:일반': 1 });
+  assert.strictEqual(migrated.gold, 7500);
+  assert.deepStrictEqual(migrated.guestWorld.items, {pebble:2});
   api.finishDueWork(migrated, migrated.buildEnd);
   assert.strictEqual(migrated.inn, 6);
   assert.ok(api.buyInnTickets(migrated, 1));
-  assert.strictEqual(migrated.gold, 1000);
+  assert.strictEqual(migrated.gold, 2500);
   assert.ok(api.exchangeCostumeTicket(migrated, 'cash'));
   assert.strictEqual(migrated.innTickets, 0);
-  for (let n = 0; n < 2; n++) assert.strictEqual(api.drawCostumes(migrated, 1, () => 0).length, 1);
+  assert.strictEqual(api.drawCostumes(migrated, 1, () => 0).length, 1);
   const loaded = api.parseSave(JSON.stringify(migrated));
   assert.strictEqual(loaded.inn, 6);
   assert.strictEqual(loaded.costume.tickets, 0);
-  assert.strictEqual(loaded.costume.pieces, 1);
-  assert.strictEqual(loaded.guestWorld.items['recipe-book:일반'], 1);
+  assert.strictEqual(loaded.costume.pieces, 0);
+  assert.ok(!loaded.guestWorld.items['recipe-book:일반']);
   assert.ok(['yeoul', 'beoseo', 'danhong', 'chamusae', 'soongi'].every(id => api.GUESTS.some(guest => guest.id === id)));
   for (const id of ['inn', 'nature', 'animoeul']) assert.ok(api.ATLAS_PLACES.some(p => p.id === id), id);
   assert.ok(api.ITEM_CATALOG.has('tutorial-recipe-book') && api.ITEM_CATALOG.has('wolf-tooth'));

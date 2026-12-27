@@ -33,6 +33,7 @@ class Server(SimpleHTTPRequestHandler):
 def check_release_notice(browser, game_url, save_key, captures=None):
     ctx = browser.new_context(locale="ko-KR", viewport={"width": 1000, "height": 750}, has_touch=True)
     page = ctx.new_page()
+    page.clock.set_fixed_time(datetime(2026, 12, 31, 14, 59, 59, tzinfo=timezone.utc))
     errors = []
     page.on("pageerror", lambda error: errors.append(str(error)))
     previous_release, build = True, "000000000001"
@@ -78,14 +79,14 @@ def check_release_notice(browser, game_url, save_key, captures=None):
         saved = page.evaluate("key=>JSON.parse(localStorage.getItem(key))", save_key)
         books = saved["guestWorld"]["items"].get("recipe-book:일반", 0)
         if save_key == PUBLIC_KEY:
-            assert (saved["costume"]["tickets"], saved["innTickets"], saved["updateGift18"]) == (1, 3, status)
-            assert books == 2 and saved["updateGift18Books"]
+            assert (saved["costume"]["tickets"], saved["innTickets"], saved["christmasGift2026"]) == (0, 3, status)
+            assert not books and not saved.get("updateGift18Books")
             if status == "sent":
-                expect(page.locator("#update-gift-18 > div > span")).to_have_text(
-                    ["코스튬 뽑기권 1장", "여관 티켓 3장", "일반 레시피북 2권"])
+                expect(page.locator("#christmas-gift-2026 > div > span")).to_have_text("여관 티켓 3장을 드렸어요.")
         else:
             assert not saved["costume"]["tickets"] and not saved["innTickets"] and not books
-        expect(page.locator("#update-gift-18")).to_have_count(int(save_key == PUBLIC_KEY and status == "sent"))
+        expect(page.locator("#christmas-gift-2026")).to_have_count(int(save_key == PUBLIC_KEY and status == "sent"))
+        expect(page.locator("#update-gift-18, .exam-gift, .welcome-gift")).to_have_count(0)
 
     check_gift("sent")
     expect(page.get_by_role("dialog")).to_have_count(1)
@@ -95,16 +96,17 @@ def check_release_notice(browser, game_url, save_key, captures=None):
     for w, h in [(1000, 750), (1280, 800), (844, 390), (390, 844)]:
         page.set_viewport_size({"width": w, "height": h})
         page.evaluate("document.fonts.ready")
-        assert dialog.evaluate("""sheet=>{
+        # Wait for the resized dialog to be fitted inside the viewport.
+        page.wait_for_function("""sheet=>{
             const r=sheet.getBoundingClientRect(), heading=sheet.querySelector('h2'), copy=sheet.querySelector('p');
             return parseFloat(getComputedStyle(heading).fontSize)>parseFloat(getComputedStyle(copy).fontSize)
                 && r.left>=0 && r.right<=innerWidth && r.top>=0 && r.bottom<=innerHeight
                 && sheet.scrollWidth<=sheet.clientWidth+1 && sheet.querySelector('button').getBoundingClientRect().height>=44
-                && [...sheet.querySelectorAll('#update-gift-18 > div > span')].every(item=>{
+                && [...sheet.querySelectorAll('#christmas-gift-2026 > div > span')].every(item=>{
                     const b=item.getBoundingClientRect();
                     return b.left>=r.left && b.right<=r.right && item.querySelector('img').naturalWidth>0;
                 });
-        }"""), (w, h)
+        }""", arg=dialog.element_handle(), timeout=4000)
         if captures and w in (1000, 390):
             page.screenshot(path=captures / f"moryang-update-notice-{w}.png")
     page.set_viewport_size({"width": 1000, "height": 750})  # Leave the rotate-device overlay before tapping.
@@ -116,7 +118,7 @@ def check_release_notice(browser, game_url, save_key, captures=None):
     page.get_by_role("dialog", name="마을 게시판 건설 완료!").get_by_role("button", name="확인").tap()
     expect(page.locator("#r-gold")).to_have_text("416")
     expect(page.locator(".news-button[data-unread]")).to_be_visible()
-    # The two books can be the first items. Do not force a bag visit after the gift.
+    # The new gift goes straight into the ticket balance.
     expect(page.locator('#upgrade-guide[data-step="bag"]')).not_to_be_visible()
 
     # The existing foreground update check loads a hotfix with the same display version.
@@ -651,12 +653,13 @@ def check_offline_build_notices(browser, public):
 
 def check_adventure_start(browser, public, *, dev=True):
     """Do not charge for an unplayable round, or skip an interrupted first guide."""
-    # The rolls pick the same games from the five public ones and the six of the dev edition.
+    # The rolls pick the same games in both editions.
     for game, roll in (("cards", 0.45), ("sweep", 0.1)):
         ctx = browser.new_context(locale="ko-KR", has_touch=True, is_mobile=True, service_workers="block",
                                   viewport={"width": 1024, "height": 600})
         page = ctx.new_page()
         page.clock.install()
+        page.clock.set_fixed_time(datetime(2026, 12, 31, 15, 0, tzinfo=timezone.utc))
         url = public + "dev/" if dev else public
         save_key = DEV_KEY if dev else PUBLIC_KEY
         open_fixture_storage(page, url)
@@ -691,10 +694,10 @@ def check_adventure_start(browser, public, *, dev=True):
 
         hp = saved()["keeper"]["hp"]
         if not dev:
-            # An existing v1.8 recipient only gets the two books, with no repeated popup.
-            assert saved()["guestWorld"]["items"]["recipe-book:일반"] == 2
+            # At midnight in Korea neither the old book grant nor the Christmas grant is active.
+            assert not saved()["guestWorld"]["items"].get("recipe-book:일반")
             assert saved()["updateGift18"] == "seen" and not saved()["innTickets"]
-            expect(page.locator("#update-gift-18")).to_have_count(0)
+            expect(page.locator("#update-gift-18, #christmas-gift-2026")).to_have_count(0)
         tap("village-board")
         tap("adventure")
         start()
