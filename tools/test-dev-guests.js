@@ -254,20 +254,25 @@ const game = createGame(math);
   assert.equal(game.exchangeCostumeTicket(s,'cash'),false);
   assert.equal(s.innTickets,1);
 }
-// 조각 교환은 마법의 조각 7개를 여관 티켓 1장으로도 바꾼다.
+// 조각으로 직접 사거나 여관 티켓을 거쳐도 뽑기권 1장의 가격은 10개다.
 {
   let s=game.start();
-  s.inn=2;s.costume.pieces=15;
+  s.inn=2;s.costume.pieces=20;
   assert.equal(game.exchangePieceTicket(s),false);
   s.inn=3;s.welcomeLevels=[2,3];
   const balances=()=>[s.innTickets,s.costume.pieces,s.costume.tickets];
-  assert.ok(game.exchangePieceTicket(s));assert.deepEqual(balances(),[1,8,0]);
-  assert.ok(game.exchangePieceTicket(s));assert.deepEqual(balances(),[2,1,0]);
-  s=game.load(JSON.stringify(s));assert.deepEqual(balances(),[2,1,0]);
-  s.costume.pieces=6;
-  assert.equal(game.exchangePieceTicket(s),false);assert.deepEqual(balances(),[2,6,0]);
-  s.costume.pieces=7;s.innTickets=Number.MAX_SAFE_INTEGER;
-  assert.equal(game.canExchangePieceTicket(s),false);assert.equal(s.costume.pieces,7);
+  assert.ok(game.exchangeCostumeTicket(s,'piece'));assert.deepEqual(balances(),[0,10,1]);
+  assert.ok(game.exchangePieceTicket(s));assert.deepEqual(balances(),[1,0,1]);
+  s=game.load(JSON.stringify(s));assert.deepEqual(balances(),[1,0,1]);
+  assert.ok(game.exchangeCostumeTicket(s,'cash'));assert.deepEqual(balances(),[0,0,2]);
+  for(const pieces of [7,9]){
+    s.costume.pieces=pieces;
+    assert.equal(game.exchangePieceTicket(s),false);
+    assert.equal(game.exchangeCostumeTicket(s,'piece'),false);
+    assert.deepEqual(balances(),[0,pieces,2]);
+  }
+  s.costume.pieces=10;s.innTickets=Number.MAX_SAFE_INTEGER;
+  assert.equal(game.canExchangePieceTicket(s),false);assert.equal(s.costume.pieces,10);
 }
 // 손님 9명의 고유 스킬: 노션 '밸런스 수치' 7번 표의 1·2·3성 값과 발동 주기.
 {

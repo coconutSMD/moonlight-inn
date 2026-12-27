@@ -2749,16 +2749,18 @@ def check_shop_grade_labels(browser, url):
 
 
 def check_piece_ticket(browser, url, captures=None):
-    """마법의 조각 7개를 여관 티켓 1장으로 바꾸고, 모자라면 버튼이 잠긴다."""
-    ctx, page, _ = open_ticket_page(browser, url, innTickets=2, costume={"tickets": 0, "pieces": 9})
+    """두 상품은 모두 조각 10개가 들고 9개가 남으면 둘 다 잠긴다."""
+    ctx, page, _ = open_ticket_page(browser, url, innTickets=2, costume={"tickets": 0, "pieces": 19})
     page.locator('#tabs [data-tab="shop"]').tap()
     page.locator('[data-act="shop-tab"][data-id="piece"]').tap()
     shelf = page.locator('.shop2-exchange[data-id="piece"]')
     expect(shelf.locator('h3')).to_have_text(['코스튬 뽑기권', '여관 티켓'])
     buy = page.locator('[data-act="piece-ticket"]')
-    expect(buy).to_have_text('×7')
-    expect(buy).to_have_accessible_name('여관 티켓 1장 교환, 마법의 조각 7개')
-    expect(page.locator('[data-act="costume-exchange"]')).to_be_disabled()
+    draw = shelf.locator('[data-act="costume-exchange"]')
+    for button, name in [(buy, '여관 티켓'), (draw, '코스튬 뽑기권')]:
+        expect(button).to_have_text('×10')
+        expect(button).to_have_accessible_name(f'{name} 1장 교환, 마법의 조각 10개')
+        expect(button).to_be_enabled()
     for width, height in [(1000, 750), (1280, 800), (960, 600)]:
         page.set_viewport_size({"width": width, "height": height})
         expect(buy).to_be_in_viewport(ratio=1)
@@ -2770,15 +2772,17 @@ def check_piece_ticket(browser, url, captures=None):
     buy.tap()
     page.locator('#layer button[data-act="close"]').first.tap()
     expect(wallet).to_have_text('2')
+    expect(pieces).to_have_text('19')
     buy.tap()
     page.locator('[data-act="piece-ticket-confirm"]').tap()
     expect(wallet).to_have_text('3')
-    expect(pieces).to_have_text('2')
+    expect(pieces).to_have_text('9')
     expect(buy).to_be_disabled()
+    expect(draw).to_be_disabled()
     if captures:
         page.screenshot(path=captures / 'piece-after.png')
     saved = page.evaluate("JSON.parse(localStorage.getItem('test:codex:dev:moonlight-inn-v1'))")
-    assert (saved['innTickets'], saved['costume']['pieces'], saved['costume']['tickets']) == (3, 2, 0)
+    assert (saved['innTickets'], saved['costume']['pieces'], saved['costume']['tickets']) == (3, 9, 0)
     ctx.close()
 
 

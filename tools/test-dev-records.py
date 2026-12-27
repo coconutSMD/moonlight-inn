@@ -379,7 +379,7 @@ def check_costume(browser, url):
             expect(rename.locator('img')).to_have_attribute('src', re.compile('inn-voucher'))
         else:
             ticket = shelf.locator('[data-act="piece-ticket"]')
-            expect(ticket).to_have_text('×7')
+            expect(ticket).to_have_text(price)
             expect(ticket.locator('img')).to_have_attribute('src', re.compile('icon-piece'))
         expect(shelf.locator('p')).to_have_count(0)
         button = shelf.locator('[data-act="costume-exchange"]')
