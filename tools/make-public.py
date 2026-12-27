@@ -21,6 +21,7 @@ SWAPS = [
 FOLDERS = ['img', 'fonts', 'audio', 'lib']
 # 개발판에만 있는 폴더(임시 직원, 직원 이펙트, 직원 정보). 공개판에 넣을 때 이 줄에서 빼고 index.html의 개발판 전용 표시도 푼다.
 DEV_FOLDERS = {'staff-dummy', 'staff-fx', 'staff-info'}
+DEV_ONLY_NAMES = DEV_FOLDERS | {'icon-staff.webp', 'moon-orchard.webp'}
 # sw.js: 지문 붙은 그림·글꼴만 보관하는 그림 보관함(서비스 워커). 게임 페이지와 version.json은 보관하지 않는다.
 FILES = ['version.json', 'sw.js']
 # 손님과 모험, 미니게임, 요리 및 관련 그림은 두 판이 공유한다.
@@ -69,16 +70,16 @@ def public_page():
     return html
 
 
-def folder_files(source):
+def folder_files(source, exclude=frozenset()):
     return {path.relative_to(source) for path in source.rglob('*')
-            if path.is_file() and not DEV_FOLDERS & set(path.relative_to(source).parts)}
+            if path.is_file() and not exclude.intersection(path.relative_to(source).parts)}
 
 
 def same_folder(name):
     source, target = DEV / name, ROOT / name
     if not source.is_dir() or not target.is_dir():
         return False
-    files = folder_files(source)
+    files = folder_files(source, DEV_ONLY_NAMES)
     installed = folder_files(target)
     return files == installed and all(filecmp.cmp(source / path, target / path, shallow=False) for path in files)
 
@@ -101,7 +102,7 @@ def build():
         source, target = DEV / name, ROOT / name
         if target.exists():
             shutil.rmtree(target)
-        shutil.copytree(source, target, copy_function=shutil.copyfile, ignore=shutil.ignore_patterns(*DEV_FOLDERS))
+        shutil.copytree(source, target, copy_function=shutil.copyfile, ignore=shutil.ignore_patterns(*DEV_ONLY_NAMES))
     for name in FILES:
         shutil.copyfile(DEV / name, ROOT / name)
     total = sum(f.stat().st_size for name in FOLDERS for f in (ROOT / name).rglob('*') if f.is_file())

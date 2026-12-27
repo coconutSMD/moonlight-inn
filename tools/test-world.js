@@ -19,7 +19,7 @@ const api = new Function(script.slice(a, b) + `;return {
   LATEST_NEWS: typeof LATEST_NEWS!=='undefined'?LATEST_NEWS:undefined,
   newState: typeof newState!=='undefined'?newState:undefined,
   MINIGAMES: typeof MINIGAMES!=='undefined'?MINIGAMES:undefined,
-  SAUNA, HOT_SPRING, KEEPER_HD, COSTUME_POOLS, roomCap, LAST_BUILDABLE_INN, upgradeInn, finishDueWork, merchantGoods, COSTUMES, costumeOpen, wardrobeOpen,
+  BATTLE_SITES, staffOpen, SAUNA, HOT_SPRING, KEEPER_HD, COSTUME_POOLS, roomCap, LAST_BUILDABLE_INN, upgradeInn, finishDueWork, merchantGoods, COSTUMES, costumeOpen, wardrobeOpen,
   load(raw) { state = parseSave(raw); return state; },
   buyInnTickets, exchangeCostumeTicket, drawCostumes, parseSave, workDuration,
   GUESTS, ATLAS_PLACES, ITEM_CATALOG, RECIPE_CATALOG, GUEST_ADVENTURE_RULES,
@@ -105,6 +105,12 @@ if (api.PUBLIC !== undefined) {
   restaurant.discovered = restaurant.guestWorld.introduced = ['dulian'];
   assert.strictEqual(api.adventureRankOpen(restaurant, 'D'), true);
   assert.strictEqual(api.PUBLIC, true, '루트 index.html은 공개판이어야 해요');
+  assert.strictEqual(api.BATTLE_SITES.length, 18, '공개판 직접 전투는 F등급 18곳까지만 열려요');
+  assert.strictEqual(api.staffOpen(restaurant), false);
+  assert.doesNotMatch(html, /DRAW_SCENES\.staff|\bart\.staff\b|img\/staff-info\/|drawStaffFromShop\(/, '게시판과 상점이 개발판 전용 직원 화면을 참조하면 안 돼요');
+  for (const art of ['staff-info', 'staff-fx', 'shop/staff-dummy', 'shop/icon-staff.webp', 'shop/feature/moon-orchard.webp']) {
+    assert.ok(!fs.existsSync(path.join(__dirname, '..', 'img', art)), '공개판에서 직원 그림 제외: ' + art);
+  }
   const versions = api.NEWS.map(news => news.v);
   // 다섯 개 제한(NEWS_KEEP)은 이 규칙이 들어간 공개판부터 확인한다.
   if (/NEWS_KEEP/.test(html)) assert.ok(versions.length <= 5, '업데이트 뉴스는 최신 다섯 개까지만 보여요');
