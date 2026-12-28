@@ -40,11 +40,13 @@ const names=g.STAFF.flatMap(d=>[...d.life,...d.skills].map(([name])=>name));
 assert.deepEqual(Object.keys(g.STAFF_ICONS).sort(),names.sort());
 assert.equal(new Set(Object.values(g.STAFF_ICONS)).size,names.length);
 const workPoses={농장:'farm',식당:'restaurant',온천:'onsen',찜질방:'sauna'};
-const illustrated=['knight','wizard','h001','novice','ghost','punk','fan','granny','hunter','wolf','chemist','pirate','bear','trainer','hacker','idol','hero1','hero2','hero4','bloom'];
+const illustrated=['knight','wizard','h001','novice','ghost','punk','fan','granny','hunter','wolf','chemist','pirate','bear','trainer','hacker','idol','hero1','hero2','hero3','hero4','bloom','dusk'];
 assert.equal(g.STAFF.find(d=>d.id==='hero1').name,'론 위즐리');
 assert.equal(g.STAFF.find(d=>d.id==='hero2').name,'용감한 쿠키');
-assert.equal(g.STAFF.find(d=>d.id==='hero4').name,'맹구');
+assert.equal(g.STAFF.find(d=>d.id==='hero3').name,'맹구');
+assert.equal(g.STAFF.find(d=>d.id==='hero4').name,'굼바');
 assert.equal(g.STAFF.find(d=>d.id==='bloom').name,'이쌍해씨');
+assert.equal(g.STAFF.find(d=>d.id==='dusk').name,'볼드모트');
 assert.deepEqual(Object.keys(g.STAFF_FIGURES).sort(),[...illustrated].sort());
 for(const id of illustrated){
   const art=g.STAFF_FIGURES[id],def=g.STAFF.find(d=>d.id===id);
