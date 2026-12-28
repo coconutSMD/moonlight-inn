@@ -2568,6 +2568,22 @@ def check_shop_fit(browser, url):
     ctx.close()
 
 
+def staff_grade_colors(page):
+    """공통 아이템 색상표에서 직원 다섯 등급의 밝은 색을 읽는다."""
+    return page.evaluate("""() => {
+        const sample=document.createElement('span'), colors={};
+        sample.hidden=true;
+        sample.style.color='var(--item-shine)';
+        document.body.append(sample);
+        for(const grade of ['일반','고급','영웅','전설','레전드']){
+            sample.dataset.itemBg=grade;
+            colors[grade]=getComputedStyle(sample).color;
+        }
+        sample.remove();
+        return colors;
+    }""")
+
+
 def check_staff_looks(browser, url):
     """직원 정보에서 성급별 초상화와 대기·시설별 근무 동작을 확인한다."""
     staff = {'punk': ['식당'], 'fan': ['찜질방'], 'granny': ['온천'], 'hunter': ['식당', '농장'],
@@ -2583,9 +2599,14 @@ def check_staff_looks(browser, url):
                                     staffTrial=True, staff={key: {'pieces': 120, 'star': 1} for key in staff})
     page.locator('#tabs [data-tab="staff"]').tap()
     art = page.locator('.crew-art')
+    colors = staff_grade_colors(page)
+    badge = page.locator('.crew-grade')
     for key, places in staff.items():
         card = page.locator(f'[data-staff="pick-{key}"]')
         card.tap()
+        color = colors[badge.text_content()]
+        expect(badge).to_have_css('color', color)
+        expect(card).to_have_css('border-left-color', color)
         for star in (1, 2, 3):
             if star > 1:
                 page.locator('[data-staff="evolve"]').tap()
@@ -2619,6 +2640,8 @@ def check_staff_draw(browser, url):
     expect(page.locator('[data-act="staff-draw"][data-i="1"]')).to_be_disabled()
     expect(page.locator('[data-act="staff-draw"][data-i="10"]')).to_be_disabled()
     expect(page.locator('.draw-name')).to_have_text('볼드모트')
+    colors = staff_grade_colors(page)
+    expect(page.locator('.draw-rank')).to_have_css('color', colors['레전드'])
     page.locator('[data-act="staff-rates"]').tap()
     expect(page.locator('.costume-rates tbody tr')).to_have_text(['일반77.5%', '고급20.5%', '영웅1.6%', '전설0.35%', '레전드0.05%'])
     ctx.close()
@@ -2646,6 +2669,7 @@ def check_staff_draw(browser, url):
         expect(show).to_have_attribute('data-state', 'result', timeout=15000)
         expect(skip).to_be_hidden()
         expect(dialog.locator('.staff-grade')).to_have_text('일반등급')
+        expect(dialog.locator('.staff-grade b')).to_have_css('color', colors['일반'])
         expect(dialog.locator('.draw-name')).to_have_text(re.compile(r'^버려진\s*기사$'))
         expect(dialog.locator('.staff-pieces')).to_have_text(['조각 +10'] if pieces else [])
         if pieces:
@@ -2688,7 +2712,7 @@ def check_staff_draw(browser, url):
     expect(cards.locator('.staff-meter[data-ready="true"]')).to_have_count(3)
     expect(cards.nth(6).locator('small')).to_have_text('최고 성급')
     expect(page.locator('.staff-award-actions')).to_have_text('확인')
-    assert cards.evaluate_all('''items => {
+    assert cards.evaluate_all('''(items, colors) => {
         const box=items[0].closest('.sheet'), sheet=getComputedStyle(box);
         const gains=box.querySelectorAll('.staff-gain');
         // 빈 칸과 가득 찬 칸 모두 수량이 바 안의 같은 위치에 있어야 한다.
@@ -2702,8 +2726,11 @@ def check_staff_draw(browser, url):
         return centered && sheet.borderImageSource==='none' && sheet.backgroundImage==='none' &&
             sheet.backgroundColor==='rgba(0, 0, 0, 0)' && box.scrollWidth<=box.clientWidth+1 &&
             [...gains].every(el=>getComputedStyle(el).backgroundColor==='rgba(0, 0, 0, 0)') &&
-            glows.every(g=>g.includes('radial-gradient')) && new Set(glows).size===5;
-    }''')
+            glows.every((g,i)=>{
+                const grade=items[i].querySelector('.staff-prize>img').alt.split(' ')[0];
+                return g.includes('radial-gradient') && g.includes(colors[grade]);
+            }) && new Set(glows).size===5;
+    }''', colors)
     page.locator('.staff-award-actions button').tap()
     expect(ten).to_be_disabled()
     assert saved(page)['innTickets'] == 0 and saved(page)['staff']['knight']['pieces'] == 110
@@ -2742,6 +2769,7 @@ def check_staff_draw(browser, url):
         page.locator('.staff-skip').tap()
         expect(page.locator('.staff-show')).to_have_attribute('data-state', 'result', timeout=15000)
         expect(page.locator('.staff-grade')).to_have_text('레전드등급')
+        expect(page.locator('.staff-grade b')).to_have_css('color', colors['레전드'])
         expect(page.locator('.staff-card .draw-name')).to_have_text('볼드모트')
         expect(page.locator('.staff-pieces')).to_have_text(gain)
         expect(page.locator('.staff-next')).to_have_text(more)
