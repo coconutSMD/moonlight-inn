@@ -107,7 +107,7 @@ const {BATTLE_SITES:sites,BATTLE_SKILLS:skills}=sim;
   const {btClip,btEffects}=new Function('BATTLE_SKILL',vfx+'\nreturn {btClip,btEffects}')(new Set(skills.map(s=>s.id)));
   const dir=path.join(__dirname,'../dev/img/battle/vfx');
   const {foes,clips}=JSON.parse(fs.readFileSync(path.join(dir,'frames.json'),'utf8'));
-  assert.equal(foes.length,new Set(sim.BATTLE_ENEMY_FRAME.values()).size);
+  assert.equal(foes.length,new Set([...sim.BATTLE_ENEMY_FRAME.values()].filter(Number.isInteger)).size);
   const seen=new Set();
   function check(enemy,action,shield,keys){
     const {clips:plan,hits}=btEffects(enemy,action,shield);
@@ -529,6 +529,11 @@ for(const forfeit of [false,true]){
     assert(card&&card.w===824&&card.h===134,site.id);
   }
   assert.equal(frames.size,96);
+  const eNames=new Set(sites.filter(site=>site.rank==='E').flatMap(site=>
+    [1,4,5].flatMap(stage=>sim.battleMonster(site,stage).names)));
+  assert.equal(eNames.size,52);
+  for(const name of eNames)assert.equal(frames.get(name),null,name+' 전용 그림 준비 전에는 더미');
+  assert.equal(frames.get('새끼 서리 드래곤'),undefined);
   const names=sites.slice(0,18).flatMap(site=>sim.battleMonster(site,1).names);
   assert.deepEqual([...new Set(names)].map(name=>frames.get(name)),[0,1,2,3,4,5,6,7]);
   assert.equal(frames.get('말랑 슬라임'),0);
