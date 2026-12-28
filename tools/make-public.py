@@ -7,7 +7,7 @@
 # 게임 그림·글꼴·음원과 라이브러리를 모두 루트 img/, fonts/, audio/, lib/ 로 복사한다.
 # 새 버전 표시 dev/version.json 과 그림 보관함 dev/sw.js 도 루트로 옮긴다. 먼저 tools/prep-assets.py 가 최신이어야 한다.
 # 루트 manifest.webmanifest 와 아이콘은 공개판 것을 그대로 둔다.
-import sys, subprocess, shutil, filecmp, importlib.util
+import sys, subprocess, shutil, filecmp, importlib.util, json
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -21,7 +21,7 @@ SWAPS = [
 FOLDERS = ['img', 'fonts', 'audio', 'lib']
 # 개발판에만 있는 폴더(임시 직원, 직원 이펙트, 직원 정보). 공개판에 넣을 때 이 줄에서 빼고 index.html의 개발판 전용 표시도 푼다.
 DEV_FOLDERS = {'staff-dummy', 'staff-fx', 'staff-info'}
-DEV_ONLY_NAMES = DEV_FOLDERS | {'icon-staff.webp', 'moon-orchard.webp', 'dusk-summon.webp', 'dusk-summon.mp4'}
+DEV_ONLY_NAMES = DEV_FOLDERS | {'icon-staff.webp', 'moon-orchard.webp', 'moongate.webp', 'dusk-summon.webp', 'dusk-summon.mp4'}
 # sw.js: 지문 붙은 그림·글꼴만 보관하는 그림 보관함(서비스 워커). 게임 페이지와 version.json은 보관하지 않는다.
 FILES = ['version.json', 'sw.js']
 # 손님과 모험, 미니게임, 요리 및 관련 그림은 두 판이 공유한다.
@@ -44,6 +44,13 @@ def strip_dev_code(html):
         elif marker in DEV_MARKERS or marker in DEV_MARKERS.values():
             sys.exit('개발판 전용 구간의 시작과 끝을 확인하세요.')
         elif not end_marker:
+            # 배포 검사에서 지문 표의 경로도 확인하므로 복사에서 빠지는 그림은 여기서도 제외한다.
+            if marker.startswith('const ASSET_HASH='):
+                hashes = json.loads(marker.split('=', 1)[1].removesuffix(';'))
+                shared = {key: value for key, value in hashes.items()
+                          if not DEV_ONLY_NAMES.intersection(Path(key).parts)}
+                if len(shared) != len(hashes):
+                    line = 'const ASSET_HASH=' + json.dumps(shared, ensure_ascii=False, separators=(',', ':')) + ';\n'
             kept.append(line)
     if end_marker:
         sys.exit('개발판 전용 구간이 끝나지 않았어요.')

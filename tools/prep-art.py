@@ -1896,7 +1896,7 @@ def prepare_battle_vfx(art, rows, check_only):
 
 def prepare_battle(art, check_only):
     prepare_battle_panel(art, check_only)
-    sizes = {'board': (1152, 1728), 'forest': (1774, 887), 'enemies': (2048, 1536),
+    sizes = {'board': (1152, 1728), 'forest': (1774, 887), 'moongate': (1586, 992), 'enemies': (2048, 1536),
              'chests/weapon': (128, 128), 'chests/armor': (128, 128)}
     # Phaser 장당 128px, 종류별 한 줄. dev/index.html의 BT_ROWS와 같은 순서.
     rows = ('sword', 'axe', 'bow', 'punch', 'swing', 'thrust', 'stone', 'kick', 'rest', 'heavyPunch', 'heavySwing', 'heavyKick', 'boulder', 'triple', 'lunch', 'shield', 'helm', 'armor', 'smash', 'doping', 'focus')
