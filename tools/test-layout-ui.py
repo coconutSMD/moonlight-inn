@@ -2939,6 +2939,44 @@ def check_battle_guide_contrast(browser, url):
     ctx.close()
 
 
+def check_e_site_preview(browser, url):
+    """E 모험지의 추가 보상을 읽은 뒤에도 실제 보스전까지 들어갈 수 있어야 한다."""
+    start = datetime(2026, 12, 20, 4, tzinfo=timezone.utc)
+    for place, title, reward in [
+        ("guild-recruiting", "모험가 길드 모집하기", "희귀 레시피북"),
+        ("post-guild-requests", "길드 게시판에 의뢰서 붙이기", "씨앗(희귀)"),
+        ("count-guild-stock", "길드 창고 재고 세기", "씨앗(레어)"),
+        ("night-watch-camp", "야영지 밤 보초 서기", "여관 티켓 1장"),
+        ("first-commission", "첫 의뢰 완수하기", "코스튬 뽑기권 1장"),
+    ]:
+        battle = dict(site=place, stage=5, phase="ready", cleared={"drive-wolves-from-gate": 5, place: 4},
+                      board=[None]*70, queue=[], pendingChests=[], mana=30, regenAt=int(start.timestamp()*1000),
+                      turnSummons=0, hp=85, shield=0, used=0, foe=None, skills=[], offer="",
+                      doping=0, focus=0, reward=None)
+        ctx, page, _ = open_ticket_page(browser, url, inn=8, keeper={"lv":54}, battle=battle, yardGuide="read")
+        errors = []
+        page.on("pageerror", lambda error: errors.append(str(error)))
+        page.locator('#tabs [data-tab="battle"]').tap()
+        def command(name):
+            page.locator('div.battle-access').get_by_text(name, exact=True).first.evaluate("b=>b.click()", timeout=60000)
+        command("전투 준비")
+        assert not errors, (title, errors)
+        command(title+" 전투 정보")
+        expect(page.locator('#e-site-title')).to_have_text(title)
+        expect(page.locator('.e-bonus')).to_contain_text(reward)
+        expect(page.locator('.e-bonus')).to_contain_text("장비 상자 1개")
+        if place == "first-commission":
+            expect(page.locator('.e-site tbody tr').last).to_contain_text("각 2,260")
+        page.locator('#layer .inn-close').tap()
+        command("전투")
+        expect(page.locator('.battle-access button').filter(has_text="소환").first).to_be_attached()
+        saved = page.evaluate("JSON.parse(localStorage.getItem('test:codex:dev:moonlight-inn-v1'))")
+        assert saved['battle']['site'] == place and saved['battle']['phase'] == 'player'
+        assert saved['battle']['cleared'][place] == 4 and saved['gold'] == 4500
+        assert not errors, (title, errors)
+        ctx.close()
+
+
 def check_shop_and_battle_tickets(browser, url):
     """Spend the same inn-ticket balance from the shop and both mana shortcuts."""
     start = datetime(2026, 12, 20, 4, tzinfo=timezone.utc)
@@ -6054,6 +6092,7 @@ if __name__ == "__main__":
         check_staff_looks(browser, url)
         check_piece_ticket(browser, url)
         check_battle_guide_contrast(browser, url)
+        check_e_site_preview(browser, url)
         check_shop_and_battle_tickets(browser, url)
         check_build_signs(browser, url)
         check_restaurant_hearth(browser, url)
