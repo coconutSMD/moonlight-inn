@@ -1842,6 +1842,52 @@ def pack_battle_atlas(sources, output, check_only):
         output.with_suffix('.json').write_text(json.dumps({'frames': frames}, indent=2) + '\n', encoding='utf-8', newline='\n')
 
 
+def enemy_hit(mask, offset=(0, 0)):
+    def center(size):
+        weights = mask.resize(size, Image.Resampling.BOX).tobytes()
+        return round(sum(k*v for k, v in enumerate(weights)) / sum(weights))
+    dx, dy = offset
+    return center((256, 1))+dx, center((1, 256))+dy
+
+
+def prepare_e_enemies(art, check_only):
+    # 원본 순서: 일반 10, 정예 21, 보스 21, 서리 드래곤. 공중에 뜬 몬스터의 높이도 그대로 둔다.
+    src = Path(art) / 'battle' / 'enemies-e.png'
+    dest = Path('dev/img/battle/enemies-e.webp')
+    data = []
+    with Image.open(src) as sheet:
+        if sheet.size != (2048, 1792) or sheet.mode != 'RGBA':
+            sys.exit(f'{src}: 256px 8열 7행 RGBA 확인')
+        for i in range(56):
+            x, y = i % 8 * 256, i // 8 * 256
+            cell = sheet.crop((x, y, x+256, y+256))
+            mask = cell.getchannel('A')
+            bounds = mask.getbbox()
+            if i >= 53:
+                if bounds:
+                    sys.exit(f'{src}: 마지막 세 칸은 비워 주세요')
+                continue
+            if not bounds or bounds[3] > 240 or {v for _, v in mask.getcolors()} != {0, 255} or not cell.getcolors(64):
+                sys.exit(f'{src}: {i}번 칸의 발 위치·투명도·색 수 확인')
+            cx, cy = enemy_hit(mask)
+            if mask.getpixel((cx, cy)) != 255:
+                sys.exit(f'{src}: {i}번 칸의 피격 위치 확인')
+            left, top, right, bottom = bounds
+            data.append({'box': bounds, 'hit': [cx, cy, right-left, bottom-top]})
+        if not check_only:
+            save(sheet, dest, hires=False, exact=True)
+        with Image.open(dest) as game:
+            if game.size != sheet.size or game.convert('RGBA').tobytes() != sheet.tobytes():
+                sys.exit(f'{dest}: E등급 몬스터 원본과 외형이 달라요')
+    output = dest.with_suffix('.json')
+    text = json.dumps(data, separators=(',', ':')) + '\n'
+    if not check_only:
+        output.write_text(text, encoding='utf-8', newline='\n')
+    elif output.read_text(encoding='utf-8') != text:
+        sys.exit('E등급 몬스터의 피격 위치를 다시 만들어 주세요')
+    print(f'E등급 몬스터 {len(data)}장과 피격 위치 확인')
+
+
 def prepare_battle_vfx(art, rows, check_only):
     src = Path(art) / 'battle'
     dest = Path('dev/img/battle/vfx')
@@ -1858,11 +1904,7 @@ def prepare_battle_vfx(art, rows, check_only):
             x, y = i % 8 * 256, i // 8 * 256
             mask = alpha.crop((x, y, x+256, y+256))
             left, top, right, bottom = mask.getbbox()
-            dx, dy = offsets.get(i, (0, 0))
-            def center(size):
-                weights = mask.resize(size, Image.Resampling.BOX).tobytes()
-                return round(sum(k*v for k, v in enumerate(weights)) / sum(weights))
-            cx, cy = center((256, 1))+dx, center((1, 256))+dy
+            cx, cy = enemy_hit(mask, offsets.get(i, (0, 0)))
             if not mask.getpixel((cx, cy)):
                 sys.exit(f'전투 몬스터 {i}: 피격 위치 확인')
             foes.append([cx, cy, right-left, bottom-top])
@@ -1896,6 +1938,7 @@ def prepare_battle_vfx(art, rows, check_only):
 
 def prepare_battle(art, check_only):
     prepare_battle_panel(art, check_only)
+    prepare_e_enemies(art, check_only)
     sizes = {'board': (1152, 1728), 'forest': (1774, 887), 'moongate': (1586, 992), 'enemies': (2048, 1536),
              'chests/weapon': (128, 128), 'chests/armor': (128, 128)}
     # Phaser 장당 128px, 종류별 한 줄. dev/index.html의 BT_ROWS와 같은 순서.
