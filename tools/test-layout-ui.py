@@ -2939,8 +2939,8 @@ def check_battle_guide_contrast(browser, url):
     ctx.close()
 
 
-def check_e_site_preview(browser, url):
-    """E 모험지의 추가 보상을 읽은 뒤에도 실제 보스전까지 들어갈 수 있어야 한다."""
+def check_e_boss_entry(browser, url):
+    """추가 보상이 있는 E 모험지는 기존 전투 준비 화면에서 바로 보스전에 들어간다."""
     start = datetime(2026, 12, 20, 4, tzinfo=timezone.utc)
     for place, title, reward in [
         ("guild-recruiting", "모험가 길드 모집하기", "희귀 레시피북"),
@@ -2961,13 +2961,12 @@ def check_e_site_preview(browser, url):
             page.locator('div.battle-access').get_by_text(name, exact=True).first.evaluate("b=>b.click()", timeout=60000)
         command("전투 준비")
         assert not errors, (title, errors)
-        command(title+" 전투 정보")
-        expect(page.locator('#e-site-title')).to_have_text(title)
-        expect(page.locator('.e-bonus')).to_contain_text(reward)
-        expect(page.locator('.e-bonus')).to_contain_text("장비 상자 1개")
+        summary = page.locator('span.battle-access')
+        expect(summary).to_contain_text(title)
+        expect(summary).to_contain_text(reward)
+        expect(page.locator('div.battle-access button').filter(has_text="전투 정보")).to_have_count(0)
         if place == "first-commission":
-            expect(page.locator('.e-site tbody tr').last).to_contain_text("각 2,260")
-        page.locator('#layer .inn-close').tap()
+            expect(summary).to_contain_text("체력 2260")
         command("전투")
         expect(page.locator('.battle-access button').filter(has_text="소환").first).to_be_attached()
         saved = page.evaluate("JSON.parse(localStorage.getItem('test:codex:dev:moonlight-inn-v1'))")
@@ -6092,7 +6091,7 @@ if __name__ == "__main__":
         check_staff_looks(browser, url)
         check_piece_ticket(browser, url)
         check_battle_guide_contrast(browser, url)
-        check_e_site_preview(browser, url)
+        check_e_boss_entry(browser, url)
         check_shop_and_battle_tickets(browser, url)
         check_build_signs(browser, url)
         check_restaurant_hearth(browser, url)
