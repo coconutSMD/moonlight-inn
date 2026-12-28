@@ -2593,7 +2593,8 @@ def staff_grade_colors(page):
 
 def check_staff_looks(browser, url):
     """직원 정보에서 성급별 초상화와 대기·시설별 근무 동작을 확인한다."""
-    staff = {'punk': ['식당'], 'fan': ['찜질방'], 'granny': ['온천'], 'hunter': ['식당', '농장'],
+    staff = {'knight': ['농장'], 'wizard': ['식당'],
+             'punk': ['식당'], 'fan': ['찜질방'], 'granny': ['온천'], 'hunter': ['식당', '농장'],
              'wolf': ['온천', '찜질방'], 'chemist': ['농장', '온천'],
              'pirate': ['식당'], 'bear': ['찜질방'], 'trainer': ['식당', '농장'],
              'hacker': ['온천', '찜질방'], 'idol': ['식당', '찜질방'],

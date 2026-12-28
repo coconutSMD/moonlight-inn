@@ -1985,25 +1985,10 @@ def prepare_staff_info(art, check_only):
     src, dest = Path(art) / 'staff-info', Path('dev/img/staff-info')
     if not check_only:
         (dest / 'skills').mkdir(exist_ok=True, parents=True)
-    for star in range(1, 4):
-        for pose in ('idle', 'farm', 'portrait'):
-            name = f'knight_{pose}_{star}star.webp'
-            with Image.open(src / name) as sheet:
-                if sheet.size != ((768, 768) if pose == 'portrait' else (1280, 256)) or sheet.mode != 'RGBA':
-                    sys.exit(f'{name}: 크기나 투명 배경을 확인하세요')
-                if pose == 'idle':
-                    still = dest / f'knight_stand_{star}star.webp'
-                    if not check_only:
-                        sheet.crop((0, 0, 256, 256)).save(still, lossless=True)
-                    elif not still.exists() or Image.open(still).size != (256, 256):
-                        sys.exit(f'{still}: 뽑기용 그림 확인')
-            if not check_only:
-                shutil.copyfile(src / name, dest / name)
-            elif (src / name).read_bytes() != (dest / name).read_bytes():
-                sys.exit(f'{name}: 직원 그림을 갱신하세요')
     # 10열 6행 시트. 여러 시설에서 일하는 직원은 시설별로 동작을 따로 받는다.
     works = {
-        'wizard': ('restaurant',), 'h001': ('onsen',), 'novice': ('sauna',), 'ghost': ('farm',),
+        'knight': ('farm',), 'wizard': ('restaurant',), 'h001': ('onsen',),
+        'novice': ('sauna',), 'ghost': ('farm',),
         'punk': ('restaurant',), 'fan': ('sauna',), 'granny': ('onsen',),
         'hunter': ('restaurant', 'farm'), 'wolf': ('onsen', 'sauna'), 'chemist': ('farm', 'onsen'),
         'pirate': ('restaurant',), 'bear': ('sauna',), 'trainer': ('restaurant', 'farm'),
@@ -2047,7 +2032,7 @@ def prepare_staff_info(art, check_only):
     page = Path('dev/index.html')
     before, rest = page.read_text(encoding='utf-8').split('// ===== STAFF FIGURES START =====', 1)
     current, after = rest.split('// ===== STAFF FIGURES END =====', 1)
-    lines = ['', '// tools/prep-art.py --dev-staff-info art', 'const STAFF_FIGURES={', '  knight:KNIGHT_ART,']
+    lines = ['', '// tools/prep-art.py --dev-staff-info art', 'const STAFF_FIGURES={']
     for staff, rows in figures.items():
         lines.append(f'  {staff}:[null,')
         for row in rows:
@@ -2078,7 +2063,7 @@ def prepare_staff_info(art, check_only):
                         box = (round(w*col/6), round(h*row/rows), round(w*(col+1)/6), round(h*(row+1)/rows))
                         icon = sheet.crop(box).resize((256, 256), Image.Resampling.LANCZOS)
                         icon.save(tile, quality=94, method=6)
-    print(f'직원 정보: {1 + len(figures)}명 각 3단계, 스킬 {index}개 확인')
+    print(f'직원 정보: {len(figures)}명 각 3단계, 스킬 {index}개 확인')
 
 
 def prepare_staff_fx(art, check_only):
