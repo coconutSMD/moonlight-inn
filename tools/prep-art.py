@@ -184,6 +184,7 @@ HIRES = [
     ('menu/room-slot-cover.webp', 3), ('menu/bag.webp', 1), ('menu/shop.webp', 1), ('menu/*', 2),
     ('keeper/stand-*', 1), ('keeper/*', 2),
     ('ranking/*', 3), ('currency/*', 2), ('merchant-shop/*', 2),
+    ('shop/draw/ready/star-*', 1),  # 별밤 버튼은 원본이 이미 706×314다.
     ('shop/draw/ready/*', 2), ('shop/draw/fx/*', 2),
     ('shop/ticket-[0-9]*', 4),
     *((f'shop/{name}', 2) for name in ('card-*', 'slot-*', 'board.webp', 'menu-button*')),
@@ -1450,6 +1451,10 @@ def prepare_shop_ui(art, check_only):
             draw[f'lights/{level}_{grade}_{light}'] = scene
     for key, size in draw.items():
         doubles[f'draw/{key}'] = (f'draw/{key}.png', size)
+    # 별밤 시안(가운데 줄)의 투명 여백을 유지한다. 횟수와 비용은 게임에서 표시한다.
+    stars = load('draw/ready/star-buttons.png', (1448, 1086), solid=False)
+    parts['draw/ready/star-one'] = stars.crop((9, 367, 715, 681))
+    parts['draw/ready/star-multi'] = stars.crop((733, 367, 1439, 681))
     for name, (rel, size) in doubles.items():
         im = load(rel, size, solid=False)
         if not is_2x(im):

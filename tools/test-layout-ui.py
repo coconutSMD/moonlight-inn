@@ -2549,6 +2549,13 @@ def check_shop_fit(browser, url):
                     ok(near(art.width/art.height,panel.naturalWidth/panel.naturalHeight,.01), '배경 비율');
                     ok(name.left>=box.left && name.bottom<=box.bottom && name.right<=box.right && name.bottom<=pulls[0].top-3, '이름 글씨');
                     ok(pulls.every(p=>p.right<=box.right && p.bottom<=box.bottom && near(p.width,pulls[0].width) && p.top===pulls[0].top), '뽑기 버튼');
+                    ok(all('.shop2-pull').every(button=>{
+                        const b=R(button);
+                        return [...button.children].every(child=>{
+                            const r=R(child);
+                            return r.top>b.top && r.bottom<b.bottom && r.width<b.width*.75;
+                        });
+                    }), '뽑기 횟수와 비용이 별 장식 안에 들어감');
                     const hero=q('.draw-hero canvas');
                     if(hero){
                         const r=R(hero);
@@ -2823,16 +2830,26 @@ def check_shop_grade_labels(browser, url):
     ctx, page, _ = open_ticket_page(browser, url, inn=7, yardGuide="read", farmLevel=1,
                                     gold=150, innTickets=0, costume={"tickets": 1, "pieces": 8})
     page.locator('#tabs [data-tab="shop"]').tap()
-    # 같은 재화도 필요한 수량에 따라 금색과 회색을 구분한다.
+    # 뽑기는 1회와 여러 회의 전용 그림을 유지하고, 비용이 부족할 때만 회색으로 표시한다.
+    for tab, costs in [('costume', (1, 5)), ('staff', (1, 10))]:
+        page.locator(f'[data-act="shop-tab"][data-id="{tab}"]').tap()
+        for cost, skin in zip(costs, ('one', 'multi')):
+            pull = page.locator(f'[data-act="{tab}-draw"][data-i="{cost}"]')
+            enough = tab == 'costume' and cost == 1
+            expect(pull).to_be_enabled(enabled=enough)
+            expect(pull).to_have_css('background-image', re.compile(rf'/draw/ready/star-{skin}\.webp\?h=[0-9a-f]{{8}}'))
+            expect(pull).to_have_css('border-image-source', 'none')
+            expect(pull).to_have_css('filter', re.compile('drop-shadow' if enough else 'grayscale'))
+
+    # 일반 구매 버튼은 금색과 회색을 구분한다.
     def check_prices(can_afford):
-        buttons = page.locator('.shop2-buy, .shop2-pull')
+        buttons = page.locator('.shop2-buy')
         expect(buttons).to_have_count(len(can_afford))
         for i, enough in enumerate(can_afford):
             button = buttons.nth(i)
             expect(button).to_be_enabled(enabled=enough)
             check_window_art(button, 'button-gold' if enough else 'button-disabled')
 
-    check_prices([True, False])
     for tab in ('ticket', 'cash', 'piece', 'seed'):
         page.locator(f'[data-act="shop-tab"][data-id="{tab}"]').tap()
         check_prices({'ticket': [False]*5, 'cash': [False, False], 'piece': [False, False],
