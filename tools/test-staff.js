@@ -111,6 +111,19 @@ for(const r of g.STAFF)assert(fs.existsSync(path.join(__dirname,'../dev',r.art.s
   const back=reload(s);assert.equal(back.innTickets,0);assert.equal(back.staff.knight.pieces,90);
 }
 {
+  // 개발판의 ‘레전드 확정 뽑기’. 1회는 늘 레전드, 10회는 한 명 이상이고 이미 레전드가 나왔으면 그대로 둔다. 티켓과 조각은 평소와 같다.
+  const s=fresh();s.innTickets=31;s.staffLegend=true;
+  assert(reload(s).staffLegend);
+  assert.equal(g.drawStaff(s,()=>0).item.id,'dusk');assert.equal(s.innTickets,30);
+  const ten=g.drawStaffBatch(s,10,()=>0);
+  assert.deepEqual(ten.map(d=>d.item.id),['dusk',...Array(9).fill('knight')]);assert.equal(ten[0].pieces,10);
+  const lucky=[.99999,0,...Array(18).fill(0)];
+  assert.equal(g.drawStaffBatch(s,10,()=>lucky.shift()).filter(d=>d.item.id==='dusk').length,1);assert.equal(lucky.length,0);
+  assert.equal(s.innTickets,10);
+  for(let n=0;n<10;n++)assert.equal(g.drawStaff(s).item.id,'dusk');
+  s.innTickets=1;delete s.staffLegend;assert.equal(g.drawStaff(s,()=>0).item.id,'knight');assert(!reload(s).staffLegend);
+}
+{
   // 10회 연출에는 레전드가 뽑힌 순서대로 모두 나오고, 없으면 가장 높은 등급 한 명(처음 만난 직원 먼저)만 나온다.
   const card=(tier,name,pieces=0)=>({item:{tier,name},pieces}),stars=(...draws)=>g.staffStars(draws).map(d=>d.item.name);
   assert.deepEqual(stars(card(0,'가'),card(4,'나'),card(3,'다'),card(4,'라'),card(4,'나',10)),['나','라','나']);

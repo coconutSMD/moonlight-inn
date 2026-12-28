@@ -2822,8 +2822,16 @@ def check_staff_draw(browser, url):
     trial.tap()
     expect(trial).to_have_attribute('aria-checked', 'true')
     assert (saved(page)["innTickets"], saved(page)["staffTrial"]) == (10, True)
+    # 레전드 확정 뽑기를 켜면 가장 흔한 숫자가 나와도 레전드다. 티켓은 평소처럼 쓴다.
+    legend = page.locator('[data-act="dev-staff-legend"]')
+    expect(legend).to_have_attribute('aria-checked', 'false')
+    legend.tap()
+    expect(legend).to_have_attribute('aria-checked', 'true')
     page.locator('#layer .inn-close').tap()
     expect(draw).to_be_enabled()
+    draw.evaluate("b => {const r=Math.random;Math.random=()=>0;try{b.click();}finally{Math.random=r;}}")
+    now = saved(page)
+    assert (now['innTickets'], list(now['staff']), now['staffLegend']) == (9, ['dusk'], True)
     ctx.close()
 
 
