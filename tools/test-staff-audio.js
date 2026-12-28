@@ -4,11 +4,14 @@ const fs=require('node:fs');
 const html=fs.readFileSync(__dirname+'/../dev/index.html','utf8');
 const extract=(from,to)=>html.slice(html.indexOf(from),html.indexOf(to,html.indexOf(from)));
 const setup=new Function('musicContext','musicVolume','effectVolume',`
-  let staffPlayback=null;
+  let drawPlayback=null;
   const effectGain={},$=()=>({}),activeMusic={audio:{paused:false}};
-  function syncMusic(){activeMusic.audio.paused=!!staffPlayback;}
+  function syncMusic(){activeMusic.audio.paused=!!drawPlayback;}
   class MutationObserver{observe(){} disconnect(){}}
-  async function loadStaffSound(path){return {path,duration:path==='voice'?10:22};}
+  async function loadDrawSound(path){return {path,duration:path==='voice'?10:22};}
+  const asset=path=>path;
+  ${extract('const drawIntroBuffers=','function shopCostumeView(')}
+  ${extract('function costumeDrawTimes','function createCostumeLoom')}
   ${extract('const STAFF_INTRO=','// 직원 뽑기를 연 동안 레전드')}
   ${extract('const STAFF_GLOWS=','const STAFF_COLORS=')}
   ${extract('function staffShowTimes','function createStaffShow')}
@@ -17,16 +20,26 @@ const setup=new Function('musicContext','musicVolume','effectVolume',`
     const T=staffShowTimes(grade,twist,!!world.score),quick='ED'.includes(grade),{max,floor}=Math;
     ${extract('const tempo=staffShowTempo','let W=1280,seed=')}
     const times={burst:real(T.burst),cues:staffShowCues(T,real),card:real(T.card),line:T.line&&real(T.line)};
-    const player=staffShowAudio({},world,!late&&world.voice,late);
+    const player=drawShowAudio({},late?null:STAFF_INTRO,{...world,voice:!late&&world.voice});
+    player.begin({...times,end:times.card+1.05});
+    return {player,times};
+  }
+  function costume(amounts){
+    const player=drawShowAudio({},COSTUME_INTRO);
+    const times=costumeDrawTimes(amounts);
     player.begin(times);
     return {player,times};
   }
-  return {scene,music:activeMusic.audio};
+  return {scene,costume,music:activeMusic.audio};
 `);
-async function check(grade,twist,musicVolume,effectVolume){
+function recorder(){
   const calls=[],ctx={currentTime:0,state:'running',destination:{},
     createGain:()=>({connect(){},gain:{cancelScheduledValues(){},setTargetAtTime(){},setValueAtTime(){},linearRampToValueAtTime(){}}}),
     createBufferSource:()=>({connect(){},stop(){},start(at,offset,length){calls.push({path:this.buffer.path,at,offset,length});}})};
+  return {calls,ctx};
+}
+async function check(grade,twist,musicVolume,effectVolume){
+  const {calls,ctx}=recorder();
   const {scene,music}=setup(ctx,musicVolume,effectVolume);
   const {player,times}=scene(grade,twist);
   assert(music.paused,'그림을 준비하는 동안 기본 음악이 나옵니다');
@@ -61,7 +74,40 @@ async function check(grade,twist,musicVolume,effectVolume){
   }else player.close();
   assert(!music.paused);
 }
+// 코스튬은 의상 수와 첫 중복, 마지막 중복의 자리에 맞춘다.
+async function checkCostume(amounts,end,slots,musicVolume=35,effectVolume=35){
+  const {calls,ctx}=recorder();
+  const {costume,music}=setup(ctx,musicVolume,effectVolume);
+  const {player,times}=costume(amounts);
+  assert(music.paused);
+  assert(Math.abs(times.end-end)<.001);
+  await new Promise(resolve=>setImmediate(resolve));
+  let t=0;
+  for(let i=0;i<=Math.ceil(end*20);i++){
+    ctx.currentTime=i/20;
+    // 화면 시계가 0.12초 밀려도 음악과 효과음의 간격이 바뀌면 안 된다.
+    t=player.advance(t,i===0?0:i===5?170:50);
+    player.play(t);
+    if(musicVolume||effectVolume)assert(Math.abs(t-ctx.currentTime)<.001);
+  }
+  assert(!music.paused);
+  const musicCalls=calls.filter(c=>c.path.endsWith('silk.m4a'));
+  assert.equal(musicCalls.length,Number(!!musicVolume));
+  if(musicVolume)assert(Math.abs(musicCalls[0].length-end)<.001);
+  const fx=calls.filter(c=>c.path.endsWith('weave.m4a'));
+  assert.deepEqual(fx.map(c=>c.offset/1.5),effectVolume?slots:[]);
+  for(const [i,cue] of fx.entries())assert(Math.abs(cue.at-times.cues[i][0])<.001);
+  assert.equal(calls.length,musicCalls.length+fx.length);
+}
 (async()=>{
+  const six=[0,1,3,3,3,3,3,4];
+  await checkCostume([0],2.78,[0,1,2]);
+  await checkCostume([1],5.32,[0,1,2,5,6]);
+  await checkCostume([0,0,0,0,0,0],3.36,six);
+  for(const [m,f] of [[35,35],[0,40],[40,0],[0,0]]){
+    await checkCostume([0,1,0,0,2,0],6.205,[...six,5,6],m,f);
+  }
+  console.log('코스튬 뽑기 소리 OK · 1회, 5+1회, 조각 변환, 음소거, 재생 시각');
   for(const grade of 'EDCAS')await check(grade,false,35,35);
   for(const [music,effect] of [[35,35],[0,40],[40,0],[0,0]])await check('S',true,music,effect);
   console.log('직원 뽑기 소리 OK · 5등급, 레전드 두 경로, 음악·효과음 음소거, 연속 뽑기');
