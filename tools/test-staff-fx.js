@@ -45,7 +45,12 @@ for (const [grade, staff, skill, line] of SHOWS) for (const star of [1, 2, 3]) {
 assert.deepEqual(Object.keys(clips).filter(name => !seen.has(name)), []);
 assert.equal(new Set(SHOWS.filter(show => show[0] !== '함께').map(show => show[1])).size, 20);
 
-// 직원 전투에서 알림이 뜨는 스킬마다 장면이 있다. 그림이 없는 전설 1(bloom)과 레전드 1(dusk)만 빠진다.
+for (const [id, name] of [['hero3', '맹구'], ['hero4', '굼바']]) {
+  const scenes = SHOWS.filter(row => row[3].startsWith(id + '-'));
+  assert.deepEqual(scenes.map(row => row[1]), [name, name]);
+}
+
+// 직원 전투에서 알림이 뜨는 스킬마다 장면이 있다. 전용 이펙트가 없는 이쌍해씨(bloom)와 볼드모트(dusk)만 빠진다.
 {
   const cues = new Function(html.match(/const STAFF_FX_CUES=new Map\(\[[\s\S]*?\]\)\);/)[0] + 'return STAFF_FX_CUES;')();
   const rules = html.match(/function staffStart\(s\)[\s\S]*?(?=\n\/\* DEV_ONLY_END \*\/)/)[0];

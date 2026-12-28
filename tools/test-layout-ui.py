@@ -2549,6 +2549,13 @@ def check_shop_fit(browser, url):
                     ok(near(art.width/art.height,panel.naturalWidth/panel.naturalHeight,.01), '배경 비율');
                     ok(name.left>=box.left && name.bottom<=box.bottom && name.right<=box.right && name.bottom<=pulls[0].top-3, '이름 글씨');
                     ok(pulls.every(p=>p.right<=box.right && p.bottom<=box.bottom && near(p.width,pulls[0].width) && p.top===pulls[0].top), '뽑기 버튼');
+                    ok(all('.shop2-pull').every(button=>{
+                        const b=R(button);
+                        return [...button.children].every(child=>{
+                            const r=R(child);
+                            return r.top>b.top && r.bottom<b.bottom && r.width<b.width*.75;
+                        });
+                    }), '뽑기 횟수와 비용이 별 장식 안에 들어감');
                     const hero=q('.draw-hero canvas');
                     if(hero){
                         const r=R(hero);
@@ -2568,22 +2575,46 @@ def check_shop_fit(browser, url):
     ctx.close()
 
 
+def staff_grade_colors(page):
+    """공통 아이템 색상표에서 직원 다섯 등급의 밝은 색을 읽는다."""
+    return page.evaluate("""() => {
+        const sample=document.createElement('span'), colors={};
+        sample.hidden=true;
+        sample.style.color='var(--item-shine)';
+        document.body.append(sample);
+        for(const grade of ['일반','고급','영웅','전설','레전드']){
+            sample.dataset.itemBg=grade;
+            colors[grade]=getComputedStyle(sample).color;
+        }
+        sample.remove();
+        return colors;
+    }""")
+
+
 def check_staff_looks(browser, url):
     """직원 정보에서 성급별 초상화와 대기·시설별 근무 동작을 확인한다."""
-    staff = {'punk': ['식당'], 'fan': ['찜질방'], 'granny': ['온천'], 'hunter': ['식당', '농장'],
+    staff = {'knight': ['농장'], 'wizard': ['식당'],
+             'punk': ['식당'], 'fan': ['찜질방'], 'granny': ['온천'], 'hunter': ['식당', '농장'],
              'wolf': ['온천', '찜질방'], 'chemist': ['농장', '온천'],
              'pirate': ['식당'], 'bear': ['찜질방'], 'trainer': ['식당', '농장'],
              'hacker': ['온천', '찜질방'], 'idol': ['식당', '찜질방'],
-             'hero1': ['식당', '온천'], 'hero2': ['농장', '찜질방']}
+             'hero1': ['식당', '온천'], 'hero2': ['농장', '찜질방'],
+             'hero3': ['농장', '온천'], 'hero4': ['식당', '찜질방'],
+             'bloom': ['식당', '농장'], 'dusk': ['농장']}
     poses = {'식당': 'restaurant', '농장': 'farm', '온천': 'onsen', '찜질방': 'sauna'}
     ctx, page, _ = open_ticket_page(browser, url, inn=8, yardGuide='read', farmLevel=1, restaurantBuilt=True,
                                     restaurantLevel=2, hotSpringLevel=3, saunaLevel=2,
-                                    staff={key: {'pieces': 100, 'star': 1} for key in staff})
+                                    staffTrial=True, staff={key: {'pieces': 120, 'star': 1} for key in staff})
     page.locator('#tabs [data-tab="staff"]').tap()
     art = page.locator('.crew-art')
+    colors = staff_grade_colors(page)
+    badge = page.locator('.crew-grade')
     for key, places in staff.items():
         card = page.locator(f'[data-staff="pick-{key}"]')
         card.tap()
+        color = colors[badge.text_content()]
+        expect(badge).to_have_css('color', color)
+        expect(card).to_have_css('border-left-color', color)
         for star in (1, 2, 3):
             if star > 1:
                 page.locator('[data-staff="evolve"]').tap()
@@ -2600,12 +2631,16 @@ def check_staff_looks(browser, url):
 
 
 def check_staff_draw(browser, url):
-    """여관 8레벨에 열고 실제 명단에서 추첨하며 중복은 조각으로 지급한다."""
+    """직원 뽑기의 잠금과 시험 모드, 실제 명단 추첨과 중복 조각을 확인한다."""
     def open_staff(**extra):
         opened = open_ticket_page(browser, url, **extra)
         page = opened[1]
         page.locator('#tabs [data-tab="shop"]').tap()
-        page.locator('[data-act="shop-tab"][data-id="staff"]').tap()
+        for tab in ('costume', 'staff'):
+            page.locator(f'[data-act="shop-tab"][data-id="{tab}"]').tap()
+            pane = page.locator(f'.shop2-gacha[data-id="{tab}"]')
+            expect(pane.locator('.shop2-pull')).to_have_count(2)
+            expect(pane.locator('[data-act="staff-book"], [data-act="wardrobe"]')).to_have_count(0)
         return opened[0], page
 
     def saved(page):
@@ -2616,12 +2651,25 @@ def check_staff_draw(browser, url):
     expect(page.locator('#tabs [data-tab="staff"]')).to_have_text("???")
     expect(page.locator('[data-act="staff-draw"][data-i="1"]')).to_be_disabled()
     expect(page.locator('[data-act="staff-draw"][data-i="10"]')).to_be_disabled()
-    expect(page.locator('.draw-name')).to_have_text(re.compile(r'^레전드\s*1$'))
+    expect(page.locator('.draw-name')).to_have_text('볼드모트')
+    colors = staff_grade_colors(page)
+    expect(page.locator('.draw-rank')).to_have_css('color', colors['레전드'])
+    expect(page.locator('.staff-summon .draw-panel')).to_have_attribute('src', asset_url('img/shop/feature/dusk-summon.webp'))
+    expect(page.locator('.draw-stand canvas')).to_have_attribute('data-src', asset_url('img/staff-info/dusk_stand_1star.webp'))
+    # 동작 줄이기에서는 영상 파일을 요청하지 않는다. 재생을 막아도 배경과 뽑기 버튼은 그대로 쓴다.
+    movie = page.locator('.staff-summon video')
+    assert movie.evaluate("v => !v.src && v.paused && v.loop && v.muted && v.playsInline")
+    page.route('**/dusk-summon.mp4*', lambda route: route.abort())
+    page.emulate_media(reduced_motion='no-preference')
+    expect(movie).to_have_attribute('src', asset_url('img/shop/feature/dusk-summon.mp4'))
+    page.wait_for_function("() => document.querySelector('.staff-summon video').error !== null")
+    expect(movie).to_have_css('opacity', '0')
+    assert page.locator('.staff-summon .draw-panel').evaluate("img => img.naturalWidth === 1920")
     page.locator('[data-act="staff-rates"]').tap()
     expect(page.locator('.costume-rates tbody tr')).to_have_text(['일반77.5%', '고급20.5%', '영웅1.6%', '전설0.35%', '레전드0.05%'])
     ctx.close()
 
-    ctx, page = open_staff(innTickets=2, inn=8, yardGuide='read')
+    ctx, page = open_staff(innTickets=2, inn=8, staffTrial=True, yardGuide='read')
     page.locator('#tabs [data-tab="staff"]').tap()
     expect(page.locator('#team-title')).to_have_text('직원 관리')
     page.locator('.team-book [data-act=close]').tap()
@@ -2644,13 +2692,15 @@ def check_staff_draw(browser, url):
         expect(show).to_have_attribute('data-state', 'result', timeout=15000)
         expect(skip).to_be_hidden()
         expect(dialog.locator('.staff-grade')).to_have_text('일반등급')
+        expect(dialog.locator('.staff-grade b')).to_have_css('color', colors['일반'])
         expect(dialog.locator('.draw-name')).to_have_text(re.compile(r'^버려진\s*기사$'))
+        expect(dialog.locator('.draw-name')).to_have_css('font-family', re.compile('^InnDisplay'))
         expect(dialog.locator('.staff-pieces')).to_have_text(['조각 +10'] if pieces else [])
         if pieces:
             # 조각은 무대에 쏟아졌다가 하나씩 모이고, 다 모이면 숫자가 전체 개수와 같다.
             expect(dialog.locator('.staff-pieces.counting')).to_have_count(1)
             expect(dialog.locator('.staff-pieces:not(.counting) b[data-got="10"]')).to_have_count(1, timeout=8000)
-        expect(dialog.locator('.staff-track')).to_have_text(f'{pieces} / 30')
+        expect(dialog.locator('.staff-track')).to_have_text(f'{pieces} / 20')
         page.wait_for_timeout(1200 if pieces else 200)
         dialog.get_by_role('button', name='확인', exact=True).tap()
         expect(dialog).to_have_count(0)
@@ -2659,8 +2709,8 @@ def check_staff_draw(browser, url):
     ctx.close()
 
     # 동작 줄이기에서는 바로 열 칸을 보여 준다. 같은 직원도 그때까지 얻은 조각 수를 표시한다.
-    ctx, page = open_staff(inn=8, innTickets=10, yardGuide='read', staff={
-        'knight': {'pieces': 60, 'star': 2}, 'hunter': {'pieces': 60, 'star': 2}, 'ghost': {'star': 3}})
+    ctx, page = open_staff(inn=8, staffTrial=True, innTickets=10, yardGuide='read', staff={
+        'knight': {'pieces': 90, 'star': 2}, 'hunter': {'pieces': 90, 'star': 2}, 'ghost': {'star': 3}})
     ten = page.locator('[data-act="staff-draw"][data-i="10"]')
     expect(ten).to_be_enabled()
     ten.evaluate('''b => {
@@ -2676,15 +2726,18 @@ def check_staff_draw(browser, url):
     expect(cards.locator('img[src*="h001_stand_1star.webp"]')).to_have_count(1)
     expect(cards.locator('img[src*="hunter_stand_1star.webp"]')).to_have_count(1)
     expect(cards.locator('.staff-gain img[src*="wizard_shard.webp"]')).to_have_count(1)
+    for key in ('bloom', 'dusk'):
+        expect(cards.locator(f'img[src*="{key}_stand_1star.webp"]')).to_have_count(1)
     expect(cards.locator('img[src*="portrait"]')).to_have_count(0)
     expect(cards.locator('.staff-rarity, .staff-fresh')).to_have_count(0)
+    expect(cards.first.locator('strong')).to_have_css('font-family', re.compile('^InnDisplay'))
     expect(cards.locator('.staff-gain')).to_have_text(['+10'] * 5)
     expect(cards.locator('.staff-track')).to_have_text([
-        '70 / 70', '70 / 70', '0 / 30', '0 / 30', '80 / 70', '0 / 30', '10개', '0 / 30', '10 / 30', '0 / 30'])
+        '100 / 100', '100 / 100', '0 / 20', '0 / 20', '110 / 100', '0 / 20', '10개', '0 / 20', '10 / 20', '0 / 20'])
     expect(cards.locator('.staff-meter[data-ready="true"]')).to_have_count(3)
     expect(cards.nth(6).locator('small')).to_have_text('최고 성급')
     expect(page.locator('.staff-award-actions')).to_have_text('확인')
-    assert cards.evaluate_all('''items => {
+    assert cards.evaluate_all('''(items, colors) => {
         const box=items[0].closest('.sheet'), sheet=getComputedStyle(box);
         const gains=box.querySelectorAll('.staff-gain');
         // 빈 칸과 가득 찬 칸 모두 수량이 바 안의 같은 위치에 있어야 한다.
@@ -2698,15 +2751,18 @@ def check_staff_draw(browser, url):
         return centered && sheet.borderImageSource==='none' && sheet.backgroundImage==='none' &&
             sheet.backgroundColor==='rgba(0, 0, 0, 0)' && box.scrollWidth<=box.clientWidth+1 &&
             [...gains].every(el=>getComputedStyle(el).backgroundColor==='rgba(0, 0, 0, 0)') &&
-            glows.every(g=>g.includes('radial-gradient')) && new Set(glows).size===5;
-    }''')
+            glows.every((g,i)=>{
+                const grade=items[i].querySelector('.staff-prize>img').alt.split(' ')[0];
+                return g.includes('radial-gradient') && g.includes(colors[grade]);
+            }) && new Set(glows).size===5;
+    }''', colors)
     page.locator('.staff-award-actions button').tap()
     expect(ten).to_be_disabled()
-    assert saved(page)['innTickets'] == 0 and saved(page)['staff']['knight']['pieces'] == 80
+    assert saved(page)['innTickets'] == 0 and saved(page)['staff']['knight']['pieces'] == 110
     ctx.close()
 
     # 10회는 공통 연출을 한 번만 보여 주고 바로 열 칸으로 넘어간다. 이미 받은 직원과 조각은 그대로다.
-    ctx, page = open_staff(inn=8, innTickets=10, yardGuide='read')
+    ctx, page = open_staff(inn=8, staffTrial=True, innTickets=10, yardGuide='read')
     page.emulate_media(reduced_motion='no-preference')
     page.locator('[data-act="staff-draw"][data-i="10"]').evaluate(
         "b => {const r=Math.random;Math.random=()=>0;try{b.click();}finally{Math.random=r;}}")
@@ -2724,7 +2780,7 @@ def check_staff_draw(browser, url):
     ctx.close()
 
     # 레전드가 둘이면 뽑힌 순서대로 둘 다 나온 뒤에 결과로 간다. 전체 건너뛰기는 어디서든 결과로 간다.
-    ctx, page = open_staff(inn=8, innTickets=20, yardGuide='read')
+    ctx, page = open_staff(inn=8, staffTrial=True, innTickets=20, yardGuide='read')
     page.emulate_media(reduced_motion='no-preference')
     ten = page.locator('[data-act="staff-draw"][data-i="10"]')
     pull = '''b => {
@@ -2738,6 +2794,8 @@ def check_staff_draw(browser, url):
         page.locator('.staff-skip').tap()
         expect(page.locator('.staff-show')).to_have_attribute('data-state', 'result', timeout=15000)
         expect(page.locator('.staff-grade')).to_have_text('레전드등급')
+        expect(page.locator('.staff-grade b')).to_have_css('color', colors['레전드'])
+        expect(page.locator('.staff-card .draw-name')).to_have_text('볼드모트')
         expect(page.locator('.staff-pieces')).to_have_text(gain)
         expect(page.locator('.staff-next')).to_have_text(more)
         page.locator('.staff-next').tap()
@@ -2753,7 +2811,7 @@ def check_staff_draw(browser, url):
     ctx, page, _ = open_ticket_page(browser, url, innTickets=0)
     page.locator('#tabs [data-tab="shop"]').tap()
     page.locator('[data-act="shop-tab"][data-id="staff"]').tap()
-    expect(page.locator('.draw-name')).to_have_text(re.compile(r'^레전드\s*1$'))
+    expect(page.locator('.draw-name')).to_have_text('볼드모트')
     draw = page.locator('[data-act="staff-draw"][data-i="1"]')
     expect(draw).to_be_disabled()
     page.locator('[data-act="settings"]').first.tap()
@@ -2764,8 +2822,16 @@ def check_staff_draw(browser, url):
     trial.tap()
     expect(trial).to_have_attribute('aria-checked', 'true')
     assert (saved(page)["innTickets"], saved(page)["staffTrial"]) == (10, True)
+    # 레전드 확정 뽑기를 켜면 가장 흔한 숫자가 나와도 레전드다. 티켓은 평소처럼 쓴다.
+    legend = page.locator('[data-act="dev-staff-legend"]')
+    expect(legend).to_have_attribute('aria-checked', 'false')
+    legend.tap()
+    expect(legend).to_have_attribute('aria-checked', 'true')
     page.locator('#layer .inn-close').tap()
     expect(draw).to_be_enabled()
+    draw.evaluate("b => {const r=Math.random;Math.random=()=>0;try{b.click();}finally{Math.random=r;}}")
+    now = saved(page)
+    assert (now['innTickets'], list(now['staff']), now['staffLegend']) == (9, ['dusk'], True)
     ctx.close()
 
 
@@ -2773,19 +2839,29 @@ def check_shop_grade_labels(browser, url):
     ctx, page, _ = open_ticket_page(browser, url, inn=7, yardGuide="read", farmLevel=1,
                                     gold=150, innTickets=0, costume={"tickets": 1, "pieces": 8})
     page.locator('#tabs [data-tab="shop"]').tap()
-    # 같은 재화도 필요한 수량에 따라 금색과 회색을 구분한다.
+    # 뽑기는 1회와 여러 회의 전용 그림을 유지하고, 비용이 부족할 때만 회색으로 표시한다.
+    for tab, costs in [('costume', (1, 5)), ('staff', (1, 10))]:
+        page.locator(f'[data-act="shop-tab"][data-id="{tab}"]').tap()
+        for cost, skin in zip(costs, ('one', 'multi')):
+            pull = page.locator(f'[data-act="{tab}-draw"][data-i="{cost}"]')
+            enough = tab == 'costume' and cost == 1
+            expect(pull).to_be_enabled(enabled=enough)
+            expect(pull).to_have_css('background-image', re.compile(rf'/draw/ready/star-{skin}\.webp\?h=[0-9a-f]{{8}}'))
+            expect(pull).to_have_css('border-image-source', 'none')
+            expect(pull).to_have_css('filter', re.compile('drop-shadow' if enough else 'grayscale'))
+
+    # 일반 구매 버튼은 금색과 회색을 구분한다.
     def check_prices(can_afford):
-        buttons = page.locator('.shop2-buy, .shop2-pull')
+        buttons = page.locator('.shop2-buy')
         expect(buttons).to_have_count(len(can_afford))
         for i, enough in enumerate(can_afford):
             button = buttons.nth(i)
             expect(button).to_be_enabled(enabled=enough)
             check_window_art(button, 'button-gold' if enough else 'button-disabled')
 
-    check_prices([True, False])
     for tab in ('ticket', 'cash', 'piece', 'seed'):
         page.locator(f'[data-act="shop-tab"][data-id="{tab}"]').tap()
-        check_prices({'ticket': [False]*5, 'cash': [False, False], 'piece': [False, True],
+        check_prices({'ticket': [False]*5, 'cash': [False, False], 'piece': [False, False],
                       'seed': [True, True, False, False]}[tab])
         assert page.locator('.shop2-tabs').evaluate("""menu => {
             const groups = Array.from(menu.children, g => g.getBoundingClientRect());

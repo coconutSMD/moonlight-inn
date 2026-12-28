@@ -107,7 +107,7 @@ const {BATTLE_SITES:sites,BATTLE_SKILLS:skills}=sim;
   const {btClip,btEffects}=new Function('BATTLE_SKILL',vfx+'\nreturn {btClip,btEffects}')(new Set(skills.map(s=>s.id)));
   const dir=path.join(__dirname,'../dev/img/battle/vfx');
   const {foes,clips}=JSON.parse(fs.readFileSync(path.join(dir,'frames.json'),'utf8'));
-  assert.equal(foes.length,sim.BATTLE_ENEMY_FRAME.size);
+  assert.equal(foes.length,new Set(sim.BATTLE_ENEMY_FRAME.values()).size);
   const seen=new Set();
   function check(enemy,action,shield,keys){
     const {clips:plan,hits}=btEffects(enemy,action,shield);
@@ -126,10 +126,11 @@ const {BATTLE_SITES:sites,BATTLE_SKILLS:skills}=sim;
     const tiers=skill?['base','base','enhanced','enhanced','ultimate']:
       ['base','base','enhanced','enhanced','high','ultimate','ultimate'];
     tiers.forEach((tier,i)=>{
-      const key=id+'_'+tier,action={id,type,level:i+1};
+      const art=({whirl:'swing',flurry:'triple',charge:'heavyPunch',breathe:'rest',will:'doping',shadow:'focus',cliff:'smash'})[id]||id;
+      const key=art+'_'+tier,action={id,type,level:i+1};
       assert.equal(btClip(id,i+1),key);
       if(skill){
-        const frames=type!=='공격'?40:id==='triple'?38:id==='smash'?34:26;
+        const frames=type!=='공격'?40:art==='triple'?38:art==='smash'?34:26;
         assert.equal(clips[key],frames,key);
       }
       const n=type==='공격'?skill?.hits||1:0;
@@ -400,7 +401,7 @@ for(const full of [false,true]){
   assert.equal(b.hp,sim.keeperStats(s.keeper).hp);
 }
 {
-  assert.equal(skills.length,15);
+  assert.equal(skills.length,22);
   for(const skill of skills)for(let level=1;level<=5;level++){
     const s=fresh();s.battle.skills=[skill.id];
     assert.equal(use(s,skill.id,level).type,skill.type);
@@ -527,8 +528,8 @@ for(const forfeit of [false,true]){
     const card=overview.frames[site.artId||site.id]?.frame;
     assert(card&&card.w===824&&card.h===134,site.id);
   }
-  assert.equal(frames.size,44);
-  const names=sites.flatMap(site=>sim.battleMonster(site,1).names);
+  assert.equal(frames.size,96);
+  const names=sites.slice(0,18).flatMap(site=>sim.battleMonster(site,1).names);
   assert.deepEqual([...new Set(names)].map(name=>frames.get(name)),[0,1,2,3,4,5,6,7]);
   assert.equal(frames.get('말랑 슬라임'),0);
   assert.equal(frames.get('텅 빈 녹슨 갑옷'),7);
@@ -823,4 +824,4 @@ function lesson(s){
   b.foe.hp=300;
   assert.equal(reload(s).battle.foe.hp,300);
 }
-console.log('전투 OK · 운 100·재료 +1 0.5%/운 · F 18곳 90스테이지 · 스킬 15종 · 소환/합성/턴 · 장비 상자/판 유지 · 중단/복구 · 정예 마력/보스 첫 보상/증강 · 6레벨 안내 종료 즉시 대여 회수/구판 복원');
+console.log('전투 OK · 운 100·재료 +1 0.5%/운 · F 18곳 90스테이지 · F 스킬 15종과 E 추가 7종 · 소환/합성/턴 · 장비 상자/판 유지 · 중단/복구 · 정예 마력/보스 첫 보상/증강 · 6레벨 안내 종료 즉시 대여 회수/구판 복원');

@@ -184,6 +184,7 @@ HIRES = [
     ('menu/room-slot-cover.webp', 3), ('menu/bag.webp', 1), ('menu/shop.webp', 1), ('menu/*', 2),
     ('keeper/stand-*', 1), ('keeper/*', 2),
     ('ranking/*', 3), ('currency/*', 2), ('merchant-shop/*', 2),
+    ('shop/draw/ready/star-*', 1),  # 별밤 버튼은 원본이 이미 706×314다.
     ('shop/draw/ready/*', 2), ('shop/draw/fx/*', 2),
     ('shop/ticket-[0-9]*', 4),
     *((f'shop/{name}', 2) for name in ('card-*', 'slot-*', 'board.webp', 'menu-button*')),
@@ -832,11 +833,12 @@ def prepare_shop_scenes(art, check_only):
     from io import BytesIO
     src = Path(art) / 'ui/shop/scenes'
     out = Path('dev/img/shop/feature')
-    for name in ('reading-cafe', 'moon-orchard', 'pearl-reader'):
+    for name in ('reading-cafe', 'moon-orchard', 'pearl-reader', 'dusk-summon'):
         dest = out / (name + '.webp')
         with Image.open(src / (name + '.png')) as scene:
-            if scene.width != scene.height * 2:
-                sys.exit(f'{name}: 뽑기 배경은 가로세로 2:1이어야 합니다')
+            w, h = (8, 5) if name == 'dusk-summon' else (2, 1)
+            if scene.width * h != scene.height * w:
+                sys.exit(f'{name}: 뽑기 배경은 가로세로 {w}:{h}이어야 합니다')
             encoded = BytesIO()
             scene.convert('RGB').save(encoded, format='WEBP', quality=90, method=6)
             if check_only:
@@ -845,7 +847,15 @@ def prepare_shop_scenes(art, check_only):
             else:
                 out.mkdir(exist_ok=True, parents=True)
                 dest.write_bytes(encoded.getvalue())
-    print('뽑기 배경 3장 확인')
+    # 볼드모트의 무음 반복 영상은 게임용으로 준비된 파일을 그대로 쓴다.
+    movie = src / 'dusk-summon.mp4'
+    dest = out / movie.name
+    if check_only:
+        if not dest.exists() or dest.read_bytes() != movie.read_bytes():
+            sys.exit(f'{dest}: 직원 뽑기 영상을 다시 준비하세요')
+    else:
+        shutil.copyfile(movie, dest)
+    print('뽑기 배경 4장, 직원 뽑기 영상 1편 확인')
 
 
 def prepare_pearl(art, check_only):
@@ -1441,6 +1451,10 @@ def prepare_shop_ui(art, check_only):
             draw[f'lights/{level}_{grade}_{light}'] = scene
     for key, size in draw.items():
         doubles[f'draw/{key}'] = (f'draw/{key}.png', size)
+    # 별밤 시안(가운데 줄)의 투명 여백을 유지한다. 횟수와 비용은 게임에서 표시한다.
+    stars = load('draw/ready/star-buttons.png', (1448, 1086), solid=False)
+    parts['draw/ready/star-one'] = stars.crop((9, 367, 715, 681))
+    parts['draw/ready/star-multi'] = stars.crop((733, 367, 1439, 681))
     for name, (rel, size) in doubles.items():
         im = load(rel, size, solid=False)
         if not is_2x(im):
@@ -1971,33 +1985,19 @@ def prepare_staff_info(art, check_only):
     src, dest = Path(art) / 'staff-info', Path('dev/img/staff-info')
     if not check_only:
         (dest / 'skills').mkdir(exist_ok=True, parents=True)
-    for star in range(1, 4):
-        for pose in ('idle', 'farm', 'portrait'):
-            name = f'knight_{pose}_{star}star.webp'
-            with Image.open(src / name) as sheet:
-                if sheet.size != ((768, 768) if pose == 'portrait' else (1280, 256)) or sheet.mode != 'RGBA':
-                    sys.exit(f'{name}: 크기나 투명 배경을 확인하세요')
-                if pose == 'idle':
-                    still = dest / f'knight_stand_{star}star.webp'
-                    if not check_only:
-                        sheet.crop((0, 0, 256, 256)).save(still, lossless=True)
-                    elif not still.exists() or Image.open(still).size != (256, 256):
-                        sys.exit(f'{still}: 뽑기용 그림 확인')
-            if not check_only:
-                shutil.copyfile(src / name, dest / name)
-            elif (src / name).read_bytes() != (dest / name).read_bytes():
-                sys.exit(f'{name}: 직원 그림을 갱신하세요')
     # 10열 6행 시트. 여러 시설에서 일하는 직원은 시설별로 동작을 따로 받는다.
     works = {
-        'wizard': ('restaurant',), 'h001': ('onsen',), 'novice': ('sauna',), 'ghost': ('farm',),
+        'knight': ('farm',), 'wizard': ('restaurant',), 'h001': ('onsen',),
+        'novice': ('sauna',), 'ghost': ('farm',),
         'punk': ('restaurant',), 'fan': ('sauna',), 'granny': ('onsen',),
         'hunter': ('restaurant', 'farm'), 'wolf': ('onsen', 'sauna'), 'chemist': ('farm', 'onsen'),
         'pirate': ('restaurant',), 'bear': ('sauna',), 'trainer': ('restaurant', 'farm'),
         'hacker': ('onsen', 'sauna'), 'idol': ('restaurant', 'sauna'),
         'hero1': ('restaurant', 'onsen'), 'hero2': ('farm', 'sauna'),
-        'dusk': ('farm',),
+        'hero3': ('farm', 'onsen'), 'hero4': ('restaurant', 'sauna'),
+        'bloom': ('restaurant', 'farm'), 'dusk': ('farm',),
     }
-    images = {'wizard_shard.webp': (256, 256), 'dusk_stand_3star.webp': (256, 256)}
+    images = {'wizard_shard.webp': (256, 256)}
     # 레전드 소환 장면. 문부터 주문까지 이어지는 영상(reel)과 목소리(voice), 화면을 꽉 채우는 첫 장면(webp)과 되풀이되는 영상(mp4)이다.
     for name in ('dusk_reel.mp4', 'dusk_voice.m4a', 'dusk_score.m4a', 'dusk_sfx.m4a', 'dusk_summon.webp', 'dusk_summon.mp4'):
         if not (src / name).is_file():
@@ -2040,7 +2040,7 @@ def prepare_staff_info(art, check_only):
     page = Path('dev/index.html')
     before, rest = page.read_text(encoding='utf-8').split('// ===== STAFF FIGURES START =====', 1)
     current, after = rest.split('// ===== STAFF FIGURES END =====', 1)
-    lines = ['', '// tools/prep-art.py --dev-staff-info art', 'const STAFF_FIGURES={', '  knight:KNIGHT_ART,']
+    lines = ['', '// tools/prep-art.py --dev-staff-info art', 'const STAFF_FIGURES={']
     for staff, rows in figures.items():
         lines.append(f'  {staff}:[null,')
         for row in rows:
@@ -2071,7 +2071,7 @@ def prepare_staff_info(art, check_only):
                         box = (round(w*col/6), round(h*row/rows), round(w*(col+1)/6), round(h*(row+1)/rows))
                         icon = sheet.crop(box).resize((256, 256), Image.Resampling.LANCZOS)
                         icon.save(tile, quality=94, method=6)
-    print(f'직원 정보: {1 + len(figures)}명 각 3단계, 스킬 {index}개 확인')
+    print(f'직원 정보: {len(figures)}명 각 3단계, 스킬 {index}개 확인')
 
 
 def prepare_staff_fx(art, check_only):

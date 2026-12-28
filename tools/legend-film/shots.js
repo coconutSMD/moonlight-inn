@@ -1,4 +1,4 @@
-// 레전드 1 소환 영상의 컷. 받은 소환 그림 한 장을 가까이 당기고 흔들고 물들인다.
+// 볼드모트 소환 영상의 컷. 받은 소환 그림 한 장을 가까이 당기고 흔들고 물들인다.
 const soft=(t,a,b)=>{const x=Math.min(1,Math.max(0,(t-a)/(b-a)));return x*x*(3-2*x);},lin=(t,a,b)=>Math.min(1,Math.max(0,(t-a)/(b-a))),mix=(a,b,t)=>a+(b-a)*t,out=(t,a,b,n=3)=>1-(1-lin(t,a,b))**n,hit=(t,a,k)=>t<a?0:Math.exp(-k*(t-a));
 // [시작, 끝, (지난 시간, 0~1) → 값]
 const ease=(a,b,x)=>a+(b-a)*(1-(1-Math.min(1,Math.max(0,x)))**3),creep=(a,b,x)=>a+(b-a)*Math.min(1,Math.max(0,x)),cam=(a,b,e)=>a.map((v,i)=>v+(b[i]-v)*e);

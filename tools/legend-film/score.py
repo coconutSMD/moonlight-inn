@@ -1,4 +1,4 @@
-# 레전드 1 소환 장면의 배경음악과 효과음을 계산해서 만든다. 녹음이나 남의 음원을 쓰지 않아 출처를 적을 필요가 없다. numpy와 ffmpeg가 필요하다.
+# 볼드모트 소환 장면의 배경음악과 효과음을 계산해서 만든다. 녹음이나 남의 음원을 쓰지 않아 출처를 적을 필요가 없다. numpy와 ffmpeg가 필요하다.
 # python tools/legend-film/score.py → art/staff-info/dusk_score.m4a, dusk_sfx.m4a
 # 시각은 등불이 터진 순간(영상의 첫 장면)이 0초다. shots.js의 CUTS와 staffShowTimes의 world 쪽을 바꾸면 여기도 맞춘다.
 import numpy as np,wave,subprocess,tempfile,sys

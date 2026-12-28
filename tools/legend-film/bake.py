@@ -1,4 +1,4 @@
-# 레전드 1 소환 영상을 굽는다. 크롬의 그래픽 가속으로 anime.glsl을 한 장씩 그리고 ffmpeg로 묶는다. playwright가 필요하다.
+# 볼드모트 소환 영상을 굽는다. 크롬의 그래픽 가속으로 anime.glsl을 한 장씩 그리고 ffmpeg로 묶는다. playwright가 필요하다.
 # python tools/legend-film/layers.py → python tools/legend-film/bake.py → art/staff-info/dusk_reel.mp4
 # 이미 그린 장은 건너뛴다. 장면을 고쳤으면 out/frames를 지우고 다시 굽는다. 그래픽카드를 덜 쓰려면 GPU=0.44처럼 준다.
 import os,time,base64,subprocess,threading,functools
