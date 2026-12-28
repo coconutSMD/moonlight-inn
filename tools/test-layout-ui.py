@@ -2642,6 +2642,17 @@ def check_staff_draw(browser, url):
     expect(page.locator('.draw-name')).to_have_text('볼드모트')
     colors = staff_grade_colors(page)
     expect(page.locator('.draw-rank')).to_have_css('color', colors['레전드'])
+    expect(page.locator('.staff-summon .draw-panel')).to_have_attribute('src', asset_url('img/shop/feature/dusk-summon.webp'))
+    expect(page.locator('.draw-stand canvas')).to_have_attribute('data-src', asset_url('img/staff-info/dusk_stand_1star.webp'))
+    # 동작 줄이기에서는 영상 파일을 요청하지 않는다. 재생을 막아도 배경과 뽑기 버튼은 그대로 쓴다.
+    movie = page.locator('.staff-summon video')
+    assert movie.evaluate("v => !v.src && v.paused && v.loop && v.muted && v.playsInline")
+    page.route('**/dusk-summon.mp4*', lambda route: route.abort())
+    page.emulate_media(reduced_motion='no-preference')
+    expect(movie).to_have_attribute('src', asset_url('img/shop/feature/dusk-summon.mp4'))
+    page.wait_for_function("() => document.querySelector('.staff-summon video').error !== null")
+    expect(movie).to_have_css('opacity', '0')
+    assert page.locator('.staff-summon .draw-panel').evaluate("img => img.naturalWidth === 1920")
     page.locator('[data-act="staff-rates"]').tap()
     expect(page.locator('.costume-rates tbody tr')).to_have_text(['일반77.5%', '고급20.5%', '영웅1.6%', '전설0.35%', '레전드0.05%'])
     ctx.close()
@@ -2671,6 +2682,7 @@ def check_staff_draw(browser, url):
         expect(dialog.locator('.staff-grade')).to_have_text('일반등급')
         expect(dialog.locator('.staff-grade b')).to_have_css('color', colors['일반'])
         expect(dialog.locator('.draw-name')).to_have_text(re.compile(r'^버려진\s*기사$'))
+        expect(dialog.locator('.draw-name')).to_have_css('font-family', re.compile('^InnDisplay'))
         expect(dialog.locator('.staff-pieces')).to_have_text(['조각 +10'] if pieces else [])
         if pieces:
             # 조각은 무대에 쏟아졌다가 하나씩 모이고, 다 모이면 숫자가 전체 개수와 같다.
@@ -2706,6 +2718,7 @@ def check_staff_draw(browser, url):
         expect(cards.locator(f'img[src*="{key}_stand_1star.webp"]')).to_have_count(1)
     expect(cards.locator('img[src*="portrait"]')).to_have_count(0)
     expect(cards.locator('.staff-rarity, .staff-fresh')).to_have_count(0)
+    expect(cards.first.locator('strong')).to_have_css('font-family', re.compile('^InnDisplay'))
     expect(cards.locator('.staff-gain')).to_have_text(['+10'] * 5)
     expect(cards.locator('.staff-track')).to_have_text([
         '100 / 100', '100 / 100', '0 / 20', '0 / 20', '110 / 100', '0 / 20', '10개', '0 / 20', '10 / 20', '0 / 20'])
@@ -2818,7 +2831,7 @@ def check_shop_grade_labels(browser, url):
     check_prices([True, False])
     for tab in ('ticket', 'cash', 'piece', 'seed'):
         page.locator(f'[data-act="shop-tab"][data-id="{tab}"]').tap()
-        check_prices({'ticket': [False]*5, 'cash': [False, False], 'piece': [False, True],
+        check_prices({'ticket': [False]*5, 'cash': [False, False], 'piece': [False, False],
                       'seed': [True, True, False, False]}[tab])
         assert page.locator('.shop2-tabs').evaluate("""menu => {
             const groups = Array.from(menu.children, g => g.getBoundingClientRect());

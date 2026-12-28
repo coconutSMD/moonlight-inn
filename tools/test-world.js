@@ -108,7 +108,8 @@ if (api.PUBLIC !== undefined) {
   assert.strictEqual(api.BATTLE_SITES.length, 18, '공개판 직접 전투는 F등급 18곳까지만 열려요');
   assert.strictEqual(api.staffOpen(restaurant), false);
   assert.doesNotMatch(html, /DRAW_SCENES\.staff|\bart\.staff\b|img\/staff-info\/|drawStaffFromShop\(/, '게시판과 상점이 개발판 전용 직원 화면을 참조하면 안 돼요');
-  for (const art of ['staff-info', 'staff-fx', 'shop/staff-dummy', 'shop/icon-staff.webp', 'shop/feature/moon-orchard.webp']) {
+  for (const art of ['staff-info', 'staff-fx', 'shop/staff-dummy', 'shop/icon-staff.webp', 'shop/feature/moon-orchard.webp',
+      'shop/feature/dusk-summon.webp', 'shop/feature/dusk-summon.mp4']) {
     assert.ok(!fs.existsSync(path.join(__dirname, '..', 'img', art)), '공개판에서 직원 그림 제외: ' + art);
   }
   const versions = api.NEWS.map(news => news.v);

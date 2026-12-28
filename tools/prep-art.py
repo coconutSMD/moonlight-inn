@@ -832,11 +832,12 @@ def prepare_shop_scenes(art, check_only):
     from io import BytesIO
     src = Path(art) / 'ui/shop/scenes'
     out = Path('dev/img/shop/feature')
-    for name in ('reading-cafe', 'moon-orchard', 'pearl-reader'):
+    for name in ('reading-cafe', 'moon-orchard', 'pearl-reader', 'dusk-summon'):
         dest = out / (name + '.webp')
         with Image.open(src / (name + '.png')) as scene:
-            if scene.width != scene.height * 2:
-                sys.exit(f'{name}: 뽑기 배경은 가로세로 2:1이어야 합니다')
+            w, h = (8, 5) if name == 'dusk-summon' else (2, 1)
+            if scene.width * h != scene.height * w:
+                sys.exit(f'{name}: 뽑기 배경은 가로세로 {w}:{h}이어야 합니다')
             encoded = BytesIO()
             scene.convert('RGB').save(encoded, format='WEBP', quality=90, method=6)
             if check_only:
@@ -845,7 +846,15 @@ def prepare_shop_scenes(art, check_only):
             else:
                 out.mkdir(exist_ok=True, parents=True)
                 dest.write_bytes(encoded.getvalue())
-    print('뽑기 배경 3장 확인')
+    # 볼드모트의 무음 반복 영상은 게임용으로 준비된 파일을 그대로 쓴다.
+    movie = src / 'dusk-summon.mp4'
+    dest = out / movie.name
+    if check_only:
+        if not dest.exists() or dest.read_bytes() != movie.read_bytes():
+            sys.exit(f'{dest}: 직원 뽑기 영상을 다시 준비하세요')
+    else:
+        shutil.copyfile(movie, dest)
+    print('뽑기 배경 4장, 직원 뽑기 영상 1편 확인')
 
 
 def prepare_pearl(art, check_only):
