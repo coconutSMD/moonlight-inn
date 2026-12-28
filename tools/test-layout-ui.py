@@ -2628,7 +2628,11 @@ def check_staff_draw(browser, url):
         opened = open_ticket_page(browser, url, **extra)
         page = opened[1]
         page.locator('#tabs [data-tab="shop"]').tap()
-        page.locator('[data-act="shop-tab"][data-id="staff"]').tap()
+        for tab in ('costume', 'staff'):
+            page.locator(f'[data-act="shop-tab"][data-id="{tab}"]').tap()
+            pane = page.locator(f'.shop2-gacha[data-id="{tab}"]')
+            expect(pane.locator('.shop2-pull')).to_have_count(2)
+            expect(pane.locator('[data-act="staff-book"], [data-act="wardrobe"]')).to_have_count(0)
         return opened[0], page
 
     def saved(page):
