@@ -386,6 +386,8 @@ function cast(s,...ids){
   assert.equal(seen.size,39);assert.equal(Object.keys(g.E_MOVES).length,40);
 }
 {
+  const first=encounter(21);
+  assert.equal(pass(first).name,'잠에서 깬 새끼 드래곤');
   let s=encounter(21),b=s.battle;
   const mana=b.mana,gold=s.gold,hp=b.hp;
   b.foe.hp=1;b.board[0]={id:'sword',level:1};b.effects.ward=0;
@@ -396,11 +398,18 @@ function cast(s,...ids){
   for(let t=1;t<=9;t++){
     b.shield=100;
     if(t===4){assert.equal(g.nextMove(b).name,'얼음 숨결');b.shield=0;}
-    const hit=pass(s).hit;assert.equal(hit,t===4?42:0);
+    const action=pass(s);
+    assert.equal(action.name,'새끼 서리 드래곤');
+    assert.equal(action.hit,t===4?42:0);
+    if(t===4)assert.equal(action.assist,'새끼 서리 드래곤의 얼음 숨결!');
+    assert.equal(b.foe.name,'잠에서 깬 새끼 드래곤');
     assert.equal(new Set(b.effects.frozen).size,Math.min(30,10+10*Math.floor(t/3)));
   }
   s=reload(s);b=s.battle;
   assert.equal(b.effects.frozen.length,30);
+  const resumed=reload(s);
+  assert.equal(pass(resumed).name,'새끼 서리 드래곤');
+  assert.equal(resumed.battle.foe.name,'잠에서 깬 새끼 드래곤');
   const [i,j]=b.effects.frozen,k=b.board.findIndex((v,n)=>!b.effects.frozen.includes(n));
   const tile={id:'sword',level:1};
   b.board[i]=tile;b.board[k]=tile;b.board[j]={id:'armorChest',remaining:3};

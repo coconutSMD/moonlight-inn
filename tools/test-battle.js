@@ -10,7 +10,7 @@ const sim=new Function('Math',logic+`
   const GAME_VERSION=DEV_VERSION;
   return {newState,parseSave,keeperStats,keeperFrom,keeperBonuses,BATTLE_SITES,BATTLE_SKILLS,battleMonster,battlePrepare,battleStart,
     battleSummon,battleMove,battleSort,battleQueue,battleUnqueue,battleUse,battlePass,battleMonsterTurn,battleLose,battleProceed,battleChoose,battleOffer,
-    battleValid,battlePrize,battleRecharge,battleRecover,restoreBattle,BATTLE_ENEMY_FRAME,battleFoeName,
+    battleValid,battlePrize,battleRecharge,battleRecover,restoreBattle,BATTLE_ENEMY_FRAME,battleFoeName,frostFit,
     battleGuideDue,battlePractice,finishBattleGuide,RECIPE_CATALOG,battleOpenChest,battleIsChest};
 `)(math);
 const {BATTLE_SITES:sites,BATTLE_SKILLS:skills}=sim;
@@ -110,6 +110,14 @@ const {BATTLE_SITES:sites,BATTLE_SKILLS:skills}=sim;
   const eArt=JSON.parse(fs.readFileSync(path.join(dir,'../enemies-e.json'),'utf8'));
   assert.equal(foes.length,44);
   assert.equal(eArt.length,53);
+  // 변신 전후의 실제 키·발밑·중앙은 같고 원본 비율을 유지한다.
+  const [l,t,r,b]=eArt[51].box,[left,top,right,bottom]=eArt[52].box;
+  const {zoom,originX,originY}=sim.frostFit(eArt[51].box,eArt[52].box);
+  const x=n=>128+(n-256*originX)*zoom,y=n=>256+(n-256*originY)*zoom;
+  assert(Math.abs(x((left+right)/2)-(l+r)/2)<1e-6);
+  assert(Math.abs(y(bottom)-b)<1e-6&&Math.abs(y(top)-t)<1e-6);
+  assert(Math.abs(x(right)-x(left)-(r-l))<1);
+  assert(x(left)>=0&&x(right)<=256&&y(top)>=0&&y(bottom)<=256);
   assert.equal(foes.length+eArt.length,new Set(sim.BATTLE_ENEMY_FRAME.values()).size);
   for(const {box:[l,t,r,b],hit:[x,y,w,h]} of eArt){
     assert(l>=0&&t>=0&&l<=x&&x<r&&t<=y&&y<b&&r<=256&&b<=240);
