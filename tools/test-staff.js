@@ -40,7 +40,7 @@ const names=g.STAFF.flatMap(d=>[...d.life,...d.skills].map(([name])=>name));
 assert.deepEqual(Object.keys(g.STAFF_ICONS).sort(),names.sort());
 assert.equal(new Set(Object.values(g.STAFF_ICONS)).size,names.length);
 const workPoses={농장:'farm',식당:'restaurant',온천:'onsen',찜질방:'sauna'};
-const illustrated=['knight','wizard','h001','novice','ghost','punk','fan','granny','hunter','wolf','chemist','pirate','bear','trainer','hacker','idol','hero1','hero2'];
+const illustrated=['knight','wizard','h001','novice','ghost','punk','fan','granny','hunter','wolf','chemist','pirate','bear','trainer','hacker','idol','hero1','hero2','hero4','bloom'];
 assert.equal(g.STAFF.find(d=>d.id==='hero1').name,'론 위즐리');
 assert.equal(g.STAFF.find(d=>d.id==='hero2').name,'용감한 쿠키');
 assert.equal(g.STAFF.find(d=>d.id==='hero4').name,'맹구');

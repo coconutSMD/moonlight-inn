@@ -1995,6 +1995,7 @@ def prepare_staff_info(art, check_only):
         'pirate': ('restaurant',), 'bear': ('sauna',), 'trainer': ('restaurant', 'farm'),
         'hacker': ('onsen', 'sauna'), 'idol': ('restaurant', 'sauna'),
         'hero1': ('restaurant', 'onsen'), 'hero2': ('farm', 'sauna'),
+        'hero4': ('restaurant', 'sauna'), 'bloom': ('restaurant', 'farm'),
     }
     images = {'wizard_shard.webp': (256, 256)}
     figures = {}
