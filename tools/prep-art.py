@@ -1995,8 +1995,17 @@ def prepare_staff_info(art, check_only):
         'pirate': ('restaurant',), 'bear': ('sauna',), 'trainer': ('restaurant', 'farm'),
         'hacker': ('onsen', 'sauna'), 'idol': ('restaurant', 'sauna'),
         'hero1': ('restaurant', 'onsen'), 'hero2': ('farm', 'sauna'),
+        'dusk': ('farm',),
     }
-    images = {'wizard_shard.webp': (256, 256)}
+    images = {'wizard_shard.webp': (256, 256), 'dusk_stand_3star.webp': (256, 256)}
+    # 레전드 소환 장면. 문부터 주문까지 이어지는 영상(reel)과 목소리(voice), 화면을 꽉 채우는 첫 장면(webp)과 되풀이되는 영상(mp4)이다.
+    for name in ('dusk_reel.mp4', 'dusk_voice.m4a', 'dusk_score.m4a', 'dusk_sfx.m4a', 'dusk_summon.webp', 'dusk_summon.mp4'):
+        if not (src / name).is_file():
+            sys.exit(f'레전드 소환 그림 누락: {name}')
+        if not check_only:
+            shutil.copyfile(src / name, dest / name)
+        elif not (dest / name).exists() or (src / name).read_bytes() != (dest / name).read_bytes():
+            sys.exit(f'{name}: 레전드 소환 그림을 갱신하세요')
     figures = {}
     for staff, jobs in works.items():
         figures[staff] = []
