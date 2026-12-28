@@ -10,7 +10,7 @@ const g=new Function(logic+`
     BATTLE_SITES,canDrawStaff,staffPools,drawStaff,drawStaffBatch,staffStars,staffFrom,staffReady,newestTop,staffStats,staffGain,staffEvolve,
     staffAssign,staffCapacity,staffJobs,staffWork,staffToggleCrew,crewLimit,staffRound,staffStart,staffPrice,
     FARM_SEEDS,RECIPE_CATALOG,plantFarm,harvestFarm,takePreparedDish,storePreparedDish,cookSlot,startCooking,
-    eSiteStages,battlePrize,summonLimit,battleMonster,battlePrepare,battleStart,battlePass,battleMonsterTurn,battleEarn,battleProceed,battleChoose,
+    battlePrize,summonLimit,battleMonster,battlePrepare,battleStart,battlePass,battleMonsterTurn,battleEarn,battleProceed,battleChoose,
     battleUse,battleLose,battleSummon,battleMove,battleSort,battleQueue,battleOpenChest,E_MOVES,nextMove,staffTier,staffServiceChance,SAUNA,HOT_SPRING,staffBath,nextEnhanceChance,
     set:s=>state=s,advance,kstDay,beginService,finishService,GUESTS,kitchenDuration};`)();
 const hour=3600000,now=Date.UTC(2026,11,26,3),sites=g.BATTLE_SITES;
@@ -329,19 +329,16 @@ const eStats=[[860,1280,2170,7,10,14],[960,1420,2380,7,10,14],[890,1340,2230,7,1
     [1140,1700,2840,9,13,17],[1080,1610,2920,9,13,17],[1200,1790,3000,10,16,21],
     [1120,1670,2800,10,16,21],[1100,1640,2740,11,17,23],[1120,1670,3020,11,17,23],
     [1120,1670,2780,11,17,23],[1240,1840,3110,12,18,24],[1270,1900,2260,12,18,17]];
-// 노션 E등급 모험지 개별 문서 기준. 이미 클리어한 곳도 첫 승리 정보만 조회하며 다시 지급하지 않는다.
+// 노션 E등급 개별 모험지 기준. 첫 승리 보상은 재도전 때 다시 지급하지 않는다.
 const eTotals={gold:0,bonus:0,exp:0,items:0};
 for(const [n,stats] of eStats.entries()){
-  const site=sites[n+18],preview=g.eSiteStages(site);
+  const site=sites[n+18];
   assert.equal(g.summonLimit({site:site.id}),6);
-  assert.deepEqual(preview.map(r=>r.stage),[1,4,5]);
+  assert.equal(site.dragon,site.id==='first-commission');
   for(let stage=1;stage<=5;stage++){
-    const i=Math.max(0,stage-3),{enemy,prize,frost}=preview[i];
-    const b={site:site.id,stage,cleared:{}};
+    const i=Math.max(0,stage-3),enemy=g.battleMonster(site,stage);
+    const b={site:site.id,stage,cleared:{}},prize=g.battlePrize(b);
     assert.deepEqual([enemy.hp,enemy.attack],[stats[i],stats[i+3]],site.name);
-    assert.deepEqual(enemy,g.battleMonster(site,stage));
-    assert.deepEqual(prize,g.battlePrize(b));
-    assert.equal(frost,site.id==='first-commission'&&stage===5);
     assert.equal(prize.count===0,[2,10,14].includes(n+1));
     eTotals.gold+=prize.gold;eTotals.bonus+=prize.bonus?.amount||0;
     eTotals.exp+=prize.exp;eTotals.items+=prize.count;
