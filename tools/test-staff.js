@@ -8,7 +8,7 @@ const g=new Function(logic+`
   const GAME_VERSION=DEV_VERSION;
   return {newState,parseSave,keeperFrom,staffOpen,staffName,staffLifeInfo,staffOwnerHit,STAFF,STAFF_ICONS,STAFF_FIGURES,staffFace,STAFF_GRADES,STAFF_TICKETS,STAFF_REPEAT_PIECES,
     BATTLE_SITES,canDrawStaff,staffPools,drawStaff,drawStaffBatch,staffStars,staffFrom,staffReady,newestTop,staffStats,staffGain,staffEvolve,
-    staffAssign,staffCapacity,staffJobs,staffWork,staffToggleCrew,crewLimit,staffRound,staffStart,staffPrice,
+    staffAssign,staffCapacity,staffShiftRoster,staffJobs,staffWork,staffToggleCrew,crewLimit,staffRound,staffStart,staffPrice,
     FARM_SEEDS,RECIPE_CATALOG,plantFarm,harvestFarm,takePreparedDish,storePreparedDish,cookSlot,startCooking,
     battlePrize,summonLimit,battleMonster,battlePrepare,battleStart,battlePass,battleMonsterTurn,battleEarn,battleProceed,battleChoose,
     battleUse,battleLose,battleSummon,battleMove,battleSort,battleQueue,battleOpenChest,E_MOVES,nextMove,staffTier,staffServiceChance,SAUNA,HOT_SPRING,staffBath,nextEnhanceChance,
@@ -50,6 +50,37 @@ for(const def of g.STAFF)for(const place of def.places)for(const star of [1,2,3]
     assert.equal(skill.icon,g.STAFF_ICONS[def.life[i][0]]);
     assert.equal(skill.ready,i===0||star>=2);
   });
+}
+{
+  const s=fresh(),ids=place=>g.staffShiftRoster(s,place).list.map(row=>row.def.id);
+  assert.deepEqual(ids('온천'),[]);
+  own(s,'hero1');
+  assert.deepEqual(ids('온천'),[]);
+  assert.deepEqual(ids('식당'),['hero1']);
+  // 예전 저장에서 잠긴 시설에 근무하고 있으면 해제 후에만 명단에서 빠진다.
+  s.staff.hero1.place='온천';
+  assert.deepEqual(ids('온천'),['hero1']);
+  assert(g.staffAssign(s,'hero1',''));
+  assert.deepEqual(ids('온천'),[]);
+  for(const def of g.STAFF)own(s,def.id);
+  const locked={온천:['hero1'],식당:[],농장:['hero3'],찜질방:['hero2','hero4']};
+  for(const star of [1,2,3]){
+    for(const me of Object.values(s.staff))me.star=star;
+    for(const [place,second] of Object.entries(locked)){
+      const eligible=g.STAFF.filter(d=>d.places.includes(place)&&(star>1||!second.includes(d.id)));
+      assert.deepEqual(ids(place).sort(),eligible.map(d=>d.id).sort());
+    }
+  }
+  s.hotSpringLevel=6;
+  assert.equal(g.staffCapacity(s,'온천'),2);
+  assert(g.staffAssign(s,'h001','온천'));
+  assert.equal(ids('온천')[0],'h001');
+  assert(g.staffAssign(s,'wolf','온천'));
+  assert.deepEqual(ids('온천'),['wolf','h001']);
+  assert(ids('찜질방').includes('wolf'));
+  assert(g.staffAssign(s,'wolf','찜질방'));
+  assert.deepEqual(ids('찜질방'),['wolf']);
+  assert.equal(ids('온천').length,7);
 }
 const workPoses={농장:'farm',식당:'restaurant',온천:'onsen',찜질방:'sauna'};
 const illustrated=['knight','wizard','h001','novice','ghost','punk','fan','granny','hunter','wolf','chemist','pirate','bear','trainer','hacker','idol','hero1','hero2','hero3','hero4','bloom','dusk'];
