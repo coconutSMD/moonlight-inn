@@ -67,7 +67,20 @@ def assets_ready():
 
 def public_page():
     html = strip_dev_code((DEV / 'index.html').read_bytes().decode('utf-8'))
-    for old, new in SWAPS:
+    swaps = SWAPS.copy()
+    # 공개판 1.9.2의 기사만 덧붙이는 배포다. 개발판 1.1~1.4의 저장 처리와
+    # 연속 전투·시전 연출을 분리할 때 바뀐 줄까지 공개판 원문으로 유지한다.
+    if "const PUBLIC_VERSION='1.9.2',DEV_VERSION='1.4';" in html:
+        action = '        const action=enemy?battleMonsterTurn(b):battleUse(btGame());'
+        wait = '        let wait=1000;\n'
+        swaps.extend([
+            ("DEV_VERSION='1.4'", "DEV_VERSION='1.0'"),
+            ('if(PUBLIC)delete s.staffTrial;', 'if(PUBLIC||s.staffTrial!==true)delete s.staffTrial;'),
+            ("get busy(){\n      return !!this.current||this.b.phase!=='player';\n    }",
+             "get busy(){return !!this.current||this.b.phase!=='player';}"),
+            (wait, ''), (action, wait + action),
+        ])
+    for old, new in swaps:
         if html.count(old) != 1:
             sys.exit(f'개발판에서 바꿀 곳을 찾지 못했어요: {old}')
         html = html.replace(old, new)
