@@ -1936,9 +1936,32 @@ def prepare_battle_vfx(art, rows, check_only):
         sys.exit('전투 이펙트 자료를 다시 만들어 주세요')
     print(f'피격 위치 {len(foes)}종, 이펙트 {len(clips)}개 {sum(clips.values())}프레임 확인')
 
+def prepare_frozen_board(art, check_only):
+    # 한 장에 빙결 24칸, 해제 24칸. 정지 그림도 23번 칸을 그대로 쓴다.
+    src = Path(art) / 'battle'
+    dest = Path('dev/img/battle/frozen-fx.webp')
+    with Image.open(src / 'frozen-fx.png') as sheet, Image.open(src / 'frozen-cell.png') as still:
+        if sheet.size != (1024, 768) or sheet.mode != 'RGBA' or still.size != (128, 128) or still.mode != 'RGBA':
+            sys.exit('빙결 그림은 128px 8열 6행과 정지 한 칸의 RGBA 원본을 확인하세요')
+        for i in range(48):
+            x, y = i % 8 * 128, i // 8 * 128
+            cell = sheet.crop((x, y, x+128, y+128))
+            if bool(cell.getchannel('A').getbbox()) != (0 < i < 47):
+                sys.exit(f'빙결 그림 {i}번 칸의 투명 영역 확인')
+            if i in (23, 24) and cell.tobytes() != still.tobytes():
+                sys.exit(f'빙결 그림 {i}번 칸과 정지 그림이 다릅니다')
+        if not check_only:
+            save(sheet, dest, exact=True, hires=False)
+        with Image.open(dest) as game:
+            if game.size != sheet.size or game.convert('RGBA').tobytes() != sheet.tobytes():
+                sys.exit(f'{dest}: 빙결 원본과 게임 그림이 다릅니다')
+    print('머지판 빙결·해제 48칸과 정지 그림 확인')
+
+
 def prepare_battle(art, check_only):
     prepare_battle_panel(art, check_only)
     prepare_e_enemies(art, check_only)
+    prepare_frozen_board(art, check_only)
     sizes = {'board': (1152, 1728), 'forest': (1774, 887), 'moongate': (1586, 992), 'enemies': (2048, 1536),
              'chests/weapon': (128, 128), 'chests/armor': (128, 128)}
     # Phaser 장당 128px, 종류별 한 줄. dev/index.html의 BT_ROWS와 같은 순서.
