@@ -2661,6 +2661,14 @@ def check_staff_page(browser, url):
     marks.get_by_role('button', name='고급').tap()
     expect(book.locator('.team-list button')).to_have_count(1)
     expect(book.locator('.staff-turn')).to_have_count(0)
+    # 화면이 실제로 그린 동료 칸과 초상화, 이름의 영역을 비교한다.
+    if not page.evaluate("!!window.Phaser"):
+        page.add_script_tag(url=url + 'dev/lib/phaser.min.js?v=3.90.0')
+    page.evaluate("""() => {
+        Phaser.Game = class extends Phaser.Game {
+            constructor(config) { super(config); window.partyGame = this; }
+        };
+    }""")
     page.locator('#tabs [data-tab=battle]').tap()
     expect(book).to_have_count(0)
     controls = page.locator('div.battle-access')
@@ -2680,6 +2688,20 @@ def check_staff_page(browser, url):
     expect(page.locator('#tabs [data-tab=battle]')).to_have_attribute('aria-current', 'page')
     expect(controls.get_by_text('편성', exact=True).first).to_be_enabled()
     assert page.evaluate("JSON.parse(localStorage.getItem('test:codex:dev:moonlight-inn-v1')).battle.crew") == ['wizard', 'idol']
+    assert page.evaluate("""() => {
+        const scene = window.partyGame.scene.getScene('Battle'), parts = scene.children.list;
+        const frames = parts.filter(o => o.frame?.name === 'portrait_frame' && o.y > scene.H * .68);
+        if (frames.length !== 2 || parts.some(o => o.frame?.name === 'Bar_Empty')) return false;
+        return [['wizard', '늙은 마법사'], ['idol', '아이돌']].every(([id, name], i) => {
+            const frame = frames[i].getBounds();
+            const face = parts.find(o => o.texture?.key === id + '-face-1').getBounds();
+            const label = parts.find(o => o.text === name).getBounds();
+            return face.left >= frame.left && face.right <= frame.right && face.top >= frame.top
+                && face.bottom <= frame.bottom && Math.abs(face.width - face.height) < 1
+                && label.top >= frame.bottom && label.bottom <= scene.H
+                && Math.abs(label.centerX - frame.centerX) <= 1;
+        });
+    }""")
     ctx.close()
 
 
