@@ -2656,7 +2656,7 @@ def check_staff_draw(browser, url):
     def saved(page):
         return page.evaluate("JSON.parse(localStorage.getItem('test:codex:dev:moonlight-inn-v1'))")
 
-    ctx, page = open_staff(innTickets=2, inn=7, staffTrial=False, yardGuide="read")
+    ctx, page = open_staff(innTickets=2, inn=8, staffTrial=False, yardGuide="read")
     expect(page.locator('#tabs [data-tab="staff"]')).to_be_disabled()
     expect(page.locator('#tabs [data-tab="staff"]')).to_have_text("???")
     expect(page.locator('[data-act="staff-draw"][data-i="1"]')).to_be_disabled()
@@ -2817,8 +2817,8 @@ def check_staff_draw(browser, url):
     expect(page.locator('.staff-award li')).to_have_count(10)
     ctx.close()
 
-    # 개발판은 티켓만 받으면 뽑을 수 있다. 시험을 끄면 여관 8레벨 전 잠금도 확인할 수 있다.
-    ctx, page, _ = open_ticket_page(browser, url, innTickets=0)
+    # 별도 테스트 계정에서 미리 열기를 끄면 F등급 완료 전에는 다시 잠긴다.
+    ctx, page, _ = open_ticket_page(browser, url, innTickets=0, staffTrial=True)
     page.locator('#tabs [data-tab="shop"]').tap()
     page.locator('[data-act="shop-tab"][data-id="staff"]').tap()
     expect(page.locator('.draw-name')).to_have_text('볼드모트')
