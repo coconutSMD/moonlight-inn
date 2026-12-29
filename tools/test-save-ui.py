@@ -679,7 +679,10 @@ def check_battle_resume(browser, public, dev):
                       hp=17, shield=0, used=0, foe={"name": foe, "hp": old_hp},
                       skills=["rest"], offer="", doping=0, focus=0, reward=None)
         if dev:
-            battle["cleared"]["drive-wolves-from-gate"] = 5
+            source = (ROOT / 'dev/index.html').read_text(encoding='utf-8')
+            f_sites = source.split('const BATTLE_SITES=[', 1)[1].split('].map(', 1)[0]
+            battle["cleared"] = {key: 5 for key in re.findall(r"^  \['([^']+)'", f_sites, re.M)}
+            assert len(battle["cleared"]) == 18
         ids = ["dodoring", "bami", "haeba", "puru", "dor", "solpangu"]
         progress = dict(v=1, season=1, inn=8, innkeeper="솔잎", lastSeen=now, gold=1432, heroes={}, parties=[],
                         welcomeLevels=[2,3,5], openingCue="", dodoringLetter="read", nextGuest=10**12, boardBuilt=True,
