@@ -74,6 +74,79 @@ for (const [id, name] of [['hero3', '맹구'], ['hero4', '굼바']]) {
     assert(rules.includes('p.' + id), title);
     for (const name of plan.split(/[>&!]/)) assert(!name || clips[name], title + ' ' + name);
   }
+
+  // 실제 전투 문구로 말한 직원만 고른다. 별도 그림이 없는 스킬과 효과 수치도 포함한다.
+  const logic=html.match(/\/\/ ===== LOGIC START =====([\s\S]*?)\/\/ ===== LOGIC END =====/)[1];
+  const staff=new Function(logic+'\nreturn STAFF_BY_ID;')();
+  const methods=html.slice(html.indexOf('    drawStaffSpeech('),html.indexOf('/* DEV_ONLY_END */\n    allyShelf('));
+  const signals=html.slice(html.indexOf('const STAFF_FX_GAP='),html.indexOf('function staffFxHeld('));
+  const {Slots,owner,lines,narrate,row,paper,wrap}=new Function('STAFF_FX_CUES','STAFF_BY_ID',signals+
+    'const clamp=(x,l,r)=>Math.max(l,Math.min(r,x));return {owner:staffNoticeOwner,lines:STAFF_LINES,'+
+    'narrate:staffNarration,row:staffBubbleRow,paper:staffPaperBox,wrap:staffPaperLines,Slots:class{'+methods+'}};')(cues,staff);
+  const team=Object.fromEntries([...staff.keys()].map(id=>[id,{star:3}]));
+  for(const note of said)assert.ok(owner(note,team),note);
+  assert.equal(owner('깜빡한 주문 −255',team),'wizard');
+  assert.equal(owner('바다가 흔들렸어!',team),'pirate');
+  assert.equal(owner('광합성 +15',team),'bloom');
+  assert.equal(owner('빙의 +1',team),'dusk');
+  assert(!owner('빙결 +10칸',team));
+  assert(!owner('응원가',{pirate:team.pirate}));
+  for(const note of said)assert.ok(lines[note.replace(/ [−+]\d+$/,'')],note);
+  assert.equal(narrate('바다가 흔들렸어! · 갈고리 걸기 −51'),'낡은 대포 · 빗나감 · 갈고리 걸기 −51');
+  assert.equal(narrate('여긴 내가 맡을게 · 빙결 +10칸'),'대신 방어 · 빙결 +10칸');
+  assert.equal(narrate('깜빡한 주문 −255 · 응원가'),'깜빡한 주문 −255 · 응원가');
+  const long='깜빡한 주문 −187 · 붙는 자신감 −154 · 대신 방어';
+  assert.equal(wrap(long).replace('\n',' · '),long);
+  assert.equal(wrap('낡은 방패'),'낡은 방패');
+
+  // 실제 직원칸의 크기와 간격. 늦게 말하기 시작해도 자리와 꼬리가 겹치지 않는다.
+  const placement=new Set();
+  for(const [split,side,font,bottom,ground] of [[464,37,15,283,238],[550,60,22,586,485],[704,66,23,630,526]]){
+    for(const roster of [[0],[1],[0,1],[0,1,2]]){
+      const members=roster.map(i=>({x:.04*split+(26+43*i)*side/37,side,width:font*9}));
+      const boxes=row(members,split,font);
+      let right=0;
+      boxes.forEach(({start,w,tip},i)=>{
+        assert(start>right&&w>0&&tip>0&&tip<w);
+        assert(Math.abs(start+tip-members[i].x)<side/2);
+        right=start+w;
+      });
+      const h=2*Math.round(font*1.05)+Math.round(font*.55)+2;
+      for(const width of [120,split*.6,split*.92]){
+        const ph=2*font,box=paper(split,bottom,right+Math.ceil(font*.45),h,width,ph,ground);
+        const actual=box.wrap||width*box.scale;
+        assert(box.x-actual/2>0&&box.x+actual/2<split);
+        assert(box.y<=bottom&&box.y-(box.wrap?h:ph*box.scale)>=ground);
+        assert(box.x-actual/2>right||box.y<bottom-h);
+        placement.add(box.wrap?'wrap':box.y<bottom-h?'above':'beside');
+      }
+    }
+  }
+  assert.equal(placement.size,3);
+  const slot=()=>({y:100,side:60,pic:{y:100},glow:{visible:false,
+    setVisible(x){this.visible=x;return this;},setAlpha(a){this.alpha=a;}}});
+  const scene=new Slots(),one=slot(),two=slot(),spare=slot();
+  scene.allySlots=new Map([['wizard',one],['hero1',two],['pirate',spare]]);
+  scene.motion=true;
+  const notes=['깜빡한 주문 −255','여긴 내가 맡을게'];
+  scene.lightStaffNotes(notes,team,play(notes,{team}),1500);
+  assert.equal(scene.staffVoices(),' · 늙은 마법사 “생각났다!” · 론 위즐리 “여긴 내가 맡을게!”');
+  assert.equal(scene.staffVoices(),'');
+  scene.updateStaffSignals(180);
+  assert(one.glow.visible&&one.pic.y<one.y&&!two.glow.visible);
+  scene.updateStaffSignals(340);
+  assert(two.glow.visible&&two.pic.y<two.y&&!spare.glow.visible);
+  scene.updateStaffSignals(980);
+  for(const {pic,glow,y} of scene.allySlots.values())assert(!glow.visible&&pic.y===y);
+  assert.equal(scene.staffSignals.size,0);
+  scene.motion=false;
+  scene.lightStaffNotes(['바다가 흔들렸어!'],team,[]);
+  scene.updateStaffSignals(300);
+  assert.equal(scene.staffSignals.get('pirate').line,'바다가 흔들렸어!');
+  scene.lightStaffNotes(['붙는 자신감 −154','여긴 내가 맡을게','빙결 +10칸'],team,[]);
+  assert.equal(scene.staffSignals.get('hero1').line,'여긴 내가 맡을게!');
+  assert.equal(scene.staffSignals.size,2);
+  assert(spare.glow.visible&&spare.pic.y===spare.y&&!one.glow.visible&&!two.glow.visible);
 }
 
 // 자리: 몸 가운데, 발밑, 배지 줄(체력 칸 아래), 발밑 표시 줄.
@@ -95,7 +168,8 @@ const put = (names, roof) => place(names.map(pick), body, roof);
 
 // 공개판에는 그림도 코드도 없다.
 const open = html.replace(/^[^\S\n]*(?:\/\*|<!--) DEV_ONLY_START (?:\*\/|-->)\n[\s\S]*?^[^\S\n]*(?:\/\*|<!--) DEV_ONLY_END (?:\*\/|-->)\n/gm, '');
-assert(!/staff-?fx|btLab/i.test(open), (open.match(/.*(?:staff-?fx|btLab).*/i) || [''])[0].slice(0, 160));
+const leaked=open.match(/staff-?fx|btLab|allyGlow|staffSignals|lightStaffNotes|staffBubble|staffSpeech|STAFF_LINES|staffNarration/i);
+assert(!leaked, '공개판에 남은 직원 연출 '+leaked?.[0]);
 assert(!fs.existsSync(path.join(root, 'img/staff-fx')) && !/staff-?fx/i.test(fs.readFileSync(path.join(root, 'index.html'), 'utf8')));
 assert(!/img\/staff-fx/.test(html.match(/const ASSET_HASH=[\s\S]*?\n/)[0]));
 // 만료되면 방어 연출을 재생하지 않고, 이미 떠 있는 표시와 이번에 생긴 약화 표시도 지운다.
@@ -103,14 +177,15 @@ assert(!/img\/staff-fx/.test(html.match(/const ASSET_HASH=[\s\S]*?\n/)[0]));
   const code = html.slice(html.indexOf('const STAFF_FX_CUES='),html.indexOf('const STAFF_FX_SHOWS='));
   const round = new Function(code + 'return staffFxRound;')();
   for(const motion of [true,false]){
-    const played=[],removed=[];
+    const played=[],removed=[],spoken=[];
     const held=['knight-shield-hold','bear-body-hold','hero4-stomp-guard-hold','status-weakened','badge-weakened',
       'status-snotty','badge-snotty','status-vulnerable'];
-    const scene={b:{phase:'player'},motion,staffFx:{clips,play:name=>played.push(name)},
+    const scene={b:{phase:'player'},motion,lightStaffNotes:notes=>spoken.push(...notes),staffFx:{clips,play:name=>played.push(name)},
       staffHeld:new Map(held.map(name=>[name+'/1/0',{stop:()=>removed.push(name)}])),
       current:{enemy:true,action:{noStrike:true,blocked:0,hit:0,assist:'낡은 방패 · 졸린 몸통 · 갈고리 걸기 · 콧물 발사'},clips:[],hits:[110]}};
     const aid={team:Object.fromEntries(['knight','bear','hero4','pirate','hero3'].map(id=>[id,{star:1}])),turn:20,enemy:{}};
     round(scene,aid,0);
+    assert.deepEqual(spoken,['갈고리 걸기','콧물 발사']);
     assert.deepEqual(removed,held.slice(0,-1));assert.equal(scene.staffHeld.size,1);
     assert(!played.some(n=>/block|guard|shield|bear-body|snotty|weakened/.test(n)));
     assert.equal(scene.current.still,true);
