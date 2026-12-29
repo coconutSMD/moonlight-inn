@@ -646,7 +646,7 @@ def check_costume(browser, url):
             expect(award).to_have_count(0)
             expect(result.locator('.draw-skip,.costume-icon')).to_have_count(0)
             expect(result.locator('.costume-prizes .is-duplicate')).to_have_count(len(numbers))
-            # The full-size sprite should never come from the 55px shop menu crop.
+            # 중복 변환 마지막 장면은 한 칸과 여섯 칸 각각에 맞는 크기로 그린다.
             shard = result.locator('.costume-prizes img').first
             edge = 144 if cost == 5 else 252
             expect(shard).to_have_js_property('naturalWidth', edge)

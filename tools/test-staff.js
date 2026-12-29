@@ -6,7 +6,7 @@ const html=fs.readFileSync(path.join(__dirname,'../dev/index.html'),'utf8');
 const logic=html.match(/\/\/ ===== LOGIC START =====([\s\S]*?)\/\/ ===== LOGIC END =====/)[1];
 const g=new Function(logic+`
   const GAME_VERSION=DEV_VERSION;
-  return {newState,parseSave,keeperFrom,staffOpen,staffName,staffOwnerHit,STAFF,STAFF_ICONS,STAFF_FIGURES,WIZARD_SHARD,staffFace,STAFF_GRADES,STAFF_TICKETS,STAFF_REPEAT_PIECES,
+  return {newState,parseSave,keeperFrom,staffOpen,staffName,staffOwnerHit,STAFF,STAFF_ICONS,STAFF_FIGURES,staffFace,STAFF_GRADES,STAFF_TICKETS,STAFF_REPEAT_PIECES,
     BATTLE_SITES,canDrawStaff,staffPools,drawStaff,drawStaffBatch,staffStars,staffFrom,staffReady,newestTop,staffStats,staffGain,staffEvolve,
     staffAssign,staffCapacity,staffJobs,staffWork,staffToggleCrew,crewLimit,staffRound,staffStart,staffPrice,
     FARM_SEEDS,RECIPE_CATALOG,plantFarm,harvestFarm,takePreparedDish,storePreparedDish,cookSlot,startCooking,
@@ -68,7 +68,7 @@ for(const id of illustrated){
     assert.equal(result.total,30);assert.equal(result.star,star);assert.equal(s.staff[id].star,star);
   }
 }
-for(const url of [...Object.values(g.STAFF_ICONS),g.WIZARD_SHARD,...Object.values(g.STAFF_FIGURES).flatMap(art=>art.slice(1).flatMap(Object.values))]){
+for(const url of [...Object.values(g.STAFF_ICONS),...Object.values(g.STAFF_FIGURES).flatMap(art=>art.slice(1).flatMap(Object.values))]){
   assert.match(url,/\?h=[0-9a-f]{8}$/);
   assert(fs.existsSync(path.join(__dirname,'../dev',url.split('?')[0])),url);
 }
@@ -637,6 +637,8 @@ for(const skills of [[],['whirl']]){
       const stopped=withRoll(0,()=>pass(c));
       assert(stopped.assist.includes(title),id);assert(stopped.noStrike);
       assert.equal(stopped.hit,0);assert.equal(stopped.blocked,0);
+      assert(stopped.staff.skip&&stopped.staff.notes.includes(title));
+      assert.equal(stopped.staff.enemyText,'');
       expired(active,id);expired(reload(c).battle.aid,id);
       assert.equal(pass(c).hit,g.battleMonster(sites[33],1).attack,id);
     }
@@ -666,6 +668,8 @@ for(const skills of [[],['whirl']]){
   // 직원이 적을 먼저 쓰러뜨린 경우에는 기존 정산을 유지한다.
   const done=encounter(16,1,['knight','pirate']),b=done.battle,a=b.aid;
   b.foe.hp=1;a.turn=3;
-  assert(!pass(done).noStrike);assert.equal(b.phase,'won');assert(a.block>0&&a.enemy.weak>0);
+  const finished=pass(done);
+  assert(!finished.noStrike&&finished.staff.skip);assert.equal(finished.staff.foeHp,0);
+  assert.equal(b.phase,'won');assert(a.block>0&&a.enemy.weak>0);
 }
 console.log('E 전투 OK · 126개 능력치 · 몬스터 스킬 40종 · 주인 스킬 7종 · 등급 전환 · 드래곤과 빙결 저장 및 보상');

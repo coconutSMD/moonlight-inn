@@ -1369,7 +1369,7 @@ def compose_shop_banner(ban):
 def prepare_shop_ui(art, check_only):
     """상점 화면 그림. art/ui/shop/ → dev/img/shop/ (개발판 전용).
     menu-sheet.png(메뉴판 시안, 2배 픽셀 아님)에서 알파 128 기준으로 조각을 잘라 쓴다:
-      메뉴판(위 침대 장식 + 늘어나는 가운데 + 아래 도토리), 메뉴 버튼 보통·선택, 갈래 제목의 별·줄, 오른쪽 진열판, 메뉴 아이콘 7개.
+      메뉴판(위 침대 장식 + 늘어나는 가운데 + 아래 도토리), 메뉴 버튼 보통·선택, 갈래 제목의 별·줄, 오른쪽 진열판, 메뉴 아이콘 6개.
     글자는 그림의 것을 쓰지 않고 게임 글꼴로 쓴다. banner.png·costume-orb.png 는 잘라서 LANCZOS로 줄인다.
     카드·진열 칸·티켓 아이콘·구매 버튼의 2배 픽셀 원본은 절반으로 줄인다."""
     base = Path(art) / 'ui' / 'shop'
@@ -1379,7 +1379,7 @@ def prepare_shop_ui(art, check_only):
         with Image.open(source) as original:
             im = original.convert('RGBA')
         if im.size != size:
-            sys.exit(f'{source}은 {size[0]}×{size[1]}px PNG여야 해요')
+            sys.exit(f'{source}은 {size[0]}×{size[1]}px 그림이어야 해요')
         if solid:
             im.putalpha(im.getchannel('A').point(lambda v: 255 if v >= 128 else 0))
         return im
@@ -1440,9 +1440,14 @@ def prepare_shop_ui(art, check_only):
         'board': sheet.crop((483, 722, 766, 1123)),
     }
     for name, box in (('recipe', (76, 246, 160, 324)), ('costume', (80, 360, 158, 424)), ('staff', (80, 466, 158, 530)),
-                      ('ticket', (80, 646, 158, 716)), ('goods', (80, 744, 158, 814)), ('deal', (80, 846, 158, 918)),
-                      ('piece', (80, 946, 158, 1018))):
+                      ('ticket', (80, 646, 158, 716)), ('goods', (80, 744, 158, 814)), ('deal', (80, 846, 158, 918))):
         parts[f'icon-{name}'] = cut_icon(sheet, box)
+    # 직원과 상점은 같은 완성 아이콘을 쓴다. 중복 변환은 마지막 프레임의 크기에 맞춰
+    # 큰 원본에서 바로 뽑는다. 세 결정의 경계와 투명 픽셀이 섞이지 않아야 따로 등장한다.
+    parts['icon-piece'] = load('icon-piece.webp', (256, 256), solid=False)
+    shard = load('common-shard.png', (1024, 1024), solid=False)
+    for name, side in (('one', 252), ('six', 144)):
+        parts[f'draw/shard-{name}'] = shard.resize((side, side), Image.Resampling.NEAREST)
     banner = compose_shop_banner(load('banner.png', (2172, 724)).crop((173, 129, 1999, 566)))
     parts['banner'] = banner.resize((round(banner.width * 144 / banner.height), 144), Image.Resampling.LANCZOS)
     orb = load('costume-orb.png', (1536, 1024)).crop((468, 65, 1063, 936))
@@ -1465,7 +1470,6 @@ def prepare_shop_ui(art, check_only):
         'ui/balance': (220, 76), 'ui/skip': (254, 76), 'ui/flourish': (408, 36), 'ui/wardrobe': (96, 32),
         'fx/burst': (792, 792), 'fx/spark': (28, 28), 'fx/star': (56, 56),
         'capsule_top': (512, 512), 'capsule_base': (512, 512),
-        'shard-one': (504, 504), 'shard-six': (288, 288),
     }
     for button in ('one', 'six', 'help'):
         for state in ('normal', 'hover', 'pressed', 'disabled'):
@@ -2101,7 +2105,7 @@ def prepare_staff_info(art, check_only):
         'hero3': ('farm', 'onsen'), 'hero4': ('restaurant', 'sauna'),
         'bloom': ('restaurant', 'farm'), 'dusk': ('farm',),
     }
-    images = {'wizard_shard.webp': (256, 256)}
+    images = {}
     # 레전드 소환 장면. 문부터 주문까지 이어지는 영상(reel)과 목소리(voice), 화면을 꽉 채우는 첫 장면(webp)과 되풀이되는 영상(mp4)이다.
     # 모든 직원의 공통 연출은 등불 음악과 장면별 효과음을 나눠 쓴다.
     for name in ('lantern_score.m4a', 'lantern_sfx.m4a',
