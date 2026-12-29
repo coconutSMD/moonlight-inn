@@ -21,7 +21,7 @@ SWAPS = [
 FOLDERS = ['img', 'fonts', 'audio', 'lib']
 # 개발판에만 있는 폴더(임시 직원, 직원 이펙트, 직원 정보). 공개판에 넣을 때 이 줄에서 빼고 index.html의 개발판 전용 표시도 푼다.
 DEV_FOLDERS = {'staff-dummy', 'staff-fx', 'staff-info'}
-DEV_ONLY_NAMES = DEV_FOLDERS | {'icon-staff.webp', 'moon-orchard.webp', 'moongate.webp', 'enemies-e.webp', 'enemies-e.json', 'frozen-fx.webp', 'frost-rise.mp3', 'e-dragon.mp4', 'dusk-summon.webp', 'dusk-summon.mp4'}
+DEV_ONLY_NAMES = DEV_FOLDERS | {'icon-staff.webp', 'moon-orchard.webp', 'moongate.webp', 'enemies-e.webp', 'enemies-e.json', 'frozen-fx.webp', 'frost-rise.mp3', 'e-dragon.mp4', 'dusk-eclipse.mp4', 'dusk-summon.webp', 'dusk-summon.mp4'}
 # sw.js: 지문 붙은 그림·글꼴만 보관하는 그림 보관함(서비스 워커). 게임 페이지와 version.json은 보관하지 않는다.
 FILES = ['version.json', 'sw.js']
 # 손님과 모험, 미니게임, 요리 및 관련 그림은 두 판이 공유한다.

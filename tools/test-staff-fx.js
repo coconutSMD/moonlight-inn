@@ -43,14 +43,14 @@ for (const [grade, staff, skill, line] of SHOWS) for (const star of [1, 2, 3]) {
   }
 }
 assert.deepEqual(Object.keys(clips).filter(name => !seen.has(name)), []);
-assert.equal(new Set(SHOWS.filter(show => show[0] !== '함께').map(show => show[1])).size, 20);
+assert.equal(new Set(SHOWS.filter(show => show[0] !== '함께').map(show => show[1])).size, 21);
 
 for (const [id, name] of [['hero3', '맹구'], ['hero4', '굼바']]) {
   const scenes = SHOWS.filter(row => row[3].startsWith(id + '-'));
   assert.deepEqual(scenes.map(row => row[1]), [name, name]);
 }
 
-// 직원 전투에서 알림이 뜨는 스킬마다 장면이 있다. 전용 이펙트가 없는 이상해씨(bloom)와 볼드모트(dusk)만 빠진다.
+// 직원 전투에서 알림이 뜨는 스킬마다 장면이 있다. 전용 그림이 없는 스킬만 빠진다.
 {
   const cues = new Function(html.match(/const STAFF_FX_CUES=new Map\(\[[\s\S]*?\]\)\);/)[0] + 'return STAFF_FX_CUES;')();
   const rules = html.match(/function staffStart\(s\)[\s\S]*?(?=\n\/\* DEV_ONLY_END \*\/)/)[0];
@@ -66,7 +66,7 @@ for (const [id, name] of [['hero3', '맹구'], ['hero4', '굼바']]) {
     assert.deepEqual(held({aid}).map(row=>row.name),[id==='knight'?'knight-shield-hold':'bear-body-hold']);
   }
   const said = new Set([...rules.matchAll(/(?:strike|heal|say|staffStrike|staffHeal)\((?:[^;\n]*?,)?'([^']+)'/g)].map(hit => hit[1]));
-  const noArt = ['잎날 가르기', '덩쿨 채찍', '광합성', '크루시오', '아브라케다브라', '빙의 +1', '임페리오'];
+  const noArt = ['잎날 가르기', '덩쿨 채찍', '광합성', '크루시오', '빙의 +1', '임페리오'];
   assert(said.size > 30, String(said.size));
   assert.deepEqual([...said].filter(title => !cues.has(title) && !noArt.includes(title)), []);
   assert.deepEqual([...cues.keys()].filter(title => !said.has(title)), []);

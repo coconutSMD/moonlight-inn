@@ -64,5 +64,6 @@
 "hero4-stomp-guard-hold": {"staff": "굼바", "skill": "대신 밟히기", "part": "막을 때까지 덮고 있기", "target": "owner", "anchor": "center", "z": 10, "fps": 20, "hit": [[], [], []], "loop": true, "frames": [24, 24, 24]},
 "hero4-stomp-guard-block": {"staff": "굼바", "skill": "대신 밟히기", "part": "밟히며 완전히 막기", "target": "owner", "anchor": "center", "z": 10, "fps": 30, "hit": [[110], [110], [110]], "frames": [29, 29, 29]},
 "badge-brave": {"staff": "용감한 쿠키", "skill": "겁내지 마!", "part": "용기 배지", "target": "owner", "anchor": "badge", "z": 60, "fps": 20, "hit": [[], [], []], "loop": true, "cell": [48, 48], "frames": [24, 24, 24]},
-"badge-snotty": {"staff": "맹구", "skill": "콧물 발사", "part": "콧물 배지", "target": "foe", "anchor": "badge", "z": 60, "fps": 20, "hit": [[], [], []], "loop": true, "cell": [48, 48], "frames": [24, 24, 24]}
+"badge-snotty": {"staff": "맹구", "skill": "콧물 발사", "part": "콧물 배지", "target": "foe", "anchor": "badge", "z": 60, "fps": 20, "hit": [[], [], []], "loop": true, "cell": [48, 48], "frames": [24, 24, 24]},
+"dusk-eclipse": {"staff": "볼드모트", "skill": "아브라케다브라", "part": "흑일의 송곳니", "target": "foe", "anchor": "center", "z": 36, "fps": 30, "hit": [[100], [100], [100]], "frames": [18, 18, 18]}
 }
