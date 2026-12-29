@@ -250,7 +250,9 @@ def save(im, path, lossless=True, *, exact=False, hires=True):
     if lossless: im.save(path, lossless=True, method=6, exact=exact)
     else: im.save(path, quality=90, method=6)
 
-HD_WEBP_BASES = {'soongi', 'chamusae', 'solpangu', 'namuna', 'haeba', 'jinuk', 'danhong', 'dor', 'beoseo', 'bosong', 'eunaeng', 'puru'}
+SERVICE_BASES = {'kamo', 'ollu', 'rangcho', 'sutkong'}
+SERVICE_GUESTS = {key + suffix for key in SERVICE_BASES for suffix in ('', '-2', '-3')}
+HD_WEBP_BASES = SERVICE_BASES | {'soongi', 'chamusae', 'solpangu', 'namuna', 'haeba', 'jinuk', 'danhong', 'dor', 'beoseo', 'bosong', 'eunaeng', 'puru'}
 HD_WEBP_GUESTS = {guest + suffix for guest in HD_WEBP_BASES for suffix in ('', '-2', '-3')}
 HD_GUESTS = {'hamtori', 'hamtori-2', 'hamtori-3'} | HD_WEBP_GUESTS
 HD_GRID = {
@@ -295,7 +297,8 @@ def load_dev_guests(art):
     for folder in sorted(root.glob('*/')):
         guest = {}
         hd = folder.name in HD_GUESTS
-        webp = folder.name in HD_WEBP_GUESTS
+        service = folder.name in SERVICE_GUESTS
+        webp = folder.name in HD_WEBP_GUESTS or service
         ext = '.webp' if webp else '.png'
         portrait = (('portrait', 1, 1, {'src': 'portrait'}),) if (folder / ('portrait' + ext)).is_file() else ()
         variants = (
@@ -318,11 +321,22 @@ def load_dev_guests(art):
         extra = tuple(layout for layout in variants
                       if (four_way or folder.name.endswith(('-2', '-3'))) and
                       any((folder / (stem + ext)).is_file() for stem in layout[3].values()))
-        for motion, columns, frames, files in layouts + portrait + extra:
+        # 손님 전용 장면이 없으면 실제 길 위에서 쓰는 입장·퇴장 방향만 요구한다.
+        if service:
+            active = (layouts[0], layouts[1], layouts[4],
+                      ('arrive', 3, 6, {'left': 'arrive-left'}),
+                      ('depart', 3, 6, {'right': 'depart-right'}))
+            extra = (variants[-1],) if (folder / 'soak-blink.webp').is_file() else ()
+            if not portrait:
+                err(f'{folder}의 증명사진이 없어요')
+        else:
+            active = layouts
+        for motion, columns, frames, files in active + portrait + extra:
             cell = 160 if hd and not webp else 256
             if webp and motion == 'portrait':
                 cell = 768
             base_frames = frames
+            rows = (frames + columns - 1) // columns
             if hd:
                 columns, rows = HD_GRID.get(motion, (12, 8))
                 frames = columns * rows
@@ -336,7 +350,7 @@ def load_dev_guests(art):
                     err(f'{source} 이 없어요')
                     continue
                 with Image.open(source) as original:
-                    image = hd_motion(source, original, columns, rows) if hd else original.convert('RGBA')
+                    image = hd_motion(source, original, columns, rows) if hd or webp else original.convert('RGBA')
                 if not webp and (image.size != size or image.getchannel('A').getextrema() != (0, 255)):
                     err(f'{source} 그림은 {size[0]}×{size[1]}px 투명 시트여야 해요')
                     continue
@@ -425,6 +439,16 @@ def dining_sheets(art, images, check_only):
     for source in sorted([*root.glob('*.png'), *root.glob('*.webp')]):
         target = f'img/restaurant/dining/{source.stem}.webp'
         with Image.open(source) as sheet:
+            if source.stem in SERVICE_GUESTS and source.stem not in HD_GUESTS:
+                native = hd_motion(source, sheet, 1, 24)
+                boxes = [native.crop((0, y, 256, y + 256)).getbbox() for y in range(0, native.height, 256)]
+                if not all(boxes):
+                    sys.exit(f'{source}에 빈 식사 장면이 있어요')
+                guests[source.stem] = {'src': target, 'columns': 1, 'frames': 24,
+                                       'moodBottom': round(100 * (256 - min(b[1] for b in boxes)) / 256)}
+                if not check_only:
+                    images[target] = source
+                continue
             if source.stem in HD_GUESTS:
                 # HD cells already contain the seat offset at 55%, 76.875%.
                 native = hd_motion(source, sheet)
@@ -1707,7 +1731,7 @@ def prepare_hot_spring(art, check_only):
             if source != pool:
                 guests[key] = {'src': target, 'columns': 4, 'frames': 12}
             if not check_only:
-                images[target] = image.copy()
+                images[target] = source if key in SERVICE_GUESTS else image.copy()
     if not check_only:
         write_dev_images(images, lambda world: world.update(hotSpring={
             'src': pool_target, 'level2': {'src': portrait, 'sheet': flow}, 'level3': level3, 'guests': guests}))

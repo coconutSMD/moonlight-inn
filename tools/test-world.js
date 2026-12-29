@@ -71,11 +71,13 @@ assert.deepStrictEqual(api.innArtSize(1), { w: 320, h: 256 });
 
 // 공개판의 게임 콘텐츠, 뉴스, 개발자 도구 제외 여부를 검증한다.
 if (api.PUBLIC !== undefined) {
-  // 손님 4명과 모든 성장 단계가 숙박·온천·식당에서 실제 그림을 사용할 수 있어야 한다.
+  // 7·8레벨 손님 8명이 모든 성장 단계에서 숙박·온천·식당에서 실제 그림을 사용할 수 있어야 한다.
   const world = JSON.parse(html.match(/^const WORLD=(.*);$/m)[1]);
-  for (const [guest, cards] of [['sleepy-duck', 12], ['dulian', 12], ['hamtori', 12], ['jweri', 10]]) {
+  for (const [guest, cards] of [['sleepy-duck', 12], ['dulian', 12], ['hamtori', 12], ['jweri', 10], ['kamo', 12], ['ollu', 12], ['rangcho', 10], ['sutkong', 12]]) {
     const person = api.GUESTS.find(g => g.id === guest);
-    assert.ok(person && !person.firstVisitWhen({inn:6}) && person.firstVisitWhen({inn:7}), guest);
+    const level=['kamo','ollu','rangcho','sutkong'].includes(guest)?8:7;
+    assert.ok(person && !person.firstVisitWhen({inn:level-1,saunaLevel:1}) && person.firstVisitWhen({inn:level,saunaLevel:1}), guest);
+    if(guest==='sutkong')assert.equal(person.firstVisitWhen({inn:8,saunaLevel:0}),false);
     assert.strictEqual(api.REQUEST_CATALOG.filter(card => card.guestId === guest).length, cards);
     for (const id of [guest, guest+'-2', guest+'-3']) {
       assert.ok(world.guests[id] && world.hotSpring.guests[id] && world.restaurant.guests[id], id);
@@ -84,8 +86,8 @@ if (api.PUBLIC !== undefined) {
       }
     }
   }
-  assert.strictEqual(api.GUESTS.length, 22);
-  assert.strictEqual(api.REQUEST_CATALOG.length, 200);
+  assert.strictEqual(api.GUESTS.length, 26);
+  assert.strictEqual(api.REQUEST_CATALOG.length, 246);
   assert.strictEqual(api.GUEST_ADVENTURES.length, 63);
   assert.strictEqual(api.GUEST_ADVENTURES.filter(route => route.rank === 'D').length, 24);
   assert.ok(api.GUEST_ADVENTURE_RULES.D);

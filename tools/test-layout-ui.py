@@ -16,7 +16,7 @@ from playwright.sync_api import expect, sync_playwright
 from ui_fixtures import advance_until_visible, clear_fixture_database, open_fixture_storage
 
 
-GUEST_COUNT = 22
+GUEST_COUNT = 26
 
 
 class QuietServer(SimpleHTTPRequestHandler):
@@ -616,7 +616,7 @@ def check_guest_card_order(browser, url):
     page = ctx.new_page()
     page.goto(url + "dev/version.json")
     slots = ["dodoring", "bami", None, "haeba", None, "dor", None, "danhong",
-             None, "bosong", None, None, "solpangu", None, None, None, None, "chamusae"] + [None] * (GUEST_COUNT - 18)
+             None, "bosong", None, None, "solpangu", None, None, None, None, None, None, "chamusae"] + [None] * (GUEST_COUNT - 20)
     page.evaluate("""ids => {
         localStorage.setItem('test:codex:moonlight-inn-v1:dev:confirmed-release','999.0/999.0');
         localStorage.setItem('test:codex:dev:moonlight-inn-v1',JSON.stringify({
@@ -699,7 +699,7 @@ def check_guest_card_order(browser, url):
         if number == "006":
             assert page.locator(".book-intro").evaluate("el => parseFloat(getComputedStyle(el).fontSize)") > busy_size
     page.get_by_role("button", name="애니모을 책갈피").tap()
-    expect(page.locator(".book-folio b")).to_have_text("018")
+    expect(page.locator(".book-folio b")).to_have_text("020")
     expect(page.locator(".book-name h2")).to_have_text("차무새")
     page.locator('.book-sections [data-id="bonds"]').tap()
     expect(page.locator(".book-facts dt")).to_have_text(["모험가 등급", "고유 유물", "고유 스킬"])
@@ -764,7 +764,7 @@ def check_guest_skill(browser, url, captures=None):
                 "작은 목검으로 있는 힘껏 내리쳐 (200)의 피해를 입힌다. 치명타가 발생할 수 있다.", "(200)")
     page.locator('.book-flip[data-step="-1"]').tap()
     expect(page.locator(".book-name h2")).to_have_text("굴이")
-    expect(page.locator(".book-folio b")).to_have_text("016")
+    expect(page.locator(".book-folio b")).to_have_text("018")
     expect(page.locator(".book-facts dd")).to_have_text(["F", "잠김"])
     expect(skill).to_have_count(0)
     page.locator('.book-flip[data-step="-1"]').tap()
@@ -4429,10 +4429,10 @@ def check_level7_visit(browser, url, guest_id, captures=None, *, public=False):
     """Only the new guest is waiting when an existing level 7 inn reopens."""
     reflect, lightning, thrust = "360", "360", "90"
     name, number, intro, skill_name, description = {
-        "dulian": ("둘이안", "015", "네이처 마을의 대장장이.", "가시 방패", f"다음에 받는 피해를 1번 (30%) 줄이고, 때린 몬스터에게 ({reflect})의 피해를 되돌려 준다."),
-        "jweri": ("줴리", "020", "애니모을의 보급관.", "보급 상자", "수레에서 비상식량을 꺼내 주인의 체력을 15 회복한다."),
-        "sleepy-duck": ("덕철이", "021", "잠꾸러기 마법사", "번개 창", f"일직선으로 번개를 쏘아 ({lightning})의 데미지를 입힌다."),
-        "hamtori": ("햄토리", "022", "애니모을의 날쌘 펜서.", "질풍 찌르기", f"눈에 안 보이게 4번 찌른다. 한 번에 {thrust}의 피해."),
+        "dulian": ("둘이안", "016", "네이처 마을의 대장장이.", "가시 방패", f"다음에 받는 피해를 1번 (30%) 줄이고, 때린 몬스터에게 ({reflect})의 피해를 되돌려 준다."),
+        "jweri": ("줴리", "022", "애니모을의 보급관.", "보급 상자", "수레에서 비상식량을 꺼내 주인의 체력을 15 회복한다."),
+        "sleepy-duck": ("덕철이", "023", "잠꾸러기 마법사", "번개 창", f"일직선으로 번개를 쏘아 ({lightning})의 데미지를 입힌다."),
+        "hamtori": ("햄토리", "024", "애니모을의 날쌘 펜서.", "질풍 찌르기", f"눈에 안 보이게 4번 찌른다. 한 번에 {thrust}의 피해."),
     }[guest_id]
     size = {"width": 1000, "height": 750}
     ctx = browser.new_context(viewport=size, screen=size, has_touch=True, is_mobile=True, locale="ko-KR",
