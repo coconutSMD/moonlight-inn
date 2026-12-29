@@ -2570,7 +2570,7 @@ function meetAffinityTime(s,guest,hearts){
   Object.assign(s.guestJournals[guest.id],{affinityMs:game.affinityTargetMs(s,guest,hearts),affinityAt:Date.now()});
 }
 // 두 조건을 넘긴 다음 방문에만 이야기를 열고, 대사 저장과 유물 승급을 확인한다.
-for(const [visits,hearts] of [[30,2],[50,3],[70,4]]){
+for(const [visits,hearts] of [[7,2],[50,3],[70,4]]){
   let s=finishedOpening(5);
   s.dodoringLetter='read';s.guestWorld.merchantGuide='read';s.nextGuest=1e12;
   prepareReturn(s,dodoring,8*hour);
@@ -6152,10 +6152,30 @@ console.log('개발판 숙박 선택·대기·고정 시간·단계별 서비스
   assert.equal(s.guestJournals.bami.affinityMs,0);
   assert.equal(game.GUEST_AFFINITY.finalItemId,null);
   for(const guest of game.GUESTS){
-    for(const [i,d] of [17,45,90,180].entries()){
-      assert.ok(Math.abs(game.affinityTargetMs(s,guest,i+2)/day-d)<=2);
+    for(const [i,d] of [7,45,90,180].entries()){
+      assert.ok(Math.abs(game.affinityTargetMs(s,guest,i+2)/day-d)<=(i===0?0:2));
     }
   }
+  // 매일 한 번씩 만나면 일주일 뒤의 첫 재방문에 인사한다.
+  s=hotel();
+  for(let i=0;i<7;i++)game.recordGuestVisit(dodoring,epoch+i*day);
+  assert.deepEqual(s.affinityNotices,[]);
+  game.recordGuestVisit(dodoring,epoch+7*day-1);
+  assert.deepEqual(s.affinityNotices,[]);
+  s=load(s);
+  game.recordGuestVisit(dodoring,epoch+7*day);
+  assert.deepEqual(game.nextAffinityNotice(s),{guestId:'dodoring',hearts:2,afterVisit:8});
+  assert.equal(s.affinity.dodoring,1);
+  assert.equal(load(s).affinityNotices.length,1);
+  // 개발판 1.6에서 기간은 채웠지만 30회를 기다리던 손님은 다음 방문에 인사한다.
+  s=hotel();
+  s.seen.도도링=11;
+  Object.assign(s.guestJournals.dodoring,{affinityMs:8*day,affinityAt:epoch});
+  s=load(s);
+  assert.deepEqual(s.affinityNotices,[{guestId:'dodoring',hearts:2,afterVisit:11}]);
+  assert.equal(game.nextAffinityNotice(s),undefined);
+  game.recordGuestVisit(dodoring,epoch+1);
+  assert.equal(game.nextAffinityNotice(s).hearts,2);
   // 실제 입실 시각 기준으로 하루 여러 번 찾아오는 손님도 여섯 달에 걸쳐 단계별로 한 번씩 오른다.
   s=hotel();
   for(let tick=0;tick<=185*4;tick++){
@@ -6164,7 +6184,7 @@ console.log('개발판 숙박 선택·대기·고정 시간·단계별 서비스
     assert.ok(game.checkIn(dodoring,game.LODGING_SERVICE,false,undefined,at));
     const next=game.nextAffinityNotice(s);
     if(next){
-      assert.equal(tick,game.affinityTargetMs(s,dodoring,next.hearts)*4/day+1);
+      assert.equal(tick,game.affinityTargetMs(s,dodoring,next.hearts)*4/day+(next.hearts===2?0:1));
       if(next.hearts===2)game.completeAffinityEvent(dodoring,2);
       assert.ok(game.promoteAffinity(dodoring,next));
       game.dismissAffinityNotice(dodoring,next.hearts);
@@ -6193,7 +6213,7 @@ console.log('개발판 숙박 선택·대기·고정 시간·단계별 서비스
   assert.equal(again.guestJournals.bami.affinityAt,s.guestJournals.bami.affinityAt);
 }
 // Booking or a day visit qualifies the guest. Only this guest's next arrival can promote them.
-for (const [visits, hearts, level, stars] of [[30, 2, 40, 1], [50, 3, 50, 2], [70, 4, 70, 2]]) {
+for (const [visits, hearts, level, stars] of [[7, 2, 40, 1], [50, 3, 50, 2], [70, 4, 70, 2]]) {
   let s = hotel();
   s.seen[dodoring.name] = visits - 1;
   s.affinity.dodoring = hearts - 1;
@@ -6285,7 +6305,7 @@ assert.deepEqual(load(oldAffinity).seen, oldAffinity.seen);
 bami.affinityEvents={2:{}};
 for(const guest of [dodoring,bami,haeba,puru,dor]){
   let s=hotel(3);
-  s.seen[guest.name]=29;
+  s.seen[guest.name]=6;
   meetAffinityTime(s,guest,2);
   const stay=lodge(s,guest);
   assert.equal(s.affinity[guest.id],1);
@@ -6389,12 +6409,12 @@ for(const [value,expected] of [[.83,'item-0'],[.84,'item-2']]){
   assert.equal(game.chooseTripGift(split,allLoot,2),expected);
 }
 
-// An old resolved rare adventure still gives a common twig. Heart two starts after visit 30.
+// An old resolved rare adventure still gives a common twig. Heart two needs a week and seven visits.
 game.GUEST_ADVENTURES.splice(0,game.GUEST_ADVENTURES.length,supplyDelivery);
 let visits=hotel();
-visits.seen[dodoring.name]=29;
+visits.seen[dodoring.name]=6;
 meetAffinityTime(visits,dodoring,2);
-for(const visit of [30,31]){
+for(const visit of [7,8]){
   prepareReturn(visits,dodoring);
   const j=visits.guestJournals.dodoring;
   j.items={twig:5,gold:100,leaf:12};
@@ -6406,7 +6426,7 @@ for(const visit of [30,31]){
   roll=.1;queuedRolls=[];
   assert.ok(game.checkIn(dodoring,game.INN_SERVICES[0]));
   assert.equal(visits.seen[dodoring.name],visit);
-  const gift=visit===31;
+  const gift=visit===8;
   assert.deepEqual(visits.guestWorld.items,{});
   assert.equal(visits.guestWorld.bagUnlocked,false);
   assert.equal(visits.guestJournals.dodoring.recent[0].gift,undefined);
