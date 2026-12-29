@@ -14,7 +14,7 @@ const createGame = new Function('Math', logic + `
   const GAME_VERSION=DEV_VERSION;
   return { secondStarLevel, guestLevelTotals, creditGuestGrowth, nextDodoringEvolution, TASTE_SLOTS, diningChoices, storePreparedDish, setDisplayedDish, takePreparedDish, learnedRecipes, dishSalesReport, recentDishSales, diningPortions, grantDevGold, setQuickWork, MERCHANT, MERCHANT_LEVELS, MERCHANT_UNIT_GOLD, adventureRankOpen, rewardUnlocked, roomRate, roomCap, merchantLevel, merchantGoods, merchantSchedule, stockMerchant, buyMerchantBundle, GUESTS, GUEST_ADVENTURES, GUEST_ADVENTURE_RULES, GUEST_VISIT_RANK_WEIGHTS, GUEST_GROWTH, INN_SERVICES, LODGING_SERVICE, HOT_SPRING, startHotSpringConstruction, SAUNA, startSaunaConstruction, formatTripReport, ATLAS_PLACES, visibleAtlasPlaces,
     resolveGuestLoot, checkIn, spawnGuest, extraServiceChance, serviceMood, completeGuestIntroduction, startGuestTrip, occupiedRooms, upgradeInn, startBoardConstruction, startRestaurantConstruction, DODORING_CARD_CUES, BAMI_CUES, HAEBA_CUES, PURU_CUES, DOR_CUES, giveDorMaterials, finishGuestDebut, settleAwayTime, resumeAwayBacklog, advance, formatElapsedTime, formatTripTime, activitiesFor, stayActivityAt,
-    nextAffinityNotice, promoteAffinity, dismissAffinityNotice, GUEST_AFFINITY, GIFT_GRADE_WEIGHTS, GUEST_RARITIES, chooseTripGift, givePlayerItem, completeAffinityEvent, discoverPreference, updateGuestGrowth, nextVisitEvolution, finishDodoringEvolution,
+    affinityTargetMs, recordGuestVisit, nextAffinityNotice, promoteAffinity, dismissAffinityNotice, GUEST_AFFINITY, GIFT_GRADE_WEIGHTS, GUEST_RARITIES, chooseTripGift, givePlayerItem, completeAffinityEvent, discoverPreference, updateGuestGrowth, nextVisitEvolution, finishDodoringEvolution,
     unreadEntry, markRead, recipeBookChoices, readRecipeBook, acknowledgeGuestNotice, visitBill, ITEM_CATALOG, RECIPE_CATALOG, startCooking, collectCookedDish, cookingStationCount, freeCookingStation, dishSpaceLeft, kstDay, attendanceStatus, claimAttendance, attendanceFrom, attendanceItemPool, ATTENDANCE_GOOD_CHANCES, ATTENDANCE_NORMAL, ATTENDANCE_GOOD, ATTENDANCE_DAYS, COOKING_ENHANCE_CHANCES, cookingEnhanceCost, enhanceBlock, cookedQuantity, nextEnhanceChance, canEnhanceCookedDish, enhanceCookedDish,
     buyInnTickets, canExchangePieceTicket, exchangePieceTicket, guestSkillAt, COSTUME_CATEGORIES, COSTUME_SLOTS, COSTUME_GRADES, COSTUME_DRAW_RULES, COSTUME_POOLS, COSTUME_WEIGHT, COSTUMES, KEEPER_HD,NEW_KEEPER_ART,newKeeperLayers,keeperBase,costumeArt,followPose, COSTUME_BY_ID, costumeCategory, keeperPaint, wornLayers, pickCostume, wearablePieces, newestTop, drawCollection, drawCostumes, rollCostume, applyCostume, exchangeCostumeTicket, exchangeRenameTicket, useRenameTicket, RENAME_TICKET, grantDevCostumes, wardrobeOpen,
     keeperFrom, keeperStats, keeperNeed, gainKeeperExp, keeperOpenDays, KEEPER_MAX_LEVEL, claimExamGift,
@@ -2566,13 +2566,17 @@ for(const [guest,liked,disliked] of [[eunaeng,[solpangu,yeoul],[dor,dodoring]],[
     assert.equal(game.serviceMood(s.guests[0]),mood);
   }
 }
-// 방문 기준을 넘긴 다음 방문에만 이야기를 열고, 대사 저장과 유물 승급을 확인한다.
+function meetAffinityTime(s,guest,hearts){
+  Object.assign(s.guestJournals[guest.id],{affinityMs:game.affinityTargetMs(s,guest,hearts),affinityAt:Date.now()});
+}
+// 두 조건을 넘긴 다음 방문에만 이야기를 열고, 대사 저장과 유물 승급을 확인한다.
 for(const [visits,hearts] of [[30,2],[50,3],[70,4]]){
   let s=finishedOpening(5);
   s.dodoringLetter='read';s.guestWorld.merchantGuide='read';s.nextGuest=1e12;
   prepareReturn(s,dodoring,8*hour);
   prepareReturn(s,eunaeng);
   s.seen.으냉=visits-1;s.affinity.eunaeng=hearts-1;
+  meetAffinityTime(s,eunaeng,hearts);
   for(let i=2;i<hearts;i++)s.guestJournals.eunaeng.known.push('affinity:'+i);
   assert.ok(game.checkIn(eunaeng));
   assert.equal(game.nextAffinityNotice(s),undefined);
@@ -5047,7 +5051,9 @@ firstRoom(dodoring);
 game.advance(emptyCatalog.guests[0].left, false);
 assert.equal(game.checkIn(dodoring), false);
 assert.equal(game.spawnGuest(), false);
-assert.deepEqual(emptyCatalog.guestJournals.dodoring, { xp: 0, items: {}, known: [], recent: [], trip: null });
+const {affinityAt:firstAffinityAt,...emptyJournal}=emptyCatalog.guestJournals.dodoring;
+assert.ok(Number.isSafeInteger(firstAffinityAt)&&firstAffinityAt>0);
+assert.deepEqual(emptyJournal, { xp: 0, items: {}, known: [], recent: [], trip: null, affinityMs:0 });
 for (const [ms, text] of [[15000, '1분 미만'], [42 * minute, '42분'], [hour, '1시간'], [2 * hour + 15 * minute, '2시간 15분']]) {
   assert.equal(game.formatTripTime(ms), text);
 }
@@ -6129,11 +6135,69 @@ game.advance(reserved.guests[0].left,true);
 assert.deepEqual([reserved.gold,reserved.stats.earned,reserved.food],[17,17,20]);
 console.log('개발판 숙박 선택·대기·고정 시간·단계별 서비스 확률·취향·요금 검사 통과');
 
+// 실시간·누적 방문 모두 필요하다. 무한 반복, 시계 되돌리기와 장기 부재는 건너뛰기가 아니다.
+{
+  const day=86400000,epoch=Date.UTC(2026,11,29);
+  let s=hotel();
+  for(let i=0;i<300;i++)game.recordGuestVisit(dodoring,epoch);
+  assert.deepEqual(s.affinityNotices,[]);
+  assert.equal(s.guestJournals.dodoring.affinityMs,0);
+  game.recordGuestVisit(dodoring,epoch+180*day);
+  game.recordGuestVisit(dodoring,epoch);
+  game.recordGuestVisit(dodoring,epoch+180*day);
+  s=load(s);
+  assert.equal(s.guestJournals.dodoring.affinityMs,3*day);
+  assert.equal(s.guestJournals.dodoring.affinityAt,epoch+180*day);
+  assert.deepEqual(s.affinityNotices,[]);
+  assert.equal(s.guestJournals.bami.affinityMs,0);
+  assert.equal(game.GUEST_AFFINITY.finalItemId,null);
+  for(const guest of game.GUESTS){
+    for(const [i,d] of [17,45,90,180].entries()){
+      assert.ok(Math.abs(game.affinityTargetMs(s,guest,i+2)/day-d)<=2);
+    }
+  }
+  // 실제 입실 시각 기준으로 하루 여러 번 찾아오는 손님도 여섯 달에 걸쳐 단계별로 한 번씩 오른다.
+  s=hotel();
+  for(let tick=0;tick<=185*4;tick++){
+    const at=epoch+tick*day/4;
+    prepareReturn(s,dodoring);
+    assert.ok(game.checkIn(dodoring,game.LODGING_SERVICE,false,undefined,at));
+    const next=game.nextAffinityNotice(s);
+    if(next){
+      assert.equal(tick,game.affinityTargetMs(s,dodoring,next.hearts)*4/day+1);
+      if(next.hearts===2)game.completeAffinityEvent(dodoring,2);
+      assert.ok(game.promoteAffinity(dodoring,next));
+      game.dismissAffinityNotice(dodoring,next.hearts);
+    }
+    s.guests=[];
+    if(tick%17===0)s=load(s);
+  }
+  assert.equal(s.affinity.dodoring,5);
+  assert.equal(s.guestWorld.relics.dodoring,3);
+  assert.deepEqual(s.affinityNotices,[]);
+}
+// 옛 하트 2개의 진행률과 하트 4개의 혜택을 유지한다. 여러 번 복원해도 진행량이 늘지 않는다.
+{
+  let s=hotel();
+  s.seen.도도링=40;s.affinity.dodoring=2;
+  s.seen.바미=700;s.affinity.bami=4;
+  delete s.guestJournals.bami.affinityAt;
+  s=load(s);
+  const half=(game.affinityTargetMs(s,dodoring,2)+game.affinityTargetMs(s,dodoring,3))/2;
+  assert.equal(s.guestJournals.dodoring.affinityMs,half);
+  assert.equal(s.guestJournals.bami.affinityMs,game.affinityTargetMs(s,bami,4));
+  assert.equal(s.affinity.bami,4);
+  assert.deepEqual(s.affinityNotices,[]);
+  const again=load(s);
+  assert.equal(again.guestJournals.dodoring.affinityMs,half);
+  assert.equal(again.guestJournals.bami.affinityAt,s.guestJournals.bami.affinityAt);
+}
 // Booking or a day visit qualifies the guest. Only this guest's next arrival can promote them.
 for (const [visits, hearts, level, stars] of [[30, 2, 40, 1], [50, 3, 50, 2], [70, 4, 70, 2]]) {
   let s = hotel();
   s.seen[dodoring.name] = visits - 1;
   s.affinity.dodoring = hearts - 1;
+  meetAffinityTime(s,dodoring,hearts);
   if (hearts > 2) s.evolution.dodoring = 2;
   if(hearts>2)s.guestJournals.dodoring.known.push('affinity:2');
   s.guestLevels.dodoring = level;
@@ -6208,6 +6272,7 @@ for (const [visits, hearts, level, stars] of [[30, 2, 40, 1], [50, 3, 50, 2], [7
 let oldAffinity = hotel();
 oldAffinity.seen = {도도링:50, 바미:29};
 delete oldAffinity.affinityNotices;
+delete oldAffinity.guestJournals.bami.affinityAt;
 oldAffinity = load(oldAffinity);
 assert.deepEqual(oldAffinity.seen, {도도링:50, 바미:30});
 assert.equal(oldAffinity.affinity.dodoring, 1);
@@ -6221,6 +6286,7 @@ bami.affinityEvents={2:{}};
 for(const guest of [dodoring,bami,haeba,puru,dor]){
   let s=hotel(3);
   s.seen[guest.name]=29;
+  meetAffinityTime(s,guest,2);
   const stay=lodge(s,guest);
   assert.equal(s.affinity[guest.id],1);
   game.advance(stay.left,true);
@@ -6235,7 +6301,10 @@ for(const guest of [dodoring,bami,haeba,puru,dor]){
 }
 delete bami.affinityEvents;
 
+// 지정 아이템이 따로 설정된 경우에만 가방까지 확인한다.
+game.GUEST_AFFINITY.finalItemId = 'test-keepsake';
 let finalHeart = hotel();
+meetAffinityTime(finalHeart,dodoring,5);
 finalHeart.seen[dodoring.name] = 99;
 finalHeart.affinity.dodoring = 4;
 finalHeart.guestJournals.dodoring.known.push('affinity:2');
@@ -6246,7 +6315,6 @@ assert.deepEqual(finalHeart.affinityNotices, []);
 finalHeart = load(finalHeart);
 assert.equal(finalHeart.affinity.dodoring, 4);
 // An authored possession condition can be met after the hundredth visit.
-game.GUEST_AFFINITY.finalItemId = 'test-keepsake';
 finalHeart.guestJournals.dodoring.items['test-keepsake'] = 1;
 game.advance(1, false);
 assert.equal(finalHeart.affinity.dodoring, 4);
@@ -6264,6 +6332,7 @@ assert.equal(finalHeart.guestWorld.relics.dodoring,3);
 
 // A gift entering the player's bag can satisfy the condition on the hundredth arrival itself.
 const keepsakeInn = hotel();
+meetAffinityTime(keepsakeInn,dodoring,5);
 keepsakeInn.seen[dodoring.name] = 99;
 keepsakeInn.affinity.dodoring = 4;
 keepsakeInn.guestJournals.dodoring.known.push('affinity:2');
@@ -6278,6 +6347,7 @@ assert.ok(game.checkIn(dodoring));
 assert.equal(keepsakeInn.affinity.dodoring, 4);
 assert.equal(keepsakeInn.guestWorld.items['test-keepsake'], 1);
 assert.equal(game.nextAffinityNotice(keepsakeInn), undefined);
+game.GUEST_AFFINITY.finalItemId=null;
 console.log('손님 누적 방문·친밀도·다음 방문 인사·기존 저장 복원 검사 통과');
 
 // Exercise every basis point, including the single Legend outcome in the two-heart table.
@@ -6323,6 +6393,7 @@ for(const [value,expected] of [[.83,'item-0'],[.84,'item-2']]){
 game.GUEST_ADVENTURES.splice(0,game.GUEST_ADVENTURES.length,supplyDelivery);
 let visits=hotel();
 visits.seen[dodoring.name]=29;
+meetAffinityTime(visits,dodoring,2);
 for(const visit of [30,31]){
   prepareReturn(visits,dodoring);
   const j=visits.guestJournals.dodoring;
