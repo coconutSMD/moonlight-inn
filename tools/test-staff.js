@@ -123,6 +123,10 @@ for(const r of g.STAFF)assert(fs.existsSync(path.join(__dirname,'../dev',r.art.s
 {
   const start=g.newState();
   assert(g.staffOpen(start));
+  assert(start.battleGuideDone);
+  assert.equal(start.battle.site,sites[18].id);
+  assert.equal(g.crewLimit(start.battle),1);
+  assert.deepEqual(start.battle.cleared,Object.fromEntries(sites.slice(0,18).map(site=>[site.id,5])));
   assert(!g.canDrawStaff(start));
   for(const trial of [undefined,true,false]){
     const old=fresh();enter(old,0);old.staffTrial=trial;
@@ -251,6 +255,27 @@ for(const [id,star,minute,percent,yieldCount] of [['bloom',1,420,90,1],['bloom',
   assert.equal(s.preparedDishes[r.id],2);assert.equal(s.gold,100000-2*r.gold);
   assert(s.dishDisplay.includes(r.id));assert(!s.cookingRecipe);
   g.takePreparedDish(s,r.id);g.takePreparedDish(s,r.id);assert(s.staffAlerts.includes('식당'));
+}
+// 예전 F 진행분은 보상 중복 없이 E로 이동하고, 이미 시작한 E·D는 이어 간다.
+{
+  const old=fresh(),b=enter(old,4,2);
+  old.battleGuideDone=false;
+  b.skills=['punch'];b.board[2]={id:'sword',level:2};
+  assert(g.battleStart(old));
+  const s=reload(old);
+  assert(s.battleGuideDone);
+  assert.deepEqual([s.battle.site,s.battle.stage,s.battle.phase,s.battle.foe],[sites[18].id,1,'ready',null]);
+  assert.deepEqual([s.battle.board,s.battle.skills,s.gold,s.innTickets],[b.board,b.skills,old.gold,old.innTickets]);
+  assert.deepEqual(reload(s).battle,s.battle);
+  for(const index of [21,42]){
+    const later=fresh();enter(later,index,2);assert(g.battleStart(later));
+    assert.deepEqual(reload(later).battle,later.battle);
+  }
+  const win=fresh(),boss=enter(win,2,5);
+  assert(g.battleStart(win));boss.foe.hp=0;g.battleEarn(win);
+  const pending=reload(win),offer=boss.offer;
+  assert(g.battleProceed(pending));assert(g.battleChoose(pending.battle,true));
+  assert(pending.battle.skills.includes(offer));assert.equal(pending.battle.site,sites[18].id);
 }
 // 직원이 있어도 F에서는 출전할 수 없다. 여관 레벨과 관계없이 첫 E부터 편성한다.
 {
