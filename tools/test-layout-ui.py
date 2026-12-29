@@ -2603,7 +2603,7 @@ def staff_grade_colors(page):
 
 def check_staff_page(browser, url):
     """직원은 독립 탭이고 전투 준비에서만 편성 창을 쓴다."""
-    # 개발판 v1.9부터는 F의 모든 모험지를 마쳐야 동료 편성이 열린다.
+    # 첫 의뢰 완수하기에서 편성 창을 연다.
     source = (Path(__file__).resolve().parents[1] / 'dev/index.html').read_text(encoding='utf-8')
     f_sites = source.split('const BATTLE_SITES=[', 1)[1].split('].map(', 1)[0]
     cleared = {key: 5 for key in re.findall(r"^  \['([^']+)'", f_sites, re.M)}
@@ -3066,6 +3066,29 @@ def check_staff_looks(browser, url):
     ctx, page, _ = open_ticket_page(browser, url, inn=8, yardGuide='read', farmLevel=1, restaurantBuilt=True,
                                     restaurantLevel=2, hotSpringLevel=3, saunaLevel=2,
                                     staff={key: {'pieces': 120, 'star': 1} for key in staff})
+    # 실제로 그린 원본 좌표가 한 칸을 벗어나거나, 첫 프레임에 멈추는 경우를 잡는다.
+    page.evaluate("""() => {
+        const draw = CanvasRenderingContext2D.prototype.drawImage;
+        CanvasRenderingContext2D.prototype.drawImage = function(image, ...args) {
+            const c = this.canvas;
+            if (c.classList.contains('crew-art')) {
+                const [x,y,w,h,dx,dy,dw,dh] = args;
+                if (image.naturalWidth !== 2560 || image.naturalHeight !== 1536 ||
+                    !image.src.endsWith(c.dataset.sheet) || x%256 || y%256 || x<0 || y<0 ||
+                    x>=2560 || y>=1536 || dx!==0 || dy!==0 ||
+                    ![w,h,dw,dh,c.width,c.height].every(n=>n===256)) c.dataset.invalid = 'true';
+                c.frames ??= new Set();
+                c.frames.add(x + ',' + y);
+            }
+            return draw.call(this, image, ...args);
+        };
+    }""")
+
+    def check_motion(key, pose, star):
+        expect(art).to_have_attribute('data-sheet', asset_url(f'img/staff-info/{key}_{pose}_{star}star.webp'))
+        page.wait_for_function("() => document.querySelector('.crew-art')?.frames?.size >= 2", timeout=8000)
+        assert not art.get_attribute('data-invalid'), (key, pose, star)
+
     # 기본 테스트 환경은 동작을 줄이므로 근무 모션 검사에서만 재생을 켠다.
     page.emulate_media(reduced_motion='no-preference')
     page.locator('#tabs [data-tab="staff"]').tap()
@@ -3159,21 +3182,16 @@ def check_staff_looks(browser, url):
             expect(shard).to_have_attribute('src', asset_url('img/shop/icon-piece.webp'))
             expect(page.locator('.staff-shards .staff-meter')).to_have_attribute('data-need', str([20, 100, 0][star-1]))
             expect(card.locator('img')).to_have_attribute('src', asset_url(f'img/staff-info/{key}_portrait_{star}star.webp'))
-            idle = re.compile(f'{key}_idle_{star}star')
-            expect(art).to_have_css('background-image', idle)
-            expect(art).to_have_css('background-size', '1000% 600%')
+            check_motion(key, 'idle', star)
             unlock_at_two = {'hero1': '온천', 'hero2': '찜질방', 'hero3': '농장', 'hero4': '찜질방'}
             available = [place for place in places if star >= 2 or unlock_at_two.get(key) != place]
             for place in available:
                 change_place(key, place)
                 expect(page.locator('.staff-work-head span')).to_contain_text(place + ' 근무 중')
-                expect(art).to_have_css('background-image', re.compile(f'{key}_{poses[place]}_{star}star'))
-                # 시트 주소만 바뀐 채 첫 프레임에 멈추는 경우도 잡는다.
-                frame = art.evaluate('el => getComputedStyle(el).backgroundPosition')
-                expect(art).not_to_have_css('background-position', frame)
+                check_motion(key, poses[place], star)
             change_place(key, available[-1])
             expect(page.locator('.staff-work-head span')).to_have_text('미배치')
-            expect(art).to_have_css('background-image', idle)
+            expect(art).to_have_attribute('data-sheet', asset_url(f'img/staff-info/{key}_idle_{star}star.webp'))
     ctx.close()
 
 
@@ -3375,7 +3393,7 @@ def check_staff_draw(browser, url):
     expect(page.locator('.staff-award li')).to_have_count(10)
     ctx.close()
 
-    # F등급 완료 전에도 티켓을 받으면 바로 뽑을 수 있다.
+    # 티켓을 받으면 바로 뽑을 수 있다.
     ctx, page, _ = open_ticket_page(browser, url, innTickets=0)
     page.locator('#tabs [data-tab="shop"]').tap()
     page.locator('[data-act="shop-tab"][data-id="staff"]').tap()
@@ -3501,12 +3519,20 @@ def check_piece_ticket(browser, url, captures=None):
     ctx.close()
 
 
-def check_battle_guide_contrast(browser, url):
-    """The centered battle guide uses the same cream text as other walnut panels."""
-    ctx, page, _ = open_ticket_page(browser, url, battleGuideDone=False)
-    copy = page.locator('#upgrade-guide[data-battle="window"] #book-guide-copy')
-    expect(copy).to_be_visible()
-    expect(copy).to_have_css("color", "rgb(255, 237, 199)")
+def check_dev_battle_start(browser, url):
+    """옛 저장에 전투 안내 완료 기록이 없어도 첫 E등급에서 동료 편성을 연다."""
+    ctx, page, _ = open_ticket_page(browser, url, battleGuideDone=False, staff={'pirate': {}})
+    expect(page.locator('#upgrade-guide[data-battle]')).to_be_hidden()
+    saved = page.evaluate("JSON.parse(localStorage.getItem('test:codex:dev:moonlight-inn-v1'))")
+    assert saved['battleGuideDone'] and saved['battle']['site'] == 'sort-loot'
+    assert list(saved['battle']['cleared'].values()) == [5] * 18
+    page.locator('#tabs [data-tab=battle]').tap()
+    for label in ('전투 준비', '편성'):
+        control = page.locator('div.battle-access').get_by_text(label, exact=True).first
+        expect(control).to_be_enabled(timeout=30000)
+        control.evaluate('b=>b.click()')
+    expect(page.locator('#team-title')).to_have_text('동료 편성')
+    expect(page.locator('[data-staff=crew-pirate]')).to_be_enabled()
     ctx.close()
 
 
@@ -3514,11 +3540,11 @@ def check_battle_chain(browser, url):
     """승리 확인 뒤 같은 모험지의 다음 적과 바로 싸우고, 보스 보상과 증강은 기다린다."""
     key = 'test:codex:dev:moonlight-inn-v1'
     for place, stage, foe, motion in [
-        ('clean-forest-path', 1, '말랑 슬라임', True),
-        ('clear-dungeon-floor-two', 2, '말랑 슬라임', False),
+        ('sort-loot', 1, '뿔토끼', True),
+        ('deliver-food', 2, '뿔토끼', False),
         ('sort-loot', 3, '뿔토끼', True),
         ('first-commission', 4, '드래곤을 섬기는 코볼트', False),
-        ('clean-forest-path', 5, '쓰레기 슬라임', False),
+        ('sort-loot', 5, '보물 상자 미믹', False),
     ]:
         board = [None]*70
         board[7] = {'id': 'helm', 'level': 2}
@@ -3552,7 +3578,7 @@ def check_battle_chain(browser, url):
             expect(page.locator('div.battle-access').get_by_text('배우기', exact=True)).to_be_attached()
             assert saved()['battle']['phase'] == 'choice'
             cmd('건너뛰기')
-            assert saved()['battle']['site'] == 'pack-dirt-path' and saved()['battle']['phase'] == 'ready'
+            assert saved()['battle']['site'] == 'deliver-food' and saved()['battle']['phase'] == 'ready'
         else:
             if stage == 1:
                 page.locator('#top [data-act=settings]').evaluate('b=>b.click()')
@@ -3634,9 +3660,9 @@ def check_e_boss_entry(browser, url):
 def check_shop_and_battle_tickets(browser, url):
     """Spend the same inn-ticket balance from the shop and both mana shortcuts."""
     start = datetime(2026, 12, 20, 4, tzinfo=timezone.utc)
-    battle = dict(site="clean-forest-path", stage=1, phase="player", cleared={}, board=[None]*70,
+    battle = dict(site="sort-loot", stage=1, phase="player", cleared={}, board=[None]*70,
                   queue=[], pendingChests=[], mana=0, regenAt=int(start.timestamp()*1000), turnSummons=4,
-                  hp=10, shield=0, used=0, foe={"name": "말랑 슬라임", "hp": 230}, skills=[], offer="",
+                  hp=10, shield=0, used=0, foe={"name": "뿔토끼", "hp": 230}, skills=[], offer="",
                   doping=0, focus=0, reward=None)
     ctx, page, start = open_ticket_page(browser, url, innTickets=2, battle=battle)
     dialog = page.locator('#time-confirm')
@@ -6768,7 +6794,7 @@ if __name__ == "__main__":
         check_staff_facilities(browser, url)
         check_staff_looks(browser, url)
         check_piece_ticket(browser, url)
-        check_battle_guide_contrast(browser, url)
+        check_dev_battle_start(browser, url)
         check_battle_chain(browser, url)
         check_e_boss_entry(browser, url)
         check_shop_and_battle_tickets(browser, url)
