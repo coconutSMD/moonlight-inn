@@ -826,15 +826,15 @@ def check_facility_info(page, name, level, labels, *, status=None):
     expect(button).to_be_visible()
 
 
-def open_ticket_page(browser, url, *, capture=False, **extra):
+def open_ticket_page(browser, url, *, capture=False, realtime=False, **extra):
     size = {"width": 960, "height": 600}
     ctx = browser.new_context(viewport=size, screen=size, has_touch=True, is_mobile=True,
                               locale="ko-KR", reduced_motion="reduce", service_workers="block",
                               device_scale_factor=2 if capture else 1)
     page = ctx.new_page()
     start = datetime(2026, 12, 20, 4, tzinfo=timezone.utc)
-    # Let Phaser's animation clock run when capturing actual guide illustrations.
-    if not capture:
+    # Keep Phaser's real clock for captures and timed battle transitions.
+    if not (capture or realtime):
         page.clock.install()
         page.clock.set_fixed_time(start)
     page.goto(url + "dev/version.json")
@@ -2953,6 +2953,83 @@ def check_battle_guide_contrast(browser, url):
     expect(copy).to_be_visible()
     expect(copy).to_have_css("color", "rgb(255, 237, 199)")
     ctx.close()
+
+
+def check_battle_chain(browser, url):
+    """승리 확인 뒤 같은 모험지의 다음 적과 바로 싸우고, 보스 보상과 증강은 기다린다."""
+    key = 'test:codex:dev:moonlight-inn-v1'
+    for place, stage, foe, motion in [
+        ('clean-forest-path', 1, '말랑 슬라임', True),
+        ('clear-dungeon-floor-two', 2, '말랑 슬라임', False),
+        ('sort-loot', 3, '뿔토끼', True),
+        ('first-commission', 4, '드래곤을 섬기는 코볼트', False),
+        ('clean-forest-path', 5, '쓰레기 슬라임', False),
+    ]:
+        board = [None]*70
+        board[7] = {'id': 'helm', 'level': 2}
+        battle = dict(site=place, stage=stage, phase='player', cleared={place: stage-1},
+                      board=board, queue=[{'id': 'sword', 'level': 7}], pendingChests=[], mana=9,
+                      regenAt=int(datetime.now().timestamp()*1000), turnSummons=4, hp=45, shield=0,
+                      used=0, foe={'name': foe, 'hp': 1}, skills=[], offer='', doping=0, focus=0, reward=None)
+        ctx, page, _ = open_ticket_page(browser, url, realtime=True, inn=8, keeper={'lv': 54}, battle=battle,
+                                        guestWorld={'bagUnlocked': True}, yardGuide='read')
+        errors = []
+        page.on('pageerror', lambda error: errors.append(str(error)))
+        def saved():
+            return page.evaluate('k=>JSON.parse(localStorage.getItem(k))', key)
+        def cmd(label):
+            page.locator('div.battle-access').get_by_text(label, exact=True).first.evaluate('b=>b.click()', timeout=30000)
+        if motion:
+            page.emulate_media(reduced_motion='no-preference')
+        page.locator('#tabs [data-tab=battle]').tap()
+        cmd('이어하기')
+        cmd('턴 넘기기')
+        summary = page.locator('span.battle-access')
+        expect(summary).to_contain_text('모험지 완료!' if stage == 5 else '스테이지 클리어!', timeout=15000)
+        won = saved()
+        assert won['battle']['phase'] == 'won' and won['battle']['cleared'][place] == stage
+        if page.locator('#luck-notice[open]').count():
+            page.locator('#luck-notice button').tap()
+        if stage == 5:
+            page.wait_for_timeout(2600)
+            assert saved()['battle']['phase'] == 'won'
+            cmd('확인')
+            expect(page.locator('div.battle-access').get_by_text('배우기', exact=True)).to_be_attached()
+            assert saved()['battle']['phase'] == 'choice'
+            cmd('건너뛰기')
+            assert saved()['battle']['site'] == 'pack-dirt-path' and saved()['battle']['phase'] == 'ready'
+        else:
+            if stage == 1:
+                page.locator('#top [data-act=settings]').evaluate('b=>b.click()')
+                expect(page.locator('#layer')).to_be_visible()
+                page.wait_for_timeout(2300)
+                assert saved()['battle']['phase'] == 'won'
+                page.locator('#layer .inn-close').tap()
+            if stage == 2:
+                page.reload()
+                expect(page).to_have_title(re.compile(r'^\[테스트 · Codex\] 모량여관 개발판'))
+                expect(page.locator('#test-profile')).to_have_text('테스트 · Codex')
+                expect(page.locator('#loading')).to_be_hidden(timeout=30000)
+                page.locator('#tabs [data-tab=battle]').tap()
+                cmd('이어하기')
+            if stage == 3:
+                cmd('다음')
+            if stage == 4:
+                page.wait_for_function("k=>JSON.parse(localStorage.getItem(k)).dragonIntroSeen", arg=key, timeout=15000)
+                if page.locator('.dragon-intro button').count():
+                    page.set_viewport_size({'width': 1000, 'height': 750})
+                    page.locator('.dragon-intro button').click()
+            expect(summary).to_contain_text(f'스테이지 {stage+1}/5', timeout=15000)
+            expect(page.locator('button[aria-label^="소환,"]')).to_be_enabled(timeout=12000)
+            after = saved()
+            b = after['battle']
+            assert (b['phase'], b['site'], b['stage']) == ('player', place, stage+1)
+            assert b['foe']['hp'] > 0 and b['turnSummons'] == 0 and b['reward'] is None
+            assert after['gold'] == won['gold']
+            for name in ('board', 'hp', 'mana', 'cleared'):
+                assert b[name] == won['battle'][name], name
+        assert not errors, (place, errors)
+        ctx.close()
 
 
 def check_e_boss_entry(browser, url):
@@ -6130,6 +6207,7 @@ if __name__ == "__main__":
         check_staff_looks(browser, url)
         check_piece_ticket(browser, url)
         check_battle_guide_contrast(browser, url)
+        check_battle_chain(browser, url)
         check_e_boss_entry(browser, url)
         check_shop_and_battle_tickets(browser, url)
         check_build_signs(browser, url)
