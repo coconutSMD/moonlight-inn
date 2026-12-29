@@ -12,12 +12,12 @@ spec.loader.exec_module(pages)
 
 
 class PagesTest(unittest.TestCase):
-    def test_dev_battle_art_stays_out_of_public_hashes(self):
+    def test_dev_battle_assets_stay_out_of_public_hashes(self):
         spec = spec_from_file_location('make_public', Path(__file__).with_name('make-public.py'))
         public = module_from_spec(spec)
         spec.loader.exec_module(public)
         source = ('const ASSET_HASH={"img/battle/forest.webp":"1","img/battle/moongate.webp":"2",'
-                  '"img/battle/enemies-e.webp":"3","img/battle/enemies-e.json":"4"};\n'
+                  '"img/battle/enemies-e.webp":"3","img/battle/enemies-e.json":"4","img/battle/frozen-fx.webp":"5","audio/frost-rise.mp3":"6"};\n'
                   '/* DEV_ONLY_START */\nimg/battle/moongate.webp?h=2\n/* DEV_ONLY_END */\n')
         result = public.strip_dev_code(source)
         self.assertEqual(result, 'const ASSET_HASH={"img/battle/forest.webp":"1"};\n')

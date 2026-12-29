@@ -101,6 +101,50 @@ const {BATTLE_SITES:sites,BATTLE_SKILLS:skills}=sim;
   }
   assert.equal(players.length,3);
 }
+// 이어하기는 정지 그림만 표시하고, 새로 얼거나 풀리는 칸만 한 번씩 움직인다.
+{
+  const start=html.indexOf('    syncIce(){');
+  assert(start>0);
+  const method=html.slice(start,html.indexOf('/* DEV_ONLY_END */',start));
+  const scene=new Function('return new class { '+method+' }')();
+  const played=[],frozen=[1,6];
+  scene.b={effects:{frozen}};
+  scene.motion=true;
+  scene.textures={exists:()=>true};
+  scene.iceOverlay=i=>({
+    active:true,
+    destroy(){this.active=false;},
+    once(event,fn){assert.equal(event,'animationcomplete');this.done=fn;return this;},
+    play(key){played.push([i,key]);this.done?.();}
+  });
+  scene.syncIce();
+  assert.deepEqual([...scene.iceCells.keys()],[1,6]);
+  assert.deepEqual(played,[]);
+  frozen.push(25);
+  scene.syncIce();scene.syncIce();
+  assert.deepEqual(played.splice(0),[[25,'freezeCell']]);
+  scene.b.effects=null;
+  scene.syncIce();scene.syncIce();
+  assert.equal(scene.iceCells.size,0);
+  assert.deepEqual(played.splice(0),frozen.map(i=>[i,'thawCell']));
+  // 변신 중엔 서리 드래곤과 같은 시계로 그린다. 다음 빙결부터 새 칸만 따로 움직인다.
+  scene.current={rise:{}};
+  scene.b.effects={frozen:[1,6]};
+  scene.syncIce();
+  assert.equal(scene.iceCells.size,2);
+  assert.deepEqual(played,[]);
+  scene.current=null;
+  scene.b.effects.frozen.push(25);
+  scene.syncIce();
+  assert.deepEqual(played.splice(0),[[25,'freezeCell']]);
+  scene.motion=false;
+  scene.b.effects=null;
+  scene.syncIce();
+  scene.b.effects={frozen};
+  scene.syncIce();
+  assert.equal(scene.iceCells.size,3);
+  assert.deepEqual(played,[]);
+}
 // 연출은 행동 결과만 읽는다. 레벨별 그림과 1초 안에 끝나는지 따로 확인한다.
 {
   const vfx=html.slice(html.indexOf('function btClip('),html.indexOf('function btScene('));
