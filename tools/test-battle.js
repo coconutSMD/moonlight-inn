@@ -10,7 +10,7 @@ const sim=new Function('Math',logic+`
   const GAME_VERSION=DEV_VERSION;
   return {newState,parseSave,keeperStats,keeperFrom,keeperBonuses,BATTLE_SITES,BATTLE_SKILLS,battleMonster,battlePrepare,battleStart,
     battleSummon,battleMove,battleSort,battleQueue,battleUnqueue,battleUse,battlePass,battleMonsterTurn,battleLose,battleProceed,battleChoose,battleOffer,
-    battleValid,battlePrize,battleRecharge,battleRecover,restoreBattle,BATTLE_ENEMY_FRAME,battleFoeName,frostFit,
+    battleValid,battlePrize,battleRecharge,battleRecover,restoreBattle,BATTLE_ENEMY_FRAME,battleFoeName,frostFit,dragonIntroDue,
     battleGuideDue,battlePractice,finishBattleGuide,RECIPE_CATALOG,battleOpenChest,battleIsChest};
 `)(math);
 const {BATTLE_SITES:sites,BATTLE_SKILLS:skills}=sim;
@@ -206,6 +206,34 @@ const {BATTLE_SITES:sites,BATTLE_SKILLS:skills}=sim;
 }
 const tile=(id='sword',level=1)=>({id,level});
 const reload=s=>sim.parseSave(JSON.stringify(s));
+// 5단계 전투가 시작된 시점에 딱 한 번 기록한다. 다른 적, 준비, 이어하기, 재도전은 제외한다.
+{
+  const s=sim.newState(),b=s.battle;
+  s.inn=6;s.battleGuideDone=true;
+  const i=sites.findIndex(place=>place.dragon);
+  assert.equal(sites[i].id,'first-commission');
+  b.site=sites[i-1].id;b.stage=5;
+  assert.equal(sim.dragonIntroDue(s),false);
+  b.site=sites[i].id;b.stage=4;
+  assert.equal(sim.dragonIntroDue(s),false);
+  b.stage=5;b.hp=10;b.cleared=Object.fromEntries(sites.slice(0,i).map(place=>[place.id,5]));b.cleared[b.site]=4;
+  delete s.dragonIntroSeen;
+  assert(sim.battlePrepare(s));
+  assert.equal(sim.dragonIntroDue(reload(s)),true);
+  assert.equal(sim.dragonIntroDue({...s,practice:true}),false);
+  assert(sim.battleStart(s));
+  assert.equal(s.dragonIntroSeen,true);
+  assert.equal(sim.dragonIntroDue(reload(s)),false);
+  const old=structuredClone(s);delete old.dragonIntroSeen;
+  assert.equal(reload(old).dragonIntroSeen,true);
+  assert(sim.battleLose(b,true));
+  const again=reload(s);
+  assert.equal(again.dragonIntroSeen,true);
+  again.battle.stage=5;
+  assert(sim.battlePrepare(again));
+  assert.equal(sim.dragonIntroDue(again),false);
+  assert.equal(sim.newState().dragonIntroSeen,false);
+}
 function fresh(learned=[]){
   const s=sim.newState();
   s.inn=6;s.welcomeLevels=[2,3,5]; // 불러올 때 이미 수령한 웰컴 보상을 전투 보상으로 세지 않는다.
