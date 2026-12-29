@@ -2661,25 +2661,105 @@ def check_staff_page(browser, url):
     marks.get_by_role('button', name='고급').tap()
     expect(book.locator('.team-list button')).to_have_count(1)
     expect(book.locator('.staff-turn')).to_have_count(0)
+    # 화면이 실제로 그린 동료 칸과 초상화, 이름의 영역을 비교한다.
+    if not page.evaluate("!!window.Phaser"):
+        page.add_script_tag(url=url + 'dev/lib/phaser.min.js?v=3.90.0')
+    page.evaluate("""() => {
+        Phaser.Game = class extends Phaser.Game {
+            constructor(config) { super(config); window.partyGame = this; }
+        };
+    }""")
     page.locator('#tabs [data-tab=battle]').tap()
     expect(book).to_have_count(0)
     controls = page.locator('div.battle-access')
     for label in ('전투 준비', '편성'):
         controls.get_by_text(label, exact=True).first.evaluate('b=>b.click()', timeout=30000)
-    party = page.locator('#layer .team-book')
+    party = page.locator('#layer .sheet:has(>.team-book)')
     expect(party.locator('#team-title')).to_have_text('동료 편성')
     expect(party.locator('.staff-marks')).to_have_count(0)
-    expect(party.locator('.team-list button')).to_have_count(3)
+    expect(party.locator('.team-list .party-pick')).to_have_count(3)
+    expect(party.locator('.team-count')).to_have_text('3 / 22명')
+    expect(party.locator('header .inn-close')).to_have_count(1)
+    expect(party.locator('.team-tabs, .crew-side, [data-staff=crew], [data-staff=evolve], progress')).to_have_count(0)
+    assert party.evaluate('''el => {
+        const list = el.querySelector('.team-list'), page = el.querySelector('.team-page');
+        const a = list.getBoundingClientRect(), b = page.getBoundingClientRect();
+        const card = page.querySelector('.crew-card').getBoundingClientRect();
+        const art = page.querySelector('.crew-art').getBoundingClientRect();
+        return Math.abs(a.width-b.width) < 1 && Math.abs(a.top-b.top) < 1 && Math.abs(a.bottom-b.bottom) < 1
+            && Math.abs(card.width-b.width) < 7 && Math.abs(card.height-b.height) < 9
+            && Math.abs(art.width-art.height) < 1 && art.left >= card.left && art.right <= card.right
+            && list.scrollWidth <= list.clientWidth+1 && page.scrollWidth <= page.clientWidth+1
+            && page.scrollHeight <= page.clientHeight+1;
+    }''')
+    idol = party.locator('.party-entry:has([data-staff=pick-idol])')
+    expect(idol.locator('.shift-skill')).to_have_count(1)
+    expect(idol.locator('.shift-skill b')).to_have_text('응원가')
+    expect(idol.locator('.shift-skill')).to_contain_text('5턴마다')
+    expect(idol.locator('.shift-skill-icon img')).to_be_visible()
+    expect(idol.locator('strong')).to_have_css('color', staff_grade_colors(page)['고급'])
     expect(party.locator('.crew-card')).to_be_visible()
     expect(party.locator('.staff-profile')).to_have_count(0)
     party.locator('[data-staff=pick-idol]').tap()
-    party.locator('[data-staff=crew]').tap()
-    expect(party.locator('[data-staff=crew]')).to_have_text('편성 해제')
+    expect(party.locator('.crew-name')).to_have_text('아이돌')
+    badge = party.locator('.crew-grade')
+    expect(badge).to_have_text('고급')
+    expect(badge).to_have_css('color', staff_grade_colors(page)['고급'])
+    expect(badge).to_have_css('box-shadow', 'none')
+    # 등급마다 글씨와 팻말 속을 함께 바꾸고, 캐릭터 선택만으로는 편성이 바뀌지 않는다.
+    inlay = "el => getComputedStyle(el, '::before').backgroundImage"
+    purple = badge.evaluate(inlay)
+    assert purple != 'none'
+    party.locator('[data-staff=pick-dusk]').tap()
+    expect(badge).to_have_text('레전드')
+    assert badge.evaluate(inlay) != purple
+    expect(party.locator('[data-staff=crew-dusk]')).to_have_text('편성')
+    party.locator('[data-staff=pick-idol]').tap()
+    party.locator('.crew-skill.crew-locked').last.tap()
+    expect(party.locator('.crew-dialog')).to_be_visible()
+    party.locator('[data-staff=hide]').tap()
+    party.locator('[data-staff=crew-idol]').tap()
+    expect(party.locator('[data-staff=crew-dusk]')).to_be_disabled()
+    expect(party.locator('[data-staff=crew-idol]')).to_have_text('해제')
+    party.locator('[data-staff=crew-idol]').tap()
+    expect(party.locator('[data-staff=crew-dusk]')).to_be_enabled()
+    # 다른 직원을 살펴보는 중에도 누른 줄의 직원만 동행한다.
+    party.locator('[data-staff=pick-dusk]').tap()
+    party.locator('[data-staff=crew-idol]').tap()
+    expect(party.locator('.crew-name')).to_have_text('아이돌')
+    expect(party.locator('[data-staff=crew-idol]')).to_have_text('해제')
     party.locator('[data-act=close]').tap()
     expect(page.locator('#layer')).to_be_hidden()
     expect(page.locator('#tabs [data-tab=battle]')).to_have_attribute('aria-current', 'page')
     expect(controls.get_by_text('편성', exact=True).first).to_be_enabled()
     assert page.evaluate("JSON.parse(localStorage.getItem('test:codex:dev:moonlight-inn-v1')).battle.crew") == ['wizard', 'idol']
+    layout = page.evaluate("""() => {
+        const scene = window.partyGame.scene.getScene('Battle'), parts = scene.children.list;
+        const images = key => parts.filter(o => o.texture?.key?.startsWith(key + '-'));
+        const [bar] = images('prepParty'), box = bar.getBounds(), unit = box.height / 96;
+        const bounds = o => {
+            const b = o.getBounds();
+            return [(b.centerX - box.left) / unit, (b.top - box.top) / unit,
+                    (b.bottom - box.top) / unit, b.width / unit, b.height / unit];
+        };
+        const crew = [['wizard', '늙은 마법사'], ['idol', '아이돌']].map(([id, name]) => {
+            const [face] = images(id + '-face'), [bg] = images('partyScene-' + id);
+            const label = parts.find(o => o.text === name);
+            return [bounds(face), bounds(bg), bounds(label), parts.indexOf(bg) < parts.indexOf(face)];
+        });
+        return {size:[bar.width, bar.height], bottom:(scene.H - 8 - box.top) / unit,
+                empty:images('partyVacant').map(bounds), scenes:images('partyScene').length, crew};
+    }""")
+    # 두 명이 정원인 모험지에서도 칸은 다섯 개다. 물음표와 전용 배경은 같은 자리에 겹치지 않는다.
+    assert layout['size'] == [448 * 8, 96 * 8] and layout['scenes'] == 2, layout
+    assert len(layout['empty']) == 3, layout
+    for i, (x, *_) in enumerate(layout['empty'], start=2):
+        assert abs(x - (56 + 84 * i)) <= 1, layout
+    for i, (face, bg, label, behind) in enumerate(layout['crew']):
+        assert behind and all(abs(b[0] - (56 + 84 * i)) <= 1 for b in (face, bg, label)), layout
+        assert abs(face[3] - face[4]) < .1 and face[3] <= bg[3] <= 70.1, layout
+        assert 12 <= bg[1] <= face[1] < face[2] <= bg[2] <= 81.1, layout
+        assert 96 <= label[1] < label[2] <= layout['bottom'] and label[3] < 84, layout
     ctx.close()
 
 
@@ -2799,9 +2879,11 @@ def check_staff_grade_marks(browser, url):
 def check_staff_facilities(browser, url):
     """시설에서만 배치·이동·해제하고, 직원 탭과 재접속 후에도 같은 상태를 본다."""
     ctx, page, _ = open_ticket_page(browser, url, inn=8, staffTrial=True, yardGuide='read',
-                                   staff={k: {} for k in ('idol', 'wizard', 'h001', 'dusk', 'bloom')},
+                                   staff={k: {'star': 2 if k in ('bloom', 'dusk', 'hero3') else 1}
+                                          for k in ('idol', 'wizard', 'h001', 'dusk', 'bloom', 'hero1', 'hero3', 'hunter')},
                                    farmLevel=1, restaurantBuilt=True, restaurantLevel=2,
                                    hotSpringLevel=3, saunaLevel=2)
+    colors = staff_grade_colors(page)
     modal = page.locator('#facility-popup')
     opener = page.locator('#layer .shift-open')
 
@@ -2843,6 +2925,13 @@ def check_staff_facilities(browser, url):
                 && box.bottom<=document.querySelector('#tabs').getBoundingClientRect().top+1;
         }''')
 
+        assert modal.locator('.shift-row').evaluate_all("""rows=>rows.every(row=>{
+            const [face,name,skills,button]=Array.from(row.children,c=>c.getBoundingClientRect());
+            const icons=row.querySelectorAll('.shift-skill img');
+            return icons.length && name.right<=skills.left && skills.right<=button.left
+                && row.scrollWidth<=row.clientWidth+1 && button.height>=44;
+        })""")
+
     def close_shift():
         modal.locator('[data-act=facility-close]').tap()
         expect(modal).to_have_count(0)
@@ -2852,6 +2941,12 @@ def check_staff_facilities(browser, url):
     def shift(key):
         return modal.locator(f'[data-shift="{key}"]')
 
+    def skills(key):
+        return shift('place-' + key).locator('..').locator('.shift-skill')
+
+    def name_color(key, grade):
+        expect(shift('place-' + key).locator('..').locator('strong')).to_have_css('color', colors[grade])
+
     def status(key, text):
         page.locator('#tabs [data-tab=staff]').tap()
         page.locator(f'[data-staff=pick-{key}]').tap()
@@ -2860,8 +2955,18 @@ def check_staff_facilities(browser, url):
 
     open_shift('restaurant')
     expect(shift('place-dusk')).to_have_count(0)
+    name_color('wizard', '일반')
+    name_color('hero1', '영웅')
+    name_color('bloom', '전설')
+    expect(skills('idol')).to_contain_text('요리 판매가 2% 증가')
+    expect(skills('hunter')).to_contain_text('고기 요리 판매가 3% 증가')
+    expect(skills('bloom').locator('b')).to_have_text(['MSG 추가', '자연의 맛'])
+    expect(skills('hero1').locator('b')).to_have_text(['맛보기 담당'])
     shift('place-idol').tap()
-    expect(shift('place-wizard')).to_be_disabled()
+    expect(modal.locator('.shift-row')).to_have_count(1)
+    expect(shift('place-wizard')).to_have_count(0)
+    expect(shift('place-idol')).to_have_text('해제')
+    name_color('idol', '고급')
     expect(modal.locator('.shift-tools h3')).to_have_text('근무 중 1 / 1명')
     shift('auto').tap()
     expect(shift('toggle')).to_be_disabled()
@@ -2871,6 +2976,8 @@ def check_staff_facilities(browser, url):
     open_shift('sauna')
     expect(shift('auto')).to_have_count(0)
     expect(shift('place-idol')).to_have_text('이동')
+    expect(skills('idol')).to_contain_text('이용료 10분당 2골드 증가')
+    expect(skills('idol')).not_to_contain_text('판매가')
     shift('place-idol').tap()
     close_shift()
     status('idol', '찜질방 근무 중')
@@ -2884,12 +2991,26 @@ def check_staff_facilities(browser, url):
     close_shift()
     open_shift('hot-spring')
     expect(shift('auto')).to_have_count(0)
+    expect(shift('place-hero1')).to_have_count(0)
+    expect(skills('hero3').locator('b')).to_have_text(['조약돌 지압탕'])
     shift('place-h001').tap()
+    expect(skills('h001')).to_contain_text('이용료 10분당 1골드 증가')
     expect(opener).to_have_text('직원 배치')
     expect(shift('place-h001')).to_have_text('해제')
+    expect(shift('place-hero3')).to_have_count(0)
+    shift('place-h001').tap()
+    expect(shift('place-hero3')).to_have_text('배치')
+    expect(shift('place-hero1')).to_have_count(0)
+    shift('place-h001').tap()
     close_shift()
     status('h001', '온천 근무 중')
     open_shift('farm')
+    name_color('dusk', '레전드')
+    expect(skills('hero3').locator('b')).to_have_text(['이상한 거 찾았다'])
+    expect(skills('bloom').locator('b')).to_have_text(['파종', '영양제 살포'])
+    expect(skills('dusk')).to_contain_text(['밤에 심은 작물의 생산량 3배', '밤에 심은 작물의 성장 시간 30% 감소'])
+    expect(skills('hunter')).to_contain_text('작물 성장 시간 6% 감소')
+    expect(skills('hunter')).not_to_contain_text('판매가')
     shift('place-dusk').tap()
     shift('auto').tap()
     expect(modal.locator('.shift-tools h3')).to_have_text('자동 심기 설정')
@@ -2907,6 +3028,7 @@ def check_staff_facilities(browser, url):
     expect(shift('grade-희귀')).to_have_attribute('aria-pressed', 'true')
     expect(shift('item-seed:일반')).to_have_attribute('aria-pressed', 'false')
     shift('back').tap()
+    expect(skills('dusk')).to_contain_text(['밤에 심은 작물의 생산량 3배', '밤에 심은 작물의 성장 시간 30% 감소'])
     shift('place-dusk').tap()
     close_shift()
     status('dusk', '미배치')
@@ -3040,14 +3162,16 @@ def check_staff_looks(browser, url):
             idle = re.compile(f'{key}_idle_{star}star')
             expect(art).to_have_css('background-image', idle)
             expect(art).to_have_css('background-size', '1000% 600%')
-            for place in places:
+            unlock_at_two = {'hero1': '온천', 'hero2': '찜질방', 'hero3': '농장', 'hero4': '찜질방'}
+            available = [place for place in places if star >= 2 or unlock_at_two.get(key) != place]
+            for place in available:
                 change_place(key, place)
                 expect(page.locator('.staff-work-head span')).to_contain_text(place + ' 근무 중')
                 expect(art).to_have_css('background-image', re.compile(f'{key}_{poses[place]}_{star}star'))
                 # 시트 주소만 바뀐 채 첫 프레임에 멈추는 경우도 잡는다.
                 frame = art.evaluate('el => getComputedStyle(el).backgroundPosition')
                 expect(art).not_to_have_css('background-position', frame)
-            change_place(key, places[-1])
+            change_place(key, available[-1])
             expect(page.locator('.staff-work-head span')).to_have_text('미배치')
             expect(art).to_have_css('background-image', idle)
     ctx.close()
