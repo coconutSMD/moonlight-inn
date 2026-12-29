@@ -2646,7 +2646,7 @@ def check_staff_draw(browser, url):
     def saved(page):
         return page.evaluate("JSON.parse(localStorage.getItem('test:codex:dev:moonlight-inn-v1'))")
 
-    ctx, page = open_staff(innTickets=2)
+    ctx, page = open_staff(innTickets=2, staffTrial=False)
     expect(page.locator('#tabs [data-tab="staff"]')).to_be_disabled()
     expect(page.locator('#tabs [data-tab="staff"]')).to_have_text("???")
     expect(page.locator('[data-act="staff-draw"][data-i="1"]')).to_be_disabled()
@@ -2669,7 +2669,7 @@ def check_staff_draw(browser, url):
     expect(page.locator('.costume-rates tbody tr')).to_have_text(['일반77.5%', '고급20.5%', '영웅1.6%', '전설0.35%', '레전드0.05%'])
     ctx.close()
 
-    ctx, page = open_staff(innTickets=2, inn=8, staffTrial=True, yardGuide='read')
+    ctx, page = open_staff(innTickets=2, inn=3, yardGuide='read')
     page.locator('#tabs [data-tab="staff"]').tap()
     expect(page.locator('#team-title')).to_have_text('직원 관리')
     page.locator('.team-book [data-act=close]').tap()
@@ -2807,7 +2807,7 @@ def check_staff_draw(browser, url):
     expect(page.locator('.staff-award li')).to_have_count(10)
     ctx.close()
 
-    # 개발판은 설정의 시험 스위치와 티켓으로 바로 뽑아 볼 수 있다.
+    # 개발판은 티켓만 받으면 뽑을 수 있다. 시험을 끄면 F 완주 전 잠금도 확인할 수 있다.
     ctx, page, _ = open_ticket_page(browser, url, innTickets=0)
     page.locator('#tabs [data-tab="shop"]').tap()
     page.locator('[data-act="shop-tab"][data-id="staff"]').tap()
@@ -2817,8 +2817,14 @@ def check_staff_draw(browser, url):
     page.locator('[data-act="settings"]').first.tap()
     page.locator('[data-act="dev-inn-tickets"]').tap()
     expect(page.locator('#dev-inn-tickets')).to_have_text('10')
-    expect(draw).to_be_disabled()
+    expect(draw).to_be_enabled()
     trial = page.locator('[data-act="dev-staff"]')
+    expect(trial).to_have_attribute('aria-checked', 'true')
+    trial.tap()
+    expect(trial).to_have_attribute('aria-checked', 'false')
+    expect(draw).to_be_disabled()
+    expect(page.locator('#tabs [data-tab=staff]')).to_be_disabled()
+    assert saved(page)['staffTrial'] is False
     trial.tap()
     expect(trial).to_have_attribute('aria-checked', 'true')
     assert (saved(page)["innTickets"], saved(page)["staffTrial"]) == (10, True)
@@ -3744,8 +3750,8 @@ def check(browser, url):
     }))""", stock)
     page.goto(url + "dev/")
     expect(page.locator("#tabs [data-unread]")).to_have_count(0)
-    expect(page.locator('#tabs [data-tab=staff]')).to_have_accessible_name("???")
-    expect(page.locator('#tabs [data-tab=staff]')).to_be_disabled()
+    expect(page.locator('#tabs [data-tab=staff]')).to_have_accessible_name("직원")
+    expect(page.locator('#tabs [data-tab=staff]')).to_be_enabled()
     page.locator('[data-tab=bag]').tap()
     check_board(page, len(materials))
     for item, name in materials.items():
@@ -3958,7 +3964,8 @@ def check(browser, url):
     news.tap()
     page.get_by_role("dialog", name="업데이트 뉴스").get_by_role("button", name="닫기", exact=True).tap()
     expect(news).to_be_focused()
-    for tab, label in [("bag", "가방 잠김"), ("staff", "???"), ("battle", "전투 잠김"), ("shop", "상점 잠김")]:
+    expect(page.locator('#tabs [data-tab=staff]')).to_be_enabled()
+    for tab, label in [("bag", "가방 잠김"), ("battle", "전투 잠김"), ("shop", "상점 잠김")]:
         locked = page.locator(f'#tabs [data-tab={tab}]')
         expect(locked).to_have_accessible_name(label)
         expect(locked).to_be_disabled()
@@ -4001,11 +4008,13 @@ def check_relic_lock(browser, url):
         expect(page.locator('#test-profile')).to_have_text('테스트 · Codex')
         expect(page.locator('#test-profile')).to_have_css('background-color', 'rgb(140, 41, 35)')
         expect(page.locator('#loading')).to_be_hidden(timeout=30000)
-        expect(staff).to_be_disabled()
-        expect(staff).to_have_accessible_name('???')
+        expect(staff).to_be_enabled()
+        expect(staff).to_have_accessible_name('직원')
         expect(staff).not_to_have_attribute('data-unread', '')
         expect(guide).not_to_have_attribute('data-unread', '')
-        staff.tap(force=True)
+        staff.tap()
+        expect(page.locator('#team-title')).to_have_text('직원 관리')
+        page.locator('.team-book [data-act=close]').tap()
         expect(page.locator('#tabs [data-tab=inn]')).to_have_attribute('aria-current', 'page')
         expect(page.locator('.relic-collection')).to_have_count(0)
         expect(page.locator('#tabs [data-tab=bag]')).to_be_disabled()

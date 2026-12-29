@@ -77,11 +77,23 @@ assert.equal(g.STAFF_TICKETS,1);assert.equal(g.STAFF_REPEAT_PIECES,10);
 assert(g.staffReady());assert(!g.staffReady([]));assert.equal(g.newestTop(g.staffPools()).id,'dusk');
 for(const r of g.STAFF)assert(fs.existsSync(path.join(__dirname,'../dev',r.art.split('?')[0])));
 {
-  const s=fresh();s.inn=8;s.battle.cleared={};
+  // 개발판 새 게임과 예전 저장은 F 완주 전부터 관리 가능. 상점 레벨과 티켓은 그대로다.
+  const start=g.newState();start.innTickets=1;
+  assert(g.staffOpen(start));assert(!g.canDrawStaff(start));
+  start.inn=3;assert(g.canDrawStaff(start));assert(!g.canDrawStaff(start,g.STAFF,10));
+  const old=fresh();old.battle.cleared={};delete old.staffTrial;
+  own(old,'knight',2).pieces=14;
+  const restored=reload(old);
+  assert(g.staffOpen(restored));assert(g.canDrawStaff(restored));
+  assert.deepEqual([restored.innTickets,restored.staff.knight.star,restored.staff.knight.pieces],[3,2,14]);
+  restored.staffTrial=false;
+  const s=reload(restored);
   assert(!g.staffOpen(s));assert(!g.drawStaff(s));assert.equal(s.innTickets,3);
   s.staffTrial=true;assert(g.canDrawStaff(s));assert(reload(s).staffTrial);
   assert(!g.canDrawStaff(s,[]));s.innTickets=0;assert(!g.canDrawStaff(s));
-  s.inn=6;delete s.staffTrial;s.innTickets=10000;
+}
+{
+  const s=fresh();s.inn=6;s.staffTrial=false;s.innTickets=10000;
   enter(s,17,5);assert(!g.staffOpen(s));s.battle.cleared[sites[17].id]=5;
   assert(g.staffOpen(s));
   const counts=[0,0,0,0,0];
