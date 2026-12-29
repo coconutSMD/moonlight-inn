@@ -10,6 +10,8 @@ const math = Object.create(Math);
 let queued = [];
 math.random = () => (queued.length ? queued.shift() : Math.random());
 const game = new Function('Math', logic + `
+  // 이 시험은 F등급 전투 자체를 검증한다. 개발판 자동 완료는 test-staff.js에서 검증한다.
+  completeDevRankF=()=>{};
   const GAME_VERSION=DEV_VERSION;
   return { SEED_SHOP, SEED_SHOP_GRADES, FARM_DROP, ATTENDANCE_SEED_WEIGHTS, ATTENDANCE_NORMAL, ATTENDANCE_GOOD, GUEST_RARITIES,
     ITEM_CATALOG, FARM_SEEDS, MERCHANT_LEVELS, kstDay, seedShopLeft, buySeed, rollFarmDrop, farmDropGrade, farmItemText,

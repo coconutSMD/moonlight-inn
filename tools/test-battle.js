@@ -7,6 +7,8 @@ let seed=42;
 const math=Object.create(Math);
 math.random=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296);
 const sim=new Function('Math',logic+`
+  // 이 시험은 F등급 전투 자체를 검증한다. 개발판 자동 완료는 test-staff.js에서 검증한다.
+  completeDevRankF=()=>{};
   const GAME_VERSION=DEV_VERSION;
   return {newState,parseSave,keeperStats,keeperFrom,keeperBonuses,BATTLE_SITES,BATTLE_SKILLS,battleMonster,battlePrepare,battleStart,
     battleSummon,battleMove,battleSort,battleQueue,battleUnqueue,battleUse,battlePass,battleMonsterTurn,battleLose,battleProceed,battleChoose,battleOffer,
