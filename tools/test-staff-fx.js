@@ -78,11 +78,11 @@ for (const [id, name] of [['hero3', '맹구'], ['hero4', '굼바']]) {
   // 실제 전투 문구로 말한 직원만 고른다. 별도 그림이 없는 스킬과 효과 수치도 포함한다.
   const logic=html.match(/\/\/ ===== LOGIC START =====([\s\S]*?)\/\/ ===== LOGIC END =====/)[1];
   const staff=new Function(logic+'\nreturn STAFF_BY_ID;')();
-  const methods=html.slice(html.indexOf('    drawStaffSpeech('),html.indexOf('/* DEV_ONLY_END */\n    allyShelf('));
-  const signals=html.slice(html.indexOf('const STAFF_FX_GAP='),html.indexOf('function staffFxHeld('));
-  const {Slots,owner,lines,narrate,row,paper,wrap}=new Function('STAFF_FX_CUES','STAFF_BY_ID',signals+
-    'const clamp=(x,l,r)=>Math.max(l,Math.min(r,x));return {owner:staffNoticeOwner,lines:STAFF_LINES,'+
-    'narrate:staffNarration,row:staffBubbleRow,paper:staffPaperBox,wrap:staffPaperLines,Slots:class{'+methods+'}};')(cues,staff);
+  const methods=html.slice(html.indexOf('    showStaffStep('),html.indexOf('/* DEV_ONLY_END */\n    allyShelf('));
+  const signals=html.slice(html.indexOf('const STAFF_FX_GUARDS='),html.indexOf('const STAFF_FX_SHOWS='));
+  const {Slots,owner,lines,narrate,row,paper,wrap,round}=new Function('STAFF_FX_CUES','STAFF_BY_ID',signals+
+    'const v={},battleView=v,clamp=(x,l,r)=>Math.max(l,Math.min(r,x));return {owner:staffNoticeOwner,lines:STAFF_LINES,'+
+    'narrate:staffNarration,row:staffBubbleRow,paper:staffPaperBox,wrap:staffPaperLines,round:staffFxRound,Slots:class{'+methods+'}};')(cues,staff);
   const team=Object.fromEntries([...staff.keys()].map(id=>[id,{star:3}]));
   for(const note of said)assert.ok(owner(note,team),note);
   assert.equal(owner('깜빡한 주문 −255',team),'wizard');
@@ -125,28 +125,55 @@ for (const [id, name] of [['hero3', '맹구'], ['hero4', '굼바']]) {
   assert.equal(placement.size,3);
   const slot=()=>({y:100,side:60,pic:{y:100},glow:{visible:false,
     setVisible(x){this.visible=x;return this;},setAlpha(a){this.alpha=a;}}});
-  const scene=new Slots(),one=slot(),two=slot(),spare=slot();
-  scene.allySlots=new Map([['wizard',one],['hero1',two],['pirate',spare]]);
-  scene.motion=true;
-  const notes=['깜빡한 주문 −255','여긴 내가 맡을게'];
-  scene.lightStaffNotes(notes,team,play(notes,{team}),1500);
-  assert.equal(scene.staffVoices(),' · 늙은 마법사 “생각났다!” · 론 위즐리 “여긴 내가 맡을게!”');
-  assert.equal(scene.staffVoices(),'');
-  scene.updateStaffSignals(180);
-  assert(one.glow.visible&&one.pic.y<one.y&&!two.glow.visible);
-  scene.updateStaffSignals(340);
-  assert(two.glow.visible&&two.pic.y<two.y&&!spare.glow.visible);
-  scene.updateStaffSignals(980);
-  for(const {pic,glow,y} of scene.allySlots.values())assert(!glow.visible&&pic.y===y);
-  assert.equal(scene.staffSignals.size,0);
-  scene.motion=false;
-  scene.lightStaffNotes(['바다가 흔들렸어!'],team,[]);
-  scene.updateStaffSignals(300);
-  assert.equal(scene.staffSignals.get('pirate').line,'바다가 흔들렸어!');
-  scene.lightStaffNotes(['붙는 자신감 −154','여긴 내가 맡을게','빙결 +10칸'],team,[]);
-  assert.equal(scene.staffSignals.get('hero1').line,'여긴 내가 맡을게!');
-  assert.equal(scene.staffSignals.size,2);
-  assert(spare.glow.visible&&spare.pic.y===spare.y&&!one.glow.visible&&!two.glow.visible);
+  // 실제로 쓰는 타이머를 한 번씩 마친다. 다른 직원이나 적은 그 전에는 시작할 수 없다.
+  for(const motion of [true,false]){
+    const scene=new Slots(),one=slot(),two=slot(),spare=slot(),shown=[],playing=new Set();
+    let enemy=0;
+    Object.assign(scene,{
+      page:'fight',motion,live:{},b:{phase:'player'},actionNotice:{removeAll(){}},
+      allowed:()=>true,stats(){},updateTools(){},
+      showActionNotice(text){shown.push([text,this.live.textContent]);},
+      staffFx:{clips,update(){},play(name){playing.add(name);return {stop:()=>playing.delete(name)};}},
+      allySlots:new Map([['wizard',one],['hero1',two],['pirate',spare]])
+    });
+    const notes=['깜빡한 주문 −255','붙는 자신감 −15','여긴 내가 맡을게','바다가 흔들렸어!'];
+    const a={team:{wizard:team.wizard,hero1:team.hero1,pirate:team.pirate},stacks:1,turn:5,enemy:{}};
+    const staff={notes,hp:60,foeHp:730,enemyText:'빙결 +10칸',skip:false};
+    const view={hp:60,foe:{hp:1000}};
+    scene.current={enemy:true,action:{staff},clips:[]};
+    const steps=round(scene,a,0);
+    assert.deepEqual(steps.map(s=>s.id),['wizard','hero1','pirate']);
+    scene.runStaffTurns(steps,a,view,()=>enemy++);
+    for(const [i,[target,voice,hp]] of [[one,'생각났다!',745],[two,'여긴 내가 맡을게!',730],[spare,'바다가 흔들렸어!',730]].entries()){
+      assert.equal(enemy,0);
+      const step=scene.staffStep;
+      assert(step.duration>=1000);
+      assert.equal(playing.size>0,motion);
+      const start=step.at;scene.advanceStaffStep(start+180);
+      assert.equal(scene.staffSignals.size,1);
+      assert.equal(shown.length,i+1);
+      assert.equal(shown[i][1].split('“').length,2);
+      assert(shown[i][1].includes(voice)&&!shown[i][1].includes('빙결'));
+      assert.equal(view.foe.hp,hp);
+      for(const slot of scene.allySlots.values()){
+        assert.equal(slot.glow.visible,slot===target);
+        assert.equal(slot.pic.y<slot.y,motion&&slot===target);
+      }
+      scene.advanceStaffStep(start+step.duration-1);
+      assert.equal(scene.staffStep,step);
+      scene.advanceStaffStep(start+step.duration+10);
+    }
+    assert.equal(enemy,1);
+    assert.equal(playing.size,0);
+    assert.equal(scene.staffSignals.size,0);
+    assert(!scene.staffStep);
+    for(const {pic,glow,y} of scene.allySlots.values())assert(!glow.visible&&pic.y===y);
+    for(const skip of [true,false]){
+      scene.current={enemy:true,action:{staff:{...staff,notes:[],skip,enemyText:''}},clips:[]};
+      assert.equal(round(scene,a,0).length,0);
+      assert.equal(scene.current.skipEnemy,skip);
+    }
+  }
 }
 
 // 자리: 몸 가운데, 발밑, 배지 줄(체력 칸 아래), 발밑 표시 줄.
@@ -175,24 +202,26 @@ assert(!/img\/staff-fx/.test(html.match(/const ASSET_HASH=[\s\S]*?\n/)[0]));
 // 만료되면 방어 연출을 재생하지 않고, 이미 떠 있는 표시와 이번에 생긴 약화 표시도 지운다.
 {
   const code = html.slice(html.indexOf('const STAFF_FX_CUES='),html.indexOf('const STAFF_FX_SHOWS='));
-  const round = new Function(code + 'return staffFxRound;')();
+  const {round,play} = new Function(code + 'return {round:staffFxRound,play:playStaffFxCues};')();
   for(const motion of [true,false]){
-    const played=[],removed=[],spoken=[];
+    const played=[],removed=[];
     const held=['knight-shield-hold','bear-body-hold','hero4-stomp-guard-hold','status-weakened','badge-weakened',
       'status-snotty','badge-snotty','status-vulnerable'];
-    const scene={b:{phase:'player'},motion,lightStaffNotes:notes=>spoken.push(...notes),staffFx:{clips,play:name=>played.push(name)},
+    const scene={b:{phase:'player'},motion,staffFx:{clips,play:name=>played.push(name)},
       staffHeld:new Map(held.map(name=>[name+'/1/0',{stop:()=>removed.push(name)}])),
       current:{enemy:true,action:{noStrike:true,blocked:0,hit:0,assist:'낡은 방패 · 졸린 몸통 · 갈고리 걸기 · 콧물 발사'},clips:[],hits:[110]}};
     const aid={team:Object.fromEntries(['knight','bear','hero4','pirate','hero3'].map(id=>[id,{star:1}])),turn:20,enemy:{}};
-    round(scene,aid,0);
-    assert.deepEqual(spoken,['갈고리 걸기','콧물 발사']);
+    const steps=round(scene,aid,0);
+    assert.deepEqual(steps.map(s=>s.notes),[['갈고리 걸기'],['콧물 발사']]);
+    assert.deepEqual(played,[]);
+    if(motion)for(const step of steps)play(scene.staffFx,step.cues);
     assert.deepEqual(removed,held.slice(0,-1));assert.equal(scene.staffHeld.size,1);
     assert(!played.some(n=>/block|guard|shield|bear-body|snotty|weakened/.test(n)));
     assert.equal(scene.current.still,true);
     if(motion){
       assert(played.includes('pirate-hook')&&played.includes('hero3-snot-shot'));
       scene.current={enemy:true,action:{assist:'낡은 방패 · 졸린 몸통 · 대신 밟히기'},clips:[],hits:[110]};
-      round(scene,aid,0);
+      for(const step of round(scene,aid,0))play(scene.staffFx,step.cues);
       for(const base of ['knight-shield','bear-body','hero4-stomp-guard'])assert(played.includes(base+'-block'));
     }
   }

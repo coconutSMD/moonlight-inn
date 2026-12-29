@@ -2325,7 +2325,7 @@ body.page #view.reading{
 /* DEV_ONLY_END */
 .shop2-tabs button[data-id="ticket"]::before{background-image:url(img/shop/icon-ticket.webp?h=393a8d61)}
 .shop2-tabs button[data-id="cash"]::before{background-image:url(img/currency/inn-voucher.webp?h=7e5e8340)}
-.shop2-tabs button[data-id="piece"]::before{background-image:url(img/shop/icon-piece.webp?h=40c1b9f8)}
+.shop2-tabs button[data-id="piece"]::before{background-image:url(img/shop/icon-piece.webp?h=98dca1d5)}
 .shop2-tabs button[data-id="seed"]::before{background-image:url(img/farm/unknown-seed.webp?h=2614c57f)}
 .shop2-tabs button:disabled{cursor:default;filter:grayscale(.85) brightness(.72)}
 @media(min-width:641px){
@@ -2608,7 +2608,7 @@ body:has(.costume-results:not([data-reveal="loading"])) .draw-scene{filter:brigh
   .staff-show[data-state="result"] .staff-card>button{animation-delay:calc(var(--gap)*2 + .3s)}
   .staff-show[data-state="result"] .staff-card>.staff-next{animation:staff-next-in .22s ease-out calc(var(--gap)*2 + .1s) backwards}
 }
-/* 직원 결과의 수치는 각 추첨 직후의 보유량이다. 초록색은 다음 성급으로 진화할 수 있다는 뜻. */
+/* 직원 결과의 수치는 각 추첨 직후의 보유량이다. */
 .staff-controls{position:absolute;top:max(14px,env(safe-area-inset-top));right:max(16px,env(safe-area-inset-right));display:flex;gap:8px;z-index:2}
 .staff-controls .register-button{min-width:130px;min-height:44px;white-space:nowrap}
 .staff-new,.staff-gain{display:inline-flex;align-items:center;justify-content:center;white-space:nowrap}
@@ -2616,15 +2616,30 @@ body:has(.costume-results:not([data-reveal="loading"])) .draw-scene{filter:brigh
   font:500 clamp(16px,3.4cqh,34px)/1.1 var(--ui-accent);color:#fff4ce;text-shadow:0 2px #471908}
 .staff-meter{display:grid;grid-template-columns:minmax(0,1fr);width:100%;gap:4px;text-align:center}
 .staff-card .staff-meter{max-width:min(33cqw,39cqh);font-size:clamp(15px,2.6cqh,23px);color:#fff3d0;text-shadow:0 1px 3px #16080b}
-.staff-track{position:relative;isolation:isolate;background:#332119;box-shadow:inset 0 2px 4px #170c08,0 0 0 1px #40210c;
-  border:1px solid #e1af66;overflow:hidden;border-radius:5px;line-height:1.35;color:#fff8e1;font-weight:700;font-variant-numeric:tabular-nums;
-  text-shadow:-1px -1px #311807,1px 1px #311807,-1px 1px #311807,1px -1px #311807}
-.staff-track i{position:absolute;inset:0 auto 0 0;z-index:-1;background:linear-gradient(#ffe59d 6%,#d58b2a 16%,#bc670b 52%,#995214 55%,#df9828 94%,#73411c)}
-.staff-meter[data-ready="true"] i{background:linear-gradient(#dbf593,#73b646 15%,#438127 55%,#356524 58%,#619735)}
-.staff-meter[data-need="0"] i{background:linear-gradient(#efc8ff,#9f71b9 15%,#72478b 54%,#533569 57%,#9265ae)}
+/* 직원 탭과 1회·10회 뽑기의 공통 조각 바. 결정 무늬는 채운 부분에만 표시한다. */
+.staff-track{position:relative;isolation:isolate;overflow:hidden;
+  font-family:var(--ui-accent);font-weight:700;font-variant-numeric:tabular-nums;line-height:1.35;
+  border:2px solid transparent;border-radius:1em;color:#fffaff;
+  background:linear-gradient(#241a39,#443258 48%,#302240 52%,#261a3a) padding-box,
+    linear-gradient(#fff1da,#e7aea1 31%,#915678 64%,#ffdbbc) border-box;
+  box-shadow:0 0 0 1px #341421,0 1px 3px #180813;
+  text-shadow:-1px -1px #351638,1px -1px #351638,-1px 1px #351638,1px 1px #351638,0 2px 3px #32112f}
+.staff-track i{position:absolute;inset:0 auto 0 0;z-index:-1;overflow:hidden;
+  background:linear-gradient(#ffffffbd,#ffffff05 34%,#ffffff30 45%,#52228026 48%,#571a6659 84%,#ffffff80),
+    linear-gradient(105deg,#7de5f7,#93dafa 16%,#b1aaff 35%,#ed98df 61%,#ff7bae 85%,#ffc5e3);
+  box-shadow:inset -2px 0 2px #fffdffbf}
+.staff-track i:before{content:'';position:absolute;inset:0 -1em;transform:skewX(-28deg);
+  background:radial-gradient(ellipse 14% 17% at 24% 11%,#fff,transparent),
+    conic-gradient(from 28deg at 40% 58%,#fff4 55deg,transparent 56deg 100deg,#77388330 101deg 156deg,#fff3 157deg 214deg,#452a8526 215deg 286deg,transparent 287deg) 0 0/3.1em 100%}
+.staff-track:after{content:'';position:absolute;inset:0;border-radius:inherit;
+  box-shadow:inset 0 0 0 1px #34143699,inset 0 2px 2px #fff7,inset 0 -2px 2px #35133970}
+.staff-meter[data-ready=true] .staff-track{box-shadow:0 0 0 1px #521b3b,0 0 9px #ff8cca99}
+.staff-meter:is([data-ready=true],[data-need="0"]) .staff-track:before{content:''}
+.staff-track:before{position:absolute;right:10%;top:9%;width:.95em;aspect-ratio:1;background:#fffef1;
+  clip-path:polygon(50% 0,60% 38%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 38%)}
 .staff-meter small{font-weight:700;font-size:.93em;line-height:1.25;white-space:nowrap}
 .staff-meter[data-ready="true"] .staff-wait,.staff-meter[data-ready="false"] .staff-grow{display:none}
-.staff-grow{color:#345b19}.staff-card .staff-grow{color:#d6ff91}
+.staff-grow{color:#ffc5e3}
 .staff-grow::before{content:'↑ ';font-weight:900}
 /* 직원 열 명을 어두워진 상점에 바로 띄운다. 등급 빛은 등장 연출과 같은 팔레트를 쓴다. */
 #layer:has(.staff-award){container-type:size}
@@ -2645,6 +2660,10 @@ body:has(.costume-results:not([data-reveal="loading"])) .draw-scene{filter:brigh
   text-shadow:0 2px 3px #090613,0 0 4px #090613;-webkit-text-stroke:.19em #140e22;paint-order:stroke fill}
 .staff-gain .currency-icon{width:1.24em;height:1.24em;filter:drop-shadow(0 1px 2px #090613)}
 .staff-award .staff-meter{width:78%;font-size:max(12px,.86em);gap:0}
+/* 좁은 열 칸에서는 가운데 수량을 먼저 배치하고 오른쪽 여백 안에만 반짝임을 넣는다. */
+.staff-award .staff-track{display:grid;grid-template-columns:1fr auto 1fr;align-items:center}
+.staff-award .staff-track>span{grid-area:1/2}
+.staff-award .staff-track:before{position:static;grid-area:1/3;justify-self:center;width:min(.95em,55%)}
 .staff-award-actions{display:flex;justify-content:center;margin-top:min(4cqw,6cqh)}
 .staff-award-actions .register-button{min-height:44px;width:clamp(150px,18cqw,252px);font-size:max(16px,var(--award-em))}
 @media(prefers-reduced-motion:no-preference){
@@ -5756,7 +5775,7 @@ body :is(#layer,#view,#opening,#skip-confirm,#top,#upgrade-guide,dialog,.gate-ca
   [data-act="request-give"],.merchant-buy,.rh-action,.rh-tab,.mm-btn,.shop2-buy,.draw-action.draw-skip,
   .guest-records .book-home,.book-flip,.request-back,.opening-skip,.top-action,.awrd-ok,.adv-grade,.fx-skip,
   .shop2-tabs button,.mm-pop-actions button,.merchant-confirm-actions button,.battle-wait button,
-  .mk .actions button:not(.lf-act),.adv-actions button,.rh-employee,.adv-giveup,.lf-act,.lf-use,.lf-cancel),
+  .mk .actions button:not(.lf-act),.adv-actions button,.adv-giveup,.lf-act,.lf-use,.lf-cancel),
 body :is(#opening-skip,#luck-notice button,.record-dialog button){
   background:transparent!important;border:1px solid transparent!important;border-radius:0!important;box-shadow:none!important;
   border-image:var(--wf-face,var(--wf-wood)) 64 80 48 fill / 11px 15px 9px stretch!important;
@@ -5778,7 +5797,7 @@ button:is(.danger,.rh-danger,.adv-giveup,[data-act="reset"],[data-act="adv-quit-
 body button:is(:disabled,[aria-disabled="true"]),body :is(#layer,#view,#opening,dialog) button:is(:disabled,[aria-disabled="true"]){
   --wf-face:var(--wf-gray);--wf-ink:#eddcc5;--wf-shadow:0 1px 1px #22180d
 }
-body :is(.btn,.inn-start,.register-button,.rh-action,.shop2-buy,.shop2-pull,.mm-btn,.lf-act,.lf-use,[data-act="request-give"],.adv-grade,.rh-employee):disabled{opacity:1!important}
+body :is(.btn,.inn-start,.register-button,.rh-action,.shop2-buy,.shop2-pull,.mm-btn,.lf-act,.lf-use,[data-act="request-give"],.adv-grade):disabled{opacity:1!important}
 body :is(.inn-start,.register-button,.rh-action,.shop2-buy,.mm-btn,[data-act="request-give"],.merchant-buy,.mm-pop-actions button:not(.lf-act)){
   padding-inline:max(12px,.84em)
 }
@@ -6232,13 +6251,11 @@ body dialog.mm-pop .mm-pop-head{min-height:46px}
 @media(max-height:560px){#moonChat{--lines:5;--leading:25px}}
 @media(max-height:430px){#moonChat{--lines:3}}
 /* DEV_ONLY_START */
-.staff-entry,.team-book button{font:inherit;line-height:1.22;cursor:pointer;min-height:44px;min-width:44px;letter-spacing:0;color:#4d341e;background:#ffeac2;border:2px solid #bc8d55;box-shadow:inset 0 2px #fff5da,inset 0 -3px #c9965c44;border-radius:8px;padding:6px 12px;transition:filter .13s}
-.staff-entry,.team-book .team-focus,.team-book button[aria-pressed=true]{background:#275949;color:#fff3cb;border-color:#c4a364;box-shadow:inset 0 2px #72a588,inset 0 -3px #16332999}
-.staff-entry{font:18px SignHeading,sans-serif;z-index:2;position:relative}
-.staff-entry[data-warn]{color:#ffda7a}
+.team-book button{font:inherit;line-height:1.22;cursor:pointer;min-height:44px;min-width:44px;letter-spacing:0;color:#4d341e;background:#ffeac2;border:2px solid #bc8d55;box-shadow:inset 0 2px #fff5da,inset 0 -3px #c9965c44;border-radius:8px;padding:6px 12px;transition:filter .13s}
+.team-book .team-focus,.team-book button[aria-pressed=true]{background:#275949;color:#fff3cb;border-color:#c4a364;box-shadow:inset 0 2px #72a588,inset 0 -3px #16332999}
 .team-book button:disabled{cursor:default;box-shadow:none;background:#d6c5a6;color:#695b46;border-color:#b2a080}
-.team-book button:enabled:hover,.staff-entry:enabled:hover{filter:brightness(1.09)}
-.team-book button:focus-visible,.staff-entry:focus-visible{outline:3px solid #48c9bb;outline-offset:2px}
+.team-book button:enabled:hover{filter:brightness(1.09)}
+.team-book button:focus-visible{outline:3px solid #48c9bb;outline-offset:2px}
 #layer .sheet:has(.team-book){position:relative;width:min(1140px,94vw);height:min(748px,90dvh);max-height:95dvh;max-width:96vw;padding:0;overflow:hidden;background:#442d22;border:3px solid #352017;box-shadow:0 10px 40px #190d0b88,inset 0 0 0 3px #b37a46;border-radius:14px;transform:none}
 .team-book{display:flex;flex-direction:column;gap:12px;height:100%;padding:14px;color:#4d341e;font:clamp(15px,1.24vw,18px)/1.3 SignHeading,sans-serif;text-shadow:none;text-align:left;word-break:keep-all}
 .team-book h2,.team-book h3,.team-book p{margin:0;font:inherit;color:inherit;text-shadow:none}
@@ -6247,9 +6264,7 @@ body dialog.mm-pop .mm-pop-head{min-height:46px}
 .team-book small{font-size:.83em}
 .team-row,.team-tabs{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .team-top{color:#ffedc3;flex-wrap:nowrap;padding:0 4px}
-.team-spread{justify-content:space-between}
 .team-top .team-tabs{margin-left:auto;display:grid;grid-auto-flow:column;grid-auto-columns:1fr}
-.team-buttons.team-row>button{flex:1}
 .team-tabs button{white-space:nowrap}
 .team-content{display:grid;grid-template-columns:minmax(226px,32%) 1fr;gap:12px;min-height:0;flex:1}
 .team-list,.team-page{overflow:auto;overscroll-behavior:contain;scrollbar-color:#b68b59 #e6d0a3;min-height:0;background:linear-gradient(95deg,#e7c993,#f7e7c3 12%,#faedcc 76%,#ebd19f);border:2px solid #c18d57;border-radius:9px;padding:12px}
@@ -6258,17 +6273,12 @@ body dialog.mm-pop .mm-pop-head{min-height:46px}
 .team-list img{grid-row:1/3;width:51px;height:51px;object-fit:contain}
 .team-list small{line-height:1.3}
 .team-page{padding:clamp(10px,1.35vw,22px)}
-.team-book .team-caption button{min-width:86px}
-.team-buttons{border-top:1px solid #ba965f;padding-top:10px}
-.team-book .team-note{font-size:.9em;line-height:1.5;margin-top:8px;color:#715132}
 .team-options{display:grid;grid-template-columns:repeat(auto-fill,minmax(154px,1fr));gap:8px;margin:12px 0 18px}
 .team-options button{text-align:left;font-size:.93em}
-.team-book .team-caption{border-bottom:1px solid #b8925e;padding-bottom:9px;margin-bottom:12px}
 @media(max-width:960px),(max-height:580px){
 .team-book{font-size:14px;padding:9px;gap:8px}
 .team-content{gap:7px}.team-book button{padding:5px 8px}.team-top .team-count{display:none}
 .team-page{padding:10px}.team-top{gap:5px}
-.lodging-header .staff-entry{font-size:14px;padding:4px 7px}
 }
 /* 직원 정보 · 상태에 맞는 전신 그림과 생활·전투 스킬 */
 .crew-view{box-sizing:border-box;display:grid;grid-template-columns:minmax(312px,1.42fr) minmax(182px,1fr);gap:clamp(12px,2vw,26px);min-height:100%;align-items:center;padding:6px 5px}
@@ -6287,14 +6297,14 @@ body dialog.mm-pop .mm-pop-head{min-height:46px}
 .crew-stage{position:absolute;left:0;right:0;top:12%;height:45.5%;display:grid;place-items:center;background:radial-gradient(ellipse 43% 58%,#fffde2 5%,#ffe2984a 65%,transparent 94%)}
 .crew-stage:before{content:'';position:absolute;left:28%;right:28%;bottom:1.8%;height:8.7%;background:#95582d46;border-radius:50%;box-shadow:inset 0 2px #85502912}
 .crew-stage:after{content:'';position:absolute;left:34%;right:34%;bottom:3.5%;height:5.2%;background:#6a40283b;border-radius:50%}
-.crew-card .crew-art{position:relative;display:block;z-index:1;width:64.6%;height:auto;aspect-ratio:1/1;background-size:1000% 600%;background-repeat:no-repeat;background-position:0 0}
+:is(.crew-card,.staff-profile) .crew-art{position:relative;display:block;z-index:1;width:64.6%;height:auto;aspect-ratio:1/1;background-size:1000% 600%;background-repeat:no-repeat;background-position:0 0}
 /* 60프레임 시트는 10열 6행. 다음 줄로 넘어갈 때 가로 재생도 첫 칸으로 돌아간다. */
 @keyframes crew-column{to{background-position-x:111.111111%}}
 @keyframes crew-row{to{background-position-y:120%}}
 @media(prefers-reduced-motion:no-preference){
-  .crew-card .crew-art{--loop:2.2s;animation:crew-column calc(var(--loop) / 6) steps(10) infinite,crew-row var(--loop) steps(6) infinite}
-  .crew-card[data-working] :is(.crew-knight,.crew-wizard,.crew-h001){--loop:2.4s}
-  .crew-card :is(.crew-novice,.crew-ghost){--loop:1.9s}
+  :is(.crew-card,.staff-profile) .crew-art{--loop:2.2s;animation:crew-column calc(var(--loop) / 6) steps(10) infinite,crew-row var(--loop) steps(6) infinite}
+  :is(.crew-card,.staff-profile)[data-working] :is(.crew-knight,.crew-wizard,.crew-h001){--loop:2.4s}
+  :is(.crew-card,.staff-profile) :is(.crew-novice,.crew-ghost){--loop:1.9s}
 }
 .crew-card .crew-status{position:absolute;top:57%;left:0;right:0;display:flex;gap:3cqw;justify-content:center;align-items:center;color:#80582c;font-size:4.35cqw}
 .crew-card[data-pose="farm"] .crew-status{color:#315b40}
@@ -6313,17 +6323,18 @@ body dialog.mm-pop .mm-pop-head{min-height:46px}
 .crew-places:has(>:nth-child(2)) .crew-job{min-width:0;padding:0 2.7cqw;font-size:4.15cqw}
 .crew-places:has(>:nth-child(2)) img{display:none}
 .crew-places:has(>:nth-child(2))+.crew-stars{left:59%}
-.crew-grade{color:var(--grade);box-shadow:inset 0 -5px var(--grade)}
+.crew-grade{color:var(--grade)}
+.crew-card .crew-grade{box-shadow:inset 0 -5px var(--grade)}
 .crew-card .crew-id .crew-long{font-size:5.75cqw}
 .crew-original{display:block;position:relative;z-index:1;width:56%;aspect-ratio:1;object-fit:contain}
 @keyframes crew-breathe{to{transform:translateY(-5px)}}
-@media(prefers-reduced-motion:no-preference){.crew-original{animation:crew-breathe 2.2s steps(4) infinite alternate}.crew-card[data-working] .crew-original{animation-duration:.82s}}
+@media(prefers-reduced-motion:no-preference){.crew-original{animation:crew-breathe 2.2s steps(4) infinite alternate}:is(.crew-card,.staff-profile)[data-working] .crew-original{animation-duration:.82s}}
 .crew-grid{display:grid;grid-template-columns:repeat(2,max(44px,12.25cqw));grid-auto-rows:max(44px,12.25cqw);gap:1.4cqw}
 .crew-grid.crew-six{grid-template-columns:repeat(3,max(44px,12.25cqw))}
-.crew-card .crew-grid .crew-skill{min-width:44px;min-height:44px;position:relative;display:grid;place-items:center;padding:2px;background:#0d2227;box-shadow:0 2px #80582c,inset 0 0 0 1px #add6a8;border-radius:6px;border:2px solid #415d3d;cursor:pointer}
-.crew-card .crew-grid .crew-skill[data-kind="전투"]{box-shadow:0 2px #80582c,inset 0 0 0 1px #f2b96d;border-color:#814728}
+:is(.crew-card,.staff-profile) .crew-grid .crew-skill{min-width:44px;min-height:44px;position:relative;display:grid;place-items:center;padding:2px;background:#0d2227;box-shadow:0 2px #80582c,inset 0 0 0 1px #add6a8;border-radius:6px;border:2px solid #415d3d;cursor:pointer}
+:is(.crew-card,.staff-profile) .crew-grid .crew-skill[data-kind="전투"]{box-shadow:0 2px #80582c,inset 0 0 0 1px #f2b96d;border-color:#814728}
 .crew-skill img{display:block;width:100%;max-height:100%;aspect-ratio:1;border-radius:2px}
-.crew-card .crew-grid .crew-skill:is(:hover,:focus-visible){outline:2px solid #e99822;outline-offset:1px}
+:is(.crew-card,.staff-profile) .crew-grid .crew-skill:is(:hover,:focus-visible){outline:2px solid #e99822;outline-offset:1px}
 .crew-locked img{opacity:.62}
 .crew-locked:before,.crew-locked:after{content:'';position:absolute;right:0;bottom:0;background:#fff0bd;border:2px solid #412512;width:14px;height:11px;border-radius:3px;box-sizing:border-box}
 .crew-locked:before{background:#412512;border-color:#f8dc8b;right:3px;bottom:8px;width:8px;height:8px;border-radius:5px 5px 0 0;box-shadow:0 0 0 1px #412512}
@@ -6359,6 +6370,227 @@ body dialog.mm-pop .mm-pop-head{min-height:46px}
 @media(max-width:926px){.crew-view{grid-template-columns:1fr}.crew-side{grid-template-columns:1fr 1fr}.crew-card{max-width:342px}}
 .crew-card .crew-id .crew-name{-webkit-text-stroke:.4px}
 @container (min-width:389px){.crew-card .crew-art{width:256px}}
+/* 직원 본문은 상점처럼 위아래 메뉴 사이를 채운다. 편성 창에는 이 틀을 씌우지 않는다. */
+#view>.team-book{width:min(100%,1840px);margin-inline:auto;padding:clamp(6px,1.25vmin,16px) clamp(8px,1.8vw,32px)}
+#layer .shift-open{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:44px;padding:6px 14px;white-space:nowrap;font-size:16px}
+#layer .shift-open:before{content:'';width:22px;height:22px;background:url(img/shop/icon-staff.webp?h=bd43e429) center/contain no-repeat}
+.shift-open[data-unread]:after{content:'';position:absolute;right:3px;top:4px;width:9px;height:9px;background:#d93827;border:2px solid #ffe8b9;border-radius:50%}
+#layer .sheet>header>.shift-open{grid-column:2;grid-row:1;justify-self:start}
+#layer .sheet:has(.board-construction)>header>.shift-open{padding-inline:9px;font-size:14px}
+#layer .sheet:has(.board-construction)>header>.shift-open:before,#layer .sheet:has(.board-construction)>header>.shift-open span{display:none}
+#layer .sheet.shift-popup[open]{display:flex;flex-direction:column;width:min(660px,100% - 28px)}
+.shift-popup>header{flex:none}
+.shift-body{min-height:0;overflow:auto;overscroll-behavior:contain;padding:10px 20px 18px;color:#ffe7c0;font:16px/1.4 Paperlogy,sans-serif}
+.shift-body h3{margin:0;font:20px/1.4 SignHeading,sans-serif}
+.shift-body p{margin:8px 0 14px}
+.shift-body .register-button{min-height:44px;padding:8px 14px;font-size:16px}
+.shift-tools,.shift-row{display:flex;align-items:center;gap:12px;padding:7px 4px}
+.shift-tools{border-bottom:1px solid #b8844b9c;min-height:52px}
+.shift-notice{margin-right:auto;color:#ffb080}
+.shift-tools button{min-width:116px}
+.shift-row{border-bottom:1px solid #a5764859}
+.shift-row[data-here]{background:linear-gradient(90deg,#24604969,#235a4329);color:#baf3cf}
+.shift-row img{width:54px;height:54px;object-fit:contain}
+.shift-row small{display:block;font-size:.88em;color:#e6c69c}
+.shift-row[data-here] small{color:inherit}
+.shift-row button{min-width:96px;margin-left:auto}
+.shift-body .team-options button[aria-pressed=true],.shift-tools button[aria-pressed=true]{--wf-face:var(--wf-moss)}
+.shift-body .team-options button[aria-pressed=false]{--wf-face:var(--wf-gray)}
+#view .team-content{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr);grid-auto-rows:clamp(100px,13.5vmin,144px);gap:clamp(5px,1vmin,12px)}
+#view .team-page{min-width:0;border-radius:0;box-shadow:var(--wf-line);border:4px solid transparent}
+#view .team-page:has(.staff-profile){padding:0;container-type:size;background:var(--wf-board)}
+.staff-profile{display:grid;grid-template-columns:55% 45%;min-height:100%;color:var(--wf-cream);font-size:clamp(15px,min(1.66cqw,4.5cqh),22px);line-height:1.24;isolation:isolate}
+.staff-scene{position:relative;isolation:isolate;container-type:size;min-height:265px;overflow:hidden;touch-action:pan-y;user-select:none}
+.staff-identity{position:absolute;z-index:2;top:5%;left:4%;right:4%;display:flex;align-items:center;gap:2cqw;pointer-events:none}
+.staff-identity .crew-grade{min-width:0;height:clamp(28px,8.5cqh,40px);padding:0 1em;font:500 clamp(14px,3.8cqh,20px)/1 var(--ui-accent)}
+.staff-identity .crew-name{font:500 clamp(20px,min(5.6cqw,8cqh),38px)/1.2 var(--ui-accent);color:#fff7d5;text-shadow:0 3px #261317,0 0 7px #190d0b,1px 0 3px #150a09}
+/* 전신은 발 위치를 유지하되, 낮은 화면에서는 이름 아래부터 놓고 별과 양쪽 화살표 자리를 남긴다. */
+.staff-figure{--figure-size:min(300px,69cqh,calc(84cqh - 54px),calc(92cqw - 88px));
+  position:absolute;top:max(15%,calc(76% - var(--figure-size)));inset-inline:0;margin-inline:auto;
+  /* 동작 시트의 한 칸을 정수 픽셀에 맞춰 프레임마다 경계가 어긋나지 않게 한다. */
+  width:var(--figure-size);width:round(down,var(--figure-size),1px);aspect-ratio:1;display:grid;place-items:end center}
+.staff-figure:before{content:'';position:absolute;bottom:1%;left:13%;right:13%;height:9%;border-radius:50%;background:radial-gradient(ellipse,#240e06bc 0 28%,#46150070 52%,transparent 72%)}
+.staff-scene .staff-figure :is(.crew-art,.crew-original){width:100%;height:100%;object-fit:contain}
+.staff-scene .staff-turn,.staff-strip .staff-turn{background:none;border:0;box-shadow:none;border-radius:0;display:grid;place-items:center;padding:0;color:#ffe7ab;text-shadow:var(--wf-letter)}
+.staff-scene .staff-turn{position:absolute;top:46%;transform:translateY(-50%);left:4%;width:clamp(44px,9cqw,66px);aspect-ratio:1;z-index:1;background:radial-gradient(ellipse,#270f0fad,transparent 72%)}
+.staff-scene .staff-turn[data-staff=next]{left:auto;right:4%}
+.staff-turn:before{content:'';width:34%;aspect-ratio:1;transform:rotate(45deg);border:solid currentColor;border-width:0 0 6px 6px;filter:drop-shadow(1px 1px 1px #341100) drop-shadow(0 0 2px #381912)}
+.staff-turn[data-staff$=next]:before{transform:rotate(225deg)}
+.staff-rank{position:absolute;bottom:max(8px,2%);left:50%;transform:translateX(-50%);display:grid;justify-items:center;gap:clamp(10px,3cqh,20px);width:clamp(186px,45cqw,350px)}
+@container (min-height:460px){.staff-rank{bottom:3%}}
+.staff-rank .crew-stars{position:static;transform:none;gap:1.15cqw;filter:drop-shadow(0 2px 2px #300c05)}
+.staff-rank .crew-star{width:clamp(22px,8cqh,46px);height:auto;aspect-ratio:1;background:#ffd991}
+.staff-rank .crew-star:not(.lit):before{background:#5a3229}
+.staff-rank .crew-star.lit:before{background:linear-gradient(#fffdd1 12%,#ffe575 38%,#ffb71f 39% 68%,#e47522 68%)}
+.staff-shards{width:100%;display:flex;align-items:center;position:relative;filter:drop-shadow(0 2px 1px #240b02)}
+.staff-shards .currency-icon{position:absolute;right:calc(100% + clamp(6px,1.25cqw,10px));width:1.72em;height:1.72em;object-fit:contain;z-index:1;filter:drop-shadow(0 0 3px #a8edff99)}
+.staff-shards .staff-meter{display:block;font:500 clamp(14px,4cqh,20px)/1.3 var(--ui-accent)}
+/* 오른쪽 두 판의 금테는 왼쪽 전신 칸의 위아래에 맞춘다. */
+.staff-sheet{--sheet-edge:5%;display:flex;flex-direction:column}
+.staff-sheet h3{font-size:.95em;font-weight:400}
+.staff-panel{position:relative;padding-inline:var(--sheet-edge);
+  background:linear-gradient(90deg,#170902bf,transparent 16% 84%,#170902bf),
+    linear-gradient(#3a130868,#39160439 38%,#1b0807ae),var(--wf-oak) center/360px 76px #482312;
+  box-shadow:inset 0 0 0 1px #c79351,inset 0 0 0 3px #492311,inset 0 0 0 4px #966035,inset 0 0 14px 6px #18070399,0 3px 5px #140500b3}
+.staff-panel:before,.staff-panel:after{content:'';position:absolute;inset:6px auto 6px 6px;width:1em;pointer-events:none;
+  background:linear-gradient(135deg,#efbd70 0 19%,#9a5c2b 20% 30%,transparent 31%) left top/100% 1em no-repeat,
+    linear-gradient(45deg,#efbd70 0 19%,#9a5c2b 20% 30%,transparent 31%) left bottom/100% 1em no-repeat}
+.staff-panel:after{left:auto;right:6px;transform:scaleX(-1)}
+.staff-stats{padding-block:clamp(12px,3.55cqh,28px);color:#ffe5b4;text-shadow:0 2px 2px #190803}
+.staff-stats > *{margin-inline:5%}
+.staff-sheet .crew-values{display:grid;grid-template-columns:1fr 1fr;height:auto;gap:7%;font-family:var(--ui-accent)}
+.staff-sheet .crew-values>div{display:flex;gap:.45em;align-items:center;font-size:.95em}
+.staff-sheet .crew-values strong{font-size:1.3em;line-height:1.1;margin-left:auto;color:#fff5d7}
+.staff-sheet .crew-sword{width:1.4em;height:1.4em;object-fit:contain}
+.staff-sheet .crew-heart{width:1.16em;height:1.16em}
+.staff-level{position:relative;display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 4%;align-items:center;
+  margin-top:clamp(6px,1.9cqh,14px);padding-top:clamp(6px,1.8cqh,14px);
+  background:linear-gradient(90deg,transparent,#b87936 12%,#f1be77 50%,#b87936 88%,transparent) top/100% 1px no-repeat}
+.staff-level:before{content:'';position:absolute;top:.5px;left:50%;width:.3em;aspect-ratio:1;transform:translate(-50%,-50%) rotate(45deg);
+  background:#ffdc8b;box-shadow:0 0 0 2px #633214,0 0 0 3px #c78a42}
+.staff-level>strong{grid-row:span 2;font:500 1.22em/1.15 var(--ui-accent);color:var(--wf-honey)}
+.staff-level .crew-line{display:flex;align-items:center;justify-content:space-between;font-size:.83em}
+.staff-level .crew-line b{font-weight:400;color:#fff5d7;font-variant-numeric:tabular-nums}
+.staff-level progress{
+  --xp-fill:linear-gradient(#eafffdbd,#ffffff14 35%,#004f6226 53%,#00363c50 84%,#acffefa1),
+    repeating-linear-gradient(116deg,#ffffff24 0 .45em,transparent .45em 1.5em,#00566324 1.5em 1.85em,transparent 1.85em 2.6em),
+    linear-gradient(90deg,#21939e,#2cd9bb 60%,#96ffc7);
+  width:100%;min-width:0;height:clamp(11px,2.9cqh,17px);appearance:none;-webkit-appearance:none;overflow:hidden;
+  border:1px solid transparent;border-radius:1em;padding:1px;
+  background:linear-gradient(#0d121d,#273438) padding-box,linear-gradient(#ffe1a1,#975930 60%,#f7bf72) border-box;
+  box-shadow:0 0 0 1px #1e0c06,0 2px 2px #1407078c}
+.staff-level progress::-webkit-progress-bar{background:transparent}
+.staff-level progress::-webkit-progress-value{background:var(--xp-fill);border-radius:1em;box-shadow:inset -2px 0 2px #dffffd}
+.staff-level progress::-moz-progress-bar{background:var(--xp-fill);border-radius:1em;box-shadow:inset -2px 0 2px #dffffd}
+.staff-details{--gap:clamp(4px,1.2cqh,14px);flex:auto;display:flex;flex-direction:column;gap:var(--gap);padding-block:var(--gap) 6px}
+.staff-abilities,.staff-work{margin-top:auto}
+.staff-abilities{display:flex;justify-content:space-evenly;text-align:center;gap:3%;padding:0 2%}
+.staff-group{display:grid;gap:clamp(5px,1.5cqh,11px);justify-items:center;color:#fdd397}
+.staff-group:first-child{color:#b7ebca}
+.staff-group .crew-grid{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:clamp(44px,min(5.6cqw,15cqh),84px);grid-auto-rows:auto;gap:clamp(4px,.64cqw,11px)}
+.staff-group .crew-grid .crew-skill{aspect-ratio:1}
+.staff-work,.staff-upgrade{border-top:1px solid #b8844b9c}
+.staff-work{padding-block:clamp(2px,.6cqh,6px)}
+.staff-upgrade{container-type:inline-size;display:flex;justify-content:center;padding-block:clamp(6px,1.9cqh,14px) clamp(4px,1cqh,9px)}
+.staff-work-head{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:clamp(24px,6cqh,36px)}
+.staff-work-head h3{color:#ffdd9f}
+.staff-work-head span{display:flex;align-items:center;gap:.55em;font-size:.94em;color:#e4c6a3}
+.staff-work-head span:before{content:'';width:.5em;aspect-ratio:1;border-radius:50%;background:#98785a;box-shadow:0 0 0 1px #2e150c,0 0 0 2px #bf935e}
+.staff-profile[data-working] .staff-work-head span{color:#bbf5d1}
+.staff-profile[data-working] .staff-work-head span:before{background:#72f3b1;box-shadow:0 0 0 1px #254534,0 0 0 2px #d1af6b,0 0 8px #68ffc382}
+.staff-sheet .staff-upgrade button{min-height:clamp(44px,12cqh,68px);padding:6px 10px;text-align:center}
+.staff-upgrade button,.staff-upgrade .crew-last{flex:0 0 45%;text-align:center}
+/* 진화 버튼의 별은 다음 등급을 가리킨다. */
+.staff-sheet .staff-upgrade button{position:relative;display:flex;align-items:center;justify-content:center;gap:.4em;
+  font:500 clamp(14px,4.35cqw,1.11em)/1.2 var(--ui-accent);white-space:nowrap;color:#fff7df;text-shadow:0 2px 1px #270d3c,0 0 4px #320930;
+  border:2px solid transparent;border-radius:.54em;
+  background:linear-gradient(#fff6,#ffefff0a 15%,#ffe7ff1c 45%,#31114b1a 49%,#32104e33 82%,#efbcff44) padding-box,
+    conic-gradient(from 29deg at 49% 67%,#fff1 55deg,transparent 56deg 108deg,#350f5f24 109deg 158deg,#ffc9fc21 159deg 218deg,#38155420 219deg 283deg,transparent 284deg) 0 0/33.333% 100% padding-box,
+    radial-gradient(ellipse 60% 80% at 0 110%,#83eaff,#6259ed77 60%,transparent) padding-box,
+    radial-gradient(ellipse 60% 95% at 100% 115%,#ffbcec,#ef60d699 58%,transparent) padding-box,
+    linear-gradient(115deg,#211761,#6837a3 48%,#822e74) padding-box,
+    linear-gradient(#fff4ae,#ffb546 28%,#965013 57%,#eea33f 81%,#ffeaa4) border-box;
+  box-shadow:0 0 0 1px #4b210c,0 3px #693513,0 4px 3px #130408a6,0 0 10px #e885e64d,
+    inset 0 0 0 2px #371331,inset 0 0 0 3px #ffd396bd,inset 0 0 9px 3px #3a154977}
+.staff-upgrade button:before,.staff-upgrade button:after{content:'';position:absolute;top:50%;left:.23em;transform:translateY(-50%);
+  width:.54em;height:1em;clip-path:polygon(50% 0,69% 36%,100% 50%,69% 64%,50% 100%,31% 64%,0 50%,31% 36%);
+  background:conic-gradient(#fffbd4,#ffc354,#de7921,#fff4b1,#fffbd4)}
+.staff-upgrade button:after{left:auto;right:.23em}
+@container (max-width:310px){.staff-upgrade button:before,.staff-upgrade button:after{display:none}}
+.evolve-stars{display:flex;gap:.05em;filter:drop-shadow(0 2px 1px #401139)}
+.evolve-stars .crew-star{width:1.04em;height:1.04em;background:#fff8bb}
+.evolve-stars .crew-star:before{inset:1px;background:linear-gradient(#ffffce 8%,#ffeb70 39%,#ffbd21 40% 67%,#f07b18 68%)}
+.staff-sheet .staff-upgrade button:disabled{filter:grayscale(.92);color:#ded8d2;box-shadow:0 2px #231e20,inset 0 0 0 2px #271d2b,inset 0 0 10px 5px #130f18b3}
+.staff-upgrade button:disabled .crew-star:before{background:#393046}
+.staff-upgrade button:enabled:active{transform:translateY(2px)}
+.staff-upgrade .crew-last{color:#ffd687}
+.staff-work p{color:#ebcba1;font-size:.8em;line-height:1.35;margin:6px 0 0;text-wrap:balance}
+/* 터치 영역은 그대로 두고 선택한 책갈피만 살짝 올린다. */
+.staff-marks{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:clamp(3px,.45cqw,7px);margin-inline:-1%;flex:none}
+.staff-marks button[data-staff]{--rise:8px;position:relative;isolation:isolate;display:grid;place-items:center;
+  min-width:0;height:clamp(44px,9.6cqh,62px);padding:var(--rise) 0 0;
+  background:none;border:0;box-shadow:none;text-shadow:none;white-space:nowrap;
+  font:500 clamp(13px,1.42cqw,19px)/1.15 var(--ui-accent)}
+.staff-marks button:before{content:'';position:absolute;inset:var(--rise) 0 0;z-index:-1;
+  border-radius:8px;background:#49291b}
+.staff-marks button[aria-pressed=true]{--rise:3px}
+.staff-marks button[aria-pressed=true]:before{background:#65422d;border-bottom:2px solid currentColor}
+.staff-marks button[aria-pressed=false]{opacity:.82}
+.staff-marks button:disabled{opacity:.4}
+@media(hover:hover){.staff-marks button:enabled:hover{opacity:1}}
+/* 명단은 한 줄로 돌고 금테는 항상 중앙에 남는다. */
+.staff-strip{display:flex;align-items:stretch;padding:6px 5px;gap:3px;box-shadow:var(--wf-line);background:linear-gradient(#1c0d06a6,#140804a6),var(--wf-walnut) center/320px 60px}
+.staff-strip .staff-turn{flex:none;width:clamp(44px,4vw,66px)}
+.staff-strip .staff-turn:before{width:35%;height:auto;aspect-ratio:1;border-width:0 0 5px 5px}
+.staff-strip .staff-turn:active{color:#ffcb60}
+@media(hover:hover){.staff-strip .staff-turn:hover{color:#fff0b8;filter:drop-shadow(0 0 5px #ffb435)}}
+#view .team-list{--cols:11;--step:calc(100% / var(--cols));position:relative;flex:1;display:block;min-width:0;overflow:clip;padding:0;border:0;background:none}
+.staff-belt{position:relative;height:100%}
+.staff-strip .team-list:after{content:'';pointer-events:none;position:absolute;inset:0;z-index:1;margin:auto;width:calc(var(--step) - 2px);border:3px solid #ffdd79;border-radius:8px;
+  box-shadow:inset 0 0 0 1px #fff4cb,inset 0 0 12px #ffc02e85,0 0 7px #ffad3199;box-sizing:border-box}
+#view .team-list button{position:absolute;top:3px;bottom:3px;left:calc(50% + var(--slot) * var(--step));translate:-50% 0;width:calc(var(--step) - 8px);
+  display:flex;justify-content:center;align-items:flex-end;isolation:isolate;min-width:0;
+  border:2px solid var(--tone);border-left-width:3px;padding:0;overflow:hidden;background:radial-gradient(ellipse at 50% 100%,var(--tone),#3b2318 95%);box-shadow:inset 0 0 0 2px #351b12;border-radius:6px}
+#view .team-list button[aria-pressed=true]{background:radial-gradient(#ffd456,#ad5626);border-color:#ffe198;border-left-color:var(--tone)}
+#view .team-list img{position:absolute;bottom:15%;left:5%;width:90%;height:84%;object-fit:contain;z-index:-1}
+#view .team-list button span{display:block;width:100%;background:#200e09db;text-align:center;color:#fff0cc;padding:3px 1px;font-size:clamp(11px,1.05vw,16px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#view .team-list button[aria-pressed=true] span{background:#ffdc7e;color:#481e0c}
+#view .team-list button small{position:absolute;left:0;top:0;padding:2px 4px;color:#fff6cd;background:#28100ac9;font-size:clamp(11px,1vw,15px);border-radius:0 0 5px}
+#view .team-list button[data-ready]:after{content:'↑';font-weight:bold;color:#c4ff78;position:absolute;right:2px;top:1px;text-shadow:0 1px 3px #142300,1px 1px 2px #142300}
+#view .team-list button em{position:absolute;bottom:calc(1.25em + 7px);right:1px;padding:2px 5px;background:#1c483eec;color:#ffedba;border:1px solid #ceaa69;border-radius:4px;font:normal clamp(11px,1vw,15px)/1.1 SignHeading,sans-serif}
+@media(max-width:1100px){
+  #view .team-list{--cols:9}
+  .staff-profile{grid-template-columns:51% 49%}
+}
+@media(max-width:960px),(max-height:640px){
+  #view .team-content{grid-auto-rows:96px;gap:5px}
+  .staff-strip{padding-block:4px}
+  #view .team-list{--cols:7}
+  .staff-sheet{--sheet-edge:3.5%}
+  .staff-details{--gap:5px}
+  .staff-upgrade{padding-top:6px}
+  .staff-group .crew-grid{grid-auto-columns:clamp(44px,min(6.35cqw,15cqh),57px)}
+  .staff-identity{gap:6px}
+  .staff-identity .crew-grade{padding:0 .8em}
+}
+@container (max-height:430px){
+  .staff-profile{font-size:clamp(14px,3.8cqh,16px)}
+  .staff-sheet{--sheet-edge:3.5%}
+  .staff-details{--gap:3px}
+  .staff-stats{padding-block:10px}
+  .staff-stats > *{margin-inline:4%}
+  .staff-level{margin-top:4px;padding-top:4px;gap:2px 4%}
+  .staff-group{gap:3px}
+  .staff-upgrade{padding-block:5px 3px}
+  .staff-work{padding-block:0}
+  .staff-work p{margin-top:3px;line-height:1.25}
+}
+
+/* 짧은 가로 화면에서도 근무 보상이 두 줄일 때 책갈피까지 한눈에 보인다. */
+@media(min-width:761px) and (max-height:560px){
+  #view>.team-book{padding-block:2px}
+  #view .team-content{grid-auto-rows:clamp(76px,100% - 315px,96px)}
+  .staff-stats{padding-block:6px}
+  .staff-level{margin-top:2px;padding-top:2px}
+  .staff-sheet .crew-values{font-size:.93em}
+  .staff-work-head{min-height:20px}
+}
+@container (max-height:289px){
+  .staff-details{--gap:2px;padding-block:2px 5px}
+  .staff-upgrade{padding-block:3px 1px}
+  .staff-work p{margin-top:1px}
+}
+@media(max-width:760px){
+  #view .team-list{--cols:5}
+  .staff-profile{grid-template-columns:minmax(0,1fr);grid-template-rows:330px auto}
+  .staff-sheet{--sheet-edge:5%}
+  .staff-details{padding-block:12px}
+}
+@media(max-width:620px){
+  #app:has(#view>.team-book){grid-template-columns:minmax(0,1fr)}
+  #app:has(#view>.team-book) #top{flex-wrap:wrap}
+  #view .team-list{--cols:3}
+}
 /* DEV_ONLY_END */
 </style>
 </head>
@@ -6709,7 +6941,7 @@ const PUBLIC=EDITION==='public';
 function assetKey(url){url=url.replace(/^https:\/\/moonlight-inn-images-test\.coconutsmd\.workers\.dev\/[0-9a-f]{16}\//,'');return url.startsWith('../')?url.slice(3):url;}
 // 공개판은 개업이 1.0이고 올릴 때마다 1.1, 1.2…로 오른다. 개발판은 공개판을 올릴 때마다 1.0으로 돌아가
 // 그 공개판과 같은 게임에서 다시 시작하고, 다음 공개판에는 개발판 1.0부터 마지막 버전까지의 내용이 들어간다.
-const PUBLIC_VERSION='1.9.2',DEV_VERSION='1.10';
+const PUBLIC_VERSION='1.9.2',DEV_VERSION='1.11';
 // 개업 이후의 저장만 공개판에서 이어 한다. 올리면 공개판 진행 기록이 한 번 모두 새로 시작된다.
 const SAVE_SEASON=1;
 const RES=['gold','food','wood','herb','ore'];
@@ -8427,7 +8659,6 @@ const STAFF_FIGURES={
   ],
 };
 // ===== STAFF FIGURES END =====
-const WIZARD_SHARD='img/staff-info/wizard_shard.webp?h=9cd787ce';
 function staffFace(def,star){return STAFF_FIGURES[def.id]?.[star].portrait||def.art;}
 // 그림 번호는 원화 순서다. 직원·스킬 순서를 바꿔도 같은 이름에 같은 그림을 쓴다.
 const STAFF_ICONS={
@@ -8743,6 +8974,9 @@ function chamusaeBook(s){
 // 업데이트 뉴스는 최신 기사가 맨 위.
 /* DEV_ONLY_START */
 const DEV_NEWS=[
+  {v:'1.11',id:'dev-p1.9.2-v1.11',date:'2026.12.30',time:'00:12',sections:[
+    {title:'직원 탭에서 한눈에 확인해요',notes:['등급을 고르고 초상화를 좌우로 넘겨 보세요. 가운데 직원의 능력치와 스킬, 근무 상태를 확인하고 진화시킬 수 있어요.','직원 배치와 해제는 농장, 식당, 온천, 찜질방에서 할 수 있어요.']},
+    {title:'전투에서 직원이 차례로 행동해요',notes:['직원이 한 명씩 스킬을 쓰고 대사를 마치면 적의 차례가 시작돼요.']}]},
   {v:'1.10',id:'dev-p1.9.2-v1.10',date:'2026.12.29',time:'23:15',sections:[
     {title:'여관 8레벨에 찾아오는 새 손님',notes:['카모, 올루, 랑초가 여관에 찾아와요. 찜질방까지 지으면 숯콩도 만날 수 있어요.','설정의 손님 진화 모션 보기에서 네 손님의 1~3성 모습과 걷기, 식사, 온천 동작을 확인해 보세요.']}]},
   {v:'1.9',id:'dev-p1.9.2-v1.9',date:'2026.12.29',time:'20:21',sections:[
@@ -11353,6 +11587,8 @@ function resolveEncounter(b,now){
     notes.push(...b.aid.notes.splice(0));ultimate=!!b.aid.ultimate;b.aid.ultimate=false;
   }
   const result={name,hit,blocked:Math.max(0,act.damage-hit),ultimate};
+  // 저장하지 않는 연출 정보. 적이 행동하기 직전의 체력과 대사를 구분한다.
+  if(b.aid)result.staff={notes:notes.slice(),hp:b.hp,foeHp:b.foe.hp,skip:!!act.skip||!b.foe.hp};
   if(act.noStrike){
     result.noStrike=true;
     if(act.skip)result.blocked=0; // 취소된 공격은 보호막으로 막은 피해가 아니다.
@@ -11373,6 +11609,7 @@ function resolveEncounter(b,now){
     if(turnDragon(b))notes.push('페이즈 2 · 빙결 10칸');
     else result.extraMaterial=battleEarn(s);
   }
+  if(result.staff)result.staff.enemyText=notes.slice(result.staff.notes.length).join(' · ');
   result.assist=notes.join(' · ');
   return result;
 }
@@ -16034,7 +16271,7 @@ const WORLD={"phases":{"dawn":{"bg":"img/sky/dawn/bg.webp?h=bd87ecd8","top":"#10
 // ===== ASSET HASH START =====
 // tools/prep-assets.py 가 만든 값. 손으로 고치지 말고 도구를 다시 돌린다.
 const ASSET_HASH={"img/items/bat-wing.webp":"f74f3e53","img/items/boar-meat.webp":"dcbe74d4","img/items/bone.webp":"147b8ef5","img/items/borders/border-hero.webp":"fbe3a385","img/items/borders/border-high.webp":"4d4f9d0c","img/items/borders/border-legend.webp":"18de10a6","img/items/borders/border-legendary.webp":"54fd6944","img/items/borders/border-rare.webp":"dae0d267","img/items/borders/border-uncommon.webp":"5958eb5e","img/items/borders/border-unique.webp":"a9ead758","img/items/broken-arrow.webp":"a6e75e33","img/items/crops/blueberry.webp":"e5625b9a","img/items/crops/carrot.webp":"7aa0de53","img/items/crops/corn.webp":"48c45b2a","img/items/crops/eggplant.webp":"37cef832","img/items/crops/flame-chili.webp":"a8414a68","img/items/crops/galaxy-bean.webp":"56d8524e","img/items/crops/ghost-pumpkin.webp":"f74b68ff","img/items/crops/golden-wheat.webp":"f4c78bad","img/items/crops/moonlight-lotus.webp":"d53b99c4","img/items/crops/moonlight-mushroom.webp":"3ea1380e","img/items/crops/phoenix-fruit.webp":"6d52f58b","img/items/crops/potato.webp":"8027bd8d","img/items/crops/pumpkin.webp":"73423568","img/items/crops/radish.webp":"4851a894","img/items/crops/rainbow-corn.webp":"97f23399","img/items/crops/solar-watermelon.webp":"9a3e745f","img/items/crops/starlight-grape.webp":"77477640","img/items/crops/sunset-apple.webp":"320bc307","img/items/crops/sunset-peach.webp":"770bbd19","img/items/crops/sunshine-melon.webp":"7d777973","img/items/crops/sunshine-strawberry.webp":"b95d4f43","img/items/crops/sweet-potato.webp":"dd9aa394","img/items/crops/tomato.webp":"86eed6b8","img/items/crops/twilight-pomegranate.webp":"a4fab417","img/items/goblin-dagger.webp":"48817cb5","img/items/gravel.webp":"b79af797","img/items/leaf.webp":"79e6ed87","img/items/leather.webp":"12abd248","img/items/mana-stone-fragment.webp":"3b184e02","img/items/pebble.webp":"102db566","img/items/rope.webp":"e89bc188","img/items/rusty-key.webp":"8ff28b7c","img/items/skeleton-bone-fragment.webp":"b32f0831","img/items/slime-jelly.webp":"4bcab4a1","img/items/spider-silk.webp":"1a4d430a","img/items/troll-hide.webp":"279d79ed","img/items/twig.webp":"edd6e24c","img/items/venom-stinger.webp":"888a5b48","img/items/wild-mushroom.webp":"9e6d0295","img/items/wolf-tooth.webp":"4cb3d9af","img/items/worn-glove.webp":"50a10c83","img/farm/crops-0.webp":"0d7b9b85","img/farm/crops-1.webp":"a52b7fd8","img/farm/crops-2.webp":"8e56f818","img/farm/crops-3.webp":"9c175c40","img/farm/crops-4.webp":"67f110b3","img/farm/crops-5.webp":"58592b1e","img/farm/crops-6.webp":"18f9c3bf","img/farm/crops-7.webp":"68ae43f1","img/farm/ground.webp":"7a64bcad","img/farm/meadow/basket.webp":"f8bfa76a","img/farm/meadow/decor.webp":"4422dde9","img/farm/meadow/shoot.webp":"9d486029","img/farm/meadow/wheat.webp":"e5cfcb7a","img/farm/meadow/wood.webp":"8cdf0e75","img/farm/still.webp":"98f250ed","img/farm/unknown-seed.webp":"2614c57f","img/farm/wind.webp":"ff7b8cb7","img/guestbook/catalog/anonymous-guest.webp":"46137f7e","img/guestbook/catalog/bag.webp":"54bc5551","img/guestbook/catalog/chest.webp":"7acd99be","img/guestbook/catalog/mushroom-soup.webp":"1b58e33c","img/guestbook/catalog/oakleaf-potion.webp":"a4b8ea3a","img/guestbook/catalog/wooden-cookbook.webp":"d4413820","img/tutorial/bag-items.webp":"c3bcd972","img/tutorial/bathing.webp":"cdc91759","img/tutorial/guest-cards.webp":"0db8839f","img/tutorial/item-sale.webp":"d454b4b7","img/tutorial/merchant-level.webp":"1d96952d","img/tutorial/merchant-loot.webp":"37206ff0","img/tutorial/merchant-shelf.webp":"fdba49d0","img/tutorial/merchant-visit.webp":"119f0df1","img/tutorial/return-gift.webp":"7e9337f1","img/tutorial/spring-hours.webp":"d473d2b6","img/tutorial/walking.webp":"78d61a86","img/restaurant/order-tickets/apple-carrot-juice.webp":"bdc9aefc","img/restaurant/order-tickets/baked-apple.webp":"6e935cc7","img/restaurant/order-tickets/bean-bone-stew.webp":"591548c8","img/restaurant/order-tickets/bean-stew.webp":"7514d1a3","img/restaurant/order-tickets/blueberry-jam.webp":"0f2202de","img/restaurant/order-tickets/blueberry-pudding.webp":"0146f139","img/restaurant/order-tickets/boar-barbecue.webp":"5b283480","img/restaurant/order-tickets/bone-soup.webp":"a6143b28","img/restaurant/order-tickets/braised-radish.webp":"1935e398","img/restaurant/order-tickets/candied-sweet-potato.webp":"7d10e6e6","img/restaurant/order-tickets/carrot-sticks.webp":"e031231e","img/restaurant/order-tickets/chili-stir-fry.webp":"c582e9b6","img/restaurant/order-tickets/chill.webp":"e8b8ca3d","img/restaurant/order-tickets/coin.webp":"88a29548","img/restaurant/order-tickets/cookbook.webp":"ba677bdd","img/restaurant/order-tickets/corn-soup.webp":"6f5420bd","img/restaurant/order-tickets/crate.webp":"8b0db1d5","img/restaurant/order-tickets/eggplant-wing-stir-fry.webp":"a8cbcdbb","img/restaurant/order-tickets/flip.webp":"d02654fc","img/restaurant/order-tickets/frame.webp":"ea5044f6","img/restaurant/order-tickets/fried-bat-wings.webp":"e3facc88","img/restaurant/order-tickets/fruit-shaved-ice.webp":"bf516d6b","img/restaurant/order-tickets/fruit-stew.webp":"a4c360aa","img/restaurant/order-tickets/grape-jelly.webp":"4b15e0b2","img/restaurant/order-tickets/grape-juice.webp":"c423a21f","img/restaurant/order-tickets/grilled-corn.webp":"4b8adc28","img/restaurant/order-tickets/grilled-eggplant.webp":"8989d3e9","img/restaurant/order-tickets/grilled-mushrooms.webp":"fea7287e","img/restaurant/order-tickets/header.webp":"6d5e2600","img/restaurant/order-tickets/lock.webp":"1221cb09","img/restaurant/order-tickets/lotus-set.webp":"c8ecee07","img/restaurant/order-tickets/lotus-tea.webp":"3a728406","img/restaurant/order-tickets/melon-shaved-ice.webp":"f71b3c7d","img/restaurant/order-tickets/mushroom-pudding.webp":"8dca65e5","img/restaurant/order-tickets/mushroom-risotto.webp":"b0a8cd69","img/restaurant/order-tickets/mushroom-skewers.webp":"55c64d1a","img/restaurant/order-tickets/panel-wood.webp":"7ae26fc8","img/restaurant/order-tickets/peach-pie.webp":"e232c119","img/restaurant/order-tickets/pomegranate-jelly.webp":"500f1b06","img/restaurant/order-tickets/popcorn.webp":"e6b3c960","img/restaurant/order-tickets/potato-mushroom-stir-fry.webp":"079fb280","img/restaurant/order-tickets/preserved-peaches.webp":"82a638f8","img/restaurant/order-tickets/pumpkin-pie.webp":"d2a0e75c","img/restaurant/order-tickets/pumpkin-porridge.webp":"959f7db2","img/restaurant/order-tickets/pumpkin-pudding.webp":"a8a75815","img/restaurant/order-tickets/radish-bone-soup.webp":"ab1ab182","img/restaurant/order-tickets/restaurant-lv1.webp":"f4768ff1","img/restaurant/order-tickets/restaurant-lv2-preview.webp":"ae735483","img/restaurant/order-tickets/roasted-fruit.webp":"aedbbdcd","img/restaurant/order-tickets/roasted-pumpkin.webp":"deb0a898","img/restaurant/order-tickets/roasted-sweet-potato.webp":"957c3b73","img/restaurant/order-tickets/shelf-frame.webp":"9944a494","img/restaurant/order-tickets/shelf-plate.webp":"adf6ea00","img/restaurant/order-tickets/shelf-wood.webp":"8cdf0e75","img/restaurant/order-tickets/slime-pudding.webp":"bc7a50eb","img/restaurant/order-tickets/spicy-wing-stir-fry.webp":"449c476c","img/restaurant/order-tickets/steamed-potato.webp":"f627f895","img/restaurant/order-tickets/stir.webp":"9d29bb16","img/restaurant/order-tickets/strawberry-jelly.webp":"a204b92c","img/restaurant/order-tickets/strawberry-skewers.webp":"8d401fc2","img/restaurant/order-tickets/tomato-mushroom-stew.webp":"40525449","img/restaurant/order-tickets/tomato-soup.webp":"6020f710","img/restaurant/order-tickets/upgrade.webp":"0246a528","img/restaurant/order-tickets/watermelon-punch.webp":"040007eb","img/restaurant/order-tickets/watermelon-strawberry-punch.webp":"00029916","img/restaurant/order-tickets/wheat-porridge.webp":"f97f0d6b","img/battle/allies.webp":"1eb56e3f","img/battle/ally-bar.webp":"2ac9d96c","img/battle/ally-bubble.webp":"9f5483af","img/battle/armor-1.webp":"384faba1","img/battle/armor-2.webp":"11ba925f","img/battle/armor-3.webp":"e26c2c9a","img/battle/armor-4.webp":"6968f803","img/battle/armor-5.webp":"4c01b2da","img/battle/armor-6.webp":"0c096ba9","img/battle/armor-7.webp":"fe47e9a6","img/battle/axe-1.webp":"475b49b3","img/battle/axe-2.webp":"7c4d43a8","img/battle/axe-3.webp":"007a52b9","img/battle/axe-4.webp":"79cfa707","img/battle/axe-5.webp":"e1a5fcf6","img/battle/axe-6.webp":"c5d17ef1","img/battle/axe-7.webp":"f1d8d36e","img/battle/board.webp":"11431cb1","img/battle/boulder-1.webp":"c8fc3b44","img/battle/boulder-2.webp":"c9161d90","img/battle/boulder-3.webp":"63a6fdb6","img/battle/boulder-4.webp":"39181282","img/battle/boulder-5.webp":"cb5cbddb","img/battle/bow-1.webp":"47bdc2b6","img/battle/bow-2.webp":"96b27a70","img/battle/bow-3.webp":"842017eb","img/battle/bow-4.webp":"f2eb921f","img/battle/bow-5.webp":"3a598d2f","img/battle/bow-6.webp":"a174acfd","img/battle/bow-7.webp":"22578dfa","img/battle/chests/armor.webp":"54b7c88c","img/battle/chests/weapon.webp":"4ce85d99","img/battle/discard.webp":"93f00b26","img/battle/doping-1.webp":"6b9934ca","img/battle/doping-2.webp":"6829dc95","img/battle/doping-3.webp":"ce60fe76","img/battle/doping-4.webp":"d12195a8","img/battle/doping-5.webp":"238ddd8a","img/battle/enemies-e.json":"d61fa833","img/battle/enemies-e.webp":"aa3401d4","img/battle/enemies.webp":"013d895a","img/battle/focus-1.webp":"0595b869","img/battle/focus-2.webp":"1addbbf9","img/battle/focus-3.webp":"4d64dc89","img/battle/focus-4.webp":"9806a9bf","img/battle/focus-5.webp":"df4acdd7","img/battle/forest.webp":"79dbb874","img/battle/frozen-fx.webp":"aed1b4e6","img/battle/heavyKick-1.webp":"53ab124b","img/battle/heavyKick-2.webp":"c4c0b74b","img/battle/heavyKick-3.webp":"5e59a1e9","img/battle/heavyKick-4.webp":"4ea15826","img/battle/heavyKick-5.webp":"ae119d38","img/battle/heavyPunch-1.webp":"9a8a47aa","img/battle/heavyPunch-2.webp":"24fa5cd7","img/battle/heavyPunch-3.webp":"5b850778","img/battle/heavyPunch-4.webp":"da30eb18","img/battle/heavyPunch-5.webp":"ba4153af","img/battle/heavySwing-1.webp":"c591568e","img/battle/heavySwing-2.webp":"29d858e2","img/battle/heavySwing-3.webp":"221edf7a","img/battle/heavySwing-4.webp":"458dd717","img/battle/heavySwing-5.webp":"d0ab56f0","img/battle/helm-1.webp":"329a653d","img/battle/helm-2.webp":"dd023617","img/battle/helm-3.webp":"5ebc0cef","img/battle/helm-4.webp":"b9475b7b","img/battle/helm-5.webp":"d8a75fee","img/battle/helm-6.webp":"c827a5dd","img/battle/helm-7.webp":"8c2b5e6d","img/battle/home.json":"64c3264e","img/battle/home.webp":"1f3e352a","img/battle/kick-1.webp":"da988a6d","img/battle/kick-2.webp":"3f474538","img/battle/kick-3.webp":"d86f766f","img/battle/kick-4.webp":"e37989d7","img/battle/kick-5.webp":"4c48e349","img/battle/lunch-1.webp":"8de0bee5","img/battle/lunch-2.webp":"412fe073","img/battle/lunch-3.webp":"c514cdba","img/battle/lunch-4.webp":"2e04d3fe","img/battle/lunch-5.webp":"ddf0d53e","img/battle/magic.webp":"038847cd","img/battle/moongate.webp":"86a1820f","img/battle/overview.json":"bbcca0ca","img/battle/overview.webp":"963897f1","img/battle/preparation.json":"0945483d","img/battle/preparation.webp":"ded5473d","img/battle/punch-1.webp":"9b6f3292","img/battle/punch-2.webp":"8e983fc9","img/battle/punch-3.webp":"22d80460","img/battle/punch-4.webp":"e647d7bc","img/battle/punch-5.webp":"3fbca17b","img/battle/queue.webp":"4b653020","img/battle/rest-1.webp":"e4a952c9","img/battle/rest-2.webp":"88fa9283","img/battle/rest-3.webp":"de941a26","img/battle/rest-4.webp":"4b7275bd","img/battle/rest-5.webp":"301ace42","img/battle/route.webp":"4c7e53ef","img/battle/shield-1.webp":"547074a7","img/battle/shield-2.webp":"e235547b","img/battle/shield-3.webp":"3b302083","img/battle/shield-4.webp":"7881b122","img/battle/shield-5.webp":"cb977808","img/battle/shield-6.webp":"4ea44f62","img/battle/shield-7.webp":"fc078a09","img/battle/smash-1.webp":"fe381432","img/battle/smash-2.webp":"4a373f11","img/battle/smash-3.webp":"5e25fcee","img/battle/smash-4.webp":"6f081f7f","img/battle/smash-5.webp":"5d986f2d","img/battle/stone-1.webp":"30711cdc","img/battle/stone-2.webp":"8356ed43","img/battle/stone-3.webp":"7235be29","img/battle/stone-4.webp":"63a7291d","img/battle/stone-5.webp":"91396ea9","img/battle/summon.webp":"e390c42d","img/battle/swing-1.webp":"5e8d9e80","img/battle/swing-2.webp":"3769db57","img/battle/swing-3.webp":"93e52044","img/battle/swing-4.webp":"6bd9a348","img/battle/swing-5.webp":"4dcd8298","img/battle/sword-1.webp":"1444c010","img/battle/sword-2.webp":"cf64e1a8","img/battle/sword-3.webp":"a24f12f1","img/battle/sword-4.webp":"8adfa36f","img/battle/sword-5.webp":"90182fc8","img/battle/sword-6.webp":"22227a51","img/battle/sword-7.webp":"cbb62ad3","img/battle/thrust-1.webp":"09c6792e","img/battle/thrust-2.webp":"d1f33fbc","img/battle/thrust-3.webp":"657a81fc","img/battle/thrust-4.webp":"dc4c23b7","img/battle/thrust-5.webp":"c7e26b64","img/battle/triple-1.webp":"71d562cc","img/battle/triple-2.webp":"bc9525ac","img/battle/triple-3.webp":"5a66f1cb","img/battle/triple-4.webp":"49e6cea7","img/battle/triple-5.webp":"6effcd8c","img/battle/vfx/armor_base.webp":"27a68530","img/battle/vfx/armor_enhanced.webp":"fd3a24ef","img/battle/vfx/armor_high.webp":"1201798a","img/battle/vfx/armor_ultimate.webp":"972c1048","img/battle/vfx/axe_base.webp":"dcef0b9c","img/battle/vfx/axe_enhanced.webp":"f3cf4baa","img/battle/vfx/axe_high.webp":"1d3a5022","img/battle/vfx/axe_ultimate.webp":"8c6f5c91","img/battle/vfx/block_base.webp":"327cf59c","img/battle/vfx/boulder_base.webp":"591a70cd","img/battle/vfx/boulder_enhanced.webp":"3c667452","img/battle/vfx/boulder_ultimate.webp":"4db61e09","img/battle/vfx/bow_base.webp":"5cbe60b0","img/battle/vfx/bow_enhanced.webp":"59480c34","img/battle/vfx/bow_high.webp":"90fdc535","img/battle/vfx/bow_ultimate.webp":"f9ec9202","img/battle/vfx/doping_base.webp":"0e907bf2","img/battle/vfx/doping_enhanced.webp":"253e113f","img/battle/vfx/doping_ultimate.webp":"45682443","img/battle/vfx/enemy_hit_base.webp":"667a347b","img/battle/vfx/focus_base.webp":"87a713d9","img/battle/vfx/focus_enhanced.webp":"54df2ae7","img/battle/vfx/focus_ultimate.webp":"f1be5a4e","img/battle/vfx/frames.json":"9e3e9331","img/battle/vfx/heavyKick_base.webp":"351c1590","img/battle/vfx/heavyKick_enhanced.webp":"87e4ac65","img/battle/vfx/heavyKick_ultimate.webp":"07596023","img/battle/vfx/heavyPunch_base.webp":"a74afeb0","img/battle/vfx/heavyPunch_enhanced.webp":"32a82933","img/battle/vfx/heavyPunch_ultimate.webp":"03ed6599","img/battle/vfx/heavySwing_base.webp":"9bae5a5b","img/battle/vfx/heavySwing_enhanced.webp":"7c682986","img/battle/vfx/heavySwing_ultimate.webp":"ea3b3bd6","img/battle/vfx/helm_base.webp":"2645c618","img/battle/vfx/helm_enhanced.webp":"3e9a408c","img/battle/vfx/helm_high.webp":"2142de5c","img/battle/vfx/helm_ultimate.webp":"716cfeec","img/battle/vfx/kick_base.webp":"50601344","img/battle/vfx/kick_enhanced.webp":"62d1bde1","img/battle/vfx/kick_ultimate.webp":"75fee0d2","img/battle/vfx/lunch_base.webp":"c1c9e62b","img/battle/vfx/lunch_enhanced.webp":"5d84a6b4","img/battle/vfx/lunch_ultimate.webp":"f1d70581","img/battle/vfx/punch_base.webp":"c9fb5e98","img/battle/vfx/punch_enhanced.webp":"48e0933c","img/battle/vfx/punch_ultimate.webp":"f9bf31a1","img/battle/vfx/rest_base.webp":"61c10901","img/battle/vfx/rest_enhanced.webp":"e561e515","img/battle/vfx/rest_ultimate.webp":"b52e602a","img/battle/vfx/shield_base.webp":"b8c8cb10","img/battle/vfx/shield_break_base.webp":"a3bccfbb","img/battle/vfx/shield_enhanced.webp":"17ce075e","img/battle/vfx/shield_high.webp":"1d934e31","img/battle/vfx/shield_ultimate.webp":"3a759655","img/battle/vfx/smash_base.webp":"1eac83d4","img/battle/vfx/smash_enhanced.webp":"b1bfbefc","img/battle/vfx/smash_ultimate.webp":"4b7fd322","img/battle/vfx/stone_base.webp":"dc7a23a7","img/battle/vfx/stone_enhanced.webp":"753514df","img/battle/vfx/stone_ultimate.webp":"40d9106d","img/battle/vfx/swing_base.webp":"022819ec","img/battle/vfx/swing_enhanced.webp":"3f29760d","img/battle/vfx/swing_ultimate.webp":"4fb5619c","img/battle/vfx/sword_base.webp":"74b03cca","img/battle/vfx/sword_enhanced.webp":"d4d9aa0a","img/battle/vfx/sword_high.webp":"0433cd84","img/battle/vfx/sword_ultimate.webp":"0c9ff17b","img/battle/vfx/thrust_base.webp":"081147c8","img/battle/vfx/thrust_enhanced.webp":"2728e022","img/battle/vfx/thrust_ultimate.webp":"34ea2e71","img/battle/vfx/triple_base.webp":"e6d81d83","img/battle/vfx/triple_enhanced.webp":"f6556cbd","img/battle/vfx/triple_ultimate.webp":"ad57a280","audio/archery/center-v1.mp3":"d618d5bd","audio/archery/draw-v1.mp3":"24b95061","audio/archery/flight_calm-v1.mp3":"68b45245","audio/archery/flight_hd-v1.mp3":"bcad28a7","audio/archery/flight_pixel-v1.mp3":"3bb61aab","audio/archery/hit_a-v1.mp3":"00ea35c4","audio/archery/hit_b-v1.mp3":"95d1fb3d","audio/archery/lost-v1.mp3":"05b9b4ec","audio/archery/miss-v1.mp3":"0da1d118","audio/archery/nock-v1.mp3":"989d4865","audio/archery/release_a-v1.mp3":"9e688ba2","audio/archery/release_b-v1.mp3":"c725ef92","audio/archery/release_c-v1.mp3":"625bca8d","audio/archery/rim-v1.mp3":"c1488265","audio/archery/won-v1.mp3":"a18b01f3","audio/battle-1.m4a":"65bacacf","audio/battle-2.m4a":"b6f92533","audio/battle-3.m4a":"0f11bac4","audio/battle-4.m4a":"0a49204b","audio/battle-5.m4a":"36e1482f","audio/battle-6.m4a":"899a6645","audio/battle-7.m4a":"f271e17e","audio/battle-8.m4a":"90a0d57f","audio/battle-9.m4a":"f1fd0691","audio/cards/cover-v2.mp3":"7ea86184","audio/cards/finish-v2.mp3":"49079dec","audio/cards/flip_a-v2.mp3":"bc12b62f","audio/cards/flip_b-v2.mp3":"f2266b1c","audio/cards/flip_c-v2.mp3":"0863b431","audio/cards/flip_d-v2.mp3":"94d4d743","audio/cards/loss-v2.mp3":"e05cc811","audio/cards/miss-v2.mp3":"31a99b50","audio/cards/pair-v2.mp3":"1035574d","audio/cards/return-v2.mp3":"6dd7bae6","audio/cards/show-v2.mp3":"d48f41f6","audio/common/book-v1.mp3":"c62ac4d3","audio/common/close-v1.mp3":"67b85a4a","audio/common/confirm-v1.mp3":"36170cd0","audio/common/deny-v1.mp3":"d12c180a","audio/common/depart-v1.mp3":"4ab79d06","audio/common/failure-v1.mp3":"ca034b2b","audio/common/gold-v1.mp3":"02f7c531","audio/common/item-v1.mp3":"5715306b","audio/common/level-v1.mp3":"91879747","audio/common/open-v1.mp3":"b4c64d94","audio/common/page_a-v1.mp3":"b0a92a31","audio/common/page_b-v1.mp3":"3ed22e95","audio/common/pause-v1.mp3":"ce15addd","audio/common/record-v1.mp3":"cfcbc98b","audio/common/resume-v1.mp3":"3fbbd617","audio/common/retry-v1.mp3":"e63c49c2","audio/common/select-v1.mp3":"1c3d1132","audio/common/success-v1.mp3":"cb7fe549","audio/common/tab_a-v1.mp3":"4eac0667","audio/common/tab_b-v1.mp3":"ec9c219d","audio/common/tap_a-v1.mp3":"4712f8a4","audio/common/tap_b-v1.mp3":"9f793e2f","audio/common/tap_c-v1.mp3":"a224add8","audio/common/warning-v1.mp3":"4e13f38e","audio/costume/silk.m4a":"b267815a","audio/costume/weave.m4a":"95a5b095","audio/dance/finish-v2.mp3":"3c7bfd2e","audio/dance/jump-v2.mp3":"7d4bf981","audio/dance/miss-v2.mp3":"5b83c080","audio/dance/open-v2.mp3":"ffb4c746","audio/dance/point-v2.mp3":"88492e31","audio/dance/roof-v2.mp3":"3d6dbe4e","audio/dance/round-v2.mp3":"1006d87a","audio/dance/turn-v2.mp3":"954f1bc4","audio/frost-rise.mp3":"88debe8f","audio/inn-theme-2.mp3":"de4b79db","audio/inn-theme-3.mp3":"cd58d405","audio/inn-theme-4.mp3":"67d60e5f","audio/inn-theme-5.mp3":"94db9525","audio/inn-theme.mp3":"4001084b","audio/kart/best-v1.mp3":"4b14cac1","audio/kart/boost-v1.mp3":"e4f23c60","audio/kart/count-v1.mp3":"a7b616c9","audio/kart/crash-v1.mp3":"a4efe163","audio/kart/cut-v1.mp3":"edbff520","audio/kart/dirt-v1.mp3":"d933bfe9","audio/kart/double-v1.mp3":"f11bc5f8","audio/kart/drag-v1.mp3":"aac8cf8a","audio/kart/drift-v1.mp3":"a2716dc6","audio/kart/finish-v1.mp3":"48612de7","audio/kart/flip-v1.mp3":"c328d6b9","audio/kart/full-v1.mp3":"4080ea37","audio/kart/go-v1.mp3":"3980a5a7","audio/kart/hit-v1.mp3":"296158c8","audio/kart/intake-v1.mp3":"40f43c58","audio/kart/jet-v1.mp3":"eb4baf0b","audio/kart/lap-v1.mp3":"deb3ac63","audio/kart/link-v1.mp3":"935058c8","audio/kart/lose-v1.mp3":"17d47cdb","audio/kart/mini-v1.mp3":"089fa9f2","audio/kart/motor-v1.mp3":"4e4ce95a","audio/kart/roll-v1.mp3":"6dda148c","audio/kart/skid-v1.mp3":"e04b8257","audio/kart/stamp-v1.mp3":"589a2c56","audio/kart/start-v1.mp3":"83e54638","audio/kart/swipe-v1.mp3":"55cf1f57","audio/kart/tick-v1.mp3":"7962d951","audio/kart/timeout-v1.mp3":"468be99c","audio/kart/wind-v1.mp3":"b29a7f10","audio/kart/window-v1.mp3":"225a90be","audio/shisen/blocked-v1.mp3":"ccddc34e","audio/shisen/cancel-v1.mp3":"c70843ec","audio/shisen/finish-v1.mp3":"9afb49e4","audio/shisen/match_a-v1.mp3":"3e44b23a","audio/shisen/match_b-v1.mp3":"bf40fe3d","audio/shisen/match_c-v1.mp3":"9ad395e8","audio/shisen/pick_a-v1.mp3":"137208aa","audio/shisen/pick_b-v1.mp3":"e8cb1e1a","audio/shisen/pick_c-v1.mp3":"b082b43c","audio/shisen/ready-v1.mp3":"c6e9784d","audio/shisen/shuffle-v1.mp3":"ab85a7b9","audio/shisen/timeout-v1.mp3":"7bc1251b","audio/shop-1.m4a":"24cab566","audio/shop-2.m4a":"23a576ed","audio/shop-3.m4a":"4ac39966","audio/starlight.m4a":"8d1965e3","audio/sweep/brush_a-v3.mp3":"f7c72d03","audio/sweep/brush_b-v3.mp3":"01517e2f","audio/sweep/brush_c-v3.mp3":"7bb9d3c7","audio/sweep/stroke-v3.mp3":"9d218d09"};
-const BUILD='8d0325943b93';
+const BUILD='42555dc0ee86';
 // ===== ASSET HASH END =====
 // Every picture and font address carries a fingerprint of the file, so a changed file is fetched
 // at once and an unchanged one stays cached. Addresses written in this file are stamped by the tool;
@@ -17127,7 +17364,11 @@ const FACILITY_NAMES={inn:'여관',spring:'온천',sauna:'찜질방',restaurant:
 function facilityButton(key){
   const label=FACILITY_NAMES[key]+' 정보 보기';
   return '<button type="button" class="facility-info-button" data-act="facility-info" data-id="'+key
-    +'" aria-label="'+label+'" title="'+label+'" aria-haspopup="dialog"></button>';
+    +'" aria-label="'+label+'" title="'+label+'" aria-haspopup="dialog"></button>'
+    /* DEV_ONLY_START */
+    +facilityStaffButton(key)
+    /* DEV_ONLY_END */
+    ;
 }
 function facilityLevel(key){
   return {inn:state.inn,spring:state.hotSpringLevel,sauna:state.saunaLevel,restaurant:state.restaurantLevel,farm:state.farmLevel}[key];
@@ -18197,9 +18438,6 @@ function kitchenSide(){
     +'<div class="rh-stat"><span>이용 가능 인원</span><b>'+DINING.capacity(state)+'명</b></div>'
     +progress+'</section>'
     +upgrade+kitchenButton('요리 관리','manage','','rh-action rh-side-action rh-primary rh-manage')
-/* DEV_ONLY_START */
-    +'<button type="button" class="rh-action rh-side-action rh-employee" data-act="staff-book"'+(staffOpen(state)?'>직원 관리':' disabled>직원 관리<small>잠김</small>')+'</button>'
-/* DEV_ONLY_END */
     +'<button type="button" class="rh-panel rh-sales"'+kitchenAction('sales')+'><header><h2>판매 현황</h2><span aria-hidden="true">›</span></header>'
     +'<div class="rh-stat"><span>오늘 판매</span><b>'+today.quantity+'개</b></div>'
     +'<div class="rh-stat"><span>총매출</span><b>'+today.gold.toLocaleString('ko-KR')+' G</b></div></button>';
@@ -19351,6 +19589,9 @@ function openBathFacility(key){
       +(canBuild()?'':' disabled')+'>'+(level+1)+'레벨 업그레이드</button></section></div>';
   }
   openInfoPanel(id,name+' 정보',content,next?key:'');
+  /* DEV_ONLY_START */
+  if(!next)$('#layer .inn-close').insertAdjacentHTML('beforebegin',facilityStaffButton(key));
+  /* DEV_ONLY_END */
   fitInnInfo();
   document.fonts.ready.then(fitInnInfo);
   $('#layer .inn-close').focus({preventScroll:true});
@@ -19807,9 +20048,6 @@ function viewInn(){
   const slots=rooms.map(content=>'<div class="register-slot">'+content+'</div>').join('');
   return yardArrow(inYard)+'<section class="lodging-panel" aria-labelledby="lodging-title"><header class="lodging-header">'
     +'<h2 id="lodging-title">'+ICO.key+'손님 현황</h2>'
-/* DEV_ONLY_START */
-    +staffEntry()
-/* DEV_ONLY_END */
     +'<p class="room-count">'+ICO.bed+'객실 <b>'
     +occupied+' / '+capacity+'</b></p></header><div class="guest-register"><div class="guests">'+slots+'</div></div></section>';
 }
@@ -21075,7 +21313,7 @@ function highlightShopBalance(key){
 const SHOP_TICKET='<img class="currency-icon" src="img/currency/inn-voucher.webp?h=7e5e8340" alt="" draggable="false">';
 function shopArt(src){return '<img src="'+asset(src)+'" alt="" draggable="false">';}
 const COSTUME_ORB='<img class="currency-icon" src="img/shop/costume-orb.webp?h=a47299e1" alt="" draggable="false">';
-const MAGIC_PIECE='<img class="currency-icon" src="img/shop/icon-piece.webp?h=40c1b9f8" alt="" draggable="false">';
+const MAGIC_PIECE='<img class="currency-icon" src="img/shop/icon-piece.webp?h=98dca1d5" alt="" draggable="false">';
 // 뽑기 화면의 장면. 자리는 그림의 가로·세로 %다. glows는 등불 [x,y,너비], stars는 반짝이는 별, motes는 떠다니는 빛이다.
 // 진주빛 한 벌을 전시할 때만 책 읽는 그림을 쓴다. 그 밖의 의상은 빈 카페에 입혀 세운다.
 const COSTUME_SCENE=newestTop(COSTUME_POOLS)?.series==='pearl'?'pearl':'costume';
@@ -21308,21 +21546,149 @@ function shopCostumeView(){
     pulls:pull(1,'1회')+pull(5,'5+1회')});
 }
 /* DEV_ONLY_START */
-function staffEntry(){
-  if(!staffOpen(state))return '';
-  const warn=state.staffAlerts?.length;
-  return '<button type="button" class="staff-entry" data-act="staff-book"'+(warn?' data-warn':'')+'>직원 관리'+(warn?' !':'')+'</button>';
+function staffWorkBonus(f,tier){
+  if(tier<1)return '생활 스킬만 적용';
+  const info=f==='농장'?['자동 수확','빈 밭 알림','자동 심기','전설까지 심기 · 매일 작물 5개']:
+    f==='식당'?['자동 진열','품절 알림','자동 요리','무료 강화 · 매일 요리 5개']:
+    ['팁 20%','다른 시설 방문 +10%p','재료 선물 3%','매일 재료 5개'];
+  if(tier>=3&&state.staffAuto[f])info[2]+=state.staffAuto[f].enabled?' 켜짐':' 꺼짐';
+  return info.slice(0,tier).join(' · ');
 }
-function openStaffBook(party=false){
-  if(!activeWriter())return;
-  if(party?(!crewLimit(state.battle)||!crewEditable(state.battle)):!staffOpen(state))return;
-  const b=state.battle,owned=id=>state.staff[id],fns=['농장','식당'];
-  const roster=STAFF.filter(d=>owned(d.id)).sort((a,b)=>b.tier-a.tier);
-  let selected=roster[0]?.id,mode='';
+function staffWorkNotice(f){
+  return state.staffAlerts.includes(f)?(f==='농장'?'빈 밭':'품절'):'';
+}
+function facilityStaffButton(key){
+  const f=FACILITY_NAMES[key];
+  if(!staffOpen(state)||!STAFF_FACILITIES.includes(f)||!staffCapacity(state,f))return '';
+  return '<button type="button" class="register-button shift-open" data-act="facility-staff" data-id="'+key
+    +'" aria-haspopup="dialog" aria-label="'+f+' 직원 배치"'+(staffWorkNotice(f)?' data-unread':'')+'>직원 <span>'+staffAt(state,f).length+'/'+staffCapacity(state,f)+'</span></button>';
+}
+function syncFacilityStaff(){
+  const button=$('#layer .shift-open');
+  if(!button)return;
+  const f=FACILITY_NAMES[button.dataset.id],count=button.querySelector('span');
+  const text=staffAt(state,f).length+'/'+staffCapacity(state,f);
+  if(count.textContent!==text)count.textContent=text;
+  const notice=staffWorkNotice(f);
+  button.toggleAttribute('data-unread',!!notice);
+  const alert=$('#facility-popup .shift-notice');
+  if(alert&&alert.textContent!==notice)alert.textContent=notice;
+  for(const el of document.querySelectorAll('#facility-popup [data-supply]')){
+    const n=String(countOf(state.guestWorld.items[el.dataset.supply]));
+    if(el.textContent!==n)el.textContent=n;
+  }
+}
+// 원래 시설 화면과 선택한 밭·조리대는 그대로 둔다. 근무지 변경은 이 시설의 명단에서만 한다.
+function openFacilityStaff(key){
+  const layer=$('#layer'),f=FACILITY_NAMES[key];
+  if(layer.hidden||openingGuest||$('#facility-popup')||!staffOpen(state)||!staffCapacity(state,f))return;
+  const popup=document.createElement('dialog');
+  popup.id='facility-popup';
+  popup.className='sheet facility-popup shift-popup';
+  popup.setAttribute('aria-labelledby','shift-title');
+  popup.innerHTML=infoHeading('shift-title',f+' 직원','facility-close')+'<div class="shift-body"></div>';
+  layer.appendChild(popup);
+  const body=popup.querySelector('.shift-body');
+  const cfg=state.staffAuto[f],farm=f==='농장',autoName=farm?'자동 심기':'자동 요리';
+  let auto=false;
+  const button=(key,label,attrs='')=>'<button type="button" class="register-button" data-shift="'+esc(key)+'" '+attrs+'>'+label+'</button>';
+  const pressed=on=>'aria-pressed="'+!!on+'"';
+  function roster(){
+    const current=staffAt(state,f),cap=staffCapacity(state,f);
+    const list=STAFF.filter(d=>state.staff[d.id]&&d.places.includes(f))
+      .sort((a,b)=>current.includes(b.id)-current.includes(a.id)||b.tier-a.tier);
+    const rows=list.map(d=>{
+      const me=state.staff[d.id],here=me.place===f,name=staffName(d,me.star);
+      const action=here?'해제':me.place?'이동':'배치';
+      return '<div class="shift-row"'+(here?' data-here':'')+'><img src="'+staffFace(d,me.star)+'" alt="">'
+        +'<div><strong>'+esc(name)+'</strong><small>'+me.star+'성 · '+(me.place?me.place+' 근무 중':'미배치')+'</small></div>'
+        +button('place-'+d.id,action,'aria-label="'+esc(name+' '+action)+'"'+(!here&&current.length>=cap?' disabled':''))+'</div>';
+    }).join('');
+    return '<div class="shift-tools"><h3>근무 중 '+current.length+' / '+cap+'명</h3><span class="shift-notice"></span>'
+      +(cfg?button('auto',autoName+' 설정'):'')+'</div>'
+      +(rows||'<p>배치할 수 있는 직원이 없습니다.</p>');
+  }
+  function settings(){
+    const tier=staffTier(state,f),max=tier>=4?6:4,grades=[...GUEST_RARITIES].slice(0,max);
+    const options=farm?FARM_SEEDS.slice(0,max):
+      [...new Set(RECIPE_CATALOG.filter(r=>grades.includes(r.grade)).flatMap(r=>r.materials.map(m=>m.id)))].map(id=>ITEM_CATALOG.get(id));
+    return '<div class="shift-tools"><h3>'+autoName+' 설정</h3><span class="shift-notice"></span>'
+      +button('toggle',cfg.enabled?'켜짐':'꺼짐',pressed(cfg.enabled)+(tier<3?' disabled':''))
+      +button('back','돌아가기')+'</div>'
+      +'<p>'+(tier<3?'전설 이상 직원 배치 시 사용할 수 있어요.':staffWorkBonus(f,tier))+'</p>'
+      +'<p>허용한 등급과 재료로 도감 순서대로 진행해요. '+(farm?'씨앗을 1개씩 써요.':'골드와 재료가 소모돼요.')+' 오프라인은 최대 24시간이에요.</p>'
+      +'<h3>'+(farm?'씨앗':'요리')+' 등급</h3><div class="team-options">'+grades.map(g=>button('grade-'+g,g,pressed(cfg.grades.includes(g)))).join('')
+      +'</div><h3>'+(farm?'사용할 씨앗':'사용할 재료')+'</h3><div class="team-options">'+options.map(m=>button('item-'+m.id,
+        (farm?m.grade+' 씨앗':esc(m.name))+' (<span data-supply="'+esc(m.id)+'">'+countOf(state.guestWorld.items[m.id])+'</span>)',pressed(!cfg.blocked.includes(m.id)))).join('')+'</div>';
+  }
+  function show(focus='',reset=false){
+    const y=reset?0:body.scrollTop;
+    body.innerHTML=auto?settings():roster();
+    syncFacilityStaff();
+    body.scrollTop=y;
+    if(focus){
+      const next=body.querySelector('[data-shift="'+CSS.escape(focus)+'"]');
+      next?.focus({preventScroll:true});
+      if(focus.startsWith('place-'))next?.scrollIntoView({block:'nearest'});
+    }
+  }
+  body.onclick=e=>{
+    const el=e.target.closest('button[data-shift]');
+    if(!el||el.disabled||!activeWriter()||writeFailed||restoring||!staffOpen(state))return;
+    const action=el.dataset.shift,i=action.indexOf('-'),arg=action.slice(i+1);
+    if(action==='auto'||action==='back'){
+      auto=action==='auto';
+      return show(auto?'back':'auto',true);
+    }
+    if(action.startsWith('place-')){
+      const me=state.staff[arg];
+      if(!me||!staffAssign(state,arg,me.place===f?'':f))return;
+      for(const place of ['농장','식당'])if(staffTier(state,place)<2)staffAlert(state,place,false);
+    }else if(auto&&action==='toggle'&&staffTier(state,f)>=3)cfg.enabled=!cfg.enabled;
+    else if(auto&&(action.startsWith('grade-')||action.startsWith('item-'))){
+      const list=action.startsWith('grade-')?cfg.grades:cfg.blocked;
+      if(list.includes(arg))list.splice(list.indexOf(arg),1);else list.push(arg);
+    }else return;
+    staffJobs(state,state.t,Date.now());
+    save(lastTick);
+    syncTabs();
+    show(action,action.startsWith('place-')&&state.staff[arg].place===f);
+  };
+  popup.addEventListener('close',()=>popup.remove(),{once:true});
+  show();
+  popup.showModal();
+  scaleDialog();
+}
+// 직원 탭과 전투 편성 창은 같은 명단·정보 카드를 쓰고, 각자의 선택과 스크롤을 유지한다.
+function viewStaff(party=false){
+  return '<section class="team-book" '+(party?'aria-labelledby="team-title"':'aria-label="직원"')+'></section>';
+}
+function openPartyBook(){
+  if(!staffOpen(state)||!activeWriter())return;
+  openModal(viewStaff(true),'team-title','동료 편성 닫기');
+  mountStaffBook($('#layer .team-book'),true);
+}
+function mountStaffBook(book,party=false){
+  const b=state.battle,owned=id=>state.staff[id];
+  const members=STAFF.filter(d=>owned(d.id)).sort((a,b)=>b.tier-a.tier);
+  // 등급 선택은 직원 탭을 보는 동안만 유지한다. 편성 창은 항상 전체 명단이다.
+  const groups=new Map([['전체',members]]);
+  for(const [grade] of STAFF_GRADES)groups.set(grade,members.filter(d=>d.grade===grade));
+  let filter=party?'전체':book.dataset.staffGrade;
+  if(!groups.get(filter)?.length)filter='전체';
+  let roster=groups.get(filter);
+  let selected=roster.find(d=>d.id===book.dataset.selected)?.id??roster[0]?.id;
   const btn=(act,label,opts='')=>'<button type="button" data-staff="'+esc(act)+'" '+opts+'>'+label+'</button>';
   const pressed=x=>'aria-pressed="'+!!x+'"';
   const locked=x=>x?'disabled':'';
   const num=n=>Number(n.toFixed(2)).toLocaleString('ko-KR');
+  function gradeMarks(){
+    const marks=Array.from(groups,([grade,items])=>{
+      const color=gradePalette.get(grade)?.shine||'#f3d8a6';
+      return btn('grade-'+grade,grade,pressed(filter===grade)+' '+locked(!items.length)+' style="color:'+color+'"');
+    });
+    return '<div class="staff-marks" role="group" aria-label="직원 등급">'+marks.join('')+'</div>';
+  }
   function skillInfo(def,i){
     const life=i<def.life.length,slot=life?i:i-def.life.length;
     const [name,text]=(life?def.life:def.skills)[slot];
@@ -21343,120 +21709,164 @@ function openStaffBook(party=false){
       +(s.needs?'<div class="crew-requirement">'+(s.ready?'해금 완료':'해금 조건')+' · '+s.needs+'</div>':'')+'</section>';
     dialog.showModal();
   }
-  function ability(f,tier){
-    if(tier<1)return '생활 스킬만 적용';
-    let info=f==='농장'?['자동 수확','빈 밭 알림','자동 심기','전설까지 심기 · 매일 작물 5개']:
-      f==='식당'?['자동 진열','품절 알림','자동 요리','무료 강화 · 매일 요리 5개']:
-      ['팁 20%','다른 시설 방문 +10%p','재료 선물 3%','매일 재료 5개'];
-    return info.slice(0,tier).join(' · ');
-  }
   function details(def){
-    if(!def)return '<div class="team-empty">보유한 직원이 없습니다.</div>';
+    if(!def)return '<div class="team-empty"><div class="team-row">보유한 직원이 없습니다.</div></div>';
     const {id,places,grade,tier}=def,me=owned(id),name=staffName(def,me.star);
     const {star,lv,atk,hp,progress,need}=staffStats(state,id),cost=STAFF_COST[star];
     const skills=Array.from({length:def.life.length+def.skills.length},(_,i)=>skillButton(def,i));
     const stars='<div class="crew-stars" role="img" aria-label="'+star+'성">'+[1,2,3].map(n=>'<i class="crew-star'+(n<=star?' lit':'')+'"></i>').join('')+'</div>';
-    const badges=places.map(f=>'<span class="crew-job">'+(f==='농장'?'<img src="img/farm/meadow/wheat.webp?h=e5cfcb7a" alt="">':'')+f+'</span>').join('');
     const art=STAFF_FIGURES[id]?.[star],work={농장:'farm',식당:'restaurant',온천:'onsen',찜질방:'sauna'}[me.place];
     const pose=art?.[work]?work:'idle';
     const sheet=art?.[pose];
     const figure=sheet?'<span class="crew-art crew-'+id+'" style="background-image:url('+sheet+')"></span>':
       '<img class="crew-original" src="'+def.art+'" alt="">';
-    const assignment=places.map(f=>{
-      const n=staffAt(state,f).length,cap=staffCapacity(state,f),here=me.place===f;
-      return btn('place-'+f,f+' '+(here?'해제':cap?'배치':'미건설')+' '+n+'/'+cap,pressed(here)+' '+locked(!here&&n>=cap));
-    }).join('');
-    const inCrew=b.crew?.includes(id),limit=crewLimit(b);
-    const crew=btn('crew',inCrew?'편성 해제':'동료로 편성',pressed(inCrew)+' '+locked(!inCrew&&b.crew?.length>=limit));
-    const status=me.place?me.place+' 근무 중':'대기 중';
-    return '<div class="crew-view"><article class="crew-card" aria-label="'+esc(name)+' 직원 정보" data-pose="'+pose+'"'+(me.place?' data-working':'')+'>'
-      +'<div class="crew-top"><div class="crew-places">'+badges+'</div>'+stars+'<span class="crew-grade" style="--grade:'+gradePalette.get(grade).shine+'">'+grade+'</span></div>'
-      +'<div class="crew-stage" aria-hidden="true">'+figure+'</div><div class="crew-status">'+status+'</div>'
-      +'<div class="crew-id"><h3 class="crew-name'+(name.length>7?' crew-long':'')+'">'+esc(name)+'</h3><span class="crew-level">Lv. '+lv+'</span></div>'
-      +'<div class="crew-bottom"><div class="crew-values"><div><i class="crew-heart" aria-hidden="true"></i>체력<strong>'+num(hp)+'</strong></div>'
-      +'<div><img class="crew-sword" src="img/battle/sword-1.webp?h=1444c010" alt="">공격력<strong>'+num(atk)+'</strong></div></div>'
-      +'<div class="crew-grid'+(skills.length>4?' crew-six':'')+'" role="group" aria-label="스킬">'+skills.join('')+'</div></div></article>'
-      +'<div class="crew-side"><section><div class="crew-caption"><strong>'+(party?'동료 편성':'근무지')+'</strong><b>'
-      +(party?(b.crew?.length||0)+' / '+limit+'명':me.place||'미배치')+'</b></div>'
-      +(party?crew:assignment)
-      +(party?'<p>'+((b.crew||[]).map(key=>esc(staffName(STAFF_BY_ID.get(key),owned(key).star))).join(', ')||'편성한 동료가 없습니다.')+'</p>':
-        me.place?'<p>'+ability(me.place,tier)+(me.day===kstDay()?' · 오늘 보상 지급 완료':'')+'</p>':'')+'</section>'
-      +'<section><div class="crew-caption"><strong>성장</strong><b>Lv. '+lv+'</b></div>'
-      +'<div class="crew-line"><span>경험치</span><b>'+(lv===KEEPER_MAX_LEVEL?'최고 레벨':num(progress)+' / '+need)+'</b></div>'
+
+    const inCrew=b.crew?.includes(id);
+    const gradeBadge='<span class="crew-grade" style="--grade:'+gradePalette.get(grade).shine+'">'+grade+'</span>';
+    const values='<div class="crew-values"><div><i class="crew-heart" aria-hidden="true"></i>체력<strong>'+num(hp)+'</strong></div>'
+      +'<div><img class="crew-sword" src="img/battle/sword-1.webp?h=1444c010" alt="">공격력<strong>'+num(atk)+'</strong></div></div>';
+    const maxed=lv>=state.keeper.lv&&lv<KEEPER_MAX_LEVEL;
+    const level='<div class="crew-line"><span>'+(!party&&maxed?'주인 레벨 제한':'경험치')+'</span><b>'+(lv===KEEPER_MAX_LEVEL?'최고 레벨':num(progress)+' / '+need)+'</b></div>'
       +'<progress max="'+need+'" value="'+Math.min(progress,need)+'" aria-label="직원 경험치"></progress>'
-      +(lv>=state.keeper.lv&&lv<KEEPER_MAX_LEVEL?'<small>주인 레벨 제한</small>':'')
-      +'<div class="crew-line"><span>조각</span><b>'+me.pieces+(cost?' / '+cost:'')+'</b></div>'
-      +(cost?btn('evolve',(star+1)+'성 진화',locked(me.pieces<cost)):'<div class="crew-last">최종 진화</div>')
-      +'<small>2성 능력치 +'+(STAFF_STAR[2]-100)+'% · 3성 +'+(STAFF_STAR[3]-100)+'%</small></section></div></div>';
+      +(party&&maxed?'<small>주인 레벨 제한</small>':'');
+    const targetStars=party||!cost?'':'<span class="evolve-stars" aria-hidden="true">'+'<i class="crew-star"></i>'.repeat(star+1)+'</span>';
+    const evolve=cost?btn('evolve',targetStars+(star+1)+'성 진화',locked(me.pieces<cost)):'<div class="crew-last">최종 진화</div>';
+    const poseAttr=' data-pose="'+pose+'"'+(me.place?' data-working':'');
+    const title='<h3 class="crew-name'+(name.length>7?' crew-long':'')+'">'+esc(name)+'</h3>';
+    if(party){
+      const gains='<small>2성 능력치 +'+(STAFF_STAR[2]-100)+'% · 3성 +'+(STAFF_STAR[3]-100)+'%</small>';
+      const badges=places.map(f=>'<span class="crew-job">'+(f==='농장'?'<img src="img/farm/meadow/wheat.webp?h=e5cfcb7a" alt="">':'')+f+'</span>').join('');
+      const limit=crewLimit(b),status=me.place?me.place+' 근무 중':'대기 중';
+      const crew=btn('crew',inCrew?'편성 해제':'동료로 편성',pressed(inCrew)+' '+locked(!inCrew&&b.crew?.length>=limit));
+      return '<div class="crew-view"><article class="crew-card" aria-label="'+esc(name)+' 직원 정보"'+poseAttr+'>'
+        +'<div class="crew-top"><div class="crew-places">'+badges+'</div>'+stars+gradeBadge+'</div>'
+        +'<div class="crew-stage" aria-hidden="true">'+figure+'</div><div class="crew-status">'+status+'</div>'
+        +'<div class="crew-id">'+title+'<span class="crew-level">Lv. '+lv+'</span></div>'
+        +'<div class="crew-bottom">'+values+'<div class="crew-grid'+(skills.length>4?' crew-six':'')+'" role="group" aria-label="스킬">'+skills.join('')+'</div></div></article>'
+        +'<div class="crew-side"><section><div class="crew-caption"><strong>동료 편성</strong><b>'+(b.crew?.length||0)+' / '+limit+'명</b></div>'
+        +crew+'<p>'+((b.crew||[]).map(key=>esc(staffName(STAFF_BY_ID.get(key),owned(key).star))).join(', ')||'편성한 동료가 없습니다.')+'</p></section>'
+        +'<section><div class="crew-caption"><strong>성장</strong><b>Lv. '+lv+'</b></div>'+level
+        +'<div class="crew-line"><span>조각</span><b>'+me.pieces+(cost?' / '+cost:'')+'</b></div>'+evolve+gains+'</section></div></div>';
+    }
+    const turn=(dir,label)=>roster.length<2?'':btn(dir,'','class="staff-turn" aria-label="'+label+' 직원" aria-keyshortcuts="'+(dir==='prev'?'ArrowLeft':'ArrowRight')+'"');
+    const group=(label,icons)=>'<div class="staff-group" role="group" aria-label="'+label+' 스킬"><h3>'+label+' 스킬</h3>'
+      +'<div class="crew-grid">'+icons.join('')+'</div></div>';
+    const workText=[me.place?me.place+' 근무 중':'미배치',staffWorkNotice(me.place),inCrew?'전투 편성 중':''].filter(Boolean).join(' · ');
+    return '<article class="staff-profile" aria-label="'+esc(name)+' 직원 정보"'+poseAttr+'>'
+      +'<div class="staff-scene"><div class="staff-identity">'+gradeBadge+title+'</div>'
+      +turn('prev','이전')+'<div class="staff-figure" aria-hidden="true">'+figure+'</div>'+turn('next','다음')
+      +'<div class="staff-rank">'+stars+'<div class="staff-shards" aria-label="직원 조각">'+MAGIC_PIECE
+      +staffMeter({star,total:me.pieces},true)+'</div></div></div>'
+      +'<div class="staff-sheet"><div class="staff-panel staff-stats">'+values
+      +'<div class="staff-level"><strong>Lv. '+lv+'</strong>'+level+'</div></div>'
+      +'<div class="staff-panel staff-details">'
+      +'<div class="staff-abilities">'+group('생활',skills.slice(0,def.life.length))+group('전투',skills.slice(def.life.length))+'</div>'
+      +'<div class="staff-work"><div class="staff-work-head"><h3>근무지</h3><span>'+workText+'</span></div>'
+      +(me.place?'<p>'+staffWorkBonus(me.place,tier)+(me.day===kstDay()?' · 오늘 보상 지급 완료':'')+'</p>':'')+'</div>'
+      +'<div class="staff-upgrade">'+evolve+'</div>'+gradeMarks()+'</div></div></article>';
   }
-  function settings(f){
-    const farm=f==='농장',title=farm?'자동 심기 설정':'자동 요리 설정';
-    const tier=staffTier(state,f),cfg=state.staffAuto[f],max=tier>=4?6:4;
-    const grades=[...GUEST_RARITIES].slice(0,max);
-    const options=farm?FARM_SEEDS.slice(0,max):
-      [...new Set(RECIPE_CATALOG.filter(r=>grades.includes(r.grade)).flatMap(r=>r.materials.map(m=>m.id)))].map(id=>ITEM_CATALOG.get(id));
-    return '<div class="team-row team-spread team-caption"><h2>'+title+'</h2>'
-      +btn('toggle',cfg.enabled?'켜짐':'꺼짐',pressed(cfg.enabled)+' '+locked(tier<3))+'</div>'
-      +'<p>'+f+' 근무 · '+(staffAt(state,f).map(id=>staffName(STAFF_BY_ID.get(id),owned(id).star)).join(', ')||'없음')+'</p>'
-      +'<p class="team-note">'+(tier<3?'전설 이상 직원 배치 시 사용할 수 있어요.':ability(f,tier))+'</p>'
-      +'<p class="team-note">허용한 등급과 재료로 도감 순서대로 진행해요. '+(farm?'씨앗을 1개씩 써요.':'골드와 재료가 소모돼요.')+' 오프라인은 최대 24시간이에요.</p>'
-      +'<div class="team-buttons" style="margin-top:16px"><h3>'+(farm?'씨앗':'요리')+' 등급</h3><div class="team-options">'+grades.map(g=>btn('grade-'+g,g,pressed(cfg.grades.includes(g)))).join('')
-      +'</div><h3>'+(farm?'사용할 씨앗':'사용할 재료')+'</h3><div class="team-options">'+options.map(m=>btn('item-'+m.id,
-        (farm?m.grade+' 씨앗':esc(m.name)+' · '+m.grade)+' ('+countOf(state.guestWorld.items[m.id])+')',pressed(!cfg.blocked.includes(m.id)))).join('')+'</div></div>';
+  // 맨 앞과 끝도 이웃으로 두고, 편성 창은 기존 세로 명단을 쓴다.
+  let pairSide=1;
+  function slot(index,center){
+    const n=roster.length,offset=(index-center+n)%n;
+    if(n===2&&offset)return pairSide;
+    return offset>n/2?offset-n:offset;
   }
-  function show(reset=false){
-    const left=$('.team-list')?.scrollTop||0,top=reset?0:$('.team-page')?.scrollTop||0;
-    const tabs=btn('list','명단',pressed(!mode))+(party?'':fns.map(f=>btn('mode-'+f,f+(state.staffAlerts?.includes(f)?(f==='농장'?' · 빈 밭':' · 품절'):''),pressed(mode===f))).join(''));
-    const cards=roster.map(d=>{
+  function show(reset=false,distance=0){
+    const top=reset?0:book.querySelector('.team-page')?.scrollTop||0;
+    const left=party?book.querySelector('.team-list')?.scrollTop||0:0;
+    const center=roster.findIndex(d=>d.id===selected);
+    // 연속 입력은 지금 보이는 위치에서 이어서 이동한다.
+    let shift=0;
+    if(distance&&!reducedCharacterMotion.matches){
+      const belt=book.querySelector('.staff-belt'),rail=belt.parentElement;
+      const step=rail.clientWidth/Number(getComputedStyle(rail).getPropertyValue('--cols'));
+      shift=belt.getBoundingClientRect().left-rail.getBoundingClientRect().left+distance*step;
+    }
+    let focus=book.contains(document.activeElement)?document.activeElement.dataset.staff:null;
+    if(!party&&reset&&focus?.startsWith('pick-'))focus='pick-'+selected;
+    book.dataset.selected=selected||'';
+    if(!party)lastSig=sigOf();
+    const cards=roster.map((d,index)=>{
       const me=owned(d.id);
+      if(!party){
+        const name=staffName(d,me.star),lv=staffStats(state,d.id).lv;
+        const ready=STAFF_COST[me.star]&&me.pieces>=STAFF_COST[me.star];
+        const label=[name,d.grade,me.star+'성','레벨 '+lv,me.place||'미배치',ready?'진화 가능':''].filter(Boolean).join(' · ');
+        return btn('pick-'+d.id,'<img src="'+staffFace(d,me.star)+'" alt=""><small>Lv.'+lv+'</small>'
+          +(me.place?'<em>'+esc(me.place)+'</em>':'')+'<span>'+esc(name)+'</span>',
+          pressed(selected===d.id)+' tabindex="'+(index===center?0:-1)+'" aria-label="'+esc(label)+'" style="--slot:'+slot(index,center)+';--tone:'+gradePalette.get(d.grade).shine+'"'+(ready?' data-ready':''));
+      }
       return btn('pick-'+d.id,'<img src="'+staffFace(d,me.star)+'" alt=""><span>'+esc(staffName(d,me.star))+'</span><small>'+d.grade+' · Lv.'+
         staffStats(state,d.id).lv+' · '+(party&&b.crew?.includes(d.id)?'편성 중':me.place||'대기')+'</small>',
-        pressed(!mode&&selected===d.id)+' style="--tone:'+gradePalette.get(d.grade).shine+'"');
+        pressed(selected===d.id)+' style="--tone:'+gradePalette.get(d.grade).shine+'"');
     }).join('');
-    const html='<section class="team-book"><header class="team-top team-row"><h2 id="team-title">'+(party?'동료 편성':'직원 관리')+'</h2>'
-      +'<span class="team-count">'+roster.length+' / '+STAFF.length+'명</span><nav class="team-tabs">'+tabs+'</nav>'
-      +'<button type="button" data-act="close" aria-label="닫기">닫기</button></header>'
-      +'<div class="team-content"><div class="team-list">'+cards+'</div>'
-      +'<section class="team-page">'+(mode?settings(mode):details(STAFF_BY_ID.get(selected)))+'</section></div>'
-      +'<dialog class="crew-dialog" aria-labelledby="staff-skill-name"></dialog></section>';
-    openModal(html,'team-title','직원 창 닫기');
-    const book=$('.team-book'),dialog=book.querySelector('.crew-dialog');
-    book.querySelector('.team-list').scrollTop=left;
+    const list='<div class="team-list">'+(party?cards:'<div class="staff-belt">'+cards+'</div>')+'</div>';
+    const page='<section class="team-page">'+details(STAFF_BY_ID.get(selected))+'</section>';
+    const move=(dir,label)=>roster.length<2?'':btn('rail-'+dir,'','class="staff-turn" aria-label="명단에서 '+label+' 직원 선택"');
+    const strip=!party&&cards?'<div class="staff-strip">'+move('prev','이전')+list+move('next','다음')+'</div>':'';
+    const header=party?'<header class="team-top team-row"><h2 id="team-title">동료 편성</h2>'
+      +'<span class="team-count">'+roster.length+' / '+STAFF.length+'명</span><nav class="team-tabs">'+btn('list','명단',pressed(true))+'</nav>'
+      +'<button type="button" data-act="close" aria-label="닫기">닫기</button></header>':'';
+    book.innerHTML=header
+      +'<div class="team-content">'+(party?list+page:page+strip)+'</div>'
+      +'<dialog class="crew-dialog" aria-labelledby="staff-skill-name"></dialog>';
+    if(party)book.querySelector('.team-list').scrollTop=left;
+    if(shift)book.querySelector('.staff-belt').animate(
+      [{transform:'translateX('+shift+'px)'},{transform:'none'}],{duration:240,easing:'cubic-bezier(.22,.75,.25,1)'});
     book.querySelector('.team-page').scrollTop=top;
-    book.onclick=e=>{
-      if(e.target===dialog){dialog.close();return;}
-      const el=e.target.closest('[data-staff]');
-      if(!el)return;
-      e.stopPropagation();
-      if(!activeWriter())return;
-      const key=el.dataset.staff,i=key.indexOf('-'),cmd=i<0?key:key.slice(0,i),arg=key.slice(i+1);
-      if(cmd==='skill')return skillDialog(book,+arg);
-      if(cmd==='hide')return dialog.close();
-      if(cmd==='pick'){selected=arg;mode='';return show(true);}
-      if(cmd==='mode'||cmd==='list'){mode=cmd==='list'?'':arg;return show(true);}
-      if(cmd==='crew'){
-        if(!party||!staffToggleCrew(state,selected))return;
-      }else if(cmd==='place'){
-        if(!staffAssign(state,selected,owned(selected).place===arg?'':arg))return;
-        for(const f of fns)if(staffTier(state,f)<2)staffAlert(state,f,false);
-      }else if(cmd==='evolve'){
-        if(!staffEvolve(state,selected))return;
-      }else if(mode){
-        const cfg=state.staffAuto[mode];
-        if(cmd==='toggle'&&staffTier(state,mode)>=3)cfg.enabled=!cfg.enabled;
-        else if(cmd==='grade'||cmd==='item'){
-          const list=cmd==='grade'?cfg.grades:cfg.blocked;
-          if(list.includes(arg))list.splice(list.indexOf(arg),1);else list.push(arg);
-        }else return;
-      }else return;
-      staffJobs(state,state.t,Date.now());
-      save(lastTick);
-      if(party)battleView?.scene?.draw();
-      show();
-    };
-    book.querySelector('[data-act="close"]').focus({preventScroll:true});
+    if(focus)book.querySelector('[data-staff="'+CSS.escape(focus)+'"]:enabled')?.focus({preventScroll:true});
   }
+  // 가로로 넘긴 직후의 첫 탭이 브라우저의 관성 스크롤 중단으로 소모되지 않게 한다.
+  if(!party)book.ontouchmove=e=>{
+    if(!pageSwipe||!e.cancelable||e.touches.length!==1||!book.contains(pageSwipe.spread))return;
+    const t=e.touches[0],panel=pageSwipe.spread.closest('.team-page');
+    if(Math.abs(t.clientX-pageSwipe.x)>Math.abs(t.clientY-pageSwipe.y)||panel.scrollHeight<=panel.clientHeight)e.preventDefault();
+  };
+  book.onclick=e=>{
+    const dialog=book.querySelector('.crew-dialog');
+    if(e.target===dialog){dialog.close();return;}
+    const el=e.target.closest('[data-staff]');
+    if(!el)return;
+    e.stopPropagation();
+    if(!activeWriter()||writeFailed||restoring)return;
+    const key=el.dataset.staff,i=key.indexOf('-'),cmd=i<0?key:key.slice(0,i),arg=key.slice(i+1);
+    if(cmd==='skill')return skillDialog(book,+arg);
+    if(cmd==='hide')return dialog.close();
+    if(!party&&cmd==='grade'){
+      if(arg===filter||!groups.get(arg)?.length)return;
+      filter=arg;
+      book.dataset.staffGrade=filter;
+      roster=groups.get(filter);
+      if(!roster.some(d=>d.id===selected))selected=roster[0].id;
+      pairSide=1;
+      return show(true);
+    }
+    const action=cmd==='rail'?arg:cmd;
+    if(!party&&(action==='prev'||action==='next'||action==='pick')){
+      const i=roster.findIndex(d=>d.id===selected),n=roster.length;
+      const distance=action==='pick'?slot(roster.findIndex(d=>d.id===arg),i):(action==='prev'?-1:1);
+      if(!distance||n<2)return;
+      // 보유 직원이 두 명이어도 방금 본 초상화는 화살표 반대편으로 빠진다.
+      if(n===2)pairSide=-distance;
+      selected=roster[(i+distance+n)%n].id;
+      return show(true,distance);
+    }
+    if(party&&cmd==='pick'){selected=arg;return show(true);}
+    if(party&&cmd==='list')return show(true);
+    if(cmd==='crew'){
+      if(!party||!staffToggleCrew(state,selected))return;
+    }else if(cmd==='evolve'){
+      if(!staffEvolve(state,selected))return;
+    }else return;
+    staffJobs(state,state.t,Date.now());
+    save(lastTick);
+    if(party)battleView?.scene?.draw();
+    else syncTabs();
+    show();
+  };
   show();
+  if(party)book.querySelector('[data-act="close"]').focus({preventScroll:true});
 }
 // 직원 탭을 볼 때만 영상을 받고, 결과나 다른 창을 열면 재생을 멈춘다.
 function syncStaffFilm(){
@@ -21510,15 +21920,12 @@ function setStaffMeter(meter,value){
   meter.querySelector('i').style.width=Math.min(100,value*100/need)+'%';
   meter.dataset.ready=String(value>=need);
 }
-function staffPieceIcon(item){
-  return item.id==='wizard'?'<img class="currency-icon" src="'+WIZARD_SHARD+'" alt="" draggable="false">':MAGIC_PIECE;
-}
 function showStaffResults(draws){
   const cards=draws.map((draw,i)=>{
     const {item,pieces}=draw,name=staffName(item,draw.star),[,,tone,halo]=STAFF_COLORS[staffTone(item)];
     return '<li style="--order:'+i+';--tone:'+tone+';--halo:'+halo+'" data-staff-id="'+item.id+'">'
       +'<div class="staff-prize"><img src="'+item.art+'" alt="'+item.grade+(pieces?'':' 신규')+'" draggable="false">'
-      +(pieces?'<span class="staff-gain">'+staffPieceIcon(item)+'+'+pieces+'</span>':'')+'</div>'
+      +(pieces?'<span class="staff-gain">'+MAGIC_PIECE+'+'+pieces+'</span>':'')+'</div>'
       +'<strong'+(name.length>7?' class="long"':'')+'>'+esc(name)+'</strong>'+staffMeter(draw,true)+'</li>';
   }).join('');
   openModal('<section class="staff-award"><h2 class="book-sr" id="staff-award-title">직원 뽑기 결과</h2><ol>'+cards+'</ol></section>'
@@ -21553,7 +21960,7 @@ function openStaffShow(draws,stars,index){
     +(many?'<button type="button" class="register-button staff-skip-all">전체 건너뛰기</button>':'')+'</div>'
     +'<div class="staff-card" aria-live="polite" hidden><p class="staff-grade"><b>'+item.grade+'</b>등급</p>'
     +'<p class="draw-name" style="--length:'+Math.max(4,name.length)+'">'+esc(name)+'</p>'
-    +(pieces?'<p class="staff-pieces">'+staffPieceIcon(item)+'조각 <b>+'+pieces+'</b></p>':'<p class="staff-new">신규 영입</p>')
+    +(pieces?'<p class="staff-pieces">'+MAGIC_PIECE+'조각 <b>+'+pieces+'</b></p>':'<p class="staff-new">신규 영입</p>')
     +staffMeter(draw)
     +(many?'<button type="button" class="register-button primary staff-next">'+(more?'다음':'결과 보기')+'</button>'
       :'<button type="button" class="register-button primary" data-act="close">확인</button>')+'</div></div>','staff-show-title');
@@ -21583,7 +21990,7 @@ function staffShowSources(item){
   const inn=INN_ART[state.inn]||INN_ART[8],night=WORLD.phases.night;
   return {inn:inn.occupied?.moon||inn.moon,sky:night.bg,moon:night.moon.src,cloud:night.clouds[1].src,ground:'img/ground.webp?h=5e469c6b',
     ticket:'img/ticket-lantern/ticket.webp?h=91b37120',lamp:'img/windows-f/lamp.webp?h=af15298d',oak:'img/windows-f/oak.webp?h=af84beed',wall:'img/windows-f/walnut.webp?h=db443e61',
-    frame:'img/windows-f/frame-lantern.webp?h=53755c98',garden:'img/starlight/garden.webp?h=858771b3',staff:item.art,shard:item.id==='wizard'?WIZARD_SHARD:DRAW_SHARDS[6],...world};
+    frame:'img/windows-f/frame-lantern.webp?h=53755c98',garden:'img/starlight/garden.webp?h=858771b3',staff:item.art,shard:DRAW_SHARDS[6],...world};
 }
 // 레전드의 영상. 연출이 나오는 동안 받아 두고, 못 받으면 그 자리를 그림으로 그린다. 지문이 붙은 주소라 그림 보관함에 남는다.
 async function loadStaffFilm(path,panel,loop){
@@ -23247,7 +23654,7 @@ function createCostumeLoom(scene,sprites,list,grade,amounts){
 const DRAW_ART={
   scene:'img/shop/draw/scene.webp?h=5f84a37c',capsule_top:'img/shop/draw/capsule_top.webp?h=4a9dcb61',capsule_base:'img/shop/draw/capsule_base.webp?h=42e0f0cd',
 };
-const DRAW_SHARDS={1:'img/shop/draw/shard-one.webp?h=7bbec6e2',6:'img/shop/draw/shard-six.webp?h=817e098f'};
+const DRAW_SHARDS={1:'img/shop/draw/shard-one.webp?h=cd3339c0',6:'img/shop/draw/shard-six.webp?h=7bbafba3'};
 let costumeFit=null;
 function alignCostumeReveal(){
   const panel=$('#layer .costume-results'),sheet=panel?.parentElement;
@@ -23615,6 +24022,9 @@ function viewShop(){
 }
 const VIEWS={bag:viewBag,inn:viewInn,quest:viewQuest,guide:viewGuide,relic:viewRelic,log:viewLog,
   shop:viewShop,
+  /* DEV_ONLY_START */
+  staff:viewStaff,
+  /* DEV_ONLY_END */
   battle:viewBattle,
 };
 
@@ -24157,7 +24567,7 @@ function staffFxPlayer(scene){
     }
     if(fresh)layer.sort('z');
   }
-  const step=(time,delta)=>update(delta);
+  const step=(time,delta)=>{if(!scene.staffStep)update(delta);};
   scene.events.on('update',step);
   scene.events.once('shutdown',()=>{scene.events.off('update',step);live.clear();});
   return {ready,load,play,clear,update,get clips(){return data?.clips;},get foes(){return data?.foes;},get size(){return live.size;}};
@@ -24297,26 +24707,19 @@ function staffFxSettle(scene){
   const intro=fighting()&&scene.staffIntro;
   scene.staffIntro=false;
   if(intro){
-    const {notes,team}=scene.b.aid;
-    scene.staffSeen=notes.length;
-    scene.lightStaffNotes(notes,team,staffFxCues(notes,scene.b.aid));
-    scene.live.textContent+=scene.staffVoices();
+    const a=scene.b.aid;
+    scene.staffSeen=a.notes.length;
+    const steps=staffSteps(a.notes,a);
+    staffBraveStep(scene,a,steps);
+    scene.runStaffTurns([...steps.values()],a,null,()=>scene.updateTools());
   }
   const sync=()=>{
     const b=scene.b,on=fighting(),want=new Map(on?staffFxHeld(b).map(one=>[Object.values(one).join('/'),one]):[]);
     for(const [key,run] of held)if(!want.has(key)){run.stop();held.delete(key);}
     for(const [key,one] of want)if(!held.has(key)){
       held.set(key,fx.play(one.name,one.star,{still:one.still}));
-      if(one.name==='status-brave'){
-        fx.play('hero2-no-fear',one.star);
-        scene.lightStaff('hero2',0,1000,STAFF_LINES['겁내지 마!']);
-        scene.drawStaffSpeech();
-        scene.live.textContent+=scene.staffVoices();
-      }
     }
-    return fx.load(on?staffFxSheets(b.aid):[]).then(()=>{
-      if(intro&&fighting()&&!scene.current)playStaffFxCues(fx,staffFxCues(b.aid.notes,b.aid));
-    });
+    return fx.load(on?staffFxSheets(b.aid):[]);
   };
   // 그림을 받지 못해도 전투는 알림만으로 이어진다.
   (fx.clips?sync():fx.ready.then(()=>scene.current||btLab?null:sync())).catch(()=>{});
@@ -24334,34 +24737,62 @@ function staffFxCues(notes,a){
     return {id:cue.id,title:cue.title,first,marks,strike,star:a.team[cue.id].star};
   });
 }
-// 스킬을 조금씩 어긋나게 틀고, 몬스터가 공격할 때(lead)까지 걸리는 시간과 모두 끝나는 시간을 돌려준다.
+// 한 직원의 준비와 발동을 묶고, 방어 효과가 터질 때와 전체 연출이 끝날 때를 계산한다.
 function playStaffFxCues(fx,cues,gap=STAFF_FX_GAP){
   const span=(name,star)=>fx.clips[name].frames[star-1]*1000/fx.clips[name].fps;
+  const runs=[];
+  const play=(...args)=>runs.push(fx.play(...args));
   let lead=0,end=0;
   const timed=cues.map((cue,i)=>{
     const at=i*gap,length=cue.first?span(cue.first,cue.star):0;
     const beat=cue.first?fx.clips[cue.first].hit[cue.star-1].at(-1)??length*.6:0;
-    // 돌 줍기는 턴마다 나오므로 공격을 늦추지 않고 함께 튼다.
+    // 같은 직원의 연속 효과에서만 짧은 간격을 둔다.
     if(cue.first&&cue.title)lead=Math.max(lead,at+beat+160);
     return {...cue,at,length};
   });
   for(const {first,marks,strike,star,at,length} of timed){
     // 막을 준비를 한 그림은 공격을 받을 때까지 이어진다.
-    if(first)fx.play(first,star,{at,ms:fx.clips[first].next?Math.max(length,lead-at):Infinity});
-    for(const name of marks)fx.play(name,star,{at:at+length*.7,ms:Math.max(500,lead+350-at-length*.7)});
-    if(strike)fx.play(strike,star,{at:lead});
+    if(first)play(first,star,{at,ms:fx.clips[first].next?Math.max(length,lead-at):Infinity});
+    for(const name of marks){
+      const start=at+length*.7,ms=Math.max(500,lead+350-start);
+      play(name,star,{at:start,ms});end=Math.max(end,start+ms);
+    }
+    if(strike)play(strike,star,{at:lead});
     end=Math.max(end,at+length+(marks.length?300:0),strike?lead+span(strike,star):0);
   }
-  return {lead,end};
+  return {lead,end,stop:()=>runs.forEach(run=>run?.stop())};
 }
-// 몬스터 차례: 직원 스킬을 먼저 보여 주고 기존 공격 연출을 그만큼 늦춘다. 더 기다릴 시간(ms)을 돌려준다.
+// 같은 직원의 여러 효과는 한 차례에 묶고 직원끼리는 발동 순서를 지킨다.
+function staffSteps(notes,a){
+  const steps=new Map();
+  for(const note of notes){
+    const id=staffNoticeOwner(note,a.team);
+    if(!id)continue;
+    if(!steps.has(id))steps.set(id,{id,notes:[],cues:[]});
+    const step=steps.get(id);
+    step.notes.push(note);
+    step.cues.push(...staffFxCues([note],a));
+  }
+  return steps;
+}
+function addStaffCue(steps,id,cue){
+  if(!steps.has(id))steps.set(id,{id,notes:[],cues:[]});
+  steps.get(id).cues.push({title:'',first:'',marks:[],strike:'',...cue,id});
+}
+function staffBraveStep(scene,a,steps){
+  if(a.team.hero2?.lv>=40&&scene.b.phase==='player'&&scene.b.hp*2<a.max&&
+     !scene.staffHeld?.has('status-brave/'+a.team.hero2.star+'/0')){
+    addStaffCue(steps,'hero2',{first:'hero2-no-fear',star:a.team.hero2.star});
+    steps.get('hero2').notes.push('겁내지 마!');
+  }
+}
+// 적의 행동과 직원의 행동은 한 번만 정산한다. 여기서는 연출할 차례만 정한다.
 function staffFxRound(scene,a,beforeShield){
-  const {current,staffFx:fx}=scene,seen=scene.staffSeen||0;
-  if(!current.enemy||!a?.team)return 0;
+  const {current}=scene,seen=scene.staffSeen||0;
+  if(!current.enemy||!a?.team)return [];
   scene.staffSeen=0;
-  const {noStrike,hit,blocked}=current.action;
+  const {action}=current,{noStrike,hit,blocked,staff}=action;
   if(noStrike){
-    // 이전 저장에서 이어진 표시도 막는 장면이나 소리 없이 바로 걷는다.
     for(const [key,run] of scene.staffHeld||[]){
       const name=key.split('/')[0];
       if(name.endsWith('-hold')&&STAFF_FX_GUARDS.has(name.slice(0,-5))||/^(status|badge)-(weakened|snotty)$/.test(name)){
@@ -24370,46 +24801,33 @@ function staffFxRound(scene,a,beforeShield){
     }
     if(!hit&&!blocked)current.still=true;
   }
-  // 공격 없이 만료된 방어는 말풍선과 초상화도 켜지 않는다.
-  const notes=(current.action.assist||'').split(' · ').slice(seen).filter(note=>{
+  const notes=(staff?.notes??(action.assist||'').split(' · ')).slice(seen).filter(note=>{
     const strike=STAFF_FX_CUES.get(note)?.plan.split('!')[1];
     return !noStrike||!strike?.endsWith('-block')||!STAFF_FX_GUARDS.has(strike.slice(0,-6));
   });
-  const cues=staffFxCues(notes,a).filter(cue=>!current.duskHit||cue.first!=='dusk-eclipse');
-  // 대사와 초상화는 같은 행동이 끝날 때 함께 사라진다. 그림이 없어도 대사는 표시한다.
-  const signal=extra=>{
-    scene.lightStaffNotes(notes,a.team,cues,1000+extra);
-    return extra;
-  };
-  if(!fx?.clips||!scene.motion)return signal(0);
-  // 갈고리와 콧물의 공격은 보이고, 만료된 약화 표시는 띄우지 않는다.
-  if(noStrike)for(const cue of cues)if(cue.title==='갈고리 걸기'||cue.title==='콧물 발사')cue.marks=[];
-  const won=scene.b.phase==='won',still=!!current.still||!won&&notes.some(note=>note==='으스스한 한숨'||note==='강제 종료');
-  if(a.team.hero3&&a.turn%5&&!won){
-    scene.lightStaff('hero3',cues.length*STAFF_FX_GAP);
-    cues.push({title:'',first:'hero3-stone-pick',marks:[],strike:'',star:a.team.hero3.star});
+  const steps=staffSteps(notes,a),won=scene.b.phase==='won';
+  for(const step of steps.values()){
+    if(current.duskHit)step.cues=step.cues.filter(cue=>cue.first!=='dusk-eclipse');
+    for(const cue of step.cues){
+      if(noStrike&&['갈고리 걸기','콧물 발사'].includes(cue.title))cue.marks=[];
+      if(a.block&&['낡은 방패','졸린 몸통'].includes(cue.title))cue.strike='';
+    }
   }
-  // 적이 쓰러진 턴에는 남은 방어 효과를 막기 연출로 바꾸지 않는다.
-  for(const cue of cues)if(['낡은 방패','졸린 몸통'].includes(cue.title)&&a.block)cue.strike='';
+  if(scene.motion&&a.team.hero3&&a.turn%5&&!won)
+    addStaffCue(steps,'hero3',{first:'hero3-stone-pick',star:a.team.hero3.star});
   for(const [key,run] of scene.staffHeld||[]){
-    const [name,star]=key.split('/'),base=name.replace('-hold','');
-    if(!STAFF_FX_GUARDS.has(base)||(base==='hero4-stomp-guard'?a.cover:a.block))continue;
-    if(!cues.some(cue=>cue.strike===base+'-block'))cues.push({title:'',first:'',marks:[],strike:base+'-block',star:Number(star),guard:STAFF_FX_GUARDS.get(base)});
+    const [name,star]=key.split('/'),base=name.replace('-hold',''),id=STAFF_FX_GUARDS.get(base);
+    if(!id||noStrike||won||(base==='hero4-stomp-guard'?a.cover:a.block))continue;
+    const strike=base+'-block',cue=steps.get(id)?.cues.find(one=>one.strike===strike);
+    if(cue)cue.held=run;
+    else addStaffCue(steps,id,{strike,star:Number(star),held:run});
   }
-  if(!cues.length)return signal(0);
-  const {lead,end}=playStaffFxCues(fx,cues);
-  for(const [key,run] of scene.staffHeld||[]){
-    const cue=cues.find(one=>one.strike&&key.startsWith(one.strike.replace(/-(block|snap)$/,'-hold')+'/'));
-    if(!cue)continue;
-    run.stop(lead||1);
-    if(cue.guard)scene.lightStaff(cue.guard,lead);
-  }
-  // 주인의 보호막이 없으면 직원이 막은 것이라 기존 방패 그림을 겹치지 않는다.
-  current.clips=still?[]:current.clips.filter(clip=>beforeShield||clip.id==='enemy_hit');
-  for(const clip of current.clips)clip.start+=lead;
-  current.hits=current.hits.map(ms=>ms+lead);
-  current.lead=lead;current.still=still;
-  return signal(Math.max(won||still?0:lead,end-1000));
+  staffBraveStep(scene,a,steps);
+  current.skipEnemy=!!staff?.skip&&!staff.enemyText;
+  if(current.skipEnemy)current.still=true;
+  if(current.still)current.clips=[];
+  else if(steps.size&&!beforeShield)current.clips=current.clips.filter(clip=>clip.id==='enemy_hit');
+  return [...steps.values()];
 }
 // 개발판 도구의 보기 차례. >는 앞 장면이 끝난 뒤, &는 함께, *n은 되풀이 횟수, :n은 자신감 단계, =n은 숫자 칸.
 const STAFF_FX_SHOWS=[
@@ -24755,6 +25173,7 @@ function btScene(v,failed){
 /* DEV_ONLY_START */
       const frostVisibility=()=>{
         this.transitionAt=null;
+        if(this.staffStep)this.staffStep.at=null;
         if(document.hidden)this.stopFrostSound();
         else if(this.current?.rise)this.playFrostSound(this.current.rise);
       };
@@ -24780,7 +25199,7 @@ function btScene(v,failed){
     get motion(){return !reducedCharacterMotion.matches&&!lightArt;}
     get busy(){
       /* DEV_ONLY_START */
-      if(this.arrival)return true;
+      if(this.arrival||this.staffStep)return true;
       /* DEV_ONLY_END */
       return !!this.current||this.b.phase!=='player';
     }
@@ -24932,7 +25351,16 @@ function btScene(v,failed){
     go(page,walk=false){
       /* DEV_ONLY_START */
       v.duskCast?.close();
+      this.staffStep?.stop?.();this.staffStep=null;
       this.staffSignals?.clear();this.staffSeen=0;
+      if(page==='fight'&&this.b.aid?.team&&!btLab&&!btLesson){
+        // 등장 연출 중에 받을 수 있는 그림은 미리 받는다. 복귀라면 첫 인사를 반복하지 않는다.
+        if(!this.staffIntro)this.staffSeen=this.b.aid.notes.length;
+        if(this.staffIntro&&this.motion){
+          const fx=this.staffFx??=staffFxPlayer(this);
+          fx.load(staffFxSheets(this.b.aid)).catch(()=>{});
+        }
+      }
       this.winMs=0;this.transitionAt=null;
       this.arrival=page==='fight'&&walk&&this.motion&&this.b.phase==='player'
         ?{ms:0,duration:this.b.stage===5?940:this.b.stage===4?800:680}:null;
@@ -24974,7 +25402,8 @@ function btScene(v,failed){
         this.fight();
         /* DEV_ONLY_START */
         if(btLab)drawStaffFxLab(this);
-        else if(!this.arrival)staffFxSettle(this);
+        else if(this.staffStep)this.showStaffStep();
+        else if(!this.arrival&&!this.current)staffFxSettle(this);
         /* DEV_ONLY_END */
         if(this.dialog||(!this.current&&['lost','won','choice'].includes(this.b.phase)))this.popup();
         if(this.current)this.highlight();
@@ -25814,7 +26243,12 @@ function btScene(v,failed){
     }
     stats(beforeHp,beforeShield=this.b.shield){
       this.hud?.destroy();
-      const b=this.b,keeper=state.keeper,{stage,foe}=this.current??this.opponent??b;
+      let b=this.b,source=this.current;
+      const keeper=state.keeper;
+/* DEV_ONLY_START */
+      if(this.staffStep?.view){b=this.staffStep.view;source=b;beforeShield=b.shield;}
+/* DEV_ONLY_END */
+      const {stage,foe}=source??this.opponent??b;
       const def=battleMonster(battleSite(b),stage);
       const compact=this.H<=360,v=this.vmin,first=this.children.length,a=this.split;
       const y=Math.round(this.bar+this.stageH*(compact?.02:.05)),f=this.font,w=Math.round(a*.4416);
@@ -25834,7 +26268,7 @@ function btScene(v,failed){
         const height=bar-y+bh+xpHeight+gap+py,inner=w-2*inset;
         this.vitalsBottom=y+height+2;
         stamp('vitalFrame',x,y,w,height,paintVitalFrame);
-        const blocked=player&&beforeShield&&this.current?.enemy?this.current.action.blocked:0;
+        const blocked=player&&beforeShield&&source?.enemy?this.current.action.blocked:0;
         const shielded=player&&(b.shield||this.motion&&blocked);
         const level=this.label(x+w-inset,title,info,f*.85,'#ffdb8f',inner*.36,1);
         const end=x+w-inset-level.displayWidth-pad;
@@ -26000,6 +26434,72 @@ function btScene(v,failed){
         }
       }).setVisible(false);
     }
+    showStaffStep(){
+      const {message}=this.staffStep;
+      if(!message)return;
+      this.live.textContent=message+this.staffVoices();
+      if(this.staffStep.id==='dusk'&&this.current?.action.ultimate&&this.motion&&!this.current.duskHit&&!this.staffFx?.clips?.['dusk-eclipse']){
+        const ring=this.add.circle(this.enemy.x,this.enemy.y-this.heroSize*.4,this.heroSize*.68,0x18352e,.45)
+          .setStrokeStyle(5,0xb4ff80);
+        const flash=this.add.star(ring.x,ring.y,8,this.heroSize*.1,this.heroSize,0xd7ffac,.9);
+        this.fxLayer.add([ring,flash]);
+        this.tweens.add({targets:ring,scale:.08,angle:90,duration:350,ease:'Cubic.easeIn'});
+        this.tweens.add({targets:flash.setScale(0),delay:280,scale:1.2,angle:60,alpha:0,duration:550});
+      }
+      this.showActionNotice(message);
+    }
+    // 연출만 순서대로 진행한다. 화면을 다시 그려도 이미 끝난 행동을 반복하지 않는다.
+    runStaffTurns(steps,a,view,done){
+      const next=()=>{
+        if(battleView!==v||this.page!=='fight')return;
+        const step=steps.shift();
+        if(!step){done();return;}
+        const {id,notes,cues}=step;
+        this.staffStep=step;
+        step.view=view;
+        const fx=this.staffFx,animated=this.motion&&fx?.clips;
+        const timing=animated?playStaffFxCues(fx,cues):{lead:0,end:0};
+        for(const cue of cues)cue.held?.stop(timing.lead);
+        const duration=Math.max(notes.length?1000:0,Math.ceil(timing.end));
+        if(!duration){this.staffStep=null;next();return;}
+        step.message=staffNarration(notes.join(' · '));
+        if(notes.length)this.lightStaffNotes(notes,a.team,cues,duration);
+        else this.lightStaff(id,0,duration);
+        if(view){
+          // 중간 체력은 표시용 사본에만 적용한다. 다음 적의 공격과 턴 보충은 아직 보이지 않는다.
+          for(const note of notes){
+            const change=note.match(/ ([−+])(\d+)$/);
+            if(!change)continue;
+            if(change[1]==='−'&&!this.current.duskHit)view.foe.hp=Math.max(0,view.foe.hp-Number(change[2]));
+            else if(change[1]==='+'&&!note.startsWith('빙의'))view.hp+=Number(change[2]);
+          }
+          if(!steps.length&&this.current.action.staff){
+            view.hp=this.current.action.staff.hp;
+            view.foe.hp=this.current.action.staff.foeHp;
+          }
+          this.stats();
+        }
+        this.updateTools();
+        this.showStaffStep();
+        Object.assign(step,{at:performance.now(),elapsed:0,duration,stop:timing.stop,next});
+      };
+      next();
+    }
+    // 프레임이 느려도 그림, 말풍선, 차례를 같은 시계로 진행한다.
+    advanceStaffStep(now){
+      const step=this.staffStep;
+      if(!this.allowed()){step.at=null;return;}
+      const dt=Math.max(0,now-(step.at??now));
+      step.at=now;step.elapsed+=dt;
+      this.staffFx?.update(dt);
+      const end=step.elapsed>=step.duration;
+      if(this.staffSignals?.size)this.updateStaffSignals(dt,end);
+      if(!end)return;
+      step.stop?.();
+      this.actionNotice.removeAll(true);
+      this.staffStep=null;
+      step.next();
+    }
     drawStaffSpeech(){
       const layer=this.staffSpeech;
       if(!layer)return;
@@ -26094,11 +26594,11 @@ function btScene(v,failed){
         if(line&&line!==last.line){last.line=line;last.announced=false;}
       }else signals.set(id,{elapsed:-at,duration,line});
     }
-    updateStaffSignals(delta){
+    updateStaffSignals(delta,finish=false){
       for(const [id,signal] of this.staffSignals){
         const slot=this.allySlots?.get(id);
         if(!slot){this.staffSignals.delete(id);continue;}
-        const t=signal.elapsed+=delta,end=signal.duration;
+        const end=signal.duration,t=finish?end:(signal.elapsed+=delta);
         if(t<0)continue;
         const {pic,glow,y,side}=slot,moving=this.motion;
         const up=Math.min(1,t/170),down=clamp(1-(end-t)/190,0,1);
@@ -26363,7 +26863,7 @@ function btScene(v,failed){
     syncIce(){
       // 처음 열거나 화면 크기가 달라졌을 때는 저장된 상태만 그린다.
       const animate=!!this.iceCells&&this.motion&&this.textures.exists('frozenBoard');
-      const active=this.iceCells??=new Map(),frozen=this.b.effects?.frozen??[];
+      const active=this.iceCells??=new Map(),frozen=(this.staffStep?.view??this.b).effects?.frozen??[];
       for(const [i,ice] of active){
         if(frozen.includes(i)&&ice.active)continue;
         active.delete(i);
@@ -26413,7 +26913,11 @@ function btScene(v,failed){
       }
     }
     updateTools(){
-      const b=this.b,left=Math.max(0,Math.ceil((b.regenAt+BATTLE_REGEN-Date.now())/1000)),full=b.mana>=BATTLE_MANA;
+      let b=this.b;
+/* DEV_ONLY_START */
+      if(this.current?.beforeTurn)b={...b,...this.current.beforeTurn};
+/* DEV_ONLY_END */
+      const left=Math.max(0,Math.ceil((b.regenAt+BATTLE_REGEN-Date.now())/1000)),full=b.mana>=BATTLE_MANA;
       const {x,y,inner,room,row,stack,iconW}=this.manaLayout,gem=this.manaGem;
       const span=full?inner:room,gap=Math.round(gem.width*.08),width=span-gem.width-gap;
       const mid=x+(span-inner)/2,cy=full?y:y-row;
@@ -26737,7 +27241,7 @@ function btScene(v,failed){
         return;
       }
       /* DEV_ONLY_START */
-      if(action==='party')return openStaffBook(true);
+      if(action==='party'&&crewEditable(b)&&crewLimit(b)&&staffOpen(state))return openPartyBook();
 /* DEV_ONLY_END */
       if(action==='closet')return openWardrobe();
       if(action.startsWith('skill/')&&this.page==='prep')return openBattleSkill(BATTLE_SKILL.get(action.slice(6)));
@@ -26865,6 +27369,7 @@ function btScene(v,failed){
 /* DEV_ONLY_START */
       if(v.dragonIntro?.active){v.dragonIntro.sync();return;}
       if(v.duskCast?.active){v.duskCast.sync();return;}
+      if(this.staffStep){this.advanceStaffStep(performance.now());return;}
       if(this.staffSignals?.size)this.updateStaffSignals(delta);
       // 느린 기기에서 영상 뒤의 반격이 여러 초 동안 입력을 막지 않게 한다.
       if(this.current?.duskEnd&&this.delay&&performance.now()>=this.current.duskEnd&&this.allowed()){
@@ -26924,6 +27429,8 @@ function btScene(v,failed){
         const beforeHp=enemy?b.hp:foe.hp,beforeShield=b.shield;
         /* DEV_ONLY_START */
         const aid=b.aid,foeHp=foe.hp;
+        const beforeTurn=enemy?{mana:b.mana,turnSummons:b.turnSummons,regenAt:b.regenAt}:null;
+        const view=enemy&&aid?{...b,foe:{...foe},effects:b.effects&&{...b.effects,frozen:b.effects.frozen?.slice()}}:null;
         /* DEV_ONLY_END */
         const action=enemy?battleMonsterTurn(b):battleUse(btGame());
         if(!btLesson)save(lastTick);
@@ -26931,20 +27438,26 @@ function btScene(v,failed){
         /* DEV_ONLY_START */
         // 연출은 행동을 정산한 직후 한 번만 시작한다. 다시 그리기나 저장 복원으로 재발동하지 않는다.
         const pending=this.current;
+        pending.beforeTurn=beforeTurn;
         const resume=()=>{
-          if(this.current===pending&&battleView===v)this.animateTurn(beforeHp,beforeShield,aid,foeHp);
+          if(this.current!==pending||battleView!==v)return;
+          const steps=staffFxRound(this,aid,beforeShield);
+          const attack=()=>this.animateTurn(action.staff?.hp??beforeHp,beforeShield,foeHp);
+          if(!steps.length)return attack();
+          if(pending.duskHit)view.foe.hp=action.staff?.foeHp??foe.hp;
+          this.runStaffTurns(steps,aid,view,attack);
         };
         if(enemy&&action.ultimate&&aid?.team?.dusk&&this.motion)btDuskCast(v,this,aid.team.dusk.star,resume);
         else resume();
       }
     }
-    animateTurn(beforeHp,beforeShield,aid,foeHp){
+    animateTurn(beforeHp,beforeShield,foeHp){
       const b=this.b,{enemy,action}=this.current;
       if(this.page==='fight'){
         /* DEV_ONLY_END */
         let wait=1000;
         /* DEV_ONLY_START */
-        wait+=staffFxRound(this,aid,beforeShield);
+        if(this.current.skipEnemy)wait=0;
         if(b.effects?.frost&&this.opponent.art.name!==FROST_FOE){
           const first=this.opponent.art,art=this.opponent.art=this.foeArt(FROST_FOE);
           this.enemy.setTexture(art.key,art.frame);
@@ -26952,7 +27465,7 @@ function btScene(v,failed){
           if(this.motion){
             // 직원 연출 길이는 유지하고 변신이 일어나는 행동만 늘린다.
             const turn=this.current;
-            turn.rise={first,foeHp:turn.duskHit?0:foeHp,start:wait-1000};
+            turn.rise={first,foeHp:turn.duskHit||action.staff?.foeHp===0?0:foeHp,start:0};
             wait=turn.rise.start+FROST_RISE_MS;
             if(enemy){turn.still=true;turn.clips=[];}
             else{
@@ -27103,21 +27616,14 @@ function btScene(v,failed){
       let message=action.assist||(enemy?action.name+(absorbed&&action.hit?' · 보호막 '+action.blocked+' 흡수':' · 공격'):this.b.phase==='won'&&this.b.stage===4&&this.b.foe.name.startsWith('너구리')?'두고 보자!':
         skill?skill.name+' · '+skill.type:state.innkeeper+'의 '+battleTileName(action.id)+' '+action.type+'!');
 /* DEV_ONLY_START */
-      if(enemy&&action.assist)message=staffNarration(action.assist);
+      if(this.staffStep)return;
+      if(this.current.skipEnemy&&!this.current.rise)return;
+      if(enemy&&action.staff)message=action.staff.enemyText||action.name+(absorbed&&action.hit?' · 보호막 '+action.blocked+' 흡수':' · 공격');
 /* DEV_ONLY_END */
       this.live.textContent=message+(guard?' 보호막 '+this.b.shield:absorbed&&!action.hit?' 보호막 '+action.blocked+' 흡수':'');
       this.showActionNotice(message);
 /* DEV_ONLY_START */
-      if(this.staffSpeech)this.live.textContent+=this.staffVoices();
       if(this.current.rise)this.frostRise();
-      if(action.ultimate&&this.motion&&!this.current.duskHit&&!this.staffFx?.clips?.['dusk-eclipse']){
-        const ring=this.add.circle(this.enemy.x,this.enemy.y-this.heroSize*.4,this.heroSize*.68,0x18352e,.45)
-          .setStrokeStyle(5,0xb4ff80);
-        const flash=this.add.star(ring.x,ring.y,8,this.heroSize*.1,this.heroSize,0xd7ffac,.9);
-        this.fxLayer.add([ring,flash]);
-        this.tweens.add({targets:ring,scale:.08,angle:90,duration:350,ease:'Cubic.easeIn'});
-        this.tweens.add({targets:flash.setScale(0),delay:280,scale:1.2,angle:60,alpha:0,duration:550});
-      }
       if(action.id==='charge'||enemy&&(this.b.phase==='won'||this.current.still))return;
 /* DEV_ONLY_END */
       const value=enemy?action.hit:action.amount+action.echo;
@@ -31694,6 +32200,13 @@ function sigOf(){
     return JSON.stringify([state.discovered.map(id=>[id,state.guestLevels[id],state.evolution[id],state.affinity[id]]),journal?.known,journal?.recent,unread.notes,unread.bonds]);
   }
   if(tab==='relic')return JSON.stringify([world.relics,unread.relics]);
+  /* DEV_ONLY_START */
+  if(tab==='staff'){
+    if($('#view .crew-dialog[open]'))return lastSig;
+    return JSON.stringify([staffOpen(state),state.keeper.lv,state.staffAlerts,state.battle.crew,
+      Object.entries(state.staff).map(([id,m])=>[id,m.star,m.xp,m.pieces,m.place,m.day])]);
+  }
+  /* DEV_ONLY_END */
   if(tab==='battle')return 'battle';
   if(tab==='shop')return 'shop/'+farmOpen(state)+'/'+(state.staffAlerts||[]).join()+'/'+staffOpen(state);
   return state.log.length+'|'+(state.log[0]?state.log[0].t:0);
@@ -31842,7 +32355,13 @@ function render(){
   /* DEV_ONLY_START */
   if(tab!=='battle')btLab=null;
   /* DEV_ONLY_END */
-  view.classList.toggle('reading',tab==='guide'||tab==='bag'||tab==='relic'||tab==='shop');
+  view.classList.toggle('reading',tab==='guide'||tab==='bag'||tab==='relic'||tab==='shop'||tab==='staff');
+  /* DEV_ONLY_START */
+  if(tab==='staff'){
+    if(!view.querySelector('.team-book'))view.innerHTML=VIEWS.staff();
+    mountStaffBook(view.querySelector('.team-book'));
+  }else
+  /* DEV_ONLY_END */
   if(tab==='guide'&&book){
     if(!view.querySelector('.guest-records'))view.innerHTML='<div class="book-frame">'+bookShell()+'</div>';
     drawBook();
@@ -31959,6 +32478,9 @@ function updateDyn(){
     refreshKitchen();
     updateBuildBars();
     if($('#layer .inn-columns'))updateFacilityStats();
+    /* DEV_ONLY_START */
+    syncFacilityStaff();
+    /* DEV_ONLY_END */
     document.querySelectorAll('[data-have]').forEach(e=>{
       const owned=buildingStock(e.dataset.have),text=e.closest('.materials-table')?owned.toLocaleString('ko-KR'):fmt(owned);
       if(e.textContent!==text)e.textContent=text;
@@ -31984,9 +32506,6 @@ function setTab(t){
   const fromHome=tab==='inn'&&!inYard;
   if(t==='inn')inYard=false;
   if(!t||!TABS.some(([id])=>id===t)||!tabUnlocked(t))return;
-  /* DEV_ONLY_START */
-  if(t==='staff'){openStaffBook();return;}
-  /* DEV_ONLY_END */
   if(t==='battle'&&tab==='battle')battleView?.scene?.go('home');
   guideSection='';book=null;tab=t;render();$('#view').scrollTop=0;
   if(t==='bag'&&fromHome&&state.guestWorld.itemGuide==='bag'){
@@ -32407,6 +32926,9 @@ document.addEventListener('click',function(e){
    case 'book-step':stepBook(Number(b.dataset.step));break;
    case 'book-form':stepBookForm(Number(b.dataset.step));break;
    case 'facility-info':openFacilityInfo(id);break;
+   /* DEV_ONLY_START */
+   case 'facility-staff':openFacilityStaff(id);break;
+   /* DEV_ONLY_END */
    case 'facility-close':$('#facility-popup')?.close();break;
    case 'inn-panel':openInnInfo();break;
    case 'restaurant':openRestaurant();break;
@@ -32520,7 +33042,7 @@ document.addEventListener('click',function(e){
      }
      $('#code').value='';
      save(lastTick);updateDyn();
-     if(tab==='shop')render();
+     if(tab==='shop'||tab==='staff')render();
      break;
    case 'dev-draw-tickets':
    case 'dev-costumes':
@@ -32584,7 +33106,6 @@ document.addEventListener('click',function(e){
      break;
    case 'costume-draw':showCostumeResults(i);break;
 /* DEV_ONLY_START */
-   case 'staff-book':openStaffBook();break;
    case 'staff-draw':drawStaffFromShop(i);break;
    case 'staff-rates':showStaffRates();break;
 /* DEV_ONLY_END */
@@ -32787,26 +33308,49 @@ document.addEventListener('click',function(e){
 });
 // 첫 클릭이 탭 이동이면 이동한 탭의 음악만 시작한다.
 document.addEventListener('click',unlockMusic);
+/* DEV_ONLY_START */
+// 직원 탭에서만 화면 화살표와 방향키, 전신 칸 쓸어넘기기가 같은 선택 순서를 쓴다.
+function stepStaff(direction){
+  if(tab!=='staff'||guideTarget||!$('#layer').hidden||$('dialog[open]'))return false;
+  const arrow=$('#view .staff-turn[data-staff='+(direction<0?'prev':'next')+']');
+  if(!arrow||arrow.closest('[hidden],[inert]'))return false;
+  arrow.click();
+  return true;
+}
+/* DEV_ONLY_END */
 // Keep text editing and IME composition without native keyboard activation of game controls.
 document.addEventListener('keydown',e=>{
   if(e.isComposing||!(e.target instanceof Element))return;
+  /* DEV_ONLY_START */
+  if(tab==='staff'&&(e.key==='ArrowLeft'||e.key==='ArrowRight')&&!e.defaultPrevented
+    &&!e.altKey&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&!e.repeat
+    &&!e.target.isContentEditable&&!e.target.closest('input,textarea,select,[role="textbox"]')
+    &&stepStaff(e.key==='ArrowLeft'?-1:1))e.preventDefault();
+  /* DEV_ONLY_END */
   if(e.key==='Enter'&&e.target.matches('button,input[name="innkeeper"]'))e.preventDefault();
   if(e.key===' '&&e.target.matches('button'))e.preventDefault();
   if(e.target.matches('input[type="range"]')&&/^(Arrow(Left|Right|Up|Down)|Home|End|PageUp|PageDown)$/.test(e.key))e.preventDefault();
 });
-let bookSwipe=null;
+let pageSwipe=null;
 $('#view').addEventListener('pointerdown',e=>{
-  if(guideTarget||!e.isPrimary){bookSwipe=null;return;}
-  const spread=e.target.closest('.book-spread');
-  if(!spread||e.target.closest('button')||e.button!==0)return;
-  bookSwipe={id:e.pointerId,x:e.clientX,y:e.clientY};spread.setPointerCapture(e.pointerId);
+  pageSwipe=null;
+  if(guideTarget||!e.isPrimary||e.button!==0||e.target.closest('button'))return;
+  let spread=e.target.closest('.book-spread'),step=stepBook;
+  /* DEV_ONLY_START */
+  if(tab==='staff'){spread=e.target.closest('.staff-scene');step=stepStaff;}
+  /* DEV_ONLY_END */
+  if(!spread)return;
+  pageSwipe={id:e.pointerId,x:e.clientX,y:e.clientY,spread,step};
+  spread.setPointerCapture(e.pointerId);
 });
 $('#view').addEventListener('pointerup',e=>{
-  if(guideTarget||!bookSwipe||e.pointerId!==bookSwipe.id)return;
-  const dx=e.clientX-bookSwipe.x,dy=e.clientY-bookSwipe.y;bookSwipe=null;
-  if(Math.abs(dx)>45&&Math.abs(dx)>1.6*Math.abs(dy))stepBook(dx<0?1:-1);
+  if(!pageSwipe||e.pointerId!==pageSwipe.id)return;
+  const {x,y,spread,step}=pageSwipe;pageSwipe=null;
+  if(guideTarget||!spread.isConnected)return;
+  const dx=e.clientX-x,dy=e.clientY-y;
+  if(Math.abs(dx)>45&&Math.abs(dx)>1.6*Math.abs(dy))step(dx<0?1:-1);
 });
-$('#view').addEventListener('lostpointercapture',()=>{bookSwipe=null;});
+$('#view').addEventListener('lostpointercapture',()=>{pageSwipe=null;});
 const openingSkip=$('#opening-skip'),skipConfirm=$('#skip-confirm');
 // Skipping a scene is a developer shortcut. The public game plays every scene.
 openingSkip.hidden=PUBLIC;

@@ -37,7 +37,8 @@ const env={
   reducedCharacterMotion:{matches:false},lightArt:false,lastTick:0,save:()=>saves++,
   battleMonsterTurn(){
     rounds++;b.phase='player';b.foe.hp-=ultimate?30:0;
-    return {ultimate,assist:ultimate?'아브라케다브라 −30':'',hit:0,blocked:0};
+    const notes=ultimate?['아브라케다브라 −30']:[];
+    return {ultimate,assist:notes.join(' · '),staff:{notes,hp:b.hp,foeHp:b.foe.hp,skip:false,enemyText:''},hit:0,blocked:0};
   }
 };
 const test=new Function(...Object.keys(env),read('function btDragonIntro(','function btSync(')+
@@ -48,19 +49,29 @@ Object.assign(scene,{
   b,page:'fight',access:{},input:{enabled:true},host:{isConnected:true,append:noop},
   W:1000,H:750,scale:{width:1000,height:750},allowed:()=>!hidden,
   textures:{exists:()=>true,get:key=>({getSourceImage:()=>key})},
-  staffFx:{clips,foes,play(name){assert.equal(name,'dusk-eclipse');fallback++;}},
+  staffFx:{clips,foes,update:noop,play(name){assert.equal(name,'dusk-eclipse');fallback++;}},
   enemy:{active:true,getBounds:()=>({x:240,y:140,width:256,height:256})},
   opponent:{art:{frame:0}},foeMeter:{health:{active:true},max:500},
   tweens:{add:t=>{hits++;assert.equal(t.scaleX,b.foe.hp/500);}},
   time:{delayedCall:(ms,end)=>({ms,end,remove(dispatch){this.dispatch=dispatch;}})},fxLayer:{removeAll:noop},actionNotice:{removeAll:noop},
-  stats:noop,paintBoard:noop,updateTools:noop,highlight:noop,draw:noop
+  live:{},showActionNotice:noop,stats:noop,paintBoard:noop,updateTools:noop,highlight:noop,draw:noop
 });
 function begin(){
   b.phase='enemy';scene.settle();scene.settle();
   assert(v.duskCast.active);assert.equal(scene.input.enabled,false);
   assert(!scene.delay);assert.equal(video.volume,.75);video.onplaying();
 }
+function finishStaff(){
+  const step=scene.staffStep;
+  assert.equal(step.id,'dusk');
+  assert(!scene.delay&&scene.busy);
+  hidden=true;scene.advanceStaffStep(step.at+5000);assert.equal(scene.staffStep,step);
+  hidden=false;scene.advanceStaffStep(6000);assert(!scene.delay);
+  scene.advanceStaffStep(6000+step.duration);
+  assert(!scene.staffStep&&scene.delay&&scene.busy);
+}
 function end(){
+  if(scene.staffStep)finishStaff();
   assert(!v.duskCast&&scene.input.enabled&&!scene.access.inert&&panel.removed&&!timer&&!frame&&!listener);
   scene.delay.end();assert(!scene.current&&!scene.delay);
 }
@@ -83,7 +94,7 @@ for(const [i,box] of [...foes,...extra.map(e=>e.box)].entries()){
   assert(Math.abs(y+h/2-140-(box[1]+box[3])/2)<.01);
 }
 assert.equal(hits,1);assert.equal(video.style.opacity,'0');
-video.onended();late();
+video.onended();late();finishStaff();
 scene.current.duskEnd=performance.now()-1;scene.update();assert(scene.delay.dispatch);end();
 assert.equal(fallback,0);assert.equal(rounds,1);assert.equal(saves,1);
 b.aid.team.dusk.star=3;b.aid.turn=16;
@@ -99,7 +110,7 @@ for(const how of ['skip','error','timeout']){
   stale();end();
 }
 assert.equal(fallback,3);assert.equal(rounds,5);assert.equal(saves,5);
-env.reducedCharacterMotion.matches=true;b.phase='enemy';scene.settle();scene.delay.end();
+env.reducedCharacterMotion.matches=true;b.phase='enemy';scene.settle();finishStaff();scene.delay.end();
 env.reducedCharacterMotion.matches=false;ultimate=false;b.phase='enemy';scene.settle();scene.delay.end();
 assert.equal(casts,5);assert.equal(rounds,7);assert.equal(saves,7);
 // 처치로 전투가 끝나도 영상이 끝나기 전에는 보상 창을 열지 않는다.
