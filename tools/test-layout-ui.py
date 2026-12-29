@@ -2688,20 +2688,33 @@ def check_staff_page(browser, url):
     expect(page.locator('#tabs [data-tab=battle]')).to_have_attribute('aria-current', 'page')
     expect(controls.get_by_text('편성', exact=True).first).to_be_enabled()
     assert page.evaluate("JSON.parse(localStorage.getItem('test:codex:dev:moonlight-inn-v1')).battle.crew") == ['wizard', 'idol']
-    assert page.evaluate("""() => {
+    layout = page.evaluate("""() => {
         const scene = window.partyGame.scene.getScene('Battle'), parts = scene.children.list;
-        const frames = parts.filter(o => o.frame?.name === 'portrait_frame' && o.y > scene.H * .68);
-        if (frames.length !== 2 || parts.some(o => o.frame?.name === 'Bar_Empty')) return false;
-        return [['wizard', '늙은 마법사'], ['idol', '아이돌']].every(([id, name], i) => {
-            const frame = frames[i].getBounds();
-            const face = parts.find(o => o.texture?.key === id + '-face-1').getBounds();
-            const label = parts.find(o => o.text === name).getBounds();
-            return face.left >= frame.left && face.right <= frame.right && face.top >= frame.top
-                && face.bottom <= frame.bottom && Math.abs(face.width - face.height) < 1
-                && label.top >= frame.bottom && label.bottom <= scene.H
-                && Math.abs(label.centerX - frame.centerX) <= 1;
+        const images = key => parts.filter(o => o.texture?.key?.startsWith(key + '-'));
+        const [bar] = images('prepParty'), box = bar.getBounds(), unit = box.height / 96;
+        const bounds = o => {
+            const b = o.getBounds();
+            return [(b.centerX - box.left) / unit, (b.top - box.top) / unit,
+                    (b.bottom - box.top) / unit, b.width / unit, b.height / unit];
+        };
+        const crew = [['wizard', '늙은 마법사'], ['idol', '아이돌']].map(([id, name]) => {
+            const [face] = images(id + '-face'), [bg] = images('partyScene-' + id);
+            const label = parts.find(o => o.text === name);
+            return [bounds(face), bounds(bg), bounds(label), parts.indexOf(bg) < parts.indexOf(face)];
         });
+        return {size:[bar.width, bar.height], bottom:(scene.H - 8 - box.top) / unit,
+                empty:images('partyVacant').map(bounds), scenes:images('partyScene').length, crew};
     }""")
+    # 두 명이 정원인 모험지에서도 칸은 다섯 개다. 물음표와 전용 배경은 같은 자리에 겹치지 않는다.
+    assert layout['size'] == [448 * 8, 96 * 8] and layout['scenes'] == 2, layout
+    assert len(layout['empty']) == 3, layout
+    for i, (x, *_) in enumerate(layout['empty'], start=2):
+        assert abs(x - (56 + 84 * i)) <= 1, layout
+    for i, (face, bg, label, behind) in enumerate(layout['crew']):
+        assert behind and all(abs(b[0] - (56 + 84 * i)) <= 1 for b in (face, bg, label)), layout
+        assert abs(face[3] - face[4]) < .1 and face[3] <= bg[3] <= 70.1, layout
+        assert 12 <= bg[1] <= face[1] < face[2] <= bg[2] <= 81.1, layout
+        assert 96 <= label[1] < label[2] <= layout['bottom'] and label[3] < 84, layout
     ctx.close()
 
 
