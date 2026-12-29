@@ -2680,11 +2680,15 @@ def check_staff_page(browser, url):
     expect(party.locator('.team-list .party-pick')).to_have_count(3)
     expect(party.locator('.team-count')).to_have_text('3 / 22명')
     expect(party.locator('header .inn-close')).to_have_count(1)
-    expect(party.locator('.team-tabs')).to_have_count(0)
+    expect(party.locator('.team-tabs, .crew-side, [data-staff=crew], [data-staff=evolve], progress')).to_have_count(0)
     assert party.evaluate('''el => {
         const list = el.querySelector('.team-list'), page = el.querySelector('.team-page');
         const a = list.getBoundingClientRect(), b = page.getBoundingClientRect();
+        const card = page.querySelector('.crew-card').getBoundingClientRect();
+        const art = page.querySelector('.crew-art').getBoundingClientRect();
         return Math.abs(a.width-b.width) < 1 && Math.abs(a.top-b.top) < 1 && Math.abs(a.bottom-b.bottom) < 1
+            && Math.abs(card.width-b.width) < 7 && Math.abs(card.height-b.height) < 9
+            && Math.abs(art.width-art.height) < 1 && art.left >= card.left && art.right <= card.right
             && list.scrollWidth <= list.clientWidth+1 && page.scrollWidth <= page.clientWidth+1
             && page.scrollHeight <= page.clientHeight+1;
     }''')
@@ -2702,6 +2706,15 @@ def check_staff_page(browser, url):
     expect(badge).to_have_text('고급')
     expect(badge).to_have_css('color', staff_grade_colors(page)['고급'])
     expect(badge).to_have_css('box-shadow', 'none')
+    # 등급마다 글씨와 팻말 속을 함께 바꾸고, 캐릭터 선택만으로는 편성이 바뀌지 않는다.
+    inlay = "el => getComputedStyle(el, '::before').backgroundImage"
+    purple = badge.evaluate(inlay)
+    assert purple != 'none'
+    party.locator('[data-staff=pick-dusk]').tap()
+    expect(badge).to_have_text('레전드')
+    assert badge.evaluate(inlay) != purple
+    expect(party.locator('[data-staff=crew-dusk]')).to_have_text('편성')
+    party.locator('[data-staff=pick-idol]').tap()
     party.locator('.crew-skill.crew-locked').last.tap()
     expect(party.locator('.crew-dialog')).to_be_visible()
     party.locator('[data-staff=hide]').tap()
@@ -2710,8 +2723,11 @@ def check_staff_page(browser, url):
     expect(party.locator('[data-staff=crew-idol]')).to_have_text('해제')
     party.locator('[data-staff=crew-idol]').tap()
     expect(party.locator('[data-staff=crew-dusk]')).to_be_enabled()
-    party.locator('[data-staff=crew]').tap()
-    expect(party.locator('[data-staff=crew]')).to_have_text('편성 해제')
+    # 다른 직원을 살펴보는 중에도 누른 줄의 직원만 동행한다.
+    party.locator('[data-staff=pick-dusk]').tap()
+    party.locator('[data-staff=crew-idol]').tap()
+    expect(party.locator('.crew-name')).to_have_text('아이돌')
+    expect(party.locator('[data-staff=crew-idol]')).to_have_text('해제')
     party.locator('[data-act=close]').tap()
     expect(page.locator('#layer')).to_be_hidden()
     expect(page.locator('#tabs [data-tab=battle]')).to_have_attribute('aria-current', 'page')
