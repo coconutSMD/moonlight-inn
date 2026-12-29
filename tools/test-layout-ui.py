@@ -2799,7 +2799,8 @@ def check_staff_grade_marks(browser, url):
 def check_staff_facilities(browser, url):
     """시설에서만 배치·이동·해제하고, 직원 탭과 재접속 후에도 같은 상태를 본다."""
     ctx, page, _ = open_ticket_page(browser, url, inn=8, staffTrial=True, yardGuide='read',
-                                   staff={k: {} for k in ('idol', 'wizard', 'h001', 'dusk', 'bloom')},
+                                   staff={k: {'star': 2 if k in ('bloom', 'dusk', 'hero3') else 1}
+                                          for k in ('idol', 'wizard', 'h001', 'dusk', 'bloom', 'hero1', 'hero3', 'hunter')},
                                    farmLevel=1, restaurantBuilt=True, restaurantLevel=2,
                                    hotSpringLevel=3, saunaLevel=2)
     modal = page.locator('#facility-popup')
@@ -2843,6 +2844,13 @@ def check_staff_facilities(browser, url):
                 && box.bottom<=document.querySelector('#tabs').getBoundingClientRect().top+1;
         }''')
 
+        assert modal.locator('.shift-row').evaluate_all("""rows=>rows.every(row=>{
+            const [face,name,skills,button]=Array.from(row.children,c=>c.getBoundingClientRect());
+            const icons=row.querySelectorAll('.shift-skill img');
+            return icons.length && name.right<=skills.left && skills.right<=button.left
+                && row.scrollWidth<=row.clientWidth+1 && button.height>=44;
+        })""")
+
     def close_shift():
         modal.locator('[data-act=facility-close]').tap()
         expect(modal).to_have_count(0)
@@ -2852,6 +2860,9 @@ def check_staff_facilities(browser, url):
     def shift(key):
         return modal.locator(f'[data-shift="{key}"]')
 
+    def skills(key):
+        return shift('place-' + key).locator('..').locator('.shift-skill')
+
     def status(key, text):
         page.locator('#tabs [data-tab=staff]').tap()
         page.locator(f'[data-staff=pick-{key}]').tap()
@@ -2860,6 +2871,10 @@ def check_staff_facilities(browser, url):
 
     open_shift('restaurant')
     expect(shift('place-dusk')).to_have_count(0)
+    expect(skills('idol')).to_contain_text('요리 판매가 2% 증가')
+    expect(skills('hunter')).to_contain_text('고기 요리 판매가 3% 증가')
+    expect(skills('bloom').locator('b')).to_have_text(['MSG 추가', '자연의 맛'])
+    expect(skills('hero1').locator('b')).to_have_text(['맛보기 담당'])
     shift('place-idol').tap()
     expect(shift('place-wizard')).to_be_disabled()
     expect(modal.locator('.shift-tools h3')).to_have_text('근무 중 1 / 1명')
@@ -2871,6 +2886,8 @@ def check_staff_facilities(browser, url):
     open_shift('sauna')
     expect(shift('auto')).to_have_count(0)
     expect(shift('place-idol')).to_have_text('이동')
+    expect(skills('idol')).to_contain_text('이용료 10분당 2골드 증가')
+    expect(skills('idol')).not_to_contain_text('판매가')
     shift('place-idol').tap()
     close_shift()
     status('idol', '찜질방 근무 중')
@@ -2884,12 +2901,23 @@ def check_staff_facilities(browser, url):
     close_shift()
     open_shift('hot-spring')
     expect(shift('auto')).to_have_count(0)
+    expect(skills('hero1')).to_have_count(1)
+    expect(skills('hero1')).to_contain_text('친구 데려오기')
+    expect(skills('hero1').locator('.crew-locked')).to_have_count(1)
+    expect(skills('hero1')).to_contain_text('2성 해금')
+    expect(skills('hero3').locator('b')).to_have_text(['조약돌 지압탕'])
     shift('place-h001').tap()
+    expect(skills('h001')).to_contain_text('이용료 10분당 1골드 증가')
     expect(opener).to_have_text('직원 배치')
     expect(shift('place-h001')).to_have_text('해제')
     close_shift()
     status('h001', '온천 근무 중')
     open_shift('farm')
+    expect(skills('hero3').locator('b')).to_have_text(['이상한 거 찾았다'])
+    expect(skills('bloom').locator('b')).to_have_text(['파종', '영양제 살포'])
+    expect(skills('dusk')).to_contain_text(['밤에 심은 작물의 생산량 3배', '밤에 심은 작물의 성장 시간 30% 감소'])
+    expect(skills('hunter')).to_contain_text('작물 성장 시간 6% 감소')
+    expect(skills('hunter')).not_to_contain_text('판매가')
     shift('place-dusk').tap()
     shift('auto').tap()
     expect(modal.locator('.shift-tools h3')).to_have_text('자동 심기 설정')
@@ -2907,6 +2935,7 @@ def check_staff_facilities(browser, url):
     expect(shift('grade-희귀')).to_have_attribute('aria-pressed', 'true')
     expect(shift('item-seed:일반')).to_have_attribute('aria-pressed', 'false')
     shift('back').tap()
+    expect(skills('dusk')).to_contain_text(['밤에 심은 작물의 생산량 3배', '밤에 심은 작물의 성장 시간 30% 감소'])
     shift('place-dusk').tap()
     close_shift()
     status('dusk', '미배치')

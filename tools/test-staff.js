@@ -6,7 +6,7 @@ const html=fs.readFileSync(path.join(__dirname,'../dev/index.html'),'utf8');
 const logic=html.match(/\/\/ ===== LOGIC START =====([\s\S]*?)\/\/ ===== LOGIC END =====/)[1];
 const g=new Function(logic+`
   const GAME_VERSION=DEV_VERSION;
-  return {newState,parseSave,keeperFrom,staffOpen,staffName,staffOwnerHit,STAFF,STAFF_ICONS,STAFF_FIGURES,staffFace,STAFF_GRADES,STAFF_TICKETS,STAFF_REPEAT_PIECES,
+  return {newState,parseSave,keeperFrom,staffOpen,staffName,staffLifeInfo,staffOwnerHit,STAFF,STAFF_ICONS,STAFF_FIGURES,staffFace,STAFF_GRADES,STAFF_TICKETS,STAFF_REPEAT_PIECES,
     BATTLE_SITES,canDrawStaff,staffPools,drawStaff,drawStaffBatch,staffStars,staffFrom,staffReady,newestTop,staffStats,staffGain,staffEvolve,
     staffAssign,staffCapacity,staffJobs,staffWork,staffToggleCrew,crewLimit,staffRound,staffStart,staffPrice,
     FARM_SEEDS,RECIPE_CATALOG,plantFarm,harvestFarm,takePreparedDish,storePreparedDish,cookSlot,startCooking,
@@ -39,6 +39,18 @@ assert.equal(g.STAFF.length,22);
 const names=g.STAFF.flatMap(d=>[...d.life,...d.skills].map(([name])=>name));
 assert.deepEqual(Object.keys(g.STAFF_ICONS).sort(),names.sort());
 assert.equal(new Set(Object.values(g.STAFF_ICONS)).size,names.length);
+// 22명 모두 근무지별로 해당 스킬만 노출한다. 직원 정보창과 원본 아이콘·해금 조건을 공유한다.
+for(const def of g.STAFF)for(const place of def.places)for(const star of [1,2,3]){
+  const skills=def.life.map((_,i)=>g.staffLifeInfo(def,i,star,place));
+  assert.ok(skills.some(Boolean),def.id+' '+place);
+  skills.forEach((skill,i)=>{
+    if(!skill)return;
+    const profile=g.staffLifeInfo(def,i,star);
+    assert.ok(skill.name&&skill.text&&profile.text.includes(skill.text));
+    assert.equal(skill.icon,g.STAFF_ICONS[def.life[i][0]]);
+    assert.equal(skill.ready,i===0||star>=2);
+  });
+}
 const workPoses={농장:'farm',식당:'restaurant',온천:'onsen',찜질방:'sauna'};
 const illustrated=['knight','wizard','h001','novice','ghost','punk','fan','granny','hunter','wolf','chemist','pirate','bear','trainer','hacker','idol','hero1','hero2','hero3','hero4','bloom','dusk'];
 assert.equal(g.STAFF.find(d=>d.id==='hero1').name,'론 위즐리');
