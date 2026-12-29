@@ -2810,6 +2810,10 @@ def check_staff_facilities(browser, url):
         if site == 'farm':
             page.locator('[data-act=yard-switch]').tap()
         page.locator(f'#world [data-act="{site}"]').tap()
+        if site == 'hot-spring':
+            expect(page.locator('#layer header .shift-open')).to_have_count(0)
+            expect(page.locator('#layer .inn-stats + .shift-open')).to_have_text('직원 배치')
+            expect(page.locator('#layer .inn-stats > div:last-child dt')).to_have_text('이용 시간')
         opener.tap()
         expect(modal).to_be_visible()
         assert modal.evaluate('e=>e.scrollWidth<=e.clientWidth+1')
@@ -2861,6 +2865,8 @@ def check_staff_facilities(browser, url):
     open_shift('hot-spring')
     expect(shift('auto')).to_have_count(0)
     shift('place-h001').tap()
+    expect(opener).to_have_text('직원 배치')
+    expect(shift('place-h001')).to_have_text('해제')
     close_shift()
     status('h001', '온천 근무 중')
     open_shift('farm')
