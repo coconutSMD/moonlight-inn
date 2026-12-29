@@ -23,6 +23,15 @@ def check(browser):
     calls, uploads = [], []
     available = False
 
+    def local_socket(socket):
+        def reply(raw):
+            frame = json.loads(raw)
+            assert frame["event"] in ("phx_join", "heartbeat")
+            calls.append(frame["event"])
+            socket.send(json.dumps({"event": "phx_reply", "topic": frame["topic"], "ref": frame["ref"],
+                                    "payload": {"status": "ok", "response": {"postgres_changes": [{"id": 1}]}}}))
+        socket.on_message(reply)
+
     def serve(route):
         url = route.request.url
         if url.startswith(SITE):
@@ -47,6 +56,8 @@ def check(browser):
             elif path == "/rest/v1/moryang_dev_saves":
                 uploads.append((route.request.headers["authorization"], route.request.post_data_json))
                 route.fulfill(status=201, body="")
+            elif path == "/rest/v1/rpc/moryang_community":
+                route.fulfill(json={"status": "ok", "revision": 0, "messages": []})
             elif path == "/rest/v1/rpc/moryang_rankings":
                 route.fulfill(json=[])
             elif path == "/rest/v1/rpc/moryang_minigame_rankings":
@@ -76,6 +87,7 @@ def check(browser):
             route.abort()
 
     context.route("**/*", serve)
+    context.route_web_socket("**/*", local_socket)
     page = context.new_page()
     # Even an existing developer session must stay local through sign-in and pagehide.
     page.goto(SITE + "dev/version.json")
@@ -100,7 +112,7 @@ def check(browser):
     assert page.evaluate("key=>JSON.parse(localStorage.getItem(key)).innkeeper", PUBLIC_SAVE) == ""
     assert calls and not uploads
     available = True
-    with page.expect_response(lambda r: r.url.startswith(SUPABASE + "rest/")):
+    with page.expect_response(lambda r: r.url.startswith(SUPABASE + "rest/v1/moryang_dev_saves")):
         page.reload()
     token, first = uploads[-1]
     assert token == "Bearer first-access" and first["save_data"]["innkeeper"] == ""
@@ -117,7 +129,7 @@ def check(browser):
       localStorage.setItem(key,JSON.stringify(session));
     }""", AUTH)
     signup_count = calls.count("/auth/v1/signup")
-    with page.expect_response(lambda r: r.url.startswith(SUPABASE + "rest/")):
+    with page.expect_response(lambda r: r.url.startswith(SUPABASE + "rest/v1/moryang_dev_saves")):
         page.goto(SITE + "index.html")
     token, refreshed = uploads[-1]
     assert calls.count("/auth/v1/signup") == signup_count and "/auth/v1/token" in calls
@@ -130,6 +142,7 @@ def check(browser):
     # Exercise the same origin with all requests intercepted, including pagehide saves.
     context = browser.new_context(service_workers="block", locale="ko-KR")
     context.route("**/*", serve)
+    context.route_web_socket("**/*", local_socket)
     calls.clear()
     page = context.new_page()
     page.set_default_timeout(30000)
@@ -198,7 +211,7 @@ def check(browser):
     assert not calls, calls
     assert page.evaluate("Object.keys(localStorage).every(k=>!k.endsWith(':supabase-session'))")
     assert page.evaluate("keys=>keys.map(k=>JSON.parse(localStorage.getItem(k)).gold)", [PUBLIC_SAVE, SAVE]) == [777, 888]
-    with page.expect_response(lambda r: r.url.startswith(SUPABASE + "rest/")):
+    with page.expect_response(lambda r: r.url.startswith(SUPABASE + "rest/v1/moryang_dev_saves")):
         page.goto(SITE)
     expect(page.locator("#test-profile")).to_be_hidden()
     expect(page.locator("#r-gold")).to_have_text("777")
@@ -224,10 +237,11 @@ def check(browser):
 
     tablet = browser.new_context(service_workers="block", locale="ko-KR", user_agent="Mozilla/5.0 (iPad)")
     tablet.route("**/*", serve)
+    tablet.route_web_socket("**/*", local_socket)
     page = tablet.new_page()
     page.goto(SITE + "version.json")
     page.evaluate(fixture, [PUBLIC_SAVE, 333])
-    with page.expect_response(lambda r: r.url.startswith(SUPABASE + "rest/")):
+    with page.expect_response(lambda r: r.url.startswith(SUPABASE + "rest/v1/moryang_dev_saves")):
         page.goto(SITE)
     before = uploads[-1][1]
     assert any(e["kind"]=="session" and e["reason"]=="open" for e in before["save_data"]["playEvents"])
@@ -239,7 +253,7 @@ def check(browser):
     page.locator(".backup-codes summary").click()
     page.locator("#import").fill(code)
     page.locator('[data-act="import"]').click()
-    with page.expect_response(lambda r: r.url.startswith(SUPABASE + "rest/") and
+    with page.expect_response(lambda r: r.url.startswith(SUPABASE + "rest/v1/moryang_dev_saves") and
                               r.request.post_data_json["save_data"].get("playerId") == key):
         page.locator("#record-yes").click()
     restored = uploads[-1][1]
@@ -253,6 +267,7 @@ def check(browser):
     # A restored backup can be slower than the best kept separately on the server.
     context = browser.new_context(service_workers="block", locale="ko-KR")
     context.route("**/*", serve)
+    context.route_web_socket("**/*", local_socket)
     page = context.new_page()
     page.goto(SITE + "version.json")
     page.evaluate(fixture, [PUBLIC_SAVE, 777])

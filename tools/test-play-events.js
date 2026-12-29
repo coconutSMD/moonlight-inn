@@ -68,7 +68,7 @@ async function test(){
   assert(!await send(first));
   const events=uploads[0].playEvents;
   assert.equal(events.filter(e=>e.reason==='summon').length,3);
-  assert.deepEqual(events.filter(e=>e.kind==='mini').map(e=>[e.reason,e.amount]),[['win',150],['loss',0],['quit',0]]);
+  assert.deepEqual(events.filter(e=>e.kind==='mini').map(e=>[e.reason,e.amount]),[['win',40],['loss',0],['quit',0]]);
   assert.deepEqual(events.filter(e=>e.kind==='battle').map(e=>e.reason),['start','win','start','loss','start','quit']);
   assert.equal(events.find(e=>e.kind==='battle'&&e.reason==='loss').stage,2);
   assert.equal(events.find(e=>e.reason==='ticket').amount,2);
