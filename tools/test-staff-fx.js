@@ -74,6 +74,40 @@ for (const [id, name] of [['hero3', '맹구'], ['hero4', '굼바']]) {
     assert(rules.includes('p.' + id), title);
     for (const name of plan.split(/[>&!]/)) assert(!name || clips[name], title + ' ' + name);
   }
+
+  // 실제 전투 문구로 말한 직원만 고른다. 별도 그림이 없는 스킬과 효과 수치도 포함한다.
+  const logic=html.match(/\/\/ ===== LOGIC START =====([\s\S]*?)\/\/ ===== LOGIC END =====/)[1];
+  const staff=new Function(logic+'\nreturn STAFF_BY_ID;')();
+  const methods=html.slice(html.indexOf('    lightStaffNotes('),html.indexOf('/* DEV_ONLY_END */\n    allyShelf('));
+  const signals=html.slice(html.indexOf('const STAFF_FX_GAP='),html.indexOf('function staffFxHeld('));
+  const {Slots,owner}=new Function('STAFF_FX_CUES','STAFF_BY_ID',signals+
+    'const clamp=(x,l,r)=>Math.max(l,Math.min(r,x));return {owner:staffNoticeOwner,Slots:class{'+methods+'}};')(cues,staff);
+  const team=Object.fromEntries([...staff.keys()].map(id=>[id,{star:3}]));
+  for(const note of said)assert.ok(owner(note,team),note);
+  assert.equal(owner('깜빡한 주문 −255',team),'wizard');
+  assert.equal(owner('바다가 흔들렸어!',team),'pirate');
+  assert.equal(owner('광합성 +15',team),'bloom');
+  assert.equal(owner('빙의 +1',team),'dusk');
+  assert(!owner('빙결 +10칸',team));
+  assert(!owner('응원가',{pirate:team.pirate}));
+  const slot=()=>({y:100,side:60,pic:{y:100},glow:{visible:false,
+    setVisible(x){this.visible=x;return this;},setAlpha(a){this.alpha=a;}}});
+  const scene=new Slots(),one=slot(),two=slot(),spare=slot();
+  scene.allySlots=new Map([['wizard',one],['hero1',two],['pirate',spare]]);
+  scene.motion=true;
+  const notes=['깜빡한 주문 −255','여긴 내가 맡을게'];
+  scene.lightStaffNotes(notes,team,play(notes,{team}),1500);
+  scene.updateStaffSignals(180);
+  assert(one.glow.visible&&one.pic.y<one.y&&!two.glow.visible);
+  scene.updateStaffSignals(340);
+  assert(two.glow.visible&&two.pic.y<two.y&&!spare.glow.visible);
+  scene.updateStaffSignals(980);
+  for(const {pic,glow,y} of scene.allySlots.values())assert(!glow.visible&&pic.y===y);
+  assert.equal(scene.staffSignals.size,0);
+  scene.motion=false;
+  scene.lightStaffNotes(['바다가 흔들렸어!'],team,[]);
+  scene.updateStaffSignals(300);
+  assert(spare.glow.visible&&spare.pic.y===spare.y&&!one.glow.visible&&!two.glow.visible);
 }
 
 // 자리: 몸 가운데, 발밑, 배지 줄(체력 칸 아래), 발밑 표시 줄.
@@ -95,7 +129,8 @@ const put = (names, roof) => place(names.map(pick), body, roof);
 
 // 공개판에는 그림도 코드도 없다.
 const open = html.replace(/^[^\S\n]*(?:\/\*|<!--) DEV_ONLY_START (?:\*\/|-->)\n[\s\S]*?^[^\S\n]*(?:\/\*|<!--) DEV_ONLY_END (?:\*\/|-->)\n/gm, '');
-assert(!/staff-?fx|btLab/i.test(open), (open.match(/.*(?:staff-?fx|btLab).*/i) || [''])[0].slice(0, 160));
+const leaked=open.match(/staff-?fx|btLab|allyGlow|staffSignals|lightStaffNotes/i);
+assert(!leaked, '공개판에 남은 직원 연출 '+leaked?.[0]);
 assert(!fs.existsSync(path.join(root, 'img/staff-fx')) && !/staff-?fx/i.test(fs.readFileSync(path.join(root, 'index.html'), 'utf8')));
 assert(!/img\/staff-fx/.test(html.match(/const ASSET_HASH=[\s\S]*?\n/)[0]));
 console.log(`직원 이펙트 OK (${Object.keys(clips).length}종, ${SHOWS.length}장면)`);
