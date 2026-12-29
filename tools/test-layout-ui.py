@@ -2810,6 +2810,30 @@ def check_staff_facilities(browser, url):
         if site == 'farm':
             page.locator('[data-act=yard-switch]').tap()
         page.locator(f'#world [data-act="{site}"]').tap()
+        expect(page.locator('#layer header .shift-open, #layer .top .shift-open, #layer .mm-head .shift-open')).to_have_count(0)
+        expect(opener).to_have_count(1)
+        expect(opener).to_have_text('직원 배치')
+        expect(opener).to_have_class(re.compile(r'\bprimary\b'))
+        page.evaluate('document.fonts.ready')
+        button = opener.bounding_box()
+        assert button['height'] >= 44 and 110 <= button['width'] <= 128
+        assert opener.evaluate('''el => {
+            const style = getComputedStyle(el), icon = getComputedStyle(el, '::before');
+            return style.fontSize === '16px' && icon.width === '18px' && icon.height === '18px'
+                && style.paddingInlineStart === '16px' && style.paddingInlineEnd === '16px'
+                && el.scrollWidth <= el.clientWidth + 1;
+        }''')
+        if site in ('hot-spring', 'sauna'):
+            expect(page.locator('#layer .inn-stats + .shift-open')).to_have_count(1)
+            duration = page.locator('#layer .inn-stats > div:last-child dt')
+            expect(duration).to_have_text('이용 시간')
+            label = duration.bounding_box()
+            assert abs(button['x'] - label['x']) <= 1 and button['width'] >= label['width']
+            assert button['y'] >= label['y'] + label['height']
+        elif site == 'restaurant':
+            expect(page.locator('.rh-facility .rh-stat + .shift-open')).to_have_count(1)
+        else:
+            expect(page.locator('.mm-footer .mm-summary + .shift-open')).to_have_count(1)
         opener.tap()
         expect(modal).to_be_visible()
         assert modal.evaluate('e=>e.scrollWidth<=e.clientWidth+1')
@@ -2838,7 +2862,7 @@ def check_staff_facilities(browser, url):
     expect(shift('place-dusk')).to_have_count(0)
     shift('place-idol').tap()
     expect(shift('place-wizard')).to_be_disabled()
-    expect(opener).to_contain_text('1/1')
+    expect(modal.locator('.shift-tools h3')).to_have_text('근무 중 1 / 1명')
     shift('auto').tap()
     expect(shift('toggle')).to_be_disabled()
     shift('back').tap()
@@ -2851,7 +2875,7 @@ def check_staff_facilities(browser, url):
     close_shift()
     status('idol', '찜질방 근무 중')
     open_shift('restaurant')
-    expect(opener).to_contain_text('0/1')
+    expect(modal.locator('.shift-tools h3')).to_have_text('근무 중 0 / 1명')
     shift('place-bloom').tap()
     shift('auto').tap()
     expect(modal.locator('.shift-tools h3')).to_have_text('자동 요리 설정')
@@ -2861,6 +2885,8 @@ def check_staff_facilities(browser, url):
     open_shift('hot-spring')
     expect(shift('auto')).to_have_count(0)
     shift('place-h001').tap()
+    expect(opener).to_have_text('직원 배치')
+    expect(shift('place-h001')).to_have_text('해제')
     close_shift()
     status('h001', '온천 근무 중')
     open_shift('farm')
