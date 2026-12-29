@@ -127,11 +127,21 @@ def check_board(page, entries):
             }""", arg=grid.element_handle())
             columns = grid.evaluate("el => getComputedStyle(el).gridTemplateColumns.split(' ').length")
             assert 32 <= cells.first.bounding_box()["width"] <= 84, (width, height)
+        elif bag:
+            # 가방은 너비에 따라 열 수가 바뀐다. 실제 물건과 빈칸이 모두 온전한 줄을 이뤄야 한다.
+            page.wait_for_function("""grid=>{
+                const style=getComputedStyle(grid), cols=style.gridTemplateColumns.split(' ').length;
+                const row=parseFloat(style.gridTemplateRows),gap=parseFloat(style.rowGap),a=getComputedStyle(grid.parentNode);
+                const height=parseFloat(a.maxHeight)-parseFloat(a.paddingTop)-parseFloat(a.paddingBottom);
+                const used=grid.querySelectorAll('li:not([aria-hidden])').length;
+                return cols<=10 && cols>1 && grid.children.length===cols*Math.max(1,Math.ceil(used/cols),Math.floor((height+gap)/(row+gap)));
+            }""",arg=grid.element_handle())
+            columns=grid.evaluate("el=>getComputedStyle(el).gridTemplateColumns.split(' ').length")
         else:
             expect(cells).to_have_count(columns * rows)
         assert cells.evaluate_all("""(els, cols) => {
             const boxes = els.map(el => el.getBoundingClientRect());
-            return boxes[cols].top > boxes[cols-1].bottom && boxes.every((box, i) =>
+            return (boxes.length===cols||boxes[cols].top > boxes[cols-1].bottom) && boxes.every((box, i) =>
                 Math.abs(box.width - box.height) < 1 &&
                 Math.abs(box.left - boxes[i % cols].left) < 1 &&
                 Math.abs(box.top - boxes[i - i % cols].top) < 1);
@@ -155,7 +165,7 @@ def check_window_pictures(browser, url):
             guestWorld:{items:{twig:2},introduced:ids,merchantGuide:'read',guestbookGuide:'read',itemGuide:'read'}
         }));
     }""")
-    panel = re.compile(r"/img/shop/feature/costume\.webp\?h=")
+    panel = re.compile(r"/img/shop/feature/(?:pearl-reader|reading-cafe)\.webp\?h=")
     atlas = re.compile(r"/img/village/map\.webp\?h=")
     held, requests, errors = [], [], []
     page.route(panel, lambda route: held.append(route))
@@ -1218,7 +1228,7 @@ def archery_state(page):
         const r = hd ? h / 2 / Math.tan(Math.PI / 15) / far * .92 : h * 84 / 240, middle = hd ? h / 2 - r * .033 : h * 112 / 240;
         const [x, y] = document.querySelector('.ar-sight').style.transform.match(/-?[\\d.]+/g).map(Number);
         const wind = document.querySelector('.ar-wind'), turn = parseFloat(wind.style.getPropertyValue('--turn')) * Math.PI / 180;
-        return {x: (x - field.clientWidth / 2) / r, y: (y - middle) / r, turn, near: hd ? .06 : .03,
+        return {x: (x - field.clientWidth / 2) / r, y: (y - middle) / r, turn, near: hd ? .024 : .025,
                 speed: parseFloat(wind.querySelector('span').textContent), phase: field.dataset.phase};
     }""")
 
@@ -2646,7 +2656,7 @@ def check_staff_draw(browser, url):
     def saved(page):
         return page.evaluate("JSON.parse(localStorage.getItem('test:codex:dev:moonlight-inn-v1'))")
 
-    ctx, page = open_staff(innTickets=2)
+    ctx, page = open_staff(innTickets=2, inn=7, yardGuide="read")
     expect(page.locator('#tabs [data-tab="staff"]')).to_be_disabled()
     expect(page.locator('#tabs [data-tab="staff"]')).to_have_text("???")
     expect(page.locator('[data-act="staff-draw"][data-i="1"]')).to_be_disabled()
@@ -2669,7 +2679,7 @@ def check_staff_draw(browser, url):
     expect(page.locator('.costume-rates tbody tr')).to_have_text(['일반77.5%', '고급20.5%', '영웅1.6%', '전설0.35%', '레전드0.05%'])
     ctx.close()
 
-    ctx, page = open_staff(innTickets=2, inn=8, staffTrial=True, yardGuide='read')
+    ctx, page = open_staff(innTickets=2, inn=8, yardGuide='read')
     page.locator('#tabs [data-tab="staff"]').tap()
     expect(page.locator('#team-title')).to_have_text('직원 관리')
     page.locator('.team-book [data-act=close]').tap()
@@ -2966,12 +2976,19 @@ def check_e_boss_entry(browser, url):
         expect(summary).to_contain_text(reward)
         expect(page.locator('div.battle-access button').filter(has_text="전투 정보")).to_have_count(0)
         if place == "first-commission":
-            expect(summary).to_contain_text("체력 2260")
+            expect(summary).to_contain_text("체력 1250")
         command("전투")
-        expect(page.locator('.battle-access button').filter(has_text="소환").first).to_be_attached()
+        if place == "first-commission":
+            page.locator(".dragon-intro button").or_(page.locator('button[aria-label^="소환,"]')).first.wait_for(state="attached")
+            if page.locator(".dragon-intro button").count():
+                page.locator(".dragon-intro button").click()
+        expect(page.locator('.battle-access button').filter(has_text="소환").first).to_be_attached(timeout=15000)
+        expect(page.locator('button[aria-label="소환, 이번 턴 20회 중 0회 사용"]')).to_be_attached()
         saved = page.evaluate("JSON.parse(localStorage.getItem('test:codex:dev:moonlight-inn-v1'))")
         assert saved['battle']['site'] == place and saved['battle']['phase'] == 'player'
         assert saved['battle']['cleared'][place] == 4 and saved['gold'] == 4500
+        if place == 'first-commission':
+            assert saved['dragonIntroSeen']
         assert not errors, (title, errors)
         ctx.close()
 
@@ -3307,7 +3324,11 @@ def check_item_backgrounds(browser, url):
     }""")
     check_board(page, len(grades))
     page.set_viewport_size(size)
-    expect(page.locator(".bag-board .catalog-slot:visible")).to_have_count(60)
+    page.wait_for_function("""()=>{
+        const grid=document.querySelector('.bag-board .catalog-grid');
+        return grid.children.length % getComputedStyle(grid).gridTemplateColumns.split(' ').length === 0;
+    }""")
+    expect(page.locator(".bag-board .catalog-slot:not([aria-hidden])")).to_have_count(len(grades))
     assert page.locator(".bag-board .catalog-album").evaluate("""album =>
         album.scrollWidth === album.clientWidth && album.scrollHeight === album.clientHeight""")
     expect(page.locator(".bag-board .catalog-slot[aria-hidden=true][data-item-bg]")).to_have_count(0)
@@ -3882,7 +3903,10 @@ def check(browser, url):
     dialog = page.get_by_role("dialog", name="업데이트 뉴스", exact=True)
     expect(dialog.get_by_role("button", name="게시판으로 돌아가기")).to_have_count(0)
     paper = dialog.get_by_role("region", name="업데이트 내역")
-    version = page.locator("#app-version").inner_text()
+    # A balance-only build can ship without a new issue.
+    source = (Path(__file__).resolve().parents[1] / "dev/index.html").read_text(encoding="utf-8")
+    expect(page.locator("#app-version")).to_have_text("v" + re.search(r"DEV_VERSION='([^']+)'", source)[1])
+    version = "v" + re.search(r"const DEV_NEWS=\[\s*\{v:'([^']+)'", source)[1]
     latest = paper.locator("article").first
     expect(latest.get_by_role("heading", level=3)).to_have_text(
         re.compile(r"^" + re.escape(version) + r" / \d{4}\.\d{2}\.\d{2} / \d{2}:\d{2}$"))
@@ -3920,6 +3944,7 @@ def check(browser, url):
     settings.tap()
     dialog = page.get_by_role("dialog", name="설정", exact=True)
     expect(dialog.get_by_role("button", name="닫기")).to_be_focused()
+    dialog.locator(".backup-codes summary").tap()
     backup = dialog.get_by_label("불러올 코드")
     backup.fill("백업 코드")
     backup.press("Control+a")
@@ -4316,8 +4341,7 @@ def check_instant_guest_notice(page, tab):
 
 def check_level7_visit(browser, url, guest_id, captures=None, *, public=False):
     """Only the new guest is waiting when an existing level 7 inn reopens."""
-    # 1.9 스킬 숫자는 아직 개발판에만 있다. 공개판에 넣을 때 앞 값을 지운다.
-    reflect, lightning, thrust = ("10", "50", "12") if public else ("360", "360", "90")
+    reflect, lightning, thrust = "360", "360", "90"
     name, number, intro, skill_name, description = {
         "dulian": ("둘이안", "015", "네이처 마을의 대장장이.", "가시 방패", f"다음에 받는 피해를 1번 (30%) 줄이고, 때린 몬스터에게 ({reflect})의 피해를 되돌려 준다."),
         "jweri": ("줴리", "020", "애니모을의 보급관.", "보급 상자", "수레에서 비상식량을 꺼내 주인의 체력을 15 회복한다."),
@@ -4345,7 +4369,7 @@ def check_level7_visit(browser, url, guest_id, captures=None, *, public=False):
         localStorage.setItem('test:codex:moonlight-inn-v1:'+edition+':confirmed-release',edition==='public'?'999.0':'999.0/999.0');
         localStorage.setItem(key, JSON.stringify({
             v:1,season:1,innkeeper:'솔잎',inn:7,yardGuide:'read',gold:1000,examGiftClaimed:true,examGiftMaterialsClaimed:true,
-            updateGift18:'seen',battleGuideDone:true,welcomeLevels:[2,3,5],boardBuilt:true,guestJournals,
+            updateGift18:'seen',christmasGift2026:'seen',battleGuideDone:true,welcomeLevels:[2,3,5],boardBuilt:true,guestJournals,
             heroes:{},parties:[],guests:[],openingCue:'',dodoringLetter:'read',discovered:ids,
             nextGuest:2000,lastSeen:Date.now(),guestWorld:{introduced:ids,guestbookGuide:'read',
             merchantGuide:'read',preferenceGuide:'read',itemGuide:'read'}
@@ -5503,10 +5527,16 @@ def check_hot_spring(browser, url):
     page.clock.fast_forward(stay["left"]-2000)
     page.clock.run_for(3000)
     leaving = page.locator(f'.guest-walk[data-departing="{stay["id"]}"]')
+    # Walk sheets finish decoding asynchronously while the test clock is paused.
+    for _ in range(40):
+        if leaving.is_visible():
+            break
+        page.wait_for_timeout(25)
+        page.clock.run_for(32)
     expect(leaving).to_be_visible()
     start_x = leaving.evaluate("el => parseFloat(el.style.translate)")
     assert start_x >= spring.evaluate("el => parseFloat(el.style.left)")
-    page.clock.run_for(600)
+    page.clock.run_for(1000)  # 180 ms fade, then a 540 ms turn before walking.
     assert leaving.evaluate("el => parseFloat(el.style.translate)") > start_x
     expect(page.locator("#r-gold")).to_have_text("30")
     page.clock.run_for(8000)
@@ -5681,7 +5711,7 @@ def check_adventure_frame(browser, url):
         expect(page.locator(".adv-go")).to_be_visible()
         page.evaluate("document.fonts.ready")
         assert len(accent_requests) == 1, accent_requests
-        assert page.evaluate("document.fonts.check('500 20px InnDisplay', '일반 모험 +40')")
+        assert page.evaluate("document.fonts.check('500 20px InnDisplay', '일반 모험 +150')")
         expect(page.locator(".adv-grade-name").first).to_have_css("font-family", re.compile(r"^InnDisplay\b"))
         # Before the pictures arrive, the walnut board and the plain paper color fill the window.
         fallback = opaque_colors()
@@ -5703,7 +5733,7 @@ def check_adventure_frame(browser, url):
         brief = page.locator(".adv-pop")
         for selector in ("h3", ".adv-pop-row b", ".adv-cost"):
             expect(brief.locator(selector)).to_have_css("font-family", re.compile(r"^InnDisplay\b"))
-        expect(brief.locator(".adv-pop-row")).to_have_text("성공 경험치+40")
+        expect(brief.locator(".adv-pop-row")).to_have_text("성공 경험치+150")
         expect(brief).not_to_contain_text("얻을 수 있는 보상")
         expect(brief.locator("ul, .book-reward")).to_have_count(0)
         expect(brief.locator(".adv-cost")).to_have_text("3")

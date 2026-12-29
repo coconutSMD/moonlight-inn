@@ -19,7 +19,7 @@ const api = new Function(script.slice(a, b) + `;return {
   LATEST_NEWS: typeof LATEST_NEWS!=='undefined'?LATEST_NEWS:undefined,
   newState: typeof newState!=='undefined'?newState:undefined,
   MINIGAMES: typeof MINIGAMES!=='undefined'?MINIGAMES:undefined,
-  BATTLE_SITES, staffOpen, SAUNA, HOT_SPRING, KEEPER_HD, COSTUME_POOLS, roomCap, LAST_BUILDABLE_INN, upgradeInn, finishDueWork, merchantGoods, COSTUMES, costumeOpen, wardrobeOpen,
+  BATTLE_SITES, BATTLE_SKILLS, BATTLE_SUMMON_LIMIT, battleManaPrize, PLAYER_ADVENTURE_COST, PLAYER_ADVENTURE_EXP, staffOpen, SAUNA, HOT_SPRING, KEEPER_HD, COSTUME_POOLS, roomCap, LAST_BUILDABLE_INN, upgradeInn, finishDueWork, merchantGoods, COSTUMES, costumeOpen, wardrobeOpen,
   load(raw) { state = parseSave(raw); return state; },
   buyInnTickets, exchangeCostumeTicket, drawCostumes, parseSave, workDuration,
   GUESTS, ATLAS_PLACES, ITEM_CATALOG, RECIPE_CATALOG, GUEST_ADVENTURE_RULES,
@@ -107,6 +107,13 @@ if (api.PUBLIC !== undefined) {
   assert.strictEqual(api.PUBLIC, true, '루트 index.html은 공개판이어야 해요');
   assert.strictEqual(api.BATTLE_SITES.length, 18, '공개판 직접 전투는 F등급 18곳까지만 열려요');
   assert.strictEqual(api.staffOpen(restaurant), false);
+  assert.strictEqual(api.staffOpen({...restaurant,inn:8,staffTrial:true}), false);
+  assert.strictEqual(api.BATTLE_SKILLS.length, 15);
+  assert.strictEqual(api.BATTLE_SUMMON_LIMIT, 20);
+  assert.deepStrictEqual([1,2,3,4,5].map(api.battleManaPrize), [10,10,10,15,10]);
+  assert.deepStrictEqual(Object.values(api.PLAYER_ADVENTURE_COST), [3,5,7,9,10]);
+  assert.deepStrictEqual(Object.values(api.PLAYER_ADVENTURE_EXP), [150,200,250,300,300]);
+  assert.doesNotMatch(html, /E_ENEMIES|E_MOVES|FROST_FOE|turnDragon\(|dragonIntroDue|STAFF_BY_ID|staffRound\(|직원 해금|E등급부터|img\/encounters\/|img\/staff-fx\//);
   assert.doesNotMatch(html, /DRAW_SCENES\.staff|\bart\.staff\b|img\/staff-info\/|drawStaffFromShop\(/, '게시판과 상점이 개발판 전용 직원 화면을 참조하면 안 돼요');
   for (const art of ['staff-info', 'staff-fx', 'shop/staff-dummy', 'shop/icon-staff.webp', 'shop/feature/moon-orchard.webp',
       'shop/feature/dusk-summon.webp', 'shop/feature/dusk-summon.mp4']) {

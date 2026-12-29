@@ -13,9 +13,9 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
 <!-- The first screen uses these three fonts; start them with the page instead of after the styles. -->
-<link rel="preload" href="fonts/Paperlogy-4Regular.woff2?h=a4c76364" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="fonts/Paperlogy-5Medium.woff2?h=dea96afd" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="fonts/heading.woff2?h=2688f985" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/Paperlogy-4Regular.woff2?h=4beb6075" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/Paperlogy-5Medium.woff2?h=71683608" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/heading.woff2?h=1a063c0b" as="font" type="font/woff2" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Jua&display=swap" rel="stylesheet">
@@ -121,12 +121,12 @@ textarea{
 #world .grass.gust{animation:gust 2.4s steps(24,jump-none) 1}
 @keyframes gust{from{background-position-y:0}to{background-position-y:var(--gend)}}
 /* Gmarket Sans Medium · short labels and figures */
-@font-face{font-family:InnDisplay;src:url(fonts/GmarketSansTTFMedium.woff2?h=b1116e2e) format('woff2');font-weight:500;font-display:swap}
-@font-face{font-family:SignHeading;src:url(fonts/heading.woff2?h=2688f985) format('woff2');font-display:swap}
-@font-face{font-family:SignCountdown;src:url(fonts/countdown.woff2?h=caa6b1ce) format('woff2');font-display:swap}
-@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-3Light.woff2?h=9e9168d6) format('woff2');font-weight:300;font-display:swap}
-@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-4Regular.woff2?h=a4c76364) format('woff2');font-weight:400;font-display:swap}
-@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-5Medium.woff2?h=dea96afd) format('woff2');font-weight:500;font-display:swap}
+@font-face{font-family:InnDisplay;src:url(fonts/GmarketSansTTFMedium.woff2?h=872c0d35) format('woff2');font-weight:500;font-display:swap}
+@font-face{font-family:SignHeading;src:url(fonts/heading.woff2?h=1a063c0b) format('woff2');font-display:swap}
+@font-face{font-family:SignCountdown;src:url(fonts/countdown.woff2?h=992f63ba) format('woff2');font-display:swap}
+@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-3Light.woff2?h=ba338cad) format('woff2');font-weight:300;font-display:swap}
+@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-4Regular.woff2?h=4beb6075) format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-5Medium.woff2?h=71683608) format('woff2');font-weight:500;font-display:swap}
 .build-sign{
   position:absolute;left:618px;top:607px;transform:translate(-50%,-100%);width:9.5em;aspect-ratio:264/167;
   background:url(img/build-sign.webp?h=6266943f) center/contain no-repeat;pointer-events:none;
@@ -2241,8 +2241,8 @@ body:has(#device-gate:not([hidden])) .mm-pop{display:none}
 .field-open{position:absolute;inset:0;width:100%;height:100%;border-radius:4px}
 
 /* Guestbook. The game keeps its own header and navigation around the open book. */
-@font-face{font-family:GuestbookSerif;src:url(fonts/guestbook-serif.woff2?h=084142f1) format('woff2');font-display:swap}
-@font-face{font-family:GuestbookSans;src:url(fonts/guestbook-sans.woff2?h=bffb7874) format('woff2');font-display:swap}
+@font-face{font-family:GuestbookSerif;src:url(fonts/guestbook-serif.woff2?h=ef347285) format('woff2');font-display:swap}
+@font-face{font-family:GuestbookSans;src:url(fonts/guestbook-sans.woff2?h=2dd787e8) format('woff2');font-display:swap}
 @font-face{font-family:MemomentKkukkukk;src:url(fonts/dodoring-letter.woff2?h=f064e0de) format('woff2');font-display:swap}
 body.page #view.reading{
   --book-grain:url(img/guestbook/paper.webp?h=b3a7c065);
@@ -6142,6 +6142,67 @@ body dialog.mm-pop .mm-pop-head{min-height:46px}
 #layer .sheet .starlight-placeholder:not([hidden])+.starlight-action{
   border-image:var(--wf-gold) 64 80 48 fill / 12px 16px 10px;color:#41200e;font:20px SignHeading
 }
+#moonChat #moonInput{-webkit-touch-callout:default;-webkit-user-select:text}
+/* 자영업 커뮤니티. 달력 옆의 한 줄과 대화가 같은 틀에서 아래로만 열린다. */
+#moonChat,#moonChat *{box-sizing:border-box;letter-spacing:0;margin:0;padding:0}
+#moonChat{
+ --gold:#ffda92;--cream:#fff6e9;--box:36px;--lines:7;--leading:28px;
+ --bookH:calc(38px + 14px + var(--lines)*var(--leading) + 48px);
+ --speed:210ms;--bar-width:384px;
+ position:absolute;right:60px;top:8px;width:var(--bar-width);height:var(--box);
+ font:500 16px/1.3 Paperlogy,system-ui,sans-serif;color:var(--cream);
+ text-shadow:0 1px 2px #0d081ae0;isolation:isolate;z-index:10;
+ background:linear-gradient(94deg,#161228a8,#19122984 75%,#16122898);
+ border:1px solid #f7d993ad;border-radius:7px;
+ box-shadow:0 2px 5px #16092240,inset 0 0 0 1px #190f2090;
+ transition:height var(--speed) ease-out;
+}
+#moonChat.open{height:var(--bookH)}
+#moonChat button,#moonChat input{background:none;border:none;box-shadow:none;border-radius:0;color:inherit;text-shadow:inherit;font:inherit}
+#moonChat button{cursor:pointer;touch-action:manipulation;outline-offset:0}
+#moonChat button:focus-visible,#moonChat #moonLog:focus-visible{outline:2px solid #ffdc99;outline-offset:-2px;border-radius:5px}
+#moonChat #moonToggle{
+ width:100%;min-width:0;height:44px;position:absolute;left:0;top:-5px;
+ display:flex;align-items:center;justify-content:space-between;z-index:2;
+ font-size:16px;text-align:left;user-select:none;
+}
+#moonChat #moonSummary{min-width:0;flex:1;display:flex;align-items:center;gap:12px;padding-left:15px;white-space:nowrap;transition:opacity .12s}
+#moonChat #moonText{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.5}
+#moonChat b{font-weight:700;color:var(--gold);white-space:nowrap}
+#moonChat #moonArrow{height:20px;width:42px;flex:none;display:grid;place-items:center;position:relative;margin-left:7px;color:#ffe4a3;filter:drop-shadow(0 1px 1px #21111a)}
+#moonChat #moonArrow svg{transition:transform var(--speed)}
+#moonChat #moonArrow:before{content:"";position:absolute;top:1px;left:0;background:linear-gradient(transparent,#fadd9796 23% 77%,transparent);height:18px;width:1px}
+#moonChat #moonCaption{pointer-events:none;position:absolute;inset:0;display:flex;justify-content:center;align-items:center;gap:11px;white-space:nowrap;opacity:0;font:400 21px/1.1 SignHeading,Paperlogy,sans-serif;color:#ffe5ac;transition:opacity .12s}
+#moonChat #moonCaption i{display:block;position:relative;width:48px;height:1px;background:linear-gradient(90deg,transparent,#ffe4a4b0)}
+#moonChat #moonCaption i:before,#moonChat #moonCaption i:after{content:"";width:9px;height:11px;position:absolute;right:-2px;top:-5px;background:#ffd890;clip-path:polygon(50% 0%,64% 34%,100% 50%,64% 66%,50% 100%,35% 66%,0 50%,35% 34%)}
+#moonChat #moonCaption i:after{transform:scale(.42);right:8px}
+#moonChat #moonCaption i:last-child{transform:scaleX(-1)}
+#moonChat.open #moonSummary{opacity:0}
+#moonChat.open #moonArrow svg{transform:rotate(180deg)}
+#moonChat.open #moonArrow:before{opacity:0}
+#moonChat.open #moonCaption{opacity:1;transition-delay:.08s}
+#moonChat #moonBody{position:absolute;top:36px;left:0;right:0;bottom:0;overflow:hidden;visibility:hidden;pointer-events:none;opacity:0;transition:opacity .1s ease,visibility 0s .2s}
+#moonChat.open #moonBody{visibility:visible;opacity:1;pointer-events:auto;transition:opacity .16s .06s ease}
+#moonChat #moonLog{height:calc(var(--lines)*var(--leading) + 14px);overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#f2ce8e80 transparent;padding:7px 16px 5px;user-select:text;text-align:left;background:linear-gradient(90deg,transparent,#f7d99278 13% 87%,transparent) top center/100% 1px no-repeat}
+#moonChat #moonLog div{display:flex;gap:12px;font-size:16px;line-height:var(--leading);align-items:start}
+#moonChat #moonLog span{min-width:0;overflow-wrap:anywhere;word-break:keep-all}
+#moonChat #moonWrite{width:100%;max-width:none;min-width:0;height:48px;display:flex;align-items:center;border-top:1px solid #f8d99861;background:#130d222e;border-radius:0 0 6px 6px}
+#moonChat #moonInput{margin:0;padding:0 0 0 16px;outline:0;width:0;min-width:0;height:44px;flex:1;caret-color:#ffdf98;font-size:16px;user-select:text}
+#moonChat #moonInput::placeholder{color:#eee2ddc9;text-shadow:0 1px 1px #160d2c50}
+#moonChat #moonWrite:focus-within{border-top-color:#ffdf97;background:#160e2361}
+#moonChat #moonSend{line-height:1;color:#ffdf98;font-size:16px;font-weight:700;display:grid;place-items:center;position:relative;height:44px;flex:0 0 72px;text-align:center}
+#moonChat #moonSend:before{content:"";position:absolute;left:0;top:11px;height:22px;width:1px;background:linear-gradient(transparent,#fadd9777 12% 88%,transparent)}
+@media(hover:hover){#moonChat:not(.open):hover{border-color:#ffe1a4} #moonChat #moonToggle:hover #moonArrow,#moonChat #moonSend:hover{color:#fff4d2;filter:drop-shadow(0 0 5px #ffc56591)}}
+@media(prefers-reduced-motion:reduce){#moonChat,#moonChat *{transition:none!important}}
+
+#moonChat[hidden],#moonChat #moonName[hidden]{display:none}
+#moonChat #moonLog{position:relative;touch-action:pan-y}
+#moonChat #moonName,#moonChat #moonText,#moonChat #moonLog b,#moonChat #moonLog span{unicode-bidi:isolate}
+#moonChat #moonLog b,#moonChat #moonName{max-width:45%;overflow:hidden;text-overflow:ellipsis}
+#moonChat #moonSend:disabled{opacity:.58}
+@media(max-width:760px){#moonChat{--bar-width:min(344px,calc(100vw - 336px))}}
+@media(max-height:560px){#moonChat{--lines:5;--leading:25px}}
+@media(max-height:430px){#moonChat{--lines:3}}
 /* DEV_ONLY_START */
 .staff-entry,.team-book button{font:inherit;line-height:1.22;cursor:pointer;min-height:44px;min-width:44px;letter-spacing:0;color:#4d341e;background:#ffeac2;border:2px solid #bc8d55;box-shadow:inset 0 2px #fff5da,inset 0 -3px #c9965c44;border-radius:8px;padding:6px 12px;transition:filter .13s}
 .staff-entry,.team-book .team-focus,.team-book button[aria-pressed=true]{background:#275949;color:#fff3cb;border-color:#c4a364;box-shadow:inset 0 2px #72a588,inset 0 -3px #16332999}
@@ -6298,6 +6359,20 @@ body dialog.mm-pop .mm-pop-head{min-height:46px}
 <nav id="event-dock" aria-label="이벤트" hidden>
   <button type="button" class="dock-button" data-act="attendance" aria-haspopup="dialog" aria-label="출석 체크"><img src="img/attendance/icon.webp?h=1cda2c46" alt="" draggable="false"></button>
   <button type="button" class="dock-button" data-act="ranking" aria-haspopup="dialog" aria-label="랭킹"><img src="img/ranking/ranking-trophy.webp?h=1eaf31be" alt="" draggable="false"></button>
+<aside hidden id="moonChat" aria-label="자영업 커뮤니티">
+  <button type="button" id="moonToggle" aria-expanded="false" aria-controls="moonBody">
+    <span id="moonSummary"><b id="moonName"></b><span id="moonText"></span></span>
+    <span id="moonCaption" aria-hidden="true"><i></i>자영업 커뮤니티<i></i></span>
+    <span id="moonArrow" aria-hidden="true"><svg width="16" height="10" viewBox="0 0 16 10"><path d="M1 1H4V3H6V5H10V3H12V1H15V4H13V6H11V8H9V9H7V8H5V6H3V4H1Z" fill="currentColor"/></svg></span>
+  </button>
+  <div id="moonBody" inert aria-hidden="true">
+    <div id="moonLog" role="region" aria-label="대화 내역" tabindex="0"></div>
+    <form id="moonWrite" autocomplete="off">
+      <input type="text" id="moonInput" placeholder="메시지를 입력하세요" maxlength="100" aria-label="메시지" spellcheck="false">
+      <button id="moonSend" type="submit">전송</button>
+    </form>
+  </div>
+</aside>
 </nav>
 <button type="button" id="keeper-hud" data-act="keeper" aria-haspopup="dialog" aria-label="내 정보" hidden>
   <span class="kh-panel">
@@ -6586,7 +6661,7 @@ const PUBLIC=EDITION==='public';
 function assetKey(url){return url.startsWith('../')?url.slice(3):url;}
 // 공개판은 개업이 1.0이고 올릴 때마다 1.1, 1.2…로 오른다. 개발판은 공개판을 올릴 때마다 1.0으로 돌아가
 // 그 공개판과 같은 게임에서 다시 시작하고, 다음 공개판에는 개발판 1.0부터 마지막 버전까지의 내용이 들어간다.
-const PUBLIC_VERSION='1.9.1',DEV_VERSION='2.11';
+const PUBLIC_VERSION='1.9.2',DEV_VERSION='1.0';
 // 개업 이후의 저장만 공개판에서 이어 한다. 올리면 공개판 진행 기록이 한 번 모두 새로 시작된다.
 const SAVE_SEASON=1;
 const RES=['gold','food','wood','herb','ore'];
@@ -8338,37 +8413,40 @@ const STAFF_ICONS={
 };
 const STAFF_ART=['img/shop/staff-dummy/e.webp?h=bd7b2070','img/shop/staff-dummy/d.webp?h=b4186c10','img/shop/staff-dummy/c.webp?h=5d7e4817','img/shop/staff-dummy/a.webp?h=2079b532','img/shop/staff-dummy/s.webp?h=1678d832'];
 const STAFF_BASE=[[30,0.3,60,0.5],[45,0.45,90,0.75],[68,0.68,135,1.1],[101,1,203,1.7],[152,1.5,304,2.5]];
-const STAFF_COST=[0,20,100], STAFF_STAR=[0,100,138,180];
+const STAFF_INN=8, STAFF_COST=[0,20,100], STAFF_STAR=[0,100,150,200];
 const STAFF_FACILITIES=['온천','식당','찜질방','농장'];
 // 추첨에 쓰는 전신은 보유 성급과 관계없이 언제나 1성이다.
 for(const [id,name,tier,places,life,skills] of [
-  ["knight","버려진 기사",0,["농장"],[["밭 보초","작물 성장 시간 3% 감소"]],[["낡은 방패","4턴마다 체력의 7%만큼 다음 공격을 막는다."]]],
+  ["knight","버려진 기사",0,["농장"],[["밭 보초","작물 성장 시간 3% 감소"]],[["낡은 방패","4턴마다 직원 체력의 10%만큼 다음 공격을 막는다."]]],
   ["wizard","늙은 마법사",0,["식당"],[["마법 화덕","요리 시간 3% 감소"]],[["깜빡한 주문","5턴마다 공격력의 3배 피해를 준다."]]],
-  ["h001","H001-1",0,["온천"],[["물 온도 조절","온천 이용료 10분당 1골드 증가"]],[["비상 전원","주인 체력이 40% 미만이면 직원 체력의 26%만큼 회복한다. 모험지당 한 번."]]],
-  ["novice","모험가 지망생",0,["찜질방"],[["손님 안내","다른 시설 방문 확률 +1%p"]],[["목검 연습","3턴마다 공격력의 1.5배 피해를 준다."]]],
-  ["ghost","사연 있는 유령",0,["농장"],[["밤 농사","밤에 심은 작물의 성장 시간 6% 감소"]],[["으스스한 한숨","5턴마다 30% 확률로 그 턴의 적 공격을 취소한다."]]],
-  ["punk","건달",0,["식당"],[["자릿세","요리 판매가 1% 증가"]],[["선빵","스테이지 시작 시 공격력의 3배만큼 피해를 준다."]]],
-  ["fan","덕쿠",0,["찜질방"],[["만화책 코너","찜질방 이용료 10분당 1골드 증가"]],[["보스 공략집","보스전 시작 시 공격력의 8배 피해를 준다."]]],
-  ["granny","욕쟁이 할머니",0,["온천"],[["밥은 먹고 다니냐","온천 이용 뒤 식당 방문 확률 +2%p"]],[["걸쭉한 한마디","3턴마다 적이 다음에 받는 피해가 한 번 15% 증가한다."]]],
-  ["hunter","사냥꾼",1,["식당","농장"],[["사냥꾼의 손질","식당은 고기 요리 판매가 3% 증가, 농장은 성장 시간 6% 감소"]],[["덫 놓기","3턴마다 덫을 놓고 그 턴에 적이 공격하면 공격력의 2.5배만큼 피해를 준다."],["마무리 사격","적 체력이 30% 미만일 때 공격력의 1.5배 피해를 준다. 적마다 한 번."]]],
-  ["wolf","외눈 늑대",1,["온천","찜질방"],[["따뜻한 털","이용료 10분당 2골드 증가"]],[["경계의 울음","스테이지마다 적의 첫 공격 피해가 46% 감소한다."],["되갚는 이빨","주인 체력이 50% 미만일 때 공격력의 3.2배 피해를 준다. 스테이지당 한 번."]]],
-  ["chemist","떠돌이 약사 깨랑",1,["농장","온천"],[["약초 지식","농장은 성장 시간 6% 감소, 온천은 10분당 2골드 증가"]],[["깨랑표 물약","5턴마다 직원 체력의 8%만큼 주인을 회복한다."],["매운 가루","3턴부터 5턴마다 3턴 동안 매 턴 공격력의 0.3배 피해를 준다."]]],
-  ["pirate","은퇴한 해적",1,["식당"],[["뱃사람 손맛","요리 강화 확률 +1%p"]],[["낡은 대포","5턴마다 50% 확률로 공격력의 5.5배 피해를 준다."],["갈고리 걸기","4턴마다 공격력의 0.5배 피해를 주고 다음 적 공격을 20% 줄인다."]]],
-  ["bear","잠 많은 문지기 곰",1,["찜질방"],[["어서 옵쇼","다른 시설 방문 확률 +2%p"]],[["졸린 몸통","5턴마다 직원 체력의 5%만큼 다음 공격을 막는다."],["벌떡","등급당 한 번, 주인이 쓰러질 때 체력 1로 버티고 직원 체력의 4%만큼 회복한다."]]],
-  ["trainer","조련사 다미",1,["식당","농장"],[["동물 일손","식당은 요리 시간, 농장은 작물 성장 시간 6% 감소"]],[["매 날리기","3턴마다 공격력의 1.75배만큼 피해를 준다."],["멧돼지 돌진","5턴부터 6턴마다 공격력의 2.5배 피해를 준다."]]],
-  ["hacker","해커 시덩",1,["온천","찜질방"],[["추천 알고리즘","다른 시설 방문 확률 +2%p"]],[["버그 발생","7턴마다 공격력만큼 피해, 공격 취소, 직원 체력의 10% 회복 중 무작위 하나가 발동한다. 40레벨부터 서로 다른 두 효과가 발동한다."]]],
-  ["idol","아이돌",1,["식당","찜질방"],[["팬 서비스","식당은 판매가 2% 증가, 찜질방은 10분당 2골드 증가"]],[["응원가","4턴마다 다음 턴 주인 공격 피해가 31% 증가한다."],["앙코르","보스전 시작 시 직원 체력의 20%만큼 주인을 회복한다."]]],
-  ["hero1","론 위즐리",2,["식당","온천"],[["맛보기 담당","식당 요리 강화 확률 +1.5%p"],["친구 데려오기","온천에서 다른 시설 방문 확률 +3%p"]],[["붙는 자신감","5턴마다 공격력의 2.6배 피해를 준다. 매번 0.35배씩 늘어나 최대 4배가 된다."],["여긴 내가 맡을게","주인이 쓰러질 공격을 대신 맞고 모험지가 끝날 때까지 쓰러진다."]]],
-  ["hero2","용감한 쿠키",2,["농장","찜질방"],[["밭 한 바퀴","작물 성장 시간 9% 감소"],["따끈따끈","찜질방 이용료 10분당 3골드 증가"]],[["앞장서기","스테이지 시작 시 공격력의 1.65배 피해를 준다."],["겁내지 마!","주인 체력이 50% 미만인 동안 주인 공격 피해가 25% 증가한다."]]],
-  ["hero3","맹구",2,["농장","온천"],[["조약돌 지압탕","온천 이용료 10분당 3골드 증가"],["이상한 거 찾았다","수확할 때 10% 확률로 작물 1개 추가"]],[["돌 줍기","매 턴 돌을 하나 줍고 5개가 되면 공격력의 4.4배 피해를 준다."],["콧물 발사","6턴마다 공격력만큼 피해를 주고 다음 적 공격을 30% 줄인다."]]],
-  ["hero4","굼바",2,["식당","찜질방"],[["줄줄이 배달","요리 판매가 3% 증가"],["납작 찜질","찜질방 이용료 10분당 3골드 증가"]],[["무작정 직진","3턴마다 공격력의 2.65배 피해를 준다."],["대신 밟히기","6턴마다 다음 공격을 완전히 막는다. 이후 3턴간 무작정 직진을 쓸 수 없다."]]],
-  ["bloom","이쌍해씨",3,["식당","농장"],[["파종 · MSG 추가","농장은 성장 시간 10% 감소, 식당은 판매가 5% 증가"],["영양제 살포 · 자연의 맛","농장은 성장 시간 5% 추가 감소, 식당은 판매가 5% 추가 증가"]],[["잎날 가르기","3턴마다 공격력의 1.7배 피해를 준다."],["덩쿨 채찍","4턴마다 공격력의 2.1배 피해를 준다."],["광합성","5턴마다 직원 체력의 8%만큼 주인을 회복한다."]]],
-  ["dusk","볼드모트",4,["농장"],[["죽음의 손길","밤에 심은 작물의 생산량 3배"],["죽음의 영혼","밤에 심은 작물의 성장 시간 30% 감소"]],[["빙의","적의 공격을 받으면 6% 확률로 마력 1을 얻는다. 막거나 반사한 공격도 포함한다."],["크루시오","4턴마다 3턴 동안 매 턴 공격력의 130%만큼 피해를 준다."],["임페리오","4턴마다 적의 공격을 무효화하고 원래 공격력만큼 반사한다."],["아브라케다브라","8턴마다 일반 적을 즉사시키고 정예는 최대 체력의 50%, 보스는 30%만큼 피해를 준다."]]]
+  ["h001","H001-1",0,["온천"],[["물 온도 조절","온천 이용료 10분당 1골드 증가"]],[["비상 전원","주인 체력이 30% 미만이면 직원 체력의 20%만큼 회복한다. 모험지마다 한 번."]]],
+  ["novice","모험가 지망생",0,["찜질방"],[["손님 안내","다른 시설 방문 확률 +1%p"]],[["목검 연습","3턴마다 공격력의 0.5배 피해를 준다."]]],
+  ["ghost","사연 있는 유령",0,["농장"],[["밤 농사","밤에 심은 작물의 성장 시간 6% 감소"]],[["으스스한 한숨","5턴마다 20%(2성 30%, 3성 40%) 확률로 그 턴의 적 공격을 취소한다."]]],
+  ["punk","건달",0,["식당"],[["자릿세","요리 판매가 1% 증가"]],[["선빵","스테이지 시작 시 공격력의 1배 피해를 준다."]]],
+  ["fan","덕쿠",0,["찜질방"],[["만화책 코너","찜질방 이용료 10분당 1골드 증가"]],[["보스 공략집","보스전 시작 시 공격력의 2배 피해를 준다."]]],
+  ["granny","욕쟁이 할머니",0,["온천"],[["밥은 먹고 다니냐","온천 이용 뒤 식당 방문 확률 +2%p"]],[["걸쭉한 한마디","4턴마다 적이 다음에 받는 피해가 한 번 10%(2성 15%, 3성 20%) 증가한다."]]],
+  ["hunter","사냥꾼",1,["식당","농장"],[["사냥꾼의 손질","식당은 고기 요리 판매가 3% 증가, 농장은 성장 시간 6% 감소"]],[["덫 놓기","4턴마다 덫을 놓는다. 그 턴에 적이 공격하면 공격력의 1배 피해를 준다."],["마무리 사격","적 체력이 30% 미만일 때 공격력의 1.5배 피해를 준다. 적마다 한 번."]]],
+  ["wolf","외눈 늑대",1,["온천","찜질방"],[["따뜻한 털","이용료 10분당 2골드 증가"]],[["경계의 울음","스테이지마다 적의 첫 공격 피해가 30%(2성 45%, 3성 60%) 감소한다."],["되갚는 이빨","주인 체력이 50% 미만일 때 공격력의 2배 피해를 준다. 스테이지마다 한 번."]]],
+  ["chemist","떠돌이 약사 깨랑",1,["농장","온천"],[["약초 지식","농장은 성장 시간 6% 감소, 온천은 10분당 2골드 증가"]],[["깨랑표 물약","5턴마다 직원 체력의 10%만큼 주인을 회복한다."],["매운 가루","3턴부터 5턴마다 3턴 동안 매 턴 공격력의 0.3배 피해를 준다."]]],
+  ["pirate","은퇴한 해적",1,["식당"],[["뱃사람 손맛","요리 강화 확률 +1%p"]],[["낡은 대포","5턴마다 50% 확률로 공격력의 4배 피해를 준다."],["갈고리 걸기","4턴마다 공격력의 0.5배 피해를 주고 적의 다음 공격을 20%(2성 30%, 3성 40%) 줄인다."]]],
+  ["bear","잠 많은 문지기 곰",1,["찜질방"],[["어서 옵쇼","다른 시설 방문 확률 +2%p"]],[["졸린 몸통","5턴마다 직원 체력의 15%만큼 다음 공격을 막는다."],["벌떡","모험지 등급마다 한 번, 주인이 쓰러질 때 체력 1로 버티고 직원 체력의 10%만큼 회복한다."]]],
+  ["trainer","조련사 다미",1,["식당","농장"],[["동물 일손","식당은 요리 시간, 농장은 작물 성장 시간 6% 감소"]],[["매 날리기","3턴마다 공격력의 1배 피해를 준다."],["멧돼지 돌진","5턴부터 6턴마다 공격력의 2.5배 피해를 준다."]]],
+  ["hacker","해커 시덩",1,["온천","찜질방"],[["추천 알고리즘","다른 시설 방문 확률 +2%p"]],[["버그 발생","4턴마다 공격력의 1배 피해, 적 공격 취소, 직원 체력의 10% 회복 중 하나가 발동한다. 40레벨부터 서로 다른 두 효과가 발동한다."]]],
+  ["idol","아이돌",1,["식당","찜질방"],[["팬 서비스","식당은 판매가 2% 증가, 찜질방은 10분당 2골드 증가"]],[["응원가","5턴마다 다음 턴 주인 공격 피해가 20%(2성 30%, 3성 40%) 증가한다."],["앙코르","보스전 시작 시 직원 체력의 20%만큼 주인을 회복한다."]]],
+  ["hero1","론 위즐리",2,["식당","온천"],[["맛보기 담당","식당 요리 강화 확률 +1.5%p"],["친구 데려오기","온천에서 다른 시설 방문 확률 +3%p"]],[["붙는 자신감","5턴마다 공격력의 0.8배 피해를 준다. 매번 0.2배씩 늘어 최대 1.6배가 된다. 모험지가 끝나면 초기화된다."],["여긴 내가 맡을게","모험지마다 한 번, 주인이 쓰러질 공격을 대신 맞고 쓰러져 스킬을 쓸 수 없다. 1성은 모험지 종료 시, 2성은 6턴 뒤, 3성은 4턴 뒤에 일어나 자신감을 다시 쌓는다."]]],
+  ["hero2","용감한 쿠키",2,["농장","찜질방"],[["밭 한 바퀴","작물 성장 시간 9% 감소"],["따끈따끈","찜질방 이용료 10분당 3골드 증가"]],[["앞장서기","스테이지 시작 시 공격력의 1.2배 피해를 준다."],["겁내지 마!","주인 체력이 50% 미만인 동안 주인 공격 피해가 15%(2성 22%, 3성 30%) 증가한다."]]],
+  ["hero3","맹구",2,["농장","온천"],[["조약돌 지압탕","온천 이용료 10분당 3골드 증가"],["이상한 거 찾았다","수확할 때 10% 확률로 작물 1개 추가"]],[["돌 줍기","5턴마다 공격력의 1.5배 피해를 준다."],["콧물 발사","6턴마다 공격력의 1배 피해를 주고 적의 다음 공격을 30%(2성 40%, 3성 50%) 줄인다."]]],
+  ["hero4","굼바",2,["식당","찜질방"],[["줄줄이 배달","요리 판매가 3% 증가"],["납작 찜질","찜질방 이용료 10분당 3골드 증가"]],[["무작정 직진","3턴마다 공격력의 0.9배 피해를 준다."],["대신 밟히기","7턴마다 다음 공격을 완전히 막는다. 이후 3턴(2성 2턴, 3성 1턴) 동안 무작정 직진을 쓸 수 없다."]]],
+  ["bloom","이상해씨",3,["식당","농장"],[["파종 · MSG 추가","농장은 성장 시간 10% 감소, 식당은 판매가 5% 증가"],["영양제 살포 · 자연의 맛","농장은 성장 시간 5% 추가 감소, 식당은 판매가 5% 추가 증가"]],[["잎날 가르기","3턴마다 공격력의 0.8배 피해를 준다."],["덩쿨 채찍","4턴마다 공격력의 1.3배 피해를 준다."],["광합성","5턴마다 직원 체력의 8%만큼 주인을 회복한다."]]],
+  ["dusk","볼드모트",4,["농장"],[["죽음의 손길","밤에 심은 작물의 생산량 3배"],["죽음의 영혼","밤에 심은 작물의 성장 시간 30% 감소"]],[["빙의","적의 공격을 받으면 30% 확률로 마력 1을 얻는다. 막거나 반사한 공격도 포함한다."],["크루시오","5턴마다 3턴 동안 매 턴 공격력의 0.5배 피해를 준다."],["임페리오","4턴마다 적의 공격을 무효화하고 원래 공격력만큼 반사한다."],["아브라케다브라","8턴마다 일반 적을 즉사시키고 정예는 최대 체력의 50%, 보스는 30%만큼 피해를 준다."]]]
 ]){
   const art=STAFF_FIGURES[id]?.[1].stand||STAFF_ART[tier];
   STAFF.push({id,name,tier,grade:STAFF_GRADES[tier][0],art,places,life,skills});
 }
 const STAFF_BY_ID=new Map(STAFF.map(item=>[item.id,item]));
+function staffName(def,star){
+  return def.id==='bloom'&&star>1?(star===2?'이상해풀':'이상해꽃'):def.name;
+}
 function staffStats(s,id){
   const me=s.staff[id],def=STAFF_BY_ID.get(id);
   const [a,da,h,dh]=STAFF_BASE[def.tier],star=me.star;
@@ -8455,17 +8533,27 @@ function staffRestore(s){
   const b=s.battle;
   if(b.phase==='done'&&b.site===BATTLE_SITES[17].id&&BATTLE_SITES.slice(0,18).every(site=>b.cleared[site.id]===5)){
     b.site=BATTLE_SITES[18].id;b.stage=1;b.phase='ready';b.hp=0;b.foe=b.reward=null;b.offer='';
+    b.mana=Math.max(b.mana,BATTLE_MANA);
     battleNewTurn(b,Date.now());
   }
   b.crew=Array.isArray(b.crew)?[...new Set(b.crew.filter(id=>STAFF_BY_ID.has(id)&&s.staff[id]))].slice(0,crewLimit(b)):[];
   if(!b.crew.length)delete b.crew;
   restoreEncounter(s);
   const a=b.aid;
-  if(!b.crew?.length||!a||!a.enemy||!Array.isArray(a.notes)||!a.team||
+  if(!staffOpen(s)||!b.crew?.length||!a||!a.enemy||!Array.isArray(a.notes)||!a.team||
     ![a.turn,a.max,a.block,a.stacks,a.flat,a.enemy.full].every(n=>Number.isSafeInteger(n)&&n>=0)||
     !b.crew.every(id=>a.team[id]?.id===id&&Number.isFinite(a.team[id].atk)&&Number.isFinite(a.team[id].hp))||
     Object.keys(a.team).some(id=>!b.crew.includes(id)))delete b.aid;
-  else staffOwners.set(b,s);
+  else{
+    // 전투 중 저장한 직원도 현재 성급 배율과 몬스터 최대 체력으로 이어 간다.
+    for(const id of b.crew)a.team[id]=staffStats(s,id);
+    a.enemy.full=battleMonster(battleSite(b),b.stage).hp;
+    if(a.team.hero1){
+      a.savedOwner=!!(a.savedOwner||a.fallen);
+      a.riseTurn=countOf(a.riseTurn);
+    }
+    staffOwners.set(b,s);
+  }
 }
 const STAFF_TICKETS=1,STAFF_REPEAT_PIECES=10;
 function staffPools(roster=STAFF){
@@ -8476,7 +8564,7 @@ function staffReady(roster=STAFF){return staffPools(roster).every(pool=>pool.ite
 /* DEV_ONLY_END */
 function staffOpen(s){
   /* DEV_ONLY_START */
-  return s.staffTrial===true||s.battle?.cleared?.[BATTLE_SITES[17].id]===5;
+  return s.staffTrial===true||s.inn>=STAFF_INN;
   /* DEV_ONLY_END */
   return false;
 }
@@ -9328,6 +9416,8 @@ const DEV_NEWS=[
 ];
 /* DEV_ONLY_END */
 const PUBLIC_NEWS=[
+  {v:'1.9.2',date:'2026.12.29',time:'11:35',headlineFirst:true,sections:[
+    {title:'<자영업 커뮤니티 오픈>',body:['뭉치면 살고 흩어지면 죽는다'],notes:['채팅 기능 활성화']}]},
   {v:'1.9.1',date:'2026.12.28',time:'04:04',headlineFirst:true,sections:[
     {title:'밸런스 수정',notes:['밸런스 개선 및 조정']}]},
   {v:'1.9',date:'2026.12.27',time:'13:49',headline:'주인님, 운전면허는 있으시죠?',headlineFirst:true,sections:[
@@ -10390,11 +10480,11 @@ function keeperHpNextMs(s){
 const PLAYER_ADVENTURE_LEVELS={일반:2,희귀:2,레어:3,고급:3};
 const PLAYER_ADVENTURE_GRADES=Object.keys(PLAYER_ADVENTURE_LEVELS);
 // 영웅은 챌린지 전용이다. 해금, 보상과 경험치는 고급과 같고 체력과 미니게임 난이도만 다르다.
-const PLAYER_ADVENTURE_COST={일반:3,희귀:5,레어:8,고급:18,영웅:16};
-const PREVIOUS_ADVENTURE_COST={일반:3,희귀:5,레어:7,고급:9,영웅:10}; // 구판에서 중단한 판만 환불
+const PLAYER_ADVENTURE_COST={일반:3,희귀:5,레어:7,고급:9,영웅:10};
+const PREVIOUS_ADVENTURE_COST={일반:3,희귀:5,레어:8,고급:18,영웅:16}; // v1.9.1에서 실제로 낸 체력
 function adventureRewardGrade(grade){return grade==='영웅'?'고급':grade;}
 // 주인의 성공 경험치는 손님 모험과 별도로 정한다.
-const PLAYER_ADVENTURE_EXP={일반:40,희귀:72,레어:125,고급:300,영웅:300};
+const PLAYER_ADVENTURE_EXP={일반:150,희귀:200,레어:250,고급:300,영웅:300};
 // 기본 네 등급은 무작위로 고른다. 영웅 챌린지만 게임을 직접 선택한다.
 // 숲길 청소: 다섯 라운드. 값은 [첫 라운드, 마지막 라운드]이고 사이는 고르게 바뀐다.
 //   seconds 제한시간, targets 치울 것(쓰레기·흙먼지·돌·잎사귀) 수, sprouts 치우면 안 되는 새싹 수,
@@ -10841,7 +10931,7 @@ function refundInterruptedAdventure(s){
   s.adventureRun=null;
   if(!run)return 0;
   regenKeeperHp(s);
-  const k=s.keeper,back=Math.max(0,Math.min(run.cost??PREVIOUS_ADVENTURE_COST[run.grade]??0,keeperStats(k).hp-k.hp));
+  const k=s.keeper,back=Math.max(0,Math.min(run.cost??PLAYER_ADVENTURE_COST[run.grade]??0,keeperStats(k).hp-k.hp));
   k.hp+=back;
   return back;
 }
@@ -10877,7 +10967,7 @@ function finishPlayerAdventure(s,run,success,clearCs){
 // 전투 전용 진행 순서. 손님 모험의 순번이 달라도 이름·보상은 원래 장소의 ID로 연결한다.
 const BATTLE_INN=6, BATTLE_MANA=30, BATTLE_REGEN=5*60000, BATTLE_COLS=7, BATTLE_CELLS=70;
 const BATTLE_LUCK_MATERIAL=.005;
-const BATTLE_SUMMON_LIMIT=6, BATTLE_TURN_MANA=5, BATTLE_CLEAR_MANA=9, BATTLE_ELITE_MANA=3;
+const BATTLE_SUMMON_LIMIT=20, BATTLE_TURN_MANA=5, BATTLE_CLEAR_MANA=10, BATTLE_ELITE_MANA=5;
 function summonLimit(b){
 /* DEV_ONLY_START */
   if(battleSite(b)?.rank==='D')return 30;
@@ -10887,24 +10977,24 @@ function summonLimit(b){
 // 네 번째 칸은 보스 첫 승 보상, 마지막 여섯 값은 일반·정예·보스의 체력과 공격력이다.
 // exp는 모험지마다 5씩 오르는 기준값이다. 일반은 40%, 정예는 60%, 보스는 100%를 준다(battlePrize).
 const BATTLE_SITES=[
-  ['clean-forest-path','낙엽 더미','쓰레기 슬라임',500,350,525,875,3,5,6],
-  ['pack-dirt-path','흙투성이 고블린','고블린 반장',500,405,608,1013,3,5,6],
-  ['transplant-plants','걸어 다니는 잡초','심술 버섯',500,455,683,1138,4,6,7],
-  ['see-off-adventurers','너구리 막내','까마귀 대장',500,475,713,1188,4,6,8],
-  ['observe-ants','병정개미','여왕개미','recipe-book:일반',490,735,1225,4,6,9],
-  ['fetch-food-and-water','도시락 노리는 갈매기','배고픈 고블린',1000,500,750,1250,5,7,9],
-  ['clear-grass','엉킨 풀뭉치','풀숲 사마귀',1000,510,765,1275,5,7,10],
-  ['dry-muddy-path','진흙 두꺼비','진흙 슬라임',1000,535,803,1338,5,8,10],
-  ['make-flowerpot','화분 미믹','지렁이 왕',1000,550,825,1375,5,8,11],
-  ['guide-new-adventurer','너구리 둘째','길 잃은 늙은 해골',COSTUME_TICKET,565,848,1413,6,8,11],
-  ['photograph-returning-party','사진 망치는 박쥐','사진에 끼는 유령 대장',1500,585,878,1463,6,9,12],
-  ['deliver-adventurer-supplies','너구리 첫째','짐 뺏는 고블린 불량배',1500,615,923,1538,6,9,12],
-  ['listen-to-heroes','자칭 영웅 해골','왕년의 해골 기사',1500,640,960,1600,6,9,12],
-  ['care-for-gate-puppy','장난감 뺏는 까치','들고양이 두목',COSTUME_TICKET,665,998,1663,6,10,13],
-  ['guide-field-trip','너구리 삼형제','너구리 대장',2000,685,1028,1713,7,10,13],
-  ['clear-monster-remains','다시 일어난 좀비','해골 무더기',2000,715,1073,1788,7,10,13],
-  ['fill-road-holes','땅굴 들쥐','땅굴 고블린 두목',2000,745,1118,1863,7,10,14],
-  ['drive-wolves-from-gate','이 빠진 늑대','늙은 늑대 우두머리','inn-ticket',780,1170,1950,7,11,14],
+  ['clean-forest-path','낙엽 더미','쓰레기 슬라임',500,280,420,700,3,5,6],
+  ['pack-dirt-path','흙투성이 고블린','고블린 반장',500,280,420,700,3,5,6],
+  ['transplant-plants','걸어 다니는 잡초','심술 버섯',500,320,480,800,3,5,7],
+  ['see-off-adventurers','너구리 막내','까마귀 대장',500,350,525,875,4,5,7],
+  ['observe-ants','병정개미','여왕개미','recipe-book:일반',370,555,925,4,6,8],
+  ['fetch-food-and-water','도시락 노리는 갈매기','배고픈 고블린',1000,400,600,1000,4,6,8],
+  ['clear-grass','엉킨 풀뭉치','풀숲 사마귀',1000,420,630,1050,4,6,9],
+  ['dry-muddy-path','진흙 두꺼비','진흙 슬라임',1000,430,645,1075,4,7,9],
+  ['make-flowerpot','화분 미믹','지렁이 왕',1000,440,660,1100,5,7,9],
+  ['guide-new-adventurer','너구리 둘째','길 잃은 늙은 해골',COSTUME_TICKET,460,690,1150,5,7,10],
+  ['photograph-returning-party','사진 망치는 박쥐','사진에 끼는 유령 대장',1500,470,705,1175,5,8,10],
+  ['deliver-adventurer-supplies','너구리 첫째','짐 뺏는 고블린 불량배',1500,490,735,1225,5,8,10],
+  ['listen-to-heroes','자칭 영웅 해골','왕년의 해골 기사',1500,500,750,1250,5,8,11],
+  ['care-for-gate-puppy','장난감 뺏는 까치','들고양이 두목',COSTUME_TICKET,510,765,1275,6,8,11],
+  ['guide-field-trip','너구리 삼형제','너구리 대장',2000,530,795,1325,6,9,11],
+  ['clear-monster-remains','다시 일어난 좀비','해골 무더기',2000,540,810,1350,6,9,12],
+  ['fill-road-holes','땅굴 들쥐','땅굴 고블린 두목',2000,560,840,1400,6,9,12],
+  ['drive-wolves-from-gate','이 빠진 늑대','늙은 늑대 우두머리','inn-ticket',570,855,1425,6,9,12],
 ].map(([id,elite,boss,bonus,...stats],index)=>{
   const place=GUEST_ADVENTURES.find(r=>r.rank==='F'&&r.id===id),pool=place.loot.일반;
   const bossBonus=typeof bonus==='number'?{id:'gold',amount:bonus}:{id:bonus,amount:1};
@@ -10924,27 +11014,27 @@ const BATTLE_ENEMY_FRAME=new Map([
 // https://app.notion.com/p/42d74200f81581ac8651fd77dd9b50e5
 const E_COMMON={"일반":["뿔토끼","꼬마 오크"],"희귀":["해골 병사","가시 덩굴"],"레어":["동굴 거미","떠돌이 들개"],"고급":["오크 졸병","떠도는 도깨비불"],"영웅":["도마뱀 병사","숲 망령"]};
 const E_ENEMIES=[
-  ["sort-loot","전리품 훔치는 고블린","보물 상자 미믹",860,1280,2170,7,10,14],
-  ["deliver-food","길목 막는 코볼트","굶주린 오크",960,1420,2380,7,10,14],
-  ["maintain-weapons","저절로 움직이는 단검","주인 잃은 대검",890,1340,2230,7,10,14],
-  ["survey-monsters","바위인 척하는 거북","알 지키는 큰 도마뱀",1030,1530,2560,7,10,14],
-  ["guild-recruiting","모집지 찢는 임프","시비 거는 오크 싸움꾼",980,1460,2650,8,12,16],
-  ["clear-slime-puddle","갈라지는 슬라임","웅덩이 대왕 슬라임",1040,1560,2610,8,12,16],
-  ["check-hunter-traps","덫 망가뜨리는 족제비","덫에 걸린 회색 늑대",960,1450,2410,8,12,16],
-  ["set-training-targets","고블린 궁수","살아난 훈련용 허수아비",930,1400,2340,8,12,16],
-  ["support-injured-adventurer","뒤쫓는 박쥐","길목 노리는 고블린 도적",1000,1500,2520,8,12,16],
-  ["post-guild-requests","의뢰서 먹는 종이벌레","게시판에 깃든 유령",980,1480,2680,9,13,17],
-  ["clean-battlefield","무기 줍는 고블린","들판을 떠도는 해골 창병",1000,1520,2530,9,13,17],
-  ["watch-wolf-pack","망보는 어린 늑대","검은 갈기 우두머리 늑대",1030,1550,2600,9,13,17],
-  ["replace-dungeon-torches","불 끄는 박쥐 떼","천장에 숨은 큰 거미",1140,1700,2840,9,13,17],
-  ["count-guild-stock","짐 나르는 꼬마 골렘","창고지기 골렘",1080,1610,2920,9,13,17],
-  ["carry-party-bags","짐 노리는 오크 도적","고갯길 지키는 오크 대장",1200,1790,3000,10,16,21],
-  ["butcher-monsters","냄새 맡은 하이에나","몰래 먹으러 온 구울",1120,1670,2800,10,16,21],
-  ["map-dungeon-floor","길 바꾸는 장난 유령","길 잃은 새끼 미노타우로스",1100,1640,2740,11,17,23],
-  ["night-watch-camp","불빛 따라온 큰 나방","모닥불을 삼키는 그림자",1120,1670,3020,11,17,23],
-  ["hunt-slime-alone","생각보다 큰 슬라임","한 몸이 된 슬라임 무리",1120,1670,2780,11,17,23],
-  ["find-lost-party","목소리 흉내 내는 메아리새","길을 지우는 안개 정령",1240,1840,3110,12,18,24],
-  ["first-commission","드래곤을 섬기는 코볼트","잠에서 깬 새끼 드래곤",1270,1900,2260,12,18,17]
+  ["sort-loot","전리품 훔치는 고블린","보물 상자 미믹",580,870,1450,8,12,16],
+  ["deliver-food","길목 막는 코볼트","굶주린 오크",600,900,1500,8,12,16],
+  ["maintain-weapons","저절로 움직이는 단검","주인 잃은 대검",610,920,1530,8,12,16],
+  ["survey-monsters","바위인 척하는 거북","알 지키는 큰 도마뱀",630,950,1580,8,12,16],
+  ["guild-recruiting","모집지 찢는 임프","시비 거는 오크 싸움꾼",650,980,1760,9,14,18],
+  ["clear-slime-puddle","갈라지는 슬라임","웅덩이 대왕 슬라임",640,960,1600,9,14,18],
+  ["check-hunter-traps","덫 망가뜨리는 족제비","덫에 걸린 회색 늑대",660,990,1650,9,14,18],
+  ["set-training-targets","고블린 궁수","살아난 훈련용 허수아비",680,1020,1700,9,14,18],
+  ["support-injured-adventurer","뒤쫓는 박쥐","길목 노리는 고블린 도적",690,1040,1730,9,14,18],
+  ["post-guild-requests","의뢰서 먹는 종이벌레","게시판에 깃든 유령",710,1070,1920,10,15,20],
+  ["clean-battlefield","무기 줍는 고블린","들판을 떠도는 해골 창병",740,1110,1850,10,15,20],
+  ["watch-wolf-pack","망보는 어린 늑대","검은 갈기 우두머리 늑대",760,1140,1900,10,15,20],
+  ["replace-dungeon-torches","불 끄는 박쥐 떼","천장에 숨은 큰 거미",780,1170,1950,10,15,20],
+  ["count-guild-stock","짐 나르는 꼬마 골렘","창고지기 골렘",800,1200,2160,10,15,20],
+  ["carry-party-bags","짐 노리는 오크 도적","고갯길 지키는 오크 대장",700,1050,1750,15,23,30],
+  ["butcher-monsters","냄새 맡은 하이에나","몰래 먹으러 온 구울",720,1080,1800,15,23,30],
+  ["map-dungeon-floor","길 바꾸는 장난 유령","길 잃은 새끼 미노타우로스",740,1110,1850,16,24,32],
+  ["night-watch-camp","불빛 따라온 큰 나방","모닥불을 삼키는 그림자",760,1140,2050,16,24,32],
+  ["hunt-slime-alone","생각보다 큰 슬라임","한 몸이 된 슬라임 무리",810,1220,2030,16,24,32],
+  ["find-lost-party","목소리 흉내 내는 메아리새","길을 지우는 안개 정령",830,1250,2080,17,26,34],
+  ["first-commission","드래곤을 섬기는 코볼트","잠에서 깬 새끼 드래곤",860,1290,1250,17,26,37]
 ];
 const E_MOVES={
   '보물 상자 미믹':{name:"덥석 물기",every:4,power:1.8},
@@ -11153,7 +11243,7 @@ function resolveEncounter(b,now){
     b.hp=Math.max(0,b.hp-hit);
     if(!b.hp)battleLose(b);
     else{
-      if(fx.frost&&fx.turn%3===0&&fx.frozen.length<30){freezeBoard(b);notes.push('빙결 +10칸');}
+      if(fx.frost&&fx.turn%5===0&&fx.frozen.length<30){freezeBoard(b);notes.push('빙결 +10칸');}
       b.phase='player';
       tickKeeper(s);
       if(b.foe.hp)battleNewTurn(b,now,BATTLE_TURN_MANA);
@@ -11171,17 +11261,17 @@ function staffStart(s){
   const b=s.battle;
   if(!crewLimit(b)||!b.crew?.length||!staffOpen(s)){delete b.aid;return;}
   staffOwners.set(b,s);
-  if(b.stage===1||!b.aid)b.aid={turn:countOf(b.crewTurn),bear:!!b.bearUsed,block:0,stacks:0,flat:0};
+  if(b.stage===1||!b.aid)b.aid={turn:countOf(b.crewTurn),bear:!!b.bearUsed,block:0,stacks:0,flat:0,savedOwner:false,riseTurn:0};
   const a=b.aid;
   a.enemy={first:true,weak:0,mark:0,poison:0,dot:0,trap:0,full:b.foe.hp};
   a.team=Object.fromEntries(b.crew.filter(id=>s.staff[id]).map(id=>[id,staffStats(s,id)]));
   a.max=keeperStats(s.keeper).hp;
   a.notes=[];
   const p=a.team;
-  if(p.punk)staffStrike(b,p.punk.atk*3,'선빵');
-  if(p.hero2)staffStrike(b,p.hero2.atk*1.65,'앞장서기');
+  if(p.punk)staffStrike(b,p.punk.atk,'선빵');
+  if(p.hero2)staffStrike(b,p.hero2.atk*1.2,'앞장서기');
   if(b.stage===5){
-    if(p.fan)staffStrike(b,p.fan.atk*8,'보스 공략집');
+    if(p.fan)staffStrike(b,p.fan.atk*2,'보스 공략집');
     if(p.idol?.lv>=40)staffHeal(b,p.idol.hp*.2,'앙코르');
   }
   if(!b.foe.hp)battleEarn(s);
@@ -11204,10 +11294,13 @@ function staffHeal(b,power,title){
   b.hp+=amount;
   if(amount)b.aid.notes.push(title+' +'+amount);
 }
+function staffRate(member,one,two,three){
+  return (member.star===3?three:member.star===2?two:one)/100;
+}
 function staffOwnerHit(b,total){
   const a=b.aid;
-  let gain=a.song===a.turn ? .31 : 0;
-  if(a.team.hero2?.lv>=40&&b.hp*2<a.max)gain+=.25;
+  let gain=a.song===a.turn&&a.team.idol?staffRate(a.team.idol,20,30,40):0;
+  if(a.team.hero2?.lv>=40&&b.hp*2<a.max)gain+=staffRate(a.team.hero2,15,22,30);
   return staffHit(b,total*(1+gain));
 }
 function staffRound(b,attack,random=Math.random,act={contact:true,base:attack}){
@@ -11215,57 +11308,60 @@ function staffRound(b,attack,random=Math.random,act={contact:true,base:attack}){
   const strike=(power,title,exact)=>staffStrike(b,power,title,exact);
   const heal=(power,title)=>staffHeal(b,power,title);
   const say=message=>a.notes.push(message);
+  if(a.fallen&&a.riseTurn&&t>=a.riseTurn){
+    a.fallen=false;a.stacks=0;a.riseTurn=0;
+  }
   let skip=false;
-  if(p.knight&&t%4===0){a.block+=staffInt(p.knight.hp*.07);say('낡은 방패');}
+  if(p.knight&&t%4===0){a.block+=staffInt(p.knight.hp*.10);say('낡은 방패');}
   if(p.wizard&&t%5===0)strike(p.wizard.atk*3,'깜빡한 주문');
-  if(p.h001&&!a.shock&&b.hp*10<a.max*4){heal(p.h001.hp*.26,'비상 전원');a.shock=true;}
-  if(p.novice&&t%3===0)strike(p.novice.atk*1.5,'목검 연습');
-  if(p.ghost&&t%5===0&&random()<.3){skip=true;say('으스스한 한숨');}
-  if(p.granny&&t%3===0){e.mark=.15;say('걸쭉한 한마디');}
+  if(p.h001&&!a.shock&&b.hp*10<a.max*3){heal(p.h001.hp*.20,'비상 전원');a.shock=true;}
+  if(p.novice&&t%3===0)strike(p.novice.atk*.5,'목검 연습');
+  if(p.ghost&&t%5===0&&random()<staffRate(p.ghost,20,30,40)){skip=true;say('으스스한 한숨');}
+  if(p.granny&&t%4===0){e.mark=staffRate(p.granny,10,15,20);say('걸쭉한 한마디');}
   if(p.hunter){
-    if(t%3===0)e.trap=p.hunter.atk*2.5;
+    if(t%4===0)e.trap=p.hunter.atk;
     if(p.hunter.lv>=40&&!e.shot&&b.foe.hp*10<e.full*3){strike(p.hunter.atk*1.5,'마무리 사격');e.shot=true;}
   }
-  if(p.wolf?.lv>=40&&!e.bite&&b.hp*2<a.max){strike(p.wolf.atk*3.2,'되갚는 이빨');e.bite=true;}
+  if(p.wolf?.lv>=40&&!e.bite&&b.hp*2<a.max){strike(p.wolf.atk*2,'되갚는 이빨');e.bite=true;}
   if(p.chemist){
-    if(t%5===0)heal(p.chemist.hp*.08,'깨랑표 물약');
+    if(t%5===0)heal(p.chemist.hp*.10,'깨랑표 물약');
     if(p.chemist.lv>=40&&t%5===3)e.poison=3;
     if(e.poison){e.poison--;strike(p.chemist.atk*.3,'매운 가루');}
   }
   if(p.pirate){
-    if(t%5===0){if(random()<.5)strike(p.pirate.atk*5.5,'낡은 대포');else say('바다가 흔들렸어!');}
-    if(p.pirate.lv>=40&&t%4===0){strike(p.pirate.atk*.5,'갈고리 걸기');e.weak=Math.max(e.weak,.2);}
+    if(t%5===0){if(random()<.5)strike(p.pirate.atk*4,'낡은 대포');else say('바다가 흔들렸어!');}
+    if(p.pirate.lv>=40&&t%4===0){strike(p.pirate.atk*.5,'갈고리 걸기');e.weak=Math.max(e.weak,staffRate(p.pirate,20,30,40));}
   }
-  if(p.bear&&t%5===0){a.block+=staffInt(p.bear.hp*.05);say('졸린 몸통');}
+  if(p.bear&&t%5===0){a.block+=staffInt(p.bear.hp*.15);say('졸린 몸통');}
   if(p.trainer){
-    if(t%3===0)strike(p.trainer.atk*1.75,'매 날리기');
+    if(t%3===0)strike(p.trainer.atk,'매 날리기');
     if(p.trainer.lv>=40&&t%6===5)strike(p.trainer.atk*2.5,'멧돼지 돌진');
   }
-  if(p.hacker&&t%7===0){
+  if(p.hacker&&t%4===0){
     // 40레벨부터 고른 한 개를 제외하고 나머지 두 효과를 쓴다.
     const r=Math.floor(random()*3),pair=p.hacker.lv>=40;
     if((r===0)!==pair)strike(p.hacker.atk,'오류 폭발');
     if((r===1)!==pair){skip=true;say('강제 종료');}
     if((r===2)!==pair)heal(p.hacker.hp*.1,'복구 버그');
   }
-  if(p.idol&&t%4===0){a.song=t+1;say('응원가');}
-  if(p.hero1&&!a.fallen&&t%5===0)strike(p.hero1.atk*Math.min(4,2.6+.35*a.stacks++),'붙는 자신감');
+  if(p.idol&&t%5===0){a.song=t+1;say('응원가');}
+  if(p.hero1&&!a.fallen&&t%5===0)strike(p.hero1.atk*Math.min(1.6,.8+.2*a.stacks++),'붙는 자신감');
   if(p.hero3){
-    if(t%5===0)strike(p.hero3.atk*4.4,'돌 줍기');
-    if(p.hero3.lv>=40&&t%6===0){strike(p.hero3.atk,'콧물 발사');e.weak=Math.max(e.weak,.3);}
+    if(t%5===0)strike(p.hero3.atk*1.5,'돌 줍기');
+    if(p.hero3.lv>=40&&t%6===0){strike(p.hero3.atk,'콧물 발사');e.weak=Math.max(e.weak,staffRate(p.hero3,30,40,50));}
   }
   if(p.hero4){
-    if(t%3===0&&t>a.flat)strike(p.hero4.atk*2.65,'무작정 직진');
-    if(p.hero4.lv>=40&&t%6===0)a.cover=true;
+    if(t%3===0&&t>a.flat)strike(p.hero4.atk*.9,'무작정 직진');
+    if(p.hero4.lv>=40&&t%7===0)a.cover=true;
   }
   if(p.bloom){
-    if(t%3===0)strike(p.bloom.atk*1.7,'잎날 가르기');
-    if(p.bloom.lv>=40&&t%4===0)strike(p.bloom.atk*2.1,'덩쿨 채찍');
+    if(t%3===0)strike(p.bloom.atk*.8,'잎날 가르기');
+    if(p.bloom.lv>=40&&t%4===0)strike(p.bloom.atk*1.3,'덩쿨 채찍');
     if(p.bloom.lv>=60&&t%5===0)heal(p.bloom.hp*.08,'광합성');
   }
   if(p.dusk){
-    if(p.dusk.lv>=37&&t%4===0)e.dot=3;
-    if(e.dot){e.dot--;strike(p.dusk.atk*1.3,'크루시오');}
+    if(p.dusk.lv>=40&&t%5===0)e.dot=3;
+    if(p.dusk.lv>=40&&e.dot){e.dot--;strike(p.dusk.atk*.5,'크루시오');}
     if(p.dusk.lv>=100&&p.dusk.star>=2&&t%8===0&&b.foe.hp){
       a.ultimate=true;
       strike(b.stage<4?b.foe.hp:e.full*(b.stage===4 ? .5 : .3),'아브라케다브라',true);
@@ -11273,24 +11369,29 @@ function staffRound(b,attack,random=Math.random,act={contact:true,base:attack}){
   }
   if(skip||!act.contact||!b.foe.hp){
     act.skip=skip;
-    a.block=0;a.cover=false;e.trap=e.weak=0;
+    // 덫은 이번 턴에만, 방패와 공격 감소는 실제 다음 공격에 쓴다.
+    e.trap=0;
     return skip||!b.foe.hp?0:Math.max(0,attack-b.shield);
   }
   if(e.trap){strike(e.trap,'덫 놓기');e.trap=0;}
   if(!b.foe.hp)return 0;
   // 공격이 취소되지 않았다면 피해가 0이어도 빙의 판정은 한 번 있다.
-  if(p.dusk&&random()<.06){b.mana++;playEvent(b,'mana','staff',1,b.mana);say('빙의 +1');}
+  if(p.dusk&&random()<.30){b.mana++;playEvent(b,'mana','staff',1,b.mana);say('빙의 +1');}
   const first=e.first;e.first=false;
   if(p.dusk?.lv>=60&&t%4===0){
     act.blocked=true;e.weak=a.block=0;a.cover=false;strike(act.base,'임페리오',true);return 0;
   }
-  if(first&&p.wolf){e.weak=Math.max(e.weak,.46);say('경계의 울음');}
-  if(a.cover){act.blocked=true;a.block=0;a.cover=false;a.flat=t+3;e.weak=0;say('대신 밟히기');return 0;}
+  if(first&&p.wolf){e.weak=Math.max(e.weak,staffRate(p.wolf,30,45,60));say('경계의 울음');}
+  if(a.cover){act.blocked=true;a.block=0;a.cover=false;a.flat=t+(4-p.hero4.star);e.weak=0;say('대신 밟히기');return 0;}
   const damage=Math.max(0,staffInt(attack*(1-e.weak))-b.shield-a.block);
   e.weak=0;a.block=0;
   if(damage>=b.hp){
-    if(p.bear?.lv>=40&&!a.bear){a.bear=true;b.hp=1;heal(p.bear.hp*.04,'벌떡');return 0;}
-    if(p.hero1?.lv>=40&&!a.fallen){a.fallen=true;say('여긴 내가 맡을게');return 0;}
+    if(p.bear?.lv>=40&&!a.bear){a.bear=true;b.hp=1;heal(p.bear.hp*.10,'벌떡');return 0;}
+    if(p.hero1?.lv>=40&&!a.savedOwner&&!a.fallen){
+      a.savedOwner=true;a.fallen=true;
+      a.riseTurn=p.hero1.star===1?0:t+(p.hero1.star===2?6:4);
+      say('여긴 내가 맡을게');return 0;
+    }
   }
   return damage;
 }
@@ -11321,13 +11422,13 @@ const BATTLE_SKILLS=[
   {id:'doping',grade:'레어',name:'도핑!',type:'버프',desc:'오늘만을 기다려왔다구!!',effect:'다음 공격 1번(공격 마법 또는 공격 스킬)에\n공격력 +10 / 15 / 22 / 30 / 40.\n공격력에 더한 뒤 배율을 곱한다',values:[10,15,22,30,40]},
   {id:'focus',grade:'레어',name:'정신 집중',type:'버프',desc:'숨을 고르고 정신을 집중한다',effect:'다음 1번이 한 번 더 들어간다.\n두 번째 세기 60 / 70 / 80 / 90 / 100%.\n대상: 공격·방어 마법, 공격·회복 스킬(버프 스킬 제외).\n방어면 보호막이 그만큼 더 쌓인다',values:[60,70,80,90,100]},
 /* DEV_ONLY_START */
-  {id:'whirl',grade:'고급',name:'회오리 베기',type:'공격',desc:'빙글 돌며 힘껏 벤다.',effect:'공격력 × 3.25 / 6.5 / 10.5 / 17 / 25',values:[3.25,6.5,10.5,17,25]},
-  {id:'flurry',grade:'고급',name:'마구 베기',type:'공격',desc:'정신없이 다섯 번 벤다.',effect:'5회 공격. 한 번에 공격력 × 0.65 / 1.3 / 2.1 / 3.4 / 5',values:[.65,1.3,2.1,3.4,5],hits:5},
-  {id:'charge',grade:'고급',name:'힘 모으기',type:'공격',desc:'기다려라, 이번 건 크다.',effect:'다음 내 턴 시작에 공격력 × 4 / 8 / 13 / 21 / 31',values:[4,8,13,21,31]},
-  {id:'breathe',grade:'고급',name:'숨 고르기',type:'회복',desc:'천천히 들이쉬고, 천천히 내쉰다.',effect:'3턴 동안 최대 체력의 5 / 8 / 12 / 16 / 20%씩 회복',values:[5,8,12,16,20]},
-  {id:'will',grade:'영웅',name:'불타는 의지',type:'버프',desc:'여기서 물러설 순 없다!',effect:'약화 해제. 이번·다음 턴 주인 공격 피해 +30 / 35 / 40 / 50 / 60%',values:[30,35,40,50,60]},
-  {id:'shadow',grade:'영웅',name:'그림자 분신',type:'버프',desc:'그림자도 같이 싸운다.',effect:'이번 턴 주인 공격 피해의 75 / 85 / 100 / 110 / 130%를 한 번 더',values:[75,85,100,110,130]},
-  {id:'cliff',grade:'영웅',name:'벼랑 끝 한 방',type:'공격',desc:'떨어지기 직전이 제일 세다.',effect:'공격력 × 3.25 / 6.5 / 10.5 / 17 / 25. 체력 30% 미만이면 1.2배',values:[3.25,6.5,10.5,17,25]},
+  {id:'whirl',grade:'고급',name:'회오리 베기',type:'공격',desc:'빙글 돌며 힘껏 벤다.',effect:'공격력 × 3.6 / 7.3 / 12 / 19 / 28',values:[3.6,7.3,12,19,28]},
+  {id:'flurry',grade:'고급',name:'마구 베기',type:'공격',desc:'정신없이 다섯 번 벤다.',effect:'5회 공격. 한 번에 공격력 × 0.7 / 1.5 / 2.4 / 3.8 / 5.6',values:[0.7,1.5,2.4,3.8,5.6],hits:5},
+  {id:'charge',grade:'고급',name:'힘 모으기',type:'공격',desc:'기다려라, 이번 건 크다.',effect:'다음 내 턴 시작에 공격력 × 4.5 / 9 / 15 / 24 / 35',values:[4.5,9,15,24,35]},
+  {id:'breathe',grade:'고급',name:'숨 고르기',type:'회복',desc:'천천히 들이쉬고, 천천히 내쉰다.',effect:'3턴 동안 최대 체력의 3 / 5 / 7 / 10 / 13%씩 회복',values:[3,5,7,10,13]},
+  {id:'will',grade:'영웅',name:'불타는 의지',type:'버프',desc:'여기서 물러설 순 없다!',effect:'약화 해제. 이번·다음 턴 주인 공격 피해 +20 / 25 / 30 / 35 / 40%',values:[20,25,30,35,40]},
+  {id:'shadow',grade:'영웅',name:'그림자 분신',type:'버프',desc:'그림자도 같이 싸운다.',effect:'이번 턴 주인 공격 피해의 50 / 60 / 70 / 80 / 100%를 한 번 더',values:[50,60,70,80,100]},
+  {id:'cliff',grade:'영웅',name:'벼랑 끝 한 방',type:'공격',desc:'떨어지기 직전이 제일 세다.',effect:'공격력 × 3.6 / 7.3 / 12 / 19 / 28. 체력 30% 미만이면 2배',values:[3.6,7.3,12,19,28]},
 /* DEV_ONLY_END */
 ];
 const BATTLE_SKILL=new Map(BATTLE_SKILLS.map(skill=>[skill.id,skill]));
@@ -11460,21 +11561,23 @@ function battleValid(b){
   }
   return true;
 }
-function restoreBattle(raw,now=Date.now()){
-  // 몬스터 체력 공식이 바뀐 적이 있다(p1.6.2 v2.10, p1.8.7 v1.1). 준비 중인 적은 새 체력으로, 싸우던 적은 새 최대 체력을 넘지 않게 맞춘다.
+// 앱을 열거나 백업을 검사할 때 준비 중인 적은 새 체력으로, 전투 중인 적은 새 상한까지만 맞춘다.
+function restoredFoe(raw){
   const site=raw&&battleSite(raw),foe=raw?.foe;
+  if(!site||!Number.isSafeInteger(foe?.hp)||foe.hp<0||(!foe.hp&&raw.phase!=='won')||!Number.isInteger(raw.stage)||raw.stage<1||raw.stage>5)return foe;
+  const def=battleMonster(site,raw.stage);
+  let name=foe.name;
 /* DEV_ONLY_START */
-  if(site?.rank==='E'&&foe&&Number.isInteger(raw.stage)&&raw.stage>=1&&raw.stage<=5){
+  if(site.rank==='E'&&!def.names.includes(name)){
     const old=battleMonster(BATTLE_SITES.find(place=>place.id===site.artId),raw.stage);
-    const def=battleMonster(site,raw.stage),i=old.names.indexOf(foe.name);
-    if(i>=0&&!def.names.includes(foe.name))foe.name=def.names[i];
+    const i=old.names.indexOf(name);
+    if(i>=0)name=def.names[i];
   }
 /* DEV_ONLY_END */
-  if(site&&foe&&Number.isSafeInteger(foe.hp)&&Number.isSafeInteger(raw.stage)&&raw.stage>=1&&raw.stage<=5){
-    const max=battleMonster(site,raw.stage).hp;
-    if(raw.phase==='ready')foe.hp=max;
-    else if(foe.hp>max)foe.hp=max;
-  }
+  return {...foe,name,hp:raw.phase==='ready'?def.hp:Math.min(foe.hp,def.hp)};
+}
+function restoreBattle(raw,now=Date.now()){
+  if(raw?.foe)raw.foe=restoredFoe(raw);
   const b=battleValid(raw)?raw:newBattle(now);
   b.queue??=[]; // 기존 전투의 이번 턴 사용 횟수는 유지한다.
   // 첫 스테이지가 끝날 때까지 대여하던 구판 저장에도 새 회수 시점을 적용한다.
@@ -11492,8 +11595,11 @@ function restoreBattle(raw,now=Date.now()){
 function battlePrepare(s,now=Date.now()){
   const b=s.battle;
   if(s.inn<BATTLE_INN||!['ready','lost'].includes(b.phase))return false;
-  // 패배·포기 전 마력과 자연 회복 중이던 시간을 이어 간다.
-  if(b.phase==='lost')battleNewTurn(b,now);
+  if(b.phase==='lost'){
+    const delta=BATTLE_MANA-b.mana;
+    b.mana=BATTLE_MANA;b.regenAt=now;b.turnSummons=0;
+    playEvent(b,'mana','retry',delta,b.mana);
+  }
   b.phase='ready';
   if(!b.foe){
     const def=battleMonster(battleSite(b),b.stage);
@@ -11543,10 +11649,7 @@ function battleSummon(b,now=Date.now(),practice=false){
     if(b.effects?.frozen)for(let i=open.length-1;i>=0;i--)if(iceLocked(b,open[i]))open.splice(i,1);
 /* DEV_ONLY_END */
     const r=Math.random(),skills=b.skills.length>0;
-    let atk=skills ? .40 : .55,guard=skills ? .70 : 1;
-/* DEV_ONLY_START */
-    if(battleSite(b)?.rank==='E'){atk=skills ? .50 : 5/8;guard=skills ? .80 : 1;}
-/* DEV_ONLY_END */
+    const atk=skills ? .40 : .55,guard=skills ? .70 : 1;
     const pool=r<atk?Object.keys(BATTLE_ATTACK):r<guard?Object.keys(BATTLE_GUARD):b.skills;
     b.board[pick(open)]={id:pick(pool),level:1};
   }
@@ -11767,7 +11870,10 @@ function battleChoose(b,learn,replace='',now=Date.now()){
     const site=battleSite(b),continuous=site.rank==='E'&&next.rank==='E'&&next.grade===site.grade;
     const left=b.hp;
     if(continuous){b.crewTurn=b.aid?.turn??countOf(b.crewTurn);b.bearUsed=!!(b.bearUsed||b.aid?.bear);}
-    else{delete b.crewTurn;delete b.bearUsed;}
+    else{
+      delete b.crewTurn;delete b.bearUsed;
+      if(next.rank==='E')b.mana=Math.max(b.mana,BATTLE_MANA);
+    }
 /* DEV_ONLY_END */
     b.site=next.id;b.stage=1;b.phase='ready';b.hp=0;delete b.aid;
 /* DEV_ONLY_START */
@@ -11879,7 +11985,7 @@ function battleUse(s){
         action.amount=action.echo=0;
       }else{
         if(id==='cliff'&&b.hp*10<stats.hp*3){
-          action.amount=Math.floor(action.amount*1.2);action.echo=Math.floor(action.echo*1.2);
+          action.amount*=2;action.echo*=2;
         }
         const dealt=keeperStrike(b,action.amount,action.echo);
         action.echo=Math.min(dealt,action.echo);action.amount=dealt-action.echo;
@@ -14669,7 +14775,7 @@ function normalize(s){
   // 미니게임 첫 플레이 설명서를 본 기록(미니게임 ID → true).
   const runGrade=s.adventureRun?.grade;
   s.adventureRun=Object.hasOwn(PLAYER_ADVENTURE_COST,runGrade)?{
-    grade:runGrade,cost:s.adventureRun.cost===PLAYER_ADVENTURE_COST[runGrade]?s.adventureRun.cost:PREVIOUS_ADVENTURE_COST[runGrade]
+    grade:runGrade,cost:s.adventureRun.cost===PREVIOUS_ADVENTURE_COST[runGrade]?s.adventureRun.cost:PLAYER_ADVENTURE_COST[runGrade]
   }:null;
   s.challengeRecords=challengeRecordsFrom(s.challengeRecords);
   s.minigameGuides=Object.fromEntries(Object.entries(s.minigameGuides&&typeof s.minigameGuides==='object'?s.minigameGuides:{}).filter(([,v])=>v===true));
@@ -14967,6 +15073,58 @@ function createPlayArchive(){
     }
   }
   return {
+    // 채팅도 저장과 같은 공개판 익명 세션만 사용한다. 원문은 RPC로만 읽는다.
+    async community(params){
+      let auth=await session();
+      const post=()=>request('/rest/v1/rpc/moryang_community',JSON.stringify(params),
+        {Authorization:'Bearer '+auth.access_token});
+      let response=await post();
+      if(response.status===401){auth=await session(auth.access_token);response=await post();}
+      if(!response.ok)throw Error('community '+response.status);
+      return response.json();
+    },
+    async watchCommunity(changed,connected){
+      // Supabase Realtime v1. 소켓으로는 내용이 없는 갱신 신호만 받는다.
+      const auth=await session();
+      const ws=new WebSocket(base.replace('https:','wss:')+'/realtime/v1/websocket?apikey='+encodeURIComponent(apikey)+'&vsn=1.0.0');
+      const topic='realtime:moryang-public-inn';
+      let seq=1,waiting=false,closed=false;
+      function post(event,payload,channel=topic){
+        const ref=String(seq++);
+        ws.send(JSON.stringify({topic:channel,event,payload,ref,join_ref:channel===topic?'1':null}));
+        return ref;
+      }
+      function stop(){
+        if(closed)return;
+        closed=true;clearInterval(heartbeat);clearTimeout(deadline);clearTimeout(renew);
+        ws.close(1000,'leave');connected(false);
+      }
+      const deadline=setTimeout(stop,12000);
+      // 만료 전에 같은 저장 세션으로 다시 구독한다.
+      const renew=setTimeout(stop,Math.max(30000,auth.expires_at*1000-Date.now()-60000));
+      const heartbeat=setInterval(()=>{
+        if(waiting||ws.readyState!==1){stop();return;}
+        waiting=post('heartbeat',{},'phoenix');
+      },25000);
+      ws.onopen=()=>post('phx_join',{access_token:auth.access_token,config:{
+        broadcast:{ack:false,self:false},presence:{enabled:false,key:''},private:false,
+        postgres_changes:[{event:'UPDATE',schema:'public',table:'moryang_chat_signal'}]
+      }});
+      ws.onmessage=e=>{
+        if(closed)return;
+        let frame;try{frame=JSON.parse(e.data);}catch{return;}
+        const {event,payload,ref}=frame;
+        if(event==='phx_reply'&&ref===waiting){waiting=false;return;}
+        if(frame.topic!==topic)return;
+        if(event==='phx_error'||event==='phx_close'||payload?.status==='error'){stop();return;}
+        if(event==='phx_reply'&&ref==='1'&&payload?.status==='ok'&&payload.response?.postgres_changes?.length){
+          clearTimeout(deadline);connected(true);
+        }
+        if(event==='postgres_changes'||(event==='system'&&payload?.status==='ok'))changed();
+      };
+      ws.onclose=ws.onerror=stop;
+      return stop;
+    },
     async sync(args){
       const body=JSON.stringify(args);
       let auth=await session();
@@ -15626,7 +15784,7 @@ const WORLD={"phases":{"dawn":{"bg":"img/sky/dawn/bg.webp?h=bd87ecd8","top":"#10
 // ===== ASSET HASH START =====
 // tools/prep-assets.py 가 만든 값. 손으로 고치지 말고 도구를 다시 돌린다.
 const ASSET_HASH={"img/items/bat-wing.webp":"f74f3e53","img/items/boar-meat.webp":"dcbe74d4","img/items/bone.webp":"147b8ef5","img/items/borders/border-hero.webp":"fbe3a385","img/items/borders/border-high.webp":"4d4f9d0c","img/items/borders/border-legend.webp":"18de10a6","img/items/borders/border-legendary.webp":"54fd6944","img/items/borders/border-rare.webp":"dae0d267","img/items/borders/border-uncommon.webp":"5958eb5e","img/items/borders/border-unique.webp":"a9ead758","img/items/broken-arrow.webp":"a6e75e33","img/items/crops/blueberry.webp":"e5625b9a","img/items/crops/carrot.webp":"7aa0de53","img/items/crops/corn.webp":"48c45b2a","img/items/crops/eggplant.webp":"37cef832","img/items/crops/flame-chili.webp":"a8414a68","img/items/crops/galaxy-bean.webp":"56d8524e","img/items/crops/ghost-pumpkin.webp":"f74b68ff","img/items/crops/golden-wheat.webp":"f4c78bad","img/items/crops/moonlight-lotus.webp":"d53b99c4","img/items/crops/moonlight-mushroom.webp":"3ea1380e","img/items/crops/phoenix-fruit.webp":"6d52f58b","img/items/crops/potato.webp":"8027bd8d","img/items/crops/pumpkin.webp":"73423568","img/items/crops/radish.webp":"4851a894","img/items/crops/rainbow-corn.webp":"97f23399","img/items/crops/solar-watermelon.webp":"9a3e745f","img/items/crops/starlight-grape.webp":"77477640","img/items/crops/sunset-apple.webp":"320bc307","img/items/crops/sunset-peach.webp":"770bbd19","img/items/crops/sunshine-melon.webp":"7d777973","img/items/crops/sunshine-strawberry.webp":"b95d4f43","img/items/crops/sweet-potato.webp":"dd9aa394","img/items/crops/tomato.webp":"86eed6b8","img/items/crops/twilight-pomegranate.webp":"a4fab417","img/items/goblin-dagger.webp":"48817cb5","img/items/gravel.webp":"b79af797","img/items/leaf.webp":"79e6ed87","img/items/leather.webp":"12abd248","img/items/mana-stone-fragment.webp":"3b184e02","img/items/pebble.webp":"102db566","img/items/rope.webp":"e89bc188","img/items/rusty-key.webp":"8ff28b7c","img/items/skeleton-bone-fragment.webp":"b32f0831","img/items/slime-jelly.webp":"4bcab4a1","img/items/spider-silk.webp":"1a4d430a","img/items/troll-hide.webp":"279d79ed","img/items/twig.webp":"edd6e24c","img/items/venom-stinger.webp":"888a5b48","img/items/wild-mushroom.webp":"9e6d0295","img/items/wolf-tooth.webp":"4cb3d9af","img/items/worn-glove.webp":"50a10c83","img/farm/crops-0.webp":"0d7b9b85","img/farm/crops-1.webp":"a52b7fd8","img/farm/crops-2.webp":"8e56f818","img/farm/crops-3.webp":"9c175c40","img/farm/crops-4.webp":"67f110b3","img/farm/crops-5.webp":"58592b1e","img/farm/crops-6.webp":"18f9c3bf","img/farm/crops-7.webp":"68ae43f1","img/farm/ground.webp":"7a64bcad","img/farm/meadow/basket.webp":"f8bfa76a","img/farm/meadow/decor.webp":"4422dde9","img/farm/meadow/shoot.webp":"9d486029","img/farm/meadow/wheat.webp":"e5cfcb7a","img/farm/meadow/wood.webp":"8cdf0e75","img/farm/still.webp":"98f250ed","img/farm/unknown-seed.webp":"2614c57f","img/farm/wind.webp":"ff7b8cb7","img/guestbook/catalog/anonymous-guest.webp":"46137f7e","img/guestbook/catalog/bag.webp":"54bc5551","img/guestbook/catalog/chest.webp":"7acd99be","img/guestbook/catalog/mushroom-soup.webp":"1b58e33c","img/guestbook/catalog/oakleaf-potion.webp":"a4b8ea3a","img/guestbook/catalog/wooden-cookbook.webp":"d4413820","img/tutorial/bag-items.webp":"c3bcd972","img/tutorial/bathing.webp":"cdc91759","img/tutorial/guest-cards.webp":"0db8839f","img/tutorial/item-sale.webp":"d454b4b7","img/tutorial/merchant-level.webp":"1d96952d","img/tutorial/merchant-loot.webp":"37206ff0","img/tutorial/merchant-shelf.webp":"fdba49d0","img/tutorial/merchant-visit.webp":"119f0df1","img/tutorial/return-gift.webp":"7e9337f1","img/tutorial/spring-hours.webp":"d473d2b6","img/tutorial/walking.webp":"78d61a86","img/restaurant/order-tickets/apple-carrot-juice.webp":"bdc9aefc","img/restaurant/order-tickets/baked-apple.webp":"6e935cc7","img/restaurant/order-tickets/bean-bone-stew.webp":"591548c8","img/restaurant/order-tickets/bean-stew.webp":"7514d1a3","img/restaurant/order-tickets/blueberry-jam.webp":"0f2202de","img/restaurant/order-tickets/blueberry-pudding.webp":"0146f139","img/restaurant/order-tickets/boar-barbecue.webp":"5b283480","img/restaurant/order-tickets/bone-soup.webp":"a6143b28","img/restaurant/order-tickets/braised-radish.webp":"1935e398","img/restaurant/order-tickets/candied-sweet-potato.webp":"7d10e6e6","img/restaurant/order-tickets/carrot-sticks.webp":"e031231e","img/restaurant/order-tickets/chili-stir-fry.webp":"c582e9b6","img/restaurant/order-tickets/chill.webp":"e8b8ca3d","img/restaurant/order-tickets/coin.webp":"88a29548","img/restaurant/order-tickets/cookbook.webp":"ba677bdd","img/restaurant/order-tickets/corn-soup.webp":"6f5420bd","img/restaurant/order-tickets/crate.webp":"8b0db1d5","img/restaurant/order-tickets/eggplant-wing-stir-fry.webp":"a8cbcdbb","img/restaurant/order-tickets/flip.webp":"d02654fc","img/restaurant/order-tickets/frame.webp":"ea5044f6","img/restaurant/order-tickets/fried-bat-wings.webp":"e3facc88","img/restaurant/order-tickets/fruit-shaved-ice.webp":"bf516d6b","img/restaurant/order-tickets/fruit-stew.webp":"a4c360aa","img/restaurant/order-tickets/grape-jelly.webp":"4b15e0b2","img/restaurant/order-tickets/grape-juice.webp":"c423a21f","img/restaurant/order-tickets/grilled-corn.webp":"4b8adc28","img/restaurant/order-tickets/grilled-eggplant.webp":"8989d3e9","img/restaurant/order-tickets/grilled-mushrooms.webp":"fea7287e","img/restaurant/order-tickets/header.webp":"6d5e2600","img/restaurant/order-tickets/lock.webp":"1221cb09","img/restaurant/order-tickets/lotus-set.webp":"c8ecee07","img/restaurant/order-tickets/lotus-tea.webp":"3a728406","img/restaurant/order-tickets/melon-shaved-ice.webp":"f71b3c7d","img/restaurant/order-tickets/mushroom-pudding.webp":"8dca65e5","img/restaurant/order-tickets/mushroom-risotto.webp":"b0a8cd69","img/restaurant/order-tickets/mushroom-skewers.webp":"55c64d1a","img/restaurant/order-tickets/panel-wood.webp":"7ae26fc8","img/restaurant/order-tickets/peach-pie.webp":"e232c119","img/restaurant/order-tickets/pomegranate-jelly.webp":"500f1b06","img/restaurant/order-tickets/popcorn.webp":"e6b3c960","img/restaurant/order-tickets/potato-mushroom-stir-fry.webp":"079fb280","img/restaurant/order-tickets/preserved-peaches.webp":"82a638f8","img/restaurant/order-tickets/pumpkin-pie.webp":"d2a0e75c","img/restaurant/order-tickets/pumpkin-porridge.webp":"959f7db2","img/restaurant/order-tickets/pumpkin-pudding.webp":"a8a75815","img/restaurant/order-tickets/radish-bone-soup.webp":"ab1ab182","img/restaurant/order-tickets/restaurant-lv1.webp":"f4768ff1","img/restaurant/order-tickets/restaurant-lv2-preview.webp":"ae735483","img/restaurant/order-tickets/roasted-fruit.webp":"aedbbdcd","img/restaurant/order-tickets/roasted-pumpkin.webp":"deb0a898","img/restaurant/order-tickets/roasted-sweet-potato.webp":"957c3b73","img/restaurant/order-tickets/shelf-frame.webp":"9944a494","img/restaurant/order-tickets/shelf-plate.webp":"adf6ea00","img/restaurant/order-tickets/shelf-wood.webp":"8cdf0e75","img/restaurant/order-tickets/slime-pudding.webp":"bc7a50eb","img/restaurant/order-tickets/spicy-wing-stir-fry.webp":"449c476c","img/restaurant/order-tickets/steamed-potato.webp":"f627f895","img/restaurant/order-tickets/stir.webp":"9d29bb16","img/restaurant/order-tickets/strawberry-jelly.webp":"a204b92c","img/restaurant/order-tickets/strawberry-skewers.webp":"8d401fc2","img/restaurant/order-tickets/tomato-mushroom-stew.webp":"40525449","img/restaurant/order-tickets/tomato-soup.webp":"6020f710","img/restaurant/order-tickets/upgrade.webp":"0246a528","img/restaurant/order-tickets/watermelon-punch.webp":"040007eb","img/restaurant/order-tickets/watermelon-strawberry-punch.webp":"00029916","img/restaurant/order-tickets/wheat-porridge.webp":"f97f0d6b","img/battle/allies.webp":"1eb56e3f","img/battle/ally-bar.webp":"2ac9d96c","img/battle/ally-bubble.webp":"9f5483af","img/battle/armor-1.webp":"384faba1","img/battle/armor-2.webp":"11ba925f","img/battle/armor-3.webp":"e26c2c9a","img/battle/armor-4.webp":"6968f803","img/battle/armor-5.webp":"4c01b2da","img/battle/armor-6.webp":"0c096ba9","img/battle/armor-7.webp":"fe47e9a6","img/battle/axe-1.webp":"475b49b3","img/battle/axe-2.webp":"7c4d43a8","img/battle/axe-3.webp":"007a52b9","img/battle/axe-4.webp":"79cfa707","img/battle/axe-5.webp":"e1a5fcf6","img/battle/axe-6.webp":"c5d17ef1","img/battle/axe-7.webp":"f1d8d36e","img/battle/board.webp":"11431cb1","img/battle/boulder-1.webp":"c8fc3b44","img/battle/boulder-2.webp":"c9161d90","img/battle/boulder-3.webp":"63a6fdb6","img/battle/boulder-4.webp":"39181282","img/battle/boulder-5.webp":"cb5cbddb","img/battle/bow-1.webp":"47bdc2b6","img/battle/bow-2.webp":"96b27a70","img/battle/bow-3.webp":"842017eb","img/battle/bow-4.webp":"f2eb921f","img/battle/bow-5.webp":"3a598d2f","img/battle/bow-6.webp":"a174acfd","img/battle/bow-7.webp":"22578dfa","img/battle/chests/armor.webp":"54b7c88c","img/battle/chests/weapon.webp":"4ce85d99","img/battle/discard.webp":"93f00b26","img/battle/doping-1.webp":"6b9934ca","img/battle/doping-2.webp":"6829dc95","img/battle/doping-3.webp":"ce60fe76","img/battle/doping-4.webp":"d12195a8","img/battle/doping-5.webp":"238ddd8a","img/battle/enemies-e.json":"d61fa833","img/battle/enemies-e.webp":"aa3401d4","img/battle/enemies.webp":"013d895a","img/battle/focus-1.webp":"0595b869","img/battle/focus-2.webp":"1addbbf9","img/battle/focus-3.webp":"4d64dc89","img/battle/focus-4.webp":"9806a9bf","img/battle/focus-5.webp":"df4acdd7","img/battle/forest.webp":"79dbb874","img/battle/frozen-fx.webp":"aed1b4e6","img/battle/heavyKick-1.webp":"53ab124b","img/battle/heavyKick-2.webp":"c4c0b74b","img/battle/heavyKick-3.webp":"5e59a1e9","img/battle/heavyKick-4.webp":"4ea15826","img/battle/heavyKick-5.webp":"ae119d38","img/battle/heavyPunch-1.webp":"9a8a47aa","img/battle/heavyPunch-2.webp":"24fa5cd7","img/battle/heavyPunch-3.webp":"5b850778","img/battle/heavyPunch-4.webp":"da30eb18","img/battle/heavyPunch-5.webp":"ba4153af","img/battle/heavySwing-1.webp":"c591568e","img/battle/heavySwing-2.webp":"29d858e2","img/battle/heavySwing-3.webp":"221edf7a","img/battle/heavySwing-4.webp":"458dd717","img/battle/heavySwing-5.webp":"d0ab56f0","img/battle/helm-1.webp":"329a653d","img/battle/helm-2.webp":"dd023617","img/battle/helm-3.webp":"5ebc0cef","img/battle/helm-4.webp":"b9475b7b","img/battle/helm-5.webp":"d8a75fee","img/battle/helm-6.webp":"c827a5dd","img/battle/helm-7.webp":"8c2b5e6d","img/battle/home.json":"64c3264e","img/battle/home.webp":"1f3e352a","img/battle/kick-1.webp":"da988a6d","img/battle/kick-2.webp":"3f474538","img/battle/kick-3.webp":"d86f766f","img/battle/kick-4.webp":"e37989d7","img/battle/kick-5.webp":"4c48e349","img/battle/lunch-1.webp":"8de0bee5","img/battle/lunch-2.webp":"412fe073","img/battle/lunch-3.webp":"c514cdba","img/battle/lunch-4.webp":"2e04d3fe","img/battle/lunch-5.webp":"ddf0d53e","img/battle/magic.webp":"038847cd","img/battle/moongate.webp":"86a1820f","img/battle/overview.json":"bbcca0ca","img/battle/overview.webp":"963897f1","img/battle/preparation.json":"0945483d","img/battle/preparation.webp":"ded5473d","img/battle/punch-1.webp":"9b6f3292","img/battle/punch-2.webp":"8e983fc9","img/battle/punch-3.webp":"22d80460","img/battle/punch-4.webp":"e647d7bc","img/battle/punch-5.webp":"3fbca17b","img/battle/queue.webp":"4b653020","img/battle/rest-1.webp":"e4a952c9","img/battle/rest-2.webp":"88fa9283","img/battle/rest-3.webp":"de941a26","img/battle/rest-4.webp":"4b7275bd","img/battle/rest-5.webp":"301ace42","img/battle/route.webp":"4c7e53ef","img/battle/shield-1.webp":"547074a7","img/battle/shield-2.webp":"e235547b","img/battle/shield-3.webp":"3b302083","img/battle/shield-4.webp":"7881b122","img/battle/shield-5.webp":"cb977808","img/battle/shield-6.webp":"4ea44f62","img/battle/shield-7.webp":"fc078a09","img/battle/smash-1.webp":"fe381432","img/battle/smash-2.webp":"4a373f11","img/battle/smash-3.webp":"5e25fcee","img/battle/smash-4.webp":"6f081f7f","img/battle/smash-5.webp":"5d986f2d","img/battle/stone-1.webp":"30711cdc","img/battle/stone-2.webp":"8356ed43","img/battle/stone-3.webp":"7235be29","img/battle/stone-4.webp":"63a7291d","img/battle/stone-5.webp":"91396ea9","img/battle/summon.webp":"e390c42d","img/battle/swing-1.webp":"5e8d9e80","img/battle/swing-2.webp":"3769db57","img/battle/swing-3.webp":"93e52044","img/battle/swing-4.webp":"6bd9a348","img/battle/swing-5.webp":"4dcd8298","img/battle/sword-1.webp":"1444c010","img/battle/sword-2.webp":"cf64e1a8","img/battle/sword-3.webp":"a24f12f1","img/battle/sword-4.webp":"8adfa36f","img/battle/sword-5.webp":"90182fc8","img/battle/sword-6.webp":"22227a51","img/battle/sword-7.webp":"cbb62ad3","img/battle/thrust-1.webp":"09c6792e","img/battle/thrust-2.webp":"d1f33fbc","img/battle/thrust-3.webp":"657a81fc","img/battle/thrust-4.webp":"dc4c23b7","img/battle/thrust-5.webp":"c7e26b64","img/battle/triple-1.webp":"71d562cc","img/battle/triple-2.webp":"bc9525ac","img/battle/triple-3.webp":"5a66f1cb","img/battle/triple-4.webp":"49e6cea7","img/battle/triple-5.webp":"6effcd8c","img/battle/vfx/armor_base.webp":"27a68530","img/battle/vfx/armor_enhanced.webp":"fd3a24ef","img/battle/vfx/armor_high.webp":"1201798a","img/battle/vfx/armor_ultimate.webp":"972c1048","img/battle/vfx/axe_base.webp":"dcef0b9c","img/battle/vfx/axe_enhanced.webp":"f3cf4baa","img/battle/vfx/axe_high.webp":"1d3a5022","img/battle/vfx/axe_ultimate.webp":"8c6f5c91","img/battle/vfx/block_base.webp":"327cf59c","img/battle/vfx/boulder_base.webp":"591a70cd","img/battle/vfx/boulder_enhanced.webp":"3c667452","img/battle/vfx/boulder_ultimate.webp":"4db61e09","img/battle/vfx/bow_base.webp":"5cbe60b0","img/battle/vfx/bow_enhanced.webp":"59480c34","img/battle/vfx/bow_high.webp":"90fdc535","img/battle/vfx/bow_ultimate.webp":"f9ec9202","img/battle/vfx/doping_base.webp":"0e907bf2","img/battle/vfx/doping_enhanced.webp":"253e113f","img/battle/vfx/doping_ultimate.webp":"45682443","img/battle/vfx/enemy_hit_base.webp":"667a347b","img/battle/vfx/focus_base.webp":"87a713d9","img/battle/vfx/focus_enhanced.webp":"54df2ae7","img/battle/vfx/focus_ultimate.webp":"f1be5a4e","img/battle/vfx/frames.json":"9e3e9331","img/battle/vfx/heavyKick_base.webp":"351c1590","img/battle/vfx/heavyKick_enhanced.webp":"87e4ac65","img/battle/vfx/heavyKick_ultimate.webp":"07596023","img/battle/vfx/heavyPunch_base.webp":"a74afeb0","img/battle/vfx/heavyPunch_enhanced.webp":"32a82933","img/battle/vfx/heavyPunch_ultimate.webp":"03ed6599","img/battle/vfx/heavySwing_base.webp":"9bae5a5b","img/battle/vfx/heavySwing_enhanced.webp":"7c682986","img/battle/vfx/heavySwing_ultimate.webp":"ea3b3bd6","img/battle/vfx/helm_base.webp":"2645c618","img/battle/vfx/helm_enhanced.webp":"3e9a408c","img/battle/vfx/helm_high.webp":"2142de5c","img/battle/vfx/helm_ultimate.webp":"716cfeec","img/battle/vfx/kick_base.webp":"50601344","img/battle/vfx/kick_enhanced.webp":"62d1bde1","img/battle/vfx/kick_ultimate.webp":"75fee0d2","img/battle/vfx/lunch_base.webp":"c1c9e62b","img/battle/vfx/lunch_enhanced.webp":"5d84a6b4","img/battle/vfx/lunch_ultimate.webp":"f1d70581","img/battle/vfx/punch_base.webp":"c9fb5e98","img/battle/vfx/punch_enhanced.webp":"48e0933c","img/battle/vfx/punch_ultimate.webp":"f9bf31a1","img/battle/vfx/rest_base.webp":"61c10901","img/battle/vfx/rest_enhanced.webp":"e561e515","img/battle/vfx/rest_ultimate.webp":"b52e602a","img/battle/vfx/shield_base.webp":"b8c8cb10","img/battle/vfx/shield_break_base.webp":"a3bccfbb","img/battle/vfx/shield_enhanced.webp":"17ce075e","img/battle/vfx/shield_high.webp":"1d934e31","img/battle/vfx/shield_ultimate.webp":"3a759655","img/battle/vfx/smash_base.webp":"1eac83d4","img/battle/vfx/smash_enhanced.webp":"b1bfbefc","img/battle/vfx/smash_ultimate.webp":"4b7fd322","img/battle/vfx/stone_base.webp":"dc7a23a7","img/battle/vfx/stone_enhanced.webp":"753514df","img/battle/vfx/stone_ultimate.webp":"40d9106d","img/battle/vfx/swing_base.webp":"022819ec","img/battle/vfx/swing_enhanced.webp":"3f29760d","img/battle/vfx/swing_ultimate.webp":"4fb5619c","img/battle/vfx/sword_base.webp":"74b03cca","img/battle/vfx/sword_enhanced.webp":"d4d9aa0a","img/battle/vfx/sword_high.webp":"0433cd84","img/battle/vfx/sword_ultimate.webp":"0c9ff17b","img/battle/vfx/thrust_base.webp":"081147c8","img/battle/vfx/thrust_enhanced.webp":"2728e022","img/battle/vfx/thrust_ultimate.webp":"34ea2e71","img/battle/vfx/triple_base.webp":"e6d81d83","img/battle/vfx/triple_enhanced.webp":"f6556cbd","img/battle/vfx/triple_ultimate.webp":"ad57a280","audio/archery/center-v1.mp3":"d618d5bd","audio/archery/draw-v1.mp3":"24b95061","audio/archery/flight_calm-v1.mp3":"68b45245","audio/archery/flight_hd-v1.mp3":"bcad28a7","audio/archery/flight_pixel-v1.mp3":"3bb61aab","audio/archery/hit_a-v1.mp3":"00ea35c4","audio/archery/hit_b-v1.mp3":"95d1fb3d","audio/archery/lost-v1.mp3":"05b9b4ec","audio/archery/miss-v1.mp3":"0da1d118","audio/archery/nock-v1.mp3":"989d4865","audio/archery/release_a-v1.mp3":"9e688ba2","audio/archery/release_b-v1.mp3":"c725ef92","audio/archery/release_c-v1.mp3":"625bca8d","audio/archery/rim-v1.mp3":"c1488265","audio/archery/won-v1.mp3":"a18b01f3","audio/battle-1.m4a":"65bacacf","audio/battle-2.m4a":"b6f92533","audio/battle-3.m4a":"0f11bac4","audio/battle-4.m4a":"0a49204b","audio/battle-5.m4a":"36e1482f","audio/battle-6.m4a":"899a6645","audio/battle-7.m4a":"f271e17e","audio/battle-8.m4a":"90a0d57f","audio/battle-9.m4a":"f1fd0691","audio/cards/cover-v2.mp3":"7ea86184","audio/cards/finish-v2.mp3":"49079dec","audio/cards/flip_a-v2.mp3":"bc12b62f","audio/cards/flip_b-v2.mp3":"f2266b1c","audio/cards/flip_c-v2.mp3":"0863b431","audio/cards/flip_d-v2.mp3":"94d4d743","audio/cards/loss-v2.mp3":"e05cc811","audio/cards/miss-v2.mp3":"31a99b50","audio/cards/pair-v2.mp3":"1035574d","audio/cards/return-v2.mp3":"6dd7bae6","audio/cards/show-v2.mp3":"d48f41f6","audio/common/book-v1.mp3":"c62ac4d3","audio/common/close-v1.mp3":"67b85a4a","audio/common/confirm-v1.mp3":"36170cd0","audio/common/deny-v1.mp3":"d12c180a","audio/common/depart-v1.mp3":"4ab79d06","audio/common/failure-v1.mp3":"ca034b2b","audio/common/gold-v1.mp3":"02f7c531","audio/common/item-v1.mp3":"5715306b","audio/common/level-v1.mp3":"91879747","audio/common/open-v1.mp3":"b4c64d94","audio/common/page_a-v1.mp3":"b0a92a31","audio/common/page_b-v1.mp3":"3ed22e95","audio/common/pause-v1.mp3":"ce15addd","audio/common/record-v1.mp3":"cfcbc98b","audio/common/resume-v1.mp3":"3fbbd617","audio/common/retry-v1.mp3":"e63c49c2","audio/common/select-v1.mp3":"1c3d1132","audio/common/success-v1.mp3":"cb7fe549","audio/common/tab_a-v1.mp3":"4eac0667","audio/common/tab_b-v1.mp3":"ec9c219d","audio/common/tap_a-v1.mp3":"4712f8a4","audio/common/tap_b-v1.mp3":"9f793e2f","audio/common/tap_c-v1.mp3":"a224add8","audio/common/warning-v1.mp3":"4e13f38e","audio/costume/silk.m4a":"b267815a","audio/costume/weave.m4a":"95a5b095","audio/dance/finish-v2.mp3":"3c7bfd2e","audio/dance/jump-v2.mp3":"7d4bf981","audio/dance/miss-v2.mp3":"5b83c080","audio/dance/open-v2.mp3":"ffb4c746","audio/dance/point-v2.mp3":"88492e31","audio/dance/roof-v2.mp3":"3d6dbe4e","audio/dance/round-v2.mp3":"1006d87a","audio/dance/turn-v2.mp3":"954f1bc4","audio/frost-rise.mp3":"88debe8f","audio/inn-theme-2.mp3":"de4b79db","audio/inn-theme-3.mp3":"cd58d405","audio/inn-theme-4.mp3":"67d60e5f","audio/inn-theme-5.mp3":"94db9525","audio/inn-theme.mp3":"4001084b","audio/kart/best-v1.mp3":"4b14cac1","audio/kart/boost-v1.mp3":"e4f23c60","audio/kart/count-v1.mp3":"a7b616c9","audio/kart/crash-v1.mp3":"a4efe163","audio/kart/cut-v1.mp3":"edbff520","audio/kart/dirt-v1.mp3":"d933bfe9","audio/kart/double-v1.mp3":"f11bc5f8","audio/kart/drag-v1.mp3":"aac8cf8a","audio/kart/drift-v1.mp3":"a2716dc6","audio/kart/finish-v1.mp3":"48612de7","audio/kart/flip-v1.mp3":"c328d6b9","audio/kart/full-v1.mp3":"4080ea37","audio/kart/go-v1.mp3":"3980a5a7","audio/kart/hit-v1.mp3":"296158c8","audio/kart/intake-v1.mp3":"40f43c58","audio/kart/jet-v1.mp3":"eb4baf0b","audio/kart/lap-v1.mp3":"deb3ac63","audio/kart/link-v1.mp3":"935058c8","audio/kart/lose-v1.mp3":"17d47cdb","audio/kart/mini-v1.mp3":"089fa9f2","audio/kart/motor-v1.mp3":"4e4ce95a","audio/kart/roll-v1.mp3":"6dda148c","audio/kart/skid-v1.mp3":"e04b8257","audio/kart/stamp-v1.mp3":"589a2c56","audio/kart/start-v1.mp3":"83e54638","audio/kart/swipe-v1.mp3":"55cf1f57","audio/kart/tick-v1.mp3":"7962d951","audio/kart/timeout-v1.mp3":"468be99c","audio/kart/wind-v1.mp3":"b29a7f10","audio/kart/window-v1.mp3":"225a90be","audio/shisen/blocked-v1.mp3":"ccddc34e","audio/shisen/cancel-v1.mp3":"c70843ec","audio/shisen/finish-v1.mp3":"9afb49e4","audio/shisen/match_a-v1.mp3":"3e44b23a","audio/shisen/match_b-v1.mp3":"bf40fe3d","audio/shisen/match_c-v1.mp3":"9ad395e8","audio/shisen/pick_a-v1.mp3":"137208aa","audio/shisen/pick_b-v1.mp3":"e8cb1e1a","audio/shisen/pick_c-v1.mp3":"b082b43c","audio/shisen/ready-v1.mp3":"c6e9784d","audio/shisen/shuffle-v1.mp3":"ab85a7b9","audio/shisen/timeout-v1.mp3":"7bc1251b","audio/shop-1.m4a":"24cab566","audio/shop-2.m4a":"23a576ed","audio/shop-3.m4a":"4ac39966","audio/starlight.m4a":"8d1965e3","audio/sweep/brush_a-v3.mp3":"f7c72d03","audio/sweep/brush_b-v3.mp3":"01517e2f","audio/sweep/brush_c-v3.mp3":"7bb9d3c7","audio/sweep/stroke-v3.mp3":"9d218d09"};
-const BUILD='b7d4792cf6c5';
+const BUILD='f78b75c2bebe';
 // ===== ASSET HASH END =====
 // Every picture and font address carries a fingerprint of the file, so a changed file is fetched
 // at once and an unchanged one stays cached. Addresses written in this file are stamped by the tool;
@@ -16611,6 +16769,9 @@ function guestCard(g){
 function nextUnlocks(L,completed=false){
   const unlocks=[],construction=completed?' 건설 해금':' 건설 가능';
   if(L===2)unlocks.push('마을 게시판'+construction);
+/* DEV_ONLY_START */
+  if(completed&&L===STAFF_INN)unlocks.push('직원 해금');
+/* DEV_ONLY_END */
   if(L===FARM_PLAN.inn)unlocks.push('왼쪽 뒷마당에서 농장'+construction);
   if(L===SPRING_LEVELS[1].inn)unlocks.push('온천'+construction);
   if(L===SAUNA_LEVELS[1].inn)unlocks.push('온천 오른쪽에 찜질방'+construction);
@@ -20136,20 +20297,8 @@ function validBackup(s){
     !object(s.guestJournals)||!object(s.seen)||!object(s.guestWorld))return false;
   if(!s.discovered.every(id=>object(s.guestJournals[id])&&GUESTS.some(g=>g.id===id)))return false;
   if(s.battle!==undefined&&!battleValid(s.battle)){
-    // 구판 백업의 준비 중인 적만 새 최대 체력으로 다시 검사한다.
-    const b=s.battle,site=b&&battleSite(b);
-/* DEV_ONLY_START */
-    if(site?.rank==='E'&&b.foe&&Number.isInteger(b.stage)&&b.stage>=1&&b.stage<=5&&Number.isSafeInteger(b.foe.hp)&&b.foe.hp>=0){
-      const old=battleMonster(BATTLE_SITES.find(place=>place.id===site.artId),b.stage);
-      const i=old.names.indexOf(b.foe.name);
-      if(i>=0){
-        const def=battleMonster(site,b.stage);
-        if(!battleValid({...b,foe:{name:def.names[i],hp:b.phase==='ready'?def.hp:Math.min(b.foe.hp,def.hp)}}))return false;
-      }else if(b.phase!=='ready'||!b.foe.hp||!battleValid({...b,foe:{...b.foe,hp:battleMonster(site,b.stage).hp}}))return false;
-    }else
-/* DEV_ONLY_END */
-    if(!site||b.phase!=='ready'||!Number.isSafeInteger(b.foe?.hp)||b.foe.hp<=0||
-      !battleValid({...b,foe:{...b.foe,hp:battleMonster(site,b.stage).hp}}))return false;
+    const b=s.battle;
+    if(!b?.foe||!battleValid({...b,foe:restoredFoe(b)}))return false;
   }
   if(s.innTickets!==undefined&&(!Number.isSafeInteger(s.innTickets)||s.innTickets<0))return false;
   // 뽑기권을 가방에 담던 구버전은 옷장 없이도 복원한다.
@@ -20282,7 +20431,7 @@ function settingsFields(){
     +'<div class="dev-control"><div><strong>코스튬</strong><small id="dev-costume-count" aria-live="polite">'+devCostumeText()+'</small></div>'
     +'<button type="button" class="register-button" data-act="dev-costumes" aria-label="코스튬 모두 받기"'
     +(state.costume.owned.length===COSTUMES.length?' disabled':'')+'>모두 받기</button></div>'
-    +'<div class="dev-control"><div><strong id="dev-staff-label">직원 뽑기</strong><small id="dev-staff-info">F 완주 전에도 열기 · 여관 티켓 '
+    +'<div class="dev-control"><div><strong id="dev-staff-label">직원 뽑기</strong><small id="dev-staff-info">여관 8레벨 전에도 열기 · 여관 티켓 '
     +'<span id="dev-inn-tickets" aria-live="polite">'+state.innTickets.toLocaleString('ko-KR')+'</span>장</small></div>'
     +'<div class="dev-att-buttons"><button type="button" class="register-button" data-act="dev-inn-tickets">여관 티켓 '+DEV_DRAW_TICKETS+'장 받기</button>'
     +'<button type="button" role="switch" class="register-button dev-switch" data-act="dev-staff" aria-labelledby="dev-staff-label" aria-describedby="dev-staff-info" aria-checked="'+Boolean(state.staffTrial)+'">'
@@ -20930,7 +21079,7 @@ function openStaffBook(party=false){
     const life=i<def.life.length,slot=life?i:i-def.life.length;
     const [name,text]=(life?def.life:def.skills)[slot];
     const {lv,star}=staffStats(state,def.id);
-    const second=def.id==='dusk'?37:40;
+    const second=40;
     const needs=life?(slot?'2성':''):(['','Lv.'+second,'Lv.60','2성 · Lv.100'][slot]);
     const ready=life?(!slot||star>=2):[true,lv>=second,lv>=60,lv>=100&&star>=2][slot];
     return {name,text,needs,ready,kind:life?'생활':'전투',icon:STAFF_ICONS[name]};
@@ -20955,7 +21104,7 @@ function openStaffBook(party=false){
   }
   function details(def){
     if(!def)return '<div class="team-empty">보유한 직원이 없습니다.</div>';
-    const {id,name,places,grade,tier}=def,me=owned(id);
+    const {id,places,grade,tier}=def,me=owned(id),name=staffName(def,me.star);
     const {star,lv,atk,hp,progress,need}=staffStats(state,id),cost=STAFF_COST[star];
     const skills=Array.from({length:def.life.length+def.skills.length},(_,i)=>skillButton(def,i));
     const stars='<div class="crew-stars" role="img" aria-label="'+star+'성">'+[1,2,3].map(n=>'<i class="crew-star'+(n<=star?' lit':'')+'"></i>').join('')+'</div>';
@@ -20982,7 +21131,7 @@ function openStaffBook(party=false){
       +'<div class="crew-side"><section><div class="crew-caption"><strong>'+(party?'동료 편성':'근무지')+'</strong><b>'
       +(party?(b.crew?.length||0)+' / '+limit+'명':me.place||'미배치')+'</b></div>'
       +(party?crew:assignment)
-      +(party?'<p>'+((b.crew||[]).map(key=>esc(STAFF_BY_ID.get(key).name)).join(', ')||'편성한 동료가 없습니다.')+'</p>':
+      +(party?'<p>'+((b.crew||[]).map(key=>esc(staffName(STAFF_BY_ID.get(key),owned(key).star))).join(', ')||'편성한 동료가 없습니다.')+'</p>':
         me.place?'<p>'+ability(me.place,tier)+(me.day===kstDay()?' · 오늘 보상 지급 완료':'')+'</p>':'')+'</section>'
       +'<section><div class="crew-caption"><strong>성장</strong><b>Lv. '+lv+'</b></div>'
       +'<div class="crew-line"><span>경험치</span><b>'+(lv===KEEPER_MAX_LEVEL?'최고 레벨':num(progress)+' / '+need)+'</b></div>'
@@ -20990,7 +21139,7 @@ function openStaffBook(party=false){
       +(lv>=state.keeper.lv&&lv<KEEPER_MAX_LEVEL?'<small>주인 레벨 제한</small>':'')
       +'<div class="crew-line"><span>조각</span><b>'+me.pieces+(cost?' / '+cost:'')+'</b></div>'
       +(cost?btn('evolve',(star+1)+'성 진화',locked(me.pieces<cost)):'<div class="crew-last">최종 진화</div>')
-      +'<small>2성 능력치 +38% · 3성 +80%</small></section></div></div>';
+      +'<small>2성 능력치 +'+(STAFF_STAR[2]-100)+'% · 3성 +'+(STAFF_STAR[3]-100)+'%</small></section></div></div>';
   }
   function settings(f){
     const farm=f==='농장',title=farm?'자동 심기 설정':'자동 요리 설정';
@@ -21000,7 +21149,7 @@ function openStaffBook(party=false){
       [...new Set(RECIPE_CATALOG.filter(r=>grades.includes(r.grade)).flatMap(r=>r.materials.map(m=>m.id)))].map(id=>ITEM_CATALOG.get(id));
     return '<div class="team-row team-spread team-caption"><h2>'+title+'</h2>'
       +btn('toggle',cfg.enabled?'켜짐':'꺼짐',pressed(cfg.enabled)+' '+locked(tier<3))+'</div>'
-      +'<p>'+f+' 근무 · '+(staffAt(state,f).map(id=>STAFF_BY_ID.get(id).name).join(', ')||'없음')+'</p>'
+      +'<p>'+f+' 근무 · '+(staffAt(state,f).map(id=>staffName(STAFF_BY_ID.get(id),owned(id).star)).join(', ')||'없음')+'</p>'
       +'<p class="team-note">'+(tier<3?'전설 이상 직원 배치 시 사용할 수 있어요.':ability(f,tier))+'</p>'
       +'<p class="team-note">허용한 등급과 재료로 도감 순서대로 진행해요. '+(farm?'씨앗을 1개씩 써요.':'골드와 재료가 소모돼요.')+' 오프라인은 최대 24시간이에요.</p>'
       +'<div class="team-buttons" style="margin-top:16px"><h3>'+(farm?'씨앗':'요리')+' 등급</h3><div class="team-options">'+grades.map(g=>btn('grade-'+g,g,pressed(cfg.grades.includes(g)))).join('')
@@ -21012,7 +21161,7 @@ function openStaffBook(party=false){
     const tabs=btn('list','명단',pressed(!mode))+(party?'':fns.map(f=>btn('mode-'+f,f+(state.staffAlerts?.includes(f)?(f==='농장'?' · 빈 밭':' · 품절'):''),pressed(mode===f))).join(''));
     const cards=roster.map(d=>{
       const me=owned(d.id);
-      return btn('pick-'+d.id,'<img src="'+staffFace(d,me.star)+'" alt=""><span>'+esc(d.name)+'</span><small>'+d.grade+' · Lv.'+
+      return btn('pick-'+d.id,'<img src="'+staffFace(d,me.star)+'" alt=""><span>'+esc(staffName(d,me.star))+'</span><small>'+d.grade+' · Lv.'+
         staffStats(state,d.id).lv+' · '+(party&&b.crew?.includes(d.id)?'편성 중':me.place||'대기')+'</small>',
         pressed(!mode&&selected===d.id)+' style="--tone:'+gradePalette.get(d.grade).shine+'"');
     }).join('');
@@ -21118,11 +21267,11 @@ function staffPieceIcon(item){
 }
 function showStaffResults(draws){
   const cards=draws.map((draw,i)=>{
-    const {item,pieces}=draw,[,,tone,halo]=STAFF_COLORS[staffTone(item)];
+    const {item,pieces}=draw,name=staffName(item,draw.star),[,,tone,halo]=STAFF_COLORS[staffTone(item)];
     return '<li style="--order:'+i+';--tone:'+tone+';--halo:'+halo+'" data-staff-id="'+item.id+'">'
       +'<div class="staff-prize"><img src="'+item.art+'" alt="'+item.grade+(pieces?'':' 신규')+'" draggable="false">'
       +(pieces?'<span class="staff-gain">'+staffPieceIcon(item)+'+'+pieces+'</span>':'')+'</div>'
-      +'<strong'+(item.name.length>7?' class="long"':'')+'>'+esc(item.name)+'</strong>'+staffMeter(draw,true)+'</li>';
+      +'<strong'+(name.length>7?' class="long"':'')+'>'+esc(name)+'</strong>'+staffMeter(draw,true)+'</li>';
   }).join('');
   openModal('<section class="staff-award"><h2 class="book-sr" id="staff-award-title">직원 뽑기 결과</h2><ol>'+cards+'</ol></section>'
     +'<div class="staff-award-actions"><button type="button" class="register-button primary" data-act="close">확인</button></div>','staff-award-title');
@@ -21146,7 +21295,7 @@ function showStaffResults(draws){
 }
 // 등장할 직원(stars)만 차례로 보여 준다. 여관과 등불, 문은 첫 직원에게만 나오고 다음 직원은 가까이 보는 장면부터 이어진다. 10회는 마지막에 열 칸을 함께 보여 준다.
 function openStaffShow(draws,stars,index){
-  const draw=stars[index],{pieces,item}=draw,line=index?null:STAFF_WORLDS[item.id]?.line;
+  const draw=stars[index],{pieces,item}=draw,name=staffName(item,draw.star),line=index?null:STAFF_WORLDS[item.id]?.line;
   const [deep,,halo]=STAFF_COLORS[staffTone(item)],many=draws.length>1;
   const more=index+1<stars.length;
   openModal('<div class="staff-show" data-state="loading" data-tone="'+staffTone(item)+'"'+(STAFF_WORLDS[item.id]?' data-world="'+item.id+'"':'')+' style="--deep:'+deep+';--grade:'+halo+'">'
@@ -21155,7 +21304,7 @@ function openStaffShow(draws,stars,index){
     +'<div class="staff-controls"><button type="button" class="register-button staff-skip">건너뛰기</button>'
     +(many?'<button type="button" class="register-button staff-skip-all">전체 건너뛰기</button>':'')+'</div>'
     +'<div class="staff-card" aria-live="polite" hidden><p class="staff-grade"><b>'+item.grade+'</b>등급</p>'
-    +'<p class="draw-name" style="--length:'+Math.max(4,item.name.length)+'">'+esc(item.name)+'</p>'
+    +'<p class="draw-name" style="--length:'+Math.max(4,name.length)+'">'+esc(name)+'</p>'
     +(pieces?'<p class="staff-pieces">'+staffPieceIcon(item)+'조각 <b>+'+pieces+'</b></p>':'<p class="staff-new">신규 영입</p>')
     +staffMeter(draw)
     +(many?'<button type="button" class="register-button primary staff-next">'+(more?'다음':'결과 보기')+'</button>'
@@ -23233,7 +23382,9 @@ const BT_LESSON=[
   {target:'stats',text:'이곳에서 [닉네임]님의 현재 스탯을 확인할 수 있어요.'},
   {target:'skills',side:'left',text:'이곳에서 전투 중에 얻은 스킬 증강을 볼 수 있어요.'},
   {target:'skills',side:'left',text:'최대 3개까지 배울 수 있고, 3개가 꽉 차면 교체해야 해요.'},
-  {target:'partySlots',side:'above',text:'F등급 모험을 모두 마치면 E등급부터 동료와 함께 싸울 수 있어요.'},
+/* DEV_ONLY_START */
+  {target:'partySlots',side:'above',text:'여관 8레벨에 직원을 만나고, F등급을 모두 마치면 E등급부터 함께 싸울 수 있어요.'},
+/* DEV_ONLY_END */
   {action:'start',target:'start'},
   {text:'첫 전투니까 제가 알려 드릴게요. 천천히 따라오세요!'},
   {target:'mana',side:'left',text:'마법을 소환할 때마다 마력이 1씩 들어요.'},
@@ -23250,7 +23401,9 @@ const BT_LESSON=[
   {text:'턴을 넘기면 마법이 차례로 발동하고, 몬스터가 공격한 뒤 마력이 5 채워져요.'},
   {text:'한 턴에 최대 '+BATTLE_SUMMON_LIMIT+'번까지만 소환할 수 있으니 잘 생각해서 소환하세요.'},
   {text:'판이 꽉 찼거나 마음에 들지 않는 마법은 소환 버튼 옆 휴지통으로 끌어다 버리면 돼요.'},
+/* DEV_ONLY_START */
   {text:'동료들은 알아서 스킬을 써서 [닉네임]님을 도와줄 거예요.'},
+/* DEV_ONLY_END */
   {text:'그럼 파이팅!'}
 ];
 let btLesson=null;
@@ -23316,7 +23469,7 @@ function btPlaceLesson(){
   const w=targetBox?.width||0,h=targetBox?.height||0;
   for(const [key,n] of Object.entries({x,y,w,h}))guideOverlay.style.setProperty('--'+key,n+'px');
   guideOverlay.classList.toggle('hand-above',y+h*.62+guideOverlay.querySelector('.upgrade-hand').offsetWidth>screen.height-4);
-  if(action==='summon')spot.dataset.count='소환 '+scene.b.turnSummons+' / 6';
+  if(action==='summon')spot.dataset.count='소환 '+scene.b.turnSummons+' / '+summonLimit(scene.b);
   const instruction={tab:'전투',prep:'전투 준비',start:'전투',summon:spot.dataset.count,merge:'칼 두 개를 끌어 합치세요.',queue:'칼을 두 번 눌러 주세요.'};
   $('#upgrade-instruction').textContent=text||instruction[action]||'';
   guideNote.hidden=!text;
@@ -23633,7 +23786,7 @@ function staffFxPlayer(scene){
   scene.events.once('shutdown',()=>{scene.events.off('update',step);live.clear();});
   return {ready,load,play,clear,update,get clips(){return data?.clips;},get size(){return live.size;}};
 }
-// 직원 전투의 알림(aid.notes)에 나온 스킬 이름과 장면을 잇는다. 전용 이펙트가 없는 이쌍해씨와 볼드모트는 알림만 나온다.
+// 직원 전투의 알림(aid.notes)에 나온 스킬 이름과 장면을 잇는다. 전용 이펙트가 없는 이상해씨와 볼드모트는 알림만 나온다.
 // 장면은 보기 차례와 같고, ! 뒤의 장면은 몬스터가 공격하는 순간에 나온다.
 const STAFF_FX_CUES=new Map([
   ['낡은 방패','knight','knight-shield-cast!knight-shield-block'],
@@ -23680,7 +23833,7 @@ function staffFxHeld(b){
   if(e.weak){if(p.hero3&&!p.pirate&&!p.wolf)pair('snotty','hero3');else pair('weakened',p.pirate?'pirate':'wolf');}
   if(e.trap)out.push(['hunter-trap-hold','hunter']);
   // 막는 힘은 합쳐서 저장되므로, 한 사람 몫과 똑같을 때만 그 사람 것으로 본다.
-  const [knight,bear]=[p.knight?.hp*.07,p.bear?.hp*.05].map(n=>Math.floor((n||0)+1e-8));
+  const [knight,bear]=[p.knight?.hp*.10,p.bear?.hp*.15].map(n=>Math.floor((n||0)+1e-8));
   if(a.block&&p.knight&&a.block!==bear)out.push(['knight-shield-hold','knight']);
   if(a.block&&p.bear&&a.block!==knight)out.push(['bear-body-hold','bear']);
   if(a.cover)out.push(['hero4-stomp-guard-hold','hero4']);
@@ -23733,7 +23886,7 @@ function staffFxCues(notes,a){
     if(cue.title==='붙는 자신감')before='hero1-confidence_lv'+Math.min(5,Math.max(1,a.stacks));
     if(cue.title==='매운 가루'&&a.enemy.poison<2)before='sesame-spice-tick';
     // 지난 턴에 놓아 둔 덫과 덮개는 다시 놓지 않는다.
-    if(cue.title==='덫 놓기'&&a.turn%3||cue.title==='대신 밟히기'&&a.turn%6)before='';
+    if(cue.title==='덫 놓기'&&a.turn%4||cue.title==='대신 밟히기'&&a.turn%7)before='';
     const [first,...marks]=before.split(/[>&]/);
     return {title:cue.title,first,marks,strike,star:a.team[cue.id].star};
   });
@@ -24548,10 +24701,10 @@ function btScene(v,failed){
       text(32,631,'동료',26,olive,68,0,true);
       let party='잠김',canEdit=false,names=[];
 /* DEV_ONLY_START */
-      if(crewLimit(b)){
-        names=(b.crew||[]).map(id=>STAFF_BY_ID.get(id).name);
-        canEdit=crewEditable(b)&&staffOpen(state);
-        party=!staffOpen(state)?'잠김':names.length+' / '+crewLimit(b)+(canEdit?' · 인원 부족 시에도 도전 가능':' · 모험 시작 전 변경 가능');
+      if(crewLimit(b)&&staffOpen(state)){
+        names=(b.crew||[]).map(id=>staffName(STAFF_BY_ID.get(id),state.staff[id].star));
+        canEdit=crewEditable(b);
+        party=names.length+' / '+crewLimit(b)+(canEdit?' · 인원 부족 시에도 도전 가능':' · 모험 시작 전 변경 가능');
       }
 /* DEV_ONLY_END */
       text(103,631,party,20,'#706648',575);
@@ -25307,7 +25460,7 @@ function btScene(v,failed){
       const scale=Math.min(room/224,limit/48);
       this.image('allyBar',left+112*scale,y,224*scale,48*scale);
 /* DEV_ONLY_START */
-      this.b.crew?.forEach((id,i)=>this.staffPortrait(id,left+(26+43*i)*scale,y,37*scale));
+      if(staffOpen(state))this.b.crew?.forEach((id,i)=>this.staffPortrait(id,left+(26+43*i)*scale,y,37*scale));
 /* DEV_ONLY_END */
     }
     // 판 원화 상단의 돌(256px)을 책장 받침으로 쓴다. 칸과 터치 영역은 그대로 둔다.
@@ -25962,7 +26115,7 @@ function btScene(v,failed){
       else if(action==='pass')this.settle();
       else this.go(b.phase==='ready'||b.phase==='done'?'home':'fight');
       if(btLesson){
-        if(action==='summon'&&b.turnSummons<6)btPlaceLesson();
+        if(action==='summon'&&b.turnSummons<BATTLE_LESSON_PAIRS.length*2)btPlaceLesson();
         else btAdvanceLesson();
       }
     }
@@ -30440,6 +30593,142 @@ function playBowls(run){
     pause(){paused=true;field.classList.add('paused');},resume(){paused=false;last=0;field.classList.remove('paused');}};
 }
 const GAMBLER_PLAY={bowls:playBowls};
+// 공식 공개판의 서명한 주인장만 이용한다. 대화와 입력은 저장·백업·통계에 넣지 않는다.
+const community=playArchive?createCommunity():null;
+function createCommunity(){
+  const box=$('#moonChat'),toggle=$('#moonToggle'),name=$('#moonName'),text=$('#moonText'),
+    body=$('#moonBody'),log=$('#moonLog'),form=$('#moonWrite'),input=$('#moonInput'),send=$('#moonSend');
+  let room=null,owner='',draft=null;
+  function opened(){return box.classList.contains('open');}
+  function preview(nick,message){
+    name.textContent=nick;text.textContent=message;
+    name.hidden=!nick;
+  }
+  function expand(on){
+    box.classList.toggle('open',on);
+    toggle.setAttribute('aria-expanded',String(on));
+    toggle.setAttribute('aria-label',on?'자영업 커뮤니티 접기':'자영업 커뮤니티 펼치기');
+    body.inert=!on;body.setAttribute('aria-hidden',String(!on));
+    if(on){log.scrollTop=log.scrollHeight;refresh(room);}
+    else if(body.contains(document.activeElement))document.activeElement.blur();
+  }
+  function draw(r,data,own=false){
+    if(!Number.isSafeInteger(data.revision)||data.revision<r.revision||!Array.isArray(data.messages))return;
+    const rows=data.messages;
+    const stick=own||!opened()||log.scrollHeight-log.clientHeight-log.scrollTop<12;
+    const anchor=stick?null:[...log.children].find(el=>el.offsetTop+el.offsetHeight>log.scrollTop);
+    const offset=anchor?anchor.offsetTop-log.scrollTop:0;
+    const lines=rows.map(row=>{
+      const line=document.createElement('div'),who=document.createElement('b'),msg=document.createElement('span');
+      line.dataset.id=String(row.id);
+      who.textContent=row.innkeeper;msg.textContent=row.body;
+      line.append(who,msg);return line;
+    });
+    log.replaceChildren(...lines);
+    const last=rows.at(-1);
+    preview(last?.innkeeper||'',last?.body||'자영업 커뮤니티');
+    if(stick)log.scrollTop=log.scrollHeight;
+    else if(anchor)log.scrollTop=(lines.find(el=>el.dataset.id===anchor.dataset.id)?.offsetTop||0)-offset;
+    r.revision=data.revision;
+  }
+  function current(r){return r&&room===r&&activeWriter()&&!document.hidden;}
+  function schedule(r,ms){
+    clearTimeout(r.timer);r.timer=setTimeout(()=>refresh(r),ms);
+  }
+  async function refresh(r){
+    if(!current(r))return;
+    if(r.reading){r.queued=true;return;}
+    r.reading=true;
+    let delay;
+    try{
+      const data=await playArchive.community({p_seen:r.revision});
+      if(!current(r))return;
+      if(data.status==='ok'){
+        draw(r,data);r.failures=0;
+        delay=r.live?60000:opened()?3000:12000;
+      }else delay=5000; // 첫 로그인 직후 숙박부가 아직 도착하지 않은 경우
+    }catch{
+      r.failures=Math.min(5,r.failures+1);delay=Math.min(60000,2000*2**r.failures);
+      if(r.revision===null)preview('','자영업 커뮤니티');
+    }finally{
+      r.reading=false;
+      if(current(r)){schedule(r,r.queued?120:delay);r.queued=false;}
+    }
+  }
+  async function subscribe(r){
+    if(!current(r)||!window.WebSocket)return;
+    const status=live=>{
+      if(!current(r))return;
+      r.live=live;
+      if(live){r.retry=0;refresh(r);}
+      else{
+        schedule(r,1000);
+        r.retry=Math.min(5,r.retry+1);
+        r.reconnect=setTimeout(()=>subscribe(r),1000*2**r.retry);
+      }
+    };
+    try{
+      const stop=await playArchive.watchCommunity(()=>{
+        if(current(r))schedule(r,100);
+      },status);
+      if(current(r))r.stop=stop;else stop();
+    }catch{status(false);}
+  }
+  function leave(){
+    const old=room;
+    if(!old)return;
+    room=null;clearTimeout(old.timer);clearTimeout(old.reconnect);old.stop?.();
+    expand(false);box.hidden=true;log.replaceChildren();preview('','자영업 커뮤니티');
+    send.disabled=false;
+  }
+  function sync(show){
+    if(!show||!activeWriter()||document.hidden||rotateHeld){leave();return;}
+    const next=state.playerId+'|'+state.innkeeper;
+    if(owner!==next){leave();owner=next;draft=null;input.value='';}
+    if(room)return;
+    room={revision:null,live:false,failures:0,retry:0};
+    box.hidden=false;preview('','자영업 커뮤니티');
+    refresh(room);subscribe(room);
+  }
+  toggle.addEventListener('click',()=>expand(!opened()));
+  document.addEventListener('pointerdown',e=>{if(opened()&&!box.contains(e.target))expand(false);},true);
+  document.addEventListener('keydown',e=>{
+    if(opened()&&e.key==='Escape'&&!e.isComposing){expand(false);toggle.focus({preventScroll:true});}
+  });
+  window.addEventListener('online',()=>refresh(room));
+  let composing=false;
+  input.addEventListener('compositionstart',()=>{composing=true;});
+  input.addEventListener('compositionend',()=>{composing=false;});
+  input.addEventListener('blur',()=>{composing=false;});
+  form.addEventListener('submit',async e=>{
+    e.preventDefault();
+    if(composing)return;
+    const r=room,msg=input.value.trim();
+    if(!current(r)||!opened()||send.disabled||!msg)return;
+    if(!draft||draft.p_text!==msg)draft={p_text:msg,p_nonce:crypto.randomUUID(),p_expected:state.innkeeper};
+    const request=draft;
+    send.disabled=true;
+    try{
+      // 이미 저장이 진행 중이면 서명·이름 변경이 서버에 도달한 뒤 쓴다.
+      await playArchive.waitForUpload();
+      if(!current(r))return;
+      const data=await playArchive.community(request);
+      if(!current(r))return;
+      if(data.status==='ok'){
+        if(input.value.trim()===msg)input.value='';
+        draft=null;draw(r,data,true);
+      }else if(data.status==='slow')toast('2초 뒤에 다시 보내 주세요.');
+      else if(data.status==='invalid')toast('메시지를 1~100자로 입력해 주세요.');
+      else toast('숙박부 저장 후 다시 보내 주세요.');
+    }catch{
+      if(current(r))toast('연결을 확인하고 다시 보내 주세요.');
+    }finally{
+      if(room===r)send.disabled=false;
+    }
+  });
+  return {sync,leave};
+}
+
 // 강담 방문 시간표가 떠 있으면 그 아래로 내려 겹치지 않게 한다.
 function positionEventDock(dock){
   const merchant=$('#merchant-return');
@@ -30455,6 +30744,7 @@ function syncEventDock(){
   if(!dock)return;
   const show=Boolean(state.innkeeper)&&!state.openingCue&&!openingGuest;
   dock.hidden=!show;
+  community?.sync(show&&tab==='inn'&&!inYard&&!PHONE_GATE);
   if(!show)return;
   positionEventDock(dock);
   const button=dock.querySelector('[data-act="attendance"]');
@@ -31206,14 +31496,14 @@ function resetGame(){
 // Backup code fields keep native text selection and copy/paste.
 for(const type of ['selectstart','dragstart','contextmenu','dblclick']){
   document.addEventListener(type,e=>{
-    if(!e.target.closest?.('textarea'))e.preventDefault();
+    if(!e.target.closest?.('textarea,#moonInput'))e.preventDefault();
   },{capture:true});
 }
 document.addEventListener('selectionchange',()=>{
   const selection=document.getSelection();
   if(!selection?.rangeCount||selection.isCollapsed)return;
   const field=document.activeElement;
-  if(field instanceof HTMLTextAreaElement&&field.selectionStart!==field.selectionEnd)return;
+  if((field instanceof HTMLTextAreaElement||field?.id==='moonInput')&&field.selectionStart!==field.selectionEnd)return;
   selection.removeAllRanges();
 });
 
@@ -31226,7 +31516,7 @@ function tapDistance(point,touch){return Math.hypot(touch.clientX-point.x,touch.
 document.addEventListener('touchstart',e=>{
   // Phaser가 touchend까지 받아야 연속 소환과 두 번 누르기가 끊기지 않는다.
   if(e.target===battleView?.game?.canvas){forgetTaps();return;}
-  if(e.touches.length!==1||e.target.closest?.('textarea')){forgetTaps();return;}
+  if(e.touches.length!==1||e.target.closest?.('textarea,#moonInput')){forgetTaps();return;}
   const touch=e.touches[0];
   tapStart={x:touch.clientX,y:touch.clientY,time:e.timeStamp};
 },observeTouch);
@@ -32367,6 +32657,7 @@ function leaveSession(){
   if(starting){
     ++bootNumber;starting=false;state=null;SILENT=false;
   }else if(ownsSession&&state)save(lastTick,true);
+  community?.leave();
   playArchive?.leave();
   ownsSession=false;
   syncScreenLock();
@@ -32453,6 +32744,7 @@ function syncDeviceGate(){
   if(hold===rotateHeld)return;
   if(hold&&state&&ownsSession&&!starting)tick();
   rotateHeld=hold;
+  if(hold)community?.leave();
   syncScreenLock();
   gate.classList.add('rotate');
   gate.querySelector('h2').textContent='화면을 가로로 돌려 주세요';

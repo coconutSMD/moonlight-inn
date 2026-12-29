@@ -70,6 +70,7 @@ def check(browser, url):
 
     open_game(1234)
     click('settings')
+    page.locator('.backup-codes summary').click()
     click('export')
     envelope = json.loads(b64decode(page.locator('#code').input_value()))
     assert envelope['archiveEdition'] == 'dev' and 'v' not in envelope
@@ -215,15 +216,16 @@ def check(browser, url):
     click('close')
     click('settings')
     expect(page.locator('.dev-controls')).not_to_contain_text('도도링 진화 장면')
+    page.locator('.backup-codes summary').click()
     grant = page.get_by_role('button', name='코스튬 모두 받기')
     click('export')
     grant.click()
     expect(page.locator('#code')).to_have_value('')
-    expect(page.locator('#dev-costume-count')).to_have_text('45 / 45')
+    expect(page.locator('#dev-costume-count')).to_have_text('51 / 51')
     expect(grant).to_be_disabled()
     click('export')
     awarded = json.loads(b64decode(page.locator('#code').input_value()))['save']
-    assert awarded['costume'] == dict(owned=['costume-010']+[f'costume-{n:03d}' for n in range(1, 46) if n != 10],
+    assert awarded['costume'] == dict(owned=['costume-010']+[f'costume-{n:03d}' for n in range(1, 52) if n != 10],
                                       equipped={}, tickets=0, pieces=0)
     assert awarded['inn'] == 2 and awarded['gold'] == 12310
     tickets = page.get_by_role('button', name='뽑기권 10장 받기')
@@ -320,7 +322,7 @@ def check_costume(browser, url):
     expect(offers.locator('img.currency-icon')).to_have_count(5)
     expect(offers.nth(3)).to_be_disabled()
     offers.nth(2).tap()
-    expect(page.locator('#ticket-confirm-title')).to_have_text('구매하시겠습니까?')
+    expect(page.locator('#ticket-confirm-title')).to_have_text('여관 티켓 10장 구매')
     expect(page.locator('[data-act="ticket-confirm"]')).to_have_text('50,000')
     expect(page.locator('[data-act="ticket-confirm"] img')).to_have_attribute('src', re.compile('oak-leaf-coin'))
     click('close')
@@ -409,12 +411,12 @@ def check_costume(browser, url):
         check_stage()
     expect(draws).to_have_text('5')
     expect(pieces).to_have_text('5')
-    expect(page.locator('.shop2-pull')).to_have_text(['×1', '×5'])
+    expect(page.locator('.shop2-pull')).to_have_text(['1회 뽑기×1', '5+1회 뽑기×5'])
     expect(page.locator('.shop2-pull img.currency-icon')).to_have_count(2)
-    expect(page.locator('.draw-bonus')).to_have_text('5+1')
+    expect(page.locator('.shop2-pull strong')).to_have_text(['1회 뽑기', '5+1회 뽑기'])
     # The controls stay over the artwork, including on short landscape screens.
     stage = page.locator('.shop2-gacha')
-    expect(stage.locator('.draw-panel')).to_have_attribute('src', re.compile(r'/shop/feature/costume\.webp\?h='))
+    expect(stage.locator('.draw-panel')).to_have_attribute('src', re.compile(r'/shop/feature/pearl-reader\.webp\?h='))
     # 주인공은 뽑을 수 있는 의상 가운데 가장 높은 등급의 가장 새것이다. 새 의상을 넣어도 시험을 고치지 않는다.
     grades = '일반 희귀 레어 고급 영웅 전설 유니크 레전드'.split()
     drawn = [(grades.index(grade), int(number), name) for number, name, grade in re.findall(
@@ -439,9 +441,9 @@ def check_costume(browser, url):
     expect(stage.locator('.costume-samples, .shop2-pool, [data-act=wardrobe], [data-act=costume-preview]')).to_have_count(0)
     click('costume-rates')
     expect(page.locator('.wardrobe-back')).to_have_count(0)
-    expect(page.locator('.costume-rates tbody tr')).to_have_count(5)
+    expect(page.locator('.costume-rates tbody tr')).to_have_count(6)
     expect(page.locator('.costume-rates tbody tr > *')).to_have_text([
-        '일반', '41.1%', '1개', '희귀', '29%', '2개', '레어', '17.6%', '3개', '고급', '9.3%', '5개', '영웅', '3.1%', '8개'])
+        '일반', '40.2%', '1개', '희귀', '28.4%', '2개', '레어', '17.2%', '3개', '고급', '9.1%', '5개', '영웅', '3%', '8개', '전설', '2%', '10개'])
     click('close')
     assert wardrobe() == dict(tickets=5, pieces=5, owned=['costume-010'], equipped={})
 
@@ -525,7 +527,7 @@ def check_costume(browser, url):
                 const rect=b.getBoundingClientRect();
                 return !b.textContent.trim() && b.title===b.getAttribute('aria-label') &&
                     b.querySelector('svg').getBoundingClientRect().width>0 && rect.height>=44 &&
-                    Math.abs(rect.bottom-grid.top)<1;
+                    (rect.bottom===grid.top || [0,4,52].some(gap=>Math.abs(grid.top-rect.bottom-gap)<1));
             });
     }""")
     active = categories.locator('[aria-pressed="true"]')
@@ -817,9 +819,11 @@ def check_costume(browser, url):
         expect(grid.locator('li')).to_have_count(20)
         assert bookmarks.evaluate_all("""tabs=>{
             const grid=document.querySelector('.wardrobe-grid').getBoundingClientRect();
-            return tabs.length===10 && tabs.every((tab,i)=>{
+            const cols=getComputedStyle(tabs[0].parentElement).gridTemplateColumns.split(' ').length;
+            return tabs.length===10 && [5,10].includes(cols) && tabs.every((tab,i)=>{
                 const rect=tab.getBoundingClientRect();
-                return Math.abs(rect.bottom-grid.top)<1 && Math.abs(rect.left-grid.left-i*grid.width/10)<1;
+                const gap=cols===10?0:i<5?52:4;
+                return Math.abs(rect.bottom-grid.top+gap)<1 && Math.abs(rect.left-grid.left-i%cols*(grid.width+4)/cols)<1;
             });
         }""")
         assert panel.evaluate("""panel=>{
@@ -843,7 +847,13 @@ def check_costume(browser, url):
         assert grid.evaluate("""(grid,cols)=>{
             const cells=[...grid.querySelectorAll('li')].map(el=>el.getBoundingClientRect());
             const first=cells[0];
-            return grid.scrollWidth<=grid.clientWidth+1 && grid.scrollHeight<=grid.clientHeight+1 &&
+            // A short wardrobe allows vertical scrolling. The last slot must be reachable.
+            grid.scrollTop=grid.scrollHeight;
+            const last=grid.querySelector('li:last-child').getBoundingClientRect();
+            const visible=last.bottom<=grid.getBoundingClientRect().bottom+1 && last.top>=grid.getBoundingClientRect().top-1;
+            grid.scrollTop=0;
+            return grid.scrollWidth<=grid.clientWidth+1 && visible &&
+                (grid.scrollHeight<=grid.clientHeight+1 || getComputedStyle(grid).overflowY==='auto') &&
                 cells.every((cell,i)=>Math.abs(cell.width-cell.height)<1 &&
                     Math.abs(cell.width-first.width)<1 && cell.x===cells[i%cols].x &&
                     cell.y===cells[i-i%cols].y);
@@ -931,6 +941,7 @@ def check_costume(browser, url):
     expect_look('.kh-portrait img', '002-black-shorts', '001-white-tee', pose='front')
     assert wardrobe() == equipped
     click('settings')
+    page.locator('.backup-codes summary').click()
     click('export')
     code = page.locator('#code').input_value()
     legacy = json.loads(b64decode(code))
@@ -1009,6 +1020,7 @@ def check_costume(browser, url):
     check_tee(False, False)
     click('close')
     click('settings')
+    page.locator('.backup-codes summary').click()
     page.locator('#import').fill(code)
     click('import')
     page.locator('#record-yes').click()
@@ -1244,6 +1256,7 @@ def check_costume(browser, url):
     page.reload()
     expect(page.locator('#loading')).to_be_hidden()
     click('settings')
+    page.locator('.backup-codes summary').click()
     click('export')
     code = page.locator('#code').input_value()
     click('close')
@@ -1272,6 +1285,7 @@ def check_costume(browser, url):
     assert wardrobe()['equipped']['accessory'] == 'costume-004'
     click('close')
     click('settings')
+    page.locator('.backup-codes summary').click()
     page.locator('#import').fill(code)
     click('import')
     page.locator('#record-yes').click()
@@ -1337,7 +1351,9 @@ def check_costume(browser, url):
 if __name__ == '__main__':
     with ThreadingHTTPServer(('127.0.0.1',0),partial(Local,directory=ROOT)) as server, sync_playwright() as pw:
         Thread(target=server.serve_forever,daemon=True).start()
-        browser = pw.chromium.launch(executable_path=shutil.which('chromium'))
+        # Compare decoded costume pixels using the same rasterizer for both canvases.
+        browser = pw.chromium.launch(executable_path=shutil.which('chromium'),
+                                     args=['--disable-accelerated-2d-canvas'])
         check(browser, f'http://127.0.0.1:{server.server_port}/dev/')
         check_costume(browser, f'http://127.0.0.1:{server.server_port}/dev/')
         browser.close()

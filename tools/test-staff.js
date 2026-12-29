@@ -6,7 +6,7 @@ const html=fs.readFileSync(path.join(__dirname,'../dev/index.html'),'utf8');
 const logic=html.match(/\/\/ ===== LOGIC START =====([\s\S]*?)\/\/ ===== LOGIC END =====/)[1];
 const g=new Function(logic+`
   const GAME_VERSION=DEV_VERSION;
-  return {newState,parseSave,keeperFrom,staffOpen,STAFF,STAFF_ICONS,STAFF_FIGURES,WIZARD_SHARD,staffFace,STAFF_GRADES,STAFF_TICKETS,STAFF_REPEAT_PIECES,
+  return {newState,parseSave,keeperFrom,staffOpen,staffName,staffOwnerHit,STAFF,STAFF_ICONS,STAFF_FIGURES,WIZARD_SHARD,staffFace,STAFF_GRADES,STAFF_TICKETS,STAFF_REPEAT_PIECES,
     BATTLE_SITES,canDrawStaff,staffPools,drawStaff,drawStaffBatch,staffStars,staffFrom,staffReady,newestTop,staffStats,staffGain,staffEvolve,
     staffAssign,staffCapacity,staffJobs,staffWork,staffToggleCrew,crewLimit,staffRound,staffStart,staffPrice,
     FARM_SEEDS,RECIPE_CATALOG,plantFarm,harvestFarm,takePreparedDish,storePreparedDish,cookSlot,startCooking,
@@ -45,7 +45,8 @@ assert.equal(g.STAFF.find(d=>d.id==='hero1').name,'론 위즐리');
 assert.equal(g.STAFF.find(d=>d.id==='hero2').name,'용감한 쿠키');
 assert.equal(g.STAFF.find(d=>d.id==='hero3').name,'맹구');
 assert.equal(g.STAFF.find(d=>d.id==='hero4').name,'굼바');
-assert.equal(g.STAFF.find(d=>d.id==='bloom').name,'이쌍해씨');
+const bloom=g.STAFF.find(d=>d.id==='bloom');
+assert.deepEqual([1,2,3].map(star=>g.staffName(bloom,star)),['이상해씨','이상해풀','이상해꽃']);
 assert.equal(g.STAFF.find(d=>d.id==='dusk').name,'볼드모트');
 assert.deepEqual(Object.keys(g.STAFF_FIGURES).sort(),[...illustrated].sort());
 for(const id of illustrated){
@@ -77,13 +78,15 @@ assert.equal(g.STAFF_TICKETS,1);assert.equal(g.STAFF_REPEAT_PIECES,10);
 assert(g.staffReady());assert(!g.staffReady([]));assert.equal(g.newestTop(g.staffPools()).id,'dusk');
 for(const r of g.STAFF)assert(fs.existsSync(path.join(__dirname,'../dev',r.art.split('?')[0])));
 {
-  const s=fresh();s.inn=8;s.battle.cleared={};
+  const s=fresh();s.inn=7;s.battle.cleared={};
   assert(!g.staffOpen(s));assert(!g.drawStaff(s));assert.equal(s.innTickets,3);
   s.staffTrial=true;assert(g.canDrawStaff(s));assert(reload(s).staffTrial);
   assert(!g.canDrawStaff(s,[]));s.innTickets=0;assert(!g.canDrawStaff(s));
   s.inn=6;delete s.staffTrial;s.innTickets=10000;
   enter(s,17,5);assert(!g.staffOpen(s));s.battle.cleared[sites[17].id]=5;
-  assert(g.staffOpen(s));
+  assert(!g.staffOpen(s));
+  s.inn=8;s.battle.cleared={};
+  assert(g.staffOpen(s)&&g.canDrawStaff(s));
   const counts=[0,0,0,0,0];
   for(let n=0;n<10000;n++){
     let roll=(n+.5)/10000;
@@ -148,8 +151,8 @@ for(const r of g.STAFF)assert(fs.existsSync(path.join(__dirname,'../dev',r.art.s
   const s=fresh(),me=own(s,'bloom');me.pieces=19;assert(!g.staffEvolve(s,'bloom'));
   me.pieces=130;
   const stats=()=>g.staffStats(s,'bloom');
-  assert.equal(stats().atk,101);assert(g.staffEvolve(s,'bloom'));assert.equal(stats().atk,139.38);
-  assert(g.staffEvolve(s,'bloom'));assert.equal(stats().atk,181.8);assert.equal(me.pieces,10);assert(!g.staffEvolve(s,'bloom'));
+  assert.equal(stats().atk,101);assert(g.staffEvolve(s,'bloom'));assert.equal(stats().atk,151.5);
+  assert(g.staffEvolve(s,'bloom'));assert.equal(stats().atk,202);assert.equal(me.pieces,10);assert(!g.staffEvolve(s,'bloom'));
   g.staffGain(s,'bloom',25000);assert.equal(stats().lv,30);s.keeper=g.keeperFrom({lv:110});assert.equal(stats().lv,100);
   assert(!g.staffAssign(s,'bloom','온천'));assert(g.staffAssign(s,'bloom','농장'));
   own(s,'dusk');assert(!g.staffAssign(s,'dusk','농장'));
@@ -200,6 +203,21 @@ for(const [id,star,minute,percent,yieldCount] of [['bloom',1,420,90,1],['bloom',
   assert(s.dishDisplay.includes(r.id));assert(!s.cookingRecipe);
   g.takePreparedDish(s,r.id);g.takePreparedDish(s,r.id);assert(s.staffAlerts.includes('식당'));
 }
+// 여관 8레벨이면 F에서도 직원 관리·배치가 열리지만 출전은 E부터다.
+{
+  const s=fresh(),b=enter(s,0);
+  own(s,'knight',2).pieces=17;
+  assert(g.staffAssign(s,'knight','농장'));assert(g.canDrawStaff(s));
+  for(let n=0;n<18;n++){
+    enter(s,n);assert.equal(g.crewLimit(b),0);assert(!g.staffToggleCrew(s,'knight'));
+  }
+  s.inn=7;enter(s,18);
+  assert(!g.staffOpen(s));assert(!g.staffToggleCrew(s,'knight'));assert(g.battleStart(s));assert(!b.aid);
+  const restored=reload(s);restored.inn=8;
+  assert.deepEqual(restored.staff.knight,s.staff.knight);
+  assert(g.battleLose(restored.battle,true)&&g.staffToggleCrew(restored,'knight'));
+  assert.equal(g.summonLimit({site:sites[39].id}),30);
+}
 // 기존 F 완료 기록을 살려 45곳 225스테이지를 진행한다. 인원이 없어도 입장, 첫 승리만 보상.
 {
   let s=fresh(100);
@@ -218,7 +236,7 @@ for(const [id,star,minute,percent,yieldCount] of [['bloom',1,420,90,1],['bloom',
       assert.equal(b.foe.hp,m.hp);assert.equal(b.stage,stage);assert(m.attack>0);
       const bag={...s.guestWorld.items};
       if(site.dragon&&stage===5){
-        b.foe.hp=0;g.battleEarn(s);assert.equal(b.foe.hp,2260);assert(!b.reward);assert.equal(b.effects.frozen.length,10);
+        b.foe.hp=0;g.battleEarn(s);assert.equal(b.foe.hp,1250);assert(!b.reward);assert.equal(b.effects.frozen.length,10);
       }
       b.foe.hp=0;g.battleEarn(s);assert.equal(b.reward.exp,amount);
       assert(b.reward.gold>0);assert.equal(b.reward.items.length,site.items.length?(stage===5?3:stage===4?2:1):0);
@@ -249,9 +267,9 @@ function fight(id,lv=100,star=2,stage=1){
   s=reload(s);const b=s.battle;assert.equal(b.aid.turn,3);
   const attack=g.battleMonster(sites[62],1).attack,hp=b.hp,left=b.foe.hp;
   assert(g.battlePass(b));const action=g.battleMonsterTurn(b);
-  assert.equal(b.hp,hp);assert.equal(action.hit,0);assert.equal(b.foe.hp,left-attack-Math.floor(b.aid.team.dusk.atk*1.3));
+  assert.equal(b.hp,hp);assert.equal(action.hit,0);assert.equal(b.foe.hp,left-attack);
   b.shield=100;
-  for(const [turn,roll,extra] of [[4,.0599,1],[4,.06,0],[1,.02,1],[1,.7,0]]){
+  for(const [turn,roll,extra] of [[4,.2999,1],[4,.30,0],[1,.02,1],[1,.7,0]]){
     const mana=b.mana;b.aid.turn=turn;b.foe.hp=3500;
     assert.equal(g.staffRound(b,attack,()=>roll),0);assert.equal(b.mana,mana+extra);
   }
@@ -261,16 +279,16 @@ for(const stage of [1,4,5]){
   const max=b.foe.hp;b.foe.hp-=10;b.aid.turn=7;
   assert(g.battlePass(b));const action=g.battleMonsterTurn(b);
   assert(action.ultimate);
-  assert.equal(b.foe.hp,stage===1?0:max-10-Math.floor(b.aid.team.dusk.atk*1.3)-Math.floor(max*(stage===4 ? .5 : .3))-g.battleMonster(sites[62],stage).attack);
+  assert.equal(b.foe.hp,stage===1?0:max-10-Math.floor(max*(stage===4 ? .5 : .3))-g.battleMonster(sites[62],stage).attack);
   if(stage===1){assert.equal(b.phase,'won');assert.equal(b.reward.exp,478);assert(!g.battleMonsterTurn(b));}
 }
 for(const [lv,star] of [[99,2],[100,1],[60,1],[40,1],[37,1],[36,1]]){
   const s=fight('dusk',lv,star,5),b=s.battle;
-  for(let turn=4;turn<=8;turn++){
+  for(let turn=4;turn<=12;turn++){
     b.foe.hp=3500;
     const before=b.foe.hp;b.aid.turn=turn;const hit=g.staffRound(b,44,()=>1);
     assert(!b.aid.ultimate);assert.equal(hit,turn%4===0&&lv>=60?0:44);
-    assert.equal(before-b.foe.hp,(turn%4===0&&lv>=60?44:0)+(turn!==7&&lv>=37?Math.floor(g.staffStats(s,'dusk').atk*1.3):0));
+    assert.equal(before-b.foe.hp,(turn%4===0&&lv>=60?44:0)+(turn%5<=2&&lv>=40?Math.floor(g.staffStats(s,'dusk').atk*.5):0));
   }
 }
 {
@@ -316,24 +334,78 @@ for(const row of g.STAFF){
     b.aid.turn=t;
     const before=b.foe.hp;
     g.staffRound(b,10);
-    assert.equal(before-b.foe.hp,Math.floor(p.atk*(t===3 ? 1.7 : t===4?2.1:0)));
+    assert.equal(before-b.foe.hp,Math.floor(p.atk*(t===3 ? .8 : t===4?1.3:0)));
   }
   assert.equal(b.hp,20+Math.floor(p.hp*.08));
 }
 console.log('직원 뽑기 확인 끝 · 22명 · 확률 10000구간 · 진화/배치/일일 보상 · 36시간 이탈 · E·D 225스테이지 · 반사/빙의/지속 피해/궁극기');
+// 별별 계수와 턴, 마지막 소수점 처리, 1회 구출과 기상 턴을 저장 후에도 확인한다.
+for(const star of [1,2,3]){
+  const run=(id,t,atk=100,roll=1,lv=100)=>{
+    const s=fight(id,lv,star,5),b=s.battle,a=b.aid,p=a.team[id];
+    b.hp=a.max;b.foe.hp=3000;a.turn=t;
+    const hit=g.staffRound(b,atk,()=>roll);
+    return {s,b,p,a,hit,dealt:3000-b.foe.hp};
+  };
+  const at=(x,y,z)=>[x,y,z][star-1];
+  const ghost=at(.2,.3,.4);
+  assert.equal(run('ghost',5,80,ghost-.001).hit,0);
+  assert.equal(run('ghost',5,80,ghost).hit,80);
+  assert.equal(run('wolf',1).hit,at(70,55,40));
+  assert.equal(run('pirate',4).hit,at(80,70,60));
+  assert.equal(run('hero3',6).hit,at(70,60,50));
+  const granny=run('granny',4);
+  assert.equal(g.staffOwnerHit(granny.b,100),at(110,115,120));
+  assert.equal(g.staffOwnerHit(granny.b,100),100);
+  const idol=run('idol',5);idol.a.turn++;
+  assert.equal(g.staffOwnerHit(idol.b,100),at(120,130,140));
+  const brave=run('hero2',1);brave.b.hp=1;
+  assert.equal(g.staffOwnerHit(brave.b,100),at(115,122,130));
+  const cover=run('hero4',7);assert.equal(cover.hit,0);
+  assert.equal(cover.a.flat,7+at(3,2,1));
+  for(const [id,t,coef] of [['knight',4,.10],['bear',5,.15]]){
+    const r=run(id,t);
+    assert.equal(r.hit,100-Math.floor(r.p.hp*coef+1e-8));
+  }
+  for(const [id,t,coef] of [['novice',3,.5],['wizard',5,3],['trainer',3,1],['trainer',5,2.5],['hero3',5,1.5],['hero4',3,.9],['hunter',4,1],['pirate',5,4]]){
+    const r=run(id,t,10,.4999);
+    assert.equal(r.dealt,Math.floor(r.p.atk*coef+1e-8),id);
+  }
+  assert.equal(run('pirate',5,10,.5).dealt,0);
+  const ron=fight('hero1',100,star,5),b=ron.battle;
+  b.hp=1;b.aid.turn=4;b.aid.stacks=3;
+  assert.equal(g.staffRound(b,50),0);
+  const later=reload(ron).battle,a=later.aid;
+  assert(a.savedOwner&&a.fallen);assert.equal(a.riseTurn,at(0,10,8));
+  for(let t=5;t<=10;t++){
+    a.turn=t;const before=later.foe.hp;
+    assert.equal(g.staffRound(later,50),50);
+    assert.equal(a.fallen,star===1||t<at(0,10,8));
+    assert.equal(before-later.foe.hp,t===10&&star>1?Math.floor(a.team.hero1.atk*.8):0);
+  }
+}
+{
+  const b=fight('hero1',100,1,5).battle;
+  for(const [i,ratio] of [.8,1,1.2,1.4,1.6,1.6].entries()){
+    b.aid.turn=5*(i+1);const hp=b.foe.hp;g.staffRound(b,1);
+    assert.equal(hp-b.foe.hp,Math.floor(b.aid.team.hero1.atk*ratio+1e-8));
+  }
+}
 // E 21곳은 등급별 배율 없이 기획표에 있는 여섯 정수값을 그대로 쓴다.
-const eStats=[[860,1280,2170,7,10,14],[960,1420,2380,7,10,14],[890,1340,2230,7,10,14],
-    [1030,1530,2560,7,10,14],[980,1460,2650,8,12,16],[1040,1560,2610,8,12,16],
-    [960,1450,2410,8,12,16],[930,1400,2340,8,12,16],[1000,1500,2520,8,12,16],
-    [980,1480,2680,9,13,17],[1000,1520,2530,9,13,17],[1030,1550,2600,9,13,17],
-    [1140,1700,2840,9,13,17],[1080,1610,2920,9,13,17],[1200,1790,3000,10,16,21],
-    [1120,1670,2800,10,16,21],[1100,1640,2740,11,17,23],[1120,1670,3020,11,17,23],
-    [1120,1670,2780,11,17,23],[1240,1840,3110,12,18,24],[1270,1900,2260,12,18,17]];
+const eStats=[
+    [580,870,1450,8,12,16],[600,900,1500,8,12,16],[610,920,1530,8,12,16],
+    [630,950,1580,8,12,16],[650,980,1760,9,14,18],[640,960,1600,9,14,18],
+    [660,990,1650,9,14,18],[680,1020,1700,9,14,18],[690,1040,1730,9,14,18],
+    [710,1070,1920,10,15,20],[740,1110,1850,10,15,20],[760,1140,1900,10,15,20],
+    [780,1170,1950,10,15,20],[800,1200,2160,10,15,20],[700,1050,1750,15,23,30],
+    [720,1080,1800,15,23,30],[740,1110,1850,16,24,32],[760,1140,2050,16,24,32],
+    [810,1220,2030,16,24,32],[830,1250,2080,17,26,34],[860,1290,1250,17,26,37]
+  ];
 // 노션 E등급 개별 모험지 기준. 첫 승리 보상은 재도전 때 다시 지급하지 않는다.
 const eTotals={gold:0,bonus:0,exp:0,items:0};
 for(const [n,stats] of eStats.entries()){
   const site=sites[n+18];
-  assert.equal(g.summonLimit({site:site.id}),6);
+  assert.equal(g.summonLimit({site:site.id}),20);
   assert.equal(site.dragon,site.id==='first-commission');
   for(let stage=1;stage<=5;stage++){
     const i=Math.max(0,stage-3),enemy=g.battleMonster(site,stage);
@@ -361,6 +433,26 @@ function cast(s,...ids){
   while(b.phase==='casting')actions.push(g.battleUse(s));
   return actions;
 }
+// F 고급 → E 일반과 E의 모든 등급 경계. 승리 보상을 이미 받은 마력과 판을 넘긴다.
+for(const n of [17,22,27,31,35])for(const mana of [12,45]){
+  const s=fresh(),b=enter(s,n,5);
+  b.hp=10;assert(g.battleStart(s));b.foe.hp=0;g.battleEarn(s);
+  b.mana=mana;b.crewTurn=12;b.board[12]={id:'axe',level:3};
+  assert(g.battleProceed(s)&&g.battleChoose(b,false));
+  assert.equal(b.mana,Math.max(30,mana));assert(!b.crewTurn);
+  assert.deepEqual(b.board[12],{id:'axe',level:3});
+  assert.equal(b.site,sites[n+1].id);assert(g.battleStart(s));assert(b.hp>10);
+}
+for(const skills of [[],['whirl']]){
+  const {battle:b}=encounter(1,1);
+  b.skills=skills;
+  for(const [r,ids] of (skills.length?
+    [[.39999,['sword','axe','bow']],[.4,['shield','helm','armor']],[.69999,['shield','helm','armor']],[.7,skills]]:
+    [[.54999,['sword','axe','bow']],[.55,['shield','helm','armor']]])){
+    b.board.fill(null);assert(withRoll(r,()=>g.battleSummon(b)));
+    assert(ids.includes(b.board.find(Boolean).id));
+  }
+}
 // 40개 스킬에 대해 예고 턴 저장, 발동 시점, 일반 공격 대체와 스킬별 효과를 확인한다.
 {
   const seen=new Set();
@@ -370,7 +462,8 @@ function cast(s,...ids){
       const move=g.E_MOVES[enemy];if(!move||seen.has(enemy))continue;
       seen.add(enemy);
       let s=encounter(n,stage),b=s.battle;
-      b.foe.name=enemy;b.foe.hp-=500;b.effects.turn=move.every-2;
+      // 강해진 적의 일반 공격과 스킬을 연달아 받아도 효과를 검사할 수 있게 한다.
+      b.hp=300;b.foe.name=enemy;b.foe.hp-=500;b.effects.turn=move.every-2;
       assert.equal(g.nextMove(b),null);assert.equal(pass(s).hit,m.attack);
       s=reload(s);b=s.battle;assert.equal(g.nextMove(b),move);
       const hp=b.foe.hp,hit=pass(s).hit;
@@ -392,22 +485,22 @@ function cast(s,...ids){
   const mana=b.mana,gold=s.gold,hp=b.hp;
   b.foe.hp=1;b.board[0]={id:'sword',level:1};b.effects.ward=0;
   cast(s,'sword','sword');
-  assert.equal(b.phase,'player');assert.equal(b.queue.length,0);assert.equal(b.foe.hp,2260);
+  assert.equal(b.phase,'player');assert.equal(b.queue.length,0);assert.equal(b.foe.hp,1250);
   assert.equal(b.mana,mana);assert.equal(s.gold,gold);assert.equal(b.hp,hp);assert(!b.reward);
   assert.equal(b.effects.frozen.length,10);
-  for(let t=1;t<=9;t++){
+  for(let t=1;t<=15;t++){
     b.shield=100;
-    if(t===4){assert.equal(g.nextMove(b).name,'얼음 숨결');b.shield=0;}
+    if(t===4){assert.equal(g.nextMove(b).name,'얼음 숨결');b.hp=100;b.shield=0;}
     const action=pass(s);
     assert.equal(action.name,'새끼 서리 드래곤');
-    assert.equal(action.hit,t===4?42:0);
+    assert.equal(action.hit,t===4?92:0);
     if(t===4)assert.equal(action.assist,'새끼 서리 드래곤의 얼음 숨결!');
     assert.equal(b.foe.name,'잠에서 깬 새끼 드래곤');
-    assert.equal(new Set(b.effects.frozen).size,Math.min(30,10+10*Math.floor(t/3)));
+    assert.equal(new Set(b.effects.frozen).size,Math.min(30,10+10*Math.floor(t/5)));
   }
   s=reload(s);b=s.battle;
   assert.equal(b.effects.frozen.length,30);
-  const resumed=reload(s);
+  const resumed=reload(s);resumed.battle.shield=100;
   assert.equal(pass(resumed).name,'새끼 서리 드래곤');
   assert.equal(resumed.battle.foe.name,'잠에서 깬 새끼 드래곤');
   const [i,j]=b.effects.frozen,k=b.board.findIndex((v,n)=>!b.effects.frozen.includes(n));
@@ -417,11 +510,11 @@ function cast(s,...ids){
   assert.equal(g.battleOpenChest(b,j),-1);assert(g.battleSort(b));
   assert.equal(b.board[i],tile);assert.equal(b.board[j].remaining,3);
   b.board.forEach((v,n)=>{if(!b.effects.frozen.includes(n))b.board[n]=tile;});
-  assert(!g.battleSummon(b));assert.equal(b.mana,mana+45);
+  assert(!g.battleSummon(b));assert.equal(b.mana,mana+75);
   const tickets=s.innTickets,draw=s.costume.tickets;
   b.foe.hp=1;cast(s,'sword');
   assert.equal(b.phase,'won');assert(!b.effects);assert.deepEqual(b.board[i],tile);
-  assert.equal(b.mana,mana+45+9);assert.equal(s.innTickets,tickets+1);assert.equal(s.costume.tickets,draw+1);
+  assert.equal(b.mana,mana+75+10);assert.equal(s.innTickets,tickets+1);assert.equal(s.costume.tickets,draw+1);
   assert.equal(s.gold,gold+4000);assert.equal(b.reward.exp,630);
   const saved=reload(s);
   assert.equal(saved.innTickets,tickets+1);assert.equal(saved.costume.tickets,draw+1);
@@ -429,44 +522,44 @@ function cast(s,...ids){
 }
 // 강타, 연타, 지연 공격, 지속 회복, 해제, 분신과 체력 경계를 검사한다.
 {
-  for(const [id,hp,amount] of [['whirl',27,182],['flurry',27,180],['cliff',27,182],['cliff',26,218]]){
+  for(const [id,hp,amount] of [['whirl',27,201],['flurry',27,195],['cliff',27,201],['cliff',26,402]]){
     const s=encounter(1),b=s.battle,before=b.foe.hp;
     b.hp=hp;cast(s,id);assert.equal(before-b.foe.hp,amount);
   }
   const s=encounter(1),b=s.battle,hp=b.foe.hp;
   b.effects.weak=40;cast(s,'will','shadow','sword');
-  assert.equal(b.effects.weak,0);assert.equal(hp-b.foe.hp,126);
-  g.battleMonsterTurn(b);assert.equal(b.effects.shadow,0);assert.equal(b.effects.will,30);
+  assert.equal(b.effects.weak,0);assert.equal(hp-b.foe.hp,100);
+  g.battleMonsterTurn(b);assert.equal(b.effects.shadow,0);assert.equal(b.effects.will,20);
   pass(s);assert.equal(b.effects.will,0);
   b.hp=15;const before=b.foe.hp;cast(s,'charge','charge','breathe');
-  assert.equal(b.foe.hp,before);assert.equal(b.hp,19);
+  assert.equal(b.foe.hp,before);assert.equal(b.hp,17);
   const saved=reload(s);saved.battle.shield=100;g.battleMonsterTurn(saved.battle);
-  assert.equal(saved.battle.foe.hp,before-448);assert.equal(saved.battle.hp,23);
-  saved.battle.shield=100;pass(saved);assert.equal(saved.battle.hp,27);
+  assert.equal(saved.battle.foe.hp,before-504);assert.equal(saved.battle.hp,19);
+  saved.battle.shield=100;pass(saved);assert.equal(saved.battle.hp,21);
 }
 {
-  // 같은 등급에서 모험지를 넘으면 벌떡과 턴 수만 이어지고, 등급이 바뀌면 체력만 가득 찬다.
+  // 같은 등급에서 모험지를 넘으면 벌떡과 턴 수만 이어지고, 등급이 바뀌면 체력과 부족한 마력을 채운다.
   for(const n of [1,5]){
     const s=encounter(n,5,['bear']),b=s.battle;
     b.aid.turn=12;b.aid.bear=true;b.aid.shock=true;b.hp=11;b.mana=5;b.foe.hp=0;
     g.battleEarn(s);assert(g.battleProceed(s)&&g.battleChoose(b,false));
     const next=reload(s);assert(g.battleStart(next));
-    assert.equal(next.battle.hp,n===1?29:90);assert.equal(next.battle.mana,14);
+    assert.equal(next.battle.hp,n===1?29:90);assert.equal(next.battle.mana,n===1?15:30);
     assert.equal(next.battle.aid.turn,n===1?12:0);assert.equal(next.battle.aid.bear,n===1);
     assert(!next.battle.aid.shock);
     assert(g.battleLose(next.battle,true));assert(g.battlePrepare(next)&&g.battleStart(next));
-    assert(!next.battle.aid.bear);assert.equal(next.battle.mana,14);
+    assert(!next.battle.aid.bear);assert.equal(next.battle.mana,30);
   }
 }
 {
   const s=encounter(2,5,['hunter']),b=s.battle;
-  b.aid.turn=2;b.effects.turn=4;b.foe.hp-=400;
+  b.aid.turn=3;b.effects.turn=4;b.foe.hp-=400;
   const before=b.foe.hp;assert.equal(pass(s).hit,0);
-  assert.equal(b.aid.enemy.trap,0);assert.equal(b.foe.hp,before+238);
+  assert.equal(b.aid.enemy.trap,0);assert.equal(b.foe.hp,before+150);
   const t=encounter(7,5,['hunter']),c=t.battle;
-  c.aid.turn=2;c.effects.turn=4;
-  const hp=c.foe.hp;assert.equal(pass(t).hit,8);
-  assert.equal(hp-c.foe.hp,Math.floor(c.aid.team.hunter.atk*2.5));
+  c.aid.turn=3;c.effects.turn=4;
+  const hp=c.foe.hp;assert.equal(pass(t).hit,9);
+  assert.equal(hp-c.foe.hp,Math.floor(c.aid.team.hunter.atk));
   c.cleared[c.site]=5;c.foe.hp=0;withRoll(0,()=>g.battleEarn(t));
   assert(!c.reward.farm&&!c.reward.bonus&&!c.reward.chest);assert.equal(c.reward.exp,0);
 }

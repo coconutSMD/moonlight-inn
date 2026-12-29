@@ -1,5 +1,5 @@
 """Local browser regressions. Run with Python Playwright and an installed Chromium."""
-from base64 import b64decode
+from base64 import b64decode, b64encode
 from datetime import datetime, timedelta, timezone
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
@@ -211,6 +211,7 @@ def check(browser, public, *, locks=True):
     settings_button = page.get_by_role("button", name="설정", exact=True)
     settings_button.click()
     settings = page.get_by_role("dialog", name="설정", exact=True)
+    settings.locator(".backup-codes summary").click()
     settings.get_by_label("불러올 코드").fill("작성 중인 코드")
     reset = page.get_by_role("button", name="처음부터 다시 시작")
     reset.click()
@@ -426,8 +427,15 @@ def check_affinity_return(browser, public, *, authored=False, article=False, cap
             page.set_viewport_size({"width":width,"height":height})
             page.clock.run_for(48)
             assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
-            expect(notice.get_by_role("button", name="확인")).to_be_in_viewport()
+            if height > width:
+                expect(page.locator("#device-gate")).to_be_in_viewport()
+                expect(page.locator("#device-gate")).to_contain_text("가로로")
+            else:
+                confirm.scroll_into_view_if_needed()
+                expect(confirm).to_be_in_viewport(ratio=1)
         page.set_viewport_size({"width": 1000, "height": 750})
+        page.clock.run_for(48)
+        expect(notice.get_by_role("button", name="확인")).to_be_in_viewport()
     page.reload()
     expect(notice).to_be_visible()
     expect(notice.get_by_text("나뭇가지", exact=True)).to_be_visible()
@@ -452,7 +460,7 @@ def check_affinity_return(browser, public, *, authored=False, article=False, cap
         page.get_by_role("button", name="도도링 상세 도감 열기").tap()
         page.get_by_role("button", name="정보", exact=True).tap()
         expect(page.locator(".book-facts dt")).to_have_text(["모험가 등급", "고유 유물"])
-        expect(page.locator(".book-facts dd")).to_have_text(["F", "?"])
+        expect(page.locator(".book-facts dd")).to_have_text(["F", "잠김"])
         assert "affinity:2" in saved()["guestJournals"]["dodoring"]["known"]
     ctx.close()
 
@@ -559,6 +567,7 @@ def check_return_and_backup(browser, public):
     page.get_by_role("button", name="건설하기").click()
     page.clock.run_for(3500)  # Export between autosaves, after three simulation ticks.
     page.get_by_role("button", name="설정", exact=True).click()
+    page.locator(".backup-codes summary").click()
     page.get_by_role("button", name="코드 만들기 · 복사").click()
     code = page.locator("#code").input_value()
     backup = json.loads(b64decode(code))
@@ -587,6 +596,7 @@ def check_return_and_backup(browser, public):
         restored.get_by_role("textbox", name="주인장").fill("솔잎")
         restored.get_by_role("button", name="서명하기").click()
         restored.get_by_role("button", name="설정", exact=True).click()
+        restored.locator(".backup-codes summary").click()
         restored.locator("#import").fill(code)
         restored.get_by_role("button", name="코드로 불러오기").click()
         restored.locator("#record-yes").click()
@@ -648,6 +658,64 @@ def check_offline_build_notices(browser, public):
         assert history["buildNotices"] == [] and history["inn"] == 3 and history["boardBuilt"]
         assert history["costume"]["tickets"] == 1 and not history["shopWelcomePending"]
         assert history["seen"][guest] == 1
+        ctx.close()
+
+
+def check_battle_resume(browser, public, dev):
+    """v1.9.1의 F 전투와 개발판의 E 전투를 기기 저장과 백업 양쪽에서 복원한다."""
+    game = public + ("dev/" if dev else "")
+    edition = "dev" if dev else "public"
+    key = "test:codex:" + (DEV_KEY if dev else PUBLIC_KEY)
+    site, foe, maximum = ("sort-loot", "뿔토끼", 580) if dev else ("pack-dirt-path", "말랑 슬라임", 280)
+    for phase, old_hp, hp in [("player", maximum + 80, maximum), ("player", 117, 117), ("ready", 117, maximum)]:
+        ctx = browser.new_context(locale="ko-KR", viewport={"width": 1280, "height": 800}, service_workers="block")
+        page = ctx.new_page()
+        page.goto(game + "version.json")
+        now = page.evaluate("Date.now()")
+        board = [None]*70
+        board[8] = {"id": "bow", "level": 3}
+        battle = dict(site=site, stage=1, phase=phase, cleared={"clean-forest-path": 5},
+                      board=board, queue=[], pendingChests=[], mana=41, regenAt=now, turnSummons=6,
+                      hp=17, shield=0, used=0, foe={"name": foe, "hp": old_hp},
+                      skills=["rest"], offer="", doping=0, focus=0, reward=None)
+        if dev:
+            battle["cleared"]["drive-wolves-from-gate"] = 5
+        ids = ["dodoring", "bami", "haeba", "puru", "dor", "solpangu"]
+        progress = dict(v=1, season=1, inn=8, innkeeper="솔잎", lastSeen=now, gold=1432, heroes={}, parties=[],
+                        welcomeLevels=[2,3,5], openingCue="", dodoringLetter="read", nextGuest=10**12, boardBuilt=True,
+                        examGiftClaimed=True, examGiftMaterialsClaimed=True, yardGuide="read", discovered=ids,
+                        guestWorld=dict(introduced=ids, guestbookGuide="read", itemGuide="read", merchantGuide="read"),
+                        christmasGift2026="seen", battleGuideDone=True, battle=battle, keeper=dict(lv=18, hp=17, exp=29, expScale=2))
+        page.evaluate("""([k,p,e])=>{
+            localStorage.setItem('test:codex:moonlight-inn-v1:'+e+':confirmed-release',e==='dev'?'999/999':'999');
+            localStorage.setItem(k,JSON.stringify(p));
+        }""", [key, progress, edition])
+        page.goto(game + "?test=codex")
+        expect(page).to_have_title(re.compile(r"^\[테스트 · Codex\]"))
+        expect(page.locator("#test-profile")).to_have_text("테스트 · Codex")
+        expect(page.locator("#test-profile")).to_have_css("background-color", "rgb(140, 41, 35)")
+        expect(page.locator("#loading")).to_be_hidden(timeout=30000)
+
+        def verify(gold):
+            data = page.evaluate("k=>JSON.parse(localStorage.getItem(k))", key)
+            assert (data["v"], data["season"], data["keeper"]["lv"], data["keeper"]["exp"], data["gold"]) == (1, 1, 18, 29, gold)
+            assert data["battle"]["foe"] == {"name": foe, "hp": hp}, data["battle"]["foe"]
+            for field in ("phase", "site", "stage", "cleared", "skills", "board", "hp", "mana", "turnSummons"):
+                assert data["battle"][field] == battle[field], field
+
+        page.get_by_role("button", name="설정", exact=True).click()
+        page.locator(".backup-codes summary").click()
+        page.get_by_role("button", name="코드 만들기 · 복사").click()
+        verify(1432)
+        data = json.loads(b64decode(page.locator("#code").input_value()))
+        data["archiveVersion"] = "2.11" if dev else "1.9.1"
+        data["save"]["battle"] = battle
+        data["save"]["gold"] = 1433  # 백업으로 실제 교체됐음을 구별한다.
+        page.locator("#import").fill(b64encode(json.dumps(data).encode()).decode())
+        page.get_by_role("button", name="코드로 불러오기").click()
+        page.locator("#record-yes").click(timeout=5000)
+        expect(page.locator("#record-confirm")).to_be_hidden()
+        verify(1433)
         ctx.close()
 
 
@@ -1122,6 +1190,8 @@ if __name__ == "__main__":
         check_offline_build_notices(browser, public)
         check_recipe_welcome(browser, public)
         check_overdue_welcome(browser, public)
+        for dev in (False, True):
+            check_battle_resume(browser, public, dev)
         check_adventure_start(browser, public)
         check_adventure_start(browser, public, dev=False)
         check_construction_during_dialogue(browser, public)
