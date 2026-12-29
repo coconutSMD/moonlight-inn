@@ -78,26 +78,31 @@ assert.equal(g.STAFF_TICKETS,1);assert.equal(g.STAFF_REPEAT_PIECES,10);
 assert(g.staffReady());assert(!g.staffReady([]));assert.equal(g.newestTop(g.staffPools()).id,'dusk');
 for(const r of g.STAFF)assert(fs.existsSync(path.join(__dirname,'../dev',r.art.split('?')[0])));
 {
-  // 개발판 새 게임과 예전 저장은 8레벨 전부터 관리 가능. 상점 레벨과 티켓은 그대로다.
+  // 일반 저장은 예전 미리 열기 값이나 여관 8레벨로 F 조건을 건너뛰지 않는다.
   const start=g.newState();start.innTickets=1;
-  assert(g.staffOpen(start));assert(!g.canDrawStaff(start));
-  start.inn=3;assert(g.canDrawStaff(start));assert(!g.canDrawStaff(start,g.STAFF,10));
-  const old=fresh();old.inn=7;old.battle.cleared={};delete old.staffTrial;
-  own(old,'knight',2).pieces=14;
-  const restored=reload(old);
-  assert(g.staffOpen(restored));assert(g.canDrawStaff(restored));
-  assert.deepEqual([restored.innTickets,restored.staff.knight.star,restored.staff.knight.pieces],[3,2,14]);
-  restored.staffTrial=false;
-  const s=reload(restored);
-  assert(!g.staffOpen(s));assert(!g.drawStaff(s));assert.equal(s.innTickets,3);
-  s.staffTrial=true;assert(g.canDrawStaff(s));assert(reload(s).staffTrial);
-  assert(!g.canDrawStaff(s,[]));s.innTickets=0;assert(!g.canDrawStaff(s));
+  assert(!g.staffOpen(start));assert(!g.canDrawStaff(start));
+  for(const trial of [undefined,true,false]){
+    const old=fresh();enter(old,0);old.staffTrial=trial;
+    own(old,'knight',2).pieces=14;
+    assert(!g.staffOpen(old));
+    const restored=reload(old);
+    assert(!restored.staffTrial);assert(!g.staffOpen(restored));assert(!g.drawStaff(restored));
+    assert.deepEqual([restored.innTickets,restored.staff.knight.star,restored.staff.knight.pieces],[3,2,14]);
+    enter(restored,18);
+    const s=reload(restored);
+    assert(g.staffOpen(s)&&g.canDrawStaff(s));assert(!g.canDrawStaff(s,g.STAFF,10));
+    assert(!g.canDrawStaff(s,[]));s.innTickets=0;assert(!g.canDrawStaff(s));
+  }
 }
 {
   const s=fresh();s.inn=6;s.staffTrial=false;s.innTickets=10000;
   enter(s,17,5);assert(!g.staffOpen(s));s.battle.cleared[sites[17].id]=5;
-  assert(!g.staffOpen(s));
+  assert(g.staffOpen(s)&&g.canDrawStaff(s));
+  s.battle.cleared[sites[0].id]=4;
+  assert(!g.staffOpen(s)&&!g.canDrawStaff(s));
   s.inn=8;s.battle.cleared={};
+  assert(!g.staffOpen(s)&&!g.canDrawStaff(s));
+  enter(s,18);
   assert(g.staffOpen(s)&&g.canDrawStaff(s));
   const counts=[0,0,0,0,0];
   for(let n=0;n<10000;n++){
@@ -215,27 +220,47 @@ for(const [id,star,minute,percent,yieldCount] of [['bloom',1,420,90,1],['bloom',
   assert(s.dishDisplay.includes(r.id));assert(!s.cookingRecipe);
   g.takePreparedDish(s,r.id);g.takePreparedDish(s,r.id);assert(s.staffAlerts.includes('식당'));
 }
-// 여관 8레벨이면 F에서도 직원 관리·배치가 열리지만 출전은 E부터다.
+// 직원이 있어도 F에서는 출전할 수 없다. 여관 레벨과 관계없이 첫 E부터 편성한다.
 {
   const s=fresh(),b=enter(s,0);
   own(s,'knight',2).pieces=17;
-  assert(g.staffAssign(s,'knight','농장'));assert(g.canDrawStaff(s));
+  assert(!g.staffAssign(s,'knight','농장'));assert(!g.canDrawStaff(s));
   for(let n=0;n<18;n++){
     enter(s,n);assert.equal(g.crewLimit(b),0);assert(!g.staffToggleCrew(s,'knight'));
   }
+  enter(s,18);b.cleared[sites[5].id]=4;
+  assert.equal(g.crewLimit(b),0);assert(!g.staffToggleCrew(s,'knight'));
   s.inn=7;s.staffTrial=false;enter(s,18);
-  assert(!g.staffOpen(s));assert(!g.staffToggleCrew(s,'knight'));assert(g.battleStart(s));assert(!b.aid);
-  const restored=reload(s);restored.inn=8;
+  assert(g.canDrawStaff(s));
+  assert(g.staffToggleCrew(s,'knight'));assert(g.battleStart(s));assert(b.aid.team.knight);
+  assert(!g.staffToggleCrew(s,'knight'));
+  const restored=reload(s);
+  assert.equal(restored.inn,7);assert.deepEqual(restored.battle.crew,['knight']);assert(restored.battle.aid.team.knight);
   assert.deepEqual(restored.staff.knight,s.staff.knight);
   assert(g.battleLose(restored.battle,true)&&g.staffToggleCrew(restored,'knight'));
+  assert.deepEqual(restored.battle.crew,[]);
   assert.equal(g.summonLimit({site:sites[39].id}),30);
+}
+// 6레벨·미리 열기 끔. 마지막 F 보스 처치와 보상 선택을 거쳐 E에 들어가자마자 편성 가능.
+{
+  const s=fresh(),b=enter(s,17,5);
+  s.inn=6;s.staffTrial=false;own(s,'knight');
+  b.cleared[b.site]=4;
+  assert(!g.staffToggleCrew(s,'knight'));
+  assert(g.battleStart(s));b.foe.hp=0;g.battleEarn(s);
+  assert.equal(b.cleared[sites[17].id],5);
+  assert(g.staffOpen(s)&&g.canDrawStaff(s));assert.equal(g.crewLimit(b),0);
+  assert(g.battleProceed(s));assert(g.battleChoose(b,false));
+  assert.equal(b.site,sites[18].id);assert.equal(b.stage,1);assert.equal(g.crewLimit(b),1);
+  assert(g.staffToggleCrew(s,'knight'));assert(g.battleStart(s));assert(b.aid.team.knight);
 }
 // 기존 F 완료 기록을 살려 45곳 225스테이지를 진행한다. 인원이 없어도 입장, 첫 승리만 보상.
 {
-  let s=fresh(100);
+  let s=fresh(100);s.inn=6;s.staffTrial=false;
   s.battle.site=sites[17].id;s.battle.phase='done';s.battle.stage=5;
   s.battle.cleared=Object.fromEntries(sites.slice(0,18).map(r=>[r.id,5]));
   s=reload(s);assert.equal(s.battle.site,sites[18].id);
+  assert.equal(s.inn,6);assert(g.staffOpen(s)&&g.canDrawStaff(s));assert.equal(g.crewLimit(s.battle),1);
   let stages=0;
   for(let i=18;i<63;i++){
     const site=sites[i],e=i<39,base=e?470+(i-18)*8:850+(i-39)*15;
