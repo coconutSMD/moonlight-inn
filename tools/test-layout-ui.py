@@ -2766,7 +2766,7 @@ def check_staff_page(browser, url):
 def check_staff_navigation(browser, url):
     """명단 양끝의 화살표로 한 칸씩 넘기며 첫 직원과 마지막 직원도 가운데에 놓인다."""
     staff = {k: {} for k in ('knight', 'wizard', 'h001', 'novice', 'ghost', 'punk', 'fan', 'granny')}
-    ctx, page, _ = open_ticket_page(browser, url, inn=8, staff=staff, staffTrial=True, yardGuide='read')
+    ctx, page, _ = open_ticket_page(browser, url, inn=8, staff=staff, yardGuide='read')
     page.locator('#tabs [data-tab=staff]').tap()
     book = page.locator('#view .team-book')
     cards = book.locator('.team-list button')
@@ -2833,7 +2833,7 @@ def check_staff_grade_marks(browser, url):
     """책갈피는 보유 직원만 거르고 명단 이동과 진화 후에도 선택한 등급을 유지한다."""
     staff = {key: {} for key in ('wizard', 'idol', 'hacker', 'hero1', 'bloom')}
     staff['dusk'] = dict(place='농장', pieces=120)
-    ctx, page, _ = open_ticket_page(browser, url, inn=8, yardGuide='read', staffTrial=True, staff=staff, farmLevel=1)
+    ctx, page, _ = open_ticket_page(browser, url, inn=8, yardGuide='read', staff=staff, farmLevel=1)
     page.locator('#tabs [data-tab=staff]').tap()
     book = page.locator('#view .team-book')
     marks = book.get_by_role('group', name='직원 등급')
@@ -2878,7 +2878,7 @@ def check_staff_grade_marks(browser, url):
 
 def check_staff_facilities(browser, url):
     """시설에서만 배치·이동·해제하고, 직원 탭과 재접속 후에도 같은 상태를 본다."""
-    ctx, page, _ = open_ticket_page(browser, url, inn=8, staffTrial=True, yardGuide='read',
+    ctx, page, _ = open_ticket_page(browser, url, inn=8, yardGuide='read',
                                    staff={k: {'star': 2 if k in ('bloom', 'dusk', 'hero3') else 1}
                                           for k in ('idol', 'wizard', 'h001', 'dusk', 'bloom', 'hero1', 'hero3', 'hunter')},
                                    farmLevel=1, restaurantBuilt=True, restaurantLevel=2,
@@ -3065,7 +3065,7 @@ def check_staff_looks(browser, url):
 
     ctx, page, _ = open_ticket_page(browser, url, inn=8, yardGuide='read', farmLevel=1, restaurantBuilt=True,
                                     restaurantLevel=2, hotSpringLevel=3, saunaLevel=2,
-                                    staffTrial=True, staff={key: {'pieces': 120, 'star': 1} for key in staff})
+                                    staff={key: {'pieces': 120, 'star': 1} for key in staff})
     # 기본 테스트 환경은 동작을 줄이므로 근무 모션 검사에서만 재생을 켠다.
     page.emulate_media(reduced_motion='no-preference')
     page.locator('#tabs [data-tab="staff"]').tap()
@@ -3178,7 +3178,7 @@ def check_staff_looks(browser, url):
 
 
 def check_staff_draw(browser, url):
-    """직원 뽑기의 잠금과 시험 모드, 실제 명단 추첨과 중복 조각을 확인한다."""
+    """직원 뽑기의 기본 해금과 티켓 조건, 실제 명단 추첨과 중복 조각을 확인한다."""
     def open_staff(**extra):
         opened = open_ticket_page(browser, url, **extra)
         page = opened[1]
@@ -3202,9 +3202,9 @@ def check_staff_draw(browser, url):
         return page.evaluate("JSON.parse(localStorage.getItem('test:codex:dev:moonlight-inn-v1'))")
 
     ctx, page = open_staff(innTickets=2, inn=8, staffTrial=False, yardGuide="read")
-    expect(page.locator('#tabs [data-tab="staff"]')).to_be_disabled()
-    expect(page.locator('#tabs [data-tab="staff"]')).to_have_text("???")
-    expect(page.locator('[data-act="staff-draw"][data-i="1"]')).to_be_disabled()
+    expect(page.locator('#tabs [data-tab="staff"]')).to_be_enabled()
+    expect(page.locator('#tabs [data-tab="staff"]')).to_have_text("직원")
+    expect(page.locator('[data-act="staff-draw"][data-i="1"]')).to_be_enabled()
     expect(page.locator('[data-act="staff-draw"][data-i="10"]')).to_be_disabled()
     expect(page.locator('.draw-name')).to_have_text('볼드모트')
     colors = staff_grade_colors(page)
@@ -3272,7 +3272,7 @@ def check_staff_draw(browser, url):
     ctx.close()
 
     # 동작 줄이기에서는 바로 열 칸을 보여 준다. 같은 직원도 그때까지 얻은 조각 수를 표시한다.
-    ctx, page = open_staff(inn=8, staffTrial=True, innTickets=10, yardGuide='read', staff={
+    ctx, page = open_staff(inn=8, innTickets=10, yardGuide='read', staff={
         'knight': {'pieces': 90, 'star': 2}, 'hunter': {'pieces': 90, 'star': 2}, 'ghost': {'star': 3}})
     ten = page.locator('[data-act="staff-draw"][data-i="10"]')
     expect(ten).to_be_enabled()
@@ -3330,7 +3330,7 @@ def check_staff_draw(browser, url):
     ctx.close()
 
     # 10회는 공통 연출을 한 번만 보여 주고 바로 열 칸으로 넘어간다. 이미 받은 직원과 조각은 그대로다.
-    ctx, page = open_staff(inn=8, staffTrial=True, innTickets=10, yardGuide='read')
+    ctx, page = open_staff(inn=8, innTickets=10, yardGuide='read')
     page.emulate_media(reduced_motion='no-preference')
     page.locator('[data-act="staff-draw"][data-i="10"]').evaluate(
         "b => {const r=Math.random;Math.random=()=>0;try{b.click();}finally{Math.random=r;}}")
@@ -3348,7 +3348,7 @@ def check_staff_draw(browser, url):
     ctx.close()
 
     # 레전드가 둘이면 뽑힌 순서대로 둘 다 나온 뒤에 결과로 간다. 전체 건너뛰기는 어디서든 결과로 간다.
-    ctx, page = open_staff(inn=8, staffTrial=True, innTickets=20, yardGuide='read')
+    ctx, page = open_staff(inn=8, innTickets=20, yardGuide='read')
     page.emulate_media(reduced_motion='no-preference')
     ten = page.locator('[data-act="staff-draw"][data-i="10"]')
     pull = '''b => {
@@ -3375,8 +3375,8 @@ def check_staff_draw(browser, url):
     expect(page.locator('.staff-award li')).to_have_count(10)
     ctx.close()
 
-    # 별도 테스트 계정에서 미리 열기를 끄면 F등급 완료 전에는 다시 잠긴다.
-    ctx, page, _ = open_ticket_page(browser, url, innTickets=0, staffTrial=True)
+    # F등급 완료 전에도 티켓을 받으면 바로 뽑을 수 있다.
+    ctx, page, _ = open_ticket_page(browser, url, innTickets=0)
     page.locator('#tabs [data-tab="shop"]').tap()
     page.locator('[data-act="shop-tab"][data-id="staff"]').tap()
     expect(page.locator('.draw-name')).to_have_text('볼드모트')
@@ -3386,16 +3386,8 @@ def check_staff_draw(browser, url):
     page.locator('[data-act="dev-inn-tickets"]').tap()
     expect(page.locator('#dev-inn-tickets')).to_have_text('10')
     expect(draw).to_be_enabled()
-    trial = page.locator('[data-act="dev-staff"]')
-    expect(trial).to_have_attribute('aria-checked', 'true')
-    trial.tap()
-    expect(trial).to_have_attribute('aria-checked', 'false')
-    expect(draw).to_be_disabled()
-    expect(page.locator('#tabs [data-tab=staff]')).to_be_disabled()
-    assert saved(page)['staffTrial'] is False
-    trial.tap()
-    expect(trial).to_have_attribute('aria-checked', 'true')
-    assert (saved(page)["innTickets"], saved(page)["staffTrial"]) == (10, True)
+    expect(page.locator('[data-act="dev-staff"]')).to_have_count(0)
+    assert saved(page)['innTickets'] == 10
     # 레전드 확정 뽑기를 켜면 가장 흔한 숫자가 나와도 레전드다. 티켓은 평소처럼 쓴다.
     legend = page.locator('[data-act="dev-staff-legend"]')
     expect(legend).to_have_attribute('aria-checked', 'false')
