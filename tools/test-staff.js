@@ -294,6 +294,18 @@ for(const stage of [1,4,5]){
   assert.equal(b.foe.hp,stage===1?0:max-10-Math.floor(max*(stage===4 ? .5 : .3))-g.battleMonster(sites[62],stage).attack);
   if(stage===1){assert.equal(b.phase,'won');assert.equal(b.reward.exp,478);assert(!g.battleMonsterTurn(b));}
 }
+// 같은 보스와 싸울 때 8턴과 16턴 모두 발동하고, 다음 차례에 발동 표시가 남지 않는다.
+for(const star of [2,3]){
+  const s=fight('dusk',100,star,5),b=s.battle;
+  for(const turn of [8,9,16,17]){
+    b.aid.turn=turn-1;b.hp=b.aid.max;
+    assert(g.battlePass(b));
+    const action=g.battleMonsterTurn(b);
+    assert.equal(action.ultimate,turn%8===0);
+    assert.equal(action.assist.includes('아브라케다브라'),turn%8===0);
+    assert.equal(b.aid.ultimate,false);
+  }
+}
 for(const [lv,star] of [[99,2],[100,1],[60,1],[40,1],[37,1],[36,1]]){
   const s=fight('dusk',lv,star,5),b=s.battle;
   for(let turn=4;turn<=12;turn++){
