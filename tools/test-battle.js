@@ -10,7 +10,7 @@ const sim=new Function('Math',logic+`
   const GAME_VERSION=DEV_VERSION;
   return {newState,parseSave,keeperStats,keeperFrom,keeperBonuses,BATTLE_SITES,BATTLE_SKILLS,battleMonster,battlePrepare,battleStart,
     battleSummon,battleMove,battleSort,battleQueue,battleUnqueue,battleUse,battlePass,battleMonsterTurn,battleLose,battleProceed,battleChoose,battleOffer,
-    battleValid,battlePrize,battleRecharge,battleRecover,restoreBattle,BATTLE_ENEMY_FRAME,
+    battleValid,battlePrize,battleRecharge,battleRecover,restoreBattle,BATTLE_ENEMY_FRAME,battleFoeName,frostFit,
     battleGuideDue,battlePractice,finishBattleGuide,RECIPE_CATALOG,battleOpenChest,battleIsChest};
 `)(math);
 const {BATTLE_SITES:sites,BATTLE_SKILLS:skills}=sim;
@@ -107,7 +107,22 @@ const {BATTLE_SITES:sites,BATTLE_SKILLS:skills}=sim;
   const {btClip,btEffects}=new Function('BATTLE_SKILL',vfx+'\nreturn {btClip,btEffects}')(new Set(skills.map(s=>s.id)));
   const dir=path.join(__dirname,'../dev/img/battle/vfx');
   const {foes,clips}=JSON.parse(fs.readFileSync(path.join(dir,'frames.json'),'utf8'));
-  assert.equal(foes.length,new Set([...sim.BATTLE_ENEMY_FRAME.values()].filter(Number.isInteger)).size);
+  const eArt=JSON.parse(fs.readFileSync(path.join(dir,'../enemies-e.json'),'utf8'));
+  assert.equal(foes.length,44);
+  assert.equal(eArt.length,53);
+  // 변신 전후의 실제 키·발밑·중앙은 같고 원본 비율을 유지한다.
+  const [l,t,r,b]=eArt[51].box,[left,top,right,bottom]=eArt[52].box;
+  const {zoom,originX,originY}=sim.frostFit(eArt[51].box,eArt[52].box);
+  const x=n=>128+(n-256*originX)*zoom,y=n=>256+(n-256*originY)*zoom;
+  assert(Math.abs(x((left+right)/2)-(l+r)/2)<1e-6);
+  assert(Math.abs(y(bottom)-b)<1e-6&&Math.abs(y(top)-t)<1e-6);
+  assert(Math.abs(x(right)-x(left)-(r-l))<1);
+  assert(x(left)>=0&&x(right)<=256&&y(top)>=0&&y(bottom)<=256);
+  assert.equal(foes.length+eArt.length,new Set(sim.BATTLE_ENEMY_FRAME.values()).size);
+  for(const {box:[l,t,r,b],hit:[x,y,w,h]} of eArt){
+    assert(l>=0&&t>=0&&l<=x&&x<r&&t<=y&&y<b&&r<=256&&b<=240);
+    assert.equal(w,r-l);assert.equal(h,b-t);
+  }
   const seen=new Set();
   function check(enemy,action,shield,keys){
     const {clips:plan,hits}=btEffects(enemy,action,shield);
@@ -528,12 +543,34 @@ for(const forfeit of [false,true]){
     const card=overview.frames[site.artId||site.id]?.frame;
     assert(card&&card.w===824&&card.h===134,site.id);
   }
-  assert.equal(frames.size,96);
+  assert.equal(frames.size,97);
   const eNames=new Set(sites.filter(site=>site.rank==='E').flatMap(site=>
     [1,4,5].flatMap(stage=>sim.battleMonster(site,stage).names)));
   assert.equal(eNames.size,52);
-  for(const name of eNames)assert.equal(frames.get(name),null,name+' 전용 그림 준비 전에는 더미');
-  assert.equal(frames.get('새끼 서리 드래곤'),undefined);
+  // 원본 시트 순서를 고정해 모험지 표가 바뀌어도 잘못된 외형이 나오는 것을 잡는다.
+  const sprites=[
+    '뿔토끼','꼬마 오크','해골 병사','가시 덩굴','동굴 거미',
+    '떠돌이 들개','오크 졸병','떠도는 도깨비불','도마뱀 병사','숲 망령',
+    '전리품 훔치는 고블린','길목 막는 코볼트','저절로 움직이는 단검','바위인 척하는 거북','모집지 찢는 임프',
+    '갈라지는 슬라임','덫 망가뜨리는 족제비','고블린 궁수','뒤쫓는 박쥐','의뢰서 먹는 종이벌레',
+    '무기 줍는 고블린','망보는 어린 늑대','불 끄는 박쥐 떼','짐 나르는 꼬마 골렘','짐 노리는 오크 도적',
+    '냄새 맡은 하이에나','길 바꾸는 장난 유령','불빛 따라온 큰 나방','생각보다 큰 슬라임','목소리 흉내 내는 메아리새',
+    '드래곤을 섬기는 코볼트','보물 상자 미믹','굶주린 오크','주인 잃은 대검','알 지키는 큰 도마뱀',
+    '시비 거는 오크 싸움꾼','웅덩이 대왕 슬라임','덫에 걸린 회색 늑대','살아난 훈련용 허수아비','길목 노리는 고블린 도적',
+    '게시판에 깃든 유령','들판을 떠도는 해골 창병','검은 갈기 우두머리 늑대','천장에 숨은 큰 거미','창고지기 골렘',
+    '고갯길 지키는 오크 대장','몰래 먹으러 온 구울','길 잃은 새끼 미노타우로스','모닥불을 삼키는 그림자','한 몸이 된 슬라임 무리',
+    '길을 지우는 안개 정령','잠에서 깬 새끼 드래곤','새끼 서리 드래곤'
+  ];
+  assert.deepEqual(new Set(sprites.slice(0,-1)),eNames);
+  sprites.forEach((name,i)=>assert.equal(frames.get(name),44+i,name));
+  const dragon={site:'first-commission',stage:5,phase:'player',foe:{name:sprites[51]}};
+  assert.equal(sim.battleFoeName(dragon),sprites[51]);
+  dragon.effects={frost:true};
+  assert.equal(sim.battleFoeName(dragon),sprites[52]);
+  delete dragon.effects;dragon.phase='won';
+  assert.equal(sim.battleFoeName(dragon),sprites[52]);
+  assert.equal(dragon.foe.name,sprites[51]);
+  assert.equal(sim.battleFoeName({...dragon,stage:4,foe:{name:sprites[30]}}),sprites[30]);
   const names=sites.slice(0,18).flatMap(site=>sim.battleMonster(site,1).names);
   assert.deepEqual([...new Set(names)].map(name=>frames.get(name)),[0,1,2,3,4,5,6,7]);
   assert.equal(frames.get('말랑 슬라임'),0);
