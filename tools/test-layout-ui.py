@@ -2813,7 +2813,9 @@ def check_staff_facilities(browser, url):
         if site == 'hot-spring':
             expect(page.locator('#layer header .shift-open')).to_have_count(0)
             expect(page.locator('#layer .inn-stats + .shift-open')).to_have_text('직원 배치')
-            expect(page.locator('#layer .inn-stats > div:last-child dt')).to_have_text('이용 시간')
+            duration = page.locator('#layer .inn-stats > div:last-child dt')
+            expect(duration).to_have_text('이용 시간')
+            expect(opener).to_have_css('font-size', duration.evaluate('el => getComputedStyle(el).fontSize'))
         opener.tap()
         expect(modal).to_be_visible()
         assert modal.evaluate('e=>e.scrollWidth<=e.clientWidth+1')
