@@ -99,7 +99,46 @@ async function checkCostume(amounts,end,slots,musicVolume=35,effectVolume=35){
   for(const [i,cue] of fx.entries())assert(Math.abs(cue.at-times.cues[i][0])<.001);
   assert.equal(calls.length,musicCalls.length+fx.length);
 }
+async function checkFrostSound(){
+  const plays=[],bus={},files=[];
+  const context={currentTime:7,state:'running',createBufferSource(){
+    return {
+      connect(dest){this.bus=dest;},disconnect(){this.bus=null;},
+      start(when,offset){plays.push({when,offset,bus:this.bus});},
+      stop(){this.stopped=true;}
+    };
+  }};
+  const load=async path=>{files.push(path);return {duration:2.4};};
+  const create=new Function('musicContext','effectGain','effectVolume','loadDrawSound',`
+    const asset=p=>p;
+    return new class {
+      allowed(){return true;}
+      ${extract('    warmFrostSound(){','    frostRise(){')}
+    }
+  `);
+  const s=create(context,bus,40,load),rise={start:500};
+  let elapsed=0;
+  s.current={rise};s.delay={getElapsed:()=>elapsed};
+  s.warmFrostSound();
+  await s.frostClip;
+  async function play(){s.playFrostSound(rise);await Promise.resolve();}
+  await play();await play();
+  assert.deepEqual(plays,[{when:7.5,offset:0,bus}]);
+  const source=s.frostSource;
+  s.stopFrostSound();
+  assert(source.stopped&&!source.bus);
+  elapsed=1400;await play();
+  assert.deepEqual(plays[1],{when:7,offset:.9,bus});
+  s.stopFrostSound();
+  elapsed=2900;await play();
+  elapsed=100;s.current=null;await play();
+  assert.equal(plays.length,2);
+  create(context,bus,0,load).warmFrostSound();
+  assert.deepEqual(files,['audio/frost-rise.mp3']);
+}
 (async()=>{
+  await checkFrostSound();
+  console.log('서리 드래곤 소리 OK · 직원 연출 대기, 중복 방지, 중단·복귀와 음소거');
   const six=[0,1,3,3,3,3,3,4];
   await checkCostume([0],2.78,[0,1,2]);
   await checkCostume([1],5.32,[0,1,2,5,6]);
