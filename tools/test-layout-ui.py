@@ -2815,7 +2815,10 @@ def check_staff_facilities(browser, url):
             expect(page.locator('#layer .inn-stats + .shift-open')).to_have_text('직원 배치')
             duration = page.locator('#layer .inn-stats > div:last-child dt')
             expect(duration).to_have_text('이용 시간')
-            expect(opener).to_have_css('font-size', duration.evaluate('el => getComputedStyle(el).fontSize'))
+            page.evaluate('document.fonts.ready')
+            label, button = duration.bounding_box(), opener.bounding_box()
+            assert abs(button['x'] - label['x']) <= 1 and abs(button['width'] - label['width']) <= 1
+            assert button['y'] >= label['y'] + label['height'] and button['height'] >= 44
         opener.tap()
         expect(modal).to_be_visible()
         assert modal.evaluate('e=>e.scrollWidth<=e.clientWidth+1')
