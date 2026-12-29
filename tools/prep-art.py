@@ -1958,7 +1958,20 @@ def prepare_frozen_board(art, check_only):
     print('머지판 빙결·해제 48칸과 정지 그림 확인')
 
 
+def prepare_battle_intro(art, check_only):
+    # 완성된 영상과 효과음을 함께 둔다. 그림 일괄 로딩 대상인 img/battle 밖에서 필요할 때만 받는다.
+    movie = Path(art) / 'battle' / 'e-dragon.mp4'
+    target = Path('dev/img/encounters') / movie.name
+    if not check_only:
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(movie, target)
+    if not target.is_file() or target.read_bytes() != movie.read_bytes():
+        sys.exit('새끼 드래곤 등장 영상을 다시 준비하세요')
+    print('새끼 드래곤 첫 조우 영상 확인')
+
+
 def prepare_battle(art, check_only):
+    prepare_battle_intro(art, check_only)
     prepare_battle_panel(art, check_only)
     prepare_e_enemies(art, check_only)
     prepare_frozen_board(art, check_only)
@@ -2188,6 +2201,9 @@ def main():
         return
     if '--dev-staff-fx' in sys.argv:
         prepare_staff_fx(art, check_only)
+        return
+    if '--dev-battle-intro' in sys.argv:
+        prepare_battle_intro(art, check_only)
         return
     if '--dev-battle' in sys.argv:
         prepare_battle(art, check_only)
