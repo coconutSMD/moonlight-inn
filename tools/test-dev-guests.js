@@ -276,7 +276,12 @@ const game = createGame(math);
 }
 // 손님 9명의 고유 스킬: 노션 '밸런스 수치' 7번 표의 1·2·3성 값과 발동 주기.
 {
-  const table={jweri:['보급 상자',3,{heal:[15,22,30]}],mogu:['빵 먹자!',3,{heal:[15,22,30]}],
+  const table={
+    kamo:['꼬리 채찍',3,{damage:[180,270,360],hits:[2,2,2]}],
+    ollu:['별길 읽기',undefined,{tripCutSeconds:[60,90,120]}],
+    rangcho:['이슬 종소리',3,{heal:[15,22,30]}],
+    sutkong:['톡톡 불씨',3,{damage:[120,180,240],hits:[3,3,3]}],
+    jweri:['보급 상자',3,{heal:[15,22,30]}],mogu:['빵 먹자!',3,{heal:[15,22,30]}],
     solpangu:['단단해지는 갑옷',4,{damageReduction:[30,40,50]}],
     dulian:['가시 방패',4,{damageReduction:[30,45,60],reflect:[360,540,720]}],
     chamusae:['쪼기',3,{damage:[80,120,160],hits:[3,3,3]}],
@@ -742,10 +747,16 @@ const deokcheol = game.GUESTS.find(g => g.id === 'sleepy-duck');
 const dulian = game.GUESTS.find(g => g.id === 'dulian');
 const hamtori = game.GUESTS.find(g => g.id === 'hamtori');
 const jweri = game.GUESTS.find(g => g.id === 'jweri');
+const inn8Guests=['kamo','ollu','rangcho','sutkong'].map(id=>game.GUESTS.find(g=>g.id===id));
+const [kamo,ollu,rangcho,sutkong]=inn8Guests;
 for(const guest of game.GUESTS)assert.ok(guest.giftLine?.trim(),guest.name+' 선물 대사 누락');
 assert.equal(new Set(game.GUESTS.map(g=>g.giftLine)).size,game.GUESTS.length,'손님별 선물 대사 중복');
 // 노션 ‘손님 취향’의 순서대로 도감 두 줄을 확인한다. 비워 둔 칸은 채우지 않는다.
 const tasteRows = {
+  카모:['버서, 올루, 온천','도도링, 차무새, 찜질방'],
+  올루:['으냉, 카모, 식당','차무새, 햄토리, 온천'],
+  랑초:['해바, 나무나, 온천','둘이안, 차무새, 찜질방'],
+  숯콩:['찜질방, 둘이안, 두더진','온천, 여울, 지눅'],
   도도링:['버서, 굴이, 식당','솔팡우, 으냉, 온천'],
   바미:['도르, 단홍, 온천','차무새, 미연, 식당'],
   푸루:['해바, 나무나, 온천','차무새, 숭이, 식당'],
@@ -785,7 +796,7 @@ for(const guest of game.GUESTS){
     assert.ok(tastes.length<=game.TASTE_SLOTS,guest.name+' '+label+' 한도 초과 '+tastes.join(', '));
   }
 }
-const initialGuestStats = { dodoring: 1, bami: 1, haeba: 1, puru: 1, dor: 1, namuna: 1, jinuk: 1, bosong: 1, yeoul: 1, beoseo: 1, chamusae: 1, danhong: 1, soongi: 1, solpangu: 1, eunaeng: 1, mogu: 1, todok: 1, miyo: 1, 'sleepy-duck': 1, dulian: 1, hamtori: 1, jweri: 1 };
+const initialGuestStats = { dodoring: 1, bami: 1, haeba: 1, puru: 1, dor: 1, namuna: 1, jinuk: 1, bosong: 1, yeoul: 1, beoseo: 1, chamusae: 1, danhong: 1, soongi: 1, solpangu: 1, eunaeng: 1, mogu: 1, todok: 1, miyo: 1, 'sleepy-duck': 1, dulian: 1, hamtori: 1, jweri: 1, kamo: 1, ollu: 1, rangcho: 1, sutkong: 1 };
 assert.deepEqual([jinuk.number, jinuk.name, jinuk.village], [7, '지눅', '네이처 마을']);
 assert.equal(jinuk.adventureRank, 'F');
 assert.equal(jinuk.firstVisitWhen({ hotSpringLevel: 0, hotSpringBuildEnd: 1 }), false);
@@ -870,7 +881,7 @@ for(const id of ['hamtori','soongi','chamusae','solpangu','namuna','haeba','jinu
 }
 for(const id of new Set([...Object.keys(initialGuestStats),'dodoring-2','dodoring-3','bami-2','bami-3','mogu-2','mogu-3','todok-2','todok-3','miyo-2','miyo-3',...duckArt.slice(1),'dulian-2','dulian-3',...hdArt,'jweri-2','jweri-3'])){
   const pose=worldArt.restaurant.guests[id];
-  if(hdArt.has(id))assert.deepEqual([pose.columns,pose.frames,pose.baseFrames],[12,96,24],id);
+  if(hdArt.has(id)||inn8Guests.some(g=>g.id===id))assert.deepEqual([pose.columns,pose.frames,pose.baseFrames],[12,96,24],id);
   else assert.deepEqual([pose.columns,pose.frames],[1,24],id);
   assert.equal(pose.src.split('?')[0],'img/restaurant/dining/'+id+'.webp');
 }
@@ -2181,7 +2192,7 @@ for(const file of fs.readdirSync(characterDocs)){
 
 // Chamusae's first admission reveals the north village and gives one tutorial book.
 {
-  assert.deepEqual([chamusae.number,chamusae.adventureRank,chamusae.village],[18,'E','애니모을']);
+  assert.deepEqual([chamusae.number,chamusae.adventureRank,chamusae.village],[20,'E','애니모을']);
   assert.deepEqual([chamusae.skill.name,chamusae.skill.damage,chamusae.skill.hits],['쪼기',80,3]);
   assert.deepEqual({...chamusae.skill,damage:7,hits:4}.description(),
     ['차무새가 강한 부리로 상대의 이마를 4번 연속 쫀다. 한 번에 ',7,'의 피해를 입힌다.']);
@@ -2308,13 +2319,69 @@ for(const file of fs.readdirSync(characterDocs)){
 
 // Full catalog order is independent of discovery order and visit selection.
 {
-  const expected=[dodoring,bami,puru,haeba,namuna,dor,jinuk,danhong,beoseo,bosong,yeoul,eunaeng,solpangu,miyo,dulian,todok,soongi,chamusae,mogu,jweri,deokcheol,hamtori];
+  const expected=[dodoring,bami,puru,haeba,namuna,dor,jinuk,danhong,beoseo,bosong,yeoul,eunaeng,solpangu,miyo,rangcho,dulian,sutkong,todok,soongi,chamusae,mogu,jweri,deokcheol,hamtori,ollu,kamo];
   assert.deepEqual(game.GUEST_CATALOG,expected);
   expected.forEach((guest,i)=>assert.equal(guest.number,i+1));
   assert.deepEqual([...expected].reverse().sort(game.compareGuestCards),expected);
   assert.ok(game.compareGuestCards(solpangu,{...dodoring,village:'애니모을'})<0);
   assert.ok(game.compareGuestCards(yeoul,{...dodoring,adventureRank:'E'})<0);
   assert.ok(game.compareGuestCards({...bami,name:'하'},puru)>0);
+}
+// 8레벨 증축과 찜질방 준공을 나눠 검증한다. 이전 저장은 신규 손님의 기록이 없다.
+for(const guest of inn8Guests){
+  const {id}=guest,bath=guest===sutkong;
+  assert.equal(guest.lodging.level,8);
+  assert.equal(guest.firstVisitWhen({inn:7,saunaLevel:1}),false);
+  assert.equal(guest.firstVisitWhen({inn:8,saunaLevel:0}),!bath);
+  assert.ok(guest.firstVisitWhen({inn:8,saunaLevel:1}));
+  assert.ok(html.includes('<symbol id="book-icon-'+guest.skill.icon+'"'));
+  for(const key of [id,id+'-2',id+'-3']){
+    const a=worldArt.guests[key],d=worldArt.restaurant.guests[key],b=worldArt.hotSpring.guests[key];
+    assert.equal(a.portrait.w,768);assert.equal(a.front.w,256);
+    assert.ok(a.arrive.left&&a.depart.right&&a.sideWalk.left&&a.sideWalk.right&&a.idle.src);
+    for(const pose of [a.idle,a.sideWalk,b,d])
+      assert.deepEqual([pose.columns,pose.frames,pose.baseFrames],[12,96,pose===d?24:12],key);
+    for(const pose of [a.arrive,a.depart])
+      assert.deepEqual([pose.columns,pose.frames,pose.baseFrames],[6,24,6],key);
+    assert.deepEqual([a.soakBlink.columns,a.soakBlink.frames,a.soakBlink.baseFrames],[6,12,4],key);
+  }
+  for(const existing of [false,true]){
+    let s=finishedOpening(existing?8:7);
+    s.dodoringLetter='read';s.guestWorld.merchantGuide='read';s.nextGuest=1e12;
+    if(existing&&bath)s.saunaLevel=1;
+    for(const other of game.GUESTS)if(other!==guest)prepareReturn(s,other,8*hour);
+    for(const table of ['guestJournals','guestLevels','affinity','evolution'])delete s[table][id];
+    s.evolution.dodoring=3;s.guestLevels.dodoring=160;
+    s=game.load(JSON.stringify(s));
+    const pending=()=>s.guestWorld.waiting.filter(row=>row.id===id);
+    if(!existing){
+      assert.equal(pending().length,0);
+      s.buildEnd=s.t+1000;game.advance(1000,true);
+      assert.equal(s.inn,8);
+      if(bath){
+        assert.equal(pending().length,0);assert.equal(game.spawnGuest(),false);
+        s.saunaBuildEnd=s.t+1000;game.advance(1000,true);
+        assert.equal(s.saunaLevel,1);
+      }
+    }
+    assert.equal(pending().length,1,id);
+    assert.equal(s.discovered.includes(id),false);
+    s=game.load(JSON.stringify(s));
+    assert.equal(s.evolution.dodoring,3);
+    assert.equal(pending().length,1);
+    assert.equal(pending()[0].kind,bath?'service':'room');
+    assert.ok(game.spawnGuest([]),id);
+    if(bath)assert.equal(s.guests[0].service.id,'sauna');
+    assert.equal(s.newGuestNotice,id);game.acknowledgeGuestNotice();
+    s=game.load(JSON.stringify(s));
+    assert.ok(s.guestJournals[id].known.includes('skill'));
+    assert.equal(pending().length,0);
+    game.advance(s.guests[0].left,true);
+    const trip=s.guestJournals[id].trip;
+    assert.equal(trip.pendingLoot.rank,guest.adventureRank);
+    assert.equal(trip.durationMs,game.GUEST_ADVENTURE_RULES[guest.adventureRank][trip.rarity].minutes*minute-(guest===ollu?60000:0));
+    assert.deepEqual(game.load(JSON.stringify(s)).guestJournals[id].trip,trip);
+  }
 }
 // 증축 완료와 기존 저장 양쪽에서 7레벨 손님이 처음 해금되는지 확인한다.
 {
@@ -2828,7 +2895,7 @@ for(const alreadyVisited of [false,true]){
   game.givePlayerItem('wolf-tooth','늑대 이빨',4,'희귀');
   const restored=game.load(JSON.stringify(s));
   assert.deepEqual(restored.guestWorld.items,{twig:1,'twig:희귀':2,'twig:레어':3,'wolf-tooth:희귀':4});
-  console.log('D 모험지 24곳 · 덕철이·둘이안·햄토리 중 첫 입장 시 즉시 해금 · 재료 21종 · 모든 보상 칸과 등급별 저장 검사 통과');
+  console.log('D 모험지 24곳 · 첫 D등급 손님 입장 시 즉시 해금 · 재료 21종 · 모든 보상 칸과 등급별 저장 검사 통과');
 }
 
 // 손님마다 각 희귀도의 모든 목적지를 골라 본다. 지도 발견과 모험지 해금 기록은 없다.
@@ -2979,11 +3046,11 @@ for(const guest of game.GUESTS){
   // A new character must either have its own debut scene or use the facility flow that shows the notice.
   assert.deepEqual(game.GUESTS.filter(game.hasDebutScene).map(g=>g.id),['dodoring','bami','haeba','puru','dor','solpangu']);
   for(const guest of game.GUESTS.filter(g=>!game.hasDebutScene(g))){
-    let inn=finishedOpening(7);
+    let inn=finishedOpening(8);
     inn.restaurantBuilt=true;
-    inn.dodoringLetter='read';inn.guestWorld.merchantGuide='read';inn.hotSpringLevel=1;
+    inn.dodoringLetter='read';inn.guestWorld.merchantGuide='read';inn.hotSpringLevel=1;inn.saunaLevel=1;
     for(const other of game.GUESTS)if(other!==guest)prepareReturn(inn,other,8*hour);
-    const service=guest.firstVisitService==='hot-spring'?game.HOT_SPRING:game.LODGING_SERVICE;
+    const service=guest.firstVisitService?game.INN_SERVICES.find(s=>s.id===guest.firstVisitService):game.LODGING_SERVICE;
     const walks=[];
     assert.ok(game.checkIn(guest,service,true,walks),guest.id);
     assert.deepEqual(walks,[],guest.id+'의 첫 방문에는 입장 연출이 없어요');
@@ -4479,7 +4546,7 @@ for(const guest of game.GUESTS.filter(g=>g.id!=='dodoring')){
 // Every ordinary guest evolves on admission, including guests without separate art.
 for(const guest of game.GUESTS.filter(g=>g.id!=='dodoring')){
   for(const service of [game.LODGING_SERVICE, game.HOT_SPRING]){
-    let s=finishedOpening(7);
+    let s=finishedOpening(8);
     s.dodoringLetter='read';
     s.hotSpringLevel=1;
     s.guestWorld.merchantGuide='read';
@@ -7313,8 +7380,8 @@ console.log('여관 주인 체력 회복·오프라인 한도, 플레이어 모�
   const game=createGame(math);
   const ids=game.GUEST_CATALOG.map(g=>g.id);
   const f=game.GUEST_CATALOG.filter(g=>g.adventureRank==='F').map(g=>g.id);
-  const duck='sleepy-duck',dRank=[duck,'hamtori','dulian'];
-  function fixture(known,level=known.some(id=>id==='jweri'||dRank.includes(id))?7:6){
+  const duck='sleepy-duck',dRank=[duck,'hamtori','dulian','kamo','ollu','sutkong'];
+  function fixture(known,level=Math.max(6,...game.GUESTS.filter(g=>known.includes(g.id)).map(g=>g.lodging.level))){
     const s=game.start();
     s.inn=level;s.openingCue='';s.boardBuilt=true;
     s.discovered=known.slice();
@@ -7326,9 +7393,9 @@ console.log('여관 주인 체력 회복·오프라인 한도, 플레이어 모�
   assert.deepEqual(Object.keys(game.REQUEST_WEIGHTS),game.REQUEST_GRADES);
   assert.equal(Object.values(game.REQUEST_WEIGHTS).reduce((a,b)=>a+b),100);
   const catalog=game.REQUEST_CATALOG;
-  assert.equal(catalog.length,200);
+  assert.equal(catalog.length,246);
   assert.equal(new Set(catalog.map(c=>c.id)).size,catalog.length);
-  for(const [guestId,first,length] of [['mogu',1601,10],['todok',1701,8],['miyo',1801,10],[duck,1901,12],['hamtori',2001,12],['dulian',2101,12],['jweri',2201,10]]){
+  for(const [guestId,first,length] of [['mogu',1601,10],['todok',1701,8],['miyo',1801,10],[duck,1901,12],['hamtori',2001,12],['dulian',2101,12],['jweri',2201,10],['kamo',2301,12],['ollu',2401,12],['rangcho',2501,10],['sutkong',2601,12]]){
     assert.deepEqual(catalog.filter(c=>c.guestId===guestId).map(c=>c.id),
       Array.from({length},(_,i)=>'Q'+(first+i)));
   }
@@ -7376,7 +7443,7 @@ console.log('여관 주인 체력 회복·오프라인 한도, 플레이어 모�
   }
   assert.equal(game.prepareRequests(fixture([]),midnight),false);
   // 새 손님을 만나도 오늘의 의뢰판은 유지하고 다음 날부터 후보에 넣는다.
-  for(const newcomer of ['hamtori','jweri']){
+  for(const newcomer of ['hamtori','jweri','kamo','ollu','rangcho','sutkong']){
     const known=['dodoring','mogu','todok','miyo',duck,newcomer],visits=fixture(known);
     visits.guestWorld.introduced=['dodoring'];
     assert.ok(game.prepareRequests(visits,midnight));
@@ -7484,4 +7551,4 @@ console.log('여관 주인 체력 회복·오프라인 한도, 플레이어 모�
   backup.requests.cards[0].gold=99999;
   assert.equal(game.load(backup).requests,null);
 }
-console.log('고정 의뢰 200장·3만일 추첨·해금·품질 구분·자정·중복 수령 방지·저장 이관 검사 통과');
+console.log('고정 의뢰 246장·3만일 추첨·해금·품질 구분·자정·중복 수령 방지·저장 이관 검사 통과');

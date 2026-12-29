@@ -12,6 +12,9 @@ layout: null
   {%- assign folder = path | split: '/' | first -%}
   {%- if forloop.last or site.dev_local contains path -%}
     {{- part -}}
+  {%- elsif site.dev_cloud[path] -%}
+    {%- assign keep = part.size | minus: path.size -%}
+    {{- part | slice: 0, keep -}}{{- site.dev_cloud[path] -}}
   {%- elsif folder == 'img' or folder == 'lib' or folder == 'audio' or folder == 'fonts' -%}
     {%- assign keep = part.size | minus: path.size -%}
     {{- part | slice: 0, keep -}}../{{- path -}}
