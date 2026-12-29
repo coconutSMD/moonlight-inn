@@ -212,7 +212,7 @@ def play(browser, url, width, height, level, captures):
         if step == "level":
             expect(copy).to_contain_text("더 높은 모험을 떠날 수도 있습니다.")
         if step == "affinity":
-            expect(copy).to_have_text("모험가와의 친밀도는 방문 횟수 또는 숨겨진 조건을 달성하면 올라갑니다.")
+            expect(copy).to_have_text("모험가가 꾸준히 찾아오면 함께한 기간과 방문 횟수에 따라 친밀도가 올라갑니다.")
             note.press("Enter")
             assert stored_step() == "affinity"
             note.tap()
