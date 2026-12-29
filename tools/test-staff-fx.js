@@ -98,4 +98,28 @@ const open = html.replace(/^[^\S\n]*(?:\/\*|<!--) DEV_ONLY_START (?:\*\/|-->)\n[
 assert(!/staff-?fx|btLab/i.test(open), (open.match(/.*(?:staff-?fx|btLab).*/i) || [''])[0].slice(0, 160));
 assert(!fs.existsSync(path.join(root, 'img/staff-fx')) && !/staff-?fx/i.test(fs.readFileSync(path.join(root, 'index.html'), 'utf8')));
 assert(!/img\/staff-fx/.test(html.match(/const ASSET_HASH=[\s\S]*?\n/)[0]));
+// 만료되면 방어 연출을 재생하지 않고, 이미 떠 있는 표시와 이번에 생긴 약화 표시도 지운다.
+{
+  const code = html.slice(html.indexOf('const STAFF_FX_CUES='),html.indexOf('const STAFF_FX_SHOWS='));
+  const round = new Function(code + 'return staffFxRound;')();
+  for(const motion of [true,false]){
+    const played=[],removed=[];
+    const held=['knight-shield-hold','bear-body-hold','hero4-stomp-guard-hold','status-weakened','badge-weakened',
+      'status-snotty','badge-snotty','status-vulnerable'];
+    const scene={b:{phase:'player'},motion,staffFx:{clips,play:name=>played.push(name)},
+      staffHeld:new Map(held.map(name=>[name+'/1/0',{stop:()=>removed.push(name)}])),
+      current:{enemy:true,action:{noStrike:true,blocked:0,hit:0,assist:'낡은 방패 · 졸린 몸통 · 갈고리 걸기 · 콧물 발사'},clips:[],hits:[110]}};
+    const aid={team:Object.fromEntries(['knight','bear','hero4','pirate','hero3'].map(id=>[id,{star:1}])),turn:20,enemy:{}};
+    round(scene,aid,0);
+    assert.deepEqual(removed,held.slice(0,-1));assert.equal(scene.staffHeld.size,1);
+    assert(!played.some(n=>/block|guard|shield|bear-body|snotty|weakened/.test(n)));
+    assert.equal(scene.current.still,true);
+    if(motion){
+      assert(played.includes('pirate-hook')&&played.includes('hero3-snot-shot'));
+      scene.current={enemy:true,action:{assist:'낡은 방패 · 졸린 몸통 · 대신 밟히기'},clips:[],hits:[110]};
+      round(scene,aid,0);
+      for(const base of ['knight-shield','bear-body','hero4-stomp-guard'])assert(played.includes(base+'-block'));
+    }
+  }
+}
 console.log(`직원 이펙트 OK (${Object.keys(clips).length}종, ${SHOWS.length}장면)`);

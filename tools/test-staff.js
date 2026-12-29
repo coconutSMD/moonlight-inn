@@ -587,4 +587,60 @@ for(const skills of [[],['whirl']]){
   c.cleared[c.site]=5;c.foe.hp=0;withRoll(0,()=>g.battleEarn(t));
   assert(!c.reward.farm&&!c.reward.bonus&&!c.reward.chest);assert.equal(c.reward.exp,0);
 }
+// 공격하지 않은 적에게는 이번 턴에 발동한 방어·약화도 남기지 않는다.
+{
+  const guards=[['bear',5],['knight',4],['hero4',7],['pirate',4],['hero3',6]];
+  const expired=(a,id)=>{
+    assert.equal(a.block,0,id);assert.equal(a.cover,false,id);assert.equal(a.enemy.weak,0,id);
+    assert.equal(a.enemy.trap,0,id);assert.equal(a.flat,0,id);assert.equal(a.enemy.first,true,id);
+  };
+  for(const [id,turn] of guards){
+    const s=encounter(2,5,[id]),b=s.battle;
+    b.aid.turn=turn-1;b.effects.turn=4;b.foe.hp-=400;
+    const action=pass(s);
+    assert.equal(action.hit,0,id);assert.equal(action.noStrike,true,id);expired(b.aid,id);
+    const saved=reload(s);expired(saved.battle.aid,id);
+    for(const copy of [s,saved]){
+      const next=pass(copy);
+      assert.equal(next.hit,g.battleMonster(sites[19],5).attack,id);
+      assert.equal(next.blocked,0,id);assert.equal(copy.battle.aid.flat,0,id);
+    }
+    for(const [cancel,period,title] of [['ghost',5,'으스스한 한숨'],['hacker',4,'강제 종료']]){
+      const c=encounter(16,1,[id,cancel]),active=c.battle.aid;
+      let t=turn;while(t%period)t+=turn;
+      active.turn=t-1;
+      const stopped=withRoll(0,()=>pass(c));
+      assert(stopped.assist.includes(title),id);assert(stopped.noStrike);
+      assert.equal(stopped.hit,0);assert.equal(stopped.blocked,0);
+      expired(active,id);expired(reload(c).battle.aid,id);
+      assert.equal(pass(c).hit,g.battleMonster(sites[33],1).attack,id);
+    }
+  }
+  // 보호막·분노·약화 전용 턴에는 이전에 저장해 둔 표시도 만료된다.
+  for(const [n,turn] of [[4,5],[5,4],[6,4]]){
+    const s=encounter(n,5,['wolf']),b=s.battle;
+    b.effects.turn=turn-1;Object.assign(b.aid,{block:10,cover:true});
+    Object.assign(b.aid.enemy,{weak:.3,trap:12});
+    assert.equal(pass(s).hit,0);expired(b.aid,'wolf');
+    const next=pass(reload(s));
+    assert(next.assist.includes('경계의 울음'));assert(next.hit>0);
+  }
+  // 할퀴기·독니·가루 뿌리기는 지속 피해만 주어도 공격이다.
+  for(const [n,stage,turn] of [[7,5,5],[13,5,4],[18,4,5]]){
+    const s=encounter(n,stage,['hero4']),b=s.battle;
+    b.aid.turn=6;b.effects.turn=turn-1;
+    const action=pass(s);
+    assert(!action.noStrike);assert(action.assist.includes('대신 밟히기'));
+    assert.equal(action.hit,0);assert(action.blocked>0);assert.equal(b.aid.flat,10);
+    assert(!b.aid.cover);assert(!b.aid.enemy.first);
+  }
+  const knight=encounter(7,5,['knight']);
+  knight.battle.aid.turn=3;knight.battle.effects.turn=4;
+  const cut=pass(knight);
+  assert(cut.blocked>0);assert.equal(knight.battle.aid.block,0);assert(!cut.noStrike);
+  // 직원이 적을 먼저 쓰러뜨린 경우에는 기존 정산을 유지한다.
+  const done=encounter(16,1,['knight','pirate']),b=done.battle,a=b.aid;
+  b.foe.hp=1;a.turn=3;
+  assert(!pass(done).noStrike);assert.equal(b.phase,'won');assert(a.block>0&&a.enemy.weak>0);
+}
 console.log('E 전투 OK · 126개 능력치 · 몬스터 스킬 40종 · 주인 스킬 7종 · 등급 전환 · 드래곤과 빙결 저장 및 보상');
