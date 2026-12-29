@@ -14,6 +14,26 @@ const sim=new Function('Math',logic+`
     battleGuideDue,battlePractice,finishBattleGuide,RECIPE_CATALOG,battleOpenChest,battleIsChest};
 `)(math);
 const {BATTLE_SITES:sites,BATTLE_SKILLS:skills}=sim;
+{
+  // 준비 화면의 정보창은 현재 스킬의 전투 수치만 읽고, 배울 때의 선택 버튼은 넣지 않는다.
+  const render=new Function('asset','esc',html.slice(html.indexOf('const BT_ROWS='),html.indexOf('function openBattleSkill('))+'\nreturn btSkillInfo;')(String,String);
+  for(const skill of sim.BATTLE_SKILLS){
+    const before=JSON.stringify(skill),info=render(skill);
+    assert.equal(JSON.stringify(skill),before);
+    assert(info.includes(skill.grade+' · '+skill.type+' 스킬')&&info.includes(skill.desc));
+    assert(!info.includes('<button')&&!info.includes('undefined'));
+    assert.deepEqual([...info.matchAll(/<th scope="col">(\d)레벨<\/th>/g)].map(m=>+m[1]),[1,2,3,4,5]);
+    const cells=[...info.matchAll(/<td>(?:<img [^>]+>)?([^<]+)<\/td>/g)].map(m=>m[1]);
+    assert.deepEqual(cells,skill.values.map(n=>skill.type==='공격'?'×'+n:skill.id==='doping'?'+'+n:n+'%'),skill.id);
+    if(skill.hits)assert(info.includes(skill.hits+'회 공격'));
+    const images=[...info.matchAll(/<img alt="" src="([^"]+)">/g)].map(m=>m[1]);
+    assert.equal(images.length,fs.existsSync(path.join(__dirname,'../dev/img/battle/'+skill.id+'-1.webp'))?5:0);
+    images.forEach((src,i)=>{
+      assert.equal(src,'img/battle/'+skill.id+'-'+(i+1)+'.webp');
+      assert(fs.existsSync(path.join(__dirname,'../dev',src)));
+    });
+  }
+}
 // 전투와 상점은 각자 순서를 섞고 하단 탭을 벗어났다가 돌아오면 듣던 곡을 이어 간다.
 {
   const music=html.slice(html.indexOf('const MUSIC_LUFS='),html.indexOf('function unlockMusic('));
