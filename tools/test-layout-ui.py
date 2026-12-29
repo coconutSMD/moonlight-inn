@@ -2817,7 +2817,15 @@ def check_staff_facilities(browser, url):
             expect(duration).to_have_text('이용 시간')
             page.evaluate('document.fonts.ready')
             label, button = duration.bounding_box(), opener.bounding_box()
-            assert abs(button['x'] - label['x']) <= 1 and abs(button['width'] - label['width']) <= 1
+            assert abs(button['x'] - label['x']) <= 1 and button['width'] >= label['width']
+            expect(opener).to_have_css('font-size', duration.evaluate('el => getComputedStyle(el).fontSize'))
+            assert opener.evaluate('''el => {
+                const style = getComputedStyle(el), icon = getComputedStyle(el, '::before');
+                const size = parseFloat(style.fontSize);
+                return parseFloat(icon.width) >= size && parseFloat(icon.height) >= size
+                    && parseFloat(style.paddingInlineStart) >= size && parseFloat(style.paddingInlineEnd) >= size
+                    && el.scrollWidth <= el.clientWidth + 1;
+            }''')
             assert button['y'] >= label['y'] + label['height'] and button['height'] >= 44
         opener.tap()
         expect(modal).to_be_visible()
