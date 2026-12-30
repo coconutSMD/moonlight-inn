@@ -1999,31 +1999,78 @@ def prepare_battle_intro(art, check_only):
         print(f'{filename} 전투 영상 확인')
 
 
-def prepare_e_skill_icons(art, check_only):
-    # 전투 연출의 타격 순간과 상태 배지에서 스킬을 알아볼 수 있는 한 장씩 뽑는다.
-    cells = [('vfx/swing_ultimate', 192, 8), ('vfx/triple_ultimate', 192, 14),
-             ('staff-fx/badge-charged_star1', 48, 0), ('staff-fx/badge-breathing_star1', 48, 0),
-             ('staff-fx/badge-willed_star1', 48, 0), ('staff-fx/badge-shadowed_star1', 48, 0),
-             ('vfx/smash_ultimate', 192, 14)]
-    sheet = Image.new('RGBA', (128 * len(cells), 128))
-    for i, (name, side, frame) in enumerate(cells):
-        with Image.open(Path(art) / 'battle' / (name + '.png')) as src:
-            x, y = frame % 4 * side, frame // 4 * side
-            icon = src.crop((x, y, x + side, y + side)).convert('RGBA')
-        bounds = icon.getchannel('A').getbbox()
-        if not bounds:
-            sys.exit(f'{name}: 비어 있는 스킬 그림')
-        icon = icon.crop(bounds)
-        ratio = 112 / max(icon.size)
-        size = tuple(max(1, round(n * ratio)) for n in icon.size)
-        icon = icon.resize(size, Image.Resampling.NEAREST if ratio > 1 else Image.Resampling.LANCZOS)
-        sheet.alpha_composite(icon, (128 * i + (128 - icon.width) // 2, (128 - icon.height) // 2))
-    if not check_only:
-        save(sheet, Path('dev/img/battle/skill-icons-e.webp'), hires=False)
+def prepare_keeper_skills(art, check_only):
+    # 개발판 전용. 기본 마법 시트와 공개판의 이펙트 목록은 공유하지 않는다.
+    rows = ('wound', 'drain', 'glare', 'opening', 'brace', 'thorns', 'soup', 'expose',
+            'dispirit', 'whirl', 'flurry', 'charge', 'breathe', 'will', 'shadow', 'cliff')
+    src = Path(art) / 'battle'
+    dest = Path('dev/img/battle/keeper-skills')
+    sheet = Image.new('RGBA', (5 * 128, len(rows) * 128))
+    def check_palette(image, name):
+        colors = image.getcolors(64)
+        if not colors or any(pixel[3] not in (0, 255) for _, pixel in colors):
+            sys.exit(f'{name}: 직원 도트 규격 64색 및 불투명 윤곽 확인')
+
+    def output(image, name):
+        path = dest / (name + '.webp')
+        if not check_only:
+            save(image, path, hires=False)
+        else:
+            with Image.open(path) as saved:
+                if saved.size != image.size or saved.convert('RGBA').tobytes() != image.tobytes():
+                    sys.exit(f'{path}: 원본과 다른 스킬 그림')
+    for row, name in enumerate(rows):
+        for level in range(1, 6):
+            key = f'{name}-{level}'
+            with Image.open(src / (key + '.png')) as icon:
+                if icon.mode != 'RGBA' or icon.size != (128, 128) or not icon.getbbox():
+                    sys.exit(f'{key}: 128px 투명 아이콘 확인')
+                check_palette(icon, key)
+                sheet.paste(icon, ((level - 1) * 128, row * 128))
+                output(icon, key)
+    output(sheet, 'tiles')
+    clips = {}
+    motions = [f'{name}_{tier}' for name in rows for tier in ('base', 'enhanced', 'ultimate')]
+    for key in motions + ['wound_tick_base', 'thorns_hit_base']:
+        with Image.open(src / 'vfx' / (key + '.png')) as fx:
+            if fx.mode != 'RGBA' or fx.width != 768 or fx.height % 192 or fx.height > 4096:
+                sys.exit(f'{key}: 192px 네 열 RGBA 확인')
+            alpha = fx.getchannel('A')
+            bounds = [alpha.crop((x, y, x+192, y+192)).getbbox()
+                      for y in range(0, fx.height, 192) for x in range(0, fx.width, 192)]
+            count = max(i for i, box in enumerate(bounds) if box) + 2
+            if bounds[0] or count > len(bounds) or not all(bounds[1:count-1]):
+                sys.exit(f'{key}: 비어 있는 첫 장과 끝 장 및 연속 프레임 확인')
+            if any(min(box[:2]) < 1 or max(box[2:]) > 191 for box in bounds if box):
+                sys.exit(f'{key}: 칸 가장자리 잘림')
+            for i in range(1, count - 1):
+                x, y = i % 4 * 192, i // 4 * 192
+                check_palette(fx.crop((x, y, x + 192, y + 192)), f'{key} {i}')
+            clips[key] = count
+            output(fx, key)
+    for name in ('drained', 'braced', 'thorned', 'bleeding', 'glared', 'exposed', 'opened'):
+        key = f'badge-{name}_star1'
+        with Image.open(src / 'staff-fx' / (key + '.png')) as badge:
+            if badge.size != (192, 288) or badge.mode != 'RGBA':
+                sys.exit(f'{key}: 48px 24장 배지 규격 확인')
+            for i in range(24):
+                x, y = i % 4 * 48, i // 4 * 48
+                frame = badge.crop((x, y, x + 48, y + 48))
+                if not frame.getbbox():
+                    sys.exit(f'{key}: 빈 배지 프레임 {i}')
+                check_palette(frame, key)
+    manifest = json.dumps(clips, separators=(',', ':')) + '\n'
+    path = dest / 'frames.json'
+    if check_only:
+        if path.read_text() != manifest:
+            sys.exit('주인 스킬 이펙트 목록을 갱신하세요')
+    else:
+        path.write_text(manifest, encoding='utf-8')
+    print(f'주인 스킬 아이콘 {len(rows)*5}개와 이펙트 {len(clips)}개 확인')
 
 
 def prepare_battle(art, check_only):
-    prepare_e_skill_icons(art, check_only)
+    prepare_keeper_skills(art, check_only)
     prepare_battle_intro(art, check_only)
     prepare_battle_panel(art, check_only)
     prepare_e_enemies(art, check_only)
@@ -2257,6 +2304,9 @@ def main():
         return
     if '--dev-battle-intro' in sys.argv:
         prepare_battle_intro(art, check_only)
+        return
+    if '--dev-keeper-skills' in sys.argv:
+        prepare_keeper_skills(art, check_only)
         return
     if '--dev-battle' in sys.argv:
         prepare_battle(art, check_only)

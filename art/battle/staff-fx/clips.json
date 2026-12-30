@@ -76,5 +76,12 @@
 "dusk-crucio-tick": {"staff": "볼드모트", "skill": "크루시오", "part": "턴마다 욱신거림", "target": "foe", "anchor": "center", "z": 30, "fps": 30, "hit": [[130], [130], [130]], "frames": [15, 15, 15]},
 "dusk-imperio": {"staff": "볼드모트", "skill": "임페리오", "part": "거울로 받아 되쏘기", "target": "owner", "anchor": "center", "z": 30, "fps": 30, "hit": [[360], [360], [360]], "frames": [33, 33, 33]},
 "dusk-imperio-hit": {"staff": "볼드모트", "skill": "임페리오", "part": "되돌아온 공격", "target": "foe", "anchor": "center", "z": 30, "fps": 30, "hit": [[130], [130], [130]], "frames": [26, 26, 26]},
-"badge-tormented": {"staff": "볼드모트", "skill": "크루시오", "part": "고통 배지", "target": "foe", "anchor": "badge", "z": 60, "fps": 20, "hit": [[], [], []], "loop": true, "cell": [48, 48], "frames": [24, 24, 24]}
+"badge-tormented": {"staff": "볼드모트", "skill": "크루시오", "part": "고통 배지", "target": "foe", "anchor": "badge", "z": 60, "fps": 20, "hit": [[], [], []], "loop": true, "cell": [48, 48], "frames": [24, 24, 24]},
+"badge-drained": {"staff": "주인", "skill": "기운 뺏기", "part": "상태 배지", "target": "owner", "anchor": "badge", "z": 60, "fps": 20, "hit": [[]], "loop": true, "cell": [48, 48], "frames": [24]},
+"badge-braced": {"staff": "주인", "skill": "단단히 버티기", "part": "상태 배지", "target": "owner", "anchor": "badge", "z": 60, "fps": 20, "hit": [[]], "loop": true, "cell": [48, 48], "frames": [24]},
+"badge-thorned": {"staff": "주인", "skill": "가시 두르기", "part": "상태 배지", "target": "owner", "anchor": "badge", "z": 60, "fps": 20, "hit": [[]], "loop": true, "cell": [48, 48], "frames": [24]},
+"badge-bleeding": {"staff": "주인", "skill": "상처 내기", "part": "상태 배지", "target": "foe", "anchor": "badge", "z": 60, "fps": 20, "hit": [[]], "loop": true, "cell": [48, 48], "frames": [24]},
+"badge-glared": {"staff": "주인", "skill": "째려보기", "part": "상태 배지", "target": "foe", "anchor": "badge", "z": 60, "fps": 20, "hit": [[]], "loop": true, "cell": [48, 48], "frames": [24]},
+"badge-exposed": {"staff": "주인", "skill": "약점 표시", "part": "상태 배지", "target": "foe", "anchor": "badge", "z": 60, "fps": 20, "hit": [[]], "loop": true, "cell": [48, 48], "frames": [24]},
+"badge-opened": {"staff": "주인", "skill": "빈틈 찌르기", "part": "상태 배지", "target": "foe", "anchor": "badge", "z": 60, "fps": 20, "hit": [[]], "loop": true, "cell": [48, 48], "frames": [24]}
 }
