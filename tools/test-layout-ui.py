@@ -2672,8 +2672,17 @@ def check_staff_page(browser, url):
     page.locator('#tabs [data-tab=battle]').tap()
     expect(book).to_have_count(0)
     controls = page.locator('div.battle-access')
-    for label in ('전투 준비', '편성'):
-        controls.get_by_text(label, exact=True).first.evaluate('b=>b.click()', timeout=30000)
+    controls.get_by_text('전투 준비', exact=True).first.evaluate('b=>b.click()', timeout=30000)
+    expect(controls.get_by_text('편성', exact=True)).to_be_enabled()
+    # 화면에 그려진 버튼의 활성 색을 확인하고 그 자리를 직접 터치한다.
+    x, y = page.evaluate("""() => {
+        const scene = window.partyGame.scene.getScene('Battle');
+        const plate = scene.buttons.find(b => b.action === 'party').plate;
+        if (!plate.texture.key.startsWith('f-gold-')) throw Error('편성 버튼 활성 색');
+        const box = window.partyGame.canvas.getBoundingClientRect();
+        return [box.left + plate.x * box.width / scene.W, box.top + plate.y * box.height / scene.H];
+    }""")
+    page.touchscreen.tap(x, y)
     party = page.locator('#layer .sheet:has(>.team-book)')
     expect(party.locator('#team-title')).to_have_text('동료 편성')
     expect(party.locator('.staff-marks')).to_have_count(0)
