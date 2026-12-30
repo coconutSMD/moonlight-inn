@@ -67,5 +67,14 @@
 "badge-enfeebled": {"staff": "몬스터", "skill": "내 공격 약화", "part": "휜 칼 배지", "target": "owner", "anchor": "badge", "z": 60, "fps": 20, "hit": [[]], "loop": true, "cell": [48, 48], "frames": [24]},
 "badge-hurting": {"staff": "몬스터", "skill": "계속 아픈 피해", "part": "반창고 배지", "target": "owner", "anchor": "badge", "z": 60, "fps": 20, "hit": [[]], "loop": true, "cell": [48, 48], "frames": [24]},
 "badge-raging": {"staff": "몬스터", "skill": "공격력 상승", "part": "선 칼 배지", "target": "foe", "anchor": "badge", "z": 60, "fps": 20, "hit": [[]], "loop": true, "cell": [48, 48], "frames": [24]},
-"badge-warded": {"staff": "몬스터", "skill": "보호막", "part": "결정 배지", "target": "foe", "anchor": "badge", "z": 60, "fps": 20, "hit": [[]], "loop": true, "cell": [48, 48], "frames": [24]}
+"badge-warded": {"staff": "몬스터", "skill": "보호막", "part": "결정 배지", "target": "foe", "anchor": "badge", "z": 60, "fps": 20, "hit": [[]], "loop": true, "cell": [48, 48], "frames": [24]},
+"bloom-leaf-blade": {"staff": "이상해씨", "skill": "잎날 가르기", "part": "잎날로 베기", "target": "foe", "anchor": "center", "z": 30, "fps": 30, "hit": [[300], [300, 400], [300, 400, 520]], "frames": [30, 33, 35]},
+"bloom-vine-whip": {"staff": "이상해씨", "skill": "덩쿨 채찍", "part": "휘감아 조이기", "target": "foe", "anchor": "center", "z": 30, "fps": 30, "hit": [[460], [460], [460]], "frames": [34, 34, 34]},
+"bloom-photosynthesis": {"staff": "이상해씨", "skill": "광합성", "part": "햇살 받아 회복", "target": "owner", "anchor": "center", "z": 30, "fps": 30, "hit": [[480], [480], [480]], "frames": [40, 40, 40]},
+"dusk-possession": {"staff": "볼드모트", "skill": "빙의", "part": "마력 결정이 맺힘", "target": "owner", "anchor": "center", "z": 30, "fps": 30, "hit": [[440], [440], [440]], "frames": [32, 32, 32]},
+"dusk-crucio": {"staff": "볼드모트", "skill": "크루시오", "part": "붉은 번개와 가시 고리", "target": "foe", "anchor": "center", "z": 30, "fps": 30, "hit": [[300], [300], [300]], "frames": [32, 32, 32]},
+"dusk-crucio-tick": {"staff": "볼드모트", "skill": "크루시오", "part": "턴마다 욱신거림", "target": "foe", "anchor": "center", "z": 30, "fps": 30, "hit": [[130], [130], [130]], "frames": [15, 15, 15]},
+"dusk-imperio": {"staff": "볼드모트", "skill": "임페리오", "part": "거울로 받아 되쏘기", "target": "owner", "anchor": "center", "z": 30, "fps": 30, "hit": [[360], [360], [360]], "frames": [33, 33, 33]},
+"dusk-imperio-hit": {"staff": "볼드모트", "skill": "임페리오", "part": "되돌아온 공격", "target": "foe", "anchor": "center", "z": 30, "fps": 30, "hit": [[130], [130], [130]], "frames": [26, 26, 26]},
+"badge-tormented": {"staff": "볼드모트", "skill": "크루시오", "part": "고통 배지", "target": "foe", "anchor": "badge", "z": 60, "fps": 20, "hit": [[], [], []], "loop": true, "cell": [48, 48], "frames": [24, 24, 24]}
 }

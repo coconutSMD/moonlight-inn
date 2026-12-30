@@ -12,6 +12,7 @@ const shows = html.match(/const STAFF_FX_SHOWS=\[[\s\S]*?\n\];/)[0];
 const plan = html.match(/function staffFxPlan[\s\S]*?\n\}\n/)[0];
 const {place, SHOWS, staffFxPlan} = new Function(`${part}\n${buffs}\n${shows}\n${plan}
   return {place:placeStaffFx,SHOWS:STAFF_FX_SHOWS,staffFxPlan};`)();
+const logic=html.match(/\/\/ ===== LOGIC START =====([\s\S]*?)\/\/ ===== LOGIC END =====/)[1];
 const folder = path.join(root, 'dev/img/staff-fx');
 const {clips, foes} = JSON.parse(fs.readFileSync(path.join(folder, 'clips.json'), 'utf8'));
 
@@ -30,8 +31,8 @@ for (const [name, clip] of Object.entries(clips)) {
   }
 }
 assert.deepEqual([...files], []);
-assert.equal(Object.keys(clips).length,69);
-assert.equal(Object.values(clips).reduce((n,c)=>n+c.frames.length,0),187);
+assert.equal(Object.keys(clips).length,78);
+assert.equal(Object.values(clips).reduce((n,c)=>n+c.frames.length,0),214);
 assert.equal(foes.length, 44);
 assert(foes.every(([l, t, r, b]) => l >= 0 && t >= 0 && l < r && t < b && r <= 256 && b <= 256));
 
@@ -47,14 +48,14 @@ for (const [grade, staff, skill, line] of SHOWS) for (const star of [1, 2, 3]) {
   }
 }
 assert.deepEqual(Object.keys(clips).filter(name => !seen.has(name)), []);
-assert.equal(new Set(SHOWS.filter(show => !['함께','효과'].includes(show[0])).map(show => show[1])).size, 21);
+assert.equal(new Set(SHOWS.filter(show => !['함께','효과'].includes(show[0])).map(show => show[1])).size, 22);
 
 for (const [id, name] of [['hero3', '맹구'], ['hero4', '굼바']]) {
   const scenes = SHOWS.filter(row => row[3].startsWith(id + '-'));
   assert.deepEqual(scenes.map(row => row[1]), [name, name]);
 }
 
-// 직원 전투에서 알림이 뜨는 스킬마다 장면이 있다. 전용 그림이 없는 스킬만 빠진다.
+// 실제 직원 스킬 이름과 연출이 누락 없이 일치한다.
 {
   const cues = new Function(html.match(/const STAFF_FX_CUES=new Map\(\[[\s\S]*?\]\)\);/)[0] + 'return STAFF_FX_CUES;')();
   const rules = html.match(/function staffStart\(s\)[\s\S]*?(?=\n\/\* DEV_ONLY_END \*\/)/)[0];
@@ -69,19 +70,29 @@ for (const [id, name] of [['hero3', '맹구'], ['hero4', '굼바']]) {
     const aid={block,enemy:{},team:{knight:{hp:100},bear:{hp:100}}};
     assert.deepEqual(held({aid}).map(row=>row.name),[id==='knight'?'badge-shielded':'badge-pillowed']);
   }
-  const said = new Set([...rules.matchAll(/(?:strike|heal|say|staffStrike|staffHeal)\((?:[^;\n]*?,)?'([^']+)'/g)].map(hit => hit[1]));
-  const noArt = ['잎날 가르기', '덩쿨 채찍', '광합성', '크루시오', '빙의 +1', '임페리오'];
+  const said = new Set([...rules.matchAll(/(?:strike|heal|say|staffStrike|staffHeal)\((?:[^;\n]*?,)?'([^']+)'/g)].map(hit => hit[1].replace(/ [−+]\d+$/, '')));
   assert(said.size > 30, String(said.size));
-  assert.deepEqual([...said].filter(title => !cues.has(title) && !noArt.includes(title)), []);
+  assert.deepEqual([...said].filter(title => !cues.has(title)), []);
   assert.deepEqual([...cues.keys()].filter(title => !said.has(title)), []);
   for (const {title, id, plan} of cues.values()) {
     assert(rules.includes('p.' + id), title);
     for (const name of plan.split(/[>&!]/)) assert(!name || clips[name], title + ' ' + name);
   }
 
-  // 실제 전투 문구로 말한 직원만 고른다. 별도 그림이 없는 스킬과 효과 수치도 포함한다.
-  const logic=html.match(/\/\/ ===== LOGIC START =====([\s\S]*?)\/\/ ===== LOGIC END =====/)[1];
+  // 실제 전투 문구로 말한 직원만 고른다. 효과 수치가 붙은 문구도 포함한다.
   const staff=new Function(logic+'\nreturn STAFF_BY_ID;')();
+  const sheets=new Function('STAFF_FX_CUES',logic+'\n'+html.match(/function staffFxSheets\([\s\S]*?\n\}/)[0]+
+    'return staffFxSheets;')(cues);
+  for(const [lv,star] of [[1,1],[39,3],[40,1],[59,2],[60,1],[99,2],[100,1],[100,2],[100,3]]){
+    const list=sheets({team:{dusk:{lv,star}}});
+    const expected=['dusk-possession'];
+    if(lv>=40)expected.push('dusk-crucio','badge-tormented','dusk-crucio-tick');
+    if(lv>=60)expected.push('dusk-imperio','dusk-imperio-hit');
+    if(lv>=100&&star>=2)expected.push('dusk-eclipse');
+    assert.deepEqual(list.map(s=>s.name).sort(),expected.sort());
+    assert(list.every(s=>s.star===star));
+  }
+  assert.equal(play(['빙의 +1'],{team:{dusk:{star:1}}})[0].first,'dusk-possession');
   const methods=html.slice(html.indexOf('    showStaffStep('),html.indexOf('/* DEV_ONLY_END */\n    allyShelf('));
   const signals=html.slice(html.indexOf('const STAFF_FX_GUARDS='),html.indexOf('const STAFF_FX_SHOWS='));
   const {Slots,owner,lines,narrate,row,paper,wrap,round}=new Function('STAFF_FX_CUES','STAFF_BY_ID',signals+
@@ -210,6 +221,7 @@ assert(!/img\/staff-fx/.test(html.match(/const ASSET_HASH=[\s\S]*?\n/)[0]));
 // 발동과 지속 표시의 수명이 다르다. 재그리기에서는 한 번 나온 기술을 되풀이하지 않는다.
 {
   const signals=html.slice(html.indexOf('const STAFF_FX_CUES='),html.indexOf('const STAFF_FX_SHOWS='));
+  const staffRound=new Function(logic+'\nreturn staffRound;')();
   const {round,plan,impact,mark,sync,held,buffs,applyBuffs}=new Function(signals+
     'return {round:staffFxRound,plan:playStaffFxCues,impact:staffFxImpact,mark:staffFxMark,sync:staffFxSync,'+
     'held:staffFxHeld,buffs:STAFF_FX_BUFFS,applyBuffs:staffFxBuffs};')();
@@ -265,6 +277,50 @@ assert(!/img\/staff-fx/.test(html.match(/const ASSET_HASH=[\s\S]*?\n/)[0]));
     assert.deepEqual(round(scene,aid,0).filter(s=>s.notes.length).map(s=>s.cues[0].marks),[['badge-burning'],['badge-cheered']]);
     aid.enemy.poison=1;
     assert.equal(round(scene,aid,0)[0].cues[0].first,'sesame-spice-tick');
+    // 실제 전투 계산이 낸 5·6·7턴 문구로 배지를 한 번만 켜고 마지막 타격에서 끈다.
+    scene.staffHeld.clear();played.length=0;
+    const dusk={star:1,lv:60,atk:100,hp:200};
+    const fight=scene.b={phase:'player',stage:5,hp:500,shield:0,foe:{hp:5000},
+      aid:{team:{dusk},enemy:{full:5000,dot:0},max:500,block:0}};
+    let active;
+    for(const t of [5,6,7]){
+      const a=fight.aid;
+      a.turn=t;a.notes=[];
+      staffRound(fight,20,()=>1);
+      assert.deepEqual(a.notes,['크루시오 −50']);
+      assert.equal(a.enemy.dot,7-t);
+      turn(a.notes[0]);
+      const [step]=round(scene,a,0);
+      const name=t===5?'dusk-crucio':'dusk-crucio-tick';
+      assert.equal(step.cues[0].first,name);
+      const {events}=cast(step);
+      const marks=events.filter(e=>e.name==='badge-tormented');
+      if(t===5){
+        assert.equal(marks.length,1);assert.equal(marks[0].at,32*1000/30*.7);
+        active=scene.staffHeld.get('badge-tormented');
+        assert(active?.run);
+      }else if(t===6){
+        assert.equal(marks.length,0);
+        assert.equal(scene.staffHeld.get('badge-tormented'),active);
+      }else{
+        assert.deepEqual(marks,[{at:130,name:'badge-tormented',star:0}]);
+        assert(!scene.staffHeld.has('badge-tormented'));
+      }
+      impact(scene,scene.current,500);
+      const restore=held(JSON.parse(JSON.stringify(fight)));
+      assert.deepEqual(restore.map(e=>e.name),a.enemy.dot?['badge-tormented']:[]);
+      sync(scene,restore,()=>true);
+      if(a.enemy.dot)assert.equal(scene.staffHeld.get('badge-tormented'),active);
+    }
+    assert.deepEqual(played.map(p=>p.name),motion?
+      ['dusk-crucio','badge-tormented','dusk-crucio-tick','dusk-crucio-tick']:['badge-tormented']);
+    played.length=0;turn('빙의 +1 · 임페리오 −20');
+    const reflect=round(scene,fight.aid,0)[0];
+    cast(reflect);
+    if(motion){
+      assert.deepEqual(played.map(p=>p.name),['dusk-possession','dusk-imperio','dusk-imperio-hit']);
+      assert.equal(played[2].options.at-played[1].options.at,520);
+    }
     // F등급, 직원이 없는 E등급, 쓰러진 직원과 함께한 E등급.
     for(const fixture of [{},{effects:{}},{effects:{},aid:{fallen:true,team:{}}}]){
       const b=scene.b=fixture;
