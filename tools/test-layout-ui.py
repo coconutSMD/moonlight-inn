@@ -2757,12 +2757,12 @@ def check_staff_page(browser, url):
             return [bounds(face), bounds(bg), bounds(label), parts.indexOf(bg) < parts.indexOf(face)];
         });
         return {size:[bar.width, bar.height], bottom:(scene.H - 8 - box.top) / unit,
-                empty:images('partyVacant').map(bounds), scenes:images('partyScene').length, crew};
+                empty:images('partyVacant').length, locks:images('partyLocked').map(bounds), scenes:images('partyScene').length, crew};
     }""")
-    # 두 명이 정원인 모험지에서도 칸은 다섯 개다. 물음표와 전용 배경은 같은 자리에 겹치지 않는다.
+    # 두 명을 채우면 나머지 세 칸에는 자물쇠만 보인다.
     assert layout['size'] == [448 * 8, 96 * 8] and layout['scenes'] == 2, layout
-    assert len(layout['empty']) == 3, layout
-    for i, (x, *_) in enumerate(layout['empty'], start=2):
+    assert layout['empty'] == 0 and len(layout['locks']) == 3, layout
+    for i, (x, *_) in enumerate(layout['locks'], start=2):
         assert abs(x - (56 + 84 * i)) <= 1, layout
     for i, (face, bg, label, behind) in enumerate(layout['crew']):
         assert behind and all(abs(b[0] - (56 + 84 * i)) <= 1 for b in (face, bg, label)), layout
