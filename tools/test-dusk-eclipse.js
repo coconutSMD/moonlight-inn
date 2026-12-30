@@ -31,7 +31,7 @@ const v={ratio:1},b={phase:'enemy',hp:100,stage:5,shield:0,effects:{},foe:{hp:50
 let ultimate=true,reflect=false;
 const reflected=[];
 const env={
-  Phaser:{Scene:class{}},state:{battle:b},battleView:v,btGame:()=>({battle:b}),btLab:null,btLesson:null,
+  Phaser:{Scene:class{}},syncCrewSpot:noop,state:{battle:b},battleView:v,btGame:()=>({battle:b}),btLab:null,btLesson:null,
   tab:'battle',document,asset:s=>s,musicContext:null,effectGain:null,effectVolume:75,syncMusic:noop,
   setTimeout:(fn,ms)=>ms===4500?(timer=fn):(frame=fn),
   clearTimeout:id=>{if(id===timer)timer=null;if(id===frame)frame=null;},BATTLE_SKILL:new Set(),
@@ -45,7 +45,7 @@ const env={
 };
 const test=new Function(...Object.keys(env),read('function btDragonIntro(','function btSync(')+
   read('function btClip(','/* ---- modals ---- */')+
-  '\nstaffFxSettle=()=>{};return {Scene:btScene(battleView),btDragonIntro,btDuskCast};')(...Object.values(env));
+  '\nstaffFxSettle=()=>{};return {Scene:btScene(battleView),btDragonIntro,btDuskCast,pace:STAFF_PACE};')(...Object.values(env));
 const scene=new test.Scene();
 Object.assign(scene,{
   b,page:'fight',access:{},input:{enabled:true},host:{isConnected:true,append:noop},
@@ -73,7 +73,8 @@ function finishStaff(){
   assert(!scene.delay&&scene.busy);
   hidden=true;scene.advanceStaffStep(step.at+5000);assert.equal(scene.staffStep,step);
   hidden=false;scene.advanceStaffStep(6000);assert(!scene.delay);
-  scene.advanceStaffStep(6000+step.duration);
+  scene.advanceStaffStep(6000+step.duration/test.pace-1);assert.equal(scene.staffStep,step);
+  scene.advanceStaffStep(6001+step.duration/test.pace);
   assert(!scene.staffStep&&scene.delay&&scene.busy);
 }
 function end(){

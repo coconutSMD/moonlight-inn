@@ -263,6 +263,15 @@ const reload=s=>sim.parseSave(JSON.stringify(s));
   assert.equal(sim.dragonIntroDue(again),false);
   assert.equal(sim.newState().dragonIntroSeen,false);
 }
+// 편성 버튼은 아직 동료를 데려간 적 없는 저장에만 한 번 비춘다.
+{
+  const s=sim.newState();
+  assert.equal(s.crewSpotSeen,false);
+  delete s.crewSpotSeen;
+  assert.equal(reload(s).crewSpotSeen,false);
+  s.crewSpotSeen=true;
+  assert.equal(reload(s).crewSpotSeen,true);
+}
 function fresh(learned=[]){
   const s=sim.newState();
   s.inn=6;s.welcomeLevels=[2,3,5]; // 불러올 때 이미 수령한 웰컴 보상을 전투 보상으로 세지 않는다.

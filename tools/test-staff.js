@@ -723,6 +723,8 @@ for(const crew of [[],['novice']]){
     assert.equal(pass(s).hit,0);expired(b.aid,'wolf');
     const next=pass(reload(s));
     assert(next.assist.includes('경계의 울음'));assert(next.hit>0);
+    // 약해진 만큼은 보호막이 막은 피해로 세지 않는다.
+    assert.equal(next.blocked,0);
   }
   // 할퀴기·독니·가루 뿌리기는 지속 피해만 주어도 공격이다.
   for(const [n,stage,turn] of [[7,5,5],[13,5,4],[18,4,5]]){

@@ -93,11 +93,11 @@ for (const [id, name] of [['hero3', '맹구'], ['hero4', '굼바']]) {
     assert(list.every(s=>s.star===star));
   }
   assert.equal(play(['빙의 +1'],{team:{dusk:{star:1}}})[0].first,'dusk-possession');
-  const methods=html.slice(html.indexOf('    showStaffStep('),html.indexOf('/* DEV_ONLY_END */\n    allyShelf('));
+  const methods=html.slice(html.indexOf('    paintAllyLight('),html.indexOf('/* DEV_ONLY_END */\n    allyShelf('));
   const signals=html.slice(html.indexOf('const STAFF_FX_GUARDS='),html.indexOf('const STAFF_FX_SHOWS='));
-  const {Slots,owner,lines,narrate,row,paper,wrap,round}=new Function('STAFF_FX_CUES','STAFF_BY_ID',signals+
+  const {Slots,owner,lines,narrate,row,paper,wrap,round,pace}=new Function('STAFF_FX_CUES','STAFF_BY_ID',signals+
     'const v={},battleView=v,clamp=(x,l,r)=>Math.max(l,Math.min(r,x));return {owner:staffNoticeOwner,lines:STAFF_LINES,'+
-    'narrate:staffNarration,row:staffBubbleRow,paper:staffPaperBox,wrap:staffPaperLines,round:staffFxRound,Slots:class{'+methods+'}};')(cues,staff);
+    'narrate:staffNarration,row:staffBubbleRow,paper:staffPaperBox,wrap:staffPaperLines,round:staffFxRound,pace:STAFF_PACE,Slots:class{'+methods+'}};')(cues,staff);
   const team=Object.fromEntries([...staff.keys()].map(id=>[id,{star:3}]));
   for(const note of said)assert.ok(owner(note,team),note);
   assert.equal(owner('깜빡한 주문 −255',team),'wizard');
@@ -138,8 +138,13 @@ for (const [id, name] of [['hero3', '맹구'], ['hero4', '굼바']]) {
     }
   }
   assert.equal(placement.size,3);
-  const slot=()=>({y:100,side:60,pic:{y:100},glow:{visible:false,
+  // 도는 빛은 그린 점만 모은다. 테두리 밖으로 벗어나지 않고 시간이 지나면 자리를 옮긴다.
+  const light=()=>({dots:[],frame:0,clear(){this.dots=[];this.frame=0;return this;},setAlpha(a){this.alpha=a;return this;},
+    fillStyle(){return this;},fillCircle(x,y){this.dots.push([x,y]);return this;},
+    lineStyle(){return this;},strokeRect(){this.frame++;return this;}});
+  const slot=()=>({y:100,side:60,pic:{y:100},light:light(),glow:{visible:false,
     setVisible(x){this.visible=x;return this;},setAlpha(a){this.alpha=a;}}});
+  assert(pace>0&&pace<1);
   // 실제로 쓰는 타이머를 한 번씩 마친다. 다른 직원이나 적은 그 전에는 시작할 수 없다.
   for(const motion of [true,false]){
     const scene=new Slots(),one=slot(),two=slot(),spare=slot(),shown=[],playing=new Set();
@@ -173,16 +178,25 @@ for (const [id, name] of [['hero3', '맹구'], ['hero4', '굼바']]) {
       for(const slot of scene.allySlots.values()){
         assert.equal(slot.glow.visible,slot===target);
         assert.equal(slot.pic.y<slot.y,motion&&slot===target);
+        assert.equal(slot.light.dots.length>0,motion&&slot===target);
+        assert.equal(slot.light.frame>0,!motion&&slot===target);
+        for(const [x,y] of slot.light.dots)assert(Math.abs(Math.max(Math.abs(x),Math.abs(y))-slot.side/2)<1e-6);
       }
-      scene.advanceStaffStep(start+step.duration-1);
-      assert.equal(scene.staffStep,step);
+      const before=target.light.dots.at(-1);scene.advanceStaffStep(start+260);
+      if(motion)assert.notDeepEqual(target.light.dots.at(-1),before);
+      // 화면에서는 그림의 원래 길이보다 천천히 끝난다.
+      const end=start+step.duration/pace;
       scene.advanceStaffStep(start+step.duration+10);
+      assert.equal(scene.staffStep,step);
+      scene.advanceStaffStep(end-1);
+      assert.equal(scene.staffStep,step);
+      scene.advanceStaffStep(end+10);
     }
     assert.equal(enemy,1);
     assert.equal(playing.size,0);
     assert.equal(scene.staffSignals.size,0);
     assert(!scene.staffStep);
-    for(const {pic,glow,y} of scene.allySlots.values())assert(!glow.visible&&pic.y===y);
+    for(const {pic,glow,light,y} of scene.allySlots.values())assert(!glow.visible&&pic.y===y&&!light.dots.length&&!light.frame);
     for(const skip of [true,false]){
       scene.current={enemy:true,action:{staff:{...staff,notes:[],skip,enemyText:''}},clips:[]};
       assert.equal(round(scene,a,0).length,0);
@@ -214,7 +228,7 @@ const put = (names, roof) => place(names.map(pick), body, roof);
 
 // 공개판에는 그림도 코드도 없다.
 const open = html.replace(/^[^\S\n]*(?:\/\*|<!--) DEV_ONLY_START (?:\*\/|-->)\n[\s\S]*?^[^\S\n]*(?:\/\*|<!--) DEV_ONLY_END (?:\*\/|-->)\n/gm, '');
-const leaked=open.match(/staff-?fx|btLab|allyGlow|staffSignals|lightStaffNotes|staffBubble|staffSpeech|STAFF_LINES|staffNarration/i);
+const leaked=open.match(/staff-?fx|btLab|allyGlow|paintAllyLight|STAFF_PACE|staffSignals|lightStaffNotes|staffBubble|staffSpeech|STAFF_LINES|staffNarration/i);
 assert(!leaked, '공개판에 남은 직원 연출 '+leaked?.[0]);
 assert(!fs.existsSync(path.join(root, 'img/staff-fx')) && !/staff-?fx/i.test(fs.readFileSync(path.join(root, 'index.html'), 'utf8')));
 assert(!/img\/staff-fx/.test(html.match(/const ASSET_HASH=[\s\S]*?\n/)[0]));

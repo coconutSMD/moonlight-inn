@@ -842,7 +842,7 @@ def open_ticket_page(browser, url, *, capture=False, realtime=False, **extra):
         const ids=extra.discovered??['dodoring','bami','haeba','puru','dor','solpangu'];
         localStorage.setItem('test:codex:moonlight-inn-v1:dev:confirmed-release','999.0/999.0');
         localStorage.setItem('test:codex:dev:moonlight-inn-v1', JSON.stringify({
-            v:1,season:1,innkeeper:'솔잎',inn:6,gold:4500,boardBuilt:true,battleGuideDone:true,...extra,
+            v:1,season:1,innkeeper:'솔잎',inn:6,gold:4500,boardBuilt:true,battleGuideDone:true,crewSpotSeen:true,...extra,
             examGiftClaimed:true,examGiftMaterialsClaimed:true,welcomeLevels:[2,3,5],
             heroes:{},parties:[],guests:[],openingCue:'',dodoringLetter:'read',nextGuest:1e12,lastSeen:Date.now(),
             discovered:ids,guestWorld:{introduced:ids,guestbookGuide:'read',itemGuide:'read',merchantGuide:'read',preferenceGuide:'read',...extra.guestWorld}
@@ -3603,6 +3603,112 @@ def check_dev_battle_start(browser, url):
         control.evaluate('b=>b.click()')
     expect(page.locator('#team-title')).to_have_text('동료 편성')
     expect(page.locator('[data-staff=crew-pirate]')).to_be_enabled()
+    ctx.close()
+
+
+def check_crew_spot(browser, url):
+    """동료 자리가 열린 첫 전투 준비에서 편성 버튼만 한 번 비추고 설명은 붙이지 않는다."""
+    ctx, page, _ = open_ticket_page(browser, url, realtime=True, crewSpotSeen=False, staff={'pirate': {}})
+    spot = page.locator('#upgrade-guide')
+    controls = page.locator('div.battle-access')
+
+    def seen():
+        return page.evaluate("JSON.parse(localStorage.getItem('test:codex:dev:moonlight-inn-v1')).crewSpotSeen===true")
+
+    def prepare():
+        button = controls.get_by_text('전투 준비', exact=True).first
+        expect(button).to_be_enabled(timeout=30000)
+        button.evaluate('b=>b.click()')
+
+    def center():
+        box = page.evaluate("""() => {
+            const g=document.querySelector('#upgrade-guide'),r=g.getBoundingClientRect(),v=k=>parseFloat(g.style.getPropertyValue(k));
+            return {x:r.left+v('--x')+v('--w')/2,y:r.top+v('--y')+v('--h')/2,w:v('--w'),h:v('--h')};
+        }""")
+        assert box['w'] >= 40 and box['h'] >= 20, box
+        return box
+
+    page.locator('#tabs [data-tab=battle]').tap()
+    expect(controls.get_by_text('전투 준비', exact=True).first).to_be_enabled(timeout=30000)
+    expect(spot).to_be_hidden()
+    prepare()
+    expect(spot).to_be_visible()
+    assert not page.evaluate("[...document.querySelectorAll('#upgrade-guide *')].some(e=>e.innerText?.trim()&&e.offsetWidth)")
+    assert not seen()
+    # 나갔다 오면 누를 때까지 다시 비춘다.
+    page.locator('#tabs [data-tab=staff]').evaluate('b=>b.click()')
+    expect(spot).to_be_hidden()
+    page.locator('#tabs [data-tab=battle]').tap()
+    prepare()
+    expect(spot).to_be_visible()
+    box = center()
+    page.touchscreen.tap(box['x'], box['y'])
+    expect(page.locator('#team-title')).to_have_text('동료 편성')
+    expect(spot).to_be_hidden()
+    assert seen()
+    page.reload()
+    expect(page.locator("#loading")).to_be_hidden(timeout=30000)
+    page.locator('#tabs [data-tab=battle]').tap()
+    prepare()
+    expect(controls.get_by_text('편성', exact=True)).to_be_enabled()
+    page.wait_for_timeout(500)
+    expect(spot).to_be_hidden()
+    ctx.close()
+
+
+def check_battle_touch_release(browser, url):
+    """창 위에서 끝난 터치를 놓쳐도 창을 닫으면 전투 화면을 바로 누를 수 있다."""
+    now = int(datetime.now(timezone.utc).timestamp() * 1000)
+    battle = dict(site="sort-loot", stage=1, phase="player", cleared={}, board=[None]*70,
+                  queue=[], pendingChests=[], mana=0, regenAt=now, turnSummons=4,
+                  hp=10, shield=0, used=0, foe={"name": "뿔토끼", "hp": 230}, skills=[], offer="",
+                  doping=0, focus=0, reward=None)
+    ctx, page, _ = open_ticket_page(browser, url, realtime=True, innTickets=2, battle=battle)
+    if not page.evaluate('!!window.Phaser'):
+        page.add_script_tag(url=page.evaluate("new URL('lib/phaser.min.js?v=3.90.0', document.baseURI).href"))
+    page.evaluate("""() => {
+        Phaser.Game = class extends Phaser.Game {
+            constructor(config) { super(config); window.touchGame = this; }
+        };
+    }""")
+    page.locator('#tabs [data-tab=battle]').tap()
+    button = page.locator('div.battle-access').get_by_text('이어하기', exact=True).first
+    expect(button).to_be_enabled(timeout=30000)
+    button.evaluate('b=>b.click()')
+    expect(page.locator('button[aria-label^="소환,"]')).to_be_enabled(timeout=30000)
+    page.wait_for_timeout(1200)
+
+    # 아이패드처럼 터치마다 새 번호를 쓴다. 막히지 않은 touchend 뒤에만 click이 온다.
+    def tap(x, y):
+        page.evaluate("""async ([x,y]) => {
+            const id=window.touchCount=(window.touchCount||1000)+1,el=document.elementFromPoint(x,y);
+            const touch=new Touch({identifier:id,target:el,clientX:x,clientY:y,pageX:x,pageY:y});
+            const fire=(name,on)=>el.dispatchEvent(new TouchEvent(name,{bubbles:true,cancelable:true,
+                touches:on?[touch]:[],targetTouches:on?[touch]:[],changedTouches:[touch]}));
+            fire('touchstart',true);await new Promise(done=>setTimeout(done,40));
+            if(fire('touchend',false)&&el.isConnected&&el.tagName!=='CANVAS')(el.closest('button')||el).click();
+            await new Promise(done=>setTimeout(done,80));
+        }""", [x, y])
+
+    # 화면에 그려진 소환 버튼의 자리.
+    summon = page.evaluate("""() => {
+        const scene=window.touchGame.scene.getScene('Battle'),b=scene.buttons.find(b=>b.action==='summon');
+        const box=window.touchGame.canvas.getBoundingClientRect();
+        return [box.left+b.x*box.width/scene.W,box.top+b.y*box.height/scene.H];
+    }""")
+    dialog = page.locator('#time-confirm')
+    tap(*summon)
+    expect(dialog).to_be_visible()
+    for _ in range(4):
+        tap(*summon)
+    expect(dialog).to_be_visible()
+    page.wait_for_timeout(500)
+    cancel = dialog.locator('.lf-cancel').bounding_box()
+    tap(cancel['x'] + cancel['width']/2, cancel['y'] + cancel['height']/2)
+    expect(dialog).to_have_count(0)
+    page.wait_for_timeout(500)
+    tap(*summon)
+    expect(dialog).to_be_visible()
     ctx.close()
 
 
@@ -6915,6 +7021,8 @@ if __name__ == "__main__":
         check_staff_looks(browser, url)
         check_piece_ticket(browser, url)
         check_dev_battle_start(browser, url)
+        check_crew_spot(browser, url)
+        check_battle_touch_release(browser, url)
         check_battle_badge_restore(browser, url)
         check_battle_chain(browser, url)
         check_e_boss_entry(browser, url)
