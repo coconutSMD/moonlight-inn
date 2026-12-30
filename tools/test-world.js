@@ -73,6 +73,11 @@ assert.deepStrictEqual(api.innArtSize(1), { w: 320, h: 256 });
 if (api.PUBLIC !== undefined) {
   // 7·8레벨 손님 8명이 모든 성장 단계에서 숙박·온천·식당에서 실제 그림을 사용할 수 있어야 한다.
   const world = JSON.parse(html.match(/^const WORLD=(.*);$/m)[1]);
+  const pins = require('./inn8-images.json');
+  for (const [file, pin] of Object.entries(pins)) {
+    assert.ok(html.includes('https://moonlight-inn-images-test.coconutsmd.workers.dev/'+pin+'/'+file+'?h='+pin.slice(0,8)),file);
+    assert.ok(fs.existsSync(path.join(__dirname, '..', 'dev', file)),file);
+  }
   for (const [guest, cards] of [['sleepy-duck', 12], ['dulian', 12], ['hamtori', 12], ['jweri', 10], ['kamo', 12], ['ollu', 12], ['rangcho', 10], ['sutkong', 12]]) {
     const person = api.GUESTS.find(g => g.id === guest);
     const level=['kamo','ollu','rangcho','sutkong'].includes(guest)?8:7;
@@ -82,7 +87,7 @@ if (api.PUBLIC !== undefined) {
     for (const id of [guest, guest+'-2', guest+'-3']) {
       assert.ok(world.guests[id] && world.hotSpring.guests[id] && world.restaurant.guests[id], id);
       for (const asset of [`guests/${id}/portrait.webp`, `hot-spring/soak-${id}.webp`, `restaurant/dining/${id}.webp`]) {
-        assert.ok(fs.existsSync(path.join(__dirname, '..', 'img', asset)), asset);
+        assert.ok(pins['img/'+asset] || fs.existsSync(path.join(__dirname, '..', 'img', asset)), asset);
       }
     }
   }
@@ -107,19 +112,23 @@ if (api.PUBLIC !== undefined) {
   restaurant.discovered = restaurant.guestWorld.introduced = ['dulian'];
   assert.strictEqual(api.adventureRankOpen(restaurant, 'D'), true);
   assert.strictEqual(api.PUBLIC, true, '루트 index.html은 공개판이어야 해요');
-  assert.strictEqual(api.BATTLE_SITES.length, 18, '공개판 직접 전투는 F등급 18곳까지만 열려요');
+  assert.strictEqual(api.BATTLE_SITES.length, 39, '주인 전투 F 18곳과 E 21곳');
   assert.strictEqual(api.staffOpen(restaurant), false);
   assert.strictEqual(api.staffOpen({...restaurant,inn:8,staffTrial:true}), false);
-  assert.strictEqual(api.BATTLE_SKILLS.length, 15);
+  assert.strictEqual(api.BATTLE_SKILLS.length, 31);
+  assert.ok(api.BATTLE_SITES.slice(18).every(site=>site.rank==='E'));
+  assert.strictEqual(api.BATTLE_SITES.at(-1).id,'first-commission');
   assert.strictEqual(api.BATTLE_SUMMON_LIMIT, 20);
   assert.deepStrictEqual([1,2,3,4,5].map(api.battleManaPrize), [10,10,10,15,10]);
   assert.deepStrictEqual(Object.values(api.PLAYER_ADVENTURE_COST), [3,5,7,9,10]);
   assert.deepStrictEqual(Object.values(api.PLAYER_ADVENTURE_EXP), [150,200,250,300,300]);
-  assert.doesNotMatch(html, /E_ENEMIES|E_MOVES|FROST_FOE|turnDragon\(|dragonIntroDue|STAFF_BY_ID|staffRound\(|직원 해금|E등급부터|img\/encounters\/|img\/staff-fx\//);
-  assert.doesNotMatch(html, /DRAW_SCENES\.staff|\bart\.staff\b|img\/staff-info\/|drawStaffFromShop\(/, '게시판과 상점이 개발판 전용 직원 화면을 참조하면 안 돼요');
-  for (const art of ['staff-info', 'staff-fx', 'shop/staff-dummy', 'shop/icon-staff.webp', 'shop/feature/moon-orchard.webp',
-      'shop/feature/dusk-summon.webp', 'shop/feature/dusk-summon.mp4']) {
-    assert.ok(!fs.existsSync(path.join(__dirname, '..', 'img', art)), '공개판에서 직원 그림 제외: ' + art);
+  assert.doesNotMatch(html, /completeDevRankF|staff-dummy|dev-staff-(?:show|legend|fx)|레전드 확정 뽑기|STAFF_FX_SHOWS|openStaffFxLab|drawStaffFxLab/);
+  assert.ok(!fs.existsSync(path.join(__dirname, '..', 'img/shop/staff-dummy')));
+  for (const name of ['E_ENEMIES','E_MOVES','dragonIntroDue','STAFF_BY_ID','drawStaffFromShop','staffRound','다음 모험은 준비 중이에요.'])
+    assert.ok(html.includes(name),name);
+  for (const art of ['staff-info','staff-fx/clips.json','shop/icon-staff.webp','shop/feature/moon-orchard.webp',
+      'shop/feature/dusk-summon.webp','shop/feature/dusk-summon.mp4','encounters/e-dragon.mp4','battle/keeper-skills/tiles.webp']) {
+    assert.ok(fs.existsSync(path.join(__dirname, '..', 'img', art)), '공개판 자료 ' + art);
   }
   const versions = api.NEWS.map(news => news.v);
   // 다섯 개 제한(NEWS_KEEP)은 이 규칙이 들어간 공개판부터 확인한다.

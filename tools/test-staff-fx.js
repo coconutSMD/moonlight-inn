@@ -1,4 +1,4 @@
-// 직원 스킬 이펙트: 그림과 목록, 보기 차례, 놓는 자리, 공개판 제외. 실행: node tools/test-staff-fx.js
+// 직원 스킬 이펙트: 그림과 목록, 보기 차례, 놓는 자리, 공개판 적용. 실행: node tools/test-staff-fx.js
 const assert = require('node:assert/strict');
 const crypto = require('node:crypto');
 const fs = require('node:fs');
@@ -58,7 +58,7 @@ for (const [id, name] of [['hero3', '맹구'], ['hero4', '굼바']]) {
 // 실제 직원 스킬 이름과 연출이 누락 없이 일치한다.
 {
   const cues = new Function(html.match(/const STAFF_FX_CUES=new Map\(\[[\s\S]*?\]\)\);/)[0] + 'return STAFF_FX_CUES;')();
-  const rules = html.match(/function staffStart\(s\)[\s\S]*?(?=\n\/\* DEV_ONLY_END \*\/)/)[0];
+  const rules = html.match(/function staffStart\(s\)[\s\S]*?(?=\nconst BATTLE_ATTACK=)/)[0];
   const play = new Function('STAFF_FX_CUES', html.match(/function staffFxCues\([\s\S]*?\n\}/)[0] + 'return staffFxCues;')(cues);
   const held = new Function(html.match(/function staffFxHeld\([\s\S]*?\n\}/)[0] + 'return staffFxHeld;')();
   for(const [title,id,turn] of [['덫 놓기','hunter',4],['대신 밟히기','hero4',7]]){
@@ -93,7 +93,7 @@ for (const [id, name] of [['hero3', '맹구'], ['hero4', '굼바']]) {
     assert(list.every(s=>s.star===star));
   }
   assert.equal(play(['빙의 +1'],{team:{dusk:{star:1}}})[0].first,'dusk-possession');
-  const methods=html.slice(html.indexOf('    paintAllyLight('),html.indexOf('/* DEV_ONLY_END */\n    allyShelf('));
+  const methods=html.slice(html.indexOf('    paintAllyLight('),html.indexOf('    allyShelf('));
   const signals=html.slice(html.indexOf('const STAFF_FX_GUARDS='),html.indexOf('const STAFF_FX_SHOWS='));
   const {Slots,owner,lines,narrate,row,paper,wrap,round,pace}=new Function('STAFF_FX_CUES','STAFF_BY_ID',signals+
     'const v={},battleView=v,clamp=(x,l,r)=>Math.max(l,Math.min(r,x));return {owner:staffNoticeOwner,lines:STAFF_LINES,'+
@@ -226,11 +226,12 @@ const put = (names, roof) => place(names.map(pick), body, roof);
 
 }
 
-// 공개판에는 그림도 코드도 없다.
-const open = html.replace(/^[^\S\n]*(?:\/\*|<!--) DEV_ONLY_START (?:\*\/|-->)\n[\s\S]*?^[^\S\n]*(?:\/\*|<!--) DEV_ONLY_END (?:\*\/|-->)\n/gm, '');
-const leaked=open.match(/staff-?fx|btLab|allyGlow|paintAllyLight|STAFF_PACE|staffSignals|lightStaffNotes|staffBubble|staffSpeech|STAFF_LINES|staffNarration/i);
-assert(!leaked, '공개판에 남은 직원 연출 '+leaked?.[0]);
-assert(!fs.existsSync(path.join(root, 'img/staff-fx')) && !/staff-?fx/i.test(fs.readFileSync(path.join(root, 'index.html'), 'utf8')));
+// 연출과 배지는 양쪽에서 같고 미리 보기 도구만 개발판에 남긴다.
+const open = fs.readFileSync(path.join(root,'index.html'),'utf8');
+assert(!/openStaffFxLab|pressStaffFxLab|STAFF_FX_SHOWS|playStaffFxShow/.test(open));
+for(const name of ['staffFxPlayer','staffFxBuffs','paintAllyLight','staffSignals','staffSpeech','STAFF_LINES'])assert(open.includes(name),name);
+const released=path.join(root,'img/staff-fx');
+for(const file of fs.readdirSync(folder))assert(fs.readFileSync(path.join(folder,file)).equals(fs.readFileSync(path.join(released,file))),file);
 assert(!/img\/staff-fx/.test(html.match(/const ASSET_HASH=[\s\S]*?\n/)[0]));
 // 발동과 지속 표시의 수명이 다르다. 재그리기에서는 한 번 나온 기술을 되풀이하지 않는다.
 {

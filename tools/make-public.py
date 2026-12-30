@@ -19,9 +19,16 @@ SWAPS = [
      '<meta name="apple-mobile-web-app-title" content="모량여관">'),
 ]
 FOLDERS = ['img', 'fonts', 'audio', 'lib']
-# 개발판에만 있는 폴더(임시 직원, 직원 이펙트, 직원 정보). 공개판에 넣을 때 이 줄에서 빼고 index.html의 개발판 전용 표시도 푼다.
-DEV_FOLDERS = {'staff-dummy', 'staff-fx', 'staff-info', 'keeper-skills'}
-DEV_ONLY_NAMES = DEV_FOLDERS | {'icon-staff.webp', 'moon-orchard.webp', 'moongate.webp', 'enemies-e.webp', 'enemies-e.json', 'frozen-fx.webp', 'frost-rise.mp3', 'e-dragon.mp4', 'dusk-eclipse.mp4', 'dusk-summon.webp', 'dusk-summon.mp4'}
+# 임시 직원은 제외한다. 8레벨 손님 그림 120장은 개발판과 같은 고정 주소를 쓴다.
+DEV_ONLY_NAMES = {'staff-dummy'}
+CLOUD_IMAGES = json.loads((ROOT / 'tools/inn8-images.json').read_text(encoding='utf-8'))
+
+
+def omit_asset(folder, names):
+    prefix = Path(folder).relative_to(DEV)
+    return {name for name in names if name in DEV_ONLY_NAMES or (prefix / name).as_posix() in CLOUD_IMAGES}
+
+
 # sw.js: 지문 붙은 그림·글꼴만 보관하는 그림 보관함(서비스 워커). 게임 페이지와 version.json은 보관하지 않는다.
 FILES = ['version.json', 'sw.js']
 # 손님과 모험, 미니게임, 요리 및 관련 그림은 두 판이 공유한다.
@@ -67,20 +74,11 @@ def assets_ready():
 
 def public_page():
     html = strip_dev_code((DEV / 'index.html').read_bytes().decode('utf-8'))
-    swaps = SWAPS.copy()
-    # 공개판 1.9.2의 기사만 덧붙이는 배포다. 개발판 1.1~1.4의 저장 처리와
-    # 연속 전투·시전 연출을 분리할 때 바뀐 줄까지 공개판 원문으로 유지한다.
-    if "const PUBLIC_VERSION='1.9.2',DEV_VERSION='1.4';" in html:
-        action = '        const action=enemy?battleMonsterTurn(b):battleUse(btGame());'
-        wait = '        let wait=1000;\n'
-        swaps.extend([
-            ("DEV_VERSION='1.4'", "DEV_VERSION='1.0'"),
-            ('if(PUBLIC)delete s.staffTrial;', 'if(PUBLIC||s.staffTrial!==true)delete s.staffTrial;'),
-            ("get busy(){\n      return !!this.current||this.b.phase!=='player';\n    }",
-             "get busy(){return !!this.current||this.b.phase!=='player';}"),
-            (wait, ''), (action, wait + action),
-        ])
-    for old, new in swaps:
+    spec = importlib.util.spec_from_file_location('pages', Path(__file__).with_name('pages.py'))
+    pages = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(pages)
+    html = pages.inn8_html(html, CLOUD_IMAGES)
+    for old, new in SWAPS:
         if html.count(old) != 1:
             sys.exit(f'개발판에서 바꿀 곳을 찾지 못했어요: {old}')
         html = html.replace(old, new)
@@ -99,7 +97,8 @@ def same_folder(name):
     source, target = DEV / name, ROOT / name
     if not source.is_dir() or not target.is_dir():
         return False
-    files = folder_files(source, DEV_ONLY_NAMES)
+    files = {file for file in folder_files(source, DEV_ONLY_NAMES)
+             if (Path(name) / file).as_posix() not in CLOUD_IMAGES}
     installed = folder_files(target)
     return files == installed and all(filecmp.cmp(source / path, target / path, shallow=False) for path in files)
 
@@ -122,7 +121,7 @@ def build():
         source, target = DEV / name, ROOT / name
         if target.exists():
             shutil.rmtree(target)
-        shutil.copytree(source, target, copy_function=shutil.copyfile, ignore=shutil.ignore_patterns(*DEV_ONLY_NAMES))
+        shutil.copytree(source, target, copy_function=shutil.copyfile, ignore=omit_asset)
     for name in FILES:
         shutil.copyfile(DEV / name, ROOT / name)
     total = sum(f.stat().st_size for name in FOLDERS for f in (ROOT / name).rglob('*') if f.is_file())
