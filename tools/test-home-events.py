@@ -81,8 +81,13 @@ def check(browser, base, case):
     else:
         tap('#tabs [data-tab="bag"]')
     # Advance in foreground increments so we exercise real work timers, not offline replay.
-    for _ in range(4):
-        page.clock.fast_forward(9000)
+    # Loading and opening the window already advance the game clock. Stop between
+    # the spring (130000) and board (145000) deadlines in every browser.
+    for _ in range(8):
+        remaining = 134000 - saved()["t"]
+        if remaining <= 0:
+            break
+        page.clock.fast_forward(min(9000, max(1000, int(remaining))))
     assert not errors, errors
     if case == "debut":
         assert saved()["inn"] == 4 and saved()["gangdamCue"]

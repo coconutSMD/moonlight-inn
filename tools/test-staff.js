@@ -672,6 +672,18 @@ for(const skills of [[],['whirl']]){
   c.cleared[c.site]=5;c.foe.hp=0;withRoll(0,()=>g.battleEarn(t));
   assert(!c.reward.farm&&!c.reward.bonus&&!c.reward.chest);assert.equal(c.reward.exp,0);
 }
+// 회복 연출은 직원 편성과 관계없이 실제로 채워진 적 체력만 표시한다.
+for(const crew of [[],['novice']]){
+  for(const missing of [300,24,0]){
+    const s=encounter(2,5,crew),b=s.battle;
+    const hp=b.hp,full=b.foe.hp;
+    b.effects.turn=4;b.foe.hp-=missing;
+    const action=pass(s),healed=Math.min(missing,150);
+    assert.equal(action.noStrike,true);assert.equal(action.hit,0);
+    assert.equal(action.foeHeal??0,healed);
+    assert.equal(b.foe.hp,full-missing+healed);assert.equal(b.hp,hp);
+  }
+}
 // 공격하지 않은 적에게는 이번 턴에 발동한 방어·약화도 남기지 않는다.
 {
   const guards=[['bear',5],['knight',4],['hero4',7],['pirate',4],['hero3',6]];

@@ -31,8 +31,8 @@ for (const [name, clip] of Object.entries(clips)) {
   }
 }
 assert.deepEqual([...files], []);
-assert.equal(Object.keys(clips).length,78);
-assert.equal(Object.values(clips).reduce((n,c)=>n+c.frames.length,0),214);
+assert.equal(Object.keys(clips).length,85);
+assert.equal(Object.values(clips).reduce((n,c)=>n+c.frames.length,0),221);
 assert.equal(foes.length, 44);
 assert(foes.every(([l, t, r, b]) => l >= 0 && t >= 0 && l < r && t < b && r <= 256 && b <= 256));
 
@@ -207,8 +207,8 @@ const put = (names, roof) => place(names.map(pick), body, roof);
   // 같은 상태가 두 번 걸려도 배지는 한 자리다.
   assert.equal(new Set(put(['badge-weakened', 'badge-weakened']).map(at => at.x)).size, 1);
   const packed=put([...badges,'badge-pillowed','badge-doped','badge-focused']);
-  assert(packed.every(p=>p.w===48*5/8&&p.h===48*5/8));
-  assert(packed.every((p,i)=>!i||p.x-packed[i-1].x>=40*5/8));
+  assert(packed.every(p=>p.w===23&&p.h===23));
+  assert(packed.every((p,i)=>!i||p.x-p.w/2>packed[i-1].x+packed[i-1].w/2));
 
 }
 
@@ -232,6 +232,8 @@ assert(!/img\/staff-fx/.test(html.match(/const ASSET_HASH=[\s\S]*?\n/)[0]));
     const team=Object.fromEntries(['knight','bear','hunter','pirate','hero3','hero4','hero2','granny','chemist','idol'].map(id=>[id,{star:2,lv:60}]));
     const aid=scene.b.aid={team,turn:4,max:100,enemy:{},notes:[]};
     const turn=(text,extra={})=>scene.current={enemy:true,action:{assist:text,...extra},clips:[],hits:[110]};
+    turn('굶주린 오크의 허겁지겁 먹기!',{noStrike:true,hit:0,blocked:0,foeHeal:150});
+    assert.deepEqual(round(scene,null,0),[]);assert.equal(scene.current.still,true);
     const cast=step=>{
       const timing=plan(scene,step.cues);
       for(const e of timing.events)mark(scene,e.name,e.star);
@@ -326,7 +328,8 @@ assert(!/img\/staff-fx/.test(html.match(/const ASSET_HASH=[\s\S]*?\n/)[0]));
       const b=scene.b=fixture;
       scene.staffHeld.clear();played.length=0;
       b.doping=1;b.focus=30;
-      if(b.effects)Object.assign(b.effects,{charge:[1],breathLeft:2,will:1,shadow:2,weak:10,burnLeft:2,rage:1,ward:10});
+      b.skills=['opening'];
+      if(b.effects)Object.assign(b.effects,{timed:Object.fromEntries(['drain','brace','thorns','wound','glare','expose'].map(id=>[id,{left:2,value:1}])),opened:true,charge:[1],breathLeft:2,will:1,shadow:2,weak:10,burnLeft:2,rage:1,ward:10});
       applyBuffs(scene,b);applyBuffs(scene,b);
       const expected=b.effects?buffs.map(x=>x[0]):['badge-doped','badge-focused'];
       assert.deepEqual([...scene.staffHeld.keys()],expected);

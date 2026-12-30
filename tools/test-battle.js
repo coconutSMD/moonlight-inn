@@ -25,13 +25,15 @@ const {BATTLE_SITES:sites,BATTLE_SKILLS:skills}=sim;
     assert(info.includes(skill.grade+' · '+skill.type+' 스킬')&&info.includes(skill.desc));
     assert(!info.includes('<button')&&!info.includes('undefined'));
     assert.deepEqual([...info.matchAll(/<th scope="col">(\d)레벨<\/th>/g)].map(m=>+m[1]),[1,2,3,4,5]);
-    const cells=[...info.matchAll(/<td>(?:<img [^>]+>)?([^<]+)<\/td>/g)].map(m=>m[1]);
-    assert.deepEqual(cells,skill.values.map(n=>skill.type==='공격'?'×'+n:skill.id==='doping'?'+'+n:n+'%'),skill.id);
+    const cells=[...info.split('</tr>')[1].matchAll(/<td>(?:<img [^>]+>)?([^<]+)<\/td>/g)].map(m=>m[1]);
+    assert.deepEqual(cells,skill.values.map(n=>skill.type==='공격'||skill.id==='thorns'?'×'+n:skill.id==='doping'?'+'+n:n+'%'),skill.id);
     if(skill.hits)assert(info.includes(skill.hits+'회 공격'));
     const images=[...info.matchAll(/<img alt="" src="([^"]+)">/g)].map(m=>m[1]);
-    assert.equal(images.length,fs.existsSync(path.join(__dirname,'../dev/img/battle/'+skill.id+'-1.webp'))?5:0);
+    const folder=fs.existsSync(path.join(__dirname,'../dev/img/battle/keeper-skills/'+skill.id+'-1.webp'))?'img/battle/keeper-skills/':'img/battle/';
+    assert.equal(images.length,5);
+    if(skill.id==='wound')assert.deepEqual([...info.split('aria-label="턴 피해">')[1].matchAll(/<td>×([.0-9]+)<\/td>/g)].map(m=>+m[1]),skill.ticks);
     images.forEach((src,i)=>{
-      assert.equal(src,'img/battle/'+skill.id+'-'+(i+1)+'.webp');
+      assert.equal(src,folder+skill.id+'-'+(i+1)+'.webp');
       assert(fs.existsSync(path.join(__dirname,'../dev',src)));
     });
   }
@@ -173,6 +175,9 @@ const {BATTLE_SITES:sites,BATTLE_SKILLS:skills}=sim;
   const {btClip,btEffects}=new Function('BATTLE_SKILL',vfx+'\nreturn {btClip,btEffects}')(new Set(skills.map(s=>s.id)));
   const dir=path.join(__dirname,'../dev/img/battle/vfx');
   const {foes,clips}=JSON.parse(fs.readFileSync(path.join(dir,'frames.json'),'utf8'));
+  const keeperDir=path.join(dir,'../keeper-skills');
+  const keeperClips=JSON.parse(fs.readFileSync(path.join(keeperDir,'frames.json')));
+  Object.assign(clips,keeperClips);
   const eArt=JSON.parse(fs.readFileSync(path.join(dir,'../enemies-e.json'),'utf8'));
   assert.equal(foes.length,44);
   assert.equal(eArt.length,53);
@@ -196,7 +201,7 @@ const {BATTLE_SITES:sites,BATTLE_SKILLS:skills}=sim;
     assert(hits.every(t=>t>0&&t<1000));
     for(const {key,start,duration} of plan){
       assert(start>=0&&duration>0&&start+duration<1000);
-      assert(clips[key]>2&&fs.existsSync(path.join(dir,key+'.webp')));
+      assert(clips[key]>2&&fs.existsSync(path.join(key in keeperClips?keeperDir:dir,key+'.webp')));
       seen.add(key);
     }
     return hits;
@@ -207,11 +212,10 @@ const {BATTLE_SITES:sites,BATTLE_SKILLS:skills}=sim;
     const tiers=skill?['base','base','enhanced','enhanced','ultimate']:
       ['base','base','enhanced','enhanced','high','ultimate','ultimate'];
     tiers.forEach((tier,i)=>{
-      const art=({whirl:'swing',flurry:'triple',charge:'heavyPunch',breathe:'rest',will:'doping',shadow:'focus',cliff:'smash'})[id]||id;
-      const key=art+'_'+tier,action={id,type,level:i+1};
+      const key=id+'_'+tier,action={id,type,level:i+1};
       assert.equal(btClip(id,i+1),key);
       if(skill){
-        const frames=type!=='공격'?40:art==='triple'?38:art==='smash'?34:26;
+        const frames=key in keeperClips?{base:16,enhanced:20,ultimate:24}[tier]:type!=='공격'?40:id==='triple'?38:id==='smash'?34:26;
         assert.equal(clips[key],frames,key);
       }
       const n=type==='공격'?skill?.hits||1:0;
@@ -223,7 +227,10 @@ const {BATTLE_SITES:sites,BATTLE_SKILLS:skills}=sim;
   check(true,{blocked:3,hit:0},7,['block_base']);
   check(true,{blocked:3,hit:0},3,['block_base','shield_break_base']);
   check(true,{blocked:2,hit:1},2,['block_base','shield_break_base','enemy_hit_base']);
-  assert.equal(seen.size,72);
+  for(const key of ['thorns_hit_base','wound_tick_base']){
+    assert.equal(keeperClips[key],16);assert(fs.existsSync(path.join(keeperDir,key+'.webp')));seen.add(key);
+  }
+  assert.equal(seen.size,122);
   assert.deepEqual([...seen].sort(),Object.keys(clips).sort());
 }
 const tile=(id='sword',level=1)=>({id,level});
@@ -510,7 +517,7 @@ for(const full of [false,true]){
   assert.equal(b.hp,sim.keeperStats(s.keeper).hp);
 }
 {
-  assert.equal(skills.length,22);
+  assert.equal(skills.length,31);
   for(const skill of skills)for(let level=1;level<=5;level++){
     const s=fresh();s.battle.skills=[skill.id];
     assert.equal(use(s,skill.id,level).type,skill.type);
@@ -973,4 +980,4 @@ function lesson(s){
   b.foe.hp=300;
   assert.equal(reload(s).battle.foe.hp,300);
 }
-console.log('전투 OK · 운 100·재료 +1 0.5%/운 · F 18곳 90스테이지 · F 스킬 15종과 E 추가 7종 · 소환/합성/턴 · 장비 상자/판 유지 · 중단/복구 · 정예 마력/보스 첫 보상/증강 · 6레벨 안내 종료 즉시 대여 회수/구판 복원');
+console.log('전투 OK · 운 100·재료 +1 0.5%/운 · F 18곳 90스테이지 · 개발판 스킬 31종 · 공개판 15종 · 소환/합성/턴 · 장비 상자/판 유지 · 중단/복구 · 정예 마력/보스 첫 보상/증강 · 6레벨 안내 종료 즉시 대여 회수/구판 복원');
