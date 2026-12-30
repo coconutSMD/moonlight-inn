@@ -28,7 +28,8 @@ const document={
 };
 const v={ratio:1},b={phase:'enemy',hp:100,stage:5,shield:0,effects:{},foe:{hp:500},
   aid:{team:{dusk:{star:2,lv:100}},enemy:{},turn:8}};
-let ultimate=true;
+let ultimate=true,reflect=false;
+const reflected=[];
 const env={
   Phaser:{Scene:class{}},state:{battle:b},battleView:v,btGame:()=>({battle:b}),btLab:null,btLesson:null,
   tab:'battle',document,asset:s=>s,musicContext:null,effectGain:null,effectVolume:75,syncMusic:noop,
@@ -38,6 +39,7 @@ const env={
   battleMonsterTurn(){
     rounds++;b.phase='player';b.foe.hp-=ultimate?30:0;
     const notes=ultimate?['아브라케다브라 −30']:[];
+    if(reflect)notes.push('임페리오 −10');
     return {ultimate,assist:notes.join(' · '),staff:{notes,hp:b.hp,foeHp:b.foe.hp,skip:false,enemyText:''},hit:0,blocked:0};
   }
 };
@@ -49,7 +51,11 @@ Object.assign(scene,{
   b,page:'fight',access:{},input:{enabled:true},host:{isConnected:true,append:noop},
   W:1000,H:750,scale:{width:1000,height:750},allowed:()=>!hidden,
   textures:{exists:()=>true,get:key=>({getSourceImage:()=>key})},
-  staffFx:{clips,foes,has:()=>true,update:noop,play(name){assert.equal(name,'dusk-eclipse');fallback++;}},
+  staffFx:{clips,foes,has:()=>true,update:noop,play(name,star,{at=0}={}){
+    if(name==='dusk-eclipse'){fallback++;return;}
+    assert(!v.duskCast?.active);
+    reflected.push({name,at});
+  }},
   enemy:{active:true,getBounds:()=>({x:240,y:140,width:256,height:256})},
   opponent:{art:{frame:0}},foeMeter:{health:{active:true},max:500},
   tweens:{add:t=>{hits++;assert.equal(t.scaleX,b.foe.hp/500);}},
@@ -97,11 +103,12 @@ assert.equal(hits,1);assert.equal(video.style.opacity,'0');
 video.onended();late();finishStaff();
 scene.current.duskEnd=performance.now()-1;scene.update();assert(scene.delay.dispatch);end();
 assert.equal(fallback,0);assert.equal(rounds,1);assert.equal(saves,1);
-b.aid.team.dusk.star=3;b.aid.turn=16;
+b.aid.team.dusk.star=3;b.aid.turn=16;reflect=true;
 begin();late();assert(v.duskCast.active);
 video.currentTime=4.35;video.ontimeupdate();assert.equal(drawn.args[0],576);
 assert.equal(drawn.sheet,'staff-fx/dusk-eclipse_star3');video.onended();end();
 assert.equal(hits,2);assert.equal(casts,2);
+assert.deepEqual(reflected,[{name:'dusk-imperio',at:0},{name:'dusk-imperio-hit',at:520}]);reflect=false;
 for(const how of ['skip','error','timeout']){
   begin();const stale=video.onended;
   if(how==='skip')panel.lastElementChild.onclick();
