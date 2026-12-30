@@ -3606,6 +3606,56 @@ def check_dev_battle_start(browser, url):
     ctx.close()
 
 
+def check_battle_badge_restore(browser, url):
+    """서로 다른 순서로 얻은 효과를 저장하고 이어 갈 때 배지만 같은 순서로 그린다."""
+    ctx, page, _ = open_ticket_page(browser, url, realtime=True, inn=6, keeper={'lv': 80})
+    controls = page.locator('div.battle-access')
+    key = 'test:codex:dev:moonlight-inn-v1'
+
+    def open_battle():
+        if not page.evaluate('!!window.Phaser'):
+            page.add_script_tag(url=page.evaluate("new URL('lib/phaser.min.js?v=3.90.0', document.baseURI).href"))
+        page.evaluate("""() => {
+            Phaser.Game = class extends Phaser.Game {
+                constructor(config) { super(config); window.badgeGame = this; }
+            };
+        }""")
+        page.locator('#tabs [data-tab=battle]').tap()
+        page.wait_for_function('() => !!window.badgeGame?.scene.keys.Battle?.b')
+
+    def command(label):
+        controls.get_by_text(label, exact=True).first.evaluate('button => button.click()', timeout=30000)
+
+    try:
+        open_battle()
+        command('전투 준비')
+        command('전투')
+        page.wait_for_function('() => !!badgeGame.scene.keys.Battle.hero?.active')
+        page.evaluate("""() => {
+            const scene = badgeGame.scene.keys.Battle;
+            scene.b.focus = 70; scene.stats();
+            scene.b.doping = 15; scene.stats();
+            scene.command('summon');
+        }""")
+        page.wait_for_function("key => JSON.parse(localStorage.getItem(key)).battle.focus === 70", arg=key)
+        order = ['badge-focused', 'badge-doped']
+        assert page.evaluate("key => JSON.parse(localStorage.getItem(key + ':badge-order'))[1]", key) == order
+        page.reload()
+        expect(page.locator('#test-profile')).to_have_text('테스트 · Codex')
+        expect(page.locator('#loading')).to_be_hidden(timeout=30000)
+        open_battle()
+        command('이어하기')
+        page.wait_for_function("""() => {
+            const scene = badgeGame.scene.keys.Battle;
+            const active = scene.children.list.flatMap(layer => layer.list || [])
+                .filter(o => o.active && o.visible && o.texture?.key.startsWith('staff-fx/'))
+                .sort((a, b) => a.x - b.x);
+            return active.map(o => o.texture.key).join() === 'staff-fx/badge-focused_star1,staff-fx/badge-doped_star1';
+        }""")
+    finally:
+        ctx.close()
+
+
 def check_battle_chain(browser, url):
     """승리 확인 뒤 같은 모험지의 다음 적과 바로 싸우고, 보스 보상과 증강은 기다린다."""
     key = 'test:codex:dev:moonlight-inn-v1'
@@ -6865,6 +6915,7 @@ if __name__ == "__main__":
         check_staff_looks(browser, url)
         check_piece_ticket(browser, url)
         check_dev_battle_start(browser, url)
+        check_battle_badge_restore(browser, url)
         check_battle_chain(browser, url)
         check_e_boss_entry(browser, url)
         check_shop_and_battle_tickets(browser, url)

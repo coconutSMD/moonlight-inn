@@ -2190,7 +2190,7 @@ def prepare_staff_fx(art, check_only):
     from concurrent.futures import ProcessPoolExecutor
     src, dest = Path(art) / 'battle' / 'staff-fx', Path('dev/img/staff-fx')
     clips = json.loads((src / 'clips.json').read_text(encoding='utf-8'))
-    names = [f'{name}_star{star}' for name in clips for star in (1, 2, 3)]
+    names = [f'{name}_star{star}' for name, clip in clips.items() for star in range(1, len(clip['frames']) + 1)]
     if {p.stem for p in src.glob('*.png')} != set(names):
         sys.exit('art/battle/staff-fx: clips.json과 그림 이름이 달라요')
     jobs = [(str(src / (name + '.png')), str(dest / (name + '.webp')), check_only) for name in names]
@@ -2211,7 +2211,7 @@ def prepare_staff_fx(art, check_only):
                 sys.exit(f'{name}_star{star}: {w}x{h} 네 열, {frames}장 확인')
         # h: 그림마다의 주소 지문(별 1·2·3)
         data['clips'][name] = {**{k: v for k, v in clip.items() if k not in ('staff', 'skill', 'part')},
-                               'h': [hashlib.sha256((dest / f'{name}_star{star}.webp').read_bytes()).hexdigest()[:8] for star in (1, 2, 3)]}
+                               'h': [hashlib.sha256((dest / f'{name}_star{star}.webp').read_bytes()).hexdigest()[:8] for star in range(1, len(clip['frames']) + 1)]}
     text = json.dumps(data, separators=(',', ':')) + '\n'
     output = dest / 'clips.json'
     if not check_only:
