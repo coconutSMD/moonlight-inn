@@ -2772,16 +2772,19 @@ def check_staff_page(browser, url):
 
     controls.get_by_text('전투', exact=True).evaluate('b=>b.click()')
     for staff_id, name, skill in [('wizard', '늙은 마법사', '깜빡한 주문'), ('idol', '아이돌', '응원가')]:
-        expect(controls.get_by_role('button', name=name+' 전투 스킬')).to_have_attribute('aria-haspopup', 'dialog')
+        expect(controls.get_by_role('button', name=name+' 전투 스킬')).to_be_enabled()
         x, y = page.evaluate("""id => {
             const scene = partyGame.scene.getScene('Battle'), pic = scene.allySlots.get(id).pic;
             const rect = partyGame.canvas.getBoundingClientRect();
             return [rect.left + pic.x * rect.width / scene.W, rect.top + pic.y * rect.height / scene.H];
         }""", staff_id)
         page.touchscreen.tap(x, y)
-        expect(page.locator('#battle-ally-title')).to_have_text(name + ' · 전투 스킬')
-        expect(page.locator('.battle-ally-skills .shift-skill b')).to_have_text([skill])
-        page.locator('#layer .inn-close').tap()
+        tip = page.get_by_role('tooltip')
+        expect(page.locator('#layer')).to_be_hidden()
+        expect(tip.locator('strong')).to_have_text(name)
+        expect(tip.locator('.shift-skill b')).to_have_text([skill])
+        page.touchscreen.tap(x, y)
+        expect(tip).to_have_count(0)
     expect(controls.get_by_text('턴 넘기기', exact=True)).to_be_enabled()
     ctx.close()
 
