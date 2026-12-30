@@ -74,7 +74,10 @@ for(const def of g.STAFF)for(const place of def.places)for(const star of [1,2,3]
   s.hotSpringLevel=6;
   assert.equal(g.staffCapacity(s,'온천'),2);
   assert(g.staffAssign(s,'h001','온천'));
-  assert.equal(ids('온천')[0],'h001');
+  const rows=g.staffShiftRoster(s,'온천').list;
+  assert(rows.some(row=>row.here&&row.def.id==='h001'));
+  assert(rows[0].def.tier>rows.find(row=>row.here).def.tier);
+  assert(rows.every((row,i)=>!i||rows[i-1].def.tier>=row.def.tier));
   assert(g.staffAssign(s,'wolf','온천'));
   assert.deepEqual(ids('온천'),['wolf','h001']);
   assert(ids('찜질방').includes('wolf'));

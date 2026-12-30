@@ -2866,6 +2866,13 @@ def check_staff_grade_marks(browser, url):
     expect(marks.locator('button')).to_have_text(['전체', '일반', '고급', '영웅', '전설', '레전드'])
     cards = book.locator('.team-list button')
 
+    def check_visual_order():
+        order = cards.evaluate_all("""els=>els.sort((a,b)=>
+            a.getBoundingClientRect().left-b.getBoundingClientRect().left).map(el=>el.dataset.staff)""")
+        assert order == ['pick-dusk', 'pick-bloom', 'pick-hero1', 'pick-hacker', 'pick-idol', 'pick-wizard'], order
+
+    check_visual_order()
+
     def choose(grade, count):
         mark = marks.get_by_role('button', name=grade, exact=True)
         mark.tap()
@@ -2881,6 +2888,7 @@ def check_staff_grade_marks(browser, url):
     book.locator('[data-staff=rail-next]').tap()
     expect(book.locator('[data-staff=pick-idol]')).to_have_attribute('aria-pressed', 'true')
     choose('전체', 6)
+    check_visual_order()
     expect(book.locator('[data-staff=pick-idol]')).to_have_attribute('aria-pressed', 'true')
     choose('레전드', 1)
     expect(book.locator('.staff-work-head span')).to_contain_text('농장 근무 중')
@@ -2975,7 +2983,10 @@ def check_staff_facilities(browser, url):
 
     def status(key, text):
         page.locator('#tabs [data-tab=staff]').tap()
-        page.locator(f'[data-staff=pick-{key}]').tap()
+        card = page.locator(f'[data-staff=pick-{key}]')
+        grade = card.get_attribute('aria-label').split(' · ')[1]
+        page.get_by_role('group', name='직원 등급').get_by_role('button', name=grade, exact=True).tap()
+        card.tap()
         expect(page.locator('.staff-work-head span')).to_contain_text(text)
         expect(page.locator('.staff-work button')).to_have_count(0)
 
@@ -3234,6 +3245,30 @@ def check_staff_draw(browser, url):
             expect(pane.locator('[data-act="staff-book"], [data-act="wardrobe"]')).to_have_count(0)
         return opened[0], page
 
+    def enable_motion(page):
+        page.emulate_media(reduced_motion='no-preference')
+        # 브라우저가 환경설정 변경을 게임에 전달한 뒤 뽑기를 누른다.
+        page.wait_for_function("!matchMedia('(prefers-reduced-motion: reduce)').matches")
+
+    def watch_warmup(page):
+        page.evaluate("""() => {
+            const counts = window.staffWarmup = {painted:0, visible:0};
+            const original = CanvasRenderingContext2D.prototype.setTransform;
+            CanvasRenderingContext2D.prototype.setTransform = function(...args) {
+                const canvas = this.canvas;
+                if (canvas.closest('.staff-show[data-state="loading"]')) {
+                    counts.painted++;
+                    if (canvas.getClientRects().length && getComputedStyle(canvas).visibility === 'visible') counts.visible++;
+                }
+                return original.apply(this, args);
+            };
+        }""")
+
+    def check_first_scene(page):
+        counts = page.evaluate('window.staffWarmup')
+        assert counts['painted'] > 1 and counts['visible'] == 0, counts
+        expect(page.locator('.staff-show canvas')).to_be_visible()
+
     def shard_styles(bars):
         # 직원 탭과 뽑기에서 빈 바·진화 가능·최고 성급 모두 같은 결정 무늬와 색을 쓴다.
         return bars.evaluate_all('''bars => bars.map(bar => {
@@ -3259,7 +3294,7 @@ def check_staff_draw(browser, url):
     movie = page.locator('.staff-summon video')
     assert movie.evaluate("v => !v.src && v.paused && v.loop && v.muted && v.playsInline")
     page.route('**/dusk-summon.mp4*', lambda route: route.abort())
-    page.emulate_media(reduced_motion='no-preference')
+    enable_motion(page)
     expect(movie).to_have_attribute('src', asset_url('img/shop/feature/dusk-summon.mp4'))
     page.wait_for_function("() => document.querySelector('.staff-summon video').error !== null")
     expect(movie).to_have_css('opacity', '0')
@@ -3279,14 +3314,17 @@ def check_staff_draw(browser, url):
     show, skip = dialog.locator('.staff-show'), dialog.get_by_role('button', name='건너뛰기', exact=True)
     # 첫 번째는 동작 줄이기라 바로 결과가 나오고, 두 번째는 연출을 보다가 건너뛴다.
     singles = []
-    for left, motion, pieces in ((1, 'reduce', 0), (0, 'no-preference', 10)):
-        page.emulate_media(reduced_motion=motion)
+    for left, pieces in ((1, 0), (0, 10)):
+        if pieces:
+            enable_motion(page)
+            watch_warmup(page)
         expect(draw).to_be_enabled()
         draw.evaluate("b => { const r=Math.random; Math.random=()=>0; try{b.click();}finally{Math.random=r;} }")
         # 결과는 연출보다 먼저 저장한다.
         assert (saved(page)["innTickets"], saved(page)["staff"]["knight"]["pieces"]) == (left, pieces)
         if pieces:
             expect(show).to_have_attribute('data-state', 'playing', timeout=15000)
+            check_first_scene(page)
             expect(dialog.locator('.staff-card')).to_be_hidden()
             assert show.evaluate("e => e.offsetWidth === innerWidth && e.offsetHeight === innerHeight")
             skip.tap()
@@ -3375,16 +3413,18 @@ def check_staff_draw(browser, url):
 
     # 10회는 공통 연출을 한 번만 보여 주고 바로 열 칸으로 넘어간다. 이미 받은 직원과 조각은 그대로다.
     ctx, page = open_staff(inn=8, innTickets=10, yardGuide='read')
-    page.emulate_media(reduced_motion='no-preference')
+    enable_motion(page)
+    watch_warmup(page)
     page.locator('[data-act="staff-draw"][data-i="10"]').evaluate(
         "b => {const r=Math.random;Math.random=()=>0;try{b.click();}finally{Math.random=r;}}")
     expect(page.locator('.staff-show')).to_have_attribute('data-state', 'playing', timeout=15000)
+    check_first_scene(page)
     assert saved(page)['innTickets'] == 0 and saved(page)['staff']['knight']['pieces'] == 90
     page.locator('.staff-skip').tap()
     expect(page.locator('.staff-new')).to_be_visible()
     expect(page.locator('.staff-next')).to_have_text('결과 보기')
-    page.locator('.staff-next').tap()
-    expect(page.locator('.staff-award li .staff-track b')).to_have_text([str(10*i) for i in range(10)])
+    # 첫 직원의 이름표를 보여 준 뒤 열 칸의 결과로 자동 전환된다.
+    expect(page.locator('.staff-award li .staff-track b')).to_have_text([str(10*i) for i in range(10)], timeout=15000)
     page.locator('.staff-award-actions button').tap()
     page.reload()
     expect(page.locator('#test-profile')).to_be_visible()
@@ -3393,7 +3433,7 @@ def check_staff_draw(browser, url):
 
     # 레전드가 둘이면 뽑힌 순서대로 둘 다 나온 뒤에 결과로 간다. 전체 건너뛰기는 어디서든 결과로 간다.
     ctx, page = open_staff(inn=8, innTickets=20, yardGuide='read')
-    page.emulate_media(reduced_motion='no-preference')
+    enable_motion(page)
     ten = page.locator('[data-act="staff-draw"][data-i="10"]')
     pull = '''b => {
         const rolls=[0,0,.9999,0,0,0,.99,0,.9999,0];
@@ -3404,13 +3444,17 @@ def check_staff_draw(browser, url):
     for more, gain in (('다음', []), ('결과 보기', ['조각 +10'])):
         expect(page.locator('.staff-show')).to_have_attribute('data-state', 'playing', timeout=15000)
         page.locator('.staff-skip').tap()
-        expect(page.locator('.staff-show')).to_have_attribute('data-state', 'result', timeout=15000)
-        expect(page.locator('.staff-grade')).to_have_text('레전드등급')
-        expect(page.locator('.staff-grade b')).to_have_css('color', colors['레전드'])
-        expect(page.locator('.staff-card .draw-name')).to_have_text('볼드모트')
-        expect(page.locator('.staff-pieces')).to_have_text(gain)
-        expect(page.locator('.staff-next')).to_have_text(more)
-        page.locator('.staff-next').tap()
+        # 이름표는 잠시 뒤 자동으로 바뀌므로 같은 장면에서 내용을 읽고 다음으로 넘긴다.
+        card = page.locator('.staff-show[data-state=result] .staff-card')
+        result = card.evaluate("""el => {
+            const grade = el.querySelector('.staff-grade'), next = el.querySelector('.staff-next');
+            const info = [grade.textContent, getComputedStyle(grade.querySelector('b')).color,
+                el.querySelector('.draw-name').textContent, [...el.querySelectorAll('.staff-pieces')].map(e=>e.textContent),
+                next.textContent];
+            next.click();
+            return info;
+        }""")
+        assert result == ['레전드등급', colors['레전드'], '볼드모트', gain, more], result
     expect(page.locator('.staff-award li')).to_have_count(10)
     page.locator('.staff-award-actions button').tap()
     ten.evaluate(pull)
