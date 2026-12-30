@@ -5,9 +5,9 @@ function load(file){
   const src=fs.readFileSync(path.join(root,file),'utf8').split('// ===== LOGIC START =====')[1].split('// ===== LOGIC END =====')[0];
   return new Function(src+"\nconst GAME_VERSION=DEV_VERSION;return {newState,newBattle,normalize,battleValid,battleStart,battleSummon,battleMove,battleQueue,battleUse,battlePass,battleMonsterTurn,battleEarn,battleLose,battleProceed,battleChoose,battleOffer,BATTLE_SKILL,BATTLE_SITES,keeperStats,keeperFrom,battleMonster,restoreEncounter,staffRound,staffStrike,keeperStrike,monsterAction,keeperEffectValue};")();
 }
-const g=load('dev/index.html'),sites=g.BATTLE_SITES;
+const g=load(process.argv[2]||'dev/index.html'),sites=g.BATTLE_SITES;
 const publicLogic=fs.readFileSync(path.join(root,'index.html'),'utf8').split('// ===== LOGIC START =====')[1].split('// ===== LOGIC END =====')[0];
-assert.equal(new Function(publicLogic+'\nreturn BATTLE_SKILLS.length;')(),15);
+assert.equal(new Function(publicLogic+'\nreturn BATTLE_SKILLS.length;')(),31);
 const table={
   wound:[1.5,3,5,8,12],drain:[10,12,15,18,20],glare:[20,30,40,50,60],
   opening:[3,6,10,16,24],brace:[30,40,50,60,70],thorns:[1.3,2.6,4.3,6.8,10],
@@ -195,4 +195,4 @@ for(const id of ['wound','thorns'])for(const index of [18,38]){
   cast(s,[['charge'],['expose',5]]);enemy(s);
   assert.equal(before-s.battle.foe.hp,floor(floor(stat(s).atk*4.5)*1.25));
 }
-console.log('주인 스킬 31개 · 공개판 15개 · 새 스킬 45단계 · 턴·경계·재시전·직원·저장·보상 검사 통과');
+console.log('주인 스킬 31개 · 공개판 31개 · 새 스킬 45단계 · 턴·경계·재시전·직원·저장·보상 검사 통과');

@@ -84,7 +84,13 @@ def check(browser, base, case):
     # Loading and opening the window already advance the game clock. Stop between
     # the spring (130000) and board (145000) deadlines in every browser.
     for _ in range(8):
-        remaining = 134000 - saved()["t"]
+        # The mirror updates on work completion or every tenth tick. Include time
+        # since its last write so the same interval is never advanced twice.
+        elapsed = page.evaluate("""key => {
+            const s = JSON.parse(localStorage.getItem(key));
+            return s.t + Math.max(0, Date.now() - s.lastSeen);
+        }""", KEY)
+        remaining = 135000 - elapsed
         if remaining <= 0:
             break
         page.clock.fast_forward(min(9000, max(1000, int(remaining))))

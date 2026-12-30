@@ -139,8 +139,8 @@ v.dragonIntro=test.btDragonIntro(v,scene);v.dragonIntro.start();
 assert.match(video.src,/e-dragon\.mp4/);const finish=video.onended;
 panel.lastElementChild.onclick();finish();assert.equal(started,1);
 const live=fs.readFileSync(path.join(dev,'..','index.html'),'utf8');
-assert(!/btDuskCast|dusk-eclipse|duskCast/.test(live));
-assert(!fs.existsSync(path.join(dev,'..','img','encounters','dusk-eclipse.mp4')));
+assert(live.includes('function btDuskCast(')&&live.includes('dusk-eclipse.mp4'));
+assert(fs.existsSync(path.join(dev,'..','img','encounters','dusk-eclipse.mp4')));
 // 위아래 메뉴를 뺀 전투 영역에 모든 등급의 미리 보기 버튼이 들어간다.
 const lab={run:1,star:3,game:{battle:{foe:{name:'고블린'}}}};
 const {shows,draw}=new Function('btLab',read('const STAFF_FX_BUFFS=[','const STAFF_FX_GAP=')+read('const STAFF_FX_SHOWS=[','function staffFxPlan(')+

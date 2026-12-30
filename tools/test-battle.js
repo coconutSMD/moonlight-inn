@@ -129,7 +129,7 @@ const {BATTLE_SITES:sites,BATTLE_SKILLS:skills}=sim;
 {
   const start=html.indexOf('    syncIce(){');
   assert(start>0);
-  const method=html.slice(start,html.indexOf('/* DEV_ONLY_END */',start));
+  const method=html.slice(start,html.indexOf('    paintBoard(pop=',start));
   const scene=new Function('return new class { '+method+' }')();
   const played=[],frozen=[1,6];
   scene.b={effects:{frozen}};
@@ -989,4 +989,4 @@ function lesson(s){
   b.foe.hp=300;
   assert.equal(reload(s).battle.foe.hp,300);
 }
-console.log('전투 OK · 운 100·재료 +1 0.5%/운 · F 18곳 90스테이지 · 개발판 스킬 31종 · 공개판 15종 · 소환/합성/턴 · 장비 상자/판 유지 · 중단/복구 · 정예 마력/보스 첫 보상/증강 · 6레벨 안내 종료 즉시 대여 회수/구판 복원');
+console.log('전투 OK · 운 100·재료 +1 0.5%/운 · F 18곳 90스테이지 · 개발판 스킬 31종 · 공개판 31종 · 소환/합성/턴 · 장비 상자/판 유지 · 중단/복구 · 정예 마력/보스 첫 보상/증강 · 6레벨 안내 종료 즉시 대여 회수/구판 복원');

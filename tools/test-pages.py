@@ -40,16 +40,20 @@ class PagesTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             pages.preview(pages.ROOT, pages.ROOT / 'dev/site')
 
-    def test_dev_battle_assets_stay_out_of_public_hashes(self):
+    def test_battle_hashes_keep_e_and_exclude_dummies(self):
         spec = spec_from_file_location('make_public', Path(__file__).with_name('make-public.py'))
         public = module_from_spec(spec)
         spec.loader.exec_module(public)
         source = ('const ASSET_HASH={"img/battle/forest.webp":"1","img/battle/moongate.webp":"2",'
-                  '"img/battle/enemies-e.webp":"3","img/battle/enemies-e.json":"4","img/battle/frozen-fx.webp":"5","audio/frost-rise.mp3":"6"};\n'
+                  '"img/battle/enemies-e.webp":"3","img/battle/enemies-e.json":"4","img/battle/frozen-fx.webp":"5","audio/frost-rise.mp3":"6","img/shop/staff-dummy/a.webp":"7"};\n'
                   '/* DEV_ONLY_START */\nimg/battle/moongate.webp?h=2\n/* DEV_ONLY_END */\n')
         result = public.strip_dev_code(source)
-        self.assertEqual(result, 'const ASSET_HASH={"img/battle/forest.webp":"1"};\n')
-        pages.render(result, {'img/battle/forest.webp': b'forest'})
+        self.assertNotIn('staff-dummy', result)
+        self.assertNotIn('?h=2', result)
+        self.assertIn('"img/battle/moongate.webp":"2"', result)
+        pages.render(result, {name: b'art' for name in (
+            'img/battle/forest.webp', 'img/battle/moongate.webp', 'img/battle/enemies-e.webp',
+            'img/battle/enemies-e.json', 'img/battle/frozen-fx.webp', 'audio/frost-rise.mp3')})
 
     def test_boundaries(self):
         out = StringIO()
