@@ -7,9 +7,10 @@ const path = require('node:path');
 const root = path.join(__dirname, '..');
 const html = fs.readFileSync(path.join(root, 'dev/index.html'), 'utf8');
 const part = html.match(/function placeStaffFx[\s\S]*?(?=\nfunction staffFxBody)/)[0];
+const buffs = html.match(/const STAFF_FX_BUFFS=\[[\s\S]*?\n\];/)[0];
 const shows = html.match(/const STAFF_FX_SHOWS=\[[\s\S]*?\n\];/)[0];
 const plan = html.match(/function staffFxPlan[\s\S]*?\n\}\n/)[0];
-const {place, SHOWS, staffFxPlan} = new Function(`${part}\n${shows}\n${plan}
+const {place, SHOWS, staffFxPlan} = new Function(`${part}\n${buffs}\n${shows}\n${plan}
   return {place:placeStaffFx,SHOWS:STAFF_FX_SHOWS,staffFxPlan};`)();
 const folder = path.join(root, 'dev/img/staff-fx');
 const {clips, foes} = JSON.parse(fs.readFileSync(path.join(folder, 'clips.json'), 'utf8'));
@@ -18,17 +19,19 @@ const {clips, foes} = JSON.parse(fs.readFileSync(path.join(folder, 'clips.json')
 const files = new Set(fs.readdirSync(folder).filter(name => name.endsWith('.webp')));
 for (const [name, clip] of Object.entries(clips)) {
   assert(['foe', 'owner'].includes(clip.target) && ['center', 'feet', 'badge', 'count'].includes(clip.anchor), name);
-  assert(!clip.next || clips[clip.next], name + ' → ' + clip.next);
-  for (const star of [1, 2, 3]) {
-    const file = `${name}_star${star}.webp`;
+  assert(!clip.next && !name.startsWith('status-') && !name.endsWith('-hold'), name);
+  for (const star of clip.frames.keys()) {
+    const file = `${name}_star${star + 1}.webp`;
     assert(files.delete(file), file);
     const hash = crypto.createHash('sha256').update(fs.readFileSync(path.join(folder, file))).digest('hex');
-    assert(hash.startsWith(clip.h[star - 1]), file + ' 지문');
-    const length = clip.frames[star - 1] * 1000 / clip.fps;
-    assert(clip.frames[star - 1] > 0 && clip.hit[star - 1].every(ms => ms >= 0 && ms < length), file + ' 맞는 순간');
+    assert(hash.startsWith(clip.h[star]), file + ' 지문');
+    const length = clip.frames[star] * 1000 / clip.fps;
+    assert(clip.frames[star] > 0 && clip.hit[star].every(ms => ms >= 0 && ms < length), file + ' 맞는 순간');
   }
 }
 assert.deepEqual([...files], []);
+assert.equal(Object.keys(clips).length,69);
+assert.equal(Object.values(clips).reduce((n,c)=>n+c.frames.length,0),187);
 assert.equal(foes.length, 44);
 assert(foes.every(([l, t, r, b]) => l >= 0 && t >= 0 && l < r && t < b && r <= 256 && b <= 256));
 
@@ -37,13 +40,14 @@ const seen = new Set();
 for (const [grade, staff, skill, line] of SHOWS) for (const star of [1, 2, 3]) {
   const {list, length} = staffFxPlan(clips, line, star);
   assert(length > 300 && length < 15000, `${grade} ${staff} ${skill} ${length}`);
-  for (const {name, at, ms} of list) {
+  for (const {name, star:grade, at, ms} of list) {
     assert(at >= 0 && ms > 0 && at + ms <= length + 1, name);
-    for (let next = name; next; next = clips[next].next) seen.add(next);
+    assert(grade > 0 && grade <= clips[name].frames.length);
+    seen.add(name);
   }
 }
 assert.deepEqual(Object.keys(clips).filter(name => !seen.has(name)), []);
-assert.equal(new Set(SHOWS.filter(show => show[0] !== '함께').map(show => show[1])).size, 21);
+assert.equal(new Set(SHOWS.filter(show => !['함께','효과'].includes(show[0])).map(show => show[1])).size, 21);
 
 for (const [id, name] of [['hero3', '맹구'], ['hero4', '굼바']]) {
   const scenes = SHOWS.filter(row => row[3].startsWith(id + '-'));
@@ -63,7 +67,7 @@ for (const [id, name] of [['hero3', '맹구'], ['hero4', '굼바']]) {
   }
   for(const [block,id] of [[10,'knight'],[15,'bear']]){
     const aid={block,enemy:{},team:{knight:{hp:100},bear:{hp:100}}};
-    assert.deepEqual(held({aid}).map(row=>row.name),[id==='knight'?'knight-shield-hold':'bear-body-hold']);
+    assert.deepEqual(held({aid}).map(row=>row.name),[id==='knight'?'badge-shielded':'badge-pillowed']);
   }
   const said = new Set([...rules.matchAll(/(?:strike|heal|say|staffStrike|staffHeal)\((?:[^;\n]*?,)?'([^']+)'/g)].map(hit => hit[1]));
   const noArt = ['잎날 가르기', '덩쿨 채찍', '광합성', '크루시오', '빙의 +1', '임페리오'];
@@ -133,7 +137,7 @@ for (const [id, name] of [['hero3', '맹구'], ['hero4', '굼바']]) {
       page:'fight',motion,live:{},b:{phase:'player'},actionNotice:{removeAll(){}},
       allowed:()=>true,stats(){},updateTools(){},
       showActionNotice(text){shown.push([text,this.live.textContent]);},
-      staffFx:{clips,update(){},play(name){playing.add(name);return {stop:()=>playing.delete(name)};}},
+      staffFx:{clips,update(){},has:()=>true,play(name){playing.add(name);return {stop:()=>playing.delete(name)};}},
       allySlots:new Map([['wizard',one],['hero1',two],['pirate',spare]])
     });
     const notes=['깜빡한 주문 −255','붙는 자신감 −15','여긴 내가 맡을게','바다가 흔들렸어!'];
@@ -191,6 +195,10 @@ const put = (names, roof) => place(names.map(pick), body, roof);
   assert.deepEqual(put(['hero1-confidence-count', 'hero3-stone-count']).map(at => [at.x, at.y]), [[59, 225], [141, 225]]);
   // 같은 상태가 두 번 걸려도 배지는 한 자리다.
   assert.equal(new Set(put(['badge-weakened', 'badge-weakened']).map(at => at.x)).size, 1);
+  const packed=put([...badges,'badge-pillowed','badge-doped','badge-focused']);
+  assert(packed.every(p=>p.w===48*5/8&&p.h===48*5/8));
+  assert(packed.every((p,i)=>!i||p.x-packed[i-1].x>=40*5/8));
+
 }
 
 // 공개판에는 그림도 코드도 없다.
@@ -199,31 +207,79 @@ const leaked=open.match(/staff-?fx|btLab|allyGlow|staffSignals|lightStaffNotes|s
 assert(!leaked, '공개판에 남은 직원 연출 '+leaked?.[0]);
 assert(!fs.existsSync(path.join(root, 'img/staff-fx')) && !/staff-?fx/i.test(fs.readFileSync(path.join(root, 'index.html'), 'utf8')));
 assert(!/img\/staff-fx/.test(html.match(/const ASSET_HASH=[\s\S]*?\n/)[0]));
-// 만료되면 방어 연출을 재생하지 않고, 이미 떠 있는 표시와 이번에 생긴 약화 표시도 지운다.
+// 발동과 지속 표시의 수명이 다르다. 재그리기에서는 한 번 나온 기술을 되풀이하지 않는다.
 {
-  const code = html.slice(html.indexOf('const STAFF_FX_CUES='),html.indexOf('const STAFF_FX_SHOWS='));
-  const {round,play} = new Function(code + 'return {round:staffFxRound,play:playStaffFxCues};')();
+  const signals=html.slice(html.indexOf('const STAFF_FX_CUES='),html.indexOf('const STAFF_FX_SHOWS='));
+  const {round,plan,impact,mark,sync,held,buffs,applyBuffs}=new Function(signals+
+    'return {round:staffFxRound,plan:playStaffFxCues,impact:staffFxImpact,mark:staffFxMark,sync:staffFxSync,'+
+    'held:staffFxHeld,buffs:STAFF_FX_BUFFS,applyBuffs:staffFxBuffs};')();
   for(const motion of [true,false]){
-    const played=[],removed=[];
-    const held=['knight-shield-hold','bear-body-hold','hero4-stomp-guard-hold','status-weakened','badge-weakened',
-      'status-snotty','badge-snotty','status-vulnerable'];
-    const scene={b:{phase:'player'},motion,staffFx:{clips,play:name=>played.push(name)},
-      staffHeld:new Map(held.map(name=>[name+'/1/0',{stop:()=>removed.push(name)}])),
-      current:{enemy:true,action:{noStrike:true,blocked:0,hit:0,assist:'낡은 방패 · 졸린 몸통 · 갈고리 걸기 · 콧물 발사'},clips:[],hits:[110]}};
-    const aid={team:Object.fromEntries(['knight','bear','hero4','pirate','hero3'].map(id=>[id,{star:1}])),turn:20,enemy:{}};
+    const played=[],stopped=[];
+    const scene={b:{phase:'player',hp:90},motion,staffFx:{clips,has:()=>true,
+      play(name,star,options){played.push({name,star,options});return {stop:()=>stopped.push(name)};}}};
+    const team=Object.fromEntries(['knight','bear','hunter','pirate','hero3','hero4','hero2','granny','chemist','idol'].map(id=>[id,{star:2,lv:60}]));
+    const aid=scene.b.aid={team,turn:4,max:100,enemy:{},notes:[]};
+    const turn=(text,extra={})=>scene.current={enemy:true,action:{assist:text,...extra},clips:[],hits:[110]};
+    const cast=step=>{
+      const timing=plan(scene,step.cues);
+      for(const e of timing.events)mark(scene,e.name,e.star);
+      timing.stop();
+      return timing;
+    };
+    turn('낡은 방패 · 졸린 몸통 · 갈고리 걸기');
     const steps=round(scene,aid,0);
-    assert.deepEqual(steps.map(s=>s.notes),[['갈고리 걸기'],['콧물 발사']]);
-    assert.deepEqual(played,[]);
-    if(motion)for(const step of steps)play(scene.staffFx,step.cues);
-    assert.deepEqual(removed,held.slice(0,-1));assert.equal(scene.staffHeld.size,1);
-    assert(!played.some(n=>/block|guard|shield|bear-body|snotty|weakened/.test(n)));
-    assert.equal(scene.current.still,true);
-    if(motion){
-      assert(played.includes('pirate-hook')&&played.includes('hero3-snot-shot'));
-      scene.current={enemy:true,action:{assist:'낡은 방패 · 졸린 몸통 · 대신 밟히기'},clips:[],hits:[110]};
-      for(const step of round(scene,aid,0))play(scene.staffFx,step.cues);
-      for(const base of ['knight-shield','bear-body','hero4-stomp-guard'])assert(played.includes(base+'-block'));
+    const shield=cast(steps[0]).events[0];
+    assert.equal(shield.at,clips['knight-shield-cast'].frames[1]*1000/clips['knight-shield-cast'].fps*.7);
+    assert(scene.staffHeld.has('badge-shielded'));
+    cast(steps[1]);cast(steps[2]);
+    assert.deepEqual([...scene.staffHeld.keys()],['badge-shielded','badge-pillowed','badge-weakened']);
+    assert.equal(played.filter(p=>p.name.endsWith('-block')).length,0);
+    scene.b.hp=45;
+    impact(scene,scene.current,90);impact(scene,scene.current,90);
+    assert.deepEqual([...scene.staffHeld.keys()],['badge-brave']);
+    assert.equal(played.filter(p=>p.name.endsWith('-block')).length,motion?2:0);
+    assert.equal(played.filter(p=>p.name==='hero2-no-fear').length,motion?1:0);
+    sync(scene,held(scene.b),()=>true);sync(scene,held(scene.b),()=>true);
+    assert.equal(played.filter(p=>p.name==='badge-brave').length,1);
+    scene.staffHeld.clear();played.length=0;
+    sync(scene,held(JSON.parse(JSON.stringify(scene.b))),()=>true);
+    assert.deepEqual(played.map(p=>p.name),['badge-brave','hero3-stone-count']);
+    mark(scene,'badge-weakened',1);mark(scene,'badge-focused',1);mark(scene,'badge-weakened',3);
+    assert.equal(scene.staffHeld.get('badge-weakened').star,3);
+    assert.deepEqual([...scene.staffHeld.keys()],['badge-brave','hero3-stone-count','badge-weakened','badge-focused']);
+    turn('낡은 방패 · 졸린 몸통 · 갈고리 걸기',{noStrike:true});
+    mark(scene,'badge-shielded',1);played.length=0;
+    for(const step of round(scene,aid,0))cast(step);
+    impact(scene,scene.current,45);
+    assert(!scene.staffHeld.has('badge-shielded')&&!scene.staffHeld.has('badge-weakened'));
+    assert(!played.some(p=>p.name.endsWith('-block')));
+    turn('덫 놓기');const trap=cast(round(scene,aid,0)[0]);
+    assert(trap.events[1].at-trap.events[0].at>=450);
+    if(motion)assert.equal(played.find(p=>p.name==='hunter-trap-snap').options.at,trap.events[1].at);
+    assert(!scene.staffHeld.has('badge-trapped'));
+    for(const [markValue,marks] of [[0,[]],[.2,['badge-vulnerable']]]){
+      aid.enemy.mark=markValue;turn('걸쭉한 한마디');
+      assert.deepEqual(round(scene,aid,0)[0].cues[0].marks,marks);
+    }
+    aid.enemy.poison=2;turn('매운 가루 · 응원가');
+    assert.deepEqual(round(scene,aid,0).filter(s=>s.notes.length).map(s=>s.cues[0].marks),[['badge-burning'],['badge-cheered']]);
+    aid.enemy.poison=1;
+    assert.equal(round(scene,aid,0)[0].cues[0].first,'sesame-spice-tick');
+    // F등급, 직원이 없는 E등급, 쓰러진 직원과 함께한 E등급.
+    for(const fixture of [{},{effects:{}},{effects:{},aid:{fallen:true,team:{}}}]){
+      const b=scene.b=fixture;
+      scene.staffHeld.clear();played.length=0;
+      b.doping=1;b.focus=30;
+      if(b.effects)Object.assign(b.effects,{charge:[1],breathLeft:2,will:1,shadow:2,weak:10,burnLeft:2,rage:1,ward:10});
+      applyBuffs(scene,b);applyBuffs(scene,b);
+      const expected=b.effects?buffs.map(x=>x[0]):['badge-doped','badge-focused'];
+      assert.deepEqual([...scene.staffHeld.keys()],expected);
+      assert.deepEqual(played.map(p=>p.name),expected);
+      assert(played.every(p=>p.star===1));
+      applyBuffs(scene,{});
+      assert.equal(scene.staffHeld.size,0);
     }
   }
+  assert(open.includes("b.doping?'도핑! +'+b.doping")&&open.includes("b.focus?'정신 집중 '+b.focus"));
 }
 console.log(`직원 이펙트 OK (${Object.keys(clips).length}종, ${SHOWS.length}장면)`);

@@ -49,11 +49,11 @@ Object.assign(scene,{
   b,page:'fight',access:{},input:{enabled:true},host:{isConnected:true,append:noop},
   W:1000,H:750,scale:{width:1000,height:750},allowed:()=>!hidden,
   textures:{exists:()=>true,get:key=>({getSourceImage:()=>key})},
-  staffFx:{clips,foes,update:noop,play(name){assert.equal(name,'dusk-eclipse');fallback++;}},
+  staffFx:{clips,foes,has:()=>true,update:noop,play(name){assert.equal(name,'dusk-eclipse');fallback++;}},
   enemy:{active:true,getBounds:()=>({x:240,y:140,width:256,height:256})},
   opponent:{art:{frame:0}},foeMeter:{health:{active:true},max:500},
   tweens:{add:t=>{hits++;assert.equal(t.scaleX,b.foe.hp/500);}},
-  time:{delayedCall:(ms,end)=>({ms,end,remove(dispatch){this.dispatch=dispatch;}})},fxLayer:{removeAll:noop},actionNotice:{removeAll:noop},
+  time:{delayedCall:(ms,end)=>({ms,end,getElapsed:()=>ms,remove(dispatch){this.dispatch=dispatch;}})},fxLayer:{removeAll:noop},actionNotice:{removeAll:noop},
   live:{},showActionNotice:noop,stats:noop,paintBoard:noop,updateTools:noop,highlight:noop,draw:noop
 });
 function begin(){
@@ -135,7 +135,7 @@ assert(!/btDuskCast|dusk-eclipse|duskCast/.test(live));
 assert(!fs.existsSync(path.join(dev,'..','img','encounters','dusk-eclipse.mp4')));
 // 위아래 메뉴를 뺀 전투 영역에 모든 등급의 미리 보기 버튼이 들어간다.
 const lab={run:1,star:3,game:{battle:{foe:{name:'고블린'}}}};
-const {shows,draw}=new Function('btLab',read('const STAFF_FX_SHOWS=[','function staffFxPlan(')+
+const {shows,draw}=new Function('btLab',read('const STAFF_FX_BUFFS=[','const STAFF_FX_GAP=')+read('const STAFF_FX_SHOWS=[','function staffFxPlan(')+
   read('function drawStaffFxLab(','function pressStaffFxLab(')+
   'return {shows:STAFF_FX_SHOWS,draw:drawStaffFxLab};')(lab);
 for(const [W,H] of [[1000,607],[1280,660],[844,269],[740,229]]){
