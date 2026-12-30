@@ -42,6 +42,11 @@ const last=fixture(),before=game.reload(last);
 assert.equal(before.battle.phase,'player');
 assert.equal(before.battle.site,f.at(-1).id);
 assert(!game.staffOpen(before)&&!game.canDrawStaff(before));
+for(const count of [1,10]){
+  assert.equal(game.drawStaffBatch(before,count),null);
+  assert.equal(before.innTickets,20);
+  assert.deepEqual(before.staff,{});
+}
 before.inn=8;
 assert(!game.staffOpen(before)&&!game.canDrawStaff(before));
 old.set(last);
