@@ -232,6 +232,8 @@ assert(!/img\/staff-fx/.test(html.match(/const ASSET_HASH=[\s\S]*?\n/)[0]));
     const team=Object.fromEntries(['knight','bear','hunter','pirate','hero3','hero4','hero2','granny','chemist','idol'].map(id=>[id,{star:2,lv:60}]));
     const aid=scene.b.aid={team,turn:4,max:100,enemy:{},notes:[]};
     const turn=(text,extra={})=>scene.current={enemy:true,action:{assist:text,...extra},clips:[],hits:[110]};
+    turn('굶주린 오크의 허겁지겁 먹기!',{noStrike:true,hit:0,blocked:0,foeHeal:150});
+    assert.deepEqual(round(scene,null,0),[]);assert.equal(scene.current.still,true);
     const cast=step=>{
       const timing=plan(scene,step.cues);
       for(const e of timing.events)mark(scene,e.name,e.star);

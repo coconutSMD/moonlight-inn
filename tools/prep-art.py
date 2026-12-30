@@ -1999,7 +1999,31 @@ def prepare_battle_intro(art, check_only):
         print(f'{filename} 전투 영상 확인')
 
 
+def prepare_e_skill_icons(art, check_only):
+    # 전투 연출의 타격 순간과 상태 배지에서 스킬을 알아볼 수 있는 한 장씩 뽑는다.
+    cells = [('vfx/swing_ultimate', 192, 8), ('vfx/triple_ultimate', 192, 14),
+             ('staff-fx/badge-charged_star1', 48, 0), ('staff-fx/badge-breathing_star1', 48, 0),
+             ('staff-fx/badge-willed_star1', 48, 0), ('staff-fx/badge-shadowed_star1', 48, 0),
+             ('vfx/smash_ultimate', 192, 14)]
+    sheet = Image.new('RGBA', (128 * len(cells), 128))
+    for i, (name, side, frame) in enumerate(cells):
+        with Image.open(Path(art) / 'battle' / (name + '.png')) as src:
+            x, y = frame % 4 * side, frame // 4 * side
+            icon = src.crop((x, y, x + side, y + side)).convert('RGBA')
+        bounds = icon.getchannel('A').getbbox()
+        if not bounds:
+            sys.exit(f'{name}: 비어 있는 스킬 그림')
+        icon = icon.crop(bounds)
+        ratio = 112 / max(icon.size)
+        size = tuple(max(1, round(n * ratio)) for n in icon.size)
+        icon = icon.resize(size, Image.Resampling.NEAREST if ratio > 1 else Image.Resampling.LANCZOS)
+        sheet.alpha_composite(icon, (128 * i + (128 - icon.width) // 2, (128 - icon.height) // 2))
+    if not check_only:
+        save(sheet, Path('dev/img/battle/skill-icons-e.webp'), hires=False)
+
+
 def prepare_battle(art, check_only):
+    prepare_e_skill_icons(art, check_only)
     prepare_battle_intro(art, check_only)
     prepare_battle_panel(art, check_only)
     prepare_e_enemies(art, check_only)
