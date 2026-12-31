@@ -7,7 +7,7 @@ const path = require('node:path');
 const html = fs.readFileSync(path.join(__dirname, '../dev/index.html'), 'utf8').replaceAll('\r\n', '\n');
 const logic = html.match(/\/\/ ===== LOGIC START =====([\s\S]*?)\/\/ ===== LOGIC END =====/)[1];
 const names = ['CASINO_LEVELS', 'CASINO', 'INN_SERVICES', 'LAST_BUILDABLE_INN', 'GUESTS', 'GAMBLER', 'WORK_TIMERS', 'newState', 'normalize', 'casinoFrom', 'casinoPurse',
-  'keepCasinoPurse', 'seotdaPlayers', 'seotdaContacts', 'seotdaReady', 'countSeotdaHand', 'startCasinoBowls', 'gamblerOpen', 'settleGambler', 'takeGamblerPot',
+  'keepCasinoPurse', 'casinoGuestSeat', 'seotdaPlayers', 'seotdaContacts', 'seotdaReady', 'countSeotdaHand', 'startCasinoBowls', 'gamblerOpen', 'settleGambler', 'takeGamblerPot',
   'canBuildCasino', 'startCasinoConstruction', 'finishBuilding', 'finishDueWork', 'SEOTDA_TYPES', 'SEOTDA_GUESTS', 'SEOTDA_DECK', 'SEOTDA_RANK', 'seotdaValue', 'seotdaName',
   'seotdaSeat', 'emptySeotdaSeat', 'newSeotda', 'seotdaAlive', 'paySeotda', 'seotdaOptions', 'actSeotda', 'seotdaBrain', 'seotdaPonder', 'seotdaPots', 'seotdaHand', 'staffBath', 'nextServiceRate'];
 const G = new Function(logic + '\nreturn {' + names.filter(n => n !== 'nextServiceRate').join(',') + ',set state(v){state=v;},get state(){return state;}};')();
@@ -102,6 +102,35 @@ for (let n = 0; n < 400; n++) {
   });
 }
 assert.ok(peeks > 1500);
+
+// 같은 첫 장과 배짱에서 콜 후 남은 돈과 성격만 바꾼다. 주인과 두 손님의 잔액은 같다.
+{
+  function opening(id, other, gold=20000) {
+    const t = newSeotda([owner(other), seotdaSeat(id, gold), seotdaSeat('dor', other), seotdaSeat('yeoul', other)]);
+    t.round = 1; t.pot = 2000;
+    t.seats.forEach(p => p.total = 500);
+    Object.assign(t.seats[1], { cards: [card(2, false)], mood: 1, nerve: .2 });
+    return t;
+  }
+  const decide = t => seeded(1, () => seotdaBrain(t, 1));
+  assert.equal(decide(opening('solpangu', 20000)), 'call');
+  assert.equal(decide(opening('solpangu', 10000)), 'half');
+  assert.equal(decide(opening('bami', 10000)), 'quarter');
+  assert.equal(decide(opening('todok', 10000)), 'call');
+  assert.equal(decide(opening('solpangu', 500, 1500)), 'call', '자금 압박에 잔액의 1/4을 넘게 걸지 않는다');
+  const t = opening('solpangu', 5000);
+  t.seats[0].gold = 20000;
+  t.seats[2].dead = true;
+  Object.assign(t.seats[3], { allin: true, gold: 0 });
+  assert.equal(decide(t), 'call', '다이와 올인한 손님은 비교에서 제외');
+  t.seats[0].gold = 5000;
+  assert.equal(decide(t), 'half');
+  t.seats[1].ups = 1;
+  assert.equal(decide(t), 'call', '같은 판에 자금 압박을 반복하지 않는다');
+  t.seats[1].ups = 0;
+  Object.assign(t.seats[0], { allin: true, gold: 0 });
+  assert.equal(decide(t), 'call', '더 낼 상대가 없으면 압박하지 않는다');
+}
 
 // 너무 자주 접지 않는다: 주인이 매번 하프로 올려도 첫 장에서는 거의 남고, 낮은 패로도 끝까지 따라오는 손님이 있다.
 const folds = { all: 0, first: 0, low: 0, lowStay: 0 };
@@ -218,6 +247,21 @@ assert.equal(G.LAST_BUILDABLE_INN, 9);
   assert.equal(G.casinoPurse(s, 'solpangu', NOW + 12 * HOUR - 1), 0);
   assert.equal(G.casinoPurse(s, 'solpangu', NOW + 12 * HOUR), 5600);
   assert.equal(G.casinoPurse(normalizeState(s), 'solpangu', NOW + HOUR), 0, '저장해도 12시간이 이어진다');
+
+  // 섯다 잔액과 새 모험 수입은 개인별로 한 번만 이어진다. 같은 자리에 여러 판 머물러도 같다.
+  earn('bami', 12000);
+  G.keepCasinoPurse(s, 'bami', 50000, NOW);
+  earn('bami', 15000);
+  const returning = G.casinoGuestSeat(normalizeState(s), 'bami', NOW + HOUR);
+  assert.equal(returning.gold, 53000, '남은 5만 골드와 새로 번 3천 골드');
+  assert.equal(G.casinoPurse(s, 'bami', NOW + HOUR), 53000, '입장 가능 여부 조회로는 돈이 늘지 않는다');
+  earn('bami', 17000);
+  for (const gold of [55000, 52000]) G.keepCasinoPurse(s, 'bami', gold, NOW + HOUR, returning.tripBase);
+  const again = G.casinoGuestSeat(normalizeState(s), 'bami', NOW + 2 * HOUR);
+  assert.equal(again.gold, 54000, '마지막 판의 잔액과 섯다 중에 끝난 모험의 수입');
+  G.keepCasinoPurse(s, 'bami', again.gold, NOW + 2 * HOUR, again.tripBase);
+  assert.equal(G.casinoPurse(normalizeState(s), 'bami', NOW + 3 * HOUR), 54000, '재접속해도 같은 보상을 두 번 받지 않는다');
+  assert.equal(G.casinoPurse(s, 'solpangu', NOW + HOUR), 0, '다른 모험가가 거둔 수입은 섞이지 않는다');
 
   // 앉을 손님: 카지노 손님 먼저, 다른 시설 이용 중이면 제외. 연락은 여관에 없는 손님에게만.
   const met = ['solpangu', 'yeoul', 'todok', 'dor', 'bami', 'haeba'];
