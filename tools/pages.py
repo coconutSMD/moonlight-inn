@@ -19,7 +19,7 @@ ASSETS = ('img', 'fonts', 'audio', 'lib')
 # Only literal, stamped URLs. ASSET_HASH keys, logical IDs, and SVG fragment IDs stay untouched.
 URL = re.compile(r'(?<![\w./-])((?:img|fonts|audio|lib)/[\w./-]+)\?[hv]=[\w.-]+')
 MARKER = 'const DEV_LOCAL_ASSETS=null;'
-INN8_ORIGIN = 'https://moonlight-inn-images-test.coconutsmd.workers.dev/'
+CLOUD_ORIGIN = 'https://moonlight-inn-images-test.coconutsmd.workers.dev/'
 
 
 def asset_files(base):
@@ -57,7 +57,7 @@ def render(html, files, local=None):
     return html.replace(MARKER, f'const DEV_LOCAL_ASSETS=new Set({paths});')
 
 
-def inn8_html(html, pins):
+def cloud_html(html, pins):
     """Only redirect stamped WORLD assets. The source checkout still works offline."""
     world = re.search(r'^const WORLD=\{.+\};$', html, re.M)
     if not world or 'function assetKey(url){url=url.replace(' not in html or 'matchAll(/(?:https' not in html:
@@ -71,7 +71,7 @@ def inn8_html(html, pins):
         if stamp != pins[path][:8]:
             raise ValueError(f'그림 지문이 달라요: {path}')
         seen.add(path)
-        return f'"{INN8_ORIGIN}{pins[path]}/{path}?h={stamp}"'
+        return f'"{CLOUD_ORIGIN}{pins[path]}/{path}?h={stamp}"'
 
     literal = re.compile(r'"(img/[\w./-]+\.webp)\?h=([0-9a-f]+)"')
     new = literal.sub(redirect, world[0])
@@ -82,14 +82,49 @@ def inn8_html(html, pins):
     return html[:world.start()] + new + html[world.end():]
 
 
-def inn8_pins(root, dev):
-    pins = json.loads((root / 'tools/inn8-images.json').read_text(encoding='utf-8'))
-    if len(pins) != 120 or not pins.keys() <= dev.keys():
-        raise ValueError('8레벨 손님 전용 이미지 120개를 확인하세요.')
+def cloud_pins(root, dev):
+    pins = json.loads((root / 'tools/cloud-images.json').read_text(encoding='utf-8'))
+    if not isinstance(pins, dict) or not pins.keys() <= dev.keys():
+        raise ValueError('Cloudflare 목록에 있는 원본 파일을 확인하세요.')
     for name, pin in pins.items():
-        if not name.endswith('.webp') or hashlib.sha256(dev[name].read_bytes()).hexdigest()[:16] != pin:
+        if not re.fullmatch(r'img/(?:guests|restaurant/dining|hot-spring)/[\w./-]+\.webp', name):
+            raise ValueError(f'손님 그림만 이전할 수 있어요: {name}')
+        if hashlib.sha256(dev[name].read_bytes()).hexdigest()[:16] != pin:
             raise ValueError(f'업로드할 원본과 달라요: {name}')
     return pins
+
+
+def check_cloud(root):
+    """Opt-in network check. Normal builds and tests work offline."""
+    from concurrent.futures import ThreadPoolExecutor
+    from http.client import HTTPException
+    from urllib.request import Request, urlopen
+
+    dev = asset_files(root / 'dev')
+    pins = cloud_pins(root, dev)
+
+    def check_image(name):
+        pin = pins[name]
+        url = f'{CLOUD_ORIGIN}{pin}/{name}?h={pin[:8]}'
+        request = Request(url, headers={'Origin': 'https://coconutsmd.github.io',
+                                        'User-Agent': 'Moonlight-Inn asset verification'})
+        source = dev[name].read_bytes()
+        try:
+            with urlopen(request, timeout=40) as response:
+                if response.status != 200 or response.url != url or response.headers.get_content_type() != 'image/webp':
+                    raise ValueError(f'그림 주소나 파일 형식을 확인하세요: {name}')
+                if (response.headers.get('Access-Control-Allow-Origin') != '*' or
+                        'immutable' not in response.headers.get('Cache-Control', '')):
+                    raise ValueError(f'그림 접근과 캐시 설정을 확인하세요: {name}')
+                if response.read(len(source) + 1) != source:
+                    raise ValueError(f'Cloudflare 그림이 원본과 달라요: {name}')
+        except (OSError, HTTPException) as exc:
+            raise ValueError(f'Cloudflare 그림을 받을 수 없어요: {name} ({exc})') from exc
+        return len(source)
+
+    with ThreadPoolExecutor(max_workers=6) as pool:
+        size = sum(pool.map(check_image, pins))
+    print(f'Cloudflare 그림 {len(pins)}장, {size:,}바이트가 모두 원본과 같아요.')
 
 
 def plan(root):
@@ -97,10 +132,10 @@ def plan(root):
     dev = asset_files(root / 'dev')
     shared = {k for k in public.keys() & dev.keys() if filecmp.cmp(public[k], dev[k], shallow=False)}
     local = dev.keys() - shared
-    # Prefer the regular shared path after promotion to the public edition.
+    # During regeneration the public folder may still contain files from the previous build.
     pins = {}
-    if (root / 'tools/inn8-images.json').is_file():
-        pins = {k: v for k, v in inn8_pins(root, dev).items() if k in local}
+    if (root / 'tools/cloud-images.json').is_file():
+        pins = {k: v for k, v in cloud_pins(root, dev).items() if k in local}
     local -= pins.keys()
     output = {}
     for source, prefix, files, keep in ((root, '', public, None), (root / 'dev', 'dev/', dev, local)):
@@ -111,7 +146,7 @@ def plan(root):
             if name == 'index.html':
                 html = path.read_text(encoding='utf-8')
                 if prefix and pins:
-                    html = inn8_html(html, pins)
+                    html = cloud_html(html, pins)
                 html = render(html, files, keep)
                 output[prefix + name] = html.encode('utf-8')
             else:
@@ -178,7 +213,7 @@ def preview(root, site):
     size = archive_size(output)
     check_size(size)
     write_output(site, output)
-    print(f'8레벨 손님 이미지 분리 시험본 예상 용량 {size/1e6:.2f} MB')
+    print(f'손님 이미지 분리 시험본 예상 용량 {size/1e6:.2f} MB')
 
 
 def prepare(root):
@@ -188,8 +223,8 @@ def prepare(root):
     check_size(size)
     print(f'배포 예상 용량 {size/1e6:.2f} MB ({size/LIMIT:.1%})')
     # Share exactly the staged game's URLs with GitHub's Jekyll renderer.
-    cloud = {path: INN8_ORIGIN + pin + '/' + path
-             for pin, path in re.findall(re.escape(INN8_ORIGIN) + r'([a-f0-9]{16})/(img/[\w./-]+\.webp)\?h=',
+    cloud = {path: CLOUD_ORIGIN + pin + '/' + path
+             for pin, path in re.findall(re.escape(CLOUD_ORIGIN) + r'([a-f0-9]{16})/(img/[\w./-]+\.webp)\?h=',
                                          output['dev/index.html'].decode('utf-8'))}
     (root / '_config.yml').write_text(branch_config(shared, local, cloud), encoding='utf-8')
 
@@ -221,13 +256,18 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('output', nargs='?', type=Path, help='새 출력 폴더. 생략하면 용량만 검사')
     parser.add_argument('--prepare', action='store_true', help='게임 준비 중 용량을 검사하고 브랜치 게시 설정 갱신')
-    parser.add_argument('--inn8-preview', type=Path, metavar='DIR', help='8레벨 손님 그림만 Cloudflare에 연결한 별도 시험본')
+    parser.add_argument('--cloud-preview', '--inn8-preview', type=Path, metavar='DIR', help='Cloudflare 손님 그림을 연결한 별도 시험본')
+    parser.add_argument('--check-cloud', action='store_true', help='Cloudflare에서 모든 손님 그림을 받아 원본과 비교')
     args = parser.parse_args()
     try:
-        if args.inn8_preview and (args.prepare or args.output):
-            parser.error('--inn8-preview는 단독으로 사용하세요.')
-        if args.inn8_preview:
-            preview(ROOT, args.inn8_preview)
+        if args.check_cloud:
+            if args.prepare or args.cloud_preview or args.output:
+                parser.error('--check-cloud는 단독으로 사용하세요.')
+            check_cloud(ROOT)
+        elif args.cloud_preview and (args.prepare or args.output):
+            parser.error('--cloud-preview는 단독으로 사용하세요.')
+        elif args.cloud_preview:
+            preview(ROOT, args.cloud_preview)
         elif args.prepare:
             prepare(ROOT)
         elif args.output:

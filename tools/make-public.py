@@ -19,9 +19,9 @@ SWAPS = [
      '<meta name="apple-mobile-web-app-title" content="모량여관">'),
 ]
 FOLDERS = ['img', 'fonts', 'audio', 'lib']
-# 임시 직원은 제외한다. 8레벨 손님 그림 120장은 개발판과 같은 고정 주소를 쓴다.
+# 임시 직원은 제외한다. 확인한 손님 그림은 두 판에서 같은 Cloudflare 주소를 쓴다.
 DEV_ONLY_NAMES = {'staff-dummy'}
-CLOUD_IMAGES = json.loads((ROOT / 'tools/inn8-images.json').read_text(encoding='utf-8'))
+CLOUD_IMAGES = json.loads((ROOT / 'tools/cloud-images.json').read_text(encoding='utf-8'))
 
 
 def omit_asset(folder, names):
@@ -77,7 +77,7 @@ def public_page():
     spec = importlib.util.spec_from_file_location('pages', Path(__file__).with_name('pages.py'))
     pages = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(pages)
-    html = pages.inn8_html(html, CLOUD_IMAGES)
+    html = pages.cloud_html(html, CLOUD_IMAGES)
     for old, new in SWAPS:
         if html.count(old) != 1:
             sys.exit(f'개발판에서 바꿀 곳을 찾지 못했어요: {old}')

@@ -24,7 +24,7 @@
   - 지문: 모든 `img/…`, `fonts/…` 주소 뒤에 파일 내용 지문 `?h=…`를 붙인다. 바뀐 파일만 폰이 새로 받는다. 실행 중에 만드는 주소는 `asset()`이 `ASSET_HASH`에서 찾는다. `ASSET HASH START/END` 구역은 손으로 고치지 않는다.
   - 새 버전 표시: 페이지의 `BUILD`와 `dev/version.json`. 켜 둔 앱이 돌아올 때(그리고 10분마다) 서버의 `version.json`이 다르면 저장 후 새로고침한다. 플레이 중에는 새로고침하지 않는다.
 - `index.html`, `img/`, `fonts/`, `audio/`, `lib/`, `sw.js`, `version.json`(루트)은 `python -I tools/make-public.py`가 개발판에서 생성한다. 손으로 고치지 않는다. `--check`로 판 이름과 제목을 바꾸고 개발판 전용 구간을 제외한 결과와 일치하는지 검사한다.
-- 공개판은 `PUBLIC_VERSION`과 `PUBLIC_NEWS`를 쓰며, `make-public.py`가 개발판 뉴스와 시험 도구, 주인의 D등급 전투는 제외한다. 8레벨 새 손님 그림은 두 판 모두 배포 시 `tools/inn8-images.json`에 고정한 Cloudflare 주소를 쓴다. 손님·의뢰·모험·요리·미니게임과 관련 그림은 두 판에서 공유한다. 공개판에서는 건너뛰기와 `?t=` 시각 고정이 비활성화된다. 개업 전 기록(`season`이 `SAVE_SEASON`과 다른 저장)은 한 번 처음부터 시작한다.
+- 공개판은 `PUBLIC_VERSION`과 `PUBLIC_NEWS`를 쓰며, `make-public.py`가 개발판 뉴스와 시험 도구, 주인의 D등급 전투는 제외한다. 배포 시 두 판의 손님 그림 484장은 `tools/cloud-images.json`의 지문으로 고정한 Cloudflare 주소를 쓴다. 로컬 개발판은 `dev/img`의 원본을 쓴다. 변경할 때는 [이전과 복구 절차](docs/손님-이미지-배포.md)를 따른다. 손님·의뢰·모험·요리·미니게임과 관련 그림은 두 판에서 공유한다. 공개판에서는 건너뛰기와 `?t=` 시각 고정이 비활성화된다. 개업 전 기록(`season`이 `SAVE_SEASON`과 다른 저장)은 한 번 처음부터 시작한다.
 - `icon.png`: iOS 홈 화면 아이콘 (180x180).
 - `manifest.webmanifest`, `icon-192.png`, `icon-512.png`, `icon-maskable.png`: 안드로이드(갤럭시) 홈 화면 설치용. 아이콘을 바꾸면 이 PNG들도 같이 바꾼다.
 - `art/`: 사용자가 만든 원본 그림(2배 픽셀). 시간대별 하늘 세트 `art/<dawn|daybreak|morning|noon|sunset|evening|night>/`, 땅 `art/ground/`, 바람 풀 24장 `art/wind/`, 텐트 낮·달빛 시트 `art/tent/`, 다시 그릴 때 쓰는 틀 `art/templates/`. 게임은 이 폴더를 직접 읽지 않는다.

@@ -3,6 +3,8 @@ from contextlib import redirect_stdout
 from importlib.util import module_from_spec, spec_from_file_location
 from io import StringIO
 from pathlib import Path
+import json
+import re
 import tempfile
 import unittest
 
@@ -12,29 +14,43 @@ spec.loader.exec_module(pages)
 
 
 class PagesTest(unittest.TestCase):
-    def test_inn8_redirect_is_limited_to_stamped_world_urls(self):
+    def test_cloud_redirect_is_limited_to_stamped_world_urls(self):
         name = 'img/guests/ollu/front.webp'
         pins = {name: 'a4ee94ab150429ed'}
         src = ('const WORLD={"guest":"' + name + '?h=a4ee94ab","other":"img/b.webp?h=0"};\n'
                'function assetKey(url){url=url.replace(/^https/,"");return url;}\n'
                r'html.matchAll(/(?:https)?(?:img|fonts)\//g)')
-        new = pages.inn8_html(src, pins)
-        self.assertIn(pages.INN8_ORIGIN + pins[name] + '/' + name + '?h=a4ee94ab', new)
+        new = pages.cloud_html(src, pins)
+        self.assertIn(pages.CLOUD_ORIGIN + pins[name] + '/' + name + '?h=a4ee94ab', new)
         self.assertIn('"other":"img/b.webp?h=0"', new)
         self.assertIn('url=url.replace(', new)
         self.assertIn('matchAll(/(?:https', new)
         for changed in (src.replace('a4ee94ab', '11111111'), src.replace(name, 'img/c.webp'),
                         src + '\nasset("' + name + '");', src.replace('matchAll', 'match')):
             with self.assertRaises(ValueError):
-                pages.inn8_html(changed, pins)
+                pages.cloud_html(changed, pins)
 
     def test_jekyll_omits_only_cloud_images(self):
         path = 'img/guests/ollu/front.webp'
-        url = pages.INN8_ORIGIN + 'a4ee94ab150429ed/' + path
+        url = pages.CLOUD_ORIGIN + 'a4ee94ab150429ed/' + path
         output = pages.branch_config(set(), {'img/guests/ollu/idle.webp'}, {path: url})
         self.assertIn('  - "dev/' + path + '"', output)
         self.assertIn('dev_cloud: {"' + path + '": "' + url + '"}', output)
         self.assertIn('dev_local: ["img/guests/ollu/idle.webp"]', output)
+
+    def test_published_cloud_images_match_in_both_games(self):
+        root = pages.ROOT
+        pins = json.loads((root / 'tools/cloud-images.json').read_text(encoding='utf-8'))
+        urls = {name: pages.CLOUD_ORIGIN + pin + '/' + name for name, pin in pins.items()}
+        config = (root / '_config.yml').read_text(encoding='utf-8')
+        self.assertEqual(json.loads(re.search(r'^dev_cloud: (.*)$', config, re.M)[1]), urls)
+        expected = {url + '?h=' + pins[name][:8] for name, url in urls.items()}
+        output, _, _, _ = pages.plan(root)
+        for prefix in ('', 'dev/'):
+            html = output[prefix + 'index.html'].decode('utf-8')
+            linked = set(re.findall(re.escape(pages.CLOUD_ORIGIN) + r'[a-f0-9]{16}/img/[\w./-]+\.webp\?h=[a-f0-9]{8}', html))
+            self.assertEqual(linked, expected)
+            self.assertFalse({prefix + name for name in pins} & output.keys())
 
     def test_preview_cannot_write_into_checkout(self):
         with self.assertRaises(ValueError):
