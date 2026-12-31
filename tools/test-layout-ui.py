@@ -826,7 +826,7 @@ def check_facility_info(page, name, level, labels, *, status=None):
     expect(button).to_be_visible()
 
 
-def open_ticket_page(browser, url, *, capture=False, realtime=False, **extra):
+def open_ticket_page(browser, url, *, capture=False, realtime=False, public=False, **extra):
     size = {"width": 960, "height": 600}
     ctx = browser.new_context(viewport=size, screen=size, has_touch=True, is_mobile=True,
                               locale="ko-KR", reduced_motion="reduce", service_workers="block",
@@ -838,18 +838,18 @@ def open_ticket_page(browser, url, *, capture=False, realtime=False, **extra):
         page.clock.install()
         page.clock.set_fixed_time(start)
     page.goto(url + "dev/version.json")
-    page.evaluate("""extra => {
+    page.evaluate("""([extra,edition]) => {
         const ids=extra.discovered??['dodoring','bami','haeba','puru','dor','solpangu'];
-        localStorage.setItem('test:codex:moonlight-inn-v1:dev:confirmed-release','999.0/999.0');
-        localStorage.setItem('test:codex:dev:moonlight-inn-v1', JSON.stringify({
+        localStorage.setItem('test:codex:moonlight-inn-v1:'+(edition||'public:')+'confirmed-release',edition?'999.0/999.0':'999.0');
+        localStorage.setItem('test:codex:'+edition+'moonlight-inn-v1', JSON.stringify({
             v:1,season:1,innkeeper:'솔잎',inn:6,gold:4500,boardBuilt:true,battleGuideDone:true,crewSpotSeen:true,...extra,
-            examGiftClaimed:true,examGiftMaterialsClaimed:true,welcomeLevels:[2,3,5],
+            christmasGift2026:'seen',examGiftClaimed:true,examGiftMaterialsClaimed:true,welcomeLevels:[2,3,5],
             heroes:{},parties:[],guests:[],openingCue:'',dodoringLetter:'read',nextGuest:1e12,lastSeen:Date.now(),
             discovered:ids,guestWorld:{introduced:ids,guestbookGuide:'read',itemGuide:'read',merchantGuide:'read',preferenceGuide:'read',...extra.guestWorld}
         }));
-    }""", extra)
-    page.goto(url + "dev/?t=13:00&test=codex")
-    expect(page).to_have_title(re.compile(r"^\[테스트 · Codex\] 모량여관 개발판"))
+    }""", [extra, "" if public else "dev:"])
+    page.goto(url + ("?test=codex" if public else "dev/?t=13:00&test=codex"))
+    expect(page).to_have_title(re.compile(r"^\[테스트 · Codex\] 모량여관" + ("$" if public else " 개발판")))
     badge = page.locator("#test-profile")
     expect(badge).to_be_visible()
     expect(badge).to_have_text("테스트 · Codex")
@@ -859,8 +859,8 @@ def open_ticket_page(browser, url, *, capture=False, realtime=False, **extra):
 
 
 def open_gambler(browser, url, *, capture=False, guide=False, size=(1280, 850), **extra):
-    """An eight-level inn on the gambler's first visit, with his window open."""
-    ctx, page, start = open_ticket_page(browser, url, capture=capture, **{
+    """An eight-level inn on the gambler's first visit, with his window open. He only visits the public edition."""
+    ctx, page, start = open_ticket_page(browser, url, capture=capture, public=True, **{
         "inn": 8, "gold": 9000, "hotSpringLevel": 3, "saunaLevel": 1, "restaurantBuilt": True, "restaurantLevel": 2,
         "yardGuide": "read", "guestWorld": {"bagUnlocked": True}, "minigameGuides": {} if guide else {"bowls": True}, **extra})
     page.set_viewport_size(dict(zip(("width", "height"), size)))
@@ -1448,7 +1448,7 @@ def play_bowls(page, picks, wait=0):
 
 def check_gambler(browser, url):
     """Every ending of a bet, including leaving at an awkward moment, pays exactly what the rules say."""
-    key = "test:codex:dev:moonlight-inn-v1"
+    key = "test:codex:moonlight-inn-v1"
     saved = lambda page: page.evaluate("k => { const s = JSON.parse(localStorage.getItem(k)); return [s.gold, s.gambler.run]; }", key)
     act = lambda page, name: page.locator(f'#layer [data-act="{name}"]').tap()
     for case, picks, gold in (("lose", ["wrong"], 8500), ("timeout", ["timeout"], 8500), ("take", ["right"], 9500),
@@ -1503,14 +1503,14 @@ def check_gambler(browser, url):
 
 def check_gambler_motion(browser, url, shots=None):
     """He walks in from the left, turns to the front, waves his cards now and then, and turns back to leave."""
-    ctx, page, start = open_ticket_page(browser, url, inn=8, gold=9000, hotSpringLevel=3, saunaLevel=1, restaurantBuilt=True,
+    ctx, page, start = open_ticket_page(browser, url, public=True, inn=8, gold=9000, hotSpringLevel=3, saunaLevel=1, restaurantBuilt=True,
                                         restaurantLevel=2, yardGuide="read", guestWorld={"bagUnlocked": True})
     page.set_viewport_size({"width": 1180, "height": 820})
     page.locator(".gambler-actor:enabled").wait_for()
     page.emulate_media(reduced_motion="no-preference")
     errors = []
     page.on("pageerror", lambda e: errors.append(str(e)))
-    first = page.evaluate("JSON.parse(localStorage.getItem('test:codex:dev:moonlight-inn-v1')).gambler.firstVisitAt")
+    first = page.evaluate("JSON.parse(localStorage.getItem('test:codex:moonlight-inn-v1')).gambler.firstVisitAt")
     visit = first + 3 * 3600000
 
     # Dates stay fixed while timers run, so each sample shows one exact moment of the visit.

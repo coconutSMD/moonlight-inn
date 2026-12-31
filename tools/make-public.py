@@ -19,8 +19,8 @@ SWAPS = [
      '<meta name="apple-mobile-web-app-title" content="모량여관">'),
 ]
 FOLDERS = ['img', 'fonts', 'audio', 'lib']
-# 임시 직원은 제외한다. 확인한 손님 그림은 두 판에서 같은 Cloudflare 주소를 쓴다.
-DEV_ONLY_NAMES = {'staff-dummy'}
+# 임시 직원과 임시 카지노 건물은 제외한다. 확인한 손님 그림은 두 판에서 같은 Cloudflare 주소를 쓴다.
+DEV_ONLY_NAMES = {'staff-dummy', 'casino-dummy'}
 CLOUD_IMAGES = json.loads((ROOT / 'tools/cloud-images.json').read_text(encoding='utf-8'))
 
 
