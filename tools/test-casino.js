@@ -1,0 +1,250 @@
+// 카지노(개발판): 짓기와 요금, 손님의 돈, 섯다 족보·베팅·정산, 저장, 공개판 제외. node tools/test-casino.js → casino OK
+// node tools/test-casino.js --sim 6000 은 자동 계산(20판 한 자리에서 잃고 일어날 확률)만 길게 돌린다.
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+
+const html = fs.readFileSync(path.join(__dirname, '../dev/index.html'), 'utf8').replaceAll('\r\n', '\n');
+const logic = html.match(/\/\/ ===== LOGIC START =====([\s\S]*?)\/\/ ===== LOGIC END =====/)[1];
+const names = ['CASINO_LEVELS', 'CASINO', 'INN_SERVICES', 'LAST_BUILDABLE_INN', 'GUESTS', 'GAMBLER', 'WORK_TIMERS', 'newState', 'normalize', 'casinoFrom', 'casinoPurse',
+  'keepCasinoPurse', 'seotdaPlayers', 'seotdaContacts', 'seotdaReady', 'countSeotdaHand', 'startCasinoBowls', 'gamblerOpen', 'settleGambler', 'takeGamblerPot',
+  'canBuildCasino', 'startCasinoConstruction', 'finishBuilding', 'finishDueWork', 'SEOTDA_TYPES', 'SEOTDA_GUESTS', 'SEOTDA_DECK', 'SEOTDA_RANK', 'seotdaValue', 'seotdaName',
+  'seotdaSeat', 'emptySeotdaSeat', 'newSeotda', 'seotdaAlive', 'paySeotda', 'seotdaOptions', 'actSeotda', 'seotdaBrain', 'seotdaPonder', 'seotdaPots', 'seotdaHand', 'staffBath', 'nextServiceRate'];
+const G = new Function(logic + '\nreturn {' + names.filter(n => n !== 'nextServiceRate').join(',') + ',set state(v){state=v;},get state(){return state;}};')();
+const { SEOTDA_DECK, seotdaValue, seotdaName, seotdaSeat, newSeotda, seotdaHand, seotdaBrain, seotdaPonder, seotdaOptions, seotdaPots, SEOTDA_TYPES, SEOTDA_GUESTS } = G;
+const HOUR = 3600000, NOW = 1798700000000;
+
+// ----- 섯다 족보 -----
+const card = (n, k) => SEOTDA_DECK.find(c => c.n === n && Boolean(c.k) === Boolean(k));
+assert.equal(SEOTDA_DECK.length, 40);
+assert.equal(new Set(SEOTDA_DECK.map(c => c.id)).size, 40);
+assert.deepEqual(SEOTDA_DECK.filter(c => c.k).map(c => c.n), [1, 3, 8]);
+const order = [[card(3, 1), card(8, 1)], [card(1, 1), card(8, 1)], [card(10), card(10)], [card(1), card(1)], [card(4), card(5)], [card(7), card(8)], [card(4), card(6)]];
+assert.deepEqual(order.map(c => seotdaName(...c)), ['38광땡', '18광땡', '10땡', '1땡', '9끗', '5끗', '0끗']);
+order.slice(1).forEach((c, i) => assert.ok(seotdaValue(...order[i]) > seotdaValue(...c)));
+assert.equal(seotdaValue(card(1, 1), card(3, 1)), seotdaValue(card(8, 1), card(1, 1)));
+assert.equal(seotdaName(card(8, 1), card(1, 1)), '18광땡');
+
+// ----- 올인 정산: 낸 만큼까지만 가져간다 -----
+const pots = (...rows) => seotdaPots({ seats: rows.map(([total, dead]) => ({ total, dead })) });
+assert.deepEqual(pots([3000], [3000], [5000]), [{ sum: 9000, ids: [0, 1, 2] }, { sum: 2000, ids: [2] }]);
+assert.deepEqual(pots([3000], [7000], [7000]), [{ sum: 9000, ids: [0, 1, 2] }, { sum: 8000, ids: [1, 2] }]);
+assert.deepEqual(pots([500, true], [2000], [2000], [0, true]), [{ sum: 4500, ids: [1, 2] }]);
+assert.deepEqual(pots([4000, true], [2000], [3000]), [{ sum: 6000, ids: [1, 2] }, { sum: 3000, ids: [2] }]);
+
+// ----- 자동으로 치기. 가상 주인은 여섯 성격의 평균 숫자로 치고 성격별 추가 규칙은 없다 -----
+// 치는 방식을 바꾸면 결과도 달라진다. 허세를 전혀 안 부리면 약 53%, 상대가 올린 것을 믿지 않고 다 따라가면 약 55~57%다.
+const mean = key => Object.values(SEOTDA_TYPES).reduce((sum, t) => sum + t[key], 0) / 6;
+const plain = { bluff: mean('bluff'), max: 1, fold: mean('fold'), trust: mean('trust'), hide: mean('hide'), more: [1, 3] };
+function owner(gold) { return Object.assign(seotdaSeat('me', gold), { type: 'plain', trait: plain }); }
+function play(table, check) {
+  const hand = seotdaHand(table);
+  const before = table.seats.reduce((sum, p) => sum + p.gold, 0);
+  let answer, last;
+  for (;;) {
+    const { value, done } = hand.next(answer);
+    if (done) break;
+    answer = undefined; last = value;
+    if (value.step === 'turn') answer = check ? check(table, value.i) : seotdaBrain(table, value.i);
+    if (value.step === 'pick') answer = Math.random() < .5 ? 0 : 1;
+  }
+  assert.equal(table.seats.reduce((sum, p) => sum + p.gold, 0), before, '돈이 새면 안 된다');
+  assert.ok(table.seats.every(p => p.gold >= 0));
+  assert.equal(last.step, 'end');
+  assert.equal(last.got.reduce((a, b) => a + b), last.pot);
+  return last;
+}
+const ids = Object.keys(SEOTDA_GUESTS), any = list => list[Math.floor(Math.random() * list.length)];
+const guest = () => seotdaSeat(any(ids), 5000 + Math.floor(Math.random() ** 2 * 300) * 100);
+function sitting(gold, foes, hands) {
+  const table = newSeotda([owner(gold), ...Array.from({ length: 3 }, (_, i) => i < foes ? guest() : G.emptySeotdaSeat())]);
+  for (let n = 0; n < hands && table.seats[0].gold >= 500; n++) {
+    play(table);
+    table.seats.forEach((p, i) => { if (i && !p.away && p.gold < 500) table.seats[i] = guest(); });
+  }
+  return table.seats[0].gold - gold;
+}
+function chance(count, foes) {
+  const net = Array.from({ length: count }, () => sitting(30000, foes, 20));
+  return { lose: net.filter(n => n < 0).length / count, mean: net.reduce((a, b) => a + b) / count };
+}
+if (process.argv[2] === '--sim') {
+  const count = Number(process.argv[3]) || 6000;
+  for (const foes of [3, 2]) {
+    const r = chance(count, foes);
+    console.log('상대', foes + '명', '잃고 일어날 확률', (r.lose * 100).toFixed(1) + '%', '평균 손익', Math.round(r.mean) + '골드');
+  }
+  process.exit();
+}
+
+// ----- 손님은 남이 숨긴 패를 쓰지 않는다: 숨긴 패를 모두 바꿔도 같은 난수에서 같은 판단을 한다 -----
+function seeded(seed, run) {
+  const real = Math.random; let x = seed;
+  Math.random = () => (x = x * 16807 % 2147483647) / 2147483647;
+  try { return run(); } finally { Math.random = real; }
+}
+let peeks = 0;
+for (let n = 0; n < 400; n++) {
+  play(newSeotda([owner(30000), guest(), guest(), guest()]), (table, i) => {
+    if (!i) return seotdaBrain(table, i);
+    const seed = 1 + Math.floor(Math.random() * 2e9);
+    const act = seeded(seed, () => seotdaBrain(structuredClone(table), i)), wait = seeded(seed, () => seotdaPonder(table, i));
+    const twin = structuredClone(table);
+    twin.deck = [];
+    twin.seats.forEach((p, j) => { if (j !== i) p.cards = p.cards.map((c, k) => k === p.open ? c : any(SEOTDA_DECK)); });
+    assert.equal(seeded(seed, () => seotdaBrain(twin, i)), act);
+    // 고민하는 시간은 자기 패와도 상관이 없다.
+    twin.seats[i].cards = twin.seats[i].cards.map(() => any(SEOTDA_DECK)); twin.seats[i].nerve = Math.random();
+    assert.equal(seeded(seed, () => seotdaPonder(twin, i)), wait);
+    assert.ok(wait >= 1 && wait <= 15);
+    peeks++;
+    return seotdaBrain(table, i);
+  });
+}
+assert.ok(peeks > 1500);
+
+// 아무거나 눌러도 규칙이 지켜진다: 최소 500골드, 올리기 첫 베팅 두 번·둘째 베팅 세 번, 비기면 한 장 승부.
+let duels = 0;
+for (let n = 0; n < 4000; n++) {
+  const table = newSeotda([owner(any([500, 700, 5000, 90000])), guest(), any([guest, G.emptySeotdaSeat])(), guest()]);
+  const hand = seotdaHand(table); let answer;
+  for (;;) {
+    const { value, done } = hand.next(answer);
+    if (done) break;
+    if (value.step === 'turn') {
+      const o = seotdaOptions(table, value.i), p = table.seats[value.i];
+      assert.ok(!p.dead && !p.allin && table.raises <= (table.round === 1 ? 2 : 3));
+      if (o.canRaise) assert.ok(o.quarter === p.gold || o.quarter - o.need >= 500);
+      answer = any(['die', 'check', 'call', 'call', 'quarter', 'half', 'allin']);
+    } else answer = undefined;
+    if (value.step === 'duel') { duels++; assert.equal(value.top, Math.max(...value.cards.map(c => c.n))); }
+  }
+}
+assert.ok(duels > 20);
+// 첫 판은 주인부터, 그다음은 이긴 사람부터 건다.
+{
+  const table = newSeotda([owner(50000), guest(), guest(), guest()]);
+  let expected = 0;
+  for (let n = 0; n < 30; n++) {
+    table.seats.forEach(p => { p.gold = 50000; });
+    const hand = seotdaHand(table); let step = hand.next(), first = null;
+    while (!step.done) {
+      const v = step.value;
+      if (v.step === 'turn') first ??= v.i;
+      if (v.step === 'end') { assert.equal(first, expected); expected = v.winner; }
+      step = hand.next(v.step === 'turn' ? 'call' : undefined);
+    }
+  }
+}
+
+// ----- 시설 -----
+const everyone = G.GUESTS.map(g => g.id);
+const inn = (over = {}) => normalizeState(Object.assign(G.newState(), { inn: 8, openingCue: '', gold: 20000, boardBuilt: true,
+  discovered: [...everyone], guestWorld: { introduced: [...everyone], merchantGuide: 'read' } }, over));
+function normalizeState(s) { return G.normalize(JSON.parse(JSON.stringify(s))); }
+assert.equal(G.LAST_BUILDABLE_INN, 8, '여관 9레벨을 열려면 카지노 2레벨 재료부터 정한다');
+{
+  const s = G.state = inn();
+  assert.equal(G.gamblerOpen(s), false, '개발판에는 도박꾼이 오지 않는다');
+  assert.equal(G.canBuildCasino(), false);
+  const cost = G.CASINO_LEVELS[1];
+  s.guestWorld.items = Object.fromEntries(cost.materials.map(m => [m.id, m.amount]));
+  assert.deepEqual(cost.materials.map(m => m.amount), [3, 3, 2]);
+  assert.ok(G.startCasinoConstruction());
+  assert.equal(s.gold, 15000);
+  assert.deepEqual(s.guestWorld.items, {});
+  assert.equal(s.casinoBuildEnd - s.t, 3 * HOUR);
+  assert.equal(normalizeState(s).casinoBuildEnd, s.casinoBuildEnd);
+  assert.equal(G.CASINO.unlocked(s), false);
+  G.finishDueWork(s, s.casinoBuildEnd);
+  assert.equal(s.casinoLevel, 1);
+  assert.ok(s.buildNotices.includes('casino:1'));
+  assert.ok(G.CASINO.unlocked(s) && G.CASINO.capacity(s) === 2 && G.CASINO.ratePerBlock(s) === 8);
+  assert.equal(G.startCasinoConstruction(), false, '2레벨은 아직 지을 수 없다');
+  assert.equal(normalizeState(s).casinoLevel, 1);
+  assert.ok(normalizeState(s).buildNotices.includes('casino:1'));
+  assert.equal(normalizeState({ ...s, inn: 7 }).casinoLevel, 0);
+  // 컵 찾기: 횟수 제한 없이 500골드부터 두 배씩
+  for (let n = 0; n < 3; n++) {
+    const gold = s.gold;
+    assert.ok(G.startCasinoBowls(s));
+    assert.equal(G.startCasinoBowls(s), false);
+    assert.equal(s.gold, gold - 500);
+    assert.equal(G.settleGambler(s, true), 1000);
+    assert.equal(normalizeState(s).gambler.run.wins, 1);
+    assert.equal(G.takeGamblerPot(s), 1000);
+    assert.equal(s.gold, gold + 500);
+  }
+  s.gold = 499;
+  assert.equal(G.startCasinoBowls(s), false);
+}
+// 옛 저장에는 카지노 칸이 없다.
+{
+  const old = inn(); delete old.casino; delete old.casinoLevel; delete old.casinoBuildEnd;
+  const s = normalizeState(old);
+  assert.deepEqual([s.casinoLevel, s.casinoBuildEnd, s.casino], [0, 0, { day: 0, hands: 0, purses: {} }]);
+  assert.deepEqual(G.casinoFrom({ day: -1, hands: 'x', purses: { solpangu: { gold: -5, base: 1.5 }, nobody: { gold: 1 } } }), { day: 0, hands: 0, purses: { solpangu: { gold: 0, base: 0, broke: 0 } } });
+}
+
+// ----- 손님의 돈 -----
+{
+  const s = inn({ casinoLevel: 1 });
+  const earn = (id, gold) => { s.guestJournals[id].items = { ...s.guestJournals[id].items, gold }; };
+  earn('solpangu', 3000);
+  assert.equal(G.casinoPurse(s, 'solpangu', NOW), 8000);
+  G.keepCasinoPurse(s, 'solpangu', 1200, NOW); earn('solpangu', 3800);
+  assert.equal(G.casinoPurse(s, 'solpangu', NOW), 5800);
+  G.keepCasinoPurse(s, 'solpangu', 9000, NOW); earn('solpangu', 4600);
+  assert.equal(G.casinoPurse(s, 'solpangu', NOW), 9800);
+  earn('solpangu', 100);
+  assert.equal(G.casinoPurse(s, 'solpangu', NOW), 9000, '골드 기록이 줄면 더하지 않는다');
+  G.keepCasinoPurse(s, 'solpangu', 300, NOW); earn('solpangu', 700);
+  assert.equal(G.casinoPurse(s, 'solpangu', NOW + 12 * HOUR - 1), 0);
+  assert.equal(G.casinoPurse(s, 'solpangu', NOW + 12 * HOUR), 5600);
+  assert.equal(G.casinoPurse(normalizeState(s), 'solpangu', NOW + HOUR), 0, '저장해도 12시간이 이어진다');
+
+  // 앉을 손님: 카지노 손님 먼저, 다른 시설 이용 중이면 제외. 연락은 여관에 없는 손님에게만.
+  const met = ['solpangu', 'yeoul', 'todok', 'dor', 'bami', 'haeba'];
+  s.discovered = [...met]; s.guestWorld.introduced = [...met];
+  const stay = (id, service) => ({ id: met.indexOf(id) + 1, characterId: id, name: id, left: HOUR, total: 2 * HOUR, ...(service ? { service: { id: service, until: 2 * HOUR } } : {}) });
+  s.guests = [stay('solpangu'), stay('yeoul'), stay('todok', 'hot-spring'), stay('dor', 'casino')];
+  assert.deepEqual(G.seotdaPlayers(s, NOW + HOUR), ['dor', 'yeoul']);
+  assert.deepEqual(new Set(G.seotdaPlayers(s, NOW + 13 * HOUR)), new Set(['dor', 'yeoul', 'solpangu']));
+  assert.deepEqual(G.seotdaContacts(s, NOW), ['bami', 'haeba']);
+  assert.ok(G.seotdaReady(s, NOW));
+  s.guests = [stay('todok', 'hot-spring')]; s.discovered = ['todok', 'solpangu', 'bami'];
+  assert.equal(G.seotdaReady(s, NOW + HOUR), false);
+  assert.equal(G.seotdaReady(s, NOW + 12 * HOUR), true, '12시간이 지나면 다시 열린다');
+
+  // 말리는 말: 5판, 15판, 25판… 0시에 다시 센다.
+  const said = Array.from({ length: 40 }, (_, i) => [i + 1, G.countSeotdaHand(s, NOW)]).filter(([, k]) => k >= 0);
+  assert.deepEqual(said, [[5, 0], [15, 1], [25, 2], [35, 3]]);
+  assert.equal(G.countSeotdaHand(s, NOW + 24 * HOUR), -1);
+  assert.equal(s.casino.hands, 1);
+}
+assert.ok(ids.every(id => G.GUESTS.some(g => g.id === id)) && G.GUESTS.every(g => SEOTDA_GUESTS[g.id]), '모든 손님에게 성격이 있어야 한다');
+
+// ----- 대사: 상황마다 말이 있다 -----
+const text = JSON.parse(html.match(/^const CASINO_TEXT=(\{.*\});$/m)[1]);
+for (const [id, type] of Object.entries(SEOTDA_GUESTS)) {
+  for (const kind of ['sit', 'up', 'call', 'check', 'die', 'allin', 'win', 'lose', 'pup', 'pdie', 'slow', 'tie', 'broke'])
+    assert.ok((text.special[id] || text.lines[type])[kind].length, id + ' ' + kind);
+  assert.equal((text.special[id] || text.lines[type]).ans.length, text.talk.length);
+  assert.ok(text.reply[id] && (text.special[id] || text.own[id].length === 3));
+}
+
+// ----- 공개판에는 없다 -----
+const lines = html.split('\n'); let dev = false;
+const open = lines.filter(line => {
+  const mark = line.trim();
+  if (/^(\/\* DEV_ONLY_START \*\/|<!-- DEV_ONLY_START -->)$/.test(mark)) { dev = true; return false; }
+  if (/^(\/\* DEV_ONLY_END \*\/|<!-- DEV_ONLY_END -->)$/.test(mark)) { dev = false; return false; }
+  return !dev;
+}).join('\n');
+assert.doesNotMatch(open.replace(/^\/\/.*$/gm, ''), /casino|seotda/i);
+assert.ok(open.includes('도박꾼 방문'));
+
+const { lose, mean: net } = chance(1500, 3);
+console.log('평균으로 치는 주인이 20판 뒤 잃고 일어날 확률', (lose * 100).toFixed(1) + '%', '평균 손익', Math.round(net) + '골드');
+assert.ok(lose > .44 && lose < .58, '손님의 실력이 크게 달라졌다');
+console.log('casino OK');

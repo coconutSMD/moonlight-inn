@@ -3,7 +3,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 
-const html = fs.readFileSync(path.join(__dirname, '../dev/index.html'), 'utf8');
+const html = fs.readFileSync(path.join(__dirname, '../index.html'), 'utf8');
 const logic = html.match(/\/\/ ===== LOGIC START =====([\s\S]*?)\/\/ ===== LOGIC END =====/)[1];
 const { GAMBLER, MINIGAMES, bowlsPlan, newState, normalize, gamblerSchedule, gamblerPot, startGambler, settleGambler, takeGamblerPot, gamblerFrom } = new Function(logic +
   '\nreturn { GAMBLER, MINIGAMES, bowlsPlan, newState, normalize, gamblerSchedule, gamblerPot, startGambler, settleGambler, takeGamblerPot, gamblerFrom };')();
