@@ -7,6 +7,7 @@
 #        python -I tools/prep-art.py --dev-sign art  (개발판 공사 표지판 갱신)
 #        python -I tools/prep-art.py --dev-village-board art  (마을 게시판, 공사 자재·효과와 세계지도 갱신)
 #        python -I tools/prep-art.py --dev-sauna art  (찜질방 외형과 수증기 그림 갱신)
+#        python -I tools/prep-art.py --dev-casino art  (개발판 카지노 외형 갱신)
 #        python -I tools/prep-art.py --dev-hot-spring art  (온천과 손님 입욕 그림 갱신)
 #        python -I tools/prep-art.py --dev-restaurant art  (식당과 손님 식사 모션 갱신)
 #        python -I tools/prep-art.py --dev-inn-3 art  (개발판 3레벨 여관 그림 갱신)
@@ -1680,6 +1681,24 @@ def prepare_sauna(art, check_only):
         write_dev_images(images, lambda world: world.update(sauna=levels))
     print(f'찜질방 1~3레벨의 낮·밤 건물과 수증기 {len(images)}장 확인')
 
+# 양옆과 위의 빈자리를 덜어 낸 자리. 8:5와 건물 아래 여백 5%를 지켜 .casino-art의 translateY(5%)와 맞춘다.
+CASINO_BOX = (128, 152, 896, 632)
+
+def prepare_casino(art, check_only):
+    base = Path(art) / 'casino' / 'level1' / 'game'
+    left, top, right, bottom = CASINO_BOX
+    for name in ('day', 'day-lit', 'moon', 'moon-lit'):
+        source = base / f'{name}.webp'
+        with Image.open(source) as image:
+            box = image.getchannel('A').getbbox() if image.mode == 'RGBA' else None
+            if image.size != (1024, 640) or not box:
+                sys.exit(f'{source} 카지노 그림 크기와 투명도를 확인해 주세요')
+            if box[0] < left or box[1] < top or box[2] > right or box[3] != 608:
+                sys.exit(f'{source} 건물이 자르는 자리를 벗어나요: {box}')
+            if not check_only:
+                save(image.crop(CASINO_BOX), Path('dev/img/casino/level1') / f'{name}.webp')
+    print('카지노 1레벨의 낮·밤 건물 4장 확인')
+
 def prepare_hot_spring(art, check_only):
     root = Path(art) / 'hot-spring'
     pool = root / 'level1-hot-spring.png'
@@ -2326,6 +2345,9 @@ def main():
     if '--dev-sauna' in sys.argv:
         prepare_sauna(art, check_only)
         return
+    if '--dev-casino' in sys.argv:
+        prepare_casino(art, check_only)
+        return
     if '--dev-farm' in sys.argv:
         prepare_farm(art, check_only)
         return
@@ -2455,6 +2477,7 @@ def main():
     prepare_hearth(art, check_only)
     prepare_hot_spring(art, check_only)
     prepare_sauna(art, check_only)
+    prepare_casino(art, check_only)
     prepare_item_icons(art, check_only)
     prepare_currency_icons(art, check_only)
     prepare_windows_f(art, check_only)
