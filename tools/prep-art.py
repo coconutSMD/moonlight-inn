@@ -2000,7 +2000,8 @@ def pack_battle_atlas(sources, output, check_only):
     for name, path in sources.items():
         with Image.open(path) as im:
             parts.append((im.height, im.width, name))
-    width = min(2048, 1 + sum(w + 2 for _, w, _ in parts))
+    # 전체 보기에는 F 18곳과 E 21곳이 들어간다. 한 줄에 네 곳씩 담는다.
+    width = min(3328 if output.name == 'overview' else 2048, 1 + sum(w + 2 for _, w, _ in parts))
     atlas = Image.new('RGBA', (width, 2048))
     frames = {}
     rows = {}
