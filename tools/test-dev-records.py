@@ -98,11 +98,11 @@ def check(browser, url):
     preview(backup, True)  # older developer code
     preview({k:v for k,v in backup.items() if k not in ('quickTimers','quickWorkBase')}, False)
     preview(dict(envelope, archiveEdition='public'), False)
-    for patch in [dict(inn=7, farmLevel=1), dict(inn=7, farmBuildEnd=1000), dict(inn=6, buildEnd=1)]:
+    for patch in [dict(inn=7, farmLevel=1), dict(inn=7, farmBuildEnd=1000), dict(inn=6, buildEnd=1), dict(inn=8, buildEnd=1), dict(inn=9, farmLevel=1, farmBuildEnd=1)]:
         preview(dict(envelope, save={**backup, **patch}), True)
-    for patch in [dict(guestWorld={}), dict(guestJournals={}), dict(inn=9), dict(restaurantBuilt=True,restaurantLevel=1),
+    for patch in [dict(guestWorld={}), dict(guestJournals={}), dict(inn=10), dict(restaurantBuilt=True,restaurantLevel=1),
                   dict(inn=6,farmLevel=1), dict(inn=7,farmLevel=1,farmBuildEnd=1), dict(inn=7,farmPlot={}),
-                  dict(hotSpringLevel=2), dict(inn=8,buildEnd=1), dict(gold=-1), dict(innTickets=-1), dict(innTickets=0.5)]:
+                  dict(hotSpringLevel=2), dict(inn=9,buildEnd=1), dict(farmPlot2={}), dict(inn=9,farmLevel=2,farmBuildEnd=1), dict(gold=-1), dict(innTickets=-1), dict(innTickets=0.5)]:
         preview(dict(envelope, save={**backup, **patch}), False)
     for key in ['items','discoveredItems','introduced','readCatalog','recipes']:
         damaged = deepcopy(envelope)

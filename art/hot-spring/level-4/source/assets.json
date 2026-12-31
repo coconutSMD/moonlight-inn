@@ -1,0 +1,129 @@
+{
+  "level": 4,
+  "design": "A",
+  "origin": "top-left",
+  "master": {
+    "width": 2048,
+    "height": 1152,
+    "groundLineY": 1088
+  },
+  "sprite": {
+    "width": 1024,
+    "height": 576,
+    "groundLineY": 544
+  },
+  "preview": {
+    "size": [
+      384,
+      216
+    ],
+    "guestAnchor": [
+      0.5,
+      0.671875
+    ],
+    "suggestedSeatCentersInSpritePixels": [
+      [
+        408,
+        421
+      ],
+      [
+        542,
+        421
+      ],
+      [
+        676,
+        421
+      ],
+      [
+        810,
+        421
+      ]
+    ]
+  },
+  "layers": [
+    "body",
+    "guests",
+    "steam"
+  ],
+  "frames": 24,
+  "durationMs": 3000,
+  "frameMs": 125,
+  "loop": true,
+  "states": [
+    "day",
+    "night"
+  ],
+  "sheets": {
+    "columns": 1,
+    "rows": 24,
+    "width": 1024,
+    "height": 13824,
+    "body": "Sheets/level4-{state}-body-flow.webp",
+    "steam": "Sheets/level4-{state}-steam-flow.webp"
+  },
+  "compact": {
+    "static": "WebP/level4-{state}-body.webp",
+    "atlas": "Compact/level4-{state}-flow.webp",
+    "columns": 4,
+    "rows": 6,
+    "order": "row-major",
+    "cellWidth": 752,
+    "cellHeight": 232,
+    "regions": [
+      {
+        "layer": "body",
+        "srcX": 0,
+        "srcY": 0,
+        "width": 752,
+        "height": 104,
+        "x": 144,
+        "y": 360
+      },
+      {
+        "layer": "body",
+        "srcX": 0,
+        "srcY": 104,
+        "width": 160,
+        "height": 120,
+        "x": 200,
+        "y": 160
+      },
+      {
+        "layer": "body",
+        "srcX": 160,
+        "srcY": 104,
+        "width": 216,
+        "height": 80,
+        "x": 184,
+        "y": 280
+      },
+      {
+        "layer": "steam",
+        "srcX": 376,
+        "srcY": 104,
+        "width": 48,
+        "height": 128,
+        "x": 432,
+        "y": 288
+      },
+      {
+        "layer": "steam",
+        "srcX": 424,
+        "srcY": 104,
+        "width": 48,
+        "height": 128,
+        "x": 624,
+        "y": 288
+      },
+      {
+        "layer": "steam",
+        "srcX": 472,
+        "srcY": 104,
+        "width": 48,
+        "height": 128,
+        "x": 808,
+        "y": 288
+      }
+    ]
+  }
+}
