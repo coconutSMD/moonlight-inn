@@ -20,7 +20,7 @@ SWAPS = [
 ]
 FOLDERS = ['img', 'fonts', 'audio', 'lib']
 # 임시 직원과 카지노, 아직 지을 수 없는 9레벨 여관과 3레벨 식당은 제외한다. 확인한 손님 그림은 두 판에서 같은 Cloudflare 주소를 쓴다.
-DEV_ONLY_NAMES = {'staff-dummy', 'casino', 'inn-9', 'restaurant-3', 'hot-spring-4'}
+DEV_ONLY_NAMES = {'staff-dummy', 'casino', 'inn-9', 'restaurant-3', 'hot-spring-4', 'farm-2'}
 CLOUD_IMAGES = json.loads((ROOT / 'tools/cloud-images.json').read_text(encoding='utf-8'))
 
 
