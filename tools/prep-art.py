@@ -1682,22 +1682,23 @@ def prepare_sauna(art, check_only):
     print(f'찜질방 1~3레벨의 낮·밤 건물과 수증기 {len(images)}장 확인')
 
 # 양옆과 위의 빈자리를 덜어 낸 자리. 8:5와 건물 아래 여백 5%를 지켜 .casino-art의 translateY(5%)와 맞춘다.
-CASINO_BOX = (128, 152, 896, 632)
+CASINO_BOX = {1: (128, 152, 896, 632), 2: (40, 48, 984, 638)}
 
 def prepare_casino(art, check_only):
-    base = Path(art) / 'casino' / 'level1' / 'game'
-    left, top, right, bottom = CASINO_BOX
-    for name in ('day', 'day-lit', 'moon', 'moon-lit'):
-        source = base / f'{name}.webp'
-        with Image.open(source) as image:
-            box = image.getchannel('A').getbbox() if image.mode == 'RGBA' else None
-            if image.size != (1024, 640) or not box:
-                sys.exit(f'{source} 카지노 그림 크기와 투명도를 확인해 주세요')
-            if box[0] < left or box[1] < top or box[2] > right or box[3] != 608:
-                sys.exit(f'{source} 건물이 자르는 자리를 벗어나요: {box}')
-            if not check_only:
-                save(image.crop(CASINO_BOX), Path('dev/img/casino/level1') / f'{name}.webp')
-    print('카지노 1레벨의 낮·밤 건물 4장 확인')
+    for level, frame in CASINO_BOX.items():
+        base = Path(art) / 'casino' / f'level{level}' / 'game'
+        left, top, right, bottom = frame
+        for name in ('day', 'day-lit', 'moon', 'moon-lit'):
+            source = base / f'{name}.webp'
+            with Image.open(source) as image:
+                box = image.getchannel('A').getbbox() if image.mode == 'RGBA' else None
+                if image.size != (1024, 640) or not box:
+                    sys.exit(f'{source} 카지노 그림 크기와 투명도를 확인해 주세요')
+                if box[0] < left or box[1] < top or box[2] > right or box[3] != 608:
+                    sys.exit(f'{source} 건물이 자르는 자리를 벗어나요: {box}')
+                if not check_only:
+                    save(image.crop(frame), Path(f'dev/img/casino/level{level}') / f'{name}.webp')
+    print('카지노 1·2레벨의 낮·밤 건물 8장 확인')
 
 def prepare_hot_spring(art, check_only):
     root = Path(art) / 'hot-spring'
