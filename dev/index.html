@@ -205,30 +205,54 @@ textarea{
 .cz :is(.cz-g button,.cz-fx .cz-list,.cz-ui>*,.cz-bk>*){pointer-events:auto}
 .cz-fx{z-index:4}.cz-ui{z-index:5}.cz-bk{z-index:9}
 .cz-px{clip-path:polygon(5px 0,calc(100% - 5px) 0,100% 5px,100% calc(100% - 5px),calc(100% - 5px) 100%,5px 100%,0 calc(100% - 5px),0 5px)}
-.cz-pad{left:10px;right:10px;top:10px;bottom:92px;border-radius:20px;background:radial-gradient(ellipse at 50% 46%,#418d5a,#2b6b43 55%,#1d5033);box-shadow:0 7px 0 #0f2e1d,0 12px 14px #000a,inset 0 0 0 7px #1b4a30;overflow:hidden}
-.cz-pad::before,.cz-door::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(45deg,#ffffff09 0 1px,#0000 1px 3px),repeating-linear-gradient(-45deg,#0000000f 0 1px,#0000 1px 3px)}
-.cz-pad::after{content:"";position:absolute;inset:10px;border:2px dashed #a9d29a8c;border-radius:13px}
-/* 자리 */
-.cz-seat{display:flex;gap:14px;width:330px;height:178px}
+.cz-pad{inset:10px 10px 92px;border-radius:24px;background:radial-gradient(ellipse at 50% 45%,#487d4c,#275e41 51%,#144234 86%,#0e3329);box-shadow:inset 0 0 36px #021d18,0 0 0 3px #091f17,0 0 0 5px #a6793b,0 6px 9px #120701;overflow:hidden}
+.cz-pad::before,.cz-door::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(45deg,#e8ffaf09 0 1px,#0000 1px 3px),repeating-linear-gradient(-45deg,#05190d12 0 1px,#0000 1px 3px)}
+.cz-pad::after{content:"";position:absolute;inset:10px;border:1px solid #d8c88763;outline:1px dashed #cce3ae4a;outline-offset:-5px;border-radius:18px}
+/* 섯다 네 자리. 가로폭이 늘어나도 가운데 판돈과 패를 비워 둔다. */
+.cz-seat{width:364px;height:208px;display:flex;align-items:center;justify-content:space-evenly;border-radius:17px;background:linear-gradient(120deg,#08271fc4,#092f23a3);border:1px solid #d6c48e52;box-shadow:inset 0 1px 0 #ffffc112,0 4px 6px #0c22142e}
 .cz-seat.r{flex-direction:row-reverse}
-.cz-seat:is(.tl,.tr){top:32px}.cz-seat:is(.bl,.br){bottom:112px}.cz-seat:is(.tl,.bl){left:34px}.cz-seat:is(.tr,.br){right:34px}
-.cz-po{width:150px;flex:none}
+.cz-seat:is(.tl,.tr){top:calc(25% - 125px)}.cz-seat:is(.bl,.br){bottom:calc(25% - 43px)}
+.cz-seat:is(.tl,.bl){left:calc(15% - 128px)}.cz-seat:is(.tr,.br){right:calc(15% - 128px)}
+.cz-seat.cz-focus{border-color:#ffd86e;box-shadow:0 0 0 1px #ffd86e,inset 0 0 0 4px #83623052,0 0 16px #ffdc6530}
+.cz-seat.cz-first::after{content:"선";position:absolute;left:-11px;top:-10px;width:39px;height:39px;display:grid;place-items:center;line-height:1;padding-top:2px;border-radius:50%;background:#962d22;color:#fff6ce;border:2px solid #f5cb73;box-shadow:0 3px 4px #001a0f,inset 0 0 0 3px #5e1c16}
+.cz-seat.r.cz-first::after{left:auto;right:-11px}
+.cz-seat.bl .cz-time{visibility:hidden}.cz-seat.bl .cz-fr.on .cz-rim{display:block}
+.cz-po{width:136px;flex:none;display:grid;justify-items:center;align-content:center;gap:7px}
 .cz-fr{position:relative;width:134px;height:132px;margin:0 auto 6px;background:#17392699;border-radius:12px}
 .cz-fr img{position:absolute;inset:10px;width:114px;height:112px;object-fit:contain;object-position:50% 100%}
+.cz-seat .cz-fr{width:111px;height:111px;border-radius:50%;margin:0 0 3px;box-shadow:0 0 0 2px #311d11,0 4px 9px #071910;background:radial-gradient(#ce9351,#69322a)}
+.cz-seat.tr .cz-fr,.cz-seat.bl .cz-fr{background:radial-gradient(#648296,#20354a)}
+.cz-seat.br .cz-fr{background:radial-gradient(#b899cb,#40335a)}
+.cz-seat .cz-fr>span{position:absolute;inset:3px;overflow:hidden;border-radius:50%}
+.cz-seat .cz-fr img{inset:auto 0 0;width:100%;height:100%}
+.cz-seat.bl .cz-fr img{bottom:4%}
 .cz-fr svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;fill:none}
 .cz-fr .cz-time{display:none}
 .cz-fr.on .cz-time{display:block}.cz-fr.on .cz-rim{display:none}
-.cz-purse{display:flex;justify-content:center;align-items:center;gap:7px;height:40px;background:#23140e;box-shadow:inset 0 0 0 2px #a87637;font-size:22px;width:150px;white-space:nowrap;font-variant-numeric:tabular-nums}
-.cz-purse[data-long]{font-size:18px;gap:4px}
-.cz-purse img{width:22px;height:22px}
-.cz-side{display:flex;flex-direction:column;align-items:flex-start;gap:10px;padding-top:4px}
-.r .cz-side{align-items:flex-end}
-.cz-tag{min-width:62px;height:34px;padding:0 13px;display:grid;place-items:center;font-size:19px;white-space:nowrap;background:#123521;color:#e6f3d8}
-.cz-tag.up{background:#2b3a6d;color:#ffe08a}.cz-tag.no{background:#5c1720;color:#ffd9cf}.cz-tag.hand{background:#ffd05f;color:#3f1c06}
-.cz-tag.eta{width:150px;padding:0;font-size:17px}
+.cz-nick,.cz-ledger span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cz-nick{max-width:136px;line-height:1.2}
+.cz-seat .cz-purse{display:flex;justify-content:center;align-items:center;gap:5px;font-size:18px;white-space:nowrap;color:#ffdd91;font-variant-numeric:tabular-nums}
+.cz-seat .cz-purse[data-long]{font-size:15px;gap:3px}
+.cz-seat .cz-purse img{width:19px;height:19px}
+.cz-purse span,.cz-price span,.cz-ledger b{display:block}
+.cz-side{width:194px;height:180px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px}
+.cz-side>.cz-cards{gap:9px;height:136px}
+.cz-seat .cz-c{width:91px;height:136px;font-size:55px}
+.cz-mark{height:33px}
+.cz-tag{width:fit-content;min-width:94px;max-width:194px;height:33px;padding:5px 9px 0;display:flex;align-items:center;justify-content:center;font-size:18px;white-space:nowrap;background:#55877255;color:#cef2cd;border-radius:7px}
+.cz-tag.up{background:#a05f295e;color:#ffe18d}.cz-tag.no{background:#5c1720;color:#ffd9cf}.cz-tag.hand{background:#ffd05f;color:#3f1c06}
+.cz-tag.eta{width:136px;padding:2px 0 0;font-size:16px}
 .cz-dead .cz-fr img,.cz-dead .cz-cards{opacity:.38;filter:grayscale(.75)}
-.cz-away .cz-fr{height:108px;border:3px dashed #a9d29aa0;background:#17392666}
-.cz-away .cz-fr img{inset:6px;height:90px;opacity:.45}.cz-away .cz-fr svg{display:none}
+.cz-away .cz-fr{height:94px;width:94px;border:3px dashed #a9d29aa0;background:#17392666}
+.cz-away .cz-fr img{opacity:.45}.cz-away .cz-fr svg{display:none}
+.cz-away .cz-under{width:136px}.cz-away .cz-mark:empty,.cz-away .cz-nick:empty{display:none}
+.cz-seat.bl .cz-mark{height:96px;display:grid;align-content:center;justify-items:center;gap:10px}
+.cz-turn-label{font-size:25px;color:#ffdf8e}.cz-count{font-size:19px}
+.cz-meter{width:132px;height:8px;border-radius:6px;background:#091e18;overflow:hidden}
+.cz-meter i{display:block;height:100%;background:#ffd766;transform-origin:left}
+.cz .cz-talk{width:138px;height:64px;padding-top:4px;border-radius:11px;background:linear-gradient(#ffebaf,#dbab58);box-shadow:inset 0 0 0 2px #ffedab,0 4px 0 #744621;display:flex;justify-content:center;gap:10px;align-items:center;color:#41260f}
+.cz-talk svg{width:25px;transform:translateY(-2px)}
+.cz-net{font-size:24px;color:#b5f6bc}.cz-net.loss{color:#ffbbb0}
 /* 카드 */
 .cz-cards{display:flex;gap:7px}
 .cz-c{width:62px;height:92px;border-radius:.11em;border:.08em solid #d92126;box-shadow:0 4px 4px #0007;position:relative;overflow:hidden;flex:none;font-size:42px;line-height:1}
@@ -248,31 +272,54 @@ textarea{
 .cz-sm .cz-c b::after,.cz-steps .cz-c b::after{display:none}
 .cz-c.mine::after{content:"";position:absolute;inset:76% 0 0;background-position:center bottom;border-top:3px solid #dda957;box-shadow:0 -5px 6px #0005}
 .cz-big .cz-c{width:112px;height:166px;border-radius:11px;font-size:70px}
-.cz-hand .cz-c{width:122px;height:181px;font-size:76px}
-.cz-seat .cz-c{width:74px;height:110px;font-size:50px}
+.cz-hand .cz-c{width:110px;height:164px;font-size:64px}
+
 .cz-sm .cz-c{width:40px;height:59px;font-size:25px;border-radius:5px;outline-offset:-5px;outline-width:1px;box-shadow:0 2px 2px #0005}
 .cz-mine{inset:0}.cz-mine>*{position:absolute}
-.cz-hand{left:50%;bottom:110px;transform:translateX(-50%);gap:12px}
-.cz-hand .open{transform:translateY(-16px);box-shadow:0 0 0 3px #ffe08a,0 18px 10px #0007}
-.cz-name{left:calc(50% + 144px);bottom:186px;font-size:28px;color:#ffe08a;text-shadow:0 2px 2px #0009}
+.cz-hand{left:50%;bottom:calc(25% - 18px);transform:translateX(-50%);gap:13px}
+.cz-hand .open{transform:translateY(-11px);box-shadow:0 0 0 3px #ffe08a,0 12px 10px #0007}
+.cz-name{left:50%;transform:translateX(-50%);bottom:calc(25% - 55px);display:flex;align-items:center;gap:12px;font-size:24px;color:#ffe08a;text-shadow:0 2px 2px #0009}
 .cz-fly{z-index:3;pointer-events:none!important}
 .cz-coin{position:absolute;width:34px;height:34px;filter:drop-shadow(0 3px 1px #0007)}
-.cz-pot{left:0;right:0;top:calc(50% - 374px);height:680px;pointer-events:none}
-.cz-pot p{position:absolute;left:50%;top:292px;transform:translateX(-50%);display:inline-flex;gap:14px;align-items:baseline;padding:11px 22px 9px;background:#123521e8;border-radius:6px;font-size:34px;color:#ffe08a;white-space:nowrap}
-.cz-pot small{font-size:18px;color:#cfe3c4}
-.cz .cz-pot h3{position:absolute;left:0;right:0;top:266px;display:flex;justify-content:center;align-items:center;gap:18px;font:500 66px/1 var(--ui-accent);color:#ffe27f;text-shadow:0 5px 0 #143a24,0 0 30px #ffd34a88}
+.cz-pot{left:50%;width:286px;transform:translateX(-50%);top:calc(50% - 104px);pointer-events:none}
+.cz-pile{position:absolute;bottom:calc(100% + 4px);width:334px;height:224px;left:50%;transform:translateX(-50%)}
+.cz-emblem{position:absolute;bottom:calc(100% + 83px);left:50%;transform:translateX(-50%);color:#f9d89085;letter-spacing:5px;text-align:center;font-size:17px}
+.cz-emblem svg{display:block;margin:auto;width:90px;height:69px}
+.cz-price{background:#09291fed;padding:0 19px;border:1px solid #e4bb67bb;border-radius:12px;box-shadow:0 5px 8px #0324195e}
+.cz-price>div{display:flex;justify-content:space-between;align-items:center;height:54px;padding-top:5px;gap:6px;white-space:nowrap;font-size:19px;color:#f7e8c8}
+.cz-price b{font-size:32px;color:#ffde80;font-weight:500;display:flex;align-items:center;gap:8px;min-width:0}
+.cz-price b img{width:24px;height:24px;transform:translateY(-2px)}
+.cz-price>div+div{height:43px;border-top:1px solid #fff2bc45;color:#cce4cc;font-size:17px}
+.cz-price>div+div b{color:#fff7e0;font-size:22px}
+.cz-price [data-money][data-long]{font-size:21px}
+.cz-ledger{position:absolute;bottom:-82px;left:50%;transform:translateX(-50%);width:334px;background:linear-gradient(105deg,#faebbf,#f2d9a7);color:#59341e;border:3px solid #e0b362;box-shadow:0 0 0 4px #482a18,0 10px 16px #08211685;border-radius:12px;overflow:hidden;padding-bottom:10px}
+.cz-ledger .cz-caption,.cz-total{display:flex;align-items:center;justify-content:center;gap:10px;height:43px;padding-top:4px;font-size:18px}
+.cz-ledger .cz-caption{height:48px;background:linear-gradient(#a14026,#6d2117);color:#ffdf8d;font-size:23px;text-shadow:0 2px #4b2017}
+.cz-total img{width:20px;height:20px}
+.cz-row{display:grid;grid-template-columns:1fr 78px 1.18fr;gap:4px;align-items:center;margin:0 9px;padding:4px 8px 0;height:40px;font-size:16px;border-top:1px solid #884e242b;white-space:nowrap}
+.cz-row span+span{text-align:center}
+.cz-row b{text-align:right;color:#982e23;font-weight:500}
+.cz-row b.gain{color:#16643c}.cz-row.won{background:#ffe597;border-radius:6px}
+.cz-row b[data-long],.cz-net[data-long]{font-size:13px}
+.cz-win-fx{position:absolute;inset:0;z-index:7;display:grid;place-items:center;background:rgba(7,6,23,var(--veil));pointer-events:none}
+.cz-win-fx canvas{width:100%;height:100%;object-fit:contain;position:absolute;inset:0}
+.cz-showing :is(.cz-ledger,.cz-say){visibility:hidden}
+.cz-name::before,.cz-name::after,.cz-ledger .cz-caption::before,.cz-ledger .cz-caption::after{content:"";width:7px;height:7px;background:currentColor;transform:rotate(45deg)}
+.cz .cz-acts .cz-x b{display:flex;flex-direction:column;align-items:center;gap:5px;text-align:center}
+.cz .cz-acts .cz-x small{margin:0}
+.cz .cz-acts .cz-x b:has(small[data-long]) small{font-size:13px}
+.cz :is(.cz-acts,.cz-g) .cz-x>span{padding-top:2px}
+.cz :is(.cz-acts,.cz-g) .cz-x b:not(:has(small)){transform:translateY(1px)}
 /* 말풍선 */
 .cz-say{max-width:310px;min-height:46px;padding:13px 17px 11px;background:#fdf1d0;color:#3b2114;font:500 19px/1.3 Paperlogy,sans-serif;border-radius:10px;filter:drop-shadow(0 4px 2px #0006)}
 .cz-say::after{content:"";position:absolute;border:10px solid #0000}
-.cz-say:is(.tl,.tr){top:222px}.cz-say:is(.bl,.br){bottom:302px}
-.cz-say:is(.tl,.bl){left:34px}.cz-say:is(.tr,.br){right:34px}
+.cz-say:is(.tl,.tr){top:calc(25% + 93px)}.cz-say:is(.bl,.br){bottom:calc(25% + 175px)}
+.cz-say:is(.tl,.bl){left:calc(15% - 118px)}.cz-say:is(.tr,.br){right:calc(15% - 118px)}
 .cz-say:is(.tl,.tr)::after{bottom:100%;border-bottom:12px solid #fdf1d0;border-top:0}
 .cz-say:is(.bl,.br)::after{top:100%;border-top:12px solid #fdf1d0;border-bottom:0}
 .cz-say:is(.tl,.bl)::after{left:55px}.cz-say:is(.tr,.br)::after{right:55px}
 .cz-say.bl{background:#ffd766}.cz-say.bl::after{border-top-color:#ffd766}
-.cz-talk{width:64px;height:64px;border-radius:12px;background:#ffd766!important;box-shadow:0 4px 0 #9a6520,inset 0 0 0 3px #fff0b0;display:grid;place-items:center}
-.cz-talk svg{width:38px}
-.cz-list{left:34px;bottom:302px;width:330px;padding:8px;background:#23140ef7;box-shadow:inset 0 0 0 3px #a87637;border-radius:10px;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.cz-list{left:calc(15% - 128px);bottom:calc(25% + 175px);width:330px;padding:8px;background:#23140ef7;box-shadow:inset 0 0 0 3px #a87637;border-radius:10px;display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .cz .cz-list button{height:64px;white-space:nowrap;background:#fdf1d0;color:#3b2114;border-radius:8px;font:500 18px Paperlogy,sans-serif}
 /* 단추 */
 .cz-acts{left:212px;right:10px;bottom:10px;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px}
@@ -17106,7 +17153,7 @@ const WORLD={"phases":{"dawn":{"bg":"img/sky/dawn/bg.webp?h=bd87ecd8","top":"#10
 // ===== ASSET HASH START =====
 // tools/prep-assets.py 가 만든 값. 손으로 고치지 말고 도구를 다시 돌린다.
 const ASSET_HASH={"img/items/bat-wing.webp":"f74f3e53","img/items/boar-meat.webp":"dcbe74d4","img/items/bone.webp":"147b8ef5","img/items/borders/border-hero.webp":"fbe3a385","img/items/borders/border-high.webp":"4d4f9d0c","img/items/borders/border-legend.webp":"18de10a6","img/items/borders/border-legendary.webp":"54fd6944","img/items/borders/border-rare.webp":"dae0d267","img/items/borders/border-uncommon.webp":"5958eb5e","img/items/borders/border-unique.webp":"a9ead758","img/items/broken-arrow.webp":"a6e75e33","img/items/crops/blueberry.webp":"e5625b9a","img/items/crops/carrot.webp":"7aa0de53","img/items/crops/corn.webp":"48c45b2a","img/items/crops/eggplant.webp":"37cef832","img/items/crops/flame-chili.webp":"a8414a68","img/items/crops/galaxy-bean.webp":"56d8524e","img/items/crops/ghost-pumpkin.webp":"f74b68ff","img/items/crops/golden-wheat.webp":"f4c78bad","img/items/crops/moonlight-lotus.webp":"d53b99c4","img/items/crops/moonlight-mushroom.webp":"3ea1380e","img/items/crops/phoenix-fruit.webp":"6d52f58b","img/items/crops/potato.webp":"8027bd8d","img/items/crops/pumpkin.webp":"73423568","img/items/crops/radish.webp":"4851a894","img/items/crops/rainbow-corn.webp":"97f23399","img/items/crops/solar-watermelon.webp":"9a3e745f","img/items/crops/starlight-grape.webp":"77477640","img/items/crops/sunset-apple.webp":"320bc307","img/items/crops/sunset-peach.webp":"770bbd19","img/items/crops/sunshine-melon.webp":"7d777973","img/items/crops/sunshine-strawberry.webp":"b95d4f43","img/items/crops/sweet-potato.webp":"dd9aa394","img/items/crops/tomato.webp":"86eed6b8","img/items/crops/twilight-pomegranate.webp":"a4fab417","img/items/goblin-dagger.webp":"48817cb5","img/items/gravel.webp":"b79af797","img/items/leaf.webp":"79e6ed87","img/items/leather.webp":"12abd248","img/items/mana-stone-fragment.webp":"3b184e02","img/items/pebble.webp":"102db566","img/items/rope.webp":"e89bc188","img/items/rusty-key.webp":"8ff28b7c","img/items/skeleton-bone-fragment.webp":"b32f0831","img/items/slime-jelly.webp":"4bcab4a1","img/items/spider-silk.webp":"1a4d430a","img/items/troll-hide.webp":"279d79ed","img/items/twig.webp":"edd6e24c","img/items/venom-stinger.webp":"888a5b48","img/items/wild-mushroom.webp":"9e6d0295","img/items/wolf-tooth.webp":"4cb3d9af","img/items/worn-glove.webp":"50a10c83","img/farm/crops-0.webp":"0d7b9b85","img/farm/crops-1.webp":"a52b7fd8","img/farm/crops-2.webp":"8e56f818","img/farm/crops-3.webp":"9c175c40","img/farm/crops-4.webp":"67f110b3","img/farm/crops-5.webp":"58592b1e","img/farm/crops-6.webp":"18f9c3bf","img/farm/crops-7.webp":"68ae43f1","img/farm/ground.webp":"7a64bcad","img/farm/meadow/basket.webp":"f8bfa76a","img/farm/meadow/decor.webp":"4422dde9","img/farm/meadow/shoot.webp":"9d486029","img/farm/meadow/wheat.webp":"e5cfcb7a","img/farm/meadow/wood.webp":"8cdf0e75","img/farm/still.webp":"98f250ed","img/farm/unknown-seed.webp":"2614c57f","img/farm/wind.webp":"ff7b8cb7","img/guestbook/catalog/anonymous-guest.webp":"46137f7e","img/guestbook/catalog/bag.webp":"54bc5551","img/guestbook/catalog/chest.webp":"7acd99be","img/guestbook/catalog/mushroom-soup.webp":"1b58e33c","img/guestbook/catalog/oakleaf-potion.webp":"a4b8ea3a","img/guestbook/catalog/wooden-cookbook.webp":"d4413820","img/tutorial/bag-items.webp":"c3bcd972","img/tutorial/bathing.webp":"cdc91759","img/tutorial/guest-cards.webp":"0db8839f","img/tutorial/item-sale.webp":"d454b4b7","img/tutorial/merchant-level.webp":"1d96952d","img/tutorial/merchant-loot.webp":"37206ff0","img/tutorial/merchant-shelf.webp":"fdba49d0","img/tutorial/merchant-visit.webp":"119f0df1","img/tutorial/return-gift.webp":"7e9337f1","img/tutorial/spring-hours.webp":"d473d2b6","img/tutorial/walking.webp":"78d61a86","img/restaurant/order-tickets/apple-carrot-juice.webp":"bdc9aefc","img/restaurant/order-tickets/baked-apple.webp":"6e935cc7","img/restaurant/order-tickets/bean-bone-stew.webp":"591548c8","img/restaurant/order-tickets/bean-stew.webp":"7514d1a3","img/restaurant/order-tickets/blueberry-jam.webp":"0f2202de","img/restaurant/order-tickets/blueberry-pudding.webp":"0146f139","img/restaurant/order-tickets/boar-barbecue.webp":"5b283480","img/restaurant/order-tickets/bone-soup.webp":"a6143b28","img/restaurant/order-tickets/braised-radish.webp":"1935e398","img/restaurant/order-tickets/candied-sweet-potato.webp":"7d10e6e6","img/restaurant/order-tickets/carrot-sticks.webp":"e031231e","img/restaurant/order-tickets/chili-stir-fry.webp":"c582e9b6","img/restaurant/order-tickets/chill.webp":"e8b8ca3d","img/restaurant/order-tickets/coin.webp":"88a29548","img/restaurant/order-tickets/cookbook.webp":"ba677bdd","img/restaurant/order-tickets/corn-soup.webp":"6f5420bd","img/restaurant/order-tickets/crate.webp":"8b0db1d5","img/restaurant/order-tickets/eggplant-wing-stir-fry.webp":"a8cbcdbb","img/restaurant/order-tickets/flip.webp":"d02654fc","img/restaurant/order-tickets/frame.webp":"ea5044f6","img/restaurant/order-tickets/fried-bat-wings.webp":"e3facc88","img/restaurant/order-tickets/fruit-shaved-ice.webp":"bf516d6b","img/restaurant/order-tickets/fruit-stew.webp":"a4c360aa","img/restaurant/order-tickets/grape-jelly.webp":"4b15e0b2","img/restaurant/order-tickets/grape-juice.webp":"c423a21f","img/restaurant/order-tickets/grilled-corn.webp":"4b8adc28","img/restaurant/order-tickets/grilled-eggplant.webp":"8989d3e9","img/restaurant/order-tickets/grilled-mushrooms.webp":"fea7287e","img/restaurant/order-tickets/header.webp":"6d5e2600","img/restaurant/order-tickets/lock.webp":"1221cb09","img/restaurant/order-tickets/lotus-set.webp":"c8ecee07","img/restaurant/order-tickets/lotus-tea.webp":"3a728406","img/restaurant/order-tickets/melon-shaved-ice.webp":"f71b3c7d","img/restaurant/order-tickets/mushroom-pudding.webp":"8dca65e5","img/restaurant/order-tickets/mushroom-risotto.webp":"b0a8cd69","img/restaurant/order-tickets/mushroom-skewers.webp":"55c64d1a","img/restaurant/order-tickets/panel-wood.webp":"7ae26fc8","img/restaurant/order-tickets/peach-pie.webp":"e232c119","img/restaurant/order-tickets/pomegranate-jelly.webp":"500f1b06","img/restaurant/order-tickets/popcorn.webp":"e6b3c960","img/restaurant/order-tickets/potato-mushroom-stir-fry.webp":"079fb280","img/restaurant/order-tickets/preserved-peaches.webp":"82a638f8","img/restaurant/order-tickets/pumpkin-pie.webp":"d2a0e75c","img/restaurant/order-tickets/pumpkin-porridge.webp":"959f7db2","img/restaurant/order-tickets/pumpkin-pudding.webp":"a8a75815","img/restaurant/order-tickets/radish-bone-soup.webp":"ab1ab182","img/restaurant/order-tickets/restaurant-lv1.webp":"f4768ff1","img/restaurant/order-tickets/restaurant-lv2-preview.webp":"ae735483","img/restaurant/order-tickets/roasted-fruit.webp":"aedbbdcd","img/restaurant/order-tickets/roasted-pumpkin.webp":"deb0a898","img/restaurant/order-tickets/roasted-sweet-potato.webp":"957c3b73","img/restaurant/order-tickets/shelf-frame.webp":"9944a494","img/restaurant/order-tickets/shelf-plate.webp":"adf6ea00","img/restaurant/order-tickets/shelf-wood.webp":"8cdf0e75","img/restaurant/order-tickets/slime-pudding.webp":"bc7a50eb","img/restaurant/order-tickets/spicy-wing-stir-fry.webp":"449c476c","img/restaurant/order-tickets/steamed-potato.webp":"f627f895","img/restaurant/order-tickets/stir.webp":"9d29bb16","img/restaurant/order-tickets/strawberry-jelly.webp":"a204b92c","img/restaurant/order-tickets/strawberry-skewers.webp":"8d401fc2","img/restaurant/order-tickets/tomato-mushroom-stew.webp":"40525449","img/restaurant/order-tickets/tomato-soup.webp":"6020f710","img/restaurant/order-tickets/upgrade.webp":"0246a528","img/restaurant/order-tickets/watermelon-punch.webp":"040007eb","img/restaurant/order-tickets/watermelon-strawberry-punch.webp":"00029916","img/restaurant/order-tickets/wheat-porridge.webp":"f97f0d6b","img/battle/allies.webp":"1eb56e3f","img/battle/ally-bar.webp":"2ac9d96c","img/battle/ally-bubble.webp":"9f5483af","img/battle/armor-1.webp":"384faba1","img/battle/armor-2.webp":"11ba925f","img/battle/armor-3.webp":"e26c2c9a","img/battle/armor-4.webp":"6968f803","img/battle/armor-5.webp":"4c01b2da","img/battle/armor-6.webp":"0c096ba9","img/battle/armor-7.webp":"fe47e9a6","img/battle/axe-1.webp":"475b49b3","img/battle/axe-2.webp":"7c4d43a8","img/battle/axe-3.webp":"007a52b9","img/battle/axe-4.webp":"79cfa707","img/battle/axe-5.webp":"e1a5fcf6","img/battle/axe-6.webp":"c5d17ef1","img/battle/axe-7.webp":"f1d8d36e","img/battle/board.webp":"11431cb1","img/battle/boulder-1.webp":"c8fc3b44","img/battle/boulder-2.webp":"c9161d90","img/battle/boulder-3.webp":"63a6fdb6","img/battle/boulder-4.webp":"39181282","img/battle/boulder-5.webp":"cb5cbddb","img/battle/bow-1.webp":"47bdc2b6","img/battle/bow-2.webp":"96b27a70","img/battle/bow-3.webp":"842017eb","img/battle/bow-4.webp":"f2eb921f","img/battle/bow-5.webp":"3a598d2f","img/battle/bow-6.webp":"a174acfd","img/battle/bow-7.webp":"22578dfa","img/battle/chests/armor.webp":"54b7c88c","img/battle/chests/weapon.webp":"4ce85d99","img/battle/discard.webp":"93f00b26","img/battle/doping-1.webp":"6b9934ca","img/battle/doping-2.webp":"6829dc95","img/battle/doping-3.webp":"ce60fe76","img/battle/doping-4.webp":"d12195a8","img/battle/doping-5.webp":"238ddd8a","img/battle/enemies-e.json":"d61fa833","img/battle/enemies-e.webp":"aa3401d4","img/battle/enemies.webp":"013d895a","img/battle/focus-1.webp":"0595b869","img/battle/focus-2.webp":"1addbbf9","img/battle/focus-3.webp":"4d64dc89","img/battle/focus-4.webp":"9806a9bf","img/battle/focus-5.webp":"df4acdd7","img/battle/forest.webp":"79dbb874","img/battle/frozen-fx.webp":"aed1b4e6","img/battle/heavyKick-1.webp":"53ab124b","img/battle/heavyKick-2.webp":"c4c0b74b","img/battle/heavyKick-3.webp":"5e59a1e9","img/battle/heavyKick-4.webp":"4ea15826","img/battle/heavyKick-5.webp":"ae119d38","img/battle/heavyPunch-1.webp":"9a8a47aa","img/battle/heavyPunch-2.webp":"24fa5cd7","img/battle/heavyPunch-3.webp":"5b850778","img/battle/heavyPunch-4.webp":"da30eb18","img/battle/heavyPunch-5.webp":"ba4153af","img/battle/heavySwing-1.webp":"c591568e","img/battle/heavySwing-2.webp":"29d858e2","img/battle/heavySwing-3.webp":"221edf7a","img/battle/heavySwing-4.webp":"458dd717","img/battle/heavySwing-5.webp":"d0ab56f0","img/battle/helm-1.webp":"329a653d","img/battle/helm-2.webp":"dd023617","img/battle/helm-3.webp":"5ebc0cef","img/battle/helm-4.webp":"b9475b7b","img/battle/helm-5.webp":"d8a75fee","img/battle/helm-6.webp":"c827a5dd","img/battle/helm-7.webp":"8c2b5e6d","img/battle/home.json":"64c3264e","img/battle/home.webp":"1f3e352a","img/battle/keeper-skills/brace-1.webp":"92b1302c","img/battle/keeper-skills/brace-2.webp":"fbfa419e","img/battle/keeper-skills/brace-3.webp":"d6ceac2c","img/battle/keeper-skills/brace-4.webp":"b5c0e493","img/battle/keeper-skills/brace-5.webp":"a814683a","img/battle/keeper-skills/brace_base.webp":"20c0b1d5","img/battle/keeper-skills/brace_enhanced.webp":"d7f9244c","img/battle/keeper-skills/brace_ultimate.webp":"8995e59a","img/battle/keeper-skills/breathe-1.webp":"338dd035","img/battle/keeper-skills/breathe-2.webp":"994cb96e","img/battle/keeper-skills/breathe-3.webp":"d1dd050e","img/battle/keeper-skills/breathe-4.webp":"d340cffd","img/battle/keeper-skills/breathe-5.webp":"11d9aeee","img/battle/keeper-skills/breathe_base.webp":"f41432ae","img/battle/keeper-skills/breathe_enhanced.webp":"da781f23","img/battle/keeper-skills/breathe_ultimate.webp":"78ca5798","img/battle/keeper-skills/charge-1.webp":"28df6980","img/battle/keeper-skills/charge-2.webp":"1227bf5b","img/battle/keeper-skills/charge-3.webp":"0a170b45","img/battle/keeper-skills/charge-4.webp":"78e15c59","img/battle/keeper-skills/charge-5.webp":"f06b0f05","img/battle/keeper-skills/charge_base.webp":"ed67e9d7","img/battle/keeper-skills/charge_enhanced.webp":"c444980f","img/battle/keeper-skills/charge_ultimate.webp":"107fe38e","img/battle/keeper-skills/cliff-1.webp":"286f060c","img/battle/keeper-skills/cliff-2.webp":"7e08b324","img/battle/keeper-skills/cliff-3.webp":"3fc1f5f6","img/battle/keeper-skills/cliff-4.webp":"0d4f0ffa","img/battle/keeper-skills/cliff-5.webp":"501324d0","img/battle/keeper-skills/cliff_base.webp":"ff410272","img/battle/keeper-skills/cliff_enhanced.webp":"8083dfc2","img/battle/keeper-skills/cliff_ultimate.webp":"aefc37b1","img/battle/keeper-skills/dispirit-1.webp":"7fb0d4e4","img/battle/keeper-skills/dispirit-2.webp":"88bb6573","img/battle/keeper-skills/dispirit-3.webp":"59844775","img/battle/keeper-skills/dispirit-4.webp":"a52ca98a","img/battle/keeper-skills/dispirit-5.webp":"f84ce038","img/battle/keeper-skills/dispirit_base.webp":"9957031e","img/battle/keeper-skills/dispirit_enhanced.webp":"0d402244","img/battle/keeper-skills/dispirit_ultimate.webp":"9729f388","img/battle/keeper-skills/drain-1.webp":"dae1b9a7","img/battle/keeper-skills/drain-2.webp":"c92d5e7f","img/battle/keeper-skills/drain-3.webp":"bdc145d2","img/battle/keeper-skills/drain-4.webp":"508845e2","img/battle/keeper-skills/drain-5.webp":"209ed71c","img/battle/keeper-skills/drain_base.webp":"07576695","img/battle/keeper-skills/drain_enhanced.webp":"e510da97","img/battle/keeper-skills/drain_ultimate.webp":"1dea0e21","img/battle/keeper-skills/expose-1.webp":"13888824","img/battle/keeper-skills/expose-2.webp":"f44c97e0","img/battle/keeper-skills/expose-3.webp":"7686af0e","img/battle/keeper-skills/expose-4.webp":"daea371a","img/battle/keeper-skills/expose-5.webp":"0f535b02","img/battle/keeper-skills/expose_base.webp":"42f2a0c9","img/battle/keeper-skills/expose_enhanced.webp":"73e30742","img/battle/keeper-skills/expose_ultimate.webp":"1a10117a","img/battle/keeper-skills/flurry-1.webp":"b4bb27fa","img/battle/keeper-skills/flurry-2.webp":"08be007d","img/battle/keeper-skills/flurry-3.webp":"05d2417b","img/battle/keeper-skills/flurry-4.webp":"5b5fbcc5","img/battle/keeper-skills/flurry-5.webp":"112c271d","img/battle/keeper-skills/flurry_base.webp":"f1127011","img/battle/keeper-skills/flurry_enhanced.webp":"5711d0e2","img/battle/keeper-skills/flurry_ultimate.webp":"d633e7f1","img/battle/keeper-skills/frames.json":"ad7169a1","img/battle/keeper-skills/glare-1.webp":"6908cea3","img/battle/keeper-skills/glare-2.webp":"9351c239","img/battle/keeper-skills/glare-3.webp":"a13707a8","img/battle/keeper-skills/glare-4.webp":"21855b72","img/battle/keeper-skills/glare-5.webp":"56c4d2bc","img/battle/keeper-skills/glare_base.webp":"b170944e","img/battle/keeper-skills/glare_enhanced.webp":"915976f1","img/battle/keeper-skills/glare_ultimate.webp":"ea27afc6","img/battle/keeper-skills/opening-1.webp":"1364d54d","img/battle/keeper-skills/opening-2.webp":"d9d0b84b","img/battle/keeper-skills/opening-3.webp":"a59b164f","img/battle/keeper-skills/opening-4.webp":"1fd39c81","img/battle/keeper-skills/opening-5.webp":"6c3dcc15","img/battle/keeper-skills/opening_base.webp":"48154226","img/battle/keeper-skills/opening_enhanced.webp":"85933d3a","img/battle/keeper-skills/opening_ultimate.webp":"32f78879","img/battle/keeper-skills/shadow-1.webp":"695fe27d","img/battle/keeper-skills/shadow-2.webp":"750accf1","img/battle/keeper-skills/shadow-3.webp":"b3620d34","img/battle/keeper-skills/shadow-4.webp":"fa88152d","img/battle/keeper-skills/shadow-5.webp":"2b0b88f8","img/battle/keeper-skills/shadow_base.webp":"175a392f","img/battle/keeper-skills/shadow_enhanced.webp":"3346c8f8","img/battle/keeper-skills/shadow_ultimate.webp":"29cf2aaa","img/battle/keeper-skills/soup-1.webp":"7693397b","img/battle/keeper-skills/soup-2.webp":"f2ed9f89","img/battle/keeper-skills/soup-3.webp":"18f6da1f","img/battle/keeper-skills/soup-4.webp":"2c9f58b4","img/battle/keeper-skills/soup-5.webp":"94da3866","img/battle/keeper-skills/soup_base.webp":"bdfe38a7","img/battle/keeper-skills/soup_enhanced.webp":"04091a92","img/battle/keeper-skills/soup_ultimate.webp":"efaafc9b","img/battle/keeper-skills/thorns-1.webp":"ee6ac9a1","img/battle/keeper-skills/thorns-2.webp":"ca2f1c4c","img/battle/keeper-skills/thorns-3.webp":"3736e2d5","img/battle/keeper-skills/thorns-4.webp":"5aa52af1","img/battle/keeper-skills/thorns-5.webp":"048e69ce","img/battle/keeper-skills/thorns_base.webp":"61337277","img/battle/keeper-skills/thorns_enhanced.webp":"4c8c79de","img/battle/keeper-skills/thorns_hit_base.webp":"bc3a6120","img/battle/keeper-skills/thorns_ultimate.webp":"4a48e02a","img/battle/keeper-skills/tiles.webp":"43c8e894","img/battle/keeper-skills/whirl-1.webp":"ce43c930","img/battle/keeper-skills/whirl-2.webp":"40dddc44","img/battle/keeper-skills/whirl-3.webp":"9ad08064","img/battle/keeper-skills/whirl-4.webp":"f6f13492","img/battle/keeper-skills/whirl-5.webp":"8df6a151","img/battle/keeper-skills/whirl_base.webp":"01e8e9b3","img/battle/keeper-skills/whirl_enhanced.webp":"fc7e52a6","img/battle/keeper-skills/whirl_ultimate.webp":"d179dbd8","img/battle/keeper-skills/will-1.webp":"264c2ead","img/battle/keeper-skills/will-2.webp":"2b4327e0","img/battle/keeper-skills/will-3.webp":"858840bb","img/battle/keeper-skills/will-4.webp":"f0803d8c","img/battle/keeper-skills/will-5.webp":"f1c7d91e","img/battle/keeper-skills/will_base.webp":"a0f3e2de","img/battle/keeper-skills/will_enhanced.webp":"124dde48","img/battle/keeper-skills/will_ultimate.webp":"f4e92952","img/battle/keeper-skills/wound-1.webp":"eaa41984","img/battle/keeper-skills/wound-2.webp":"18b590f5","img/battle/keeper-skills/wound-3.webp":"d2b60751","img/battle/keeper-skills/wound-4.webp":"5c7fbf38","img/battle/keeper-skills/wound-5.webp":"8180c9c4","img/battle/keeper-skills/wound_base.webp":"0da256bc","img/battle/keeper-skills/wound_enhanced.webp":"4d1abd4c","img/battle/keeper-skills/wound_tick_base.webp":"58d0e073","img/battle/keeper-skills/wound_ultimate.webp":"3d401e77","img/battle/kick-1.webp":"da988a6d","img/battle/kick-2.webp":"3f474538","img/battle/kick-3.webp":"d86f766f","img/battle/kick-4.webp":"e37989d7","img/battle/kick-5.webp":"4c48e349","img/battle/lunch-1.webp":"8de0bee5","img/battle/lunch-2.webp":"412fe073","img/battle/lunch-3.webp":"c514cdba","img/battle/lunch-4.webp":"2e04d3fe","img/battle/lunch-5.webp":"ddf0d53e","img/battle/magic.webp":"038847cd","img/battle/moongate.webp":"86a1820f","img/battle/overview.json":"96d35e43","img/battle/overview.webp":"a8317b66","img/battle/preparation.json":"0945483d","img/battle/preparation.webp":"ded5473d","img/battle/punch-1.webp":"9b6f3292","img/battle/punch-2.webp":"8e983fc9","img/battle/punch-3.webp":"22d80460","img/battle/punch-4.webp":"e647d7bc","img/battle/punch-5.webp":"3fbca17b","img/battle/queue.webp":"4b653020","img/battle/rest-1.webp":"e4a952c9","img/battle/rest-2.webp":"88fa9283","img/battle/rest-3.webp":"de941a26","img/battle/rest-4.webp":"4b7275bd","img/battle/rest-5.webp":"301ace42","img/battle/route.webp":"4c7e53ef","img/battle/shield-1.webp":"547074a7","img/battle/shield-2.webp":"e235547b","img/battle/shield-3.webp":"3b302083","img/battle/shield-4.webp":"7881b122","img/battle/shield-5.webp":"cb977808","img/battle/shield-6.webp":"4ea44f62","img/battle/shield-7.webp":"fc078a09","img/battle/smash-1.webp":"fe381432","img/battle/smash-2.webp":"4a373f11","img/battle/smash-3.webp":"5e25fcee","img/battle/smash-4.webp":"6f081f7f","img/battle/smash-5.webp":"5d986f2d","img/battle/stone-1.webp":"30711cdc","img/battle/stone-2.webp":"8356ed43","img/battle/stone-3.webp":"7235be29","img/battle/stone-4.webp":"63a7291d","img/battle/stone-5.webp":"91396ea9","img/battle/summon.webp":"e390c42d","img/battle/swing-1.webp":"5e8d9e80","img/battle/swing-2.webp":"3769db57","img/battle/swing-3.webp":"93e52044","img/battle/swing-4.webp":"6bd9a348","img/battle/swing-5.webp":"4dcd8298","img/battle/sword-1.webp":"1444c010","img/battle/sword-2.webp":"cf64e1a8","img/battle/sword-3.webp":"a24f12f1","img/battle/sword-4.webp":"8adfa36f","img/battle/sword-5.webp":"90182fc8","img/battle/sword-6.webp":"22227a51","img/battle/sword-7.webp":"cbb62ad3","img/battle/thrust-1.webp":"09c6792e","img/battle/thrust-2.webp":"d1f33fbc","img/battle/thrust-3.webp":"657a81fc","img/battle/thrust-4.webp":"dc4c23b7","img/battle/thrust-5.webp":"c7e26b64","img/battle/triple-1.webp":"71d562cc","img/battle/triple-2.webp":"bc9525ac","img/battle/triple-3.webp":"5a66f1cb","img/battle/triple-4.webp":"49e6cea7","img/battle/triple-5.webp":"6effcd8c","img/battle/vfx/armor_base.webp":"27a68530","img/battle/vfx/armor_enhanced.webp":"fd3a24ef","img/battle/vfx/armor_high.webp":"1201798a","img/battle/vfx/armor_ultimate.webp":"972c1048","img/battle/vfx/axe_base.webp":"dcef0b9c","img/battle/vfx/axe_enhanced.webp":"f3cf4baa","img/battle/vfx/axe_high.webp":"1d3a5022","img/battle/vfx/axe_ultimate.webp":"8c6f5c91","img/battle/vfx/block_base.webp":"327cf59c","img/battle/vfx/boulder_base.webp":"591a70cd","img/battle/vfx/boulder_enhanced.webp":"3c667452","img/battle/vfx/boulder_ultimate.webp":"4db61e09","img/battle/vfx/bow_base.webp":"5cbe60b0","img/battle/vfx/bow_enhanced.webp":"59480c34","img/battle/vfx/bow_high.webp":"90fdc535","img/battle/vfx/bow_ultimate.webp":"f9ec9202","img/battle/vfx/doping_base.webp":"0e907bf2","img/battle/vfx/doping_enhanced.webp":"253e113f","img/battle/vfx/doping_ultimate.webp":"45682443","img/battle/vfx/enemy_hit_base.webp":"667a347b","img/battle/vfx/focus_base.webp":"87a713d9","img/battle/vfx/focus_enhanced.webp":"54df2ae7","img/battle/vfx/focus_ultimate.webp":"f1be5a4e","img/battle/vfx/frames.json":"9e3e9331","img/battle/vfx/heavyKick_base.webp":"351c1590","img/battle/vfx/heavyKick_enhanced.webp":"87e4ac65","img/battle/vfx/heavyKick_ultimate.webp":"07596023","img/battle/vfx/heavyPunch_base.webp":"a74afeb0","img/battle/vfx/heavyPunch_enhanced.webp":"32a82933","img/battle/vfx/heavyPunch_ultimate.webp":"03ed6599","img/battle/vfx/heavySwing_base.webp":"9bae5a5b","img/battle/vfx/heavySwing_enhanced.webp":"7c682986","img/battle/vfx/heavySwing_ultimate.webp":"ea3b3bd6","img/battle/vfx/helm_base.webp":"2645c618","img/battle/vfx/helm_enhanced.webp":"3e9a408c","img/battle/vfx/helm_high.webp":"2142de5c","img/battle/vfx/helm_ultimate.webp":"716cfeec","img/battle/vfx/kick_base.webp":"50601344","img/battle/vfx/kick_enhanced.webp":"62d1bde1","img/battle/vfx/kick_ultimate.webp":"75fee0d2","img/battle/vfx/lunch_base.webp":"c1c9e62b","img/battle/vfx/lunch_enhanced.webp":"5d84a6b4","img/battle/vfx/lunch_ultimate.webp":"f1d70581","img/battle/vfx/punch_base.webp":"c9fb5e98","img/battle/vfx/punch_enhanced.webp":"48e0933c","img/battle/vfx/punch_ultimate.webp":"f9bf31a1","img/battle/vfx/rest_base.webp":"61c10901","img/battle/vfx/rest_enhanced.webp":"e561e515","img/battle/vfx/rest_ultimate.webp":"b52e602a","img/battle/vfx/shield_base.webp":"b8c8cb10","img/battle/vfx/shield_break_base.webp":"a3bccfbb","img/battle/vfx/shield_enhanced.webp":"17ce075e","img/battle/vfx/shield_high.webp":"1d934e31","img/battle/vfx/shield_ultimate.webp":"3a759655","img/battle/vfx/smash_base.webp":"1eac83d4","img/battle/vfx/smash_enhanced.webp":"b1bfbefc","img/battle/vfx/smash_ultimate.webp":"4b7fd322","img/battle/vfx/stone_base.webp":"dc7a23a7","img/battle/vfx/stone_enhanced.webp":"753514df","img/battle/vfx/stone_ultimate.webp":"40d9106d","img/battle/vfx/swing_base.webp":"022819ec","img/battle/vfx/swing_enhanced.webp":"3f29760d","img/battle/vfx/swing_ultimate.webp":"4fb5619c","img/battle/vfx/sword_base.webp":"74b03cca","img/battle/vfx/sword_enhanced.webp":"d4d9aa0a","img/battle/vfx/sword_high.webp":"0433cd84","img/battle/vfx/sword_ultimate.webp":"0c9ff17b","img/battle/vfx/thrust_base.webp":"081147c8","img/battle/vfx/thrust_enhanced.webp":"2728e022","img/battle/vfx/thrust_ultimate.webp":"34ea2e71","img/battle/vfx/triple_base.webp":"e6d81d83","img/battle/vfx/triple_enhanced.webp":"f6556cbd","img/battle/vfx/triple_ultimate.webp":"ad57a280","audio/archery/center-v1.mp3":"d618d5bd","audio/archery/draw-v1.mp3":"24b95061","audio/archery/flight_calm-v1.mp3":"68b45245","audio/archery/flight_hd-v1.mp3":"bcad28a7","audio/archery/flight_pixel-v1.mp3":"3bb61aab","audio/archery/hit_a-v1.mp3":"00ea35c4","audio/archery/hit_b-v1.mp3":"95d1fb3d","audio/archery/lost-v1.mp3":"05b9b4ec","audio/archery/miss-v1.mp3":"0da1d118","audio/archery/nock-v1.mp3":"989d4865","audio/archery/release_a-v1.mp3":"9e688ba2","audio/archery/release_b-v1.mp3":"c725ef92","audio/archery/release_c-v1.mp3":"625bca8d","audio/archery/rim-v1.mp3":"c1488265","audio/archery/won-v1.mp3":"a18b01f3","audio/battle-1.m4a":"65bacacf","audio/battle-2.m4a":"b6f92533","audio/battle-3.m4a":"0f11bac4","audio/battle-4.m4a":"0a49204b","audio/battle-5.m4a":"36e1482f","audio/battle-6.m4a":"899a6645","audio/battle-7.m4a":"f271e17e","audio/battle-8.m4a":"90a0d57f","audio/battle-9.m4a":"f1fd0691","audio/cards/cover-v2.mp3":"7ea86184","audio/cards/finish-v2.mp3":"49079dec","audio/cards/flip_a-v2.mp3":"bc12b62f","audio/cards/flip_b-v2.mp3":"f2266b1c","audio/cards/flip_c-v2.mp3":"0863b431","audio/cards/flip_d-v2.mp3":"94d4d743","audio/cards/loss-v2.mp3":"e05cc811","audio/cards/miss-v2.mp3":"31a99b50","audio/cards/pair-v2.mp3":"1035574d","audio/cards/return-v2.mp3":"6dd7bae6","audio/cards/show-v2.mp3":"d48f41f6","audio/common/book-v1.mp3":"c62ac4d3","audio/common/close-v1.mp3":"67b85a4a","audio/common/confirm-v1.mp3":"36170cd0","audio/common/deny-v1.mp3":"d12c180a","audio/common/depart-v1.mp3":"4ab79d06","audio/common/failure-v1.mp3":"ca034b2b","audio/common/gold-v1.mp3":"02f7c531","audio/common/item-v1.mp3":"5715306b","audio/common/level-v1.mp3":"91879747","audio/common/open-v1.mp3":"b4c64d94","audio/common/page_a-v1.mp3":"b0a92a31","audio/common/page_b-v1.mp3":"3ed22e95","audio/common/pause-v1.mp3":"ce15addd","audio/common/record-v1.mp3":"cfcbc98b","audio/common/resume-v1.mp3":"3fbbd617","audio/common/retry-v1.mp3":"e63c49c2","audio/common/select-v1.mp3":"1c3d1132","audio/common/success-v1.mp3":"cb7fe549","audio/common/tab_a-v1.mp3":"4eac0667","audio/common/tab_b-v1.mp3":"ec9c219d","audio/common/tap_a-v1.mp3":"4712f8a4","audio/common/tap_b-v1.mp3":"9f793e2f","audio/common/tap_c-v1.mp3":"a224add8","audio/common/warning-v1.mp3":"4e13f38e","audio/costume/silk.m4a":"b267815a","audio/costume/weave.m4a":"95a5b095","audio/dance/finish-v2.mp3":"3c7bfd2e","audio/dance/jump-v2.mp3":"7d4bf981","audio/dance/miss-v2.mp3":"5b83c080","audio/dance/open-v2.mp3":"ffb4c746","audio/dance/point-v2.mp3":"88492e31","audio/dance/roof-v2.mp3":"3d6dbe4e","audio/dance/round-v2.mp3":"1006d87a","audio/dance/turn-v2.mp3":"954f1bc4","audio/frost-rise.mp3":"88debe8f","audio/inn-theme-2.mp3":"de4b79db","audio/inn-theme-3.mp3":"cd58d405","audio/inn-theme-4.mp3":"67d60e5f","audio/inn-theme-5.mp3":"94db9525","audio/inn-theme.mp3":"4001084b","audio/kart/best-v1.mp3":"4b14cac1","audio/kart/boost-v1.mp3":"e4f23c60","audio/kart/count-v1.mp3":"a7b616c9","audio/kart/crash-v1.mp3":"a4efe163","audio/kart/cut-v1.mp3":"edbff520","audio/kart/dirt-v1.mp3":"d933bfe9","audio/kart/double-v1.mp3":"f11bc5f8","audio/kart/drag-v1.mp3":"aac8cf8a","audio/kart/drift-v1.mp3":"a2716dc6","audio/kart/finish-v1.mp3":"48612de7","audio/kart/flip-v1.mp3":"c328d6b9","audio/kart/full-v1.mp3":"4080ea37","audio/kart/go-v1.mp3":"3980a5a7","audio/kart/hit-v1.mp3":"296158c8","audio/kart/intake-v1.mp3":"40f43c58","audio/kart/jet-v1.mp3":"eb4baf0b","audio/kart/lap-v1.mp3":"deb3ac63","audio/kart/link-v1.mp3":"935058c8","audio/kart/lose-v1.mp3":"17d47cdb","audio/kart/mini-v1.mp3":"089fa9f2","audio/kart/motor-v1.mp3":"4e4ce95a","audio/kart/roll-v1.mp3":"6dda148c","audio/kart/skid-v1.mp3":"e04b8257","audio/kart/stamp-v1.mp3":"589a2c56","audio/kart/start-v1.mp3":"83e54638","audio/kart/swipe-v1.mp3":"55cf1f57","audio/kart/tick-v1.mp3":"7962d951","audio/kart/timeout-v1.mp3":"468be99c","audio/kart/wind-v1.mp3":"b29a7f10","audio/kart/window-v1.mp3":"225a90be","audio/shisen/blocked-v1.mp3":"ccddc34e","audio/shisen/cancel-v1.mp3":"c70843ec","audio/shisen/finish-v1.mp3":"9afb49e4","audio/shisen/match_a-v1.mp3":"3e44b23a","audio/shisen/match_b-v1.mp3":"bf40fe3d","audio/shisen/match_c-v1.mp3":"9ad395e8","audio/shisen/pick_a-v1.mp3":"137208aa","audio/shisen/pick_b-v1.mp3":"e8cb1e1a","audio/shisen/pick_c-v1.mp3":"b082b43c","audio/shisen/ready-v1.mp3":"c6e9784d","audio/shisen/shuffle-v1.mp3":"ab85a7b9","audio/shisen/timeout-v1.mp3":"7bc1251b","audio/shop-1.m4a":"24cab566","audio/shop-2.m4a":"23a576ed","audio/shop-3.m4a":"4ac39966","audio/starlight.m4a":"8d1965e3","audio/sweep/brush_a-v3.mp3":"f7c72d03","audio/sweep/brush_b-v3.mp3":"01517e2f","audio/sweep/brush_c-v3.mp3":"7bb9d3c7","audio/sweep/stroke-v3.mp3":"9d218d09"};
-const BUILD='d55eb74c3e78';
+const BUILD='7ef6f1e64139';
 // ===== ASSET HASH END =====
 // Every picture and font address carries a fingerprint of the file, so a changed file is fetched
 // at once and an unchanged one stays cached. Addresses written in this file are stamped by the tool;
@@ -33299,7 +33346,7 @@ const CZ_ICON={
 };
 const SEOTDA_ACTS=[['die','다이','die'],['check','체크','check'],['call','콜','call'],['quarter','쿼터','moon'],['half','하프','moon'],['allin','올인','moon']];
 const czMoney=n=>Math.max(0,n).toLocaleString('ko-KR');
-const czPurse=n=>'<span class="cz-px cz-purse"'+(n>=1e7?' data-long':'')+'>'+czCoin+'<span>'+czMoney(n)+'</span></span>';
+const czPurse=n=>'<span class="cz-purse"'+(n>=1e7?' data-long':'')+'>'+czCoin+'<span>'+czMoney(n)+'</span></span>';
 const czPortrait=id=>id==='me'?'<img src="'+casinoFace.src+'" alt="여관 주인">':currentGuestPortrait(casinoGuest(id),casinoGuest(id).name);
 const czAvatar=id=>'<span class="cz-av">'+czPortrait(id)+'</span>';
 // 여관 주인의 지금 모습에서 가슴 위만 잘라 초상화로 쓴다.
@@ -33437,26 +33484,353 @@ function seotdaBook(page){
       +'<p>두 장을 더한 숫자의 끝자리예요. 7+8은 15라서 5끗이에요.</p></div>';
 }
 // 섯다 한 자리. 규칙은 seotdaHand가 정하고, 여기서는 시간과 화면, 말풍선만 맡는다. 말과 게임은 서로 기다리지 않는다.
+// 섯다의 판돈과 승리 연출. 그림 전용 난수라 손님 판단과 패 순서에는 관여하지 않는다.
+function seotdaArt(stage,pot,still){
+  const TAU=Math.PI*2,clamp01=x=>Math.min(1,Math.max(0,x)),ease=x=>1-(1-clamp01(x))**3
+  const rand=seed=>()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296)
+  const animOff=matchMedia('(prefers-reduced-motion: reduce)').matches
+  function surface(w,h,s=1){let c=document.createElement('canvas');c.width=w*s;c.height=h*s;let g=c.getContext('2d');g.scale(s,s);return g}
+  function loc(g,x,y,r,sx,sy,fn){g.save();g.translate(x,y);g.rotate(r);g.scale(sx,sy);fn();g.restore()}
+  function paint(g,p,f,s,w=1){if(typeof p==='string')p=new Path2D(p);if(f){g.fillStyle=f;g.fill(p)}if(s){g.lineWidth=w;g.strokeStyle=s;g.stroke(p)}}
+  function oval(g,x,y,w,h,f,s,v){let p=new Path2D();p.ellipse(x,y,w,h,0,0,TAU);paint(g,p,f,s,v)}
+  function rect(g,x,y,w,h,r,f,s,v){let p=new Path2D();p.roundRect(x,y,w,h,r);paint(g,p,f,s,v)}
+  function grad(d,...colors){colors.forEach((c,i)=>d.addColorStop(i/(colors.length-1),c));return d}
+  const linear=(g,a,b,x,y,...c)=>grad(g.createLinearGradient(a,b,x,y),...c)
+  function glow(g,x,y,r,c){oval(g,x,y,r,r,grad(g.createRadialGradient(x,y,0,x,y,r),c,c.slice(0,7)+'00'))}
+  function star(g,x,y,r){loc(g,x,y,.13,r,r,()=>{glow(g,0,0,1.6,'#ffb62dbb');paint(g,'M0 -1.4 Q.04 -.08 1 0 Q.04 .08 0 1.4 Q-.04 .08 -1 0 Q-.04 -.08 0 -1.4','#ffffdf')})}
+  const golden=['#b8570b','#fff092','#ffbb1a','#ffe981','#d68113']
+  let coinArt=null,cardArt=[]
+  function imageFor(src){
+   const image=new Image()
+   image.src=src
+   return image
+  }
+  const coinSource=imageFor(CASINO_COIN)
+  function prepareCoin(){
+   const t=surface(100,100)
+   t.filter='saturate(1.35) brightness(1.2)'
+   t.drawImage(coinSource,-5,-5,110,110)
+   coinArt=t.canvas
+  }
+  if(coinSource.naturalWidth)prepareCoin()
+  else coinSource.onload=prepareCoin
+  function coin(g,x,y,w,a=0,tilt=.58){
+   loc(g,x,y,a,w/50,w/50,()=>{
+    let h=24*tilt
+    oval(g,0,4,24,h,'#80400c','#5f2b0b',1.6)
+    oval(g,0,2,24,h,linear(g,-24,0,24,0,...golden),'#aa5212',1)
+    g.drawImage(coinArt,-26,-26*tilt,52,52*tilt)
+    oval(g,0,0,22,h*.92,null,'#ffe786',1.15)
+    paint(g,'M-19 0 Q-15 -8 -4 -10',null,'#fff9ad',1.3)
+   })
+  }
+  function pile(g,x,y,n,w=47){
+   const h=4.6*w/47
+   oval(g,x,y+4,w*.57,w*.29,'#31100666')
+   for(let i=0;i<n;i++){
+    const a=x+Math.sin(i*5+x)*1.6,b=y-h*i
+    oval(g,a,b+3,w*.49,w*.22,'#b65a0a','#622501',1.8)
+    oval(g,a,b,w*.49,w*.22,linear(g,a-w/2,0,a+w/2,0,'#9a3f05','#fea91d','#fff390','#ffaf16','#df6805','#ffda45','#b5520b'),'#8e3906',1.15)
+   }
+   coin(g,x,y-h*(n-1),w,0,.5)
+  }
+  function bag(g,x,y,s,ang){
+   loc(g,x,y,ang,s,s,()=>{
+    const red=linear(g,-56,0,58,0,'#681423','#e53035','#ff5a44','#d51b2d','#82102a','#4e1320')
+    paint(g,'M-21 -32 Q-50 -68 -26 -66 Q-19 -76 -6 -68 Q4 -78 13 -69 Q37 -72 36 -58 L20 -30 Z',red,'#420f19',3)
+    paint(g,'M-26 -65 L-12 -42 L-7 -68 L5 -45 L16 -68 L19 -43 L33 -58',null,'#91112a',5)
+    paint(g,'M-24 -34 C-77 3 -76 68 -2 63 C76 69 69 7 23 -34Z',red,'#56101c',3)
+    paint(g,'M-24 -32 Q-53 -2 -52 19 M-15 -31 Q-31 -12 -28 -8 M20 -32 Q52 10 46 21',null,'#ff9c6766',4)
+    for(let j=0;j<2;j++)paint(g,'M-28 '+(-39+j*6)+'q27 8 56 0',null,j?'#f5a426':'#ffec8d',5)
+    oval(g,-4,13,25,25,'#951527','#ffcf52',3)
+    oval(g,-4,13,20,20,null,'#e39c28',1.5)
+    paint(g,'M-1 0 A14 14 0 1 0 9 19 A12 12 0 0 1 -1 0','#ffe589')
+    star(g,4,8,4)
+    paint(g,'M22 -33 Q59 -22 54 12 M22 -33 C93 -53 65 -5 22 -33',null,'#f8c04d',4)
+    paint(g,'M54 2 L44 29 L61 29 Z','#ffc449','#91380d',1)
+    oval(g,54,4,5,5,'#feea87','#b36a17',1)
+   })
+  }
+  function chest(g,x,y,s){
+   loc(g,x,y,-.04,s,s,()=>{
+    const wood=linear(g,0,-4,0,72,'#5e1a16','#b93623','#78121b','#351125'),metal=linear(g,-115,0,115,0,...golden)
+    g.lineJoin='round'
+    rect(g,-103,-99,206,110,18,'#732222','#40131d',10)
+    rect(g,-103,-99,206,110,18,metal,'#ffec9c',2)
+    rect(g,-96,-91,192,91,12,'#7b2c1d','#854215',3)
+    rect(g,-89,-84,178,83,7,linear(g,0,-90,0,0,'#38121b','#95211e','#ff9c19'),'#f7ae37',3)
+    for(let x of [-69,69])rect(g,x-8,-102,16,107,4,linear(g,x-8,0,x+8,0,...golden),'#70300e',2)
+    rect(g,-18,-104,36,20,6,metal,'#6d310e',3)
+    glow(g,0,-15,96,'#fff182')
+    let rng=rand(5)
+    for(let i=0;i<69;i++){
+     let xx=(rng()-.5)*192
+     coin(g,xx,-6-rng()*(66-Math.abs(xx)*.41),26+rng()*12,rng()-.5,.6)
+    }
+    rect(g,-110,-5,220,85,10,wood,'#441216',7)
+    for(let j=14;j<80;j+=21)rect(g,-105,j,210,3,1,'#581b14')
+    for(let x of [-99,-66,66,99]){
+     rect(g,x-8,-6,16,86,2,linear(g,x-8,0,x+8,0,...golden),'#894513',2)
+     for(let y of [19,53])oval(g,x,y,3,3,'#ffec84','#ad5b16',1)
+    }
+    for(let y of [-6,68])rect(g,-112,y,224,12,4,metal,'#803812',2)
+    rect(g,-23,-12,46,43,7,metal,'#622511',3)
+    oval(g,0,6,6,6,'#421927');paint(g,'M0 5L-6 20H6Z','#421927')
+    star(g,17,-6,10)
+   })
+  }
+  function fortune(g,l,t=1.4){
+   const rng=rand(827), w=404
+   g.clearRect(0,0,w,271);g.save();g.translate(w/2,224);if(l===4)g.scale(.955,.90);g.lineCap='round'
+   const q=ease(t/.46)
+   g.scale(.9+.1*q,.76+.24*q)
+   const glowR=[53,80,113,152,195][l]
+   oval(g,0,1,glowR*.91,22,'#06131260')
+   glow(g,0,l===0?-6:l===1?-18:-62,glowR*.8,'#ffc11888')
+   if(l>=2){g.save();let zone=new Path2D();zone.rect(-201,-225,402,220);g.clip(zone);
+    loc(g,0,-85,0,1,.62,()=>{
+     for(let i=0;i<23;i++){const a=i*TAU/23+t*.07,r=(.72+.28*rng())*glowR
+      loc(g,0,0,a,1,1,()=>paint(g,'M0 0L-12 -'+r+'H12Z',linear(g,0,0,0,-r,'#ffdf5090','#fff78b00')))}
+    })
+   }
+   if(l>=2)g.restore();if(l===3)bag(g,0,-92,1.25,-.14)
+   if(l===4){chest(g,0,-113,1.02);bag(g,-113,-53,.75,-.26);bag(g,113,-53,.77,.22)}
+   const stacks=[
+   [[0,0,3,54]],
+   [[-22,-12,9,55],[26,0,4,51]],
+   [[0,-34,19,59],[-50,-13,10,55],[48,-10,14,55],[1,6,5,55]],
+   [[-96,-24,15,53],[90,-26,19,54],[-47,-5,9,54],[53,2,6,55],[-2,9,4,53]],
+   [[-74,-22,12,51],[82,-18,14,49],[-139,0,7,47],[132,-2,5,44],[-40,4,9,56],[36,7,7,54],[0,13,4,48]]
+   ][l]
+   const extra=Math.min(7,Math.max(0,Math.floor((amount-(thresholds[l]||2000))/[500,500,1000,2000,5000][l])))
+   for(const [x,y,n,a] of stacks)pile(g,x,y,Math.max(1,Math.ceil((n+extra)*ease((t-.001*Math.abs(x))/.42))),a)
+   const count=[1,4,10,16,28][l]+Math.min(5,extra)
+   for(let i=0;i<count;i++){
+    let x=(i%2?1:-1)*((.26+.68*rng())*glowR)
+    if(l===0)x=28
+    const y=5+rng()*21-Math.abs(x)*.065
+    const fall=1-ease((t-.2*rng())/.4)
+    coin(g,x,y-98*fall,33+rng()*13,(rng()-.5)*1.2+fall*3,.39+rng()*.33)
+   }
+   for(let i=0;i<=l*3;i++){
+    let x=(rng()-.5)*glowR*1.7,y=-rng()*(l*37+21)
+    star(g,x,y,(4+6*rng())*(.55+.45*Math.sin(i*14+t*4)))
+   }
+   g.restore()
+  }
+
+
+  function blossom(g,x,y,s,a){
+   loc(g,x,y,a,s,s,()=>{
+    for(let j=0;j<5;j++){
+     g.rotate(TAU/5)
+     paint(g,'M0 0 C-18 -5 -16 -30 -4 -24 L0 -19 L4 -24 C16 -29 18 -6 0 0',linear(g,0,0,0,-24,'#d83152','#ff96ad','#ffecda'),'#e46278',.65)
+     paint(g,'M0 0L-3 -12 M0 0L4 -10',null,'#f36871',1.2)
+     oval(g,3,-7,1.6,1.6,'#ffdf68')
+    }
+    oval(g,0,0,4,4,'#ffdb53')
+   })
+  }
+  function petal(g,x,y,s,a){
+   loc(g,x,y,a,s,s,()=>paint(g,'M-11 0Q-3 -9 10 -3L7 0L11 1Q4 10 -11 0',linear(g,-8,0,8,0,'#ff5870','#ffaab1','#fff1d2'),'#ee6576',.5))
+  }
+  function moon(g,phase){
+   const rng=rand(11)
+   loc(g,0,0,phase*.045,1,1,()=>{
+    for(let i=0;i<55;i++){const r=320+190*rng()
+     loc(g,0,0,i*TAU/55,1,1,()=>paint(g,'M-5 -137L-18 -'+r+'H19L5 -137Z',linear(g,0,-137,0,-r,'#ffdd81ab','#ffe28500')))}
+   })
+   glow(g,0,0,395,'#ffaa27')
+   oval(g,0,0,239,239,null,'#ffe6a2a0',1.6)
+   oval(g,0,0,228,228,null,'#ffdb8488',3)
+   oval(g,0,0,213,213,linear(g,0,-214,0,214,'#fff9cb','#ffe499','#ffad56'),'#fffadd',5)
+   if(tier>=2)for(let i=0;i<(tier===3?63:36);i++){let a=rng()*TAU,r=rng()*176;oval(g,r*Math.cos(a),r*Math.sin(a),rng()*30,rng()*22,'#ffb14820')}
+   for(let i=0;i<12;i++){let a=TAU*i/12;star(g,239*Math.cos(a),239*Math.sin(a),6+2*Math.sin(i+phase*3))}
+  }
+  function spray(g,side,t){
+   loc(g,0,0,0,side,1,()=>{
+    let c=linear(g,0,25,0,115,'#fff7c5','#f6ad66')
+    paint(g,'M180 134Q225 34 282 60 C284 19 347 9 359 63 C400 51 415 96 397 110 L435 110Q449 114 442 123L365 132Z',c,'#bb732e',3)
+    paint(g,'M281 87 C271 41 338 28 339 64 C342 90 304 92 309 70 Q311 60 320 68 M357 92H405M373 99H469 M270 35H180',null,'#e9a548',3)
+    paint(g,'M130 191 Q304 123 345 -61 Q329 10 323 46 Q373 14 385 -20 Q369 40 317 69 Q291 136 237 185 Z','#552438','#33182b',2)
+    let p=[[218,130,1.72],[257,80,1.24],[304,76,.75],[263,130,1.18],[327,24,1.18],[354,11,.8],[340,-38,.71],[377,-9,.48],[320,117,1.04],[370,122,.76],[308,33,.65],[397,103,.48]]
+    p.forEach(([x,y,s],i)=>blossom(g,x,y,s*(1+Math.sin(i+t*2)*.04),i*.76+side))
+   })
+  }
+  function bigCard(g,k,v,t){
+   const sign=k?1:-1
+   const reveal=ease((v-.1*k)/.56)
+   if(!reveal)return
+   loc(g,sign*(25+89*reveal),110-146*reveal+Math.sin(t*3+2*k)*3,sign*(.018+.18*reveal),.45+.55*reveal,.45+.55*reveal,()=>{
+    g.shadowColor='#50111bbf';g.shadowBlur=21;g.shadowOffsetY=11
+    rect(g,-108,-163,216,326,16,'#b50e1d','#fff4ab',4)
+    g.shadowColor='transparent'
+    rect(g,-107,-162,214,324,15,linear(g,0,-150,0,160,'#ff4f37','#af001b'))
+    g.save();let r=new Path2D();r.roundRect(-97,-152,194,304,9);g.clip(r);if(cardArt[k].naturalWidth)g.drawImage(cardArt[k],-97,-152,194,304);else rect(g,-97,-152,194,304,9,'#fff0c6')
+    let q=-250+(t-.65)*490
+    if(q<210)rect(g,-105,-160,210,320,0,linear(g,q-74,0,q+74,-50,'#fffef000','#fffeeea0','#fffef000'))
+    g.restore()
+    rect(g,-97,-152,194,304,9,null,'#561a13',2)
+    const card=winnerCards[k]
+    paint(g,'M-85 -151H-13V-48L-49 -29L-85 -48Z',card.k?'#951424':'#17213f','#ffc854',3)
+    g.font='500 57px InnDisplay';g.textAlign='center';g.fillStyle='#fff6c6';g.fillText(card.n,-49,card.k?-97:-74,64)
+    g.font='500 33px InnDisplay';g.fillStyle='#ffe388';if(card.k)g.fillText('광',-49,-54)
+    star(g,k?104:-105,-151,12+6*Math.sin(t*5))
+   })
+  }
+  function winText(g,s,t){
+   const text=title
+   loc(g,0,90,-.027,s,s,()=>{
+    g.lineJoin='round';g.textAlign='center';g.font='500 119px InnDisplay'
+    g.transform(1,0,-.075,1,0,0)
+    const colors=['#fffed5','#fffad1','#ffdc63','#ffac12','#fff993']
+    function layer(y,w,c,f){g.lineWidth=w;g.strokeStyle=c;g.strokeText(text,0,y);if(f){g.fillStyle=f;g.fillText(text,0,y)}}
+    layer(38,30,'#280e1a');layer(29,29,'#ffdb83');layer(29,24,'#501720')
+    for(let i=9;i>=0;i-=3)layer(24+i,15,'#762118')
+    layer(23,10,'#b24b10')
+    const gold=linear(g,0,-76,0,32,...colors)
+    layer(20,4,gold,gold);star(g,188,-74,17+6*Math.sin(t*5));star(g,-226,12,9)
+   })
+  }
+  function banner(g,net,t){
+   const p=clamp01(t/.36)
+   if(p<.02)return
+   loc(g,0,186,0,p,1,()=>{
+    let silk=linear(g,0,-43,0,43,'#ce3544','#77132e','#4e0a24','#9d1b31')
+    for(let dir of [-1,1])loc(g,0,0,0,dir,1,()=>paint(g,'M208 -15L354 -35L323 6L364 40L219 52Z','#77152d','#ffbd52',3))
+    paint(g,'M-280 -47Q0 -30 280 -47L270 35Q0 58 -270 35Z',silk,'#542017',9)
+    paint(g,'M-280 -47Q0 -30 280 -47L270 35Q0 58 -270 35Z',null,'#ffd164',4)
+    paint(g,'M-267 -36Q0 -21 267 -36 M-259 27 Q0 47 259 27',null,'#ee844b',1.4)
+    for(let x of [-224,224])star(g,x,0,12)
+    let txt='+'+czMoney(Math.round(net*ease(t/.63)))
+    g.textAlign='center';g.font='500 53px InnDisplay'
+    const width=Math.min(330,g.measureText(txt).width)
+    g.fillStyle='#45111b';g.fillText(txt,-40,25,330)
+    g.fillStyle='#fff5aa';g.fillText(txt,-40,21,330)
+    g.font='500 29px InnDisplay';g.fillText('골드',width/2+7,13)
+   })
+  }
+  function win(g,t,net){
+   g.clearRect(0,0,1440,840)
+   if(t<=0||t>=4.05)return
+   const end=1-clamp01((t-3.55)/.45),rng=rand(418)
+   g.save();g.globalAlpha=end;g.lineJoin='round';g.lineCap='round'
+   const f=ease(t/.4)
+   layer.style.setProperty('--veil',(.48+.08*tier)*f*end)
+   const size=[0,.7,.88,1][tier]
+   loc(g,720,377,0,size,size,()=>{
+    if(tier===1)glow(g,0,0,365,'#ffd474')
+    else
+    loc(g,0,-5,0,f,f,()=>moon(g,t))
+    for(let i=0;i<30*tier;i++){
+     const a=TAU*rng(),d=(160+460*rng())*ease((t-.17*rng())/.85),y=Math.sin(a)*d
+     star(g,Math.cos(a)*d,y-10*t,(2+4*rng())*(1+Math.sin(t*4+i)*.62))
+    }
+    bigCard(g,0,t-.14,t);bigCard(g,1,t-.14,t)
+    let q=ease((t-.35)/.5)
+    if(q&&tier===3)loc(g,0,0,0,q,q,()=>{spray(g,-1,t);spray(g,1,t)})
+    const u=clamp01((t-.56)/.42),s=1+2.7*(u-1)**3+1.7*(u-1)**2
+    if(s>.001)winText(g,s,t)
+    banner(g,net,t-.91)
+    if(t>1){
+     rect(g,-143,245,286,50,25,'#241520e8','#ebb965',2)
+     g.fillStyle='#fff4ce';g.font='500 26px InnDisplay';g.textAlign='center'
+     g.fillText(winnerName+' 승리',0,280,256)
+    }
+    if(tier===3&&coinArt)for(let i=0;i<76;i++){
+     const h=t-.53-rng()*.63,sign=i%2?1:-1,sp=190+rng()*510,vy=360+rng()*540,sz=rng()*26+27
+     const x=sign*(58+h*sp),y=146-vy*h+520*h*h
+     if(h>0&&Math.abs(x)>215&&y<495)coin(g,x,y,sz,i+h*(i%5+2),.13+.85*Math.abs(Math.cos(h*6+i)))
+    }
+    if(tier>=2)for(let i=0;i<(tier===3?63:36);i++){
+     let x=(rng()-.5)*1700,y=(rng()*960+t*(88+82*rng()))%960-487
+     x+=Math.cos(t*2+i)*54
+     if(Math.abs(x)>277||y<-218||y>244)petal(g,x,y,.35+1.07*rng(),t*2.2+i)
+    }
+   })
+   g.restore()
+  }
+
+  // 실제 패가 공개돼 승부가 난 경우에만 승자의 그림과 순손익을 사용한다.
+  let showAt=0,duration=0,layer=null,winCanvas=null,lastFrame=-Infinity
+  let tier=0,title='',winnerName='',profit=0,winnerCards=[]
+  function celebrate(w,net,name,now){
+    if(still||!w.shown||w.value<=100||net<=0)return 0
+    tier=w.value===1000?3:w.value===900?2:1
+    duration=[0,1550,2650,4000][tier]
+    winnerCards=w.cards.slice().sort((a,b)=>a.n-b.n)
+    title=tier===3?'삼팔광땡':w.hand
+    profit=net;winnerName=name
+    cardArt=winnerCards.map(c=>imageFor(CZ_HWATU[c.n-1][c.id%4]))
+    showAt=now;lastFrame=-Infinity
+    layer=document.createElement('div');layer.className='cz-win-fx'
+    layer.dataset.tier=String(tier)
+    layer.setAttribute('role','status')
+    layer.setAttribute('aria-label',name+' '+w.hand+' +'+czMoney(net)+' 골드')
+    winCanvas=surface(1440,840)
+    layer.append(winCanvas.canvas)
+    stage.append(layer)
+    stage.classList.add('cz-showing')
+    return duration
+  }
+  const thresholds=[0,3500,5000,10000,20000]
+  let amount=0,level=-1,since=0,potCanvas=null,stamp=-Infinity
+  function potArt(value,now){
+    const next=thresholds.reduce((i,n,k)=>value>=n?k:i,0)
+    if(!potCanvas||!potCanvas.isConnected||level!==next||value<amount){
+      potCanvas=pot.querySelector('.cz-pile')
+      if(!potCanvas)return
+      level=next;since=now;stamp=-Infinity
+      pot.querySelector('.cz-emblem').hidden=level>=2
+    }
+    if(still&&amount!==value)stamp=-Infinity
+    amount=value
+  }
+  function update(now){
+    if(layer){
+      if(now-showAt>=duration){
+        stage.classList.remove('cz-showing')
+        layer.remove();layer=winCanvas=null;cardArt=[]
+      }else if(now-lastFrame>=30){
+        lastFrame=now
+        win(winCanvas,4*(now-showAt)/duration,profit)
+      }
+    }
+    if(!potCanvas||!potCanvas.isConnected||!coinArt)return
+    const age=(now-since)/1000
+    if(stamp>=since&&(still||now-stamp<(age<.6?34:160)))return
+    stamp=now
+    const g=potCanvas.getContext('2d')
+    g.setTransform(1.5,0,0,1.5,0,0)
+    if(amount>0)fortune(g,level,still?1.5:age)
+    else g.clearRect(0,0,404,271)
+  }
+  return {potArt,celebrate,update}
+}
+
+
 function playSeotda(){
   const POS=['bl','tl','tr','br'];
   const TEXT=CASINO_TEXT,ASK='지금 여관에서 도박할 건데, 섯다 한 판 할래?',still=reducedCharacterMotion.matches;
-  const rim='M58 3H102a11 11 0 0 1 11 11V100a11 11 0 0 1-11 11H14a11 11 0 0 1-11-11V14a11 11 0 0 1 11-11Z';
-  const frame='<svg viewBox="0 0 116 114" aria-hidden="true"><path class="cz-rim" d="'+rim+'" stroke="#a87637" stroke-width="4"/>'
+  const rim='M58 3a54 54 0 1 1 0 108a54 54 0 1 1 0-108';
+  const frame='<svg viewBox="0 0 116 114" aria-hidden="true"><path class="cz-rim" d="'+rim+'" stroke="#e5b261" stroke-width="4"/>'
     +'<g class="cz-time"><path d="'+rim+'" stroke="#0c2115" stroke-width="12"/><path class="cz-left" d="'+rim+'" stroke-width="8" pathLength="100" stroke-dasharray="100 100"/></g></svg>';
   const stage=casinoStage('<div class="cz-g"><div class="cz-pad"></div>'
     +czButton('leave','나가기',{cls:'tool'})+czButton('book','규칙',{cls:'tool',data:' data-id="0"'})
-    +POS.map((p,i)=>'<div class="cz-seat '+p+(i>1?' r':'')+'"><div class="cz-po"><div class="cz-fr"><span></span>'+frame+'</div><div class="cz-under"></div></div>'
-      +'<div class="cz-side"'+(i?'':' style="padding-top:20px;gap:32px"')+'>'+(i?'<div class="cz-cards"></div>':'<button type="button" class="cz-talk" data-cz="talk" aria-label="말하기">'+czBubble('#5b2b08','#ffe9a0')+'</button>')
-      +'<div class="cz-mark"></div></div></div>').join('')
+    +POS.map((p,i)=>'<div class="cz-seat '+p+(i>1?' r':'')+'"><div class="cz-po"><div class="cz-fr"><span></span>'+frame+'</div><div class="cz-nick"></div><div class="cz-under"></div></div>'
+      +'<div class="cz-side">'+(i?'<div class="cz-cards"></div>':'')+'<div class="cz-mark"></div>'
+      +(i?'':'<button type="button" class="cz-talk" data-cz="talk" aria-label="말하기">'+czBubble('#41260f','#ffdf96')+'대화</button>')+'</div></div>').join('')
     +'<div class="cz-pot"></div><div class="cz-mine"></div></div><div class="cz-fx"></div><div class="cz-ui"></div><div class="cz-bk"></div>',press,true);
   // 카드와 금화가 오가는 자리. 무대 크기가 바뀌면 함께 옮겨 간다.
   const wideOf=()=>stage.offsetWidth,highOf=()=>stage.offsetHeight;
   const side=(i,x)=>i<2?x:wideOf()-x,level=(i,y,low)=>i===1||i===2?y:highOf()-low;
-  const handAt=i=>i?[side(i,235),level(i,87,235)]:[wideOf()/2,highOf()-200],faceAt=i=>[side(i,109),level(i,98,224)],potAt=()=>[wideOf()/2,highOf()/2-124];
+  const handAt=i=>i?[side(i,wideOf()*.15+124),level(i,highOf()*.25-42,highOf()*.25+82)]:[wideOf()/2,highOf()*.75-64];
+  const faceAt=i=>[side(i,wideOf()*.15-48),level(i,highOf()*.25-52,highOf()*.25+87)],potAt=()=>[wideOf()/2,highOf()/2-168];
   const $$=q=>stage.querySelector(q),fx=$$('.cz-fx'),ui=$$('.cz-ui'),back=$$('.cz-bk'),pot=$$('.cz-pot'),mine=$$('.cz-mine');
   const views=[...stage.querySelectorAll('.cz-seat')].map(el=>({el,face:el.querySelector('.cz-fr'),art:el.querySelector('.cz-fr>span'),left:el.querySelector('.cz-left'),
-    under:el.querySelector('.cz-under'),cards:el.querySelector('.cz-cards'),mark:el.querySelector('.cz-mark')}));
+    nick:el.querySelector('.cz-nick'),under:el.querySelector('.cz-under'),cards:el.querySelector('.cz-cards'),mark:el.querySelector('.cz-mark')}));
   const put=(el,html)=>{if(el.shownHtml===html)return false;el.shownHtml=html;el.innerHTML=html;return true;};
+  const art=seotdaArt(stage,pot,still);
   cardSounds.prepare();
 
   // ----- 시간: 규칙 책이나 나가기 확인을 여는 동안, 앱을 떠나거나 태블릿을 세로로 든 동안에는 멈춘다 -----
@@ -33472,11 +33846,16 @@ function playSeotda(){
     now+=step;
     for(const job of [...jobs].sort((a,b)=>a.at-b.at))if(job.at<=now&&jobs.delete(job))job.fn();
     if(stopped)return;
-    rollMoney();
+    rollMoney();art.update(now);
     views.forEach((v,i)=>{
       const p=G.seats[i];
       if(!p.thinking)return;
       const left=Math.max(0,1-(now-p.since)/p.limit);
+      if(!i&&v.count){
+        const seconds=Math.ceil(left*p.limit/1000);
+        if(v.seconds!==seconds){v.seconds=seconds;setText(v.count,seconds+'초');}
+        v.meter.style.transform='scaleX('+left+')';
+      }
       v.left.setAttribute('stroke-dashoffset',(100-left*100).toFixed(2));
       v.left.setAttribute('stroke',left>.5?'#ffd766':left>.25?'#ffa23e':'#ff5a4a');
     });
@@ -33499,10 +33878,10 @@ function playSeotda(){
   const waiting=()=>seotdaPlayers(state,Date.now()).filter(id=>!taken(id));
   const contacts=()=>seotdaContacts(state,Date.now()).filter(id=>!taken(id));
   const think=(i,seconds)=>{Object.assign(G.seats[i],{thinking:true,since:now,limit:seconds*1000});draw();};
-  const rest=i=>{G.seats[i].thinking=false;views[i].face.classList.remove('on');};
+  const rest=i=>{G.seats[i].thinking=false;views[i].face.classList.remove('on');views[i].el.classList.remove('cz-focus');};
 
   // ----- 그리기. 내용이 바뀐 칸만 다시 만든다 -----
-  let result=null,flying=null,covered=null,inHand=false;
+  let result=null,flying=null,covered=null,inHand=false,firstSeat=0;
   const fresh=new Set();
   // 보유 골드와 판돈은 한 번에 바뀌지 않고 숫자가 차오르거나 줄어든다. 장면마다 바뀌는 것은 글자뿐이다.
   const money=new Map();
@@ -33519,10 +33898,37 @@ function playSeotda(){
       m.value=k<1?Math.round(m.from+(m.to-m.from)*(1-(1-k)**3)):m.to;
       const text=key==='pot'?pot.querySelector('[data-money]'):views[key].under.querySelector('.cz-purse>span');
       if(text)setText(text,(text.dataset.money||'')+czMoney(m.value));
-      if(key==='pot'&&!result)drawCoins();
+      if(key==='pot'&&!result)art.potArt(m.value,now);
     }
   }
-  const drawCoins=()=>{const box=pot.querySelector('.cz-pile');if(box)put(box,coins(Math.min(26,Math.ceil(money.get('pot').value/500))));};
+  const seatName=p=>p===me?(state.innkeeper||'주인'):casinoGuest(p.id).name;
+  const signed=n=>(n>0?'+':n<0?'−':'')+czMoney(Math.abs(n));
+  const handLabel=p=>p.dead?'다이':p.hand||'기권승';
+  function ledger(total,net,winner){
+    // 판 사이에 손님이 떠나거나 교체돼도 끝난 판의 이름, 패와 손익을 보존한다.
+    const rows=G.seats.map((p,i)=>p.away?'':'<div class="cz-row'+(i===winner?' won':'')+'"><span>'+esc(seatName(p))+'</span>'
+      +'<span>'+handLabel(p)+'</span><b class="'+(net[i]>0?'gain':'')+'"'+(Math.abs(net[i])>=1e7?' data-long':'')+'>'+signed(net[i])+'</b></div>');
+    return '<div class="cz-ledger"><div class="cz-caption">판 결과</div><div class="cz-total">'+czCoin+'판돈 '+czMoney(total)+'</div>'+rows.join('')+'</div>';
+  }
+  const price='<div class="cz-emblem"><svg viewBox="0 0 124 92" aria-hidden="true"><path fill="currentColor" d="M78 9A38 38 0 1 0 99 62 32 32 0 0 1 78 9M85 18q2 13 12 14-10 2-12 14-2-12-12-14 10-1 12-14M103 12l2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/><path d="M4 64h31c10 0 10-10 4-10-5 0-5 5-2 5M16 70h30M80 76h36M72 82h31" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg>모량여관</div>'
+    +'<canvas class="cz-pile" width="606" height="407" aria-hidden="true"></canvas><div class="cz-price"><div>판돈<b>'+czCoin+'<span data-money></span></b></div><div>콜 비용<b class="cz-cost"></b></div></div>';
+  function myMark(){
+    if(result){
+      const n=result.mine;
+      return '<span class="cz-turn-label">'+(me.dead?'다이':me.won?'승리':me.hand||'결과')+'</span><span class="cz-net'+(n<0?' loss':'')+'"'+(Math.abs(n)>=1e7?' data-long':'')+'>'+signed(n)+'</span>';
+    }
+    if(!me.thinking)return tagHtml(me.tag||'');
+    return '<span class="cz-turn-label">'+(me.limit===10000?'패 선택':'내 차례')+'</span><span class="cz-count">'+Math.ceil(me.limit/1000)+'초</span><span class="cz-meter"><i></i></span>';
+  }
+  function drawPot(){
+    if(result){put(pot,result.table);return;}
+    put(pot,price);
+    const text=pot.querySelector('[data-money]'),value=setMoney('pot',G.pot,300);
+    setText(text,czMoney(value));text.toggleAttribute('data-long',G.pot>=1e6);
+    const cost=me.dead||me.allin||!G.round||me.shown?0:seotdaOptions(G,0).call;
+    setText(pot.querySelector('.cz-cost'),czMoney(cost));
+    art.potArt(value,now);
+  }
   function drawPurse(i){
     const p=G.seats[i],gold=p.gold;
     if(!i)shownGold=gold;
@@ -33532,7 +33938,7 @@ function playSeotda(){
     put(views[i].under,czPurse(long?1e7:0));
     setText(views[i].under.querySelector('.cz-purse>span'),czMoney(value));
   }
-  const tagHtml=(text,cls='')=>text?'<div class="cz-px cz-tag '+(cls||(/쿼터|하프|올인/.test(text)?'up':/다이/.test(text)?'no':''))+'">'+text+'</div>':'';
+  const tagHtml=(text,cls='')=>text?'<div class="cz-tag '+(cls||(/쿼터|하프|올인/.test(text)?'up':/다이/.test(text)?'no':''))+'">'+text+'</div>':'';
   function turnOver(cards,list){
     [...list.children].forEach((el,k)=>{if(cards[k]&&fresh.delete(cards[k].id)&&!still)el.classList.add('cz-turn');});
   }
@@ -33542,14 +33948,22 @@ function playSeotda(){
       v.el.classList.toggle('cz-away',Boolean(p.away));
       v.el.classList.toggle('cz-dead',Boolean(p.dead&&!p.away));
       v.face.classList.toggle('on',Boolean(p.thinking));
+      v.el.classList.toggle('cz-focus',Boolean(p.thinking||p.won));
+      v.el.classList.toggle('cz-first',!p.away&&i===(result?result.first:G.first));
+      setText(v.nick,p.away?'':seatName(p));
       if(p.away){
         put(v.art,p.who?czPortrait(p.who):'');put(v.cards,'');put(v.mark,tagHtml(p.note||''));
         put(v.under,p.who?tagHtml((p.eta>1?'두':'한')+' 판 뒤 도착','eta'):czButton('phone','연락하기',{cls:'call call-in',off:!contacts().length}));
         return;
       }
       put(v.art,czPortrait(p.id));drawPurse(i);
-      put(v.mark,tagHtml(p.hand&&i?p.hand:p.tag,p.hand&&i&&p.won?'hand':''));
-      if(!i)return;
+      if(!i){
+        if(put(v.mark,myMark())){
+          v.count=v.mark.querySelector('.cz-count');v.meter=v.mark.querySelector('.cz-meter i');v.seconds=null;
+        }
+        return;
+      }
+      put(v.mark,tagHtml(p.hand||p.tag,p.won?'hand':''));
       const cards=p.cards.filter(c=>c!==flying);
       if(put(v.cards,cards.map((c,k)=>czCard(p.shown||p.open===k?c:null)).join('')))turnOver(cards,v.cards);
     });
@@ -33559,17 +33973,7 @@ function playSeotda(){
     mine.classList.toggle('cz-dead',me.dead);
     const name=cards.length===2&&!covered?'<div class="cz-name">'+seotdaName(...cards)+'</div>':'';
     if(name)mine.insertAdjacentHTML('beforeend',mine.querySelector('.cz-name')?'':name);else mine.querySelector('.cz-name')?.remove();
-    if(!result)setMoney('pot',G.pot,300);
-    put(pot,result?'<h3>'+result+'<span data-money="+"></span></h3>':'<div class="cz-pile"></div><p><small>판돈</small><span data-money=""></span></p>');
-    const text=pot.querySelector('[data-money]');
-    setText(text,text.dataset.money+czMoney(money.get('pot').value));
-    drawCoins();
-  }
-  function coins(count){
-    let seed=7,html='';
-    const next=()=>(seed=seed*16807%2147483647)/2147483647;
-    for(let i=0;i<count;i++)html+='<img class="cz-coin" src="'+CASINO_COIN+'" alt="" style="left:calc(50% + '+Math.round((next()-.5)*(120+count*4)-17)+'px);top:'+Math.round(256-next()*Math.min(70,20+count*2))+'px">';
-    return html;
+    drawPot();
   }
   function fly(html,from,to,ms,size=1){
     if(still)return;
@@ -33668,6 +34072,7 @@ function playSeotda(){
       const off=!o||(act==='check'?o.need>0:act==='call'?!o.need:act==='quarter'||act==='half'?!o.canRaise:act==='allin'&&o.full&&me.gold>o.need);
       return czButton('act',label,{cls,icon:CZ_ICON[act],sub:cost?czMoney(cost):'',off,data:' data-id="'+act+'"'});
     }).join('')+'</div>');
+    for(const sub of ui.querySelectorAll('small'))sub.toggleAttribute('data-long',sub.textContent.length>=10);
   }
   function showNext(){
     const poor=me.gold<SEOTDA_ANTE;
@@ -33699,7 +34104,7 @@ function playSeotda(){
   let duelLine=null,hidden=null;
   const steps={
     async ante(){
-      result=null;inHand=true;G.seats.forEach(p=>{p.thinking=false;});
+      firstSeat=G.first;result=null;inHand=true;G.seats.forEach(p=>{p.thinking=false;});
       money.delete('pot');setMoney('pot',0);
       showActs(false);draw();
       G.seats.forEach((p,i)=>toPot(i,p.bet));
@@ -33778,7 +34183,7 @@ function playSeotda(){
       await wait(450);
       paint(true,true);await wait(800);
     },
-    async end({winner,got,net,fought}){
+    async end({winner,pot:total,net,fought}){
       inHand=false;
       if(net[0]>0)state.stats.earned+=net[0];
       const at=Date.now();
@@ -33786,10 +34191,11 @@ function playSeotda(){
       countSeotdaHand(state,at);
       save(lastTick,true);
       const w=G.seats[winner];
-      // 가운데에는 누가 얼마를 가져갔는지만 보여 준다. 족보는 자리마다 이미 나와 있다.
-      result=czAvatar(w.id);
-      money.delete('pot');setMoney('pot',0);setMoney('pot',got[winner],250);
-      showActs(false);draw();
+      result={first:firstSeat,mine:net[0],table:ledger(total,net,winner)};
+      money.delete('pot');
+      put(ui,'');draw();
+      const duration=fought?art.celebrate(w,net[winner],seatName(w),now):0;
+      if(duration)await wait(duration);
       chips(potAt(),faceAt(winner),10);
       commonCue(winner?'tap_a':'gold');
       if(winner)talk(winner,'win',.6);
