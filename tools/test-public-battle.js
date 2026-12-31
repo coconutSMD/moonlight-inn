@@ -97,7 +97,16 @@ const restored=game.reload(wire);
 assert.deepEqual(restored.staff,s.staff);
 assert.deepEqual(restored.battle.crew,['knight']);
 assert.equal(restored.staffLegend,undefined);
-s=restored;
+// 예전 저장에서 근무와 동행은 모두 유지하고 레벨 제한을 넘긴 경험치만 정리한다.
+const previous=structuredClone(wire);
+previous.keeper.lv=20;
+Object.assign(previous.staff.knight,{xp:1100,work:3599999,workHour:true});
+const capped=game.reload(previous);
+assert.equal(capped.staff.knight.xp,950);
+assert.equal(capped.staff.knight.work,0);
+assert.equal(capped.staff.knight.place,restored.staff.knight.place);
+assert.deepEqual(capped.battle.crew,['knight']);
+s=game.set(restored);
 const events=[];
 game.observe(events);
 let total=0;

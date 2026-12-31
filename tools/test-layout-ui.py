@@ -2638,7 +2638,7 @@ def check_staff_page(browser, url):
     expect(book.locator('[data-staff=pick-wizard]')).to_have_attribute('aria-pressed', 'true')
     book.locator('[data-staff=next]').tap()
     expect(book.locator('.staff-identity .crew-name')).to_have_text('볼드모트')
-    expect(book.locator('.staff-work-head span')).to_have_text('미배치')
+    expect(book.locator('.staff-work')).to_have_count(0)
     expect(book.locator('.staff-work button, .staff-places, .staff-auto')).to_have_count(0)
     assert book.locator('.team-page').evaluate('e=>e.scrollHeight<=e.clientHeight+1 && e.scrollWidth<=e.clientWidth+1')
     book.locator('[data-staff=pick-idol]').tap()
@@ -2702,6 +2702,11 @@ def check_staff_page(browser, url):
             && page.scrollHeight <= page.clientHeight+1;
     }''')
     idol = party.locator('.party-entry:has([data-staff=pick-idol])')
+    expect(idol.locator('.crew-stars + strong')).to_have_text('아이돌')
+    expect(idol.locator('.crew-star')).to_have_count(3)
+    expect(idol.locator('.crew-star.lit')).to_have_count(1)
+    expect(idol.locator('small').first).to_have_text(re.compile(r'^Lv\.\d+$'))
+    expect(idol).not_to_contain_text('성 · Lv.')
     expect(idol.locator('.shift-skill')).to_have_count(1)
     expect(idol.locator('.shift-skill b')).to_have_text('응원가')
     expect(idol.locator('.shift-skill')).to_contain_text('5턴마다')
@@ -2783,7 +2788,13 @@ def check_staff_page(browser, url):
         expect(page.locator('#layer')).to_be_hidden()
         expect(tip.locator('strong')).to_have_text(name)
         expect(tip.locator('.shift-skill b')).to_have_text([skill])
+        tip.locator('strong').tap()
+        expect(tip).to_be_visible()
         page.touchscreen.tap(x, y)
+        expect(tip).to_have_count(0)
+        page.touchscreen.tap(x, y)
+        expect(tip).to_be_visible()
+        page.touchscreen.tap(300, 300)
         expect(tip).to_have_count(0)
     expect(controls.get_by_text('턴 넘기기', exact=True)).to_be_enabled()
     ctx.close()
@@ -2807,7 +2818,7 @@ def check_staff_navigation(browser, url):
         card = cards.nth(i)
         expect(card).to_have_attribute('aria-pressed', 'true')
         expect(card).to_be_in_viewport()
-        expect(book.locator('.crew-name')).to_have_text(card.get_attribute('aria-label').split(' · ')[0])
+        expect(book.locator('.crew-name')).to_have_text(card.get_attribute('aria-label').split(', ')[0])
         assert card.evaluate('''el => {
             const box = el.getBoundingClientRect(), area = el.closest('.staff-strip').getBoundingClientRect();
             return Math.abs(box.left + box.right - area.left - area.right) < 1;
@@ -2880,7 +2891,7 @@ def check_staff_grade_marks(browser, url):
         expect(cards).to_have_count(count)
         if grade != '전체':
             expect(book.locator('.staff-identity .crew-grade')).to_have_text(grade)
-            assert all(grade in label.split(' · ') for label in cards.evaluate_all('els=>els.map(e=>e.ariaLabel)'))
+            assert all(grade in label.split(', ') for label in cards.evaluate_all('els=>els.map(e=>e.ariaLabel)'))
 
     for grade in ('일반', '영웅', '전설'):
         choose(grade, 1)
@@ -2891,13 +2902,23 @@ def check_staff_grade_marks(browser, url):
     check_visual_order()
     expect(book.locator('[data-staff=pick-idol]')).to_have_attribute('aria-pressed', 'true')
     choose('레전드', 1)
-    expect(book.locator('.staff-work-head span')).to_contain_text('농장 근무 중')
+    expect(book.locator('.staff-work')).to_have_text('농장 근무중...')
+    expect(book.locator('.staff-strip em')).to_have_count(0)
+    expect(book.locator('.staff-strip')).not_to_contain_text('농장')
+    expect(book.locator('[data-staff=pick-dusk]')).not_to_have_accessible_name(re.compile('농장'))
     for width, height in [(800, 500), (800, 501), (960, 600), (1280, 800)]:
         page.set_viewport_size(dict(width=width, height=height))
         assert book.evaluate("""el=>{
             const box=selector=>el.querySelector(selector).getBoundingClientRect();
             const room=el.querySelector('.team-page'), row=box('.staff-marks');
+            const range=document.createRange(), work=box('.staff-work');
+            const label=el.querySelector('.staff-work span'), dot=getComputedStyle(label,'::before');
+            range.selectNodeContents(label);
+            const text=range.getBoundingClientRect();
             return room.scrollHeight<=room.clientHeight+1 && room.scrollWidth<=room.clientWidth+1
+                && dot.backgroundColor==='rgb(114, 243, 177)' && parseFloat(dot.width)>0
+                && range.getClientRects().length===1 && Math.abs(text.x+text.width/2-work.x-work.width/2)<1
+                && Math.abs(text.y+text.height/2-work.y-work.height/2)<2
                 && box('.staff-work').bottom<=box('.staff-upgrade button').top
                 && box('.staff-upgrade button').bottom<=row.top && row.bottom<=box('.staff-strip').top
                 && [...el.querySelectorAll('.staff-marks button')].every(b=>
@@ -2981,14 +3002,16 @@ def check_staff_facilities(browser, url):
     def name_color(key, grade):
         expect(shift('place-' + key).locator('..').locator('strong')).to_have_css('color', colors[grade])
 
-    def status(key, text):
+    def status(key, place):
         page.locator('#tabs [data-tab=staff]').tap()
         card = page.locator(f'[data-staff=pick-{key}]')
-        grade = card.get_attribute('aria-label').split(' · ')[1]
+        grade = card.get_attribute('aria-label').split(', ')[1]
         page.get_by_role('group', name='직원 등급').get_by_role('button', name=grade, exact=True).tap()
         card.tap()
-        expect(page.locator('.staff-work-head span')).to_contain_text(text)
-        expect(page.locator('.staff-work button')).to_have_count(0)
+        if place:
+            expect(page.locator('.staff-work')).to_have_text(place + ' 근무중...')
+        else:
+            expect(page.locator('.staff-work')).to_have_count(0)
 
     open_shift('restaurant')
     expect(shift('place-dusk')).to_have_count(0)
@@ -3009,15 +3032,16 @@ def check_staff_facilities(browser, url):
     expect(shift('toggle')).to_be_disabled()
     shift('back').tap()
     close_shift()
-    status('idol', '식당 근무 중')
+    status('idol', '식당')
     open_shift('sauna')
     expect(shift('auto')).to_have_count(0)
     expect(shift('place-idol')).to_have_text('이동')
+    expect(shift('place-idol').locator('..').locator('.crew-stars + strong')).to_have_text('아이돌')
     expect(skills('idol')).to_contain_text('이용료 10분당 2골드 증가')
     expect(skills('idol')).not_to_contain_text('판매가')
     shift('place-idol').tap()
     close_shift()
-    status('idol', '찜질방 근무 중')
+    status('idol', '찜질방')
     open_shift('restaurant')
     expect(modal.locator('.shift-tools h3')).to_have_text('근무 중 0 / 1명')
     shift('place-bloom').tap()
@@ -3040,7 +3064,7 @@ def check_staff_facilities(browser, url):
     expect(shift('place-hero1')).to_have_count(0)
     shift('place-h001').tap()
     close_shift()
-    status('h001', '온천 근무 중')
+    status('h001', '온천')
     open_shift('farm')
     name_color('dusk', '레전드')
     expect(skills('hero3').locator('b')).to_have_text(['이상한 거 찾았다'])
@@ -3058,7 +3082,7 @@ def check_staff_facilities(browser, url):
     page.reload()
     expect(page.locator('#test-profile')).to_have_text('테스트 · Codex')
     expect(page.locator('#loading')).to_be_hidden(timeout=30000)
-    status('dusk', '농장 근무 중')
+    status('dusk', '농장')
     open_shift('farm')
     shift('auto').tap()
     expect(shift('toggle')).to_have_attribute('aria-pressed', 'true')
@@ -3068,7 +3092,7 @@ def check_staff_facilities(browser, url):
     expect(skills('dusk')).to_contain_text(['밤에 심은 작물의 생산량 3배', '밤에 심은 작물의 성장 시간 30% 감소'])
     shift('place-dusk').tap()
     close_shift()
-    status('dusk', '미배치')
+    status('dusk', None)
     ctx.close()
 
 
@@ -3224,10 +3248,10 @@ def check_staff_looks(browser, url):
             available = [place for place in places if star >= 2 or unlock_at_two.get(key) != place]
             for place in available:
                 change_place(key, place)
-                expect(page.locator('.staff-work-head span')).to_contain_text(place + ' 근무 중')
+                expect(page.locator('.staff-work')).to_have_text(place + ' 근무중...')
                 check_motion(key, poses[place], star)
             change_place(key, available[-1])
-            expect(page.locator('.staff-work-head span')).to_have_text('미배치')
+            expect(page.locator('.staff-work')).to_have_count(0)
             expect(art).to_have_attribute('data-sheet', asset_url(f'img/staff-info/{key}_idle_{star}star.webp'))
     ctx.close()
 
@@ -3300,7 +3324,7 @@ def check_staff_draw(browser, url):
     expect(movie).to_have_css('opacity', '0')
     assert page.locator('.staff-summon .draw-panel').evaluate("img => img.naturalWidth === 1920")
     page.locator('[data-act="staff-rates"]').tap()
-    expect(page.locator('.costume-rates tbody tr')).to_have_text(['일반77.5%', '고급20.5%', '영웅1.6%', '전설0.35%', '레전드0.05%'])
+    expect(page.locator('.costume-rates tbody tr')).to_have_text(['일반70%', '고급20.5%', '영웅7%', '전설1.5%', '레전드1%'])
     ctx.close()
 
     ctx, page = open_staff(innTickets=2, inn=3, yardGuide='read')
@@ -3359,7 +3383,7 @@ def check_staff_draw(browser, url):
     ten = page.locator('[data-act="staff-draw"][data-i="10"]')
     expect(ten).to_be_enabled()
     ten.evaluate('''b => {
-        const rolls=[0,.01,.81,.1,0,.19,.986,.3,0,.01,0,.30,0,.55,.996,.53,.01,.19,.9998,.1];
+        const rolls=[0,.01,.81,.1,0,.19,.94,.3,0,.01,0,.30,0,.55,.98,.53,.01,.19,.9998,.1];
         const r=Math.random; Math.random=()=>rolls.length?rolls.shift():r();
         try{b.click();}finally{Math.random=r;}
     }''')
@@ -3436,7 +3460,7 @@ def check_staff_draw(browser, url):
     enable_motion(page)
     ten = page.locator('[data-act="staff-draw"][data-i="10"]')
     pull = '''b => {
-        const rolls=[0,0,.9999,0,0,0,.99,0,.9999,0];
+        const rolls=[0,0,.9999,0,0,0,.94,0,.9999,0];
         const r=Math.random; Math.random=()=>rolls.length?rolls.shift():0;
         try{b.click();}finally{Math.random=r;}
     }'''
@@ -3444,16 +3468,17 @@ def check_staff_draw(browser, url):
     for more, gain in (('다음', []), ('결과 보기', ['조각 +10'])):
         expect(page.locator('.staff-show')).to_have_attribute('data-state', 'playing', timeout=15000)
         page.locator('.staff-skip').tap()
-        # 이름표는 잠시 뒤 자동으로 바뀌므로 같은 장면에서 내용을 읽고 다음으로 넘긴다.
-        card = page.locator('.staff-show[data-state=result] .staff-card')
-        result = card.evaluate("""el => {
+        # 자동으로 다음 카드로 넘어가기 전에 카드 찾기와 색상 확인을 한 번에 한다.
+        result = page.wait_for_function("""() => {
+            const el = document.querySelector('.staff-show[data-state=result] .staff-card');
+            if (!el) return false;
             const grade = el.querySelector('.staff-grade'), next = el.querySelector('.staff-next');
             const info = [grade.textContent, getComputedStyle(grade.querySelector('b')).color,
                 el.querySelector('.draw-name').textContent, [...el.querySelectorAll('.staff-pieces')].map(e=>e.textContent),
                 next.textContent];
             next.click();
             return info;
-        }""")
+        }""").json_value()
         assert result == ['레전드등급', colors['레전드'], '볼드모트', gain, more], result
     expect(page.locator('.staff-award li')).to_have_count(10)
     page.locator('.staff-award-actions button').tap()

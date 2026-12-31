@@ -6,9 +6,9 @@ const html=fs.readFileSync(path.join(__dirname,'../dev/index.html'),'utf8');
 const logic=html.match(/\/\/ ===== LOGIC START =====([\s\S]*?)\/\/ ===== LOGIC END =====/)[1];
 const g=new Function(logic+`
   const GAME_VERSION=DEV_VERSION;
-  return {newState,parseSave,keeperFrom,staffOpen,staffName,staffLifeInfo,staffOwnerHit,STAFF,STAFF_ICONS,STAFF_FIGURES,staffFace,STAFF_GRADES,STAFF_TICKETS,STAFF_REPEAT_PIECES,
+  return {newState,parseSave,keeperFrom,gainKeeperExp,keeperNeed,staffOpen,staffName,staffLifeInfo,staffOwnerHit,STAFF,STAFF_ICONS,STAFF_FIGURES,staffFace,STAFF_GRADES,STAFF_TICKETS,STAFF_REPEAT_PIECES,
     BATTLE_SITES,canDrawStaff,staffPools,drawStaff,drawStaffBatch,staffStars,staffFrom,staffReady,newestTop,staffStats,staffGain,staffEvolve,
-    staffAssign,staffCapacity,staffShiftRoster,staffJobs,staffWork,staffToggleCrew,crewLimit,staffRound,staffStart,staffPrice,
+    staffAssign,staffAt,staffCapacity,staffShiftRoster,staffJobs,staffWork,staffToggleCrew,crewLimit,staffRound,staffStart,staffPrice,
     FARM_SEEDS,RECIPE_CATALOG,plantFarm,harvestFarm,takePreparedDish,storePreparedDish,cookSlot,startCooking,
     battlePrize,summonLimit,battleMonster,battlePrepare,battleStart,battlePass,battleMonsterTurn,battleEarn,battleProceed,battleChoose,
     battleUse,battleLose,battleSummon,battleMove,battleSort,battleQueue,battleOpenChest,E_MOVES,nextMove,staffTier,staffServiceChance,SAUNA,HOT_SPRING,staffBath,nextEnhanceChance,
@@ -149,10 +149,10 @@ for(const r of g.STAFF)assert(fs.existsSync(path.join(__dirname,'../dev',r.art.s
     const {item,pieces}=g.drawStaff(s,()=>{const v=roll;roll=0;return v;});
     assert.equal(pieces,counts[item.tier]++?10:0);
   }
-  assert.deepEqual(counts,[7750,2050,160,35,5]);assert.equal(s.innTickets,0);
+  assert.deepEqual(counts,[7000,2050,700,150,100]);assert.equal(s.innTickets,0);
   s.staff['dummy-b']={pieces:40};
   const back=reload(reload(s));assert.equal(back.retiredStaff['dummy-b'].pieces,40);
-  assert(!back.staff['dummy-b']);assert.equal(back.innTickets,0);assert.equal(back.staff.dusk.pieces,40);
+  assert(!back.staff['dummy-b']);assert.equal(back.innTickets,0);assert.equal(back.staff.dusk.pieces,99*g.STAFF_REPEAT_PIECES);
 }
 {
   const s=fresh();s.innTickets=9;
@@ -194,7 +194,7 @@ for(const r of g.STAFF)assert(fs.existsSync(path.join(__dirname,'../dev',r.art.s
   // 같은 난수라면 열 번 따로 뽑은 결과와 수량, 순서, 저장 상태가 같다.
   function run(batch){
     const s=fresh();s.innTickets=11;own(s,'knight',3).pieces=20;
-    const rolls=[0,.01,.81,.1,0,.19,.986,.3,0,.01,.90,.38,0,.55,.82,.53,.01,.19,.9998,.1];
+    const rolls=[0,.01,.81,.1,0,.19,.94,.3,0,.01,.98,.38,0,.55,.82,.53,.01,.19,.9998,.1];
     const rand=()=>rolls.shift();
     const draws=batch?g.drawStaffBatch(s,10,rand):Array.from({length:10},()=>g.drawStaff(s,rand));
     assert.equal(draws[0].star,3);assert.equal(draws[0].total,30);assert.equal(draws[4].total,40);
@@ -209,12 +209,65 @@ for(const r of g.STAFF)assert(fs.existsSync(path.join(__dirname,'../dev',r.art.s
   const stats=()=>g.staffStats(s,'bloom');
   assert.equal(stats().atk,101);assert(g.staffEvolve(s,'bloom'));assert.equal(stats().atk,151.5);
   assert(g.staffEvolve(s,'bloom'));assert.equal(stats().atk,202);assert.equal(me.pieces,10);assert(!g.staffEvolve(s,'bloom'));
-  g.staffGain(s,'bloom',25000);assert.equal(stats().lv,30);s.keeper=g.keeperFrom({lv:110});assert.equal(stats().lv,100);
+  g.staffGain(s,'bloom',25000);assert.equal(stats().lv,30);assert.equal(stats().progress,0);
+  s.keeper=g.keeperFrom({lv:110});assert.equal(stats().lv,30);
+  g.staffGain(s,'bloom',5);assert.equal(stats().progress,5);
   assert(!g.staffAssign(s,'bloom','온천'));assert(g.staffAssign(s,'bloom','농장'));
   own(s,'dusk');assert(!g.staffAssign(s,'dusk','농장'));
   assert(g.staffAssign(s,'bloom','식당'));assert(g.staffAssign(s,'dusk','농장'));
   assert.equal(g.staffPrice(s,{price:1000}),1100);assert.equal(reload(s).staff.bloom.place,'식당');
   assert.equal(g.staffCapacity(s,'농장'),1);
+}
+// 근무지는 한 곳이다. 이동과 해제, 재접속을 거쳐도 별도로 편성한 동료는 그대로다.
+{
+  let s=fresh();enter(s,18);own(s,'bloom',2);own(s,'dusk');
+  const places=()=>['식당','농장','온천','찜질방'].filter(f=>g.staffAt(s,f).includes('bloom'));
+  assert(g.staffAssign(s,'bloom','농장'));assert(g.staffToggleCrew(s,'bloom'));
+  assert.deepEqual(places(),['농장']);
+  assert(g.staffAssign(s,'bloom','식당'));assert.deepEqual(places(),['식당']);
+  assert(g.staffAssign(s,'dusk','농장'));assert(!g.staffAssign(s,'bloom','농장'));
+  s=reload(s);assert.deepEqual(places(),['식당']);assert.deepEqual(s.battle.crew,['bloom']);
+  assert(g.staffAssign(s,'bloom',''));assert.deepEqual(places(),[]);assert.deepEqual(s.battle.crew,['bloom']);
+}
+// 주인 레벨에 도달한 직원은 근무 시간과 경험치를 미리 쌓지 않는다.
+{
+  let s=fresh(20);
+  const id='dusk',me=own(s,id,2,948);
+  assert(g.staffAssign(s,id,'농장'));
+  g.staffWork(s,hour+5000);
+  assert.equal(me.xp,950);assert.equal(me.work,0);
+  g.staffWork(s,24*hour+hour/2);g.staffGain(s,id,400);
+  assert.equal(me.xp,950);assert.equal(me.work,0);
+  assert.equal(g.staffStats(s,id).progress,0);
+  // 종전 저장에 남은 초과분은 정리하고 성급, 근무지, 다른 직원의 정상 진행은 보존한다.
+  me.xp=1100;me.work=hour-1;
+  own(s,'knight',1,949).work=1500;
+  s=reload(s);
+  assert.equal(s.staff[id].xp,950);assert.equal(s.staff[id].work,0);
+  assert.equal(s.staff[id].place,'농장');assert.equal(s.staff[id].star,2);
+  assert.equal(s.staff.knight.xp,949);assert.equal(s.staff.knight.work,1500);
+  g.gainKeeperExp(s,g.keeperNeed(20));
+  assert.equal(g.staffStats(s,id).lv,20);assert.equal(g.staffStats(s,id).progress,0);
+  g.staffWork(s,hour-1);assert.equal(s.staff[id].xp,950);
+  s=reload(s);g.staffWork(s,1);assert.equal(g.staffStats(s,id).progress,7);
+  g.staffGain(s,id,1000);assert.equal(s.staff[id].xp,1050);
+  assert.equal(g.staffStats(s,id).lv,21);assert.equal(g.staffStats(s,id).progress,0);
+}
+{
+  const s=fresh(20),b=enter(s,18),me=own(s,'bloom',1,950);
+  assert(g.staffAssign(s,'bloom','식당'));assert(g.staffToggleCrew(s,'bloom'));
+  s.keeper.exp=g.keeperNeed(20)-1;
+  assert(g.battleStart(s));b.foe.hp=0;g.battleEarn(s);
+  assert.equal(s.keeper.lv,21);assert.equal(me.xp,950);
+  assert.equal(me.place,'식당');assert.deepEqual(b.crew,['bloom']);
+  assert(g.battleProceed(s));assert(g.battleStart(s));b.foe.hp=0;g.battleEarn(s);
+  assert.equal(me.xp,1050);assert.equal(g.staffStats(s,'bloom').progress,0);
+}
+for(const lv of [1,2,99,199,200]){
+  const s=fresh(lv),me=own(s,'knight');
+  g.staffGain(s,'knight',100000);
+  assert.equal(me.xp,5*lv*(lv-1)/2);assert.equal(g.staffStats(s,'knight').lv,lv);
+  assert.equal(g.staffStats(s,'knight').progress,0);
 }
 for(const [id,star,minute,percent,yieldCount] of [['bloom',1,420,90,1],['bloom',2,420,85,1],['bloom',3,420,85,1],
  ['dusk',1,1260,100,3],['dusk',2,1259,100,1],['dusk',2,1260,70,3],['dusk',3,419,70,3],['dusk',3,420,100,1]]){
