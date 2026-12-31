@@ -103,6 +103,22 @@ for (let n = 0; n < 400; n++) {
 }
 assert.ok(peeks > 1500);
 
+// 너무 자주 접지 않는다: 주인이 매번 하프로 올려도 첫 장에서는 거의 남고, 낮은 패로도 끝까지 따라오는 손님이 있다.
+const folds = { all: 0, first: 0, low: 0, lowStay: 0 };
+for (let n = 0; n < 4000; n++) {
+  const table = newSeotda([owner(30000), guest(), guest(), guest()]);
+  play(table, (t, i) => {
+    if (!i) return seotdaOptions(t, i).canRaise ? 'half' : 'call';
+    const act = seotdaBrain(t, i), low = t.round === 2 && seotdaOptions(t, i).need > 0 && seotdaValue(...t.seats[i].cards) <= 4;
+    if (act === 'die') { folds.all++; if (t.round === 1) folds.first++; }
+    if (low) { folds.low++; if (act !== 'die') folds.lowStay++; }
+    return act;
+  });
+}
+assert.ok(folds.all / 12000 < .5, '손님이 너무 자주 다이한다');
+assert.ok(folds.first / 12000 < .1, '첫 장만 보고 너무 자주 다이한다');
+assert.ok(folds.lowStay / folds.low > .12 && folds.lowStay / folds.low < .6, '낮은 패로 따라오는 정도 ' + folds.lowStay / folds.low);
+
 // 아무거나 눌러도 규칙이 지켜진다: 최소 500골드, 올리기 첫 베팅 두 번·둘째 베팅 세 번, 비기면 한 장 승부.
 let duels = 0;
 for (let n = 0; n < 4000; n++) {
@@ -142,7 +158,7 @@ const everyone = G.GUESTS.map(g => g.id);
 const inn = (over = {}) => normalizeState(Object.assign(G.newState(), { inn: 8, openingCue: '', gold: 20000, boardBuilt: true,
   discovered: [...everyone], guestWorld: { introduced: [...everyone], merchantGuide: 'read' } }, over));
 function normalizeState(s) { return G.normalize(JSON.parse(JSON.stringify(s))); }
-assert.equal(G.LAST_BUILDABLE_INN, 8, '여관 9레벨을 열려면 카지노 2레벨 재료부터 정한다');
+assert.equal(G.LAST_BUILDABLE_INN, 9);
 {
   const s = G.state = inn();
   assert.equal(G.gamblerOpen(s), false, '개발판에는 도박꾼이 오지 않는다');
@@ -243,6 +259,15 @@ const open = lines.filter(line => {
 }).join('\n');
 assert.doesNotMatch(open.replace(/^\/\/.*$/gm, ''), /casino|seotda/i);
 assert.ok(open.includes('도박꾼 방문'));
+// 카지노 화면에는 도박꾼을 넣지 않는다(사용자 결정). 컵 그림만 함께 쓴다.
+const casinoScreens = html.slice(html.indexOf('// ===== 카지노 화면 ====='), html.indexOf('function seotdaBook'));
+assert.ok(casinoScreens.includes('function showCasinoHome') && !/img\/(gambler|guests\/gambler)\//.test(casinoScreens));
+// 여관 9레벨과 거기서 열리는 시설은 개발판에만 있다. 공개판에는 수치와 그림 주소를 모두 넣지 않는다.
+assert.doesNotMatch(open, /(INN_LODGING|INN_UPGRADES|FARM_LEVELS|SPRING_LEVELS|RESTAURANT_LEVELS)\[\d\]=/);
+assert.doesNotMatch(open.replace(/^const ASSET_HASH=.*$/m, ''), /inn-9|restaurant-3|RESTAURANT3|hot-spring-4|SPRING4|flowLayers/);
+for (const place of ['restaurant-3', 'hot-spring-4']) for (const name of ['day', 'moon', 'day-parts', 'moon-parts'])
+  assert.ok(html.includes(`img/${place}/${name}.webp?h=`), place + ' ' + name);
+for (const name of ['day-idle', 'day-occupied', 'moon-idle', 'moon-occupied']) assert.ok(html.includes(`img/inn-9/${name}.webp?h=`), name);
 
 const { lose, mean: net } = chance(1500, 3);
 console.log('평균으로 치는 주인이 20판 뒤 잃고 일어날 확률', (lose * 100).toFixed(1) + '%', '평균 손익', Math.round(net) + '골드');

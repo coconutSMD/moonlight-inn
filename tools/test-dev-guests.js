@@ -23,6 +23,7 @@ const createGame = new Function('Math', logic + `
     GUEST_CATALOG, compareGuestCards, guestSkillGrade, prepareRequests, deliverRequest, requestCard, REQUEST_CATALOG, REQUEST_GRADES, REQUEST_MAX_GRADE, REQUEST_WEIGHTS, exportCode,
     FARM_SEEDS, farmPeriod, innStayMinutes, startFarmConstruction, finishDueWork,
     grantDevFarmSeeds, grantDevRecipeBooks, plantFarm, farmGrowth, harvestFarm, keeperBonuses, ticketCost, spendTimeTickets,
+    startCasinoConstruction, CASINO,
     classifyReturns() { queueReadyReturns(state); },
     start() { state = newState(); return state; },
     load(raw) { state = parseSave(raw); return state; }
@@ -2112,6 +2113,12 @@ console.log('식당 완공 전후 웰컴 레시피북·차무새 선물 지급, 
   assert.equal(inn.restaurantBuildEnd-inn.t,5000);
   game.advance(5000,false);
   assert.equal(inn.restaurantLevel,2);
+  // 식당 3레벨은 진열대와 좌석이 셋이고 조리대는 둘 그대로다.
+  inn=game.load(JSON.stringify({...inn,inn:8,restaurantLevel:3,preparedDishes:{'slime-pudding':2,'mushroom-pudding':1,'bone-soup':3},
+    dishDisplay:['slime-pudding','mushroom-pudding','bone-soup'],buildNotices:['restaurant:3']}));
+  assert.deepEqual([inn.restaurantLevel,inn.dishDisplay,inn.buildNotices],[3,['slime-pudding','mushroom-pudding','bone-soup'],['restaurant:3']]);
+  assert.equal(game.cookingStationCount(inn),2);
+  assert.equal(game.setDisplayedDish(inn,3,'slime-pudding'),false);
   game.RECIPE_CATALOG.pop();
 }
 // Danhong enters the ordinary draw at level four and returns from an F-rank adventure.
@@ -4791,12 +4798,87 @@ for (const [inn, level] of [[4, 70], [5, 18]]) {
   assert.equal(s.guests[1].roomRate,11);
   assert.equal(game.visitBill({...s.guests[1],left:s.guests[1].total-11*minute}).room,22);
   s.gold=99999;s.guestWorld.items=materials;
-  assert.equal(game.upgradeInn(),false);
+  assert.equal(game.upgradeInn(),false,'9레벨 재료가 모자라다');
   assert.ok(game.startSaunaConstruction());
   console.log('여관 8레벨 재료·시간·단축·재접속·숙박비·찜질방 해금 검사 통과');
 }
 
-// 찜질방 1·2레벨은 여관 8레벨에서, 3레벨은 테스트용 9레벨에서 확인한다.
+// 8→9레벨 증축과 9레벨에서 열리는 시설(개발판). 재료가 하나라도 모자라면 아무것도 차감하지 않는다.
+{
+  let s=finishedOpening(8);
+  s.dodoringLetter='read';s.guestWorld.merchantGuide='read';s.yardGuide='read';
+  s.discovered=game.GUESTS.filter(g=>g.lodging).map(g=>g.id);
+  s.guestWorld.introduced=s.discovered.slice();s.nextGuest=1e12;
+  Object.assign(s,{hotSpringLevel:3,saunaLevel:2,restaurantBuilt:true,restaurantLevel:2,farmLevel:1,casinoLevel:1});
+  s=game.load(JSON.stringify(s));
+  const jobs=[
+    ['여관',()=>game.upgradeInn(),'buildEnd','inn',20000,8,{twig:6,leather:4,pebble:4,rope:3}],
+    ['농장',()=>game.startFarmConstruction(),'farmBuildEnd','farmLevel',6000,4,{twig:4,rope:3,leather:2}],
+    ['온천',()=>game.startHotSpringConstruction(),'hotSpringBuildEnd','hotSpringLevel',5000,3,{pebble:4,twig:2}],
+    ['식당',()=>game.startRestaurantConstruction(),'restaurantBuildEnd','restaurantLevel',7000,6,{twig:4,pebble:4,rope:3}],
+    ['카지노',()=>game.startCasinoConstruction(),'casinoBuildEnd','casinoLevel',7000,5,{twig:4,pebble:4,rope:3}]
+  ];
+  s.gold=1e6;s.guestWorld.items={twig:99,leather:99,pebble:99,rope:99};
+  for(const [name,start] of jobs.slice(1))assert.equal(start(),false,name+'은 여관 9레벨부터');
+  for(const [name,start,end,level,gold,hours,items] of jobs){
+    const from=s[level];
+    s.gold=gold;s.guestWorld.items={...items};
+    for(const [id,count] of Object.entries({...items,gold})){
+      const bag=id==='gold'?s:s.guestWorld.items;
+      bag[id]=count-1;
+      const before=JSON.stringify(s);
+      assert.equal(start(),false,name);
+      assert.equal(JSON.stringify(s),before);
+      bag[id]=count;
+    }
+    assert.ok(start(),name);
+    assert.equal(start(),false,name);
+    assert.deepEqual([s.gold,s.guestWorld.items,s[end]-s.t],[0,{},hours*hour],name);
+    s=game.load(JSON.stringify(s));
+    s.t=s[end]-1;game.finishDueWork(s,s.t);
+    assert.equal(s[level],from,name);
+    s=game.load(JSON.stringify(s));
+    s.t=s[end];game.finishDueWork(s,s.t);
+    s=game.load(JSON.stringify(s));
+    assert.deepEqual([s[level],s[end]],[from+1,0],name);
+  }
+  assert.deepEqual([game.roomCap(),game.roomRate(),game.innStayMinutes()],[8,12,[30,360]]);
+  assert.deepEqual([game.HOT_SPRING.capacity(s),game.HOT_SPRING.ratePerBlock(s)],[4,8]);
+  assert.deepEqual([game.CASINO.capacity(s),game.CASINO.ratePerBlock(s)],[3,9]);
+  assert.deepEqual([game.cookingStationCount(s),s.dishDisplay.length,game.INN_SERVICES.find(x=>x.id==='restaurant').capacity(s)],[2,3,3]);
+  assert.deepEqual(s.buildNotices,['inn:9','farm:2','spring:4','restaurant:3','casino:2']);
+  s.gold=1e6;s.guestWorld.items={twig:99,leather:99,pebble:99,rope:99};
+  for(const [name,start] of jobs)assert.equal(start(),false,name+' 최고 레벨');
+  // 두 밭은 따로 심고, 따로 앞당기고, 따로 거둔다.
+  const now=Date.now();
+  s.guestWorld.items={'seed:일반':1,'seed:희귀':1};s.innTickets=5;
+  assert.ok(game.plantFarm(s,'seed:일반',500,now));
+  assert.equal(game.plantFarm(s,'seed:희귀',500,now),false,'심은 밭에는 더 심지 못한다');
+  assert.ok(game.plantFarm(s,'seed:희귀',500,now,1));
+  assert.equal(game.plantFarm(s,'seed:희귀',500,now,2),false);
+  s=game.load(JSON.stringify(s));
+  assert.deepEqual([s.farmPlot.seedId,s.farmPlot2.seedId],['seed:일반','seed:희귀']);
+  assert.ok(game.spendTimeTickets(s,'crop2',now));
+  assert.equal(game.ticketCost(s,'crop2',now),0);
+  assert.ok(game.ticketCost(s,'crop',now)>0);
+  assert.equal(game.harvestFarm(s,now),null);
+  assert.ok(game.harvestFarm(s,now,1));
+  assert.ok(s.farmPlot&&s.farmPlot2===null);
+  // 작업 시간 5초는 두 밭에 함께 적용된다.
+  s.guestWorld.items['seed:희귀']=1;
+  assert.ok(game.plantFarm(s,'seed:희귀',500,now,1));
+  const usual=[s.farmPlot.readyAt,s.farmPlot2.readyAt];
+  game.setQuickWork(true,s,now);
+  assert.deepEqual([s.farmPlot.readyAt,s.farmPlot2.readyAt],[now+5000,now+5000]);
+  game.setQuickWork(false,s,now);
+  assert.deepEqual([s.farmPlot.readyAt,s.farmPlot2.readyAt],usual);
+  // 한 칸 농장의 저장에 남은 둘째 밭은 버린다.
+  const single=game.load(JSON.stringify({...s,farmLevel:1}));
+  assert.ok(single.farmPlot);assert.equal(single.farmPlot2,null);
+  console.log('여관 9레벨 증축과 시설 네 곳, 두 칸 밭 검사 통과');
+}
+
+// 찜질방 1·2레벨은 여관 8레벨에서, 3레벨은 9레벨에서 짓는다.
 {
   let s=finishedOpening(7);
   s.dodoringLetter='read';s.guestWorld.merchantGuide='read';s.yardGuide='read';

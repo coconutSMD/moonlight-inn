@@ -10,12 +10,15 @@
 #        python -I tools/prep-art.py --dev-casino art  (개발판 카지노 외형 갱신)
 #        python -I tools/prep-art.py --dev-hot-spring art  (온천과 손님 입욕 그림 갱신)
 #        python -I tools/prep-art.py --dev-restaurant art  (식당과 손님 식사 모션 갱신)
+#        python -I tools/prep-art.py --dev-hot-spring-4 art  (개발판 4레벨 온천 외형 갱신)
+#        python -I tools/prep-art.py --dev-restaurant-3 art  (개발판 3레벨 식당 외형 갱신)
 #        python -I tools/prep-art.py --dev-inn-3 art  (개발판 3레벨 여관 그림 갱신)
 #        python -I tools/prep-art.py --dev-inn-4 art  (개발판 4레벨 여관 그림 갱신)
 #        python -I tools/prep-art.py --dev-inn-5 art  (개발판 5레벨 여관 그림 갱신)
 #        python -I tools/prep-art.py --dev-inn-6 art  (개발판 6레벨 여관 그림 갱신)
 #        python -I tools/prep-art.py --dev-inn-7 art  (개발판 7레벨 여관 그림 갱신)
 #        python -I tools/prep-art.py --dev-inn-8 art  (개발판 8레벨 여관 그림 갱신)
+#        python -I tools/prep-art.py --dev-inn-9 art  (개발판 9레벨 여관 외형 갱신)
 #        python -I tools/prep-art.py --dev-preferences art  (손님 선호도 안내의 게임 캡처 갱신)
 #        python -I tools/prep-art.py --dev-item-guide art  (첫 아이템 안내의 게임 캡처와 삽화 갱신)
 #        python -I tools/prep-art.py --dev-merchant-guide art  (방랑 상인 안내의 게임 캡처 갱신)
@@ -434,6 +437,28 @@ def prepare_inn_sheets(art, level, check_only):
     if not check_only:
         write_dev_images(images, lambda world: world.update({f'inn{level}': data}))
 
+# 9레벨부터는 화면 크기의 두 배 그림을 그대로 쓴다. 프레임마다 빈자리를 덜어 내고 바닥선 아래 20px을 남긴다.
+INN9_FRAME, INN9_BOX = (1024, 640), (20, 84, 1004, 628)
+
+def prepare_inn_9(art, check_only):
+    width, height = INN9_FRAME
+    left, top, right, bottom = INN9_BOX
+    for name in ('day-idle', 'day-occupied', 'moon-idle', 'moon-occupied'):
+        source = Path(art) / 'tent' / 'level-9' / f'{name}.webp'
+        with Image.open(source) as sheet:
+            if sheet.mode != 'RGBA' or sheet.size != (width, height * 12):
+                sys.exit(f'{source}에는 {width}×{height}px 투명 프레임 12장이 세로로 들어가야 해요')
+            native = Image.new('RGBA', (right - left, (bottom - top) * 12))
+            for i in range(12):
+                frame = sheet.crop((0, height * i, width, height * (i + 1)))
+                box = frame.getchannel('A').getbbox()
+                if not box or box[0] < left or box[1] < top or box[2] > right or box[3] != 608:
+                    sys.exit(f'{source}의 {i + 1}번째 프레임이 자르는 자리를 벗어나요: {box}')
+                native.paste(frame.crop(INN9_BOX), (0, (bottom - top) * i))
+        if not check_only:
+            save(native, Path('dev/img/inn-9') / f'{name}.webp')
+    print('9레벨 여관의 낮·밤, 빈방·투숙 그림 4장 확인')
+
 def dining_sheets(art, images, check_only):
     guests = {}
     root = Path(art) / 'restaurant' / 'dining'
@@ -515,6 +540,47 @@ def prepare_restaurant(art, check_only):
         # 2레벨 원본에 양쪽 의자와 그릇이 모두 들어 있다.
         for light in ('day', 'moon'):
             Path(f'dev/img/restaurant/extra-seat-{light}.webp').unlink(missing_ok=True)
+
+# 3레벨 식당은 멈춘 그림 한 장에 움직이는 네 곳(천, 아궁이, 등불, 김)만 24장씩 겹친다. 전체를 24장 펼치면 60MB가 넘는다.
+# 칸마다 둘레 8px을 더 담아 화면에서 줄여 그려도 옆 칸이 비치지 않는다. 자리는 index.html의 RESTAURANT3_PARTS와 같다.
+RESTAURANT3_BOX = (23, 80, 1001, 626)
+RESTAURANT3_PARTS = [((218, 340, 830, 378), (8, 8)), ((136, 486, 296, 604), (8, 62)), ((828, 356, 976, 430), (184, 62)), ((186, 350, 268, 444), (348, 62))]
+RESTAURANT3_CELL = (628, 188)
+
+def prepare_restaurant_3(art, check_only):
+    cw, ch = RESTAURANT3_CELL
+    for light in ('day', 'moon'):
+        source = Path(art) / 'restaurant' / 'level-3' / f'level-3-{light}.webp'
+        with Image.open(source) as sheet:
+            if sheet.mode != 'RGBA' or sheet.size != (1024, 640 * 24):
+                sys.exit(f'{source}에는 1024×640px 투명 프레임 24장이 세로로 들어가야 해요')
+            frames = [sheet.crop((0, 640 * i, 1024, 640 * (i + 1))) for i in range(24)]
+        left, top, right, bottom = RESTAURANT3_BOX
+        still, parts, solid = frames[0].copy(), Image.new('RGBA', (cw * 4, ch * 6)), frames[0].getchannel('A')
+        moving = Image.new('L', still.size)
+        for i, frame in enumerate(frames):
+            box = frame.getchannel('A').getbbox()
+            if not box or box[0] < left or box[1] < top or box[2] > right or box[3] != 608:
+                sys.exit(f'{source}의 {i + 1}번째 프레임이 자르는 자리를 벗어나요: {box}')
+            solid = ImageChops.darker(solid, frame.getchannel('A'))
+            for channel in ImageChops.difference(frames[0], frame).split():
+                moving = ImageChops.lighter(moving, channel)
+            for (x0, y0, x1, y1), (sx, sy) in RESTAURANT3_PARTS:
+                parts.paste(frame.crop((x0 - 8, y0 - 8, x1 + 8, y1 + 8)), (i % 4 * cw + sx - 8, i // 4 * ch + sy - 8))
+        # 움직이는 동안 비는 점은 멈춘 그림에서 지운다. 등불이 흔들릴 때 자국이 남지 않는다.
+        holes = ImageChops.multiply(moving.point(lambda v: 255 if v else 0), ImageChops.invert(solid))
+        still.paste((0, 0, 0, 0), mask=holes)
+        for i, frame in enumerate(frames):
+            drawn = still.copy()
+            for (x0, y0, x1, y1), (sx, sy) in RESTAURANT3_PARTS:
+                x, y = i % 4 * cw + sx, i // 4 * ch + sy
+                drawn.alpha_composite(parts.crop((x, y, x + x1 - x0, y + y1 - y0)), (x0, y0))
+            if drawn.tobytes() != frame.tobytes():
+                sys.exit(f'{source}의 {i + 1}번째 프레임에 네 곳 밖에서 움직이는 점이 있어요')
+        if not check_only:
+            save(still.crop(RESTAURANT3_BOX), Path('dev/img/restaurant-3') / f'{light}.webp')
+            save(parts, Path('dev/img/restaurant-3') / f'{light}-parts.webp')
+    print('3레벨 식당의 낮·밤 그림 24장씩 확인')
 
 def prepare_hearth(art, check_only):
     """벽돌과 선반은 원본 좌표로 그리고 화덕은 중복 픽셀만 뺀다."""
@@ -1760,6 +1826,50 @@ def prepare_hot_spring(art, check_only):
         write_dev_images(images, lambda world: world.update(hotSpring={
             'src': pool_target, 'level2': {'src': portrait, 'sheet': flow}, 'level3': level3, 'guests': guests}))
 
+# 4레벨 온천은 멈춘 그림 위에 물 세 곳과 김 세 줄기만 24장씩 겹친다. 칸 둘레의 8px 여유는 3레벨 식당과 같다.
+# 자리는 index.html의 SPRING4와 같다.
+SPRING4_BOX = (31, 80, 992, 544)
+SPRING4_WATER = [((144, 360, 896, 464), (8, 8)), ((200, 160, 360, 280), (8, 128)), ((184, 280, 400, 360), (184, 128))]
+SPRING4_STEAM = [((432, 288, 480, 416), (416, 128)), ((624, 288, 672, 416), (480, 128)), ((808, 288, 856, 416), (544, 128))]
+SPRING4_CELL = (768, 264)
+
+def prepare_hot_spring_4(art, check_only):
+    cw, ch = SPRING4_CELL
+    left, top, right, bottom = SPRING4_BOX
+    for light, name in (('day', 'day'), ('night', 'moon')):
+        parts = Image.new('RGBA', (cw * 4, ch * 6))
+        for layer, places in (('body', SPRING4_WATER), ('steam', SPRING4_STEAM)):
+            source = Path(art) / 'hot-spring' / 'level-4' / f'level4-{light}-{layer}-flow.webp'
+            with Image.open(source) as sheet:
+                if sheet.mode != 'RGBA' or sheet.size != (1024, 576 * 24):
+                    sys.exit(f'{source}에는 1024×576px 투명 프레임 24장이 세로로 들어가야 해요')
+                frames = [sheet.crop((0, 576 * i, 1024, 576 * (i + 1))) for i in range(24)]
+            still = frames[0].copy() if layer == 'body' else Image.new('RGBA', (1024, 576))
+            solid, moving = frames[0].getchannel('A'), Image.new('L', still.size)
+            for i, frame in enumerate(frames):
+                box = frame.getchannel('A').getbbox()
+                if not box or box[0] < left or box[1] < top or box[2] > right or box[3] > bottom:
+                    sys.exit(f'{source}의 {i + 1}번째 프레임이 자르는 자리를 벗어나요: {box}')
+                solid = ImageChops.darker(solid, frame.getchannel('A'))
+                for channel in ImageChops.difference(frames[0], frame).split():
+                    moving = ImageChops.lighter(moving, channel)
+                for (x0, y0, x1, y1), (sx, sy) in places:
+                    parts.paste(frame.crop((x0 - 8, y0 - 8, x1 + 8, y1 + 8)), (i % 4 * cw + sx - 8, i // 4 * ch + sy - 8))
+            if layer == 'body':
+                still.paste((0, 0, 0, 0), mask=ImageChops.multiply(moving.point(lambda v: 255 if v else 0), ImageChops.invert(solid)))
+                image = still
+            for i, frame in enumerate(frames):
+                drawn = still.copy()
+                for (x0, y0, x1, y1), (sx, sy) in places:
+                    x, y = i % 4 * cw + sx, i // 4 * ch + sy
+                    drawn.alpha_composite(parts.crop((x, y, x + x1 - x0, y + y1 - y0)), (x0, y0))
+                if ImageChops.difference(drawn.convert('RGBa'), frame.convert('RGBa')).getbbox(alpha_only=False):
+                    sys.exit(f'{source}의 {i + 1}번째 프레임에 정한 자리 밖에서 움직이는 점이 있어요')
+        if not check_only:
+            save(image.crop(SPRING4_BOX), Path('dev/img/hot-spring-4') / f'{name}.webp')
+            save(parts, Path('dev/img/hot-spring-4') / f'{name}-parts.webp')
+    print('4레벨 온천의 낮·밤 그림 24장씩 확인')
+
 def prepare_gambler_window(art, check_only):
     """도박꾼 창 부품. 받은 크기 그대로 쓴다(배치 1600×1080)."""
     for path in sorted((Path(art) / 'gambler' / 'window').glob('*.png')):
@@ -2426,6 +2536,9 @@ def main():
         if f'--dev-inn-{level}' in sys.argv:
             prepare_inn_sheets(art, level, check_only)
             return
+    if '--dev-inn-9' in sys.argv:
+        prepare_inn_9(art, check_only)
+        return
     if '--dev-hearth' in sys.argv:
         prepare_hearth(art, check_only)
         return
@@ -2434,6 +2547,12 @@ def main():
         return
     if '--dev-restaurant' in sys.argv:
         prepare_restaurant(art, check_only)
+        return
+    if '--dev-restaurant-3' in sys.argv:
+        prepare_restaurant_3(art, check_only)
+        return
+    if '--dev-hot-spring-4' in sys.argv:
+        prepare_hot_spring_4(art, check_only)
         return
     if '--dev-hot-spring' in sys.argv:
         prepare_hot_spring(art, check_only)
@@ -2473,7 +2592,9 @@ def main():
     prepare_village_board(art, check_only)
     for level in INN_SHEETS:
         prepare_inn_sheets(art, level, check_only)
+    prepare_inn_9(art, check_only)
     prepare_restaurant(art, check_only)
+    prepare_restaurant_3(art, check_only)
     prepare_kitchen(art, check_only)
     prepare_hearth(art, check_only)
     prepare_hot_spring(art, check_only)

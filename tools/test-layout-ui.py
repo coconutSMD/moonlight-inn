@@ -4083,12 +4083,12 @@ def check_restaurant_hearth(browser, url):
     expect(page.locator(".rh-select")).to_have_text("요리 선택")
     side = page.locator(".mk .side")
     expect(side.locator(".rh-facility .rh-stat b")).to_have_text(["2명"])
-    expect(side.locator(".rh-upgrade")).to_have_count(0)
-    expect(side.locator(".rh-facility h2")).to_contain_text("최고 레벨")
+    expect(side.locator(".rh-upgrade")).to_be_disabled()
+    expect(side.locator(".rh-upgrade small")).to_have_text("잠김")
     expect(side.locator(".rh-employee, [data-act=staff-book]")).to_have_count(0)
     manage = side.get_by_role("button", name="요리 관리", exact=True)
     expect(manage.locator("img,svg")).to_have_count(0)
-    expect(side.locator(".rh-facility + .rh-manage + .rh-sales:last-child")).to_be_visible()
+    expect(side.locator(".rh-facility + .rh-upgrade + .rh-manage + .rh-sales:last-child")).to_be_visible()
     # The building and the sales summary have a natural height, even on a tall screen.
     page.set_viewport_size({"width": 1600, "height": 1100})
     assert side.evaluate("""el => {

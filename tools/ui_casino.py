@@ -81,6 +81,12 @@ def cards_clear(page):
     assert not bad, bad
 
 
+def no_gambler(page):
+    """카지노 화면에는 도박꾼이 나오지 않는다. 컵 그림만 함께 쓴다."""
+    seen = page.evaluate("()=>[...document.querySelectorAll('.cz img')].map(i=>i.getAttribute('src')).filter(s=>s.includes('gambler')&&!s.includes('/cup.webp'))")
+    assert not seen, seen
+
+
 def check_build(browser, url):
     ctx, page, errors, _ = open_game(browser, url, (1180, 820))
     shot(page, "world-before")
@@ -117,6 +123,10 @@ def check_home(browser, url, size):
     enter(page)
     page.wait_for_timeout(300)
     fits(page, ".cz button")
+    # 게임을 고르는 화면에는 이름과 참가비만 있다. 보유 골드는 위쪽 줄에 이미 나온다.
+    assert page.locator(".cz-door").all_inner_texts() == ["섯다\n3\n광\n8\n광\n시작\n참가비 500", "컵 찾기\n시작\n참가비 500"], page.locator(".cz-door").all_inner_texts()
+    assert page.locator(".cz .cz-purse").count() == 0
+    no_gambler(page)
     shot(page, f"home-{tag}")
     page.locator('[data-cz="info"]').tap()
     expect(page.locator("#facility-popup")).to_contain_text("8골드")
@@ -129,6 +139,10 @@ def check_home(browser, url, size):
     expect(turn).to_be_visible(timeout=30000)
     fits(page, ".cz button")
     cards_clear(page)
+    no_gambler(page)
+    # 도박판은 놀이 화면을 가득 채운다: 너비 거의 전부, 높이는 버튼 한 줄만 빼고 전부.
+    pad = page.evaluate("()=>{const r=q=>document.querySelector(q).getBoundingClientRect(),p=r('.cz-pad'),c=r('.cz');return [p.width/c.width,p.height/c.height]}")
+    assert pad[0] > .97 and pad[1] > .83, pad
     shot(page, f"bet-{tag}")
     page.locator('[data-cz="talk"]').tap()
     fits(page, ".cz-list button")
@@ -175,14 +189,18 @@ def play_hands(browser, url, hands):
     page.locator('[data-cz="seotda"]').tap()
     page.evaluate("""()=>{T.speed=20;window.lines=new Set();window.moves=0;
       new MutationObserver(()=>{for(const b of document.querySelectorAll('.cz-say'))lines.add(b.textContent)}).observe(document.querySelector('.cz-fx'),{childList:true});
-      setInterval(()=>{const q=s=>[...document.querySelectorAll('.cz '+s)].filter(b=>!b.disabled);
+      setInterval(()=>{if(T.state.gold<5000)T.state.gold=200000; // 올인을 되풀이하다 파산하면 다시 채운다.
+        const q=s=>[...document.querySelectorAll('.cz '+s)].filter(b=>!b.disabled);
         const open=q('[data-cz=open]')[0],next=q('[data-cz=next]')[0],acts=q('[data-cz=act]'),phone=q('.cz-pop [data-cz=phone]')[0],chat=q('[data-cz=chat]')[0],send=q('[data-cz=send]')[0],arrive=q('[data-cz=arrive]')[0];
         const b=arrive||send||chat||phone||open||next||(acts.length&&(Math.random()<.2?acts[Math.random()*acts.length|0]:acts.find(a=>a.dataset.id==='check')||acts.find(a=>a.dataset.id==='call')));
         if(b){moves++;b.click();}},40)}""")
     saw_duel = False
-    end = time.time() + 240
-    while time.time() < end:
+    # 느린 컴퓨터에서도 멈춘 것만 잡는다: 40초 동안 다음 판으로 넘어가지 않으면 실패.
+    last, moved = -1, time.time()
+    while time.time() < moved + 40:
         done = page.evaluate("()=>T.state.casino.hands")
+        if done != last:
+            last, moved = done, time.time()
         if not saw_duel and page.locator(".cz-duel").count():
             saw_duel = True
             shot(page, "duel")
@@ -198,6 +216,27 @@ def play_hands(browser, url, hands):
     kept = page.evaluate("()=>JSON.parse(JSON.stringify(T.normalize(JSON.parse(JSON.stringify(T.state))).casino))")
     assert kept["purses"] == page.evaluate("()=>T.state.casino.purses")
     ctx.close()
+
+
+def check_money(browser, url):
+    """판돈은 오르고 내 골드는 줄면서 숫자가 이어져 바뀌고, 끝에는 저장된 값과 같다. 동작 줄이기에서는 바로 바뀐다."""
+    for motion in ("no-preference", "reduce"):
+        ctx, page, errors, _ = open_game(browser, url, (1180, 820), casinoLevel=1, motion=motion)
+        enter(page)
+        page.locator('[data-cz="seotda"]').tap()
+        page.evaluate("()=>{T.speed=4}")
+        expect(page.locator('.cz-acts [data-id="half"]:enabled')).to_be_visible(timeout=30000)
+        page.evaluate("""()=>{T.speed=1;window.seen=[[],[]];const f=()=>{
+          [document.querySelector('.cz-pot [data-money]'),document.querySelector('.cz-seat.bl .cz-purse')].forEach((e,i)=>{const n=Number(e.textContent.replace(/[^0-9]/g,''));if(seen[i].at(-1)!==n)seen[i].push(n)});
+          window.raf=requestAnimationFrame(f)};f()}""")
+        page.locator('.cz-acts [data-id="half"]').tap()
+        page.wait_for_timeout(1500)
+        pot, mine = page.evaluate("()=>{cancelAnimationFrame(raf);return seen}")
+        assert pot[-1] > pot[0] and pot == sorted(pot), pot
+        assert mine[-1] == page.evaluate("()=>Math.floor(T.state.gold)"), mine
+        assert (len(pot) > 8 and len(mine) > 8) if motion == "no-preference" else (len(pot) <= 4 and len(mine) <= 4), (len(pot), len(mine))
+        assert not errors, errors
+        ctx.close()
 
 
 def check_call(browser, url):
@@ -276,6 +315,8 @@ def main():
         for size in SIZES:
             check_home(browser, url, size)
             print(size, "OK")
+        check_money(browser, url)
+        print("돈이 오르는 모습 OK")
         check_call(browser, url)
         print("연락하기 OK")
         check_bowls(browser, url)
