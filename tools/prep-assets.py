@@ -111,7 +111,9 @@ def stamped(html):
     # Stamp live references only. Removed assets may still appear in the old generated table.
     html = ADDRESS.sub(stamp, html[:previous.start()]) + block + ADDRESS.sub(stamp, html[previous.end():])
     # The build id covers everything else in the page, including every fingerprint above.
-    build = hashlib.sha256(html.encode('utf-8')).hexdigest()[:12]
+    # A hosting change also needs a refresh even if the source images are identical.
+    pins = json.loads((ROOT / 'tools/cloud-images.json').read_text(encoding='utf-8'))
+    build = hashlib.sha256((html + json.dumps(pins, sort_keys=True)).encode('utf-8')).hexdigest()[:12]
     html = BUILD_LINE.sub(f"const BUILD='{build}';", html, count=1)
     return html, build, missing
 

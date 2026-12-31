@@ -73,10 +73,11 @@ assert.deepStrictEqual(api.innArtSize(1), { w: 320, h: 256 });
 if (api.PUBLIC !== undefined) {
   // 7·8레벨 손님 8명이 모든 성장 단계에서 숙박·온천·식당에서 실제 그림을 사용할 수 있어야 한다.
   const world = JSON.parse(html.match(/^const WORLD=(.*);$/m)[1]);
-  const pins = require('./inn8-images.json');
+  const pins = require('./cloud-images.json');
   for (const [file, pin] of Object.entries(pins)) {
     assert.ok(html.includes('https://moonlight-inn-images-test.coconutsmd.workers.dev/'+pin+'/'+file+'?h='+pin.slice(0,8)),file);
     assert.ok(fs.existsSync(path.join(__dirname, '..', 'dev', file)),file);
+    assert.ok(!fs.existsSync(path.join(__dirname, '..', file)),file);
   }
   for (const [guest, cards] of [['sleepy-duck', 12], ['dulian', 12], ['hamtori', 12], ['jweri', 10], ['kamo', 12], ['ollu', 12], ['rangcho', 10], ['sutkong', 12]]) {
     const person = api.GUESTS.find(g => g.id === guest);

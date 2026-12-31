@@ -13,6 +13,10 @@ self.addEventListener('activate', event => event.waitUntil(self.clients.claim())
 function cacheable(request) {
   if (request.method !== 'GET' || request.headers.has('range')) return false;
   const url = new URL(request.url);
+  if (url.origin === 'https://moonlight-inn-images-test.coconutsmd.workers.dev') {
+    const match = url.pathname.match(/^\/([0-9a-f]{16})\/img\/(?:guests|hot-spring|restaurant\/dining)\/[\w./-]+\.webp$/);
+    return !!match && url.search === '?h=' + match[1].slice(0, 8);
+  }
   return url.origin === self.location.origin && url.searchParams.has('h') && /\/(img|fonts)\//.test(url.pathname);
 }
 
@@ -24,8 +28,12 @@ self.addEventListener('fetch', event => {
       const cache = await caches.open(CACHE);
       const hit = await cache.match(request.url);
       if (hit) return hit;
-      const response = await fetch(request);
-      if (response.ok && response.type === 'basic') cache.put(request.url, response.clone()).catch(() => {});
+      // 외부 그림도 미리 읽기와 같은 CORS 응답으로 보관한다. 오류 응답과 다른 주소는 남기지 않는다.
+      const local = new URL(request.url).origin === self.location.origin;
+      const response = local ? await fetch(request) : await fetch(request.url, {mode:'cors', credentials:'omit', redirect:'error'});
+      const valid = local ? response.type === 'basic' :
+        response.type === 'cors' && response.headers.get('content-type')?.startsWith('image/webp');
+      if (response.ok && valid) event.waitUntil(cache.put(request.url, response.clone()).catch(() => {}));
       return response;
     } catch (error) {
       // 보관함에 문제가 있으면 평소처럼 서버에서 받는다.
