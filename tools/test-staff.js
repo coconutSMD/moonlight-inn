@@ -149,10 +149,10 @@ for(const r of g.STAFF)assert(fs.existsSync(path.join(__dirname,'../dev',r.art.s
     const {item,pieces}=g.drawStaff(s,()=>{const v=roll;roll=0;return v;});
     assert.equal(pieces,counts[item.tier]++?10:0);
   }
-  assert.deepEqual(counts,[7750,2050,160,35,5]);assert.equal(s.innTickets,0);
+  assert.deepEqual(counts,[7000,2050,700,150,100]);assert.equal(s.innTickets,0);
   s.staff['dummy-b']={pieces:40};
   const back=reload(reload(s));assert.equal(back.retiredStaff['dummy-b'].pieces,40);
-  assert(!back.staff['dummy-b']);assert.equal(back.innTickets,0);assert.equal(back.staff.dusk.pieces,40);
+  assert(!back.staff['dummy-b']);assert.equal(back.innTickets,0);assert.equal(back.staff.dusk.pieces,99*g.STAFF_REPEAT_PIECES);
 }
 {
   const s=fresh();s.innTickets=9;
@@ -194,7 +194,7 @@ for(const r of g.STAFF)assert(fs.existsSync(path.join(__dirname,'../dev',r.art.s
   // 같은 난수라면 열 번 따로 뽑은 결과와 수량, 순서, 저장 상태가 같다.
   function run(batch){
     const s=fresh();s.innTickets=11;own(s,'knight',3).pieces=20;
-    const rolls=[0,.01,.81,.1,0,.19,.986,.3,0,.01,.90,.38,0,.55,.82,.53,.01,.19,.9998,.1];
+    const rolls=[0,.01,.81,.1,0,.19,.94,.3,0,.01,.98,.38,0,.55,.82,.53,.01,.19,.9998,.1];
     const rand=()=>rolls.shift();
     const draws=batch?g.drawStaffBatch(s,10,rand):Array.from({length:10},()=>g.drawStaff(s,rand));
     assert.equal(draws[0].star,3);assert.equal(draws[0].total,30);assert.equal(draws[4].total,40);

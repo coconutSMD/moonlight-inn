@@ -3324,7 +3324,7 @@ def check_staff_draw(browser, url):
     expect(movie).to_have_css('opacity', '0')
     assert page.locator('.staff-summon .draw-panel').evaluate("img => img.naturalWidth === 1920")
     page.locator('[data-act="staff-rates"]').tap()
-    expect(page.locator('.costume-rates tbody tr')).to_have_text(['일반77.5%', '고급20.5%', '영웅1.6%', '전설0.35%', '레전드0.05%'])
+    expect(page.locator('.costume-rates tbody tr')).to_have_text(['일반70%', '고급20.5%', '영웅7%', '전설1.5%', '레전드1%'])
     ctx.close()
 
     ctx, page = open_staff(innTickets=2, inn=3, yardGuide='read')
@@ -3383,7 +3383,7 @@ def check_staff_draw(browser, url):
     ten = page.locator('[data-act="staff-draw"][data-i="10"]')
     expect(ten).to_be_enabled()
     ten.evaluate('''b => {
-        const rolls=[0,.01,.81,.1,0,.19,.986,.3,0,.01,0,.30,0,.55,.996,.53,.01,.19,.9998,.1];
+        const rolls=[0,.01,.81,.1,0,.19,.94,.3,0,.01,0,.30,0,.55,.98,.53,.01,.19,.9998,.1];
         const r=Math.random; Math.random=()=>rolls.length?rolls.shift():r();
         try{b.click();}finally{Math.random=r;}
     }''')
@@ -3460,7 +3460,7 @@ def check_staff_draw(browser, url):
     enable_motion(page)
     ten = page.locator('[data-act="staff-draw"][data-i="10"]')
     pull = '''b => {
-        const rolls=[0,0,.9999,0,0,0,.99,0,.9999,0];
+        const rolls=[0,0,.9999,0,0,0,.94,0,.9999,0];
         const r=Math.random; Math.random=()=>rolls.length?rolls.shift():0;
         try{b.click();}finally{Math.random=r;}
     }'''
@@ -3468,16 +3468,17 @@ def check_staff_draw(browser, url):
     for more, gain in (('다음', []), ('결과 보기', ['조각 +10'])):
         expect(page.locator('.staff-show')).to_have_attribute('data-state', 'playing', timeout=15000)
         page.locator('.staff-skip').tap()
-        # 이름표는 잠시 뒤 자동으로 바뀌므로 같은 장면에서 내용을 읽고 다음으로 넘긴다.
-        card = page.locator('.staff-show[data-state=result] .staff-card')
-        result = card.evaluate("""el => {
+        # 자동으로 다음 카드로 넘어가기 전에 카드 찾기와 색상 확인을 한 번에 한다.
+        result = page.wait_for_function("""() => {
+            const el = document.querySelector('.staff-show[data-state=result] .staff-card');
+            if (!el) return false;
             const grade = el.querySelector('.staff-grade'), next = el.querySelector('.staff-next');
             const info = [grade.textContent, getComputedStyle(grade.querySelector('b')).color,
                 el.querySelector('.draw-name').textContent, [...el.querySelectorAll('.staff-pieces')].map(e=>e.textContent),
                 next.textContent];
             next.click();
             return info;
-        }""")
+        }""").json_value()
         assert result == ['레전드등급', colors['레전드'], '볼드모트', gain, more], result
     expect(page.locator('.staff-award li')).to_have_count(10)
     page.locator('.staff-award-actions button').tap()
