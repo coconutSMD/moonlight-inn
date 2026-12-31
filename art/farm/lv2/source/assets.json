@@ -1,0 +1,77 @@
+{
+  "design": "A",
+  "level": 2,
+  "status": "art_proposal",
+  "master": {
+    "w": 2048,
+    "h": 1024,
+    "groundY": 960
+  },
+  "game": {
+    "w": 1024,
+    "h": 512,
+    "groundY": 480
+  },
+  "previewCSS": [
+    480,
+    240
+  ],
+  "coordinateSpace": "game",
+  "plots": [
+    [
+      296,
+      402
+    ],
+    [
+      728,
+      402
+    ]
+  ],
+  "cropOrigin": [
+    0.5,
+    0.875
+  ],
+  "cropSizes": [
+    241,
+    302,
+    302
+  ],
+  "order": [
+    "optional scarecrow",
+    "field",
+    "crops"
+  ],
+  "scarecrow": {
+    "default": false,
+    "staticFrame": 0,
+    "anchorTopLeft": [
+      416,
+      96
+    ],
+    "frameSize": [
+      192,
+      224
+    ],
+    "sheetColumns": 1,
+    "frames": 24,
+    "millisecondsPerFrame": 80,
+    "loop": true
+  },
+  "periods": {
+    "day": {
+      "field": "WebP/field-day.webp",
+      "static": "Layers/scarecrow-day.webp",
+      "wind": "Layers/scarecrow-wind-day.webp"
+    },
+    "sunset": {
+      "field": "WebP/field-sunset.webp",
+      "static": "Layers/scarecrow-sunset.webp",
+      "wind": "Layers/scarecrow-wind-sunset.webp"
+    },
+    "night": {
+      "field": "WebP/field-night.webp",
+      "static": "Layers/scarecrow-night.webp",
+      "wind": "Layers/scarecrow-wind-night.webp"
+    }
+  }
+}

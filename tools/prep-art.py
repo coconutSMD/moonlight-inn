@@ -10,6 +10,7 @@
 #        python -I tools/prep-art.py --dev-casino art  (개발판 카지노 외형 갱신)
 #        python -I tools/prep-art.py --dev-hot-spring art  (온천과 손님 입욕 그림 갱신)
 #        python -I tools/prep-art.py --dev-restaurant art  (식당과 손님 식사 모션 갱신)
+#        python -I tools/prep-art.py --dev-farm-2 art  (개발판 2레벨 농장 외형 갱신)
 #        python -I tools/prep-art.py --dev-hot-spring-4 art  (개발판 4레벨 온천 외형 갱신)
 #        python -I tools/prep-art.py --dev-restaurant-3 art  (개발판 3레벨 식당 외형 갱신)
 #        python -I tools/prep-art.py --dev-inn-3 art  (개발판 3레벨 여관 그림 갱신)
@@ -783,6 +784,30 @@ def prepare_plot_lantern(art, check_only):
             dest.mkdir(parents=True, exist_ok=True)
             (dest / f'{name}.webp').write_bytes((source / f'{name}.webp').read_bytes())
 
+
+def prepare_farm_2(art, check_only):
+    """2레벨 농장. 낮 그림만 쓰고 시간대 색은 게임이 입힌다. 24장 중 첫 장은 정지 허수아비와 같아야 한다."""
+    source, dest = Path(art) / 'farm/lv2', Path('dev/img/farm-2')
+    images = {}
+    for name, size in (('field-day', (1024, 512)), ('scarecrow-day', (1024, 512)), ('scarecrow-wind-day', (192, 224 * 24))):
+        with Image.open(source / (name + '.webp')) as image:
+            if image.mode != 'RGBA' or image.size != size:
+                sys.exit(f'{name}: {size} 투명 그림이어야 해요')
+            images[name] = image.copy()
+    field, stand, wind = images.values()
+    if field.getchannel('A').getbbox()[3] != 480:
+        sys.exit('2레벨 농장의 땅에 닿는 높이가 480이 아니에요')
+    first = Image.new('RGBA', stand.size)
+    first.paste(wind.crop((0, 0, 192, 224)), (416, 96))
+    if ImageChops.difference(first.convert('RGBa'), stand.convert('RGBa')).getbbox(alpha_only=False):
+        sys.exit('허수아비 움직임의 첫 장이 정지 그림과 달라요')
+    still = stand.copy()
+    still.alpha_composite(field)
+    if not check_only:
+        save(field, dest / 'field.webp')
+        save(wind, dest / 'wind.webp')
+        save(still.crop(still.getchannel('A').getbbox()), dest / 'still.webp')
+    print('2레벨 농장의 밭과 허수아비 24장 확인')
 
 def prepare_farm(art, check_only):
     """Keep the supplied neutral artwork. The world applies its own time-of-day tint."""
@@ -2550,6 +2575,9 @@ def main():
         return
     if '--dev-restaurant-3' in sys.argv:
         prepare_restaurant_3(art, check_only)
+        return
+    if '--dev-farm-2' in sys.argv:
+        prepare_farm_2(art, check_only)
         return
     if '--dev-hot-spring-4' in sys.argv:
         prepare_hot_spring_4(art, check_only)

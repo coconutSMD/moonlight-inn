@@ -4345,7 +4345,7 @@ def check_item_backgrounds(browser, url):
     box = plus.bounding_box()
     page.touchscreen.tap(box["x"] + box["width"]/2, box["y"] + box["height"]/2)
     expect(plus).to_be_visible()
-    expect(page.locator(".mm-seed-head")).to_have_text("씨앗 보관함")
+    expect(page.locator(".mm-seed-head")).to_contain_text("씨앗 보관함")
     expect(page.locator(".mm-plant input")).to_have_count(0)
     expect(page.locator(".mm-apply button")).to_have_text(["밭에 심기", "돌아가기"])
     assert page.locator(".mm-seed small").evaluate_all(

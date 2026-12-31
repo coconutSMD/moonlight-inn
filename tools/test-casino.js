@@ -264,9 +264,10 @@ const casinoScreens = html.slice(html.indexOf('// ===== 카지노 화면 =====')
 assert.ok(casinoScreens.includes('function showCasinoHome') && !/img\/(gambler|guests\/gambler)\//.test(casinoScreens));
 // 여관 9레벨과 거기서 열리는 시설은 개발판에만 있다. 공개판에는 수치와 그림 주소를 모두 넣지 않는다.
 assert.doesNotMatch(open, /(INN_LODGING|INN_UPGRADES|FARM_LEVELS|SPRING_LEVELS|RESTAURANT_LEVELS)\[\d\]=/);
-assert.doesNotMatch(open.replace(/^const ASSET_HASH=.*$/m, ''), /inn-9|restaurant-3|RESTAURANT3|hot-spring-4|SPRING4|flowLayers/);
+assert.doesNotMatch(open.replace(/^const ASSET_HASH=.*$/m, ''), /inn-9|restaurant-3|RESTAURANT3|hot-spring-4|SPRING4|flowLayers|farm-2/);
 for (const place of ['restaurant-3', 'hot-spring-4']) for (const name of ['day', 'moon', 'day-parts', 'moon-parts'])
   assert.ok(html.includes(`img/${place}/${name}.webp?h=`), place + ' ' + name);
+for (const name of ['field', 'wind']) assert.ok(html.includes(`img/farm-2/${name}.webp?h=`), name);
 for (const name of ['day-idle', 'day-occupied', 'moon-idle', 'moon-occupied']) assert.ok(html.includes(`img/inn-9/${name}.webp?h=`), name);
 
 const { lose, mean: net } = chance(1500, 3);
