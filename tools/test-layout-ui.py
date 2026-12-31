@@ -2912,9 +2912,11 @@ def check_staff_grade_marks(browser, url):
             const box=selector=>el.querySelector(selector).getBoundingClientRect();
             const room=el.querySelector('.team-page'), row=box('.staff-marks');
             const range=document.createRange(), work=box('.staff-work');
-            range.selectNodeContents(el.querySelector('.staff-work'));
+            const label=el.querySelector('.staff-work span'), dot=getComputedStyle(label,'::before');
+            range.selectNodeContents(label);
             const text=range.getBoundingClientRect();
             return room.scrollHeight<=room.clientHeight+1 && room.scrollWidth<=room.clientWidth+1
+                && dot.backgroundColor==='rgb(114, 243, 177)' && parseFloat(dot.width)>0
                 && range.getClientRects().length===1 && Math.abs(text.x+text.width/2-work.x-work.width/2)<1
                 && Math.abs(text.y+text.height/2-work.y-work.height/2)<2
                 && box('.staff-work').bottom<=box('.staff-upgrade button').top
