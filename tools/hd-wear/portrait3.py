@@ -41,24 +41,12 @@ def hairline(folder, reverse):
     return layer if reverse else layer[:, ::-1].copy()
 
 
-def ear(body, reverse, folder):
-    """옆머리 뒤에 숨은 귀는 트랙 원화에서 보이는 범위만 드러낸다. 색과 위치는 본판을 쓴다."""
-    sample = source(folder, 'track/source.png')
-    xs = [262,265,269,273,276,280,283,287,291,294,298,301,304]
-    ys = [156,159,163,166,170,174,177,181,184,188,191]
-    opening = sample[np.ix_(ys, xs)][..., :3].mean(-1) > 77
-    # 같은 격자에 든 볼과 목을 빼고 아래쪽 귓불을 뺨에 잇는다.
-    opening[:, :3] = False
-    opening[-1] = False
-    opening[9, :4] = False
-    opening[9, 4] = opening[8, 3] = True
-    window = np.zeros(body.shape[:2], bool)
-    window[212:267, 317:382] = opening.repeat(5, 0).repeat(5, 1)
-    window = nd.binary_dilation(window, iterations=2)
-    window[247:266, 338:354] = True
-    window[254:262, 352:366] = True
-    window[231:238, 356:361] = False
-    if not reverse:
+def ear(body, reverse, folder=None):
+    """옆머리 사이로 보이는 본판의 귀. 둥근 외곽선까지 통째로 오려 조각처럼 끊기지 않게 한다."""
+    y, x = np.mgrid[:512, :512]
+    # 비스듬한 오른쪽 그림에서 귀의 중심과 반지름. 아래는 턱선이 시작되기 전까지다.
+    window = ((x - 147) / 23) ** 2 + ((y - 228) / 31) ** 2 <= 1
+    if reverse:
         window = window[:, ::-1]
     out = np.zeros_like(body)
     out[window] = body[window]
