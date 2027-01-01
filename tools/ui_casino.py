@@ -8,7 +8,7 @@ from playwright.sync_api import expect, sync_playwright
 
 ROOT = Path(__file__).resolve().parent.parent
 SHOTS = Path(sys.argv[1]) if len(sys.argv) > 1 else None
-SIZES = [(1180, 820), (1280, 800), (1024, 600), (960, 600), (1920, 1080), (1366, 1024)]
+SIZES = [(1180, 820), (1280, 800), (1024, 768), (1024, 600), (960, 600), (1920, 1080), (1366, 1024)]
 
 
 class Quiet(SimpleHTTPRequestHandler):
@@ -45,6 +45,7 @@ def open_game(browser, url, size, *, touch=True, guests=("solpangu", "yeoul", "d
     page.evaluate("""([extra,guests])=>{
       const ids=['dodoring','bami','haeba','puru','dor','solpangu','yeoul','todok','eunaeng','soongi','kamo','dulian'],hour=3600000;
       localStorage.setItem('test:claude:moonlight-inn-v1:dev:confirmed-release','999.0/999.0');
+      for(const key of ['music','effect'])localStorage.setItem('test:claude:moonlight-inn-v1:dev:'+key+'-volume','0');
       localStorage.setItem('test:claude:dev:moonlight-inn-v1',JSON.stringify({
         v:1,season:1,innkeeper:'솔잎',inn:8,gold:30000,boardBuilt:true,battleGuideDone:true,crewSpotSeen:true,hotSpringLevel:3,saunaLevel:2,
         restaurantBuilt:true,restaurantLevel:2,farmLevel:1,yardGuide:'read',minigameGuides:{bowls:true},attendance:{},
@@ -92,6 +93,27 @@ def cards_clear(page):
     assert not bad, bad
 
 
+def check_pick(page):
+    """두 패의 모서리까지 누를 수 있고, 아래의 손패가 중복으로 보이지 않는다."""
+    cards = page.locator('.cz-pick button')
+    expect(cards).to_have_count(2)
+    expect(page.locator('.cz-mine .cz-hand')).to_be_hidden()
+    fits(page, ".cz-pick button, .cz-open button")
+    for index in (1, 0):
+        cards.nth(index).tap()
+        expect(cards.nth(index)).to_have_class("on")
+        page.wait_for_function("()=>[...document.querySelectorAll('.cz-pick button')].every(b=>!b.getAnimations().length)")
+        bad = cards.evaluate_all("""buttons=>buttons.flatMap((button,i)=>{
+          const r=button.getBoundingClientRect(),out=[];
+          for(const x of [.06,.5,.94])for(const y of [.06,.5,.94]){
+            const top=document.elementFromPoint(r.left+r.width*x,r.top+r.height*y);
+            if(!button.contains(top))out.push([i,x,y,top?.className]);
+          }
+          return out;
+        })""")
+        assert not bad, ("선택 패 가림", bad)
+
+
 def no_gambler(page):
     """카지노 화면에는 도박꾼이 나오지 않는다. 컵 그림만 함께 쓴다."""
     seen = page.evaluate("()=>[...document.querySelectorAll('.cz img')].map(i=>i.getAttribute('src')).filter(s=>s.includes('gambler')&&!s.includes('/cup.webp'))")
@@ -134,13 +156,16 @@ def check_home(browser, url, size):
     enter(page)
     page.wait_for_timeout(300)
     fits(page, ".cz button")
-    # 게임을 고르는 화면에는 이름과 참가비만 있다. 보유 골드는 위쪽 줄에 이미 나온다.
-    assert page.locator(".cz-door").all_inner_texts() == ["섯다\n3\n광\n8\n광\n시작\n참가비 500", "컵 찾기\n시작\n참가비 500"], page.locator(".cz-door").all_inner_texts()
+    expect(page.locator(".cz-door h2")).to_have_text(["섯다", "컵 찾기"])
+    expect(page.locator(".cz-roster")).to_have_count(3)
+    expect(page.locator(".cz-live")).to_contain_text("판돈")
+    expect(page.locator(".cz-go button")).to_have_text(["다음 판 참가참가비 500", "시작참가비 500"])
     assert page.locator(".cz .cz-purse").count() == 0
     no_gambler(page)
     shot(page, f"home-{tag}")
     page.locator('[data-cz="info"]').tap()
     expect(page.locator("#facility-popup")).to_contain_text("8골드")
+    expect(page.locator("#facility-popup")).not_to_contain_text("잠김")
     page.wait_for_timeout(200)
     shot(page, f"info-{tag}")
     page.locator("#facility-popup .inn-close").tap()
@@ -149,6 +174,14 @@ def check_home(browser, url, size):
     turn = page.locator('.cz-acts [data-id="die"]:enabled')
     expect(turn).to_be_visible(timeout=30000)
     fits(page, ".cz button")
+    expect(page.locator(".cz-hint>span")).to_have_count(9)
+    expect(page.locator(".cz-hint .possible").first).to_be_visible()
+    expect(page.locator(".cz-hint b")).to_have_count(0)
+    page.locator(".cz-fold").tap()
+    expect(page.locator(".cz-hint")).to_be_hidden()
+    expect(page.locator(".cz-fold")).to_have_text("족보")
+    page.locator(".cz-fold").tap()
+    expect(page.locator(".cz-hint")).to_be_visible()
     cards_clear(page)
     no_gambler(page)
     # 도박판은 놀이 화면을 가득 채운다: 너비 거의 전부, 높이는 버튼 한 줄만 빼고 전부.
@@ -169,6 +202,9 @@ def check_home(browser, url, size):
     page.wait_for_timeout(700)
     assert ring.get_attribute("stroke-dashoffset") == was
     page.locator('.cz-tabs [data-id="1"]').tap()
+    expect(page.locator(".cz-combo")).to_have_count(29)
+    expect(page.locator(".cz-combo.current")).to_have_count(0)
+    expect(page.locator(".cz-rank.special strong")).to_have_text(["알리", "독사", "구삥", "장삥", "장사", "세륙"])
     shot(page, f"rank-{tag}")
     page.locator('[data-cz="book-close"]').tap()
     page.locator('.cz [data-cz="leave"]').tap()
@@ -186,10 +222,56 @@ def check_home(browser, url, size):
                 break
         page.locator('.cz-acts [data-id="die"]:enabled, [data-cz="open"], [data-cz="next"]').first.wait_for(timeout=40000)
     if page.locator('[data-cz="open"]').count():
-        page.wait_for_timeout(200)
-        fits(page, ".cz-pick button, .cz-open button")
+        page.evaluate("T.speed=0")
+        check_pick(page)
         shot(page, f"pick-{tag}")
+        page.locator('[data-cz="open"]').tap()
+        page.evaluate("T.speed=1")
+        expect(page.locator(".cz-hand .face")).to_have_count(2)
+        expect(page.locator(".cz-hand")).to_be_visible()
+        cards_clear(page)
+        expect(page.locator(".cz-hint .current")).to_have_count(1)
+        expect(page.locator(".cz-hint .possible")).to_have_count(0)
+        current = page.locator(".cz-hint .current").inner_text()
+        page.locator(".cz-fold").tap()
+        expect(page.locator(".cz-fold")).to_have_text(current)
+        page.locator(".cz-fold").tap()
+        page.locator(".cz-hint").tap()
+        expect(page.locator(".cz-tabs .on")).to_have_text("족보")
+        expect(page.locator(".cz-combo.current strong")).to_have_text(page.locator(".cz-hint b").inner_text())
+        images = "els=>els.map(img=>img.src)"
+        assert page.locator(".cz-combo.current img").evaluate_all(images) == page.locator(".cz-hand img").evaluate_all(images)
+        page.locator('[data-cz="book-close"]').tap()
     assert not errors, errors
+    ctx.close()
+
+
+def check_spectating(browser, url):
+    """입구의 두 손님이 치는 동안 나가도 무료이고, 다음 판에만 참가비를 낸다."""
+    ctx, page, errors, outside = open_game(browser, url, (1024, 768), casinoLevel=1, guests=("solpangu", "yeoul"))
+    enter(page)
+    page.evaluate("T.speed=0")
+    expect(page.locator(".cz-live")).to_contain_text("플레이 중 2명")
+    before = page.evaluate("()=>[T.state.gold,T.state.casino.hands]")
+    names = page.locator(".cz-roster>span:not(.cz-av)").all_text_contents()
+    for attempt in range(2):
+        page.locator('[data-cz="seotda"]').tap()
+        expect(page.locator(".cz-observing")).to_be_visible()
+        expect(page.locator(".cz-hint")).to_be_hidden()
+        expect(page.locator(".cz-seat:not(.bl,.cz-away) .cz-nick")).to_have_text(names)
+        expect(page.locator(".cz-hand,.cz-acts,.cz-pick")).to_have_count(0)
+        expect(page.locator(".cz-talk")).to_be_hidden()
+        assert page.evaluate("()=>[T.state.gold,T.state.casino.hands]") == before
+        if attempt == 0:
+            pot = page.locator(".cz-price [data-money]").inner_text()
+            page.locator('.cz [data-cz="leave"]').tap()
+            expect(page.locator(".cz-live")).to_contain_text(pot)
+            assert page.evaluate("()=>[T.state.gold,T.state.casino.hands]") == before
+    page.evaluate("T.speed=6")
+    expect(page.locator('.cz-acts [data-id="die"]:enabled')).to_be_visible(timeout=30000)
+    assert page.evaluate("()=>[T.state.gold,T.state.casino.hands]") == [before[0]-500, before[1]]
+    expect(page.locator(".cz-hand .face")).to_have_count(1)
+    assert not errors and not outside, (errors, outside)
     ctx.close()
 
 
@@ -320,9 +402,11 @@ def main():
     threading.Thread(target=server.serve_forever, daemon=True).start()
     url = f"http://127.0.0.1:{server.server_port}/"
     with sync_playwright() as p:
-        browser = p.chromium.launch(channel="chrome")
+        browser = p.chromium.launch(channel="chrome", args=["--mute-audio"])
         check_build(browser, url)
         print("짓기 OK")
+        check_spectating(browser, url)
+        print("관전과 다음 판 참가 OK")
         for size in SIZES:
             check_home(browser, url, size)
             print(size, "OK")

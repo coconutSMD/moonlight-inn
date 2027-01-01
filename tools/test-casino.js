@@ -10,6 +10,7 @@ const names = ['CASINO_LEVELS', 'CASINO', 'INN_SERVICES', 'LAST_BUILDABLE_INN', 
   'keepCasinoPurse', 'casinoGuestSeat', 'seotdaPlayers', 'seotdaContacts', 'seotdaReady', 'countSeotdaHand', 'startCasinoBowls', 'gamblerOpen', 'settleGambler', 'takeGamblerPot',
   'canBuildCasino', 'startCasinoConstruction', 'finishBuilding', 'finishDueWork', 'SEOTDA_TYPES', 'SEOTDA_GUESTS', 'SEOTDA_DECK', 'SEOTDA_RANK', 'seotdaValue', 'seotdaName',
   'seotdaSeat', 'emptySeotdaSeat', 'newSeotda', 'seotdaAlive', 'paySeotda', 'seotdaOptions', 'actSeotda', 'seotdaBrain', 'seotdaPonder', 'seotdaPots', 'seotdaHand', 'staffBath', 'nextServiceRate'];
+names.push('guestSeotdaTable','advanceGuestSeotda','SEOTDA_COMBOS','SEOTDA_COMBO_TOP');
 const G = new Function(logic + '\nreturn {' + names.filter(n => n !== 'nextServiceRate').join(',') + ',set state(v){state=v;},get state(){return state;}};')();
 const { SEOTDA_DECK, seotdaValue, seotdaName, seotdaSeat, newSeotda, seotdaHand, seotdaBrain, seotdaPonder, seotdaOptions, seotdaPots, SEOTDA_TYPES, SEOTDA_GUESTS } = G;
 const HOUR = 3600000, NOW = 1798700000000;
@@ -35,9 +36,42 @@ assert.deepEqual(SEOTDA_DECK.filter(c => c.k).map(c => c.n), [1, 3, 8]);
   assert.equal(files.size, 41);
   assert(!html.includes('.cz-c.mine::after'));
 }
-const order = [[card(3, 1), card(8, 1)], [card(1, 1), card(8, 1)], [card(10), card(10)], [card(1), card(1)], [card(4), card(5)], [card(7), card(8)], [card(4), card(6)]];
-assert.deepEqual(order.map(c => seotdaName(...c)), ['38광땡', '18광땡', '10땡', '1땡', '9끗', '5끗', '0끗']);
+const pairs = [[1, 2, '알리'], [1, 4, '독사'], [1, 9, '구삥'], [1, 10, '장삥'], [4, 10, '장사'], [4, 6, '세륙']];
+// 첫 패를 받으면 각 조합을 완성하는 월만 보인다. 일반 패와 광이 같은 월이어도 구별한다.
+const guide = new Function('game', 'const {SEOTDA_DECK, SEOTDA_COMBOS, SEOTDA_COMBO_TOP, seotdaValue, seotdaName}=game;\n'
+  + html.slice(html.indexOf('function seotdaHint('), html.indexOf('// 섯다 한 자리.')) + '\nreturn seotdaHint;')(G);
+for (const first of SEOTDA_DECK) {
+  const strip = guide([first]);
+  assert(!strip.includes('aria-current'));
+  const cells = [...strip.matchAll(/<span[^>]*>(.*?)<\/span>/g)].map(m => m[1]);
+  assert.deepEqual(cells.map(s => s.replace(/<i[^>]*>\d+<\/i>/g, '')), ['광땡', '땡', ...pairs.map(p => p[2]), '끗']);
+  const needed = cells.map(s => [...s.matchAll(/aria-label="(\d+[광월])"/g)].map(m => m[1]));
+  assert.deepEqual(needed, [
+    first.k ? [1, 3, 8].filter(n => n !== first.n).map(n => n + '광') : [], [first.n + '월'],
+    ...pairs.map(([x, y]) => x === first.n ? [y + '월'] : y === first.n ? [x + '월'] : []), []
+  ]);
+}
+const order = [[card(3, 1), card(8, 1)], [card(1, 1), card(8, 1)], [card(10), card(10)], [card(1), card(1)],
+  ...pairs.map(([a, b]) => [card(a), card(b)]), [card(4), card(5)], [card(7), card(8)], [card(2), card(8)]];
+assert.deepEqual(order.map(c => seotdaName(...c)), ['38광땡', '18광땡', '10땡', '1땡', ...pairs.map(p => p[2]), '9끗', '5끗', '0끗']);
 order.slice(1).forEach((c, i) => assert.ok(seotdaValue(...order[i]) > seotdaValue(...c)));
+order.slice(1).forEach((c, i) => assert.ok(G.SEOTDA_RANK[seotdaValue(...order[i])] > G.SEOTDA_RANK[seotdaValue(...c)]));
+const counts = new Map();
+for (const [i, a] of SEOTDA_DECK.entries()) for (const b of SEOTDA_DECK.slice(i + 1)) {
+  const combo = pairs.find(([x, y]) => x === a.n && y === b.n);
+  const name = a.k && b.k ? '' + a.n + b.n + '광땡' : a.n === b.n ? a.n + '땡' : combo?.[2] ?? (a.n + b.n) % 10 + '끗';
+  assert.equal(seotdaName(a, b), name);
+  assert.equal(seotdaName(b, a), name);
+  assert.equal(seotdaValue(a, b), seotdaValue(b, a));
+  const strip = guide([a, b]);
+  assert.equal(strip, guide([b, a]));
+  assert(!strip.includes('<i'));
+  assert.deepEqual([...strip.matchAll(/aria-current="true"><b>(.*?)<\/b>/g)].map(m => m[1]), [name]);
+  counts.set(name, (counts.get(name) || 0) + 1);
+}
+assert.equal([...counts.values()].reduce((a, b) => a + b), 780);
+assert.equal(counts.size, 29);
+for (const [, , name] of pairs) assert.equal(counts.get(name), 16);
 assert.equal(seotdaValue(card(1, 1), card(3, 1)), seotdaValue(card(8, 1), card(1, 1)));
 assert.equal(seotdaName(card(8, 1), card(1, 1)), '18광땡');
 
@@ -53,6 +87,20 @@ assert.deepEqual(pots([4000, true], [2000], [3000]), [{ sum: 6000, ids: [1, 2] }
 const mean = key => Object.values(SEOTDA_TYPES).reduce((sum, t) => sum + t[key], 0) / 6;
 const plain = { bluff: mean('bluff'), max: 1, fold: mean('fold'), trust: mean('trust'), hide: mean('hide'), more: [1, 3] };
 function owner(gold) { return Object.assign(seotdaSeat('me', gold), { type: 'plain', trait: plain }); }
+// 두 사람이 끝까지 콜하면 새 족보는 모두 9끗을 이기고 1땡에는 진다. 실제 판돈 지급까지 본다.
+for (const [x, y, name] of pairs) for (const [a, b, winner] of [[2, 7, 0], [1, 1, 1]]) {
+  const table = newSeotda([owner(5000), seotdaSeat('dor', 5000)]);
+  const hand = seotdaHand(table);
+  assert.equal(hand.next().value.step, 'ante');
+  const deal = [x, a, y, b].map(n => table.deck.splice(table.deck.findIndex(c => c.n === n), 1)[0]);
+  table.deck.push(...deal.reverse());
+  let event;
+  do { event = hand.next(event?.step === 'turn' ? 'call' : 0).value; } while (event.step !== 'end');
+  assert.equal(table.seats[0].hand, name);
+  assert.equal(event.winner, winner);
+  assert.equal(event.got[winner], 1000);
+  assert.equal(table.seats[winner].gold, 5500);
+}
 function play(table, check) {
   const hand = seotdaHand(table);
   const before = table.seats.reduce((sum, p) => sum + p.gold, 0);
@@ -149,19 +197,23 @@ assert.ok(peeks > 1500);
 }
 
 // 너무 자주 접지 않는다: 주인이 매번 하프로 올려도 첫 장에서는 거의 남고, 낮은 패로도 끝까지 따라오는 손님이 있다.
+// 새 족보로 첫 장의 가치 차이가 커져 경계값에 가까워졌다. 같은 25,000판과 기존 비율로 비교한다.
 const folds = { all: 0, first: 0, low: 0, lowStay: 0 };
-for (let n = 0; n < 4000; n++) {
-  const table = newSeotda([owner(30000), guest(), guest(), guest()]);
-  play(table, (t, i) => {
-    if (!i) return seotdaOptions(t, i).canRaise ? 'half' : 'call';
-    const act = seotdaBrain(t, i), low = t.round === 2 && seotdaOptions(t, i).need > 0 && seotdaValue(...t.seats[i].cards) <= 4;
-    if (act === 'die') { folds.all++; if (t.round === 1) folds.first++; }
-    if (low) { folds.low++; if (act !== 'die') folds.lowStay++; }
-    return act;
-  });
-}
-assert.ok(folds.all / 12000 < .5, '손님이 너무 자주 다이한다');
-assert.ok(folds.first / 12000 < .1, '첫 장만 보고 너무 자주 다이한다');
+const foldHands = 25000;
+seeded(173, () => {
+  for (let n = 0; n < foldHands; n++) {
+    const table = newSeotda([owner(30000), guest(), guest(), guest()]);
+    play(table, (t, i) => {
+      if (!i) return seotdaOptions(t, i).canRaise ? 'half' : 'call';
+      const act = seotdaBrain(t, i), low = t.round === 2 && seotdaOptions(t, i).need > 0 && seotdaValue(...t.seats[i].cards) <= 4;
+      if (act === 'die') { folds.all++; if (t.round === 1) folds.first++; }
+      if (low) { folds.low++; if (act !== 'die') folds.lowStay++; }
+      return act;
+    });
+  }
+});
+assert.ok(folds.all / (foldHands * 3) < .5, '손님이 너무 자주 다이한다');
+assert.ok(folds.first / (foldHands * 3) < .1, '첫 장만 보고 너무 자주 다이한다');
 assert.ok(folds.lowStay / folds.low > .12 && folds.lowStay / folds.low < .6, '낮은 패로 따라오는 정도 ' + folds.lowStay / folds.low);
 
 // 아무거나 눌러도 규칙이 지켜진다: 최소 500골드, 올리기 첫 베팅 두 번·둘째 베팅 세 번, 비기면 한 장 승부.
@@ -203,6 +255,35 @@ const everyone = G.GUESTS.map(g => g.id);
 const inn = (over = {}) => normalizeState(Object.assign(G.newState(), { inn: 8, openingCue: '', gold: 20000, boardBuilt: true,
   discovered: [...everyone], guestWorld: { introduced: [...everyone], merchantGuide: 'read' } }, over));
 function normalizeState(s) { return G.normalize(JSON.parse(JSON.stringify(s))); }
+// 입구와 관전에서 같은 판을 이어 받는다. 주인 몫은 다음 판 전까지 0이다.
+{
+  const s=inn({casinoLevel:1}),before=JSON.stringify(s.casino),gold=s.gold;
+  const ids=['solpangu','yeoul','dor'];
+  assert.equal(G.guestSeotdaTable(s,ids.slice(0,1),NOW),null);
+  for(let n=0;n<100;n++){
+    const group=ids.slice(0,2+n%2),live=G.guestSeotdaTable(s,group,NOW);
+    const game=live.G,amount=group.reduce((sum,id)=>sum+G.casinoPurse(s,id,NOW),0);
+    assert.deepEqual(game.seats.filter(p=>!p.away).map(p=>p.id),group);
+    assert.ok(game.pot>=group.length*500);
+    assert.ok(live.action.i>0);
+    let steps=0;
+    while(live.event.step!=='end'){
+      assert.ok(++steps<100);
+      if(live.event.step==='turn')assert.notEqual(live.event.i,0);
+      assert.equal(game.seats[0].cards.length,0);
+      assert.equal(game.pot+game.seats.reduce((sum,p)=>sum+p.gold,0),amount);
+      G.advanceGuestSeotda(live);
+    }
+    const end=live.event;
+    assert.ok(end.winner>0);
+    assert.equal(end.net[0],0);
+    assert.equal(game.seats.reduce((sum,p)=>sum+p.gold,0),amount);
+    G.advanceGuestSeotda(live);
+    assert.equal(live.event,end);
+    assert.equal(s.gold,gold);
+    assert.equal(JSON.stringify(s.casino),before);
+  }
+}
 assert.equal(G.LAST_BUILDABLE_INN, 9);
 {
   const s = G.state = inn();

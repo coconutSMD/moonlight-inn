@@ -13,9 +13,9 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
 <!-- The first screen uses these three fonts; start them with the page instead of after the styles. -->
-<link rel="preload" href="fonts/Paperlogy-4Regular.woff2?h=5829e9dc" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="fonts/Paperlogy-5Medium.woff2?h=d92ec3f3" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="fonts/heading.woff2?h=b3e5d466" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/Paperlogy-4Regular.woff2?h=0a34c954" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/Paperlogy-5Medium.woff2?h=3bb3a9fc" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/heading.woff2?h=ae6d16d4" as="font" type="font/woff2" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Jua&display=swap" rel="stylesheet">
@@ -121,12 +121,12 @@ textarea{
 #world .grass.gust{animation:gust 2.4s steps(24,jump-none) 1}
 @keyframes gust{from{background-position-y:0}to{background-position-y:var(--gend)}}
 /* Gmarket Sans Medium · short labels and figures */
-@font-face{font-family:InnDisplay;src:url(fonts/GmarketSansTTFMedium.woff2?h=870f73f8) format('woff2');font-weight:500;font-display:swap}
-@font-face{font-family:SignHeading;src:url(fonts/heading.woff2?h=b3e5d466) format('woff2');font-display:swap}
-@font-face{font-family:SignCountdown;src:url(fonts/countdown.woff2?h=f12566b4) format('woff2');font-display:swap}
-@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-3Light.woff2?h=cc77baea) format('woff2');font-weight:300;font-display:swap}
-@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-4Regular.woff2?h=5829e9dc) format('woff2');font-weight:400;font-display:swap}
-@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-5Medium.woff2?h=d92ec3f3) format('woff2');font-weight:500;font-display:swap}
+@font-face{font-family:InnDisplay;src:url(fonts/GmarketSansTTFMedium.woff2?h=3224fd4f) format('woff2');font-weight:500;font-display:swap}
+@font-face{font-family:SignHeading;src:url(fonts/heading.woff2?h=ae6d16d4) format('woff2');font-display:swap}
+@font-face{font-family:SignCountdown;src:url(fonts/countdown.woff2?h=597501ee) format('woff2');font-display:swap}
+@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-3Light.woff2?h=01138428) format('woff2');font-weight:300;font-display:swap}
+@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-4Regular.woff2?h=0a34c954) format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-5Medium.woff2?h=3bb3a9fc) format('woff2');font-weight:500;font-display:swap}
 .build-sign{
   position:absolute;left:618px;top:607px;transform:translate(-50%,-100%);width:9.5em;aspect-ratio:264/167;
   background:url(img/build-sign.webp?h=6266943f) center/contain no-repeat;pointer-events:none;
@@ -206,14 +206,14 @@ textarea{
 .cz-fx{z-index:4}.cz-ui{z-index:5}.cz-bk{z-index:9}
 .cz-px{clip-path:polygon(5px 0,calc(100% - 5px) 0,100% 5px,100% calc(100% - 5px),calc(100% - 5px) 100%,5px 100%,0 calc(100% - 5px),0 5px)}
 .cz-pad{inset:10px 10px 92px;border-radius:24px;background:radial-gradient(ellipse at 50% 45%,#487d4c,#275e41 51%,#144234 86%,#0e3329);box-shadow:inset 0 0 36px #021d18,0 0 0 3px #091f17,0 0 0 5px #a6793b,0 6px 9px #120701;overflow:hidden}
-.cz-pad::before,.cz-door::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(45deg,#e8ffaf09 0 1px,#0000 1px 3px),repeating-linear-gradient(-45deg,#05190d12 0 1px,#0000 1px 3px)}
+.cz-pad::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(45deg,#e8ffaf09 0 1px,#0000 1px 3px),repeating-linear-gradient(-45deg,#05190d12 0 1px,#0000 1px 3px)}
 .cz-pad::after{content:"";position:absolute;inset:10px;border:1px solid #d8c88763;outline:1px dashed #cce3ae4a;outline-offset:-5px;border-radius:18px}
 /* 섯다 네 자리. 가로폭이 늘어나도 가운데 판돈과 패를 비워 둔다. */
 .cz-seat{width:364px;height:208px;display:flex;align-items:center;gap:7px;padding:0 7px;isolation:isolate;--seat:url(img/casino/seats/seat.png?h=e351352d);--rim:url(img/casino/seats/rim.png?h=d5576974)}
 .cz-seat::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--seat) center/100% 100% no-repeat;filter:drop-shadow(0 3px 2px #00191075)}
 .cz-seat.r{flex-direction:row-reverse}
 .cz-seat.r::before{transform:scaleX(-1)}
-.cz-seat:is(.tl,.tr){top:calc(25% - 125px)}.cz-seat:is(.bl,.br){bottom:calc(25% - 43px)}
+.cz-seat:is(.tl,.tr){top:calc(25% - 125px - var(--top-lift))}.cz-seat:is(.bl,.br){bottom:calc(25% - 43px + var(--seat-lift))}
 .cz-seat:is(.tl,.bl){left:calc(15% - 128px)}.cz-seat:is(.tr,.br){right:calc(15% - 128px)}
 .cz-seat.cz-focus{--seat:url(img/casino/seats/seat-turn.png?h=7f7df42d);--rim:url(img/casino/seats/rim-turn.png?h=d82f6ba2)}
 .cz-seat.cz-focus::before{filter:drop-shadow(0 3px 2px #00191075) drop-shadow(0 0 6px #ffce4f66)}
@@ -256,7 +256,7 @@ textarea{
 .cz-turn-label{font-size:25px;color:#ffdf8e}.cz-count{font-size:19px}
 .cz-meter{width:132px;height:8px;border-radius:2px;background:#071913;box-shadow:0 0 0 1px #281908,0 0 0 2px #aa7838;overflow:hidden}
 .cz-meter i{display:block;height:100%;background:linear-gradient(#fff19c,#ffb628);transform-origin:left}
-.cz .cz-talk{width:138px;height:64px;padding:0 11px 1px 51px;background:url(img/casino/seats/talk.png?h=fbd73d21) center/100% 100% no-repeat;font-size:20px;color:#fff1ce;text-shadow:0 2px #3b160d;-webkit-text-stroke:.5px currentColor}
+.cz .cz-talk{width:138px;height:68px;padding:0 11px 1px 51px;background:url(img/casino/seats/talk.png?h=fbd73d21) center/contain no-repeat;font-size:20px;color:#fff1ce;text-shadow:0 2px #3b160d;-webkit-text-stroke:.5px currentColor}
 .cz .cz-talk[aria-expanded=true]{background-image:url(img/casino/seats/talk-open.png?h=45cbede2);color:#4f200b;text-shadow:0 1px #fff2a2}
 .cz .cz-talk:disabled{filter:grayscale(.8) brightness(.7);cursor:default}
 .cz .cz-talk:active{transform:translateY(2px);filter:brightness(.84)}
@@ -286,14 +286,14 @@ textarea{
 
 .cz-sm .cz-c{width:40px;height:59px;font-size:25px;border-radius:5px;outline-offset:-5px;outline-width:1px;box-shadow:0 2px 2px #0005}
 .cz-mine{inset:0}.cz-mine>*{position:absolute}
-.cz-hand{left:50%;bottom:calc(25% - 18px);transform:translateX(-50%);gap:13px}
+.cz-hand{left:50%;bottom:calc(25% - 18px + var(--hand-lift));transform:translateX(-50%);gap:13px}
 .cz-hand .open{transform:translateY(-11px);box-shadow:0 0 0 3px #ffe08a,0 12px 10px #0007}
 .cz-hand:has(.open)::before{content:"";position:absolute;top:-20px;left:50px;width:10px;height:10px;transform:rotate(45deg);background:#ffe08a;box-shadow:0 0 0 2px #663b16}
 .cz-hand:has(.open:nth-child(2))::before{left:auto;right:50px}
-.cz-name{left:50%;transform:translateX(-50%);bottom:calc(25% - 55px);display:flex;align-items:center;gap:12px;font-size:24px;color:#ffe08a;text-shadow:0 2px 2px #0009}
+.cz-name{left:50%;transform:translateX(-50%);bottom:calc(25% - 55px + var(--hand-lift));display:flex;align-items:center;gap:12px;font-size:24px;color:#ffe08a;text-shadow:0 2px 2px #0009}
 .cz-fly{z-index:3;pointer-events:none!important}
 .cz-coin{position:absolute;width:34px;height:34px;filter:drop-shadow(0 3px 1px #0007)}
-.cz-pot{left:50%;width:286px;transform:translateX(-50%);top:calc(50% - 104px);pointer-events:none}
+.cz-pot{left:50%;width:286px;transform:translateX(-50%);top:calc(50% - 104px - var(--hand-lift));pointer-events:none}
 .cz-pile{position:absolute;bottom:calc(100% + 4px);width:334px;height:224px;left:50%;transform:translateX(-50%)}
 .cz-emblem{position:absolute;bottom:calc(100% + 83px);left:50%;transform:translateX(-50%);color:#f9d89085;letter-spacing:5px;text-align:center;font-size:17px}
 .cz-emblem svg{display:block;margin:auto;width:90px;height:69px}
@@ -348,17 +348,17 @@ textarea{
 .cz :is(.cz-acts,.cz-g) .cz-x>span{padding-top:2px}
 .cz :is(.cz-acts,.cz-g) .cz-x b:not(:has(small)){transform:translateY(1px)}
 /* 말풍선 */
-.cz-say{width:max-content;max-width:344px;min-width:132px;min-height:54px;padding:12px 44px 10px 17px;display:grid;align-items:center;text-align:center;color:#3b2114;font:500 18px/1.3 Paperlogy,sans-serif;isolation:isolate;filter:drop-shadow(0 3px 2px #00150988);--paper:url(img/casino/seats/say.png?h=2d42847c);--tip:url(img/casino/seats/tail.png?h=1324f049)}
+.cz-say{width:max-content;max-width:330px;min-width:132px;min-height:54px;padding:8px 44px 7px 17px;display:grid;align-items:center;text-align:center;color:#3b2114;font:500 18px/1.25 Paperlogy,sans-serif;isolation:isolate;filter:drop-shadow(0 3px 2px #00150988);--paper:url(img/casino/seats/say.png?h=2d42847c);--tip:url(img/casino/seats/tail.png?h=1324f049)}
 .cz-say::before{content:"";position:absolute;inset:0;z-index:-1;border-image:var(--paper) 24 90 32 32 fill / 12px 45px 16px 16px stretch}
 .cz-say::after{content:"";position:absolute;width:18px;height:15px;background:var(--tip) center/100% 100% no-repeat}
-.cz-say:is(.tl,.tr){top:calc(25% + 93px)}.cz-say:is(.bl,.br){bottom:calc(25% + 175px)}
-.cz-say:is(.tl,.bl){left:calc(15% - 118px)}.cz-say:is(.tr,.br){right:calc(15% - 118px)}
+.cz-say:is(.tl,.tr){top:calc(25% + 93px - var(--top-lift))}.cz-say:is(.bl,.br){bottom:calc(25% + 175px + var(--seat-lift))}
+.cz-say:is(.tl,.bl){left:calc(15% - 96px)}.cz-say:is(.tr,.br){right:calc(15% - 96px)}
 .cz-say:is(.tl,.tr)::after{bottom:calc(100% - 7px);transform:scaleY(-1)}
 .cz-say:is(.bl,.br)::after{top:calc(100% - 7px)}
-.cz-say:is(.tl,.bl)::after{left:59px}.cz-say:is(.tr,.br)::after{right:59px}
+.cz-say:is(.tl,.bl)::after{left:37px}.cz-say:is(.tr,.br)::after{right:37px}
 .cz-say.bl{--paper:url(img/casino/seats/say-me.png?h=132f245a);--tip:url(img/casino/seats/tail-me.png?h=3dc714c2)}
 /* 말 고르기는 내 초상화 한 줄만 덮어 손님 패, 시간, 베팅을 모두 남긴다. */
-.cz-list{left:calc(15% - 131px);bottom:calc(25% - 42px);width:161px;padding:4px;background:#25110c;box-shadow:inset 0 0 0 2px #bd8d44,0 4px 10px #0008;border-radius:9px;display:grid;gap:4px}
+.cz-list{left:calc(15% - 131px);bottom:calc(25% - 42px + var(--seat-lift));width:161px;padding:4px;background:#25110c;box-shadow:inset 0 0 0 2px #bd8d44,0 4px 10px #0008;border-radius:9px;display:grid;gap:4px}
 .cz-fx:has(.cz-list) .cz-say:is(.tl,.bl){visibility:hidden}
 .cz-t:has(.cz-list) .cz-seat.bl.cz-first::after{visibility:hidden}
 .cz .cz-list button{height:64px;white-space:nowrap;background:url(img/casino/seats/reply.png?h=bbebbf59) center/100% 100% no-repeat;color:#fff0c4;font:500 16px Paperlogy,sans-serif;text-shadow:0 2px #341708}
@@ -381,12 +381,12 @@ textarea{
 /* 섯다 하단 8종. 양쪽 아이콘과 매화는 원본의 절반 크기로 두고 가운데만 늘린다. */
 .cz-x.tool[data-cz=leave]{--cz-art:url(img/casino/buttons/leave.png?h=d5abdb95)}
 .cz-x.tool[data-cz=book]{--cz-art:url(img/casino/buttons/book.png?h=d8524af1)}
-.cz-x[data-cz=act][data-id=die]{--cz-art:url(img/casino/buttons/die.png?h=5bd58fd4)}
-.cz-x[data-cz=act][data-id=check]{--cz-art:url(img/casino/buttons/check.png?h=a5331a77)}
-.cz-x[data-cz=act][data-id=call]{--cz-art:url(img/casino/buttons/call.png?h=2f6f49ea)}
-.cz-x[data-cz=act][data-id=quarter]{--cz-art:url(img/casino/buttons/quarter.png?h=b814b6a0)}
-.cz-x[data-cz=act][data-id=half]{--cz-art:url(img/casino/buttons/half.png?h=3735442a)}
-.cz-x[data-cz=act][data-id=allin]{--cz-art:url(img/casino/buttons/allin.png?h=6525530b)}
+:is(.cz-x[data-cz=act],.cz-how b)[data-id=die]{--cz-art:url(img/casino/buttons/die.png?h=5bd58fd4)}
+:is(.cz-x[data-cz=act],.cz-how b)[data-id=check]{--cz-art:url(img/casino/buttons/check.png?h=a5331a77)}
+:is(.cz-x[data-cz=act],.cz-how b)[data-id=call]{--cz-art:url(img/casino/buttons/call.png?h=2f6f49ea)}
+:is(.cz-x[data-cz=act],.cz-how b)[data-id=quarter]{--cz-art:url(img/casino/buttons/quarter.png?h=b814b6a0)}
+:is(.cz-x[data-cz=act],.cz-how b)[data-id=half]{--cz-art:url(img/casino/buttons/half.png?h=3735442a)}
+:is(.cz-x[data-cz=act],.cz-how b)[data-id=allin]{--cz-art:url(img/casino/buttons/allin.png?h=6525530b)}
 .cz .cz-x:is(.tool,[data-cz=act],[data-cz=next]){padding:0;background:none;clip-path:none;isolation:isolate;color:#fff1ce;text-shadow:0 2px 0 #3b160d}
 .cz .cz-x.tool{padding:0 12px;background:var(--cz-art) center/100% 100% no-repeat}
 .cz .cz-x[data-cz=next]{background:url(img/casino/result/next.png?h=1ada860a) center/100% 100% no-repeat;color:#43200a;text-shadow:0 1px #ffe6a2}
@@ -404,24 +404,21 @@ textarea{
 .cz .cz-x[data-id=allin]{color:#ffe491}
 .cz .cz-x:is(.tool,[data-cz=act],[data-cz=next]):enabled:active{transform:translateY(2px);filter:brightness(.84)}
 .cz-x[disabled]{filter:grayscale(.75) brightness(.6);cursor:default}
-.cz .cz-x.top{height:64px;width:96px;top:10px;right:24px}
-.cz .cz-x.top+.cz-x.top{right:128px}
-.cz .cz-x.top+.cz-x.top+.cz-x.top{right:232px;width:132px}
-.cz-x.top b{font-size:19px}
-.cz .cz-x.call-in{height:64px}
+.cz .cz-x.call-in{height:68px}
 .cz-x.call-in b{font-size:19px}
 /* 펼 패 고르기와 한 장 승부 */
 /* 화면이 판보다 넓으면 양옆까지 덮는다. */
 .cz-shade{inset:0;background:#06140cc4;box-shadow:0 0 0 100vmax #06140cc4}
 .cz-shade.deep{background:#06140cf0;box-shadow:0 0 0 100vmax #06140cf0}
-.cz-pick-title{left:0;right:0;top:calc(50% - 248px);text-align:center;font-size:31px;color:#ffe9a8}
-.cz-pick{left:50%;top:calc(50% - 168px);gap:44px;transform:translateX(-50%)}
+.cz-pick-title{left:0;right:0;top:calc(50% - var(--pick-half,167px) - 80px);text-align:center;font-size:31px;color:#ffe9a8}
+.cz-pick{left:50%;top:50%;gap:44px;transform:translate(-50%,-50%) scale(var(--pick-scale,1))}
 .cz-pick .cz-c{width:226px;height:334px;border-radius:18px;font-size:140px}
 .cz .cz-pick button{transition:transform .15s;filter:brightness(.62);border-radius:18px;transform:translateY(22px)}
 .cz .cz-pick button.on{filter:none;transform:none;box-shadow:0 0 0 6px #ffe08a}
-.cz-open{left:calc(50% - 120px);width:240px;top:calc(50% + 238px)}
+.cz-open{left:calc(50% - 120px);width:240px;top:calc(50% + var(--pick-half,167px) + 70px)}
 /* 고르는 동안에도 남은 시간과 말풍선은 어두운 막 위에 보인다. */
 .cz-choosing :is(.cz-seat.bl,.cz-fx){z-index:6}
+.cz-choosing .cz-mine{visibility:hidden}
 .cz-duel-title{left:0;right:0;top:calc(50% - 276px);text-align:center;font-size:82px;color:#ffe27f;text-shadow:0 6px 0 #3a1420}
 .cz-duel{left:0;right:0;top:calc(50% - 144px);display:flex;justify-content:center;gap:120px}
 .cz-duel>div{position:relative}
@@ -437,7 +434,7 @@ textarea{
 .cz-phone{left:50%;top:calc(50% - 326px);width:384px;height:652px;transform:translateX(-50%);background:#2a1730;border-radius:42px;padding:14px;box-shadow:inset 0 0 0 4px #c18a44,inset 0 0 0 7px #160a1a,0 20px 40px #000c}
 .cz-phone>div{height:100%;border-radius:29px;overflow:hidden;background:#fbf3df;color:#3b2114;display:flex;flex-direction:column;font:500 20px/1.4 Paperlogy,sans-serif}
 .cz .cz-phone header{height:72px;flex:none;display:flex;align-items:center;justify-content:flex-start;gap:12px;padding:0 6px 0 18px;box-shadow:none;background:#6a1f30;color:#fdf1d0;font-size:23px}
-.cz-phone header button{width:64px;height:64px;font-size:28px}
+.cz-phone header button{width:68px;height:68px;font-size:28px}
 .cz-phone header button:first-child{margin-left:-12px;margin-right:-8px}
 .cz-phone header button:last-child{margin-left:auto}
 .cz-contacts{flex:1;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#c9a977 #0000}
@@ -456,42 +453,146 @@ textarea{
 .cz .cz-phone footer button{flex:1;height:66px;background:#2b6b43;color:#fff6d8;border-radius:12px;font-size:21px}
 .cz .cz-phone footer p+button{flex:none;width:92px}
 /* 규칙 책 */
-.cz-book{left:calc(50% - 550px);width:1100px;top:calc(50% - 314px);height:628px;background:#f6e7c1;color:#3b2114;border-radius:14px;box-shadow:inset 0 0 0 5px #c18a44,inset 0 0 0 9px #f6e7c1,inset 0 0 0 10px #d8b980,0 14px 24px #000a;font:500 18px/1.35 Paperlogy,sans-serif}
+.cz-book{left:50%;top:50%;transform:translate(-50%,-50%);width:1120px;height:630px;background:#073b28 url(img/casino/lobby/book.webp?h=29704a35) center/cover no-repeat;color:#fff3d7;box-shadow:0 12px 28px #000a;font:500 19px/1.4 Paperlogy,sans-serif;text-shadow:0 2px 2px #07120b99;text-align:center}
 .cz-book>*{position:absolute}
-.cz-tabs{left:30px;top:22px;display:flex;gap:8px}
-.cz .cz-tabs button{height:64px;padding:0 28px;font:22px var(--ui-accent);border-radius:9px;background:#e4cc97;color:#6b4a2c}
-.cz .cz-tabs button.on{background:#2b6b43;color:#fff6d8}
-.cz .cz-shut{right:24px;top:20px;width:66px;height:66px;background:var(--wf-close) center/contain no-repeat}
-.cz-steps{left:34px;right:34px;top:100px;display:grid;grid-template-columns:repeat(5,1fr);gap:14px}
-.cz-steps>div{height:216px;background:#2b6b43;color:#fff6d8;border-radius:10px;position:relative;text-align:center;font-size:19px;padding:122px 10px 0}
-.cz-steps em{position:absolute;left:12px;top:10px;font:20px var(--ui-accent);color:#ffe08a}
-.cz-steps .cz-cards{position:absolute;left:0;right:0;top:36px;justify-content:center;align-items:center;height:72px}
-.cz-steps .cz-c{width:46px;height:68px;font-size:28px}
-.cz-steps svg{width:44px}.cz-steps img{width:50px}
-.cz-how{left:34px;right:34px;top:336px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px 14px}
-.cz-how>div{display:flex;gap:12px;align-items:center;height:74px;background:#eed9a8;border-radius:9px;padding:0 14px;line-height:1.3}
-.cz-how b{font:20px var(--ui-accent);flex:none;width:52px}.cz-how svg{width:36px;flex:none}
-.cz-more{left:38px;right:38px;top:524px;display:grid;grid-template-columns:repeat(3,1fr);gap:22px;line-height:1.45}
-.cz-more b{display:block;font:19px var(--ui-accent);margin-bottom:4px;color:#7a2331}
-.cz-rank{left:34px;right:34px;display:flex;align-items:center;justify-content:space-between;border-radius:10px;padding:0 24px}
-.cz .cz-rank h3{font:500 27px var(--ui-accent);width:96px;flex:none;color:inherit}
-.cz-rank>div{text-align:center;font:18px var(--ui-accent)}
-.cz-rank .cz-cards{margin-bottom:9px;justify-content:center;gap:2px}
-.cz-rank.best .cz-cards{margin:0;gap:8px}.cz-rank.best .cz-c{width:88px;height:130px;font-size:55px}
-.cz-rank p{position:absolute;left:120px;right:24px;bottom:13px;font-size:17px;text-align:center;color:#6b4a2c}
+.cz-tabs{top:28px;left:50%;transform:translateX(-50%);display:flex;gap:12px}
+.cz .cz-tabs button{width:202px;height:68px;isolation:isolate;position:relative;font:25px/1 var(--ui-accent);color:#ffe5ac;text-shadow:0 2px #24120a;padding-top:2px;-webkit-text-stroke:.35px}
+.cz .cz-tabs button::before{content:"";position:absolute;inset:2px 0;z-index:-1;border-image:url(img/casino/seats/reply.png?h=bbebbf59) 38 58 fill / 19px 29px stretch}
+.cz .cz-tabs button.on{color:#491b09;text-shadow:0 1px #ffe8ad}
+.cz .cz-tabs button.on::before{border-image:url(img/casino/result/next.png?h=1ada860a) 28 80 fill / 14px 40px stretch}
+.cz .cz-shut{right:5px;top:3px;width:72px;height:72px;background:var(--wf-close) center/contain no-repeat;filter:drop-shadow(0 3px 3px #16070588)}
+.cz :is(.cz-book button,.cz-hint):is(:hover,:focus-visible){filter:brightness(1.12)}
+.cz :is(.cz-book button,.cz-hint):active{filter:brightness(.88)}
+.cz-steps,.cz-how,.cz-more{left:44px;right:44px;display:grid;grid-template-columns:repeat(3,1fr)}
+.cz-steps{top:108px;grid-template-columns:repeat(5,1fr)}
+.cz-steps>div{position:relative}
+.cz-steps>div+div::before{content:"";position:absolute;left:-9px;top:29px;width:13px;height:13px;border:solid #f5cc75;border-width:3px 3px 0 0;transform:rotate(45deg)}
+.cz-steps .cz-cards{justify-content:center;align-items:center;height:78px;margin-bottom:10px}
+.cz-steps .cz-c{width:51px;height:76px;font-size:32px}
+.cz-steps .cz-cards>img{width:66px;filter:drop-shadow(0 4px 2px #001205a6)}
+.cz-chips{width:78px;height:78px;background:#5f1549 url(img/casino/buttons/allin.png?h=6525530b) -3px -3px/186px auto no-repeat;border:2px solid #ecb959;border-radius:50%;box-shadow:0 2px 0 2px #4b1f0a}
+.cz-book strong{font:23px/1.24 var(--ui-accent);color:#ffdc86;-webkit-text-stroke:.35px}
+.cz-steps strong{display:flex;align-items:center;gap:8px;justify-content:center;margin-bottom:5px}
+.cz-steps i{font:17px/24px InnDisplay,sans-serif;width:25px;height:25px;border-radius:50%;background:linear-gradient(#ab3026,#67171b);border:1px solid #faca74;color:#ffeaa9}
+.cz-how{top:300px;height:164px;padding:10px 0;background:linear-gradient(90deg,#011f19ab,#02291eed 50%,#011f19ab);border-block:1px solid #daac588c}
+.cz-how>div{display:flex;align-items:center;padding:0 12px;gap:12px;line-height:1.36;text-align:left}
+.cz-how b{flex:none;width:127px;height:55px;padding:1px 14px 0 44px;background:var(--cz-art) center/contain no-repeat;text-align:center;font:21px/54px var(--ui-accent);color:#fff1d4;text-shadow:0 2px #35140a;-webkit-text-stroke:.4px}
+.cz-how b[data-id=call]{color:#432009;text-shadow:none}
+.cz-more{top:483px}
+.cz-more>div+div{border-left:1px solid #e7c26c66}
+.cz-more strong{display:block;font-size:21px;margin:0 0 7px;color:#ffda88}
+.cz-ranks{inset:105px 37px 69px;display:grid;grid-template-rows:1fr 1fr 1fr 1fr;gap:6px}
+.cz-rank{display:flex;align-items:center;padding:0 8px;border:1px solid #eac17659;border-radius:8px;background:linear-gradient(90deg,#071f1a,#082e23cf)}
+.cz-rank.lights{background:linear-gradient(100deg,#5d1917ec,#461a18e6 65%,#3d1415eb);border-color:#fbc073a6}
+.cz-rank.special{background:linear-gradient(90deg,#17264af2,#13203bea);border-color:#c0b78591}
+.cz .cz-rank h3{width:126px;flex:none;font:25px/1.2 var(--ui-accent);border-right:1px solid #e5bb637a;color:#ffda87;margin-right:7px}
+.cz-rank h3 small{display:block;font:500 17px/1.4 Paperlogy,sans-serif;color:#ffecc4;margin-top:6px}
+.cz-combo{text-align:center;display:flex;flex-direction:column;flex:1;align-items:center;justify-content:center;height:calc(100% - 6px);gap:6px;min-width:0}
+.cz-combo .cz-cards{gap:3px}
+.cz-rank .cz-c b{font-size:16px}
+.cz-combo strong{font-size:19px;color:#fff3d7}
+.cz-rank.lights .cz-combo{flex-direction:row;gap:16px}
+.cz-rank.lights .cz-c{width:56px;height:83px;font-size:35px}
+.cz-rank.lights .cz-c b{font-size:19px}
+.cz-rank.lights strong{font-size:24px}
+.cz-rank.lights .cz-combo:first-of-type strong{color:#ffdd7a}
+.cz-rank.lights>i{font:28px/1 InnDisplay,sans-serif;color:#ffda92}
+.cz-rank.special .cz-combo+.cz-combo{position:relative}
+.cz-rank.special .cz-combo+.cz-combo::before{content:"";position:absolute;top:23%;bottom:23%;left:0;width:1px;background:#ffe4aa3b}
+.cz-rank.special strong{color:#ffdf96;font-size:21px}
+.cz-rank .cz-combo.current{border-radius:6px;background:#efaf252b;box-shadow:inset 0 0 0 2px #ffcf59,inset 0 0 16px #ffc53540}
+.cz-rank .cz-combo.current strong{color:#ffe270}
+.cz-direction{bottom:30px;left:0;right:0;display:flex;justify-content:center;align-items:center;gap:28px;color:#ffecc2}
+.cz-direction strong{color:#ffe270;font-size:20px}
+/* 여관의 한지 족보. 패를 보며 왼쪽에서 오른쪽으로 읽고, 끝의 매듭으로 접는다. */
+.cz-guide{left:50%;transform:translateX(-50%);bottom:max(81px,25% - 117px);width:min(93%,1150px);height:66px;isolation:isolate;color:#512b14}
+.cz-guide:not([hidden]){display:flex;align-items:center}
+/* 무대가 소수 배율일 때 한지의 9조각 사이로 탁자 색이 비치지 않게 한다. */
+.cz-guide::before{content:"";position:absolute;z-index:-1;inset:5px 0;filter:drop-shadow(0 3px 2px #0e0a06a8);
+  background:linear-gradient(#fcebd1,#fcebd1) center/calc(100% - 30px) calc(100% - 10px) no-repeat;
+  border-image:url(img/casino/seats/say.png?h=2d42847c) 26 92 30 42 fill / 13px 46px 15px 21px stretch}
+/* 광 두 장과 두 자리 월을 위한 폭을 따로 둔다. 이름의 윗여백은 글꼴 안의 아래쪽 빈 공간을 보정한다. */
+.cz .cz-hint{flex:1;height:100%;display:grid;align-items:center;grid-template-columns:66px 1.3fr .86fr repeat(6,1fr) .76fr 66px;padding-left:14px}
+.cz-hint>span{display:flex;position:relative;justify-content:center;align-items:center;gap:3px;height:34px;padding-top:4px;white-space:nowrap;font:21px/1 var(--ui-accent)}
+.cz-hint>span+span::before{content:"";position:absolute;left:0;top:7px;bottom:7px;width:1px;background:#be8f53a8}
+.cz-hint>span.current{margin:0 4px;color:#fff1ba;text-shadow:0 2px #55100b;border-radius:6px;background:linear-gradient(#bb3524,#881a19);box-shadow:0 0 0 2px #f6be54,0 0 0 3px #75250d,inset 0 0 0 2px #79140da1}
+.cz-hint>.current::before,.cz-hint>.current+span::before{display:none}
+.cz-hint b{font-weight:500;-webkit-text-stroke:.3px}
+.cz-hint>small{display:flex;gap:7px;align-items:center;justify-content:center;padding-top:3px;color:#86511e;font-size:17px}
+.cz-hint>small:first-child::after,.cz-hint>small:last-child::before{content:"";width:5px;height:5px;margin-top:-3px;transform:rotate(45deg);background:#b7782d}
+/* 다음 패와 화살표도 각자 자리를 차지해 이름을 가리지 않는다. */
+.cz-hint .possible{color:#8c2412}
+.cz-hint i,.cz-hint .possible::after{order:-1;flex:none;margin-top:-4px}
+.cz-hint i{display:flex;align-items:center;justify-content:center;min-width:22px;height:27px;padding:2px 2px 0;font:17px/1 InnDisplay,sans-serif;color:#fff3c8;background:#18243e;border:1px solid #bb8439;border-radius:4px}
+.cz-hint i.light{height:34px;background:#a11d1b;flex-direction:column-reverse}
+.cz-hint i.light::before{content:"광";font:12px/13px var(--ui-accent);color:#ffdf82}
+.cz-hint .possible::after{content:"";width:5px;height:9px;margin-inline:2px;background:#ac7335;clip-path:polygon(0 0,100% 50%,0 100%)}
+.cz .cz-fold{width:88px;height:100%;display:flex;align-items:center;justify-content:center;padding-right:38px;gap:12px;color:#692413;font-size:22px;position:relative}
+.cz-fold::before{content:"";position:absolute;left:0;height:28px;border-left:1px solid #b27d43}
+.cz-fold::after{content:"";width:11px;height:11px;border:solid currentColor;border-width:0 3px 3px 0;transform:translateY(-3px) rotate(45deg)}
+.cz-guide.compact{width:max-content;bottom:max(81px,25% - 95px)}
+.cz-guide.compact .cz-hint,.cz-guide.compact .cz-fold::before{display:none}
+.cz-guide.compact .cz-fold{width:auto;min-width:162px;padding:4px 55px 0 26px}
+.cz-guide.compact .cz-fold::after{transform:translateY(1px) rotate(225deg)}
+.cz .cz-fold:is(:hover,:focus-visible){color:#b22c1c}
+.cz-choosing .cz-guide{visibility:hidden}
 /* 입구 */
 .cz .cz-title{left:0;right:0;top:28px;text-align:center;font:500 42px/1 var(--ui-accent);color:#ffe08a;text-shadow:0 4px 0 #2a120a;pointer-events:none}
-.cz-door{top:112px;width:532px;height:520px;border-radius:18px;overflow:hidden;text-align:center;box-shadow:inset 0 0 0 4px #c18a44,0 12px 18px #000a}
+.cz-lobby-tools{top:15px;right:44px;display:flex;gap:12px}
+.cz-lobby-tools [data-cz=info]{--cz-art:url(img/casino/lobby/info.png?h=16559652)}
+.cz-lobby-tools [data-cz=leave]{--cz-art:url(img/casino/lobby/leave.png?h=9ebb6199)}
+/* 그림은 174×64 그대로 두고 작은 태블릿을 위해 터치 영역만 위아래 4px씩 넓힌다. */
+.cz-lobby-tools .cz-x{width:174px;height:72px;clip-path:none;padding:2px 29px 0 67px;background:var(--cz-art) center/contain no-repeat;color:#fff2cf;text-shadow:0 2px 0 #32150b}
+.cz-lobby-tools .cz-x>span{clip-path:none;background:none;box-shadow:none}
+.cz-lobby-tools .cz-x b{font-size:23px;line-height:1;-webkit-text-stroke:.6px currentColor}
+.cz-lobby-tools .cz-x:focus-visible{outline:2px solid #ffdf87;outline-offset:2px}
+@media (hover:hover){.cz-lobby-tools .cz-x:hover{filter:brightness(1.12)}}
+.cz-lobby-tools .cz-x:active{transform:translateY(2px);filter:brightness(.86)}
+.cz .cz-x[data-cz=upgrade]{left:44px;top:15px;width:174px;height:72px}
+.cz-x[data-cz=upgrade] b{font-size:19px}
+.cz-door{top:104px;width:532px;height:532px;text-align:center;background:center/contain no-repeat;text-shadow:0 2px 2px #180b08}
+.cz-door::before{content:"";position:absolute;inset:12px;border-radius:13px;box-shadow:0 17px 19px #000a;background:var(--felt);z-index:-1}
 .cz-door>*{position:absolute;left:0;right:0}
-.cz-door.cz-felt{left:44px;background:radial-gradient(circle at 50% 38%,#418d5a,#1d5033)}
-.cz-door.cz-wine{right:44px;background:radial-gradient(circle at 50% 38%,#8a2c42,#451322)}
-.cz .cz-door h2{font:500 40px/1 var(--ui-accent);top:34px;color:#ffe9b0}
-.cz-door .cz-cards{top:116px;justify-content:center;gap:0}
+.cz-door.cz-felt{left:44px;--felt:#06382c;background-image:url(img/casino/lobby/felt.webp?h=cf6af9ca)}
+.cz-door.cz-wine{right:44px;--felt:#470f21;background-image:url(img/casino/lobby/wine.webp?h=92bc050b)}
+.cz .cz-door h2{font:500 40px/1 var(--ui-accent);top:38px;color:#ffebac;text-shadow:0 3px #5c260c,0 5px 6px #190b05;display:flex;justify-content:center;align-items:center;gap:20px}
+.cz-door h2::before,.cz-door h2::after{content:"";width:9px;height:9px;transform:rotate(45deg);background:#ffdb7c;box-shadow:0 0 0 2px #7c421a}
+.cz-door .cz-cards{top:91px;justify-content:center;gap:0}
+.cz-door .cz-c{width:99px;height:147px;font-size:62px}
 .cz-door .cz-c:first-child{transform:rotate(-9deg) translate(8px,6px)}.cz-door .cz-c:last-child{transform:rotate(9deg) translate(-8px,6px)}
-.cz-door .cz-guests{top:322px;display:flex;justify-content:center;gap:12px;height:50px}
-.cz-door .cz-cups{top:176px;display:flex;justify-content:center;gap:4px;align-items:flex-end}
-.cz-door .cz-go{left:96px;right:96px;bottom:32px}
-.cz-go .cz-x b{text-align:center}
+.cz-door .cz-cups{top:162px;display:flex;justify-content:center;gap:4px;align-items:flex-end}
+.cz-door .cz-cups img{filter:drop-shadow(0 7px 5px #220617)}
+.cz-door .cz-go{left:54px;right:54px;bottom:26px}
+.cz-go .cz-x.call{height:90px;clip-path:none;padding:0 61px 2px 92px;background:url(img/casino/lobby/join.png?h=81270ff2) center/contain no-repeat;color:#431b07;text-shadow:0 1px #ffe6a2}
+.cz-go .cz-x>span{clip-path:none;background:none;box-shadow:none}
+.cz-go .cz-x b{font-size:26px;text-align:center;line-height:1;-webkit-text-stroke:.65px}
+.cz-go .cz-x small{font-size:17px;margin-top:6px;-webkit-text-stroke:.25px}
+.cz-go .cz-x:focus-visible{outline:2px solid #ffdf87;outline-offset:2px}
+@media(hover:hover){.cz-go .cz-x:enabled:hover{filter:brightness(1.08)}}
+.cz-go .cz-x:enabled:active{transform:translateY(2px);filter:brightness(.86)}
+.cz-live{top:264px;display:flex;justify-content:center;align-items:center;gap:11px;color:#c3ffdc;font-size:19px}
+.cz-live::before,.cz-live::after{content:"";width:55px;height:1px;background:linear-gradient(90deg,transparent,#e4bd71)}
+.cz-live::after{transform:rotate(180deg)}
+.cz-live strong{font-weight:500;display:flex;align-items:center;gap:8px}
+.cz-live strong::before{content:"";width:9px;height:9px;border-radius:50%;background:#b9a58c}
+.cz-live.playing strong::before{background:#8affaa;box-shadow:0 0 8px #6dff9e}
+.cz-live span{display:flex;align-items:center;gap:5px;border-left:1px solid #cead70a3;padding-left:13px;color:#ffe199}
+.cz-live img{width:20px;height:20px}
+.cz-door .cz-guests{top:299px;display:flex;justify-content:center;gap:8px}
+.cz-roster{display:grid;justify-items:center;align-content:start;gap:4px;width:126px;font-size:18px;color:#ffefc5}
+.cz-roster .cz-av{position:relative;width:63px;height:63px;padding:6px;background:radial-gradient(#c19761,#59301c)}
+.cz-roster:nth-child(2) .cz-av{background:radial-gradient(#799bb2,#18344a)}
+.cz-roster:nth-child(3) .cz-av{background:radial-gradient(#bb9fde,#462454)}
+.cz-roster .cz-av::after{content:"";position:absolute;inset:0;background:url(img/casino/seats/rim.png?h=d5576974) center/contain no-repeat}
+.cz-roster.active .cz-av::after{background-image:url(img/casino/seats/rim-turn.png?h=d82f6ba2);filter:drop-shadow(0 0 4px #ffbe39)}
+.cz-roster small{color:#b2d6bf;font-size:16px;white-space:nowrap}
+.cz-roster.active small{color:#ffe186}
+.cz-roster.folded{opacity:.62}
+.cz-observing .cz-talk,.cz-observing .cz-call-in{display:none}
+.cz-observing .cz-seat.bl .cz-mark{height:auto;text-align:center;line-height:1.45}
+.cz-watch-note{left:218px;right:10px;bottom:11px;height:64px;display:flex;justify-content:center;align-items:center;gap:15px;font-size:21px;color:#ffebbe}
+.cz-watch-note img{width:26px;height:26px}
+.cz-watch-note b{color:#ffdc7c;font-weight:500;display:flex;align-items:center;gap:6px}
 .cz-pot .cz-av{width:84px;height:84px;padding:7px;box-shadow:0 0 0 4px #c18a44}
 @media(prefers-reduced-motion:no-preference){
   .cz-turn{animation:cz-turn .36s cubic-bezier(.2,.7,.3,1)}
@@ -2612,8 +2713,8 @@ body:has(#device-gate:not([hidden])) .mm-pop{display:none}
 .field-open{position:absolute;inset:0;width:100%;height:100%;border-radius:4px}
 
 /* Guestbook. The game keeps its own header and navigation around the open book. */
-@font-face{font-family:GuestbookSerif;src:url(fonts/guestbook-serif.woff2?h=ec2ed174) format('woff2');font-display:swap}
-@font-face{font-family:GuestbookSans;src:url(fonts/guestbook-sans.woff2?h=bd7f056a) format('woff2');font-display:swap}
+@font-face{font-family:GuestbookSerif;src:url(fonts/guestbook-serif.woff2?h=0ca6174d) format('woff2');font-display:swap}
+@font-face{font-family:GuestbookSans;src:url(fonts/guestbook-sans.woff2?h=f6262c44) format('woff2');font-display:swap}
 @font-face{font-family:MemomentKkukkukk;src:url(fonts/dodoring-letter.woff2?h=f064e0de) format('woff2');font-display:swap}
 body.page #view.reading{
   --book-grain:url(img/guestbook/paper.webp?h=b3a7c065);
@@ -7367,7 +7468,7 @@ const PUBLIC=EDITION==='public';
 function assetKey(url){url=url.replace(/^https:\/\/moonlight-inn-images-test\.coconutsmd\.workers\.dev\/[0-9a-f]{16}\//,'');return url.startsWith('../')?url.slice(3):url;}
 // 공개판은 개업이 1.0이고 올릴 때마다 1.1, 1.2…로 오른다. 개발판은 공개판을 올릴 때마다 1.0으로 돌아가
 // 그 공개판과 같은 게임에서 다시 시작하고, 다음 공개판에는 개발판 1.0부터 마지막 버전까지의 내용이 들어간다.
-const PUBLIC_VERSION='1.9.5',DEV_VERSION='2.11';
+const PUBLIC_VERSION='1.9.5',DEV_VERSION='2.12';
 // 개업 이후의 저장만 공개판에서 이어 한다. 올리면 공개판 진행 기록이 한 번 모두 새로 시작된다.
 const SAVE_SEASON=1;
 const RES=['gold','food','wood','herb','ore'];
@@ -9521,6 +9622,11 @@ function chamusaeBook(s){
 // 업데이트 뉴스는 최신 기사가 맨 위.
 /* DEV_ONLY_START */
 const DEV_NEWS=[
+  {v:'2.12',id:'dev-p1.9.5-v2.12',date:'2027.01.01',time:'16:29',sections:[
+    {title:'카지노 입구',notes:['놀이 선택창과 시작 버튼을 새로 꾸몄어요. 섯다를 치고 있는 손님과 현재 판돈을 입구에서 볼 수 있어요.','진행 중인 판에 들어가면 먼저 구경해요. 참가비는 다음 판에 내 패를 받을 때부터 내요.']},
+    {title:'섯다 족보',notes:['알리, 독사, 구삥, 장삥, 장사, 세륙이 추가됐어요. 여섯 족보는 땡보다 낮고 9끗보다 높아요.','첫 패 아래에서 어떤 숫자가 나오면 어떤 족보가 되는지 볼 수 있어요. 두 장이 모이면 내 족보가 붉은색으로 표시돼요.','족보를 누르면 남은 시간이 멈추고 전체 족보가 열려요. 오른쪽 화살표로 한 줄 족보를 접고 펼 수 있어요.']},
+    {title:'패 선택',notes:['상대에게 보여 줄 패를 고를 때 같은 패가 두 번 보이거나 손님 자리를 가리던 문제를 고쳤어요.']}
+  ]},
   {v:'2.11',id:'dev-p1.9.5-v2.11',date:'2027.01.01',time:'16:11',sections:[
     {title:'여관 주인의 옷장',notes:['표정을 바꿔도 얼굴형과 피부색은 그대로예요. 머리와 옷을 바꿔도 몸의 크기와 발 위치가 같아요.','진주 머리와 은빛 물결 머리의 윤곽을 다듬고, 모카 케이프의 끈과 치맛단 무늬를 살렸어요.','장갑이 소매 밖으로 튀어나오거나 긴 머리가 책을 가리는 부분을 고쳤어요.']}
   ]},
@@ -11004,7 +11110,14 @@ function startCasinoConstruction(level=state.casinoLevel+1){
 }
 
 // ----- 섯다 -----
-// 1~10이 네 장씩 있고 1·3·8에는 광이 한 장씩 있다. 두 장의 값: 38광땡 > 광땡 > 땡 > 끗(합의 끝자리).
+// 1~10이 네 장씩 있고 1·3·8에는 광이 한 장씩 있다. 광땡 > 땡 > 여섯 조합 > 끗.
+const SEOTDA_COMBOS=[
+  {a:1,b:2,name:'알리'}, {a:1,b:4,name:'독사'}, {a:1,b:9,name:'구삥'},
+  {a:1,b:10,name:'장삥'}, {a:4,b:10,name:'장사'}, {a:4,b:6,name:'세륙'}
+];
+// 0~9는 끗. 10부터 땡 미만은 위 표를 거꾸로 매긴다. 광 한 장도 같은 월로 친다.
+const SEOTDA_COMBO_TOP=9+SEOTDA_COMBOS.length;
+const SEOTDA_PAIRS=new Map(SEOTDA_COMBOS.map(({a,b},i)=>[a*100+b,SEOTDA_COMBO_TOP-i]));
 const SEOTDA_DECK=[];
 for(let n=1;n<=10;n++)for(let i=0;i<4;i++)SEOTDA_DECK.push({n,k:i===0&&[1,3,8].includes(n),id:n*4+i});
 function shuffled(list){
@@ -11012,10 +11125,17 @@ function shuffled(list){
   for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}
   return a;
 }
-function seotdaValue(a,b){return a.k&&b.k?(a.n+b.n===11?1000:900):a.n===b.n?100+a.n:(a.n+b.n)%10;}
+function seotdaValue(a,b){
+  if(a.k&&b.k)return a.n+b.n===11?1000:900;
+  if(a.n===b.n)return 100+a.n;
+  return SEOTDA_PAIRS.get(Math.min(a.n,b.n)*100+Math.max(a.n,b.n))??(a.n+b.n)%10;
+}
+function seotdaRankName(v){
+  return v===1000?'38광땡':v===900?'광땡':v>100?v-100+'땡':v>=10?SEOTDA_COMBOS[SEOTDA_COMBO_TOP-v].name:v+'끗';
+}
 function seotdaName(a,b){
   const v=seotdaValue(a,b);
-  return v===1000?'38광땡':v===900?Math.min(a.n,b.n)+''+Math.max(a.n,b.n)+'광땡':v>100?v-100+'땡':v+'끗';
+  return v===900?'1'+Math.max(a.n,b.n)+'광땡':seotdaRankName(v);
 }
 // 값마다 전체 짝 가운데 몇 등쯤인지(0~1). 비기는 짝은 반만 센다.
 const SEOTDA_RANK=(()=>{
@@ -11253,6 +11373,29 @@ function* seotdaHand(G){
   G.pot=0;G.first=winner;G.seats[winner].won=true;
   rememberSeotda(G,net,winner);
   yield {step:'end',winner,got,net,pot,fought:alive.length>1};
+}
+// 입구와 관전 화면이 같은 판을 이어서 쓴다. 0번은 빈자리라 패와 참가비가 없다.
+function guestSeotdaTable(s,ids,now){
+  if(ids.length<2)return null;
+  const G=newSeotda([emptySeotdaSeat(),...[0,1,2].map(i=>ids[i]?casinoGuestSeat(s,ids[i],now):emptySeotdaSeat())]);
+  const table={G,hand:seotdaHand(G),event:null,action:null,first:1};
+  advanceGuestSeotda(table);
+  table.first=G.first;
+  // 첫 손님의 베팅이 끝난 시점에 입구를 연다.
+  if(table.event.step==='turn')advanceGuestSeotda(table);
+  return table;
+}
+function advanceGuestSeotda(table){
+  if(table.event?.step==='end')return;
+  const {G,hand}=table;
+  table.action=null;
+  for(;;){
+    const e=table.event;
+    const next=hand.next(e?.step==='turn'?seotdaBrain(G,e.i):undefined).value;
+    table.event=next;
+    if(next.step==='acted')table.action=next;
+    if(['turn','opened','show','duel','end'].includes(next.step))return;
+  }
 }
 // 손님의 기분과, 눈썰미가 기억하는 주인의 버릇.
 function rememberSeotda(G,net,winner){
@@ -17323,7 +17466,7 @@ const WORLD={"phases":{"dawn":{"bg":"img/sky/dawn/bg.webp?h=bd87ecd8","top":"#10
 // ===== ASSET HASH START =====
 // tools/prep-assets.py 가 만든 값. 손으로 고치지 말고 도구를 다시 돌린다.
 const ASSET_HASH={"img/items/bat-wing.webp":"f74f3e53","img/items/boar-meat.webp":"dcbe74d4","img/items/bone.webp":"147b8ef5","img/items/borders/border-hero.webp":"fbe3a385","img/items/borders/border-high.webp":"4d4f9d0c","img/items/borders/border-legend.webp":"18de10a6","img/items/borders/border-legendary.webp":"54fd6944","img/items/borders/border-rare.webp":"dae0d267","img/items/borders/border-uncommon.webp":"5958eb5e","img/items/borders/border-unique.webp":"a9ead758","img/items/broken-arrow.webp":"a6e75e33","img/items/crops/blueberry.webp":"e5625b9a","img/items/crops/carrot.webp":"7aa0de53","img/items/crops/corn.webp":"48c45b2a","img/items/crops/eggplant.webp":"37cef832","img/items/crops/flame-chili.webp":"a8414a68","img/items/crops/galaxy-bean.webp":"56d8524e","img/items/crops/ghost-pumpkin.webp":"f74b68ff","img/items/crops/golden-wheat.webp":"f4c78bad","img/items/crops/moonlight-lotus.webp":"d53b99c4","img/items/crops/moonlight-mushroom.webp":"3ea1380e","img/items/crops/phoenix-fruit.webp":"6d52f58b","img/items/crops/potato.webp":"8027bd8d","img/items/crops/pumpkin.webp":"73423568","img/items/crops/radish.webp":"4851a894","img/items/crops/rainbow-corn.webp":"97f23399","img/items/crops/solar-watermelon.webp":"9a3e745f","img/items/crops/starlight-grape.webp":"77477640","img/items/crops/sunset-apple.webp":"320bc307","img/items/crops/sunset-peach.webp":"770bbd19","img/items/crops/sunshine-melon.webp":"7d777973","img/items/crops/sunshine-strawberry.webp":"b95d4f43","img/items/crops/sweet-potato.webp":"dd9aa394","img/items/crops/tomato.webp":"86eed6b8","img/items/crops/twilight-pomegranate.webp":"a4fab417","img/items/goblin-dagger.webp":"48817cb5","img/items/gravel.webp":"b79af797","img/items/leaf.webp":"79e6ed87","img/items/leather.webp":"12abd248","img/items/mana-stone-fragment.webp":"3b184e02","img/items/pebble.webp":"102db566","img/items/rope.webp":"e89bc188","img/items/rusty-key.webp":"8ff28b7c","img/items/skeleton-bone-fragment.webp":"b32f0831","img/items/slime-jelly.webp":"4bcab4a1","img/items/spider-silk.webp":"1a4d430a","img/items/troll-hide.webp":"279d79ed","img/items/twig.webp":"edd6e24c","img/items/venom-stinger.webp":"888a5b48","img/items/wild-mushroom.webp":"9e6d0295","img/items/wolf-tooth.webp":"4cb3d9af","img/items/worn-glove.webp":"50a10c83","img/farm/crops-0.webp":"0d7b9b85","img/farm/crops-1.webp":"a52b7fd8","img/farm/crops-2.webp":"8e56f818","img/farm/crops-3.webp":"9c175c40","img/farm/crops-4.webp":"67f110b3","img/farm/crops-5.webp":"58592b1e","img/farm/crops-6.webp":"18f9c3bf","img/farm/crops-7.webp":"68ae43f1","img/farm/ground.webp":"7a64bcad","img/farm/meadow/basket.webp":"f8bfa76a","img/farm/meadow/decor.webp":"4422dde9","img/farm/meadow/shoot.webp":"9d486029","img/farm/meadow/wheat.webp":"e5cfcb7a","img/farm/meadow/wood.webp":"8cdf0e75","img/farm/still.webp":"98f250ed","img/farm/unknown-seed.webp":"2614c57f","img/farm/wind.webp":"ff7b8cb7","img/guestbook/catalog/anonymous-guest.webp":"46137f7e","img/guestbook/catalog/bag.webp":"54bc5551","img/guestbook/catalog/chest.webp":"7acd99be","img/guestbook/catalog/mushroom-soup.webp":"1b58e33c","img/guestbook/catalog/oakleaf-potion.webp":"a4b8ea3a","img/guestbook/catalog/wooden-cookbook.webp":"d4413820","img/tutorial/bag-items.webp":"c3bcd972","img/tutorial/bathing.webp":"cdc91759","img/tutorial/guest-cards.webp":"0db8839f","img/tutorial/item-sale.webp":"d454b4b7","img/tutorial/merchant-level.webp":"1d96952d","img/tutorial/merchant-loot.webp":"37206ff0","img/tutorial/merchant-shelf.webp":"fdba49d0","img/tutorial/merchant-visit.webp":"119f0df1","img/tutorial/return-gift.webp":"7e9337f1","img/tutorial/spring-hours.webp":"d473d2b6","img/tutorial/walking.webp":"78d61a86","img/restaurant/order-tickets/apple-carrot-juice.webp":"bdc9aefc","img/restaurant/order-tickets/baked-apple.webp":"6e935cc7","img/restaurant/order-tickets/bean-bone-stew.webp":"591548c8","img/restaurant/order-tickets/bean-stew.webp":"7514d1a3","img/restaurant/order-tickets/blueberry-jam.webp":"0f2202de","img/restaurant/order-tickets/blueberry-pudding.webp":"0146f139","img/restaurant/order-tickets/boar-barbecue.webp":"5b283480","img/restaurant/order-tickets/bone-soup.webp":"a6143b28","img/restaurant/order-tickets/braised-radish.webp":"1935e398","img/restaurant/order-tickets/candied-sweet-potato.webp":"7d10e6e6","img/restaurant/order-tickets/carrot-sticks.webp":"e031231e","img/restaurant/order-tickets/chili-stir-fry.webp":"c582e9b6","img/restaurant/order-tickets/chill.webp":"e8b8ca3d","img/restaurant/order-tickets/coin.webp":"88a29548","img/restaurant/order-tickets/cookbook.webp":"ba677bdd","img/restaurant/order-tickets/corn-soup.webp":"6f5420bd","img/restaurant/order-tickets/crate.webp":"8b0db1d5","img/restaurant/order-tickets/eggplant-wing-stir-fry.webp":"a8cbcdbb","img/restaurant/order-tickets/flip.webp":"d02654fc","img/restaurant/order-tickets/frame.webp":"ea5044f6","img/restaurant/order-tickets/fried-bat-wings.webp":"e3facc88","img/restaurant/order-tickets/fruit-shaved-ice.webp":"bf516d6b","img/restaurant/order-tickets/fruit-stew.webp":"a4c360aa","img/restaurant/order-tickets/grape-jelly.webp":"4b15e0b2","img/restaurant/order-tickets/grape-juice.webp":"c423a21f","img/restaurant/order-tickets/grilled-corn.webp":"4b8adc28","img/restaurant/order-tickets/grilled-eggplant.webp":"8989d3e9","img/restaurant/order-tickets/grilled-mushrooms.webp":"fea7287e","img/restaurant/order-tickets/header.webp":"6d5e2600","img/restaurant/order-tickets/lock.webp":"1221cb09","img/restaurant/order-tickets/lotus-set.webp":"c8ecee07","img/restaurant/order-tickets/lotus-tea.webp":"3a728406","img/restaurant/order-tickets/melon-shaved-ice.webp":"f71b3c7d","img/restaurant/order-tickets/mushroom-pudding.webp":"8dca65e5","img/restaurant/order-tickets/mushroom-risotto.webp":"b0a8cd69","img/restaurant/order-tickets/mushroom-skewers.webp":"55c64d1a","img/restaurant/order-tickets/panel-wood.webp":"7ae26fc8","img/restaurant/order-tickets/peach-pie.webp":"e232c119","img/restaurant/order-tickets/pomegranate-jelly.webp":"500f1b06","img/restaurant/order-tickets/popcorn.webp":"e6b3c960","img/restaurant/order-tickets/potato-mushroom-stir-fry.webp":"079fb280","img/restaurant/order-tickets/preserved-peaches.webp":"82a638f8","img/restaurant/order-tickets/pumpkin-pie.webp":"d2a0e75c","img/restaurant/order-tickets/pumpkin-porridge.webp":"959f7db2","img/restaurant/order-tickets/pumpkin-pudding.webp":"a8a75815","img/restaurant/order-tickets/radish-bone-soup.webp":"ab1ab182","img/restaurant/order-tickets/restaurant-lv1.webp":"f4768ff1","img/restaurant/order-tickets/restaurant-lv2-preview.webp":"ae735483","img/restaurant/order-tickets/roasted-fruit.webp":"aedbbdcd","img/restaurant/order-tickets/roasted-pumpkin.webp":"deb0a898","img/restaurant/order-tickets/roasted-sweet-potato.webp":"957c3b73","img/restaurant/order-tickets/shelf-frame.webp":"9944a494","img/restaurant/order-tickets/shelf-plate.webp":"adf6ea00","img/restaurant/order-tickets/shelf-wood.webp":"8cdf0e75","img/restaurant/order-tickets/slime-pudding.webp":"bc7a50eb","img/restaurant/order-tickets/spicy-wing-stir-fry.webp":"449c476c","img/restaurant/order-tickets/steamed-potato.webp":"f627f895","img/restaurant/order-tickets/stir.webp":"9d29bb16","img/restaurant/order-tickets/strawberry-jelly.webp":"a204b92c","img/restaurant/order-tickets/strawberry-skewers.webp":"8d401fc2","img/restaurant/order-tickets/tomato-mushroom-stew.webp":"40525449","img/restaurant/order-tickets/tomato-soup.webp":"6020f710","img/restaurant/order-tickets/upgrade.webp":"0246a528","img/restaurant/order-tickets/watermelon-punch.webp":"040007eb","img/restaurant/order-tickets/watermelon-strawberry-punch.webp":"00029916","img/restaurant/order-tickets/wheat-porridge.webp":"f97f0d6b","img/battle/allies.webp":"1eb56e3f","img/battle/ally-bar.webp":"2ac9d96c","img/battle/ally-bubble.webp":"9f5483af","img/battle/armor-1.webp":"384faba1","img/battle/armor-2.webp":"11ba925f","img/battle/armor-3.webp":"e26c2c9a","img/battle/armor-4.webp":"6968f803","img/battle/armor-5.webp":"4c01b2da","img/battle/armor-6.webp":"0c096ba9","img/battle/armor-7.webp":"fe47e9a6","img/battle/axe-1.webp":"475b49b3","img/battle/axe-2.webp":"7c4d43a8","img/battle/axe-3.webp":"007a52b9","img/battle/axe-4.webp":"79cfa707","img/battle/axe-5.webp":"e1a5fcf6","img/battle/axe-6.webp":"c5d17ef1","img/battle/axe-7.webp":"f1d8d36e","img/battle/board.webp":"11431cb1","img/battle/boulder-1.webp":"c8fc3b44","img/battle/boulder-2.webp":"c9161d90","img/battle/boulder-3.webp":"63a6fdb6","img/battle/boulder-4.webp":"39181282","img/battle/boulder-5.webp":"cb5cbddb","img/battle/bow-1.webp":"47bdc2b6","img/battle/bow-2.webp":"96b27a70","img/battle/bow-3.webp":"842017eb","img/battle/bow-4.webp":"f2eb921f","img/battle/bow-5.webp":"3a598d2f","img/battle/bow-6.webp":"a174acfd","img/battle/bow-7.webp":"22578dfa","img/battle/chests/armor.webp":"54b7c88c","img/battle/chests/weapon.webp":"4ce85d99","img/battle/discard.webp":"93f00b26","img/battle/doping-1.webp":"6b9934ca","img/battle/doping-2.webp":"6829dc95","img/battle/doping-3.webp":"ce60fe76","img/battle/doping-4.webp":"d12195a8","img/battle/doping-5.webp":"238ddd8a","img/battle/enemies-e.json":"d61fa833","img/battle/enemies-e.webp":"aa3401d4","img/battle/enemies.webp":"013d895a","img/battle/focus-1.webp":"0595b869","img/battle/focus-2.webp":"1addbbf9","img/battle/focus-3.webp":"4d64dc89","img/battle/focus-4.webp":"9806a9bf","img/battle/focus-5.webp":"df4acdd7","img/battle/forest.webp":"79dbb874","img/battle/frozen-fx.webp":"aed1b4e6","img/battle/heavyKick-1.webp":"53ab124b","img/battle/heavyKick-2.webp":"c4c0b74b","img/battle/heavyKick-3.webp":"5e59a1e9","img/battle/heavyKick-4.webp":"4ea15826","img/battle/heavyKick-5.webp":"ae119d38","img/battle/heavyPunch-1.webp":"9a8a47aa","img/battle/heavyPunch-2.webp":"24fa5cd7","img/battle/heavyPunch-3.webp":"5b850778","img/battle/heavyPunch-4.webp":"da30eb18","img/battle/heavyPunch-5.webp":"ba4153af","img/battle/heavySwing-1.webp":"c591568e","img/battle/heavySwing-2.webp":"29d858e2","img/battle/heavySwing-3.webp":"221edf7a","img/battle/heavySwing-4.webp":"458dd717","img/battle/heavySwing-5.webp":"d0ab56f0","img/battle/helm-1.webp":"329a653d","img/battle/helm-2.webp":"dd023617","img/battle/helm-3.webp":"5ebc0cef","img/battle/helm-4.webp":"b9475b7b","img/battle/helm-5.webp":"d8a75fee","img/battle/helm-6.webp":"c827a5dd","img/battle/helm-7.webp":"8c2b5e6d","img/battle/home.json":"64c3264e","img/battle/home.webp":"1f3e352a","img/battle/keeper-skills/brace-1.webp":"92b1302c","img/battle/keeper-skills/brace-2.webp":"fbfa419e","img/battle/keeper-skills/brace-3.webp":"d6ceac2c","img/battle/keeper-skills/brace-4.webp":"b5c0e493","img/battle/keeper-skills/brace-5.webp":"a814683a","img/battle/keeper-skills/brace_base.webp":"20c0b1d5","img/battle/keeper-skills/brace_enhanced.webp":"d7f9244c","img/battle/keeper-skills/brace_ultimate.webp":"8995e59a","img/battle/keeper-skills/breathe-1.webp":"338dd035","img/battle/keeper-skills/breathe-2.webp":"994cb96e","img/battle/keeper-skills/breathe-3.webp":"d1dd050e","img/battle/keeper-skills/breathe-4.webp":"d340cffd","img/battle/keeper-skills/breathe-5.webp":"11d9aeee","img/battle/keeper-skills/breathe_base.webp":"f41432ae","img/battle/keeper-skills/breathe_enhanced.webp":"da781f23","img/battle/keeper-skills/breathe_ultimate.webp":"78ca5798","img/battle/keeper-skills/charge-1.webp":"28df6980","img/battle/keeper-skills/charge-2.webp":"1227bf5b","img/battle/keeper-skills/charge-3.webp":"0a170b45","img/battle/keeper-skills/charge-4.webp":"78e15c59","img/battle/keeper-skills/charge-5.webp":"f06b0f05","img/battle/keeper-skills/charge_base.webp":"ed67e9d7","img/battle/keeper-skills/charge_enhanced.webp":"c444980f","img/battle/keeper-skills/charge_ultimate.webp":"107fe38e","img/battle/keeper-skills/cliff-1.webp":"286f060c","img/battle/keeper-skills/cliff-2.webp":"7e08b324","img/battle/keeper-skills/cliff-3.webp":"3fc1f5f6","img/battle/keeper-skills/cliff-4.webp":"0d4f0ffa","img/battle/keeper-skills/cliff-5.webp":"501324d0","img/battle/keeper-skills/cliff_base.webp":"ff410272","img/battle/keeper-skills/cliff_enhanced.webp":"8083dfc2","img/battle/keeper-skills/cliff_ultimate.webp":"aefc37b1","img/battle/keeper-skills/dispirit-1.webp":"7fb0d4e4","img/battle/keeper-skills/dispirit-2.webp":"88bb6573","img/battle/keeper-skills/dispirit-3.webp":"59844775","img/battle/keeper-skills/dispirit-4.webp":"a52ca98a","img/battle/keeper-skills/dispirit-5.webp":"f84ce038","img/battle/keeper-skills/dispirit_base.webp":"9957031e","img/battle/keeper-skills/dispirit_enhanced.webp":"0d402244","img/battle/keeper-skills/dispirit_ultimate.webp":"9729f388","img/battle/keeper-skills/drain-1.webp":"dae1b9a7","img/battle/keeper-skills/drain-2.webp":"c92d5e7f","img/battle/keeper-skills/drain-3.webp":"bdc145d2","img/battle/keeper-skills/drain-4.webp":"508845e2","img/battle/keeper-skills/drain-5.webp":"209ed71c","img/battle/keeper-skills/drain_base.webp":"07576695","img/battle/keeper-skills/drain_enhanced.webp":"e510da97","img/battle/keeper-skills/drain_ultimate.webp":"1dea0e21","img/battle/keeper-skills/expose-1.webp":"13888824","img/battle/keeper-skills/expose-2.webp":"f44c97e0","img/battle/keeper-skills/expose-3.webp":"7686af0e","img/battle/keeper-skills/expose-4.webp":"daea371a","img/battle/keeper-skills/expose-5.webp":"0f535b02","img/battle/keeper-skills/expose_base.webp":"42f2a0c9","img/battle/keeper-skills/expose_enhanced.webp":"73e30742","img/battle/keeper-skills/expose_ultimate.webp":"1a10117a","img/battle/keeper-skills/flurry-1.webp":"b4bb27fa","img/battle/keeper-skills/flurry-2.webp":"08be007d","img/battle/keeper-skills/flurry-3.webp":"05d2417b","img/battle/keeper-skills/flurry-4.webp":"5b5fbcc5","img/battle/keeper-skills/flurry-5.webp":"112c271d","img/battle/keeper-skills/flurry_base.webp":"f1127011","img/battle/keeper-skills/flurry_enhanced.webp":"5711d0e2","img/battle/keeper-skills/flurry_ultimate.webp":"d633e7f1","img/battle/keeper-skills/frames.json":"ad7169a1","img/battle/keeper-skills/glare-1.webp":"6908cea3","img/battle/keeper-skills/glare-2.webp":"9351c239","img/battle/keeper-skills/glare-3.webp":"a13707a8","img/battle/keeper-skills/glare-4.webp":"21855b72","img/battle/keeper-skills/glare-5.webp":"56c4d2bc","img/battle/keeper-skills/glare_base.webp":"b170944e","img/battle/keeper-skills/glare_enhanced.webp":"915976f1","img/battle/keeper-skills/glare_ultimate.webp":"ea27afc6","img/battle/keeper-skills/opening-1.webp":"1364d54d","img/battle/keeper-skills/opening-2.webp":"d9d0b84b","img/battle/keeper-skills/opening-3.webp":"a59b164f","img/battle/keeper-skills/opening-4.webp":"1fd39c81","img/battle/keeper-skills/opening-5.webp":"6c3dcc15","img/battle/keeper-skills/opening_base.webp":"48154226","img/battle/keeper-skills/opening_enhanced.webp":"85933d3a","img/battle/keeper-skills/opening_ultimate.webp":"32f78879","img/battle/keeper-skills/shadow-1.webp":"695fe27d","img/battle/keeper-skills/shadow-2.webp":"750accf1","img/battle/keeper-skills/shadow-3.webp":"b3620d34","img/battle/keeper-skills/shadow-4.webp":"fa88152d","img/battle/keeper-skills/shadow-5.webp":"2b0b88f8","img/battle/keeper-skills/shadow_base.webp":"175a392f","img/battle/keeper-skills/shadow_enhanced.webp":"3346c8f8","img/battle/keeper-skills/shadow_ultimate.webp":"29cf2aaa","img/battle/keeper-skills/soup-1.webp":"7693397b","img/battle/keeper-skills/soup-2.webp":"f2ed9f89","img/battle/keeper-skills/soup-3.webp":"18f6da1f","img/battle/keeper-skills/soup-4.webp":"2c9f58b4","img/battle/keeper-skills/soup-5.webp":"94da3866","img/battle/keeper-skills/soup_base.webp":"bdfe38a7","img/battle/keeper-skills/soup_enhanced.webp":"04091a92","img/battle/keeper-skills/soup_ultimate.webp":"efaafc9b","img/battle/keeper-skills/thorns-1.webp":"ee6ac9a1","img/battle/keeper-skills/thorns-2.webp":"ca2f1c4c","img/battle/keeper-skills/thorns-3.webp":"3736e2d5","img/battle/keeper-skills/thorns-4.webp":"5aa52af1","img/battle/keeper-skills/thorns-5.webp":"048e69ce","img/battle/keeper-skills/thorns_base.webp":"61337277","img/battle/keeper-skills/thorns_enhanced.webp":"4c8c79de","img/battle/keeper-skills/thorns_hit_base.webp":"bc3a6120","img/battle/keeper-skills/thorns_ultimate.webp":"4a48e02a","img/battle/keeper-skills/tiles.webp":"43c8e894","img/battle/keeper-skills/whirl-1.webp":"ce43c930","img/battle/keeper-skills/whirl-2.webp":"40dddc44","img/battle/keeper-skills/whirl-3.webp":"9ad08064","img/battle/keeper-skills/whirl-4.webp":"f6f13492","img/battle/keeper-skills/whirl-5.webp":"8df6a151","img/battle/keeper-skills/whirl_base.webp":"01e8e9b3","img/battle/keeper-skills/whirl_enhanced.webp":"fc7e52a6","img/battle/keeper-skills/whirl_ultimate.webp":"d179dbd8","img/battle/keeper-skills/will-1.webp":"264c2ead","img/battle/keeper-skills/will-2.webp":"2b4327e0","img/battle/keeper-skills/will-3.webp":"858840bb","img/battle/keeper-skills/will-4.webp":"f0803d8c","img/battle/keeper-skills/will-5.webp":"f1c7d91e","img/battle/keeper-skills/will_base.webp":"a0f3e2de","img/battle/keeper-skills/will_enhanced.webp":"124dde48","img/battle/keeper-skills/will_ultimate.webp":"f4e92952","img/battle/keeper-skills/wound-1.webp":"eaa41984","img/battle/keeper-skills/wound-2.webp":"18b590f5","img/battle/keeper-skills/wound-3.webp":"d2b60751","img/battle/keeper-skills/wound-4.webp":"5c7fbf38","img/battle/keeper-skills/wound-5.webp":"8180c9c4","img/battle/keeper-skills/wound_base.webp":"0da256bc","img/battle/keeper-skills/wound_enhanced.webp":"4d1abd4c","img/battle/keeper-skills/wound_tick_base.webp":"58d0e073","img/battle/keeper-skills/wound_ultimate.webp":"3d401e77","img/battle/kick-1.webp":"da988a6d","img/battle/kick-2.webp":"3f474538","img/battle/kick-3.webp":"d86f766f","img/battle/kick-4.webp":"e37989d7","img/battle/kick-5.webp":"4c48e349","img/battle/lunch-1.webp":"8de0bee5","img/battle/lunch-2.webp":"412fe073","img/battle/lunch-3.webp":"c514cdba","img/battle/lunch-4.webp":"2e04d3fe","img/battle/lunch-5.webp":"ddf0d53e","img/battle/magic.webp":"038847cd","img/battle/moongate.webp":"86a1820f","img/battle/overview.json":"96d35e43","img/battle/overview.webp":"a8317b66","img/battle/preparation.json":"0945483d","img/battle/preparation.webp":"ded5473d","img/battle/punch-1.webp":"9b6f3292","img/battle/punch-2.webp":"8e983fc9","img/battle/punch-3.webp":"22d80460","img/battle/punch-4.webp":"e647d7bc","img/battle/punch-5.webp":"3fbca17b","img/battle/queue.webp":"4b653020","img/battle/rest-1.webp":"e4a952c9","img/battle/rest-2.webp":"88fa9283","img/battle/rest-3.webp":"de941a26","img/battle/rest-4.webp":"4b7275bd","img/battle/rest-5.webp":"301ace42","img/battle/route.webp":"4c7e53ef","img/battle/shield-1.webp":"547074a7","img/battle/shield-2.webp":"e235547b","img/battle/shield-3.webp":"3b302083","img/battle/shield-4.webp":"7881b122","img/battle/shield-5.webp":"cb977808","img/battle/shield-6.webp":"4ea44f62","img/battle/shield-7.webp":"fc078a09","img/battle/smash-1.webp":"fe381432","img/battle/smash-2.webp":"4a373f11","img/battle/smash-3.webp":"5e25fcee","img/battle/smash-4.webp":"6f081f7f","img/battle/smash-5.webp":"5d986f2d","img/battle/stone-1.webp":"30711cdc","img/battle/stone-2.webp":"8356ed43","img/battle/stone-3.webp":"7235be29","img/battle/stone-4.webp":"63a7291d","img/battle/stone-5.webp":"91396ea9","img/battle/summon.webp":"e390c42d","img/battle/swing-1.webp":"5e8d9e80","img/battle/swing-2.webp":"3769db57","img/battle/swing-3.webp":"93e52044","img/battle/swing-4.webp":"6bd9a348","img/battle/swing-5.webp":"4dcd8298","img/battle/sword-1.webp":"1444c010","img/battle/sword-2.webp":"cf64e1a8","img/battle/sword-3.webp":"a24f12f1","img/battle/sword-4.webp":"8adfa36f","img/battle/sword-5.webp":"90182fc8","img/battle/sword-6.webp":"22227a51","img/battle/sword-7.webp":"cbb62ad3","img/battle/thrust-1.webp":"09c6792e","img/battle/thrust-2.webp":"d1f33fbc","img/battle/thrust-3.webp":"657a81fc","img/battle/thrust-4.webp":"dc4c23b7","img/battle/thrust-5.webp":"c7e26b64","img/battle/triple-1.webp":"71d562cc","img/battle/triple-2.webp":"bc9525ac","img/battle/triple-3.webp":"5a66f1cb","img/battle/triple-4.webp":"49e6cea7","img/battle/triple-5.webp":"6effcd8c","img/battle/vfx/armor_base.webp":"27a68530","img/battle/vfx/armor_enhanced.webp":"fd3a24ef","img/battle/vfx/armor_high.webp":"1201798a","img/battle/vfx/armor_ultimate.webp":"972c1048","img/battle/vfx/axe_base.webp":"dcef0b9c","img/battle/vfx/axe_enhanced.webp":"f3cf4baa","img/battle/vfx/axe_high.webp":"1d3a5022","img/battle/vfx/axe_ultimate.webp":"8c6f5c91","img/battle/vfx/block_base.webp":"327cf59c","img/battle/vfx/boulder_base.webp":"591a70cd","img/battle/vfx/boulder_enhanced.webp":"3c667452","img/battle/vfx/boulder_ultimate.webp":"4db61e09","img/battle/vfx/bow_base.webp":"5cbe60b0","img/battle/vfx/bow_enhanced.webp":"59480c34","img/battle/vfx/bow_high.webp":"90fdc535","img/battle/vfx/bow_ultimate.webp":"f9ec9202","img/battle/vfx/doping_base.webp":"0e907bf2","img/battle/vfx/doping_enhanced.webp":"253e113f","img/battle/vfx/doping_ultimate.webp":"45682443","img/battle/vfx/enemy_hit_base.webp":"667a347b","img/battle/vfx/focus_base.webp":"87a713d9","img/battle/vfx/focus_enhanced.webp":"54df2ae7","img/battle/vfx/focus_ultimate.webp":"f1be5a4e","img/battle/vfx/frames.json":"9e3e9331","img/battle/vfx/heavyKick_base.webp":"351c1590","img/battle/vfx/heavyKick_enhanced.webp":"87e4ac65","img/battle/vfx/heavyKick_ultimate.webp":"07596023","img/battle/vfx/heavyPunch_base.webp":"a74afeb0","img/battle/vfx/heavyPunch_enhanced.webp":"32a82933","img/battle/vfx/heavyPunch_ultimate.webp":"03ed6599","img/battle/vfx/heavySwing_base.webp":"9bae5a5b","img/battle/vfx/heavySwing_enhanced.webp":"7c682986","img/battle/vfx/heavySwing_ultimate.webp":"ea3b3bd6","img/battle/vfx/helm_base.webp":"2645c618","img/battle/vfx/helm_enhanced.webp":"3e9a408c","img/battle/vfx/helm_high.webp":"2142de5c","img/battle/vfx/helm_ultimate.webp":"716cfeec","img/battle/vfx/kick_base.webp":"50601344","img/battle/vfx/kick_enhanced.webp":"62d1bde1","img/battle/vfx/kick_ultimate.webp":"75fee0d2","img/battle/vfx/lunch_base.webp":"c1c9e62b","img/battle/vfx/lunch_enhanced.webp":"5d84a6b4","img/battle/vfx/lunch_ultimate.webp":"f1d70581","img/battle/vfx/punch_base.webp":"c9fb5e98","img/battle/vfx/punch_enhanced.webp":"48e0933c","img/battle/vfx/punch_ultimate.webp":"f9bf31a1","img/battle/vfx/rest_base.webp":"61c10901","img/battle/vfx/rest_enhanced.webp":"e561e515","img/battle/vfx/rest_ultimate.webp":"b52e602a","img/battle/vfx/shield_base.webp":"b8c8cb10","img/battle/vfx/shield_break_base.webp":"a3bccfbb","img/battle/vfx/shield_enhanced.webp":"17ce075e","img/battle/vfx/shield_high.webp":"1d934e31","img/battle/vfx/shield_ultimate.webp":"3a759655","img/battle/vfx/smash_base.webp":"1eac83d4","img/battle/vfx/smash_enhanced.webp":"b1bfbefc","img/battle/vfx/smash_ultimate.webp":"4b7fd322","img/battle/vfx/stone_base.webp":"dc7a23a7","img/battle/vfx/stone_enhanced.webp":"753514df","img/battle/vfx/stone_ultimate.webp":"40d9106d","img/battle/vfx/swing_base.webp":"022819ec","img/battle/vfx/swing_enhanced.webp":"3f29760d","img/battle/vfx/swing_ultimate.webp":"4fb5619c","img/battle/vfx/sword_base.webp":"74b03cca","img/battle/vfx/sword_enhanced.webp":"d4d9aa0a","img/battle/vfx/sword_high.webp":"0433cd84","img/battle/vfx/sword_ultimate.webp":"0c9ff17b","img/battle/vfx/thrust_base.webp":"081147c8","img/battle/vfx/thrust_enhanced.webp":"2728e022","img/battle/vfx/thrust_ultimate.webp":"34ea2e71","img/battle/vfx/triple_base.webp":"e6d81d83","img/battle/vfx/triple_enhanced.webp":"f6556cbd","img/battle/vfx/triple_ultimate.webp":"ad57a280","audio/archery/center-v1.mp3":"d618d5bd","audio/archery/draw-v1.mp3":"24b95061","audio/archery/flight_calm-v1.mp3":"68b45245","audio/archery/flight_hd-v1.mp3":"bcad28a7","audio/archery/flight_pixel-v1.mp3":"3bb61aab","audio/archery/hit_a-v1.mp3":"00ea35c4","audio/archery/hit_b-v1.mp3":"95d1fb3d","audio/archery/lost-v1.mp3":"05b9b4ec","audio/archery/miss-v1.mp3":"0da1d118","audio/archery/nock-v1.mp3":"989d4865","audio/archery/release_a-v1.mp3":"9e688ba2","audio/archery/release_b-v1.mp3":"c725ef92","audio/archery/release_c-v1.mp3":"625bca8d","audio/archery/rim-v1.mp3":"c1488265","audio/archery/won-v1.mp3":"a18b01f3","audio/battle-1.m4a":"65bacacf","audio/battle-2.m4a":"b6f92533","audio/battle-3.m4a":"0f11bac4","audio/battle-4.m4a":"0a49204b","audio/battle-5.m4a":"36e1482f","audio/battle-6.m4a":"899a6645","audio/battle-7.m4a":"f271e17e","audio/battle-8.m4a":"90a0d57f","audio/battle-9.m4a":"f1fd0691","audio/cards/cover-v2.mp3":"7ea86184","audio/cards/finish-v2.mp3":"49079dec","audio/cards/flip_a-v2.mp3":"bc12b62f","audio/cards/flip_b-v2.mp3":"f2266b1c","audio/cards/flip_c-v2.mp3":"0863b431","audio/cards/flip_d-v2.mp3":"94d4d743","audio/cards/loss-v2.mp3":"e05cc811","audio/cards/miss-v2.mp3":"31a99b50","audio/cards/pair-v2.mp3":"1035574d","audio/cards/return-v2.mp3":"6dd7bae6","audio/cards/show-v2.mp3":"d48f41f6","audio/common/book-v1.mp3":"c62ac4d3","audio/common/close-v1.mp3":"67b85a4a","audio/common/confirm-v1.mp3":"36170cd0","audio/common/deny-v1.mp3":"d12c180a","audio/common/depart-v1.mp3":"4ab79d06","audio/common/failure-v1.mp3":"ca034b2b","audio/common/gold-v1.mp3":"02f7c531","audio/common/item-v1.mp3":"5715306b","audio/common/level-v1.mp3":"91879747","audio/common/open-v1.mp3":"b4c64d94","audio/common/page_a-v1.mp3":"b0a92a31","audio/common/page_b-v1.mp3":"3ed22e95","audio/common/pause-v1.mp3":"ce15addd","audio/common/record-v1.mp3":"cfcbc98b","audio/common/resume-v1.mp3":"3fbbd617","audio/common/retry-v1.mp3":"e63c49c2","audio/common/select-v1.mp3":"1c3d1132","audio/common/success-v1.mp3":"cb7fe549","audio/common/tab_a-v1.mp3":"4eac0667","audio/common/tab_b-v1.mp3":"ec9c219d","audio/common/tap_a-v1.mp3":"4712f8a4","audio/common/tap_b-v1.mp3":"9f793e2f","audio/common/tap_c-v1.mp3":"a224add8","audio/common/warning-v1.mp3":"4e13f38e","audio/costume/silk.m4a":"b267815a","audio/costume/weave.m4a":"95a5b095","audio/dance/finish-v2.mp3":"3c7bfd2e","audio/dance/jump-v2.mp3":"7d4bf981","audio/dance/miss-v2.mp3":"5b83c080","audio/dance/open-v2.mp3":"ffb4c746","audio/dance/point-v2.mp3":"88492e31","audio/dance/roof-v2.mp3":"3d6dbe4e","audio/dance/round-v2.mp3":"1006d87a","audio/dance/turn-v2.mp3":"954f1bc4","audio/frost-rise.mp3":"88debe8f","audio/inn-theme-2.mp3":"de4b79db","audio/inn-theme-3.mp3":"cd58d405","audio/inn-theme-4.mp3":"67d60e5f","audio/inn-theme-5.mp3":"94db9525","audio/inn-theme.mp3":"4001084b","audio/kart/best-v1.mp3":"4b14cac1","audio/kart/boost-v1.mp3":"e4f23c60","audio/kart/count-v1.mp3":"a7b616c9","audio/kart/crash-v1.mp3":"a4efe163","audio/kart/cut-v1.mp3":"edbff520","audio/kart/dirt-v1.mp3":"d933bfe9","audio/kart/double-v1.mp3":"f11bc5f8","audio/kart/drag-v1.mp3":"aac8cf8a","audio/kart/drift-v1.mp3":"a2716dc6","audio/kart/finish-v1.mp3":"48612de7","audio/kart/flip-v1.mp3":"c328d6b9","audio/kart/full-v1.mp3":"4080ea37","audio/kart/go-v1.mp3":"3980a5a7","audio/kart/hit-v1.mp3":"296158c8","audio/kart/intake-v1.mp3":"40f43c58","audio/kart/jet-v1.mp3":"eb4baf0b","audio/kart/lap-v1.mp3":"deb3ac63","audio/kart/link-v1.mp3":"935058c8","audio/kart/lose-v1.mp3":"17d47cdb","audio/kart/mini-v1.mp3":"089fa9f2","audio/kart/motor-v1.mp3":"4e4ce95a","audio/kart/roll-v1.mp3":"6dda148c","audio/kart/skid-v1.mp3":"e04b8257","audio/kart/stamp-v1.mp3":"589a2c56","audio/kart/start-v1.mp3":"83e54638","audio/kart/swipe-v1.mp3":"55cf1f57","audio/kart/tick-v1.mp3":"7962d951","audio/kart/timeout-v1.mp3":"468be99c","audio/kart/wind-v1.mp3":"b29a7f10","audio/kart/window-v1.mp3":"225a90be","audio/shisen/blocked-v1.mp3":"ccddc34e","audio/shisen/cancel-v1.mp3":"c70843ec","audio/shisen/finish-v1.mp3":"9afb49e4","audio/shisen/match_a-v1.mp3":"3e44b23a","audio/shisen/match_b-v1.mp3":"bf40fe3d","audio/shisen/match_c-v1.mp3":"9ad395e8","audio/shisen/pick_a-v1.mp3":"137208aa","audio/shisen/pick_b-v1.mp3":"e8cb1e1a","audio/shisen/pick_c-v1.mp3":"b082b43c","audio/shisen/ready-v1.mp3":"c6e9784d","audio/shisen/shuffle-v1.mp3":"ab85a7b9","audio/shisen/timeout-v1.mp3":"7bc1251b","audio/shop-1.m4a":"24cab566","audio/shop-2.m4a":"23a576ed","audio/shop-3.m4a":"4ac39966","audio/starlight.m4a":"8d1965e3","audio/sweep/brush_a-v3.mp3":"f7c72d03","audio/sweep/brush_b-v3.mp3":"01517e2f","audio/sweep/brush_c-v3.mp3":"7bb9d3c7","audio/sweep/stroke-v3.mp3":"9d218d09"};
-const BUILD='6159c48b05ff';
+const BUILD='237c211417f4';
 // ===== ASSET HASH END =====
 // Every picture and font address carries a fingerprint of the file, so a changed file is fetched
 // at once and an unchanged one stays cached. Addresses written in this file are stamped by the tool;
@@ -18613,6 +18756,10 @@ function facilityInfoContent(key){
     heading='시설 현황';
     note=buildJob(key)[0]?(level+1)+'레벨로 업그레이드 중이에요.':locked?'잠김'
       :'다음 단계는 '+(level+1)+'레벨이에요.';
+/* DEV_ONLY_START */
+    // 카지노는 안내 한 줄의 높이와 아래 통계 표의 위치를 그대로 둔다.
+    if(key==='casino'&&note==='잠김')note='&nbsp;';
+/* DEV_ONLY_END */
   }
   return '<div class="inn-columns">'+facilityPortrait(key,level)
     +'<section class="inn-next"><h3>'+heading+'</h3>'+(note?'<p class="mut">'+note+'</p>':'')+facilityStats(key,level)+'</section></div>';
@@ -33563,16 +33710,7 @@ function czCard(c,cls=''){
 const czButton=(act,label,{cls='',icon='',sub='',off=false,data=''}={})=>
   '<button type="button" class="cz-x '+cls+'" data-cz="'+act+'"'+data+(off?' disabled':'')+'><span>'+icon+'<b>'+label+(sub?'<small>'+sub+'</small>':'')+'</b></span></button>';
 const czBubble=(dark,light)=>'<svg viewBox="0 0 34 30" aria-hidden="true"><path d="M4 2h26q3 0 3 3v14q0 3-3 3H15l-8 7v-7H4q-3 0-3-3V5q0-3 3-3Z" fill="'+dark+'"/><path d="M8 12h4M15 12h4M22 12h4" stroke="'+light+'" stroke-width="4"/></svg>';
-const czMoon=part=>{
-  const rx=Math.abs(1-2*part)*19;
-  return '<svg viewBox="-23 -23 46 46" aria-hidden="true"><circle r="20" fill="#0d142f" stroke="#7d8fce" stroke-width="2"/><path fill="#ffdc7a" d="M0-19A19 19 0 0 1 0 19A'+rx+' 19 0 0 '+(part<.5?0:1)+' 0-19Z"/></svg>';
-};
-const CZ_ICON={
-  die:'<svg viewBox="0 0 46 46" aria-hidden="true"><g transform="rotate(-14 23 23)"><rect x="11" y="5" width="25" height="36" rx="4" fill="#f8ebca" stroke="#2b1010" stroke-width="2"/><path d="M17 16l13 14M30 16L17 30" stroke="#8d2b2b" stroke-width="5"/></g></svg>',
-  check:'<svg viewBox="0 0 46 46" fill="none" aria-hidden="true"><path d="M8 24l10 11L38 11" stroke="#123521" stroke-width="12"/><path d="M8 24l10 11L38 11" stroke="#fdf1d0" stroke-width="7"/></svg>',
-  call:'<svg viewBox="0 0 46 46" aria-hidden="true"><image href="'+CASINO_COIN+'" x="4" y="4" width="38" height="38"/></svg>',
-  quarter:czMoon(.25),half:czMoon(.5),allin:czMoon(1)
-};
+// 안내창과 실제 베팅 줄이 같은 순서와 그림을 쓴다.
 const SEOTDA_ACTS=[['die','다이','die'],['check','체크','check'],['call','콜','call'],['quarter','쿼터','moon'],['half','하프','moon'],['allin','올인','moon']];
 const czMoney=n=>Math.max(0,n).toLocaleString('ko-KR');
 const czPurse=n=>'<span class="cz-purse"'+(n>=1e7?' data-long':'')+'>'+czCoin+'<span>'+czMoney(n)+'</span></span>';
@@ -33602,6 +33740,23 @@ function fitSeotdaAmounts(stage){
     el.style.transform='scaleX('+scale+')';
   }
 }
+// 패 선택은 양쪽 좌석 사이에 놓고, 금테와 그림자를 위해 양쪽에 16px씩 남긴다.
+function fitSeotdaPick(stage){
+  const pick=stage.querySelector('.cz-pick');
+  if(!pick||!pick.offsetWidth)return;
+  const left=stage.querySelector('.cz-seat.bl'),right=stage.querySelector('.cz-seat.br');
+  const center=stage.clientWidth/2;
+  const halfSpace=Math.min(center-left.offsetLeft-left.offsetWidth,right.offsetLeft-center)-16;
+  if(halfSpace<=0)return;
+  const scale=Math.min(1,2*halfSpace/pick.offsetWidth);
+  stage.style.setProperty('--pick-scale',scale);
+  stage.style.setProperty('--pick-half',pick.offsetHeight*scale/2+'px');
+}
+// 좁은 테이블에서도 접고 펼칠 때 패와 말풍선, 금화의 도착점이 움직이지 않게 한다.
+function seotdaLift(h){
+  const seat=Math.max(0,198-h/4);
+  return {seat,top:Math.min(10,seat),hand:Math.max(0,seat-16)};
+}
 function casinoStage(html,press,wide=false){
   const body=advBody();
   body.innerHTML='<div class="cz"><div class="cz-t">'+html+'</div></div>';
@@ -33617,7 +33772,11 @@ function casinoStage(html,press,wide=false){
     // 섯다 판은 화면 비율대로 넓힌다. 아주 길쭉한 창에서만 양옆이나 위아래가 남는다.
     const W=wide?Math.min(1640,w/scale):1180,H=wide?Math.min(940,h/scale):680;
     stage.style.width=W+'px';stage.style.height=H+'px';
-    if(wide)fitSeotdaAmounts(stage);
+    if(wide){
+      const lift=seotdaLift(H);
+      for(const key in lift)stage.style.setProperty('--'+key+'-lift',lift[key]+'px');
+      fitSeotdaAmounts(stage);fitSeotdaPick(stage);
+    }
     stage.style.transform='translate('+(w-W*scale)/2+'px,'+(h-H*scale)/2+'px) scale('+scale+')';
   };
   casinoWatch?.disconnect();
@@ -33667,58 +33826,132 @@ function leaveCasino(){
   setMinigameOpen(false);
   closeModal(true);
 }
-function showCasinoHome(){
+function showCasinoHome(resume=null){
   if(!advBody())return;
   const cardBack=czLoadCard(null);
   setMinigameOpen(true);scaleDialog();
   $('#adventure-title').textContent=CASINO.name;
   $('#layer .inn-close').hidden=true;
-  // 창을 다시 열기 전까지는 되도록 같은 손님이 기다린다.
-  const now=Date.now(),here=seotdaPlayers(state,now);
-  casinoSeats=[...casinoSeats.filter(id=>here.includes(id)),...here.filter(id=>!casinoSeats.includes(id))].slice(0,3);
-  const poor=state.gold<SEOTDA_ANTE,ready=seotdaReady(state,now),fee='참가비 '+SEOTDA_ANTE;
+  // 입구에만 머무르는 동안에는 손님들의 모의 판돈을 저장하지 않는다.
+  const fee='참가비 '+czMoney(SEOTDA_ANTE);
+  let table=resume,timer;
   const cup=w=>'<img src="'+BOWL_ART+'" width="'+w+'" alt="">';
-  casinoStage('<h2 class="cz-title">'+CASINO.name+'</h2>'
-    +czButton('leave','나가기',{cls:'top'})+czButton('info','정보',{cls:'top'})
-    +(CASINO_LEVELS[state.casinoLevel+1]?.inn<=state.inn?czButton('upgrade',state.casinoBuildEnd?'공사 중':'업그레이드',{cls:'top'}):'')
+  const stage=casinoStage('<h2 class="cz-title">'+CASINO.name+'</h2>'
+    +'<div class="cz-lobby-tools">'+czButton('info','정보')+czButton('leave','나가기')+'</div>'
+    +(CASINO_LEVELS[state.casinoLevel+1]?.inn<=state.inn?czButton('upgrade',state.casinoBuildEnd?'공사 중':'업그레이드'):'')
     +'<section class="cz-door cz-felt"><h2>섯다</h2><div class="cz-cards cz-big">'+czCard({n:3,k:true})+czCard({n:8,k:true})+'</div>'
-    +'<div class="cz-guests">'+casinoSeats.map(czAvatar).join('')+'</div>'
-    +'<div class="cz-go">'+czButton('seotda','시작',{cls:'call',sub:!ready?'칠 손님이 없어요':poor?'골드가 모자라요':fee,off:poor||!ready})+'</div></section>'
-    +'<section class="cz-door cz-wine"><h2>컵 찾기</h2><div class="cz-cups">'+cup(104)+cup(132)+cup(104)+'</div>'
-    +'<div class="cz-go">'+czButton('bowls','시작',{cls:'call',sub:poor?'골드가 모자라요':fee,off:poor})+'</div></section>',act=>{
+    +'<div class="cz-live"></div><div class="cz-guests"></div>'
+    +'<div class="cz-go">'+czButton('seotda','시작',{cls:'call',sub:fee})+'</div></section>'
+    +'<section class="cz-door cz-wine"><h2>컵 찾기</h2><div class="cz-cups">'+cup(111)+cup(144)+cup(111)+'</div>'
+    +'<div class="cz-go">'+czButton('bowls','시작',{cls:'call',sub:fee})+'</div></section>',act=>{
+    if(act!=='info')clearTimeout(timer);
     if(act==='leave')leaveCasino();
     else if(act==='info')openFacilityInfo('casino');
     else if(act==='upgrade'){leaveCasino();openCasinoConstruction();}
     else if(act==='bowls')playGambler('casino');
     else if(act==='seotda'&&!advRun){
       tick();
-      if(state.gold<SEOTDA_ANTE||!seotdaReady(state,Date.now())){showCasinoHome();return;}
+      if(state.gold<SEOTDA_ANTE||!table&&!seotdaReady(state,Date.now())){showCasinoHome();return;}
       advRun={gameId:'seotda',casino:true};
       commonCue('depart');
-      advGame=playSeotda(cardBack);
+      advGame=playSeotda(cardBack,table);
     }
   });
+  const live=stage.querySelector('.cz-live'),roster=stage.querySelector('.cz-guests');
+  const join=stage.querySelector('[data-cz=seotda]'),bowls=stage.querySelector('[data-cz=bowls]');
+  function gather(){
+    const now=Date.now(),here=seotdaPlayers(state,now);
+    casinoSeats=[...casinoSeats.filter(id=>here.includes(id)),...here.filter(id=>!casinoSeats.includes(id))].slice(0,3);
+    table=guestSeotdaTable(state,casinoSeats,now);
+  }
+  function refresh(){
+    const now=Date.now(),poor=state.gold<SEOTDA_ANTE,ready=!!table||seotdaReady(state,now);
+    const event=table?.event,end=event?.step==='end',G=table?.G;
+    const label=table?(end?'정산 중':'플레이 중'):(casinoSeats.length?'대기 중':'빈 테이블');
+    live.classList.toggle('playing',!!table&&!end);
+    live.innerHTML='<strong>'+label+(casinoSeats.length?' '+casinoSeats.length+'명':'')+'</strong>'
+      +(table?'<span>판돈 '+czCoin+czMoney(end?event.pot:G.pot)+'</span>':'');
+    const key=casinoSeats.join(',');
+    if(roster.dataset.ids!==key){
+      roster.dataset.ids=key;
+      roster.innerHTML=casinoSeats.map(id=>'<div class="cz-roster">'+czAvatar(id)+'<span>'+esc(casinoGuest(id).name)+'</span><small></small></div>').join('');
+    }
+    [...roster.children].forEach((row,k)=>{
+      const p=G?.seats[k+1],turn=event?.step==='turn'&&event.i===k+1;
+      row.classList.toggle('active',turn||!!p?.won);
+      row.classList.toggle('folded',!!p?.dead);
+      setText(row.lastChild,!p?'착석':turn?'고민 중':p.won?'승리':p.hand||p.tag.split(' ')[0]||(p.allin?'올인':'순서 대기'));
+    });
+    join.disabled=poor||!ready;
+    join.querySelector('b').firstChild.nodeValue=table?'다음 판 참가':'시작';
+    setText(join.querySelector('small'),!ready?'칠 손님이 없어요':poor?'골드가 모자라요':fee);
+    bowls.disabled=state.gold<GAMBLER.stake;
+    setText(bowls.querySelector('small'),bowls.disabled?'골드가 모자라요':'참가비 '+czMoney(GAMBLER.stake));
+    timer=setTimeout(progress,end?1600:1800);
+  }
+  function progress(){
+    if(!stage.isConnected||!ownsSession)return;
+    if(document.hidden||!$('#device-gate').hidden||$('#facility-popup')){timer=setTimeout(progress,500);return;}
+    if(!table||table.event.step==='end')gather();
+    else advanceGuestSeotda(table);
+    refresh();
+  }
+  if(!table)gather();
+  refresh();
 }
 // 섯다 규칙과 족보.
-function seotdaBook(page){
-  const pair=(a,b,ka,kb)=>czCard({n:a,k:ka})+czCard({n:b,k:kb,slot:a===b?2:1}),small=(a,b,name)=>'<div><div class="cz-cards cz-sm">'+pair(a,b)+'</div>'+name+'</div>';
-  const tabs='<div class="cz-tabs"><button type="button" data-cz="book" data-id="0"'+(page?'':' class="on"')+'>섯다 규칙</button>'
-    +'<button type="button" data-cz="book" data-id="1"'+(page?' class="on"':'')+'>족보</button></div><button type="button" class="cz-shut" data-cz="book-close" aria-label="닫기"></button>';
-  const steps=[[czCoin,'모두 '+SEOTDA_ANTE+'골드씩 내요'],[czCard(),'한 장 받고 1차 베팅을 해요'],[czCard({n:5})+czCard(),'한 장 더 받고 하나를 골라 펴요'],
-    [CZ_ICON.quarter+CZ_ICON.half+CZ_ICON.allin,'한 번 더 베팅해요'],[pair(5,5),'패를 까서 가장 높은 사람이 판돈을 가져가요']];
-  const how=[['check','체크','돈을 걸지 않고 넘겨요'],['call','콜','앞사람이 건 만큼 내요'],['die','다이','이번 판을 포기해요'],
-    ['quarter','쿼터','콜하고 판돈의 4분의 1을 더 걸어요'],['half','하프','콜하고 판돈의 절반을 더 걸어요'],['allin','올인','가진 돈을 모두 걸어요']];
-  const more=[['고민 시간','20초 안에 고르지 않으면 다이예요.'],['비겼을 때','한 장씩 더 뽑아 숫자가 높은 사람이 이겨요.'],['올인으로 이겼을 때','상대마다 내가 낸 만큼까지만 가져와요.']];
-  if(!page)return tabs+'<div class="cz-steps">'+steps.map(([art,text],i)=>'<div><em>'+(i+1)+'</em><div class="cz-cards">'+art+'</div>'+text+'</div>').join('')+'</div>'
-    +'<div class="cz-how">'+how.map(([icon,name,text])=>'<div>'+CZ_ICON[icon].replace('#fdf1d0','#6fbf6a')+'<b>'+name+'</b>'+text+'</div>').join('')+'</div>'
-    +'<div class="cz-more">'+more.map(([name,text])=>'<div><b>'+name+'</b>'+text+'</div>').join('')+'</div>';
-  const ends=[[2,7],[3,5],[1,6],[2,4],[7,8],[5,9],[4,9],[3,9],[5,6],[4,6]];
-  return tabs+'<div class="cz-rank best" style="right:auto;width:430px;top:98px;height:168px;background:#1b2447;color:#ffe08a"><h3 style="width:130px;font-size:32px">38광땡</h3><div class="cz-cards">'+pair(3,8,true,true)+'</div></div>'
-    +'<div class="cz-rank" style="left:478px;top:98px;height:168px;background:#2f3d73;color:#ffe08a;justify-content:space-evenly">'
-      +[3,8].map(n=>'<div><div class="cz-cards" style="gap:6px">'+pair(1,n,true,true)+'</div><span style="font-size:23px">1'+n+'광땡</span></div>').join('')+'</div>'
-    +'<div class="cz-rank" style="top:280px;height:136px;background:#2b6b43;color:#fff6d8"><h3>땡</h3>'+[10,9,8,7,6,5,4,3,2,1].map(n=>small(n,n,n+'땡')).join('')+'</div>'
-    +'<div class="cz-rank" style="top:430px;height:172px;background:#eed9a8;padding-bottom:36px"><h3>끗</h3>'+ends.map(([a,b],i)=>small(a,b,9-i+'끗')).join('')
-      +'<p>두 장을 더한 숫자의 끝자리예요. 7+8은 15라서 5끗이에요.</p></div>';
+function seotdaBook(page,cards=[]){
+  const pair=(a,b)=>czCard({n:a})+czCard({n:b,slot:a===b?2:1});
+  const tabs='<div class="cz-tabs">'+['섯다 규칙','족보'].map((name,i)=>'<button type="button" data-cz="book" data-id="'+i+'" aria-pressed="'+(page===i)+'"'+(page===i?' class="on"':'')+'>'+name+'</button>').join('')
+    +'</div><button type="button" class="cz-shut" data-cz="book-close" aria-label="닫기"></button>';
+  if(!page){
+    const steps=[
+      [czCoin,'참가비','한 사람당<br>'+SEOTDA_ANTE+'골드를 내요'],
+      [czCard(),'첫 베팅','패 한 장을 받고<br>얼마를 걸지 정해요'],
+      [czCard({n:5})+czCard(),'한 장 공개','한 장 더 받은 뒤<br>둘 중 하나를 펴요'],
+      ['<span class="cz-chips"></span>','두 번째 베팅','서로 펼친 패를 보고<br>한 번 더 걸어요'],
+      [pair(5,5),'승부','두 장을 모두 펴고<br>높은 족보가 이겨요']
+    ];
+    const how={die:'이번 판을 포기해요',check:'더 낼 돈이 없을 때<br>차례를 넘겨요',call:'부족한 만큼 내서<br>베팅액을 맞춰요',
+      quarter:'콜한 뒤 판돈의<br>4분의 1을 더 걸어요',half:'콜한 뒤 판돈의<br>절반을 더 걸어요',allin:'남은 골드를<br>모두 걸어요'};
+    const more=[['제한 시간','베팅은 20초 뒤 자동 다이<br>패는 10초 뒤 자동으로 펴요'],['같은 족보','한 장씩 더 뽑아서<br>숫자가 높은 쪽이 이겨요'],['올인 정산','상대 한 명당 내가 낸 만큼만<br>가져올 수 있어요']];
+    return tabs+'<div class="cz-steps">'+steps.map(([art,name,text],i)=>'<div><div class="cz-cards">'+art+'</div><strong><i>'+(i+1)+'</i>'+name+'</strong>'+text+'</div>').join('')+'</div>'
+      +'<div class="cz-how">'+SEOTDA_ACTS.map(([act,name])=>'<div><b data-id="'+act+'">'+name+'</b><span>'+how[act]+'</span></div>').join('')+'</div>'
+      +'<div class="cz-more">'+more.map(([name,text])=>'<div><strong>'+name+'</strong>'+text+'</div>').join('')+'</div>';
+  }
+  const mine=cards.length===2?seotdaName(...cards):'';
+  // 내 패라면 예시를 실제 패로 교체한다. 광땡 두 종류는 이름이 달라도 동급이다.
+  function item(a,b,light=false){
+    const example=[{n:a,k:light},{n:b,k:light,slot:a===b?2:1}];
+    const name=seotdaName(...example),current=name===mine;
+    return '<div class="cz-combo'+(current?' current" aria-current="true':'')+'"><div class="cz-cards">'+(current?cards:example).map(c=>czCard(c)).join('')+'</div><strong>'+name+'</strong></div>';
+  }
+  const row=(cls,title,help,html)=>'<div class="cz-rank cz-sm '+cls+'"><h3>'+title+'<small>'+help+'</small></h3>'+html+'</div>';
+  const ends=[[2,7],[3,5],[1,6],[2,4],[7,8],[5,9],[4,9],[3,9],[5,6],[2,8]];
+  return tabs+'<div class="cz-ranks">'
+    +row('lights','광땡','광 두 장',item(3,8,true)+'<i>&gt;</i>'+item(1,3,true)+'<i>=</i>'+item(1,8,true))
+    +row('doubles','땡','같은 숫자',Array.from({length:10},(_,i)=>item(10-i,10-i)).join(''))
+    +row('special','특수 족보','숫자 조합',SEOTDA_COMBOS.map(({a,b})=>item(a,b)).join(''))
+    +row('ends','끗','합의 끝자리',ends.map(([a,b])=>item(a,b)).join(''))
+    +'</div><div class="cz-direction">'+(cards.length===1?'내 패 아래에 표시된 작은 숫자는 각 족보를 완성할 두 번째 패예요.':'왼쪽 위부터 높은 순서예요. 13광땡과 18광땡은 비겨요.')
+    +(mine?'<strong>내 패　'+mine+'</strong>':'')+'</div>';
+}
+// 첫 장에는 필요한 다음 숫자만, 두 장에는 완성된 이름만 보인다. 땡과 끗은 각각 한 칸이다.
+function seotdaHint(cards){
+  const [first,second]=cards;
+  const value=second?seotdaValue(first,second):null;
+  const cell=(label,current,needs=[],light=false)=>{
+    const next=second?'':needs.map(n=>'<i'+(light?' class="light"':'')+' aria-label="'+n+(light?'광':'월')+'">'+n+'</i>').join('');
+    if(current)return '<span class="current" aria-current="true"><b>'+seotdaName(first,second)+'</b></span>';
+    return '<span'+(next?' class="possible"':'')+'>'+next+label+'</span>';
+  };
+  const lights=first.k?SEOTDA_DECK.filter(c=>c.k&&c.n!==first.n).map(c=>c.n):[];
+  return '<small>높음</small>'
+    +cell('광땡',value>=900,lights,true)
+    +cell('땡',value>100&&value<900,[first.n])
+    +SEOTDA_COMBOS.map(({name,a,b},i)=>cell(name,value===SEOTDA_COMBO_TOP-i,
+      first.n===a?[b]:first.n===b?[a]:[])).join('')
+    +cell('끗',value!==null&&value<10)+'<small>낮음</small>';
 }
 // 섯다 한 자리. 규칙은 seotdaHand가 정하고, 여기서는 시간과 화면, 말풍선만 맡는다. 말과 게임은 서로 기다리지 않는다.
 // 섯다의 판돈과 승리 연출. 그림 전용 난수라 손님 판단과 패 순서에는 관여하지 않는다.
@@ -34046,7 +34279,7 @@ function seotdaArt(stage,pot,still){
 }
 
 
-function playSeotda(cardBack){
+function playSeotda(cardBack,table=null){
   // 처음 대화할 때도 선택지와 말풍선이 바로 보이도록 패를 돌리는 동안 미리 받는다.
   for(const src of ['img/casino/seats/reply.png?h=bbebbf59','img/casino/seats/reply-down.png?h=54e1088d','img/casino/seats/talk-open.png?h=45cbede2',
     'img/casino/seats/say.png?h=2d42847c','img/casino/seats/say-me.png?h=132f245a','img/casino/seats/tail.png?h=1324f049','img/casino/seats/tail-me.png?h=3dc714c2',
@@ -34063,13 +34296,29 @@ function playSeotda(cardBack){
     +POS.map((p,i)=>'<div class="cz-seat '+p+(i>1?' r':'')+'"><div class="cz-po"><div class="cz-fr"><span></span>'+frame+'</div><div class="cz-nick"></div><div class="cz-under"></div></div>'
       +'<div class="cz-side">'+(i?'<div class="cz-cards"></div>':'')+'<div class="cz-mark"></div>'
       +(i?'':'<button type="button" class="cz-talk" data-cz="talk" aria-label="말하기" aria-expanded="false">대화</button>')+'</div></div>').join('')
-    +'<div class="cz-pot"></div><div class="cz-mine"></div></div><div class="cz-fx"></div><div class="cz-ui"></div><div class="cz-bk"></div>',press,true);
+    +'<div class="cz-pot"></div><div class="cz-mine"></div><div class="cz-guide" hidden>'
+    +'<button type="button" class="cz-hint" id="cz-ribbon" data-cz="hint" aria-haspopup="dialog"></button>'
+    +'<button type="button" class="cz-fold" data-cz="fold-guide" aria-controls="cz-ribbon" aria-expanded="true" aria-label="족보 접기"></button></div></div>'
+    +'<div class="cz-fx"></div><div class="cz-ui"></div><div class="cz-bk"></div>',press,true);
   // 카드와 금화가 오가는 자리. 무대 크기가 바뀌면 함께 옮겨 간다.
   const wideOf=()=>stage.offsetWidth,highOf=()=>stage.offsetHeight;
-  const side=(i,x)=>i<2?x:wideOf()-x,level=(i,y,low)=>i===1||i===2?y:highOf()-low;
-  const handAt=i=>i?[side(i,wideOf()*.15+124),level(i,highOf()*.25-42,highOf()*.25+82)]:[wideOf()/2,highOf()*.75-64];
-  const faceAt=i=>[side(i,wideOf()*.15-48),level(i,highOf()*.25-52,highOf()*.25+87)],potAt=()=>[wideOf()/2,highOf()/2-168];
+  const lift=()=>seotdaLift(highOf()),side=(i,x)=>i<2?x:wideOf()-x;
+  const level=(i,y,low)=>i===1||i===2?y-lift().top:highOf()-low-lift().seat;
+  const handAt=i=>i?[side(i,wideOf()*.15+124),level(i,highOf()*.25-42,highOf()*.25+82)]:[wideOf()/2,highOf()*.75-64-lift().hand];
+  const faceAt=i=>[side(i,wideOf()*.15-48),level(i,highOf()*.25-52,highOf()*.25+87)],potAt=()=>[wideOf()/2,highOf()/2-168-lift().hand];
   const $$=q=>stage.querySelector(q),fx=$$('.cz-fx'),ui=$$('.cz-ui'),back=$$('.cz-bk'),pot=$$('.cz-pot'),mine=$$('.cz-mine');
+  const guide=$$('.cz-guide'),hint=$$('.cz-hint'),foldGuide=$$('.cz-fold');
+  let guideCards=[];
+  function showGuide(cards){
+    if(cards.length===guideCards.length&&cards.every((c,i)=>c===guideCards[i]))return;
+    guideCards=cards;
+    guide.hidden=!cards.length;
+    if(guide.hidden)return;
+    const name=cards.length===2?seotdaName(...cards):'족보';
+    put(hint,seotdaHint(cards));
+    hint.setAttribute('aria-label',(cards.length===2?'내 패 '+name:'숫자는 필요한 다음 패')+', 전체 족보 보기');
+    setText(foldGuide,guide.classList.contains('compact')?name:'');
+  }
   const views=[...stage.querySelectorAll('.cz-seat')].map(el=>({el,face:el.querySelector('.cz-fr'),art:el.querySelector('.cz-fr>span'),left:el.querySelector('.cz-left'),
     nick:el.querySelector('.cz-nick'),under:el.querySelector('.cz-under'),cards:el.querySelector('.cz-cards'),mark:el.querySelector('.cz-mark')}));
   const put=(el,html)=>{if(el.shownHtml===html)return false;el.shownHtml=html;el.innerHTML=html;return true;};
@@ -34099,7 +34348,8 @@ function playSeotda(cardBack){
   }
   function frameStep(t){
     raf=requestAnimationFrame(frameStep);
-    const step=last?Math.min(100,t-last)*casinoSpeed:0;last=t;
+    // 관전은 입력 제한이 없다. 저사양 기기에서도 손님의 한 수가 지나치게 늘어지지 않게 한다.
+    const step=last?Math.min(table?600:100,t-last)*casinoSpeed:0;last=t;
     if(held.size||document.hidden)return;
     now+=step;
     for(const job of [...jobs].sort((a,b)=>a.at-b.at))if(job.at<=now&&jobs.delete(job))job.fn();
@@ -34119,7 +34369,7 @@ function playSeotda(cardBack){
       v.left.setAttribute('stroke',left>.5?'#ffd766':left>.25?'#ffa23e':'#ff5a4a');
     });
     // 치는 동안에도 여관 수입은 들어온다.
-    if(shownGold!==G.seats[0].gold){
+    if(shownGold!==me.gold){
       drawPurse(0);
       if(ui.querySelector('[data-cz="next"]'))showNext();
     }
@@ -34130,7 +34380,8 @@ function playSeotda(cardBack){
   Object.defineProperty(me,'gold',{get:()=>Math.floor(state.gold),set:v=>{state.gold+=v-Math.floor(state.gold);}});
   const here=seotdaPlayers(state,Date.now()),ready=casinoSeats.filter(id=>here.includes(id));
   const guestSeat=(id,called=false)=>Object.assign(casinoGuestSeat(state,id,Date.now()),{called,last:''});
-  const G=newSeotda([me,...[0,1,2].map(i=>ready[i]?guestSeat(ready[i]):emptySeotdaSeat())]);
+  const G=table?.G||newSeotda([me,...[0,1,2].map(i=>ready[i]?guestSeat(ready[i]):emptySeotdaSeat())]);
+  if(table)stage.classList.add('cz-observing');
   const seated=(...no)=>[1,2,3].filter(i=>!G.seats[i].away&&!no.includes(i));
   const foes=()=>seotdaAlive(G).filter(i=>i);
   const taken=id=>G.seats.some(p=>p.id===id||p.who===id);
@@ -34181,8 +34432,9 @@ function playSeotda(cardBack){
       +'<svg viewBox="0 0 18 14" aria-hidden="true"><path fill="currentColor" d="M0 6h14l-5-5h3l6 6-6 6H9l5-5H0z"/></svg>'+fit(czMoney(me.gold))+'</div></div>';
   }
   const price='<div class="cz-emblem"><svg viewBox="0 0 124 92" aria-hidden="true"><path fill="currentColor" d="M78 9A38 38 0 1 0 99 62 32 32 0 0 1 78 9M85 18q2 13 12 14-10 2-12 14-2-12-12-14 10-1 12-14M103 12l2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/><path d="M4 64h31c10 0 10-10 4-10-5 0-5 5-2 5M16 70h30M80 76h36M72 82h31" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg>모량여관</div>'
-    +'<canvas class="cz-pile" width="606" height="407" aria-hidden="true"></canvas><div class="cz-price"><div>판돈<b>'+czCoin+'<span data-money></span></b></div><div>콜 비용<b class="cz-cost"></b></div></div>';
+    +'<canvas class="cz-pile" width="606" height="407" aria-hidden="true"></canvas><div class="cz-price"><div>판돈<b>'+czCoin+'<span data-money></span></b></div><div><span class="cz-cost-label"></span><b class="cz-cost"></b></div></div>';
   function myMark(){
+    if(table)return '<span class="cz-turn-label">관전 중</span>';
     if(result){
       const n=result.mine;
       return '<span class="cz-turn-label">'+(me.dead?'다이':me.won?'승리':me.hand||'결과')+'</span><span class="cz-net'+(n<0?' loss':'')+'"'+(Math.abs(n)>=1e7?' data-long':'')+'>'+signed(n)+'</span>';
@@ -34192,15 +34444,18 @@ function playSeotda(cardBack){
   }
   function drawPot(){
     if(result){if(put(pot,result.table))fitSeotdaAmounts(stage);return;}
+    const end=table?.event.step==='end',total=end?table.event.pot:G.pot;
     put(pot,price);
-    const text=pot.querySelector('[data-money]'),value=setMoney('pot',G.pot,300);
-    setText(text,czMoney(value));text.toggleAttribute('data-long',G.pot>=1e6);
-    const cost=me.dead||me.allin||!G.round||me.shown?0:seotdaOptions(G,0).call;
-    setText(pot.querySelector('.cz-cost'),czMoney(cost));
+    setText(pot.querySelector('.cz-cost-label'),end?'승자':table?'진행 상황':'콜 비용');
+    const text=pot.querySelector('[data-money]'),value=setMoney('pot',total,300);
+    setText(text,czMoney(value));text.toggleAttribute('data-long',total>=1e6);
+    const cost=pot.querySelector('.cz-cost');
+    if(table)setText(cost,end?seatName(G.seats[table.event.winner]):table.event.step==='turn'?G.round+'차 베팅':'패 공개');
+    else setText(cost,czMoney(me.dead||me.allin||!G.round||me.shown?0:seotdaOptions(G,0).call));
     art.potArt(value,now);
   }
   function drawPurse(i){
-    const p=G.seats[i],gold=p.gold;
+    const p=i?G.seats[i]:me,gold=p.gold;
     if(!i)shownGold=gold;
     // 자리에 새 사람이 앉으면 그 사람의 돈부터 보여 준다. 딴 돈은 금화가 날아온 뒤에 오른다.
     if(views[i].owner!==p.id){views[i].owner=p.id;money.delete(i);}
@@ -34215,11 +34470,16 @@ function playSeotda(cardBack){
   function draw(){
     G.seats.forEach((p,i)=>{
       const v=views[i];
+      if(!i&&table){
+        // 관전석은 화면에만 보인다. 규칙상 0번 자리는 계속 비어 있다.
+        put(v.art,czPortrait('me'));setText(v.nick,seatName(me));drawPurse(0);put(v.mark,myMark());
+        return;
+      }
       v.el.classList.toggle('cz-away',Boolean(p.away));
       v.el.classList.toggle('cz-dead',Boolean(p.dead&&!p.away));
       v.face.classList.toggle('on',Boolean(p.thinking));
       v.el.classList.toggle('cz-focus',Boolean(p.thinking||p.won));
-      v.el.classList.toggle('cz-first',!p.away&&i===(result?result.first:G.first));
+      v.el.classList.toggle('cz-first',!p.away&&i===(result?.first??table?.first??G.first));
       setText(v.nick,p.away?'':seatName(p));
       if(p.away){
         put(v.art,p.who?czPortrait(p.who):'');put(v.cards,'');put(v.mark,tagHtml(p.note||''));
@@ -34241,8 +34501,9 @@ function playSeotda(cardBack){
     const cards=me.cards.filter(c=>c!==flying),hand=cards.map((c,k)=>czCard(c===covered?null:c,!me.shown&&me.open===k?'open':'')).join('');
     if(put(mine,cards.length?'<div class="cz-cards cz-big cz-hand">'+hand+'</div>':''))if(cards.length)turnOver(cards,mine.firstChild);
     mine.classList.toggle('cz-dead',me.dead);
-    const name=cards.length===2&&!covered?'<div class="cz-name">'+seotdaName(...cards)+'</div>':'';
+    const name=cards.length===2&&!covered&&(me.shown||me.dead||result)?'<div class="cz-name">'+seotdaName(...cards)+'</div>':'';
     if(name)mine.insertAdjacentHTML('beforeend',mine.querySelector('.cz-name')?'':name);else mine.querySelector('.cz-name')?.remove();
+    showGuide(table||result||me.dead||me.shown?[]:cards.filter(c=>c!==covered));
     drawPot();
   }
   function fly(html,from,to,ms,size=1){
@@ -34376,6 +34637,7 @@ function playSeotda(cardBack){
         +me.cards.map((c,i)=>'<button type="button" data-cz="card" data-id="'+i+'"'+(i?'':' class="on"')+'>'+czCard(c)+'</button>').join('')+'</div>'
         +'<div class="cz-open">'+czButton('open','펴기',{cls:'call'})+'</div>');
       stage.classList.add('cz-choosing');
+      fitSeotdaPick(stage);
       const timer=after(10000,()=>choose());
       choose=i=>{
         if(i!==undefined){k=i;ui.querySelectorAll('[data-cz="card"]').forEach((b,n)=>b.classList.toggle('on',n===i));return;}
@@ -34530,11 +34792,55 @@ function playSeotda(cardBack){
     }
     return news;
   }
+  // 입구에서 보던 패와 베팅을 그대로 이어서 정산한다. 관전은 내 판수에 넣지 않는다.
+  async function watchGuests(){
+    const note='<div class="cz-watch-note">이번 판이 끝나면 자동으로 참가해요<b>'+czCoin+'참가비 '+czMoney(SEOTDA_ANTE)+'</b></div>';
+    put(ui,note);
+    for(const p of G.seats)for(const card of p.cards)warmCard(card);
+    for(;;){
+      const e=table.event;
+      if(e.step==='turn'){
+        think(e.i,1.1);
+        await wait(1100);
+        rest(e.i);
+      }else if(e.step==='duel'){
+        await steps.duel(e);put(ui,note);
+      }else if(e.step==='end'){
+        draw();
+        chips(potAt(),faceAt(e.winner),8);
+        await wait(1800);
+        break;
+      }else{
+        const faces=G.seats.flatMap(p=>p.shown?p.cards:p.open>=0?[p.cards[p.open]]:[]);
+        await revealAfter(0,faces.map(warmCard));
+        if(e.step==='opened')for(const c of faces)fresh.add(c.id);
+        flip();draw();await wait(700);
+      }
+      advanceGuestSeotda(table);
+      if(table.action?.paid)toPot(table.action.i,table.action.paid);
+      if(table.event.step==='turn')draw();
+    }
+    const at=Date.now();
+    for(const i of seated()){
+      const p=G.seats[i];
+      keepCasinoPurse(state,p.id,p.gold,at,p.tripBase);
+    }
+    save(lastTick,true);
+    table=null;stage.classList.remove('cz-observing');
+    G.seats[0]=me;
+    betweenHands();
+    G.seats.forEach(clearSeotdaSeat);
+    money.delete('pot');fresh.clear();
+    showActs(false);draw();
+  }
   async function play(){
-    await wait(500);
-    const first=seated().map(i=>[i,lineFor(i,'sit'),'sit']);
+    const joining=!!table;
+    if(joining)await watchGuests();
+    else await wait(500);
+    const first=joining?[]:seated().map(i=>[i,lineFor(i,'sit'),'sit']);
     announce([...first,...await fillSeats()]);
     for(;;){
+      if(me.gold<SEOTDA_ANTE){quit();return;}
       const hand=seotdaHand(G);
       for(let r=hand.next();!r.done;)r=hand.next(await steps[r.value.step](r.value));
       betweenHands();draw();
@@ -34583,14 +34889,16 @@ function playSeotda(cardBack){
     showChat(id,1);commonCue('tap_b');
     after(1300,()=>{if(back.querySelector('.cz-chat'))showChat(id,2);});
   }
-  function hold(key,on){if(on)held.add(key);else held.delete(key);}
+  function hold(key,on){if(on)held.add(key);else if(held.delete(key))last=0;}
   function quit(){
     stop();
     advRun=null;advGame=null;
     save(lastTick,true);updateDyn();
-    showCasinoHome();
+    if(table)G.seats.forEach(p=>{p.thinking=false;});
+    showCasinoHome(table);
   }
   function press(act,id){
+    if(table&&!['leave','book','book-close'].includes(act))return;
     if(act==='act')choose?.(id);
     else if(act==='card')choose?.(Number(id));
     else if(act==='open'||act==='next')choose?.();
@@ -34601,7 +34909,19 @@ function playSeotda(cardBack){
       popup('이번 판에 낸 골드를 잃어요.<br>나갈까요?',czButton('stay','계속하기',{cls:'call'})+czButton('quit','나가기'));
     }else if(act==='quit')quit();
     else if(act==='stay'){put(back,hidden||'');hold('ask',false);commonCue('resume');}
-    else if(act==='book'){hold('book',true);commonCue('page_a');put(back,'<div class="cz-shade"></div><div class="cz-book">'+seotdaBook(Number(id))+'</div>');}
+    else if(act==='fold-guide'){
+      const compact=guide.classList.toggle('compact');
+      foldGuide.setAttribute('aria-expanded',String(!compact));
+      foldGuide.setAttribute('aria-label',compact?'족보 펼치기':'족보 접기');
+      setText(foldGuide,compact?(guideCards.length===2?seotdaName(...guideCards):'족보'):'');
+      commonCue('page_a');
+    }
+    else if(act==='book'||act==='hint'){
+      hold('book',true);commonCue('page_a');
+      const page=act==='hint'?1:Number(id);
+      put(back,'<div class="cz-shade"></div><div class="cz-book" role="dialog" aria-modal="true" aria-label="섯다 도움말">'
+        +seotdaBook(page,guideCards)+'</div>');
+    }
     else if(act==='book-close'){closeBack();hold('book',false);commonCue('close');}
     else if(act==='phone')showContacts();
     else if(act==='phone-close'){if(wanted)askCall();else closeBack();}
@@ -34622,7 +34942,7 @@ function playSeotda(cardBack){
   }
   // 판을 떠난 뒤에는 기다리던 일이 더 이어지지 않는다.
   function stop(){stopped=true;cancelAnimationFrame(raf);jobs.clear();choose=null;wanted=null;}
-  draw();showActs(false);
+  draw();if(!table)showActs(false);
   raf=requestAnimationFrame(frameStep);
   play();chatter();
   return {pause:()=>hold('away',true),resume:()=>hold('away',false),stop};
