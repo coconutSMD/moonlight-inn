@@ -10,6 +10,7 @@ from fit3 import body, clean, frames, palette, read
 
 ART = Path(__file__).resolve().parents[2] / 'art/player/wardrobe'
 ANGLES = ('front', 'front-right', 'right', 'back-right', 'back')
+READY = Path(__file__).resolve().parents[2] / 'dev/img/innkeeper/039-black-knot-dress'
 HAIR = ('023-black-fringe', '024-black-bob', '037-ring-braids', '042-long-waves',
          '046-pearl-curls', '052-silver-waves', '057-chestnut-hair')
 # 원화 파일, 행 번호, 등방 배율, 정수리 높이, 방향별 중심. 그림의 세로·가로 비율은 고정한다.
@@ -69,6 +70,17 @@ def fit(root, number, column):
     return clean(a, 40)
 
 
+def silver(a):
+    """042의 금발 원화를 처음 정한 은빛으로 물들인다. 가닥의 명암은 그대로다."""
+    a = a.copy()
+    value = a[..., :3].astype(float) @ (.3, .59, .11)
+    steps = (30, 90, 140, 185, 220, 250)
+    tones = ((72, 62, 86), (134, 120, 150), (178, 165, 192), (219, 208, 226), (245, 238, 242), (255, 253, 246))
+    a[..., :3] = np.stack([np.interp(value, steps, c) for c in zip(*tones)], -1).round()
+    a[a[..., 3] == 0] = 0
+    return a
+
+
 def split(a, column):
     if column >= 3:
         return {'wear': a}
@@ -78,7 +90,7 @@ def split(a, column):
     ImageDraw.Draw(window).polygon(OPENINGS[column], fill=1)
     front[np.array(window)] = 0
     front[296:] = 0
-    clean(front, 42)
+    clean(front, 80)
     pieces = {'wear': front}
     if a[296:, :, 3].any():
         pieces['behind'] = a
@@ -88,6 +100,8 @@ def split(a, column):
 def hair(name, root=ART):
     number = name[:3]
     complete = [fit(root, number, i) for i in range(5)]
+    if number == '042':
+        complete = [silver(a) for a in complete]
     palette(complete)
     layers = {}
     for i, (pose, a) in enumerate(zip(ANGLES, complete)):
@@ -151,9 +165,27 @@ def sample_cloth(root, name, pose):
     # 안쪽 원단의 색만 사용하며 리본과 단추가 있는 영역은 그대로 둔다.
     if name in TAILORED or name in TRIM:
         margin = (distance > 1)
+        if name.startswith('055'):
+            # 금단추와 흰 레이스는 제자리에만 두고 빈자리는 보랏빛 천으로 잇는다.
+            r, b = a[..., 0].astype(int), a[..., 2].astype(int)
+            plain = inner & (a[..., :3].sum(-1) < 400) & (b > r - 12)
+            index = nd.distance_transform_edt(~plain, return_distances=False, return_indices=True)
+            cloth[margin] = a[tuple(index)][..., :3][margin]
         smooth = nd.gaussian_filter(cloth.astype(float), (3, 3, 0))
         cloth[margin] = smooth[margin].round()
     return cloth
+
+
+def blacken(rgb):
+    """이름이 검은 옷인 039와 040의 자줏빛을 먹색으로 옮긴다. 명암, 흰 단추와 은색 죔쇠, 장미는 남긴다."""
+    rgb = rgb.astype(float)
+    value = rgb @ (.3, .59, .11)
+    # 천은 어둡게 누르고 흰 장식은 원래 밝기까지 이어 준다.
+    shade = np.interp(value, (0, 30, 60, 100, 150, 255), (12, 24, 42, 72, 150, 255))
+    out = shade[..., None] * (.96, .95, 1.12)
+    rose = (rgb[..., 0] - rgb[..., 2] > 34) & (rgb[..., 0] - rgb[..., 1] > 60) & (value > 70)
+    out[rose] = rgb[rose]
+    return np.clip(np.rint(out), 0, 255).astype('uint8')
 
 
 def neckline(frame, name, angle):
@@ -215,7 +247,57 @@ def stitch(frame, cloth, moving, anchor, badges, offset):
     frame[y, x, :3] = fabric
 
 
-def footwear(frame, cloth, name, angle):
+@lru_cache(None)
+def side_shoe(root, name):
+    """옆으로 길게 보이는 신발의 원화. 오른쪽을 향한다. 발목 구멍과 외곽선은 뺀다."""
+    a = np.array(cell(root, 'trim', TRIM.index(name), 2))
+    h, w = a.shape[:2]
+    on = nd.binary_erosion(np.pad(a[..., 3] > 124, 1), iterations=7)[1:-1, 1:-1]
+    cols = np.flatnonzero(on.any(0))
+    top = on.argmax(0)
+    # 목 안쪽의 어두운 구멍은 발이 들어가 보이지 않는다.
+    mouth = {'049': .17, '040': .17, '061': .24}[name[:3]]
+    top = np.maximum(top, np.where(np.arange(w) < w * .62, round(h * mouth), 0))
+    bottom = h - 1 - on[::-1].argmax(0)
+    return a[..., :3].astype(float), cols[0], cols[-1], top, bottom
+
+
+def wrap_shoe(zone, root, name, flip, far):
+    """원화를 발 모양에 맞춰 앞코부터 뒤꿈치까지 이어 그린다. 모자란 자리를 이웃 색으로 번지게 채우지 않는다.
+
+    far는 옆모습에서 뒤쪽 발의 앞코가 차지하는 비율이다. 가까운 신발 뒤로 같은 신발의 앞코를 놓는다.
+    """
+    shape = zone[:, ::-1] if flip else zone
+    art, first, last, tops, bottoms = side_shoe(root, name)
+    h, w = shape.shape
+    out = np.zeros((h, w, 3))
+    near = w * (1 - far)
+    seam = np.zeros((h, w), bool)
+    high = shape.argmax(0)
+    low = h - 1 - shape[::-1].argmax(0)
+    y, x = np.nonzero(shape)
+    # 신발 끈과 죔쇠가 뭉개지지 않게 두 칸씩 묶고 그 안의 네 점을 평균낸다.
+    bx, by = x // 2 * 2, y // 2 * 2
+    total = np.zeros((len(y), 3))
+    for dx in (.5, 1.5):
+        for dy in (.5, 1.5):
+            px, py = np.minimum(bx + dx, w - 1), by + dy
+            behind = px >= near
+            t = np.where(behind, 1 - (w - px) / near, px / near)
+            u = np.rint(first + t.clip(0, 1) * (last - first)).astype(int)
+            column = px.astype(int)
+            span = np.maximum(1, low[column] - high[column])
+            v = ((py - high[column]) / span).clip(0, 1)
+            v = np.rint(tops[u] + v * (bottoms[u] - tops[u])).astype(int)
+            total += art[v, u]
+    out[y, x] = total / 4
+    if far:
+        seam[:, max(0, int(near) - 1):int(near) + 2] = True
+        seam &= shape
+    return (out[:, ::-1], seam[:, ::-1]) if flip else (out, seam)
+
+
+def footwear(frame, cloth, name, angle, root=ART):
     """신발과 손목의 옷본이 맞닿아도 앞코와 바닥 선을 한 짝씩 맞춘다."""
     mittens = name == MITTENS
     mask = frame[..., 3] > 0
@@ -256,14 +338,21 @@ def footwear(frame, cloth, name, angle):
             elif not mittens and angle in ('left', 'right'):
                 u += (end-start-cw)//2 * (1 if angle=='left' else -1)
             rgb = patch[v.clip(0, ch-1), u.clip(0, cw-1)].copy()
+            seam = np.zeros(len(y), bool)
+            if not mittens and angle not in ('front', 'back') and end - start > cw * 1.2:
+                # 옆과 비스듬한 방향에서는 발이 원화보다 길다.
+                side = angle in ('left', 'right')
+                long, line = wrap_shoe(zone, root, name, 'left' in angle, .2 if side else 0)
+                rgb = long[y, x].round().astype('uint8')
+                seam = line[y, x]
             inner = nd.distance_transform_cdt(np.pad(zone, 1), metric='chessboard')[1:-1, 1:-1]
-            edge = inner[y, x] <= 3
+            edge = (inner[y, x] <= 3) | seam
             if name.startswith('061'):
                 # 트랙 원본의 검은 캔버스와 흰 바닥 색을 쓴다.
                 value = rgb.astype(float).mean(1)
                 rgb[:] = np.clip((value[:, None] - 65) * (1.20,1.25,1.30) + (15,17,19), 0, 255)
             if name.startswith('040'):
-                rgb[:] = np.clip((rgb.astype(float)-50)*1.25+(32,27,39),0,255)
+                rgb[:] = blacken(rgb)
             ink = (19, 16, 24) if name.startswith(('040','061')) else (36, 23, 34)
             rgb[edge] = rgb[edge]//10 + ink
             frame[ys, xs][:, start:end][y, x, :3] = rgb
@@ -275,17 +364,7 @@ def finish_cloth(frame, name, slot):
     y, x = np.nonzero(mask)
     if not len(x):
         return
-    if slot == 'bottom' and not name.startswith(('002','003','018')):
-        # 접어 올린 밑단의 두께는 유지하고 신발 앞코 위에 여유를 남긴다.
-        # 가랑이까지 한꺼번에 잘리지 않게 각 다리의 마지막 줄을 기준으로 한다.
-        hem = len(mask) - mask[::-1].argmax(0)
-        roll = np.minimum(9, np.maximum(0, hem[x] - (448 if len(mask)==512 else 192)))
-        short = (y >= hem[x]-roll) & (roll > 0)
-        band = (y >= hem[x]-roll-12) & ~short
-        frame[y[band], x[band]] = frame[y[band]+roll[band], x[band]]
-        frame[y[short], x[short]] = 0
-        mask = frame[..., 3] > 0
-        y, x = np.nonzero(mask)
+    # 바지 길이는 옷본 그대로 둔다. 열마다 밑단을 잘라 올리면 옆모습의 비스듬한 단이 뜯긴다.
     # 머리카락의 3칸 도트에 맞춰 넓은 단색 천에도 그늘과 반사광을 한 단씩 둔다.
     lo, hi, start, end = y.min(), y.max()+1, x.min(), x.max()+1
     tile = mask[lo:hi, start:end]
@@ -314,6 +393,19 @@ def finish_cloth(frame, name, slot):
     frame[y, x, :3] = np.clip(np.rint(rgb),0,255).astype('uint8')
 
 
+def puff_pattern(pose):
+    """055의 옆모습과 동작에 쓰는 옷본. 케이프처럼 벌어진 어깨 대신 봉긋한 소매가 같은 039를 쓴다.
+
+    039를 먼저 내보내야 한다. 소매의 명암만 보랏빛으로 옮긴다.
+    """
+    a = read(READY / f'wear-{pose}.webp')
+    value = a[..., :3].astype(float) @ (.3, .59, .11)
+    tones = ((30, 14, 38), (74, 38, 96), (128, 74, 156), (196, 158, 214))
+    a[..., :3] = np.stack([np.interp(value, (20, 50, 90, 170), c) for c in zip(*tones)], -1).round()
+    a[a[..., 3] == 0] = 0
+    return a
+
+
 def dress(name, layers, root=ART, slot=None):
     """서 있는 그림, 소매, 움직이는 옷과 아이콘을 한 벌로 맞춘다. 가림판은 그대로 쓴다."""
     if slot is None:
@@ -327,10 +419,12 @@ def dress(name, layers, root=ART, slot=None):
             continue
         a = read(source) if isinstance(source, Path) else source.copy()
         pose = key[5:]
+        if name.startswith('055') and (pose in ('left', 'right') or pose not in poses):
+            a = puff_pattern(pose)
         angle = pose if pose in poses else 'front' if pose == 'dance' else 'front-right'
         for frame in frames(a):
             if name in TRIM:
-                footwear(frame, cloth[angle], name, angle)
+                footwear(frame, cloth[angle], name, angle, root)
                 continue
             if cloth:
                 neckline(frame, name, angle)
@@ -342,8 +436,13 @@ def dress(name, layers, root=ART, slot=None):
                     offset = shift if 'right' in angle else -shift
                 stitch(frame, cloth[angle], pose not in poses, 128 if angle == 'front' else 114, badges, offset)
             finish_cloth(frame, name, slot)
+            if name.startswith('039'):
+                on = frame[..., 3] > 0
+                frame[on, :3] = blacken(frame[on, :3])
         layers[key] = a
     palette([a for key, a in layers.items() if key.startswith('wear-')])
+    if name.startswith('055'):
+        layers['over-dance'] = read(READY / 'over-dance.webp')
     # 만세를 할 때 손 앞으로 다시 그리는 소매도 같은 장면의 같은 픽셀을 쓴다.
     if 'over-dance' in layers:
         over = layers['over-dance']
