@@ -2481,6 +2481,70 @@ def check_wardrobe_grid(browser, url):
     ctx.close()
 
 
+def check_wardrobe_fit(browser, url):
+    """옷장과 홈의 확대율, 얼굴 외곽, 회전 후 복원을 실제 합성 결과로 확인한다."""
+    outfit = dict(accessory=51, hair=42, ornament=41, face=31, top=8, bottom=17, shoes=49)
+    ctx, page, _ = open_ticket_page(browser, url, costume={
+        "owned": [f"costume-{n:03}" for n in range(1, 62)],
+        "equipped": {slot: f"costume-{n:03}" for slot, n in outfit.items()}})
+    portrait = page.locator(".kh-portrait img")
+    preview = page.locator(".wardrobe-preview img")
+
+    def geometry(img):
+        expect(img).to_have_attribute("src", re.compile("^data:image/"))
+        return img.evaluate("""async img => {
+            await img.decode();
+            const {x,y,width,height}=img.getBoundingClientRect();
+            return [x,y,width,height,img.naturalWidth,img.naturalHeight];
+        }""")
+
+    def silhouette():
+        return preview.evaluate("""img=>{
+            const c=document.createElement('canvas'),g=c.getContext('2d');
+            c.width=c.height=img.naturalWidth;
+            g.drawImage(img,0,0);
+            g.globalCompositeOperation='source-in';
+            g.fillRect(0,0,c.width,c.height);
+            return c.toDataURL();
+        }""")
+
+    hud = geometry(portrait)
+    page.locator("#keeper-hud").tap()
+    page.locator(".keeper-closet").tap()
+    size = geometry(preview)
+
+    def pick(category, number):
+        page.locator(f'.wardrobe-categories [data-id="{category}"]').tap()
+        before = preview.get_attribute("src")
+        page.locator(f'.wardrobe-slot[data-id="costume-{number:03}"]').tap()
+        expect(preview).not_to_have_attribute("src", before)
+        assert geometry(preview) == size, number
+
+    pick("gloves", 50)
+    pick("accessory", 46)
+    first = preview.get_attribute("src")
+    for _ in range(8):
+        before = preview.get_attribute("src")
+        page.locator('.wardrobe-facing [data-step="1"]').tap()
+        expect(preview).not_to_have_attribute("src", before)
+        assert geometry(preview) == size
+    assert preview.get_attribute("src") == first
+    pick("accessory", 52)
+    pick("accessory", 53)
+    pick("effect", 56)
+    shape = silhouette()
+    for n in (28, 47, 54, 58, 31):
+        pick("face", n)
+        assert silhouette() == shape, n
+    # 손장식 유무에 따라 홈 초상화가 작아지던 경우
+    pick("accessory", 10)
+    old = portrait.get_attribute("src")
+    page.locator('[data-act="wardrobe-apply"]').tap()
+    expect(portrait).not_to_have_attribute("src", old)
+    assert geometry(portrait) == hud
+    ctx.close()
+
+
 def check_seed_tab_unlock(browser, url):
     """The seed group appears on completion, even with the shop already open."""
     ctx, page, start = open_ticket_page(browser, url, inn=7, yardGuide="read", farmBuildEnd=5000)
@@ -7035,6 +7099,7 @@ if __name__ == "__main__":
         check_yard_guide(browser, url)
         check_lantern_ticket(browser, url)
         check_wardrobe_grid(browser, url)
+        check_wardrobe_fit(browser, url)
         check_seed_tab_unlock(browser, url)
         check_shop_grade_labels(browser, url)
         check_shop_fit(browser, url)

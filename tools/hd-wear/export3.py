@@ -3,7 +3,7 @@
 python tools/hd-wear/export3.py            전부(4코어에서 몇 분)
 python tools/hd-wear/export3.py 025-plum-knit   한 가지만(charcoal, light, props도 된다)
 
-겹 이름은 dev/index.html의 NEW_KEEPER_ORDER와 같다. cut은 그 자리의 아래 겹을 지우는 판이다(하의 cut은 몸, 상의 cut은 하의).
+겹 이름은 dev/index.html의 NEW_KEEPER_ORDER와 같다. cut은 아래 옷을 지우는 판이다. 하의 cut은 내보내지 않고 옆선을 맞출 때만 쓴다.
 waist와 trunk도 지우는 판이다. 허리가 높은 하의(wear.json의 high)를 상의 위에 입힐 때 waist는 상의에서 허리 아래를, trunk는 상의에서 소매만 남기고 지운다.
 서 있는 그림은 512x512 한 장이다. 동작 시트는 한 줄에 여섯 칸이고, 한 칸은 512칸 그림에서 CELL 자리만 잘라 담는다(소품은 PROPS 자리).
 동작의 장면 목록은 tween3.frames다. 머리와 머리카락처럼 모양이 그대로인 것은 시트를 만들지 않고, 게임이 서 있는 그림을 장면마다의 자리(shift)로 옮겨 그린다.
@@ -13,6 +13,7 @@ from concurrent.futures import ProcessPoolExecutor
 from PIL import ImageDraw
 from scipy.ndimage import binary_dilation,binary_opening
 import tween3 as T
+from fit3 import finish, cuffs, wave_ink, cover_waist
 from motion3 import *
 from tween3 import opened,closed
 from body3 import HEAD,OY,K,Page
@@ -140,6 +141,7 @@ def stands(name):
             elif wear3.KIND[name].get('high'):P[f'waist-{n}']=mask(waist(a))
     elif name!='props':
         for f in (BASE/f'dots/{name}').glob('*-*.webp'):P[f.stem]=op(f)                    # 몸이나 머리에 붙어 그대로 옮겨 가는 것(새 머리, 모자, 얼굴, 가방, 손에 든 것)
+    if name=='042-long-waves':wave_ink(P)
     return {k:v for k,v in P.items() if v[...,3].any()}
 MOVES=('top','outer','onepiece','bottom','shoes','gloves')
 ICON={'bottom':'wear-front','back':'wear-back','hand':'wear-front'}                          # 옷장 아이콘으로 쓰는 방향
@@ -158,7 +160,12 @@ def pack(frames):
     for i,a in enumerate(frames):o[i//COLS*h:i//COLS*h+h,i%COLS*w:i%COLS*w+w]=a
     return o
 def save(job):
-    f,a=job;Image.fromarray(np.ascontiguousarray(a)).save(f,lossless=True,exact=False,quality=100,method=6)
+    f,a=job
+    if f.stem.startswith('wear-'):
+        a=finish(a,WEAR[f.parent.name],f.stem[5:])
+    elif f.stem=='over-dance' and WEAR[f.parent.name]=='outer':
+        a=cuffs(a)
+    Image.fromarray(np.ascontiguousarray(a)).save(f,lossless=True,exact=False,quality=100,method=6)
 def scene(job):n,p,k,*_=job;return {q:crop(a,PROPS if n=='props' else CELL,f'{n} {q}-{p} {k}') for q,a in (skin_scene if n in SKIN else prop_scene if n=='props' else wear_scene)(job).items()}
 def main(*names):
     names=list(names);moving=[n for n in names if n in SKIN or n=='props' or WEAR[n] in MOVES];count={}
@@ -173,7 +180,11 @@ def main(*names):
             for f in d.glob('*-*.webp'):f.unlink()
             P=stands(n);files+=[(d/f'{k}.webp',a) for k,a in P.items()];count[n]=len(P)
             for (m,part,p),v in sheets.items():
-                if m==n:files.append((d/f'{part}-{p}.webp',pack(v)));count[n]+=1
+                if m!=n or (WEAR.get(n)=='bottom' and part=='cut'):continue
+                sheet=pack(v)
+                if WEAR.get(n)=='bottom' and part=='wear':
+                    sheet=cover_waist(sheet,pack(sheets[n,'cut',p]))
+                files.append((d/f'{part}-{p}.webp',sheet));count[n]+=1
             if n in WEAR:files.append((d/'icon.webp',face(n,P)))
         list(pool.map(save,files))
     return count

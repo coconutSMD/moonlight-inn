@@ -20,7 +20,7 @@ CY=-9.7                                                                         
 VIEW={'front':(128*R,[(-7.6,5.0,-1,'R'),(7.6,5.0,1,'L')],0,1),'front-left':(84*R,[(5.0,3.7,-1,'R'),(19.4,5.3,1,'L')],11.4,.95),'left':(85*R,[(6.6,4.3,1,'L')],4.5,.7)}
 class Pad:
     def __init__(s,name,turn=False):
-        s.name=name;s.ox,s.eyes,s.mx,s.mw=VIEW[name];s.eyes=[(*e[:3],'RL'['RL'.index(e[3])^turn]) for e in s.eyes];y,x=np.mgrid[:H*Q,:W*Q]+.5;s.x=(x/Q+LEFT-s.ox)/K;s.y=(y/Q+TOP-OY)/K;s.c=np.zeros((H*Q,W*Q,3));s.on=np.zeros((H*Q,W*Q),bool);s.glow=np.zeros((H*Q,W*Q));s.tint=np.zeros((H*Q,W*Q,3));s.free=np.zeros((H*Q,W*Q),bool)
+        s.name=name;s.ox,s.eyes,s.mx,s.mw=VIEW[name];s.eyes=[(*e[:3],'RL'['RL'.index(e[3])^turn]) for e in s.eyes];y,x=np.mgrid[:H*Q,:W*Q]+.5;s.x=(x/Q+LEFT-s.ox)/K;s.y=(y/Q+TOP-OY)/K;s.c=np.zeros((H*Q,W*Q,3));s.on=np.zeros((H*Q,W*Q),bool);s.glow=np.zeros((H*Q,W*Q));s.tint=np.zeros((H*Q,W*Q,3))
         a=np.asarray(Image.open(BASE/f'dots/light/stand-{name}.webp').convert('RGBA')).astype(int)[TOP:TOP+H,LEFT:LEFT+W];s.skin=np.kron((a[...,3]>0)&(a[...,:3].sum(-1)>200),np.ones((Q,Q),bool))&(s.y<.2)
     def put(s,m,c):s.c[m]=c if np.ndim(c)==1 else c[m];s.on|=m
     def shade(s,m,stops,t):
@@ -42,7 +42,7 @@ class Pad:
         p=np.array(pts,float);p=spline(p) if smooth else p;im=Image.new('1',(W*Q,H*Q));ImageDraw.Draw(im).polygon([((x*K+s.ox-LEFT)*Q,(y*K+OY-TOP)*Q) for x,y in p],fill=1);return np.asarray(im)
     def dots(s):
         """도트마다 색을 모은다"""
-        f=lambda a:a.reshape(H,Q,W,Q,-1).sum((1,3));keep=s.on&(s.skin|s.free);n=f(keep)[...,0];on=n>=Q*Q*.5;c=f(s.c*keep[...,None])/np.maximum(n,1)[...,None];g=f(s.glow*s.skin)[...,0];t=f(s.tint*s.skin[...,None])/np.maximum(g,1e-6)[...,None];k=np.round(g/Q/Q*STEPS)/STEPS
+        f=lambda a:a.reshape(H,Q,W,Q,-1).sum((1,3));keep=s.on&s.skin;n=f(keep)[...,0];on=n>=Q*Q*.5;c=f(s.c*keep[...,None])/np.maximum(n,1)[...,None];g=f(s.glow*s.skin)[...,0];t=f(s.tint*s.skin[...,None])/np.maximum(g,1e-6)[...,None];k=np.round(g/Q/Q*STEPS)/STEPS
         return c,on,np.where(on,0,k),t
 def frame(p,e,tilt=0):cx,w,d,_=e;u=(p.x-cx)*d/w;return u,p.y-CY+tilt*u
 ease=lambda q:(lambda k:k*k*(3-2*k))(np.clip(q,0,1))
@@ -89,7 +89,7 @@ def calm(p):
     mouth(p,[(-1.9,-2.35),(-.8,-3.1),(.4,-3.1),(1.8,-2.45)])
 def angry(p):
     for e in p.eyes:blush(p,e);blank_eye(p,e,.1,.60)
-    s=p.mw;x=p.mx+.4;w,a,b=3.75*s,-6.1,2.3;box=lambda k:[(x-w+k,a+k),(x+w-k,a+k),(x+w-k,b-k),(x-w+k,b-k)];p.free|=p.area(box(-.1),False);p.put(p.area(box(0),False),INK);m=p.area(box(.95),False);g=.5+.5*np.cos((p.x-x)/w*np.pi*3.0);h=np.clip((p.y-a-2)/2.2,0,1)
+    s=p.mw;x=p.mx+(2.3 if p.name=='left' else .4);w,a,b=2.85*s,-6.4,-1.65;box=lambda k:[(x-w+k,a+k),(x+w-k,a+k),(x+w-k,b-k),(x-w+k,b-k)];p.put(p.area(box(0),False),INK);m=p.area(box(.95),False);g=.5+.5*np.cos((p.x-x)/w*np.pi*3.0);h=np.clip((p.y-a-2)/2.2,0,1)
     p.put(m,np.array((84,4,10),float)+(np.array((206,22,16),float)-(84,4,10))*(g*h)[...,None]);p.put(m&(p.y<a+2.0),(255,255,255))
 def dazed(p):
     for e in p.eyes:
@@ -102,7 +102,7 @@ def cry(p):
     for e in p.eyes:
         cx,w,d,_=e;blush(p,e,.92);x=cx+d*w*.14;h=w*.40;u=(p.x-x)/h;m=(abs(u)<1)&(p.y>CY+1)&(p.y<-1.1-.9*u*u);p.shade(m,[(0,(206,242,255)),(.3,(120,214,250)),(.75,(56,186,240)),(1,(36,140,186))],(p.y-CY-1)/7.4);p.put(m&(abs(u+.42)<.20)&(p.y<-3.4),(236,252,255));p.put(m&(u>.62),(98,200,244))
         shut_eye(p,e,1,.75,.7,-.12)
-    w=2.2*p.mw;x=p.mx-(1.1 if p.name=='left' else 0);m=(abs(p.x-x)<w)&(p.y>-5.1)&(p.y<-.35);p.put(m,(176,128,116));q=(abs(p.x-x)<w-.75)&(p.y>-4.2)&(p.y<-.35);p.shade(q,[(0,(214,116,96)),(.5,(246,160,132)),(1,(252,184,158))],(p.y+4.2)/3.6)
+    w=2.1*p.mw;x=p.mx+(1.7 if p.name=='left' else 0);m=(abs(p.x-x)<w)&(p.y>-5.1)&(p.y<-1.4);p.put(m,(176,128,116));q=(abs(p.x-x)<w-.75)&(p.y>-4.2)&(p.y<-1.4);p.shade(q,[(0,(214,116,96)),(.5,(246,160,132)),(1,(252,184,158))],(p.y+4.2)/3.6)
 def hurt(p):
     for e in p.eyes:blush(p,e);open_eye(p,e,.45,1.05,.25)
     mouth(p,[(-2.2,-2.4),(-1.3,-3.1),(.2,-3.1),(1.3,-3.25),(1.9,-2.3)])

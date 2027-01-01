@@ -975,7 +975,10 @@ def prepare_shop_scenes(art, check_only):
 
 
 def prepare_outfit(art, check_only, series):
-    # 완성된 겹 그림을 원점과 색상 그대로 배치한다.
+    # 진주빛·별빛도 기본 몸과 같은 규격으로 낸다. 원본의 턱선·전용 피부 겹은 배포하지 않는다.
+    sys.path.insert(0, str(Path(__file__).resolve().parent / 'hd-wear'))
+    from fit3 import collection
+    sys.path.pop(0)
     base = Path(art) / 'player' / series / 'ready'
     target = Path('dev/img/innkeeper')
     groups = {
@@ -990,15 +993,32 @@ def prepare_outfit(art, check_only, series):
         files = sorted((base / name).glob('*.webp'))
         if len(files) != count or not (base / name / 'icon.webp').is_file():
             sys.exit(f'{name}: 겹 그림과 옷장 아이콘 {count}장을 확인하세요')
-        if not check_only:
-            (target / name).mkdir(parents=True, exist_ok=True)
-        for src in files:
-            dest = target / name / src.name
-            if not check_only:
-                shutil.copyfile(src, dest)
-            elif not dest.is_file() or src.read_bytes() != dest.read_bytes():
-                sys.exit(f'{dest}: {series} 코스튬을 다시 준비하세요')
-    print(f'{series} 코스튬 {len(groups)}종, 그림 {sum(groups.values())}장 확인')
+        out = target / name
+        layers = collection(base / name)
+        layers['icon'] = base / name / 'icon.webp'
+        expected = {k + '.webp' for k in layers}
+        if check_only:
+            if expected != {f.name for f in out.glob('*.webp')}:
+                sys.exit(f'{out}: {series} 그림 목록이 달라요')
+        else:
+            out.mkdir(parents=True, exist_ok=True)
+            for old in out.glob('*.webp'):
+                if old.name not in expected:
+                    old.unlink()
+        for key, source in layers.items():
+            dest = out / (key + '.webp')
+            if isinstance(source, Path):
+                if not check_only:
+                    shutil.copyfile(source, dest)
+                elif source.read_bytes() != dest.read_bytes():
+                    sys.exit(f'{dest}: {series} 코스튬을 다시 준비하세요')
+            elif not check_only:
+                Image.fromarray(source).save(dest, lossless=True, method=4, quality=85)
+            else:
+                with Image.open(dest) as image:
+                    if not np.array_equal(image.convert('RGBA'), source):
+                        sys.exit(f'{dest}: {series} 코스튬을 다시 준비하세요')
+    print(f'{series} 코스튬 {len(groups)}종 확인')
 
 
 def prepare_costumes(art, check_only):

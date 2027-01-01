@@ -706,44 +706,33 @@ def check_costume(browser, url):
     facings = ('앞오른쪽', '오른쪽', '뒤오른쪽', '뒷면', '뒤왼쪽', '왼쪽', '앞왼쪽', '정면')
 
     def expect_look(image, *worn, pose='front-right', paint=False):
-        """Compare the game canvas with the original drawings, listed from the innermost layer.
-
-        The redrawn keeper (art/player/base3/dots) shows only while every worn piece has been redrawn.
-        One older piece brings back the older body and clothes (art/player/hd) for the whole figure.
-        """
-        layers = [[f'base3/dots/{name}/stand-{pose}.webp', 0, 0] for name in ('light' if paint else 'charcoal', *worn)]
-        fresh = all((ROOT / 'art/player' / path).is_file() for path, _, _ in layers)
-        if fresh:
-            # The hands hang in front of trousers and skirts, and a top trims what would stick out from under it.
-            redrawn = json.loads((ROOT / 'art/player/base3/wear.json').read_text(encoding='utf-8'))
-            slots = {redrawn[name]['slot']: number for number, name in enumerate(worn, 1)}
-            parts = '../../dev/img/innkeeper'
-            arms = [f"{parts}/{'light' if paint else 'charcoal'}/arms-{pose}.webp", 0, 0]
-            if 'bottom' in slots and redrawn[worn[slots['bottom'] - 1]].get('high'):
-                # A high waist goes over the top. Only the sleeves come back in front of it.
-                bottom = layers[slots['bottom']]
-                rest = [bottom, arms]
-                if 'top' in slots:
-                    top = layers[slots['top']][0]
-                    rest += [[top, 0, 0, f"{parts}/{worn[slots['bottom'] - 1]}/waist-{pose}.webp", bottom[0]],
-                             [top, 0, 0, f"{parts}/{worn[slots['top'] - 1]}/trunk-{pose}.webp"]]
-                layers = [layers[0], *rest]
-            elif 'bottom' in slots:
-                trim = f"{parts}/{worn[slots['top'] - 1]}/cut-{pose}.webp" if 'top' in slots else ''
-                if trim and (ROOT / 'art/player' / trim).is_file():
-                    layers[slots['bottom']].append(trim)
-                layers.insert(slots['bottom'] + 1, arms)
-        else:
-            cell = (poses.index(pose) + 1) % 8  # The sheets start from the front, four to a row.
-            layers = [[f'hd/{name}/standing.png', cell % 4 * 256, cell // 4 * 256]
-                      for name in ('004-peach-paint' if paint else '000-body', *worn)]
-        compare = """async ([image,layers,fresh])=>{
-            const img=document.querySelector(image), side=img.naturalWidth, dots=fresh?512:256;
+        """Compare the original body and the fitted game layers at the same scale."""
+        parts = '../../dev/img/innkeeper'
+        layers = [[f"base3/dots/{'light' if paint else 'charcoal'}/stand-{pose}.webp", 0, 0]]
+        layers.extend([f'{parts}/{name}/wear-{pose}.webp', 0, 0] for name in worn)
+        # The hands hang in front of trousers and skirts, and a top trims what would stick out from under it.
+        redrawn = json.loads((ROOT / 'art/player/base3/wear.json').read_text(encoding='utf-8'))
+        slots = {redrawn[name]['slot']: number for number, name in enumerate(worn, 1)}
+        arms = [f"{parts}/{'light' if paint else 'charcoal'}/arms-{pose}.webp", 0, 0]
+        if 'bottom' in slots and redrawn[worn[slots['bottom'] - 1]].get('high'):
+            # A high waist goes over the top. Only the sleeves come back in front of it.
+            bottom = layers[slots['bottom']]
+            rest = [bottom, arms]
+            if 'top' in slots:
+                top = layers[slots['top']][0]
+                rest += [[top, 0, 0, f"{parts}/{worn[slots['bottom'] - 1]}/waist-{pose}.webp", bottom[0]],
+                         [top, 0, 0, f"{parts}/{worn[slots['top'] - 1]}/trunk-{pose}.webp"]]
+            layers = [layers[0], *rest]
+        elif 'bottom' in slots:
+            trim = f"{parts}/{worn[slots['top'] - 1]}/cut-{pose}.webp" if 'top' in slots else ''
+            if trim and (ROOT / 'art/player' / trim).is_file():
+                layers[slots['bottom']].append(trim)
+            layers.insert(slots['bottom'] + 1, arms)
+        compare = """async ([image,layers])=>{
+            const img=document.querySelector(image), side=img.naturalWidth, dots=512;
             if(!img.complete || !side || img.naturalHeight!==side)return false;
-            // Every dot of the older 256px drawing becomes a square of whole pixels.
             // The redrawn 512px one is resized smoothly to the exact size it has on the screen.
-            if(!fresh && side%256)return false;
-            if(fresh && Math.abs(side-img.getBoundingClientRect().height*devicePixelRatio)>1)return false;
+            if(Math.abs(side-img.getBoundingClientRect().height*devicePixelRatio)>1)return false;
             const flat=document.createElement('canvas'), pen=flat.getContext('2d');
             flat.width=flat.height=dots;
             const canvas=document.createElement('canvas');
@@ -766,7 +755,7 @@ def check_costume(browser, url):
                 for(const trim of trims)cut.drawImage(await load(trim),0,0);
                 pen.drawImage(piece,0,0);
             }
-            ctx.imageSmoothingEnabled=fresh;
+            ctx.imageSmoothingEnabled=true;
             ctx.imageSmoothingQuality='high';
             ctx.drawImage(flat,0,0,side,side);
             const expected=ctx.getImageData(0,0,side,side).data;
@@ -775,7 +764,7 @@ def check_costume(browser, url):
         # Drawing is asynchronous, so give this look a moment to replace the one before it.
         # wait_for_function would accept the promise itself as true, so read each answer instead.
         for _ in range(25):
-            if page.evaluate(compare, [image, layers, fresh]) is True:
+            if page.evaluate(compare, [image, layers]) is True:
                 return
             page.wait_for_timeout(200)
         raise AssertionError(f'{image} does not show {[layer[0] for layer in layers]}')
