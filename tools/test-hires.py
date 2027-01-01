@@ -91,7 +91,8 @@ if set(scenes) != {'walk', 'sweep', 'dance', 'archer'}: errors.append(f'NEW_KEEP
 wears = {k: v['slot'] for k, v in json.loads((ROOT / 'art/player/base3/wear.json').read_text(encoding='utf-8')).items()}
 keeper = IMG / 'innkeeper'
 wears.update({'046-pearl-curls': 'hair', '052-silver-waves': 'hair', '057-chestnut-hair': 'hair',
-              '047-pearl-eyes': 'face', '054-violet-eyes': 'face', '058-brown-eyes': 'face', '060-faded-jeans': 'bottom'})
+              '047-pearl-eyes': 'face', '053-violet-plume': 'ornament', '054-violet-eyes': 'face',
+              '058-brown-eyes': 'face', '060-faded-jeans': 'bottom'})
 for f in sorted(keeper.glob('*/*.webp')):
     if f.stem == 'icon': continue
     if f.stem.startswith('cut-') and wears.get(f.parent.name) in ('face', 'bottom'):
@@ -110,7 +111,7 @@ for f in sorted(keeper.glob('*/*.webp')):
                 x, y = k % 6 * w, k // 6 * h
                 if not alpha.crop((x, y, x + w, y + h)).getbbox():
                     errors.append(f'{f.relative_to(ROOT)} {k}번째 장면이 비었어요')
-        # 표정의 볼, 눈두덩, 띠의 안쪽 끝만 몸 색이 비치게 정해진 단계로 흐리다(face3.py의 STEPS).
+        # 표정의 볼과 눈가 등은 피부색이 비치도록 최대 스무 단계까지 허용한다.
         if soft > (20 if face else 0): errors.append(f'{f.relative_to(ROOT)} 에 반투명한 칸이 있어요')
         if rgba.getcolors(512 if face else 64) is None: errors.append(f'{f.relative_to(ROOT)} 의 색이 너무 많아요')
 
@@ -132,22 +133,38 @@ for f in sorted((keeper / 'charcoal').glob('*.webp')):
 
 # 표정은 눈·눈썹·입과 볼만 그린다. 귀와 턱선 또는 목을 지우거나 덮는 겹은 허용하지 않는다.
 angles = ('front', 'front-left', 'front-right', 'left', 'right')
+fronts = {}
 for pose in angles:
     light = pixels(keeper / 'light' / f'body-{pose}.webp')
     inside = (light[..., 3] > 0) & (light[..., :3].sum(-1) > 200)
     inside[292:] = False
     bangs = {k: pixels(keeper / k / f'wear-{pose}.webp')[..., 3] > 0
              for k, slot in wears.items() if slot == 'hair'}
+    # 오른쪽의 깃털처럼 머리 뒤로만 넘어가는 방향은 앞 장식이 비어 있다.
+    ornaments = {k: pixels(keeper / k / f'wear-{pose}.webp')[..., 3] > 0
+                 for k, slot in wears.items()
+                 if slot == 'ornament' and (keeper / k / f'wear-{pose}.webp').is_file()}
     for name, slot in wears.items():
         if slot != 'face':
             continue
         face = pixels(keeper / name / f'wear-{pose}.webp')
         drawn = face[..., 3] > 0
+        if pose == 'front' and drawn.any():
+            y, x = np.nonzero(drawn)
+            crop = face[y.min():y.max()+1, x.min():x.max()+1]
+            if not np.array_equal(crop, pixels(keeper / name / 'icon.webp')):
+                errors.append(f'{name}의 아이콘이 정면 표정과 달라요')
+            other = fronts.setdefault(face.tobytes(), name)
+            if other != name:
+                errors.append(f'{other}와 {name}의 정면 표정이 같아요')
         visible = face[..., 3] >= 128
+        for item, decoration in ornaments.items():
+            if np.any(visible & decoration):
+                errors.append(f'{pose}에서 머리 장식 {item}이 {name} 표정을 가려요')
         # 옆모습에서는 귀에 거는 가느다란 안경다리만 옆머리 밑에 둔다. 렌즈와 눈은 그대로 검사한다.
         if name == '038-silver-glasses' and pose in ('left', 'right'):
             temple = visible if pose == 'right' else visible[:, ::-1]
-            temple[225:231, 212:252] = False
+            temple[225:231, 229:252] = False
         for hair, fringe in bangs.items():
             if np.any(visible & fringe):
                 errors.append(f'{pose}에서 {hair}의 앞머리가 {name} 표정을 가려요')

@@ -999,25 +999,41 @@ def write_outfit(out, layers, series, check_only):
                     sys.exit(f'{dest}: {series} 코스튬을 다시 준비하세요')
 
 
-def prepare_outfit(art, check_only, series):
+def prepare_outfit(art, check_only, series, names=()):
     # 진주빛·별빛도 기본 몸과 같은 규격으로 낸다. 원본의 턱선·전용 피부 겹은 배포하지 않는다.
     sys.path.insert(0, str(Path(__file__).resolve().parent / 'hd-wear'))
     from fit3 import collection
-    import wardrobe
+    import face3, wardrobe
     sys.path.pop(0)
     base = Path(art) / 'player' / series / 'ready'
     target = Path('dev/img/innkeeper')
     groups = {
         'hair': dict.fromkeys(wardrobe.HAIR),
-        'pearl': {'046-pearl-curls': None, '047-pearl-eyes': 6, '048-mocha-cape': 14,
+        'faces': dict.fromkeys(names or face3.FACES),
+        'pearl': {'046-pearl-curls': None, '047-pearl-eyes': None, '048-mocha-cape': 14,
                   '049-ivory-boots': 13, '050-ivory-gloves': 21, 'pearl': 42},
-        'starlight': {'052-silver-waves': None, '053-violet-plume': 9, '054-violet-eyes': 14,
+        'starlight': {'052-silver-waves': None, '053-violet-plume': 9, '054-violet-eyes': None,
                   '055-night-dress': 14, '056-star-halo': 3},
-        'track': {'057-chestnut-hair': None, '058-brown-eyes': 16, '059-track-jacket': 38,
+        'track': {'057-chestnut-hair': None, '058-brown-eyes': None, '059-track-jacket': 38,
                   '060-faded-jeans': 17, '061-low-sneakers': 13}
     }[series]
+    if series == 'faces':
+        book = Path(art) / 'player' / 'base3' / 'wear.json'
+        base_faces = json.loads(book.read_text(encoding='utf-8'))
+        if groups.keys() - face3.FACES.keys():
+            sys.exit('등록된 표정 이름을 확인하세요')
     atlas = Path(art) / 'player' / 'wardrobe'
     for name, count in groups.items():
+        if name in face3.FACES:
+            layers = {'wear-' + pose: a for pose, a in face3.render(name).items()}
+            # 기존 12종은 export3로도 같은 얼굴이 나오게 기본 도트 원본을 맞춘다.
+            dots = Path(art) / 'player' / 'base3' / 'dots' / name
+            if series == 'faces' and name in base_faces:
+                write_outfit(dots, layers, series, check_only)
+            front = Image.fromarray(layers['wear-front'])
+            layers['icon'] = np.asarray(front.crop(front.getbbox()))
+            write_outfit(target / name, layers, series, check_only)
+            continue
         if name in wardrobe.HAIR:
             write_outfit(target / name, wardrobe.hair(name, atlas), series, check_only)
             continue
@@ -2589,6 +2605,9 @@ def main():
         return
     if '--dev-shop-scenes' in sys.argv:
         prepare_shop_scenes(art, check_only)
+        return
+    if '--dev-keeper-faces' in sys.argv:
+        prepare_outfit(art, check_only, 'faces', args[1:])
         return
     for flag, series in (('--dev-pearl', 'pearl'), ('--dev-star-outfit', 'starlight'),
                          ('--dev-track-outfit', 'track'), ('--dev-keeper-hair', 'hair')):
