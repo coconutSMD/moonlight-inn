@@ -40,6 +40,25 @@ def expression(a, pose):
     return a
 
 
+def join_strap(a):
+    """조임끈 가방의 뒷면에서 떨어진 어깨끈 하나를 주머니 쪽으로 옮긴다."""
+    groups, count = nd.label(a[..., 3], NEIGHBORS)
+    if count == 1:
+        return a
+    if count != 2:
+        raise ValueError('조임끈 가방과 어깨끈 위치를 확인하세요')
+    pack = 1 + np.argmax(np.bincount(groups.ravel())[1:])
+    y, x = np.nonzero(groups == 3 - pack)
+    offset = 6 if x.mean() < np.nonzero(groups == pack)[1].mean() else -6
+    out = a.copy()
+    out[y, x] = 0
+    out[y, x + offset] = a[y, x]
+    out[groups == pack] = a[groups == pack]
+    if nd.label(out[..., 3], NEIGHBORS)[1] != 1:
+        raise ValueError('조임끈 가방에서 어깨끈이 떨어졌어요')
+    return out
+
+
 def finish(a, slot, pose):
     """export3의 서 있는 그림과 동작 시트에 같은 검사를 적용한다."""
     if slot == 'face':
@@ -248,53 +267,6 @@ def fit_boot(a, pose):
     return a
 
 
-def wave_ink(layers):
-    """042의 앞뒤 머리를 합친 외곽에만 먹선을 입힌다. 두 겹이 나뉜 가로선은 보이지 않는다."""
-    for key in layers:
-        layers[key] = clean(layers[key].copy())
-    for key, a in layers.items():
-        if not key.startswith('wear-'):
-            continue
-        back = layers.get(key.replace('wear-', 'behind-'))
-        on = a[..., 3] > 0
-        if back is not None:
-            on |= back[..., 3] > 0
-        edge = on & ~nd.binary_erosion(on, iterations=3)
-        for piece in (a, back):
-            if piece is not None:
-                piece[edge & (piece[..., 3] > 0), :3] = (91, 65, 84)
-
-
-def hair_dots(a, pearl):
-    """큰 도트의 경계만 고르게 잡고 3칸마다 머릿결과 바깥 먹선을 따로 입힌다."""
-    on = a[..., 3] != 0
-    if not on.any():
-        return
-    # 모량여관 머리의 3칸 격자로 색을 묶는다. 윤곽은 색과 분리해 반투명한 테두리가 생기지 않는다.
-    step = 3
-    dots = np.s_[1::step, 1::step]
-    coverage = nd.gaussian_filter(on.astype('f'), 3.3)[dots]
-    area = nd.gaussian_filter(on.astype('f'), 1.55)[dots]
-    color = nd.gaussian_filter(a[..., :3].astype('f') * on[..., None], (1.55,1.55,0))[dots]
-    color /= np.maximum(area[..., None], 1e-5)
-    mask = coverage > .48
-    if pearl:
-        # 1칸보다 가는 끊어진 가닥이 귀와 어깨 옆에 뜨지 않도록 한다.
-        mask = nd.binary_opening(mask, iterations=2)
-        objects, _ = nd.label(mask, NEIGHBORS)
-        mask &= np.bincount(objects.ravel())[objects] >= 30
-    rim = mask & ~nd.binary_erosion(mask)
-    # 정수리는 옅은 잿빛, 그늘은 머리색에 맞춘 짙은 먹색이다.
-    ink = np.array([57, 39, 58] if pearl else [53, 41, 85])
-    color = (color - 219) * 1.14 + 222
-    color[rim] = ink + np.maximum(color[rim] - 103, 0) * .31
-    small = np.zeros((*mask.shape, 4), np.uint8)
-    small[mask, :3] = np.clip(color[mask], 0, 255).round()
-    small[mask, 3] = 255
-    a[:] = small.repeat(step, 0).repeat(step, 1)[:512, :512]
-    clean(a, 100)
-
-
 def resample(a, sigma, edge=None):
     """큰 격자의 계단을 줄인다. 투명한 바깥의 검은색이 섞이지 않게 색과 면적을 함께 평균낸다."""
     on = a[..., 3] > 0
@@ -331,17 +303,17 @@ def collection(folder):
     layers = {}
     for file in sorted(folder.glob('*-*.webp')):
         part, pose = file.stem.split('-', 1)
-        if name.startswith(('057', '059', '060', '061')):
+        if name.startswith(('059', '060', '061')):
             # 청바지용 몸 가림판은 옷을 맞추는 데만 쓰고, 재킷 소매 가림판은 그대로 쓴다.
             if part == 'cut' and name.startswith('060'):
                 continue
             if part in ('wear', 'behind', 'over'):
-                slot = {'057':'hair', '059':'top', '060':'bottom', '061':'shoes'}[name[:3]]
+                slot = {'059':'top', '060':'bottom', '061':'shoes'}[name[:3]]
                 a = read(file)
                 cloth = a
                 if slot == 'bottom' and (folder / f'cut-{pose}.webp').exists():
                     cloth = cover_waist(a, read(folder / f'cut-{pose}.webp'))
-                fitted = clean(a.copy()) if slot == 'hair' else finish(cloth, slot, pose)
+                fitted = finish(cloth, slot, pose)
                 layers[file.stem] = file if np.array_equal(a, fitted) else fitted
             else:
                 layers[file.stem] = file
@@ -356,7 +328,7 @@ def collection(folder):
         if part in ('cut', 'pearl', 'pale', 'solo'):
             continue
         a = read(file)
-        if name.startswith(('046', '047', '048')) and a.shape[:2] == (512, 512):
+        if name.startswith(('047', '048')) and a.shape[:2] == (512, 512):
             a = pearl_piece(folder, pose, a)
         if name[:3] in ('047', '054', '058'):
             a = fit_eyes(a, pose, name[:3])
@@ -370,21 +342,13 @@ def collection(folder):
             elif name.startswith('049'):
                 a = fit_boot(a, pose)
         layers[f'{part}-{pose}'] = np.ascontiguousarray(a)
-    if name == 'pearl' or name.startswith(('057', '059', '060', '061')):
+    if name == 'pearl' or name.startswith(('059', '060', '061')):
         return layers
     for key, a in layers.items():
         pose = key.split('-', 1)[1]
         for frame in frames(a):
             clean(frame)
-            if name.startswith(('046', '052')):
-                if key.startswith('wear-'):
-                    # 정수리로 비치는 검은 두피의 가는 틈을 같은 머리카락의 인접 색으로 덮는다.
-                    holes = (Y < 170) & (body(pose)[..., 3] > 0) & (a[..., 3] == 0)
-                    if holes.any():
-                        nearest = nd.distance_transform_edt(a[..., 3] == 0, return_indices=True)[1]
-                        a[holes] = a[tuple(nearest[:, holes])]
-                hair_dots(frame, name.startswith('046'))
-            elif name.startswith('053'):
+            if name.startswith('053'):
                 resample(frame, .6, edge=1.35)
             elif not name.startswith('050') or a.shape[:2] != (512, 512):
                 resample(frame, .6)

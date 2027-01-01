@@ -693,6 +693,12 @@ const game = createGame(math);
           for(const key of ['onepiece','outer','top'])if(look[key])
             assert.ok(glove.slice(1).some(src=>src.includes('/'+next.wear[look[key]]+'/wear-')),label);
         }
+        if(look.hair&&look.back){
+          const at=(slot,part)=>names.findIndex(src=>src.includes('/'+next.wear[look[slot]]+'/'+part+'-'));
+          const tail=at('hair','behind'),pack=at('back','behind');
+          if(tail>=0&&pack>=0)assert.ok(tail<pack,label);
+          assert.equal(at('hair','wear')<at('back','wear'),pose.startsWith('back'),label);
+        }
         if(look.hair&&look.hand&&!moving){
           const at=slot=>names.findIndex(src=>src.includes('/'+next.wear[look[slot]]+'/wear-'));
           assert.equal(at('hair')<at('hand'),pose.startsWith('front'),label);

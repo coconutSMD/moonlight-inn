@@ -90,7 +90,8 @@ scenes = {p: v.count('[') - 1 for p, v in re.findall(r'(\w+):(\[\[.*?\]\])', hea
 if set(scenes) != {'walk', 'sweep', 'dance', 'archer'}: errors.append(f'NEW_KEEPER_HEADS 의 동작이 달라요: {scenes}')
 wears = {k: v['slot'] for k, v in json.loads((ROOT / 'art/player/base3/wear.json').read_text(encoding='utf-8')).items()}
 keeper = IMG / 'innkeeper'
-wears.update({'047-pearl-eyes': 'face', '054-violet-eyes': 'face', '058-brown-eyes': 'face', '060-faded-jeans': 'bottom'})
+wears.update({'046-pearl-curls': 'hair', '052-silver-waves': 'hair', '057-chestnut-hair': 'hair',
+              '047-pearl-eyes': 'face', '054-violet-eyes': 'face', '058-brown-eyes': 'face', '060-faded-jeans': 'bottom'})
 for f in sorted(keeper.glob('*/*.webp')):
     if f.stem == 'icon': continue
     if f.stem.startswith('cut-') and wears.get(f.parent.name) in ('face', 'bottom'):
@@ -135,10 +136,21 @@ for pose in angles:
     light = pixels(keeper / 'light' / f'body-{pose}.webp')
     inside = (light[..., 3] > 0) & (light[..., :3].sum(-1) > 200)
     inside[292:] = False
+    bangs = {k: pixels(keeper / k / f'wear-{pose}.webp')[..., 3] > 0
+             for k, slot in wears.items() if slot == 'hair'}
     for name, slot in wears.items():
         if slot != 'face':
             continue
-        drawn = pixels(keeper / name / f'wear-{pose}.webp')[..., 3] > 0
+        face = pixels(keeper / name / f'wear-{pose}.webp')
+        drawn = face[..., 3] > 0
+        visible = face[..., 3] >= 128
+        # 옆모습에서는 귀에 거는 가느다란 안경다리만 옆머리 밑에 둔다. 렌즈와 눈은 그대로 검사한다.
+        if name == '038-silver-glasses' and pose in ('left', 'right'):
+            temple = visible if pose == 'right' else visible[:, ::-1]
+            temple[225:231, 212:252] = False
+        for hair, fringe in bangs.items():
+            if np.any(visible & fringe):
+                errors.append(f'{pose}에서 {hair}의 앞머리가 {name} 표정을 가려요')
         if not drawn.any() or (drawn & ~inside).any():
             errors.append(f'{name}/{pose}의 표정이 비었거나 기본 얼굴선을 덮어요')
 
