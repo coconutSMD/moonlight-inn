@@ -499,8 +499,8 @@ const game = createGame(math);
       }
       const solo=paths({gloves:'costume-050',accessory:'costume-051'});
       const moving=['walk','sweep','dance','archer'].includes(pose);
-      assert.ok(solo.some(src=>src.includes(moving?'/pearl/plain-':'/pearl/bare-')),pose);
-      assert.ok(solo.some(src=>src.includes(moving?'/050-ivory-gloves/wear-':'/050-ivory-gloves/solo-')),pose);
+      assert.ok(solo.some(src=>src.includes(moving?'/pearl/head-':'/pearl/body-')),pose);
+      assert.ok(solo.some(src=>src.includes('/050-ivory-gloves/wear-')),pose);
       assert.ok(layers.some(src=>src.includes('/050-ivory-gloves/wear-')),pose);
     }
     assert.ok(game.applyCostume(s,{}));assert.deepEqual(game.keeperStats(s.keeper),base);
@@ -528,15 +528,10 @@ const game = createGame(math);
         const stack=game.newKeeperLayers(look,pose),layers=stack.map(([src])=>src);
         const moving=['walk','sweep','dance','archer'].includes(pose);
         const angle=moving?(pose==='dance'?'front':'front-right'):pose;
-        const jaw=stack.filter(([, ...cuts])=>cuts.some(src=>src.includes('/054-violet-eyes/cut-')));
         const hasFace=look.face===stars[2].id&&!pose.startsWith('back');
-        assert.equal(jaw.length,hasFace?1:0,'별빛 턱선 '+pose);
-        if(hasFace){
-          assert.match(jaw[0][0],moving?/\/(head|plain)-/:/\/(body|bare)-/);
-          assert.ok(jaw[0].some(src=>src.includes('/054-violet-eyes/cut-'+angle+'.webp')));
-          const cheek=look.accessory===pearl[5].id&&angle.startsWith('front')?'pearl':'wear';
-          assert.ok(layers.some(src=>src.includes('/054-violet-eyes/'+cheek+'-'+angle+'.webp')));
-        }
+        assert.equal(layers.some(src=>src.includes('/054-violet-eyes/wear-'+angle+'.webp')),hasFace,pose);
+        assert.deepEqual(stack.filter(([src])=>!src.includes('/054-violet-eyes/')),
+          game.newKeeperLayers({...look,face:undefined},pose),'표정으로 몸·머리·턱선이 바뀌지 않는다 '+pose);
         for(const it of stars){
           const dir=game.KEEPER_HD.next.wear[it.id];
           const on=look[it.slot]===it.id&&(it.slot!=='face'||!pose.startsWith('back'));
@@ -576,8 +571,9 @@ const game = createGame(math);
           const on=look[it.slot]===it.id&&(it.slot!=='face'||!pose.startsWith('back'));
           assert.equal(stack.some(([src])=>src.includes(key)),on,it.name+' '+pose);
           if(it.slot==='face'){
-            assert.equal(stack.some(([, ...cuts])=>cuts.some(c=>c.includes(key+'cut-'))),on);
-            assert.equal(stack.some(([src])=>src.includes(key+'pale-')),on&&!!look.accessory);
+            assert.equal(stack.some(([src])=>src.includes(key+'wear-')),on);
+            assert.deepEqual(stack.filter(([src])=>!src.includes(key)),
+              game.newKeeperLayers({...look,face:undefined},pose),'갈색 눈으로 몸·머리·턱선이 바뀌지 않는다 '+pose);
           }
         }
       }
@@ -640,7 +636,7 @@ const game = createGame(math);
   assert.deepEqual([0,23,24,35,59,60,83].map(game.followPose),[11,47,10,0,24,0,0]);
   assert.equal(game.costumeArt(denim,'archer',{top:'costume-025',bottom:'costume-012'}),game.KEEPER_HD.wear['costume-012'].archer);
   for(const src of [denim.icon,...Object.values(smooth.wear['costume-012']),...Object.values(smooth.follow),...Object.values(smooth.body)])assert.ok(fs.existsSync(path.join(__dirname,"..","dev",src.split("?")[0])),src);
-  // 새 여관 주인: 입은 것이 모두 새 그림일 때만 쓰고, 하나라도 예전 그림이면 예전 모습으로 돌아간다.
+  // 옷을 바꿔도 같은 본판에서 겹만 바뀐다.
   const full={top:'costume-025',bottom:'costume-012',hair:'costume-024'},newPoses=[...hdPoses,'dance','archer'];
   for(const src of game.NEW_KEEPER_ART)assert.ok(fs.existsSync(path.join(__dirname,"..","dev",src.split("?")[0])),src);
   // Pages 배포 시 공개판과 공유하는 그림 주소에만 ../가 붙는다. 조회 이름은 그대로여야 한다.
@@ -667,8 +663,42 @@ const game = createGame(math);
     const worn=parts(full),at=name=>worn.findIndex(([src])=>src===name);
     assert.ok(at('charcoal/body')<at('012-wide-denim/wear')&&at('012-wide-denim/wear')<at('025-plum-knit/wear')&&at('025-plum-knit/wear')<at('024-black-bob/wear'),pose);
     assert.equal(worn[at('012-wide-denim/wear')][1],'025-plum-knit/cut',pose);
-    const next=game.KEEPER_HD.next,isOld=item=>!next.wear[item.id]&&!next.skin[item.id];
-    for(const old of game.COSTUMES.filter(isOld))assert.equal(game.newKeeperLayers({...full,[old.slot]:old.id},pose),null,old.id+' '+pose);
+    const next=game.KEEPER_HD.next;
+    assert.deepEqual(parts({...full,face:'unknown'}),worn,pose);
+    assert.deepEqual(parts({...full,onepiece:'costume-045'}),parts({hair:full.hair,onepiece:'costume-045'}),pose);
+    // 61종 단독 및 함께 입을 수 있는 모든 두 부위를 양쪽 순서로 입힌다.
+    const moving=['walk','sweep','dance','archer'].includes(pose);
+    for(const [i,a] of game.COSTUMES.entries()){
+      for(const b of [null,...game.COSTUMES.slice(i+1)]){
+        if(b&&(a.slot===b.slot||[a,b].some(it=>it.slot==='onepiece')&&[a,b].some(it=>['top','bottom'].includes(it.slot))))continue;
+        const items=b?[a,b]:[a],look=Object.fromEntries(items.map(it=>[it.slot,it.id]));
+        const stack=game.newKeeperLayers(look,pose),names=stack.map(([src])=>src);
+        const label=items.map(it=>it.name).join(' + ')+' '+pose;
+        if(b)assert.deepEqual(stack,game.newKeeperLayers({[b.slot]:b.id,[a.slot]:a.id},pose),label);
+        const skin=next.skin[look.accessory]||'charcoal';
+        assert.equal(names.filter(src=>src.includes('/body-')).length,1,label);
+        assert.equal(stack.find(([src])=>src.includes('/body-')).length,1,'몸을 잘라 내는 판이 없어야 한다 '+label);
+        assert.ok(names.some(src=>src.includes('/'+skin+'/body-'+pose+'.webp')),label);
+        assert.equal(names.filter(src=>src.includes('/'+skin+'/head-')).length,moving?1:0,label);
+        for(const {id,slot} of items){
+          const dir=next.wear[id]||next.skin[id];
+          assert.ok(dir,id);
+          const visible=!(slot==='face'&&pose.startsWith('back')||slot==='hand'&&moving);
+          assert.equal(names.some(src=>src.includes('/'+dir+'/')),visible,label);
+        }
+        if(look.face)assert.deepEqual(stack.filter(([src])=>!src.includes('/'+next.wear[look.face]+'/')),
+          game.newKeeperLayers({...look,face:undefined},pose),label);
+        if(look.gloves&&!moving){
+          const glove=stack.find(([src])=>src.includes('/'+next.wear[look.gloves]+'/'));
+          for(const key of ['onepiece','outer','top'])if(look[key])
+            assert.ok(glove.slice(1).some(src=>src.includes('/'+next.wear[look[key]]+'/wear-')),label);
+        }
+        if(look.hair&&look.hand&&!moving){
+          const at=slot=>names.findIndex(src=>src.includes('/'+next.wear[look[slot]]+'/wear-'));
+          assert.equal(at('hair')<at('hand'),pose.startsWith('front'),label);
+        }
+      }
+    }
     // 새 부위: 모자는 솟은 머리카락을, 외투는 옆으로 나온 윗옷을 지우고 가장 위와 바깥에 놓인다. 표정은 머리와 머리카락 사이다
     const fake=['hat/wear','hat/cut','face/wear','bag/wear','bag/behind','coat/wear','coat/cut','shoe/wear','glove/wear'].map(name=>[name+'-'+pose,'img/innkeeper/'+name+'-'+pose+'.webp']);
     const fakeWear={'t-hat':'hat','t-face':'face','t-bag':'bag','t-coat':'coat','t-shoe':'shoe','t-glove':'glove'};

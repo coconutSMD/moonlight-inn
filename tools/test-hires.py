@@ -10,6 +10,7 @@ python -I tools/test-hires.py → 'hires OK'
 import fnmatch, importlib.util, json, re, sys
 from pathlib import Path
 from PIL import Image
+import numpy as np
 
 ROOT = Path(__file__).resolve().parent.parent
 spec = importlib.util.spec_from_file_location('prep_art', ROOT / 'tools' / 'prep-art.py')
@@ -88,8 +89,12 @@ heads = re.search(r'const NEW_KEEPER_HEADS=\{(.*)\};', html)[1]
 scenes = {p: v.count('[') - 1 for p, v in re.findall(r'(\w+):(\[\[.*?\]\])', heads)}
 if set(scenes) != {'walk', 'sweep', 'dance', 'archer'}: errors.append(f'NEW_KEEPER_HEADS 의 동작이 달라요: {scenes}')
 wears = {k: v['slot'] for k, v in json.loads((ROOT / 'art/player/base3/wear.json').read_text(encoding='utf-8')).items()}
-for f in sorted((ROOT / 'dev/img/innkeeper').glob('*/*.webp')):
+keeper = IMG / 'innkeeper'
+wears.update({'047-pearl-eyes': 'face', '054-violet-eyes': 'face', '058-brown-eyes': 'face', '060-faded-jeans': 'bottom'})
+for f in sorted(keeper.glob('*/*.webp')):
     if f.stem == 'icon': continue
+    if f.stem.startswith('cut-') and wears.get(f.parent.name) in ('face', 'bottom'):
+        errors.append(f'{f.relative_to(ROOT)} 몸을 지우는 가림판은 내보내지 않아요')
     with Image.open(f) as im:
         n = scenes.get(f.stem.split('-', 1)[1])
         w, h = (432, 400) if f.parent.name == 'props' else (256, 232)
@@ -98,9 +103,44 @@ for f in sorted((ROOT / 'dev/img/innkeeper').glob('*/*.webp')):
         rgba = im.convert('RGBA')
         soft = sum(n > 0 for n in rgba.getchannel('A').histogram()[1:255])
         face = wears.get(f.parent.name) == 'face'
+        if n and f.stem.startswith('wear-'):
+            alpha = rgba.getchannel('A')
+            for k in range(n):
+                x, y = k % 6 * w, k // 6 * h
+                if not alpha.crop((x, y, x + w, y + h)).getbbox():
+                    errors.append(f'{f.relative_to(ROOT)} {k}번째 장면이 비었어요')
         # 표정의 볼, 눈두덩, 띠의 안쪽 끝만 몸 색이 비치게 정해진 단계로 흐리다(face3.py의 STEPS).
         if soft > (20 if face else 0): errors.append(f'{f.relative_to(ROOT)} 에 반투명한 칸이 있어요')
-        if len(rgba.getcolors(1 << 24)) > (512 if face else 64): errors.append(f'{f.relative_to(ROOT)} 의 색이 너무 많아요')
+        if rgba.getcolors(512 if face else 64) is None: errors.append(f'{f.relative_to(ROOT)} 의 색이 너무 많아요')
+
+# 피부색을 바꿔도 모든 방향과 동작의 머리·몸·팔·손은 같은 픽셀을 차지해야 한다.
+def pixels(path):
+    with Image.open(path) as image:
+        return np.array(image.convert('RGBA'))
+
+
+for f in sorted((keeper / 'charcoal').glob('*.webp')):
+    base = pixels(f)[..., 3]
+    for tone in ('light', 'pale', 'pearl'):
+        if not np.array_equal(base, pixels(keeper / tone / f.name)[..., 3]):
+            errors.append(f'{tone}/{f.name}이 기본 몸의 윤곽과 달라요')
+    if f.stem.startswith('body-'):
+        glove = keeper / '050-ivory-gloves' / f.name.replace('body-', 'wear-')
+        if np.any((pixels(glove)[..., 3] > 0) & (base == 0)):
+            errors.append(f'{glove.name}의 장갑이 맨손보다 커요')
+
+# 표정은 눈·눈썹·입과 볼만 그린다. 귀와 턱선 또는 목을 지우거나 덮는 겹은 허용하지 않는다.
+angles = ('front', 'front-left', 'front-right', 'left', 'right')
+for pose in angles:
+    light = pixels(keeper / 'light' / f'body-{pose}.webp')
+    inside = (light[..., 3] > 0) & (light[..., :3].sum(-1) > 200)
+    inside[292:] = False
+    for name, slot in wears.items():
+        if slot != 'face':
+            continue
+        drawn = pixels(keeper / name / f'wear-{pose}.webp')[..., 3] > 0
+        if not drawn.any() or (drawn & ~inside).any():
+            errors.append(f'{name}/{pose}의 표정이 비었거나 기본 얼굴선을 덮어요')
 
 if errors:
     print('\n'.join(errors)); sys.exit(1)
