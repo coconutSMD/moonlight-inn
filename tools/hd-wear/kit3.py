@@ -193,8 +193,15 @@ def scenes(outfit,pose,table,swap=None):
     """게임(layNewKeeper)과 같은 방법으로 겹친 512칸 그림들. 서 있는 방향이면 한 장, 동작이면 장면 수만큼. swap은 상의 그림을 바꿔치기한다"""
     import export3 as X
     own=dict(skin='charcoal',props='props');own.update(outfit);table=table['tucked'] if 'tucked' in table and (X.OUT/str(own.get('bottom'))/'waist-front.webp').exists() else table;move=pose in X.POSES;still=X.still(pose) if move else pose;L=[]
+    if any(own.get(key) for key in ('top','onepiece','outer')):own['skinShade']='skin-shade'
     def get(who,part):
-        if who=='shade' and own.get('hair') and own.get('face'):
+        if who=='ear' and own.get('hair') in ('023-black-fringe','037-ring-braids','046-pearl-curls','057-chestnut-hair'):
+            ear=X.OUT/'ear'/f"{own['skin']}-{still}.webp"
+            if ear.exists():return Image.open(ear).convert('RGBA')
+        if who=='face' and own.get('face'):
+            source=X.OUT/own['face']/f"original-{own['skin']}-{still}.webp"
+            if source.exists():return Image.open(source).convert('RGBA')
+        if who=='shade' and own.get('hair'):
             shade=X.OUT/'face-shade'/f"{own['hair']}-{still}.webp"
             if shade.exists():return Image.open(shade).convert('RGBA')
         for p in (pose,)+((still,) if move and (who in('back','hair','hat','face','ornament') or part=='head') else ()):

@@ -171,6 +171,8 @@ def pearl_tint(layer):
 def portrait_eyes(folder, track, original):
     if not track:
         layer = portrait3.pearl_layer(folder)
+        # 오른쪽 아래 턱선 위에 남은 옅은 볼터치만 뺀다. 눈·입의 위치와 색은 그대로다.
+        layer[body('front-right')[..., :3].sum(-1) <= 200] = 0
         if not original:
             pearl_tint(layer)
     else:
@@ -309,17 +311,10 @@ def render(name, folder=ART):
     return {v: render_one(name, v, folder) for v in DIRECTIONS}
 
 
-@lru_cache(None)
-def shadow_bounds(folder, pose):
-    return portrait3.portrait(body(pose), folder, pose)
-
-
 def bang_shade(hair, pose, name='', folder=ART):
     """머리와 피부 픽셀은 그대로 두고 앞머리 바로 아래의 살에만 그림자를 놓는다."""
     mask = hair[..., 3] != 0
-    skin, ear = shadow_bounds(folder, pose)
-    if name in portrait3.OPEN_EARS and ear is not None:
-        mask &= ~ear
+    skin = body(pose)
     y = np.arange(512)[:, None]
     visible = ((skin[..., 3] == 255) & (skin[..., :3].sum(-1) > 200)
                & ~mask & (y > 74) & (y < 242))
@@ -327,9 +322,11 @@ def bang_shade(hair, pose, name='', folder=ART):
     # 밤빛 가르마 안의 검은 경계 아래에도 앞머리와 같은 그늘을 둔다.
     crown = name == '057-chestnut-hair' and pose.startswith('front-')
     if crown:
-        edge = portrait3.hairline(folder, pose == 'front-left')[...,3] != 0
-        mask |= edge
-        visible &= ~edge
+        edge = portrait3.hairline(folder, pose == 'front-left')
+        roots = (edge[...,3] != 0) & visible
+        shadow[roots] = edge[roots]
+        mask |= roots
+        visible &= ~roots
     for depth, alpha in ((12, 20), (9, 38), (6, 52), (3, 69)):
         cast = nd.maximum_filter(mask, size=(depth+1, 7), origin=(depth//2, 1))
         shadow[cast & visible] = (104, 50, 64, alpha) if crown else (130, 62, 69, alpha)
@@ -342,7 +339,7 @@ def look(path, names):
     folder = ROOT / 'dev/img/innkeeper'
     pose = 'front-right'
     row = Image.new('RGBA', (5 * 344, ((len(names)+4)//5) * 295), '#f6ecd6')
-    base = Image.open(folder / 'portrait-pale' / f'body-{pose}.webp').convert('RGBA')
+    base = Image.open(folder / 'pale' / f'body-{pose}.webp').convert('RGBA')
     hair = Image.open(folder / '042-long-waves' / f'wear-{pose}.webp').convert('RGBA')
     back = Image.open(folder / '042-long-waves' / f'behind-{pose}.webp').convert('RGBA')
     for i, name in enumerate(names):
