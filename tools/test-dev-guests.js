@@ -506,20 +506,32 @@ const game = createGame(math);
     assert.ok(game.applyCostume(s,{}));assert.deepEqual(game.keeperStats(s.keeper),base);
   }
   // 별빛 다섯 부위는 피부색과 관계없이 조합한다. 051번은 기존 페인트 한 개뿐이다.
-  // 같은 옷차림에 표정을 더하면 앞머리 그림자와 눈·입만 해당 각도로 더해진다.
+  // 표정 15종은 같은 몸, 얼굴선, 머리를 쓴다. 동작은 머리만 교체하고 몸 시트는 유지한다.
   function checkFaceLayers(look,pose,stack,label){
     const next=game.KEEPER_HD.next;
     const angle=['walk','sweep','archer'].includes(pose)?'front-right':pose==='dance'?'front':pose;
     const base=game.newKeeperLayers({...look,face:undefined},pose);
     assert.ok(!base.some(([src])=>src.includes('/face-shade/')),label);
     if(look.face&&!pose.startsWith('back')){
-      const face=next.art.get(next.wear[look.face]+'/wear-'+angle);
+      const tone=next.skin[look.accessory]||'charcoal',surface='portrait-'+tone;
+      const part=pose===angle?'body':'head',key='/'+part+'-'+angle;
+      const body=base.find(row=>row[0]===next.art.get(tone+key));
+      assert.ok(body&&next.art.has(surface+key),label);
+      body[0]=next.art.get(surface+key);
+      const dir=next.wear[look.face];
+      const native=angle.startsWith('front-')&&((tone==='pearl'&&dir==='047-pearl-eyes')||(tone==='pale'&&dir==='058-brown-eyes'));
+      const face=next.art.get(dir+(native?'/original-'+tone+'-':'/wear-')+angle);
       const extra=[[face]];
       let at=stack.findIndex(([src])=>src===face);
       if(look.hair){
         const hair=next.wear[look.hair];
         at=base.findIndex(([src])=>src===next.art.get(hair+'/wear-'+angle));
         extra.unshift([next.art.get('face-shade/'+hair+'-'+angle)]);
+        if(angle.startsWith('front-')&&[23,37,46,57].includes(Number(hair.slice(0,3)))){
+          const ear=next.art.get(surface+(hair.startsWith('057')?'/temple-':'/ear-')+angle);
+          assert.ok(ear,label);
+          base.splice(at+1,0,[ear]);
+        }
       }
       assert.ok(at>=0&&extra.every(([src])=>src),label);
       base.splice(at,0,...extra);
@@ -550,7 +562,7 @@ const game = createGame(math);
         const angle=moving?(pose==='dance'?'front':'front-right'):pose;
         const hasFace=look.face===stars[2].id&&!pose.startsWith('back');
         assert.equal(layers.some(src=>src.includes('/054-violet-eyes/wear-'+angle+'.webp')),hasFace,pose);
-        checkFaceLayers(look,pose,stack,'표정으로 몸·머리·턱선이 바뀌지 않는다 '+pose);
+        checkFaceLayers(look,pose,stack,'표정과 공통 얼굴선을 같은 방향으로 입는다 '+pose);
         for(const it of stars){
           const dir=game.KEEPER_HD.next.wear[it.id];
           const on=look[it.slot]===it.id&&(it.slot!=='face'||!pose.startsWith('back'));
@@ -590,8 +602,8 @@ const game = createGame(math);
           const on=look[it.slot]===it.id&&(it.slot!=='face'||!pose.startsWith('back'));
           assert.equal(stack.some(([src])=>src.includes(key)),on,it.name+' '+pose);
           if(it.slot==='face'){
-            assert.equal(stack.some(([src])=>src.includes(key+'wear-')),on);
-            checkFaceLayers(look,pose,stack,'갈색 눈으로 몸·머리·턱선이 바뀌지 않는다 '+pose);
+            assert.equal(stack.some(([src])=>src.includes(key+'wear-')||src.includes(key+'original-pale-')),on);
+            checkFaceLayers(look,pose,stack,'갈색 눈은 공통 얼굴선 위에 입는다 '+pose);
           }
         }
       }
@@ -696,8 +708,9 @@ const game = createGame(math);
         const skin=next.skin[look.accessory]||'charcoal';
         assert.equal(names.filter(src=>src.includes('/body-')).length,1,label);
         assert.equal(stack.find(([src])=>src.includes('/body-')).length,1,'몸을 잘라 내는 판이 없어야 한다 '+label);
-        assert.ok(names.some(src=>src.includes('/'+skin+'/body-'+pose+'.webp')),label);
-        assert.equal(names.filter(src=>src.includes('/'+skin+'/head-')).length,moving?1:0,label);
+        const portrait=look.face&&!pose.startsWith('back')?'portrait-'+skin:skin;
+        assert.ok(names.some(src=>src.includes('/'+(moving?skin:portrait)+'/body-'+pose+'.webp')),label);
+        assert.equal(names.filter(src=>src.includes('/'+portrait+'/head-')).length,moving?1:0,label);
         for(const {id,slot} of items){
           const dir=next.wear[id]||next.skin[id];
           assert.ok(dir,id);
@@ -728,7 +741,7 @@ const game = createGame(math);
     for(const [name,src] of fake)next.art.set(name,src);
     Object.assign(next.wear,fakeWear);
     const all=parts({...full,hat:'t-hat',face:'t-face',back:'t-bag',outer:'t-coat',shoes:'t-shoe',gloves:'t-glove'}),spot=name=>all.findIndex(([src])=>src===name);
-    const row=['bag/behind','charcoal/body','shoe/wear','012-wide-denim/wear','025-plum-knit/wear','coat/wear','bag/wear'],top=['face/wear','024-black-bob/wear','hat/wear'];
+    const row=['bag/behind',(!moving&&!pose.startsWith('back')?'portrait-charcoal':'charcoal')+'/body','shoe/wear','012-wide-denim/wear','025-plum-knit/wear','coat/wear','bag/wear'],top=['face/wear','024-black-bob/wear','hat/wear'];
     for(const list of [row,top])for(let i=0;i<list.length;i++)assert.ok(spot(list[i])>=0&&(!i||spot(list[i-1])<spot(list[i])),list[i]+' '+pose);
     assert.ok(spot('glove/wear')>spot('coat/wear'),pose);
     assert.deepEqual(all[spot('024-black-bob/wear')].slice(1),['hat/cut'],pose);
