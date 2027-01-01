@@ -1790,6 +1790,21 @@ def prepare_casino(art, check_only):
                 if not check_only:
                     save(image.crop(frame), Path(f'dev/img/casino/level{level}') / f'{name}.webp')
     print('카지노 1·2레벨의 낮·밤 건물 8장 확인')
+    # 섯다 좌석은 이미 표시 크기의 두 배로 준비된 투명 PNG다. 변환 없이 보관한다.
+    files = {'seat': (728, 416), 'seat-turn': (728, 416), 'rim': (236, 236), 'rim-turn': (236, 236),
+             'say': (640, 116), 'say-me': (640, 116), 'tail': (36, 30), 'tail-me': (36, 30),
+             'talk': (276, 128), 'talk-open': (276, 128), 'reply': (306, 128), 'reply-down': (306, 128)}
+    for name, size in files.items():
+        src = Path(art) / 'casino' / 'seats' / (name + '.png')
+        dest = Path('dev/img/casino/seats') / src.name
+        with Image.open(src) as image:
+            if image.size != size or image.mode != 'RGBA' or image.getchannel('A').getextrema() != (0, 255):
+                sys.exit(f'{src} 섯다 그림 크기와 투명도를 확인해 주세요')
+        if not check_only:
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(src, dest)
+        elif not dest.exists() or dest.read_bytes() != src.read_bytes():
+            sys.exit(f'{dest} 갱신 필요')
 
 def prepare_hot_spring(art, check_only):
     root = Path(art) / 'hot-spring'

@@ -19,6 +19,22 @@ const card = (n, k) => SEOTDA_DECK.find(c => c.n === n && Boolean(c.k) === Boole
 assert.equal(SEOTDA_DECK.length, 40);
 assert.equal(new Set(SEOTDA_DECK.map(c => c.id)).size, 40);
 assert.deepEqual(SEOTDA_DECK.filter(c => c.k).map(c => c.n), [1, 3, 8]);
+// 뒷면 한 장과 앞면 40장. 덮개나 다른 그림을 같은 패에 겹치지 않는다.
+{
+  const render = new Function(html.slice(html.indexOf('const CZ_HWATU='), html.indexOf('const czButton=')) + '\nreturn czCard;')();
+  const files = new Set();
+  for (const c of [null, ...SEOTDA_DECK]) {
+    const el = render(c);
+    const src = [...el.matchAll(/<img src="([^"]+)"/g)].map(m => m[1].split('?')[0]);
+    const name = c ? String(c.n).padStart(2, '0') + '-' + (c.id % 4 + 1) : 'back';
+    assert.deepEqual(src, ['img/casino/hwatu/' + name + '.webp']);
+    assert.equal(el.includes('<i>광</i>'), Boolean(c?.k));
+    assert(fs.existsSync(path.join(__dirname, '../dev', src[0])));
+    files.add(src[0]);
+  }
+  assert.equal(files.size, 41);
+  assert(!html.includes('.cz-c.mine::after'));
+}
 const order = [[card(3, 1), card(8, 1)], [card(1, 1), card(8, 1)], [card(10), card(10)], [card(1), card(1)], [card(4), card(5)], [card(7), card(8)], [card(4), card(6)]];
 assert.deepEqual(order.map(c => seotdaName(...c)), ['38광땡', '18광땡', '10땡', '1땡', '9끗', '5끗', '0끗']);
 order.slice(1).forEach((c, i) => assert.ok(seotdaValue(...order[i]) > seotdaValue(...c)));

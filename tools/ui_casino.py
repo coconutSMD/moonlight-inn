@@ -71,9 +71,20 @@ def fits(page, selector, least=44):
 
 def cards_clear(page):
     """손님의 패는 얼굴을 가리지 않고, 내 패는 판 아래 가운데에 있다."""
+    # 로컬에서 첫 베팅이 열릴 때 모든 패 그림이 준비되어 있어야 한다.
+    page.wait_for_function("""()=>[...document.querySelectorAll('.cz-g .cz-c')].every(c=>{
+      const img=c.querySelector('img');
+      return img&&img.complete&&img.naturalWidth>0;
+    })""", timeout=5000)
     bad = page.evaluate("""()=>{
       const hit=(a,b)=>a.left<b.right-1&&b.left<a.right-1&&a.top<b.bottom-1&&b.top<a.bottom-1,rect=e=>e.getBoundingClientRect();
       const faces=[...document.querySelectorAll('.cz-fr')].map(rect),out=[];
+        for(const c of document.querySelectorAll('.cz-g .cz-c')){
+          const img=c.querySelector('img'),down=c.classList.contains('cz-down');
+          if(c.querySelectorAll('img').length!==1||down!==img.src.includes('/back.webp')
+            ||getComputedStyle(c,'::after').backgroundImage.includes('back.webp'))out.push('앞뒷면 겹침');
+          if(getComputedStyle(img).objectFit!=='contain'||img.offsetHeight>c.clientHeight||img.offsetWidth>c.clientWidth)out.push('패 잘림');
+        }
       for(const c of document.querySelectorAll('.cz-seat .cz-c'))if(faces.some(f=>hit(f,rect(c))))out.push('손님 패');
       const hand=document.querySelector('.cz-hand');
       if(hand){const h=rect(hand),p=rect(document.querySelector('.cz-pad'));if(Math.abs(h.left+h.right-p.left-p.right)>4||h.top<p.top+p.height/2)out.push('내 패');}
