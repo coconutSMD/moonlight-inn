@@ -221,11 +221,11 @@ def check(browser, url):
     click('export')
     grant.click()
     expect(page.locator('#code')).to_have_value('')
-    expect(page.locator('#dev-costume-count')).to_have_text('56 / 56')
+    expect(page.locator('#dev-costume-count')).to_have_text('61 / 61')
     expect(grant).to_be_disabled()
     click('export')
     awarded = json.loads(b64decode(page.locator('#code').input_value()))['save']
-    assert awarded['costume'] == dict(owned=['costume-010']+[f'costume-{n:03d}' for n in range(1, 57) if n != 10],
+    assert awarded['costume'] == dict(owned=['costume-010']+[f'costume-{n:03d}' for n in range(1, 62) if n != 10],
                                       equipped={}, tickets=0, pieces=0)
     assert awarded['inn'] == 2 and awarded['gold'] == 12310
     tickets = page.get_by_role('button', name='뽑기권 10장 받기')
@@ -246,7 +246,8 @@ def check(browser, url):
     click('keeper')
     click('wardrobe')
     page.locator('[data-act="wardrobe-category"][data-id="bottom"]').click()
-    expect(page.locator('.wardrobe-slot')).to_have_count(9)
+    expect(page.locator('.wardrobe-slot')).to_have_count(10)
+    expect(page.locator('.wardrobe-slot[data-id="costume-060"]')).to_have_accessible_name('빛바랜 청바지 · 영웅 · 하의')
     page.locator('.wardrobe-slot[data-id="costume-003"]').click()
     page.locator('[data-act="wardrobe-category"][data-id="accessory"]').click()
     fringe = page.locator('.wardrobe-slot[data-id="costume-023"]')

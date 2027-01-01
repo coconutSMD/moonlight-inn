@@ -982,7 +982,9 @@ def prepare_outfit(art, check_only, series):
         'pearl': {'046-pearl-curls': 9, '047-pearl-eyes': 6, '048-mocha-cape': 14,
                   '049-ivory-boots': 13, '050-ivory-gloves': 21, 'pearl': 42},
         'starlight': {'052-silver-waves': 14, '053-violet-plume': 9, '054-violet-eyes': 14,
-                      '055-night-dress': 14, '056-star-halo': 3}
+                  '055-night-dress': 14, '056-star-halo': 3},
+        'track': {'057-chestnut-hair': 14, '058-brown-eyes': 16, '059-track-jacket': 38,
+                  '060-faded-jeans': 17, '061-low-sneakers': 13}
     }[series]
     for name, count in groups.items():
         files = sorted((base / name).glob('*.webp'))
@@ -2549,9 +2551,11 @@ def main():
     if '--dev-shop-scenes' in sys.argv:
         prepare_shop_scenes(art, check_only)
         return
-    if '--dev-pearl' in sys.argv or '--dev-star-outfit' in sys.argv:
-        prepare_outfit(art, check_only, 'starlight' if '--dev-star-outfit' in sys.argv else 'pearl')
-        return
+    for flag, series in (('--dev-pearl', 'pearl'), ('--dev-star-outfit', 'starlight'),
+                         ('--dev-track-outfit', 'track')):
+        if flag in sys.argv:
+            prepare_outfit(art, check_only, series)
+            return
     if '--dev-costumes' in sys.argv:
         prepare_costumes(art, check_only)
         prepare_hd_costumes(art, check_only)
