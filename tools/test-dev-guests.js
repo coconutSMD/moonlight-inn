@@ -506,6 +506,26 @@ const game = createGame(math);
     assert.ok(game.applyCostume(s,{}));assert.deepEqual(game.keeperStats(s.keeper),base);
   }
   // 별빛 다섯 부위는 피부색과 관계없이 조합한다. 051번은 기존 페인트 한 개뿐이다.
+  // 같은 옷차림에 표정을 더하면 앞머리 그림자와 눈·입만 해당 각도로 더해진다.
+  function checkFaceLayers(look,pose,stack,label){
+    const next=game.KEEPER_HD.next;
+    const angle=['walk','sweep','archer'].includes(pose)?'front-right':pose==='dance'?'front':pose;
+    const base=game.newKeeperLayers({...look,face:undefined},pose);
+    assert.ok(!base.some(([src])=>src.includes('/face-shade/')),label);
+    if(look.face&&!pose.startsWith('back')){
+      const face=next.art.get(next.wear[look.face]+'/wear-'+angle);
+      const extra=[[face]];
+      let at=stack.findIndex(([src])=>src===face);
+      if(look.hair){
+        const hair=next.wear[look.hair];
+        at=base.findIndex(([src])=>src===next.art.get(hair+'/wear-'+angle));
+        extra.unshift([next.art.get('face-shade/'+hair+'-'+angle)]);
+      }
+      assert.ok(at>=0&&extra.every(([src])=>src),label);
+      base.splice(at,0,...extra);
+    }
+    assert.deepEqual(stack,base,label);
+  }
   const stars=fresh.slice(25,30);
   assert.deepEqual(game.drawCollection(stars[4]),[stars[4],...stars.slice(0,4)]);
   assert.deepEqual(stars.map(it=>it.slot),['hair','ornament','face','onepiece','effect']);
@@ -530,8 +550,7 @@ const game = createGame(math);
         const angle=moving?(pose==='dance'?'front':'front-right'):pose;
         const hasFace=look.face===stars[2].id&&!pose.startsWith('back');
         assert.equal(layers.some(src=>src.includes('/054-violet-eyes/wear-'+angle+'.webp')),hasFace,pose);
-        assert.deepEqual(stack.filter(([src])=>!src.includes('/054-violet-eyes/')),
-          game.newKeeperLayers({...look,face:undefined},pose),'표정으로 몸·머리·턱선이 바뀌지 않는다 '+pose);
+        checkFaceLayers(look,pose,stack,'표정으로 몸·머리·턱선이 바뀌지 않는다 '+pose);
         for(const it of stars){
           const dir=game.KEEPER_HD.next.wear[it.id];
           const on=look[it.slot]===it.id&&(it.slot!=='face'||!pose.startsWith('back'));
@@ -572,8 +591,7 @@ const game = createGame(math);
           assert.equal(stack.some(([src])=>src.includes(key)),on,it.name+' '+pose);
           if(it.slot==='face'){
             assert.equal(stack.some(([src])=>src.includes(key+'wear-')),on);
-            assert.deepEqual(stack.filter(([src])=>!src.includes(key)),
-              game.newKeeperLayers({...look,face:undefined},pose),'갈색 눈으로 몸·머리·턱선이 바뀌지 않는다 '+pose);
+            checkFaceLayers(look,pose,stack,'갈색 눈으로 몸·머리·턱선이 바뀌지 않는다 '+pose);
           }
         }
       }
@@ -686,8 +704,7 @@ const game = createGame(math);
           const visible=!(slot==='face'&&pose.startsWith('back')||slot==='hand'&&moving);
           assert.equal(names.some(src=>src.includes('/'+dir+'/')),visible,label);
         }
-        if(look.face)assert.deepEqual(stack.filter(([src])=>!src.includes('/'+next.wear[look.face]+'/')),
-          game.newKeeperLayers({...look,face:undefined},pose),label);
+        if(look.face||look.hair)checkFaceLayers(look,pose,stack,label);
         if(look.gloves&&!moving){
           const glove=stack.find(([src])=>src.includes('/'+next.wear[look.gloves]+'/'));
           for(const key of ['onepiece','outer','top'])if(look[key])
