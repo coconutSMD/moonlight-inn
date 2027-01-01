@@ -981,7 +981,7 @@ def prepare_outfit(art, check_only, series):
     groups = {
         'pearl': {'046-pearl-curls': 9, '047-pearl-eyes': 6, '048-mocha-cape': 14,
                   '049-ivory-boots': 13, '050-ivory-gloves': 21, 'pearl': 42},
-        'starlight': {'052-silver-waves': 14, '053-violet-plume': 9, '054-violet-eyes': 6,
+        'starlight': {'052-silver-waves': 14, '053-violet-plume': 9, '054-violet-eyes': 14,
                       '055-night-dress': 14, '056-star-halo': 3}
     }[series]
     for name, count in groups.items():

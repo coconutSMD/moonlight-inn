@@ -525,7 +525,18 @@ const game = createGame(math);
       assert.deepEqual(saved.costume.equipped,look);
       assert.deepEqual(game.keeperStats(saved.keeper),expected);
       for(const pose of [...hdPoses,'dance','archer']){
-        const layers=game.newKeeperLayers(look,pose).map(([src])=>src);
+        const stack=game.newKeeperLayers(look,pose),layers=stack.map(([src])=>src);
+        const moving=['walk','sweep','dance','archer'].includes(pose);
+        const angle=moving?(pose==='dance'?'front':'front-right'):pose;
+        const jaw=stack.filter(([, ...cuts])=>cuts.some(src=>src.includes('/054-violet-eyes/cut-')));
+        const hasFace=look.face===stars[2].id&&!pose.startsWith('back');
+        assert.equal(jaw.length,hasFace?1:0,'별빛 턱선 '+pose);
+        if(hasFace){
+          assert.match(jaw[0][0],moving?/\/(head|plain)-/:/\/(body|bare)-/);
+          assert.ok(jaw[0].some(src=>src.includes('/054-violet-eyes/cut-'+angle+'.webp')));
+          const cheek=look.accessory===pearl[5].id&&angle.startsWith('front')?'pearl':'wear';
+          assert.ok(layers.some(src=>src.includes('/054-violet-eyes/'+cheek+'-'+angle+'.webp')));
+        }
         for(const it of stars){
           const dir=game.KEEPER_HD.next.wear[it.id];
           const on=look[it.slot]===it.id&&(it.slot!=='face'||!pose.startsWith('back'));
