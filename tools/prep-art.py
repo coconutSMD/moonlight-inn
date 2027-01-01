@@ -974,12 +974,16 @@ def prepare_shop_scenes(art, check_only):
     print('뽑기 배경 4장, 직원 뽑기 영상 1편 확인')
 
 
-def prepare_pearl(art, check_only):
-    # 진주빛 한 벌은 완성된 겹 그림을 사용한다.
-    base = Path(art) / 'player/pearl/ready'
+def prepare_outfit(art, check_only, series):
+    # 완성된 겹 그림을 원점과 색상 그대로 배치한다.
+    base = Path(art) / 'player' / series / 'ready'
     target = Path('dev/img/innkeeper')
-    groups = {'046-pearl-curls': 9, '047-pearl-eyes': 6, '048-mocha-cape': 14,
-              '049-ivory-boots': 13, '050-ivory-gloves': 21, 'pearl': 42}
+    groups = {
+        'pearl': {'046-pearl-curls': 9, '047-pearl-eyes': 6, '048-mocha-cape': 14,
+                  '049-ivory-boots': 13, '050-ivory-gloves': 21, 'pearl': 42},
+        'starlight': {'052-silver-waves': 14, '053-violet-plume': 9, '054-violet-eyes': 6,
+                      '055-night-dress': 14, '056-star-halo': 3}
+    }[series]
     for name, count in groups.items():
         files = sorted((base / name).glob('*.webp'))
         if len(files) != count or not (base / name / 'icon.webp').is_file():
@@ -991,8 +995,8 @@ def prepare_pearl(art, check_only):
             if not check_only:
                 shutil.copyfile(src, dest)
             elif not dest.is_file() or src.read_bytes() != dest.read_bytes():
-                sys.exit(f'{dest}: 진주빛 코스튬을 다시 준비하세요')
-    print('진주빛 코스튬 6종, 그림 105장 확인')
+                sys.exit(f'{dest}: {series} 코스튬을 다시 준비하세요')
+    print(f'{series} 코스튬 {len(groups)}종, 그림 {sum(groups.values())}장 확인')
 
 
 def prepare_costumes(art, check_only):
@@ -2545,8 +2549,8 @@ def main():
     if '--dev-shop-scenes' in sys.argv:
         prepare_shop_scenes(art, check_only)
         return
-    if '--dev-pearl' in sys.argv:
-        prepare_pearl(art, check_only)
+    if '--dev-pearl' in sys.argv or '--dev-star-outfit' in sys.argv:
+        prepare_outfit(art, check_only, 'starlight' if '--dev-star-outfit' in sys.argv else 'pearl')
         return
     if '--dev-costumes' in sys.argv:
         prepare_costumes(art, check_only)

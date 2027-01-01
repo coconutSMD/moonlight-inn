@@ -221,11 +221,11 @@ def check(browser, url):
     click('export')
     grant.click()
     expect(page.locator('#code')).to_have_value('')
-    expect(page.locator('#dev-costume-count')).to_have_text('51 / 51')
+    expect(page.locator('#dev-costume-count')).to_have_text('56 / 56')
     expect(grant).to_be_disabled()
     click('export')
     awarded = json.loads(b64decode(page.locator('#code').input_value()))['save']
-    assert awarded['costume'] == dict(owned=['costume-010']+[f'costume-{n:03d}' for n in range(1, 52) if n != 10],
+    assert awarded['costume'] == dict(owned=['costume-010']+[f'costume-{n:03d}' for n in range(1, 57) if n != 10],
                                       equipped={}, tickets=0, pieces=0)
     assert awarded['inn'] == 2 and awarded['gold'] == 12310
     tickets = page.get_by_role('button', name='뽑기권 10장 받기')
@@ -416,7 +416,7 @@ def check_costume(browser, url):
     expect(page.locator('.shop2-pull strong')).to_have_text(['1회 뽑기', '5+1회 뽑기'])
     # The controls stay over the artwork, including on short landscape screens.
     stage = page.locator('.shop2-gacha')
-    expect(stage.locator('.draw-panel')).to_have_attribute('src', re.compile(r'/shop/feature/pearl-reader\.webp\?h='))
+    expect(stage.locator('.draw-panel')).to_have_attribute('src', re.compile(r'/shop/feature/reading-cafe\.webp\?h='))
     # 주인공은 뽑을 수 있는 의상 가운데 가장 높은 등급의 가장 새것이다. 새 의상을 넣어도 시험을 고치지 않는다.
     grades = '일반 희귀 레어 고급 영웅 전설 유니크 레전드'.split()
     drawn = [(grades.index(grade), int(number), name) for number, name, grade in re.findall(
