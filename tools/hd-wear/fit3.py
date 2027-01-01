@@ -103,38 +103,6 @@ def cover_waist(sheet, fitting):
     return out
 
 
-def fit_eyes(a, pose, number):
-    if number in ('054', '058'):
-        # 턱선과 눈·입이 같은 먹색이다. 턱 아래까지 이어지는 덩어리만 걷고 속눈썹을 남긴다.
-        color = (5, 5, 5) if number == '054' else (11, 3, 2)
-        ink = (a[..., :3] == color).all(-1)
-        labels, _ = nd.label(ink, NEIGHBORS)
-        jaw = np.unique(labels[292:][ink[292:]])
-        a[np.isin(labels, jaw)] = 0
-        if number == '058':
-            return expression(clean(a, 38), pose)
-    else:
-        # 진주빛의 눈과 입이 앞머리 밑으로 오도록 기존 표정의 높이에 맞춘다.
-        a = np.roll(a, 12 if pose == 'front' else 6, axis=0)
-        if pose == 'front':
-            a = np.roll(a, 6, axis=1)
-            # 정면 원화 양쪽 볼 끝에 남은 마네킹의 선과 바탕색.
-            x = np.arange(512)
-            a[(Y > 247) & ((x < 184) | (x >= 334))] = 0
-            a[(Y > 234) & (a[..., :3].min(-1) > 242) & (abs(x-256) < 37)] = 0
-    # 눈·입을 따로 자르면 끝이 끊기므로 표정 전체를 한 번만 옮긴다.
-    if pose != 'front':
-        a = np.roll(a, 7 if 'left' in pose else -7, axis=1)
-    return expression(clean(a), pose)
-
-
-def cheek(a):
-    # 선·눈동자·반짝임을 남기고 밝은 분홍색 화장만 피부색과 섞는다.
-    r, g, b, alpha = a.astype(int).transpose(2, 0, 1)
-    pink = (r >= 218) & (b >= 155) & (r - g >= 14) & (b > g) & (alpha > 0)
-    a[pink, 3] = np.where(g[pink] > 195, 102, 153)
-
-
 def gloves(pose, sample):
     """기본 손에서 손목 아래만 장갑 색으로 물들인다. 먼 팔도 몸 밖으로 커지지 않는다."""
     b = body(pose)
@@ -162,7 +130,7 @@ def gloves(pose, sample):
 
 @lru_cache(4)
 def pearl_sheet(folder, number):
-    # 머리·눈·의상은 미리 축소해 둔 겹보다 큰 원화에 가는 끈과 반짝임이 더 남아 있다.
+    # 모카 케이프는 미리 축소해 둔 겹보다 큰 원화에 가는 끈과 반짝임이 더 남아 있다.
     return read(next(folder.glob(f'{number:02d}_*.png')))
 
 
@@ -328,10 +296,8 @@ def collection(folder):
         if part in ('cut', 'pearl', 'pale', 'solo'):
             continue
         a = read(file)
-        if name.startswith(('047', '048')) and a.shape[:2] == (512, 512):
+        if name.startswith('048') and a.shape[:2] == (512, 512):
             a = pearl_piece(folder, pose, a)
-        if name[:3] in ('047', '054', '058'):
-            a = fit_eyes(a, pose, name[:3])
         if a.shape[:2] == (512, 512):
             if name.startswith('050'):
                 a = gloves(pose, a)
@@ -344,20 +310,14 @@ def collection(folder):
         layers[f'{part}-{pose}'] = np.ascontiguousarray(a)
     if name == 'pearl' or name.startswith(('059', '060', '061')):
         return layers
-    for key, a in layers.items():
-        pose = key.split('-', 1)[1]
+    for a in layers.values():
         for frame in frames(a):
             clean(frame)
             if name.startswith('053'):
                 resample(frame, .6, edge=1.35)
             elif not name.startswith('050') or a.shape[:2] != (512, 512):
                 resample(frame, .6)
-        if name.startswith(('047', '054', '058')):
-            expression(a, pose)
     palette(list(layers.values()))
-    if name.startswith(('047', '054', '058')):
-        for a in layers.values():
-            cheek(a)
     if name.startswith('050'):
         for key, a in layers.items():
             if a.shape[:2] != (512, 512):
