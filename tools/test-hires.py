@@ -131,11 +131,37 @@ for f in sorted((keeper / 'charcoal').glob('*.webp')):
         if np.any((pixels(glove)[..., 3] > 0) & (base == 0)):
             errors.append(f'{glove.name}의 장갑이 맨손보다 커요')
 
-# 표정은 눈·눈썹·입과 볼만 그린다. 귀와 턱선 또는 목을 지우거나 덮는 겹은 허용하지 않는다.
+# 모든 표정이 같은 머리를 쓰고 얼굴선이 들어간 그림도 목 아래는 본판과 완전히 같다.
 angles = ('front', 'front-left', 'front-right', 'left', 'right')
 fronts = {}
 for pose in angles:
-    light = pixels(keeper / 'light' / f'body-{pose}.webp')
+    light = pixels(keeper / 'portrait-light' / f'body-{pose}.webp')
+    ears = {}
+    for tone in ('charcoal', 'light', 'pale', 'pearl'):
+        folder = keeper / ('portrait-' + tone)
+        base = pixels(keeper / tone / f'body-{pose}.webp')
+        frame = pixels(folder / f'body-{pose}.webp')
+        if not np.array_equal(frame[..., 3], light[..., 3]):
+            errors.append(f'{tone}/{pose} 페인트에 따라 얼굴선이 변해요')
+        if (not np.array_equal(base[:187], frame[:187]) or
+                not np.array_equal(base[302:], frame[302:]) or np.array_equal(base, frame)):
+            errors.append(f'{tone}/{pose} 옷장 얼굴선이 없거나 본판의 크기와 몸을 바꿨어요')
+        if pose in ('front', 'front-right'):
+            head = pixels(folder / f'head-{pose}.webp')
+            # 사선에서 목을 가리는 6칸의 그늘은 정지 자세에만 있다.
+            same = frame.copy()
+            if pose == 'front-right':
+                same[294:300, :239] = 0
+            same[302 if pose == 'front' else 300:] = 0
+            if not np.array_equal(head, same):
+                errors.append(f'{tone}/{pose} 동작의 얼굴선과 옷장 얼굴선이 달라요')
+        if pose.startswith('front-'):
+            for key in ('ear', 'temple'):
+                ear = pixels(folder / f'{key}-{pose}.webp')[..., 3] > 0
+                if not ear.any() or not np.array_equal(ears.setdefault(key, ear), ear):
+                    errors.append(f'{tone}/{pose} 귀가 없거나 피부색에 따라 모양이 달라요')
+                if np.any(ear & (frame[..., 3] == 0)):
+                    errors.append(f'{tone}/{pose} 귀가 얼굴 밖으로 나와요')
     inside = (light[..., 3] > 0) & (light[..., :3].sum(-1) > 200)
     inside[292:] = False
     bangs = {k: pixels(keeper / k / f'wear-{pose}.webp')[..., 3] > 0
@@ -146,6 +172,8 @@ for pose in angles:
                  if slot == 'ornament' and (keeper / k / f'wear-{pose}.webp').is_file()}
     for name, fringe in bangs.items():
         shade = pixels(keeper / 'face-shade' / f'{name}-{pose}.webp')[..., 3]
+        if 'ear' in ears and name[:3] in ('023', '037', '046'):
+            fringe = fringe & ~ears['ear']
         if not shade.any() or shade.max() >= 128 or ((shade > 0) & (~inside | fringe)).any():
             errors.append(f'{name}/{pose}의 앞머리 그림자가 피부와 맞지 않아요')
     for name, slot in wears.items():
@@ -167,8 +195,10 @@ for pose in angles:
         for hair, fringe in bangs.items():
             if np.any(drawn & fringe):
                 errors.append(f'{pose}에서 {hair}의 앞머리가 {name} 표정을 가려요')
+        if any((drawn & ear).any() for ear in ears.values()):
+            errors.append(f'{name}/{pose}의 눈이나 볼이 귀에 가려져요')
         if not drawn.any() or (drawn & ~inside).any():
-            errors.append(f'{name}/{pose}의 표정이 비었거나 기본 얼굴선을 덮어요')
+            errors.append(f'{name}/{pose}의 표정이 비었거나 공통 얼굴선을 덮어요')
 
 # 진주빛과 트랙 코디의 앞오른쪽 그림을 원본에서 직접 읽은 도트와 비교한다.
 # 피부색을 분리한 칸은 흰색에 올려 비교한다. 방향 전환과 무관한 세로·가로 늘림도 잡는다.
@@ -196,18 +226,43 @@ def verify_dots(name, source, grid, step, expected):
         errors.append(f'{name}의 도트 수가 달라요')
 
 
-pearl_rows = [192, 198, 204, 211, 219, 225, 231, 238, 246, 252, 258, 264, 270]
-verify_dots('047-pearl-eyes', 'pearl/ready/047-pearl-eyes/wear-front-right.webp', [
-    (182, 199, [184, 192, 198, 204, 210, 216, 223, 231, 237, 243, 249, 255, 261], pearl_rows),
-    (287, 199, [294, 301, 309, 315, 321, 327, 333], pearl_rows),
-    (266, 269, [270, 276, 282], [270]),
-], 6, 182)
-track_rows = [145, 149, 152, 156, 159, 163, 166, 170, 174, 177, 181, 184, 188, 191, 195, 199]
-verify_dots('058-brown-eyes', 'track/source.png', [
-    (189, 199, [258, 255, 251, 248, 244, 241, 237, 233, 230, 226, 223, 219, 216, 212], track_rows),
-    (286, 199, [194, 190, 186, 183, 179, 176, 172, 169, 165], track_rows),
-    (270, 274, [207, 203], [202]),
-], 5, 270)
+# 진주빛은 눈 사이를 다시 재배치하지 않고 원화의 8,064픽셀을 함께 1칸 왼쪽, 9칸 아래로 옮긴다.
+# 405픽셀의 검은 뺨 테두리는 모든 표정에 공유한다.
+reference = pixels(ROOT / 'art/player/pearl/ready/047-pearl-eyes/wear-front-right.webp')
+moved = np.roll(reference, (9, -1), axis=(0, 1))
+stamp = pixels(keeper / '047-pearl-eyes/wear-front-right.webp')
+plate = pixels(keeper / 'portrait-pearl/body-front-right.webp')
+if np.any(stamp[225:270, 335:344, 3]):
+    errors.append('진주빛 볼 선을 두 번 그렸어요')
+stamp[225:270, 335:344] = plate[225:270, 335:344]
+if (np.count_nonzero(stamp[..., 3]) != 8064 or
+        not np.array_equal(stamp[..., 3] > 0, moved[..., 3] > 0) or
+        not np.array_equal(on_white(stamp), on_white(moved))):
+    errors.append('진주빛 원본의 눈, 입, 볼 위치나 색이 달라요')
+# 실제로 머리까지 얹었을 때도 원화의 눈꼬리와 이어진 볼 선이 전부 남아야 한다.
+pearl = pixels(keeper / '047-pearl-eyes/original-pearl-front-right.webp')
+for overlay in ('046-pearl-curls/wear', 'portrait-pearl/ear'):
+    piece = pixels(keeper / f'{overlay}-front-right.webp')
+    visible = piece[..., 3] != 0
+    pearl[visible] = piece[visible]
+if not np.array_equal(pearl[moved[..., 3] != 0], moved[moved[..., 3] != 0]):
+    errors.append('진주빛의 사선 원본이 옆머리에 가리거나 색이 바뀌었어요')
+# 트랙은 양쪽 눈부터 입까지 모두 5칸짜리 정사각 도트로 한 번만 옮긴다.
+track_x = [161,165,169,172,176,179,183,186,190,194,197,200,203,207,212,216,
+           219,223,226,230,233,237,241,244,248,251,255,258,262,265,269]
+track_y = [145,149,152,156,159,163,166,170,174,177,181,184,188,191,195,199,202,206]
+verify_dots('058-brown-eyes', 'track/source.png', [(185, 197, track_x[::-1], track_y)], 5, 347)
+
+# 원본 페인트에서는 옅은 눈가도 반투명 합성 없이 그대로 놓인다.
+for name, tone in [('047-pearl-eyes', 'pearl'), ('058-brown-eyes', 'pale')]:
+    original = pixels(keeper / name / f'original-{tone}-front-right.webp')
+    tint = pixels(keeper / name / 'wear-front-right.webp')
+    mirror = pixels(keeper / name / f'original-{tone}-front-left.webp')
+    mask = tint[..., 3] > 0
+    if (not np.array_equal(original[..., 3], mask * 255) or
+            not np.array_equal(original[mask, :3], on_white(tint)[mask]) or
+            not np.array_equal(original[:, ::-1], mirror)):
+        errors.append(f'{name} 원래 페인트의 사선 원본 색, 위치 또는 좌우가 달라요')
 
 if errors:
     print('\n'.join(errors)); sys.exit(1)

@@ -1000,10 +1000,10 @@ def write_outfit(out, layers, series, check_only):
 
 
 def prepare_outfit(art, check_only, series, names=()):
-    # 진주빛·별빛도 기본 몸과 같은 규격으로 낸다. 원본의 턱선·전용 피부 겹은 배포하지 않는다.
+    # 표정별 가림판은 쓰지 않는다. 옷장과 동작에 같은 얼굴선을 쓴다.
     sys.path.insert(0, str(Path(__file__).resolve().parent / 'hd-wear'))
     from fit3 import collection
-    import face3, wardrobe
+    import face3, portrait3, wardrobe
     sys.path.pop(0)
     base = Path(art) / 'player' / series / 'ready'
     target = Path('dev/img/innkeeper')
@@ -1030,6 +1030,7 @@ def prepare_outfit(art, check_only, series, names=()):
             dots = Path(art) / 'player' / 'base3' / 'dots' / name
             if series == 'faces' and name in base_faces:
                 write_outfit(dots, layers, series, check_only)
+            layers.update(face3.originals(name, atlas))
             front = Image.fromarray(layers['wear-front'])
             layers['icon'] = np.asarray(front.crop(front.getbbox()))
             write_outfit(target / name, layers, series, check_only)
@@ -1049,11 +1050,14 @@ def prepare_outfit(art, check_only, series, names=()):
         write_outfit(out, layers, series, check_only)
     # 머리 원본에는 손대지 않고 최종 앞머리의 투명 경계에서 각도별로 한 번만 만든다.
     if series in ('faces', 'hair'):
+        for tone in portrait3.TONES:
+            frames = portrait3.frames(target, atlas, tone)
+            write_outfit(target / ('portrait-' + tone), frames, '옷장 얼굴선', check_only)
         shades = {}
         for hair in wardrobe.HAIR:
             for pose in face3.DIRECTIONS:
                 with Image.open(target / hair / f'wear-{pose}.webp') as image:
-                    shades[f'{hair}-{pose}'] = face3.bang_shade(np.asarray(image.convert('RGBA')), pose)
+                    shades[f'{hair}-{pose}'] = face3.bang_shade(np.asarray(image.convert('RGBA')), pose, hair, atlas)
         write_outfit(target / 'face-shade', shades, '앞머리 그림자', check_only)
     print(f'{series} 코스튬 {len(groups)}종 확인')
 
