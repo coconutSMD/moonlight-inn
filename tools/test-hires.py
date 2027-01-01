@@ -92,7 +92,9 @@ wears = {k: v['slot'] for k, v in json.loads((ROOT / 'art/player/base3/wear.json
 keeper = IMG / 'innkeeper'
 wears.update({'046-pearl-curls': 'hair', '052-silver-waves': 'hair', '057-chestnut-hair': 'hair',
               '047-pearl-eyes': 'face', '053-violet-plume': 'ornament', '054-violet-eyes': 'face',
-              '058-brown-eyes': 'face', '060-faded-jeans': 'bottom'})
+              '058-brown-eyes': 'face', '060-faded-jeans': 'bottom',
+              '048-mocha-cape': 'onepiece', '049-ivory-boots': 'shoes', '050-ivory-gloves': 'gloves',
+              '055-night-dress': 'onepiece', '059-track-jacket': 'top', '061-low-sneakers': 'shoes'})
 for f in sorted(keeper.glob('*/*.webp')):
     if f.stem == 'icon': continue
     if f.stem.startswith('cut-') and wears.get(f.parent.name) in ('face', 'bottom'):
@@ -112,7 +114,7 @@ for f in sorted(keeper.glob('*/*.webp')):
                 if not alpha.crop((x, y, x + w, y + h)).getbbox():
                     errors.append(f'{f.relative_to(ROOT)} {k}번째 장면이 비었어요')
         # 표정의 볼과 눈가 등은 피부색이 비치도록 최대 스무 단계까지 허용한다.
-        if soft > (20 if face else 4 if f.parent.name == 'face-shade' else 0): errors.append(f'{f.relative_to(ROOT)} 에 반투명한 칸이 있어요')
+        if soft > (20 if face else 4 if f.parent.name in ('face-shade', 'skin-shade') else 0): errors.append(f'{f.relative_to(ROOT)} 에 반투명한 칸이 있어요')
         if rgba.getcolors(512 if face else 64) is None: errors.append(f'{f.relative_to(ROOT)} 의 색이 너무 많아요')
 
 # 피부색을 바꿔도 모든 방향과 동작의 머리·몸·팔·손은 같은 픽셀을 차지해야 한다.
@@ -127,42 +129,44 @@ for f in sorted((keeper / 'charcoal').glob('*.webp')):
         if not np.array_equal(base, pixels(keeper / tone / f.name)[..., 3]):
             errors.append(f'{tone}/{f.name}이 기본 몸의 윤곽과 달라요')
     if f.stem.startswith('body-'):
+        cast = pixels(keeper / 'skin-shade' / f.name.replace('body-', 'cast-'))[..., 3]
+        if not cast.any() or cast.max() >= 128 or np.any((cast > 0) & (base == 0)):
+            errors.append(f'{f.name}의 옷 그늘이 비었거나 본판에서 벗어났어요')
         glove = keeper / '050-ivory-gloves' / f.name.replace('body-', 'wear-')
         if np.any((pixels(glove)[..., 3] > 0) & (base == 0)):
             errors.append(f'{glove.name}의 장갑이 맨손보다 커요')
 
-# 모든 표정이 같은 머리를 쓰고 얼굴선이 들어간 그림도 목 아래는 본판과 완전히 같다.
+# 옷장 한 칸과 실제 정면에 쓰는 옷이 같고, 앞쪽에서 옷깃이 턱을 가리지 않게 한다.
+for name, slot in wears.items():
+    if slot not in ('top', 'bottom', 'onepiece', 'outer', 'gloves', 'shoes'):
+        continue
+    front = pixels(keeper / name / 'wear-front.webp')
+    y, x = np.nonzero(front[..., 3])
+    if not np.array_equal(front[y.min():y.max()+1, x.min():x.max()+1], pixels(keeper / name / 'icon.webp')):
+        errors.append(f'{name}의 아이콘과 착용한 옷의 정면이 달라요')
+    if slot in ('top', 'onepiece', 'outer'):
+        for pose in ('front', 'front-left', 'front-right'):
+            if pixels(keeper / name / f'wear-{pose}.webp')[:301, :, 3].any():
+                errors.append(f'{name}/{pose}의 옷깃이 턱을 덮어요')
+
+# 표정이 바뀌어도 원래 몸과 같은 귀와 턱을 쓰고 귀가 눈을 덮지 않아야 한다.
+if any(keeper.glob('portrait-*')):
+    errors.append('옷장에 표정 전용 몸이 남아 있어요')
 angles = ('front', 'front-left', 'front-right', 'left', 'right')
 fronts = {}
 for pose in angles:
-    light = pixels(keeper / 'portrait-light' / f'body-{pose}.webp')
+    light = pixels(keeper / 'light' / f'body-{pose}.webp')
     ears = {}
     eyelids = {}
-    for tone in ('charcoal', 'light', 'pale', 'pearl'):
-        folder = keeper / ('portrait-' + tone)
-        base = pixels(keeper / tone / f'body-{pose}.webp')
-        frame = pixels(folder / f'body-{pose}.webp')
-        if not np.array_equal(frame[..., 3], light[..., 3]):
-            errors.append(f'{tone}/{pose} 페인트에 따라 얼굴선이 변해요')
-        if (not np.array_equal(base[:187], frame[:187]) or
-                not np.array_equal(base[302:], frame[302:]) or np.array_equal(base, frame)):
-            errors.append(f'{tone}/{pose} 옷장 얼굴선이 없거나 본판의 크기와 몸을 바꿨어요')
-        if pose in ('front', 'front-right'):
-            head = pixels(folder / f'head-{pose}.webp')
-            # 사선에서 목을 가리는 6칸의 그늘은 정지 자세에만 있다.
-            same = frame.copy()
-            if pose == 'front-right':
-                same[294:300, :239] = 0
-            same[302 if pose == 'front' else 300:] = 0
-            if not np.array_equal(head, same):
-                errors.append(f'{tone}/{pose} 동작의 얼굴선과 옷장 얼굴선이 달라요')
-        if pose.startswith('front-'):
-            for key in ('ear', 'temple'):
-                ear = pixels(folder / f'{key}-{pose}.webp')[..., 3] > 0
-                if not ear.any() or not np.array_equal(ears.setdefault(key, ear), ear):
-                    errors.append(f'{tone}/{pose} 귀가 없거나 피부색에 따라 모양이 달라요')
-                if np.any(ear & (frame[..., 3] == 0)):
-                    errors.append(f'{tone}/{pose} 귀가 얼굴 밖으로 나와요')
+    if pose.startswith('front-'):
+        for tone in ('charcoal', 'light', 'pale', 'pearl'):
+            base = pixels(keeper / tone / f'body-{pose}.webp')
+            cut = pixels(keeper / 'ear' / f'{tone}-{pose}.webp')
+            ear = cut[..., 3] > 0
+            if not ear.any() or not np.array_equal(ears.setdefault('ear', ear), ear):
+                errors.append(f'{tone}/{pose} 귀가 없거나 피부색에 따라 모양이 달라요')
+            if not np.array_equal(base[ear], cut[ear]):
+                errors.append(f'{tone}/{pose} 귀가 본판과 달라요')
     inside = (light[..., 3] > 0) & (light[..., :3].sum(-1) > 200)
     inside[292:] = False
     bangs = {k: pixels(keeper / k / f'wear-{pose}.webp')[..., 3] > 0
@@ -173,16 +177,16 @@ for pose in angles:
                  if slot == 'ornament' and (keeper / k / f'wear-{pose}.webp').is_file()}
     if pose in ('front-left', 'front-right'):
         # 밤빛 가르마 안의 이마선은 058의 눈과 같은 5칸 격자에 붙는다.
-        temple = ears['temple'] if pose == 'front-left' else ears['temple'][:, ::-1]
+        hairline = pixels(keeper / 'face-shade' / f'057-chestnut-hair-{pose}.webp')[...,3] == 255
+        temple = hairline if pose == 'front-left' else hairline[:, ::-1]
         if not temple[141, 235] or temple[142, 235] or temple[152:196, 221:256].any():
             errors.append(f'{pose} 밤빛 머리의 이마선 위치가 달라요')
-        if np.any(ears['temple'][:196] & bangs['057-chestnut-hair'][:196]):
-            errors.append(f'{pose} 밤빛 머리를 이마선이 덮어요')
     for name, fringe in bangs.items():
         shade = pixels(keeper / 'face-shade' / f'{name}-{pose}.webp')[..., 3]
-        if 'ear' in ears and name[:3] in ('023', '037', '046'):
-            fringe = fringe & ~ears['ear']
-        if not shade.any() or shade.max() >= 128 or ((shade > 0) & (~inside | fringe)).any():
+        strong = shade >= 128
+        if name == '057-chestnut-hair' and pose.startswith('front-'):
+            strong[117:172] &= shade[117:172] != 255
+        if not shade.any() or strong.any() or ((shade > 0) & (~inside | fringe)).any():
             errors.append(f'{name}/{pose}의 앞머리 그림자가 피부와 맞지 않아요')
     for name, slot in wears.items():
         if slot != 'face':
@@ -248,21 +252,20 @@ def verify_dots(name, source, grid, step, expected):
 
 
 # 진주빛은 눈 사이를 다시 재배치하지 않고 원화의 8,064픽셀을 함께 1칸 왼쪽, 9칸 아래로 옮긴다.
-# 405픽셀의 검은 뺨 테두리는 모든 표정에 공유한다.
+# 뺨 테두리 405칸과 본판 턱선의 홍조 27칸만 뺀다.
 reference = pixels(ROOT / 'art/player/pearl/ready/047-pearl-eyes/wear-front-right.webp')
 moved = np.roll(reference, (9, -1), axis=(0, 1))
 stamp = pixels(keeper / '047-pearl-eyes/wear-front-right.webp')
-plate = pixels(keeper / 'portrait-pearl/body-front-right.webp')
-if np.any(stamp[225:270, 335:344, 3]):
-    errors.append('진주빛 볼 선을 두 번 그렸어요')
-stamp[225:270, 335:344] = plate[225:270, 335:344]
-if (np.count_nonzero(stamp[..., 3]) != 8064 or
+plate = pixels(keeper / 'light/body-front-right.webp')
+moved[225:270, 335:344] = 0
+moved[plate[..., :3].sum(-1) <= 200] = 0
+if (np.count_nonzero(stamp[..., 3]) != 7632 or
         not np.array_equal(stamp[..., 3] > 0, moved[..., 3] > 0) or
         not np.array_equal(on_white(stamp), on_white(moved))):
     errors.append('진주빛 원본의 눈, 입, 볼 위치나 색이 달라요')
-# 실제로 머리까지 얹었을 때도 원화의 눈꼬리와 이어진 볼 선이 전부 남아야 한다.
+# 실제로 머리와 귀까지 얹었을 때도 눈꼬리와 볼터치가 전부 남아야 한다.
 pearl = pixels(keeper / '047-pearl-eyes/original-pearl-front-right.webp')
-for overlay in ('046-pearl-curls/wear', 'portrait-pearl/ear'):
+for overlay in ('046-pearl-curls/wear', 'ear/pearl'):
     piece = pixels(keeper / f'{overlay}-front-right.webp')
     visible = piece[..., 3] != 0
     pearl[visible] = piece[visible]

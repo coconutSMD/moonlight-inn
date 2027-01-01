@@ -1050,11 +1050,16 @@ def prepare_outfit(art, check_only, series, names=()):
         else:
             layers['icon'] = base / name / 'icon.webp'
         write_outfit(out, layers, series, check_only)
+    if series == 'pearl':
+        write_outfit(target / 'skin-shade', wardrobe.exposed_skin(target), '목과 맨손의 명암', check_only)
     # 머리 원본에는 손대지 않고 최종 앞머리의 투명 경계에서 각도별로 한 번만 만든다.
     if series in ('faces', 'hair'):
-        for tone in portrait3.TONES:
-            frames = portrait3.frames(target, atlas, tone)
-            write_outfit(target / ('portrait-' + tone), frames, '옷장 얼굴선', check_only)
+        ears = {}
+        for tone in ('charcoal', 'light', 'pearl', 'pale'):
+            for pose in ('front-left', 'front-right'):
+                with Image.open(target / tone / f'body-{pose}.webp') as image:
+                    ears[f'{tone}-{pose}'] = portrait3.ear(np.asarray(image.convert('RGBA')), pose == 'front-left', atlas)
+        write_outfit(target / 'ear', ears, '본판 귀', check_only)
         shades = {}
         for hair in wardrobe.HAIR:
             for pose in face3.DIRECTIONS:

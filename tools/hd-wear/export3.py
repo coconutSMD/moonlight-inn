@@ -169,7 +169,9 @@ def save(job):
         a=finish(a,WEAR[f.parent.name],f.stem[5:])
     elif f.stem=='over-dance' and WEAR[f.parent.name]=='outer':
         a=cuffs(a)
-    Image.fromarray(np.ascontiguousarray(a)).save(f,lossless=True,exact=False,quality=100,method=6)
+    # 새 의상은 prep-art.py에서 만든 시리즈와 동일한 무손실 설정으로 압축한다.
+    cloth=WEAR.get(f.parent.name) in ('top','bottom','onepiece','outer','shoes') and f.stem.startswith(('wear-','over-','icon'))
+    Image.fromarray(np.ascontiguousarray(a)).save(f,lossless=True,exact=False,quality=85 if cloth else 100,method=4 if cloth else 6)
 def scene(job):n,p,k,*_=job;return {q:crop(a,PROPS if n=='props' else CELL,f'{n} {q}-{p} {k}') for q,a in (skin_scene if n in SKIN else prop_scene if n=='props' else wear_scene)(job).items()}
 def main(*names):
     names=list(names);moving=[n for n in names if n in SKIN or n=='props' or WEAR[n] in MOVES];count={}
@@ -190,7 +192,12 @@ def main(*names):
                 if WEAR.get(n)=='bottom' and part=='wear':
                     sheet=cover_waist(sheet,pack(sheets[n,'cut',p]))
                 P[f'{part}-{p}']=sheet;count[n]+=1
-            if n in wardrobe.FABRIC:wardrobe.dress(n,P)
+            if WEAR.get(n) in ('top','bottom','onepiece','outer','shoes'):
+                # 원래 있던 옷은 잔여물을 먼저 걷는다. 같은 옷본을 다시 쓸 때도 같은 팔레트가 된다.
+                if n not in wardrobe.FABRIC:
+                    for key in P:
+                        if key.startswith('wear-'):P[key]=finish(P[key],WEAR[n],key[5:])
+                wardrobe.dress(n,P,slot=WEAR[n])
             if n in WEAR and 'icon' not in P:P['icon']=face(n,P)
             files+=[(d/f'{k}.webp',a) for k,a in P.items()]
         list(pool.map(save,files))
