@@ -55,6 +55,7 @@ const {BATTLE_SITES:sites,BATTLE_SKILLS:skills}=sim;
   musicMath.random=()=>{randomDraws++;return Math.random();};
   const sync=new Function('ASSET_HASH','Audio','battleView','document','Math',`
     const asset=p=>p,window={},settingsKey='',ownsSession=true,starting=false,minigameOpen=()=>battleView.minigame;
+    const $=selector=>selector==='#layer [data-casino]'&&battleView.casino;
     let tab='inn';
     ${music}
     return (volume=35,nextTab='battle',gesture=true)=>{tab=nextTab;musicVolume=volume;syncMusic(gesture);};
@@ -124,6 +125,38 @@ const {BATTLE_SITES:sites,BATTLE_SKILLS:skills}=sim;
     assert.ok(!inn.paused&&fight.paused&&shop.paused&&inn.src===original);
   }
   assert.equal(players.length,3);
+  // 카지노는 미니게임의 전투 곡을 덮어쓴다. 입구에 들렀다 나와도 목록과 재생 위치를 지킨다.
+  const levels=[-18.1,-15,-16,-11.1,-10];
+  const tracks=levels.map((_,i)=>'audio/casino/track-'+(i+1)+'.mp3');
+  for(const file of tracks)assert.ok(hashes[file]&&fs.existsSync(path.join(__dirname,'../dev',file)));
+  function casino(on,volume=35){
+    battleView.casino=battleView.minigame=on;
+    sync(volume,'inn',false);
+  }
+  casino(true);
+  const room=players[3];
+  let previous;
+  for(let lap=0;lap<12;lap++){
+    const pending=new Set(tracks),before=randomDraws;
+    for(let i=0;i<tracks.length;i++){
+      const song=room.src,starts=room.starts;
+      assert.ok(!room.paused&&inn.paused&&shop.paused&&fight.paused);
+      assert.ok(pending.delete(song));
+      assert.notEqual(song,previous);
+      assert.ok(Math.abs(room.volume-.35*10**((-22.5-levels[tracks.indexOf(song)])/20))<1e-8);
+      casino(true);assert.equal(room.starts,starts);
+      casino(true,0);assert.ok(players.every(p=>p.paused));
+      casino(false);assert.ok(!inn.paused&&room.paused&&inn.src===original);
+      casino(true);assert.equal(room.src,song);
+      previous=song;
+      room.pause();room.onended();
+    }
+    assert.ok(randomDraws>before);
+  }
+  document.hidden=true;casino(true);assert.ok(players.every(p=>p.paused));
+  document.hidden=false;casino(true);assert.ok(!room.paused);
+  casino(false);
+  assert.ok(!inn.paused&&room.paused&&players.length===4);
 }
 // 이어하기는 정지 그림만 표시하고, 새로 얼거나 풀리는 칸만 한 번씩 움직인다.
 {

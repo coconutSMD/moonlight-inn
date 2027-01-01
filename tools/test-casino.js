@@ -398,7 +398,8 @@ const open = lines.filter(line => {
   if (/^(\/\* DEV_ONLY_END \*\/|<!-- DEV_ONLY_END -->)$/.test(mark)) { dev = false; return false; }
   return !dev;
 }).join('\n');
-assert.doesNotMatch(open.replace(/^\/\/.*$/gm, ''), /casino|seotda/i);
+// 지문 표의 카지노 음원 제외는 실제 make-public.py를 거치는 test-pages.py에서 확인한다.
+assert.doesNotMatch(open.replace(/^const ASSET_HASH=.*$/m, '').replace(/^\/\/.*$/gm, ''), /casino|seotda/i);
 assert.ok(open.includes('도박꾼 방문'));
 // 카지노 화면에는 도박꾼을 넣지 않는다(사용자 결정). 컵 그림만 함께 쓴다.
 const casinoScreens = html.slice(html.indexOf('// ===== 카지노 화면 ====='), html.indexOf('function seotdaBook'));

@@ -71,6 +71,13 @@ class PagesTest(unittest.TestCase):
             'img/battle/forest.webp', 'img/battle/moongate.webp', 'img/battle/enemies-e.webp',
             'img/battle/enemies-e.json', 'img/battle/frozen-fx.webp', 'audio/frost-rise.mp3')})
 
+    def test_casino_tracks_are_dev_only(self):
+        spec = spec_from_file_location('make_public', Path(__file__).with_name('make-public.py'))
+        public = module_from_spec(spec)
+        spec.loader.exec_module(public)
+        self.assertEqual(public.omit_asset(public.DEV / 'audio', ['casino', 'cards']), {'casino'})
+        self.assertNotIn('casino', public.public_page().lower())
+
     def test_boundaries(self):
         out = StringIO()
         with redirect_stdout(out):
