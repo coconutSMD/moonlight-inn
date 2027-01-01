@@ -161,15 +161,53 @@ for pose in angles:
             other = fronts.setdefault(face.tobytes(), name)
             if other != name:
                 errors.append(f'{other}와 {name}의 정면 표정이 같아요')
-        visible = face[..., 3] >= 128
         for item, decoration in ornaments.items():
-            if np.any(visible & decoration):
+            if np.any(drawn & decoration):
                 errors.append(f'{pose}에서 머리 장식 {item}이 {name} 표정을 가려요')
         for hair, fringe in bangs.items():
-            if np.any(visible & fringe):
+            if np.any(drawn & fringe):
                 errors.append(f'{pose}에서 {hair}의 앞머리가 {name} 표정을 가려요')
         if not drawn.any() or (drawn & ~inside).any():
             errors.append(f'{name}/{pose}의 표정이 비었거나 기본 얼굴선을 덮어요')
+
+# 진주빛과 트랙 코디의 앞오른쪽 그림을 원본에서 직접 읽은 도트와 비교한다.
+# 피부색을 분리한 칸은 흰색에 올려 비교한다. 방향 전환과 무관한 세로·가로 늘림도 잡는다.
+def on_white(a):
+    rgb, alpha = a[..., :3].astype('int32'), a[..., 3:].astype('int32')
+    return 255 - ((255 - rgb) * alpha + 127) // 255
+
+
+def verify_dots(name, source, grid, step, expected):
+    layer = pixels(keeper / name / 'wear-front-right.webp')
+    source = pixels(ROOT / 'art/player' / source)
+    count = 0
+    for x, y, xs, ys in grid:
+        crop = layer[y:y+step*len(ys), x:x+step*len(xs)]
+        dots = crop.reshape(len(ys), step, len(xs), step, 4)
+        first = dots[:, 0, :, 0]
+        if not (dots == first[:, None, :, None]).all():
+            errors.append(f'{name}의 한 도트 안에서 색이 섞였어요')
+        used = first[..., 3] > 0
+        count += int(used.sum())
+        original = source[np.ix_(ys, xs)]
+        if not np.array_equal(on_white(first[used]), on_white(original[used])):
+            errors.append(f'{name}의 색이 도트 원본과 달라요')
+    if count != expected or np.count_nonzero(layer[..., 3]) != count*step*step:
+        errors.append(f'{name}의 도트 수가 달라요')
+
+
+pearl_rows = [192, 198, 204, 211, 219, 225, 231, 238, 246, 252, 258, 264, 270]
+verify_dots('047-pearl-eyes', 'pearl/ready/047-pearl-eyes/wear-front-right.webp', [
+    (182, 199, [184, 192, 198, 204, 210, 216, 223, 231, 237, 243, 249, 255, 261], pearl_rows),
+    (287, 199, [294, 301, 309, 315, 321, 327, 333], pearl_rows),
+    (266, 269, [270, 276, 282], [270]),
+], 6, 182)
+track_rows = [145, 149, 152, 156, 159, 163, 166, 170, 174, 177, 181, 184, 188, 191, 195, 199]
+verify_dots('058-brown-eyes', 'track/source.png', [
+    (189, 199, [258, 255, 251, 248, 244, 241, 237, 233, 230, 226, 223, 219, 216, 212], track_rows),
+    (286, 199, [194, 190, 186, 183, 179, 176, 172, 169, 165], track_rows),
+    (270, 274, [207, 203], [202]),
+], 5, 270)
 
 if errors:
     print('\n'.join(errors)); sys.exit(1)

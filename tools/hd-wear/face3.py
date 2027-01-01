@@ -1,10 +1,11 @@
-"""여관 주인의 표정 원화를 머리와 같은 격자에 등록한다. 원화에 피부와 얼굴선은 없다.
+"""옷장의 표정 겹을 원본 도트 그대로 512칸 몸에 맞춘다.
 
 python -I tools/prep-art.py --dev-keeper-faces art
 python tools/hd-wear/face3.py --look 그림.png [027-calm ...]
 """
 from dataclasses import dataclass
 from functools import lru_cache
+import json
 from pathlib import Path
 import subprocess
 import sys
@@ -13,194 +14,165 @@ import numpy as np
 from PIL import Image
 from scipy import ndimage as nd
 
-from fit3 import body, expression
+from fit3 import body
 
 ROOT = Path(__file__).resolve().parents[2]
 ART = ROOT / 'art/player/wardrobe'
-DOT = 3
 DIRECTIONS = ('front', 'front-left', 'front-right', 'left', 'right')
 
 
 @dataclass(frozen=True)
-class Portrait:
-    # 원화 한 칸의 가로 중심, 눈썹·눈·입의 세로 중심과 눈의 위아래 경계.
-    cx: int
-    brow: int
-    eye: int
-    bounds: tuple
-    lip: int
-    # 표정별 눈·입 배율과 혈색의 농도. 각 조각은 가로세로 비율을 유지한다.
-    size: float
-    lip_scale: float
-    flush: int
-    detail: bool = False
+class Face:
+    eyes: str
+    mouth: str
+    top: int
+    lip: int = 270
+    dot: int = 6
+    other: str = ''  # 윙크의 경우에만 주인의 왼쪽 눈을 따로 지정한다.
 
 
-# 표정별로 고른 원화와 기준점. 눈꺼풀, 홍채, 반사광과 눈물은 한 조각으로 옮긴다.
 FACES = {
-    '047-pearl-eyes':     Portrait(172, 125, 190, (139, 235), 246, .54, .51, 6),
-    '054-violet-eyes':    Portrait(626, 969,1044, (992,1096),1115, .40, .35, 4, True),
-    '058-brown-eyes':     Portrait(854, 124, 190, (139, 235), 246, .55, .47, 4),
-    '027-calm':           Portrait(211, 978,1055,(1010,1098),1116, .38, .41, 2, True),
-    '034-asleep':         Portrait(512, 427, 490, (465, 515), 534, .51, .44, 3),
-    '033-smile':          Portrait(854, 423, 480, (450, 507), 535, .54, .46, 6),
-    '030-kiss':           Portrait(1045,564, 640, (609, 674), 702, .40, .35, 7, True),
-    '036-wink':           Portrait(512, 699, 759, (713, 801), 812, .54, .44, 5),
-    '043-tongue':         Portrait(626, 558, 638, (592, 680), 700, .39, .36, 4, True),
-    '038-silver-glasses': Portrait(211, 158, 250, (178, 322), 325, .46, .37, 2, True),
-    '028-angry':          Portrait(1045,980,1049, (999,1098),1116, .38, .34, 3, True),
-    '029-dazed':          Portrait(1045,147, 242, (171, 307), 320, .40, .42, 2, True),
-    '031-cry':            Portrait(172,1269,1341,(1287,1425),1398, .53, .53, 4),
-    '032-hurt':           Portrait(626, 168, 243, (209, 277), 315, .40, .39, 6, True),
-    '035-fedup':          Portrait(211, 558, 638, (593, 680), 698, .38, .40, 2, True),
-}
-
-# 512칸 기준. 각 눈의 원화 쪽, x, y, 배율. 멀어지는 눈 전체와 입술을 별도로 놓는다.
-# 고개를 돌려도 윙크, 점과 눈물이 주인의 원래 쪽에 남도록 원화의 좌우를 고른다.
-ANGLES = {
-    'front':       (((-1, 205, 232, 1), (1, 307, 232, 1)), (256, 268)),
-    'front-right': (((-1, 220, 232, 1), (1, 312, 230, .83)), (275, 267)),
-    'front-left':  ((( 1, 292, 232, 1),(-1, 200, 230, .83)), (237, 267)),
-    'right':       (((-1, 295, 231, .91),), (317, 264)),
-    'left':        ((( 1, 217, 231, .91),), (195, 264)),
+    '047-pearl-eyes':     Face('pearl', 'pearl', 199, 272),
+    '054-violet-eyes':    Face('hood', 'pink', 200),
+    '058-brown-eyes':     Face('track', 'track', 199, 276, 5),
+    '027-calm':           Face('cat', 'dash', 202),
+    '034-asleep':         Face('sleep', 'small', 201),
+    '033-smile':          Face('smile', 'laugh', 201),
+    '030-kiss':           Face('blond', 'kiss', 203, 269),
+    '036-wink':           Face('smile', 'smirk', 201, 270, 6, 'pearl'),
+    '043-tongue':         Face('cat', 'tongue', 202, 268),
+    '038-silver-glasses': Face('frames', 'dash', 199),
+    '028-angry':          Face('amber', 'shout', 199, 268),
+    '029-dazed':          Face('rain', 'round', 197),
+    '031-cry':            Face('water', 'tremble', 199),
+    '032-hurt':           Face('hurt', 'tremble', 199),
+    '035-fedup':          Face('sidelong', 'pout', 203),
 }
 
 
-@lru_cache(2)
-def source(folder, detail):
-    name, size = ('expressions-detail.png', (1254, 1254)) if detail else ('expressions.png', (1024, 1536))
-    with Image.open(folder / name) as im:
-        if im.mode != 'RGBA' or im.size != size:
-            raise ValueError('표정 원화의 크기와 투명도를 확인하세요')
-        a = np.array(im)
-    # 투명 여백의 잔류 색은 도트 표본에 포함하지 않는다.
-    a[a[..., 3] < 40] = 0
-    return Image.fromarray(a)
+def pick(path, xs, ys):
+    """원본의 도트 가운데를 읽는다. 색을 섞거나 반사광을 보강하지 않는다."""
+    with Image.open(path) as im:
+        return np.array(im.convert('RGBA'))[np.ix_(ys, xs)]
 
 
-def sample(part, w, h, accent):
-    # 같은 크기의 묶음 안에서 명암을 고른다. 흰 반사광과 가는 입술이 평균에 묻히지 않게 한다.
-    tile = np.array(part.resize((w, h), Image.Resampling.LANCZOS), dtype=float)
-    if accent == 'eye':
-        hi = np.asarray(part.resize((w*5, h*5), Image.Resampling.BICUBIC))
-        patch = hi.reshape(h, 5, w, 5, 4)
-        white = ((patch[..., :3].min(-1) > 217) & (patch[..., 3] > 180)).sum((1,3))
-        tile[white >= 7, :3] = (255, 249, 247)
-        tile[..., :3] = (tile[..., :3] - 102)*1.18 + 105
-    if accent == 'mouth':
-        tile[..., :3] *= (.87, .65, .70)
-        tile[..., 3] *= 1.55
-    tile[..., 3] = (tile[..., 3] - 52)*1.32 + 52
-    return Image.fromarray(np.clip(tile, 0, 255).astype('uint8'))
+def separate_skin(tile, mask):
+    """흰 바탕이 섞인 칸에서 바탕만 분리한다. 흰색에 합치면 원래 RGB가 나온다."""
+    # 가장 어두운 채널을 표현할 수 있는 최소 불투명도를 16단계 중 고른다.
+    # 속눈썹과 동공, 반사광과 입은 마스크 대상이 아니다.
+    colors = tile[mask, :3].astype('int32')
+    alpha = np.minimum(255, ((255 - colors.min(1) + 15) // 16) * 16)
+    delta = np.rint((255 - colors) * 255 / np.maximum(alpha[:, None], 1))
+    tile[mask, :3] = 255 - delta
+    tile[mask, 3] = alpha
+    tile[tile[..., 3] == 0] = 0
 
 
-def piece(dst, sheet, box, point, pos, scale, opacity=1, accent=None):
-    """원화 기준점에 맞춰 한 번만 작게 읽은 뒤 정수 도트로 배치한다."""
-    part = sheet.crop(box)
-    w, h = (max(1, round(d * scale / DOT)) for d in part.size)
-    x = round(pos[0] - (point[0] - box[0]) * w * DOT / part.width)
-    y = round(pos[1] - (point[1] - box[1]) * h * DOT / part.height)
-    tile = sample(part, w, h, accent)
-    if opacity != 1:
-        tile.putalpha(tile.getchannel('A').point(lambda a: round(a * opacity)))
-    dst.alpha_composite(tile.resize((w*DOT, h*DOT), Image.Resampling.NEAREST), (x, y))
+def pearl(folder):
+    # 진주빛 시트에서 보이는 두 눈의 칸 경계가 다르다. 끝 열의 검은 얼굴선은 제외한다.
+    path = folder.parent / 'pearl/ready/047-pearl-eyes/wear-front-right.webp'
+    rows = [192, 198, 204, 211, 219, 225, 231, 238, 246, 252, 258, 264, 270]
+    near = pick(path, [184,192,198,204,210,216,223,231,237,243,249,255,261], rows)
+    far = pick(path, [294,301,309,315,321,327,333], rows)
+    for tile in (near, far):
+        r, g, _, _ = tile.astype('int16').transpose(2, 0, 1)
+        separate_skin(tile, (r > 220) & (r - g > 7))
+    lip = pick(path, [270,276,282], [270])
+    return near, far, lip
 
 
-@lru_cache(32)
-def isolate(folder, name):
-    # 눈물이 입 아래로 내려오거나 입술이 안경테 가까이에 오는 칸은 가로로만 자를 수 없다.
-    p = FACES[name]
-    plate = source(folder, p.detail)
-    half, rise = (55, 28) if p.detail else (26, 17)
-    if name.startswith('038'):
-        half, rise = 30, 10
-    box = (p.cx-half, p.lip-rise, p.cx+half, p.lip+rise)
-    mouth = np.array(plate.crop(box))
-    labels, _ = nd.label(mouth[..., 3], np.ones((3, 3)))
-    lip = 1 + np.argmax(np.bincount(labels.ravel())[1:])
-    mouth[labels != lip] = 0
-    return Image.fromarray(mouth)
+def track(folder):
+    # 원본은 앞왼쪽. 머리, 귀, 턱선과 피부만 있는 칸은 마스크 밖으로 둔다.
+    path = folder.parent / 'track/source.png'
+    rows = [145,149,152,156,159,163,166,170,174,177,181,184,188,191,195,199]
+
+    def eye(xs, spans):
+        a = pick(path, xs, rows)
+        for row, (start, end) in zip(a, spans, strict=True):
+            row[:start] = 0
+            row[end:] = 0
+        r, _, b, _ = a.astype('int16').transpose(2, 0, 1)
+        separate_skin(a, (r > 146) & (r - b > 10))
+        return a[:, ::-1]
+
+    near = eye([212,216,219,223,226,230,233,237,241,244,248,251,255,258],
+               [(4,10),(2,12),(2,13),(2,14),(1,14),(1,14),(1,14),(2,14),
+                (2,14),(2,13),(3,12),(4,12),(5,14),(5,14),(5,13),(6,12)])
+    far = eye([165,169,172,176,179,183,186,190,194],
+              [(1,5),(0,7),(0,7),(0,8),(0,8),(0,9),(0,9),(0,9),
+               (0,9),(1,8),(1,8),(1,8),(1,5),(2,6),(2,6),(3,6)])
+    return near, far, pick(path, [207,203], [202])
 
 
-def cheek(dst, x, y, side, scale, amount, number):
-    # 옅은 혈색 위에 원화의 짧은 붓 자국만 남긴다. 눈물과 안경에는 덧칠하지 않는다.
-    warm = number in ('033', '030', '036', '032')
-    cool = number in ('031', '054', '034')
-    if warm:
-        # 웃을 때는 볼이 눈꼬리를 따라 올라간다.
-        y -= 4
-        x += side * 3
-    if number == '031':
-        y -= 7
-        x += side * 7
-    yy, xx = np.mgrid[-5:6, -10:11]
-    rx, ry = (9, 5.5) if warm else (11, 3.7) if cool else (10, 4.4)
-    strength = np.maximum(0, 1 - (xx/(rx*scale))**2 - ((yy + .18*side*xx)/ry)**2)
-    tile = np.zeros((11, 21, 4), 'uint8')
-    tile[..., :3] = (241, 109, 141) if cool else (255, 116, 114) if warm else (242, 108, 105)
-    tile[..., 3] = np.rint(amount * strength**1.4)*16
-    dst.alpha_composite(Image.fromarray(tile).resize((63, 33), Image.Resampling.NEAREST),
-                        (x - 31, y - 16))
+@lru_cache(None)
+def tiles(folder):
+    table = json.loads((folder / 'face-cells.json').read_text(encoding='utf-8'))
+    palette = {k: list(bytes.fromhex(v)) for k, v in table['palette'].items()}
+    palette['.'] = [0, 0, 0, 0]
+
+    def decode(rows):
+        if not rows or not rows[0] or len(set(map(len, rows))) != 1:
+            raise ValueError(f'표정 칸의 행 길이가 달라요 {rows}')
+        return np.array([[palette[c] for c in line] for line in rows], dtype='uint8')
+
+    eyes = {k: (decode(t['near']), decode(t['far'])) for k, t in table['eyes'].items()}
+    lips = {k: decode(t) for k, t in table['mouth'].items()}
+    for key, reader in [('pearl', pearl), ('track', track)]:
+        near, far, lips[key] = reader(folder)
+        eyes[key] = near, far
+    return eyes, lips
 
 
-def finish(image, pose):
-    # 반투명 가장자리는 바탕이 비치도록 계단을 줄이고 홍채의 명암은 보존한다.
-    a = np.array(image)
-    a[..., 3] = np.minimum(255, np.rint(a[..., 3]/16)*16).astype('uint8')
-    a[a[..., 3] < 16] = 0
-    on = a[..., 3] > 0
-    rgb = Image.fromarray(a[on, :3][None]).quantize(112, dither=Image.Dither.NONE)
-    a[on, :3] = np.asarray(rgb.convert('RGB'))[0]
-    return expression(a, pose)
+def place(dst, tile, x, y, dot, flip=False):
+    """한 칸을 정수 배의 정사각형으로 확장한다. 위치를 벗어나도 그림을 자르지 않는다."""
+    if flip:
+        tile = tile[:, ::-1]
+    rows, cols = tile.shape[:2]
+    x -= cols * dot // 2
+    target = dst[y:y + rows * dot, x:x + cols * dot]
+    part = np.repeat(np.repeat(tile, dot, axis=0), dot, axis=1)
+    mask = part[..., 3] > 0
+    if target.shape != part.shape:
+        raise ValueError('표정 조각이 캔버스를 벗어났어요')
+    if np.any(target[mask, 3]):
+        raise ValueError('눈과 입의 원본 칸이 겹쳐요')
+    target[mask] = part[mask]
 
 
 def render_one(name, pose, folder=ART):
-    p = FACES[name]
-    plate = source(folder, p.detail)
-    eyes, (mx, my) = ANGLES[pose]
-    profile = len(eyes) == 1
-    number = name[:3]
-    image = Image.new('RGBA', (512, 512))
-    cx = p.cx
-    width, anchor, brow_scale = (191, 104, .34) if p.detail else (153, 84, .43)
-    for side, x, y, scale in eyes:
-        far = not profile and scale < 1
-        if number == '029' and not profile:
-            x += 3*side
-        cheek(image, x + round(side*7*scale), y+23, side, scale, p.flush, number)
-        # 원화의 눈썹 곡률은 유지하고 표정에 따라 눈꺼풀과의 거리만 달리한다.
-        high = number in ('029', '031', '028')
-        by = y - (30 if high else 26) + (3 if far else 0)
-        inner = {'038': 18 if profile else 0, '031': 25, '028': 29}.get(number, 16)
-        x1, x2 = (cx-width, cx-inner) if side < 0 else (cx+inner, cx+width)
-        pivot = cx + anchor*side
-        bottom = min(p.brow + 25, p.bounds[0])
-        piece(image, plate, (x1, p.brow-26, x2, bottom), (pivot, p.brow),
-              (x-side*6, by), brow_scale*scale, .85 if high else .57)
-        point, target = (pivot, p.eye), (x, y)
-        if number == '038' and profile:
-            target = (x, y-5)
-        if number == '038' and not profile:
-            # 양쪽 안경테가 코받침 한 곳에서 만나야 사선에서 먼 눈을 작게 그려도 끊기지 않는다.
-            point = (cx, 267)
-            target = ({'front': 256, 'front-left': 241, 'front-right': 271}[pose], 239)
-        piece(image, plate, (x1, p.bounds[0], x2, p.bounds[1]), point,
-              target, p.size*scale, accent='eye')
-        if number not in ('031', '038'):
-            # 원화의 점과 짧은 볼터치.
-            top = p.bounds[1] + (12 if number == '032' else 0)
-            piece(image, plate, (pivot-31, top, pivot+31, top+22),
-                  (pivot, top+10), (x+side*3, y+26), brow_scale*scale,
-                  1 if number == '047' and side < 0 else .53)
-    mouth = isolate(folder, name)
-    if profile:
-        mx += (8 if number == '043' else 4) * eyes[0][0]
-        my -= 1
-    if number == '032':
-        my -= 3
-    piece(image, mouth, (0, 0, *mouth.size), (mouth.width/2, mouth.height/2),
-          (mx, my), p.lip_scale*(.84 if profile else 1.05), accent='mouth')
-    return finish(image, pose)
+    if pose not in DIRECTIONS:
+        raise ValueError(f'표정이 없는 방향이에요 {pose}')
+    f = FACES[name]
+    eyes, lips = tiles(folder)
+    profile = pose in ('left', 'right')
+    straight = pose == 'front'
+    flip = pose in ('left', 'front-left')
+    dot = min(f.dot, 5) if profile else f.dot
+    layer = np.zeros((512, 512, 4), dtype='uint8')
+    # 앞오른쪽 기준. 윙크는 고개를 돌려도 주인의 오른쪽 눈을 감는다.
+    left, right = f.eyes, f.other or f.eyes
+    if flip:
+        left, right = right, left
+    cx = 294 if profile else 205 if straight else 221
+    if f.eyes == 'track' and not straight and not profile:
+        cx += 3
+    cy = f.top + (2 if profile else 0)
+    place(layer, eyes[left][0], cx, cy, dot)
+    if not profile:
+        other = eyes[right][0 if straight else 1]
+        other_x = 307 if straight else 308
+        place(layer, other, other_x, cy, dot, flip=straight)
+        if f.eyes == 'frames':
+            # 양쪽 렌즈의 윗테와 같은 줄에 코받침을 둔다.
+            x1 = cx + eyes[left][0].shape[1] * dot // 2
+            x2 = other_x - other.shape[1] * dot // 2
+            layer[cy + dot*5:cy + dot*6, x1:x2] = eyes[left][0][5, -1]
+    lip = lips[f.mouth]
+    mx = 314 if profile else 256 if straight else 275
+    my = f.lip - (5 if profile else 0)
+    pixel = min(dot, 4 if profile else 5) if len(lip) > 1 else dot
+    place(layer, lip, mx, my - len(lip) * pixel // 2, pixel)
+    return layer[:, ::-1].copy() if flip else layer
 
 
 def render(name, folder=ART):
