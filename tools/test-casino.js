@@ -1,10 +1,10 @@
-// 카지노(개발판): 짓기와 요금, 손님의 돈, 섯다 족보·베팅·정산, 저장, 공개판 제외. node tools/test-casino.js → casino OK
+// 카지노: 짓기와 요금, 손님의 돈, 섯다 족보·베팅·정산, 저장. node tools/test-casino.js [index.html] → casino OK (기본은 개발판)
 // node tools/test-casino.js --sim 6000 은 자동 계산(20판 한 자리에서 잃고 일어날 확률)만 길게 돌린다.
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 
-const html = fs.readFileSync(path.join(__dirname, '../dev/index.html'), 'utf8').replaceAll('\r\n', '\n');
+const html = fs.readFileSync(process.argv.find(arg => arg.endsWith('.html')) || path.join(__dirname, '../dev/index.html'), 'utf8').replaceAll('\r\n', '\n');
 const logic = html.match(/\/\/ ===== LOGIC START =====([\s\S]*?)\/\/ ===== LOGIC END =====/)[1];
 const names = ['CASINO_LEVELS', 'CASINO', 'INN_SERVICES', 'LAST_BUILDABLE_INN', 'GUESTS', 'GAMBLER', 'WORK_TIMERS', 'newState', 'normalize', 'casinoFrom', 'casinoPurse',
   'keepCasinoPurse', 'casinoGuestSeat', 'seotdaPlayers', 'seotdaContacts', 'seotdaReady', 'countSeotdaHand', 'startCasinoBowls', 'gamblerOpen', 'settleGambler', 'takeGamblerPot',
@@ -390,7 +390,7 @@ for (const [id, type] of Object.entries(SEOTDA_GUESTS)) {
   assert.ok(text.reply[id] && (text.special[id] || text.own[id].length === 3));
 }
 
-// ----- 공개판에는 없다 -----
+// ----- 공개판에도 있다(공개판 1.10부터) -----
 const lines = html.split('\n'); let dev = false;
 const open = lines.filter(line => {
   const mark = line.trim();
@@ -398,15 +398,15 @@ const open = lines.filter(line => {
   if (/^(\/\* DEV_ONLY_END \*\/|<!-- DEV_ONLY_END -->)$/.test(mark)) { dev = false; return false; }
   return !dev;
 }).join('\n');
-// 지문 표의 카지노 음원 제외는 실제 make-public.py를 거치는 test-pages.py에서 확인한다.
-assert.doesNotMatch(open.replace(/^const ASSET_HASH=.*$/m, '').replace(/^\/\/.*$/gm, ''), /casino|seotda/i);
-assert.ok(open.includes('도박꾼 방문'));
+for (const part of ['function showCasinoHome', 'function playSeotda', 'function* seotdaHand', 'casinoMusic=musicList', "case 'build-casino'"]) assert.ok(open.includes(part), part);
+assert.ok(!open.includes('function devCasino'), '개발 도구는 공개판에 넣지 않는다');
+// 카지노가 생긴 뒤로 도박꾼은 두 판 모두 찾아오지 않는다.
+assert.equal(G.gamblerOpen(Object.assign(G.newState(), { inn: 9, openingCue: '' })), false);
 // 카지노 화면에는 도박꾼을 넣지 않는다(사용자 결정). 컵 그림만 함께 쓴다.
 const casinoScreens = html.slice(html.indexOf('// ===== 카지노 화면 ====='), html.indexOf('function seotdaBook'));
 assert.ok(casinoScreens.includes('function showCasinoHome') && !/img\/(gambler|guests\/gambler)\//.test(casinoScreens));
-// 여관 9레벨과 거기서 열리는 시설은 개발판에만 있다. 공개판에는 수치와 그림 주소를 모두 넣지 않는다.
-assert.doesNotMatch(open, /(INN_LODGING|INN_UPGRADES|FARM_LEVELS|SPRING_LEVELS|RESTAURANT_LEVELS)\[\d\]=/);
-assert.doesNotMatch(open.replace(/^const ASSET_HASH=.*$/m, ''), /inn-9|restaurant-3|RESTAURANT3|hot-spring-4|SPRING4|flowLayers|farm-2/);
+// 여관 9레벨과 거기서 열리는 시설도 공개판에 있다.
+for (const level of ['INN_LODGING[9]=', 'INN_UPGRADES[8]=', 'FARM_LEVELS[2]=', 'SPRING_LEVELS[4]=', 'RESTAURANT_LEVELS[3]=']) assert.ok(open.includes(level), level);
 for (const place of ['restaurant-3', 'hot-spring-4']) for (const name of ['day', 'moon', 'day-parts', 'moon-parts'])
   assert.ok(html.includes(`img/${place}/${name}.webp?h=`), place + ' ' + name);
 // 농장 2레벨은 1레벨 흙밭을 두 번 그린다. 보관 중인 옛 그림은 지문 표에만 남을 수 있다.

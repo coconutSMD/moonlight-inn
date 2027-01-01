@@ -1446,6 +1446,7 @@ def play_bowls(page, picks, wait=0):
         }""", pick == "right")
 
 
+# 공개판 1.10부터 도박꾼이 오지 않아 아래 세 검사는 돌리지 않는다. 컵 찾기는 tools/ui_casino.py가 본다.
 def check_gambler(browser, url):
     """Every ending of a bet, including leaving at an awkward moment, pays exactly what the rules say."""
     key = "test:codex:moonlight-inn-v1"
@@ -7080,9 +7081,6 @@ if __name__ == "__main__":
         check_archery(browser, url)
         check_archery_scene(browser, url)
         check_challenge_archery(browser, url)
-        check_gambler(browser, url)
-        check_gambler_window(browser, url)
-        check_gambler_motion(browser, url)
         check_select_margins(browser, url)
         check_kart_guide(browser, url)
         check_kart_loading(browser, url)

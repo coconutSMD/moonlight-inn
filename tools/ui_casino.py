@@ -1,5 +1,5 @@
-"""카지노 화면 확인. python tools/ui_casino.py [캡처를 저장할 폴더]
-짓기, 시설 정보, 섯다 한 자리, 규칙 책, 연락하기, 컵 찾기를 여러 화면 크기에서 눌러 본다. 개발판 테스트 주소만 쓴다."""
+"""카지노 화면 확인. python tools/ui_casino.py [--public] [캡처를 저장할 폴더]
+짓기, 시설 정보, 섯다 한 자리, 규칙 책, 연락하기, 컵 찾기를 여러 화면 크기에서 눌러 본다. 테스트 주소만 쓴다. --public이면 공개판을 본다."""
 import json, sys, threading, time
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
@@ -7,7 +7,9 @@ from pathlib import Path
 from playwright.sync_api import expect, sync_playwright
 
 ROOT = Path(__file__).resolve().parent.parent
-SHOTS = Path(sys.argv[1]) if len(sys.argv) > 1 else None
+PUBLIC = "--public" in sys.argv
+PAGE = "" if PUBLIC else "dev/"
+SHOTS = next((Path(arg) for arg in sys.argv[1:] if arg != "--public"), None)
 SIZES = [(1180, 820), (1280, 800), (1024, 768), (1024, 600), (960, 600), (1920, 1080), (1366, 1024)]
 
 
@@ -33,28 +35,29 @@ def open_game(browser, url, size, *, touch=True, guests=("solpangu", "yeoul", "d
     page.on("request", lambda r: outside.append(r.url) if "supabase" in r.url else None)
     # 게임 안의 값은 밖에서 보이지 않으므로 시험할 때만 꺼내 볼 창구를 단다.
     def expose(route):
-        html = (ROOT / "dev/index.html").read_text(encoding="utf-8")
+        html = (ROOT / PAGE / "index.html").read_text(encoding="utf-8")
         at = html.rindex("</script>")
         tail = html[:at].rstrip()
         hook = """window.T={get state(){return state},get run(){return [advRun,advGame]},set speed(v){casinoSpeed=v},normalize,finish:won=>finishGambler(won,advRun,0)};"""
         end = tail.rindex("})();") if tail.endswith("})();") else len(tail)
         route.fulfill(body=tail[:end] + "\n" + hook + "\n" + tail[end:] + html[at:], content_type="text/html; charset=utf-8")
 
-    page.route(lambda u: u.split("?")[0].endswith("/dev/"), expose)
+    page.route(lambda u: u.split("?")[0] == url + PAGE, expose)
     page.goto(url + "dev/version.json")
-    page.evaluate("""([extra,guests])=>{
+    page.evaluate("""([extra,guests,open])=>{
       const ids=['dodoring','bami','haeba','puru','dor','solpangu','yeoul','todok','eunaeng','soongi','kamo','dulian'],hour=3600000;
-      localStorage.setItem('test:claude:moonlight-inn-v1:dev:confirmed-release','999.0/999.0');
-      for(const key of ['music','effect'])localStorage.setItem('test:claude:moonlight-inn-v1:dev:'+key+'-volume','0');
-      localStorage.setItem('test:claude:dev:moonlight-inn-v1',JSON.stringify({
+      const settings='test:claude:moonlight-inn-v1:'+(open?'public:':'dev:');
+      localStorage.setItem(settings+'confirmed-release',open?'999.0':'999.0/999.0');
+      for(const key of ['music','effect'])localStorage.setItem(settings+key+'-volume','0');
+      localStorage.setItem('test:claude:'+(open?'':'dev:')+'moonlight-inn-v1',JSON.stringify({
         v:1,season:1,innkeeper:'솔잎',inn:8,gold:30000,boardBuilt:true,battleGuideDone:true,crewSpotSeen:true,hotSpringLevel:3,saunaLevel:2,
         restaurantBuilt:true,restaurantLevel:2,farmLevel:1,yardGuide:'read',minigameGuides:{bowls:true},attendance:{},
         examGiftClaimed:true,examGiftMaterialsClaimed:true,welcomeLevels:[2,3,5],heroes:{},parties:[],openingCue:'',dodoringLetter:'read',nextGuest:1e12,lastSeen:Date.now(),
         discovered:ids,...extra,guests:guests.map((id,i)=>({id:i+1,characterId:id,name:id,left:3*hour,total:4*hour,kind:'lodging',room:i})),
         guestWorld:{introduced:ids,bagUnlocked:true,guestbookGuide:'read',itemGuide:'read',merchantGuide:'read',preferenceGuide:'read',items:{twig:3,pebble:3,rope:2},...extra.guestWorld}
       }));
-    }""", [extra, list(guests)])
-    page.goto(url + "dev/?t=13:00&test=claude")
+    }""", [extra, list(guests), PUBLIC])
+    page.goto(url + PAGE + ("?test=claude" if PUBLIC else "?t=13:00&test=claude"))
     expect(page.locator("#test-profile")).to_have_text("테스트 · Claude")
     expect(page.locator("#loading")).to_be_hidden(timeout=40000)
     return ctx, page, errors, outside
