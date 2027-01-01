@@ -409,7 +409,9 @@ assert.doesNotMatch(open, /(INN_LODGING|INN_UPGRADES|FARM_LEVELS|SPRING_LEVELS|R
 assert.doesNotMatch(open.replace(/^const ASSET_HASH=.*$/m, ''), /inn-9|restaurant-3|RESTAURANT3|hot-spring-4|SPRING4|flowLayers|farm-2/);
 for (const place of ['restaurant-3', 'hot-spring-4']) for (const name of ['day', 'moon', 'day-parts', 'moon-parts'])
   assert.ok(html.includes(`img/${place}/${name}.webp?h=`), place + ' ' + name);
-for (const name of ['field', 'wind']) assert.ok(html.includes(`img/farm-2/${name}.webp?h=`), name);
+// 농장 2레벨은 1레벨 흙밭을 두 번 그린다. 보관 중인 옛 그림은 지문 표에만 남을 수 있다.
+assert.doesNotMatch(html.replace(/^const ASSET_HASH=.*$/m, ''), /img\/farm-2\/|fence-plot|mm-fenced/);
+for (const name of ['ground', 'wind', 'still']) assert.ok(html.includes(`img/farm/${name}.webp?h=`), name);
 for (const name of ['day-idle', 'day-occupied', 'moon-idle', 'moon-occupied']) assert.ok(html.includes(`img/inn-9/${name}.webp?h=`), name);
 
 const { lose, mean: net } = chance(1500, 3);
