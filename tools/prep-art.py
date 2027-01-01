@@ -992,7 +992,9 @@ def write_outfit(out, layers, series, check_only):
             elif source.read_bytes() != dest.read_bytes():
                 sys.exit(f'{dest}: {series} 코스튬을 다시 준비하세요')
         elif not check_only:
-            Image.fromarray(source).save(dest, lossless=True, method=4, quality=85)
+            # 작은 아이콘을 압축할 때 투명한 칸의 RGB까지 정면 원화와 같게 둔다.
+            Image.fromarray(source).save(dest, lossless=True, method=4, quality=85,
+                                         exact=(key == 'icon'))
         else:
             with Image.open(dest) as image:
                 if not np.array_equal(image.convert('RGBA'), source):

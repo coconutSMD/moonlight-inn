@@ -137,6 +137,7 @@ fronts = {}
 for pose in angles:
     light = pixels(keeper / 'portrait-light' / f'body-{pose}.webp')
     ears = {}
+    eyelids = {}
     for tone in ('charcoal', 'light', 'pale', 'pearl'):
         folder = keeper / ('portrait-' + tone)
         base = pixels(keeper / tone / f'body-{pose}.webp')
@@ -170,6 +171,13 @@ for pose in angles:
     ornaments = {k: pixels(keeper / k / f'wear-{pose}.webp')[..., 3] > 0
                  for k, slot in wears.items()
                  if slot == 'ornament' and (keeper / k / f'wear-{pose}.webp').is_file()}
+    if pose in ('front-left', 'front-right'):
+        # 밤빛 가르마 안의 이마선은 058의 눈과 같은 5칸 격자에 붙는다.
+        temple = ears['temple'] if pose == 'front-left' else ears['temple'][:, ::-1]
+        if not temple[141, 235] or temple[142, 235] or temple[152:196, 221:256].any():
+            errors.append(f'{pose} 밤빛 머리의 이마선 위치가 달라요')
+        if np.any(ears['temple'][:196] & bangs['057-chestnut-hair'][:196]):
+            errors.append(f'{pose} 밤빛 머리를 이마선이 덮어요')
     for name, fringe in bangs.items():
         shade = pixels(keeper / 'face-shade' / f'{name}-{pose}.webp')[..., 3]
         if 'ear' in ears and name[:3] in ('023', '037', '046'):
@@ -181,6 +189,19 @@ for pose in angles:
             continue
         face = pixels(keeper / name / f'wear-{pose}.webp')
         drawn = face[..., 3] > 0
+        if name in ('027-calm', '043-tongue'):
+            # 입만 바뀌고 눈은 같은 그림으로 돌아가는 것을 막는다.
+            lid = face[217:245]
+            same = eyelids.setdefault(lid.tobytes(), name)
+            if same != name:
+                errors.append(f'{pose}의 무심한 얼굴과 메롱 얼굴의 눈이 같아요')
+        if pose == 'front-right' and name[:3] in ('027','028','029','030','031','038','043','054'):
+            # 가까운 쪽 동공 안의 흰 반사광과 어두운 눈매가 모두 남아야 한다.
+            iris = face[217:244, 210:240]
+            bright = (iris[..., :3].min(-1) > 232) & (iris[..., 3] >= 245)
+            dark = (iris[..., :3].mean(-1) < 73) & (iris[..., 3] > 200)
+            if bright.sum() < 9 or dark.sum() < 9:
+                errors.append(f'{name}의 눈매나 반사광이 사라졌어요')
         if pose == 'front' and drawn.any():
             y, x = np.nonzero(drawn)
             crop = face[y.min():y.max()+1, x.min():x.max()+1]
