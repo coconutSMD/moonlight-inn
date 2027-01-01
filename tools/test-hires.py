@@ -112,7 +112,7 @@ for f in sorted(keeper.glob('*/*.webp')):
                 if not alpha.crop((x, y, x + w, y + h)).getbbox():
                     errors.append(f'{f.relative_to(ROOT)} {k}번째 장면이 비었어요')
         # 표정의 볼과 눈가 등은 피부색이 비치도록 최대 스무 단계까지 허용한다.
-        if soft > (20 if face else 0): errors.append(f'{f.relative_to(ROOT)} 에 반투명한 칸이 있어요')
+        if soft > (20 if face else 4 if f.parent.name == 'face-shade' else 0): errors.append(f'{f.relative_to(ROOT)} 에 반투명한 칸이 있어요')
         if rgba.getcolors(512 if face else 64) is None: errors.append(f'{f.relative_to(ROOT)} 의 색이 너무 많아요')
 
 # 피부색을 바꿔도 모든 방향과 동작의 머리·몸·팔·손은 같은 픽셀을 차지해야 한다.
@@ -144,6 +144,10 @@ for pose in angles:
     ornaments = {k: pixels(keeper / k / f'wear-{pose}.webp')[..., 3] > 0
                  for k, slot in wears.items()
                  if slot == 'ornament' and (keeper / k / f'wear-{pose}.webp').is_file()}
+    for name, fringe in bangs.items():
+        shade = pixels(keeper / 'face-shade' / f'{name}-{pose}.webp')[..., 3]
+        if not shade.any() or shade.max() >= 128 or ((shade > 0) & (~inside | fringe)).any():
+            errors.append(f'{name}/{pose}의 앞머리 그림자가 피부와 맞지 않아요')
     for name, slot in wears.items():
         if slot != 'face':
             continue
@@ -161,10 +165,6 @@ for pose in angles:
         for item, decoration in ornaments.items():
             if np.any(visible & decoration):
                 errors.append(f'{pose}에서 머리 장식 {item}이 {name} 표정을 가려요')
-        # 옆모습에서는 귀에 거는 가느다란 안경다리만 옆머리 밑에 둔다. 렌즈와 눈은 그대로 검사한다.
-        if name == '038-silver-glasses' and pose in ('left', 'right'):
-            temple = visible if pose == 'right' else visible[:, ::-1]
-            temple[225:231, 229:252] = False
         for hair, fringe in bangs.items():
             if np.any(visible & fringe):
                 errors.append(f'{pose}에서 {hair}의 앞머리가 {name} 표정을 가려요')

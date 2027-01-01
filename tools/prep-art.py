@@ -1025,7 +1025,7 @@ def prepare_outfit(art, check_only, series, names=()):
     atlas = Path(art) / 'player' / 'wardrobe'
     for name, count in groups.items():
         if name in face3.FACES:
-            layers = {'wear-' + pose: a for pose, a in face3.render(name).items()}
+            layers = {'wear-' + pose: a for pose, a in face3.render(name, atlas).items()}
             # 기존 12종은 export3로도 같은 얼굴이 나오게 기본 도트 원본을 맞춘다.
             dots = Path(art) / 'player' / 'base3' / 'dots' / name
             if series == 'faces' and name in base_faces:
@@ -1047,6 +1047,14 @@ def prepare_outfit(art, check_only, series, names=()):
         else:
             layers['icon'] = base / name / 'icon.webp'
         write_outfit(out, layers, series, check_only)
+    # 머리 원본에는 손대지 않고 최종 앞머리의 투명 경계에서 각도별로 한 번만 만든다.
+    if series in ('faces', 'hair'):
+        shades = {}
+        for hair in wardrobe.HAIR:
+            for pose in face3.DIRECTIONS:
+                with Image.open(target / hair / f'wear-{pose}.webp') as image:
+                    shades[f'{hair}-{pose}'] = face3.bang_shade(np.asarray(image.convert('RGBA')), pose)
+        write_outfit(target / 'face-shade', shades, '앞머리 그림자', check_only)
     print(f'{series} 코스튬 {len(groups)}종 확인')
 
 

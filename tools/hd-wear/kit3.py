@@ -194,6 +194,9 @@ def scenes(outfit,pose,table,swap=None):
     import export3 as X
     own=dict(skin='charcoal',props='props');own.update(outfit);table=table['tucked'] if 'tucked' in table and (X.OUT/str(own.get('bottom'))/'waist-front.webp').exists() else table;move=pose in X.POSES;still=X.still(pose) if move else pose;L=[]
     def get(who,part):
+        if who=='shade' and own.get('hair') and own.get('face'):
+            shade=X.OUT/'face-shade'/f"{own['hair']}-{still}.webp"
+            if shade.exists():return Image.open(shade).convert('RGBA')
         for p in (pose,)+((still,) if move and (who in('back','hair','hat','face','ornament') or part=='head') else ()):
             f=X.OUT/str(own.get(who))/f'{part}-{p}.webp'
             if who in own and f.exists():im=Image.open(f).convert('RGBA');return swap(im) if swap and who=='top' and part!='cut' else im
