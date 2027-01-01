@@ -1,0 +1,439 @@
+{
+  "palette": {
+    "K": "090713ff",
+    "k": "282135ff",
+    "s": "595164ff",
+    "j": "867991ff",
+    "v": "c5b5d5e0",
+    "a": "e5d6e9c0",
+    "W": "ffffffff",
+    "w": "fffafdcc",
+    "b": "112647ff",
+    "B": "125785ff",
+    "D": "0f83b8ff",
+    "T": "16bddbff",
+    "t": "7aebffff",
+    "i": "c7fafaff",
+    "L": "aecbf8ff",
+    "l": "708dd6ff",
+    "H": "423660ff",
+    "u": "8972b8ff",
+    "V": "b9a0e1ff",
+    "M": "e4d4ffff",
+    "Y": "68310dff",
+    "y": "bb6826ff",
+    "g": "f7ac34ff",
+    "G": "ffe480ff",
+    "J": "1f1523ff",
+    "d": "46434fff",
+    "e": "87787aff",
+    "h": "a99aa3ff",
+    "C": "703139ff",
+    "F": "ae565cff",
+    "R": "db414aff",
+    "r": "ff7a80ff",
+    "O": "b00015ff",
+    "Q": "fa020bff",
+    "U": "ffb66dff",
+    "x": "e65879ff",
+    "p": "c7184260",
+    "P": "f20d3050",
+    "f": "df104a30",
+    "o": "ef689f20",
+    "m": "d20d5650",
+    "n": "da158a30",
+    "q": "c2789d96",
+    "c": "986886b0",
+    "A": "bc204350",
+    "S": "d5e4f6ff",
+    "X": "6685adff"
+  },
+  "eyes": {
+    "hood": {
+      "near": [
+        "....vaaa....",
+        "...avjvjvva.",
+        "....vjsksjv.",
+        "...skKKKKKks",
+        "..kKKKKKKKKk",
+        "kKKkbBBBbkK.",
+        ".KswBDBWWbW.",
+        "..wWtDDtDBw.",
+        "...wTttTDW..",
+        "....witti...",
+        "..nffoo.....",
+        "..fmPffo....",
+        "...nno......"
+      ],
+      "far": [
+        "..vva..",
+        ".vjjva.",
+        ".vjsj..",
+        "sKKKks.",
+        "KKKKKKk",
+        "KbBBbKK",
+        "bWDBBDw",
+        "wDDttW.",
+        "wTttTW.",
+        ".itit..",
+        "..ofnn.",
+        "...fmf.",
+        "...oon."
+      ]
+    },
+    "cat": {
+      "near": [
+        ".....aa....",
+        "....avvvva.",
+        "...........",
+        "sKKKKKKKKks",
+        ".kKKKKKKKk.",
+        "..WJdddJWW.",
+        "..wddhdJw..",
+        "...deehd...",
+        "..oamff....",
+        ".fmmPfo....",
+        "..nffo....."
+      ],
+      "far": [
+        ".aaa...",
+        "..avvv.",
+        ".......",
+        "kKKKKKs",
+        "KKKKKK.",
+        "WJddJW.",
+        "wdhddw.",
+        ".ehhd..",
+        "...ofmf",
+        "....mPf",
+        "....nfo"
+      ]
+    },
+    "blond": {
+      "near": [
+        "..ahhjjjha..",
+        "..avvvvvvaa.",
+        "...avVVVva..",
+        "...aavvvaa..",
+        "..kKKKKKKKks",
+        "sKKKkkkkkKKk",
+        "..WlHuKllkw.",
+        "...wVvVMw...",
+        "...vjoov....",
+        "..oPffo.....",
+        "...ffno....."
+      ],
+      "far": [
+        ".ahjjha.",
+        ".avvvva.",
+        ".avVVva.",
+        "..avva..",
+        "kKKKKKKs",
+        "KkkkkKKk",
+        "wHlKllkw",
+        ".wVvVMw.",
+        "..vjov..",
+        "...oPfo.",
+        "....ffn."
+      ]
+    },
+    "rain": {
+      "near": [
+        "....oofooo.",
+        "...offfffo.",
+        "...qskKKks.",
+        "..sKKKKKKKk",
+        "kKKKkHHHkKK",
+        ".KKwHWdHHkW",
+        "..KwHWWdukW",
+        "...WduhWHW.",
+        "...wVMVhew.",
+        ".ofPphha...",
+        ".fPrPfo....",
+        "..fPfo.....",
+        "...o......."
+      ],
+      "far": [
+        ".oofoo.",
+        "offffo.",
+        "skKkq..",
+        "KKKKKs.",
+        "KkHHKKk",
+        "HWhHkKW",
+        "HWWukW.",
+        "dVhWHW.",
+        "eMVhe..",
+        "...apPo",
+        "....rPf",
+        "....fPf",
+        ".....o."
+      ]
+    },
+    "amber": {
+      "near": [
+        "..sc.......",
+        "...ksc.....",
+        ".....ksc...",
+        "..A....ssc.",
+        ".kKkq....ce",
+        "KKKKKKksc..",
+        ".KKKKKKKKKk",
+        "..WYyyyYkkk",
+        "..WYWYggYww",
+        "..wygGGgYw.",
+        "....UgyU...",
+        "...offo....",
+        "....oo....."
+      ],
+      "far": [
+        ".....c.",
+        "....cs.",
+        "...cs..",
+        "..sc...",
+        "cs...qk",
+        "...skKK",
+        "kKKKKKK",
+        "kkYyyYW",
+        "wYWygYW",
+        "wygGgYw",
+        ".UgyU..",
+        "..offo.",
+        "...oo.."
+      ]
+    },
+    "frames": {
+      "near": [
+        ".....ccc.....",
+        "...cc...c....",
+        ".............",
+        "....sksks....",
+        "...skKKKKks..",
+        "skKKKKKKKKKKK",
+        "sksSWKdkWHSXk",
+        ".kjWMWklLSWSs",
+        "..XkWWiSSWSj.",
+        "...jsjssjjs..",
+        "..nffo.......",
+        "...oo........"
+      ],
+      "far": [
+        "...ccc...",
+        "..c...c..",
+        ".........",
+        "..sksks..",
+        ".skKKKks.",
+        "KKKKKKKks",
+        "kSLWKkWSk",
+        "sWklMLWXk",
+        ".jWSiWSk.",
+        "..sjsjjs.",
+        "....offn.",
+        ".....oo.."
+      ]
+    },
+    "water": {
+      "near": [
+        ".......ce..",
+        ".....cc....",
+        "..offfffoo.",
+        "...skKKKks.",
+        "..kKKKKKKKk",
+        ".KKKHblHbKK",
+        "kKsWbWllbkW",
+        "..wWbWLLlw.",
+        "...WSlLLSW.",
+        "...ittWtti.",
+        "..ofSfo....",
+        "...SLi.....",
+        "...LWt.....",
+        "...LW......"
+      ],
+      "far": [
+        ".ec....",
+        "...cc..",
+        "offffo.",
+        ".skKks.",
+        "kKKKKKk",
+        "KHblHKK",
+        "bWllbKW",
+        "bWLLlw.",
+        "WSlLSW.",
+        "iWttti.",
+        "....ofo",
+        "....ffo",
+        ".....o."
+      ]
+    },
+    "smile": {
+      "near": [
+        "....ccc....",
+        "...c...c...",
+        "...........",
+        "....skks...",
+        "..skKKKKks.",
+        ".kKsj..jsKk",
+        "sKjo.....as",
+        "..offoo....",
+        ".ofPfffo...",
+        ".fPPPPfo...",
+        "..oPffo....",
+        "...ooo....."
+      ],
+      "far": [
+        "...cc...",
+        "..c..c..",
+        "........",
+        "..skks..",
+        ".skKKks.",
+        "kKjaajKs",
+        "s.....jK",
+        ".....oo.",
+        "....offo",
+        "....fPPP",
+        "....ofPo",
+        ".....oo."
+      ]
+    },
+    "sleep": {
+      "near": [
+        "...........",
+        "....ccccc..",
+        "...........",
+        "...........",
+        "...........",
+        "s........as",
+        ".Kkje..ajKk",
+        "jsKKKKKKks.",
+        "..skjsks...",
+        "..offfoo...",
+        "...ofo....."
+      ],
+      "far": [
+        ".......",
+        ".cccc..",
+        ".......",
+        ".......",
+        ".......",
+        "s.....s",
+        "Kks.skK",
+        ".KKKKKk",
+        "..sks..",
+        "....ofn",
+        ".....of"
+      ]
+    },
+    "hurt": {
+      "near": [
+        "........cs.",
+        "......cs...",
+        "....cc.....",
+        "...........",
+        "..skk......",
+        "....KKks...",
+        "....asKKKks",
+        "..skKKKKks.",
+        "..Kkja.....",
+        "....ffo....",
+        "..oPPPfo...",
+        "..ofPfo....",
+        "...oo......"
+      ],
+      "far": [
+        "sc.....",
+        "..sc...",
+        "....c..",
+        ".......",
+        ".....kk",
+        "..skKk.",
+        "skKKsa.",
+        ".kKKKks",
+        "...ajkK",
+        "....ffo",
+        "...oPPo",
+        "...ofPo",
+        "....oo."
+      ]
+    },
+    "sidelong": {
+      "near": [
+        "....ccccc..",
+        "...c.......",
+        "...........",
+        "..avvvvaa..",
+        ".sKKKKKKKKk",
+        "kKKKKKKKKKK",
+        ".sWhbHblWW.",
+        "...wulLLW..",
+        "....vvo....",
+        "..ofn......"
+      ],
+      "far": [
+        "..ccccc",
+        ".......",
+        ".......",
+        ".avvva.",
+        "kKKKKKs",
+        "KKKKKKk",
+        "WbHblW.",
+        ".ulLL..",
+        "..vvo..",
+        "...ofo."
+      ]
+    }
+  },
+  "mouth": {
+    "pink": [
+      "pxp"
+    ],
+    "dash": [
+      "kk"
+    ],
+    "small": [
+      "cFc"
+    ],
+    "laugh": [
+      "sJJJs",
+      "JpxxJ",
+      ".rPr.",
+      ".fpf."
+    ],
+    "kiss": [
+      ".ROOR.",
+      "OQQWQO",
+      "OROOQO",
+      ".OQQO."
+    ],
+    "smirk": [
+      "...c",
+      "cFF."
+    ],
+    "tongue": [
+      ".....s",
+      ".JJJJJ",
+      "Js.Rpk",
+      "...rpk",
+      "...cff"
+    ],
+    "shout": [
+      ".CCC.",
+      "CWWWC",
+      "JCCCJ",
+      "CFRFC",
+      ".rrr."
+    ],
+    "round": [
+      ".ss.",
+      "jwpj",
+      ".ss."
+    ],
+    "tremble": [
+      ".F.F.",
+      "p.F.p"
+    ],
+    "pout": [
+      "..k",
+      "ks.",
+      "..k"
+    ]
+  }
+}
