@@ -3,6 +3,7 @@ from functools import lru_cache
 
 import numpy as np
 from PIL import Image
+from scipy import ndimage as nd
 
 OPEN_EARS = ('023-black-fringe', '037-ring-braids', '046-pearl-curls')
 TONES = ('charcoal', 'light', 'pale', 'pearl')
@@ -107,6 +108,34 @@ def jaw(out, folder, pose, ink, skin):
         out[y, line[y]] = ink
 
 
+def soften(out, pose, ink, skin, shade):
+    """원화의 외곽과 안쪽에 있는 같은 먹선을 본판의 명암으로 분리한다."""
+    start = {'front': 250, 'right': 253, 'front-right': 198}[pose]
+    part = out[start:302]
+    line = (part == ink).all(-1)
+    ys, xs = np.ogrid[start:302, :512]
+    if pose == 'front-right':
+        # 047의 눈꼬리와 뺨이 이어지는 원본 405칸은 보존한다.
+        line &= ~((xs >= 335) & (ys >= 225) & (ys < 270))
+    # 한 칸 두께의 선이 턱의 모서리에서만 두꺼워지지 않도록 안쪽 계단의 색을 나눈다.
+    # 턱 바로 밑의 목은 선의 두께에 포함하지 않는다.
+    solid = part[...,3] != 0
+    if pose == 'right':
+        solid[291-start:,222:267] = False
+    elif pose == 'front-right':
+        solid[294-start:,:239] = False
+    distance = nd.distance_transform_cdt(np.pad(solid, 1), metric='chessboard')[1:-1,1:-1]
+    def mix(a, b, t):
+        return np.rint(a * (1-t) + b * t).astype('uint8')
+    part[line] = mix(ink, shade, .14)
+    part[line & (distance >= 4)] = mix(ink, shade, .38)
+    part[line & (distance >= 6)] = mix(ink, shade, .51)
+    if pose == 'front-right':
+        inside = (xs >= 128) & (xs < 171) & (ys >= 210) & (ys < 252)
+        part[line & inside] = mix(ink, shade, .32)
+        part[(part == skin).all(-1) & inside & (distance >= 7)] = mix(skin, shade, .64)
+
+
 def portrait(base, folder, angle):
     """원본 몸에 공통 얼굴선만 교체한다. 왼쪽은 같은 그림을 뒤집고 좌표를 바꾸지 않는다."""
     reverse = angle in ('front-left', 'left')
@@ -121,6 +150,7 @@ def portrait(base, folder, angle):
         reveal = diagonal(out, folder, ink, skin, shade)
     else:
         jaw(out, folder, pose, ink, skin)
+    soften(out, pose, ink, skin, shade)
     if reverse:
         out = out[:, ::-1].copy()
         if reveal is not None:
@@ -128,7 +158,25 @@ def portrait(base, folder, angle):
     return out, reveal
 
 
-def chestnut_ear(folder, body, tone, reverse):
+@lru_cache(None)
+def hairline(folder, reverse):
+    """트랙 코디의 이마 윗선만 눈과 같은 격자에서 읽는다. 머리 아래의 살에만 쓴다."""
+    ref = source(folder, 'track/source.png')
+    xs = [161,165,169,172,176,179,183,186,190,194,197,200,203,207,
+          212,216,219,223,226,230,233,237,241,244,248,251]
+    ys = [89,92,96,99,103,106,110,113,117,120,124]
+    tile = ref[np.ix_(ys, xs)].copy()
+    tile[tile[..., :3].mean(-1) > 160] = 0
+    # 어두운 모근만 줄이고 원래 그림의 흰 피부와 눈썹은 가져오지 않는다.
+    mask = tile[...,3] != 0
+    palette = Image.fromarray(tile[mask, :3][None]).quantize(16)
+    tile[mask, :3] = np.asarray(palette.convert('RGB'))[0]
+    layer = np.zeros((512,512,4), 'uint8')
+    layer[117:172,172:302] = tile.repeat(5, 0).repeat(5, 1)
+    return layer if reverse else layer[:, ::-1].copy()
+
+
+def chestnut_ear(folder, body, tone, reverse, hair):
     """밤빛 긴 머리의 틈으로 보이는 귓바퀴. 트랙의 눈과 같은 격자와 원점이다."""
     ref = source(folder, 'track/source.png')
     origin = body[:, ::-1] if reverse else body
@@ -148,7 +196,12 @@ def chestnut_ear(folder, body, tone, reverse):
         row[:left] = row[right:] = 0
     layer = np.zeros_like(body)
     layer[212:267, 135:200] = ear[:, ::-1].repeat(5, 0).repeat(5, 1)
-    return layer[:, ::-1].copy() if reverse else layer
+    if reverse:
+        layer = layer[:, ::-1].copy()
+    edge = hairline(folder, reverse)
+    reveal = (edge[...,3] != 0) & (hair[...,3] == 0) & (body[...,3] == 255)
+    layer[reveal] = edge[reveal]
+    return layer
 
 
 def frames(target, folder, tone):
@@ -169,5 +222,7 @@ def frames(target, folder, tone):
             ear = np.zeros_like(body)
             ear[reveal] = shaped[reveal]
             layers['ear-'+angle] = ear
-            layers['temple-'+angle] = chestnut_ear(folder, shaped, tone, angle == 'front-left')
+            with Image.open(target / '057-chestnut-hair' / f'wear-{angle}.webp') as image:
+                hair = np.asarray(image.convert('RGBA'))
+            layers['temple-'+angle] = chestnut_ear(folder, shaped, tone, angle == 'front-left', hair)
     return layers
