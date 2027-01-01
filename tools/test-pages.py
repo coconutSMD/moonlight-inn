@@ -71,12 +71,22 @@ class PagesTest(unittest.TestCase):
             'img/battle/forest.webp', 'img/battle/moongate.webp', 'img/battle/enemies-e.webp',
             'img/battle/enemies-e.json', 'img/battle/frozen-fx.webp', 'audio/frost-rise.mp3')})
 
-    def test_casino_tracks_are_dev_only(self):
+    def test_casino_is_public_and_costumes_are_held(self):
         spec = spec_from_file_location('make_public', Path(__file__).with_name('make-public.py'))
         public = module_from_spec(spec)
         spec.loader.exec_module(public)
-        self.assertEqual(public.omit_asset(public.DEV / 'audio', ['casino', 'cards']), {'casino'})
-        self.assertNotIn('casino', public.public_page().lower())
+        self.assertEqual(public.omit_asset(public.DEV / 'audio', ['casino', 'cards']), set())
+        page = public.public_page()
+        self.assertTrue('"audio/casino/track-1.mp3":"' in page)
+        # 코스튬은 tools/public-costumes.json에 적힌 것만 나간다. 개발판에만 있는 그림은 주소도 남지 않는다.
+        self.assertEqual(public.omit_asset(public.DEV / 'img', ['innkeeper', 'casino']), {'innkeeper'})
+        self.assertTrue(public.held_art_ready())
+        used = set(pages.re.findall(r'(img/innkeeper/[\w./-]+)\?h=', page))
+        self.assertTrue(used and used <= public.HELD['art'].keys())
+        self.assertFalse('PUBLIC_COSTUME' in page)
+        broken = public.hold_costumes
+        with self.assertRaises(SystemExit):
+            broken('/* PUBLIC_COSTUME_START layers */\n')
 
     def test_boundaries(self):
         out = StringIO()

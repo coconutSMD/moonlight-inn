@@ -254,7 +254,10 @@ if (api.PUBLIC !== undefined) {
   }
   assert.strictEqual(api.MINIGAMES.find(game => game.id === 'dance').rounds, 3);
   assert.match(html, /advGame=playDance\(run\)/);
-  assert.strictEqual(api.LAST_BUILDABLE_INN, 8);
+  // 공개판 1.10은 코스튬을 1.9.5의 51종으로 묶어 두고 카지노와 여관 9레벨을 연다.
+  assert.strictEqual(api.COSTUMES.length, 51);
+  assert.strictEqual(api.LAST_BUILDABLE_INN, 9);
+  assert.strictEqual(api.roomCap(9), 8);
   assert.strictEqual(api.roomCap(7), 6);
   assert.strictEqual(api.roomCap(8), 7);
   assert.deepStrictEqual(api.innArtSize(8), {w:448, h:256});
@@ -274,7 +277,10 @@ if (api.PUBLIC !== undefined) {
   }
   assert.ok(!api.SAUNA.unlocked({inn:7,saunaLevel:1}));
   assert.ok(!api.SAUNA.unlocked({inn:8,saunaLevel:3}));
-  for (let level=7; level<=api.LAST_BUILDABLE_INN; level++) {
+  assert.ok(api.SAUNA.unlocked({inn:9,saunaLevel:3}));
+  for (const name of ['inn-9/day-idle','inn-9/moon-occupied','restaurant-3/day','hot-spring-4/moon','casino/level1/day','casino/level2/moon-lit'])
+    assert.ok(html.includes('img/'+name+'.webp?h=') && fs.existsSync(path.join(__dirname, '..', 'img', name+'.webp')), name);
+  for (let level=7; level<=8; level++) {
     for (const state of ['empty', 'occupied']) for (const light of ['day', 'moon']) {
       const file = 'img/tent-' + level + '-' + state + '-' + light + '.webp';
       assert.ok(world['inn'+level][state][light].split('?')[0]===file && fs.existsSync(path.join(__dirname, '..', file)), file);

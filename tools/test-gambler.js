@@ -1,3 +1,4 @@
+// 공개판 1.10부터 도박꾼은 오지 않고 컵 찾기는 카지노에서 한다. 판돈 정산과 환불은 함께 쓰므로 방문을 켜고 시험한다.
 // 도박꾼: 방문 일정, 판돈 정산, 저장 복원과 컵 찾기 규칙 시험. node tools/test-gambler.js → gambler OK
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -5,7 +6,7 @@ const path = require('node:path');
 
 const html = fs.readFileSync(path.join(__dirname, '../index.html'), 'utf8');
 const logic = html.match(/\/\/ ===== LOGIC START =====([\s\S]*?)\/\/ ===== LOGIC END =====/)[1];
-const { GAMBLER, MINIGAMES, bowlsPlan, newState, normalize, gamblerSchedule, gamblerPot, startGambler, settleGambler, takeGamblerPot, gamblerFrom } = new Function(logic +
+const { GAMBLER, MINIGAMES, bowlsPlan, newState, normalize, gamblerSchedule, gamblerPot, startGambler, settleGambler, takeGamblerPot, gamblerFrom } = new Function(logic.replace('let gamblerVisits=false;', 'let gamblerVisits=true;') +
   '\nreturn { GAMBLER, MINIGAMES, bowlsPlan, newState, normalize, gamblerSchedule, gamblerPot, startGambler, settleGambler, takeGamblerPot, gamblerFrom };')();
 
 const MIN = 60000, T = 1797000000000;
