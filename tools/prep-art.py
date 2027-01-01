@@ -974,50 +974,63 @@ def prepare_shop_scenes(art, check_only):
     print('뽑기 배경 4장, 직원 뽑기 영상 1편 확인')
 
 
+def write_outfit(out, layers, series, check_only):
+    expected = {k + '.webp' for k in layers}
+    if check_only:
+        if expected != {f.name for f in out.glob('*.webp')}:
+            sys.exit(f'{out}: {series} 그림 목록이 달라요')
+    else:
+        out.mkdir(parents=True, exist_ok=True)
+        for old in out.glob('*.webp'):
+            if old.name not in expected:
+                old.unlink()
+    for key, source in layers.items():
+        dest = out / (key + '.webp')
+        if isinstance(source, Path):
+            if not check_only:
+                shutil.copyfile(source, dest)
+            elif source.read_bytes() != dest.read_bytes():
+                sys.exit(f'{dest}: {series} 코스튬을 다시 준비하세요')
+        elif not check_only:
+            Image.fromarray(source).save(dest, lossless=True, method=4, quality=85)
+        else:
+            with Image.open(dest) as image:
+                if not np.array_equal(image.convert('RGBA'), source):
+                    sys.exit(f'{dest}: {series} 코스튬을 다시 준비하세요')
+
+
 def prepare_outfit(art, check_only, series):
     # 진주빛·별빛도 기본 몸과 같은 규격으로 낸다. 원본의 턱선·전용 피부 겹은 배포하지 않는다.
     sys.path.insert(0, str(Path(__file__).resolve().parent / 'hd-wear'))
     from fit3 import collection
+    import wardrobe
     sys.path.pop(0)
     base = Path(art) / 'player' / series / 'ready'
     target = Path('dev/img/innkeeper')
     groups = {
-        'pearl': {'046-pearl-curls': 9, '047-pearl-eyes': 6, '048-mocha-cape': 14,
+        'hair': dict.fromkeys(wardrobe.HAIR),
+        'pearl': {'046-pearl-curls': None, '047-pearl-eyes': 6, '048-mocha-cape': 14,
                   '049-ivory-boots': 13, '050-ivory-gloves': 21, 'pearl': 42},
-        'starlight': {'052-silver-waves': 14, '053-violet-plume': 9, '054-violet-eyes': 14,
+        'starlight': {'052-silver-waves': None, '053-violet-plume': 9, '054-violet-eyes': 14,
                   '055-night-dress': 14, '056-star-halo': 3},
-        'track': {'057-chestnut-hair': 14, '058-brown-eyes': 16, '059-track-jacket': 38,
+        'track': {'057-chestnut-hair': None, '058-brown-eyes': 16, '059-track-jacket': 38,
                   '060-faded-jeans': 17, '061-low-sneakers': 13}
     }[series]
+    atlas = Path(art) / 'player' / 'wardrobe'
     for name, count in groups.items():
+        if name in wardrobe.HAIR:
+            write_outfit(target / name, wardrobe.hair(name, atlas), series, check_only)
+            continue
         files = sorted((base / name).glob('*.webp'))
         if len(files) != count or not (base / name / 'icon.webp').is_file():
             sys.exit(f'{name}: 겹 그림과 옷장 아이콘 {count}장을 확인하세요')
         out = target / name
         layers = collection(base / name)
-        layers['icon'] = base / name / 'icon.webp'
-        expected = {k + '.webp' for k in layers}
-        if check_only:
-            if expected != {f.name for f in out.glob('*.webp')}:
-                sys.exit(f'{out}: {series} 그림 목록이 달라요')
+        if name in wardrobe.FABRIC:
+            wardrobe.dress(name, layers, atlas)
         else:
-            out.mkdir(parents=True, exist_ok=True)
-            for old in out.glob('*.webp'):
-                if old.name not in expected:
-                    old.unlink()
-        for key, source in layers.items():
-            dest = out / (key + '.webp')
-            if isinstance(source, Path):
-                if not check_only:
-                    shutil.copyfile(source, dest)
-                elif source.read_bytes() != dest.read_bytes():
-                    sys.exit(f'{dest}: {series} 코스튬을 다시 준비하세요')
-            elif not check_only:
-                Image.fromarray(source).save(dest, lossless=True, method=4, quality=85)
-            else:
-                with Image.open(dest) as image:
-                    if not np.array_equal(image.convert('RGBA'), source):
-                        sys.exit(f'{dest}: {series} 코스튬을 다시 준비하세요')
+            layers['icon'] = base / name / 'icon.webp'
+        write_outfit(out, layers, series, check_only)
     print(f'{series} 코스튬 {len(groups)}종 확인')
 
 
@@ -2578,7 +2591,7 @@ def main():
         prepare_shop_scenes(art, check_only)
         return
     for flag, series in (('--dev-pearl', 'pearl'), ('--dev-star-outfit', 'starlight'),
-                         ('--dev-track-outfit', 'track')):
+                         ('--dev-track-outfit', 'track'), ('--dev-keeper-hair', 'hair')):
         if flag in sys.argv:
             prepare_outfit(art, check_only, series)
             return

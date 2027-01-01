@@ -13,7 +13,8 @@ from concurrent.futures import ProcessPoolExecutor
 from PIL import ImageDraw
 from scipy.ndimage import binary_dilation,binary_opening
 import tween3 as T
-from fit3 import finish, cuffs, wave_ink, cover_waist
+from fit3 import finish, cuffs, cover_waist, join_strap
+import wardrobe
 from motion3 import *
 from tween3 import opened,closed
 from body3 import HEAD,OY,K,Page
@@ -141,7 +142,10 @@ def stands(name):
             elif wear3.KIND[name].get('high'):P[f'waist-{n}']=mask(waist(a))
     elif name!='props':
         for f in (BASE/f'dots/{name}').glob('*-*.webp'):P[f.stem]=op(f)                    # 몸이나 머리에 붙어 그대로 옮겨 가는 것(새 머리, 모자, 얼굴, 가방, 손에 든 것)
-    if name=='042-long-waves':wave_ink(P)
+    if name=='020-black-string':
+        for pose in ('back','back-left','back-right'):
+            key='wear-'+pose
+            P[key]=join_strap(P[key])
     return {k:v for k,v in P.items() if v[...,3].any()}
 MOVES=('top','outer','onepiece','bottom','shoes','gloves')
 ICON={'bottom':'wear-front','back':'wear-back','hand':'wear-front'}                          # 옷장 아이콘으로 쓰는 방향
@@ -178,14 +182,17 @@ def main(*names):
         for n in names:
             d=OUT/n;d.mkdir(parents=True,exist_ok=True)
             for f in d.glob('*-*.webp'):f.unlink()
-            P=stands(n);files+=[(d/f'{k}.webp',a) for k,a in P.items()];count[n]=len(P)
+            P=wardrobe.hair(n) if n in wardrobe.HAIR else stands(n)
+            count[n]=len(P)
             for (m,part,p),v in sheets.items():
                 if m!=n or (WEAR.get(n)=='bottom' and part=='cut'):continue
                 sheet=pack(v)
                 if WEAR.get(n)=='bottom' and part=='wear':
                     sheet=cover_waist(sheet,pack(sheets[n,'cut',p]))
-                files.append((d/f'{part}-{p}.webp',sheet));count[n]+=1
-            if n in WEAR:files.append((d/'icon.webp',face(n,P)))
+                P[f'{part}-{p}']=sheet;count[n]+=1
+            if n in wardrobe.FABRIC:wardrobe.dress(n,P)
+            if n in WEAR and 'icon' not in P:P['icon']=face(n,P)
+            files+=[(d/f'{k}.webp',a) for k,a in P.items()]
         list(pool.map(save,files))
     return count
 def icon(a):
