@@ -1912,7 +1912,7 @@ for(const offline of [false,true]){
   assert.ok(game.applyCostume(s,pair));
   assert.deepEqual(stats(),[12,15,6,1]);
   game.gainKeeperExp(s,150,()=>0);
-  assert.deepEqual(stats(),[13,16,7,1]);
+  assert.deepEqual(stats(),[16,16,7,1]);
   for(let hp=0;hp<=5;hp++){
     s.keeper.hp=hp;
     assert.ok(game.applyCostume(s,{}));
@@ -1972,7 +1972,7 @@ console.log('여관 2레벨 웰컴 이벤트, 상·하의와 장식 동시 착�
   game.setQuickWork(false);
   assert.equal(restored.buildEnd-restored.t,hour*.8);
   assert.equal(restored.hotSpringBuildEnd-restored.t,1000);
-  assert.equal(restored.boardBuildEnd-restored.t,hour*.8);
+  assert.equal(restored.boardBuildEnd-restored.t,minute*.8);
   assert.deepEqual(restored.quickWorkBase,{});
   assert.equal(game.load(JSON.stringify(restored)).quickTimers,false);
 }
@@ -5895,23 +5895,20 @@ assert.equal(lockedSite.gold, 300);
 assert.equal(game.startBoardConstruction(), false); // Bami owns the scene.
 game.finishGuestDebut('bami');
 const oldSite = hotel(2);
-oldSite.gold = 299;
+oldSite.gold = 0;
 delete oldSite.boardBuilt;
 delete oldSite.boardBuildEnd;
 let site = load(oldSite);
 assert.deepEqual([site.boardBuilt, site.boardBuildEnd], [false, 0]);
-assert.equal(game.startBoardConstruction(), false);
-assert.equal(site.gold, 299);
-site.gold = 300;
 assert.equal(game.startBoardConstruction(), true);
-assert.deepEqual([site.gold, site.boardBuildEnd - site.t, site.buildEnd], [0, hour, 0]);
+assert.deepEqual([site.gold, site.boardBuildEnd - site.t, site.buildEnd], [0, minute, 0]);
 site.gold = 350;
 assert.equal(game.startBoardConstruction(), false);
 const paidSite = JSON.stringify(site);
-game.advance(35 * minute, false);
+game.advance(35000, false);
 site = load(site);
-assert.equal(site.boardBuildEnd - site.t, 25 * minute);
-game.advance(25 * minute - 1, true);
+assert.equal(site.boardBuildEnd - site.t, 25000);
+game.advance(25000 - 1, true);
 assert.equal(site.boardBuilt, false);
 game.advance(1, false);
 site = load(site);
@@ -7220,9 +7217,17 @@ console.log('여관 주인 레벨·경험치·스탯·개업 일수·저장 복�
   s.t += game.KEEPER_HP_REGEN_MS * 5; game.regenKeeperHp(s);
   s.keeper.hp -= 3; s.t += game.KEEPER_HP_REGEN_MS - 1; game.regenKeeperHp(s);
   assert.equal(s.keeper.hp, 7);
-  // 레벨이 오르면 늘어난 최대 체력만큼 지금 체력도 오른다.
-  game.gainKeeperExp(s, 150, () => 0.9);
-  assert.deepEqual([s.keeper.hp, game.keeperStats(s.keeper).hp], [9, 12]);
+  // 10레벨까지는 레벨이 오르면 체력이 가득 찬다. 오르지 않으면 그대로다.
+  game.gainKeeperExp(s, 149, () => 0.9);
+  assert.equal(s.keeper.hp, 7);
+  game.gainKeeperExp(s, 1, () => 0.9);
+  assert.deepEqual([s.keeper.hp, s.keeper.hpAt, game.keeperStats(s.keeper).hp], [12, s.t, 12]);
+  // 그 뒤로는 늘어난 최대 체력만큼만 오른다. 한 번에 여러 레벨이 올라도 같다.
+  for (const [lv, levels, hp] of [[9, 1, 'full'], [10, 1, 5], [9, 2, 'full']]) {
+    const k = game.start(); k.keeper = game.keeperFrom({ lv, hpUps: '2'.repeat(lv - 1), expScale: 2 }); k.keeper.hp = 3;
+    game.gainKeeperExp(k, levels === 1 ? game.keeperNeed(lv) : game.keeperNeed(lv) + game.keeperNeed(lv + 1), () => 0.9);
+    assert.deepEqual([k.keeper.lv, k.keeper.hp], [lv + levels, hp === 'full' ? game.keeperStats(k.keeper).hp : hp]);
+  }
   // 앱을 닫은 동안: advance는 최대 8시간까지만 게임 시간을 흘린다.
   const o = game.start();
   o.keeper.hp = 0; o.keeper.hpAt = o.t;
