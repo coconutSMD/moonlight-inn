@@ -13,7 +13,7 @@ from threading import Thread
 from PIL import Image
 from playwright.sync_api import expect, sync_playwright
 
-from ui_fixtures import advance_until_visible, clear_fixture_database, open_fixture_storage
+from ui_fixtures import advance_until_visible, clear_fixture_database, open_fixture_storage, open_settings_page
 
 
 GUEST_COUNT = 26
@@ -403,6 +403,7 @@ def check_village_requests(browser, url, captures=None):
             page.locator(".inn-close").tap()
             page.locator('#top [data-act="settings"]').tap()
             expect(page.locator("#code")).to_be_hidden()
+            open_settings_page(page, "save")
             page.locator(".backup-codes summary").tap()
             page.locator('[data-act="export"]').tap()
             code = page.locator("#code").input_value()
@@ -412,6 +413,7 @@ def check_village_requests(browser, url, captures=None):
     capture("finished")
     page.locator(".request-panel .inn-close").tap()
     page.locator('#top [data-act="settings"]').tap()
+    open_settings_page(page, "save")
     page.locator(".backup-codes summary").tap()
     page.locator("#import").fill(code)
     page.locator('[data-act="import"]').tap()
@@ -1819,6 +1821,294 @@ def check_kart_guide(browser, url):
     ways.nth(0).tap()
     page.reload()
     assert page.evaluate("localStorage.getItem('test:codex:dev:moonlight-inn-v1:guide-way')") == "pad"
+    ctx.close()
+
+
+def check_kart_keys(browser, url):
+    """The driving keys are picked in the settings, stay on this device, and both the race and the guide follow them."""
+    ctx, page, _ = open_ticket_page(KartGpu(browser), url, inn=3, guestWorld={"bagUnlocked": True},
+                                    keeper={"lv": 40, "hp": 80, "expScale": 2})
+    saved = "test:codex:dev:moonlight-inn-v1:kart-keys"
+    key = lambda name: page.locator(f'.kart-key-list [data-id="{name}"]')
+    reset, waiting = page.locator('[data-act="kart-keys-reset"]'), page.locator('.kart-key-list [aria-pressed="true"]')
+
+    def open_keys():
+        page.locator('#top [data-act="settings"]').tap()
+        open_settings_page(page, "kart")
+
+    def pick(name, code):
+        key(name).tap()
+        expect(waiting).to_have_count(1)
+        page.keyboard.press(code)
+
+    open_keys()
+    expect(key("drift").locator("kbd")).to_have_text(["Shift", "Z"])
+    expect(reset).to_be_disabled()
+    # Escape, another place or the same button stops waiting. The window stays open and nothing changes.
+    for stop in (lambda: page.keyboard.press("Escape"), lambda: page.locator("#settings-title").click(), lambda: key("gas").tap()):
+        key("gas").tap()
+        expect(key("gas")).to_have_text("키를 누르세요")
+        stop()
+        expect(waiting).to_have_count(0)
+        expect(page.locator("#settings-title")).to_be_visible()
+    # A key the browser needs is refused and the button keeps waiting. Reset works with a single tap meanwhile.
+    pick("rescue", "q")
+    pick("gas", "F8")
+    expect(waiting).to_have_count(1)
+    reset.tap()
+    expect(waiting).to_have_count(0)
+    expect(key("rescue")).to_have_text("R")
+    # Ctrl+W closes the window, so W takes Ctrl away. Space and Enter must not press the button again.
+    pick("gas", "w")
+    expect(page.locator("#toast")).to_contain_text("Ctrl은 뺐어요")
+    expect(key("boost").locator("kbd")).to_have_text(["Space"])
+    for name, code in (("left", "a"), ("right", "d"), ("drift", "Space"), ("boost", "Enter"), ("rescue", "Backspace")):
+        pick(name, code)
+        expect(waiting).to_have_count(0)
+    for width, height in ((1280, 800), (1000, 750), (844, 390)):
+        page.set_viewport_size({"width": width, "height": height})
+        assert page.evaluate("""() => {
+            const body = document.querySelector('.settings-body'), keys = [...document.querySelectorAll('.kart-key-list button')];
+            return body.scrollWidth <= body.clientWidth && keys.every(b => b.scrollWidth <= b.clientWidth && b.getBoundingClientRect().height >= 43.5);
+        }"""), (width, height)
+    page.set_viewport_size({"width": 1000, "height": 750})
+    page.evaluate("localStorage.setItem('test:codex:dev:moonlight-inn-v1:guide-way', 'key')")
+    page.reload()
+    open_keys()
+    expect(page.locator(".kart-key-list kbd")).to_have_text(["W", "→", "A", "D", "Space", "Enter", "Backspace"])
+    page.locator("#layer .inn-close").first.tap()
+
+    def race():
+        page.locator(".village-board").tap()
+        page.locator('[data-act="adventure"]').tap()
+        page.locator('.adv-grade[data-grade="일반"]').tap()
+        page.locator(".adv-go").tap()
+        page.evaluate("""() => {
+            const random = Math.random;
+            let rolls = 2;
+            Math.random = () => rolls-- > 0 ? .95 : random();
+            try {document.querySelector('[data-act=adv-play]').click()} finally {Math.random = random}
+        }""")
+
+    race()
+    expect(page.locator(".adv-guide-page.on kbd")).to_have_text(["W", "→", "A", "D", "Space", "Enter", "W", "Backspace"])
+    page.wait_for_function("() => window.kart?.state.mode === 'race'", timeout=30000)
+    for _ in range(2):
+        page.locator(".adv-guide-page.on .adv-start").tap()
+    page.wait_for_function("() => kart.state.race.time > .2", timeout=20000)
+    # The old keys do nothing. Only the new ones drive.
+    page.keyboard.down("ArrowUp")
+    page.wait_for_timeout(500)
+    assert page.evaluate("() => kart.state.race.kart.v") == 0
+    page.keyboard.up("ArrowUp")
+    page.keyboard.down("w")
+    page.wait_for_function("() => kart.state.race.kart.v > 15", timeout=15000)
+    page.keyboard.down("d")
+    page.wait_for_function("() => kart.state.race.kart.steer < 0", timeout=5000)
+    page.keyboard.down("Space")
+    page.wait_for_function("() => kart.state.race.kart.drifting", timeout=8000)
+    page.keyboard.up("Space")
+    page.keyboard.up("d")
+    page.evaluate("() => {kart.state.race.kart.slots = 1;}")
+    page.keyboard.press("Enter")
+    page.wait_for_function("() => kart.state.race.kart.boost > 0", timeout=5000)
+    page.keyboard.up("w")
+    # The longest names still fit the guide.
+    page.evaluate("""key => localStorage.setItem(key, JSON.stringify({gas: ['ControlRight'], brake: ['ArrowDown'], left: ['NumpadEnter'],
+        right: ['ShiftRight'], drift: ['ShiftLeft'], boost: ['ControlLeft'], rescue: ['Backspace']}))""", saved)
+    page.reload()
+    page.evaluate("key => {if (!localStorage.getItem(key).includes('NumpadEnter')) throw new Error('keys were rewritten');}", saved)
+    race()
+    page.locator(".adv-help").tap()
+    for width, height in ((1183, 842), (1000, 750), (960, 600)):
+        page.set_viewport_size({"width": width, "height": height})
+        page.wait_for_function(GUIDE_FITS, timeout=4000)
+        assert page.evaluate("""() => {
+            const pop = document.querySelector('.adv-guide-pop').getBoundingClientRect();
+            return [...document.querySelectorAll('.adv-guide-page.on .adv-guide-keys :is(kbd,p)')].every(e => {
+                const r = e.getBoundingClientRect();
+                return r.left >= pop.left && r.right <= pop.right;
+            });
+        }"""), (width, height)
+    ctx.close()
+
+
+def check_settings_pages(browser, url):
+    """One page shows at a time, the window keeps its size, and every button stays large enough and readable."""
+    ctx, page, _ = open_ticket_page(browser, url, inn=3, guestWorld={"bagUnlocked": True}, keeper={"lv": 40, "hp": 80, "expScale": 2})
+    page.locator('#top [data-act="settings"]').tap()
+    tabs, pages = page.locator(".settings-tabs [role=tab]"), page.locator(".settings-body [role=tabpanel]:visible")
+    expect(tabs).to_have_text(["소리와 화면", "카트 조작", "저장과 백업", "개발판 도구"])
+    expect(pages).to_have_count(1)
+    expect(page.locator("#music-volume")).to_be_visible()
+    for width, height in ((1280, 800), (1180, 820), (1024, 600), (960, 600)):
+        page.set_viewport_size({"width": width, "height": height})
+        sizes = set()
+        for name in ("look", "kart", "save", "dev"):
+            page.locator(f"#settings-tab-{name}").tap()
+            expect(pages).to_have_count(1)
+            expect(page.locator(f"#settings-tab-{name}")).to_have_attribute("aria-selected", "true")
+            sizes.add(tuple(page.evaluate("""() => {
+                const view = document.querySelector('.settings-view'), body = view.querySelector('.settings-body'), sheet = view.closest('.sheet');
+                const shown = [...view.querySelectorAll('button')].filter(b => b.offsetParent);
+                if (body.scrollWidth > body.clientWidth || body.scrollTop) throw new Error('the page does not start at its top or spills over');
+                for (const b of shown) if (b.getBoundingClientRect().height < 43.5 || b.scrollWidth > b.clientWidth + 1) throw new Error(b.textContent);
+                return [sheet.offsetWidth, sheet.offsetHeight];
+            }""")))
+        assert len(sizes) == 1, sizes
+        # The pages people use most need no scrolling on a tablet.
+        for name in ("look", "kart"):
+            page.locator(f"#settings-tab-{name}").tap()
+            assert page.locator(".settings-body").evaluate("e => e.scrollHeight <= e.clientHeight + 1"), (name, width, height)
+    # The last page opens again until the game is reloaded.
+    page.locator("#settings-tab-save").tap()
+    page.locator("#layer .inn-close").first.tap()
+    page.locator('#top [data-act="settings"]').tap()
+    expect(page.locator(".backup-codes")).to_be_visible()
+    ctx.close()
+
+
+def check_kart_pads(browser, url):
+    """The pad buttons are dragged and resized in the settings. The race puts them exactly where the editor showed them."""
+    ctx, page, _ = open_ticket_page(KartGpu(browser), url, inn=3, guestWorld={"bagUnlocked": True},
+                                    keeper={"lv": 40, "hp": 80, "expScale": 2}, minigameGuides={"kart": True})
+    saved = "test:codex:dev:moonlight-inn-v1:kart-pads"
+    page.emulate_media(reduced_motion="reduce")
+    errors = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    stored = lambda: json.loads(page.evaluate("key => localStorage.getItem(key)", saved) or "null")
+    act = lambda name: page.locator(f'[data-pad="{name}"]')
+    names = ("wheel", "drift", "boost", "quick", "back")
+    # Where each button sits, in hundredths of the shorter side of the field.
+    SPOTS = """([scope, names]) => {
+        const field = document.querySelector(scope + ' .adv-field.kart').getBoundingClientRect(), unit = Math.min(field.height, field.width / 2) / 100;
+        return Object.fromEntries(names.map(name => {
+            const r = document.querySelector(scope + ' .kt-pads .kt-' + name).getBoundingClientRect();
+            return [name, [(r.left - field.left) / unit, (field.bottom - r.bottom) / unit, r.width / unit, r.height / unit]];
+        }));
+    }"""
+    spots = lambda scope: page.evaluate(SPOTS, [scope, names])
+    near = lambda a, b, slack=.6: all(abs(x - y) <= slack for name in names for x, y in zip(a[name], b[name]))
+
+    def open_pads():
+        page.locator('#top [data-act="settings"]').tap()
+        open_settings_page(page, "kart")
+        # A tablet lists its own controls first.
+        expect(page.locator("#settings-kart h3")).to_have_text(["패드", "키보드"])
+        page.locator('[data-act="kart-pads"]').tap()
+        expect(page.locator("#kart-pads .kt-drift")).to_be_visible(timeout=30000)
+
+    def drag(name, dx, dy):
+        box = page.locator(f"#kart-pads .kt-pads .kt-{name}").bounding_box()
+        x, y = box["x"] + box["width"] / 2, box["y"] + box["height"] / 2
+        page.mouse.move(x, y)
+        page.mouse.down()
+        page.mouse.move(x + dx / 2, y + dy / 2)
+        page.mouse.move(x + dx, y + dy)
+        page.mouse.up()
+
+    def race():
+        page.locator(".village-board").tap()
+        page.locator('[data-act="adventure"]').tap()
+        page.locator('.adv-grade[data-grade="일반"]').tap()
+        page.locator(".adv-go").tap()
+        page.evaluate("""() => {
+            const random = Math.random;
+            let rolls = 2;
+            Math.random = () => rolls-- > 0 ? .95 : random();
+            try {document.querySelector('[data-act=adv-play]').click()} finally {Math.random = random}
+        }""")
+        page.wait_for_function("() => window.kart?.state.mode === 'race' && kart.state.race.time > .8", timeout=60000)
+
+    def leave_race():
+        page.locator('[data-act="adv-quit"]').tap()
+        page.locator('[data-act="adv-quit-yes"]').tap()
+        page.locator('[data-act="adv-leave"]').tap()
+        page.locator("#layer .inn-close").first.tap()
+
+    page.set_viewport_size({"width": 1180, "height": 820})
+    open_pads()
+    first = spots("#kart-pads")
+    expect(act("reset")).to_be_disabled()
+    # A shaky tap only picks the button.
+    drag("wheel", 2, 2)
+    expect(page.locator("#pad-name")).to_have_text("방향")
+    expect(act("reset")).to_be_disabled()
+    assert spots("#kart-pads") == first
+    # Nothing leaves the field, however far the finger goes. The bar above stays free too.
+    for name in names:
+        for dx, dy in ((-3000, -3000), (3000, 3000)):
+            drag(name, dx, dy)
+            assert page.evaluate("""name => {
+                const field = document.querySelector('.pad-field').getBoundingClientRect(), bar = document.querySelector('.pad-bar').getBoundingClientRect();
+                const r = document.querySelector('#kart-pads .kt-pads .kt-' + name).getBoundingClientRect();
+                return r.left >= field.left - 1 && r.right <= field.right + 1 && r.top >= bar.bottom - 1 && r.bottom <= field.bottom + 1;
+            }""", name), (name, dx)
+    # Cancel throws everything away.
+    act("cancel").tap()
+    expect(page.locator("#kart-pads")).to_be_hidden()
+    expect(page.locator("#settings-kart")).to_be_visible()
+    assert stored() is None
+    page.locator("#layer .inn-close").first.tap()
+    race()
+    assert near(spots("#layer"), first), (spots("#layer"), first)
+    leave_race()
+    # Mirrored for the left hand, then a smaller booster and a larger drift button further in.
+    open_pads()
+    act("flip").tap()
+    flipped = spots("#kart-pads")
+    width = page.evaluate("() => {const f = document.querySelector('.pad-field').getBoundingClientRect(); return f.width / Math.min(f.height, f.width / 2) * 100;}")
+    assert all(abs(flipped[n][0] + flipped[n][2] + first[n][0] - width) < .6 for n in names), (flipped, first)
+    drag("drift", 60, -40)
+    expect(page.locator("#pad-name")).to_have_text("드리프트")
+    page.locator("#pad-size").fill("130")
+    expect(page.locator("#pad-level")).to_have_text("130%")
+    drag("boost", 0, -30)
+    page.locator("#pad-size").fill("70")
+    moved = spots("#kart-pads")
+    assert abs(moved["drift"][2] - first["drift"][2] * 1.3) < .4 and abs(moved["boost"][2] - first["boost"][2] * .7) < .4, (moved, first)
+    act("save").tap()
+    assert set(stored()) == set(names) and stored()["drift"]["size"] == 130
+    page.reload()
+    open_pads()
+    assert near(spots("#kart-pads"), moved)
+    act("cancel").tap()
+    page.locator("#layer .inn-close").first.tap()
+    # The race follows, also in another window size, and the buttons work at their new places.
+    race()
+    assert near(spots("#layer"), moved), (spots("#layer"), moved)
+    touch, fingers = ctx.new_cdp_session(page), []
+    for name, selector in enumerate((".kt-left", ".kt-drift"), 1):
+        b = page.locator("#layer " + selector).bounding_box()
+        fingers.append({"id": name, "x": b["x"] + b["width"] / 2, "y": b["y"] + b["height"] / 2})
+        touch.send("Input.dispatchTouchEvent", {"type": "touchStart", "touchPoints": fingers})
+    page.wait_for_function("() => kart.state.race.kart.drifting", timeout=8000)
+    touch.send("Input.dispatchTouchEvent", {"type": "touchEnd", "touchPoints": []})
+    for w, h in ((1024, 600), (1366, 1024), (1280, 800)):
+        page.set_viewport_size({"width": w, "height": h})
+        page.wait_for_timeout(300)
+        assert page.evaluate("""names => {
+            const field = document.querySelector('#layer .adv-field.kart').getBoundingClientRect();
+            return names.every(name => {
+                const r = document.querySelector('#layer .kt-' + name).getBoundingClientRect();
+                return r.left >= field.left - 1 && r.right <= field.right + 1 && r.top >= field.top && r.bottom <= field.bottom + 1 && r.width >= 43;
+            });
+        }""", names), (w, h)
+    # The start button comes up where the drift button is, inside the field.
+    page.evaluate("() => {kart.state.race.time = -.5;}")
+    page.wait_for_function("() => !document.querySelector('#layer .kt-turbo').hidden", timeout=5000)
+    page.wait_for_timeout(400)
+    assert page.evaluate("""() => {
+        const field = document.querySelector('#layer .adv-field.kart').getBoundingClientRect(), r = document.querySelector('#layer .kt-turbo').getBoundingClientRect();
+        return r.left >= field.left - 1 && r.right <= field.left + field.width / 2 && r.bottom <= field.bottom + 1;
+    }""")
+    leave_race()
+    open_pads()
+    act("reset").tap()
+    assert near(spots("#kart-pads"), first)
+    expect(act("reset")).to_be_disabled()
+    act("save").tap()
+    assert stored() == {} and not errors, errors
     ctx.close()
 
 
@@ -3561,6 +3851,7 @@ def check_staff_draw(browser, url):
     draw = page.locator('[data-act="staff-draw"][data-i="1"]')
     expect(draw).to_be_disabled()
     page.locator('[data-act="settings"]').first.tap()
+    open_settings_page(page, "dev")
     page.locator('[data-act="dev-inn-tickets"]').tap()
     expect(page.locator('#dev-inn-tickets')).to_have_text('10')
     expect(draw).to_be_enabled()
@@ -4924,6 +5215,7 @@ def check(browser, url):
     settings.tap()
     dialog = page.get_by_role("dialog", name="설정", exact=True)
     expect(dialog.get_by_role("button", name="닫기")).to_be_focused()
+    open_settings_page(dialog, "save")
     dialog.locator(".backup-codes summary").tap()
     backup = dialog.get_by_label("불러올 코드")
     backup.fill("백업 코드")
@@ -7085,6 +7377,9 @@ if __name__ == "__main__":
         check_kart_guide(browser, url)
         check_kart_loading(browser, url)
         check_kart(browser, url)
+        check_kart_keys(browser, url)
+        check_kart_pads(browser, url)
+        check_settings_pages(browser, url)
         check_minigame_music(browser, url)
         check_sound_settings(browser, url)
         check_challenge_kart(browser, url)

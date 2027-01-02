@@ -11,7 +11,7 @@ import shutil
 
 from playwright.sync_api import expect, sync_playwright
 
-from ui_fixtures import advance_until_visible, clear_fixture_database, open_fixture_storage
+from ui_fixtures import advance_until_visible, clear_fixture_database, open_fixture_storage, open_settings_page
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -211,6 +211,7 @@ def check(browser, public, *, locks=True):
     settings_button = page.get_by_role("button", name="설정", exact=True)
     settings_button.click()
     settings = page.get_by_role("dialog", name="설정", exact=True)
+    open_settings_page(settings, "save")
     settings.locator(".backup-codes summary").click()
     settings.get_by_label("불러올 코드").fill("작성 중인 코드")
     reset = page.get_by_role("button", name="처음부터 다시 시작")
@@ -567,6 +568,7 @@ def check_return_and_backup(browser, public):
     page.get_by_role("button", name="건설하기").click()
     page.clock.run_for(3500)  # Export between autosaves, after three simulation ticks.
     page.get_by_role("button", name="설정", exact=True).click()
+    open_settings_page(page, "save")
     page.locator(".backup-codes summary").click()
     page.get_by_role("button", name="코드 만들기 · 복사").click()
     code = page.locator("#code").input_value()
@@ -596,6 +598,7 @@ def check_return_and_backup(browser, public):
         restored.get_by_role("textbox", name="주인장").fill("솔잎")
         restored.get_by_role("button", name="서명하기").click()
         restored.get_by_role("button", name="설정", exact=True).click()
+        open_settings_page(restored, "save")
         restored.locator(".backup-codes summary").click()
         restored.locator("#import").fill(code)
         restored.get_by_role("button", name="코드로 불러오기").click()
@@ -707,6 +710,7 @@ def check_battle_resume(browser, public, dev):
                 assert data["battle"][field] == battle[field], field
 
         page.get_by_role("button", name="설정", exact=True).click()
+        open_settings_page(page, "save")
         page.locator(".backup-codes summary").click()
         page.get_by_role("button", name="코드 만들기 · 복사").click()
         verify(1432)

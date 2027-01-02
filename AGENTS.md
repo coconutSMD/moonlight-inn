@@ -25,6 +25,7 @@
 - 화면 문구는 짧은 한국어. 버튼 높이 44px 이상, 가로 스크롤 금지, `alert/confirm/prompt` 금지(모달은 `openModal`).
 - 같은 화면에 같은 정보를 거듭 적지 않는다. 직원 상세에 표시하는 근무지는 하단 초상화 목록에서 생략한다. 목록과 설명에서 가운뎃점(`·`)으로 단어나 여러 정보를 이어 붙이지 않는다. 꼭 필요한 정보만 남기고 항목별로 줄이나 위치를 나눈다. 직원 명단의 성급은 이름 위에 직원 상세와 같은 별로 표시한다.
 - 도감에 내용을 더할 때는 기존 배치를 유지하고 공간이 부족한 칸의 글자와 아이콘을 먼저 줄인다. 그래도 길면 본문을 끝까지 스크롤할 수 있게 한다. 손님 수첩의 최근 행적지 세 건과 긴 스킬·아이템·요리 설명으로 확인한다.
+- 설정 창은 왼쪽 갈래(소리와 화면, 카트 조작, 저장과 백업, 개발판 도구)로 나눈다. 새 설정은 맞는 갈래의 소제목 아래에 넣는다(`settingsFields`, 시험은 `check_settings_pages`).
 - 세계지도는 PC와 태블릿 모두 항상 게임 화면 전체를 채운다. 태블릿(터치 가로)에서 다른 창은 위쪽 설정 줄과 아래 메뉴 줄 사이에만 띄운다(`syncModalFrame`, `--frame-top/bottom`). 노는 중인 미니게임은 PC에서도 두 줄을 가리지 않고 그 사이를 빈틈없이 채운다.
 - 한 창 안에서 좌우로 놓인 버튼은 모두 같은 너비로 늘 나란히 둔다(위아래로 쌓지 않음). 공통 규칙은 `dev/index.html`의 `</style>` 바로 앞.
 - 게임에 부가 안내를 넣고 싶을 때는 문구와 표시 위치를 사용자와 먼저 정한다.
@@ -50,7 +51,7 @@
 - `node tools/test-dev-guests.js` → 개발판 손님 규칙 검사 통과
 - `node tools/test-shisen.js` → `shisen OK` (개발판 미니게임 사천성의 길 찾기·늘 풀리는 판·섞기·등급별 시간과 벌칙)
 - `node tools/test-archery.js` → `archery OK` (미니게임 양궁의 바람·점수·조준점 움직임·등급별 난이도. 게임 단축키는 양궁의 스페이스바와 카트 경주의 운전 키만 예외로 쓴다). 고화질 장면은 `dev/lib/archery-scene.js`가 그리고 `test-layout-ui.py`의 `check_archery_scene`이 확인한다
-- `node tools/test-kart.js` → `kart OK` (개발판 미니게임 카트 경주의 등급별 시간·부스터와 드리프트 규칙·기록). 화면은 `test-layout-ui.py`의 `check_kart_guide`·`check_kart`·`check_challenge_kart`가 확인한다
+- `node tools/test-kart.js` → `kart OK` (개발판 미니게임 카트 경주의 등급별 시간·부스터와 드리프트 규칙·기록). 화면은 `test-layout-ui.py`의 `check_kart_guide`·`check_kart`·`check_challenge_kart`·`check_kart_keys`(운전 키 바꾸기)·`check_kart_pads`(패드 버튼 옮기기)가 확인한다
 - `node tools/test-casino.js` → `casino OK` (카지노의 섯다와 저장. 화면은 `python tools/ui_casino.py [--public]`, 규칙은 `docs/카지노.md`)
 - `node tools/test-gambler.js` → `gambler OK` (컵 찾기의 판돈 정산·저장 복원, 지금은 꺼 둔 도박꾼 방문 일정. 규칙은 `docs/캐릭터/도박꾼.md`)
 - `python3 -I tools/test-hires.py` → `hires OK` (고화질 배율표, WebP 크기 한계, 9칸 틀 자르는 위치, `pixelated` 남긴 곳)

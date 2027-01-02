@@ -7,7 +7,9 @@ const Race = require('../dev/lib/kart/race-logic.js');
 const html = fs.readFileSync(path.join(__dirname, '../dev/index.html'), 'utf8');
 const logic = html.match(/\/\/ ===== LOGIC START =====([\s\S]*?)\/\/ ===== LOGIC END =====/)[1];
 const game = new Function(logic + `
-  return { MINIGAMES, PLAYER_ADVENTURE_GRADES, newState, normalize, startPlayerAdventure, recordChallenge, challengeRecordText };`)();
+  return { MINIGAMES, PLAYER_ADVENTURE_GRADES, newState, normalize, startPlayerAdventure, recordChallenge, challengeRecordText,
+    KART_KEYS, savedKartKeys, bindKartKey, kartKeyMap, kartKeyNames,
+    KART_PADS, KART_PAD_SIZE, savedKartPads, kartPadSpot, moveKartPad, flipKartPads };`)();
 const { TUNE, buildTrack, pointAt, newRace, stepRace, newPilot, pilot, resetKart } = Race;
 const STEP = 1 / 120, HANDS_OFF = { steer: 0, gas: true, brake: false, drift: false, driftTap: false, boostTap: false, gasTap: false };
 const track = buildTrack(), kart = game.MINIGAMES.find(m => m.id === 'kart');
@@ -247,6 +249,97 @@ for (const [slots, kept] of [[0, 1], [1, 2], [2, 2]]) {
   }
   assert.deepEqual([...picked].sort(), game.MINIGAMES.map(m => m.id).sort());
   assert.deepEqual([...rest].sort(), game.MINIGAMES.map(m => m.id).filter(id => id !== 'kart').sort());
+}
+// 운전 키는 설정에서 바꿀 수 있다. 어떤 순서로 바꿔도 모든 동작에 키가 남고, 한 키가 두 가지 일을 하지 않는다.
+{
+  const { KART_KEYS, savedKartKeys, bindKartKey, kartKeyMap, kartKeyNames } = game, base = savedKartKeys();
+  const bind = (keys, id, code) => {
+    const before = JSON.stringify(keys), result = bindKartKey(keys, id, code);
+    assert.equal(JSON.stringify(keys), before, '받은 키 목록은 고치지 않는다');
+    return result;
+  };
+  const sound = keys => {
+    const codes = Object.values(keys).flat();
+    assert.deepEqual(Object.keys(keys), KART_KEYS.map(k => k.id));
+    assert.ok(Object.values(keys).every(list => list.length) && new Set(codes).size === codes.length, JSON.stringify(keys));
+    assert.ok(!(codes.some(c => c.startsWith('Control')) && codes.some(c => /^(Key[NTW]|Page)/.test(c))), 'Ctrl+W는 창을 닫는다');
+    assert.ok(!(codes.some(c => c.startsWith('Shift')) && codes.some(c => /^Numpad(\d|Decimal)$/.test(c))), 'Shift를 누른 채 숫자판을 누르면 Shift가 풀린다');
+  };
+  // 처음 키는 예전과 같다.
+  assert.deepEqual(kartKeyMap(base), { ArrowUp: 'gas', ArrowDown: 'brake', ArrowLeft: 'left', ArrowRight: 'right', ShiftLeft: 'drift', ShiftRight: 'drift', KeyZ: 'drift',
+    ControlLeft: 'boost', ControlRight: 'boost', Space: 'boost', KeyR: 'rescue' });
+  assert.deepEqual(KART_KEYS.map(k => kartKeyNames(base[k.id]).join(' ')), ['↑', '↓', '←', '→', 'Shift Z', 'Ctrl Space', 'R']);
+  assert.deepEqual(kartKeyNames(['ShiftLeft', 'Numpad4', 'Digit4', 'Semicolon']), ['왼쪽 Shift', '숫자판 4', '4', ';']);
+  // 새 키는 그 동작의 예전 키를 모두 대신한다.
+  assert.deepEqual(bind(base, 'rescue', 'KeyQ').keys, { ...base, rescue: ['KeyQ'] });
+  // 다른 동작이 쓰던 키: 그 동작에 다른 키가 남으면 빼기만 하고, 하나뿐이면 서로 바꾼다.
+  assert.deepEqual(bind(base, 'rescue', 'KeyZ').keys, { ...base, drift: ['ShiftLeft', 'ShiftRight'], rescue: ['KeyZ'] });
+  assert.deepEqual(bind(base, 'gas', 'ArrowDown').keys, { ...base, gas: ['ArrowDown'], brake: ['ArrowUp'] });
+  // 이미 그 동작의 키면 그대로 둔다.
+  assert.deepEqual(bind(base, 'drift', 'ShiftLeft').keys, base);
+  // WASD로 바꾸면 Ctrl+W로 창이 닫히지 않게 Ctrl을 빼고 알린다.
+  const w = bind(base, 'gas', 'KeyW');
+  assert.deepEqual([w.keys.gas, w.keys.boost, !!w.note, w.error], [['KeyW'], ['Space'], true, undefined]);
+  assert.ok(bind(w.keys, 'boost', 'ControlLeft').error);
+  // Ctrl만 쓰는 동작이 있으면 Ctrl을 뺄 수 없으니 W를 받지 않는다.
+  assert.ok(bind(bind(base, 'brake', 'ControlLeft').keys, 'gas', 'KeyW').error);
+  const pad = bind(base, 'left', 'Numpad4');
+  assert.deepEqual([pad.keys.left, pad.keys.drift, !!pad.note], [['Numpad4'], ['KeyZ'], true]);
+  for (const code of ['Escape', 'Tab', 'AltLeft', 'MetaLeft', 'F5', 'CapsLock', 'Lang1', '', 'constructor']) assert.ok(bind(base, 'gas', code).error, code);
+  // 아무렇게나 300번씩 바꿔도 규칙이 깨지지 않고, 저장했다가 다시 읽어도 같다.
+  const codes = ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ShiftLeft', 'ShiftRight', 'ControlLeft', 'ControlRight', 'Space', 'Enter', 'KeyW', 'KeyA', 'KeyS', 'KeyD', 'KeyT', 'KeyZ', 'KeyR', 'PageUp', 'Numpad4', 'Numpad6', 'NumpadEnter'];
+  let seed = 7;
+  const roll = n => (seed = (Math.imul(1664525, seed) + 1013904223) >>> 0) % n;
+  for (let round = 0; round < 40; round++) for (let keys = base, i = 0; i < 300; i++) {
+    const id = KART_KEYS[roll(KART_KEYS.length)].id, code = codes[roll(codes.length)], result = bind(keys, id, code);
+    if (result.error) continue;
+    keys = result.keys; sound(keys);
+    assert.ok(keys[id].includes(code));
+    assert.deepEqual(savedKartKeys(JSON.parse(JSON.stringify(keys))), keys);
+  }
+  // 깨진 기록은 처음 키로 돌린다.
+  for (const bad of [null, [], 'x', { gas: ['ArrowUp'] }, { ...base, gas: [] }, { ...base, gas: 'KeyW' }, { ...base, gas: ['F5'] }, { ...base, gas: ['ArrowDown'] }, { ...base, gas: [3] }])
+    assert.deepEqual(savedKartKeys(bad), base);
+}
+// 화면 버튼은 설정에서 옮기고 크기를 바꾼다. 어디로 끌어도 놀이 칸 안에 남고, 다시 읽어도 같은 자리다.
+{
+  const { KART_PADS, KART_PAD_SIZE, savedKartPads, kartPadSpot, moveKartPad, flipKartPads } = game, room = { width: 210, height: 92 };
+  const hud = fs.readFileSync(path.join(__dirname, '../dev/lib/kart/race-hud.js'), 'utf8');
+  // 처음 자리는 화면 판의 모양과 같다.
+  for (const { id, x, y, w, h } of KART_PADS) {
+    const rule = hud.match(new RegExp('\\n\\.kt-' + id + '\\{([^}]*)\\}'))[1], of = name => Number(rule.match(new RegExp('(?:^|;)' + name + ':[^;]*?\\*([\\d.]+)\\)'))?.[1]);
+    const tall = of('--ph') || of('--pw');
+    assert.deepEqual([w, h, x, y], [of('--pw'), tall, x < 0 ? -(of('right') + w / 2) : of('left') + w / 2, of('bottom') + h / 2], id);
+  }
+  assert.deepEqual(savedKartPads(), {});
+  const inside = pads => {
+    for (const { id, w, h } of KART_PADS) {
+      const spot = kartPadSpot(pads, id), left = spot.x < 0 ? room.width + spot.x : spot.x, k = spot.size / 200;
+      assert.ok(left - w * k >= -.3 && left + w * k <= room.width + .3 && spot.y - h * k >= -.3 && spot.y + h * k <= room.height + .3, id + JSON.stringify(spot));
+      assert.ok(Math.abs(spot.x) <= room.width / 2);
+    }
+  };
+  inside({});
+  // 가까운 쪽 끝에서 재므로 폭이 다른 화면에서도 끝에 붙은 버튼은 끝에 남는다.
+  assert.deepEqual(moveKartPad({}, 'drift', { left: 40, up: 30, size: 100 }, room), { drift: { x: 40, y: 30, size: 100 } });
+  assert.deepEqual(moveKartPad({}, 'drift', { left: 180, up: 30, size: 100 }, room), { drift: { x: -30, y: 30, size: 100 } });
+  const before = { back: { x: 50, y: 50, size: 90 } }, copy = JSON.stringify(before);
+  assert.deepEqual(Object.keys(moveKartPad(before, 'quick', { left: -99, up: 999, size: 140 }, room)).sort(), ['back', 'quick']);
+  assert.equal(JSON.stringify(before), copy, '받은 자리는 고치지 않는다');
+  let seed = 11;
+  const roll = n => (seed = (Math.imul(1664525, seed) + 1013904223) >>> 0) % n;
+  for (let pads = {}, i = 0; i < 3000; i++) {
+    const size = KART_PAD_SIZE.min + roll(15) * KART_PAD_SIZE.step;
+    pads = roll(9) ? moveKartPad(pads, KART_PADS[roll(KART_PADS.length)].id, { left: roll(400) - 100, up: roll(300) - 100, size }, room) : flipKartPads(pads);
+    inside(pads);
+    assert.deepEqual(savedKartPads(JSON.parse(JSON.stringify(pads))), pads);
+  }
+  // 좌우를 두 번 바꾸면 제자리다.
+  for (const { id } of KART_PADS) assert.deepEqual(flipKartPads(flipKartPads({}))[id], kartPadSpot({}, id));
+  // 깨진 버튼만 처음 자리로 돌린다.
+  assert.deepEqual(savedKartPads({ drift: { x: 40, y: 30, size: 999 }, boost: { x: 'a', y: 1, size: 100 }, back: { x: 0, y: 3, size: 100 }, quick: null, wheel: { x: 30, y: -5, size: 100 }, nope: { x: 1, y: 1, size: 100 } }),
+    { drift: { x: 40, y: 30, size: KART_PAD_SIZE.max } });
+  for (const bad of [null, [], 'x', 3]) assert.deepEqual(savedKartPads(bad), {});
 }
 // 카트를 할 때 불러오는 파일은 폴더에 있는 것과 같다. 공개판에도 같은 파일과 실행 코드가 남아야 한다.
 {

@@ -27,3 +27,10 @@ def advance_until_visible(page, locator, timeout_ms=30000):
             return
         page.clock.run_for(250)
     assert locator.is_visible(), f"Timed out waiting for {locator}"
+
+
+def open_settings_page(root, name):
+    """Pick a page of the settings window. The public edition has one long list until its next release."""
+    tab = root.locator(f"#settings-tab-{name}")
+    if tab.count():
+        tab.click()
