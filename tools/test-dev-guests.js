@@ -7217,12 +7217,10 @@ console.log('여관 주인 레벨·경험치·스탯·개업 일수·저장 복�
   s.t += game.KEEPER_HP_REGEN_MS * 5; game.regenKeeperHp(s);
   s.keeper.hp -= 3; s.t += game.KEEPER_HP_REGEN_MS - 1; game.regenKeeperHp(s);
   assert.equal(s.keeper.hp, 7);
-  // 10레벨까지는 레벨이 오르면 체력이 가득 찬다. 오르지 않으면 그대로다.
   game.gainKeeperExp(s, 149, () => 0.9);
   assert.equal(s.keeper.hp, 7);
   game.gainKeeperExp(s, 1, () => 0.9);
   assert.deepEqual([s.keeper.hp, s.keeper.hpAt, game.keeperStats(s.keeper).hp], [12, s.t, 12]);
-  // 그 뒤로는 늘어난 최대 체력만큼만 오른다. 한 번에 여러 레벨이 올라도 같다.
   for (const [lv, levels, hp] of [[9, 1, 'full'], [10, 1, 5], [9, 2, 'full']]) {
     const k = game.start(); k.keeper = game.keeperFrom({ lv, hpUps: '2'.repeat(lv - 1), expScale: 2 }); k.keeper.hp = 3;
     game.gainKeeperExp(k, levels === 1 ? game.keeperNeed(lv) : game.keeperNeed(lv) + game.keeperNeed(lv + 1), () => 0.9);

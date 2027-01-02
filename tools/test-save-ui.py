@@ -181,7 +181,7 @@ def check(browser, public, *, locks=True):
     expect(resume).to_be_visible()
     second.locator(".village-board").click()
     second.get_by_role("button", name="건설하기").click()
-    expect(second.locator("#r-gold")).to_have_text("300")  # The board is free.
+    expect(second.locator("#r-gold")).to_have_text("300")
     deadline = second.evaluate("key => JSON.parse(localStorage.getItem(key)).boardBuildEnd", DEV_KEY)
     assert deadline > 0
 
@@ -515,7 +515,7 @@ def check_return_and_backup(browser, public):
         built = minutes >= 1
         visits = {"도도링": 2, "바미": 2, "푸루": 1} if built else {"도도링": 1, "바미": 1, "푸루": 1}
         if not built:
-            expect(dialog).to_have_count(0)  # Both guests are still on their way back.
+            expect(dialog).to_have_count(0)
         else:
             # Offline time pauses at Haeba's first draw after the board is built.
             scene = page.get_by_role("region", name="해바와의 첫 만남")
@@ -541,7 +541,7 @@ def check_return_and_backup(browser, public):
             assert progress["boardBuildEnd"] - progress["t"] == (1 - minutes) * 60000
         else:
             assert progress["t"] == minutes * 60000 and progress["awayBacklog"]["ms"] == 0
-            assert progress["guestJournals"]["haeba"]["trip"]["leftMs"] >= 0  # She leaves within the first minutes and may be back.
+            assert progress["guestJournals"]["haeba"]["trip"]["leftMs"] >= 0
         page.reload()
         expect(page.locator(".room-count b")).to_have_text("2 / 2" if built else "0 / 2")
         expect(dialog).to_have_count(0)
