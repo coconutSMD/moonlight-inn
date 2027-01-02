@@ -19,6 +19,7 @@ const api = new Function(script.slice(a, b) + `;return {
   LATEST_NEWS: typeof LATEST_NEWS!=='undefined'?LATEST_NEWS:undefined,
   newState: typeof newState!=='undefined'?newState:undefined,
   MINIGAMES: typeof MINIGAMES!=='undefined'?MINIGAMES:undefined,
+  savedKartKeys: typeof savedKartKeys!=='undefined'?savedKartKeys:undefined,
   BATTLE_SITES, BATTLE_SKILLS, BATTLE_SUMMON_LIMIT, battleManaPrize, PLAYER_ADVENTURE_COST, PLAYER_ADVENTURE_EXP, staffOpen, SAUNA, HOT_SPRING, KEEPER_HD, COSTUME_POOLS, roomCap, LAST_BUILDABLE_INN, upgradeInn, finishDueWork, merchantGoods, COSTUMES, costumeOpen, wardrobeOpen,
   load(raw) { state = parseSave(raw); return state; },
   buyInnTickets, exchangeCostumeTicket, drawCostumes, parseSave, workDuration,
@@ -222,13 +223,13 @@ if (api.PUBLIC !== undefined) {
     const from = script.indexOf('\n' + start) + 1;
     return script.slice(from, script.indexOf('\n}', from) + 2);
   });
-  const guides = new Function('asset', 'commonCue', 'guidePages', 'guideWay', 'GUIDE_WAYS', 'advPopup', 'advBody', 'fitMinigameGuide', 'guideFit', 'document', 'matchMedia',
+  const guides = new Function('asset', 'commonCue', 'guidePages', 'guideWay', 'GUIDE_WAYS', 'advPopup', 'advBody', 'fitMinigameGuide', 'guideFit', 'document', 'matchMedia', 'kartKeys',
     script.slice(a, b) + ';' + guideCode.join(';\n') + ';return {all: MINIGAME_GUIDES, show: showMinigameGuide};');
   let drawn = '';
   const loadGuide = coarse => {
     const g = guides(src => src, () => {}, id => g.all[id].pages || g.all[id].ways.pad, () => 'pad',
       {pad: '패드', key: '컴퓨터'}, page => { drawn = page; }, () => null, () => {}, null, {},
-      query => ({matches: coarse && query === '(pointer:coarse)'}));
+      query => ({matches: coarse && query === '(pointer:coarse)'}), api.savedKartKeys?.());
     return g;
   };
   const guide = loadGuide(true);

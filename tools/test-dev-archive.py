@@ -9,6 +9,8 @@ from urllib.parse import urlsplit
 
 from playwright.sync_api import expect, sync_playwright
 
+from ui_fixtures import open_settings_page
+
 ROOT = Path(__file__).resolve().parents[1]
 SITE = "https://coconutsmd.github.io/moonlight-inn/"
 SUPABASE = "https://lodmotaofgilftewczta.supabase.co/"
@@ -186,6 +188,7 @@ def check(browser):
             expect(page.locator(".ranking-panel select,.rank-personal,.rank-score")).to_have_count(0)
             page.locator(".rank-header .inn-close").click()
         page.locator('[data-act="settings"]').click()
+        open_settings_page(page, "save")
         page.locator(".backup-codes summary").click()
         page.locator('[data-act="export"]').click()
         code = page.locator("#code").input_value()
@@ -222,6 +225,7 @@ def check(browser):
     assert "/rest/v1/rpc/moryang_minigame_rankings" not in calls
     page.locator(".rank-header .inn-close").click()
     page.locator('[data-act="settings"]').click()
+    open_settings_page(page, "save")
     page.locator(".backup-codes summary").click()
     page.locator("#import").fill(next(iter(backups.values())))
     page.locator('[data-act="import"]').click()
@@ -250,6 +254,7 @@ def check(browser):
     assert before["save_data"]["playerId"] != key
     page.locator('#layer:has(#release-notice-copy) button[data-act="close"]').click()
     page.locator('[data-act="settings"]').click()
+    open_settings_page(page, "save")
     page.locator(".backup-codes summary").click()
     page.locator("#import").fill(code)
     page.locator('[data-act="import"]').click()

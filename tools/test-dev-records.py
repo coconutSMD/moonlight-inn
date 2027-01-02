@@ -11,6 +11,8 @@ from threading import Thread
 
 from playwright.sync_api import expect, sync_playwright
 
+from ui_fixtures import open_settings_page
+
 ROOT = Path(__file__).resolve().parents[1]
 KEY = "dev:moonlight-inn-v1"
 
@@ -70,6 +72,7 @@ def check(browser, url):
 
     open_game(1234)
     click('settings')
+    open_settings_page(page, "save")
     page.locator('.backup-codes summary').click()
     click('export')
     envelope = json.loads(b64decode(page.locator('#code').input_value()))
@@ -112,7 +115,9 @@ def check(browser, url):
     damaged['save']['guestWorld']['items']['twig'] = -1
     preview(damaged, False)
     print('OK backup edition, guest world, levels, missing inventory or catalog and legacy imports')
+    open_settings_page(page, 'look')
     click('light-art')
+    open_settings_page(page, 'dev')
     click('dev-gold')
     page.goto(idle)
     assert database(page, 'answer=[s.v,s.gold,rows.length,gold(rows[0])];') == [1,11234,1,1234]
@@ -123,11 +128,13 @@ def check(browser, url):
         open_game(gold)
         expect(page.locator('html')).to_have_class(re.compile('light-art'))
         click('settings')
+        open_settings_page(page, 'dev')
         click('dev-gold')
         page.goto(idle)
     assert database(page, 'answer=rows.map(gold);') == [31234,21234,11234]
     open_game(41234)
     click('settings')
+    open_settings_page(page, 'save')
     click('review-save')
     expect(page.locator('#record-current')).to_contain_text('41,234')
     expect(page.locator('#record-next')).to_contain_text('31,234')
@@ -144,11 +151,13 @@ def check(browser, url):
     database(page, "s.testData='a'.repeat(6*1024*1024);table.put(JSON.stringify(s),key);")
     open_game(31234)
     click('settings')
+    open_settings_page(page, 'dev')
     click('dev-gold')
     page.goto(idle)
     assert database(page, 'answer=[s.gold,s.testData.length];') == [41234,6*1024*1024]
     open_game(41234)
     click('settings')
+    open_settings_page(page, 'save')
     with page.expect_download() as download:
         click('export-file')
     saved_file = download.value.path()
@@ -176,6 +185,7 @@ def check(browser, url):
         Storage.prototype.setItem=function(k,v){if(k===key)quota();return set.call(this,k,v)};
         window.allowSaving=()=>{IDBObjectStore.prototype.put=put;Storage.prototype.setItem=set};
     }""", KEY)
+    open_settings_page(page, 'dev')
     click('dev-gold')
     expect(page.locator('#save-error')).to_be_visible()
     page.keyboard.press('Escape')
@@ -201,6 +211,7 @@ def check(browser, url):
     click('close')
     click('settings')
     expect(page.locator('#saved-slots')).to_contain_text('자동 백업을 쓸 수 없어요')
+    open_settings_page(page, 'dev')
     click('dev-gold')
     page.goto(idle)
     open_game(12310)
@@ -216,18 +227,22 @@ def check(browser, url):
     click('close')
     click('settings')
     expect(page.locator('.dev-controls')).not_to_contain_text('도도링 진화 장면')
+    open_settings_page(page, "save")
     page.locator('.backup-codes summary').click()
     grant = page.get_by_role('button', name='코스튬 모두 받기')
     click('export')
+    open_settings_page(page, 'dev')
     grant.click()
     expect(page.locator('#code')).to_have_value('')
     expect(page.locator('#dev-costume-count')).to_have_text('61 / 61')
     expect(grant).to_be_disabled()
+    open_settings_page(page, 'save')
     click('export')
     awarded = json.loads(b64decode(page.locator('#code').input_value()))['save']
     assert awarded['costume'] == dict(owned=['costume-010']+[f'costume-{n:03d}' for n in range(1, 62) if n != 10],
                                       equipped={}, tickets=0, pieces=0)
     assert awarded['inn'] == 2 and awarded['gold'] == 12310
+    open_settings_page(page, 'dev')
     tickets = page.get_by_role('button', name='뽑기권 10장 받기')
     assert tickets.evaluate("""button=>{
         const gold=button.previousElementSibling, a=gold.getBoundingClientRect(), b=button.getBoundingClientRect();
@@ -238,6 +253,7 @@ def check(browser, url):
         tickets.click()
         expect(page.locator('#dev-draw-balance')).to_have_text(f'뽑기권 {total}장')
         expect(page.locator('#code')).to_have_value('')
+    open_settings_page(page, 'save')
     click('export')
     credited = json.loads(b64decode(page.locator('#code').input_value()))['save']
     assert credited['costume'] == dict(awarded['costume'], tickets=20)
@@ -268,6 +284,7 @@ def check(browser, url):
     assert page.evaluate('key=>JSON.parse(localStorage.getItem(key)).costume.equipped', KEY) == {
         'bottom':'costume-003', 'accessory':'costume-004', 'hair':'costume-024'}
     click('settings')
+    open_settings_page(page, 'dev')
     expect(grant).to_be_disabled()
     expect(page.locator('#dev-draw-balance')).to_have_text('뽑기권 20장')
     print('OK all costumes before shop unlock, export, equip and reload')
@@ -931,6 +948,7 @@ def check_costume(browser, url):
     expect_look('.kh-portrait img', '002-black-shorts', '001-white-tee', pose='front')
     assert wardrobe() == equipped
     click('settings')
+    open_settings_page(page, "save")
     page.locator('.backup-codes summary').click()
     click('export')
     code = page.locator('#code').input_value()
@@ -1010,6 +1028,7 @@ def check_costume(browser, url):
     check_tee(False, False)
     click('close')
     click('settings')
+    open_settings_page(page, "save")
     page.locator('.backup-codes summary').click()
     page.locator('#import').fill(code)
     click('import')
@@ -1083,6 +1102,7 @@ def check_costume(browser, url):
     assert wardrobe()['equipped'] == {'top':'costume-001', 'bottom':'costume-003'}
     click('close')
     click('settings')
+    open_settings_page(page, 'dev')
     for _ in range(3):
         page.get_by_role('button', name='뽑기권 10장 받기').click()
     click('close')
@@ -1246,6 +1266,7 @@ def check_costume(browser, url):
     page.reload()
     expect(page.locator('#loading')).to_be_hidden()
     click('settings')
+    open_settings_page(page, "save")
     page.locator('.backup-codes summary').click()
     click('export')
     code = page.locator('#code').input_value()
@@ -1275,6 +1296,7 @@ def check_costume(browser, url):
     assert wardrobe()['equipped']['accessory'] == 'costume-004'
     click('close')
     click('settings')
+    open_settings_page(page, "save")
     page.locator('.backup-codes summary').click()
     page.locator('#import').fill(code)
     click('import')
