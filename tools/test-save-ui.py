@@ -181,7 +181,7 @@ def check(browser, public, *, locks=True):
     expect(resume).to_be_visible()
     second.locator(".village-board").click()
     second.get_by_role("button", name="건설하기").click()
-    expect(second.locator("#r-gold")).to_have_text("0")
+    expect(second.locator("#r-gold")).to_have_text("300")
     deadline = second.evaluate("key => JSON.parse(localStorage.getItem(key)).boardBuildEnd", DEV_KEY)
     assert deadline > 0
 
@@ -205,7 +205,7 @@ def check(browser, public, *, locks=True):
     expect(page.get_by_role("region", name="도도링과의 첫 만남")).to_be_visible()
     page.goto(dev)
     expect(page.locator(".village-board")).to_have_attribute("data-stage", "building")
-    expect(page.locator("#r-gold")).to_have_text("0")
+    expect(page.locator("#r-gold")).to_have_text("300")
     assert page.evaluate("key => JSON.parse(localStorage.getItem(key)).boardBuildEnd", DEV_KEY) == deadline
 
     settings_button = page.get_by_role("button", name="설정", exact=True)
@@ -512,9 +512,10 @@ def check_return_and_backup(browser, public):
 
     def check_progress(page, minutes):
         dialog = page.get_by_role("dialog", name="자리를 비운 동안")
-        visits = {"도도링": 2, "바미": 2, "푸루": 1}
-        if minutes < 60:
-            expect(dialog).to_have_count(0)  # Two admissions, no checkouts or earnings yet.
+        built = minutes >= 1
+        visits = {"도도링": 2, "바미": 2, "푸루": 1} if built else {"도도링": 1, "바미": 1, "푸루": 1}
+        if not built:
+            expect(dialog).to_have_count(0)
         else:
             # Offline time pauses at Haeba's first draw after the board is built.
             scene = page.get_by_role("region", name="해바와의 첫 만남")
@@ -529,20 +530,20 @@ def check_return_and_backup(browser, public):
             notice.get_by_role("button", name="확인").click()
             visits["해바"] = 1
         page.locator("[data-tab=inn]").click()
-        expect(page.locator(".room-count b")).to_have_text("2 / 2")
-        stage = "built" if minutes >= 60 else "building"
+        expect(page.locator(".room-count b")).to_have_text("2 / 2" if built else "0 / 2")
+        stage = "built" if built else "building"
         expect(page.locator(".village-board")).to_have_attribute("data-stage", stage)
         progress = page.evaluate("k => JSON.parse(localStorage.getItem(k))", DEV_KEY)
         assert progress["seen"] == visits
         assert progress["gold"] == progress["stats"]["guests"] == 0
         if stage == "building":
             assert progress["t"] == minutes * 60000
-            assert progress["boardBuildEnd"] - progress["t"] == (60 - minutes) * 60000
+            assert progress["boardBuildEnd"] - progress["t"] == (1 - minutes) * 60000
         else:
             assert progress["t"] == minutes * 60000 and progress["awayBacklog"]["ms"] == 0
-            assert progress["guestJournals"]["haeba"]["trip"]["leftMs"] > 0
+            assert progress["guestJournals"]["haeba"]["trip"]["leftMs"] >= 0
         page.reload()
-        expect(page.locator(".room-count b")).to_have_text("2 / 2")
+        expect(page.locator(".room-count b")).to_have_text("2 / 2" if built else "0 / 2")
         expect(dialog).to_have_count(0)
         reloaded = page.evaluate("k => JSON.parse(localStorage.getItem(k))", DEV_KEY)
         # Loading orders discoveries by guestbook number, regardless of when each guest arrived.
@@ -556,7 +557,7 @@ def check_return_and_backup(browser, public):
     page.evaluate("""k => {
         const trip = {id:'observe-ants',name:'개미 관찰하기',durationMs:900000,leftMs:120000,xp:150,items:{}};
         localStorage.setItem(k, JSON.stringify({
-            v:1, innkeeper:'솔잎', t:0, gold:300, heroes:{}, parties:[], inn:2,examGiftClaimed:true,examGiftMaterialsClaimed:true,welcomeLevels:[2], openingCue:'', lastSeen:Date.now(),
+            v:1, innkeeper:'솔잎', t:0, gold:0, heroes:{}, parties:[], inn:2,examGiftClaimed:true,examGiftMaterialsClaimed:true,welcomeLevels:[2], openingCue:'', lastSeen:Date.now(),
             discovered:['dodoring','bami','puru'], guestWorld:{guestbookGuide:'read',introduced:['dodoring','bami','puru']},
             seen:{도도링:1,바미:1,푸루:1}, affinityNotices:[], dodoringLetter:'read',
             guestJournals:{dodoring:{trip},bami:{trip},
@@ -582,7 +583,7 @@ def check_return_and_backup(browser, public):
     source.close()
 
     # Compare the same construction in progress and after its deadline on a second device.
-    for minutes in (25, 65):
+    for minutes in (.5, 65):
         when = start + timedelta(minutes=minutes)
         original = browser.new_context(storage_state=saved)
         native = open_at(original, when)
@@ -611,7 +612,7 @@ def check_offline_build_notices(browser, public):
     minute = 60_000
     ids = ["dodoring", "bami", "puru"]
     guest = "도르"  # The first eligible draw at level three has priority, even when Haeba is eligible.
-    for roll, board_finish in [(0, 10), (.5, 9)]:
+    for roll, board_finish in [(0, 1), (.5, .9)]:
         ctx = browser.new_context(locale="ko-KR")
         ctx.add_init_script(f"Math.random = () => {roll}")
         page = ctx.new_page()
@@ -619,7 +620,7 @@ def check_offline_build_notices(browser, public):
         open_fixture_storage(page, public + "dev/")
         saved = {
             "v": 1, "innkeeper": "솔잎", "inn": 2, "examGiftClaimed": True, "examGiftMaterialsClaimed": True, "welcomeLevels": [2], "gold": 0, "heroes": {}, "parties": [], "openingCue": "", "dodoringLetter": "read",
-            "buildEnd": 10*minute, "boardBuildEnd": board_finish*minute, "nextGuest": 10*minute,
+            "buildEnd": minute, "boardBuildEnd": board_finish*minute, "nextGuest": minute,
             "discovered": ids, "seen": {"도도링": 1, "바미": 1, "푸루": 1}, "guestWorld": {"guestbookGuide": "read", "introduced": ids},
         }
         page.evaluate("""([k,s]) => {s.lastSeen=Date.now()-15*60000;localStorage.setItem(k,JSON.stringify(s))}""",
@@ -628,7 +629,7 @@ def check_offline_build_notices(browser, public):
         dialog = page.get_by_role("dialog")
         scene = page.get_by_role("region", name=guest + "와의 첫 만남")
         titles = ["여관 3레벨 업그레이드 완료!", "마을 게시판 건설 완료!"]
-        if board_finish < 10:
+        if board_finish < 1:
             titles.reverse()
         titles.append("웰컴 이벤트")
         expect(scene).to_be_visible()
@@ -944,10 +945,10 @@ def check_construction_during_dialogue(browser, public):
     scene = page.get_by_role("region", name="푸루와의 첫 만남")
     expect(scene).to_be_visible()
     page.clock.fast_forward(10*minute)
-    expect(page.locator(".village-board .build-sign small")).to_have_text("19분 남음")
+    expect(page.locator(".hot-spring .build-sign small")).to_have_text("15분 남음")
     page.reload()
     expect(scene).to_be_visible()
-    expect(page.locator(".village-board .build-sign small")).to_have_text("19분 남음")
+    expect(page.locator(".hot-spring .build-sign small")).to_have_text("15분 남음")
     page.clock.fast_forward(20*minute)
     expect(scene).to_be_visible()
     expect(page.locator(".village-board")).to_have_attribute("data-stage", "built")
@@ -962,7 +963,7 @@ def check_construction_during_dialogue(browser, public):
     expect(page.get_by_role("dialog")).to_have_count(0)
     merchant.get_by_role("button", name="장면 건너뛰기").click()
     page.get_by_role("alertdialog").get_by_role("button", name="건너뛰기", exact=True).click()
-    for title in ["온천 1레벨 건설 완료!", "마을 게시판 건설 완료!", "여관 4레벨 업그레이드 완료!"]:
+    for title in ["마을 게시판 건설 완료!", "온천 1레벨 건설 완료!", "여관 4레벨 업그레이드 완료!"]:
         notice = page.get_by_role("dialog", name=title)
         expect(notice).to_be_visible()
         if title.startswith("여관"):
