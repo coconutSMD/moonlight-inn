@@ -30,7 +30,5 @@ def advance_until_visible(page, locator, timeout_ms=30000):
 
 
 def open_settings_page(root, name):
-    """Pick a page of the settings window. The public edition has one long list until its next release."""
-    tab = root.locator(f"#settings-tab-{name}")
-    if tab.count():
-        tab.click()
+    """Pick a page of the settings window: look, kart, save, or dev in the development edition."""
+    root.locator(f"#settings-tab-{name}").click()
